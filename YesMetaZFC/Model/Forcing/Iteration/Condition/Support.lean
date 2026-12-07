@@ -44,7 +44,7 @@ theorem row_append_supp_l (hZF : M.Models ZF) {k ω α t p s q} (hω : M.IsOmega
     (hp : Row_supp_d I k ω p) (h : Row_append_d M α t p s q) : Row_supp_d I k ω q := by
   rcases h with ⟨_, rfl⟩ | ⟨hs, v, hv, hq⟩
   · exact hp
-  · obtain ⟨D, hD, hd⟩ := hp
+  · obtain_dep ⟨D, hD, hd⟩ := hp
     obtain ⟨E, hE⟩ := KP.exists_insert (ZF.modelsKP hZF) D α
     have hh : Row_append_d M α t p s q := Or.inr ⟨hs, v, hv, hq⟩
     have he : Coord_d M q E := by
@@ -66,7 +66,7 @@ theorem row_append_supp_l (hZF : M.Models ZF) {k ω α t p s q} (hω : M.IsOmega
 theorem row_restrict_supp_l (hZF : M.Models ZF) {k ω p q β}
     (hp : Row_supp_d I k ω p) (hq : M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q p β) : Row_supp_d I k ω q := by
-  obtain ⟨D, hD, hd⟩ := hp
+  obtain_dep ⟨D, hD, hd⟩ := hp
   obtain ⟨E, hE⟩ := coord_exists_l M hZF q
   refine ⟨E, hE, supp_size_subset_l I hZF hd (fun i hi => ?_)⟩
   obtain ⟨s, his⟩ := (hE i).mp hi

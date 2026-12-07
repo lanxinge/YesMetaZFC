@@ -12,8 +12,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.raw_image_l {ω c₁ N S₀ : M.Domain} (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
     let N₀ := smdl_structure_l I (R := S₀) nx
@@ -67,7 +67,7 @@ theorem Tg_context_d.raw_image_l {ω c₁ N S₀ : M.Domain} (hω : M.IsOmega ω
   have nw := numbers.omega_l I (ZF.modelsKP hZF) hω hN.1
   have rankC : V_d J η C := (rr_rank_native_l I nx hN η C).mp
     ((rr_rank_truth_l I).mpr context.rank)
-  obtain ⟨L, W, hLC, hWC, X', K', R', F, cN, dN, N', T', jN, θ, U', D', u',
+  obtain_dep ⟨L, W, hLC, hWC, X', K', R', F, cN, dN, N', T', jN, θ, U', D', u',
     rank, source, hLδ, hκL, hτL, queryRank, queryLow, loc, card, strong, mx, my, ultra,
     crit, bound, limit, hU, hD, hu, pool, reply⟩ :=
     tg_image_absolute_l ground nw rankC fs nc ρ o κ δ l n U D u τ Q v b a r q₀ h σ hw regular valid
@@ -77,7 +77,7 @@ theorem Tg_context_d.raw_image_l {ω c₁ N S₀ : M.Domain} (hω : M.IsOmega ω
     U₀ w (v' κ) L F α β ζ X' K' R' (v' δ) cN dN N' T' jN θ
     owner root model hq numbers rank₀ limit₀ carrier fk image pred closed small hβ hκ ha rankB hαL
     source rank regular.isLimitOrdinal mx my ultra card strong crit.image bound
-  exact ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
+  exact_pack ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
     rank, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu,
     hLC, ⟨W, queryRank, hWC, queryLow⟩, pool, reply, step⟩
 

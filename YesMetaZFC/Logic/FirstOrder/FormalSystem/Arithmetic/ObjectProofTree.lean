@@ -21,26 +21,26 @@ structure Shape where
   extra : Nat
   children : List (Fin (extra + 2))
 
-abbrev logicalShape : Shape := ⟨0, 1, []⟩
-abbrev theoryShape : Shape := ⟨1, 1, []⟩
-abbrev mpShape : Shape := ⟨2, 2, [2, 3]⟩
-abbrev forallShape : Shape := ⟨3, 1, [2]⟩
-abbrev strengtheningShape : Shape := ⟨4, 1, [2]⟩
-abbrev substitutionShape : Shape := ⟨5, 3, [4]⟩
-def shapes : List Shape :=
+noncomputable abbrev logicalShape : Shape := ⟨0, 1, []⟩
+noncomputable abbrev theoryShape : Shape := ⟨1, 1, []⟩
+noncomputable abbrev mpShape : Shape := ⟨2, 2, [2, 3]⟩
+noncomputable abbrev forallShape : Shape := ⟨3, 1, [2]⟩
+noncomputable abbrev strengtheningShape : Shape := ⟨4, 1, [2]⟩
+noncomputable abbrev substitutionShape : Shape := ⟨5, 3, [4]⟩
+noncomputable def shapes : List Shape :=
   [logicalShape, theoryShape, mpShape, forallShape, strengtheningShape, substitutionShape]
 
-def payload (shape : Shape) : Expr (shape.extra + 2) :=
+noncomputable def payload (shape : Shape) : Expr (shape.extra + 2) :=
   .node (.literal shape.tag) (List.ofFn Expr.var)
 
-def payloadValue (shape : Shape) (values : Fin (shape.extra + 2) → Nat) : Nat :=
+noncomputable def payloadValue (shape : Shape) (values : Fin (shape.extra + 2) → Nat) : Nat :=
   nodeValue shape.tag (List.ofFn values)
 
 @[simp] theorem payload_eval (shape : Shape) (values : Fin (shape.extra + 2) → Nat) :
     (payload shape).eval values = payloadValue shape values := by
   simp [payload, payloadValue, List.map_ofFn, Function.comp_def, Expr.eval]
 
-abbrev branch (shape : Shape) (root : Bool) : Rule where
+noncomputable abbrev branch (shape : Shape) (root : Bool) : Rule where
   arity := shape.extra + 2
   head := if root then .node (.literal 1) [payload shape, .var 1]
     else .node (.literal 0) [payload shape]
@@ -48,14 +48,14 @@ abbrev branch (shape : Shape) (root : Bool) : Rule where
   premises := if root then [.node (.literal 0) [payload shape]]
     else shape.children.map (fun index => .node (.literal 0) [.var index])
 
-def rules : List Rule := shapes.flatMap (fun shape => [branch shape false, branch shape true])
+noncomputable def rules : List Rule := shapes.flatMap (fun shape => [branch shape false, branch shape true])
 
 @[simp] theorem branch_head (shape : Shape) (root : Bool) (values : Fin (shape.extra + 2) → Nat) :
     (branch shape root).head.eval values =
       if root then nodeValue 1 [payloadValue shape values, values 1] else nodeValue 0 [payloadValue shape values] := by
   cases root <;> simp [Expr.eval]
 
-def rank (row : Nat) : Nat := 2 * field row 0 + if tag row = 1 then 1 else 0
+noncomputable def rank (row : Nat) : Nat := 2 * field row 0 + if tag row = 1 then 1 else 0
 
 @[simp] theorem rank_node (input : Nat) : rank (nodeValue 0 [input]) = 2 * input := by simp [rank]
 @[simp] theorem rank_root (input output : Nat) : rank (nodeValue 1 [input, output]) = 2 * input + 1 := by simp [rank]
@@ -79,7 +79,7 @@ theorem branch_mem (shape : Shape) (h : shape ∈ shapes) (root : Bool) : branch
 
 theorem descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
-  obtain ⟨shape, _, hRule⟩ := List.mem_flatMap.mp hRule
+  obtain_dep ⟨shape, _, hRule⟩ := List.mem_flatMap.mp hRule
   rcases List.mem_cons.mp hRule with rfl | hRule
   · change Fin (shape.extra + 2) → Nat at values
     change premise ∈ shape.children.map (fun i => Expr.node (.literal 0) [.var i]) at hPremise
@@ -96,17 +96,17 @@ theorem descending : Descending rules rank := by
     simp [Expr.eval]
 
 /-- 局部检查只在节点行调用；根行负责结论连接。 -/
-def rowCheck (localCheck : Nat → Bool) (row : Nat) : Bool :=
+noncomputable def rowCheck (localCheck : Nat → Bool) (row : Nat) : Bool :=
   if tag row = 0 then localCheck (field row 0) else true
 
-def nodeChecked (localCheck : Nat → Bool) (code : Nat) : Bool :=
+noncomputable def nodeChecked (localCheck : Nat → Bool) (code : Nat) : Bool :=
   ObjectCheckedTrace.check (rowCheck localCheck) rules rank (nodeValue 0 [code])
 
-def checked (localCheck : Nat → Bool) (code conclusion : Nat) : Bool :=
+noncomputable def checked (localCheck : Nat → Bool) (code conclusion : Nat) : Bool :=
   ObjectCheckedTrace.check (rowCheck localCheck) rules rank (nodeValue 1 [code, conclusion])
 
 /-- 该公式把局部对象测试与整棵树的递归轨迹连接；测试不能只留作未证明的合同。 -/
-def condition (localCondition : FormulaTemplate.Unary)
+noncomputable def condition (localCondition : FormulaTemplate.Unary)
     {bound free : SetContext} (code conclusion : SetTerm bound free) : SetFormula bound free :=
   ObjectCheckedTrace.condition rules localCondition (IntrinsicQuotation.node 1 [code, conclusion])
 
@@ -117,7 +117,7 @@ def condition (localCondition : FormulaTemplate.Unary)
       condition localCondition (code.substituteMapped bs fs) (conclusion.substituteMapped bs fs) := by
   simp [condition, ObjectCheckedTrace.condition, Term.substituteMapped, Arguments.substituteMapped]
 
-def template (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
+noncomputable def template (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
   body := condition localCondition (.fvar .here) (.fvar (.there .here))
 
 @[simp] theorem template_apply (localCondition : FormulaTemplate.Unary)
@@ -126,7 +126,7 @@ def template (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary w
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-def graph (localCondition : FormulaTemplate.Unary)
+noncomputable def graph (localCondition : FormulaTemplate.Unary)
     (hLocal : Formula.IsDelta0 set_levy_bound localCondition.body) : Delta0ProofGraph where
   condition := template localCondition
   delta0 code conclusion := by
@@ -140,7 +140,7 @@ theorem node_intro (localCheck : Nat → Bool) (shape : Shape) (hShape : shape �
     (hChildren : ∀ i, i ∈ shape.children → nodeChecked localCheck (values i) = true) :
     nodeChecked localCheck (payloadValue shape values) = true := by
   apply (ObjectCheckedTrace.check_eq_true_iff (rowCheck localCheck) rules rank descending _).mpr
-  refine ⟨by simpa [rowCheck] using hLocal, branch shape false, branch_mem shape hShape false,
+  refine_pack ⟨by simpa [rowCheck] using hLocal, branch shape false, branch_mem shape hShape false,
     values, ?_, ?_, ?_, ?_⟩
   · intro i
     simpa [Expr.eval] using branch_bound shape false values i
@@ -156,7 +156,7 @@ theorem root_intro (localCheck : Nat → Bool) (shape : Shape) (hShape : shape �
     (hNode : nodeChecked localCheck (payloadValue shape values) = true) :
     checked localCheck (payloadValue shape values) (values 1) = true := by
   apply (ObjectCheckedTrace.check_eq_true_iff (rowCheck localCheck) rules rank descending _).mpr
-  refine ⟨by simp [rowCheck] , branch shape true, branch_mem shape hShape true, values, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨by simp [rowCheck] , branch shape true, branch_mem shape hShape true, values, ?_, ?_, ?_, ?_⟩
   · intro i
     simpa [Expr.eval] using branch_bound shape true values i
   · simp [Expr.eval]

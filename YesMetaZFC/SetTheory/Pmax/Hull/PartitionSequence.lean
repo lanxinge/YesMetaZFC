@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel Ideal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 在扩壳给出的传递坍塌中实际构造整列细化分割。幂集、分离和序数枚举都沿原坍塌取得。 -/
 theorem mh_collapse_part_seq_l {ω θ K c R N d S j : M.Domain} (hw : M.IsOmega ω)

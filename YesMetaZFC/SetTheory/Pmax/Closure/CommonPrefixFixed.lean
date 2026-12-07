@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 工作行内可数的旧传递域及全部成员，由实际共同常值图逐点固定。 -/
 theorem cl_common_counted_fixed_l {ω δ X U R G c P C T V e j A m : M.Domain}
@@ -19,33 +19,33 @@ theorem cl_common_counted_fixed_l {ω δ X U R G c P C T V e j A m : M.Domain}
     (model : Rp_model_d I δ X U R c G P C T) (iso : Wc_iso_d C T V e)
     (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e) :
     Rd_entry_d A A j ∧ ∀ x, M.mem x A → Rd_entry_d x x j := by
-  obtain ⟨g,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX aX
+  obtain_dep ⟨g,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX aX
   have gg := (pool g).mpr ⟨gX,gf⟩
-  obtain ⟨q,qC,gq⟩ := model.map.projection.2.2 g gg
+  obtain_dep ⟨q,qC,gq⟩ := model.map.projection.2.2 g gg
   have cA : Cl_const0_d δ G P A q := ⟨g,gg,gq,fun i hi => (gc i A).mpr ⟨hi,rfl⟩⟩
-  obtain ⟨D,F,below,old,entry⟩ := cl_constant_section_l Z hw cover u.base u.proper sub norm tail ord ωδ
+  obtain_dep ⟨D,F,below,old,entry⟩ := cl_constant_section_l Z hw cover u.base u.proper sub norm tail ord ωδ
     rel δX aX mX count tr pool model gq gc
   have init : Cl_initial_d D C T := by
     refine ⟨fun x hx => ((below x).mp hx).1,fun x xd y yc yx => ?_⟩
-    obtain ⟨a,ha,_⟩ := old.function.2.1 x xd
-    obtain ⟨g',q',D',g'q',gc',below',init',_⟩ := cl_member_row_l Z kp u.base rel pool model δX aX tr ⟨a,ha⟩
+    obtain_dep ⟨a,ha,_⟩ := old.function.2.1 x xd
+    obtain_dep ⟨g',q',D',g'q',gc',below',init',_⟩ := cl_member_row_l Z kp u.base rel pool model δX aX tr ⟨a,ha⟩
     have cA' : Cl_const0_d δ G P A q' := ⟨g',model.map.projection.input_mem_of_pairMember g'q',g'q',
       fun i hi => (gc' i A).mpr ⟨hi,rfl⟩⟩
     have eq := cl_const_unique_l K model.map cA cA'
     have eq' := Z.1.eq_of_same_members D D' fun t => (below t).trans (eq.symm ▸ below' t).symm
     exact eq'.symm ▸ init'.2 x (eq' ▸ xd) y yc yx
-  obtain ⟨qe,keep⟩ := cl_collapse_section_l Z (R := T) ⟨q,qC⟩
+  obtain_dep ⟨qe,keep⟩ := cl_collapse_section_l Z (R := T) ⟨q,qC⟩
     ⟨fun _ h => h,fun _ _ _ h _ => h⟩ iso init old ⟨q,qC⟩ qC below
   refine ⟨(read A A).mpr ⟨aX,q,cA,qe⟩,fun x xa => ?_⟩
-  obtain ⟨r,_,rx⟩ := old.onto x xa
-  obtain ⟨_,_,f,fr,hit⟩ := (entry r x).mp rx
-  obtain ⟨W,_,_,into,own,trW,_,_,_⟩ := kp [A] (by simpa using aX)
+  obtain_dep ⟨r,_,rx⟩ := old.onto x xa
+  obtain_dep ⟨_,_,f,fr,hit⟩ := (entry r x).mp rx
+  obtain_dep ⟨W,_,_,into,own,trW,_,_,_⟩ := kp [A] (by simpa using aX)
   exact (read x x).mpr ⟨into x (trW A (own A (by simp)) x xa),r,
     ⟨f,model.map.projection.input_mem_of_pairMember fr,fr,hit⟩,keep r x rx⟩
 
 variable (CM : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l CM
-local notation "I₀" => kp_pair_l (ZF.modelsKP Z₀)
+local_alias "Z₀" => ZFC.models_zf_l CM
+local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 原下降链中每份档案的严格早期阶段，载体及其中的全部点在共同坍塌中固定。 -/
 theorem Cl_limit_row_table_d.archive_carriers_fixed_l
@@ -63,25 +63,25 @@ theorem Cl_limit_row_table_d.archive_carriers_fixed_l
       Rd_entry_d i p E ∧ M.mem r W ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ v 12 = Y ∧ v 15 = L ∧
       ∀ t b D S, M.mem t δ → Rd_entry_d t b (v 3) → Smdl_d I₀ b D S →
         Rd_entry_d D D j ∧ ∀ x, M.mem x D → Rd_entry_d x x j := by
-  obtain ⟨_,_,_,p,r,v,ip,hc,rW,tuple,cert,vy,vj⟩ := h.link il iy ij₀ lw lj
-  obtain ⟨p',root,_,_,ip',_,_,_,_,_⟩ := h.row i Y L iy ij₀
+  obtain_dep ⟨_,_,_,p,r,v,ip,hc,rW,tuple,cert,vy,vj⟩ := h.link il iy ij₀ lw lj
+  obtain_dep ⟨p',root,_,_,ip',_,_,_,_,_⟩ := h.row i Y L iy ij₀
   have pp := ef.2 i p' p ip' ip
   subst p'
-  obtain ⟨d,S,Q,work,sep,wW,nw,height⟩ := h.theory l W J₀ lw lj
+  obtain_dep ⟨d,S,Q,work,sep,wW,nw,height⟩ := h.theory l W J₀ lw lj
   have lω := (h.models.2 l).mpr ⟨W,lw⟩
   have into : M.MemberSubset W X := fun x hx => (h.union x).mpr ⟨l,lω,W,lw,hx⟩
   have own := Rt_tuple_d.members_l tuple work.transitive rW
   have count := (cl_archive_early_count_l Z₀ wf hw zero root cert work own hc work.kappa_mem wW sep nw height).1
   obtain ⟨ωδ,tail⟩ := cl_work_omega_tail_l Z₀ hw work wW nw height into u avoid
   obtain ⟨_,r₀⟩ := root.row_l Z₀ wf hw
-  obtain ⟨_,succ,_,_,_,_,_,_,_,eval⟩ := cl_limit_record_read_l Z₀ hw root r₀ cert
-  refine ⟨p,r,root,v,ip,rW,tuple,cert,vy,vj,fun t b D S td tb sm => ?_⟩
-  obtain ⟨A,_,R',_,chart,_⟩ := eval.2.1 t ((succ t).mpr (.inl td)) b (eval.1.2.1.bound_l tb).2 tb
-  obtain ⟨tr,sm'⟩ := (co_member0_iff_l (ZF.modelsKP Z₀)).mp chart
+  obtain_dep ⟨_,succ,_,_,_,_,_,_,_,eval⟩ := cl_limit_record_read_l Z₀ hw root r₀ cert
+  refine_pack ⟨p,r,root,v,ip,rW,tuple,cert,vy,vj,fun t b D S td tb sm => ?_⟩
+  obtain_dep ⟨A,_,R',_,chart,_⟩ := eval.2.1 t ((succ t).mpr (.inl td)) b (eval.1.2.1.bound_l tb).2 tb
+  obtain_dep ⟨tr,sm'⟩ := (co_member0_iff_l (ZF.modelsKP Z₀)).mp chart
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I₀ sm sm'.1
   have bW := (rd_entry_transitive_l work.transitive (own 3) tb).2
   have dW := (sm.1.mem_l M work.transitive bW).1
-  obtain ⟨f,fW,fn⟩ := count t b D S td tb sm
+  obtain_dep ⟨f,fW,fn⟩ := count t b D S td tb sm
   exact cl_common_counted_fixed_l Z₀ hw (cl_work_cover_chain_l CM hw h) (h.kp_cover_l CM hw) u sub norm tail
     work.limit.1 ωδ (into δ work.kappa_mem) (into D dW) (into f fW) fn tr rel pool model iso read
 

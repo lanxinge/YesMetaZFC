@@ -41,13 +41,13 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
   have read p : ψ.denote δ p ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x Y ∧ KPair_d M p i x := by
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l ext]; rfl
-  obtain ⟨P',hP'⟩ := sep ψ δ P
+  obtain_dep ⟨P',hP'⟩ := sep ψ δ P
   have product : M.IsCartesianProduct I P' ω Y := fun p => (hP' p).trans
     ((and_congr_right fun _ => read p).trans ⟨And.right,fun ⟨i,iw,x,xY,c⟩ =>
       ⟨(prod p).mpr ⟨i,iw,x,sub x xY,c⟩,i,iw,x,xY,c⟩⟩)
   let η : Env M 1 := ⟨fun _ => P',fun _ => P'⟩
   let χ : UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1)}
-  obtain ⟨Q',hQ'⟩ := sep χ η Q
+  obtain_dep ⟨Q',hQ'⟩ := sep χ η Q
   have pow : M.IsPowerSetOf Q' P' := fun H => (hQ' H).trans
     ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff (η.push H) .newest (.bound 1)).trans
       ⟨And.right,fun h => ⟨(power H).mpr (fun p hp => ((hP' p).mp (h p hp)).1),h⟩⟩)
@@ -59,21 +59,21 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
         (rd_entry0_m .newest (.bound 5) (.bound 3))) }
     have sat i : ψ.denote ρ i ↔ ∃ x, M.mem x Y ∧ Rd_entry_d i x L ∧ Rd_entry_d x b R := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ext]; rfl
-    obtain ⟨D,hD⟩ := sep ψ ρ ν
+    obtain_dep ⟨D,hD⟩ := sep ψ ρ ν
     have d i : M.mem i D ↔ M.mem i ν ∧ ∃ x, M.mem x Y ∧ Rd_entry_d i x L ∧ Rd_entry_d x b R :=
       (hD i).trans (and_congr_right fun _ => sat i)
-    obtain ⟨x,xY,xb⟩ := down b bY
-    obtain ⟨i,iv,ix⟩ := onto x (sub x xY)
-    obtain ⟨j,jD,min⟩ := oν.wellOrder.least D (fun k hk => ((d k).mp hk).1) ⟨i,(d i).mpr ⟨iv,x,xY,ix,xb⟩⟩
-    obtain ⟨jv,y,yY,jy,yb⟩ := (d j).mp jD
-    refine ⟨y,yY,yb,j,jv,jy,fun k kj c cY kc cb => ?_⟩
+    obtain_dep ⟨x,xY,xb⟩ := down b bY
+    obtain_dep ⟨i,iv,ix⟩ := onto x (sub x xY)
+    obtain_dep ⟨j,jD,min⟩ := oν.wellOrder.least D (fun k hk => ((d k).mp hk).1) ⟨i,(d i).mpr ⟨iv,x,xY,ix,xb⟩⟩
+    obtain_dep ⟨jv,y,yY,jy,yb⟩ := (d j).mp jD
+    refine_pack ⟨y,yY,yb,j,jv,jy,fun k kj c cY kc cb => ?_⟩
     have kv := oν.transitive j jv k kj
     rcases min k ((d k).mpr ⟨kv,c,cY,kc,cb⟩) with eq | jk
     · exact oν.wellOrder.linear.irrefl j jv (ext.eq_of_same_members j k eq ▸ kj)
     · exact oν.wellOrder.linear.irrefl j jv (oν.wellOrder.linear.trans j jv k kv j jv jk kj)
   have unique b x y (hx : Wld_pick_d Y R ν L b x) (hy : Wld_pick_d Y R ν L b y) : x = y := by
-    obtain ⟨xY,xb,i,iv,ix,im⟩ := hx
-    obtain ⟨yY,yb,j,jv,jy,jm⟩ := hy
+    obtain_dep ⟨xY,xb,i,iv,ix,im⟩ := hx
+    obtain_dep ⟨yY,yb,j,jv,jy,jm⟩ := hy
     rcases oν.wellOrder.linear.compare i iv j jv with eq | ij | ji
     · exact en.2.2 i iv x (en.bound_l ix).2 y (en.bound_l jy).2 ix ((ext.eq_of_same_members i j eq).symm ▸ jy)
     · exact (jm i ij x xY ix xb).elim
@@ -86,7 +86,7 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     readₛ wld_step_sat_l ext (((ρ.push G).push n).push x) ..
   have wf : Wf_rel_d ω W := by
     intro D Dω ne
-    obtain ⟨n,hn,min⟩ := oω.wellOrder.least D Dω ne
+    obtain_dep ⟨n,hn,min⟩ := oω.wellOrder.least D Dω ne
     refine ⟨n,hn,fun i hi edge => ?_⟩
     have h := ((ord i n).mp edge).2.2
     rcases min i hi with eq | lt
@@ -97,8 +97,8 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
       ∃ c, M.mem c Y ∧ φ.denote (ρ.push G) n c := by
     rcases pred n nw with rfl | ⟨i,iw,s⟩
     · exact ⟨a,aY,(step G n a).mpr (.inl ⟨rfl,rfl⟩)⟩
-    · obtain ⟨b,bY,ib⟩ := ready i iw ((ord i n).mpr ⟨iw,nw,s.predecessor_mem⟩)
-      obtain ⟨x,p⟩ := pick b bY
+    · obtain_dep ⟨b,bY,ib⟩ := ready i iw ((ord i n).mpr ⟨iw,nw,s.predecessor_mem⟩)
+      obtain_dep ⟨x,p⟩ := pick b bY
       exact ⟨x,p.1,(step G n x).mpr (.inr ⟨i,iw,s,b,bY,ib,p⟩)⟩
   have hu n G H c d (nw : M.mem n ω) (_ : M.IsSetFunction I G) (hf : M.IsSetFunction I H)
       (agree : ∀ i x, M.mem i ω → Rd_entry_d i n W → (Rd_entry_d i x G ↔ Rd_entry_d i x H))
@@ -112,9 +112,9 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
       subst j
       have xH := (agree i x iw ((ord i n).mpr ⟨iw,nw,s.predecessor_mem⟩)).mp ix
       exact unique x c d p ((hf.2 i x y xH jy).symm ▸ q)
-  obtain ⟨f,fn,law⟩ := wf_bounded_recursion_ops_l I ht hu ext sep union insert product pow wf
+  obtain_dep ⟨f,fn,law⟩ := wf_bounded_recursion_ops_l I ht hu ext sep union insert product pow wf
   have ff : Fn0_d ω Y f := ⟨fun p hp => by
-    obtain ⟨i,x,c⟩ := fn.1.1 p hp
+    obtain_dep ⟨i,x,c⟩ := fn.1.1 p hp
     have h : M.PairMember I i x f := ⟨p,c,hp⟩
     exact ⟨i,fn.input_mem_of_pairMember h,x,fn.output_mem_of_pairMember h,c⟩,
     fn.2.2,fun i _ x _ y _ => fn.1.2 i x y⟩

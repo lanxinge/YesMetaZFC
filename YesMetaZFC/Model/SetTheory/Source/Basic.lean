@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project
 universe u
 
-def source_core_l : {a n : Nat} → Formula a n → Formula 0 n
+noncomputable def source_core_l : {a n : Nat} → Formula a n → Formula 0 n
   | _, _, .falsum => .falsum
   | _, _, .truth => .truth
   | _, _, .mem s t => .mem s t

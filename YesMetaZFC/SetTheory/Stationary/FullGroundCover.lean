@@ -21,7 +21,7 @@ theorem gc_iso_up_l (hE : Extensional M) {W : M.Domain} (trans : M.TransitiveSet
   have fn := (rt_fn_l trans nw hE A B F).mp iso.function
   refine ⟨⟨fn, ?_, ?_⟩, ?_⟩
   · intro y hy
-    obtain ⟨a, edge⟩ := iso.onto ⟨y, trans B.val B.property y hy⟩ hy
+    obtain_dep ⟨a, edge⟩ := iso.onto ⟨y, trans B.val B.property y hy⟩ hy
     exact ⟨a.val, (rt_entry_l trans nw hE a _ F).mp edge⟩
   · intro a b x y ax by'
     have ha := rd_entry_transitive_l trans F.property ax
@@ -35,17 +35,17 @@ theorem gc_iso_up_l (hE : Extensional M) {W : M.Domain} (trans : M.TransitiveSet
       ((rt_entry_l trans nw hE _ _ F).mpr ay) ((rt_entry_l trans nw hE _ _ F).mpr by'))
 
 variable (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m V)
   (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V P)
   (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (generic : Generic_d M P R P G)
-local notation "N" => ft_structure_l Z order generic
-local notation "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
-local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
+local_alias "N" => ft_structure_l Z order generic
+local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
+local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
 include hω rank carrier order generic
 
 /-- 地面传递 T 的真实坍塌在 J(Vm) 内完成，保留原种子与完整同构图。 -/
@@ -57,14 +57,14 @@ theorem ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegu
       (N).mem (ft_class_l Z order generic s) W ∧ (N).mem B W ∧ (N).mem F W ∧
       (N).TransitiveSet B ∧ Mc_iso_d (ft_class_l Z order generic s) B F := by
   have limit := regular.isLimitOrdinal
-  obtain ⟨rankW, transW, nw, modelW⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW
-  obtain ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hT
-  obtain ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
-  obtain ⟨t, imageT⟩ := ft_image_total_l Z order generic T
+  obtain_dep ⟨rankW, transW, nw, modelW⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW
+  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hT
+  obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
+  obtain_dep ⟨t, imageT⟩ := ft_image_total_l Z order generic T
   have htW : (N).mem t W := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) imageT hW).mpr hT
   have subset : (N).MemberSubset (ft_class_l Z order generic s) t := by
     intro p hp
-    obtain ⟨x, hx, image⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed p).mp hp
+    obtain_dep ⟨x, hx, image⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed p).mp hp
     exact (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) image imageT).mpr hx
   have hsW := v_subset_mem_l NI rankW htW subset
   let K := rt_model_l W nw
@@ -74,12 +74,12 @@ theorem ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegu
     apply Subtype.ext
     exact ft_seed_extensional_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transT a.val ha b.val hb
       (fun z hz => same ⟨z, transW _ hsW z hz⟩ hz)
-  obtain ⟨B, F, transB, iso, _⟩ := mc_collapse_l (ZF.models_kpi_l (ZFC.models_zf_l modelW)) ext
+  obtain_dep ⟨B, F, transB, iso, _⟩ := mc_collapse_l (ZF.models_kpi_l (ZFC.models_zf_l modelW)) ext
   have transB' : (N).TransitiveSet B.val := fun x hx y hy =>
     transB ⟨x, transW B.val B.property x hx⟩ hx
       ⟨y, transW x (transW B.val B.property x hx) y hy⟩ hy
   have iso' := gc_iso_up_l NZ.1 transW nw S B F iso
-  exact ⟨s,B.val,F.val,seed,hsW,B.property,F.property,transB',iso'⟩
+  exact_pack ⟨s,B.val,F.val,seed,hsW,B.property,F.property,transB',iso'⟩
 
 /-- 同一实际图给出全体地面副本，并穷尽每个副本的全部前驱。 -/
 theorem ft_ground_transitive_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
@@ -91,9 +91,9 @@ theorem ft_ground_transitive_cover_l (above : M.mem ω m) (regular : M.IsRegular
     (∀ q, (N).mem q B → ∃ x, M.mem x T ∧ Ft_copy_d hZFC order generic F x q) ∧
     (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) := by
-  obtain ⟨s,B,F,seed,_,hB,hF,trans,iso⟩ :=
+  obtain_dep ⟨s,B,F,seed,_,hB,hF,trans,iso⟩ :=
     ft_ground_transitive_collapse_l hZFC hω rank carrier order generic above regular strong hk hW hT transT
-  exact ⟨B,F,hB,hF,trans,ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed trans iso⟩
+  exact_pack ⟨B,F,hB,hF,trans,ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed trans iso⟩
 
 /-- 每个地面 x∈Vm 都有目标秩模型内的真实副本及穷尽全部前驱的同一图。 -/
 theorem ft_ground_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
@@ -104,15 +104,15 @@ theorem ft_ground_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I 
     ∀ y r, Ft_copy_d hZFC order generic F y r → ∀ v,
       (N).mem v r ↔ ∃ z, M.mem z y ∧ Ft_copy_d hZFC order generic F z v := by
   have limit := regular.isLimitOrdinal
-  obtain ⟨α, A, hα, rankA, sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
-  obtain ⟨β, hβ, hαβ⟩ := limit.2.2 α hα
-  obtain ⟨T, rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
+  obtain_dep ⟨α, A, hα, rankA, sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
+  obtain_dep ⟨β, hβ, hαβ⟩ := limit.2.2 α hα
+  obtain_dep ⟨T, rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
   have hxT := (ZF.v_unfold_l I Z rankT x).mpr ⟨α, A, hαβ, rankA, sub⟩
-  obtain ⟨B, F, hBW, hFW, _, total, _, predecessors⟩ :=
+  obtain_dep ⟨B, F, hBW, hFW, _, total, _, predecessors⟩ :=
     ft_ground_transitive_cover_l hZFC hω rank carrier order generic above regular strong hk hW
       (ZF.v_mem_l I Z rankT rank hβ) (v_transitive_l I rankT)
-  obtain ⟨q, hqB, copy⟩ := total x hxT
+  obtain_dep ⟨q, hqB, copy⟩ := total x hxT
   have transW := (ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW).2.1
-  exact ⟨F, q, hFW, transW B hBW q hqB, copy, predecessors⟩
+  exact_pack ⟨F, q, hFW, transW B hBW q hqB, copy, predecessors⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -15,7 +15,7 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Project.FirstOrderSemantics.reduct
 universe x
 
-def entryAt : {context : SortContext ℒ} → Fin context.length → Variable context setSort
+noncomputable def entryAt : {context : SortContext ℒ} → Fin context.length → Variable context setSort
   | .nil, entry => Fin.elim0 entry
   | .cons .set _, entry => Fin.cases .here (fun previous => .there (entryAt previous)) entry
 
@@ -29,7 +29,7 @@ theorem entryAt_position {context : SortContext ℒ} (entry : Variable context s
       | here => rfl
       | there previous => exact congrArg Variable.there (ih previous)
 
-def parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
+noncomputable def parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
     (args : Values ℳ.Carrier context) (default : Carrier ℳ) :
     _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) context.length where
   bound entry := (templateEnv args).freeVal (entryAt entry)
@@ -50,7 +50,7 @@ theorem parameter_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext
     refine Fin.cases ?_ (fun previous => ?_) entry <;> rfl
   · rfl
 
-def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
+noncomputable def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
     Project.UnarySchema parameters.length where
   code := Project.FromFirstOrder.translate (b := []) (f := setSort :: parameters)
     (d := parameters.length + 1) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body

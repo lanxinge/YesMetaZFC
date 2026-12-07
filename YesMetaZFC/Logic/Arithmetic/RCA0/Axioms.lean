@@ -10,13 +10,13 @@ import YesMetaZFC.Logic.Arithmetic.ACA0.Tree
 namespace YesMetaZFC.Logic.Arithmetic.RCA0
 open FirstOrder
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
-local notation "N" => Z2.sort_m.num
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Z2.sort_m.num
 
-def all_lt_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
+noncomputable def all_lt_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
   .forallE N (.imp (Z2.lt_m (.bvar .here) (t.weakenBound N)) φ)
 
-def ex_lt_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
+noncomputable def ex_lt_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) : Formula τ Γ Δ :=
   .existsE N (.conj (Z2.lt_m (.bvar .here) (t.weakenBound N)) φ)
 
 inductive Bounded_m : {Γ Δ : SortContext τ} → Formula τ Γ Δ → Prop where
@@ -41,8 +41,8 @@ inductive Prefix_m : Bool → {Γ Δ : SortContext τ} → Formula τ Γ Δ → 
 
 variable {Γ Δ : SortContext τ}
 
-abbrev Sigma1_m (φ : Formula τ Γ Δ) := Prefix_m true φ
-abbrev Pi1_m (φ : Formula τ Γ Δ) := Prefix_m false φ
+noncomputable abbrev Sigma1_m (φ : Formula τ Γ Δ) := Prefix_m true φ
+noncomputable abbrev Pi1_m (φ : Formula τ Γ Δ) := Prefix_m false φ
 
 theorem Bounded_m.arith {φ : Formula τ Γ Δ} (h : Bounded_m φ) : ACA0.arith_m φ := by
   induction h with
@@ -57,7 +57,7 @@ theorem Prefix_m.arith {q : Bool} {φ : Formula τ Γ Δ} (h : Prefix_m q φ) : 
   | bounded h => exact h.arith
   | ex _ ih | all _ ih => exact ih
 
-def delta_m (φ ψ : OpenFormula τ (N :: Δ)) : OpenFormula τ Δ :=
+noncomputable def delta_m (φ ψ : OpenFormula τ (N :: Δ)) : OpenFormula τ Δ :=
   .imp ((Formula.iff φ ψ).forallFreeTop N) (Z2.comprehension_m φ)
 
 inductive axiom_m : Sentence τ → Prop where
@@ -68,7 +68,7 @@ inductive axiom_m : Sentence τ → Prop where
   | comprehension {Δ : SortContext τ} (φ ψ : OpenFormula τ (N :: Δ)) (hp : Sigma1_m φ) (hq : Pi1_m ψ) :
       axiom_m (Metatheory.Formula.forall_close (delta_m φ ψ))
 
-def theory_m : Theory τ := axiom_m
+noncomputable def theory_m : Theory τ := axiom_m
 
 /-- 对集合成员这个有界原子取归纳，即得到原先的集合归纳闭句。 -/
 theorem set_induction_derives_m : Provable theory_m Z2.set_induction_m :=
@@ -91,6 +91,6 @@ end YesMetaZFC.Logic.Arithmetic.RCA0
 namespace YesMetaZFC.Logic.Arithmetic.WKL0
 open FirstOrder
 
-def theory_m : Theory Z2.signature_m := Theory.insert ACA0.Tree.wkl_m RCA0.theory_m
+noncomputable def theory_m : Theory Z2.signature_m := Theory.insert ACA0.Tree.wkl_m RCA0.theory_m
 
 end YesMetaZFC.Logic.Arithmetic.WKL0

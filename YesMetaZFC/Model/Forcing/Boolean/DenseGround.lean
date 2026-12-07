@@ -22,16 +22,16 @@ theorem Reg_map_d.dense_ground_values_l (h : Reg_map_d M P R z Q S w F) (hZF : M
       (∀ a s t, Qval_d M P R z (Pull_generic_d M F V) s a → Nmap_d M F s t → Qval_d M Q S w V t (f a)) ∧
       (∀ a b, a ∈ b ↔ f a ∈ f b) ∧ Function.Injective f ∧ Function.Surjective f ∧
       ∀ x a, Gval_d M P R z (Pull_generic_d M F V) x a ↔ Gval_d M Q S w V x (f a) := by
-  obtain ⟨f,values,mem,inj,onto⟩ := h.dense_extension_l hZF O L generic hb dense
+  obtain_dep ⟨f,values,mem,inj,onto⟩ := h.dense_extension_l hZF O L generic hb dense
   have source := reg_generic_l O L hZF h generic (h.dense_hit_l hZF L generic hb dense)
   have over x a (ha : Gval_d M P R z (Pull_generic_d M F V) x a) :
       Gval_d M Q S w V x (f a) := by
-    obtain ⟨p,s,⟨q,pq,hq⟩,hs,sa⟩ := ha
-    obtain ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
+    obtain_dep ⟨p,s,⟨q,pq,hq⟩,hs,sa⟩ := ha
+    obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
     have mapped := nmap_check_l hZF
       (fun r => ⟨fun pr => functional p r q pr pq,fun eq => eq.symm ▸ pq⟩) hs ht
     exact ⟨q,t,hq,ht,values a s t sa mapped⟩
-  refine ⟨f,values,mem,inj,onto,fun x a => ⟨over x a,fun ha => ?_⟩⟩
+  refine_pack ⟨f,values,mem,inj,onto,fun x a => ⟨over x a,fun ha => ?_⟩⟩
   obtain ⟨d,hd⟩ := gval_exists_l hZF source x
   exact inj ((over x d hd).unique_l L hZF generic ha) ▸ hd
 
@@ -42,7 +42,7 @@ theorem Reg_map_d.dense_ground_l (h : Reg_map_d M P R z Q S w F) (hZF : M.Models
     (dense : ∀ q, Below_d M Q S w q b → ∃ p r, Entry_d M p r F ∧ Entry_d M r q S) :
     Miso_over_d (Internal.extension_l M hZF P R z (Pull_generic_d M F V)) (Internal.extension_l M hZF Q S w V)
       (Gval_d M P R z (Pull_generic_d M F V)) (Gval_d M Q S w V) := by
-  obtain ⟨f,_,mem,inj,onto,over⟩ := h.dense_ground_values_l hZF O L functional generic hb dense
+  obtain_dep ⟨f,_,mem,inj,onto,over⟩ := h.dense_ground_values_l hZF O L functional generic hb dense
   exact ⟨f,mem,inj,onto,over⟩
 
 theorem Dmap_d.ground_l (h : Dmap_d P R z Q S w F) (hZF : M.Models ZF)

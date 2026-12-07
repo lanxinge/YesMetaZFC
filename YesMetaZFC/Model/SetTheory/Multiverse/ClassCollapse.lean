@@ -28,7 +28,7 @@ end Syntax
 
 section Native
 variable {M : Structure.{u}} (K : M.Models KP)
-local notation "I" => kp_pair_l K
+local_alias "I" => kp_pair_l K
 
 theorem mv_collapse_bound_l {p w : M.Domain} (hw : M.IsOmega w) :
     Mv_collapse_cond_d I p ↔ M.IsSetFunction I p ∧
@@ -38,7 +38,7 @@ theorem mv_collapse_bound_l {p w : M.Domain} (hw : M.IsOmega w) :
   exact ⟨f,n,eq ▸ hn,b⟩
 
 theorem mv_collapse_empty_l {b w : M.Domain} (hw : M.IsOmega w) (hb : ∀ t, ¬ M.mem t b) : Mv_collapse_cond_d I b := by
-  obtain ⟨n,_,hn⟩ := hw.1.1
+  obtain_dep ⟨n,_,hn⟩ := hw.1.1
   exact (mv_collapse_bound_l K hw).mpr ⟨⟨fun t h => (hb t h).elim,
     fun _ _ _ ⟨t,_,h⟩ _ => (hb t h).elim⟩,n,hn,fun _ _ ⟨t,_,h⟩ => (hb t h).elim⟩
 
@@ -51,7 +51,7 @@ theorem mv_collapse_cell_l {w i a t p : M.Domain} (hw : M.IsOmega w) (hi : M.mem
       exact (I).injective (((hp c).mp cp) ▸ hc) ht
     · rintro ⟨rfl,rfl⟩
       exact ⟨t,ht,(hp t).mpr rfl⟩
-  obtain ⟨n,s,hn⟩ := hw.1.2 i hi
+  obtain_dep ⟨n,s,hn⟩ := hw.1.2 i hi
   refine ⟨(mv_collapse_bound_l K hw).mpr ⟨⟨?_,?_⟩,n,hn,?_⟩,row⟩
   · intro c hc
     exact ⟨i,a,((hp c).mp hc).symm ▸ ht⟩
@@ -60,12 +60,12 @@ theorem mv_collapse_cell_l {w i a t p : M.Domain} (hw : M.IsOmega w) (hi : M.mem
 
 private theorem mv_collapse_extend_l {p w : M.Domain} (hw : M.IsOmega w) (hp : Mv_collapse_cond_d I p) (a : M.Domain) :
     ∃ q, Mv_collapse_cond_d I q ∧ M.MemberSubset p q ∧ ∃ i, M.PairMember I i a q := by
-  obtain ⟨h,n,hn,bound⟩ := (mv_collapse_bound_l K hw).mp hp
-  obtain ⟨t,ht⟩ := (I).total n a
-  obtain ⟨c,hc⟩ := KP.exists_singleton K t
-  obtain ⟨f,cell⟩ := mv_collapse_cell_l K hw hn ht hc
-  obtain ⟨q,hq⟩ := KP.exists_unionOfTwo K p c
-  obtain ⟨s,ns,hs⟩ := hw.1.2 n hn
+  obtain_dep ⟨h,n,hn,bound⟩ := (mv_collapse_bound_l K hw).mp hp
+  obtain_dep ⟨t,ht⟩ := (I).total n a
+  obtain_dep ⟨c,hc⟩ := KP.exists_singleton K t
+  obtain_dep ⟨f,cell⟩ := mv_collapse_cell_l K hw hn ht hc
+  obtain_dep ⟨q,hq⟩ := KP.exists_unionOfTwo K p c
+  obtain_dep ⟨s,ns,hs⟩ := hw.1.2 n hn
   have row i x : M.PairMember I i x q ↔ M.PairMember I i x p ∨ M.PairMember I i x c := by
     constructor
     · rintro ⟨v,hv,vq⟩
@@ -91,8 +91,8 @@ end Native
 
 section Coded
 variable (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_l.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theorem mv_collapse_poset_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w) :
     ∃ P : Mv_poset_m M B.omega,
@@ -100,8 +100,8 @@ theorem mv_collapse_poset_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w) 
       (∀ p q : M.native_l.Domain, B.model.PairMember B.pair_l p.val q.val P.order ↔ Mv_collapse_le_d I p q) := by
   let φ : Formula 1 2 := mv_collapse_cond_m (𝒞 := kpair_convention_l) (.bound 0)
   let ψ : Formula 1 3 := mv_collapse_le_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
-  obtain ⟨A,hA,ar⟩ := mv_define_l B M w φ (mv_collapse_cond_m_freeClosed _ rfl)
-  obtain ⟨R,hR,rr⟩ := mv_define_rel_l B M w ψ (mv_collapse_le_m_freeClosed _ _ rfl rfl)
+  obtain_dep ⟨A,hA,ar⟩ := mv_define_l B M w φ (mv_collapse_cond_m_freeClosed _ rfl)
+  obtain_dep ⟨R,hR,rr⟩ := mv_define_rel_l B M w ψ (mv_collapse_le_m_freeClosed _ _ rfl rfl)
   have cond (p : M.native_l.Domain) : B.model.mem p.val A ↔ Mv_collapse_cond_d I p :=
     (ar p).trans (mv_collapse_cond_sat_l I Z.1 _ (.bound 0))
   have ord (p q : M.native_l.Domain) : B.model.PairMember B.pair_l p.val q.val R ↔ Mv_collapse_le_d I p q :=
@@ -111,11 +111,11 @@ theorem mv_collapse_poset_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w) 
     ((h p).mp hp).1
   have bounds p q (h : B.model.PairMember B.pair_l p q R) :
       B.model.mem p A ∧ B.model.mem q A := by
-    obtain ⟨_,_,_,_,_,hr⟩ := hR
-    obtain ⟨hp,hq,_⟩ := (hr p q).mp h
+    obtain_dep ⟨_,_,_,_,_,hr⟩ := hR
+    obtain_dep ⟨hp,hq,_⟩ := (hr p q).mp h
     have h' := (ord ⟨p,hp⟩ ⟨q,hq⟩).mp h
     exact ⟨(cond ⟨p,hp⟩).mpr h'.1,(cond ⟨q,hq⟩).mpr h'.2.1⟩
-  obtain ⟨b,hb⟩ := KP.exists_empty K
+  obtain_dep ⟨b,hb⟩ := KP.exists_empty K
   have bc := mv_collapse_empty_l K hw hb
   refine ⟨⟨A,R,hA,hR,⟨b.val,(cond b).mpr bc⟩,bounds,?_,?_⟩,cond,ord⟩
   · intro p hp
@@ -151,37 +151,37 @@ theorem mv_collapse_generic_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w
     g.2.2.1 p.val q.val hp ((ord p q).mpr ⟨fromG p hp,hq,sub⟩)
   refine ⟨?_,?_,?_⟩
   · intro b hb
-    obtain ⟨p,hp⟩ := g.2.1
+    obtain_dep ⟨p,hp⟩ := g.2.1
     exact lift (p := ⟨p,inM p (g.1 p hp)⟩) hp (mv_collapse_empty_l K hw hb) (fun t ht => (hb t ht).elim)
   · intro a
     let φ : Formula 1 2 := mv_collapse_hit_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
-    obtain ⟨D,hD,dr⟩ := mv_define_l B M a φ (mv_collapse_hit_m_freeClosed _ _ rfl rfl)
+    obtain_dep ⟨D,hD,dr⟩ := mv_define_l B M a φ (mv_collapse_hit_m_freeClosed _ _ rfl rfl)
     have read (p : M.native_l.Domain) : B.model.mem p.val D ↔ Mv_collapse_hit_d I p a :=
       (dr p).trans (mv_collapse_hit_sat_l I Z.1 _ (.bound 0) (.bound 1))
     have sub p (hp : B.model.mem p D) : B.model.mem p P.carrier := by
-      obtain ⟨_,_,_,_,code⟩ := hD
+      obtain_dep ⟨_,_,_,_,code⟩ := hD
       let q : M.native_l.Domain := ⟨p,((code p).mp hp).1⟩
       exact (cond q).mpr ((read q).mp hp).1
     have dense p (hp : B.model.mem p P.carrier) :
         ∃ q, B.model.mem q D ∧ B.model.PairMember B.pair_l q p P.order := by
       let r : M.native_l.Domain := ⟨p,inM p hp⟩
       have h := (cond r).mp hp
-      obtain ⟨q,hq,rq,hit⟩ := mv_collapse_extend_l K hw h a
+      obtain_dep ⟨q,hq,rq,hit⟩ := mv_collapse_extend_l K hw h a
       exact ⟨q.val,(read q).mpr ⟨hq,hit⟩,(ord q r).mpr ⟨hq,h,rq⟩⟩
-    obtain ⟨p,hp,hpd⟩ := g.2.2.2.2 D hD sub dense
+    obtain_dep ⟨p,hp,hpd⟩ := g.2.2.2.2 D hD sub dense
     let r : M.native_l.Domain := ⟨p,inM p (g.1 p hp)⟩
-    obtain ⟨h,i,t,ht,tp⟩ := (read r).mp hpd
-    obtain ⟨n,nw,le⟩ := ((mv_collapse_bound_l K hw).mp h).2
+    obtain_dep ⟨h,i,t,ht,tp⟩ := (read r).mp hpd
+    obtain_dep ⟨n,nw,le⟩ := ((mv_collapse_bound_l K hw).mp h).2
     have iw := hw.transitive K n nw i (le i a ⟨t,ht,tp⟩)
-    obtain ⟨c,hc⟩ := KP.exists_singleton K t
+    obtain_dep ⟨c,hc⟩ := KP.exists_singleton K t
     have cc := (mv_collapse_cell_l K hw iw ht hc).1
-    exact ⟨i,t,c,iw,ht,hc,lift (p := r) hp cc (fun t ht => ((hc t).mp ht).symm ▸ tp)⟩
+    exact_pack ⟨i,t,c,iw,ht,hc,lift (p := r) hp cc (fun t ht => ((hc t).mp ht).symm ▸ tp)⟩
   · intro i a b p q hp hq ip iq
-    obtain ⟨r,hr,rp,rq⟩ := g.2.2.2.1 p.val q.val hp hq
+    obtain_dep ⟨r,hr,rp,rq⟩ := g.2.2.2.1 p.val q.val hp hq
     let s : M.native_l.Domain := ⟨r,inM r (g.1 r hr)⟩
     have rcond := fromG s hr
-    obtain ⟨u,iu,up⟩ := ip
-    obtain ⟨v,iv,vq⟩ := iq
+    obtain_dep ⟨u,iu,up⟩ := ip
+    obtain_dep ⟨v,iv,vq⟩ := iq
     exact rcond.1.2 i a b ⟨u,iu,((ord s p).mp rp).2.2 u up⟩
       ⟨v,iv,((ord s q).mp rq).2.2 v vq⟩
 end Coded

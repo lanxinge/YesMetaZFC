@@ -20,10 +20,10 @@ theorem h_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (x : M.Domain)
   obtain ⟨T, hT⟩ := ZF.tc_exists_l I hZF a
   have hxT := hT.1 a hT.2.1 x ((ha x).mpr (Or.inl rfl))
   have hωT := hT.1 a hT.2.1 ω ((ha ω).mpr (Or.inr rfl))
-  obtain ⟨γ, F, hγ, hF, hf⟩ := ordinal_enum_l hZFC I T
+  obtain_dep ⟨γ, F, hγ, hF, hf⟩ := ordinal_enum_l hZFC I T
   obtain ⟨G, hG⟩ := ZF.exists_identityBijection hZF I γ
   obtain ⟨J, hJ⟩ := ZF.ordinal_image_bound_l I hZF hγ ⟨G, hG.1⟩ hF hf
-  obtain ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I hγ
+  obtain_dep ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I hγ
   obtain ⟨K, hK⟩ := hμ.2.symm hZF I
   obtain ⟨L, hL⟩ := ZF.exists_compositionInjection hZF I hJ hK.1
   obtain ⟨W, hW⟩ := ZF.exists_inclusionInjection hZF I (hT.1 ω hωT)
@@ -37,6 +37,6 @@ theorem h_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (x : M.Domain)
     · exact he.symm ▸ hμχ
     · exact hχ.1.transitive μ hμχ ω he
   obtain ⟨H, hH⟩ := ZF.h_exists_l I hZF hχr.isCardinal
-  exact ⟨χ, H, hχr, hωχ, hH, (hH x).mpr (ZF.hmem_of_transitive_l I hZF hT.1 hxT hμχ ⟨L, hL⟩)⟩
+  exact_pack ⟨χ, H, hχr, hωχ, hH, (hH x).mpr (ZF.hmem_of_transitive_l I hZF hT.1 hxT hμχ ⟨L, hL⟩)⟩
 
 end YesMetaZFC.SetTheory.ZFC

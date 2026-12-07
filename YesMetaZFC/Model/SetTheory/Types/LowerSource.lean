@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tf_lower_type_s : UnarySchema 7 where
+noncomputable def tf_lower_type_s : UnarySchema 7 where
   code := closedₛ set[8] ⟪∃ B, ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 5 : Term 8)⌝ₛ, B) ∧
     (∃ U ∈ ⌜(.bound 6 : Term 8)⌝ₛ, ∃ D ∈ ⌜(.bound 6 : Term 8)⌝ₛ,
       ⌜tt_constants0_m⌝ₚ(⌜(.bound 5 : Term 8)⌝ₛ, B, U) ∧
@@ -20,7 +20,7 @@ def tf_lower_type_s : UnarySchema 7 where
         ⌜tf_query_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 3 : Term 8)⌝ₛ, ⌜(.bound 6 : Term 8)⌝ₛ,
           ⌜(.bound 4 : Term 8)⌝ₛ, ⌜(.bound 2 : Term 8)⌝ₛ, ⌜(.bound 1 : Term 8)⌝ₛ, p)))⟫
 
-def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 d :=
+noncomputable def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 d :=
   pred_m tf_lower_type_s (Fin.cases δ (Fin.cases h (Fin.cases A (Fin.cases n (Fin.cases τ
     (Fin.cases C (fun _ => ω))))))) t
 
@@ -50,11 +50,11 @@ theorem tf_lower_type_read_l {d} (ρ : Env M d) (ω C τ n A h δ t : Term d) :
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "ny" => Nonempty.intro (Subtype.mk ω hωY)
-local notation "N" => rt_model_l Y ny
-local notation "J" => fp_rank_interpretation_l Q hZF hω hY hωY
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "ny" => Nonempty.intro (Subtype.mk ω hωY)
+local_alias "N" => rt_model_l Y ny
+local_alias "J" => fp_rank_interpretation_l Q hZF hω hY hωY
 
 include hω hY in
 private theorem tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U D c R s : M.Domain}
@@ -110,7 +110,7 @@ private theorem tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U
     let B' : (N).Domain := ⟨B, ht C.val C.property B (ZF.v_mem_l Q hZF hB hC hτξ)⟩
     let U' : (N).Domain := ⟨U, ht C.val C.property U huC⟩
     let D' : (N).Domain := ⟨D, ht C.val C.property D hdC⟩
-    exact ⟨B', (rt_fp_v_l Q hZF hω hY hωY τ B').mpr hB, U', huC, D', hdC,
+    exact_pack ⟨B', (rt_fp_v_l Q hZF hω hY hωY τ B').mpr hB, U', huC, D', hdC,
       (const B' U' D').mpr constants, (pools B' U' D' huC).mpr pool,
       fun p hp => ((truth p.val).mp hp).1,
       fun p hp => (truth p.val).trans ((and_iff_right hp).trans (query B' U' D' p hp).symm)⟩

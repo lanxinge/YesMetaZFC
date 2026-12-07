@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 正规性以实际函数图及其精确常值纤维表述。 -/
-def Nm_normal_d (κ U : M.Domain) : Prop := ∀ A f,
+noncomputable def Nm_normal_d (κ U : M.Domain) : Prop := ∀ A f,
   M.mem A U → Fn0_d κ κ f →
   (∀ x y, M.mem x A → Rd_entry_d x y f → M.mem y x) →
   ∃ β B, M.mem β κ ∧ M.mem B U ∧
@@ -33,9 +33,9 @@ theorem nm_normal_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term d) 
     Formula.satisfies σ (nm_normal_m κ U) ↔ Nm_normal_d (κ.eval σ) (U.eval σ) := by
   simp (disch := assumption) only [nm_normal_read_l, Nm_normal_native_d, Nm_normal_d]
   exact ⟨fun h A f hA hf reg => by
-    obtain ⟨b,hb,B,hB,read⟩ := h A hA f hf (fun x hx y xy => reg x y hx xy)
+    obtain_dep ⟨b,hb,B,hB,read⟩ := h A hA f hf (fun x hx y xy => reg x y hx xy)
     exact ⟨b,B,hb,hB,read⟩,fun h A hA f hf reg => by
-    obtain ⟨b,B,hb,hB,read⟩ := h A f hA hf (fun x y hx xy => reg x hx y xy)
+    obtain_dep ⟨b,B,hb,hB,read⟩ := h A f hA hf (fun x y hx xy => reg x hx y xy)
     exact ⟨b,hb,B,hB,read⟩⟩
 
 set_predicate Nm_measure_native_d / nm_measure_m (κ U) in M satisfies nm_measure_read_l :=
@@ -53,16 +53,16 @@ theorem ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U : M.Dom
     (hc : Wd_crit_d I X j κ k) (hU : Ed_filter_d I j κ κ U) : Nm_normal_d κ U := by
   have hX := v_transitive_l I hV
   have hj : M.IsSetFunctionFromTo I j X Y := by
-    obtain ⟨_, _, _, _, _, _, hj⟩ := h
+    obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h
     exact hj.1.1
   intro A f hAU hf regressive
-  obtain ⟨hAκ, A', hjA, hκA⟩ := (hU A).mp hAU
+  obtain_dep ⟨hAκ, A', hjA, hκA⟩ := (hU A).mp hAU
   -- 同一个种子属于 j(A)，故可以在种子 κ 处求 j(f) 的值。
   have hκk : M.mem κ k := (ed_subset_l I hZF hω h hX hY hjA hc.image).mp hAκ κ hκA
   have hfX : M.mem f X := v_relation_mem_l I hV hδ hc.source (fun p hp => hf.1 p hp)
-  obtain ⟨f', _, hjf⟩ := hj.2.2 f hfX
+  obtain_dep ⟨f', _, hjf⟩ := hj.2.2 f hfX
   have hf' := (spred_function_l I hZF hω h hX hY hc.image hc.image hjf).mp hf
-  obtain ⟨β, hβk, hκβ⟩ := hf'.2.1 κ hκk
+  obtain_dep ⟨β, hβk, hκβ⟩ := hf'.2.1 κ hκk
   let φ : Formula 1 3 := Formula.forallMem (.bound 2)
     (Formula.forallMem (.bound 2)
       (.imp (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))))
@@ -76,13 +76,13 @@ theorem ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U : M.Dom
     rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at tr
   -- 回归性给 β=j(f)(κ)<κ；临界点以下的 β 因而被 j 固定。
   have hβκ : M.mem β κ := tr.mp (fun x hx y _ hxy => regressive x y hx hxy) κ hκA β hβk hκβ
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   have hPX := hX P (v_power_mem_l I hV hδ hc.source hP)
   let ψ : Delta0UnarySchema 3 := {
     code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2))
     delta0 := deltaₛ .conj (.mem _ _) (rd_entry0_delta_l ..) }
   -- 分离实际纤维 A∩f⁻¹{β}，并用种子在像纤维中的成员关系证明它仍属于原 U。
-  obtain ⟨B, _, spec, large⟩ := ed_separate_delta_l I hZF hω h hX hY hP hPX hc.image hκk hU ψ
+  obtain_dep ⟨B, _, spec, large⟩ := ed_separate_delta_l I hZF hω h hX hY hP hPX hc.image hκk hU ψ
     ⟨Fin.cases β (Fin.cases f (fun _ => A)), fun _ => κ⟩
     ⟨Fin.cases β (Fin.cases f' (fun _ => A')), fun _ => κ⟩
     (Fin.cases (hc.fixed β hβκ) (Fin.cases hjf (fun _ => hjA)))
@@ -98,9 +98,9 @@ theorem ed_critical_normal_measure_l (hZF : M.Models ZF) {ω δ X C Y E j κ k P
     (hc : Wd_crit_d I X j κ k) (hκk : M.mem κ k) (hP : M.IsPowerSetOf P κ) :
     ∃ U, Ed_filter_d I j κ κ U ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
-  obtain ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h (v_transitive_l I hV) hY hc hκk hP
+  obtain_dep ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h (v_transitive_l I hV) hY hc hκk hP
     (v_power_mem_l I hV hδ hc.source hP)
-  exact ⟨U, hU, hu, hn, ed_complete_l I hZF hω h hY hV hδ hc hc.image hκk hU,
+  exact_pack ⟨U, hU, hu, hn, ed_complete_l I hZF hω h hY hV hδ hc hc.image hκk hU,
     ed_critical_normal_l I hZF hω hV hδ h hY hc hU⟩
 
 /-- 武丁性提供任意指定界以上的实际正规非主完备测度，所有性质属于同一个 U。 -/
@@ -109,14 +109,14 @@ theorem wd_normal_ultrafilter_l (hZF : M.Models ZF) {δ α : M.Domain}
     ∃ ω κ U, M.IsOmega ω ∧ M.mem ω κ ∧ M.mem α κ ∧ M.mem κ δ ∧
       M.IsCardinal I κ ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
-  obtain ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
-  obtain ⟨F, hF⟩ := hr.2.1
+  obtain_dep ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
+  obtain_dep ⟨F, hF⟩ := hr.2.1
   have hl := hF.1
-  obtain ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
-  obtain ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
+  obtain_dep ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
+  obtain_dep ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
   have hβX : M.MemberSubset β X := fun x hx => ZF.v_ordinal_subset_l I hZF hV x (hl.1.transitive β hβ x hx)
-  obtain ⟨κ, hκδ, hk⟩ := hd β hβX
-  obtain ⟨N, B, j, W, k, hN, _, _, hW, _, hj, hc, hνk, trace⟩ := hk ν hν
+  obtain_dep ⟨κ, hκδ, hk⟩ := hd β hβX
+  obtain_dep ⟨N, B, j, W, k, hN, _, _, hW, _, hj, hc, hνk, trace⟩ := hk ν hν
   have hn : ¬ M.mem κ β := by
     intro hκβ
     have hkB := (spred_predicate_l I hZF hω hj hc.image).mp hκβ
@@ -135,10 +135,10 @@ theorem wd_normal_ultrafilter_l (hZF : M.Models ZF) {δ α : M.Domain}
     exact Structure.IsOrdinal.mem_of_properSubset hZF.1 hc.ordinal hc.ordinal_image
       ⟨hs, fun he => hc.moved (hZF.1.eq_of_same_members κ k he)⟩
       (KP.difference_exists_d (ZF.modelsKP hZF) κ k)
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
-  obtain ⟨U, hU, hu, hp, complete, normal⟩ :=
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨U, hU, hu, hp, complete, normal⟩ :=
     ed_critical_normal_measure_l I hZF hω hV hl hj hN hc hκk hP
-  exact ⟨ω, κ, U, hω, ed_critical_omega_l I hZF hω hj (v_transitive_l I hV) hN hc,
+  exact_pack ⟨ω, κ, U, hω, ed_critical_omega_l I hZF hω hj (v_transitive_l I hV) hN hc,
     hακ, hκδ, ed_cardinal_l I hZF hc.ordinal hu hp complete, hu, hp, complete, normal⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

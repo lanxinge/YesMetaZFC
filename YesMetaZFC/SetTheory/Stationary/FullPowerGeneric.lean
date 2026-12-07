@@ -24,13 +24,13 @@ theorem ft_power_generic_l (hZFC : M.Models ZFC) {ω m V P R X A : M.Domain}
     (hX : M.mem X V) (power : M.IsPowerSetOf A X) : G A := by
   let Z := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain ⟨A', power', condition⟩ := ft_power_condition_l I Z hω limit rank hX
+  obtain_dep ⟨A', power', condition⟩ := ft_power_condition_l I Z hω limit rank hX
   have eq := power'.eq Z.1 power
   subst A'
   have hAP := (carrier A).mpr condition
-  obtain ⟨a, Y, ha, union, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hX
+  obtain_dep ⟨a, Y, ha, union, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hX
   have below : Ft_le_d (M := M) a A := by
-    refine ⟨Y, X, union, ft_power_union_l power, sub, fun z _ => ?_⟩
+    refine_pack ⟨Y, X, union, ft_power_union_l power, sub, fun z _ => ?_⟩
     obtain ⟨t, cap⟩ := KP.intersection_exists_d (ZF.modelsKP Z) z X
     exact ⟨t, (power t).mpr (fun x hx => ((cap x).mp hx).2), cap⟩
   exact generic.upward a A ha hAP ((order a A).mpr ⟨(generic.proper a ha).1, hAP, below⟩)

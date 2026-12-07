@@ -30,26 +30,26 @@ theorem cl_countable_rows_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Dom
   have entry x y A := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y A
   have value {G i : W.Domain} (gf : W.IsSetFunction I G) {y : M.Domain} (iy : Rd_entry_d (e i) y (e G)) :
       ∃ x, Rd_entry_d i x G ∧ e x = y := by
-    obtain ⟨j,x,jx,ej,ex⟩ := (image_entries_l e full gf.1 (e i) y).mp iy
+    obtain_dep ⟨j,x,jx,ej,ex⟩ := (image_entries_l e full gf.1 (e i) y).mp iy
     have eq := ei ej
     exact ⟨x,eq ▸ jx,ex⟩
-  obtain ⟨⟨ff,fd,nf,nd,jf,jd,valid,links,un⟩,f,fi⟩ := rows
+  obtain_dep ⟨⟨ff,fd,nf,nd,jf,jd,valid,links,un⟩,f,fi⟩ := rows
   have af := cl_fn_domain_image_l K k e ei full ff fd
   have an := cl_fn_domain_image_l K k e ei full nf nd
   have aj := cl_fn_domain_image_l K k e ei full jf jd
   have hcount := image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full ((co_inj0_iff_l k).mp fi)
   refine ⟨⟨af.1,af.2,an.1,an.2,aj.1,aj.2,?_,?_,?_⟩,e f,(co_inj0_iff_l K).mpr hcount⟩
   · intro i r ir
-    obtain ⟨i,r,entryF,rfl,rfl⟩ := (image_entries_l e full ff.1 i r).mp ir
-    obtain ⟨p,v,ip,tag,cert,iy,il⟩ := valid i r entryF
-    exact ⟨e p,fun j => e (v j),(entry i p E).mp ip,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
+    obtain_dep ⟨i,r,entryF,rfl,rfl⟩ := (image_entries_l e full ff.1 i r).mp ir
+    obtain_dep ⟨p,v,ip,tag,cert,iy,il⟩ := valid i r entryF
+    exact_pack ⟨e p,fun j => e (v j),(entry i p E).mp ip,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
       (cl_limit_record_image_l K k e ei full).mp cert,(entry i (v 12) N).mp iy,(entry i (v 15) J).mp il⟩
   · intro i j Y U L V ij iy il ju jv
-    obtain ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
-    obtain ⟨j,U,jU,rfl,rfl⟩ := (image_entries_l e full nf.1 j U).mp ju
+    obtain_dep ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
+    obtain_dep ⟨j,U,jU,rfl,rfl⟩ := (image_entries_l e full nf.1 j U).mp ju
     obtain ⟨L,iL,rfl⟩ := value jf il
     obtain ⟨V,jV,rfl⟩ := value jf jv
-    obtain ⟨yU,tr,⟨f,fU,fi⟩,p,r,rU,T,tU,g,gU,v,ip,hc,tag,cert,vy,vl⟩ := links i j Y U L V (mem.mp ij) iY iL jU jV
+    obtain_dep ⟨yU,tr,⟨f,fU,fi⟩,p,r,rU,T,tU,g,gU,v,ip,hc,tag,cert,vy,vl⟩ := links i j Y U L V (mem.mp ij) iY iL jU jV
     let ρ : Env W 3 := ⟨fun i => [L,Y,V].get i,fun _ => L⟩
     let σ : Env W 4 := ⟨fun i => [ω,T,g,p].get i,fun _ => ω⟩
     have tr' : Co_ns_trace0_d (e L) (e Y) (e V) :=
@@ -59,17 +59,17 @@ theorem cl_countable_rows_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Dom
       (kc_cover_sat_l K.1 (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
         ((delta0_image_l e ei full (kc_cover_delta_l ..) σ).mp ((kc_cover_sat_l k.1 σ ..).mpr hc))
     have fi' := image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full ((co_inj0_iff_l k).mp fi)
-    exact ⟨mem.mpr yU,tr',⟨e f,mem.mpr fU,(co_inj0_iff_l K).mpr fi'⟩,e p,e r,mem.mpr rU,e T,mem.mpr tU,e g,mem.mpr gU,
+    exact_pack ⟨mem.mpr yU,tr',⟨e f,mem.mpr fU,(co_inj0_iff_l K).mpr fi'⟩,e p,e r,mem.mpr rU,e T,mem.mpr tU,e g,mem.mpr gU,
       fun j => e (v j),(entry i p E).mp ip,hc',(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
       (cl_limit_record_image_l K k e ei full).mp cert,congrArg e vy,congrArg e vl⟩
   · intro x
     constructor
     · intro hx
       obtain ⟨y,hy,rfl⟩ := (full X x).mp hx
-      obtain ⟨i,iw,Y,iy,hy⟩ := (un y).mp hy
+      obtain_dep ⟨i,iw,Y,iy,hy⟩ := (un y).mp hy
       exact ⟨e i,mem.mpr iw,e Y,(entry i Y N).mp iy,mem.mpr hy⟩
     · rintro ⟨i,iw,Y,iy,xY⟩
-      obtain ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
+      obtain_dep ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
       obtain ⟨y,hy,rfl⟩ := (full Y x).mp xY
       exact mem.mpr ((un y).mpr ⟨i,mem.mp iw,Y,iY,hy⟩)
 

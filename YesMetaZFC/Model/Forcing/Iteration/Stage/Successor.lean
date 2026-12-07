@@ -38,38 +38,38 @@ theorem two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
   let φ : BinarySchema 2 := { code := closedₛ row_code_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ c q : φ.denote ρ c q ↔ Row_code_d M α t c q := readₛ row_code_sat_l hZF.1 ((ρ.push c).push q) _ _ _ _
   have total c (hc : M.mem c C) : ∃ q, φ.denote ρ c q := by
-    obtain ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
+    obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
     obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
     exact ⟨q, (hφ c q).mpr ⟨p, s, hcp, hq⟩⟩
   have unique c (_ : M.mem c C) q r (hq : φ.denote ρ c q) (hr : φ.denote ρ c r) : q = r := by
-    obtain ⟨p, s, hcp, hq⟩ := (hφ c q).mp hq
-    obtain ⟨p', s', hcp', hr⟩ := (hφ c r).mp hr
+    obtain_dep ⟨p, s, hcp, hq⟩ := (hφ c q).mp hq
+    obtain_dep ⟨p', s', hcp', hr⟩ := (hφ c r).mp hr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hcp'
     exact row_append_unique_l M hZF.1 hq hr
   have inj c d q (hc : M.mem c C) (hd : M.mem d C) (hcq : φ.denote ρ c q) (hdq : φ.denote ρ d q) : c = d := by
-    obtain ⟨p, s, hcp, hpq⟩ := (hφ c q).mp hcq
-    obtain ⟨p', s', hdp, hp'q⟩ := (hφ d q).mp hdq
+    obtain_dep ⟨p, s, hcp, hpq⟩ := (hφ c q).mp hcq
+    obtain_dep ⟨p', s', hdp, hp'q⟩ := (hφ d q).mp hdq
     have hp := hrow p ((two_step_mem_l h hcp).mp hc).2.1.1
     have hp' := hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1
     obtain ⟨rfl, rfl⟩ := row_append_injective_l hZF.1 hα hp hp' hpq hp'q
     exact kpair_unique_l M hZF.1 hcp hdp
-  obtain ⟨D, V, F, hD', hF', hBij, hGraph, hV, K, hReg⟩ := order_recode_l hZF L φ ρ total unique inj
+  obtain_dep ⟨D, V, F, hD', hF', hBij, hGraph, hV, K, hReg⟩ := order_recode_l hZF L φ ρ total unique inj
   have hD q : M.mem q D ↔ ∃ c, M.mem c C ∧ Row_code_d M α t c q :=
     (hD' q).trans (exists_congr fun c => and_congr_right fun _ => hφ c q)
   have hF c q : Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q :=
     (hF' c q).trans (and_congr_right fun _ => hφ c q)
   have pre q (hq : M.mem q D) : ∃ p s, M.mem p B ∧ Row_append_d M α t p s q := by
-    obtain ⟨c, hc, p, s, hcp, hpq⟩ := (hD q).mp hq
+    obtain_dep ⟨c, hc, p, s, hcp, hpq⟩ := (hD q).mp hq
     exact ⟨p, s, ((two_step_mem_l h hcp).mp hc).2.1.1, hpq⟩
-  refine ⟨D, V, F, hD, hF, hBij, hGraph, hV, K, hReg, ?_, ?_, ?_⟩
+  refine_pack ⟨D, V, F, hD, hF, hBij, hGraph, hV, K, hReg, ?_, ?_, ?_⟩
   · intro q hq
-    obtain ⟨p, s, hp, hpq⟩ := pre q hq
+    obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
     exact row_append_row_l hα (hrow p hp) hβ hpq
   · intro q hq
-    obtain ⟨p, s, hp, hpq⟩ := pre q hq
+    obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
     exact ⟨p, hp, (hrow p hp).graph, row_append_prefix_l hα (hrow p hp) hpq⟩
   · intro 𝒞 I k ω hω hs q hq
-    obtain ⟨p, s, hp, hpq⟩ := pre q hq
+    obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
     exact row_append_supp_l I hZF hω (hs p hp) hpq
 
 end YesMetaZFC.Model.Forcing.Internal

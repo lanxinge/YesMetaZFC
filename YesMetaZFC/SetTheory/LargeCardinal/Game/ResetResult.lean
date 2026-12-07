@@ -12,9 +12,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_reset_native_d
+noncomputable def Tg_reset_native_d
     (ω c₀ X₀ R₀ n m T Q G E Λ H QT GT N R B σ u U β d o q C₀ S₀ γ Bγ w η C z χ : M.Domain)
     (mn : Smdl_d I d N R) (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
     (context : Tg_context_d I w N R η C)

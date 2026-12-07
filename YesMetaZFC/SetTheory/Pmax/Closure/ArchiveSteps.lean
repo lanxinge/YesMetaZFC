@@ -28,11 +28,11 @@ structure Cl_archive_step_d (w : Fin 19 → M.Domain) (i j : M.Domain) (v : Fin 
   check : Cl_archive_step0_d v
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 第一步的滤子和后继箭头来自原档案，起点的临界点和理想已精确还原。 -/
-def Cl_first_step_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
+noncomputable def Cl_first_step_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
     (w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain) (e ω c X S κ J : M.Domain) : Prop :=
   let N := smdl_structure_l I (R := R) ne
   ∃ j : N.Domain, N.mem j (w 10) ∧ N.SuccessorOf j (w 6) ∧
@@ -55,12 +55,12 @@ theorem Cl_prefix_scope_d.step_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.me
       Cl_archive_step_d w i j v ∧ (∀ l, Rd_entry_d (v l).val (a l) e) ∧ Cl_archive_step0_d a := by
   let N := smdl_structure_l I (R := R) ne
   have ja := (checked.2.1 j).mpr (.inl hj)
-  obtain ⟨c,_,A,_,T,_,d,_,C,_,V,_,p,_,f,_,k,_,J,_,U,_,ic,cm,jd,dm,rp,af,pk,pJ,jU,
+  obtain_dep ⟨c,_,A,_,T,_,d,_,C,_,V,_,p,_,f,_,k,_,J,_,U,_,ic,cm,jd,dm,rp,af,pk,pJ,jU,
     ⟨q,qA,generic⟩,eval⟩ := checked.1.2.2.2.2.1 j ja i succ.predecessor_mem succ
   have first : Rd_entry_d (w 6) (w 9) (w 3) := checked.2.2.1
   have fp := fn0_function_l kp (cl_archive_arrow_l kp checked.1 first root ic cm rp).1
-  obtain ⟨cd,ad,td⟩ := scope.chart i c A T hi ic cm
-  obtain ⟨dd,yd,vd⟩ := scope.chart j d C V hj jd dm
+  obtain_dep ⟨cd,ad,td⟩ := scope.chart i c A T hi ic cm
+  obtain_dep ⟨dd,yd,vd⟩ := scope.chart j d C V hj jd dm
   have pd := scope.arrow (w 6) i (w 9) X S c A T p start hi first root ic cm rp
   have fd := scope.arrow i j c A T d C V f hi hj ic cm jd dm af
   have of_member (x : N.Domain) (hx : N.mem x A) : M.mem x.val D :=
@@ -75,7 +75,7 @@ theorem Cl_prefix_scope_d.step_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.me
     Fin.cases cd (Fin.cases ad (Fin.cases td (Fin.cases dd (Fin.cases yd (Fin.cases vd
       (Fin.cases pd (Fin.cases fd (Fin.cases kd (Fin.cases id (Fin.cases ud
         (Fin.cases qd (fun i => i.elim0))))))))))))
-  obtain ⟨a,edge,move⟩ := cl_collapse_values_l Z ne scope.initial scope.iso v own
+  obtain_dep ⟨a,edge,move⟩ := cl_collapse_values_l Z ne scope.initial scope.iso v own
   let φ := cl_archive_step0_m (fun i => .bound i)
   have sat := (cl_archive_step0_sat_l kp.1 (⟨v,fun _ => v 0⟩ : Env N 12) (fun i => .bound i)).mpr h₀
   have dst := (cl_archive_step0_sat_l Z.1 (⟨a,fun _ => a 0⟩ : Env M 12) (fun i => .bound i)).mp
@@ -95,10 +95,10 @@ theorem Cl_prefix_scope_d.succ_l {ω W R B D Y e c X S κ J P : M.Domain} {ne : 
     (ke : Rd_entry_d (w 7).val κ e) (je : Rd_entry_d (w 8).val J e)
     (leg : Smap_d I ω c (a 0) X (a 1) (a 6)) :
     Il_succ_d I ω (a 0) (a 1) (a 2) (a 8) (a 9) (a 10) (a 3) (a 4) (a 5) (a 7) := by
-  obtain ⟨s,t,g,f⟩ := check
-  obtain ⟨tr,src⟩ := (co_member0_iff_l K).mp s
+  obtain_dep ⟨s,t,g,f⟩ := check
+  obtain_dep ⟨tr,src⟩ := (co_member0_iff_l K).mp s
   have dst := ((co_member0_iff_l K).mp t).2
-  obtain ⟨κ',J',Q,kf,jf,_,row⟩ := root.image_l Z hw tr src leg
+  obtain_dep ⟨κ',J',Q,kf,jf,_,row⟩ := root.image_l Z hw tr src leg
   have move {x y v' : (smdl_structure_l I (R := R) ne).Domain} {a b g : M.Domain}
       (x' : Rd_entry_d x.val a e) (y' : Rd_entry_d y.val b e) (z' : Rd_entry_d v'.val g e) :=
     cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso x' y' z'
@@ -123,20 +123,20 @@ theorem Cl_prefix_scope_d.first_succ_l {ω W R B D Y e c X S κ J P : M.Domain} 
       Cl_archive_step_d w (w 6) j v ∧ (∀ l, Rd_entry_d (v l).val (a l) e) ∧
         Il_succ_d I ω c X S κ J (a 10) (a 3) (a 4) (a 5) (a 7) := by
   have first : Rd_entry_d (w 6) (w 9) (w 3) := cert.2.2.1
-  obtain ⟨d,A',V',de,ae,ve,_,sm,_⟩ := scope.chart_read_l Z kp start first chart
+  obtain_dep ⟨d,A',V',de,ae,ve,_,sm,_⟩ := scope.chart_read_l Z kp start first chart
   let f := fn0_function_l K scope.iso.function
   have ec := f.1.2 (w 9).val d c de ce
-  obtain ⟨xa,vr⟩ := smdl_unique_l I (ec ▸ sm).1 root.model.1
+  obtain_dep ⟨xa,vr⟩ := smdl_unique_l I (ec ▸ sm).1 root.model.1
   subst A' V'
-  obtain ⟨v,a,step,edges,check⟩ := scope.step_read_l Z kp cert start chart start hj succ
+  obtain_dep ⟨v,a,step,edges,check⟩ := scope.step_read_l Z kp cert start chart start hj succ
   have cv := (fn0_function_l kp cert.1.1.2.1).1.2 (w 6) (v 0) (w 9) step.src first
   have vchart : Co_member0_d (w 9) (v 1) (v 2) := cv ▸ step.check.1
-  obtain ⟨xv,rv⟩ := kpair_injective_l _ ((co_member0_iff_l kp).mp vchart).2.1.1
+  obtain_dep ⟨xv,rv⟩ := kpair_injective_l _ ((co_member0_iff_l kp).mp vchart).2.1.1
     ((co_member0_iff_l kp).mp chart).2.1.1
   have ac := f.1.2 _ (a 0) c (cv ▸ edges 0) ce
   have ax := f.1.2 _ (a 1) X (xv ▸ edges 1) ae
   have ar := f.1.2 _ (a 2) S (rv ▸ edges 2) ve
-  obtain ⟨idn,idr⟩ := scope.identity_read_l Z kp hw cert (b := c) start first chart step.root ae (edges 6)
+  obtain_dep ⟨idn,idr⟩ := scope.identity_read_l Z kp hw cert (b := c) start first chart step.root ae (edges 6)
   have ak := ((idr κ (a 8)).mp
     ((cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso ke (edges 8) (edges 6)).mp step.height)).2.symm
   have aj := ((idr J (a 9)).mp
@@ -157,8 +157,8 @@ theorem Cl_prefix_scope_d.first_l {ω W R B D Y e c X S κ J P : M.Domain} {ne :
     (ce : Rd_entry_d (w 9).val c e) (ke : Rd_entry_d (w 7).val κ e) (je : Rd_entry_d (w 8).val J e) :
     Cl_first_step_d Z ne w e ω c X S κ J := by
   let N := smdl_structure_l I (R := R) ne
-  obtain ⟨j,oj,sj⟩ := KP.ordinal_successor_l kp (lim.1.mem start)
-  obtain ⟨l,lt,zl⟩ := lim.2.2 (w 6) start
+  obtain_dep ⟨j,oj,sj⟩ := KP.ordinal_successor_l kp (lim.1.mem start)
+  obtain_dep ⟨l,lt,zl⟩ := lim.2.2 (w 6) start
   have hj : N.mem j (w 10) := by
     have ol := lim.1.mem lt
     rcases oj.trichotomy kp.1 ol (KP.difference_exists_d kp) (KP.intersection_exists_d kp j l) with e | jl | lj

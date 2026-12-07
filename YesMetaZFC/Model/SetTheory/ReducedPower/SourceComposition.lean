@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
@@ -24,19 +24,19 @@ theorem sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
   have sat v x : φ.denote ρ v x ↔ ∃ w, M.mem w B ∧ Rd_entry_d v w t ∧ Rd_entry_d w x f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
     rfl
-  obtain ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hfX
-  obtain ⟨g, hg, hgf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ
+  obtain_dep ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hfX
+  obtain_dep ⟨g, hg, hgf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hfX (Fin.cases htX (fun _ => hB))) hA hC
     (fun v hv => by
-      obtain ⟨w, hw, hvw⟩ := ht.2.1 v hv
-      obtain ⟨x, _, hwx⟩ := hf.2.1 w hw
+      obtain_dep ⟨w, hw, hvw⟩ := ht.2.1 v hv
+      obtain_dep ⟨x, _, hwx⟩ := hf.2.1 w hw
       exact ⟨x, (bound w x hwx).2, (sat v x).mpr ⟨w, hw, hvw, hwx⟩⟩)
   refine ⟨g, ⟨hg, C, hC, hgf⟩, hgf.mono_target_l (hX C hC), fun v hv => ?_⟩
-  obtain ⟨x, hx, hvx⟩ := hgf.2.1 v hv
-  obtain ⟨w, hw, hvw, hwx⟩ := (sat v x).mp (hs v x hvx)
-  exact ⟨w, hw, x, hX C hC x hx, hvw, hwx, hvx⟩
+  obtain_dep ⟨x, hx, hvx⟩ := hgf.2.1 v hv
+  obtain_dep ⟨w, hw, hvw, hwx⟩ := (sat v x).mp (hs v x hvx)
+  exact_pack ⟨w, hw, x, hX C hC x hx, hvw, hwx, hvx⟩
 
 theorem rs_pullback_family_l {ω c X R A B t F G} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
@@ -51,9 +51,9 @@ theorem rs_pullback_family_l {ω c X R A B t F G} (hω : M.IsOmega ω)
   have sat f g : φ.denote ρ f g ↔ M.mem g G ∧ Cp0_d A B X t f g := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]
     rfl
-  obtain ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
+  obtain_dep ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
     (fun f hf => by
-      obtain ⟨g, hg, hc⟩ := sc_compose_l hZF hω hX hm theory hA hB htX ((hF f).mp hf).1 ht ((hF f).mp hf).2
+      obtain_dep ⟨g, hg, hc⟩ := sc_compose_l hZF hω hX hm theory hA hB htX ((hF f).mp hf).1 ht ((hF f).mp hf).2
       exact ⟨g, (sat f g).mpr ⟨(hG g).mpr ⟨hg.1, hc.1⟩, hc⟩⟩)
     (fun f hf g k hg hk => cp0_unique_l hZF.1 ht ((hF f).mp hf).2 ((sat f g).mp hg).2 ((sat f k).mp hk).2)
     (fun f g _ hg => ((sat f g).mp hg).1)

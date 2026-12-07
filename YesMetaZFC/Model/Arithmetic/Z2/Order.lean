@@ -11,10 +11,10 @@ open Logic FirstOrder Logic.Arithmetic.Z2
 set_option autoImplicit false
 universe u
 
-abbrev le_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
+noncomputable abbrev le_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
   Arithmetic.le_l (ℳ := reduct_m ℳ) m n
 
-abbrev lt_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
+noncomputable abbrev lt_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
   Arithmetic.lt_l (ℳ := reduct_m ℳ) m n
 
 theorem le_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}

@@ -12,11 +12,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def jh_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
+noncomputable def jh_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
 set_predicate Jh_value_d / jh_value_m (a Y) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s jh_op_s).schema] (rowₛ[], a, Y, a)⟫
 
-def J_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Jh_value_d a Y
+noncomputable def J_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Jh_value_d a Y
 theorem jh_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ Y, Jh_value_d a Y := by
   obtain ⟨Y, hy⟩ := rc_value_exists_l hM jh_op_s (jh_env_l a) (jh_op_total_l hM _) (jh_op_unique_l hM _) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr hy⟩
@@ -33,29 +33,29 @@ theorem jh_value_equation_l (hM : M.Models KPi) {a Y : M.Domain} (hy : Jh_value_
   have hv b X : Rc_value_d jh_op_s (jh_env_l a) b X ↔ Jh_value_d b X :=
     (rc_value_sat_l hKP.1 ..).symm.trans
       Iff.rfl
-  obtain ⟨F, _, hf, he⟩ := rc_value_equation_l hM jh_op_s (jh_env_l a) (jh_op_unique_l hM _)
+  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM jh_op_s (jh_env_l a) (jh_op_unique_l hM _)
     ((rc_value_sat_l hKP.1 ..).mp hy)
-  obtain ⟨R, P, hr, hp, hY⟩ := (jh_op_sat_l hM _ F Y).mp hf
+  obtain_dep ⟨R, P, hr, hp, hY⟩ := (jh_op_sat_l hM _ F Y).mp hf
   rw [hY t]
   change (∃ Z, M.mem Z P ∧ M.mem t Z) ↔ _
   constructor
   · rintro ⟨Z, hz, ht⟩
-    obtain ⟨X, hx, hs⟩ := (hp Z).mp hz
+    obtain_dep ⟨X, hx, hs⟩ := (hp Z).mp hz
     obtain ⟨b, hb⟩ := (hr X).mp hx
-    exact ⟨b, ((he b X).mp hb).1, X, (hv b X).mp ((he b X).mp hb).2, Z, hs, ht⟩
+    exact_pack ⟨b, ((he b X).mp hb).1, X, (hv b X).mp ((he b X).mp hb).2, Z, hs, ht⟩
   · rintro ⟨b, hb, X, hx, Z, hs, ht⟩
     exact ⟨Z, (hp Z).mpr ⟨X, (hr X).mpr ⟨b, (he b X).mpr ⟨hb, (hv b X).mpr hx⟩⟩, hs⟩, ht⟩
 
 theorem jh_step_spec_l (hM : M.Models KPi) {X Y : M.Domain} (hy : Jh_step_d X Y) :
     Rd_closed_d Y ∧ M.MemberSubset X Y ∧ M.mem X Y := by
-  obtain ⟨S, hs, hy⟩ := hy
+  obtain_dep ⟨S, hs, hy⟩ := hy
   have hy := rd_closure_spec_l hM hy
   exact ⟨hy.1, fun t ht => hy.2.1 t ((hs t).mpr (Or.inl ht)), hy.2.1 X hs.predecessor_mem⟩
 
 theorem jh_value_mono_l (hM : M.Models KPi) {a b X Y : M.Domain}
     (hab : M.MemberSubset a b) (hx : Jh_value_d a X) (hy : Jh_value_d b Y) : M.MemberSubset X Y := by
   intro t ht
-  obtain ⟨c, hc, V, hv, Z, hz, ht⟩ := (jh_value_equation_l hM hx t).mp ht
+  obtain_dep ⟨c, hc, V, hv, Z, hz, ht⟩ := (jh_value_equation_l hM hx t).mp ht
   exact (jh_value_equation_l hM hy t).mpr ⟨c, hab c hc, V, hv, Z, hz, ht⟩
 
 theorem jh_value_mem_l (hM : M.Models KPi) {a b X Y : M.Domain}
@@ -65,7 +65,7 @@ theorem jh_value_mem_l (hM : M.Models KPi) {a b X Y : M.Domain}
 
 theorem jh_step_transitive_l (hM : M.Models KPi) {X Y : M.Domain}
     (hx : M.TransitiveSet X) (hy : Jh_step_d X Y) : M.TransitiveSet Y := by
-  obtain ⟨S, hs, hy⟩ := hy
+  obtain_dep ⟨S, hs, hy⟩ := hy
   apply rd_closure_transitive_l hM ?_ hy
   intro a ha b hb
   apply (hs b).mpr; apply Or.inl
@@ -83,19 +83,19 @@ theorem jh_value_transitive_l (hM : M.Models KPi) {a Y : M.Domain}
   intro b ih
   apply (hφ b).mpr
   intro V hv t ht z hz
-  obtain ⟨c, hc, X, hx, Z, hs, ht⟩ := (jh_value_equation_l hM hv t).mp ht
+  obtain_dep ⟨c, hc, X, hx, Z, hs, ht⟩ := (jh_value_equation_l hM hv t).mp ht
   exact (jh_value_equation_l hM hv z).mpr
     ⟨c, hc, X, hx, Z, hs, jh_step_transitive_l hM ((hφ c).mp (ih c hc) X hx) hs t ht z hz⟩
 
 theorem jh_zero_l (hM : M.Models KPi) {a Y : M.Domain}
     (ha : ∀ b, ¬ M.mem b a) (hy : Jh_value_d a Y) : ∀ t, ¬ M.mem t Y := by
   intro t ht
-  obtain ⟨b, hb, _⟩ := (jh_value_equation_l hM hy t).mp ht
+  obtain_dep ⟨b, hb, _⟩ := (jh_value_equation_l hM hy t).mp ht
   exact ha b hb
 
 theorem jh_step_le_l (hM : M.Models KPi) {X A Z C : M.Domain} (hXA : M.MemberSubset X A)
     (hX : M.mem X A) (hz : Jh_step_d X Z) (hc : Jh_step_d A C) : M.MemberSubset Z C := by
-  obtain ⟨S, hs, hz⟩ := hz
+  obtain_dep ⟨S, hs, hz⟩ := hz
   have hc := jh_step_spec_l hM hc
   apply (rd_closure_spec_l hM hz).2.2 C hc.1
   intro t ht
@@ -110,7 +110,7 @@ theorem jh_successor_l (hM : M.Models KPi) {a s A B : M.Domain} (ha : M.IsOrdina
     apply hKP.1.eq_of_same_members; intro t
     constructor
     · intro ht
-      obtain ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hB t).mp ht
+      obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hB t).mp ht
       rcases (hs b).mp hb with hb | he
       · exact jh_step_le_l hM (jh_value_mono_l hM (ha.transitive b hb) hx hA)
           (jh_value_mem_l hM hb hx hA) hz hc t ht
@@ -126,8 +126,8 @@ theorem jh_limit_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsLimitOrdinal a
     M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ X, Jh_value_d b X ∧ M.mem t X := by
   constructor
   · intro ht
-    obtain ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hy t).mp ht
-    obtain ⟨c, hc, hbc⟩ := ha.2.2 b hb
+    obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hy t).mp ht
+    obtain_dep ⟨c, hc, hbc⟩ := ha.2.2 b hb
     obtain ⟨V, hv⟩ := jh_value_exists_l hM c
     exact ⟨c, hc, V, hv, (jh_value_equation_l hM hv t).mpr ⟨b, hbc, X, hx, Z, hz, ht⟩⟩
   · rintro ⟨b, hb, X, hx, ht⟩

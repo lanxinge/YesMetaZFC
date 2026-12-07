@@ -28,7 +28,7 @@ theorem tg_archive_image_sat_l (hE : Extensional M) {d} (ρ : Env M d)
   rw [tg_archive_image_read_l hE]
   constructor
   · rintro ⟨u,entry,pack,index,code,leg,images⟩
-    refine ⟨u 67,Tg_archive_row_d.from_values_d (fun k => u (k.castAdd 56)),entry,?_,index,
+    refine_pack ⟨u 67,Tg_archive_row_d.from_values_d (fun k => u (k.castAdd 56)),entry,?_,index,
       (fun k => u (Fin.natAdd 13 (k.castAdd 2))),code,u 68,leg,images⟩
     exact Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (u 67)) (Tg_archive_row_d.values_from_l _)) pack
   · rintro ⟨r,row,entry,pack,index,w,code,j,leg,images⟩
@@ -41,7 +41,7 @@ theorem tg_archive_image_sat_l (hE : Extensional M) {d} (ρ : Env M d)
     have ws : (fun k : Fin 54 => u (Fin.natAdd 13 (k.castAdd 2))) = w := by
       funext k
       simp only [u,tail,Fin.addCases_right,Fin.addCases_left]
-    refine ⟨u,entry,?_,index,?_,leg,?_⟩
+    refine_pack ⟨u,entry,?_,index,?_,leg,?_⟩
     · exact Eq.mpr (congrArg (fun v => Rt_tuple_d v r) rs) pack
     · exact Eq.mpr (congrArg (fun w => Tg_saved_code_d (u 2) (u 3) (u 4) (u 8) (u 9) w) ws) code
     · exact Eq.mpr (congrArg (fun w => ∀ a : Fin 5,

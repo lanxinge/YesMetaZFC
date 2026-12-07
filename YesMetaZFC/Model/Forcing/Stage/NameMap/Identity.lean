@@ -15,10 +15,10 @@ variable {M : SetTheory.Structure.{u}} {B R z F : M.Domain}
 theorem nmap_identity_l (hZF : M.Models ZF)
     (hF : ∀ b c, Entry_d M b c F ↔ M.mem b B ∧ c = b) {x} (hx : Name_d M B x) : Nmap_d M F x x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨S, hx, hS⟩ := hx
+  obtain_dep ⟨S, hx, hS⟩ := hx
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
   let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  obtain ⟨H, hH, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ S
+  obtain_dep ⟨H, hH, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ S
   have he s t : Entry_d M s t H ↔ M.mem s S ∧ t = s := by
     refine (hH' s t).trans ?_
     have hφ : φ.denote ρ s t ↔ t = s := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
@@ -30,13 +30,13 @@ theorem nmap_identity_l (hZF : M.Models ZF)
   refine ⟨fun a b hab => ⟨a, (he a a).mpr ⟨(supp_entry_l M hS hs hab).1, rfl⟩⟩, fun v => ?_⟩
   constructor
   · intro hv
-    obtain ⟨a, b, hvab, ha, hb⟩ := hS s hs v hv
-    exact ⟨a, b, a, b, ⟨v, hvab, hv⟩, (he a a).mpr ⟨ha, rfl⟩, (hF b b).mpr ⟨hb, rfl⟩, hvab⟩
+    obtain_dep ⟨a, b, hvab, ha, hb⟩ := hS s hs v hv
+    exact_pack ⟨a, b, a, b, ⟨v, hvab, hv⟩, (he a a).mpr ⟨ha, rfl⟩, (hF b b).mpr ⟨hb, rfl⟩, hvab⟩
   · rintro ⟨a, b, c, d, hab, hac, hbd, hv⟩
     have hc := ((he a c).mp hac).2
     have hd := ((hF b d).mp hbd).2
     subst c d
-    obtain ⟨w, hw, hws⟩ := hab
+    obtain_dep ⟨w, hw, hws⟩ := hab
     exact kpair_unique_l M hZF.1 hw hv ▸ hws
 
 /-- 将每个标签替换为其下方的内部预稠密族，保持全部名称的力迫值。 -/
@@ -49,7 +49,7 @@ theorem nmap_refine_below_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b₀
   let hI : Mem_ind_d M := check_ind_l M hZF
   let hP := KP.exists_pair (ZF.modelsKP hZF)
   have htN := nmap_name_l M hZF (fun b c hc => (bound b c hc).2.1) ht
-  obtain ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
+  obtain_dep ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
   let ρ : Env M 3 := ⟨fun i => [F,R,b₀].get i,fun _ => F⟩
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (entry_m (.bound 2) (.bound 5) (.bound 4)) (nmap_m (.bound 3) (.bound 1) .newest) }
@@ -58,22 +58,22 @@ theorem nmap_refine_below_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b₀
     simpa only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,nmap_sat_l M hZF.1] using! hK q s u
   refine ⟨hp, K, ?_, (hk p x t).mpr ⟨hp, hxS, htS, pb, ht⟩⟩
   intro q s u h
-  obtain ⟨hq, hs, hu, qb, hm⟩ := (hk q s u).mp h
+  obtain_dep ⟨hq, hs, hu, qb, hm⟩ := (hk q s u).mp h
   constructor
   · intro a b hab r hr hrb
     have hb := (supp_entry_l M hS hs hab).2
     have hbz : b ≠ z := fun he => hr.2.1 (O.zero r hr.1 (he ▸ hrb))
     have rb := O.trans r q b₀ hr.1 hq hb₀ hr.2.2 qb
-    obtain ⟨c,v,bc,hv,vc⟩ := dense b hb hbz r ⟨hr.1,hr.2.1,hrb⟩ ⟨hr.1,hr.2.1,rb⟩
+    obtain_dep ⟨c,v,bc,hv,vc⟩ := dense b hb hbz r ⟨hr.1,hr.2.1,hrb⟩ ⟨hr.1,hr.2.1,rb⟩
     obtain ⟨a', ha⟩ := nmap_exists_l M hZF F a
     have ha'u := (nmap_entry_l M hZF.1 hI hP hm a' c).mpr ⟨a, b, hab, ha, bc⟩
-    exact ⟨v, a', c, hv, ha'u, vc,
+    exact_pack ⟨v, a', c, hv, ha'u, vc,
       (hk v a a').mpr ⟨hv.1, (supp_entry_l M hS hs hab).1, (supp_entry_l M hS hu ha'u).1,
         O.trans v r b₀ hv.1 hr.1 hb₀ hv.2.2 rb,ha⟩⟩
   · intro a b hab r hr hrb
-    obtain ⟨c, d, hcd, hca, hdb⟩ := (nmap_entry_l M hZF.1 hI hP hm a b).mp hab
+    obtain_dep ⟨c, d, hcd, hca, hdb⟩ := (nmap_entry_l M hZF.1 hI hP hm a b).mp hab
     have hd := bound d b hdb
-    exact ⟨r, c, d, below_refl_l O hr.1 hr.2.1, hcd, O.trans r b d hr.1 hd.2.1 hd.1 hrb hd.2.2.2,
+    exact_pack ⟨r, c, d, below_refl_l O hr.1 hr.2.1, hcd, O.trans r b d hr.1 hd.2.1 hd.1 hrb hd.2.2.2,
       (hk r c a).mpr ⟨hr.1, (supp_entry_l M hS hs hcd).1, (supp_entry_l M hS hu hab).1,
         O.trans r q b₀ hr.1 hq hb₀ hr.2.2 qb,hca⟩⟩
 

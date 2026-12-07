@@ -17,19 +17,19 @@ universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 把一个无参数二元 schema 提升为带初值的历史递归算子。 -/
-def history (step : Project.BinarySchema 0) : Project.BinarySchema 1 where
+noncomputable def history (step : Project.BinarySchema 0) : Project.BinarySchema 1 where
   code := closedₛ
     .disj (.conj (Project.Formula.isZeroLengthSequence PureKuratowskiProject.convention (.bound 1))
       (Project.Formula.extensionalEq (.bound 0) (.bound 2))) <|
     .disj (.existsE <| .conj (Project.Formula.isSuccessorLengthSequenceWithLast PureKuratowskiProject.convention (.bound 2) (.bound 0))
       (Project.Formula.related step .empty (.bound 0) (.bound 1)))
       (Project.Formula.isLimitLengthSequenceWithUnion PureKuratowskiProject.convention (.bound 1) (.bound 0))
-def Operator (hℳ : Theory.Models ℳ theory) (relation : Carrier ℳ → Carrier ℳ → Prop) (seed : Carrier ℳ) :
+noncomputable def Operator (hℳ : Theory.Models ℳ theory) (relation : Carrier ℳ → Carrier ℳ → Prop) (seed : Carrier ℳ) :
     Carrier ℳ → Carrier ℳ → Prop :=
   (Project.FirstOrderSemantics.reduct ℳ).IsZeroSuccessorLimitStep (PureKuratowskiProject.interpretation hℳ)
     (fun output => output = seed) relation
 
-def Represents (step : Project.BinarySchema 0) (relation : Carrier ℳ → Carrier ℳ → Prop) : Prop :=
+noncomputable def Represents (step : Project.BinarySchema 0) (relation : Carrier ℳ → Carrier ℳ → Prop) : Prop :=
   ∀ (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 0) input output,
     step.denote env input output ↔ relation input output
 
@@ -52,7 +52,7 @@ theorem history_correct (hℳ : Theory.Models ℳ theory) {step : Project.Binary
   intro previous
   exact and_congr Iff.rfl (hRep _ previous output)
 
-def sequenceBody (step : Project.BinarySchema 0) : Project.Formula 1 3 :=
+noncomputable def sequenceBody (step : Project.BinarySchema 0) : Project.Formula 1 3 :=
   Project.Formula.isRecursiveSequence PureKuratowskiProject.convention (history step)
     (TermVector.boundParameters 1 2) (.bound 0) (.bound 1)
 
@@ -60,7 +60,7 @@ theorem sequenceBody_closed (step : Project.BinarySchema 0) : (sequenceBody step
   Project.Formula.isRecursiveSequence_freeClosed _ _ _ _ _
     (TermVector.boundParameters_freeClosed _ _) rfl rfl
 
-def sequencePure (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def sequencePure (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort,setSort] :=
   PureProjectTemplate.toPure (sequenceBody step) (sequenceBody_closed step)
 
 theorem sequencePure_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchema 0}
@@ -79,7 +79,7 @@ theorem sequencePure_correct (hℳ : Theory.Models ℳ theory) {step : Project.B
   rw [hOperator]
   rfl
 
-def graph (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort] :=
+noncomputable def graph (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort] :=
   .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons (.bvar .here) .nil))
     (applyTemplate (sequencePure step) (.cons (.fvar .here) (.cons (.bvar .here) (.cons (.fvar (.there .here)) .nil))))
 
@@ -130,7 +130,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchem
     (PureKuratowskiProject.interpretation hℳ) env (history step) hFunction (hOperator.symm ▸ hOther) hSequence
 
 /-- ω 迭代的函数图、精确定义域、初值和后继方程。 -/
-def Iterates (hℳ : Theory.Models ℳ theory) (relation : Carrier ℳ → Carrier ℳ → Prop) (sequence seed : Carrier ℳ) : Prop :=
+noncomputable def Iterates (hℳ : Theory.Models ℳ theory) (relation : Carrier ℳ → Carrier ℳ → Prop) (sequence seed : Carrier ℳ) : Prop :=
   PureKuratowski.IsFunction ℳ sequence ∧
     (∀ input, membership ℳ input (omega hℳ) ↔ ∃ output, PureKuratowski.PairMember ℳ input output sequence) ∧
       value hℳ sequence (zero hℳ) = seed ∧
@@ -147,12 +147,12 @@ theorem iterates_of_graph (hℳ : Theory.Models ℳ theory) {step : Project.Bina
     (PureRelationFunctions.application_spec hSequence.1.2.1 ((hSequence.1.2.2 input).mp hInput) _).mp
       (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
   refine ⟨hSequence.1.2.1,hSequence.1.2.2,?_,?_⟩
-  · obtain ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (zero hℳ) (zero_mem hℳ) _ (hValue (zero_mem hℳ))
+  · obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (zero hℳ) (zero_mem hℳ) _ (hValue (zero_mem hℳ))
     have hRestriction := hSequence.1.restriction (zero_mem hℳ) hRestricted
-    obtain ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨zero hℳ,hRestriction⟩
+    obtain_dep ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨zero hℳ,hRestriction⟩
     exact (hUnique _ hOutput).trans (hUnique seed (Or.inl ⟨⟨zero hℳ,hRestriction,zero_spec hℳ⟩,rfl⟩)).symm
   · intro input hInput
-    obtain ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (succ hℳ input) (succ_mem hℳ hInput) _ (hValue (succ_mem hℳ hInput))
+    obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (succ hℳ input) (succ_mem hℳ hInput) _ (hValue (succ_mem hℳ hInput))
     have hRestriction := hSequence.1.restriction (succ_mem hℳ hInput) hRestricted
     have hLast := (hRestricted.2 input (value hℳ sequence input)).mpr
       ⟨(succ_spec hℳ input input).mpr (Or.inr rfl),hValue hInput⟩
@@ -160,8 +160,8 @@ theorem iterates_of_graph (hℳ : Theory.Models ℳ theory) {step : Project.Bina
         (PureKuratowskiProject.interpretation hℳ) restricted (value hℳ sequence input) :=
       ⟨input,(omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) input hInput,
         succ hℳ input,succ_project hℳ input,hRestriction,hLast⟩
-    obtain ⟨next,hNext,_⟩ := hTotal (value hℳ sequence input)
-    obtain ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨succ hℳ input,hRestriction⟩
+    obtain_dep ⟨next,hNext,_⟩ := hTotal (value hℳ sequence input)
+    obtain_dep ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨succ hℳ input,hRestriction⟩
     have hEqual := (hUnique _ hOutput).trans (hUnique next (Or.inr (Or.inl ⟨_,hSuccessor,hNext⟩))).symm
     exact hEqual.symm ▸ hNext
 

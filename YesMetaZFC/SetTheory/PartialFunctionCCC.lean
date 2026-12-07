@@ -13,13 +13,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Fn_antichain_d (A : M.Domain) : Prop :=
+noncomputable def Fn_antichain_d (A : M.Domain) : Prop :=
   ∀ p q, M.mem p A → M.mem q A → Agree_d I p q → p = q
 
 set_predicate fn_antichain_native_d / fn_antichain_m[𝒞] (A) in M using I satisfies fn_antichain_native_sat_l :=
   ⟪∀ x1 ∈ A,  ∀ x2 ∈ A, Agree_d(x1, x2) → Formula.satisfies_extensionalEq_iff_eq(x1, x2)⟫
 
-def Fn_bounded_d (X Y n A : M.Domain) : Prop :=
+noncomputable def Fn_bounded_d (X Y n A : M.Domain) : Prop :=
   (∀ p, M.mem p A → Pfn_d I X Y p ∧ M.CardinalLessOrEqual I p n) ∧ Fn_antichain_d I A
 
 theorem fn_antichain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A : Term n) :
@@ -46,7 +46,7 @@ include hZFC hω
 private theorem subsingleton_countable_l {A} (hA : ∀ p q, M.mem p A → M.mem q A → p = q) :
     M.CardinalLessOrEqual I A ω := by
   let hZF := models_zf_l hZFC
-  obtain ⟨e, _, he⟩ := hω.1.1
+  obtain_dep ⟨e, _, he⟩ := hω.1.1
   let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
   apply ZF.exists_setInjectionFromTo_of_denote hZF I BinarySchema.constantValue ρ
   · exact fun _ _ => ⟨e, (Formula.denote_constantValue_iff hZF.1 ρ _ _).mpr rfl⟩
@@ -68,25 +68,25 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
       fn_bounded_sat_l I hZF.1, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
     rfl
   apply hω.induction (fun n => ∀ A, Fn_bounded_d I X Y n A → M.CardinalLessOrEqual I A ω)
-  · obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ ω
+  · obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ ω
     exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => hφ n)⟩
   · intro n hn A hA
     have he p (hp : M.mem p A) : ∀ x, ¬ M.mem x p := by
-      obtain ⟨f, hf⟩ := (hA.1 p hp).2
+      obtain_dep ⟨f, hf⟩ := (hA.1 p hp).2
       intro x hx
-      obtain ⟨y, hy, _⟩ := hf.1.2.2 x hx
+      obtain_dep ⟨y, hy, _⟩ := hf.1.2.2 x hx
       exact hn y hy
     exact subsingleton_countable_l I hZFC hω (fun p q hp hq =>
       hZF.1.eq_of_same_members p q (fun x => iff_of_false (he p hp x) (he q hq x)))
   · intro n hn ih s hs A ⟨hA, hanti⟩
     classical
     by_cases hA0 : ∃ p, M.mem p A
-    · obtain ⟨p, hp⟩ := hA0
+    · obtain_dep ⟨p, hp⟩ := hA0
       by_cases hp0 : ∃ c, M.mem c p
-      · obtain ⟨s', hs', hsω⟩ := hω.1.2 n hn
+      · obtain_dep ⟨s', hs', hsω⟩ := hω.1.2 n hn
         have hsω : M.mem s ω := (Structure.SuccessorOf.eq hZF.1 hs hs').symm ▸ hsω
         have hpω := ZF.finite_countable_l I hZF hω ⟨s, hsω, (hA p hp).2⟩
-        obtain ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I p Y
+        obtain_dep ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I p Y
         have hj := ZF.countable_product_l I hZF hω hpω hY hJ
         let ψ : BinarySchema 0 := {
           code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
@@ -99,8 +99,8 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
           rfl
         apply countable_cover_l I hZFC hω ψ δ hj
         · intro j hj D hD
-          obtain ⟨c, hcp, v, _, hj⟩ := (hJ j).mp hj
-          obtain ⟨x, w, hc⟩ := (hA p hp).1.1.1 c hcp
+          obtain_dep ⟨c, hcp, v, _, hj⟩ := (hJ j).mp hj
+          obtain_dep ⟨x, w, hc⟩ := (hA p hp).1.1.1 c hcp
           have hd q : M.mem q D ↔ M.mem q A ∧ M.PairMember I x v q := by
             rw [hD q]
             apply and_congr_right
@@ -112,48 +112,48 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
               obtain ⟨rfl, rfl⟩ := I.injective hc hc'
               exact hq
             · exact fun h => ⟨c, v, x, w, hj, hc, h⟩
-          obtain ⟨a, ha⟩ := I.total x v
+          obtain_dep ⟨a, ha⟩ := I.total x v
           have had q (hq : M.mem q D) : M.mem a q := by
-            obtain ⟨b, hb, hbq⟩ := ((hd q).mp hq).2
+            obtain_dep ⟨b, hb, hbq⟩ := ((hd q).mp hq).2
             exact I.unique hb ha ▸ hbq
-          obtain ⟨E, hE, g, hg⟩ := ZF.erase_family_l I hZF had
+          obtain_dep ⟨E, hE, g, hg⟩ := ZF.erase_family_l I hZF had
           have heq {q r t} (hr : ∀ i, M.mem i r ↔ M.mem i q ∧ i ≠ a)
               (ht : ∀ i, M.mem i t ↔ M.mem i q ∧ i ≠ a) : r = t :=
             hZF.1.eq_of_same_members r t (fun i => (hr i).trans (ht i).symm)
           have hEb : Fn_bounded_d I X Y n E := by
             constructor
             · intro r hr
-              obtain ⟨q, hq, hqr⟩ := (hE r).mp hr
+              obtain_dep ⟨q, hq, hqr⟩ := (hE r).mp hr
               have hqA := hA q ((hd q).mp hq).1
               exact ⟨pfn_subset_l I hqA.1 (fun i hi => ((hqr i).mp hi).1),
                 ZF.delete_bound_l I hZF hs hqA.2 (had q hq) hqr⟩
             · intro r t hr ht hrt
-              obtain ⟨q, hq, hqr⟩ := (hE r).mp hr
-              obtain ⟨q', hq', hqt⟩ := (hE t).mp ht
+              obtain_dep ⟨q, hq, hqr⟩ := (hE r).mp hr
+              obtain_dep ⟨q', hq', hqt⟩ := (hE t).mp ht
               have hqq := hanti q q' ((hd q).mp hq).1 ((hd q').mp hq').1
                 (agree_restore_l I ha (hA q ((hd q).mp hq).1).1.1 (hA q' ((hd q').mp hq').1).1.1
                   (had q hq) (had q' hq') hqr hqt hrt)
               subst q'
               exact heq hqr hqt
-          obtain ⟨f, hf⟩ := ih E hEb
+          obtain_dep ⟨f, hf⟩ := ih E hEb
           exact ZF.exists_compositionInjection hZF I hg hf
         · intro q hq
           have hit : ∃ c v x w, M.mem c p ∧ M.mem v Y ∧ I.Codes c x w ∧ M.PairMember I x v q := by
             by_cases hqp : q = p
             · subst q
-              obtain ⟨c, hc⟩ := hp0
-              obtain ⟨x, v, hcv⟩ := (hA p hp).1.1.1 c hc
-              exact ⟨c, v, x, v, hc, ((hA p hp).1.2 x v ⟨c, hcv, hc⟩).2, hcv, c, hcv, hc⟩
+              obtain_dep ⟨c, hc⟩ := hp0
+              obtain_dep ⟨x, v, hcv⟩ := (hA p hp).1.1.1 c hc
+              exact_pack ⟨c, v, x, v, hc, ((hA p hp).1.2 x v ⟨c, hcv, hc⟩).2, hcv, c, hcv, hc⟩
             · apply Classical.byContradiction
               intro hnone
               apply hqp
               apply Eq.symm
               apply hanti p q hp hq
               intro x y v hpx hqv
-              obtain ⟨c, hc, hcp⟩ := hpx
+              obtain_dep ⟨c, hc, hcp⟩ := hpx
               exact False.elim (hnone ⟨c, v, x, y, hcp, ((hA q hq).1.2 x v hqv).2, hc, hqv⟩)
-          obtain ⟨c, v, x, w, hc, hv, hcx, hxv⟩ := hit
-          obtain ⟨j, hj⟩ := I.total c v
+          obtain_dep ⟨c, v, x, w, hc, hv, hcx, hxv⟩ := hit
+          obtain_dep ⟨j, hj⟩ := I.total c v
           exact ⟨j, (hJ j).mpr ⟨c, hc, v, hv, hj⟩, (hψ j q).mpr ⟨c, v, x, w, hj, hcx, hxv⟩⟩
       · have he q (hq : M.mem q A) : p = q := hanti p q hp hq
           (fun _ _ _ h => False.elim (h.elim fun c hc => hp0 ⟨c, hc.2⟩))
@@ -168,14 +168,14 @@ theorem fn_ccc_l (hY : M.CardinalLessOrEqual I Y ω) {A}
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
   have hφ n p : φ.denote ρ n p ↔ M.CardinalLessOrEqual I p n :=
     readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 ((ρ.push n).push p) .newest (.bound 1)
-  obtain ⟨f, hf⟩ := ZF.exists_identityBijection hZF I ω
+  obtain_dep ⟨f, hf⟩ := ZF.exists_identityBijection hZF I ω
   apply countable_cover_l I hZFC hω φ ρ ⟨f, hf.1⟩
   · intro n hn D hD
     apply fn_bounded_countable_l I hZFC hω hY n hn D
     refine ⟨fun p hp => ⟨(hA p ((hD p).mp hp).1).1, (hφ n p).mp ((hD p).mp hp).2⟩,
       fun p q hp hq => ha p q ((hD p).mp hp).1 ((hD q).mp hq).1⟩
   · intro p hp
-    obtain ⟨n, hn, hpn⟩ := (hA p hp).2
+    obtain_dep ⟨n, hn, hpn⟩ := (hA p hp).2
     exact ⟨n, hn, (hφ n p).mpr hpn⟩
 
 end ZFC

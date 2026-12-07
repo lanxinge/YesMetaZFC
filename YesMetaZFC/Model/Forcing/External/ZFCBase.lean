@@ -38,7 +38,7 @@ theorem ext_foundation_l (x : (ext_structure_l N U).Domain)
     ∃ a, (ext_structure_l N U).mem a x ∧
       ∀ z, (ext_structure_l N U).mem z x → ¬ (ext_structure_l N U).mem z a := by
   obtain ⟨a, ha⟩ := h
-  obtain ⟨b, hb, hm⟩ := SG_set.foundation x.1 ⟨a.1, ha⟩
+  obtain_dep ⟨b, hb, hm⟩ := SG_set.foundation x.1 ⟨a.1, ha⟩
   exact ⟨⟨b, ext_transitive_l N U x.2 hb⟩, hb, fun z hz => hm z.1 hz⟩
 
 /-- 将实际 ω 的空元与后继见证保留在传递扩张内。 -/
@@ -48,10 +48,10 @@ theorem ext_infinity_l (hω : Ext_l N U SG_set.omega) :
       ∀ x, (ext_structure_l N U).mem x o → ∃ s,
         (∀ z, (ext_structure_l N U).mem z s ↔ (ext_structure_l N U).mem z x ∨ z = x) ∧
         (ext_structure_l N U).mem s o := by
-  obtain ⟨⟨e, he, heω⟩, hs⟩ := SG_set.infinity.{u}
+  obtain_dep ⟨⟨e, he, heω⟩, hs⟩ := SG_set.infinity.{u}
   refine ⟨⟨SG_set.omega, hω⟩, ⟨⟨e, ext_transitive_l N U hω heω⟩,
     fun z => he z.1, heω⟩, fun x hx => ?_⟩
-  obtain ⟨s, hsz, hsω⟩ := hs x.1 hx
+  obtain_dep ⟨s, hsz, hsω⟩ := hs x.1 hx
   refine ⟨⟨s, ext_transitive_l N U hω hsω⟩, fun z => ?_, hsω⟩
   exact (hsz z.1).trans (or_congr Iff.rfl ⟨fun h => Subtype.ext h, congrArg Subtype.val⟩)
 

@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_raw_answer_result_d.input_l
     {N R w η C Ω z m χ X₀ R₀ γ₀ D₀ C₀ A₀ S₀ p H g A B t x f : M.Domain}
@@ -49,23 +49,23 @@ theorem Tg_raw_answer_result_d.input_l
   have fs := context.finite_l nx native.1
   let J := rt_pair_l fs.transitive nc native.1 fs.pair
   have ext := rt_model_ext_l native.1 fs.transitive nc
-  obtain ⟨y,hy,xy⟩ := letters.1.1.2.2 x input
+  obtain_dep ⟨y,hy,xy⟩ := letters.1.1.2.2 x input
   have hy₀ := (carrier y).mp hy
   let a : P.Domain := ⟨⟨y,hy₀.1⟩,fs.transitive (θ.bound 6).val (θ.bound 6).property ⟨y,hy₀.1⟩ hy₀.2⟩
   have point : Rd_entry_d x a.val.val p := ((restriction.2 x y).mp xy).2
-  obtain ⟨v,h,j,_,position,_,_,_,moves⟩ := answer
-  obtain ⟨y',h',j',n',hy',even,_,digit,_,_,ε,head,_,issued,_,aux,growth,keep,proper,_,_,
+  obtain_dep ⟨v,h,j,_,position,_,_,_,moves⟩ := answer
+  obtain_dep ⟨y',h',j',n',hy',even,_,digit,_,_,ε,head,_,issued,_,aux,growth,keep,proper,_,_,
     m',H',r',r,successor,future,code,entries,next⟩ := moves a hy₀.2
   have control (i : Fin 19) : ε.bound (i.castAdd 27) = θ.bound (i.castAdd 27) := by
-    simpa only [tg_position_env_d,Fin.addCases_left] using head i
+    simpa +zetaDelta only [tg_position_env_d,Fin.addCases_left] using head i
   have same (i : Fin 19) : (ε.bound (i.castAdd 27)).val.val = (θ.bound (i.castAdd 27)).val.val :=
     congrArg (fun a => a.val.val) (control i)
   have range b : M.mem b B ↔ M.mem b N ∧ Rd_entry_d b (ε.bound 6).val.val R := by
     simpa only [show (ε.bound 6).val.val = (θ.bound 6).val.val from same 6] using carrier b
-  obtain ⟨f',play⟩ := context.prefix_l hZF nx native.1 nc ε issued next.numbers next.index
+  obtain_dep ⟨f',play⟩ := context.prefix_l hZF nx native.1 nc ε issued next.numbers next.index
     range letters restriction
   have hyB : M.mem y'.val.val B := (carrier _).mpr ⟨y'.val.property,hy'⟩
-  obtain ⟨y₀,hyA,value⟩ := letters.2 y'.val.val hyB
+  obtain_dep ⟨y₀,hyA,value⟩ := letters.2 y'.val.val hyB
   have played : Rd_entry_d y₀ y'.val.val p := ((restriction.2 y₀ y'.val.val).mp value).2
   let ψ := tg_position_env_d
     (⟨fun i => θ.bound (i.castAdd 27),fun _ => θ.bound 0⟩ : Env P 19) (θ.bound 19) h j
@@ -74,7 +74,7 @@ theorem Tg_raw_answer_result_d.input_l
     ((fseq_end_sat_l J ext ..).mp digit) ((fseq_end_sat_l J ext ..).mp aux)
   have endt := prior.append_l hZF nx native.1 Cn fs.transitive nc J θ ε y' issued control play
     index.numbers.injection.1.1 injective index.omega index.finite successor keep index.point played event
-  refine ⟨m',H',r',r,y₀,f',ε,successor,hyA,?_,control,next,code,entries,play,endt,keep,proper⟩
+  refine_pack ⟨m',H',r',r,y₀,f',ε,successor,hyA,?_,control,next,code,entries,play,endt,keep,proper⟩
   intro e
   have eq := congrArg (fun a => a.val.val) (even (parity.mpr e))
   exact injective y₀ x a.val.val (Eq.mp (congrArg (fun a => Rd_entry_d y₀ a p) eq) played) point

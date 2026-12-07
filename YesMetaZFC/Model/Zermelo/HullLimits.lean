@@ -23,7 +23,7 @@ theorem hl_up_bound (d a : V.{u}) (h : Sl_trans d) (n : Nat) (ha : V.sub a (sl_s
       sl_next_sub _ (sl_stage_trans d h n) (ha y hy) x hxy)
 
 /-- p 是唯一自由变量；正文中的量词均由原隶属式限定。 -/
-def hl_up_form : OpenFormula ℒ [.set] := .existsE .set (.conj
+noncomputable def hl_up_form : OpenFormula ℒ [.set] := .existsE .set (.conj
   (.rel .membership (.cons (.fvar .here) (.cons (.bvar .here) .nil)))
   (.forallE .set (.imp
     (.rel .membership (.cons (.bvar .here) (.cons (.bvar (.there .here)) .nil)))

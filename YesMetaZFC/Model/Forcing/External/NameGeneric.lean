@@ -33,16 +33,16 @@ theorem name_family_generic_l (F : Nat → BV_graph.{u, v} B)
       (fun i {_ _} h k j hj a ha b hb => ho i j a b h (k j hj a ha b hb)) n
   have hE n := R.dense_inter_l (hq n) (hD n)
     (fun h k i hi j hj a ha b hb => ho i j a b h (k i hi j hj a ha b hb))
-  obtain ⟨U, hU, hp, h⟩ := generic_ultrafilter_countable_l 𝔹.toBA_alg
+  obtain_dep ⟨U, hU, hp, h⟩ := generic_ultrafilter_countable_l 𝔹.toBA_alg
     (fun n q => Q n q ∧ D n q) hE p
   refine ⟨U, hU, hp, fun n => ?_, fun i j => ?_⟩
-  · obtain ⟨q, hu, _, hd⟩ := h n
+  · obtain_dep ⟨q, hu, _, hd⟩ := h n
     exact ⟨q, hu, hd⟩
   · apply name_generic_of_meets_l 𝔹 U (F i) (F j)
     intro a b
     obtain ⟨k, rfl⟩ := he i a
     obtain ⟨l, rfl⟩ := he j b
-    obtain ⟨q, hu, hq, _⟩ := h (max (max i j) (max k l))
+    obtain_dep ⟨q, hu, hq, _⟩ := h (max (max i j) (max k l))
     exact ⟨q, hu, hq
       i (Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_left _ _))
       j (Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _))

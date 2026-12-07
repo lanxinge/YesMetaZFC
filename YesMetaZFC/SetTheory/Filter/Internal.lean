@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # ZF 模型内部的集合滤子
 
@@ -14,7 +15,7 @@ open Definitional.Project
 universe u
 variable {ℳ : Structure.{u}}
 
-def Subset_d (A B : ℳ.Domain) : Prop := ∀ x, ℳ.mem x A → ℳ.mem x B
+noncomputable def Subset_d (A B : ℳ.Domain) : Prop := ∀ x, ℳ.mem x A → ℳ.mem x B
 
 /-- 有限交封闭采用共同细化表述；在 ZF 中等价于通常的交集封闭。 -/
 set_predicate IsFilter_d / filter_m (A F) in ℳ satisfies filter_sat_d :=
@@ -25,12 +26,12 @@ set_predicate IsFilter_d / filter_m (A F) in ℳ satisfies filter_sat_d :=
 set_predicate Proper_d / proper_m (F) in ℳ satisfies proper_sat_d :=
   ⟪∀ s, s ∈ F → ∃ x, x ∈ s⟫
 
-def Maximal_d (A F : ℳ.Domain) : Prop :=
+noncomputable def Maximal_d (A F : ℳ.Domain) : Prop :=
   IsFilter_d (ℳ := ℳ) A F ∧ Proper_d (ℳ := ℳ) F ∧
   ∀ G, IsFilter_d (ℳ := ℳ) A G → Proper_d (ℳ := ℳ) G →
     Subset_d (ℳ := ℳ) F G → Subset_d (ℳ := ℳ) G F
 
-def principal_m : UnarySchema 1 where
+noncomputable def principal_m : UnarySchema 1 where
   code := closedₛ Formula.subset (.bound 1) (.bound 0)
 
 /-- 主滤子作为内部幂集的可分离子集存在。 -/
@@ -38,9 +39,9 @@ theorem principal_exists_d (hZF : ℳ.Models ZF) (A B : ℳ.Domain)
     (h : Subset_d (ℳ := ℳ) B A) :
     ∃ F, IsFilter_d (ℳ := ℳ) A F ∧
       ∀ s, ℳ.mem s F ↔ Subset_d (ℳ := ℳ) s A ∧ Subset_d (ℳ := ℳ) B s := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF A
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF A
   let e : Env ℳ 1 := ⟨fun _ => B, fun _ => A⟩
-  obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF principal_m e P
+  obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF principal_m e P
   have k : ∀ s, ℳ.mem s F ↔ Subset_d (ℳ := ℳ) s A ∧ Subset_d (ℳ := ℳ) B s := by
     intro s
     rw [hF, hP]
@@ -66,11 +67,11 @@ theorem principal_proper_d {A B F : ℳ.Domain}
 theorem inter_mem_d {A F s t r : ℳ.Domain} (hF : IsFilter_d (ℳ := ℳ) A F)
     (hs : ℳ.mem s F) (ht : ℳ.mem t F)
     (hr : ∀ x, ℳ.mem x r ↔ ℳ.mem x s ∧ ℳ.mem x t) : ℳ.mem r F := by
-  obtain ⟨q, hq, hqs, hqt⟩ := hF.2.2.2 s t hs ht
+  obtain_dep ⟨q, hq, hqs, hqt⟩ := hF.2.2.2 s t hs ht
   exact hF.2.2.1 q r hq (fun x hx => (hr x).mpr ⟨hqs x hx, hqt x hx⟩)
     (fun x hx => hF.1 s hs x ((hr x).mp hx).1)
 
-def generated_m : UnarySchema 2 where
+noncomputable def generated_m : UnarySchema 2 where
   code := closedₛ .forallE (.imp (.conj (filter_m (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
@@ -79,9 +80,9 @@ theorem generated_exists_d (hZF : ℳ.Models ZF) (A S : ℳ.Domain)
     (hS : ∀ s, ℳ.mem s S → Subset_d (ℳ := ℳ) s A) :
     ∃ G, IsFilter_d (ℳ := ℳ) A G ∧ Subset_d (ℳ := ℳ) S G ∧
       ∀ F, IsFilter_d (ℳ := ℳ) A F → Subset_d (ℳ := ℳ) S F → Subset_d (ℳ := ℳ) G F := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF A
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF A
   let e : Env ℳ 2 := ⟨fun i => if i = 0 then S else A, fun _ => A⟩
-  obtain ⟨G, hG⟩ := ZF.separation_exists_d hZF generated_m e P
+  obtain_dep ⟨G, hG⟩ := ZF.separation_exists_d hZF generated_m e P
   have k : ∀ s, ℳ.mem s G ↔ Subset_d (ℳ := ℳ) s A ∧
       ∀ F, IsFilter_d (ℳ := ℳ) A F → Subset_d (ℳ := ℳ) S F → ℳ.mem s F := by
     intro s
@@ -96,7 +97,7 @@ theorem generated_exists_d (hZF : ℳ.Models ZF) (A S : ℳ.Domain)
     exact (k t).mpr ⟨ht, fun F hF hSF =>
       hF.2.2.1 s t (((k s).mp hs).2 F hF hSF) hst ht⟩
   · intro s t hs ht
-    obtain ⟨r, hr⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) s t
+    obtain_dep ⟨r, hr⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) s t
     refine ⟨r, (k r).mpr ⟨fun x hx => ((k s).mp hs).1 x ((hr x).mp hx).1,
       fun F hF hSF => inter_mem_d hF (((k s).mp hs).2 F hF hSF)
         (((k t).mp ht).2 F hF hSF) hr⟩,

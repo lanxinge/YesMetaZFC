@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.sfun_l {ω c d X R Y S q D D' f f' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
@@ -35,16 +35,16 @@ theorem Smap_d.pe_trace_l {ω c d X R Y S q D D' E K F n r b a a' : M.Domain}
       (∀ v, M.mem v Y → (M.PairMember I v A' S ↔ M.PairMember I v D' S ∧ Pe_sat_d I b D' Y S K F n r a' v)) := by
   have hE := hm.2.2.1
   have hK := hn.2.2.1
-  obtain ⟨t, ht, htω⟩ := hω.1.2 b hb
-  obtain ⟨m, G, T, build⟩ := pe_compile_bound_l hZF hω hF hb hB ht
-  obtain ⟨k, hk, hrk⟩ := build.2.1.2.2 r hr
-  obtain ⟨aD, update, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb hm.2.2.2.1
-  obtain ⟨aD', update', haD'⟩ := senv_update_exists_l I hZF ((hK a').mp ha') hb hn.2.2.2.1
-  obtain ⟨A, hAX, sep⟩ := source.separation E G m k t aD D hE build.1 hk htω ((hE aD).mpr haD) hm.2.2.2.1
-  obtain ⟨A', _, hAA⟩ := hq.1.1.2.2 A hAX
+  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 b hb
+  obtain_dep ⟨m, G, T, build⟩ := pe_compile_bound_l hZF hω hF hb hB ht
+  obtain_dep ⟨k, hk, hrk⟩ := build.2.1.2.2 r hr
+  obtain_dep ⟨aD, update, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb hm.2.2.2.1
+  obtain_dep ⟨aD', update', haD'⟩ := senv_update_exists_l I hZF ((hK a').mp ha') hb hn.2.2.2.1
+  obtain_dep ⟨A, hAX, sep⟩ := source.separation E G m k t aD D hE build.1 hk htω ((hE aD).mpr haD) hm.2.2.2.1
+  obtain_dep ⟨A', _, hAA⟩ := hq.1.1.2.2 A hAX
   have next := hq.separation_l I hZF hω hm.2.1 hn.2.1 hE hK build.1 hk htω
     ((hE aD).mpr haD) ((hK aD').mpr haD') (assign.update_l I hq.1.1.1 hD update update') hD hAA sep
-  exact ⟨A, A', hAX, hAA,
+  exact_pack ⟨A, A', hAX, hAA,
     (pe_separation_l hZF hω hm hb ht build hrk ha repr update).mp sep,
     (pe_separation_l hZF hω hn hb ht build hrk ha' repr' update').mp next⟩
 

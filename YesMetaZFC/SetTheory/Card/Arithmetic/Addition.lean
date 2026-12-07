@@ -46,7 +46,7 @@ theorem commutative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ⟨leftSet, rightSet, union,
       hLeft, hRight, hDisjoint, hUnion, hCardinal⟩
   apply IsCardinalAddition.eq hZF 𝕀 (first := first) (second := second)
-  · exact ⟨rightSet, leftSet, union,
+  · exact_pack ⟨rightSet, leftSet, union,
       hRight, hLeft, hDisjoint.symm, hUnion.swap, hCardinal⟩
   · exact hSecond
 /-- `(3.3)`：基数加法满足结合律。 -/

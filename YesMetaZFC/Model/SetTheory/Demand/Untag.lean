@@ -22,14 +22,14 @@ set_predicate Td_tag_d / td_tag_m (e o x y) in M :=
 
 theorem td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     (ha : Td_tag_d e o x y) (hb : Td_tag_d e o x' y') : (x = x' ↔ y = y') := by
-  obtain ⟨r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩ := ha
-  obtain ⟨r',a',b',t',c',d',u',xt',td',ca',db',yu',ub'⟩ := hb
+  obtain_dep ⟨r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩ := ha
+  obtain_dep ⟨r',a',b',t',c',d',u',xt',td',ca',db',yu',ub'⟩ := hb
   constructor
   · intro eq
     subst x'
-    obtain ⟨er,et⟩ := kpair_injective_l M xt xt'
+    obtain_dep ⟨er,et⟩ := kpair_injective_l M xt xt'
     subst r' t'
-    obtain ⟨ec,ed⟩ := kpair_injective_l M td td'
+    obtain_dep ⟨ec,ed⟩ := kpair_injective_l M td td'
     subst c' d'
     have ea := (kpair_injective_l M ca ca').2
     have eb := (kpair_injective_l M db db').2
@@ -39,9 +39,9 @@ theorem td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     exact kpair_unique_l M hE yu yu'
   · intro eq
     subst y'
-    obtain ⟨er,eu⟩ := kpair_injective_l M yu yu'
+    obtain_dep ⟨er,eu⟩ := kpair_injective_l M yu yu'
     subst r' u'
-    obtain ⟨ea,eb⟩ := kpair_injective_l M ub ub'
+    obtain_dep ⟨ea,eb⟩ := kpair_injective_l M ub ub'
     subst a' b'
     have ec := kpair_unique_l M hE ca ca'
     have ed := kpair_unique_l M hE db db'
@@ -57,7 +57,7 @@ set_predicate Tag_graph_d / tag_graph_m (e a c) in M :=
 
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 /-- 标签行与原字母集之间的实际集合双射。 -/
@@ -68,7 +68,7 @@ theorem tag_map_l {e U C : M.Domain}
   let ρ : Env M 1 := ⟨fun _ => e,fun _ => e⟩
   let φ : BinarySchema 1 := { code := closedₛ kpair0_m .newest (.bound 2) (.bound 1) }
   have sat x z : φ.denote ρ x z ↔ KPair_d M z e x := readₛ kpair0_sat_l hZF.1 ..
-  obtain ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := U) (target := C)
+  obtain_dep ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := U) (target := C)
     (fun x _ => ((I).total e x).imp fun z hz => (sat x z).mpr hz)
     (fun x _ z t hz ht => (I).unique ((sat x z).mp hz) ((sat x t).mp ht))
     (fun x z hx hz => (row z).mpr ⟨x,hx,(sat x z).mp hz⟩)
@@ -89,19 +89,19 @@ theorem tag_graph_l {e U C n a : M.Domain}
       rd_entry0_sat_l hZF.1,kpair0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   have af := fn0_function_l (ZF.modelsKP hZF) fa
-  obtain ⟨c,fc,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := C)
+  obtain_dep ⟨c,fc,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := C)
     (fun i hi => by
-      obtain ⟨x,_,ix⟩ := fa.2.1 i hi
-      obtain ⟨z,pair⟩ := (I).total e x
+      obtain_dep ⟨x,_,ix⟩ := fa.2.1 i hi
+      obtain_dep ⟨z,pair⟩ := (I).total e x
       exact ⟨z,(sat i z).mpr ⟨x,ix,pair⟩⟩)
     (by
       intro i _ z t hz ht
-      obtain ⟨x,ix,pair⟩ := (sat i z).mp hz
-      obtain ⟨y,iy,pair'⟩ := (sat i t).mp ht
+      obtain_dep ⟨x,ix,pair⟩ := (sat i z).mp hz
+      obtain_dep ⟨y,iy,pair'⟩ := (sat i t).mp ht
       exact (I).unique pair (af.1.2 i y x iy ix ▸ pair'))
     (by
       intro i z _ hz
-      obtain ⟨x,ix,pair⟩ := (sat i z).mp hz
+      obtain_dep ⟨x,ix,pair⟩ := (sat i z).mp hz
       exact (row z).mpr ⟨x,(fa.bound_l ix).2,pair⟩)
   exact ⟨c,fn0_of_function_l (ZF.modelsKP hZF) fc,fc.1.1,fun i z => (read i z).trans
     ⟨fun h => (sat i z).mp h.2,fun h => h.elim fun x hx => ⟨(fa.bound_l hx.1).1,(sat i z).mpr ⟨x,hx⟩⟩⟩⟩
@@ -109,7 +109,7 @@ theorem tag_graph_l {e U C n a : M.Domain}
 theorem Tag_graph_d.function_l {e U C n a c : M.Domain}
     (row : ∀ z, M.mem z C ↔ ∃ x, M.mem x U ∧ KPair_d M z e x)
     (fa : Fn0_d n U a) (tag : Tag_graph_d e a c) : Fn0_d n C c := by
-  obtain ⟨c',fc',tag'⟩ := tag_graph_l hZF row fa
+  obtain_dep ⟨c',fc',tag'⟩ := tag_graph_l hZF row fa
   have eq : c = c' := (show M.IsSetRelation I c from tag.1).eq_of_pairMember_iff hZF.1 tag'.1
     (fun i z => (tag.2 i z).trans (tag'.2 i z).symm)
   exact eq.symm ▸ fc'
@@ -121,7 +121,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tag_graph_d.append_l {ω n U C e a c a' c' x z : M.Domain}
     (tag : Tag_graph_d e a c) (fa : Fn0_d n U a) (fc : Fn0_d n C c)
@@ -132,7 +132,7 @@ theorem Tag_graph_d.append_l {ω n U C e a c a' c' x z : M.Domain}
   refine ⟨ec.elim fun _ h => h.elim fun _ d => d.source.2.2.1.1,fun i y => ⟨?_,?_⟩⟩
   · intro iy
     rcases (rc i y).mp iy with iy | ⟨eqi,eqy⟩
-    · obtain ⟨t,it,yt⟩ := (tag.2 i y).mp iy
+    · obtain_dep ⟨t,it,yt⟩ := (tag.2 i y).mp iy
       exact ⟨t,(ra i t).mpr (Or.inl it),yt⟩
     · exact ⟨x,(ra i x).mpr (Or.inr ⟨eqi,rfl⟩),eqy.symm ▸ pair⟩
   · rintro ⟨t,it,yt⟩
@@ -151,7 +151,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_tag_join_l {n A U V Y Y' e o f h a b c d q q' : M.Domain}
     (ff : M.IsSetFunctionFromTo I f Y' Y)
@@ -161,12 +161,12 @@ theorem td_tag_join_l {n A U V Y Y' e o f h a b c d q q' : M.Domain}
     (left : Tag_graph_d e a c) (right : Tag_graph_d o b d)
     (old : Tg_join_d I n h a b q) (tagged : Tg_join_d I n h c d q') : Fseq_recode_d I f q' q := by
   have matchAt i (hi : M.mem i n) : ∃ z y, Rd_entry_d i z q' ∧ Rd_entry_d i y q ∧ Rd_entry_d z y f := by
-    obtain ⟨x,u,v,t,y,ix,iu,iv,tv,yt,iy⟩ := old.2 i hi
-    obtain ⟨x',u',v',t',z,ix',iu',iv',tv',zt',iz⟩ := tagged.2 i hi
+    obtain_dep ⟨x,u,v,t,y,ix,iu,iv,tv,yt,iy⟩ := old.2 i hi
+    obtain_dep ⟨x',u',v',t',z,ix',iu',iv',tv',zt',iz⟩ := tagged.2 i hi
     have eq := (fn0_function_l (ZF.modelsKP hZF) fh).1.2 i x' x ix' ix
     subst x'
-    obtain ⟨u₀,iu₀,pu⟩ := (left.2 i u').mp iu'
-    obtain ⟨v₀,iv₀,pv⟩ := (right.2 i v').mp iv'
+    obtain_dep ⟨u₀,iu₀,pu⟩ := (left.2 i u').mp iu'
+    obtain_dep ⟨v₀,iv₀,pv⟩ := (right.2 i v').mp iv'
     have eq := (fn0_function_l (ZF.modelsKP hZF) fa).1.2 i u₀ u iu₀ iu
     subst u₀
     have eq := (fn0_function_l (ZF.modelsKP hZF) fb).1.2 i v₀ v iv₀ iv
@@ -174,10 +174,10 @@ theorem td_tag_join_l {n A U V Y Y' e o f h a b c d q q' : M.Domain}
     exact ⟨z,y,iz,iy,(decode z y).mpr ⟨(fq'.bound_l iz).2,x,u,v,t',u',v',t,zt',tv',pu,pv,yt,tv⟩⟩
   refine ⟨old.1.1.1,fun i y => ⟨?_,?_⟩⟩
   · intro iy
-    obtain ⟨z,y',iz,iy',zy⟩ := matchAt i ((old.1.2 i).mpr ⟨y,iy⟩)
+    obtain_dep ⟨z,y',iz,iy',zy⟩ := matchAt i ((old.1.2 i).mpr ⟨y,iy⟩)
     exact ⟨z,iz,old.1.1.2 i y' y iy' iy ▸ zy⟩
   · rintro ⟨z,iz,zy⟩
-    obtain ⟨z',y',iz',iy',zy'⟩ := matchAt i (fq'.bound_l iz).1
+    obtain_dep ⟨z',y',iz',iy',zy'⟩ := matchAt i (fq'.bound_l iz).1
     have eq := tagged.1.1.2 i z' z iz' iz
     exact ff.1.2 z y' y (eq ▸ zy') zy ▸ iy'
 
@@ -192,9 +192,9 @@ theorem td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d : M.Domai
     Tg_node_d I n S h a b ↔ Tg_node_d I n T h c d := by
   have graph {X z} (fz : Fn0_d n X z) : Tg_graph_d I n z :=
     ⟨(fn0_function_l (ZF.modelsKP hZF) fz).1,(fn0_function_l (ZF.modelsKP hZF) fz).2.1⟩
-  obtain ⟨_,_,q,_,_,_,old⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
+  obtain_dep ⟨_,_,q,_,_,_,old⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
     (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
-  obtain ⟨_,_,q',_,_,_,tagged⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
+  obtain_dep ⟨_,_,q',_,_,_,tagged⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
     (fn0_function_l (ZF.modelsKP hZF) fc) (fn0_function_l (ZF.modelsKP hZF) fd)
   have fq' := tagged.typed_l hZF fh fc fd pair' triple'
   have recode := td_tag_join_l hZF ff decode fh fa fb fq' left right old tagged
@@ -202,8 +202,8 @@ theorem td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d : M.Domai
     apply l.1.1.1.eq_of_pairMember_iff hZF.1 rj.1.1.1
     intro i z
     have same i (hi : M.mem i n) : ∃ z, Rd_entry_d i z r ∧ Rd_entry_d i z r' := by
-      obtain ⟨x,u,v,t,z,ix,iu,iv,uv,zt,iz⟩ := l.2 i hi
-      obtain ⟨x',u',v',t',z',ix',iu',iv',uv',zt',iz'⟩ := rj.2 i hi
+      obtain_dep ⟨x,u,v,t,z,ix,iu,iv,uv,zt,iz⟩ := l.2 i hi
+      obtain_dep ⟨x',u',v',t',z',ix',iu',iv',uv',zt',iz'⟩ := rj.2 i hi
       have ex := (graph fh).1.2 i x' x ix' ix
       have eu := (graph fa).1.2 i u' u iu' iu
       have ev := (graph fb).1.2 i v' v iv' iv
@@ -216,14 +216,14 @@ theorem td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d : M.Domai
   constructor
   · rintro ⟨_,_,_,r,hr,joined⟩
     have eq := unique joined old
-    exact ⟨graph fh,graph fc,graph fd,q',(pull q').mpr
+    exact_pack ⟨graph fh,graph fc,graph fd,q',(pull q').mpr
       ⟨(space' q').mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq'⟩,q,eq ▸ hr,recode⟩,tagged⟩
   · rintro ⟨_,_,_,r,hr,joined⟩
-    obtain ⟨_,t,ht,rt⟩ := (pull r).mp hr
+    obtain_dep ⟨_,t,ht,rt⟩ := (pull r).mp hr
     have fr := joined.typed_l hZF fh fc fd pair' triple'
     have rq := td_tag_join_l hZF ff decode fh fa fb fr left right old joined
     have eq := rt.unique_l I hZF.1 rq
-    exact ⟨graph fh,graph fa,graph fb,q,eq ▸ ht,old⟩
+    exact_pack ⟨graph fh,graph fa,graph fb,q,eq ▸ ht,old⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -236,8 +236,9 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Td_retag_d (ω A S U V e o T U' V' : M.Domain) where
   P : M.Domain
   Y : M.Domain
@@ -287,28 +288,28 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tag_graph_decode_l {e U C n c : M.Domain}
     (row : ∀ z, M.mem z C ↔ ∃ x, M.mem x U ∧ KPair_d M z e x) (fc : Fn0_d n C c) :
     ∃ a, Fn0_d n U a ∧ Tag_graph_d e a c ∧
       (M.IsSetSurjectiveOnto I c n C → M.IsSetSurjectiveOnto I a n U) := by
-  obtain ⟨f,bij,read⟩ := tag_map_l hZF row
-  obtain ⟨g,back,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  obtain ⟨a,fa,comp⟩ := ZF.fseq_compose_l I hZF back.1.1 (fn0_function_l (ZF.modelsKP hZF) fc)
+  obtain_dep ⟨f,bij,read⟩ := tag_map_l hZF row
+  obtain_dep ⟨g,back,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtain_dep ⟨a,fa,comp⟩ := ZF.fseq_compose_l I hZF back.1.1 (fn0_function_l (ZF.modelsKP hZF) fc)
   have graph : Tag_graph_d e a c := by
     refine ⟨(fn0_function_l (ZF.modelsKP hZF) fc).1.1,fun i z => ⟨?_,?_⟩⟩
     · intro iz
-      obtain ⟨x,hx,pair⟩ := (row z).mp (fc.bound_l iz).2
+      obtain_dep ⟨x,hx,pair⟩ := (row z).mp (fc.bound_l iz).2
       exact ⟨x,(comp.2 i x).mpr ⟨z,iz,(inverse z x).mpr ((read x z).mpr ⟨hx,pair⟩)⟩,pair⟩
     · rintro ⟨x,ix,pair⟩
-      obtain ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
+      obtain_dep ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
       have eq := (I).unique ((read x z').mp ((inverse z' x).mp zx)).2 pair
       exact eq ▸ iz'
   refine ⟨a,fn0_of_function_l (ZF.modelsKP hZF) fa,graph,?_⟩
   intro onto x hx
-  obtain ⟨z,hz,xz⟩ := bij.1.1.2.2 x hx
-  obtain ⟨i,hi,iz⟩ := onto z hz
+  obtain_dep ⟨z,hz,xz⟩ := bij.1.1.2.2 x hx
+  obtain_dep ⟨i,hi,iz⟩ := onto z hz
   exact ⟨i,hi,(comp.2 i x).mpr ⟨z,iz,(inverse z x).mpr xz⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

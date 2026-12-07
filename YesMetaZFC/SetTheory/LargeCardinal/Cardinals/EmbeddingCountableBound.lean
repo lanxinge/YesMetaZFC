@@ -40,14 +40,14 @@ theorem smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι κ
       ((hm.2 a κ).mpr ⟨hU κ κU a ha, κU, ha⟩))).2.2
   let P i y := ∃ p, M.mem p σ ∧ ∃ a, M.mem a κ ∧ KPair_d M p a y ∧ Rd_entry_d p i ι
   have unique i x y (hx : P i x) (hy : P i y) : x = y := by
-    obtain ⟨p, _, a, _, hp, hpi⟩ := hx
-    obtain ⟨q, _, b, _, hq, hqi⟩ := hy
+    obtain_dep ⟨p, _, a, _, hp, hpi⟩ := hx
+    obtain_dep ⟨q, _, b, _, hq, hqi⟩ := hy
     have eq := countable.2 p q i hpi hqi
     exact (kpair_injective_l M (eq ▸ hp) hq).2
   have value_bound i y (hy : P i y) : M.mem y φ := by
-    obtain ⟨p, hp, a, ha, hpa, _⟩ := hy
+    obtain_dep ⟨p, hp, a, ha, hpa, _⟩ := hy
     exact into a y ha ⟨p, hpa, hp⟩
-  obtain ⟨z, _, hzω⟩ := owner.omega.1.1
+  obtain_dep ⟨z, _, hzω⟩ := owner.omega.1.1
   have hzφ := owner.below z hzω
   let ρ : Env M 5 := ⟨Fin.cases σ (Fin.cases ι (Fin.cases κ (Fin.cases φ (fun _ => z)))), fun _ => z⟩
   let ψ : BinarySchema 5 := {
@@ -59,22 +59,22 @@ theorem smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι κ
     simp only [ψ, schema_eval, Formula.satisfies_disj_iff, ec_count_value_sat_l hZF.1,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  obtain ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF owner.omega owner.transitive hn owner.theory ψ
+  obtain_dep ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF owner.omega owner.transitive hn owner.theory ψ
     (by
       simp only [schema_read, ψ]
       exact .disj (ec_count_value_delta_l ..) (.conj (.neg (.existsMem _ (ec_count_value_delta_l ..))) (.atom _ _ _)))
     ρ (Fin.cases hσZ (Fin.cases hιZ (Fin.cases κZ (Fin.cases owner.cardinal_mem
       (fun _ => owner.transitive ω owner.omega_mem z hzω))))) owner.omega_mem owner.cardinal_mem (fun i _ => by
         by_cases hi : ∃ y, M.mem y φ ∧ P i y
-        · obtain ⟨y, hy, hiy⟩ := hi
+        · obtain_dep ⟨y, hy, hiy⟩ := hi
           exact ⟨y, hy, (sat i y).mpr (Or.inl hiy)⟩
         · exact ⟨z, hzφ, (sat i z).mpr (Or.inr ⟨hi, rfl⟩)⟩)
-  obtain ⟨μ, hμ, bound⟩ := regular f hfZ hf
+  obtain_dep ⟨μ, hμ, bound⟩ := regular f hfZ hf
   refine ⟨μ, hμ, fun a b ha hab => ?_⟩
-  obtain ⟨p, hp, hpσ⟩ := hab
-  obtain ⟨i, hi, hpi⟩ := countable.1.2.2 p hpσ
+  obtain_dep ⟨p, hp, hpσ⟩ := hab
+  obtain_dep ⟨i, hi, hpi⟩ := countable.1.2.2 p hpσ
   have hib : P i b := ⟨p, hpσ, a, ha, hp, hpi⟩
-  obtain ⟨y, _, hiy⟩ := hf.2.1 i hi
+  obtain_dep ⟨y, _, hiy⟩ := hf.2.1 i hi
   have eq : y = b := ((sat i y).mp (select i y hiy)).elim
     (fun hy => unique i y b hy hib) (fun h => (h.1 ⟨b, value_bound i b hib, hib⟩).elim)
   have hbμ := eq ▸ bound i y hiy

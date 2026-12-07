@@ -11,14 +11,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- 两个对象具有完全相同的成员。 -/
-def SameMembers (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
+noncomputable def SameMembers (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value left ↔ ℳ.mem value right
 /-- `left` 的每个成员也是 `right` 的成员。 -/
 
-def MemberSubset (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
+noncomputable def MemberSubset (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value left → ℳ.mem value right
 /-- `set` 关于隶属关系是传递的。 -/
-def TransitiveSet (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop :=
+noncomputable def TransitiveSet (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop :=
   ∀ middle, ℳ.mem middle set →
     ∀ value, ℳ.mem value middle → ℳ.mem value set
 namespace TransitiveSet

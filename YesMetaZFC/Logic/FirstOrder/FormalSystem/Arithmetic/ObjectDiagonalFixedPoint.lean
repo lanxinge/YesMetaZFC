@@ -12,11 +12,11 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 set_option maxRecDepth 4096
 
-def diagonalBody (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free : SetContext}
+noncomputable def diagonalBody (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free : SetContext}
     (input : SetTerm bound free) : SetFormula (SetSort.set :: bound) free :=
   relation D (parameters := []) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ P (.bvar .here)
 
-def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free : SetContext}
+noncomputable def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound free : SetContext}
     (input : SetTerm bound free) : SetFormula bound free :=
   .existsE SetSort.set (diagonalBody D P input)
 
@@ -28,7 +28,7 @@ def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) {bound 
   simp [diagonalCondition, diagonalBody, Formula.substituteMapped,
     Term.substituteMapped, VariableSubstitution.liftBound]
 
-def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : FormulaTemplate.Unary where
+noncomputable def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : FormulaTemplate.Unary where
   body := diagonalCondition D P (.fvar .here)
 
 @[simp] theorem diagonalTemplate_apply (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
@@ -38,7 +38,7 @@ def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : Formul
     Term.substituteMapped, VariableSubstitution.cons]
 
 /-- 完全确定的实际句子；不以抽象固定点契约或选择公理代替构造。 -/
-def fixedPoint (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
+noncomputable def fixedPoint (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
   instantiate (diagonalTemplate D P).body (code (diagonalTemplate D P).body)
 
 private theorem instantiate_template (P : FormulaTemplate.Unary) (number : Nat) :

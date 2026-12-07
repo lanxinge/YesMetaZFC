@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 有限档案的每个坐标都在同一 HC 载体中量化。 -/
-def kh_exists_n_m {d} : (n : Nat) → Kh_form_m (d+n) → Kh_form_m d
+noncomputable def kh_exists_n_m {d} : (n : Nat) → Kh_form_m (d+n) → Kh_form_m d
   | 0, φ => φ
   | n+1, φ => kh_exists_n_m n (.existsE φ)
 
@@ -31,7 +31,7 @@ theorem kh_exists_n_truth_l {d n} {A : M.Domain} {P : M.Domain → Prop}
       exact ⟨fun i => v i.succ,fun i => hv i.succ,v 0,hv 0,by simpa only [rt_push_d,push] using h⟩
 
 /-- 将一个已验证的 HC 子句放进较大的实际档案环境。 -/
-def kh_rename_m : {n m : Nat} → Kh_form_m n → (Fin n → Fin m) → Kh_form_m m
+noncomputable def kh_rename_m : {n m : Nat} → Kh_form_m n → (Fin n → Fin m) → Kh_form_m m
   | _, _, .falsum, _ => .falsum
   | _, _, .equal i j, f => .equal (f i) (f j)
   | _, _, .member i j, f => .member (f i) (f j)
@@ -54,7 +54,7 @@ theorem kh_rename_truth_l {m n} {A : M.Domain} {P : M.Domain → Prop}
     exact exists_congr fun x => and_congr_right fun _ =>
       (ih _ (Fin.cases x v)).trans (Iff.of_eq (congrArg (Kh_truth_d A P φ) (eq x)))
 
-private def kh_bound_l {n} (t : Term n) (closed : t.freeSupport = []) : Fin n :=
+private noncomputable def kh_bound_l {n} (t : Term n) (closed : t.freeSupport = []) : Fin n :=
   match t with
   | .bound i => i
   | .free _ => nomatch closed
@@ -66,7 +66,7 @@ private theorem kh_bound_eval_l {n} (t : Term n) (hc : t.freeSupport = []) (ρ :
   | free _ => cases hc
 
 /-- 把自由闭合的原语言公式展开为 HC 谓词语言，量词在使用时由 HC 载体守卫。 -/
-def Kh_form_m.of_formula_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Kh_form_m n
+noncomputable def Kh_form_m.of_formula_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Kh_form_m n
   | _, .falsum, _ => .falsum
   | _, .truth, _ => .neg .falsum
   | _, .mem a b, h => .member (kh_bound_l a h.1) (kh_bound_l b h.2)
@@ -83,7 +83,7 @@ def Kh_form_m.of_formula_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed 
   | _, .forallE φ, h => .neg (.existsE (.neg (of_formula_l φ h)))
   | _, .existsE φ, h => .existsE (of_formula_l φ h)
 
-private def kh_restrict_l (P : M.Domain → Prop) (ex : Nonempty {x // P x}) : Structure.{u} where
+private noncomputable def kh_restrict_l (P : M.Domain → Prop) (ex : Nonempty {x // P x}) : Structure.{u} where
   Domain := {x // P x}
   mem a b := M.mem a.val b.val
   nonempty := ex
@@ -159,7 +159,7 @@ theorem kh_smem_truth_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) :
     Kh_truth_d A (fun x => M.mem x X) (Kh_form_m.of_formula_l φ hc) (fun i => (ρ.bound i).val) ↔
       Formula.satisfies ρ φ := by
-  obtain ⟨a,ha⟩ := src.1.2.1
+  obtain_dep ⟨a,ha⟩ := src.1.2.1
   let ne : Nonempty {x : M.Domain // M.mem x X} := ⟨⟨a,ha⟩⟩
   let η : Env (rt_model_l X ne) n := ⟨ρ.bound,ρ.free⟩
   exact (kh_source_truth_l A ext tr ne φ hc η).trans (smem_formula_l I src ne φ η)

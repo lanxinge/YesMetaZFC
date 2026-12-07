@@ -11,13 +11,13 @@ namespace YesMetaZFC.SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Gw_order_d (r : M.Domain → M.Domain → Prop) : Prop :=
+noncomputable def Gw_order_d (r : M.Domain → M.Domain → Prop) : Prop :=
   (∀ x, ¬ r x x) ∧ (∀ x y z, r x y → r y z → r x z) ∧
   (∀ x y, x = y ∨ r x y ∨ r y x) ∧
   (∀ X, (∃ x, M.mem x X) → ∃ x, M.mem x X ∧ ∀ y, M.mem y X → x = y ∨ r x y) ∧
   ∀ x, ∃ I, ∀ y, M.mem y I ↔ r y x
 
-def gw_pred_m {n} (φ : BinarySchema 0) (x y : Term n) : Formula 1 n := binary_pred_m φ Fin.elim0 x y
+noncomputable def gw_pred_m {n} (φ : BinarySchema 0) (x y : Term n) : Formula 1 n := binary_pred_m φ Fin.elim0 x y
 derive_free_closed gw_pred_m
 theorem gw_pred_sat_l (φ : BinarySchema 0) (ρ : Env M 0) {n} (η : Env M n) (x y : Term n) :
     Formula.satisfies η (gw_pred_m φ x y) ↔ φ.denote ρ (x.eval η) (y.eval η) := by
@@ -26,7 +26,7 @@ theorem gw_pred_sat_l (φ : BinarySchema 0) (ρ : Env M 0) {n} (η : Env M n) (x
   apply congrArg (ClosedFormula.denote (M := M) φ.code)
   exact funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
 
-def gw_sentence_s (φ : BinarySchema 0) : Sentence := Sentence.ofFormula
+noncomputable def gw_sentence_s (φ : BinarySchema 0) : Sentence := Sentence.ofFormula
   (.conj (.forallE (.neg (gw_pred_m φ .newest .newest))) <|
     .conj (.forallE (.forallE (.forallE (.imp
       (.conj (gw_pred_m φ (.bound 2) (.bound 1)) (gw_pred_m φ (.bound 1) .newest)) (gw_pred_m φ (.bound 2) .newest))))) <|

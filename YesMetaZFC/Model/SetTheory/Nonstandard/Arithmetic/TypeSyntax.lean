@@ -6,9 +6,9 @@ namespace YesMetaZFC.Model.SetTheory.OmegaArithmetic.TypeSyntax
 open Logic FirstOrder Logic.Arithmetic
 open Logic.FirstOrder.FormalSystem.ProofT.NatPacket
 set_option autoImplicit false
-local notation "σ₀" => Logic.Arithmetic.signature_m
+local_alias "σ₀" => Logic.Arithmetic.signature_m
 
-private def var_m : (Γ : SortContext σ₀) → Nat → Option (Variable Γ .num)
+private noncomputable def var_m : (Γ : SortContext σ₀) → Nat → Option (Variable Γ .num)
   | [], _ => none
   | .num :: _, 0 => some .here
   | .num :: Γ, n + 1 => (var_m Γ n).map Variable.there
@@ -23,41 +23,41 @@ private theorem var_index_m {Γ : SortContext σ₀} (v : Variable Γ .num) :
     | here => rfl
     | there v => exact congrArg (Option.map Variable.there) (ih v)
 
-private def func_code_m : func_m → Nat
+private noncomputable def func_code_m : func_m → Nat
   | .zero => 2
   | .succ => 3
   | .add => 4
   | .mul => 5
 
 mutual
-private def term_code_m {Γ Δ : SortContext σ₀} : {s : sort_m} →
+private noncomputable def term_code_m {Γ Δ : SortContext σ₀} : {s : sort_m} →
     Term σ₀ Γ Δ s → Tree
   | _, .bvar v => .node 0 [leaf v.index]
   | _, .fvar v => .node 1 [leaf v.index]
   | _, .app f a => .node (func_code_m f) (args_code_m a)
 
-private def args_code_m {Γ Δ U : SortContext σ₀} : Arguments σ₀ Γ Δ U → List Tree
+private noncomputable def args_code_m {Γ Δ U : SortContext σ₀} : Arguments σ₀ Γ Δ U → List Tree
   | .nil => []
   | .cons t a => term_code_m t :: args_code_m a
 end
 
-private def func_read_m : Nat → Option func_m
+private noncomputable def func_read_m : Nat → Option func_m
   | 2 => some .zero
   | 3 => some .succ
   | 4 => some .add
   | 5 => some .mul
   | _ => none
 
-private def term_num_m {Γ Δ : SortContext σ₀} : {s : sort_m} →
+private noncomputable def term_num_m {Γ Δ : SortContext σ₀} : {s : sort_m} →
     Term σ₀ Γ Δ s → Term σ₀ Γ Δ .num
   | .num, t => t
 
-private def num_term_m {Γ Δ : SortContext σ₀} (s : sort_m) :
+private noncomputable def num_term_m {Γ Δ : SortContext σ₀} (s : sort_m) :
     Term σ₀ Γ Δ .num → Term σ₀ Γ Δ s :=
   match s with | .num => id
 
 mutual
-private def term_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Term σ₀ Γ Δ .num) :=
+private noncomputable def term_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Term σ₀ Γ Δ .num) :=
   match t with
   | .node 0 [v] => do return .bvar (← var_m Γ (← scalar v))
   | .node 1 [v] => do return .fvar (← var_m Δ (← scalar v))
@@ -67,7 +67,7 @@ private def term_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Term σ
     return term_num_m (.app f a)
 termination_by sizeOf t
 
-private def args_read_m (Γ Δ U : SortContext σ₀) (ts : List Tree) :
+private noncomputable def args_read_m (Γ Δ U : SortContext σ₀) (ts : List Tree) :
     Option (Arguments σ₀ Γ Δ U) :=
   match U, ts with
   | [], [] => some .nil
@@ -101,7 +101,7 @@ private theorem args_roundtrip_m {Γ Δ U : SortContext σ₀} (a : Arguments σ
 termination_by structural a
 end
 
-private def form_code_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Tree
+private noncomputable def form_code_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Tree
   | .falsum => .node 0 []
   | .truth => .node 1 []
   | .equal a b => .node 3 [term_code_m a, term_code_m b]
@@ -114,7 +114,7 @@ private def form_code_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Tr
   | .forallE _ φ => .node 9 [form_code_m φ]
   | .existsE _ φ => .node 10 [form_code_m φ]
 
-private def form_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Formula σ₀ Γ Δ) :=
+private noncomputable def form_read_m (Γ Δ : SortContext σ₀) (t : Tree) : Option (Formula σ₀ Γ Δ) :=
   match t with
   | .node 0 [] => some .falsum
   | .node 1 [] => some .truth
@@ -140,10 +140,10 @@ private theorem form_roundtrip_m {Γ Δ : SortContext σ₀} (φ : Formula σ₀
   | conj φ ψ h j | disj φ ψ h j | imp φ ψ h j | iff φ ψ h j =>
     simp [form_code_m, form_read_m, h, j]
 
-def encode_m {Γ Δ : SortContext σ₀} (φ : Formula σ₀ Γ Δ) : Nat :=
+noncomputable def encode_m {Γ Δ : SortContext σ₀} (φ : Formula σ₀ Γ Δ) : Nat :=
   encode (form_code_m φ)
 
-def decode_m (Γ Δ : SortContext σ₀) (n : Nat) : Option (Formula σ₀ Γ Δ) :=
+noncomputable def decode_m (Γ Δ : SortContext σ₀) (n : Nat) : Option (Formula σ₀ Γ Δ) :=
   (decode n).bind (form_read_m Γ Δ)
 
 theorem roundtrip_m {Γ Δ : SortContext σ₀} (φ : Formula σ₀ Γ Δ) :

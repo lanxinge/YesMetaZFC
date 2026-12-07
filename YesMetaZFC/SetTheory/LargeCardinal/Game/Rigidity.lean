@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Domain}
     (hω : M.IsOmega ω) (hi : M.mem i m) (hn : M.SuccessorOf n l)
@@ -21,18 +21,18 @@ theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Doma
     (heightQuery : Tg_height_query_d I ω i m U P a) (maxQuery : Tg_max_query_d I ω l n V W b)
     (haw : M.mem a w) (drop : Td_dcp_d I l n D u v) (defined : M.mem g v ∧ M.mem h v)
     (exceeds : Tx_exceeds_d hZF ω δ κ m U P w τ n V W u) : M.mem b u := by
-  obtain ⟨_, mn, η, Y, c, R, r, hY, model, oldType, ν, ρ, succ, gap, witness⟩ := exceeds
-  obtain ⟨α, _, oldLast⟩ := oldType.tuple.2.1 i hi
+  obtain_dep ⟨_, mn, η, Y, c, R, r, hY, model, oldType, ν, ρ, succ, gap, witness⟩ := exceeds
+  obtain_dep ⟨α, _, oldLast⟩ := oldType.tuple.2.1 i hi
   have height := (heightQuery.2 η Y c R r δ w α hY model oldType oldLast).mp haw
-  obtain ⟨A, d, H, s, f, g, π, hA, lower, type, ff, _, graph, orig, bij, perm⟩ := witness
+  obtain_dep ⟨A, d, H, s, f, g, π, hA, lower, type, ff, _, graph, orig, bij, perm⟩ := witness
   have fα := (orig i α hi).mp oldLast
   have hαA := ff.output_mem_of_pairMember fα
   have oα : M.IsOrdinal α := by
-    obtain ⟨β, γ, hβ, hγ, hη⟩ := height
+    obtain_dep ⟨β, γ, hβ, hγ, hη⟩ := height
     exact (((v_ordinal_l I hY).mem hη.predecessor_mem).mem hγ.predecessor_mem).mem hβ.predecessor_mem
   have rigid := height.gap_l hZF.1 (KP.mem_irrefl_d (ZF.modelsKP hZF)) (v_ordinal_l I hY)
     (ZF.v_ordinal_height_l hZF hA oα hαA) succ gap
-  obtain ⟨s₀, v₀, cut, drop₀, prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
+  obtain_dep ⟨s₀, v₀, cut, drop₀, prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
   have eqv := drop₀.unique_l I hZF.1 drop
   subst v₀
   obtain ⟨ν₀, hs⟩ := (language.successor ν A d H s₀ δ v hA lower prefixType).mp defined.1
@@ -44,7 +44,7 @@ theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Doma
   have tuple := ((language.domain ν₀ ν A₀ A d H s₀ δ v hA₀ hA hs hων lower prefixType).mp defined.2).1
   have eqν := rigid.predecessor_eq hZF.1 oα hs
   subst ν₀
-  obtain ⟨j, hj, ji⟩ := bij.2 i (mn i hi)
+  obtain_dep ⟨j, hj, ji⟩ := bij.2 i (mn i hi)
   have oldα : Rd_entry_d j α s := (graph j α).mp ((perm j hj α hαA).mpr ⟨i, mn i hi, ji, fα⟩)
   have last : Rd_entry_d l α s := by
     rcases (hn j).mp hj with lt | eq
@@ -56,7 +56,7 @@ theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Doma
 -- 旧回答的七项查询基底；旧 κ,δ,U,P,w；新 τ,l,n,V,D,W,g,h,u；新节点的 k,s,t 及五条查询。
 section
 variable (hZF₀ : M.Models ZF)
-local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+local_alias "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
 set_predicate Tc_rigid_seed_fields_d / tc_rigid_seed_fields_m (p:29) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
   ⟪Formula.satisfies_isOmega_iff(p[0]) ∧ p[2] ∈ p[3] ∧ p[0] ∈ p[9] ∧
@@ -69,12 +69,12 @@ set_predicate Tc_rigid_seed_fields_d / tc_rigid_seed_fields_m (p:29) in M using 
 
 end
 
-def tc_rigid_seed0_m : Formula 1 29 := tc_rigid_seed_fields_m Term.bound
+noncomputable def tc_rigid_seed0_m : Formula 1 29 := tc_rigid_seed_fields_m Term.bound
 
 theorem tc_rigid_seed0_closed_l : tc_rigid_seed0_m.FreeClosed :=
   tc_rigid_seed_fields_m_freeClosed _ (fun _ => rfl)
 
-def tc_rigid_m : Formula 1 0 := Formula.forallClosure 29
+noncomputable def tc_rigid_m : Formula 1 0 := Formula.forallClosure 29
   (.imp tc_rigid_seed0_m (.mem (.bound 25) (.bound 20)))
 
 theorem tc_rigid_closed_l : tc_rigid_m.FreeClosed :=

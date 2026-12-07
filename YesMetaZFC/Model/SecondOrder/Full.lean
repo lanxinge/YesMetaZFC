@@ -12,7 +12,7 @@ universe u v w i x
 variable {σ : Signature.{u, v, w}}
 
 /-- 同一模型上全部有限元谓词形成的规范二阶结构。 -/
-abbrev structure_of (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
+noncomputable abbrev structure_of (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
     Henkin.Structure.{u, v, w, x, max u x} σ where
   base := ℳ
   relDomain := Relation ℳ
@@ -24,7 +24,7 @@ theorem predicate_full (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
   (Model.Native.predicate_full_iff _).mpr (fun _ p => ⟨p, fun _ => Iff.rfl⟩)
 
 /-- Full 环境在规范 Henkin 结构中的逐字段实现。 -/
-def Env.to_henkin {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
+noncomputable def Env.to_henkin {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
     {b f : ObjContext.{u, v, w, i} σ} {r t : RelContext.{u, v, w, i} σ}
     (ρ : Env ℳ b f r t) : Henkin.Env (structure_of ℳ) b f r t where
   firstOrder := ρ.firstOrder

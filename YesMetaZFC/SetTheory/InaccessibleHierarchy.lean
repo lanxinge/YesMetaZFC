@@ -41,13 +41,13 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
     obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF U
     exact ⟨P, (read β P).mpr ⟨U, hU, hP⟩⟩
   have unique β (_ : M.mem β a) P Q (hp : ψ.denote η β P) (hq : ψ.denote η β Q) : P = Q := by
-    obtain ⟨U, hU, hp⟩ := (read β P).mp hp
-    obtain ⟨T, hT, hq⟩ := (read β Q).mp hq
+    obtain_dep ⟨U, hU, hp⟩ := (read β P).mp hp
+    obtain_dep ⟨T, hT, hq⟩ := (read β Q).mp hq
     have e := ZF.v_unique_l I hZF hT hU
     subst T
     exact hZF.1.eq_of_same_members P Q fun x => (hp x).trans (hq x).symm
   obtain ⟨B, hb⟩ := ZF.exists_functionalImageOn hZF ψ η a total unique
-  obtain ⟨G, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η total unique
+  obtain_dep ⟨G, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η total unique
     (fun β P hβ hp => (hb P).mpr ⟨β, hβ, hp⟩)
   have onto : M.IsSetSurjectiveOnto I G a B := fun P hp =>
     ((hb P).mp hp).elim fun β hβ => ⟨β, hβ.1, (gs β P).mpr hβ⟩
@@ -58,14 +58,14 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
       obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF U
       exact ⟨P, (hb P).mpr ⟨β, hβ, (read β P).mpr ⟨U, hU, hP⟩⟩, (hP x).mpr hx⟩,
      fun ⟨P, hp, hx⟩ => by
-      obtain ⟨β, hβ, hp⟩ := (hb P).mp hp
-      obtain ⟨U, hU, hP⟩ := (read β P).mp hp
+      obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
+      obtain_dep ⟨U, hU, hP⟩ := (read β P).mp hp
       exact ⟨β, U, hβ, hU, (hP x).mp hx⟩⟩
   apply small_union_l I hZFC hω hr hωδ ha hB union
   intro P hp
-  obtain ⟨β, hβ, hp⟩ := (hb P).mp hp
-  obtain ⟨U, hU, hP⟩ := (read β P).mp hp
-  obtain ⟨μ, hμ, hu⟩ := (sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU
+  obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
+  obtain_dep ⟨U, hU, hP⟩ := (read β P).mp hp
+  obtain_dep ⟨μ, hμ, hu⟩ := (sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU
   exact ZF.strong_power_bound_l I hZF hs hμ hu hP
 
 /-- 不可达秩层的每个元素都有严格较小的基数界。 -/
@@ -74,8 +74,8 @@ theorem inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC : M.Models
     (hs : M.IsStrongLimitCardinal J δ) (rank : V_d J δ V) (hA : M.mem A V) :
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual J A μ := by
   let z := models_zf_l hZFC
-  obtain ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
-  obtain ⟨μ,hμ,f,hf⟩ := inaccessible_level_small_l J hZFC hw wδ hr hs hα rW
+  obtain_dep ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
+  obtain_dep ⟨μ,hμ,f,hf⟩ := inaccessible_level_small_l J hZFC hw wδ hr hs hα rW
   obtain ⟨e,he⟩ := ZF.exists_inclusionInjection z J sub
   exact ⟨μ,hμ,ZF.exists_compositionInjection z J he hf⟩
 
@@ -86,8 +86,8 @@ theorem inaccessible_hereditary_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
   intro x
   constructor
   · intro hx
-    obtain ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
-    obtain ⟨μ, hμ, hw⟩ := inaccessible_level_small_l I hZFC hω hωδ hr hs hα hW
+    obtain_dep ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
+    obtain_dep ⟨μ, hμ, hw⟩ := inaccessible_level_small_l I hZFC hω hωδ hr hs hα hW
     exact ZF.hmem_of_transitive_l I hZF (v_transitive_l I hW) hx hμ hw
   · rintro ⟨T, μ, ht, hμ, htμ⟩
     exact ZF.rk_transitive_bound_l I hZF ht.1 hr.isCardinal hμ htμ hV x ht.2.1

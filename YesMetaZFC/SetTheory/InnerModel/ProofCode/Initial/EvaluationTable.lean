@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def sg_tag_s {n} (φ : S1_binary n) : S1_binary n where
+noncomputable def sg_tag_s {n} (φ : S1_binary n) : S1_binary n where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (kpair0_m (.bound 3) (.bound 4) (.bound 1))
@@ -27,11 +27,11 @@ theorem sg_tag_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (
   rintro ⟨y, hy, hp⟩
   obtain ⟨W, hw⟩ := (φ.sat_l ρ x y).mp hy
   obtain ⟨T, ht⟩ := KP.exists_pair hKP y W
-  exact ⟨T, y, (ht y).mpr (Or.inl rfl), W, (ht W).mpr (Or.inr rfl), hp, hw⟩
+  exact_pack ⟨T, y, (ht y).mpr (Or.inl rfl), W, (ht W).mpr (Or.inr rfl), hp, hw⟩
 
-def Sg_table_d {n} (φ : S1_binary n) (ρ : Env M n) (X F : M.Domain) : Prop :=
+noncomputable def Sg_table_d {n} (φ : S1_binary n) (ρ : Env M n) (X F : M.Domain) : Prop :=
   ∀ p, M.mem p F ↔ ∃ x, M.mem x X ∧ ∃ y, φ.schema.denote ρ x y ∧ KPair_d M p x y
-def sg_table_s {n} (φ : S1_binary n) : S1_binary n := (sg_tag_s φ).image
+noncomputable def sg_table_s {n} (φ : S1_binary n) : S1_binary n := (sg_tag_s φ).image
 
 private theorem tag_total_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) {X : M.Domain}
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y) (x : M.Domain) (hx : M.mem x X) :
@@ -44,8 +44,8 @@ private theorem tag_unique_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : En
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z)
     (x : M.Domain) (hx : M.mem x X) (p q : M.Domain)
     (hp : (sg_tag_s φ).schema.denote ρ x p) (hq : (sg_tag_s φ).schema.denote ρ x q) : p = q := by
-  obtain ⟨y, hy, hp⟩ := (sg_tag_sat_l hKP φ ρ x p).mp hp
-  obtain ⟨z, hz, hq⟩ := (sg_tag_sat_l hKP φ ρ x q).mp hq
+  obtain_dep ⟨y, hy, hp⟩ := (sg_tag_sat_l hKP φ ρ x p).mp hp
+  obtain_dep ⟨z, hz, hq⟩ := (sg_tag_sat_l hKP φ ρ x q).mp hq
   have he := hu x hx y z hy hz; subst z
   exact kpair_unique_l M hKP.1 hp hq
 
@@ -67,7 +67,7 @@ theorem Sg_table_d.entry_l (hKP : M.Models KP) {n} {φ : S1_binary n} {ρ : Env 
     (hf : Sg_table_d φ ρ X F) : Rd_entry_d x y F ↔ M.mem x X ∧ φ.schema.denote ρ x y := by
   constructor
   · rintro ⟨p, hp, hpF⟩
-    obtain ⟨a, ha, b, hb, h⟩ := (hf p).mp hpF
+    obtain_dep ⟨a, ha, b, hb, h⟩ := (hf p).mp hpF
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M h hp
     exact ⟨ha, hb⟩
   · rintro ⟨hx, hy⟩

@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.continue_native_l {N R w η C : M.Domain}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N)
@@ -47,7 +47,7 @@ theorem Tg_context_d.continue_native_l {N R w η C : M.Domain}
   have ext := rt_model_ext_l ground.1 fs.transitive nc
   have raw := (tg_trace_native_l I nx w₀ C₀ (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val
     (ι.bound 22).val (ι.bound 20).val t.val (θ.bound 1).val u.val).mp trace
-  obtain ⟨_, _, _, n', t', z, en, et, pair, event⟩ :=
+  obtain_dep ⟨_, _, _, n', t', z, en, et, pair, event⟩ :=
     tg_trace0_read_l ground.1 fs.transitive nc (ι.bound 4) (ι.bound 1) (ι.bound 2) (ι.bound 20) raw
   have en : n' = ι.bound 22 := Subtype.ext en
   have et : t' = t := Subtype.ext et
@@ -55,12 +55,12 @@ theorem Tg_context_d.continue_native_l {N R w η C : M.Domain}
   have wi : (ι.bound 0).val = w₀ := Subtype.ext hw
   have wt : (θ.bound 0).val = w₀ := Subtype.ext hθ
   have same : θ.bound 0 = ι.bound 0 := Subtype.ext (wt.trans wi.symm)
-  obtain ⟨ε, seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩ :=
+  obtain_dep ⟨ε, seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩ :=
     tg_continue_assemble_l ground fs nc ι issued wi ne θ language same u t z χ
       elastic (by
         change Fn0_d (M := N₀) k w₀ t.val
         rw [← wt]
         exact labels) first last ((tg_round_event_sat_l J ext ..).mp event) pair below
-  exact ⟨ε, seed, (context.kernel_l nx nc).continue_l ε seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩
+  exact_pack ⟨ε, seed, (context.kernel_l nx nc).continue_l ε seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

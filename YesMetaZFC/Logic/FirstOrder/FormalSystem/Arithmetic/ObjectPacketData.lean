@@ -7,10 +7,10 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket
 open ObjectHorn
 set_option autoImplicit false
 
-def bytes (input : List Nat) (tail : Nat) : Nat := input.foldr (fun byte rest => byte + 256 * rest) tail
-def token (n tail : Nat) : Nat := bytes (varint n) tail
-def tree (input : Tree) (tail : Nat) : Nat := bytes ((treeTokens input).flatMap varint) tail
-def forest (input : List Tree) (tail : Nat) : Nat := bytes ((input.flatMap treeTokens).flatMap varint) tail
+noncomputable def bytes (input : List Nat) (tail : Nat) : Nat := input.foldr (fun byte rest => byte + 256 * rest) tail
+noncomputable def token (n tail : Nat) : Nat := bytes (varint n) tail
+noncomputable def tree (input : Tree) (tail : Nat) : Nat := bytes ((treeTokens input).flatMap varint) tail
+noncomputable def forest (input : List Tree) (tail : Nat) : Nat := bytes ((input.flatMap treeTokens).flatMap varint) tail
 
 theorem bytes_append (left right : List Nat) (tail : Nat) :
     bytes (left ++ right) tail = bytes left (bytes right tail) := by
@@ -83,7 +83,7 @@ theorem field_le (tag : Nat) {field : Nat} {fields : List Nat} (h : field ∈ fi
   Nat.le_trans (list_field_le h)
     (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _) (Nat.le_succ _))
 
-def Expr.addConst {n : Nat} : Nat → Expr n → Expr n
+noncomputable def Expr.addConst {n : Nat} : Nat → Expr n → Expr n
   | 0, input => input
   | k + 1, input => .succ (Expr.addConst k input)
 

@@ -9,9 +9,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω ν X : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X) (hωX : M.mem ω X)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "N" => rt_model_l X (Nonempty.intro (Subtype.mk ω hωX))
-local notation "J" => fp_rank_interpretation_l I hZF hω hV hωX
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "N" => rt_model_l X (Nonempty.intro (Subtype.mk ω hωX))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hV hωX
 
 theorem rt_fp_update_l (f i x g : (N).Domain) :
     Senv_update_d J f i x g ↔ Senv_update_d K f.val i.val x.val g.val := by

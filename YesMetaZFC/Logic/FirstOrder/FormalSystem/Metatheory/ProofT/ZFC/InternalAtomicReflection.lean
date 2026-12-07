@@ -17,18 +17,18 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def FormulaReflects {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
+noncomputable def FormulaReflects {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
     (body : SetOpenFormula free) : Prop :=
   (body.satisfies env → ProvableCode 𝒩 (formula 𝒩 values body)) ∧
   (¬ body.satisfies env → ProvableCode 𝒩 (formula 𝒩 values (.neg body)))
 
-def polarity {bound free : SetContext} (positive : Bool) (body : SetFormula bound free) : SetFormula bound free :=
+noncomputable def polarity {bound free : SetContext} (positive : Bool) (body : SetFormula bound free) : SetFormula bound free :=
   if positive then body else .neg body
 
-def atomicBody {bound free : SetContext} (membership : Bool) (left right : SetTerm bound free) : SetFormula bound free :=
+noncomputable def atomicBody {bound free : SetContext} (membership : Bool) (left right : SetTerm bound free) : SetFormula bound free :=
   if membership then left ∈ₘ right else left ≐ₘ right
 
-def liftTwo {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: free) :=
+noncomputable def liftTwo {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: free) :=
   (input.weakenFree SetSort.set).weakenFree SetSort.set
 
 theorem liftTwo_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
@@ -37,13 +37,13 @@ theorem liftTwo_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
       term 𝒩 values input := by
   simp only [liftTwo, term, ObjectCodeInstantiation.term_weakenFree]
 
-def atomicLeft {free : SetContext} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable def atomicLeft {free : SetContext} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   liftTwo left ≐ₘ (.fvar (.there .here))
-def atomicRight {free : SetContext} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable def atomicRight {free : SetContext} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   liftTwo right ≐ₘ (.fvar .here)
-def atomicPremise {free : SetContext} (membership positive : Bool) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable def atomicPremise {free : SetContext} (membership positive : Bool) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (atomicBody membership (.fvar (.there .here)) (.fvar .here))
-def atomicResult {free : SetContext} (membership positive : Bool) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable def atomicResult {free : SetContext} (membership positive : Bool) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (atomicBody membership (liftTwo left) (liftTwo right))
 
 theorem atomic_transport_derives {free : SetContext} (membership positive : Bool) (left right : SetOpenTerm free) :
@@ -130,8 +130,8 @@ theorem atomic_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (membership : Bool) {left right : SetOpenTerm free}
     (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
     FormulaReflects env values (atomicBody membership left right) := by
-  obtain ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
-  obtain ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
+  obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
+  obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
   have transfer := atomic_transport h𝒩 env values hv membership
   cases membership with
   | false =>

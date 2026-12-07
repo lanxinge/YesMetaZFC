@@ -13,25 +13,25 @@ universe u v
 inductive Pf_atom where
   | equal
 
-@[reducible] def pf_signature : Definitional.AtomSignature where
+@[reducible] noncomputable def pf_signature : Definitional.AtomSignature where
   Symbol := Pf_atom
   arity := fun _ => 2
   stage := fun _ => 0
   maxStage := 1
   stage_lt_maxStage := fun _ => by decide
 
-abbrev Pf_formula (n : Nat) := Definitional.Formula pf_signature .named 1 n
+noncomputable abbrev Pf_formula (n : Nat) := Definitional.Formula pf_signature .named 1 n
 
-def pf_equal_m {n} (s t : Term n) : Pf_formula n := .atom .equal (by decide) (Formula.pairArguments s t)
+noncomputable def pf_equal_m {n} (s t : Term n) : Pf_formula n := .atom .equal (by decide) (Formula.pairArguments s t)
 
-def pf_interpret_l : Definitional.Interpretation.{0,u} pf_signature where
+noncomputable def pf_interpret_l : Definitional.Interpretation.{0,u} pf_signature where
   atom _ v _ := v 0 = v 1
 
-abbrev Pf_sat_d {M : Structure.{u}} {n} (ρ : Env M n) (φ : Pf_formula n) : Prop :=
+noncomputable abbrev Pf_sat_d {M : Structure.{u}} {n} (ρ : Env M n) (φ : Pf_formula n) : Prop :=
   Definitional.Semantics.satisfies pf_interpret_l ρ φ
 
 /-- 用同一对角线编码解释纯隶属和集合谓词。 -/
-def pf_expand_l (M : Structure.{u}) (P : M.Domain → Prop) : Structure.{u} where
+noncomputable def pf_expand_l (M : Structure.{u}) (P : M.Domain → Prop) : Structure.{u} where
   Domain := M.Domain
   nonempty := M.nonempty
   mem x y := M.mem x y ∨ x = y ∧ P x
@@ -69,26 +69,26 @@ theorem pf_sat_image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain →
       obtain ⟨x,rfl⟩ := onto y
       exact ⟨x,(ih (ρ.push x)).mpr (by simpa only [image_env_push_l] using hy)⟩
 
-def pf_pure_m {n} (φ : Formula 1 n) : Formula 1 n := spred_core_l (source_core_l φ)
+noncomputable def pf_pure_m {n} (φ : Formula 1 n) : Formula 1 n := spred_core_l (source_core_l φ)
 
 theorem pf_pure_closed_l {n} (φ : Formula 1 n) (h : φ.FreeClosed) : (pf_pure_m φ).FreeClosed :=
   spred_core_closed_l _ (source_core_closed_l φ h)
 
-def pf_neg_m {n} (φ : Formula 1 (n+5)) : Formula 1 (n+5) :=
+noncomputable def pf_neg_m {n} (φ : Formula 1 (n+5)) : Formula 1 (n+5) :=
   .forallE (.imp (pf_pure_m (below_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)))
     (.neg (φ.rename (BoundEmbedding.unaryUnderOne (parameterCount := n+4)))))
 
 @[simp] theorem pf_neg_closed_l {n} (φ : Formula 1 (n+5)) (h : φ.FreeClosed) : (pf_neg_m φ).FreeClosed :=
   ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
-def pf_scope_l {n} : Fin (n+6) → Fin (n+6) :=
+noncomputable def pf_scope_l {n} : Fin (n+6) → Fin (n+6) :=
   Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (Fin.cases 4 (Fin.cases 5 (Fin.cases 0
     (fun i => ⟨i.val+6,by omega⟩))))))
 
-def pf_all_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
+noncomputable def pf_all_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
   .forallE (.imp (pf_pure_m (name_m (.bound 4) .newest)) (φ.rename pf_scope_l))
 
-def pf_some_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
+noncomputable def pf_some_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
   .existsE (.conj (pf_pure_m (name_m (.bound 4) .newest)) (φ.rename pf_scope_l))
 
 @[simp] theorem pf_all_closed_l {n} (φ : Formula 1 (n+6)) (h : φ.FreeClosed) : (pf_all_m φ).FreeClosed :=
@@ -97,20 +97,20 @@ def pf_some_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
 @[simp] theorem pf_some_closed_l {n} (φ : Formula 1 (n+6)) (h : φ.FreeClosed) : (pf_some_m φ).FreeClosed :=
   ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
-def pf_tag_m {n} (t : Term n) : Formula 1 (n+5) :=
+noncomputable def pf_tag_m {n} (t : Term n) : Formula 1 (n+5) :=
   wd_budget_m (.bound 4) (t.weaken.rename param_shift_l) .newest
 
 theorem pf_tag_closed_l {n} (t : Term n) (h : t.freeSupport = []) : (pf_tag_m t).FreeClosed :=
   wd_budget_m_freeClosed _ _ _ rfl (by simpa using h) rfl
 
-def pf_imp_m {n} (φ ψ : Formula 1 (n+5)) : Formula 1 (n+5) := pf_neg_m (.conj φ (pf_neg_m ψ))
-def pf_or_m {n} (φ ψ : Formula 1 (n+5)) : Formula 1 (n+5) :=
+noncomputable def pf_imp_m {n} (φ ψ : Formula 1 (n+5)) : Formula 1 (n+5) := pf_neg_m (.conj φ (pf_neg_m ψ))
+noncomputable def pf_or_m {n} (φ ψ : Formula 1 (n+5)) : Formula 1 (n+5) :=
   pf_neg_m (.conj (pf_neg_m φ) (pf_neg_m ψ))
-def pf_mem_m {n} (s t : Term n) : Formula 1 (n+5) :=
+noncomputable def pf_mem_m {n} (s t : Term n) : Formula 1 (n+5) :=
   pf_or_m (pf_pure_m (mem_code_m s.weaken t.weaken))
     (.conj (pf_pure_m (eq_code_m s.weaken t.weaken)) (pf_neg_m (pf_neg_m (pf_tag_m s))))
 
-def pf_force_m : {n : Nat} → Pf_formula n → Formula 1 (n+5)
+noncomputable def pf_force_m : {n : Nat} → Pf_formula n → Formula 1 (n+5)
   | _, .falsum => .falsum
   | _, .truth => .truth
   | _, .mem s t => pf_mem_m s t

@@ -13,7 +13,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 universe x
 
-def ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Ternary where
+noncomputable def ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Ternary where
   body := R (.fvar .here) (.fvar (.there (.there .here)))
 
 @[simp] theorem ternary_apply_m (R : FormulaTemplate.Binary) {bound free : SetContext}
@@ -21,7 +21,7 @@ def ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Ternary where
   simp [ternary_m, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     FormulaTemplate.apply_two_substituteMapped, Term.substituteMapped, VariableSubstitution.cons]
 
-def minimum_m (D : Delta0CodeDomain) (R : FormulaTemplate.Binary) : FormulaTemplate.Binary where
+noncomputable def minimum_m (D : Delta0CodeDomain) (R : FormulaTemplate.Binary) : FormulaTemplate.Binary where
   body := ObjectMinimumRelation.template D (ternary_m R) (.fvar .here) (numₘ(0)) (.fvar (.there .here))
 
 @[simp] theorem minimum_apply_m (D : Delta0CodeDomain) (R : FormulaTemplate.Binary)
@@ -55,7 +55,7 @@ theorem unique_m {free : SetContext} {Γ : Context signature free} (n : Nat) (po
   exact ObjectRelationBinder.closed_three_negative (ternary_m R) _ _ _
     (by simpa only [ternary_apply_m] using hn n k (Ne.symm hk))
 
-abbrev number_m (𝒩 : Structure.{0,0,0,x} signature) (n : Nat) :=
+noncomputable abbrev number_m (𝒩 : Structure.{0,0,0,x} signature) (n : Nat) :=
   (numₘ(n) : Code).eval (Env.empty : Env 𝒩 [] [])
 
 /-- 输入为标准数码值时，最小图在任意赋值下恰好等价于预定输出。 -/

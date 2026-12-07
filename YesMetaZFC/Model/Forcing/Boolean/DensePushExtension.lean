@@ -21,7 +21,7 @@ theorem Dmap_d.pull_push_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F)
   · rintro ⟨x,px,hx,q,y,gq,qy,yx⟩
     apply (generic.mem_iff_compatible_l hZF O (h.domain p x px).1.1).mpr
     intro r gr
-    obtain ⟨s,gs,sr,sq⟩ := generic.directed r q gr gq
+    obtain_dep ⟨s,gs,sr,sq⟩ := generic.directed r q gr gq
     obtain ⟨t,st⟩ := h.total s (generic.proper s gs).1 (generic.proper s gs).2
     obtain ⟨v,rv⟩ := h.total r (generic.proper r gr).1 (generic.proper r gr).2
     have ht := (h.domain s t st).2
@@ -30,7 +30,7 @@ theorem Dmap_d.pull_push_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F)
   · intro gp
     obtain ⟨x,px⟩ := h.total p (generic.proper p gp).1 (generic.proper p gp).2
     have hx := (h.domain p x px).2.1
-    exact ⟨x,px,hx,p,x,gp,px,L.refl x hx⟩
+    exact_pack ⟨x,px,hx,p,x,gp,px,L.refl x hx⟩
 
 theorem Dmap_d.push_extension_l {P R z Q S w F a : M.Domain} (h : Dmap_d P R z Q S w F)
     (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w) (ha : M.mem a Q)

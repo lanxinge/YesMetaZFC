@@ -23,13 +23,13 @@ theorem qf_models_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) : The
 variable (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m)
 include hO
 
-private def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
+private noncomputable def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
   .fvar .here
 
-private def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
+private noncomputable def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
   .fvar (.there .here)
 
-private def v₂ {Δ : SortContext signature_m} :
+private noncomputable def v₂ {Δ : SortContext signature_m} :
     Term signature_m [] (.num :: .num :: .num :: Δ) .num := .fvar (.there (.there .here))
 
 theorem zero_add_m (n : num_l ℳ) : add_l (zero_l ℳ) n = n :=

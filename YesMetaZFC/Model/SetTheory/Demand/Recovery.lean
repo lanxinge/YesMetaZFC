@@ -14,8 +14,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 完整原元组只规定标签的值集合；新实现允许原 subtype 中的任意有限排列。 -/
 theorem td_two_graph_recovery_l
@@ -44,7 +44,7 @@ theorem td_two_graph_recovery_l
       (∀ q, M.mem q a' ↔ M.mem q a ∨ KPair_d M q j z) ∧
       M.mem z' U₂ ∧ Rd_entry_d j z' b' ∧
       (∀ q, M.mem q b' ↔ M.mem q b ∨ KPair_d M q j z') := by
-  obtain ⟨A,c,H,r',f,g,π,hA,newModel,newType,ff,_,graph,orig,bij,perm⟩ := witness
+  obtain_dep ⟨A,c,H,r',f,g,π,hA,newModel,newType,ff,_,graph,orig,bij,perm⟩ := witness
   have moved i v x (vi : Rd_entry_d v i π) (hi : M.mem i m) :
       Rd_entry_d i x r ↔ Rd_entry_d v x r' := by
     have hv := bij.1.1.input_mem_of_pairMember vi
@@ -54,16 +54,16 @@ theorem td_two_graph_recovery_l
       exact (graph v x).mp ((perm v hv x (ff.output_mem_of_pairMember fx)).mpr
         ⟨i,included i hi,vi,fx⟩)
     · intro hx
-      obtain ⟨i',_,vi',fx⟩ := (perm v hv x (newType.tuple.bound_l hx).2).mp ((graph v x).mpr hx)
+      obtain_dep ⟨i',_,vi',fx⟩ := (perm v hv x (newType.tuple.bound_l hx).2).mp ((graph v x).mpr hx)
       exact (orig i x hi).mpr (bij.1.1.1.2 v i' i vi' vi ▸ fx)
   have seen i x (hi : M.mem i m) (hx : Rd_entry_d i x r) :
       ∃ v, M.mem v n ∧ Rd_entry_d v x r' := by
-    obtain ⟨v,hv,vi⟩ := bij.2 i (included i hi)
+    obtain_dep ⟨v,hv,vi⟩ := bij.2 i (included i hi)
     exact ⟨v,hv,(moved i v x vi hi).mp hx⟩
   have hem := (old.2 e).mpr ⟨S,rS⟩
-  obtain ⟨T,_,newRoot⟩ := newType.tuple.2.1 e (included e hem)
-  obtain ⟨β,_,newLast⟩ := newType.tuple.2.1 l hn.predecessor_mem
-  obtain ⟨a',b',_,_,labels,node,groups⟩ :=
+  obtain_dep ⟨T,_,newRoot⟩ := newType.tuple.2.1 e (included e hem)
+  obtain_dep ⟨β,_,newLast⟩ := newType.tuple.2.1 l hn.predecessor_mem
+  obtain_dep ⟨a',b',_,_,labels,node,groups⟩ :=
     (nodeQuery.2 c A H r' δ u T newModel (v_transitive_l I hA) newType newRoot).mp qn
   have hα := v_ordinal_l I hB
   have ne : S ≠ α := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) α
@@ -80,13 +80,13 @@ theorem td_two_graph_recovery_l
   have fb' : M.IsSetFunctionFromTo I b' k U₂ := ⟨node.2.2.1.1,node.2.2.1.2,
     fun i hi => ((node.2.2.1.2 i).mp hi).imp fun x hx => ⟨range.2 i x hx,hx⟩⟩
   have allSeen q (hq : M.mem q a ∨ M.mem q b ∨ q = p) : ∃ v, M.mem v n ∧ Rd_entry_d v q r' := by
-    obtain ⟨i,hi,_,point⟩ := (values q).mp hq
+    obtain_dep ⟨i,hi,_,point⟩ := (values q).mp hq
     exact seen i q ((hm i).mpr (Or.inl hi)) point
-  obtain ⟨_,_,suba,subb,point,first,z',hz',last,second⟩ :=
+  obtain_dep ⟨_,_,suba,subb,point,first,z',hz',last,second⟩ :=
     td_node_recover_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (KP.mem_irrefl_d (ZF.modelsKP hZF))
       he hk hn (fn0_function_l (ZF.modelsKP hZF) newType.tuple) newRoot newLast labels node
       fa fb fa' fb' disjoint hz pending hα rootS ne firstSeen lastSeen allSeen
-  exact ⟨A,c,H,r',a',b',z',π,hA,newModel,newType,bij,moved,
+  exact_pack ⟨A,c,H,r',a',b',z',π,hA,newModel,newType,bij,moved,
     (maxQuery.2 ν A c H r' δ u α hA newModel newType newLast).mp qm,newRoot,newLast,labels,node,groups,
     fa',fb',suba,subb,point,first,hz',last,second⟩
 

@@ -12,11 +12,11 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theorem td_issued_position_l {X R : M.Domain} {v : Fin 47 → M.Domain}
     (h : Rr_truth_d I X R td_issued0_m v) : Rd_entry_d (v 20) (v 18) R := by
-  obtain ⟨bounds,valid⟩ := h
+  obtain_dep ⟨bounds,valid⟩ := h
   simp only [td_issued0_m, td_issued_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at valid
   exact valid.2.1.2.2.2.1
 
@@ -32,7 +32,7 @@ private theorem td_issued_mem_rank_l {c X R : M.Domain} (model : Smem_d I c X R)
   simp only [Formula.satisfies_bind,td_control0_m, td_control_fields_m, td_control_fields_m,Formula.satisfies_conj_iff] at control
   have rank := control.2.2.2.2.2.2.2.1
   simp only [cg_rank_m,Formula.satisfies_exists_iff] at rank
-  obtain ⟨α,F,rank⟩ := rank
+  obtain_dep ⟨α,F,rank⟩ := rank
   let ν : Env N 21 := ((ρ.reindex (fun i : Fin 19 => i.castAdd 28)).push α).push F
   let φ : Formula 1 21 := cg_rank0_m (.bound 2) (.bound 14) (.bound 20) (.bound 1) .newest
   have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
@@ -51,63 +51,63 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     ¬ It_wf_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) B := by
   intro wf
   have hw := u.tree.omega
-  obtain ⟨β,T',Q',G',ext⟩ := it_wf_branch_extend_l hZF u.tree (hw.isLimitOrdinal (ZF.modelsKP hZF)) wf
-  obtain ⟨_,_,_,_,_,_,d,N,W,P,_,_,_,target,nt,cone,_⟩ := ext.limit
+  obtain_dep ⟨β,T',Q',G',ext⟩ := it_wf_branch_extend_l hZF u.tree (hw.isLimitOrdinal (ZF.modelsKP hZF)) wf
+  obtain_dep ⟨_,_,_,_,_,_,d,N,W,P,_,_,_,target,nt,cone,_⟩ := ext.limit
   have elem {i s j} {v : Fin 66 → M.Domain} (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s)
       (hj : Rd_entry_d (v 5) j P) := cone.elementary (v 5) j (v 2) (v 0) (v 1) hj
         (run.node_l hZF u hs code) (run.read_l hZF hs code).model
-  obtain ⟨R,_,same⟩ := run.control_const_l hZF u branch cone.toIt_embedding_d 18
-  obtain ⟨F,ff,fs⟩ := run.limit_values_l hZF u branch cone.toIt_embedding_d 20
+  obtain_dep ⟨R,_,same⟩ := run.control_const_l hZF u branch cone.toIt_embedding_d 18
+  obtain_dep ⟨F,ff,fs⟩ := run.limit_values_l hZF u branch cone.toIt_embedding_d 20
   -- 全部历史像都在同一控制树中。
   have position i x (hx : Tg_limit_value_d (5 : Fin 66) (39 : Fin 66) H P i x) : M.mem x R := by
-    obtain ⟨v,s,j,hs,code,hj,hx⟩ := hx
+    obtain_dep ⟨v,s,j,hs,code,hj,hx⟩ := hx
     have state := run.read_l hZF hs code
     have old := td_issued_position_l hZF state.issued
-    obtain ⟨z,_,hz⟩ := (elem hs code hj).1.1.2.2 (v 37) (state.issued.1 18)
+    obtain_dep ⟨z,_,hz⟩ := (elem hs code hj).1.1.2.2 (v 37) (state.issued.1 18)
     have eq : z = R := same i z ⟨v,s,j,hs,code,hj,hz⟩
     have image := ((elem hs code hj).relation_l I hZF hw state.model target.1 hx hz).mp old
     exact eq ▸ ((target.2 x z).mp image).2.2
   have fn : Fn0_d (g 0) R F := by
     have ft := fn0_function_l (ZF.modelsKP hZF) ff
     exact fn0_of_function_l (ZF.modelsKP hZF) ⟨ft.1,ft.2.1,fun i hi => by
-      obtain ⟨x,_,hx⟩ := ft.2.2 i hi
+      obtain_dep ⟨x,_,hx⟩ := ft.2.2 i hi
       exact ⟨x,position i x ((fs i x).mp hx),hx⟩⟩
   -- 从首个真实请求运输秩；不在各轮重新选秩函数。
-  obtain ⟨e,_,heω⟩ := hw.1.1
-  obtain ⟨s,_,hs⟩ := run.recursion.1.2.1 e heω
-  obtain ⟨v,code,state⟩ := (run.rows e s hs).1
-  obtain ⟨j,hj⟩ := (cone.domain (v 5)).mp ((branch _).mpr
+  obtain_dep ⟨e,_,heω⟩ := hw.1.1
+  obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 e heω
+  obtain_dep ⟨v,code,state⟩ := (run.rows e s hs).1
+  obtain_dep ⟨j,hj⟩ := (cone.domain (v 5)).mp ((branch _).mpr
     ⟨v,e,s,hs,code,u.tree.diagram.order.refl _ state.finite⟩)
   have map := elem hs code hj
   have images (i : Fin 47) : ∃ y, Rd_entry_d (v (Fin.natAdd 19 i)) y j := by
-    obtain ⟨y,_,hy⟩ := map.1.1.2.2 _ (state.issued.1 i)
+    obtain_dep ⟨y,_,hy⟩ := map.1.1.2.2 _ (state.issued.1 i)
     exact ⟨y,hy⟩
-  obtain ⟨w,images⟩ := Classical.axiomOfChoice images
+  obtain_dep ⟨w,images⟩ := Classical.axiomOfChoice images
   have moved : Rr_truth_d I N W td_issued0_m w :=
     state.issued.map_l I hZF hw state.model target.1 map td_issued0_closed_l images
-  obtain ⟨α,J,rank⟩ := td_issued_mem_rank_l hZF target nt moved
+  obtain_dep ⟨α,J,rank⟩ := td_issued_mem_rank_l hZF target nt moved
   have eq : w 18 = R := same e _ ⟨v,s,j,hs,code,hj,images 18⟩
   have rank : Cg_rank_d (w 0) (w 12) R α J := eq ▸ rank
   -- 原边上的严格包含沿交换锥运输为同一传递模型中的严格包含。
   have proper i k x y (succ : M.SuccessorOf k i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d k y F) :
       M.MemberSubset x y ∧ x ≠ y := by
-    obtain ⟨v,s,r,hs,ps,hr,hx⟩ := (fs i x).mp hx
-    obtain ⟨w,t,l,ht,pt,hl,hy⟩ := (fs k y).mp hy
+    obtain_dep ⟨v,s,r,hs,ps,hr,hx⟩ := (fs i x).mp hx
+    obtain_dep ⟨w,t,l,ht,pt,hl,hy⟩ := (fs k y).mp hy
     have vr := run.read_l hZF hs ps
     have wr := run.read_l hZF ht pt
-    obtain ⟨_,_,v',w',ps',pt',next⟩ := run.steps i k s t succ hs ht
+    obtain_dep ⟨_,_,v',w',ps',pt',next⟩ := run.steps i k s t succ hs ht
     have eq := rt_tuple_inj_l ps' ps
     subst v'
     have eq := rt_tuple_inj_l pt' pt
     subst w'
-    obtain ⟨b,z,edge,hz,ne,sub⟩ := next.history_l hZF wr
+    obtain_dep ⟨b,z,edge,hz,ne,sub⟩ := next.history_l hZF wr
     have edge : It_map_d (U 2) (v 5) (w 5) b := by
-      obtain ⟨q,pair,entry⟩ := edge
+      obtain_dep ⟨q,pair,entry⟩ := edge
       exact ⟨q,pair,u.entry_l hZF ht pt 2 entry⟩
     have between := u.tree.diagram.elementary (v 5) (w 5) b (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
       edge (run.node_l hZF u hs ps) (run.node_l hZF u ht pt) vr.model wr.model
     have leg := elem ht pt hl
-    obtain ⟨x',_,hz'⟩ := leg.1.1.2.2 z (between.1.1.output_mem_of_pairMember hz)
+    obtain_dep ⟨x',_,hz'⟩ := leg.1.1.2.2 z (between.1.1.output_mem_of_pairMember hz)
     have eq := (elem hs ps hr).1.1.1.2 _ x' x (cone.commute (v 5) (w 5) b r l edge hr hl _ z x' hz hz') hx
     have image : Rd_entry_d z x l := eq ▸ hz'
     have moved : Rr_truth_d I N W (Formula.subset (.bound 1) .newest) (Fin.cases y (fun _ : Fin 1 => x)) :=
@@ -119,13 +119,13 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     have subset : M.MemberSubset x y := (Formula.satisfies_subset_iff η (.bound 1) .newest).mp read
     exact ⟨subset,fun eq => ne (leg.1.2 z (w 39) y (eq ▸ image) hy)⟩
   -- 复合固定秩得到内部无限下降链，与背景基础公理矛盾。
-  obtain ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
+  obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
-  obtain ⟨E,wf,edges⟩ := wf_membership_l hZF α
+  obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
   apply wf_no_desc_l hZF hw wf (fn0_of_function_l (ZF.modelsKP hZF) df)
   intro i k a b succ ha hb
-  obtain ⟨_,x,hx,xa⟩ := (ds i a).mp ha
-  obtain ⟨_,y,hy,yb⟩ := (ds k b).mp hb
+  obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
+  obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb
   have step := proper i k x y succ hx hy
   exact (edges b a).mpr ⟨df.output_mem_of_pairMember hb,df.output_mem_of_pairMember ha,
     rank.proper x y a b xa yb step.1 step.2⟩
@@ -134,10 +134,10 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
 theorem Td_run_d.even_limit_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U) :
     ∃ B, It_ill_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) B ∧
       ∀ x, M.mem x B ↔ Tg_even_d (5 : Fin 66) H (U 0) x := by
-  obtain ⟨B,branch,values⟩ := run.even_branch_l hZF u
-  obtain ⟨e,_,he⟩ := u.tree.omega.1.1
-  obtain ⟨i,hi,_⟩ := branch.cofinal e he
-  obtain ⟨L,V,p,G,R,q,d,N,W,order,system,elementary,limit,model⟩ :=
+  obtain_dep ⟨B,branch,values⟩ := run.even_branch_l hZF u
+  obtain_dep ⟨e,_,he⟩ := u.tree.omega.1.1
+  obtain_dep ⟨i,hi,_⟩ := branch.cofinal e he
+  obtain_dep ⟨L,V,p,G,R,q,d,N,W,order,system,elementary,limit,model⟩ :=
     it_branch_data_l hZF u.tree.omega u.tree.diagram branch ⟨i,hi⟩
   exact ⟨B,⟨branch,L,V,p,G,R,q,d,N,W,order,system,elementary,limit,model,
     fun wf => run.even_illfounded_l hZF u values
@@ -153,23 +153,23 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
 theorem Td_run_d.wf_rows_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
     {b : M.Domain} (wf : It_wf_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) b) :
     ∀ i, M.mem i (g 0) → ∃ m p, ∃ row : Td_archive_row_d M.Domain,
       Rd_entry_d m p (U 5) ∧ Rt_tuple_d row.values_d p ∧ M.mem row.i b ∧ (i = row.i ∨ M.mem i row.i) := by
-  obtain ⟨B,evenBranch,even⟩ := run.even_branch_l hZF u
+  obtain_dep ⟨B,evenBranch,even⟩ := run.even_branch_l hZF u
   have ne : b ≠ B := fun eq => run.even_illfounded_l hZF u even (eq ▸ wf)
-  obtain ⟨e,empty,he⟩ := u.tree.omega.1.1
-  obtain ⟨s,_,first⟩ := run.recursion.1.2.1 e he
-  obtain ⟨v,code,_⟩ := (run.rows e s first).1
+  obtain_dep ⟨e,empty,he⟩ := u.tree.omega.1.1
+  obtain_dep ⟨s,_,first⟩ := run.recursion.1.2.1 e he
+  obtain_dep ⟨v,code,_⟩ := (run.rows e s first).1
   have finite := ((run.frames_l hZF).read_l hZF v first code).finite
   intro i hi
-  obtain ⟨y,hy,iy,notEven,outside⟩ := wf.1.separate_l hZF.1 u.tree.diagram.order evenBranch ne finite i hi
-  obtain ⟨_,_,w,_,_,_,_,row,p,index,entry,tuple,_⟩ :=
+  obtain_dep ⟨y,hy,iy,notEven,outside⟩ := wf.1.separate_l hZF.1 u.tree.diagram.order evenBranch ne finite i hi
+  obtain_dep ⟨_,_,w,_,_,_,_,row,p,index,entry,tuple,_⟩ :=
     run.birth_l hZF u even empty first code (wf.1.subset y hy) outside notEven
-  exact ⟨w 12,p,row,entry,tuple,index.symm ▸ hy,index.symm ▸ iy⟩
+  exact_pack ⟨w 12,p,row,entry,tuple,index.symm ▸ hy,index.symm ▸ iy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

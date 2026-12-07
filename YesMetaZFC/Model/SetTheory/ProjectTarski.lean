@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.ProjectCorrespondence
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 关系式取值的原 Tarski–Vaught 判据 -/
 namespace YesMetaZFC.SetTheory
@@ -29,7 +30,7 @@ theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
         have read v : ψ.denote ξ v ↔ N.mem v a ∧ ¬N.mem v b := by
           simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff]
           rfl
-        obtain ⟨t,v,tv,hv⟩ := witness ψ σ ξ (Fin.cases xa (fun _ => yb)) ⟨p,(read p).mpr ⟨pa,pb⟩⟩
+        obtain_dep ⟨t,v,tv,hv⟩ := witness ψ σ ξ (Fin.cases xa (fun _ => yb)) ⟨p,(read p).mpr ⟨pa,pb⟩⟩
         have v' := (read v).mp hv
         exact (v'.2 ((mem tv yb).mp (h t ((mem tv xa).mpr v'.1)))).elim
     · intro h t tx
@@ -70,7 +71,7 @@ theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
     · intro h
       let ψ : UnarySchema _ := ⟨closedₛ[closed] φ⟩
       have read y : ψ.denote τ y ↔ Formula.satisfies (τ.push y) φ := by simp only [schema_eval, ψ]
-      obtain ⟨x,a,xa,ha⟩ := witness ψ ρ τ par (h.imp fun a ha => (read a).mpr ha)
+      obtain_dep ⟨x,a,xa,ha⟩ := witness ψ ρ τ par (h.imp fun a ha => (read a).mpr ha)
       exact ⟨x,(ih closed (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr ((read a).mp ha)⟩
   | forallE φ ih =>
     simp only [Formula.satisfies_forall_iff]
@@ -82,7 +83,7 @@ theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
       have read y : ψ.denote τ y ↔ ¬ Formula.satisfies (τ.push y) φ := by
         simp only [ψ, schema_eval, Definitional.ClosedFormula.erase, Definitional.ClosedFormula.erase_of_open,
           Formula.satisfies_neg_iff]
-      obtain ⟨x,b,xb,hb⟩ := witness ψ ρ τ par ⟨a,(read a).mpr bad⟩
+      obtain_dep ⟨x,b,xb,hb⟩ := witness ψ ρ τ par ⟨a,(read a).mpr bad⟩
       exact (read b).mp hb
         ((ih closed (ρ.push x) (τ.push b) (Fin.cases xb par)).mp (h x))
     · intro h x

@@ -14,13 +14,13 @@ open BV_graph
 universe u
 variable {B : Type u} (𝔹 : CB_alg B)
 
-abbrev carrier_structure := Project.FirstOrderSemantics.reduct
+noncomputable abbrev carrier_structure := Project.FirstOrderSemantics.reduct
   (BV_str.top_structure 𝔹.toBA_alg (name_structure 𝔹))
-abbrev Env (n : Nat) := SetTheory.Env (carrier_structure 𝔹) n
+noncomputable abbrev Env (n : Nat) := SetTheory.Env (carrier_structure 𝔹) n
 
 attribute [local implicit_reducible] name_structure Project.FirstOrderSemantics.reduct SetTheory.signature
 
-def value {s : Nat} : {n : Nat} → Project.Formula s n → Env 𝔹 n → B
+noncomputable def value {s : Nat} : {n : Nat} → Project.Formula s n → Env 𝔹 n → B
   | _, .falsum, _ => 𝔹.bot
   | _, .truth, _ => 𝔹.top
   | _, .mem t t', ρ => bv_mem 𝔹 (t.eval ρ) (t'.eval ρ)
@@ -53,7 +53,7 @@ theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Te
 theorem value_rename {s n m} (φ : Project.Formula s n) (ξ : Fin n → Fin m) (ρ : Env 𝔹 m) :
     value 𝔹 (φ.rename ξ) ρ = value 𝔹 φ (ρ.reindex ξ) := by rw [Formula.rename, value_bind]; rfl
 
-def Env_rel {n} (c : B) (ρ τ : Env 𝔹 n) : Prop :=
+noncomputable def Env_rel {n} (c : B) (ρ τ : Env 𝔹 n) : Prop :=
   ∀ t : Project.Term n, 𝔹.le c (bv_eq 𝔹 (t.eval ρ) (t.eval τ))
 
 theorem env_refl {n} (c : B) (ρ : Env 𝔹 n) : Env_rel 𝔹 c ρ ρ := by

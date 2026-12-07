@@ -6,24 +6,24 @@ open Definitional.Project InnerModel Relative
 universe u
 variable {M : Structure.{u}}
 
-def Kh_counted_d (ω x : M.Domain) : Prop := ∃ T h, Kc_cover_d ω T h x
+noncomputable def Kh_counted_d (ω x : M.Domain) : Prop := ∃ T h, Kc_cover_d ω T h x
 
-def Kh_name_d (ω z f g b x : M.Domain) : Prop := ∃ D T F, Kc_iso_d ω z f g b D T F x
+noncomputable def Kh_name_d (ω z f g b x : M.Domain) : Prop := ∃ D T F, Kc_iso_d ω z f g b D T F x
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 theorem kc_valid_name_l {ω z A B f g b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
     (index : Kc_index_d I ω f g) (bB : M.mem b B) (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ x, Kh_counted_d ω x ∧ Kh_name_d ω z f g b x := by
-  obtain ⟨D,R,T,F,x,sub,read,h,tr,bij,root,edges⟩ :=
+  obtain_dep ⟨D,R,T,F,x,sub,read,h,tr,bij,root,edges⟩ :=
     kc_collapse_l Z hw dc hz zw Breal index ((Breal b).mp bB) valid
   have iso : Kc_iso_d ω z f g b D T F x :=
     ⟨sub,fun i _ => read.carrier i,h.root,tr,fn0_of_function_l kp bij.1.1,bij.2,
       fun i _ j _ v _ => bij.1.2 i j v,root,fun i _ j _ a _ c _ => edges i j a c⟩
-  exact ⟨x,⟨T,iso.cover_kp_l kp⟩,D,T,F,iso⟩
+  exact_pack ⟨x,⟨T,iso.cover_kp_l kp⟩,D,T,F,iso⟩
 
 theorem kc_guard_truth_l {m : Nat} {A B : M.Domain} (v : Fin m → M.Domain) (p q : Fin m) (b : M.Domain) :
     Rt_truth_d A B (kc_rt_rename_m kc_valid_t (fun k => [p.succ,q.succ,0].get k)) (Fin.cases b v) ↔
@@ -43,23 +43,23 @@ theorem kc_hc_compile_truth_l {ω z A B : M.Domain} (hw : M.IsOmega ω) (dc : Dc
   induction φ generalizing m with
   | falsum => rfl
   | equal i j =>
-    obtain ⟨D,T,F,left⟩ := names i
-    obtain ⟨E,Y,G,right⟩ := names j
+    obtain_dep ⟨D,T,F,left⟩ := names i
+    obtain_dep ⟨E,Y,G,right⟩ := names j
     refine (kc_rt_rename_truth_l kc_eq_t _ A B v).trans ?_
     have eq : v ∘ (fun k => [p,q,t i,t j].get k) = fun k => [v p,v q,v (t i),v (t j)].get k :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))
     exact (Iff.of_eq (congrArg (Rt_truth_d A B kc_eq_t) eq)).trans
       (kc_eq_truth_l Z hw index hz zw (fun r => (Breal r).mpr) left right)
   | member i j =>
-    obtain ⟨D,T,F,left⟩ := names i
-    obtain ⟨E,Y,G,right⟩ := names j
+    obtain_dep ⟨D,T,F,left⟩ := names i
+    obtain_dep ⟨E,Y,G,right⟩ := names j
     refine (kc_rt_rename_truth_l kc_mem_t _ A B v).trans ?_
     have eq : v ∘ (fun k => [p,q,t i,t j].get k) = fun k => [v p,v q,v (t i),v (t j)].get k :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))
     exact (Iff.of_eq (congrArg (Rt_truth_d A B kc_mem_t) eq)).trans
       (kc_mem_truth_l Z hw index hz zw (fun r => (Breal r).mpr) left right)
   | holds i =>
-    obtain ⟨D,T,F,cert⟩ := names i
+    obtain_dep ⟨D,T,F,cert⟩ := names i
     refine (kc_rt_rename_truth_l kc_pred_t _ A B v).trans ?_
     have eq : v ∘ (fun k => [p,q,t i].get k) = fun k => [v p,v q,v (t i)].get k :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))
@@ -84,10 +84,10 @@ theorem kc_hc_compile_truth_l {ω z A B : M.Domain} (hw : M.IsOmega ω) (dc : Dc
         ∃ x, Kh_counted_d ω x ∧ Kh_truth_d A (Kh_counted_d ω) φ (Fin.cases x w)
     constructor
     · rintro ⟨b,bB,guard,truth⟩
-      obtain ⟨x,hx,name⟩ := kc_valid_name_l Z hw dc hz zw Breal index bB ((kc_guard_truth_l v p q b).mp guard)
+      obtain_dep ⟨x,hx,name⟩ := kc_valid_name_l Z hw dc hz zw Breal index bB ((kc_guard_truth_l v p q b).mp guard)
       exact ⟨x,hx,(child b x name).mp truth⟩
     · rintro ⟨x,⟨T,h,cover⟩,truth⟩
-      obtain ⟨b,D,F,bf,cert⟩ := kc_object_encode_l Z hw zw index cover
+      obtain_dep ⟨b,D,F,bf,cert⟩ := kc_object_encode_l Z hw zw index cover
       have valid := cert.valid_l Z (A := A) hw hz zw Breal index bf.1
       exact ⟨b,(Breal b).mpr bf.1,(kc_guard_truth_l v p q b).mpr valid,(child b x ⟨D,T,F,cert⟩).mpr truth⟩
 

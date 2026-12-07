@@ -18,7 +18,7 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 属于 `family` 的每个成员。 -/
-def intersection_member_condition {bound free : SetContext}
+noncomputable def intersection_member_condition {bound free : SetContext}
     (family element : SetTerm bound free) : SetFormula bound free :=
   let member : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((member ∈ₘ family.weakenFree SetSort.set) ⟶ₘ
@@ -26,7 +26,7 @@ def intersection_member_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- `candidate` 恰由 `family` 的公共元素组成。 -/
-def intersection_spec {bound free : SetContext}
+noncomputable def intersection_spec {bound free : SetContext}
     (family candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -34,7 +34,7 @@ def intersection_spec {bound free : SetContext}
       (family.weakenFree SetSort.set) element)
 
 /-- 对固定族断言一个交集候选存在。 -/
-def intersection_exists {bound free : SetContext}
+noncomputable def intersection_exists {bound free : SetContext}
     (family : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (intersection_spec (family.weakenFree SetSort.set) candidate)
@@ -99,7 +99,7 @@ def intersection_exists {bound free : SetContext}
   rfl
 
 /-- 以 `family` 为参数的公共元素分离谓词。 -/
-def intersection_predicate {free : SetContext}
+noncomputable def intersection_predicate {free : SetContext}
     (family : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -109,7 +109,7 @@ def intersection_predicate {free : SetContext}
       (family.weakenFree SetSort.set) element).abstractFreeTop
 
 /-- 从 `source` 中分离 `family` 的公共元素。 -/
-def intersection_separation_spec {bound free : SetContext}
+noncomputable def intersection_separation_spec {bound free : SetContext}
     (family source candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -118,7 +118,7 @@ def intersection_separation_spec {bound free : SetContext}
         (family.weakenFree SetSort.set) element)
 
 /-- 对固定族与承载集合断言上述分离结果存在。 -/
-def intersection_separation_exists {bound free : SetContext}
+noncomputable def intersection_separation_exists {bound free : SetContext}
     (family source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (intersection_separation_spec
@@ -127,24 +127,24 @@ def intersection_separation_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 在外延理论上加入公共元素分离公理。 -/
-def intersection_separation_theory : SetTheory :=
+noncomputable def intersection_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (family : SetOpenTerm free),
       sentence = (intersection_predicate family).separation_axiom) ∨
     extensionality_theory sentence
 
 /-- 交集存在性所需的最弱基础理论。 -/
-def intersection_base_theory : SetTheory :=
+noncomputable def intersection_base_theory : SetTheory :=
   Theory.union intersection_separation_theory empty_set_symbol_theory
 
 /-- 一元交函数符号的开放定义实例。 -/
-def intersection_definition_instance {bound free : SetContext}
+noncomputable def intersection_definition_instance {bound free : SetContext}
     (family candidate : SetTerm bound free) : SetFormula bound free :=
   set_nonempty_condition family ⟶ₘ
     ((candidate ≐ₘ ⋂ₘ family) ↔ₘ intersection_spec family candidate)
 
 /-- 一元交函数符号的闭定义公理。 -/
-def intersection_definition_axiom : SetSentence :=
+noncomputable def intersection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (intersection_definition_instance
       (.fvar (.there .here) :
@@ -153,11 +153,11 @@ def intersection_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在交集存在理论上加入一元交函数符号。 -/
-def intersection_operator_theory : SetTheory :=
+noncomputable def intersection_operator_theory : SetTheory :=
   Theory.insert intersection_definition_axiom intersection_base_theory
 
 /-- `candidate` 恰由同时属于 `left` 与 `right` 的元素组成。 -/
-def binary_intersection_spec {bound free : SetContext}
+noncomputable def binary_intersection_spec {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -165,16 +165,16 @@ def binary_intersection_spec {bound free : SetContext}
       (element ∈ₘ right.weakenFree SetSort.set))
 
 /-- 配对与一元交函数符号理论的合并。 -/
-def binary_intersection_base_theory : SetTheory :=
+noncomputable def binary_intersection_base_theory : SetTheory :=
   Theory.union pairing_operator_theory intersection_operator_theory
 
 /-- 二元交函数符号的开放定义实例。 -/
-def binary_intersection_definition_instance {bound free : SetContext}
+noncomputable def binary_intersection_definition_instance {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   (left ∩ₘ right) ≐ₘ (⋂ₘ {left, right}ₘ)
 
 /-- 二元交函数符号的闭定义公理。 -/
-def binary_intersection_definition_axiom : SetSentence :=
+noncomputable def binary_intersection_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (binary_intersection_definition_instance
       (.fvar (.there .here) :
@@ -183,7 +183,7 @@ def binary_intersection_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在配对与一元交函数符号理论上加入二元交函数符号。 -/
-def binary_intersection_operator_theory : SetTheory :=
+noncomputable def binary_intersection_operator_theory : SetTheory :=
   Theory.insert binary_intersection_definition_axiom
     binary_intersection_base_theory
 

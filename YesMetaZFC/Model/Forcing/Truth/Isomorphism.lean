@@ -12,7 +12,7 @@ theorem Miso_over_d.formula_l {A : Type w} {M : Structure.{u}} {N : Structure.{v
     (unique : ∀ a x y, r a x → r a y → x = y) {n} (φ : Formula 1 n) (v : Fin n → A) (a : A) :
     Formula.satisfies ⟨fun i => j (v i), fun _ => j a⟩ φ ↔
       Formula.satisfies ⟨fun i => k (v i), fun _ => k a⟩ φ := by
-  obtain ⟨f, mem, _, onto, over⟩ := iso
+  obtain_dep ⟨f, mem, _, onto, over⟩ := iso
   have same x : f (j x) = k x := unique x _ _ ((over x (j x)).mp (hj x)) (hk x)
   have e : image_env_l f (⟨fun i => j (v i), fun _ => j a⟩ : Env M n) =
       (⟨fun i => k (v i), fun _ => k a⟩ : Env N n) := by

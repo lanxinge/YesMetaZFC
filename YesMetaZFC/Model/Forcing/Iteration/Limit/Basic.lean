@@ -23,8 +23,8 @@ theorem row_limit_l (hZF : M.Models ZF) {δ F H e ω}
         Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V ∧
         ∃ G, (∀ p q, Entry_d M p q G ↔ M.mem p B ∧ q = p) ∧ Reg_embed_d M B R B D V D G := by
   obtain ⟨σ, hσ⟩ := KP.exists_union (ZF.modelsKP hZF) δ
-  obtain ⟨D, V, hSpec, hs⟩ := row_lim_order_l hZF h hω hσ k
-  refine ⟨σ, D, V, hSpec, hs, fun α B R hB hR => ?_⟩
+  obtain_dep ⟨D, V, hSpec, hs⟩ := row_lim_order_l hZF h hω hσ k
+  refine_pack ⟨σ, D, V, hSpec, hs, fun α B R hB hR => ?_⟩
   have hLink := row_lim_link_l hZF h hω hSpec hB hR (hSupp α B hB)
   exact ⟨hLink, row_link_embed_l hZF hLink⟩
 
@@ -39,12 +39,12 @@ theorem row_system_limit_l (hZF : M.Models ZF) {δ F H e ω}
       (∀ i p, Entry_d M i p F' ↔ Entry_d M i p F ∨ (i = δ ∧ p = D)) ∧
       (∀ i p, Entry_d M i p H' ↔ Entry_d M i p H ∨ (i = δ ∧ p = V)) ∧
       Row_system_supp_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω F' := by
-  obtain ⟨σ, D, V, hSpec, hs, hLinks⟩ := row_limit_l hZF h hω k hSupp
+  obtain_dep ⟨σ, D, V, hSpec, hs, hLinks⟩ := row_limit_l hZF h hω k hSupp
   have he := hSpec.sup.eq hZF.1 hδ
   subst σ
   obtain ⟨μ, hμ⟩ := KP.exists_successor (ZF.modelsKP hZF) δ
-  obtain ⟨F', H', hSys, hF, hH, hS⟩ := row_system_extend_l (ZF.modelsKP hZF) h hμ hs (fun α B R hB hR => (hLinks α B R hB hR).1)
-  exact ⟨μ, D, V, F', H', hμ, hSys, hSpec, hF, hH,
+  obtain_dep ⟨F', H', hSys, hF, hH, hS⟩ := row_system_extend_l (ZF.modelsKP hZF) h hμ hs (fun α B R hB hR => (hLinks α B R hB hR).1)
+  exact_pack ⟨μ, D, V, F', H', hμ, hSys, hSpec, hF, hH,
     hS _ k ω hSupp (fun p hp => ((hSpec.conditions p).mp hp).2.1)⟩
 
 /-- 从空阶段序列调用统一极限构造，得到长度一的零系统，而非另设初始装配路线。 -/
@@ -59,13 +59,13 @@ theorem row_system_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : �
   have heS : Row_system_supp_d I false ω e := by
     intro α B hB
     exact False.elim (hB.elim fun v hv => h.empty v hv.2)
-  obtain ⟨δ, D, _, F, H, hδ, hs, hSpec, hF, _, _⟩ := row_system_limit_l hZF h hu hω false heS
+  obtain_dep ⟨δ, D, _, F, H, hδ, hs, hSpec, hF, _, _⟩ := row_system_limit_l hZF h hu hω false heS
   have collapse p (hp : M.mem p D) : p = e := by
     have hp' := ((hSpec.conditions p).mp hp).1
     exact row_ext_l hZF.1 hp' (row_empty_l M (α := e) h.empty) (fun i s =>
       ⟨fun hh => False.elim (h.empty i (hp'.domain i s hh)),
         fun ⟨v, _, hv⟩ => False.elim (h.empty v hv)⟩)
-  refine ⟨e, δ, F, H, hδ, hs, ?_⟩
+  refine_pack ⟨e, δ, F, H, hδ, hs, ?_⟩
   intro 𝒞 J k ν hν α B hB p hp
   rcases (hF α B).mp hB with hB | ⟨_, he⟩
   · exact False.elim (hB.elim fun v hv => h.empty v hv.2)

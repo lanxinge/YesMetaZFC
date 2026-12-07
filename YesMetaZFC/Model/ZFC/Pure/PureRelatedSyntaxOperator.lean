@@ -18,8 +18,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 open _root_.YesMetaZFC.Automation
 -- 本算子只使用第二轮已完成的基础符号；覆盖证明在文件末尾给出。
@@ -37,14 +37,14 @@ theorem tuple_eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S
     (tupleTerm kind depth length code).eval env = tuple hℳ kind (depth.eval env) (length.eval env) (code.eval env) := by
   cases kind <;> rfl
 
-def selected : RelationSymbol → Bool
+noncomputable def selected : RelationSymbol → Bool
   | .isRelatedTermCodeAt | .isRelatedTermListCodeAt | .isRelatedFormulaCodeAt => true
   | _ => false
 
 /-- 当前算子的符号集在外层固定，递归原子只查询该候选切片。
 完整关系解释按实参选择切片；`PureRelatedSyntaxStage.condition_satisfaction`
 核验原正文所有递归调用保持此符号集，不能将此替换用作任意正文的参数擦除。 -/
-def replace : PredicateExpansion.Replacements S s := fun state symbol args =>
+noncomputable def replace : PredicateExpansion.Replacements S s := fun state symbol args =>
   match symbol,args with
   | .isRelatedTermCodeAt,.cons _symbols (.cons depth (.cons code .nil)) => membership_formula (tupleTerm .term depth ∅ₘ code) state
   | .isRelatedTermListCodeAt,.cons _symbols (.cons depth (.cons length (.cons code .nil))) => membership_formula (tupleTerm .termList depth length code) state
@@ -87,7 +87,7 @@ theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortCont
       rfl
   all_goals rfl
 
-def condition (kind : Kind) : Formula S [] [s,s,s,s] :=
+noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s] :=
   let symbols : Term S [] [s,s,s,s] s := .fvar (.there (.there (.there .here)))
   let depth : Term S [] [s,s,s,s] s := .fvar .here
   let length : Term S [] [s,s,s,s] s := .fvar (.there .here)
@@ -121,7 +121,7 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
   · intro symbol hSelected args
     cases symbol <;> first | rfl | contradiction
 
-def branch (kind : Kind) : Formula S [] [s,s,s] :=
+noncomputable def branch (kind : Kind) : Formula S [] [s,s,s] :=
   let symbols : Term S [] [s,s,s,s,s,s] s := .fvar (.there (.there (.there (.there (.there .here)))))
   let code : Term S [] [s,s,s,s,s,s] s := .fvar .here
   let length : Term S [] [s,s,s,s,s,s] s := .fvar (.there .here)
@@ -131,8 +131,8 @@ def branch (kind : Kind) : Formula S [] [s,s,s] :=
   let original := applyTemplate (condition kind) (.cons depth (.cons length (.cons code (.cons symbols .nil))))
   (Formula.conj (.equal output (tupleTerm kind depth length code)) (PredicateExpansion.expand replace state original)).existsFreeTop s |>.existsFreeTop s |>.existsFreeTop s
 
-def step : Formula S [] [s,s,s] := .disj (branch .term) (.disj (branch .termList) (branch .formula))
-def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRoundTwoStage.interpretation step
+noncomputable def step : Formula S [] [s,s,s] := .disj (branch .term) (.disj (branch .termList) (branch .formula))
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRoundTwoStage.interpretation step
 
 noncomputable def Step (hℳ : Theory.Models ℳ theory) (symbols state output : Carrier ℳ) : Prop :=
   ∃ kind depth length code, output = tuple hℳ kind depth length code ∧ Condition hℳ state kind symbols depth length code
@@ -174,7 +174,7 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (symbols first second : Carr
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body (.cons symbols .nil) first output → PureLeastFixedPoint.Holds body (.cons symbols .nil) second output := by
   intro hOutput
-  obtain ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ symbols first output).mp hOutput
+  obtain_dep ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ symbols first output).mp hOutput
   exact (body_correct hℳ symbols second output).mpr ⟨kind,depth,length,code,hEqual,condition_mono hℳ hSubset kind symbols depth length code hCondition⟩
 
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) {state : Carrier ℳ} (kind : Kind) {symbols depth length code : Carrier ℳ}
@@ -196,7 +196,7 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) {state : Carrier ℳ
 
 theorem body_bounded (hℳ : Theory.Models ℳ theory) (symbols state output : Carrier ℳ)
     (hOutput : PureLeastFixedPoint.Holds body (.cons symbols .nil) state output) : membership ℳ output (ambient hℳ) := by
-  obtain ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ symbols state output).mp hOutput
+  obtain_dep ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ symbols state output).mp hOutput
   have h := condition_bounded hℳ kind hCondition
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 

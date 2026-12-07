@@ -32,7 +32,7 @@ end
 
 @[simp] theorem ab_native_closed_l : ab_native_m.FreeClosed := ab_native_m_freeClosed
 
-def ab_kernel0_m : Formula 1 8 := lr_rel_m ab_native_m (.bound 0) (fun i => .bound i.succ)
+noncomputable def ab_kernel0_m : Formula 1 8 := lr_rel_m ab_native_m (.bound 0) (fun i => .bound i.succ)
 @[simp] theorem ab_kernel0_closed_l : ab_kernel0_m.FreeClosed :=
   lr_rel_closed_l _ ab_native_closed_l _ _ rfl (fun _ => rfl)
 
@@ -129,7 +129,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 
-def ab_block0_m : Formula 1 5 := lr_rel_m
+noncomputable def ab_block0_m : Formula 1 5 := lr_rel_m
   (fp_at_m (𝒞 := kpair_convention_l) (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3))
   (.bound 0) (fun i => .bound i.succ)
 @[simp] theorem ab_block0_closed_l : ab_block0_m.FreeClosed :=
@@ -198,7 +198,7 @@ theorem ab_task_sat_l (hE : Extensional M) {k} (ρ : Env M k)
     fun h => ⟨h.dense_inside,h.condition_inside,h.finite,h.remaining,h.dense,h.hit,h.block,h.ready⟩⟩
 
 variable (hZF : M.Models ZF)
-local notation "J" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个帧的全部出生稠密任务都有实际背景 ω 满枚举。 -/
 theorem Ab_frame_d.tasks_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
@@ -208,7 +208,7 @@ theorem Ab_frame_d.tasks_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
       M.IsSetFunctionFromTo J e Ω E ∧ M.IsSetSurjectiveOnto J e Ω E := by
   let N := smdl_structure_l J (R := v 2) h.model.1.2.1
   have native := ZFC.models_zf_l (h.theory.native_l J hZF hΩ)
-  obtain ⟨hω,hA,hP,hU,hn,hC,hT,_⟩ := h.inside
+  obtain_dep ⟨hω,hA,hP,hU,hn,hC,hT,_⟩ := h.inside
   let ω : N.Domain := ⟨Ω,hω⟩
   let A : N.Domain := ⟨v 4,hA⟩
   let P : N.Domain := ⟨v 5,hP⟩
@@ -216,10 +216,10 @@ theorem Ab_frame_d.tasks_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
   let n : N.Domain := ⟨v 7,hn⟩
   let C : N.Domain := ⟨v 8,hC⟩
   let T : N.Domain := ⟨v 9,hT⟩
-  obtain ⟨_,_,product,_⟩ := (ab_kernel_read_l J h.model h.transitive native ω A P U n C T).mp h.kernel
-  obtain ⟨E,family,e,fn,onto⟩ := h.model.dense_enumeration_l hZF h.transitive native h.count
+  obtain_dep ⟨_,_,product,_⟩ := (ab_kernel_read_l J h.model h.transitive native ω A P U n C T).mp h.kernel
+  obtain_dep ⟨E,family,e,fn,onto⟩ := h.model.dense_enumeration_l hZF h.transitive native h.count
     P U (product.order_l native)
-  refine ⟨E.val,e,E.property,?_,fn,onto⟩
+  refine_pack ⟨E.val,e,E.property,?_,fn,onto⟩
   intro D
   constructor
   · intro hd
@@ -239,7 +239,7 @@ theorem Ab_frame_d.select_l {Ω cY Y D : M.Domain} {v : Fin 14 → M.Domain}
     ∃ m d, Ab_task_d J Ω v D m d ∧ M.mem (v 7) m := by
   let N := smdl_structure_l J (R := v 2) h.model.1.2.1
   have native := ZFC.models_zf_l (h.theory.native_l J hZF hΩ)
-  obtain ⟨hω,hA,hP,hU,hn,hC,hT,_⟩ := h.inside
+  obtain_dep ⟨hω,hA,hP,hU,hn,hC,hT,_⟩ := h.inside
   let ω : N.Domain := ⟨Ω,hω⟩
   let A : N.Domain := ⟨v 4,hA⟩
   let P : N.Domain := ⟨v 5,hP⟩
@@ -253,7 +253,7 @@ theorem Ab_frame_d.select_l {Ω cY Y D : M.Domain} {v : Fin 14 → M.Domain}
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b :=
     image_member_l (M := N) (N := M) Subtype.val inj full
   have entry := image_entry_iff_l (M := N) (N := M) Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1
-  obtain ⟨hw,sequence,product,stage⟩ := (ab_kernel_read_l J h.model h.transitive native ω A P U n C T).mp h.kernel
+  obtain_dep ⟨hw,sequence,product,stage⟩ := (ab_kernel_read_l J h.model h.transitive native ω A P U n C T).mp h.kernel
   -- 背景泛型码解回原模型泛型；其接受关系就是已经登记的同一滤子前缀。
   have generic := ((h.model.generic_code_l J hZF.1 h.transitive (ZF.modelsKP native) C T C (v 11)).mp h.generic).2
   have eq : (fun q : N.Domain => M.mem q.val (v 11)) =
@@ -262,14 +262,14 @@ theorem Ab_frame_d.select_l {Ω cY Y D : M.Domain} {v : Fin 14 → M.Domain}
   rw [eq] at generic
   have hn₀ : N.mem n ω := member.mp h.index
   obtain ⟨δ,alphabet⟩ := (sequence.domain n).mp hn₀
-  obtain ⟨m,d,q,hm,lt,hit,fd,cut,_,ready⟩ := product.task_l native hw hn₀ alphabet stage generic
+  obtain_dep ⟨m,d,q,hm,lt,hit,fd,cut,_,ready⟩ := product.task_l native hw hn₀ alphabet stage generic
     ((h.model.dense_code_l J hZF.1 h.transitive (ZF.modelsKP native) P U P D₀).mp dense)
   -- 投影 q 已被接受，且 q 正是 d 的原前缀，故已有坐标无需重新选择。
   have ready' : Fp_ready_d J n.val (v 10) d.val := by
     intro i p hi ip
-    obtain ⟨i₀,p₀,edge,ei,ep⟩ := (image_entries_l (M := N) (N := M) Subtype.val full fd.function.1 i p).mp ip
+    obtain_dep ⟨i₀,p₀,edge,ei,ep⟩ := (image_entries_l (M := N) (N := M) Subtype.val full fd.function.1 i p).mp ip
     have hi₀ : M.mem i₀.val n.val := ei.symm ▸ hi
-    obtain ⟨K,iK,pK⟩ := ready i₀.val p₀.val hi₀
+    obtain_dep ⟨K,iK,pK⟩ := ready i₀.val p₀.val hi₀
       ((entry i₀ p₀ q).mp ((cut.2 i₀ p₀).mpr ⟨member.mp hi₀,edge⟩))
     exact ⟨K,ei ▸ iK,ep ▸ pK⟩
   have sub : M.MemberSubset n.val m.val :=
@@ -289,7 +289,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -322,21 +322,21 @@ theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
     (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
   have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
     (fun i => ⟨hw₀.2 Ω hΩ.1 i,hΩ.2 ω.val hw₀.1 i⟩)
-  obtain ⟨x,identity⟩ := ZF.exists_identityBijection native (kp_pair_l (ZF.modelsKP native)) ω
+  obtain_dep ⟨x,identity⟩ := ZF.exists_identityBijection native (kp_pair_l (ZF.modelsKP native)) ω
   have fx : Fn0_d ω ω x := fn0_of_function_l (ZF.modelsKP native) identity.1.1
   have ambient : Fn0_d Ω Ω x.val := by
     have fn := image_function_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full identity.1.1
     simpa only [eqω] using! fn0_of_function_l (ZF.modelsKP hZF) fn
-  obtain ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
+  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
     sequence.function sequence.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
   -- 二、同一坐标列的有限限制给出原前缀，检查名字补齐帧的实数证书。
-  obtain ⟨F,seq,rows,prefixes⟩ := Smem_d.product_coordinates_l hZF source xt native hw fa product generic
-  refine ⟨x,fx,F,eqω ▸ seq,eqω ▸ rows,?_⟩
+  obtain_dep ⟨F,seq,rows,prefixes⟩ := Smem_d.product_coordinates_l hZF source xt native hw fa product generic
+  refine_pack ⟨x,fx,F,eqω ▸ seq,eqω ▸ rows,?_⟩
   intro n C S hn stage
-  obtain ⟨f,H,sf,cut,projection,accepted,frozen,gH⟩ := prefixes n C S hn stage
+  obtain_dep ⟨f,H,sf,cut,projection,accepted,frozen,gH⟩ := prefixes n C S hn stage
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) C S C H).mp gH).2
   have name := fn_bg_ground_l I hZF.1 source xt native C S C ω ω x H (stage.order_l native) g fx
   have kernel := (ab_kernel_read_l I source xt native ω A P T n C S).mpr ⟨hw,sequence,product,stage⟩
@@ -347,12 +347,12 @@ theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
       ⟨eqω ▸ ω.property,A.property,P.property,T.property,n.property,C.property,S.property,ω.property⟩,
       eqω ▸ ((source.2 n.val ω.val).mp hn).2.2,eqω ▸ kernel,
       sf.2.1,sf.2.2,accepted,gH,ambient,eqω ▸ name⟩
-  obtain ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
-  refine ⟨f,H,r,sf,cut,projection,tuple,frame,frozen,?_⟩
+  obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
+  refine_pack ⟨f,H,r,sf,cut,projection,tuple,frame,frozen,?_⟩
   -- 三、任务条件属于原 G，因而在每个已冻结坐标上均已被接受。
   intro D dense
   have gG := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) P T P G).mp generic).2
-  obtain ⟨m,d,hm,nm,gd,dD,fd⟩ := product.task_in_generic_l native hw hn fa gG dense
+  obtain_dep ⟨m,d,hm,nm,gd,dD,fd⟩ := product.task_in_generic_l native hw hn fa gG dense
   have member {a b : N.Domain} : N.mem a b ↔ M.mem a.val b.val :=
     (image_member_l (M := N) (N := M) Subtype.val inj full).symm
   have block := (ab_block_read_l I source xt (ZF.modelsKP native) ω A m d).mpr fd
@@ -390,7 +390,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ab_frame_d.target_l {ω cY Y S : M.Domain} {v : Fin 14 → M.Domain}
     (hw : M.IsOmega ω) (target : Smem_d I cY Y S) (yt : M.TransitiveSet Y)

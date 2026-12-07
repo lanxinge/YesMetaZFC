@@ -18,7 +18,7 @@ structure Name_domain_l (B : Type v) where
   child_closed : ∀ G, mem G → ∀ a : G.Child G.root, mem (G.at_node a)
 
 /-- 给定实际种子族，加入各图的观察根及空名称，显式产生子名称封闭域。 -/
-def name_span_l (𝔹 : BA_alg B) (S : BV_graph.{u, v} B → Prop) : Name_domain_l.{u, v} B where
+noncomputable def name_span_l (𝔹 : BA_alg B) (S : BV_graph.{u, v} B → Prop) : Name_domain_l.{u, v} B where
   mem G := G = BV_graph.empty 𝔹.toPO_bot ∨ ∃ H, S H ∧ ∃ a, G = H.at_node a
   inhabited := ⟨BV_graph.empty 𝔹.toPO_bot, Or.inl rfl⟩
   child_closed := by
@@ -30,7 +30,7 @@ theorem name_span_mem_l (𝔹 : BA_alg B) {S : BV_graph.{u, v} B → Prop}
     {G : BV_graph.{u, v} B} (h : S G) : (name_span_l 𝔹 S).mem G :=
   Or.inr ⟨G, h, G.root, rfl⟩
 
-def Ext_l (N : Name_domain_l.{u, v} B) (U : B → Prop) (x : SG_set.{u}) : Prop :=
+noncomputable def Ext_l (N : Name_domain_l.{u, v} B) (U : B → Prop) (x : SG_set.{u}) : Prop :=
   ∃ G, N.mem G ∧ val_l U G = x
 
 theorem ext_val_l (N : Name_domain_l.{u, v} B) (U : B → Prop)
@@ -43,7 +43,7 @@ theorem ext_transitive_l (N : Name_domain_l.{u, v} B) (U : B → Prop)
   exact ext_val_l N U (N.child_closed G hG a)
 
 /-- 直接可供现有集合论语义消费的二值隶属结构。 -/
-def ext_structure_l (N : Name_domain_l.{u, v} B) (U : B → Prop) : SetTheory.Structure where
+noncomputable def ext_structure_l (N : Name_domain_l.{u, v} B) (U : B → Prop) : SetTheory.Structure where
   Domain := {x : SG_set.{u} // Ext_l N U x}
   nonempty := N.inhabited.elim fun G h => ⟨⟨val_l U G, ext_val_l N U h⟩⟩
   mem x y := x.1 ∈ y.1

@@ -25,15 +25,15 @@ set_predicate Td_max_program_d / td_max_program0_m (ω e z) bound in M using I s
 
 theorem td_max_program0_closed_l : td_max_program0_m.FreeClosed := td_max_program0_m_freeClosed
 
-def Td_max_code_d (e l z p : M.Domain) : Prop :=
+noncomputable def Td_max_code_d (e l z p : M.Domain) : Prop :=
   ∃ C, KPair_d M p z C ∧ Rd_entry_d e l C
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_max_program_l {ω e : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
     ∃ z, Td_max_program_d I ω e z := by
-  obtain ⟨z,_,_,program⟩ := tt_program_l hZF hw (sv_max_m .newest) (by simp -implicitDefEqProofs)
+  obtain_dep ⟨z,_,_,program⟩ := tt_program_l hZF hw (sv_max_m .newest) (by simp -implicitDefEqProofs)
   refine ⟨z,program.natural,fun ν X c R f α rank model fn value => ?_⟩
   let nx : Nonempty {x // M.mem x X} := ⟨⟨α,fn.output_mem_of_pairMember value⟩⟩
   let a : (rt_model_l X nx).Domain := ⟨α,fn.output_mem_of_pairMember value⟩
@@ -56,17 +56,17 @@ theorem Td_max_program_d.query_l {ω e z l n U D p : M.Domain}
     (hw : M.IsOmega ω) (program : Td_max_program_d I ω e z)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D)
     (code : Td_max_code_d e l z p) : Tg_max_query_d I ω l n U D p := by
-  obtain ⟨C,pair,entry⟩ := code
-  obtain ⟨N,F,names,seq,prod⟩ := pool
-  obtain ⟨z',hz,C',hC,cp⟩ := (prod p).mp hp
-  obtain ⟨ez,eC⟩ := kpair_injective_l M cp pair
+  obtain_dep ⟨C,pair,entry⟩ := code
+  obtain_dep ⟨N,F,names,seq,prod⟩ := pool
+  obtain_dep ⟨z',hz,C',hC,cp⟩ := (prod p).mp hp
+  obtain_dep ⟨ez,eC⟩ := kpair_injective_l M cp pair
   subst z' C'
-  obtain ⟨b,hb,column⟩ := (seq C).mp hC
+  obtain_dep ⟨b,hb,column⟩ := (seq C).mp hC
   refine ⟨hp,fun ν X c R r δ T α rank model type last => ?_⟩
-  obtain ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF
+  obtain_dep ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF
     (hw.members_areOrdinals (ZF.modelsKP hZF) n type.finite) type.tuple type.point type.constants names
       (fn0_of_function_l (ZF.modelsKP hZF) column)
-  obtain ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
+  obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value : Rd_entry_d e α f := (fill.2 e α).mpr
     ⟨hw.transitive (ZF.modelsKP hZF) b hb e (column.input_mem_of_pairMember entry),
       Or.inl ⟨column.input_mem_of_pairMember entry,(assign.2 e α).mpr ⟨l,entry,Or.inl last⟩⟩⟩
@@ -77,8 +77,8 @@ theorem Td_max_program_d.query_l {ω e z l n U D p : M.Domain}
 theorem td_max_query_program_l {ω e l n U D : M.Domain} (hw : M.IsOmega ω)
     (he : ∀ x, ¬ M.mem x e) (hl : M.mem l n) (pool : Tt_pool_d I ω n U D) :
     ∃ z p, Td_max_program_d I ω e z ∧ Td_max_code_d e l z p ∧ Tg_max_query_d I ω l n U D p := by
-  obtain ⟨z,program⟩ := td_max_program_l hZF hw he
-  obtain ⟨p,hp,N,C,b,_,_,_,pair,entries⟩ := tt_code_l hZF hw pool program.1
+  obtain_dep ⟨z,program⟩ := td_max_program_l hZF hw he
+  obtain_dep ⟨p,hp,N,C,b,_,_,_,pair,entries⟩ := tt_code_l hZF hw pool program.1
     (fun _ : Fin 1 => e) (fun _ => l) (Fin.cases he (fun i => Fin.elim0 i)) (fun _ => Or.inl hl)
   have code : Td_max_code_d e l z p := ⟨C,pair,entries 0 e he⟩
   exact ⟨z,p,program,code,program.query_l hZF hw pool hp code⟩
@@ -98,10 +98,10 @@ theorem td_max_code_image_l (J : kpair_convention_l.Interpretation M) {N R P S �
     (points : ∀ i, M.PairMember J (ρ.bound i).val (η.bound i).val t)
     (code : Td_max_code_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3)) :
     Td_max_code_d (η.bound 0) (η.bound 1) (η.bound 2) (η.bound 3) := by
-  obtain ⟨C,pair,entry⟩ := code
+  obtain_dep ⟨C,pair,entry⟩ := code
   have hp := ((carrier _).mp (ft.1.input_mem_of_pairMember (points 3))).2
   have hC := (pair.mem_l _ trans hp).2
-  obtain ⟨c,hc,Cc⟩ := ft.1.2.2 C.val ((carrier _).mpr ⟨C.property,hC⟩)
+  obtain_dep ⟨c,hc,Cc⟩ := ft.1.2.2 C.val ((carrier _).mpr ⟨C.property,hC⟩)
   let C' : (smdl_structure_l J (R := S) ny).Domain := ⟨c,hc⟩
   let φ : Formula 1 5 := .conj (kpair0_m (.bound 4) (.bound 3) .newest)
     (rd_entry0_m (.bound 1) (.bound 2) .newest)
@@ -132,7 +132,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_continue_input_l
     (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
@@ -176,33 +176,33 @@ theorem td_continue_input_l
   have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) :=
     (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
   have payload := state.payload
-  obtain ⟨parsed,hk,hκ,current,_,hq,_,_,limitκ,payloadEE,programRow⟩ := payload
+  obtain_dep ⟨parsed,hk,hκ,current,_,hq,_,_,limitκ,payloadEE,programRow⟩ := payload
   have auxiliary := state.auxiliary
   simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l I hZF.1,td_aux_fields_sat_l hZF] at auxiliary
-  obtain ⟨h,endt,aux⟩ := auxiliary
+  obtain_dep ⟨h,endt,aux⟩ := auxiliary
   change Td_aux_d hZF p (ι.bound 19) h (ι.bound 21) at aux
-  obtain ⟨ℓ',k',κ',u',d',q',n',m',x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
+  obtain_dep ⟨ℓ',k',κ',u',d',q',n',m',x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
     parsed',_,_,current',digits,short,queryRequest,queryRow,_,eeData,defined,nodeMember,_,fork⟩ := aux
-  obtain ⟨el,ek,eκ,eu⟩ := parsed'.unique_l parsed
+  obtain_dep ⟨el,ek,eκ,eu⟩ := parsed'.unique_l parsed
   subst ℓ' k' κ' u'
-  obtain ⟨ed,eq,en,em⟩ := current'.unique_l hZF current
+  obtain_dep ⟨ed,eq,en,em⟩ := current'.unique_l hZF current
   subst d' q' n' m'
   have cont := (fork.resolve_left (fun h => ne h.1)).2
-  obtain ⟨earlier,a',b',ℓ',j',κ',u',τ,T,d',q',n',m',B₀,V₀,W₀,
+  obtain_dep ⟨earlier,a',b',ℓ',j',κ',u',τ,T,d',q',n',m',B₀,V₀,W₀,
     request',move',answer',pair',step,arity',_,rankOld,constantsOld,poolOld,exceeds⟩ := cont
-  obtain ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
+  obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
   have oc := rules.omega.members_areOrdinals hKP (ι.bound 4) hc
   have fh := (fn0_function_l hKP state.history).1
   have ea := (request'.end_l endt).unique_l hZF oc fh request
   subst a'
-  obtain ⟨el,ej,eκ,eu⟩ := move'.unique_l move
+  obtain_dep ⟨el,ej,eκ,eu⟩ := move'.unique_l move
   subst ℓ' j' κ' u'
   have eb := (answer'.end_l endt).unique_l hZF oc fh answer
   subst b'
   obtain ⟨eτ,eT⟩ := kpair_injective_l M pair' pair
   subst τ T
-  obtain ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
+  obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
   have nextArity : θ.bound 2 = ι.bound 27 := arity.next_l hZF rules.omega hk step current
   -- 旧回答的实际秩、常量域和查询池唯一，故 exceeds 使用同一旧类型。
@@ -221,7 +221,7 @@ theorem td_continue_input_l
     sameω ▸ (tt_pool_sat_l I hKP ..).mp domain.2.1
   have eW := poolOld.unique_l hZF.1 I poolθ
   subst W₀
-  obtain ⟨ph₀,heightQuery,heightMember⟩ := td_issued_height_l hZF ι issued
+  obtain_dep ⟨ph₀,heightQuery,heightMember⟩ := td_issued_height_l hZF ι issued
     request move answer pair arity earlier rankθ constantsθ poolθ
   -- 当前完整类型的池从原 Q 行读取；不能误用 q 元弹性池。
   have tables := control.1
@@ -235,9 +235,9 @@ theorem td_continue_input_l
   simp only [Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,td_arity_sat_l I hZF.1,
     v_sat_l I hZF.1,tt_constants0_sat_l hZF.1,tt_pool_sat_l I hKP,
     td_node_query_sat_l I hKP,tg_max_query_sat_l I hKP] at row
-  obtain ⟨d',q',n',m',queryArity,rankCurrent,constantsCurrent,_,_,nodeQuery,maxQuery,_⟩ := row
+  obtain_dep ⟨d',q',n',m',queryArity,rankCurrent,constantsCurrent,_,_,nodeQuery,maxQuery,_⟩ := row
   change Td_arity_d I (ι.bound 23) d' q' n' m' at queryArity
-  obtain ⟨ed,eq,en,em⟩ := queryArity.unique_l hZF current
+  obtain_dep ⟨ed,eq,en,em⟩ := queryArity.unique_l hZF current
   subst d' q' n' m'
   have readLanguage := tables.1.1
   simp only [Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
@@ -253,14 +253,14 @@ theorem td_continue_input_l
   have eV : V = U := hZF.1.eq_of_same_members V U
     (fun x => (constants x).trans (constantsCurrent x).symm)
   subst V
-  obtain ⟨v,drop,elasticCurrent⟩ := defined
+  obtain_dep ⟨v,drop,elasticCurrent⟩ := defined
   have maxMember := tg_exceeds_rigid_l hZF rules.omega arity.2.2.2.predecessor_mem
     current.2.2.1 currentDomain heightQuery maxQuery heightMember drop elasticCurrent.1 exceeds
   -- 两条节点码在同一完整实现中比较；新编译不改变原候选。
   have currentReal := exceeds
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,witness⟩ := currentReal
-  obtain ⟨Y,c,R,r,_,_,_,rankY,modelY,type,_⟩ := witness
-  obtain ⟨B',U',base',constants',hs,_⟩ := queryRequest.2.2
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,witness⟩ := currentReal
+  obtain_dep ⟨Y,c,R,r,_,_,_,rankY,modelY,type,_⟩ := witness
+  obtain_dep ⟨B',U',base',constants',hs,_⟩ := queryRequest.2.2
   have eB : B' = B := ZF.v_unique_l I hZF base' rankCurrent
   subst B'
   have eU : U' = U := hZF.1.eq_of_same_members U' U
@@ -274,15 +274,15 @@ theorem td_continue_input_l
   have naturals := tt_constants_finite_l hZF rules.omega hk limitκ rankCurrent constantsCurrent
   have heq := (rules.omega.members_areOrdinals hKP _ hq).empty_mem_of_nonempty hKP
     ⟨ι.bound 26,current.2.1.predecessor_mem⟩ rules.empty
-  obtain ⟨is,ik,zn,pc,his,hik,nodeProgram,nodeCode,nodeCanonical⟩ :=
+  obtain_dep ⟨is,ik,zn,pc,his,hik,nodeProgram,nodeCode,nodeCanonical⟩ :=
     td_node_query_program_l hZF rules.omega type.finite current.2.2.1.predecessor_mem
       heq type.pool hs naturals.2
-  obtain ⟨S,_,root⟩ := type.tuple.2.1 (ι.bound 1) ((current.2.2.1 _).mpr (Or.inl heq))
+  obtain_dep ⟨S,_,root⟩ := type.tuple.2.1 (ι.bound 1) ((current.2.2.1 _).mpr (Or.inl heq))
   have canonicalMember := (nodeCanonical.2 c Y R r _ _ S modelY (v_transitive_l I rankY) type root).mpr
     ((nodeQuery.2 c Y R r _ _ S modelY (v_transitive_l I rankY) type root).mp nodeMember)
-  obtain ⟨zm,qm,maxProgram,maxCode,maxCanonical⟩ := td_max_query_program_l hZF
+  obtain_dep ⟨zm,qm,maxProgram,maxCode,maxCanonical⟩ := td_max_query_program_l hZF
     rules.omega rules.empty current.2.2.1.predecessor_mem type.pool
-  obtain ⟨α,_,last⟩ := type.tuple.2.1 (ι.bound 27) current.2.2.1.predecessor_mem
+  obtain_dep ⟨α,_,last⟩ := type.tuple.2.1 (ι.bound 27) current.2.2.1.predecessor_mem
   have canonicalMax := (maxCanonical.2 _ Y c R r _ _ α rankY modelY type last).mpr
     ((maxQuery.2 _ Y c R r _ _ α rankY modelY type last).mp maxMember)
   have programs := tables.1.2.1
@@ -299,7 +299,7 @@ theorem td_continue_input_l
     simp only [tc_seed0_m,tc_seed_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
       Formula.satisfies_isLimitOrdinal_iff,Formula.satisfies_mem_iff,v_sigma_sat_l hKP,
       tt_constants0_sat_l hZF.1,ee_elastic_sat_l,tx_exceeds_sat_l hZF]
-    refine ⟨rules.omega,?_,?_,queryRequest.1,hκ,rankCurrent,constantsCurrent,elastic,?_,hχ⟩
+    refine_pack ⟨rules.omega,?_,?_,queryRequest.1,hκ,rankCurrent,constantsCurrent,elastic,?_,hχ⟩
     · simp only [ts_program_m,Formula.satisfies_bind]
       apply (Formula.closed_env_l ts_program0_m ts_program0_closed_l (ρ := _) (η := _) ?_).mp program
       funext i
@@ -325,7 +325,7 @@ theorem td_continue_input_l
             (fun j => Fin.elim0 j)))))))))) i)).mp
           ((Formula.satisfies_bind ..).mp savedLanguage)
     · exact (tg_elastic_sat_l I hZF.1 ..).mpr ⟨v,drop,elasticCurrent⟩
-  refine ⟨ρ,seed,?_,rfl,nextArity,?_,rfl,step,earlier,s,pn,pm,nodeQuery,maxQuery,nodeMember,maxMember,
+  refine_pack ⟨ρ,seed,?_,rfl,nextArity,?_,rfl,step,earlier,s,pn,pm,nodeQuery,maxQuery,nodeMember,maxMember,
     is,ik,zn,pc,heq,current.2.2.1.predecessor_mem,his,hik,nodeProgram,nodeCode,canonicalMember,
     zm,qm,maxProgram,maxCode,canonicalMax,ψ,candidate,?_,sameEE.2.1,sameEE.2.2.1,hs,played⟩
   · intro i

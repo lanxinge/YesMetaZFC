@@ -20,7 +20,7 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
   (nx : Nonempty {x // M.mem x X})
   (pair : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
-local notation "N" => rt_model_l X nx
+local_alias "N" => rt_model_l X nx
 include hX pair
 
 theorem td_reply_source_l {d} (ρ : Env N d)
@@ -36,7 +36,7 @@ theorem td_reply_source_l {d} (ρ : Env N d)
   simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_subset_iff,
     Formula.satisfies_mem_iff,Definitional.Term.eval_weaken] at valid
-  obtain ⟨sub,v,drop,code,pending,bound,height⟩ := valid
+  obtain_dep ⟨sub,v,drop,code,pending,bound,height⟩ := valid
   have subset : M.MemberSubset (w.eval ρ).val (Dw.eval ρ).val :=
     fun x hx => sub ⟨x,hX (w.eval ρ).val (w.eval ρ).property x hx⟩ hx
   have drop := (td_dcp_source_l hKP.1 (KP.exists_pair hKP) hX nx pair _ _ _ _ _ _).mp drop
@@ -49,7 +49,7 @@ theorem td_reply_source_l {d} (ρ : Env N d)
   have code : Ts_subtype_d (ω.eval ρ).val (q.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
       (m.eval ρ).val (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (s i).eval ε |>.val)
       (z.eval ρ).val v.val := code
-  exact ⟨subset,v.val,drop,eq ▸ code,pending,bound,height⟩
+  exact_pack ⟨subset,v.val,drop,eq ▸ code,pending,bound,height⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -81,8 +81,8 @@ theorem td_reply_raw_image_l {N R P S Γ t : M.Domain}
     ∃ η : Env (smdl_structure_l I (R := S) ny) 23,
       (∀ i, M.PairMember I (ρ.bound i).val.val (η.bound i).val t) ∧ Formula.satisfies η td_reply0_m := by
   let P₀ := smdl_structure_l I (R := S) ny
-  obtain ⟨ht,pairs⟩ := rr_native_pair_l I nx ny B H pair carrier ft image pred
-  obtain ⟨v, hv⟩ := Classical.axiomOfChoice (fun i : Fin 23 => ft.1.2.2 (ρ.bound i).val.val
+  obtain_dep ⟨ht,pairs⟩ := rr_native_pair_l I nx ny B H pair carrier ft image pred
+  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i : Fin 23 => ft.1.2.2 (ρ.bound i).val.val
     ((carrier _).mpr ⟨(ρ.bound i).val.property, (ρ.bound i).property⟩))
   have vh i : P₀.mem ⟨v i, (hv i).1⟩ H :=
     (image (v i)).mpr ⟨_, ft.1.input_mem_of_pairMember (hv i).2, (hv i).2⟩
@@ -115,7 +115,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
     (model : Smem_d I c X R) (theory : Sc_theory_d I ω X R) (nx : Nonempty {x // M.mem x X})
@@ -130,12 +130,12 @@ theorem td_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
   let ε := Definitional.Env.substitute ρ (fun i => [o,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,
     σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i)
   let s (i : Fin 7) : Term 23 := .bound (Fin.natAdd 16 i)
-  obtain ⟨subset,v,drop,subtype,pending,bound,height⟩ := valid
-  obtain ⟨v',hv,project⟩ := td_project_source_exists_l hX hZF hω model theory
+  obtain_dep ⟨subset,v,drop,subtype,pending,bound,height⟩ := valid
+  obtain_dep ⟨v',hv,project⟩ := td_project_source_exists_l hX hZF hω model theory
     (q.eval ρ).property (n.eval ρ).property (E.eval ρ).property (u.eval ρ).property
   have eq := project.unique_l I hZF.1 drop.2
   subst v'
-  obtain ⟨A,hA,names⟩ := tn_names_source_l hZF hω hX model theory (q.eval ρ).property (U.eval ρ).property
+  obtain_dep ⟨A,hA,names⟩ := tn_names_source_l hZF hω hX model theory (q.eval ρ).property (U.eval ρ).property
   let v₀ : N.Domain := ⟨v,hv⟩
   have sub : Formula.satisfies ε (Formula.subset (.bound 10) (.bound 8)) := by
     apply (rt_model_delta_l hX nx (.atom ..) ε).mpr
@@ -143,7 +143,7 @@ theorem td_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
     exact subset
   simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
-  refine ⟨sub,v₀,?_,?_,pending,bound,height⟩
+  refine_pack ⟨sub,v₀,?_,?_,pending,bound,height⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx
       (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair ..).mpr
     simp only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
@@ -171,9 +171,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def td_reply_values_d {α : Type u} (ω q n m κ τ U E Dw u w b z pp pb ph : α)
+noncomputable def td_reply_values_d {α : Type u} (ω q n m κ τ U E Dw u w b z pp pb ph : α)
     (σ : Fin 7 → α) : Fin 23 → α :=
   fun i => [ω,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i
 
@@ -202,14 +202,14 @@ theorem td_reply_pool_l
   have hβX := ZF.v_mem_l I hZF rank rankX below
   have iβ := (owned.image_l hZF source family mx my ultra hβX (v_transitive_l I rank)).1
   have hBY := hj.1.1.output_mem_of_pairMember iβ
-  obtain ⟨a,_,ia⟩ := hj.1.1.2.2 α (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)
-  obtain ⟨Z,f,hZ,hf,history,_⟩ := vr_source_l hZF rankX height below rank
+  obtain_dep ⟨a,_,ia⟩ := hj.1.1.2.2 α (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)
+  obtain_dep ⟨Z,f,hZ,hf,history,_⟩ := vr_source_l hZF rankX height below rank
   have relative : Vr_d X α β := ⟨Z,f,hZ,hf,fun x _ => history x⟩
   have rankB := (hj.hierarchy_l hZF source.omega source.transitive yt mx my ia iβ).mp relative
   have limitB := (hj.limit_l hZF source.omega source.transitive yt mx my ia).mp limit
   have bt := rankB.transitive_l yt hBY
   have theory := source.theory.map_l I hZF source.omega mx.1 my.1 hj
-  obtain ⟨K',target⟩ := source.successor_l hZF mx my yt hj
+  obtain_dep ⟨K',target⟩ := source.successor_l hZF mx my yt hj
     (hj.1.1.output_mem_of_pairMember critical.image)
     (source.omega.subset_limitOrdinal (ZF.modelsKP hZF) κlimit)
     (sc_ordinal_small_l hZF source.omega yt my theory
@@ -218,20 +218,20 @@ theorem td_reply_pool_l
   have hE' := (hj.member_l I hZF source.omega mx my iE iβ).mp hE
   have hu' := (hj.member_l I hZF source.omega mx my iu iβ).mp hu
   have data := reply
-  obtain ⟨_,v,drop,⟨_,_,code,query,_⟩,hpp,hpb,hph⟩ := data
-  obtain ⟨hw,hm,hqU,hτ,hκ,hω⟩ := query.constants
-  obtain ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
+  obtain_dep ⟨_,v,drop,⟨_,_,code,query,_⟩,hpp,hpb,hph⟩ := data
+  obtain_dep ⟨hw,hm,hqU,hτ,hκ,hω⟩ := query.constants
+  obtain_dep ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
   have hn : M.mem n ω := sn.eq hZF.1 drop.1 ▸ hn₀
   have low x (hx : M.mem x U') := bt U' hU' x hx
   have small x (hx : M.mem x ω) := bt ω (low ω hω) x hx
   let values : Fin 23 → M.Domain := td_reply_values_d ω q n m κ' τ U' E' Dw u' w b z pp pb ph σ
   have members : ∀ i, M.mem (values i) B := by
     simp only [Fin.forall_fin_succ]
-    exact ⟨low ω hω,low q hqU,small n hn,low m hm,low κ' hκ,low τ hτ,hU',hE',hDwB,hu',
+    exact_pack ⟨low ω hω,low q hqU,small n hn,low m hm,low κ' hκ,low τ hτ,hU',hE',hDwB,hu',
       low w hw,small b hb,small z hz,bt w (low w hw) pp hpp,bt w (low w hw) pb hpb,
       bt w (low w hw) ph hph,small _ (hσ 0),small _ (hσ 1),small _ (hσ 2),small _ (hσ 3),
       small _ (hσ 4),small _ (hσ 5),small _ (hσ 6),fun i => Fin.elim0 i⟩
-  obtain ⟨cB,RB,modelB⟩ := smdl_membership_l I hZF ⟨ω,members 0⟩
+  obtain_dep ⟨cB,RB,modelB⟩ := smdl_membership_l I hZF ⟨ω,members 0⟩
   have theoryB := target.rank_theory_l hZF hBY rankB limitB modelB
   let nb : Nonempty {x // M.mem x B} := ⟨⟨ω,members 0⟩⟩
   let ρ : Env (rt_model_l B nb) 23 := ⟨fun i => ⟨values i,members i⟩,fun _ => ⟨ω,members 0⟩⟩
@@ -241,7 +241,7 @@ theorem td_reply_pool_l
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))) i
-  refine ⟨bt,(theoryB.algebra_l _ (ZF.modelsKP hZF) bt modelB).pair,nb,ρ,fun _ => rfl,?_⟩
+  refine_pack ⟨bt,(theoryB.algebra_l _ (ZF.modelsKP hZF) bt modelB).pair,nb,ρ,fun _ => rfl,?_⟩
   apply td_reply_reflect_l hZF source.omega bt modelB theoryB nb ρ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
     (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) slots
@@ -259,7 +259,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Er_rank_cut_at_d.demand_reply_l
     {Ω c₀ X₀ R₀ c Y S q₀ Γ k₀ N R z₀ cN
@@ -331,12 +331,12 @@ theorem Er_rank_cut_at_d.demand_reply_l
   let Nn := smdl_structure_l I (R := R) nx
   have hN := ZF.modelsKP native
   -- 后继、共同层和完整池均由这一次原施加证书选定。
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,mt,_,_,_,embed,rootMap,_,_,payload,active,certificate,rootGraph,
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,mt,_,_,_,embed,rootMap,_,_,payload,active,certificate,rootGraph,
     Uc,rankUc,readW,_,small,l,V,Δ,g,common,_,_,Kκ,rankKκ,lowSquare,
     _,bκ,κt,_,ibκ,iκt,_,boundκ,_,_,_,_,_,_,_,_,rest⟩ := cert
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain ⟨_,wT,_,zt,_,iwT,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
-  obtain ⟨A₁,Q₁,B₁,e₁,_,Dp,_,_,t,owned,_,carrier,_,_,_,_,ft,restrict,endpoint,layer,_,_,
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  obtain_dep ⟨_,wT,_,zt,_,iwT,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
+  obtain_dep ⟨A₁,Q₁,B₁,e₁,_,Dp,_,_,t,owned,_,carrier,_,_,_,_,ft,restrict,endpoint,layer,_,_,
     _,H,_,iH,full,pred,commute,_⟩ := pool
   have eqW := ZF.v_unique_l (kp_pair_l hN) native rankUc rankW
   subst Uc
@@ -347,12 +347,12 @@ theorem Er_rank_cut_at_d.demand_reply_l
   -- Dw 属于实际 V_L；池图保存 V_L 的点，故所属证明直接进入同一个 B₁。
   have hWB : Nn.mem W B₁ := ((carrier W.val).mp (ft.1.input_mem_of_pairMember layer)).2
   have data := owned
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := data
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := data
   have hDwB : Nn.mem Dw B₁ := collapse.transitive W hWB Dw hDwW
-  obtain ⟨transB,pairB,nb,ρ,values,truth⟩ := td_reply_pool_l native rankX source height loc mx my ultra
+  obtain_dep ⟨transB,pairB,nb,ρ,values,truth⟩ := td_reply_pool_l native rankX source height loc mx my ultra
     critical κlimit iU iE iu reply rank limit below hU hE hu owned hDwB hq hb hz hσ
   let Hn : (smdl_structure_l I (R := Rp) mt.2.1).Domain := ⟨H,hH⟩
-  obtain ⟨ε,points,valid⟩ := td_reply_raw_image_l I nx mt.2.1 hP B₁ Hn pairB nb ρ truth carrier ft full pred
+  obtain_dep ⟨ε,points,valid⟩ := td_reply_raw_image_l I nx mt.2.1 hP B₁ Hn pairB nb ρ truth carrier ft full pred
   have actual i : Rd_entry_d (td_reply_values_d ω q n m κ' τ U' E' Dw u' w b z pp pb ph σ i).val
       (ε.bound i).val t :=
     Eq.mp (congrArg (fun x : Nn.Domain => Rd_entry_d x.val (ε.bound i).val t) (values i)) (points i)
@@ -361,8 +361,8 @@ theorem Er_rank_cut_at_d.demand_reply_l
   have omega : Rd_entry_d ω.val (ε.bound 0).val g := eqω ▸ iwT
   -- n 由同一 dcp 的实际后继关系得到；m 使用完整回答类型自己的有限元数。
   have data := reply
-  obtain ⟨_,v,drop,⟨_,_,code,query,_⟩,_⟩ := data
-  obtain ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
+  obtain_dep ⟨_,v,drop,⟨_,_,code,query,_⟩,_⟩ := data
+  obtain_dep ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
   have hn : Nn.mem n ω := sn.eq native.1 drop.1 ▸ hn₀
   have finite (i : Fin 23)
       (hi : Nn.mem (td_reply_values_d ω q n m κ' τ U' E' Dw u' w b z pp pb ph σ i) ω) :
@@ -382,7 +382,7 @@ theorem Er_rank_cut_at_d.demand_reply_l
   have eqκ := embed.1.1.1.2 bκ κt (ε.bound 4).val iκt criticalPoint
   have cap x (hx : Rd_entry_d x l Rp) : Rd_entry_d x (ε.bound 4).val Rp :=
     eqκ ▸ boundκ x hx
-  refine ⟨mt,target,embed,rootMap,rootGraph,payload,active,l,V,Δ,g,common,readW,small,
+  refine_pack ⟨mt,target,embed,rootMap,rootGraph,payload,active,l,V,Δ,g,common,readW,small,
     Kκ,rankKκ,lowSquare,A₁,Q₁,B₁,e₁,Dp,t,H,owned,transB,carrier,ft,restrict,endpoint,layer,hH,
     full,pred,commute,ε,actual,valid,⟨zt,nums⟩,omega,finite 1 hq,finite 2 hn,finite 3 hm,cap⟩
 

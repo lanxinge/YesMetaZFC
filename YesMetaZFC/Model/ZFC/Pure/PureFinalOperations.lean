@@ -11,10 +11,10 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
-abbrev dom (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .domain (.cons a .nil)
-abbrev ran (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .range (.cons a .nil)
+noncomputable abbrev dom (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .domain (.cons a .nil)
+noncomputable abbrev ran (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .range (.cons a .nil)
 
 theorem cartesian_value (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
     ∀ element, membership ℳ element (prod (E hℳ).model a b) ↔
@@ -103,7 +103,7 @@ theorem composition (hℳ : Theory.Models ℳ theory) :
     subst left; subst right
     exact ⟨middle, (pair_member hℳ _ _ a).mpr hFirst, (pair_member hℳ _ _ b).mpr hSecond⟩
   · rintro ⟨middle, hFirst, hSecond⟩
-    exact ⟨_, _, (projection_value hℳ .domain element _).mpr rfl,
+    exact_pack ⟨_, _, (projection_value hℳ .domain element _).mpr rfl,
       (projection_value hℳ .range element _).mpr rfl, middle,
       (pair_member hℳ _ _ a).mp hFirst, (pair_member hℳ _ _ b).mp hSecond⟩
 

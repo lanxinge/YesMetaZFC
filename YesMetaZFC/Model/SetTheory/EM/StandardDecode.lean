@@ -21,7 +21,7 @@ theorem ssat_standard_l (z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I ω
   classical
   induction k using Nat.strongRecOn generalizing r d with
   | ind k ih =>
-    obtain ⟨a, ra⟩ := (hF.2.1.2.2 r).mp hr
+    obtain_dep ⟨a, ra⟩ := (hF.2.1.2.2 r).mp hr
     rcases hF.2.2 r a ra with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
     · exact ⟨.mem (v i) (v j), ⟨closed i,closed j⟩, fun _ _ hE hH ρ f hf read =>
         ssat_rel_l I z hF hH ra op hE hf (read i hi) (read j hj)⟩
@@ -29,16 +29,16 @@ theorem ssat_standard_l (z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I ω
       rw [st_eq_sat_l ext]
       exact (ssat_eq_l I z hF hH ra op hE hf (read i hi) (read j hj)).trans
         ⟨Subtype.ext, congrArg Subtype.val⟩
-    · obtain ⟨p,np⟩ := (wt_num_members_l z.1 nr i).mp hi
-      obtain ⟨q,nq⟩ := (wt_num_members_l z.1 nr j).mp hj
-      obtain ⟨φ,fc,rf⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr i hi) np v closed
-      obtain ⟨ψ,pc,rp⟩ := ih q.val q.isLt (hF.2.1.1.transitive r hr j hj) nq v closed
+    · obtain_dep ⟨p,np⟩ := (wt_num_members_l z.1 nr i).mp hi
+      obtain_dep ⟨q,nq⟩ := (wt_num_members_l z.1 nr j).mp hj
+      obtain_dep ⟨φ,fc,rf⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr i hi) np v closed
+      obtain_dep ⟨ψ,pc,rp⟩ := ih q.val q.isLt (hF.2.1.1.transitive r hr j hj) nq v closed
       exact ⟨.neg (.disj φ ψ), ⟨fc,pc⟩, fun src ext hE hH ρ f hf read => (ssat_nor_l I z hF hH ra op hf).trans
         (not_congr (or_congr (rf src ext hE hH ρ f hf read) (rp src ext hE hH ρ f hf read)))⟩
     · let w (l : M.Domain) : Term (d+1) := if l = i then .newest else (v l).weaken
       have wc l : (w l).freeSupport = [] := by by_cases e : l = i <;> simp [w,e,closed]
-      obtain ⟨p,np⟩ := (wt_num_members_l z.1 nr j).mp hj
-      obtain ⟨φ,fc,rp⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr j hj) np w wc
+      obtain_dep ⟨p,np⟩ := (wt_num_members_l z.1 nr j).mp hj
+      obtain_dep ⟨φ,fc,rp⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr j hj) np w wc
       refine ⟨.existsE φ,fc,?_⟩
       intro c X R E H source ext hE hH ρ f hf read
       refine (ssat_exists_l I z hF hH ra op hf).trans ?_
@@ -54,7 +54,7 @@ theorem ssat_standard_l (z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I ω
         exact ⟨⟨x,hx⟩,(rp source ext hE hH (ρ.push ⟨x,hx⟩) g ((hE g).mpr (hg.function_l I ((hE f).mp hf) hi hx))
           (eval ⟨x,hx⟩ g hg)).mp hs⟩
       · rintro ⟨y,hy⟩
-        obtain ⟨g,hg,fg⟩ := senv_update_exists_l I z ((hE f).mp hf) hi y.property
+        obtain_dep ⟨g,hg,fg⟩ := senv_update_exists_l I z ((hE f).mp hf) hi y.property
         exact ⟨y.val,g,y.property,hg,(rp source ext hE hH (ρ.push y) g ((hE g).mpr fg) (eval y g hg)).mpr hy⟩
 
 end YesMetaZFC.SetTheory.Internal

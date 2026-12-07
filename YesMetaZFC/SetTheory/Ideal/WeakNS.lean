@@ -20,7 +20,7 @@ theorem il_weak_ns_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have empty : ∃ t, Name_d M Q t := by
     obtain ⟨t,ht⟩ := KP.exists_empty kp
     exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
-  obtain ⟨a₀,P,h₀,hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
+  obtain_dep ⟨a₀,P,h₀,hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
   have eq : a₀ = a := Subtype.ext (h₀.trans ha.symm)
   exact ns_ideal_of_power_l (val_separation_l kp sep wf (ground_setlike_l M) empty O g) (eq ▸ hP)
 

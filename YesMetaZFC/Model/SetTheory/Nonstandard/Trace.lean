@@ -46,7 +46,7 @@ theorem ns_trace_m (hM : Theory.Models M theory) {a d : Carrier M} :
     fun ⟨k, h⟩ => hn k ((PureStandardCut.std_num_iff_m hM k).mp h)
   have hbefore (k : Nat) : mem N (numeral N k) d :=
     ns_above_l K hω hd hnonstandard ⟨k, (PureStandardCut.std_num_iff_m hM k).mpr rfl⟩
-  obtain ⟨_, f, t⟩ := specification (PureZFCModels.models hM) .addition hd ha
+  obtain_dep ⟨_, f, t⟩ := specification (PureZFCModels.models hM) .addition hd ha
   have ht : Iteration N d a (suc N) f (sum N d a) := t
   have hvalue (k : Nat) : value N f (numeral N k) = Nat.repeat (suc N) k a := by
     induction k with
@@ -81,12 +81,12 @@ theorem ns_proof_trace_m :
   obtain ⟨M, h⟩ := exists_model_not_con_m
   obtain ⟨hc, hM⟩ := Theory.models_insert.mp h
   have hn : ¬ ¬ (provable_m (.falsum : Sentence ℒ)).TrueIn M := hc
-  obtain ⟨p, hpω, hpCode, hpNonstandard⟩ :=
+  obtain_dep ⟨p, hpω, hpCode, hpNonstandard⟩ :=
     nonstandard_proof_m hM (φ := .falsum) zfc_consistent (Classical.byContradiction hn)
   let N := (E hM).model
   have hN := PureZFCModels.models hM
   have hz : mem N (z N) (w N) := (PureSourceInfinity.omega_closed hN).1
-  obtain ⟨f, ht, hread⟩ := ns_trace_m hM (a := z N) (d := p) hz hpω hpNonstandard
+  obtain_dep ⟨f, ht, hread⟩ := ns_trace_m hM (a := z N) (d := p) hz hpω hpNonstandard
   have hsum : sum N p (z N) = p := at_zero hN .addition (left := p) hpω
   change Iteration N p (z N) (suc N) f (sum N p (z N)) at ht
   rw [hsum] at ht
@@ -94,7 +94,7 @@ theorem ns_proof_trace_m :
     induction k with
     | zero => rfl
     | succ k ih => exact congrArg (suc N) ih
-  refine ⟨M, hM, hc, p, f, hpω, hpCode, ht, ?_⟩
+  refine_pack ⟨M, hM, hc, p, f, hpω, hpCode, ht, ?_⟩
   intro k
   exact ⟨(hread k).1, (hread k).2.1.trans (hnum k)⟩
 

@@ -4,7 +4,7 @@ import YesMetaZFC.Model.Arithmetic.PA.Scott.Language
 namespace YesMetaZFC.Model.Arithmetic.PA.Scott
 open Logic FirstOrder Logic.Arithmetic Logic.Arithmetic.Effective
 set_option autoImplicit false
-local notation "s" => sort_m.num
+local_alias "s" => sort_m.num
 
 mutual
 private theorem term_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {u : sort_m} (t : Term (lang Nat) Γ Δ u),
@@ -46,10 +46,10 @@ theorem formula_bound {Γ Δ : SortContext (lang Nat)} (p : Formula (lang Nat) �
 
 variable {M : Structure.{0,0,0,0} (lang Nat)}
 
-def named_d (M : Structure.{0,0,0,0} (lang Nat)) : ∀ t, M.Carrier t → Prop
+noncomputable def named_d (M : Structure.{0,0,0,0} (lang Nat)) : ∀ t, M.Carrier t → Prop
   | .num, a => ∃ i, const_val M i = a
 
-abbrev witnesses_d (M : Structure.{0,0,0,0} (lang Nat)) :=
+noncomputable abbrev witnesses_d (M : Structure.{0,0,0,0} (lang Nat)) :=
   ∀ (p : Formula (lang Nat) [s] []), (Formula.existsE s p).TrueIn M →
     ∃ i, p.satisfies ((Env.empty (M := M)).pushBound (const_val M i))
 
@@ -59,22 +59,22 @@ private theorem named_args {l : List sort_m} (xs : Values (fun t => {a // named_
   | nil => exact ⟨.nil,rfl⟩
   | @cons t l a xs h =>
     cases t
-    obtain ⟨i,e⟩ := a.property
-    obtain ⟨ts,g⟩ := h
+    obtain_dep ⟨i,e⟩ := a.property
+    obtain_dep ⟨ts,g⟩ := h
     exact ⟨.cons (const_tm i) ts,by simp only [Arguments.eval,Values.map_cons,const_eval_m,e,g]⟩
 
-def names_l (h : witnesses_d M) : Substructure_m M where
+noncomputable def names_l (h : witnesses_d M) : Substructure_m M where
   carrier := named_d M
   nonempty t := by cases t; exact ⟨const_val M 0,0,rfl⟩
   closed r xs := by
-    obtain ⟨ts,e⟩ := named_args xs
+    obtain_dep ⟨ts,e⟩ := named_args xs
     let t : Term (lang Nat) [] [] s := .app r ts
     let p : Formula (lang Nat) [s] [] := .equal (.bvar .here) (t.weakenBound s)
     have test (x : M.Carrier s) : p.satisfies (Env.empty.pushBound x) ↔ x = t.eval Env.empty := by
       change x = (t.weakenBound s).eval (Env.empty.pushBound x) ↔ _
       rw [Term.eval_weakenBound]
     have hp : (Formula.existsE s p).TrueIn M := ⟨_,(test _).mpr rfl⟩
-    obtain ⟨i,hi⟩ := h p hp
+    obtain_dep ⟨i,hi⟩ := h p hp
     refine ⟨i,?_⟩
     change const_val M i = M.funcInterp r _
     rw [← e]
@@ -82,7 +82,7 @@ def names_l (h : witnesses_d M) : Substructure_m M where
 
 theorem names_surjective_m (h : witnesses_d M) : Function.Surjective (const_val (names_l h).structure_m) := by
   rintro ⟨a, ha⟩
-  obtain ⟨i, e⟩ := ha
+  obtain_dep ⟨i, e⟩ := ha
   exact ⟨i, Subtype.ext e⟩
 
 theorem names_elem_m (h : witnesses_d M) : (names_l h).Elementary_m := by
@@ -102,7 +102,7 @@ theorem names_elem_m (h : witnesses_d M) : (names_l h).Elementary_m := by
   let p := φ.substitute (τ.liftBound s)
   have e (x : M.Carrier s) : p.satisfies (Env.empty.pushBound x) ↔ φ.satisfies (ρ.pushBound x) := by
     simp only [p,Formula.satisfies_substitute,Env.pullback_liftBound,env]
-  obtain ⟨i,hi⟩ := h p (hw.imp fun x hx => (e x).mpr hx)
+  obtain_dep ⟨i,hi⟩ := h p (hw.imp fun x hx => (e x).mpr hx)
   exact ⟨const_val M i,⟨i,rfl⟩,(e _).mp hi⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Scott

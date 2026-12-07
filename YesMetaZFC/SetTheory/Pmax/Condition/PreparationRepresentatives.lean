@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 set_predicate Co_prepared_representatives_d / co_prepared_representatives_m (κ C) in M using (Extensional M) :=
   ⟪∀ f, fn0_sat_l(κ,C,f) → f ∈ C⟫
 
-abbrev co_prepared_rep_m : Formula 1 2 :=
+noncomputable abbrev co_prepared_rep_m : Formula 1 2 :=
   .conj (co_prepared_representatives_m (.bound 0) (.bound 1))
     (.existsE (.conj (Formula.isOmega .newest) (kh_cover_closed_m .newest (.bound 2))))
 
@@ -29,8 +29,8 @@ private set_predicate Co_rep_force_data_d / co_rep_force_data_m (v:12) in M usin
     Check_d(v[8] ,v[1] ,v[10]) ∧ ng_name_sat_l(v[5] ,v[4] ,v[11]) ∧ v[10] ∈ v[3] ∧ v[11] ∈ v[3]⟫
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大壳中同时力迫正则截面的代表函数与可数传递覆盖闭性。
     两种证书均在规范名称的同一真实值域中取得，有界检验沿传递包含绝对。 -/
@@ -41,7 +41,7 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
     (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
     (qC : M.mem Q.val C) (cs : Check_d M b.val κ s.val) (ct : Ng_name_d M Q.val C t.val) :
     Forces_d _ Q R z co_prepared_rep_m ⟨Fin.cases s (fun _ => t),fun _ => Q⟩ b := by
-  obtain ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
+  obtain_dep ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
   let ρ : Env M 12 := ⟨fun i => [ω,κ,χ,H,C,Q.val,R.val,z.val,b.val,a,s.val,t.val].get i,fun _ => a⟩
   let u : Fin 12 → Term 12 := .bound
   let f : Fin 3 → Term 12 := Fin.cases (.bound 9) (Fin.cases (.bound 10) (fun _ => .bound 11))
@@ -59,10 +59,10 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
     let E := extension_l N ZN (η.bound 5) (η.bound 6) (η.bound 7) G
     let ZE := preserves_zf_l O ZN g
     let J := kp_pair_l (ZF.modelsKP ZE)
-    obtain ⟨hw,wχ,kχ,reg,tr,hC,qC,ha,cs,ct,sH,tH⟩ := (co_rep_force_data_sat_l I' CN.1 η u).mp premise
-    obtain ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
+    obtain_dep ⟨hw,wχ,kχ,reg,tr,hC,qC,ha,cs,ct,sH,tH⟩ := (co_rep_force_data_sat_l I' CN.1 η u).mp premise
+    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
     have get := ng_value_l O ZN g ha (hx 0)
-    obtain ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev
+    obtain_dep ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev
       (ng_value_l O ZN g ct (hx 2))
     have wE := image_omega_l (hEN := ZE.1) e ei ef ZN (internal_foundation_l O ZN g) hw
       (fun A => KP.difference_exists_d (ZF.modelsKP ZE) A (e (η.bound 0)))
@@ -76,7 +76,7 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
     let ζ : Env L 2 := ⟨Fin.cases k (fun _ => C),fun _ => k⟩
     have trY := ng_transitive_l O ZN g tr get
     have kC := ZF.h_ordinal_l J ZE reg'.isLimitOrdinal layer kE
-    obtain ⟨id,ii⟩ := ZF.exists_identityBijection ZE J (ξ.bound 1)
+    obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection ZE J (ξ.bound 1)
     have rep : Formula.satisfies ζ (co_prepared_representatives_m (.bound 0) (.bound 1)) :=
       (co_prepared_representatives_sat_l (rt_model_ext_l ZE.1 trY ny) ζ (.bound 0) (.bound 1)).mpr fun F fn => by
         let env : Env L 3 := ζ.push F
@@ -121,10 +121,10 @@ theorem co_slice_ng_image_l {ω θ H c S : M.Domain} (hw : M.IsOmega ω)
   have named := smem_name_l CM hw lim wθ hH src.1 src.2 Q
   refine ⟨(named t).mp ct.1,fun s p => ⟨?_,?_⟩⟩
   · intro edge
-    obtain ⟨sH,pH⟩ := trans_entry_l tr t.property edge
+    obtain_dep ⟨sH,pH⟩ := trans_entry_l tr t.property edge
     let a : L.Domain := ⟨s,sH⟩
     let b : L.Domain := ⟨p,pH⟩
-    obtain ⟨sC,ns,pQ⟩ := (ct.2 a b).mp ((smem_entry_l I src.1 src.2 tr a b t).mpr edge)
+    obtain_dep ⟨sC,ns,pQ⟩ := (ct.2 a b).mp ((smem_entry_l I src.1 src.2 tr a b t).mpr edge)
     exact ⟨(smem_member_l I src.1 src.2 a C).mp sC,(named a).mp ns,(smem_member_l I src.1 src.2 b Q).mp pQ⟩
   · rintro ⟨sC,ns,pQ⟩
     let a : L.Domain := ⟨s,tr C.val C.property s sC⟩
@@ -155,7 +155,7 @@ theorem co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z' : M.Dom
   intro L E w D wv tD
   let V := smdl_structure_l I (R := S) dst.1.2.1
   have kv := mh_h_kp_l CM hw lim wθ hH dst
-  obtain ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
+  obtain_dep ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
   have eq {x : L.Domain} {u} (h : Rd_entry_d x.val u f) : (j x).val = u :=
     map.1.1.1.2 _ _ _ (graph x) h
   have hq := eq qf
@@ -173,7 +173,7 @@ theorem co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z' : M.Dom
   have b'Q := (smem_member_l I dst.1 dst.2 (j b) (j Q)).mp bj
   have bn : (j b).val ≠ (j z).val := fun h => (g.proper b bg).2
     (Pe_d.injective_l kp.1 kv.1 elem (Subtype.ext h))
-  obtain ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) bQ k
+  obtain_dep ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) bQ k
   let ρ : Env L 3 := ⟨fun i => [b,k,s].get i,fun _ => b⟩
   let ψ : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
   have got := (elem ψ (check_m_freeClosed _ _ _ rfl rfl rfl) ρ).mp

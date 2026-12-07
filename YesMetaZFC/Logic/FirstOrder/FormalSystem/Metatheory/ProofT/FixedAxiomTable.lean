@@ -22,7 +22,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-abbrev closed_term := SetTerm [] []
+noncomputable abbrev closed_term := SetTerm [] []
 
 /-- 可被对象 verifier 消费的有限固定公理表。 -/
 structure FixedAxiomTable where
@@ -33,19 +33,19 @@ namespace FixedAxiomTable
 /-! ## 直接序列生产 -/
 
 /-- 固定表中的公式码列；表项类型已经保证每项是闭内在项。 -/
-def formula_elements (A : FixedAxiomTable) : List closed_term :=
+noncomputable def formula_elements (A : FixedAxiomTable) : List closed_term :=
   A.rows.map Prod.snd
 
 /-- 固定表中的理论证书码列；内层 payload 是行证书 numeral。 -/
-def certificate_elements (A : FixedAxiomTable) : List closed_term :=
+noncomputable def certificate_elements (A : FixedAxiomTable) : List closed_term :=
   A.rows.map (fun row => theory_certificate_code (numₘ(row.1)))
 
 /-- 固定表公式码列的标准有限图。 -/
-def formula_sequence (A : FixedAxiomTable) : closed_term :=
+noncomputable def formula_sequence (A : FixedAxiomTable) : closed_term :=
   standard_sequence A.formula_elements
 
 /-- 固定表完整理论证书码列的标准有限图。 -/
-def certificate_sequence (A : FixedAxiomTable) : closed_term :=
+noncomputable def certificate_sequence (A : FixedAxiomTable) : closed_term :=
   standard_sequence A.certificate_elements
 
 @[simp] theorem formula_elements_length (A : FixedAxiomTable) :
@@ -57,7 +57,7 @@ def certificate_sequence (A : FixedAxiomTable) : closed_term :=
   simp [certificate_elements]
 
 /-- 将闭表项提升到任意内在上下文。 -/
-def row_term {bound free : SetContext} (term : closed_term) :
+noncomputable def row_term {bound free : SetContext} (term : closed_term) :
     SetTerm bound free :=
   Term.embedClosed bound free term
 
@@ -76,7 +76,7 @@ def row_term {bound free : SetContext} (term : closed_term) :
     term
 
 /-- 固定表行编译为内在二元分支，公式和证书槽位由上下文索引固定。 -/
-def row_branch (row : Nat × closed_term) : IntrinsicSchema.BinaryBranch where
+noncomputable def row_branch (row : Nat × closed_term) : IntrinsicSchema.BinaryBranch where
   tag := row.1
   condition := fun formula certificate =>
     ((certificate ≐ₘ numₘ(row.1)) ∧ₘ
@@ -88,28 +88,28 @@ def row_branch (row : Nat × closed_term) : IntrinsicSchema.BinaryBranch where
       (Formula.IsDelta0.equal formula (row_term row.2))
 
 /-- 固定表的逐项有限析取。 -/
-def condition_rows {bound free : SetContext}
+noncomputable def condition_rows {bound free : SetContext}
     (rows : List (Nat × closed_term))
     (formula certificate : SetTerm bound free) : SetFormula bound free :=
   IntrinsicSchema.binary_condition_list
     (rows.map row_branch) formula certificate
 
 /-- 一张固定公理表的对象 verifier 条件。 -/
-def condition {bound free : SetContext}
+noncomputable def condition {bound free : SetContext}
     (A : FixedAxiomTable)
     (formula certificate : SetTerm bound free) : SetFormula bound free :=
   condition_rows A.rows formula certificate
 
 /-- 空固定表。 -/
-def empty : FixedAxiomTable where
+noncomputable def empty : FixedAxiomTable where
   rows := []
 
 /-- 单条固定公理。 -/
-def singleton (certificate : Nat) (formula : closed_term) : FixedAxiomTable where
+noncomputable def singleton (certificate : Nat) (formula : closed_term) : FixedAxiomTable where
   rows := [(certificate, formula)]
 
 /-- 有限扩张通过追加表实现。 -/
-def append (A B : FixedAxiomTable) : FixedAxiomTable where
+noncomputable def append (A B : FixedAxiomTable) : FixedAxiomTable where
   rows := A.rows ++ B.rows
 
 @[simp] theorem condition_rows_nil
@@ -186,17 +186,17 @@ theorem condition_neg
 
 /-! ## 模板化证明图 -/
 
-abbrev condition_template_free : SetContext :=
+noncomputable abbrev condition_template_free : SetContext :=
   [SetSort.set, SetSort.set]
 
 /-- 固定表条件的内在二元模板。 -/
-def condition_template (A : FixedAxiomTable) : FormulaTemplate.Binary where
+noncomputable def condition_template (A : FixedAxiomTable) : FormulaTemplate.Binary where
   body := A.condition
     (.fvar .here : SetOpenTerm condition_template_free)
     (.fvar (.there .here) : SetOpenTerm condition_template_free)
 
 /-- 固定公理表直接给出一个 `Delta0` proof graph。 -/
-def proof_graph (A : FixedAxiomTable) : Delta0ProofGraph where
+noncomputable def proof_graph (A : FixedAxiomTable) : Delta0ProofGraph where
   condition := A.condition_template
   delta0 := by
     intro bound free formula certificate

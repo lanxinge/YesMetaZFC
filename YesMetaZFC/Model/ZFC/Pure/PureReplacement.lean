@@ -16,7 +16,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Proje
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Project.BinarySchema parameters.length where
   code := Project.FromFirstOrder.translate (b := []) (f := setSort :: setSort :: parameters)
     (d := parameters.length + 2) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
@@ -38,7 +38,7 @@ theorem mapping_exists (hℳ : Theory.Models ℳ theory) {parameters : SortConte
     (hTarget : ∀ input, membership ℳ input source → ∀ output, body.satisfies (templateEnv (.cons output (.cons input args))) → membership ℳ output target) :
     ∃ function, PureMappingDefinitions.IsMapping ℳ function source target ∧ ∀ input output,
       PureKuratowski.PairMember ℳ input output function ↔ membership ℳ input source ∧ body.satisfies (templateEnv (.cons output (.cons input args))) := by
-  obtain ⟨function,hFunction,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
+  obtain_dep ⟨function,hFunction,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (schema body) (parameterEnv args source)
     (fun input hInput => by
       obtain ⟨output,hOutput⟩ := hTotal input hInput

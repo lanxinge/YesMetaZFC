@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Language
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 仅含有限坐标的集合论模式 -/
 namespace YesMetaZFC.SetTheory.Definitional
@@ -25,8 +26,8 @@ theorem slots_at {c d} (t : TermVector c d) (h : t.FreeClosed) (i : Fin c) :
   exact bound_index _ _
 
 private theorem termVector_ext {c d} {a b : TermVector c d} (e : ∀ i, a.get i = b.get i) : a = b := by
-  obtain ⟨a, ha⟩ := a
-  obtain ⟨b, hb⟩ := b
+  obtain_dep ⟨a, ha⟩ := a
+  obtain_dep ⟨b, hb⟩ := b
   apply (TermVector.mk.injEq ..).mpr
   exact Array.ext (ha.trans hb.symm) (fun i hi _ => e ⟨i, ha ▸ hi⟩)
 

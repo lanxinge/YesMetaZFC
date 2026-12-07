@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Definitional.Project
 universe u
 variable (M : Structure.{u})
 
-def pred_m {k n} (φ : UnarySchema k) (e : Fin k → Term n) (p : Term n) : Formula 1 n :=
+noncomputable def pred_m {k n} (φ : UnarySchema k) (e : Fin k → Term n) (p : Term n) : Formula 1 n :=
   φ.code.erase.bind (Fin.cases p e)
 
 @[simp] theorem pred_m_freeClosed {k n} (φ : UnarySchema k) (e : Fin k → Term n) (p : Term n)
@@ -34,7 +34,7 @@ theorem pred_sat_l {k n} (φ : UnarySchema k) (ρ : Env M n) (e : Fin k → Term
 section
 variable {M}
 
-def binary_pred_m {k n} (φ : BinarySchema k) (e : Fin k → Term n) (a b : Term n) : Formula 1 n :=
+noncomputable def binary_pred_m {k n} (φ : BinarySchema k) (e : Fin k → Term n) (a b : Term n) : Formula 1 n :=
   pred_m ({ code := φ.code } : UnarySchema (k + 1)) (Fin.cases a e) b
 
 @[simp] theorem binary_pred_closed_l {k n} (φ : BinarySchema k) (e : Fin k → Term n) (a b : Term n)

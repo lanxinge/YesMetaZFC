@@ -12,15 +12,15 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {κ U : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-local notation "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
-local notation "NZ" => ZFC.models_zf_l (nu_models_zfc_l hZFC hU)
-local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_models_zfc_l hZFC hU)))
+local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
+local_alias "NZ" => ZFC.models_zf_l (nu_models_zfc_l hZFC hU)
+local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_models_zfc_l hZFC hU)))
 
 /-- 副本的全前驱方程，特别允许源对象为 Vκ 的任意子集。 -/
-def Nu_copy_d (A : M.Domain) (q : (N).Domain) : Prop := ∀ v,
+noncomputable def Nu_copy_d (A : M.Domain) (q : (N).Domain) : Prop := ∀ v,
   (N).mem v q ↔ ∃ x, M.mem x A ∧ Nu_image_d I hU.1 x v
 
 theorem Nu_copy_d.unique_l {A : M.Domain} {q r : (N).Domain}
@@ -31,11 +31,11 @@ theorem Nu_copy_d.source_unique_l {A B : M.Domain} {q : (N).Domain}
     (h : Nu_copy_d hZFC hU A q) (k : Nu_copy_d hZFC hU B q) : A = B := by
   apply Z.1.eq_of_same_members A B
   intro x
-  obtain ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
+  obtain_dep ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
   have read {C : M.Domain} (copy : Nu_copy_d hZFC hU C q) : (N).mem v q ↔ M.mem x C := by
     constructor
     · intro hv
-      obtain ⟨y, hy, jy⟩ := (copy v).mp hv
+      obtain_dep ⟨y, hy, jy⟩ := (copy v).mp hv
       exact (nu_image_eq_l I hU.1 hU.2.1 jy image).mp rfl ▸ hy
     · exact fun hx => (copy v).mpr ⟨x, hx, image⟩
   exact (read h).symm.trans (read k)
@@ -45,11 +45,11 @@ theorem Nu_copy_d.subset_l {A B : M.Domain} {q r : (N).Domain}
     (N).MemberSubset q r ↔ M.MemberSubset A B := by
   constructor
   · intro sub x hx
-    obtain ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
-    obtain ⟨y, hy, image'⟩ := (k v).mp (sub v ((h v).mpr ⟨x, hx, image⟩))
+    obtain_dep ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
+    obtain_dep ⟨y, hy, image'⟩ := (k v).mp (sub v ((h v).mpr ⟨x, hx, image⟩))
     exact (nu_image_eq_l I hU.1 hU.2.1 image' image).mp rfl ▸ hy
   · intro sub v hv
-    obtain ⟨x, hx, image⟩ := (h v).mp hv
+    obtain_dep ⟨x, hx, image⟩ := (h v).mp hv
     exact (k v).mpr ⟨x, sub x hx, image⟩
 
 /-- 每个实际代表都有真实的地面子集迹；只用分离与常值原子比较。 -/
@@ -60,7 +60,7 @@ theorem nu_trace_l (X : M.Domain) (q : (N).Domain) : ∃ A, M.MemberSubset A X �
     code := closedₛ Formula.existsMem (.bound 2) (Formula.forallMem .newest
       (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem (.bound 3) .newest)))) }
   let ρ : Env M 2 := ⟨Fin.cases f.graph (fun _ => U), fun _ => X⟩
-  obtain ⟨A, sep⟩ := ZF.separation_exists_d Z φ ρ X
+  obtain_dep ⟨A, sep⟩ := ZF.separation_exists_d Z φ ρ X
   have read x : M.mem x A ↔ M.mem x X ∧ ∃ E, M.mem E U ∧ ∀ ξ, M.mem ξ E →
       ∃ y, Rd_entry_d ξ y f.graph ∧ M.mem x y := by
     simpa only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
@@ -72,10 +72,10 @@ theorem nu_trace_l (X : M.Domain) (q : (N).Domain) : ∃ A, M.MemberSubset A X �
   constructor
   · rintro ⟨E, hE, point⟩
     refine (read x).mpr ⟨hx, E, hE, fun ξ hξ => ?_⟩
-    obtain ⟨z, y, hz, hy, hzy⟩ := point ξ hξ
+    obtain_dep ⟨z, y, hz, hy, hzy⟩ := point ξ hξ
     exact ⟨y, hy, c.function.2 ξ z x hz (hc ξ (hU.1.1 E hE ξ hξ)) ▸ hzy⟩
   · intro h
-    obtain ⟨_, E, hE, point⟩ := (read x).mp h
+    obtain_dep ⟨_, E, hE, point⟩ := (read x).mp h
     exact ⟨E, hE, fun ξ hξ => (point ξ hξ).elim fun y hy =>
       ⟨x, y, hc ξ (hU.1.1 E hE ξ hξ), hy.1, hy.2⟩⟩
 
@@ -89,18 +89,18 @@ theorem nu_rank_subset_copy_l {A : M.Domain} (sub : M.MemberSubset A V) :
     ∃ q : (N).Domain, Nu_copy_d hZFC hU A q := by
   have measurable : Measurable_d I κ :=
     ⟨ed_cardinal_l I Z hκ hU hn complete, ω, U, hω, hωκ, hU, hn, complete⟩
-  obtain ⟨b, hb⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωκ
+  obtain_dep ⟨b, hb⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωκ
     (measurable.regular_l I Z) (measurable.strong_limit_l I hZFC) rank
-  obtain ⟨e, he⟩ := ZF.exists_inverseBijection Z I hb
+  obtain_dep ⟨e, he⟩ := ZF.exists_inverseBijection Z I hb
   exact nu_seed_exists_l Z hκ hU hn complete normal he.1 sub
 
 /-- Vκ 的种子已经传递，因为每个低秩常值像均无额外前驱。 -/
 theorem nu_rank_transitive_copy_l : ∃ B : (N).Domain,
     Nu_copy_d hZFC hU V B ∧ (N).TransitiveSet B := by
-  obtain ⟨B, copy⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank (fun _ h => h)
+  obtain_dep ⟨B, copy⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank (fun _ h => h)
   refine ⟨B, copy, fun q hq r hr => ?_⟩
-  obtain ⟨x, hx, image⟩ := (copy q).mp hq
-  obtain ⟨y, hy, jy⟩ := (nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image r).mp hr
+  obtain_dep ⟨x, hx, image⟩ := (copy q).mp hq
+  obtain_dep ⟨y, hy, jy⟩ := (nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image r).mp hr
   exact (copy r).mpr ⟨y, v_transitive_l I rank x hx y hy, jy⟩
 
 /-- 真实双向幂集覆盖，并非仅地面子集向超幂的单向包含。 -/
@@ -109,23 +109,23 @@ theorem nu_rank_power_l : ∃ P B Q, M.IsPowerSetOf P V ∧ Nu_copy_d hZFC hU V 
     (∀ A, M.mem A P → ∃ q, (N).mem q Q ∧ Nu_copy_d hZFC hU A q) ∧
     (∀ q, (N).mem q Q → ∃ A, M.mem A P ∧ Nu_copy_d hZFC hU A q) ∧
     (∀ A q, M.mem A P → Nu_copy_d hZFC hU A q → (N).mem q Q) := by
-  obtain ⟨P, power⟩ := ZF.exists_powerSet Z V
-  obtain ⟨B, copy, trans⟩ := nu_rank_transitive_copy_l hZFC hU hω hωκ hκ hn complete normal rank
-  obtain ⟨Q, target⟩ := ZF.exists_powerSet NZ B
+  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet Z V
+  obtain_dep ⟨B, copy, trans⟩ := nu_rank_transitive_copy_l hZFC hU hω hωκ hκ hn complete normal rank
+  obtain_dep ⟨Q, target⟩ := ZF.exists_powerSet NZ B
   have bound {A : M.Domain} {q : (N).Domain} (sub : M.MemberSubset A V)
       (hc : Nu_copy_d hZFC hU A q) : (N).mem q Q := (target q).mpr (fun v hv => by
-    obtain ⟨x, hx, image⟩ := (hc v).mp hv
+    obtain_dep ⟨x, hx, image⟩ := (hc v).mp hv
     exact (copy v).mpr ⟨x, sub x hx, image⟩)
-  refine ⟨P, B, Q, power, copy, trans, target, ?_, ?_, fun A q hA hc => bound ((power A).mp hA) hc⟩
+  refine_pack ⟨P, B, Q, power, copy, trans, target, ?_, ?_, fun A q hA hc => bound ((power A).mp hA) hc⟩
   · intro A hA
-    obtain ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
+    obtain_dep ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
     exact ⟨q, bound ((power A).mp hA) hc, hc⟩
   · intro q hq
-    obtain ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
+    obtain_dep ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
     refine ⟨A, (power A).mpr sub, fun v => ?_⟩
     constructor
     · intro hv
-      obtain ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
+      obtain_dep ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
       exact ⟨x, (read x v hx image).mp hv, image⟩
     · rintro ⟨x, hx, image⟩
       exact (read x v (sub x hx) image).mpr hx
@@ -134,7 +134,7 @@ omit normal in
 /-- 低秩集合的副本等于其常值像；这是两层成员比较的关键识别。 -/
 theorem nu_rank_copy_image_l {x : M.Domain} (hx : M.mem x V) {q : (N).Domain}
     (copy : Nu_copy_d hZFC hU x q) : Nu_image_d I hU.1 x q := by
-  obtain ⟨p, image⟩ := nu_image_total_l I hU.1 Z x
+  obtain_dep ⟨p, image⟩ := nu_image_total_l I hU.1 Z x
   have hc : Nu_copy_d hZFC hU x p := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image
   exact hc.unique_l hZFC hU copy ▸ image
 
@@ -145,7 +145,7 @@ theorem nu_rank_copy_member_l {A C : M.Domain} (sub : M.MemberSubset C V)
     (N).mem q r ↔ M.mem A C := by
   constructor
   · intro h
-    obtain ⟨x, hx, image⟩ := (rc q).mp h
+    obtain_dep ⟨x, hx, image⟩ := (rc q).mp h
     have xc : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank (sub x hx) image
     exact (qa.source_unique_l hZFC hU xc).symm ▸ hx
   · intro h

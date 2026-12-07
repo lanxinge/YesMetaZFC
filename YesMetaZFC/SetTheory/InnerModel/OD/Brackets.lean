@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def ob_s : BinarySchema 0 := { code := closedₛ .existsE (.conj (od_m .newest)
+noncomputable def ob_s : BinarySchema 0 := { code := closedₛ .existsE (.conj (od_m .newest)
   (.conj (Formula.isFunction kpair_convention_l .newest)
     (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) .newest))) }
 
@@ -31,8 +31,8 @@ set_predicate Ob_eval_d / ob_eval_m (q A x) in M using I :=
 
 theorem ob_eval_unique_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) {q A x y}
     (h : Ob_eval_d I q A x) (g : Ob_eval_d I q A y) : x = y := by
-  obtain ⟨F, hf, hF, hx⟩ := h
-  obtain ⟨G, hg, _, hy⟩ := g
+  obtain_dep ⟨F, hf, hF, hx⟩ := h
+  obtain_dep ⟨G, hg, _, hy⟩ := g
   have eq := od_eval_unique_l I hZF hg hf; subst G
   exact hF.2 A x y hx hy
 
@@ -42,7 +42,7 @@ theorem ob_code_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) 
   exact ⟨fun ⟨F, hf, hF, hx⟩ => ((od_code_range_l I hZF).mp hf).elim fun q hq => ⟨q, F, hq, hF, hx⟩,
     fun ⟨q, F, hq, hF, hx⟩ => ⟨F, (od_code_range_l I hZF).mpr ⟨q, hq⟩, hF, hx⟩⟩
 
-def Ob_ext_d (A x : M.Domain) : Prop := ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
+noncomputable def Ob_ext_d (A x : M.Domain) : Prop := ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
   (∀ i, M.IsOrdinal (ρ.bound i)) ∧ ∀ y, φ.denote ρ A y ↔ y = x
 
 theorem ob_source_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)

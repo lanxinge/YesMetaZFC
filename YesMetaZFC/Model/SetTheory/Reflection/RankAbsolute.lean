@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smem_d.rank_iff_l {c U R θ : M.Domain} (source : Smem_d I c U R)
     (rank : V_d I θ U) (limit : M.IsLimitOrdinal θ)
@@ -27,7 +27,7 @@ theorem Smem_d.rank_iff_l {c U R θ : M.Domain} (source : Smem_d I c U R)
       (fun A B ha sub => v_subset_mem_l I rank ha sub)
   · intro low
     have below := ZF.v_ordinal_height_l hZF rank (v_ordinal_l I low) α.property
-    obtain ⟨B,F,hB,hF,history,_⟩ := vr_source_l hZF rank limit below low
+    obtain_dep ⟨B,F,hB,hF,history,_⟩ := vr_source_l hZF rank limit below low
     exact ⟨B,F,hB,hF,fun t _ => history t⟩
 
 end YesMetaZFC.SetTheory.Internal

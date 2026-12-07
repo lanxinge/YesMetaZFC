@@ -20,7 +20,7 @@ theorem rec_not_wkl_m : ¬ wkl_m.TrueIn rec_model_l := by
   have ht := (omega_inf_m (C := RecSet_d) (hC := RecSet_d.nonempty_m) T).mpr KleeneTree.levels_m
   intro h
   obtain ⟨B, hb⟩ := wkl_iff_m.mp h T ht
-  obtain ⟨f, _, hf⟩ := B.property.characteristic_m
+  obtain_dep ⟨f, _, hf⟩ := B.property.characteristic_m
   exact KleeneTree.no_rec_path_m B.property hf
     ((omega_path_m (C := RecSet_d) (hC := RecSet_d.nonempty_m) T B f hf).mp hb)
 

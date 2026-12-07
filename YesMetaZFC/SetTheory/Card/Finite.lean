@@ -36,7 +36,7 @@ theorem erase_sat_l {n} (ρ : Env M n) (a X Y : Term n) :
 theorem erase_set_l (a X : M.Domain) : ∃ Y, ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a := by
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   let φ : UnarySchema 1 := { code := closedₛ .neg (Formula.extensionalEq .newest (.bound 1)) }
-  obtain ⟨Y, hY⟩ := separation_exists_d hZF φ ρ X
+  obtain_dep ⟨Y, hY⟩ := separation_exists_d hZF φ ρ X
   refine ⟨Y, fun x => (hY x).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, φ, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
   rfl
@@ -50,11 +50,11 @@ theorem erase_family_l {A a} (ha : ∀ X, M.mem X A → M.mem a X) : ∃ E,
   have hφ X Y : φ.denote ρ X Y ↔ ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a :=
     readₛ erase_sat_l hZF ((ρ.push X).push Y) (.bound 2) (.bound 1) .newest
   have ht X (_ : M.mem X A) : ∃ Y, φ.denote ρ X Y := by
-    obtain ⟨Y, hY⟩ := erase_set_l hZF a X
+    obtain_dep ⟨Y, hY⟩ := erase_set_l hZF a X
     exact ⟨Y, (hφ X Y).mpr hY⟩
   have hu X (_ : M.mem X A) Y Z (hY : φ.denote ρ X Y) (hZ : φ.denote ρ X Z) : Y = Z :=
     hZF.1.eq_of_same_members Y Z (fun x => ((hφ X Y).mp hY x).trans ((hφ X Z).mp hZ x).symm)
-  obtain ⟨E, hE⟩ := exists_functionalImageOn hZF φ ρ A ht hu
+  obtain_dep ⟨E, hE⟩ := exists_functionalImageOn hZF φ ρ A ht hu
   refine ⟨E, fun Y => (hE Y).trans (exists_congr fun X => and_congr_right fun _ => hφ X Y), ?_⟩
   apply exists_setInjectionFromTo_of_denote hZF I φ ρ ht hu
     (fun X Y hX hY => (hE Y).mpr ⟨X, hX, hY⟩)
@@ -71,8 +71,8 @@ theorem erase_family_l {A a} (ha : ∀ X, M.mem X A → M.mem a X) : ∃ E,
 theorem delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLessOrEqual I X s)
     (ha : M.mem a X) (hY : ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a) : M.CardinalLessOrEqual I Y n := by
   classical
-  obtain ⟨F, hF⟩ := hX
-  obtain ⟨k, hk, hak⟩ := hF.1.2.2 a ha
+  obtain_dep ⟨F, hF⟩ := hX
+  obtain_dep ⟨k, hk, hak⟩ := hF.1.2.2 a ha
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push n).push k
   let φ : BinarySchema 3 := {
     code := closedₛ .disj (.conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 4))
@@ -88,7 +88,7 @@ theorem delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
     ((hs y).mp (hF.1.output_mem_of_pairMember hy)).elim id (fun h => False.elim (hn (hZF.1.eq_of_same_members y n h)))
   apply exists_setInjectionFromTo_of_denote hZF I φ ρ
   · intro x hx
-    obtain ⟨y, _, hxy⟩ := hF.1.2.2 x ((hY x).mp hx).1
+    obtain_dep ⟨y, _, hxy⟩ := hF.1.2.2 x ((hY x).mp hx).1
     by_cases hyn : y = n
     · exact ⟨k, (hφ x k).mpr (Or.inl ⟨hyn ▸ hxy, rfl⟩)⟩
     · exact ⟨y, (hφ x y).mpr (Or.inr ⟨hxy, hyn⟩)⟩
@@ -117,7 +117,7 @@ theorem delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
 theorem insert_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLessOrEqual I X n)
     (hY : ∀ x, M.mem x Y ↔ M.mem x X ∨ x = a) : M.CardinalLessOrEqual I Y s := by
   classical
-  obtain ⟨F, hF⟩ := hX
+  obtain_dep ⟨F, hF⟩ := hX
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push a).push n
   let φ : BinarySchema 3 := {
     code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
@@ -134,7 +134,7 @@ theorem insert_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
   · intro x hx
     by_cases he : x = a
     · exact ⟨n, (hφ x n).mpr (Or.inl ⟨he, rfl⟩)⟩
-    · obtain ⟨y, _, hy⟩ := hF.1.2.2 x (((hY x).mp hx).resolve_right he)
+    · obtain_dep ⟨y, _, hy⟩ := hF.1.2.2 x (((hY x).mp hx).resolve_right he)
       exact ⟨y, (hφ x y).mpr (Or.inr ⟨he, hy⟩)⟩
   · intro x _ y z hy hz
     rcases (hφ x y).mp hy with hy | hy <;> rcases (hφ x z).mp hz with hz | hz
@@ -155,23 +155,23 @@ theorem insert_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
     · exact hF.2 x y v hxv hyv
 
 theorem finite_empty_l {ω E} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x E) : Finite_d I ω E := by
-  obtain ⟨e, _, heω⟩ := hω.1.1
+  obtain_dep ⟨e, _, heω⟩ := hω.1.1
   exact ⟨e, heω, exists_inclusionInjection hZF I (fun x hx => False.elim (he x hx))⟩
 
 theorem finite_insert_l {ω X Y a} (hω : M.IsOmega ω) (hX : Finite_d I ω X)
     (hY : ∀ x, M.mem x Y ↔ M.mem x X ∨ x = a) : Finite_d I ω Y := by
-  obtain ⟨n, hn, hX⟩ := hX
-  obtain ⟨s, hs, hsω⟩ := hω.1.2 n hn
+  obtain_dep ⟨n, hn, hX⟩ := hX
+  obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n hn
   exact ⟨s, hsω, insert_bound_l I hZF hs hX hY⟩
 
 theorem finite_countable_l {ω X} (hω : M.IsOmega ω) (hX : Finite_d I ω X) : M.CardinalLessOrEqual I X ω := by
-  obtain ⟨n, hn, F, hF⟩ := hX
-  obtain ⟨G, hG⟩ := exists_inclusionInjection hZF I (hω.transitive (ZF.modelsKP hZF) n hn)
+  obtain_dep ⟨n, hn, F, hF⟩ := hX
+  obtain_dep ⟨G, hG⟩ := exists_inclusionInjection hZF I (hω.transitive (ZF.modelsKP hZF) n hn)
   exact exists_compositionInjection hZF I hF hG
 
 theorem finite_subset_l {ω X Y} (hX : Finite_d I ω X) (hY : M.MemberSubset Y X) : Finite_d I ω Y := by
-  obtain ⟨n, hn, F, hF⟩ := hX
-  obtain ⟨G, hG⟩ := exists_inclusionInjection hZF I hY
+  obtain_dep ⟨n, hn, F, hF⟩ := hX
+  obtain_dep ⟨G, hG⟩ := exists_inclusionInjection hZF I hY
   exact ⟨n, hn, exists_compositionInjection hZF I hG hF⟩
 
 /-- 对实际公式的有限集合插入归纳，允许模型内部的非标准有限集合。 -/
@@ -192,18 +192,18 @@ theorem finite_ind_l {ω} (hω : M.IsOmega ω) {k} (φ : UnarySchema k) (ρ : En
     rfl
   have hall : ∀ n, M.mem n ω → ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X := by
     apply hω.induction (fun n => ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X)
-    · obtain ⟨D, hD⟩ := separation_exists_d hZF ψ ρ ω
+    · obtain_dep ⟨D, hD⟩ := separation_exists_d hZF ψ ρ ω
       exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => hψ n)⟩
     · intro e h0 X ⟨F, hF⟩
       apply he X
       intro x hx
-      obtain ⟨y, hy, _⟩ := hF.1.2.2 x hx
+      obtain_dep ⟨y, hy, _⟩ := hF.1.2.2 x hx
       exact h0 y hy
     · intro n hn ih s hs X hX
       classical
       by_cases hx : ∃ a, M.mem a X
-      · obtain ⟨a, ha⟩ := hx
-        obtain ⟨Y, hY⟩ := erase_set_l hZF a X
+      · obtain_dep ⟨a, ha⟩ := hx
+        obtain_dep ⟨Y, hY⟩ := erase_set_l hZF a X
         have hYn := delete_bound_l I hZF hs hX ha hY
         apply hi Y a X ⟨n, hn, hYn⟩ (ih Y hYn)
         intro x
@@ -234,7 +234,7 @@ theorem finite_union_l {ω X Y Z} (hω : M.IsOmega ω) (hX : Finite_d I ω X) (h
   · intro A a C _ ih hC
     apply (hφ C).mpr
     intro D hD
-    obtain ⟨T, hT⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A Y
+    obtain_dep ⟨T, hT⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A Y
     apply finite_insert_l I hZF hω ((hφ A).mp ih T hT)
     intro x
     rw [hD x, hC x, hT x]

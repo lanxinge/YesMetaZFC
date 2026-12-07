@@ -19,7 +19,7 @@ private theorem levy_zero_delta_l {p k n} {φ : Formula 1 n} (h : φ.IsLevy p k)
   | existsMem t _ ih => exact .existsMem t (ih hk)
   | forallMem t _ ih => exact .forallMem t (ih hk)
 
-private def levy_dir_d (p : Bool) (A B : Prop) : Prop := if p then A → B else B → A
+private noncomputable def levy_dir_d (p : Bool) (A B : Prop) : Prop := if p then A → B else B → A
 
 private theorem levy1_image_dir_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)

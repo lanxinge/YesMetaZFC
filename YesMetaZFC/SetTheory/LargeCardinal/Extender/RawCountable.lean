@@ -38,19 +38,19 @@ theorem Er_count_repr_d.unique_l {N T Y S k r v E E' A H : M.Domain}
     (fk : M.IsSetFunction I k) (fr : Fn0_d A H r)
     (h : Er_count_repr_d I N T Y S k r v E) (h' : Er_count_repr_d I N T Y S k r v E') : E = E' := by
   have entry {x y q} (h : Rd_entry_d x y q) : M.PairMember I x y q := by
-    obtain ⟨p, pair, hp⟩ := h
+    obtain_dep ⟨p, pair, hp⟩ := h
     let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases x (fun _ => y)), fun _ => p⟩
     exact ⟨p, (I.satisfies_code_iff ρ .newest (.bound 1) (.bound 2)).mp
       ((kpair_sat_l M ext ρ .newest (.bound 1) (.bound 2)).mpr pair), hp⟩
-  obtain ⟨a, d, u, f, b, e, o, D, i, t, y, V, G, p, C, W, g, B, s,
+  obtain_dep ⟨a, d, u, f, b, e, o, D, i, t, y, V, G, p, C, W, g, B, s,
     va, bd, eu, dc, fi, id, rt, ft, kdy, measure, family, model, hg, _, graph, gp, sa, sr⟩ := h
-  obtain ⟨a', d', u', f', b', e', o', D', i', t', y', V', G', p', C', W', g', B', s',
+  obtain_dep ⟨a', d', u', f', b', e', o', D', i', t', y', V', G', p', C', W', g', B', s',
     va', bd', eu', dc', fi', id', rt', _, kdy', measure', family', model', hg', _, graph', gp', sa', sr'⟩ := h'
-  obtain ⟨ea, eb⟩ := kpair_injective_l M va' va
+  obtain_dep ⟨ea, eb⟩ := kpair_injective_l M va' va
   subst a' b'
-  obtain ⟨ed, ee⟩ := kpair_injective_l M bd' bd
+  obtain_dep ⟨ed, ee⟩ := kpair_injective_l M bd' bd
   subst d' e'
-  obtain ⟨eu, ef⟩ := kpair_injective_l M eu' eu
+  obtain_dep ⟨eu, ef⟩ := kpair_injective_l M eu' eu
   subst u' f'
   have eq := ext.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
@@ -87,7 +87,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R : M.Domain}
     (hω : M.IsOmega ω) (cn : M.CardinalLessOrEqual I N ω) (cy : M.CardinalLessOrEqual I Y ω)
@@ -97,12 +97,12 @@ theorem er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R : M.Dom
     (limit : Di_limit_d A p V W r H R) : M.CardinalLessOrEqual I H ω := by
   have small {B D} (sub : M.MemberSubset B D) (cd : M.CardinalLessOrEqual I D ω) :
       M.CardinalLessOrEqual I B ω := by
-    obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I sub
-    obtain ⟨g, hg⟩ := cd
+    obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I sub
+    obtain_dep ⟨g, hg⟩ := cd
     exact ZF.exists_compositionInjection hZF I hf hg
-  obtain ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
+  obtain_dep ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
-    obtain ⟨n, hn, fa, _⟩ := (h.indices a).mp ha
+    obtain_dep ⟨n, hn, fa, _⟩ := (h.indices a).mp ha
     exact (ps a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fa⟩) cp
   obtain ⟨H₂, prod₂⟩ := ZF.exists_cartesianProduct hZF I N Y
   obtain ⟨H₁, prod₁⟩ := ZF.exists_cartesianProduct hZF I N H₂
@@ -115,38 +115,38 @@ theorem er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R : M.Dom
       (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat v E : φ.denote ρ v E ↔ Er_count_repr_d I N T Y S k r v E := readₛ er_count_repr_sat_l I hZF.1 ..
   let ψ : UnarySchema 6 := { code := .existsE φ.code }
-  obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF ψ ρ H₀
+  obtain_dep ⟨B, bs⟩ := ZF.separation_exists_d hZF ψ ρ H₀
   have legal v : M.mem v B ↔ M.mem v H₀ ∧ ∃ E, φ.denote ρ v E := by
     simpa only [ψ, schema_eval, Formula.satisfies_exists_iff] using! bs v
   have bound {v E} (he : Er_count_repr_d I N T Y S k r v E) : M.mem E H := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
       _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := he
     exact (limit.projection.bound_l image).2
-  obtain ⟨f, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := H)
+  obtain_dep ⟨f, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := H)
     (fun v hv => ((legal v).mp hv).2)
     (fun v _ E E' he he' => ((sat v E).mp he).unique_l I hZF.1 fk.1 limit.projection ((sat v E').mp he'))
     (fun _ _ _ he => bound ((sat _ _).mp he))
   have onto E (he : M.mem E H) : ∃ v, M.mem v B ∧ Rd_entry_d v E f := by
-    obtain ⟨s, hsE⟩ := (limit.range E).mp he
+    obtain_dep ⟨s, hsE⟩ := (limit.range E).mp he
     have hs := (limit.projection.bound_l hsE).1
-    obtain ⟨a, B₀, pair, atB⟩ := (h.nodes s).mp hs
+    obtain_dep ⟨a, B₀, pair, atB⟩ := (h.nodes s).mp hs
     have ha := (h.projection.bound_l ((h.index s a B₀ pair).mpr hs)).2
-    obtain ⟨o, C, Q, hao, co, hB⟩ := atB
-    obtain ⟨n, m, b, d, u, D, i, t, y, U, G, q, C', Q',
+    obtain_dep ⟨o, C, Q, hao, co, hB⟩ := atB
+    obtain_dep ⟨n, m, b, d, u, D, i, t, y, U, G, q, C', Q',
       _, _, _, _, _, space, value, dc, fi, id, rt, kdy, measure, family, model⟩ := h.components a o hao
-    obtain ⟨ec, eq⟩ := kpair_injective_l M model.code.1 co
+    obtain_dep ⟨ec, eq⟩ := kpair_injective_l M model.code.1 co
     subst C' Q'
-    obtain ⟨g, hgq⟩ := (model.map.range B₀).mp hB
+    obtain_dep ⟨g, hgq⟩ := (model.map.range B₀).mp hB
     have hg := model.map.projection.input_mem_of_pairMember hgq
-    obtain ⟨_, b, fb, gb⟩ := (family g).mp hg
+    obtain_dep ⟨_, b, fb, gb⟩ := (family g).mp hg
     have hd := space.elim fun v _ => v 0
     have hu := (value.bounds_l I).2.1
     have dΓ := fk.input_mem_of_pairMember kdy
     have ft := fn0_of_function_l (ZF.modelsKP hZF) (rt.isSetFunctionFromTo fk
       (fun x hx => down d x dΓ ((dc x).mp hx).1 ((dc x).mp hx).2))
-    obtain ⟨e, pe⟩ := (I).total u b
+    obtain_dep ⟨e, pe⟩ := (I).total u b
     obtain ⟨v₁, p₁⟩ := (I).total d e
-    obtain ⟨v, pv⟩ := (I).total a v₁
+    obtain_dep ⟨v, pv⟩ := (I).total a v₁
     have actual : Er_count_repr_d I N T Y S k r v E :=
       ⟨a, d, u, b, v₁, e, o, D, i, t, y, U, G, q, C, Q, g, B₀, s,
         pv, p₁, pe, dc, fi, id, rt, ft, kdy, measure, family, model, hg, fb, gb, hgq, pair, hsE⟩
@@ -162,16 +162,16 @@ theorem It_active_d.countable_l {ω c X R d Y S b j p H U : M.Domain}
     (hω : M.IsOmega ω) (cn : M.CardinalLessOrEqual I X ω) (cy : M.CardinalLessOrEqual I Y ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (target : Smdl_d I b H U)
     (edge : It_active_d hZF ω c d b j p) : M.CardinalLessOrEqual I H ω := by
-  obtain ⟨κ, ℓ, F, X', R', Y', S', _, mx', my', w, z, Γ, k, L, J, O, Z, A, q, V, W, r, H', U',
+  obtain_dep ⟨κ, ℓ, F, X', R', Y', S', _, mx', my', w, z, Γ, k, L, J, O, Z, A, q, V, W, r, H', U',
     _, _, agree, length, graph, _, limit, target', _, _⟩ := edge
-  obtain ⟨ex, er⟩ := smdl_unique_l I mx' mx
+  obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx' mx
   subst X' R'
-  obtain ⟨ey, es⟩ := smdl_unique_l I my' my
+  obtain_dep ⟨ey, es⟩ := smdl_unique_l I my' my
   subst Y' S'
-  obtain ⟨eh, eu⟩ := smdl_unique_l I target' target
+  obtain_dep ⟨eh, eu⟩ := smdl_unique_l I target' target
   subst H' U'
-  obtain ⟨i, fi⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((length x).mp hx).1)
-  obtain ⟨s, fs⟩ := cn
+  obtain_dep ⟨i, fi⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((length x).mp hx).1)
+  obtain_dep ⟨s, fs⟩ := cn
   exact er_countable_l hZF hω ⟨s, fs⟩ cy (ZF.exists_compositionInjection hZF I fi fs)
     agree.injection.1 agree.downward graph limit
 

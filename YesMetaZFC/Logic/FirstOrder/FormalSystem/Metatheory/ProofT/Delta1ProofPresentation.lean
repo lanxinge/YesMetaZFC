@@ -25,6 +25,7 @@ open QuineEncoding
 set_option autoImplicit false
 
 /-! 证明码检查器与对象证明图的直接表示合同。 -/
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Delta1ProofPresentation
     (Traw Thilbert : SetTheory) where
   graph : Delta0ProofGraph
@@ -56,12 +57,12 @@ namespace Delta1ProofPresentation
 
 variable {Traw Thilbert : SetTheory}
 
-def condition
+noncomputable def condition
     (P : Delta1ProofPresentation Traw Thilbert) :
     FormulaTemplate.Binary :=
   P.graph.condition
 
-def code
+noncomputable def code
     (P : Delta1ProofPresentation Traw Thilbert)
     (proofCode : Nat) (formula : SetSentence) : SetSentence :=
   P.graph.condition

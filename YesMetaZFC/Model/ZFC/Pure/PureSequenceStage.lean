@@ -14,21 +14,21 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 
-def filterFunction (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def filterFunction (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .nonemptyFiniteSequenceSpace => PureSequenceFilters.graph .nonemptyFiniteSequenceSpace
   | .recursiveSequenceSpace => PureSequenceFilters.graph .recursiveSequenceSpace
   | symbol => PureCollectionStage.functionGraph symbol
 
-def filterCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def filterCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .nonemptyFiniteSequenceSpace | .recursiveSequenceSpace => true
   | symbol => PureCollectionStage.functionCovered symbol
 
-def filterInterpretation : Interpretation S ℒ where
+noncomputable def filterInterpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := filterFunction
   relation := PureNaturalRelations.interpretation.relation
@@ -47,11 +47,11 @@ noncomputable def filterExpansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory
 theorem filter_realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (filterExpansion hℳ) :=
   expansion_realizes (filter_functional hℳ)
 
-def omegaSpec : Formula S [] [s,s,s,s] :=
+noncomputable def omegaSpec : Formula S [] [s,s,s,s] :=
   Nonlogical.BasicSetTheory.omega_recursive_sequence_spec (.fvar (.there .here))
     (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar .here)
 
-def omegaGraph : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula filterInterpretation omegaSpec
+noncomputable def omegaGraph : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula filterInterpretation omegaSpec
 
 theorem omega_dependencies_covered :
     formulaCovered filterCovered PureNaturalRelations.relationCovered omegaSpec = true := rfl
@@ -70,17 +70,17 @@ theorem omega_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
     exact (openFormula_correct (filterExpansion hℳ) (filter_realizes hℳ) omegaSpec
       (.cons other (.cons source (.cons seed (.cons recursion .nil))))).mp hOther
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .omegaRecursiveSequence => omegaGraph
   | symbol => filterFunction symbol
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .omegaRecursiveSequence => true
   | symbol => filterCovered symbol
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureNaturalRelations.interpretation.relation

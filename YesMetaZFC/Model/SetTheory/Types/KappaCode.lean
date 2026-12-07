@@ -12,11 +12,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tf_kappa_s : UnarySchema 5 where
+noncomputable def tf_kappa_s : UnarySchema 5 where
   code := closedₛ set[6] ⟪∃ A C, ⌜sv_last_m⌝ₚ(A) ∧ ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 3 : Term 6)⌝ₛ, C) ∧
     ⌜tf_lower_type_m⌝ₚ(⌜(.bound 5 : Term 6)⌝ₛ, C, ⌜(.bound 4 : Term 6)⌝ₛ,
       ⌜(.bound 2 : Term 6)⌝ₛ, A, ⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫
-def tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
+noncomputable def tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
   pred_m tf_kappa_s (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω))))) t
 @[simp] theorem tf_kappa_closed_l {d} (ω κ δ n h t : Term d)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hd : δ.freeSupport = [])
@@ -27,10 +27,10 @@ def tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
 variable (hZF : M.Models ZF) {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
   (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) ν X) (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) μ Y)
   (hs : M.SuccessorOf μ ν) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "N₀" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l Q hZF hω hW hωY
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "N₀" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 
 include hω hV hW hs in
 private theorem tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R s : M.Domain}
@@ -92,8 +92,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 private theorem st_kappa_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (hw : M.mem w b) (hv : M.mem v b) (hd : M.mem d b) (he : M.mem e b) (ht : M.mem t b)
@@ -106,11 +106,11 @@ private theorem st_kappa_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega 
       M.PairMember Q w ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
   let φ : Formula 1 6 := tf_kappa_m (.bound 5) (.bound 2) (.bound 4) (.bound 3) .newest (.bound 1)
-  obtain ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
+  obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (tf_kappa_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
     (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w)))))
     (Fin.cases ht (Fin.cases he (Fin.cases hv (Fin.cases hd (fun _ => hw)))))
-  refine ⟨a, m, G, u, form, fun ν μ X Y Z c R c' R' κ δ B U D s f z hV hW hs hZ hδ hωδ hκδ
+  refine_pack ⟨a, m, G, u, form, fun ν μ X Y Z c R c' R' κ δ B U D s f z hV hW hs hZ hδ hωδ hκδ
     hB constants pool lower upper fs point fn orig fw fv fd fe ft => ?_⟩
   have hωY := fn.output_mem_of_pairMember fw
   have sfn := fn0_function_l (ZF.modelsKP hZF) fs
@@ -133,7 +133,7 @@ private theorem st_kappa_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega 
   · rintro ⟨h, hh, same, truth⟩
     exact (atom h (graph h.val hh same)).mp truth
   · intro truth
-    obtain ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
+    obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
@@ -150,19 +150,19 @@ theorem st_kappa_build_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω
       M.IsSetFunctionFromTo Q f ω Y → (∀ i x, M.mem i n → (M.PairMember Q i x s ↔ M.PairMember Q i x f)) →
       M.PairMember Q n ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
-  obtain ⟨v, hv, hvω⟩ := hω.1.2 n hn
-  obtain ⟨d, hd, hdω⟩ := hω.1.2 v hvω
-  obtain ⟨e, he, heω⟩ := hω.1.2 d hdω
-  obtain ⟨t, ht, htω⟩ := hω.1.2 e heω
-  obtain ⟨b, hb, hbω⟩ := hω.1.2 t htω
+  obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 n hn
+  obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 v hvω
+  obtain_dep ⟨e, he, heω⟩ := hω.1.2 d hdω
+  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 e heω
+  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 t htω
   have et := (hω.members_areOrdinals (ZF.modelsKP hZF) t htω).transitive e ht.predecessor_mem
   have de := (hω.members_areOrdinals (ZF.modelsKP hZF) e heω).transitive d he.predecessor_mem
   have vd := (hω.members_areOrdinals (ZF.modelsKP hZF) d hdω).transitive v hd.predecessor_mem
   have tb := (hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive t hb.predecessor_mem
   have nb := tb n (et n (de n (vd n hv.predecessor_mem)))
-  obtain ⟨a, m, G, u, form, read⟩ := st_kappa_slots_l hZF hω hbω nb
+  obtain_dep ⟨a, m, G, u, form, read⟩ := st_kappa_slots_l hZF hω hbω nb
     (tb v (et v (de v hd.predecessor_mem))) (tb d (et d he.predecessor_mem))
     (tb e ht.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
-  exact ⟨v, d, e, t, a, m, G, u, hv, hd, he, ht, form, read⟩
+  exact_pack ⟨v, d, e, t, a, m, G, u, hv, hd, he, ht, form, read⟩
 
 end YesMetaZFC.SetTheory.Internal

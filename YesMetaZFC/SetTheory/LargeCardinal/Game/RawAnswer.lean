@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Internal
 universe u
 
 /-- 给定原生合法输入产生的实际落子、十一项追加和完整下一请求。 -/
-def Tg_raw_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable def Tg_raw_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {N R : M.Domain} (nx : ∃ x, M.mem x N)
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
@@ -52,7 +52,7 @@ def Tg_raw_answer_move_d {M : Structure.{u}} (I : kpair_convention_l.Interpretat
           (fun i => (ε.bound i).val.val)
 
 /-- 同一次回答位置及每个原生合法输入的完整后继。 -/
-def Tg_raw_answer_result_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable def Tg_raw_answer_result_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {N R : M.Domain} (nx : ∃ x, M.mem x N)
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //
@@ -77,7 +77,7 @@ def Tg_raw_answer_result_d {M : Structure.{u}} (I : kpair_convention_l.Interpret
       Tg_raw_answer_move_d I nx C nc w η Ω z m χ X₀ R₀ γ₀ D₀ C₀ A₀ S₀ p H g s frame θ τ u t q x
 
 variable {M : Structure.{u}} (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N) :
@@ -144,7 +144,7 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have rawOrdinal : Rr_truth_d I N R (KP.ord0_m .newest) (fun _ : Fin 1 => χ.val) :=
     (rr_truth_native_l I nx (KP.ord0_m .newest) (by simp -implicitDefEqProofs) (fun _ : Fin 1 => χ)).mpr
       ((KP.ord0_sat_l hN _ .newest).mpr ordinalχ)
-  obtain ⟨v,t,q,pair,next,endt,trace,advance⟩ :=
+  obtain_dep ⟨v,t,q,pair,next,endt,trace,advance⟩ :=
     tg_answer_advance_l hN fs nc θ issued below request query reply
   have record (h : P.Domain)
       (event : Tg_round_event_d J (θ.bound 4) (θ.bound 1) (θ.bound 2) (θ.bound 19) h (θ.bound 23) v) :
@@ -159,18 +159,18 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
       (keep : N₀.MemberSubset (θ.bound 20).val h.val) :
       Tg_raw_saved_view_d I s.X s.R s.w s.U s.q g N R w C (θ.bound 4).val.val
         (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z m₀ h.val.val := by
-    obtain ⟨a,ia,play⟩ := short
-    exact ⟨o,code,(θ.bound 19).val.val,(θ.bound 23).val.val,τ.val.val,u.val.val,
+    obtain_dep ⟨a,ia,play⟩ := short
+    exact_pack ⟨o,code,(θ.bound 19).val.val,(θ.bound 23).val.val,τ.val.val,u.val.val,
       index.point,label,domain,type,record h event,a,ia,
       play.native_mono_l I nx hN.1 Cn fs.transitive nc J
         (θ.bound 4) (θ.bound 3) (θ.bound 20) h keep⟩
   have keepAnswer : N₀.MemberSubset (θ.bound 20).val t.val := fun a ha =>
     ((fseq_end_sat_l J ext ..).mp endt).subset_l J
       ⟨a,fs.transitive _ (θ.bound 20).property a ha⟩ ha
-  refine ⟨v,t,q,pair,next,endt,record t trace,archive t trace keepAnswer,?_⟩
+  refine_pack ⟨v,t,q,pair,next,endt,record t trace,archive t trace keepAnswer,?_⟩
   dsimp only
   intro x hx
-  obtain ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,
+  obtain_dep ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,
     growth,keep,proper,trace⟩ := advance x hx
   let η₀ : N₀.Domain := ⟨η,context.height⟩
   have rankC := (rr_rank_native_l I nx hN η₀ Cn).mp ((rr_rank_truth_l I).mpr context.rank)
@@ -182,13 +182,13 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have nextBound : N₀.mem χ (ε.bound 24).val := ordinal_down_l hN ordinalχ ordinalε lowerχ growth
   have nextSlice : ∀ x, Rd_entry_d x γ R → Rd_entry_d x (ε.bound 24).val.val R := by
     intro x hx
-    obtain ⟨a,_,_,ax⟩ := (slice.endpoint.2.2 x).mp hx
+    obtain_dep ⟨a,_,_,ax⟩ := (slice.endpoint.2.2 x).mp hx
     exact ordinalε.transitive (θ.bound 24).val growth
       ⟨x,slice.injection.1.output_mem_of_pairMember ax⟩ (lowerγ x hx)
   -- 记录、数字后继与十一项追加都使用本次实际 ε。
-  obtain ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
+  obtain_dep ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
     Cn fs.transitive fs.pair nc ε issued'
-  obtain ⟨m',hm',successor,imageIndex,append⟩ := index.next n'.val
+  obtain_dep ⟨m',hm',successor,imageIndex,append⟩ := index.next n'.val
     ((rt_successor_l fs.transitive nc hN.1 n' (θ.bound 19)).mp succ)
   have imageIndex : M.PairMember I m' (ε.bound 19).val.val z := num.symm ▸ imageIndex
   have sameHead (i : Fin 19) : (ε.bound (i.castAdd 27)).val.val = (θ.bound (i.castAdd 27)).val.val :=
@@ -196,12 +196,12 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have sameω : (ε.bound 0).val.val = w := (sameHead 0).trans hw
   have numbers : Rr_layer_d I Ω N R (ε.bound 0).val.val z :=
     Eq.mpr (congrArg (fun a => Rr_layer_d I Ω N R a z) sameω) index.numbers
-  obtain ⟨m'',future⟩ := tg_round_index_l I hKP index.omega nx hN.1
+  obtain_dep ⟨m'',future⟩ := tg_round_index_l I hKP index.omega nx hN.1
     (ε.bound 0).val (ε.bound 19).val numbers ((numbers.image _).mpr ⟨m',hm',imageIndex⟩)
   have eq := numbers.injection.2 m'' m' (ε.bound 19).val.val future.point imageIndex
   subst m''
   obtain ⟨r₀,code₀⟩ := s.tuple_l hKP
-  obtain ⟨H',seq',entries⟩ := append H seq r₀
+  obtain_dep ⟨H',seq',entries⟩ := append H seq r₀
   have preserve (n a κ y : N₀.Domain)
       (event : Tg_trace_d I N R w C (θ.bound 4).val.val (θ.bound 1).val.val (θ.bound 2).val.val
         n.val (θ.bound 20).val.val a.val κ.val y.val) :=
@@ -210,10 +210,10 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have raised : Tg_raw_archive_views_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p H N R χ.val w C (θ.bound 4).val.val
       (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z (ε.bound 20).val.val := by
     intro k r hr
-    obtain ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,
+    obtain_dep ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,
       v,cv,n,t,κ,u,ix,it,iκ,iu,event,s₀,is₀,play⟩ := old k r hr
     have members := event.elim fun m _ => m
-    exact ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,
+    exact_pack ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,
       v,cv,n,t,κ,u,ix,it,iκ,iu,
       preserve ⟨n,members 5⟩ ⟨t,members 7⟩ ⟨κ,members 8⟩ ⟨u,members 9⟩ event,s₀,is₀,
       play.native_mono_l I nx hN.1 Cn fs.transitive nc J
@@ -226,7 +226,7 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have linked := Tg_raw_archive_links_d.push_l I oldLinks code₀ sourceLink entries
   have requestε : Tg_raw_request_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ.val z m' H' rε.val p frame
       (fun i => (ε.bound i).val.val) := by
-    refine ⟨context,recordε,valuesε,sameω,index.omega,index.numbers,hm',imageIndex,seq',linked,
+    refine_pack ⟨context,recordε,valuesε,sameω,index.omega,index.numbers,hm',imageIndex,seq',linked,
       rootMap,?_,?_,?_,rawOrdinal,nextBound,γ,Vγ,tγ,slice,omegaSlice,nextSlice⟩
     · exact Eq.mpr (congrArg (fun a => Rd_entry_d S₀ a p) (sameHead 7)) treeName
     · exact Eq.mpr (congrArg (fun a => Rd_entry_d A₀ a p) (sameHead 6)) alphabet
@@ -235,7 +235,7 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
         show (ε.bound 2).val.val = (θ.bound 2).val.val from sameHead 2,
         show (ε.bound 3).val.val = (θ.bound 3).val.val from sameHead 3]
       exact updated
-  exact ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,growth,keep,proper,
+  exact_pack ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,growth,keep,proper,
     record (ε.bound 20) trace,archive (ε.bound 20) trace keep,m',H',rε.val,r₀,
     successor,future,code₀,entries,requestε⟩
 

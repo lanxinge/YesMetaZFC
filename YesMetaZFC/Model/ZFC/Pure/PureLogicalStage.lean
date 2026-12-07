@@ -15,18 +15,18 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def codeGraph : Formula ℒ [] [setSort] :=
+noncomputable def codeGraph : Formula ℒ [] [setSort] :=
   .existsE setSort <| .conj (applyTemplate logicalGraph (.cons (.bvar .here) .nil))
     (PureRelationDefinitions.mem (.fvar .here) (.bvar .here))
 
 theorem logical_unique (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
     (hFirst : logicalGraph.satisfies (templateEnv (.cons first .nil)))
     (hSecond : logicalGraph.satisfies (templateEnv (.cons second .nil))) : first = second := by
-  obtain ⟨output,_,hUnique⟩ := logical_functional hℳ
+  obtain_dep ⟨output,_,hUnique⟩ := logical_functional hℳ
   exact (hUnique first hFirst).trans (hUnique second hSecond).symm
 
 theorem code_graph_correct (hℳ : Theory.Models ℳ theory) {output : Carrier ℳ}
@@ -40,20 +40,20 @@ theorem code_graph_correct (hℳ : Theory.Models ℳ theory) {output : Carrier �
   · intro hMember
     exact ⟨output,(applyTemplate_satisfies _ _ _).mpr hOutput,hMember⟩
 
-def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) := match symbol with
+noncomputable def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) := match symbol with
   | .baseLogicalAxiomSet => baseGraph
   | .logicalAxiomSet => logicalGraph
   | symbol => PureAllSchemaStage.interpretation.function symbol
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation symbol := match symbol with
     | .isLogicalAxiomCode => codeGraph
     | symbol => PureAllSchemaStage.interpretation.relation symbol
-def functionCovered : FunctionSymbol → Bool
+noncomputable def functionCovered : FunctionSymbol → Bool
   | .baseLogicalAxiomSet | .logicalAxiomSet => true
   | symbol => PureAllSchemaStage.functionCovered symbol
-def relationCovered : RelationSymbol → Bool
+noncomputable def relationCovered : RelationSymbol → Bool
   | .isLogicalAxiomCode => true
   | symbol => PureAllSchemaStage.relationCovered symbol
 

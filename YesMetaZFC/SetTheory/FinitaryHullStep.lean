@@ -39,14 +39,14 @@ theorem ZF.fc_step_bound_l (hZF : M.Models ZF) {ω κ X S T D K A B} (hω : M.Is
   have hw := ZF.infinite_product_l I hZF hω hκ hT hl hW
   have hWD : M.MemberSubset W D := by
     intro p hp
-    obtain ⟨t, ht, s, hs, hc⟩ := (hW p).mp hp
-    obtain ⟨n, hn, hs⟩ := (hL s).mp hs
+    obtain_dep ⟨t, ht, s, hs, hc⟩ := (hW p).mp hp
+    obtain_dep ⟨n, hn, hs⟩ := (hL s).mp hs
     exact (hD p).mpr ⟨t, ht, s, (hS s).mpr ⟨n, hn, hs.mono_target_l I hA⟩, hc⟩
   obtain ⟨G, hG⟩ := ZF.exists_restriction hZF I K W
   have hg := hG.isSetFunctionFromTo hK hWD
   obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hg.1 hg.2.1
   have hgY : M.IsSetFunctionFromTo I G W Y := ⟨hg.1, hg.2.1, fun p hp => by
-    obtain ⟨x, _, hx⟩ := hg.2.2 p hp
+    obtain_dep ⟨x, _, hx⟩ := hg.2.2 p hp
     exact ⟨x, (hY x).mpr ⟨p, hx⟩, hx⟩⟩
   have hy := ZF.ordinal_image_bound_l I hZF hκ.1.1 hw hgY (fun x hx => by
     obtain ⟨p, hp⟩ := (hY x).mp hx
@@ -58,9 +58,9 @@ theorem ZF.fc_step_bound_l (hZF : M.Models ZF) {ω κ X S T D K A B} (hω : M.Is
     · intro hx
       obtain ⟨p, hp⟩ := (hY x).mp hx
       obtain ⟨hpW, hx⟩ := (hG.2 p x).mp hp
-      obtain ⟨t, ht, s, hs, hc⟩ := (hW p).mp hpW
-      obtain ⟨n, hn, hs⟩ := (hL s).mp hs
-      exact ⟨n, s, t, p, hn, hs, ht, hc, hx⟩
+      obtain_dep ⟨t, ht, s, hs, hc⟩ := (hW p).mp hpW
+      obtain_dep ⟨n, hn, hs⟩ := (hL s).mp hs
+      exact_pack ⟨n, s, t, p, hn, hs, ht, hc, hx⟩
   exact ZF.infinite_union_two_l I hZF hω hκ ha hy (fun x => (hB x).trans (or_congr Iff.rfl (values x)))
 
 /-- 可数规则与可数参数的单步闭包，是一般无限基数界的实例。 -/

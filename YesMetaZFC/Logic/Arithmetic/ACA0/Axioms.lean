@@ -9,13 +9,13 @@ import YesMetaZFC.Logic.FirstOrder.QuantifierFragment
 namespace YesMetaZFC.Logic.Arithmetic.ACA0
 open FirstOrder
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
+local_alias "τ" => Z2.signature_m
 
-def number_sort_m : Z2.sort_m → Bool
+noncomputable def number_sort_m : Z2.sort_m → Bool
   | .num => true
   | .set => false
 
-abbrev arith_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) : Bool := φ.quantifier_sorts_m number_sort_m
+noncomputable abbrev arith_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) : Bool := φ.quantifier_sorts_m number_sort_m
 
 inductive axiom_m : Sentence τ → Prop where
   | number (k : Robinson.base_m) : axiom_m (Z2.number_m k)
@@ -24,7 +24,7 @@ inductive axiom_m : Sentence τ → Prop where
   | comprehension {Δ : SortContext τ} (φ : OpenFormula τ (.num :: Δ)) (h : arith_m φ) :
       axiom_m (Metatheory.Formula.forall_close (Z2.comprehension_m φ))
 
-def theory_m : Theory τ := axiom_m
+noncomputable def theory_m : Theory τ := axiom_m
 
 theorem z2_extends_m : Theory.Extends Z2.theory_m theory_m := by
   intro φ h

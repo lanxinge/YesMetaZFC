@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem Boolean_d.neg_order_l {A R z a b n m : M.Domain} (h : Boolean_d I A R z)
     (ha : M.mem a A) (hb : M.mem b A) (an : Imp_d I A R a z n) (bm : Imp_d I A R b z m) :
     M.PairMember I n m R ↔ M.PairMember I b a R := by
-  obtain ⟨t,ht⟩ := h.meet n b an.1 hb
+  obtain_dep ⟨t,ht⟩ := h.meet n b an.1 hb
   apply (bm.adjoint_l I h.order an.1 ht).trans
   apply Iff.trans (show M.PairMember I t z R ↔ t = z from
     ⟨fun tz => h.order.antisymm t z ht.1 h.bot_mem tz (h.bot_le t ht.1),
@@ -30,8 +30,8 @@ set_predicate Badj_d / badj_m[𝒞] (A R B S F b a) in M using I :=
 theorem Badj_d.unique_l {A R B S F b a c : M.Domain} (O : Order_d I A R)
     (fn : M.IsSetFunctionFromTo I F A B) (h : Badj_d I A R B S F b a)
     (k : Badj_d I A R B S F b c) : a = c := by
-  obtain ⟨x,_,ax⟩ := fn.2.2 a h.2.1
-  obtain ⟨y,_,cy⟩ := fn.2.2 c k.2.1
+  obtain_dep ⟨x,_,ax⟩ := fn.2.2 a h.2.1
+  obtain_dep ⟨y,_,cy⟩ := fn.2.2 c k.2.1
   exact O.antisymm a c h.2.1 k.2.1
     ((h.2.2 c y cy).mp ((k.2.2 c y cy).mpr (O.refl c k.2.1)))
     ((k.2.2 a x ax).mp ((h.2.2 a x ax).mpr (O.refl a h.2.1)))
@@ -51,18 +51,18 @@ theorem Badj_d.sup_l {A R B S F P D E b a : M.Domain}
     (image : ∀ y, M.mem y E ↔ ∃ x, M.mem x D ∧ M.PairMember I x y P)
     (sub : M.MemberSubset D B) (sup : Bsup_d I B S D b) (ba : M.PairMember I b a P) : Bsup_d I A R E a := by
   have h := adj b a ba
-  obtain ⟨t,ht,ha⟩ := fn.2.2 a h.2.1
+  obtain_dep ⟨t,ht,ha⟩ := fn.2.2 a h.2.1
   have bt := (h.2.2 a t ha).mpr (L.refl a h.2.1)
   refine ⟨h.2.1,?_,?_⟩
   · intro y hy
-    obtain ⟨x,hx,xy⟩ := (image y).mp hy
+    obtain_dep ⟨x,hx,xy⟩ := (image y).mp hy
     exact ((adj x y xy).2.2 a t ha).mp (K.trans x b t (sub x hx) sup.1 ht (sup.2.1 x hx) bt)
   · intro c hc upper
-    obtain ⟨v,hv,cv⟩ := fn.2.2 c hc
+    obtain_dep ⟨v,hv,cv⟩ := fn.2.2 c hc
     apply (h.2.2 c v cv).mp
     apply sup.2.2 v hv
     intro x hx
-    obtain ⟨y,_,xy⟩ := projection.2.2 x (sub x hx)
+    obtain_dep ⟨y,_,xy⟩ := projection.2.2 x (sub x hx)
     exact ((adj x y xy).2.2 c v cv).mpr (upper y ((image y).mpr ⟨x,hx,xy⟩))
 
 variable (hZF : M.Models ZF)
@@ -71,30 +71,30 @@ include hZF
 theorem Cbh_d.adjoint_value_l {A R z B S w F b : M.Domain} (h : Cbh_d I A R z B S w F)
     (L : Cba_d I A R z) (K : Boolean_d I B S w) (hb : M.mem b B) :
     ∃ a, Badj_d I A R B S F b a := by
-  obtain ⟨n,bn⟩ := K.imp b w hb K.bot_mem
+  obtain_dep ⟨n,bn⟩ := K.imp b w hb K.bot_mem
   let ρ : Env M 3 := ⟨fun i => [F,S,n].get i,fun _ => F⟩
   let φ : UnarySchema 3 := {
     code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
       (Formula.orderedPairMem 𝒞 .newest (.bound 4) (.bound 3))) }
-  obtain ⟨N,mem⟩ := ZF.separation_exists_d hZF φ ρ A
+  obtain_dep ⟨N,mem⟩ := ZF.separation_exists_d hZF φ ρ A
   have members a : M.mem a N ↔ M.mem a A ∧ ∃ y, M.PairMember I a y F ∧ M.PairMember I y n S := by
     rw [mem]
     simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
   have sub : M.MemberSubset N A := fun a ha => ((members a).mp ha).1
-  obtain ⟨k,sup⟩ := L.sup N sub
-  obtain ⟨v,hv,kv⟩ := h.function.2.2 k sup.1
+  obtain_dep ⟨k,sup⟩ := L.sup N sub
+  obtain_dep ⟨v,hv,kv⟩ := h.function.2.2 k sup.1
   have vn : M.PairMember I v n S := (h.sup N k v sub sup kv).2 n bn.1 (by
     intro a y ha ay
-    obtain ⟨_,t,ht,tn⟩ := (members a).mp ha
+    obtain_dep ⟨_,t,ht,tn⟩ := (members a).mp ha
     exact h.function.1.2 a t y ht ay ▸ tn)
-  obtain ⟨a,ka⟩ := L.imp k z sup.1 L.bot_mem
+  obtain_dep ⟨a,ka⟩ := L.imp k z sup.1 L.bot_mem
   refine ⟨a,hb,ka.1,fun c y cy => ?_⟩
   have hc := h.function.input_mem_of_pairMember cy
-  obtain ⟨d,cd⟩ := L.imp c z hc L.bot_mem
-  obtain ⟨x,hx,dx⟩ := h.function.2.2 d cd.1
-  obtain ⟨c',dc⟩ := L.imp d z cd.1 L.bot_mem
+  obtain_dep ⟨d,cd⟩ := L.imp c z hc L.bot_mem
+  obtain_dep ⟨x,hx,dx⟩ := h.function.2.2 d cd.1
+  obtain_dep ⟨c',dc⟩ := L.imp d z cd.1 L.bot_mem
   have dc : Imp_d I A R d z c := L.double_neg c d c' hc cd dc ▸ dc
   apply (K.neg_order_l I (h.function.output_mem_of_pairMember cy) hb (h.neg c d y x cy dx cd) bn).symm.trans
   apply Iff.trans (show M.PairMember I x n S ↔ M.PairMember I d k R from
@@ -110,7 +110,7 @@ theorem Cbh_d.adjoint_l {A R z B S w F : M.Domain} (h : Cbh_d I A R z B S w F)
   let φ : BinarySchema 5 := {
     code := closedₛ badj_m 𝒞 (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   have sat b a : φ.denote ρ b a ↔ Badj_d I A R B S F b a := readₛ badj_sat_l I ..
-  obtain ⟨P,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := A)
+  obtain_dep ⟨P,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := A)
     (fun b hb => (h.adjoint_value_l I hZF L K hb).imp fun a ha => (sat b a).mpr ha)
     (fun _ _ _ _ ha hc => ((sat _ _).mp ha).unique_l I L.order h.function ((sat _ _).mp hc))
     (fun _ _ _ ha => ((sat _ _).mp ha).2.1)

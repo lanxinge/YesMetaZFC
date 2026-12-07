@@ -57,7 +57,7 @@ theorem specialize_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory) {free
       (numeral_satisfies_m hℳ (bound := []) (free := free) n (env.pushBound _)).mpr rfl, hb⟩
 
 /-- 纯候选在一个标准编码处的纯公式实例；任意尾部参数不变。 -/
-def instance_m {free : SetContext}
+noncomputable def instance_m {free : SetContext}
     (P : OpenFormula ℒ (pureContext_m (SetSort.set :: free))) (n : Nat) :
     OpenFormula ℒ (pureContext_m free) := specialize_m P.abstractFreeTop n
 

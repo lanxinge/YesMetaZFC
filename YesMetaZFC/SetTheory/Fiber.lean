@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 可定义纤维的集合函数
 
@@ -31,7 +32,7 @@ theorem fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
     simp only [schema_eval, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
     rfl
   obtain ⟨P, hP⟩ := exists_powerSet hZF X
-  obtain ⟨f, hf, he⟩ := exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push X)
+  obtain_dep ⟨f, hf, he⟩ := exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push X)
     (source := A) (target := P) (by
       intro i _
       obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X

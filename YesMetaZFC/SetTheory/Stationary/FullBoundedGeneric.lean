@@ -12,8 +12,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m V)
@@ -26,9 +26,9 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   {A q C L U f : E.Domain}
   (quot : Fe_quotient_d (ZFC.models_zf_l hZFC) (G := G) e V A q C L)
   (iso : Wc_iso_d C L U f)
-local notation "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
-local notation "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
-local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
+local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
+local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
+local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
 include hω rank carrier order generic hE inj full quot iso
 
 /-- 任意地面低秩集合上的泛型迹都是 P 的实际元素；不要求它本身由条件组成。 -/
@@ -41,36 +41,36 @@ theorem fe_inacc_bounded_generic_l (above : M.mem ω m) (regular : M.IsRegularCa
   have readD : ∀ a, M.mem a D₀ ↔ M.mem a D ∧ M.mem a P := readD
   have hD₀ := v_subset_mem_l I rank hD (fun a ha => ((readD a).mp ha).1)
   have limit := regular.isLimitOrdinal
-  obtain ⟨α,B₀,hα,rank₀,sub₀⟩ := (ZF.v_unfold_l I Z rank D₀).mp hD₀
-  obtain ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
-  obtain ⟨T,rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
+  obtain_dep ⟨α,B₀,hα,rank₀,sub₀⟩ := (ZF.v_unfold_l I Z rank D₀).mp hD₀
+  obtain_dep ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
+  obtain_dep ⟨T,rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
   have hT := ZF.v_mem_l I Z rankT rank hβ
   have transT := v_transitive_l I rankT
   have hD₀T := (ZF.v_unfold_l I Z rankT D₀).mpr ⟨α,B₀,hαβ,rank₀,sub₀⟩
-  obtain ⟨k,W,hk,hW,rankW,transW,_,_⟩ := ft_rank_model_exists_l hZFC hω rank carrier order generic above regular strong
-  obtain ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ :=
+  obtain_dep ⟨k,W,hk,hW,rankW,transW,_,_⟩ := ft_rank_model_exists_l hZFC hω rank carrier order generic above regular strong
+  obtain_dep ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ :=
     ft_ground_transitive_collapse_l hZFC hω rank carrier order generic above regular strong hk hW hT transT
   have total := (ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transB mc).1
-  obtain ⟨d,hd,copyD⟩ := total D₀ hD₀T
-  obtain ⟨g,subg,readg⟩ := ft_generic_separation_l hZFC hω rank carrier order generic transT hD₀T
+  obtain_dep ⟨d,hd,copyD⟩ := total D₀ hD₀T
+  obtain_dep ⟨g,subg,readg⟩ := ft_generic_separation_l hZFC hω rank carrier order generic transT hD₀T
     (fun a ha => ((readD a).mp ha).2) seed transB mc copyD
   have hgW := v_subset_mem_l NI rankW (transW B hBW d hd) subg
-  obtain ⟨H,hH,gH⟩ := fe_collapse_forward_l hZFC hω above regular strong
+  obtain_dep ⟨H,hH,gH⟩ := fe_collapse_forward_l hZFC hω above regular strong
     rank carrier order generic quot iso hW hgW
   have identity := fe_ground_copy_identity_l hZFC hω rank carrier order generic above regular strong hE e inj full quot iso
     hT transT hW seed hsW hBW hFW transB mc
   refine ⟨H,hH,fun y => ?_⟩
   constructor
   · intro hy
-    obtain ⟨p,pg,py⟩ := (gH.predecessors_l Z order generic quot iso carrier hW y).mp hy
-    obtain ⟨a,ha,hG,copy⟩ := (readg p).mp pg
+    obtain_dep ⟨p,pg,py⟩ := (gH.predecessors_l Z order generic quot iso carrier hW y).mp hy
+    obtain_dep ⟨a,ha,hG,copy⟩ := (readg p).mp pg
     exact ⟨a,((readD a).mp ha).1,hG,(identity a p y (transT D₀ hD₀T a ha) copy py).symm⟩
   · rintro ⟨a,ha,hG,rfl⟩
     have ha₀ := (readD a).mpr ⟨ha,(generic.proper a hG).1⟩
     have haT := transT D₀ hD₀T a ha₀
-    obtain ⟨p,_,copy⟩ := total a haT
+    obtain_dep ⟨p,_,copy⟩ := total a haT
     have pg := (readg p).mpr ⟨a,ha₀,hG,copy⟩
-    obtain ⟨y,_,py⟩ := fe_collapse_forward_l hZFC hω above regular strong
+    obtain_dep ⟨y,_,py⟩ := fe_collapse_forward_l hZFC hω above regular strong
       rank carrier order generic quot iso hW (transW g hgW p pg)
     have eq := identity a p y haT copy py
     exact eq ▸ (py.member_l Z order generic quot iso gH).mp pg

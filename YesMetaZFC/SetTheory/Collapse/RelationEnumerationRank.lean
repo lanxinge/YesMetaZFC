@@ -46,7 +46,7 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
     induction k using memwf.induction with
     | h k ih =>
       by_cases q : ∃ v, M.mem v k ∧ p v
-      · obtain ⟨v,vk,hv⟩ := q
+      · obtain_dep ⟨v,vk,hv⟩ := q
         exact ih v vk hv
       · exact ⟨k,h,fun v vk hv => q ⟨v,vk,hv⟩⟩
   let I := kpair_interpretation_l M ext pair
@@ -59,17 +59,17 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
     let η : Env M 3 := ⟨fun j => [C,F,i].get j,fun _ => d⟩
     let ψ : UnarySchema 3 := {code := closedₛ wre_live_m (.bound 1) (.bound 2) (.bound 3) .newest}
     have rd x : ψ.denote η x ↔ Wre_live_d C F i x := readₛ wre_live_sat_l ext (η.push x) ..
-    obtain ⟨Y,hY⟩ := sep ψ η C
+    obtain_dep ⟨Y,hY⟩ := sep ψ η C
     exact ⟨Y,fun x => ((hY x).trans (and_congr_right fun _ => rd x)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩⟩
   have total F i : ∃ x, M.mem x A ∧ φ.denote (ρ.push F) i x := by
     by_cases h : ∃ x, Wre_live_d C F i x
-    · obtain ⟨Y,hY⟩ := live F i
-      obtain ⟨x,hx,m⟩ := well Y (fun x hx => ((hY x).mp hx).1)
+    · obtain_dep ⟨Y,hY⟩ := live F i
+      obtain_dep ⟨x,hx,m⟩ := well Y (fun x hx => ((hY x).mp hx).1)
         (h.imp fun x hx => (hY x).mpr hx)
       have mn : Wre_min_d C R F i x := ⟨(hY x).mp hx,fun y _ hy yl => m y ((hY y).mpr yl) hy⟩
       let good k := M.mem k μ ∧ ∃ y, Rd_entry_d k y L ∧ Wre_min_d C R F i y
-      obtain ⟨k,hk,kx⟩ := onto x mn.1.1
-      obtain ⟨k,⟨hk,y,ky,hm⟩,min⟩ := least good k ⟨hk,x,kx,mn⟩
+      obtain_dep ⟨k,hk,kx⟩ := onto x mn.1.1
+      obtain_dep ⟨k,⟨hk,y,ky,hm⟩,min⟩ := least good k ⟨hk,x,kx,mn⟩
       exact ⟨y,(dom y).mpr (.inl hm.1.1),(sat F i y).mpr (.inl ⟨k,hk,ky,hm,
         fun j jk z jz h => min j jk ⟨mu.transitive k hk j jk,z,jz,h⟩⟩)⟩
     · exact ⟨d,(dom d).mpr (.inr rfl),(sat F i d).mpr (.inr ⟨rfl,fun x _ hx => h ⟨x,hx⟩⟩)⟩
@@ -93,9 +93,9 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
       · rfl
   have wfD : Wf_rel_d ν D := by
     rintro X _ ⟨i,hi⟩
-    obtain ⟨j,hj,hm⟩ := least (fun j => M.mem j X) i hi
+    obtain_dep ⟨j,hj,hm⟩ := least (fun j => M.mem j X) i hi
     exact ⟨j,hj,fun k hk h => hm k ((rel k j).mp h).2.2 hk⟩
-  obtain ⟨F,fn,law⟩ := wf_bounded_recursion_ops_l I
+  obtain_dep ⟨F,fn,law⟩ := wf_bounded_recursion_ops_l I
     (fun i G _ _ _ => total G i) (fun i F G x y h _ _ => unique i F G x y h)
     ext sep union insert prod power wfD
   have step {i x} (e : Rd_entry_d i x F) := (sat F i x).mp (law i x e)
@@ -123,17 +123,17 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_neg_iff,rd_entry0_sat_l ext]
       rfl
-    obtain ⟨Y,hY⟩ := sep ψ η C
-    obtain ⟨i,hi,read⟩ := sl Y (fun y hy => ((hY y).mp hy).1)
-    obtain ⟨y,_,e⟩ := fn.2.2 i hi
+    obtain_dep ⟨Y,hY⟩ := sep ψ η C
+    obtain_dep ⟨i,hi,read⟩ := sl Y (fun y hy => ((hY y).mp hy).1)
+    obtain_dep ⟨y,_,e⟩ := fn.2.2 i hi
     have eq := read y (inC e)
     by_cases k : Rd_entry_d i y K
-    · obtain ⟨j,_,ej,nj⟩ := (rd y).mp ((hY y).mp (eq.mp k)).2
+    · obtain_dep ⟨j,_,ej,nj⟩ := (rd y).mp ((hY y).mp (eq.mp k)).2
       exact nj (same (inC e) e ej ▸ k)
     · exact k (eq.mpr ((hY y).mpr ⟨inC e,(rd y).mpr ⟨i,hi,e,k⟩⟩))
   refine ⟨F,⟨?_,fn.2.2,fun i _ x _ y _ ex ey => fn.1.2 i x y ex ey⟩,all,fun _ _ _ => same,?_⟩
   · intro p hp
-    obtain ⟨i,x,c⟩ := fn.1.1 p hp
+    obtain_dep ⟨i,x,c⟩ := fn.1.1 p hp
     have e : M.PairMember I i x F := ⟨p,c,hp⟩
     exact ⟨i,fn.input_mem_of_pairMember e,x,fn.output_mem_of_pairMember e,c⟩
   · intro i j x y hx hy ex ey xy

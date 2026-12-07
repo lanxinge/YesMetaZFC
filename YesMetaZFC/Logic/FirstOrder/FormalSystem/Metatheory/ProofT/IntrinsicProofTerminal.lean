@@ -24,7 +24,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 终端条件的单结论项模板；顶部 bound 槽保留待替换的结论项。 -/
-def terminal_condition_template
+noncomputable def terminal_condition_template
     {free : SetContext}
     (sequence : SetOpenTerm free) :
     SetFormula [SetSort.set] free :=
@@ -34,7 +34,7 @@ def terminal_condition_template
   body.abstractFreeTop
 
 /-- 终端条件的单序列项模板；顶部 free 槽保留待替换的序列项。 -/
-def terminal_sequence_template
+noncomputable def terminal_sequence_template
     {free : SetContext}
     (conclusion : SetOpenTerm free) :
     SetFormula [SetSort.set] free :=

@@ -1,20 +1,21 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredWoodinTail
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredPayoffClose
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 从原返回秩层经正规尾迭代排除反例 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原目标秩层排除最小坏代码，把同一收益参数和排除句一起送入越界的末模型。 -/
 theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
     (seq : Wd_sequence_d I Ω A) (bound : M.IsSetFunctionFromTo I A Ω κ)
     (meas : Measurable_d I κ) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) : False := by
-  obtain ⟨A',o,K,α,Vα,seq',bound',empty,first,hK,hα,rα,wα,αK⟩ := nm_woodin_tail_l Z hw seq bound
-  obtain ⟨x,U,Y,dY,a,X,T,b,V,W,j,mV,rV,src,cert,tX,
+  obtain_dep ⟨A',o,K,α,Vα,seq',bound',empty,first,hK,hα,rα,wα,αK⟩ := nm_woodin_tail_l Z hw seq bound
+  obtain_dep ⟨x,U,Y,dY,a,X,T,b,V,W,j,mV,rV,src,cert,tX,
     w,A₁,μ,o₁,ξ,p,Q,G,wΩ,px,binary,fn,zero,initial,K',o',empty',first',image,
     T₀,β,V₀,d₀,S₀,P₀,c₀,R₀,π₀,z,test,γ,ℓ,height,limOrd,γℓ,
     y,yi,ey,eyp,seed,finite,data,number,no,i,p₀,F,r,s,v,izero,ip,ps,vr,
@@ -22,11 +23,11 @@ theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
   have eo : o' = o := Z.1.eq_of_same_members o' o (fun t => iff_of_false (empty' t) (empty t))
   have eK := bound'.1.2 o K' K (eo ▸ first') first
   have imageK : Rd_entry_d ξ.val K j := eK ▸ image
-  obtain ⟨H,R₁,R₂,c,N,R,J,σ,A₀,Q₀,G₀,H₀,η,_,_,lim,_,_,ret,rootLeg,
+  obtain_dep ⟨H,R₁,R₂,c,N,R,J,σ,A₀,Q₀,G₀,H₀,η,_,_,lim,_,_,ret,rootLeg,
     _,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,n₂,N₂,D₂,f₂,mN₂,tN₂,high,tail,fix,cert₂,
     w₂,a₂,q₂,g₂,ew₂,ea₂,eq₂,eg₂,prod₂,_,gen₂,same⟩ := finish
   -- 零轮与吸收极限的返回方块给出乘积参数和首个 Woodin 的实际像。
-  obtain ⟨q,root,comm,qa,qq,qg⟩ := rootLeg i p₀ r s v izero ip ps vr
+  obtain_dep ⟨q,root,comm,qa,qq,qg⟩ := rootLeg i p₀ r s v izero ip ps vr
     (ev₁.symm ▸ ev₄.symm ▸ A₁.property) (ev₁.symm ▸ ev₅.symm ▸ Q.property) (ev₁.symm ▸ ev₆.symm ▸ G.property)
   rw [ev₀,ev₁] at root
   rw [ev₃] at comm
@@ -38,9 +39,9 @@ theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
   let old := ZFC.models_zf_l (lim.theory.native_l I Z hw)
   let srcZF := ZFC.models_zf_l (cert.native_l I Z hw)
   let final := ZFC.models_zf_l (cert₂.native_l I Z hw)
-  obtain ⟨e₀,pe₀,row₀⟩ := root.project_l I Z hw src.1 lim.model.1
-  obtain ⟨e,pe,row⟩ := ret.project_l I Z hw lim.model.1 mV.1
-  obtain ⟨f,pf,rf⟩ := tail.project_l I Z hw lim.model.1 mN₂.1
+  obtain_dep ⟨e₀,pe₀,row₀⟩ := root.project_l I Z hw src.1 lim.model.1
+  obtain_dep ⟨e,pe,row⟩ := ret.project_l I Z hw lim.model.1 mV.1
+  obtain_dep ⟨f,pf,rf⟩ := tail.project_l I Z hw lim.model.1 mN₂.1
   have wX : M.mem Ω X := wΩ ▸ w.property
   have ωq := root.omega_l I Z hw tX lim.transitive src lim.model wX
   have ew₀ : (e₀ w).val = Ω := root.1.1.1.2 _ _ _ (row₀ w) (by simpa only [wΩ] using ωq)
@@ -73,7 +74,7 @@ theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
   have eω : (e (e₀ w)).val = Ω := ret.1.1.1.2 _ _ _ (row (e₀ w))
     (by simpa only [ew₀] using ret.omega_l I Z hw lim.transitive (v_transitive_l I rV) lim.model mV lim.inside.1)
   have eξ : (e (e₀ ξ)).val = K := by
-    obtain ⟨t,qt,tK⟩ := (comm.2 ξ.val K).mp imageK
+    obtain_dep ⟨t,qt,tK⟩ := (comm.2 ξ.val K).mp imageK
     have eq := root.1.1.1.2 _ _ _ (row₀ ξ) qt
     exact ret.1.1.1.2 _ _ _ (row (e₀ ξ)) (eq.symm ▸ tK)
   have cv := lim.theory.map_l Z hw mV.1 ret

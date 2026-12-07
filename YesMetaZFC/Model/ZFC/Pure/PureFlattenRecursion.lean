@@ -16,8 +16,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev C (hℳ : Theory.Models ℳ theory) := PureConcatenationStage.expansion hℳ
 noncomputable abbrev join (hℳ : Theory.Models ℳ theory) := PureConcatenationStage.concat hℳ
@@ -32,7 +32,7 @@ theorem union_succ (hℳ : Theory.Models ℳ theory) {input : Carrier ℳ} (hInp
     unionValue hℳ (succ hℳ input) = input :=
   extensionality hℳ _ _ (fun element => (union_value hℳ _ element).trans (PureNaturalDifference.union_successor hℳ hInput element).symm)
 
-def historyCondition : Formula S [] [s,s,s] :=
+noncomputable def historyCondition : Formula S [] [s,s,s] :=
   let output : Term S [] [s,s,s] s := .fvar .here
   let history : Term S [] [s,s,s] s := .fvar (.there .here)
   let family : Term S [] [s,s,s] s := .fvar (.there (.there .here))
@@ -40,11 +40,11 @@ def historyCondition : Formula S [] [s,s,s] :=
   ((domₘ(history) ≐ₘ ∅ₘ) ∧ₘ (output ≐ₘ ∅ₘ)) ∨ₘ
     ((domₘ(history) ≠ₘ ∅ₘ) ∧ₘ (output ≐ₘ ((history ·ₘ index) ⌢ₘ (family ·ₘ index))))
 
-def History (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) : Prop :=
+noncomputable def History (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) : Prop :=
   (domain hℳ history = zero hℳ ∧ output = zero hℳ) ∨
     (domain hℳ history ≠ zero hℳ ∧ output = join hℳ (value hℳ history (unionValue hℳ (domain hℳ history)))
       (value hℳ family (unionValue hℳ (domain hℳ history))))
-def historyPure := openFormula PureConcatenationStage.interpretation historyCondition
+noncomputable def historyPure := openFormula PureConcatenationStage.interpretation historyCondition
 
 theorem history_correct (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) :
     historyPure.satisfies (templateEnv (.cons output (.cons history (.cons family .nil)))) ↔ History hℳ family history output := by
@@ -56,7 +56,7 @@ theorem history_correct (hℳ : Theory.Models ℳ theory) (family history output
   simp only [PureConcatenationStage.domain_eq hℳ,PureConcatenationStage.zero_eq hℳ,PureConcatenationStage.value_eq hℳ]
   rfl
 
-def operator := PureReplacement.schema historyPure
+noncomputable def operator := PureReplacement.schema historyPure
 noncomputable abbrev parameters (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) := PureSeparation.parameterEnv (.cons family .nil) (zero hℳ)
 
 theorem operator_correct (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) :
@@ -85,7 +85,7 @@ theorem sequence_domain (hℳ : Theory.Models ℳ theory) {sequence length : Car
     domain hℳ sequence = length :=
   extensionality hℳ _ _ (fun input => (domain_correct hℳ sequence input).trans (hSequence.2.2 input).symm)
 
-def Accumulates (hℳ : Theory.Models ℳ theory) (family accumulator : Carrier ℳ) : Prop :=
+noncomputable def Accumulates (hℳ : Theory.Models ℳ theory) (family accumulator : Carrier ℳ) : Prop :=
   Finite hℳ accumulator ∧ domain hℳ accumulator = succ hℳ (domain hℳ family) ∧
     value hℳ accumulator (zero hℳ) = zero hℳ ∧
       ∀ index, membership ℳ index (domain hℳ family) →
@@ -94,7 +94,7 @@ def Accumulates (hℳ : Theory.Models ℳ theory) (family accumulator : Carrier 
 /-- 内部递归产生精确长度为族长度后继的累积序列。 -/
 theorem accumulator_exists (hℳ : Theory.Models ℳ theory) {family : Carrier ℳ} (hFamily : Finite hℳ family) :
     ∃ accumulator, Accumulates hℳ family accumulator := by
-  obtain ⟨accumulator,hAccumulator⟩ := _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists (project_modelsZF hℳ)
+  obtain_dep ⟨accumulator,hAccumulator⟩ := _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (parameters hℳ family) operator (operator_functional hℳ family)
     ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ (succ_mem hℳ hFamily.2))
   have hDomain := sequence_domain hℳ hAccumulator.1
@@ -104,7 +104,7 @@ theorem accumulator_exists (hℳ : Theory.Models ℳ theory) {family : Carrier �
     application_member hℳ (mapping_self hℳ hFinite.1) (hDomain.symm ▸ hIndex)
   refine ⟨accumulator,hFinite,hDomain,?_,?_⟩
   · have hZero := zero_mem_successor hℳ hFamily.2
-    obtain ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (zero hℳ) hZero _ (hPair _ hZero)
+    obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (zero hℳ) hZero _ (hPair _ hZero)
     have hRestrictedDomain := sequence_domain hℳ (hAccumulator.1.restriction hZero hRestricted)
     have hHistory := (operator_correct hℳ family restricted _).mp hOutput
     rcases hHistory with ⟨_,hEqual⟩ | ⟨hNe,_⟩
@@ -113,7 +113,7 @@ theorem accumulator_exists (hℳ : Theory.Models ℳ theory) {family : Carrier �
   · intro index hIndex
     have hSucc := successor_mem_successor hℳ hFamily.2 hIndex
     have hIndexOmega := (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hFamily.2 index hIndex
-    obtain ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (succ hℳ index) hSucc _ (hPair _ hSucc)
+    obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (succ hℳ index) hSucc _ (hPair _ hSucc)
     have hRestrictedSequence := hAccumulator.1.restriction hSucc hRestricted
     have hRestrictedDomain := sequence_domain hℳ hRestrictedSequence
     have hNonzero : domain hℳ restricted ≠ zero hℳ := by

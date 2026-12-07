@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def il_height_rules_m (ω A k I J E S z one t : M.Domain) (X : Nat → M.Domain)
+noncomputable def il_height_rules_m (ω A k I J E S z one t : M.Domain) (X : Nat → M.Domain)
     (b : Il_archive_layout M il_height_query_m) (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) :
     List (Af_rule M) :=
   il_height_edge_rule_m ω A (X 23) (X 1) k b.selectTag z b.matchTag b.edgeTag t one ::
@@ -17,7 +17,7 @@ theorem il_archive_extra_layout_l (ext : Extensional M) {ω : M.Domain}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (φ : Nr_formula 23) :
     ∃ (b : Il_archive_layout M φ) (t : M.Domain),
       (b.tags_m ++ [t]).Nodup ∧ ∀ s ∈ (b.tags_m ++ [t]), M.mem s ω := by
-  obtain ⟨dt,rt,r,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord φ 6
+  obtain_dep ⟨dt,rt,r,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord φ 6
   rcases tags with _ | ⟨ρ,_ | ⟨tx,_ | ⟨tm,_ | ⟨tg,_ | ⟨ts,_ | ⟨t,tail⟩⟩⟩⟩⟩⟩ <;>
     simp only [List.length_cons,List.length_nil] at len
   all_goals try omega
@@ -50,34 +50,34 @@ private theorem il_height_value_l (K : M.Models KP) (sep : Sep_schema_d M)
     ∃ (B F : M.Domain) (w : Fin 22 → M.Domain), Wc_iso_d D R B F ∧ Cp0_d E D B H F k ∧
       Il_height_cols_d K w ∧ (∀ i, Rd_entry_d (e i.castSucc.castSucc).val (w i) F) ∧
       ∀ q ∈ fixed, ∀ a, Rd_entry_d q.2.val a k → w q.1 = a := by
-  obtain ⟨n,hn⟩ := data.rank
-  obtain ⟨_,_,g⟩ := hn.read_l K rank
-  obtain ⟨B,F,iso⟩ := wc_iso_exists_l K sep (g.wf_l K) data.extensional
-  obtain ⟨p,_,op⟩ := iso.function.2.1 _ (data.typed (Fin.last 22))
-  obtain ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 _ (data.typed i.castSucc))
+  obtain_dep ⟨n,hn⟩ := data.rank
+  obtain_dep ⟨_,_,g⟩ := hn.read_l K rank
+  obtain_dep ⟨B,F,iso⟩ := wc_iso_exists_l K sep (g.wf_l K) data.extensional
+  obtain_dep ⟨p,_,op⟩ := iso.function.2.1 _ (data.typed (Fin.last 22))
+  obtain_dep ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 _ (data.typed i.castSucc))
   have edge i := (entries i).2
   have vals i x a (ix : Rd_entry_d i x H) (ia : Rd_entry_d i a k) : Rd_entry_d x a F := by
-    obtain ⟨b,_,xb⟩ := iso.function.2.1 x (data.matching.1.bound_l ix).2
+    obtain_dep ⟨b,_,xb⟩ := iso.function.2.1 x (data.matching.1.bound_l ix).2
     exact (data.matching.read_l K sep ref iso i x a b ix ia xb) ▸ xb
   have sub : M.MemberSubset A B := by
     intro a aA
-    obtain ⟨i,iE,ia⟩ := ref.onto a aA
-    obtain ⟨x,_,ix⟩ := data.matching.1.2.1 i iE
+    obtain_dep ⟨i,iE,ia⟩ := ref.onto a aA
+    obtain_dep ⟨x,_,ix⟩ := data.matching.1.2.1 i iE
     exact (iso.function.bound_l (vals i x a ix ia)).2
-  refine ⟨B,F,w,iso,⟨ref.function.mono_target_l sub,?_⟩,
+  refine_pack ⟨B,F,w,iso,⟨ref.function.mono_target_l sub,?_⟩,
     ((il_height_eval_l K data.carrier e iso op edge).mp data.query).2,edge,?_⟩
   · intro i iE
-    obtain ⟨x,xD,ix⟩ := data.matching.1.2.1 i iE
-    obtain ⟨a,aA,ia⟩ := ref.function.2.1 i iE
-    exact ⟨x,xD,a,sub a aA,ix,vals i x a ix ia,ia⟩
+    obtain_dep ⟨x,xD,ix⟩ := data.matching.1.2.1 i iE
+    obtain_dep ⟨a,aA,ia⟩ := ref.function.2.1 i iE
+    exact_pack ⟨x,xD,a,sub a aA,ix,vals i x a ix ia,ia⟩
   · intro q hq a ia
     exact data.matching.read_l K sep ref iso _ _ _ _ (data.slots q hq) ia (edge q.1)
 
-def Il_height_bits_d (ω P J one O f : M.Domain) : Prop :=
+noncomputable def Il_height_bits_d (ω P J one O f : M.Domain) : Prop :=
   ∀ a b, M.mem a ω → M.mem b ω →
     (Rd_entry_d a b O ↔ ∃ i, Ab_address0_d P J a b i ∧ Rd_entry_d i one f)
 
-def Il_height_address_d (P J A k t : M.Domain) : Prop :=
+noncomputable def Il_height_address_d (P J A k t : M.Domain) : Prop :=
   ∀ a b i, Ab_address0_d P J a b i ↔ ∃ p, M.mem p P ∧ KPair_d M p a b ∧ Nr_tag_coord_d A k t p i
 
 /-- 传递锚上的真值编号决定程序的固定参数；两边的每个槽位都由同一实际图命中。 -/
@@ -91,7 +91,7 @@ theorem il_height_fixed_l {E S A k : M.Domain} (ref : Wc_iso_d E S A k)
     refine Classical.axiomOfChoice (r := fun (q : {q // q ∈ want})
       (j : {j : M.Domain // M.mem j E}) => Rd_entry_d j.val q.val.2 k) ?_
     intro q
-    obtain ⟨j,jE,jq⟩ := ref.onto q.val.2 (inside q.val q.property)
+    obtain_dep ⟨j,jE,jq⟩ := ref.onto q.val.2 (inside q.val q.property)
     exact ⟨⟨j,jE⟩,jq⟩
   let fixed := want.attach.map (fun q => (q.val.1,code q))
   refine ⟨fixed,?_,?_⟩
@@ -103,8 +103,8 @@ theorem il_height_fixed_l {E S A k : M.Domain} (ref : Wc_iso_d E S A k)
     exact ⟨p.val.2,p.property,read p⟩
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 一次选齐算术检查的标记与实际禁止词，随后对所有原历史复用。 -/
 theorem il_height_forbidden_l {ω z one A E S k I₀ J₀ L : M.Domain} {X : Nat → M.Domain}
@@ -117,10 +117,10 @@ theorem il_height_forbidden_l {ω z one A E S k I₀ J₀ L : M.Domain} {X : Nat
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
   have space u : M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u :=
     (words u).trans (exists_congr fun _ => and_congr_right fun _ => ⟨fn0_of_function_l K,fn0_function_l K⟩)
-  obtain ⟨b,t,dist,tags⟩ := il_archive_extra_layout_l Z.1 hw ord il_height_query_m
-  obtain ⟨B,spec,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord space
+  obtain_dep ⟨b,t,dist,tags⟩ := il_archive_extra_layout_l Z.1 hw ord il_height_query_m
+  obtain_dep ⟨B,spec,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord space
     (il_height_rules_m ω A k I₀ J₀ E S z one t X b fixed)
-  exact ⟨b,t,B,dist,tags,spec⟩
+  exact_pack ⟨b,t,B,dist,tags,spec⟩
 
 /-- 固定同一程序、原参数和自然数对地址。每条通过检查的枝都回读实际原史及精确序数边，
     有实际数字档案的每个序数边集也可逆向写进一条枝。 -/
@@ -155,7 +155,7 @@ theorem il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
   have ew' : M.mem b.edgeTag ω := tags _ (.tail _ (.head _))
   have key t' q r (ht : t' = b.edgeTag ∨ t' = t) (hq : M.mem q (X 1)) (c : KPair_d M r t' q) :=
     keys 1 d₁ t' q r (ht.elim (· ▸ ew') (· ▸ tw)) hq c
-  obtain ⟨J,funJ,addr⟩ := il_height_address_l K ew ref (fun q r => key t q r (.inr rfl))
+  obtain_dep ⟨J,funJ,addr⟩ := il_height_address_l K ew ref (fun q r => key t q r (.inr rfl))
   have scans := il_archive_scan_l (J := J₀) ext sep pair hw ord zw ow ne words ew ref ωA iw prodA grid.square_l
     grid depth rows keys fixed b tags
   have pass {f} (ff : Fn0_d ω ω f) : Af_avoid_d B f ↔
@@ -168,7 +168,7 @@ theorem il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
       (slot : Rd_entry_d (e 20).val O F) :
       ¬ (il_height_edge_rule_m ω A (X 23) (X 1) k b.selectTag z b.matchTag b.edgeTag t one).reject_d f ↔
         Nr_bits_read_d A k f one (X 1) t O := by
-    obtain ⟨j,p,select,pP,jp,ep⟩ := branch.root
+    obtain_dep ⟨j,p,select,pP,jp,ep⟩ := branch.root
     exact il_height_edge_rule_l ext (I).total grid ref ew ωA (rows 23 d₂₃) (rows 1 d₁) key ff
       select jp pP ep iso slot anchor cp branch.matching branch.edges
   have exactBit {f O} (bits : Nr_bits_read_d A k f one (X 1) t O) (a c : M.Domain)
@@ -177,25 +177,25 @@ theorem il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
     constructor
     · rintro ⟨p,tag,hp⟩
       have pQ := (grid.square_l p).mpr ⟨a,aw,c,cw,tag⟩
-      obtain ⟨i,coord,e⟩ := (bits p pQ).mpr hp
+      obtain_dep ⟨i,coord,e⟩ := (bits p pQ).mpr hp
       exact ⟨i,(addr a c i).mpr ⟨p,pQ,tag,coord⟩,e⟩
     · rintro ⟨i,ai,ei⟩
-      obtain ⟨p,pQ,tag,coord⟩ := (addr a c i).mp ai
+      obtain_dep ⟨p,pQ,tag,coord⟩ := (addr a c i).mp ai
       exact ⟨p,tag,(bits p pQ).mp ⟨i,coord,ei⟩⟩
   refine ⟨J,funJ,addr,?_,?_⟩
   · intro D R H B' F O e data iso cp slot
-    obtain ⟨g,gg,read⟩ := nr_bit_values_l (T := O) ext sep (I).total zw ow ne (grid.witness 1)
+    obtain_dep ⟨g,gg,read⟩ := nr_bit_values_l (T := O) ext sep (I).total zw ow ne (grid.witness 1)
     let col : Nr_column M := ⟨t,X 1,g⟩
-    obtain ⟨f,ff,ok,branch,cols⟩ := scans.1 D R H e data [col] distinct
+    obtain_dep ⟨f,ff,ok,branch,cols⟩ := scans.1 D R H e data [col] distinct
       (by simpa only [List.forall_mem_singleton] using gg)
       (by intro c hc p r hp hr; obtain rfl := List.mem_singleton.mp hc; exact key t p r (.inr rfl) hp hr)
     have bits : Nr_bits_read_d A k f one (X 1) t O :=
       fun p hp => (cols col (.head _) p hp one).trans (read p hp)
     exact ⟨f,ff,(pass ff).mpr ⟨(edgeCheck ff branch iso cp data.matching slot).mpr bits,ok⟩,exactBit bits⟩
   · intro f ff good
-    obtain ⟨check,ok⟩ := (pass ff).mp good
-    obtain ⟨D,R,H,e,data,branch⟩ := scans.2 f ff ok
-    obtain ⟨B',F,w,iso,cp,hist,slots,agree⟩ := il_height_value_l K (ZF.separates_l Z) rank ref data
+    obtain_dep ⟨check,ok⟩ := (pass ff).mp good
+    obtain_dep ⟨D,R,H,e,data,branch⟩ := scans.2 f ff ok
+    obtain_dep ⟨B',F,w,iso,cp,hist,slots,agree⟩ := il_height_value_l K (ZF.separates_l Z) rank ref data
     have bits := (edgeCheck ff branch iso cp data.matching (slots 20)).mp check
     exact ⟨w,hist,agree,exactBit bits⟩
 

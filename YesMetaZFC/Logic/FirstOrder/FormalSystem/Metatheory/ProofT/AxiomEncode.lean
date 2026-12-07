@@ -13,11 +13,11 @@ structure AxiomCodec {T : SetTheory} {presentation : AxiomPresentation T}
 
 namespace AxiomCodec
 
-def singleton (formula : SetSentence) : AxiomCodec (AxiomDecoder.singleton formula) where
+noncomputable def singleton (formula : SetSentence) : AxiomCodec (AxiomDecoder.singleton formula) where
   encode := fun _ => leaf 0
   roundtrip := fun certificate => by cases certificate; rfl
 
-def union {T U : SetTheory} {left : AxiomPresentation T} {right : AxiomPresentation U}
+noncomputable def union {T U : SetTheory} {left : AxiomPresentation T} {right : AxiomPresentation U}
     {decodeLeft : AxiomDecoder left} {decodeRight : AxiomDecoder right}
     (leftCodec : AxiomCodec decodeLeft) (rightCodec : AxiomCodec decodeRight) :
     AxiomCodec (AxiomDecoder.union decodeLeft decodeRight) where
@@ -30,11 +30,11 @@ def union {T U : SetTheory} {left : AxiomPresentation T} {right : AxiomPresentat
     | inl value => exact congrArg (Option.map Sum.inl) (leftCodec.roundtrip value)
     | inr value => exact congrArg (Option.map Sum.inr) (rightCodec.roundtrip value)
 
-def insert (formula : SetSentence) {T : SetTheory} {presentation : AxiomPresentation T}
+noncomputable def insert (formula : SetSentence) {T : SetTheory} {presentation : AxiomPresentation T}
     {decoder : AxiomDecoder presentation} (codec : AxiomCodec decoder) :
     AxiomCodec (AxiomDecoder.insert formula decoder) := union (singleton formula) codec
 
-def indexed {Index : Type} {family : Index → SetTheory}
+noncomputable def indexed {Index : Type} {family : Index → SetTheory}
     {presentations : ∀ index, AxiomPresentation (family index)}
     {decodeIndex : Tree → Option Index} {decoders : ∀ index, AxiomDecoder (presentations index)}
     (encodeIndex : Index → Tree) (indexRoundtrip : ∀ index, decodeIndex (encodeIndex index) = some index)

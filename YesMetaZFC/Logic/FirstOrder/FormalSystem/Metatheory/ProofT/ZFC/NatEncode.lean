@@ -12,7 +12,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 
-def intrinsic_zfc_nat_encode : IntrinsicClosedProofCertificate → Nat :=
+noncomputable def intrinsic_zfc_nat_encode : IntrinsicClosedProofCertificate → Nat :=
   NatEncode.encode intrinsic_zfc_axiom_codec
 
 /-- 每一个结构闭证明都从其自然数编码恢复为同一个证书。 -/

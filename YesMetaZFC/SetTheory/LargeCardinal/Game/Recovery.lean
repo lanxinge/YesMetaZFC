@@ -26,14 +26,14 @@ theorem tg_realize_assemble_l (kernel : Tg_kernel_d M)
     ∃ ν, M.mem ν (ρ.bound 10) ∧ Formula.satisfies
       (⟨fun i => [ρ.bound 16,ρ.bound 18,ρ.bound 24,ρ.bound 29,χ.bound 1,χ.bound 6,W,χ.bound 0,ν].get i,
         ρ.free⟩ : Env M 9) ts_at0_m := by
-  obtain ⟨seed, round⟩ := (tg_round0_sat_l _).mp old
+  obtain_dep ⟨seed, round⟩ := (tg_round0_sat_l _).mp old
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at round
-  obtain ⟨_, _, _, _, rank, code, language, type, _⟩ := round
+  obtain_dep ⟨_, _, _, _, rank, code, language, type, _⟩ := round
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_m, Formula.satisfies_conj_iff] at language
   have newLanguage := ((tg_candidate_parts_l χ).mp candidate).1
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at newLanguage
-  obtain ⟨_, limit, base, constants, _⟩ := newLanguage
+  obtain_dep ⟨_, limit, base, constants, _⟩ := newLanguage
   let ψ : Env M 27 := ⟨fun i => [ρ.bound 16,ρ.bound 24,θ.bound 7,θ.bound 8,ρ.bound 10,ρ.bound 9,ρ.bound 8,
     ρ.bound 7,ρ.bound 29,ρ.bound 18,ρ.bound 13,ρ.bound 12,ρ.bound 11,ρ.bound 15,
     χ.bound 3,χ.bound 1,χ.bound 5,χ.bound 6,W,χ.bound 0,
@@ -78,12 +78,12 @@ theorem tg_realize_assemble_l (kernel : Tg_kernel_d M)
     exact Fin.cases (prior 0) (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
   have raw : Formula.satisfies ψ tc_realize_seed0_m := by
     simp only [tc_realize_seed0_m]
-    exact ⟨seed.1, (Formula.satisfies_bind ψ fp ts_numeric0_m).mpr prog, rank, code, type',
+    exact_pack ⟨seed.1, (Formula.satisfies_bind ψ fp ts_numeric0_m).mpr prog, rank, code, type',
       language.2.1, limit, finite', base, constants, pool',
       (Formula.satisfies_bind ψ fq tg_subtype0_m).mpr sub⟩
   have realized := kernel.realize_seed_l ψ raw
   simp only [tc_realize_result0_m] at realized
-  obtain ⟨ν, bound, realized⟩ := realized
+  obtain_dep ⟨ν, bound, realized⟩ := realized
   refine ⟨ν, bound, ?_⟩
   let f : Fin 9 → Term 28 := fun i => [.bound 1,.bound 10,.bound 2,.bound 9,.bound 16,
     .bound 18,.bound 19,.bound 20,.bound 0].get i
@@ -105,17 +105,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_realized_in_d (ω δ n r m V W u ν C : M.Domain) : Prop :=
+noncomputable def Tg_realized_in_d (ω δ n r m V W u ν C : M.Domain) : Prop :=
   let p : Fin 9 → M.Domain := fun i => [ω, δ, n, r, m, V, W, u, ν].get i
   (∀ i, M.mem (p i) C) ∧ Formula.satisfies ((⟨p, fun _ => ω⟩ : Env M 9).push C)
     (lr_rel_m ts_at0_m .newest (fun i => .bound i.succ))
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω X η C : M.Domain} (nc : Nonempty {a // M.mem a C})
   (ρ : Env (rt_model_l C nc) 54) (χ : Env (rt_model_l C nc) 12)
-local notation "N" => rt_model_l C nc
-local notation "p" => (fun i => Subtype.val (Env.bound ρ i))
+local_alias "N" => rt_model_l C nc
+local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 theorem Tg_context_d.realize_l {μ K R n κ τ m U t u b z : M.Domain} {σ : Fin 7 → M.Domain}
     (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
@@ -134,8 +134,8 @@ theorem Tg_context_d.realize_l {μ K R n κ τ m U t u b z : M.Domain} {σ : Fin
   have actual := rt_omega_l fs.transitive nc hZF.1 w₀ source.omega
   have hw : p 16 = ω := congrArg Subtype.val ((rt_model_ext_l hZF.1 fs.transitive nc).eq_of_same_members
     (ρ.bound 16) w₀ (fun x => ⟨omega.2 w₀ actual.1 x, actual.2 (ρ.bound 16) omega.1 x⟩))
-  obtain ⟨W, pool⟩ := tt_pool_exists_l I hZF source.omega m (χ.bound 6).val
-  obtain ⟨hW, A, E, hA, hE, names, seq, product⟩ := source.pool_rank_l hZF context.member
+  obtain_dep ⟨W, pool⟩ := tt_pool_exists_l I hZF source.omega m (χ.bound 6).val
+  obtain_dep ⟨hW, A, E, hA, hE, names, seq, product⟩ := source.pool_rank_l hZF context.member
     (context.rank_l (ZF.modelsKP hZF) source.transitive source.code)
     (context.limit_l (ZF.modelsKP hZF) source.transitive source.code) fs.omega_mem
     (hm ▸ (χ.bound 1).property) (χ.bound 6).property pool
@@ -164,7 +164,7 @@ theorem Tg_context_d.realize_l {μ K R n κ τ m U t u b z : M.Domain} {σ : Fin
     (fs.pool_sat_l (ZF.modelsKP hZF) nc σp (.bound 0) (.bound 1) (.bound 2) (.bound 3) rfl).mpr
       ⟨A, E, hA, hE, hm.symm ▸ names, seq, product⟩
   have finite' : M.mem (χ.bound 1).val ω := hm.symm ▸ finite
-  obtain ⟨ν, bound, proof⟩ := tg_realize_assemble_l
+  obtain_dep ⟨ν, bound, proof⟩ := tg_realize_assemble_l
     (context.kernel_mem_l source.transitive source.code fs.transitive nc) ρ χ θ W₀ old candidate sub prog prior current
     finite' pool'
   let ξ : Env N 9 := ⟨fun i => [ρ.bound 16,ρ.bound 18,ρ.bound 24,ρ.bound 29,χ.bound 1,χ.bound 6,W₀,χ.bound 0,ν].get i, ρ.free⟩
@@ -173,7 +173,7 @@ theorem Tg_context_d.realize_l {μ K R n κ τ m U t u b z : M.Domain} {σ : Fin
     (Fin.cases rfl (Fin.cases hm.symm (Fin.cases rfl (Fin.cases rfl (Fin.cases hu.symm
       (Fin.cases rfl (fun j => Fin.elim0 j)))))))))
   have members i : M.mem (pr i) C := Eq.mpr (congrArg (fun a => M.mem a C) (same i)) (ξ.bound i).property
-  exact ⟨W, ν.val, pool, bound, members,
+  exact_pack ⟨W, ν.val, pool, bound, members,
     (sc_relative_sat_l fs.transitive nc ts_at0_m ts_at0_closed_l ξ
       ((⟨pr, fun _ => ω⟩ : Env M 9).push C) .newest (fun i => .bound i.succ) rfl same).mpr proof⟩
 
@@ -191,8 +191,8 @@ universe u
 variable {M : Structure.{u}} (hK : M.Models KP)
 variable {ω C : M.Domain} (nc : Nonempty {x // M.mem x C})
   (ρ : Env (rt_model_l C nc) 54) (ψ : Env (rt_model_l C nc) 12)
-local notation "N" => rt_model_l C nc
-local notation "p" => (fun i => Subtype.val (Env.bound ρ i))
+local_alias "N" => rt_model_l C nc
+local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 include hK in
 theorem tg_recover_read_l {U W u ν : M.Domain}
@@ -208,9 +208,9 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
           (ψ.bound 7).val, (ψ.bound 8).val, (ψ.bound 9).val, (ψ.bound 10).val, (ψ.bound 11).val,
           p 29, p 18, p 19, p 20, p 42, ν, u].get i) ∧ Formula.satisfies θ tc_recovered0_m := by
   let ρs := ρ.reindex (fun i : Fin 38 => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  obtain ⟨seed, _⟩ := (tg_round0_sat_l _).mp old
+  obtain_dep ⟨seed, _⟩ := (tg_round0_sat_l _).mp old
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
-  obtain ⟨omega, empty, heω, _, _, root, _, hk, hl, _, _, _, oldType, _, _, _, first, last, set, node, _, _, bound, _⟩ := seed
+  obtain_dep ⟨omega, empty, heω, _, _, root, _, hk, hl, _, _, _, oldType, _, _, _, first, last, set, node, _, _, bound, _⟩ := seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp omega
   let w₀ : (N).Domain := ⟨ω, fs.omega_mem⟩
   have actual := rt_omega_l fs.transitive nc hK.1 w₀ hω
@@ -259,7 +259,7 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
           (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))) i)).mp realized.2
   have finite := witness
   simp only [ts_at0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at finite
-  obtain ⟨_, _, _, _, _, _, _, _, _, type, _⟩ := finite
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, type, _⟩ := finite
   simp only [tt_realized_m, Formula.satisfies_bind, tt_realized0_m, Formula.satisfies_conj_iff] at type
   have hn : M.mem (ψ.bound 3).val ω := type.2.1
   have base : Formula.satisfies ξ (tg_query_base_m (.bound 0) (.bound 1) (.bound 4) (.bound 5) (.bound 3)
@@ -274,7 +274,7 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
   have raw : Formula.satisfies ξ tc_recover_seed0_m := by
     simp only [tc_recover_seed0_m, tc_recover_seed_fields_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
-    refine ⟨(Formula.satisfies_isOmega_iff ..).mpr actual, ?_, hn, hek, ?_, ?_, ?_, base,
+    refine_pack ⟨(Formula.satisfies_isOmega_iff ..).mpr actual, ?_, hn, hek, ?_, ?_, ?_, base,
       hwU, Eq.mp (congrArg (fun a => M.mem a U) eqk) scope.1, scope.2.1, scope.2.2, ?_, ?_, ?_, ?_, ?_, root, qn, qm,
       (Formula.satisfies_bind ξ f ts_at0_m).mpr witness⟩
     · exact (Formula.satisfies_isEmpty_iff ..).mpr (fun a => he a.val)
@@ -317,7 +317,7 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
   have recovered := kernel.recover_seed_l ξ raw
   simp only [tc_recover_result0_m] at recovered
-  obtain ⟨A, c, H, r', g, z, π, recovered⟩ := recovered
+  obtain_dep ⟨A, c, H, r', g, z, π, recovered⟩ := recovered
   let θ := ξ.push A |>.push c |>.push H |>.push r' |>.push g |>.push z |>.push π
   refine ⟨θ, ?_, ?_⟩
   · intro i

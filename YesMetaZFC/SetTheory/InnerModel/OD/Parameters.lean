@@ -10,7 +10,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def od_ex_m : (k : Nat) → {d : Nat} → Formula 1 (d+k) → Formula 1 d
+noncomputable def od_ex_m : (k : Nat) → {d : Nat} → Formula 1 (d+k) → Formula 1 d
   | 0, _, φ => φ
   | k+1, _, φ => od_ex_m k (.existsE φ)
 
@@ -32,7 +32,7 @@ theorem od_ex_sat_l (k : Nat) {d} (ρ : Env M d) (φ : Formula 1 (d+k)) :
       exact ⟨Fin.cases x v, by simpa only [lr_env_l, Fin.cases_zero, Fin.cases_succ] using h⟩
     · exact fun ⟨v, h⟩ => ⟨fun i => v i.succ, v 0, h⟩
 
-def ob_subst_s {n} (φ : UnarySchema n) : BinarySchema n where
+noncomputable def ob_subst_s {n} (φ : UnarySchema n) : BinarySchema n where
   code := closedₛ[od_ex_closed_l n _ (by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])] od_ex_m n (.conj (lr_and_m (fun i : Fin n => ob_eval_m
     (lr_shift_l n (.bound ⟨i.val+2, by omega⟩)) (lr_shift_l n (.bound 1)) (.bound ⟨i.val, by omega⟩)))
@@ -51,7 +51,7 @@ theorem ob_subst_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extension
 theorem ob_closed_l (hZF : M.Models ZF) (A : M.Domain) {n} (φ : UnarySchema n) (ρ : Env M n)
     (hρ : ∀ i, Ob_d A (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Ob_d A x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨q, hq⟩ := Classical.axiomOfChoice (fun i => (ob_code_l I hZF).mp (hρ i))
+  obtain_dep ⟨q, hq⟩ := Classical.axiomOfChoice (fun i => (ob_code_l I hZF).mp (hρ i))
   let η : Env M n := ⟨q, ρ.free⟩
   refine ob_source_l hZF (ob_subst_s φ) η (fun i => (hq i).elim fun _ h => od_eval_ordinal_l I hZF h.1)
     (fun y => (ob_subst_sat_l I hZF.1 φ η A y).trans ?_)
@@ -65,7 +65,7 @@ theorem ob_closed_l (hZF : M.Models ZF) (A : M.Domain) {n} (φ : UnarySchema n) 
 
 theorem ob_trans_l (hZF : M.Models ZF) {A B x : M.Domain} (hA : Ob_d B A) (hx : Ob_d A x) : Ob_d B x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨q, hq⟩ := (ob_code_l I hZF).mp hx
+  obtain_dep ⟨q, hq⟩ := (ob_code_l I hZF).mp hx
   have ho := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
   let φ : UnarySchema 2 := { code := closedₛ ob_eval_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => q), fun _ => A⟩
@@ -76,7 +76,7 @@ theorem ob_trans_l (hZF : M.Models ZF) {A B x : M.Domain} (hA : Ob_d B A) (hx : 
         ⟨fun h => ob_eval_unique_l I hZF h hq, fun he => he.symm ▸ hq⟩)
 
 theorem ob_of_od_l (hZF : M.Models ZF) (A : M.Domain) {x : M.Domain} (hx : Od_d x) : Ob_d A x := by
-  obtain ⟨n, φ, ρ, hρ, hx⟩ := (od_iff_external_l hZF).mp hx
+  obtain_dep ⟨n, φ, ρ, hρ, hx⟩ := (od_iff_external_l hZF).mp hx
   let ψ : BinarySchema n := {
     code := closedₛ pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) .newest }
   refine ob_source_l hZF ψ ρ hρ (fun y => ?_)
@@ -88,7 +88,7 @@ theorem ob_ordinal_parameter_l (hZF : M.Models ZF) {A x : M.Domain} (hA : M.IsOr
     Ob_d A x ↔ Od_d x := by
   refine ⟨?_, ob_of_od_l hZF A⟩
   intro hx
-  obtain ⟨n, φ, ρ, hρ, hdef⟩ := (ob_iff_external_l hZF).mp hx
+  obtain_dep ⟨n, φ, ρ, hρ, hdef⟩ := (ob_iff_external_l hZF).mp hx
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
   exact od_of_unique_l hZF ψ (ρ.push A) (Fin.cases hA hρ) hdef
 

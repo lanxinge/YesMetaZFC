@@ -36,7 +36,7 @@ structure BinaryBranch where
         (condition formula certificate)
 
 /-- 二元分支表的右结合有限析取。 -/
-def binary_condition_list
+noncomputable def binary_condition_list
     (branches : List BinaryBranch)
     {bound free : SetContext}
   (formula certificate : SetTerm bound free) :
@@ -137,7 +137,7 @@ structure TernaryBranch where
         (condition formula certificate base)
 
 /-- schema 分支表的右结合有限析取。 -/
-def condition_list
+noncomputable def condition_list
     (branches : List TernaryBranch)
     {bound free : SetContext}
   (formula certificate base : SetTerm bound free) :

@@ -255,12 +255,12 @@ private theorem structural_sequence_code_trace_body_instantiateTop
 /-! ## 宿主递归 -/
 
 /-- 一次直接结构配数递推。 -/
-def object_sequence_code_step {free : SetContext}
+noncomputable def object_sequence_code_step {free : SetContext}
     (accumulator element : SetOpenTerm free) : SetOpenTerm free :=
   Sₘ(godel_pairₘ(accumulator, element))
 
 /-- 从任意对象初值开始的直接结构配数折叠。 -/
-def object_sequence_code_from {free : SetContext}
+noncomputable def object_sequence_code_from {free : SetContext}
     (seed : SetOpenTerm free) : List (SetOpenTerm free) → SetOpenTerm free
   | [] => seed
   | element :: rest =>
@@ -268,14 +268,14 @@ def object_sequence_code_from {free : SetContext}
         (object_sequence_code_step seed element) rest
 
 /-- 零初值的直接结构配数值。 -/
-def object_sequence_code_value {free : SetContext}
+noncomputable def object_sequence_code_value {free : SetContext}
     (elements : List (SetOpenTerm free)) : SetOpenTerm free :=
   godel_pairₘ(
     object_sequence_code_from (numₘ(0)) elements,
     numₘ(elements.length))
 
 /-- 从任意初值开始的直接结构配数轨迹。 -/
-def object_sequence_code_trace_from {free : SetContext}
+noncomputable def object_sequence_code_trace_from {free : SetContext}
     (seed : SetOpenTerm free) : List (SetOpenTerm free) →
       List (SetOpenTerm free)
   | [] => [seed]
@@ -284,7 +284,7 @@ def object_sequence_code_trace_from {free : SetContext}
         (object_sequence_code_step seed element) rest
 
 /-- 零初值的直接结构配数轨迹。 -/
-def object_sequence_code_trace {free : SetContext}
+noncomputable def object_sequence_code_trace {free : SetContext}
     (elements : List (SetOpenTerm free)) : List (SetOpenTerm free) :=
   object_sequence_code_trace_from (numₘ(0)) elements
 
@@ -384,7 +384,7 @@ theorem object_sequence_code_trace_from_step
     (object_sequence_code_trace_from seed elements)[index + 1]? =
       some (object_sequence_code_step
         (object_sequence_code_from seed (elements.take index)) element) := by
-  obtain ⟨hIndex, _⟩ := List.getElem_of_getElem? hElement
+  obtain_dep ⟨hIndex, _⟩ := List.getElem_of_getElem? hElement
   rw [object_sequence_code_trace_from_eq_scanl, List.getElem?_succ_scanl,
     ← object_sequence_code_trace_from_eq_scanl,
     object_sequence_code_trace_from_getElem? seed elements index
@@ -422,7 +422,7 @@ theorem object_sequence_code_trace_from_mem_omega
     Γ ⊢ₘ[T] value ∈ₘ ωₘ := by
   rcases List.mem_iff_getElem?.mp hValue with ⟨index, hGet⟩
   have hIndex : index ≤ elements.length := by
-    obtain ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
+    obtain_dep ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
     simpa only [object_sequence_code_trace_from_length, Nat.lt_add_one_iff] using hLt
   have hValueEq := Option.some.inj
     (hGet.symm.trans (object_sequence_code_trace_from_getElem? seed elements index hIndex))
@@ -745,7 +745,7 @@ theorem object_sequence_code_condition_intro_standard
     intro value hValue
     rcases List.mem_iff_getElem?.mp hValue with ⟨index, hGet⟩
     have hIndex : index ≤ elements.length := by
-      obtain ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
+      obtain_dep ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
       simpa only [object_sequence_code_trace_length, Nat.lt_add_one_iff] using hLt
     have hValueEq := Option.some.inj (hGet.symm.trans
       (object_sequence_code_trace_from_getElem? (numₘ(0)) elements index hIndex))

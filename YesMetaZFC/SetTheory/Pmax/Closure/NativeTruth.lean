@@ -18,11 +18,11 @@ theorem cl_seval_native_l (K : W.Models KP) (sep : Sep_schema_d W) {κ X R E F n
     rw [op]
     exact fun _ P _ _ => seval_step_of_sep_l (kp_pair_l K) K.1 sep X R E F P)
   rw [op] at run
-  obtain ⟨B,range⟩ := rd_fun_exists_l K .range H H H
+  obtain_dep ⟨B,range⟩ := rd_fun_exists_l K .range H H H
   have fn : Fn0_d κ B H := fn0_of_function_l K ⟨run.1.2.1,run.1.2.2,fun i hi => by
-    obtain ⟨Y,iY⟩ := (run.1.2.2 i).mp hi
+    obtain_dep ⟨Y,iY⟩ := (run.1.2.2 i).mp hi
     exact ⟨Y,(range Y).mpr ⟨i,iY⟩,iY⟩⟩
-  obtain ⟨P,cut⟩ := res0_exists_l K H n B
+  obtain_dep ⟨P,cut⟩ := res0_exists_l K H n B
   exact ⟨P,run.restriction hn (res0_restriction_l K fn cut)⟩
 
 /-- 实际完整赋值在替换一个坐标后仍属于工作条件。 -/
@@ -39,11 +39,11 @@ private theorem cl_env_update_kp_l (K : W.Models KP) {ω X f i x : W.Domain}
     simp only [schema_eval,φ,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq K.1,Formula.satisfies_neg_iff,rd_entry0_sat_l K.1]
     rfl
-  obtain ⟨g,fn,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := X) (by
+  obtain_dep ⟨g,fn,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := X) (by
     intro j hj
     by_cases he : j = i
     · exact ⟨x,hx,(hφ j x).mpr (.inl ⟨he,rfl⟩)⟩
-    · obtain ⟨y,hy,jy⟩ := hf.2.2 j hj
+    · obtain_dep ⟨y,hy,jy⟩ := hf.2.2 j hj
       exact ⟨y,hy,(hφ j y).mpr (.inr ⟨he,jy⟩)⟩) (by
     intro j _ y z hy hz
     rcases (hφ j y).mp hy with ⟨he,rfl⟩ | ⟨he,hy⟩ <;>
@@ -77,7 +77,7 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
     have fn := (space f).mp hf
     have fn' := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full fn
     have hf' := (big (e f)).mpr fn'
-    obtain ⟨c,rc⟩ := (pg.2.1.2.2 r).mp hr
+    obtain_dep ⟨c,rc⟩ := (pg.2.1.2.2 r).mp hr
     have row := (seval_row_kp_l _ K pg run rc rA f).trans (and_iff_right hf)
     have row' := (seval_row_kp_l _ L pg' lift ((entry r c F).mp rc) rB (e f)).trans (and_iff_right hf')
     have decode (k : Fin 4) (i j : W.Domain) (op : Sop_d (kp_pair_l K) k.val c i j) :
@@ -89,9 +89,9 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
     have rows (i : W.Domain) (ir : W.mem i r) : (∃ C, Rd_entry_d i C H) ∧ (∃ T, Rd_entry_d (e i) T J) :=
       ⟨(run.1.2.2 i).mp (earlier i ir),(lift.1.2.2 (e i)).mp (mem.mpr (earlier i ir))⟩
     rcases pg.2.2 r c rc with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
-    · obtain ⟨x,_,ix⟩ := fn.2.2 i hi
-      obtain ⟨y,_,jy⟩ := fn.2.2 j hj
-      obtain ⟨old,new⟩ := decode 0 i j op
+    · obtain_dep ⟨x,_,ix⟩ := fn.2.2 i hi
+      obtain_dep ⟨y,_,jy⟩ := fn.2.2 j hj
+      obtain_dep ⟨old,new⟩ := decode 0 i j op
       refine old.trans (Iff.trans ?_ new.symm)
       change (∃ a b, Rd_entry_d i a f ∧ Rd_entry_d j b f ∧ Rd_entry_d a b R) ↔
         ∃ a b, Rd_entry_d (e i) a (e f) ∧ Rd_entry_d (e j) b (e f) ∧ Rd_entry_d a b (e R)
@@ -108,9 +108,9 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
         obtain rfl := fn'.1.2 (e i) a (e x) ia ix'
         obtain rfl := fn'.1.2 (e j) b (e y) jb jy'
         exact ⟨x,y,ix,jy,(entry x y R).mpr ab⟩
-    · obtain ⟨x,_,ix⟩ := fn.2.2 i hi
-      obtain ⟨y,_,jy⟩ := fn.2.2 j hj
-      obtain ⟨old,new⟩ := decode 1 i j op
+    · obtain_dep ⟨x,_,ix⟩ := fn.2.2 i hi
+      obtain_dep ⟨y,_,jy⟩ := fn.2.2 j hj
+      obtain_dep ⟨old,new⟩ := decode 1 i j op
       refine old.trans (Iff.trans ?_ new.symm)
       change (∃ a, Rd_entry_d i a f ∧ Rd_entry_d j a f) ↔
         ∃ a, Rd_entry_d (e i) a (e f) ∧ Rd_entry_d (e j) a (e f)
@@ -121,9 +121,9 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
         have eq := ei ((fn'.1.2 (e i) (e x) a ((entry i x f).mp ix) ia).trans
           (fn'.1.2 (e j) a (e y) ja ((entry j y f).mp jy)))
         exact ⟨x,ix,eq.symm ▸ jy⟩
-    · obtain ⟨⟨C,iC⟩,⟨C',iC'⟩⟩ := rows i hi
-      obtain ⟨⟨T,jT⟩,⟨T',jT'⟩⟩ := rows j hj
-      obtain ⟨old,new⟩ := decode 2 i j op
+    · obtain_dep ⟨⟨C,iC⟩,⟨C',iC'⟩⟩ := rows i hi
+      obtain_dep ⟨⟨T,jT⟩,⟨T',jT'⟩⟩ := rows j hj
+      obtain_dep ⟨old,new⟩ := decode 2 i j op
       refine old.trans (Iff.trans ?_ new.symm)
       change (∃ C T, Rd_entry_d i C H ∧ Rd_entry_d j T H ∧ ¬ (W.mem f C ∨ W.mem f T)) ↔
         ∃ C T, Rd_entry_d (e i) C J ∧ Rd_entry_d (e j) T J ∧ ¬ (M.mem (e f) C ∨ M.mem (e f) T)
@@ -138,8 +138,8 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
         obtain rfl := lift.1.2.1.2 (e i) U C' iU iC'
         obtain rfl := lift.1.2.1.2 (e j) V T' jV jT'
         exact ⟨C,T,iC,jT,tf.mpr h⟩
-    · obtain ⟨⟨T,jT⟩,⟨T',jT'⟩⟩ := rows j hj
-      obtain ⟨old,new⟩ := decode 3 i j op
+    · obtain_dep ⟨⟨T,jT⟩,⟨T',jT'⟩⟩ := rows j hj
+      obtain_dep ⟨old,new⟩ := decode 3 i j op
       refine old.trans (Iff.trans ?_ new.symm)
       change (∃ T, Rd_entry_d j T H ∧ ∃ x g, W.mem x X ∧ Senv_update_d (kp_pair_l K) f i x g ∧ W.mem g T) ↔
         ∃ T, Rd_entry_d (e j) T J ∧ ∃ x g, M.mem x (e X) ∧ Senv_update_d (kp_pair_l L) (e f) (e i) x g ∧ M.mem g T
@@ -147,14 +147,14 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
       constructor
       · rintro ⟨U,jU,x,g,hx,up,truth⟩
         obtain rfl := run.1.2.1.2 j U T jU jT
-        exact ⟨T',jT',e x,e g,mem.mpr hx,image_update_l e ei full K L fn hi hx up,
+        exact_pack ⟨T',jT',e x,e g,mem.mpr hx,image_update_l e ei full K L fn hi hx up,
           (tf g (up.function_l _ fn hi hx)).mp truth⟩
       · rintro ⟨U,jU,x',g',hx',up',truth⟩
         obtain rfl := lift.1.2.1.2 (e j) U T' jU jT'
         obtain ⟨x,hx,rfl⟩ := (full X x').mp hx'
-        obtain ⟨g,up,fg⟩ := cl_env_update_kp_l K fn hi hx
+        obtain_dep ⟨g,up,fg⟩ := cl_env_update_kp_l K fn hi hx
         have eq := senv_update_unique_l _ L.1 up' (image_update_l e ei full K L fn hi hx up)
-        exact ⟨T,jT,x,g,hx,up,(tf g fg).mpr (eq ▸ truth)⟩
+        exact_pack ⟨T,jT,x,g,hx,up,(tf g fg).mpr (eq ▸ truth)⟩
 
 /-- 真值表的比较读回原满足谓词。源侧已拥有完整赋值空间和每个程序的实际递归。 -/
 theorem cl_ssat_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.Domain)
@@ -167,8 +167,8 @@ theorem cl_ssat_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
       Ssat_d (kp_pair_l (ZF.modelsKP Z)) (e X) (e R) D (e F) (e n) (e r) (e f) := by
   let L := ZF.modelsKP Z
   have pg' := (image_sfm_kp_l e ei full K L hw nw).mp pg
-  obtain ⟨J,lift⟩ := seval_exists_l (kp_pair_l L) Z (e X) (e R) D (e F) pg'.2.1.1
-  obtain ⟨B,rB⟩ := (lift.1.2.2 (e r)).mp ((image_member_l e ei full).mpr hr)
+  obtain_dep ⟨J,lift⟩ := seval_exists_l (kp_pair_l L) Z (e X) (e R) D (e F) pg'.2.1.1
+  obtain_dep ⟨B,rB⟩ := (lift.1.2.2 (e r)).mp ((image_member_l e ei full).mpr hr)
   rw [ssat_value_l _ Z lift rB]
   have compare H A (run : Seval_d (kp_pair_l K) X R E F n H) (rA : Rd_entry_d r A H) :=
     cl_seval_image_l K L e ei full wf hw nw pg space big run lift r hr A B rA rB f hf
@@ -176,8 +176,8 @@ theorem cl_ssat_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
   · rintro ⟨H,A,run,rA,tf⟩
     exact (compare H A run rA).mp tf
   · intro tf
-    obtain ⟨H,run⟩ := cl_seval_native_l K sep (X := X) (R := R) (E := E) (F := F) lim branch (sub n pg.1)
-    obtain ⟨A,rA⟩ := (run.1.2.2 r).mp hr
+    obtain_dep ⟨H,run⟩ := cl_seval_native_l K sep (X := X) (R := R) (E := E) (F := F) lim branch (sub n pg.1)
+    obtain_dep ⟨A,rA⟩ := (run.1.2.2 r).mp hr
     exact ⟨H,A,run,rA,(compare H A run rA).mpr tf⟩
 
 /-- 对实际可数行，背景初等性可回收到原工作条件的完整初等证书。 -/
@@ -200,12 +200,12 @@ theorem cl_smap_pull_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.D
       ((fn0_sat_l L.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l L map.1.1)))
   have ji : W.IsSetInjectionFromTo I j X Y := ⟨fn0_function_l K fn,
     fun a b z az bz => ei (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
-  obtain ⟨E',space'⟩ := ZF.exists_functionSpace Z J (e ω) (e X)
-  obtain ⟨D',spaceD'⟩ := ZF.exists_functionSpace Z J (e ω) (e Y)
+  obtain_dep ⟨E',space'⟩ := ZF.exists_functionSpace Z J (e ω) (e X)
+  obtain_dep ⟨D',spaceD'⟩ := ZF.exists_functionSpace Z J (e ω) (e Y)
   have left' := image_smdl_l e ei full K L left
   have right' := image_smdl_l e ei full K L right
   refine ⟨ji,B,codes,fun a f g ha hf hg assign => ?_⟩
-  obtain ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
+  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
   have hf' := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full hf
   have hg' := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full hg
   have assign' : Smap_assign_d J (e ω) (e j) (e f) (e g) := by

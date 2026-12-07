@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 单射的带默认值反向函数
 
@@ -24,7 +25,7 @@ theorem injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
-  obtain ⟨F, hF, hf⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Z) (by
+  obtain_dep ⟨F, hF, hf⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Z) (by
     intro i _
     by_cases h : ∃ y, M.PairMember I y i G
     · obtain ⟨y, hy⟩ := h

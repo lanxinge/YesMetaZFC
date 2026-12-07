@@ -8,12 +8,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def rd_menu_l : List Rd_sym := [.pair, .diff, .prod, .mid, .last, .union, .range, .mem,
+noncomputable def rd_menu_l : List Rd_sym := [.pair, .diff, .prod, .mid, .last, .union, .range, .mem,
   .fibers, .opair, .triple, .adj, .fiber]
 
 theorem rd_menu_mem_l (k : Rd_sym) : k ∈ rd_menu_l := by cases k <;> simp [rd_menu_l]
 
-def rd_any_m {n} (L : List Rd_sym) (f : Rd_sym → Formula 1 n) : Formula 1 n :=
+noncomputable def rd_any_m {n} (L : List Rd_sym) (f : Rd_sym → Formula 1 n) : Formula 1 n :=
   L.foldr (fun k p => .disj (f k) p) .falsum
 
 @[simp] theorem rd_any_closed_l {n} (L : List Rd_sym) (f : Rd_sym → Formula 1 n)
@@ -36,7 +36,7 @@ theorem rd_any_sat_l {n} (ρ : Env M n) (L : List Rd_sym) (f : Rd_sym → Formul
   | cons k L ih => simpa only [rd_any_m, List.foldr_cons, Formula.satisfies_disj_iff,
       List.mem_cons, exists_eq_or_imp] using or_congr Iff.rfl ih
 
-def Rd_value_d (U t : M.Domain) : Prop := ∃ k a b c,
+noncomputable def Rd_value_d (U t : M.Domain) : Prop := ∃ k a b c,
   M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c t
 
 set_predicate Rd_value_menu_d / rd_value_m (U t) in M satisfies rd_value_read_l :=
@@ -53,7 +53,7 @@ theorem rd_value_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (U t : Term n) :
 
 theorem rd_image_exists_l (hKP : M.Models KP) (k : Rd_sym) (U : M.Domain) :
     ∃ V, ∀ t, M.mem t V ↔ ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c t := by
-  obtain ⟨P, hP⟩ := rd_triples_exists_l hKP U U U
+  obtain_dep ⟨P, hP⟩ := rd_triples_exists_l hKP U U U
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
@@ -67,28 +67,28 @@ theorem rd_image_exists_l (hKP : M.Models KP) (k : Rd_sym) (U : M.Domain) :
     rfl
   obtain ⟨V, hV⟩ := KP.d0_image_l hKP φ ρ P (by
     intro p hp
-    obtain ⟨a, ha, b, hb, c, hc, hp⟩ := (hP p).mp hp
-    obtain ⟨t, ht⟩ := rd_fun_exists_l hKP k a b c
+    obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := (hP p).mp hp
+    obtain_dep ⟨t, ht⟩ := rd_fun_exists_l hKP k a b c
     exact ⟨t, (hφ p t).mpr ⟨a, ha, b, hb, c, hc, hp, ht⟩⟩) (by
     intro p _ s t hs ht
-    obtain ⟨a, _, b, _, c, _, ⟨q, hq, hp⟩, hs⟩ := (hφ p s).mp hs
-    obtain ⟨d, _, e, _, f, _, ⟨r, hr, hp'⟩, ht⟩ := (hφ p t).mp ht
+    obtain_dep ⟨a, _, b, _, c, _, ⟨q, hq, hp⟩, hs⟩ := (hφ p s).mp hs
+    obtain_dep ⟨d, _, e, _, f, _, ⟨r, hr, hp'⟩, ht⟩ := (hφ p t).mp ht
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hr
     exact rd_fun_unique_l hKP.1 hs ht)
   refine ⟨V, fun t => (hV t).trans ?_⟩
   constructor
   · rintro ⟨p, _, h⟩
-    obtain ⟨a, ha, b, hb, c, hc, _, ht⟩ := (hφ p t).mp h
-    exact ⟨a, b, c, ha, hb, hc, ht⟩
+    obtain_dep ⟨a, ha, b, hb, c, hc, _, ht⟩ := (hφ p t).mp h
+    exact_pack ⟨a, b, c, ha, hb, hc, ht⟩
   · rintro ⟨a, b, c, ha, hb, hc, ht⟩
     let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
-    obtain ⟨q, hq⟩ := I.total b c
-    obtain ⟨p, hp⟩ := I.total a q
+    obtain_dep ⟨q, hq⟩ := I.total b c
+    obtain_dep ⟨p, hp⟩ := I.total a q
     exact ⟨p, (hP p).mpr ⟨a, ha, b, hb, c, hc, q, hq, hp⟩,
       (hφ p t).mpr ⟨a, ha, b, hb, c, hc, ⟨q, hq, hp⟩, ht⟩⟩
 
-def Rd_step_d (U V : M.Domain) : Prop := ∀ t, M.mem t V ↔ M.mem t U ∨ Rd_value_d U t
+noncomputable def Rd_step_d (U V : M.Domain) : Prop := ∀ t, M.mem t V ↔ M.mem t U ∨ Rd_value_d U t
 
 theorem rd_step_exists_l (hKP : M.Models KP) (U : M.Domain) : ∃ V, Rd_step_d U V := by
   have collect (L : List Rd_sym) : ∃ V, ∀ t, M.mem t V ↔ M.mem t U ∨ ∃ k, k ∈ L ∧ ∃ a b c,
@@ -96,9 +96,9 @@ theorem rd_step_exists_l (hKP : M.Models KP) (U : M.Domain) : ∃ V, Rd_step_d U
     induction L with
     | nil => exact ⟨U, fun t => ⟨Or.inl, fun h => h.elim id (fun ⟨_, h, _⟩ => (List.not_mem_nil h).elim)⟩⟩
     | cons k L ih =>
-      obtain ⟨V, hV⟩ := ih
-      obtain ⟨W, hW⟩ := rd_image_exists_l hKP k U
-      obtain ⟨S, hS⟩ := KP.exists_unionOfTwo hKP V W
+      obtain_dep ⟨V, hV⟩ := ih
+      obtain_dep ⟨W, hW⟩ := rd_image_exists_l hKP k U
+      obtain_dep ⟨S, hS⟩ := KP.exists_unionOfTwo hKP V W
       refine ⟨S, fun t => (hS t).trans ?_⟩
       rw [hV t, hW t]
       constructor
@@ -111,7 +111,7 @@ theorem rd_step_exists_l (hKP : M.Models KP) (U : M.Domain) : ∃ V, Rd_step_d U
         · rcases List.mem_cons.mp hj with rfl | hj
           · exact Or.inr h
           · exact Or.inl (Or.inr ⟨j, hj, h⟩)
-  obtain ⟨V, hV⟩ := collect rd_menu_l
+  obtain_dep ⟨V, hV⟩ := collect rd_menu_l
   refine ⟨V, fun t => (hV t).trans (or_congr Iff.rfl ?_)⟩
   exact ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩
 
@@ -119,7 +119,7 @@ theorem rd_step_unique_l (hE : Extensional M) {U V W : M.Domain}
     (h : Rd_step_d U V) (g : Rd_step_d U W) : V = W :=
   hE.eq_of_same_members V W (fun t => (h t).trans (g t).symm)
 
-def rd_all_m {n} (f : Rd_sym → Formula 1 n) : Formula 1 n := .neg (rd_any_m rd_menu_l (fun k => .neg (f k)))
+noncomputable def rd_all_m {n} (f : Rd_sym → Formula 1 n) : Formula 1 n := .neg (rd_any_m rd_menu_l (fun k => .neg (f k)))
 
 @[simp] theorem rd_all_closed_l {n} (f : Rd_sym → Formula 1 n) (h : ∀ k, (f k).FreeClosed) :
     (rd_all_m f).FreeClosed := rd_any_closed_l _ (fun k => .neg (f k)) h
@@ -152,11 +152,11 @@ theorem rd_step_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (U V : Term n) :
   · rintro ⟨h, g, f⟩ t
     refine ⟨g t, fun ht => ht.elim (h t) ?_⟩
     rintro ⟨k, a, b, c, ha, hb, hc, ht⟩
-    obtain ⟨w, hw, hf⟩ := f k a ha b hb c hc
+    obtain_dep ⟨w, hw, hf⟩ := f k a ha b hb c hc
     exact (rd_fun_unique_l hKP.1 hf ht) ▸ hw
   · intro h
     refine ⟨fun t ht => (h t).mpr (Or.inl ht), fun t => (h t).mp, fun k a ha b hb c hc => ?_⟩
-    obtain ⟨w, hw⟩ := rd_fun_exists_l hKP k a b c
+    obtain_dep ⟨w, hw⟩ := rd_fun_exists_l hKP k a b c
     exact ⟨w, (h w).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, hw⟩), hw⟩
 
 theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
@@ -166,11 +166,11 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
       (hw : Rd_fun_d k a b c w) := (h w).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, hw⟩)
   have coords {p a b : M.Domain} (hp : M.mem p U) (h : KPair_d M p a b) : M.mem a U ∧ M.mem b U := by
     have lift t (ht : t = a ∨ t = b) : M.mem t U := by
-      obtain ⟨s, hs, ht⟩ := (kpair_union_l M h t).mpr ht
+      obtain_dep ⟨s, hs, ht⟩ := (kpair_union_l M h t).mpr ht
       exact hU s (hU p hp s hs) t ht
     exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
   have entry {R a b : M.Domain} (hR : M.mem R U) (h : Rd_entry_d a b R) : M.mem a U ∧ M.mem b U := by
-    obtain ⟨p, hp, hpR⟩ := h
+    obtain_dep ⟨p, hp, hpR⟩ := h
     exact coords (hU R hR p hpR) hp
   have pair {w a b : M.Domain} (ha : M.mem a U) (hb : M.mem b U) (hw : KPair_d M w a b) : M.mem w V :=
     gen .opair a b a w ha hb ha (rd_opair_value_l hE hw)
@@ -183,17 +183,17 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
   cases k with
   | pair => exact hw.elim (fun h => h.symm ▸ old ha) (fun h => h.symm ▸ old hb)
   | diff => exact old (hU a ha w hw.1)
-  | prod => obtain ⟨x, y, hx, hy, hp⟩ := hw; exact pair (hU a ha x hx) (hU b hb y hy) hp
+  | prod => obtain_dep ⟨x, y, hx, hy, hp⟩ := hw; exact pair (hU a ha x hx) (hU b hb y hy) hp
   | mid =>
-    obtain ⟨x, y, z, hy, hp, ht⟩ := hw
+    obtain_dep ⟨x, y, z, hy, hp, ht⟩ := hw
     exact triple (entry hb hp).1 (hU a ha y hy) (entry hb hp).2 ht
   | last =>
-    obtain ⟨x, y, z, hz, hp, ht⟩ := hw
+    obtain_dep ⟨x, y, z, hz, hp, ht⟩ := hw
     exact triple (entry hb hp).1 (entry hb hp).2 (hU a ha z hz) ht
-  | union => obtain ⟨x, hx, hw⟩ := hw; exact old (hU x (hU a ha x hx) w hw)
-  | range => obtain ⟨x, hp⟩ := hw; exact old (entry ha hp).2
-  | mem => obtain ⟨x, y, hx, hy, _, hp⟩ := hw; exact pair (hU a ha x hx) (hU a ha y hy) hp
-  | fibers => obtain ⟨y, hy, hw⟩ := hw; exact gen .fiber a y a w ha (hU b hb y hy) ha hw
+  | union => obtain_dep ⟨x, hx, hw⟩ := hw; exact old (hU x (hU a ha x hx) w hw)
+  | range => obtain_dep ⟨x, hp⟩ := hw; exact old (entry ha hp).2
+  | mem => obtain_dep ⟨x, y, hx, hy, _, hp⟩ := hw; exact pair (hU a ha x hx) (hU a ha y hy) hp
+  | fibers => obtain_dep ⟨y, hy, hw⟩ := hw; exact gen .fiber a y a w ha (hU b hb y hy) ha hw
   | opair =>
     rcases hw with hw | hw
     · exact gen .pair a a a w ha ha ha (fun t => (hw t).trans ⟨Or.inl, fun h => h.elim id id⟩)

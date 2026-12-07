@@ -13,9 +13,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
-local notation "E" => extension_l M hZF B R z U
-local notation "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "E" => extension_l M hZF B R z U
+local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 include O hZF hU
 
 /-- 地集合的任意序数大小界都传到其名称值集合；只需 ZF 的最小原像选择。 -/
@@ -25,11 +25,11 @@ theorem ng_cardinal_bound_l {b N κ} {Y : (E).Domain} (hb : U b) (hκ : M.IsOrdi
     (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
     (hv : ∀ a t, Check_d M b a t → Qval_d M B R z U t (e a)) :
     (E).CardinalLessOrEqual J Y (e κ) := by
-  obtain ⟨S, hS⟩ := ng_source_exists_l M hZF B N
-  obtain ⟨F, hF, hs⟩ := ng_surjection_l O hZF hU (hU.proper b hb).1 hS hY e hi he hv
-  obtain ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset S N from fun s hs => ((hS s).mp hs).1)
-  obtain ⟨K, hK⟩ := hN
-  obtain ⟨L, hL⟩ := ZF.exists_compositionInjection hZF I hG hK
+  obtain_dep ⟨S, hS⟩ := ng_source_exists_l M hZF B N
+  obtain_dep ⟨F, hF, hs⟩ := ng_surjection_l O hZF hU (hU.proper b hb).1 hS hY e hi he hv
+  obtain_dep ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset S N from fun s hs => ((hS s).mp hs).1)
+  obtain_dep ⟨K, hK⟩ := hN
+  obtain_dep ⟨L, hL⟩ := ZF.exists_compositionInjection hZF I hG hK
   exact ZF.ordinal_image_bound_l J (preserves_zf_l O hZF hU)
     (image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ)
     ⟨e L, image_injection_l (hEN := extension_ext_l O hZF hU) (hPN := internal_pair_l O hZF hU) e hi he hL⟩ hF hs
@@ -38,9 +38,9 @@ theorem ng_cardinal_bound_l {b N κ} {Y : (E).Domain} (hb : U b) (hκ : M.IsOrdi
 theorem ng_countable_l {N ω} (hω : M.IsOmega ω) (hN : M.CardinalLessOrEqual I N ω) :
     ∃ Y w : (E).Domain, (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x) ∧
       (E).IsOmega w ∧ (E).CardinalLessOrEqual J Y w := by
-  obtain ⟨b, hb⟩ := hU.inhabited
-  obtain ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
-  obtain ⟨Y, hY⟩ := ng_set_l O hZF hU N
+  obtain_dep ⟨b, hb⟩ := hU.inhabited
+  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  obtain_dep ⟨Y, hY⟩ := ng_set_l O hZF hU N
   have hE := preserves_zf_l O hZF hU
   have hωE : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF
     (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))

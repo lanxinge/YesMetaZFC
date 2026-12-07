@@ -12,7 +12,7 @@ open Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-def image_env_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) : Env N n :=
+noncomputable def image_env_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) : Env N n :=
   ⟨fun i => e (ρ.bound i), fun i => e (ρ.free i)⟩
 
 theorem image_env_push_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) (x : M.Domain) :

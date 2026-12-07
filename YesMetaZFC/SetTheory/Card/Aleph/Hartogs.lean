@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Aleph.Existence
 import YesMetaZFC.SetTheory.Ord.OrderType
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # Hartogs 序数
 本文件在模型内部收集给定集合各子集上的集合编码良序，并以其序型后继之并构造
@@ -10,14 +11,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `code` 编码 `source` 某个子集上的集合编码良序。 -/
-def IsHartogsWellOrderCode {ℳ : Structure.{u}}
+noncomputable def IsHartogsWellOrderCode {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (code source : ℳ.Domain) : Prop :=
   ∃ carrier relation,
     𝕀.Codes code carrier relation ∧
       ℳ.MemberSubset carrier source ∧
         ℳ.IsSetCodedWellOrder 𝕀 relation carrier
 /-- `successor` 是某个 Hartogs 良序编码之规范序型的后继。 -/
-def IsHartogsSuccessorValue {ℳ : Structure.{u}}
+noncomputable def IsHartogsSuccessorValue {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (code source successor : ℳ.Domain) : Prop :=
   ∃ carrier relation ordinal,
     𝕀.Codes code carrier relation ∧
@@ -28,7 +29,7 @@ def IsHartogsSuccessorValue {ℳ : Structure.{u}}
 /--
 `hartogs` 的成员序数恰好是可模型内部单射进 `source` 的序数。
 -/
-def IsHartogsNumber {ℳ : Structure.{u}}
+noncomputable def IsHartogsNumber {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hartogs source : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal hartogs ∧
     ∀ α, ℳ.IsOrdinal α → (ℳ.mem α hartogs ↔
@@ -38,7 +39,7 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- `code` 编码 `source` 某个子集上的集合编码良序。 -/
-def isHartogsWellOrderCode (𝒞 : OrderedPairConvention)
+noncomputable def isHartogsWellOrderCode (𝒞 : OrderedPairConvention)
     {depth : Nat} (code source : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .conj (𝒞.code code.weaken.weaken (.bound 1) (.bound 0)) <| .conj (subset (.bound 1) source.weaken.weaken)
     (isSetCodedWellOrder 𝒞 (.bound 0) (.bound 1))
@@ -60,13 +61,13 @@ theorem satisfies_isHartogsWellOrderCode_iff
 end Formula
 namespace UnarySchema
 /-- 从统一编码空间中分离全部 Hartogs 良序编码。 -/
-def hartogsWellOrderCodeMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable def hartogsWellOrderCodeMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ Formula.isHartogsWellOrderCode 𝒞
     Term.newest (.bound 1)
 end UnarySchema
 namespace BinarySchema
 /-- 把 Hartogs 良序编码映到其规范序型的后继。 -/
-def hartogsSuccessorValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def hartogsSuccessorValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <| .conj (Formula.subset (.bound 2) (.bound 5)) <| .conj
     (Formula.isSetCodedWellOrder 𝒞 (.bound 1) (.bound 2)) <| .conj (Formula.isWellOrderType 𝒞 (.bound 1) (.bound 2) (.bound 0))
     (Formula.isSuccessor (.bound 3) (.bound 0))
@@ -139,7 +140,7 @@ theorem exists_hartogsNumber
       ⟨successor, hSuccessor⟩
     refine ⟨successor, (Definitional.Project.Formula.denote_hartogsSuccessorValue_iff
         𝕀 hZF.1 sourceEnv code successor).mpr ?_⟩
-    exact ⟨carrier, relation, ordinal,
+    exact_pack ⟨carrier, relation, ordinal,
       hCodePair, hCarrierSubset, hOrder, hType, hSuccessor⟩
   have hSuccessorUnique :
       ∀ code, ℳ.mem code wellOrderCodes →

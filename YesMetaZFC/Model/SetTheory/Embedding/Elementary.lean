@@ -16,18 +16,18 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem selem_of_skolem_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOmega ω)
     (hM : Smdl_d I c X R) (hC : Scode_d I ω C) (hN : M.MemberSubset N X) (hu : M.mem u N)
     (hs : Ssk_closed_d I ω c X u C N) : ∃ d S, Ssub_d I c d X R N S ∧ Selem_d I ω c d := by
-  obtain ⟨d, S, hS⟩ := smdl_substructure_l I hZF hM hN ⟨u, hu⟩
+  obtain_dep ⟨d, S, hS⟩ := smdl_substructure_l I hZF hM hN ⟨u, hu⟩
   exact ⟨d, S, hS, selem_of_tv_l I hZF hS hC (ssk_full_l I hZF hω hM hC hN hu hs)⟩
 
 theorem selem_refl_l {ω c X R C} (hM : Smdl_d I c X R) (hC : Scode_d I ω C) : Selem_d I ω c c := by
-  refine ⟨X, R, X, R, C, ⟨hM, hM, fun _ h => h, fun x y => ?_⟩, hC, fun _ _ _ _ => Iff.rfl⟩
+  refine_pack ⟨X, R, X, R, C, ⟨hM, hM, fun _ h => h, fun x y => ?_⟩, hC, fun _ _ _ _ => Iff.rfl⟩
   exact ⟨fun h => ⟨(hM.2.2.2 x y h).1, (hM.2.2.2 x y h).2, h⟩, And.right ∘ And.right⟩
 
 theorem Selem_d.trans_l {ω c d e} (h : Selem_d I ω c d) (k : Selem_d I ω d e) : Selem_d I ω c e := by
-  obtain ⟨X, R, N, S, C, hS, hC, hs⟩ := h
-  obtain ⟨Y, T, B, U, D, hU, hD, hu⟩ := k
+  obtain_dep ⟨X, R, N, S, C, hS, hC, hs⟩ := h
+  obtain_dep ⟨Y, T, B, U, D, hU, hD, hu⟩ := k
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hS.target hU.source
-  refine ⟨X, R, B, U, C, ⟨hS.source, hU.target, fun x hx => hS.subset x (hU.subset x hx), ?_⟩,
+  refine_pack ⟨X, R, B, U, C, ⟨hS.source, hU.target, fun x hx => hS.subset x (hU.subset x hx), ?_⟩,
     hC, fun a f ha hf => (hs a f ha (hf.mono_target_l I hU.subset)).trans
       (hu a f ((hD a).mpr ((hC a).mp ha)) hf)⟩
   intro x y
@@ -37,12 +37,12 @@ theorem Selem_d.trans_l {ω c d e} (h : Selem_d I ω c d) (k : Selem_d I ω d e)
 /-- 任意实际内部理论集合的模型性沿内部初等子结构保持。 -/
 theorem Selem_d.models_l (hZF : M.Models ZF) {ω c d T} (he : Selem_d I ω c d)
     (ht : Smodels_d I ω c T) : Smodels_d I ω d T := by
-  obtain ⟨X, R, N, S, C, hS, hC, he⟩ := he
-  obtain ⟨Y, Q, E, D, hM, hE, hD, hTD, hT⟩ := ht
+  obtain_dep ⟨X, R, N, S, C, hS, hC, he⟩ := he
+  obtain_dep ⟨Y, Q, E, D, hM, hE, hD, hTD, hT⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hS.source hM
   obtain ⟨F, hF⟩ := ZF.exists_functionSpace hZF I ω N
   have hc : M.MemberSubset T C := fun a ha => (hC a).mpr ((hD a).mp (hTD a ha))
-  refine ⟨N, S, F, C, hS.target, hF, hC, hc, fun a ha f hf => ?_⟩
+  refine_pack ⟨N, S, F, C, hS.target, hF, hC, hc, fun a ha f hf => ?_⟩
   have hn := (hF f).mp hf
   exact (he a f (hc a ha) hn).mp (hT a ha f ((hE f).mpr (hn.mono_target_l I hS.subset)))
 

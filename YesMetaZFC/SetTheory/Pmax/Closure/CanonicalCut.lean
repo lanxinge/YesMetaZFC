@@ -22,7 +22,7 @@ theorem cl_slice_hartogs_l (K : M.Models KP) {ω κ i β p A R θ F : M.Domain}
   exact (hk.2 θ (cl_slice_ordinal_l K ob s)).mpr tsmall
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原满射所在的传递工作行计算 κ 值的规范函数，并给共同商提供完整截面。 -/
 theorem cl_canonical_cut_row_l {c D R β p : M.Domain} (src : Smem_d I c D R) (tr : M.TransitiveSet D)
@@ -42,17 +42,17 @@ theorem cl_canonical_cut_row_l {c D R β p : M.Domain} (src : Smem_d I c D R) (t
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) Z.1
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
   have o := (cl_inside_ordinal_l Z src tr K b).mpr ob
-  obtain ⟨g,gD,gf,read⟩ := cl_canonical_inside_l Z src tr K sep k.property bD pD ob
+  obtain_dep ⟨g,gD,gf,read⟩ := cl_canonical_inside_l Z src tr K sep k.property bD pD ob
   have bound i θ (it : Rd_entry_d i θ g) : M.mem θ k.val := by
-    obtain ⟨ik,A,S,F,s⟩ := (read i θ).mp it
+    obtain_dep ⟨ik,A,S,F,s⟩ := (read i θ).mp it
     let a : L.Domain := ⟨i,tr k.val k.property i ik⟩
-    obtain ⟨A',S',θ',F',s'⟩ := cl_slice_exists_l K sep (i := a) (p := p₀) o
+    obtain_dep ⟨A',S',θ',F',s'⟩ := cl_slice_exists_l K sep (i := a) (p := p₀) o
     have u := cl_slice_hartogs_l K ow o hk ((mem a k).mpr ik)
       (fun x y z xy xz => ei ((fn0_function_l (ZF.modelsKP Z) fp).1.2 x.val y.val z.val
         ((entry x y p₀).mp xy) ((entry x z p₀).mp xz))) s'
     have eq := cl_slice_unique_l (ZF.modelsKP Z) (ZF.separates_l Z) s ((cl_slice_image_l Z src tr K).mp s')
     exact eq.symm ▸ (mem θ' k).mp u
-  exact ⟨g,ob,bD,pD,fp,onto,gD,gf.retarget_l bound,fun i θ h => ((read i θ).mp h).2⟩
+  exact_pack ⟨g,ob,bD,pD,fp,onto,gD,gf.retarget_l bound,fun i θ h => ((read i θ).mp h).2⟩
 
 /-- 实际 Pmax 条件中的满射直接产生用于共同超幂的 κ 值规范函数。 -/
 theorem co_canonical_cut_l {ω Ω z q β p : M.Domain}

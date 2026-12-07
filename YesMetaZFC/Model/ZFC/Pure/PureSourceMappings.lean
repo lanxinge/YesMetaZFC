@@ -15,13 +15,13 @@ attribute [local implicit_reducible] Expansion.model _root_.YesMetaZFC.SetTheory
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-abbrev ordered (𝒩 : Structure.{0,0,0,x} signature) (a b : 𝒩.Carrier .set) :=
+noncomputable abbrev ordered (𝒩 : Structure.{0,0,0,x} signature) (a b : 𝒩.Carrier .set) :=
   𝒩.funcInterp .orderedPair (.cons a (.cons b .nil))
-abbrev value (𝒩 : Structure.{0,0,0,x} signature) (f a : 𝒩.Carrier .set) :=
+noncomputable abbrev value (𝒩 : Structure.{0,0,0,x} signature) (f a : 𝒩.Carrier .set) :=
   𝒩.funcInterp .application (.cons f (.cons a .nil))
-abbrev domain (𝒩 : Structure.{0,0,0,x} signature) (f : 𝒩.Carrier .set) :=
+noncomputable abbrev domain (𝒩 : Structure.{0,0,0,x} signature) (f : 𝒩.Carrier .set) :=
   𝒩.funcInterp .domain (.cons f .nil)
-abbrev Mapping (𝒩 : Structure.{0,0,0,x} signature) (f a b : 𝒩.Carrier .set) :=
+noncomputable abbrev Mapping (𝒩 : Structure.{0,0,0,x} signature) (f a b : 𝒩.Carrier .set) :=
   𝒩.relInterp .isMapping (.cons f (.cons a (.cons b .nil)))
 
 theorem ordered_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : 𝒩.Carrier .set) :
@@ -140,7 +140,7 @@ theorem mapping_condition (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f s
 theorem mapping_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {f source target : 𝒩.Carrier .set} (hMapping : Mapping 𝒩 f source target) :
     PureMappingDefinitions.IsMapping (PureProjectEmbedding.reduct 𝒩) f source target := by
-  obtain ⟨hFunction, hSource, _⟩ := (mapping_condition h𝒩 f source target).mp hMapping
+  obtain_dep ⟨hFunction, hSource, _⟩ := (mapping_condition h𝒩 f source target).mp hMapping
   refine ⟨(function_predicate h𝒩 f).mp hFunction, ?_, ?_⟩
   · intro input; rw [hSource]; exact domain_member h𝒩 hFunction input
   · intro input hInput

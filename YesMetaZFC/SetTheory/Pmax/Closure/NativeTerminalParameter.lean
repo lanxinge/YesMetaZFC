@@ -23,19 +23,19 @@ theorem Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : Co_
       ∃ x, Co_parameter_witness_d P.kpD P.w P.k b x := by
   have core : Cl_row_core_d CM ω Ω z P.k.val b.val E.val A.val N.val J.val V.val := by
     simpa only [wω,zz] using h.core
-  obtain ⟨Y,iY⟩ := (core.models.2 i).mp iw
-  obtain ⟨L,iL⟩ := (core.ideals.2 i).mp iw
-  obtain ⟨p',_,r,v,ip',ir,tag,record,vY,vL⟩ := core.row i Y L iY iL
+  obtain_dep ⟨Y,iY⟩ := (core.models.2 i).mp iw
+  obtain_dep ⟨L,iL⟩ := (core.ideals.2 i).mp iw
+  obtain_dep ⟨p',_,r,v,ip',ir,tag,record,vY,vL⟩ := core.row i Y L iY iL
   have eq := chain.2 i p' p ip' ip
   subst p'
   have own n := Rt_tuple_d.members_l tag P.transitive (rd_entry_transitive_l P.transitive A.property ir).2 n
-  obtain ⟨_,root⟩ := Q.row_l Z wf hw
-  obtain ⟨hist,len,tip,tr,last,j,crit,ab,ij,_⟩ := cl_limit_record_read_l Z hw Q root record
-  refine ⟨Y,L,v,iY,iL,record,own,vY,vL,fun B trace => ⟨v 1,v 2,v 3,v 4,v 5,P.k.val,v 11,v 12,v 13,v 14,v 15,len,hist.diagram,
+  obtain_dep ⟨_,root⟩ := Q.row_l Z wf hw
+  obtain_dep ⟨hist,len,tip,tr,last,j,crit,ab,ij,_⟩ := cl_limit_record_read_l Z hw Q root record
+  refine_pack ⟨Y,L,v,iY,iL,record,own,vY,vL,fun B trace => ⟨v 1,v 2,v 3,v 4,v 5,P.k.val,v 11,v 12,v 13,v 14,v 15,len,hist.diagram,
     hist.linear,hist.first,hist.steps,hist.limits,tip,tr,last,j,own 14,own 12,ab,ij,vY.symm ▸ vL.symm ▸ trace⟩,?_⟩
   have em := hist.diagram.elementary z P.k.val (v 14) Q.c Q.D Q.R (v 11) (v 12) (v 13)
     j hist.first tip Q.src.1 last.1
-  obtain ⟨x,param⟩ := Q.parameter
+  obtain_dep ⟨x,param⟩ := Q.parameter
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have wEq : (⟨ω,wQ⟩ : W[Q.src,Q.R].Domain) = Q.w := Subtype.ext Q.omega_eq.symm
   have kEq : (⟨Q.k.val,em.1.1.input_mem_of_pairMember crit⟩ : W[Q.src,Q.R].Domain) = Q.k := Subtype.ext rfl
@@ -43,7 +43,7 @@ theorem Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : Co_
   have par : Co_parameter_witness_d Q.kpD ⟨ω,wQ⟩
       ⟨Q.k.val,em.1.1.input_mem_of_pairMember crit⟩ ⟨Q.a.val,em.1.1.input_mem_of_pairMember ab⟩ x := by
     simpa only [wEq,kEq,aEq] using param
-  obtain ⟨hx,up⟩ := co_parameter_stage_l Z hw wQ x.property Q.transitive tr P.transitive
+  obtain_dep ⟨hx,up⟩ := co_parameter_stage_l Z hw wQ x.property Q.transitive tr P.transitive
     Q.src last P.src Q.kpD P.kpD em crit ab (own 12) par
   have wp : M.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   let W := W[P.src,P.R]
@@ -62,13 +62,13 @@ theorem Cl_native_terminal_d.condition_l {ω Ω z q : M.Domain} {P : Co_pmax_con
     (roots : ∀ i p, Rd_entry_d i p E.val → Nonempty (Co_pmax_condition_d Z ω Ω z p)) :
     ∃ q', ∃ P' : Co_pmax_condition_d Z ω Ω z q',
       P'.D = P.D ∧ P'.k.val = P.k.val ∧ P'.J.val = P.J.val ∧ P'.a.val = b.val := by
-  obtain ⟨i,_,iw⟩ := hw.1.1
-  obtain ⟨p,ip⟩ := (domain i).mp iw
+  obtain_dep ⟨i,_,iw⟩ := hw.1.1
+  obtain_dep ⟨p,ip⟩ := (domain i).mp iw
   obtain ⟨Q⟩ := roots i p ip
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,x,par⟩ := h.history_parameter_l CM wω zz wf hw chain iw ip Q
-  obtain ⟨q',code⟩ := rt_tuple_exists_l K (fun i : Fin 3 => [P.D,P.J.val,b.val].get i)
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,x,par⟩ := h.history_parameter_l CM wω zz wf hw chain iw ip Q
+  obtain_dep ⟨q',code⟩ := rt_tuple_exists_l K (fun i : Fin 3 => [P.D,P.J.val,b.val].get i)
   let P' : Co_pmax_condition_d Z ω Ω z q' :=
     { P with a := b, parameter := ⟨x,par⟩, code := code }
-  exact ⟨q',P',rfl,rfl,rfl,rfl⟩
+  exact_pack ⟨q',P',rfl,rfl,rfl,rfl⟩
 
 end YesMetaZFC.SetTheory.Pmax

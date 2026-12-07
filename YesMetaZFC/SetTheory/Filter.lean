@@ -1,4 +1,4 @@
-import Std
+import Init.Classical
 
 /-!
 # 宿主层滤子
@@ -22,25 +22,26 @@ universe u v
 namespace Filter
 
 /-- 在 `α` 上的子集族，以子集谓词为参数。 -/
-abbrev SetFamily (α : Type u) := (α → Prop) → Prop
+noncomputable abbrev SetFamily (α : Type u) := (α → Prop) → Prop
 
 /-- 全载体子集。 -/
-def univSet {α : Type u} : α → Prop := fun _ => True
+noncomputable def univSet {α : Type u} : α → Prop := fun _ => True
 
 /-- 空子集。 -/
-def emptySet {α : Type u} : α → Prop := fun _ => False
+noncomputable def emptySet {α : Type u} : α → Prop := fun _ => False
 
 /-- 两个子集的交。 -/
-def Inter {α : Type u} (s t : α → Prop) : α → Prop := fun x => s x ∧ t x
+noncomputable def Inter {α : Type u} (s t : α → Prop) : α → Prop := fun x => s x ∧ t x
 
 /-- 子集包含关系。 -/
-def Subset {α : Type u} (s t : α → Prop) : Prop := ∀ ⦃x⦄, s x → t x
+noncomputable def Subset {α : Type u} (s t : α → Prop) : Prop := ∀ ⦃x⦄, s x → t x
 
 /-- 子集补集。 -/
-def Complement {α : Type u} (s : α → Prop) : α → Prop := fun x => ¬ s x
+noncomputable def Complement {α : Type u} (s : α → Prop) : α → Prop := fun x => ¬ s x
 
 end Filter
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- `α` 上的滤子：包含全空间、向上封闭并对二元交封闭的子集族。 -/
 structure Filter (α : Type u) where
   sets : Filter.SetFamily α
@@ -49,7 +50,7 @@ structure Filter (α : Type u) where
   inter_mem : ∀ ⦃s t : α → Prop⦄, sets s → sets t → sets (Filter.Inter s t)
 
 /-- 滤子不包含空集时称为真滤子。 -/
-def Filter.Proper {α : Type u} (F : Filter α) : Prop := ¬ F.sets Filter.emptySet
+noncomputable def Filter.Proper {α : Type u} (F : Filter α) : Prop := ¬ F.sets Filter.emptySet
 
 namespace Filter
 
@@ -66,14 +67,14 @@ theorem ext_l {α : Type u} {F G : Filter α}
       exact propext (h s)
 
 /-- 滤子成员关系的记号接口。 -/
-instance {α : Type u} : Membership (α → Prop) (Filter α) :=
+noncomputable instance {α : Type u} : Membership (α → Prop) (Filter α) :=
   ⟨fun F s => F.sets s⟩
 
 /-- 若谓词的真值集属于滤子，则称该谓词最终成立。 -/
-def Eventually {α : Type u} (F : Filter α) (p : α → Prop) : Prop := F.sets p
+noncomputable def Eventually {α : Type u} (F : Filter α) (p : α → Prop) : Prop := F.sets p
 
 /-- 若谓词的补集不属于滤子，则称该谓词频繁成立。 -/
-def Frequently {α : Type u} (F : Filter α) (p : α → Prop) : Prop :=
+noncomputable def Frequently {α : Type u} (F : Filter α) (p : α → Prop) : Prop :=
   ¬ F.sets (Complement p)
 
 /-- 最终成立的谓词在逐点蕴含下保持。 -/
@@ -86,7 +87,7 @@ theorem Eventually.and_l {α : Type u} {F : Filter α} {p q : α → Prop}
   F.inter_mem hp hq
 
 /-- 由 `base` 生成的主滤子，即所有包含 `base` 的子集。 -/
-def principal {α : Type u} (base : α → Prop) : Filter α where
+noncomputable def principal {α : Type u} (base : α → Prop) : Filter α where
   sets := fun s => Subset base s
   univ_mem := by
     intro x hx
@@ -99,7 +100,7 @@ def principal {α : Type u} (base : α → Prop) : Filter α where
     exact ⟨hs hx, ht hx⟩
 
 /-- 像滤子：目标子集属于像滤子，当且仅当其原像属于原滤子。 -/
-def map {α : Type u} {β : Type v} (f : α → β) (F : Filter α) : Filter β where
+noncomputable def map {α : Type u} {β : Type v} (f : α → β) (F : Filter α) : Filter β where
   sets := fun s => F.sets (fun x => s (f x))
   univ_mem := F.univ_mem
   upward := by
@@ -118,7 +119,7 @@ theorem map_proper_of_proper_l {α : Type u} {β : Type v} {f : α → β} {F : 
   exact hF h
 
 /-- 拉回滤子：若 `s` 包含某个目标大集的原像，则 `s` 属于拉回滤子。 -/
-def comap {α : Type u} {β : Type v} (f : α → β) (G : Filter β) : Filter α where
+noncomputable def comap {α : Type u} {β : Type v} (f : α → β) (G : Filter β) : Filter α where
   sets := fun s => ∃ t, G.sets t ∧ Subset (fun x => t (f x)) s
   univ_mem := by
     refine ⟨univSet, G.univ_mem, ?_⟩
@@ -149,7 +150,7 @@ theorem comap_proper_of_surjective_l {α : Type u} {β : Type v} {f : α → β}
   exact hsub hy
 
 /-- `f` 从 `F` 到 `G` 收敛，按目标大集的原像直接定义。 -/
-def Tendsto {α : Type u} {β : Type v} (f : α → β) (F : Filter α) (G : Filter β) : Prop :=
+noncomputable def Tendsto {α : Type u} {β : Type v} (f : α → β) (F : Filter α) (G : Filter β) : Prop :=
   ∀ s, G.sets s → F.sets (fun x => s (f x))
 
 /-- `f` 收敛到 `G`，当且仅当 `f` 的像滤子包含 `G` 的每个大集。 -/
@@ -172,7 +173,7 @@ theorem not_not_nonempty_of_proper_principal_l {α : Type u} {s : α → Prop}
   exact hn ⟨x, hx⟩
 
 /-- 有限多个子集的交；空列表对应全空间。 -/
-def finiteInter {α : Type u} : List (α → Prop) → α → Prop
+noncomputable def finiteInter {α : Type u} : List (α → Prop) → α → Prop
   | [] => univSet
   | s :: ss => Inter s (finiteInter ss)
 
@@ -195,11 +196,11 @@ theorem finiteInter_append_l {α : Type u} (xs ys : List (α → Prop)) :
 
 /-- 若 `base` 的每个有限子族都有非空交，则称其具有有限交性质。
 见证列表中允许重复出现同一个子集。 -/
-def HasFiniteIntersectionProperty {α : Type u} (base : Filter.SetFamily α) : Prop :=
+noncomputable def HasFiniteIntersectionProperty {α : Type u} (base : Filter.SetFamily α) : Prop :=
   ∀ xs : List (α → Prop), (∀ s, s ∈ xs → base s) → ∃ x, finiteInter xs x
 
 /-- 由子集族生成的滤子由其有限交的所有超集构成。 -/
-def generated {α : Type u} (base : Filter.SetFamily α) : Filter α where
+noncomputable def generated {α : Type u} (base : Filter.SetFamily α) : Filter α where
   sets := fun s => ∃ xs : List (α → Prop),
     (∀ t, t ∈ xs → base t) ∧ Filter.Subset (finiteInter xs) s
   univ_mem := by
@@ -275,15 +276,15 @@ theorem not_complement_mem_of_proper_l {α : Type u} {F : Filter α}
   exact hx.2 hx.1
 
 /-- 两个滤子对应子集族之间的包含关系。 -/
-def Extends {α : Type u} (F G : Filter α) : Prop :=
+noncomputable def Extends {α : Type u} (F G : Filter α) : Prop :=
   ∀ s, F.sets s → G.sets s
 
 /-- 在真滤子中极大：任何包含它的真滤子也包含于它。 -/
-def IsMaximalProper {α : Type u} (F : Filter α) : Prop :=
+noncomputable def IsMaximalProper {α : Type u} (F : Filter α) : Prop :=
   Proper F ∧ ∀ G, Extends F G → Proper G → ∀ s, G.sets s → F.sets s
 
 /-- 超滤定义为极大真滤子；构造性接口保留其自然的双重否定补集判定。 -/
-abbrev IsUltrafilter {α : Type u} (F : Filter α) : Prop := IsMaximalProper F
+noncomputable abbrev IsUltrafilter {α : Type u} (F : Filter α) : Prop := IsMaximalProper F
 
 /-- 极大真滤子对任意集合或其补集的成员析取满足双重否定形式。
 证明只将原滤子与给定集合生成的扩张写出，不调用选择公理或排中律。 -/

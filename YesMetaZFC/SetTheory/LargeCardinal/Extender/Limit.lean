@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ep_limit_d (hZF : M.Models ZF) (ω κ L X R F : M.Domain) : Prop := ∃ J O Z A p T S q c C V,
+noncomputable def Ep_limit_d (hZF : M.Models ZF) (ω κ L X R F : M.Domain) : Prop := ∃ J O Z A p T S q c C V,
   Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S ∧ Di_limit_d A p T S q C V ∧
   Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C V ∧ Wf_rel_d C V ∧
   Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S ∧ Ep_collapse_d hZF ω X R q c C V
@@ -22,8 +22,8 @@ def Ep_limit_d (hZF : M.Models ZF) (ω κ L X R F : M.Domain) : Prop := ∃ J O 
 theorem ep_support_cover_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S m a : M.Domain}
     (hω : M.IsOmega ω) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)
     (hm : M.mem m ω) (ha : Fn0_d m L a) : ∃ b q, M.mem b J ∧ Ei_map_d ω L a b q := by
-  obtain ⟨n, b, q, _, hn, hb, hq, hqa, _⟩ := ec_join_l hZF hω hm hm ha ha
-  exact ⟨b, q, (h.indices b).mpr ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) hb.1, hb.2⟩,
+  obtain_dep ⟨n, b, q, _, hn, hb, hq, hqa, _⟩ := ec_join_l hZF hω hm hm ha ha
+  exact_pack ⟨b, q, (h.indices b).mpr ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) hb.1, hb.2⟩,
     m, n, hm, hn, hq, fn0_of_function_l (ZF.modelsKP hZF) hb.1, hqa⟩
 
 theorem ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
@@ -36,14 +36,14 @@ theorem ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have family := hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X
   have coherent := hc.source_l I X
-  obtain ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, elem⟩ := ep_ultrapower_l hZF h family coherent
+  obtain_dep ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, elem⟩ := ep_ultrapower_l hZF h family coherent
   have wf : Wf_rel_d X R := by
     obtain ⟨_, hM⟩ := h.code
     intro Y _ hn
-    obtain ⟨x, hx, least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
+    obtain_dep ⟨x, hx, least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
     exact ⟨x, hx, fun y hy hyx => least y hy (((hM.2 y x).mp hyx).2.2)⟩
   have hw := ep_limit_wf_l hZF h.omega (ZFC.dc_l I hZFC h.omega) hωL hF hc complete hs limit wf
-  exact ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, hw,
+  exact_pack ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, hw,
     elem, ep_collapse_l hZF h family hs limit model elem hw⟩
 
 /-- 每个实际短扩展器都可在现有源内部函数族上自动形成良基极限。 -/

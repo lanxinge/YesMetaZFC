@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.CodePattern
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.IntrinsicKernel
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomDecode
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 原始模式证书外壳的正负对象表示
@@ -17,15 +18,15 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped Symbols
 set_option autoImplicit false
 
-def pattern (tag : Nat) : Pattern :=
+noncomputable def pattern (tag : Nat) : Pattern :=
   nodePattern (.literal tag) [(nodePattern .first []), .second]
 
 /-- 正文保持原始树；这里不调用 `ProjectDecode`。 -/
-def decode (tag : Nat) : Tree → Option (Nat × Tree)
+noncomputable def decode (tag : Nat) : Tree → Option (Nat × Tree)
   | .node inputTag [(.node count []), body] => if inputTag == tag then some (count, body) else none
   | _ => none
 
-def check (tag : Nat) (input : Tree) : Bool := (decode tag input).isSome
+noncomputable def check (tag : Nat) (input : Tree) : Bool := (decode tag input).isSome
 
 /-- 数值层反演同时固定外壳、参数和正文码，允许候选正文码是任意自然数。 -/
 theorem value_iff (tag : Nat) (input : Tree) (count bodyCode : Nat) :
@@ -119,7 +120,7 @@ private theorem fields_bound (tag : Nat) (fields : List Tree) :
   Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _)
 
 /-- 图对所有输入使用同一个固定模式，不把已计算的结论放进模板。 -/
-def condition {bound free : SetContext} (tag : Nat) (input : SetTerm bound free) :
+noncomputable def condition {bound free : SetContext} (tag : Nat) (input : SetTerm bound free) :
     SetFormula bound free := CodePattern.graph (pattern tag) input
 
 theorem condition_delta0 {bound free : SetContext} (tag : Nat) (input : SetTerm bound free) :
@@ -141,7 +142,7 @@ theorem negative (tag : Nat) (input : Tree) (h : check tag input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition tag (numₘ(treeValue input) : Code)) := by
   apply CodePattern.negative intrinsic_zfc_certificate_core
   intro count _ bodyCode _ hEq
-  obtain ⟨body, hShape, _⟩ := (value_iff tag input count bodyCode).mp hEq
+  obtain_dep ⟨body, hShape, _⟩ := (value_iff tag input count bodyCode).mp hEq
   have hTrue := (check_eq_true_iff tag input).mpr ⟨count, body, hShape⟩
   rw [h] at hTrue
   contradiction
@@ -159,9 +160,9 @@ theorem negative_at_tree (tag : Nat) (input : Tree) (h : check tag input = false
     (negative tag input h)
 
 /-- 当前 ZFC 呈现中的实际两个模式标签；替换不被悄悄加入原公理表。 -/
-def zfcCheck (input : Tree) : Bool := check 8 input || check 9 input
+noncomputable def zfcCheck (input : Tree) : Bool := check 8 input || check 9 input
 
-def zfcCondition {bound free : SetContext} (input : SetTerm bound free) :
+noncomputable def zfcCondition {bound free : SetContext} (input : SetTerm bound free) :
     SetFormula bound free := condition 8 input ∨ₘ condition 9 input
 
 theorem zfcCondition_delta0 {bound free : SetContext} (input : SetTerm bound free) :
@@ -214,8 +215,8 @@ private theorem decode_schema_shape {input : Tree} {certificate : ZFCAxiomCertif
     change (scalar countTree).bind (fun count =>
       (ProjectDecode.unarySchema count body).bind
         (fun schema => some (ZFCAxiomCertificate.separation schema))) = some certificate at h
-    obtain ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨schema, _, hResult⟩ := Option.bind_eq_some_iff.mp hBody
+    obtain_dep ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨schema, _, hResult⟩ := Option.bind_eq_some_iff.mp hBody
     cases hResult
     change check 8 (.node 8 [countTree, body]) = true
     rw [scalar_shape hCount]
@@ -224,8 +225,8 @@ private theorem decode_schema_shape {input : Tree} {certificate : ZFCAxiomCertif
     change (scalar countTree).bind (fun count =>
       (ProjectDecode.binarySchema count body).bind
         (fun schema => some (ZFCAxiomCertificate.collection schema))) = some certificate at h
-    obtain ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨schema, _, hResult⟩ := Option.bind_eq_some_iff.mp hBody
+    obtain_dep ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨schema, _, hResult⟩ := Option.bind_eq_some_iff.mp hBody
     cases hResult
     change check 9 (.node 9 [countTree, body]) = true
     rw [scalar_shape hCount]

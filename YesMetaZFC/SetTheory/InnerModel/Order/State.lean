@@ -11,10 +11,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Rw_state_d (p q : M.Domain) : Prop := ∃ U R V S,
+noncomputable def Rw_state_d (p q : M.Domain) : Prop := ∃ U R V S,
   Rp_proj_d false p U ∧ Rp_proj_d true p R ∧ Rw_successor_d U R V S ∧ KPair_d M q V S
 
-def rw_state_s : S1_binary 0 where
+noncomputable def rw_state_s : S1_binary 0 where
   matrix := {
     -- 量词后的槽位为 W,S,V,R,U,T,q,p。
     code := closedₛ[by
@@ -31,7 +31,7 @@ def rw_state_s : S1_binary 0 where
       (.conj (rp_proj_delta_l ..) (.conj (rp_proj_delta_l ..)
         (.conj (rw_successor_s.matrix.delta0.bind_l _) (kpair0_delta_l ..)))))))) }
 
-def Rw_state_cert_d (T p q : M.Domain) : Prop := ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧ ∃ V, M.mem V T ∧
+noncomputable def Rw_state_cert_d (T p q : M.Domain) : Prop := ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧ ∃ V, M.mem V T ∧
   ∃ S, M.mem S T ∧ ∃ W, M.mem W T ∧ Rp_proj_d false p U ∧ Rp_proj_d true p R ∧
     Rw_successor_cert_d W U R V S ∧ KPair_d M q V S
 
@@ -47,23 +47,23 @@ theorem rw_state_sat_l (hKP : M.Models KP) (ρ : Env M 0) (p q : M.Domain) :
   simp only [schema_read, rw_state_matrix_l hKP]
   constructor
   · rintro ⟨_, U, _, R, _, V, _, S, _, W, _, hu, hr, hw, hq⟩
-    exact ⟨U, R, V, S, hu, hr, rw_successor_cert_sound_l hw, hq⟩
+    exact_pack ⟨U, R, V, S, hu, hr, rw_successor_cert_sound_l hw, hq⟩
   · rintro ⟨U, R, V, S, hu, hr, h, hq⟩
-    obtain ⟨W, hw⟩ := rw_successor_cert_exists_l hKP h
-    obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [U, R, V, S, W]
-    exact ⟨T, U, (ht U (by simp)).2, R, (ht R (by simp)).2, V, (ht V (by simp)).2,
+    obtain_dep ⟨W, hw⟩ := rw_successor_cert_exists_l hKP h
+    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [U, R, V, S, W]
+    exact_pack ⟨T, U, (ht U (by simp)).2, R, (ht R (by simp)).2, V, (ht V (by simp)).2,
       S, (ht S (by simp)).2, W, (ht W (by simp)).2, hu, hr, hw, hq⟩
 
 theorem rw_state_total_l (hKP : M.Models KP) (p : M.Domain) : ∃ q, Rw_state_d p q := by
-  obtain ⟨U, hu⟩ := rp_proj_total_l hKP false p
-  obtain ⟨R, hr⟩ := rp_proj_total_l hKP true p
-  obtain ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
-  obtain ⟨q, hq⟩ := (kp_pair_l hKP).total V S
-  exact ⟨q, U, R, V, S, hu, hr, h, hq⟩
+  obtain_dep ⟨U, hu⟩ := rp_proj_total_l hKP false p
+  obtain_dep ⟨R, hr⟩ := rp_proj_total_l hKP true p
+  obtain_dep ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
+  obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total V S
+  exact_pack ⟨q, U, R, V, S, hu, hr, h, hq⟩
 
 theorem rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_d p q) (g : Rw_state_d p r) : q = r := by
-  obtain ⟨U, R, V, S, hu, hr, h, hq⟩ := h
-  obtain ⟨U', R', V', S', hu', hr', g, hrq⟩ := g
+  obtain_dep ⟨U, R, V, S, hu, hr, h, hq⟩ := h
+  obtain_dep ⟨U', R', V', S', hu', hr', g, hrq⟩ := g
   have he := rp_proj_unique_l hE hu hu'; subst U'
   have he := rp_proj_unique_l hE hr hr'; subst R'
   obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hE h g

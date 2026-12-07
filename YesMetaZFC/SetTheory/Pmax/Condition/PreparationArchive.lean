@@ -9,8 +9,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 原壳的检查名在同一准备滤子下进入两次实际求值。
     小扩张中已有完整档案，其元组、全部有界检查和末端记录在大扩张中取同一个值。 -/
@@ -83,8 +83,8 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
       exact (smem_member_l I small.1 small.2 b a).mp h
   let b : L.Domain := ⟨p,trK Q qK p pq⟩
   have bQ := (smem_member_l I small.1 small.2 b ⟨Q,qK⟩).mpr pq
-  obtain ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l kK sep wL (U := G ∘ j) bQ pu
-  obtain ⟨k,ki,kf,kv⟩ := il_weak_extension_image_l kK kN wL wV j ji jf ⟨Q,qK⟩ G
+  obtain_dep ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l kK sep wL (U := G ∘ j) bQ pu
+  obtain_dep ⟨k,ki,kf,kv⟩ := il_weak_extension_image_l kK kN wL wV j ji jf ⟨Q,qK⟩ G
   have down (a : L.Domain) (X : V.Domain) (h : V.MemberSubset X (j a)) : ∃ Y, j Y = X := by
     have xs := mh_hereditary_subsets_l Z hw lim hC outer trH big trN map kC a.val a.property X.val X.property
       (fun z hz => by
@@ -95,14 +95,14 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
   have cover (a : E.Domain) (X : F.Domain) (h : F.MemberSubset X (k a)) : ∃ Y, k Y = X := by
     have subset y (hy : y ∈ X.val) : y ∈ a.val := (kv a) ▸
       h ⟨y,ext_transitive_l A G X.property hy⟩ hy
-    obtain ⟨Y,hY⟩ := il_weak_named_subset_extension_l kK kN sepN wL wV j ji jf down
+    obtain_dep ⟨Y,hY⟩ := il_weak_named_subset_extension_l kK kN sepN wL wV j ji jf down
       (B := ⟨Q,qK⟩) (R := ⟨T,tK⟩) (z := ⟨Q,qK⟩) o gN a X subset
     exact ⟨Y,Subtype.ext ((kv Y).trans hY)⟩
   let cK : V.Domain := ⟨K,map.1.1.input_mem_of_pairMember kC⟩
   have cRange (a : V.Domain) : V.mem a cK ↔ ∃ b, j b = a :=
     (smem_member_l I big.1 big.2 a cK).trans ⟨fun h => ⟨⟨a.val,h⟩,Subtype.ext rfl⟩,
       fun ⟨b,h⟩ => congrArg Subtype.val h ▸ b.property⟩
-  obtain ⟨t₀,D₀,tn,tD,range⟩ := il_weak_extension_range_l kK kN sepN wL wV j ji jf down cK cRange
+  obtain_dep ⟨t₀,D₀,tn,tD,range⟩ := il_weak_extension_range_l kK kN sepN wL wV j ji jf down cK cRange
     (B := ⟨Q,qK⟩) (b := j b) (G := G) (gN.proper (j b) pu).1 pu
   have dRange (x : F.Domain) : F.mem x D₀ ↔ ∃ a, k a = x := (range x).trans
     (exists_congr fun a => ⟨fun h => Subtype.ext ((kv a).trans h),fun h => (kv a).symm.trans (congrArg Subtype.val h)⟩)
@@ -124,11 +124,11 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
       · obtain ⟨y,hy,rfl⟩ := (kf X x).mp hx
         exact mem.mpr (h.1 y hy)
       · obtain ⟨D,rfl⟩ := cover (e a) C hC.1.1
-        obtain ⟨y,yx,yd⟩ := h.2 D ((club (e a) D).mpr hC)
+        obtain_dep ⟨y,yx,yd⟩ := h.2 D ((club (e a) D).mpr hC)
         exact ⟨k y,mem.mpr yx,mem.mpr yd⟩
     · intro h
       refine ⟨fun x hx => mem.mp (h.1 (k x) (mem.mpr hx)),fun D hD => ?_⟩
-      obtain ⟨y,yx,yd⟩ := h.2 (k D) ((club (e a) D).mp hD)
+      obtain_dep ⟨y,yx,yd⟩ := h.2 (k D) ((club (e a) D).mp hD)
       obtain ⟨x,hx,rfl⟩ := (kf X y).mp yx
       exact ⟨x,hx,mem.mp yd⟩
   let a : L.Domain → M.Domain := Subtype.val
@@ -151,11 +151,11 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
   have hT := pull (rt_tuple0_delta_l s (.bound 0)) η
     ((rt_tuple0_sat_l Z.1 (image_env_l a η) s (.bound 0)).mpr code)
   have oK := co_cond_order_native_l Z trK small kK qK tK qK O
-  obtain ⟨J,jJ⟩ := il_weak_ns_l kK sep powerK wL (p := b) oK gK pu (e (x 18)) (ev (x 18))
+  obtain_dep ⟨J,jJ⟩ := il_weak_ns_l kK sep powerK wL (p := b) oK gK pu (e (x 18)) (ev (x 18))
   have value := (kv (e (x 18))).trans ((ev (x 18)).trans (weak_ground_value_image_l wL wV j jf (x 18)))
-  obtain ⟨J',jJ'⟩ := il_weak_ns_l kN sepN power wV (p := j b) o gN pu (k (e (x 18))) value
+  obtain_dep ⟨J',jJ'⟩ := il_weak_ns_l kN sepN power wV (p := j b) o gN pu (k (e (x 18))) value
   have same := il_ns_image_l k ki kf (ext_extensional_l A G) (cover (e (x 18))) (stat (x 18)) jJ jJ'
-  refine ⟨e,k,ei,ef,ki,kf,kv,fun a₀ => (ev a₀).trans (weak_ground_value_image_l wL wf a af a₀),
+  refine_pack ⟨e,k,ei,ef,ki,kf,kv,fun a₀ => (ev a₀).trans (weak_ground_value_image_l wL wf a af a₀),
     cover,stat,⟨t₀,D₀,tn,tD,dTrans,dRange⟩,?_,?_,h.1,h.2,?_,?_,J,jJ,same.symm ▸ jJ'⟩
   · exact (rt_tuple0_sat_l (ext_extensional_l W (G ∘ j)) (image_env_l e η) s (.bound 0)).mp hT.1
   · exact (rt_tuple0_sat_l (ext_extensional_l A G) (image_env_l k (image_env_l e η)) s (.bound 0)).mp hT.2

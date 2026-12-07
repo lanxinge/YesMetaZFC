@@ -40,36 +40,36 @@ theorem Co_pmax_condition_d.tape_limit_l {ω Ω z q : M.Domain} (P : Co_pmax_con
       (fun x hx => ht.1.transitive ω₀ wκ x (sub x hx)) all
   have nw : M.IsOmega ω₀.val := wω.symm ▸ hw
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l P.circle.core
-  obtain ⟨B,_,power,_⟩ := P.circle.double_power
-  obtain ⟨Codes,codes⟩ := co_scode_circle_l Z k Subtype.val (fun _ _ h => Subtype.ext h)
+  obtain_dep ⟨B,_,power,_⟩ := P.circle.double_power
+  obtain_dep ⟨Codes,codes⟩ := co_scode_circle_l Z k Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I P.src P.transitive) wo nw ht power sep
   have scale := cl_limit_scale_l Z k sep Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I P.src P.transitive) wo nw ht lim.1 (.inl ⟨rfl,ακ⟩)
-  obtain ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,A,N,J,V,run,keep,_,_,_,_,_,small,higher,sup,_,incoming,_,_,_⟩ :=
+  obtain_dep ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,A,N,J,V,run,keep,_,_,_,_,_,small,higher,sup,_,incoming,_,_,_⟩ :=
     P.tape_limit_rows_l CM wω zz wf hw zero hΩ chain roots lim scale tape
   obtain ⟨rows,βκ⟩ := small rfl
-  obtain ⟨η,T',Qs',Gs',H',As',L',U',p,hη,run',pre,_,last,tag⟩ :=
+  obtain_dep ⟨η,T',Qs',Gs',H',As',L',U',p,hη,run',pre,_,last,tag⟩ :=
     cl_native_run_append_l k wo codes uniform run rows βκ higher incoming
   let v : Fin 7 → W.Domain := fun i => [η,T',Qs',Gs',H',As',L'].get i
   have cont : Cl_tape_continuous_d α β H' := by
     intro _ x
     constructor
     · intro hx
-      obtain ⟨t,δ,tδ,xd⟩ := (sup x).mp hx
+      obtain_dep ⟨t,δ,tδ,xd⟩ := (sup x).mp hx
       have ht := ((cl_stage_run_native_view_l k run).heights.2 t).mpr ⟨δ,tδ⟩
       exact ⟨t,ht,δ,(pre.heights t δ ht).mpr tδ,xd⟩
     · rintro ⟨t,ht,δ,tδ,xd⟩
       exact (sup x).mpr ⟨t,δ,(pre.heights t δ ht).mp tδ,xd⟩
   have seed : Cl_tape_seed_d S F α L' z₀ := fun t ht =>
     (it_successor_not_limit_l k.1 (lim.1.mem ht.predecessor_mem) ht lim).elim
-  obtain ⟨_,_,_,nd,_,_,_,_,union⟩ := rows.1
-  obtain ⟨o,_,ow⟩ := wo.1.1
-  obtain ⟨Y,oy⟩ := (nd o).mp ow
-  obtain ⟨_,_,_,_,βY,_⟩ := rows.root_fields_l k oy
+  obtain_dep ⟨_,_,_,nd,_,_,_,_,union⟩ := rows.1
+  obtain_dep ⟨o,_,ow⟩ := wo.1.1
+  obtain_dep ⟨Y,oy⟩ := (nd o).mp ow
+  obtain_dep ⟨_,_,_,_,βY,_⟩ := rows.root_fields_l k oy
   have βV := (union β).mpr ⟨o,ow,Y,oy,βY⟩
-  obtain ⟨g,gi⟩ := rows.2
-  obtain ⟨e,fn,onto⟩ := co_stage_enum_kp_l k ⟨g,(co_inj0_iff_l k).mp gi⟩ βV
-  obtain ⟨r,s,next,slot⟩ := cl_tape_pack_l k (v := v) (U := z₀) tape.1.2.2 hη run' tag last fn onto seed cont (by
+  obtain_dep ⟨g,gi⟩ := rows.2
+  obtain_dep ⟨e,fn,onto⟩ := co_stage_enum_kp_l k ⟨g,(co_inj0_iff_l k).mp gi⟩ βV
+  obtain_dep ⟨r,s,next,slot⟩ := cl_tape_pack_l k (v := v) (U := z₀) tape.1.2.2 hη run' tag last fn onto seed cont (by
     intro i y t iy a b c slot
     have hi := (tape.1.2.2 i).mpr ⟨y,iy⟩
     have before := cl_tape_state_read_l k tape iy slot
@@ -77,7 +77,7 @@ theorem Co_pmax_condition_d.tape_limit_l {ω Ω z q : M.Domain} (P : Co_pmax_con
       (tape.1.1.transitive i hi x) (fun same => (k.1.eq_of_same_members x i same).symm ▸ hi)
     exact cl_stage_prefix_native_iff_l.mpr
       ((keep i y t iy a b c slot).1.trans_kp_l k pre sub before.2.1.2.1 run.2.1 run.2.2.2.1))
-  obtain ⟨F',out,cut,entry⟩ := cl_recursive_append_l k tape hη next
-  exact ⟨F',r,s,β,b,A,N,J,V,v,_,hη,next,out,cut,entry,slot⟩
+  obtain_dep ⟨F',out,cut,entry⟩ := cl_recursive_append_l k tape hη next
+  exact_pack ⟨F',r,s,β,b,A,N,J,V,v,_,hη,next,out,cut,entry,slot⟩
 
 end YesMetaZFC.SetTheory.Pmax

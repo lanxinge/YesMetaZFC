@@ -62,13 +62,13 @@ theorem mc_choice_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B P : M.Domain}
     (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => H⟩
   have sat X Y : φ.denote η X Y ↔ Mc_next_d I ω κ c H R V B X Y := readₛ mc_next_sat_l I hZF.1 ..
   have into X (good : Mc_hull_d I ω κ c H R V B X) : M.mem X P := by
-    obtain ⟨_, d, S, μ, sub, _, _, _, _⟩ := good
+    obtain_dep ⟨_, d, S, μ, sub, _, _, _, _⟩ := good
     exact (power X).mpr sub.subset
-  obtain ⟨F, fn, read⟩ := ZFC.uniformize_formula_l I hZFC φ η (X := P) (Y := P) (by
+  obtain_dep ⟨F, fn, read⟩ := ZFC.uniformize_formula_l I hZFC φ η (X := P) (Y := P) (by
     intro X _
     by_cases good : Mc_hull_d I ω κ c H R V B X
-    · obtain ⟨hBX, d, S, μ, sub, elem, hμ, ⟨j, small⟩, low⟩ := good
-      obtain ⟨Y, d', S', α, sub', elem', incl, size, hα, hαY, above, low'⟩ :=
+    · obtain_dep ⟨hBX, d, S, μ, sub, elem, hμ, ⟨j, small⟩, low⟩ := good
+      obtain_dep ⟨Y, d', S', α, sub', elem', incl, size, hα, hαY, above, low'⟩ :=
         mh_rank_extension_l hZFC hω hχ hωχ hH model sub elem (hBX κ hκB) (hBX U hUB) (hBX V hVB)
           hωκ hκ hU nonprincipal complete hρ rank hμ small
       have goodY : Mc_hull_d I ω κ c H R V B Y :=

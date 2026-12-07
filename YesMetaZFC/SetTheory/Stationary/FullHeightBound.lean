@@ -14,7 +14,7 @@ open Definitional.Project InnerModel
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {P R : M.Domain} {G : M.Domain → Prop}
   (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (generic : Generic_d M P R P G)
@@ -27,7 +27,7 @@ theorem ft_image_representative_l {B : M.Domain} {p q : Ft_raw_m hZF order gener
   obtain ⟨c, constant, rfl⟩ := image
   induction p using Quotient.inductionOn with
   | h s =>
-    obtain ⟨r, eq, fn⟩ := ft_bounded_representative_l hZF (fun a y x edge hxy => by
+    obtain_dep ⟨r, eq, fn⟩ := ft_bounded_representative_l hZF (fun a y x edge hxy => by
       have ha := (c.domain a).mpr ⟨y, edge⟩
       exact c.function.2 a y B edge (constant a ha) ▸ hxy) member
     exact ⟨r, ((ft_class_eq_l hZF order generic s r).mpr eq).symm, fn⟩
@@ -36,10 +36,10 @@ theorem ft_image_representative_l {B : M.Domain} {p q : Ft_raw_m hZF order gener
 theorem ft_representative_member_l {B : M.Domain} (r : Ft_rep_m I G)
     (fn : M.IsSetFunctionFromTo I r.graph r.condition B) : ∃ q,
     Ft_image_d hZF order generic B q ∧ ft_member_d hZF order generic (ft_class_l hZF order generic r) q := by
-  obtain ⟨c, constant⟩ := ft_const_rep_l hZF generic B
-  obtain ⟨a, ha, ar, ac⟩ := ft_generic_common_l order generic r.generic c.generic
-  refine ⟨ft_class_l hZF order generic c, ⟨c, constant, rfl⟩, a, ha, ar, ac, fun z hz => ?_⟩
-  obtain ⟨x, hx⟩ := r.eval_total_l I hZF.1 ar hz
+  obtain_dep ⟨c, constant⟩ := ft_const_rep_l hZF generic B
+  obtain_dep ⟨a, ha, ar, ac⟩ := ft_generic_common_l order generic r.generic c.generic
+  refine_pack ⟨ft_class_l hZF order generic c, ⟨c, constant, rfl⟩, a, ha, ar, ac, fun z hz => ?_⟩
+  obtain_dep ⟨x, hx⟩ := r.eval_total_l I hZF.1 ar hz
   have hB : M.mem x B := hx.elim fun _ h => fn.output_mem_of_pairMember h.2
   exact ⟨x, B, hx, constant.eval_l hZF ac hz, hB⟩
 
@@ -50,8 +50,8 @@ open Definitional.Project InnerModel
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω) (above : M.mem ω m)
   (regular : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m)
@@ -66,11 +66,11 @@ include hω above regular strong rank carrier order generic
 theorem ft_height_bound_l {p jm : Ft_raw_m Z order generic}
     (image : Ft_image_d Z order generic m jm) (member : ft_member_d Z order generic p jm) :
     ∃ β q, M.mem β m ∧ Ft_image_d Z order generic β q ∧ ft_member_d Z order generic p q := by
-  obtain ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
+  obtain_dep ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
-  obtain ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
-  obtain ⟨β,hβ,bounded⟩ := ZF.ord_range_bound_l I Z regular hμ small fn
-  obtain ⟨q, jq, below⟩ := ft_representative_member_l Z order generic r bounded
+  obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
+  obtain_dep ⟨β,hβ,bounded⟩ := ZF.ord_range_bound_l I Z regular hμ small fn
+  obtain_dep ⟨q, jq, below⟩ := ft_representative_member_l Z order generic r bounded
   exact ⟨β, q, hβ, jq, eq ▸ below⟩
 
 /-- 目标秩片段 J(V_m) 的每个元素都有整张图属于 V_m 的实际代表。 -/
@@ -78,10 +78,10 @@ theorem ft_rank_representative_l {p jV : Ft_raw_m Z order generic}
     (image : Ft_image_d Z order generic V jV) (member : ft_member_d Z order generic p jV) :
     ∃ r : Ft_rep_m I G, ft_class_l Z order generic r = p ∧
       M.mem r.condition V ∧ M.mem r.graph V ∧ M.IsSetFunctionFromTo I r.graph r.condition V := by
-  obtain ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
+  obtain_dep ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
-  obtain ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
-  obtain ⟨_, _, _, graph⟩ := ZF.v_small_function_l Z regular hμ small hA rank fn
+  obtain_dep ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
+  obtain_dep ⟨_, _, _, graph⟩ := ZF.v_small_function_l Z regular hμ small hA rank fn
   exact ⟨r, eq, hA, graph, fn⟩
 
 end YesMetaZFC.SetTheory.Stationary

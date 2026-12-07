@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.CodePattern
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomDecode
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 模式正文的束缚变量正负表示
@@ -15,9 +16,9 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped Symbols
 set_option autoImplicit false
 
-def pattern : Pattern := nodePattern (.literal 0) [nodePattern .first []]
+noncomputable def pattern : Pattern := nodePattern (.literal 0) [nodePattern .first []]
 
-def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.term depth input).isSome
+noncomputable def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.term depth input).isSome
 
 theorem check_eq_true_iff (depth : Nat) (input : Tree) :
     check depth input = true ↔ ∃ index, index < depth ∧ input = .node 0 [leaf index] := by
@@ -45,7 +46,7 @@ theorem value_iff (input : Tree) (index : Nat) :
   change treeValue input = treeValue (.node 0 [leaf index]) ↔ _
   exact ⟨fun h => treeValue_injective h, congrArg treeValue⟩
 
-def condition {bound free : SetContext} (depth input : SetTerm bound free) :
+noncomputable def condition {bound free : SetContext} (depth input : SetTerm bound free) :
     SetFormula bound free := CodePattern.unaryGraph pattern depth input
 
 theorem condition_delta0 {bound free : SetContext} (depth input : SetTerm bound free) :
@@ -55,7 +56,7 @@ theorem condition_delta0 {bound free : SetContext} (depth input : SetTerm bound 
 theorem positive (depth : Nat) (input : Tree) (h : check depth input = true) :
     Derives intrinsic_zfc_theory []
       (condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
-  obtain ⟨index, hIndex, hShape⟩ := (check_eq_true_iff depth input).mp h
+  obtain_dep ⟨index, hIndex, hShape⟩ := (check_eq_true_iff depth input).mp h
   exact CodePattern.unary_positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.contains_successor pattern depth _ index hIndex
     ((value_iff input index).mpr hShape)

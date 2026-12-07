@@ -28,7 +28,7 @@ theorem Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph V W
     (hw : M.mem ω V) (hA : M.mem A V) (hk : M.mem k V) :
     Td_pending_query_d I ω A e m q V W k pp ∧
       Tg_bound_query_d I ω e n m V W pb ∧ Tg_height_query_d I ω n m V W ph := by
-  obtain ⟨U,D,basis,small,pending,bound,height⟩ := base
+  obtain_dep ⟨U,D,basis,small,pending,bound,height⟩ := base
   have sub : M.MemberSubset U V := by
     intro x hx
     rcases (basis x).mp hx with rfl | rfl | rfl | rfl
@@ -54,7 +54,7 @@ theorem td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m : M.Domain}
     ((basis A).mpr (Or.inr (Or.inl rfl))) ((basis k).mpr (Or.inr (Or.inr (Or.inl rfl))))
   obtain ⟨pb,bound⟩ := tt_bound_query_l hZF hw he hn hwU pool
   obtain ⟨ph,height⟩ := tt_height_query_l hZF hw hn pool
-  exact ⟨pp,pb,ph,U,D,basis,pool,pending,bound,height⟩
+  exact_pack ⟨pp,pb,ph,U,D,basis,pool,pending,bound,height⟩
 
 theorem Td_reply_base_d.rank_l (hZF : M.Models ZF) {ω A e k q n m pp pb ph β Z : M.Domain}
     (base : Td_reply_base_d (kp_pair_l (ZF.modelsKP hZF)) ω A e k q n m pp pb ph)
@@ -62,10 +62,10 @@ theorem Td_reply_base_d.rank_l (hZF : M.Models ZF) {ω A e k q n m pp pb ph β Z
     (limit : M.IsLimitOrdinal β) (hwZ : M.mem ω Z) (hA : M.mem A Z) (hk : M.mem k Z)
     (hm : M.mem m ω) : M.mem pp Z ∧ M.mem pb Z ∧ M.mem ph Z := by
   let J := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨U,D,basis,pool,pending,bound,height⟩ := base
-  obtain ⟨B,hB,pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank ω A hwZ hA
-  obtain ⟨C,hC,pair'⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank k k hk hk
-  obtain ⟨W,hW,bw,cw⟩ := v_joint_bound_l J rank hB hC
+  obtain_dep ⟨U,D,basis,pool,pending,bound,height⟩ := base
+  obtain_dep ⟨B,hB,pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank ω A hwZ hA
+  obtain_dep ⟨C,hC,pair'⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank k k hk hk
+  obtain_dep ⟨W,hW,bw,cw⟩ := v_joint_bound_l J rank hB hC
   have hU : M.mem U Z := v_subset_mem_l J rank hW (fun x hx => by
     rcases (basis x).mp hx with rfl | rfl | rfl | rfl
     exact bw _ ((pair _).mpr (Or.inl rfl))

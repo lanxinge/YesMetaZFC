@@ -6,11 +6,11 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 小行的箭头是原史图与该实际行的坍塌同构的复合。 -/
-def Il_collapsed_leg_d (I₀ : kpair_convention_l.Interpretation M)
+noncomputable def Il_collapsed_leg_d (I₀ : kpair_convention_l.Interpretation M)
     (ω z i Q G d' D' k : M.Domain) : Prop :=
   ∃ a B L p h, Rd_entry_d i a Q ∧ Smdl_d I₀ a B L ∧ It_map_d G z i p ∧
     M.IsSetBijectionFromTo I₀ h B D' ∧ Smap_d I₀ ω a d' B D' h ∧
@@ -34,12 +34,12 @@ theorem il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E : 
   have pair : Il_pair_rows_d I α Q G Q' G' A F := lift.2.1
   have zc : Rd_entry_d z c Q' := lift.2.2.1.1
   have zD : Rd_entry_d z D A := lift.2.2.1.2.1
-  obtain ⟨f₀,zf,identity⟩ := lift.2.2.1.2.2
+  obtain_dep ⟨f₀,zf,identity⟩ := lift.2.2.1.2.2
   have hi := (big.model_domain i).mpr ⟨b,ib⟩
-  obtain ⟨a,B,L,ia,lo⟩ := small.model_l Z hi
-  obtain ⟨p,zp⟩ := il_root_map_l Z small linear hz ((small.model_domain z).mpr ⟨d,zd⟩) hi
-  obtain ⟨q,zq⟩ := il_root_map_l Z big linear hz ((big.model_domain z).mpr ⟨c,zc⟩) hi
-  obtain ⟨m,im⟩ := (pair.marker_domain i).mp hi
+  obtain_dep ⟨a,B,L,ia,lo⟩ := small.model_l Z hi
+  obtain_dep ⟨p,zp⟩ := il_root_map_l Z small linear hz ((small.model_domain z).mpr ⟨d,zd⟩) hi
+  obtain_dep ⟨q,zq⟩ := il_root_map_l Z big linear hz ((big.model_domain z).mpr ⟨c,zc⟩) hi
+  obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp hi
   obtain ⟨f,if₀⟩ := (pair.factor_domain i).mp hi
   have bp := big.elementary z i q c N R b Y E zq zc ib srcN.1 row
   have sp := small.elementary z i p d D S a B L zp zd ia srcD.1 lo
@@ -56,11 +56,11 @@ theorem il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E : 
         intro ax
         exact bad ⟨x.val,ax,fun y ay yx => ih ⟨y,sub y ay⟩ yx ay⟩
     exact ne.elim fun x hx => none ⟨x,sub x hx⟩ hx
-  obtain ⟨N',g,_,c',R',trN',_,onto,large,iso,_,_,_⟩ := wc_smaps_l Z hw row well ext
-  obtain ⟨j,jm,jread⟩ := smap_comp_l I Z bp iso
-  obtain ⟨_,fn,ran,_⟩ := pair.row i m f a B L b Y E im if₀ ia ib lo row
+  obtain_dep ⟨N',g,_,c',R',trN',_,onto,large,iso,_,_,_⟩ := wc_smaps_l Z hw row well ext
+  obtain_dep ⟨j,jm,jread⟩ := smap_comp_l I Z bp iso
+  obtain_dep ⟨_,fn,ran,_⟩ := pair.row i m f a B L b Y E im if₀ ia ib lo row
   have dm := pair.marker_move z i q D m zq zD im
-  obtain ⟨D',dN',md⟩ := onto.1.1.2.2 m (bp.1.1.output_mem_of_pairMember dm)
+  obtain_dep ⟨D',dN',md⟩ := onto.1.1.2.2 m (bp.1.1.output_mem_of_pairMember dm)
   have dN := bp.1.1.input_mem_of_pairMember dm
   have dj := (jread D D').mpr ⟨dN,m,dm,md⟩
   have trD' : M.TransitiveSet D' := by
@@ -71,28 +71,28 @@ theorem il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E : 
     have move := smap_delta_l I Z hw trN trN' srcN large jm φ (by decide) dφ ρ σ (fun _ => dj)
     exact (Formula.satisfies_isTransitive_iff σ .newest).mp (move.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr trD))
   have nonempty : ∃ x, M.mem x D' := by
-    obtain ⟨x,hx⟩ := lo.2.1
-    obtain ⟨y,hy,xy⟩ := fn.1.2.2 x hx
-    obtain ⟨v,_,yv⟩ := onto.1.1.2.2 y hy
+    obtain_dep ⟨x,hx⟩ := lo.2.1
+    obtain_dep ⟨y,hy,xy⟩ := fn.1.2.2 x hx
+    obtain_dep ⟨v,_,yv⟩ := onto.1.1.2.2 y hy
     exact ⟨v,((large.2 v D').mp ((iso.relation_l I Z hw row large.1 yv md).mp ((ran y).mpr ⟨x,xy⟩))).2.2⟩
-  obtain ⟨d',S',sm,rel⟩ := smdl_membership_l I Z nonempty
+  obtain_dep ⟨d',S',sm,rel⟩ := smdl_membership_l I Z nonempty
   have small' : Smem_d I d' D' S' := ⟨sm,rel⟩
-  obtain ⟨h,hbijection,hm,hread⟩ := pair.collapsed_cut_l Z hw im if₀ ia ib lo row large trN' iso onto md small'
-  obtain ⟨k,km,kread⟩ := smap_comp_l I Z sp hm
+  obtain_dep ⟨h,hbijection,hm,hread⟩ := pair.collapsed_cut_l Z hw im if₀ ia ib lo row large trN' iso onto md small'
+  obtain_dep ⟨k,km,kread⟩ := smap_comp_l I Z sp hm
   have le x (hx : M.mem x D) y (xy : Rd_entry_d x y k) : Rd_entry_d x y j := by
-    obtain ⟨_,u,xu,uy⟩ := (kread x y).mp xy
-    obtain ⟨v,uv,vy⟩ := (hread u y).mp uy
-    obtain ⟨v',_,xv'⟩ := bp.1.1.2.2 x (trN D dN x hx)
+    obtain_dep ⟨_,u,xu,uy⟩ := (kread x y).mp xy
+    obtain_dep ⟨v,uv,vy⟩ := (hread u y).mp uy
+    obtain_dep ⟨v',_,xv'⟩ := bp.1.1.2.2 x (trN D dN x hx)
     have x0 := (identity x x).mpr ⟨hx,rfl⟩
     have uv' := pair.commute z i p q f₀ f zp zq zf if₀ x u x v' xu x0 xv'
     have eq := fn.1.1.2 u v' v uv' uv
     exact (jread x y).mpr ⟨trN D dN x hx,v,eq ▸ xv',vy⟩
-  refine ⟨N',D',c',R',d',S',j,k,trN',trD',dN',large,small',jm,km,dj,?_,?_⟩
-  · exact ⟨a,B,L,p,h,ia,lo,zp,hbijection,hm,fun x y => (kread x y).trans
+  refine_pack ⟨N',D',c',R',d',S',j,k,trN',trD',dN',large,small',jm,km,dj,?_,?_⟩
+  · exact_pack ⟨a,B,L,p,h,ia,lo,zp,hbijection,hm,fun x y => (kread x y).trans
       ⟨And.right,fun ⟨u,xu,uy⟩ => ⟨sp.1.1.input_mem_of_pairMember xu,u,xu,uy⟩⟩⟩
   · intro x hx y
     refine ⟨le x hx y,fun xy => ?_⟩
-    obtain ⟨y',_,xy'⟩ := km.1.1.2.2 x hx
+    obtain_dep ⟨y',_,xy'⟩ := km.1.1.2.2 x hx
     exact jm.1.1.1.2 x y' y (le x hx y' xy') xy ▸ xy'
 
 end YesMetaZFC.SetTheory.Pmax

@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 前 n 槽为递增序数列、随后为固定基集参数；覆盖全部合法内部公式码。 -/
-def Mc_indiscernible_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+noncomputable def Mc_indiscernible_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (ω c X B u H : M.Domain) : Prop := ∀ a l F r n m p s t,
   Sformula_d I ω a l F r → M.mem n ω → M.mem m ω → Fn0_d m B p →
   Fn0_d n H s → Fn0_d n H t → M.IsIncreasingOrdinalSequence I s n →
@@ -29,7 +29,7 @@ set_predicate existing Mc_indiscernible_d / mc_indiscernible_m (ω c X B u H) in
     (mc_truth_sat_l(ω,c,X,B,u,n,a,p,s) ↔ mc_truth_sat_l(ω,c,X,B,u,n,a,p,t))⟫
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 真实正规完备测度对全部公式与全部基集有限参数同时产生不可分辨元。 -/
 theorem mc_indiscernibles_l {ω κ U μ : M.Domain}
@@ -38,15 +38,15 @@ theorem mc_indiscernibles_l {ω κ U μ : M.Domain}
     (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal I ω μ)
     (c X B u : M.Domain) (hB : M.CardinalLessOrEqual I B μ) :
     ∃ H, M.mem H U ∧ Mc_indiscernible_d I ω c X B u H := by
-  obtain ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l hZF hω κ c X B u
-  obtain ⟨e, he⟩ := family.bound_l hZF hω hμ hB
-  obtain ⟨H, hH, homogeneous⟩ := mh_simultaneous_l hZF hω hκ hU normal complete
+  obtain_dep ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l hZF hω κ c X B u
+  obtain_dep ⟨e, he⟩ := family.bound_l hZF hω hμ hB
+  obtain_dep ⟨H, hH, homogeneous⟩ := mh_simultaneous_l hZF hω hκ hU normal complete
     family.tuples family.power hμκ he family.arity family.colors
   refine ⟨H, hH, ?_⟩
   intro a l G r n m p s t ha hn hm hp hs ht his hit
-  obtain ⟨j, hj, task, arity⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, G, r, ha⟩)
+  obtain_dep ⟨j, hj, task, arity⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, G, r, ha⟩)
     hn ((family.params p).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) hp⟩)
-  obtain ⟨R, _, color⟩ := family.colors.2.1 j hj
+  obtain_dep ⟨R, _, color⟩ := family.colors.2.1 j hj
   have hHκ := hU.1.1 H hH
   have read_s := family.read_l hZF task color (fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l hHκ))
   have read_t := family.read_l hZF task color (fn0_function_l (ZF.modelsKP hZF) (ht.mono_target_l hHκ))
@@ -69,15 +69,15 @@ theorem mc_indiscernibles_env_l {ω κ U μ c X B u : M.Domain}
           (∀ a, Mc_truth_d I ω c X B u n a p s ↔ Satisfies_d I ω c a f) ∧
           (∀ a, Mc_truth_d I ω c X B u n a p t ↔ Satisfies_d I ω c a g) ∧
           ∀ a l F r, Sformula_d I ω a l F r → (Satisfies_d I ω c a f ↔ Satisfies_d I ω c a g) := by
-  obtain ⟨H, hH, indiscernible⟩ := mc_indiscernibles_l hZF hω hκ hU normal complete hμκ hμ c X B u bound
+  obtain_dep ⟨H, hH, indiscernible⟩ := mc_indiscernibles_l hZF hω hκ hU normal complete hμκ hμ c X B u bound
   refine ⟨H, hH, indiscernible, ?_⟩
   intro n m p s t hn hm hp hs ht his hit
   have hHκ := hU.1.1 H hH
-  obtain ⟨f, hf, rf⟩ := mc_truth_env_l I hZF (c := c) hω hκX hBX hu hn hm
+  obtain_dep ⟨f, hf, rf⟩ := mc_truth_env_l I hZF (c := c) hω hκX hBX hu hn hm
     (fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l hHκ)) (fn0_function_l (ZF.modelsKP hZF) hp)
-  obtain ⟨g, hg, rg⟩ := mc_truth_env_l I hZF (c := c) hω hκX hBX hu hn hm
+  obtain_dep ⟨g, hg, rg⟩ := mc_truth_env_l I hZF (c := c) hω hκX hBX hu hn hm
     (fn0_function_l (ZF.modelsKP hZF) (ht.mono_target_l hHκ)) (fn0_function_l (ZF.modelsKP hZF) hp)
-  refine ⟨f, g, fn0_of_function_l (ZF.modelsKP hZF) hf, fn0_of_function_l (ZF.modelsKP hZF) hg, rf, rg, ?_⟩
+  refine_pack ⟨f, g, fn0_of_function_l (ZF.modelsKP hZF) hf, fn0_of_function_l (ZF.modelsKP hZF) hg, rf, rg, ?_⟩
   intro a l F r ha
   exact (rf a).symm.trans ((indiscernible a l F r n m p s t ha hn hm hp hs ht his hit).trans (rg a))
 
@@ -87,7 +87,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}} (hM : M.Models ZFDC)
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
 
 /-- 原可测性经实际正规化，给出同一个正规完备非主测度及全公式不可分辨集。 -/
 theorem mc_measurable_indiscernibles_l {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M)
@@ -96,9 +96,9 @@ theorem mc_measurable_indiscernibles_l {𝒞 : OrderedPairConvention} (J : 𝒞.
     (c X B u : M.Domain) (bound : M.CardinalLessOrEqual I B μ) :
     ∃ U H, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem H U ∧ Mc_indiscernible_d I ω c X B u H := by
-  obtain ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l J hM hm
-  obtain ⟨H, hH, indiscernible⟩ := mc_indiscernibles_l (ZFDC.models_zf_l hM) hω hm.1.1
+  obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l J hM hm
+  obtain_dep ⟨H, hH, indiscernible⟩ := mc_indiscernibles_l (ZFDC.models_zf_l hM) hω hm.1.1
     hU normal complete hμκ hμ c X B u bound
-  exact ⟨U, H, hU, nonprincipal, complete, normal, hH, indiscernible⟩
+  exact_pack ⟨U, H, hU, nonprincipal, complete, normal, hH, indiscernible⟩
 
 end YesMetaZFC.SetTheory.Internal

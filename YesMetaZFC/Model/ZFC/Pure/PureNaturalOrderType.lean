@@ -9,16 +9,16 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def guard : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.is_natural_discrete_linear_order_formula
+noncomputable def guard : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.is_natural_discrete_linear_order_formula
   (.fvar (.there .here)) (.fvar (.there (.there .here)))
-def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.natural_order_type_condition
+noncomputable def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.natural_order_type_condition
   (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
-def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
-def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
+noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem specification_correct (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}
     (hLinear : Linear relation carrier) (output : Carrier ℳ) :
@@ -43,7 +43,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {relation carrier : Carrie
     (hNatural : (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil))) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) := by
   have hOrder := (natural_order_correct hℳ relation carrier).mp hNatural
-  obtain ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
+  obtain_dep ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
   exact ⟨output,(body_correct hℳ relation carrier output).mpr ⟨hNatural,(specification_correct hℳ hOrder.1 output).mpr ⟨hOutput,hIso⟩⟩⟩
 
 theorem functional (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) :
@@ -54,8 +54,8 @@ theorem functional (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier
   have hF := (body_correct hℳ relation carrier first).mp hFirst
   have hS := (body_correct hℳ relation carrier second).mp hSecond
   have hOrder := (natural_order_correct hℳ relation carrier).mp hF.1
-  obtain ⟨hFirst,f,hFIso⟩ := (specification_correct hℳ hOrder.1 first).mp hF.2
-  obtain ⟨hSecond,g,hGIso⟩ := (specification_correct hℳ hOrder.1 second).mp hS.2
+  obtain_dep ⟨hFirst,f,hFIso⟩ := (specification_correct hℳ hOrder.1 first).mp hF.2
+  obtain_dep ⟨hSecond,g,hGIso⟩ := (specification_correct hℳ hOrder.1 second).mp hS.2
   exact natural_type_unique hℳ hOrder.1 hOrder.2.2 hFirst hSecond hFIso hGIso
 
 theorem agrees (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}

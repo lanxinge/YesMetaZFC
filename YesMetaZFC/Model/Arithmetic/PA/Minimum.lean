@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.PA.LinearOrder
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # PA 模型中的带参数可定义最小元
 
@@ -30,13 +31,13 @@ theorem minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     apply hI
     · intro m hm hP
       have hm₀ := le_antisymm_m (PA.qf_models_m hPA) hm (zero_le_m (PA.qf_models_m hPA) m)
-      obtain ⟨k, hk, _⟩ := h₁ m hP
+      obtain_dep ⟨k, hk, _⟩ := h₁ m hP
       apply not_lt_of_le_m (PA.qf_models_m hPA) (m := k) (n := m) ?_ hk
       rw [hm₀]
       exact zero_le_m (PA.qf_models_m hPA) k
     · intro n hn m hm hP
       rcases le_cases_m (PA.qf_models_m hPA) hm with hm | hm
-      · obtain ⟨k, hk, hP⟩ := h₁ m hP
+      · obtain_dep ⟨k, hk, hP⟩ := h₁ m hP
         have hk₁ : lt_l k (succ_l n) := hm ▸ hk
         exact hn k ((lt_succ_m (PA.qf_models_m hPA)).mp hk₁) hP
       · exact hn m ((lt_succ_m (PA.qf_models_m hPA)).mp hm) hP

@@ -6,9 +6,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 private theorem cl_name_range_move_l {ω c d X R Y S C C' T T' j : M.Domain}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
@@ -40,12 +40,12 @@ private theorem cl_name_range_move_l {ω c d X R Y S C C' T T' j : M.Domain}
       Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,entry]
     refine ⟨fun h y => ⟨fun yA => ?_,fun ⟨x,xy⟩ => ?_⟩,fun h y => ⟨fun yA => ?_,fun ⟨x,xy⟩ => ?_⟩⟩
     · let v : L.Domain := ⟨y,tr A aB y yA⟩
-      obtain ⟨x,xy⟩ := (h v).mp ((mem v α).mpr yA)
+      obtain_dep ⟨x,xy⟩ := (h v).mp ((mem v α).mpr yA)
       exact ⟨x.val,xy⟩
     · have coords := rd_entry_transitive_l tr fB xy
       let v : L.Domain := ⟨y,coords.2⟩
       exact (mem v α).mp ((h v).mpr ⟨⟨x,coords.1⟩,xy⟩)
-    · obtain ⟨x,xy⟩ := (h y.val).mp ((mem y α).mp yA)
+    · obtain_dep ⟨x,xy⟩ := (h y.val).mp ((mem y α).mp yA)
       exact ⟨⟨x,(rd_entry_transitive_l tr fB xy).1⟩,xy⟩
     · exact (mem y α).mpr ((h y.val).mpr ⟨x.val,xy⟩)
   let α := map.1.1.input_mem_of_pairMember tt
@@ -94,18 +94,18 @@ theorem Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g i 
   let lim := co_hartogs_omega_limit_l K hw hΩ
   let wΩ := cl_omega_below_hartogs_l K hw hΩ
   have elem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z zw) zero
-  obtain ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  obtain_dep ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
   have srcRead := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem
   have srcBits r (rT : M.mem r T) : Kh_counted_in_d Q.D ω r ∧
       Co_name_stage_bit_d (Kh_counted_in_d Q.D ω) Q.A₀ ω z f g r r i := by
-    obtain ⟨cnt,rr⟩ := source r rT
+    obtain_dep ⟨cnt,rr⟩ := source r rT
     exact ⟨cnt,(srcRead r r i cnt cnt iw).mpr ((codes r r).mp rr)⟩
-  obtain ⟨tr,sm,map,_,A',aa,elem'⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
-  obtain ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem'
+  obtain_dep ⟨tr,sm,map,_,A',aa,elem'⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
+  obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem'
   have moved := co_name_order_family_move_l Z hw Q.transitive tr Q.src sm map wH (wH.transitive_l zw) fH gH
     (wH.transitive_l iw) wH' (wH'.transitive_l zw) fH' gH' (wH'.transitive_l iw) tt aa
   intro r rT
-  obtain ⟨cnt,bit⟩ := moved.mp srcBits r rT
+  obtain_dep ⟨cnt,bit⟩ := moved.mp srcBits r rT
   exact (codes r r).mpr ((co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem'
     r r i cnt cnt iw).mp bit)
 
@@ -129,18 +129,18 @@ theorem Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o C T
     M.TransitiveSet (t 12) ∧ Smem_d I (t 11) (t 12) (t 13) ∧
     ∃ T' E', Rd_entry_d T T' (t 14) ∧ Rd_entry_d E E' (t 14) ∧
       Cl_name_marker_bits0_d ω S.k.val (t 12) T' E' V U := by
-  obtain ⟨tr,sm,map,kk,A',aa,elem⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
+  obtain_dep ⟨tr,sm,map,kk,A',aa,elem⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
   let lim := co_hartogs_omega_limit_l K hw hΩ
   let wΩ := cl_omega_below_hartogs_l K hw hΩ
   have srcElem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z zw) zero
-  obtain ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index srcElem
-  obtain ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  obtain_dep ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index srcElem
+  obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
   have zH := wH.transitive_l zw
   have zH' := wH'.transitive_l zw
-  obtain ⟨C',_,cc⟩ := map.1.1.2.2 C cD
-  obtain ⟨T',_,tt⟩ := map.1.1.2.2 T tD
-  obtain ⟨E',_,ee⟩ := map.1.1.2.2 E eD
-  obtain ⟨F',_,ff⟩ := map.1.1.2.2 F fD
+  obtain_dep ⟨C',_,cc⟩ := map.1.1.2.2 C cD
+  obtain_dep ⟨T',_,tt⟩ := map.1.1.2.2 T tD
+  obtain_dep ⟨E',_,ee⟩ := map.1.1.2.2 E eD
+  obtain_dep ⟨F',_,ff⟩ := map.1.1.2.2 F fD
   have range' := cl_name_range_move_l CM hw Q.transitive tr Q.src sm map tt cc range
   have pos' := (co_name_chain_bits_move_l Z hw Q.transitive tr Q.src sm map
     wH zH fH gH (wH.transitive_l ow) wH' zH' fH' gH' (wH'.transitive_l ow) aa cc kk ee).mp pos
@@ -148,12 +148,12 @@ theorem Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o C T
     wH zH fH gH zH wH' zH' fH' gH' zH' aa cc kk ff).mp neg
   have diff := cl_name_complement_move_l CM hw Q.transitive tr Q.src sm map kk ee ff compl
   have label := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem
-  refine ⟨tr,sm,T',E',tt,ee,cl_name_marker_bits0_iff_l.mpr ⟨wH'.mem_l tr,fun α aκ => ?_⟩⟩
+  refine_pack ⟨tr,sm,T',E',tt,ee,cl_name_marker_bits0_iff_l.mpr ⟨wH'.mem_l tr,fun α aκ => ?_⟩⟩
   rcases Classical.em (M.mem α E') with aE | aE
-  · obtain ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (pos' α).mp aE
+  · obtain_dep ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (pos' α).mp aE
     exact ⟨p,(range' p).mpr ⟨β,bp⟩,pH,fun _ => (yes p α).mpr ((label p α o pH aH ow).mp b),
       fun h => (h aE).elim⟩
-  · obtain ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (neg' α).mp ((diff α).mpr ⟨aκ,aE⟩)
+  · obtain_dep ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (neg' α).mp ((diff α).mpr ⟨aκ,aE⟩)
     exact ⟨p,(range' p).mpr ⟨β,bp⟩,pH,fun h => (aE h).elim,
       fun _ => (no p α).mpr ((label p α z pH aH zw).mp b)⟩
 

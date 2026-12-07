@@ -10,10 +10,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 对每个实际旧稠密集，商中仍有被首阶段接受的旧条件加强。 -/
-def Qtrace_d (j : M.Domain → N.Domain) (B R z Γ : M.Domain) (D : N.Domain) : Prop :=
+noncomputable def Qtrace_d (j : M.Domain → N.Domain) (B R z Γ : M.Domain) (D : N.Domain) : Prop :=
   ∀ E X, N.mem (j X) D → (∀ p, M.mem p X → ∃ q, Below_d M B R z q p ∧ M.mem q E) →
     ∃ p Y, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ ∧ N.mem (j Y) D
 
@@ -28,7 +28,7 @@ theorem ropen_dense_sup_l {B R z C L V Γ E X : M.Domain}
   let ρ : Env M 3 := ⟨fun i => [E,X,Γ].get i,fun _ => E⟩
   let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 4)))) }
-  obtain ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ L
+  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ L
   have image Y : M.mem Y D ↔ ∃ p, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ := by
     apply (members Y).trans
     have sat : φ.denote ρ Y ↔ ∃ p, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ := by
@@ -38,11 +38,11 @@ theorem ropen_dense_sup_l {B R z C L V Γ E X : M.Domain}
     apply (and_congr_right fun _ => sat).trans
     exact ⟨And.right,fun ⟨p,pe,px,pY⟩ => ⟨fn.output_mem_of_pairMember pY,p,pe,px,pY⟩⟩
   have sub : M.MemberSubset D L := fun Y hY => by
-    obtain ⟨_,_,_,pY⟩ := (image Y).mp hY
+    obtain_dep ⟨_,_,_,pY⟩ := (image Y).mp hY
     exact fn.output_mem_of_pairMember pY
-  refine ⟨D,image,sub,hX,?_,?_⟩
+  refine_pack ⟨D,image,sub,hX,?_,?_⟩
   · intro Y hY
-    obtain ⟨p,_,px,pY⟩ := (image Y).mp hY
+    obtain_dep ⟨p,_,px,pY⟩ := (image Y).mp hY
     exact (order Y X (fn.output_mem_of_pairMember pY) hX).mpr ((graph p Y pY).2.2 X ((family X).mp hX).1 px)
   · intro Y hY upper
     apply (order X Y hX hY).mpr
@@ -51,9 +51,9 @@ theorem ropen_dense_sup_l {B R z C L V Γ E X : M.Domain}
     apply ((family Y).mp hY).1.2.2 p pos.1 pos.2
     intro q hq
     have qx := ((family X).mp hX).1.2.1 p q pos.1 hq px
-    obtain ⟨r,hr,re⟩ := dense q qx
+    obtain_dep ⟨r,hr,re⟩ := dense q qx
     have rx := ((family X).mp hX).1.2.1 q r hq.1 hr qx
-    obtain ⟨Z,hZ,rZ⟩ := fn.2.2 r (((family X).mp hX).2 r rx)
+    obtain_dep ⟨Z,hZ,rZ⟩ := fn.2.2 r (((family X).mp hX).2 r rx)
     exact ⟨r,hr,(order Z Y hZ hY).mp (upper Z ((image Z).mpr ⟨r,re,rx,rZ⟩)) r (graph r Z rZ).2.1⟩
 
 theorem quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a : M.Domain}
@@ -72,10 +72,10 @@ theorem quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a : M.Domain}
     (dense : ∀ p, M.mem p X → ∃ q, Below_d M B R z q p ∧ M.mem q E) :
     ∃ p Y b, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ ∧ Y ≠ d ∧ Entry_d M Y b P ∧
       (∃ q, H q ∧ M.mem q b) ∧ Entry_d M Y X V := by
-  obtain ⟨D,image,sub,sup⟩ := ropen_dense_sup_l hZF family order fn graph (projection.input_mem_of_pairMember xa) dense
+  obtain_dep ⟨D,image,sub,sup⟩ := ropen_dense_sup_l hZF family order fn graph (projection.input_mem_of_pairMember xa) dense
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => P),fun _ => D⟩
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (entry_m .newest (.bound 1) (.bound 3))) }
-  obtain ⟨F,members⟩ := ZF.separation_exists_d hZF φ ρ A
+  obtain_dep ⟨F,members⟩ := ZF.separation_exists_d hZF φ ρ A
   have imageP b : M.mem b F ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
     apply (members b).trans
     have sat : φ.denote ρ b ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
@@ -85,14 +85,14 @@ theorem quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a : M.Domain}
     apply (and_congr_right fun _ => sat).trans
     exact ⟨And.right,fun ⟨Y,hY,Yb⟩ => ⟨projection.output_mem_of_pairMember Yb,Y,hY,Yb⟩⟩
   have subA : M.MemberSubset F A := fun b hb => by
-    obtain ⟨_,_,Yb⟩ := (imageP b).mp hb
+    obtain_dep ⟨_,_,Yb⟩ := (imageP b).mp hb
     exact projection.output_mem_of_pairMember Yb
   have supA := BooleanZF.Badj_d.sup_l I (interval.boolean_l I source).order target hom projection adj imageP sub sup xa
   have supK := (interval.sup_l I source subA).mp supA
-  obtain ⟨b,hb,q,hq,qb⟩ := (ropen_hit_sup_l hZF smallOrder smallFamily smallRelation generic source.order
+  obtain_dep ⟨b,hb,q,hq,qb⟩ := (ropen_hit_sup_l hZF smallOrder smallFamily smallRelation generic source.order
     (fun b hb => ((interval.carrier b).mp (subA b hb)).1) supK).mp hit
-  obtain ⟨Y,hY,Yb⟩ := (imageP b).mp hb
-  obtain ⟨p,pe,px,pY⟩ := (image Y).mp hY
-  exact ⟨p,Y,b,pe,px,pY,(fun eq => empty p (eq ▸ (graph p Y pY).2.1)),Yb,⟨q,hq,qb⟩,sup.2.1 Y hY⟩
+  obtain_dep ⟨Y,hY,Yb⟩ := (imageP b).mp hb
+  obtain_dep ⟨p,pe,px,pY⟩ := (image Y).mp hY
+  exact_pack ⟨p,Y,b,pe,px,pY,(fun eq => empty p (eq ▸ (graph p Y pY).2.1)),Yb,⟨q,hq,qb⟩,sup.2.1 Y hY⟩
 
 end YesMetaZFC.Model.Forcing.Internal

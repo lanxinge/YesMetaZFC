@@ -13,15 +13,15 @@ include hZF
 
 theorem bounded_cardinal_l {κ X : M.Domain} (hκ : M.IsOrdinal κ) (bound : M.CardinalLessOrEqual I X κ) :
     ∃ μ F, M.IsCardinal I μ ∧ M.IsSetBijectionFromTo I F μ X := by
-  obtain ⟨δ,hδ,κδ⟩ := exists_cardinalAbove hZF I hκ
-  obtain ⟨μ,F,_,hμ,bijection⟩ := small_enumeration_l I hZF hδ κδ bound
+  obtain_dep ⟨δ,hδ,κδ⟩ := exists_cardinalAbove hZF I hκ
+  obtain_dep ⟨μ,F,_,hμ,bijection⟩ := small_enumeration_l I hZF hδ κδ bound
   exact ⟨μ,F,hμ,bijection⟩
 
 theorem bounded_compare_l {κ X Y : M.Domain} (hκ : M.IsOrdinal κ)
     (hx : M.CardinalLessOrEqual I X κ) (hy : M.CardinalLessOrEqual I Y κ) :
     M.CardinalLessOrEqual I X Y ∨ M.CardinalLessOrEqual I Y X := by
-  obtain ⟨μ,F,hμ,fx⟩ := bounded_cardinal_l I hZF hκ hx
-  obtain ⟨ν,G,hν,gy⟩ := bounded_cardinal_l I hZF hκ hy
+  obtain_dep ⟨μ,F,hμ,fx⟩ := bounded_cardinal_l I hZF hκ hx
+  obtain_dep ⟨ν,G,hν,gy⟩ := bounded_cardinal_l I hZF hκ hy
   have transport {μ ν X Y F G} (fx : M.IsSetBijectionFromTo I F μ X) (gy : M.IsSetBijectionFromTo I G ν Y)
       (sub : M.MemberSubset μ ν) : M.CardinalLessOrEqual I X Y := by
     obtain ⟨J,j⟩ := exists_inverseBijection hZF I fx
@@ -40,8 +40,8 @@ theorem small_infinite_bound_l {ω κ X : M.Domain} (hκ : M.IsUncountableCardin
   have strict : M.CardinalLess I X κ := ⟨bound,fun eq => small (by
     obtain ⟨F,fn⟩ := eq.symm hZF I
     exact ⟨F,fn.1⟩)⟩
-  obtain ⟨α,hα,xα⟩ := ordinal_small_bound_l I hZF hκ.1.1 strict
-  obtain ⟨μ,hμ,inf,αμ,_⟩ := common_cardinal_l I hZF hκ.1.1 hκ.2 hα hα
+  obtain_dep ⟨α,hα,xα⟩ := ordinal_small_bound_l I hZF hκ.1.1 strict
+  obtain_dep ⟨μ,hμ,inf,αμ,_⟩ := common_cardinal_l I hZF hκ.1.1 hκ.2 hα hα
   obtain ⟨F,fn⟩ := xα
   obtain ⟨G,gn⟩ := αμ
   exact ⟨μ,hμ,inf,exists_compositionInjection hZF I fn gn⟩

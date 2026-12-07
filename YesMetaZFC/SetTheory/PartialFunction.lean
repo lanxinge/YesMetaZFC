@@ -38,8 +38,8 @@ theorem agree_restore_l {p q r s a x y} (ha : I.Codes a x y)
   by_cases he : i = x
   · subst i
     exact (hp.2 x j y hij ⟨a, ha, hap⟩).trans (hq.2 x k y hik ⟨a, ha, haq⟩).symm
-  · obtain ⟨b, hb, hbp⟩ := hij
-    obtain ⟨c, hc, hcq⟩ := hik
+  · obtain_dep ⟨b, hb, hbp⟩ := hij
+    obtain_dep ⟨c, hc, hcq⟩ := hik
     exact h i j k ⟨b, hb, (hr b).mpr ⟨hbp, fun e => he (I.injective (e ▸ hb) ha).1⟩⟩
       ⟨c, hc, (hs c).mpr ⟨hcq, fun e => he (I.injective (e ▸ hc) ha).1⟩⟩
 
@@ -48,16 +48,16 @@ variable (hZF : M.Models ZF)
 include hZF
 
 theorem fn_set_l (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Fn_d I ω X Y p := by
-  obtain ⟨P, hP⟩ := exists_cartesianProduct hZF I X Y
-  obtain ⟨K, hK⟩ := exists_powerSet hZF P
+  obtain_dep ⟨P, hP⟩ := exists_cartesianProduct hZF I X Y
+  obtain_dep ⟨K, hK⟩ := exists_powerSet hZF P
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
   let φ : UnarySchema 3 := { code := closedₛ fn_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨B, hB⟩ := separation_exists_d hZF φ ρ K
+  obtain_dep ⟨B, hB⟩ := separation_exists_d hZF φ ρ K
   refine ⟨B, fun p => (hB p).trans ?_⟩
   simp only [schema_read, φ, fn_sat_l I hZF.1]
   refine ⟨And.right, fun h => ⟨(hK p).mpr ?_, h⟩⟩
   intro a ha
-  obtain ⟨x, y, hxy⟩ := h.1.1.1 a ha
+  obtain_dep ⟨x, y, hxy⟩ := h.1.1.1 a ha
   have hb := h.1.2 x y ⟨a, hxy, ha⟩
   exact (hP a).mpr ⟨x, hb.1, y, hb.2, hxy⟩
 
@@ -68,8 +68,8 @@ theorem fn_empty_l {ω X Y e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) : 
 theorem pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.mem y Y)
     (hn : ¬ ∃ z, M.PairMember I x z p) : ∃ q a, I.Codes a x y ∧
       (∀ v, M.mem v q ↔ M.mem v p ∨ v = a) ∧ Pfn_d I X Y q ∧ M.PairMember I x y q := by
-  obtain ⟨a, ha⟩ := I.total x y
-  obtain ⟨q, hq⟩ := KP.exists_insert (ZF.modelsKP hZF) p a
+  obtain_dep ⟨a, ha⟩ := I.total x y
+  obtain_dep ⟨q, hq⟩ := KP.exists_insert (ZF.modelsKP hZF) p a
   have he i j : M.PairMember I i j q ↔ M.PairMember I i j p ∨ (i = x ∧ j = y) := by
     constructor
     · rintro ⟨v, hv, hvq⟩
@@ -79,7 +79,7 @@ theorem pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.m
     · rintro (⟨v, hv, hvp⟩ | ⟨rfl, rfl⟩)
       · exact ⟨v, hv, (hq v).mpr (Or.inl hvp)⟩
       · exact ⟨a, ha, (hq a).mpr (Or.inr rfl)⟩
-  refine ⟨q, a, ha, hq, ⟨⟨?_, ?_⟩, ?_⟩, (he x y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
+  refine_pack ⟨q, a, ha, hq, ⟨⟨?_, ?_⟩, ?_⟩, (he x y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro v hv
     rcases (hq v).mp hv with hv | rfl
     · exact hp.1.1 v hv
@@ -98,12 +98,12 @@ theorem pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.m
 theorem fn_insert_l {ω X Y p x y} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p)
     (hx : M.mem x X) (hy : M.mem y Y) (hn : ¬ ∃ z, M.PairMember I x z p) :
     ∃ q, Fn_d I ω X Y q ∧ M.MemberSubset p q ∧ M.PairMember I x y q := by
-  obtain ⟨q, a, _, hq, hpq, hxy⟩ := pfn_insert_l I hZF hp.1 hx hy hn
+  obtain_dep ⟨q, a, _, hq, hpq, hxy⟩ := pfn_insert_l I hZF hp.1 hx hy hn
   exact ⟨q, ⟨hpq, finite_insert_l I hZF hω hp.2 hq⟩, fun v hv => (hq v).mpr (Or.inl hv), hxy⟩
 
 theorem fn_union_l {ω X Y p q} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p) (hq : Fn_d I ω X Y q)
     (ha : Agree_d I p q) : ∃ r, Fn_d I ω X Y r ∧ M.MemberSubset p r ∧ M.MemberSubset q r := by
-  obtain ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p q
+  obtain_dep ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p q
   have he x y : M.PairMember I x y r ↔ M.PairMember I x y p ∨ M.PairMember I x y q := by
     constructor
     · rintro ⟨v, hv, hvr⟩
@@ -141,11 +141,11 @@ theorem finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS : F
     apply Classical.byContradiction
     intro h
     exact hn ⟨i, hi, fun s hs hφ => h ⟨s, hs, hφ⟩⟩
-  obtain ⟨f, hf, he⟩ := uniformize_formula_l I hZFC φ ρ ht
+  obtain_dep ⟨f, hf, he⟩ := uniformize_formula_l I hZFC φ ρ ht
   have hi : M.IsSetInjectionFromTo I f ω S := ⟨hf, fun i j s his hjs =>
     hu i j s (hf.input_mem_of_pairMember his) (hf.input_mem_of_pairMember hjs)
       (hf.output_mem_of_pairMember his) (he i s his) (he j s hjs)⟩
-  obtain ⟨k, hk, g, hg⟩ := hS
+  obtain_dep ⟨k, hk, g, hg⟩ := hS
   exact ZF.omega_not_le_finite_l I (models_zf_l hZFC) hω k hk
     (ZF.exists_compositionInjection (models_zf_l hZFC) I hi hg)
 

@@ -38,12 +38,12 @@ theorem Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_pmax
   have zEmpty (x : M.Domain) : ¬ M.mem x z₀.val := by simpa only [zz] using zero x
   have empty (x : W.Domain) (hx : W.mem x z₀) : False :=
     zEmpty x.val ((smem_member_l I P.src.1 P.src.2 x z₀).mp hx)
-  obtain ⟨B,_,power,_⟩ := P.circle.double_power
-  obtain ⟨Codes,codes⟩ := co_scode_circle_l Z k (Subtype.val : W.Domain → M.Domain)
+  obtain_dep ⟨B,_,power,_⟩ := P.circle.double_power
+  obtain_dep ⟨Codes,codes⟩ := co_scode_circle_l Z k (Subtype.val : W.Domain → M.Domain)
     (fun _ _ h => Subtype.ext h) full wo nw ht power sep
   have emptyDom : W.IsDomainOf ι z₀ z₀ := fun x =>
     ⟨fun hx => (empty x hx).elim,fun ⟨_,p,_,hp⟩ => (empty p hp).elim⟩
-  obtain ⟨r₀,s₀,v₀,u₀,root,slots⟩ := cl_tape_root_l k (S := S) rows codes (fun ψ η all =>
+  obtain_dep ⟨r₀,s₀,v₀,u₀,root,slots⟩ := cl_tape_root_l k (S := S) rows codes (fun ψ η all =>
     co_branch_uniform_l k lim P.circle.branch ψ η ω₀ (ht.1.transitive ω₀ wκ) all)
     wo empty δκ emptyDom
   let φ : BinarySchema 6 := {
@@ -63,7 +63,7 @@ theorem Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_pmax
   have forget {F i} (tape : W.IsRecursiveSequence ι rule F i) :
       W.IsRecursiveSequence ι (Cl_tape_next_d k ω₀ P.k z₀ E S) F i :=
     ⟨tape.1,fun t ht r tr => by
-      obtain ⟨D,cut,h⟩ := tape.2 t ht r tr
+      obtain_dep ⟨D,cut,h⟩ := tape.2 t ht r tr
       exact ⟨D,cut,h.1⟩⟩
   have extend i F (iκ : W.mem i P.k) (tape : W.IsRecursiveSequence ι (φ.denote ρ) F i) :
       ∃ r, φ.denote ρ F r := by
@@ -76,30 +76,30 @@ theorem Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_pmax
       subst i
       have eqF : F = z₀ := k.1.eq_of_same_members F z₀ fun p =>
         iff_of_false (fun pF => by
-          obtain ⟨x,y,tag⟩ := tape.1.2.1.1 p pF
+          obtain_dep ⟨x,y,tag⟩ := tape.1.2.1.1 p pF
           exact empty x ((tape.1.2.2 x).mpr ⟨y,p,tag,pF⟩)) (empty p)
       exact ⟨r₀,eqF.symm ▸ root,fun _ => rfl⟩
-    · obtain ⟨r,tr⟩ := (tape.1.2.2 t).mp succ.predecessor_mem
-      obtain ⟨_,s,_,v,u,w,slot,state,_⟩ := cl_tape_next_read_l k old tr
+    · obtain_dep ⟨r,tr⟩ := (tape.1.2.2 t).mp succ.predecessor_mem
+      obtain_dep ⟨_,s,_,v,u,w,slot,state,_⟩ := cl_tape_next_read_l k old tr
       have hv : v 0 = i := k.1.eq_of_same_members _ _ fun x => (state.1 x).trans (succ x).symm
       have tape' : W.IsRecursiveSequence ι (Cl_tape_next_d k ω₀ P.k z₀ E S) F (v 0) := hv.symm ▸ old
       have next := P.tape_successor_l CM wω zz wf hw zero hΩ chain roots tape' tr slot disjoint
-      obtain ⟨A,U,_,_,_,_,_,_,_,raw⟩ := next
-      obtain ⟨R,B,c,p,C,T,b,V,g,β,j,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,columns⟩ := raw
-      obtain ⟨N',J',a',_,_,_,_,_,archives⟩ := columns
-      obtain ⟨F',H,_,_,_,_,_,tail⟩ := archives
-      obtain ⟨G',r',s',v',u',_,valid,_,_,_,_,_,_⟩ := tail
+      obtain_dep ⟨A,U,_,_,_,_,_,_,_,raw⟩ := next
+      obtain_dep ⟨R,B,c,p,C,T,b,V,g,β,j,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,columns⟩ := raw
+      obtain_dep ⟨N',J',a',_,_,_,_,_,archives⟩ := columns
+      obtain_dep ⟨F',H,_,_,_,_,_,tail⟩ := archives
+      obtain_dep ⟨G',r',s',v',u',_,valid,_,_,_,_,_,_⟩ := tail
       exact ⟨r',valid,fun dom => (nonzero succ.predecessor_mem dom).elim⟩
-    · obtain ⟨F',r,s,β,b,A,N,J,V,v,u,_,next,_,_,_,_⟩ :=
+    · obtain_dep ⟨F',r,s,β,b,A,N,J,V,v,u,_,next,_,_,_,_⟩ :=
         P.tape_limit_l CM wω zz wf hw zero hΩ chain roots lim iκ old
-      obtain ⟨t,ht⟩ := lim.2.1
+      obtain_dep ⟨t,ht⟩ := lim.2.1
       exact ⟨r,next,fun dom => (nonzero ht dom).elim⟩
-  obtain ⟨F,tape⟩ := sat ▸ cl_branch_recursive_l k lim P.circle.branch φ ρ extend
+  obtain_dep ⟨F,tape⟩ := sat ▸ cl_branch_recursive_l k lim P.circle.branch φ ρ extend
   have zκ := lim.1.empty_mem_of_nonempty k lim.2.1 empty
-  obtain ⟨r,zr⟩ := (tape.1.2.2 z₀).mp zκ
-  obtain ⟨D,cut,h⟩ := tape.2 z₀ zκ r zr
+  obtain_dep ⟨r,zr⟩ := (tape.1.2.2 z₀).mp zκ
+  obtain_dep ⟨D,cut,h⟩ := tape.2 z₀ zκ r zr
   have dom : W.IsDomainOf ι z₀ D := fun t => ⟨fun ht => (empty t ht).elim,
     fun ⟨y,ty⟩ => ((cut.2 t y).mp ty).1⟩
-  exact ⟨F,r₀,s₀,v₀,u₀,forget tape,h.2 dom ▸ zr,slots⟩
+  exact_pack ⟨F,r₀,s₀,v₀,u₀,forget tape,h.2 dom ▸ zr,slots⟩
 
 end YesMetaZFC.SetTheory.Pmax

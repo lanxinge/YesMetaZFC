@@ -8,14 +8,14 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原模型内用可数传递覆盖守卫量词。 -/
-def kh_counted_m {n} (ω x : Term n) : Formula 1 n :=
+noncomputable def kh_counted_m {n} (ω x : Term n) : Formula 1 n :=
   .existsE (.existsE (kc_cover_m ω.weaken.weaken (.bound 1) .newest x.weaken.weaken))
 
 theorem kh_counted_closed_l {n} (ω x : Term n) (hw : ω.freeSupport = []) (hx : x.freeSupport = []) :
     (kh_counted_m ω x).FreeClosed := by
   exact kc_cover_m_freeClosed _ _ _ _ (by simpa using hw) rfl rfl (by simpa using hx)
 
-def Kh_form_m.native_l : {n d : Nat} → Kh_form_m n → (Fin n → Term d) → Term d → Term d → Formula 1 d
+noncomputable def Kh_form_m.native_l : {n d : Nat} → Kh_form_m n → (Fin n → Term d) → Term d → Term d → Formula 1 d
   | _, _, .falsum, _, _, _ => .falsum
   | _, _, .equal i j, v, _, _ => Formula.extensionalEq (v i) (v j)
   | _, _, .member i j, v, _, _ => .mem (v i) (v j)
@@ -40,7 +40,7 @@ theorem Kh_form_m.native_closed_l {n d} (φ : Kh_form_m n) (v : Fin n → Term d
       ih _ _ _ (Fin.cases rfl (fun i => by simpa using hv i)) (by simpa using hw) (by simpa using hA)⟩
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theorem kh_counted_native_sat_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
     {n} (ρ : Env (smdl_structure_l I (R := R) sm.1.2.1) n) (ω x : Term n) :

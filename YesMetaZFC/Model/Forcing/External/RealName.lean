@@ -12,7 +12,7 @@ open Boolean SmallGraph
 universe u v
 variable {B : Type v}
 
-def nat_set_l (n : Nat) : SG_set.{u} := SG_set.omega_piece (List.replicate n PUnit.unit)
+noncomputable def nat_set_l (n : Nat) : SG_set.{u} := SG_set.omega_piece (List.replicate n PUnit.unit)
 
 theorem nat_set_injective_l {m n : Nat} (h : nat_set_l.{u} m = nat_set_l n) : m = n := by
   have hn (x : SG_set.{u}) : ¬ x ∈ x := by
@@ -28,7 +28,7 @@ theorem nat_set_injective_l {m n : Nat} (h : nat_set_l.{u} m = nat_set_l n) : m 
     rw [h] at hk
     exact hn _ hk
 
-def real_name_l (t : B) (w : Nat → B) : BV_graph.{u, v} B where
+noncomputable def real_name_l (t : B) (w : Nat → B) : BV_graph.{u, v} B where
   toWF_graph := omega_graph
   val a b := match a, b with
     | some a, none => w a.length
@@ -67,10 +67,10 @@ theorem val_real_mem_l (t : B) (U : B → Prop) (h : U t)
     · simpa only [real_name_l, omega_graph, List.length_replicate] using hn
     · exact (val_real_node_l t U h w _).symm
 
-def real_graph_l (r : Nat → Prop) : WF_graph.{u} :=
+noncomputable def real_graph_l (r : Nat → Prop) : WF_graph.{u} :=
   val_graph_l id (real_name_l True r)
 
-def real_set_l (r : Nat → Prop) : SG_set.{u} := SG_set.mk (real_graph_l r)
+noncomputable def real_set_l (r : Nat → Prop) : SG_set.{u} := SG_set.mk (real_graph_l r)
 
 theorem real_mem_l (r : Nat → Prop) (x : SG_set.{u}) :
     x ∈ real_set_l r ↔ ∃ n, r n ∧ x = nat_set_l n :=
@@ -90,7 +90,7 @@ theorem real_subset_omega_l (r : Nat → Prop) {x : SG_set.{u}} (h : x ∈ real_
   exact (SG_set.mem_mk omega_graph _).mpr ⟨some (List.replicate n PUnit.unit), trivial, rfl⟩
 
 /-- ω 图的显式枚举也枚举上面全部实数名称和规范实数名称的节点。 -/
-def omega_enum_l : Nat → omega_graph.{u}.Domain
+noncomputable def omega_enum_l : Nat → omega_graph.{u}.Domain
   | 0 => none
   | n+1 => some (List.replicate n PUnit.unit)
 

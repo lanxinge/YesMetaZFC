@@ -11,16 +11,16 @@ open SetTheory SmallGraph
 universe u v
 variable (M : SetTheory.Structure.{u})
 
-def Ground_rep_d (x : M.Domain) (G : WF_graph.{v}) : Prop :=
+noncomputable def Ground_rep_d (x : M.Domain) (G : WF_graph.{v}) : Prop :=
   ∃ c : G.Domain → M.Domain, c G.root = x ∧
     (∀ a d, G.mem a d → M.mem (c a) (c d)) ∧
     (∀ d y, M.mem y (c d) → ∃ a, G.mem a d ∧ c a = y)
 
-def ground_node_l {I : Type v} (x : M.Domain) (f : I → M.Domain) : Option I → M.Domain
+noncomputable def ground_node_l {I : Type v} (x : M.Domain) (f : I → M.Domain) : Option I → M.Domain
   | none => x
   | some i => f i
 
-def ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
+noncomputable def ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
     (x : M.Domain) (f : I → M.Domain) : WF_graph.{v} where
   Domain := Option I
   nonempty := ⟨none⟩
@@ -32,7 +32,7 @@ def ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
 theorem ground_decode_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
     {x S} (hx : M.mem x S) (hS : M.TransitiveSet S) :
     ∃ G : WF_graph.{v}, Ground_rep_d M x G := by
-  obtain ⟨I, f, hf⟩ := hL S
+  obtain_dep ⟨I, f, hf⟩ := hL S
   have hc (a : Option I) : M.mem (ground_node_l M x f a) S := by
     cases a with
     | none => exact hx
@@ -45,24 +45,24 @@ theorem ground_decode_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M
 /-- 任意两幅忠实呈现同一地模型对象的小图，都给出同一个商集合。 -/
 theorem ground_rep_eq_l {x} {G H : WF_graph.{v}}
     (h : Ground_rep_d M x G) (k : Ground_rep_d M x H) : SG_set.mk G = SG_set.mk H := by
-  obtain ⟨c, hc, hf, hb⟩ := h
-  obtain ⟨d, hd, kf, kb⟩ := k
+  obtain_dep ⟨c, hc, hf, hb⟩ := h
+  obtain_dep ⟨d, hd, kf, kb⟩ := k
   apply SG_set.mk_eq.mpr
   refine ⟨fun a b => c a = d b, ?_, hc.trans hd.symm⟩
   intro a b hab
   constructor
   · intro a' ha
-    obtain ⟨b', hb', he⟩ := kb b (c a') (hab ▸ hf a' a ha)
+    obtain_dep ⟨b', hb', he⟩ := kb b (c a') (hab ▸ hf a' a ha)
     exact ⟨b', hb', he.symm⟩
   · intro b' hb'
-    obtain ⟨a', ha, he⟩ := hb a (d b') (hab.symm ▸ kf b' b hb')
+    obtain_dep ⟨a', ha, he⟩ := hb a (d b') (hab.symm ▸ kf b' b hb')
     exact ⟨a', ha, he⟩
 
-def Ground_d (x : M.Domain) (y : SG_set.{v}) : Prop :=
+noncomputable def Ground_d (x : M.Domain) (y : SG_set.{v}) : Prop :=
   ∃ G : WF_graph.{v}, Ground_rep_d M x G ∧ SG_set.mk G = y
 
 /-- 在同一节点 universe 中直接使用原载体呈现地模型成员关系。 -/
-def ground_map_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : SG_set.{u} :=
+noncomputable def ground_map_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : SG_set.{u} :=
   SG_set.mk (ground_graph_l M wf x id)
 
 theorem ground_setlike_l : Setlike_d.{u,u} M := fun a =>
@@ -79,7 +79,7 @@ theorem ground_map_full_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (y : SG
     y ∈ ground_map_l M wf x ↔ ∃ a, M.mem a x ∧ ground_map_l M wf a = y := by
   let G := ground_graph_l M wf x id
   have same a : SG_set.mk (G.at_node a) = ground_map_l M wf (ground_node_l M x id a) := by
-    obtain ⟨H,hH,e⟩ := ground_map_rep_l M wf (ground_node_l M x id a)
+    obtain_dep ⟨H,hH,e⟩ := ground_map_rep_l M wf (ground_node_l M x id a)
     exact (ground_rep_eq_l M (ground_map_at_l M wf x a) hH).trans e
   refine (SG_set.mem_mk G y).trans ⟨?_,?_⟩
   · rintro ⟨a,ha,e⟩
@@ -98,11 +98,11 @@ theorem ground_map_injective_l (wf : _root_.WellFounded M.mem) (ext : Extensiona
     constructor
     · intro ha
       have h := (ground_map_full_l M wf x _).mpr ⟨a,ha,rfl⟩
-      obtain ⟨b,hb,ab⟩ := (ground_map_full_l M wf y _).mp (e ▸ h)
+      obtain_dep ⟨b,hb,ab⟩ := (ground_map_full_l M wf y _).mp (e ▸ h)
       exact (ih a ha ab.symm).symm ▸ hb
     · intro ha
       have h := (ground_map_full_l M wf y _).mpr ⟨a,ha,rfl⟩
-      obtain ⟨b,hb,ba⟩ := (ground_map_full_l M wf x _).mp (e.symm ▸ h)
+      obtain_dep ⟨b,hb,ba⟩ := (ground_map_full_l M wf x _).mp (e.symm ▸ h)
       exact ih b hb ba ▸ hb
 
 end YesMetaZFC.Model.Forcing.Internal

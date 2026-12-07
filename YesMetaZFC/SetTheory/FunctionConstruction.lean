@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Replacement
 import YesMetaZFC.SetTheory.ProductConstruction
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 可定义关系的函数图构造
 本层把对象语言可定义的单值二元关系统一收集为模型内部函数图。上层只需证明值关系在
@@ -13,36 +14,36 @@ namespace Definitional
 namespace Project
 namespace FunctionGraphEmbedding
 /-- 值关系进入函数图成员公式后的 bound 变量重排。 -/
-def value {parameterCount : Nat} :
+noncomputable def value {parameterCount : Nat} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 0 <| Fin.cases 2 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 end FunctionGraphEmbedding
 namespace RelationGraphEmbedding
 /-- 关系图成员公式中，原二元模式的输出、输入与参数位置。 -/
-def value {parameterCount : Nat} :
+noncomputable def value {parameterCount : Nat} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 0 <| Fin.cases 1 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 end RelationGraphEmbedding
 namespace BinarySchema
 /-- 恒等值关系。 -/
-def identityValue : BinarySchema 0 where
+noncomputable def identityValue : BinarySchema 0 where
   code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0)
 /-- 固定参数给出的常值关系。 -/
-def constantValue : BinarySchema 1 where
+noncomputable def constantValue : BinarySchema 1 where
   code := closedₛ Formula.extensionalEq (.bound 0) (.bound 2)
 /-- 给定函数图的逆值关系。 -/
-def inverseValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def inverseValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- 两个函数图依次作用得到的复合值关系。 -/
-def compositionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def compositionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 4))
 /--
 把输入输出值关系提升为函数图成员关系。
 新模式的输出是编码对；存在量词绑定原值关系的输出。
 -/
-def functionGraph (𝒞 : OrderedPairConvention)
+noncomputable def functionGraph (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (schema : BinarySchema parameterCount) :
     BinarySchema parameterCount where
   code := closedₛ .existsE <| .conj (schema.code.erase.rename FunctionGraphEmbedding.value) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
@@ -122,12 +123,12 @@ theorem denote_functionGraph_iff
 end Formula
 namespace UnarySchema
 /-- 从笛卡尔积中筛出满足给定可定义二元关系的有序对。 -/
-def relationMember (𝒞 : OrderedPairConvention)
+noncomputable def relationMember (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (schema : BinarySchema parameterCount) :
     UnarySchema parameterCount where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (schema.code.erase.rename RelationGraphEmbedding.value)
 /-- 从关系集合中筛出第一坐标属于固定源集的有序对。 -/
-def restrictionMember (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable def restrictionMember (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) Term.newest) (.mem (.bound 1) (.bound 3))
 end UnarySchema
 namespace Formula
@@ -215,7 +216,7 @@ theorem exists_setRelationOn_of_denote
         ⟨hLeftEq, hRightEq⟩
       subst selectedLeft
       subst selectedRight
-      exact ⟨left, hLeft, right, hRight, hCode, hValue⟩
+      exact_pack ⟨left, hLeft, right, hRight, hCode, hValue⟩
     · rintro ⟨left, hLeft, right, hRight, hCode, hValue⟩
       exact ⟨⟨left, hLeft, right, hRight, hCode⟩,
         left, right, hCode, hValue⟩

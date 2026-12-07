@@ -20,7 +20,7 @@ set_predicate Push_d / push_m (D E P Q U V t) in M :=
 
 theorem Push_d.member_l (hE : Extensional M) {D E P Q U V t A B : M.Domain}
     (h : Push_d D E P Q U V t) (hA : M.mem A P) (hB : Pull_d E t A B) : M.mem B V ↔ M.mem A U := by
-  obtain ⟨C, _, hC, hc⟩ := h.2 A hA
+  obtain_dep ⟨C, _, hC, hc⟩ := h.2 A hA
   exact hE.eq_of_same_members C B (fun v => (hC v).trans (hB v).symm) ▸ hc
 
 theorem Pull_d.comp_l {D E F t s u A B C : M.Domain} (h : Pull_d E t A B) (k : Pull_d F s B C)
@@ -28,17 +28,17 @@ theorem Pull_d.comp_l {D E F t s u A B C : M.Domain} (h : Pull_d E t A B) (k : P
   intro v
   refine (k v).trans ⟨?_, ?_⟩
   · rintro ⟨hv, w, hw, hvw⟩
-    obtain ⟨_, x, hx, hwx⟩ := (h w).mp hw
+    obtain_dep ⟨_, x, hx, hwx⟩ := (h w).mp hw
     exact ⟨hv, x, hx, (hu.value_l hs ht hvw).mpr hwx⟩
   · rintro ⟨hv, x, hx, hvx⟩
-    obtain ⟨w, hw, hvw⟩ := hs.2.1 v hv
+    obtain_dep ⟨w, hw, hvw⟩ := hs.2.1 v hv
     exact ⟨hv, w, (h w).mpr ⟨hw, x, hx, (hu.value_l hs ht hvw).mp hvx⟩, hvw⟩
 
 theorem Push_d.comp_l {D E F P Q R U V W t s u : M.Domain}
     (h : Push_d D E P Q U V t) (k : Push_d E F Q R V W s) (hu : Cp0_d F E D s t u) : Push_d D F P R U W u := by
   refine ⟨hu.1, fun A hA => ?_⟩
-  obtain ⟨B, hB, hab, he⟩ := h.2 A hA
-  obtain ⟨C, hC, hbc, hf⟩ := k.2 B hB
+  obtain_dep ⟨B, hB, hab, he⟩ := h.2 A hA
+  obtain_dep ⟨C, hC, hbc, hf⟩ := k.2 B hB
   exact ⟨C, hC, hab.comp_l hbc h.1 k.1 hu, hf.trans he⟩
 
 theorem push_id_l {D P U t : M.Domain} (hP : Field_d D P) (ht : Fn0_d D D t)
@@ -58,8 +58,8 @@ theorem restrict_l (hKP : M.Models KP) {D P Q U : M.Domain} (h : Rel_ultra_d D Q
   refine ⟨V, ⟨hP, ⟨fun A hA => hP.bounds A ((spec A).mp hA).1,
     (spec D).mpr ⟨hP.top, h.base.top⟩, ?_⟩, fun A hA => ((spec A).mp hA).1, ?_, ?_, ?_⟩, spec⟩
   · intro A B hA hB
-    obtain ⟨C, hC, hc⟩ := hP.inter A B ((spec A).mp hA).1 ((spec B).mp hB).1
-    obtain ⟨W, hW, hwA, hwB⟩ := h.base.meet A B ((spec A).mp hA).2 ((spec B).mp hB).2
+    obtain_dep ⟨C, hC, hc⟩ := hP.inter A B ((spec A).mp hA).1 ((spec B).mp hB).1
+    obtain_dep ⟨W, hW, hwA, hwB⟩ := h.base.meet A B ((spec A).mp hA).2 ((spec B).mp hB).2
     exact ⟨C, (spec C).mpr ⟨hC, h.upward W C hW (hPQ C hC) (fun v hv => (hc v).mpr ⟨hwA v hv, hwB v hv⟩)⟩,
       fun v hv => ((hc v).mp hv).1, fun v hv => ((hc v).mp hv).2⟩
   · exact fun A B hA hB hab => (spec B).mpr ⟨hB, h.upward A B ((spec A).mp hA).2 (hPQ B hB) hab⟩

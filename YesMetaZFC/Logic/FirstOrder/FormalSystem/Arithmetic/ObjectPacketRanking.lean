@@ -8,7 +8,7 @@ open ObjectHorn ObjectHornRanking ObjectNumeralReflection
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def plan : Plan where
+noncomputable def plan : Plan where
   tags := [0, 1, 2, 3, 4, 5]
   width := fun tag => if tag = 4 then 4 else if tag = 5 then 2 else 3
   slot := fun tag => if h : tag = 0 ∨ tag = 1 then ⟨1, by rcases h with rfl | rfl <;> decide⟩
@@ -24,7 +24,7 @@ def plan : Plan where
 
 theorem shapes : Shapes plan ObjectPacket.rules := checkShapes_sound _ _ (by decide +kernel)
 
-def affineBounds {bound free : SetContext} (tail : SetTerm bound free) : SetFormula bound free :=
+noncomputable def affineBounds {bound free : SetContext} (tail : SetTerm bound free) : SetFormula bound free :=
   let t := (tail.weakenFree SetSort.set).weakenFree SetSort.set
   let digit : SetTerm bound (.set :: .set :: free) := .fvar (.there .here)
   let output : SetTerm bound (.set :: .set :: free) := .fvar .here

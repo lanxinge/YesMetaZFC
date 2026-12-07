@@ -19,23 +19,23 @@ namespace Formula
 variable {σ : Signature.{u,v,w}}
 
 /-- 把参数坐标嵌入量词体，尾部上下文保留原排序。 -/
-private def block_index {α : Type u} {Γ Δ : List α} {s : α} :
+private noncomputable def block_index {α : Type u} {Γ Δ : List α} {s : α} :
     Variable Γ s → Variable (Γ ++ Δ) s
   | .here => .here
   | .there i => .there (block_index i)
 
 /-- 第一个自由坐标成为最内层量词。 -/
-private def block_forall (Γ : SortContext σ) {b f : SortContext σ}
+private noncomputable def block_forall (Γ : SortContext σ) {b f : SortContext σ}
     (p : Formula σ (Γ ++ b) f) : Formula σ b f :=
   match Γ with
   | [] => p
   | s :: Γ => block_forall Γ (.forallE s p)
 
-private def block_close {Γ : SortContext σ} (p : OpenFormula σ Γ) : Sentence σ :=
+private noncomputable def block_close {Γ : SortContext σ} (p : OpenFormula σ Γ) : Sentence σ :=
   block_forall Γ (p.substituteMapped VariableSubstitution.empty (fun i => .bvar (block_index i)))
 
 /-- 将自由坐标一次搬入绑定上下文，然后由内而外量化。 -/
-def forall_close : {Γ : SortContext σ} → OpenFormula σ Γ → Sentence σ
+noncomputable def forall_close : {Γ : SortContext σ} → OpenFormula σ Γ → Sentence σ
   | .nil, p => p
   | .cons _ _, p => block_close p
 

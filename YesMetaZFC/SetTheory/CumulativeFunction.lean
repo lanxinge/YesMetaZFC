@@ -14,7 +14,7 @@ namespace YesMetaZFC.SetTheory.ZF
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (modelsKP hZF)
+local_alias "I" => kp_pair_l (modelsKP hZF)
 
 include hZF in
 /-- Vδ 中的序数恰在 δ 以下；这里先给出装配初始层级所需的反向界。 -/
@@ -30,7 +30,7 @@ theorem v_ordinal_height_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretati
   intro β ih
   apply (sat β).mpr
   intro V hV γ hγ hγV
-  obtain ⟨η, W, hη, hW, sub⟩ := (ZF.v_unfold_l J hZF hV γ).mp hγV
+  obtain_dep ⟨η, W, hη, hW, sub⟩ := (ZF.v_unfold_l J hZF hV γ).mp hγV
   exact ordinal_down_l (ZF.modelsKP hZF) hγ (v_ordinal_l J hV)
     (fun x hx => (sat η).mp (ih η hη) W hW x (hγ.mem hx) (sub x hx)) hη
 
@@ -39,7 +39,7 @@ theorem v_small_range_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν �
     (hμ : M.mem μ ν) (hD : M.CardinalLessOrEqual I D μ)
     (hZ : V_d I δ Z) (hf : M.IsSetFunctionFromTo I F D Z) :
     ∃ β C, M.mem β δ ∧ V_d I β C ∧ M.IsSetFunctionFromTo I F D C := by
-  obtain ⟨Q, hQ⟩ := hcf.hasCofinalSequence
+  obtain_dep ⟨Q, hQ⟩ := hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Z), fun _ => F⟩
   let φ : BinarySchema 2 := {
@@ -48,30 +48,30 @@ theorem v_small_range_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν �
   have sat i α : φ.denote ρ i α ↔ ∃ x, M.mem x Z ∧ Rd_entry_d i x F ∧ Rk_d I x α := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rk_sat_l I hZF.1]; rfl
-  obtain ⟨G, hg, spec⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := δ)
+  obtain_dep ⟨G, hg, spec⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := δ)
     (fun i hi => by
-      obtain ⟨x, hx, hix⟩ := hf.2.2 i hi
+      obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
       obtain ⟨α, hα⟩ := rk_exists_l I hZF x
       exact ⟨α, (sat i α).mpr ⟨x, hx, hix, hα⟩⟩)
     (fun i _ α β ha hb => by
-      obtain ⟨x, _, hix, ha⟩ := (sat i α).mp ha
-      obtain ⟨y, _, hiy, hb⟩ := (sat i β).mp hb
+      obtain_dep ⟨x, _, hix, ha⟩ := (sat i α).mp ha
+      obtain_dep ⟨y, _, hiy, hb⟩ := (sat i β).mp hb
       exact rk_unique_l I hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb))
     (fun i α _ h => by
-      obtain ⟨x, hx, _, hα⟩ := (sat i α).mp h
+      obtain_dep ⟨x, hx, _, hα⟩ := (sat i α).mp h
       exact (rk_mem_l I hZF hα hZ).mp hx)
-  obtain ⟨S, hS⟩ := exists_range_of_setFunction hZF I hg.1 hg.2.1
+  obtain_dep ⟨S, hS⟩ := exists_range_of_setFunction hZF I hg.1 hg.2.1
   have gs : M.IsSetFunctionFromTo I G D S := ⟨hg.1, hg.2.1, fun i hi =>
     (hg.2.2 i hi).imp fun α ha => ⟨(hS α).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have size := ordinal_image_bound_l I hZF (hcf.isCardinal.1.mem hμ) hD gs
     (fun α hα => ((hS α).mp hα).imp fun i hi => ⟨hg.input_mem_of_pairMember hi, hi⟩)
-  obtain ⟨γ, hγ, bound⟩ := (small_subset_bounded_l I hZF hcf
+  obtain_dep ⟨γ, hγ, bound⟩ := (small_subset_bounded_l I hZF hcf
     (fun α hα => ((hS α).mp hα).elim fun _ hi => hg.output_mem_of_pairMember hi) hμ size).exists_bound
-  obtain ⟨β, hβ, hγβ⟩ := hδ.2.2 γ hγ
-  obtain ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
+  obtain_dep ⟨β, hβ, hγβ⟩ := hδ.2.2 γ hγ
+  obtain_dep ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
   have values i x (hix : Rd_entry_d i x F) : M.mem x C := by
-    obtain ⟨α, _, hiα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hix)
-    obtain ⟨y, _, hiy, hy⟩ := (sat i α).mp ((spec i α).mp hiα).2
+    obtain_dep ⟨α, _, hiα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hix)
+    obtain_dep ⟨y, _, hiy, hy⟩ := (sat i α).mp ((spec i α).mp hiα).2
     have hx : Rk_d I x α := hf.1.2 i y x hiy hix ▸ hy
     exact (rk_mem_l I hZF hx hc).mpr ((bound α ((hS α).mpr ⟨i, hiα⟩)).elim
       (fun eq => eq.symm ▸ hγβ) (fun hαγ => (hδ.1.mem hβ).transitive γ hγβ α hαγ))
@@ -84,11 +84,11 @@ theorem v_small_function_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I �
     (hμ : M.mem μ ν) (hD : M.CardinalLessOrEqual I D μ) (hDZ : M.mem D Z)
     (hZ : V_d I δ Z) (hf : M.IsSetFunctionFromTo I F D Z) :
     ∃ C, M.mem C Z ∧ M.IsSetFunctionFromTo I F D C ∧ M.mem F Z := by
-  obtain ⟨β,C,hβ,hc,fc⟩ := v_small_range_l hZF hcf hμ hD hZ hf
+  obtain_dep ⟨β,C,hβ,hc,fc⟩ := v_small_range_l hZF hcf hμ hD hZ hf
   have hC := v_mem_l I hZF hc hZ hβ
-  obtain ⟨Q,hQ⟩ := hcf.hasCofinalSequence
+  obtain_dep ⟨Q,hQ⟩ := hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
-  obtain ⟨Y, hY, hDY, hCY⟩ := v_joint_bound_l I hZ hDZ hC
+  obtain_dep ⟨Y, hY, hDY, hCY⟩ := v_joint_bound_l I hZ hDZ hC
   exact ⟨C, hC, fc, v_relation_mem_l I hZ hδ hY fun p hp =>
     (fn0_of_function_l (modelsKP hZF) fc).1 p hp |>.elim fun i hi => hi.2.elim fun x hx =>
       ⟨i, hDY i hi.1, x, hCY x hx.1, hx.2⟩⟩

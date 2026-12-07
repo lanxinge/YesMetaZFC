@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ep_derived_limit_d (hZF : M.Models ZF) (ω κ L X R F j Y : M.Domain) : Prop := ∃ J O Z A p T S q c C V,
+noncomputable def Ep_derived_limit_d (hZF : M.Models ZF) (ω κ L X R F j Y : M.Domain) : Prop := ∃ J O Z A p T S q c C V,
   Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S ∧ Di_limit_d A p T S q C V ∧
   Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C V ∧ Wf_rel_d C V ∧
   Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S ∧ Ep_collapse_d hZF ω X R q c C V ∧
@@ -28,10 +28,10 @@ theorem Ep_limit_d.factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F 
     (hSY : M.MemberSubset S Y) (hF : Es_family_d (kp_pair_l (ZF.modelsKP hZF)) j κ L S F)
     (limit : Ep_limit_d hZF ω κ L X R F) :
     Ep_derived_limit_d hZF ω κ L X R F j Y := by
-  obtain ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse⟩ := limit
+  obtain_dep ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse⟩ := limit
   have factor := ee_factor_l hZF source hV hδ h hY hc hL hS hSY hF system limit
   have comparison := ep_comparison_l hZF source.omega h source.transitive hY collapse factor
-  exact ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse,
+  exact_pack ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse,
     factor, ep_length_l hZF comparison source.transitive hc hLo hκL hL
       (fun _ hα => ee_ordinal_node_l hZF source.omega hV hδ h hY hc hL hS hSY hF system limit hα)⟩
 
@@ -47,17 +47,17 @@ theorem woodin_extender_l (hZFC : M.Models ZFC) {δ : M.Domain}
         Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R ∧ Ep_derived_limit_d hZF ω κ L V R F j N := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨ω, V, hω, hV, all⟩ := woodin_short_l hZF hd
-  obtain ⟨ω₀, _, hω₀, hωδ, hr, hstrong, _⟩ := hd
+  obtain_dep ⟨ω, V, hω, hV, all⟩ := woodin_short_l hZF hd
+  obtain_dep ⟨ω₀, _, hω₀, hωδ, hr, hstrong, _⟩ := hd
   have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
   subst ω₀
   refine ⟨ω, V, hω, hV, fun A hA => ?_⟩
-  obtain ⟨κ, hκ, family⟩ := all A hA
+  obtain_dep ⟨κ, hκ, family⟩ := all A hA
   refine ⟨κ, hκ, fun L hL hκL => ?_⟩
-  obtain ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he, derived⟩ := family L hL hκL
+  obtain_dep ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he, derived⟩ := family L hL hκL
   obtain ⟨R, source⟩ := ep_regular_source_l hZFC hω hωδ hr hV hκ
     (short.critical.1.transitive ω short.uncountable) hK
-  exact ⟨ν, N, B, j, W, k, S, F, K, E, R, hw, hLν, hLk, hS, hSN, hF, short, he, derived, source,
+  exact_pack ⟨ν, N, B, j, W, k, S, F, K, E, R, hw, hLν, hLk, hS, hSN, hF, short, he, derived, source,
     Ep_limit_d.factor_l hZF source hV hr.isLimitOrdinal hw.2.2.2.2.2.1 hw.1 hw.2.2.2.2.2.2.1
       (hw.2.2.2.2.2.2.1.ordinal_image.transitive L hLk) short.length short.above hS (hw.1 S hSN) hF
       (short.limit_l hZFC source)⟩

@@ -20,7 +20,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 有限图的坐标和值同时落在标准 numeral 内的对象条件。 -/
-def finite_sequence_value_bound_condition {bound free : SetContext}
+noncomputable def finite_sequence_value_bound_condition {bound free : SetContext}
     (graph : SetTerm bound free) (limit : Nat)
     (index value : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(graph)) ⟶ₘ
@@ -28,13 +28,13 @@ def finite_sequence_value_bound_condition {bound free : SetContext}
       (value ∈ₘ numₘ(limit)))
 
 /-- 有限图 trace 的逐点值界条件。 -/
-def finite_sequence_trace_bound_condition {bound free : SetContext}
+noncomputable def finite_sequence_trace_bound_condition {bound free : SetContext}
     (trace : SetTerm bound free) (limit : Nat)
     (index value : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_value_bound_condition trace limit index value
 
 /-- 结合函数图成员条件与值界的单点检查条件。 -/
-def finite_sequence_value_bound_spec {bound free : SetContext}
+noncomputable def finite_sequence_value_bound_spec {bound free : SetContext}
     (graph : SetTerm bound free) (limit : Nat)
     (index value : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_graph_value_condition graph index value ∧ₘ

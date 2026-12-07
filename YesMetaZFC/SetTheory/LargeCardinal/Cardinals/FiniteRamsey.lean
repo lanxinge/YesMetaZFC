@@ -21,10 +21,10 @@ theorem mh_finite_l (hZF : M.Models ZF) {ω κ U n : M.Domain}
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF S
   obtain ⟨R', hR'⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) R S
   have hrP := (hP R').mpr (fun s hs => ((hR' s).mp hs).2)
-  obtain ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
-  obtain ⟨F, _, hnF⟩ := hQ.2.1 n hn
+  obtain_dep ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
+  obtain_dep ⟨F, _, hnF⟩ := hQ.2.1 n hn
   have table := tables n F hnF
-  obtain ⟨H, hHU, hrH⟩ := table.1.2.1 R' hrP
+  obtain_dep ⟨H, hHU, hrH⟩ := table.1.2.1 R' hrP
   refine ⟨H, hHU, ?_⟩
   rcases table.2 R' H hrH with pos | neg
   · exact Or.inl fun s hs hi => ((hR' s).mp (pos s hs hi)).1
@@ -39,8 +39,8 @@ theorem measurable_finite_homogeneous_l {𝒞 : OrderedPairConvention} (I : 𝒞
     ∃ U H, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem H U ∧
         Mh_hom_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) n H R := by
-  obtain ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l I hM hm
-  obtain ⟨H, hH, homogeneous⟩ := mh_finite_l (ZFDC.models_zf_l hM) hω hm.1.1 hU normal hn R
-  exact ⟨U, H, hU, nonprincipal, complete, normal, hH, homogeneous⟩
+  obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l I hM hm
+  obtain_dep ⟨H, hH, homogeneous⟩ := mh_finite_l (ZFDC.models_zf_l hM) hω hm.1.1 hU normal hn R
+  exact_pack ⟨U, H, hU, nonprincipal, complete, normal, hH, homogeneous⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

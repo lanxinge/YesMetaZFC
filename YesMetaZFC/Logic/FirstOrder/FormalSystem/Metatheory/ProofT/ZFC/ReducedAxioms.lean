@@ -13,12 +13,12 @@ open Nonlogical.BasicSetTheory NatPacket
 open _root_.YesMetaZFC.Automation
 set_option autoImplicit false
 
-def basis : FiniteAxiomBasis intrinsic_proof_theory := SupportAxiomBasis.intrinsic_proof.compact
+noncomputable def basis : FiniteAxiomBasis intrinsic_proof_theory := SupportAxiomBasis.intrinsic_proof.compact
 
-def theory : SetTheory := Theory.union intrinsic_zfc_axiom_theory basis.theory
+noncomputable def theory : SetTheory := Theory.union intrinsic_zfc_axiom_theory basis.theory
 
 /-- 基础公理包保留原格式；标签 10 的有限索引包供支撑闭模板使用。 -/
-def key (index : Nat) : Nat := NatPacket.encode (.node 10 [leaf index])
+noncomputable def key (index : Nat) : Nat := NatPacket.encode (.node 10 [leaf index])
 
 theorem subset {φ : SetSentence} (h : theory φ) : intrinsic_zfc_theory φ := by
   rcases h with h | h
@@ -35,17 +35,17 @@ theorem derives_iff {free : SetContext} {Γ : Context signature free} {φ : SetO
     Derives theory Γ φ ↔ Derives intrinsic_zfc_theory Γ φ :=
   ⟨fun h => h.theory_weaken subset, fun h => FirstOrder.Derives.theory_cut axiom_derives h⟩
 
-def axiomPresentation : AxiomPresentation theory :=
+noncomputable def axiomPresentation : AxiomPresentation theory :=
   AxiomPresentation.union intrinsic_zfc_base_axiom_presentation
     (ObjectFiniteAxioms.certificates basis.axioms)
 
 /-- 全部公理基的固定二元 Delta0 公式、实际检查及正负推导。 -/
-def presentation : Delta1AxiomPresentation intrinsic_zfc_theory theory :=
+noncomputable def presentation : Delta1AxiomPresentation intrinsic_zfc_theory theory :=
   BaseAxiomPacket.presentation.union
     (ObjectFiniteAxioms.presentation intrinsic_zfc_certificate_core basis.axioms key)
 
 /-- 将基理论的完整证明表示沿已证明的推导等价传回原支撑理论。 -/
-def liftProofPresentation (P : Delta1ProofPresentation intrinsic_zfc_theory theory) :
+noncomputable def liftProofPresentation (P : Delta1ProofPresentation intrinsic_zfc_theory theory) :
     Delta1ProofPresentation intrinsic_zfc_theory intrinsic_zfc_theory where
   graph := P.graph
   checked := P.checked

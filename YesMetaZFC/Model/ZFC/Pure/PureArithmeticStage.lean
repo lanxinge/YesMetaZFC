@@ -10,12 +10,12 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev Operation := PureArithmeticRecurrence.Operation
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .naturalAddition => PureOrdinalArithmetic.graph .addition
@@ -23,11 +23,11 @@ def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
   | .naturalExponentiation => PureOrdinalArithmetic.graph .exponentiation
   | symbol => PureDifferenceStage.functionGraph symbol
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .naturalAddition | .naturalMultiplication | .naturalExponentiation => true
   | symbol => PureDifferenceStage.functionCovered symbol
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureDifferenceStage.interpretation.relation
@@ -60,7 +60,7 @@ theorem succ_eq (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
 theorem value_eq (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
     (expansion hℳ).function .application (.cons function (.cons input .nil)) = value hℳ function input := function_preserved hℳ _ rfl _
 
-def symbol : Operation → Nonlogical.BasicSetTheory.FunctionSymbol
+noncomputable def symbol : Operation → Nonlogical.BasicSetTheory.FunctionSymbol
   | .addition => .naturalAddition
   | .multiplication => .naturalMultiplication
   | .exponentiation => .naturalExponentiation

@@ -33,10 +33,10 @@ theorem hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega ω)
   · exact Or.inr hκδ
   · apply False.elim
     apply hκ.not_cardinalLessOrEqual (ZF.modelsKP hZF)
-    obtain ⟨A, hA, hU⟩ := hF.isLimit.2.2
+    obtain_dep ⟨A, hA, hU⟩ := hF.isLimit.2.2
     have hf := hF.isSetFunctionFromTo
     have hfA : M.IsSetFunctionFromTo I F δ A := ⟨hf.1, hf.2.1, fun i hi => by
-      obtain ⟨α, _, hiα⟩ := hf.2.2 i hi
+      obtain_dep ⟨α, _, hiα⟩ := hf.2.2 i hi
       exact ⟨α, (hA α).mpr ⟨i, hiα⟩, hiα⟩⟩
     have hAμ := ZF.ordinal_image_bound_l I hZF hμ.1.1 ((hκ.2 δ hδ).mp hδκ) hfA
       (fun α hα => (hA α).mp hα |>.elim fun i hi => ⟨i, hf.input_mem_of_pairMember hi, hi⟩)

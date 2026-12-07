@@ -6,10 +6,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-private def nr_slot_var_m (d n : Nat) (i : Fin (n+1)) : Term (d+(n+1)) :=
+private noncomputable def nr_slot_var_m (d n : Nat) (i : Fin (n+1)) : Term (d+(n+1)) :=
   .bound (i.castAdd d |>.cast (Nat.add_comm _ _))
 
-def nr_slot_m {d n} (i : Fin (n+1)) (ω p x : Term d) : Formula 1 d :=
+noncomputable def nr_slot_m {d n} (i : Fin (n+1)) (ω p x : Term d) : Formula 1 d :=
   rt_bexists_m (n+1) ω (.conj (rt_tuple0_m (nr_slot_var_m d n) (rt_lift_m (n+1) p))
     (Formula.extensionalEq (nr_slot_var_m d n i) (rt_lift_m (n+1) x)))
 

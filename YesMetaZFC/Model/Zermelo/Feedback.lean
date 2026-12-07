@@ -15,14 +15,14 @@ inductive Ft_ctx : Nat → Type (u+1) where
   | nil : Ft_ctx 0
   | cons {n} (l : List Nat) (p : Nat → V.{u} → Prop)
       (k : V.{u} → Ft_ctx n) : Ft_ctx (n+1)
-def Ft_vals : Nat → Type (u+1)
+noncomputable def Ft_vals : Nat → Type (u+1)
   | 0 => PUnit.{u+2}
   | n+1 => V.{u} × Ft_vals n
-def Ft_tests : Nat → Type (u+1)
+noncomputable def Ft_tests : Nat → Type (u+1)
   | 0 => PUnit.{u+2}
   | n+1 => (Nat → V.{u}) × Ft_tests n
 -- 直接使用递归子，避免依赖匹配引入命题外延性。
-def Ft_sat {n} (d : Ft_ctx.{u} n) : Ft_vals.{u} n → Ft_tests.{u} n → Prop :=
+noncomputable def Ft_sat {n} (d : Ft_ctx.{u} n) : Ft_vals.{u} n → Ft_tests.{u} n → Prop :=
   Ft_ctx.rec (motive := fun n _ => Ft_vals.{u} n → Ft_tests.{u} n → Prop)
     (fun _ _ => True)
     (fun {_} l p _ ih s t =>

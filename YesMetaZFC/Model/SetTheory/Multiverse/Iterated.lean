@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Multiverse
 universe u
 
 /-- F 是观察背景中读到的 N 内部可定义类；集合族也可用元素关系带参数定义。 -/
-def Mm_observes_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) (N : B.world_m)
+noncomputable def Mm_observes_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) (N : B.world_m)
     (z : N.zfc_d B.omega) : Prop :=
   ∃ (w : N.native_l.Domain) (hw : N.native_l.IsOmega w) (F : B.model.Domain),
     let V := B.inside_l N z w hw

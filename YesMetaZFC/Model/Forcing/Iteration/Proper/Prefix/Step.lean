@@ -11,7 +11,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 任意两段索引间的比较保持，只需 ZF；新旧主前缀可以跨越非相邻阶段。 -/
 theorem row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
@@ -29,26 +29,26 @@ theorem row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
   have hpre := hpq.comp_l hqq' hαβ
   intro r a v c hc hcp w t hw htr
   have hc' := hc
-  obtain ⟨hr, _, _, _, hrv, _, hτv⟩ := hc'
+  obtain_dep ⟨hr, _, _, _, hrv, _, hτv⟩ := hc'
   have hwF := (all.splice q' p c w hq' hpre hcp.1 hcp.2.2 hw).1
-  obtain ⟨t', ht', ht'r⟩ := j.restrict r hr
+  obtain_dep ⟨t', ht', ht'r⟩ := j.restrict r hr
   have htF : M.mem t F := (htr.eq hZF.1 ht'r).symm ▸ ht'
-  obtain ⟨x, hx, hxw⟩ := l.restrict w hwF
-  obtain ⟨y, hy, hyt⟩ := l.restrict t htF
+  obtain_dep ⟨x, hx, hxw⟩ := l.restrict w hwF
+  obtain_dep ⟨y, hy, hyt⟩ := l.restrict t htF
   have hcRow := h.rows c hcp.1
   have hxsp := row_splice_cut_l hZF.1 hαβ hcRow.graph hcRow.domain hxw.1 hqq'.2 hxw.2 hw
   have hxy := hOld r a v c hc hcp x y hxsp (hyt.comp_l htr hβγ)
-  obtain ⟨_, hxq, hxc⟩ := k.splice q p c x hq hpq hcp.1 hcp.2.2 hxsp
+  obtain_dep ⟨_, hxq, hxc⟩ := k.splice q p c x hq hpq hcp.1 hcp.2.2 hxsp
   apply l.tail w t x y hwF htF hxw hyt hxy
   intro d hdx
   have hdq : Below_d M E S E d q := ⟨hdx.1, hdx.2.1, h'.order.trans d x q hdx.1 hx hq hdx.2.2 hxq⟩
-  obtain ⟨e, hed, s, a', u, he⟩ := row_quot_decide_l hK hσK d hdq
+  obtain_dep ⟨e, hed, s, a', u, he⟩ := row_quot_decide_l hK hσK d hdq
   have heq := below_trans_l h'.order hq hed hdq
   have hex := below_trans_l h'.order hx hed hdx
   have hec : Below_d M E S E e c := ⟨hed.1, hed.2.1,
     h'.order.trans e x c hed.1 hx (k.mem c hcp.1) hex.2.2 hxc⟩
   have he' := he
-  obtain ⟨hs, _, _, _, hsu, _, hσu⟩ := he'
+  obtain_dep ⟨hs, _, _, _, hsu, _, hσu⟩ := he'
   have hvB := check_name_l M (check_range_l M hZF) h.base hrv
   have hτE := row_name_l k hτ
   have hvE := row_name_l k hvB
@@ -59,7 +59,7 @@ theorem row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
   have hsr := check_rel_reflect_l h'.order hZF h'.base hν hsu hrv
     ⟨hed.1, hed.2.1, h'.top e hed.1⟩
     ((rel_force_congr_l h'.order hZF (hn hν) hσ hτE (hn hsu) hvE hed.1 hed.2.1 hσu hτv').mp hστ')
-  obtain ⟨s', hs', hs's⟩ := j.restrict s hs
+  obtain_dep ⟨s', hs', hs's⟩ := j.restrict s hs
   have hs't := j.mono s r s' t hs hr hs's htr hsr
   refine ⟨e, hed, fun z hz => ?_⟩
   have hz' := row_splice_overwrite_l hαβ hcRow hw hz

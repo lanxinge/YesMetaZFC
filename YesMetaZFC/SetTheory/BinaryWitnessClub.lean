@@ -31,9 +31,9 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
   classical
   have hZF := models_zf_l hZFC
   by_cases hX : ∃ u, M.mem u X
-  · obtain ⟨u, hu⟩ := hX
-    obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-    obtain ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I ω S
+  · obtain_dep ⟨u, hu⟩ := hX
+    obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
+    obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I ω S
     let η := ((ρ.push ω).push X).push u
     let ψ : BinarySchema (n+3) := {
       code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
@@ -47,28 +47,28 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
         I.realizes, Formula.satisfies_disj_iff, bw_wit_sat_l I hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
       rfl
-    obtain ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ η (X := D) (Y := X) (by
+    obtain_dep ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ η (X := D) (Y := X) (by
       intro k hk
-      obtain ⟨l, _, F, _, hk⟩ := (hD k).mp hk
+      obtain_dep ⟨l, _, F, _, hk⟩ := (hD k).mp hk
       by_cases h : ∃ x, M.mem x X ∧ Bw_wit_d I φ ρ ω F x
-      · obtain ⟨x, hx, hw⟩ := h
+      · obtain_dep ⟨x, hx, hw⟩ := h
         exact ⟨x, hx, (hψ k x).mpr ⟨l, F, hk, Or.inl hw⟩⟩
       · exact ⟨u, hu, (hψ k u).mpr ⟨l, F, hk, Or.inr ⟨h, rfl⟩⟩⟩)
-    obtain ⟨J, hJ⟩ := ZF.exists_identityBijection hZF I ω
-    obtain ⟨V, hV, hv⟩ := fc_club_refine_l I hZFC hω hS hD hK ⟨J, hJ.1⟩ hC
+    obtain_dep ⟨J, hJ⟩ := ZF.exists_identityBijection hZF I ω
+    obtain_dep ⟨V, hV, hv⟩ := fc_club_refine_l I hZFC hω hS hD hK ⟨J, hJ.1⟩ hC
     refine ⟨V, hV, fun N hN => ⟨((hv N).mp hN).1, fun a b ha hb hex => ?_⟩⟩
     have hNX := (hC.members N ((hv N).mp hN).1).1
-    obtain ⟨o, ho, hoω⟩ := hω.1.1
+    obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
     have hEmpty : M.IsSetFunctionFromTo I o o N :=
       ⟨(Structure.IsSequenceOfLength.empty I ho).2.1, (Structure.IsSequenceOfLength.empty I ho).2.2,
         fun i hi => (ho i hi).elim⟩
-    obtain ⟨m, s, hm, hs, hsa⟩ := ZF.fseq_end_exists_l I hZF hω hoω hEmpty ha
-    obtain ⟨v, F, hvω, hF, hFb⟩ := ZF.fseq_end_exists_l I hZF hω hm hs hb
-    obtain ⟨k, hko⟩ := I.total o F
-    obtain ⟨x, _, hkx⟩ := hK.2.2 k ((hD k).mpr
+    obtain_dep ⟨m, s, hm, hs, hsa⟩ := ZF.fseq_end_exists_l I hZF hω hoω hEmpty ha
+    obtain_dep ⟨v, F, hvω, hF, hFb⟩ := ZF.fseq_end_exists_l I hZF hω hm hs hb
+    obtain_dep ⟨k, hko⟩ := I.total o F
+    obtain_dep ⟨x, _, hkx⟩ := hK.2.2 k ((hD k).mpr
       ⟨o, hoω, F, (hS F).mpr ⟨v, hvω, hF.mono_target_l I hNX⟩, hko⟩)
     have hxN := ((hv N).mp hN).2 x ⟨v, F, o, k, hvω, hF, hoω, hko, hkx⟩
-    obtain ⟨l', F', hk', hx⟩ := (hψ k x).mp (hk k x hkx)
+    obtain_dep ⟨l', F', hk', hx⟩ := (hψ k x).mp (hk k x hkx)
     obtain ⟨rfl, rfl⟩ := I.injective hko hk'
     have env_eq : (⟨Surface.sp_cons b (Surface.sp_cons a ρ.bound), ρ.free⟩ : Env M (n+2)) =
         (ρ.push a).push b := by
@@ -78,7 +78,7 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
     · obtain ⟨rfl, rfl⟩ := fseq_end_unique_l I hZF.1 hFb hFb'
       obtain ⟨_, rfl⟩ := fseq_end_unique_l I hZF.1 hsa hsa'
       exact ⟨x, hxN, env_eq ▸ hx⟩
-    · obtain ⟨y, hy, hφ⟩ := hex
+    · obtain_dep ⟨y, hy, hφ⟩ := hex
       exact (hx.1 ⟨y, hy, s, o, a, b, hFb, hsa, env_eq.symm ▸ hφ⟩).elim
   · exact ⟨C, hC, fun N hN => ⟨hN, fun a _ ha _ _ => (hX ⟨a, (hC.members N hN).1 a ha⟩).elim⟩⟩
 

@@ -30,7 +30,7 @@ theorem wsk_value_total_l {ω c X u a i s : M.Domain} (hu : M.mem u X) :
     ∃ x, M.mem x X ∧ Wsk_value_d I ω c X u a i s x := by
   classical
   by_cases h : ∃ x, Wsk_unique_d I ω c X u a i s x
-  · obtain ⟨x, hx⟩ := h
+  · obtain_dep ⟨x, hx⟩ := h
     exact ⟨x, hx.1, Or.inl hx⟩
   · exact ⟨u, hu, Or.inr ⟨h, rfl⟩⟩
 
@@ -63,7 +63,7 @@ theorem wsk_choice_decode_l {ω c X u a i t s p x : M.Domain}
 
 theorem wsk_choice_unique_l {ω c X u p x y : M.Domain}
     (hx : Wsk_choice_d I ω c X u p x) (hy : Wsk_choice_d I ω c X u p y) : x = y := by
-  obtain ⟨a, i, t, s, ht, hp, hx⟩ := hx
+  obtain_dep ⟨a, i, t, s, ht, hp, hx⟩ := hx
   exact wsk_value_unique_l I hx ((wsk_choice_decode_l I ht hp).mp hy)
 
 /-- 实际代码池、有限参数池及其完整唯一值函数图。 -/
@@ -79,29 +79,29 @@ structure Wsk_d (ω c X u C S T D K : M.Domain) : Prop where
 /-- 唯一值收集只用 ZF；不调用原选择公理的任意见证统一化。 -/
 theorem wsk_exists_l (hZF : M.Models ZF) {ω X u : M.Domain} (hω : M.IsOmega ω)
     (c : M.Domain) (hu : M.mem u X) : ∃ C S T D K, Wsk_d I ω c X u C S T D K := by
-  obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtain ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I C ω
-  obtain ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I T S
+  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
+  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I C ω
+  obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I T S
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push X).push u
   let φ : BinarySchema 4 := {
     code := closedₛ wsk_choice_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read p x : φ.denote ρ p x ↔ Wsk_choice_d I ω c X u p x :=
     readₛ wsk_choice_sat_l I hZF.1 _ _ _ _ _ _ _
-  obtain ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := D) (target := X) (by
       intro p hp
-      obtain ⟨t, ht, s, _, hps⟩ := (hD p).mp hp
-      obtain ⟨a, _, i, _, hti⟩ := (hT t).mp ht
-      obtain ⟨x, _, hx⟩ := wsk_value_total_l I (ω := ω) (c := c) (a := a) (i := i) (s := s) hu
+      obtain_dep ⟨t, ht, s, _, hps⟩ := (hD p).mp hp
+      obtain_dep ⟨a, _, i, _, hti⟩ := (hT t).mp ht
+      obtain_dep ⟨x, _, hx⟩ := wsk_value_total_l I (ω := ω) (c := c) (a := a) (i := i) (s := s) hu
       exact ⟨x, (read p x).mpr ⟨a, i, t, s, hti, hps, hx⟩⟩)
     (fun p _ x y hx hy => wsk_choice_unique_l I ((read p x).mp hx) ((read p y).mp hy)) (by
       intro p x _ hx
-      obtain ⟨_, _, _, _, _, _, hx⟩ := (read p x).mp hx
+      obtain_dep ⟨_, _, _, _, _, _, hx⟩ := (read p x).mp hx
       rcases hx with hx | ⟨_, rfl⟩
       · exact hx.1
       · exact hu)
-  exact ⟨C, S, T, D, K, hu, hC, hS, hT, hD, hK,
+  exact_pack ⟨C, S, T, D, K, hu, hC, hS, hT, hD, hK,
     fun p x => (spec p x).trans (and_congr_right fun _ => read p x)⟩
 
 theorem Wsk_d.value_l {ω c X u C S T D K a i t s p x : M.Domain}
@@ -125,11 +125,11 @@ theorem Wsk_d.graph_unique_l (hE : Extensional M) {ω c X u C S T D K L : M.Doma
   intro z
   constructor
   · intro hz
-    obtain ⟨p, x, code⟩ := h.graph.1.1 z hz
+    obtain_dep ⟨p, x, code⟩ := h.graph.1.1 z hz
     exact (g.spec p x).mpr ((h.spec p x).mp ⟨z, code, hz⟩) |>.elim fun v hv =>
       (I.unique hv.1 code) ▸ hv.2
   · intro hz
-    obtain ⟨p, x, code⟩ := g.graph.1.1 z hz
+    obtain_dep ⟨p, x, code⟩ := g.graph.1.1 z hz
     exact (h.spec p x).mpr ((g.spec p x).mp ⟨z, code, hz⟩) |>.elim fun v hv =>
       (I.unique hv.1 code) ▸ hv.2
 
@@ -137,12 +137,12 @@ theorem Wsk_d.graph_unique_l (hE : Extensional M) {ω c X u C S T D K L : M.Doma
 theorem wsk_pair_exists_l (hZF : M.Models ZF) {ω X Y u v : M.Domain} (hω : M.IsOmega ω)
     (c d : M.Domain) (hu : M.mem u X) (hv : M.mem v Y) :
     ∃ C T A A' D D' K K', Wsk_d I ω c X u C A T D K ∧ Wsk_d I ω d Y v C A' T D' K' := by
-  obtain ⟨C, A, T, D, K, h⟩ := wsk_exists_l I hZF hω c hu
-  obtain ⟨C', A', T', D', K', g⟩ := wsk_exists_l I hZF hω d hv
+  obtain_dep ⟨C, A, T, D, K, h⟩ := wsk_exists_l I hZF hω c hu
+  obtain_dep ⟨C', A', T', D', K', g⟩ := wsk_exists_l I hZF hω d hv
   have codes : C' = C := hZF.1.eq_of_same_members C' C fun a => (g.codes a).trans (h.codes a).symm
   subst C'
   have labels : T' = T := hZF.1.eq_of_same_members T' T fun a => (g.labels a).trans (h.labels a).symm
   subst T'
-  exact ⟨C, T, A, A', D, D', K, K', h, g⟩
+  exact_pack ⟨C, T, A, A', D, D', K, K', h, g⟩
 
 end YesMetaZFC.SetTheory.Internal

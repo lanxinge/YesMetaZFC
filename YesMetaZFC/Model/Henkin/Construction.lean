@@ -54,7 +54,7 @@ end Background
 namespace Context
 
 /-- 有限闭句上下文中全部 Henkin 见证编号的严格上界。 -/
-def witnessBound : Context (HSignature σ) [] → Nat
+noncomputable def witnessBound : Context (HSignature σ) [] → Nat
   | [] => 0
   | sentence :: rest =>
       Nat.max (Formula.witnessBound sentence) (witnessBound rest)
@@ -75,7 +75,7 @@ theorem formula_witnessBound_le
       · exact Nat.le_trans (ih hRest) (Nat.le_max_right _ _)
 
 /-- 针对一个焦点公式与当前有限上下文计算下一枚全局新见证编号。 -/
-def freshWitnessIndex
+noncomputable def freshWitnessIndex
     (focus : Sentence (HSignature σ))
     (Γ : Context (HSignature σ) []) : Nat :=
   Nat.max (Formula.witnessBound focus) (witnessBound Γ)
@@ -208,7 +208,7 @@ structure Stage {T : Theory (HSignature σ)} (background : Background T) where
 namespace Stage
 
 /-- 任意一致的有限闭句上下文都可直接作为构造种子。 -/
-def seed {T : Theory (HSignature σ)}
+noncomputable def seed {T : Theory (HSignature σ)}
     (background : Background T)
     (sentences : List (Sentence (HSignature σ)))
     (hConsistent : Derives.Consistent T sentences) :
@@ -216,12 +216,12 @@ def seed {T : Theory (HSignature σ)}
   ⟨sentences, hConsistent⟩
 
 /-- 空上下文是默认初始阶段。 -/
-def initial {T : Theory (HSignature σ)}
+noncomputable def initial {T : Theory (HSignature σ)}
     (background : Background T) : Stage background :=
   seed background [] background.consistent
 
 /-- 若闭句不可推出，则其否定给出一致反例种子。 -/
-def refutation_seed {T : Theory (HSignature σ)}
+noncomputable def refutation_seed {T : Theory (HSignature σ)}
     (background : Background T)
     (sentence : Sentence (HSignature σ))
     (hNotDerives : ¬ Derives T [] sentence) :
@@ -238,7 +238,7 @@ theorem wf {T : Theory (HSignature σ)} {background : Background T}
   ⟨Derives.FinitelyConsistent.ofList_iff.mpr stage.consistent⟩
 
 /-- 把理论插入证书搬回列表头插入表示。 -/
-def of_insert {T : Theory (HSignature σ)}
+noncomputable def of_insert {T : Theory (HSignature σ)}
     {background : Background T}
     (current : Stage background)
     {sentence : Sentence (HSignature σ)}
@@ -253,6 +253,7 @@ end Stage
 
 /-! ## 单步 Lindenbaum/Henkin 扩张 -/
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 一个阶段对指定闭句完成一次保持一致的决定，并在需要时加入见证。 -/
 structure Extension {T : Theory (HSignature σ)}
     {background : Background T}
@@ -301,7 +302,7 @@ theorem not_mem_of_negative
       (List.mem_cons_of_mem sentence List.mem_cons_self))
 
 /-- 正分支不是存在式时，只需保留 Lindenbaum 插入结果。 -/
-private def positive_without_witness
+private noncomputable def positive_without_witness
     {T : Theory (HSignature σ)}
     {background : Background T}
     (current : Stage background)
@@ -433,17 +434,18 @@ end Extension
 /-! ## 公平迭代与极限候选 -/
 
 /-- 候选理论决定每条闭句或其否定。 -/
-def Decides (candidate : Theory (HSignature σ)) : Prop :=
+noncomputable def Decides (candidate : Theory (HSignature σ)) : Prop :=
   ∀ sentence, candidate sentence ∨ candidate (.neg sentence)
 
 /-- 候选理论中的每个存在闭句都有一枚 Henkin 常量见证。 -/
-def Witnessed (candidate : Theory (HSignature σ)) : Prop :=
+noncomputable def Witnessed (candidate : Theory (HSignature σ)) : Prop :=
   ∀ sort (body : Formula (HSignature σ) [sort] []),
     candidate (.existsE sort body) →
       ∃ index,
         candidate (body.instantiateTop
           (witnessTerm (σ := σ) sort index))
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- Henkin 完成的公开 proof-carrying 结果。 -/
 structure Result {T : Theory (HSignature σ)}
     (background : Background T) where
@@ -457,7 +459,7 @@ namespace Construction
 noncomputable section
 
 /-- 按公平调度递归生成有限闭句阶段。 -/
-def stage {T : Theory (HSignature σ)}
+noncomputable def stage {T : Theory (HSignature σ)}
     {background : Background T}
     (initial : Stage background)
     (schedule : Schedule σ) : Nat → Stage background
@@ -534,7 +536,7 @@ theorem witness_at {T : Theory (HSignature σ)}
     (schedule.sentence index)).witness sort body hShape hMember
 
 /-- 极限候选是全部有限阶段的并。 -/
-def candidate {T : Theory (HSignature σ)}
+noncomputable def candidate {T : Theory (HSignature σ)}
     {background : Background T}
     (initial : Stage background) (schedule : Schedule σ) :
     Theory (HSignature σ) :=
@@ -639,7 +641,7 @@ theorem candidate_witnessed
   exact ⟨witnessIndex, candidate_of_stage hWitness⟩
 
 /-- 公平调度生成完整 Henkin 候选。 -/
-def result {T : Theory (HSignature σ)}
+noncomputable def result {T : Theory (HSignature σ)}
     {background : Background T}
     (initial : Stage background) (schedule : Schedule σ) :
     Result background where

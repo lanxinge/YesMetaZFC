@@ -9,7 +9,7 @@ variable {M : Structure.{u}}
 
 section
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原模型可用同一个实际单射换到自然数子域。新成员关系在数字子域上实际分离。 -/
 theorem il_row_numeric_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
@@ -17,16 +17,16 @@ theorem il_row_numeric_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
     ∃ d Y S π, M.MemberSubset Y ω ∧ Smdl_d I d Y S ∧
       M.IsSetBijectionFromTo I π X Y ∧ Smap_d I ω c d X Y π := by
   obtain ⟨π,inj⟩ := size
-  obtain ⟨Y,range⟩ := ZF.exists_range_of_setFunction Z I inj.1.1 inj.1.2.1
+  obtain_dep ⟨Y,range⟩ := ZF.exists_range_of_setFunction Z I inj.1.1 inj.1.2.1
   have small y (hy : M.mem y Y) : M.mem y ω := by
-    obtain ⟨x,xy⟩ := (range y).mp hy
+    obtain_dep ⟨x,xy⟩ := (range y).mp hy
     exact inj.1.output_mem_of_pairMember xy
   have bij : M.IsSetBijectionFromTo I π X Y := ⟨⟨⟨inj.1.1,inj.1.2.1,fun x hx => by
-    obtain ⟨y,_,xy⟩ := inj.1.2.2 x hx
+    obtain_dep ⟨y,_,xy⟩ := inj.1.2.2 x hx
     exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩,inj.2⟩,
     fun y hy => ((range y).mp hy).imp fun x xy => ⟨inj.1.input_mem_of_pairMember xy,xy⟩⟩
-  obtain ⟨x,hx⟩ := src.2.1
-  obtain ⟨y,yY,_⟩ := bij.1.1.2.2 x hx
+  obtain_dep ⟨x,hx⟩ := src.2.1
+  obtain_dep ⟨y,yY,_⟩ := bij.1.1.2.2 x hx
   let ρ : Env M 2 := ⟨Fin.cases π (fun _ => R),fun _ => ω⟩
   let φ : BinarySchema 2 := {code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 1) (.bound 3) (.bound 4)) (.conj
@@ -34,10 +34,10 @@ theorem il_row_numeric_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
   have spec m n : φ.denote ρ m n ↔ ∃ a b, Rd_entry_d a m π ∧ Rd_entry_d b n π ∧ Rd_entry_d a b R := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain ⟨d,S,dst,read⟩ := smdl_exists_l I Z φ ρ ⟨y,yY⟩
-  refine ⟨d,Y,S,π,small,dst,bij,smap_of_iso_l I Z hw src dst bij (fun a b m n am bn => ?_)⟩
+  obtain_dep ⟨d,S,dst,read⟩ := smdl_exists_l I Z φ ρ ⟨y,yY⟩
+  refine_pack ⟨d,Y,S,π,small,dst,bij,smap_of_iso_l I Z hw src dst bij (fun a b m n am bn => ?_)⟩
   exact ((read m n).trans ⟨fun h => by
-    obtain ⟨x,y,xm,yn,xy⟩ := (spec m n).mp h.2.2
+    obtain_dep ⟨x,y,xm,yn,xy⟩ := (spec m n).mp h.2.2
     exact (bij.1.2 x a m xm am) ▸ (bij.1.2 y b n yn bn) ▸ xy,
     fun h => ⟨bij.1.1.output_mem_of_pairMember am,bij.1.1.output_mem_of_pairMember bn,
       (spec m n).mpr ⟨a,b,am,bn,h⟩⟩⟩).symm
@@ -88,42 +88,42 @@ private set_predicate Il_trans_row_d / il_trans_row_m (ω z l Q i p) in M using 
 
 section
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个极限秩层统一容纳整个新模型表。预算只使用 ω、阶段序数和固定根代码。 -/
 theorem Il_numeric_rows_d.model_rank_l {ω α T Q G z E N c ν V : M.Domain}
     (diag : It_diagram_d I ω α T Q G) (root : Rd_entry_d z c Q)
     (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V) (ωV : M.mem ω V) (αV : M.mem α V) (cV : M.mem c V)
     (rows : Il_numeric_rows_d I ω α Q z E N) : M.mem N V := by
-  obtain ⟨P,pow⟩ := ZF.exists_powerSet Z ω
+  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z ω
   have pV := v_power_mem_l I rank lim ωV pow
-  obtain ⟨W,wV,bound⟩ := v_relation_cover_l I rank lim ωV
-  obtain ⟨C,product⟩ := ZF.exists_cartesianProduct Z I P W
+  obtain_dep ⟨W,wV,bound⟩ := v_relation_cover_l I rank lim ωV
+  obtain_dep ⟨C,product⟩ := ZF.exists_cartesianProduct Z I P W
   have hC := ZF.v_product_mem_l I Z rank lim pV wV product
-  obtain ⟨C',ins⟩ := KP.exists_insert (ZF.modelsKP Z) C c
-  obtain ⟨s,sing⟩ := KP.exists_singleton (ZF.modelsKP Z) c
+  obtain_dep ⟨C',ins⟩ := KP.exists_insert (ZF.modelsKP Z) C c
+  obtain_dep ⟨s,sing⟩ := KP.exists_singleton (ZF.modelsKP Z) c
   have sV := ZF.v_doubleton_mem_l Z I lim rank cV cV (fun x => (sing x).trans ⟨Or.inl,fun h => h.elim id id⟩)
-  obtain ⟨V₀,vV,cv,sv⟩ := v_joint_bound_l I rank hC sV
+  obtain_dep ⟨V₀,vV,cv,sv⟩ := v_joint_bound_l I rank hC sV
   have c'V := v_subset_mem_l I rank vV (fun x hx => ((ins x).mp hx).elim (cv x)
     (fun h => sv x ((sing x).mpr h)))
-  obtain ⟨U,uV,aU,cU⟩ := v_joint_bound_l I rank αV c'V
+  obtain_dep ⟨U,uV,aU,cU⟩ := v_joint_bound_l I rank αV c'V
   refine v_relation_mem_l I rank lim uV (fun p hp => ?_)
-  obtain ⟨i,d,pair⟩ := rows.models.1 p hp
+  obtain_dep ⟨i,d,pair⟩ := rows.models.1 p hp
   have id : Rd_entry_d i d N := ⟨p,pair,hp⟩
   have iα := (rows.model_domain i).mpr ⟨d,id⟩
-  obtain ⟨q,π,iq,dπ⟩ := (rows.read_model i d).mp id
-  obtain ⟨a,X,R,ia,src⟩ := diag.model_l Z iα
-  obtain ⟨d',Y,S,π',dπ',dst,_,_⟩ := rows.read i q a X R iq ia src
-  obtain ⟨ed,ep⟩ := kpair_injective_l M dπ' dπ
+  obtain_dep ⟨q,π,iq,dπ⟩ := (rows.read_model i d).mp id
+  obtain_dep ⟨a,X,R,ia,src⟩ := diag.model_l Z iα
+  obtain_dep ⟨d',Y,S,π',dπ',dst,_,_⟩ := rows.read i q a X R iq ia src
+  obtain_dep ⟨ed,ep⟩ := kpair_injective_l M dπ' dπ
   subst d' π'
-  obtain ⟨atRoot,nonroot⟩ := rows.bounds i q a X R d Y S π iq ia src dπ dst
+  obtain_dep ⟨atRoot,nonroot⟩ := rows.bounds i q a X R d Y S π iq ia src dπ dst
   have dc : M.mem d C' := by
     by_cases eq : i = z
     · have e := diag.model_function.2 z a c (eq ▸ ia) root
       exact (ins d).mpr (.inr ((atRoot eq).1.symm.trans e))
     · have yω := nonroot eq
       have sW := bound S fun p hp => by
-        obtain ⟨x,y,e⟩ := dst.2.2.1 p hp
+        obtain_dep ⟨x,y,e⟩ := dst.2.2.1 p hp
         have h := dst.2.2.2 x y ⟨p,e,hp⟩
         exact ⟨x,yω x h.1,y,yω y h.2,e⟩
       exact (ins d).mpr (.inl ((product d).mpr ⟨Y,(pow Y).mpr yω,S,sW,dst.1⟩))
@@ -132,9 +132,9 @@ theorem Il_numeric_rows_d.model_rank_l {ω α T Q G z E N c ν V : M.Domain}
 end
 
 variable (ZC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l ZC
-local notation "kp" => ZF.modelsKP (ZFC.models_zf_l ZC)
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
+local_alias "Z" => ZFC.models_zf_l ZC
+local_alias "kp" => ZF.modelsKP (ZFC.models_zf_l ZC)
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 由可定义的行见证同时装配同构表与实际模型表。模型表逐项读取同一记录。 -/
 private theorem il_pack_recode_rows_l {ω α T Q G : M.Domain} (diag : It_diagram_d I ω α T Q G)
@@ -143,8 +143,8 @@ private theorem il_pack_recode_rows_l {ω α T Q G : M.Domain} (diag : It_diagra
     (valid : ∀ i p c X R, φ.denote ρ i p → Rd_entry_d i c Q → Smdl_d I c X R →
       ∃ d Y S π, KPair_d M p d π ∧ Smdl_d I d Y S ∧ M.IsSetBijectionFromTo I π X Y ∧ Smap_d I ω c d X Y π) :
     ∃ E N, Il_recode_rows_d I ω α Q E N ∧ ∀ i p, Rd_entry_d i p E → φ.denote ρ i p := by
-  obtain ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ α total
-  obtain ⟨E,fn,verified⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := α) (Y := W) collect
+  obtain_dep ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ α total
+  obtain_dep ⟨E,fn,verified⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := α) (Y := W) collect
   let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
   let ψ : BinarySchema 1 := {
     code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
@@ -153,19 +153,19 @@ private theorem il_pack_recode_rows_l {ω α T Q G : M.Domain} (diag : It_diagra
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     rfl
-  obtain ⟨U,tc⟩ := ZF.tc_exists_l I Z W
-  obtain ⟨N,nf,ns⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := α) (target := U)
+  obtain_dep ⟨U,tc⟩ := ZF.tc_exists_l I Z W
+  obtain_dep ⟨N,nf,ns⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := α) (target := U)
     (fun i hi => by
-      obtain ⟨p,_,ip⟩ := fn.2.2 i hi
-      obtain ⟨c,X,R,ic,src⟩ := diag.model_l Z hi
-      obtain ⟨d,_,_,π,dp,_⟩ := valid i p c X R (verified i p ip) ic src
+      obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
+      obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z hi
+      obtain_dep ⟨d,_,_,π,dp,_⟩ := valid i p c X R (verified i p ip) ic src
       exact ⟨d,(model i d).mpr ⟨p,π,ip,dp⟩⟩)
     (fun i _ d d' hd hd' => by
-      obtain ⟨p,π,ip,dp⟩ := (model i d).mp hd
-      obtain ⟨q,π',iq,dq⟩ := (model i d').mp hd'
+      obtain_dep ⟨p,π,ip,dp⟩ := (model i d).mp hd
+      obtain_dep ⟨q,π',iq,dq⟩ := (model i d').mp hd'
       exact (kpair_injective_l M dp (fn.1.2 i q p iq ip ▸ dq)).1)
     (fun i d _ hd => by
-      obtain ⟨p,_,ip,dp⟩ := (model i d).mp hd
+      obtain_dep ⟨p,_,ip,dp⟩ := (model i d).mp hd
       exact (dp.mem_l M tc.1 (tc.1 W tc.2.1 p (fn.output_mem_of_pairMember ip))).1)
   refine ⟨E,N,⟨fn.1,fn.2.1,nf.1,nf.2.1,?_,fun i p c X R ip => valid i p c X R (verified i p ip)⟩,verified⟩
   intro i d
@@ -182,29 +182,29 @@ theorem il_history_numeric_rows_l {ω α T Q G z : M.Domain}
   let φ : BinarySchema 3 := {code := closedₛ il_label_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
   have spec i p : φ.denote ρ i p ↔ Il_label_row_d kp ω z Q i p := readₛ il_label_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
-    obtain ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
+    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     by_cases eq : i = z
-    · obtain ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
-      obtain ⟨p,code⟩ := (I).total c π
+    · obtain_dep ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
+      obtain_dep ⟨p,code⟩ := (I).total c π
       have bij : M.IsSetBijectionFromTo I π X X := ⟨em.1,fun y hy => ⟨y,hy,(id y y).mpr ⟨hy,rfl⟩⟩⟩
       exact ⟨p,(spec i p).mpr ⟨c,X,R,c,X,R,π,ic,src,code,src,bij,em,fun _ =>
         ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩,fun h => (h eq).elim⟩⟩
-    · obtain ⟨d,Y,S,π,small,dst,bij,em⟩ := il_row_numeric_l Z hw src (size i c X R iα ic src)
-      obtain ⟨p,code⟩ := (I).total d π
+    · obtain_dep ⟨d,Y,S,π,small,dst,bij,em⟩ := il_row_numeric_l Z hw src (size i c X R iα ic src)
+      obtain_dep ⟨p,code⟩ := (I).total d π
       exact ⟨p,(spec i p).mpr ⟨c,X,R,d,Y,S,π,ic,src,code,dst,bij,em,fun h => (eq h).elim,fun _ => small⟩⟩
   have row i p c X R (h : φ.denote ρ i p) (ic : Rd_entry_d i c Q) (src : Smdl_d I c X R) :
       ∃ d Y S π, KPair_d M p d π ∧ Smdl_d I d Y S ∧ M.IsSetBijectionFromTo I π X Y ∧ Smap_d I ω c d X Y π ∧
         (i = z → c = d ∧ ∀ x, M.mem x X → Rd_entry_d x x π) ∧ (i ≠ z → M.MemberSubset Y ω) := by
-    obtain ⟨c',X',R',d,Y,S,π,ic',src',tail⟩ := (spec i p).mp h
+    obtain_dep ⟨c',X',R',d,Y,S,π,ic',src',tail⟩ := (spec i p).mp h
     have eq := diag.model_function.2 i c' c ic' ic
     subst c'
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I src' src
     exact ⟨d,Y,S,π,tail⟩
-  obtain ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
-    obtain ⟨d,Y,S,π,hp,ds,bj,map,_,_⟩ := row i p c X R h ic src
-    exact ⟨d,Y,S,π,hp,ds,bj,map⟩)
+  obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
+    obtain_dep ⟨d,Y,S,π,hp,ds,bj,map,_,_⟩ := row i p c X R h ic src
+    exact_pack ⟨d,Y,S,π,hp,ds,bj,map⟩)
   refine ⟨E,N,rows,fun i p c X R d Y S π ip ic src hp dst => ?_⟩
-  obtain ⟨d',Y',S',π',hp',ds,_,_,low,high⟩ := row i p c X R (verified i p ip) ic src
+  obtain_dep ⟨d',Y',S',π',hp',ds,_,_,low,high⟩ := row i p c X R (verified i p ip) ic src
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp' hp
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I ds dst
   exact ⟨low,high⟩
@@ -218,7 +218,7 @@ theorem il_history_reroot_rows_l {ω α T Q G z c X R d Y S π : M.Domain}
       (∀ i p b σ, Rd_entry_d i p E → KPair_d M p b σ → i ≠ z →
         Rd_entry_d i b Q ∧ ∀ A U, Smdl_d I b A U → ∀ x, M.mem x A → Rd_entry_d x x σ) := by
   classical
-  obtain ⟨r,code⟩ := (I).total d π
+  obtain_dep ⟨r,code⟩ := (I).total d π
   let ρ : Env M 4 := ⟨fun i => [ω,z,Q,r].get i,fun _ => z⟩
   let φ : BinarySchema 4 := {code := closedₛ il_reroot_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
   have spec i p : φ.denote ρ i p ↔ Il_reroot_row_d kp ω z Q r i p := readₛ il_reroot_row_sat_l kp ..
@@ -226,26 +226,26 @@ theorem il_history_reroot_rows_l {ω α T Q G z c X R d Y S π : M.Domain}
     by_cases eq : i = z
     · subst i
       exact ⟨r,(spec z r).mpr ⟨c,X,R,d,Y,S,π,zc,src,code,dst,bij,map,fun _ => rfl,fun h => (h rfl).elim⟩⟩
-    · obtain ⟨b,A,U,ib,model⟩ := diag.model_l Z iα
-      obtain ⟨σ,em,id⟩ := smap_identity_l I Z (X := A) (c := b) hw
-      obtain ⟨p,pack⟩ := (I).total b σ
+    · obtain_dep ⟨b,A,U,ib,model⟩ := diag.model_l Z iα
+      obtain_dep ⟨σ,em,id⟩ := smap_identity_l I Z (X := A) (c := b) hw
+      obtain_dep ⟨p,pack⟩ := (I).total b σ
       have σb : M.IsSetBijectionFromTo I σ A A := ⟨em.1,fun y hy => ⟨y,hy,(id y y).mpr ⟨hy,rfl⟩⟩⟩
       exact ⟨p,(spec i p).mpr ⟨b,A,U,b,A,U,σ,ib,model,pack,model,σb,em,fun eq' => (eq eq').elim,
         fun _ => ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩⟩⟩
-  obtain ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p b A U h ib old => by
-    obtain ⟨b',A',U',a,B,V,σ,ib',old',pack,new,bj,em,_,_⟩ := (spec i p).mp h
+  obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p b A U h ib old => by
+    obtain_dep ⟨b',A',U',a,B,V,σ,ib',old',pack,new,bj,em,_,_⟩ := (spec i p).mp h
     have eq := diag.model_function.2 i b' b ib' ib
     subst b'
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old' old
-    exact ⟨a,B,V,σ,pack,new,bj,em⟩)
-  obtain ⟨p,zp⟩ := (rows.archive_domain z).mp zα
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,eq,_⟩ := (spec z p).mp (verified z p zp)
+    exact_pack ⟨a,B,V,σ,pack,new,bj,em⟩)
+  obtain_dep ⟨p,zp⟩ := (rows.archive_domain z).mp zα
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,eq,_⟩ := (spec z p).mp (verified z p zp)
   have pr : p = r := eq rfl
-  refine ⟨E,N,r,rows,pr ▸ zp,code,fun i p b σ ip pack ne => ?_⟩
-  obtain ⟨a,A,U,b',B,V,σ',ia,old,pack',_,_,_,_,id⟩ := (spec i p).mp (verified i p ip)
+  refine_pack ⟨E,N,r,rows,pr ▸ zp,code,fun i p b σ ip pack ne => ?_⟩
+  obtain_dep ⟨a,A,U,b',B,V,σ',ia,old,pack',_,_,_,_,id⟩ := (spec i p).mp (verified i p ip)
   obtain ⟨eb,eσ⟩ := kpair_injective_l M pack' pack
   subst b' σ'
-  obtain ⟨ab,fix⟩ := id ne
+  obtain_dep ⟨ab,fix⟩ := id ne
   subst a
   refine ⟨ia,fun A' U' model x hx => ?_⟩
   exact fix x ((smdl_unique_l I old model).1.symm ▸ hx)
@@ -266,34 +266,34 @@ theorem il_history_transitive_rows_l {ω α T Q G z l : M.Domain}
   let φ : BinarySchema 4 := {code := closedₛ il_trans_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
   have spec i p : φ.denote ρ i p ↔ Il_trans_row_d kp ω z l Q i p := readₛ il_trans_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
-    obtain ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
+    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     by_cases edge : i = z ∨ i = l
-    · obtain ⟨tr,sm⟩ := ends i c X R edge ic src
-      obtain ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
-      obtain ⟨p,code⟩ := (I).total c π
+    · obtain_dep ⟨tr,sm⟩ := ends i c X R edge ic src
+      obtain_dep ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
+      obtain_dep ⟨p,code⟩ := (I).total c π
       have bij : M.IsSetBijectionFromTo I π X X := ⟨em.1,fun x hx => ⟨x,hx,(id x x).mpr ⟨hx,rfl⟩⟩⟩
       exact ⟨p,(spec i p).mpr ⟨c,X,R,c,X,R,π,ic,src,code,sm,tr,bij,em,
         fun _ => ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩⟩⟩
-    · obtain ⟨d,Y,S,π,tr,sm,bij,em⟩ := collapse i c X R iα ic src
-      obtain ⟨p,code⟩ := (I).total d π
+    · obtain_dep ⟨d,Y,S,π,tr,sm,bij,em⟩ := collapse i c X R iα ic src
+      obtain_dep ⟨p,code⟩ := (I).total d π
       exact ⟨p,(spec i p).mpr ⟨c,X,R,d,Y,S,π,ic,src,code,sm,tr,bij,em,fun h => (edge h).elim⟩⟩
-  obtain ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
-    obtain ⟨d,X',R',b,Y,S,π,id,old,code,new,_,bij,em,_⟩ := (spec i p).mp h
+  obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
+    obtain_dep ⟨d,X',R',b,Y,S,π,id,old,code,new,_,bij,em,_⟩ := (spec i p).mp h
     have e := diag.model_function.2 i d c id ic
     subst d
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old src
-    exact ⟨b,Y,S,π,code,new.1,bij,em⟩)
+    exact_pack ⟨b,Y,S,π,code,new.1,bij,em⟩)
   refine ⟨E,N,rows,?_,?_⟩
   · intro i iα
-    obtain ⟨p,ip⟩ := (rows.archive_domain i).mp iα
-    obtain ⟨_,_,_,d,Y,S,π,_,_,code,sm,tr,_,_,_⟩ := (spec i p).mp (verified i p ip)
-    exact ⟨d,Y,S,(rows.read_model i d).mpr ⟨p,π,ip,code⟩,tr,sm⟩
+    obtain_dep ⟨p,ip⟩ := (rows.archive_domain i).mp iα
+    obtain_dep ⟨_,_,_,d,Y,S,π,_,_,code,sm,tr,_,_,_⟩ := (spec i p).mp (verified i p ip)
+    exact_pack ⟨d,Y,S,(rows.read_model i d).mpr ⟨p,π,ip,code⟩,tr,sm⟩
   · intro i p c X R edge ip ic src
-    obtain ⟨d,Y,S,b,U,V,π,id,old,code,_,_,_,_,fixed⟩ := (spec i p).mp (verified i p ip)
+    obtain_dep ⟨d,Y,S,b,U,V,π,id,old,code,_,_,_,_,fixed⟩ := (spec i p).mp (verified i p ip)
     have eq := diag.model_function.2 i d c id ic
     subst d
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old src
-    obtain ⟨eq,reads⟩ := fixed edge
+    obtain_dep ⟨eq,reads⟩ := fixed edge
     exact ⟨π,eq.symm ▸ code,reads⟩
 
 end YesMetaZFC.SetTheory.Pmax

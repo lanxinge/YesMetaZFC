@@ -16,14 +16,14 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 variable {bound free : SetContext}
 
-def Evaluates (𝒩 : Structure.{0,0,0,x} signature) (input : SetTerm bound free) : Prop :=
+noncomputable def Evaluates (𝒩 : Structure.{0,0,0,x} signature) (input : SetTerm bound free) : Prop :=
   ∀ {target : SetContext} (env : Env 𝒩 [] target) (values : Nat → 𝒩.Carrier .set), NumeralValues 𝒩 values →
     ∀ (bs : VariableSubstitution signature bound [] target) (fs : VariableSubstitution signature free [] target),
       (∀ entry : Variable bound .set, TermEvaluates env values (bs entry)) →
       (∀ entry : Variable free .set, TermEvaluates env values (fs entry)) →
       TermEvaluates env values (input.substituteMapped bs fs)
 
-def Positive (𝒩 : Structure.{0,0,0,x} signature) (body : SetFormula bound free) : Prop :=
+noncomputable def Positive (𝒩 : Structure.{0,0,0,x} signature) (body : SetFormula bound free) : Prop :=
   ∀ {target : SetContext} (env : Env 𝒩 [] target) (values : Nat → 𝒩.Carrier .set), NumeralValues 𝒩 values →
     ∀ (bs : VariableSubstitution signature bound [] target) (fs : VariableSubstitution signature free [] target),
       (∀ entry : Variable bound .set, TermEvaluates env values (bs entry)) →

@@ -14,10 +14,10 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一原重置轮、固定超幂和实际两步树延伸的完整生产结果。 -/
-def Tg_raw_reset_factory_d
+noncomputable def Tg_raw_reset_factory_d
     (ω c₀ X₀ R₀ n m T Q G E N R d o q w η C z χ : M.Domain)
     (mn : Smdl_d I d N R) (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
     (context : Tg_context_d I w N R η C)
@@ -103,7 +103,7 @@ theorem Tg_raw_request_d.reset_factory_l
   let J₀ := kp_pair_l (ZF.modelsKP hZF)
   let Nn := smdl_structure_l J₀ (R := R) mn.2.1
   let context := request.context
-  obtain ⟨nc,ι,eq,issued,_⟩ := request.read_l J₀ (ZF.modelsKP hZF) hN.1
+  obtain_dep ⟨nc,ι,eq,issued,_⟩ := request.read_l J₀ (ZF.modelsKP hZF) hN.1
   have hw : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have empty : ι.bound 23 = ι.bound 1 := Subtype.ext (Subtype.ext
     ((eq 23).trans (empty.trans (eq 1).symm)))
@@ -111,16 +111,16 @@ theorem Tg_raw_request_d.reset_factory_l
   have fs := context.finite_l mn.2.1 hN.1
   let J := rt_pair_l fs.transitive nc hN.1 fs.pair
   have ext := rt_model_ext_l hN.1 fs.transitive nc
-  obtain ⟨ε,seed,head,length_zero,hb,zero,tag,graph,_,_,_,_,matched⟩ :=
+  obtain_dep ⟨ε,seed,head,length_zero,hb,zero,tag,graph,_,_,_,_,matched⟩ :=
     tg_issued_reset_l J ext ι issued empty
-  obtain ⟨a,round⟩ := tg_successor_read_l ε seed ((context.kernel_l mn.2.1 nc).renew_l ε seed)
+  obtain_dep ⟨a,round⟩ := tg_successor_read_l ε seed ((context.kernel_l mn.2.1 nc).renew_l ε seed)
   let ρ := tg_round_env_d ε a
   have links : Tg_request_d Eq (fun i => (ι.bound i).val.val) (fun i => (ρ.bound i).val.val) :=
     fun i => congrArg (fun x => x.val.val) (matched a i)
   have eκ : (ρ.bound 21).val = (ι.bound 24).val := congrArg Subtype.val (matched a 14)
   have eχ : (ρ.bound 39).val = (ι.bound 24).val := (congrArg Subtype.val hb).trans eκ
   have ew : (ρ.bound 16).val.val = w := (congrArg (fun x => x.val.val) (matched a 0)).trans hw
-  obtain ⟨L,W,r₁,saved,code,high,X,K,R₁,F,c₁,d₁,Y,S,j₁,κ₁,U₁,D₁,u₁,data⟩ :=
+  obtain_dep ⟨L,W,r₁,saved,code,high,X,K,R₁,F,c₁,d₁,Y,S,j₁,κ₁,U₁,D₁,u₁,data⟩ :=
     context.save_round_native_l hZF mn.2.1 ground
       (request.numbers.omega_l J₀ (ZF.modelsKP hZF) tree.omega hN.1) nc ρ round ew
   have limitL : Nn.IsLimitOrdinal L := (Formula.satisfies_isLimitOrdinal_iff ..).mp
@@ -142,27 +142,27 @@ theorem Tg_raw_request_d.reset_factory_l
       (fun _ : Fin 1 => ⟨η,context.height⟩)).mp context.limit)
   have height := (tg_round_control_l hN rankC limitC fs nc ρ round).2.isLimitOrdinal
   have imageData := data
-  obtain ⟨rankX,source,hLδ,_,hτL,_,_,loc,card,strong,mx,my,ultra,crit,lb,_⟩ := imageData
+  obtain_dep ⟨rankX,source,hLδ,_,hτL,_,_,loc,card,strong,mx,my,ultra,crit,lb,_⟩ := imageData
   have cofinal := it_support_cofinal_l J₀ hZF.1 mn.2.1 hN card rankX height
-  obtain ⟨V,Γ,k₁,rankV,carrier,idGraph,small,cut⟩ := loc.raw_self_l hZFC tree.omega mn.2.1 ground
+  obtain_dep ⟨V,Γ,k₁,rankV,carrier,idGraph,small,cut⟩ := loc.raw_self_l hZFC tree.omega mn.2.1 ground
     ⟨w,context.omega_mem⟩ (ρ.bound 21).val L F (ρ.bound 15).val X K R₁ (ρ.bound 18).val
     c₁ d₁ Y S j₁ κ₁ mn root right request.numbers rankX height limitτ (eκ.symm ▸ growth) hτL hLδ
     source mx my ultra card strong crit.image lb
-  obtain ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,P,R₂,j₂,q₂,p₂,cert⟩ := cut
+  obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,P,R₂,j₂,q₂,p₂,cert⟩ := cut
   -- 同一证书同时给出目标理论、原根复合图和实际活动步，不再选择后继。
   have used := cert
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,_,rootMap,_,_,payload,active,certificate,rootGraph,
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,_,rootMap,_,_,payload,active,certificate,rootGraph,
     Uc,rankUc,readUc,_,_,l,Vc,Dc,t,common,_,_,tail⟩ := used
-  obtain ⟨Pκ,rankP,lowSquare,κ₀,bκ,κ',hκ₀,hbκ,hκ',belowL,boundκ,neκ,memκ,ordκ,ord₀,ord₁,
+  obtain_dep ⟨Pκ,rankP,lowSquare,κ₀,bκ,κ',hκ₀,hbκ,hκ',belowL,boundκ,neκ,memκ,ordκ,ord₀,ord₁,
     fixκ,lowerImages,anchors,rest⟩ := tail
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,build⟩ := rest
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,build⟩ := rest
   have target := certificate root
   have targetGround : (smdl_structure_l J₀ (R := R₂) mp.2.1).Models ZFC :=
     target.native_l J₀ hZF tree.omega
-  obtain ⟨_,_,_,extend⟩ := build.2 root
+  obtain_dep ⟨_,_,_,extend⟩ := build.2 root
   -- 恒等填充只延长原树；其根图与旧根图逐点相同。
-  obtain ⟨θ,T₁,Q₁,G₁,E₁,d',j,succ,next,extension,old,node,edge,identity,_,noMove⟩ :=
+  obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,d',j,succ,next,extension,old,node,edge,identity,_,noMove⟩ :=
     it_pad_l hZF tree hm
   have equal := tree.diagram.model_function.2 n d' d old qn
   subst d'
@@ -172,22 +172,22 @@ theorem Tg_raw_request_d.reset_factory_l
   obtain ⟨q₁,root₁⟩ := next.diagram.map_l hZF
     ((extension.2.1 o m).mpr (Or.inr ⟨rfl,Or.inr (tree.diagram.map_bound_l hZF request.origin)⟩))
   have keep x y (point : Rd_entry_d x y q) : Rd_entry_d x y q₁ := by
-    obtain ⟨v,_,hv⟩ := pad.1.1.2.2 y (right.1.1.output_mem_of_pairMember point)
+    obtain_dep ⟨v,_,hv⟩ := pad.1.1.2.2 y (right.1.1.output_mem_of_pairMember point)
     have fixed : Rd_entry_d y y j := (identity y v hv).symm ▸ hv
     exact next.diagram.comp o n m q j q₁ oldRoot edge root₁ x y y point fixed
   have padRoot := next.diagram.elementary o m q₁ c₀ X₀ R₀ d N R root₁
     (extension.2.2.1 o c₀ qr) node root.model mn
   have same x y : Rd_entry_d x y q₁ ↔ Rd_entry_d x y q := by
     refine ⟨fun h => ?_,keep x y⟩
-    obtain ⟨v,_,hv⟩ := right.1.1.2.2 x (padRoot.1.1.input_mem_of_pairMember h)
+    obtain_dep ⟨v,_,hv⟩ := right.1.1.2.2 x (padRoot.1.1.input_mem_of_pairMember h)
     exact (padRoot.1.1.1.2 x v y (keep x v hv) h) ▸ hv
-  obtain ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ :=
+  obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ :=
     extend θ m T₁ Q₁ G₁ E₁ n o next succ node parentNode oldRoot
   have composite x E : Rd_entry_d x E q₂ ↔
       M.mem x X₀ ∧ ∃ y, Rd_entry_d x y q₁ ∧ Rd_entry_d y E j₂ := by
     refine (rootGraph x E).trans (and_congr_right fun _ => ?_)
     exact exists_congr fun y => and_congr (same x y).symm Iff.rfl
-  refine ⟨nc,ι,eq,issued,ε,a,ρ,seed,rfl,round,links,congrArg Subtype.val eκ,
+  refine_pack ⟨nc,ι,eq,issued,ε,a,ρ,seed,rfl,round,links,congrArg Subtype.val eκ,
     congrArg Subtype.val eχ,congrArg (fun x => x.val.val) length_zero,
     congrArg (fun x => x.val.val) zero,congrArg (fun x => x.val.val) tag,
     congrArg (fun x => x.val.val) graph,congrArg (fun x => x.val.val) (head 3),

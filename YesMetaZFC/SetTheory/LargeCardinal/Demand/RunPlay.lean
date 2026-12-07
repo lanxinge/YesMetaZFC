@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
 theorem Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
@@ -19,33 +19,33 @@ theorem Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
     (cv : Rt_tuple_d v s) (cw : Rt_tuple_d w t) (real : Td_real_d I v n x) : Td_real_d I w n x := by
   have vr := run.read_l hZF hs cv
   have wr := run.read_l hZF ht cw
-  obtain ⟨_,_,v',w',cv',cw',next⟩ := run.steps i k s t succ hs ht
+  obtain_dep ⟨_,_,v',w',cv',cw',next⟩ := run.steps i k s t succ hs ht
   have eq := rt_tuple_inj_l cv' cv
   subst v'
   have eq := rt_tuple_inj_l cw' cw
   subst w'
-  obtain ⟨j',z,edge',hz,_,sub⟩ := next.history_l hZF wr
-  obtain ⟨_,_,_,_,_,j,_,_,_,edge,_,images,_⟩ := next.2
-  obtain ⟨q,points,head,_⟩ := images
+  obtain_dep ⟨j',z,edge',hz,_,sub⟩ := next.history_l hZF wr
+  obtain_dep ⟨_,_,_,_,_,j,_,_,_,edge,_,images,_⟩ := next.2
+  obtain_dep ⟨q,points,head,_⟩ := images
   have eq := wr.tree.diagram.map_unique_l hZF edge' edge
   subst j'
   have lift {v : Fin 66 → M.Domain} {i s x y j : M.Domain}
       (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) (edge : It_map_d (v 9) x y j) : It_map_d (U 2) x y j := by
-    obtain ⟨p,pair,entry⟩ := edge
+    obtain_dep ⟨p,pair,entry⟩ := edge
     exact ⟨p,pair,u.entry_l hZF hs code 2 entry⟩
   have edge := lift ht cw edge
   have map := u.tree.diagram.elementary (v 5) (w 5) j (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
     edge (run.node_l hZF u hs cv) (run.node_l hZF u ht cw) vr.model wr.model
-  obtain ⟨ev,pv⟩ := vr.native_base_l hZF
-  obtain ⟨ew,pw⟩ := wr.native_base_l hZF
+  obtain_dep ⟨ev,pv⟩ := vr.native_base_l hZF
+  obtain_dep ⟨ew,pw⟩ := wr.native_base_l hZF
   have extV : Rf_ext_d I (v 0) (v 1) := fun a ha b hb same => congrArg Subtype.val
     (ev.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => same z.val z.property))
   have extW : Rf_ext_d I (w 0) (w 1) := fun a ha b hb same => congrArg Subtype.val
     (ew.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => same z.val z.property))
-  obtain ⟨n₀,y,index,xy,event⟩ := real
-  obtain ⟨n₁,_,index'⟩ := wr.numbers.injection.1.2.2 n (vr.numbers.injection.1.input_mem_of_pairMember index)
+  obtain_dep ⟨n₀,y,index,xy,event⟩ := real
+  obtain_dep ⟨n₁,_,index'⟩ := wr.numbers.injection.1.2.2 n (vr.numbers.injection.1.input_mem_of_pairMember index)
   have nn := (vr.numbers.omega_map_l I hZF u.tree.omega vr.model wr.model map extV extW wr.numbers).2 n n₀ n₁ index index'
-  obtain ⟨y',_,yy⟩ := map.1.1.2.2 y (event.1 4)
+  obtain_dep ⟨y',_,yy⟩ := map.1.1.2.2 y (event.1 4)
   have rootImage := u.tree.diagram.comp (g 2) (v 5) (w 5) (v 3) j (w 3)
     (lift hs cv vr.origin) edge (lift ht cw wr.origin) x y y' xy yy
   have pc : Rd_entry_d (v 23) (w 23) j := by
@@ -59,15 +59,15 @@ theorem Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
       (Fin.cases pc (Fin.cases nn (Fin.cases pb (Fin.cases hz (Fin.cases yy (fun i => Fin.elim0 i))))))
   let P := smdl_structure_l I (R := w 1) wr.model.2.1
   let J := kpair_interpretation_l P ew pw
-  obtain ⟨bounds,valid⟩ := copied
-  obtain ⟨subBounds,subset⟩ := sub
+  obtain_dep ⟨bounds,valid⟩ := copied
+  obtain_dep ⟨subBounds,subset⟩ := sub
   let ρ : Env P 5 := ⟨fun i => ⟨[w 23,n₁,w 22,z,y'].get i,bounds i⟩,fun _ => ⟨w 23,bounds 0⟩⟩
   let h : P.Domain := ⟨w 39,subBounds 0⟩
   have old : Tg_event_d J (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) :=
     (tg_event_sat_l J ew ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp valid
   have inside : P.MemberSubset (ρ.bound 3) h := (Formula.satisfies_subset_iff _ (.bound 1) .newest).mp subset
   have new := old.mono_l J inside
-  refine ⟨n₁,y',index',rootImage,Fin.cases (bounds 0) (Fin.cases (bounds 1) (Fin.cases (bounds 2)
+  refine_pack ⟨n₁,y',index',rootImage,Fin.cases (bounds 0) (Fin.cases (bounds 1) (Fin.cases (bounds 2)
     (Fin.cases (subBounds 0) (Fin.cases (bounds 4) (fun i => Fin.elim0 i))))),?_⟩
   exact (tg_event_sat_l J ew _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr new
 
@@ -81,7 +81,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
 theorem Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
@@ -98,7 +98,7 @@ theorem Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
       intro i k s t succ hs ht
       apply (sat s t).mpr
       rintro n x ⟨v,cv,real⟩
-      obtain ⟨w,cw,_⟩ := (run.rows k t ht).1
+      obtain_dep ⟨w,cw,_⟩ := (run.rows k t ht).1
       exact ⟨w,cw,run.real_step_l hZF u succ hs ht cv cw real⟩)
   exact (sat s t).mp (chain i k s t ik hs ht) n x real
 
@@ -114,12 +114,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_run_play_d (I : kpair_convention_l.Interpretation M) (Ω A H F : M.Domain) : Prop :=
+noncomputable def Td_run_play_d (I : kpair_convention_l.Interpretation M) (Ω A H F : M.Domain) : Prop :=
   Fn0_d Ω A F ∧ ∀ i x, Rd_entry_d i x F ↔ M.mem i Ω ∧
     ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
 theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
@@ -128,23 +128,23 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
     ∃ F, Td_run_play_d I (g 0) A H F := by
   have hw := u.tree.omega
   have total i (hi : M.mem i (g 0)) : ∃ x, M.mem x A ∧ ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x := by
-    obtain ⟨n,succ,hn⟩ := hw.1.2 i hi
-    obtain ⟨s,_,hs⟩ := run.recursion.1.2.1 n hn
-    obtain ⟨v,code,state⟩ := (run.rows n s hs).1
+    obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
+    obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 n hn
+    obtain_dep ⟨v,code,state⟩ := (run.rows n s hs).1
     have index := (run.rows n s hs).2.read_l v code
-    obtain ⟨x,hx,real⟩ := state.real_total_l hZF root letters (index.symm ▸ succ.predecessor_mem)
-    exact ⟨x,hx,n,s,hs,v,code,real⟩
+    obtain_dep ⟨x,hx,real⟩ := state.real_total_l hZF root letters (index.symm ▸ succ.predecessor_mem)
+    exact_pack ⟨x,hx,n,s,hs,v,code,real⟩
   have same {n s i x y} (hs : Rd_entry_d n s H)
       (hx : Td_real_record_d I s i x) (hy : Td_real_record_d I s i y) : x = y := by
-    obtain ⟨v,cv,rx⟩ := hx
-    obtain ⟨w,cw,ry⟩ := hy
+    obtain_dep ⟨v,cv,rx⟩ := hx
+    obtain_dep ⟨w,cw,ry⟩ := hy
     have eq : w = v := rt_tuple_inj_l cw cv
     subst w
     exact (run.read_l hZF hs cv).real_unique_l hZF root.model rx ry
   have unique i x y (hx : ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x)
       (hy : ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i y) : x = y := by
-    obtain ⟨n,s,hs,rx⟩ := hx
-    obtain ⟨m,t,ht,ry⟩ := hy
+    obtain_dep ⟨n,s,hs,rx⟩ := hx
+    obtain_dep ⟨m,t,ht,ry⟩ := hy
     rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (run.recursion.1.bound_l hs).1
       m (run.recursion.1.bound_l ht).1 with eq | nm | mn
     · have eq := hZF.1.eq_of_same_members n m eq
@@ -161,11 +161,11 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,td_real_record_sat_l I hZF.1,Definitional.Term.eval_weaken]
     rfl
-  obtain ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun i hi => (total i hi).imp fun x hx => (sat i x).mpr hx.2)
     (fun i _ x y hx hy => unique i x y ((sat i x).mp hx) ((sat i y).mp hy)) (by
       intro i x hi hx
-      obtain ⟨y,hy,trace⟩ := total i hi
+      obtain_dep ⟨y,hy,trace⟩ := total i hi
       exact (unique i y x trace ((sat i x).mp hx)) ▸ hy)
   exact ⟨F,fn0_of_function_l (ZF.modelsKP hZF) fn,
     fun i x => (graph i x).trans (and_congr_right fun _ => sat i x)⟩

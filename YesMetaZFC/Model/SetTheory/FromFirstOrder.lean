@@ -12,15 +12,15 @@ set_option autoImplicit false
 attribute [local implicit_reducible] SetTheory.signature
 universe x
 
-abbrev Slots (context : SortContext ℒ) (depth : Nat) :=
+noncomputable abbrev Slots (context : SortContext ℒ) (depth : Nat) :=
   {sort : SetSort} → Variable context sort → Fin depth
 
-def lift {context : SortContext ℒ} {depth : Nat} (slots : Slots context depth) (introduced : SetSort) :
+noncomputable def lift {context : SortContext ℒ} {depth : Nat} (slots : Slots context depth) (introduced : SetSort) :
     Slots (introduced :: context) (depth + 1)
   | _, .here => 0
   | _, .there previous => (slots previous).succ
 
-def termIndex {bound free : SortContext ℒ} {depth : Nat}
+noncomputable def termIndex {bound free : SortContext ℒ} {depth : Nat}
     (bs : Slots bound depth) (fs : Slots free depth) :
     {sort : SetSort} → Logic.FirstOrder.Term ℒ bound free sort → Fin depth
   | _, .bvar entry => bs entry
@@ -28,7 +28,7 @@ def termIndex {bound free : SortContext ℒ} {depth : Nat}
   | _, .app symbol _ => nomatch symbol
 
 /-- 分离和替换所用的纯语言编译器直接产生闭正文。 -/
-def translate {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d) :
+noncomputable def translate {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d) :
     Logic.FirstOrder.Formula ℒ b f → ClosedFormula Project.coreSignature 1 d
   | .falsum => .falsum
   | .truth => .truth

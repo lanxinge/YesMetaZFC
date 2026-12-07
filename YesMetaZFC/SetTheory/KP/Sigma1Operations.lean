@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 对同一输入的两个 Σ₁ 输出作实际 Kuratowski 配对。 -/
-def S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
+noncomputable def S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (Formula.existsMem (.bound 3) (.conj
@@ -34,13 +34,13 @@ theorem S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ :
   · rintro ⟨_, a, _, b, _, w, _, v, _, hw, hv, hp⟩
     exact ⟨a, b, (φ.sat_l ρ x a).mpr ⟨w, hw⟩, (ψ.sat_l ρ x b).mpr ⟨v, hv⟩, hp⟩
   · rintro ⟨a, b, ha, hb, hp⟩
-    obtain ⟨w, hw⟩ := (φ.sat_l ρ x a).mp ha
-    obtain ⟨v, hv⟩ := (ψ.sat_l ρ x b).mp hb
-    obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [a, b, w, v]
-    exact ⟨T, a, (ht a (by simp)).2, b, (ht b (by simp)).2,
+    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x a).mp ha
+    obtain_dep ⟨v, hv⟩ := (ψ.sat_l ρ x b).mp hb
+    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [a, b, w, v]
+    exact_pack ⟨T, a, (ht a (by simp)).2, b, (ht b (by simp)).2,
       w, (ht w (by simp)).2, v, (ht v (by simp)).2, hw, hv, hp⟩
 
-def S1_binary.comp {n} (φ ψ : S1_binary n) : S1_binary n where
+noncomputable def S1_binary.comp {n} (φ ψ : S1_binary n) : S1_binary n where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (φ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 5) (.bound 2) (.bound 1))
@@ -58,14 +58,14 @@ theorem S1_binary.comp_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ :
   · rintro ⟨_, z, _, w, _, v, _, hw, hv⟩
     exact ⟨z, (φ.sat_l ρ x z).mpr ⟨w, hw⟩, (ψ.sat_l ρ z y).mpr ⟨v, hv⟩⟩
   · rintro ⟨z, hz, hy⟩
-    obtain ⟨w, hw⟩ := (φ.sat_l ρ x z).mp hz
-    obtain ⟨v, hv⟩ := (ψ.sat_l ρ z y).mp hy
-    obtain ⟨P, hp⟩ := KP.exists_pair hKP z w
-    obtain ⟨T, ht⟩ := KP.exists_insert hKP P v
-    exact ⟨T, z, (ht z).mpr (Or.inl ((hp z).mpr (Or.inl rfl))), w,
+    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x z).mp hz
+    obtain_dep ⟨v, hv⟩ := (ψ.sat_l ρ z y).mp hy
+    obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP z w
+    obtain_dep ⟨T, ht⟩ := KP.exists_insert hKP P v
+    exact_pack ⟨T, z, (ht z).mpr (Or.inl ((hp z).mpr (Or.inl rfl))), w,
       (ht w).mpr (Or.inl ((hp w).mpr (Or.inr rfl))), v, (ht v).mpr (Or.inr rfl), hw, hv⟩
 
-def S1_binary.image {n} (φ : S1_binary n) : S1_binary n where
+noncomputable def S1_binary.image {n} (φ : S1_binary n) : S1_binary n where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj
       (Formula.forallMem (.bound 2) (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2)
@@ -90,24 +90,24 @@ theorem S1_binary.image_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : E
   · rintro ⟨T, ht, hy⟩ y
     constructor
     · intro h
-      obtain ⟨x, hx, w, _, hw⟩ := hy y h
+      obtain_dep ⟨x, hx, w, _, hw⟩ := hy y h
       exact ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩
     · rintro ⟨x, hx, hxy⟩
-      obtain ⟨z, hz, w, _, hw⟩ := ht x hx
+      obtain_dep ⟨z, hz, w, _, hw⟩ := ht x hx
       exact (hu x hx z y ((φ.sat_l ρ x z).mpr ⟨w, hw⟩) hxy) ▸ hz
   · intro hy
-    obtain ⟨T, hT⟩ := KP.s1_collection_l hKP φ ρ X ht
+    obtain_dep ⟨T, hT⟩ := KP.s1_collection_l hKP φ ρ X ht
     refine ⟨T, fun x hx => ?_, fun y hyY => ?_⟩
-    · obtain ⟨y, _, w, hwT, hw⟩ := hT x hx
+    · obtain_dep ⟨y, _, w, hwT, hw⟩ := hT x hx
       exact ⟨y, (hy y).mpr ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩, w, hwT, hw⟩
-    · obtain ⟨x, hx, hxy⟩ := (hy y).mp hyY
-      obtain ⟨z, _, w, hwT, hw⟩ := hT x hx
+    · obtain_dep ⟨x, hx, hxy⟩ := (hy y).mp hyY
+      obtain_dep ⟨z, _, w, hwT, hw⟩ := hT x hx
       have he := hu x hx z y ((φ.sat_l ρ x z).mpr ⟨w, hw⟩) hxy
       subst z
       exact ⟨x, hx, w, hwT, hw⟩
 
 /-- 互补 Σ₁ 条件的精确分离图；单个证书同时界住所有成员的正反见证。 -/
-def S1_binary.separate {n} (φ ψ : Delta0BinarySchema n) : S1_binary n where
+noncomputable def S1_binary.separate {n} (φ ψ : Delta0BinarySchema n) : S1_binary n where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (Formula.subset (.bound 1) (.bound 2)) (Formula.forallMem (.bound 2)
       (.disj (.conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 1)
@@ -150,7 +150,7 @@ theorem S1_binary.separate_sat_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySc
       · have hn : ∃ w, ψ.toBinarySchema.denote ρ x w := Classical.not_not.mp (fun hn => hp ((hc x hx).mpr hn))
         exact hn.imp (fun w hw => (hθ x w).mpr (Or.inr hw)))
     refine ⟨T, fun x hx => ((hy x).mp hx).1, fun x hx => ?_⟩
-    obtain ⟨w, hw, h⟩ := ht x hx
+    obtain_dep ⟨w, hw, h⟩ := ht x hx
     rcases (hθ x w).mp h with h | h
     · exact Or.inl ⟨(hy x).mpr ⟨hx, w, h⟩, w, hw, h⟩
     · exact Or.inr ⟨fun hxy => (hc x hx).mp ((hy x).mp hxy).2 ⟨w, h⟩, w, hw, h⟩

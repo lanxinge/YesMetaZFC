@@ -13,7 +13,7 @@ variable {σ : Signature.{u, v, w}}
 namespace VariableSubstitution
 
 /-- 对槽位中的项做后续替换，显式保留组合边界供局部重写使用。 -/
-def postcompose
+noncomputable def postcompose
     {slots sourceBound sourceFree targetBound targetFree : SortContext σ}
     (b : VariableSubstitution σ sourceBound targetBound targetFree)
     (f : VariableSubstitution σ sourceFree targetBound targetFree)

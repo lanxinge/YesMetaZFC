@@ -10,7 +10,7 @@ open FirstOrder
 set_option autoImplicit false
 universe u v w
 
-def code_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
+noncomputable def code_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
     (φ : OpenFormula σ (s :: s :: Δ))
     (L : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (G : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ) :

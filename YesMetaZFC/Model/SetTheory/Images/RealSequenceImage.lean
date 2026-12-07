@@ -32,12 +32,12 @@ theorem Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
     refine ⟨fun ⟨r,j,y,ir,jy,jyk⟩ => ⟨e r,e j,e y,(ed i r s).mp ir,(ed j y r).mp jy,
       oc_pair_image_l z z' e ei ef jyk⟩,?_⟩
     rintro ⟨r,j,y,ir,jy,jyk⟩
-    obtain ⟨i₀,r₀,ir₀,eq,rfl⟩ := pull ir
+    obtain_dep ⟨i₀,r₀,ir₀,eq,rfl⟩ := pull ir
     have ei₀ := ei eq
     subst i₀
-    obtain ⟨j₀,y₀,jy₀,rfl,rfl⟩ := pull jy
+    obtain_dep ⟨j₀,y₀,jy₀,rfl,rfl⟩ := pull jy
     have fr := (space.2 r₀).mp (seq.output_mem_of_pairMember ir₀)
-    exact ⟨r₀,j₀,y₀,ir₀,jy₀,(pair (fr.input_mem_of_pairMember jy₀) (fr.output_mem_of_pairMember jy₀)).mpr jyk⟩
+    exact_pack ⟨r₀,j₀,y₀,ir₀,jy₀,(pair (fr.input_mem_of_pairMember jy₀) (fr.output_mem_of_pairMember jy₀)).mpr jyk⟩
   have active k :
       (M.mem k ω ∧ ∃ i, M.mem i ω ∧ ∃ j, M.mem j ω ∧ Oc_pair_d I i j k ∧ Rs_cell_d I s i j) ↔
       N.mem (e k) (e ω) ∧ ∃ i, N.mem i (e ω) ∧ ∃ j, N.mem j (e ω) ∧
@@ -47,16 +47,16 @@ theorem Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
     rintro ⟨kw,i,iw,j,jw,p,read⟩
     obtain ⟨i₀,hi,rfl⟩ := (ef ω i).mp iw
     obtain ⟨j₀,hj,rfl⟩ := (ef ω j).mp jw
-    exact ⟨em.mp kw,i₀,hi,j₀,hj,(pair hi hj).mpr p,(cell i₀ j₀).mpr read⟩
+    exact_pack ⟨em.mp kw,i₀,hi,j₀,hj,(pair hi hj).mpr p,(cell i₀ j₀).mpr read⟩
   have succ {k v} : M.SuccessorOf v k ↔ N.SuccessorOf (e v) (e k) :=
     image_successor_iff_l kp z'.1 e ei ef
   refine ⟨(bc_binary_image_l e ei ef z.1 z'.1).mp pack.1,fun k => ⟨?_,?_⟩⟩
   · rintro ⟨v,step,kv⟩
-    obtain ⟨k,v,old,rfl,rfl⟩ := pull kv
+    obtain_dep ⟨k,v,old,rfl,rfl⟩ := pull kv
     exact (active k).mp ((pack.2 k).mp ⟨v,succ.mpr step,old⟩)
   · intro h
     obtain ⟨k,_,rfl⟩ := (ef ω k).mp h.1
-    obtain ⟨v,sv,kv⟩ := (pack.2 k).mpr ((active k).mpr h)
+    obtain_dep ⟨v,sv,kv⟩ := (pack.2 k).mpr ((active k).mpr h)
     exact ⟨e v,succ.mp sv,(ed k v b).mp kv⟩
 
 end YesMetaZFC.SetTheory.Descriptive

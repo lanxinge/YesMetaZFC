@@ -39,7 +39,7 @@ theorem intrinsic_zfc_finite_core :
   intrinsic_zfc_proof_support.certificate_core.toFiniteCore
 
 /-- ZFC 新理论上的后继链码域核心。 -/
-def intrinsic_zfc_core :
+noncomputable def intrinsic_zfc_core :
     Core intrinsic_zfc_theory :=
   successor_core intrinsic_zfc_finite_core
     (intrinsic_zfc_proof_support.row_support.toFiniteSequenceSpaceSupport.toArithmeticSupport).contains_successor
@@ -149,7 +149,7 @@ theorem intrinsic_zfc_logical_transcript_certificate_sequence_code_condition
 /-! ## 内在证明图 -/
 
 /-- ZFC checked verifier 的直接 `Delta0` 证明图。 -/
-def intrinsic_zfc_graph : Delta0ProofGraph :=
+noncomputable def intrinsic_zfc_graph : Delta0ProofGraph :=
   IntrinsicVerifier.delta0_checked_verifier.proof_graph
 
 theorem intrinsic_zfc_graph_condition_delta0
@@ -198,7 +198,7 @@ theorem intrinsic_zfc_graph_logical_transcript_condition
   intrinsic_zfc_logical_transcript_condition rows hNonempty
 
 /-- 对象句子的普通内在可证性谓词。 -/
-def intrinsic_zfc_provability (formula : SetSentence) : SetSentence :=
+noncomputable def intrinsic_zfc_provability (formula : SetSentence) : SetSentence :=
   intrinsic_zfc_graph.provability (QuineEncoding.quote formula)
 
 theorem intrinsic_zfc_provability_sigma1
@@ -228,7 +228,7 @@ theorem intrinsic_zfc_rosser_assembly :
     intrinsic_zfc_numeral_mem_code_domain
 
 /-- 以内在后继链码域为定义域的 Rosser 谓词。 -/
-def intrinsic_zfc_rosser_predicate
+noncomputable def intrinsic_zfc_rosser_predicate
     (code : QuineEncoding.Code) : SetSentence :=
   intrinsic_zfc_graph.rosser_provability
     intrinsic_zfc_core.code_domain code

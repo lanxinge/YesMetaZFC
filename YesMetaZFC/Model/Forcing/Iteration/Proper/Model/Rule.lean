@@ -13,15 +13,15 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_pr_rule_d (I : kpair_convention_l.Interpretation M) {n}
+noncomputable def Row_pr_rule_d (I : kpair_convention_l.Interpretation M) {n}
     (φ : BinarySchema (n+4)) (ρ : Env M n) : Prop :=
   ∀ δ F G b D V, Row_system_d I δ F G b → (∃ α, M.SuccessorOf δ α) →
     φ.denote (row_rule_env_l ρ δ F G b) D V →
       ∃ α B R, M.SuccessorOf δ α ∧ Entry_d M α B F ∧ Entry_d M α R G ∧ Row_pr_next_d (M := M) α B R b D V
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 从实际递归的后继记录构造统一 proper 辅助图。 -/
 theorem row_iteration_pr_family_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F G b}
@@ -29,11 +29,11 @@ theorem row_iteration_pr_family_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
     (h : Row_iteration_d I k ω b φ ρ δ F G) : ∃ U, Row_pr_family_d I δ F G b U := by
   apply row_pr_family_l hZFC h.1
   intro α β D V hβ hD hV
-  obtain ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
+  obtain_dep ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hs, ha⟩ | hl
   · rw [row_rule_env_cons_l ρ β F' G' b] at ha
-    obtain ⟨α', B, R, hβ', hB, hR, hn⟩ := hPr β F' G' b D V hi.1 hs ha
+    obtain_dep ⟨α', B, R, hβ', hB, hR, hn⟩ := hPr β F' G' b D V hi.1 hs ha
     have he := Structure.SuccessorOf.predecessor_eq hZF.1 hα hβ hβ'
     subst α'
     exact ⟨B, R, ((hF.2 α B).mp hB).2, ((hG.2 α R).mp hR).2, hn⟩
@@ -50,18 +50,18 @@ theorem row_iteration_pr_prepare_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} 
       (∀ α β B R D V, M.mem α N → M.SuccessorOf β α → Entry_d M α B F → Entry_d M α R G →
         Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N) ∧
       ∀ i, M.mem i ω → Row_pil_stage_d I F G b N i := by
-  obtain ⟨U, hU⟩ := row_iteration_pr_family_l hZFC hω hRule hPr h
+  obtain_dep ⟨U, hU⟩ := row_iteration_pr_family_l hZFC hω hRule hPr h
   exact row_pr_prepare_l hZFC hω h.1 hU ha
 
 /-- 现有 Cohen 规则满足 proper 名称后继规格，有限及可数支撑共同使用此实例。 -/
 theorem cohen_rule_pr_l (ρ : Env M 1) : Row_pr_rule_d I cohen_rule_s ρ := by
   intro δ F G b D V h _ hc
-  obtain ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F G b D V).mp hc
+  obtain_dep ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F G b D V).mp hc
   have hs := h.stages α B R hB hR
-  obtain ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
+  obtain_dep ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
   have he := hu k hk
   have hkn : Name_d M B k := he.symm ▸ hkn
   have hne : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hs.base)
-  exact ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1, cohen_names_proper_l hs.order hZFC hkn hn hs.base hne, hNext⟩
+  exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1, cohen_names_proper_l hs.order hZFC hkn hn hs.base hne, hNext⟩
 
 end YesMetaZFC.Model.Forcing.Internal

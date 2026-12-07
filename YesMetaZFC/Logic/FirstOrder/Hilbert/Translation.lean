@@ -17,34 +17,34 @@ universe u v w
 namespace Formula
 
 /-- 只用 Hilbert 片段构造子的恒真式。 -/
-def hilbert_truth {σ : Signature.{u, v, w}}
+noncomputable def hilbert_truth {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (anchorSort : σ.SortSymbol) :
     Formula σ bound free :=
   .forallE anchorSort
     (.equal (.bvar .here) (.bvar .here))
 
 /-- Hilbert 片段中的假式定义为恒真式的否定。 -/
-def hilbert_falsum {σ : Signature.{u, v, w}}
+noncomputable def hilbert_falsum {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (anchorSort : σ.SortSymbol) :
     Formula σ bound free :=
   .neg (hilbert_truth anchorSort)
 
 /-- Hilbert 编码合取：`¬(φ → ¬ψ)`。 -/
-def hilbert_conj {σ : Signature.{u, v, w}}
+noncomputable def hilbert_conj {σ : Signature.{u, v, w}}
     {bound free : SortContext σ}
     (left right : Formula σ bound free) :
     Formula σ bound free :=
   .neg (.imp left (.neg right))
 
 /-- Hilbert 编码双条件：两个方向蕴含的编码合取。 -/
-def hilbert_iff {σ : Signature.{u, v, w}}
+noncomputable def hilbert_iff {σ : Signature.{u, v, w}}
     {bound free : SortContext σ}
     (left right : Formula σ bound free) :
     Formula σ bound free :=
   hilbert_conj (.imp left right) (.imp right left)
 
 /-- 把丰富公式归约到 `¬/→/∀/=/原子` Hilbert 片段。 -/
-def hilbertize {σ : Signature.{u, v, w}}
+noncomputable def hilbertize {σ : Signature.{u, v, w}}
     (anchorSort : σ.SortSymbol) :
     {bound free : SortContext σ} →
       Formula σ bound free → Formula σ bound free
@@ -199,7 +199,7 @@ end Formula
 namespace Theory
 
 /-- 理论逐闭句执行 Hilbert 编译后的像。 -/
-def hilbertize {σ : Signature.{u, v, w}}
+noncomputable def hilbertize {σ : Signature.{u, v, w}}
     (anchorSort : σ.SortSymbol) (theory : Theory σ) :
     Theory σ :=
   fun encoded =>

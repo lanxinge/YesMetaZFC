@@ -19,9 +19,9 @@ set_predicate Co_branch_hc_d / co_branch_hc_m (ω X R κ J L E) in M using K, K.
     Mb_rel_levels_d(X,κ,T,S,H) → ∃ B ∈ X, Mb_rel_chain_d(X,T,S,B)⟫
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 两份定义关系使用同一程序和同一参数图，逐对读取原成员图上的二元真值。 -/
 theorem co_mb_def_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
@@ -44,16 +44,16 @@ theorem co_mb_def_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
     have iw' : M.mem i.val ω := we ▸ (mem i w).mp iw
     have jw' : M.mem j.val ω := we ▸ (mem j w).mp jw
     have rn' := (mem r n).mp rn
-    obtain ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X.val
+    obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X.val
     have fE := (space f.val).mpr (fn0_function_l K f')
-    refine ⟨E,F.val,n.val,r.val,i.val,j.val,f.val,space,(pr'.read_l Z hw).1,rn',iw',jw',fE,fun x hx y hy => ?_⟩
+    refine_pack ⟨E,F.val,n.val,r.val,i.val,j.val,f.val,space,(pr'.read_l Z hw).1,rn',iw',jw',fE,fun x hx y hy => ?_⟩
     let x₁ : N.Domain := ⟨x,tr _ X.property _ hx⟩
     let y₁ : N.Domain := ⟨y,tr _ X.property _ hy⟩
     exact (entry x₁ y₁).symm.trans ((read x₁ ((mem x₁ X).mpr hx) y₁ ((mem y₁ X).mpr hy)).trans
       (kh_binary_hc_l CM hw reg wχ layer src K₀ w X R J L n F r i j f x₁ y₁
         we words (pr'.read_l Z hw).1 pr'.2.2.1 rn' space fE iw' jw' hx hy))
   · rintro ⟨E,F,n,r,i,j,f,space,pg,rn,iw,jw,fE,read⟩
-    obtain ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
+    obtain_dep ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
     have wU : M.mem ω U := we ▸ w.property
     have room n (nw : M.mem n ω) := tr ω wU n nw
     have ff := (space f).mp fE
@@ -66,7 +66,7 @@ theorem co_mb_def_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
     let i₁ : N.Domain := ⟨i,room i iw⟩
     let j₁ : N.Domain := ⟨j,room j jw⟩
     let f₁ : N.Domain := ⟨f,kq_function_hmem_l Z hw reg.isLimitOrdinal wχ layer wU X.property ff⟩
-    refine ⟨b₁,n₁,F₁,r₁,i₁,j₁,f₁,(kh_program_guard_l CM src tr K₀ w b₁ n₁ L F₁).mpr
+    refine_pack ⟨b₁,n₁,F₁,r₁,i₁,j₁,f₁,(kh_program_guard_l CM src tr K₀ w b₁ n₁ L F₁).mpr
       (we.symm ▸ fb_program_of_l K pg bw bound fn),(mem r₁ n₁).mpr rn,(mem i₁ w).mpr (we.symm ▸ iw),
       (mem j₁ w).mpr (we.symm ▸ jw),(kh_function_iff_l CM src tr K₀ w X f₁).mpr (we.symm ▸ fn0_of_function_l K ff),
       fun x hx y hy => ?_⟩
@@ -113,11 +113,11 @@ theorem co_branch_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
     let T₁ : N.Domain := ⟨T,room T tE⟩
     let S₁ : N.Domain := ⟨S,room S sE⟩
     let H₁ : N.Domain := ⟨H,room H hE⟩
-    obtain ⟨B,bX,hB⟩ := h T₁ S₁ H₁ ((sub T₁).mpr tE) ((sub S₁).mpr sE) ((sub H₁).mpr hE)
+    obtain_dep ⟨B,bX,hB⟩ := h T₁ S₁ H₁ ((sub T₁).mpr tE) ((sub S₁).mpr sE) ((sub H₁).mpr hE)
       ((read T₁).mpr dt) ((read S₁).mpr ds) ((read H₁).mpr dh) ((levels T₁ S₁ H₁).mpr lv)
     exact ⟨B.val,(mem B X).mp bX,(chain T₁ S₁ B).mp hB⟩
   · intro h T S H tE sE hE dt ds dh lv
-    obtain ⟨B,bX,hB⟩ := h T.val S.val H.val ((sub T).mp tE) ((sub S).mp sE) ((sub H).mp hE)
+    obtain_dep ⟨B,bX,hB⟩ := h T.val S.val H.val ((sub T).mp tE) ((sub S).mp sE) ((sub H).mp hE)
       ((read T).mp dt) ((read S).mp ds) ((read H).mp dh) ((levels T S H).mp lv)
     let B₁ : N.Domain := ⟨B,tr _ X.property _ bX⟩
     exact ⟨B₁,(mem B₁ X).mpr bX,(chain T S B₁).mpr hB⟩

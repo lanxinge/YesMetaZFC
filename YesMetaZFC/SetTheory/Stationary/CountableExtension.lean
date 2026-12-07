@@ -10,8 +10,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l hZFC
-local notation "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z₀" => ZFC.models_zf_l hZFC
+local_alias "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 theorem fe_countable_generic_l {ω m V P R a B K η i δ W : M.Domain} {G : M.Domain → Prop}
     (hω : M.IsOmega ω) (rank : V_d 𝕀 m V) (carrier : Ft_carrier_d 𝕀 ω V P)
@@ -29,7 +29,7 @@ theorem fe_countable_generic_l {ω m V P R a B K η i δ W : M.Domain} {G : M.Do
       E.mem (e Q) U ∧ ∃ H, E.mem H U ∧
         (∀ y, E.mem y H ↔ ∃ p, M.mem p Q ∧ G p ∧ e p = y) ∧
         ∀ D, Gset_d (e Q) (e S) (e Q) (e D) H := by
-  obtain ⟨Q,S,small,read,valid,hQU,H,hHU,trace,_,_,_⟩ :=
+  obtain_dep ⟨Q,S,small,read,valid,hQU,H,hHU,trace,_,_,_⟩ :=
     fe_countable_trace_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hδ limit low
   have above := ZF.v_mono_l 𝕀 Z₀ low rank (measurable.1.1.transitive δ hδ)
   have lowGeneric := sh14_restriction_generic_l hZFC hω rank carrier order generic ga union members
@@ -37,7 +37,7 @@ theorem fe_countable_generic_l {ω m V P R a B K η i δ W : M.Domain} {G : M.Do
   have actual y : E.mem y H ↔ ∃ p, (M.mem p Q ∧ G p) ∧ e p = y := by
     exact (trace y).trans ⟨fun ⟨p,hp,gp,eq⟩ => ⟨p,⟨hp,gp⟩,eq⟩,
       fun ⟨p,⟨hp,gp⟩,eq⟩ => ⟨p,hp,gp,eq⟩⟩
-  exact ⟨Q,S,small,read,valid,lowGeneric,hQU,H,hHU,trace,
+  exact_pack ⟨Q,S,small,read,valid,lowGeneric,hQU,H,hHU,trace,
     fun _ => image_gset_l Z₀ hE.1 e inj full lowGeneric actual⟩
 
 end YesMetaZFC.SetTheory.Stationary

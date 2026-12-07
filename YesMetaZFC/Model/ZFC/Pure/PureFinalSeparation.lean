@@ -15,8 +15,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 theorem finite_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s) :
@@ -53,7 +53,7 @@ theorem nonempty_sequence_space (hℳ : Theory.Models ℳ theory) :
   refine ⟨(PureRoundTwoStage.expansion hℳ).function .nonemptyFiniteSequenceSpace (.cons source .nil), ?_⟩
   exact (PureRoundTwoSpecifications.filter_specification hℳ .nonemptyFiniteSequenceSpace (.cons source .nil) _).mp rfl
 
-def imageBody : SetOpenFormula [s,s,s] :=
+noncomputable def imageBody : SetOpenFormula [s,s,s] :=
   relation_image_member_condition (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)
 
 theorem image_semantics (𝒩 : Structure.{0,0,0,x} S) (relation source target : 𝒩.Carrier s) :

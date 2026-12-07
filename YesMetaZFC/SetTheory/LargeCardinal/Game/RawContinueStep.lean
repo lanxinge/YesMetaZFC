@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 固定 cert 与已恢复 subtype 共用原目标、代表池、活动边及新根切片。 -/
 theorem Er_rank_cut_at_d.continue_step_l
@@ -77,14 +77,14 @@ theorem Er_rank_cut_at_d.continue_step_l
   have parent := tree.diagram.elementary o k q c₀ Xᵣ Rᵣ c X Rₓ origin hr hc root.model mx
   have native := ZFC.models_zf_l ((root.map_l hZF tree.omega mn fromRoot).native_l I hZF tree.omega)
   have rawData := data
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,embed,rootMap,_,agreement,payload,_,certificate,rootGraph,
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,embed,rootMap,_,agreement,payload,_,certificate,rootGraph,
     U₁,rankU,readU,_,small,l,V₁,Γ₁,g₁,common,_,_,tail⟩ := rawData
-  obtain ⟨Pκ,rankP,lowSquare,_,bκ,κ',_,hbκ,hκ',_,boundκ,_,_,_,_,ordκ',_,_,_,rest⟩ := tail
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain ⟨w₀,w₁,_,z₁,hww₀,hww₁,omegaEdge,_,newNumbers,_,_,_,_,_,_,_,_,_,_,_,pool,build⟩ := rest
-  obtain ⟨A₀,_,_,e₀,Dp,Bp,_,_,t₀,pool,dc,_,_,_,_,_,ft,restrict,endpoint,layer,present,_,_⟩ := pool
+  obtain_dep ⟨Pκ,rankP,lowSquare,_,bκ,κ',_,hbκ,hκ',_,boundκ,_,_,_,_,ordκ',_,_,_,rest⟩ := tail
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  obtain_dep ⟨w₀,w₁,_,z₁,hww₀,hww₁,omegaEdge,_,newNumbers,_,_,_,_,_,_,_,_,_,_,_,pool,build⟩ := rest
+  obtain_dep ⟨A₀,_,_,e₀,Dp,Bp,_,_,t₀,pool,dc,_,_,_,_,_,ft,restrict,endpoint,layer,present,_,_⟩ := pool
   -- 两个已给定池来自同一次内部塌缩；表示方程识别完整池图，保留 subtype 的原图。
-  obtain ⟨eqA,_,_,eqE⟩ := pool.unique_l native poolₛ
+  obtain_dep ⟨eqA,_,_,eqE⟩ := pool.unique_l native poolₛ
   have eqD : Dp = Dₛ := hZF.1.eq_of_same_members Dp Dₛ (fun x => by rw [dc x,domainₛ x,eqA])
   have fixed : Er_present_d I ω Ls N Rₕ zs Γ X ks qs e₀.val Dp tₛ := by
     rw [eqE,eqD]
@@ -98,10 +98,10 @@ theorem Er_rank_cut_at_d.continue_step_l
     ⟨And.right,fun ⟨y,xy,yZ⟩ => ⟨parent.1.1.input_mem_of_pairMember xy,y,xy,yZ⟩⟩⟩
   have targetContext : Rd_entry_d Cᵣ Cₛ q' := (rootComp.2 Cᵣ Cₛ).mpr ⟨Cₚ,oldContext,iCₛ⟩
   -- 已选证书的延伸闭包只改原树；同一 payload 的支撑随即进入原列。
-  obtain ⟨_,_,_,extend⟩ := build.2 root
-  obtain ⟨θ,T₁,Q₁,G₁,E₁,next,extension,node,edge,move,rootEdge,_⟩ :=
+  obtain_dep ⟨_,_,_,extend⟩ := build.2 root
+  obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,next,extension,node,edge,move,rootEdge,_⟩ :=
     extend m n T Q G E k o tree hm hb hc origin
-  obtain ⟨Λ₁,lf₁,levels₁,entries⟩ := tree.levels_extend_l hZF hm function levels next extension move payload
+  obtain_dep ⟨Λ₁,lf₁,levels₁,entries⟩ := tree.levels_extend_l hZF hm function levels next extension move payload
   have critical (old : Tg_raw_critical_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ o Q G E) :
       Tg_raw_critical_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ o Q₁ G₁ E₁ :=
     extension.raw_critical_apply_l I (ZF.modelsKP hZF)
@@ -113,7 +113,7 @@ theorem Er_rank_cut_at_d.continue_step_l
   have numbers : Rr_layer_d I ω P Rₚ wₛ z₁ := eq₁ ▸ newNumbers
   have iw : Rd_entry_d w.val wₛ g₁ := eq₁ ▸ hww₁
   -- 当前根图只经旧方块及逆图进入旧前驱；不假定它与原活动边直接复合。
-  obtain ⟨γ',Vγ',tγ',iγ,iV,comp,newSlice,bound,roots⟩ :=
+  obtain_dep ⟨γ',Vγ',tγ',iγ,iV,comp,newSlice,bound,roots⟩ :=
     slice.continue_step_l hZF common mn mp hN hP ξ Pκ rankP high below oldSquare inverse
       (fun x hx y Z hxy => lowSquare x y Z hx hxy) fromRoot.1.1.1 parent.1.1 rootDomain rootComp targetContext
   have omega : Rd_entry_d wₛ Vγ' Rₚ := (common.pred Vγ Vγ' iV wₛ).mpr ⟨w.val,omegaSlice,iw⟩
@@ -124,7 +124,7 @@ theorem Er_rank_cut_at_d.continue_step_l
       (fun _ : Fin 1 => kn)).mp ordκ')
   have lower Z (hZ : Rd_entry_d Z γ' Rₚ) : Rd_entry_d Z κ' Rₚ :=
     ordinal.transitive ⟨γ',newSlice.rank.1⟩ (boundκ γ' bound) ⟨Z,(mp.2.2.2 Z γ' hZ).1⟩ hZ
-  exact ⟨mp,target,embed,rootMap,fromRoot,rootComp,targetContext,
+  exact_pack ⟨mp,target,embed,rootMap,fromRoot,rootComp,targetContext,
     θ,T₁,Q₁,G₁,E₁,Λ₁,next,extension,node,edge,move,rootEdge,lf₁,levels₁,entries,critical,
     U₁,rankU,readU,small,l,V₁,Γ₁,g₁,common,restrict,endpoint,layer,Bp,ft,z₁,numbers,iw,
     Pκ,rankP,(fun x y Z hx hxy => lowSquare x y Z hx hxy),bκ,κ',hbκ,hκ',boundκ,ordκ',

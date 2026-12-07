@@ -23,7 +23,7 @@ theorem exists_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ProvableCode 𝒩 (formula 𝒩 values (body.existsFreeTop SetSort.set)) := by
   have he := numeralValues_prepend hv hi hn hg
   unfold ProvableCode at hp ⊢
-  obtain ⟨proof, hp, hProof⟩ := hp
+  obtain_dep ⟨proof, hp, hProof⟩ := hp
   exact ReducedProofLogicalConstruction.exists_introduction h𝒩
     (formula_natural h𝒩 (numeralValues_natural hv) body.abstractFreeTop) hn
     (formula_natural h𝒩 (numeralValues_natural he) body)
@@ -64,7 +64,7 @@ theorem exists_witness_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
     (hBody : ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 input named →
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
     (ht : body.satisfies (env.pushFree input)) : ProvableCode 𝒩 (formula 𝒩 values (body.existsFreeTop SetSort.set)) := by
-  obtain ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi
+  obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi
   exact exists_values h𝒩 body values hv hi hn hg ((hBody named hn hg).1 ht)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

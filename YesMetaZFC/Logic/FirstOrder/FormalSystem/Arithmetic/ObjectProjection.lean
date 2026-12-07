@@ -12,34 +12,34 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding ProofCode
 open ObjectHorn ObjectCodeProjection
 set_option autoImplicit false
 
-abbrev node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
-abbrev raw {n : Nat} (tag payload : Expr n) : Expr n := .succ (.pair tag payload)
-abbrev tagZero : Rule where
+noncomputable abbrev node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable abbrev raw {n : Nat} (tag payload : Expr n) : Expr n := .succ (.pair tag payload)
+noncomputable abbrev tagZero : Rule where
   arity := 0
   head := node 0 [.literal 0, .literal 0]
-abbrev tagPositive : Rule where
+noncomputable abbrev tagPositive : Rule where
   arity := 2
   head := node 0 [raw (.var 0) (.var 1), .var 0]
-abbrev getZero : Rule where
+noncomputable abbrev getZero : Rule where
   arity := 1
   head := node 1 [.literal 0, .var 0, .literal 0]
-abbrev getHead : Rule where
+noncomputable abbrev getHead : Rule where
   arity := 3
   head := node 1 [raw (.var 0) (.pair (.var 1) (.var 2)), .literal 0, .var 1]
-abbrev getTail : Rule where
+noncomputable abbrev getTail : Rule where
   arity := 5
   head := node 1 [raw (.var 0) (.pair (.var 1) (.var 2)), .succ (.var 3), .var 4]
   premises := [node 1 [.var 2, .var 3, .var 4]]
-abbrev fieldZero : Rule where
+noncomputable abbrev fieldZero : Rule where
   arity := 1
   head := node 2 [.literal 0, .var 0, .literal 0]
-abbrev fieldPositive : Rule where
+noncomputable abbrev fieldPositive : Rule where
   arity := 4
   head := node 2 [raw (.var 0) (.var 1), .var 2, .var 3]
   premises := [node 1 [.var 1, .var 2, .var 3]]
 
-def rules : List Rule := [tagZero, tagPositive, getZero, getHead, getTail, fieldZero, fieldPositive]
-def rank (row : Nat) : Nat := if tag row = 0 then 0 else field row 0 + field row 1 + (if tag row = 2 then 1 else 0)
+noncomputable def rules : List Rule := [tagZero, tagPositive, getZero, getHead, getTail, fieldZero, fieldPositive]
+noncomputable def rank (row : Nat) : Nat := if tag row = 0 then 0 else field row 0 + field row 1 + (if tag row = 2 then 1 else 0)
 
 private theorem tail_lt (tag first rest : Nat) : rest < godel_pair_value tag (godel_pair_value first rest) + 1 :=
   Nat.lt_succ_of_le (Nat.le_trans (right_le_godel_pair_value _ _) (right_le_godel_pair_value _ _))
@@ -59,7 +59,7 @@ theorem descending : Descending rules rank := by
   · have h := right_le_godel_pair_value (values 0) (values 1)
     omega
 
-private def Meaning (row : Nat) : Prop :=
+private noncomputable def Meaning (row : Nat) : Prop :=
   match tag row with
   | 0 => tag (field row 0) = field row 1
   | 1 => ObjectCodeProjection.get (field row 0) (field row 1) = field row 2
@@ -180,7 +180,7 @@ theorem field_le (input index : Nat) : field input index ≤ input := by
         (Nat.le_trans (godel_unpair_value_right_le _) (Nat.sub_le _ _)))
   exact Nat.le_trans (hGet (payload input) index) (Nat.le_trans (godel_unpair_value_right_le _) (Nat.sub_le _ _))
 
-def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) : ObjectCheckedTrace.LocalTest T :=
   ObjectHorn.localTest C S hPower hInfinity rules rank descending

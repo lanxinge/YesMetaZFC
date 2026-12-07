@@ -31,8 +31,8 @@ theorem check_omega_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b ω
   · exact (forces_env_l hZF.1 (Formula.isOmega .newest) (Formula.isOmega_freeClosed _ rfl)
       (⟨fun _ => (Term.bound 1 : Term 7).eval ρ, ρ.free⟩ : Env M 1)
       (⟨fun _ => w, fun _ => w⟩ : Env M 1) (fun _ => rfl) p).mp hh
-  · obtain ⟨hω', hb', hw', hp'⟩ := (raw N hN.1 η).mp ha
-    obtain ⟨e, hv, he, hi⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
+  · obtain_dep ⟨hω', hb', hw', hp'⟩ := (raw N hN.1 η).mp ha
+    obtain_dep ⟨e, hv, he, hi⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
     have hE := preserves_zf_l L hN hU
     have hwE := image_omega_l (hEN := hE.1) e hi he hN (internal_foundation_l L hN hU) hω'
       (fun X => KP.difference_exists_d (ZF.modelsKP hE) X (e (η.bound 2)))

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 import YesMetaZFC.SetTheory.TaggedUnionConstruction
 import YesMetaZFC.SetTheory.Card.Basic
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 函数集的代数等势
 本层收集基数指数律所需的模型内部函数集双射。所有变换都先由对象语言可定义关系生成
@@ -11,14 +12,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- 把并定义域上的函数拆成两个限制函数，并编码为有序对。 -/
-def IsFunctionDomainSplit {ℳ : Structure.{u}}
+noncomputable def IsFunctionDomainSplit {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right input output : ℳ.Domain) : Prop :=
   ∃ leftFunction rightFunction,
     ℳ.IsRestrictionOf 𝕀 leftFunction input left ∧
       ℳ.IsRestrictionOf 𝕀 rightFunction input right ∧
         𝕀.Codes output leftFunction rightFunction
 /-- `function` 是 `input` 的左坐标投影函数。 -/
-def IsLeftFunctionProjection {ℳ : Structure.{u}}
+noncomputable def IsLeftFunctionProjection {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function input source left : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 function source left ∧
     ∀ argument leftValue,
@@ -27,7 +28,7 @@ def IsLeftFunctionProjection {ℳ : Structure.{u}}
           ℳ.PairMember 𝕀 argument productValue input ∧
             𝕀.Codes productValue leftValue rightValue
 /-- `function` 是 `input` 的右坐标投影函数。 -/
-def IsRightFunctionProjection {ℳ : Structure.{u}}
+noncomputable def IsRightFunctionProjection {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function input source right : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 function source right ∧
     ∀ argument rightValue,
@@ -36,7 +37,7 @@ def IsRightFunctionProjection {ℳ : Structure.{u}}
           ℳ.PairMember 𝕀 argument productValue input ∧
             𝕀.Codes productValue leftValue rightValue
 /-- 把函数的左右坐标投影编码为一个有序对。 -/
-def IsFunctionCodomainSplit {ℳ : Structure.{u}}
+noncomputable def IsFunctionCodomainSplit {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (source left right input output : ℳ.Domain) : Prop :=
   ∃ leftFunction rightFunction,
     ℳ.IsLeftFunctionProjection 𝕀
@@ -45,7 +46,7 @@ def IsFunctionCodomainSplit {ℳ : Structure.{u}}
       rightFunction input source right ∧
     𝕀.Codes output leftFunction rightFunction
 /-- `sectionFunction` 是平坦函数在固定右坐标处的截面函数。 -/
-def IsFunctionSection {ℳ : Structure.{u}}
+noncomputable def IsFunctionSection {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sectionFunction flat left base rightValue : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 sectionFunction left base ∧
     ∀ leftValue output,
@@ -54,7 +55,7 @@ def IsFunctionSection {ℳ : Structure.{u}}
           𝕀.Codes productValue leftValue rightValue ∧
             ℳ.PairMember 𝕀 productValue output flat
 /-- `output` 是嵌套函数 `input` 的展平函数。 -/
-def IsFunctionUncurrying {ℳ : Structure.{u}}
+noncomputable def IsFunctionUncurrying {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (input output product base : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 output product base ∧
     ∀ productValue value,
@@ -68,61 +69,61 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 把目标集中的一个值映为相应的常值函数。 -/
-def constantFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def constantFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 2) (.bound 3)) <|
     .forallE <| .forallE <| .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
       .conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq (.bound 0) (.bound 3))
 /-- 在固定坐标处求一个函数族成员的值。 -/
-def familyEvaluationValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def familyEvaluationValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 1) (.bound 0))
 /-- 并定义域函数拆分的值关系。 -/
-def splitFunctionDomainValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def splitFunctionDomainValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.isRestriction 𝒞 (.bound 1) (.bound 3) (.bound 4)) <|
     .conj (Formula.isRestriction 𝒞 (.bound 0) (.bound 3) (.bound 5)) (𝒞.code (.bound 2) (.bound 1) (.bound 0))
 /-- 从取值于笛卡尔积的函数中读取左坐标。 -/
-def leftFunctionProjectionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def leftFunctionProjectionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 /-- 从取值于笛卡尔积的函数中读取右坐标。 -/
-def rightFunctionProjectionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def rightFunctionProjectionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) (𝒞.code (.bound 1) (.bound 0) (.bound 2))
 /-- 逐点合并两个函数的值为笛卡尔积编码。 -/
-def combineFunctionCoordinatesValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def combineFunctionCoordinatesValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 5)) (𝒞.code (.bound 2) (.bound 1) (.bound 0))
 /-- 从嵌套函数读取展平后的单点值。 -/
-def uncurriedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def uncurriedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 3) (.bound 0))
 /-- 从平坦函数读取固定右坐标截面上的单点值。 -/
-def functionSectionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def functionSectionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (𝒞.code (.bound 0) (.bound 2) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 3))
 end BinarySchema
 namespace Formula
 /-- 左坐标投影函数的对象语言刻画。 -/
-def isLeftFunctionProjection (𝒞 : OrderedPairConvention) {depth : Nat} (function input source left : Term depth) : Formula 1 depth :=
+noncomputable def isLeftFunctionProjection (𝒞 : OrderedPairConvention) {depth : Nat} (function input source left : Term depth) : Formula 1 depth :=
   .conj (isFunctionFromTo 𝒞 function source left) <|
     .forallE <| .forallE <| .iff (orderedPairMem 𝒞 (.bound 1) (.bound 0) function.weaken.weaken) <|
       .existsE <| .existsE <| .conj (orderedPairMem 𝒞 (.bound 3) (.bound 1) input.weaken.weaken.weaken.weaken) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 derive_free_closed isLeftFunctionProjection
 /-- 右坐标投影函数的对象语言刻画。 -/
-def isRightFunctionProjection (𝒞 : OrderedPairConvention) {depth : Nat} (function input source right : Term depth) : Formula 1 depth :=
+noncomputable def isRightFunctionProjection (𝒞 : OrderedPairConvention) {depth : Nat} (function input source right : Term depth) : Formula 1 depth :=
   .conj (isFunctionFromTo 𝒞 function source right) <|
     .forallE <| .forallE <| .iff (orderedPairMem 𝒞 (.bound 1) (.bound 0) function.weaken.weaken) <|
       .existsE <| .existsE <| .conj (orderedPairMem 𝒞 (.bound 3) (.bound 1) input.weaken.weaken.weaken.weaken) (𝒞.code (.bound 1) (.bound 0) (.bound 2))
 derive_free_closed isRightFunctionProjection
 /-- 平坦函数在固定右坐标处的截面函数公式。 -/
-def isFunctionSection (𝒞 : OrderedPairConvention) {depth : Nat} (sectionFunction flat left base rightValue : Term depth) : Formula 1 depth :=
+noncomputable def isFunctionSection (𝒞 : OrderedPairConvention) {depth : Nat} (sectionFunction flat left base rightValue : Term depth) : Formula 1 depth :=
   .conj (isFunctionFromTo 𝒞 sectionFunction left base) <|
     .forallE <| .forallE <| .iff (orderedPairMem 𝒞 (.bound 1) (.bound 0) sectionFunction.weaken.weaken) <|
       .existsE <| .conj (𝒞.code (.bound 0) (.bound 2) rightValue.weaken.weaken.weaken) (orderedPairMem 𝒞 (.bound 0) (.bound 1) flat.weaken.weaken.weaken)
 derive_free_closed isFunctionSection
 /-- 嵌套函数展平公式。 -/
-def isFunctionUncurrying (𝒞 : OrderedPairConvention) {depth : Nat} (input output product base : Term depth) : Formula 1 depth :=
+noncomputable def isFunctionUncurrying (𝒞 : OrderedPairConvention) {depth : Nat} (input output product base : Term depth) : Formula 1 depth :=
   .conj (isFunctionFromTo 𝒞 output product base) <|
     .forallE <| .forallE <| .iff (orderedPairMem 𝒞 (.bound 1) (.bound 0) output.weaken.weaken) <|
       .existsE <| .existsE <| .existsE <|
@@ -132,15 +133,15 @@ derive_free_closed isFunctionUncurrying
 end Formula
 namespace BinarySchema
 /-- 把左右投影函数编码为输出有序对。 -/
-def splitFunctionCodomainValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
+noncomputable def splitFunctionCodomainValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.isLeftFunctionProjection 𝒞 (.bound 1) (.bound 3) (.bound 4) (.bound 5)) <|
     .conj (Formula.isRightFunctionProjection 𝒞 (.bound 0) (.bound 3) (.bound 4) (.bound 6)) (𝒞.code (.bound 2) (.bound 1) (.bound 0))
 /-- 固定平坦函数后，把右坐标映到相应截面函数。 -/
-def functionSection (𝒞 : OrderedPairConvention) : BinarySchema 3 where
+noncomputable def functionSection (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ Formula.isFunctionSection 𝒞 (.bound 0) (.bound 2) (.bound 3) (.bound 4) (.bound 1)
 /-- 把嵌套函数整体展平。 -/
-def uncurryFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def uncurryFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ Formula.isFunctionUncurrying 𝒞 (.bound 1) (.bound 0) (.bound 2) (.bound 3)
 end BinarySchema
 namespace Formula
@@ -583,7 +584,7 @@ theorem equinumerous_nestedFunctionSpace
           hInputFunction.output_mem_of_pairMember hOuterPair
         have hLeftValue := (hInnerSpace innerFunction).mp hInnerFunctionMem
             |>.input_mem_of_pairMember hInnerPair
-        exact ⟨(hProduct productValue).mpr
+        exact_pack ⟨(hProduct productValue).mpr
             ⟨leftValue, hLeftValue,
               rightValue, hRightValue, hCode⟩,
           leftValue, rightValue, innerFunction,
@@ -808,7 +809,7 @@ theorem equinumerous_nestedFunctionSpace
           at hSectionDefinition
         have hSectionPair := (hSectionDefinition.2 leftValue value).mpr
             ⟨productValue, hCode, hOutputPair⟩
-        exact ⟨leftValue, rightValue, sectionFunction,
+        exact_pack ⟨leftValue, rightValue, sectionFunction,
           hCode, hInputPair, hSectionPair⟩
       · rintro ⟨leftValue, rightValue, sectionFunction,
           hCode, hInputPair, hSectionPair⟩

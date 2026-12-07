@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u v
 variable {M : Structure.{u}}
 
-def Mc_basis_d (ω z c s : M.Domain) : Prop :=
+noncomputable def Mc_basis_d (ω z c s : M.Domain) : Prop :=
   (∀ y, ¬ M.mem y z) ∧ Fn0_d ω ω c ∧ Fn0_d ω ω s ∧
     (∀ i, M.mem i ω → Rd_entry_d i z c) ∧
       ∀ i y, M.mem i ω → M.mem y ω → M.SuccessorOf y i → Rd_entry_d i y s
@@ -35,7 +35,7 @@ theorem mc_basis_iff_l (hE : Extensional M) {ω z c s : M.Domain} (hw : M.IsOmeg
     Mc_basis_d ω z c s ↔ Mc_nat_d ω z c s := by
   constructor
   · rintro ⟨empty,fc,fs,zero,succ⟩
-    refine ⟨hw,empty,fc,fun i y => ⟨?_,?_⟩,fs,fun i y => ⟨?_,?_⟩⟩
+    refine_pack ⟨hw,empty,fc,fun i y => ⟨?_,?_⟩,fs,fun i y => ⟨?_,?_⟩⟩
     · intro iy
       have hi := (fc.bound_l iy).1
       have iz := zero i hi
@@ -44,11 +44,11 @@ theorem mc_basis_iff_l (hE : Extensional M) {ω z c s : M.Domain} (hw : M.IsOmeg
       exact zero i hi
     · intro iy
       have hi := (fs.bound_l iy).1
-      obtain ⟨y',sy,hy⟩ := hw.1.2 i hi
+      obtain_dep ⟨y',sy,hy⟩ := hw.1.2 i hi
       have eq := fs.2.2 i hi y' hy y (fs.bound_l iy).2 (succ i y' hi hy sy) iy
       exact ⟨hi,eq ▸ sy⟩
     · rintro ⟨hi,sy⟩
-      obtain ⟨y',sy',hy⟩ := hw.1.2 i hi
+      obtain_dep ⟨y',sy',hy⟩ := hw.1.2 i hi
       exact succ i y hi (sy'.eq hE sy ▸ hy) sy
   · exact fun h => ⟨h.empty,h.constant,h.successor,fun i hi => (h.constant_entry i z).mpr ⟨hi,rfl⟩,
       fun i y hi _ sy => (h.successor_entry i y).mpr ⟨hi,sy⟩⟩

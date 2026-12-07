@@ -24,7 +24,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_guard_d.append_l {ω b τ g U H Γ n A V a v a' v' d r : M.Domain}
     (guard : Ag_guard_d b τ g U H Γ a v) (hw : M.IsOmega ω) (hn : M.mem n ω)
@@ -81,18 +81,18 @@ theorem Ag_guard_d.reply_l {ω b τ g U H Γ D V B F n a v r₀ : M.Domain}
       apply Classical.byContradiction
       intro no
       exact zero (hZF.1.eq_of_same_members n b (fun i => iff_of_false (fun hi => no ⟨i,hi⟩) (empty i)))
-    obtain ⟨i,hi,ni⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF hn ne
-    obtain ⟨d,hd,id⟩ := fa.2.1 i ni.predecessor_mem
-    obtain ⟨t,_,it⟩ := fv.2.1 i ni.predecessor_mem
+    obtain_dep ⟨i,hi,ni⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF hn ne
+    obtain_dep ⟨d,hd,id⟩ := fa.2.1 i ni.predecessor_mem
+    obtain_dep ⟨t,_,it⟩ := fv.2.1 i ni.predecessor_mem
     have choose : ∃ r, M.mem r g ∧ Ag_safe_d H Γ d r ∧ (i ≠ b → Entry_d M r t U) := by
       by_cases first : i = b
-      · obtain ⟨z,pair⟩ := (I).total d r₀
-        obtain ⟨r,hr,zr⟩ := fn.2.1 z ((prod z).mpr ⟨d,hd,r₀,start,pair⟩)
+      · obtain_dep ⟨z,pair⟩ := (I).total d r₀
+        obtain_dep ⟨r,hr,zr⟩ := fn.2.1 z ((prod z).mpr ⟨d,hd,r₀,start,pair⟩)
         exact ⟨r,hr,(reply d r₀ z r pair zr).2,fun ne => (ne first).elim⟩
-      · obtain ⟨z,pair⟩ := (I).total d t
-        obtain ⟨r,hr,zr⟩ := fn.2.1 z ((prod z).mpr ⟨d,hd,t,(guard.names i t it).2 first,pair⟩)
+      · obtain_dep ⟨z,pair⟩ := (I).total d t
+        obtain_dep ⟨r,hr,zr⟩ := fn.2.1 z ((prod z).mpr ⟨d,hd,t,(guard.names i t it).2 first,pair⟩)
         exact ⟨r,hr,(reply d t z r pair zr).2,fun _ => (reply d t z r pair zr).1⟩
-    obtain ⟨r,hr,safe,decr⟩ := choose
+    obtain_dep ⟨r,hr,safe,decr⟩ := choose
     refine ⟨r,bound r hr,fun d' a' v' ea ev => guard.append_l hZF hw hn fa fv ea ev
       ⟨fun eq => (zero eq).elim,fun _ => hr⟩ ?_ ?_⟩
     · intro k z nk kz nz
@@ -111,7 +111,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_game_d.enumerated_filter_l {ω X Q T D P A F R e σ : M.Domain}
     (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω)
@@ -123,11 +123,11 @@ theorem Ag_game_d.enumerated_filter_l {ω X Q T D P A F R e σ : M.Domain}
         KPair_d M a y p → Rd_entry_d k y x ∧ Rd_entry_d k p q) ∧
       (∀ p, M.mem p H ↔ M.mem p Q ∧ ∃ i r, Rd_entry_d i r q ∧ Entry_d M r p T) ∧
       Gset_d Q T Q D H := by
-  obtain ⟨f,ff,branch,played,schedule⟩ := game.enumerated_play_l hZF hw ef first
-  obtain ⟨x,q,fx,fq,coords⟩ := game.coordinates_l hZF hw ff branch
-  obtain ⟨step,hits⟩ := game.chain_meets_l hZF hw ff branch fx fq coords ef onto schedule
-  obtain ⟨H,members,filter,_⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) fq) step hits
-  exact ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,filter⟩
+  obtain_dep ⟨f,ff,branch,played,schedule⟩ := game.enumerated_play_l hZF hw ef first
+  obtain_dep ⟨x,q,fx,fq,coords⟩ := game.coordinates_l hZF hw ff branch
+  obtain_dep ⟨step,hits⟩ := game.chain_meets_l hZF hw ff branch fx fq coords ef onto schedule
+  obtain_dep ⟨H,members,filter,_⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) fq) step hits
+  exact_pack ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,filter⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -154,7 +154,7 @@ theorem ag_round_root_l (hZF : M.Models ZF) {ω D V A b τ g U H Γ : M.Domain}
   let J := kp_pair_l (ZF.modelsKP hZF)
   have no i x : ¬ Entry_d M i x b := fun ⟨z,_,hz⟩ => empty z hz
   have ff X : Fn0_d b X b := fn0_of_function_l (ZF.modelsKP hZF) (ds_empty_fun_l J empty)
-  refine ⟨b,b,b,b,num_mem_l hZF.1 hw (show Num_d 0 b from empty),?_,ff A,ff D,ff V,?_,?_⟩
+  refine_pack ⟨b,b,b,b,num_mem_l hZF.1 hw (show Num_d 0 b from empty),?_,ff A,ff D,ff V,?_,?_⟩
   · exact (ZF.ordinalAddition_zero_iff hZF J empty).mpr rfl
   · exact ⟨fun i _ x => iff_of_false (no i x) (fun ⟨j,_,jx⟩ => no j x jx),
       fun i _ x => iff_of_false (no i x) (fun ⟨j,l,_,_,lx⟩ => no l x lx)⟩
@@ -172,17 +172,17 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_system_d.dense_bound_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
     (strong : M.IsStrongLimitCardinal I δ) (small : M.mem κ δ) :
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual I s.E μ := by
-  obtain ⟨ν,hν,infinite,bound,_⟩ := ZF.common_cardinal_l I hZF strong.1.1 above small small
+  obtain_dep ⟨ν,hν,infinite,bound,_⟩ := ZF.common_cardinal_l I hZF strong.1.1 above small small
   have size := ZF.fseq_bound_l I hZF hw infinite bound p.small_space
-  obtain ⟨D,power⟩ := ZF.exists_powerSet hZF p.Q
-  obtain ⟨μ,hμ,f,ff⟩ := ZF.strong_power_bound_l I hZF strong hν size power
-  obtain ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I
+  obtain_dep ⟨D,power⟩ := ZF.exists_powerSet hZF p.Q
+  obtain_dep ⟨μ,hμ,f,ff⟩ := ZF.strong_power_bound_l I hZF strong hν size power
+  obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I
     (fun E hE => (power E).mpr (fun q hq => (s.source.dense E hE).1 q hq |>.1))
   exact ⟨μ,hμ,ZF.exists_compositionInjection hZF I fg ff⟩
 
@@ -197,8 +197,8 @@ theorem Ag_system_d.dense_enumeration_l {ω κ δ X : M.Domain} {p : Ag_forcing_
     let hN := preserves_zf_l p.big_order hZF generic
     let J := kp_pair_l (ZF.modelsKP hN)
     ∃ e, N.IsSetFunctionFromTo J e (j ω) (j s.E) ∧ N.IsSetSurjectiveOnto J e (j ω) (j s.E) := by
-  obtain ⟨μ,hμ,f,ff⟩ := s.dense_bound_l hZF hw above strong small
-  obtain ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I (strong.1.1.transitive μ hμ)
+  obtain_dep ⟨μ,hμ,f,ff⟩ := s.dense_bound_l hZF hw above strong small
+  obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I (strong.1.1.transitive μ hμ)
   exact fseq_small_enumeration_l hZF p.big_order hw p.big_space p.big_edges
     (ZF.exists_compositionInjection hZF I ff fg) ⟨p.Q,s.source.full⟩ generic hb j inj full checks
 
@@ -213,7 +213,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_system_d.collapse_play_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
@@ -241,10 +241,10 @@ theorem Ag_system_d.collapse_play_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZ
     (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (j ω))
   have game := s.source.image_l hZF hN j inj full hw omega
   have order := image_cond_order_l (ZF.modelsKP hZF) hN.1 j inj full p.small_order
-  obtain ⟨e,ef,onto⟩ := s.dense_enumeration_l hZF hw above strong small generic hb j inj full checks
-  obtain ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,filter⟩ :=
+  obtain_dep ⟨e,ef,onto⟩ := s.dense_enumeration_l hZF hw above strong small generic hb j inj full checks
+  obtain_dep ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,filter⟩ :=
     game.enumerated_filter_l hN omega order (fn0_of_function_l (ZF.modelsKP hN) ef) onto first
-  exact ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,filter,
+  exact_pack ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,filter,
     fun r hr => (filter.proper r hr).1,
     filter.ground_global_l hZF hN.1 j inj full p.small_order (fun E hE => (s.all_dense E).mpr hE)⟩
 
@@ -259,22 +259,22 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_system_d.separate_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) :
     ∃ e o T U V a, e ≠ o ∧ Td_tree_d I ω s.A T ∧ Td_separated_d T ∧ Td_alphabet_d T U V ∧
       Nonempty (Td_retag_d hZF ω s.A s.S p.D s.V₀ e o T U V) ∧
       M.mem a U ∧ KPair_d M a e p.dp ∧ M.CardinalLessOrEqual I U p.K := by
-  obtain ⟨e,o,U₀,V₀,T,U,V,ne,letters,tree,sep,alphabet,⟨retag⟩⟩ :=
+  obtain_dep ⟨e,o,U₀,V₀,T,U,V,ne,letters,tree,sep,alphabet,⟨retag⟩⟩ :=
     (s.auxiliary.demanding_l hZF s.source.space (s.source.tree_l hZF)).separate_l hZF hw
-  obtain ⟨eqU,eqV⟩ := s.alphabet.ext_l hZF.1 letters
+  obtain_dep ⟨eqU,eqV⟩ := s.alphabet.ext_l hZF.1 letters
   subst U₀ V₀
-  obtain ⟨a,pair⟩ := (I).total e p.dp
-  obtain ⟨f,bij,_⟩ := tag_map_l hZF retag.left
-  obtain ⟨g,inv,_⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  obtain ⟨c,code⟩ := p.dense_code
-  exact ⟨e,o,T,U,V,a,ne,tree,sep,alphabet,⟨retag⟩,(retag.left a).mpr ⟨p.dp,p.chosen_dense,pair⟩,pair,
+  obtain_dep ⟨a,pair⟩ := (I).total e p.dp
+  obtain_dep ⟨f,bij,_⟩ := tag_map_l hZF retag.left
+  obtain_dep ⟨g,inv,_⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtain_dep ⟨c,code⟩ := p.dense_code
+  exact_pack ⟨e,o,T,U,V,a,ne,tree,sep,alphabet,⟨retag⟩,(retag.left a).mpr ⟨p.dp,p.chosen_dense,pair⟩,pair,
     ZF.exists_compositionInjection hZF I inv.1 code⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -304,7 +304,7 @@ theorem ag_tag_round_root_l (hZF : M.Models ZF) {ω D V A e o b τ g U H Γ : M.
   have ff X : Fn0_d b X b := fn0_of_function_l (ZF.modelsKP hZF) (ds_empty_fun_l J empty)
   have tag t : Tag_graph_d t b b := ⟨fun z hz => (empty z hz).elim,
     fun i z => iff_of_false (no i z) (fun ⟨x,ix,_⟩ => no i x ix)⟩
-  refine ⟨b,b,b,b,b,b,num_mem_l hZF.1 hw (show Num_d 0 b from empty),
+  refine_pack ⟨b,b,b,b,b,b,num_mem_l hZF.1 hw (show Num_d 0 b from empty),
     (ZF.ordinalAddition_zero_iff hZF J empty).mpr rfl,ff A,ff D,ff V,tag e,tag o,?_,?_⟩
   · exact ⟨fun i _ x => iff_of_false (no i x) (fun ⟨j,_,jx⟩ => no j x jx),
       fun i _ x => iff_of_false (no i x) (fun ⟨j,l,_,_,lx⟩ => no l x lx)⟩
@@ -322,7 +322,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Ag_witness_d {ω κ δ X : M.Domain} (p : Ag_forcing_d hZF ω κ δ X)
     {N : Structure.{v}} (k : M.Domain → N.Domain) (H x g : N.Domain) (τ : M.Domain) : Prop where
@@ -353,16 +353,16 @@ theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
   have hE : E.Models ZF := preserves_zf_l p.small_order hZF small
   have top q (hq : M.mem q p.Q) := (p.small_edges q p.b).mpr
     ⟨hq,p.small_base,fun a ha => (p.empty a ha).elim⟩
-  obtain ⟨j,ji,jfull,jchecks,J,G',OJ,gg,order,i,ii,ifull,fixed,g,filter,accepted,gBound,prod,prodRule,iso⟩ :=
+  obtain_dep ⟨j,ji,jfull,jchecks,J,G',OJ,gg,order,i,ii,ifull,fixed,g,filter,accepted,gBound,prod,prodRule,iso⟩ :=
     fseq_product_absorption_l hZFC p.small_order p.big_order p.product_order p.product p.small_base top
       hw card smallκ p.big_space p.big_edges p.small_space generic hb k ki full checks H small bound
   let V := Prod_generic_d hZF p.C j G'
   let L := extension_l M hZF p.C p.R p.C V
   have hL : L.Models ZF := preserves_zf_l p.product_order hZF prod
-  obtain ⟨a,ha⟩ := prod.inhabited
+  obtain_dep ⟨a,ha⟩ := prod.inhabited
   have hc := prod.upward a p.c ha p.base_mem (p.top a (prod.proper a ha).1)
-  obtain ⟨l,lc,lf,li⟩ := check_map_l p.product_order hZF prod hc
-  obtain ⟨f,fmem,fi,onto,over⟩ := iso.symm_l
+  obtain_dep ⟨l,lc,lf,li⟩ := check_map_l p.product_order hZF prod hc
+  obtain_dep ⟨f,fmem,fi,onto,over⟩ := iso.symm_l
   have ffull a y : L.mem y (f a) ↔ ∃ c, N.mem c a ∧ f c = y := by
     obtain ⟨c,rfl⟩ := onto y
     exact ⟨fun h => ⟨c,(fmem c a).mpr h,rfl⟩,fun ⟨d,hd,eq⟩ => eq ▸ (fmem d a).mp hd⟩
@@ -374,15 +374,15 @@ theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
         (fn0_function_l (ZF.modelsKP hN) real)
     rw [ground ω,ground X] at moved
     exact moved
-  obtain ⟨τ,hτ,valueτ⟩ := p.function_cover V prod (l ω) (l X) (f x)
+  obtain_dep ⟨τ,hτ,valueτ⟩ := p.function_cover V prod (l ω) (l X) (f x)
     (lc ω p.t p.check_omega) (lc X p.w p.check_letters) fx
   refine ⟨g,τ,⟨hτ,gBound,?_,?_,?_⟩⟩
-  · obtain ⟨r,hr⟩ := gg.inhabited
-    obtain ⟨r₀,hr₀,eq⟩ := (jfull p.P r).mp (gg.proper r hr).1
+  · obtain_dep ⟨r,hr⟩ := gg.inhabited
+    obtain_dep ⟨r₀,hr₀,eq⟩ := (jfull p.P r).mp (gg.proper r hr).1
     exact ⟨r₀,hr₀,(accepted r₀).mpr (eq.symm ▸ hr)⟩
   · intro d r hd hr
     have dW := ((p.dense_family d).mp hd).1
-    obtain ⟨D,valueD⟩ := name_value_l (R := p.T) (z := p.Q) (U := H₀)
+    obtain_dep ⟨D,valueD⟩ := name_value_l (R := p.T) (z := p.Q) (U := H₀)
       (show Name_d M p.Q d from ⟨p.Wd,dW,p.dense_pool.closed⟩)
     let ρ := (ord_env_l M p.dp p.du).push d
     let η := (ord_env_l E (j p.P) (j p.U)).push D
@@ -392,7 +392,7 @@ theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
       | bound n =>
         exact Fin.cases valueD
           (Fin.cases (jchecks p.P p.dp p.check_big) (fun _ => jchecks p.U p.du p.check_order)) n
-    obtain ⟨q,hq⟩ := small.inhabited
+    obtain_dep ⟨q,hq⟩ := small.inhabited
     have forced := ((p.dense_family d).mp hd).2 q (small.proper q hq).1 (small.proper q hq).2
     have dense : Dense_set_d E (j p.P) (j p.U) (j p.P) D := by
       have h := (forcing_truth_l p.small_order hZF small dn_s.code.erase dn_s.code.closed ρ η values).mp ⟨q,hq,forced⟩
@@ -404,21 +404,21 @@ theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
     have sat s : φ.denote ζ s ↔ Entry_d E s (j r) J ∧ E.mem s D := by
       simp only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l E hE.1,Formula.satisfies_mem_iff]
       rfl
-    obtain ⟨s,gs,sr,sD⟩ := generic_pick_l hE gg ⟨3,φ,ζ,sat⟩ gr (by
+    obtain_dep ⟨s,gs,sr,sD⟩ := generic_pick_l hE gg ⟨3,φ,ζ,sat⟩ gr (by
       intro t ht
-      obtain ⟨s,st,sD⟩ := dense.2 t ht.1 ht.2.1
+      obtain_dep ⟨s,st,sD⟩ := dense.2 t ht.1 ht.2.1
       have edge := (order s t st.1 ht.1).mp st.2.2
       exact ⟨s,⟨st.1,st.2.1,edge⟩,OJ.trans s t (j r) st.1 ht.1 (gg.proper (j r) gr).1 edge ht.2.2,sD⟩)
-    obtain ⟨s₀,hs₀,eq⟩ := (jfull p.P s).mp (gg.proper s gs).1
+    obtain_dep ⟨s₀,hs₀,eq⟩ := (jfull p.P s).mp (gg.proper s gs).1
     subst s
     have sr := (order (j s₀) (j r) (gg.proper (j s₀) gs).1 (gg.proper (j r) gr).1).mpr sr
     have sr := (image_entry_iff_l j ji jfull (KP.exists_pair (ZF.modelsKP hZF)) hE.1 s₀ r p.U).mpr sr
     exact ⟨s₀,hs₀,(accepted s₀).mpr gs,sr,fun q hq =>
       ag_demand_of_value_l hZF p.small_order small p.small_base hq j jchecks valueD sD⟩
   · intro q r n y hq hr point
-    obtain ⟨s,ns,_,_⟩ := zf_check_l M hZF p.base_mem n
-    obtain ⟨t,yt,_,_⟩ := zf_check_l M hZF p.base_mem y
-    obtain ⟨v,pair⟩ := (I).total q r
+    obtain_dep ⟨s,ns,_,_⟩ := zf_check_l M hZF p.base_mem n
+    obtain_dep ⟨t,yt,_,_⟩ := zf_check_l M hZF p.base_mem y
+    obtain_dep ⟨v,pair⟩ := (I).total q r
     have rq := (small.proper q hq).1
     have rr := (image_member_l k ki full).mp (gBound (k r) hr)
     have vc := (p.product.pair v).mpr ⟨q,rq,r,rr,pair⟩
@@ -429,7 +429,7 @@ theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
       intro z; cases z with
       | free _ => exact valueτ
       | bound z => exact Fin.cases valueτ (Fin.cases (lc n s ns) (Fin.cases (lc y t yt) (fun z => Fin.elim0 z))) z
-    refine ⟨s,t,v,ns,yt,pair,fun no => ?_⟩
+    refine_pack ⟨s,t,v,ns,yt,pair,fun no => ?_⟩
     have denied := (forcing_truth_l p.product_order hZF prod ag_value_body_m ag_value_body_m_freeClosed ρ η values).mp ⟨v,gv,no⟩
     have edge := (image_entry_iff_l f fi ffull (KP.exists_pair (ZF.modelsKP hN)) hL.1 (k n) (k y) x).mp point
     rw [ground n,ground y] at edge
@@ -446,8 +446,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_system_d.collapse_witness_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
@@ -469,10 +469,10 @@ theorem Ag_system_d.collapse_witness_l {ω κ δ X : M.Domain} {p : Ag_forcing_d
       (∀ r, N.mem r H ↔ N.mem r (j p.Q) ∧ ∃ k t, Entry_d N k t q ∧ Entry_d N t r (j p.T)) ∧
       N.MemberSubset H (j p.Q) ∧
       Generic_d M p.Q p.T p.Q (fun r => N.mem (j r) H) ∧ Ag_witness_d hZF p j H x g τ := by
-  obtain ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,_,bound,small⟩ :=
+  obtain_dep ⟨f,x,q,H,ff,branch,played,fx,fq,coords,members,_,bound,small⟩ :=
     s.collapse_play_l hZF hw above strong smallκ generic hb j inj full checks first
-  obtain ⟨g,τ,witness⟩ := p.witness_l hZF hZFC hw ⟨strong.1,above⟩ smallκ generic hb j inj full checks H x small bound fx
-  exact ⟨f,x,q,H,g,τ,ff,branch,played,fx,fq,coords,members,bound,small,witness⟩
+  obtain_dep ⟨g,τ,witness⟩ := p.witness_l hZF hZFC hw ⟨strong.1,above⟩ smallκ generic hb j inj full checks H x small bound fx
+  exact_pack ⟨f,x,q,H,g,τ,ff,branch,played,fx,fq,coords,members,bound,small,witness⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -487,8 +487,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ z, M.mem z a ∧ j z = y)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
 theorem Ag_witness_d.guard_aux_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
@@ -538,11 +538,11 @@ theorem Ag_witness_d.guard_node_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM �
     (fh : Fn0_d n (j s.A) h) (fa : Fn0_d n (j p.D) a) (fv : Fn0_d n (j s.V) v)
     (sub : N.MemberSubset h f) (guard : Ag_guard_d (j p.b) (j τ) g (j p.U) H (j Γ) a v) :
     Tg_node_d J n (j s.S) h a v ∧ Fn0_d n (j s.V₀) v := by
-  obtain ⟨k,h₀,hk,fh₀,eqk,eqh⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
+  obtain_dep ⟨k,h₀,hk,fh₀,eqk,eqh⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
     (fn0_function_l (ZF.modelsKP hN) fh)
-  obtain ⟨l,a₀,_,fa₀,eql,eqa⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
+  obtain_dep ⟨l,a₀,_,fa₀,eql,eqa⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
     (fn0_function_l (ZF.modelsKP hN) fa)
-  obtain ⟨m,v₀,_,fv₀,eqm,eqv⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
+  obtain_dep ⟨m,v₀,_,fv₀,eqm,eqv⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
     (fn0_function_l (ZF.modelsKP hN) fv)
   have eq := inj (eql.trans eqk.symm)
   subst l
@@ -555,27 +555,27 @@ theorem Ag_witness_d.guard_node_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM �
     (run.branch (j h₀) ((image_fseq_l hM hN j inj full hw hw' s.source.space (j h₀)).mpr
       ⟨j k,hn,fn0_function_l (ZF.modelsKP hN) fh⟩) sub)
   have aux := w.guard_aux_l hM hN j inj full hw run table sub guard
-  obtain ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hM fh₀ fa₀ fv₀
+  obtain_dep ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hM fh₀ fa₀ fv₀
   have fq := join.typed_l hM typedh typeda typedv s.auxiliary.pair s.auxiliary.triple
   have qs := (s.auxiliary.nodes q).mpr ⟨(s.auxiliary.space q).mpr
     ⟨k,hk,fn0_function_l (ZF.modelsKP hM) fq⟩,k,h₀,a₀,v₀,hk,typedh,legal,typeda,typedv,join,aux⟩
   have node : Tg_node_d I k s.S h₀ a₀ v₀ :=
     ⟨⟨fh₀.1,fh₀.2.1⟩,⟨fa₀.1,fa₀.2.1⟩,⟨fv₀.1,fv₀.2.1⟩,q,qs,join⟩
   have fmin : M.IsSetFunctionFromTo I v₀ k s.V₀ := ⟨fv₀.1,fv₀.2.1,fun i hi => by
-    obtain ⟨r,_,ir⟩ := fv₀.2.2 i hi
+    obtain_dep ⟨r,_,ir⟩ := fv₀.2.2 i hi
     exact ⟨r,(s.alphabet.node_l I hM.1 node).2 i r ir,ir⟩⟩
   refine ⟨?_,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fmin)⟩
   have graph {A z} (fz : Fn0_d (j k) A z) : Tg_graph_d J (j k) z :=
     ⟨(fn0_function_l (ZF.modelsKP hN) fz).1,(fn0_function_l (ZF.modelsKP hN) fz).2.1⟩
   have fq' : N.IsSetFunctionFromTo J (j q) (j k) (j s.Y) :=
     image_function_l j inj full (fn0_function_l (ZF.modelsKP hM) fq)
-  refine ⟨graph fh,graph fa,graph fv,j q,(image_member_l j inj full).mpr qs,⟨fq'.1,fq'.2.1⟩,?_⟩
+  refine_pack ⟨graph fh,graph fa,graph fv,j q,(image_member_l j inj full).mpr qs,⟨fq'.1,fq'.2.1⟩,?_⟩
   intro i hi
-  obtain ⟨i₀,hi₀,eq⟩ := (full k i).mp hi
+  obtain_dep ⟨i₀,hi₀,eq⟩ := (full k i).mp hi
   subst i
-  obtain ⟨y,d,r,t,z,iy,id,ir,tr,zt,iz⟩ := join.2 i₀ hi₀
+  obtain_dep ⟨y,d,r,t,z,iy,id,ir,tr,zt,iz⟩ := join.2 i₀ hi₀
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  exact ⟨j y,j d,j r,j t,j z,(entry i₀ y h₀).mp iy,(entry i₀ d a₀).mp id,
+  exact_pack ⟨j y,j d,j r,j t,j z,(entry i₀ y h₀).mp iy,(entry i₀ d a₀).mp id,
     (entry i₀ r v₀).mp ir,image_kpair_l j full tr,image_kpair_l j full zt,(entry i₀ z q).mp iz⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -604,7 +604,7 @@ theorem Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ
   let hNZF := ZFC.models_zf_l hN
   let J := kp_pair_l (ZF.modelsKP hNZF)
   obtain ⟨Γ,table⟩ := ag_demand_relation_l hZF p.Q p.T p.b p.P p.D
-  obtain ⟨B,prod⟩ := ZF.exists_cartesianProduct hNZF J (j p.D) g
+  obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct hNZF J (j p.D) g
   let ρ : Env N 3 := ⟨fun i => [j p.U,H,j Γ].get i,fun _ => H⟩
   let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ d r,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,d,r) ∧
@@ -615,23 +615,23 @@ theorem Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ
     simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l N hNZF.1,entry_sat_l N hNZF.1,ag_safe_sat_l hNZF.1,Definitional.Term.eval_weaken]
     rfl
-  obtain ⟨F,fn,read⟩ := ZFC.uniformize_formula_l J hN φ ρ (X := B) (Y := g) (by
+  obtain_dep ⟨F,fn,read⟩ := ZFC.uniformize_formula_l J hN φ ρ (X := B) (Y := g) (by
     intro z hz
-    obtain ⟨d,hd,r,hr,pair⟩ := (prod z).mp hz
-    obtain ⟨d₀,hd₀,eqd⟩ := (full p.D d).mp hd
-    obtain ⟨r₀,_,eqr⟩ := (full p.P r).mp (w.bound r hr)
+    obtain_dep ⟨d,hd,r,hr,pair⟩ := (prod z).mp hz
+    obtain_dep ⟨d₀,hd₀,eqd⟩ := (full p.D d).mp hd
+    obtain_dep ⟨r₀,_,eqr⟩ := (full p.P r).mp (w.bound r hr)
     subst d r
-    obtain ⟨s,hs,sg,sr,good⟩ := w.step d₀ r₀ hd₀ hr
+    obtain_dep ⟨s,hs,sg,sr,good⟩ := w.step d₀ r₀ hd₀ hr
     refine ⟨j s,sg,(sat z (j s)).mpr ⟨j d₀,j r₀,pair,
       (image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hNZF.1 s r₀ p.U).mp sr,?_⟩⟩
     intro q hq
-    obtain ⟨q₀,hq₀,eq⟩ := (full p.Q q).mp (bound q hq)
+    obtain_dep ⟨q₀,hq₀,eq⟩ := (full p.Q q).mp (bound q hq)
     subst q
     exact (ag_drel_image_l (ZF.modelsKP hZF) hNZF.1 j inj full).mp
       ((table q₀ s d₀).mpr ⟨hq₀,hs,hd₀,good q₀ hq⟩))
-  refine ⟨Γ,B,F,table,prod,fn0_of_function_l (ZF.modelsKP hNZF) fn,?_⟩
+  refine_pack ⟨Γ,B,F,table,prod,fn0_of_function_l (ZF.modelsKP hNZF) fn,?_⟩
   intro d r z s pair zs
-  obtain ⟨d',r',pair',good⟩ := (sat z s).mp (read z s zs)
+  obtain_dep ⟨d',r',pair',good⟩ := (sat z s).mp (read z s zs)
   obtain ⟨rfl,rfl⟩ := J.injective pair pair'
   exact good
 
@@ -649,7 +649,7 @@ universe u v
 theorem ag_end_length_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω n m A h t d : M.Domain} (fh : Fn0_d n A h) (ft : Fn0_d m A t)
     (end' : Fseq_end_d (kp_pair_l (ZF.modelsKP hZF)) ω t h d) : M.SuccessorOf m n := by
-  obtain ⟨m',n',data⟩ := end'
+  obtain_dep ⟨m',n',data⟩ := end'
   have eq := data.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have eq' := data.source.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) ft).2.1
   exact eq' ▸ eq ▸ data.length_successor
@@ -657,7 +657,7 @@ theorem ag_end_length_l {M : Structure.{u}} (hZF : M.Models ZF)
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ z, M.mem z a ∧ j z = y)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
 theorem Ag_witness_d.round_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
@@ -675,34 +675,34 @@ theorem Ag_witness_d.round_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM �
     (round : Ag_round_d J (j ω) (j p.D) (j s.V) V (j p.b) (j τ) g (j p.U) H (j Γ) h) :
     ∃ t, N.mem t R ∧ Ag_round_d J (j ω) (j p.D) (j s.V) V (j p.b) (j τ) g (j p.U) H (j Γ) t ∧
       N.MemberSubset h t ∧ h ≠ t := by
-  obtain ⟨k,n,a,v,hk,add,fh,fa,fv,weave,guard⟩ := round
+  obtain_dep ⟨k,n,a,v,hk,add,fh,fa,fv,weave,guard⟩ := round
   have hn := ZF.ordinalAddition_mem_omega hN J hw' hk hk add
-  obtain ⟨m,h₁,d,hm,sn,f₁,h₁R,e₁,hd⟩ := game.first_round_l hN hw' control hn fh hh ⟨k,hk,add⟩
-  obtain ⟨r₀,_,start⟩ := w.start
+  obtain_dep ⟨m,h₁,d,hm,sn,f₁,h₁R,e₁,hd⟩ := game.first_round_l hN hw' control hn fh hh ⟨k,hk,add⟩
+  obtain_dep ⟨r₀,_,start⟩ := w.start
   have empty z (hz : N.mem z (j p.b)) : False :=
     (full p.b z).mp hz |>.elim fun a ha => p.empty a ha.1
   have name : N.mem (j τ) (j s.V) := (image_member_l j inj full).mpr ((s.auxiliary.second τ).mpr (Or.inl w.name))
   have bound : N.MemberSubset g (j s.V) := by
     intro r hr
-    obtain ⟨r₀,hr₀,eq⟩ := (full p.P r).mp (w.bound r hr)
+    obtain_dep ⟨r₀,hr₀,eq⟩ := (full p.P r).mp (w.bound r hr)
     exact (full s.V r).mpr ⟨r₀,(s.auxiliary.second r₀).mpr (Or.inr hr₀),eq⟩
-  obtain ⟨r,hr,extend⟩ := guard.reply_l hN hw' empty hk fa fv name bound start prod fn reply
-  obtain ⟨k',a',hk',fa',ea⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fa) hd
-  obtain ⟨l,v',_,fv',ev⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fv) hr
+  obtain_dep ⟨r,hr,extend⟩ := guard.reply_l hN hw' empty hk fa fv name bound start prod fn reply
+  obtain_dep ⟨k',a',hk',fa',ea⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fa) hd
+  obtain_dep ⟨l,v',_,fv',ev⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fv) hr
   have fa' := fn0_of_function_l (ZF.modelsKP hN) fa'
   have fv' := fn0_of_function_l (ZF.modelsKP hN) fv'
   have sk := ag_end_length_l hN fa fa' ea
   have eq := (ag_end_length_l hN fv fv' ev).eq hN.1 sk
   subst l
   have guard' := extend d a' v' ea ev
-  obtain ⟨u,fu,cut,_⟩ := ds_prefix_l J hN hw' (fn0_function_l (ZF.modelsKP hN) run.play) hk'
+  obtain_dep ⟨u,fu,cut,_⟩ := ds_prefix_l J hN hw' (fn0_function_l (ZF.modelsKP hN) run.play) hk'
   have sub := (ds_restrict_iff_l J fu (fn0_function_l (ZF.modelsKP hN) run.play).1).mp cut
-  obtain ⟨node,minimal⟩ := w.guard_node_l hM hN j inj full hw hw' run table hk'
+  obtain_dep ⟨node,minimal⟩ := w.guard_node_l hM hN j inj full hw hw' run table hk'
     (fn0_of_function_l (ZF.modelsKP hN) fu) fa' fv' sub guard'
   have kr := (ev.entries_l J hN.1 (fn0_function_l (ZF.modelsKP hN) fv).2.1 k r).mpr (Or.inr ⟨rfl,rfl⟩)
   have hr₀ := (minimal.bound_l kr).2
   have hrV := (game.alphabet r).mpr (Or.inr hr₀)
-  obtain ⟨n',h₂,hn',f₂,e₂⟩ := ZF.fseq_end_exists_l J hN hw' hm (fn0_function_l (ZF.modelsKP hN) f₁) hrV
+  obtain_dep ⟨n',h₂,hn',f₂,e₂⟩ := ZF.fseq_end_exists_l J hN hw' hm (fn0_function_l (ZF.modelsKP hN) f₁) hrV
   have f₂ := fn0_of_function_l (ZF.modelsKP hN) f₂
   have sm := ag_end_length_l hN f₁ f₂ e₂
   have add' := dg_twice_next_l hN hw' hk sk sn sm add
@@ -735,8 +735,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hNZFC : N.Models ZFC)
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ z, M.mem z a ∧ j z = y)
-local notation "hN" => ZFC.models_zf_l hNZFC
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "hN" => ZFC.models_zf_l hNZFC
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
 theorem Ag_witness_d.no_first_win_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
@@ -748,24 +748,24 @@ theorem Ag_witness_d.no_first_win_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM
   rintro ⟨V,F,L,G,T,C,W,O,σ,game,win⟩
   have empty z (hz : N.mem z (j p.b)) : False :=
     (full p.b z).mp hz |>.elim fun a ha => p.empty a ha.1
-  obtain ⟨R,control⟩ := cg_control_l hN hw' empty game.space game.legal (game.root_l hN hw' empty)
+  obtain_dep ⟨R,control⟩ := cg_control_l hN hw' empty game.space game.legal (game.root_l hN hw' empty)
     game.runs game.payoff win
-  obtain ⟨α,K,rank⟩ := control.rank_l hN hw' (ZFC.dc_l J hNZFC hw') game.runs game.payoff win
-  obtain ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
+  obtain_dep ⟨α,K,rank⟩ := control.rank_l hN hw' (ZFC.dc_l J hNZFC hw') game.runs game.payoff win
+  obtain_dep ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
   let ρ : Env N 10 := ⟨fun i => [j ω,j p.D,j s.V,V,j p.b,j τ,g,j p.U,H,j Γ].get i,fun _ => H⟩
   let φ : UnarySchema 10 := {
     code := closedₛ ag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest }
   have sat h : φ.denote ρ h ↔ Ag_round_d J (j ω) (j p.D) (j s.V) V (j p.b) (j τ) g (j p.U) H (j Γ) h :=
     readₛ ag_round_sat_l J hN.1 ..
-  obtain ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
+  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
   have states h := (read h).trans (and_congr_right fun _ => sat h)
   have root := ag_round_root_l hN (D := j p.D) (V := j s.V) (A := V)
     (τ := j τ) (g := g) (U := j p.U) (H := H) (Γ := j Γ) hw' empty
-  obtain ⟨h,hh,least⟩ := rank.minimal_l hN (Q := A) (fun h hh => ((states h).mp hh).1)
+  obtain_dep ⟨h,hh,least⟩ := rank.minimal_l hN (Q := A) (fun h hh => ((states h).mp hh).1)
     ⟨j p.b,(states (j p.b)).mpr ⟨control.root,root⟩⟩
-  obtain ⟨hhR,round⟩ := (states h).mp hh
-  obtain ⟨t,ht,round',sub,ne⟩ := w.round_step_l hM hN j inj full hw hw' run table prod fn reply game control hhR round
+  obtain_dep ⟨hhR,round⟩ := (states h).mp hh
+  obtain_dep ⟨t,ht,round',sub,ne⟩ := w.round_step_l hM hN j inj full hw hw' run table prod fn reply game control hhR round
   exact ne (least t ((states t).mpr ⟨ht,round'⟩) sub)
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -781,7 +781,7 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ z, M.mem z a ∧ j z = y)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
 theorem Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
@@ -800,45 +800,45 @@ theorem Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM 
     (round : Ag_tag_round_d J (j ω) (j p.D) (j s.V₀) V e o (j p.b) (j τ) g (j p.U) H (j Γ) h) :
     ∃ t, N.mem t R ∧ Ag_tag_round_d J (j ω) (j p.D) (j s.V₀) V e o (j p.b) (j τ) g (j p.U) H (j Γ) t ∧
       N.MemberSubset h t ∧ h ≠ t := by
-  obtain ⟨k,n,a,v,c,d,hk,add,fh,fa,fv,tc,tv,weave,guard⟩ := round
+  obtain_dep ⟨k,n,a,v,c,d,hk,add,fh,fa,fv,tc,tv,weave,guard⟩ := round
   have fc := tc.function_l hN retag.left fa
   have fd := tv.function_l hN retag.right fv
   have hn := ZF.ordinalAddition_mem_omega hN J hw' hk hk add
-  obtain ⟨m,h₁,D,hm,sn,f₁,h₁R,e₁,hD⟩ := game.first_round_l hN hw' control hn fh hh ⟨k,hk,add⟩
-  obtain ⟨a₀,ha₀,Da⟩ := (retag.left D).mp hD
+  obtain_dep ⟨m,h₁,D,hm,sn,f₁,h₁R,e₁,hD⟩ := game.first_round_l hN hw' control hn fh hh ⟨k,hk,add⟩
+  obtain_dep ⟨a₀,ha₀,Da⟩ := (retag.left D).mp hD
   have empty y (hy : N.mem y (j p.b)) : False := (full p.b y).mp hy |>.elim fun a ha => p.empty a ha.1
   have subV : N.MemberSubset (j s.V₀) (j s.V) := by
     intro r hr
-    obtain ⟨r₀,hr₀,eq⟩ := (full s.V₀ r).mp hr
+    obtain_dep ⟨r₀,hr₀,eq⟩ := (full s.V₀ r).mp hr
     exact (full s.V r).mpr ⟨r₀,s.second_bound r₀ hr₀,eq⟩
   have fvFull : Fn0_d k (j s.V) v := fv.mono_target_l subV
   have name := (image_member_l j inj full).mpr ((s.auxiliary.second τ).mpr (Or.inl w.name))
   have bound : N.MemberSubset g (j s.V) := by
     intro r hr
-    obtain ⟨r₀,hr₀,eq⟩ := (full p.P r).mp (w.bound r hr)
+    obtain_dep ⟨r₀,hr₀,eq⟩ := (full p.P r).mp (w.bound r hr)
     exact (full s.V r).mpr ⟨r₀,(s.auxiliary.second r₀).mpr (Or.inr hr₀),eq⟩
-  obtain ⟨r₀,_,start⟩ := w.start
-  obtain ⟨r,hr,extend⟩ := guard.reply_l hN hw' empty hk fa fvFull name bound start prod fn reply
-  obtain ⟨k',a',hk',fa',ea⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fa) ha₀
-  obtain ⟨l,v',_,fv',ev⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fvFull) hr
+  obtain_dep ⟨r₀,_,start⟩ := w.start
+  obtain_dep ⟨r,hr,extend⟩ := guard.reply_l hN hw' empty hk fa fvFull name bound start prod fn reply
+  obtain_dep ⟨k',a',hk',fa',ea⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fa) ha₀
+  obtain_dep ⟨l,v',_,fv',ev⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fvFull) hr
   have fa' := fn0_of_function_l (ZF.modelsKP hN) fa'
   have fv' := fn0_of_function_l (ZF.modelsKP hN) fv'
   have sk := ag_end_length_l hN fa fa' ea
   have eq := (ag_end_length_l hN fvFull fv' ev).eq hN.1 sk
   subst l
   have guard' := extend a₀ a' v' ea ev
-  obtain ⟨u,fu,cut,_⟩ := ds_prefix_l J hN hw' (fn0_function_l (ZF.modelsKP hN) run.play) hk'
+  obtain_dep ⟨u,fu,cut,_⟩ := ds_prefix_l J hN hw' (fn0_function_l (ZF.modelsKP hN) run.play) hk'
   have sub := (ds_restrict_iff_l J fu (fn0_function_l (ZF.modelsKP hN) run.play).1).mp cut
-  obtain ⟨node,minimal⟩ := w.guard_node_l hM hN j inj full hw hw' run table hk'
+  obtain_dep ⟨node,minimal⟩ := w.guard_node_l hM hN j inj full hw hw' run table hk'
     (fn0_of_function_l (ZF.modelsKP hN) fu) fa' fv' sub guard'
   have kr := (ev.entries_l J hN.1 (fn0_function_l (ZF.modelsKP hN) fv).2.1 k r).mpr (Or.inr ⟨rfl,rfl⟩)
   obtain ⟨R₀,Rr⟩ := (J).total o r
   have hR₀ := (retag.right R₀).mpr ⟨r,(minimal.bound_l kr).2,Rr⟩
-  obtain ⟨l,c',_,fc',ec⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fc) hD
+  obtain_dep ⟨l,c',_,fc',ec⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fc) hD
   have fc' := fn0_of_function_l (ZF.modelsKP hN) fc'
   have eq := (ag_end_length_l hN fc fc' ec).eq hN.1 sk
   subst l
-  obtain ⟨l,d',_,fd',ed⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fd) hR₀
+  obtain_dep ⟨l,d',_,fd',ed⟩ := ZF.fseq_end_exists_l J hN hw' hk (fn0_function_l (ZF.modelsKP hN) fd) hR₀
   have fd' := fn0_of_function_l (ZF.modelsKP hN) fd'
   have eq := (ag_end_length_l hN fd fd' ed).eq hN.1 sk
   subst l
@@ -846,7 +846,7 @@ theorem Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM 
   have tv' := tv.append_l hN fv fd ev ed Rr
   have node' := (retag.node_l hN hk' (fn0_of_function_l (ZF.modelsKP hN) fu) fa' minimal fc' fd' tc' tv').mp node
   have hR₀V := (game.alphabet R₀).mpr (Or.inr hR₀)
-  obtain ⟨n',h₂,hn',f₂,e₂⟩ := ZF.fseq_end_exists_l J hN hw' hm (fn0_function_l (ZF.modelsKP hN) f₁) hR₀V
+  obtain_dep ⟨n',h₂,hn',f₂,e₂⟩ := ZF.fseq_end_exists_l J hN hw' hm (fn0_function_l (ZF.modelsKP hN) f₁) hR₀V
   have f₂ := fn0_of_function_l (ZF.modelsKP hN) f₂
   have sm := ag_end_length_l hN f₁ f₂ e₂
   have add' := dg_twice_next_l hN hw' hk sk sn sm add
@@ -878,8 +878,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hNZFC : N.Models ZFC)
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ z, M.mem z a ∧ j z = y)
-local notation "hN" => ZFC.models_zf_l hNZFC
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "hN" => ZFC.models_zf_l hNZFC
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
 theorem Ag_witness_d.tagged_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
@@ -891,24 +891,24 @@ theorem Ag_witness_d.tagged_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d
     ¬ Dg_first_win_d hN (j ω) Uc Vc T f := by
   rintro ⟨V,F,L,G,T₀,C,W,O,σ,game,win⟩
   have empty z (hz : N.mem z (j p.b)) : False := (full p.b z).mp hz |>.elim fun a ha => p.empty a ha.1
-  obtain ⟨R,control⟩ := cg_control_l hN hw' empty game.space game.legal (game.root_l hN hw' empty)
+  obtain_dep ⟨R,control⟩ := cg_control_l hN hw' empty game.space game.legal (game.root_l hN hw' empty)
     game.runs game.payoff win
-  obtain ⟨α,K,rank⟩ := control.rank_l hN hw' (ZFC.dc_l J hNZFC hw') game.runs game.payoff win
-  obtain ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
+  obtain_dep ⟨α,K,rank⟩ := control.rank_l hN hw' (ZFC.dc_l J hNZFC hw') game.runs game.payoff win
+  obtain_dep ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
   let ρ : Env N 12 := ⟨fun i => [j ω,j p.D,j s.V₀,V,e,o,j p.b,j τ,g,j p.U,H,j Γ].get i,fun _ => H⟩
   let φ : UnarySchema 12 := {
     code := closedₛ ag_tag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) .newest }
   have sat h : φ.denote ρ h ↔ Ag_tag_round_d J (j ω) (j p.D) (j s.V₀) V e o (j p.b) (j τ) g (j p.U) H (j Γ) h :=
     readₛ ag_tag_round_sat_l J hN.1 ..
-  obtain ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
+  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
   have states h := (read h).trans (and_congr_right fun _ => sat h)
   have root := ag_tag_round_root_l hN (D := j p.D) (V := j s.V₀) (A := V) (e := e) (o := o)
     (τ := j τ) (g := g) (U := j p.U) (H := H) (Γ := j Γ) hw' empty
-  obtain ⟨h,hh,least⟩ := rank.minimal_l hN (Q := A) (fun h hh => ((states h).mp hh).1)
+  obtain_dep ⟨h,hh,least⟩ := rank.minimal_l hN (Q := A) (fun h hh => ((states h).mp hh).1)
     ⟨j p.b,(states (j p.b)).mpr ⟨control.root,root⟩⟩
-  obtain ⟨hhR,round⟩ := (states h).mp hh
-  obtain ⟨t,ht,round',sub,ne⟩ := w.tagged_step_l hM hN j inj full hw hw' run table prod fn reply retag game control hhR round
+  obtain_dep ⟨hhR,round⟩ := (states h).mp hh
+  obtain_dep ⟨t,ht,round',sub,ne⟩ := w.tagged_step_l hM hN j inj full hw hw' run table prod fn reply retag game control hhR round
   exact ne (least t ((states t).mpr ⟨ht,round'⟩) sub)
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -922,8 +922,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_system_d.collapse_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
@@ -941,7 +941,7 @@ theorem Ag_system_d.collapse_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_
   let N := extension_l M hZF p.P p.U p.P G
   have hN : N.Models ZF := preserves_zf_l p.big_order hZF generic
   have hNZFC : N.Models ZFC := preserves_zfc_l p.big_order hZFC generic
-  obtain ⟨f,x,q,H,g,τ,ff,branch,played,fx,fq,coords,members,bound,_,w⟩ :=
+  obtain_dep ⟨f,x,q,H,g,τ,ff,branch,played,fx,fq,coords,members,bound,_,w⟩ :=
     s.collapse_witness_l hZFC hw above strong smallκ generic hb j inj full checks first
   have order := image_cond_order_l (ZF.modelsKP hZF) hN.1 j inj full p.small_order
   have run := ag_trace_l hN order ff branch fx fq coords members
@@ -960,7 +960,7 @@ theorem Ag_system_d.collapse_not_negative_l {ω κ δ X : M.Domain} {p : Ag_forc
     ¬ Td_tree_negative_d (preserves_zf_l p.big_order hZF generic)
       (j ω) (j s.A) (j s.F₀) (j s.R₀) (j p.D) (j s.V₀) (j s.S) := by
   rintro ⟨σ,first,wins⟩
-  obtain ⟨f,ff,branch,played,no⟩ := s.collapse_no_first_l hZFC hw above strong smallκ generic hb j inj full checks first
+  obtain_dep ⟨f,ff,branch,played,no⟩ := s.collapse_no_first_l hZFC hw above strong smallκ generic hb j inj full checks first
   exact no (wins f ff branch played)
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -974,8 +974,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ag_system_d.separated_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
@@ -994,7 +994,7 @@ theorem Ag_system_d.separated_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing
   let N := extension_l M hZF p.P p.U p.P G
   have hN : N.Models ZF := preserves_zf_l p.big_order hZF generic
   have hNZFC : N.Models ZFC := preserves_zfc_l p.big_order hZFC generic
-  obtain ⟨f,x,q,H,g,τ,ff,branch,played,fx,fq,coords,members,bound,_,w⟩ :=
+  obtain_dep ⟨f,x,q,H,g,τ,ff,branch,played,fx,fq,coords,members,bound,_,w⟩ :=
     s.collapse_witness_l hZFC hw above strong smallκ generic hb j inj full checks first
   have order := image_cond_order_l (ZF.modelsKP hZF) hN.1 j inj full p.small_order
   have run := ag_trace_l hN order ff branch fx fq coords members
@@ -1015,7 +1015,7 @@ theorem Ag_system_d.separated_not_negative_l {ω κ δ X : M.Domain} {p : Ag_for
     ¬ Td_tree_negative_d (preserves_zf_l p.big_order hZF generic)
       (j ω) (j s.A) (j s.F₀) (j s.R₀) (j U) (j V) (j T) := by
   rintro ⟨σ,first,wins⟩
-  obtain ⟨f,ff,branch,played,no⟩ := s.separated_no_first_l hZFC hw above strong smallκ retag generic hb j inj full checks first
+  obtain_dep ⟨f,ff,branch,played,no⟩ := s.separated_no_first_l hZFC hw above strong smallκ retag generic hb j inj full checks first
   exact no (wins f ff branch played)
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -1029,7 +1029,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theorem Ag_system_d.not_collapse_l {Ω c X R : M.Domain}
     (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (dc : Dc_d I Ω)
@@ -1051,11 +1051,11 @@ theorem Ag_system_d.not_collapse_l {Ω c X R : M.Domain}
   let J := kp_pair_l (ZF.modelsKP hN)
   have infinite : N.IsInfiniteCardinal J ω δ :=
     ⟨strong.1,ZF.exists_inclusionInjection hN J (strong.1.1.transitive ω above)⟩
-  obtain ⟨i,identity⟩ := ZF.exists_identityBijection hN J δ
+  obtain_dep ⟨i,identity⟩ := ZF.exists_identityBijection hN J δ
   have bound := ZF.fseq_bound_l J hN hw infinite ⟨i,identity.1⟩ p.big_space
-  obtain ⟨H,_,hb,generic⟩ := count.generic_l hZF hΩ dc source trans hN δ p.P p.U p.b p.big_order bound p.big_base
+  obtain_dep ⟨H,_,hb,generic⟩ := count.generic_l hZF hΩ dc source trans hN δ p.P p.U p.b p.big_order bound p.big_base
   intro collapse
-  obtain ⟨j,inj,full,checks,negative⟩ := collapse p.P p.U p.big_space p.big_edges p.big_order
+  obtain_dep ⟨j,inj,full,checks,negative⟩ := collapse p.P p.U p.big_space p.big_edges p.big_order
     (fun q => M.mem q.val H) generic p.b hb
   exact s.separated_not_negative_l native hw above strong small retag generic hb j inj full checks negative
 

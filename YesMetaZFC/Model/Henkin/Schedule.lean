@@ -31,12 +31,12 @@ structure NatCoding (α : Type z) where
 namespace NatCoding
 
 /-- 自然数的恒等编码。 -/
-def nat : NatCoding Nat where
+noncomputable def nat : NatCoding Nat where
   encode := id
   injective := fun _ _ h => h
 
 /-- 列表编码；零表示空表，正数通过配对保存表头与表尾。 -/
-def list_encode {α : Type z} (coding : NatCoding α) : List α → Nat
+noncomputable def list_encode {α : Type z} (coding : NatCoding α) : List α → Nat
   | [] => 0
   | head :: tail =>
       NatPairing.pair (coding.encode head) (list_encode coding tail) + 1
@@ -65,7 +65,7 @@ theorem list_encode_injective {α : Type z} (coding : NatCoding α) :
           rw [coding.injective hHead, ih hTail]
 
 /-- 单射编码在有限列表上的标准提升。 -/
-def list {α : Type z} (coding : NatCoding α) : NatCoding (List α) where
+noncomputable def list {α : Type z} (coding : NatCoding α) : NatCoding (List α) where
   encode := list_encode coding
   injective := list_encode_injective coding
 
@@ -103,7 +103,7 @@ end NatCoding
 namespace Schedule
 
 /-- 调度索引中被公平重复的基础编码。 -/
-def fair_code (index : Nat) : Nat :=
+noncomputable def fair_code (index : Nat) : Nat :=
   NatPairing.first index
 
 /-- 每个自然数编码在任意起点之后都会再次出现。 -/

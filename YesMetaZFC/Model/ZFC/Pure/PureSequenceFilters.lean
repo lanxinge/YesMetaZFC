@@ -15,29 +15,29 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := SetSort.set
+noncomputable abbrev s := SetSort.set
 
 inductive Primitive : FunctionSymbol → Type where
   | nonemptyFiniteSequenceSpace : Primitive .nonemptyFiniteSequenceSpace
   | recursiveSequenceSpace : Primitive .recursiveSequenceSpace
 
-def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
+noncomputable def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
   | .nonemptyFiniteSequenceSpace => nonempty_finite_sequence_member_condition (.fvar .here) (.fvar .here)
   | .recursiveSequenceSpace => recursive_sequence_member_condition (.fvar (.there .here))
       (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar .here)
 
-def specification {symbol : FunctionSymbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
+noncomputable def specification {symbol : FunctionSymbol} (primitive : Primitive symbol) : SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
   | .nonemptyFiniteSequenceSpace => nonempty_finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here)
   | .recursiveSequenceSpace => recursive_sequence_space_spec (.fvar (.there .here))
       (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar .here)
 
-def body {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def body {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   openFormula PureCollectionStage.interpretation (condition primitive)
 
-def graph {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 

@@ -6,7 +6,7 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0
 open Logic FirstOrder Logic.Arithmetic.ACA0
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 variable {𝒩 : Structure.{0,0,0,u} τ} {Δ : SortContext τ}
 
 theorem collect_m (hA : Theory.Models 𝒩 theory_m) (φ : OpenFormula τ (.num :: Δ))

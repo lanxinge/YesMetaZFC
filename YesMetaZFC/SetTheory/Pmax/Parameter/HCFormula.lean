@@ -16,7 +16,7 @@ inductive Kh_form_m : Nat → Type where
   | conj {n} : Kh_form_m n → Kh_form_m n → Kh_form_m n
   | existsE {n} : Kh_form_m (n+1) → Kh_form_m n
 
-def Kh_truth_d (A : M.Domain) (P : M.Domain → Prop) : {n : Nat} → Kh_form_m n → (Fin n → M.Domain) → Prop
+noncomputable def Kh_truth_d (A : M.Domain) (P : M.Domain → Prop) : {n : Nat} → Kh_form_m n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .equal i j, v => v i = v j
   | _, .member i j, v => M.mem (v i) (v j)
@@ -25,7 +25,7 @@ def Kh_truth_d (A : M.Domain) (P : M.Domain → Prop) : {n : Nat} → Kh_form_m 
   | _, .conj φ ψ, v => Kh_truth_d A P φ v ∧ Kh_truth_d A P ψ v
   | _, .existsE φ, v => ∃ x, P x ∧ Kh_truth_d A P φ (Fin.cases x v)
 
-def kc_rt_rename_m : {n m : Nat} → Rt_form_m n → (Fin n → Fin m) → Rt_form_m m
+noncomputable def kc_rt_rename_m : {n m : Nat} → Rt_form_m n → (Fin n → Fin m) → Rt_form_m m
   | _, _, .falsum, _ => .falsum
   | _, _, .equal i j, t => .equal (t i) (t j)
   | _, _, .member i j, t => .member (t i) (t j)
@@ -59,7 +59,7 @@ theorem kc_rt_rename_truth_l {n m : Nat} (φ : Rt_form_m n) (t : Fin n → Fin m
     exact forall_congr' fun x => forall_congr' fun _ => (ih _ (Fin.cases x v)).trans
       (Iff.of_eq (congrArg (Rt_truth_d A B φ) (slots x)))
 
-def kc_hc_compile_m : {n m : Nat} → Kh_form_m n → Fin m → Fin m → (Fin n → Fin m) → Rt_form_m m
+noncomputable def kc_hc_compile_m : {n m : Nat} → Kh_form_m n → Fin m → Fin m → (Fin n → Fin m) → Rt_form_m m
   | _, _, .falsum, _, _, _ => .falsum
   | _, _, .equal i j, f, g, v => kc_rt_rename_m kc_eq_t (fun k => [f,g,v i,v j].get k)
   | _, _, .member i j, f, g, v => kc_rt_rename_m kc_mem_t (fun k => [f,g,v i,v j].get k)

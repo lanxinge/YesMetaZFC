@@ -9,7 +9,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Universal
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-def index_l : code_m → Nat
+noncomputable def index_l : code_m → Nat
   | .zero => pair_l 0 0
   | .succ => pair_l 1 0
   | .left => pair_l 2 0
@@ -18,11 +18,11 @@ def index_l : code_m → Nat
   | .comp p q => pair_l 5 (pair_l (index_l p) (index_l q))
   | .prec p q => pair_l 6 (pair_l (index_l p) (index_l q))
 
-private def bind_l (v : Nat) (g : Nat → Nat) := if v = 0 then 0 else g (v-1)
-private def bind_p (v : Prog) (g : Prog → Prog) := Prog.branch v (g (v.sub (.lit 1))) (.lit 0)
-private def call_p (e x : Prog) := Prog.call (e.pair x)
+private noncomputable def bind_l (v : Nat) (g : Nat → Nat) := if v = 0 then 0 else g (v-1)
+private noncomputable def bind_p (v : Prog) (g : Prog → Prog) := Prog.branch v (g (v.sub (.lit 1))) (.lit 0)
+private noncomputable def call_p (e x : Prog) := Prog.call (e.pair x)
 
-private def machine_p : Prog :=
+private noncomputable def machine_p : Prog :=
   let e := (Prog.var 0).left
   let x := (Prog.var 0).right
   let p := e.right.left
@@ -37,12 +37,12 @@ private def machine_p : Prog :=
     Prog.branch n (bind_p (call_p e (a.pair (n.sub one))) (fun v =>
       call_p q (a.pair ((n.sub one).pair v)))) (call_p p a)]
 
-def sim_l (k e x : Nat) : Nat := machine_p.compute k (pair_l e x)
+noncomputable def sim_l (k e x : Nat) : Nat := machine_p.compute k (pair_l e x)
 
 theorem sim_rec_m {k e x : Nat → Nat} (hk : Rec_d k) (he : Rec_d e) (hx : Rec_d x) :
     Rec_d (fun i => sim_l (k i) (e i) (x i)) := machine_p.compute_rec hk (he.pair_m hx)
 
-private def layer_l (r : Nat → Nat → Nat) : code_m → Nat → Nat
+private noncomputable def layer_l (r : Nat → Nat → Nat) : code_m → Nat → Nat
   | .zero, _ => 1
   | .succ, x => x+1+1
   | .left, x => fst_l x+1
@@ -68,7 +68,7 @@ private theorem layer_m (k : Nat) (c : code_m) (x : Nat) :
   (Prog.compute_step _ _ _).trans (instruction_m (machine_p.compute k) c x)
 
 /-- 不同合法燃料的正回答相同，所有充分大的燃料均返回结果。 -/
-private def Stable_d (f : Nat → Nat) (a : Nat) : Prop :=
+private noncomputable def Stable_d (f : Nat → Nat) (a : Nat) : Prop :=
   (∀ k, f k = 0 ∨ f k = a+1) ∧ ∃ b, ∀ k, b ≤ k → f k = a+1
 
 private theorem pure_m (a : Nat) : Stable_d (fun _ => a+1) a :=
@@ -82,8 +82,8 @@ private theorem bind_m {f : Nat → Nat} {g : Nat → Nat → Nat} {a b : Nat}
     rcases h.1 k with e | e
     · exact .inl (by simp [bind_l, e])
     · simpa [bind_l, e] using j.1 k
-  · obtain ⟨m, hm⟩ := h.2
-    obtain ⟨n, hn⟩ := j.2
+  · obtain_dep ⟨m, hm⟩ := h.2
+    obtain_dep ⟨n, hn⟩ := j.2
     exact ⟨max m n, fun k hk => by simp [bind_l, hm k (Nat.le_trans (Nat.le_max_left _ _) hk),
       hn k (Nat.le_trans (Nat.le_max_right _ _) hk)]⟩
 
@@ -96,7 +96,7 @@ private theorem delay_m (c : code_m) (x a : Nat)
     · change sim_l (k+1) (index_l c) x = 0 ∨ sim_l (k+1) (index_l c) x = a+1
       rw [layer_m]
       exact h.1 k
-  · obtain ⟨b, hb⟩ := h.2
+  · obtain_dep ⟨b, hb⟩ := h.2
     refine ⟨b+1, fun k hk => ?_⟩
     cases k with
     | zero => omega

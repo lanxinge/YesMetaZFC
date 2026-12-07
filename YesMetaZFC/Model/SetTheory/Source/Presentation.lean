@@ -16,7 +16,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Sc_wf_d (X A R : M.Domain) : Prop :=
+noncomputable def Sc_wf_d (X A R : M.Domain) : Prop :=
   ∀ Y, M.mem Y X → M.MemberSubset Y A → (∃ a, M.mem a Y) →
     ∃ a, M.mem a Y ∧ ∀ b, M.mem b Y → ¬ Rd_entry_d b a R
 
@@ -28,7 +28,7 @@ theorem sc_collapse_closed_l : sc_collapse_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_collapse_m, Definitional.Formula.FreeClosed]
 
 /-- 小性、相对良基性和坍塌图均在同一个原关系模型内判断。 -/
-def Sc_collapse_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (X R : M.Domain) : Prop :=
+noncomputable def Sc_collapse_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (X R : M.Domain) : Prop :=
   ∀ nx : ∃ x, M.mem x X, ∀ ρ : Env (smdl_structure_l I (R := R) nx) 0,
     Formula.satisfies ρ sc_collapse_m
 
@@ -44,10 +44,10 @@ theorem sc_wf_relative_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveS
     ⟨fun h a ha => h ⟨a, hX Y.val Y.property a ha⟩ ha, fun h a ha => h a.val ha⟩
   constructor
   · intro hw Y hY hs ⟨a, ha⟩
-    obtain ⟨b, hb, hm⟩ := hw ⟨Y, hY⟩ ((sub ⟨Y, hY⟩).mpr hs) ⟨⟨a, hX Y hY a ha⟩, ha⟩
+    obtain_dep ⟨b, hb, hm⟩ := hw ⟨Y, hY⟩ ((sub ⟨Y, hY⟩).mpr hs) ⟨⟨a, hX Y hY a ha⟩, ha⟩
     exact ⟨b.val, hb, fun c hc hr => hm ⟨c, hX Y hY c hc⟩ hc ((en _ b).mpr hr)⟩
   · intro hw Y hs ⟨a, ha⟩
-    obtain ⟨b, hb, hm⟩ := hw Y.val Y.property ((sub Y).mp hs) ⟨a.val, ha⟩
+    obtain_dep ⟨b, hb, hm⟩ := hw Y.val Y.property ((sub Y).mp hs) ⟨a.val, ha⟩
     exact ⟨⟨b, hX Y.val Y.property b hb⟩, hb, fun c hc hr => hm c.val hc ((en c _).mp hr)⟩
 
 theorem sc_collapse_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
@@ -69,10 +69,10 @@ theorem sc_collapse_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveS
     Formula.satisfies_exists_iff, sc_small_sat_l hKP hX hn, wf, ext, cert]
   constructor
   · intro h A R hA hR small hw he
-    obtain ⟨B, F, hf⟩ := h ⟨A, hA⟩ ⟨R, hR⟩ small hw he
+    obtain_dep ⟨B, F, hf⟩ := h ⟨A, hA⟩ ⟨R, hR⟩ small hw he
     exact ⟨B.val, F.val, B.property, F.property, hf⟩
   · intro h A R small hw he
-    obtain ⟨B, F, hB, hF, hf⟩ := h A.val R.val A.property R.property small hw he
+    obtain_dep ⟨B, F, hB, hF, hf⟩ := h A.val R.val A.property R.property small hw he
     exact ⟨⟨B, hB⟩, ⟨F, hF⟩, hf⟩
 
 /-- 实际传递隶属实例读取原关系中的小坍塌句子。 -/
@@ -81,7 +81,7 @@ theorem sc_collapse_mem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
     Sc_collapse_d I X R ↔
       ∀ A S, M.mem A X → M.mem S X → Sc_small_d X A → Sc_wf_d X A S → Wc_ext_d A S →
         ∃ B F, M.mem B X ∧ M.mem F X ∧ Wc_iso_d A S B F := by
-  obtain ⟨x, hx⟩ := model.1.2.1
+  obtain_dep ⟨x, hx⟩ := model.1.2.1
   let nx : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   constructor
   · intro h
@@ -99,7 +99,7 @@ theorem sc_h_collapse_l (hZFC : M.Models ZFC) {ω χ H : M.Domain}
     Sc_collapse_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) H R := by
   apply (sc_collapse_mem_l _ (ZF.modelsKP (ZFC.models_zf_l hZFC)) (ZF.h_transitive_l _ (ZFC.models_zf_l hZFC) hH) model).mpr
   intro A T hA _ _ hw he
-  obtain ⟨B, F, hB, hF, iso⟩ := ZFC.h_collapse_l hZFC hω hχ hωχ hH hA
+  obtain_dep ⟨B, F, hB, hF, iso⟩ := ZFC.h_collapse_l hZFC hω hχ hωχ hH hA
     (fun Y hs => hw Y (ZF.h_subsets_l _ (ZFC.models_zf_l hZFC) hχ.isLimitOrdinal hH hA Y hs) hs)
   exact ⟨B, F, hB, hF, iso.iso_l (ZFC.models_zf_l hZFC) he⟩
 
@@ -111,14 +111,14 @@ theorem sc_v_collapse_l (hZF : M.Models ZF) {δ V : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (sc_collapse_mem_l I (ZF.modelsKP hZF) (v_transitive_l I hV) model).mpr
   intro A T hA _ small hw he
-  obtain ⟨B, F, iso⟩ := wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
-  obtain ⟨μ, f, hμ, _, idx⟩ := small
-  obtain ⟨g, hg⟩ := idx.bound_l (ZF.modelsKP hZF)
-  obtain ⟨q, hq, _⟩ := ZF.exists_inverseBijectionWithPairs hZF I (iso.bijection_l (ZF.modelsKP hZF))
-  obtain ⟨T, ν, tc, hν, size⟩ := ZF.hmem_of_subset_l I hZF hl iso.transitive (fun _ h => h)
+  obtain_dep ⟨B, F, iso⟩ := wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
+  obtain_dep ⟨μ, f, hμ, _, idx⟩ := small
+  obtain_dep ⟨g, hg⟩ := idx.bound_l (ZF.modelsKP hZF)
+  obtain_dep ⟨q, hq, _⟩ := ZF.exists_inverseBijectionWithPairs hZF I (iso.bijection_l (ZF.modelsKP hZF))
+  obtain_dep ⟨T, ν, tc, hν, size⟩ := ZF.hmem_of_subset_l I hZF hl iso.transitive (fun _ h => h)
     (ZF.v_ordinal_height_l hZF hV idx.ordinal hμ) (ZF.exists_compositionInjection hZF I hq.1 hg)
   have hB := ZF.rk_transitive_bound_l I hZF tc.1 hδ hν size hV B tc.2.1
-  obtain ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV hA hB
+  obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV hA hB
   exact ⟨B, F, hB, v_relation_mem_l I hV hl hY (fun p hp =>
     (iso.function.1 p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, hAY a ha.1, b, hBY b hb.1, hb.2⟩), iso⟩
 
@@ -127,8 +127,8 @@ theorem sc_collapse_iff_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
     {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y q) :
     Sc_collapse_d I X R ↔ Sc_collapse_d I Y S := by
-  obtain ⟨x, hx⟩ := mx.2.1
-  obtain ⟨y, hy⟩ := my.2.1
+  obtain_dep ⟨x, hx⟩ := mx.2.1
+  obtain_dep ⟨y, hy⟩ := my.2.1
   let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (smdl_structure_l I (R := S) my.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
   exact ⟨fun h _ θ => (smap_source_l I hZF hω mx my map sc_collapse_m sc_collapse_closed_l
@@ -154,7 +154,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
@@ -163,11 +163,11 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
     (hB : M.TransitiveSet B) (he : Fn0_d A B e) (onto : ∀ x, M.mem x B → ∃ a, M.mem a A ∧ Rd_entry_d a x e)
     (member : ∀ a b x y, Rd_entry_d a x e → Rd_entry_d b y e → (Rd_entry_d a b Q ↔ M.mem x y)) :
     M.mem B X ∧ M.mem e X := by
-  obtain ⟨q, _, hq, _, hqf, qs⟩ := sc_fiber_function_l hZF hω hX hm theory hA hQ
-  obtain ⟨C, hC, range⟩ := sc_range_source_l hZF hω hX hm theory hq
+  obtain_dep ⟨q, _, hq, _, hqf, qs⟩ := sc_fiber_function_l hZF hω hX hm theory hA hQ
+  obtain_dep ⟨C, hC, range⟩ := sc_range_source_l hZF hω hX hm theory hq
   have hqf := hqf.retarget_l (fun a E ha => (range E).mpr ⟨a, ha⟩)
   have qonto E (hE : M.mem E C) : ∃ a, M.mem a A ∧ Rd_entry_d a E q := by
-    obtain ⟨a, ha⟩ := (range E).mp hE
+    obtain_dep ⟨a, ha⟩ := (range E).mp hE
     exact ⟨a, (hqf.bound_l ha).1, ha⟩
   have kernel a b E H x y (ha : Rd_entry_d a E q) (hb : Rd_entry_d b H q)
       (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) : E = H ↔ x = y := by
@@ -179,7 +179,7 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
       intro z
       have forward a b E H x y (left : Rd_fiber_d Q a E) (right : Rd_fiber_d Q b H)
           (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) (eq : E = H) (hz : M.mem z x) : M.mem z y := by
-        obtain ⟨u, _, huz⟩ := onto z (hB x (he.bound_l hx).2 z hz)
+        obtain_dep ⟨u, _, huz⟩ := onto z (hB x (he.bound_l hx).2 z hz)
         exact (member u b z y huz hy).mp ((right u).mp (eq ▸ (left u).mpr ((member u a z x huz hx).mpr hz)))
       exact ⟨forward a b E H x y left right hx hy eq, forward b a H E y x right left hy hx eq.symm⟩
     · intro eq
@@ -187,7 +187,7 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
       intro u
       have compare a b x y (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) (eq : x = y)
           (hu : Rd_entry_d u a Q) : Rd_entry_d u b Q := by
-        obtain ⟨z, _, huz⟩ := he.2.1 u (relation.2 u a hu).1
+        obtain_dep ⟨z, _, huz⟩ := he.2.1 u (relation.2 u a hu).1
         exact (member u b z y huz hy).mpr (eq ▸ (member u a z x huz hx).mp hu)
       exact (left u).trans ((Iff.intro (compare a b x y hx hy eq) (compare b a y x hy hx eq.symm)).trans (right u).symm)
   let ρ : Env M 3 := ⟨Fin.cases e (Fin.cases q (fun _ => A)), fun _ => A⟩
@@ -196,14 +196,14 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
       (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have sat E x : φ.denote ρ E x ↔ ∃ a, M.mem a A ∧ Rd_entry_d a E q ∧ Rd_entry_d a x e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain ⟨g, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := B)
+  obtain_dep ⟨g, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := B)
     (fun E hE => by
-      obtain ⟨a, ha, haE⟩ := qonto E hE
-      obtain ⟨x, _, hax⟩ := he.2.1 a ha
+      obtain_dep ⟨a, ha, haE⟩ := qonto E hE
+      obtain_dep ⟨x, _, hax⟩ := he.2.1 a ha
       exact ⟨x, (sat E x).mpr ⟨a, ha, haE, hax⟩⟩)
     (fun E _ x y hx hy => by
-      obtain ⟨a, _, haE, hax⟩ := (sat E x).mp hx
-      obtain ⟨b, _, hbE, hby⟩ := (sat E y).mp hy
+      obtain_dep ⟨a, _, haE, hax⟩ := (sat E x).mp hx
+      obtain_dep ⟨b, _, hbE, hby⟩ := (sat E y).mp hy
       exact (kernel a b E E x y haE hbE hax hby).mp rfl)
     (fun _ x _ hx => ((sat _ x).mp hx).elim fun _ ha => (he.bound_l ha.2.2).2)
   have gspec E x := (gs E x).trans (and_congr_right fun _ => sat E x)
@@ -215,7 +215,7 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
   have sat' E H : ψ.denote η E H ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧
       Rd_entry_d a E q ∧ Rd_entry_d b H q ∧ Rd_entry_d a b Q := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain ⟨S, hS, _, ss⟩ := sc_relation_source_l hZF hω hX hm theory ψ
+  obtain_dep ⟨S, hS, _, ss⟩ := sc_relation_source_l hZF hω hX hm theory ψ
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
@@ -223,25 +223,25 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
   have iso : Wc_iso_d C S B g := by
     refine ⟨hB, fn0_of_function_l (ZF.modelsKP hZF) hg, ?_, ?_, ?_⟩
     · intro x hx
-      obtain ⟨a, ha, hax⟩ := onto x hx
-      obtain ⟨E, hE, haE⟩ := hqf.2.1 a ha
+      obtain_dep ⟨a, ha, hax⟩ := onto x hx
+      obtain_dep ⟨E, hE, haE⟩ := hqf.2.1 a ha
       exact ⟨E, hE, (gs E x).mpr ⟨hE, (sat E x).mpr ⟨a, ha, haE, hax⟩⟩⟩
     · intro E _ H _ x _ he' hh'
-      obtain ⟨_, a, _, haE, hax⟩ := (gspec E x).mp he'
-      obtain ⟨_, b, _, hbH, hbx⟩ := (gspec H x).mp hh'
+      obtain_dep ⟨_, a, _, haE, hax⟩ := (gspec E x).mp he'
+      obtain_dep ⟨_, b, _, hbH, hbx⟩ := (gspec H x).mp hh'
       exact (kernel a b E H x x haE hbH hax hbx).mpr rfl
     · intro E hE H hH x _ y _ he' hh'
-      obtain ⟨_, a, ha, haE, hax⟩ := (gspec E x).mp he'
-      obtain ⟨_, b, hb, hbH, hby⟩ := (gspec H y).mp hh'
+      obtain_dep ⟨_, a, ha, haE, hax⟩ := (gspec E x).mp he'
+      obtain_dep ⟨_, b, hb, hbH, hby⟩ := (gspec H y).mp hh'
       rw [ss E H, sat' E H]
       refine ⟨?_, fun hxy => ⟨hE, hH, a, ha, b, hb, haE, hbH, (member a b x y hax hby).mpr hxy⟩⟩
       rintro ⟨_, _, a', ha', b', hb', ha'E, hb'H, edge⟩
-      obtain ⟨x', _, ha'x⟩ := he.2.1 a' ha'
-      obtain ⟨y', _, hb'y⟩ := he.2.1 b' hb'
+      obtain_dep ⟨x', _, ha'x⟩ := he.2.1 a' ha'
+      obtain_dep ⟨y', _, hb'y⟩ := he.2.1 b' hb'
       exact (kernel a' a E E x' x ha'E haE ha'x hax).mp rfl ▸
         (kernel b' b H H y' y hb'H hbH hb'y hby).mp rfl ▸ (member a' b' x' y' ha'x hb'y).mp edge
   have small' := sc_small_image_l hZF hω hX hm theory hA hC hq small hqf qonto
-  obtain ⟨B', g', hB', hg', iso'⟩ := collapse.collapse_l I (ZF.modelsKP hZF) hX hm hC hS small' (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
+  obtain_dep ⟨B', g', hB', hg', iso'⟩ := collapse.collapse_l I (ZF.modelsKP hZF) hX hm hC hS small' (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
   have eB := iso'.unique_l hZF iso
   have eg := iso'.graph_unique_l hZF iso
   subst B' g'
@@ -251,19 +251,19 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have comp a x : χ.denote ξ a x ↔ ∃ E, M.mem E C ∧ Rd_entry_d a E q ∧ Rd_entry_d E x g := by
     simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain ⟨f, hf, fn, fs⟩ := sc_uniform_source_l hZF hω hX hm theory χ
+  obtain_dep ⟨f, hf, fn, fs⟩ := sc_uniform_source_l hZF hω hX hm theory χ
     (by
       simp only [schema_read, χ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ
     (Fin.cases hg' (Fin.cases hq (fun _ => hC))) hA hB' (fun a ha => by
-      obtain ⟨E, hE, haE⟩ := hqf.2.1 a ha
-      obtain ⟨x, hx, hEx⟩ := hg.2.2 E hE
+      obtain_dep ⟨E, hE, haE⟩ := hqf.2.1 a ha
+      obtain_dep ⟨x, hx, hEx⟩ := hg.2.2 E hE
       exact ⟨x, hx, (comp a x).mpr ⟨E, hE, haE, hEx⟩⟩)
   have eq := fn.ext_l hZF.1 he (fun a ha => by
-    obtain ⟨x, _, hax⟩ := fn.2.1 a ha
-    obtain ⟨E, _, haE, hEx⟩ := (comp a x).mp (fs a x hax)
-    obtain ⟨_, b, _, hbE, hbx⟩ := (gspec E x).mp hEx
-    obtain ⟨y, _, hay⟩ := he.2.1 a ha
+    obtain_dep ⟨x, _, hax⟩ := fn.2.1 a ha
+    obtain_dep ⟨E, _, haE, hEx⟩ := (comp a x).mp (fs a x hax)
+    obtain_dep ⟨_, b, _, hbE, hbx⟩ := (gspec E x).mp hEx
+    obtain_dep ⟨y, _, hay⟩ := he.2.1 a ha
     exact ⟨x, hax, ((kernel b a E E x y hbE haE hbx hay).mp rfl).symm ▸ hay⟩)
   exact ⟨hB', eq ▸ hf⟩
 

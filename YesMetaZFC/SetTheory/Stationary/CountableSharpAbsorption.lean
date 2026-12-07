@@ -10,8 +10,8 @@ namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel Internal Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 section
 variable (Z₀ : M.Models ZF)
@@ -36,19 +36,19 @@ theorem cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
     {Y F T x : M.Domain} (iy : Rd_entry_d y.val Y π) (is : Rd_entry_d s.val F π) (it : Rd_entry_d t.val T π)
     (fx : Fn0_d ω ω x) (p : Tp_projection_d I ω ω (j y).val (j s).val (j t).val x) :
     Tp_projection_d I ω ω Y F T x := by
-  obtain ⟨_,_,_,_,_,M₂,_,P₂,A₂,_,a₂,S₂,_,_,_,_,_,tr₂,cone₂,hA,vA,ma₂,_,lift,_,_,factor⟩ := limit.2
+  obtain_dep ⟨_,_,_,_,_,M₂,_,P₂,A₂,_,a₂,S₂,_,_,_,_,_,tr₂,cone₂,hA,vA,ma₂,_,lift,_,_,factor⟩ := limit.2
   have bo := (cone.domain o).mpr ⟨f,leg⟩
-  obtain ⟨g,hg⟩ := (cone₂.domain o).mp bo
-  obtain ⟨_,_,c₀,R₀,l,src₀,cut,ml⟩ := lift g hg
+  obtain_dep ⟨g,hg⟩ := (cone₂.domain o).mp bo
+  obtain_dep ⟨_,_,c₀,R₀,l,src₀,cut,ml⟩ := lift g hg
   obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 src₀ dst
-  obtain ⟨k,mk,comm⟩ := factor a N V P f g cone leg hg
+  obtain_dep ⟨k,mk,comm⟩ := factor a N V P f g cone leg hg
   have tW := v_transitive_l I rank
   have tA := vA.transitive_l tr₂ hA
   let C := cert.native_l I Z hw
   let CW := map.native_models_l Z hw src.1 dst.1 C
   let CN := root.native_models_l Z hw src.1 mdl.1 C
-  obtain ⟨u,eu,ru⟩ := map.project_l I Z hw src.1 dst.1
-  obtain ⟨v,ev,rv⟩ := ml.project_l I Z hw dst.1 ma₂.1
+  obtain_dep ⟨u,eu,ru⟩ := map.project_l I Z hw src.1 dst.1
+  obtain_dep ⟨v,ev,rv⟩ := ml.project_l I Z hw dst.1 ma₂.1
   -- 两条根腿把同一个原参数送到共同秩段中的同一个对象。
   have sq t : Rd_entry_d (j t).val (v (u t)).val k :=
     comm t.val (j t).val (u t).val (v (u t)).val (read t) (ru t) ((cut.2 _ _).mp (rv (u t))).2
@@ -58,7 +58,7 @@ theorem cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
   -- 极限秩层容纳 ω 上的全部二元关系，故可在地面根图上使用旧实数的投影绝对性。
   have fn := fn0_function_l (ZF.modelsKP Z) fx
   have xW := v_relation_mem_l I rank lim (eqW ▸ (u w).property) (F := x) (fun p hp => by
-    obtain ⟨i,n,c⟩ := fn.1.1 p hp
+    obtain_dep ⟨i,n,c⟩ := fn.1.1 p hp
     have e : Rd_entry_d i n x := ⟨p,c,hp⟩
     exact ⟨i,fn.input_mem_of_pairMember e,n,fn.output_mem_of_pairMember e,c⟩)
   let x₀ : {t // M.mem t W} := ⟨x,xW⟩
@@ -74,7 +74,7 @@ theorem cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
   simpa only [ey,es,et] using back
 
 /-- 投影证据只包含实际同步枝及其标记所选的完备塔。 -/
-def Cr_sync_thread_d (Z₀ : M.Models ZF) (ω o Y F D x A₀ F₀ M₀ U₀ : M.Domain)
+noncomputable def Cr_sync_thread_d (Z₀ : M.Models ZF) (ω o Y F D x A₀ F₀ M₀ U₀ : M.Domain)
     (μ : Td_mark_context_m M) : Prop :=
   ∃ w h k, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z₀)) w ω Y ∧ Branch_d F D w ∧
     Td_sync_columns_d Z₀ ω μ.Y w x h k ∧ Td_thread_complete_d Z₀ ω o μ.Y A₀ F₀ h M₀ U₀
@@ -94,21 +94,21 @@ theorem cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν H�
     (classify : ∀ h, Td_thread_complete_d Z ω o μ.Y A₀ F₁ h M₀ U₀ → ¬ M.mem h B₀)
     (fx : Fn0_d ω ω x) (path : Cr_sync_thread_d Z ω o Y₀ F₀ D x A₀ F₁ M₀ U₀ μ) :
     Tp_projection_d I ω ω Y F U x := by
-  obtain ⟨w₀,h₀,k,fw,path,cols,threads⟩ := path
+  obtain_dep ⟨w₀,h₀,k,fw,path,cols,threads⟩ := path
   have mark := cols.mark_branch_l Z (pool.time ▸ pool.tree) hw ((sync.branch_iff_l Z hw fw).mp path)
-  obtain ⟨f,B,L,H,Q',G',tree,_,trace,hist,first,cut⟩ := pool.marked_run_l Z CM work empty cols.mark mark
-  obtain ⟨K,J,tests⟩ := sync.tests_l Z CM tables hw pool objects
+  obtain_dep ⟨f,B,L,H,Q',G',tree,_,trace,hist,first,cut⟩ := pool.marked_run_l Z CM work empty cols.mark mark
+  obtain_dep ⟨K,J,tests⟩ := sync.tests_l Z CM tables hw pool objects
     (show Td_sync_path_d Z ω Y₀ F₀ D (L 0) (L 1) (L 2) (L 3) B x h₀ f μ from ⟨w₀,k,fw,path,cols,trace⟩)
   have good : It_wf_branch_d Z ω ω (L 0) Q' G' B :=
     Classical.byContradiction (fun no => classify h₀ threads ((bad.bad cols.mark mark trace cut hist.diagram).mpr no))
   have limit := hist.branch_limit_l Z tree empty first good
-  obtain ⟨a,N,R₀,P,_,_,_,_,_,_,_,_,_,mdl,nt,cone,_⟩ := limit.2
-  obtain ⟨n,_,nw⟩ := hw.1.1
-  obtain ⟨b,bb,_⟩ := limit.1.1.cofinal n nw
+  obtain_dep ⟨a,N,R₀,P,_,_,_,_,_,_,_,_,_,mdl,nt,cone,_⟩ := limit.2
+  obtain_dep ⟨n,_,nw⟩ := hw.1.1
+  obtain_dep ⟨b,bb,_⟩ := limit.1.1.cofinal n nw
   have ob := limit.1.1.down o b (tree.diagram.order.root_l Z empty b (limit.1.1.subset b bb)) bb
-  obtain ⟨e,leg⟩ := (cone.domain o).mp ob
+  obtain_dep ⟨e,leg⟩ := (cone.domain o).mp ob
   have root := cone.elementary o e d X E leg (tree.root o empty) src.1
-  obtain ⟨j,elem,read⟩ := root.project_l I Z hw src.1 mdl.1
+  obtain_dep ⟨j,elem,read⟩ := root.project_l I Z hw src.1 mdl.1
   have cn := (cert.map_l Z hw mdl.1 root).native_l I Z hw
   have eq : (j w).val = ω := root.1.1.1.2 ω _ ω (wval ▸ read w)
     (root.omega_l I Z hw tr nt src mdl (wval ▸ w.property))
@@ -146,7 +146,7 @@ theorem ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
   let native := ZFC.models_zf_l (cert.native_l I Z hw)
   have CN' := (cert.map_l Z hw r.target.1 r.map).native_l I Z hw
-  obtain ⟨j,elem,read⟩ := r.map.project_l I Z hw src.1 r.target.1
+  obtain_dep ⟨j,elem,read⟩ := r.map.project_l I Z hw src.1 r.target.1
   let ξ : Env N 8 := ⟨fun i => [p.P,p.U,ω,J,Y,F,T,S].get i,fun _ => ω⟩
   let ρ : Env N' 8 := ⟨fun i => [r.w 3,r.w 4,r.w 0,j J,j Y,j F,j T,j S].get i,fun _ => r.w 0⟩
   have edges : ∀ i, Rd_entry_d (ξ.bound i).val (ρ.bound i).val r.j :=
@@ -156,14 +156,14 @@ theorem ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω
   have cl : ψ.FreeClosed := cr_absorb_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
   have sat := (cr_absorb_sat_l native ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr
     ⟨pair,cover⟩
-  obtain ⟨pair',cover'⟩ := (cr_absorb_sat_l r.native ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  obtain_dep ⟨pair',cover'⟩ := (cr_absorb_sat_l r.native ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7)).mp ((smap_source_l I Z hw src.1 r.target.1 r.map ψ cl ξ ρ edges).mp sat)
-  obtain ⟨H',_,g,ZE,W,e,_,_,_,ei,ef,base,u,ux⟩ :=
+  obtain_dep ⟨H',_,g,ZE,W,e,_,_,_,ei,ef,base,u,ux⟩ :=
     real.collapse_l Z hw src native s inh small inf (fn0_function_l (ZF.modelsKP Z) fx).1.1
   let E := extension_l N' r.native (r.w 3) (r.w 4) (r.w 3) (fun q => M.mem q.val H')
-  obtain ⟨O,_⟩ := r.dense_data_l Z hw src native s
-  obtain ⟨q,hq⟩ := g.inhabited
-  obtain ⟨k,kc,kf,ki⟩ := check_map_l O r.native g hq
+  obtain_dep ⟨O,_⟩ := r.dense_data_l Z hw src native s
+  obtain_dep ⟨q,hq⟩ := g.inhabited
+  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O r.native g hq
   have ground a := (gval_check_map_l O r.native g hq k kc a (k a)).mpr rfl
   have same a : e (k a) = a.val := base a (k a) (ground a)
   have w : e (k (r.w 0)) = Ω := (same _).trans r.omega
@@ -193,7 +193,7 @@ private theorem cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U U' 
     (h : ∀ p q, N.mem p B → N.mem q B → (Entry_d N p q U ↔ Entry_d N p q U'))
     (c : Cr_force_cover_d B U w Y F T S) : Cr_force_cover_d B U' w Y F T S := by
   intro b hb ne
-  obtain ⟨τ,names,force⟩ := c b hb ne
+  obtain_dep ⟨τ,names,force⟩ := c b hb ne
   have name i := check_name_l N (check_range_l N ZN) hb (names i)
   let ξ : Env N 5 := ⟨τ,fun _ => b⟩
   let ρ : Env N 5 := ⟨τ,fun _ => τ 0⟩
@@ -208,7 +208,7 @@ private theorem cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U U' 
   exact ⟨τ,names,(forces_env_l ZN.1 cr_tree_total_m cr_tree_total_m_freeClosed ρ ξ (fun _ => rfl) b).mp force₂⟩
 
 /-- 同时保留正负投影、集中完备塔以及原运行的吸收数据。 -/
-def Cr_absorption_real_d {N : Structure.{u}} (native : N.Models ZF) (a : Fin 10 → N.Domain)
+noncomputable def Cr_absorption_real_d {N : Structure.{u}} (native : N.Models ZF) (a : Fin 10 → N.Domain)
     (v : N.Domain → M.Domain)
     {p : Ag_forcing_d native (a 0) (a 8) (a 9) (a 0)} (s : Ag_system_d native p)
     (Ω z d X W i α Y F T S C h σ Y₀ F₀ T₁ S₁ H₂ Y₂ F₂ T₂ S₂ U_t : M.Domain)
@@ -305,17 +305,17 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
             Tree_d F₂ T₂ ∧ Tree_d F₂ S₂ ∧
             Td_tag_measure_pool_d Z Ω z μ.Y H₀ U₁ H₂ μ.T J₁ Uₑ K_t G_t U_t ∧
           Cr_absorption_real_d CM native a Subtype.val s Ω z d X W i α Y F T S C h σ Y₀ F₀ T₁ S₁ H₂ Y₂ F₂ T₂ S₂ U_t μ := by
-  obtain ⟨disj,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,hwN,wκ,κδ,woodin,space,order,pair,
+  obtain_dep ⟨disj,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,hwN,wκ,κδ,woodin,space,order,pair,
     words,pos,neg,cover,_,_,B,V,h,bs,ord,_,sub,gen⟩ := ready
   let N := smdl_structure_l I (R := E) src.1.2.1
   let native := ZFC.models_zf_l (cert.native_l I Z hw)
   let J := kp_pair_l (ZF.modelsKP native)
   have wd := woodin
-  obtain ⟨w,K,hw₀,above,_,strong,rank,_⟩ := wd
+  obtain_dep ⟨w,K,hw₀,above,_,strong,rank,_⟩ := wd
   have same : w = a 0 := native.1.eq_of_same_members _ _ (fun i => ⟨hw₀.2 _ hwN.1 i,hwN.2 _ hw₀.1 i⟩)
   have wδ : N.mem (a 0) (a 9) := same ▸ above
   have letters := ZF.v_ordinal_mem_l J native rank wδ
-  obtain ⟨o,_,ow⟩ := hwN.1.1
+  obtain_dep ⟨o,_,ow⟩ := hwN.1.1
   have subκ := strong.1.1.transitive.memberSubset κδ
   have inf : N.IsInfiniteCardinal J (a 0) (a 9) :=
     ⟨strong.1,ZF.exists_inclusionInjection native J (strong.1.1.transitive.memberSubset wδ)⟩
@@ -325,10 +325,10 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
     have h := tr P₀.val P₀.property x hx
     exact ⟨h,(src.2 x P₀.val).mpr ⟨h,P₀.property,hx⟩⟩
   have pc : Pc_count_d I Ω X E (a 9).val := by
-    obtain ⟨k,ki⟩ := count
-    obtain ⟨l,li⟩ := ZF.exists_inclusionInjection Z I (tr P₀.val P₀.property)
+    obtain_dep ⟨k,ki⟩ := count
+    obtain_dep ⟨l,li⟩ := ZF.exists_inclusionInjection Z I (tr P₀.val P₀.property)
     exact pc_count_l Z src.1.2.1 (a 9) P₀ power members (ZF.exists_compositionInjection Z I li ki)
-  obtain ⟨p,s,_,_,_,_,_,_,_,_,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,_,plays⟩ :=
+  obtain_dep ⟨p,s,_,_,_,_,_,_,_,_,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,_,plays⟩ :=
     ag_strategy_l CM hw cert src tr hwN woodin rank letters ⟨o,ow⟩ κδ pc
   have κord := image_ordinal_l Subtype.val (fun _ _ e => Subtype.ext e) (smem_full_l I src tr) native.1
     (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP Z)) (strong.1.1.mem κδ)
@@ -346,24 +346,24 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
   have cv : Cr_force_cover_d p.P p.U (a 0) (a 4) (a 5) (a 6) (a 7) :=
     cr_cover_order_l native (fun q r _ _ => ord₁ q r) (bg.symm ▸ cover)
   have subH : M.MemberSubset h p.Q.val := sm.symm ▸ sub
-  obtain ⟨q₀,n₁,H₀,Y₀,F₀,T₁,S₁,tables₀,tables₁,sync₀,sync₁⟩ :=
+  obtain_dep ⟨q₀,n₁,H₀,Y₀,F₀,T₁,S₁,tables₀,tables₁,sync₀,sync₁⟩ :=
     (td_finite_tables_l Z hw (pool.history.countable count).1).trees_l Z (o := z) (A := (a 4).val)
       (ν := ν) hw μ (a 6).val (a 7).val
-  obtain ⟨P',τ,η,W₀,z₀,t₀,L₀,budget,work⟩ :=
+  obtain_dep ⟨P',τ,η,W₀,z₀,t₀,L₀,budget,work⟩ :=
     pool.rank_work_l Z CM hw src.1 dst map rW lim
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
-  obtain ⟨Bad,bad⟩ := td_bad_mark_set_l Z hw (pool.time ▸ pool.tree) lf
-  obtain ⟨A',F',Θ,descent⟩ := bad.descents_l Z CM pool hw work empty budget.regular budget.omega budget.rank
+  obtain_dep ⟨Bad,bad⟩ := td_bad_mark_set_l Z hw (pool.time ▸ pool.tree) lf
+  obtain_dep ⟨A',F',Θ,descent⟩ := bad.descents_l Z CM pool hw work empty budget.regular budget.omega budget.rank
   obtain ⟨e₀,numberBad⟩ := bad.real_codes_l Z hw (pool.countable count) budget.power
   obtain ⟨r₀,continuum⟩ := budget.cardinal.2.symm Z I
   have smallBad := ZF.exists_compositionInjection Z I numberBad continuum.1
-  obtain ⟨β₀,βη,rootBound⟩ := descent.root_bound_l Z CM bad pool hw work empty
+  obtain_dep ⟨β₀,βη,rootBound⟩ := descent.root_bound_l Z CM bad pool hw work empty
     budget.regular budget.omega budget.rank budget.continuum_lt smallBad
-  obtain ⟨S₀,A₀,J₀,seeds⟩ := descent.seed_table_l Z CM bad pool work empty numberBad
-  obtain ⟨U₁,H₁,letters⟩ := seeds.support_l Z hw numberBad budget.rank
+  obtain_dep ⟨S₀,A₀,J₀,seeds⟩ := descent.seed_table_l Z CM bad pool work empty numberBad
+  obtain_dep ⟨U₁,H₁,letters⟩ := seeds.support_l Z hw numberBad budget.rank
     budget.regular.isLimitOrdinal budget.omega budget.power βη
   obtain ⟨χ,succ⟩ := ZF.exists_hartogsNumber Z I τ
-  obtain ⟨J₁,Uₑ,U₂,measures,measuresκ⟩ := seeds.measure_pool_l Z CM letters descent bad pool work hw count empty numberBad
+  obtain_dep ⟨J₁,Uₑ,U₂,measures,measuresκ⟩ := seeds.measure_pool_l Z CM letters descent bad pool work hw count empty numberBad
     budget.power budget.cardinal succ budget.closed βη budget.rank budget.regular.isLimitOrdinal budget.omega rootBound
     κD κγ (images 8) oκ
   have reject h₀ (threads : Td_thread_complete_d Z Ω z μ.Y U₁ H₁ h₀ J₁ Uₑ) : ¬ M.mem h₀ Bad :=
@@ -371,15 +371,15 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
   have classify h₀ (fh : M.IsSetFunctionFromTo I h₀ Ω μ.Y) (path : Branch_d μ.B μ.T h₀) :
       Td_thread_complete_d Z Ω z μ.Y U₁ H₁ h₀ J₁ Uₑ ↔ ¬ M.mem h₀ Bad := by
     refine ⟨reject h₀,fun clean => ?_⟩
-    obtain ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := pool.marked_run_l Z CM work empty fh path
+    obtain_dep ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := pool.marked_run_l Z CM work empty fh path
     have good : It_wf_branch_d Z Ω Ω (U 0) Q' G' B :=
       Classical.byContradiction (fun no => clean ((bad.bad fh path trace cut hist.diagram).mpr no))
     exact seeds.thread_complete_l Z CM letters descent bad pool work empty numberBad budget succ βη rootBound
       measures tree hist root cut fh.1 trace good
   have mark₀ : Td_mark_tree_d Z Ω μ.F μ.L μ.Y μ.B μ.T := pool.time ▸ pool.tree
-  obtain ⟨C_f,G_f,fiber⟩ := seeds.fiber_table_l Z letters mark₀ hw empty measures CM
-  obtain ⟨P_f,pair_f⟩ := ZF.exists_cartesianProduct Z I Y₀ U₁
-  obtain ⟨F_f,words_f⟩ := ZF.fseq_space_exists_l I Z hw P_f
+  obtain_dep ⟨C_f,G_f,fiber⟩ := seeds.fiber_table_l Z letters mark₀ hw empty measures CM
+  obtain_dep ⟨P_f,pair_f⟩ := ZF.exists_cartesianProduct Z I Y₀ U₁
+  obtain_dep ⟨F_f,words_f⟩ := ZF.fseq_space_exists_l I Z hw P_f
   obtain ⟨T_f,product₀⟩ := sync₀.fiber_product_l Z fiber seeds letters mark₀ hw numberBad pair_f words_f classify
   obtain ⟨S_f,product₁⟩ := sync₁.fiber_product_l Z fiber seeds letters mark₀ hw numberBad pair_f words_f classify
   obtain ⟨H₂,pH⟩ := ZF.exists_cartesianProduct Z I H₀ U₁
@@ -387,14 +387,14 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
   have countH : M.CardinalLessOrEqual I H₀ Ω :=
     ZF.countable_product_l I Z hw ⟨ξ,marks⟩ ⟨iω,idω.1⟩ sync₀.aux
   obtain ⟨j₀,jf⟩ := ZF.countable_fseq_l I Z hw ⟨ξ,marks⟩ mark₀.words
-  obtain ⟨e,ef⟩ := ZF.exists_inclusionInjection Z I mark₀.tree.1
-  obtain ⟨K_t,G_t,U_t,tags⟩ := td_tag_measure_pool_l Z CM hw
+  obtain_dep ⟨e,ef⟩ := ZF.exists_inclusionInjection Z I mark₀.tree.1
+  obtain_dep ⟨K_t,G_t,U_t,tags⟩ := td_tag_measure_pool_l Z CM hw
     (ZF.exists_compositionInjection Z I ef jf) countH pH fiber measures
   obtain ⟨Y₂,pY⟩ := ZF.exists_cartesianProduct Z I Ω H₂
   obtain ⟨F₂,w₂⟩ := ZF.fseq_space_exists_l I Z hw Y₂
-  obtain ⟨j,bj,graph⟩ := ZF.exists_associatedCartesianProduct_l Z I sync₀.alphabet pair_f pH pY
-  obtain ⟨T₂,pt,pull₀⟩ := td_fiber_tree_image_l Z words_f w₂ product₀.tree bj
-  obtain ⟨S₂,nt,pull₁⟩ := td_fiber_tree_image_l Z words_f w₂ product₁.tree bj
+  obtain_dep ⟨j,bj,graph⟩ := ZF.exists_associatedCartesianProduct_l Z I sync₀.alphabet pair_f pH pY
+  obtain_dep ⟨T₂,pt,pull₀⟩ := td_fiber_tree_image_l Z words_f w₂ product₀.tree bj
+  obtain_dep ⟨S₂,nt,pull₁⟩ := td_fiber_tree_image_l Z words_f w₂ product₁.tree bj
   have row u v (uv : Rd_entry_d u v j) := ((graph u v).mp uv).2
   have equiv₀ (x : M.Domain) : Tp_projection_d I Ω Ω Y₂ F₂ T₂ x ↔
       Cr_sync_thread_d Z Ω z Y₀ F₀ T₁ x U₁ H₁ J₁ Uₑ μ :=
@@ -405,9 +405,9 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
   have each : Cr_absorption_real_d CM native a Subtype.val s Ω z d X W i α Y F T S C h σ Y₀ F₀ T₁ S₁ H₂ Y₂ F₂ T₂ S₂ U_t μ := by
     intro x fx
     have f' : Fn0_d Ω (a 0).val x := weq.symm ▸ fx
-    obtain ⟨f,_,trace,follows,good,_⟩ := plays h x subH smallG f'
-    obtain ⟨ρ,γ,rk,lower,ordγ,T₀,Q,G,E₀,tree,own,copy,bound,hist,branches⟩ := good
-    obtain ⟨f₀,R₀,U₀,ff,run,union,eqT,eqQ,eqG,eqE⟩ := hist.origin
+    obtain_dep ⟨f,_,trace,follows,good,_⟩ := plays h x subH smallG f'
+    obtain_dep ⟨ρ,γ,rk,lower,ordγ,T₀,Q,G,E₀,tree,own,copy,bound,hist,branches⟩ := good
+    obtain_dep ⟨f₀,R₀,U₀,ff,run,union,eqT,eqQ,eqG,eqE⟩ := hist.origin
     subst T₀
     subst Q
     subst G
@@ -427,8 +427,8 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
             ∀ C Q' G', Ic_branch_limit_d Z Ω T₀ Q G C Q' G' z W i α b →
               (proj (a 6) ↔ Tp_projection_d I Ω Ω Y F T x) ∧
               (proj (a 7) ↔ Tp_projection_d I Ω Ω Y F S x) := by
-      obtain ⟨r,g,real⟩ := branches b wb
-      obtain ⟨j,elem,read,signed⟩ := ag_signed_cover_l CM hw src cert s ⟨a 0,wκ⟩
+      obtain_dep ⟨r,g,real⟩ := branches b wb
+      obtain_dep ⟨j,elem,read,signed⟩ := ag_signed_cover_l CM hw src cert s ⟨a 0,wκ⟩
         (ZF.exists_inclusionInjection native J subκ) inf pair cv real fx
       have read_sync (t : N.Domain) (ht : Tree_d (a 5) t) {q : Td_sync_tables_m M} {D : M.Domain}
           (tables : Td_sync_tables_d Z Ω z (a 4).val t.val C ν q) (sync : Td_sync_tree_d Z Ω μ q H₀ Y₀ F₀ D) :
@@ -447,15 +447,15 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
           tree.diagram number (pool.history.cover_l Z tree hist.finite)
         constructor
         · intro proj
-          obtain ⟨K,J,code⟩ := codes.mp (proj.prefix_tests_l Z CM tree empty wb.1 r.cone r.target
+          obtain_dep ⟨K,J,code⟩ := codes.mp (proj.prefix_tests_l Z CM tree empty wb.1 r.cone r.target
             r.transitive r.leg (read (a 4)) (read t) fs)
           exact sync.path_of_run_l Z tables hw pool number ff run union wb.1
             (fn0_function_l (ZF.modelsKP Z) fx) code
         · rintro ⟨h₀,path⟩
-          obtain ⟨K,J,test⟩ := sync.tests_l Z CM tables hw pool number path
+          obtain_dep ⟨K,J,test⟩ := sync.tests_l Z CM tables hw pool number path
           exact test.projection_l Z tree empty wb.1 r.cone r.target r.transitive r.leg
             (read (a 4)) (read t) fs tt fx
-      refine ⟨r,g,real,j,elem,read,signed,read_sync (a 6) pos tables₀ sync₀,read_sync (a 7) neg tables₁ sync₁,?_⟩
+      refine_pack ⟨r,g,real,j,elem,read,signed,read_sync (a 6) pos tables₀ sync₀,read_sync (a 7) neg tables₁ sync₁,?_⟩
       intro C Q' G' limit
       have hp := cr_copy_sign_l CM hw src tr cert dst rW lim map limit r.target r.transitive r.cone r.leg r.map
         elem read ⟨hwN,pair,words,pos⟩ weq (images 4) (images 5) (images 6) fx
@@ -464,24 +464,24 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
       exact ⟨⟨hp,fun p => signed.resolve_right (fun n => disj x p (hn n))⟩,
         ⟨hn,fun n => signed.resolve_left (fun p => disj x (hp p) n)⟩⟩
     -- 先从固定的共用表取原运行的复制，再在这个复制上选良基枝。
-    obtain ⟨C₀,Q',G',copied,root,marked⟩ := pool.work_run_l Z CM work ff run union
-    obtain ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := copied.rank_analysis_l Z CM tree root union.levels empty budget
+    obtain_dep ⟨C₀,Q',G',copied,root,marked⟩ := pool.work_run_l Z CM work ff run union
+    obtain_dep ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := copied.rank_analysis_l Z CM tree root union.levels empty budget
     have factor := limit b good
-    obtain ⟨_,_,_,_,_,_,_,p₀,p₁,ground⟩ := absorb b factor.1
+    obtain_dep ⟨_,_,_,_,_,_,_,p₀,p₁,ground⟩ := absorb b factor.1
     obtain ⟨e₀,e₁⟩ := ground C₀ Q' G' factor
     have restore {D : M.Domain} {q : Td_sync_tables_m M} (t : Td_sync_tree_d Z Ω μ q H₀ Y₀ F₀ D)
         (p : ∃ h₀, Td_sync_path_d Z Ω Y₀ F₀ D T₀ Q G E₀ b x h₀ f₀ μ) :
         Cr_sync_thread_d Z Ω z Y₀ F₀ D x U₁ H₁ J₁ Uₑ μ := by
       obtain ⟨h₀,path⟩ := p
       have row := path
-      obtain ⟨w,k,fw,branch,cols,trace⟩ := row
+      obtain_dep ⟨w,k,fw,branch,cols,trace⟩ := row
       have mark := cols.mark_branch_l Z (pool.time ▸ pool.tree) hw ((t.branch_iff_l Z hw fw).mp branch)
       have valid := ((pool.time ▸ pool.tree).branch_iff_l Z hw cols.mark).mp mark
       have cut := marked valid (fun n v => pool.input_cut_l Z cols.mark trace)
-      exact ⟨w,h₀,k,fw,branch,cols,
+      exact_pack ⟨w,h₀,k,fw,branch,cols,
         seeds.thread_complete_l Z CM letters descent bad pool work empty numberBad budget succ βη rootBound
           measures tree copied root cut cols.mark.1 trace good⟩
-    refine ⟨⟨?_,?_,?_,?_⟩,f,by simpa only [weq] using trace,follows,ρ,γ,f₀,T₀,Q,G,E₀,rk,lower,ordγ,tree,own,copy,bound,hist,
+    refine_pack ⟨⟨?_,?_,?_,?_⟩,f,by simpa only [weq] using trace,follows,ρ,γ,f₀,T₀,Q,G,E₀,rk,lower,ordγ,tree,own,copy,bound,hist,
       absorb,?_⟩
     · refine Iff.trans ?_ (equiv₀ x).symm
       refine ⟨fun hx => restore sync₀ (p₀.mp (e₀.mpr hx)),?_⟩
@@ -496,15 +496,15 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
     · exact product₁.represent_l Z CM sync₁ mark₀ hw empty fiber measures tags pair_f pH pY words_f w₂
         letters.words bj graph pull₁ fx
     · intro D
-      obtain ⟨_,W',z',_,C,Q',G',hD,_,_,_,_,_,root,analysis⟩ :=
+      obtain_dep ⟨_,W',z',_,C,Q',G',hD,_,_,_,_,_,root,analysis⟩ :=
         It_copyable_d.rank_copy_l (D := D) CM tree copy src.1 dst map rW lim empty
-      obtain ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := analysis
+      obtain_dep ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := analysis
       have factor := limit b good
-      exact ⟨W',z',C,Q',G',b,hD,root,good,factor,absorb b factor.1⟩
+      exact_pack ⟨W',z',C,Q',G',b,hD,root,good,factor,absorb b factor.1⟩
   have output : Cr_absorb_measured_d CM Ω Y F T S P' τ χ κ H₂ Y₂ F₂ T₂ S₂ U_t :=
     ⟨budget.power,budget.cardinal,succ,pY,w₂,pt,nt,tags.countable,fun U hU => tags.members_l Z measures hU,
       fun U hU => tags.members_l Z measuresκ hU,fun x fx => (each x fx).1⟩
-  exact ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,output,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,p,s,h,z,σ,C,V₀,ν,μ,ξ,q₀,n₁,
+  exact_pack ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,output,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,p,s,h,z,σ,C,V₀,ν,μ,ξ,q₀,n₁,
     H₀,Y₀,F₀,T₁,S₁,η,W₀,z₀,t₀,L₀,Bad,A',F',Θ,β₀,e₀,S₀,A₀,J₀,U₁,H₁,J₁,Uₑ,U₂,empty,subH,smallG,strategy,pool,number,marks,
     tables₀,tables₁,sync₀,sync₁,budget,work,bad,descent,βη,rootBound,numberBad,seeds,letters,succ,measures,classify,
     C_f,G_f,P_f,F_f,T_f,S_f,j,K_t,G_t,fiber,pair_f,words_f,product₀,product₁,pH,pY,w₂,bj,graph,pull₀,pull₁,

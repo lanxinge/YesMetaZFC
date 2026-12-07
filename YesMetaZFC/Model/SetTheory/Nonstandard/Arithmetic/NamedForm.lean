@@ -11,33 +11,33 @@ local notation "Kℒ" => HSignature (HSignature ℒ)
 local notation "s₀" => _root_.YesMetaZFC.SetTheory.SetSort.set
 
 /-- 左侧是算术模型的原名字，右侧是后来加入的见证名字。 -/
-def key_m : (Kℒ).FuncSymbol → Nat ⊕ Nat
+noncomputable def key_m : (Kℒ).FuncSymbol → Nat ⊕ Nat
   | .base (.witness _ i) => .inl i
   | .witness _ i => .inr i
   | .base (.base f) => nomatch f
 
-def value_l (C : Structure.{0,0,0,u} Kℒ) : Nat ⊕ Nat → C.Carrier s₀
+noncomputable def value_l (C : Structure.{0,0,0,u} Kℒ) : Nat ⊕ Nat → C.Carrier s₀
   | .inl i => C.funcInterp (.base (.witness s₀ i)) .nil
   | .inr i => C.funcInterp (.witness s₀ i) .nil
 
-private def key_var_m {Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀) :
+private noncomputable def key_var_m {Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀) :
     (f : (Kℒ).FuncSymbol) → Variable Δ ((Kℒ).funcCodomain f)
   | .base (.witness s i) => match s with | .set => k (.inl i)
   | .witness s i => match s with | .set => k (.inr i)
   | .base (.base f) => nomatch f
 
-private def term_m {Γ Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀)
+private noncomputable def term_m {Γ Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀)
     {s : (ℒ).SortSymbol} : Term Kℒ Γ [] s → Term ℒ Γ Δ s
   | .bvar v => .bvar v
   | .fvar v => nomatch v
   | .app f _ => .fvar (key_var_m k f)
 
-private def term_keys_m {Γ : SortContext ℒ} {s : (ℒ).SortSymbol} : Term Kℒ Γ [] s → List (Nat ⊕ Nat)
+private noncomputable def term_keys_m {Γ : SortContext ℒ} {s : (ℒ).SortSymbol} : Term Kℒ Γ [] s → List (Nat ⊕ Nat)
   | .bvar _ => []
   | .fvar v => nomatch v
   | .app f _ => [key_m f]
 
-def open_m {Γ Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀) :
+noncomputable def open_m {Γ Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀) :
     Formula Kℒ Γ [] → Formula ℒ Γ Δ
   | .falsum => .falsum
   | .truth => .truth
@@ -52,14 +52,14 @@ def open_m {Γ Δ : SortContext ℒ} (k : Nat ⊕ Nat → Variable Δ s₀) :
   | .forallE s φ => .forallE s (open_m k φ)
   | .existsE s φ => .existsE s (open_m k φ)
 
-def keys_m {Γ : SortContext ℒ} : Formula Kℒ Γ [] → List (Nat ⊕ Nat)
+noncomputable def keys_m {Γ : SortContext ℒ} : Formula Kℒ Γ [] → List (Nat ⊕ Nat)
   | .falsum | .truth => []
   | .rel .membership (.cons a (.cons b .nil)) => term_keys_m a ++ term_keys_m b
   | .equal a b => term_keys_m a ++ term_keys_m b
   | .neg φ | .forallE _ φ | .existsE _ φ => keys_m φ
   | .conj φ ψ | .disj φ ψ | .imp φ ψ | .iff φ ψ => keys_m φ ++ keys_m ψ
 
-private def env_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
+private noncomputable def env_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
     (ρ : Env (henkinReduct (henkinReduct C)) Γ Δ) : Env C Γ [] :=
   ⟨ρ.boundVal, Assignment.empty⟩
 

@@ -8,15 +8,15 @@ namespace YesMetaZFC.Logic.Arithmetic.Beta
 open FirstOrder
 set_option autoImplicit false
 
-def modulus_m {Γ Δ : SortContext signature_m} (c i : Term signature_m Γ Δ .num) :
+noncomputable def modulus_m {Γ Δ : SortContext signature_m} (c i : Term signature_m Γ Δ .num) :
     Term signature_m Γ Δ .num := succ_m (mul_m (succ_m i) c)
 
-def graph_m {Γ Δ : SortContext signature_m} (b c i a : Term signature_m Γ Δ .num) :
+noncomputable def graph_m {Γ Δ : SortContext signature_m} (b c i a : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num
   (Division.graph_m (b.weakenBound sort_m.num) ((modulus_m c i).weakenBound sort_m.num)
     (.bvar .here) (a.weakenBound sort_m.num))
 
-def domain_m {Γ Δ : SortContext signature_m} (b c i : Term signature_m Γ Δ .num) :
+noncomputable def domain_m {Γ Δ : SortContext signature_m} (b c i : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num
   (graph_m (b.weakenBound sort_m.num) (c.weakenBound sort_m.num)
     (i.weakenBound sort_m.num) (.bvar .here))

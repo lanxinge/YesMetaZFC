@@ -11,16 +11,16 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-def boundedAt (universal : Bool) (body : SetFormula [.set] free) (limit : SetOpenTerm free) : SetOpenFormula free :=
+noncomputable def boundedAt (universal : Bool) (body : SetFormula [.set] free) (limit : SetOpenTerm free) : SetOpenFormula free :=
   if universal then ObjectBoundedReflection.allAt body limit else ObjectBoundedReflection.existsAt body limit
 
-def boundedBody (universal : Bool) (body : SetOpenFormula (.set :: free)) : SetOpenFormula (.set :: free) :=
+noncomputable def boundedBody (universal : Bool) (body : SetOpenFormula (.set :: free)) : SetOpenFormula (.set :: free) :=
   boundedAt universal (body.abstractFreeTop.weakenFree SetSort.set) (.fvar .here)
 
-def boundedResult (universal : Bool) (body : SetOpenFormula (.set :: free)) (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
+noncomputable def boundedResult (universal : Bool) (body : SetOpenFormula (.set :: free)) (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
   boundedAt universal (body.abstractFreeTop.weakenFree SetSort.set) (limit.weakenFree SetSort.set)
 
-def boundedEquality (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
+noncomputable def boundedEquality (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
   limit.weakenFree SetSort.set ≐ₘ .fvar .here
 
 theorem boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal : Bool)
@@ -69,13 +69,13 @@ theorem bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
     {limit : SetOpenTerm free} (hl : TermEvaluates env values limit) :
     FormulaReflects env values (boundedAt universal body.abstractFreeTop limit) := by
-  obtain ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
+  obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
   have he := numeralValues_prepend hv hl.1 hn hg
   have hBound : FormulaReflects (env.pushFree (limit.eval env)) (ObjectCodeInstantiation.prepend named values) (boundedBody universal body) := by
     cases universal with
     | true => exact bounded_forall_reflection h𝒩 env values hv body hBody hl.1 hn hg
     | false => exact bounded_exists_reflection h𝒩 env values hv body hBody hl.1 hn hg
-  obtain ⟨positive, ht, hp⟩ := reflection_choice hBound
+  obtain_dep ⟨positive, ht, hp⟩ := reflection_choice hBound
   have hEq : formula 𝒩 (ObjectCodeInstantiation.prepend named values) (boundedEquality limit) =
       termEqualityCode 𝒩 values limit named := by
     change node 𝒩 3 [ObjectCodeInstantiation.term _ _ (limit.weakenFree SetSort.set), named] = _

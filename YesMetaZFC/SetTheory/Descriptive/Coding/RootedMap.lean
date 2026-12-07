@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def rc_slot_m (k : Nat) {n : Nat} (S a : Term n) : Formula 1 n :=
+private noncomputable def rc_slot_m (k : Nat) {n : Nat} (S a : Term n) : Formula 1 n :=
   .existsE (.conj (num_m k .newest) (rd_entry0_m .newest a.weaken S.weaken))
 
 @[simp] private theorem rc_slot_closed_l (k : Nat) {n : Nat} (S a : Term n)
@@ -64,7 +64,7 @@ set_predicate Rc_map_code_d / rc_map_code_m (ω n o c d e E D b y) in M using z.
 end
 
 variable (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 private theorem rc_six_iff_l {n o c d e b S T j : M.Domain} (hn : Num_d 6 n) :
     Rc_six_d n o c d e b S T j ↔ Fn0_d n T S ∧ ∃ s : Fin 6 → M.Domain,
@@ -82,20 +82,20 @@ private theorem rc_six_iff_l {n o c d e b S T j : M.Domain} (hn : Num_d 6 n) :
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S :=
       Fin.cases j₀ (Fin.cases w₀ (Fin.cases p₀ (Fin.cases v₀ (Fin.cases t₀ (Fin.cases b₀ (fun i => Fin.elim0 i)))))) i
     have actual i k (ik : Num_d i.val k) : Rd_entry_d k (s i) S := by
-      obtain ⟨l,il,edge⟩ := slot i
+      obtain_dep ⟨l,il,edge⟩ := slot i
       exact num_unique_l z.1 il ik ▸ edge
     have f := fn0_function_l kp fn
-    refine ⟨fn,s,rfl,sh,f.1.1,fun k x => ⟨?_,?_⟩⟩
+    refine_pack ⟨fn,s,rfl,sh,f.1.1,fun k x => ⟨?_,?_⟩⟩
     · intro h
-      obtain ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (f.input_mem_of_pairMember h)
+      obtain_dep ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (f.input_mem_of_pairMember h)
       exact ⟨i,ik,f.1.2 k _ x (actual i k ik) h⟩
     · rintro ⟨i,ik,rfl⟩
       exact actual i k ik
   · rintro ⟨fn,s,rfl,sh,ss⟩
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S := by
-      obtain ⟨k,ik⟩ := num_exists_l kp i.val
+      obtain_dep ⟨k,ik⟩ := num_exists_l kp i.val
       exact ⟨k,ik,(ss.entries k _).mpr ⟨i,ik,rfl⟩⟩
-    refine ⟨fn,s 1,s 2,s 3,s 4,slot 0,slot 1,slot 2,slot 3,slot 4,sh.real ▸ slot 5,?_,?_,?_,?_,?_⟩
+    refine_pack ⟨fn,s 1,s 2,s 3,s 4,slot 0,slot 1,slot 2,slot 3,slot 4,sh.real ▸ slot 5,?_,?_,?_,?_,?_⟩
     all_goals intro x
     · exact (sh.row 0 x).trans (or_congr_right ⟨fun h => (Option.some.inj h).symm,fun h => congrArg some h.symm⟩)
     · exact (sh.row 1 x).trans (or_congr_right ⟨fun h => (Option.some.inj h).symm,fun h => congrArg some h.symm⟩)
@@ -109,14 +109,14 @@ theorem rc_map_code_iff_l {ω n o c d e E D b y : M.Domain} (hn : Num_d 6 n) :
     Rc_map_code_d z ω n o c d e E D b y ↔ ∃ j, Rc_task_code_d I ω o c d e E D b y j := by
   constructor
   · rintro ⟨S,F,T,R,j,six,lab,iso,rr,rel,bits,read⟩
-    obtain ⟨_,s,hj,sh,ss⟩ := (rc_six_iff_l z hn).mp six
+    obtain_dep ⟨_,s,hj,sh,ss⟩ := (rc_six_iff_l z hn).mp six
     exact ⟨j,⟨s,S,F,T,R,hj,sh,ss,lab,iso,⟨rr,rel⟩,bits⟩,read⟩
   · rintro ⟨j,⟨s,S,F,T,R,hj,sh,ss,lab,iso,rel,bits⟩,read⟩
     have inside (i : Fin 6) : M.mem (s i) T := by
-      obtain ⟨k,ik⟩ := num_exists_l (ZF.modelsKP z) i.val
+      obtain_dep ⟨k,ik⟩ := num_exists_l (ZF.modelsKP z) i.val
       exact (iso.function.bound_l ((lab k _).mpr (.inr ((ss.entries k _).mpr ⟨i,ik,rfl⟩)))).2
     have fn := fn0_of_function_l (ZF.modelsKP z) (ss.function_l I (ZF.modelsKP z) hn inside)
-    exact ⟨S,F,T,R,j,(rc_six_iff_l z hn).mpr ⟨fn,s,hj,sh,ss⟩,lab,iso,rel.1,rel.2,bits,read⟩
+    exact_pack ⟨S,F,T,R,j,(rc_six_iff_l z hn).mpr ⟨fn,s,hj,sh,ss⟩,lab,iso,rel.1,rel.2,bits,read⟩
 
 /-- 共用固定编号的根编码在整个原 Baire 空间上是实际函数，且保持同长前缀。 -/
 theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B) (r : V_d I ω V)
@@ -130,7 +130,7 @@ theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B)
   let kp := ZF.modelsKP z
   let hw := space.1
   have lim : M.IsLimitOrdinal ω := ⟨hw.isOrdinal kp,⟨o,ow⟩,fun a aw => by
-    obtain ⟨t,ht,tw⟩ := hw.1.2 a aw
+    obtain_dep ⟨t,ht,tw⟩ := hw.1.2 a aw
     exact ⟨t,tw,ht.predecessor_mem⟩⟩
   have oV := ZF.v_ordinal_mem_l I z r ow
   have single {s v : M.Domain} (sv : M.IsSingletonOf s v) (vV : M.mem v V) : M.mem s V :=
@@ -152,22 +152,22 @@ theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B)
     have f' := fn0_function_l kp by₁.read.1.1
     refine Structure.IsSetRelation.eq_of_pairMember_iff z.1 f.1.1 f'.1.1 fun i v => ?_
     have use (iw : M.mem i ω) : Rd_entry_d i v y ↔ Rd_entry_d i v y' := by
-      obtain ⟨h,ih,hw⟩ := space.1.1.2 i iw
+      obtain_dep ⟨h,ih,hw⟩ := space.1.1.2 i iw
       exact by₀.prefix_l z space.1 r hw oV cV dV eV ix (base bB) (base bB) by₁
         (fun _ _ _ => Iff.rfl) i ih.predecessor_mem v
     exact ⟨fun h => (use (f.input_mem_of_pairMember h)).mp h,fun h => (use (f'.input_mem_of_pairMember h)).mpr h⟩
-  obtain ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)
+  obtain_dep ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)
     (fun b bB => by
-      obtain ⟨_,j,y,_,_,code⟩ := rc_task_code_l z hw r ow empty cV hd he ix (base bB)
+      obtain_dep ⟨_,j,y,_,_,code⟩ := rc_task_code_l z hw r ow empty cV hd he ix (base bB)
       exact ⟨y,(sat b y).mpr ⟨j,code⟩⟩)
     (fun b bB y y' h h' => unique b y y' bB h h')
     (fun b y _ h => by
-      obtain ⟨_,code⟩ := (sat b y).mp h
+      obtain_dep ⟨_,code⟩ := (sat b y).mp h
       exact (space.2 y).mpr (fn0_function_l kp code.read.1.1))
   have read b y := (graph b y).trans (and_congr_right fun _ => sat b y)
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
-  obtain ⟨u,_,p⟩ := (read b y).mp h
-  obtain ⟨v,_,q⟩ := (read b' y').mp h'
+  obtain_dep ⟨u,_,p⟩ := (read b y).mp h
+  obtain_dep ⟨v,_,q⟩ := (read b' y').mp h'
   exact p.prefix_l z hw r sw oV cV dV eV ix (base u) (base v) q agree
 
 end YesMetaZFC.SetTheory.Descriptive

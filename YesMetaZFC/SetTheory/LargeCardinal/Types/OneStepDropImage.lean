@@ -16,7 +16,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀ r χ : M.Domain}
     {σ : Fin 7 → M.Domain} {q : Ee_queries_d M}
@@ -31,21 +31,21 @@ theorem Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀ r 
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d D D' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω n U' D' ∧
       Ts_subtype_d ω n κ' τ m U' w b σ z u' := by
-  obtain ⟨ℓ, X, K, R, L, F, C, V, Q, v, _, hℓ, hτℓ, _, hX, source, hLδ, hκL, hℓL,
+  obtain_dep ⟨ℓ, X, K, R, L, F, C, V, Q, v, _, hℓ, hτℓ, _, hX, source, hLδ, hκL, hℓL,
     hχL, loc, inacc, strength, _, _, _, stretch, subtype⟩ := step χ hχ
-  obtain ⟨c, d, Y, S, j, u', mx, my, ultra, huu, cut⟩ := stretch
+  obtain_dep ⟨c, d, Y, S, j, u', mx, my, ultra, huu, cut⟩ := stretch
   have hj := ultra.elementary_l hZF mx.1 my.1
   have hY := ultra.transitive_l hZF my.1
   have theory := source.theory.map_l I hZF hω mx.1 my.1 hj
   have hκδ := hδ.1.transitive L hLδ κ hκL
   have hUX := tt_constants_rank_l hZF hX hδ hκδ language.rank language.constants
   have hDX := language.pool.rank_mem_l (ZF.modelsKP hZF) hω hX hδ source.omega_mem prog.finite hUX
-  obtain ⟨κ', _, hκj⟩ := hj.1.1.2.2 κ source.cardinal_mem
-  obtain ⟨U', _, hU⟩ := hj.1.1.2.2 U hUX
-  obtain ⟨D', _, hD⟩ := hj.1.1.2.2 D hDX
+  obtain_dep ⟨κ', _, hκj⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  obtain_dep ⟨U', _, hU⟩ := hj.1.1.2.2 U hUX
+  obtain_dep ⟨D', _, hD⟩ := hj.1.1.2.2 D hDX
   have κlimit := (hj.limit_l hZF hω source.transitive hY mx my hκj).mp language.limit
   have hκU := (hj.member_l I hZF hω mx my hκj hU).mp ((language.constants κ).mpr (Or.inr rfl))
-  obtain ⟨P, hP, power⟩ := sc_v_power_l (ZF.modelsKP hZF) hδ hX K source.finite.mem_l
+  obtain_dep ⟨P, hP, power⟩ := sc_v_power_l (ZF.modelsKP hZF) hδ hX K source.finite.mem_l
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
     (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP power)
   have ord := loc.ordinals_l (ZF.modelsKP hZF) source.transitive source.code
@@ -54,15 +54,15 @@ theorem Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀ r 
   have critical := ultra.critical_l hZF source family source (fun _ _ _ _ _ _ => Iff.rfl) loc hκL mx my hκj
   have hτL := ord.2.transitive ℓ hℓL τ hτℓ
   have sub : Ts_subtype_d ω n ℓ τ m V w b σ z u' := by
-    obtain ⟨ht, nm, q₀, code, hq⟩ := subtype
+    obtain_dep ⟨ht, nm, q₀, code, hq⟩ := subtype
     exact ⟨ht, nm, q₀, code, ((cut q₀).mp hq).2⟩
   have nat k (hk : M.mem k ω) := (tt_constants_finite_l hZF hω hk language.limit language.rank language.constants).2
   have hwU := (tt_constants_finite_l hZF hω prog.finite language.limit language.rank language.constants).1
   have image := hj.subtype_rebound_l hZF hω hX hδ source.omega_mem hY mx my theory prog hUX hU hD huu
     hA model type hwU nat hℓ κlimit hτ (bound τ hτL) hκU hmm sub
-  obtain ⟨N, E, N', E', _, _, _, _, _, names, seq, product⟩ :=
+  obtain_dep ⟨N, E, N', E', _, _, _, _, _, names, seq, product⟩ :=
     hj.type_full_l hZF hω hX hδ source.omega_mem hY mx my theory prog.finite hUX hU hD type.pool
-  exact ⟨X, K, R, L, F, c, d, Y, S, j, κ', U', D', u', hX, source, hLδ, hκL, hτL, hχL,
+  exact_pack ⟨X, K, R, L, F, c, d, Y, S, j, κ', U', D', u', hX, source, hLδ, hκL, hτL, hχL,
     loc, inacc, strength, mx, my, ultra, critical, bound, κlimit, hU, hD, huu, ⟨N', E', names, seq, product⟩, image⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -104,8 +104,8 @@ theorem tc_image_sat_l (hKP : M.Models KP) {s} (ρ : Env M s)
 -- 原二十八个输入保持位置，末项新增当前模型内的实际历史界 χ。
 section
 variable (hZFC₀ : M.Models ZFC)
-local notation "hZF₀" => ZFC.models_zf_l hZFC₀
-local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+local_alias "hZF₀" => ZFC.models_zf_l hZFC₀
+local_alias "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
 set_predicate Tc_seed_fields_d / tc_seed_fields_m (p:29) in M using hZFC₀, hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
   ⟪Formula.satisfies_isOmega_iff(p[0]) ∧
@@ -117,11 +117,11 @@ set_predicate Tc_seed_fields_d / tc_seed_fields_m (p:29) in M using hZFC₀, hZF
 
 end
 
-def tc_seed0_m : Formula 1 29 := tc_seed_fields_m Term.bound
+noncomputable def tc_seed0_m : Formula 1 29 := tc_seed_fields_m Term.bound
 
 section
 variable (hZF₀ : M.Models ZF)
-local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+local_alias "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
 set_predicate Tc_result_fields_d / tc_result_fields_m (p:29) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
   ⟪Tc_image_d(p[0] ,p[1] ,p[2] ,p[3] ,p[5] ,p[6] ,p[7] ,p[8] ,p[9] ,p[13] ,p[14] ,p[16] ,p[28] ,consₛ(p[21] ,consₛ(p[22] ,consₛ(p[23] ,consₛ(p[24] ,consₛ(p[25] ,consₛ(p[26] ,constₛ(1,p[27])))))))) ∧
@@ -129,14 +129,14 @@ set_predicate Tc_result_fields_d / tc_result_fields_m (p:29) in M using hZF₀, 
 
 end
 
-def tc_result0_m : Formula 1 29 := tc_result_fields_m Term.bound
+noncomputable def tc_result0_m : Formula 1 29 := tc_result_fields_m Term.bound
 
 @[simp] theorem tc_seed0_closed_l : tc_seed0_m.FreeClosed :=
   tc_seed_fields_m_freeClosed _ (fun _ => rfl)
 @[simp] theorem tc_result0_closed_l : tc_result0_m.FreeClosed :=
   tc_result_fields_m_freeClosed _ (fun _ => rfl)
 
-def tc_transfer_m : Formula 1 0 := Formula.forallClosure 29 (.imp tc_seed0_m tc_result0_m)
+noncomputable def tc_transfer_m : Formula 1 0 := Formula.forallClosure 29 (.imp tc_seed0_m tc_result0_m)
 
 theorem tc_transfer_closed_l : tc_transfer_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tc_seed0_closed_l, tc_result0_closed_l⟩
@@ -152,11 +152,11 @@ theorem tc_transfer_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     tc_result_fields_sat_l hZF, Tc_seed_fields_d, Tc_result_fields_d, Tc_image_d]
   rintro ⟨hω, prog, language, hτ, hτδ, rank, constants, elastic, exceeds, hχ⟩
   have step := ee_one_step_l hZFC hω prog language hτ hτδ rank constants elastic exceeds
-  obtain ⟨_, _, η, A, c₀, R₀, r, hA, model, type, _, _, _, _, witness⟩ := exceeds
-  obtain ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hA
+  obtain_dep ⟨_, _, η, A, c₀, R₀, r, hA, model, type, _, _, _, _, witness⟩ := exceeds
+  obtain_dep ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hA
     ((language.inaccessible c₀ A R₀ r (p 2) (p 7) model type).mp elastic.2.1)
-  obtain ⟨_, _, _, _, _, _, _, _, _, realized, _⟩ := witness
-  obtain ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', hX, source, hL, hk, ht,
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, realized, _⟩ := witness
+  obtain_dep ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', hX, source, hL, hk, ht,
     hχL, loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu, pool, subtype⟩ :=
     step.image_l hZF hω regular.isLimitOrdinal prog language hA model type hτ realized.finite hχ
   exact ⟨⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u',
@@ -174,7 +174,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ee_one_step_d.dcp_image_l
     {ω κ δ q n m u v τ w b a z B U D P η A c₀ R₀ r χ : M.Domain}
@@ -193,10 +193,10 @@ theorem Ee_one_step_d.dcp_image_l
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d D D' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω q U' D' ∧
       Td_dcp_d I q n D' u' v' ∧ Ts_subtype_d ω q κ' τ m U' w b σ z v' := by
-  obtain ⟨r₀,v₀,_,drop₀,pretype⟩ := type.dcp_l hZF hw succ language.pool
+  obtain_dep ⟨r₀,v₀,_,drop₀,pretype⟩ := type.dcp_l hZF hw succ language.pool
   have eq := drop₀.unique_l I hZF.1 drop
   subst v₀
-  obtain ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',v',hX,source,hLδ,hκL,hτL,hχL,
+  obtain_dep ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',v',hX,source,hLδ,hκL,hτL,hχL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hD,hv,pool,subtype⟩ :=
     step.image_l hZF hw hδ prog language rank model pretype hτ hm hχ
   have hj := ultra.elementary_l hZF mx.1 my.1
@@ -205,12 +205,12 @@ theorem Ee_one_step_d.dcp_image_l
   have hUX := hj.1.1.input_mem_of_pairMember hU
   have hPX := type.pool.rank_mem_l (ZF.modelsKP hZF) hw hX hδ source.omega_mem type.finite hUX
   have huX := v_subset_mem_l I hX hPX (fun x hx => ((type.truth x).mp hx).1)
-  obtain ⟨u',_,hu⟩ := hj.1.1.2.2 u huX
+  obtain_dep ⟨u',_,hu⟩ := hj.1.1.2.2 u huX
   have fixed := hj.natural_l hZF hw source.transitive yt mx my source.omega_mem
   have drop' := (hj.type_dcp_l hZF hw source.transitive yt mx my
     (source.algebra_l (ZF.modelsKP hZF)).pair (theory.algebra_l _ (ZF.modelsKP hZF) yt my).pair
     (fixed q prog.finite) (fixed n type.finite) hD hu hv).mp drop
-  exact ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',u',v',hX,source,hLδ,hκL,hτL,hχL,
+  exact_pack ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',u',v',hX,source,hLδ,hκL,hτL,hχL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hD,hu,pool,drop',subtype⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

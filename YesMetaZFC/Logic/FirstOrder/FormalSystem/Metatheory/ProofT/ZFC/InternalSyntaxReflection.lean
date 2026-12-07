@@ -18,7 +18,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def SyntaxAt (𝒩 : Structure.{0,0,0,x} signature) (input : 𝒩.Carrier .set) : Prop :=
+noncomputable def SyntaxAt (𝒩 : Structure.{0,0,0,x} signature) (input : 𝒩.Carrier .set) : Prop :=
   ∀ row : Row (𝒩.Carrier .set), Natural 𝒩 row → row.input = input →
     Witness (ObjectHorn.step ObjectFormulaSyntax.rules) (Value 𝒩 row) →
       HornProv 𝒩 ObjectFormulaSyntax.rules (Value 𝒩 row)
@@ -94,15 +94,15 @@ theorem syntax_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input : 𝒩.Carrier .set}
     (hLower : ∀ previous, mem 𝒩 previous input → SyntaxAt 𝒩 previous) : SyntaxAt 𝒩 input := by
   intro row hr he hg
-  obtain ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
+  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
     rule_cases h𝒩 ObjectFormulaSyntax.rules (value_natural h𝒩 hr) hg
-  obtain ⟨head, hHeadNat, hValue, hChildren⟩ := rule_ranked h𝒩 rule hRule values hv
+  obtain_dep ⟨head, hHeadNat, hValue, hChildren⟩ := rule_ranked h𝒩 rule hRule values hv
   have hRank := (rank_unique h𝒩 hHeadNat hr (hValue.trans hHead.symm)).trans he
   rw [hHead]
   apply horn_rule_values h𝒩 ObjectFormulaSyntax.rules rule hRule
     (ObjectSyntaxReflection.head_variables rule hRule) values hv hGuards
   intro premise hp
-  obtain ⟨child, hc, hChild, hLess⟩ := hChildren premise hp
+  obtain_dep ⟨child, hc, hChild, hLess⟩ := hChildren premise hp
   rw [hRank] at hLess
   rw [← hChild]
   exact hLower child.input hLess child hc rfl (hChild.symm ▸ hPremises premise hp)
@@ -127,8 +127,8 @@ theorem syntax_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectFormulaSyntax.rules) root) :
     HornProv 𝒩 ObjectFormulaSyntax.rules root := by
-  obtain ⟨rule, hRule, values, hv, hHead, _, _⟩ := rule_cases h𝒩 ObjectFormulaSyntax.rules hr hg
-  obtain ⟨head, hn, he, _⟩ := rule_ranked h𝒩 rule hRule values hv
+  obtain_dep ⟨rule, hRule, values, hv, hHead, _, _⟩ := rule_cases h𝒩 ObjectFormulaSyntax.rules hr hg
+  obtain_dep ⟨head, hn, he, _⟩ := rule_ranked h𝒩 rule hRule values hv
   have hRoot : root = Value 𝒩 head := hHead.trans he.symm
   rw [hRoot] at hg ⊢
   exact syntax_at_positive h𝒩 (input_natural hn) head hn rfl hg

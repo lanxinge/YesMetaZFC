@@ -22,7 +22,7 @@ set_predicate Rp_coord_d / rp_coord_m (p x y) in M using hE :=
 theorem rp_coord_delta_l {n} (i : Bool) (p x y : Term n) : (rp_coord_m i p x y).IsDelta0 := by
   cases i <;> exact kpair0_delta_l ..
 
-def Rp_proj_d (i : Bool) (p x : M.Domain) : Prop :=
+noncomputable def Rp_proj_d (i : Bool) (p x : M.Domain) : Prop :=
   (∃ y, Rp_coord_d i p x y) ∨ (¬ Ri_valid_d p ∧ ∀ z, ¬ M.mem z x)
 variable (hE : Extensional M) (i : Bool) in
 set_predicate Rp_proj_bounds_d / rp_proj_m (p x) in M using hE satisfies rp_proj_read_l :=
@@ -42,10 +42,10 @@ theorem rp_proj_sat_l (hE : Extensional M) {n} (ρ : Env M n) (i : Bool) (p x : 
       cases i
       · exact (kpair_union_l M h y).mpr (Or.inr rfl)
       · exact (kpair_union_l M h y).mpr (Or.inl rfl)
-    obtain ⟨s, hs, hy⟩ := hy
+    obtain_dep ⟨s, hs, hy⟩ := hy
     exact ⟨s, hs, y, hy, h⟩
 
-def rp_proj_s (i : Bool) : Delta0BinarySchema 0 where
+noncomputable def rp_proj_s (i : Bool) : Delta0BinarySchema 0 where
   code := closedₛ[by simp -implicitDefEqProofs] rp_proj_m i (.bound 1) .newest
   delta0 := deltaₛ rp_proj_delta_l ..
 theorem rp_proj_schema_l (hE : Extensional M) (ρ : Env M 0) (i : Bool) (p x : M.Domain) :
@@ -56,7 +56,7 @@ theorem rp_proj_schema_l (hE : Extensional M) (ρ : Env M 0) (i : Bool) (p x : M
 theorem rp_proj_total_l (hKP : M.Models KP) (i : Bool) (p : M.Domain) : ∃ x, Rp_proj_d i p x := by
   classical
   by_cases hp : Ri_valid_d p
-  · obtain ⟨a, b, hp⟩ := hp
+  · obtain_dep ⟨a, b, hp⟩ := hp
     cases i
     · exact ⟨a, Or.inl ⟨b, hp⟩⟩
     · exact ⟨b, Or.inl ⟨a, hp⟩⟩

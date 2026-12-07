@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ n D f f' : M.Domain}
     (maps : Ea_maps_d ω κ X π σ) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
@@ -22,15 +22,15 @@ theorem Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' �
     (hff : Rd_entry_d f f' π) : Rd_entry_d f f' σ := by
   have sub : Ea_subset_d ω κ X N := by
     intro n D A hn hd bound hA
-    obtain ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hA
+    obtain_dep ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hA
     exact hσ.1.1.input_mem_of_pairMember (maps n D A A' hn hd hA bound hAA)
   have hfN := sub.function_l hZF source owner hnω space hfX fn
-  obtain ⟨f'', _, hff''⟩ := hσ.1.1.2.2 f hfN
-  obtain ⟨m, E, A, hmω, _, hE, hAX, bound, read⟩ := ep_function_code_l hZF source hnω space hfX fn
-  obtain ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hAX
+  obtain_dep ⟨f'', _, hff''⟩ := hσ.1.1.2.2 f hfN
+  obtain_dep ⟨m, E, A, hmω, _, hE, hAX, bound, read⟩ := ep_function_code_l hZF source hnω space hfX fn
+  obtain_dep ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hAX
   have hAσ := maps m E A A' hmω hE hAX bound hAA
   have hDX := source.space_mem_l hZF hnω space
-  obtain ⟨D', _, hDD⟩ := hπ.1.1.2.2 D hDX
+  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D hDX
   have hDσ := maps n D D D' hnω space hDX (fun _ h => h) hDD
   have nπ := hπ.natural_l hZF source.omega source.transitive hY hm hn source.omega_mem n hnω
   have nσ := hσ.natural_l hZF source.omega owner.transitive hN' h₀ h₁ owner.omega_mem n hnω
@@ -57,7 +57,7 @@ theorem Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' �
   have fn' := (hπ.function_l hZF source.omega source.transitive hY hm hn hDD hκπ hff).mp fn
   have fn'' := (hσ.function_l hZF source.omega owner.transitive hN' h₀ h₁ hDσ hκσ hff'').mp fn
   have eq : f' = f'' := fn'.ext_l hZF.1 fn'' (fun t ht => by
-    obtain ⟨x, hx, htx⟩ := fn'.2.1 t ht
+    obtain_dep ⟨x, hx, htx⟩ := fn'.2.1 t ht
     exact ⟨x, htx, (decode' t ht x hx).mpr ((decode t ht x hx).mp htx)⟩)
   exact eq.symm ▸ hff''
 
@@ -73,18 +73,18 @@ theorem Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b 
     (hff : Rd_entry_d f f' π) : Rd_entry_d f f' σ := by
   have sub : Ea_subset_d ω κ X N := by
     intro n D A hn hd bound hA
-    obtain ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hA
+    obtain_dep ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hA
     exact hσ.1.1.input_mem_of_pairMember (maps n D A A' hn hd hA bound hAA)
   have hfN := sub.set_function_l hZF source owner hnω hmω hd he hfX fn bound
-  obtain ⟨f'', _, hff''⟩ := hσ.1.1.2.2 f hfN
-  obtain ⟨l, q, r, H, A, hl, hq, hr, hH, hAX, hs, read⟩ :=
+  obtain_dep ⟨f'', _, hff''⟩ := hσ.1.1.2.2 f hfN
+  obtain_dep ⟨l, q, r, H, A, hl, hq, hr, hH, hAX, hs, read⟩ :=
     ep_set_function_code_l hZF source hnω hmω hd he hfX fn bound
-  obtain ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hAX
+  obtain_dep ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hAX
   have hAσ := maps l H A A' hl hH hAX hs hAA
   have hDX := source.space_mem_l hZF hnω hd
   have hEX := source.space_mem_l hZF hmω he
-  obtain ⟨D', _, hDD⟩ := hπ.1.1.2.2 D hDX
-  obtain ⟨E', _, hEE⟩ := hπ.1.1.2.2 E hEX
+  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D hDX
+  obtain_dep ⟨E', _, hEE⟩ := hπ.1.1.2.2 E hEX
   have hDσ := maps n D D D' hnω hd hDX (fun _ h => h) hDD
   have hEσ := maps m E E E' hmω he hEX (fun _ h => h) hEE
   have natπ := hπ.natural_l hZF source.omega source.transitive hY hm hn source.omega_mem
@@ -131,10 +131,10 @@ theorem Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b 
   have fn'' := (hσ.sfun_l hZF source.omega owner.transitive hN' h₀ h₁ hDσ hff''
     (owner.function_l hZF hfN fnN)).function_l hN'
   have eq : f' = f'' := fn'.ext_l hZF.1 fn'' (fun t ht => by
-    obtain ⟨B, hB, htB⟩ := fn'.2.1 t ht
-    obtain ⟨C, hC, htC⟩ := fn''.2.1 t ht
-    obtain ⟨bB, dB⟩ := decode B hB t ht htB
-    obtain ⟨bC, dC⟩ := decode' C hC t ht htC
+    obtain_dep ⟨B, hB, htB⟩ := fn'.2.1 t ht
+    obtain_dep ⟨C, hC, htC⟩ := fn''.2.1 t ht
+    obtain_dep ⟨bB, dB⟩ := decode B hB t ht htB
+    obtain_dep ⟨bC, dC⟩ := decode' C hC t ht htC
     have eq := hZF.1.eq_of_same_members B C fun x =>
       ⟨fun hx => (dC x (bB x hx)).mpr ((dB x (bB x hx)).mp hx),
         fun hx => (dB x (bC x hx)).mpr ((dC x (bC x hx)).mp hx)⟩

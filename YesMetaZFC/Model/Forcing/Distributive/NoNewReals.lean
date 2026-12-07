@@ -36,16 +36,16 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
   have hφ n p : φ.denote ρ n p ↔ Dec_check_d M B R z b t n p :=
     readₛ dec_check_sat_l M hZF.1 ((ρ.push n).push p) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   have hd n (_ : M.mem n ω) p (_ : M.mem p B) (_ : p ≠ z) : Dense_d M B R z (φ.denote ρ n) p := by
-    obtain ⟨s, hs, _, _⟩ := zf_check_l M hZF hbB n
+    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF hbB n
     intro q hq
     by_cases h : ∃ r, Below_d M B R z r q ∧ Mem_force_d M B R z r s t
-    · obtain ⟨r, hr, hm⟩ := h
+    · obtain_dep ⟨r, hr, hm⟩ := h
       exact ⟨r, hr, (hφ n r).mpr ⟨s, hs, Or.inl hm⟩⟩
     · exact ⟨q, below_refl_l O hq.1 hq.2.1, (hφ n q).mpr
         ⟨s, hs, Or.inr (fun r hr hm => h ⟨r, hr, hm⟩)⟩⟩
   have hl n (_ : M.mem n ω) : Lower_d M B R z (φ.denote ρ n) := by
     intro p q hp hq h
-    obtain ⟨s, hs, hm⟩ := (hφ n p).mp h
+    obtain_dep ⟨s, hs, hm⟩ := (hφ n p).mp h
     exact (hφ n q).mpr ⟨s, hs, hm.elim
       (fun hm => Or.inl ((regular_mem_l O s t).1 p q hp hq hm))
       (fun hm => Or.inr (neg_lower_l O _ p q hp hq hm))⟩
@@ -57,9 +57,9 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
       Formula.satisfies_mem_iff, dec_check_sat_l M hZF.1]
     rfl
   obtain ⟨p₀, hp₀⟩ := hU.inhabited
-  obtain ⟨p, hp, hdec⟩ := generic_pick_l hZF hU ⟨6, ψ, ρ.push ω, hψ⟩ hp₀ (by
+  obtain_dep ⟨p, hp, hdec⟩ := generic_pick_l hZF hU ⟨6, ψ, ρ.push ω, hψ⟩ hp₀ (by
     intro q hq
-    obtain ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
+    obtain_dep ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
     exact ⟨r, hr, fun n hn => (hφ n r).mp (hd n hn)⟩)
   let χ : UnarySchema 6 := {
     code := closedₛ .existsE (.conj (check_m (.bound 4) (.bound 1) .newest)
@@ -70,21 +70,21 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
     simp only [schema_read, χ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       check_sat_l M hZF.1, mem_force_sat_l M hZF.1]
     rfl
-  obtain ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a
+  obtain_dep ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a
   obtain ⟨y, hsy⟩ := name_value_l (R := R) (z := z) (U := U) hsn
   have heq : y = x := by
     apply (extension_ext_l O hZF hU).eq_of_same_members
     intro v
     constructor
     · intro hvy
-      obtain ⟨n, r, hna, hnr, hrv⟩ := (check_val_mem_l O hZF hU hsa hsy hb).mp hvy
-      obtain ⟨_, r', hnr', hm⟩ := (ha n).mp hna
+      obtain_dep ⟨n, r, hna, hnr, hrv⟩ := (check_val_mem_l O hZF hU hsa hsy hb).mp hvy
+      obtain_dep ⟨_, r', hnr', hm⟩ := (ha n).mp hna
       have hr := check_unique_l M hZF.1 (check_ind_l M hZF) b n r' r hnr' hnr
       subst r'
       exact (qval_mem_forcing_l O hZF hU hrv ht).mp ⟨p, hp, hm⟩
     · intro hvx
-      obtain ⟨n, r, hnω, hnr, hrv⟩ := (check_val_mem_l O hZF hU hw hv hb).mp (hx v hvx)
-      obtain ⟨r', hnr', hm⟩ := hdec n hnω
+      obtain_dep ⟨n, r, hnω, hnr, hrv⟩ := (check_val_mem_l O hZF hU hw hv hb).mp (hx v hvx)
+      obtain_dep ⟨r', hnr', hm⟩ := hdec n hnω
       have hr := check_unique_l M hZF.1 (check_ind_l M hZF) b n r' r hnr' hnr
       subst r'
       rcases hm with hm | hm

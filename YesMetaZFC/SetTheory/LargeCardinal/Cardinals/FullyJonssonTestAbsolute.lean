@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Internal InnerModel Stationary
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem fj_fseq_space_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V) (power : M.IsPowerSetOf P V)
@@ -24,7 +24,7 @@ theorem fj_fseq_space_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
   have into x (hx : M.mem x V) : M.mem x P := (power x).mpr (vt x hx)
   have number n (hn : M.mem n ω) : M.mem n P := into n (vt ω omegaV n hn)
   have finite {n s} (hn : M.mem n ω) (fn : M.IsSetFunctionFromTo I s n (xt.eval ρ).val) : M.mem s P := by
-    obtain ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn
+    obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn
       (fn.mono_target_l I ((power (xt.eval ρ).val).mp (xt.eval ρ).property))
     exact into s hsV
   simp only [fseq_space_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
@@ -37,7 +37,7 @@ theorem fj_fseq_space_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
   · intro h s
     constructor
     · intro hs
-      obtain ⟨n, hn, fn⟩ := (h ⟨s, trans _ (st.eval ρ).property s hs⟩).mp hs
+      obtain_dep ⟨n, hn, fn⟩ := (h ⟨s, trans _ (st.eval ρ).property s hs⟩).mp hs
       exact ⟨n.val, hn, fn⟩
     · rintro ⟨n, hn, fn⟩
       exact (h ⟨s, finite hn fn⟩).mpr ⟨⟨n, number n hn⟩, hn, fn⟩
@@ -50,8 +50,8 @@ theorem fj_fseq_subset_l {ω κ V X S : M.Domain} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V)
     (sub : M.MemberSubset X V) (space : Fseq_space_d I ω X S) : M.MemberSubset S V := by
   intro s hs
-  obtain ⟨n, hn, fn⟩ := (space s).mp hs
-  obtain ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank
+  obtain_dep ⟨n, hn, fn⟩ := (space s).mp hs
+  obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank
     (ZF.v_ordinal_mem_l I hZF rank above) hn (fn.mono_target_l I sub)
   exact hsV
 
@@ -88,13 +88,13 @@ theorem fj_stationary_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
     have subS := fj_fseq_subset_l hZF hω limit above rank subX space
     refine ⟨space, fun a ha => subsets ⟨a, trans _ (atm.eval ρ).property a ha⟩ ha,
       inhabited.elim (fun a ha => ⟨a.val, ha⟩), fun F hF => ?_⟩
-    obtain ⟨a, ha, close⟩ := club ⟨F, fj_graph_power_l hZF limit rank power subS subX hF⟩ hF
+    obtain_dep ⟨a, ha, close⟩ := club ⟨F, fj_graph_power_l hZF limit rank power subS subX hF⟩ hF
     exact ⟨a.val, ha, close⟩
   · intro h
     refine ⟨h.1, fun a ha => h.2.1 a.val ha, ?_, fun F hF => ?_⟩
-    · obtain ⟨a, ha⟩ := h.2.2.1
+    · obtain_dep ⟨a, ha⟩ := h.2.2.1
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha⟩
-    · obtain ⟨a, ha, closed⟩ := h.2.2.2 F.val hF
+    · obtain_dep ⟨a, ha, closed⟩ := h.2.2.2 F.val hF
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha, closed⟩
 
 /-- Jónsson 的单一闭包检验直接在共同幂集层解释，不量化高秩大点集。 -/
@@ -133,10 +133,10 @@ theorem fj_test_absolute_l {ω κ V P T : M.Domain} (hω : M.IsOmega ω)
   rw [ht, hv]
   constructor
   · intro test F hF
-    obtain ⟨a, ha⟩ := test ⟨F, fj_graph_power_l hZF limit rank power subT (fun _ h => h) hF⟩ hF
+    obtain_dep ⟨a, ha⟩ := test ⟨F, fj_graph_power_l hZF limit rank power subT (fun _ h => h) hF⟩ hF
     exact ⟨a.val, ha⟩
   · intro test F hF
-    obtain ⟨a, point, closed⟩ := test F.val hF
+    obtain_dep ⟨a, point, closed⟩ := test F.val hF
     exact ⟨⟨a, (power a).mpr point.1⟩, point, closed⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

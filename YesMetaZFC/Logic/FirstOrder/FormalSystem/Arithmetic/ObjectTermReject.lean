@@ -31,7 +31,7 @@ theorem application_shape (input : Tree) (symbol fields : Nat)
     rw [treeValue_node] at h
     have hPair := godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)
     rcases hPair with ⟨rfl, hFields⟩
-    obtain ⟨first, rest, rfl, hFirst, hRest⟩ := forest_cons_shape children _ _ hFields
+    obtain_dep ⟨first, rest, rfl, hFirst, hRest⟩ := forest_cons_shape children _ _ hFields
     have hFirst := treeValue_injective hFirst
     subst first
     exact ⟨rest, rfl, hRest⟩
@@ -109,7 +109,7 @@ theorem arguments_reject (bound free sorts : SetContext) (input : List Tree)
     have h := ((nodeValue_eq_iff 1 1 [bound.length, free.length, sorts.length, listValue (input.map treeValue)]
       [values 0, values 1, values 2 + 1, godel_pair_value 1 (godel_pair_value (values 3) (values 4)) + 1]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
-    obtain ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := forest_cons_shape input _ _ h.2.2.2
+    obtain_dep ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := forest_cons_shape input _ _ h.2.2.2
     cases sorts with
     | nil =>
         have hZero : (0 : Nat) = Nat.succ (values 2) := h.2.2.1

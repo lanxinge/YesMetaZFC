@@ -41,21 +41,21 @@ theorem td_query_packet_exists_l (hZF : M.Models ZF) {ω e δ X κ k s A : M.Dom
     (request : Tg_query_request_d hZF ω κ k s A) :
     ∃ c, M.mem c X ∧ Td_query_packet_d hZF ω e κ k s A c := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨hκ,hk,B,U,base,constants,hs,hA⟩ := request
-  obtain ⟨d,q,n,m,arity,_,hq,hn,hm⟩ := td_arity_exists_l hZF hw hk
+  obtain_dep ⟨hκ,hk,B,U,base,constants,hs,hA⟩ := request
+  obtain_dep ⟨d,q,n,m,arity,_,hq,hn,hm⟩ := td_arity_exists_l hZF hw hk
   have heq := (hw.members_areOrdinals (ZF.modelsKP hZF) q hq).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨d,arity.2.1.predecessor_mem⟩ empty
   have hen := (arity.2.2.1 e).mpr (Or.inl heq)
   have hem := (arity.2.2.2 e).mpr (Or.inl hen)
   have hqm := (arity.2.2.2 q).mpr (Or.inl arity.2.2.1.predecessor_mem)
-  obtain ⟨Du,poolU⟩ := tt_pool_exists_l I hZF hw n U
-  obtain ⟨Dw,poolW⟩ := tt_pool_exists_l I hZF hw m U
+  obtain_dep ⟨Du,poolU⟩ := tt_pool_exists_l I hZF hw n U
+  obtain_dep ⟨Dw,poolW⟩ := tt_pool_exists_l I hZF hw m U
   have nat := tt_constants_finite_l hZF hw hk hκ base constants
-  obtain ⟨pn,node⟩ := tt_demand_node_query_l hZF hw hn arity.2.2.1.predecessor_mem heq poolU hs nat.2
-  obtain ⟨pm,max⟩ := tt_max_query_l hZF hw arity.2.2.1.predecessor_mem poolU
-  obtain ⟨pp,pb,ph,replyBase⟩ := td_reply_base_l (A := A) (k := k) hZF hw hm hem hqm
+  obtain_dep ⟨pn,node⟩ := tt_demand_node_query_l hZF hw hn arity.2.2.1.predecessor_mem heq poolU hs nat.2
+  obtain_dep ⟨pm,max⟩ := tt_max_query_l hZF hw arity.2.2.1.predecessor_mem poolU
+  obtain_dep ⟨pp,pb,ph,replyBase⟩ := td_reply_base_l (A := A) (k := k) hZF hw hm hem hqm
     arity.2.2.2.predecessor_mem
-  obtain ⟨pending,bound,height⟩ := replyBase.scope_l I (ZF.modelsKP hZF) poolW nat.1 hA nat.2
+  obtain_dep ⟨pending,bound,height⟩ := replyBase.scope_l I (ZF.modelsKP hZF) poolW nat.1 hA nat.2
   have trans := v_transitive_l I rank
   have hB := ZF.v_mem_l I hZF base rank hkδ
   have hU := tt_constants_rank_l hZF rank limit hkδ base constants
@@ -63,21 +63,21 @@ theorem td_query_packet_exists_l (hZF : M.Models ZF) {ω e δ X κ k s A : M.Dom
   have hDu := poolU.rank_mem_l (ZF.modelsKP hZF) hw rank limit hwX hn hU
   have hDw := poolW.rank_mem_l (ZF.modelsKP hZF) hw rank limit hwX hm hU
   have pair a b (ha : M.mem a X) (hb : M.mem b X) : ∃ p, M.mem p X ∧ KPair_d M p a b := by
-    obtain ⟨u,hu,cu⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank a a ha ha
-    obtain ⟨v,hv,cv⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank a b ha hb
-    obtain ⟨p,hp,cp⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank u v hu hv
-    exact ⟨p,hp,u,v,(fun x => (cu x).trans ⟨fun h => h.elim id id,Or.inl⟩),cv,cp⟩
+    obtain_dep ⟨u,hu,cu⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank a a ha ha
+    obtain_dep ⟨v,hv,cv⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank a b ha hb
+    obtain_dep ⟨p,hp,cp⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank u v hu hv
+    exact_pack ⟨p,hp,u,v,(fun x => (cu x).trans ⟨fun h => h.elim id id,Or.inl⟩),cv,cp⟩
   have quad a b c d (ha : M.mem a X) (hb : M.mem b X) (hc : M.mem c X) (hd : M.mem d X) :
       ∃ r, M.mem r X ∧ Rd_quad_d r a b c d := by
-    obtain ⟨p,hp,cp⟩ := pair c d hc hd
-    obtain ⟨q,hq,cq⟩ := pair b p hb hp
-    obtain ⟨r,hr,cr⟩ := pair a q ha hq
-    exact ⟨r,hr,p,cp,q,cq,cr⟩
-  obtain ⟨v,hv,cv⟩ := pair pb ph (trans Dw hDw pb bound.1) (trans Dw hDw ph height.1)
-  obtain ⟨u,hu,cu⟩ := pair pp v (trans Dw hDw pp pending.1) hv
-  obtain ⟨t,ht,ct⟩ := quad Dw pn pm u hDw (trans Du hDu pn node.1) (trans Du hDu pm max.1) hu
-  obtain ⟨c,hc,cc⟩ := quad B U Du t hB hU hDu ht
-  exact ⟨c,hc,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,u,arity,cc,ct,⟨v,cv,cu⟩,
+    obtain_dep ⟨p,hp,cp⟩ := pair c d hc hd
+    obtain_dep ⟨q,hq,cq⟩ := pair b p hb hp
+    obtain_dep ⟨r,hr,cr⟩ := pair a q ha hq
+    exact_pack ⟨r,hr,p,cp,q,cq,cr⟩
+  obtain_dep ⟨v,hv,cv⟩ := pair pb ph (trans Dw hDw pb bound.1) (trans Dw hDw ph height.1)
+  obtain_dep ⟨u,hu,cu⟩ := pair pp v (trans Dw hDw pp pending.1) hv
+  obtain_dep ⟨t,ht,ct⟩ := quad Dw pn pm u hDw (trans Du hDu pn node.1) (trans Du hDu pm max.1) hu
+  obtain_dep ⟨c,hc,cc⟩ := quad B U Du t hB hU hDu ht
+  exact_pack ⟨c,hc,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,u,arity,cc,ct,⟨v,cv,cu⟩,
     base,constants,poolU,poolW,node,max,pending,bound,height,replyBase⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -102,10 +102,10 @@ set_predicate Td_query_key_d / td_query_key_m (ω δ x) in M using hZF, hZF.1 :=
 end
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Td_query_catalog_d (ω e δ X Γ : M.Domain) : Prop := Fn0_d X X Γ ∧
+noncomputable def Td_query_catalog_d (ω e δ X Γ : M.Domain) : Prop := Fn0_d X X Γ ∧
   ∀ κ k s A x c, Rd_quad_d x κ k s A → M.mem κ δ → Tg_query_request_d hZF ω κ k s A →
     Rd_entry_d x c Γ → Td_query_packet_d hZF ω e κ k s A c
 
@@ -130,21 +130,21 @@ theorem td_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
     rfl
   have heω := num_mem_l hZF.1 hω (show Num_d 0 e from he)
   have heX := v_transitive_l I hX ω (ZF.v_ordinal_mem_l I hZF hX hwδ) e heω
-  obtain ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := X) (fun x _ => by
+  obtain_dep ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := X) (fun x _ => by
     by_cases key : Td_query_key_d hZF ω δ x
-    · obtain ⟨κ, k, s, A, code, hk, request⟩ := key
-      obtain ⟨c, hc, packet⟩ := td_query_packet_exists_l hZF hω he hδ hwδ hX hk request
+    · obtain_dep ⟨κ, k, s, A, code, hk, request⟩ := key
+      obtain_dep ⟨c, hc, packet⟩ := td_query_packet_exists_l hZF hω he hδ hwδ hX hk request
       exact ⟨c, hc, (sat x c).mpr (Or.inl ⟨κ, k, s, A, code, hk, request, packet⟩)⟩
     · exact ⟨e, heX, (sat x e).mpr (Or.inr ⟨key, rfl⟩)⟩)
   refine ⟨Γ, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, fun κ k s A x c code hk request entry => ?_⟩, ?_⟩
   · rcases (sat x c).mp (all x c entry) with ⟨κ', k', s', A', code', _, _, packet⟩ | invalid
-    · obtain ⟨rfl, rfl, rfl, rfl⟩ := code'.unique_l code
+    · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := code'.unique_l code
       exact packet
     · exact (invalid.1 ⟨κ, k, s, A, code, hk, request⟩).elim
   · intro p hp
-    obtain ⟨x, c, pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨x, c, pair⟩ := fn.1.1 p hp
     have entry : Rd_entry_d x c Γ := ⟨p, pair, hp⟩
-    obtain ⟨p', hp', pair'⟩ := (sc_v_algebra_l hZFC hδ hX).kpair_l
+    obtain_dep ⟨p', hp', pair'⟩ := (sc_v_algebra_l hZFC hδ hX).kpair_l
       (fn.input_mem_of_pairMember entry) (fn.output_mem_of_pairMember entry)
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
 
@@ -153,12 +153,12 @@ theorem Td_query_catalog_d.get_l {ω e δ X Γ κ k s A : M.Domain}
     (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hX : V_d I δ X)
     (hk : M.mem κ δ) (request : Tg_query_request_d hZF ω κ k s A) :
     ∃ x c, Rd_quad_d x κ k s A ∧ Rd_entry_d x c Γ ∧ Td_query_packet_d hZF ω e κ k s A c := by
-  obtain ⟨limit, finite, B, U, rank, constants, hs, hA⟩ := request
+  obtain_dep ⟨limit, finite, B, U, rank, constants, hs, hA⟩ := request
   have trans := v_transitive_l I hX
   have hU := tt_constants_rank_l hZF hX hδ hk rank constants
-  obtain ⟨x, hx, code⟩ := sc_quad_l (sc_v_algebra_l hZFC hδ hX) (ZF.v_ordinal_mem_l I hZF hX hk)
+  obtain_dep ⟨x, hx, code⟩ := sc_quad_l (sc_v_algebra_l hZFC hδ hX) (ZF.v_ordinal_mem_l I hZF hX hk)
     (trans ω (ZF.v_ordinal_mem_l I hZF hX hwδ) k finite) (trans U hU s hs) (trans U hU A hA)
-  obtain ⟨c, _, entry⟩ := table.1.2.1 x hx
+  obtain_dep ⟨c, _, entry⟩ := table.1.2.1 x hx
   exact ⟨x, c, code, entry, table.2 κ k s A x c code hk ⟨limit, finite, B, U, rank, constants, hs, hA⟩ entry⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -179,8 +179,8 @@ set_predicate Td_query_data_d / td_query_data_m (Γ κ k s A B U Du Dw pn pm pp 
     Rd_quad_d(t, Dw, pn, pm, v) ∧ sb_triple(v, pp, pb, ph)⟫
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一表项一次恢复两个查询池的完整语义，未重新选择任何查询码。 -/
 theorem Td_query_catalog_d.read_l
@@ -195,13 +195,13 @@ theorem Td_query_catalog_d.read_l
       Td_pending_query_d I ω A e m q U Dw k pp ∧
       Tg_bound_query_d I ω e n m U Dw pb ∧ Tg_height_query_d I ω n m U Dw ph ∧
       Td_reply_base_d I ω A e k q n m pp pb ph := by
-  obtain ⟨x,c,t,v,key,entry,row,codes,tail⟩ := data
-  obtain ⟨d,q,n,m,B',U',Du',Dw',pn',pm',pp',pb',ph',t',v',arity,row',codes',tail',rest⟩ :=
+  obtain_dep ⟨x,c,t,v,key,entry,row,codes,tail⟩ := data
+  obtain_dep ⟨d,q,n,m,B',U',Du',Dw',pn',pm',pp',pb',ph',t',v',arity,row',codes',tail',rest⟩ :=
     table.2 κ k s A x c key hk request entry
-  obtain ⟨rfl,rfl,rfl,rfl⟩ := row'.unique_l row
-  obtain ⟨rfl,rfl,rfl,rfl⟩ := codes'.unique_l codes
+  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := row'.unique_l row
+  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := codes'.unique_l codes
   obtain ⟨rfl,rfl,rfl⟩ := tail'.unique_l tail
-  exact ⟨d,q,n,m,arity,rest⟩
+  exact_pack ⟨d,q,n,m,arity,rest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -214,8 +214,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Td_setup_d (p : Tg_params_d M.Domain) (X : M.Domain) : Prop where
   omega : M.IsOmega p.ω
@@ -238,14 +238,14 @@ structure Td_setup_d (p : Tg_params_d M.Domain) (X : M.Domain) : Prop where
 theorem td_setup_l {ω δ A S X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hwδ : M.mem ω δ) (rank : V_d I δ X) (hA : M.mem A X) :
     ∃ p : Tg_params_d M.Domain, p.ω = ω ∧ p.δ = δ ∧ p.A = A ∧ p.S = S ∧ Td_setup_d hZFC p X := by
-  obtain ⟨e, ν, he, heω, low⟩ := tg_low_l hZF hω hδ.1 S
-  obtain ⟨a, ha, haω⟩ := hω.1.2 e heω
-  obtain ⟨b, hb, hbω⟩ := hω.1.2 a haω
-  obtain ⟨c, hc, _⟩ := hω.1.2 b hbω
-  obtain ⟨D, E, elastic, eBound⟩ := ee_catalog_l hZFC hω hδ hwδ rank
-  obtain ⟨H, P, hH, programs, pBound⟩ := tg_program_catalog_l hZFC hω
-  obtain ⟨Q, queries, qBound⟩ := td_query_catalog_l hZFC hω he hδ hwδ rank
-  exact ⟨⟨ω, e, a, b, c, δ, A, S, ν, E, P, Q⟩, rfl, rfl, rfl, rfl,
+  obtain_dep ⟨e, ν, he, heω, low⟩ := tg_low_l hZF hω hδ.1 S
+  obtain_dep ⟨a, ha, haω⟩ := hω.1.2 e heω
+  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 a haω
+  obtain_dep ⟨c, hc, _⟩ := hω.1.2 b hbω
+  obtain_dep ⟨D, E, elastic, eBound⟩ := ee_catalog_l hZFC hω hδ hwδ rank
+  obtain_dep ⟨H, P, hH, programs, pBound⟩ := tg_program_catalog_l hZFC hω
+  obtain_dep ⟨Q, queries, qBound⟩ := td_query_catalog_l hZFC hω he hδ hwδ rank
+  exact_pack ⟨⟨ω, e, a, b, c, δ, A, S, ν, E, P, Q⟩, rfl, rfl, rfl, rfl,
     hω, he, ha, hb, hc, hδ, hwδ, rank, hA, ⟨D, elastic⟩,
     ⟨H, hH, programs, pBound⟩, queries, eBound, qBound, low⟩
 

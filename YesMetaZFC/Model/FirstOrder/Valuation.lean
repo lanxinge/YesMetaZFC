@@ -11,14 +11,14 @@ open Logic Logic.FirstOrder
 universe u v w x
 
 /-- 异质值列读取成自由变量赋值。 -/
-def valuesAssignment {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
+noncomputable def valuesAssignment {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
     {sorts : SortContext τ} (values : Values M.Carrier sorts) : Assignment M sorts :=
   fun entry => match values, entry with
     | .cons head _, .here => head
     | .cons _ tail, .there previous => valuesAssignment tail previous
 
 /-- 从指定值列构造无绑定变量的环境。 -/
-def templateEnv {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
+noncomputable def templateEnv {τ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} τ}
     {sorts : SortContext τ} (values : Values M.Carrier sorts) : Env M [] sorts where
   boundVal := Assignment.empty
   freeVal := valuesAssignment values
@@ -41,7 +41,7 @@ theorem templateEnv_cons {free : SortContext σ} {sort : σ.SortSymbol}
   · intro sort entry; cases entry <;> rfl
 
 /-- 按有限排序上下文读取赋值的全部分量。 -/
-def valuesOfAssignment : {free : SortContext σ} → Assignment ℳ free → Values ℳ.Carrier free
+noncomputable def valuesOfAssignment : {free : SortContext σ} → Assignment ℳ free → Values ℳ.Carrier free
   | .nil, _ => .nil
   | .cons _ _, assignment => .cons (assignment .here)
       (valuesOfAssignment (fun entry => assignment (.there entry)))

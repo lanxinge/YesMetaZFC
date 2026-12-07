@@ -33,8 +33,8 @@ theorem image_ordinal_reflect_l (hEN : Extensional N) {α} (hα : N.IsOrdinal (e
     · exact Or.inr (Or.inl (mem.mp h))
     · exact Or.inr (Or.inr (mem.mp h))
   · intro X hX hn
-    obtain ⟨x, hx⟩ := hn
-    obtain ⟨y, hy, hm⟩ := hα.wellOrder.least (e X) (by
+    obtain_dep ⟨x, hx⟩ := hn
+    obtain_dep ⟨y, hy, hm⟩ := hα.wellOrder.least (e X) (by
       intro y hy
       obtain ⟨a, ha, rfl⟩ := (he X y).mp hy
       exact mem.mpr (hX a ha)) ⟨e x, mem.mpr hx⟩
@@ -47,11 +47,11 @@ theorem image_cofinal_subset_l (hEM : Extensional M)
   have mem {a b} := image_member_l e hi he (a := a) (b := b)
   have hα := image_ordinal_l e hi he hEM hF hA.1.1
   refine ⟨⟨hα, ?_, ?_⟩, ?_, ?_⟩
-  · obtain ⟨x, hx⟩ := hA.1.2.1
+  · obtain_dep ⟨x, hx⟩ := hA.1.2.1
     exact ⟨e x, mem.mpr hx⟩
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := (he α y).mp hy
-    obtain ⟨z, hz, hxz⟩ := hA.1.2.2 x hx
+    obtain_dep ⟨z, hz, hxz⟩ := hA.1.2.2 x hx
     exact ⟨e z, mem.mpr hz, mem.mpr hxz⟩
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := (he A y).mp hy
@@ -60,7 +60,7 @@ theorem image_cofinal_subset_l (hEM : Extensional M)
     constructor
     · intro hy
       obtain ⟨x, hx, rfl⟩ := (he α y).mp hy
-      obtain ⟨z, hz, hxz⟩ := (hA.2.2 x).mp hx
+      obtain_dep ⟨z, hz, hxz⟩ := (hA.2.2 x).mp hx
       exact ⟨e z, mem.mpr hz, mem.mpr hxz⟩
     · rintro ⟨z, hz, hyz⟩
       obtain ⟨a, ha, rfl⟩ := (he A z).mp hz
@@ -78,7 +78,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem name_rank_graph_l (S : M.Domain) : ∃ A F,
     M.IsSetFunctionFromTo I F S A ∧ ∀ s α, Entry_d M s α F ↔ M.mem s S ∧ Rk_d I s α := by
@@ -89,16 +89,16 @@ theorem name_rank_graph_l (S : M.Domain) : ∃ A F,
     (ZF.rk_exists_l I hZF s).elim fun α hα => ⟨α, (hφ s α).mpr hα⟩
   have unique s (_ : M.mem s S) α β (hα : φ.denote ρ s α) (hβ : φ.denote ρ s β) : α = β :=
     rk_unique_l I hZF.1 ((hφ s α).mp hα) ((hφ s β).mp hβ)
-  obtain ⟨A, hA⟩ := ZF.exists_functionalImageOn hZF φ ρ S total unique
-  obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
+  obtain_dep ⟨A, hA⟩ := ZF.exists_functionalImageOn hZF φ ρ S total unique
+  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun s α hs hα => (hA α).mpr ⟨s, hs, hα⟩)
   exact ⟨A, F, hF, fun s α => (hf s α).trans (and_congr_right fun _ => hφ s α)⟩
 
 /-- 条目左坐标沿三条成员边下降，故普通集合秩严格减小。 -/
 theorem name_rank_drop_l {s b t α β} (hs : Rk_d I s α) (ht : Rk_d I t β)
     (h : Entry_d M s b t) : M.mem α β := by
-  obtain ⟨p, hp, hpt⟩ := h
-  obtain ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
+  obtain_dep ⟨p, hp, hpt⟩ := h
+  obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
   obtain ⟨γ, hγ⟩ := ZF.rk_exists_l I hZF p
   obtain ⟨δ, hδ⟩ := ZF.rk_exists_l I hZF a
   exact ht.ordinal.transitive γ (ZF.rk_member_l I hZF hγ ht hpt) α
@@ -106,7 +106,7 @@ theorem name_rank_drop_l {s b t α β} (hs : Rk_d I s α) (ht : Rk_d I t β)
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hU : Generic_d M B R z U)
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 include O hU
 
 /-- 支撑中每个名称的求值，组成扩张内以旧支撑为定义域的实际关系图。 -/
@@ -119,7 +119,7 @@ theorem support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
   let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   have hφ s t : φ.denote ρ s t ↔ t = s := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-  obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := S)
+  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := S)
     (fun s _ => ⟨s, (hφ s s).mpr rfl⟩)
     (fun s _ t v ht hv => ((hφ s t).mp ht).trans ((hφ s v).mp hv).symm)
     (fun s t hs ht => ((hφ s t).mp ht).symm ▸ hs)
@@ -128,8 +128,8 @@ theorem support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
   obtain ⟨t, ht⟩ := nseq_exists_l M hZF hb hF (fun s v hsv => by
     obtain ⟨hs, rfl⟩ := (he s v).mp hsv
     exact ⟨S, hs, hS⟩)
-  obtain ⟨V, hV⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
-  obtain ⟨pairs,h⟩ := nseq_value_l O hZF hU hb ht hV e hv
+  obtain_dep ⟨V, hV⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
+  obtain_dep ⟨pairs,h⟩ := nseq_value_l O hZF hU hb ht hV e hv
   refine ⟨V, pairs, fun x y => (h x y).trans ?_⟩
   constructor
   · rintro ⟨s, v, hsv, hsx, hvy⟩
@@ -162,8 +162,8 @@ theorem ordinal_subset_cases_l {N : SetTheory.Structure.{u}} (hKP : N.Models KP)
 
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-local notation "E" => extension_l M hZF B R z U
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "E" => extension_l M hZF B R z U
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 variable {b : M.Domain} (hb : M.mem b B) (e : M.Domain → (extension_l M hZF B R z U).Domain)
   (hv : ∀ x t, Check_d M b x t → Qval_d M B R z U t (e x))
   (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) (hi : Function.Injective e)
@@ -176,9 +176,9 @@ theorem ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t x)
   let hP := KP.exists_pair (ZF.modelsKP hZF)
   have ord {β} (hβ : M.IsOrdinal β) : (E).IsOrdinal (e β) :=
     image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hβ
-  obtain ⟨S, htS, hS⟩ := qval_name_l ht
-  obtain ⟨A, F, hF, hf⟩ := name_rank_graph_l hZF S
-  obtain ⟨V, _, hV⟩ := support_values_l hZF O hU hb hS e hv
+  obtain_dep ⟨S, htS, hS⟩ := qval_name_l ht
+  obtain_dep ⟨A, F, hF, hf⟩ := name_rank_graph_l hZF S
+  obtain_dep ⟨V, _, hV⟩ := support_values_l hZF O hU hb hS e hv
   let ρ : Env E 3 := ((⟨fun _ => e S, fun _ => V⟩ : Env E 1).push (e F)).push V
   let φ : UnarySchema 3 := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (.mem .newest (.bound 3)) (.forallE (.forallE
@@ -194,17 +194,17 @@ theorem ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t x)
   have hall := entry_ind_l (check_ind_l E hE) φ ρ (fun a ih => (hφ a).mpr (by
     intro ha y β hay haβ hy
     obtain ⟨s, hs, rfl⟩ := (he S a).mp ha
-    obtain ⟨s', _, hss', hsy⟩ := (hV (e s) y).mp hay
+    obtain_dep ⟨s', _, hss', hsy⟩ := (hV (e s) y).mp hay
     have hss : s' = s := hi hss'
     subst s'
-    obtain ⟨s', γ, hsg, hss', hγβ⟩ := (image_entries_l e he hF.1.1 (e s) β).mp haβ
+    obtain_dep ⟨s', γ, hsg, hss', hγβ⟩ := (image_entries_l e he hF.1.1 (e s) β).mp haβ
     have hss : s' = s := hi hss'
     subst s' β
     have hγ := ((hf s γ).mp hsg).2
     intro δ hδ
-    obtain ⟨v, c, hvc, _, hvδ⟩ := (qval_mem_l O hZF hU hsy).mp hδ
+    obtain_dep ⟨v, c, hvc, _, hvδ⟩ := (qval_mem_l O hZF hU hsy).mp hδ
     have hvS := (supp_entry_l M hS hs hvc).1
-    obtain ⟨ε, _, hvε⟩ := hF.2.2 v hvS
+    obtain_dep ⟨ε, _, hvε⟩ := hF.2.2 v hvS
     have hε := ((hf v ε).mp hvε).2
     have hv' := (image_entry_iff_l e hi he hP hE.1 v c s).mp hvc
     have bound := (hφ (e v)).mp (ih (e v) (e c) hv') ((he S (e v)).mpr ⟨v, hvS, rfl⟩)
@@ -214,7 +214,7 @@ theorem ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t x)
     rcases ordinal_subset_cases_l (ZF.modelsKP hE) (hy.mem hδ) (ord hε.ordinal) bound with hh | hh
     · exact hh.symm ▸ hεγ
     · exact (ord hγ.ordinal).transitive (e ε) hεγ δ hh))
-  obtain ⟨β, _, htβ⟩ := hF.2.2 t htS
+  obtain_dep ⟨β, _, htβ⟩ := hF.2.2 t htS
   have hβα := rk_unique_l I hZF.1 ((hf t β).mp htβ).2 hα
   subst β
   exact (hφ (e t)).mp (hall (e t)) ((he S (e t)).mpr ⟨t, htS, rfl⟩) x (e α)
@@ -223,13 +223,13 @@ theorem ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t x)
 /-- 每个扩张序数都有地模型序数原像，不要求模型在外部良基。 -/
 theorem no_new_ordinals_l {x : (E).Domain} (hx : (E).IsOrdinal x) :
     ∃ α, M.IsOrdinal α ∧ e α = x := by
-  obtain ⟨t, _, ht⟩ := value_name_l x
+  obtain_dep ⟨t, _, ht⟩ := value_name_l x
   obtain ⟨β, hβ⟩ := ZF.rk_exists_l I hZF t
   have hβE := image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hβ.ordinal
   have bound := ordinal_name_bound_l O hZF hU hb e hv he hi ht hx hβ
   rcases ordinal_subset_cases_l (ZF.modelsKP (preserves_zf_l O hZF hU)) hx hβE bound with hh | hh
   · exact ⟨β, hβ.ordinal, hh.symm⟩
-  · obtain ⟨α, hα, hαx⟩ := (he β x).mp hh
+  · obtain_dep ⟨α, hα, hαx⟩ := (he β x).mp hh
     exact ⟨α, hβ.ordinal.mem hα, hαx⟩
 
 /-- 扩张的每条成员边严格降低集合秩，而该秩有旧序数原像。 -/
@@ -257,7 +257,7 @@ theorem check_map_ordinals_l {b} (hb : U b) : ∃ e : M.Domain → (E).Domain,
     (∀ x t, Check_d M b x t → Qval_d M B R z U t (e x)) ∧
     (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧ Function.Injective e ∧
     ∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x := by
-  obtain ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   refine ⟨e, hv, he, hi, fun x => ⟨no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi, ?_⟩⟩
   rintro ⟨α, hα, rfl⟩
   exact image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hα

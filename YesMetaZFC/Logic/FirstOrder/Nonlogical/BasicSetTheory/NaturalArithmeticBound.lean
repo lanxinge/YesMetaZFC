@@ -15,7 +15,7 @@ namespace BasicSetTheory
 
 open scoped Symbols
 
-def natural_addition_upper_bound_instance {bound free : SetContext}
+noncomputable def natural_addition_upper_bound_instance {bound free : SetContext}
     (point left right : SetTerm bound free) : SetFormula bound free :=
   ((point ∈ₘ ωₘ) ∧ₘ
       ((left ∈ₘ ωₘ) ∧ₘ
@@ -23,7 +23,7 @@ def natural_addition_upper_bound_instance {bound free : SetContext}
           ((point ∈ₘ Sₘ(left)) ∨ₘ (point ∈ₘ Sₘ(right)))))) ⟶ₘ
     (point ∈ₘ Sₘ(left +ₘ right))
 
-def natural_addition_upper_bound_axiom : SetSentence :=
+noncomputable def natural_addition_upper_bound_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let point : SetOpenTerm free := .fvar (.there (.there .here))
   let left : SetOpenTerm free := .fvar (.there .here)
@@ -31,7 +31,7 @@ def natural_addition_upper_bound_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_addition_upper_bound_instance point left right)
 
-def natural_positive_left_addition_strict_bound_instance
+noncomputable def natural_positive_left_addition_strict_bound_instance
     {bound free : SetContext}
     (point left right : SetTerm bound free) : SetFormula bound free :=
   ((point ∈ₘ ωₘ) ∧ₘ
@@ -40,7 +40,7 @@ def natural_positive_left_addition_strict_bound_instance
           ((∅ₘ ∈ₘ left) ∧ₘ (point ∈ₘ Sₘ(right)))))) ⟶ₘ
     (point ∈ₘ (left +ₘ right))
 
-def natural_positive_left_addition_strict_bound_axiom : SetSentence :=
+noncomputable def natural_positive_left_addition_strict_bound_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let point : SetOpenTerm free := .fvar (.there (.there .here))
   let left : SetOpenTerm free := .fvar (.there .here)
@@ -48,14 +48,14 @@ def natural_positive_left_addition_strict_bound_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_positive_left_addition_strict_bound_instance point left right)
 
-def natural_le_lt_transitivity_instance {bound free : SetContext}
+noncomputable def natural_le_lt_transitivity_instance {bound free : SetContext}
     (point middle upper : SetTerm bound free) : SetFormula bound free :=
   ((middle ∈ₘ ωₘ) ∧ₘ
       ((upper ∈ₘ ωₘ) ∧ₘ
         ((point ∈ₘ Sₘ(middle)) ∧ₘ (middle ∈ₘ upper)))) ⟶ₘ
     (point ∈ₘ upper)
 
-def natural_le_lt_transitivity_axiom : SetSentence :=
+noncomputable def natural_le_lt_transitivity_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let point : SetOpenTerm free := .fvar (.there (.there .here))
   let middle : SetOpenTerm free := .fvar (.there .here)
@@ -63,31 +63,31 @@ def natural_le_lt_transitivity_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_le_lt_transitivity_instance point middle upper)
 
-def natural_godel_pairing_coordinate_bound_instance {bound free : SetContext}
+noncomputable def natural_godel_pairing_coordinate_bound_instance {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   ((left ∈ₘ ωₘ) ∧ₘ (right ∈ₘ ωₘ)) ⟶ₘ
     ((left ∈ₘ Sₘ(godel_pairₘ(left, right))) ∧ₘ
       (right ∈ₘ Sₘ(godel_pairₘ(left, right))))
 
-def natural_godel_pairing_coordinate_bound_axiom : SetSentence :=
+noncomputable def natural_godel_pairing_coordinate_bound_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_godel_pairing_coordinate_bound_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
 
-def natural_exponentiation_index_bound_instance {bound free : SetContext}
+noncomputable def natural_exponentiation_index_bound_instance {bound free : SetContext}
     (base index : SetTerm bound free) : SetFormula bound free :=
   ((base ∈ₘ ωₘ) ∧ₘ
       ((index ∈ₘ ωₘ) ∧ₘ (numₘ(1) ∈ₘ base))) ⟶ₘ
     (index ∈ₘ (base ^ₘ Sₘ(index)))
 
-def natural_exponentiation_index_bound_axiom : SetSentence :=
+noncomputable def natural_exponentiation_index_bound_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_exponentiation_index_bound_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
 
-def natural_exponent_product_index_bound_instance {bound free : SetContext}
+noncomputable def natural_exponent_product_index_bound_instance {bound free : SetContext}
     (leftBase leftIndex rightBase rightIndex : SetTerm bound free) :
     SetFormula bound free :=
   ((leftBase ∈ₘ ωₘ) ∧ₘ
@@ -102,7 +102,7 @@ def natural_exponent_product_index_bound_instance {bound free : SetContext}
         ((leftBase ^ₘ Sₘ(leftIndex)) *ₘ
           (rightBase ^ₘ Sₘ(rightIndex)))))
 
-def natural_exponent_product_index_bound_axiom : SetSentence :=
+noncomputable def natural_exponent_product_index_bound_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
   let leftBase : SetOpenTerm free := .fvar (.there (.there (.there .here)))
   let leftIndex : SetOpenTerm free := .fvar (.there (.there .here))
@@ -112,12 +112,12 @@ def natural_exponent_product_index_bound_axiom : SetSentence :=
     (natural_exponent_product_index_bound_instance
       leftBase leftIndex rightBase rightIndex)
 
-def natural_exponentiation_bound_theory : SetTheory :=
+noncomputable def natural_exponentiation_bound_theory : SetTheory :=
   Theory.insert natural_exponentiation_index_bound_axiom
     (Theory.insert natural_exponent_product_index_bound_axiom
       godel_pairing_core_theory)
 
-def natural_addition_bound_theory : SetTheory :=
+noncomputable def natural_addition_bound_theory : SetTheory :=
   Theory.insert natural_addition_upper_bound_axiom
     (Theory.insert natural_positive_left_addition_strict_bound_axiom
       (Theory.insert natural_le_lt_transitivity_axiom

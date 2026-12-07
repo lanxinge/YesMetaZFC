@@ -23,7 +23,7 @@ theorem It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ : M.Domain}
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (hγ : M.mem γ X)
     (ord : M.IsOrdinal γ) (hκ : M.mem κ X) (lower : M.MemberSubset γ κ) :
     It_lower_d I γ X R κ := by
-  obtain ⟨z, layer, _⟩ := rr_layer_mem_l I hZF model trans hγ ord.transitive
+  obtain_dep ⟨z, layer, _⟩ := rr_layer_mem_l I hZF model trans hγ ord.transitive
   exact ⟨γ, z, layer, fun x hx => (model.2 x κ).mpr
     ⟨((model.2 x γ).mp hx).1, hκ, lower x ((model.2 x γ).mp hx).2.2⟩⟩
 
@@ -45,7 +45,7 @@ theorem it_payload_bound_l (hKP : M.Models KP) {γ Q E i p κ L F c X R : M.Doma
   intro q μ ρ H hq pay
   have eq := function.2 i q p hq entry
   subst q
-  exact ⟨c, X, R, node, model, (payload.unique_l pay).1 ▸ lower⟩
+  exact_pack ⟨c, X, R, node, model, (payload.unique_l pay).1 ▸ lower⟩
 
 theorem It_extension_d.critical_bound_l {γ α ξ k T Q G E β U Q' G' E' : M.Domain}
     (extension : It_extension_d α ξ k T Q G E β U Q' G' E')
@@ -57,8 +57,8 @@ theorem It_extension_d.critical_bound_l {γ α ξ k T Q G E β U Q' G' E' : M.Do
   intro i p κ L F entry payload
   by_cases eq : i = ξ
   · exact eq ▸ new p κ L F (eq ▸ entry) payload
-  · obtain ⟨c, X, R, node, model, lower⟩ := old i p κ L F
+  · obtain_dep ⟨c, X, R, node, model, lower⟩ := old i p κ L F
       ((extension.2.2.2.2.2 i p eq).mp entry) payload
-    exact ⟨c, X, R, extension.2.2.1 i c node, model, lower⟩
+    exact_pack ⟨c, X, R, extension.2.2.1 i c node, model, lower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

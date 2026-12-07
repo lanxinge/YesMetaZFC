@@ -7,7 +7,7 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProjectQuotatio
 namespace YesMetaZFC.Automation.ObjectHornRanking
 set_option autoImplicit false
 
-def transformPlan : Plan where
+noncomputable def transformPlan : Plan where
   tags := [0, 1, 2, 3]
   width := fun tag => if tag = 0 then 3 else 5
   slot := fun tag => if h : tag = 0 then ⟨0, by simp [h]⟩ else ⟨3, by simp [h]⟩
@@ -16,7 +16,7 @@ def transformPlan : Plan where
 theorem transform_valid : Valid transformPlan ObjectSyntaxTransform.rules :=
   check_sound _ _ (by decide +kernel)
 
-def iterationPlan : Plan where
+noncomputable def iterationPlan : Plan where
   tags := [0]
   width := fun _ => 4
   slot := fun _ => 1
@@ -25,7 +25,7 @@ def iterationPlan : Plan where
 theorem iteration_valid : Valid iterationPlan ObjectUnaryIteration.rules :=
   check_sound _ _ (by decide +kernel)
 
-def projectPlan : Plan where
+noncomputable def projectPlan : Plan where
   tags := [0]
   width := fun _ => 2
   slot := fun _ => 0

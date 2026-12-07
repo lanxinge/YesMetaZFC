@@ -21,27 +21,27 @@ inductive Expr (arity : Nat) where
   | pair (left right : Expr arity)
   deriving Repr
 
-def Expr.eval {n : Nat} (env : Fin n → Nat) : Expr n → Nat
+noncomputable def Expr.eval {n : Nat} (env : Fin n → Nat) : Expr n → Nat
   | .literal value => value
   | .var index => env index
   | .succ body => body.eval env + 1
   | .pair left right => ProofCode.godel_pair_value (left.eval env) (right.eval env)
 
-def Expr.term {n : Nat} {bound free : SetContext} (env : Fin n → SetTerm bound free) :
+noncomputable def Expr.term {n : Nat} {bound free : SetContext} (env : Fin n → SetTerm bound free) :
     Expr n → SetTerm bound free
   | .literal value => numₘ(value)
   | .var index => env index
   | .succ body => Sₘ(body.term env)
   | .pair left right => godel_pairₘ(left.term env, right.term env)
 
-def Expr.list {n : Nat} : List (Expr n) → Expr n
+noncomputable def Expr.list {n : Nat} : List (Expr n) → Expr n
   | [] => .succ (.pair (.literal 0) (.literal 0))
   | head :: tail => .succ (.pair (.literal 1) (.pair head (.list tail)))
 
-def Expr.node {n : Nat} (tag : Expr n) (fields : List (Expr n)) : Expr n :=
+noncomputable def Expr.node {n : Nat} (tag : Expr n) (fields : List (Expr n)) : Expr n :=
   .succ (.pair tag (.list fields))
 
-def Expr.variables {n : Nat} : Expr n → List (Fin n)
+noncomputable def Expr.variables {n : Nat} : Expr n → List (Fin n)
   | .literal _ => []
   | .var index => [index]
   | .succ body => body.variables
@@ -106,11 +106,11 @@ theorem Expr.evaluate {T : SetTheory} (C : CertificateCore T)
       exact Metatheory.Derives.equality_trans
         (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ ihLeft ihRight) (C.pair_value _ _)
 
-def allOf {bound free : SetContext} : List (SetFormula bound free) → SetFormula bound free
+noncomputable def allOf {bound free : SetContext} : List (SetFormula bound free) → SetFormula bound free
   | [] => .truth
   | head :: tail => .conj head (allOf tail)
 
-def anyOf {bound free : SetContext} : List (SetFormula bound free) → SetFormula bound free
+noncomputable def anyOf {bound free : SetContext} : List (SetFormula bound free) → SetFormula bound free
   | [] => .falsum
   | head :: tail => .disj head (anyOf tail)
 
@@ -149,7 +149,7 @@ theorem anyOf_delta0 {bound free : SetContext} (formulas : List (SetFormula boun
       exact .disj (h head List.mem_cons_self) (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
 
 /-- 同一个有限界量化全部参数；界只取决于行码，参数个数由固定规则决定。 -/
-def quantify {free : SetContext} (count : Nat) (bound : SetOpenTerm free) :
+noncomputable def quantify {free : SetContext} (count : Nat) (bound : SetOpenTerm free) :
     SetFormula (project_bound_context count) free → SetOpenFormula free :=
   match count with
   | 0 => fun body => body
@@ -172,14 +172,14 @@ structure Rule where
   guards : List (Expr arity × Expr arity) := []
   premises : List (Expr arity) := []
 
-def Rule.matrix (rule : Rule) {bound free : SetContext}
+noncomputable def Rule.matrix (rule : Rule) {bound free : SetContext}
     (env : Fin rule.arity → SetTerm bound free) (row trace : SetTerm bound free) :
     SetFormula bound free :=
   (row ≐ₘ rule.head.term env) ∧ₘ
     (allOf (rule.guards.map (fun guard => guard.1.term env ∈ₘ guard.2.term env)) ∧ₘ
       allOf (rule.premises.map (fun premise => premise.term env ∈ₘ trace)))
 
-def Rule.template (rule : Rule) : FormulaTemplate.Binary where
+noncomputable def Rule.template (rule : Rule) : FormulaTemplate.Binary where
   body := quantify rule.arity (Sₘ(.fvar .here))
     (rule.matrix (fun index => .bvar (project_bound_variable index))
       (.fvar .here) (.fvar (.there .here)))
@@ -237,7 +237,7 @@ theorem Rule.template_delta0 (rule : Rule) :
     Formula.IsDelta0 set_levy_bound rule.template.body :=
   quantify_delta0 _ _ _ (rule.matrix_delta0 _ _ _)
 
-def step (rules : List Rule) : FormulaTemplate.Binary where
+noncomputable def step (rules : List Rule) : FormulaTemplate.Binary where
   body := anyOf (rules.map (fun rule => rule.template.body))
 
 @[simp] theorem step_apply (rules : List Rule) {bound free : SetContext}
@@ -252,7 +252,7 @@ theorem step_delta0 (rules : List Rule) : Formula.IsDelta0 set_levy_bound (step 
   | nil => exact .falsum
   | cons rule _ ih => exact .disj rule.template_delta0 ih
 
-def condition (rules : List Rule) {bound free : SetContext} (row : SetTerm bound free) :
+noncomputable def condition (rules : List Rule) {bound free : SetContext} (row : SetTerm bound free) :
     SetFormula bound free := ObjectTrace.condition (step rules) ωₘ row
 
 theorem condition_delta0 (rules : List Rule) {bound free : SetContext} (row : SetTerm bound free) :

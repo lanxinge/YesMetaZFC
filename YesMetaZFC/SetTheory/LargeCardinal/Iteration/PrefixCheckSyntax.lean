@@ -5,11 +5,11 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private def prefix_length_m : Formula 1 3 := fn0_m (.bound 0) (.bound 1) (.bound 2)
-private def prefix_digit_m : Formula 1 3 := it_prefix_digit_m (.bound 0) (.bound 1) (.bound 2)
-private def prefix_subset_m : Formula 1 2 := Formula.subset (.bound 0) (.bound 1)
+private noncomputable def prefix_length_m : Formula 1 3 := fn0_m (.bound 0) (.bound 1) (.bound 2)
+private noncomputable def prefix_digit_m : Formula 1 3 := it_prefix_digit_m (.bound 0) (.bound 1) (.bound 2)
+private noncomputable def prefix_subset_m : Formula 1 2 := Formula.subset (.bound 0) (.bound 1)
 
 private theorem prefix_length_closed_l : prefix_length_m.FreeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl
 private theorem prefix_digit_closed_l : prefix_digit_m.FreeClosed := it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl

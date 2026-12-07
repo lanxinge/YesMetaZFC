@@ -9,8 +9,8 @@ open Definitional.Project InnerModel Internal LargeCardinal Descriptive
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 可数背景允许直接选择原塔滤子。地面好壳函数由坏壳非平稳性产生。 -/
 theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K : M.Domain}
@@ -45,14 +45,14 @@ theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ 
   have χκ := (v_ordinal_l I rK).transitive δ δκ χ χδ
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv wm)
   have wκ := (v_ordinal_l I rK).transitive χ χκ ω wχ
-  obtain ⟨_,_,_,_,regκ,strκ,_,_⟩ := seq.woodin o κ row
-  obtain ⟨ν,να,f,sizeK⟩ := ZFC.inaccessible_level_small_l I CM hw wa regα strα κa rK
-  obtain ⟨A,D,ba,sharp,towers⟩ := ct_sharp_compare_l CM hw std wdδ rankδ carrier order
+  obtain_dep ⟨_,_,_,_,regκ,strκ,_,_⟩ := seq.woodin o κ row
+  obtain_dep ⟨ν,να,f,sizeK⟩ := ZFC.inaccessible_level_small_l I CM hw wa regα strα κa rK
+  obtain_dep ⟨A,D,ba,sharp,towers⟩ := ct_sharp_compare_l CM hw std wdδ rankδ carrier order
     δκ rK wκ regκ strκ κa regα να ⟨f,sizeK⟩ αm meas
-  obtain ⟨C,bad⟩ := cr_bad_shell_set_l I Z ω χ α₀ X D
-  obtain ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw X
+  obtain_dep ⟨C,bad⟩ := cr_bad_shell_set_l I Z ω χ α₀ X D
+  obtain_dep ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw X
   have wd := wdδ
-  obtain ⟨_,_,_,_,regδ,_,_,_⟩ := wd
+  obtain_dep ⟨_,_,_,_,regδ,_,_,_⟩ := wd
   obtain ⟨V₀,pow⟩ := ZF.exists_powerSet Z X
   have cV := v_subset_mem_l I rankδ (v_power_mem_l I rankδ regδ.isLimitOrdinal xV pow)
     (fun Y hy => (pow Y).mpr (((bad Y).mp hy).1.subset_l I))
@@ -61,22 +61,22 @@ theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ 
     intro stat
     have un := stat.1.union_l I Z hw
     have cP := (carrier C).mpr ⟨⟨cV,X,T,un,stat.1⟩,stat.2⟩
-    obtain ⟨G,g,gc⟩ := internal_generic_l O u onto cP
+    obtain_dep ⟨G,g,gc⟩ := internal_generic_l O u onto cP
       (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ cP))
     let E := extension_l M Z P R P G
     let N := ft_structure_l Z order g
-    obtain ⟨i,ii,ifull,iv,π,pi,pf,copies,D₀,A₁,di,ba₁,cert⟩ := towers G g
-    obtain ⟨j,jc,_,_⟩ := check_map_l O Z g gc
+    obtain_dep ⟨i,ii,ifull,iv,π,pi,pf,copies,D₀,A₁,di,ba₁,cert⟩ := towers G g
+    obtain_dep ⟨j,jc,_,_⟩ := check_map_l O Z g gc
     have ji : j = i := funext fun a => (gval_check_map_l O Z g gc j jc a (i a)).mp (iv a)
     have ic := ji ▸ jc
-    obtain ⟨Y,w,k,a,U₀,yx,we,ke,ae,ur,bw⟩ := ct_bad_shell_seed_l CM hw wdδ
+    obtain_dep ⟨Y,w,k,a,U₀,yx,we,ke,ae,ur,bw⟩ := ct_bad_shell_seed_l CM hw wdδ
       rankδ carrier order xV tr un params
       (fun y hy => (bad y).mp hy) g gc i ii ifull iv π pi pf copies di
     let ZN := ZFC.models_zf_l (ft_models_zfc_l CM hw rankδ (Ct_carrier_d.refines_l I carrier) order g)
     exact cr_shell_witness_false_l CM hw seq height empty row lim bound below meas acc rankm κa αm wa regα strα rU
       bU sU prod rK pK rK' χκ wχ regχ strχ rV sub tr src dst O ZN g gc i ii ifull ic π pi pf
       yx we ke ae ur ba₁ cert ZH ZF₀ e el fixed ⟨ω,params.1⟩ ⟨α₀,params.2.2⟩ rfl rfl ew ea bw
-  obtain ⟨f₀,fn₀,_⟩ := ZF.exists_constantFunction Z I (source := T) params.1
+  obtain_dep ⟨f₀,fn₀,_⟩ := ZF.exists_constantFunction Z I (source := T) params.1
   have avoiding : ∃ f, M.IsSetFunctionFromTo I f T X ∧ ∀ Y, M.mem Y C → ¬ Fs_closed_d I ω f Y := by
     apply Classical.byContradiction
     intro no
@@ -84,10 +84,10 @@ theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ 
       apply Classical.byContradiction
       intro none
       exact no ⟨f,fn,fun Y yC closed => none ⟨Y,yC,closed⟩⟩
-    obtain ⟨Y,yC,_⟩ := all f₀ fn₀
+    obtain_dep ⟨Y,yC,_⟩ := all f₀ fn₀
     exact notstat ⟨⟨space,fun Y hy => ((bad Y).mp hy).1.subset_l I,⟨Y,yC⟩,all⟩,
       fun Y hy => ((bad Y).mp hy).2.1⟩
-  obtain ⟨f,fn,avoid⟩ := avoiding
-  exact ⟨A,D,T,f,ba,sharp,space,fn,fun Y closed b => avoid Y ((bad Y).mpr b) closed⟩
+  obtain_dep ⟨f,fn,avoid⟩ := avoiding
+  exact_pack ⟨A,D,T,f,ba,sharp,space,fn,fun Y closed b => avoid Y ((bad Y).mpr b) closed⟩
 
 end YesMetaZFC.SetTheory.Stationary

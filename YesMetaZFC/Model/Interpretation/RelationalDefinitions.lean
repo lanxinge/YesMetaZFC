@@ -12,12 +12,12 @@ attribute [local implicit_reducible] Expansion.model
 universe x
 variable {σ τ : Signature.{0, 0, 0}}
 
-def mapVariable (I : Interpretation σ τ) {sorts : SortContext σ} {sort : σ.SortSymbol} :
+noncomputable def mapVariable (I : Interpretation σ τ) {sorts : SortContext σ} {sort : σ.SortSymbol} :
     Variable sorts sort → Variable (sorts.map I.sort) (I.sort sort)
   | .here => .here
   | .there previous => .there (mapVariable I previous)
 
-def openFormula (I : Interpretation σ τ) {free : SortContext σ} (body : Formula σ [] free) :
+noncomputable def openFormula (I : Interpretation σ τ) {free : SortContext σ} (body : Formula σ [] free) :
     Formula τ [] (free.map I.sort) :=
   formula I (fun {sort} (entry : Variable [] sort) => nomatch entry) (fun entry => .fvar (mapVariable I entry)) body
 
@@ -57,18 +57,18 @@ theorem realizes_definition {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
 
 /- 定义正文的符号依赖检查；逐一访问项参数和公式构造子。 -/
 mutual
-def termCovered (functions : σ.FuncSymbol → Bool) {bound free : SortContext σ} {sort : σ.SortSymbol} :
+noncomputable def termCovered (functions : σ.FuncSymbol → Bool) {bound free : SortContext σ} {sort : σ.SortSymbol} :
     Term σ bound free sort → Bool
   | .bvar _ | .fvar _ => true
   | .app symbol args => functions symbol && argumentsCovered functions args
 
-def argumentsCovered (functions : σ.FuncSymbol → Bool) {bound free sorts : SortContext σ} :
+noncomputable def argumentsCovered (functions : σ.FuncSymbol → Bool) {bound free sorts : SortContext σ} :
     Arguments σ bound free sorts → Bool
   | .nil => true
   | .cons head tail => termCovered functions head && argumentsCovered functions tail
 end
 
-def formulaCovered (functions : σ.FuncSymbol → Bool) (relations : σ.RelSymbol → Bool)
+noncomputable def formulaCovered (functions : σ.FuncSymbol → Bool) (relations : σ.RelSymbol → Bool)
     {bound free : SortContext σ} : Formula σ bound free → Bool
   | .falsum | .truth => true
   | .rel symbol args => relations symbol && argumentsCovered functions args

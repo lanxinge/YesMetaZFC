@@ -16,7 +16,7 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `power` 正好由 `source` 的所有子集组成。 -/
-def power_set_spec {bound free : SetContext}
+noncomputable def power_set_spec {bound free : SetContext}
     (source power : SetTerm bound free) : SetFormula bound free :=
   let subset : SetFormula bound (SetSort.set :: free) :=
     let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -24,37 +24,37 @@ def power_set_spec {bound free : SetContext}
   membership_specification power subset
 
 /-- 对固定集合断言一个幂集存在。 -/
-def power_set_exists {bound free : SetContext}
+noncomputable def power_set_exists {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let power : SetTerm bound (SetSort.set :: free) := .fvar .here
   (power_set_spec (source.weakenFree SetSort.set) power)
     |>.existsFreeTop SetSort.set
 
 /-- 幂集存在公理。 -/
-def power_set_axiom : SetSentence :=
+noncomputable def power_set_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (power_set_exists
       (FreshVariable.newest
         (σ := signature) (free := []) SetSort.set))
 
 /-- 在子集理论上加入幂集存在公理。 -/
-def power_set_theory : SetTheory :=
+noncomputable def power_set_theory : SetTheory :=
   Theory.insert power_set_axiom subset_theory
 
 /-- 幂集函数符号的开放定义实例。 -/
-def power_set_definition_instance {bound free : SetContext}
+noncomputable def power_set_definition_instance {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   power_set_spec source (𝒫ₘ(source))
 
 /-- 幂集函数符号的定义公理。 -/
-def power_set_definition_axiom : SetSentence :=
+noncomputable def power_set_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (power_set_definition_instance
       (FreshVariable.newest
         (σ := signature) (free := []) SetSort.set))
 
 /-- 在幂集存在理论上加入幂集函数符号定义。 -/
-def power_set_operator_theory : SetTheory :=
+noncomputable def power_set_operator_theory : SetTheory :=
   Theory.insert power_set_definition_axiom power_set_theory
 
 /-- 幂集存在公理可在任意集合项处实例化。 -/

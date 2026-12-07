@@ -12,7 +12,7 @@ set_option autoImplicit false
 universe u v
 variable {α : Type u}
 
-def prepend (first : α) (rest : Nat → α) : Nat → α
+noncomputable def prepend (first : α) (rest : Nat → α) : Nat → α
   | 0 => first
   | index + 1 => rest index
 
@@ -20,20 +20,20 @@ theorem prepend_eta (values : Nat → α) : prepend (values 0) (fun i => values 
   funext i; cases i <;> rfl
 
 mutual
-def tree (node : Nat → List α → α) : Tree → α
+noncomputable def tree (node : Nat → List α → α) : Tree → α
   | .node tag fields => node tag (forest node fields)
-def forest (node : Nat → List α → α) : List Tree → List α
+noncomputable def forest (node : Nat → List α → α) : List Tree → List α
   | [] => []
   | head :: tail => tree node head :: forest node tail
 end
 
 mutual
-def term (node : Nat → List α → α) (values : Nat → α)
+noncomputable def term (node : Nat → List α → α) (values : Nat → α)
     {bound free : SetContext} {sort : SetSort} : Term signature bound free sort → α
   | .bvar entry => node 0 [node entry.index []]
   | .fvar entry => values entry.index
   | .app symbol args => node 2 (node symbol.ctorIdx [] :: arguments node values args)
-def arguments (node : Nat → List α → α) (values : Nat → α)
+noncomputable def arguments (node : Nat → List α → α) (values : Nat → α)
     {bound free sorts : SetContext} : Arguments signature bound free sorts → List α
   | .nil => []
   | .cons head tail => term node values head :: arguments node values tail
@@ -91,7 +91,7 @@ theorem arguments_rel {β : Type v} (leftNode : Nat → List α → α) (rightNo
       (arguments_rel leftNode rightNode leftValues rightValues R hNode hValues tail)
 end
 
-def formula (node : Nat → List α → α) (values : Nat → α)
+noncomputable def formula (node : Nat → List α → α) (values : Nat → α)
     {bound free : SetContext} : SetFormula bound free → α
   | .falsum => node 0 []
   | .truth => node 1 []

@@ -6,10 +6,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel LargeCardinal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 分支存在量词求值于实际传递模型。 -/
-def Mh_internal_projection_d {c K R : M.Domain} (src : Smem_d I c K R)
+noncomputable def Mh_internal_projection_d {c K R : M.Domain} (src : Smem_d I c K R)
     (ω Q T x : (smdl_structure_l I (R := R) src.1.2.1).Domain) : Prop :=
   Formula.satisfies (⟨fun i => [ω,Q,T,x].get i,fun _ => ω⟩ : Env (smdl_structure_l I (R := R) src.1.2.1) 4)
     (mh_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
@@ -49,7 +49,7 @@ theorem mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x : M.Domain}
   let w' : K₀.Domain := ⟨ω,map.1.1.output_mem_of_pairMember wj⟩
   let a' : K₀.Domain := ⟨Q,map.1.1.output_mem_of_pairMember qj⟩
   let b' : K₀.Domain := ⟨T,map.1.1.output_mem_of_pairMember tj⟩
-  obtain ⟨y,yK,xy⟩ := map.1.1.2.2 x xN
+  obtain_dep ⟨y,yK,xy⟩ := map.1.1.2.2 x xN
   let u : N₀.Domain := ⟨x,xN⟩
   let v : K₀.Domain := ⟨y,yK⟩
   let ρ : Env N₀ 4 := ⟨fun i => [w,a,b,u].get i,fun _ => w⟩

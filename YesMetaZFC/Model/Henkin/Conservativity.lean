@@ -23,7 +23,7 @@ variable {σ : Signature.{u, v, w}}
 mutual
 
 /-- 尝试把 Henkin 项识别为原签名项。 -/
-def Term.lower? {bound free : SortContext σ} :
+noncomputable def Term.lower? {bound free : SortContext σ} :
     {sort : σ.SortSymbol} →
       Term (HSignature σ) bound free sort → Option (Term σ bound free sort)
   | _, .bvar entry => some (.bvar entry)
@@ -35,7 +35,7 @@ def Term.lower? {bound free : SortContext σ} :
   | _, .app (HenkinFunc.witness _ _) _ => none
 
 /-- 尝试把 Henkin 参数列识别为原签名参数列。 -/
-def Arguments.lower? {bound free : SortContext σ} :
+noncomputable def Arguments.lower? {bound free : SortContext σ} :
     {sorts : List σ.SortSymbol} →
       Arguments (HSignature σ) bound free sorts →
         Option (Arguments σ bound free sorts)
@@ -49,7 +49,7 @@ def Arguments.lower? {bound free : SortContext σ} :
 end
 
 /-- 尝试把 Henkin 公式识别为原签名公式。 -/
-def Formula.lower? {bound free : SortContext σ} :
+noncomputable def Formula.lower? {bound free : SortContext σ} :
     Formula (HSignature σ) bound free → Option (Formula σ bound free)
   | .falsum => some .falsum
   | .truth => some .truth
@@ -165,7 +165,7 @@ theorem liftFormula_injective
 mutual
 
 /-- 空见证支持的 Henkin 项直接降为原签名项。 -/
-def Term.lower {bound free : SortContext σ} :
+noncomputable def Term.lower {bound free : SortContext σ} :
     {sort : σ.SortSymbol} →
       (term : Term (HSignature σ) bound free sort) →
       Term.witnessSupport term = [] → Term σ bound free sort
@@ -177,7 +177,7 @@ def Term.lower {bound free : SortContext σ} :
       simp [Term.witnessSupport] at hSupport
 
 /-- 空见证支持的 Henkin 参数列直接降为原签名参数列。 -/
-def Arguments.lower {bound free : SortContext σ} :
+noncomputable def Arguments.lower {bound free : SortContext σ} :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments (HSignature σ) bound free sorts) →
       Arguments.witnessSupport arguments = [] →
@@ -190,7 +190,7 @@ def Arguments.lower {bound free : SortContext σ} :
 end
 
 /-- 空见证支持的 Henkin 公式直接降为原签名公式。 -/
-def Formula.lower {bound free : SortContext σ} :
+noncomputable def Formula.lower {bound free : SortContext σ} :
     (formula : Formula (HSignature σ) bound free) →
     Formula.witnessSupport formula = [] → Formula σ bound free
   | .falsum, _ => .falsum
@@ -290,7 +290,7 @@ theorem Formula.lift_lower
 namespace VariableSubstitution
 
 /-- 空见证支持的统一变量替换逐槽降回原签名。 -/
-def lower
+noncomputable def lower
     {bound free : SortContext σ} :
     {source : SortContext σ} →
       (substitution : VariableSubstitution (HSignature σ) source bound free) →
@@ -372,7 +372,7 @@ structure Lowered
   lift_source : liftFormula source = target
 
 /-- 空载荷支持的 Henkin 基础公理直接降回原签名。 -/
-def lower
+noncomputable def lower
     {free : SortContext σ}
     {target : OpenFormula (HSignature σ) free}
     (hAxiom : HilbertBaseAxiom (HSignature σ) target)
@@ -645,6 +645,7 @@ end HilbertBaseAxiom
 
 namespace Formula
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 被提升公式若呈蕴含形，则原公式本身也具有唯一对应的蕴含分解。 -/
 structure ImpPreimage {free : SortContext σ}
     (source : OpenFormula σ free)
@@ -656,7 +657,7 @@ structure ImpPreimage {free : SortContext σ}
   lift_consequent : liftFormula sourceConsequent = consequent
 
 /-- 提升不会伪造公式最外层的蕴含构造子。 -/
-def impPreimage {free : SortContext σ}
+noncomputable def impPreimage {free : SortContext σ}
     {source : OpenFormula σ free}
     {antecedent consequent : OpenFormula (HSignature σ) free}
     (hLift : liftFormula source = .imp antecedent consequent) :
@@ -692,7 +693,7 @@ structure Lowered {T : Theory σ} {free : SortContext σ}
 逐节点降低一棵已经清空有限见证支持的 Hilbert 推导。
 所有规则载荷都同步降低，因此结果不依赖额外桥接公理或默认项。
 -/
-def lower [DecidableEq σ.SortSymbol]
+noncomputable def lower [DecidableEq σ.SortSymbol]
     {T : Theory σ} {free : SortContext σ}
     {target : OpenFormula (HSignature σ) free}
     (proof : HilbertDerivation (liftTheory T) free target)

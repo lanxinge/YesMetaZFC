@@ -23,22 +23,22 @@ theorem h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmega �
   have unique x S T (hS : φ.denote ρ x S) (hT : φ.denote ρ x T) : S = T :=
     tc_unique_l hZF.1 ((hφ x S).mp hS) ((hφ x T).mp hT)
   obtain ⟨C, hC⟩ := ZF.exists_functionalImage hZF φ ρ A (fun x _ => total x) unique
-  obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun x _ => total x) (fun x _ => unique x) (fun x T hx hT => (hC T).mpr ⟨x, hx, hT⟩)
   have hCμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) ha hF (fun T hT => by
-    obtain ⟨x, hx, ht⟩ := (hC T).mp hT
+    obtain_dep ⟨x, hx, ht⟩ := (hC T).mp hT
     exact ⟨x, hx, (hf x T).mpr ⟨hx, ht⟩⟩)
   obtain ⟨U, hU⟩ := KP.exists_union (ZF.modelsKP hZF) C
   have hCt T (hT : M.mem T C) : M.TransitiveSet T := by
-    obtain ⟨x, _, hx⟩ := (hC T).mp hT
+    obtain_dep ⟨x, _, hx⟩ := (hC T).mp hT
     exact ((hφ x T).mp hx).1
   have hUt : M.TransitiveSet U := by
     intro x hx y hy
-    obtain ⟨T, hTC, hxT⟩ := (hU x).mp hx
+    obtain_dep ⟨T, hTC, hxT⟩ := (hU x).mp hx
     exact (hU y).mpr ⟨T, hTC, hCt T hTC x hxT y hy⟩
-  obtain ⟨ν, hν, hu⟩ := small_union_l I hZFC hω hχ hωχ hμ hCμ hU (fun T hTC => by
-    obtain ⟨x, hxA, hxT⟩ := (hC T).mp hTC
-    obtain ⟨S, ν, hS, hν, hs⟩ := (hH x).mp (hA x hxA)
+  obtain_dep ⟨ν, hν, hu⟩ := small_union_l I hZFC hω hχ hωχ hμ hCμ hU (fun T hTC => by
+    obtain_dep ⟨x, hxA, hxT⟩ := (hC T).mp hTC
+    obtain_dep ⟨S, ν, hS, hν, hs⟩ := (hH x).mp (hA x hxA)
     have he := tc_unique_l hZF.1 ((hφ x T).mp hxT) hS
     exact ⟨ν, hν, he.symm ▸ hs⟩)
   apply (hH A).mpr

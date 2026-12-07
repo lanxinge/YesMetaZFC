@@ -16,7 +16,7 @@ variable (fc : σ.FuncSymbol → Bool) (rc : σ.RelSymbol → Bool)
 variable (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol)
 variable (hRelations : ∀ symbol, rc symbol = true → relations symbol = I.relation symbol)
 
-abbrev regraph : Interpretation σ τ := { I with function := functions, relation := relations }
+noncomputable abbrev regraph : Interpretation σ τ := { I with function := functions, relation := relations }
 
 mutual
 theorem term_congr (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol) {sb sf : SortContext σ} {bound free : SortContext τ} {sort : σ.SortSymbol}

@@ -16,13 +16,13 @@ structure Gm_world_m where
   zfc : model.Models ZFC
 
 /-- 无指定参数时的隶属同构。 -/
-def Mv_iso_d (M : Structure.{u}) (N : Structure.{v}) : Prop :=
+noncomputable def Mv_iso_d (M : Structure.{u}) (N : Structure.{v}) : Prop :=
   Miso_over_d (A := Empty) M N (fun _ _ => False) (fun _ _ => False)
 
 theorem mv_iso_refl_l (M : Structure.{u}) : Mv_iso_d M M :=
   ⟨id, fun _ _ => Iff.rfl, fun _ _ e => e, fun x => ⟨x, rfl⟩, fun a => a.elim⟩
 
-def Gm_step_d (W V : Gm_world_m.{u}) : Prop :=
+noncomputable def Gm_step_d (W V : Gm_world_m.{u}) : Prop :=
   ∃ B R z G, Cond_order_d W.model B R z ∧ Generic_d W.model B R z G ∧
     Mv_iso_d (extension_l W.model (ZFC.models_zf_l W.zfc) B R z G) V.model
 
@@ -50,24 +50,24 @@ theorem gm_extension_l (W : Gm_world_m.{u}) {B R z G}
     ∃ V : Gm_world_m.{u}, V.model = extension_l W.model (ZFC.models_zf_l W.zfc) B R z G ∧
       Gm_step_d W V := by
   let V : Gm_world_m := ⟨_, preserves_zfc_l O W.zfc g⟩
-  exact ⟨V, rfl, B, R, z, G, O, g, mv_iso_refl_l _⟩
+  exact_pack ⟨V, rfl, B, R, z, G, O, g, mv_iso_refl_l _⟩
 
-def Gm_truth_d (W : Gm_world_m.{u}) (φ : Sentence) : Prop :=
+noncomputable def Gm_truth_d (W : Gm_world_m.{u}) (φ : Sentence) : Prop :=
   ∀ V, Gm_reach_d W V → V.model.SatisfiesSentence φ
 
 /-- 同一脱殊复宇宙内有 CH 的两侧见证，并保留它们与原世界的一步关系。 -/
 theorem gm_ch_split_l (W : Gm_world_m.{u}) (s : Nat → W.model.Domain) (hs : Function.Surjective s) :
     ∃ U V, Gm_step_d W U ∧ Gm_step_d W V ∧
       U.model.Models (ZFC_CH kpair_convention_l) ∧ V.model.Models (ZFC_not_CH kpair_convention_l) := by
-  obtain ⟨B, R, G, O, g, ch⟩ := ch_extension_l W.model W.zfc s hs
-  obtain ⟨C, S, H, P, h, nch⟩ := not_ch_extension_l W.model W.zfc s hs
-  obtain ⟨U, u, wu⟩ := gm_extension_l W O g
-  obtain ⟨V, v, wv⟩ := gm_extension_l W P h
-  exact ⟨U, V, wu, wv, u ▸ ch, v ▸ nch⟩
+  obtain_dep ⟨B, R, G, O, g, ch⟩ := ch_extension_l W.model W.zfc s hs
+  obtain_dep ⟨C, S, H, P, h, nch⟩ := not_ch_extension_l W.model W.zfc s hs
+  obtain_dep ⟨U, u, wu⟩ := gm_extension_l W O g
+  obtain_dep ⟨V, v, wv⟩ := gm_extension_l W P h
+  exact_pack ⟨U, V, wu, wv, u ▸ ch, v ▸ nch⟩
 
 theorem gm_countable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧
     ∃ s : Nat → W.model.Domain, Function.Surjective s := by
-  obtain ⟨M, z, wf, c⟩ := countable_ground_l
+  obtain_dep ⟨M, z, wf, c⟩ := countable_ground_l
   exact ⟨⟨M, z⟩, wf, c⟩
 
 open Model.SmallGraph in

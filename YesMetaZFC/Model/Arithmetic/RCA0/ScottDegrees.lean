@@ -11,7 +11,7 @@ open Logic FirstOrder Logic.Arithmetic.Recursive.Oracle Logic.Arithmetic.NatPair
 open Logic.Arithmetic.PrimitiveRecursive Logic.Arithmetic.BinaryWord PA.Scott DeadBranches
 set_option autoImplicit false
 
-def Cone_d (X Y : Nat → Bool) : Prop := Rec_d X (bit_l Y)
+noncomputable def Cone_d (X Y : Nat → Bool) : Prop := Rec_d X (bit_l Y)
 
 theorem cone_ideal_m (X : Nat → Bool) : Ideal_d (Cone_d X) where
   inhabited_m := ⟨X, Prim.bit.rec_m⟩
@@ -20,14 +20,14 @@ theorem cone_ideal_m (X : Nat → Bool) : Ideal_d (Cone_d X) where
 
 theorem scott_above_m {F : (Nat → Bool) → Prop} (hS : Scott_d F) {X : Nat → Bool} (hx : F X) :
     ∃ Y, F Y ∧ Rec_d Y (bit_l X) ∧ ¬ Rec_d X (bit_l Y) := by
-  obtain ⟨A, B, ha, hb, disj, no⟩ := inseparable_m X
-  obtain ⟨D, hd, yes, neg⟩ := SeparatorTree.separates_m hS X hx A B ha hb disj
+  obtain_dep ⟨A, B, ha, hb, disj, no⟩ := inseparable_m X
+  obtain_dep ⟨D, hd, yes, neg⟩ := SeparatorTree.separates_m hS X hx A B ha hb disj
   refine ⟨join_l X D, hS.join_m _ _ hx hd, (Prim.join_left_m _ _).rec_m, fun red => ?_⟩
   exact no D ((Prim.join_right_m _ _).rec_m.trans_m red) yes neg
 
 theorem cone_not_wkl_m (X : Nat → Bool) : ¬ Theory.Models (ideal_l (cone_ideal_m X)) Logic.Arithmetic.WKL0.theory_m := by
   intro h
-  obtain ⟨Y, le, _, no⟩ := scott_above_m ((scott_wkl_iff_m (cone_ideal_m X)).mpr h) (X := X) Prim.bit.rec_m
+  obtain_dep ⟨Y, le, _, no⟩ := scott_above_m ((scott_wkl_iff_m (cone_ideal_m X)).mpr h) (X := X) Prim.bit.rec_m
   exact no le
 
 /-- 对堆码树，路径的特征函数可由给定跳跃实数计算。 -/
@@ -37,7 +37,7 @@ theorem path_below_jump_m {X J T : Nat → Bool} (jump : ∀ i, Jump.jump_d X i 
   obtain ⟨e, he⟩ := Jump.complete_m ((prefer_ce_m T true).transport_m red)
   let D (a : Nat) := J (pair_l e a)
   have eq (a : Nat) : prefer_d T true a ↔ D a=true := (he a).trans (jump _)
-  obtain ⟨f, hf, path⟩ := SeparationPath.follow_m (D := D) root (fun a => (eq a).mp) (fun a h => by
+  obtain_dep ⟨f, hf, path⟩ := SeparationPath.follow_m (D := D) root (fun a => (eq a).mp) (fun a h => by
     cases b : D a with
     | false => rfl
     | true => exact (prefer_disjoint_m tree a ((eq a).mpr b) h).elim)
@@ -48,7 +48,7 @@ theorem scott_path_below_jump_m {X J T : Nat → Bool} (jump : ∀ i, Jump.jump_
     (inf : ∀ n, ∃ l : List Bool, l.length=n ∧ T (bits_code_l l)=true) :
     ∃ f, Rec_d J (bit_l f) ∧ ∀ n, T (bits_code_l (path_l f n))=true := by
   obtain ⟨tree, root⟩ := SeparationPath.heap_tree_m pref inf
-  obtain ⟨f, hf, e⟩ := path_below_jump_m jump ((query_m T ScottCoding.packed_rec_m).trans_m red) tree root
+  obtain_dep ⟨f, hf, e⟩ := path_below_jump_m jump ((query_m T ScottCoding.packed_rec_m).trans_m red) tree root
   exact ⟨f, hf, fun n => by simpa only [ScottCoding.packed_word_m] using e n⟩
 
 end YesMetaZFC.Model.Arithmetic.RCA0

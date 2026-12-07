@@ -31,16 +31,16 @@ theorem ja_order_least0_iff_l (K : M.Models KP) {n} (φ : Delta0UnarySchema n) (
     funext (Fin.cases rfl (fun i => i.elim0))
   constructor
   · rintro ⟨candidate,a,b,U,R,oa,ob,lev,⟨q,state,tag⟩,xu,min⟩
-    obtain ⟨V,v⟩ := ((rc_value_s ja_op_s).sat_l (ja_env_l S) a U).mp lev
-    obtain ⟨T,t⟩ := ((rc_value_s ja_order_op_s).sat_l (ja_env_l s) b q).mp state
+    obtain_dep ⟨V,v⟩ := ((rc_value_s ja_op_s).sat_l (ja_env_l S) a U).mp lev
+    obtain_dep ⟨T,t⟩ := ((rc_value_s ja_order_op_s).sat_l (ja_env_l s) b q).mp state
     have v₀ := (rc_matrix_sat_l K.1 ja_op_s (ja_env_l S) a U V).mp v
     have t₀ := (rc_matrix_sat_l K.1 ja_order_op_s (ja_env_l s) b q T).mp t
-    obtain ⟨W,cover⟩ := kp_finite_cover_l K [a,b,U,R,q,V,T]
-    exact ⟨W,candidate,a,(cover a (by simp)).2,b,(cover b (by simp)).2,U,(cover U (by simp)).2,
+    obtain_dep ⟨W,cover⟩ := kp_finite_cover_l K [a,b,U,R,q,V,T]
+    exact_pack ⟨W,candidate,a,(cover a (by simp)).2,b,(cover b (by simp)).2,U,(cover U (by simp)).2,
       R,(cover R (by simp)).2,q,(cover q (by simp)).2,V,(cover V (by simp)).2,T,(cover T (by simp)).2,
       oa,ob,xu,tag,by simpa only [row,ja_env_l] using v₀,by simpa only [row,ja_env_l] using t₀,min⟩
   · rintro ⟨W,candidate,a,_,b,_,U,_,R,_,q,_,V,_,T,_,oa,ob,xu,tag,v,t,min⟩
-    exact ⟨candidate,a,b,U,R,oa,ob,
+    exact_pack ⟨candidate,a,b,U,R,oa,ob,
       ((rc_value_s ja_op_s).sat_l (ja_env_l S) a U).mpr
         ⟨V,(rc_matrix_sat_l K.1 ja_op_s (ja_env_l S) a U V).mpr (by simpa only [row,ja_env_l] using v)⟩,
       ⟨q,((rc_value_s ja_order_op_s).sat_l (ja_env_l s) b q).mpr

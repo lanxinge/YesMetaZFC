@@ -9,15 +9,15 @@ open Definitional.Project InnerModel Descriptive Relative
 universe u
 variable {M : Structure.{u}}
 
-private def kc_agree_m {n} (f g b i j : Term n) : Formula 1 n :=
+private noncomputable def kc_agree_m {n} (f g b i j : Term n) : Formula 1 n :=
   kc_all_m f (.iff (kc_edge_m f.weaken g.weaken b.weaken .newest i.weaken)
     (kc_edge_m f.weaken g.weaken b.weaken .newest j.weaken))
 
-private def kc_ext_row_m {n} (f g b i j : Term n) : Formula 1 n :=
+private noncomputable def kc_ext_row_m {n} (f g b i j : Term n) : Formula 1 n :=
   .imp (kc_bit_m f g b i i) (.imp (kc_bit_m f g b j j)
     (.imp (kc_agree_m f g b i j) (Formula.extensionalEq i j)))
 
-def kc_shape_m {n} (f g b : Term n) : Formula 1 n :=
+noncomputable def kc_shape_m {n} (f g b : Term n) : Formula 1 n :=
   .conj (kc_some_m f (.conj (Formula.forallMem .newest .falsum)
     (kc_bit_m f.weaken g.weaken b.weaken .newest .newest)))
     (kc_all_m f (kc_all_m f.weaken (kc_ext_row_m f.weaken.weaken g.weaken.weaken b.weaken.weaken
@@ -66,11 +66,11 @@ private theorem kc_shape_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b : T
     intro k kd
     exact (read.edges k i).trans ((agree k (sub k kd)).trans (read.edges k j).symm)
 
-private def kc_desc_row_m {n} (f g b c i j x y : Term n) : Formula 1 n :=
+private noncomputable def kc_desc_row_m {n} (f g b c i j x y : Term n) : Formula 1 n :=
   .imp (KP.succ0_m j i) (.imp (rd_entry0_m i x c) (.imp (rd_entry0_m j y c) (kc_edge_m f g b y x)))
 
 /-- 下降检验只量化自然数，下降函数本身由实数量词提供。 -/
-def kc_desc_m {n} (f g b c : Term n) : Formula 1 n :=
+noncomputable def kc_desc_m {n} (f g b c : Term n) : Formula 1 n :=
   kc_all_m f (kc_all_m f.weaken (kc_all_m f.weaken.weaken (kc_all_m f.weaken.weaken.weaken
     (kc_desc_row_m f.weaken.weaken.weaken.weaken g.weaken.weaken.weaken.weaken b.weaken.weaken.weaken.weaken
       c.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) (.bound 1) .newest))))
@@ -102,8 +102,8 @@ private theorem kc_desc_target_l {ω f g b D R c : M.Domain} (hw : M.IsOmega ω)
     (cf : Fn0_d ω ω c) (read : Kc_rel_d f g b D R) (h : Wf_desc_d R c) : Fn0_d ω D c := by
   apply cf.retarget_l
   intro i x ix
-  obtain ⟨j,step,jw⟩ := hw.1.2 i (cf.bound_l ix).1
-  obtain ⟨y,_,jy⟩ := cf.2.1 j jw
+  obtain_dep ⟨j,step,jw⟩ := hw.1.2 i (cf.bound_l ix).1
+  obtain_dep ⟨y,_,jy⟩ := cf.2.1 j jw
   exact (read.carrier x).mpr ((read.edges y x).mp (h i j x y step ix jy)).2.1
 
 theorem kc_shape_closed_l {n} (f g b : Term n) (hf : f.freeSupport = [])
@@ -130,7 +130,7 @@ theorem kc_desc_closed_l {n} (f g b c : Term n) (hf : f.freeSupport = [])
   all_goals simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,hc]
 
 /-- 槽依次是配对的两列以及待检实数；新增的实数槽承载可能的下降。 -/
-def kc_valid_t : Rt_form_m 3 :=
+noncomputable def kc_valid_t : Rt_form_m 3 :=
   .conj (.bounded (kc_shape_m (.bound 0) (.bound 1) (.bound 2))
       (kc_shape_closed_l _ _ _ rfl rfl rfl) (kc_shape_delta_l ..))
     (.neg (.existsR (.bounded (kc_desc_m (.bound 1) (.bound 2) (.bound 3) (.bound 0))
@@ -142,8 +142,8 @@ structure Kc_valid_d (z D R : M.Domain) : Prop where
   wf : Wf_rel_d D R
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 private theorem kc_valid_test_l (E : Extensional M) {ω z A B f g b D R : M.Domain} (hw : M.IsOmega ω)
     (hz : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
@@ -191,7 +191,7 @@ theorem kc_valid_truth_l {ω z A B f g b D R : M.Domain} (hw : M.IsOmega ω) (dc
     (sub : M.MemberSubset D ω) (read : Kc_rel_d f g b D R) :
     Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) ↔ Kc_valid_d z D R :=
   ⟨fun h => by
-    obtain ⟨root,ext,no⟩ := (kc_valid_test_l Z.1 hw hz zw Breal ff sub read).mp h
+    obtain_dep ⟨root,ext,no⟩ := (kc_valid_test_l Z.1 hw hz zw Breal ff sub read).mp h
     exact ⟨root,ext,wf_of_no_desc_l Z dc no⟩,fun h => h.truth_l Z hw hz zw Breal ff sub read⟩
 
 /-- 实数模板接受的每个码都产生实际传递集、同构图和根的值。 -/
@@ -202,11 +202,11 @@ theorem kc_collapse_l {ω z A B f g b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d
     ∃ D R Y F x, M.MemberSubset D ω ∧ Kc_rel_d f g b D R ∧ Kc_valid_d z D R ∧
       M.TransitiveSet Y ∧ M.IsSetBijectionFromTo I F D Y ∧ Rd_entry_d z x F ∧
       ∀ i j a c, Rd_entry_d i a F → Rd_entry_d j c F → (Kc_edge_d f g b i j ↔ M.mem a c) := by
-  obtain ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
+  obtain_dep ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
   have h := (kc_valid_truth_l Z hw dc hz zw Breal index.fst sub read).mp valid
-  obtain ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) h.wf h.ext
-  obtain ⟨x,_,root⟩ := bij.1.1.2.2 z h.root
-  exact ⟨D,R,Y,F,x,sub,read,h,trans,bij,root,fun i j a c ia jc =>
+  obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) h.wf h.ext
+  obtain_dep ⟨x,_,root⟩ := bij.1.1.2.2 z h.root
+  exact_pack ⟨D,R,Y,F,x,sub,read,h,trans,bij,root,fun i j a c ia jc =>
     (read.edges i j).symm.trans (edges i j a c ia jc)⟩
 
 /-- 校验壳使用同一个形状公式。良基失败时给出实际下降实数，另一侧给出实际坍塌。 -/
@@ -221,13 +221,13 @@ theorem kc_collapse_alternative_l {ω z f g b : M.Domain} (hw : M.IsOmega ω) (d
       M.TransitiveSet Y ∧ M.IsSetBijectionFromTo I F D Y ∧ Rd_entry_d z x F ∧
       ∀ i j a c, Rd_entry_d i a F → Rd_entry_d j c F → (Kc_edge_d f g b i j ↔ M.mem a c) := by
   classical
-  obtain ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
+  obtain_dep ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
   let ρ : Env M 3 := ⟨fun i => [f,g,b].get i,fun _ => ω⟩
   have sh : M.mem z D ∧ Wc_ext_d D R :=
     (kc_shape_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) index.fst read sub hz zw).mp shape
   by_cases wf : Wf_rel_d D R
-  · obtain ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) wf sh.2
-    obtain ⟨x,_,root⟩ := bij.1.1.2.2 z sh.1
+  · obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) wf sh.2
+    obtain_dep ⟨x,_,root⟩ := bij.1.1.2.2 z sh.1
     exact .inr ⟨D,R,Y,F,x,sub,read,sh.1,trans,bij,root,fun i j a c ia jc =>
       (read.edges i j).symm.trans (edges i j a c ia jc)⟩
   · left

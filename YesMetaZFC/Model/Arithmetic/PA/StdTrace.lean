@@ -6,10 +6,10 @@ open Logic FirstOrder Logic.Arithmetic
 set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
-local notation "N" => Numeral.value_l (ℳ := A)
+local_alias "N" => Numeral.value_l (ℳ := A)
 
 /-- 读回公式的首槽是索引，次槽是编码。 -/
-def read_d (β : OpenFormula signature_m [.num,.num]) (i a : num_l A) : Prop :=
+noncomputable def read_d (β : OpenFormula signature_m [.num,.num]) (i a : num_l A) : Prop :=
   β.satisfies ((Env.empty.pushFree a).pushFree i)
 
 /-- 若读回公式能实现每个标准有限模式，则它能用一个数记录任何带参数公式的标准迹。 -/
@@ -51,14 +51,14 @@ theorem code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
       Formula.satisfies, lt_sat_m, Term.eval, read, ins]
     rfl
   have std (n : Nat) : θ.satisfies (ρ.pushFree (N n)) := by
-    obtain ⟨a, ha⟩ := finite (fun i => φ.satisfies (ρ.pushFree (N i))) n
+    obtain_dep ⟨a, ha⟩ := finite (fun i => φ.satisfies (ρ.pushFree (N i))) n
     apply (sat (N n)).mpr
     refine ⟨a, fun x hx => ?_⟩
-    obtain ⟨j,e⟩ := (Numeral.lt_value_m h n).mp hx
+    obtain_dep ⟨j,e⟩ := (Numeral.lt_value_m h n).mp hx
     rw [e]
     exact ha j.val j.isLt
-  obtain ⟨b, nb, ht⟩ := overspill_m h (non.imp (fun _ hn i e => hn ⟨i,e⟩)) θ ρ std
-  obtain ⟨a,ha⟩ := (sat b).mp ht
+  obtain_dep ⟨b, nb, ht⟩ := overspill_m h (non.imp (fun _ hn i e => hn ⟨i,e⟩)) θ ρ std
+  obtain_dep ⟨a,ha⟩ := (sat b).mp ht
   exact ⟨a, fun i => ha (N i) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) i)⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.StdTrace

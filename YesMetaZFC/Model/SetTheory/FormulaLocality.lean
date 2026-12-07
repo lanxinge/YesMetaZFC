@@ -15,11 +15,11 @@ namespace Interpretation
 variable {σ : AtomSignature.{u}} {M : Structure.{v}} (I : Interpretation.{u,v} σ)
 
 /-- 只约束当前公式能使用的原子，并固定实际模型。 -/
-def Atom_local (k : Nat) : Prop :=
+noncomputable def Atom_local (k : Nat) : Prop :=
   ∀ (r : σ.Symbol), σ.stage r < k → ∀ (t : Fin (σ.arity r) → M.Domain) g h,
     I.atom r t g ↔ I.atom r t h
 
-def Closed_local (k : Nat) : Prop :=
+noncomputable def Closed_local (k : Nat) : Prop :=
   ∀ {d} (p : Formula σ .named k d), p.FreeClosed → ∀ (ρ η : SetTheory.Env M d),
     ρ.bound = η.bound → (Semantics.satisfies I ρ p ↔ Semantics.satisfies I η p)
 

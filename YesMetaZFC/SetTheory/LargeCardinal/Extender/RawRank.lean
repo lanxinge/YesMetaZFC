@@ -38,8 +38,8 @@ structure Er_system_d (ω κ L Y S F k J O Z A p T V : M.Domain) : Prop
 theorem Er_component_d.unique_l (hE : Extensional M) {ω κ L N Y S F k a c d Γ : M.Domain}
     (family : Em_source_d ω κ L N F) (fk : Fn0_d Γ Y k)
     (h : Er_component_d I ω κ L Y S F k a c) (g : Er_component_d I ω κ L Y S F k a d) : c = d := by
-  obtain ⟨n, D, U, x, t, G, p, C, T, _, fa, space, haU, hDx, ht, hG, model⟩ := h
-  obtain ⟨n', D', U', x', t', G', p', C', T', _, fa', space', haU', hDx', ht', hG', model'⟩ := g
+  obtain_dep ⟨n, D, U, x, t, G, p, C, T, _, fa, space, haU, hDx, ht, hG, model⟩ := h
+  obtain_dep ⟨n', D', U', x', t', G', p', C', T', _, fa', space', haU', hDx', ht', hG', model'⟩ := g
   have eq := fa'.domain_eq_l hE fa
   subst n'
   have eq := hE.eq_of_same_members D' D (fun s => (space' s).trans (space s).symm)
@@ -56,16 +56,16 @@ theorem Er_component_d.unique_l (hE : Extensional M) {ω κ L N Y S F k a c d Γ
 
 section Construction
 variable (hZF : M.Models ZF)
-local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Er_system_d.model_l {ω κ L Y S F k J O Z A p T V a B : M.Domain}
     (h : Er_system_d Kp ω κ L Y S F k J O Z A p T V) (hat : Ep_at_d Z a B) :
     ∃ o C W, Rd_entry_d a o Z ∧ Er_component_d Kp ω κ L Y S F k a o ∧ Smdl_d Kp o C W ∧ M.mem B C := by
-  obtain ⟨o, C, W, hao, pair, hB⟩ := hat
+  obtain_dep ⟨o, C, W, hao, pair, hB⟩ := hat
   have component := h.components a o hao
-  obtain ⟨_, _, _, _, _, _, _, C', W', _, _, _, _, _, _, _, model⟩ := component
+  obtain_dep ⟨_, _, _, _, _, _, _, C', W', _, _, _, _, _, _, _, model⟩ := component
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair model.code.1
-  exact ⟨o, C, W, hao, h.components a o hao, model.code, hB⟩
+  exact_pack ⟨o, C, W, hao, h.components a o hao, model.code, hB⟩
 
 theorem er_component_exists_l {ω c X R c' Y S q H Γ k N κ L F a n D U : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (mx : Smem_d Kp c X R)
@@ -78,18 +78,18 @@ theorem er_component_exists_l {ω c X R c' Y S q H Γ k N κ L F a n D U : M.Dom
     (pred : ∀ x z, Rd_entry_d x z k → ∀ w, Rd_entry_d w z S ↔ ∃ y, M.mem y x ∧ Rd_entry_d y w k)
     (hn : M.mem n ω) (fa : Fn0_d n L a) (space : Ep_space_d κ n D) (haU : Rd_entry_d a U F)
     (hD : M.mem D Γ) (measure : Sf_ultra_d N D U) : ∃ o, Er_component_d Kp ω κ L Y S F k a o := by
-  obtain ⟨d, t, P, V, hDd, hdH, ht, ft, domain, hP, inN, ultra, restrict⟩ :=
+  obtain_dep ⟨d, t, P, V, hDd, hdH, ht, ft, domain, hP, inN, ultra, restrict⟩ :=
     hq.measure_raw_l Kp hZF hω mx.1 theory model closed hΓ inside fk image pred hD measure
   have hd := fk.1.output_mem_of_pairMember hDd
   have ext : Rf_ext_d Kp Y S := hq.extensional_l hZF hω mx.1 model (rf_ext_mem_l Kp hZF.1 hX mx)
   have collect := (sc_collection_iff_l Kp hZF hω mx.1 model
     (smem_ext_l Kp mx.1 mx.2 hX hZF.1) (ext.native_l Kp model.2.1) hq).mp collection
-  obtain ⟨μ, e, index⟩ := (small d hd hdH).index_l Kp model.2.1 ⟨d, hd⟩
-  obtain ⟨G, o, p, C, T, _, _, quotient, _, functions, _⟩ := rc_successor_l hZF hω
+  obtain_dep ⟨μ, e, index⟩ := (small d hd hdH).index_l Kp model.2.1 ⟨d, hd⟩
+  obtain_dep ⟨G, o, p, C, T, _, _, quotient, _, functions, _⟩ := rc_successor_l hZF hω
     (rf_ext_mem_l Kp hZF.1 hX mx) mx.1 theory model hq
     ⟨d, hd⟩ (collect model.2.1 ⟨d, hd⟩ μ e index) (fn0_of_function_l (ZF.modelsKP hZF) ft) domain hP measure.base measure.proper
     (fun A B ha hb => measure.upward A B ha (inN B hb) (ultra.field.bounds B hb)) ultra restrict
-  exact ⟨o, n, D, U, d, t, G, p, C, T, hn, fa, space, haU, hDd, ht,
+  exact_pack ⟨o, n, D, U, d, t, G, p, C, T, hn, fa, space, haU, hDd, ht,
     (rc_family_native_l Kp model.2.1 (ext.native_l Kp model.2.1) ⟨d, hd⟩ (fn0_of_function_l (ZF.modelsKP hZF) ft)).mpr functions, quotient⟩
 
 end Construction
@@ -107,7 +107,7 @@ variable {M : Structure.{u}}
 
 section Components
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_components_l {ω c X R c' Y S q H N κ L F Γ k : M.Domain}
   (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (mx : Smem_d I c X R)
@@ -127,21 +127,21 @@ theorem er_components_l {ω c X R c' Y S q H N κ L F Γ k : M.Domain}
     code := closedₛ er_component_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat a o : φ.denote η a o ↔ Er_component_d I ω κ L Y S F k a o := readₛ er_component_sat_l I hZF.1 ..
   have total a (ha : M.mem a J) : ∃ o, φ.denote η a o := by
-    obtain ⟨n, hn, fa, _⟩ := indices a ha
-    obtain ⟨U, haU⟩ := family.total n a hn fa
-    obtain ⟨n', D, _, fa', space, measure⟩ := family.measure a U haU
+    obtain_dep ⟨n, hn, fa, _⟩ := indices a ha
+    obtain_dep ⟨U, haU⟩ := family.total n a hn fa
+    obtain_dep ⟨n', D, _, fa', space, measure⟩ := family.measure a U haU
     have eq := fa'.domain_eq_l hZF.1 fa
     subst n'
-    obtain ⟨D', hD, space'⟩ := fs.spaces κ n hκ hn
+    obtain_dep ⟨D', hD, space'⟩ := fs.spaces κ n hκ hn
     have eq := hZF.1.eq_of_same_members D' D (fun s => (space' s).trans (space s).symm)
     subst D'
-    obtain ⟨o, component⟩ := er_component_exists_l hZF hω hX mx theory collection model hq small closed
+    obtain_dep ⟨o, component⟩ := er_component_exists_l hZF hω hX mx theory collection model hq small closed
       fs.transitive inside fk image pred hn fa space haU hD measure
     exact ⟨o, (sat a o).mpr component⟩
   have unique a (_ : M.mem a J) b d (hb : φ.denote η a b) (hd : φ.denote η a d) :=
     ((sat a b).mp hb).unique_l I hZF.1 family (fn0_of_function_l (ZF.modelsKP hZF) fk.1) ((sat a d).mp hd)
-  obtain ⟨Q, hQ⟩ := ZF.exists_functionalImageOn hZF φ η J total unique
-  obtain ⟨Z, hz, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η total unique
+  obtain_dep ⟨Q, hQ⟩ := ZF.exists_functionalImageOn hZF φ η J total unique
+  obtain_dep ⟨Z, hz, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η total unique
     (fun a o ha ho => (hQ o).mpr ⟨a, ha, ho⟩)
   exact ⟨Z, Q, fn0_of_function_l (ZF.modelsKP hZF) hz, fun a o hao => (sat a o).mp ((spec a o).mp hao).2⟩
 
@@ -149,8 +149,8 @@ end Components
 
 section Maps
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_component_map_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain}
   (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (mx : Smem_d I c X R)
@@ -172,8 +172,8 @@ theorem er_component_map_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain
       (∀ B C, Rd_entry_d B C j → Ep_lift_d ω κ L Y a b B C) ∧
       ∃ i D, Ep_space_d κ m D ∧ Smap_d I ω c' o₀ Y C₀ i ∧ ∀ x B, Rd_entry_d x B i ↔
         M.mem x Y ∧ M.mem B C₀ ∧ ∃ f, Fn0_d D Y f ∧ M.mem f B ∧ Rs_const_d D x f := by
-  obtain ⟨m', D, U, d, u, G₀, p₀, C₀, T₀, _, fa, ds, haU, hDd, hu, hG₀, model₀⟩ := first
-  obtain ⟨n', E, V, e, v, G₁, p₁, C₁, T₁, _, fb', es, hbV, hEe, hv, hG₁, model₁⟩ := last
+  obtain_dep ⟨m', D, U, d, u, G₀, p₀, C₀, T₀, _, fa, ds, haU, hDd, hu, hG₀, model₀⟩ := first
+  obtain_dep ⟨n', E, V, e, v, G₁, p₁, C₁, T₁, _, fb', es, hbV, hEe, hv, hG₁, model₁⟩ := last
   have eq := fa.domain_eq_l hZF.1 fra.1
   subst m'
   have eq := fb'.domain_eq_l hZF.1 fb
@@ -184,7 +184,7 @@ theorem er_component_map_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain
       (hG : Rc_family_d I Y S D d t G) (quotient : Rp_model_d I D Y U S o G p C T) (measure : Sf_ultra_d N D U) :
       ∃ P V, Rt_source_d I Y S D t P ∧ M.MemberSubset P N ∧ Rel_ultra_d D P V ∧
         (∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U) ∧ Rp_model_d I D Y V S o G p C T := by
-    obtain ⟨d', t', P, V, hDd', _, ht', ft, domain, hP, inN, ultra, restrict⟩ :=
+    obtain_dep ⟨d', t', P, V, hDd', _, ht', ft, domain, hP, inN, ultra, restrict⟩ :=
       hq.measure_raw_l I hZF hω mx.1 theory model closed low inside fk image pred
         (fk.1.input_mem_of_pairMember hDd) measure
     have eq := fk.1.1.2 D d' d hDd' hDd
@@ -193,29 +193,29 @@ theorem er_component_map_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain
     subst t'
     have functions := (rc_family_native_l I model.2.1 (ext.native_l I model.2.1)
       ⟨d, fk.1.output_mem_of_pairMember hDd⟩ (fn0_of_function_l (ZF.modelsKP hZF) ft)).mp hG
-    exact ⟨P, V, hP, inN, ultra, restrict, rc_restrict_model_l hZF hω
+    exact_pack ⟨P, V, hP, inN, ultra, restrict, rc_restrict_model_l hZF hω
       (rf_ext_mem_l I hZF.1 hX mx) mx.1 theory model hq
       ⟨d, fk.1.output_mem_of_pairMember hDd⟩ (fn0_of_function_l (ZF.modelsKP hZF) ft) domain hP measure.base
       (fun A B ha hb => measure.upward A B ha (inN B hb) (ultra.field.bounds B hb)) restrict
-      (fun g hg => by obtain ⟨_, _, f, _, decode⟩ := (functions g).mp hg; exact ⟨f, decode⟩) quotient⟩
-  obtain ⟨P, U', hP, inN, ultra, us, model₀'⟩ := prepare hDd hu hG₀ model₀ (family.at_l hZF.1 haU fa ds)
-  obtain ⟨Q, V', hQ, _, ultra', vs, model₁'⟩ := prepare hEe hv hG₁ model₁ (family.at_l hZF.1 hbV fb es)
+      (fun g hg => by obtain_dep ⟨_, _, f, _, decode⟩ := (functions g).mp hg; exact ⟨f, decode⟩) quotient⟩
+  obtain_dep ⟨P, U', hP, inN, ultra, us, model₀'⟩ := prepare hDd hu hG₀ model₀ (family.at_l hZF.1 haU fa ds)
+  obtain_dep ⟨Q, V', hQ, _, ultra', vs, model₁'⟩ := prepare hEe hv hG₁ model₁ (family.at_l hZF.1 hbV fb es)
   let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨d, fk.1.output_mem_of_pairMember hDd⟩
   let e' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨e, fk.1.output_mem_of_pairMember hEe⟩
-  obtain ⟨μ₀, f₀, small₀⟩ := (small d d'.property ((image d).mpr ⟨D, fk.1.input_mem_of_pairMember hDd, hDd⟩)).index_l I model.2.1 d'
-  obtain ⟨μ₁, f₁, small₁⟩ := (small e e'.property ((image e).mpr ⟨E, fk.1.input_mem_of_pairMember hEe, hEe⟩)).index_l I model.2.1 e'
+  obtain_dep ⟨μ₀, f₀, small₀⟩ := (small d d'.property ((image d).mpr ⟨D, fk.1.input_mem_of_pairMember hDd, hDd⟩)).index_l I model.2.1 d'
+  obtain_dep ⟨μ₁, f₁, small₁⟩ := (small e e'.property ((image e).mpr ⟨E, fk.1.input_mem_of_pairMember hEe, hEe⟩)).index_l I model.2.1 e'
   have ft (D d t) (hDd : Rd_entry_d D d k) (ht : M.IsRestrictionOf I t k D) :=
     fn0_of_function_l (ZF.modelsKP hZF) (ht.isSetFunctionFromTo fk.1 (low D (fk.1.input_mem_of_pairMember hDd)))
-  obtain ⟨_, _, j, _, _, _, _, _, embed, _, spec, lift, i, _, hi, _, ci, _, _⟩ :=
+  obtain_dep ⟨_, _, j, _, _, _, _, _, embed, _, spec, lift, i, _, hi, _, ci, _, _⟩ :=
     ep_raw_map_l hZFC hω hX mx theory collection model hq fs mg tg hκ fk pred d' e' μ₀ f₀ μ₁ f₁ hDd hEe hu hv
       small₀ small₁ hP hQ inN ultra ultra' us vs coherent hm hn fr fb fra haU hbV ds es inj
       ((rc_family_native_l I model.2.1 (ext.native_l I model.2.1) d' (ft D d u hDd hu)).mp hG₀)
       ((rc_family_native_l I model.2.1 (ext.native_l I model.2.1) e' (ft E e v hEe hv)).mp hG₁) model₀' model₁'
-  refine ⟨j, C₀, T₀, C₁, T₁, model₀.code, model₁.code, embed, spec, lift, i, D, ds, hi, fun x B => ?_⟩
+  refine_pack ⟨j, C₀, T₀, C₁, T₁, model₀.code, model₁.code, embed, spec, lift, i, D, ds, hi, fun x B => ?_⟩
   constructor
   · intro hxB
-    obtain ⟨hx, f, hf, fc, fp⟩ := (ci x B).mp hxB
-    exact ⟨hx, hi.1.1.output_mem_of_pairMember hxB, f, model₀'.map.functions f hf, model₀'.map.representative_l I ultra.base fp, fc⟩
+    obtain_dep ⟨hx, f, hf, fc, fp⟩ := (ci x B).mp hxB
+    exact_pack ⟨hx, hi.1.1.output_mem_of_pairMember hxB, f, model₀'.map.functions f hf, model₀'.map.representative_l I ultra.base fp, fc⟩
   · rintro ⟨hx, hB, f, _, hf, fc⟩
     have fp := model₀'.map.member_l I hZF.1 ultra.base hB hf
     exact (ci x B).mpr ⟨hx, f, model₀'.map.projection.input_mem_of_pairMember fp, fc, fp⟩
@@ -232,8 +232,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (mx : Smem_d I c X R)
@@ -254,55 +254,55 @@ theorem er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain}
       ∃ a D, (∀ z, ¬ M.mem z a) ∧ Ep_space_d κ a D ∧
         ∀ x E, Rd_entry_d x E i → ∃ B f u, Fn0_d D Y f ∧ M.mem f B ∧ Rs_const_d D x f ∧
           KPair_d M u a B ∧ Rd_entry_d u E r := by
-  obtain ⟨J, O, indices, order, os⟩ := ei_order_l hZF hω
-  obtain ⟨Z, Q, hz, components⟩ := er_components_l hZF hω hX mx theory collection model hq small closed
+  obtain_dep ⟨J, O, indices, order, os⟩ := ei_order_l hZF hω
+  obtain_dep ⟨Z, Q, hz, components⟩ := er_components_l hZF hω hX mx theory collection model hq small closed
     fs inside hκ fk image pred family (fun a ha => (indices a).mp ha)
-  obtain ⟨A, p, T, V, graph⟩ := eg_graphs_l hZF (κ := κ) (X := Y) order os indices hz
+  obtain_dep ⟨A, p, T, V, graph⟩ := eg_graphs_l hZF (κ := κ) (X := Y) order os indices hz
   have maps {a b o₀ o₁ m n r : M.Domain} := er_component_map_l hZFC hω hX mx theory collection model hq small closed
     fs mg tg inside hκ fk image pred family coherent (a := a) (b := b) (o₀ := o₀) (o₁ := o₁) (m := m) (n := n) (r := r)
   have transition : Eg_transition_d I ω κ L Y O Z := by
     intro a b hab
-    obtain ⟨ha, hb, t, m, n, hm, hn, ft, fb, fta⟩ := (os a b).mp hab
-    obtain ⟨c₀, _, hac⟩ := hz.2.1 a ha
-    obtain ⟨c₁, _, hbd⟩ := hz.2.1 b hb
-    obtain ⟨_, _, _, inj⟩ := (indices b).mp hb
-    obtain ⟨j, C₀, T₀, C₁, T₁, mc₀, mc₁, embed, spec, lift, _⟩ :=
+    obtain_dep ⟨ha, hb, t, m, n, hm, hn, ft, fb, fta⟩ := (os a b).mp hab
+    obtain_dep ⟨c₀, _, hac⟩ := hz.2.1 a ha
+    obtain_dep ⟨c₁, _, hbd⟩ := hz.2.1 b hb
+    obtain_dep ⟨_, _, _, inj⟩ := (indices b).mp hb
+    obtain_dep ⟨j, C₀, T₀, C₁, T₁, mc₀, mc₁, embed, spec, lift, _⟩ :=
       maps hm hn ft fb inj fta (components a c₀ hac) (components b c₁ hbd)
-    exact ⟨j, c₀, C₀, T₀, c₁, C₁, T₁, hac, hbd, mc₀, mc₁, embed, spec, lift⟩
+    exact_pack ⟨j, c₀, C₀, T₀, c₁, C₁, T₁, hac, hbd, mc₀, mc₁, embed, spec, lift⟩
   have reps a B (hat : Ep_at_d Z a B) : ∃ n, M.mem n ω ∧ Fn0_d n L a ∧
       (∃ f, M.mem f B) ∧ ∀ f, M.mem f B → Ep_fun_d κ Y n f := by
-    obtain ⟨o, C, W, hao, pair, hB⟩ := hat
-    obtain ⟨n, D, U, _, _, G, s, C', W', hn, fa, space, haU, _, _, functions, quotient⟩ := components a o hao
+    obtain_dep ⟨o, C, W, hao, pair, hB⟩ := hat
+    obtain_dep ⟨n, D, U, _, _, G, s, C', W', hn, fa, space, haU, _, _, functions, quotient⟩ := components a o hao
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair quotient.code.1
     have measure := (family.at_l hZF.1 haU fa space).base
-    obtain ⟨f, hfp⟩ := (quotient.map.range B).mp hB
+    obtain_dep ⟨f, hfp⟩ := (quotient.map.range B).mp hB
     exact ⟨n, hn, fa, ⟨f, quotient.map.representative_l I measure hfp⟩, fun g hg =>
       ⟨D, space, ((functions g).mp (quotient.map.projection.input_mem_of_pairMember
         (quotient.map.member_l I hZF.1 measure hB hg))).1⟩⟩
-  obtain ⟨diagram, lifts⟩ := graph.system_l hZF hω reps transition
+  obtain_dep ⟨diagram, lifts⟩ := graph.system_l hZF hω reps transition
   have elementary := graph.elementary_l hZF hω transition
-  obtain ⟨a, empty, haω⟩ := hω.1.1
+  obtain_dep ⟨a, empty, haω⟩ := hω.1.1
   have fa : Fn0_d a L a := ⟨fun x hx => (empty x hx).elim, fun x hx => (empty x hx).elim, fun x hx => (empty x hx).elim⟩
   have inj i j x (h : Rd_entry_d i x a) (_ : Rd_entry_d j x a) : i = j := h.elim fun z hz => (empty z hz.2).elim
   have haJ := (indices a).mpr ⟨a, haω, fa, inj⟩
-  obtain ⟨o₀, _, hao⟩ := hz.2.1 a haJ
+  obtain_dep ⟨o₀, _, hao⟩ := hz.2.1 a haJ
   have aa : Fn0_d a a a := ⟨fun x hx => (empty x hx).elim, fun x hx => (empty x hx).elim, fun x hx => (empty x hx).elim⟩
-  obtain ⟨_, C₀, T₀, _, _, mc₀, _, _, _, _, i₀, D, space, hi₀, const⟩ :=
+  obtain_dep ⟨_, C₀, T₀, _, _, mc₀, _, _, _, _, i₀, D, space, hi₀, const⟩ :=
     maps haω haω aa fa inj ⟨fa, fun x hx => (empty x hx).elim⟩ (components a o₀ hao) (components a o₀ hao)
   obtain ⟨B₀, hB₀⟩ := mc₀.2.1
-  obtain ⟨u, pair⟩ := (I).total a B₀
+  obtain_dep ⟨u, pair⟩ := (I).total a B₀
   have hu := (graph.nodes u).mpr ⟨a, B₀, pair, o₀, C₀, T₀, hao, mc₀.1, hB₀⟩
-  obtain ⟨o, r, C, W, limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
-  obtain ⟨v, hv, values⟩ := ep_stage_embedding_l hZF hω graph diagram limit elementary mc hao mc₀
-  obtain ⟨i, hi, square⟩ := smap_comp_l I hZF hi₀ hv
-  obtain ⟨q', hq', composition⟩ := smap_comp_l I hZF hq hi
-  refine ⟨J, O, Z, A, p, T, V, r, o, C, W, i, q', ⟨graph, components, diagram, lifts⟩,
+  obtain_dep ⟨o, r, C, W, limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
+  obtain_dep ⟨v, hv, values⟩ := ep_stage_embedding_l hZF hω graph diagram limit elementary mc hao mc₀
+  obtain_dep ⟨i, hi, square⟩ := smap_comp_l I hZF hi₀ hv
+  obtain_dep ⟨q', hq', composition⟩ := smap_comp_l I hZF hq hi
+  refine_pack ⟨J, O, Z, A, p, T, V, r, o, C, W, i, q', ⟨graph, components, diagram, lifts⟩,
     limit, mc, elementary, hi, hq', (fun certificate => certificate.map_l hZF hω mc hq'),
     composition, a, D, empty, space, fun x E hxE => ?_⟩
-  obtain ⟨_, B₁, hxB, hBE⟩ := (square x E).mp hxE
-  obtain ⟨_, _, f, ff, hf, fc⟩ := (const x B₁).mp hxB
-  obtain ⟨_, u, pair, huE⟩ := (values B₁ E).mp hBE
-  exact ⟨B₁, f, u, ff, hf, fc, pair, huE⟩
+  obtain_dep ⟨_, B₁, hxB, hBE⟩ := (square x E).mp hxE
+  obtain_dep ⟨_, _, f, ff, hf, fc⟩ := (const x B₁).mp hxB
+  obtain_dep ⟨_, u, pair, huE⟩ := (values B₁ E).mp hBE
+  exact_pack ⟨B₁, f, u, ff, hf, fc, pair, huE⟩
 
 /-- 原关系所属证书生成全部支撑及同一未坍塌极限，源和所属侧都可保留原关系。 -/
 theorem It_local_d.raw_ultrapower_l {ω c X R c' Y S q Γ cΓ RΓ H k N T H₀ k₀ κ : M.Domain}
@@ -327,9 +327,9 @@ theorem It_local_d.raw_ultrapower_l {ω c X R c' Y S q Γ cΓ RΓ H k N T H₀ k
         ∃ a D, (∀ z, ¬ M.mem z a) ∧ Ep_space_d κ a D ∧
           ∀ x E, Rd_entry_d x E j → ∃ B g u, Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g ∧
             KPair_d M u a B ∧ Rd_entry_d u E r := by
-  obtain ⟨L, F, length, family, coherent, table⟩ :=
+  obtain_dep ⟨L, F, length, family, coherent, table⟩ :=
     loc.raw_family_l hZF owner oc hN hω fs (tg.algebra_l _ (ZF.modelsKP hZF) fs.transitive mg) w ξ ℓ f hw hκ
-  refine ⟨L, F, length, family, coherent, table, ?_⟩
+  refine_pack ⟨L, F, length, family, coherent, table, ?_⟩
   exact er_ultrapower_l hZFC hω hX mx theory collection model hq small closed fs mg tg
     (fun _ h => h) (owner.injection.1.input_mem_of_pairMember hκ)
     layer.injection layer.image layer.predecessors family coherent
@@ -345,7 +345,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Er_system_d.bounded_l {ω c X R c' Y S q H N κ L F Γ k J O Z A p T V r C W
     A₀ b D₀ a₀ f₀ H₀ E : M.Domain}
@@ -361,29 +361,29 @@ theorem Er_system_d.bounded_l {ω c X R c' Y S q H N κ L F Γ k J O Z A p T V r
     (edge : Rd_entry_d E H₀ W) :
     ∃ n a D f g, M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧
       M.mem f Γ ∧ Fn0_d D A₀ f ∧ Cp0_d D Γ Y f k g ∧ Ep_repr_d r a g E := by
-  obtain ⟨u, huE⟩ := (limit.range E).mp (limit.bounded E H₀ edge).1
-  obtain ⟨v, B₀, pv, hfB₀, hvH⟩ := fv
-  obtain ⟨a, w, z, hwa, hza, huw, hvz, hwz⟩ := (limit.relation u v E H₀ huE hvH).mp edge
-  obtain ⟨P, pw, atP⟩ := system.toEg_graph_d.label_l hwa
-  obtain ⟨Q, pz, atQ⟩ := system.toEg_graph_d.label_l hza
-  obtain ⟨o, C₁, W₁, hao, component, mc, hPC⟩ := system.model_l hZF atP
-  obtain ⟨_, hz⟩ := system.codes
+  obtain_dep ⟨u, huE⟩ := (limit.range E).mp (limit.bounded E H₀ edge).1
+  obtain_dep ⟨v, B₀, pv, hfB₀, hvH⟩ := fv
+  obtain_dep ⟨a, w, z, hwa, hza, huw, hvz, hwz⟩ := (limit.relation u v E H₀ huE hvH).mp edge
+  obtain_dep ⟨P, pw, atP⟩ := system.toEg_graph_d.label_l hwa
+  obtain_dep ⟨Q, pz, atQ⟩ := system.toEg_graph_d.label_l hza
+  obtain_dep ⟨o, C₁, W₁, hao, component, mc, hPC⟩ := system.model_l hZF atP
+  obtain_dep ⟨_, hz⟩ := system.codes
   have hQC := (ep_at_read_l hz hao mc.1).mp atQ
   have rel := (ep_rel_read_l hz hao mc.1).mp ((system.toEg_graph_d.relation_l pw pz).mp hwz).2.2
-  obtain ⟨n, D, U, d, t, G, s, C₂, W₂, hn, fa, space, haU, hDd, ht, functions, quotient⟩ := component
+  obtain_dep ⟨n, D, U, d, t, G, s, C₂, W₂, hn, fa, space, haU, hDd, ht, functions, quotient⟩ := component
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I quotient.code mc
   have measure := family.at_l hZF.1 haU fa space
   -- 原常值沿同一实际支撑箭头拉回，仍是新分量中的处处常值。
-  obtain ⟨m, n', t₀, f', _, _, ft₀, fa', fta₀, hfQ, pull⟩ :=
+  obtain_dep ⟨m, n', t₀, f', _, _, ft₀, fa', fta₀, hfQ, pull⟩ :=
     system.representatives v z a₀ a B₀ Q pv pz hvz f₀ hfB₀
   have eq := fa'.domain_eq_l hZF.1 fa
   subst n'
-  obtain ⟨D', space₀, ff⟩ := pull.1
+  obtain_dep ⟨D', space₀, ff⟩ := pull.1
   have eq := ff.domain_eq_l hZF.1 ff₀
   subst D'
   have fc : Rs_const_d D b f' := by
     intro s hs
-    obtain ⟨v, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ft₀ ((space s).mp hs)
+    obtain_dep ⟨v, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ft₀ ((space s).mp hs)
     exact (pull.2.2 s v ((space s).mp hs) comp b).mpr (constant v ((space₀ v).mpr comp.1))
   have fp := quotient.map.member_l I hZF.1 measure.base hQC hfQ
   have ft := fn0_of_function_l (ZF.modelsKP hZF) (ht.isSetFunctionFromTo fk.1 (low D (fk.1.input_mem_of_pairMember hDd)))
@@ -393,14 +393,14 @@ theorem Er_system_d.bounded_l {ω c X R c' Y S q H N κ L F Γ k J O Z A p T V r
   let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨d, fk.1.output_mem_of_pairMember hDd⟩
   let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, fk.1.output_mem_of_pairMember hAb⟩
   have codes := (rc_family_native_l I model.2.1 (ext.native_l I model.2.1) d' ft).mp functions
-  obtain ⟨g, hg, gp, bound, _⟩ := rc_bounded_representative_l hZF hω model ext
+  obtain_dep ⟨g, hg, gp, bound, _⟩ := rc_bounded_representative_l hZF hω model ext
     (theory.map_l I hZF hω mx.1 model hq) d' ft domain
     measure.base measure.proper codes quotient ⟨b'.property, f', quotient.map.projection.input_mem_of_pairMember fp, fc, fp⟩ rel
-  obtain ⟨f, hf, fn, comp⟩ := (rr_bounded_functions_l hZF model.2.1 ext closed low algebra
+  obtain_dep ⟨f, hf, fn, comp⟩ := (rr_bounded_functions_l hZF model.2.1 ext closed low algebra
     fk image pred d' b' hDd hAb ht codes g).mp ⟨hg, bound⟩
-  obtain ⟨E', _, hwE⟩ := limit.projection.2.1 w (system.projection.bound_l hwa).1
+  obtain_dep ⟨E', _, hwE⟩ := limit.projection.2.1 w (system.projection.bound_l hwa).1
   have eq := limit.commute_l system.diagram huw huE hwE
-  exact ⟨n, a, D, f, g, hn, (system.projection.bound_l hwa).2, fa, space, hf, fn, comp,
+  exact_pack ⟨n, a, D, f, g, hn, (system.projection.bound_l hwa).2, fa, space, hf, fn, comp,
     w, P, pw, quotient.map.representative_l I measure.base gp, eq.symm ▸ hwE⟩
 
 theorem Er_system_d.bound_mem_l {ω κ L N Y S F k J O Z A p T V r C W D₀ b a₀ f₀ H₀ a g E : M.Domain}
@@ -408,24 +408,24 @@ theorem Er_system_d.bound_mem_l {ω κ L N Y S F k J O Z A p T V r C W D₀ b a�
     (limit : Di_limit_d A p T V r C W) (hb : M.mem b Y)
     (ff₀ : Fn0_d D₀ Y f₀) (constant : Rs_const_d D₀ b f₀) (fv : Ep_repr_d r a₀ f₀ H₀)
     (bound : ∀ s y, Rd_entry_d s y g → Rd_entry_d y b S) (gv : Ep_repr_d r a g E) : Rd_entry_d E H₀ W := by
-  obtain ⟨u, B, pu, hgB, huE⟩ := gv
-  obtain ⟨v, B₀, pv, hfB₀, hvH⟩ := fv
-  obtain ⟨c, w, z, hwc, hzc, huw, hvz⟩ := system.diagram.common_l (limit.projection.bound_l huE).1 (limit.projection.bound_l hvH).1
-  obtain ⟨P, pw, atP⟩ := system.toEg_graph_d.label_l hwc
-  obtain ⟨Q, pz, atQ⟩ := system.toEg_graph_d.label_l hzc
-  obtain ⟨o, C₁, W₁, hco, component, mc, hPC⟩ := system.model_l hZF atP
-  obtain ⟨_, hz⟩ := system.codes
+  obtain_dep ⟨u, B, pu, hgB, huE⟩ := gv
+  obtain_dep ⟨v, B₀, pv, hfB₀, hvH⟩ := fv
+  obtain_dep ⟨c, w, z, hwc, hzc, huw, hvz⟩ := system.diagram.common_l (limit.projection.bound_l huE).1 (limit.projection.bound_l hvH).1
+  obtain_dep ⟨P, pw, atP⟩ := system.toEg_graph_d.label_l hwc
+  obtain_dep ⟨Q, pz, atQ⟩ := system.toEg_graph_d.label_l hzc
+  obtain_dep ⟨o, C₁, W₁, hco, component, mc, hPC⟩ := system.model_l hZF atP
+  obtain_dep ⟨_, hz⟩ := system.codes
   have hQC := (ep_at_read_l hz hco mc.1).mp atQ
-  obtain ⟨n, D, U, _, _, G, s, C₂, W₂, _, fc, space, hcU, _, _, _, quotient⟩ := component
+  obtain_dep ⟨n, D, U, _, _, G, s, C₂, W₂, _, fc, space, hcU, _, _, _, quotient⟩ := component
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I quotient.code mc
   have measure := (family.at_l hZF.1 hcU fc space).base
-  obtain ⟨m, n', t, g', _, _, ft, fc', _, hgP, pg⟩ := system.representatives u w a c B P pu pw huw g hgB
+  obtain_dep ⟨m, n', t, g', _, _, ft, fc', _, hgP, pg⟩ := system.representatives u w a c B P pu pw huw g hgB
   have eq := fc'.domain_eq_l hZF.1 fc
   subst n'
-  obtain ⟨l, n', t₀, f', _, _, ft₀, fc', _, hfQ, pf⟩ := system.representatives v z a₀ c B₀ Q pv pz hvz f₀ hfB₀
+  obtain_dep ⟨l, n', t₀, f', _, _, ft₀, fc', _, hfQ, pf⟩ := system.representatives v z a₀ c B₀ Q pv pz hvz f₀ hfB₀
   have eq := fc'.domain_eq_l hZF.1 fc
   subst n'
-  obtain ⟨D', ds₀, ff⟩ := pf.1
+  obtain_dep ⟨D', ds₀, ff⟩ := pf.1
   have eq := ff.domain_eq_l hZF.1 ff₀
   subst D'
   have gp := quotient.map.member_l I hZF.1 measure hPC hgP
@@ -433,9 +433,9 @@ theorem Er_system_d.bound_mem_l {ω κ L N Y S F k J O Z A p T V r C W D₀ b a�
   have fg := quotient.map.functions g' (quotient.map.projection.input_mem_of_pairMember gp)
   have relation := (quotient.relation g' f' P Q gp fp).mpr ⟨D, measure.top, fun s hs => by
     have sf := (space s).mp hs
-    obtain ⟨v, tv⟩ := cp0_exists_l (ZF.modelsKP hZF) ft sf
+    obtain_dep ⟨v, tv⟩ := cp0_exists_l (ZF.modelsKP hZF) ft sf
     obtain ⟨v₀, tv₀⟩ := cp0_exists_l (ZF.modelsKP hZF) ft₀ sf
-    obtain ⟨y, hy, hsy⟩ := fg.2.1 s hs
+    obtain_dep ⟨y, hy, hsy⟩ := fg.2.1 s hs
     exact ⟨y, hy, b, hb, hsy, (pf.2.2 s v₀ sf tv₀ b).mpr (constant v₀ ((ds₀ v₀).mpr tv₀.1)),
       bound v y ((pg.2.2 s v sf tv y).mp hsy)⟩⟩
   exact (limit.relation u v E H₀ huE hvH).mpr ⟨c, w, z, hwc, hzc, huw, hvz,
@@ -459,23 +459,23 @@ set_predicate Er_value_d / er_value_m (κ Γ Y k r u E) in M :=
     esp_fn(D, Γ, f) ∧ esp_comp(D, Γ, Y, f, k, g) ∧ Ep_repr_d(r, a, g, E)⟫
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_repr_atoms_l {ω κ L N Y S F k J O Z A p T V r C W a f g E H U : M.Domain}
     (family : Em_source_d ω κ L N F) (h : Er_system_d I ω κ L Y S F k J O Z A p T V)
     (limit : Di_limit_d A p T V r C W) (haU : Rd_entry_d a U F)
     (he : Ep_repr_d r a f E) (hh : Ep_repr_d r a g H) :
     (E = H ↔ Rp_eq_d Y U f g) ∧ (Rd_entry_d E H W ↔ Rp_rel_d I Y U S f g) := by
-  obtain ⟨u, B, hu, hf, huE⟩ := he
-  obtain ⟨v, D, hv, hg, hvH⟩ := hh
+  obtain_dep ⟨u, B, hu, hf, huE⟩ := he
+  obtain_dep ⟨v, D, hv, hg, hvH⟩ := hh
   have huA := (limit.projection.bound_l huE).1
   have hvA := (limit.projection.bound_l hvH).1
   have hua := (h.index u a B hu).mpr huA
   have hva := (h.index v a D hv).mpr hvA
-  obtain ⟨_, hz⟩ := h.codes
-  obtain ⟨o, Q, R, hao, component, model, hBQ⟩ := h.model_l hZF (h.toEg_graph_d.at_l huA hu)
+  obtain_dep ⟨_, hz⟩ := h.codes
+  obtain_dep ⟨o, Q, R, hao, component, model, hBQ⟩ := h.model_l hZF (h.toEg_graph_d.at_l huA hu)
   have hDQ := (ep_at_read_l hz hao model.1).mp (h.toEg_graph_d.at_l hvA hv)
-  obtain ⟨n, Q₀, U₀, _, _, G, s, Q', R', _, fa, space, haU₀, _, _, _, md⟩ := component
+  obtain_dep ⟨n, Q₀, U₀, _, _, G, s, Q', R', _, fa, space, haU₀, _, _, _, md⟩ := component
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I md.code model
   have eq := family.function a U₀ U haU₀ haU
   subst U₀
@@ -504,9 +504,9 @@ theorem Er_system_d.bounded_value_l {ω c X R c' Y S q H N κ L F Γ k J O Z A p
     (limit : Di_limit_d A p T V r C W) (hAb : Rd_entry_d A₀ b k)
     (ha : M.mem a J) (fa : Fn0_d n L a) (space : Ep_space_d κ n D) (hf : M.mem f Γ) (ff : Fn0_d D A₀ f) :
     ∃ g E, Cp0_d D Γ Y f k g ∧ Ep_repr_d r a g E := by
-  obtain ⟨_, hz⟩ := system.codes
-  obtain ⟨o, _, hao⟩ := hz.2.1 a ha
-  obtain ⟨n', D', U, d, t, G, s, C₁, W₁, _, fa', space', haU, hDd, ht, functions, quotient⟩ := system.components a o hao
+  obtain_dep ⟨_, hz⟩ := system.codes
+  obtain_dep ⟨o, _, hao⟩ := hz.2.1 a ha
+  obtain_dep ⟨n', D', U, d, t, G, s, C₁, W₁, _, fa', space', haU, hDd, ht, functions, quotient⟩ := system.components a o hao
   have eq := fa'.domain_eq_l hZF.1 fa
   subst n'
   have eq := hZF.1.eq_of_same_members D' D (fun s => (space' s).trans (space s).symm)
@@ -516,66 +516,66 @@ theorem Er_system_d.bounded_value_l {ω c X R c' Y S q H N κ L F Γ k J O Z A p
   let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨d, fk.1.output_mem_of_pairMember hDd⟩
   let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, fk.1.output_mem_of_pairMember hAb⟩
   have codes := (rc_family_native_l I model.2.1 (ext.native_l I model.2.1) d' ft).mp functions
-  obtain ⟨g, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) (ff.mono_target_l (low A₀ (fk.1.input_mem_of_pairMember hAb)))
+  obtain_dep ⟨g, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) (ff.mono_target_l (low A₀ (fk.1.input_mem_of_pairMember hAb)))
     (fn0_of_function_l (ZF.modelsKP hZF) fk.1)
   have hg := ((rr_bounded_functions_l hZF model.2.1 ext closed low algebra
     fk image pred d' b' hDd hAb ht codes g).mpr ⟨f, hf, ff, comp⟩).1
-  obtain ⟨B₁, hB₁, gp⟩ := quotient.map.projection.2.2 g hg
-  obtain ⟨u, pair⟩ := (I).total a B₁
-  obtain ⟨E, _, huE⟩ := limit.projection.2.1 u ((system.nodes u).mpr ⟨a, B₁, pair, o, C₁, W₁, hao, quotient.code.1, hB₁⟩)
-  exact ⟨g, E, comp, u, B₁, pair, quotient.map.representative_l I (family.at_l hZF.1 haU fa space).base gp, huE⟩
+  obtain_dep ⟨B₁, hB₁, gp⟩ := quotient.map.projection.2.2 g hg
+  obtain_dep ⟨u, pair⟩ := (I).total a B₁
+  obtain_dep ⟨E, _, huE⟩ := limit.projection.2.1 u ((system.nodes u).mpr ⟨a, B₁, pair, o, C₁, W₁, hao, quotient.code.1, hB₁⟩)
+  exact_pack ⟨g, E, comp, u, B₁, pair, quotient.map.representative_l I (family.at_l hZF.1 haU fa space).base gp, huE⟩
 
 theorem Er_system_d.reindex_l {ω κ L Y S F k J O Z A p T V r C W m n a b t f E : M.Domain}
     (system : Er_system_d I ω κ L Y S F k J O Z A p T V) (limit : Di_limit_d A p T V r C W)
     (hm : M.mem m ω) (hn : M.mem n ω) (ft : Fn0_d m n t) (hb : M.mem b J)
     (fb : Fn0_d n L b) (fta : Cp0_d m n L t b a) (value : Ep_repr_d r a f E) :
     ∃ g, Ep_pull_d κ Y m n t f g ∧ Ep_repr_d r b g E := by
-  obtain ⟨u, B, pu, hf, huE⟩ := value
+  obtain_dep ⟨u, B, pu, hf, huE⟩ := value
   have hua := (system.index u a B pu).mpr (limit.projection.bound_l huE).1
   have ab := (system.order_spec a b).mpr ⟨(system.projection.bound_l hua).2, hb, t, m, n, hm, hn, ft, fb, fta⟩
-  obtain ⟨v, hvb, huv⟩ := system.diagram.total u a b hua ab
-  obtain ⟨P, pv, _⟩ := system.toEg_graph_d.label_l hvb
-  obtain ⟨m', n', t', g, _, _, ft', fb', fta', hg, pull⟩ := system.representatives u v a b B P pu pv huv f hf
+  obtain_dep ⟨v, hvb, huv⟩ := system.diagram.total u a b hua ab
+  obtain_dep ⟨P, pv, _⟩ := system.toEg_graph_d.label_l hvb
+  obtain_dep ⟨m', n', t', g, _, _, ft', fb', fta', hg, pull⟩ := system.representatives u v a b B P pu pv huv f hf
   have eq := fb'.domain_eq_l hZF.1 fb
   subst n'
   have eq := fta'.1.domain_eq_l hZF.1 fta.1
   subst m'
-  obtain ⟨_, _, _, inj⟩ := (system.indices b).mp hb
+  obtain_dep ⟨_, _, _, inj⟩ := (system.indices b).mp hb
   have eq := ec_factor_unique_l hZF.1 inj ft' ft fta' fta
   subst t'
-  obtain ⟨E', _, hvE⟩ := limit.projection.2.1 v (system.projection.bound_l hvb).1
-  exact ⟨g, pull, v, P, pv, hg, (limit.commute_l system.diagram huv huE hvE).symm ▸ hvE⟩
+  obtain_dep ⟨E', _, hvE⟩ := limit.projection.2.1 v (system.projection.bound_l hvb).1
+  exact_pack ⟨g, pull, v, P, pv, hg, (limit.commute_l system.diagram huv huE hvE).symm ▸ hvE⟩
 
 /-- 不同支撑的同一处处常值在原关系极限中有同一个值。 -/
 theorem Er_system_d.constant_l {ω κ L N Y S F k J O Z A p T V r C W D E x a b f g H P : M.Domain}
     (family : Em_source_d ω κ L N F) (system : Er_system_d I ω κ L Y S F k J O Z A p T V)
     (limit : Di_limit_d A p T V r C W) (ff : Fn0_d D Y f) (fg : Fn0_d E Y g)
     (fc : Rs_const_d D x f) (gc : Rs_const_d E x g) (fv : Ep_repr_d r a f H) (gv : Ep_repr_d r b g P) : H = P := by
-  obtain ⟨u, B, pu, hf, huH⟩ := fv
-  obtain ⟨v, B', pv, hg, hvP⟩ := gv
-  obtain ⟨c, w, z, hwc, hzc, huw, hvz⟩ := system.diagram.common_l (limit.projection.bound_l huH).1 (limit.projection.bound_l hvP).1
-  obtain ⟨Q, pw, atQ⟩ := system.toEg_graph_d.label_l hwc
-  obtain ⟨Q', pz, atQ'⟩ := system.toEg_graph_d.label_l hzc
-  obtain ⟨o, C₀, W₀, hco, component, mc, hQC⟩ := system.model_l hZF atQ
-  obtain ⟨_, hz⟩ := system.codes
+  obtain_dep ⟨u, B, pu, hf, huH⟩ := fv
+  obtain_dep ⟨v, B', pv, hg, hvP⟩ := gv
+  obtain_dep ⟨c, w, z, hwc, hzc, huw, hvz⟩ := system.diagram.common_l (limit.projection.bound_l huH).1 (limit.projection.bound_l hvP).1
+  obtain_dep ⟨Q, pw, atQ⟩ := system.toEg_graph_d.label_l hwc
+  obtain_dep ⟨Q', pz, atQ'⟩ := system.toEg_graph_d.label_l hzc
+  obtain_dep ⟨o, C₀, W₀, hco, component, mc, hQC⟩ := system.model_l hZF atQ
+  obtain_dep ⟨_, hz⟩ := system.codes
   have hQ'C := (ep_at_read_l hz hco mc.1).mp atQ'
-  obtain ⟨n, D₀, U, _, _, G, s, C₁, W₁, _, fn, space, hcU, _, _, _, quotient⟩ := component
+  obtain_dep ⟨n, D₀, U, _, _, G, s, C₁, W₁, _, fn, space, hcU, _, _, _, quotient⟩ := component
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I quotient.code mc
   have measure := (family.at_l hZF.1 hcU fn space).base
   have lift {D a B u f} (ff : Fn0_d D Y f) (fc : Rs_const_d D x f)
       (pu : KPair_d M u a B) (hf : M.mem f B) {Q w} (pw : KPair_d M w c Q) (huw : Rd_entry_d u w T) :
       ∃ g, M.mem g Q ∧ Rs_const_d D₀ x g := by
-    obtain ⟨m, n', t, g, _, _, ft, fn', _, hg, pull⟩ := system.representatives u w a c B Q pu pw huw f hf
+    obtain_dep ⟨m, n', t, g, _, _, ft, fn', _, hg, pull⟩ := system.representatives u w a c B Q pu pw huw f hf
     have eq := fn'.domain_eq_l hZF.1 fn
     subst n'
-    obtain ⟨D', ds, ff'⟩ := pull.1
+    obtain_dep ⟨D', ds, ff'⟩ := pull.1
     have eq := ff'.domain_eq_l hZF.1 ff
     subst D'
     refine ⟨g, hg, fun v hv => ?_⟩
     obtain ⟨t₀, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ft ((space v).mp hv)
     exact (pull.2.2 v t₀ ((space v).mp hv) comp x).mpr (fc t₀ ((ds t₀).mpr comp.1))
-  obtain ⟨f', hf', fc'⟩ := lift ff fc pu hf pw huw
-  obtain ⟨g', hg', gc'⟩ := lift fg gc pv hg pz hvz
+  obtain_dep ⟨f', hf', fc'⟩ := lift ff fc pu hf pw huw
+  obtain_dep ⟨g', hg', gc'⟩ := lift fg gc pv hg pz hvz
   have sf := quotient.map.member_l I hZF.1 measure hQC hf'
   have sg := quotient.map.member_l I hZF.1 measure hQ'C hg'
   have fnf := quotient.map.functions f' (quotient.map.projection.input_mem_of_pairMember sf)
@@ -595,7 +595,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_edge_iff_l {ω κ K L N Y S F Γ k J O Z A p T V r C W B U₀ R'
     m n a b D Q f g f' g' E H : M.Domain}
@@ -616,7 +616,7 @@ theorem er_edge_iff_l {ω κ K L N Y S F Γ k J O Z A p T V r C W B U₀ R'
     (rt_mem_graph_l (ZF.modelsKP hZF) membership x y).trans
       ((and_iff_right hx).trans ((and_iff_right hy).trans
         ⟨fun h => (pred y y' hyy x').mpr ⟨x, h, hxx⟩, fun h => by
-          obtain ⟨z, hz, hzx⟩ := (pred y y' hyy x').mp h
+          obtain_dep ⟨z, hz, hzx⟩ := (pred y y' hyy x').mp h
           exact fk.2 z x x' hzx hxx ▸ hz⟩))
   constructor
   · rintro ⟨c, hcJ, U, _, hcU, P, hPU, m', _, n', _, l, hl, s, _, t, _, fs, ft, fc, fsa, ftb, point⟩
@@ -624,61 +624,61 @@ theorem er_edge_iff_l {ω κ K L N Y S F Γ k J O Z A p T V r C W B U₀ R'
     subst m'
     have eq := ftb.1.domain_eq_l hZF.1 fb
     subst n'
-    obtain ⟨f'', pf, fv'⟩ := system.reindex_l hZF limit hm hl fs hcJ fc fsa fv
-    obtain ⟨g'', pg, gv'⟩ := system.reindex_l hZF limit hn hl ft hcJ fc ftb gv
+    obtain_dep ⟨f'', pf, fv'⟩ := system.reindex_l hZF limit hm hl fs hcJ fc fsa fv
+    obtain_dep ⟨g'', pg, gv'⟩ := system.reindex_l hZF limit hn hl ft hcJ fc ftb gv
     obtain ⟨D₁, functions⟩ := ZF.exists_functionSpace hZF I l κ
     have ds : Ep_space_d κ l D₁ := fun v => (functions v).trans
       ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩
     have measure := (family.at_l hZF.1 hcU fc ds).base
     apply (er_repr_atoms_l hZF family system limit hcU fv' gv').2.mpr
     refine ⟨P, hPU, fun v hv => ?_⟩
-    obtain ⟨s₀, _, t₀, _, x, hx, y, hy, sv, tv, sx, ty, xy⟩ := point v hv
-    obtain ⟨x', hx', hxx⟩ := fk.1.2.2 x (sub x hx)
-    obtain ⟨y', hy', hyy⟩ := fk.1.2.2 y (sub y hy)
+    obtain_dep ⟨s₀, _, t₀, _, x, hx, y, hy, sv, tv, sx, ty, xy⟩ := point v hv
+    obtain_dep ⟨x', hx', hxx⟩ := fk.1.2.2 x (sub x hx)
+    obtain_dep ⟨y', hy', hyy⟩ := fk.1.2.2 y (sub y hy)
     have vf := (ds v).mp (measure.bounds P hPU v hv)
-    exact ⟨x', hx', y', hy', (pf.2.2 v s₀ vf sv x').mpr ((cf.value_l (ff.mono_target_l sub) key sx).mpr hxx),
+    exact_pack ⟨x', hx', y', hy', (pf.2.2 v s₀ vf sv x').mpr ((cf.value_l (ff.mono_target_l sub) key sx).mpr hxx),
       (pg.2.2 v t₀ vf tv y').mpr ((cg.value_l (gg.mono_target_l sub) key ty).mpr hyy),
       (member x y x' y' hx hy hxx hyy).mp xy⟩
   · intro edge
-    obtain ⟨u, P₀, pu, hfP, huE⟩ := fv
-    obtain ⟨v, P₁, pv, hgP, hvH⟩ := gv
-    obtain ⟨c, w, z, hwc, hzc, huw, hvz, hwz⟩ := (limit.relation u v E H huE hvH).mp edge
-    obtain ⟨P, pw, atP⟩ := system.toEg_graph_d.label_l hwc
-    obtain ⟨Q₁, pz, atQ⟩ := system.toEg_graph_d.label_l hzc
-    obtain ⟨m', l, s, f'', _, hl, fs, fc, fsa, hfP', pf⟩ := system.representatives u w a c P₀ P pu pw huw f' hfP
-    obtain ⟨n', l', t, g'', _, _, ft, fc', ftb, hgQ', pg⟩ := system.representatives v z b c P₁ Q₁ pv pz hvz g' hgP
+    obtain_dep ⟨u, P₀, pu, hfP, huE⟩ := fv
+    obtain_dep ⟨v, P₁, pv, hgP, hvH⟩ := gv
+    obtain_dep ⟨c, w, z, hwc, hzc, huw, hvz, hwz⟩ := (limit.relation u v E H huE hvH).mp edge
+    obtain_dep ⟨P, pw, atP⟩ := system.toEg_graph_d.label_l hwc
+    obtain_dep ⟨Q₁, pz, atQ⟩ := system.toEg_graph_d.label_l hzc
+    obtain_dep ⟨m', l, s, f'', _, hl, fs, fc, fsa, hfP', pf⟩ := system.representatives u w a c P₀ P pu pw huw f' hfP
+    obtain_dep ⟨n', l', t, g'', _, _, ft, fc', ftb, hgQ', pg⟩ := system.representatives v z b c P₁ Q₁ pv pz hvz g' hgP
     have eq := fsa.1.domain_eq_l hZF.1 fa
     subst m'
     have eq := ftb.1.domain_eq_l hZF.1 fb
     subst n'
     have eq := fc'.domain_eq_l hZF.1 fc
     subst l'
-    obtain ⟨o, C₁, W₁, hco, component, model, hPC⟩ := system.model_l hZF atP
-    obtain ⟨_, hz⟩ := system.codes
+    obtain_dep ⟨o, C₁, W₁, hco, component, model, hPC⟩ := system.model_l hZF atP
+    obtain_dep ⟨_, hz⟩ := system.codes
     have hQC := (ep_at_read_l hz hco model.1).mp atQ
     have relation := (ep_rel_read_l hz hco model.1).mp ((system.toEg_graph_d.relation_l pw pz).mp hwz).2.2
-    obtain ⟨l', D₁, U, _, _, G, q₀, C₂, W₂, _, fc', ds, hcU, _, _, _, quotient⟩ := component
+    obtain_dep ⟨l', D₁, U, _, _, G, q₀, C₂, W₂, _, fc', ds, hcU, _, _, _, quotient⟩ := component
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I quotient.code model
     have eq := fc'.domain_eq_l hZF.1 fc
     subst l'
     have measure := (family.at_l hZF.1 hcU fc ds).base
-    obtain ⟨P', hPU, point⟩ := (quotient.relation f'' g'' P Q₁
+    obtain_dep ⟨P', hPU, point⟩ := (quotient.relation f'' g'' P Q₁
       (quotient.map.member_l I hZF.1 measure hPC hfP') (quotient.map.member_l I hZF.1 measure hQC hgQ')).mp relation
     have sk := (finite s).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF)
       (fs.mono_target_l fun x hx => below x (hω.transitive (ZF.modelsKP hZF) l hl x hx))⟩
     have tk := (finite t).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF)
       (ft.mono_target_l fun x hx => below x (hω.transitive (ZF.modelsKP hZF) l hl x hx))⟩
-    refine ⟨c, (system.projection.bound_l hwc).2, U, measures c U hcU, hcU, P', hPU,
+    refine_pack ⟨c, (system.projection.bound_l hwc).2, U, measures c U hcU, hcU, P', hPU,
       m, hm, n, hn, l, hl, s, sk, t, tk, fs, ft, fc, fsa, ftb, fun v hv => ?_⟩
     have vf := (ds v).mp (measure.bounds P' hPU v hv)
     obtain ⟨s₀, sv⟩ := cp0_exists_l (ZF.modelsKP hZF) fs vf
     obtain ⟨t₀, tv⟩ := cp0_exists_l (ZF.modelsKP hZF) ft vf
-    obtain ⟨x, hx, sx⟩ := ff.2.1 s₀ ((space s₀).mpr sv.1)
-    obtain ⟨y, hy, ty⟩ := gg.2.1 t₀ ((space' t₀).mpr tv.1)
-    obtain ⟨x', _, y', _, vx, vy, xy⟩ := point v hv
+    obtain_dep ⟨x, hx, sx⟩ := ff.2.1 s₀ ((space s₀).mpr sv.1)
+    obtain_dep ⟨y, hy, ty⟩ := gg.2.1 t₀ ((space' t₀).mpr tv.1)
+    obtain_dep ⟨x', _, y', _, vx, vy, xy⟩ := point v hv
     have hxx := (cf.value_l (ff.mono_target_l sub) key sx).mp ((pf.2.2 v s₀ vf sv x').mp vx)
     have hyy := (cg.value_l (gg.mono_target_l sub) key ty).mp ((pg.2.2 v t₀ vf tv y').mp vy)
-    exact ⟨s₀, (finite s₀).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) sv.1⟩,
+    exact_pack ⟨s₀, (finite s₀).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) sv.1⟩,
       t₀, (finite t₀).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) tv.1⟩,
       x, hx, y, hy, sv, tv, sx, ty, (member x y x' y' hx hy hxx hyy).mpr xy⟩
 
@@ -696,7 +696,7 @@ variable {M : Structure.{u}}
 
 section Low
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J O Z A p T V r o C W j
     B₀ b D₀ a₀ f₀ H₀ D₁ Q₁ Γ₁ e : M.Domain}
@@ -716,7 +716,7 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
       (∀ x E, Rd_entry_d x E k' ↔ ∃ u, M.mem u D₁ ∧ Rd_entry_d u x e ∧ Er_value_d κ Γ Y k r u E) ∧
       (∀ E, Rd_entry_d E H₀ W ↔ ∃ x, M.mem x Γ₁ ∧ Rd_entry_d x E k') ∧
       ∀ x E, Rd_entry_d x E k' → ∀ P, Rd_entry_d P E W ↔ ∃ y, M.mem y x ∧ Rd_entry_d y P k' := by
-  obtain ⟨J₀, P₀, G₀, U₀, R₁, pool, indices, _, _, _, he, range, membership, _, edges, collapse, reflect⟩ := owned
+  obtain_dep ⟨J₀, P₀, G₀, U₀, R₁, pool, indices, _, _, _, he, range, membership, _, edges, collapse, reflect⟩ := owned
   have eq := hZF.1.eq_of_same_members J₀ J (fun a => (indices a).trans (system.indices a).symm)
   subst J₀
   have low := rank.transitive_l owner.transitive hΓ
@@ -724,9 +724,9 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
   have sub := low B₀ hB₀
   have algebra := (owner.algebra_l (ZF.modelsKP hZF)).rank_l hZF owner.transitive hΓ rank hγ
   have domain n a D (ha : M.mem a J) (fa : Fn0_d n L a) (ds : Ep_space_d κ n D) : M.mem D Γ := by
-    obtain ⟨_, hz⟩ := system.codes
-    obtain ⟨c, _, hac⟩ := hz.2.1 a ha
-    obtain ⟨n', D', _, d, _, _, _, _, _, _, fa', ds', _, hDd, _, _, _⟩ := system.components a c hac
+    obtain_dep ⟨_, hz⟩ := system.codes
+    obtain_dep ⟨c, _, hac⟩ := hz.2.1 a ha
+    obtain_dep ⟨n', D', _, d, _, _, _, _, _, _, fa', ds', _, hDd, _, _, _⟩ := system.components a c hac
     have eq := fa'.domain_eq_l hZF.1 fa
     subst n'
     have eq := hZF.1.eq_of_same_members D' D (fun s => (ds' s).trans (ds s).symm)
@@ -738,60 +738,60 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
   let φ : BinarySchema 5 := { code := closedₛ er_value_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat u E : φ.denote η u E ↔ Er_value_d κ Γ Y k r u E := readₛ er_value_sat_l hZF.1 ..
   have total u (hu : M.mem u D₁) : ∃ E, φ.denote η u E := by
-    obtain ⟨n, a, D, f, _, ha, fa, ds, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
+    obtain_dep ⟨n, a, D, f, _, ha, fa, ds, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
     have hfΓ := rank.relation_mem_l owner.transitive hΓ hγ (domain n a D ha fa ds) hB₀ hf ff.1
-    obtain ⟨g, E, comp, value⟩ := system.bounded_value_l hZF hω hX mx model hq closed low algebra
+    obtain_dep ⟨g, E, comp, value⟩ := system.bounded_value_l hZF hω hX mx model hq closed low algebra
       fk image pred family limit hBb ha fa ds hfΓ ff
     exact ⟨E, (sat u E).mpr ⟨a, f, n, D, g, pair, ds, ff.mono_target_l sub, comp, value⟩⟩
   have unique u (hu : M.mem u D₁) E H' (ev : φ.denote η u E) (hv : φ.denote η u H') : E = H' := by
-    obtain ⟨a, f, n, D, g, pair, _, ff, comp, value⟩ := (sat u E).mp ev
-    obtain ⟨a', f', _, D', g', pair', _, ff', comp', value'⟩ := (sat u H').mp hv
-    obtain ⟨ea, ef⟩ := kpair_injective_l M pair' pair
+    obtain_dep ⟨a, f, n, D, g, pair, _, ff, comp, value⟩ := (sat u E).mp ev
+    obtain_dep ⟨a', f', _, D', g', pair', _, ff', comp', value'⟩ := (sat u H').mp hv
+    obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair' pair
     subst a' f'
     have eq := ff'.domain_eq_l hZF.1 ff
     subst D'
     have eq := cp0_unique_l hZF.1 ff key comp' comp
     subst g'
-    obtain ⟨m, a₁, D₂, f₁, hm, _, fa, ds, _, ff₁, pair₁⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
-    obtain ⟨ea, ef⟩ := kpair_injective_l M pair₁ pair
+    obtain_dep ⟨m, a₁, D₂, f₁, hm, _, fa, ds, _, ff₁, pair₁⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
+    obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair₁ pair
     subst a₁ f₁
     have eq := ff₁.domain_eq_l hZF.1 ff
     subst D₂
-    obtain ⟨U, haU⟩ := family.total m a hm fa
+    obtain_dep ⟨U, haU⟩ := family.total m a hm fa
     exact (er_repr_atoms_l hZF family system limit haU value value').1.mpr
       (rp_eq_refl_l (family.at_l hZF.1 haU fa ds).base comp.1)
-  obtain ⟨v, vf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η total unique (fun u E _ hv => by
-    obtain ⟨_, _, _, _, _, _, _, _, _, w, _, _, _, hwE⟩ := (sat u E).mp hv
+  obtain_dep ⟨v, vf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η total unique (fun u E _ hv => by
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, w, _, _, _, hwE⟩ := (sat u E).mp hv
     exact (limit.projection.bound_l hwE).2)
   have values u E : Rd_entry_d u E v ↔ M.mem u D₁ ∧ Er_value_d κ Γ Y k r u E :=
     (spec u E).trans (and_congr_right fun _ => sat u E)
   have read u E (huE : Rd_entry_d u E v) : ∃ n a D f g,
       M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ M.mem f N ∧ Fn0_d D B₀ f ∧
         KPair_d M u a f ∧ Cp0_d D Γ Y f k g ∧ Ep_repr_d r a g E := by
-    obtain ⟨hu, a', f', _, D', g, pair', _, ff', comp, ev⟩ := (values u E).mp huE
-    obtain ⟨n, a, D, f, hn, ha, fa, ds, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
-    obtain ⟨ea, ef⟩ := kpair_injective_l M pair' pair
+    obtain_dep ⟨hu, a', f', _, D', g, pair', _, ff', comp, ev⟩ := (values u E).mp huE
+    obtain_dep ⟨n, a, D, f, hn, ha, fa, ds, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
+    obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair' pair
     subst a' f'
     have eq := ff'.domain_eq_l hZF.1 (ff.mono_target_l sub)
     subst D'
-    exact ⟨n, a, D, f, g, hn, ha, fa, ds, hf, ff, pair, comp, ev⟩
+    exact_pack ⟨n, a, D, f, g, hn, ha, fa, ds, hf, ff, pair, comp, ev⟩
   have relation u w E P (hu : Rd_entry_d u E v) (hw : Rd_entry_d w P v) : Rd_entry_d u w Q₁ ↔ Rd_entry_d E P W := by
-    obtain ⟨m, a, D, f, f', hm, ha, fa, ds, _, ff, pu, cf, ev⟩ := read u E hu
-    obtain ⟨n, b, Q, g, g', hn, hb, fb, qs, _, gg, pw, cg, pv⟩ := read w P hw
+    obtain_dep ⟨m, a, D, f, f', hm, ha, fa, ds, _, ff, pu, cf, ev⟩ := read u E hu
+    obtain_dep ⟨n, b, Q, g, g', hn, hb, fb, qs, _, gg, pw, cg, pv⟩ := read w P hw
     have huD := vf.input_mem_of_pairMember hu
     have hwD := vf.input_mem_of_pairMember hw
-    obtain ⟨a', _, f₁, hfG, pu', _⟩ := (pool.nodes u).mp huD
-    obtain ⟨ea, ef⟩ := kpair_injective_l M pu' pu
+    obtain_dep ⟨a', _, f₁, hfG, pu', _⟩ := (pool.nodes u).mp huD
+    obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pu' pu
     subst a' f₁
-    obtain ⟨b', _, g₁, hgG, pw', _⟩ := (pool.nodes w).mp hwD
-    obtain ⟨eb, eg⟩ := kpair_injective_l M pw' pw
+    obtain_dep ⟨b', _, g₁, hgG, pw', _⟩ := (pool.nodes w).mp hwD
+    obtain_dep ⟨eb, eg⟩ := kpair_injective_l M pw' pw
     subst b' g₁
     have link : Eb_link_d ω κ L B₀ J K U₀ R₁ F G₀ u w ↔ Eb_edge_d ω κ L B₀ J K U₀ R₁ F a f b g := by
       refine ⟨?_, fun h => ⟨a, ha, f, hfG, b, hb, g, hgG, pu, pw, h⟩⟩
       rintro ⟨a', _, f₁, _, b', _, g₁, _, pu', pw', h⟩
-      obtain ⟨ea, ef⟩ := kpair_injective_l M pu' pu
+      obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pu' pu
       subst a' f₁
-      obtain ⟨eb, eg⟩ := kpair_injective_l M pw' pw
+      obtain_dep ⟨eb, eg⟩ := kpair_injective_l M pw' pw
       subst b' g₁
       exact h
     exact (edges u w).trans ((and_iff_right huD).trans ((and_iff_right hwD).trans
@@ -802,15 +802,15 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
   have covers E : (∃ u, M.mem u D₁ ∧ Rd_entry_d u E v) ↔ Rd_entry_d E H₀ W := by
     constructor
     · rintro ⟨u, _, huE⟩
-      obtain ⟨_, a, D, f, g, _, _, _, _, _, ff, _, comp, ev⟩ := read u E huE
+      obtain_dep ⟨_, a, D, f, g, _, _, _, _, _, ff, _, comp, ev⟩ := read u E huE
       apply system.bound_mem_l hZF family limit (fk.1.output_mem_of_pairMember hBb) ff₀ constant fv (g := g) ?_ ev
       intro s y hsy
-      obtain ⟨x, hx, hsx⟩ := ff.2.1 s (comp.1.bound_l hsy).1
+      obtain_dep ⟨x, hx, hsx⟩ := ff.2.1 s (comp.1.bound_l hsy).1
       exact (pred B₀ b hBb y).mpr ⟨x, hx, (comp.value_l (ff.mono_target_l sub) key hsx).mp hsy⟩
     · intro edge
-      obtain ⟨n, a, D, f, g, hn, ha, fa, ds, hf, ff, comp, ev⟩ := system.bounded_l hZF hω hX mx theory model hq closed
+      obtain_dep ⟨n, a, D, f, g, hn, ha, fa, ds, hf, ff, comp, ev⟩ := system.bounded_l hZF hω hX mx theory model hq closed
         low algebra fk image pred family limit hBb ff₀ constant fv edge
-      obtain ⟨u, pair⟩ := (I).total a f
+      obtain_dep ⟨u, pair⟩ := (I).total a f
       have hu := pool.node_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hn ha fa ds (owner.space_mem_l hZF hn ds) (owner.transitive Γ hΓ f hf) ff pair
       exact ⟨u, hu, (values u E).mpr ⟨hu, a, f, n, D, g, pair, ds, ff.mono_target_l sub, comp, ev⟩⟩
   have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω mx.1 model (rf_ext_mem_l I hZF.1 hX mx)
@@ -832,33 +832,33 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
       (same : ∀ z, M.mem z Γ₁ → (M.mem z x ↔ M.mem z y)) : x = y :=
     hZF.1.eq_of_same_members x y (fun z => ⟨fun hz => (same z (collapse.transitive x hx z hz)).mp hz,
       fun hz => (same z (collapse.transitive y hy z hz)).mpr hz⟩)
-  obtain ⟨k', fk', graph, _, predecessor⟩ := rr_span_realize_l hZF M.mem collapse.function collapse.onto leftExt reflect
+  obtain_dep ⟨k', fk', graph, _, predecessor⟩ := rr_span_realize_l hZF M.mem collapse.function collapse.onto leftExt reflect
     (fun u x hux y hy => collapse.onto y (collapse.transitive x (collapse.function.bound_l hux).2 y hy))
     (fn0_of_function_l (ZF.modelsKP hZF) vf)
     nextExt relation (fun u E huE P hPE => (covers P).mpr
       (newTrans ⟨E, vf.output_mem_of_pairMember huE⟩ ((covers E).mp ⟨u, vf.input_mem_of_pairMember huE, huE⟩)
         ⟨P, (limit.bounded P E hPE).1⟩ hPE))
   obtain ⟨c₀, mc₀⟩ := owner.code
-  obtain ⟨Γ', hΓ', rg⟩ := sc_range_source_l hZF owner.omega owner.transitive mc₀ owner.theory he
+  obtain_dep ⟨Γ', hΓ', rg⟩ := sc_range_source_l hZF owner.omega owner.transitive mc₀ owner.theory he
   have eq := hZF.1.eq_of_same_members Γ' Γ₁ (fun x => (rg x).trans
     ⟨fun ⟨u, hux⟩ => (collapse.function.bound_l hux).2, fun hx => (collapse.onto x hx).imp fun _ h => h.2⟩)
-  refine ⟨eq ▸ hΓ', k', fk', fun x E => (graph x E).trans ?_, fun E => ?_, predecessor⟩
+  refine_pack ⟨eq ▸ hΓ', k', fk', fun x E => (graph x E).trans ?_, fun E => ?_, predecessor⟩
   · exact exists_congr fun u => and_congr_right fun hu => and_congr_right fun _ =>
       (values u E).trans (and_iff_right hu)
   · refine (covers E).symm.trans ⟨?_, ?_⟩
     · rintro ⟨u, hu, huE⟩
-      obtain ⟨x, hx, hux⟩ := collapse.function.2.1 u hu
+      obtain_dep ⟨x, hx, hux⟩ := collapse.function.2.1 u hu
       exact ⟨x, hx, (graph x E).mpr ⟨u, hu, hux, huE⟩⟩
     · rintro ⟨x, _, hxE⟩
-      obtain ⟨u, hu, _, huE⟩ := (graph x E).mp hxE
+      obtain_dep ⟨u, hu, _, huE⟩ := (graph x E).mp hxE
       exact ⟨u, hu, huE⟩
 
 end Low
 
 section Successor
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同时构造完整原关系后继及下一共同低层；所有分量与实现图均由上述构造产生。 -/
 theorem er_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B₀ D Q Γ₁ e : M.Domain}
@@ -889,25 +889,25 @@ theorem er_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B₀ D Q Γ�
       ∃ b, Rd_entry_d B₀ b k ∧ Rd_entry_d b H' j := by
   have fs := owner.rank_read_source_l hZF hΓ rank hγ
     (rank.subset_mem_l owner.transitive hΓ hκ owner.omega_mem owner.below)
-  obtain ⟨cΓ, RΓ, mg⟩ := smdl_membership_l I hZF ⟨κ, hκ⟩
+  obtain_dep ⟨cΓ, RΓ, mg⟩ := smdl_membership_l I hZF ⟨κ, hκ⟩
   have tg := owner.rank_theory_l hZF hΓ rank hγ mg
-  obtain ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', system, limit, next, elem, embed, root, certificate, comp, a₀, D₀, _, _, constants⟩ :=
+  obtain_dep ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', system, limit, next, elem, embed, root, certificate, comp, a₀, D₀, _, _, constants⟩ :=
     er_ultrapower_l hZFC hω hX mx theory collection model hq small closed fs mg tg (owner.transitive Γ hΓ)
       hκ fk image pred family coherent
-  obtain ⟨b, hb, hBb⟩ := fk.1.2.2 B₀ hB₀
-  obtain ⟨H', _, hbH⟩ := embed.1.1.2.2 b hb
-  obtain ⟨P, f, u, ff, hf, fc, pair, huH⟩ := constants b H' hbH
-  obtain ⟨hΓ₁, k', fk', graph, covers, predecessor⟩ := owned.next_raw_l hZF hω hX mx theory model hq closed owner hΓ rank hγ
+  obtain_dep ⟨b, hb, hBb⟩ := fk.1.2.2 B₀ hB₀
+  obtain_dep ⟨H', _, hbH⟩ := embed.1.1.2.2 b hb
+  obtain_dep ⟨P, f, u, ff, hf, fc, pair, huH⟩ := constants b H' hbH
+  obtain_dep ⟨hΓ₁, k', fk', graph, covers, predecessor⟩ := owned.next_raw_l hZF hω hX mx theory model hq closed owner hΓ rank hγ
     fk image pred family system limit next embed hBb trans₀ hbH ff fc ⟨u, P, pair, hf, huH⟩
   have transitive : M.TransitiveSet Γ₁ := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := owned
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := owned
     exact collapse.transitive
-  refine ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', k', H', system, limit, next, elem, embed, root, certificate, comp,
+  refine_pack ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', k', H', system, limit, next, elem, embed, root, certificate, comp,
     hΓ₁, ⟨transitive, embed.1.1.output_mem_of_pairMember hbH, fk', covers, predecessor⟩,
     graph, ?_, b, hBb, hbH⟩
   intro x E hxE
-  obtain ⟨P, f, u, ff, hf, fc, pair, huE⟩ := constants x E hxE
-  exact ⟨a₀, D₀, f, ff, fc, u, P, pair, hf, huE⟩
+  obtain_dep ⟨P, f, u, ff, hf, fc, pair, huE⟩ := constants x E hxE
+  exact_pack ⟨a₀, D₀, f, ff, fc, u, P, pair, hf, huE⟩
 
 end Successor
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -925,8 +925,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q Γ' e α : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (mx : Smem_d I c X R)
@@ -957,20 +957,20 @@ theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q �
       ∃ a a', Rd_entry_d α a k ∧ Rd_entry_d a a' j ∧ Rr_rank_d I C W a' H' := by
   have hBN := owner.transitive Γ hΓ B hB
   have trans := rankB.transitive_l owner.transitive hBN
-  obtain ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', k', H', system, limit, next, elem,
+  obtain_dep ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', k', H', system, limit, next, elem,
     embed, root, certificate, comp, _, layer, graph, _, b, hBb, hbH⟩ :=
     er_successor_l hZFC hω hX mx theory collection model hq small closed owner hΓ rank hγ hκ fk image pred
       family coherent hB trans owned
   have low := rank.transitive_l owner.transitive hΓ
-  obtain ⟨v, hv, hκv⟩ := fk.1.2.2 κ hκ
+  obtain_dep ⟨v, hv, hκv⟩ := fk.1.2.2 κ hκ
   have hH : M.mem H Y := (model.2.2.2 v H ((image v).mpr ⟨κ, hκ, hκv⟩)).2
   let current : Rr_layer_d I Γ Y S H k := ⟨low, hH, fk, image, pred⟩
-  obtain ⟨t, left, restrict⟩ := current.restrict_l I hZF trans hBb
+  obtain_dep ⟨t, left, restrict⟩ := current.restrict_l I hZF trans hBb
   -- 在两个已实现低层之间构造真实函数图，不借用整体坍塌后的嵌入。
-  obtain ⟨σ, fn, values⟩ := embed.layer_map_l hZF hω model next left layer hbH
+  obtain_dep ⟨σ, fn, values⟩ := embed.layer_map_l hZF hω model next left layer hbH
   have square x y z (hxy : Rd_entry_d x y σ) (hxz : Rd_entry_d x z k) w :
       Rd_entry_d z w j ↔ Rd_entry_d y w k' := by
-    obtain ⟨_, a, b, ha, hab, hyb⟩ := (values x y).mp hxy
+    obtain_dep ⟨_, a, b, ha, hab, hyb⟩ := (values x y).mp hxy
     have ea := fk.1.1.2 x a z ((restrict.2 x a).mp ha).2 hxz
     subst a
     exact ⟨fun hzw => (embed.1.1.1.2 z b w hab hzw) ▸ hyb,
@@ -978,12 +978,12 @@ theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q �
   -- 下一层的全部内部有限图及其空间由原关系边传递，不重建传递高模型。
   have read := owner.rank_read_source_l hZF hBN rankB height omega
   have unions a (ha : M.mem a B) : ∃ p, M.mem p B ∧ M.IsUnionOf p a := by
-    obtain ⟨p, hp, code⟩ := (owner.algebra_l (ZF.modelsKP hZF)).union a (owner.transitive B hBN a ha)
+    obtain_dep ⟨p, hp, code⟩ := (owner.algebra_l (ZF.modelsKP hZF)).union a (owner.transitive B hBN a ha)
     exact ⟨p, rankB.union_mem_l owner.transitive hBN ha hp code, code⟩
-  obtain ⟨read', unions', omega'⟩ := read.map_layer_l hZF hω unions model next embed left layer hbH
+  obtain_dep ⟨read', unions', omega'⟩ := read.map_layer_l hZF hω unions model next embed left layer hbH
   have fixedω := (values ω ω).mpr ⟨omega, omega'⟩
   have cut := (rank.rank_l hZF owner.transitive hΓ hγ hα hBN rankB).2
-  obtain ⟨closedB, smallB⟩ := rr_rank_low_l hZF low fk image pred closed small hB cut hBb
+  obtain_dep ⟨closedB, smallB⟩ := rr_rank_low_l hZF low fk image pred closed small hB cut hBb
   have closed' := (embed.rr_closed_l I hZF hω model next hbH).mp closedB
   have small' := (embed.rr_small_l I hZF hω model next hbH).mp smallB
   -- 有限代数与相对幂集的全称句子覆盖新层的全部新参数。
@@ -993,17 +993,17 @@ theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q �
   have algebra := (owner.algebra_l (ZF.modelsKP hZF)).rank_l hZF owner.transitive hBN rankB height
   have valid : Formula.satisfies ε (.conj sc_algebra_m sc_power_m) :=
     ⟨(sc_algebra_sat_l (ZF.modelsKP hZF) trans nb ε).mpr algebra, (sc_power_sat_l trans nb ε).mpr power⟩
-  obtain ⟨θ, _, truth⟩ := embed.relative_image_l hZF hω model next left layer nb ng hbH
+  obtain_dep ⟨θ, _, truth⟩ := embed.relative_image_l hZF hω model next left layer nb ng hbH
     (.conj sc_algebra_m sc_power_m) (by simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed]) ε
-  obtain ⟨algebra', power'⟩ := truth.mp valid
+  obtain_dep ⟨algebra', power'⟩ := truth.mp valid
   have algebra' := (sc_algebra_sat_l (ZF.modelsKP hZF) layer.transitive ng θ).mp algebra'
   have power' := (sc_power_sat_l layer.transitive ng θ).mp power'
-  obtain ⟨a₁, R₁, lowModel⟩ := smdl_membership_l I hZF ⟨ω, read'.omega_mem⟩
+  obtain_dep ⟨a₁, R₁, lowModel⟩ := smdl_membership_l I hZF ⟨ω, read'.omega_mem⟩
   have atoms a b x y (ha : Rd_entry_d a x k') (hb : Rd_entry_d b y k') :
       Rd_entry_d a b R₁ ↔ Rd_entry_d x y W := by
     apply (lowModel.2 a b).trans
     exact ⟨fun h => (layer.predecessors b y hb x).mpr ⟨a, h.2.2, ha⟩, fun h => by
-      obtain ⟨z, hz, hzx⟩ := (layer.predecessors b y hb x).mp h
+      obtain_dep ⟨z, hz, hzx⟩ := (layer.predecessors b y hb x).mp h
       exact ⟨layer.injection.1.input_mem_of_pairMember ha, layer.injection.1.input_mem_of_pairMember hb,
         layer.injection.2 z a x hzx ha ▸ hz⟩⟩
   have theory' : Sc_theory_d I ω Γ' R₁ :=
@@ -1011,8 +1011,8 @@ theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q �
       layer.injection layer.image atoms closed',
       (sc_algebra_mem_l I (ZF.modelsKP hZF) lowModel layer.transitive).mpr algebra'⟩
   -- 同一秩历史先由完整前驱图解释，再沿实际常值嵌入进入新极限。
-  obtain ⟨a, ha, hαa⟩ := fk.1.2.2 α hα
-  obtain ⟨a', ha', haa⟩ := embed.1.1.2.2 a ha
+  obtain_dep ⟨a, ha, hαa⟩ := fk.1.2.2 α hα
+  obtain_dep ⟨a', ha', haa⟩ := embed.1.1.2.2 a ha
   have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω mx.1 model (rf_ext_mem_l I hZF.1 hX mx)
   have oldRank := rr_realize_rank_l hZF model ext low fk image pred closed
     ⟨a, ha⟩ ⟨b, fk.1.output_mem_of_pairMember hBb⟩ hαa hBb cut
@@ -1022,7 +1022,7 @@ theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q �
     ⟨Fin.cases ⟨H', embed.1.1.output_mem_of_pairMember hbH⟩ (fun _ => ⟨a', ha'⟩), fun _ => ⟨a', ha'⟩⟩
   have moved := (smap_source_l I hZF hω model next embed (v_sigma_m (.bound 1) .newest)
     (by simp -implicitDefEqProofs) ρ η (Fin.cases hbH (fun _ => haa))).mp oldRank
-  exact ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', k', H', σ, a₁, R₁, system, limit, next, elem, embed, root, certificate, comp,
+  exact_pack ⟨J, O, Z, A, p, T, V, r, o, C, W, j, q', k', H', σ, a₁, R₁, system, limit, next, elem, embed, root, certificate, comp,
     layer, fn, graph, square, read', unions', fixedω, lowModel, theory', power',
     closed', small', a, a', hαa, haa, ha', layer.member, moved⟩
 

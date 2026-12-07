@@ -6,15 +6,15 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原幂集的成员是小传递闭包的子集，整体由该传递闭包的实际幂集界住。 -/
 theorem mh_power_hmem_l {θ K A P : M.Domain} (lim : M.IsLimitOrdinal θ)
     (strong : M.IsStrongLimitCardinal I θ) (hK : H_d I θ K) (aK : M.mem A K)
     (pow : M.IsPowerSetOf P A) : M.mem P K := by
-  obtain ⟨T,μ,tc,μθ,size⟩ := (hK A).mp aK
-  obtain ⟨U,up⟩ := ZF.exists_powerSet Z T
-  obtain ⟨ν,νθ,uν⟩ := ZF.strong_power_bound_l I Z strong μθ size up
+  obtain_dep ⟨T,μ,tc,μθ,size⟩ := (hK A).mp aK
+  obtain_dep ⟨U,up⟩ := ZF.exists_powerSet Z T
+  obtain_dep ⟨ν,νθ,uν⟩ := ZF.strong_power_bound_l I Z strong μθ size up
   have tr : M.TransitiveSet U := fun x hx y hy =>
     (up y).mpr (tc.1 y ((up x).mp hx y hy))
   have sub : M.MemberSubset P U := fun x hx =>
@@ -51,9 +51,9 @@ theorem mh_given_power_collapse_l {ω K c R N d S j A B Q : M.Domain}
   have valid : Formula.satisfies (η.push ⟨Q,qK⟩) φ :=
     (mh_power_model_l Z dst trK (η.push ⟨Q,qK⟩) .newest (.bound 1)).mpr fun x => pow x.val
   have move := smap_source_l I Z hw src.1 dst.1 map (.existsE φ) (Formula.isPowerSet_freeClosed _ _ rfl rfl) ρ η (fun _ => ab)
-  obtain ⟨P,hP⟩ := (Formula.satisfies_exists_iff _ _).mp
+  obtain_dep ⟨P,hP⟩ := (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨⟨Q,qK⟩,valid⟩))
-  obtain ⟨D,pD⟩ := (map.1.1.2.1 P.val).mp P.property
+  obtain_dep ⟨D,pD⟩ := (map.1.1.2.1 P.val).mp P.property
   have dK := map.1.1.output_mem_of_pairMember pD
   have moved := (smap_source_l I Z hw src.1 dst.1 map φ (Formula.isPowerSet_freeClosed _ _ rfl rfl)
     (ρ.push P) (η.push ⟨D,dK⟩) (Fin.cases pD (fun _ => ab))).mp hP
@@ -72,9 +72,9 @@ theorem mh_power_collapse_l {ω θ K c R N d S j : M.Domain}
     (map : Smap_d I ω d c N K j) :
     ∀ A, M.mem A N → ∃ P, M.mem P N ∧ ∀ x, M.mem x P ↔ M.mem x N ∧ M.MemberSubset x A := by
   intro A aN
-  obtain ⟨B,bK,ab⟩ := map.1.1.2.2 A aN
-  obtain ⟨Q,pow⟩ := ZF.exists_powerSet Z B
-  obtain ⟨P,pN,_,read⟩ := mh_given_power_collapse_l Z hw dst (ZF.h_transitive_l I Z hK) src trN map ab
+  obtain_dep ⟨B,bK,ab⟩ := map.1.1.2.2 A aN
+  obtain_dep ⟨Q,pow⟩ := ZF.exists_powerSet Z B
+  obtain_dep ⟨P,pN,_,read⟩ := mh_given_power_collapse_l Z hw dst (ZF.h_transitive_l I Z hK) src trN map ab
     (mh_power_hmem_l Z lim strong hK bK pow) pow
   exact ⟨P,pN,read⟩
 

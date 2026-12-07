@@ -102,7 +102,7 @@ private theorem ma_schedule_props_iff_l {M : Structure.{u}} (hE : Extensional M)
     (forall_congr' fun τ => imp_congr_right fun _ => exists_congr fun _ =>
       and_congr Iff.rfl ⟨fun h δ α hδα => h δ α hδα, fun h δ α hδα => h δ α hδα⟩))
 
-private def ma_row_iter_m {d} (Φ A_κ G_pair T_triv ω e₀ sη F H : Term d) : Formula 1 d :=
+private noncomputable def ma_row_iter_m {d} (Φ A_κ G_pair T_triv ω e₀ sη F H : Term d) : Formula 1 d :=
   (row_iteration_s ma_iter_rule_s false).code.erase.bind
     (Fin.cases H (Fin.cases F (Fin.cases sη (Fin.cases e₀ (Fin.cases ω
       (Fin.cases T_triv (Fin.cases G_pair (Fin.cases A_κ (fun _ => Φ)))))))))
@@ -183,7 +183,7 @@ private theorem ma_prep_iter_closed_l {d}
     (h13 : V_η.freeSupport = []) (h14 : D_dec.freeSupport = []) (h15 : V_dec.freeSupport = []) :
     (ma_prep_iter_m ω e₀ A_κ G_pair T_triv Φ B_dec η sη F H D_η V_η D_dec V_dec).FreeClosed := by
   simp only [ma_prep_iter_m, Definitional.Formula.FreeClosed]
-  refine ⟨Formula.isSuccessor_freeClosed _ _ h9 h8,
+  refine_pack ⟨Formula.isSuccessor_freeClosed _ _ h9 h8,
     ma_row_iter_closed_l _ _ _ _ _ _ _ _ _ h6 h3 h4 h5 h1 h2 h9 h10 h11,
     entry_m_freeClosed _ _ _ h8 h12 h10, entry_m_freeClosed _ _ _ h8 h13 h11, ?_, ?_⟩
   · simp [h14, h12, h7]
@@ -191,7 +191,7 @@ private theorem ma_prep_iter_closed_l {d}
       by simp [h14], by simp [h14],
       entry_m_freeClosed (.bound 1) .newest V_η.weaken.weaken rfl rfl (by simp [h13])⟩
 
-private abbrev pw20 {d} (t : Term d) : Term (d + 20) :=
+private noncomputable abbrev pw20 {d} (t : Term d) : Term (d + 20) :=
   t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
 
 section
@@ -237,8 +237,8 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
   have pm_iff (F a b : M.Domain) : M.PairMember I a b F ↔ Entry_d M a b F :=
     ⟨fun ⟨q, hC, hq⟩ => ⟨q, (kpair_iff q a b).mp hC, hq⟩,
      fun ⟨q, hK, hq⟩ => ⟨q, (kpair_iff q a b).mpr hK, hq⟩⟩
-  obtain ⟨y₀, hy₀, hG_e0⟩ := hG.1.1.2.2 e₀ heD
-  obtain ⟨x₀, hx₀, hG_x0⟩ := hG.2 e₀ heη
+  obtain_dep ⟨y₀, hy₀, hG_e0⟩ := hG.1.1.2.2 e₀ heD
+  obtain_dep ⟨x₀, hx₀, hG_x0⟩ := hG.2 e₀ heη
   by_cases hfix : y₀ = e₀
   · exact ⟨G_bij, hG, hfix ▸ (pm_iff G_bij e₀ y₀).mp hG_e0⟩
   · have hxne : x₀ ≠ e₀ := fun he => hfix (hG.1.1.1.2 e₀ y₀ e₀ hG_e0 (he ▸ hG_x0))
@@ -257,14 +257,14 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_orderedPairMem_iff I, Term.eval_bound]
       rfl
-    obtain ⟨F_swap, hFn, hSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+    obtain_dep ⟨F_swap, hFn, hSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
       (source := D_dec) (target := η)
       (fun p hp => by
         by_cases hpe : p = e₀
         · exact ⟨e₀, (hφ p e₀).mpr (Or.inl ⟨hpe, rfl⟩)⟩
         · by_cases hpx : p = x₀
           · exact ⟨y₀, (hφ p y₀).mpr (Or.inr (Or.inl ⟨hpx, rfl⟩))⟩
-          · obtain ⟨y, _, hpy⟩ := hG.1.1.2.2 p hp
+          · obtain_dep ⟨y, _, hpy⟩ := hG.1.1.2.2 p hp
             exact ⟨y, (hφ p y).mpr (Or.inr (Or.inr ⟨hpe, hpx, hpy⟩))⟩)
       (fun p _ y₁ y₂ h1 h2 => by
         rcases (hφ p y₁).mp h1 with ⟨h1e, h1y⟩ | ⟨h1x, h1y⟩ | ⟨h1e, h1x, h1G⟩ <;>
@@ -301,7 +301,7 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
       · by_cases hyy₀ : y = y₀
         · subst y
           exact ⟨x₀, hx₀, (hSpec x₀ y₀).mpr ⟨hx₀, (hφ x₀ y₀).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩⟩
-        · obtain ⟨p, hpD, hpG⟩ := hG.2 y hy
+        · obtain_dep ⟨p, hpD, hpG⟩ := hG.2 y hy
           have hpe : p ≠ e₀ := fun he => hyy₀ (hG.1.1.1.2 e₀ y y₀ (he ▸ hpG) hG_e0)
           have hpx : p ≠ x₀ := fun he => hye (hG.1.1.1.2 x₀ y e₀ (he ▸ hpG) hG_x0)
           exact ⟨p, hpD, (hSpec p y).mpr ⟨hpD, (hφ p y).mpr (Or.inr (Or.inr ⟨hpe, hpx, hpG⟩))⟩⟩
@@ -319,42 +319,42 @@ theorem ma_prep_rel_exists_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ η
   let hZF := ZFC.models_zf_l hZFC
   let hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l W hZFC.1 (KP.exists_pair hKP)
-  obtain ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
+  obtain_dep ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
   obtain ⟨e₀, he₀⟩ := KP.exists_empty hKP
-  obtain ⟨S_e, hS_e⟩ := KP.exists_singleton hKP e₀
-  obtain ⟨A_κ, hA_κ, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) κ
-  obtain ⟨C_chk, G_chk, hChk⟩ := check_image_exists_l hZF e₀ κ
-  obtain ⟨K_sq, P_chk, G_pair, hPair⟩ := check_pair_exists_l hZF e₀ κ
-  obtain ⟨T_triv, hTriv, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) K_sq
-  obtain ⟨B_dec, hBdec⟩ := b_dec_exists_l I hZF ω η C_chk
-  obtain ⟨T_sp, hTsp⟩ := ma_task_space_exists_l hZF I ω K_sq B_dec
+  obtain_dep ⟨S_e, hS_e⟩ := KP.exists_singleton hKP e₀
+  obtain_dep ⟨A_κ, hA_κ, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) κ
+  obtain_dep ⟨C_chk, G_chk, hChk⟩ := check_image_exists_l hZF e₀ κ
+  obtain_dep ⟨K_sq, P_chk, G_pair, hPair⟩ := check_pair_exists_l hZF e₀ κ
+  obtain_dep ⟨T_triv, hTriv, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) K_sq
+  obtain_dep ⟨B_dec, hBdec⟩ := b_dec_exists_l I hZF ω η C_chk
+  obtain_dep ⟨T_sp, hTsp⟩ := ma_task_space_exists_l hZF I ω K_sq B_dec
   obtain ⟨id_κ, hid_κ⟩ := ZF.exists_identityBijection hZF I κ
   have hK_le : W.CardinalLessOrEqual I K_sq κ :=
     ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hκInf.1, id_κ, hid_κ⟩ hPair.1 (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hκInf)
-  obtain ⟨g_K, hg_K⟩ := hK_le
+  obtain_dep ⟨g_K, hg_K⟩ := hK_le
   have ⟨g_κη, hg_κη⟩ := hκη
   have hK_le' : W.CardinalLessOrEqual I K_sq κ := ⟨g_K, hg_K⟩
   have hκ_le_η : W.CardinalLessOrEqual I C_chk η := by
-    obtain ⟨f_c, hf_c⟩ := ZF.exists_inverseBijection hZF I hChk.2.1
+    obtain_dep ⟨f_c, hf_c⟩ := ZF.exists_inverseBijection hZF I hChk.2.1
     exact ZF.exists_compositionInjection hZF I hf_c.1 hg_κη
-  obtain ⟨e', he', he'ω⟩ := hω.1.1
+  obtain_dep ⟨e', he', he'ω⟩ := hω.1.1
   have heq_e₀ : e₀ = e' := hZF.1.eq_of_same_members e₀ e' fun x => iff_of_false (he₀ x) (he' x)
   have hωκ := hω.subset_limitOrdinal hKP (ZF.infiniteCardinal_isLimitOrdinal hZF I hω (ZF.omega_cardinal_l I hZF hω) hκInf)
   have he₀κ : W.mem e₀ κ := heq_e₀ ▸ hωκ e' he'ω
-  obtain ⟨c₀, _, _⟩ := hChk.2.1.1.1.2.2 e₀ he₀κ
-  have hB_eq := b_dec_equinumerous_l I hZF hω hηInf hκ_le_η ⟨c₀, ‹W.mem c₀ C_chk›⟩ hBdec
-  obtain ⟨f_B, hf_B⟩ := hB_eq
+  obtain_dep ⟨c₀, hc₀, _⟩ := hChk.2.1.1.1.2.2 e₀ he₀κ
+  have hB_eq := b_dec_equinumerous_l I hZF hω hηInf hκ_le_η ⟨c₀, hc₀⟩ hBdec
+  obtain_dep ⟨f_B, hf_B⟩ := hB_eq
   have hT_le := ma_task_space_card_l hZFC I hω hκInf hηInf hK_le' ⟨f_B, hf_B.1⟩ hP_κ hP_eq hTsp
-  obtain ⟨Φ, hΦ_fn, hCof, hFib⟩ := ma_cofinal_schedule_l hZF I hω hηInf (ma_task_space_inhabited_l hZF I hω hTsp) hT_le
-  obtain ⟨sη, F, H, D_η, V_η, D_dec, V_dec, _, hsη, hIter, hDη, hVη, hDdec, hVdec, _, hOdec, _, _, _, hEq⟩ :=
+  obtain_dep ⟨Φ, hΦ_fn, hCof, hFib⟩ := ma_cofinal_schedule_l hZF I hω hηInf (ma_task_space_inhabited_l hZF I hω hTsp) hT_le
+  obtain_dep ⟨sη, F, H, D_η, V_η, D_dec, V_dec, _, hsη, hIter, hDη, hVη, hDdec, hVdec, _, hOdec, _, _, _, hEq⟩ :=
     ma_decided_suborder_l hZFC hω hκInf hηInf hκη hΦ_fn.1 he₀ hA_κ hChk hPair hTriv hBdec
   have he₀D : W.mem e₀ D_dec := (hDdec e₀).mpr ⟨(hIter.1.stages η D_η V_η hDη hVη).base, (hBdec e₀).mpr (ZF.fn_empty_l I hZF hω he₀)⟩
   have he₀η : W.mem e₀ η := hηInf.1.1.transitive κ hη.2.1 e₀ he₀κ
-  obtain ⟨G_bij, hG_bij⟩ := hEq
-  obtain ⟨F_swap, hFswap, hFswap_e0⟩ := bijection_fix_empty_l hZF hG_bij he₀D he₀η
-  obtain ⟨R_ma, hR_graph, hR_entry, _, _⟩ := order_transport_l hZF hOdec hFswap
-  exact ⟨R_ma, e₀, A_κ, C_chk, G_chk, K_sq, P_chk, G_pair, T_triv, B_dec,
+  obtain_dep ⟨G_bij, hG_bij⟩ := hEq
+  obtain_dep ⟨F_swap, hFswap, hFswap_e0⟩ := bijection_fix_empty_l hZF hG_bij he₀D he₀η
+  obtain_dep ⟨R_ma, hR_graph, hR_entry, _, _⟩ := order_transport_l hZF hOdec hFswap
+  exact_pack ⟨R_ma, e₀, A_κ, C_chk, G_chk, K_sq, P_chk, G_pair, T_triv, B_dec,
     P_κ, T_sp, Φ, sη, F, H, D_η, V_η, D_dec, V_dec, F_swap,
     ⟨he₀, hA_κ, hChk, hPair, hTriv, hBdec, hP_κ, hP_eq, hTsp, hΦ_fn.1, hCof, hFib⟩,
     ⟨hsη, hIter, hDη, hVη, hDdec, hVdec⟩,
@@ -395,12 +395,12 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
   let hZF := ZFC.models_zf_l hZFC
   let hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l W hZFC.1 (KP.exists_pair hKP)
-  obtain ⟨e₀, A_κ, C_chk, G_chk, K_sq, P_chk, G_pair, T_triv, B_dec, P_κ, T_sp, Φ,
+  obtain_dep ⟨e₀, A_κ, C_chk, G_chk, K_sq, P_chk, G_pair, T_triv, B_dec, P_κ, T_sp, Φ,
     sη, F, H, D_η, V_η, D_dec, V_dec, F_swap,
     ⟨he₀, hA_κ, hChk, hPair, hTriv, hBdec, hP_κ, hP_eq, hTsp, hΦ_fn, hCof, hFib⟩,
     ⟨hsη, hIter, hDη, hVη, hDdec, hVdec⟩,
     ⟨hFswap, hFswap_e0, hR_graph, hR_entry⟩⟩ := hPrep
-  obtain ⟨hκInf, hηInf, _, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
+  obtain_dep ⟨hκInf, hηInf, _, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
   have hStage_η := hIter.1.stages η D_η V_η hDη hVη
   have hRule := ma_iter_rule_l hZF hω hκInf hΦ_fn he₀ hA_κ hPair hTriv
   have hCRule := ma_iter_ccc_rule_l hZF hω hκInf (Φ := Φ) he₀ hA_κ hPair hTriv
@@ -408,9 +408,9 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
   have hDense := ma_decided_dense_l hZFC hω hκInf hηInf hΦ_fn he₀ hA_κ hChk hPair hTriv hBdec hsη hIter hDη hVη
   have hSub_dec : W.MemberSubset D_dec D_η := fun p hp => ((hDdec p).mp hp).1
   have hzP_dec : ¬ W.mem D_η D_dec := fun h => KP.mem_irrefl_d hKP D_η (hSub_dec D_η h)
-  obtain ⟨V_dec', F_emb, _, hVdec', hFemb, hOdec', hEmb', _⟩ :=
+  obtain_dep ⟨V_dec', F_emb, _, hVdec', hFemb, hOdec', hEmb', _⟩ :=
     dense_suborder_l hZF hStage_η.order hSub_dec hzP_dec (fun p hp _ => by
-      obtain ⟨q, hqD, hqB, hqp⟩ := hDense p hp
+      obtain_dep ⟨q, hqD, hqB, hqp⟩ := hDense p hp
       have hqDec := (hDdec q).mpr ⟨hqD, hqB⟩
       exact ⟨q, hqDec, hqD, fun he => hzP_dec (he ▸ hqDec), hqp⟩)
   have hVdec_iff p q : Entry_d W p q V_dec ↔ Entry_d W p q V_dec' :=
@@ -420,7 +420,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
      fun p q r hp hq hr hpq hqr => (hVdec_iff p r).mpr
        (hOdec'.trans p q r hp hq hr ((hVdec_iff p q).mp hpq) ((hVdec_iff q r).mp hqr)),
      fun p hp hpD => hOdec'.zero p hp ((hVdec_iff p D_dec).mp hpD)⟩
-  obtain ⟨R_ma', _, hR'_entry, hO_ma', hEmb_swap'⟩ := order_transport_l hZF hOdec hFswap
+  obtain_dep ⟨R_ma', _, hR'_entry, hO_ma', hEmb_swap'⟩ := order_transport_l hZF hOdec hFswap
   have hR_iff x y : Entry_d W x y R_ma ↔ Entry_d W x y R_ma' :=
     (hR_entry x y).trans (hR'_entry x y).symm
   have hO_ma : Cond_order_d W η R_ma η :=
@@ -441,15 +441,15 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
         · rintro ⟨r, hr, hry⟩
           exact (hEmb_swap'.compat p q x y hp hq).mp ⟨r, ⟨hr.1, hr.2.1, (hR_iff r x).mp hr.2.2⟩, (hR_iff r y).mp hry⟩
         · intro hcmp
-          obtain ⟨r, hr, hry⟩ := (hEmb_swap'.compat p q x y hp hq).mpr hcmp
+          obtain_dep ⟨r, hr, hry⟩ := (hEmb_swap'.compat p q x y hp hq).mpr hcmp
           exact ⟨r, ⟨hr.1, hr.2.1, (hR_iff r x).mpr hr.2.2⟩, (hR_iff r y).mpr hry⟩
       reduction := fun x hx hxz => by
-        obtain ⟨p, hp, hpz, hred⟩ := hEmb_swap'.reduction x hx hxz
+        obtain_dep ⟨p, hp, hpz, hred⟩ := hEmb_swap'.reduction x hx hxz
         refine ⟨p, hp, hpz, fun q y hqy hqp => ?_⟩
-        obtain ⟨r, hr, hry⟩ := hred q y hqy hqp
+        obtain_dep ⟨r, hr, hry⟩ := hred q y hqy hqp
         exact ⟨r, ⟨hr.1, hr.2.1, (hR_iff r x).mpr hr.2.2⟩, (hR_iff r y).mpr hry⟩ },
       fun q hq hqη => by
-        obtain ⟨p, hpD, hpq⟩ := hFswap.2 q hq
+        obtain_dep ⟨p, hpD, hpq⟩ := hFswap.2 q hq
         have hpne : p ≠ D_dec := fun he => KP.mem_irrefl_d hKP D_dec (he ▸ hpD)
         exact ⟨p, q, hpD, hpne, hpq, hq, hqη, hO_ma.refl q hq⟩⟩
   have hDense_emb : Dense_embed_d W D_dec V_dec D_dec D_η V_η D_η F_emb := by
@@ -465,7 +465,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
         · rintro ⟨r, hr, hrq⟩; exact ⟨r, ⟨hr.1, hr.2.1, (hVdec_iff r p).mpr hr.2.2⟩, (hVdec_iff r q).mpr hrq⟩
         · rintro ⟨r, hr, hrq⟩; exact ⟨r, ⟨hr.1, hr.2.1, (hVdec_iff r p).mp hr.2.2⟩, (hVdec_iff r q).mp hrq⟩
       reduction := fun x hx hxz => by
-        obtain ⟨p, hp, hpz, hred⟩ := hEmb'.embed.reduction x hx hxz
+        obtain_dep ⟨p, hp, hpz, hred⟩ := hEmb'.embed.reduction x hx hxz
         exact ⟨p, hp, hpz, fun q y hqy hqp => hred q y hqy ((hVdec_iff q p).mp hqp)⟩ }, hEmb'.dense⟩
   have hCCC_dec : Ccc_d W I ω D_dec V_dec D_dec := by
     intro A hA
@@ -480,7 +480,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
     let ρB : Env W 2 := (⟨fun _ => F_swap, fun _ => F_swap⟩ : Env W 1).push A
     let φB : UnarySchema 2 := {
       code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (entry_m (.bound 1) .newest (.bound 3))) }
-    obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φB ρB D_dec
+    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φB ρB D_dec
     have specB p : W.mem p B ↔ W.mem p D_dec ∧ ∃ y, W.mem y A ∧ Entry_d W p y F_swap := by
       refine (hB p).trans (and_congr_right fun _ => ?_)
       simp only [schema_read, φB, ρB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -489,18 +489,18 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
     have hBA : Antichain_d W D_dec V_dec D_dec B := by
       refine ⟨fun p hp => let h := ((specB p).mp hp).1; ⟨h, fun he => KP.mem_irrefl_d hKP D_dec (he ▸ h)⟩,
         fun p₁ p₂ hp₁ hp₂ hcmp => ?_⟩
-      obtain ⟨_, y₁, hy₁, hpy₁⟩ := (specB p₁).mp hp₁
-      obtain ⟨_, y₂, hy₂, hpy₂⟩ := (specB p₂).mp hp₂
+      obtain_dep ⟨_, y₁, hy₁, hpy₁⟩ := (specB p₁).mp hp₁
+      obtain_dep ⟨_, y₂, hy₂, hpy₂⟩ := (specB p₂).mp hp₂
       have hy_eq := hA.2 y₁ y₂ hy₁ hy₂ ((hDense_swap.embed.compat p₁ p₂ y₁ y₂ hpy₁ hpy₂).mpr hcmp)
       subst y₂
       exact hDense_swap.embed.injective p₁ p₂ y₁ hpy₁ hpy₂
-    obtain ⟨f_B, hf_B⟩ := hCCC_dec B hBA
+    obtain_dep ⟨f_B, hf_B⟩ := hCCC_dec B hBA
     let ρG : Env W 1 := ⟨fun _ => F_swap, fun _ => F_swap⟩
     let φG : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
     have hφG x p : φG.denote ρG x p ↔ Entry_d W p x F_swap := readₛ entry_sat_l W hZF.1 _ _ _ _
-    obtain ⟨f_AB, hf_ABFn, hf_AB⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φG ρG
+    obtain_dep ⟨f_AB, hf_ABFn, hf_AB⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φG ρG
       (fun x hx => by
-        obtain ⟨p, _, hpx⟩ := hFswap.2 x (hA.1 x hx).1
+        obtain_dep ⟨p, _, hpx⟩ := hFswap.2 x (hA.1 x hx).1
         exact ⟨p, (hφG x p).mpr hpx⟩)
       (fun x _ p₁ p₂ h₁ h₂ => hDense_swap.embed.injective p₁ p₂ x ((hφG x p₁).mp h₁) ((hφG x p₂).mp h₂))
       (fun x p hx hpx => (specB p).mpr
@@ -514,7 +514,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
   have he₀η : W.mem e₀ η := (hDense_swap.embed.domain e₀ e₀ hFswap_e0).2.2.1
   have hTop_ma : ∀ p, W.mem p η → Entry_d W p e₀ R_ma := by
     intro p hp
-    obtain ⟨q, hqD, hqp⟩ := hFswap.2 p hp
+    obtain_dep ⟨q, hqD, hqp⟩ := hFswap.2 p hp
     have hqη : Entry_d W q e₀ V_η := hStage_η.top q (hSub_dec q hqD)
     have hqq : Entry_d W q q F_emb := (hFemb q q).mpr ⟨hqD, rfl⟩
     have hee : Entry_d W e₀ e₀ F_emb := (hFemb e₀ e₀).mpr ⟨he₀Dec, rfl⟩
@@ -527,26 +527,26 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
   let hEKP_ma := ZF.modelsKP hEZF_ma
   let J_ma := kpair_interpretation_l E_ma hE_ma.1 (KP.exists_pair hEKP_ma)
   have he₀H : H_ma e₀ := by
-    obtain ⟨b, hb⟩ := hH.inhabited
+    obtain_dep ⟨b, hb⟩ := hH.inhabited
     exact hH.upward b e₀ hb he₀η (hTop_ma b (hH.proper b hb).1)
-  obtain ⟨e_ma, hv_ma, he_ma, hi_ma⟩ := check_map_l hO_ma hZF hH he₀H
-  obtain ⟨_, hω_ma, hκ_ma, _, hη_ma, _⟩ :=
+  obtain_dep ⟨e_ma, hv_ma, he_ma, hi_ma⟩ := check_map_l hO_ma hZF hH he₀H
+  obtain_dep ⟨_, hω_ma, hκ_ma, _, hη_ma, _⟩ :=
     ccc_preserves_omega12_l hO_ma hZFC hH hω hκ hη he₀H hCCC_ma e_ma hi_ma he_ma hv_ma
   let G_dec := Pull_generic_d W F_swap H_ma
   have hPull_inh := hDense_swap.embed.pull_inhabited_l hOdec hZF hH
   have hG_dec : Generic_d W D_dec V_dec D_dec G_dec :=
     reg_generic_l hOdec hO_ma hZF hDense_swap.embed hH hPull_inh
   have he₀G_dec : G_dec e₀ := ⟨e₀, hFswap_e0, he₀H⟩
-  obtain ⟨e_d, hv_d, he_d, hi_d⟩ := check_map_l hOdec hZF hG_dec he₀G_dec
+  obtain_dep ⟨e_d, hv_d, he_d, hi_d⟩ := check_map_l hOdec hZF hG_dec he₀G_dec
   let E_dec := extension_l W hZF D_dec V_dec D_dec G_dec
-  obtain ⟨φ₁, _, φ₁_mem, φ₁_inj, φ₁_surj, φ₁_grd⟩ :=
+  obtain_dep ⟨φ₁, _, φ₁_mem, φ₁_inj, φ₁_surj, φ₁_grd⟩ :=
     dense_extension_iso_l hOdec hO_ma hZF hDense_swap hH
   let G_η := Push_generic_d W F_emb D_η V_η G_dec
   have hPush := dense_push_generic_l hOdec hStage_η.order hZF hDense_emb hG_dec
   have hG_η : Generic_d W D_η V_η D_η G_η := hPush.1
   have he₀G_η : G_η e₀ :=
     ⟨hStage_η.base, e₀, e₀, he₀G_dec, (hFemb e₀ e₀).mpr ⟨he₀Dec, rfl⟩, hStage_η.top e₀ hStage_η.base⟩
-  obtain ⟨e_η, hv_η, he_η, hi_η⟩ := check_map_l hStage_η.order hZF hG_η he₀G_η
+  obtain_dep ⟨e_η, hv_η, he_η, hi_η⟩ := check_map_l hStage_η.order hZF hG_η he₀G_η
   let E_η := extension_l W hZF D_η V_η D_η G_η
   have hE_η : E_η.Models ZFC := preserves_zfc_l hStage_η.order hZFC hG_η
   let hEZF_η := ZFC.models_zf_l hE_η
@@ -563,11 +563,11 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
           (∀ a t, Check_d W e₀ a t → Qval_d W D_η V_η D_η G_η t (eV a)) →
           ∀ a, φ₂ (eG a) = eV a := by
     intro G' hEq; subst hEq
-    obtain ⟨φ₂, _, hmem, hinj, hsurj, hgrd⟩ :=
+    obtain_dep ⟨φ₂, _, hmem, hinj, hsurj, hgrd⟩ :=
       dense_extension_iso_l hOdec hStage_η.order hZF hDense_emb hG_η
     exact ⟨φ₂, hmem, hinj, hsurj, fun eG eV hvG hvV a =>
       hgrd e₀ e₀ ((hPush.2 e₀).mpr he₀G_dec) he₀G_η ((hFemb e₀ e₀).mpr ⟨he₀Dec, rfl⟩) eG eV hvG hvV a⟩
-  obtain ⟨φ₂, φ₂_mem, φ₂_inj, φ₂_surj, φ₂_grd⟩ := hIso₂_gen G_dec hG_eq.symm
+  obtain_dep ⟨φ₂, φ₂_mem, φ₂_inj, φ₂_surj, φ₂_grd⟩ := hIso₂_gen G_dec hG_eq.symm
   let φ₂_inv : E_η.Domain → E_dec.Domain := fun y => Classical.choose (φ₂_surj y)
   have hφ₂_right y : φ₂ (φ₂_inv y) = y := Classical.choose_spec (φ₂_surj y)
   have hφ₂_left x : φ₂_inv (φ₂ x) = x := φ₂_inj (hφ₂_right (φ₂ x))
@@ -597,11 +597,11 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
     dsimp only [ψ]
     rw [← h1, hφ₂_left (e_d a), h2]
   have hFemb_iff p q : Entry_d W p q F_emb ↔ W.mem p D_dec ∧ q = p := hFemb p q
-  obtain ⟨e', _, _, hv', _, _, _, _, Pow_ω_η, hPow_η, hEqui_η⟩ :=
+  obtain_dep ⟨e', _, _, hv', _, _, _, _, Pow_ω_η, hPow_η, hEqui_η⟩ :=
     ma_decided_continuum_l hZFC hω hκ hη hΦ_fn hTsp hFib he₀ hA_κ hPair hTriv hBdec hP_κ hP_eq
       hsη hIter hDη hVη hDdec hFemb hOdec hDense_emb hCCCη hCCC_dec ⟨F_swap, hFswap⟩ hG_η
-  obtain ⟨s_ω, hs_ω, _, _⟩ := zf_check_l W hZF hStage_η.base ω
-  obtain ⟨s_η, hs_η, _, _⟩ := zf_check_l W hZF hStage_η.base η
+  obtain_dep ⟨s_ω, hs_ω, _, _⟩ := zf_check_l W hZF hStage_η.base ω
+  obtain_dep ⟨s_η, hs_η, _, _⟩ := zf_check_l W hZF hStage_η.base η
   have he'_ω : e' ω = e_η ω := qval_unique_l (hv' ω s_ω hs_ω) (hv_η ω s_ω hs_ω)
   have he'_η : e' η = e_η η := qval_unique_l (hv' η s_η hs_η) (hv_η η s_η hs_η)
   have hPow_ma_base : E_ma.IsPowerSetOf (ψ Pow_ω_η) (e_ma ω) := fun z => by
@@ -614,8 +614,8 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
       rw [← ψ_grd ω] at hy'
       exact he'_ω.symm ▸ (ψ_mem y (e_η ω)).mpr hy'
   have hPow_eq : E_ma.Equinumerous J_ma (ψ Pow_ω_η) (e_ma η) := by
-    obtain ⟨f_eq, hf_eq⟩ := he'_η ▸ hEqui_η
-    obtain ⟨g_eq, hg_eq⟩ := ZF.exists_inverseBijection hEZF_η J_η hf_eq
+    obtain_dep ⟨f_eq, hf_eq⟩ := he'_η ▸ hEqui_η
+    obtain_dep ⟨g_eq, hg_eq⟩ := ZF.exists_inverseBijection hEZF_η J_η hf_eq
     have h1 := image_injection_l (hEM := hE_η.1) (hPM := KP.exists_pair hEKP_η)
       (hEN := hE_ma.1) (hPN := KP.exists_pair hEKP_ma) ψ ψ_inj ψ_mem_pair hf_eq.1
     have h2 := image_injection_l (hEM := hE_η.1) (hPM := KP.exists_pair hEKP_η)
@@ -623,7 +623,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
     exact ψ_grd η ▸ ZF.equinumerous_of_cardinalLessOrEqual hEZF_ma J_ma ⟨ψ f_eq, h1⟩ ⟨ψ g_eq, h2⟩
   let ρT : Env W 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env W 1).push K_sq).push D_dec
   let φT : UnarySchema 3 := { code := closedₛ ma_task_m kpair_convention_l (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨T_sp_dec, hT_sp_dec⟩ := ZF.separation_exists_d hZF φT ρT T_sp
+  obtain_dep ⟨T_sp_dec, hT_sp_dec⟩ := ZF.separation_exists_d hZF φT ρT T_sp
   have specT τ : W.mem τ T_sp_dec ↔ Ma_task_d I ω K_sq D_dec τ := by
     refine (hT_sp_dec τ).trans ⟨fun h => ?_, fun h => ?_⟩
     · simp only [schema_read, φT, ρT, ma_task_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound] at h
@@ -635,14 +635,14 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
   have hCof_dec : ∀ τ γ, W.mem τ T_sp_dec → W.mem γ η → ∃ α, W.mem α η ∧ W.mem γ α ∧ Entry_d W α τ Φ :=
     fun τ γ hτ hγ => hCof τ γ ((hT_sp_dec τ).mp hτ).1 hγ
   have hPoolDense : ∀ p, W.mem p D_η → ∃ q, W.mem q D_dec ∧ Entry_d W q p V_η := fun p hp => by
-    obtain ⟨q, hqD, hqB, hqp⟩ := hDense p hp
+    obtain_dep ⟨q, hqD, hqB, hqp⟩ := hDense p hp
     exact ⟨q, (hDdec q).mpr ⟨hqD, hqB⟩, hqp⟩
   have hMA_η : Ma_d E_η J_η (e_η ω) (e_η η) :=
     ma_decided_forces_ma_l hZFC hω hκ hη hΦ_fn specT hCof_dec he₀ hA_κ hPair hTriv hsη hIter hDη hVη
       hSub_dec hPoolDense hCCCη hG_η he₀G_η e_η hi_η he_η hv_η
   have hMA_ma : Ma_d E_ma J_ma (e_ma ω) (e_ma η) :=
     ψ_grd ω ▸ ψ_grd η ▸ ma_iso_l hE_η.1 hE_ma.1 J_η J_ma ψ ψ_inj ψ_surj ψ_mem hMA_η
-  refine ⟨e_ma, hi_ma, he_ma, fun a s ⟨e₀', he₀', hs⟩ => ?_,
+  refine_pack ⟨e_ma, hi_ma, he_ma, fun a s ⟨e₀', he₀', hs⟩ => ?_,
     preserves_zfc_l hO_ma hZFC hH, hω_ma, hκ_ma, hη_ma, fun Pow_ω hPow => ?_, hMA_ma⟩
   · have heq_e₀' : e₀' = e₀ := hZF.1.eq_of_same_members e₀' e₀ fun x => iff_of_false (he₀' x) (he₀ x)
     exact hv_ma a s (heq_e₀' ▸ hs)

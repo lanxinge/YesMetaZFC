@@ -21,11 +21,11 @@ theorem td_aux_growth0_closed_l : td_aux_growth0_m.FreeClosed := by
 theorem td_aux_growth0_delta_l : td_aux_growth0_m.IsDelta0 :=
   .conj (KP.succ0_delta_l ..) (.conj (.atom ..) (.conj (.atom ..) (rd_entry0_delta_l ..)))
 
-def td_aux_growth_values_d {α : Type u} (v : Fin 4 → α) (w : Fin 62 → α) : Fin 7 → α :=
+noncomputable def td_aux_growth_values_d {α : Type u} (v : Fin 4 → α) (w : Fin 62 → α) : Fin 7 → α :=
   Fin.cases (v 0) (Fin.cases (v 1) (Fin.cases (v 2) (Fin.cases (v 3)
     (Fin.cases (w 25) (Fin.cases (w 45) (Fin.cases (w 46) Fin.elim0))))))
 
-def Td_aux_growth_d (I : kpair_convention_l.Interpretation M) (X R j : M.Domain)
+noncomputable def Td_aux_growth_d (I : kpair_convention_l.Interpretation M) (X R j : M.Domain)
     (v w : Fin 62 → M.Domain) : Prop := ∃ q : Fin 4 → M.Domain,
   (∀ i, Rd_entry_d (v ([25,45,46,49].get i)) (q i) j) ∧
     Rr_truth_d I X R td_aux_growth0_m (td_aux_growth_values_d q w)

@@ -6,9 +6,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal LargeCardinal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 在实现句子的背景中，沿实际 NS 正确末腿搬运指定输入，并在同一 Hχ 收齐历史与见证。 -/
 theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
@@ -25,23 +25,23 @@ theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
       Rt_tuple_d (fun i : Fin 6 => [s.p,u,y,A,D,f].get i) e ∧ Rd_entry_d x u (s.v 23) ∧
       M.TransitiveSet D ∧ M.mem y D ∧ M.IsSetInjectionFromTo I f D Ω ∧
       Formula.satisfies (⟨fun i => [u,y,NS,A].get i,fun _ => A⟩ : Env M 4) ψ := by
-  obtain ⟨S,γ,F,T,Q,G,H,E,d,Y,R',j,J',C,hγ,_,hist,_,_,Ωd,trY,dst,zj,kΩ,JJ,_,trace⟩ :=
+  obtain_dep ⟨S,γ,F,T,Q,G,H,E,d,Y,R',j,J',C,hγ,_,hist,_,_,Ωd,trY,dst,zj,kΩ,JJ,_,trace⟩ :=
     co_condition_align_ns_l CM hw hΩ ns zero root count iterable
-  obtain ⟨s,sj,_,_⟩ := co_condition_history_seed_l CM hw hΩ ns zero root count aX hγ hist Ωd trY dst zj kΩ JJ
+  obtain_dep ⟨s,sj,_,_⟩ := co_condition_history_seed_l CM hw hΩ ns zero root count aX hγ hist Ωd trY dst zj kΩ JJ
     trace reg Ωχ layer pow powK
-  obtain ⟨i,id⟩ := ZF.exists_identityBijection Z I ω
+  obtain_dep ⟨i,id⟩ := ZF.exists_identityBijection Z I ω
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨i,id.1⟩
   have regΩ := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,i,id.1⟩ hΩ
   have inf : M.IsInfiniteCardinal I ω Ω := ⟨regΩ.isCardinal,ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω wΩ)⟩
   have size := co_terminal_size_l Z hw inf regΩ.isLimitOrdinal hγ.predecessor_mem hist Ωd dst.1
   have map := hist.1.elementary z Ω j c X R d Y R' zj hist.2.2.1 Ωd root.model.1 dst.1
-  obtain ⟨u,uY,xu⟩ := map.1.1.2.2 x xX
+  obtain_dep ⟨u,uY,xu⟩ := map.1.1.2.2 x xX
   obtain ⟨iΩ,idΩ⟩ := ZF.exists_identityBijection Z I Ω
   have Ωμ := (hμ.2 Ω hΩ.1).mpr ⟨iΩ,idΩ.1⟩
-  obtain ⟨y,yμ,sat⟩ := witness u (ZF.hmem_of_transitive_l I Z trY uY Ωμ size)
-  obtain ⟨D,β,tc,bμ,g,ginj⟩ := yμ
-  obtain ⟨l,linj⟩ := (hμ.2 β (hμ.1.mem bμ)).mp bμ
-  obtain ⟨f,finj⟩ := ZF.exists_compositionInjection Z I ginj linj
+  obtain_dep ⟨y,yμ,sat⟩ := witness u (ZF.hmem_of_transitive_l I Z trY uY Ωμ size)
+  obtain_dep ⟨D,β,tc,bμ,g,ginj⟩ := yμ
+  obtain_dep ⟨l,linj⟩ := (hμ.2 β (hμ.1.mem bμ)).mp bμ
+  obtain_dep ⟨f,finj⟩ := ZF.exists_compositionInjection Z I ginj linj
   have wχ := reg.isCardinal.1.transitive Ω Ωχ ω wΩ
   have dK := (layer D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal tc.1 (fun _ h => h) Ωχ ⟨f,finj⟩)
   have yK := ZF.h_transitive_l I Z layer D dK y tc.2.1
@@ -50,10 +50,10 @@ theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
     (finj.1.mono_target_l I (ZF.h_transitive_l I Z layer Ω ΩK))
   have uK : M.mem u K := (layer u).mpr (ZF.hmem_of_transitive_l I Z trY uY Ωχ size)
   let v : Fin 6 → M.Domain := fun i => [s.p,u,y,A,D,f].get i
-  obtain ⟨e,code⟩ := rt_tuple_exists_l kp v
+  obtain_dep ⟨e,code⟩ := rt_tuple_exists_l kp v
   have slots : ∀ i, M.mem (v i) K := Fin.cases s.inside (Fin.cases uK (Fin.cases yK
     (Fin.cases aK (Fin.cases dK (Fin.cases fK (fun i => i.elim0))))))
-  exact ⟨s,e,u,y,D,f,co_hchi_tuple_l CM hw reg wχ layer code slots,
+  exact_pack ⟨s,e,u,y,D,f,co_hchi_tuple_l CM hw reg wχ layer code slots,
     code,sj.symm ▸ xu,tc.1,tc.2.1,finj,sat⟩
 
 /-- 同一实际壳回嵌同时反射原历史、见证、大小证书和指定有界矩阵。 -/
@@ -72,8 +72,8 @@ theorem co_witness_seed_pull_l {ω Ω z c X κ J a NS K U b R d S j e₀ e x u y
       Rd_entry_d x (v 1) (w 23) ∧ M.TransitiveSet (v 4) ∧ M.mem (v 2) (v 4) ∧
       M.IsSetInjectionFromTo I (v 5) (v 4) (w 18) ∧
       Formula.satisfies (⟨fun i => [v 1,v 2,w 19,v 3].get i,fun _ => v 3⟩ : Env M 4) ψ := by
-  obtain ⟨v,vc,ve⟩ := map.tuple_preimage_l Z hw trU trK src dst he code
-  obtain ⟨w,wc,we⟩ := map.tuple_preimage_l Z hw trU trK src dst (ve 0) h.code
+  obtain_dep ⟨v,vc,ve⟩ := map.tuple_preimage_l Z hw trU trK src dst he code
+  obtain_dep ⟨w,wc,we⟩ := map.tuple_preimage_l Z hw trU trK src dst (ve 0) h.code
   let ρ : Env M 9 := ⟨fun i => [x,v 1,v 2,w 19,v 3,v 4,v 5,w 18,w 23].get i,fun _ => v 3⟩
   let η : Env M 9 := ⟨fun i => [x,u,y,NS,A,D,f,Ω,h.v 23].get i,fun _ => A⟩
   have ns' : Rd_entry_d (w 19) NS j := h.ns ▸ we 19
@@ -93,7 +93,7 @@ theorem co_witness_seed_pull_l {ω Ω z c X κ J a NS K U b R d S j e₀ e x u y
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))),rfl⟩
   have matrix (env : Env M 9) := (Formula.satisfies_bind env τ ψ).trans (Iff.of_eq (congrArg
     (fun r : Env M 4 => Formula.satisfies r ψ) (slots env)))
-  refine ⟨v,w,vc,wc,ve,we,?_,?_,?_,?_,(matrix ρ).mp (pull (ψ.bind τ)
+  refine_pack ⟨v,w,vc,wc,ve,we,?_,?_,?_,?_,(matrix ρ).mp (pull (ψ.bind τ)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed _ tc ψ).mpr hc) (δ.bind_l _)
     ((matrix η).mpr sat))⟩
   · exact (rd_entry0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 8)).mp

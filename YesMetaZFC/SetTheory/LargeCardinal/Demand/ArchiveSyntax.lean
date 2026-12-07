@@ -53,7 +53,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_archive_row_d.from_values_d {α : Type u} (v : Fin 73 → α) : Td_archive_row_d α :=
+noncomputable def Td_archive_row_d.from_values_d {α : Type u} (v : Fin 73 → α) : Td_archive_row_d α :=
   ⟨fun i => v (i.castAdd 11),v 62,v 63,v 64,v 65,v 66,v 67,v 68,v 69,v 70,v 71,v 72⟩
 
 @[simp] theorem Td_archive_row_d.values_from_l {α : Type u} (v : Fin 73 → α) :
@@ -76,7 +76,7 @@ theorem Td_archive_row_d.from_values_l {α : Type u} (s : Td_archive_row_d α) :
   simp only [Td_archive_row_d.from_values_d,Td_archive_row_d.values_d] at eq ⊢
   congr 1
 
-def td_code_raw_m {d} (X R S δ : Term d) : Formula 1 d :=
+noncomputable def td_code_raw_m {d} (X R S δ : Term d) : Formula 1 d :=
   rr_truth_m (𝒞 := kpair_convention_l) (td_code_m (.bound 0) (.bound 1)) X R
     (Fin.cases S (fun _ : Fin 1 => δ))
 

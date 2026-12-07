@@ -24,7 +24,7 @@ variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
-def Cr_task_domain_d {𝒞 : OrderedPairConvention} (P : 𝒞.Interpretation M) (ω B J : M.Domain) : Prop :=
+noncomputable def Cr_task_domain_d {𝒞 : OrderedPairConvention} (P : 𝒞.Interpretation M) (ω B J : M.Domain) : Prop :=
   ∃ C Q T, Scode_d P ω C ∧ Fseq_space_d P ω B Q ∧ M.IsCartesianProduct P T C ω ∧ M.IsCartesianProduct P J T Q
 
 section
@@ -78,31 +78,31 @@ theorem cr_blueprint_source_l {ω m W B : M.Domain}
       M.mem S W ∧ M.mem J W ∧ M.mem d W ∧ M.MemberSubset H m ∧ ∃ f,
         M.IsSetBijectionFromTo I f m H ∧ M.IsIncreasingOrdinalSequence I f m ∧
         Ep_ready_d I ω m c X B B H ∧ ∃ U, Nm_measure_d m U ∧ M.mem H U := by
-  obtain ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC hw meas
+  obtain_dep ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC hw meas
   have hwW := ZF.v_ordinal_mem_l I Z rank above
   have hBW := ZF.v_function_space_mem_l I Z rank regular.isLimitOrdinal hwW (fun _ hx => hx) hb.2
-  obtain ⟨β,hβ,card⟩ := ZFC.inaccessible_member_small_l hZFC hw above regular strong rank hBW
-  obtain ⟨μ,hμ,infinite,small,_⟩ := ZF.common_cardinal_l I Z (v_ordinal_l I rank) above hβ hβ
-  obtain ⟨f,hf⟩ := card
-  obtain ⟨g,hg⟩ := small
+  obtain_dep ⟨β,hβ,card⟩ := ZFC.inaccessible_member_small_l hZFC hw above regular strong rank hBW
+  obtain_dep ⟨μ,hμ,infinite,small,_⟩ := ZF.common_cardinal_l I Z (v_ordinal_l I rank) above hβ hβ
+  obtain_dep ⟨f,hf⟩ := card
+  obtain_dep ⟨g,hg⟩ := small
   have bound := ZF.exists_compositionInjection Z I hf hg
-  obtain ⟨S,tc⟩ := ZF.tc_exists_l I Z B
-  obtain ⟨δ,Y,hδ,rY,BY⟩ := (ZF.v_unfold_l I Z rank B).mp hBW
-  obtain ⟨ε,hε,hδε⟩ := regular.isLimitOrdinal.2.2 δ hδ
-  obtain ⟨V,rV⟩ := ZF.v_exists_l I Z ((v_ordinal_l I rank).mem hε)
+  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
+  obtain_dep ⟨δ,Y,hδ,rY,BY⟩ := (ZF.v_unfold_l I Z rank B).mp hBW
+  obtain_dep ⟨ε,hε,hδε⟩ := regular.isLimitOrdinal.2.2 δ hδ
+  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z ((v_ordinal_l I rank).mem hε)
   have BV := (ZF.v_unfold_l I Z rV B).mpr ⟨δ,Y,hδε,rY,BY⟩
   have hSW := v_subset_mem_l I rank (ZF.v_mem_l I Z rV rank hε) (tc.2.2 V (v_transitive_l I rV) BV)
   let kp := ZF.models_kpi_l Z
-  obtain ⟨X,level⟩ := Relative.ja_value_exists_l S kp m
-  obtain ⟨c,R,smdl,read⟩ := smdl_membership_l I Z ⟨B,Relative.ja_seed_l S kp level B tc.2.1⟩
-  obtain ⟨U,H,k,C,Q,_,_,T,J,_,_,d,measure,hH,hk,inc,ind,family,bp,ready⟩ :=
+  obtain_dep ⟨X,level⟩ := Relative.ja_value_exists_l S kp m
+  obtain_dep ⟨c,R,smdl,read⟩ := smdl_membership_l I Z ⟨B,Relative.ja_seed_l S kp level B tc.2.1⟩
+  obtain_dep ⟨U,H,k,C,Q,_,_,T,J,_,_,d,measure,hH,hk,inc,ind,family,bp,ready⟩ :=
     bp_measurable_ready_l (ZFC.models_zfdc_l hZFC) I hw meas hμ (c := c) (X := X) (u := B) infinite bound
   have lim := regular.isLimitOrdinal
   have hC := scode_rank_mem_l Z hw lim rank hwW family.codes
   have hQ := ZF.v_fseq_mem_l I Z rank lim hw hwW hBW family.params
   have hT := ZF.v_product_mem_l I Z rank lim hC hwW family.labels
   have hJ := ZF.v_product_mem_l I Z rank lim hT hQ family.domain
-  exact ⟨S,X,c,R,H,J,d,tc,level,⟨smdl,read⟩,ind,⟨C,Q,T,family.codes,family.params,family.labels,family.domain⟩,bp,hSW,hJ,
+  exact_pack ⟨S,X,c,R,H,J,d,tc,level,⟨smdl,read⟩,ind,⟨C,Q,T,family.codes,family.params,family.labels,family.domain⟩,bp,hSW,hJ,
     v_subset_mem_l I rank hJ (fun x hx => ((bp x).mp hx).1),measure.ultra.1.1 H hH,k,hk,inc,ready,U,measure,hH⟩
 
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
@@ -117,7 +117,7 @@ private theorem cr_image_unique_l {x : M.Domain} {p r : (N).Domain}
   cr_to_high_injective_l Z h.order h.generic ω η ((ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ip ir).mpr rfl)
 
 /-- 实际地面蓝图及其完整任务域，连同原始极限中的常值像。 -/
-def Cr_ground_blueprint_d (w J d : (N).Domain) (Jg dg : M.Domain) : Prop :=
+noncomputable def Cr_ground_blueprint_d (w J d : (N).Domain) (Jg dg : M.Domain) : Prop :=
   Cr_image_d hZFC h ω w ∧ Cr_image_d hZFC h Jg J ∧ Cr_image_d hZFC h dg d ∧
   M.mem Jg W ∧ M.MemberSubset dg Jg ∧
   ∃ B S X c R H, Baire_d I ω B ∧ Tc_d (M := M) B S ∧ Relative.Ja_value_d S m X ∧
@@ -164,12 +164,12 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
       (∀ x, E.mem x BN ↔ ∃ p, Cr_rank_copy_d hZFC h e q j f p x ∧
         (N).mem p J ∧ Bp_truth_d I₁ w c X r r H p) ∧
       ∃ Jg dg, Cr_ground_blueprint_d hZFC h w J d Jg dg := by
-  obtain ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
-  obtain ⟨B,space⟩ := ZF.exists_functionSpace Z I ω ω
+  obtain_dep ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
+  obtain_dep ⟨B,space⟩ := ZF.exists_functionSpace Z I ω ω
   have groundBaire : Baire_d I ω B := ⟨h.omega,space⟩
-  obtain ⟨Sg,Xg,cg,Rg,Hg,Jg,dg,tc,level,source,ind,tasks,bp,hS,hJ,hd,subH,gg,bijection,increasing,ready,U,measure,hU⟩ :=
+  obtain_dep ⟨Sg,Xg,cg,Rg,Hg,Jg,dg,tc,level,source,ind,tasks,bp,hS,hJ,hd,subH,gg,bijection,increasing,ready,U,measure,hU⟩ :=
     cr_blueprint_source_l hZFC h.omega h.rank meas groundBaire
-  obtain ⟨A,w,r,iw,rb,wcopy,rA,read,_⟩ := cr_rank_reals_l hZFC h hE e inj full above regular strong ib lo.transitive rel nd model
+  obtain_dep ⟨A,w,r,iw,rb,wcopy,rA,read,_⟩ := cr_rank_reals_l hZFC h hE e inj full above regular strong ib lo.transitive rel nd model
   have aw (x : M.Domain) (a : Acc M.mem x) : Acc E.mem (e x) := by
     induction a with
     | intro x _ ih =>
@@ -177,7 +177,7 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
       obtain ⟨p,hp,rfl⟩ := (full x y).mp hy
       exact ih p hp
   let σ : Env M 12 := ⟨fun i => [ω,B,m,Sg,Xg,cg,Hg,Jg,dg,gg,Rg,U].get i,fun _ => ω⟩
-  obtain ⟨p,images⟩ := wt_collect_l (fun i => cr_image_total_l hZFC h (σ.bound i))
+  obtain_dep ⟨p,images⟩ := wt_collect_l (fun i => cr_image_total_l hZFC h (σ.bound i))
   let τ : Env (N) 12 := ⟨p,fun _ => w⟩
   have move {φ : Formula 1 12} (closed : φ.FreeClosed) (truth : Formula.satisfies σ φ) :=
     (cr_ground_elementary_l hZFC h φ closed σ τ images).mp truth
@@ -236,16 +236,16 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
   rw [sameω,sameR] at rawBP
   rw [sameω,sameR] at rawReady
   rw [sameR] at rawTC
-  obtain ⟨T,Tcopy⟩ := (rel.left (τ.bound 7)).mp ((cr_image_member_l hZFC h (images 7) ib).mpr hJ)
-  obtain ⟨BN,Bcopy⟩ := (rel.left (τ.bound 8)).mp ((cr_image_member_l hZFC h (images 8) ib).mpr hd)
+  obtain_dep ⟨T,Tcopy⟩ := (rel.left (τ.bound 7)).mp ((cr_image_member_l hZFC h (images 7) ib).mpr hJ)
+  obtain_dep ⟨BN,Bcopy⟩ := (rel.left (τ.bound 8)).mp ((cr_image_member_l hZFC h (images 8) ib).mpr hd)
   have Bmem := (rel.right BN).mpr ⟨_,Bcopy⟩
-  obtain ⟨H',g',sub,bij,inc,hread,gread⟩ := cr_rank_enumeration_l hZFC h hE e inj full meas quot iso lo map ib
+  obtain_dep ⟨H',g',sub,bij,inc,hread,gread⟩ := cr_rank_enumeration_l hZFC h hE e inj full meas quot iso lo map ib
     (images 2) rel (images 6) (images 9) subH bijection.1.1 rawBij rawInc
-  obtain ⟨S',Scopy⟩ := (rel.left (τ.bound 3)).mp ((cr_image_member_l hZFC h (images 3) ib).mpr hS)
-  obtain ⟨rank,tb,nb,modelb⟩ := cr_rank_model_l hZFC h iw (images 2) ib above regular strong
+  obtain_dep ⟨S',Scopy⟩ := (rel.left (τ.bound 3)).mp ((cr_image_member_l hZFC h (images 3) ib).mpr hS)
+  obtain_dep ⟨rank,tb,nb,modelb⟩ := cr_rank_model_l hZFC h iw (images 2) ib above regular strong
   have TC := cr_rank_real_tc_l hZFC h rel tb lo.transitive rb rawTC rA Scopy
   have height := cr_rank_height_l hZFC h hE e inj full meas quot iso lo map ib rel
-  obtain ⟨Y,level',within,yread⟩ := cr_rank_relative_l hZFC h hE rel rank lo.transitive nb nd
+  obtain_dep ⟨Y,level',within,yread⟩ := cr_rank_relative_l hZFC h hE rel rank lo.transitive nb nd
     (ZFC.models_zf_l modelb) (ZFC.models_zf_l model) Scopy rawLevel height
   let ξ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
   let z := ZF.modelsKP hE
@@ -262,7 +262,7 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
   let s₁ : (rt_model_l b nb).Domain := ⟨s,(rel.left s).mpr ⟨S',Scopy⟩⟩
   have hcut x : (N).mem x t ↔ (N).mem x b ∧ (N).IsOrdinal x := ⟨fun hx =>
     ⟨ZF.v_ordinal_mem_l I₁ NZ rank hx,ot.mem hx⟩,fun h => ZF.v_ordinal_height_l NZ rank h.2 h.1⟩
-  obtain ⟨nx,zX,s₂,s₂s,build⟩ := Relative.ja_level_zf_l NZ tb nb (ZFC.models_zf_l modelb)
+  obtain_dep ⟨nx,zX,s₂,s₂s,build⟩ := Relative.ja_level_zf_l NZ tb nb (ZFC.models_zf_l modelb)
     s₁ rawTC.1 ot hcut rawLevel
   have trX := Relative.ja_transitive_l s (ZF.models_kpi_l NZ) rawTC.1 rawLevel
   have wt : (N).mem w t := sameω ▸
@@ -271,7 +271,7 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
   have hwX := Relative.ja_ordinal_subset_l (ZF.models_kpi_l NZ) rawTC.1 ot rawLevel w wt
   have hrX := Relative.ja_seed_l s (ZF.models_kpi_l NZ) rawLevel r rawTC.2.1
   have code := Relative.ja_rt_op_l NZ rb.1 (fun x _ => rb.2 x) rawTC trX nx zX hwX hrX s₂ s₂s build
-  refine ⟨A,BN,T,H',g',S',Y,w,r,τ.bound 2,τ.bound 3,τ.bound 4,τ.bound 5,τ.bound 6,τ.bound 7,τ.bound 8,
+  refine_pack ⟨A,BN,T,H',g',S',Y,w,r,τ.bound 2,τ.bound 3,τ.bound 4,τ.bound 5,τ.bound 6,τ.bound 7,τ.bound 8,
     τ.bound 9,τ.bound 10,images 2,rawTC,rawLevel,TC,level',yread,rank,tb,within,ZY,rawSource,rb,wcopy,aw ω,
     ⟨hwX,hrX,nx,zX,code.1,code.2,s₂,s₂s,build⟩,rawBij,rawInc,sub,bij,inc,hread,gread,
     Tcopy,Bcopy,Bmem,rA,read,rawInd,rawTasks,rawBP,rawReady,⟨τ.bound 11,rawMeasure,rawHU⟩,fun x => ?_,
@@ -279,7 +279,7 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
     B,Sg,Xg,cg,Rg,Hg,groundBaire,tc,level,source,tasks,bp,ind,ready,hS,gg,U,bijection,increasing,measure,hU⟩
   constructor
   · intro hx
-    obtain ⟨z,zx⟩ := (rel.right x).mp (lo.transitive BN Bmem x hx)
+    obtain_dep ⟨z,zx⟩ := (rel.right x).mp (lo.transitive BN Bmem x hx)
     exact ⟨z,zx,(rawBP z).mp ((rel.compare z _ x BN zx Bcopy).2.mpr hx)⟩
   · rintro ⟨z,zx,hz⟩
     exact (rel.compare z _ x BN zx Bcopy).2.mp ((rawBP z).mpr hz)

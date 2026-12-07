@@ -13,9 +13,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {N : M.Domain}
   (trans : M.TransitiveSet N) (nn : Nonempty {x // M.mem x N})
   (native : (rt_model_l N nn).Models ZF)
-local notation "𝒩" => rt_model_l N nn
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "J" => kp_pair_l (ZF.modelsKP native)
+local_alias "𝒩" => rt_model_l N nn
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP native)
 include trans native
 
 theorem rt_selem_recover_l {ω U Y c d R S : M.Domain} (hω : M.IsOmega ω)
@@ -26,12 +26,12 @@ theorem rt_selem_recover_l {ω U Y c d R S : M.Domain} (hω : M.IsOmega ω)
       Selem_d J ⟨ω,hw⟩ a b ∧ a.val = c ∧ b.val = d := by
   have full (a : (𝒩).Domain) x : M.mem x a.val ↔ ∃ b : (𝒩).Domain, (𝒩).mem b a ∧ b.val = x :=
     ⟨fun h => ⟨⟨x,trans a.val a.property x h⟩,h,rfl⟩,fun ⟨b,h,eq⟩ => eq ▸ h⟩
-  obtain ⟨u,hu⟩ := model.1.2.1
-  obtain ⟨a,Q,ma,read⟩ := smdl_membership_l J native (X := (⟨U,hU⟩ : (𝒩).Domain))
+  obtain_dep ⟨u,hu⟩ := model.1.2.1
+  obtain_dep ⟨a,Q,ma,read⟩ := smdl_membership_l J native (X := (⟨U,hU⟩ : (𝒩).Domain))
     ⟨⟨u,trans U hU u hu⟩,hu⟩
   have ma : Smem_d J a ⟨U,hU⟩ Q := ⟨ma,read⟩
-  obtain ⟨y,hy⟩ := sub.target.2.1
-  obtain ⟨b,T,low⟩ := smdl_substructure_l J native (N := (⟨Y,hY⟩ : (𝒩).Domain)) ma.1
+  obtain_dep ⟨y,hy⟩ := sub.target.2.1
+  obtain_dep ⟨b,T,low⟩ := smdl_substructure_l J native (N := (⟨Y,hY⟩ : (𝒩).Domain)) ma.1
     (fun (x : (𝒩).Domain) hx => sub.subset x.val hx) ⟨⟨y,trans Y hY y hy⟩,hy⟩
   have injective : Function.Injective (fun a : (𝒩).Domain => a.val) := fun _ _ h => Subtype.ext h
   have imageA := image_smem_l (M := 𝒩) (N := M) Subtype.val injective full (ZF.modelsKP native) (ZF.modelsKP hZF) ma
@@ -48,7 +48,7 @@ theorem rt_selem_recover_l {ω U Y c d R S : M.Domain} (hω : M.IsOmega ω)
   have eqA := (smem_unique_l I hZF.1 imageA model).1
   have eqB := (smem_unique_l I hZF.1 imageB child).1
   have hwN := rt_omega_l trans nn hZF.1 ⟨ω,hw⟩ hω
-  exact ⟨a,Q,b,T,ma,low,
+  exact_pack ⟨a,Q,b,T,ma,low,
     (image_selem_iff_l (M := 𝒩) (N := M) Subtype.val injective full native hZF hwN hω low).mpr
       (eqA.symm ▸ eqB.symm ▸ elem),eqA,eqB⟩
 

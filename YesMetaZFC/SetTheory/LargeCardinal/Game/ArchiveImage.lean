@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_archive_image_d (D P m i : M.Domain) (v : Fin 5 → M.Domain) : Prop :=
+noncomputable def Tg_archive_image_d (D P m i : M.Domain) (v : Fin 5 → M.Domain) : Prop :=
   ∃ r, ∃ row : Tg_archive_row_d M.Domain, Rd_entry_d m r D ∧ Rt_tuple_d row.values_d r ∧ row.i = i ∧
     ∃ w : Fin 54 → M.Domain, Tg_saved_code_d row.X row.R row.w row.U row.q w ∧
       ∃ j, Rd_entry_d i j P ∧ ∀ a, Rd_entry_d (w ([22,19,40,41,42].get a)) (v a) j
@@ -25,7 +25,7 @@ theorem Tg_archive_image_d.read_l (I : kpair_convention_l.Interpretation M) (hE 
     (entry : Rd_entry_d m r D) (tuple : Rt_tuple_d row.values_d r)
     (code : Tg_saved_code_d row.X row.R row.w row.U row.q w) :
     row.i = i ∧ ∃ j, Rd_entry_d row.i j P ∧ ∀ a, Rd_entry_d (w ([22,19,40,41,42].get a)) (v a) j := by
-  obtain ⟨r',old,entry',tuple',index,w',code',j,leg,images⟩ := h
+  obtain_dep ⟨r',old,entry',tuple',index,w',code',j,leg,images⟩ := h
   have eq := archive m r' r entry' entry
   subst r'
   have eq := Tg_archive_row_d.eq_l (rt_tuple_inj_l tuple' tuple)
@@ -41,15 +41,15 @@ theorem Tg_archive_image_d.unique_l (I : kpair_convention_l.Interpretation M) (h
     (pf : ∀ x y z, Rd_entry_d x y P → Rd_entry_d x z P → y = z)
     (legs : ∀ i j, Rd_entry_d i j P → ∀ x y z, Rd_entry_d x y j → Rd_entry_d x z j → y = z)
     (hv : Tg_archive_image_d D P m i v) (hw : Tg_archive_image_d D P m k w) : i = k ∧ v = w := by
-  obtain ⟨r,row,entry,tuple,index,a,code,j,leg,images⟩ := hv
-  obtain ⟨index',j',leg',images'⟩ := hw.read_l I hE archive entry tuple code
+  obtain_dep ⟨r,row,entry,tuple,index,a,code,j,leg,images⟩ := hv
+  obtain_dep ⟨index',j',leg',images'⟩ := hw.read_l I hE archive entry tuple code
   have leg : Rd_entry_d row.i j P := index.symm ▸ leg
   have eq := pf row.i j' j leg' leg
   subst j'
   exact ⟨index.symm.trans index',funext fun b => legs row.i j leg _ _ _ (images b) (images' b)⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
 /-- 全局档案中的同一行仍具有原模型、完整存档、数字图及真实树节点。 -/
@@ -61,15 +61,15 @@ theorem Tg_iteration_run_d.archive_read_l
     Rd_entry_d row.i row.c (U 1) ∧ Smdl_d I row.c row.X row.R ∧
       Tg_saved_d I row.w row.X row.R row.η row.C row.L row.U row.q ∧
       ∃ z, Rr_layer_d I ω row.X row.R row.w z := by
-  obtain ⟨p,pair,hp⟩ := entry
-  obtain ⟨v,k,s,hs,pack,hp⟩ := (u.columns 5 p).mp hp
+  obtain_dep ⟨p,pair,hp⟩ := entry
+  obtain_dep ⟨v,k,s,hs,pack,hp⟩ := (u.columns 5 p).mp hp
   have state := h.read_l hZF v hs pack
   have entry : Rd_entry_d m r (v 13) := ⟨p,pair,hp⟩
-  obtain ⟨old,code,model,saved,numbers,_⟩ := state.request.views m r entry
+  obtain_dep ⟨old,code,model,saved,numbers,_⟩ := state.request.views m r entry
   have eq := Tg_archive_row_d.eq_l (rt_tuple_inj_l code tuple)
   subst old
   have links := state.request.links m r row entry tuple
-  obtain ⟨q,qp,hq⟩ := links.2.1
+  obtain_dep ⟨q,qp,hq⟩ := links.2.1
   exact ⟨⟨q,qp,(u.columns 1 q).mpr ⟨v,k,s,hs,pack,hq⟩⟩,model,saved,numbers⟩
 
 /-- 原档案沿指定锥实际生成有限目标节点；不要求原模型有隶属呈示。 -/
@@ -82,16 +82,16 @@ theorem Tg_iteration_run_d.archive_images_l
     (tuple : Rt_tuple_d row.values_d r) (hi : M.mem row.i b) :
     ∃ v : Fin 5 → M.Domain, M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧
       Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) ∧ Tg_archive_image_d (U 5) P m row.i v := by
-  obtain ⟨node,model,saved,z,numbers⟩ := h.archive_read_l hZF u row entry tuple
-  obtain ⟨j,leg⟩ := (cone.domain row.i).mp hi
+  obtain_dep ⟨node,model,saved,z,numbers⟩ := h.archive_read_l hZF u row entry tuple
+  obtain_dep ⟨j,leg⟩ := (cone.domain row.i).mp hi
   have map := cone.elementary row.i j row.c row.X row.R leg node model
-  obtain ⟨_,ρ,code,_⟩ := saved.read_l I hZF.1
+  obtain_dep ⟨_,ρ,code,_⟩ := saved.read_l I hZF.1
   let w : Fin 54 → M.Domain := fun i => (ρ.bound i).val.val
   have code : Tg_saved_code_d row.X row.R row.w row.U row.q w := code
-  obtain ⟨w',images,finite,valid⟩ := saved.image_node_l hZF u.tree.omega model numbers target nt map code
+  obtain_dep ⟨w',images,finite,valid⟩ := saved.image_node_l hZF u.tree.omega model numbers target nt map code
   let v : Fin 5 → M.Domain := fun i => w' ([22,19,40,41,42].get i)
   have points (i : Fin 5) : Rd_entry_d (w ([22,19,40,41,42].get i)) (v i) j := images _
-  exact ⟨v,finite,fun i => map.1.1.output_mem_of_pairMember (points i),valid,
+  exact_pack ⟨v,finite,fun i => map.1.1.output_mem_of_pairMember (points i),valid,
     r,row,entry,tuple,rfl,w,code,j,leg,points⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

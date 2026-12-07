@@ -15,17 +15,17 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 variable {G : Type v} {T : M.Domain}
 
 /-- 等价只比较真实取值；随后由唯一值定理识别为相同的值。 -/
-def wt_setoid_l (K : M.Domain) (ρ : G → M.Domain) : Setoid (Wt_term_m G {l // M.mem l T}) where
+noncomputable def wt_setoid_l (K : M.Domain) (ρ : G → M.Domain) : Setoid (Wt_term_m G {l // M.mem l T}) where
   r s t := ∀ x, Wt_eval_d I K ρ s x ↔ Wt_eval_d I K ρ t x
   iseqv := ⟨fun _ _ => Iff.rfl, fun h x => (h x).symm, fun h k x => (h x).trans (k x)⟩
 
-abbrev Wt_carrier_l (K : M.Domain) (ρ : G → M.Domain) := Quotient (wt_setoid_l I (T := T) K ρ)
+noncomputable abbrev Wt_carrier_l (K : M.Domain) (ρ : G → M.Domain) := Quotient (wt_setoid_l I (T := T) K ρ)
 
-def wt_class_l (K : M.Domain) (ρ : G → M.Domain) (t : Wt_term_m G {l // M.mem l T}) :
+noncomputable def wt_class_l (K : M.Domain) (ρ : G → M.Domain) (t : Wt_term_m G {l // M.mem l T}) :
     Wt_carrier_l I (T := T) K ρ := Quotient.mk _ t
 
 /-- 命题值沿商下降；无需选取项代表。 -/
-def Wt_value_d (K : M.Domain) (ρ : G → M.Domain) (q : Wt_carrier_l I (T := T) K ρ)
+noncomputable def Wt_value_d (K : M.Domain) (ρ : G → M.Domain) (q : Wt_carrier_l I (T := T) K ρ)
     (x : M.Domain) : Prop :=
   Quotient.lift (s := wt_setoid_l I (T := T) K ρ)
     (fun t => Wt_eval_d I K ρ t x) (fun _ _ h => propext (h x)) q
@@ -60,7 +60,7 @@ theorem wt_value_eq_l (hE : Extensional M) {K : M.Domain} (hK : M.IsSetFunction 
         fun ht => (wt_eval_unique_l I hE hK ρ t hy ht) ▸ hx⟩
 
 /-- 无函数符号的实际项商结构；非空性只要求确实有一个项。 -/
-def wt_structure_l (K R : M.Domain) (ρ : G → M.Domain)
+noncomputable def wt_structure_l (K R : M.Domain) (ρ : G → M.Domain)
     (hne : Nonempty (Wt_term_m G {l // M.mem l T})) : Structure.{max u v} where
   Domain := Wt_carrier_l I (T := T) K ρ
   nonempty := hne.elim fun t => ⟨wt_class_l I K ρ t⟩
@@ -85,11 +85,11 @@ theorem wt_generator_eq_l (hE : Extensional M) {K : M.Domain} (hK : M.IsSetFunct
   wt_value_eq_l I hE hK ρ _ _ (x := ρ a) (y := ρ b) rfl rfl
 
 /-- 真正有限项的值域；保留有限语法见证，不预设目标由种子生成。 -/
-def Wt_range_d (K : M.Domain) (ρ : G → M.Domain) (x : M.Domain) : Prop :=
+noncomputable def Wt_range_d (K : M.Domain) (ρ : G → M.Domain) (x : M.Domain) : Prop :=
   ∃ t : Wt_term_m G {l // M.mem l T}, Wt_eval_d I K ρ t x
 
 /-- 对同一张实际运算图的所有外部有限参数应用封闭。 -/
-def Wt_closed_d (T K : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable def Wt_closed_d (T K : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∀ (n : Nat) (l : {l // M.mem l T}) (a : Fin n → M.Domain) (s p x : M.Domain),
     (∀ i, P (a i)) → Wt_seq_d I a s → I.Codes p l.val s → M.PairMember I p x K → P x
 
@@ -106,7 +106,7 @@ theorem wt_range_closed_l (K : M.Domain) (ρ : G → M.Domain) :
       exact ⟨Fin.cases s t, Fin.cases hs ht⟩
   intro n l a s p x ha hs hp hx
   obtain ⟨t, ht⟩ := collect a ha
-  exact ⟨.app l n t, a, s, p, ht, hs, hp, hx⟩
+  exact_pack ⟨.app l n t, a, s, p, ht, hs, hp, hx⟩
 
 /-- 项值域就是包含生成元的最小有限运算闭包。 -/
 theorem wt_range_least_l {K : M.Domain} (ρ : G → M.Domain) {P : M.Domain → Prop}
@@ -116,7 +116,7 @@ theorem wt_range_least_l {K : M.Domain} (ρ : G → M.Domain) {P : M.Domain → 
   induction t generalizing x with
   | gen a => exact hx ▸ seed a
   | app l n t ih =>
-    obtain ⟨a, s, p, ha, hs, hp, hx⟩ := hx
+    obtain_dep ⟨a, s, p, ha, hs, hp, hx⟩ := hx
     exact closed n l a s p x (fun i => ih i (ha i)) hs hp hx
 
 theorem wt_quotient_range_l (K : M.Domain) (ρ : G → M.Domain) (x : M.Domain) :
@@ -144,11 +144,11 @@ theorem wt_external_wf_l (hKP : M.Models KP) {ω c X u C S T D K R : M.Domain}
       intro q hq
       constructor
       intro r hrq
-      obtain ⟨y, hy, hry⟩ := wt_value_total_l I hKP hω h ρ hρ r
+      obtain_dep ⟨y, hy, hry⟩ := wt_value_total_l I hKP hω h ρ hρ r
       exact ih ⟨y, hy⟩ ((wt_member_iff_l I hKP.1 h.graph.1 ρ hne r q hry hq).mp hrq) r hry
   constructor
   intro q
-  obtain ⟨x, hx, hqx⟩ := wt_value_total_l I hKP hω h ρ hρ q
+  obtain_dep ⟨x, hx, hqx⟩ := wt_value_total_l I hKP hω h ρ hρ q
   exact lift ⟨x, hx⟩ (hw.apply ⟨x, hx⟩) q hqx
 
 /-- 完整实例：实际成员结构、真实弱 Skolem 图及其非空有限项商一起产生。 -/
@@ -158,11 +158,11 @@ theorem wt_membership_exists_l (hZF : M.Models ZF) {ω X u B : M.Domain}
       ∃ hn : Nonempty (Wt_term_m {x : M.Domain // M.mem x B} {l : M.Domain // M.mem l T}),
       _root_.WellFounded M.mem →
         _root_.WellFounded (wt_structure_l I K R (fun x : {x : M.Domain // M.mem x B} => x.val) hn).mem := by
-  obtain ⟨c, R, hc, hr⟩ := smdl_membership_l I hZF (X := X) ⟨u, hB u hu⟩
-  obtain ⟨C, S, T, D, K, h⟩ := wsk_exists_l I hZF hω c (hB u hu)
+  obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l I hZF (X := X) ⟨u, hB u hu⟩
+  obtain_dep ⟨C, S, T, D, K, h⟩ := wsk_exists_l I hZF hω c (hB u hu)
   have hn : Nonempty (Wt_term_m {x : M.Domain // M.mem x B} {l : M.Domain // M.mem l T}) :=
     ⟨.gen ⟨u, hu⟩⟩
-  refine ⟨c, R, C, S, T, D, K, ⟨hc, hr⟩, h, hn, fun hw => ?_⟩
+  refine_pack ⟨c, R, C, S, T, D, K, ⟨hc, hr⟩, h, hn, fun hw => ?_⟩
   apply wt_external_wf_l I (ZF.modelsKP hZF) hω h Subtype.val (fun a => hB a.val a.property) hn
   have lift (x : M.Domain) (hx : Acc M.mem x) :
       ∀ h : M.mem x X, Acc (fun a b : {x : M.Domain // M.mem x X} => M.PairMember I a.val b.val R) ⟨x, h⟩ := by

@@ -1,8 +1,59 @@
+import YesMetaZFC.SetTheory.Pmax.Hull.RegularCover
+import YesMetaZFC.Model.Forcing.Proper.Hereditary.Correspondence
 import YesMetaZFC.Model.SetTheory.Source.UniformFormula
-import YesMetaZFC.SetTheory.Pmax.Condition.PreparationLargeSlice
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationSliceForce
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationCheckedCollapse
 
+section _merged_0_PreparationLargeSlice
+/-! # 大遗传片段在实际小泛型下的全部名称值 -/
+namespace YesMetaZFC.SetTheory.Pmax
+open Definitional.Project InnerModel Internal Model.Forcing.Internal
+universe u
+variable {M : Structure.{u}} (CM : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+
+/-- 固定小偏序保持大遗传片段的指标与共尾度。逆向名称通过真实正则截面取得，
+    因而大指标可为奇异基数。 -/
+theorem co_large_slice_generic_l {ω μ σ θ H c S Q R z b : M.Domain}
+    (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
+    (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ)
+    (layer : H_d I θ H) (src : Smem_d I c H S) (qH : M.mem Q H)
+    (size : M.CardinalLessOrEqual I Q μ)
+    {G : M.Domain → Prop} (O : Cond_order_d M Q R z) (g : Generic_d M Q R z G) (bg : G b)
+    (e : M.Domain → (extension_l M Z Q R z G).Domain) (ei : Function.Injective e)
+    (ef : ∀ a x, (extension_l M Z Q R z G).mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x)
+    (ev : ∀ a s, Check_d M b a s → Qval_d M Q R z G s (e a))
+    {Y : (extension_l M Z Q R z G).Domain}
+    (get : ∀ x, (extension_l M Z Q R z G).mem x Y ↔ Ng_mem_d M Q R z G H x) :
+    let E := extension_l M Z Q R z G
+    let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
+    E.IsStrongLimitCardinal J (e θ) ∧ E.IsCofinality J (e σ) (e θ) ∧ H_d J (e θ) Y := by
+  obtain_dep ⟨f,hf⟩ := cf.hasCofinalSequence
+  have lim := hf.isLimitOrdinal
+  have below {a} (aσ : M.mem a σ) : M.mem a θ :=
+    (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ aσ)
+      (fun lt => lim.1.transitive σ lt a aσ)
+  refine ⟨small_strong_limit_l O CM g hw (below wσ) (below μσ) size bg e ei ef ev strong,
+    small_cofinality_l O CM g hw wσ μσ size bg e ei ef ev cf,fun x => (get x).trans ⟨?_,?_⟩⟩
+  · rintro ⟨t,tH,tx⟩
+    exact hmem_value_l O Z g bg lim.1 ((layer t).mp tH) tx e ei ef ev
+  · rintro ⟨A,τ,tA,τθ,F,hF⟩
+    obtain ⟨a,aθ,rfl⟩ := (ef θ τ).mp τθ
+    have aH := ZF.h_ordinal_l I Z lim layer aθ
+    let v : Fin 2 → M.Domain := Fin.cases Q (fun _ => a)
+    obtain_dep ⟨χ,C,χθ,reg,wχ,_,cut,entry,ord⟩ := mh_regular_cover_l CM hw lim (below wσ) strong layer src
+      v (Fin.cases qH (fun _ => aH))
+    have ax : M.mem a χ := ord 1 (lim.1.mem aθ)
+    obtain_dep ⟨t,tc,tx⟩ := hmem_name_l O CM g hw reg wχ cut (entry 0) bg e ef ev
+      ⟨A,e a,tA,(image_member_l e ei ef).mpr ax,F,hF⟩
+    obtain_dep ⟨B,ν,tB,νχ,J,hJ⟩ := (cut t).mp tc
+    exact ⟨t,(layer t).mpr ⟨B,ν,tB,lim.1.transitive χ χθ ν νχ,J,hJ⟩,tx⟩
+
+end YesMetaZFC.SetTheory.Pmax
+end _merged_0_PreparationLargeSlice
+
+section _merged_1_PreparationLargePower
 /-! # 同一个准备泛型下的大壳句子与实际幂集 -/
 namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
@@ -19,7 +70,7 @@ private set_predicate Co_large_slice_data_d / co_large_slice_data_m (v:10) in M 
 private set_predicate Co_large_arg_d / co_large_arg_m (a s σ H b) in M using (Extensional M) :=
   ⟪a ∈ σ ∧ Check_d(b,a,s) ∧ s ∈ H⟫
 
-private def co_large_args_m {d : Nat} : {n : Nat} → (Fin n → Formula 1 d) → Formula 1 d
+private noncomputable def co_large_args_m {d : Nat} : {n : Nat} → (Fin n → Formula 1 d) → Formula 1 d
   | 0, _ => .neg .falsum
   | _ + 1, f => .conj (f 0) (co_large_args_m (fun i => f i.succ))
 
@@ -36,7 +87,7 @@ private theorem co_large_args_sat_l {d n : Nat} (ρ : Env M d) (f : Fin n → Fo
   | succ n ih => rw [co_large_args_m,Formula.satisfies_conj_iff,ih,Fin.forall_fin_succ]
 
 /-- 检查参数取自保留下来的共尾度以下，迫后属于实际遗传片段。 -/
-def Co_large_formula_d {n : Nat} (φ : Formula 1 n) : Prop :=
+noncomputable def Co_large_formula_d {n : Nat} (φ : Formula 1 n) : Prop :=
   ∀ (E : Structure.{u}) (CE : E.Models ZFC) {w σ θ Y : E.Domain},
     E.IsOmega w → E.mem w θ → E.IsLimitOrdinal θ →
     E.IsCofinality (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) σ θ →
@@ -46,7 +97,7 @@ def Co_large_formula_d {n : Nat} (φ : Formula 1 n) : Prop :=
     (∀ i, E.mem (ρ.bound i).val σ) → Formula.satisfies ρ φ
 
 /-- 在实际迫后遗传片段中证明一个原句子所需的模型条件。 -/
-def Co_large_sentence_d (s : Sentence) : Prop :=
+noncomputable def Co_large_sentence_d (s : Sentence) : Prop :=
   ∀ (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y : E.Domain},
     E.IsOmega w → E.mem w θ → E.IsLimitOrdinal θ →
     E.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) θ →
@@ -54,8 +105,8 @@ def Co_large_sentence_d (s : Sentence) : Prop :=
     ∀ ny : Nonempty {x : E.Domain // E.mem x Y}, (rt_model_l Y ny).SatisfiesSentence s
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在地面片段内反射任意有限个旧序数检查参数的力迫，保留实际名称。 -/
 theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
@@ -68,12 +119,12 @@ theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
     (v : Fin n → (smdl_structure_l I (R := S) src.1.2.1).Domain) (small : ∀ i, M.mem (v i).val σ)
     (ψ : Formula 1 n) (ψc : ψ.FreeClosed) (valid_s : Co_large_formula_d.{u} ψ) :
     ∃ s, (∀ i, Check_d _ b (v i) (s i)) ∧ Forces_d _ Q R z ψ ⟨s,fun _ => Q⟩ b := by
-  obtain ⟨_,cofinal⟩ := cf.hasCofinalSequence
+  obtain_dep ⟨_,cofinal⟩ := cf.hasCofinalSequence
   have lim := cofinal.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
-  obtain ⟨t,ht⟩ := ng_name_exists_l M Z Q.val H
-  obtain ⟨s,hs⟩ := Classical.axiomOfChoice (fun i => co_slice_check_l CM hw lim wθ layer src bQ (v i))
+  obtain_dep ⟨t,ht⟩ := ng_name_exists_l M Z Q.val H
+  obtain_dep ⟨s,hs⟩ := Classical.axiomOfChoice (fun i => co_slice_check_l CM hw lim wθ layer src bQ (v i))
   let head : Fin 10 → M.Domain := fun i => [ω,μ,σ,θ,H,Q.val,R.val,z.val,b.val,t].get i
   let ρ : Env M (10+(n+n)) := ⟨Fin.addCases head (Fin.addCases (fun i => (v i).val) (fun i => (s i).val)),fun _ => t⟩
   let u (i : Fin 10) : Term (10+(n+n)) := .bound (i.castAdd (n+n))
@@ -110,14 +161,14 @@ theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
     let ZE := preserves_zf_l O' ZN g
     let J := kp_pair_l (ZF.modelsKP ZE)
     have parts := (Formula.satisfies_conj_iff η _ _).mp premise
-    obtain ⟨hw,wσ,μσ,cf,strong,layer,qH,size,ht⟩ := (co_large_slice_data_sat_l I' CN.1 η u).mp parts.1
+    obtain_dep ⟨hw,wσ,μσ,cf,strong,layer,qH,size,ht⟩ := (co_large_slice_data_sat_l I' CN.1 η u).mp parts.1
     have rows i := (co_large_arg_sat_l CN.1 η (a i) (c i) (u 2) (u 4) (u 8)).mp
       ((co_large_args_sat_l η r).mp parts.2 i)
-    obtain ⟨d,T,model⟩ := smdl_membership_l I' ZN (X := H₀) ⟨(u 5).eval η,qH⟩
-    obtain ⟨e,ev,ef,ei⟩ := check_map_l O' ZN g bg
+    obtain_dep ⟨d,T,model⟩ := smdl_membership_l I' ZN (X := H₀) ⟨(u 5).eval η,qH⟩
+    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O' ZN g bg
     have get := ng_value_l O' ZN g ht (qv 0)
-    obtain ⟨strong',cf',layer'⟩ := co_large_slice_generic_l CN hw wσ μσ strong cf layer model qH size O' g bg e ei ef ev get
-    obtain ⟨_,cof⟩ := cf'.hasCofinalSequence
+    obtain_dep ⟨strong',cf',layer'⟩ := co_large_slice_generic_l CN hw wσ μσ strong cf layer model qH size O' g bg e ei ef ev get
+    obtain_dep ⟨_,cof⟩ := cf'.hasCofinalSequence
     have lim := cof.isLimitOrdinal
     have wσ' := (image_member_l e ei ef).mpr wσ
     have wθ : E.mem (e w) (e θ₀) := (cf'.minimal (lim.hasCofinalOrdinalSequence_self ZE J)).elim
@@ -172,9 +223,9 @@ theorem co_large_slice_sentence_force_l {ω μ σ θ H c S : M.Domain}
     intro E CE w σ θ Y hw wθ lim cf strong layer ny ρ _
     have sat := (Structure.satisfiesSentence_iff (rt_model_l Y ny) s).mp (valid_s E CE hw wθ lim strong layer ny) ρ.free
     exact (Formula.closed_env_l s.formula s.freeClosed (funext (fun i => Fin.elim0 i))).mp sat
-  obtain ⟨_,_,forced⟩ := co_large_slice_formula_force_l CM hw wσ μσ strong cf layer src O bQ bz size
+  obtain_dep ⟨_,_,forced⟩ := co_large_slice_formula_force_l CM hw wσ μσ strong cf layer src O bQ bz size
     Fin.elim0 (fun i => Fin.elim0 i) s.formula s.freeClosed ok
-  obtain ⟨_,cof⟩ := cf.hasCofinalSequence
+  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
@@ -200,7 +251,7 @@ theorem co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Domain
     (g : Generic_d (smdl_structure_l I (R := T) src.1.2.1) Q R z G) (bg : G b)
     (s : Sentence) (valid_s : Co_large_sentence_d.{u} s) :
     (ext_structure_l (il_weak_names_l kp wf Q) G).SatisfiesSentence s := by
-  obtain ⟨_,cof⟩ := cf.hasCofinalSequence
+  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
@@ -209,10 +260,11 @@ theorem co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Domain
   have read := co_checked_force_collapse_l Z hw src dst map kp.1 kV.1 qj rj zj bj
     s.formula s.freeClosed Fin.elim0 Fin.elim0 (fun i => Fin.elim0 i)
     ⟨Fin.elim0,fun i => Fin.elim0 i,forced⟩
-  obtain ⟨e,ev,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper b bg).1 bg
+  obtain_dep ⟨e,ev,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper b bg).1 bg
   have sat := co_checked_force_eval_l kp sep wf O g bg s.formula s.freeClosed
     Fin.elim0 read b e ev
   refine (Structure.satisfiesSentence_iff _ s).mpr fun f => ?_
   exact (Formula.closed_env_l s.formula s.freeClosed (funext (fun i => Fin.elim0 i))).mp sat
 
 end YesMetaZFC.SetTheory.Pmax
+end _merged_1_PreparationLargePower

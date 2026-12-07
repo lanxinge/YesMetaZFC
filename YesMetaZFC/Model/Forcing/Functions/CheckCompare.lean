@@ -22,11 +22,11 @@ theorem Ck_bound_d.value_l (hZF : M.Models ZF) {B R z b D τ : M.Domain}
     x ∈ y ↔ ∃ d s p, M.mem d D ∧ Check_d M b d s ∧ Entry_d M s p τ ∧ G p ∧ j d = x := by
   constructor
   · intro hx
-    obtain ⟨s,p,⟨v,pair,hv⟩,hp,sx⟩ := (qval_mem_l O hZF g value).mp hx
-    obtain ⟨s',p',d,pair',_,hd,check⟩ := bound v hv
+    obtain_dep ⟨s,p,⟨v,pair,hv⟩,hp,sx⟩ := (qval_mem_l O hZF g value).mp hx
+    obtain_dep ⟨s',p',d,pair',_,hd,check⟩ := bound v hv
     obtain ⟨es,ep⟩ := kpair_injective_l M pair' pair
     subst s' p'
-    exact ⟨d,s,p,hd,check,⟨v,pair,hv⟩,hp,qval_unique_l (checks d s check) sx⟩
+    exact_pack ⟨d,s,p,hd,check,⟨v,pair,hv⟩,hp,qval_unique_l (checks d s check) sx⟩
   · rintro ⟨d,s,p,_,check,entry,hp,rfl⟩
     exact (qval_mem_l O hZF g value).mpr ⟨s,p,entry,hp,checks d s check⟩
 
@@ -52,13 +52,13 @@ theorem Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
   have target := (image_ck_bound_l hM hN e inj full).mp bound
   have rel : ∀ v, M.mem v τ → ∃ s p, KPair_d M v s p := by
     intro v hv
-    obtain ⟨s,p,_,pair,_⟩ := bound v hv
+    obtain_dep ⟨s,p,_,pair,_⟩ := bound v hv
     exact ⟨s,p,pair⟩
   refine ⟨fun v hv => ?_,fun d => ⟨?_,?_⟩⟩
-  · obtain ⟨d,_,_,hd,_,_,_,eq⟩ := (bound.value_l hM O g j jc vx v).mp hv
+  · obtain_dep ⟨d,_,_,hd,_,_,_,eq⟩ := (bound.value_l hM O g j jc vx v).mp hv
     exact ⟨d,hd,eq⟩
   · intro hd
-    obtain ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (bound.value_l hM O g j jc vx (j d)).mp hd
+    obtain_dep ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (bound.value_l hM O g j jc vx (j d)).mp hd
     have ad := ji eq
     subst a
     exact (target.value_l hN O' h k kc vy (k (e d))).mpr
@@ -67,10 +67,10 @@ theorem Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
         (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1 s p τ).mp sp,
         (same p).mp hp,rfl⟩
   · intro hd
-    obtain ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (target.value_l hN O' h k kc vy (k (e d))).mp hd
+    obtain_dep ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (target.value_l hN O' h k kc vy (k (e d))).mp hd
     have ad := ki eq
     subst a
-    obtain ⟨s₀,p₀,sp₀,es,ep⟩ := (image_entries_l e full rel s p).mp sp
+    obtain_dep ⟨s₀,p₀,sp₀,es,ep⟩ := (image_entries_l e full rel s p).mp sp
     subst s p
     exact (bound.value_l hM O g j jc vx (j d)).mpr
       ⟨d,s₀,p₀,(image_member_l e inj full).mp ha,
@@ -110,11 +110,11 @@ private theorem ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : Str
   refine ⟨⟨?_,?_,?_⟩,fun a b => ⟨?_,?_⟩⟩
   · intro v hv
     obtain ⟨d,hd,rfl⟩ := covered v hv
-    obtain ⟨a,ha,b,hb,pair⟩ := (product d).mp hd
+    obtain_dep ⟨a,ha,b,hb,pair⟩ := (product d).mp hd
     exact ⟨j a,(image_member_l j ji jf).mpr ha,j b,(image_member_l j ji jf).mpr hb,image_kpair_l j jf pair⟩
   · intro a ha
     obtain ⟨a₀,ha₀,rfl⟩ := (jf ω a).mp ha
-    obtain ⟨b,hb,ab⟩ := real.2.1 (k a₀) ((image_member_l k ki kf).mpr ha₀)
+    obtain_dep ⟨b,hb,ab⟩ := real.2.1 (k a₀) ((image_member_l k ki kf).mpr ha₀)
     obtain ⟨b₀,hb₀,rfl⟩ := (kf ω b).mp hb
     exact ⟨j b₀,(image_member_l j ji jf).mpr hb₀,(edges a₀ b₀).mpr ab⟩
   · intro a ha b hb c hc ab ac
@@ -162,7 +162,7 @@ theorem Ck_bound_d.real_compare_l (hM : M.Models ZF) (hN : N.Models ZF)
   obtain ⟨cover,members⟩ := bound.value_image_l hM hN e inj full O g h same j k jc kc vx vy ji ki
   have target := (image_ck_bound_l hM hN e inj full).mp bound
   have cover' v (hv : v ∈ y) : ∃ d, M.mem d D ∧ k (e d) = v := by
-    obtain ⟨a,_,_,ha,_,_,_,eq⟩ := (target.value_l hN O' h k kc vy v).mp hv
+    obtain_dep ⟨a,_,_,ha,_,_,_,eq⟩ := (target.value_l hN O' h k kc vy v).mp hv
     obtain ⟨d,hd,rfl⟩ := (full D a).mp ha
     exact ⟨d,hd,eq⟩
   have pull := ck_graph_pull_l (ZF.modelsKP hM) hE hF j ji jf (k ∘ e) (ki.comp inj) composed product cover members

@@ -29,10 +29,10 @@ theorem fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M
   refine ⟨S, fun F => (hS F).trans ?_⟩
   rw [hφ F]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-  obtain ⟨n, hn, hF⟩ := h
+  obtain_dep ⟨n, hn, hF⟩ := h
   apply (hU F).mpr
   intro p hp
-  obtain ⟨i, x, hc⟩ := hF.1.1 p hp
+  obtain_dep ⟨i, x, hc⟩ := hF.1.1 p hp
   have hi : M.PairMember I i x F := ⟨p, hc, hp⟩
   exact (hD p).mpr ⟨i, hω.transitive (ZF.modelsKP hZF) n hn i (hF.input_mem_of_pairMember hi),
     x, hF.output_mem_of_pairMember hi, hc⟩
@@ -48,7 +48,7 @@ theorem fseq_step_exists_l (hZF : M.Models ZF) (κ X S Q J H : M.Domain) :
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       fseq_at_sat_l I hZF.1]
     rfl
-  obtain ⟨K, hK, hk⟩ := exists_setRelationOn_of_denote hZF I φ ρ U
+  obtain_dep ⟨K, hK, hk⟩ := exists_setRelationOn_of_denote hZF I φ ρ U
   refine ⟨K, hK.1, fun F z => (hk F z).trans ?_⟩
   exact ⟨fun h => (hφ F z).mp h.2.2, fun h =>
     ⟨(hU F).mpr (Or.inl h.1), (hU z).mpr (Or.inr h.2.1), (hφ F z).mpr h⟩⟩

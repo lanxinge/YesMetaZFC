@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.tree_space_l {ω c X R d N W j w A F S A' F' S' : M.Domain}
     (hw : M.IsOmega ω) (source : Smdl_d I c X R) (target : Smem_d I d N W)

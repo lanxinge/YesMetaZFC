@@ -17,7 +17,7 @@ set_predicate Stage_dense_d / stage_dense_m (Q D F s) in M :=
   ⟪∀ t, t ∈ Q ∧ rel_at_sat_l(t, s, D) → (∃ v, v ∈ Q ∧ rel_at_sat_l(v, t, D) ∧ v ∈ F)⟫
 
 
-def stage_env_l (A T F s : M.Domain) : Env M 4 :=
+noncomputable def stage_env_l (A T F s : M.Domain) : Env M 4 :=
   (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push F).push s
 
 set_predicate Step_hits_d / step_hits_m (B R z F x) in M :=
@@ -50,7 +50,7 @@ theorem two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d 
     | free _ => exact ⟨W, h.root, h.closed⟩
     | bound i => exact Fin.cases ⟨W, hs, h.closed⟩ (Fin.cases hF (Fin.cases hT (fun _ => ⟨W, h.root, h.closed⟩))) i
   intro v hv
-  obtain ⟨r, w, hvr, hw, hrb, hwm⟩ := (h.conditions v).mp hv.1
+  obtain_dep ⟨r, w, hvr, hw, hrb, hwm⟩ := (h.conditions v).mp hv.1
   have hrq := ((two_step_le_l h hv.1 hy hvr hyq).mp hv.2.2).1
   have hws := ((two_step_le_l h hv.1 hx hvr hxp).mp (L.trans v y x hv.1 hy hx hv.2.2 hyx)).2
   have hrD := (forces_regular_l O hZF _ ρ hρ).1 q r hq.1 hrq hD
@@ -66,13 +66,13 @@ theorem two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d 
       exact ⟨hwm, hws⟩)
   let φ : Formula 1 6 := .conj (rel_at_m .newest (.bound 1) (.bound 4)) (.mem .newest (.bound 3))
   have he : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound 4).weaken) φ)) (ρ.push w) r := he
-  obtain ⟨d, hd, a, haW, ham, hφ⟩ := bounded_exists_l O hZF φ (ρ.push w) (.bound 4) hδ h.closed h.root he
+  obtain_dep ⟨d, hd, a, haW, ham, hφ⟩ := bounded_exists_l O hZF φ (ρ.push w) (.bound 4) hδ h.closed h.root he
     r (below_refl_l O hrb.1 hrb.2.1)
   have ha : Rel_force_d M B R z T d a w ∧ Mem_force_d M B R z d a F := by
     simpa only [φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1] using! hφ
   obtain ⟨k, hk⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total d a
   have hkC := (two_step_mem_l h hk).mpr ⟨haW, below_trans_l O h.base hd hrb, ham⟩
-  refine ⟨k, ⟨hkC, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hkC), ?_⟩, d, a, hk, ha.2⟩
+  refine_pack ⟨k, ⟨hkC, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hkC), ?_⟩, d, a, hk, ha.2⟩
   exact (two_step_le_l h hkC hv.1 hk hvr).mpr ⟨hd, ha.1⟩
 
 end YesMetaZFC.Model.Forcing.Internal

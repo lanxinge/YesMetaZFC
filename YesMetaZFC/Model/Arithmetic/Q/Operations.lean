@@ -15,10 +15,10 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hQ : Theory.Models ℳ Logic.Arithmetic.Q.theory_m)
 include hQ
 
-private def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
+private noncomputable def v₀ {Δ : SortContext signature_m} : Term signature_m [] (.num :: Δ) .num :=
   .fvar .here
 
-private def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
+private noncomputable def v₁ {Δ : SortContext signature_m} : Term signature_m [] (.num :: .num :: Δ) .num :=
   .fvar (.there .here)
 
 theorem nonzero_m (n : num_l ℳ) : succ_l n ≠ zero_l ℳ :=

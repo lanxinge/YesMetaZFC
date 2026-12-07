@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornDerives
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Infinity
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 递归规则证书到普通 Hilbert 推导
@@ -13,21 +14,21 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def ClosedRows (rules : List Rule) (rows : List Nat) : Prop :=
+noncomputable def ClosedRows (rules : List Rule) (rows : List Nat) : Prop :=
   ∀ root, root ∈ rows → ∃ rule, rule ∈ rules ∧ ∃ values : Fin rule.arity → Nat,
     (∀ i, values i ≤ root) ∧ root = rule.head.eval values ∧
     (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) ∧
     (∀ premise, premise ∈ rule.premises → premise.eval values ∈ rows)
 
-def Acceptance (rules : List Rule) (root : Nat) : Prop :=
+noncomputable def Acceptance (rules : List Rule) (root : Nat) : Prop :=
   ∃ rows, root ∈ rows ∧ ClosedRows rules rows
 
 theorem ClosedRows.flatten {rules : List Rule} (rows : List (List Nat))
     (hRows : ∀ part, part ∈ rows → ClosedRows rules part) : ClosedRows rules rows.flatten := by
   intro root hRoot
-  obtain ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
-  obtain ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows part hPart root hRoot
-  exact ⟨rule, hRule, values, hBound, hHead, hGuards,
+  obtain_dep ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
+  obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows part hPart root hRoot
+  exact_pack ⟨rule, hRule, values, hBound, hHead, hGuards,
     fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, hPremises premise hPremise⟩⟩
 
 theorem Acceptance.of_rule {rules : List Rule} (rule : Rule) (hRule : rule ∈ rules)
@@ -63,29 +64,29 @@ theorem Acceptance.of_rule {rules : List Rule} (rule : Rule) (hRule : rule ∈ r
         cases h
     | cons premise premises ih =>
       intro h
-      obtain ⟨head, hHead, hClosedHead⟩ := h premise List.mem_cons_self
-      obtain ⟨tail, hClosedTail, hTail⟩ := ih (fun p hp => h p (List.mem_cons_of_mem _ hp))
+      obtain_dep ⟨head, hHead, hClosedHead⟩ := h premise List.mem_cons_self
+      obtain_dep ⟨tail, hClosedTail, hTail⟩ := ih (fun p hp => h p (List.mem_cons_of_mem _ hp))
       refine ⟨head ++ tail, ?_, ?_⟩
       · intro root hRoot
         rcases splitAppend head tail hRoot with hRoot | hRoot
-        · obtain ⟨r, hr, env, hb, he, hg, hp⟩ := hClosedHead root hRoot
-          exact ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_left _ (hp p h)⟩
-        · obtain ⟨r, hr, env, hb, he, hg, hp⟩ := hClosedTail root hRoot
-          exact ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_right _ (hp p h)⟩
+        · obtain_dep ⟨r, hr, env, hb, he, hg, hp⟩ := hClosedHead root hRoot
+          exact_pack ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_left _ (hp p h)⟩
+        · obtain_dep ⟨r, hr, env, hb, he, hg, hp⟩ := hClosedTail root hRoot
+          exact_pack ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_right _ (hp p h)⟩
       · intro p hp
         cases hp with
         | head => exact List.mem_append_left _ hHead
         | tail _ hp => exact List.mem_append_right _ (hTail p hp)
-  obtain ⟨rows, hClosed, hMember⟩ := gather rule.premises hPremises
+  obtain_dep ⟨rows, hClosed, hMember⟩ := gather rule.premises hPremises
   refine ⟨rule.head.eval values :: rows, List.mem_cons_self, ?_⟩
   intro root hRoot
   cases hRoot with
   | head =>
-      exact ⟨rule, hRule, values, hBound, rfl, hGuards,
+      exact_pack ⟨rule, hRule, values, hBound, rfl, hGuards,
         fun premise hPremise => List.mem_cons_of_mem _ (hMember premise hPremise)⟩
   | tail _ hRoot =>
-      obtain ⟨other, hOther, env, hBound, hHead, hGuards, hPremises⟩ := hClosed root hRoot
-      exact ⟨other, hOther, env, hBound, hHead, hGuards,
+      obtain_dep ⟨other, hOther, env, hBound, hHead, hGuards, hPremises⟩ := hClosed root hRoot
+      exact_pack ⟨other, hOther, env, hBound, hHead, hGuards,
         fun premise hPremise => List.mem_cons_of_mem _ (hPremises premise hPremise)⟩
 
 inductive Rejection (rules : List Rule) : Nat → Prop where
@@ -118,7 +119,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     exact FirstOrder.Derives.theory_weaken hInfinity (infinity_finite_numeral_mem_omega number)
   · intro row hRow
     obtain ⟨number, hNumber, rfl⟩ := List.mem_map.mp hRow
-    obtain ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows number hNumber
+    obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows number hNumber
     rw [step_apply]
     apply anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩)
     apply rule.positive C S.contains_successor number _ values hBound hHead hGuards
@@ -141,7 +142,7 @@ theorem Rejection.not_member {T : SetTheory} (C : CertificateCore T) (A : Arithm
       obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hφ
       apply rule.negative C A root trace
       intro values hBound hHead hGuards
-      obtain ⟨premise, hPremise, hChild⟩ := reject rule hRule values hBound hHead hGuards
+      obtain_dep ⟨premise, hPremise, hChild⟩ := reject rule hRule values hBound hHead hGuards
       exact ⟨premise, hPremise, ih _ hChild⟩
     apply FirstOrder.Derives.neg_intro
     exact FirstOrder.Derives.neg_elim

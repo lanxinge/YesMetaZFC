@@ -26,8 +26,8 @@ theorem proof_code_in_pa_m :
           (Env.empty : Env N [] [])) ∧
         Iteration N p.val (z N) (suc N) f p.val ∧
         ∀ k, lt_l (Arithmetic.Numeral.value_l k) p := by
-  obtain ⟨M, h, hc, p, f, hp, ck, ht, hr⟩ := ns_proof_trace_m
-  refine ⟨M, h, hc, pure_models_pa_m h, ⟨p, hp⟩, f, ck, ht, ?_⟩
+  obtain_dep ⟨M, h, hc, p, f, hp, ck, ht, hr⟩ := ns_proof_trace_m
+  refine_pack ⟨M, h, hc, pure_models_pa_m h, ⟨p, hp⟩, f, ck, ht, ?_⟩
   intro k
   apply (pure_lt_m h _ _).mpr
   exact (congrArg (fun x => PureModel.membership M x p) (numeral_val_m (PureZFCModels.models h) k)).mpr

@@ -23,28 +23,28 @@ open StructuredCertificateCondition
 
 set_option autoImplicit false
 
-abbrev binary_free : SetContext := [SetSort.set, SetSort.set]
+noncomputable abbrev binary_free : SetContext := [SetSort.set, SetSort.set]
 
-def formula_slot : SetOpenTerm binary_free :=
+noncomputable def formula_slot : SetOpenTerm binary_free :=
   .fvar .here
 
-def certificate_slot : SetOpenTerm binary_free :=
+noncomputable def certificate_slot : SetOpenTerm binary_free :=
   .fvar (.there .here)
 
 /-- 固定表在二元内在模板中的条件。 -/
-def fixed_condition_template
+noncomputable def fixed_condition_template
     (table : FixedAxiomTable) : FormulaTemplate.Binary where
   body := table.condition formula_slot certificate_slot
 
 /-- schema 分支表在二元内在模板中的条件。 -/
-def schema_condition_template
+noncomputable def schema_condition_template
     (branches : List (BoundedBinaryBranch binary_free)) :
     FormulaTemplate.Binary where
   body := bounded_binary_condition_list branches
     formula_slot certificate_slot
 
 /-- 固定表与 schema 分支的总二元条件模板。 -/
-def condition_template
+noncomputable def condition_template
     (table : FixedAxiomTable)
     (branches : List (BoundedBinaryBranch binary_free)) :
     FormulaTemplate.Binary where
@@ -62,7 +62,7 @@ theorem condition_template_body
   rfl
 
 /-- 从固定表、schema 分支、公式条件和逻辑条件直接组装 checked verifier。 -/
-def checked_verifier
+noncomputable def checked_verifier
     (table : FixedAxiomTable)
     (branches : List (BoundedBinaryBranch binary_free))
     (formulaCondition : FormulaTemplate.Unary)

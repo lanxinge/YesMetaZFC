@@ -11,12 +11,12 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
 
-def inclusion_m : Interpretation ℒ signature where
+noncomputable def inclusion_m : Interpretation ℒ signature where
   sort _ := .set
   function f := nomatch f
   relation _ := .rel .membership (.cons (.fvar .here) (.cons (.fvar (.there .here)) .nil))
 
-def embed_m (φ : Sentence ℒ) : SetSentence := sentence inclusion_m φ
+noncomputable def embed_m (φ : Sentence ℒ) : SetSentence := sentence inclusion_m φ
 
 theorem embed_imp_m (φ ψ : Sentence ℒ) :
     embed_m (.imp φ ψ) = .imp (embed_m φ) (embed_m ψ) := rfl
@@ -53,7 +53,7 @@ theorem translate_derives_iff_imp_m {φ ψ χ : SetSentence}
       (.imp (PureRosser.translate ψ) (PureRosser.translate χ))) :=
   PureRosser.translate_derives h
 
-def reductExpansion_m (𝒩 : Structure.{0,0,0,x} signature) : Expansion inclusion_m 𝒩 where
+noncomputable def reductExpansion_m (𝒩 : Structure.{0,0,0,x} signature) : Expansion inclusion_m 𝒩 where
   function f := nomatch f
   relation := (PureProjectEmbedding.reduct 𝒩).relInterp
 

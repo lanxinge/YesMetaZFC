@@ -34,14 +34,14 @@ theorem cohen_formula_extension_l (r : Nat → Nat → Prop)
   have hE n : R.Dense_l (E n) := R.dense_inter_l
     (fm_dense_dense_l cohen_algebra_l N e _ _ _) (hD _)
     (fm_dense_lower_l cohen_algebra_l N e _ _ _)
-  obtain ⟨U, hU, hp, h, hn, hg⟩ := cohen_extension_l r E hE p
-  refine ⟨U, hU, hp, fun n => ?_, hn, fun n => ?_⟩
-  · obtain ⟨q, hq, _, hd⟩ := h (NatPairing.pair n 0)
+  obtain_dep ⟨U, hU, hp, h, hn, hg⟩ := cohen_extension_l r E hE p
+  refine_pack ⟨U, hU, hp, fun n => ?_, hn, fun n => ?_⟩
+  · obtain_dep ⟨q, hq, _, hd⟩ := h (NatPairing.pair n 0)
     exact ⟨q, hq, by simpa only [NatPairing.first_pair] using hd⟩
   · apply val_formula_iff_l cohen_algebra_l N U hU hg
     apply fm_generic_of_meets_l cohen_algebra_l N e he U
     intro k
-    obtain ⟨q, hq, hφ, _⟩ := h (NatPairing.pair n k)
+    obtain_dep ⟨q, hq, hφ, _⟩ := h (NatPairing.pair n k)
     have hc := congrArg (fun i : Nat × Nat =>
       fm_dense_l cohen_algebra_l N e (Q i.1).formula (Q i.1).env i.2 q)
       (show (NatPairing.first (NatPairing.pair n k), NatPairing.second (NatPairing.pair n k)) = (n, k)
@@ -64,8 +64,8 @@ theorem cohen_full_extension_l (r : Nat → Nat → Prop)
   let e := span_enum_l cohen_algebra_l (cohen_family_l r) (cohen_node_enum_l r)
   obtain ⟨Q, hQ⟩ := fm_query_enumeration_l cohen_algebra_l N e
     (span_enum_surjective_l cohen_algebra_l _ _ (cohen_node_surjective_l r))
-  obtain ⟨U, hU, hp, hd, hn, h⟩ := cohen_formula_extension_l r Q D hD p
-  refine ⟨U, hU, hp, hd, hn, fun {b f} φ ρ => ?_⟩
+  obtain_dep ⟨U, hU, hp, hd, hn, h⟩ := cohen_formula_extension_l r Q D hD p
+  refine_pack ⟨U, hU, hp, hd, hn, fun {b f} φ ρ => ?_⟩
   obtain ⟨i, hi⟩ := hQ ⟨b, f, φ, ρ⟩
   -- 公式与赋值按同一条查询搬运，始终保留它们共同的依赖上下文。
   have ht := congrArg (fun q : Fm_query_l cohen_algebra_l N =>
@@ -79,7 +79,7 @@ theorem cohen_zfc_base_l (r : Nat → Nat → Prop) (U : Filter_l cohen_algebra_
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.emptySet ∧
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.foundation ∧
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.infinity := by
-  obtain ⟨he, hz, hf⟩ := ext_zfc_base_l (cohen_names_l r) U.mem
+  obtain_dep ⟨he, hz, hf⟩ := ext_zfc_base_l (cohen_names_l r) U.mem
   exact ⟨he, hz, hf, ext_zfc_infinity_l _ _ (cohen_ext_omega_l r U)⟩
 
 end YesMetaZFC.Model.Forcing

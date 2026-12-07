@@ -70,7 +70,7 @@ theorem standard_numeral_trace_step
     (FirstOrder.Derives.eq_symm
       (Metatheory.Derives.term_context_congr_of_equality step hCurrent)))
 
-private def standard_addition_trace_elements
+private noncomputable def standard_addition_trace_elements
     {free : SetContext} (left right : Nat) :
     List (SetOpenTerm free) :=
   (List.range (left + 1)).map (fun index => numₘ(right + index))
@@ -93,7 +93,7 @@ private theorem standard_addition_trace_step
       (fun i => right + i) left index hIndex (Sₘ(.bvar .here))
       (FirstOrder.Derives.eq_refl _)
 
-private def standard_addition_trace_step_formula
+private noncomputable def standard_addition_trace_step_formula
     (left right : Nat) : SetSentence :=
   let point : SetOpenTerm [SetSort.set] := .fvar .here
   let trace : SetOpenTerm [] :=

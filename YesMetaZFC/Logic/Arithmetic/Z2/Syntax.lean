@@ -18,7 +18,7 @@ inductive rel_m where
   | mem
   deriving DecidableEq
 
-abbrev signature_m : Signature where
+noncomputable abbrev signature_m : Signature where
   SortSymbol := sort_m
   FuncSymbol := Arithmetic.func_m
   RelSymbol := rel_m
@@ -31,32 +31,32 @@ abbrev signature_m : Signature where
 
 variable {Γ Δ : SortContext signature_m}
 
-def zero_m : Term signature_m Γ Δ .num := Term.app (σ := signature_m) .zero .nil
+noncomputable def zero_m : Term signature_m Γ Δ .num := Term.app (σ := signature_m) .zero .nil
 
-def succ_m (t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable def succ_m (t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   Term.app (σ := signature_m) .succ (.cons t .nil)
 
-def add_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable def add_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   Term.app (σ := signature_m) .add (.cons s (.cons t .nil))
 
-def mul_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable def mul_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   Term.app (σ := signature_m) .mul (.cons s (.cons t .nil))
 
-def mem_m (n : Term signature_m Γ Δ .num) (X : Term signature_m Γ Δ .set) :
+noncomputable def mem_m (n : Term signature_m Γ Δ .num) (X : Term signature_m Γ Δ .set) :
     Formula signature_m Γ Δ := Formula.rel (σ := signature_m) .mem (.cons n (.cons X .nil))
 
 /-- 保留首个数变量，在其与原参数之间插入一个新集合槽。 -/
-def insert_m (φ : Formula signature_m [] (.num :: Δ)) :
+noncomputable def insert_m (φ : Formula signature_m [] (.num :: Δ)) :
     Formula signature_m [] (.num :: .set :: Δ) :=
   φ.renameFree (VariableRenaming.lift (introduced := sort_m.num)
     (VariableRenaming.weaken sort_m.set))
 
-def next_m : VariableSubstitution signature_m (.num :: Δ) [] (.num :: Δ) :=
+noncomputable def next_m : VariableSubstitution signature_m (.num :: Δ) [] (.num :: Δ) :=
   VariableSubstitution.cons (succ_m (.fvar .here))
     (VariableSubstitution.of_renaming (VariableRenaming.weaken sort_m.num))
 
 /-- 此处只是公式；全公式归纳随后由理解与集合归纳推导。 -/
-def induction_m (φ : Formula signature_m [] (.num :: Δ)) : Formula signature_m [] Δ :=
+noncomputable def induction_m (φ : Formula signature_m [] (.num :: Δ)) : Formula signature_m [] Δ :=
   .imp (.conj (φ.instantiateFreeTop zero_m)
     ((Formula.imp φ (φ.substituteFree next_m)).forallFreeTop sort_m.num))
     (φ.forallFreeTop sort_m.num)

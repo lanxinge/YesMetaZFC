@@ -30,7 +30,7 @@ variable {M : Structure.{u}}
 
 section
 variable (h₀ : M.Models KP)
-local notation "I₀" => kp_pair_l h₀
+local_alias "I₀" => kp_pair_l h₀
 
 set_predicate Tg_reply_compare0_fields_d / tg_reply_compare0_fields_m (v:54) in M using h₀, h₀.1, I₀ :=
   ⟪∀ r b h, tg_reply_base_sat_l(v[16] ,v[17] ,v[23] ,v[24] ,r,b,h) →
@@ -38,12 +38,12 @@ set_predicate Tg_reply_compare0_fields_d / tg_reply_compare0_fields_m (v:54) in 
 
 end
 
-def tg_reply_compare0_m : Formula 1 54 := tg_reply_compare0_fields_m Term.bound
+noncomputable def tg_reply_compare0_m : Formula 1 54 := tg_reply_compare0_fields_m Term.bound
 
 @[simp] theorem tg_reply_compare0_closed_l : tg_reply_compare0_m.FreeClosed :=
   tg_reply_compare0_fields_m_freeClosed _ (fun _ => rfl)
 
-def tg_reply_compare_m : Formula 1 0 := Formula.forallClosure 54 (.imp tg_round0_m tg_reply_compare0_m)
+noncomputable def tg_reply_compare_m : Formula 1 0 := Formula.forallClosure 54 (.imp tg_round0_m tg_reply_compare0_m)
 
 theorem tg_reply_compare_closed_l : tg_reply_compare_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tg_round0_closed_l, tg_reply_compare0_closed_l⟩
@@ -55,21 +55,21 @@ theorem tg_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain
   intro p
   apply (Formula.satisfies_imp_iff ..).mpr
   intro round
-  obtain ⟨seed, data⟩ := (tg_round0_sat_l _).mp round
+  obtain_dep ⟨seed, data⟩ := (tg_round0_sat_l _).mp round
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   have hω := (Formula.satisfies_isOmega_iff ..).mp seed.1
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, v_sigma_sat_l (ZF.modelsKP hZF), smem_sat_l I,
     tt_realized_sat_l I (ZF.modelsKP hZF), tg_reply_language_sat_l hZF] at data
-  obtain ⟨_, _, _, _, rank, model, _, real, _, language, hr, hb, hh, _⟩ := data
+  obtain_dep ⟨_, _, _, _, rank, model, _, real, _, language, hr, hb, hh, _⟩ := data
   simp only [tg_reply_compare0_m, tg_reply_compare0_fields_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, tg_reply_base_sat_l I (ZF.modelsKP hZF),
     Definitional.Term.eval_weaken]
   intro r b h base
   have hw := (tt_constants_finite_l hZF hω language.finite language.limit language.rank language.constants).1
-  obtain ⟨root, bound, height⟩ := base.scope_l I (ZF.modelsKP hZF) real.pool hw
-  obtain ⟨S, _, rS⟩ := real.tuple.2.1 (p 17) language.root_slot
-  obtain ⟨α, _, rα⟩ := real.tuple.2.1 (p 23) language.last_slot
+  obtain_dep ⟨root, bound, height⟩ := base.scope_l I (ZF.modelsKP hZF) real.pool hw
+  obtain_dep ⟨S, _, rS⟩ := real.tuple.2.1 (p 17) language.root_slot
+  obtain_dep ⟨α, _, rα⟩ := real.tuple.2.1 (p 23) language.last_slot
   have trans := v_transitive_l I rank
   exact ⟨(root.2 _ _ _ _ _ _ S model trans real rS).mpr
       ((language.root.2 _ _ _ _ _ _ S model trans real rS).mp hr),
@@ -94,7 +94,7 @@ theorem tg_image_omega_l {d} (ρ : Env M d) (ω κ δ l n U D u τ Q w b z r q h
     (σ : Fin 7 → Term d) (valid : Formula.satisfies ρ (tg_image_m ω κ δ l n U D u τ Q w b z r q h σ)) :
     M.mem (ω.eval ρ) (κ.eval ρ) := by
   simp only [tg_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
-  obtain ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', core, _⟩ := valid
+  obtain_dep ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', core, _⟩ := valid
   simp only [ti_image_m, Formula.satisfies_conj_iff] at core
   have loc := (Formula.satisfies_conj_iff ..).mp core.2.2.2.2.2.1 |>.1
   simp only [ex_local_m, Formula.satisfies_conj_iff] at loc
@@ -111,9 +111,9 @@ theorem tg_image_omega_l {d} (ρ : Env M d) (ω κ δ l n U D u τ Q w b z r q h
 theorem tg_successor_omega_l (ρ : Env M 38) (valid : Formula.satisfies ρ tg_successor0_m) :
     M.mem (ρ.bound 0) (ρ.bound 5) := by
   simp only [tg_successor0_m, tg_successor_m, Formula.satisfies_exists_iff] at valid
-  obtain ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
+  obtain_dep ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
   simp only [tg_round_m, Formula.satisfies_conj_iff] at valid
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := valid
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := valid
   exact tg_image_omega_l _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ image
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -145,14 +145,14 @@ set_predicate Tg_kernel_native_d / tg_kernel_m () bound in M :=
 theorem tg_kernel_closed_l : tg_kernel_m.FreeClosed := tg_kernel_m_freeClosed
 
 /-- 当前结构中的八条原全称规则；结构可以使用任意实际成员关系。 -/
-def Tg_kernel_d (N : Structure.{u}) : Prop :=
+noncomputable def Tg_kernel_d (N : Structure.{u}) : Prop :=
   ∀ ρ : Env N 0, Formula.satisfies ρ tg_kernel_m
 
 /-- 已证更新规则组成同一反射核，可在给定地模型内部直接调用。 -/
 theorem tg_kernel_true_l (hZFC : M.Models ZFC) (z : M.Domain) :
     Formula.satisfies (⟨Fin.elim0, fun _ => z⟩ : Env M 0) tg_kernel_m := by
   simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename]
-  exact ⟨tg_renewal_true_l hZFC (fun _ => z), tc_transfer_true_l hZFC (fun _ => z),
+  exact_pack ⟨tg_renewal_true_l hZFC (fun _ => z), tc_transfer_true_l hZFC (fun _ => z),
     ee_rebuild_true_l hZFC (fun _ => z), tc_realize_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     tc_rigid_true_l (ZFC.models_zf_l hZFC) (fun _ => z), tc_recover_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     tg_reply_compare_true_l (ZFC.models_zf_l hZFC) (fun _ => z), eo_kernel_true_l hZFC (fun _ => z)⟩
@@ -251,30 +251,30 @@ theorem kernel_l (nx : ∃ x, M.mem x X)
 
 /-- 只有实际隶属关系码才能把原关系事实读成背景中的集合事实。 -/
 theorem omega_l (code : ∃ c, Smem_d I c X R) : M.mem ω C := by
-  obtain ⟨c, model⟩ := code
-  obtain ⟨m, valid⟩ := h.finite
+  obtain_dep ⟨c, model⟩ := code
+  obtain_dep ⟨m, valid⟩ := h.finite
   have edge : M.PairMember I ω C R := by
     simp only [fs_read_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
     exact valid.2.1
   exact ((model.2 ω C).mp edge).2.2
 
 theorem rank_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code : ∃ c, Smem_d I c X R) : Vr_d X η C := by
-  obtain ⟨c, model⟩ := code
+  obtain_dep ⟨c, model⟩ := code
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, h.omega_mem⟩⟩
   let ρ : Env (rt_model_l X nx) 2 :=
     ⟨fun i => ⟨(Fin.cases C (fun _ => η) : Fin 2 → M.Domain) i,
       Fin.cases h.member (fun _ => h.height) i⟩, fun _ => ⟨ω, h.omega_mem⟩⟩
-  obtain ⟨m, valid⟩ := h.rank
+  obtain_dep ⟨m, valid⟩ := h.rank
   have truth := (smem_formula_l I model nx _ ρ).mpr
     ((Formula.closed_env_l _ (by simp -implicitDefEqProofs)
       (funext fun i => Subtype.ext rfl)).mp valid)
   exact (vr_sat_l hKP trans nx ρ (.bound 1) .newest).mp truth
 
 theorem limit_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code : ∃ c, Smem_d I c X R) : M.IsLimitOrdinal η := by
-  obtain ⟨c, model⟩ := code
+  obtain_dep ⟨c, model⟩ := code
   let nx : Nonempty {x // M.mem x X} := ⟨⟨η, h.height⟩⟩
   let a : (rt_model_l X nx).Domain := ⟨η, h.height⟩
-  obtain ⟨m, valid⟩ := h.limit
+  obtain_dep ⟨m, valid⟩ := h.limit
   have truth := (smem_formula_l I model nx _ (⟨fun _ => a, fun _ => a⟩ : Env (rt_model_l X nx) 1)).mpr
     ((Formula.closed_env_l _ (by simp -implicitDefEqProofs)
       (funext fun i => Subtype.ext rfl)).mp valid)
@@ -282,7 +282,7 @@ theorem limit_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code : ∃ c, S
 
 theorem kernel_mem_l (trans : M.TransitiveSet X) (code : ∃ c, Smem_d I c X R)
     (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) : Tg_kernel_d (rt_model_l C nc) := by
-  obtain ⟨c, model⟩ := code
+  obtain_dep ⟨c, model⟩ := code
   have valid := ((rr_truth_mem_l I trans model tg_context_m tg_context_delta_l (fun _ => C)).mp h.kernel).2
   intro ρ
   exact (sc_relative_sat_l ct nc tg_kernel_m tg_kernel_closed_l ρ
@@ -295,7 +295,7 @@ theorem of_mem_l (hKP : M.Models KP) {c : M.Domain} (trans : M.TransitiveSet X) 
     (finite : Fs_read_d ω C)
     (kernel : Formula.satisfies ((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push C) tg_context_m) :
     Tg_context_d I ω X R η C := by
-  obtain ⟨hr,hl,hf⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
+  obtain_dep ⟨hr,hl,hf⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
   refine ⟨hr,hl,hf,?_⟩
   exact (rr_truth_mem_l I trans model tg_context_m tg_context_delta_l (fun _ => C)).mpr
     ⟨fun _ => hC, (Formula.closed_env_l tg_context_m tg_context_closed_l
@@ -305,7 +305,7 @@ theorem of_mem_l (hKP : M.Models KP) {c : M.Domain} (trans : M.TransitiveSet X) 
 end Tg_context_d
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已有真实源的字面读取；原关系上下文本身没有源闭性前提。 -/
 theorem Tg_context_d.read_l {ω κ K X R η C : M.Domain} (h : Tg_context_d I ω X R η C)
@@ -322,9 +322,9 @@ theorem Tg_context_d.map_l {Ω ω ω' X R c Y S d j η C : M.Domain} (h : Tg_con
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (hj : Smap_d I Ω c d X Y j) (hw : Rd_entry_d ω ω' j) :
     ∃ η' C', Rd_entry_d η η' j ∧ Rd_entry_d C C' j ∧ Tg_context_d I ω' Y S η' C' := by
-  obtain ⟨η', _, hη⟩ := hj.1.1.2.2 η h.height
-  obtain ⟨C', _, hC⟩ := hj.1.1.2.2 C h.member
-  exact ⟨η', C', hη, hC,
+  obtain_dep ⟨η', _, hη⟩ := hj.1.1.2.2 η h.height
+  obtain_dep ⟨C', _, hC⟩ := hj.1.1.2.2 C h.member
+  exact_pack ⟨η', C', hη, hC,
     h.rank.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hη)),
     h.limit.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (fun _ => hη),
     h.finite.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hw)),
@@ -397,10 +397,10 @@ theorem tg_context_l (hZFC : M.Models ZFC) {ω : M.Domain} (hω : M.IsOmega ω) 
       Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R ∧
       Ic_model_d (ZFC.models_zf_l hZFC) ω ω K X R ∧ Tg_context_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R η C ∧ M.mem A C ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val C := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨θ,X,R,c,K,η,C,regular,outer,code,source,hηX,hCX,relative,limit,finite,hAC,reflect⟩ :=
+  obtain_dep ⟨θ,X,R,c,K,η,C,regular,outer,code,source,hηX,hCX,relative,limit,finite,hAC,reflect⟩ :=
     ir_context_l hZFC hω A (⟨0,tg_kernel_m,tg_kernel_closed_l⟩ :: Φ)
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-  exact ⟨θ, X, R, c, K, η, C, regular, outer, code, source,
+  exact_pack ⟨θ, X, R, c, K, η, C, regular, outer, code, source,
     Tg_context_d.of_mem_l (ZF.modelsKP hZF) source.source.transitive code hηX hCX
       relative limit finite
       ((reflect ⟨0, tg_kernel_m, tg_kernel_closed_l⟩ (List.mem_cons_self ..)
@@ -433,7 +433,7 @@ private theorem tg_language_scope_l (hKP : M.Models KP) {ω η C L U : M.Domain}
   let J := kp_pair_l hKP
   have ut : M.TransitiveSet U := v_transitive_l J rank
   simp only [ee_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at valid
-  obtain ⟨domain,lim,base,constants,hg,hh,hi,he,_,_,numeric⟩ := valid
+  obtain_dep ⟨domain,lim,base,constants,hg,hh,hi,he,_,_,numeric⟩ := valid
   have pool := ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp domain).2).1
   have limκ := (rt_limit_l fs.transitive nc hKP (ρ.bound 1)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp lim)
@@ -446,7 +446,7 @@ private theorem tg_language_scope_l (hKP : M.Models KP) {ω η C L U : M.Domain}
   have hwU : M.mem ω U := v_subset_mem_l J rank member (hω.subset_limitOrdinal hKP limκ)
   have constants := (tt_constants0_sat_l hKP.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l (.bound 1) (.bound 3) (.bound 4)) ρ).mp constants)
-  obtain ⟨P,power⟩ := v_power_exists_l J hKP rank hB
+  obtain_dep ⟨P,power⟩ := v_power_exists_l J hKP rank hB
   have hP := v_power_mem_l J rank limit hB power
   have hU : M.mem (ρ.bound 4).val U := v_subset_mem_l J rank hP (fun x hx => by
     rcases (constants x).mp hx with hx | rfl
@@ -455,32 +455,32 @@ private theorem tg_language_scope_l (hKP : M.Models KP) {ω η C L U : M.Domain}
   have hn : M.mem (ρ.bound 2).val ω := by
     simp only [ee_numeric_m,Formula.satisfies_bind,ee_numeric0_m,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff] at numeric
-    obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,program,_⟩ := numeric
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,program,_⟩ := numeric
     simp only [ee_stretch_program_m,Formula.satisfies_bind,ee_stretch_program0_m,
       Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at program
     exact hw ▸ program.1
-  obtain ⟨A,E,_,_,names,seq,product⟩ :=
+  obtain_dep ⟨A,E,_,_,names,seq,product⟩ :=
     (fs.pool_sat_l hKP nc ρ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hw).mp pool
   have hA : M.mem A U := names.rank_mem_l hKP hω rank limit hwU hn hU
-  obtain ⟨D,hD,wd,ad⟩ := v_joint_bound_l J rank hwU hA
+  obtain_dep ⟨D,hD,wd,ad⟩ := v_joint_bound_l J rank hwU hA
   have hE : M.mem E U := v_relations_mem_l J rank limit hD (fun f hf p hp => by
-    obtain ⟨n,hn,fn⟩ := (seq f).mp hf
-    obtain ⟨a,b,pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨n,hn,fn⟩ := (seq f).mp hf
+    obtain_dep ⟨a,b,pair⟩ := fn.1.1 p hp
     exact ⟨a,wd a (hω.transitive hKP n hn a (fn.input_mem_of_pairMember ⟨p,pair,hp⟩)),
       b,ad b (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
-  obtain ⟨D',hD',wd',ed⟩ := v_joint_bound_l J rank hwU hE
+  obtain_dep ⟨D',hD',wd',ed⟩ := v_joint_bound_l J rank hwU hE
   have hPool : M.mem (ρ.bound 5).val U := v_relation_mem_l J rank limit hD' (fun p hp => by
-    obtain ⟨a,ha,b,hb,pair⟩ := (product p).mp hp
+    obtain_dep ⟨a,ha,b,hb,pair⟩ := (product p).mp hp
     exact ⟨a,wd' a ha,b,ed b hb,pair⟩)
   have all : ∀ i, M.mem (ρ.bound i).val U := Fin.cases (hw.symm ▸ hwU)
     (Fin.cases member (Fin.cases (ut ω hwU _ hn) (Fin.cases hB (Fin.cases hU (Fin.cases hPool
       (Fin.cases (ut _ hPool _ hg) (Fin.cases (ut _ hPool _ hh)
         (Fin.cases (ut _ hPool _ hi) (Fin.cases (ut _ hPool _ he) (fun i => Fin.elim0 i))))))))))
-  obtain ⟨F,hF,cert⟩ := KP.v_history_inside_l hKP rank limit member hB full
-  exact ⟨limκ,hn,all,⟨_,F,hB,hF,fun x _ => cert x⟩,A,E,hA,hE,names,seq,product⟩
+  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hKP rank limit member hB full
+  exact_pack ⟨limκ,hn,all,⟨_,F,hB,hF,fun x _ => cert x⟩,A,E,hA,hE,names,seq,product⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原语言沿完整共同层传输；全部有限查询列由真实乘积与子集闭性回收。 -/
 theorem Ic_common_d.language_native_l
@@ -533,7 +533,7 @@ theorem Ic_common_d.language_native_l
   have omega : Xn.IsOmega wn := source.omega_l I (ZF.modelsKP hZF) hΩ hX.1
   have omega' : Yn.IsOmega wn' := target.omega_l I (ZF.modelsKP hZF) hΩ hY.1
   have ut : Xn.TransitiveSet Un := v_transitive_l (kp_pair_l hX) ru
-  obtain ⟨limκ,hn,low,rank,A,E,hA,hE,names,seq,product⟩ :=
+  obtain_dep ⟨limκ,hn,low,rank,A,E,hA,hE,names,seq,product⟩ :=
     tg_language_scope_l hX omega rc fs nc ρ ru limit hwN hk valid
   have hwU : Xn.mem wn Un := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem a Un) hwN) (low 0)
   have ey := right.extensional_l hZF hΩ mb my ext
@@ -543,15 +543,15 @@ theorem Ic_common_d.language_native_l
   have values (a : Xn.Domain) (ha : Xn.mem a Un) :
       ∃ y : (rt_model_l Dn nd).Domain, Rd_entry_d a.val y.val.val t := by
     have haΓ := (common.carrier a.val).mpr ⟨a.property,ha⟩
-    obtain ⟨y,hy,ay⟩ := common.injection.1.2.2 a.val haΓ
+    obtain_dep ⟨y,hy,ay⟩ := common.injection.1.2.2 a.val haΓ
     exact ⟨⟨⟨y,hy⟩,inside y ((common.image y).mpr ⟨a.val,haΓ,ay⟩)⟩,ay⟩
-  obtain ⟨v,points⟩ := Classical.axiomOfChoice (fun i => values (ρ.bound i).val (low i))
+  obtain_dep ⟨v,points⟩ := Classical.axiomOfChoice (fun i => values (ρ.bound i).val (low i))
   let θ : Env (rt_model_l Dn nd) 10 := ⟨v,fun _ => ⟨wn',ft.omega_mem⟩⟩
   have hw' : (θ.bound 0).val.val = w' :=
     common.injection.1.1.2 w _ w' (hw ▸ points 0) digits.1
   have hwY : (θ.bound 0).val = wn' := Subtype.ext hw'
-  obtain ⟨A',AA⟩ := values A hA
-  obtain ⟨E',EE⟩ := values E hE
+  obtain_dep ⟨A',AA⟩ := values A hA
+  obtain_dep ⟨E',EE⟩ := values E hE
   -- 有界结构数据直接沿完整前驱图搬运，不把任意参数误当作根的像。
   have move {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
       (a : Env Xn n) (b : Env Yn n) (ha : ∀ i, Xn.mem (a.bound i) Un)
@@ -588,19 +588,19 @@ theorem Ic_common_d.language_native_l
     intro f'
     constructor
     · intro hf'
-      obtain ⟨f,hf,ff⟩ := (common.pred E.val E'.val.val EE f'.val).mp hf'
+      obtain_dep ⟨f,hf,ff⟩ := (common.pred E.val E'.val.val EE f'.val).mp hf'
       let fn : Xn.Domain := ⟨f,(mx.2.2.2 f E.val hf).1⟩
-      obtain ⟨n,hn,fnf⟩ := (seq fn).mp hf
-      obtain ⟨n',nn⟩ := values n (ut wn hwU n hn)
+      obtain_dep ⟨n,hn,fnf⟩ := (seq fn).mp hf
+      obtain_dep ⟨n',nn⟩ := values n (ut wn hwU n hn)
       have hn' : Yn.mem n'.val wn' := (common.pred w w' digits.1 n'.val.val).mpr ⟨n.val,hn,nn⟩
       exact ⟨n'.val,hn',fn0_function_l hY
         (rr_native_function_l I mx.2.1 my.2.1 hX.1 hY.1 Un ut common.carrier common.injection
           common.pred n A fn n'.val A'.val f' nn AA ff (fn0_of_function_l hX fnf)).1⟩
     · rintro ⟨n',hn',fnf⟩
-      obtain ⟨n,hn,nn⟩ := (common.pred w w' digits.1 n'.val).mp hn'
+      obtain_dep ⟨n,hn,nn⟩ := (common.pred w w' digits.1 n'.val).mp hn'
       let n₀ : Xn.Domain := ⟨n,(mx.2.2.2 n w hn).1⟩
-      obtain ⟨P,hP,prod⟩ := KP.v_product_exists_l hX ru limit (ut wn hwU n₀ hn) hA
-      obtain ⟨f,_,ff,fn⟩ := rr_cross_capture_l I mx.2.1 my.2.1 hX hY.1 Un n₀ A P ut
+      obtain_dep ⟨P,hP,prod⟩ := KP.v_product_exists_l hX ru limit (ut wn hwU n₀ hn) hA
+      obtain_dep ⟨f,_,ff,fn⟩ := rr_cross_capture_l I mx.2.1 my.2.1 hX hY.1 Un n₀ A P ut
         common.carrier common.injection common.image common.pred common.right_closed hP prod
         n' A'.val f' nn AA (fn0_of_function_l hY fnf)
       exact (common.pred E.val E'.val.val EE f'.val).mpr
@@ -612,12 +612,12 @@ theorem Ic_common_d.language_native_l
       ((vr_sat_l hX ut ⟨⟨(ρ.bound 1).val,low 1⟩⟩ _ (.bound 1) .newest).mpr rank)
   have fullRank : V_d (kp_pair_l hY) (θ.bound 1).val (θ.bound 3).val :=
     (rr_rank_native_l I my.2.1 hY _ _).mp rawRank
-  obtain ⟨F,hF,cert⟩ := KP.v_history_inside_l hY rd limitD (θ.bound 1).property (θ.bound 3).property fullRank
+  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hY rd limitD (θ.bound 1).property (θ.bound 3).property fullRank
   have rankD : Vr_d Dn (θ.bound 1).val (θ.bound 3).val :=
     ⟨_,F,(θ.bound 3).property,hF,fun x _ => cert x⟩
   have parts := valid
   simp only [ee_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at parts
-  obtain ⟨_,_,_,constants,_,_,_,he,_,_,numeric⟩ := parts
+  obtain_dep ⟨_,_,_,constants,_,_,_,he,_,_,numeric⟩ := parts
   have constants' : Formula.satisfies θ (tt_constants0_m (.bound 1) (.bound 3) (.bound 4)) :=
     (rt_model_delta_l ft.transitive nd (tt_constants0_delta_l ..) θ).mpr
       ((move (tt_constants0_m (.bound 1) (.bound 3) (.bound 4)) (by simp -implicitDefEqProofs)
@@ -633,9 +633,9 @@ theorem Ic_common_d.language_native_l
   have moved := common.numeric_l hZF hΩ mb mx my hX hY left right ext root source target Cn Dn
     fs.transitive ft.transitive nc nd iC iD ρ₀ θ₀ same hw inside A hA names
       ((Formula.satisfies_bind ρ pick ee_numeric0_m).mp numeric)
-  refine ⟨hn,low,nd,θ,points,hw',(cy.kernel_l my.2.1 nd).language_l θ ?_⟩
+  refine_pack ⟨hn,low,nd,θ,points,hw',(cy.kernel_l my.2.1 nd).language_l θ ?_⟩
   simp only [ee_rebuild_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
-  exact ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ft.transitive nd hY.1 _ (hwY.symm ▸ omega')),
+  exact_pack ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ft.transitive nd hY.1 _ (hwY.symm ▸ omega')),
     (Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l ft.transitive nd hY _).mpr limκ'),
     (vr_sat_l hY ft.transitive nd θ (.bound 1) (.bound 3)).mpr rankD,constants',
     (ft.pool_sat_l hY nd θ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hwY).mpr
@@ -654,10 +654,10 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω X Y η C η' D : M.Domain} (nc : Nonempty {x // M.mem x C})
   (ρ : Env (rt_model_l C nc) 10)
-local notation "p" => (fun i => Subtype.val (Env.bound ρ i))
+local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 /-- 原常量域、完整查询域及其名字列都属于包含 κ 的极限秩段。 -/
 theorem Tg_context_d.language_rank_l {κ K R L W : M.Domain}
@@ -671,32 +671,32 @@ theorem Tg_context_d.language_rank_l {κ K R L W : M.Domain}
   have fs := (context.read_l hZF source).1
   have wt := rank.transitive_l source.transitive hW
   simp only [ee_language0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at language
-  obtain ⟨domain, limit, base, constants, hg, hh, hi, he, _, _, numeric⟩ := language
+  obtain_dep ⟨domain, limit, base, constants, hg, hh, hi, he, _, _, numeric⟩ := language
   have pool := ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp domain).2).1
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
   have vr := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ (.bound 1) (.bound 3)).mp base
   have vrX := (context.rank_l (ZF.modelsKP hZF) source.transitive source.code).of_rank_l source.transitive context.member (ρ.bound 3).property vr
   have hBX := source.transitive C context.member (p 3) (ρ.bound 3).property
-  obtain ⟨hBW, vrW⟩ := rank.rank_l hZF source.transitive hW hL hkW hBX vrX
+  obtain_dep ⟨hBW, vrW⟩ := rank.rank_l hZF source.transitive hW hL hkW hBX vrX
   have cons := (rt_model_delta_l fs.transitive nc (tt_constants0_delta_l ..) ρ).mp constants
   simp only [tt_constants0_sat_l hZF.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at cons
-  obtain ⟨c, Q, model⟩ := smdl_membership_l I hZF ⟨ω, hwW⟩
+  obtain_dep ⟨c, Q, model⟩ := smdl_membership_l I hZF ⟨ω, hwW⟩
   have theory := source.rank_theory_l hZF hW rank hL model
-  obtain ⟨U, hUW, insert⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) wt model).insert_l hBW hkW
+  obtain_dep ⟨U, hUW, insert⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) wt model).insert_l hBW hkW
   have eqU := hZF.1.eq_of_same_members U (p 4) (fun a => (insert a).trans (cons a).symm)
   have hUW : M.mem (p 4) W := eqU ▸ hUW
   have hn : M.mem (p 2) ω := by
     simp only [ee_numeric_m, Formula.satisfies_bind, ee_numeric0_m, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff] at numeric
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, pe, _⟩ := numeric
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, pe, _⟩ := numeric
     simp only [ee_stretch_program_m, Formula.satisfies_bind, ee_stretch_program0_m,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pe
     exact hw ▸ pe.1
   have hnW := wt ω hwW (p 2) hn
-  obtain ⟨A, E, _, _, names, seq, product⟩ :=
+  obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hw).mp pool
-  obtain ⟨hPW, poolW⟩ := source.pool_rank_l hZF hW rank hL hwW hnW hUW ⟨A, E, names, seq, product⟩
+  obtain_dep ⟨hPW, poolW⟩ := source.pool_rank_l hZF hW rank hL hwW hnW hUW ⟨A, E, names, seq, product⟩
   have all : ∀ i, M.mem (p i) W := Fin.cases (hw.symm ▸ hwW)
     (Fin.cases hkW (Fin.cases hnW (Fin.cases hBW (Fin.cases hUW (Fin.cases hPW
       (Fin.cases (wt _ hPW _ hg) (Fin.cases (wt _ hPW _ hh)
@@ -717,12 +717,12 @@ theorem Tg_context_d.language_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L
       (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ ee_language0_m := by
   have fs := (context.read_l hZF source).1
   have ft := (target.read_l hZF next).1
-  obtain ⟨hκ, hn, all, vrW, N, F, hNW, hFW, names', seq', product'⟩ :=
+  obtain_dep ⟨hκ, hn, all, vrW, N, F, hNW, hFW, names', seq', product'⟩ :=
     context.language_rank_l hZF nc ρ source hW rank hL hwW hkW hw language
   have hBW := all 3
   have inside a (ha : M.mem a W) := ft.transitive W hWD a ha
   simp only [ee_language0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at language
-  obtain ⟨_, _, _, constants, _, _, _, he, _, _, numeric⟩ := language
+  obtain_dep ⟨_, _, _, constants, _, _, _, he, _, _, numeric⟩ := language
   have cons := (rt_model_delta_l fs.transitive nc (tt_constants0_delta_l ..) ρ).mp constants
   simp only [tt_constants0_sat_l hZF.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at cons
   let nd : Nonempty {a // M.mem a D} := ⟨⟨ω, (target.omega_l next.code)⟩⟩
@@ -741,9 +741,9 @@ theorem Tg_context_d.language_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L
   have vrY := rank'.of_rank_l next.transitive hW' hBW vrW
   have hBY := next.transitive W hW' (p 3) hBW
   have vrD := ((target.rank_l (ZF.modelsKP hZF) next.transitive next.code).rank_l hZF next.transitive target.member (target.limit_l (ZF.modelsKP hZF) next.transitive next.code) (inside _ hkW) hBY vrY).2
-  refine ⟨hn, all, nd, θ, fun _ => rfl, (target.kernel_mem_l next.transitive next.code (target.read_l hZF next).1.transitive nd).language_l θ ?_⟩
+  refine_pack ⟨hn, all, nd, θ, fun _ => rfl, (target.kernel_mem_l next.transitive next.code (target.read_l hZF next).1.transitive nd).language_l θ ?_⟩
   simp only [ee_rebuild_seed_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
-  refine ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ft.transitive nd hZF.1 _
+  refine_pack ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ft.transitive nd hZF.1 _
       (show M.IsOmega (p 0) from hw.symm ▸ source.omega)),
     (Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l ft.transitive nd (ZF.modelsKP hZF) _).mpr hκ),
     (vr_sat_l (ZF.modelsKP hZF) ft.transitive nd θ (.bound 1) (.bound 3)).mpr vrD, ?_, ?_, he,
@@ -793,9 +793,9 @@ theorem tg_candidate_sat_l (hZFC : M.Models ZFC) (ρ : Env M 12) :
   rfl
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω X Y η C η' D : M.Domain} (nc : Nonempty {a // M.mem a C}) (ρ : Env (rt_model_l C nc) 12)
-local notation "p" => (fun i => Subtype.val (Env.bound ρ i))
+local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 theorem Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L W : M.Domain}
     (context : Tg_context_d I ω X S η C) (target : Tg_context_d I ω Y T η' D)
@@ -810,20 +810,20 @@ theorem Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' 
     M.mem (p 1) ω ∧ (∀ i : Fin 10, M.mem (p i.succ.succ) W) ∧
       ∃ nd : Nonempty {a // M.mem a D}, ∃ θ : Env (rt_model_l D nd) 12,
         (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ tg_candidate0_m := by
-  obtain ⟨language, elastic⟩ := (tg_candidate_parts_l ρ).mp valid
+  obtain_dep ⟨language, elastic⟩ := (tg_candidate_parts_l ρ).mp valid
   let χ := Env.reindex ρ (fun i : Fin 10 => i.succ.succ)
   have language : Formula.satisfies χ ee_language0_m := language
-  obtain ⟨hn, low, nd, χ', same, moved⟩ := context.language_peer_l hZF nc χ target source next
+  obtain_dep ⟨hn, low, nd, χ', same, moved⟩ := context.language_peer_l hZF nc χ target source next
     numbers rootExt mb mx my j k iC iD hW rank hW' rank' hL hwW hkW hWD hw language
   have fs := (context.read_l hZF source).1
   have ft := (target.read_l hZF next).1
   simp only [tg_elastic_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at elastic
-  obtain ⟨v, drop, elastic⟩ := elastic
+  obtain_dep ⟨v, drop, elastic⟩ := elastic
   have drop := (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair
     (ρ.push v) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mp drop
   have elastic := (ee_elastic_absolute_l fs.transitive nc (ρ.push v)
     (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 0)).mp elastic
-  obtain ⟨m, sm, hm⟩ := source.omega.1.2 (p 4) hn
+  obtain_dep ⟨m, sm, hm⟩ := source.omega.1.2 (p 4) hn
   have eqm := hZF.1.eq_of_same_members m (p 1) (fun a => (sm a).trans (drop.1 a).symm)
   have hmω : M.mem (p 1) ω := eqm ▸ hm
   have hm : M.mem (p 1) D := ft.transitive ω (target.omega_l next.code) (p 1) hmω
@@ -836,14 +836,14 @@ theorem Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' 
     exact Subtype.ext (same i)
   have lang : Formula.satisfies θ (ee_language0_m.rename (fun i => i.succ.succ)) :=
     (Formula.satisfies_bind ..).mpr ((Formula.closed_env_l ee_language0_m ee_language0_closed_l sameEnv).mp moved)
-  obtain ⟨c, Q, model⟩ := smdl_membership_l I hZF ⟨ω, (target.omega_l next.code)⟩
+  obtain_dep ⟨c, Q, model⟩ := smdl_membership_l I hZF ⟨ω, (target.omega_l next.code)⟩
   have theory := next.rank_theory_l hZF target.member (target.rank_l (ZF.modelsKP hZF) next.transitive next.code) (target.limit_l (ZF.modelsKP hZF) next.transitive next.code) model
-  obtain ⟨v', hv, project⟩ := td_project_source_exists_l ft.transitive hZF source.omega model theory
+  obtain_dep ⟨v', hv, project⟩ := td_project_source_exists_l ft.transitive hZF source.omega model theory
     (hp 4) (hp 1) (hp 7) (hp 0)
   have eqv := project.unique_l I hZF.1 drop.2
   have hv : M.mem v.val D := eqv ▸ hv
   let v₀ : (rt_model_l D nd).Domain := ⟨v.val, hv⟩
-  refine ⟨hmω, low, nd, θ, fun _ => rfl, (Formula.satisfies_conj_iff ..).mpr ⟨lang, ?_⟩⟩
+  refine_pack ⟨hmω, low, nd, θ, fun _ => rfl, (Formula.satisfies_conj_iff ..).mpr ⟨lang, ?_⟩⟩
   simp only [tg_elastic_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff]
   refine ⟨v₀, ?_, ?_⟩
   · exact (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ft.transitive nd ft.pair
@@ -862,7 +862,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.reply_domain_l {ω X R μ K η C Y S μ' K' η' D L W : M.Domain}
     (context : Tg_context_d I ω X R η C) (current : Tg_context_d I ω Y S η' D)
@@ -880,16 +880,16 @@ theorem Tg_context_d.reply_domain_l {ω X R μ K η C Y S μ' K' η' D L W : M.D
   have fs := (context.read_l hZF owner).1
   have ft := (current.read_l hZF source).1
   simp only [tg_reply_language0_m, Formula.satisfies_conj_iff] at left right
-  obtain ⟨_, _, _, _, vr, cons, pool, _⟩ := left
-  obtain ⟨_, _, _, _, vr', cons', pool', _⟩ := right
+  obtain_dep ⟨_, _, _, _, vr, cons, pool, _⟩ := left
+  obtain_dep ⟨_, _, _, _, vr', cons', pool', _⟩ := right
   have vr := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ (.bound 4) (.bound 5)).mp vr
   have vr' := (vr_sat_l (ZF.modelsKP hZF) ft.transitive nd θ (.bound 4) (.bound 5)).mp vr'
   have full := (context.rank_l (ZF.modelsKP hZF) owner.transitive owner.code).of_rank_l owner.transitive context.member (ρ.bound 5).property vr
   have full' := (current.rank_l (ZF.modelsKP hZF) source.transitive source.code).of_rank_l source.transitive current.member (θ.bound 5).property vr'
   have hB := owner.transitive C context.member (ρ.bound 5).val (ρ.bound 5).property
   have hB' := source.transitive D current.member (θ.bound 5).val (θ.bound 5).property
-  obtain ⟨hBW, vrW⟩ := rank.rank_l hZF owner.transitive hW limit hτ hB full
-  obtain ⟨hBW', vrW'⟩ := rank'.rank_l hZF source.transitive hW' limit (ht.symm ▸ hτ) hB' full'
+  obtain_dep ⟨hBW, vrW⟩ := rank.rank_l hZF owner.transitive hW limit hτ hB full
+  obtain_dep ⟨hBW', vrW'⟩ := rank'.rank_l hZF source.transitive hW' limit (ht.symm ▸ hτ) hB' full'
   have eqB := Vr_d.unique_l hZF (rank.transitive_l owner.transitive hW) hBW hBW' vrW (ht ▸ vrW')
   have cons := (rt_model_delta_l fs.transitive nc (tt_constants0_delta_l (.bound 4) (.bound 5) (.bound 6)) ρ).mp cons
   have cons' := (rt_model_delta_l ft.transitive nd (tt_constants0_delta_l (.bound 4) (.bound 5) (.bound 6)) θ).mp cons'
@@ -900,8 +900,8 @@ theorem Tg_context_d.reply_domain_l {ω X R μ K η C Y S μ' K' η' D L W : M.D
     intro x
     exact (cons x).trans ((or_congr (Iff.of_eq (congrArg (M.mem x) eqB))
       (Iff.of_eq (congrArg (fun y => x = y) ht.symm))).trans (cons' x).symm)
-  obtain ⟨A, E, _, _, names, seq, product⟩ := (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 0) (.bound 3) (.bound 6) (.bound 7) hw).mp pool
-  obtain ⟨A', E', _, _, names', seq', product'⟩ := (ft.pool_sat_l (ZF.modelsKP hZF) nd θ (.bound 0) (.bound 3) (.bound 6) (.bound 7) hw').mp pool'
+  obtain_dep ⟨A, E, _, _, names, seq, product⟩ := (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 0) (.bound 3) (.bound 6) (.bound 7) hw).mp pool
+  obtain_dep ⟨A', E', _, _, names', seq', product'⟩ := (ft.pool_sat_l (ZF.modelsKP hZF) nd θ (.bound 0) (.bound 3) (.bound 6) (.bound 7) hw').mp pool'
   have pool : Tt_pool_d I ω (ρ.bound 3).val (ρ.bound 6).val (ρ.bound 7).val := ⟨A, E, names, seq, product⟩
   have pool' : Tt_pool_d I ω (θ.bound 3).val (θ.bound 6).val (θ.bound 7).val := ⟨A', E', names', seq', product'⟩
   exact ⟨eqB, eqU, pool.unique_l hZF.1 I (hn ▸ eqU.symm ▸ pool')⟩
@@ -928,18 +928,18 @@ theorem tg_reply_domain_read_l {M : Structure.{u}} (hZF : M.Models ZF) {ω η C 
     Tt_pool_d (kp_pair_l (ZF.modelsKP hZF)) ω (ρ.bound 3).val (ρ.bound 6).val (ρ.bound 7).val := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   simp only [tg_reply_language0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain ⟨hn, _, _, limit, base, constants, pool, _⟩ := valid
+  obtain_dep ⟨hn, _, _, limit, base, constants, pool, _⟩ := valid
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 4)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
-  obtain ⟨B, rB⟩ := ZF.v_exists_l I hZF limit.1
+  obtain_dep ⟨B, rB⟩ := ZF.v_exists_l I hZF limit.1
   have hB := ZF.v_mem_l I hZF rB rank (ZF.v_ordinal_height_l hZF rank limit.1 (ρ.bound 4).property)
   have relative := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ (.bound 4) (.bound 5)).mp base
   have eq := vr_agree_l hZF fs.transitive (ρ.bound 5).property rB (fs.transitive B hB) relative
   have constants := (tt_constants0_sat_l hZF.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l (.bound 4) (.bound 5) (.bound 6)) ρ).mp constants)
-  obtain ⟨A,E,_,_,names,seq,product⟩ :=
+  obtain_dep ⟨A,E,_,_,names,seq,product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 0) (.bound 3) (.bound 6) (.bound 7) hw).mp pool
-  exact ⟨hw ▸ hn, limit, eq.symm ▸ rB, constants, A,E,names,seq,product⟩
+  exact_pack ⟨hw ▸ hn, limit, eq.symm ▸ rB, constants, A,E,names,seq,product⟩
 
 /-- 完整池图搬运有界有限池原式；两侧实际秩闭包恢复全部内部有限函数。 -/
 theorem tg_pool_raw_image_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
@@ -984,11 +984,11 @@ theorem tg_pool_raw_image_l {M : Structure.{u}} (I : kpair_convention_l.Interpre
 
 section Domain
 variable {M : Structure.{u}} (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 variable {N R P S L l U V Γ k B₀ t : M.Domain}
   (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
-local notation "X" => smdl_structure_l I (R := R) nx
-local notation "Y" => smdl_structure_l I (R := S) ny
+local_alias "X" => smdl_structure_l I (R := R) nx
+local_alias "Y" => smdl_structure_l I (R := S) ny
 
 /-- 同一完整池中的两份实际回答语言具有同一个查询域。 -/
 theorem tg_reply_domain_raw_l (hx : (X).Models ZF) (hy : (Y).Models ZF)
@@ -1035,12 +1035,12 @@ theorem tg_reply_domain_raw_l (hx : (X).Models ZF) (hy : (Y).Models ZF)
   have cut (x : (X).Domain) (y : (Y).Domain) (h : (X).mem x u) (xy : Rd_entry_d x.val y.val t) :
       Rd_entry_d x.val y.val k := (restrict.2 _ _).mpr ⟨(common.carrier _).mpr ⟨x.property,h⟩,xy⟩
   have ττ := cut τ τ' hτu iτ
-  obtain ⟨A₁,hA₁,aA⟩ := common.injection.1.2.2 A.val ((common.carrier A.val).mpr ⟨A.property,hAu⟩)
-  obtain ⟨C₁,hC₁,cC⟩ := common.injection.1.2.2 C.val ((common.carrier C.val).mpr ⟨C.property,hCu⟩)
+  obtain_dep ⟨A₁,hA₁,aA⟩ := common.injection.1.2.2 A.val ((common.carrier A.val).mpr ⟨A.property,hAu⟩)
+  obtain_dep ⟨C₁,hC₁,cC⟩ := common.injection.1.2.2 C.val ((common.carrier C.val).mpr ⟨C.property,hCu⟩)
   let A₁n : (Y).Domain := ⟨A₁,hA₁⟩
   let C₁n : (Y).Domain := ⟨C₁,hC₁⟩
   let nu : Nonempty {x : (X).Domain // (X).mem x u} := ⟨⟨τ,hτu⟩⟩
-  obtain ⟨F,hF,history⟩ := KP.v_history_inside_l (ZF.modelsKP hx) ru ha hτu hAu rank
+  obtain_dep ⟨F,hF,history⟩ := KP.v_history_inside_l (ZF.modelsKP hx) ru ha hτu hAu rank
   have relative : Vr_d u τ A := ⟨A,F,hAu,hF,fun x _ => history x⟩
   have movedRank := rr_native_rank_value_l I nx ny hy.1 u τ A ut common.carrier common.injection
     common.image common.pred common.right_closed hτu hAu ττ aA
@@ -1082,7 +1082,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_subtype0_m : Formula 1 17 := ts_subtype_m
+noncomputable def tg_subtype0_m : Formula 1 17 := ts_subtype_m
   (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
   (Fin.cases (.bound 10) (Fin.cases (.bound 11) (Fin.cases (.bound 12) (Fin.cases (.bound 13)
     (Fin.cases (.bound 14) (Fin.cases (.bound 15) (fun _ => .bound 16)))))))
@@ -1090,33 +1090,33 @@ def tg_subtype0_m : Formula 1 17 := ts_subtype_m
 theorem tg_subtype0_closed_l : tg_subtype0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_subtype0_m, Fin.forall_fin_succ]
 
-def Tg_subtype_in_d (ω n κ τ m U w b z u : M.Domain) (σ : Fin 7 → M.Domain) (C : M.Domain) : Prop :=
+noncomputable def Tg_subtype_in_d (ω n κ τ m U w b z u : M.Domain) (σ : Fin 7 → M.Domain) (C : M.Domain) : Prop :=
   let p : Fin 17 → M.Domain := fun i => [ω, n, κ, τ, m, U, w, b, z, u, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i
   (∀ i, M.mem (p i) C) ∧ Formula.satisfies ((⟨p, fun _ => ω⟩ : Env M 17).push C)
     (lr_rel_m tg_subtype0_m .newest (fun i => .bound i.succ))
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.subtype_l {ω μ K X R η C n κ τ m U w b z u : M.Domain} {σ : Fin 7 → M.Domain}
     (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
     (hU : M.mem U C) (hu : M.mem u C) (hb : M.mem b ω)
     (subtype : Ts_subtype_d ω n κ τ m U w b σ z u) : Tg_subtype_in_d ω n κ τ m U w b z u σ C := by
   have fs := (context.read_l hZF source).1
-  obtain ⟨c, T, model⟩ := smdl_membership_l I hZF ⟨ω, (context.omega_l source.code)⟩
+  obtain_dep ⟨c, T, model⟩ := smdl_membership_l I hZF ⟨ω, (context.omega_l source.code)⟩
   have theory := source.rank_theory_l hZF context.member (context.rank_l (ZF.modelsKP hZF) source.transitive source.code) (context.limit_l (ZF.modelsKP hZF) source.transitive source.code) model
   have data := subtype
-  obtain ⟨_, _, q, query, hq⟩ := data
-  obtain ⟨hw, hm, hn, hτ, hκ, _⟩ := query.1
+  obtain_dep ⟨_, _, q, query, hq⟩ := data
+  obtain_dep ⟨hw, hm, hn, hτ, hκ, _⟩ := query.1
   have member x (hx : M.mem x U) := fs.transitive U hU x hx
-  obtain ⟨A, hA, names⟩ := tn_names_source_l hZF source.omega fs.transitive model theory (member n hn) hU
-  obtain ⟨F, ⟨_, _, v, _, slots, _⟩, code⟩ := query.column_l hZF.1 names
+  obtain_dep ⟨A, hA, names⟩ := tn_names_source_l hZF source.omega fs.transitive model theory (member n hn) hU
+  obtain_dep ⟨F, ⟨_, _, v, _, slots, _⟩, code⟩ := query.column_l hZF.1 names
   have zF := code.mem_l M fs.transitive (fs.transitive u hu q hq)
   have hs i := (rd_entry_transitive_l fs.transitive zF.2 (slots i)).1
   let p : Fin 17 → M.Domain := fun i => [ω, n, κ, τ, m, U, w, b, z, u, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i
   have hp : ∀ i, M.mem (p i) C := by
     simp only [Fin.forall_fin_succ]
-    exact ⟨(context.omega_l source.code), member n hn, member κ hκ, member τ hτ, member m hm, hU, member w hw,
+    exact_pack ⟨(context.omega_l source.code), member n hn, member κ hκ, member τ hτ, member m hm, hU, member w hw,
       fs.transitive ω (context.omega_l source.code) b hb, zF.1, hu, hs 0, hs 1, hs 2, hs 3, hs 4, hs 5, hs 6, fun i => Fin.elim0 i⟩
   let nc : Nonempty {a // M.mem a C} := ⟨⟨ω, (context.omega_l source.code)⟩⟩
   let ρ : Env (rt_model_l C nc) 17 := ⟨fun i => ⟨p i, hp i⟩, fun _ => ⟨ω, (context.omega_l source.code)⟩⟩

@@ -33,12 +33,12 @@ theorem function_formula_delta0
     RelationSymbol.isFunction 𝒂ₘ(function)
 
 /-- 有界函数图的母集项。 -/
-def bounded_graph_guard {bound free : SetContext}
+noncomputable def bounded_graph_guard {bound free : SetContext}
     (source target : SetTerm bound free) : SetTerm bound free :=
   𝒫ₘ(source ×ₘ target)
 
 /-- 图成员的有界原子条件。 -/
-def bounded_graph_condition {bound free : SetContext}
+noncomputable def bounded_graph_condition {bound free : SetContext}
     (graph source target : SetTerm bound free) : SetFormula bound free :=
   graph ∈ₘ bounded_graph_guard source target
 
@@ -52,7 +52,7 @@ theorem bounded_graph_condition_delta0
     𝒂ₘ(graph, bounded_graph_guard source target)
 
 /-- 有界映射条件同时保留图界与映射谓词。 -/
-def bounded_mapping_condition {bound free : SetContext}
+noncomputable def bounded_mapping_condition {bound free : SetContext}
     (graph source target : SetTerm bound free) : SetFormula bound free :=
   bounded_graph_condition graph source target ∧ₘ
     is_mapping_formula graph source target
@@ -69,7 +69,7 @@ theorem bounded_mapping_condition_delta0
       𝒂ₘ(graph, source, target))
 
 /-- 函数在一个坐标上的逐点值界。 -/
-def function_value_bound_condition {bound free : SetContext}
+noncomputable def function_value_bound_condition {bound free : SetContext}
     (graph target index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(graph)) ⟶ₘ
     ((graph ·ₘ index) ∈ₘ target)
@@ -89,14 +89,14 @@ theorem function_value_bound_condition_delta0
       𝒂ₘ(graph ·ₘ index, target))
 
 /-- 局部有界函数条件。 -/
-def bounded_function_condition {bound free : SetContext}
+noncomputable def bounded_function_condition {bound free : SetContext}
     (graph domainFamily target index : SetTerm bound free) : SetFormula bound free :=
   (is_function_formula graph ∧ₘ
     (domₘ(graph) ∈ₘ domainFamily)) ∧ₘ
     function_value_bound_condition graph target index
 
 /-- 函数图对任意定义域元素的全称值界。 -/
-def function_value_bound {bound free : SetContext}
+noncomputable def function_value_bound {bound free : SetContext}
     (graph target : SetTerm bound free) : SetFormula bound free :=
   Formula.LevyBound.boundedForall set_levy_bound
     (domₘ(graph))
@@ -148,7 +148,7 @@ theorem function_value_bound_delta0
         target.weakenBound SetSort.set))
 
 /-- 函数性、定义域族成员与全称值界的组合条件。 -/
-def bounded_function_total_condition {bound free : SetContext}
+noncomputable def bounded_function_total_condition {bound free : SetContext}
     (graph domainFamily target : SetTerm bound free) : SetFormula bound free :=
   (is_function_formula graph ∧ₘ
     (domₘ(graph) ∈ₘ domainFamily)) ∧ₘ
@@ -888,7 +888,7 @@ theorem code_condition_delta0
 namespace Delta0CheckedVerifier
 
 /-- 结构化 checked verifier 直接生成 Rosser 可消费的 `Delta0` 证明图。 -/
-def proof_graph
+noncomputable def proof_graph
     (verifier : Delta0CheckedVerifier) : Delta0ProofGraph where
   condition := code_condition
     verifier.toCheckedVerifier.as_object

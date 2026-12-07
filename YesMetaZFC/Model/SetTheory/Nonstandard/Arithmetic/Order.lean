@@ -44,8 +44,8 @@ theorem pure_le_m (h : Theory.Models M PureModel.theory)
     · exact Or.inr t
   · intro t
     have e : a.val = b.val ∨ R.mem a.val b.val := t.imp_left (congrArg Subtype.val)
-    obtain ⟨d, hd, g, _⟩ := distance.mp e
-    obtain ⟨_, _, uniq⟩ := _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_existsUnique
+    obtain_dep ⟨d, hd, g, _⟩ := distance.mp e
+    obtain_dep ⟨_, _, uniq⟩ := _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_existsUnique
       Z I a.val g.right_isOrdinal
     exact ⟨⟨d, hd⟩, Subtype.ext ((uniq _ (add ⟨d, hd⟩)).trans (uniq _ g).symm)⟩
 

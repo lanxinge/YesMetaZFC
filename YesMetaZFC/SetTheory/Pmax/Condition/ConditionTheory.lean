@@ -48,7 +48,7 @@ variable (I : kpair_convention_l.Interpretation M) in
 private set_predicate Co_ordinal_choice_d / co_ordinal_choice_m () bound in M using I :=
   ⟪∀ A, ∃ ν f, Formula.satisfies_isOrdinal_iff(ν) ∧ Formula.satisfies_isBijectionFromTo_iff(f,ν,A)⟫
 
-private def co_ordinal_choice_s : Sentence :=
+private noncomputable def co_ordinal_choice_s : Sentence :=
   ⟨co_ordinal_choice_m,co_ordinal_choice_m_freeClosed⟩
 
 /-- 旧行的序数选择沿原初等图保持，所得双射属于目标行自身。 -/
@@ -81,14 +81,14 @@ theorem co_regular_ordinal_choice_l : Il_regular_sentence_d.{u} co_ordinal_choic
     (co_ordinal_choice_sat_l (kp_pair_l kp) kp.1 ⟨Fin.elim0,g⟩).mpr fun a =>
       mh_h_ordinal_bijection_l CF hw reg.isLimitOrdinal wχ layer src a
 
-private def co_ordinal_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 (n+1) :=
+private noncomputable def co_ordinal_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 (n+1) :=
   .imp (Formula.isOrdinal .newest) (mb_class_branch_m T R H (fun i => .bound i.succ) .newest)
 
 private theorem co_ordinal_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
     (co_ordinal_branch_m T R H).FreeClosed :=
   ⟨Formula.isOrdinal_freeClosed _ rfl,mb_class_branch_closed_l T R H _ _ (fun _ => rfl) rfl⟩
 
-private def co_ordinal_branch_s {n} (T : UnarySchema n) (R H : BinarySchema n) : Sentence :=
+private noncomputable def co_ordinal_branch_s {n} (T : UnarySchema n) (R H : BinarySchema n) : Sentence :=
   Sentence.forallClosure (co_ordinal_branch_m T R H) (co_ordinal_branch_closed_l T R H)
 
 /-- 只要高度是实际正则片段中的一个序数，背景极大链就能返回该片段。 -/

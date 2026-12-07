@@ -20,7 +20,7 @@ theorem Cons_d.successor_l {ω z a f g i j x : M.Domain} (hw : M.IsOmega ω) (hz
 
 theorem cons_omega_l {ω X z a f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (ha : M.mem a X) (ff : M.IsSetFunctionFromTo I f ω X) : ∃ g, M.IsSetFunctionFromTo I g ω X ∧ Cons_d I z a f g := by
-  obtain ⟨z', hz', hzω⟩ := hw.1.1
+  obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
   let ρ : Env M 3 := ⟨fun i => [z, a, f].get i, fun _ => z⟩
   let φ : BinarySchema 3 := {
@@ -30,11 +30,11 @@ theorem cons_omega_l {ω X z a f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff]; rfl
-  obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
+  obtain_dep ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
     intro j hj
     rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz hj with rfl | ⟨i, hi, sj⟩
     · exact ⟨a, (sat _ a).mpr (Or.inl ⟨rfl, rfl⟩)⟩
-    · obtain ⟨x, _, ix⟩ := ff.2.2 i hi
+    · obtain_dep ⟨x, _, ix⟩ := ff.2.2 i hi
       exact ⟨x, (sat j x).mpr (Or.inr ⟨i, ix, sj⟩)⟩) (by
       intro j _ x y jx jy
       rcases (sat j x).mp jx with ⟨eq, rfl⟩ | ⟨i, ix, sj⟩ <;>
@@ -51,38 +51,38 @@ theorem cons_omega_l {ω X z a f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬
   refine ⟨?_, h⟩
   rcases h with ⟨rfl, _⟩ | ⟨i, ix, sj⟩
   · exact hzω
-  · obtain ⟨k, sk, hk⟩ := hw.1.2 i (ff.input_mem_of_pairMember ix)
+  · obtain_dep ⟨k, sk, hk⟩ := hw.1.2 i (ff.input_mem_of_pairMember ix)
     exact sk.eq hZF.1 sj ▸ hk
 
 theorem tail_omega_l {ω X z f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (ff : M.IsSetFunctionFromTo I f ω X) : ∃ a g, M.mem a X ∧ M.IsSetFunctionFromTo I g ω X ∧ Cons_d I z a g f := by
-  obtain ⟨z', hz', hzω⟩ := hw.1.1
+  obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
-  obtain ⟨a, ha, za⟩ := ff.2.2 z hzω
+  obtain_dep ⟨a, ha, za⟩ := ff.2.2 z hzω
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (Formula.isSuccessor .newest (.bound 2))
     (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3))) }
   have sat i x : φ.denote ρ i x ↔ ∃ j, M.SuccessorOf j i ∧ M.PairMember I j x f := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-  obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
+  obtain_dep ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
     intro i hi
-    obtain ⟨j, sj, hj⟩ := hw.1.2 i hi
-    obtain ⟨x, _, jx⟩ := ff.2.2 j hj
+    obtain_dep ⟨j, sj, hj⟩ := hw.1.2 i hi
+    obtain_dep ⟨x, _, jx⟩ := ff.2.2 j hj
     exact ⟨x, (sat i x).mpr ⟨j, sj, jx⟩⟩) (by
       intro i _ x y ix iy
-      obtain ⟨j, sj, jx⟩ := (sat i x).mp ix
-      obtain ⟨k, sk, ky⟩ := (sat i y).mp iy
+      obtain_dep ⟨j, sj, jx⟩ := (sat i x).mp ix
+      obtain_dep ⟨k, sk, ky⟩ := (sat i y).mp iy
       exact ff.1.2 j x y jx (sk.eq hZF.1 sj ▸ ky))
     (fun i x _ ix => ((sat i x).mp ix).elim fun _ h => ff.output_mem_of_pairMember h.2)
-  refine ⟨a, g, ha, fg, ff.1.1, fun j x => ⟨?_, ?_⟩⟩
+  refine_pack ⟨a, g, ha, fg, ff.1.1, fun j x => ⟨?_, ?_⟩⟩
   · intro jx
     rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz (ff.input_mem_of_pairMember jx) with rfl | ⟨i, hi, sj⟩
     · exact Or.inl ⟨rfl, ff.1.2 _ x a jx za⟩
     · exact Or.inr ⟨i, (graph i x).mpr ⟨hi, (sat i x).mpr ⟨j, sj, jx⟩⟩, sj⟩
   · rintro (⟨rfl, rfl⟩ | ⟨i, ix, sj⟩)
     · exact za
-    · obtain ⟨k, sk, kx⟩ := (sat i x).mp ((graph i x).mp ix).2
+    · obtain_dep ⟨k, sk, kx⟩ := (sat i x).mp ((graph i x).mp ix).2
       exact sk.eq hZF.1 sj ▸ kx
 
 end YesMetaZFC.SetTheory.Descriptive

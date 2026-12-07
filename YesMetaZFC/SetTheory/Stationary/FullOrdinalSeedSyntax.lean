@@ -37,17 +37,17 @@ set_predicate Fo_type_d / fo_type_m (X α) in M :=
 
 theorem Fo_type_d.unique_l (hZF : M.Models ZF) {X α β : M.Domain}
     (h : Fo_type_d (M := M) X α) (k : Fo_type_d X β) : α = β := by
-  obtain ⟨ha, f, hf⟩ := h
-  obtain ⟨hb, g, hg⟩ := k
+  obtain_dep ⟨ha, f, hf⟩ := h
+  obtain_dep ⟨hb, g, hg⟩ := k
   exact (mc_map_unique_l (ZF.models_kpi_l hZF) hf.toMc_map_d hg.toMc_map_d ha.transitive hb.transitive).1
 
 /-- 任意实际序数子集都有真实成员同构到其序型。 -/
 theorem fo_type_exists_l (hZF : M.Models ZF) {β X : M.Domain} (hβ : M.IsOrdinal β)
     (sub : M.MemberSubset X β) : ∃ α, Fo_type_d X α := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨R, α, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hβ sub
+  obtain_dep ⟨R, α, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hβ sub
   have ordinal := type.isOrdinal hZF I order
-  obtain ⟨f, collapse, range⟩ := type
+  obtain_dep ⟨f, collapse, range⟩ := type
   have fn : M.IsSetFunctionFromTo I f X α := ⟨collapse.1, collapse.2.1,
     fun x hx => ((collapse.2.1 x).mp hx).imp fun y hxy => ⟨(range y).mpr ⟨x, hxy⟩, hxy⟩⟩
   refine ⟨α, ordinal, f, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn,
@@ -61,15 +61,15 @@ theorem fo_type_exists_l (hZF : M.Models ZF) {β X : M.Domain} (hβ : M.IsOrdina
 theorem Fo_type_d.bound_l (hZF : M.Models ZF) {β X α : M.Domain}
     (hβ : M.IsOrdinal β) (sub : M.MemberSubset X β) (type : Fo_type_d X α) : α = β ∨ M.mem α β := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨ha, f, iso⟩ := type
-  obtain ⟨g, bij, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I (iso.bijection_l (ZF.modelsKP hZF))
+  obtain_dep ⟨ha, f, iso⟩ := type
+  obtain_dep ⟨g, bij, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I (iso.bijection_l (ZF.modelsKP hZF))
   have inc i j x y (hij : M.mem i j) (hix : M.PairMember I i x g) (hjy : M.PairMember I j y g) :
       M.mem x y := (iso.member x y i j ((inverse i x).mp hix) ((inverse j y).mp hjy)).mpr hij
   rcases Structure.IsOrdinal.trichotomy hZF.1 ha hβ
       (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) α β) with eq | lt | gt
   · exact .inl (hZF.1.eq_of_same_members α β eq)
   · exact .inr lt
-  · obtain ⟨x, hx, hβx⟩ := bij.1.1.2.2 β gt
+  · obtain_dep ⟨x, hx, hβx⟩ := bij.1.1.2.2 β gt
     exact (nm_no_drop_l I hZF ha bij.1.1 inc β x hβx (sub x hx)).elim
 
 /-- κ 子集具有 κ 大小时，其真正成员序型恰为 κ。 -/
@@ -80,7 +80,7 @@ theorem Fo_type_d.cardinal_l (hZF : M.Models ZF) {κ X α : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   rcases type.bound_l hZF hκ.1 sub with eq | lt
   · exact eq
-  · obtain ⟨_, f, iso⟩ := type
+  · obtain_dep ⟨_, f, iso⟩ := type
     have eqsize : M.Equinumerous I X α := ⟨f, iso.bijection_l (ZF.modelsKP hZF)⟩
     exact (hκ.2 α lt ((eqsize.symm hZF I).trans hZF I size)).elim
 
@@ -89,18 +89,18 @@ theorem fo_iso_predecessors_l (hZF : M.Models ZF) {X B F a y Y : M.Domain}
     (iso : Mc_iso_d X B F) (trans : M.TransitiveSet B) (edge : Rd_entry_d a y F)
     (cut : ∀ x, M.mem x Y ↔ M.mem x X ∧ M.mem x a) : ∃ f, Mc_iso_d Y y f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨f, rest⟩ := ZF.exists_restriction hZF I F Y
+  obtain_dep ⟨f, rest⟩ := ZF.exists_restriction hZF I F Y
   have sub : M.MemberSubset Y X := fun x hx => ((cut x).mp hx).1
   have base := (iso.bijection_l (ZF.modelsKP hZF)).1.1
   have fn := rest.isSetFunctionFromTo base sub
   have bound x z (h : M.PairMember I x z f) : M.mem z y := by
-    obtain ⟨hx, hxz⟩ := (rest.2 x z).mp h
+    obtain_dep ⟨hx, hxz⟩ := (rest.2 x z).mp h
     exact (iso.member x a z y hxz edge).mp ((cut x).mp hx).2
   have ff : M.IsSetFunctionFromTo I f Y y := ⟨fn.1, fn.2.1,
     fun x hx => (fn.2.2 x hx).imp fun z hz => ⟨bound x z hz.2, hz.2⟩⟩
   refine ⟨f, ⟨fn0_of_function_l (ZF.modelsKP hZF) ff, ?_, ?_⟩, ?_⟩
   · intro z hz
-    obtain ⟨x, hxz⟩ := iso.onto z (trans y (iso.function.bound_l edge).2 z hz)
+    obtain_dep ⟨x, hxz⟩ := iso.onto z (trans y (iso.function.bound_l edge).2 z hz)
     have hx := (cut x).mpr ⟨(iso.function.bound_l hxz).1, (iso.member x a z y hxz edge).mpr hz⟩
     exact ⟨x, (rest.2 x z).mpr ⟨hx, hxz⟩⟩
   · intro p q v w hp hq
@@ -113,8 +113,8 @@ set_predicate Fo_trace_d / fo_trace_m (β z α) in M :=
 
 theorem Fo_trace_d.unique_l (hZF : M.Models ZF) {β z α γ : M.Domain}
     (h : Fo_trace_d (M := M) β z α) (k : Fo_trace_d β z γ) : α = γ := by
-  obtain ⟨X, hx, ha⟩ := h
-  obtain ⟨Y, hy, hb⟩ := k
+  obtain_dep ⟨X, hx, ha⟩ := h
+  obtain_dep ⟨Y, hy, hb⟩ := k
   cases hx.unique_l hZF.1 hy
   exact ha.unique_l hZF hb
 
@@ -129,18 +129,18 @@ theorem fo_trace_function_l (hZF : M.Models ZF) {β : M.Domain} (hβ : M.IsOrdin
     ∃ B f, M.SuccessorOf B β ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) f A B ∧
       ∀ z α, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) z α f ↔ M.mem z A ∧ Fo_trace_d β z α := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨B, hb⟩ := KP.exists_successor (ZF.modelsKP hZF) β
+  obtain_dep ⟨B, hb⟩ := KP.exists_successor (ZF.modelsKP hZF) β
   let φ : BinarySchema 1 := { code := closedₛ fo_trace_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
   have read z α : φ.denote ρ z α ↔ Fo_trace_d β z α := readₛ fo_trace_sat_l hZF.1 ..
-  obtain ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := A) (target := B) (fun z _ => by
-      obtain ⟨X, cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) β z
+      obtain_dep ⟨X, cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) β z
       obtain ⟨α, type⟩ := fo_type_exists_l hZF hβ (fun x hx => ((cap x).mp hx).2)
       exact ⟨α, (read z α).mpr ⟨X, cap, type⟩⟩)
     (fun z _ α γ ha hg => ((read z α).mp ha).unique_l hZF ((read z γ).mp hg))
     (fun z α _ ha => by
-      obtain ⟨X, cap, type⟩ := (read z α).mp ha
+      obtain_dep ⟨X, cap, type⟩ := (read z α).mp ha
       rcases type.bound_l hZF hβ (fun x hx => ((cap x).mp hx).2) with eq | lt
       · exact (hb α).mpr (.inr (eq ▸ fun _ => Iff.rfl))
       · exact (hb α).mpr (.inl lt))

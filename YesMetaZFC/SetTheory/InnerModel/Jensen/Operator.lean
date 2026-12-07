@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def rd_unary_s (k : Rd_sym) : S1_binary 0 := S1_binary.of_delta0 {
+noncomputable def rd_unary_s (k : Rd_sym) : S1_binary 0 := S1_binary.of_delta0 {
   code := closedₛ rd_graph_m k (.bound 1) (.bound 1) (.bound 1) .newest
   delta0 := deltaₛ rd_graph_delta_l .. }
 
@@ -21,10 +21,10 @@ theorem rd_unary_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 0) (x y : M.
   rw [rd_unary_s, S1_binary.of_delta0_sat_l]
   exact readₛ rd_graph_sat_l hKP _ _ _ _ _ _
 
-def jh_adjoin_s : S1_binary 0 := S1_binary.of_delta0 {
+noncomputable def jh_adjoin_s : S1_binary 0 := S1_binary.of_delta0 {
   code := closedₛ KP.succ0_m .newest (.bound 1), delta0 := deltaₛ KP.succ0_delta_l .. }
-def jh_step_s : S1_binary 0 := jh_adjoin_s.comp rd_closure_s
-def Jh_step_d (X Y : M.Domain) : Prop := ∃ S, M.SuccessorOf S X ∧ Rd_closure_d S Y
+noncomputable def jh_step_s : S1_binary 0 := jh_adjoin_s.comp rd_closure_s
+noncomputable def Jh_step_d (X Y : M.Domain) : Prop := ∃ S, M.SuccessorOf S X ∧ Rd_closure_d S Y
 
 theorem jh_step_sat_l (hKP : M.Models KP) (ρ : Env M 0) (X Y : M.Domain) :
     jh_step_s.schema.denote ρ X Y ↔ Jh_step_d X Y := by
@@ -42,12 +42,12 @@ theorem jh_step_exists_l (hM : M.Models KPi) (X : M.Domain) : ∃ Y, Jh_step_d X
 
 theorem jh_step_unique_l (hM : M.Models KPi) {X Y Z : M.Domain}
     (hy : Jh_step_d X Y) (hz : Jh_step_d X Z) : Y = Z := by
-  obtain ⟨S, hs, hy⟩ := hy
-  obtain ⟨T, ht, hz⟩ := hz
+  obtain_dep ⟨S, hs, hy⟩ := hy
+  obtain_dep ⟨T, ht, hz⟩ := hz
   have he := Structure.SuccessorOf.eq (KPi.models_iff_l.mp hM).1.1 hs ht; subst T
   exact rd_closure_unique_l hM hy hz
 
-def jh_op_s : S1_binary 0 := (rd_unary_s .range).comp (jh_step_s.image.comp (rd_unary_s .union))
+noncomputable def jh_op_s : S1_binary 0 := (rd_unary_s .range).comp (jh_step_s.image.comp (rd_unary_s .union))
 
 theorem jh_op_sat_l (hM : M.Models KPi) (ρ : Env M 0) (F Y : M.Domain) :
     jh_op_s.schema.denote ρ F Y ↔ ∃ R P, Rd_fun_d .range F F F R ∧
@@ -71,8 +71,8 @@ theorem jh_op_total_l (hM : M.Models KPi) (ρ : Env M 0) (F : M.Domain) :
 
 theorem jh_op_unique_l (hM : M.Models KPi) (ρ : Env M 0) (F Y Z : M.Domain)
     (hy : jh_op_s.schema.denote ρ F Y) (hz : jh_op_s.schema.denote ρ F Z) : Y = Z := by
-  obtain ⟨R, P, hr, hp, hy⟩ := (jh_op_sat_l hM ρ F Y).mp hy
-  obtain ⟨R', P', hr', hp', hz⟩ := (jh_op_sat_l hM ρ F Z).mp hz
+  obtain_dep ⟨R, P, hr, hp, hy⟩ := (jh_op_sat_l hM ρ F Y).mp hy
+  obtain_dep ⟨R', P', hr', hp', hz⟩ := (jh_op_sat_l hM ρ F Z).mp hz
   have he := rd_fun_unique_l (KPi.models_iff_l.mp hM).1.1 hr hr'; subst R'
   have he := (KPi.models_iff_l.mp hM).1.1.eq_of_same_members P P' (fun t => (hp t).trans (hp' t).symm); subst P'
   exact rd_fun_unique_l (KPi.models_iff_l.mp hM).1.1 hy hz

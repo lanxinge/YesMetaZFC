@@ -11,11 +11,11 @@ open Logic Logic.FirstOrder SetTheory
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-abbrev sc_sat {b f} (φ : Formula ℒ b f) (a : V.{u}) (ρ : Env.{u} b f) : Prop :=
+noncomputable abbrev sc_sat {b f} (φ : Formula ℒ b f) (a : V.{u}) (ρ : Env.{u} b f) : Prop :=
   sat (gl_form φ) (ρ.pushFree a)
 
 /-- 两个布尔值分别判定是否允许扩大、缩小范围；只读取原公式语法。 -/
-def sc_test {b f} : Formula ℒ b f → Bool × Bool
+noncomputable def sc_test {b f} : Formula ℒ b f → Bool × Bool
   | .falsum | .truth | .equal _ _ | .rel _ _ => (true, true)
   | .neg p => ((sc_test p).2, (sc_test p).1)
   | .conj p q | .disj p q => ((sc_test p).1 && (sc_test q).1, (sc_test p).2 && (sc_test q).2)
@@ -135,7 +135,7 @@ theorem sc_mp_down {b f} (φ ψ : Formula ℒ b f) (a c : V.{u}) (ρ : Env.{u} b
   q ((sc_sound φ a c h ρ).2 k p)
 
 /-- 保留旧范围并容纳它的全部子集；不要求旧范围本身具有传递性。 -/
-def sc_next (a : V.{u}) : V.{u} := V.union (V.pair a (V.power a))
+noncomputable def sc_next (a : V.{u}) : V.{u} := V.union (V.pair a (V.power a))
 
 theorem sc_bounds (a : V.{u}) : V.sub a (sc_next a) ∧ V.sub (V.power a) (sc_next a) :=
   ⟨fun _x hx => (V.union_mem _ _).mpr (nn_in ⟨a,

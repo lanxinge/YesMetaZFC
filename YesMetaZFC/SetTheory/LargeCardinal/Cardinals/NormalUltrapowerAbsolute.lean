@@ -10,10 +10,10 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω κ U V P : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-local notation "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
+local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
 variable (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
   (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ V)
@@ -25,19 +25,19 @@ include hω hωκ hκ hn complete normal rank power copy target
 
 theorem nu_power_forward_l {A : M.Domain} (hA : M.mem A P) :
     ∃ q, (N).mem q Q ∧ Nu_copy_d hZFC hU A q := by
-  obtain ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
+  obtain_dep ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
   refine ⟨q, (target q).mpr (fun v hv => ?_), hc⟩
-  obtain ⟨x, hx, image⟩ := (hc v).mp hv
+  obtain_dep ⟨x, hx, image⟩ := (hc v).mp hv
   exact (copy v).mpr ⟨x, ((power A).mp hA) x hx, image⟩
 
 omit hω hωκ hκ hn complete normal rank in
 theorem nu_power_backward_l {q : (N).Domain} (hq : (N).mem q Q) :
     ∃ A, M.mem A P ∧ Nu_copy_d hZFC hU A q := by
-  obtain ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
+  obtain_dep ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
   refine ⟨A, (power A).mpr sub, fun v => ?_⟩
   constructor
   · intro hv
-    obtain ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
+    obtain_dep ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
     exact ⟨x, (read x v hx image).mp hv, image⟩
   · rintro ⟨x, hx, image⟩
     exact (read x v (sub x hx) image).mpr hx
@@ -68,18 +68,18 @@ theorem nu_power_pure_truth_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
-      obtain ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
+      obtain_dep ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
       exact ⟨⟨q, hq⟩, (ih hφ (ρ.push x) (η.push ⟨q, hq⟩) (Fin.cases xq images)).mp hx⟩
     · rintro ⟨q, hq⟩
-      obtain ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
+      obtain_dep ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
       exact ⟨⟨x, hx⟩, (ih hφ (ρ.push ⟨x, hx⟩) (η.push q) (Fin.cases xq images)).mpr hq⟩
   case forallE φ ih =>
     constructor
     · intro all q
-      obtain ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
+      obtain_dep ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
       exact (ih hφ (ρ.push ⟨x, hx⟩) (η.push q) (Fin.cases xq images)).mp (all ⟨x, hx⟩)
     · intro all x
-      obtain ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
+      obtain_dep ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
       exact (ih hφ (ρ.push x) (η.push ⟨q, hq⟩) (Fin.cases xq images)).mpr (all ⟨q, hq⟩)
 
 theorem nu_power_truth_l {n : Nat} (φ : Formula 1 n) (hφ : φ.FreeClosed)
@@ -96,10 +96,10 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω κ U V : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-local notation "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
+local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
 
 /-- 同一副本关系的 Δ₀ 真值直接在两个完整模型中对应，无需切片模型公理。 -/
 theorem nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
@@ -109,7 +109,7 @@ theorem nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal
     (bounds : ∀ i, M.MemberSubset (ρ.bound i) V)
     (images : ∀ i, Nu_copy_d hZFC hU (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨B, copy, _⟩ := nu_rank_transitive_copy_l hZFC hU hω hωκ hκ hn complete normal rank
+  obtain_dep ⟨B, copy, _⟩ := nu_rank_transitive_copy_l hZFC hU hω hωκ hκ hn complete normal rank
   let A : Structure := {
     Domain := {p : M.Domain × (N).Domain // M.MemberSubset p.1 V ∧ Nu_copy_d hZFC hU p.1 p.2}
     nonempty := ⟨⟨(V, B), (fun _ h => h), copy⟩⟩
@@ -128,7 +128,7 @@ theorem nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal
     constructor
     · intro hx
       have hxV := a.property.1 x hx
-      obtain ⟨q, image⟩ := nu_image_total_l I hU.1 Z x
+      obtain_dep ⟨q, image⟩ := nu_image_total_l I hU.1 Z x
       have c : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hxV image
       exact ⟨⟨(x, q), (v_transitive_l I rank) x hxV, c⟩, hx, rfl⟩
     · rintro ⟨b, h, eq⟩
@@ -136,7 +136,7 @@ theorem nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal
   have gp a q : (N).mem q (g a) ↔ ∃ b : A.Domain, A.mem b a ∧ g b = q := by
     constructor
     · intro h
-      obtain ⟨x, hx, image⟩ := (a.property.2 q).mp h
+      obtain_dep ⟨x, hx, image⟩ := (a.property.2 q).mp h
       have hxV := a.property.1 x hx
       have c : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hxV image
       exact ⟨⟨(x, q), (v_transitive_l I rank) x hxV, c⟩, hx, rfl⟩

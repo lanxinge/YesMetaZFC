@@ -11,8 +11,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C W D₀ a₀ f₀ H B D Q Γ e : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
@@ -28,15 +28,15 @@ theorem Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C W D
       (∀ E, Rd_entry_d E H W ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x E k) ∧
       (∀ x y E P, Rd_entry_d x E k → Rd_entry_d y P k → (M.mem x y ↔ Rd_entry_d E P W)) ∧
       ∀ x E, Rd_entry_d x E k → ∀ P, Rd_entry_d P E W ↔ ∃ y, M.mem y x ∧ Rd_entry_d y P k := by
-  obtain ⟨J₀, P, G, U, V, pool, indices, _, _, _, _, range, membership, _, edges, map, exact⟩ := owned
+  obtain_dep ⟨J₀, P, G, U, V, pool, indices, _, _, _, _, range, membership, _, edges, map, exact⟩ := owned
   have eq := hZF.1.eq_of_same_members J₀ J (fun a => (indices a).trans (system.indices a).symm)
   subst J₀
-  obtain ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
+  obtain_dep ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
     ff constant fv range membership edges
-  obtain ⟨b, i, mx, hi, constants, ext⟩ := ep_constant_l hZF source family system limit model
+  obtain_dep ⟨b, i, mx, hi, constants, ext⟩ := ep_constant_l hZF source family system limit model
     (system.toEp_graph_d.elementary_l hZF source family coherent)
-  obtain ⟨H', hH', hBH⟩ := hi.1.1.2.2 B hB
-  obtain ⟨u, a', B', f', D', _, sf, fc, hfB, pair, huH⟩ := constants B H' hBH
+  obtain_dep ⟨H', hH', hBH⟩ := hi.1.1.2.2 B hB
+  obtain_dep ⟨u, a', B', f', D', _, sf, fc, hfB, pair, huH⟩ := constants B H' hBH
   have eq := ep_repr_constant_l hZF source family system limit (sf.function_l source.transitive) ff
     fc constant ⟨u, B', pair, hfB, huH⟩ fv
   subst H'
@@ -54,19 +54,19 @@ theorem Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C W D
       (same : ∀ z, M.mem z Γ → (M.mem z x ↔ M.mem z y)) : x = y :=
     hZF.1.eq_of_same_members x y (fun z => ⟨fun hz => (same z (map.transitive x hx z hz)).mp hz,
       fun hz => (same z (map.transitive y hy z hz)).mpr hz⟩)
-  obtain ⟨k, fk, spec, member, predecessor⟩ := rr_span_realize_l hZF M.mem map.function map.onto leftExt exact
+  obtain_dep ⟨k, fk, spec, member, predecessor⟩ := rr_span_realize_l hZF M.mem map.function map.onto leftExt exact
     (fun u x hux y hy => map.onto y (map.transitive x (map.function.bound_l hux).2 y hy))
     vf ext reads (fun u E huE P hPE =>
     (covers P).mpr (down E P ((covers E).mp ⟨u, (vf.bound_l huE).1, huE⟩) hPE))
-  refine ⟨b, i, mx, hi, hBH, k, fk, fun x E => (spec x E).trans ?_, fun E => ?_, member, predecessor⟩
+  refine_pack ⟨b, i, mx, hi, hBH, k, fk, fun x E => (spec x E).trans ?_, fun E => ?_, member, predecessor⟩
   · exact exists_congr fun u => and_congr_right fun hu => and_congr_right fun _ =>
       (values u E).trans ⟨And.right, fun value => ⟨hu, value⟩⟩
   · refine (covers E).symm.trans ⟨?_, ?_⟩
     · rintro ⟨u, hu, huE⟩
-      obtain ⟨x, hx, hux⟩ := map.function.2.1 u hu
+      obtain_dep ⟨x, hx, hux⟩ := map.function.2.1 u hu
       exact ⟨x, hx, (spec x E).mpr ⟨u, hu, hux, huE⟩⟩
     · rintro ⟨x, _, hxE⟩
-      obtain ⟨u, hu, _, huE⟩ := (spec x E).mp hxE
+      obtain_dep ⟨u, hu, _, huE⟩ := (spec x E).mp hxE
       exact ⟨u, hu, huE⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

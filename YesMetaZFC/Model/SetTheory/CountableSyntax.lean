@@ -11,18 +11,19 @@ namespace YesMetaZFC.SetTheory
 open Logic Logic.FirstOrder Automation.SyntaxNatCoding FirstOrder.Completeness.Henkin
 universe u
 
-def pure_symbols_l : SymbolCoding ℒ where
+noncomputable def pure_symbols_l : SymbolCoding ℒ where
   sort := ⟨fun _ => 0, fun a b _ => by cases a; cases b; rfl⟩
   function := ⟨(fun a => nomatch a), (fun a => nomatch a)⟩
   relation := ⟨fun _ => 0, fun a b _ => by cases a; cases b; rfl⟩
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Query_code_l where
   bound : SortContext ℒ
   free : SortContext ℒ
   formula : Formula ℒ bound free
   parameter : Nat
 
-def query_coding_l : NatCoding Query_code_l where
+noncomputable def query_coding_l : NatCoding Query_code_l where
   encode q := NatPairing.pair ((NatCoding.list pure_symbols_l.sort).encode q.bound)
     (NatPairing.pair ((NatCoding.list pure_symbols_l.sort).encode q.free)
       (NatPairing.pair (formula_encode pure_symbols_l q.formula) q.parameter))

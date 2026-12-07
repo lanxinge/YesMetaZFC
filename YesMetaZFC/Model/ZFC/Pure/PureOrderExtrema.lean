@@ -12,33 +12,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 2000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev Obj (ℳ : Structure.{0, 0, 0, x} S) := ℳ.Carrier s
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev Obj (ℳ : Structure.{0, 0, 0, x} S) := ℳ.Carrier s
 
-def Mem (ℳ : Structure.{0, 0, 0, x} S) (left right : Obj ℳ) : Prop :=
+noncomputable def Mem (ℳ : Structure.{0, 0, 0, x} S) (left right : Obj ℳ) : Prop :=
   ℳ.relInterp .membership (.cons left (.cons right .nil))
-def Edge (ℳ : Structure.{0, 0, 0, x} S) (relation left right : Obj ℳ) : Prop :=
+noncomputable def Edge (ℳ : Structure.{0, 0, 0, x} S) (relation left right : Obj ℳ) : Prop :=
   Mem ℳ (ℳ.funcInterp .orderedPair (.cons left (.cons right .nil))) relation
 
-def Asymmetric (ℳ : Structure.{0, 0, 0, x} S) (relation subset : Obj ℳ) : Prop :=
+noncomputable def Asymmetric (ℳ : Structure.{0, 0, 0, x} S) (relation subset : Obj ℳ) : Prop :=
   ∀ left right, Mem ℳ left subset → Mem ℳ right subset → Edge ℳ relation left right → ¬ Edge ℳ relation right left
 
 inductive Direction where
   | minimum | maximum
 
-def Extreme (ℳ : Structure.{0, 0, 0, x} S) (direction : Direction) (relation subset output : Obj ℳ) : Prop :=
+noncomputable def Extreme (ℳ : Structure.{0, 0, 0, x} S) (direction : Direction) (relation subset output : Obj ℳ) : Prop :=
   Mem ℳ output subset ∧ ∀ element, Mem ℳ element subset → output ≠ element →
     match direction with
     | .minimum => Edge ℳ relation output element
     | .maximum => Edge ℳ relation element output
 
-def specification (direction : Direction) : Formula S [] [s, s, s] :=
+noncomputable def specification (direction : Direction) : Formula S [] [s, s, s] :=
   match direction with
   | .minimum => Nonlogical.BasicSetTheory.minimum_spec (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
   | .maximum => Nonlogical.BasicSetTheory.maximum_spec (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
 
-def asymmetricCondition : Formula S [] [s, s, s] :=
+noncomputable def asymmetricCondition : Formula S [] [s, s, s] :=
   .forallE s <| .forallE s <|
     .imp (Nonlogical.BasicSetTheory.membership_formula (.bvar (.there .here)) (.fvar (.there (.there .here)))) <|
     .imp (Nonlogical.BasicSetTheory.membership_formula (.bvar .here) (.fvar (.there (.there .here)))) <|
@@ -64,7 +64,7 @@ theorem specification_correct (ℳ : Structure.{0, 0, 0, x} S) (direction : Dire
     · intro h element
       exact ⟨h.1, h.2 element⟩
 
-def body (direction : Direction) : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def body (direction : Direction) : Formula ℒ [] [setSort, setSort, setSort] :=
   openFormula PureRoundOneRelations.interpretation (.conj asymmetricCondition (specification direction))
 
 theorem body_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
@@ -88,14 +88,14 @@ theorem extreme_unique (ℳ : Structure.{0, 0, 0, x} S) (direction : Direction) 
     | minimum => exact hAsymmetric left right hLeft.1 hRight.1 (hLeft.2 right hRight.1 hEq) (hRight.2 left hLeft.1 (Ne.symm hEq))
     | maximum => exact hAsymmetric right left hRight.1 hLeft.1 (hLeft.2 right hRight.1 hEq) (hRight.2 left hLeft.1 (Ne.symm hEq))
 
-def extremeGraph (direction : Direction) : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def extremeGraph (direction : Direction) : Formula ℒ [] [setSort, setSort, setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula (body direction) PureRelationFunctions.emptyFallback
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | minimum : Primitive .minimum
   | maximum : Primitive .maximum
 
-def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .minimum => extremeGraph .minimum
@@ -129,7 +129,7 @@ theorem agrees {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theo
     (output : Carrier ℳ) :
     (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
-  obtain ⟨witness, hWitness⟩ := hExists
+  obtain_dep ⟨witness, hWitness⟩ := hExists
   apply (PureRelationFunctions.totalized_agrees (body direction) (.cons relation (.cons subset .nil))
     ⟨witness, (body_correct hℳ direction witness relation subset).mpr ⟨hAsymmetric, hWitness⟩⟩ output).trans
   exact (body_correct hℳ direction output relation subset).trans ⟨And.right, fun h => ⟨hAsymmetric, h⟩⟩

@@ -26,12 +26,12 @@ theorem union_bound_l (hZFC : M.Models ZFC) {κ A U W : M.Domain}
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have hφ T j : φ.denote ρ T j ↔ M.IsSetInjectionFromTo I j T κ :=
     readₛ Formula.satisfies_isInjectionFromTo_iff I hZF.1 ((ρ.push T).push j) .newest (.bound 1) (.bound 2)
-  obtain ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := K) (by
+  obtain_dep ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := K) (by
     intro T hT
     obtain ⟨j, hj⟩ := hc T hT
     refine ⟨j, (hK j).mpr ?_, (hφ T j).mpr hj⟩
     intro q hq
-    obtain ⟨x, n, hcode⟩ := hj.1.1.1 q hq
+    obtain_dep ⟨x, n, hcode⟩ := hj.1.1.1 q hq
     have hxn : M.PairMember I x n j := ⟨q, hcode, hq⟩
     exact (hP q).mpr ⟨x, (hU x).mpr ⟨T, hT, hj.1.input_mem_of_pairMember hxn⟩,
       n, hj.1.output_mem_of_pairMember hxn, hcode⟩)
@@ -47,18 +47,18 @@ theorem union_bound_l (hZFC : M.Models ZFC) {κ A U W : M.Domain}
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain ⟨H, hH, hh⟩ := uniformize_formula_l I hZFC ψ δ (X := U) (Y := W) (by
+  obtain_dep ⟨H, hH, hh⟩ := uniformize_formula_l I hZFC ψ δ (X := U) (Y := W) (by
     intro x hx
-    obtain ⟨T, hT, hxT⟩ := (hU x).mp hx
-    obtain ⟨n, hn, hnT⟩ := hf.1.2.2 T hT
-    obtain ⟨j, _, hTj⟩ := hG.2.2 T hT
-    obtain ⟨k, hk, hxk⟩ := (hg hTj).1.2.2 x hxT
+    obtain_dep ⟨T, hT, hxT⟩ := (hU x).mp hx
+    obtain_dep ⟨n, hn, hnT⟩ := hf.1.2.2 T hT
+    obtain_dep ⟨j, _, hTj⟩ := hG.2.2 T hT
+    obtain_dep ⟨k, hk, hxk⟩ := (hg hTj).1.2.2 x hxT
     obtain ⟨q, hq⟩ := I.total n k
     exact ⟨q, (hW q).mpr ⟨n, hn, k, hk, hq⟩, (hψ x q).mpr ⟨n, k, T, j, hq, hnT, hTj, hxk⟩⟩)
   have hinj : M.IsSetInjectionFromTo I H U W := by
     refine ⟨hH, fun x y q hx hy => ?_⟩
-    obtain ⟨n, k, T, j, hq, hnT, hTj, hxj⟩ := (hψ x q).mp (hh x q hx)
-    obtain ⟨m, l, V, e, hq', hmV, hVe, hye⟩ := (hψ y q).mp (hh y q hy)
+    obtain_dep ⟨n, k, T, j, hq, hnT, hTj, hxj⟩ := (hψ x q).mp (hh x q hx)
+    obtain_dep ⟨m, l, V, e, hq', hmV, hVe, hye⟩ := (hψ y q).mp (hh y q hy)
     obtain ⟨rfl, rfl⟩ := I.injective hq hq'
     have he := hf.2 T V n hnT hmV
     subst V
@@ -95,10 +95,10 @@ theorem cover_bound_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env 
       M.CardinalLessOrEqual I D κ)
     (ht : ∀ x, M.mem x X → ∃ i, M.mem i J ∧ φ.denote ρ i x) : M.CardinalLessOrEqual I X W := by
   let hZF := models_zf_l hZFC
-  obtain ⟨P, _, f, hf, he⟩ := ZF.fiber_function_l I hZF φ ρ J X
+  obtain_dep ⟨P, _, f, hf, he⟩ := ZF.fiber_function_l I hZF φ ρ J X
   obtain ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
   have hfun : M.IsSetFunctionFromTo I f J A := ⟨hf.1, hf.2.1, fun i hi => by
-    obtain ⟨D, _, hiD⟩ := hf.2.2 i hi
+    obtain_dep ⟨D, _, hiD⟩ := hf.2.2 i hi
     exact ⟨D, (hA D).mpr ⟨i, hiD⟩, hiD⟩⟩
   obtain ⟨g, hg⟩ := surjection_bound_l I hZFC hfun (fun D hD => by
     obtain ⟨i, hiD⟩ := (hA D).mp hD
@@ -110,8 +110,8 @@ theorem cover_bound_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env 
   · intro x
     constructor
     · intro hx
-      obtain ⟨i, hi, hix⟩ := ht x hx
-      obtain ⟨D, _, hiD⟩ := hf.2.2 i hi
+      obtain_dep ⟨i, hi, hix⟩ := ht x hx
+      obtain_dep ⟨D, _, hiD⟩ := hf.2.2 i hi
       exact ⟨D, (hA D).mpr ⟨i, hiD⟩, (hs hiD x).mpr ⟨hx, hix⟩⟩
     · rintro ⟨D, hD, hx⟩
       obtain ⟨i, hiD⟩ := (hA D).mp hD

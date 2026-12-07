@@ -36,9 +36,9 @@ theorem inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {
     apply source_of_generics_l α .falsum hα (by simp [Definitional.Formula.FreeClosed])
       (.bound 9) (.bound 8) (.bound 7) (.bound 0) rfl rfl rfl rfl
       (fun N hN η L hr U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((spec M hZF.1 ρ).mpr ⟨h, hb, hp, hc⟩)
-    obtain ⟨hf, hbN, hpb, x, y, v, _, _, _, hyv, hy, hv⟩ := (spec N hN.1 η).mp hr
+    obtain_dep ⟨hf, hbN, hpb, x, y, v, _, _, _, hyv, hy, hv⟩ := (spec N hN.1 η).mp hr
     have hbU : U (η.bound 6) := hU.upward (η.bound 0) (η.bound 6) hpU hbN hpb.2.2
-    obtain ⟨e, he, hm, hi⟩ := check_map_l L hN hU hbU
+    obtain_dep ⟨e, he, hm, hi⟩ := check_map_l L hN hU hbU
     obtain ⟨T, ht⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.1
     obtain ⟨W, hw⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.1
     obtain ⟨F, hF⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.2.1
@@ -81,7 +81,7 @@ theorem inj_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f
     rfl
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact ⟨inj_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl, ⟨rfl, rfl⟩,
+    exact_pack ⟨inj_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl, ⟨rfl, rfl⟩,
       check_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
       check_m_freeClosed _ _ _ rfl rfl rfl, mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
   have hβ : β.FreeClosed := by
@@ -91,18 +91,18 @@ theorem inj_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f
   apply (out M hZF.1 ρ).mp
   apply source_of_generics_l α β hα hβ (.bound 10) (.bound 9) (.bound 8) (.bound 2) rfl rfl rfl rfl
     (fun N hN η L hr U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((raw M hZF.1 ρ).mpr ⟨h, hb, hX, hp, hx, hs⟩)
-  obtain ⟨hf, hbN, hX, hpb, hx, hs⟩ := (raw N hN.1 η).mp hr
+  obtain_dep ⟨hf, hbN, hX, hpb, hx, hs⟩ := (raw N hN.1 η).mp hr
   have hbU := hU.upward (η.bound 2) (η.bound 7) hpU hbN hpb.2.2
-  obtain ⟨e, he, hm, _⟩ := check_map_l L hN hU hbU
+  obtain_dep ⟨e, he, hm, _⟩ := check_map_l L hN hU hbU
   obtain ⟨T, ht⟩ := name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.1
   obtain ⟨F, hF⟩ := name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.2.2.1
   have hInj := inj_name_val_l L hN hU hf hbU ht (he _ _ hX) hF
   have hxT := (qval_mem_forcing_l L hN hU (he _ _ hx) ht).mp ⟨_, hpU, hs⟩
-  obtain ⟨v, hv, hxv⟩ := hInj.1.2.2 _ hxT
-  obtain ⟨y, hy, hye⟩ := (hm _ v).mp hv
+  obtain_dep ⟨v, hv, hxv⟩ := hInj.1.2.2 _ hxT
+  obtain_dep ⟨y, hy, hye⟩ := (hm _ v).mp hv
   subst v
-  obtain ⟨q, hq, hqy⟩ := (value_truth_l L hN hU hbU e hm he hF (η.bound 1) y).mpr hxv
-  obtain ⟨r, hr, hrq, hrb⟩ := hU.directed q (η.bound 7) hq hbU
+  obtain_dep ⟨q, hq, hqy⟩ := (value_truth_l L hN hU hbU e hm he hF (η.bound 1) y).mpr hxv
+  obtain_dep ⟨r, hr, hrq, hrb⟩ := hU.directed q (η.bound 7) hq hbU
   have hrpos := hU.proper r hr
   exact (out N hN.1 η).mpr ⟨y, hy, r, ⟨hrpos.1, hrpos.2, hrb⟩,
     value_lower_l L _ _ _ _ q r (hU.proper q hq).1 ⟨hrpos.1, hrpos.2, hrq⟩ hqy⟩
@@ -131,8 +131,8 @@ theorem ccc_name_cover_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω b 
     exact ccc_fiber_l O hZFC hc hb hn (inj_name_no_collision_l O hZF hb h)
       (fun x => (hD x).trans (and_congr_right fun _ => hφ n x))
   · intro x hx
-    obtain ⟨p, s, hp, hs, ht⟩ := hy x hx
-    obtain ⟨n, hn, hv⟩ := inj_name_value_l O hZF hb h hw hp hs ht
+    obtain_dep ⟨p, s, hp, hs, ht⟩ := hy x hx
+    obtain_dep ⟨n, hn, hv⟩ := inj_name_value_l O hZF hb h hw hp hs ht
     exact ⟨n, hn, (hφ n x).mpr hv⟩
 
 end YesMetaZFC.Model.Forcing.Internal

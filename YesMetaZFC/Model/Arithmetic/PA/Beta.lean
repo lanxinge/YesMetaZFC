@@ -12,9 +12,9 @@ universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-def modulus_l (c i : num_l ℳ) : num_l ℳ := succ_l (mul_l (succ_l i) c)
+noncomputable def modulus_l (c i : num_l ℳ) : num_l ℳ := succ_l (mul_l (succ_l i) c)
 
-def graph_l (b c i a : num_l ℳ) : Prop := ∃ q, Division.graph_l b (modulus_l c i) q a
+noncomputable def graph_l (b c i a : num_l ℳ) : Prop := ∃ q, Division.graph_l b (modulus_l c i) q a
 
 theorem modulus_eval_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     (c i : Term signature_m Γ Δ .num) :
@@ -42,7 +42,7 @@ theorem bound_m {b c i a : num_l ℳ} (h : graph_l b c i a) : lt_l a (modulus_l 
 
 theorem total_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) (b c i : num_l ℳ) :
     ∃ a, graph_l b c i a := by
-  obtain ⟨q, a, h⟩ := Division.exists_m hPA b (modulus_l c i)
+  obtain_dep ⟨q, a, h⟩ := Division.exists_m hPA b (modulus_l c i)
     (Q.nonzero_m (q_models_m hPA) _)
   exact ⟨a, q, h⟩
 

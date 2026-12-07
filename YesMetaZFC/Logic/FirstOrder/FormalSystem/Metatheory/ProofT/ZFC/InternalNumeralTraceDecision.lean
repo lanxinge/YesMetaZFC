@@ -17,12 +17,12 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def traceInput : SetOpenTerm [.set,.set,.set] := .fvar .here
-def traceCandidate : SetOpenTerm [.set,.set,.set] := .fvar (.there .here)
-def traceOutput : SetOpenTerm [.set,.set,.set] := .fvar (.there (.there .here))
-def traceKnown : SetOpenFormula [.set,.set,.set] := template traceInput traceOutput
-def traceRejected : SetOpenFormula [.set,.set,.set] := .neg (template traceInput traceCandidate)
-def traceDifferent : SetOpenFormula [.set,.set,.set] := .neg (traceCandidate ≐ₘ traceOutput)
+noncomputable def traceInput : SetOpenTerm [.set,.set,.set] := .fvar .here
+noncomputable def traceCandidate : SetOpenTerm [.set,.set,.set] := .fvar (.there .here)
+noncomputable def traceOutput : SetOpenTerm [.set,.set,.set] := .fvar (.there (.there .here))
+noncomputable def traceKnown : SetOpenFormula [.set,.set,.set] := template traceInput traceOutput
+noncomputable def traceRejected : SetOpenFormula [.set,.set,.set] := .neg (template traceInput traceCandidate)
+noncomputable def traceDifferent : SetOpenFormula [.set,.set,.set] := .neg (traceCandidate ≐ₘ traceOutput)
 
 theorem numeral_trace_reject_derives : Derives intrinsic_zfc_theory []
     (.imp (traceInput ∈ₘ ωₘ) (.imp (traceCandidate ∈ₘ ωₘ) (.imp (traceOutput ∈ₘ ωₘ)
@@ -45,8 +45,8 @@ theorem numeral_trace_negative (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 input first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 output second)
     (hg : ¬ PureSourceNumeralSyntax.Graph 𝒩 input output) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) (.neg template.body)) := by
-  obtain ⟨actual, ha, hActual⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-  obtain ⟨third, ht, hThird⟩ := PureSourceNumeralSyntax.total h𝒩 ha
+  obtain_dep ⟨actual, ha, hActual⟩ := PureSourceNumeralSyntax.total h𝒩 hi
+  obtain_dep ⟨third, ht, hThird⟩ := PureSourceNumeralSyntax.total h𝒩 ha
   have hne : output ≠ actual := fun he => hg (he.symm ▸ hActual)
   let values := ObjectCodeInstantiation.prepend first (ObjectCodeInstantiation.prepend second (fun _ => third))
   have hv : NumeralValues 𝒩 values := numeralValues_prepend
@@ -75,8 +75,8 @@ theorem numeral_trace_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input output : SetOpenTerm free} (hi : TermEvaluates env values input) (ho : TermEvaluates env values output) :
     FormulaReflects env values (ObjectNumeralSyntax.condition input output) := by
-  obtain ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
-  obtain ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 ho.1
+  obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
+  obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 ho.1
   have transfer := predicate_transport h𝒩 env values hv false template
   rw [← ObjectNumeralTraceReflection.template_apply]
   constructor

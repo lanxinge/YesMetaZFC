@@ -21,7 +21,7 @@ universe u v w x
 namespace Env
 
 /-- 两个环境在完整 bound 上下文上逐点一致。 -/
-def SameBoundStack {σ : Signature.{u, v, w}}
+noncomputable def SameBoundStack {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : Env M bound free) : Prop :=
@@ -74,7 +74,7 @@ end SameBoundStack
 两个环境在给定自由变量支持上一致。
 bound 赋值整体一致；free 赋值只比较支持中的上下文位置。
 -/
-def AgreesOn {σ : Signature.{u, v, w}}
+noncomputable def AgreesOn {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (support : FreeSupport σ free)
@@ -257,7 +257,7 @@ structure Supported {σ : Signature.{u, v, w}}
 namespace Supported
 
 /-- 有限环境族中的支持两两不交。 -/
-def PairwiseDisjoint {σ : Signature.{u, v, w}}
+noncomputable def PairwiseDisjoint {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} :
     List (Supported M bound free) → Prop
@@ -268,7 +268,7 @@ def PairwiseDisjoint {σ : Signature.{u, v, w}}
       PairwiseDisjoint rest
 
 /-- 有限环境族与基环境共享完整 bound 赋值。 -/
-def AllSameBoundStack {σ : Signature.{u, v, w}}
+noncomputable def AllSameBoundStack {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (base : Env M bound free)
@@ -278,7 +278,7 @@ def AllSameBoundStack {σ : Signature.{u, v, w}}
 end Supported
 
 /-- 在给定支持上用 source 覆盖 base 的 free 赋值。 -/
-def overlay {σ : Signature.{u, v, w}}
+noncomputable def overlay {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (support : FreeSupport σ free)
@@ -330,7 +330,7 @@ theorem overlay_agreesOn_base_of_disjoint {σ : Signature.{u, v, w}}
         exact False.elim (hNotMem hValue)
 
 /-- 按列表顺序合并有限支持环境；较早条目的支持优先。 -/
-def merge {σ : Signature.{u, v, w}}
+noncomputable def merge {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (base : Env M bound free) :

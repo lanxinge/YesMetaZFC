@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal LargeCardinal Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿准备档案的原回嵌反射，使用小壳的同一个泛型滤子求值。 -/
 theorem co_preparation_precip_collapse_l {ω η χ K H c d S R f : M.Domain} (hw : M.IsOmega ω)

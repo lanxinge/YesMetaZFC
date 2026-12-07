@@ -17,18 +17,18 @@ theorem td_round_real_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.sat
   let I := kp_pair_l hKP
   have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain ⟨hw,empty,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,node,tree,_⟩ := seed
+  obtain_dep ⟨hw,empty,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,node,tree,_⟩ := seed
   have hw := (Formula.satisfies_isOmega_iff ..).mp hw
   have empty := (Formula.satisfies_isEmpty_iff ..).mp empty
   have node := (tg_node_sat_l I hKP.1 ..).mp node
   have tree := (td_tree_sat_l I hKP.1 ..).mp tree
-  obtain ⟨fs,_,_,q,hq,join⟩ := node
-  obtain ⟨n,hn,graph,triples⟩ := tree.nodes q hq
+  obtain_dep ⟨fs,_,_,q,hq,join⟩ := node
+  obtain_dep ⟨n,hn,graph,triples⟩ := tree.nodes q hq
   have eq : n = ρ.bound 25 := graph.2.eq hKP.1 join.1.2
   have bound i x (ix : M.PairMember I i x (ρ.bound 44)) : M.mem x (ρ.bound 50) := by
-    obtain ⟨x',a,b,t,p,ix',_,_,_,pair,ip⟩ := join.2 i ((fs.2 i).mpr ⟨x,ix⟩)
+    obtain_dep ⟨x',a,b,t,p,ix',_,_,_,pair,ip⟩ := join.2 i ((fs.2 i).mpr ⟨x,ix⟩)
     have ex := fs.1.2 i x' x ix' ix
-    obtain ⟨y,_,_,t',hy,pair',_⟩ := triples i p ip
+    obtain_dep ⟨y,_,_,t',hy,pair',_⟩ := triples i p ip
     have ey := (I.injective pair' pair).1
     exact ex ▸ ey ▸ hy
   exact ⟨hw,empty,eq ▸ hn,fn0_of_function_l hKP ⟨fs.1,fs.2,
@@ -38,23 +38,23 @@ theorem td_round_real_mem_l (hZF : M.Models ZF) (ρ : Env M 62) (round : Formula
     {κ V : M.Domain} (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) κ V) (limit : M.IsLimitOrdinal κ)
     (hw : M.mem (ρ.bound 19) V) (hA : M.mem (ρ.bound 50) V) : M.mem (ρ.bound 44) V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨_,_,hk,fn⟩ := td_round_real_l (ZF.modelsKP hZF) ρ round
-  obtain ⟨P,product⟩ := ZF.exists_cartesianProduct hZF I (ρ.bound 25) (ρ.bound 50)
+  obtain_dep ⟨_,_,hk,fn⟩ := td_round_real_l (ZF.modelsKP hZF) ρ round
+  obtain_dep ⟨P,product⟩ := ZF.exists_cartesianProduct hZF I (ρ.bound 25) (ρ.bound 50)
   have hp := ZF.v_product_mem_l I hZF rank limit ((v_transitive_l I rank) _ hw _ hk) hA product
   apply v_subset_mem_l I rank hp
   intro p hp
-  obtain ⟨i,x,pair⟩ := (fn0_function_l (ZF.modelsKP hZF) fn).1.1 p hp
+  obtain_dep ⟨i,x,pair⟩ := (fn0_function_l (ZF.modelsKP hZF) fn).1.1 p hp
   have bounds := fn.bound_l (show Rd_entry_d i x (ρ.bound 44) from ⟨p,pair,hp⟩)
   exact (product p).mpr ⟨i,bounds.1,x,bounds.2,pair⟩
 
 theorem td_round_real_empty_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m)
     (zero : ρ.bound 25 = ρ.bound 20) : ρ.bound 44 = ρ.bound 20 := by
-  obtain ⟨_,empty,_,fn⟩ := td_round_real_l hKP ρ round
+  obtain_dep ⟨_,empty,_,fn⟩ := td_round_real_l hKP ρ round
   apply hKP.1.eq_of_same_members
   intro p
   apply iff_of_false ?_ (empty p)
   intro hp
-  obtain ⟨i,x,pair⟩ := (fn0_function_l hKP fn).1.1 p hp
+  obtain_dep ⟨i,x,pair⟩ := (fn0_function_l hKP fn).1.1 p hp
   exact empty i (zero ▸ (fn.bound_l (show Rd_entry_d i x (ρ.bound 44) from ⟨p,pair,hp⟩)).1)
 
 /-- 原语言的 ω 位于新回合秩层内，因而所有数字都能通过档案共同层。 -/

@@ -17,20 +17,20 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 
-def interpretation : Interpretation S ℒ := { PureStructureStage.interpretation with
+noncomputable def interpretation : Interpretation S ℒ := { PureStructureStage.interpretation with
   relation := fun symbol => match symbol with
     | .isRelatedTermCodeAt => graph2 .term
     | .isRelatedTermListCodeAt => graph3
     | .isRelatedFormulaCodeAt => graph2 .formula
     | symbol => PureStructureStage.interpretation.relation symbol }
 
-def functionCovered := PureStructureStage.functionCovered
-def relationCovered : RelationSymbol → Bool
+noncomputable def functionCovered := PureStructureStage.functionCovered
+noncomputable def relationCovered : RelationSymbol → Bool
   | .isRelatedTermCodeAt | .isRelatedTermListCodeAt | .isRelatedFormulaCodeAt => true
   | symbol => PureStructureStage.relationCovered symbol
 

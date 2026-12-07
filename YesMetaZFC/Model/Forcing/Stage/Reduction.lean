@@ -45,9 +45,9 @@ theorem red_refine_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (hy : Entry_d M q y F) (hxy : Entry_d M x y S) :
     ∃ r, Below_d M P R z r p ∧ Entry_d M r q R ∧ Red_d M R Q S w F x r := by
   obtain ⟨v, hpv⟩ := h.total p hp hpz
-  obtain ⟨a, hax, hav⟩ := hr p v hpv (O.refl p hp)
+  obtain_dep ⟨a, hax, hav⟩ := hr p v hpv (O.refl p hp)
   have hay := L.trans a x y hax.1 hx (h.domain q y hy).2.2.1 hax.2.2 hxy
-  obtain ⟨r, hrp, hrq⟩ := h.compat p q v y hpv hy ⟨a, ⟨hax.1, hax.2.1, hav⟩, hay⟩
+  obtain_dep ⟨r, hrp, hrq⟩ := h.compat p q v y hpv hy ⟨a, ⟨hax.1, hax.2.1, hav⟩, hay⟩
   exact ⟨r, hrp, hrq, red_lower_l O h hp hrp hr⟩
 
 /-- 每个阶段像以下的正目标条件，都有位于对应源条件以下的实际约减。 -/
@@ -55,8 +55,8 @@ theorem reg_reduce_below_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (h : Reg_map_d M P R z Q S w F) {x p y}
     (hx : M.mem x Q) (hxw : x ≠ w) (hy : Entry_d M p y F) (hxy : Entry_d M x y S) :
     ∃ r, Below_d M P R z r p ∧ Red_d M R Q S w F x r := by
-  obtain ⟨q, hq, hqz, hr⟩ := h.reduction x hx hxw p y hy hxy
-  obtain ⟨r, hrq, hrp, hred⟩ := red_refine_l O L h hx hq hqz hr hy hxy
+  obtain_dep ⟨q, hq, hqz, hr⟩ := h.reduction x hx hxw p y hy hxy
+  obtain_dep ⟨r, hrq, hrp, hred⟩ := red_refine_l O L h hx hq hqz hr hy hxy
   exact ⟨r, ⟨hrq.1, hrq.2.1, hrp⟩, hred⟩
 
 end YesMetaZFC.Model.Forcing.Internal

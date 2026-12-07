@@ -25,11 +25,11 @@ theorem nm_no_drop_l (hZF : M.Models ZF) {θ X e : M.Domain} (hθ : M.IsOrdinal 
     simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff] using! hB i
   intro i x hix hxi
-  obtain ⟨j, hj, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+  obtain_dep ⟨j, hj, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨i, (spec i).mpr ⟨he.input_mem_of_pairMember hix, x, hix, hxi⟩⟩
-  obtain ⟨hjθ, y, hjy, hyj⟩ := (spec j).mp hj
+  obtain_dep ⟨hjθ, y, hjy, hyj⟩ := (spec j).mp hj
   have hyθ := hθ.transitive j hjθ y hyj
-  obtain ⟨z, _, hyz⟩ := he.2.2 y hyθ
+  obtain_dep ⟨z, _, hyz⟩ := he.2.2 y hyθ
   exact minimal y ((spec y).mpr ⟨hyθ, z, hyz, inc y j z y hyj hyz hjy⟩) hyj
 
 /-- 同一个非主完备测度的每个大集都有恰好 κ 长的实际递增双射枚举。 -/
@@ -38,16 +38,16 @@ theorem nm_large_enumeration_l (hZF : M.Models ZF) {κ U H : M.Domain}
     (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (hHU : M.mem H U) :
     ∃ e, M.IsSetBijectionFromTo I e κ H ∧ M.IsIncreasingOrdinalSequence I e κ := by
   have hHκ := hU.1.1 H hHU
-  obtain ⟨R, θ, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ hHκ
+  obtain_dep ⟨R, θ, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ hHκ
   have hθ := type.isOrdinal hZF I order
-  obtain ⟨c, collapse, range⟩ := type
+  obtain_dep ⟨c, collapse, range⟩ := type
   have cf : M.IsSetFunctionFromTo I c H θ :=
     ⟨collapse.1, collapse.2.1, fun x hx => ((collapse.2.1 x).mp hx).imp
       (fun y hxy => ⟨(range y).mpr ⟨x, hxy⟩, hxy⟩)⟩
   have cb : M.IsSetBijectionFromTo I c H θ :=
     ⟨⟨cf, collapse.isSetInjective hZF I order⟩, fun y hy =>
       ((range y).mp hy).imp (fun x hxy => ⟨cf.input_mem_of_pairMember hxy, hxy⟩)⟩
-  obtain ⟨e, eb, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I cb
+  obtain_dep ⟨e, eb, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I cb
   have inc i j x y (hij : M.mem i j) (hix : M.PairMember I i x e) (hjy : M.PairMember I j y e) :
       M.mem x y := ((relation x y).mp ((collapse.relation_iff_mem hZF I order
         ((inverse i x).mp hix) ((inverse j y).mp hjy)).mpr hij)).2.2
@@ -61,12 +61,12 @@ theorem nm_large_enumeration_l (hZF : M.Models ZF) {κ U H : M.Domain}
       (KP.intersection_exists_d (ZF.modelsKP hZF) θ κ) with eq | short | long
   · have eq := hZF.1.eq_of_same_members θ κ eq
     exact ⟨e, eq ▸ eb, eq ▸ increasing⟩
-  · obtain ⟨C, hCU, hc⟩ := ed_range_complement_l I hZF hU nonprincipal complete short
+  · obtain_dep ⟨C, hCU, hc⟩ := ed_range_complement_l I hZF hU nonprincipal complete short
       (eb.1.1.mono_target_l I hHκ)
-    obtain ⟨B, hBU, hBH, hBC⟩ := hU.1.2.2.2 H C hHU hCU
+    obtain_dep ⟨B, hBU, hBH, hBC⟩ := hU.1.2.2.2 H C hHU hCU
     obtain ⟨x, hx⟩ := hU.2.1 B hBU
     exact (((hc x).mp (hBC x hx)).2 (eb.2 x (hBH x hx))).elim
-  · obtain ⟨x, hxH, hκx⟩ := eb.1.1.2.2 κ long
+  · obtain_dep ⟨x, hxH, hκx⟩ := eb.1.1.2.2 κ long
     exact (nm_no_drop_l I hZF hθ eb.1.1 inc κ x hκx (hHκ x hxH)).elim
 
 /-- 排除短恒等枚举及其端点，得到大集的严格无界性。 -/
@@ -77,15 +77,15 @@ theorem nm_large_unbounded_l (hZF : M.Models ZF) {κ U H : M.Domain}
   let K := kp_pair_l (ZF.modelsKP hZF)
   intro α hα
   obtain ⟨f, hf⟩ := ZF.exists_identityBijection hZF K α
-  obtain ⟨C, hCU, hc⟩ := ed_range_complement_l K hZF hU nonprincipal complete hα
+  obtain_dep ⟨C, hCU, hc⟩ := ed_range_complement_l K hZF hU nonprincipal complete hα
     (hf.1.1.mono_target_l K (hκ.transitive α hα))
   obtain ⟨s, hs⟩ := KP.exists_singleton (ZF.modelsKP hZF) α
   obtain ⟨D, hd⟩ := KP.difference_exists_d (ZF.modelsKP hZF) s κ
   obtain ⟨P, hp⟩ := ZF.exists_powerSet hZF κ
   have hDU := (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU
     (fun x hx => (hs x).mp hx ▸ hα) hd).elim (fun h => (nonprincipal α s hs h).elim) id
-  obtain ⟨A, hAU, hAH, hAC⟩ := hU.1.2.2.2 H C hHU hCU
-  obtain ⟨B, hBU, hBA, hBD⟩ := hU.1.2.2.2 A D hAU hDU
+  obtain_dep ⟨A, hAU, hAH, hAC⟩ := hU.1.2.2.2 H C hHU hCU
+  obtain_dep ⟨B, hBU, hBA, hBD⟩ := hU.1.2.2.2 A D hAU hDU
   obtain ⟨β, hβ⟩ := hU.2.1 B hBU
   have hβH := hAH β (hBA β hβ)
   have hβα : ¬ M.mem β α := fun h => ((hc β).mp (hAC β (hBA β hβ))).2 (hf.2 β h)

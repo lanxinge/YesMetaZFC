@@ -9,6 +9,7 @@ import Init.Classical
 namespace YesMetaZFC.Model.Boolean
 universe u v w
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure PO_bot (B : Type u) where
   le : B → B → Prop
   bot : B
@@ -17,7 +18,7 @@ structure PO_bot (B : Type u) where
   le_antisymm : ∀ {a b}, le a b → le b a → a = b
   bot_le : ∀ a, le bot a
 
-def PO_bot.Chain {B : Type u} (𝔹 : PO_bot B) (p : B → Prop) : Prop :=
+noncomputable def PO_bot.Chain {B : Type u} (𝔹 : PO_bot B) (p : B → Prop) : Prop :=
   ∀ a b, p a → p b → 𝔹.le a b ∨ 𝔹.le b a
 
 /-- 每条链都有上确界；不假定任意集合已有上确界。 -/
@@ -33,15 +34,15 @@ structure Sup_order (B : Type u) extends PO_bot B where
 namespace Sup_order
 variable {B : Type u} (𝔹 : Sup_order B)
 
-def toCS : CS_order B where
+noncomputable def toCS : CS_order B where
   toPO_bot := 𝔹.toPO_bot
   sup p _ := 𝔹.sup p
   le_sup _ _ b h := (𝔹.sup_le_iff _ _).mp (𝔹.le_refl _) b h
   sup_le p _ b h := (𝔹.sup_le_iff p b).mpr h
 
 /-- 通过值域谓词取上确界，不提升值的 universe。 -/
-def iSup {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∃ i, f i = b)
-def iInf {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∀ i, 𝔹.le b (f i))
+noncomputable def iSup {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∃ i, f i = b)
+noncomputable def iInf {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∀ i, 𝔹.le b (f i))
 
 theorem le_sup {p : B → Prop} {b : B} (h : p b) : 𝔹.le b (𝔹.sup p) :=
   (𝔹.sup_le_iff _ _).mp (𝔹.le_refl _) _ h
@@ -73,7 +74,7 @@ theorem iSup_sigma {ι : Type v} {κ : ι → Type w} (f : (i : ι) → κ i →
       (fun j => 𝔹.le_iSup (fun a : Σ i, κ i => f a.1 a.2) ⟨i, j⟩))
 
 /-- 函数偏序逐点取上确界，索引与值都保持原 universe。 -/
-def pi (ι : Type v) : Sup_order (ι → B) where
+noncomputable def pi (ι : Type v) : Sup_order (ι → B) where
   le f g := ∀ i, 𝔹.le (f i) (g i)
   bot _ := 𝔹.bot
   le_refl _ _ := 𝔹.le_refl _
@@ -88,7 +89,7 @@ def pi (ι : Type v) : Sup_order (ι → B) where
 end Sup_order
 
 /-- 任意命题族的上确界由存在量词直接给出。 -/
-def prop_order : Sup_order Prop where
+noncomputable def prop_order : Sup_order Prop where
   le p q := p → q
   bot := False
   le_refl _ := id

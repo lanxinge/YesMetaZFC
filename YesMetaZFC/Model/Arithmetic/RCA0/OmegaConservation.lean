@@ -10,8 +10,8 @@ import YesMetaZFC.Model.Arithmetic.PA.Scott.Cover
 namespace YesMetaZFC.Model.Arithmetic.RCA0
 open Logic FirstOrder Logic.Arithmetic.Recursive.Oracle PA.Scott
 set_option autoImplicit false
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {F : (Nat → Bool) → Prop} {Δ : SortContext τ}
 
 /-- 任意可数实数族可扩张为同一标准数域上的可数 WKL₀ 模型。 -/
@@ -19,7 +19,7 @@ theorem countable_extension_m (hc : countable_d F) :
     ∃ (G : (Nat → Bool) → Prop) (hG : ∃ X, G X), countable_d G ∧ Theory.Models (omega_l hG) Logic.Arithmetic.WKL0.theory_m ∧
       ∀ X, F X → G X := by
   obtain ⟨E, enum⟩ := hc
-  obtain ⟨G, hg, count, cover⟩ := countable_cover_m (fun n => (E n).val)
+  obtain_dep ⟨G, hg, count, cover⟩ := countable_cover_m (fun n => (E n).val)
   refine ⟨G, hg.inhabited_m, count, (omega_wkl_iff_m _).mpr hg, fun X hx => ?_⟩
   obtain ⟨n, en⟩ := enum ⟨X, hx⟩
   have same : (E n).val = X := congrArg Subtype.val en
@@ -36,7 +36,7 @@ private theorem parameter_codes_m (hF : ∃ X, F X) (v : Assignment (omega_l hF)
       refine ⟨R, fun i => ?_⟩
       cases i with | there i => exact e i
     | set =>
-      obtain ⟨X, _, ex⟩ := (v .here).property
+      obtain_dep ⟨X, _, ex⟩ := (v .here).property
       let T : Nat → Nat → Bool | 0 => X | k+1 => R k
       refine ⟨T, fun i => ?_⟩
       cases i with
@@ -49,11 +49,11 @@ theorem countable_parameters_m (hF : ∃ X, F X) (η : Env (omega_l hF) [] Δ) :
       ∃ ν : Env (omega_l hG) [] Δ, ∀ φ : OpenFormula τ Δ, Logic.Arithmetic.ACA0.arith_m φ →
         (φ.satisfies η ↔ φ.satisfies ν) := by
   obtain ⟨R, e⟩ := parameter_codes_m hF η.freeVal
-  obtain ⟨G, hg, count, cover⟩ := countable_cover_m R
+  obtain_dep ⟨G, hg, count, cover⟩ := countable_cover_m R
   have ok (i : Variable Δ S) : Family_d G (η.freeVal i).val := by
     obtain ⟨k, ek⟩ := e i
     exact ⟨R k, cover k, ek⟩
-  exact ⟨G, hg.inhabited_m, count, (omega_wkl_iff_m _).mpr hg,
+  exact_pack ⟨G, hg.inhabited_m, count, (omega_wkl_iff_m _).mpr hg,
     Z2.reassign_l standard_m (hD := hg.toIdeal_d.nonempty_m) η ok,
     fun φ hφ => ACA0.Generated.reassign_iff_m (hD := hg.toIdeal_d.nonempty_m) η ok φ hφ⟩
 
@@ -67,7 +67,7 @@ theorem pi11_omega_iff_m (φ : OpenFormula τ Δ) (hφ : Logic.Arithmetic.ACA0.a
   intro all F hF _
   apply (Automation.ModelClosure.forall_close_iff _).mpr
   intro η
-  obtain ⟨G, hG, hc, hw, ν, eq⟩ := countable_parameters_m hF η
+  obtain_dep ⟨G, hG, hc, hw, ν, eq⟩ := countable_parameters_m hF η
   exact (eq φ hφ).mpr ((Automation.ModelClosure.forall_close_iff _).mp (all G hG hc hw) ν)
 
 end YesMetaZFC.Model.Arithmetic.RCA0

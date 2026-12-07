@@ -32,12 +32,12 @@ theorem node_iff (localCheck : Nat → Bool) (code : Nat) :
   simp only [rowCheck, tag_node, field_node, get_zero, ite_true]
   constructor
   · rintro ⟨hLocal, rule, hRule, values, hBound, hHead, hGuards, hPremises⟩
-    obtain ⟨shape, hShape, hRule⟩ := List.mem_flatMap.mp hRule
+    obtain_dep ⟨shape, hShape, hRule⟩ := List.mem_flatMap.mp hRule
     rcases List.mem_cons.mp hRule with rfl | hRule
     · change Fin (shape.extra + 2) → Nat at values
       have hCode : code = payloadValue shape values := by simpa only [Expr.node_eval, List.map_cons, List.map_nil, Expr.eval, payload_eval,
         Bool.false_eq_true, ite_false, nodeValue_eq_iff, List.cons.injEq, and_true, true_and] using hHead
-      refine ⟨hLocal, shape, hShape, values, hCode, ?_⟩
+      refine_pack ⟨hLocal, shape, hShape, values, hCode, ?_⟩
       intro i hi
       have hp := hPremises (.node (.literal 0) [.var i]) (List.mem_map.mpr ⟨i, hi, rfl⟩)
       simpa only [nodeChecked, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval] using hp
@@ -59,9 +59,9 @@ theorem root_iff (localCheck : Nat → Bool) (code conclusion : Nat) :
         nodeChecked localCheck code = true := by
   constructor
   · intro h
-    obtain ⟨_, rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
+    obtain_dep ⟨_, rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
       (ObjectCheckedTrace.check_eq_true_iff _ _ _ descending _).mp h
-    obtain ⟨shape, hShape, hRule⟩ := List.mem_flatMap.mp hRule
+    obtain_dep ⟨shape, hShape, hRule⟩ := List.mem_flatMap.mp hRule
     rcases List.mem_cons.mp hRule with rfl | hRule
     · change Fin (shape.extra + 2) → Nat at values
       simp only [Expr.node_eval, List.map_cons, List.map_nil, Expr.eval, payload_eval, Bool.false_eq_true, ite_false, nodeValue_eq_iff, Nat.one_ne_zero, false_and] at hHead
@@ -74,7 +74,7 @@ theorem root_iff (localCheck : Nat → Bool) (code conclusion : Nat) :
         have hg : values 0 < 1 := hGuards _ List.mem_cons_self
         omega
       have hNode := hPremises _ List.mem_cons_self
-      refine ⟨shape, hShape, values, hHead'.1, hHead'.2, hZero, ?_⟩
+      refine_pack ⟨shape, hShape, values, hHead'.1, hHead'.2, hZero, ?_⟩
       rw [hHead'.1]
       simpa only [nodeChecked, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval, payload_eval] using hNode
   · rintro ⟨shape, hShape, values, hCode, hConclusion, hZero, hNode⟩
@@ -85,7 +85,7 @@ theorem root_iff (localCheck : Nat → Bool) (code conclusion : Nat) :
 theorem checked_of_node (localCheck : Nat → Bool) (code conclusion : Nat)
     (hClosed : field code 0 = 0) (hConclusion : field code 1 = conclusion)
     (hNode : nodeChecked localCheck code = true) : checked localCheck code conclusion = true := by
-  obtain ⟨_, shape, hShape, values, hCode, _⟩ := (node_iff localCheck code).mp hNode
+  obtain_dep ⟨_, shape, hShape, values, hCode, _⟩ := (node_iff localCheck code).mp hNode
   have hZero : values 0 = 0 := by simpa only [hCode, payload_free] using hClosed
   have hFormula : conclusion = values 1 := by simpa only [hCode, payload_formula] using hConclusion.symm
   exact (root_iff localCheck code conclusion).mpr ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩

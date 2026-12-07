@@ -31,11 +31,11 @@ theorem row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega ω)
   have unique p (_ : M.mem p J) D E (hD : φ.denote ρ p D) (hE : φ.denote ρ p E) : D = E :=
     coord_unique_l M hZF.1 ((hφ p D).mp hD) ((hφ p E).mp hE)
   obtain ⟨X, hX⟩ := ZF.exists_functionalImageOn hZF φ ρ J total unique
-  obtain ⟨F, hF, hFF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
+  obtain_dep ⟨F, hF, hFF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun p D hp hD => (hX D).mpr ⟨p, hp, hD⟩)
   obtain ⟨f, hf⟩ := ZFC.surjection_bound_l I hZFC hF (by
     intro D hD
-    obtain ⟨p, hp, hpd⟩ := (hX D).mp hD
+    obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
     exact ⟨p, hp, (hFF p D).mpr ⟨hp, hpd⟩⟩)
   obtain ⟨g, hg⟩ := hJ
   obtain ⟨C, hC⟩ := KP.exists_union (ZF.modelsKP hZF) X
@@ -43,14 +43,14 @@ theorem row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega ω)
     (ZF.exists_compositionInjection hZF I hf hg) hC (fun D hD => ?_)⟩
   · constructor
     · rintro hi
-      obtain ⟨D, hD, hiD⟩ := (hC i).mp hi
-      obtain ⟨p, hp, hpd⟩ := (hX D).mp hD
+      obtain_dep ⟨D, hD, hiD⟩ := (hC i).mp hi
+      obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
       exact ⟨p, hp, ((hφ p D).mp hpd i).mp hiD⟩
     · rintro ⟨p, hp, hi⟩
       obtain ⟨D, hD⟩ := total p hp
       exact (hC i).mpr ⟨D, (hX D).mpr ⟨p, hp, hD⟩, ((hφ p D).mp hD i).mpr hi⟩
-  · obtain ⟨p, hp, hpd⟩ := (hX D).mp hD
-    obtain ⟨E, hE, he⟩ := hS p hp
+  · obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
+    obtain_dep ⟨E, hE, he⟩ := hS p hp
     exact coord_unique_l M hZF.1 hE ((hφ p D).mp hpd) ▸ he
 
 end YesMetaZFC.Model.Forcing.Internal

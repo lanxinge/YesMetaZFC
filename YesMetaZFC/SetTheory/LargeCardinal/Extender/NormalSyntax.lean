@@ -17,7 +17,7 @@ theorem en_graph_delta_l {d} (n κ D f s : Term d) : Formula.IsDelta0 (en_graph_
   .existsMem _ (.conj (.atom _ _ _) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
 
 /-- 正规性允许在原坐标列末尾加入一个较小坐标；原列中的重复与排列均保留。 -/
-def En_normal_d (ω κ L F : M.Domain) : Prop := ∀ n a U D f i α A,
+noncomputable def En_normal_d (ω κ L F : M.Domain) : Prop := ∀ n a U D f i α A,
   M.mem n ω → Fn0_d n L a → Rd_entry_d a U F → (∀ s, M.mem s D ↔ Fn0_d n κ s) →
   Fn0_d D κ f → Rd_entry_d i α a → M.mem A U →
   (∀ s, M.mem s A → ∀ x y, Rd_entry_d s x f → Rd_entry_d i y s → M.mem x y) →

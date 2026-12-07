@@ -13,13 +13,13 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def Supports (rules : List ObjectHorn.Rule) : Prop :=
+noncomputable def Supports (rules : List ObjectHorn.Rule) : Prop :=
   ∀ rule ∈ ObjectTermSyntax.termRules ++ ObjectTermSyntax.argumentRules, rule ∈ rules
 
-def TermGraph (rules : List ObjectHorn.Rule) (bound free input : 𝒩.Carrier .set) : Prop :=
+noncomputable def TermGraph (rules : List ObjectHorn.Rule) (bound free input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step rules) (node 𝒩 0 [bound, free, input])
 
-def ArgumentsGraph (rules : List ObjectHorn.Rule) (bound free count input : 𝒩.Carrier .set) : Prop :=
+noncomputable def ArgumentsGraph (rules : List ObjectHorn.Rule) (bound free count input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step rules) (node 𝒩 1 [bound, free, count, input])
 
 theorem term_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)

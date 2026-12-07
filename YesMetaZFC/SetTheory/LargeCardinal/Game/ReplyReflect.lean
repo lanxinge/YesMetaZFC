@@ -12,9 +12,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_reply_in_d (ω l n κ τ U D Q u w b z r q h : M.Domain) (σ : Fin 7 → M.Domain) (C : M.Domain) : Prop :=
+noncomputable def Tg_reply_in_d (ω l n κ τ U D Q u w b z r q h : M.Domain) (σ : Fin 7 → M.Domain) (C : M.Domain) : Prop :=
   let p : Fin 22 → M.Domain := fun i => [ω, l, n, κ, τ, U, D, Q, u, w, b, z, r, q, h,
     σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i
   Formula.satisfies ((⟨p, fun _ => ω⟩ : Env M 22).push C)
@@ -31,19 +31,19 @@ theorem tg_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
   let ε := Definitional.Env.substitute ρ (fun i => [o, l, n, κ, τ, U, D, W, u, w, b, z, r, q, h,
     σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
   let s (i : Fin 7) : Term 22 := .bound (Fin.natAdd 15 i)
-  obtain ⟨subset, v, drop, subtype, root, bound, height⟩ := valid
-  obtain ⟨v', hv, project⟩ := td_project_source_exists_l hX hZF hω model theory
+  obtain_dep ⟨subset, v, drop, subtype, root, bound, height⟩ := valid
+  obtain_dep ⟨v', hv, project⟩ := td_project_source_exists_l hX hZF hω model theory
     (l.eval ρ).property (n.eval ρ).property (D.eval ρ).property (u.eval ρ).property
   have eq := project.unique_l I hZF.1 drop.2
   subst v'
-  obtain ⟨A, hA, names⟩ := tn_names_source_l hZF hω hX model theory (l.eval ρ).property (U.eval ρ).property
+  obtain_dep ⟨A, hA, names⟩ := tn_names_source_l hZF hω hX model theory (l.eval ρ).property (U.eval ρ).property
   let v₀ : (N).Domain := ⟨v, hv⟩
   have sub : Formula.satisfies ε (Formula.subset (.bound 9) (.bound 7)) := by
     apply (rt_model_delta_l hX nx (.atom ..) ε).mpr
     apply (Formula.satisfies_subset_iff ..).mpr
     exact subset
   simp only [tg_reply_m, Formula.satisfies_bind, tg_reply0_m]
-  refine ⟨sub, v₀, ?_, ?_, root, bound, height⟩
+  refine_pack ⟨sub, v₀, ?_, ?_, root, bound, height⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair ..).mpr
     simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     exact drop
@@ -66,7 +66,7 @@ theorem Tg_context_d.reply_l {ω κ K X R η C : M.Domain} (context : Tg_context
       (U.eval ρ).val (D.eval ρ).val (W.eval ρ).val (u.eval ρ).val (w.eval ρ).val (b.eval ρ).val
       (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val ⟨(r.eval ρ).val, (q.eval ρ).val, (h.eval ρ).val⟩) :
     Formula.satisfies ρ (tg_reply_m o l n a τ U D W u w b z r q h σ) := by
-  obtain ⟨c, T, model⟩ := smdl_membership_l I hZF ⟨ω, (context.omega_l source.code)⟩
+  obtain_dep ⟨c, T, model⟩ := smdl_membership_l I hZF ⟨ω, (context.omega_l source.code)⟩
   exact tg_reply_reflect_l hZF source.omega (context.read_l hZF source).1.transitive model
     (source.rank_theory_l hZF context.member (context.rank_l (ZF.modelsKP hZF) source.transitive source.code) (context.limit_l (ZF.modelsKP hZF) source.transitive source.code) model) nc ρ o l n a τ U D W u w b z r q h σ valid
 
@@ -80,8 +80,8 @@ theorem Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b z r
     Tg_reply_in_d ω l n κ τ U D Q u w b z r q h σ C := by
   have fs := (context.read_l hZF source).1
   have data := reply
-  obtain ⟨_, t, _, ⟨_, _, p, query, _⟩, hr, hq, hh⟩ := data
-  obtain ⟨hw, hn, hl, hτ, hk, _⟩ := query.1
+  obtain_dep ⟨_, t, _, ⟨_, _, p, query, _⟩, hr, hq, hh⟩ := data
+  obtain_dep ⟨hw, hn, hl, hτ, hk, _⟩ := query.1
   have member x (hx : M.mem x U) := fs.transitive U hU x hx
   have small x (hx : M.mem x ω) := fs.transitive ω (context.omega_l source.code) x hx
   have hκη := (context.rank_l (ZF.modelsKP hZF) source.transitive source.code).ordinal_height_l hZF source.transitive context.member hκ (member κ hk)
@@ -91,7 +91,7 @@ theorem Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b z r
     σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i
   have hp : ∀ i, M.mem (p i) C := by
     simp only [Fin.forall_fin_succ]
-    exact ⟨(context.omega_l source.code), member l hl, member n hn, member κ hk, member τ hτ, hU, hD, inside Q hQW,
+    exact_pack ⟨(context.omega_l source.code), member l hl, member n hn, member κ hk, member τ hτ, hU, hD, inside Q hQW,
       hu, member w hw, small b hb, small z hz, fs.transitive w (member w hw) r hr,
       fs.transitive w (member w hw) q hq, fs.transitive w (member w hw) h hh,
       small (σ 0) (hσ 0), small (σ 1) (hσ 1), small (σ 2) (hσ 2), small (σ 3) (hσ 3),

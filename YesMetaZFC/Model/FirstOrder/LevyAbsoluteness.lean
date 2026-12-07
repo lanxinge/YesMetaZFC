@@ -20,7 +20,7 @@ universe u v w x y
 namespace LevyBound
 
 /-- 一个模型中有界关系的语义。 -/
-def Holds {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable def Holds {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     (M : Structure.{u, v, w, x} σ)
     (element set : M.Carrier ℬ.sort) : Prop :=
   M.relInterp ℬ.relation
@@ -106,7 +106,7 @@ structure LevyEmbedding {σ : Signature.{u, v, w}}
 namespace LevyEmbedding
 
 /-- 恒等嵌入的有界见证就是该对象本身。 -/
-def refl {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable def refl {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     (ℳ : Structure.{u, v, w, x} σ) : LevyEmbedding ℬ ℳ ℳ where
   toStr_emb := Str_emb.refl ℳ
   bounded_preimage _ a _ := ⟨a, rfl⟩

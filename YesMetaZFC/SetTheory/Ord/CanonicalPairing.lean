@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.OrderType
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 序数对的典范次序
 本层形式化基数论中使用的典范序数对次序：先比较两个坐标的最大值，最大值相同时
@@ -10,10 +11,10 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `maximum` 是两个可比较对象按隶属次序取得的最大者；相等时固定选择左侧。 -/
-def IsOrdinalMaximum {ℳ : Structure.{u}} (left right maximum : ℳ.Domain) : Prop := (maximum = left ∧ (right = left ∨ ℳ.mem right left)) ∨
+noncomputable def IsOrdinalMaximum {ℳ : Structure.{u}} (left right maximum : ℳ.Domain) : Prop := (maximum = left ∧ (right = left ∨ ℳ.mem right left)) ∨
     (maximum = right ∧ ℳ.mem left right)
 /-- 两个有序数坐标编码之间的典范次序。 -/
-def CanonicalOrdinalPairLess {ℳ : Structure.{u}}
+noncomputable def CanonicalOrdinalPairLess {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (first second : ℳ.Domain) : Prop :=
   ∃ firstLeft firstRight secondLeft secondRight firstMaximum secondMaximum,
     𝕀.Codes first firstLeft firstRight ∧
@@ -27,11 +28,11 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- 两个序数中的较大者，相等时固定选择左侧。 -/
-def isOrdinalMaximum {depth : Nat} (left right maximum : Term depth) : Formula 1 depth :=
+noncomputable def isOrdinalMaximum {depth : Nat} (left right maximum : Term depth) : Formula 1 depth :=
   .disj (.conj (extensionalEq maximum left) (.disj (extensionalEq right left) (.mem right left))) (.conj (extensionalEq maximum right) (.mem left right))
 derive_free_closed isOrdinalMaximum
 /-- 文献中的序数对典范次序。 -/
-def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) {depth : Nat} (first second : Term depth) : Formula 1 depth :=
+noncomputable def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) {depth : Nat} (first second : Term depth) : Formula 1 depth :=
   .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code first.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4)) <|
     .conj (𝒞.code second.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 2)) <|
@@ -43,24 +44,24 @@ derive_free_closed canonicalOrdinalPairLess
 end Formula
 namespace BinarySchema
 /-- 无参数的序数对典范次序 schema。 -/
-def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) : BinarySchema 0 where
   code := closedₛ Formula.canonicalOrdinalPairLess 𝒞 (.bound 1) (.bound 0)
 /-- 从有序对编码取第一坐标。 -/
-def orderedPairFirst (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable def orderedPairFirst (𝒞 : OrderedPairConvention) : BinarySchema 0 where
   code := closedₛ .existsE <| 𝒞.code (.bound 2) (.bound 1) (.bound 0)
 /-- 从有序对编码取第二坐标。 -/
-def orderedPairSecond (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable def orderedPairSecond (𝒞 : OrderedPairConvention) : BinarySchema 0 where
   code := closedₛ .existsE <| 𝒞.code (.bound 2) (.bound 0) (.bound 1)
 /-- 从有序数坐标编码取规范最大坐标。 -/
-def ordinalPairMaximum (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable def ordinalPairMaximum (𝒞 : OrderedPairConvention) : BinarySchema 0 where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 3) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 2))
 end BinarySchema
 namespace UnarySchema
 /-- 候选有序对的规范最大坐标等于给定参数。 -/
-def hasOrdinalPairMaximum (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable def hasOrdinalPairMaximum (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 3))
 /-- 候选有序对的第一坐标等于给定参数。 -/
-def hasOrderedPairFirst (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable def hasOrderedPairFirst (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .existsE <| 𝒞.code (.bound 1) (.bound 2) (.bound 0)
 end UnarySchema
 namespace Formula
@@ -239,7 +240,7 @@ theorem exists_canonicalOrdinalPairRelation
 end ZF
 namespace Structure
 /-- 一个关系集合在给定序数方块上精确实现典范序数对次序。 -/
-def IsCanonicalOrdinalPairOrder {ℳ : Structure.{u}}
+noncomputable def IsCanonicalOrdinalPairOrder {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier α : ℳ.Domain) : Prop :=
   ℳ.IsCartesianProduct 𝕀 carrier α α ∧
     ℳ.IsSetRelationOn 𝕀 relation carrier ∧
@@ -278,7 +279,7 @@ private theorem pairMember_iff
       hFirstMaximum, hSecondMaximum, hLess⟩
   · rintro ⟨firstMaximum, secondMaximum,
       hFirstMaximum, hSecondMaximum, hLess⟩
-    exact ⟨hFirst, hSecond,
+    exact_pack ⟨hFirst, hSecond,
       firstLeft, firstRight, secondLeft, secondRight,
       firstMaximum, secondMaximum,
       hFirstCode, hSecondCode,
@@ -741,7 +742,7 @@ theorem predecessorSet_boundedByMaximumSquare
     ⟨successor, hSuccessor⟩
   rcases ZF.exists_cartesianProduct hZF 𝕀 successor successor with
     ⟨square, hSquare⟩
-  refine ⟨left, right, maximum, successor, square,
+  refine_pack ⟨left, right, maximum, successor, square,
     hCurrentCode, hLeft, hRight, hMaximum, hSuccessor, hSquare, ?_⟩
   intro predecessor hPredecessor
   have hPredecessorData := (hPredecessors predecessor).mp hPredecessor
@@ -822,7 +823,7 @@ theorem exists_canonicalOrdinalPairWellOrder
 end ZF
 namespace Structure
 /-- `ordinal` 是序数方块典范良序的规范序型。 -/
-def IsCanonicalOrdinalPairOrderType {ℳ : Structure.{u}}
+noncomputable def IsCanonicalOrdinalPairOrderType {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ordinal α : ℳ.Domain) : Prop :=
   ∃ carrier relation,
     ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α ∧
@@ -971,7 +972,7 @@ theorem member_equinumerous_predecessorSet_boundedByMaximumSquare
     ⟨left, right, maximum, successor, square,
       _, hLeft, hRight, hMaximum, hSuccessor,
       hSquare, hSubset⟩
-  exact ⟨maximum, successor, square, predecessors,
+  exact_pack ⟨maximum, successor, square, predecessors,
     hMaximum.mem hLeft hRight, hSuccessor,
     hSquare, hSubset, hEquinumerous⟩
 end Structure.IsCanonicalOrdinalPairOrderType

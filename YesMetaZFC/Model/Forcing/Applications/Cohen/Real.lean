@@ -1,8 +1,33 @@
-import YesMetaZFC.Model.Forcing.Applications.Cohen.Algebra
+import YesMetaZFC.Model.Forcing.Boolean.Completion
+import YesMetaZFC.Model.Forcing.Order.Tree
 import YesMetaZFC.Model.Forcing.External.RealName
 import YesMetaZFC.Model.Forcing.External.Extension
 import YesMetaZFC.Model.Forcing.External.NameGeneric
 
+section _merged_0_Algebra
+/-! # 一个 Cohen 实数的布尔条件代数
+
+直接对已有二元有限序列偏序作正则开完备化，得到非平凡、无原子的完备布尔代数。
+这里只构造代数及其条件性质；泛型实数和名称语义由后续层处理。
+-/
+
+namespace YesMetaZFC.Model.Forcing
+open Boolean
+
+noncomputable abbrev Cohen_l := (tree_order_l Bool).toPO_pre.RO_l
+
+noncomputable def cohen_algebra_l : CB_alg Cohen_l := (tree_order_l Bool).toPO_pre.ro_algebra_l
+
+theorem cohen_nontrivial_l : cohen_algebra_l.bot ≠ cohen_algebra_l.top :=
+  (tree_order_l Bool).toPO_pre.ro_nontrivial_l.mpr ⟨[]⟩
+
+theorem cohen_atomless_l : (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.Atomless_l :=
+  (tree_order_l Bool).toPO_pre.ro_dense_l.atomless_l binary_atomless_l
+
+end YesMetaZFC.Model.Forcing
+end _merged_0_Algebra
+
+section _merged_1_Real
 /-! # Cohen 名称及可数旧实数族之外的新实数
 
 第 n 位的布尔值由“该位已取 true”的条件正则化得到。每个旧实数都给出一个
@@ -12,14 +37,14 @@ import YesMetaZFC.Model.Forcing.External.NameGeneric
 namespace YesMetaZFC.Model.Forcing
 open Boolean SmallGraph
 
-private abbrev R := (tree_order_l Bool).toPO_pre
+private noncomputable abbrev R := (tree_order_l Bool).toPO_pre
 
 private theorem bit_lower_l (n : Nat) (b : Bool) : R.Lower_l (fun p => p[n]? = some b) := by
   rintro p q ⟨s, rfl⟩ h
   obtain ⟨hn, _⟩ := List.getElem?_eq_some_iff.mp h
   rwa [List.getElem?_append_left hn]
 
-def cohen_bit_l (n : Nat) : Cohen_l := R.ro_regularize_l (fun p => p[n]? = some true)
+noncomputable def cohen_bit_l (n : Nat) : Cohen_l := R.ro_regularize_l (fun p => p[n]? = some true)
 
 theorem cohen_bit_true_l (p : List Bool) :
     cohen_algebra_l.le (R.ro_principal_l (p ++ [true])) (cohen_bit_l p.length) :=
@@ -38,11 +63,11 @@ theorem cohen_bit_false_l (p : List Bool) :
     rw [ht] at hf
     cases hf)
 
-def cohen_real_name_l : BV_graph.{0, 0} Cohen_l :=
+noncomputable def cohen_real_name_l : BV_graph.{0, 0} Cohen_l :=
   real_name_l cohen_algebra_l.top cohen_bit_l
 
 /-- 与指定旧实数在某一位已经确定地不同。 -/
-def cohen_avoid_l (r : Nat → Prop) (p : Pos_l cohen_algebra_l.toBA_alg) : Prop :=
+noncomputable def cohen_avoid_l (r : Nat → Prop) (p : Pos_l cohen_algebra_l.toBA_alg) : Prop :=
   ∃ n, (r n ∧ cohen_algebra_l.le p.1 (cohen_algebra_l.neg (cohen_bit_l n))) ∨
     (¬ r n ∧ cohen_algebra_l.le p.1 (cohen_bit_l n))
 
@@ -75,17 +100,17 @@ theorem cohen_fresh_l (U : Filter_l cohen_algebra_l.toBA_alg) (hU : U.Proper_l)
   rw [cohen_val_l] at e
   have he n : U.mem (cohen_bit_l n) ↔ r n := by
     rw [← nat_mem_real_l.{0} (fun k => U.mem (cohen_bit_l k)) n, e, nat_mem_real_l]
-  obtain ⟨p, hp, n, hn | hn⟩ := h
+  obtain_dep ⟨p, hp, n, hn | hn⟩ := h
   · exact U.not_neg_l hU ((he n).mpr hn.1) (U.upward hp hn.2)
   · exact hn.1 ((he n).mp (U.upward hp hn.2))
 
-def cohen_family_l (r : Nat → Nat → Prop) : Nat → BV_graph.{0, 0} Cohen_l
+noncomputable def cohen_family_l (r : Nat → Nat → Prop) : Nat → BV_graph.{0, 0} Cohen_l
   | 0 => BV_graph.empty cohen_algebra_l.toPO_bot
   | 1 => cohen_real_name_l
   | 2 => check_graph_l cohen_algebra_l.toBA_alg omega_graph
   | n+3 => check_graph_l cohen_algebra_l.toBA_alg (real_graph_l (r n))
 
-def cohen_node_enum_l (r : Nat → Nat → Prop) : ∀ i, Nat → (cohen_family_l r i).Domain
+noncomputable def cohen_node_enum_l (r : Nat → Nat → Prop) : ∀ i, Nat → (cohen_family_l r i).Domain
   | 0, _ => PUnit.unit
   | 1, n => omega_enum_l n
   | 2, n => omega_enum_l n
@@ -104,7 +129,7 @@ theorem cohen_node_surjective_l (r : Nat → Nat → Prop)
     | succ i => cases i <;> exact omega_enum_surjective_l a
 
 /-- ω、旧实数的规范名称与 Cohen 名称共同生成一个实际子名称封闭域。 -/
-def cohen_names_l (r : Nat → Nat → Prop) : Name_domain_l.{0, 0} Cohen_l :=
+noncomputable def cohen_names_l (r : Nat → Nat → Prop) : Name_domain_l.{0, 0} Cohen_l :=
   name_span_l cohen_algebra_l.toBA_alg (fun G => ∃ i, cohen_family_l r i = G)
 
 theorem cohen_ext_old_l (r : Nat → Nat → Prop) (U : Filter_l cohen_algebra_l.toBA_alg)
@@ -144,15 +169,16 @@ theorem cohen_extension_l (r : Nat → Nat → Prop)
       (∀ n, val_l U.mem cohen_real_name_l ≠ real_set_l (r n)) ∧
       ∀ G H, (cohen_names_l r).mem G → (cohen_names_l r).mem H →
         Name_generic_l cohen_algebra_l U G H := by
-  obtain ⟨U, hU, hp, h, hg⟩ := name_family_generic_l cohen_algebra_l
+  obtain_dep ⟨U, hU, hp, h, hg⟩ := name_family_generic_l cohen_algebra_l
     (cohen_family_l r) (cohen_node_enum_l r) (cohen_node_surjective_l r)
     (fun n q => cohen_avoid_l (r n) q ∧ D n q)
     (fun n => (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.dense_inter_l
       (cohen_avoid_dense_l (r n)) (hD n) (cohen_avoid_lower_l (r n))) p
-  refine ⟨U, hU, hp, fun n => ?_, fun n => ?_, cohen_names_generic_l r U hg⟩
-  · obtain ⟨q, hq, _, hd⟩ := h n
+  refine_pack ⟨U, hU, hp, fun n => ?_, fun n => ?_, cohen_names_generic_l r U hg⟩
+  · obtain_dep ⟨q, hq, _, hd⟩ := h n
     exact ⟨q, hq, hd⟩
-  · obtain ⟨q, hq, ha, _⟩ := h n
+  · obtain_dep ⟨q, hq, ha, _⟩ := h n
     exact cohen_fresh_l U hU.1 (r n) ⟨q, hq, ha⟩
 
 end YesMetaZFC.Model.Forcing
+end _merged_1_Real

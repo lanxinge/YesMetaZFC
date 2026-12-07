@@ -21,13 +21,13 @@ inductive Template (arity : Nat) where
   deriving Repr
 
 namespace Template
-def plug {n : Nat} (inputs : Fin n → Tree) : Template n → Tree
+noncomputable def plug {n : Nat} (inputs : Fin n → Tree) : Template n → Tree
   | .hole i => inputs i
   | .leaf tag => .node tag []
   | .unary tag body => .node tag [body.plug inputs]
   | .binary tag left right => .node tag [left.plug inputs, right.plug inputs]
 
-def expr {n : Nat} : Template n → Expr n
+noncomputable def expr {n : Nat} : Template n → Expr n
   | .hole i => .var i
   | .leaf tag => .node (.literal tag) []
   | .unary tag body => .node (.literal tag) [body.expr]
@@ -45,7 +45,7 @@ theorem term_plug {n : Nat} (shape : Template n) (inputs : Fin n → Tree) :
   induction shape <;> simp_all [plug, expr, Expr.term,
     IntrinsicQuotation.tree, IntrinsicQuotation.forest]
 
-def condition {n : Nat} (shape : Template n) {bound free : SetContext}
+noncomputable def condition {n : Nat} (shape : Template n) {bound free : SetContext}
     (inputs : Fin n → SetTerm bound free) (output : SetTerm bound free) : SetFormula bound free :=
   shape.expr.term inputs ≐ₘ output
 
@@ -99,7 +99,7 @@ theorem negative_at_tree {T : SetTheory} (C : CertificateCore T) {n : Nat}
 end Template
 
 /-- 标签也是对象输入；有限分支表与正文大小、参数数目和候选输出无关。 -/
-def graph {n : Nat} (program : List (Nat × Template n)) {bound free : SetContext}
+noncomputable def graph {n : Nat} (program : List (Nat × Template n)) {bound free : SetContext}
     (tag : SetTerm bound free) (inputs : Fin n → SetTerm bound free)
     (output : SetTerm bound free) : SetFormula bound free :=
   anyOf (program.map (fun entry => (tag ≐ₘ numₘ(entry.1)) ∧ₘ entry.2.condition inputs output))
@@ -143,7 +143,7 @@ private theorem map_member_elim {α : Type _} {β : Type _} (f : α → β)
       cases h with
       | head => exact ⟨a, .head _, rfl⟩
       | tail _ h =>
-          obtain ⟨a', ha', hEq⟩ := ih h
+          obtain_dep ⟨a', ha', hEq⟩ := ih h
           exact ⟨a', .tail _ ha', hEq⟩
 
 theorem graph_positive {T : SetTheory} {n : Nat} (program : List (Nat × Template n))

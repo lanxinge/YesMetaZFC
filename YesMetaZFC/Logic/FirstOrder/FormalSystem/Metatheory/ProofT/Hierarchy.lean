@@ -49,7 +49,7 @@ structure Sigma1ProofGraph where
 namespace Delta0ProofGraph
 
 /-- `Delta0` proof graph 的 `Sigma1` 投影。 -/
-def toSigma1 (G : Delta0ProofGraph) : Sigma1ProofGraph where
+noncomputable def toSigma1 (G : Delta0ProofGraph) : Sigma1ProofGraph where
   condition := G.condition
   sigma1 proofCode conclusion :=
     (G.delta0 proofCode conclusion).to_sigma1
@@ -82,7 +82,7 @@ theorem neg_condition_pi1
   Formula.IsLevel1.neg (G.condition_sigma1 proofCode conclusion)
 
 /-- 普通一元可证性谓词。 -/
-def provability
+noncomputable def provability
     (G : Delta0ProofGraph)
     {bound free : SetContext}
     (conclusion : SetTerm bound free) : SetFormula bound free :=
@@ -115,7 +115,7 @@ theorem neg_provability_pi1
     (G.provability_sigma1 conclusion)
 
 /-- 在给定证明码以下不存在右侧公式的证明。 -/
-def no_smaller
+noncomputable def no_smaller
     (G : Delta0ProofGraph)
     {bound free : SetContext}
     (proofBound conclusion : SetTerm bound free) :
@@ -178,7 +178,7 @@ theorem no_smaller_delta0
           (conclusion.weakenBound SetSort.set)))
 
 /-- 左侧有证明，且在该证明码以下没有右侧证明。 -/
-def comparison
+noncomputable def comparison
     (G : Delta0ProofGraph)
     (D : Delta0CodeDomain)
     {bound free : SetContext}
@@ -233,7 +233,7 @@ theorem neg_comparison_pi1
     (G.comparison_sigma1 D left right)
 
 /-- 把右侧固定为左侧否定码得到 Rosser 可证性谓词。 -/
-def rosser_provability
+noncomputable def rosser_provability
     (G : Delta0ProofGraph)
     (D : Delta0CodeDomain)
     {bound free : SetContext}
@@ -276,7 +276,7 @@ theorem condition_sigma1
   G.sigma1 proofCode conclusion
 
 /-- 普通一元可证性谓词。 -/
-def provability
+noncomputable def provability
     (G : Sigma1ProofGraph)
     {bound free : SetContext}
     (conclusion : SetTerm bound free) : SetFormula bound free :=

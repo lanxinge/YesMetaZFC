@@ -35,9 +35,9 @@ set_predicate Kh_binary_d / kh_binary_m (ω X R J L n F r i j f x y) in M using 
   ⟪∃ g, Se_update0_d(ω,X,f,i,x,g) ∧ Kh_unary_d(ω,X,R,J,L,n,F,r,j,g,y)⟫
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 真值表的每行是有限赋值空间的子集。其实际值域用内部程序长度计数，
     所以即使容纳所有满足赋值，值域和整张表也在原遗传片段中。 -/
@@ -47,27 +47,27 @@ theorem kh_program_table_l {ω χ U X R J L n F b : M.Domain} (hw : M.IsOmega ω
     ∃ E C H, M.mem E U ∧ M.mem C U ∧ M.mem H U ∧ M.IsFunctionSpace I E b X ∧
       Fv_eval_d K b X R E n L F C H := by
   let lim := reg.isLimitOrdinal
-  obtain ⟨E,space⟩ := ZF.exists_functionSpace Z I b X
+  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I b X
   have finite := (fv_space_l K program.1 words).mpr space
   have eU := ZF.h_subsets_l I Z lim layer jU E finite.1
   have pg := (program.read_l Z hw).1
-  obtain ⟨H,run⟩ := seval_exists_l I Z X R E F pg.2.1.1
-  obtain ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I run.1.2.1 run.1.2.2
+  obtain_dep ⟨H,run⟩ := seval_exists_l I Z X R E F pg.2.1.1
+  obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I run.1.2.1 run.1.2.2
   have fn : M.IsSetFunctionFromTo I H n C :=
     ⟨run.1.2.1,run.1.2.2,fun i hi => (run.1.2.2 i).mp hi |>.imp fun B h => ⟨(range B).mpr ⟨i,h⟩,h⟩⟩
   have cert := fv_eval_of_l Z hw program space run (fn0_of_function_l K fn)
   have subset B (BC : M.mem B C) : M.MemberSubset B E := by
-    obtain ⟨i,iB⟩ := (range B).mp BC
-    obtain ⟨a,aL,ia⟩ := program.2.2.1.2.1 i (fn.input_mem_of_pairMember iB)
+    obtain_dep ⟨i,iB⟩ := (range B).mp BC
+    obtain_dep ⟨a,aL,ia⟩ := program.2.2.1.2.1 i (fn.input_mem_of_pairMember iB)
     exact (cert.2 i (fn.input_mem_of_pairMember iB) a aL B BC ia iB).1
-  obtain ⟨id,ii⟩ := ZF.exists_identityBijection Z I n
+  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I n
   have count := ZF.ordinal_image_bound_l I Z pg.2.1.1 ⟨id,ii.1⟩ fn
     (fun B BC => ((range B).mp BC).imp fun i h => ⟨fn.input_mem_of_pairMember h,h⟩)
   have nχ := lim.1.transitive ω wχ n pg.1
   have cU := ZFC.h_small_closed_l I CM hw reg wχ layer
     (fun B BC => ZF.h_subsets_l I Z lim layer eU B (subset B BC)) nχ count
   have nU := ZF.h_ordinal_l I Z lim layer nχ
-  exact ⟨E,C,H,eU,cU,kq_function_hmem_l Z hw lim wχ layer nU cU fn,space,cert⟩
+  exact_pack ⟨E,C,H,eU,cU,kq_function_hmem_l Z hw lim wχ layer nU cU fn,space,cert⟩
 
 /-- 对同一内部程序和完整赋值，有界真值证书可在同一个 Hχ 中取得，
     并且它精确读回原满足关系。 -/
@@ -84,18 +84,18 @@ theorem kh_program_small_l {ω χ U X R J L n F r f E₀ : M.Domain} (hw : M.IsO
     ssat_spaces_l I Z (R := R) pg bound space₀ space (hw.transitive K b hb) (fun _ h => h) hr f₀ sE agree
   constructor
   · intro yes
-    obtain ⟨b,hb,bound⟩ := sbound_exists_l I Z hw pg
+    obtain_dep ⟨b,hb,bound⟩ := sbound_exists_l I Z hw pg
     have pr := fb_program_of_l K pg hb bound fn
-    obtain ⟨E,C,H,eU,cU,hU,space,cert⟩ := kh_program_table_l CM hw reg wχ layer jU words pr
-    obtain ⟨s,cut⟩ := ZF.exists_restriction Z I f b
+    obtain_dep ⟨E,C,H,eU,cU,hU,space,cert⟩ := kh_program_table_l CM hw reg wχ layer jU words pr
+    obtain_dep ⟨s,cut⟩ := ZF.exists_restriction Z I f b
     have sE := (space s).mpr (cut.isSetFunctionFromTo ff (hw.transitive K b hb))
     have agree : Senv_agree_d I b f s := fun i x hi => ((cut.2 i x).trans (and_iff_right hi)).symm
     have at₀ := (cert.truth_l Z hw pr space hr).mpr ((compare hb bound space sE agree).mp yes)
     have bs := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer (reg.isCardinal.1.transitive ω wχ b hb)
-    exact ⟨b,E,C,H,s,bs,eU,cU,hU,ZF.h_transitive_l I Z layer _ eU _ sE,
+    exact_pack ⟨b,E,C,H,s,bs,eU,cU,hU,ZF.h_transitive_l I Z layer _ eU _ sE,
       pr,hr,(fv_space_l K hb words).mpr space,cert,sE,fun i hi x _ => agree i x hi,at₀⟩
   · rintro ⟨b,E,C,H,s,_,_,_,_,_,cert⟩
-    obtain ⟨pr,_,space,run,sE,agree,at₀⟩ := cert
+    obtain_dep ⟨pr,_,space,run,sE,agree,at₀⟩ := cert
     have space := (fv_space_l K pr.1 words).mp space
     have fs := (space s).mp sE
     have same : Senv_agree_d I b f s := fun i x hi =>
@@ -131,8 +131,8 @@ theorem kh_program_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
   · rintro ⟨b,E,C,H,s,h⟩
     exact small.mpr ⟨b.val,E.val,C.val,H.val,s.val,b.property,E.property,C.property,H.property,s.property,(read b E C H s).mp h⟩
   · intro yes
-    obtain ⟨b,E,C,H,s,bU,eU,cU,hU,sU,h⟩ := small.mp yes
-    exact ⟨⟨b,bU⟩,⟨E,eU⟩,⟨C,cU⟩,⟨H,hU⟩,⟨s,sU⟩,(read ⟨b,bU⟩ ⟨E,eU⟩ ⟨C,cU⟩ ⟨H,hU⟩ ⟨s,sU⟩).mpr h⟩
+    obtain_dep ⟨b,E,C,H,s,bU,eU,cU,hU,sU,h⟩ := small.mp yes
+    exact_pack ⟨⟨b,bU⟩,⟨E,eU⟩,⟨C,cU⟩,⟨H,hU⟩,⟨s,sU⟩,(read ⟨b,bU⟩ ⟨E,eU⟩ ⟨C,cU⟩ ⟨H,hU⟩ ⟨s,sU⟩).mpr h⟩
 
 /-- 源中的实际函数资格与传递背景逐点一致。这里只用函数图的有界语法。 -/
 theorem kh_function_iff_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.TransitiveSet U)
@@ -160,7 +160,7 @@ theorem kh_update_exists_l {ω χ U X i f x : M.Domain} (hw : M.IsOmega ω) (lim
     (wχ : M.mem ω χ) (layer : H_d I χ U) (xU : M.mem X U)
     (ff : M.IsSetFunctionFromTo I f ω X) (hi : M.mem i ω) (hx : M.mem x X) :
     ∃ g, M.mem g U ∧ Senv_update_d I f i x g ∧ M.IsSetFunctionFromTo I g ω X := by
-  obtain ⟨g,up,fn⟩ := senv_update_exists_l I Z ff hi hx
+  obtain_dep ⟨g,up,fn⟩ := senv_update_exists_l I Z ff hi hx
   exact ⟨g,kq_function_hmem_l Z hw lim wχ layer (ZF.h_ordinal_l I Z lim layer wχ) xU fn,up,fn⟩
 
 /-- 更新验证只检查实际定义域和值域，在同一个遗传片段中双向读取。 -/
@@ -191,7 +191,7 @@ theorem kh_unary_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
   let N := smdl_structure_l I (R := Q) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have ff := (space₀ f.val).mp f₀
-  obtain ⟨a,aU,up,fg⟩ := kh_update_exists_l CM hw reg.isLimitOrdinal wχ layer X.property ff hi hx
+  obtain_dep ⟨a,aU,up,fg⟩ := kh_update_exists_l CM hw reg.isLimitOrdinal wχ layer X.property ff hi hx
   let g : N.Domain := ⟨a,aU⟩
   have read b := kh_update_iff_l CM src tr K₀ w X i f x b (we.symm ▸ ff) (we.symm ▸ hi) hx
   have code := kh_program_hc_l CM hw reg wχ layer src K₀ w X R J L n F r g we words pg fn hr space₀ ((space₀ _).mpr fg)
@@ -218,7 +218,7 @@ theorem kh_binary_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
   let N := smdl_structure_l I (R := Q) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have ff := (space₀ f.val).mp f₀
-  obtain ⟨a,aU,up,fg⟩ := kh_update_exists_l CM hw reg.isLimitOrdinal wχ layer X.property ff hi hx
+  obtain_dep ⟨a,aU,up,fg⟩ := kh_update_exists_l CM hw reg.isLimitOrdinal wχ layer X.property ff hi hx
   let g : N.Domain := ⟨a,aU⟩
   have read b := kh_update_iff_l CM src tr K₀ w X i f x b (we.symm ▸ ff) (we.symm ▸ hi) hx
   have code := kh_unary_hc_l CM hw reg wχ layer src K₀ w X R J L n F r j g y we words pg fn hr space₀
@@ -250,7 +250,7 @@ theorem kh_words_iff_l {χ U c Q : M.Domain} (layer : H_d I χ U)
   · intro h f
     constructor
     · intro fJ
-      obtain ⟨n,nw,fn⟩ := (h ⟨f,tr _ J.property _ fJ⟩).mp ((mem _ J).mpr fJ)
+      obtain_dep ⟨n,nw,fn⟩ := (h ⟨f,tr _ J.property _ fJ⟩).mp ((mem _ J).mpr fJ)
       exact ⟨n.val,(mem n w).mp nw,(read n _).mp fn⟩
     · rintro ⟨n,nw,fn⟩
       let g : N.Domain := ⟨f,size nw fn⟩

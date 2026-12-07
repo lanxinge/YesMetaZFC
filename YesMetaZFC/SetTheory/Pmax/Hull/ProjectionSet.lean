@@ -5,9 +5,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel LargeCardinal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private def mh_projection_set_m {n} (ω Q T A D : Term n) : Formula 1 n :=
+private noncomputable def mh_projection_set_m {n} (ω Q T A D : Term n) : Formula 1 n :=
   .forallE (.iff (.mem .newest D.weaken) (.conj (.mem .newest A.weaken)
     (mh_projection_m ω.weaken Q.weaken T.weaken .newest)))
 
@@ -45,7 +45,7 @@ theorem mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A' : M.Domain}
     code := closedₛ[mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl] mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest }
   have sat x : ψ.denote ξ x ↔ Tp_projection_d I ω ω Q F T x :=
     readₛ mh_projection_sat_l Z (ξ.push x) (.bound 1) (.bound 2) (.bound 3) .newest hw space
-  obtain ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ξ A
+  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ξ A
   have sub : M.MemberSubset D A := fun x h => ((sep x).mp h).1
   have dK := ZF.h_subsets_l I Z lim hK aK D sub
   have real x (p : Tp_projection_d I ω ω Q F T x) : M.mem x A :=
@@ -73,17 +73,17 @@ theorem mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A' : M.Domain}
   let v : K₀.Domain := ⟨D,dK⟩
   have p₀ := (decode v).mpr (fun _ => Iff.rfl)
   have transfer := smap_source_l I Z hw src.1 dst.1 map (.existsE φ) closed ρ η graph
-  obtain ⟨u,pu⟩ := (Formula.satisfies_exists_iff _ _).mp
+  obtain_dep ⟨u,pu⟩ := (Formula.satisfies_exists_iff _ _).mp
     (transfer.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨v,p₀⟩))
-  obtain ⟨E,eK,ue⟩ := map.1.1.2.2 u.val u.property
+  obtain_dep ⟨E,eK,ue⟩ := map.1.1.2.2 u.val u.property
   let e : K₀.Domain := ⟨E,eK⟩
   have pe := (smap_source_l I Z hw src.1 dst.1 map φ closed (ρ.push u) (η.push e) (Fin.cases ue graph)).mp pu
   have eq : E = D := Z.1.eq_of_same_members E D fun x =>
     ⟨fun hx => ((decode e).mp pe ⟨x,trK E eK x hx⟩).mp hx,
      fun hx => ((decode e).mp pe ⟨x,trK D dK x hx⟩).mpr hx⟩
   have ud : Rd_entry_d u.val D j := eq ▸ ue
-  refine ⟨D,u.val,u.property,ud,sub,read,fun x xN => ?_⟩
-  obtain ⟨y,_,xy⟩ := map.1.1.2.2 x xN
+  refine_pack ⟨D,u.val,u.property,ud,sub,read,fun x xN => ?_⟩
+  obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x xN
   have wN := map.1.1.input_mem_of_pairMember wj
   have nat := map.natural_l Z hw trN trK src dst wN
   have fix (fx : Fn0_d ω ω x) : x = y := map.1.1.1.2 x x y

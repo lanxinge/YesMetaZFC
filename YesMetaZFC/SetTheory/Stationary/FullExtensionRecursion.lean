@@ -16,8 +16,8 @@ theorem fe_recursion_identity_l (hE : E.Models ZF) {X U K : E.Domain}
     (equation : ∀ a x, Rd_entry_d a x K → ∀ y,
       E.mem y x ↔ ∃ b, E.mem b a ∧ Rd_entry_d b y K) :
     ∀ a x, Rd_entry_d a x K → x = a := by
-  obtain ⟨S,wf,read⟩ := wf_membership_l hE X
-  obtain ⟨D,fd,id⟩ := fn0_identity_l (ZF.modelsKP hE) X
+  obtain_dep ⟨S,wf,read⟩ := wf_membership_l hE X
+  obtain_dep ⟨D,fd,id⟩ := fn0_identity_l (ZF.modelsKP hE) X
   have graph : Wc_graph_d X S K := by
     refine ⟨(fn0_function_l (ZF.modelsKP hE) fn).1.1,fun a x ax => ⟨(fn.bound_l ax).1,?_,?_⟩⟩
     · exact fun b hb _ => (fn.2.1 b hb).imp fun _ hy => hy.2

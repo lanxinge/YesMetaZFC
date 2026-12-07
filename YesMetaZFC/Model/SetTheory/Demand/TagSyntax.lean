@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_retag_formula_d / td_retag_m (ω A S U V e o T U' V') in M using I, hZF.1 satisfies td_retag_formula_l :=
   ⟪∃ P Y F P' Y' F' f, Formula.satisfies_isCartesianProduct_iff(P, U, V) ∧

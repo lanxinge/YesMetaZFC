@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 section
 variable (hKP : M.Models KP)
@@ -47,10 +47,10 @@ theorem pn_agree_sat_l (hKP : M.Models KP) {d} (η : Env M d) (X Y π N Z σ ρ 
   simp (disch := first | assumption | exact hKP.1) only [pn_agree_read_l, Pn_agree_native_d]
   constructor
   · rintro ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', p⟩, q, r, s⟩
-    exact ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', fun x y hx => p x hx y⟩, q, r, s⟩
+    exact_pack ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', fun x y hx => p x hx y⟩, q, r, s⟩
   · intro h
-    obtain ⟨W, wx, wn, w, w', p⟩ := h.source_rank
-    exact ⟨h.source_left, h.target_left, h.source_right, h.target_right, h.source_limit, h.target_limit,
+    obtain_dep ⟨W, wx, wn, w, w', p⟩ := h.source_rank
+    exact_pack ⟨h.source_left, h.target_left, h.source_right, h.target_right, h.source_limit, h.target_limit,
       ⟨W, wx, wn, w, w', fun x hx y => p x y hx⟩, h.target_rank, h.left_end, h.right_end⟩
 
 set_predicate Pn_row_d / pn_row_m (ω a X P π ι) in M using I, hZF, hZF.1 :=
@@ -70,28 +70,28 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem pn_initial_row_l {ω β P a X R b S π η : M.Domain}
     (hω : M.IsOmega ω) (above : M.mem ω β) (regular : M.IsRegularCardinal I β)
     (rank : V_d I β P) (hX : M.TransitiveSet X) (hm : Smem_d I a X R) (hn : Smem_d I b P S)
     (embed : Smap_d I ω a b X P π) (countable : M.IsSetInjectionFromTo I η X ω) :
     ∃ ι, Pn_row_d hZF ω a X P π ι := by
-  obtain ⟨K, S', model⟩ := pn_regular_model_l hZFC hω above regular rank
-  obtain ⟨b', code⟩ := model.source.code
+  obtain_dep ⟨K, S', model⟩ := pn_regular_model_l hZFC hω above regular rank
+  obtain_dep ⟨b', code⟩ := model.source.code
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 code hn
-  obtain ⟨T, μ, tc, hμ, size⟩ := ZF.hmem_of_subset_l I hZF regular.isLimitOrdinal hX
+  obtain_dep ⟨T, μ, tc, hμ, size⟩ := ZF.hmem_of_subset_l I hZF regular.isLimitOrdinal hX
     (fun _ h => h) above ⟨η, countable⟩
   have hXP := ZF.rk_transitive_bound_l I hZF tc.1 regular.isCardinal hμ size rank X tc.2.1
-  obtain ⟨C, hC, fn, hπ⟩ := ZF.v_small_function_l hZF regular above ⟨η, countable⟩ hXP rank embed.1.1
-  obtain ⟨U, hU, xu, wu⟩ := v_joint_bound_l I rank hXP model.source.omega_mem
+  obtain_dep ⟨C, hC, fn, hπ⟩ := ZF.v_small_function_l hZF regular above ⟨η, countable⟩ hXP rank embed.1.1
+  obtain_dep ⟨U, hU, xu, wu⟩ := v_joint_bound_l I rank hXP model.source.omega_mem
   have hη : M.mem η P := v_relation_mem_l I rank regular.isLimitOrdinal hU (fun p hp => by
-    obtain ⟨x, hx, i, hi, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) countable.1).1 p hp
+    obtain_dep ⟨x, hx, i, hi, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) countable.1).1 p hp
     exact ⟨x, xu x hx, i, wu i hi, pair⟩)
-  obtain ⟨ι, hι, index⟩ := sc_graph_numbering_l hZF hω model.source.transitive code model.source.theory
+  obtain_dep ⟨ι, hι, index⟩ := sc_graph_numbering_l hZF hω model.source.transitive code model.source.theory
     model.source.omega_mem hXP hC hη hπ countable (fn0_of_function_l (ZF.modelsKP hZF) fn)
-  exact ⟨ι, hX, R, S', b', ω, K, hm, code, model, hπ, hι, embed, index⟩
+  exact_pack ⟨ι, hX, R, S', b', ω, K, hm, code, model, hπ, hι, embed, index⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -104,8 +104,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem pn_initial_pull_l {ω B R b K U S u J π a d β V P : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S)
@@ -113,17 +113,17 @@ theorem pn_initial_pull_l {ω B R b K U S u J π a d β V P : M.Domain}
     (count : M.CardinalLessOrEqual I B ω) (had : Rd_entry_d a d π) (md : Smem_d I d V P)
     (above : M.mem ω β) (regular : M.IsRegularCardinal I β) (rank : V_d I β V) :
     ∃ X Q p ι, Smem_d I a X Q ∧ Rd_entry_d X V π ∧ M.IsRestrictionOf I p π X ∧ Pn_row_d hZF ω a X V p ι := by
-  obtain ⟨L, seq⟩ := ZF.fseq_space_exists_l I hZF source.omega ω
-  obtain ⟨P', child⟩ := ep_regular_source_l hZFC source.omega above regular rank above (fun _ h => h) seq
-  obtain ⟨d', md'⟩ := child.code
+  obtain_dep ⟨L, seq⟩ := ZF.fseq_space_exists_l I hZF source.omega ω
+  obtain_dep ⟨P', child⟩ := ep_regular_source_l hZFC source.omega above regular rank above (fun _ h => h) seq
+  obtain_dep ⟨d', md'⟩ := child.code
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 md' md
-  obtain ⟨X, Q, _, p, mx, sx, hXV, restriction, hp⟩ := ep_set_source_pull_l hZF source target mb mu hj had md child
+  obtain_dep ⟨X, Q, _, p, mx, sx, hXV, restriction, hp⟩ := ep_set_source_pull_l hZF source target mb mu hj had md child
   obtain ⟨η, inj⟩ := count
   obtain ⟨η', res⟩ := ZF.exists_restriction hZF I η X
   have index : M.IsSetInjectionFromTo I η' X ω :=
     ⟨res.isSetFunctionFromTo inj.1 (source.transitive X (hj.1.1.input_mem_of_pairMember hXV)),
       fun x y n hx hy => inj.2 x y n ((res.2 x n).mp hx).2 ((res.2 y n).mp hy).2⟩
   obtain ⟨ι, row⟩ := pn_initial_row_l hZFC source.omega above regular rank sx.transitive mx md hp index
-  exact ⟨X, Q, p, ι, mx, hXV, restriction, row⟩
+  exact_pack ⟨X, Q, p, ι, mx, hXV, restriction, row⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

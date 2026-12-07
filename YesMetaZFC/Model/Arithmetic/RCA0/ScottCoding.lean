@@ -12,7 +12,7 @@ open Logic.Arithmetic.NatPairing Logic.Arithmetic.PrimitiveRecursive
 open Logic.Arithmetic.Recursive Logic.Arithmetic.BinaryWord PA.Scott
 set_option autoImplicit false
 
-def packed_l (a : Nat) : Nat :=
+noncomputable def packed_l (a : Nat) : Nat :=
   pair_l a.log2 (pack_l (fun i => (a.testBit (a.log2-(i+1))).toNat) a.log2)
 
 theorem packed_rec_m : Rec_d packed_l := by
@@ -34,7 +34,7 @@ theorem packed_word_m (f : Nat → Bool) (n : Nat) : packed_l (word_l f n) = bit
   rw [word_bit_m f hi, List.getElem?_eq_getElem e, Option.getD_some, path_bit]
   cases f i <;> rfl
 
-def read_heap_l (z k : Nat) : Nat :=
+noncomputable def read_heap_l (z k : Nat) : Nat :=
   word_l (fun i => decide (entry_l (snd_l z) i = 1)) k
 
 theorem read_heap_prim_m : primitive_l (fun z => read_heap_l (fst_l z) (snd_l z)) := by
@@ -61,7 +61,7 @@ theorem read_heap_word_m (f : Nat → Bool) {k n : Nat} (h : k ≤ n) :
   cases f i <;> rfl
 
 /-- 对所有前缀查询原树。输入在非规范码上的取值不参与 Scott 树公理。 -/
-def checked_l (X : Nat → Bool) (z : Nat) : Bool :=
+noncomputable def checked_l (X : Nat → Bool) (z : Nat) : Bool :=
   decide (all_l (fun t => Oracle.bit_l X (read_heap_l (fst_l t) (snd_l t))) z (fst_l z+1) = 1)
 
 theorem checked_rec_m (X : Nat → Bool) : Oracle.Rec_d X (Oracle.bit_l (checked_l X)) := by

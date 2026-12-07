@@ -20,9 +20,9 @@ inductive IsLevy : Bool → Nat → {d : Nat} → Formula 1 d → Prop where
   | forallMem {p n d} (x : Term d) {φ : Formula 1 (d+1)} :
       IsLevy p n φ → IsLevy p n (forallMem x φ)
 
-abbrev IsSigma1 {d} (φ : Formula 1 d) := IsLevy true 1 φ
-abbrev IsPi1 {d} (φ : Formula 1 d) := IsLevy false 1 φ
-abbrev IsSigma2 {d} (φ : Formula 1 d) := IsLevy true 2 φ
-abbrev IsPi2 {d} (φ : Formula 1 d) := IsLevy false 2 φ
+noncomputable abbrev IsSigma1 {d} (φ : Formula 1 d) := IsLevy true 1 φ
+noncomputable abbrev IsPi1 {d} (φ : Formula 1 d) := IsLevy false 1 φ
+noncomputable abbrev IsSigma2 {d} (φ : Formula 1 d) := IsLevy true 2 φ
+noncomputable abbrev IsPi2 {d} (φ : Formula 1 d) := IsLevy false 2 φ
 
 end YesMetaZFC.SetTheory.Definitional.Project.Formula

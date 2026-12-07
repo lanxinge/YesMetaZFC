@@ -18,7 +18,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原图在已实施区间精确保持时，整份复制历史改读同一新原图。 -/
 theorem Ic_history_d.original_prefix_l
@@ -38,13 +38,13 @@ theorem Ic_history_d.original_prefix_l
     · exact hZF.1.eq_of_same_members j n eq ▸ hij
   have index {i X A π z Z α} (ai : Ic_at_d H i X A π z Z α) : M.mem i m :=
     (hist.domain i).mpr (ai.imp fun _ h => h.1)
-  refine ⟨hist.diagram,?_,hist.function,hist.domain,?_,?_,hist.cuts,?_,?_,?_,?_⟩
+  refine_pack ⟨hist.diagram,?_,hist.function,hist.domain,?_,?_,hist.cuts,?_,?_,?_,?_⟩
   · intro i j
     exact (hist.order i j).trans ⟨fun ⟨h,hj⟩ => ⟨(old_order i j hj).mpr h,hj⟩,
       fun ⟨h,hj⟩ => ⟨(old_order i j hj).mp h,hj⟩⟩
   · intro i r hr
-    obtain ⟨a,X,A,π,z,Z,α,cell,ha,hz,row⟩ := hist.rows i r hr
-    exact ⟨a,X,A,π,z,Z,α,cell,codes i a ((hist.domain i).mpr ⟨r,hr⟩) ha,hz,row⟩
+    obtain_dep ⟨a,X,A,π,z,Z,α,cell,ha,hz,row⟩ := hist.rows i r hr
+    exact_pack ⟨a,X,A,π,z,Z,α,cell,codes i a ((hist.domain i).mpr ⟨r,hr⟩) ha,hz,row⟩
   · intro i j X A π z Z α Y B σ u U β ai aj hij
     have hin := prior (index aj) hij
     rcases hist.past i j X A π z Z α Y B σ u U β ai aj hij with
@@ -88,7 +88,7 @@ theorem Ic_history_d.original_extend_l
       (∀ i ρ, Rd_entry_d i ρ L₁ ↔ Rd_entry_d i ρ L ∨ i = n ∧ ρ = μ) ∧
       Ic_history_d hZF ω T₁ Q₁ G₁ E₁ L₁ m H S Qw Gw := by
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  obtain ⟨L₁,fn,lv,entries⟩ := tree.levels_extend_l hZF hm lf levels next extension move payload
+  obtain_dep ⟨L₁,fn,lv,entries⟩ := tree.levels_extend_l hZF hm lf levels next extension move payload
   have oldMoves := extension.2.2.2.2.2
   have oldLevel i ρ (hi : M.mem i n) : Rd_entry_d i ρ L₁ ↔ Rd_entry_d i ρ L :=
     (entries i ρ).trans ⟨fun h => h.elim id (fun e => (ir n (e.1 ▸ hi)).elim), Or.inl⟩
@@ -108,7 +108,7 @@ theorem Ic_history_d.bound_extend_l
     (extension : It_extension_d m i k T Q G E θ T₁ Q₁ G₁ E₁) (hn : M.mem n m)
     (bound : Ic_bound_d I H Q N R σ n χ) : Ic_bound_d I H Q₁ N R σ n χ := by
   have codes j a (hj : M.mem j m) : Rd_entry_d j a Q₁ ↔ Rd_entry_d j a Q := by
-    obtain ⟨b, hb⟩ := (tree.diagram.model_domain j).mp hj
+    obtain_dep ⟨b, hb⟩ := (tree.diagram.model_domain j).mp hj
     exact ⟨fun ha => (next.diagram.model_function.2 j a b ha (extension.2.2.1 j b hb)).symm ▸ hb,
       extension.2.2.1 j a⟩
   have heights j (hj : M.mem j n) μ :
@@ -138,9 +138,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Ic_two_step_d
+noncomputable def Ic_two_step_d
     (ω c₀ Xᵣ Rᵣ c X Rₓ b N Rₕ q Γ ks zs n m T Q G E Λ H QT GT k o₀ B σ
       wₚ ηₚ Cₚ κp δₚ rₚ Ls Js Os Zs Ds ps Vs Ws qs d P Rₚ j₀ q' p qN Cᵣ S₀ ηN CN γ₀ Bγ Dₛ tₛ
       wₛ ηₛ Cₛ : M.Domain)

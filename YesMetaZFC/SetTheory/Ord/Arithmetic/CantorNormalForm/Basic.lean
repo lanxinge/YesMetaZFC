@@ -10,7 +10,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- Cantor 正规形在一个索引处的递推方程。 -/
-def IsCantorNormalFormStep {ℳ : Structure.{u}}
+noncomputable def IsCantorNormalFormStep {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω α exponents coefficients values index : ℳ.Domain) :
     Prop :=
   ∀ exponent coefficient previous,
@@ -32,7 +32,7 @@ def IsCantorNormalFormStep {ℳ : Structure.{u}}
 指数按从低到高的顺序存储，使归纳构造可以在末尾追加新的首项；`values` 在索引
 `0` 处取 `0`，并在每个后继位置保存加入当前单项式后的部分值。
 -/
-def IsCantorNormalFormBelow {ℳ : Structure.{u}}
+noncomputable def IsCantorNormalFormBelow {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω bound α length exponents coefficients values : ℳ.Domain) :
     Prop :=
   ℳ.mem length ω ∧
@@ -47,7 +47,7 @@ def IsCantorNormalFormBelow {ℳ : Structure.{u}}
         ℳ.IsCantorNormalFormStep 𝕀
           ω bound exponents coefficients values index
 /-- 环境上界取表示值本身时，得到普通对象层有限 Cantor 正规形。 -/
-def IsCantorNormalForm {ℳ : Structure.{u}}
+noncomputable def IsCantorNormalForm {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω α length exponents coefficients values : ℳ.Domain) :
     Prop :=
   ℳ.IsCantorNormalFormBelow 𝕀
@@ -88,7 +88,7 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- Cantor 正规形在给定索引处的对象语言递推方程。 -/
-def isCantorNormalFormStep (𝒞 : OrderedPairConvention)
+noncomputable def isCantorNormalFormStep (𝒞 : OrderedPairConvention)
     {depth : Nat} (ω α exponents coefficients values index : Term depth) :
     Formula 1 depth :=
   .forallE <| .forallE <| .forallE <| .imp (.conj (orderedPairMem 𝒞 index.weaken.weaken.weaken (.bound 2) exponents.weaken.weaken.weaken) <|
@@ -108,7 +108,7 @@ def isCantorNormalFormStep (𝒞 : OrderedPairConvention)
                     values.weaken.weaken.weaken.weaken.weaken.weaken.weaken))
 derive_free_closed isCantorNormalFormStep
 /-- 带环境上界的对象层有限 Cantor 正规形。 -/
-def isCantorNormalFormBelow (𝒞 : OrderedPairConvention)
+noncomputable def isCantorNormalFormBelow (𝒞 : OrderedPairConvention)
     {depth : Nat} (ω bound α length exponents coefficients values : Term depth) :
     Formula 1 depth :=
   .conj (.mem length ω) <|
@@ -127,7 +127,7 @@ def isCantorNormalFormBelow (𝒞 : OrderedPairConvention)
           values.weaken.weaken Term.newest
 derive_free_closed isCantorNormalFormBelow
 /-- 环境上界取表示值本身时，得到普通对象层有限 Cantor 正规形。 -/
-def isCantorNormalForm (𝒞 : OrderedPairConvention)
+noncomputable def isCantorNormalForm (𝒞 : OrderedPairConvention)
     {depth : Nat} (ω α length exponents coefficients values : Term depth) :
     Formula 1 depth :=
   isCantorNormalFormBelow 𝒞

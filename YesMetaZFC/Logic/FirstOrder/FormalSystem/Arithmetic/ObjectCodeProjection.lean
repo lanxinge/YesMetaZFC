@@ -10,14 +10,14 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofCode
 open ObjectHorn
 set_option autoImplicit false
 
-def tag (input : Nat) : Nat := (godel_unpair_value (input - 1)).1
-def payload (input : Nat) : Nat := (godel_unpair_value (input - 1)).2
-def head (input : Nat) : Nat := (godel_unpair_value (payload input)).1
-def tail (input : Nat) : Nat := (godel_unpair_value (payload input)).2
-def get (input : Nat) : Nat → Nat
+noncomputable def tag (input : Nat) : Nat := (godel_unpair_value (input - 1)).1
+noncomputable def payload (input : Nat) : Nat := (godel_unpair_value (input - 1)).2
+noncomputable def head (input : Nat) : Nat := (godel_unpair_value (payload input)).1
+noncomputable def tail (input : Nat) : Nat := (godel_unpair_value (payload input)).2
+noncomputable def get (input : Nat) : Nat → Nat
   | 0 => head input
   | n + 1 => get (tail input) n
-def field (input index : Nat) : Nat := get (payload input) index
+noncomputable def field (input index : Nat) : Nat := get (payload input) index
 
 @[simp] theorem tag_node (tagValue : Nat) (fields : List Nat) :
     tag (nodeValue tagValue fields) = tagValue := by

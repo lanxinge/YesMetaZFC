@@ -39,16 +39,16 @@ theorem Td_setup_d.issue_payload_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Doma
     ∃ v : Fin 24 → M.Domain, Td_issue_payload_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       p.ω p.δ p.E p.P a v := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
+  obtain_dep ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
     move,hk,hκ,arity,_,_,request,_,_,data,_⟩ := aux
-  obtain ⟨d₀,q₀,N₀,m₀,arity₀,hd,hq,hN,hm⟩ := td_arity_exists_l hZF setup.omega hk
-  obtain ⟨ed,eq,en,em⟩ := arity₀.unique_l hZF arity
+  obtain_dep ⟨d₀,q₀,N₀,m₀,arity₀,hd,hq,hN,hm⟩ := td_arity_exists_l hZF setup.omega hk
+  obtain_dep ⟨ed,eq,en,em⟩ := arity₀.unique_l hZF arity
   subst d₀ q₀ N₀ m₀
-  obtain ⟨H,_,table,_⟩ := setup.programs
-  obtain ⟨b,z,σ,_,program,_⟩ := table.get_l hZFC hq
+  obtain_dep ⟨H,_,table,_⟩ := setup.programs
+  obtain_dep ⟨b,z,σ,_,program,_⟩ := table.get_l hZFC hq
   let v : Fin 24 → M.Domain := fun i =>
     [ℓ,k,κ,u,d,q,N,m,B,U,E,g₀,g₁,g₂,g₃,b,z,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i
-  refine ⟨v,move,hk,hκ,arity,hd,hq,hN,hm,request.1,data,?_⟩
+  refine_pack ⟨v,move,hk,hκ,arity,hd,hq,hN,hm,request.1,data,?_⟩
   refine Eq.mp ?_ program
   congr 1
   funext i
@@ -65,15 +65,15 @@ end
 
 section
 variable (hZF : M.Models ZF)
-local notation "hKP" => ZF.modelsKP hZF
-local notation "I" => kp_pair_l hKP
+local_alias "hKP" => ZF.modelsKP hZF
+local_alias "I" => kp_pair_l hKP
 
 set_predicate Td_issue_control_fields_d / td_issue_control_fields_m (p:12 ) in M using hZF, hZF.1, hKP, I :=
   ⟪∀ n h a, td_aux_fields_sat_l(p,n,h,a) → Td_issue_result_d(p[0] ,p[5] ,p[9] ,p[10] ,a)⟫
 
 end
 
-def td_issue_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
+noncomputable def td_issue_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_issue_control_fields_m p.values_l
 
 @[simp] theorem td_issue_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
@@ -103,7 +103,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def td_issued_payload_d {α : Type u} (v : Fin 47 → α) : Fin 24 → α :=
+noncomputable def td_issued_payload_d {α : Type u} (v : Fin 47 → α) : Fin 24 → α :=
   fun i => v ⟨22+i.val,by omega⟩
 
 variable (hZF : M.Models ZF) in
@@ -111,7 +111,7 @@ set_predicate Td_issued_aux_d / td_issued_aux_m (v:47) in M
     using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
   ⟪∃ h, fseq_end_sat_l(v[0] ,v[20] ,h,v[21]) ∧ td_aux_fields_sat_l(selectₛ(v, fun (i : Fin 12) => i.castAdd 35) ,v[19] ,h,v[21])⟫
 
-def td_issued_aux0_m : Formula 1 47 := td_issued_aux_m Term.bound
+noncomputable def td_issued_aux0_m : Formula 1 47 := td_issued_aux_m Term.bound
 
 theorem td_issued_aux0_closed_l : td_issued_aux0_m.FreeClosed :=
   td_issued_aux_m_freeClosed _ (fun _ => rfl)
@@ -139,7 +139,7 @@ set_predicate Td_issued_fields_d / td_issued_fields_m (v:47) in M
     Td_issue_payload_d(v[0] ,v[5] ,v[9] ,v[10] ,v[21] ,selectₛ(v, fun (i : Fin 24) => (Fin.natAdd 22 i).castAdd 1)) ∧
     Formula.satisfies_bind_closed_l[⟨td_issued_aux0_m,td_issued_aux0_closed_l⟩] (v[0] ,v)⟫
 
-def td_issued0_m : Formula 1 47 := td_issued_fields_m Term.bound
+noncomputable def td_issued0_m : Formula 1 47 := td_issued_fields_m Term.bound
 
 @[simp] theorem td_issued0_closed_l : td_issued0_m.FreeClosed :=
   td_issued_fields_m_freeClosed _ (fun _ => rfl)
@@ -180,7 +180,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_rules_d.answer_at_l {p : Tg_params_d M.Domain} {X F L G J h i n v : M.Domain}
     (rules : Td_rules_d hZF p X F L J) (space : Fseq_space_d I p.ω X F)
@@ -188,19 +188,19 @@ theorem Td_rules_d.answer_at_l {p : Tg_params_d M.Domain} {X F L G J h i n v : M
     (hi : M.mem i p.ω) (fn : Fn0_d i X h) (hn : M.mem n p.ω)
     (event : Tg_event_d I p.c n p.a h v) :
     ∃ s, M.MemberSubset s h ∧ Td_answer_d hZF p n s v := by
-  obtain ⟨j,div,value⟩ := event
+  obtain_dep ⟨j,div,value⟩ := event
   have hKP := ZF.modelsKP hZF
   have fj := (fn.bound_l value).1
   have hj := rules.omega.transitive hKP i hi j fj
-  obtain ⟨s,cut⟩ := ZF.exists_restriction hZF I h j
+  obtain_dep ⟨s,cut⟩ := ZF.exists_restriction hZF I h j
   have fs := cut.isSetFunctionFromTo (fn0_function_l hKP fn)
     ((rules.omega.members_areOrdinals hKP i hi).transitive j fj)
   have sub := (ds_restrict_iff_l I fs (fn0_function_l hKP fn).1).mp cut
-  obtain ⟨k,t,hk,ft,endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hj fs (fn.bound_l value).2
+  obtain_dep ⟨k,t,hk,ft,endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hj fs (fn.bound_l value).2
   have th := ds_append_sub_l I hZF.1 fs endt sub value
   have check := ((rules.checks t).mp
     (((legal h).mp hh).2 t ((space t).mpr ⟨k,hk,ft⟩) th)).2
-  obtain ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
+  obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
   have step := (td_step_read_l hZF (rules.omega.members_areOrdinals hKP j hj)
     (rules.omega.members_areOrdinals hKP p.c hc) ⟨p.b,rules.three.predecessor_mem⟩ hn div).mp
       (check.end_l hZF (fn0_of_function_l hKP fs) endt)
@@ -228,23 +228,23 @@ theorem td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_iss
   have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) :=
     (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
   have position := (cg_control_sat_l I hZF.1 false ..).mp control.2.1
-  obtain ⟨h,sub,valid⟩ := rules.answer_at_l hZF position.space position.legal
+  obtain_dep ⟨h,sub,valid⟩ := rules.answer_at_l hZF position.space position.legal
     ((position.positions _).mp state.position).1 state.time state.history
       (rules.omega.transitive hKP _ state.round _ earlier) answer
-  obtain ⟨a',ℓ',j',κ',u',τ',w',d',q',n',m',_,_,_,_,_,_,_,C,V,Du,Dw,pn,pm,pp,pb,ph,
+  obtain_dep ⟨a',ℓ',j',κ',u',τ',w',d',q',n',m',_,_,_,_,_,_,_,C,V,Du,Dw,pn,pm,pp,pb,ph,
     _,_,_,_,_,_,_,_,_,request',move',pair',arity',_,hτ,queryRequest,queryRow,_,reply⟩ := valid
-  obtain ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
+  obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
   have request' : Tg_event_d I (ι.bound 4) (ι.bound 22) (ι.bound 1) (ι.bound 20) a' := by
-    obtain ⟨i,div,p,pair,hp⟩ := request'
+    obtain_dep ⟨i,div,p,pair,hp⟩ := request'
     exact ⟨i,div,p,pair,sub p hp⟩
   have eq := request'.unique_l hZF (rules.omega.members_areOrdinals hKP _ hc)
     (fn0_function_l hKP state.history).1 request
   subst a'
-  obtain ⟨eℓ,ej,eκ,eu⟩ := move'.unique_l move
+  obtain_dep ⟨eℓ,ej,eκ,eu⟩ := move'.unique_l move
   subst ℓ' j' κ' u'
   obtain ⟨eτ,ew⟩ := kpair_injective_l M pair' pair
   subst τ' w'
-  obtain ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
+  obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
   have tables := control.1
   simp only [td_tables_m,Formula.satisfies_conj_iff] at tables
@@ -255,9 +255,9 @@ theorem td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_iss
   simp only [Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,td_arity_sat_l I hZF.1,
     v_sat_l I hZF.1,tt_constants0_sat_l hZF.1,tt_pool_sat_l I hKP,
     tg_height_query_sat_l I hKP] at row
-  obtain ⟨d',q',n',m',arity',base,constants',_,pool',_,_,_,_,height,_⟩ := row
+  obtain_dep ⟨d',q',n',m',arity',base,constants',_,pool',_,_,_,_,height,_⟩ := row
   change Td_arity_d I j d' q' n' m' at arity'
-  obtain ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
+  obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
   have eB : C = B := ZF.v_unique_l I hZF base rank
   subst C
@@ -265,7 +265,7 @@ theorem td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_iss
   subst V
   have eD : Dw = D := pool'.unique_l hZF.1 I pool
   subst Dw
-  obtain ⟨_,_,_,_,_,_,member⟩ := reply
+  obtain_dep ⟨_,_,_,_,_,_,member⟩ := reply
   exact ⟨ph,height,member⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -279,7 +279,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td_control0_m)
     {n h a j t : M.Domain}
@@ -297,16 +297,16 @@ theorem td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td_co
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at data
   have rules := (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp data.2.2.1
   have parsed := aux
-  obtain ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
+  obtain_dep ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
     move,hk,hκ,arity,_,_,request,_,_,ee,_⟩ := parsed
-  obtain ⟨d',q',N',m',arity',hd,hq,hN,hm⟩ := td_arity_exists_l hZF rules.omega hk
-  obtain ⟨rfl,rfl,rfl,rfl⟩ := arity'.unique_l hZF arity
+  obtain_dep ⟨d',q',N',m',arity',hd,hq,hN,hm⟩ := td_arity_exists_l hZF rules.omega hk
+  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := arity'.unique_l hZF arity
   have tables := data.1
   simp only [td_tables_m,Formula.satisfies_conj_iff] at tables
   have programs := tables.1.2.2.1
   simp only [Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,
     tg_program_data_sat_l hZF.1,Definitional.Term.eval_weaken] at programs
-  obtain ⟨b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆,program⟩ := programs q' hq
+  obtain_dep ⟨b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆,program⟩ := programs q' hq
   let ψ : Env M 47 := ⟨fun i =>
     [ρ.bound 0,ρ.bound 1,ρ.bound 2,ρ.bound 3,ρ.bound 4,ρ.bound 5,ρ.bound 6,
       ρ.bound 7,ρ.bound 8,ρ.bound 9,ρ.bound 10,ρ.bound 11,ρ.bound 12,ρ.bound 13,
@@ -318,7 +318,7 @@ theorem td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td_co
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
           (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))))))))) i
-  refine ⟨ψ,head,rfl,rfl,rfl,rfl,(td_issued_sat_l I hZF.1 ψ).mpr
+  refine_pack ⟨ψ,head,rfl,rfl,rfl,rfl,(td_issued_sat_l I hZF.1 ψ).mpr
     ⟨?_,hn,hj,fn,position,clock,event,⟨move,hk,hκ,arity,hd,hq,hN,hm,request.1,ee,program⟩,?_⟩⟩
   · exact (Formula.closed_env_l td_control0_m td_control0_closed_l (funext head)).mpr control
   · simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
@@ -337,16 +337,16 @@ theorem td_issued_start_l (ρ : Env M 19) (control : Formula.satisfies ρ td_con
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at data
   have rules := (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp data.2.2.1
   have strategy := (cg_control_sat_l I hZF.1 false ..).mp data.2.1
-  obtain ⟨a,h,j,_,value,ending,hj,_,fn,position,clock,aux,event,ℓ,κ,u,move⟩ :=
+  obtain_dep ⟨a,h,j,_,value,ending,hj,_,fn,position,clock,aux,event,ℓ,κ,u,move⟩ :=
     rules.start_l hZF strategy
   have hn := num_mem_l hZF.1 rules.omega (show Num_d 0 (ρ.bound 1) from rules.empty)
-  obtain ⟨ψ,head,round,history,played,time,valid⟩ :=
+  obtain_dep ⟨ψ,head,round,history,played,time,valid⟩ :=
     td_control_issue_l hZF ρ control hn hj fn position clock event ending aux
   have payload := (td_issued_sat_l I hZF.1 ψ).mp valid |>.payload
   have parsed : Td_move_d a (ψ.bound 22) (ψ.bound 23) (ψ.bound 24) (ψ.bound 25) :=
     played ▸ payload.1
   have reset := (parsed.unique_l move).2.1
-  exact ⟨ψ,head,valid,round,reset,played.symm ▸ value,history.symm ▸ played.symm ▸ ending⟩
+  exact_pack ⟨ψ,head,valid,round,reset,played.symm ▸ value,history.symm ▸ played.symm ▸ ending⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -359,7 +359,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原控制把实际合法回答追加到历史；此步不涉及辅助字母的枚举。 -/
 theorem td_issued_answer_history_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
@@ -426,16 +426,16 @@ theorem td_issued_next_l (ι : Env M 47) (issued : Formula.satisfies ι td_issue
     by_cases even : Gm_even_d I p.ω (ι.bound 19)
     · exact ⟨x,input,fun _ => rfl,fun no => (no even).elim,
         rules.digit_l hZF strategy hj state.round position fn clock even input letters⟩
-    · obtain ⟨y,hy,value,ending⟩ :=
+    · obtain_dep ⟨y,hy,value,ending⟩ :=
         rules.digit_strategy_l hZF strategy hj state.round position fn clock even
       exact ⟨y,hy,fun yes => (even yes).elim,fun _ => value,ending⟩
-  obtain ⟨y,hy,even,odd,t,j₁,n,et,hj₁,hn,sj₁,sn,ft,ht,clock₁,digit⟩ := choose
-  obtain ⟨a,h',j₂,_,value,eh,hj₂,_,fh,hh,clock₂,aux,event⟩ :=
+  obtain_dep ⟨y,hy,even,odd,t,j₁,n,et,hj₁,hn,sj₁,sn,ft,ht,clock₁,digit⟩ := choose
+  obtain_dep ⟨a,h',j₂,_,value,eh,hj₂,_,fh,hh,clock₂,aux,event⟩ :=
     rules.aux_l hZF strategy hj₁ hn ht ft clock₁
-  obtain ⟨ψ,head,round,history,played,_,valid⟩ := td_control_issue_l hZF
+  obtain_dep ⟨ψ,head,round,history,played,_,valid⟩ := td_control_issue_l hZF
     ⟨fun i => ι.bound (i.castAdd 28),fun _ => ι.bound 0⟩ state.control
       hn hj₂ fh hh clock₂ event eh aux
-  obtain ⟨ℓ,k,κ,u,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
+  obtain_dep ⟨ℓ,k,κ,u,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     move,_,_,_,_,_,_,_,_,_,_,_,growth,_⟩ := aux
   have next := (td_issued_sat_l I hZF.1 ψ).mp valid
   have parsed : Td_move_d a (ψ.bound 22) (ψ.bound 23) (ψ.bound 24) (ψ.bound 25) :=
@@ -448,14 +448,14 @@ theorem td_issued_next_l (ι : Env M 47) (issued : Formula.satisfies ι td_issue
     · have ordinal := rules.omega.members_areOrdinals hKP (ι.bound 19) state.round
       have eq := sn.predecessor_eq hZF.1 ordinal sn₀
       subst n₀
-      obtain ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
+      obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
       have clockOrdinal := rules.omega.members_areOrdinals hKP p.c hc
       have oldEvent := (state.event.end_l answer).end_l et
       have eq := event₀.unique_l hZF clockOrdinal (fn0_function_l hKP ft).1 oldEvent
       subst a₀
-      obtain ⟨_,_,eq,_⟩ := move₀.unique_l state.payload.1
+      obtain_dep ⟨_,_,eq,_⟩ := move₀.unique_l state.payload.1
       exact (show κ₀ = ι.bound 24 from eq) ▸ above
-  exact ⟨y,t,ψ,hy,even,odd,et,history.symm ▸ played.symm ▸ eh,played.symm ▸ value,
+  exact_pack ⟨y,t,ψ,hy,even,odd,et,history.symm ▸ played.symm ▸ eh,played.symm ▸ value,
     head,round.symm ▸ sn,valid,increase,
     fun z hz => history.symm ▸ eh.subset_l I z (et.subset_l I z hz)⟩
 
@@ -481,7 +481,7 @@ structure Td_rank_step_d {N P : Structure.{u}}
       Cg_rank_d (w 0) (w 12) (w 18) β G ∧ Rd_entry_d (w 20) d G ∧ P.mem d b
 
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 完整请求中的原控制直接提供尝试树的实际秩。 -/
 theorem td_issued_rank_l (hKP : M.Models KP) (ι : Env M 47)
@@ -491,7 +491,7 @@ theorem td_issued_rank_l (hKP : M.Models KP) (ι : Env M 47)
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at data
   have rank := data.2.2.2.2.2.2.2.1
   simp only [cg_rank_m,Formula.satisfies_exists_iff] at rank
-  obtain ⟨α,F,rank⟩ := rank
+  obtain_dep ⟨α,F,rank⟩ := rank
   exact ⟨α,F,(cg_rank0_sat_l hKP ..).mp rank⟩
 
 /-- 只消费本回合已经构造的原边、回答历史及下一请求。 -/
@@ -521,17 +521,17 @@ theorem Smap_d.demand_rank_step_l
     fun x hx => history x (ending.subset_l (kp_pair_l hP) x hx)
   have ne : ι'.bound 20 ≠ ψ.bound 20 := by
     intro eq
-    obtain ⟨n,m,last⟩ := ending
-    obtain ⟨p,pair,hp⟩ := last.last_value
+    obtain_dep ⟨n,m,last⟩ := ending
+    obtain_dep ⟨p,pair,hp⟩ := last.last_value
     have hp' : P.mem p (ι'.bound 20) := eq.symm ▸ history p hp
     have mm := (last.prefix_sequence.2.2.2 m).mpr ⟨b,p,pair,hp'⟩
     exact last.prefix_sequence.2.1.wellOrder.linear.irrefl m mm mm
   refine ⟨td_issued_rank_l hN ι issued,?_⟩
   intro α F rank
-  obtain ⟨a,_,value⟩ := rank.function.2.1 (ι.bound 20) source.position
-  obtain ⟨β,hβ,iα⟩ := map.1.1.2.2 α.val α.property
-  obtain ⟨G,hG,iF⟩ := map.1.1.2.2 F.val F.property
-  obtain ⟨b,hb,ia⟩ := map.1.1.2.2 a.val a.property
+  obtain_dep ⟨a,_,value⟩ := rank.function.2.1 (ι.bound 20) source.position
+  obtain_dep ⟨β,hβ,iα⟩ := map.1.1.2.2 α.val α.property
+  obtain_dep ⟨G,hG,iF⟩ := map.1.1.2.2 F.val F.property
+  obtain_dep ⟨b,hb,ia⟩ := map.1.1.2.2 a.val a.property
   let β' : P.Domain := ⟨β,hβ⟩
   let G' : P.Domain := ⟨G,hG⟩
   let b' : P.Domain := ⟨b,hb⟩
@@ -548,7 +548,7 @@ theorem Smap_d.demand_rank_step_l
     Fin.cases (points 0) (Fin.cases (points 12) (Fin.cases (points 18)
       (Fin.cases iα (Fin.cases iF (Fin.cases (points 20) (Fin.cases ia (fun i => Fin.elim0 i)))))))
   have moved := (smap_source_l I hZF hΩ mx my map φ closed ν η images).mp valid
-  obtain ⟨rank',value'⟩ := (Formula.satisfies_conj_iff ..).mp moved
+  obtain_dep ⟨rank',value'⟩ := (Formula.satisfies_conj_iff ..).mp moved
   have rank' : Cg_rank_d (ι'.bound 0) (ι'.bound 12) (ι'.bound 18) β' G' :=
     (cg_rank0_sat_l hP ..).mp rank'
   have value' : Rd_entry_d (ι'.bound 20) b' G' := (rd_entry0_sat_l hP.1 ..).mp value'
@@ -557,8 +557,8 @@ theorem Smap_d.demand_rank_step_l
   have h18 : ι'.bound 18 = ψ.bound 18 := (head 18).symm
   have rankNext : Cg_rank_d (ψ.bound 0) (ψ.bound 12) (ψ.bound 18) β' G' :=
     h0 ▸ h12 ▸ h18 ▸ rank'
-  obtain ⟨d,_,last⟩ := rankNext.function.2.1 (ψ.bound 20) target.position
-  exact ⟨a,β',G',b',d,value,iα,iF,ia,rankNext,last,
+  obtain_dep ⟨d,_,last⟩ := rankNext.function.2.1 (ψ.bound 20) target.position
+  exact_pack ⟨a,β',G',b',d,value,iα,iF,ia,rankNext,last,
     rankNext.proper (ι'.bound 20) (ψ.bound 20) b' d value' last sub ne⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

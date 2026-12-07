@@ -17,8 +17,8 @@ open Arithmetic (zero_l succ_l)
 set_option autoImplicit false
 attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe u
-local notation "σ₀" => Logic.Arithmetic.signature_m
-local notation "τ" => Nonlogical.BasicSetTheory.signature
+local_alias "σ₀" => Logic.Arithmetic.signature_m
+local_alias "τ" => Nonlogical.BasicSetTheory.signature
 variable {N : Structure.{0,0,0,u} τ}
 
 theorem q_models_m (h : Theory.Models N intrinsic_zfc_theory) :
@@ -67,7 +67,7 @@ theorem q_models_m (h : Theory.Models N intrinsic_zfc_theory) :
 variable {M : Structure.{0,0,0,u} ℒ}
 
 /-- 开放算术公式进入纯隶属语言，供分离模式读取。 -/
-def pure_form_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] Δ) :=
+noncomputable def pure_form_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] Δ) :=
   openFormula PureCompletedStage.interpretation (form_m φ)
 
 theorem pure_form_sat_m (h : Theory.Models M PureModel.theory) {Δ : SortContext σ₀}
@@ -121,7 +121,7 @@ theorem pure_models_pa_m (h : Theory.Models M PureModel.theory) :
     exact (sat x).mp (ind x.val ((H x.val).mp x.property))
 
 /-- 从原模型的算术约化到规范重扩张，底点恒等，只有 ω 的闭性证据改变。 -/
-def canonical_iso_m (h : Theory.Models N intrinsic_zfc_theory) :
+noncomputable def canonical_iso_m (h : Theory.Models N intrinsic_zfc_theory) :
     Str_iso (reduct_m h) (reduct_m (PureZFCModels.models (PureZFCModels.reduct_models h))) where
   map _ a := ⟨a.val, omega_agrees h ▸ a.property⟩
   function_eq f v := by

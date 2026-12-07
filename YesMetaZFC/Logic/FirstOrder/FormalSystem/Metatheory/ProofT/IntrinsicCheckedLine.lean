@@ -25,7 +25,7 @@ open StructuredCertificateCondition
 set_option autoImplicit false
 
 /-- 内在逐行条件在一个具体自然数下的直接实例。 -/
-def line_instance
+noncomputable def line_instance
     (verifier : CheckedVerifier)
     {free : SetContext}
     (sequence certificates : SetOpenTerm free)

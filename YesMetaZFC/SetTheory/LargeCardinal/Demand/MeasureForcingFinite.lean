@@ -8,8 +8,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (Z : M.Models ZF) (ZN : N.Models ZF)
 variable (e : M.Domain → N.Domain) (ei : Function.Injective e)
 variable (ef : ∀ a x, N.mem x (e a) ↔ ∃ d, M.mem d a ∧ e d = x)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
-local notation "J" => kp_pair_l (ZF.modelsKP ZN)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include Z ZN ei ef in
 theorem rq_fn_image_l (D X f : M.Domain) : Fn0_d D X f ↔ Fn0_d (e D) (e X) (e f) := by
@@ -28,7 +28,7 @@ theorem rq_words_image_l {ω n P X : M.Domain}
     obtain ⟨a,ax,rfl⟩ := (ef X v).mp xv
     exact (rq_fn_image_l Z ZN e ei ef n P a).mp ((xx a).mp ax)
   · intro fv
-    obtain ⟨k,a,_,fa,kn,av⟩ := image_finite_function_pull_l Z ZN e ei ef hw hw'
+    obtain_dep ⟨k,a,_,fa,kn,av⟩ := image_finite_function_pull_l Z ZN e ei ef hw hw'
       ((image_member_l e ei ef).mpr nw) (fn0_function_l (ZF.modelsKP ZN) fv)
     have eq := ei kn
     subst k
@@ -44,12 +44,12 @@ theorem rq_zip_image_l {s v q : M.Domain} (fs : M.IsSetRelation I s)
   · intro z i p
     constructor
     · intro ip
-      obtain ⟨i₀,p₀,h,rfl,rfl⟩ := (image_entries_l e ef fq i p).mp ip
-      obtain ⟨a,b,ia,ib,ab⟩ := (z i₀ p₀).mp h
+      obtain_dep ⟨i₀,p₀,h,rfl,rfl⟩ := (image_entries_l e ef fq i p).mp ip
+      obtain_dep ⟨a,b,ia,ib,ab⟩ := (z i₀ p₀).mp h
       exact ⟨e a,e b,(en i₀ a s).mp ia,(en i₀ b v).mp ib,image_kpair_l e ef ab⟩
     · rintro ⟨a,b,ia,ib,ab⟩
-      obtain ⟨i₀,a₀,ia₀,rfl,rfl⟩ := (image_entries_l e ef fs i a).mp ia
-      obtain ⟨i₁,b₀,ib₀,eq,rfl⟩ := (image_entries_l e ef fv (e i₀) b).mp ib
+      obtain_dep ⟨i₀,a₀,ia₀,rfl,rfl⟩ := (image_entries_l e ef fs i a).mp ia
+      obtain_dep ⟨i₁,b₀,ib₀,eq,rfl⟩ := (image_entries_l e ef fv (e i₀) b).mp ib
       have same := ei eq
       subst i₁
       obtain ⟨p₀,ab₀⟩ := (I).total a₀ b₀
@@ -58,9 +58,9 @@ theorem rq_zip_image_l {s v q : M.Domain} (fs : M.IsSetRelation I s)
   · intro z i p
     constructor
     · intro ip
-      obtain ⟨a,b,ia,ib,ab⟩ := (z (e i) (e p)).mp ((en i p q).mp ip)
-      obtain ⟨j,a₀,ia₀,eq,rfl⟩ := (image_entries_l e ef fs (e i) a).mp ia
-      obtain ⟨k,b₀,ib₀,eq',rfl⟩ := (image_entries_l e ef fv (e i) b).mp ib
+      obtain_dep ⟨a,b,ia,ib,ab⟩ := (z (e i) (e p)).mp ((en i p q).mp ip)
+      obtain_dep ⟨j,a₀,ia₀,eq,rfl⟩ := (image_entries_l e ef fs (e i) a).mp ia
+      obtain_dep ⟨k,b₀,ib₀,eq',rfl⟩ := (image_entries_l e ef fv (e i) b).mp ib
       have same := ei eq
       have same' := ei eq'
       subst j k
@@ -77,7 +77,7 @@ theorem rq_tag_section_l (n Q X T s : M.Domain) : ∃ E, Td_tag_section_d n Q X 
   let ρ : Env M 4 := ⟨fun i => [s,T,n,Q].get i,fun _ => s⟩
   let φ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 2)
     (.conj (fn0_m (.bound 4) (.bound 5) .newest) (td_zip_m (.bound 2) (.bound 1) .newest)))}
-  obtain ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ X
+  obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ X
   refine ⟨E,fun v => (sep v).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
   rfl
@@ -92,7 +92,7 @@ theorem rq_tag_section_image_l {n P X Q T s E : M.Domain}
   constructor
   · intro ve
     obtain ⟨a,ae,rfl⟩ := (ef E v).mp ve
-    obtain ⟨ax,q,qt,fq,z⟩ := (sec a).mp ae
+    obtain_dep ⟨ax,q,qt,fq,z⟩ := (sec a).mp ae
     exact ⟨(image_member_l e ei ef).mpr ax,e q,(image_member_l e ei ef).mpr qt,
       (rq_fn_image_l Z ZN e ei ef n Q q).mp fq,
       (rq_zip_image_l Z ZN e ei ef fs (fn0_function_l kp ((xx a).mp ax)).1.1 (fn0_function_l kp fq).1.1).mp z⟩
@@ -111,7 +111,7 @@ theorem rq_concentrates_image_l {n P X Q T s U : M.Domain} {U' : N.Domain}
     (base : ∀ C, N.mem C U' ↔ N.MemberSubset C (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) C) :
     (∃ E, M.mem E U ∧ Td_tag_section_d n Q X T s E) ↔
       ∃ E, N.mem E U' ∧ Td_tag_section_d (e n) (e Q) (e X) (e T) (e s) E := by
-  obtain ⟨E,sec⟩ := rq_tag_section_l Z n Q X T s
+  obtain_dep ⟨E,sec⟩ := rq_tag_section_l Z n Q X T s
   have z := rq_tag_section_image_l Z ZN e ei ef fs xx sec
   have mem := rq_basis_image_mem_l e ei ef (B := E) u base
   refine ⟨fun ⟨D,du,d⟩ => ⟨e E,mem.mp (Z.1.eq_of_same_members D E
@@ -154,7 +154,7 @@ theorem rq_project_image_l {ω P n m X Y U V : M.Domain} {U' V' : N.Domain}
   have sy := (rq_words_l Z).mp yy
   have sx' := (rq_words_l ZN).mp (rq_words_image_l Z ZN e ei ef hw hw' nw xx)
   have sy' := (rq_words_l ZN).mp (rq_words_image_l Z ZN e ei ef hw hw' mw yy)
-  obtain ⟨t,ft,law⟩ := rq_prefix_map_l Z nm sx sy
+  obtain_dep ⟨t,ft,law⟩ := rq_prefix_map_l Z nm sx sy
   have law' := rq_prefix_law_image_l Z ZN e ei ef ft law
   exact (rq_project_iff_push_l Z sx sy u law).trans
     ((show Ed_push_d Y X V t U ↔ Ed_push_d (e Y) (e X) V' (e t) U' from

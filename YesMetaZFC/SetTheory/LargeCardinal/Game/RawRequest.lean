@@ -47,7 +47,7 @@ theorem Tg_raw_request_d.read_l (hKP : M.Models KP)
   intro N Cn
   have fs := h.context.finite_l ⟨w,h.context.omega_mem⟩ ext
   let nc : Nonempty {x : N.Domain // N.mem x Cn} := ⟨⟨⟨w,h.context.omega_mem⟩,fs.omega_mem⟩⟩
-  obtain ⟨ι,eq,issued⟩ := h.record.values_l I ⟨w,h.context.omega_mem⟩ ext tg_issued0_m tg_issued0_closed_l
+  obtain_dep ⟨ι,eq,issued⟩ := h.record.values_l I ⟨w,h.context.omega_mem⟩ ext tg_issued0_m tg_issued0_closed_l
     Cn ⟨r,h.record.elim fun mem _ => mem 1⟩ fs.transitive nc h.values
   have point : M.PairMember I k (ι.bound 19).val.val z := (eq 19).symm ▸ h.index
   obtain ⟨l,index⟩ := tg_round_index_l I hKP h.external_omega ⟨w,h.context.omega_mem⟩ ext

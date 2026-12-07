@@ -20,23 +20,23 @@ theorem cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain 
   have f := cl_fn_domain_image_l K k e ei full h.function h.domain
   refine ⟨f.1,f.2,?_⟩
   intro t j tj
-  obtain ⟨t,j,tj₀,rfl,rfl⟩ := pull tj
+  obtain_dep ⟨t,j,tj₀,rfl,rfl⟩ := pull tj
   obtain ⟨edges,graph⟩ := h.edges t j tj₀
   refine ⟨fun x y => ⟨?_,?_⟩,?_⟩
   · intro xy
-    obtain ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
-    obtain ⟨i,r,f,v,ir,code,tf,xy'⟩ := (edges x y).mp xy₀
-    exact ⟨e i,e r,e f,fun a => e (v a),(rd i r C).mp ir,tag.mp code,(rd t f (v 3)).mp tf,(rd x y f).mp xy'⟩
+    obtain_dep ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
+    obtain_dep ⟨i,r,f,v,ir,code,tf,xy'⟩ := (edges x y).mp xy₀
+    exact_pack ⟨e i,e r,e f,fun a => e (v a),(rd i r C).mp ir,tag.mp code,(rd t f (v 3)).mp tf,(rd x y f).mp xy'⟩
   · rintro ⟨i,r,f,v,ir,code,tf,xy⟩
-    obtain ⟨i,r,ir₀,rfl,rfl⟩ := pull ir
+    obtain_dep ⟨i,r,ir₀,rfl,rfl⟩ := pull ir
     obtain ⟨v₀,eq⟩ := cl_tuple_coordinates_l e full code
     rw [← eq] at code tf
-    obtain ⟨t',f,tf₀,et,rfl⟩ := pull tf
-    obtain ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
+    obtain_dep ⟨t',f,tf₀,et,rfl⟩ := pull tf
+    obtain_dep ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
     exact (rd x y j).mp ((edges x y).mpr ⟨i,r,f,v₀,ir₀,tag.mpr code,ei et ▸ tf₀,xy₀⟩)
   · intro p hp
     obtain ⟨p,hp₀,rfl⟩ := (full j p).mp hp
-    obtain ⟨x,y,tag⟩ := graph p hp₀
+    obtain_dep ⟨x,y,tag⟩ := graph p hp₀
     exact ⟨e x,e y,image_kpair_l e full tag⟩
 
 /-- 共同入腿的值域并由两次实际值域和一次并集形成。 -/
@@ -47,10 +47,10 @@ theorem cl_limit_leg_range_l (k : W.Models KP) {D : W.Domain} :
   obtain ⟨V,hV⟩ := rd_fun_exists_l k .range U U U
   refine ⟨V,fun y => ⟨?_,?_⟩⟩
   · intro yV
-    obtain ⟨x,p,tag,hp⟩ := (hV y).mp yV
-    obtain ⟨j,jB,pj⟩ := (hU p).mp hp
+    obtain_dep ⟨x,p,tag,hp⟩ := (hV y).mp yV
+    obtain_dep ⟨j,jB,pj⟩ := (hU p).mp hp
     obtain ⟨t,tj⟩ := (hB j).mp jB
-    exact ⟨t,j,x,tj,p,tag,pj⟩
+    exact_pack ⟨t,j,x,tj,p,tag,pj⟩
   · rintro ⟨t,j,x,tj,p,tag,pj⟩
     exact (hV y).mpr ⟨x,p,tag,(hU p).mpr ⟨j,(hB j).mpr ⟨t,tj⟩,pj⟩⟩
 

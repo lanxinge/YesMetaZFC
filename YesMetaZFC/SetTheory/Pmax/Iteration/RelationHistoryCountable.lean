@@ -13,9 +13,9 @@ private set_predicate Il_row_count_d / il_row_count_m (ω Q i) in M using hKP.1,
   ⟪∀ a Y R, rd_entry0_sat_l(i,a,Q) → Smdl_d(a,Y,R) → Formula.satisfies_cardinalLessOrEqual_iff(Y,ω)⟫
 
 variable (C : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l C
-local notation "kp" => ZF.modelsKP (ZFC.models_zf_l C)
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "kp" => ZF.modelsKP (ZFC.models_zf_l C)
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))
 
 include C in
 theorem il_root_edge_l {α z T : M.Domain} (order : It_order_d α T)
@@ -45,7 +45,7 @@ theorem il_input_rows_countable_l {ω α T Q G z c X R κ J H : M.Domain}
     readₛ il_row_count_sat_l kp (ρ.push i) ..
   intro i a Y S hi ia ms
   apply (read i).mp ?_ a Y S ia ms
-  obtain ⟨Bad,bad⟩ := ZF.separation_exists_d Z φ.neg ρ i
+  obtain_dep ⟨Bad,bad⟩ := ZF.separation_exists_d Z φ.neg ρ i
   refine (diag.order.ordinal.mem hi).inductionWithin (fun j => φ.denote ρ j) ⟨Bad,?_⟩ ?_
   · intro j
     simpa only [UnarySchema.neg,schema_eval,Formula.satisfies_neg_iff] using bad j
@@ -60,27 +60,27 @@ theorem il_input_rows_countable_l {ω α T Q G z c X R κ J H : M.Domain}
       exact same.1 ▸ sizeX
     · have jk := step.predecessor_mem
       have kα := diag.order.ordinal.transitive j jα k jk
-      obtain ⟨b,D,W,kb,mid⟩ := diag.model_l Z kα
-      obtain ⟨p,zp⟩ := diag.map_l Z (il_root_edge_l C diag.order linear hz empty kα)
+      obtain_dep ⟨b,D,W,kb,mid⟩ := diag.model_l Z kα
+      obtain_dep ⟨p,zp⟩ := diag.map_l Z (il_root_edge_l C diag.order linear hz empty kα)
       have mp := diag.elementary z k p c X R b D W zp root kb src mid
-      obtain ⟨κ',_,κp⟩ := mp.1.1.2.2 κ κX
-      obtain ⟨J',_,Jp⟩ := mp.1.1.2.2 J JX
-      obtain ⟨f,kf⟩ := diag.map_l Z (linear k j jα jk)
-      obtain ⟨U,_,h⟩ := steps.2 j k jα step
-      obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,power,_,bij,_,_⟩ :=
+      obtain_dep ⟨κ',_,κp⟩ := mp.1.1.2.2 κ κX
+      obtain_dep ⟨J',_,Jp⟩ := mp.1.1.2.2 J JX
+      obtain_dep ⟨f,kf⟩ := diag.map_l Z (linear k j jα jk)
+      obtain_dep ⟨U,_,h⟩ := steps.2 j k jα step
+      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,power,_,bij,_,_⟩ :=
         h p κ' J' b D W a B V f zp κp Jp kb mid ja dst kf
       have localKP := mp.native_models_l Z hw src mid kX
-      obtain ⟨data,_⟩ := (il_rel_data0_iff_l Z mid localKP.1).mpr power
+      obtain_dep ⟨data,_⟩ := (il_rel_data0_iff_l Z mid localKP.1).mpr power
       exact ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
         (data.countable_l Z hw ((read k).mp (ih k jk) b D W kb mid)) bij.1.1 bij.2
-    · obtain ⟨P,cone,_⟩ := il_input_limit_l Z diag linear limits jα lim ja dst
+    · obtain_dep ⟨P,cone,_⟩ := il_input_limit_l Z diag linear limits jα lim ja dst
         (fun _ _ h => h) (fun _ _ _ h => h)
       have sub := diag.order.ordinal.transitive.memberSubset jα
-      obtain ⟨f,fi⟩ := ZF.exists_inclusionInjection Z I sub
-      obtain ⟨g,gi⟩ := sizeα
+      obtain_dep ⟨f,fi⟩ := ZF.exists_inclusionInjection Z I sub
+      obtain_dep ⟨g,gi⟩ := sizeα
       have size := ZF.exists_compositionInjection Z I fi gi
       exact cone.countable_l C hw diag sub size (fun k b D W kj kb pair => by
-        obtain ⟨D',W',mb⟩ := diag.models k b kb
+        obtain_dep ⟨D',W',mb⟩ := diag.models k b kb
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair mb.1
         exact (read k).mp (ih k kj) b D W kb mb)
 

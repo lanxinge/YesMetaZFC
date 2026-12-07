@@ -14,23 +14,23 @@ private theorem cr_ord_le_l (z : E.Models ZF) {A B F : E.Domain}
     E.MemberSubset A B := by
   let s : Env E 1 := ⟨fun _ => F,fun _ => F⟩
   let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))) }
-  obtain ⟨D,hD⟩ := ZF.separation_exists_d z φ s A
+  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d z φ s A
   have read i : E.mem i D ↔ E.mem i A ∧ ∃ x, Rd_entry_d i x F ∧ E.mem x i := by
     apply (hD i).trans
     simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l z.1,Formula.satisfies_mem_iff]
     rfl
   have no i (hi : E.mem i D) : False := by
-    obtain ⟨j,hj,least⟩ := a.wellOrder.least D (fun i hi => ((read i).mp hi).1) ⟨i,hi⟩
-    obtain ⟨hjA,x,jx,hx⟩ := (read j).mp hj
+    obtain_dep ⟨j,hj,least⟩ := a.wellOrder.least D (fun i hi => ((read i).mp hi).1) ⟨i,hi⟩
+    obtain_dep ⟨hjA,x,jx,hx⟩ := (read j).mp hj
     have hxA := a.transitive j hjA x hx
-    obtain ⟨y,_,xy⟩ := fn.2.1 x hxA
+    obtain_dep ⟨y,_,xy⟩ := fn.2.1 x hxA
     have hxD := (read x).mpr ⟨hxA,y,xy,inc x j y x hx xy jx⟩
     rcases least x hxD with same | jt
     · exact KP.mem_irrefl_d (ZF.modelsKP z) x ((same x).mp hx)
     · exact KP.mem_irrefl_d (ZF.modelsKP z) x (a.wellOrder.linear.trans x hxA j hjA x hxA hx jt)
   intro i hi
-  obtain ⟨x,hx,ix⟩ := fn.2.1 i hi
+  obtain_dep ⟨x,hx,ix⟩ := fn.2.1 i hi
   rcases Structure.IsOrdinal.trichotomy z.1 (a.mem hi) (b.mem hx)
     (KP.difference_exists_d (ZF.modelsKP z)) (KP.intersection_exists_d (ZF.modelsKP z) i x) with eq | lt | gt
   · exact (z.1.eq_of_same_members _ _ eq).symm ▸ hx
@@ -38,13 +38,13 @@ private theorem cr_ord_le_l (z : E.Models ZF) {A B F : E.Domain}
   · exact (no i ((read i).mpr ⟨hi,x,ix,gt⟩)).elim
 
 variable (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
   (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-local notation "N" => cr_structure_l hZFC h
-local notation "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
-local notation "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
+local_alias "N" => cr_structure_l hZFC h
+local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
+local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 序数判断在真实秩坍塌中绝对。 -/
 theorem Cr_rank_iso_d.ordinal_l {e : M.Domain → E.Domain} {q j F D : E.Domain} {b : (N).Domain}
@@ -73,16 +73,16 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   let u := ZF.modelsKP hE
   let J := kp_pair_l u
   have fj := measurable_fully_jonsson_l hZFC h.omega meas
-  obtain ⟨w,iw⟩ := cr_image_total_l hZFC h ω
-  obtain ⟨t,it⟩ := cr_image_total_l hZFC h m
-  obtain ⟨_,tb,_,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
-  obtain ⟨_,trans,_,_⟩ := ft_rank_model_l hZFC h.omega h.rank h.carrier h.order h.generic meas it ib
+  obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω
+  obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h m
+  obtain_dep ⟨_,tb,_,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
+  obtain_dep ⟨_,trans,_,_⟩ := ft_rank_model_l hZFC h.omega h.rank h.carrier h.order h.generic meas it ib
   have height := fe_p_height_l hZFC h.omega h.rank h.carrier h.order h.generic hE e inj full quot iso meas
   let σ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
   have hm : E.IsOrdinal (e m) := (KP.ord0_sat_l u (image_env_l e σ) .newest).mp
     ((delta0_image_l e inj full (KP.ord0_delta_l .newest) σ).mp
       ((KP.ord0_sat_l (ZF.modelsKP Z) σ .newest).mpr meas.1.1))
-  obtain ⟨O,hO⟩ := ZF.separation_exists_d hE ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
+  obtain_dep ⟨O,hO⟩ := ZF.separation_exists_d hE ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
     ⟨Fin.elim0,fun _ => D⟩ D
   have ord x : E.mem x O ↔ E.mem x D ∧ E.IsOrdinal x :=
     (hO x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l u ..)
@@ -91,7 +91,7 @@ theorem cr_rank_height_l (hE : E.Models ZF)
       fun x hx => ((ord x).mp hx).2.transitive,fun x hx y hy =>
         (Structure.IsOrdinal.trichotomy hE.1 ((ord x).mp hx).2 ((ord y).mp hy).2
           (KP.difference_exists_d u) (KP.intersection_exists_d u x y)).imp_left (hE.1.eq_of_same_members _ _)⟩
-  obtain ⟨F',fn',read'⟩ := ZF.exists_inverseBijectionWithPairs hE J
+  obtain_dep ⟨F',fn',read'⟩ := ZF.exists_inverseBijectionWithPairs hE J
     (show E.IsSetBijectionFromTo J F C₀ D from
       ⟨⟨fn0_function_l u lo.function,fun a b x ax bx =>
         lo.injective a (lo.function.bound_l ax).1 b (lo.function.bound_l bx).1 x
@@ -103,7 +103,7 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   obtain ⟨I₁,comp₁⟩ := cp0_exists_l u comp₀.1 iso.function
   have readTop {p x y} (px : Cr_rank_copy_d hZFC h e q j F p x) :
       Rd_entry_d x y I₁ ↔ Fe_collapse_d Z h.order h.generic e W q f ((k) p) y := by
-    obtain ⟨r,⟨s,rs,ps⟩,rx⟩ := px
+    obtain_dep ⟨r,⟨s,rs,ps⟩,rx⟩ := px
     have xs := (comp₀.value_l gF gj ((invertF x r).mpr rx)).mpr rs
     refine (comp₁.value_l comp₀.1 iso.function xs).trans ⟨fun sy => ⟨s,ps,sy⟩,?_⟩
     rintro ⟨t,pt,ty⟩
@@ -121,12 +121,12 @@ theorem cr_rank_height_l (hE : E.Models ZF)
       (((readTop px).mp xy).ordinal_l hZFC h.omega fj.2.1 fj.2.2.1 fj.2.2.2.1 h.rank h.carrier h.order
         h.generic quot iso ib trans u)
   have topBound {x y} (hx : E.mem x O) (xy : Rd_entry_d x y I₁) : E.mem y (e m) := by
-    obtain ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
+    obtain_dep ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
     exact (height y).mp ⟨(comp₁.1.bound_l xy).2,(topOrd px xy).mp ((ord x).mp hx).2⟩
   let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   let ρ : Env E 1 := ⟨fun _ => I₁,fun _ => I₁⟩
   have entry x y : ψ.denote ρ x y ↔ Rd_entry_d x y I₁ := readₛ rd_entry0_sat_l hE.1 ..
-  obtain ⟨F₁,fn₁,read₁⟩ := ZF.exists_setFunctionFromTo_of_denote hE J ψ ρ
+  obtain_dep ⟨F₁,fn₁,read₁⟩ := ZF.exists_setFunctionFromTo_of_denote hE J ψ ρ
     (source := O) (target := e m)
     (fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun y h => (entry x y).mpr h.2)
     (fun x _ y z xy xz => (fn0_function_l u comp₁.1).1.2 x y z ((entry x y).mp xy) ((entry x z).mp xz))
@@ -134,8 +134,8 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   have sub := cr_ord_le_l hE ho hm (fn0_of_function_l u fn₁) (fun x y s t xy xs yt => by
     have hx := ((ord x).mp ((fn0_of_function_l u fn₁).bound_l xs).1).1
     have hy := ((ord y).mp ((fn0_of_function_l u fn₁).bound_l yt).1).1
-    obtain ⟨p,px⟩ := (rel.right x).mp hx
-    obtain ⟨r,ry⟩ := (rel.right y).mp hy
+    obtain_dep ⟨p,px⟩ := (rel.right x).mp hx
+    obtain_dep ⟨r,ry⟩ := (rel.right y).mp hy
     have xs' := (entry x s).mp ((read₁ x s).mp xs).2
     have yt' := (entry y t).mp ((read₁ y t).mp yt).2
     exact ((readTop px).mp xs').member_l Z h.order h.generic quot iso ((readTop ry).mp yt') |>.mp
@@ -144,13 +144,13 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   rcases Structure.IsOrdinal.trichotomy hE.1 ho hm (KP.difference_exists_d u)
       (KP.intersection_exists_d u O (e m)) with eq | lt | gt
   · exact hE.1.eq_of_same_members _ _ eq
-  · obtain ⟨β,hβ,eq⟩ := (full m O).mp lt
-    obtain ⟨γ,hγ,hβγ⟩ := fj.2.2.1.isLimitOrdinal.2.2 β hβ
+  · obtain_dep ⟨β,hβ,eq⟩ := (full m O).mp lt
+    obtain_dep ⟨γ,hγ,hβγ⟩ := fj.2.2.1.isLimitOrdinal.2.2 β hβ
     have hg := (v_ordinal_l I h.rank).mem hγ
-    obtain ⟨T,fnT,readT⟩ := cr_rank_constant_map_l hZFC h hE e inj full fj.2.2.1.isLimitOrdinal quot ib rel
+    obtain_dep ⟨T,fnT,readT⟩ := cr_rank_constant_map_l hZFC h hE e inj full fj.2.2.1.isLimitOrdinal quot ib rel
       (ZF.v_ordinal_mem_l I Z h.rank hγ) hg.transitive
     have ordT {x y} (xy : Rd_entry_d x y T) : E.mem y O := by
-      obtain ⟨z,p,hz,_,ip,py⟩ := (readT x y).mp xy
+      obtain_dep ⟨z,p,hz,_,ip,py⟩ := (readT x y).mp xy
       let φ : Formula 1 1 := Formula.isOrdinal .newest
       let σ : Env M 1 := ⟨fun _ => z,fun _ => z⟩
       let τ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
@@ -160,8 +160,8 @@ theorem cr_rank_height_l (hE : E.Models ZF)
       exact (ord y).mpr ⟨(rel.right y).mpr ⟨p,py⟩,(rel.ordinal_l hZFC h u tb lo.transitive py).mp pOrd⟩
     have subT := cr_ord_le_l hE (hm.mem ((image_member_l e inj full).mpr hγ)) ho (fnT.retarget_l (fun _ _ => ordT))
       (fun x y s t xy xs yt => by
-        obtain ⟨v,p,_,ex,ip,ps⟩ := (readT x s).mp xs
-        obtain ⟨w,r,_,ew,ir,rt⟩ := (readT y t).mp yt
+        obtain_dep ⟨v,p,_,ex,ip,ps⟩ := (readT x s).mp xs
+        obtain_dep ⟨w,r,_,ew,ir,rt⟩ := (readT y t).mp yt
         exact (rel.compare p r s t ps rt).2.mp ((cr_image_member_l hZFC h ip ir).mpr
           ((image_member_l e inj full).mp (ex.symm ▸ ew.symm ▸ xy))))
     exact (KP.mem_irrefl_d u O (eq ▸ subT (e β) ((image_member_l e inj full).mpr hβγ))).elim

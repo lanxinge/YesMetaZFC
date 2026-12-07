@@ -5,7 +5,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxEncode
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-def context (free : SetContext) : Tree := leaf free.length
+noncomputable def context (free : SetContext) : Tree := leaf free.length
 
 @[simp] theorem context_roundtrip (free : SetContext) : SyntaxDecode.context (context free) = some free := by
   have h : List.replicate free.length SetSort.set = free := by
@@ -32,12 +32,12 @@ def context (free : SetContext) : Tree := leaf free.length
 
 mutual
 
-def term {bound free : SetContext} {sort : SetSort} : Term signature bound free sort → Tree
+noncomputable def term {bound free : SetContext} {sort : SetSort} : Term signature bound free sort → Tree
   | .bvar entry => .node 0 [leaf entry.index]
   | .fvar entry => .node 1 [leaf entry.index]
   | .app symbol args => .node 2 (leaf symbol.ctorIdx :: argumentsList args)
 
-def argumentsList {bound free sorts : SetContext} : Arguments signature bound free sorts → List Tree
+noncomputable def argumentsList {bound free sorts : SetContext} : Arguments signature bound free sorts → List Tree
   | .nil => []
   | .cons head tail => term head :: argumentsList tail
 end
@@ -51,7 +51,7 @@ end
     term (.app symbol args) = .node 2 (leaf symbol.ctorIdx :: argumentsList args) := by
   cases symbol <;> rfl
 
-def arguments {bound free sorts : SetContext} (args : Arguments signature bound free sorts) : Tree :=
+noncomputable def arguments {bound free sorts : SetContext} (args : Arguments signature bound free sorts) : Tree :=
   .node 0 (argumentsList args)
 
 mutual
@@ -99,7 +99,7 @@ end
     SyntaxDecode.arguments bound free sorts (arguments args) = some args := by
   simp [arguments, SyntaxDecode.arguments]
 
-def formula {bound free : SetContext} : SetFormula bound free → Tree
+noncomputable def formula {bound free : SetContext} : SetFormula bound free → Tree
   | .falsum => leaf 0
   | .truth => leaf 1
   | .rel symbol args => .node 2 (leaf symbol.ctorIdx :: argumentsList args)
@@ -184,7 +184,7 @@ def formula {bound free : SetContext} : SetFormula bound free → Tree
       rfl
 
 /-- 把函数形式的统一替换按源上下文顺序还原成有限参数列。 -/
-def substitutionArguments {bound free : SetContext} : (source : SetContext) →
+noncomputable def substitutionArguments {bound free : SetContext} : (source : SetContext) →
     VariableSubstitution signature source bound free → Arguments signature bound free source
   | [] , _ => .nil
   | .set :: tail, subst => .cons (subst .here) (substitutionArguments tail (fun entry => subst (.there entry)))

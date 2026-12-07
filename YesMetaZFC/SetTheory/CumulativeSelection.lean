@@ -42,7 +42,7 @@ theorem v_min_congr_l {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env 
     (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) (α S) : V_min_d I φ ρ α S ↔ V_min_d I ψ η α S := by
   have go {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env M n} {η : Env M m}
       (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) (hs : V_min_d I φ ρ α S) : V_min_d I ψ η α S := by
-    obtain ⟨V, hV, hn, hS, hl⟩ := hs
+    obtain_dep ⟨V, hV, hn, hS, hl⟩ := hs
     refine ⟨V, hV, hn, fun x => (hS x).trans (and_congr_right fun _ => h x), ?_⟩
     rintro β ⟨W, hW, x, hx, hψ⟩
     exact hl β ⟨W, hW, x, hx, (h x).mpr hψ⟩
@@ -52,8 +52,8 @@ namespace ZF
 
 theorem v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n)
     (hne : ∃ x, φ.denote ρ x) : ∃ α S, V_min_d I φ ρ α S := by
-  obtain ⟨x, hx⟩ := hne
-  obtain ⟨γ, V, hV, hxV⟩ := v_cover_l I hZF x
+  obtain_dep ⟨x, hx⟩ := hne
+  obtain_dep ⟨γ, V, hV, hxV⟩ := v_cover_l I hZF x
   obtain ⟨δ, hδ⟩ := KP.exists_successor (modelsKP hZF) γ
   have hδo := KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hV) hδ
   let e : Fin n → Term (n+1) := fun i => .bound ⟨i.val+1, by omega⟩
@@ -63,14 +63,14 @@ theorem v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M 
     have he : (⟨fun i => (e i).eval (ρ.push β), (ρ.push β).free⟩ : Env M n) = ρ := by cases ρ; rfl
     simp only [schema_read, θ, v_hits_sat_l I hZF.1, he]
     rfl
-  obtain ⟨A, hA'⟩ := separation_exists_d hZF θ ρ δ
+  obtain_dep ⟨A, hA'⟩ := separation_exists_d hZF θ ρ δ
   have hA β : M.mem β A ↔ M.mem β δ ∧ V_hits_d I φ ρ β :=
     (hA' β).trans (and_congr_right fun _ => hθ β)
-  obtain ⟨α, hα, hLeast⟩ := hδo.wellOrder.least A (fun β hβ => ((hA β).mp hβ).1)
+  obtain_dep ⟨α, hα, hLeast⟩ := hδo.wellOrder.least A (fun β hβ => ((hA β).mp hβ).1)
     ⟨γ, (hA γ).mpr ⟨hδ.predecessor_mem, V, hV, x, hxV, hx⟩⟩
-  obtain ⟨W, hW, y, hyW, hy⟩ := ((hA α).mp hα).2
-  obtain ⟨S, hS⟩ := separation_exists_d hZF φ ρ W
-  refine ⟨α, S, W, hW, ⟨y, (hS y).mpr ⟨hyW, hy⟩⟩, hS, ?_⟩
+  obtain_dep ⟨W, hW, y, hyW, hy⟩ := ((hA α).mp hα).2
+  obtain_dep ⟨S, hS⟩ := separation_exists_d hZF φ ρ W
+  refine_pack ⟨α, S, W, hW, ⟨y, (hS y).mpr ⟨hyW, hy⟩⟩, hS, ?_⟩
   rintro β ⟨U, hU, z, hzU, hz⟩
   have of_le (hle : M.SameMembers α β ∨ M.mem α β) : M.MemberSubset α β := by
     rcases hle with hle | hle
@@ -84,8 +84,8 @@ theorem v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M 
 
 theorem v_min_unique_l (hZF : M.Models ZF) {n} {φ : UnarySchema n} {ρ : Env M n} {α S β T}
     (h : V_min_d I φ ρ α S) (h' : V_min_d I φ ρ β T) : α = β ∧ S = T := by
-  obtain ⟨V, hV, ⟨x, hx⟩, hS, hα⟩ := h
-  obtain ⟨W, hW, ⟨y, hy⟩, hT, hβ⟩ := h'
+  obtain_dep ⟨V, hV, ⟨x, hx⟩, hS, hα⟩ := h
+  obtain_dep ⟨W, hW, ⟨y, hy⟩, hT, hβ⟩ := h'
   have hab := hα β ⟨W, hW, y, (hT y).mp hy⟩
   have hba := hβ α ⟨V, hV, x, (hS x).mp hx⟩
   have he := hZF.1.eq_of_same_members α β (fun i => ⟨hab i, hba i⟩)

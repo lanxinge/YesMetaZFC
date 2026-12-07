@@ -17,8 +17,8 @@ theorem image_subset_order_l (hM : M.Models KP) (hN : Extensional N)
   constructor
   · rintro ⟨v,pair,hv⟩
     obtain ⟨v₀,hv₀,rfl⟩ := (full R v).mp hv
-    obtain ⟨a,b,code,rfl,rfl⟩ := image_kpair_pull_l hM hN e inj full pair
-    obtain ⟨ha,hb,sub⟩ := (order a b).mp ⟨v₀,code,hv₀⟩
+    obtain_dep ⟨a,b,code,rfl,rfl⟩ := image_kpair_pull_l hM hN e inj full pair
+    obtain_dep ⟨ha,hb,sub⟩ := (order a b).mp ⟨v₀,code,hv₀⟩
     exact ⟨(image_member_l e inj full).mpr ha,(image_member_l e inj full).mpr hb,
       (image_subset_iff_l e inj full).mpr sub⟩
   · rintro ⟨hp,hq,sub⟩

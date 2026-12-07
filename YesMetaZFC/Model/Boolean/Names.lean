@@ -14,25 +14,25 @@ structure BV_graph.{u, v} (B : Type v) extends SmallGraph.WF_graph.{u} where
   val : Domain → Domain → B
 
 /-- 标准名称宇宙：节点与布尔值同层，名称载体预先固定在上一层。 -/
-abbrev BV_name.{u} (B : Type u) : Type (u+1) := BV_graph.{u, u} B
+noncomputable abbrev BV_name.{u} (B : Type u) : Type (u+1) := BV_graph.{u, u} B
 
 universe u v w
 namespace BV_graph
 variable {B : Type v}
 
-def empty (R : PO_bot B) : BV_graph.{u, v} B where
+noncomputable def empty (R : PO_bot B) : BV_graph.{u, v} B where
   toWF_graph := SmallGraph.WF_graph.empty
   val _ _ := R.bot
 
-abbrev Child (G : BV_graph.{u, v} B) (a : G.Domain) := {b : G.Domain // G.mem b a}
+noncomputable abbrev Child (G : BV_graph.{u, v} B) (a : G.Domain) := {b : G.Domain // G.mem b a}
 
-abbrev at_node (G : BV_graph.{u, v} B) (a : G.Domain) : BV_graph.{u, v} B where
+noncomputable abbrev at_node (G : BV_graph.{u, v} B) (a : G.Domain) : BV_graph.{u, v} B where
   toWF_graph := G.toWF_graph.at_node a
   val := G.val
 
 variable (𝔹 : CB_alg B)
 
-def eq_aux (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : G.Domain → H.Domain → B :=
+noncomputable def eq_aux (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : G.Domain → H.Domain → B :=
   G.wf.fix fun a ih b => 𝔹.meet
     (𝔹.iInf fun c : G.Child a => 𝔹.imp (G.val c a)
       (𝔹.iSup fun d : H.Child b => 𝔹.meet (H.val d b) (ih c c.2 d)))
@@ -66,10 +66,10 @@ theorem eq_aux_symm (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B)
         funext d
         rw [ih c c.2 d]
 
-def bv_eq (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : B :=
+noncomputable def bv_eq (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : B :=
   eq_aux 𝔹 G H G.root H.root
 
-def bv_mem (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : B :=
+noncomputable def bv_mem (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : B :=
   𝔹.iSup fun b : H.Child H.root => 𝔹.meet (H.val b H.root) (bv_eq 𝔹 G (H.at_node b))
 
 theorem empty_mem (G : BV_graph.{u, v} B) : bv_mem 𝔹 G (empty.{w, v} 𝔹.toPO_bot) = 𝔹.bot :=

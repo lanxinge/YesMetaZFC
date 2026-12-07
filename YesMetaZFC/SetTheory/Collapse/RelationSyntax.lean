@@ -41,8 +41,8 @@ theorem wc_row_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F : Term n) :
   · rintro ⟨p,hp,t,_,y,_,pair⟩
     exact ⟨y,p,pair,hp⟩
   · rintro ⟨y,p,pair,hp⟩
-    obtain ⟨t,ht,hy⟩ := (kpair_union_l M pair y).mpr (.inr rfl)
-    exact ⟨p,hp,t,ht,y,hy,pair⟩
+    obtain_dep ⟨t,ht,hy⟩ := (kpair_union_l M pair y).mpr (.inr rfl)
+    exact_pack ⟨p,hp,t,ht,y,hy,pair⟩
 
 /-- 部分坍塌图的输出坐标从图中有序对的两层成员读出，故图证书全有界。 -/
 set_predicate wc_graph0_native_d / wc_graph0_m (X R F) in M satisfies wc_graph0_read_l :=
@@ -69,25 +69,25 @@ theorem wc_graph0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R F : Term n)
   constructor
   · intro ⟨pairs,rows⟩
     refine ⟨fun p hp => by
-      obtain ⟨a,_,t,_,x,_,pair⟩ := pairs p hp
+      obtain_dep ⟨a,_,t,_,x,_,pair⟩ := pairs p hp
       exact ⟨a,x,pair⟩,?_⟩
     intro a x ax
-    obtain ⟨p,pair,hp⟩ := ax
-    obtain ⟨s,hs,ha⟩ := (kpair_union_l M pair a).mpr (.inl rfl)
-    obtain ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
-    obtain ⟨aX,pred,lo,hi⟩ := rows p hp s hs a ha t ht x hx pair
+    obtain_dep ⟨p,pair,hp⟩ := ax
+    obtain_dep ⟨s,hs,ha⟩ := (kpair_union_l M pair a).mpr (.inl rfl)
+    obtain_dep ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
+    obtain_dep ⟨aX,pred,lo,hi⟩ := rows p hp s hs a ha t ht x hx pair
     refine ⟨aX,pred,fun y => ⟨lo y,?_⟩⟩
     rintro ⟨b,bX,ba,q,bq,hq⟩
-    obtain ⟨u,hu,hb⟩ := (kpair_union_l M bq b).mpr (.inl rfl)
-    obtain ⟨v,hv,hy⟩ := (kpair_union_l M bq y).mpr (.inr rfl)
+    obtain_dep ⟨u,hu,hb⟩ := (kpair_union_l M bq b).mpr (.inl rfl)
+    obtain_dep ⟨v,hv,hy⟩ := (kpair_union_l M bq y).mpr (.inr rfl)
     exact hi q hq u hu b hb v hv y hy bq bX ba
   · intro h
     refine ⟨fun p hp => ?_,?_⟩
-    · obtain ⟨a,x,pair⟩ := h.1 p hp
-      obtain ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
-      exact ⟨a,(h.2 a x ⟨p,pair,hp⟩).1,t,ht,x,hx,pair⟩
+    · obtain_dep ⟨a,x,pair⟩ := h.1 p hp
+      obtain_dep ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
+      exact_pack ⟨a,(h.2 a x ⟨p,pair,hp⟩).1,t,ht,x,hx,pair⟩
     · intro p hp s hs a ha t ht x hx pair
-      obtain ⟨aX,pred,eq⟩ := h.2 a x ⟨p,pair,hp⟩
+      obtain_dep ⟨aX,pred,eq⟩ := h.2 a x ⟨p,pair,hp⟩
       exact ⟨aX,pred,fun y => (eq y).mp,fun q hq u hu b hb v hv y hy bq bX ba =>
         (eq y).mpr ⟨b,bX,ba,q,bq,hq⟩⟩
 
@@ -95,11 +95,11 @@ theorem wc_graph0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R F : Term n)
 theorem wf_membership_l (hZF : M.Models ZF) (X : M.Domain) : ∃ R, Wf_rel_d X R ∧
     ∀ a b, Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
   let φ : BinarySchema 0 := { code := .mem 1 0 }
-  obtain ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ⟨Fin.elim0, fun _ => X⟩ X
+  obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ⟨Fin.elim0, fun _ => X⟩ X
   have hR a b : Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
     simpa only [φ, schema_eval, Formula.satisfies_mem_iff] using! hr a b
   refine ⟨R, fun Y _ hn => ?_, hR⟩
-  obtain ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
+  obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
   exact ⟨a, ha, fun b hb hr => hm b hb ((hR b a).mp hr).2.2⟩
 
 /-- 分离实际原公式的反例集，再消费模型内的极小元性质。 -/
@@ -108,13 +108,13 @@ theorem wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
     (h : ∀ a, M.mem a X → (∀ b, M.mem b X → Rd_entry_d b a R → φ.denote ρ b) → φ.denote ρ a) :
     ∀ a, M.mem a X → φ.denote ρ a := by
   classical
-  obtain ⟨Y, hY⟩ := sep φ.neg ρ X
+  obtain_dep ⟨Y, hY⟩ := sep φ.neg ρ X
   have hy a : M.mem a Y ↔ M.mem a X ∧ ¬ φ.denote ρ a := by
     simpa only [UnarySchema.neg, schema_eval, Formula.satisfies_neg_iff] using hY a
   intro a ha
   apply Classical.byContradiction
   intro hn
-  obtain ⟨b, hb, hm⟩ := hw Y (fun c hc => ((hy c).mp hc).1) ⟨a, (hy a).mpr ⟨ha, hn⟩⟩
+  obtain_dep ⟨b, hb, hm⟩ := hw Y (fun c hc => ((hy c).mp hc).1) ⟨a, (hy a).mpr ⟨ha, hn⟩⟩
   exact ((hy b).mp hb).2 (h b ((hy b).mp hb).1 (fun c hc hcb =>
     Classical.byContradiction (fun hn => hm c ((hy c).mpr ⟨hc, hn⟩) hcb)))
 

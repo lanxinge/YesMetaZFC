@@ -1,5 +1,6 @@
 import Init.Data.Nat.Coprime
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Finite
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 用标准幂根记录任意有限位串
 
@@ -9,12 +10,12 @@ namespace YesMetaZFC.Logic.Arithmetic.RootCoding
 open PrimitiveRecursive
 set_option autoImplicit false
 
-private def product_l : Nat → Nat
+private noncomputable def product_l : Nat → Nat
   | 0 => 1
   | n+1 => let a := product_l n; a * (a+1)
 
 /-- 每项比此前所有项之积恰好多 1，从而与此前每项互素。 -/
-def degree_l (n : Nat) : Nat := product_l n + 1
+noncomputable def degree_l (n : Nat) : Nat := product_l n + 1
 
 private theorem product_pos_l (n : Nat) : 0 < product_l n := by
   induction n with
@@ -55,7 +56,7 @@ private theorem exponent_m (P : Nat → Prop) (n : Nat) :
   induction n with
   | zero => exact ⟨1, Nat.one_dvd _, fun i hi => (Nat.not_lt_zero i hi).elim⟩
   | succ n ih =>
-    obtain ⟨a, ha, hs⟩ := ih
+    obtain_dep ⟨a, ha, hs⟩ := ih
     by_cases hn : P n
     · refine ⟨a * degree_l n, Nat.mul_dvd_mul ha (Nat.dvd_refl _), fun i hi => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hi | rfl
@@ -101,7 +102,7 @@ private theorem root_two_pow_m {d n : Nat} (h : 0 < d) : (∃ x, x^d = 2^n) ↔ 
 /-- 每个有限真值模式有一个标准正整数作编码。 -/
 theorem finite_roots_m (P : Nat → Prop) (n : Nat) :
     ∃ a : Nat, 0 < a ∧ ∀ i < n, (∃ x : Nat, x^(degree_l i) = a) ↔ P i := by
-  obtain ⟨v, _, hv⟩ := exponent_m P n
+  obtain_dep ⟨v, _, hv⟩ := exponent_m P n
   refine ⟨2^v, Nat.two_pow_pos _, fun i hi => (root_two_pow_m (Nat.lt_trans Nat.zero_lt_one (degree_gt_l i))).trans ?_⟩
   exact ⟨fun e => Classical.byContradiction (fun np =>
     (Nat.ne_of_gt (degree_gt_l i)) (((hv i hi).2 np).eq_one_of_dvd e)), (hv i hi).1⟩

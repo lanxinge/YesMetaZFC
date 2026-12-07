@@ -23,8 +23,8 @@ theorem KP.fseq_space_exists_l (kp : M.Models KP)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω : M.Domain} (hw : M.IsOmega ω) (X : M.Domain) :
     ∃ B, Fseq_space_d (InnerModel.kp_pair_l kp) ω X B := by
   open InnerModel in
-  obtain ⟨P,hP⟩ := KP.kprod_exists_l kp ω X
-  obtain ⟨Q,hQ⟩ := power P
+  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω X
+  obtain_dep ⟨Q,hQ⟩ := power P
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => X),fun _ => X⟩
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))
@@ -32,15 +32,15 @@ theorem KP.fseq_space_exists_l (kp : M.Models KP)
   have read p : φ.toUnarySchema.denote ρ p ↔ ∃ n, M.mem n ω ∧ Fn0_d n X p := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,fn0_sat_l kp.1]
     rfl
-  obtain ⟨B,hB⟩ := KP.separation_exists_d kp φ ρ Q
+  obtain_dep ⟨B,hB⟩ := KP.separation_exists_d kp φ ρ Q
   refine ⟨B,fun p => (hB p).trans ⟨?_,?_⟩⟩
   · intro h
-    obtain ⟨n,hn,f⟩ := (read p).mp h.2
+    obtain_dep ⟨n,hn,f⟩ := (read p).mp h.2
     exact ⟨n,hn,fn0_function_l kp f⟩
   · rintro ⟨n,hn,f⟩
     have f₀ := fn0_of_function_l kp f
     exact ⟨(hQ p).mpr (fun a ha => by
-      obtain ⟨i,hi,x,hx,pair⟩ := f₀.1 a ha
+      obtain_dep ⟨i,hi,x,hx,pair⟩ := f₀.1 a ha
       exact (hP a).mpr ⟨i,hw.transitive kp n hn i hi,x,hx,pair⟩),
       (read p).mpr ⟨n,hn,f₀⟩⟩
 
@@ -63,10 +63,10 @@ set_predicate Fseq_step_d / fseq_step_m (κ X S Q J H K) in M using I :=
   ⟪Formula.satisfies_isRelation_iff(K) ∧ ∀ F z, Formula.satisfies_orderedPairMem_iff(F, z, K) ↔ F ∈ S ∧ z ∈ κ ∧
     Fseq_at_d(X, Q, J, H, F, z)⟫
 
-def fseq_env_l (κ X S Q J : M.Domain) : Env M 5 :=
+noncomputable def fseq_env_l (κ X S Q J : M.Domain) : Env M 5 :=
   ⟨Fin.cases J (Fin.cases Q (Fin.cases S (Fin.cases X (fun _ => κ)))), fun _ => κ⟩
 
-def fseq_step_s : BinarySchema 5 where
+noncomputable def fseq_step_s : BinarySchema 5 where
   code := closedₛ fseq_step_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 theorem fseq_op_l (hE : Extensional M) (κ X S Q J : M.Domain) :

@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cc_closed_d (F N : M.Domain) : Prop :=
+noncomputable def Cc_closed_d (F N : M.Domain) : Prop :=
   ∀ x Y, M.mem x N → M.PairMember I x Y F → M.MemberSubset Y N
 
 set_predicate cc_closed_native_d / cc_closed_m[𝒞] (F N) in M using I satisfies cc_closed_native_sat_l :=
@@ -49,9 +49,9 @@ theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLess
     rfl
   apply countable_cover_l I hZFC hω φ ρ ha
   · intro x hx D hD
-    obtain ⟨Y, _, hxy⟩ := hF.2.2 x (hA x hx)
-    obtain ⟨T, hT⟩ := KP.exists_insert (ZF.modelsKP hZF) Y x
-    obtain ⟨f, hf⟩ := ZF.countable_insert_l I hZF hω (hval x Y hxy) hT
+    obtain_dep ⟨Y, _, hxy⟩ := hF.2.2 x (hA x hx)
+    obtain_dep ⟨T, hT⟩ := KP.exists_insert (ZF.modelsKP hZF) Y x
+    obtain_dep ⟨f, hf⟩ := ZF.countable_insert_l I hZF hω (hval x Y hxy) hT
     obtain ⟨g, hg⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset D T from fun y hy => by
       rcases (hφ x y).mp ((hD y).mp hy).2 with he | ⟨Z, hxz, hyz⟩
       · exact (hT y).mpr (Or.inr he)
@@ -75,7 +75,7 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
       code := closedₛ .disj (.mem .newest (.bound 1)) (.existsE (.existsE
         (.conj (.mem (.bound 1) (.bound 3)) (.conj
           (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem (.bound 2) .newest))))) }
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η X
+    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η X
     refine ⟨D, (hφ C D).mpr (fun y => ?_)⟩
     rw [hD y]
     simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
@@ -83,11 +83,11 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
     change (M.mem y X ∧ (M.mem y C ∨ ∃ x Y, M.mem x C ∧ M.PairMember I x Y F ∧ M.mem y Y)) ↔ _
     exact ⟨And.right, fun h => ⟨h.elim ((hP C).mp hCP y)
       (fun ⟨x, Y, _, hxy, hy⟩ => (hP Y).mp (hF.output_mem_of_pairMember hxy) y hy), h⟩⟩
-  obtain ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P) total
+  obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P) total
     (fun C _ D E hD hE => hZF.1.eq_of_same_members D E (fun y => ((hφ C D).mp hD y).trans ((hφ C E).mp hE y).symm))
     (fun C D hC hD => (hP D).mpr (fun y hy => ((hφ C D).mp hD y).mp hy |>.elim ((hP C).mp hC y)
       (fun ⟨x, Y, _, hxy, hyY⟩ => (hP Y).mp (hF.output_mem_of_pairMember hxy) y hyY)))
-  obtain ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hG ((hP A).mpr hA)
+  obtain_dep ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hG ((hP A).mpr hA)
   have step {i j C D} (hji : M.SuccessorOf j i) (hi : M.PairMember I i C Q) (hj : M.PairMember I j D Q) : Cc_step_d I F C D :=
     (hφ C D).mp ((hg C D).mp (hs i j C D hji hi hj)).2
   let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push ω
@@ -100,35 +100,35 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
     rfl
   have count : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω := by
     apply hω.induction (fun i => ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω)
-    · obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η ω
+    · obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η ω
       exact ⟨D, fun i => (hD i).trans (and_congr_right fun _ => hψ i)⟩
     · intro e he C hC
       exact hQ.1.2 e A C (hz e he) hC ▸ ha
     · intro i hi ih j hji D hj
-      obtain ⟨C, hC, hiC⟩ := hQ.2.2 i hi
+      obtain_dep ⟨C, hC, hiC⟩ := hQ.2.2 i hi
       exact cc_step_countable_l I hZFC hω hF hval ((hP C).mp hC) (ih C hiC) (step hji hiC hj)
-  obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
-  obtain ⟨N, hN⟩ := KP.exists_union (ZF.modelsKP hZF) Y
+  obtain_dep ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
+  obtain_dep ⟨N, hN⟩ := KP.exists_union (ZF.modelsKP hZF) Y
   have hQY : M.IsSetFunctionFromTo I Q ω Y := ⟨hQ.1, hQ.2.1, fun i hi => by
-    obtain ⟨C, _, hC⟩ := hQ.2.2 i hi
+    obtain_dep ⟨C, _, hC⟩ := hQ.2.2 i hi
     exact ⟨C, (hY C).mpr ⟨i, hC⟩, hC⟩⟩
   have hy : M.CardinalLessOrEqual I Y ω := surjection_bound_l I hZFC hQY (fun C hC => by
-    obtain ⟨i, hi⟩ := (hY C).mp hC
+    obtain_dep ⟨i, hi⟩ := (hY C).mp hC
     exact ⟨i, hQ.input_mem_of_pairMember hi, hi⟩)
-  obtain ⟨e, he, _⟩ := hω.1.1
+  obtain_dep ⟨e, he, _⟩ := hω.1.1
   refine ⟨N, fun x hx => (hN x).mpr ⟨A, (hY A).mpr ⟨e, hz e he⟩, hx⟩, ?_,
     countable_union_l I hZFC hω hy hN (fun C hC => ?_), ?_⟩
   · intro x hx
-    obtain ⟨C, hC, hxC⟩ := (hN x).mp hx
-    obtain ⟨i, hi⟩ := (hY C).mp hC
+    obtain_dep ⟨C, hC, hxC⟩ := (hN x).mp hx
+    obtain_dep ⟨i, hi⟩ := (hY C).mp hC
     exact (hP C).mp (hQ.output_mem_of_pairMember hi) x hxC
-  · obtain ⟨i, hi⟩ := (hY C).mp hC
+  · obtain_dep ⟨i, hi⟩ := (hY C).mp hC
     exact count i (hQ.input_mem_of_pairMember hi) C hi
   · intro x C hx hxC y hyC
-    obtain ⟨D, hD, hxD⟩ := (hN x).mp hx
-    obtain ⟨i, hi⟩ := (hY D).mp hD
-    obtain ⟨j, hji, hj⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
-    obtain ⟨E, _, hjE⟩ := hQ.2.2 j hj
+    obtain_dep ⟨D, hD, hxD⟩ := (hN x).mp hx
+    obtain_dep ⟨i, hi⟩ := (hY D).mp hD
+    obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i (hQ.input_mem_of_pairMember hi)
+    obtain_dep ⟨E, _, hjE⟩ := hQ.2.2 j hj
     exact (hN y).mpr ⟨E, (hY E).mpr ⟨j, hjE⟩, (step hji hi hjE y).mpr (Or.inr ⟨x, C, hxD, hxC, hyC⟩)⟩
 
 end ZFC

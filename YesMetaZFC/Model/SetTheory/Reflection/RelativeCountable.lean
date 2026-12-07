@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem sc_indexed_rank_l {ω μ c Z R α V A ι : M.Domain}
     (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
@@ -19,7 +19,7 @@ theorem sc_indexed_rank_l {ω μ c Z R α V A ι : M.Domain}
     (bound : Sc_omega_bound_d μ Z α) (hAZ : M.mem A Z) (hιZ : M.mem ι Z)
     (idx : Sc_index_d μ A ι) (sub : M.MemberSubset A V) : M.mem A V := by
   classical
-  obtain ⟨B, F, hB, hF, cert⟩ := hv
+  obtain_dep ⟨B, F, hB, hF, cert⟩ := hv
   have fn := (cert V hVZ).2.1
   let φ : BinarySchema 4 := {
     code := closedₛ Formula.forallMem (.bound 2) (.imp (rd_entry0_m .newest (.bound 2) (.bound 4))
@@ -32,25 +32,25 @@ theorem sc_indexed_rank_l {ω μ c Z R α V A ι : M.Domain}
       rd_entry0_sat_l hZF.1, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_subset_iff]; rfl
   -- 编号处只要求选出一个足够的较早层；不存在该编号的元素时任选已有层号。
-  obtain ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
+  obtain_dep ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
     (by
       simp only [schema_read, φ]
       exact .forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..)))))
     ρ (Fin.cases hAZ (Fin.cases hιZ (Fin.cases hB (fun _ => hF)))) hμZ hαZ (fun i hi => by
       by_cases hx : ∃ x, M.mem x A ∧ Rd_entry_d x i ι
-      · obtain ⟨x, hx, hxi⟩ := hx
-        obtain ⟨β, hβ, U, hU, hβU, hxU⟩ := ((cert x (hZ A hAZ x hx)).2.2.2).mp (sub x hx)
+      · obtain_dep ⟨x, hx, hxi⟩ := hx
+        obtain_dep ⟨β, hβ, U, hU, hβU, hxU⟩ := ((cert x (hZ A hAZ x hx)).2.2.2).mp (sub x hx)
         exact ⟨β, hβ, (sat i β).mpr fun y hy hyi =>
           ⟨U, hU, hβU, idx.injective y hy x hx i hi hyi hxi ▸ hxU⟩⟩
       · obtain ⟨β, hβ⟩ := hne
         exact ⟨β, hβ, (sat i β).mpr fun x hxA hxi => (hx ⟨x, hxA, hxi⟩).elim⟩)
-  obtain ⟨β, hβ, hb⟩ := bound f hfZ hf
+  obtain_dep ⟨β, hβ, hb⟩ := bound f hfZ hf
   -- 层号严格低于 β，使 A 的全部成员进入同一个 Vβ，从而 A 本身进入 Vα。
-  obtain ⟨U, hU, hβU⟩ := fn.2.1 β hβ
+  obtain_dep ⟨U, hU, hβU⟩ := fn.2.1 β hβ
   refine ((cert A hAZ).2.2.2).mpr ⟨β, hβ, U, hU, hβU, fun x hx => ?_⟩
-  obtain ⟨i, hi, hxi⟩ := idx.total x hx
-  obtain ⟨γ, _, hiγ⟩ := hf.2.1 i hi
-  obtain ⟨W, hW, hγW, hxW⟩ := (sat i γ).mp (select i γ hiγ) x hx hxi
+  obtain_dep ⟨i, hi, hxi⟩ := idx.total x hx
+  obtain_dep ⟨γ, _, hiγ⟩ := hf.2.1 i hi
+  obtain_dep ⟨W, hW, hγW, hxW⟩ := (sat i γ).mp (select i γ hiγ) x hx hxi
   exact ((cert x (hZ A hAZ x hx)).2.2.1 β hβ U hU hβU).mpr
     ⟨γ, hb i γ hiγ, W, hW, hγW, hxW⟩
 
@@ -84,10 +84,10 @@ theorem sc_omega_bound_limit_l {ω c Z R α : M.Domain}
     (theory : Sc_theory_d I ω Z R) (hωZ : M.mem ω Z) (hαZ : M.mem α Z)
     (ho : M.IsOrdinal α) (hne : ∃ β, M.mem β α) (bound : Sc_omega_bound_d ω Z α) : M.IsLimitOrdinal α := by
   refine ⟨ho, hne, fun β hβ => ?_⟩
-  obtain ⟨f, C, hf, _, fn, eq⟩ := sc_constant_l hZF hω hZ hm theory hωZ (hZ α hαZ β hβ)
+  obtain_dep ⟨f, C, hf, _, fn, eq⟩ := sc_constant_l hZF hω hZ hm theory hωZ (hZ α hαZ β hβ)
   have fn := fn.retarget_l (fun x y h => ((eq x y).mp h).2 ▸ hβ)
-  obtain ⟨γ, hγ, hg⟩ := bound f hf fn
-  obtain ⟨z, _, hz⟩ := hω.1.1
+  obtain_dep ⟨γ, hγ, hg⟩ := bound f hf fn
+  obtain_dep ⟨z, _, hz⟩ := hω.1.1
   exact ⟨γ, hγ, hg z β ((eq z β).mpr ⟨hz, rfl⟩)⟩
 
 /-- 可数传递域到严格秩层的源内函数，其图和给定的可数性见证均属于该秩层。 -/
@@ -98,23 +98,23 @@ theorem sc_countable_function_rank_l {ω c Z R α V D σ η : M.Domain}
     (bound : Sc_omega_bound_d ω Z α) (hωV : M.MemberSubset ω V) (hDt : M.TransitiveSet D)
     (hσZ : M.mem σ Z) (hηZ : M.mem η Z) (fn : Fn0_d D V σ)
     (countable : M.IsSetInjectionFromTo I η σ ω) : M.mem σ V ∧ M.mem η V := by
-  obtain ⟨hDZ, ι, hιZ, hι⟩ := sc_domain_numbering_l hZF hω hZ hm theory hωZ hηZ hσZ countable fn
+  obtain_dep ⟨hDZ, ι, hιZ, hι⟩ := sc_domain_numbering_l hZF hω hZ hm theory hωZ hηZ hσZ countable fn
   have hDV := sc_indexed_transitive_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hDZ hDt hιZ
     (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hι)
   have ht := hv.transitive_l hZ hVZ
   have ho : M.IsOrdinal α := by
-    obtain ⟨_, _, _, _, cert⟩ := hv
+    obtain_dep ⟨_, _, _, _, cert⟩ := hv
     exact (cert V hVZ).1
   have hl := sc_omega_bound_limit_l hZF hω hZ hm theory hωZ hαZ ho hne bound
   have hσV := sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hσZ hηZ
     (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) countable) (fun p hp => by
-      obtain ⟨x, hx, y, hy, hxy⟩ := fn.1 p hp
+      obtain_dep ⟨x, hx, y, hy, hxy⟩ := fn.1 p hp
       exact hv.kpair_mem_l hZF hZ hVZ hl (ht D hDV x hx) hy (hZ σ hσZ p hp) hxy)
   have hn := fn0_of_function_l (ZF.modelsKP hZF) countable.1
-  obtain ⟨ξ, hξ, hi⟩ := sc_graph_numbering_l hZF hω hZ hm theory hωZ hσZ hωZ hηZ hηZ countable hn
+  obtain_dep ⟨ξ, hξ, hi⟩ := sc_graph_numbering_l hZF hω hZ hm theory hωZ hσZ hωZ hηZ hηZ countable hn
   refine ⟨hσV, sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hηZ hξ
     (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hi) (fun p hp => ?_)⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := hn.1 p hp
+  obtain_dep ⟨x, hx, y, hy, hxy⟩ := hn.1 p hp
   exact hv.kpair_mem_l hZF hZ hVZ hl (ht σ hσV x hx) (hωV y hy) (hZ η hηZ p hp) hxy
 
 end YesMetaZFC.SetTheory.Internal

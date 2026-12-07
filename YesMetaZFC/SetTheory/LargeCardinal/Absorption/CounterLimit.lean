@@ -18,10 +18,10 @@ universe u
 variable {M : Structure.{u}}
 section
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 所有见证均为同一测试壳、反坍塌图和实际吸收列中的对象。 -/
-def Ab_counter_run_d (Ω c X R cY Y S j A Q U G : M.Domain) (x : Fin 18 → M.Domain) : Prop :=
+noncomputable def Ab_counter_run_d (Ω c X R cY Y S j A Q U G : M.Domain) (x : Fin 18 → M.Domain) : Prop :=
   ∃ m L Z T α V d W P b R₀ π,
   ∃ test : Rf_hull_d hZF Ω T (ab_test_queries_l lr_ad_m lr_ad_closed_l)
       (Fin.addCases (fun k : Fin 5 => [cY,Y,S,L,Z].get k) x) α V d W P b R₀ π,
@@ -43,8 +43,8 @@ def Ab_counter_run_d (Ω c X R cY Y S j A Q U G : M.Domain) (x : Fin 18 → M.Do
 end
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ab_counterexample_run_l
     {Ω c X R cY Y S θ j G : M.Domain} (hΩ : M.IsOmega Ω)
@@ -60,18 +60,18 @@ theorem ab_counterexample_run_l
     (number : Gs_number_d I Ω (x 3) (x 7)) :
     Ab_counter_run_d hZF Ω c X R cY Y S j A.val Q.val U.val G x := by
   classical
-  obtain ⟨i,empty,hi⟩ := hΩ.1.1
-  obtain ⟨m,L,Z,_,T,α,V,d,W,P,b,R₀,π,test,succ,_,_,hωP,hXP,subX,_,fixedX,fixedG,points,_,
+  obtain_dep ⟨i,empty,hi⟩ := hΩ.1.1
+  obtain_dep ⟨m,L,Z,_,T,α,V,d,W,P,b,R₀,π,test,succ,_,_,hωP,hXP,subX,_,fixedX,fixedG,points,_,
     C,Y₀,S₀,_,_,cc,yy,ss,_,_,_,_,_,F,_,_,run,_,r,_,ir,v,vr,em,ec,eX,eR,eA,eQ,eU,image,projection⟩ :=
     ab_test_run_l hZFC hΩ certificate source xt count target rank embed hw sequence product generic hi
       lr_ad_m lr_ad_closed_l Fin.elim0 (fun k => Fin.elim0 k) x
   have parameters (k : Fin 18) : ∃ a, Rd_entry_d a (x k) π := by
     simpa only [Fin.addCases_right] using test.params (Fin.natAdd 5 k)
-  obtain ⟨y,images⟩ := Classical.axiomOfChoice parameters
-  obtain ⟨eqω,eqa,reals,seed,finite,data,present,no⟩ :=
+  obtain_dep ⟨y,images⟩ := Classical.axiomOfChoice parameters
+  obtain_dep ⟨eqω,eqa,reals,seed,finite,data,present,no⟩ :=
     test.counterexample_l hZF hΩ hωP lr_payoff_closed_l ew images space bad
   have number' := test.game_number_l hZF hΩ hωP finite (images 3) (images 7) number
-  exact ⟨m,L,Z,T,α,V,d,W,P,b,R₀,π,test,hωP,hXP,subX,fixedX,fixedG,points,
+  exact_pack ⟨m,L,Z,T,α,V,d,W,P,b,R₀,π,test,hωP,hXP,subX,fixedX,fixedG,points,
     y,images,eqω,eqa,reals,seed,finite,data,number',present,no,C,Y₀,S₀,cc,yy,ss,F,run,
     i,r,empty,hi,succ,ir,v,vr,em,ec,eX,eR,eA,eQ,eU,image,projection⟩
 
@@ -96,14 +96,14 @@ theorem wd_counterexample_run_l
         Fp_product_d native w A P V ∧ Rp_name_d native w A P σ ∧
       ∃ H, Gset_d P.val V.val P.val X H ∧
         Ab_counter_run_d hZF (x 0) c X R d Y S π A.val P.val V.val H x := by
-  obtain ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
-  obtain ⟨θ,Y,d,S,target,rank,theory,c,X,R,π,source,certificate,xt,count,embed,
+  obtain_dep ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
+  obtain_dep ⟨θ,Y,d,S,target,rank,theory,c,X,R,π,source,certificate,xt,count,embed,
     w,A,μ,δ,Z,o,κ,a,P,V,σ,ew,ea,fixed,hw,binary,sequence,fa,small,woodin,rankδ,empty,first,
     K,α,Vα,image,hK,large,rankα,inside,bound,product,name,H,generic⟩ :=
     wd_initial_l hZFC seed.1.1 proper data.binary
   have run := ab_counterexample_run_l hZFC seed.1.1 certificate source xt count target rank embed
     hw sequence product generic rfl seed.1 data number
-  exact ⟨x,seed,data,θ,Y,d,S,target,rank,theory,c,X,R,π,source,certificate,xt,count,embed,
+  exact_pack ⟨x,seed,data,θ,Y,d,S,target,rank,theory,c,X,R,π,source,certificate,xt,count,embed,
     w,A,μ,δ,Z,o,κ,a,P,V,σ,ew,ea,fixed,hw,binary,sequence,fa,small,woodin,rankδ,empty,first,
     K,α,Vα,image,hK,large,rankα,inside,bound,product,name,H,generic,run⟩
 
@@ -119,7 +119,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π : M.Domain}
     {Φ : List Lr_formula} {n} {z : Fin n → M.Domain}
@@ -138,18 +138,18 @@ theorem Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π : M.
     ∃ q η, Smap_d I Ω (v 0) d (v 1) X q ∧ Smap_d I Ω d dY X W η ∧ It_comp_d q η j ∧
       Rd_entry_d (v 4) A q ∧ Rd_entry_d (v 5) Q q ∧ Rd_entry_d (v 6) T q := by
   let ω : (smdl_structure_l I (R := R₀) test.model.1.2.1).Domain := ⟨Ω,hω⟩
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,common,_⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,common,_⟩ :=
     run.finish_l hZF test.model test.transitive (ω := ω) hw
-  obtain ⟨_,⟨w,hwY⟩,B,ew,reals,_,C,D,_,d,X,R,J,σ,A,Q,T,H,_,_,_,lim,generic,_,same,_⟩ := common
+  obtain_dep ⟨_,⟨w,hwY⟩,B,ew,reals,_,C,D,_,d,X,R,J,σ,A,Q,T,H,_,_,_,lim,generic,_,same,_⟩ := common
   change w = Ω at ew
   subst w
   have frame := (run.queues i r v ir vr).frame
-  obtain ⟨q,iq⟩ := (lim.domain i).mp (run.function.bound_l ir).1
-  obtain ⟨root,square,pq,ut⟩ := lim.rows i r v q ir vr iq
+  obtain_dep ⟨q,iq⟩ := (lim.domain i).mp (run.function.bound_l ir).1
+  obtain_dep ⟨root,square,pq,ut⟩ := lim.rows i r v q ir vr iq
   have aa := lim.zero_alphabet i r v q empty ir vr iq
   -- 原返回目标嵌入真实目标；其限制图量化全部内部公式码。
-  obtain ⟨χ,uncollapse,cut⟩ := test.restrict_l hZF hw hω run.target.1 target.1 yy ss
-  obtain ⟨η,returned,compose⟩ := it_comp_elementary_l hZF lim.returns uncollapse
+  obtain_dep ⟨χ,uncollapse,cut⟩ := test.restrict_l hZF hw hω run.target.1 target.1 yy ss
+  obtain_dep ⟨η,returned,compose⟩ := it_comp_elementary_l hZF lim.returns uncollapse
   have vt := v_transitive_l I test.rank
   have original := fn0_function_l (ZF.modelsKP hZF)
     ((test.map.function_l hZF hw test.transitive vt test.model test.target fixedX yy image).mp
@@ -158,8 +158,8 @@ theorem Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π : M.
     refine ⟨original.1.1,fun a b => ⟨?_,?_⟩⟩
     · intro ab
       have ha := original.input_mem_of_pairMember ab
-      obtain ⟨s,hs,as⟩ := frame.returns.1.1.2.2 a ha
-      obtain ⟨b',_,sb⟩ := uncollapse.1.1.2.2 s hs
+      obtain_dep ⟨s,hs,as⟩ := frame.returns.1.1.2.2 a ha
+      obtain_dep ⟨b',_,sb⟩ := uncollapse.1.1.2.2 s hs
       have ab' := (test.map.entry_l hZF hw test.transitive vt test.model test.target
         (points a ha) ((cut.2 s b').mp sb).2 image).mp as
       have eq := original.1.2 a b' b ab' ab
@@ -167,18 +167,18 @@ theorem Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π : M.
     · rintro ⟨s,as,sb⟩
       exact (test.map.entry_l hZF hw test.transitive vt test.model test.target
         (points a (frame.returns.1.1.input_mem_of_pairMember as)) ((cut.2 s b).mp sb).2 image).mp as
-  obtain ⟨j',_,composed⟩ := it_comp_elementary_l hZF root returned
+  obtain_dep ⟨j',_,composed⟩ := it_comp_elementary_l hZF root returned
   have eq : j' = j := (square.assoc_l compose composed).unique_l hZF.1 initial
   have commute : It_comp_d q η j := eq ▸ composed
   -- 极限先单射进内部返回目标，再单射进可数测试壳。
   have into : M.IsSetInjectionFromTo I σ X P := by
     refine ⟨⟨lim.returns.1.1.1,lim.returns.1.1.2.1,?_⟩,lim.returns.1.2⟩
     intro a ha
-    obtain ⟨b,hb,ab⟩ := lim.returns.1.1.2.2 a ha
+    obtain_dep ⟨b,hb,ab⟩ := lim.returns.1.1.2.2 a ha
     exact ⟨b,test.transitive Y.val Y.property b hb,ab⟩
-  obtain ⟨f,small⟩ := test.count
+  obtain_dep ⟨f,small⟩ := test.count
   have count := ZF.exists_compositionInjection hZF I into small
-  exact ⟨B.val,reals,C,D,d,X,R,J,σ,A,Q,T,H,lim,generic,same,count,q,η,root,returned,commute,aa,pq,ut⟩
+  exact_pack ⟨B.val,reals,C,D,d,X,R,J,σ,A,Q,T,H,lim,generic,same,count,q,η,root,returned,commute,aa,pq,ut⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -192,7 +192,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem_d I c X R)
     {ω A Q U μ a o κ : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -225,12 +225,12 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
     ∃ σ, Rp_name_d native (e ω) (e A) (e Q) σ ∧ ∃ H,
       Gset_d (e Q).val (e U).val (e Q).val X₁ H ∧
       ∀ r, Rp_bg_d hZF model native (e ω) (e A) (e U) H r ↔ M.mem r (y 2) := by
-  obtain ⟨m,L,B₀,T₀,α,V₀,d₀,W₀,P,b,R₀,π₀,test,hωP,_,_,fixedX,_,points,
+  obtain_dep ⟨m,L,B₀,T₀,α,V₀,d₀,W₀,P,b,R₀,π₀,test,hωP,_,_,fixedX,_,points,
     y,images,eyω,eya,reals,seed,finite,data,number,present,no,C,Y₀,S₀,_,yy,ss,F,run,
     i,r,zero,_,_,ir,v,vr,_,ec,eX,eR,eA,eQ,eU,returned,_⟩ := h
   have frame := (run.queues i r v ir vr).frame
   have xt : M.TransitiveSet X := eX ▸ frame.transitive
-  obtain ⟨B,reals',C',D',d,X₁,R₁,J₁,τ,A₁,Q₁,U₁,H,lim,generic,same,count,q,η,root,ret,commute,aa,qq,uu⟩ :=
+  obtain_dep ⟨B,reals',C',D',d,X₁,R₁,J₁,τ,A₁,Q₁,U₁,H,lim,generic,same,count,q,η,root,ret,commute,aa,qq,uu⟩ :=
     run.returned_limit_l hZF test hw hωP target yy ss zero ir vr
       (eX.symm ▸ fixedX) (fun t ht => points t (eX ▸ ht)) returned
   have eqB : B = y 2 := hZF.1.eq_of_same_members _ _ (fun t => (reals' t).trans (reals t).symm)
@@ -240,7 +240,7 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
   have hN := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have hN' := ZFC.models_zf_l (lim.theory.native_l I hZF hw)
   let I' := kp_pair_l (ZF.modelsKP hN')
-  obtain ⟨e,elem,values⟩ := root'.project_l I hZF hw source.1 lim.model.1
+  obtain_dep ⟨e,elem,values⟩ := root'.project_l I hZF hw source.1 lim.model.1
   have ew : e ω = (⟨ω.val,lim.inside.1⟩ : N'.Domain) := Subtype.ext
     (root'.1.1.1.2 _ _ _ (values ω) (root'.omega_l I hZF hw xt lim.transitive source lim.model ω.property))
   have ea : e A = (⟨A₁,lim.inside.2.1⟩ : N'.Domain) := Subtype.ext
@@ -269,7 +269,7 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
       ((elem (Formula.isEmpty .newest) (by simp -implicitDefEqProofs) ρ).mp
         ((Formula.satisfies_isEmpty_iff ρ .newest).mpr empty))
   have first' := (em_entry_l hN.1 hN'.1 e elem o κ A).mp first
-  obtain ⟨t,kt,tk⟩ := (commute.2 κ.val K).mp image
+  obtain_dep ⟨t,kt,tk⟩ := (commute.2 κ.val K).mp image
   have et := root'.1.1.1.2 _ _ _ kt (values κ)
   have image' : Rd_entry_d (e κ).val K η := et ▸ tk
   have nat := root'.natural_l hZF hw xt lim.transitive source lim.model ω.property
@@ -279,7 +279,7 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
     (fun _ t edge => nat t (real.bound_l edge).2)
   have epa : (e a).val = y 4 := (root'.1.1.1.2 _ _ _ (values a) fixed).trans (param.trans eya.symm)
   obtain ⟨σ,name⟩ := rp_name_exists_l hN' clock fa' product
-  refine ⟨T₀,α,V₀,d₀,W₀,P,b,R₀,π₀,_,test,hωP,y,images,eyω,eya,reals,seed,finite,data,number,present,no,
+  refine_pack ⟨T₀,α,V₀,d₀,W₀,P,b,R₀,π₀,_,test,hωP,y,images,eyω,eya,reals,seed,finite,data,number,present,no,
     d,X₁,R₁,q,η,lim.model,lim.theory,lim.transitive,count,root',ret,commute,
     e,elem,values,congrArg Subtype.val ew,epa,clock,binary',sequence,fa',
     empty',first',image',product,σ,name,H,?_,?_⟩

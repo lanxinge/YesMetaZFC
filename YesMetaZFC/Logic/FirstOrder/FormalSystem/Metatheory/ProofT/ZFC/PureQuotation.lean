@@ -22,13 +22,13 @@ theorem variable_index_m {parameters : SetContext} {s : _root_.YesMetaZFC.SetThe
     | here => rfl
     | there v => exact congrArg Nat.succ (ih v)
 
-def term_m {bound free : SetContext} {s : _root_.YesMetaZFC.SetTheory.SetSort} :
+noncomputable def term_m {bound free : SetContext} {s : _root_.YesMetaZFC.SetTheory.SetSort} :
     Term ℒ (pureContext_m bound) (pureContext_m free) s → SetTerm bound free
   | .bvar v => .bvar (sourceVariable_m v)
   | .fvar v => .fvar (sourceVariable_m v)
   | .app f _ => nomatch f
 
-def formula_m {bound free : SetContext} :
+noncomputable def formula_m {bound free : SetContext} :
     Formula ℒ (pureContext_m bound) (pureContext_m free) → SetFormula bound free
   | .falsum => .falsum
   | .truth => .truth
@@ -43,18 +43,18 @@ def formula_m {bound free : SetContext} :
   | .forallE .set p => .forallE SetSort.set (formula_m p)
   | .existsE .set p => .existsE SetSort.set (formula_m p)
 
-def termTree_m {bound free : SortContext ℒ} {s : _root_.YesMetaZFC.SetTheory.SetSort} :
+noncomputable def termTree_m {bound free : SortContext ℒ} {s : _root_.YesMetaZFC.SetTheory.SetSort} :
     Term ℒ bound free s → Tree
   | .bvar v => .node 0 [leaf v.index]
   | .fvar v => .node 1 [leaf v.index]
   | .app f _ => nomatch f
 
-def argumentsTree_m {bound free : SortContext ℒ} :
+noncomputable def argumentsTree_m {bound free : SortContext ℒ} :
     {sorts : SortContext ℒ} → Arguments ℒ bound free sorts → List Tree
   | _, .nil => []
   | _, .cons a rest => termTree_m a :: argumentsTree_m rest
 
-def tree_m {bound free : SortContext ℒ} : Formula ℒ bound free → Tree
+noncomputable def tree_m {bound free : SortContext ℒ} : Formula ℒ bound free → Tree
   | .falsum => leaf 0
   | .truth => leaf 1
   | .rel _ args => .node 2 (leaf 0 :: argumentsTree_m args)
@@ -67,14 +67,14 @@ def tree_m {bound free : SortContext ℒ} : Formula ℒ bound free → Tree
   | .forallE _ p => .node 9 [tree_m p]
   | .existsE _ p => .node 10 [tree_m p]
 
-def code_m {bound free : SetContext}
+noncomputable def code_m {bound free : SetContext}
     (φ : Formula ℒ (pureContext_m bound) (pureContext_m free)) : Nat := treeValue (tree_m φ)
 
-abbrev mem_m {bound free : SortContext ℒ} (a b : Term ℒ bound free PureModel.setSort) :
+noncomputable abbrev mem_m {bound free : SortContext ℒ} (a b : Term ℒ bound free PureModel.setSort) :
     Formula ℒ bound free := .rel .membership (.cons a (.cons b .nil))
 
 /-- 输入 y 和输出 x 位于两个最内绑定槽；尾部上下文完全不出现。 -/
-def successor_m {bound free : SetContext} :
+noncomputable def successor_m {bound free : SetContext} :
     Formula ℒ (pureContext_m (SetSort.set :: SetSort.set :: bound)) (pureContext_m free) :=
   .forallE PureModel.setSort
     (.iff (mem_m (.bvar .here) (.bvar (.there (.there .here))))
@@ -82,16 +82,16 @@ def successor_m {bound free : SetContext} :
         (.equal (.bvar .here) (.bvar (.there .here)))))
 
 /-- Nₙ(x) 仅以等号、隶属与量词定义标准有限 von Neumann 数码。 -/
-def numeral_m {bound free : SetContext} : Nat →
+noncomputable def numeral_m {bound free : SetContext} : Nat →
     Formula ℒ (pureContext_m (SetSort.set :: bound)) (pureContext_m free)
   | 0 => .forallE PureModel.setSort (.neg (mem_m (.bvar .here) (.bvar (.there .here))))
   | n + 1 => .existsE PureModel.setSort (.conj (numeral_m n) successor_m)
 
-def zeroCode_m : Nat := code_m (numeral_m (bound := []) (free := []) 0)
-def successorCode_m : Nat := code_m (successor_m (bound := []) (free := []))
-def numeralStep_m : Expr 2 :=
+noncomputable def zeroCode_m : Nat := code_m (numeral_m (bound := []) (free := []) 0)
+noncomputable def successorCode_m : Nat := code_m (successor_m (bound := []) (free := []))
+noncomputable def numeralStep_m : Expr 2 :=
   .node (.literal 10) [.node (.literal 5) [.var 1, .literal successorCode_m]]
-def numeralCode_m := ObjectExpressionIteration.value_m zeroCode_m numeralStep_m
+noncomputable def numeralCode_m := ObjectExpressionIteration.value_m zeroCode_m numeralStep_m
 
 theorem numeralStep_variable_m : 1 ∈ numeralStep_m.variables := by decide
 
@@ -105,12 +105,12 @@ theorem numeral_code_m {bound free : SetContext} (n : Nat) :
     rfl
 
 /-- 把绑定正文的首槽用纯数码公式封闭；正文 AST 本身原样保留。 -/
-def specialize_m {free : SetContext}
+noncomputable def specialize_m {free : SetContext}
     (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n : Nat) :
     OpenFormula ℒ (pureContext_m free) :=
   .existsE PureModel.setSort (.conj (numeral_m (bound := []) (free := free) n) body)
 
-def diagonalValue_m (n : Nat) := nodeValue 10 [nodeValue 5 [numeralCode_m n, n]]
+noncomputable def diagonalValue_m (n : Nat) := nodeValue 10 [nodeValue 5 [numeralCode_m n, n]]
 
 theorem specialize_code_m {free : SetContext}
     (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n : Nat) :

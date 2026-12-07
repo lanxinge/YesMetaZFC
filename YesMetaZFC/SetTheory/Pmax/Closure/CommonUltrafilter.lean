@@ -15,23 +15,23 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
     (pX : M.mem p X) (pPos : Id_pos_d κ J p) :
     ∃ U, M.mem p U ∧ M.MemberSubset U X ∧ Sf_ultra_d X κ U ∧ Cl_normal_d X κ U ∧
       ∀ A, M.mem A J → ¬ M.mem A U := by
-  obtain ⟨P,power,field⟩ := source_field_exists_l K id.closed id.critical_mem
+  obtain_dep ⟨P,power,field⟩ := source_field_exists_l K id.closed id.critical_mem
   let φ : Delta0UnarySchema 1 := {code := .neg (.mem 0 1),delta0 := .neg (.mem ..)}
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
-  obtain ⟨Q,cut⟩ := KP.separation_exists_d K φ ρ P
+  obtain_dep ⟨Q,cut⟩ := KP.separation_exists_d K φ ρ P
   have pos A : M.mem A Q ↔ M.mem A P ∧ ¬ M.mem A J := cut A
   have pQ := (pos p).mpr ⟨(power p).mpr ⟨pX,pPos.1⟩,pPos.2⟩
   have kQ := (pos κ).mpr ⟨field.top,id.proper⟩
-  obtain ⟨e,ef,enum⟩ := co_stage_enum_kp_l K count pX
+  obtain_dep ⟨e,ef,enum⟩ := co_stage_enum_kp_l K count pX
   have onto a (ax : M.mem a X) : ∃ n, Rd_entry_d n a e := by
     exact (enum a ax).imp fun _ h => h.2
-  obtain ⟨f,ff,first,step⟩ := cl_common_run_l K sep hw id power field pos ef onto pQ
+  obtain_dep ⟨f,ff,first,step⟩ := cl_common_run_l K sep hw id power field pos ef onto pQ
   let ψ : Delta0UnarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 5)) (Formula.subset .newest (.bound 2))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..))) }
   let η : Env M 3 := ⟨fun i => [ω,Q,f].get i,fun _ => p⟩
-  obtain ⟨U,u⟩ := KP.separation_exists_d K ψ η Q
+  obtain_dep ⟨U,u⟩ := KP.separation_exists_d K ψ η Q
   have read A : M.mem A U ↔ M.mem A Q ∧ ∃ i, M.mem i ω ∧ ∃ B, M.mem B Q ∧
       Rd_entry_d i B f ∧ M.MemberSubset B A := by
     refine (u A).trans (and_congr_right fun _ => ?_)
@@ -40,7 +40,7 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
     rfl
   have includes {i q} (iq : Rd_entry_d i q f) : M.mem q U :=
     (read q).mpr ⟨(ff.bound_l iq).2,i,(ff.bound_l iq).1,q,(ff.bound_l iq).2,iq,fun _ h => h⟩
-  obtain ⟨z,hz,_⟩ := hw.1.1
+  obtain_dep ⟨z,hz,_⟩ := hw.1.1
   have zp := first z hz
   have pU := includes zp
   have uQ {A} (au : M.mem A U) := ((read A).mp au).1
@@ -58,8 +58,8 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
     refine ⟨fun A h => field.bounds A (uP h),
       (read κ).mpr ⟨kQ,z,(ff.bound_l zp).1,p,pQ,zp,field.bounds p ((pos p).mp pQ).1⟩,?_⟩
     intro A B aU bU
-    obtain ⟨_,i,iw,q,_,iq,qa⟩ := (read A).mp aU
-    obtain ⟨_,j,jw,r,_,jr,rb⟩ := (read B).mp bU
+    obtain_dep ⟨_,i,iw,q,_,iq,qa⟩ := (read A).mp aU
+    obtain_dep ⟨_,j,jw,r,_,jr,rb⟩ := (read B).mp bU
     rcases (hw.isOrdinal K).wellOrder.linear.compare i iw j jw with eq | ij | ji
     · have eq := K.1.eq_of_same_members i j eq
       subst j
@@ -70,40 +70,40 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
   have proper A (au : M.mem A U) : ∃ x, M.mem x A := by
     apply Classical.byContradiction
     intro nA
-    obtain ⟨o,oj,ho⟩ := id.empty
+    obtain_dep ⟨o,oj,ho⟩ := id.empty
     have eq := K.1.eq_of_same_members o A (fun x => iff_of_false (ho x) (fun xa => nA ⟨x,xa⟩))
     exact avoid A (eq ▸ oj) au
   have up A B (au : M.mem A U) (bX : M.mem B X) (bκ : M.MemberSubset B κ)
       (sub : M.MemberSubset A B) : M.mem B U := by
     have bQ := (pos B).mpr ⟨(power B).mpr ⟨bX,bκ⟩,
       fun bj => avoid A (id.down B A bj (inSource A au) sub) au⟩
-    obtain ⟨_,i,iw,q,qQ,iq,qa⟩ := (read A).mp au
+    obtain_dep ⟨_,i,iw,q,qQ,iq,qa⟩ := (read A).mp au
     exact (read B).mpr ⟨bQ,i,iw,q,qQ,iq,fun x hx => sub x (qa x hx)⟩
   have task a (ax : M.mem a X) : ∃ b, M.mem b U ∧ Cl_task_d X κ a b := by
-    obtain ⟨n,na⟩ := onto a ax
+    obtain_dep ⟨n,na⟩ := onto a ax
     have nw := (ef.bound_l na).1
-    obtain ⟨j,succ,jw⟩ := hw.1.2 n nw
-    obtain ⟨q,_,nq⟩ := ff.2.1 n nw
-    obtain ⟨b,_,jb⟩ := ff.2.1 j jw
+    obtain_dep ⟨j,succ,jw⟩ := hw.1.2 n nw
+    obtain_dep ⟨q,_,nq⟩ := ff.2.1 n nw
+    obtain_dep ⟨b,_,jb⟩ := ff.2.1 j jw
     exact ⟨b,includes jb,(step n j q b succ nq jb).2 a na⟩
-  refine ⟨U,pU,inSource,⟨base,proper,up,?_⟩,?_,avoid⟩
+  refine_pack ⟨U,pU,inSource,⟨base,proper,up,?_⟩,?_,avoid⟩
   · intro A B ax ak bx comp
-    obtain ⟨q,qu,dec⟩ := task A ax
+    obtain_dep ⟨q,qu,dec⟩ := task A ax
     rcases dec.1 ak with sub | disjoint
     · exact .inl (up q A qu ax ak sub)
     · exact .inr (up q B qu bx (fun x hx => ((comp x).mp hx).1)
         (fun x hx => (comp x).mpr ⟨base.bounds q qu x hx,disjoint x hx⟩))
   · intro A r au rx rf reg
-    obtain ⟨q,qu,decision⟩ := task r rx
+    obtain_dep ⟨q,qu,decision⟩ := task r rx
     rcases decision.2 A (inSource A au) (base.bounds A au) rf (fun x _ y _ xy => reg x y xy) with miss | hit
-    · obtain ⟨B,bU,ba,bq⟩ := base.meet A q au qu
-      obtain ⟨x,hx⟩ := proper B bU
+    · obtain_dep ⟨B,bU,ba,bq⟩ := base.meet A q au qu
+      obtain_dep ⟨x,hx⟩ := proper B bU
       exact (miss x (bq x hx) (ba x hx)).elim
-    · obtain ⟨y,yk,on⟩ := hit
-      exact ⟨y,yk,q,qu,fun x hx => (on x hx).1,fun x hx => (on x hx).2⟩
+    · obtain_dep ⟨y,yk,on⟩ := hit
+      exact_pack ⟨y,yk,q,qu,fun x hx => (on x hx).1,fun x hx => (on x hx).2⟩
 
 variable (K : M.Models KP)
-local notation "I" => kp_pair_l K
+local_alias "I" => kp_pair_l K
 
 /-- 直接消费相容行表、理想表和任意实际行内正集，构造引理 7.1 的原超滤子。 -/
 theorem cl_chain_seed_ultra_l {ω α T G X κ p : M.Domain}
@@ -121,9 +121,9 @@ theorem cl_chain_seed_ultra_l {ω α T G X κ p : M.Domain}
       M.mem p U ∧ M.MemberSubset U X ∧ Sf_ultra_d X κ U ∧ Cl_normal_d X κ U ∧
       ∀ j V A, Rd_entry_d j V G → M.mem A V → ¬ M.mem A U := by
   have ia := (dom i).mpr ⟨D,iD⟩
-  obtain ⟨L,ideal,read,trace⟩ := cl_chain_union_ideal_l K oa ⟨i,ia⟩ fn dom ig gd union nested model compatible
-  obtain ⟨U,pu,sub,ultra,normal,avoid⟩ := cl_common_ultra_l K sep hw count ideal
+  obtain_dep ⟨L,ideal,read,trace⟩ := cl_chain_union_ideal_l K oa ⟨i,ia⟩ fn dom ig gd union nested model compatible
+  obtain_dep ⟨U,pu,sub,ultra,normal,avoid⟩ := cl_common_ultra_l K sep hw count ideal
     ((union p).mpr ⟨i,ia,D,iD,pd⟩) ⟨positive.1,fun h => positive.2 ((trace i D J p iD iJ pd).mp h)⟩
-  exact ⟨L,U,read,pu,sub,ultra,normal,fun j V A jv av => avoid A ((read A).mpr ⟨j,V,jv,av⟩)⟩
+  exact_pack ⟨L,U,read,pu,sub,ultra,normal,fun j V A jv av => avoid A ((read A).mpr ⟨j,V,jv,av⟩)⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}}
 /-- 阶段包含只扩大可用标签，已有闭名称无需选择新的表示。 -/
 theorem row_name_l {I : kpair_convention_l.Interpretation M} {α B R D V t}
     (h : Row_link_d I α B R D V) (ht : Name_d M B t) : Name_d M D t := by
-  obtain ⟨S, ht, hS⟩ := ht
+  obtain_dep ⟨S, ht, hS⟩ := ht
   exact ⟨S, ht, fun x hx v hv => (hS x hx v hv).elim fun a hh =>
     hh.elim fun b hh => ⟨a, b, hh.1, hh.2.1, h.mem b hh.2.2⟩⟩
 
@@ -25,7 +25,7 @@ theorem row_eq_force_l (hZF : M.Models ZF) {α B R D V p s t}
     (hp : M.mem p B)
     (hs : Name_d M B s) (ht : Name_d M B t) :
     Eq_force_d M B R B p s t ↔ Eq_force_d M D V D p s t := by
-  obtain ⟨F, hF, he⟩ := row_link_embed_l hZF h
+  obtain_dep ⟨F, hF, he⟩ := row_link_embed_l hZF h
   exact nmap_eq_l O L hZF he hs ht (nmap_identity_l hZF hF hs) (nmap_identity_l hZF hF ht)
     ((hF p p).mpr ⟨hp, rfl⟩)
 
@@ -35,7 +35,7 @@ theorem row_mem_force_l (hZF : M.Models ZF) {α B R D V p s t}
     (hp : M.mem p B)
     (hs : Name_d M B s) (ht : Name_d M B t) :
     Mem_force_d M B R B p s t ↔ Mem_force_d M D V D p s t := by
-  obtain ⟨F, hF, he⟩ := row_link_embed_l hZF h
+  obtain_dep ⟨F, hF, he⟩ := row_link_embed_l hZF h
   exact nmap_mem_force_l O L hZF he hs ht (nmap_identity_l hZF hF hs) (nmap_identity_l hZF hF ht)
     ((hF p p).mpr ⟨hp, rfl⟩)
 

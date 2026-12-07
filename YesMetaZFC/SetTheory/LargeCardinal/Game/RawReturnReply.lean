@@ -14,7 +14,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 第一同池及实际逆图供应所有回拉；第二 cert 只解包一次。 -/
 theorem Tg_image_at_d.return_reply_l
@@ -82,15 +82,15 @@ theorem Tg_image_at_d.return_reply_l
       (fun _ : Fin 1 => ⟨η,context.height⟩)).mp context.limit)
   have height := (tg_round_control_l hP rankC limitC fs nc ρ round).2.isLimitOrdinal
   have used := data
-  obtain ⟨rankX,source,hLδ,_,hτL,rW,hQW,loc,_,_,mx,my,ultra,crit,_,_,iU,iD,iu,_,_⟩ := used
+  obtain_dep ⟨rankX,source,hLδ,_,hτL,rW,hQW,loc,_,_,mx,my,ultra,crit,_,_,iU,iD,iu,_,_⟩ := used
   have hαL : Pn.mem α L := (loc.ordinals_l hP source.transitive source.code).2.transitive
     ⟨l₀,first.right_rank.1⟩ above α hα
   have raw := cert
-  obtain ⟨_,_,_,_,hβX,transβ,_,_,_,_,_,mt,_,_,_,embed,rootMap,_,agreement,payload,active,certificate,rootGraph,
+  obtain_dep ⟨_,_,_,_,hβX,transβ,_,_,_,_,_,mt,_,_,_,embed,rootMap,_,agreement,payload,active,certificate,rootGraph,
     Uc,rankU,readU,_,small,l,V,Γ,g,common,_,_,Pκ,rankP,lowSquare,_,bκ,κt,_,ibκ,iκt,_,boundκ,_,_,_,_,_,_,_,_,rest⟩ := raw
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain ⟨_,wT,_,zT,_,iwT,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,pool',build⟩ := rest
-  obtain ⟨Ap,Qp,Bp,ep,Dq,Dp,_,_,t,pool',_,carrier,_,_,_,_,ft,restrict,endpoint,layer,_,_,
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  obtain_dep ⟨_,wT,_,zT,_,iwT,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,pool',build⟩ := rest
+  obtain_dep ⟨Ap,Qp,Bp,ep,Dq,Dp,_,_,t,pool',_,carrier,_,_,_,_,ft,restrict,endpoint,layer,_,_,
     _,H,_,iH,full,pred,commute,_⟩ := pool'
   have eqU := ZF.v_unique_l (kp_pair_l hP) native rankU rW
   subst Uc
@@ -102,17 +102,17 @@ theorem Tg_image_at_d.return_reply_l
     ⟨l₀,first.right_rank.1⟩ ⟨V₀,first.right_rank.2.1⟩).mp first.right_rank
   -- 任意低对象先从第一共同层取像，再由第一池的单射性识别指定原像。
   have back (x : Pn.Domain) a (hx : Pn.mem x β) (ha : Rd_entry_d a x.val t₀) : Rd_entry_d x.val a k := by
-    obtain ⟨b,_,ib⟩ := (first.image x.val).mp
+    obtain_dep ⟨b,_,ib⟩ := (first.image x.val).mp
       ((v_transitive_l (kp_pair_l hP) rankFirst) β hβ x hx)
     have eq := pool.2 a b x.val ha ((restrict₀.2 b x.val).mp ib).2
     exact (inverse x.val a).mpr (eq.symm ▸ ib)
-  obtain ⟨hA,hD,hu,hl,hn,hk,labels,labelLow,digits⟩ := tg_round_members_l native
+  obtain_dep ⟨hA,hD,hu,hl,hn,hk,labels,labelLow,digits⟩ := tg_round_members_l native
     source.omega rankC fs nc ρ (Subtype.ext hw) rankβ limitα hκ round
   have hWB : Pn.mem W Bp := ((carrier W.val).mp (ft.1.input_mem_of_pairMember layer)).2
-  obtain ⟨transB,pairB,nb,ψ,values,replyB⟩ := data.reply_pool_l native height rankβ limitα
+  obtain_dep ⟨transB,pairB,nb,ψ,values,replyB⟩ := data.reply_pool_l native height rankβ limitα
     (height.1.transitive L hLδ α hαL) hA hD hu pool' hWB (digits 0) (digits 1) (fun i => digits i.succ.succ)
   let Hn : Tn.Domain := ⟨H,embed.1.1.output_mem_of_pairMember iH⟩
-  obtain ⟨ε,points,reply⟩ := tg_reply_raw_image_l I mp.2.1 mt.2.1 hT Bp Hn pairB nb ψ replyB carrier ft full pred
+  obtain_dep ⟨ε,points,reply⟩ := tg_reply_raw_image_l I mp.2.1 mt.2.1 hT Bp Hn pairB nb ψ replyB carrier ft full pred
   let vals := tg_round_reply_values_d (fun i => (ρ.bound i).val) ⟨wp,context.omega_mem⟩ κ' A' D' u'
   have actual i : Rd_entry_d (vals i).val (ε.bound i).val t :=
     Eq.mp (congrArg (fun x : Pn.Domain => Rd_entry_d x.val (ε.bound i).val t) (values i)) (points i)
@@ -186,13 +186,13 @@ theorem Tg_image_at_d.return_reply_l
     Fin.cases scalarω (Fin.cases (fun y iy => scalar _ _ y he (request 1) iy)
       (Fin.cases (fun y iy => scalar _ _ y hl (request 3) iy)
         (Fin.cases (fun y iy => scalar _ _ y hn (request 4) iy) (fun i => Fin.elim0 i))))
-  obtain ⟨_,_,_,extend⟩ := build.2 root
-  refine ⟨mt,target,embed,rootMap,rootGraph,payload,active,?_,l,V,Γ,g,common,readU,small,
+  obtain_dep ⟨_,_,_,extend⟩ := build.2 root
+  refine_pack ⟨mt,target,embed,rootMap,rootGraph,payload,active,?_,l,V,Γ,g,common,readU,small,
     Pκ,rankP,(fun x a y hx ia => lowSquare x a y hx ia),Bp,Dp,t,transB,carrier,ft,restrict,endpoint,layer,pred,
     ε,actual,reply,linked,⟨zT,nums⟩,omega,arity,cap,label,scalars⟩
   intro a i TT QQ GG EE r o tree succ owner parent origin
-  obtain ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge,_⟩ :=
+  obtain_dep ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge,_⟩ :=
     extend a i TT QQ GG EE r o tree succ owner parent origin
-  exact ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge⟩
+  exact_pack ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

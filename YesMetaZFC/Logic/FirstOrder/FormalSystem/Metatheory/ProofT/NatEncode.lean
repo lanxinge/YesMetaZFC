@@ -9,7 +9,7 @@ open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
 /-- 编码全部六条普通推导规则，不从可证性命题中作经典选择。 -/
-def tree {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+noncomputable def tree {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) : {free : SetContext} → {formula : SetOpenFormula free} →
     ProofCertificate axioms free formula → Tree
   | _, _, .logical_axiom certificate => .node 0 [LogicalAxiomEncode.encode certificate]
@@ -103,7 +103,7 @@ private theorem mp_roundtrip {T : SetTheory} {axioms : AxiomPresentation T} {fre
       rw [SyntaxEncode.substitution_roundtrip]
       rfl
 
-def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (certificate : ClosedProofCertificate axioms) : Nat :=
   NatPacket.encode (tree codec certificate.proof)
 
@@ -130,7 +130,7 @@ theorem check_complete {T : SetTheory} {axioms : AxiomPresentation T}
     {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder)
     {formula : SetSentence} (h : Derives T [] formula) :
     ∃ code, NatDecode.check decoder code formula = true := by
-  obtain ⟨certificate, hChecked⟩ := ClosedProofCertificate.check_complete axioms h
+  obtain_dep ⟨certificate, hChecked⟩ := ClosedProofCertificate.check_complete axioms h
   have hConclusion := (ClosedProofCertificate.check_eq_true_iff certificate formula).mp hChecked
   exact ⟨encode codec certificate, hConclusion ▸ check_encode codec certificate⟩
 

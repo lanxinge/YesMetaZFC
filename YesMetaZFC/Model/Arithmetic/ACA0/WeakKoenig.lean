@@ -12,13 +12,13 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0.Tree
 open Logic FirstOrder Logic.Arithmetic.ACA0 Logic.Arithmetic.ACA0.Tree
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {𝒩 : Structure.{0,0,0,u} τ}
-local notation "D" => Z2.num_l 𝒩
-local notation "M" => Z2.reduct_m 𝒩
-local notation "PA₀" => Logic.Arithmetic.PA.theory_m
+local_alias "D" => Z2.num_l 𝒩
+local_alias "M" => Z2.reduct_m 𝒩
+local_alias "PA₀" => Logic.Arithmetic.PA.theory_m
 
 theorem unbounded_child_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {a : D}
     (ha : Inf_d T a) : Inf_d T (left_l a) ∨ Inf_d T (right_l a) := by
@@ -30,18 +30,18 @@ theorem unbounded_child_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {a :
     by_cases hs : Z2.mem_l s T
     · have hn : ¬ ∀ k, ∃ z, PA.Walk.walk_l (ℳ := M) (fun _ => Edge_d T) s k z :=
         fun h => dead ⟨hs, h⟩
-      obtain ⟨k, hk⟩ := Classical.not_forall.mp hn
+      obtain_dep ⟨k, hk⟩ := Classical.not_forall.mp hn
       exact ⟨k, fun z _ hz => hk ⟨z, hz⟩⟩
     · exact ⟨zero_l M, fun _ h _ => hs h⟩
-  obtain ⟨l, hl⟩ := bound (left_l a) (fun h => bad (.inl h))
-  obtain ⟨r, hr⟩ := bound (right_l a) (fun h => bad (.inr h))
+  obtain_dep ⟨l, hl⟩ := bound (left_l a) (fun h => bad (.inl h))
+  obtain_dep ⟨r, hr⟩ := bound (right_l a) (fun h => bad (.inr h))
   let n := add_l (ℳ := M) l r
-  obtain ⟨y, hy⟩ := ha.2 (succ_l (ℳ := M) n)
-  obtain ⟨z, hz, tail⟩ := PA.Walk.tail_m hPA hy
+  obtain_dep ⟨y, hy⟩ := ha.2 (succ_l (ℳ := M) n)
+  obtain_dep ⟨z, hz, tail⟩ := PA.Walk.tail_m hPA hy
   rcases hz.2 with e | e <;> subst z
-  · obtain ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) l n from ⟨r, rfl⟩)
+  · obtain_dep ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) l n from ⟨r, rfl⟩)
     exact hl w hz.1 hw
-  · obtain ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) r n from ⟨l, PA.add_comm_m (PA.qf_models_m hPA) r l⟩)
+  · obtain_dep ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) r n from ⟨l, PA.add_comm_m (PA.qf_models_m hPA) r l⟩)
     exact hr w hz.1 hw
 
 private theorem reachable_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
@@ -94,13 +94,13 @@ theorem path_exists_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
       rwa [unique_node_m hPA hv ha] at hl
     · exact fun hl => ⟨a, ha, hl⟩
   refine ⟨B, hr.1, fun n => ?_⟩
-  obtain ⟨y, ⟨b, c, h₀, hy, hs⟩, _⟩ := reachable_m hA T hr n
-  refine ⟨y, b, c, h₀, hy, ?_⟩
+  obtain_dep ⟨y, ⟨b, c, h₀, hy, hs⟩, _⟩ := reachable_m hA T hr n
+  refine_pack ⟨y, b, c, h₀, hy, ?_⟩
   intro i hi
-  obtain ⟨a, d, ha, hd, h⟩ := hs i hi
+  obtain_dep ⟨a, d, ha, hd, h⟩ := hs i hi
   have hp : PA.Walk.walk_l (ℳ := M) (Choose_d T) (root_l 𝒩) i a :=
     ⟨b, c, h₀, ha, fun j hj => hs j (PA.lt_trans_m (PA.qf_models_m hPA) hj hi)⟩
-  refine ⟨a, d, ha, hd, h.1, ?_⟩
+  refine_pack ⟨a, d, ha, hd, h.1, ?_⟩
   rcases h.2 with ⟨hl, e⟩ | ⟨hl, e⟩
   · exact Or.inl ⟨fun hb => (bit hp).mp hb hl, e⟩
   · exact Or.inr ⟨(bit hp).mpr hl, e⟩

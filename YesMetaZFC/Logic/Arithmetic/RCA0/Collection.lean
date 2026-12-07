@@ -9,30 +9,30 @@ import YesMetaZFC.Logic.Arithmetic.RCA0.ParamInduction
 namespace YesMetaZFC.Logic.Arithmetic.RCA0.Collection
 open FirstOrder
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
-local notation "N" => Z2.sort_m.num
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Z2.sort_m.num
 variable {Δ Θ : SortContext τ}
 
-abbrev Matrix_m (Δ : SortContext τ) := Formula τ [N,N] Δ
+noncomputable abbrev Matrix_m (Δ : SortContext τ) := Formula τ [N,N] Δ
 
-def bind_m : VariableSubstitution τ [N,N] [N,N,N] Θ :=
+noncomputable def bind_m : VariableSubstitution τ [N,N] [N,N,N] Θ :=
   fun v => match v with
     | .here => .bvar .here
     | .there .here => .bvar (.there .here)
     | .there (.there i) => nomatch i
 
-def lift_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) : Formula τ [N,N,N] Θ :=
+noncomputable def lift_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) : Formula τ [N,N,N] Θ :=
   φ.substituteMapped bind_m (fun v => .fvar (r v))
 
-def premise_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
+noncomputable def premise_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
   all_lt_m (.fvar .here) (.existsE N (φ.weakenFree N))
 
-def conclusion_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
+noncomputable def conclusion_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
   .existsE N (all_lt_m (.fvar .here) (ex_lt_m (.bvar (.there .here)) (lift_m (fun v => .there v) φ)))
 
-def collect_m (φ : Matrix_m Δ) : Sentence τ := Metatheory.Formula.forall_close (.imp (premise_m φ) (conclusion_m φ))
+noncomputable def collect_m (φ : Matrix_m Δ) : Sentence τ := Metatheory.Formula.forall_close (.imp (premise_m φ) (conclusion_m φ))
 
-def cap_m (φ : Matrix_m Δ) : OpenFormula τ (N :: N :: Δ) :=
+noncomputable def cap_m (φ : Matrix_m Δ) : OpenFormula τ (N :: N :: Δ) :=
   .existsE N (all_lt_m (.fvar .here) (.imp (Z2.lt_m (.bvar .here) (.fvar (.there .here)))
     (ex_lt_m (.bvar (.there .here)) (lift_m (fun v => .there (.there v)) φ))))
 

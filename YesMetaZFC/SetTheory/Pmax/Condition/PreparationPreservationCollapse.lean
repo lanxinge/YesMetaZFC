@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 扩张中重新计算的 NS 与原末理想具有完全相同的末模型迹。 -/
 theorem co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Domain → E.Domain) (ei : Function.Injective e)
@@ -30,7 +30,7 @@ theorem co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Domai
   constructor
   · intro aj
     obtain ⟨a,ha,rfl⟩ := (ef J₀ A).mp aj
-    obtain ⟨ay,aj⟩ := (co_ns_trace0_iff_l.mp trace (e a)).mp (mem.mpr ha)
+    obtain_dep ⟨ay,aj⟩ := (co_ns_trace0_iff_l.mp trace (e a)).mp (mem.mpr ha)
     have aP := bound a (mem.mp aj)
     exact ⟨ay,(nonstat ((sub a).mpr ((power a).mp aP))).mpr ((old (e a) (mem.mpr aP)).mp aj)⟩
   · rintro ⟨ay,aj⟩
@@ -116,7 +116,7 @@ theorem co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.I
   refine ⟨powers,?_⟩
   intro e ei ef ev
   have empty : ∃ a, Name_d L Q a := by
-    obtain ⟨a,ha⟩ := KP.exists_empty k
+    obtain_dep ⟨a,ha⟩ := KP.exists_empty k
     exact ⟨a,name_empty_l L (KP.exists_pair k) Q a ha⟩
   let η : Env E 4 := ⟨e ∘ v,fun _ => e (v 0)⟩
   have truth : Formula.satisfies η co_prepared_cut_m :=
@@ -128,8 +128,8 @@ theorem co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.I
   have height : E.IsHartogsNumber (kpair_interpretation_l E ext pair) (e (v 0)) (e (v 1)) :=
     (hartogs_sat_l (kpair_interpretation_l E ext pair) ext η (.bound 0) (.bound 1)).mp κ
   have trace : Co_old_ns_d (e (v 0)) (e (v 2)) (e (v 3)) := (co_old_ns_sat_l η (.bound 0) (.bound 2) (.bound 3)).mp old
-  obtain ⟨J,nJ⟩ := il_weak_ns_l k sep powerL wf (A := v 0) O g pg (e (v 0)) (ev (v 0))
-  exact ⟨(Formula.satisfies_isOmega_iff η (.bound 1)).mp ωS,pair,height,J,nJ,
+  obtain_dep ⟨J,nJ⟩ := il_weak_ns_l k sep powerL wf (A := v 0) O g pg (e (v 0)) (ev (v 0))
+  exact_pack ⟨(Formula.satisfies_isOmega_iff η (.bound 1)).mp ωS,pair,height,J,nJ,
     fun Y J₀ h => co_prepared_trace_l e ei ef powers.1 powers.2 h trace nJ⟩
 
 end YesMetaZFC.SetTheory.Pmax

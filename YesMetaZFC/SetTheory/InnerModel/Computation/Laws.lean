@@ -7,7 +7,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def cp_basic_l (k : Rd_sym) : Cp_code 3 := .op k (.var 0) (.var 1) (.var 2)
+noncomputable def cp_basic_l (k : Rd_sym) : Cp_code 3 := .op k (.var 0) (.var 1) (.var 2)
 
 theorem cp_basic_iff_l (hE : Extensional M) (k : Rd_sym) (ρ : Env M 3) (y : M.Domain) :
     Cp_eval_d (cp_basic_l k) ρ y ↔ Rd_fun_d k (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) y :=
@@ -25,7 +25,7 @@ theorem cp_bunion_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} (q : Cp_code (n 
       ∀ t, M.mem t y ↔ ∃ z, M.mem z X ∧ ∃ v, Cp_eval_d q (ρ.push z) v ∧ M.mem t v := by
   have sound {v} (hv : Cp_eval_d (.bunion p q) ρ v) t :
       M.mem t v ↔ ∃ z, M.mem z X ∧ ∃ w, Cp_eval_d q (ρ.push z) w ∧ M.mem t w := by
-    obtain ⟨X', R, hx, _, hr, hv⟩ := hv
+    obtain_dep ⟨X', R, hx, _, hr, hv⟩ := hv
     have he := cp_eval_unique_l hKP.1 p ρ hx hp; subst X'
     rw [hv t]
     exact ⟨fun ⟨w, hw, ht⟩ => ((hr w).mp hw).elim (fun z hz => ⟨z, hz.1, w, hz.2, ht⟩),

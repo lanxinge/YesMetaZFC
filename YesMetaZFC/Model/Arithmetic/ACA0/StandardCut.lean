@@ -10,8 +10,8 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0.Generated
 open Logic FirstOrder
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {M : Structure.{0,0,0,u} σ} {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
 
 theorem cut_exhausts_m (ind : Logic.Arithmetic.Z2.set_induction_m.TrueIn (Z2.set_structure_l M C hC))

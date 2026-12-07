@@ -51,7 +51,7 @@ theorem Bi_d.boolean_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z) 
   have order : Order_d I A R := ⟨fun a ha => source.order.refl a (sub a ha),
     fun a b c ha hb hc => source.order.trans a b c (sub a ha) (sub b hb) (sub c hc),
     fun a b ha hb => source.order.antisymm a b (sub a ha) (sub b hb)⟩
-  refine ⟨order,hz,(fun a ha => source.bot_le a (sub a ha)),?_,?_,?_⟩
+  refine_pack ⟨order,hz,(fun a ha => source.bot_le a (sub a ha)),?_,?_,?_⟩
   · intro a b ha hb
     obtain ⟨m,hm⟩ := source.meet a b (sub a ha) (sub b hb)
     exact ⟨m,(interval.meet_l I source ha hb).mpr hm⟩

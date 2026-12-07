@@ -16,8 +16,8 @@ theorem Smap_d.inclusion_selem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
     {ω c d X R Y S j : M.Domain} (sub : Ssub_d I c d X R Y S)
     (map : Smap_d I ω d c Y X j) (fixed : ∀ x y, M.PairMember I x y j → x = y) :
     Selem_d I ω c d := by
-  obtain ⟨_,C,codes,truth⟩ := map
-  refine ⟨X,R,Y,S,C,sub,codes,fun a f ha hf => ?_⟩
+  obtain_dep ⟨_,C,codes,truth⟩ := map
+  refine_pack ⟨X,R,Y,S,C,sub,codes,fun a f ha hf => ?_⟩
   exact (truth a f f ha hf (hf.mono_target_l I sub.subset)
     (fun _ _ x y edge image => fixed x y image ▸ edge)).symm
 
@@ -33,8 +33,8 @@ theorem image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S : M.Doma
     (image_subset_iff_l e inj full).mpr sub.subset,fun a b => ?_⟩
   constructor
   · intro edge
-    obtain ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full sub.target.2.2.1 a b).mp edge
-    obtain ⟨hx,hy,rel⟩ := (sub.relation x y).mp xy
+    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full sub.target.2.2.1 a b).mp edge
+    obtain_dep ⟨hx,hy,rel⟩ := (sub.relation x y).mp xy
     exact ⟨(image_member_l e inj full).mpr hx,(image_member_l e inj full).mpr hy,(entry x y R).mp rel⟩
   · rintro ⟨ha,hb,rel⟩
     obtain ⟨x,hx,rfl⟩ := (full Y a).mp ha
@@ -42,19 +42,19 @@ theorem image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S : M.Doma
     exact (entry x y S).mp ((sub.relation x y).mpr ⟨hx,hy,(entry x y R).mpr rel⟩)
 
 variable (hM : M.Models ZF) (hN : N.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN
 
 /-- 两个实际集合结构间的全部内部初等性，由成员满包含双向保持。 -/
 theorem image_selem_iff_l {ω c d X R Y S : M.Domain}
     (hω : M.IsOmega ω) (hω' : N.IsOmega (e ω)) (sub : Ssub_d I c d X R Y S) :
     Selem_d I ω c d ↔ Selem_d J (e ω) (e c) (e d) := by
-  obtain ⟨j,id,read⟩ := smap_identity_l I hM (X := Y) (c := d) hω
+  obtain_dep ⟨j,id,read⟩ := smap_identity_l I hM (X := Y) (c := d) hω
   have sub' := image_ssub_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) sub
   have fixed x y (xy : M.PairMember I x y j) : x = y := ((read x y).mp xy).2
   have fixed' x y (xy : N.PairMember J x y (e j)) : x = y := by
-    obtain ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full id.1.1.1.1 x y).mp xy
+    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full id.1.1.1.1 x y).mp xy
     exact congrArg e (fixed a b ab)
   constructor
   · intro elem

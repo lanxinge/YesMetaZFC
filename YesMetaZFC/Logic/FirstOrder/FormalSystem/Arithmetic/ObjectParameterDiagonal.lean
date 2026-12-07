@@ -13,20 +13,20 @@ set_option maxRecDepth 4096
 variable {parameters : SetContext}
 
 /-- 对开放公式取原结构 quotation，再将闭编码项放入参数上下文。 -/
-def quote_m (φ : SetOpenFormula parameters) : SetOpenTerm parameters :=
+noncomputable def quote_m (φ : SetOpenFormula parameters) : SetOpenTerm parameters :=
   (IntrinsicQuotation.quote φ).substituteMapped VariableSubstitution.boundId VariableSubstitution.empty
 
-def templateBody_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) :
+noncomputable def templateBody_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) :
     ParameterFormula_m parameters :=
   .existsE SetSort.set (relation D (parameters := parameters) (.fvar .here) (.bvar .here) ∧ₘ
     P.abstractFreeTop.weakenFree SetSort.set)
 
-def condition_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters)
+noncomputable def condition_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters)
     (input : SetOpenTerm parameters) : SetOpenFormula parameters :=
   .existsE SetSort.set (relation D (parameters := parameters) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ
     P.abstractFreeTop)
 
-def fixedPoint_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) : SetOpenFormula parameters :=
+noncomputable def fixedPoint_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) : SetOpenFormula parameters :=
   instantiate (templateBody_m D P) (code (templateBody_m D P))
 
 private theorem templateBody_at_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) (number : Nat) :

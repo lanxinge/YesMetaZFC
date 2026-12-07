@@ -12,7 +12,7 @@ open Definitional.Project
 universe u v w
 
 /-- 把 n 个存在见证依次加入原 AST，回调同时获得全部原槽与见证槽。 -/
-def st_bind_m {a d : Nat} : (n : Nat) →
+noncomputable def st_bind_m {a d : Nat} : (n : Nat) →
     (∀ b, (Fin d → Term b) → (Fin n → Term b) → Formula a b) → Formula a d
   | 0, body => body d Term.bound Fin.elim0
   | n+1, body => .existsE (st_bind_m n
@@ -55,7 +55,7 @@ theorem st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
         exact h.trans (eq ▸ Iff.rfl))
     constructor
     · rintro ⟨x, hx⟩
-      obtain ⟨w, hw⟩ := (step x).mp hx
+      obtain_dep ⟨w, hw⟩ := (step x).mp hx
       exact ⟨Fin.cases x w, hw⟩
     · rintro ⟨w, hw⟩
       apply Exists.intro (w 0)
@@ -64,7 +64,7 @@ theorem st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
       have eq : Fin.cases (w 0) (fun i => w i.succ) = w := funext (Fin.cases rfl (fun _ => rfl))
       exact eq.symm ▸ hw
 
-def st_conj_m {a d : Nat} : {n : Nat} → (Fin n → Formula a d) → Formula a d
+noncomputable def st_conj_m {a d : Nat} : {n : Nat} → (Fin n → Formula a d) → Formula a d
   | 0, _ => .truth
   | _+1, p => .conj (p 0) (st_conj_m (fun i => p i.succ))
 
@@ -86,6 +86,7 @@ theorem st_conj_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d) (p : Fin 
 
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 标准公式与现有标签同在一条实现链；code 证书不预设任何项语义保持。 -/
 structure St_label_m (ω T : M.Domain) where
   arity : Nat
@@ -98,14 +99,14 @@ theorem st_label_exists_l (hZF : M.Models ZF) {ω c X u C S T D K : M.Domain}
     (hω : M.IsOmega ω) (h : Wsk_d I ω c X u C S T D K) {n : Nat}
     (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) :
     ∃ l : St_label_m I ω T, l.arity = n ∧ HEq l.formula φ := by
-  obtain ⟨a, i, code⟩ := st_code_exists_l I hZF hω φ hφ
-  obtain ⟨t, ht⟩ := I.total a i
-  obtain ⟨m, F, r, v, ha, hv, hi, compile⟩ := code
+  obtain_dep ⟨a, i, code⟩ := st_code_exists_l I hZF hω φ hφ
+  obtain_dep ⟨t, ht⟩ := I.total a i
+  obtain_dep ⟨m, F, r, v, ha, hv, hi, compile⟩ := code
   have hT := (h.labels t).mpr ⟨a, (h.codes a).mpr ⟨m, F, r, ha⟩, i, num_mem_l hZF.1 hω hi, ht⟩
   exact ⟨⟨n, φ, hφ, ⟨t, hT⟩, a, i, ht, m, F, r, v, ha, hv, hi, compile⟩, rfl, HEq.rfl⟩
 
 /-- 只忘掉原公式及编译证书，保留现有 Wt 语法的每个节点。 -/
-def St_realize_m {ω T : M.Domain} {G : Type v} :
+noncomputable def St_realize_m {ω T : M.Domain} {G : Type v} :
     Wt_term_m G (St_label_m I ω T) → Wt_term_m G {l // M.mem l T}
   | .gen a => .gen a
   | .app l n t => .app l.entry n (fun i => St_realize_m (t i))
@@ -124,7 +125,7 @@ theorem st_eval_rename_l {ω T K : M.Domain} (he : Extensional M) (hk : M.IsSetF
   exact wt_eval_subst_l I he hk (ρ ∘ f) ρ (fun i => .gen (f i)) _ (fun _ _ => rfl) x
 
 /-- 纯源公式模板；u 与 x 始终是调用者指定的源语言项。 -/
-def st_term_m {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_label_m I ω T)) :
+noncomputable def st_term_m {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_label_m I ω T)) :
     {d : Nat} → (G → Term d) → Term d → Term d → Formula 0 d :=
   match t with
   | .gen a => fun v _ x => st_eq_m x (v a)
@@ -157,7 +158,7 @@ private theorem st_value_free_l {N : Structure.{u}} {n : Nat} (φ : Formula 0 (n
   exact or_congr (unique x) (and_congr (not_congr (exists_congr unique)) Iff.rfl)
 
 /-- 标准项在任意外延源中的求值由标签自带的原公式解释。 -/
-def St_term_native_d {N : Structure.{u}} {ω T : M.Domain} {G : Type v}
+noncomputable def St_term_native_d {N : Structure.{u}} {ω T : M.Domain} {G : Type v}
     (v : G → N.Domain) (z : N.Domain) :
     Wt_term_m G (St_label_m I ω T) → N.Domain → Prop
   | .gen a, x => x = v a
@@ -227,7 +228,7 @@ theorem st_term_mem_closed_l {ω T : M.Domain} {G : Type v} (s t : Wt_term_m G (
 
 section Semantics
 variable (hZF : M.Models ZF) {ω c X R : M.Domain} (hω : M.IsOmega ω) (hM : Smdl_d I c X R)
-local notation "N" => smdl_structure_l I (R := R) (And.left (And.right hM))
+local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right hM))
 variable (u : {x // M.mem x X}) {C S T D K : M.Domain} (hK : Wsk_d I ω c X u.val C S T D K)
 include hZF hω hM hK
 
@@ -236,12 +237,12 @@ theorem St_label_m.apply_l (l : St_label_m I ω T) {n : Nat} (w : Fin n → (N).
     (e : FreeVarId → (N).Domain) (x : (N).Domain) :
     St_value_d («N» := N) l.formula e (St_pad_m u w) u x ↔ ∃ s p,
       Wt_seq_d I (fun j => (w j).val) s ∧ I.Codes p l.entry.val s ∧ M.PairMember I p x.val K := by
-  obtain ⟨a, i, label, code⟩ := l.code
+  obtain_dep ⟨a, i, label, code⟩ := l.code
   constructor
   · intro hx
-    obtain ⟨s, hs⟩ := wt_seq_exists_l I (ZF.modelsKP hZF) (fun j => (w j).val)
-    obtain ⟨p, hp⟩ := I.total l.entry.val s
-    obtain ⟨b, hb⟩ := num_exists_l (ZF.modelsKP hZF) n
+    obtain_dep ⟨s, hs⟩ := wt_seq_exists_l I (ZF.modelsKP hZF) (fun j => (w j).val)
+    obtain_dep ⟨p, hp⟩ := I.total l.entry.val s
+    obtain_dep ⟨b, hb⟩ := num_exists_l (ZF.modelsKP hZF) n
     have hd := (hK.domain p).mpr ⟨l.entry.val, l.entry.property, s,
       (hK.params s).mpr ⟨b, num_mem_l hZF.1 hω hb, hs.function_l I (ZF.modelsKP hZF) hb (fun j => (w j).property)⟩, hp⟩
     exact ⟨s, p, hs, hp, (hK.value_l I label hp).mpr
@@ -269,8 +270,8 @@ theorem st_term_sat_l (ext : Extensional (N)) {G : Type v}
         Wt_seq_d I a s ∧ I.Codes p l.entry.val s ∧ M.PairMember I p x.val K
     constructor
     · rintro ⟨w, hw, hx⟩
-      obtain ⟨s, p, hs, hp, hpx⟩ := (l.apply_l I hZF hω hM u hK w (fun _ => u) x).mp hx
-      exact ⟨fun i => (w i).val, s, p, fun i => (ih i (w i)).mp (hw i), hs, hp, hpx⟩
+      obtain_dep ⟨s, p, hs, hp, hpx⟩ := (l.apply_l I hZF hω hM u hK w (fun _ => u) x).mp hx
+      exact_pack ⟨fun i => (w i).val, s, p, fun i => (ih i (w i)).mp (hw i), hs, hp, hpx⟩
     · rintro ⟨a, s, p, ha, hs, hp, hpx⟩
       let w : Fin n → (N).Domain := fun i => ⟨a i, wt_eval_bound_l I hK.graph
         (fun a => (v₀ a).val) (fun a => (v₀ a).property) (ha i)⟩

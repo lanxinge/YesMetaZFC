@@ -15,7 +15,7 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ft_seed_d {G : M.Domain → Prop} (X : M.Domain) (s : Ft_rep_m I G) : Prop :=
+noncomputable def Ft_seed_d {G : M.Domain → Prop} (X : M.Domain) (s : Ft_rep_m I G) : Prop :=
   M.MemberSubset X s.support ∧ ∀ a, M.mem a s.condition → ∀ x,
     M.PairMember I a x s.graph ↔ Sp_inter_d X a x
 
@@ -23,8 +23,8 @@ def Ft_seed_d {G : M.Domain → Prop} (X : M.Domain) (s : Ft_rep_m I G) : Prop :
 theorem ft_seed_rep_l (hZF : M.Models ZF) {G : M.Domain → Prop} {A X Y}
     (hA : G A) (hY : M.IsUnionOf Y A) (sub : M.MemberSubset X Y) : ∃ s : Ft_rep_m I G,
     s.condition = A ∧ s.support = Y ∧ Ft_seed_d I X s := by
-  obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF X
-  obtain ⟨f, hf, graph⟩ := sp_projection_exists_l I hZF power A
+  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF X
+  obtain_dep ⟨f, hf, graph⟩ := sp_projection_exists_l I hZF power A
   refine ⟨⟨A, Y, hY, f, hf.1, hf.2.1, hA⟩, rfl, rfl, sub, ?_⟩
   exact fun a ha x => (graph a x).trans ⟨And.right, fun h => ⟨ha, h⟩⟩
 
@@ -37,7 +37,7 @@ theorem Ft_seed_d.eval_l (hE : Extensional M) {G : M.Domain → Prop} {s : Ft_re
     have ht := (s.domain t).mpr ⟨x, edge⟩
     exact cap.comp_l seed.1 ((seed.2 t ht x).mp edge)
   · intro cap
-    obtain ⟨y, t, ht, edge⟩ := s.eval_total_l I hE below hz
+    obtain_dep ⟨y, t, ht, edge⟩ := s.eval_total_l I hE below hz
     have ha := (s.domain t).mpr ⟨y, edge⟩
     exact ⟨t, ht, (seed.2 t ha x).mpr (ht.restrict_l seed.1 cap)⟩
 
@@ -62,13 +62,13 @@ theorem ft_seed_regressive_l (hZF : M.Models ZF) {G : M.Domain → Prop} {q X Y 
       (∀ z x, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) z x F → M.mem x X) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have bound z x (hz : M.mem z q) (hx : Ft_eval_d I r z x) : M.mem x z ∧ M.mem x X := by
-    obtain ⟨v, w, hv, hw, vw⟩ := values z hz
+    obtain_dep ⟨v, w, hv, hw, vw⟩ := values z hz
     have eq := r.eval_unique_l I hZF.1 hv hx
     have cap := (seed.eval_l I hZF.1 below hz w).mp hw
     exact eq ▸ (cap v).mp vw
-  obtain ⟨F, hf, spec⟩ := ft_eval_function_l I hZF
+  obtain_dep ⟨F, hf, spec⟩ := ft_eval_function_l I hZF
     (fun z hz => by
-      obtain ⟨x, _, hx, _, _⟩ := values z hz
+      obtain_dep ⟨x, _, hx, _, _⟩ := values z hz
       exact ⟨x, hx⟩)
     (fun z x hz hx => (hY x).mpr ⟨z, hz, (bound z x hz hx).1⟩)
   exact ⟨F, hf, spec,
@@ -94,22 +94,22 @@ private theorem ft_seed_image_member_l (hZF : M.Models ZF) {ω δ V P R : M.Doma
     (constant : Ft_const_d (kp_pair_l (ZF.modelsKP hZF)) x r) :
     Ft_mem_d (kp_pair_l (ZF.modelsKP hZF)) r s := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨T, hT, Ts, fine⟩ := ft_generic_fine_l hZF hω hV carrier order generic s.generic s.union (seed.1 x hx)
-  obtain ⟨a, ha, aT, ar⟩ := ft_generic_common_l order generic hT r.generic
+  obtain_dep ⟨T, hT, Ts, fine⟩ := ft_generic_fine_l hZF hω hV carrier order generic s.generic s.union (seed.1 x hx)
+  obtain_dep ⟨a, ha, aT, ar⟩ := ft_generic_common_l order generic hT r.generic
   have aS := ft_le_trans_l hZF.1 aT Ts
-  obtain ⟨_, Y, _, hY, _⟩ := carrier.valid T (generic.proper T hT).1
-  obtain ⟨_, _, _, hu, _⟩ := carrier.valid a (generic.proper a ha).1
+  obtain_dep ⟨_, Y, _, hY, _⟩ := carrier.valid T (generic.proper T hT).1
+  obtain_dep ⟨_, _, _, hu, _⟩ := carrier.valid a (generic.proper a ha).1
   have trace := (ft_le_read_l hZF.1 hu hY aT).2
   refine ⟨a, ha, ar, aS, fun z hz => ?_⟩
-  obtain ⟨t, ht, cap⟩ := trace z hz
+  obtain_dep ⟨t, ht, cap⟩ := trace z hz
   have xz := ((cap x).mp (fine t ht)).1
-  obtain ⟨w, hw⟩ := s.eval_total_l I hZF.1 aS hz
+  obtain_dep ⟨w, hw⟩ := s.eval_total_l I hZF.1 aS hz
   have sw := (seed.eval_l I hZF.1 aS hz w).mp hw
   exact ⟨x, w, constant.eval_l hZF ar hz, hw, (sw x).mpr ⟨xz, hx⟩⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
@@ -126,19 +126,19 @@ include admissible
 private theorem ft_seed_member_image_l {X : M.Domain} {r s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
     (member : Ft_mem_d I r s) : ∃ x, M.mem x X ∧
       Ft_image_d Z order generic x (ft_class_l Z order generic r) := by
-  obtain ⟨q, hq, qr, qs, values⟩ := member
-  obtain ⟨_, Y, _, hY, _⟩ := admissible.valid q (generic.proper q hq).1
-  obtain ⟨F, hf, graph, reg, bound⟩ := ft_seed_regressive_l Z seed hY qs values
-  obtain ⟨T, hT, Tq, x, _, constant⟩ := ft_generic_normal_l hZFC hω hV admissible order generic hq hY hf reg
+  obtain_dep ⟨q, hq, qr, qs, values⟩ := member
+  obtain_dep ⟨_, Y, _, hY, _⟩ := admissible.valid q (generic.proper q hq).1
+  obtain_dep ⟨F, hf, graph, reg, bound⟩ := ft_seed_regressive_l Z seed hY qs values
+  obtain_dep ⟨T, hT, Tq, x, _, constant⟩ := ft_generic_normal_l hZFC hω hV admissible order generic hq hY hf reg
   have rY := (ft_le_read_l Z.1 hY r.union qr).1
   have all z (hz : M.mem z T) : Ft_eval_d I r z x := by
-    obtain ⟨a, _, cap, hax⟩ := constant z hz
+    obtain_dep ⟨a, _, cap, hax⟩ := constant z hz
     exact (r.eval_trace_l I rY cap).mpr ((graph a x).mp hax).2
-  obtain ⟨_, YT, _, unionT, stationary⟩ := admissible.valid T (generic.proper T hT).1
-  obtain ⟨z, hz⟩ := stationary.2.2.1
-  obtain ⟨a, _, _, hax⟩ := constant z hz
+  obtain_dep ⟨_, YT, _, unionT, stationary⟩ := admissible.valid T (generic.proper T hT).1
+  obtain_dep ⟨z, hz⟩ := stationary.2.2.1
+  obtain_dep ⟨a, _, _, hax⟩ := constant z hz
   have hx := bound a x hax
-  obtain ⟨c, hcT, hc⟩ := ft_const_on_rep_l Z hT unionT x
+  obtain_dep ⟨c, hcT, hc⟩ := ft_const_on_rep_l Z hT unionT x
   have Tc : Ft_le_d (M := M) T c.condition := by rw [hcT]; exact ft_le_refl_l unionT
   have equal : Ft_eq_d I r c := ⟨T, hT, ft_le_trans_l Z.1 Tq qr, Tc,
     fun z hz => ⟨x, x, all z hz, hc.eval_l Z Tc hz, rfl⟩⟩
@@ -172,7 +172,7 @@ theorem ft_seed_exists_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
     (sub : M.MemberSubset X Y) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
-  obtain ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
+  obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   exact ⟨ft_class_l Z order generic s, ft_seed_exact_l hZFC hω hV carrier order generic seed⟩
 
 /-- 所有点包含 X 时，交迹代表就是 X 的常值代表，因而其成员全为地面常值像。 -/
@@ -181,8 +181,8 @@ theorem ft_full_seed_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
     (image : Ft_image_d Z order generic X p) (q : Ft_raw_m Z order generic) :
     ft_member_d Z order generic q p ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   have point := fun a ha => ft_generic_point_l Z carrier generic (a := a) ha
-  obtain ⟨z,hz⟩ := point A hA
-  obtain ⟨s,eq,_,seed⟩ := ft_seed_rep_l I Z hA hY (fun x hx => (hY x).mpr ⟨z,hz,all z hz x hx⟩)
+  obtain_dep ⟨z,hz⟩ := point A hA
+  obtain_dep ⟨s,eq,_,seed⟩ := ft_seed_rep_l I Z hA hY (fun x hx => (hY x).mpr ⟨z,hz,all z hz x hx⟩)
   have constant : Ft_image_d Z order generic X (ft_class_l Z order generic s) :=
     ⟨s,fun z hz => (seed.2 z hz X).mpr (fun x => ⟨fun h => ⟨all z (eq ▸ hz) x h,h⟩,And.right⟩),rfl⟩
   exact (ft_image_eq_l Z order generic point constant image).mpr rfl ▸
@@ -192,7 +192,7 @@ theorem ft_full_seed_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
 theorem ft_rank_seed_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain} (hX : M.mem X V) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
-  obtain ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic hX
+  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic hX
   exact ft_seed_exists_l hZFC hω hV carrier order generic hA hY sub
 
 end YesMetaZFC.SetTheory.Stationary

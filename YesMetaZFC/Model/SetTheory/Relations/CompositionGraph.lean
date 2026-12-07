@@ -30,7 +30,7 @@ theorem cg_iff_l (ext : Extensional M) {a b c r s t : M.Domain}
 
 variable (I : kpair_convention_l.Interpretation M)
 
-abbrev Rf_comp_d (X R r s t : M.Domain) : Prop :=
+noncomputable abbrev Rf_comp_d (X R r s t : M.Domain) : Prop :=
   Rr_truth_d I (n := 2) X R (cg_m (.bound 2) (.bound 1) .newest) (Fin.cases t (Fin.cases s (fun _ => r)))
 
 theorem rf_comp_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)

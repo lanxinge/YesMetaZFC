@@ -12,21 +12,21 @@ open ObjectHorn ObjectCodeProjection
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def value_m (seed : Nat) (step : Expr 2) : Nat → Nat
+noncomputable def value_m (seed : Nat) (step : Expr 2) : Nat → Nat
   | 0 => seed
   | n + 1 => step.eval (fun i : Fin 2 => [n, value_m seed step n][i])
 
-abbrev seedRule_m (seed : Nat) : Rule where
+noncomputable abbrev seedRule_m (seed : Nat) : Rule where
   arity := 0
   head := .node (.literal 0) [.literal 0, .literal seed]
 
-abbrev stepRule_m (step : Expr 2) : Rule where
+noncomputable abbrev stepRule_m (step : Expr 2) : Rule where
   arity := 2
   head := .node (.literal 0) [.succ (.var 0), step]
   premises := [.node (.literal 0) [.var 0, .var 1]]
 
-def rules_m (seed : Nat) (step : Expr 2) := [seedRule_m seed, stepRule_m step]
-def rank_m (row : Nat) := field row 0
+noncomputable def rules_m (seed : Nat) (step : Expr 2) := [seedRule_m seed, stepRule_m step]
+noncomputable def rank_m (row : Nat) := field row 0
 
 theorem descending_m (seed : Nat) (step : Expr 2) : Descending (rules_m seed step) rank_m := by
   intro rule hRule values _ _ premise hPremise
@@ -53,7 +53,7 @@ private theorem accept_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variab
     · intro g hg; cases hg
     · intro p hp; obtain rfl := List.mem_singleton.mp hp; exact ih
 
-private def Meaning_m (seed : Nat) (step : Expr 2) (row : Nat) :=
+private noncomputable def Meaning_m (seed : Nat) (step : Expr 2) (row : Nat) :=
   value_m seed step (field row 0) = field row 1
 
 private theorem sound_m (seed : Nat) (step : Expr 2) (rule : Rule)
@@ -71,7 +71,7 @@ private theorem sound_m (seed : Nat) (step : Expr 2) (rule : Rule)
     have hi : i = 0 ∨ i = 1 := by omega
     rcases hi with rfl | rfl <;> rfl
 
-def checked_m (seed : Nat) (step : Expr 2) (number output : Nat) :=
+noncomputable def checked_m (seed : Nat) (step : Expr 2) (number output : Nat) :=
   check (rules_m seed step) rank_m (nodeValue 0 [number, output])
 
 theorem checked_iff_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables)
@@ -85,7 +85,7 @@ theorem checked_iff_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables
     rw [← h]
     exact acceptance_check _ _ (descending_m seed step) _ (accept_m seed step hStep number)
 
-def condition_m (seed : Nat) (step : Expr 2) {bound free : SetContext}
+noncomputable def condition_m (seed : Nat) (step : Expr 2) {bound free : SetContext}
     (number output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules_m seed step) (IntrinsicQuotation.node 0 [number, output])
 
@@ -101,7 +101,7 @@ theorem positive_m {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGr
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables) (number : Nat) :
     Derives T [] (condition_m seed step (numₘ(number)) (numₘ(value_m seed step number) : Code)) := by
-  obtain ⟨rows, hRoot, hRows⟩ := accept_m seed step hStep number
+  obtain_dep ⟨rows, hRoot, hRows⟩ := accept_m seed step hStep number
   exact ObjectHorn.transport _ (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, value_m seed step number]))
     (ObjectHorn.positive C S hPower hInfinity _ _ rows hRoot hRows)
 

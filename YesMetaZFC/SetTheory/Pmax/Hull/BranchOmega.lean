@@ -8,10 +8,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private def mb_hartogs_m {n} (κ ω : Term n) : Formula 1 n :=
+private noncomputable def mb_hartogs_m {n} (κ ω : Term n) : Formula 1 n :=
   .conj (Formula.isOrdinal κ) (.forallE (.imp (Formula.isOrdinal .newest)
     (.iff (.mem .newest κ.weaken)
       (Formula.cardinalLessOrEqual kpair_convention_l .newest ω.weaken))))
@@ -51,7 +51,7 @@ private theorem mb_h_hartogs_l {ω θ K κ : M.Domain} (hw : M.IsOmega ω)
   have h := hk.2 a.val ((rt_ordinal_iff_l tr nK kP a).mp oa)
   refine h.trans ⟨?_,fun ⟨f,hf⟩ => ⟨f.val,hf⟩⟩
   rintro ⟨f,hf⟩
-  obtain ⟨T,pair⟩ := ZF.exists_cartesianProduct Z I a.val ω
+  obtain_dep ⟨T,pair⟩ := ZF.exists_cartesianProduct Z I a.val ω
   have tK := ZF.h_product_limit_l Z hw lim wθ hK a.property wk pair
   have fK := ZF.h_subsets_l I Z lim hK tK f
     (fun p hp => (pair p).mpr ((fn0_of_function_l kP hf.1).1 p hp))
@@ -100,11 +100,11 @@ theorem mh_collapse_functions_l {ω χ cf C K c R N d S j κ κ' D : M.Domain}
     (map : Smap_d I ω d c N K j) (kk : Rd_entry_d κ' κ j) (cd : Rd_entry_d D C j) :
     ∀ f, M.mem f N → M.IsSetFunctionFromTo I f κ' D → M.mem f D := by
   intro f fN fn
-  obtain ⟨g,_,fg⟩ := map.1.1.2.2 f fN
+  obtain_dep ⟨g,_,fg⟩ := map.1.1.2.2 f fN
   have gf := (map.function_l Z hw trN trK src dst kk cd fg).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
-  obtain ⟨_,cof⟩ := hc.hasCofinalSequence
+  obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
   have kC := ZF.h_ordinal_l I Z cof.1 hC kχ
-  obtain ⟨i,ii⟩ := ZF.exists_identityBijection Z I κ
+  obtain_dep ⟨i,ii⟩ := ZF.exists_identityBijection Z I κ
   have gC := mh_cofinal_function_l CM hw hc wχ kχ kc hC kC ⟨i,ii.1⟩
     (fn0_function_l (ZF.modelsKP Z) gf)
   exact (map.member_l I Z hw src dst fg cd).mpr gC

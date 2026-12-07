@@ -17,7 +17,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SmallGraph
 attribute [local implicit_reducible] sg_model SetTheory.Definitional.Project.FirstOrderSemantics.reduct
 
-def two_code_l : Bool → WF_graph.{0}
+noncomputable def two_code_l : Bool → WF_graph.{0}
   | false => WF_graph.empty
   | true => WF_graph.root_sum (fun _ : PUnit => WF_graph.empty)
 
@@ -35,15 +35,15 @@ theorem two_code_injective_l : Function.Injective (fun b => SG_set.mk (two_code_
   · exact False.elim (two_ne_l h)
   · rfl
 
-def two_order_l : PO_pre Bool where
+noncomputable def two_order_l : PO_pre Bool where
   le a b := a = false ∨ b = true
   le_refl a := by cases a <;> simp
   le_trans := by intro a b c h k; cases a <;> cases b <;> cases c <;> simp_all
 
-def two_conditions_l : SG_set.{0} := condition_set_l two_code_l
-def two_relation_l : SG_set.{0} := order_set_l two_order_l.le two_code_l
-def two_zero_l : SG_set.{0} := SG_set.mk (two_code_l false)
-def two_one_l : SG_set.{0} := SG_set.mk (two_code_l true)
+noncomputable def two_conditions_l : SG_set.{0} := condition_set_l two_code_l
+noncomputable def two_relation_l : SG_set.{0} := order_set_l two_order_l.le two_code_l
+noncomputable def two_zero_l : SG_set.{0} := SG_set.mk (two_code_l false)
+noncomputable def two_one_l : SG_set.{0} := SG_set.mk (two_code_l true)
 
 theorem two_cond_order_l : Cond_order_d sg_structure two_conditions_l two_relation_l two_zero_l where
   refl p hp := by
@@ -62,7 +62,7 @@ theorem two_cond_order_l : Cond_order_d sg_structure two_conditions_l two_relati
     have ha : a = false := h.elim id (fun h => Bool.noConfusion h)
     exact congrArg (fun a => SG_set.mk (two_code_l a)) ha
 
-def two_filter_l (p : SG_set.{0}) : Prop :=
+noncomputable def two_filter_l (p : SG_set.{0}) : Prop :=
   p ∈ two_conditions_l ∧ Entry_d sg_structure two_one_l p two_relation_l
 
 theorem two_generic_l : Generic_d sg_structure two_conditions_l two_relation_l two_zero_l two_filter_l := by
@@ -89,7 +89,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).Domain)
@@ -100,11 +100,11 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
   simp only [BinarySchema.denote_iff] at h ⊢
   classical
   obtain ⟨ρ, hρ⟩ := lift_env_l hZF η
-  obtain ⟨t, ht, hA⟩ := value_name_l A
-  obtain ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
+  obtain_dep ⟨S, htS, hS⟩ := ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨K, hK⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtain_dep ⟨K, hK⟩ := ZF.exists_cartesianProduct hZF I S B
+  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
   have hen := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he
   let δ := ((ρ.push B).push R).push z
   let es : Fin n → Term (n + 7) := fun i => .bound ⟨i.val + 7, by omega⟩
@@ -125,37 +125,37 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
       kpair_sat_l M hZF.1, witness_sat_l hZF.1, args_cons_l, hs]
     rfl
   obtain ⟨T, hT⟩ := ZF.collection_exists_d hZF ψ δ K (fun k hk => by
-    obtain ⟨a, _, p, _, hk⟩ := (hK k).mp hk
+    obtain_dep ⟨a, _, p, _, hk⟩ := (hK k).mp hk
     by_cases h : ∃ v, Name_d M B v ∧ Forces_d M B R z φ.code.erase ((ρ.push a).push v) p
-    · obtain ⟨v, hv, hφ⟩ := h
+    · obtain_dep ⟨v, hv, hφ⟩ := h
       exact ⟨v, (hψ k v).mpr ⟨a, p, hk, hv, fun _ _ _ => hφ⟩⟩
     · exact ⟨e, (hψ k e).mpr ⟨a, p, hk, hen, fun v hv hφ => False.elim (h ⟨v, hv, hφ⟩)⟩⟩)
   let ρB : Env M 1 := ⟨fun _ => B, fun _ => B⟩
   let ν : UnarySchema 1 := { code := closedₛ name_m (.bound 1) (.bound 0) }
-  obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF ν ρB T
+  obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF ν ρB T
   have hf v : M.mem v F ↔ M.mem v T ∧ Name_d M B v :=
     (hF v).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 (ρB.push v) (.bound 1) (.bound 0))
-  obtain ⟨b, hb⟩ := hU.inhabited
+  obtain_dep ⟨b, hb⟩ := hU.inhabited
   let ρb : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  obtain ⟨q, hq, _, hqE⟩ := name_comp_l M hZF BinarySchema.constantValue ρb B F
+  obtain_dep ⟨q, hq, _, hqE⟩ := name_comp_l M hZF BinarySchema.constantValue ρb B F
     (fun v hv => ((hf v).mp hv).2)
-  obtain ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hq
+  obtain_dep ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hq
   refine ⟨C, fun x hx => ?_⟩
-  obtain ⟨a, c, ha, hc, hax⟩ := (qval_mem_l O hZF hU hA).mp hx
-  obtain ⟨y, hxy⟩ := h x hx
-  obtain ⟨v, hv, hvy⟩ := value_name_l y
+  obtain_dep ⟨a, c, ha, hc, hax⟩ := (qval_mem_l O hZF hU hA).mp hx
+  obtain_dep ⟨y, hxy⟩ := h x hx
+  obtain_dep ⟨v, hv, hvy⟩ := value_name_l y
   have hρ' := env_val_push_l hZF (env_val_push_l hZF hρ hax) hvy
   have hEval := formula_eval_l O hZF hU φ.code.erase φ.code.closed ((ρ.push a).push v)
     ((η.push x).push y) hρ'
-  obtain ⟨p, hp, hpφ⟩ := hEval.2.mpr hxy
-  obtain ⟨r, hr, _, hrp⟩ := hU.directed c p hc hp
+  obtain_dep ⟨p, hp, hpφ⟩ := hEval.2.mpr hxy
+  obtain_dep ⟨r, hr, _, hrp⟩ := hU.directed c p hc hp
   have hr' := hU.proper r hr
   have hrφ := hEval.1.1 p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ hpφ
-  obtain ⟨k, hk⟩ := I.total a r
-  obtain ⟨w, hwT, hw⟩ := hT k ((hK k).mpr ⟨a, (supp_entry_l M hS htS ha).1, r, hr'.1, hk⟩)
-  obtain ⟨a', r', hk', hwN, hwφ⟩ := (hψ k w).mp hw
+  obtain_dep ⟨k, hk⟩ := I.total a r
+  obtain_dep ⟨w, hwT, hw⟩ := hT k ((hK k).mpr ⟨a, (supp_entry_l M hS htS ha).1, r, hr'.1, hk⟩)
+  obtain_dep ⟨a', r', hk', hwN, hwφ⟩ := (hψ k w).mp hw
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hk hk'
-  obtain ⟨y', hwy⟩ := name_value_l (R := R) (z := z) (U := U) hwN
+  obtain_dep ⟨y', hwy⟩ := name_value_l (R := R) (z := z) (U := U) hwN
   refine ⟨y', (qval_mem_l O hZF hU hC).mpr ⟨w, b, (hqE w b).mpr ⟨(hf w).mpr ⟨hwT, hwN⟩,
     (hU.proper b hb).1, (Formula.denote_constantValue_iff hZF.1 ρb w b).mpr rfl⟩, hb, hwy⟩, ?_⟩
   exact (forcing_truth_l O hZF hU φ.code.erase φ.code.closed ((ρ.push a).push w)
@@ -184,7 +184,7 @@ theorem sub_name_val_l {M : SetTheory.Structure.{u}} {B R z} {U : M.Domain → P
     {s t} {x y : Name_quot_l M B R z U} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y)
     (h : Sub_name_d M R t s) : ∀ w, w ∈ x → w ∈ y := by
   intro w hw
-  obtain ⟨a, b, ha, hb, hv⟩ := (qval_mem_l O hZF hU hs).mp hw
+  obtain_dep ⟨a, b, ha, hb, hv⟩ := (qval_mem_l O hZF hU hs).mp hw
   exact source_val_l O hZF hU ht hv (h a b ha) hb
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
@@ -207,44 +207,44 @@ theorem normalize_name_l {S s t} (hS : Supp_d M B S) (htS : M.mem t S)
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, source_sat_l M hZF.1,
       mem_force_sat_l M hZF.1]
     rfl
-  obtain ⟨q, hq, hqmem, he⟩ := name_comp_l M hZF φ δ B S (fun a ha => ⟨S, ha, hS⟩)
-  obtain ⟨w, hw⟩ := name_value_l (R := R) (z := z) (U := U) hq
+  obtain_dep ⟨q, hq, hqmem, he⟩ := name_comp_l M hZF φ δ B S (fun a ha => ⟨S, ha, hS⟩)
+  obtain_dep ⟨w, hw⟩ := name_value_l (R := R) (z := z) (U := U) hq
   have hwx : w = x := by
     apply (extension_ext_l O hZF hU).eq_of_same_members
     intro a
     constructor
     · intro ha
-      obtain ⟨b, p, hb, hp, hbv⟩ := (qval_mem_l O hZF hU hw).mp ha
+      obtain_dep ⟨b, p, hb, hp, hbv⟩ := (qval_mem_l O hZF hU hw).mp ha
       exact (qval_mem_forcing_l O hZF hU hbv hs).mp ⟨p, hp, ((hφ b p).mp ((he b p).mp hb).2.2).2⟩
     · intro ha
-      obtain ⟨b, c, hb, hc, hbv⟩ := (qval_mem_l O hZF hU ht).mp (hxy a ha)
-      obtain ⟨p, hp, hmem⟩ := (qval_mem_forcing_l O hZF hU hbv hs).mpr ha
-      obtain ⟨d, hd, hdc, hdp⟩ := hU.directed c p hc hp
+      obtain_dep ⟨b, c, hb, hc, hbv⟩ := (qval_mem_l O hZF hU ht).mp (hxy a ha)
+      obtain_dep ⟨p, hp, hmem⟩ := (qval_mem_forcing_l O hZF hU hbv hs).mpr ha
+      obtain_dep ⟨d, hd, hdc, hdp⟩ := hU.directed c p hc hp
       have hd' := hU.proper d hd
       have hmem' := (regular_mem_l O b s).1 p d (hU.proper p hp).1 ⟨hd'.1, hd'.2, hdp⟩ hmem
       exact (qval_mem_l O hZF hU hw).mpr ⟨b, d, (he b d).mpr
         ⟨(supp_entry_l M hS htS hb).1, hd'.1, (hφ b d).mpr ⟨⟨c, hb, hdc⟩, hmem'⟩⟩, hd, hbv⟩
   refine ⟨q, hq, ?_, ?_, hwx ▸ hw⟩
   · intro p hp
-    obtain ⟨a, b, ha, hb, h, _⟩ := (hqmem p).mp hp
+    obtain_dep ⟨a, b, ha, hb, h, _⟩ := (hqmem p).mp hp
     exact ⟨a, b, ha, hb, h⟩
   · exact fun a b h => ((hφ a b).mp ((he a b).mp h).2.2).1
 
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 
 theorem internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Domain,
     X ∈ P ↔ ∀ Y : (E).Domain, Y ∈ X → Y ∈ A := by
-  obtain ⟨t, ht, hA⟩ := value_name_l A
-  obtain ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
+  obtain_dep ⟨S, htS, hS⟩ := ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain ⟨K, hK⟩ := ZF.exists_powerSet hZF T
+  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I S B
+  obtain_dep ⟨K, hK⟩ := ZF.exists_powerSet hZF T
   have hk s (hs : M.mem s K) : Name_d M B s := by
     apply name_adjoin_l M (KP.exists_pair (ZF.modelsKP hZF)) (KP.exists_union (ZF.modelsKP hZF)) hS
     intro p hp
-    obtain ⟨a, ha, b, hb, h⟩ := (hT p).mp ((hK s).mp hs p hp)
+    obtain_dep ⟨a, ha, b, hb, h⟩ := (hT p).mp ((hK s).mp hs p hp)
     exact ⟨a, b, h, ha, hb⟩
-  obtain ⟨b, hb⟩ := hU.inhabited
+  obtain_dep ⟨b, hb⟩ := hU.inhabited
   let δ : Env M 3 := ((⟨fun _ => t, fun _ => t⟩ : Env M 1).push R).push b
   let φ : BinarySchema 3 := {
     code := closedₛ .conj (Formula.extensionalEq (.bound 0) (.bound 2))
@@ -253,18 +253,18 @@ theorem internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Doma
     simp only [schema_eval, φ, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, sub_name_sat_l M hZF.1]
     rfl
-  obtain ⟨q, hq, _, he⟩ := name_comp_l M hZF φ δ B K hk
-  obtain ⟨P, hP⟩ := name_value_l (R := R) (z := z) (U := U) hq
+  obtain_dep ⟨q, hq, _, he⟩ := name_comp_l M hZF φ δ B K hk
+  obtain_dep ⟨P, hP⟩ := name_value_l (R := R) (z := z) (U := U) hq
   refine ⟨P, fun X => ?_⟩
   constructor
   · intro hX Y hY
-    obtain ⟨s, p, hs, _, hsv⟩ := (qval_mem_l O hZF hU hP).mp hX
+    obtain_dep ⟨s, p, hs, _, hsv⟩ := (qval_mem_l O hZF hU hP).mp hX
     exact sub_name_val_l O hZF hU hsv hA ((hφ s p).mp ((he s p).mp hs).2.2).2 Y hY
   · intro hX
-    obtain ⟨s, _, hsv⟩ := value_name_l X
-    obtain ⟨s', _, hs', hst, hv⟩ := normalize_name_l O hZF hU hS htS hsv hA hX
+    obtain_dep ⟨s, _, hsv⟩ := value_name_l X
+    obtain_dep ⟨s', _, hs', hst, hv⟩ := normalize_name_l O hZF hU hS htS hsv hA hX
     have hsK : M.mem s' K := (hK s').mpr (fun p hp => by
-      obtain ⟨a, c, ha, hc, h⟩ := hs' p hp
+      obtain_dep ⟨a, c, ha, hc, h⟩ := hs' p hp
       exact (hT p).mpr ⟨a, ha, c, hc, h⟩)
     exact (qval_mem_l O hZF hU hP).mpr ⟨s', b, (he s' b).mpr
       ⟨hsK, (hU.proper b hb).1, (hφ s' b).mpr ⟨rfl, hst⟩⟩, hb, hv⟩
@@ -283,15 +283,15 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 theorem internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).Domain) :
     ∃ C : (E).Domain, ∀ x : (E).Domain,
       x ∈ C ↔ x ∈ A ∧ φ.denote η x := by
   obtain ⟨ρ, hρ⟩ := lift_env_l hZF η
-  obtain ⟨t, ht, hA⟩ := value_name_l A
-  obtain ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
+  obtain_dep ⟨S, htS, hS⟩ := ht
   let δ := (((ρ.push t).push B).push R).push z
   let e : Fin (n + 1) → Term (n + 6) := Fin.cases (.bound 1) (fun i => .bound ⟨i.val + 6, by omega⟩)
   let ψ : BinarySchema (n + 4) := {
@@ -308,23 +308,23 @@ theorem internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).D
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, source_sat_l M hZF.1,
       force_at_sat_l, he]
     rfl
-  obtain ⟨q, hq, _, he⟩ := name_comp_l M hZF ψ δ B S (fun s hs => ⟨S, hs, hS⟩)
-  obtain ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hq
+  obtain_dep ⟨q, hq, _, he⟩ := name_comp_l M hZF ψ δ B S (fun s hs => ⟨S, hs, hS⟩)
+  obtain_dep ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hq
   refine ⟨C, fun x => ?_⟩
   constructor
   · intro hx
-    obtain ⟨a, p, ha, hp, hax⟩ := (qval_mem_l O hZF hU hC).mp hx
-    obtain ⟨_, _, ha⟩ := (he a p).mp ha
+    obtain_dep ⟨a, p, ha, hp, hax⟩ := (qval_mem_l O hZF hU hC).mp hx
+    obtain_dep ⟨_, _, ha⟩ := (he a p).mp ha
     obtain ⟨ha, hφ⟩ := (hψ a p).mp ha
     exact ⟨source_val_l O hZF hU hA hax ha hp,
       (UnarySchema.denote_iff φ η x).mpr ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed (ρ.push a) (η.push x)
         (env_val_push_l hZF hρ hax)).mp ⟨p, hp, hφ⟩)⟩
   · rintro ⟨hx, hφ⟩
-    obtain ⟨a, c, ha, hc, hax⟩ := (qval_mem_l O hZF hU hA).mp hx
+    obtain_dep ⟨a, c, ha, hc, hax⟩ := (qval_mem_l O hZF hU hA).mp hx
     have ht := formula_eval_l O hZF hU φ.code.erase φ.code.closed (ρ.push a) (η.push x)
       (env_val_push_l hZF hρ hax)
-    obtain ⟨p, hp, hφ⟩ := ht.2.mpr ((UnarySchema.denote_iff φ η x).mp hφ)
-    obtain ⟨b, hb, hbc, hbp⟩ := hU.directed c p hc hp
+    obtain_dep ⟨p, hp, hφ⟩ := ht.2.mpr ((UnarySchema.denote_iff φ η x).mp hφ)
+    obtain_dep ⟨b, hb, hbc, hbp⟩ := hU.directed c p hc hp
     have hb' := hU.proper b hb
     have hφb := ht.1.1 p b (hU.proper p hp).1 ⟨hb'.1, hb'.2, hbp⟩ hφ
     exact (qval_mem_l O hZF hU hC).mpr ⟨a, b, (he a b).mpr
@@ -344,21 +344,21 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 theorem internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
     x ∈ Q ↔ x = A ∨ x = C := by
-  obtain ⟨s, hs, hA⟩ := value_name_l A
-  obtain ⟨t, ht, hC⟩ := value_name_l C
-  obtain ⟨q, hq⟩ := npair_l M hZF B s t
-  obtain ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF hs ht hq)
+  obtain_dep ⟨s, hs, hA⟩ := value_name_l A
+  obtain_dep ⟨t, ht, hC⟩ := value_name_l C
+  obtain_dep ⟨q, hq⟩ := npair_l M hZF B s t
+  obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF hs ht hq)
   exact ⟨Q, npair_val_l O hZF hU hq hA hC hQ⟩
 
 theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
     x ∈ Q ↔ ∃ y : (E).Domain, y ∈ A ∧ x ∈ y := by
-  obtain ⟨t, ht, hA⟩ := value_name_l A
-  obtain ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
+  obtain_dep ⟨S, htS, hS⟩ := ht
   let δ : Env M 2 := (⟨fun _ => t, fun _ => t⟩ : Env M 1).push R
   let φ : BinarySchema 2 := {
     code := closedₛ .existsE (.conj (source_m (.bound 3) (.bound 4) .newest (.bound 1))
@@ -367,20 +367,20 @@ theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Doma
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       source_sat_l M hZF.1]
     rfl
-  obtain ⟨q, hq, _, he⟩ := name_comp_l M hZF φ δ B S (fun a ha => ⟨S, ha, hS⟩)
-  obtain ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) hq
+  obtain_dep ⟨q, hq, _, he⟩ := name_comp_l M hZF φ δ B S (fun a ha => ⟨S, ha, hS⟩)
+  obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) hq
   refine ⟨Q, fun x => ?_⟩
   constructor
   · intro hx
-    obtain ⟨s, p, hs, hp, hsv⟩ := (qval_mem_l O hZF hU hQ).mp hx
-    obtain ⟨a, ha, has⟩ := (hφ s p).mp ((he s p).mp hs).2.2
+    obtain_dep ⟨s, p, hs, hp, hsv⟩ := (qval_mem_l O hZF hU hQ).mp hx
+    obtain_dep ⟨a, ha, has⟩ := (hφ s p).mp ((he s p).mp hs).2.2
     have han : Name_d M B a := ha.elim fun c hc => (name_entry_l M ⟨S, htS, hS⟩ hc.1).1
-    obtain ⟨y, hay⟩ := name_value_l (R := R) (z := z) (U := U) han
+    obtain_dep ⟨y, hay⟩ := name_value_l (R := R) (z := z) (U := U) han
     exact ⟨y, source_val_l O hZF hU hA hay ha hp, source_val_l O hZF hU hay hsv has hp⟩
   · rintro ⟨y, hy, hx⟩
-    obtain ⟨a, c, ha, hc, hav⟩ := (qval_mem_l O hZF hU hA).mp hy
-    obtain ⟨s, d, hs, hd, hsv⟩ := (qval_mem_l O hZF hU hav).mp hx
-    obtain ⟨p, hp, hpc, hpd⟩ := hU.directed c d hc hd
+    obtain_dep ⟨a, c, ha, hc, hav⟩ := (qval_mem_l O hZF hU hA).mp hy
+    obtain_dep ⟨s, d, hs, hd, hsv⟩ := (qval_mem_l O hZF hU hav).mp hx
+    obtain_dep ⟨p, hp, hpc, hpd⟩ := hU.directed c d hc hd
     have hsS := (supp_entry_l M hS (supp_entry_l M hS htS ha).1 hs).1
     exact (qval_mem_l O hZF hU hQ).mpr ⟨s, p, (he s p).mpr
       ⟨hsS, (hU.proper p hp).1, (hφ s p).mpr ⟨a, ⟨c, ha, hpc⟩, ⟨d, hs, hpd⟩⟩⟩, hp, hsv⟩
@@ -390,8 +390,8 @@ theorem check_val_mem_l {b a t} {x y : Name_quot_l M B R z U}
     y ∈ x ↔ ∃ c s, M.mem c a ∧ Check_d M b c s ∧ Qval_d M B R z U s y := by
   constructor
   · intro hy
-    obtain ⟨s, p, hs, _, hsy⟩ := (qval_mem_l O hZF hU hv).mp hy
-    obtain ⟨_, c, hca, hcs⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
+    obtain_dep ⟨s, p, hs, _, hsy⟩ := (qval_mem_l O hZF hU hv).mp hy
+    obtain_dep ⟨_, c, hca, hcs⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
       (KP.exists_pair (ZF.modelsKP hZF)) hc s p).mp hs
     exact ⟨c, s, hca, hcs, hsy⟩
   · rintro ⟨c, s, hca, hcs, hsy⟩
@@ -402,25 +402,25 @@ theorem internal_infinity_l : ∃ W : (E).Domain,
     (∃ e : (E).Domain, (∀ x : (E).Domain, ¬ x ∈ e) ∧ e ∈ W) ∧
     ∀ x : (E).Domain, x ∈ W → ∃ s : (E).Domain,
       (∀ y : (E).Domain, y ∈ s ↔ y ∈ x ∨ y = x) ∧ s ∈ W := by
-  obtain ⟨b, hb⟩ := hU.inhabited
+  obtain_dep ⟨b, hb⟩ := hU.inhabited
   have cv a : ∃ t, ∃ x : (E).Domain, Check_d M b a t ∧ Qval_d M B R z U t x := by
-    obtain ⟨t, ht, hn, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
-    obtain ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U) hn
+    obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
+    obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U) hn
     exact ⟨t, x, ht, hx⟩
-  obtain ⟨I, ⟨e, he, hei⟩, hI⟩ := KP.exists_inductive (ZF.modelsKP hZF)
-  obtain ⟨tI, W, hcI, hvI⟩ := cv I
-  obtain ⟨te, E', hce, hve⟩ := cv e
+  obtain_dep ⟨I, ⟨e, he, hei⟩, hI⟩ := KP.exists_inductive (ZF.modelsKP hZF)
+  obtain_dep ⟨tI, W, hcI, hvI⟩ := cv I
+  obtain_dep ⟨te, E', hce, hve⟩ := cv e
   refine ⟨W, ⟨E', fun x hx => ?_, ?_⟩, fun x hx => ?_⟩
-  · obtain ⟨c, _, hc, _⟩ := (check_val_mem_l O hZF hU hce hve hb).mp hx
+  · obtain_dep ⟨c, _, hc, _⟩ := (check_val_mem_l O hZF hU hce hve hb).mp hx
     exact he c hc
   · exact (check_val_mem_l O hZF hU hcI hvI hb).mpr ⟨e, te, hei, hce, hve⟩
-  · obtain ⟨a, ta, hai, hca, hva⟩ := (check_val_mem_l O hZF hU hcI hvI hb).mp hx
-    obtain ⟨s, hsa, hsi⟩ := hI a hai
-    obtain ⟨ts, S, hcs, hvs⟩ := cv s
+  · obtain_dep ⟨a, ta, hai, hca, hva⟩ := (check_val_mem_l O hZF hU hcI hvI hb).mp hx
+    obtain_dep ⟨s, hsa, hsi⟩ := hI a hai
+    obtain_dep ⟨ts, S, hcs, hvs⟩ := cv s
     refine ⟨S, fun y => ?_, (check_val_mem_l O hZF hU hcI hvI hb).mpr ⟨s, ts, hsi, hcs, hvs⟩⟩
     constructor
     · intro hy
-      obtain ⟨c, tc, hct, hcc, hvc⟩ := (check_val_mem_l O hZF hU hcs hvs hb).mp hy
+      obtain_dep ⟨c, tc, hct, hcc, hvc⟩ := (check_val_mem_l O hZF hU hcs hvs hb).mp hy
       rcases (hsa c).mp hct with hca' | hEq
       · exact Or.inl ((check_val_mem_l O hZF hU hca hva hb).mpr ⟨c, tc, hca', hcc, hvc⟩)
       · have heq := hZF.1.eq_of_same_members c a hEq
@@ -428,7 +428,7 @@ theorem internal_infinity_l : ∃ W : (E).Domain,
         have ht := check_unique_l M hZF.1 (check_ind_l M hZF) b a tc ta hcc hca
         exact Or.inr (qval_unique_l (ht ▸ hvc) hva)
     · rintro (hy | rfl)
-      · obtain ⟨c, tc, hca', hcc, hvc⟩ := (check_val_mem_l O hZF hU hca hva hb).mp hy
+      · obtain_dep ⟨c, tc, hca', hcc, hvc⟩ := (check_val_mem_l O hZF hU hca hva hb).mp hy
         exact (check_val_mem_l O hZF hU hcs hvs hb).mpr ⟨c, tc, (hsa c).mpr (Or.inl hca'), hcc, hvc⟩
       · exact (check_val_mem_l O hZF hU hcs hvs hb).mpr ⟨a, ta, hsa.predecessor_mem, hca, hva⟩
 
@@ -445,7 +445,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 attribute [local simp] Formula.satisfies_mem_iff Formula.satisfies_neg_iff
@@ -466,11 +466,11 @@ theorem preserves_zf_l : (E).Models ZF := by
   | emptySet =>
     rw [SetTheory.Structure.satisfiesSentence_iff]
     intro f
-    obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
-    obtain ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U)
+    obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U)
       (name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he)
     have h : ∃ x : (E).Domain, ∀ y, ¬ (E).mem y x := ⟨x, fun y hy => by
-      obtain ⟨s, b, ⟨p, _, hp⟩, _⟩ := (qval_mem_l O hZF hU hx).mp hy
+      obtain_dep ⟨s, b, ⟨p, _, hp⟩, _⟩ := (qval_mem_l O hZF hU hx).mp hy
       exact he p hp⟩
     simpa [Axioms.emptySet, Sentence.ofFormula] using h
   | foundation =>
@@ -535,13 +535,13 @@ theorem extension_countable_l {B R z : M.Domain} {G : M.Domain → Prop}
   let E := extension_l M hZF B R z G
   have values n : ∃ y : E.Domain, Name_d M B (s n) → Qval_d M B R z G (s n) y := by
     rcases Classical.em (Name_d M B (s n)) with name | no
-    · obtain ⟨y,value⟩ := name_value_l (R := R) (z := z) (U := G) name
+    · obtain_dep ⟨y,value⟩ := name_value_l (R := R) (z := z) (U := G) name
       exact ⟨y,fun _ => value⟩
     · obtain ⟨y⟩ := E.nonempty
       exact ⟨y,fun h => (no h).elim⟩
-  obtain ⟨e,read⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨e,read⟩ := Classical.axiomOfChoice values
   refine ⟨e,fun y => ?_⟩
-  obtain ⟨τ,name,value⟩ := value_name_l y
+  obtain_dep ⟨τ,name,value⟩ := value_name_l y
   obtain ⟨n,rfl⟩ := onto τ
   exact ⟨n,qval_unique_l (read n name) value⟩
 
@@ -560,7 +560,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (h : M.Models ZFC) (hU : Generic_d M B R z U)
 
-local notation "E" => extension_l M (ZFC.models_zf_l h) B R z U
+local_alias "E" => extension_l M (ZFC.models_zf_l h) B R z U
 include O h hU
 
 theorem internal_choice_l (A : (E).Domain)
@@ -572,8 +572,8 @@ theorem internal_choice_l (A : (E).Domain)
         ∀ y : (E).Domain, (y ∈ C ∧ y ∈ a) → y = x := by
   let hZF := ZFC.models_zf_l h
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨τ, ⟨S, hτS, hS⟩, hA⟩ := value_name_l A
-  obtain ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l h I S
+  obtain_dep ⟨τ, ⟨S, hτS, hS⟩, hA⟩ := value_name_l A
+  obtain_dep ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l h I S
   let δ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push τ
   let φ : BinarySchema 6 := {
     code := closedₛ .existsE (.conj (source_m (.bound 7) (.bound 3) .newest (.bound 1))
@@ -582,31 +582,31 @@ theorem internal_choice_l (A : (E).Domain)
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       source_sat_l M hZF.1, min_mem_sat_l M hZF.1]
     rfl
-  obtain ⟨c, hc, _, he⟩ := name_comp_l M hZF φ δ B S (fun s hs => ⟨S, hs, hS⟩)
-  obtain ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hc
+  obtain_dep ⟨c, hc, _, he⟩ := name_comp_l M hZF φ δ B S (fun s hs => ⟨S, hs, hS⟩)
+  obtain_dep ⟨C, hC⟩ := name_value_l (R := R) (z := z) (U := U) hc
   refine ⟨C, fun a ha => ?_⟩
-  obtain ⟨t, b, ht, hb, hta⟩ := (qval_mem_l O hZF hU hA).mp ha
-  obtain ⟨y, hy⟩ := hn a ha
-  obtain ⟨s, d, hs, _, hsy⟩ := (qval_mem_l O hZF hU hta).mp hy
+  obtain_dep ⟨t, b, ht, hb, hta⟩ := (qval_mem_l O hZF hU hA).mp ha
+  obtain_dep ⟨y, hy⟩ := hn a ha
+  obtain_dep ⟨s, d, hs, _, hsy⟩ := (qval_mem_l O hZF hU hta).mp hy
   have htS := (supp_entry_l M hS hτS ht).1
   have hsS := (supp_entry_l M hS htS hs).1
-  obtain ⟨i, hi, his⟩ := hsur s hsS
-  obtain ⟨q, hq, hm⟩ := (qval_mem_forcing_l O hZF hU hsy hta).mpr hy
-  obtain ⟨p, hp, s, hm⟩ := generic_pick_l hZF hU (min_mem_defined_l M hZF.1 B R z F κ t) hq
+  obtain_dep ⟨i, hi, his⟩ := hsur s hsS
+  obtain_dep ⟨q, hq, hm⟩ := (qval_mem_forcing_l O hZF hU hsy hta).mpr hy
+  obtain_dep ⟨p, hp, s, hm⟩ := generic_pick_l hZF hU (min_mem_defined_l M hZF.1 B R z F κ t) hq
     (min_mem_dense_l O hZF hκ hi his hm)
   have hsS : M.mem s S := hf.output_mem_of_pairMember hm.choose_spec.2.1
-  obtain ⟨x, hsx⟩ := name_value_l (R := R) (z := z) (U := U) (⟨S, hsS, hS⟩ : Name_d M B s)
-  obtain ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
+  obtain_dep ⟨x, hsx⟩ := name_value_l (R := R) (z := z) (U := U) (⟨S, hsS, hS⟩ : Name_d M B s)
+  obtain_dep ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
   have hr' := hU.proper r hr
   have hmr := min_mem_lower_l O F κ s t p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ hm
   have hxC := (qval_mem_l O hZF hU hC).mpr ⟨s, r, (he s r).mpr
     ⟨hsS, hr'.1, (hφ s r).mpr ⟨t, ⟨b, ht, hrb⟩, hmr⟩⟩, hr, hsx⟩
   have hxa := (qval_mem_forcing_l O hZF hU hsx hta).mp ⟨r, hr, hmr.choose_spec.2.2.1⟩
   refine ⟨x, ⟨hxC, hxa⟩, fun y ⟨hyC, hya⟩ => ?_⟩
-  obtain ⟨v, q, hv, hq, hvy⟩ := (qval_mem_l O hZF hU hC).mp hyC
-  obtain ⟨w, hw, hmw⟩ := (hφ v q).mp ((he v q).mp hv).2.2
+  obtain_dep ⟨v, q, hv, hq, hvy⟩ := (qval_mem_l O hZF hU hC).mp hyC
+  obtain_dep ⟨w, hw, hmw⟩ := (hφ v q).mp ((he v q).mp hv).2.2
   have hwN : Name_d M B w := hw.elim fun d hd => (name_entry_l M ⟨S, hτS, hS⟩ hd.1).1
-  obtain ⟨a', hwa⟩ := name_value_l (R := R) (z := z) (U := U) hwN
+  obtain_dep ⟨a', hwa⟩ := name_value_l (R := R) (z := z) (U := U) hwN
   have ha'A := source_val_l O hZF hU hA hwa hw hq
   have hya' := (qval_mem_forcing_l O hZF hU hvy hwa).mp ⟨q, hq, hmw.choose_spec.2.2.1⟩
   have haa : a' = a := by

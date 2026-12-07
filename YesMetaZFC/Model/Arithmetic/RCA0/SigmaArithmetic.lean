@@ -12,12 +12,12 @@ open Logic.Arithmetic.ACA0 (arith_m)
 open Logic.Arithmetic.Z2.Pairing (pair_m)
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {L : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
-local notation "M" => Z2.reduct_m L
-local notation "D" => Z2.num_l L
+local_alias "M" => Z2.reduct_m L
+local_alias "D" => Z2.num_l L
 
 private theorem set_slot_m {k} (t : Term τ (slots_m k) Δ S) : ∃ i : Variable Δ S, t = .fvar i := by
   match t with
@@ -30,7 +30,7 @@ private theorem subst_arith_m {Γ Δ A B : SortContext τ} (φ : Formula τ Γ �
   | falsum | truth | rel | equal => rfl
   | neg _ ih => exact ih ok _ _
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
-    obtain ⟨a, c⟩ := Bool.and_eq_true_iff.mp ok
+    obtain_dep ⟨a, c⟩ := Bool.and_eq_true_iff.mp ok
     exact Bool.and_eq_true_iff.mpr ⟨ih a _ _, jh c _ _⟩
   | forallE s _ ih | existsE s _ ih => cases s with | num => exact ih ok _ _ | set => cases ok
 
@@ -66,7 +66,7 @@ private theorem truth_set_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) (ok
     exact neg_m h (ih ok k rfl η)
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
     rintro k rfl η
-    obtain ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
+    obtain_dep ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
     have r := ih a k rfl η
     have t := jh b k rfl η
     first
@@ -91,12 +91,12 @@ private theorem truth_set_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) (ok
 
 theorem comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η : Env L [] Δ) :
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n) := by
-  obtain ⟨Y, hy⟩ := truth_set_m h φ.abstractFreeTop (subst_arith_m φ ok _ _) 1 rfl η
+  obtain_dep ⟨Y, hy⟩ := truth_set_m h φ.abstractFreeTop (subst_arith_m φ ok _ _) 1 rfl η
   let p : OpenFormula τ [N,S] := .existsE N (.conj
     (pair_m (.fvar .here) Logic.Arithmetic.Z2.zero_m (.bvar .here))
     (Logic.Arithmetic.Z2.mem_m (.bvar .here) (.fvar (.there .here))))
   let ν : Env L [] [S] := Env.empty.pushFree Y
-  obtain ⟨X, hx⟩ := positive_set_m h p (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _)))) ν
+  obtain_dep ⟨X, hx⟩ := positive_set_m h p (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _)))) ν
   refine ⟨X, fun n => (hx n).trans ?_⟩
   have read : p.satisfies (ν.pushFree n) ↔ ∃ z : D, Pairing.graph_l (ℳ := M) n (Z2.zero_l L) z ∧ Z2.mem_l z Y := by
     simp only [p, Formula.satisfies, Z2.Pairing.graph_m]; rfl
@@ -107,7 +107,7 @@ theorem comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η : 
   constructor
   · rintro ⟨z, hz, hY⟩; exact (bit z hz).mp hY
   · intro ht
-    obtain ⟨z, hz⟩ := Pairing.total_m (ℳ := M) n (Z2.zero_l L)
+    obtain_dep ⟨z, hz⟩ := Pairing.total_m (ℳ := M) n (Z2.zero_l L)
     exact ⟨z, hz, (bit z hz).mpr ht⟩
 
 omit h in

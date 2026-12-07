@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem sc_binary_relation_l {ω c X R E F n r i j f : M.Domain} (hω : M.IsOmega ω)
     (hm : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) hm.2.1))
@@ -30,20 +30,20 @@ theorem sc_binary_relation_l {ω c X R E F n r i j f : M.Domain} (hω : M.IsOmeg
   have codes {p x y : N.Domain} : J.Codes p x y ↔ KPair_d N p x y :=
     (J.satisfies_code_iff (⟨fun k => [p,x,y].get k, fun _ => p⟩ : Env N 3)
       (.bound 0) (.bound 1) (.bound 2)).symm.trans (kpair_sat_l N ext _ _ _ _)
-  obtain ⟨s, hs, bound, his, hjs⟩ := sbound_above_l I hZF hω hF hi hj
-  obtain ⟨σ, step, hσ⟩ := hω.1.2 s hs
+  obtain_dep ⟨s, hs, bound, his, hjs⟩ := sbound_above_l I hZF hω hF hi hj
+  obtain_dep ⟨σ, step, hσ⟩ := hω.1.2 s hs
   have into x (hx : M.mem x s) : M.mem x σ := (step x).mpr (Or.inl hx)
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hsi : s ≠ i := fun e => ir i (e ▸ his)
   have hsj : s ≠ j := fun e => ir j (e ▸ hjs)
   let φ : Formula 1 3 := kpair0_m .newest (.bound 1) (.bound 2)
   let a : Fin 3 → M.Domain := Fin.cases s (Fin.cases i (fun _ => j))
-  obtain ⟨n₁, F₁, r₁, b₁, read₁⟩ := sfm_template_l I hZF hω hF φ
+  obtain_dep ⟨n₁, F₁, r₁, b₁, read₁⟩ := sfm_template_l I hZF hω hF φ
     (by simp -implicitDefEqProofs [φ]) a hσ
     (Fin.cases step.predecessor_mem (Fin.cases (into i his) (fun _ => into j hjs)))
-  obtain ⟨n₂, F₂, r₂, b₂, read₂⟩ := sfm_and_l I hZF hω b₁.program b₁.root (b₁.span r hr)
-  obtain ⟨n₃, F₃, r₃, b₃, read₃⟩ := sfm_ex_l I hZF hω b₂.program hj b₂.root
-  obtain ⟨m, G, k, build, read⟩ := sfm_ex_l I hZF hω b₃.program hi b₃.root
+  obtain_dep ⟨n₂, F₂, r₂, b₂, read₂⟩ := sfm_and_l I hZF hω b₁.program b₁.root (b₁.span r hr)
+  obtain_dep ⟨n₃, F₃, r₃, b₃, read₃⟩ := sfm_ex_l I hZF hω b₂.program hj b₂.root
+  obtain_dep ⟨m, G, k, build, read⟩ := sfm_ex_l I hZF hω b₃.program hi b₃.root
   have point (p : N.Domain) g (ug : Senv_update_d I f s p.val g) :
       Ssat_d I X R E G m k g ↔ ∃ x y : N.Domain,
         KPair_d N p x y ∧ Sbin_d I X R E F n r i j f x.val y.val := by
@@ -66,14 +66,14 @@ theorem sc_binary_relation_l {ω c X R E F n r i j f : M.Domain} (hω : M.IsOmeg
     rw [read X R E g hg]
     constructor
     · rintro ⟨x, v, hx, uv, ht⟩
-      obtain ⟨y, w, hy, uw, ht⟩ := (read₃ X R E v ((hE v).mpr (uv.function_l I fg hi hx))).mp ht
+      obtain_dep ⟨y, w, hy, uw, ht⟩ := (read₃ X R E v ((hE v).mpr (uv.function_l I fg hi hx))).mp ht
       exact ⟨⟨x, hx⟩, ⟨y, hy⟩, (matrix ⟨x, hx⟩ v uv ⟨y, hy⟩ w uw).mp ht⟩
     · rintro ⟨x, y, ht⟩
-      obtain ⟨v, uv, fv⟩ := senv_update_exists_l I hZF fg hi x.property
-      obtain ⟨w, uw, _⟩ := senv_update_exists_l I hZF fv hj y.property
+      obtain_dep ⟨v, uv, fv⟩ := senv_update_exists_l I hZF fg hi x.property
+      obtain_dep ⟨w, uw, _⟩ := senv_update_exists_l I hZF fv hj y.property
       exact ⟨x.val, v, x.property, uv, (read₃ X R E v ((hE v).mpr fv)).mpr
         ⟨y.val, w, y.property, uw, (matrix x v uv y w uw).mpr ht⟩⟩
-  obtain ⟨Q, hQ, sep⟩ := separate E G m k s f P.val hE build.program build.root hs hf P.property
+  obtain_dep ⟨Q, hQ, sep⟩ := separate E G m k s f P.val hE build.program build.root hs hf P.property
   let Q₀ : N.Domain := ⟨Q, hQ⟩
   have spec (p : N.Domain) : N.mem p Q₀ ↔ N.mem p P ∧ ∃ x y : N.Domain,
       KPair_d N p x y ∧ Sbin_d I X R E F n r i j f x.val y.val := by
@@ -81,19 +81,19 @@ theorem sc_binary_relation_l {ω c X R E F n r i j f : M.Domain} (hω : M.IsOmeg
     apply and_congr_right
     intro _
     refine ⟨fun ⟨g, ug, ht⟩ => (point p g ug).mp ht, fun ht => ?_⟩
-    obtain ⟨g, ug, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs p.property
+    obtain_dep ⟨g, ug, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs p.property
     exact ⟨g, ug, (point p g ug).mpr ht⟩
   refine ⟨Q₀, fun p hp => ?_, fun x y => ⟨?_, ?_⟩⟩
-  · obtain ⟨x, _, y, _, pair⟩ := (product p).mp ((spec p).mp hp).1
+  · obtain_dep ⟨x, _, y, _, pair⟩ := (product p).mp ((spec p).mp hp).1
     exact ⟨x, y, pair⟩
   · rintro ⟨p, pair, hp⟩
-    obtain ⟨hp, a, b, pair', ht⟩ := (spec p).mp hp
+    obtain_dep ⟨hp, a, b, pair', ht⟩ := (spec p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l N pair' pair
-    obtain ⟨a, ha, b, hb, pair'⟩ := (product p).mp hp
+    obtain_dep ⟨a, ha, b, hb, pair'⟩ := (product p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l N (codes.mp pair') pair
     exact ⟨ha, hb, ht⟩
   · rintro ⟨hx, hy, ht⟩
-    obtain ⟨p, pair⟩ := J.total x y
+    obtain_dep ⟨p, pair⟩ := J.total x y
     exact ⟨p, codes.mp pair, (spec p).mpr ⟨(product p).mpr ⟨x, hx, y, hy, pair⟩, x, y, codes.mp pair, ht⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

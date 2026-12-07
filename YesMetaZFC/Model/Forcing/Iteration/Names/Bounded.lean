@@ -17,7 +17,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-private def Image_absolute_d {n} (φ : Formula 1 n) : Prop :=
+private noncomputable def Image_absolute_d {n} (φ : Formula 1 n) : Prop :=
   ∀ X Y : SetTheory.Structure.{u}, X.Models ZF → Y.Models ZF →
     ∀ e : X.Domain → Y.Domain, Function.Injective e →
       (∀ a y, Y.mem y (e a) ↔ ∃ x, X.mem x a ∧ e x = y) →
@@ -31,7 +31,7 @@ private theorem row_absolute_generic_l (hZF : M.Models ZF) {α B R D V p}
     (hf : Forces_d M B R B φ ρ p) {U} (hU : Generic_d M D V D U) (hpU : U p)
     (ξ : Env (extension_l M hZF D V D U) n) (hξ : ∀ i, Qval_d M D V D U (ρ.bound i) (ξ.bound i)) :
     Formula.satisfies ξ φ := by
-  obtain ⟨F, hF, hEmb⟩ := row_link_embed_l hZF k
+  obtain_dep ⟨F, hF, hEmb⟩ := row_link_embed_l hZF k
   let G := Pull_generic_d M F U
   have hit := hEmb.pull_inhabited_l O hZF hU
   have hG := reg_generic_l O L hZF hEmb hU hit
@@ -48,7 +48,7 @@ private theorem row_absolute_generic_l (hZF : M.Models ZF) {α B R D V p}
   have hv := qenv_val_l (R := R) (z := B) (U := G) hZF σ hσ
   have hs := (forcing_truth_l O hZF hG φ hc σ η hv).mp
     ⟨p, hpG, (forces_env_l hZF.1 φ hc ρ σ (fun _ => rfl) p).mp hf⟩
-  obtain ⟨e, he, hm, hi⟩ := stage_extension_l O L hZF hEmb hU hit
+  obtain_dep ⟨e, he, hm, hi⟩ := stage_extension_l O L hZF hEmb hU hit
   apply (lr_env_congr_l φ hc (image_env_l e η) ξ (fun i => ?_)).mp
     ((hφ _ _ (preserves_zf_l O hZF hG) (preserves_zf_l L hZF hU) e hi hm η).mp hs)
   exact qval_unique_l (he (η.bound i) (ρ.bound i) (ρ.bound i) (hv (.bound i))
@@ -74,9 +74,9 @@ private theorem row_absolute_push_l (hZF : M.Models ZF) {α B R D V p}
     simp only [ψ, Formula.satisfies_conj_iff, cond_order_sat_l hN.1,
       row_link_sat_l (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))) hN.1]
     rfl
-  obtain ⟨N, hE, hTheory, η, tr, f, hsur⟩ := FirstOrderSemantics.countable_env_l M hZF.1 σ
+  obtain_dep ⟨N, hE, hTheory, η, tr, f, hsur⟩ := FirstOrderSemantics.countable_env_l M hZF.1 σ
   have hN := (hTheory ZF).mpr hZF
-  obtain ⟨O', L', k'⟩ := (raw N hN η).mp ((tr ψ hψ).mp ((raw M hZF σ).mpr ⟨O, L, k⟩))
+  obtain_dep ⟨O', L', k'⟩ := (raw N hN η).mp ((tr ψ hψ).mp ((raw M hZF σ).mpr ⟨O, L, k⟩))
   let ρ' : Env N n := ⟨fun i => (es i).eval η, η.free⟩
   have hn i : Name_d N (η.bound 4) (ρ'.bound i) :=
     (name_sat_l N hN.1 η (.bound 4) (es i)).mp ((tr _ (name_m_freeClosed _ _ rfl rfl)).mp
@@ -115,7 +115,7 @@ private theorem row_absolute_force_l (hZF : M.Models ZF) {α B R D V p}
     | free _ => exact name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B a ha
     | bound i => exact hρ i
   have hnσ : ¬ Forces_d M B R B φ σ p := fun hh => hn ((forces_env_l hZF.1 φ hc ρ σ (fun _ => rfl) p).mpr hh)
-  obtain ⟨r, hr, hneg⟩ := regular_neg_witness_l (forces_regular_l O hZF φ σ hσ) hp
+  obtain_dep ⟨r, hr, hneg⟩ := regular_neg_witness_l (forces_regular_l O hZF φ σ hσ) hp
     (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)) hnσ
   have hnegφ : Image_absolute_d.{u} (.neg φ) := by
     intro X Y hX hY e hi he ρ

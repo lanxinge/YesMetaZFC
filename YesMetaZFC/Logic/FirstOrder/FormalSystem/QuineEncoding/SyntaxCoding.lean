@@ -66,14 +66,14 @@ private theorem variable_index_injective {S : Type}
           apply ih
           exact Nat.succ.inj hIndex
 
-def function_symbol_code (symbol : FunctionSymbol) : Nat :=
+noncomputable def function_symbol_code (symbol : FunctionSymbol) : Nat :=
   symbol.ctorIdx
 
 theorem function_symbol_code_injective :
     Function.Injective function_symbol_code :=
   fs_quotation_numbering.function_number_injective
 
-def relation_symbol_code (symbol : RelationSymbol) : Nat :=
+noncomputable def relation_symbol_code (symbol : RelationSymbol) : Nat :=
   symbol.ctorIdx
 
 theorem relation_symbol_code_injective :
@@ -83,7 +83,7 @@ theorem relation_symbol_code_injective :
 mutual
 
 /-- 内在项到宿主 Quine 结构码的总编码。 -/
-def term_code {bound free : SetContext} {sort : SetSort} :
+noncomputable def term_code {bound free : SetContext} {sort : SetSort} :
     Term signature bound free sort → TermCode
   | .bvar entry => .bound_variable entry.index
   | .fvar entry => .free_variable entry.index
@@ -91,7 +91,7 @@ def term_code {bound free : SetContext} {sort : SetSort} :
       .application (function_symbol_code function) (arguments_code arguments)
 
 /-- 内在异质参数列到普通结构码列表的总编码。 -/
-def arguments_code {bound free : SetContext}
+noncomputable def arguments_code {bound free : SetContext}
     {sorts : List SetSort} :
     Arguments signature bound free sorts → ArgumentsCode
   | .nil => .nil
@@ -172,7 +172,7 @@ theorem arguments_code_injective {bound free : SetContext}
   fun _ _ => arguments_code_eq
 
 /-- 内在公式到宿主 Quine 结构码的总编码。 -/
-def formula_code {bound free : SetContext} :
+noncomputable def formula_code {bound free : SetContext} :
     SetFormula bound free → FormulaCode
   | .falsum => .falsum
   | .truth => .truth

@@ -29,31 +29,31 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
     simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain ⟨R, hR, hr⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := D) (target := D) (by
+  obtain_dep ⟨R, hR, hr⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := D) (target := D) (by
     intro s hsD
-    obtain ⟨i, hi, x, _, hs⟩ := (hD s).mp hsD
-    obtain ⟨y, _, hsy⟩ := hF.2.2 s hsD
-    obtain ⟨j, hj, _⟩ := hω.1.2 i hi
+    obtain_dep ⟨i, hi, x, _, hs⟩ := (hD s).mp hsD
+    obtain_dep ⟨y, _, hsy⟩ := hF.2.2 s hsD
+    obtain_dep ⟨j, hj, _⟩ := hω.1.2 i hi
     obtain ⟨t, ht⟩ := I.total j y
     exact ⟨t, (hψ s t).mpr ⟨i, x, j, y, hs, ht, hj, hsy⟩⟩) (by
     intro s _ t u ht hu
-    obtain ⟨i, x, j, y, hs, ht, hj, hy⟩ := (hψ s t).mp ht
-    obtain ⟨i', x', j', y', hs', hu, hj', hy'⟩ := (hψ s u).mp hu
+    obtain_dep ⟨i, x, j, y, hs, ht, hj, hy⟩ := (hψ s t).mp ht
+    obtain_dep ⟨i', x', j', y', hs', hu, hj', hy'⟩ := (hψ s u).mp hu
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
     have hej := Structure.SuccessorOf.eq hZF.1 hj hj'
     have hey := hF.1.2 s y y' hy hy'
     subst j' y'
     exact I.unique ht hu) (by
     intro s t hsD ht
-    obtain ⟨i, x, j, y, hs, ht, hj, hy⟩ := (hψ s t).mp ht
-    obtain ⟨i', hi, x', _, hs'⟩ := (hD s).mp hsD
+    obtain_dep ⟨i, x, j, y, hs, ht, hj, hy⟩ := (hψ s t).mp ht
+    obtain_dep ⟨i', hi, x', _, hs'⟩ := (hD s).mp hsD
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
-    obtain ⟨j', hj', hjω⟩ := hω.1.2 i hi
+    obtain_dep ⟨j', hj', hjω⟩ := hω.1.2 i hi
     have hej := Structure.SuccessorOf.eq hZF.1 hj' hj
     exact (hD t).mpr ⟨j, hej ▸ hjω, y, hF.output_mem_of_pairMember hy, ht⟩)
-  obtain ⟨o, ho, hoω⟩ := hω.1.1
+  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
   obtain ⟨s, hs⟩ := I.total o a
-  obtain ⟨G, hG, hz, hg⟩ := ZFC.iterate_l I hZF hω hR ((hD s).mpr ⟨o, hoω, a, ha, hs⟩)
+  obtain_dep ⟨G, hG, hz, hg⟩ := ZFC.iterate_l I hZF hω hR ((hD s).mpr ⟨o, hoω, a, ha, hs⟩)
   have coords : ∀ i, M.mem i ω → ∀ s, M.PairMember I i s G → ∃ x, I.Codes s i x := by
     apply hω.induction (fun i => ∀ s, M.PairMember I i s G → ∃ x, I.Codes s i x)
     · let δ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
@@ -68,9 +68,9 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
       have hts := hG.1.2 e t s het (hz e he)
       exact ⟨a, hts.symm ▸ heo.symm ▸ hs⟩
     · intro i hi ih j hij t hjt
-      obtain ⟨r, _, hir⟩ := hG.2.2 i hi
+      obtain_dep ⟨r, _, hir⟩ := hG.2.2 i hi
       obtain ⟨x, hri⟩ := ih r hir
-      obtain ⟨i', x', j', y, hr', ht', hji, _⟩ := (hψ r t).mp ((hr r t).mp (hg i j r t hij hir hjt)).2
+      obtain_dep ⟨i', x', j', y, hr', ht', hji, _⟩ := (hψ r t).mp ((hr r t).mp (hg i j r t hij hir hjt)).2
       obtain ⟨hei, _⟩ := I.injective hri hr'
       subst i'
       have hej := Structure.SuccessorOf.eq hZF.1 hji hij
@@ -82,28 +82,28 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
     simp only [schema_eval, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.realizes]
     rfl
-  obtain ⟨Q, hQ, hq⟩ := exists_setFunctionFromTo_of_denote hZF I θ δ (source := ω) (target := X) (by
+  obtain_dep ⟨Q, hQ, hq⟩ := exists_setFunctionFromTo_of_denote hZF I θ δ (source := ω) (target := X) (by
     intro i hi
-    obtain ⟨s, _, his⟩ := hG.2.2 i hi
+    obtain_dep ⟨s, _, his⟩ := hG.2.2 i hi
     obtain ⟨x, hs⟩ := coords i hi s his
     exact ⟨x, (hθ i x).mpr ⟨s, his, hs⟩⟩) (by
     intro i _ x y hx hy
-    obtain ⟨s, his, hs⟩ := (hθ i x).mp hx
-    obtain ⟨t, hit, ht⟩ := (hθ i y).mp hy
+    obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp hx
+    obtain_dep ⟨t, hit, ht⟩ := (hθ i y).mp hy
     have he := hG.1.2 i s t his hit
     exact (I.injective hs (he.symm ▸ ht)).2) (by
     intro i x _ hx
-    obtain ⟨s, his, hs⟩ := (hθ i x).mp hx
-    obtain ⟨j, _, y, hy, hs'⟩ := (hD s).mp (hG.output_mem_of_pairMember his)
+    obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp hx
+    obtain_dep ⟨j, _, y, hy, hs'⟩ := (hD s).mp (hG.output_mem_of_pairMember his)
     exact (I.injective hs' hs).2 ▸ hy)
   refine ⟨Q, hQ, ?_, ?_⟩
   · intro e he
     have heo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
     exact (hq e a).mpr ⟨heo.symm ▸ hoω, (hθ e a).mpr ⟨s, hz e he, heo.symm ▸ hs⟩⟩
   · intro i j x y hij hix hjy
-    obtain ⟨s, his, hs⟩ := (hθ i x).mp ((hq i x).mp hix).2
-    obtain ⟨t, hjt, ht⟩ := (hθ j y).mp ((hq j y).mp hjy).2
-    obtain ⟨i', x', j', y', hs', ht', _, hsy⟩ := (hψ s t).mp ((hr s t).mp (hg i j s t hij his hjt)).2
+    obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp ((hq i x).mp hix).2
+    obtain_dep ⟨t, hjt, ht⟩ := (hθ j y).mp ((hq j y).mp hjy).2
+    obtain_dep ⟨i', x', j', y', hs', ht', _, hsy⟩ := (hψ s t).mp ((hr s t).mp (hg i j s t hij his hjt)).2
     obtain ⟨_, hey⟩ := I.injective ht' ht
     exact ⟨s, hs, hey ▸ hsy⟩
 

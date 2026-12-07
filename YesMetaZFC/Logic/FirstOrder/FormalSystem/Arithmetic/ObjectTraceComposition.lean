@@ -14,14 +14,14 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def Included (left right : 𝒩.Carrier .set) : Prop :=
+noncomputable def Included (left right : 𝒩.Carrier .set) : Prop :=
   ∀ row, mem 𝒩 row left → mem 𝒩 row right
 
-def Closed (step : FormulaTemplate.Binary) (trace : 𝒩.Carrier .set) : Prop :=
+noncomputable def Closed (step : FormulaTemplate.Binary) (trace : 𝒩.Carrier .set) : Prop :=
   ∀ row, mem 𝒩 row trace →
     step.body.satisfies (templateEnv (.cons row (.cons trace .nil)))
 
-def Monotone (step : FormulaTemplate.Binary) : Prop :=
+noncomputable def Monotone (step : FormulaTemplate.Binary) : Prop :=
   ∀ {left right : 𝒩.Carrier .set}, Included left right →
     ∀ row, step.body.satisfies (templateEnv (.cons row (.cons left .nil))) →
       step.body.satisfies (templateEnv (.cons row (.cons right .nil)))
@@ -29,8 +29,8 @@ def Monotone (step : FormulaTemplate.Binary) : Prop :=
 theorem horn_monotone (rules : List ObjectHorn.Rule) :
     Monotone (𝒩 := 𝒩) (ObjectHorn.step rules) := by
   intro left right hSubset row hRow
-  obtain ⟨rule, hRule, hStep⟩ := (ObjectHornSemantics.step_satisfies rules row left).mp hRow
-  obtain ⟨values, hBound, hHead, hGuard, hPremise⟩ :=
+  obtain_dep ⟨rule, hRule, hStep⟩ := (ObjectHornSemantics.step_satisfies rules row left).mp hRow
+  obtain_dep ⟨values, hBound, hHead, hGuard, hPremise⟩ :=
     (ObjectHornSemantics.rule_satisfies rule row left).mp hStep
   exact (ObjectHornSemantics.step_satisfies rules row right).mpr
     ⟨rule, hRule, (ObjectHornSemantics.rule_satisfies rule row right).mpr

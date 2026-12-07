@@ -21,8 +21,8 @@ set_predicate GCH_d / gch_m[𝒞] () bound in M using I :=
 
 end
 
-def gch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨gch_m 𝒞, gch_m_freeClosed 𝒞⟩
-def ZFC_GCH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = gch_sentence_l 𝒞
+noncomputable def gch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨gch_m 𝒞, gch_m_freeClosed 𝒞⟩
+noncomputable def ZFC_GCH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = gch_sentence_l 𝒞
 
 /-- 幂集可嵌入源集的 Hartogs 数时，二者等势；无须选择公理。 -/
 theorem ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -33,11 +33,11 @@ theorem ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConvention}
   have hs : M.MemberSubset S θ := fun y hy => (hS y).mp hy |>.elim fun _ hx => hF.1.output_mem_of_pairMember hx
   have hf : M.IsSetBijectionFromTo I F P S := by
     refine ⟨⟨⟨hF.1.1, hF.1.2.1, fun x hx => ?_⟩, hF.2⟩, fun y hy => ?_⟩
-    · obtain ⟨y, _, hxy⟩ := hF.1.2.2 x hx
+    · obtain_dep ⟨y, _, hxy⟩ := hF.1.2.2 x hx
       exact ⟨y, (hS y).mpr ⟨x, hxy⟩, hxy⟩
     · obtain ⟨x, hxy⟩ := (hS y).mp hy
       exact ⟨x, hF.1.input_mem_of_pairMember hxy, hxy⟩
-  obtain ⟨R, a, _, ho, ht⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hθ.1 hs
+  obtain_dep ⟨R, a, _, ho, ht⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hθ.1 hs
   have ha := ht.isOrdinal hZF I ho
   have eq : M.Equinumerous I P a := (show M.Equinumerous I P S from ⟨F, hf⟩).trans hZF I (ht.equinumerous hZF I ho)
   rcases ha.trichotomy hZF.1 hθ.1 (KP.difference_exists_d (ZF.modelsKP hZF))
@@ -60,6 +60,6 @@ theorem ZF.gch_power_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : �
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   obtain ⟨θ, hθ⟩ := ZF.exists_hartogsNumber hZF I κ
   obtain ⟨F, hF⟩ := hg ω κ P θ hω hκ hP hθ
-  exact ⟨P, θ, F, hP, hθ, hF⟩
+  exact_pack ⟨P, θ, F, hP, hθ, hF⟩
 
 end YesMetaZFC.SetTheory

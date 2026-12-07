@@ -29,11 +29,11 @@ set_predicate Fj_points_d / fj_points_m (κ V X A B) in M using I :=
 
 /-- 大点集本身是真实对象模型集合，不用新的集合存在性假设。 -/
 theorem fj_points_exists_l (hZF : M.Models ZF) (κ V X A : M.Domain) : ∃ B, Fj_points_d I κ V X A B := by
-  obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF V
+  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF V
   let ρ : Env M 4 := ⟨Fin.cases A (Fin.cases X (Fin.cases V (fun _ => κ))), fun _ => V⟩
   let φ : UnarySchema 4 := {
     code := closedₛ fj_point_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨B, sep⟩ := ZF.separation_exists_d hZF φ ρ Q
+  obtain_dep ⟨B, sep⟩ := ZF.separation_exists_d hZF φ ρ Q
   refine ⟨B, fun Z => (sep Z).trans ?_⟩
   have sat : φ.denote ρ Z ↔ Fj_point_d I κ V X A Z := readₛ fj_point_sat_l I hZF.1 ..
   exact (and_congr_right fun _ => sat).trans

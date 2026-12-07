@@ -6,12 +6,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def il_archive_slot_m {d} (H a x : Term d) : Option (Term d × Term d) → Formula 1 d
+private noncomputable def il_archive_slot_m {d} (H a x : Term d) : Option (Term d × Term d) → Formula 1 d
   | none => rd_entry0_m a x H
   | some (E,k) => Formula.existsMem E (.conj
       (rd_entry0_m .newest a.weaken k.weaken) (rd_entry0_m .newest x.weaken H.weaken))
 
-private def il_archive_slot_d (H a x : M.Domain) : Option (M.Domain × M.Domain) → Prop
+private noncomputable def il_archive_slot_d (H a x : M.Domain) : Option (M.Domain × M.Domain) → Prop
   | none => Rd_entry_d a x H
   | some (E,k) => ∃ i, M.mem i E ∧ Rd_entry_d i a k ∧ Rd_entry_d i x H
 
@@ -21,7 +21,7 @@ private theorem il_archive_slot_closed_l {d} (H a x : Term d) (c : Option (Term 
     (il_archive_slot_m H a x c).FreeClosed := by
   rcases c with _ | ⟨E,k⟩
   · exact rd_entry0_m_freeClosed _ _ _ ha hx hH
-  · obtain ⟨hE,hk⟩ := hc E k rfl
+  · obtain_dep ⟨hE,hk⟩ := hc E k rfl
     exact ⟨⟨rfl,by simpa using hE⟩,rd_entry0_m_freeClosed _ _ _ rfl (by simpa using ha) (by simpa using hk),
       rd_entry0_m_freeClosed _ _ _ rfl (by simpa using hx) (by simpa using hH)⟩
 
@@ -35,7 +35,7 @@ private theorem il_archive_slot_sat_l (ext : Extensional M) {d} (ρ : Env M d) (
       rd_entry0_sat_l ext,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
     rfl
 
-private def il_archive_slots_m {d} (H : Term d) (v : Fin 22 → Term d) (c : Option (Term d × Term d)) :
+private noncomputable def il_archive_slots_m {d} (H : Term d) (v : Fin 22 → Term d) (c : Option (Term d × Term d)) :
     List (Fin 22 × Term d) → Formula 1 d
   | [] => .truth
   | q :: qs => .conj (il_archive_slot_m H q.2 (v q.1) c) (il_archive_slots_m H v c qs)
@@ -59,7 +59,7 @@ private theorem il_archive_slots_sat_l (ext : Extensional M) {d} (ρ : Env M d) 
   | nil => simp only [il_archive_slots_m,Formula.satisfies_truth_iff,List.not_mem_nil,forall_false,implies_true]
   | cons q qs ih => rw [il_archive_slots_m,Formula.satisfies_conj_iff,il_archive_slot_sat_l ext,ih,List.forall_mem_cons]
 
-private def il_archive_values_m {d} (D R H : Term d) (c : Option (Term d × Term d))
+private noncomputable def il_archive_values_m {d} (D R H : Term d) (c : Option (Term d × Term d))
     (fixed : List (Fin 22 × Term d)) : Formula 1 d :=
   let v (i : Fin 23) : Term (d+23) := .bound (i.castAdd d |>.cast (Nat.add_comm _ _))
   rt_bexists_m 23 D (.conj (il_bad_number_m (rt_lift_m 23 D) (rt_lift_m 23 R)
@@ -87,12 +87,12 @@ private theorem il_archive_values_sat_l (ext : Extensional M) (K : kpair_convent
   · refine (il_archive_slots_sat_l ext ..).trans ?_
     cases c <;> simp only [List.forall_mem_map,coord,Option.map_none,Option.map_some,Prod.map,rt_lift_eval_l]
 
-private def il_archive_body_m {d} (ω P I J E S D R F H : Term d)
+private noncomputable def il_archive_body_m {d} (ω P I J E S D R F H : Term d)
     (c : Option (Term d × Term d)) (fixed : List (Fin 22 × Term d)) : Formula 1 d :=
   .conj (Formula.subset D ω) (.conj (Formula.subset R P) (.conj (wc_ext_m D R)
     (.conj (il_rank_num_m D R I J F) (.conj (il_anchor0_m E S D R H) (il_archive_values_m D R H c fixed)))))
 
-private def il_archive_core_m {d} (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d)) : Formula 1 d :=
+private noncomputable def il_archive_core_m {d} (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d)) : Formula 1 d :=
   rt_exists_m 4 (il_archive_body_m (rt_lift_m 4 ω) (rt_lift_m 4 P) (rt_lift_m 4 I) (rt_lift_m 4 J)
     (rt_lift_m 4 E) (rt_lift_m 4 S) (.bound 0) (.bound 1) (.bound 2) (.bound 3) none
     (fixed.map (fun q => (q.1,rt_lift_m 4 q.2))))
@@ -104,7 +104,7 @@ private theorem il_archive_core_closed_l {d} (ω P I J E S : Term d) (fixed : Li
   have lift {d n} {t : Term d} (h : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by
     simpa [rt_lift_m] using h
   apply (rt_exists_closed_l _).mpr
-  refine ⟨(Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift w0⟩,
+  refine_pack ⟨(Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift w0⟩,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift p0⟩,wc_ext_m_freeClosed _ _ rfl rfl,
     il_rank_num_m_freeClosed _ _ _ _ _ rfl rfl (lift i0) (lift j0) rfl,
     il_anchor0_m_freeClosed _ _ _ _ _ (lift e0) (lift s0) rfl rfl rfl,?_⟩
@@ -139,11 +139,11 @@ private theorem il_archive_core_sat_l (ext : Extensional M) (K : kpair_conventio
     rfl
   refine (rt_exists_sat_l ρ _).trans ⟨?_,?_⟩
   · rintro ⟨a,ha⟩
-    obtain ⟨dw,rp,he,hr,hh,v,vd,bad,atFixed⟩ := (body a).mp ha
-    obtain ⟨z,zw⟩ := inh
+    obtain_dep ⟨dw,rp,he,hr,hh,v,vd,bad,atFixed⟩ := (body a).mp ha
+    obtain_dep ⟨z,zw⟩ := inh
     let e : Rt_env (ω.eval ρ) 23 := Fin.lastCases ⟨z,zw⟩ (fun i => ⟨v i,dw _ (vd i)⟩)
     have atIndex (i : Fin 23) : (e i.castSucc).val = v i := by simp only [e,Fin.lastCases_castSucc]
-    refine ⟨a 0,a 1,e,dw,rp,fun i => (atIndex i).symm ▸ vd i,?_,he,⟨a 2,hr⟩,a 3,hh,?_⟩
+    refine_pack ⟨a 0,a 1,e,dw,rp,fun i => (atIndex i).symm ▸ vd i,?_,he,⟨a 2,hr⟩,a 3,hh,?_⟩
     · simpa only [atIndex] using bad
     · intro q hq
       obtain ⟨p,_,rfl⟩ := List.mem_map.mp (show q ∈ out from hq)
@@ -155,7 +155,7 @@ private theorem il_archive_core_sat_l (ext : Extensional M) (K : kpair_conventio
     let x : {q // q ∈ fixed} := ⟨q,hq⟩
     exact atFixed (q.1,⟨q.2.eval ρ,typed q hq⟩) (List.mem_map.mpr ⟨x,List.mem_attach _ x,rfl⟩)
 
-private def il_archive_inputs_m {d} (E : Term d) : List (Fin 22 × Term d) → Formula 1 d
+private noncomputable def il_archive_inputs_m {d} (E : Term d) : List (Fin 22 × Term d) → Formula 1 d
   | [] => .truth
   | q :: qs => .conj (.mem q.2 E) (il_archive_inputs_m E qs)
 
@@ -177,7 +177,7 @@ private theorem il_archive_inputs_sat_l {d} (ρ : Env M d) (E : Term d)
 
 /-- 一阶公式检验输入编号的类型。四个无界见证是载体、边、秩图和匹配图，
     根的二十三个槽位在候选载体上有界选取。 -/
-def il_archive_m {d} (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d)) : Formula 1 d :=
+noncomputable def il_archive_m {d} (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d)) : Formula 1 d :=
   .conj (Formula.existsMem ω .truth) (.conj (il_archive_inputs_m E fixed)
     (il_archive_core_m ω P I J E S fixed))
 
@@ -208,7 +208,7 @@ theorem il_archive_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpret
     exact ⟨(il_archive_inputs_sat_l ρ E fixed).mpr typed,
       (il_archive_core_sat_l ext K ρ ω P I J E S fixed inh typed).mpr archive⟩
 
-private def il_param_body_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d)) : Formula 1 (d+10) :=
+private noncomputable def il_param_body_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d)) : Formula 1 (d+10) :=
   .conj (Formula.subset (.bound 4) (rt_lift_m 10 ω))
     (.conj (Formula.subset (.bound 7) (rt_lift_m 10 ω))
     (.conj (wc_iso_m (.bound 4) (.bound 5) (rt_lift_m 10 θ) (.bound 6))
@@ -219,7 +219,7 @@ private def il_param_body_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Ter
 
 /-- 力迫正文只取原集合值为参数。秩域和原参数集的数字副本各自有实际见证，
     固定槽位通过参数副本回读原集合。 -/
-def il_param_archive_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d)) : Formula 1 d :=
+noncomputable def il_param_archive_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d)) : Formula 1 d :=
   .conj (Formula.existsMem ω .truth) (rt_exists_m 10 (il_param_body_m ω P θ A want))
 
 theorem il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d))
@@ -229,7 +229,7 @@ theorem il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 
   have lift {d n} {t : Term d} (h : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by
     simpa [rt_lift_m] using h
   refine ⟨⟨⟨rfl,by simpa using hw⟩,trivial⟩,(rt_exists_closed_l _).mpr ?_⟩
-  refine ⟨(Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
+  refine_pack ⟨(Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
     wc_iso_m_freeClosed _ _ _ _ rfl rfl (lift ht) rfl,wc_iso_m_freeClosed _ _ _ _ rfl rfl (lift ha) rfl,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
@@ -268,10 +268,10 @@ theorem il_param_archive_sat_l (ext : Extensional M) (K : kpair_convention_l.Int
     rfl
   constructor
   · rintro ⟨a,ha⟩
-    obtain ⟨iw,ew,rank,ref,dw,rp,he,hr,hh,v,vd,bad,fixed⟩ := (body a).mp ha
+    obtain_dep ⟨iw,ew,rank,ref,dw,rp,he,hr,hh,v,vd,bad,fixed⟩ := (body a).mp ha
     let e : Rt_env (ω.eval ρ) 23 := Fin.lastCases ⟨z,zw⟩ (fun i => ⟨v i,dw _ (vd i)⟩)
     have atIndex (i : Fin 23) : (e i.castSucc).val = v i := by simp only [e,Fin.lastCases_castSucc]
-    refine ⟨a 4,a 5,a 6,a 7,a 8,a 9,iw,ew,rank,ref,a 0,a 1,e,dw,rp,
+    refine_pack ⟨a 4,a 5,a 6,a 7,a 8,a 9,iw,ew,rank,ref,a 0,a 1,e,dw,rp,
       fun i => (atIndex i).symm ▸ vd i,?_,he,⟨a 2,hr⟩,a 3,hh,?_⟩
     · simpa only [atIndex] using bad
     · intro q hq

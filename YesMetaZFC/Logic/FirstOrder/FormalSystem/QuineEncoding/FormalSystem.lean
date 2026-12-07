@@ -13,11 +13,64 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding
 open Nonlogical.BasicSetTheory
 open scoped FormalSystem.Symbols
 
-def fs_relation_kind : RelationSymbol → QuotationRelationKind
+noncomputable def fs_relation_kind : RelationSymbol → QuotationRelationKind
   | .membership => .membership
   | _ => .predicate
 
-instance fs_quotation_numbering : QuotationNumbering signature where
+private noncomputable def allFunctionSymbols : Array FunctionSymbol := #[
+  .emptySet, .powerSet, .unorderedPair, .singleton, .orderedPair,
+  .leftProjection, .rightProjection, .orderedPairReverse, .cartesianProduct,
+  .domain, .range, .relationConverse, .relationComposition, .application,
+  .union, .binaryUnion, .successor, .intersection, .binaryIntersection,
+  .identity, .mappingCollection, .membershipRelation, .image, .restriction,
+  .minimum, .maximum, .initialSegment, .relationRestriction,
+  .wellOrderComparisonMap, .orderSum, .orderProduct, .mappingProduct,
+  .minimumDifference, .indexOrder, .powerSetBijection, .symmetricDifference,
+  .inductiveCore, .omega, .naturalOrderType, .naturalSubsetType,
+  .naturalAddition, .naturalMultiplication, .naturalExponentiation,
+  .finiteSequenceSpace, .finiteSequenceConcatenation,
+  .nonemptyFiniteSequenceSpace, .finiteSequenceFlatten,
+  .recursiveSequenceSpace, .omegaRecursiveSequence, .naturalDifference,
+  .godelPairing, .transitiveClosure, .finiteHierarchy, .finiteUniverse,
+  .finiteSubsetCollection, .implicationDistributionAxiomSet,
+  .selfImplicationAxiomSet, .weakeningAxiomSet, .contradictionAxiomSet,
+  .classicalAxiomSet, .explosionAxiomSet, .caseAnalysisAxiomSet,
+  .specializationAxiomSet, .quantifierDistributionAxiomSet,
+  .vacuousQuantifierAxiomSet, .equalitySubstitutionAxiomSet,
+  .equalityReflexivityAxiomSet, .baseLogicalAxiomSet, .logicalAxiomSet,
+  .relatedNonlogicalSymbolSet, .relatedTermSet, .relatedFormulaSet,
+  .relatedFormulaStageSet, .zfcAxiomCodeSet, .completeAxiomCodeSet,
+  .syntaxNumeralCode]
+
+private noncomputable def allRelationSymbols : Array RelationSymbol := #[
+  .membership, .subset, .properSubset, .isOrderedPair, .isRelation,
+  .isEquivalenceRelation, .isFunction, .isMapping, .isInjective,
+  .isSurjective, .isBijection, .isTransitiveSet, .isLinearOrder,
+  .isOrderIsomorphism, .isOrderIsomorphic, .isOrderEmbedding,
+  .isOrderEmbeddable, .isNaturalDiscreteLinearOrder, .isWellOrder,
+  .isOrdinal, .isNaturalNumber, .isFinite, .isEquinumerous,
+  .cardinalityLeq, .cardinalityStrictLess, .isDedekindFinite,
+  .isInductiveSet, .isUnboundedSubset, .isBoundedSubset, .isInfinite,
+  .isCountable, .isUncountable, .isCountablyInfinite,
+  .isHereditarilyFinite, .omegaPairLess, .isTermCodeAt, .isTermListCodeAt,
+  .isFormulaCodeAt, .syntaxTransform, .freeVariableOccurs,
+  .isLogicalAxiomCode, .modusPonens, .isStructure, .termValue,
+  .atomicSatisfaction, .formulaSatisfactionAtStage, .formulaSatisfaction,
+  .isTruth, .isModel, .logicalConsequence, .isTheorem,
+  .isRelatedTermCodeAt, .isRelatedTermListCodeAt, .isRelatedFormulaCodeAt,
+  .termListValue]
+
+private theorem fn_get_ctorIdx (s : FunctionSymbol) : allFunctionSymbols[s.ctorIdx]? = some s := by
+  cases s <;> rfl
+
+private theorem rel_get_ctorIdx (s : RelationSymbol) : allRelationSymbols[s.ctorIdx]? = some s := by
+  cases s <;> rfl
+
+private theorem eq_membership_of_kind {relation : RelationSymbol}
+    (hKind : fs_relation_kind relation = .membership) : relation = .membership := by
+  cases relation <;> cases hKind <;> rfl
+
+noncomputable instance fs_quotation_numbering : QuotationNumbering signature where
   objectSort := SetSort.set
   sort_eq_object := by
     intro sort
@@ -27,21 +80,21 @@ instance fs_quotation_numbering : QuotationNumbering signature where
   relation_number := RelationSymbol.ctorIdx
   function_number_injective := by
     intro left right hEqual
-    cases left <;> cases right <;>
-      simp_all [FunctionSymbol.ctorIdx]
+    have hl := fn_get_ctorIdx left
+    rw [hEqual, fn_get_ctorIdx right] at hl
+    exact Option.some.inj hl.symm
   relation_number_injective := by
     intro left right hEqual
-    cases left <;> cases right <;>
-      simp_all [RelationSymbol.ctorIdx]
+    have hl := rel_get_ctorIdx left
+    rw [hEqual, rel_get_ctorIdx right] at hl
+    exact Option.some.inj hl.symm
   relation_kind := fs_relation_kind
   membership_domain := by
     intro relation hKind
-    cases relation <;> simp [fs_relation_kind] at hKind
-    rfl
+    rw [eq_membership_of_kind hKind]
   membership_unique := by
     intro left right hLeft hRight
-    cases left <;> cases right <;>
-      simp_all [fs_relation_kind]
+    exact (eq_membership_of_kind hLeft).trans (eq_membership_of_kind hRight).symm
 
 @[simp]
 theorem fs_function_number_eq_ctorIdx (function : FunctionSymbol) :
@@ -64,7 +117,7 @@ theorem fs_relation_kind_eq_predicate
     fs_quotation_numbering.relation_kind relation =
       QuotationRelationKind.predicate := by
   change fs_relation_kind relation = QuotationRelationKind.predicate
-  cases relation <;> simp_all [fs_relation_kind]
+  cases relation <;> first | exact absurd rfl hRelation | rfl
 
 @[simp] theorem quote_negation (formula : SetSentence) :
     quote (Formula.neg formula) = neg_codeₘ(quote formula) :=
@@ -75,7 +128,7 @@ theorem fs_relation_kind_eq_predicate
       imp_codeₘ(quote left, quote right) :=
   rfl
 
-abbrev fs_quote {bound free : SortContext signature}
+noncomputable abbrev fs_quote {bound free : SortContext signature}
     (formula : Formula signature bound free) : Code :=
   quote formula
 

@@ -40,16 +40,16 @@ theorem ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.I
   refine ⟨C, ⟨fun N hN => ⟨((hC N).mp hN).1, ((hC N).mp hN).2.1⟩, ?_, ?_⟩,
     fun N hN p _ hp hz => ⟨p, below_refl_l O hp hz, ((hC N).mp hN).2.2 p hp hz⟩⟩
   · intro A hAX hA
-    obtain ⟨N, hAN, hNX, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc hBX hAX hA
+    obtain_dep ⟨N, hAN, hNX, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc hBX hAX hA
     exact ⟨N, (hC N).mpr ⟨hNX, hn, hm⟩, hAN⟩
   · intro f N hf _ hu
     apply (hC N).mpr
     refine ⟨fun x hx => ?_, ZFC.cc_union_countable_l I hZFC hω hf hu (fun A hA => ((hC A).mp hA).2.1),
       fun p hp hz => ⟨hp, hz, fun D hDN hd r hr => ?_⟩⟩
-    · obtain ⟨i, A, hi, hxA⟩ := (hu x).mp hx
+    · obtain_dep ⟨i, A, hi, hxA⟩ := (hu x).mp hx
       exact ((hC A).mp (hf.output_mem_of_pairMember hi)).1 x hxA
-    · obtain ⟨i, A, hi, hDA⟩ := (hu D).mp hDN
-      obtain ⟨s, hsD, hsA, hrs⟩ := (((hC A).mp (hf.output_mem_of_pairMember hi)).2.2 p hp hz).2.2 D hDA hd r hr
+    · obtain_dep ⟨i, A, hi, hDA⟩ := (hu D).mp hDN
+      obtain_dep ⟨s, hsD, hsA, hrs⟩ := (((hC A).mp (hf.output_mem_of_pairMember hi)).2.2 p hp hz).2.2 D hDA hd r hr
       exact ⟨s, hsD, (hu s).mpr ⟨i, A, hi, hsA⟩, hrs⟩
 
 /-- properness 自动取得含给定可数种子的可数集合及给定条件的主加强。 -/
@@ -63,11 +63,11 @@ theorem proper_mstr_l (hZF : M.Models ZF) (hω : M.IsOmega ω)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨S, hS⟩ := KP.exists_insert (ZF.modelsKP hZF) A p
   obtain ⟨X, hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B S
-  obtain ⟨C, hC, hm⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
-  obtain ⟨N, hN, hSN⟩ := hC.unbounded S (fun x hx => (hX x).mpr (Or.inr hx))
+  obtain_dep ⟨C, hC, hm⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
+  obtain_dep ⟨N, hN, hSN⟩ := hC.unbounded S (fun x hx => (hX x).mpr (Or.inr hx))
     (ZF.countable_insert_l I hZF hω hA hS)
   have hpN := hSN p ((hS p).mpr (Or.inr rfl))
-  obtain ⟨q, hqp, hq⟩ := hm N hN p hpN hp hz
-  exact ⟨N, q, fun x hx => hSN x ((hS x).mpr (Or.inl hx)), hpN, (hC.members N hN).2, hqp, hq⟩
+  obtain_dep ⟨q, hqp, hq⟩ := hm N hN p hpN hp hz
+  exact_pack ⟨N, q, fun x hx => hSN x ((hS x).mpr (Or.inl hx)), hpN, (hC.members N hN).2, hqp, hq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

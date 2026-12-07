@@ -32,8 +32,8 @@ private theorem ct_sharp_family_sat_l (Z : M.Models ZF) {n} (ρ : Env M n) (ω B
   rfl
 
 variable (zC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l zC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
+local_alias "Z" => ZFC.models_zf_l zC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 先由地面测度选定实数 sharp。将它的塔像放到指定检查高度，
     由塔扩张的精确实数集和序数界读取短层证书。 -/
@@ -60,17 +60,17 @@ theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega
         ∃ D₀ : N.Domain, ∃ B₁ : E.Domain, Ft_image_d Z order generic D D₀ ∧
           Baire_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) B₁ ∧
           Cr_sharp_club_d ZE (e ω) B₁ (e α) (π D₀) := by
-  obtain ⟨B,bs⟩ := baire_exists_l I Z hw
+  obtain_dep ⟨B,bs⟩ := baire_exists_l I Z hw
   have bW := ZF.v_function_space_mem_l I Z rW regθ.isLimitOrdinal
     (ZF.v_ordinal_mem_l I Z rW wθ) (fun _ h => h) bs.2
-  obtain ⟨μ,μθ,small⟩ := ZFC.inaccessible_member_small_l zC hw wθ regθ strongθ rW bW
+  obtain_dep ⟨μ,μθ,small⟩ := ZFC.inaccessible_member_small_l zC hw wθ regθ strongθ rW bW
   have wα := regα.isCardinal.1.transitive θ θα ω wθ
   have μα := regα.isCardinal.1.transitive θ θα μ μθ
-  obtain ⟨t,tc⟩ := ZF.tc_exists_l I Z B
+  obtain_dep ⟨t,tc⟩ := ZF.tc_exists_l I Z B
   have base x (_ : La_d t x) : Fn0_d ω ω x ↔ M.mem x B :=
     ⟨fun h => (bs.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((bs.2 x).mp h)⟩
-  obtain ⟨D,_,family⟩ := cr_measured_sharp_family_l zC hw std tc base meas
+  obtain_dep ⟨D,_,family⟩ := cr_measured_sharp_family_l zC hw std tc base meas
     (meas.1.1.transitive α αm μ μα) small
   refine ⟨B,D,bs,(family α αm wα regα μα).1,?_⟩
   intro G generic
@@ -81,14 +81,14 @@ theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega
   let ZE := ZFC.models_zf_l CE
   let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic)
   let L := kp_pair_l (ZF.modelsKP ZN)
-  obtain ⟨a,ga⟩ := generic.inhabited
-  obtain ⟨e,ck,ef,ei⟩ := check_map_l O Z generic ga
+  obtain_dep ⟨a,ga⟩ := generic.inhabited
+  obtain_dep ⟨e,ck,ef,ei⟩ := check_map_l O Z generic ga
   have ground x := (gval_check_map_l O Z generic ga e ck x (e x)).mpr rfl
-  obtain ⟨π,pi,pf,copies,u,iu,ωN,uE,_,_,B₀,B₁,b₀,b₁,real⟩ :=
+  obtain_dep ⟨π,pi,pf,copies,u,iu,ωN,uE,_,_,B₀,B₁,b₀,b₁,real⟩ :=
     ct_reals_l zC hw woodin rank carrier order generic e ei ef ground
-  obtain ⟨v,iv⟩ := ft_image_total_l Z order generic B
-  obtain ⟨s,is⟩ := ft_image_total_l Z order generic μ
-  obtain ⟨l,il⟩ := ft_image_total_l Z order generic m
+  obtain_dep ⟨v,iv⟩ := ft_image_total_l Z order generic B
+  obtain_dep ⟨s,is⟩ := ft_image_total_l Z order generic μ
+  obtain_dep ⟨l,il⟩ := ft_image_total_l Z order generic m
   obtain ⟨D₀,iD⟩ := ft_image_total_l Z order generic D
   let φ := baire_m (𝒞 := kpair_convention_l) (.bound (0 : Fin 2)) (.bound 1)
   let σ : Env M 2 := ⟨Fin.cases ω (fun _ => B),fun _ => ω⟩
@@ -98,16 +98,16 @@ theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega
       φ (baire_free_l _ _ rfl rfl) σ τ (Fin.cases iu (fun _ => iv))).mpr ((baire_sat_l I Z.1 σ ..).mpr bs))
   have ev := baire_unique_l L ZN.1 nv (⟨ωN,b₀⟩ : Baire_d L u B₀)
   subst v
-  obtain ⟨eReg,below⟩ := ct_rank_height_bound_l zC hw woodin rank carrier order generic e ei ef ground
+  obtain_dep ⟨eReg,below⟩ := ct_rank_height_bound_l zC hw woodin rank carrier order generic e ei ef ground
     π pi pf copies δθ regθ rW wα regα να sizeW
-  obtain ⟨h,_,hE⟩ := ct_ordinals_l zC hw woodin rank carrier order generic e ei ef ground
+  obtain_dep ⟨h,_,hE⟩ := ct_ordinals_l zC hw woodin rank carrier order generic e ei ef ground
     π pi pf copies eReg.isCardinal.1
   have regH := image_regular_down_l ZN ZE π pi pf (hE.symm ▸ eReg)
   have em {a b : N.Domain} : E.mem (π a) (π b) ↔ N.mem a b := image_member_l π pi pf
   have esk := below μ μθ s is
   have sh : N.mem s h := em.mp (hE.symm ▸ esk)
   have uh : N.mem u h := em.mp (uE.symm ▸ hE.symm ▸ (image_member_l e ei ef).mpr wα)
-  obtain ⟨_,_,bound⟩ := ct_ordinal_dominates_l zC hw woodin rank carrier order generic
+  obtain_dep ⟨_,_,bound⟩ := ct_ordinal_dominates_l zC hw woodin rank carrier order generic
     e ei ef ground π pi pf copies meas.1.1 il
   have hl : N.mem h l := em.mp (hE.symm ▸ bound _ ((image_member_l e ei ef).mpr αm))
   let ψ := ct_sharp_family_m (.bound (0 : Fin 5)) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
@@ -124,6 +124,6 @@ theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega
   rw [uE,real,hE] at sharp
   have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z generic) hw
     (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
-  exact ⟨e,ei,ef,ground,π,pi,pf,copies,D₀,B₁,iD,⟨wE,b₁⟩,sharp⟩
+  exact_pack ⟨e,ei,ef,ground,π,pi,pf,copies,D₀,B₁,iD,⟨wE,b₁⟩,sharp⟩
 
 end YesMetaZFC.SetTheory.Stationary

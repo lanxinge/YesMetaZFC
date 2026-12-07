@@ -15,7 +15,7 @@ open Definitional.Project Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hM : Extensional M)
   {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
+local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 include hM trans
 
 /-- 原模型中的全局稠密集与其背景集合呈示等价；只需成员满性和配对。 -/
@@ -33,20 +33,20 @@ theorem Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
     refine ⟨fun p hp => ⟨member.mp (h.1 p.val (member.mpr hp)).1,
       fun eq => (h.1 p.val (member.mpr hp)).2 (congrArg Subtype.val eq)⟩,?_⟩
     intro p hp nz
-    obtain ⟨q,qp,qD⟩ := h.2 p.val (member.mpr hp) (fun eq => nz (inj eq))
-    obtain ⟨r,_,eq⟩ := (full B q).mp qp.1
+    obtain_dep ⟨q,qp,qD⟩ := h.2 p.val (member.mpr hp) (fun eq => nz (inj eq))
+    obtain_dep ⟨r,_,eq⟩ := (full B q).mp qp.1
     subst q
     exact ⟨r,(below r p).mpr qp,member.mp qD⟩
   · intro h
     constructor
     · intro p hp
-      obtain ⟨q,hq,eq⟩ := (full D p).mp hp
+      obtain_dep ⟨q,hq,eq⟩ := (full D p).mp hp
       subst p
       exact ⟨member.mpr (h.1 q hq).1,fun eq => (h.1 q hq).2 (inj eq)⟩
     · intro p hp nz
-      obtain ⟨q,hq,eq⟩ := (full B p).mp hp
+      obtain_dep ⟨q,hq,eq⟩ := (full B p).mp hp
       subst p
-      obtain ⟨r,rq,rD⟩ := h.2 q hq (fun eq => nz (congrArg Subtype.val eq))
+      obtain_dep ⟨r,rq,rD⟩ := h.2 q hq (fun eq => nz (congrArg Subtype.val eq))
       exact ⟨r.val,(below r q).mp rq,member.mpr rD⟩
 
 theorem Smem_d.generic_code_l (hN : (N).Models KP) (B T z : (N).Domain) (H : M.Domain) :
@@ -63,59 +63,59 @@ theorem Smem_d.generic_code_l (hN : (N).Models KP) (B T z : (N).Domain) (H : M.D
       Dense_d M B.val T.val z.val (fun q => M.mem q D.val) p.val := by
     constructor
     · intro h q hq
-      obtain ⟨q₀,_,eq⟩ := (full B q).mp hq.1
+      obtain_dep ⟨q₀,_,eq⟩ := (full B q).mp hq.1
       subst q
-      obtain ⟨s,sp,sD⟩ := h q₀ ((below q₀ p).mpr hq)
+      obtain_dep ⟨s,sp,sD⟩ := h q₀ ((below q₀ p).mpr hq)
       exact ⟨s.val,(below s q₀).mp sp,member.mpr sD⟩
     · intro h q hq
-      obtain ⟨s,sq,sD⟩ := h q.val ((below q p).mp hq)
-      obtain ⟨s₀,_,eq⟩ := (full B s).mp sq.1
+      obtain_dep ⟨s,sq,sD⟩ := h q.val ((below q p).mp hq)
+      obtain_dep ⟨s₀,_,eq⟩ := (full B s).mp sq.1
       subst s
       exact ⟨s₀,(below s₀ q).mpr sq,member.mp sD⟩
   constructor
   · intro h
-    refine ⟨fun q hq => (h.proper q hq).1,?_,?_,?_,?_,?_⟩
+    refine_pack ⟨fun q hq => (h.proper q hq).1,?_,?_,?_,?_,?_⟩
     · intro p hp
       exact ⟨member.mp (h.proper p.val hp).1,fun eq => (h.proper p.val hp).2 (congrArg Subtype.val eq)⟩
-    · obtain ⟨p,hp⟩ := h.inhabited
-      obtain ⟨q,_,eq⟩ := (full B p).mp (h.proper p hp).1
+    · obtain_dep ⟨p,hp⟩ := h.inhabited
+      obtain_dep ⟨q,_,eq⟩ := (full B p).mp (h.proper p hp).1
       exact ⟨q,eq.symm ▸ hp⟩
     · intro p q hp hq pq
       exact h.upward p.val q.val hp (member.mpr hq) ((edge p q T).mp pq)
     · intro p q hp hq
-      obtain ⟨s,hs,sp,sq⟩ := h.directed p.val q.val hp hq
-      obtain ⟨r,_,eq⟩ := (full B s).mp (h.proper s hs).1
+      obtain_dep ⟨s,hs,sp,sq⟩ := h.directed p.val q.val hp hq
+      obtain_dep ⟨r,_,eq⟩ := (full B s).mp (h.proper s hs).1
       subst s
       exact ⟨r,hs,(edge r p T).mpr sp,(edge r q T).mpr sq⟩
     · intro p hp D hd
-      obtain ⟨q,hq,qD⟩ := h.meets p.val hp D.val D.property ((density D p).mp hd)
-      obtain ⟨q₀,_,eq⟩ := (full B q).mp (h.proper q hq).1
+      obtain_dep ⟨q,hq,qD⟩ := h.meets p.val hp D.val D.property ((density D p).mp hd)
+      obtain_dep ⟨q₀,_,eq⟩ := (full B q).mp (h.proper q hq).1
       subst q
       exact ⟨q₀,hq,member.mp qD⟩
   · rintro ⟨sub,generic⟩
     have lift p (hp : M.mem p H) : ∃ q : (N).Domain, M.mem q.val H ∧ q.val = p := by
-      obtain ⟨q,_,eq⟩ := (full B p).mp (sub p hp)
+      obtain_dep ⟨q,_,eq⟩ := (full B p).mp (sub p hp)
       exact ⟨q,eq.symm ▸ hp,eq⟩
     refine ⟨?_,?_,?_,?_,?_⟩
     · intro p hp
       obtain ⟨q,hq,rfl⟩ := lift p hp
       exact ⟨sub q.val hq,fun eq => (generic.proper q hq).2 (inj eq)⟩
-    · obtain ⟨p,hp⟩ := generic.inhabited
+    · obtain_dep ⟨p,hp⟩ := generic.inhabited
       exact ⟨p.val,hp⟩
     · intro p q hp hq pq
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
-      obtain ⟨q₀,hq₀,eq⟩ := (full B q).mp hq
+      obtain_dep ⟨q₀,hq₀,eq⟩ := (full B q).mp hq
       subst q
       exact generic.upward p₀ q₀ hp hq₀ ((edge p₀ q₀ T).mpr pq)
     · intro p q hp hq
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       obtain ⟨q₀,hq,rfl⟩ := lift q hq
-      obtain ⟨r,hr,rp,rq⟩ := generic.directed p₀ q₀ hp hq
+      obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p₀ q₀ hp hq
       exact ⟨r.val,hr,(edge r p₀ T).mp rp,(edge r q₀ T).mp rq⟩
     · intro p hp D hD hd
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       let D₀ : (N).Domain := ⟨D,hD⟩
-      obtain ⟨q,hq,qD⟩ := generic.meets p₀ hp D₀ ((density D₀ p₀).mpr hd)
+      obtain_dep ⟨q,hq,qD⟩ := generic.meets p₀ hp D₀ ((density D₀ p₀).mpr hd)
       exact ⟨q.val,hq,member.mpr qD⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -184,7 +184,7 @@ theorem Df_family_d.image_l (hZF : M.Models ZF) {Ω c X R c' X' R' j : M.Domain}
     ∃ E', Df_family_d X' P'.val T'.val E' ∧ M.PairMember I E.val E' j := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let N' := smdl_structure_l I (R := R') target.1.2.1
-  obtain ⟨E',hE',eE⟩ := map.1.1.2.2 E.val E.property
+  obtain_dep ⟨E',hE',eE⟩ := map.1.1.2.2 E.val E.property
   let E₀ : N'.Domain := ⟨E',hE'⟩
   let φ : Formula 1 3 := .forallE (.iff (.mem .newest (.bound 3))
     (dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest))
@@ -224,7 +224,7 @@ theorem Gset_d.image_l (hM : M.Models ZF) (hN : Extensional N)
   · intro p hp
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     exact ⟨mem.mpr (g.proper a ha).1,fun eq => (g.proper a ha).2 (inj eq)⟩
-  · obtain ⟨a,ha⟩ := g.inhabited
+  · obtain_dep ⟨a,ha⟩ := g.inhabited
     exact ⟨e a,mem.mpr ha⟩
   · intro p q hp hq pq
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
@@ -233,12 +233,12 @@ theorem Gset_d.image_l (hM : M.Models ZF) (hN : Extensional N)
   · intro p q hp hq
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full H q).mp hq
-    obtain ⟨c,hc,ca,cb⟩ := g.directed a b ha hb
+    obtain_dep ⟨c,hc,ca,cb⟩ := g.directed a b ha hb
     exact ⟨e c,mem.mpr hc,(entry c a R).mp ca,(entry c b R).mp cb⟩
   · intro p hp D hD dense
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨E,hE,rfl⟩ := (full X D).mp hD
-    obtain ⟨b,hb,bE⟩ := g.meets a ha E hE ((image_dense_set_l hM hN e inj full).mp dense)
+    obtain_dep ⟨b,hb,bE⟩ := g.meets a ha E hE ((image_dense_set_l hM hN e inj full).mp dense)
     exact ⟨e b,mem.mpr hb,mem.mpr bE⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -253,7 +253,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-def Fp_filter_project_d (C T H K : M.Domain) : Prop := ∀ q, M.mem q K ↔
+noncomputable def Fp_filter_project_d (C T H K : M.Domain) : Prop := ∀ q, M.mem q K ↔
   M.mem q C ∧ ∃ p, M.mem p H ∧ Entry_d M p q T
 
 /-- 投影由条件域内的有界分离确定；此矩阵可直接沿反坍塌反射。 -/
@@ -281,7 +281,7 @@ theorem fp_filter_project_l (hKP : M.Models KP) (C T H : M.Domain) : ∃ K, Fp_f
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  obtain ⟨K,sep⟩ := KP.separation_exists_d hKP φ ρ C
+  obtain_dep ⟨K,sep⟩ := KP.separation_exists_d hKP φ ρ C
   refine ⟨K,fun q => (sep q).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hKP.1]
   rfl
@@ -299,7 +299,7 @@ theorem Fp_filter_project_d.image_l {N : Structure} (hM : M.Models KP) (hN : Ext
   constructor
   · intro hq
     obtain ⟨q₀,hq₀,rfl⟩ := (full K q).mp hq
-    obtain ⟨qc,p,hp,pq⟩ := (h q₀).mp hq₀
+    obtain_dep ⟨qc,p,hp,pq⟩ := (h q₀).mp hq₀
     exact ⟨(image_member_l e inj full).mpr qc,e p,(image_member_l e inj full).mpr hp,
       (image_entry_iff_l e inj full (KP.exists_pair hM) hN p q₀ T).mp pq⟩
   · rintro ⟨hq,p,hp,pq⟩
@@ -311,7 +311,7 @@ theorem Fp_filter_project_d.image_l {N : Structure} (hM : M.Models KP) (hN : Ext
 variable (hM : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include trans native
 
 theorem Smem_d.project_filter_read_l
@@ -344,9 +344,9 @@ theorem Smem_d.product_project_l
     (product : Fp_product_d native ω A P T) (stage : Fp_prefix_d native ω A n C S)
     (generic : Gset_d P.val T.val P.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
-  obtain ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P H).mp generic
+  obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P H).mp generic
   have small := product.project_generic_l native hw hn fa stage g
-  obtain ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
+  obtain_dep ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
   have read := Smem_d.project_filter_read_l hM source trans native product stage hn sub projection
   have same : (fun q => M.mem q.val K) = Fp_project_d (kp_pair_l (ZF.modelsKP native)) C (fun p => M.mem p.val H) :=
     funext (fun q => propext (read q))
@@ -362,7 +362,7 @@ theorem Smem_d.prefix_project_l
     (small : Fp_prefix_d native ω A n C S) (large : Fp_prefix_d native ω A m D V)
     (generic : Gset_d D.val V.val D.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
-  obtain ⟨hD,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) D V D H).mp generic
+  obtain_dep ⟨hD,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) D V D H).mp generic
   have gp := small.project_generic_l native large sub g
   have hP : M.MemberSubset H P.val := by
     intro p hp
@@ -370,7 +370,7 @@ theorem Smem_d.prefix_project_l
     have pp := ((large.product_read_l native product hm).1 p₀).mp
       ((source.2 p D.val).mpr ⟨p₀.property,D.property,hD p hp⟩)
     exact ((source.2 p P.val).mp pp.1).2.2
-  obtain ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
+  obtain_dep ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
   have read := Smem_d.project_filter_read_l hM source trans native product small hn hP projection
   have same : (fun q => M.mem q.val K) = Fp_project_d (kp_pair_l (ZF.modelsKP native)) C (fun p => M.mem p.val H) :=
     funext (fun q => propext (read q))

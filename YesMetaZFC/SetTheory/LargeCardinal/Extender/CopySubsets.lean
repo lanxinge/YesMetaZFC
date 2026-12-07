@@ -15,7 +15,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a a' f f' Z Z' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
@@ -25,13 +25,13 @@ theorem Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a 
     (hF : Rd_entry_d F F' σ) (hD : Rd_entry_d D D' σ) (hE : Rd_entry_d E E' σ)
     (ha : Rd_entry_d a a' σ) (hf : Rd_entry_d f f' σ) (hZ : Rd_entry_d Z Z' σ)
     (trace : Eb_trace_d ω κ L K X F m D E a f Z) : Eb_trace_d ω κ' L' K' Y F' m D' E' a' f' Z' := by
-  obtain ⟨B, J, U, V, ι, T, hBX, hJX, hUX, hVX, hιX, hTX, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
-  obtain ⟨B', hBY, hB⟩ := hσ.1.1.2.2 B hBX
-  obtain ⟨J', hJY, hJ⟩ := hσ.1.1.2.2 J hJX
-  obtain ⟨U', hUY, hU⟩ := hσ.1.1.2.2 U hUX
-  obtain ⟨V', hVY, hV⟩ := hσ.1.1.2.2 V hVX
-  obtain ⟨ι', hιY, hι⟩ := hσ.1.1.2.2 ι hιX
-  obtain ⟨T', hTY, hT⟩ := hσ.1.1.2.2 T hTX
+  obtain_dep ⟨B, J, U, V, ι, T, hBX, hJX, hUX, hVX, hιX, hTX, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
+  obtain_dep ⟨B', hBY, hB⟩ := hσ.1.1.2.2 B hBX
+  obtain_dep ⟨J', hJY, hJ⟩ := hσ.1.1.2.2 J hJX
+  obtain_dep ⟨U', hUY, hU⟩ := hσ.1.1.2.2 U hUX
+  obtain_dep ⟨V', hVY, hV⟩ := hσ.1.1.2.2 V hVX
+  obtain_dep ⟨ι', hιY, hι⟩ := hσ.1.1.2.2 ι hιX
+  obtain_dep ⟨T', hTY, hT⟩ := hσ.1.1.2.2 T hTX
   have ωσ := hσ.omega_l I hZF hω hX hY hm hn hωX
   have mσ := hσ.natural_l hZF hω hX hY hm hn hωX m hmω
   have indices' := ep_indices_map_l hZF hω hX hY hm hn hσ theory hωX hL hJ indices
@@ -64,8 +64,8 @@ theorem Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a 
   simp only [φ, Formula.satisfies_conj_iff, rd_graph_sat_l (ZF.modelsKP hZF), fn0_sat_l hZF.1,
     Formula.satisfies_forallMem_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, eb_edge_sat_l hZF.1] at tr
-  obtain ⟨range', rel', fb', fi', ids', sub', spec'⟩ := tr.mp ⟨range, rel, fb, fi, ids, sub, spec⟩
-  exact ⟨B', J', U', V', ι', T', hBY, hJY, hUY, hVY, hιY, hTY,
+  obtain_dep ⟨range', rel', fb', fi', ids', sub', spec'⟩ := tr.mp ⟨range, rel, fb, fi, ids, sub, spec⟩
+  exact_pack ⟨B', J', U', V', ι', T', hBY, hJY, hUY, hVY, hιY, hTY,
     (hσ.subset_l hZF hω hX hY hm hn hK hB).mp kb, indices', range', rel', fb', fi', ids',
     (fun t => (seq' t).trans (exists_congr fun n => and_congr_right fun _ =>
       ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩)), sub', spec'⟩
@@ -82,8 +82,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_copy_subsets_l
     {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S X' R' N R₀ N' R₁ c d b b' π σ F F'
@@ -115,7 +115,7 @@ theorem ep_copy_subsets_l
   subst K₁
   have eq := hZF.1.eq_of_same_members K₂ K' (fun f => ((ambient.finite_l (ZF.modelsKP hZF)) f).trans ((target.finite_l (ZF.modelsKP hZF)) f).symm)
   subst K₂
-  obtain ⟨K₂, _, hKK⟩ := hσ.1.1.2.2 K owner.finite.mem_l
+  obtain_dep ⟨K₂, _, hKK⟩ := hσ.1.1.2.2 K owner.finite.mem_l
   have finite := hσ.sequences_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner'.theory
     owner.omega_mem hκσ hKK (owner.finite_l (ZF.modelsKP hZF))
   have eq := hZF.1.eq_of_same_members K₂ K' (fun f => (finite f).trans ((target.finite_l (ZF.modelsKP hZF)) f).symm)
@@ -124,52 +124,52 @@ theorem ep_copy_subsets_l
   have hFN := hσ.1.1.input_mem_of_pairMember hFσ
   have hJN := ep_indices_mem_l hZF owner hLN system.indices
   intro m Q B B' hmω hQ hBP bound hBB
-  obtain ⟨H, hHB⟩ := (range B).mp hBP
-  obtain ⟨n, a, D, f, hnω, haJ, ha, hd, hfX, ff, fv⟩ :=
+  obtain_dep ⟨H, hHB⟩ := (range B).mp hBP
+  obtain_dep ⟨n, a, D, f, hnω, haJ, ha, hd, hfX, ff, fv⟩ :=
     ep_repr_surjective_l hZF family system limit (hg.1.1.input_mem_of_pairMember hHB)
   -- 在同一支撑上取常值界，保留原集合的同一超幂值。
-  obtain ⟨b₀, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent system limit model hg haJ ha hd
-  obtain ⟨Γ, _, hκΓ⟩ := hj.1.1.2.2 κ source.cardinal_mem
-  obtain ⟨u, huX, hu, uc, uv⟩ := constants κ Γ hκΓ
+  obtain_dep ⟨b₀, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent system limit model hg haJ ha hd
+  obtain_dep ⟨Γ, _, hκΓ⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  obtain_dep ⟨u, huX, hu, uc, uv⟩ := constants κ Γ hκΓ
   have cover := ep_value_support_l hZF source family system limit model mdl hg fixed haJ hnω ha hd huX hu uc uv
-  obtain ⟨E, hEX, he⟩ := source.space_l hZF hmω
-  obtain ⟨f₀, hf₀X, fn, fb, value⟩ := ep_value_bound_l hZFC source family coherent system limit model hP mdl hg
+  obtain_dep ⟨E, hEX, he⟩ := source.space_l hZF hmω
+  obtain_dep ⟨f₀, hf₀X, fn, fb, value⟩ := ep_value_bound_l hZFC source family coherent system limit model hP mdl hg
     haJ hnω hmω ha hd he hfX ff ⟨H, fv, hHB⟩ hu
     (fun s x hsx => by
       have eq := (fn0_function_l (ZF.modelsKP hZF) hu).1.2 s x κ hsx (uc s (hu.bound_l hsx).1)
       exact eq ▸ (fun _ hx => hx)) uv (fun t ht => ((hQ t).mp (bound t ht)).mono_target_l cover)
-  obtain ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f₀ hf₀X
+  obtain_dep ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f₀ hf₀X
   have hfσ := maps.set_function_l hZF source owner target.transitive owner'.transitive hm hn hπ h₀ h₁ hσ
     hκπ hκσ hnω hmω hd he hf₀X fn fb hff
   have hfN := hσ.1.1.input_mem_of_pairMember hfσ
-  obtain ⟨D', _, hDD⟩ := hπ.1.1.2.2 D (source.space_mem_l hZF hnω hd)
-  obtain ⟨E', _, hEE⟩ := hπ.1.1.2.2 E hEX
+  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D (source.space_mem_l hZF hnω hd)
+  obtain_dep ⟨E', _, hEE⟩ := hπ.1.1.2.2 E hEX
   have hDσ := maps n D D D' hnω hd (source.space_mem_l hZF hnω hd) (fun _ h => h) hDD
   have hEσ := maps m E E E' hmω he hEX (fun _ h => h) hEE
   have hd' := ep_space_map_l hZF source target hm hn hπ hκπ hnω hd hDD
   have he' := ep_space_map_l hZF source target hm hn hπ hκπ hmω he hEE
-  obtain ⟨a', _, haa⟩ := hσ.1.1.2.2 a (owner.transitive J hJN a haJ)
+  obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (owner.transitive J hJN a haJ)
   have ha' := (hσ.function_l hZF source.omega owner.transitive owner'.transitive h₀ h₁
     (hσ.natural_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem n hnω) hLσ haa).mp ha
   have haJ' := (system'.indices a').mpr (ec_support_image_l hZF source.omega owner.transitive owner'.transitive
     h₀ h₁ hσ owner.omega_mem hLσ haa ((system.indices a).mp haJ))
   have fn' := (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff
     (source.function_l hZF hf₀X fn)).function_l target.transitive
-  obtain ⟨H', hHC', fv'⟩ := ep_repr_exists_l hZF family' system' limit' haJ' ha' hd' (inside f' hfY) (fn'.mono_target_l inside)
-  obtain ⟨B'', _, hHB'⟩ := hg'.1.1.2.2 H' hHC'
-  obtain ⟨H₀, fv₀, hH₀B⟩ := value
+  obtain_dep ⟨H', hHC', fv'⟩ := ep_repr_exists_l hZF family' system' limit' haJ' ha' hd' (inside f' hfY) (fn'.mono_target_l inside)
+  obtain_dep ⟨B'', _, hHB'⟩ := hg'.1.1.2.2 H' hHC'
+  obtain_dep ⟨H₀, fv₀, hH₀B⟩ := value
   have mapped := copied a a' f₀ f' B B'' haa hff ⟨H₀, fv₀, hH₀B⟩ ⟨H', fv', hHB'⟩
   have eq := hk.1.1.1.2 B B'' B' mapped hBB
   subst B''
   -- 所属源内实际分离出的迹先辨认为 B，再沿 σ 搬运。
   have fnN := fn.retarget_l (fun s x hsx => (rd_entry_transitive_l owner.transitive hfN hsx).2)
-  obtain ⟨B₀, hB₀, trace⟩ := eb_trace_l hZF owner hLN hFN system.indices haJ hmω he hfN fnN
+  obtain_dep ⟨B₀, hB₀, trace⟩ := eb_trace_l hZF owner hLN hFN system.indices haJ hmω he hfN fnN
   have read := trace.read_l hZFC source family coherent system limit model hP mdl hg fixed
     hnω hmω ha hd he hf₀X ⟨H₀, fv₀, hH₀B⟩
   have eq := hZF.1.eq_of_same_members B₀ B fun t => (read t).trans
     ⟨And.right, fun ht => ⟨(hQ t).mp (bound t ht), ht⟩⟩
   subst B₀
-  obtain ⟨B₁, _, hBσ⟩ := hσ.1.1.2.2 B hB₀
+  obtain_dep ⟨B₁, _, hBσ⟩ := hσ.1.1.2.2 B hB₀
   have trace' := trace.map_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ owner'.theory
     owner.omega_mem hmω hκσ hLσ hKK hFσ hDσ hEσ haa hfσ hBσ
   have read' := trace'.read_l hZFC ambient family' coherent' system' limit' model' hB mb hg' fixed'

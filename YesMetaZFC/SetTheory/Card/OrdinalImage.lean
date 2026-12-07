@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 可良序定义域的函数像基数界
 
@@ -40,9 +41,9 @@ theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdin
         rw [hD n]
         simp only [schema_eval, ψ, ord_image_sat_l I]
         rfl
-    obtain ⟨a, ha, hax⟩ := hs x hx
-    obtain ⟨n, hn, han⟩ := hG.1.2.2 a ha
-    obtain ⟨m, hm, hmin⟩ := hκ.wellOrder.least D (fun i hi => ((hd i).mp hi).1)
+    obtain_dep ⟨a, ha, hax⟩ := hs x hx
+    obtain_dep ⟨n, hn, han⟩ := hG.1.2.2 a ha
+    obtain_dep ⟨m, hm, hmin⟩ := hκ.wellOrder.least D (fun i hi => ((hd i).mp hi).1)
       ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
     have hmκ := ((hd m).mp hm).1
     refine ⟨m, (hφ x m).mpr ⟨hmκ, ((hd m).mp hm).2, fun j hj hjm => ?_⟩⟩
@@ -53,16 +54,16 @@ theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdin
       exact hκ.wellOrder.linear.irrefl m hmκ hjm
     · exact hκ.wellOrder.linear.irrefl m hmκ (hκ.wellOrder.linear.trans m hmκ j hjκ m hmκ hmj hjm)
   · intro x _ n m hn hm
-    obtain ⟨hnκ, hnx, hn⟩ := (hφ x n).mp hn
-    obtain ⟨hmκ, hmx, hm⟩ := (hφ x m).mp hm
+    obtain_dep ⟨hnκ, hnx, hn⟩ := (hφ x n).mp hn
+    obtain_dep ⟨hmκ, hmx, hm⟩ := (hφ x m).mp hm
     rcases hκ.wellOrder.linear.compare n hnκ m hmκ with he | hnm | hmn
     · exact hZF.1.eq_of_same_members n m he
     · exact (hm n hnx hnm).elim
     · exact (hn m hmx hmn).elim
   · exact fun x n _ hn => ((hφ x n).mp hn).1
   · intro x y n _ _ hx hy
-    obtain ⟨a, ha, hax⟩ := ((hφ x n).mp hx).2.1
-    obtain ⟨b, hb, hby⟩ := ((hφ y n).mp hy).2.1
+    obtain_dep ⟨a, ha, hax⟩ := ((hφ x n).mp hx).2.1
+    obtain_dep ⟨b, hb, hby⟩ := ((hφ y n).mp hy).2.1
     have he := hG.2 a b n ha hb
     subst b
     exact hF.1.2 a x y hax hby

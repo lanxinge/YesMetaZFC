@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sr_sep_d (X R E F n r i f D A : M.Domain) : Prop := ∀ x, M.mem x X →
+noncomputable def Sr_sep_d (X R E F n r i f D A : M.Domain) : Prop := ∀ x, M.mem x X →
   (M.PairMember I x A R ↔ M.PairMember I x D R ∧ ∃ g, Senv_update_d I f i x g ∧ Ssat_d I X R E F n r g)
 
 theorem sr_sep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
@@ -23,7 +23,7 @@ theorem sr_sep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
       (∃ v, Senv_update_d I f i x v ∧ Ssat_d I X R E F n r v) →
         ∃ w, Senv_update_d I g i x w ∧ Ssat_d I X R E F n r w := by
     rintro ⟨v, hv, ht⟩
-    obtain ⟨w, hw, hwE⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
+    obtain_dep ⟨w, hw, hwE⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
     exact ⟨w, hw, (ssat_agree_l I hZF hF hb hE hr
       ((hE v).mpr (hv.function_l I ((hE f).mp hf) hi hx)) ((hE w).mpr hwE) (ha.update_l I hv hw)).mp ht⟩
   exact forall_congr' fun x => imp_congr_right fun hx => iff_congr Iff.rfl (and_congr Iff.rfl
@@ -34,11 +34,11 @@ theorem sfm_sep_test_raw_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega
     (hsi : s ≠ i) (hti : t ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E f D A,
       M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f → M.PairMember I t A f →
       (Ssat_d I X R E G m k f ↔ Sr_sep_d I X R E F n r i f D A) := by
-  obtain ⟨n₁, F₁, h₁, a₁⟩ := sfm_rel_l I hZF hω hF hi hs
-  obtain ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
-  obtain ⟨n₃, F₃, h₃, a₃⟩ := sfm_rel_l I hZF hω h₂.program hi ht
-  obtain ⟨n₄, F₄, r₄, h₄, a₄⟩ := sfm_iff_l I hZF hω h₃.program h₃.root (h₃.span r₂ h₂.root)
-  obtain ⟨m, G, k, h₅, a₅⟩ := sfm_all_l I hZF hω h₄.program hi h₄.root
+  obtain_dep ⟨n₁, F₁, h₁, a₁⟩ := sfm_rel_l I hZF hω hF hi hs
+  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
+  obtain_dep ⟨n₃, F₃, h₃, a₃⟩ := sfm_rel_l I hZF hω h₂.program hi ht
+  obtain_dep ⟨n₄, F₄, r₄, h₄, a₄⟩ := sfm_iff_l I hZF hω h₃.program h₃.root (h₃.span r₂ h₂.root)
+  obtain_dep ⟨m, G, k, h₅, a₅⟩ := sfm_all_l I hZF hω h₄.program hi h₄.root
   refine ⟨m, G, k, (((h₁.comp I h₂).comp I h₃).comp I h₄).comp I h₅, fun X R E f D A hE hf hD hA => ?_⟩
   have read x v (hx : M.mem x X) (hv : Senv_update_d I f i x v) :
       Ssat_d I X R E F₄ n₄ r₄ v ↔ (M.PairMember I x A R ↔ M.PairMember I x D R ∧
@@ -54,7 +54,7 @@ theorem sfm_sep_test_raw_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega
   rw [a₅ X R E f hE hf]
   constructor
   · intro h x hx
-    obtain ⟨v, hv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
+    obtain_dep ⟨v, hv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
     exact (read x v hx hv).mp (h x v hx hv)
   · exact fun h x v hx hv => (read x v hx hv).mpr (h x hx)
 
@@ -64,8 +64,8 @@ theorem sfm_sep_raw_l (hZF : M.Models ZF) {ω n F r i s t b} (hω : M.IsOmega ω
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E f D,
       M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
       (Ssat_d I X R E G m k f ↔ ∃ A, M.mem A X ∧ Sr_sep_d I X R E F n r i f D A) := by
-  obtain ⟨v, J, u, h, test⟩ := sfm_sep_test_raw_l I hZF hω hF hr hi hs ht hsi hti
-  obtain ⟨m, G, k, build, read⟩ := sfm_ex_l I hZF hω h.program ht h.root
+  obtain_dep ⟨v, J, u, h, test⟩ := sfm_sep_test_raw_l I hZF hω hF hr hi hs ht hsi hti
+  obtain_dep ⟨m, G, k, build, read⟩ := sfm_ex_l I hZF hω h.program ht h.root
   refine ⟨m, G, k, h.comp I build, fun X R E f D hE hf hD => ?_⟩
   have body A g (hA : M.mem A X) (hu : Senv_update_d I f t A g) :
       Ssat_d I X R E J v u g ↔ Sr_sep_d I X R E F n r i f D A := by
@@ -76,7 +76,7 @@ theorem sfm_sep_raw_l (hZF : M.Models ZF) {ω n F r i s t b} (hω : M.IsOmega ω
   constructor
   · exact fun ⟨A, g, hA, hu, hh⟩ => ⟨A, hA, (body A g hA hu).mp hh⟩
   · rintro ⟨A, hA, hh⟩
-    obtain ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ht hA
+    obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ht hA
     exact ⟨A, g, hA, hu, (body A g hA hu).mpr hh⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Td_frame_d (v : Fin 15 → M.Domain) : Prop where
   omega : M.IsOmega (v 0)
@@ -48,11 +48,11 @@ theorem td_frame_sat_l {d} (ρ : Env M d) (v : Fin 15 → Term d) :
     Formula.satisfies_isOmega_iff, fseq_space_sat_l I hZF.1, tree_sat_l, td_alphabet_sat_l hZF.1]
   constructor
   · rintro ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,pull,fill⟩
-    exact ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,
+    exact_pack ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,
       (td_pull_bound_sat_l hZF ρ _ inputs left right space source pair triple).mp pull,
       (tr_first_bound_sat_l hZF ρ _ _ _ _ _ _ space).mp fill⟩
   · intro frame
-    exact ⟨frame.omega,frame.pair,frame.triple,frame.inputs,frame.left,frame.right,frame.space,frame.source,
+    exact_pack ⟨frame.omega,frame.pair,frame.triple,frame.inputs,frame.left,frame.right,frame.space,frame.source,
       frame.inverse,frame.alphabet,frame.filled_alphabet,
       (td_pull_bound_sat_l hZF ρ _ frame.inputs frame.left frame.right frame.space frame.source frame.pair frame.triple).mpr frame.pull,
       (tr_first_bound_sat_l hZF ρ _ _ _ _ _ _ frame.space).mpr frame.fill⟩
@@ -63,10 +63,10 @@ theorem td_retraction_frame_l {ω A F₀ R π S U V z one a : M.Domain}
     (separated : Td_separated_d S) (empty : ∀ x, ¬ M.mem x z) (succ : M.SuccessorOf one z) :
     ∃ P Y F₁ F₂ F T W, Td_frame_d hZF (fun i => [ω,A,U,V,P,Y,F₀,F₁,F₂,F,π,S,T,one,W].get i) ∧
       Td_tree_d I ω A W ∧ Td_separated_d W := by
-  obtain ⟨P,Y,F,T,W,pair,triple,space,tree,pull,inverse,fill,_,target,letters,disjoint⟩ :=
+  obtain_dep ⟨P,Y,F,T,W,pair,triple,space,tree,pull,inverse,fill,_,target,letters,disjoint⟩ :=
     td_retraction_tree_l hZF hw inputs retract source alphabet chosen separated empty succ
   obtain ⟨F₁,left⟩ := ZF.fseq_space_exists_l I hZF hw U
   obtain ⟨F₂,right⟩ := ZF.fseq_space_exists_l I hZF hw V
-  exact ⟨P,Y,F₁,F₂,F,T,W,⟨hw,pair,triple,inputs,left,right,space,tree,inverse,alphabet,letters,pull,fill⟩,target,disjoint⟩
+  exact_pack ⟨P,Y,F₁,F₂,F,T,W,⟨hw,pair,triple,inputs,left,right,space,tree,inverse,alphabet,letters,pull,fill⟩,target,disjoint⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -7,9 +7,9 @@ open Logic.Arithmetic.PA.Translation (context_m)
 open Logic.Arithmetic.PA.Translation renaming formula_m → image_m
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.sort_m.num
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.sort_m.num
 variable {𝒩 : Structure.{0,0,0,u} τ}
 
 /-- 数域约化保留所有数参数赋值。 -/

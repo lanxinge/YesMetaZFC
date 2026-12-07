@@ -19,7 +19,7 @@ theorem row_link_embed_l (hZF : M.Models ZF) {α B R D V}
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
   let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   have hφ p q : φ.denote ρ p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-  obtain ⟨G, hGraph, hG'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
+  obtain_dep ⟨G, hGraph, hG'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
   have hG p q : Entry_d M p q G ↔ M.mem p B ∧ q = p := by
     refine (hG' p q).trans ?_
     rw [hφ p q]
@@ -52,19 +52,19 @@ theorem row_link_embed_l (hZF : M.Models ZF) {α B R D V}
     subst y
     constructor
     · rintro ⟨r, hrp, hrq⟩
-      obtain ⟨a, ha, har⟩ := h.restrict r hrp.1
+      obtain_dep ⟨a, ha, har⟩ := h.restrict r hrp.1
       exact ⟨a, ⟨ha, nz ha, h.mono r p a p hrp.1 (h.mem p hp) har (self p hp) hrp.2.2⟩,
         h.mono r q a q hrp.1 (h.mem q hq) har (self q hq) hrq⟩
     · rintro ⟨r, hrp, hrq⟩
       exact ⟨r, ⟨h.mem r hrp.1, nz (h.mem r hrp.1), (h.order r p hrp.1 hp).mpr hrp.2.2⟩,
         (h.order r q hrp.1 hq).mpr hrq⟩
   · intro p hp _
-    obtain ⟨a, ha, hap⟩ := h.restrict p hp
+    obtain_dep ⟨a, ha, hap⟩ := h.restrict p hp
     refine ⟨a, ha, nz ha, fun q y hqy hqa => ?_⟩
     obtain ⟨hq, hy⟩ := (hG q y).mp hqy
     subst y
     obtain ⟨r, hr⟩ := row_splice_exists_l M hZF α q p
-    obtain ⟨hrD, hrp, hrq⟩ := h.splice p a q r hp hap hq hqa hr
+    obtain_dep ⟨hrD, hrp, hrq⟩ := h.splice p a q r hp hap hq hqa hr
     exact ⟨r, ⟨hrD, nz hrD, hrp⟩, hrq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

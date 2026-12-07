@@ -28,9 +28,9 @@ theorem ZF.fc_seed_exists_l (hZF : M.Models ZF) {ω H T D K A Y} (hω : M.IsOmeg
     (hK : M.IsSetFunctionFromTo I K D H) (hA : M.MemberSubset A H) (hY : M.MemberSubset Y H) :
     ∃ N, Fc_seed_d I ω H T K A Y N := by
   obtain ⟨B, hB⟩ := KP.exists_unionOfTwo (modelsKP hZF) A Y
-  obtain ⟨_, _, N, _, _, _, _, _, hn⟩ := fc_hull_chain_l I hZF hω hK
+  obtain_dep ⟨_, _, N, _, _, _, _, _, hn⟩ := fc_hull_chain_l I hZF hω hK
     (fun x hx => ((hB x).mp hx).elim (hA x) (hY x))
-  exact ⟨N, (fun x hx => hn.1 x ((hB x).mpr (Or.inl hx))),
+  exact_pack ⟨N, (fun x hx => hn.1 x ((hB x).mpr (Or.inl hx))),
     (fun x hx => hn.1 x ((hB x).mpr (Or.inr hx))), hn.2.1, hn.2.2.1,
     fun C hAC hYC hc => hn.2.2.2 C (fun x hx => ((hB x).mp hx).elim (hAC x) (hYC x)) hc⟩
 

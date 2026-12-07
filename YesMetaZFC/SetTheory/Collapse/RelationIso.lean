@@ -9,14 +9,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Wc_ext_d (X R : M.Domain) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X →
+noncomputable def Wc_ext_d (X R : M.Domain) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X →
   (∀ z, M.mem z X → (Rd_entry_d z a R ↔ Rd_entry_d z b R)) → a = b
 
 theorem Wc_graph_d.member_l {X R F B a b x y : M.Domain} (h : Wc_graph_d X R F)
     (hf : Fn0_d X B F) (inj : ∀ a b y, Rd_entry_d a y F → Rd_entry_d b y F → a = b)
     (ha : Rd_entry_d a x F) (hb : Rd_entry_d b y F) : Rd_entry_d a b R ↔ M.mem x y := by
   refine ⟨fun hab => ((h.2 b y hb).2.2 x).mpr ⟨a, (hf.bound_l ha).1, hab, ha⟩, fun hxy => ?_⟩
-  obtain ⟨z, _, hzb, hz⟩ := ((h.2 b y hb).2.2 x).mp hxy
+  obtain_dep ⟨z, _, hzb, hz⟩ := ((h.2 b y hb).2.2 x).mp hxy
   exact inj z a x hz ha ▸ hzb
 
 theorem wc_value_injective_l (kp : M.Models KP) (sep : Sep_schema_d M) {X R a b y : M.Domain}
@@ -38,12 +38,12 @@ theorem wc_value_injective_l (kp : M.Models KP) (sep : Sep_schema_d M) {X R a b 
   constructor
   · intro hza
     obtain ⟨v, hv⟩ := wc_value_exists_l kp sep hw hz
-    obtain ⟨w, hw, hwb, hwv⟩ := (wc_value_equation_l kp.1 sep hw g v).mp
+    obtain_dep ⟨w, hw, hwb, hwv⟩ := (wc_value_equation_l kp.1 sep hw g v).mp
       ((wc_value_equation_l kp.1 sep hw h v).mpr ⟨z, hz, hza, hv⟩)
     exact ((sat z).mp (ih z hz hza) w v hw hv hwv).symm ▸ hwb
   · intro hzb
     obtain ⟨v, hv⟩ := wc_value_exists_l kp sep hw hz
-    obtain ⟨w, hw, hwa, hwv⟩ := (wc_value_equation_l kp.1 sep hw h v).mp
+    obtain_dep ⟨w, hw, hwa, hwv⟩ := (wc_value_equation_l kp.1 sep hw h v).mp
       ((wc_value_equation_l kp.1 sep hw g v).mpr ⟨z, hz, hzb, hv⟩)
     exact (sat w).mp (ih w hw hwa) z v hz hwv hv ▸ hwa
 
@@ -51,14 +51,14 @@ theorem wc_iso_l (kp : M.Models KP) (sep : Sep_schema_d M) {X R : M.Domain} (hw 
     ∃ B F, M.TransitiveSet B ∧ Wc_graph_d X R F ∧
       M.IsSetBijectionFromTo (kp_pair_l kp) F X B ∧
       ∀ a b x y, Rd_entry_d a x F → Rd_entry_d b y F → (Rd_entry_d a b R ↔ M.mem x y) := by
-  obtain ⟨B, F, hf, hg, range, ht⟩ := wc_collapse_l kp sep hw
+  obtain_dep ⟨B, F, hf, hg, range, ht⟩ := wc_collapse_l kp sep hw
   have inj a b y (ha : Rd_entry_d a y F) (hb : Rd_entry_d b y F) :=
     wc_value_injective_l kp sep hw he (hf.bound_l ha).1 (hf.bound_l hb).1 ⟨F, hg, ha⟩ ⟨F, hg, hb⟩
-  refine ⟨B, F, ht, hg, ⟨⟨fn0_function_l kp hf, inj⟩,
+  refine_pack ⟨B, F, ht, hg, ⟨⟨fn0_function_l kp hf, inj⟩,
     fun y hy => ((range y).mp hy).imp fun a ha => ⟨(hf.bound_l ha).1, ha⟩⟩, ?_⟩
   intro a b x y ha hb
   refine ⟨fun hab => ((hg.2 b y hb).2.2 x).mpr ⟨a, (hf.bound_l ha).1, hab, ha⟩, fun hxy => ?_⟩
-  obtain ⟨z, _, hzb, hz⟩ := ((hg.2 b y hb).2.2 x).mp hxy
+  obtain_dep ⟨z, _, hzb, hz⟩ := ((hg.2 b y hb).2.2 x).mp hxy
   exact inj z a x hz ha ▸ hzb
 
 end YesMetaZFC.SetTheory

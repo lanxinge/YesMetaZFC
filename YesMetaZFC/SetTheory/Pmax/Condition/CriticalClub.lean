@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 
 section KP
 variable (kp : M.Models KP)
-local notation "I" => kp_pair_l kp
+local_alias "I" => kp_pair_l kp
 
 /-- 用内部首达指标从实际连续共尾列取得闭无界集。 -/
 theorem co_critical_club_kp_l {Ω F : M.Domain}
@@ -37,12 +37,12 @@ theorem co_critical_club_kp_l {Ω F : M.Domain}
   obtain ⟨A,cut⟩ := KP.separation_exists_d kp φ ρ Ω
   have read i : M.mem i A ↔ M.mem i Ω ∧ ∃ v, M.mem v Ω ∧ Rd_entry_d i v F ∧ ¬ M.mem v a :=
     (cut i).trans (and_congr_right fun _ => sat i)
-  obtain ⟨v,vC,av⟩ := (cof.2.2 a).mp aΩ
+  obtain_dep ⟨v,vC,av⟩ := (cof.2.2 a).mp aΩ
   obtain ⟨i,iv⟩ := (range v).mp vC
   have iΩ := (fs.2.2 i).mpr ⟨v,iv⟩
-  obtain ⟨k,hk,first⟩ := oΩ.wellOrder.least A (fun i hi => ((read i).mp hi).1)
+  obtain_dep ⟨k,hk,first⟩ := oΩ.wellOrder.least A (fun i hi => ((read i).mp hi).1)
     ⟨i,(read i).mpr ⟨iΩ,v,seq.value_mem iΩ iv,iv,fun va => KP.mem_irrefl_d kp a ((oΩ.mem aΩ).transitive v va a av)⟩⟩
-  obtain ⟨kΩ,b,_,kb,ba⟩ := (read k).mp hk
+  obtain_dep ⟨kΩ,b,_,kb,ba⟩ := (read k).mp hk
   have ok := oΩ.mem kΩ
   have earlier {j v} (jk : M.mem j k) (jv : Rd_entry_d j v F) : M.mem v a :=
     Classical.byContradiction fun h => by
@@ -60,20 +60,20 @@ theorem co_critical_club_kp_l {Ω F : M.Domain}
   rcases oΩ.wellOrder.linear.compare a aΩ b (seq.value_mem kΩ kb) with eq | ab | hba
   · exact (kp.1.eq_of_same_members a b eq).symm ▸ (range b).mpr ⟨k,kb⟩
   · rcases ok.classify kp.1 with zero | ⟨j,_,succ⟩ | lim
-    · obtain ⟨v,va,vC⟩ := acc.1
+    · obtain_dep ⟨v,va,vC⟩ := acc.1
       obtain ⟨i,iv⟩ := (range v).mp vC
       exact (zero i (low_index iv va)).elim
     · have jΩ := oΩ.transitive k kΩ j succ.predecessor_mem
       obtain ⟨v,jv⟩ := (fs.2.2 j).mp jΩ
-      obtain ⟨w,wa,vw,wC⟩ := acc.2 v (earlier succ.predecessor_mem jv)
+      obtain_dep ⟨w,wa,vw,wC⟩ := acc.2 v (earlier succ.predecessor_mem jv)
       obtain ⟨i,iw⟩ := (range w).mp wC
       rcases (succ i).mp (low_index iw wa) with ij | eq
       · have wv := seq.isIncreasing.2 i ((fs.2.2 i).mpr ⟨w,iw⟩) j jΩ ij w v iw jv
         exact (KP.mem_irrefl_d kp v ((oΩ.mem (seq.value_mem jΩ jv)).transitive w wv v vw)).elim
       · have eq' := kp.1.eq_of_same_members i j eq
         exact (KP.mem_irrefl_d kp v (fs.2.1.2 j w v (eq' ▸ iw) jv ▸ vw)).elim
-    · obtain ⟨g,V,cut,rng,uni⟩ := cont.2 k kΩ b ⟨lim,kb⟩
-      obtain ⟨v,vV,av⟩ := (uni a).mp ab
+    · obtain_dep ⟨g,V,cut,rng,uni⟩ := cont.2 k kΩ b ⟨lim,kb⟩
+      obtain_dep ⟨v,vV,av⟩ := (uni a).mp ab
       obtain ⟨j,jv⟩ := (rng v).mp vV
       obtain ⟨jk,jf⟩ := (cut.2 j v).mp jv
       exact (KP.mem_irrefl_d kp a ((oΩ.mem aΩ).transitive v (earlier jk jf) a av)).elim

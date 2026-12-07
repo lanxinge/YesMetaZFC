@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Henkin.TruthLemma
 import YesMetaZFC.Model.Henkin.Schedule
 import YesMetaZFC.Model.Henkin.Conservativity
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 内在 Henkin 签名上的强完备性
@@ -56,7 +57,7 @@ namespace Construction
 noncomputable section
 
 /-- 从空候选开始完成背景理论。 -/
-def background_result {σ : Signature.{u, v, w}}
+noncomputable def background_result {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (background : Background T) (schedule : Schedule σ) :
@@ -64,7 +65,7 @@ def background_result {σ : Signature.{u, v, w}}
   result (Stage.initial background) schedule
 
 /-- 从目标否定开始完成背景理论。 -/
-def refutation_result {σ : Signature.{u, v, w}}
+noncomputable def refutation_result {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (background : Background T) (schedule : Schedule σ)
@@ -108,7 +109,7 @@ theorem exists_model_of_background {σ : Signature.{u, v, w}}
     (background : Background T) (schedule : Schedule σ) :
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
       Theory.Models M T := by
-  obtain ⟨M, hm, _⟩ := enumerated_background_m background schedule
+  obtain_dep ⟨M, hm, _⟩ := enumerated_background_m background schedule
   exact ⟨M, hm⟩
 
 /-- 不可推导闭句由 seeded 典范模型给出真实反模型。 -/
@@ -239,7 +240,7 @@ theorem enumerated_model_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol] 
     ∃ M : Structure.{u,v,w,max v w} σ, Theory.Models M T ∧
       ∃ E : ∀ s, Nat → M.Carrier s, ∀ s, Function.Surjective (E s) := by
   have cons : Derives.Consistent (liftTheory T) (free := []) [] := fun d => hc (Derives.lowerHenkin d)
-  obtain ⟨M, hm, E, enum⟩ := Henkin.enumerated_background_m ⟨cons, fun h => liftTheory_avoids h⟩ schedule
+  obtain_dep ⟨M, hm, E, enum⟩ := Henkin.enumerated_background_m ⟨cons, fun h => liftTheory_avoids h⟩ schedule
   exact ⟨henkinReduct M, models_henkinReduct hm, E, enum⟩
 
 /-- 公平 Henkin 调度下，原签名理论一致当且仅当它具有典范 universe 中的模型。 -/
@@ -250,7 +251,7 @@ theorem consistent_iff_exists_model
       ∃ M : Structure.{u, v, w, max v w} σ, Theory.Models M T := by
   constructor
   · intro hConsistent
-    obtain ⟨M, hM, _⟩ := enumerated_model_m schedule hConsistent
+    obtain_dep ⟨M, hM, _⟩ := enumerated_model_m schedule hConsistent
     exact ⟨M, hM⟩
   · rintro ⟨M, hModels⟩ hFalse
     have hSatisfiesFalse :=

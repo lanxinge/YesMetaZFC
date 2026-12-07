@@ -20,7 +20,7 @@ structure Row_system_d (I : kpair_convention_l.Interpretation M) (δ F H e : M.D
   links : ∀ α β B R D V, Entry_d M α B F → Entry_d M α R H →
     Entry_d M β D F → Entry_d M β V H → M.MemberSubset α β → Row_link_d I α B R D V
 
-def Row_system_supp_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (k : Bool) (ω F : M.Domain) : Prop :=
+noncomputable def Row_system_supp_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (k : Bool) (ω F : M.Domain) : Prop :=
   ∀ α B, Entry_d M α B F → ∀ p, M.mem p B → Row_supp_d I k ω p
 
 /-- 两张实际阶段图同步截取后仍是完整系统；允许截取到整个原定义域。 -/
@@ -43,7 +43,7 @@ theorem row_system_empty_l (M : SetTheory.Structure.{u}) (hKP : M.Models KP) : �
   obtain ⟨e, he⟩ := KP.exists_empty hKP
   have hs := Structure.IsSequenceOfLength.empty I he
   have noE i s (hh : Entry_d M i s e) : False := hh.elim fun v hv => he v hv.2
-  exact ⟨e, hs, hs, he, fun α B _ hB _ => False.elim (noE α B hB),
+  exact_pack ⟨e, hs, hs, he, fun α B _ hB _ => False.elim (noE α B hB),
     fun α _ B _ _ _ hB _ _ _ _ => False.elim (noE α B hB)⟩
 
 /-- 把带全部早期投影的实际阶段写入序列末端，供名称后继和支撑极限共同使用。 -/
@@ -59,8 +59,8 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
         (∀ p, M.mem p D → Row_supp_d I k ω p) → Row_system_supp_d I k ω F' := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have hμo := KP.successor_isOrdinal hKP h.conditions.1 hμ
-  obtain ⟨F', hFs, hF⟩ := Structure.IsSequenceOfLength.exists_append (value := D) hKP I h.conditions hμo hμ
-  obtain ⟨H', hHs, hH⟩ := Structure.IsSequenceOfLength.exists_append (value := V) hKP I h.relations hμo hμ
+  obtain_dep ⟨F', hFs, hF⟩ := Structure.IsSequenceOfLength.exists_append (value := D) hKP I h.conditions hμo hμ
+  obtain_dep ⟨H', hHs, hH⟩ := Structure.IsSequenceOfLength.exists_append (value := V) hKP I h.relations hμo hμ
   have idx i p (hip : Entry_d M i p F) : M.mem i δ := (h.conditions.2.2 i).mpr ⟨p, hip⟩
   have idxR i p (hip : Entry_d M i p H) : M.mem i δ := (h.relations.2.2 i).mpr ⟨p, hip⟩
   have noF p (hp : Entry_d M δ p F) : False := KP.mem_irrefl_d hKP δ (idx δ p hp)
@@ -81,7 +81,7 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
     · exact hs i P hi p hp
     · subst P
       exact hd p hp
-  refine ⟨F', H', ⟨hFs, hHs, h.empty, stage, ?_⟩, hF, hH, supp⟩
+  refine_pack ⟨F', H', ⟨hFs, hHs, h.empty, stage, ?_⟩, hF, hH, supp⟩
   intro i j p s q t hip his hjq hjt hij
   classical
   by_cases hi : i = δ

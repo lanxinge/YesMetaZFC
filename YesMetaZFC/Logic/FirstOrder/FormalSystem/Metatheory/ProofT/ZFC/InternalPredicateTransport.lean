@@ -15,18 +15,18 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-def predicateTerms (template : FormulaTemplate.Binary) (positive : Bool)
+noncomputable def predicateTerms (template : FormulaTemplate.Binary) (positive : Bool)
     (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (template (liftTwo left) (liftTwo right))
 
-def predicateNames (template : FormulaTemplate.Binary) (positive : Bool) : SetOpenFormula (.set :: .set :: free) :=
+noncomputable def predicateNames (template : FormulaTemplate.Binary) (positive : Bool) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (template (.fvar (.there .here)) (.fvar .here))
 
-def transportFrom (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
+noncomputable def transportFrom (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
     (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   if toNames then predicateTerms template positive left right else predicateNames template positive
 
-def transportTo (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
+noncomputable def transportTo (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
     (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   transportFrom (!toNames) template positive left right
 

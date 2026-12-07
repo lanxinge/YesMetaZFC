@@ -11,14 +11,14 @@ namespace SetTheory
 universe u
 namespace BinaryImageEmbedding
 /-- 像集成员公式中，原二元模式的输出、输入与参数位置。 -/
-def body {parameterCount : Nat} :
+noncomputable def body {parameterCount : Nat} :
     Fin (parameterCount + 2) → Fin (parameterCount + 3) :=
   Fin.cases 1 <| Fin.cases 0 fun parameter =>
     ⟨parameter.val + 3, by omega⟩
 end BinaryImageEmbedding
 namespace Definitional.Project.BinarySchema
 /-- 给定源集参数后，`output` 属于二元模式在源集上的关系像。 -/
-def imageMembership {parameterCount : Nat} (schema : BinarySchema parameterCount) :
+noncomputable def imageMembership {parameterCount : Nat} (schema : BinarySchema parameterCount) :
     UnarySchema (parameterCount + 1) where
   code := closedₛ
     Definitional.Project.Formula.existsMem (.bound 1) <|

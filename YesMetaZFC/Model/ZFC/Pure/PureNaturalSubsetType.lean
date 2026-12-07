@@ -12,11 +12,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def Bounded (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) : Prop :=
+noncomputable def Bounded (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) : Prop :=
   ∃ bound, membership ℳ bound (omega hℳ) ∧ ∀ input, membership ℳ input subset → membership ℳ input bound
 
 theorem bounded_correct (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
@@ -35,11 +35,11 @@ theorem bounded_correct (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
   · rintro ⟨bound,hBound,hUpper⟩
     exact ⟨hSubset,bound,hBound,fun input hInput => ⟨hSubset input hInput,hBound,hUpper input hInput⟩⟩
 
-def guard : Formula S [] [s,s] := Nonlogical.BasicSetTheory.subset_formula (.fvar (.there .here)) Nonlogical.BasicSetTheory.omega_term
+noncomputable def guard : Formula S [] [s,s] := Nonlogical.BasicSetTheory.subset_formula (.fvar (.there .here)) Nonlogical.BasicSetTheory.omega_term
 
-def specification : Formula S [] [s,s] := Nonlogical.BasicSetTheory.natural_subset_type_condition (.fvar (.there .here)) (.fvar .here)
+noncomputable def specification : Formula S [] [s,s] := Nonlogical.BasicSetTheory.natural_subset_type_condition (.fvar (.there .here)) (.fvar .here)
 
-def Spec (hℳ : Theory.Models ℳ theory) (subset output : Carrier ℳ) : Prop :=
+noncomputable def Spec (hℳ : Theory.Models ℳ theory) (subset output : Carrier ℳ) : Prop :=
   membership ℳ output (succ hℳ (omega hℳ)) ∧
     (Bounded hℳ subset → membership ℳ output (omega hℳ) ∧ ∃ function, Iso hℳ (epsilon hℳ subset) subset output function) ∧
       (¬ Bounded hℳ subset → output = omega hℳ)
@@ -66,8 +66,8 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) {subset : Carrie
     have hData := hBounded hB
     exact ⟨hData.1,(isomorphic_correct hℳ hLinear ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) output hData.1)).mpr hData.2⟩
 
-def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
-def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
+noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
+noncomputable def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (subset output : Carrier ℳ) :
     body.satisfies (templateEnv (.cons output (.cons subset .nil))) ↔
@@ -89,9 +89,9 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
     ∃ output, body.satisfies (templateEnv (.cons output (.cons subset .nil))) := by
   classical
   by_cases hBounded : Bounded hℳ subset
-  · obtain ⟨bound,hBound,hUpper⟩ := hBounded
+  · obtain_dep ⟨bound,hBound,hUpper⟩ := hBounded
     have hOrder := PureBoundedNaturalOrder.natural_order hℳ hBound hUpper
-    obtain ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
+    obtain_dep ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
     exact ⟨output,(body_correct hℳ subset output).mpr ⟨hSubset,(succ_spec hℳ (omega hℳ) output).mpr (Or.inl hOutput),
       fun _ => ⟨hOutput,hIso⟩,fun hNo => False.elim (hNo ⟨bound,hBound,hUpper⟩)⟩⟩
   · exact ⟨omega hℳ,(body_correct hℳ subset (omega hℳ)).mpr ⟨hSubset,(succ_spec hℳ (omega hℳ) _).mpr (Or.inr rfl),
@@ -106,8 +106,8 @@ theorem functional (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) :
   have hF := (body_correct hℳ subset first).mp hFirst
   have hS := (body_correct hℳ subset second).mp hSecond
   by_cases hBounded : Bounded hℳ subset
-  · obtain ⟨hFirst,f,hFIso⟩ := hF.2.2.1 hBounded
-    obtain ⟨hSecond,g,hGIso⟩ := hS.2.2.1 hBounded
+  · obtain_dep ⟨hFirst,f,hFIso⟩ := hF.2.2.1 hBounded
+    obtain_dep ⟨hSecond,g,hGIso⟩ := hS.2.2.1 hBounded
     exact natural_type_unique hℳ (epsilon_linear hℳ ((omega_project hℳ).isOrdinal (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ))) hF.1)
       (PureBoundedNaturalOrder.least_on_subset hℳ hF.1) hFirst hSecond hFIso hGIso
   · exact (hF.2.2.2 hBounded).trans (hS.2.2.2 hBounded).symm

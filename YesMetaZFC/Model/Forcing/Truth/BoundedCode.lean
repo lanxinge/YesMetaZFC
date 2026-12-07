@@ -5,41 +5,41 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 
-def fb_param_l {n} (i : Fin n) : Fin (n+6) := ⟨i.val + 6,by omega⟩
+noncomputable def fb_param_l {n} (i : Fin n) : Fin (n+6) := ⟨i.val + 6,by omega⟩
 
-def fb_quant_l {n} : Fin (n+7) → Fin (n+7) :=
+noncomputable def fb_quant_l {n} : Fin (n+7) → Fin (n+7) :=
   Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (Fin.cases 4 (Fin.cases 5 (Fin.cases 6
     (Fin.cases 0 (fun i => ⟨i.val + 7,by omega⟩)))))))
 
-def fb_neg_m {n} (C : Formula 1 (n+6)) : Formula 1 (n+6) :=
+noncomputable def fb_neg_m {n} (C : Formula 1 (n+6)) : Formula 1 (n+6) :=
   Formula.forallMem (.bound 3)
     (.imp (.neg (Formula.extensionalEq .newest (.bound 2)))
       (.imp (rd_entry0_m .newest (.bound 1) (.bound 3))
         (.neg (C.rename (BoundEmbedding.unaryUnderOne (parameterCount := n + 5))))))
 derive_free_closed fb_neg_m
 
-def fb_all_m {n} (C : Formula 1 (n+7)) : Formula 1 (n+6) :=
+noncomputable def fb_all_m {n} (C : Formula 1 (n+7)) : Formula 1 (n+6) :=
   Formula.forallMem (.bound 5) (C.rename fb_quant_l)
 derive_free_closed fb_all_m
 
-def fb_imp_m {n} (C D : Formula 1 (n+6)) : Formula 1 (n+6) :=
+noncomputable def fb_imp_m {n} (C D : Formula 1 (n+6)) : Formula 1 (n+6) :=
   fb_neg_m (.conj C (fb_neg_m D))
 
 @[simp] theorem fb_imp_m_freeClosed {n} (C D : Formula 1 (n+6)) (c : C.FreeClosed) (d : D.FreeClosed) :
     (fb_imp_m C D).FreeClosed := fb_neg_m_freeClosed _ ⟨c,fb_neg_m_freeClosed _ d⟩
 
-def fb_atom_mem_m {n} (s t : Term n) : Formula 1 (n+6) :=
+noncomputable def fb_atom_mem_m {n} (s t : Term n) : Formula 1 (n+6) :=
   fb_mem_m (.bound 3) (.bound 2) (.bound 1) (.bound 5) (.bound 4) .newest
     (s.rename fb_param_l) (t.rename fb_param_l)
 derive_free_closed fb_atom_mem_m
 
-def fb_atom_eq_m {n} (s t : Term n) : Formula 1 (n+6) :=
+noncomputable def fb_atom_eq_m {n} (s t : Term n) : Formula 1 (n+6) :=
   .conj (.mem .newest (.bound 3)) (fb_rel_m (.bound 4) .newest
     (s.rename fb_param_l) (t.rename fb_param_l))
 derive_free_closed fb_atom_eq_m
 
 /-- 量词在名称支撑上运行。比较表固定后，编译器本身只产生 Δ₀ 公式。 -/
-def fb_code_m : {n : Nat} → Formula 1 n → Formula 1 (n+6)
+noncomputable def fb_code_m : {n : Nat} → Formula 1 n → Formula 1 (n+6)
   | _, .falsum => .falsum
   | _, .truth => .truth
   | _, .mem s t => fb_atom_mem_m s t
@@ -99,11 +99,11 @@ theorem fb_code_delta_l {n} (C : Formula 1 n) : (fb_code_m C).IsDelta0 := by
 
 variable {M : Structure.{u}}
 
-def fb_env_l {n} (ρ : Env M n) (B R z S F p : M.Domain) : Env M (n+6) :=
+noncomputable def fb_env_l {n} (ρ : Env M n) (B R z S F p : M.Domain) : Env M (n+6) :=
   fenv_l ((ρ.push S).push F) B R z p
 
 variable (M) in
-def Fb_code_d {n} (B R z S F : M.Domain) (C : Formula 1 (n+6)) (ρ : Env M n) (p : M.Domain) : Prop :=
+noncomputable def Fb_code_d {n} (B R z S F : M.Domain) (C : Formula 1 (n+6)) (ρ : Env M n) (p : M.Domain) : Prop :=
   Formula.satisfies (fb_env_l ρ B R z S F p) C
 
 theorem fb_env_term_l {n} (ρ : Env M n) (B R z S F p : M.Domain) :
@@ -141,7 +141,7 @@ theorem fb_code_eq_l (e : Extensional M) {B R z S F p : M.Domain} {n} (ρ : Env 
     fb_rel_sat_l M e,Definitional.Term.eval_rename,fb_env_term_l]
   rfl
 
-def fb_at_m {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) : Formula 1 m :=
+noncomputable def fb_at_m {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) : Formula 1 m :=
   (fb_code_m C).bind (Fin.cases p (Fin.cases z (Fin.cases R (Fin.cases B (Fin.cases F (Fin.cases S e))))))
 
 theorem fb_at_delta_l {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) :

@@ -32,23 +32,12 @@ theorem sp_mem_sat_l {M : Structure} {s d} (ρ : Env M d) (a b : Term d) :
       M.mem (a.eval ρ) (b.eval ρ) :=
   Iff.rfl
 
-/-- 一份读法记录各个叶子的解释以及它们在量词下使用的赋值。 -/
-inductive Sp_read {M : Structure} {s : Nat} : {d : Nat} → Env M d → Formula s d → Prop → Prop where
-  | leaf {ρ φ P} : (Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P) → Sp_read ρ φ P
-  | neg {ρ φ P} : Sp_read ρ φ P → Sp_read ρ (.neg φ) (¬ P)
-  | conj {ρ φ ψ P Q} : Sp_read ρ φ P → Sp_read ρ ψ Q → Sp_read ρ (.conj φ ψ) (P ∧ Q)
-  | disj {ρ φ ψ P Q} : Sp_read ρ φ P → Sp_read ρ ψ Q → Sp_read ρ (.disj φ ψ) (P ∨ Q)
-  | imp {ρ φ ψ P Q} : Sp_read ρ φ P → Sp_read ρ ψ Q → Sp_read ρ (.imp φ ψ) (P → Q)
-  | iff {ρ φ ψ P Q} : Sp_read ρ φ P → Sp_read ρ ψ Q → Sp_read ρ (.iff φ ψ) (P ↔ Q)
-  | all {d} {ρ : Env M d} {φ} {P : M.Domain → Prop} :
-      (∀ x, Sp_read (ρ.push x) φ (P x)) → Sp_read ρ (.forallE φ) (∀ x, P x)
-  | ex {d} {ρ : Env M d} {φ} {P : M.Domain → Prop} :
-      (∀ x, Sp_read (ρ.push x) φ (P x)) → Sp_read ρ (.existsE φ) (∃ x, P x)
-
-/-- 公式族的布尔参数在元语言中分支；两边共用同一次选择。 -/
-theorem sp_if_l {M : Structure} {s d} {ρ : Env M d} (b : Bool) {φ ψ : Formula s d} {P Q}
-    (h : Sp_read ρ φ P) (k : Sp_read ρ ψ Q) :
-    Sp_read ρ (if b then φ else ψ) (if b then P else Q) := by
+/-- 直接等价组合子与块级量词同余，避免构造带冗余语法指标的 `Sp_read` 证明树。 -/
+theorem sp_if_sat_l {M : Structure} {s d} {ρ : Env M d} (b : Bool) {φ ψ : Formula s d} {P Q}
+    (h : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P)
+    (k : Definitional.Semantics.satisfies Semantics.interpretation ρ ψ ↔ Q) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (if b then φ else ψ) ↔
+      (if b then P else Q) := by
   cases b <;> assumption
 
 theorem sp_if_eval_l {M : Structure} {d} {ρ : Env M d} (b : Bool) {t u : Term d} {x y}
@@ -64,18 +53,182 @@ theorem sp_if_eval_l {M : Structure} {d} {ρ : Env M d} (b : Bool) {t u : Term d
     (if p then t else u).freeSupport = (if p then t.freeSupport else u.freeSupport) := by
   split <;> rfl
 
-/-- 在任意结构、任意赋值下，对象公式成立当且仅当所生成的模型命题成立。 -/
-theorem sp_sound_l {M : Structure} {s d} {ρ : Env M d} {φ : Formula s d} {P}
-    (r : Sp_read ρ φ P) : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P := by
-  induction r with
-  | leaf h => exact h
-  | neg _ h => exact not_congr h
-  | conj _ _ h k => exact and_congr h k
-  | disj _ _ h k => exact or_congr h k
-  | imp _ _ h k => exact imp_congr h k
-  | iff _ _ h k => exact ⟨fun e => h.symm.trans (e.trans k), fun e => h.trans (e.trans k.symm)⟩
-  | all _ h => exact forall_congr' h
-  | ex _ h => exact exists_congr h
+theorem sp_eval_weaken_eq {M : Structure} {d} {ρ : Env M d} (x : M.Domain)
+    {t : Term d} {v : M.Domain} (h : t.eval ρ = v) :
+    t.weaken.eval (ρ.push x) = v :=
+  (Definitional.Term.eval_weaken ρ x t).trans h
+
+theorem sp_evalEnv_weaken_eq {M : Structure} {c d} {ρ : Env M d} (x : M.Domain)
+    {tv : Definitional.TermVector c d} {v : Env M c} (h : tv.evalEnv ρ = v) :
+    tv.weaken.evalEnv (ρ.push x) = v :=
+  (Definitional.TermVector.evalEnv_weaken tv ρ x).trans h
+
+theorem sp_neg_sat_l {M : Structure} {s d} {ρ : Env M d} {φ : Formula s d} {P : Prop}
+    (h : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.neg φ) ↔ ¬ P :=
+  not_congr h
+
+theorem sp_conj_sat_l {M : Structure} {s d} {ρ : Env M d} {φ ψ : Formula s d} {P Q : Prop}
+    (h : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P)
+    (k : Definitional.Semantics.satisfies Semantics.interpretation ρ ψ ↔ Q) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.conj φ ψ) ↔ (P ∧ Q) :=
+  and_congr h k
+
+theorem sp_disj_sat_l {M : Structure} {s d} {ρ : Env M d} {φ ψ : Formula s d} {P Q : Prop}
+    (h : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P)
+    (k : Definitional.Semantics.satisfies Semantics.interpretation ρ ψ ↔ Q) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.disj φ ψ) ↔ (P ∨ Q) :=
+  or_congr h k
+
+theorem sp_imp_sat_l {M : Structure} {s d} {ρ : Env M d} {φ ψ : Formula s d} {P Q : Prop}
+    (h : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P)
+    (k : Definitional.Semantics.satisfies Semantics.interpretation ρ ψ ↔ Q) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.imp φ ψ) ↔ (P → Q) :=
+  imp_congr h k
+
+theorem sp_iff_sat_l {M : Structure} {s d} {ρ : Env M d} {φ ψ : Formula s d} {P Q : Prop}
+    (h : Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ P)
+    (k : Definitional.Semantics.satisfies Semantics.interpretation ρ ψ ↔ Q) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.iff φ ψ) ↔ (P ↔ Q) :=
+  iff_congr h k
+
+theorem sp_forallMem_sat_l {M : Structure} {d} {ρ : Env M d}
+    {a : Term d} {b : M.Domain} {φ : Formula 1 (d + 1)} {Q : M.Domain → Prop}
+    (ha : a.eval ρ = b)
+    (h : ∀ x, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push x) φ ↔ Q x) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (Formula.forallMem a φ) ↔
+      ∀ x, M.mem x b → Q x := by
+  rw [← ha]
+  exact (Formula.satisfies_forallMem_iff ρ a φ).trans
+    (forall_congr' fun x => imp_congr_right fun _ => h x)
+
+theorem sp_existsMem_sat_l {M : Structure} {d} {ρ : Env M d}
+    {a : Term d} {b : M.Domain} {φ : Formula 1 (d + 1)} {Q : M.Domain → Prop}
+    (ha : a.eval ρ = b)
+    (h : ∀ x, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push x) φ ↔ Q x) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (Formula.existsMem a φ) ↔
+      ∃ x, M.mem x b ∧ Q x := by
+  rw [← ha]
+  exact (Formula.satisfies_existsMem_iff ρ a φ).trans
+    (exists_congr fun x => and_congr_right fun _ => h x)
+
+theorem sp_all1 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1)} {Q : M.Domain → Prop}
+    (h : ∀ x1, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push x1) φ ↔ Q x1) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.forallE φ) ↔ ∀ x1, Q x1 :=
+  forall_congr' h
+
+theorem sp_all2 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1)} {Q : M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2, Definitional.Semantics.satisfies Semantics.interpretation ((ρ.push x1).push x2) φ ↔
+      Q x1 x2) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.forallE (.forallE φ)) ↔
+      ∀ x1 x2, Q x1 x2 :=
+  forall_congr' fun x1 => forall_congr' (h x1)
+
+theorem sp_all3 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1)} {Q : M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3, Definitional.Semantics.satisfies Semantics.interpretation (((ρ.push x1).push x2).push x3) φ ↔
+      Q x1 x2 x3) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.forallE (.forallE (.forallE φ))) ↔
+      ∀ x1 x2 x3, Q x1 x2 x3 :=
+  forall_congr' fun x1 => forall_congr' fun x2 => forall_congr' (h x1 x2)
+
+theorem sp_all4 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1 + 1)} {Q : M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3 x4,
+      Definitional.Semantics.satisfies Semantics.interpretation ((((ρ.push x1).push x2).push x3).push x4) φ ↔
+        Q x1 x2 x3 x4) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ
+        (.forallE (.forallE (.forallE (.forallE φ)))) ↔
+      ∀ x1 x2 x3 x4, Q x1 x2 x3 x4 :=
+  forall_congr' fun x1 => forall_congr' fun x2 => forall_congr' fun x3 => forall_congr' (h x1 x2 x3)
+
+theorem sp_all6 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1 + 1 + 1 + 1)}
+    {Q : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3 x4 x5 x6,
+      Definitional.Semantics.satisfies Semantics.interpretation
+          ((((((ρ.push x1).push x2).push x3).push x4).push x5).push x6) φ ↔
+        Q x1 x2 x3 x4 x5 x6) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ
+        (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE φ)))))) ↔
+      ∀ x1 x2 x3 x4 x5 x6, Q x1 x2 x3 x4 x5 x6 :=
+  forall_congr' fun x1 => forall_congr' fun x2 => forall_congr' fun x3 =>
+    forall_congr' fun x4 => forall_congr' fun x5 => forall_congr' (h x1 x2 x3 x4 x5)
+
+theorem sp_all8 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)}
+    {Q : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3 x4 x5 x6 x7 x8,
+      Definitional.Semantics.satisfies Semantics.interpretation
+          ((((((((ρ.push x1).push x2).push x3).push x4).push x5).push x6).push x7).push x8) φ ↔
+        Q x1 x2 x3 x4 x5 x6 x7 x8) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ
+        (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE φ)))))))) ↔
+      ∀ x1 x2 x3 x4 x5 x6 x7 x8, Q x1 x2 x3 x4 x5 x6 x7 x8 :=
+  forall_congr' fun x1 => forall_congr' fun x2 => forall_congr' fun x3 =>
+    forall_congr' fun x4 => forall_congr' fun x5 => forall_congr' fun x6 =>
+      forall_congr' fun x7 => forall_congr' (h x1 x2 x3 x4 x5 x6 x7)
+
+theorem sp_ex1 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1)} {Q : M.Domain → Prop}
+    (h : ∀ x1, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push x1) φ ↔ Q x1) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.existsE φ) ↔ ∃ x1, Q x1 :=
+  exists_congr h
+
+theorem sp_ex2 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1)} {Q : M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2, Definitional.Semantics.satisfies Semantics.interpretation ((ρ.push x1).push x2) φ ↔
+      Q x1 x2) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.existsE (.existsE φ)) ↔
+      ∃ x1 x2, Q x1 x2 :=
+  exists_congr fun x1 => exists_congr (h x1)
+
+theorem sp_ex3 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1)} {Q : M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3, Definitional.Semantics.satisfies Semantics.interpretation (((ρ.push x1).push x2).push x3) φ ↔
+      Q x1 x2 x3) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (.existsE (.existsE (.existsE φ))) ↔
+      ∃ x1 x2 x3, Q x1 x2 x3 :=
+  exists_congr fun x1 => exists_congr fun x2 => exists_congr (h x1 x2)
+
+theorem sp_ex4 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1 + 1)} {Q : M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3 x4,
+      Definitional.Semantics.satisfies Semantics.interpretation ((((ρ.push x1).push x2).push x3).push x4) φ ↔
+        Q x1 x2 x3 x4) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ
+        (.existsE (.existsE (.existsE (.existsE φ)))) ↔
+      ∃ x1 x2 x3 x4, Q x1 x2 x3 x4 :=
+  exists_congr fun x1 => exists_congr fun x2 => exists_congr fun x3 => exists_congr (h x1 x2 x3)
+
+theorem sp_ex6 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1 + 1 + 1 + 1)}
+    {Q : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3 x4 x5 x6,
+      Definitional.Semantics.satisfies Semantics.interpretation
+          ((((((ρ.push x1).push x2).push x3).push x4).push x5).push x6) φ ↔
+        Q x1 x2 x3 x4 x5 x6) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ
+        (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE φ)))))) ↔
+      ∃ x1 x2 x3 x4 x5 x6, Q x1 x2 x3 x4 x5 x6 :=
+  exists_congr fun x1 => exists_congr fun x2 => exists_congr fun x3 =>
+    exists_congr fun x4 => exists_congr fun x5 => exists_congr (h x1 x2 x3 x4 x5)
+
+theorem sp_ex8 {M : Structure} {s d} {ρ : Env M d}
+    {φ : Formula s (d + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)}
+    {Q : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (h : ∀ x1 x2 x3 x4 x5 x6 x7 x8,
+      Definitional.Semantics.satisfies Semantics.interpretation
+          ((((((((ρ.push x1).push x2).push x3).push x4).push x5).push x6).push x7).push x8) φ ↔
+        Q x1 x2 x3 x4 x5 x6 x7 x8) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ
+        (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE φ)))))))) ↔
+      ∃ x1 x2 x3 x4 x5 x6 x7 x8, Q x1 x2 x3 x4 x5 x6 x7 x8 :=
+  exists_congr fun x1 => exists_congr fun x2 => exists_congr fun x3 =>
+    exists_congr fun x4 => exists_congr fun x5 => exists_congr fun x6 =>
+      exists_congr fun x7 => exists_congr (h x1 x2 x3 x4 x5 x6 x7)
 
 /-- 按给定有限枚举取析取，证据记录实际命中的成员。 -/
 def sp_any_m {α : Type _} {s d} (L : List α) (f : α → Formula s d) : Formula s d :=
@@ -87,14 +240,14 @@ def sp_any_m {α : Type _} {s d} (L : List α) (f : α → Formula s d) : Formul
   | nil => trivial
   | cons k L ih => exact ⟨h k, ih⟩
 
-theorem sp_any_l {α : Type _} {M : Structure} {s d} {ρ : Env M d} (L : List α)
-    {f : α → Formula s d} {P : α → Prop} (h : ∀ i, Sp_read ρ (f i) (P i)) :
-    Sp_read ρ (sp_any_m L f) (∃ i ∈ L, P i) := by
-  apply Sp_read.leaf
+theorem sp_any_sat_l {α : Type _} {M : Structure} {s d} {ρ : Env M d} (L : List α)
+    {f : α → Formula s d} {P : α → Prop}
+    (h : ∀ i, Definitional.Semantics.satisfies Semantics.interpretation ρ (f i) ↔ P i) :
+    Definitional.Semantics.satisfies Semantics.interpretation ρ (sp_any_m L f) ↔ (∃ i ∈ L, P i) := by
   induction L with
   | nil => exact ⟨False.elim, fun ⟨_, e, _⟩ => nomatch e⟩
   | cons i L ih =>
-    refine (or_congr (sp_sound_l (h i)) ih).trans ?_
+    refine (or_congr (h i) ih).trans ?_
     constructor
     · rintro (p | ⟨j, hj, p⟩)
       · exact ⟨i, .head _, p⟩

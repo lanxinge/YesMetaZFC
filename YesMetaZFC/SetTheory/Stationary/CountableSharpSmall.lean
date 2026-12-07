@@ -6,8 +6,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (zC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l zC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l zC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原全乘积的顶条件真值等价于实际泛型中同一短层公式的真值。
     比较只读指定参数的检查名和对称实数并的值。 -/
@@ -22,11 +22,11 @@ theorem cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} (hw
       Cr_sharp_d (preserves_zf_l (product.order_l Z₀) Z₀ gen) (k ω) A (k δ) (k r) := by
   let O := product.order_l Z₀
   let z := preserves_zf_l O Z₀ gen
-  obtain ⟨o,empty,_⟩ := hw.1.1
-  obtain ⟨ho,top⟩ := product.empty_top_l Z₀ hw empty
-  obtain ⟨p,hp⟩ := gen.inhabited
+  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  obtain_dep ⟨ho,top⟩ := product.empty_top_l Z₀ hw empty
+  obtain_dep ⟨p,hp⟩ := gen.inhabited
   have go := gen.upward p o hp ho (top p (gen.proper p hp).1)
-  obtain ⟨i,check,_,_⟩ := check_map_l O Z₀ gen go
+  obtain_dep ⟨i,check,_,_⟩ := check_map_l O Z₀ gen go
   have eq : i = k := funext fun a => (gval_check_map_l O Z₀ gen go i check a (k a)).mp (kg a)
   subst i
   have read {s t u} (cs : Check_d M o ω s) (ct : Check_d M o δ t) (cu : Check_d M o r u) :
@@ -49,10 +49,10 @@ theorem cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} (hw
     subst e
     exact (read cs ct cu).mp h
   · intro h
-    obtain ⟨s,cs,_,_⟩ := zf_check_l M Z₀ ho ω
-    obtain ⟨t,ct,_,_⟩ := zf_check_l M Z₀ ho δ
-    obtain ⟨u,cu,_,_⟩ := zf_check_l M Z₀ ho r
-    exact ⟨o,s,t,u,empty,cs,ct,cu,(read cs ct cu).mpr h⟩
+    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z₀ ho ω
+    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z₀ ho δ
+    obtain_dep ⟨u,cu,_,_⟩ := zf_check_l M Z₀ ho r
+    exact_pack ⟨o,s,t,u,empty,cs,ct,cu,(read cs ct cu).mpr h⟩
 
 variable (zC : M.Models ZFC)
 
@@ -79,9 +79,9 @@ theorem cr_top_height_l {ω η P R W σ ρ κ δ₀ δ₁ : M.Domain}
   let E := extension_l M Z P R P G
   let z := preserves_zf_l (product.order_l Z) Z gen
   have oκ := image_ordinal_l k ki kf Z.1 (internal_foundation_l (product.order_l Z) Z gen) meas.1.1
-  obtain ⟨h₀,a₀,r₀,b₀⟩ := levels δ₀ (Or.inl rfl)
-  obtain ⟨h₁,a₁,r₁,b₁⟩ := levels δ₁ (Or.inr rfl)
-  obtain ⟨D,_,family⟩ := cr_symmetric_sharp_family_l zC name hw std heights product gen k ki kf kg hρκ
+  obtain_dep ⟨h₀,a₀,r₀,b₀⟩ := levels δ₀ (Or.inl rfl)
+  obtain_dep ⟨h₁,a₁,r₁,b₁⟩ := levels δ₁ (Or.inr rfl)
+  obtain_dep ⟨D,_,family⟩ := cr_symmetric_sharp_family_l zC name hw std heights product gen k ki kf kg hρκ
     bound meas value (oκ.transitive _ h₀ _ b₀) small
   have atHeight {δ} (h : E.mem (k δ) (k κ)) (a : E.mem (k ω) (k δ))
       (r : E.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) (k δ)) (b : E.mem μ (k δ)) :
@@ -92,8 +92,8 @@ theorem cr_top_height_l {ω η P R W σ ρ κ δ₀ δ₁ : M.Domain}
 
 section
 variable (ZM : M.Models ZF) (ZN : N.Models ZF)
-local notation "IM" => kp_pair_l (ZF.modelsKP ZM)
-local notation "IN" => kp_pair_l (ZF.modelsKP ZN)
+local_alias "IM" => kp_pair_l (ZF.modelsKP ZM)
+local_alias "IN" => kp_pair_l (ZF.modelsKP ZN)
 
 /-- 共同全扩张识别对称实数并，顶条件的比较直接传递同一短层公式。 -/
 theorem cr_top_agree_l
@@ -120,8 +120,8 @@ theorem cr_top_agree_l
   let X := extension_l M ZM B T B G
   let zX := preserves_zf_l (p.order_l ZM) ZM g
   let zY := preserves_zf_l (p'.order_l ZN) ZN g'
-  obtain ⟨A,av,rp⟩ := n.value_l ZM hw heights p g
-  obtain ⟨A',av',rp'⟩ := n'.value_l ZN hw' heights' p' g'
+  obtain_dep ⟨A,av,rp⟩ := n.value_l ZM hw heights p g
+  obtain_dep ⟨A',av',rp'⟩ := n'.value_l ZN hw' heights' p' g'
   have sameA : f A = A' := zY.1.eq_of_same_members _ _ fun y =>
     (full A y).trans ((exists_congr fun x => and_congr_left fun _ => rp x).trans
       ((real y).symm.trans (rp' y).symm))

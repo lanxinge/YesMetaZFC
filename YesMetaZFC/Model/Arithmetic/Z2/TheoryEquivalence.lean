@@ -5,7 +5,7 @@ import YesMetaZFC.Model.Henkin.OpenCompleteness
 namespace YesMetaZFC.Model.Arithmetic.Z2
 open Logic FirstOrder
 set_option autoImplicit false
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
 theorem derives_iff_models_m {U V : Theory τ} (eq : ∀ L : Structure.{0,0,0,0} τ, Theory.Models L U ↔ Theory.Models L V)
     {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ} : Derives U Γ φ ↔ Derives V Γ φ := by

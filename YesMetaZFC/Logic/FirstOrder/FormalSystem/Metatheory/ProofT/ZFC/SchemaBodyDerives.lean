@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 theorem positive (depth : Nat) (input : Tree) (h : SchemaBody.check depth input = true) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
-  obtain ⟨rows, hRoot, hRows⟩ := check_accept depth input h
+  obtain_dep ⟨rows, hRoot, hRows⟩ := check_accept depth input h
   have hGraph := ObjectHorn.positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate

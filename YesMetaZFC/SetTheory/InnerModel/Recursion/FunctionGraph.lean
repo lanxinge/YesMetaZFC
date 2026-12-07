@@ -17,7 +17,7 @@ theorem s1_function_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) 
   have entry x y : Rd_entry_d x y F ↔ M.mem x X ∧ φ.schema.denote ρ x y := by
     constructor
     · rintro ⟨p, hp, hpF⟩
-      obtain ⟨a, ha, b, hφ, hpair⟩ := (hf p).mp hpF
+      obtain_dep ⟨a, ha, b, hφ, hpair⟩ := (hf p).mp hpF
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hpair hp
       exact ⟨ha, hφ⟩
     · rintro ⟨hx, hφ⟩
@@ -25,7 +25,7 @@ theorem s1_function_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) 
       exact ⟨p, hp, (hf p).mpr ⟨x, hx, y, hφ, hp⟩⟩
   refine ⟨F, ⟨?_, ?_, fun x hx y _ z _ hy hz => hu x hx y z ((entry x y).mp hy).2 ((entry x z).mp hz).2⟩, entry⟩
   · intro p hp
-    obtain ⟨x, hx, y, hy, hp⟩ := (hf p).mp hp
+    obtain_dep ⟨x, hx, y, hy, hp⟩ := (hf p).mp hp
     exact ⟨x, hx, y, hb x hx y hy, hp⟩
   · intro x hx
     obtain ⟨y, hy⟩ := ht x hx

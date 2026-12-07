@@ -30,7 +30,7 @@ set_predicate Ol_counterexample_d / ol_counterexample_m (ω T a) in M :=
     entry_sat_l(r, p, R) ∧ entry_sat_l(r, q, R) ∧ ol_force_rank_sat_l(B, R, z, p, ω, α, T) ∧
     ol_force_failure_sat_l(B, R, z, q, ω, α, a)⟫
 
-def Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
+noncomputable def Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
   ∃ (B R z : M.Domain) (O : Cond_order_d M B R z) (G : M.Domain → Prop)
     (g : Generic_d M B R z G) (b : M.Domain) (_gb : G b)
     (j : M.Domain → (extension_l M Z B R z G).Domain),
@@ -40,15 +40,15 @@ def Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
 
 theorem ol_counterexample_of_generic_l (Z : M.Models ZF) {ω T a : M.Domain}
     (bad : Ol_bad_generic_d Z ω T a) : Ol_counterexample_d ω T a := by
-  obtain ⟨B,R,z,O,G,g,b,gb,j,c,α,o,hT,ha⟩ := bad
+  obtain_dep ⟨B,R,z,O,G,g,b,gb,j,c,α,o,hT,ha⟩ := bad
   let E := preserves_zf_l O Z g
   let I := kp_pair_l (ZF.modelsKP E)
-  obtain ⟨p,gp,fp⟩ := (ol_force_truth_l O Z g gb j c ol_rank_body_m ol_rank_body_closed_l ω α T).mpr
+  obtain_dep ⟨p,gp,fp⟩ := (ol_force_truth_l O Z g gb j c ol_rank_body_m ol_rank_body_closed_l ω α T).mpr
     ((ol_rank_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mpr hT)
-  obtain ⟨q,gq,fq⟩ := (ol_force_truth_l O Z g gb j c (.neg ol_sentence_body_m) ol_failure_body_closed_l ω α a).mpr
+  obtain_dep ⟨q,gq,fq⟩ := (ol_force_truth_l O Z g gb j c (.neg ol_sentence_body_m) ol_failure_body_closed_l ω α a).mpr
     ((Formula.satisfies_neg_iff _ _).mpr (fun h => ha ((ol_sentence_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mp h)))
-  obtain ⟨r,gr,rp,rq⟩ := g.directed p q gp gq
-  exact ⟨B,R,z,p,q,r,α,O,o,(g.proper r gr).1,(g.proper r gr).2,
+  obtain_dep ⟨r,gr,rp,rq⟩ := g.directed p q gp gq
+  exact_pack ⟨B,R,z,p,q,r,α,O,o,(g.proper r gr).1,(g.proper r gr).2,
     (g.proper p gp).1,(g.proper q gq).1,rp,rq,fp,fq⟩
 
 theorem ol_counterexample_read_l (Z : M.Models ZF) {ω T a α B R z : M.Domain}

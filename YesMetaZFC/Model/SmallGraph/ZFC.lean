@@ -19,13 +19,13 @@ open Logic.FirstOrder.FormalSystem.ProofT.ZFC
 universe u
 
 /-- 小图商上的实际纯一阶结构；没有代表元选择或不可计算数据字段。 -/
-def sg_model : Logic.FirstOrder.Structure.{0, 0, 0, u+1} ℒ where
+noncomputable def sg_model : Logic.FirstOrder.Structure.{0, 0, 0, u+1} ℒ where
   Carrier _ := SG_set.{u}
   nonempty _ := ⟨SG_set.empty⟩
   funcInterp f := nomatch f
   relInterp | .membership, .cons x (.cons y .nil) => x ∈ y
 
-abbrev sg_structure : SetTheory.Structure.{u+1} := FirstOrderSemantics.reduct sg_model
+noncomputable abbrev sg_structure : SetTheory.Structure.{u+1} := FirstOrderSemantics.reduct sg_model
 
 attribute [local implicit_reducible] sg_model FirstOrderSemantics.reduct
 attribute [local simp] sg_structure FirstOrderSemantics.reduct sg_model

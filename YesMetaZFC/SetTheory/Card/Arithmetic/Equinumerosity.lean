@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.TaggedUnionConstruction
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 基数算术使用的等势构造
 本层收集运算代表元之间的通用双射。第一组接口处理两个不交并上的分片映射；证明生成
@@ -17,11 +18,11 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 在两个不交分量上分别使用给定函数图的值关系。 -/
-def disjointUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable def disjointUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
   code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2))) (.conj (.mem (.bound 1) (.bound 5))
       (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 3)))
 /-- 分别映射两个坐标的笛卡尔积值关系。 -/
-def cartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def cartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 5) (.bound 3) (.bound 2)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 6)) <|
@@ -30,32 +31,32 @@ def cartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
 把序数笛卡尔积中的 `(left, right)` 映到序数乘法的第 `right` 块中偏移 `left`
 的位置。
 -/
-def ordinalMultiplicationValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def ordinalMultiplicationValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <|
     .conj (Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 5) (.bound 1)) (Formula.isOrdinalAddition 𝒞 (.bound 3) (.bound 0) (.bound 2))
 /--
 把后继中新加入的点送到零，把自然数整体后移一位，其余元素保持不变。
 -/
-def successorAbsorptionValue : BinarySchema 3 where
+noncomputable def successorAbsorptionValue : BinarySchema 3 where
   code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 0) (.bound 4))) <|
     .disj (.conj (.mem (.bound 1) (.bound 3)) (Formula.isSuccessor (.bound 0) (.bound 1))) <|
       .conj (.neg <| Formula.extensionalEq (.bound 1) (.bound 2)) <|
         .conj (.neg <| .mem (.bound 1) (.bound 3)) (Formula.extensionalEq (.bound 0) (.bound 1))
 /-- 交换坐标后分别应用给定双射的笛卡尔积值关系。 -/
-def swappedCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def swappedCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 5) (.bound 3) (.bound 2)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 6)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 7)) (𝒞.code (.bound 4) (.bound 1) (.bound 0))
 /-- 把 `((a, b), c)` 重括号为 `(a, (b, c))`。 -/
-def associateCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 0 where
+noncomputable def associateCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 0 where
   code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 1) (.bound 4) (.bound 3)) <|
     .conj (𝒞.code (.bound 6) (.bound 1) (.bound 2)) <|
     .conj (𝒞.code (.bound 0) (.bound 3) (.bound 2)) (𝒞.code (.bound 5) (.bound 4) (.bound 0))
 /-- 把左结合的二元标签编码重括号为右结合编码。 -/
-def associateTaggedUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def associateTaggedUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .disj (.existsE <| .existsE <|
       .conj (𝒞.code (.bound 3) (.bound 4) (.bound 1)) <|
       .conj (𝒞.code (.bound 1) (.bound 4) (.bound 0)) (𝒞.code (.bound 2) (.bound 4) (.bound 0))) <|
@@ -1018,39 +1019,39 @@ theorem exists_associatedCartesianProduct_l
       𝕀.Codes l a b ∧ 𝕀.Codes p l c ∧ 𝕀.Codes r b c ∧ 𝕀.Codes q a r :=
     Definitional.Project.Formula.denote_associateCartesianProductValue_iff 𝕀 ρ p q
   have unique {p q q'} (pq : φ.denote ρ p q) (pq' : φ.denote ρ p q') : q = q' := by
-    obtain ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
-    obtain ⟨a',b',c',l',r',ab',lc',bc',ar'⟩ := (sat ..).mp pq'
+    obtain_dep ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
+    obtain_dep ⟨a',b',c',l',r',ab',lc',bc',ar'⟩ := (sat ..).mp pq'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
     exact 𝕀.unique ar (𝕀.unique bc bc' ▸ ar')
-  obtain ⟨f,fn,read⟩ := exists_setFunctionFromTo_of_denote hZF 𝕀 φ ρ (source := P) (target := Q)
+  obtain_dep ⟨f,fn,read⟩ := exists_setFunctionFromTo_of_denote hZF 𝕀 φ ρ (source := P) (target := Q)
     (fun p hp => by
-      obtain ⟨l,hl,c,hc,lc⟩ := (src p).mp hp
-      obtain ⟨a,ha,b,hb,ab⟩ := (left l).mp hl
-      obtain ⟨r,bc⟩ := 𝕀.total b c
-      obtain ⟨q,ar⟩ := 𝕀.total a r
+      obtain_dep ⟨l,hl,c,hc,lc⟩ := (src p).mp hp
+      obtain_dep ⟨a,ha,b,hb,ab⟩ := (left l).mp hl
+      obtain_dep ⟨r,bc⟩ := 𝕀.total b c
+      obtain_dep ⟨q,ar⟩ := 𝕀.total a r
       exact ⟨q,(sat ..).mpr ⟨a,b,c,l,r,ab,lc,bc,ar⟩⟩)
     (fun _ _ _ _ h k => unique h k)
     (fun p q hp pq => by
-      obtain ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
-      obtain ⟨l',hl,c',hc,lc'⟩ := (src p).mp hp
+      obtain_dep ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
+      obtain_dep ⟨l',hl,c',hc,lc'⟩ := (src p).mp hp
       obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
-      obtain ⟨a',ha,b',hb,ab'⟩ := (left l).mp hl
+      obtain_dep ⟨a',ha,b',hb,ab'⟩ := (left l).mp hl
       obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
       exact (dst q).mpr ⟨a,ha,r,(right r).mpr ⟨b,hb,c,hc,bc⟩,ar⟩)
   have law p q := (read p q).trans (and_congr_right fun _ => sat p q)
   refine ⟨f,⟨⟨fn,?_⟩,?_⟩,law⟩
   · intro p p' q pq pq'
-    obtain ⟨_,a,b,c,l,r,ab,lc,bc,ar⟩ := (law ..).mp pq
-    obtain ⟨_,a',b',c',l',r',ab',lc',bc',ar'⟩ := (law ..).mp pq'
+    obtain_dep ⟨_,a,b,c,l,r,ab,lc,bc,ar⟩ := (law ..).mp pq
+    obtain_dep ⟨_,a',b',c',l',r',ab',lc',bc',ar'⟩ := (law ..).mp pq'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective ar ar'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective bc bc'
     exact 𝕀.unique lc (𝕀.unique ab ab' ▸ lc')
   · intro q hq
-    obtain ⟨a,ha,r,hr,ar⟩ := (dst q).mp hq
-    obtain ⟨b,hb,c,hc,bc⟩ := (right r).mp hr
-    obtain ⟨l,ab⟩ := 𝕀.total a b
-    obtain ⟨p,lc⟩ := 𝕀.total l c
+    obtain_dep ⟨a,ha,r,hr,ar⟩ := (dst q).mp hq
+    obtain_dep ⟨b,hb,c,hc,bc⟩ := (right r).mp hr
+    obtain_dep ⟨l,ab⟩ := 𝕀.total a b
+    obtain_dep ⟨p,lc⟩ := 𝕀.total l c
     have hp := (src p).mpr ⟨l,(left l).mpr ⟨a,ha,b,hb,ab⟩,c,hc,lc⟩
     exact ⟨p,hp,(law ..).mpr ⟨hp,a,b,c,l,r,ab,lc,bc,ar⟩⟩
 
@@ -1064,7 +1065,7 @@ theorem equinumerous_associatedCartesianProduct
     (hRightProduct : ℳ.IsCartesianProduct 𝕀 rightProduct middle right)
     (hTarget : ℳ.IsCartesianProduct 𝕀 target left rightProduct) :
     ℳ.Equinumerous 𝕀 source target := by
-  obtain ⟨f,h,_⟩ := exists_associatedCartesianProduct_l hZF 𝕀 hLeftProduct hSource hRightProduct hTarget
+  obtain_dep ⟨f,h,_⟩ := exists_associatedCartesianProduct_l hZF 𝕀 hLeftProduct hSource hRightProduct hTarget
   exact ⟨f,h⟩
 
 /-- 带标签不交并满足标准重括号等势。 -/

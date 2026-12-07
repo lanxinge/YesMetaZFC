@@ -20,7 +20,7 @@ private set_predicate Rd_union_graph_bounds_d / rd_union_graph_m (x w) in M :=
 private set_predicate Rd_adj_bounds_d / rd_adj_graph_m (x y z w) in M :=
   ⟪∃ q ∈ w, kpair0_sat_l(q, y, z) ∧ pair0_sat_l(w, x, q)⟫
 
-def rd_graph_m {n} : Rd_sym → Term n → Term n → Term n → Term n → Formula 1 n
+noncomputable def rd_graph_m {n} : Rd_sym → Term n → Term n → Term n → Term n → Formula 1 n
   | .pair, x, y, _, w => pair0_m w x y
   | .diff, x, y, _, w => rd_diff_graph_m x y w
   | .prod, x, y, _, w => ri_image_m .prod x y w
@@ -82,20 +82,20 @@ theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y 
   | opair =>
     rw [rd_graph_m, kpair0_sat_l hKP.1]
     refine ⟨rd_opair_value_l hKP.1, fun h => ?_⟩
-    obtain ⟨p, hp⟩ := I.total (x.eval ρ) (y.eval ρ)
+    obtain_dep ⟨p, hp⟩ := I.total (x.eval ρ) (y.eval ρ)
     exact (rd_fun_unique_l hKP.1 (rd_opair_value_l hKP.1 hp) h) ▸ hp
   | triple =>
     rw [rd_graph_m, rd_triple0_sat_l hKP.1]
     refine ⟨rd_triple_value_l hKP.1, fun h => ?_⟩
-    obtain ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
-    obtain ⟨p, hp⟩ := I.total (x.eval ρ) q
+    obtain_dep ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
+    obtain_dep ⟨p, hp⟩ := I.total (x.eval ρ) q
     have hv := rd_triple_value_l hKP.1 (show Rd_triple_d p (x.eval ρ) (y.eval ρ) (z.eval ρ) from ⟨q, hq, hp⟩)
     exact (rd_fun_unique_l hKP.1 hv h) ▸ ⟨q, hq, hp⟩
   | adj =>
     rw [rd_graph_m, rd_adj_graph_sat_l hKP.1, Rd_adj_bounds_d]
     refine ⟨fun ⟨q, _, hq, hp⟩ => rd_adj_value_l hKP.1 hq hp, fun h => ?_⟩
-    obtain ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
-    obtain ⟨p, hp⟩ := KP.exists_pair hKP (x.eval ρ) q
+    obtain_dep ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
+    obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP (x.eval ρ) q
     have he := rd_fun_unique_l hKP.1 (rd_adj_value_l hKP.1 hq hp) h
     exact ⟨q, he ▸ (hp q).mpr (Or.inr rfl), hq, he ▸ hp⟩
 

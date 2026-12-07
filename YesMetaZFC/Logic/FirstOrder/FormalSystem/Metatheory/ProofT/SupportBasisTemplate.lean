@@ -10,9 +10,9 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportAssembly
 open Nonlogical.BasicSetTheory SupportParameters
 set_option autoImplicit false
 
-def closedTemplate (kind : Kind) : SetSentence := Metatheory.Formula.forall_close (template kind)
+noncomputable def closedTemplate (kind : Kind) : SetSentence := Metatheory.Formula.forall_close (template kind)
 
-def parameterTheory (kind : Kind) : SetTheory :=
+noncomputable def parameterTheory (kind : Kind) : SetTheory :=
   fun φ => ∃ parameters : SyntaxParameters.Parameters kind.arity, sentence kind parameters = φ
 
 theorem template_member (kind : Kind) : parameterTheory kind (closedTemplate kind) :=
@@ -31,7 +31,7 @@ theorem sentence_of_closedTemplate {T : SetTheory} (kind : Kind)
   rw [instantiate_eq] at hInstance
   exact Metatheory.Derives.forall_close_of_derives hInstance
 
-def parameterBasis (kind : Kind) : FiniteAxiomBasis (parameterTheory kind) where
+noncomputable def parameterBasis (kind : Kind) : FiniteAxiomBasis (parameterTheory kind) where
   axioms := [closedTemplate kind]
   sound φ h := (List.mem_singleton.mp h) ▸ template_member kind
   complete := by

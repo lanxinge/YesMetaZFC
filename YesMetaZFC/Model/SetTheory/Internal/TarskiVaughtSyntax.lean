@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Stv_d (ω c X C N : M.Domain) : Prop := ∀ a i f,
+noncomputable def Stv_d (ω c X C N : M.Domain) : Prop := ∀ a i f,
   M.mem a C → M.mem i ω → M.IsSetFunctionFromTo I f ω N →
     (∃ x g, M.mem x X ∧ Senv_update_d I f i x g ∧ Satisfies_d I ω c a g) →
       ∃ x g, M.mem x N ∧ Senv_update_d I f i x g ∧ Satisfies_d I ω c a g

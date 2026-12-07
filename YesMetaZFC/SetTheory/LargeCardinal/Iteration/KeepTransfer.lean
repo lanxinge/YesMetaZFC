@@ -16,7 +16,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 omit hZF in
 structure Wi_models_d (J : kpair_convention_l.Interpretation M) (ω α T Q G : M.Domain) : Prop where
@@ -30,20 +30,20 @@ structure Wi_state_d (J : kpair_convention_l.Interpretation M) (ω α T Q G a A 
     extends Wi_models_d J ω α T Q G where
   returns : It_embedding_d J ω α Q G a A S P
 
-def Wi_extension_d (α Q G P β Q' G' P' : M.Domain) : Prop := M.SuccessorOf β α ∧
+noncomputable def Wi_extension_d (α Q G P β Q' G' P' : M.Domain) : Prop := M.SuccessorOf β α ∧
   (∀ i c, Rd_entry_d i c Q → Rd_entry_d i c Q') ∧
   (∀ i j f, M.mem j α → (It_map_d G' i j f ↔ It_map_d G i j f)) ∧
   ∀ i f, Rd_entry_d i f P → Rd_entry_d i f P'
 
 /-- 原指标列的实际传递直接极限，包括同一商投影与规范腿。 -/
-def Wi_limit_d (ω B Q G c N W P : M.Domain) : Prop := ∃ L A p H R r,
+noncomputable def Wi_limit_d (ω B Q G c N W P : M.Domain) : Prop := ∃ L A p H R r,
   It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N W ∧
     Smem_d I c N W ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G c N W P ∧
     ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f
 
 /-! 保留极限指标关系与实际良基证书的增强返回证书。`Wi_limit_d`
 只服务于旧的语法接口，而本证书供 5.23 的分支闭合消费。 -/
-def Wi_limit_tree_d (ω B T Q G c N W P : M.Domain) : Prop := ∃ L A p H R r,
+noncomputable def Wi_limit_tree_d (ω B T Q G c N W P : M.Domain) : Prop := ∃ L A p H R r,
   It_system_d B L Q G A p H R ∧
     (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
     Di_limit_d A p H R r N W ∧ Smem_d I c N W ∧
@@ -56,19 +56,19 @@ theorem wi_root_l {ω c X R K a A S π : M.Domain} (source : Ep_source_d I ω ω
     (ma : Smem_d I a A S) (embed : Smap_d I ω c a X A π) :
     ∃ o α T Q G P, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf α o ∧
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
-  obtain ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
+  obtain_dep ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
   have one i (hi : M.mem i α) : i = o := ((hα i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
-  obtain ⟨D, sd⟩ := KP.exists_singleton (ZF.modelsKP hZF) π
-  obtain ⟨P, pf, ps⟩ := ZF.exists_constantFunction hZF I (source := α) ((sd π).mpr rfl)
+  obtain_dep ⟨D, sd⟩ := KP.exists_singleton (ZF.modelsKP hZF) π
+  obtain_dep ⟨P, pf, ps⟩ := ZF.exists_constantFunction hZF I (source := α) ((sd π).mpr rfl)
   have code {i d} (hd : Rd_entry_d i d Q) : d = c := by
     have eq := one i ((tree.diagram.model_domain i).mpr ⟨d, hd⟩)
     exact tree.diagram.model_function.2 i d c hd (eq.symm ▸ tree.root o ho)
-  refine ⟨o, α, T, Q, G, P, ho, hα, ⟨⟨tree.diagram, ?_, (fun i d hd => (code hd).symm ▸ ⟨X, R, K, mx, source⟩), ?_⟩, ⟨ma.1, pf.1, pf.2.1, ?_, ?_⟩⟩,
+  refine_pack ⟨o, α, T, Q, G, P, ho, hα, ⟨⟨tree.diagram, ?_, (fun i d hd => (code hd).symm ▸ ⟨X, R, K, mx, source⟩), ?_⟩, ⟨ma.1, pf.1, pf.2.1, ?_, ?_⟩⟩,
     tree.root o ho, (ps o π).mpr ⟨hα.predecessor_mem, rfl⟩⟩
   · intro i j hj hij
     exact (ho i (one j hj ▸ hij)).elim
   · intro i d Y W hd pair
-    obtain ⟨eq, _⟩ := kpair_injective_l M (code hd ▸ pair) mx.1.1
+    obtain_dep ⟨eq, _⟩ := kpair_injective_l M (code hd ▸ pair) mx.1.1
     exact eq.symm ▸ count
   · intro i f d Y W hf hd my
     have eq := code hd
@@ -96,7 +96,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {k} {v : Fin k → M.Domain} (h : Rf_hull_d hZF ω B Φ v α V d S P c R π)
@@ -115,30 +115,30 @@ theorem wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_f
   have recover {i b : M.Domain} (ib : Rd_entry_d i b Q) :
       ∃ X W K, Smem_d I b X W ∧ Ep_source_d I ω ω K X W ∧
         Rd_entry_d b b π ∧ Rd_entry_d X X π ∧ ∀ x, M.mem x X → Rd_entry_d x x π := by
-    obtain ⟨X,W,K,model,source⟩ := state.sources i b ib
-    obtain ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
+    obtain_dep ⟨X,W,K,model,source⟩ := state.sources i b ib
+    obtain_dep ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) qq state.diagram.model_function ib
-    exact ⟨X,W,K,model,source,h.model_fixed_l hZF hw hω bb model source.transitive
+    exact_pack ⟨X,W,K,model,source,h.model_fixed_l hZF hw hω bb model source.transitive
       (state.count i b X W ib model.1.1)⟩
   have eq := h.function_fixed_l hZF hw qq state.diagram.model_function
     (fun i b ib => nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) (by
       intro i b _ ib _
-      obtain ⟨_,_,_,_,_,fixed,_,_⟩ := recover ib
+      obtain_dep ⟨_,_,_,_,_,fixed,_,_⟩ := recover ib
       exact fixed)
   have eg := h.function_fixed_l hZF hw gg state.diagram.map_function (by
     intro p f pf
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
-    obtain ⟨i,j,pair⟩ := state.diagram.order.relation p hp
+    obtain_dep ⟨i,j,pair⟩ := state.diagram.order.relation p hp
     have bounds := state.diagram.order.bound i j ⟨p,pair,hp⟩
     exact h.pair_fixed_l hZF hw pair (nat i (inside i bounds.1)) (nat j (inside j bounds.2))) (by
     intro p f f₀ pf ff
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
-    obtain ⟨i,j,pair⟩ := state.diagram.order.relation p hp
+    obtain_dep ⟨i,j,pair⟩ := state.diagram.order.relation p hp
     have bounds := state.diagram.order.bound i j ⟨p,pair,hp⟩
-    obtain ⟨b,ib⟩ := (state.diagram.model_domain i).mp bounds.1
-    obtain ⟨e,je⟩ := (state.diagram.model_domain j).mp bounds.2
-    obtain ⟨X,W,_,model,_,_,_,points⟩ := recover ib
-    obtain ⟨Y,Z,_,target,_,_,_,points'⟩ := recover je
+    obtain_dep ⟨b,ib⟩ := (state.diagram.model_domain i).mp bounds.1
+    obtain_dep ⟨e,je⟩ := (state.diagram.model_domain j).mp bounds.2
+    obtain_dep ⟨X,W,_,model,_,_,_,points⟩ := recover ib
+    obtain_dep ⟨Y,Z,_,target,_,_,_,points'⟩ := recover je
     have map := state.diagram.elementary i j f b X W e Y Z ⟨p,pair,pf⟩ ib je model.1 target.1
     have ef := h.function_fixed_l hZF hw ff map.1.1.1
       (fun x y xy => points x (map.1.1.input_mem_of_pairMember xy))
@@ -159,26 +159,26 @@ theorem wi_reflected_returns_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr
   have nat := h.map.natural_l hZF hw h.transitive vt h.model h.target hω
   have inside i (hi : M.mem i n) := hw.transitive (ZF.modelsKP hZF) n hn i hi
   have model := h.map.smdl_preimage_l hZF hw h.transitive vt h.model h.target aa domain relation state.returns.model
-  obtain ⟨j,embed,cut⟩ := h.restrict_l hZF hw hω model state.returns.model domain relation
-  obtain ⟨fn,dom⟩ := h.map.function_preimage_l hZF hw h.transitive vt h.model h.target
+  obtain_dep ⟨j,embed,cut⟩ := h.restrict_l hZF hw hω model state.returns.model domain relation
+  obtain_dep ⟨fn,dom⟩ := h.map.function_preimage_l hZF hw h.transitive vt h.model h.target
     (nat n hn) hh state.returns.function state.returns.domain
   have fixed {i b X W : M.Domain} (ib : Rd_entry_d i b Q) (mx : Smdl_d I b X W) :
       Rd_entry_d X X π ∧ ∀ x, M.mem x X → Rd_entry_d x x π := by
-    obtain ⟨Y,Z,K,my,src⟩ := state.sources i b ib
+    obtain_dep ⟨Y,Z,K,my,src⟩ := state.sources i b ib
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I my.1 mx
-    obtain ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
+    obtain_dep ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) qq state.diagram.model_function ib
     exact (h.model_fixed_l hZF hw hω bb my src.transitive (state.count i b Y Z ib my.1.1)).2
   have image {i f : M.Domain} (edge : Rd_entry_d i f H) :
       ∃ f', Rd_entry_d f f' π ∧ Rd_entry_d i f' H' := by
-    obtain ⟨p,pair,hp⟩ := edge
+    obtain_dep ⟨p,pair,hp⟩ := edge
     have hf := (pair.mem_l M h.transitive (h.transitive H (h.map.1.1.input_mem_of_pairMember hh) p hp)).2
-    obtain ⟨f',_,ff⟩ := h.map.1.1.2.2 f hf
+    obtain_dep ⟨f',_,ff⟩ := h.map.1.1.2.2 f hf
     exact ⟨f',ff,(h.map.entry_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((dom i).mpr ⟨f,⟨p,pair,hp⟩⟩))) ff hh).mp ⟨p,pair,hp⟩⟩
   have returns {i f b X W : M.Domain} (ir : Rd_entry_d i f H) (ib : Rd_entry_d i b Q)
       (mx : Smdl_d I b X W) : Smap_d I ω b a X A f := by
-    obtain ⟨f',ff,ir'⟩ := image ir
+    obtain_dep ⟨f',ff,ir'⟩ := image ir
     have next := state.returns.elementary i f' b X W ir' ib mx
     have fix := fixed ib mx
     have actual := fn0_function_l (ZF.modelsKP hZF)
@@ -191,13 +191,13 @@ theorem wi_reflected_returns_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr
   refine ⟨model,fn,dom,fun _ _ _ _ _ ir ib mx => returns ir ib mx,?_⟩
   intro i l g p q edge ip lq x y z xy yz
   have bounds := state.diagram.order.bound i l (state.diagram.map_bound_l hZF edge)
-  obtain ⟨b,X,W,ib,mx⟩ := state.diagram.model_l hZF bounds.1
-  obtain ⟨e,Y,Z,le,my⟩ := state.diagram.model_l hZF bounds.2
+  obtain_dep ⟨b,X,W,ib,mx⟩ := state.diagram.model_l hZF bounds.1
+  obtain_dep ⟨e,Y,Z,le,my⟩ := state.diagram.model_l hZF bounds.2
   have arrow := state.diagram.elementary i l g b X W e Y Z edge ib le mx my
-  obtain ⟨p',pp,ip'⟩ := image ip
-  obtain ⟨q',qq',lq'⟩ := image lq
+  obtain_dep ⟨p',pp,ip'⟩ := image ip
+  obtain_dep ⟨q',qq',lq'⟩ := image lq
   have hz := (returns lq le my).1.1.output_mem_of_pairMember yz
-  obtain ⟨z',_,zz⟩ := h.map.1.1.2.2 z (h.transitive A (h.map.1.1.input_mem_of_pairMember domain) z hz)
+  obtain_dep ⟨z',_,zz⟩ := h.map.1.1.2.2 z (h.transitive A (h.map.1.1.input_mem_of_pairMember domain) z hz)
   have target := (h.map.entry_l hZF hw h.transitive vt h.model h.target
     ((fixed le my).2 y (arrow.1.1.output_mem_of_pairMember xy)) zz qq').mp yz
   exact (h.map.entry_l hZF hw h.transitive vt h.model h.target
@@ -211,7 +211,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Wi_state_d.branch_l {ω α T Q G a A S P : M.Domain} (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) :
     It_branch_d α T α := by
@@ -237,7 +237,7 @@ theorem Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ : M.Domain}
     ∃ P', Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' ∧
       ∀ i f, Rd_entry_d i f P' ↔ Rd_entry_d i f P ∨ i = α ∧ f = σ := by
   have no := KP.mem_irrefl_d (ZF.modelsKP hZF) α
-  obtain ⟨P', pf, ps⟩ := Structure.IsSequenceOfLength.exists_append (value := σ) (ZF.modelsKP hZF) I
+  obtain_dep ⟨P', pf, ps⟩ := Structure.IsSequenceOfLength.exists_append (value := σ) (ZF.modelsKP hZF) I
     ⟨h.diagram.order.ordinal, h.returns.function, h.returns.domain⟩ diagram.order.ordinal hβ
   have old i f (hi : M.mem i α) : Rd_entry_d i f P' ↔ Rd_entry_d i f P := (ps i f).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hi)).elim), Or.inl⟩
@@ -255,7 +255,7 @@ theorem Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ : M.Domain}
   · intro i d X R hd pair
     rcases (qs i d).mp hd with hd | ⟨_, rfl⟩
     · exact h.count i d X R hd pair
-    · obtain ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
+    · obtain_dep ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
       exact eq.symm ▸ count
   · intro i f d X R hf hd mx
     rcases (ps i f).mp hf with hf | ⟨ei, ef⟩
@@ -289,11 +289,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Wi_keep_d (Q G P Q' G' P' : M.Domain) : Prop :=
+noncomputable def Wi_keep_d (Q G P Q' G' P' : M.Domain) : Prop :=
   (∀ i c, Rd_entry_d i c Q → Rd_entry_d i c Q') ∧
   (∀ i j f, It_map_d G i j f → It_map_d G' i j f) ∧
   ∀ i f, Rd_entry_d i f P → Rd_entry_d i f P'
-def Wi_at_d (H i T Q G P : M.Domain) : Prop := ∃ s, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P
+noncomputable def Wi_at_d (H i T Q G P : M.Domain) : Prop := ∃ s, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P
 
 theorem Wi_keep_d.refl_l (Q G P : M.Domain) : Wi_keep_d Q G P Q G P := ⟨fun _ _ h => h, fun _ _ _ h => h, fun _ _ h => h⟩
 theorem Wi_keep_d.trans_l {Q G P Q' G' P' Q'' G'' P'' : M.Domain}
@@ -307,7 +307,7 @@ structure Wi_history_d (hZF : M.Models ZF) (ω a A S α D H : M.Domain) : Prop w
   past : ∀ i j T Q G P U Q' G' P', M.mem i j → Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P'
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Wi_extension_d.keep_l {ω α T Q G a A S P β Q' G' P' : M.Domain}
     (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (h : Wi_extension_d α Q G P β Q' G' P') : Wi_keep_d Q G P Q' G' P' :=
@@ -316,9 +316,9 @@ theorem Wi_extension_d.keep_l {ω α T Q G a A S P β Q' G' P' : M.Domain}
 theorem Wi_history_d.at_l {ω a A S α D H i T Q G P : M.Domain}
     (h : Wi_history_d hZF ω a A S α D H) (hi : Wi_at_d H i T Q G P) :
     ∃ β, M.SuccessorOf β i ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P := by
-  obtain ⟨s, hs, pack⟩ := hi
-  obtain ⟨β, T₀, Q₀, G₀, P₀, hβ, pack₀, state⟩ := h.rows i s hs
-  obtain ⟨rfl, rfl, rfl, rfl⟩ := pack₀.unique_l pack
+  obtain_dep ⟨s, hs, pack⟩ := hi
+  obtain_dep ⟨β, T₀, Q₀, G₀, P₀, hβ, pack₀, state⟩ := h.rows i s hs
+  obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pack₀.unique_l pack
   exact ⟨β, hβ, state⟩
 
 theorem Wi_history_d.restrict_l {ω a A S α D H β J : M.Domain}
@@ -355,7 +355,7 @@ theorem wi_keep_outer_l
       ((smem_delta_image_l J model trans (rd_entry0_delta_l ..) ρ).trans
         (rd_entry0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)))
   have bounds {a b : M.Domain} {f : N.Domain} (edge : Rd_entry_d a b f.val) : M.mem a P ∧ M.mem b P := by
-    obtain ⟨p,pair,hp⟩ := edge
+    obtain_dep ⟨p,pair,hp⟩ := edge
     exact pair.mem_l M trans (trans f.val f.property p hp)
   have move {f g : N.Domain} (preserve : ∀ a b : N.Domain, Rd_entry_d a b f → Rd_entry_d a b g)
       {a b : M.Domain} (edge : Rd_entry_d a b f.val) : Rd_entry_d a b g.val := by
@@ -374,7 +374,7 @@ theorem wi_keep_outer_l
   have pp : KPair_d N p₀ i₀ j₀ := (kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mp
     ((smem_delta_image_l J model trans (kpair0_delta_l ..) ρ).mpr
       ((kpair0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)).mpr pair))
-  obtain ⟨q,qp,qf⟩ := keep.2.1 i₀ j₀ f₀ ⟨p₀,pp,(entry p₀ f₀ G).mpr pf⟩
+  obtain_dep ⟨q,qp,qf⟩ := keep.2.1 i₀ j₀ f₀ ⟨p₀,pp,(entry p₀ f₀ G).mpr pf⟩
   exact ⟨q.val,image_kpair_l (M := N) (N := M) Subtype.val full qp,(entry q f₀ G').mp qf⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

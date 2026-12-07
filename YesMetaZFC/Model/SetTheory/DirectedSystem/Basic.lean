@@ -61,17 +61,17 @@ theorem Di_system_d.eq_refl_l {x} (hx : M.mem x A) : Di_eq_d T x x :=
 /-- 任意两条过渡箭头可进一步移到同一指标。 -/
 theorem Di_system_d.common_l {x y} (hx : M.mem x A) (hy : M.mem y A) :
     ∃ i u v, Rd_entry_d u i p ∧ Rd_entry_d v i p ∧ Rd_entry_d x u T ∧ Rd_entry_d y v T := by
-  obtain ⟨i, hi, hxi⟩ := h.index.2.1 x hx
-  obtain ⟨j, hj, hyj⟩ := h.index.2.1 y hy
-  obtain ⟨k, _, hik, hjk⟩ := h.order.directed i j hi hj
-  obtain ⟨u, hu, hxu⟩ := h.total x i k hxi hik
-  obtain ⟨v, hv, hyv⟩ := h.total y j k hyj hjk
-  exact ⟨k, u, v, hu, hv, hxu, hyv⟩
+  obtain_dep ⟨i, hi, hxi⟩ := h.index.2.1 x hx
+  obtain_dep ⟨j, hj, hyj⟩ := h.index.2.1 y hy
+  obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j hi hj
+  obtain_dep ⟨u, hu, hxu⟩ := h.total x i k hxi hik
+  obtain_dep ⟨v, hv, hyv⟩ := h.total y j k hyj hjk
+  exact_pack ⟨k, u, v, hu, hv, hxu, hyv⟩
 
 theorem Di_system_d.eq_trans_l {x y z} (he : Di_eq_d T x y) (hf : Di_eq_d T y z) : Di_eq_d T x z := by
-  obtain ⟨a, hxa, hya⟩ := he
-  obtain ⟨b, hyb, hzb⟩ := hf
-  obtain ⟨i, u, v, hui, hvi, hau, hbv⟩ := h.common_l (h.bound x a hxa).2 (h.bound z b hzb).2
+  obtain_dep ⟨a, hxa, hya⟩ := he
+  obtain_dep ⟨b, hyb, hzb⟩ := hf
+  obtain_dep ⟨i, u, v, hui, hvi, hau, hbv⟩ := h.common_l (h.bound x a hxa).2 (h.bound z b hzb).2
   have e := h.unique y u v i hui hvi (h.comp y a u hya hau) (h.comp y b v hyb hbv)
   exact ⟨u, h.comp x a u hxa hau, e.symm ▸ h.comp z b v hzb hbv⟩
 
@@ -85,11 +85,11 @@ theorem Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_entry_
     (hxu : Rd_entry_d x u T) (hyv : Rd_entry_d y v T) : Di_rel_d p T R x y ↔ Rd_entry_d u v R := by
   refine ⟨?_, fun hr => ⟨i, u, v, hu, hv, hxu, hyv, hr⟩⟩
   rintro ⟨j, a, b, ha, hb, hxa, hyb, hab⟩
-  obtain ⟨k, _, hik, hjk⟩ := h.order.directed i j (h.index.bound_l hu).2 (h.index.bound_l ha).2
-  obtain ⟨u', hu', huu'⟩ := h.total u i k hu hik
-  obtain ⟨v', hv', hvv'⟩ := h.total v i k hv hik
-  obtain ⟨a', ha', haa'⟩ := h.total a j k ha hjk
-  obtain ⟨b', hb', hbb'⟩ := h.total b j k hb hjk
+  obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j (h.index.bound_l hu).2 (h.index.bound_l ha).2
+  obtain_dep ⟨u', hu', huu'⟩ := h.total u i k hu hik
+  obtain_dep ⟨v', hv', hvv'⟩ := h.total v i k hv hik
+  obtain_dep ⟨a', ha', haa'⟩ := h.total a j k ha hjk
+  obtain_dep ⟨b', hb', hbb'⟩ := h.total b j k hb hjk
   have eu := h.unique x a' u' k ha' hu' (h.comp x a a' hxa haa') (h.comp x u u' hxu huu')
   have ev := h.unique y b' v' k hb' hv' (h.comp y b b' hyb hbb') (h.comp y v v' hyv hvv')
   exact (h.relation u v i u' v' k hu hv hu' hv' huu' hvv').mpr
@@ -97,18 +97,18 @@ theorem Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_entry_
 
 theorem Di_system_d.rel_move_l {x y u} (hxu : Rd_entry_d x u T) (hy : M.mem y A) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R u y := by
-  obtain ⟨i, v, w, hv, hw, huv, hyw⟩ := h.common_l (h.bound x u hxu).2 hy
+  obtain_dep ⟨i, v, w, hv, hw, huv, hyw⟩ := h.common_l (h.bound x u hxu).2 hy
   exact (h.rel_at_l hv hw (h.comp x u v hxu huv) hyw).trans (h.rel_at_l hv hw huv hyw).symm
 
 theorem Di_system_d.rel_move_right_l {x y v} (hx : M.mem x A) (hyv : Rd_entry_d y v T) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R x v := by
-  obtain ⟨i, u, w, hu, hw, hxu, hvw⟩ := h.common_l hx (h.bound y v hyv).2
+  obtain_dep ⟨i, u, w, hu, hw, hxu, hvw⟩ := h.common_l hx (h.bound y v hyv).2
   exact (h.rel_at_l hu hw hxu (h.comp y v w hyv hvw)).trans (h.rel_at_l hu hw hxu hvw).symm
 
 theorem Di_system_d.rel_congr_l {x y u v} (he : Di_eq_d T x u) (hf : Di_eq_d T y v) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R u v := by
-  obtain ⟨a, hxa, hua⟩ := he
-  obtain ⟨b, hyb, hvb⟩ := hf
+  obtain_dep ⟨a, hxa, hua⟩ := he
+  obtain_dep ⟨b, hyb, hvb⟩ := hf
   have hy := (h.bound y b hyb).1
   have hu := (h.bound u a hua).1
   exact (h.rel_move_l hxa hy).trans ((h.rel_move_l hua hy).symm.trans

@@ -55,7 +55,7 @@ theorem il_pos_generic_delta_l {n} (X R κ J q H : Term n) :
     (.existsMem _ (rd_entry0_delta_l ..))))
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 一阶证书与原模型中的正集载体及原商泛型逐项等价。 -/
 theorem il_pos_generic_iff_l {c X R H : M.Domain} (S : Smdl_d I c X R)
@@ -81,10 +81,10 @@ theorem il_pos_generic_iff_l {c X R H : M.Domain} (S : Smdl_d I c X R)
       Dense_d N q s q (fun z => N.mem z a) x := by
     constructor
     · intro h y hy
-      obtain ⟨z,hz,zy,za⟩ := h y.val y.property ((below y x).mpr hy)
+      obtain_dep ⟨z,hz,zy,za⟩ := h y.val y.property ((below y x).mpr hy)
       exact ⟨⟨z,hz⟩,(below ⟨z,hz⟩ y).mp zy,za⟩
     · intro h y hy yx
-      obtain ⟨z,zy,za⟩ := h ⟨y,hy⟩ ((below ⟨y,hy⟩ x).mp yx)
+      obtain_dep ⟨z,zy,za⟩ := h ⟨y,hy⟩ ((below ⟨y,hy⟩ x).mp yx)
       exact ⟨z.val,z.property,(below z ⟨y,hy⟩).mpr zy,za⟩
   constructor
   · rintro ⟨_,hX,pos,proper,hit,up,direct,meet⟩
@@ -92,20 +92,20 @@ theorem il_pos_generic_iff_l {c X R H : M.Domain} (S : Smdl_d I c X R)
       (pos x.val x.property).trans (and_congr (sub x κ) Iff.rfl)
     refine ⟨hX,p,⟨fun x hx => ⟨(proper x.val hx).1,(ne x).mp (proper x.val hx).2⟩,?_,
       fun x y hx _ xy => up x.val hx y.val y.property ((le x y).mpr xy),?_,?_⟩⟩
-    · obtain ⟨x,hx,_⟩ := hit
+    · obtain_dep ⟨x,hx,_⟩ := hit
       exact ⟨⟨x,hX x hx⟩,hx⟩
     · intro x y hx hy
-      obtain ⟨z,hz,zx,zy⟩ := direct x.val hx y.val hy
+      obtain_dep ⟨z,hz,zx,zy⟩ := direct x.val hx y.val hy
       let w : N.Domain := ⟨z,hX z hz⟩
       exact ⟨w,hz,(le w x).mp zx,(le w y).mp zy⟩
     · intro x hx a d
-      obtain ⟨z,hz,za⟩ := meet x.val hx a.val a.property ((dense x a).mpr d)
+      obtain_dep ⟨z,hz,za⟩ := meet x.val hx a.val a.property ((dense x a).mpr d)
       exact ⟨⟨z,hX z hz⟩,hz,za⟩
   · rintro ⟨hX,pos,g⟩
     have hit : ∃ x, M.mem x H ∧ M.mem x H := by
-      obtain ⟨x,hx⟩ := g.inhabited
+      obtain_dep ⟨x,hx⟩ := g.inhabited
       exact ⟨x.val,hx,hx⟩
-    refine ⟨q.property,hX,?_,?_,hit,?_,?_,?_⟩
+    refine_pack ⟨q.property,hX,?_,?_,hit,?_,?_,?_⟩
     · intro x hx
       exact (pos ⟨x,hx⟩).trans (and_congr (sub ⟨x,hx⟩ κ).symm Iff.rfl)
     · intro x hx
@@ -118,12 +118,12 @@ theorem il_pos_generic_iff_l {c X R H : M.Domain} (S : Smdl_d I c X R)
     · intro x hx y hy
       let a : N.Domain := ⟨x,hX x hx⟩
       let b : N.Domain := ⟨y,hX y hy⟩
-      obtain ⟨z,hz,zx,zy⟩ := g.directed a b hx hy
+      obtain_dep ⟨z,hz,zx,zy⟩ := g.directed a b hx hy
       exact ⟨z.val,hz,(le z a).mpr zx,(le z b).mpr zy⟩
     · intro x hx d hd dx
       let a : N.Domain := ⟨x,hX x hx⟩
       let b : N.Domain := ⟨d,hd⟩
-      obtain ⟨z,hz,zd⟩ := g.meets a hx b ((dense a b).mp dx)
+      obtain_dep ⟨z,hz,zd⟩ := g.meets a hx b ((dense a b).mp dx)
       exact ⟨z.val,hz,zd⟩
 
 /-- 从实际证书恢复原模型中的商偏序，供给定后继的提升直接使用。 -/
@@ -136,8 +136,8 @@ theorem il_pos_generic_read_l {c X R κ J q H : M.Domain} (S : Smdl_d I c X R)
       Generic_d N a b a (fun x => M.mem x.val H) := by
   let N := smdl_structure_l I (R := R) S.2.1
   let a : N.Domain := ⟨q,h.1⟩
-  obtain ⟨b,ord,_,_⟩ := id_quotient_order_l K a
-  obtain ⟨hx,pos,g⟩ := (il_pos_generic_iff_l Z S ⟨κ,hk⟩ ⟨J,hj⟩ a b ord).mp h
-  exact ⟨a,b,rfl,hx,pos,ord,g⟩
+  obtain_dep ⟨b,ord,_,_⟩ := id_quotient_order_l K a
+  obtain_dep ⟨hx,pos,g⟩ := (il_pos_generic_iff_l Z S ⟨κ,hk⟩ ⟨J,hj⟩ a b ord).mp h
+  exact_pack ⟨a,b,rfl,hx,pos,ord,g⟩
 
 end YesMetaZFC.SetTheory.Pmax

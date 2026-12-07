@@ -14,14 +14,14 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureAllSchemaStage.expansion hℳ
 
-def baseCondition : Formula S [] [s] := base_logical_axiom_condition (.fvar .here)
-def baseMember : Formula ℒ [] [setSort] := openFormula PureAllSchemaStage.interpretation baseCondition
-def baseGraph : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension baseMember
+noncomputable def baseCondition : Formula S [] [s] := base_logical_axiom_condition (.fvar .here)
+noncomputable def baseMember : Formula ℒ [] [setSort] := openFormula PureAllSchemaStage.interpretation baseCondition
+noncomputable def baseGraph : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension baseMember
 
 theorem base_condition_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
     (h : baseCondition.satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s])) :
@@ -68,13 +68,13 @@ theorem base_correct (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
   apply forall_congr'; intro code
   exact iff_congr Iff.rfl (openFormula_correct (E hℳ) (PureAllSchemaStage.realizes hℳ) baseCondition (.cons code .nil))
 
-def generation : Formula S [] [s,s] := logical_axiom_code_generation_condition (.fvar (.there .here)) (.fvar .here)
-def body : Formula ℒ [] [setSort,setSort] := openFormula PureAllSchemaStage.interpretation generation
-def logicalGraph : Formula ℒ [] [setSort] := PureLeastFixedPoint.graph body
+noncomputable def generation : Formula S [] [s,s] := logical_axiom_code_generation_condition (.fvar (.there .here)) (.fvar .here)
+noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureAllSchemaStage.interpretation generation
+noncomputable def logicalGraph : Formula ℒ [] [setSort] := PureLeastFixedPoint.graph body
 
-def closureSource : Formula S [] [s,s,s] := canonical_forall_closure_code_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
+noncomputable def closureSource : Formula S [] [s,s,s] := canonical_forall_closure_code_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
-def Closure (hℳ : Theory.Models ℳ theory) (source index target : Carrier ℳ) : Prop :=
+noncomputable def Closure (hℳ : Theory.Models ℳ theory) (source index target : Carrier ℳ) : Prop :=
   closureSource.satisfies
     (templateEnv (.cons source (.cons index (.cons target .nil))) : Env (E hℳ).model [] [s,s,s])
 
@@ -130,7 +130,7 @@ theorem closure_witness (𝒩 : Structure.{0,0,0,x} S) (source index target : �
     ∃ code, target = (universal_formula_code_term (.fvar .here)).eval (templateEnv (.cons code .nil) : Env 𝒩 [] [s]) := by
   change (∃ code, _ ∧ (_ ∧ target = (universal_formula_code_term (.fvar .here)).eval
     (templateEnv (.cons code .nil) : Env 𝒩 [] [s]))) at h
-  obtain ⟨code,_,_,hEq⟩ := h
+  obtain_dep ⟨code,_,_,hEq⟩ := h
   exact ⟨code,hEq⟩
 
 theorem closure_bounded (hℳ : Theory.Models ℳ theory) (source index target : Carrier ℳ)

@@ -21,8 +21,8 @@ theorem ch_end_delta_l {d} (K P Z Y : Term d) : (ch_end_m K P Z Y).IsDelta0 :=
     (.forallMem _ (.imp (.mem ..) (.conj (.mem ..) (.mem ..))))
 
 variable (hZFC : M.Models ZFC)
-local notation "ZF₀" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "ZF₀" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 构造坏壳反证所需的真实目标内见证；不预设目标中已经有端延伸壳。 -/
 theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ i κ' : M.Domain}
@@ -48,7 +48,7 @@ theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ 
       Rr_truth_d I (n := 1) N S₀ (ch_capture_m (.bound 1) .newest) (Fin.cases Y (fun _ => E)) ∧
       Rr_truth_d I (n := 3) N S₀ (ch_end_m (.bound 3) (.bound 2) (.bound 1) .newest)
         (Fin.cases Y (Fin.cases Z' (Fin.cases P (fun _ => K')))) := by
-  obtain ⟨c₀,d₀,mv,mn,map,_,_⟩ := strong.models
+  obtain_dep ⟨c₀,d₀,mv,mn,map,_,_⟩ := strong.models
   have vt := v_transitive_l I rank
   have ku : M.MemberSubset K U := fun x hx => (power x).mpr (v_transitive_l I rankK x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => ku y ((power x).mp hx y hy)
@@ -64,13 +64,13 @@ theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ 
   have zu : M.MemberSubset Z U := fun x hx => ((trace x).mp hx).2
   have hZV := v_subset_mem_l I rank hUV zu
   -- 可数像逐点回到 X；只用属于 X 的限制图 q，无须整个嵌入图属于 X。
-  obtain ⟨j,ji⟩ := smallX
+  obtain_dep ⟨j,ji⟩ := smallX
   have small {A} (ax : M.MemberSubset A X) : M.CardinalLessOrEqual I A ω := by
-    obtain ⟨k,ki⟩ := ZF.exists_inclusionInjection ZF₀ I ax
+    obtain_dep ⟨k,ki⟩ := ZF.exists_inclusionInjection ZF₀ I ax
     exact ZF.exists_compositionInjection ZF₀ I ki ji
-  obtain ⟨Z',hZ'N,imageZ⟩ := map.1.1.2.2 Z hZV
-  obtain ⟨K',hK'N,imageK⟩ := map.1.1.2.2 K hKV
-  obtain ⟨β,P,hβ,rankP,countZ',lowTrace,bound⟩ := strong.bounded_low_trace_l ZF₀ hω rank limit
+  obtain_dep ⟨Z',hZ'N,imageZ⟩ := map.1.1.2.2 Z hZV
+  obtain_dep ⟨K',hK'N,imageK⟩ := map.1.1.2.2 K hKV
+  obtain_dep ⟨β,P,hβ,rankP,countZ',lowTrace,bound⟩ := strong.bounded_low_trace_l ZF₀ hω rank limit
     rankV limitL hκL rankK imageK hZV (small zx) imageZ
   have images := (strong.countable_image_l ZF₀ hω rank limit hZV (small zx) imageZ).2
   have zU : M.MemberSubset Z' U' := fun y hy => ((images y).mp hy).elim fun x hx =>
@@ -78,10 +78,10 @@ theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ 
   have qf := restrict.isSetFunctionFromTo map.1.1 (vt U hUV)
   have zX : M.MemberSubset Z' X := by
     intro y hy
-    obtain ⟨x,hx,xy⟩ := (images y).mp hy
+    obtain_dep ⟨x,hx,xy⟩ := (images y).mp hy
     exact mh_function_value_mem_l ZF₀ hω (ZF.h_transitive_l I ZF₀ hH) model sub elem hqX (zx x hx)
       (fn0_of_function_l (ZF.modelsKP ZF₀) qf) ((restrict.2 x y).mpr ⟨zu x hx,xy⟩)
-  obtain ⟨Y,a,W,g,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,internal,capture⟩ :=
+  obtain_dep ⟨Y,a,W,g,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,internal,capture⟩ :=
     ch_target_capture_l hZFC hω regular above hH model sub elem hwX strong
       (map.1.1.output_mem_of_pairMember imageU) transU target skolem hDX hGX zU zX countZ'
       hbU hbX htb hit (small hit.1) hEN hbE
@@ -99,7 +99,7 @@ theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ 
   have inside := (rr_truth_mem_l I strong.transitive mn
     (ch_end_m (d := 4) (.bound 3) (.bound 2) (.bound 1) .newest) (ch_end_delta_l ..) ρ.bound).mpr
       ⟨Fin.cases hYN (Fin.cases hZ'N (Fin.cases hPN (fun _ => hK'N))),truth⟩
-  exact ⟨Z',K',β,P,Y,a,W,g,imageZ,imageK,hβ,rankP,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,endTrace,
+  exact_pack ⟨Z',K',β,P,Y,a,W,g,imageZ,imageK,hβ,rankP,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,endTrace,
     internal,capture,inside⟩
 
 end YesMetaZFC.SetTheory.Stationary

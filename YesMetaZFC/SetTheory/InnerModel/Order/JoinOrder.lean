@@ -13,8 +13,8 @@ variable {M : Structure.{u}}
 theorem Rw_end_d.relation_subset_l (hE : Extensional M) {A S U R : M.Domain}
     (h : Rw_end_d A S U R) (hb : Rw_bound_d A S) : M.MemberSubset S R := by
   intro p hpS
-  obtain ⟨x, hx, y, hy, hp⟩ := hb p hpS
-  obtain ⟨q, hq, hqR⟩ := (h.2 x y hy).mpr ⟨hx, p, hp, hpS⟩
+  obtain_dep ⟨x, hx, y, hy, hp⟩ := hb p hpS
+  obtain_dep ⟨q, hq, hqR⟩ := (h.2 x y hy).mpr ⟨hx, p, hp, hpS⟩
   exact kpair_unique_l M hE hq hp ▸ hqR
 
 theorem rw_join_top_l (hE : Extensional M) {X U R V S : M.Domain}
@@ -56,15 +56,15 @@ theorem rw_join_wellorder_l (hKP : M.Models KP) {X U R : M.Domain}
   have rel : Rw_rel_d (fun x y => Rd_entry_d x y R) U R := by
     intro p; constructor
     · intro hp
-      obtain ⟨A, S, ha, hpS⟩ := (rp_union_entry_l hr p).mp hp
-      obtain ⟨x, y, hp⟩ := (ho A S ha).linear.1 p hpS
+      obtain_dep ⟨A, S, ha, hpS⟩ := (rp_union_entry_l hr p).mp hp
+      obtain_dep ⟨x, y, hp⟩ := (ho A S ha).linear.1 p hpS
       have hxy := hb A S ha x y ⟨p, hp, hpS⟩
-      exact ⟨x, (bound A S ha).1 x hxy.1, y, (bound A S ha).1 y hxy.2, hp, entry A S ha x y ⟨p, hp, hpS⟩⟩
+      exact_pack ⟨x, (bound A S ha).1 x hxy.1, y, (bound A S ha).1 y hxy.2, hp, entry A S ha x y ⟨p, hp, hpS⟩⟩
     · rintro ⟨x, _, y, _, hp, q, hq, hqR⟩
       exact kpair_unique_l M hKP.1 hq hp ▸ hqR
   have cmp x (hx : M.mem x U) y (hy : M.mem y U) : x = y ∨ Rd_entry_d x y R ∨ Rd_entry_d y x R := by
-    obtain ⟨A, S, ha, hxA⟩ := member x hx
-    obtain ⟨B, T, ht, hyB⟩ := member y hy
+    obtain_dep ⟨A, S, ha, hxA⟩ := member x hx
+    obtain_dep ⟨B, T, ht, hyB⟩ := member y hy
     have localcmp D Q hD hxD hyD := ((ho D Q hD).linear.2.2 x hxD y hyD).elim
       (fun he => Or.inl (hKP.1.eq_of_same_members x y he))
       (fun h => Or.inr (h.imp (entry D Q hD x y) (entry D Q hD y x)))
@@ -73,18 +73,18 @@ theorem rw_join_wellorder_l (hKP : M.Models KP) {X U R : M.Domain}
   refine ⟨rel.wellorder_l hKP ?_ ?_ cmp ?_, fun x y h =>
     ⟨((rel.entry_l hKP).mp h).1, ((rel.entry_l hKP).mp h).2.1⟩⟩
   · intro x hx hxx
-    obtain ⟨A, S, ha, hxA⟩ := member x hx
+    obtain_dep ⟨A, S, ha, hxA⟩ := member x hx
     exact (ho A S ha).linear.2.1.1 x hxA (((bound A S ha).2 x x hxA).mp hxx).2
   · intro x _ y _ z hz hxy hyz
-    obtain ⟨A, S, ha, hzA⟩ := member z hz
+    obtain_dep ⟨A, S, ha, hzA⟩ := member z hz
     have hy := ((bound A S ha).2 y z hzA).mp hyz
     have hx := ((bound A S ha).2 x y hy.1).mp hxy
     exact entry A S ha x z ((ho A S ha).linear.2.1.2 x hx.1 y hy.1 z hzA hx.2 hy.2)
   · intro Y hy hn
     obtain ⟨y, hyY⟩ := hn
-    obtain ⟨A, S, ha, hyA⟩ := member y (hy y hyY)
+    obtain_dep ⟨A, S, ha, hyA⟩ := member y (hy y hyY)
     obtain ⟨D, hd⟩ := KP.intersection_exists_d hKP Y A
-    obtain ⟨m, hmD, hm⟩ := (ho A S ha).least D (fun x hx => ((hd x).mp hx).2) ⟨y, (hd y).mpr ⟨hyY, hyA⟩⟩
+    obtain_dep ⟨m, hmD, hm⟩ := (ho A S ha).least D (fun x hx => ((hd x).mp hx).2) ⟨y, (hd y).mpr ⟨hyY, hyA⟩⟩
     obtain ⟨hmY, hmA⟩ := (hd m).mp hmD
     refine ⟨m, hmY, fun x hxY => ?_⟩
     classical

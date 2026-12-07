@@ -42,18 +42,18 @@ theorem image_cl_at_l {ω X T J K n e u : M.Domain} (fe : Fn0_d n X e) :
   have comp := cl_cp_image_l hN j inj full hM.1
   have pull {r : M.Domain} {a b : N.Domain} (ab : Rd_entry_d a b (j r)) :
       ∃ x y, Rd_entry_d x y r ∧ j x = a ∧ j y = b := by
-    obtain ⟨p,pair,hp⟩ := ab
+    obtain_dep ⟨p,pair,hp⟩ := ab
     obtain ⟨p₀,hp₀,rfl⟩ := (full r p).mp hp
-    obtain ⟨x,y,xy,rfl,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
+    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
     exact ⟨x,y,⟨p₀,xy,hp₀⟩,rfl,rfl⟩
   constructor
   · intro check m t q v k l s p x hm ht fq pair vk hk kl hl cs pp lx
     -- 任务条目及有序对坐标均为旧对象，不对无界节点公式直接使用绝对性。
     obtain ⟨m₀,hm₀,rfl⟩ := (full ω m).mp hm
-    obtain ⟨v₀,k₀,vk₀,rfl,rfl⟩ := pull vk
-    obtain ⟨t₀,q₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
+    obtain_dep ⟨v₀,k₀,vk₀,rfl,rfl⟩ := pull vk
+    obtain_dep ⟨t₀,q₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
     obtain ⟨l₀,hl₀,rfl⟩ := (full n l).mp hl
-    obtain ⟨l',x₀,lx₀,eq,rfl⟩ := pull lx
+    obtain_dep ⟨l',x₀,lx₀,eq,rfl⟩ := pull lx
     have eq := inj eq
     subst l'
     have fq₀ := (typed m₀ n q₀).mpr fq
@@ -100,8 +100,8 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include hM hN inj full
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 
 theorem image_cl_tree_l {ω X T C K Y d h F A : M.Domain}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
@@ -112,16 +112,16 @@ theorem image_cl_tree_l {ω X T C K Y d h F A : M.Domain}
   constructor
   · intro hp
     obtain ⟨s,hs,rfl⟩ := (full A p).mp hp
-    obtain ⟨n,e,u,fs,de,hu,node⟩ := (nodes s).mp hs
+    obtain_dep ⟨n,e,u,fs,de,hu,node⟩ := (nodes s).mp hs
     have fs := fn0_function_l (ZF.modelsKP hM) fs
-    exact ⟨j n,j e,j u,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fs),
+    exact_pack ⟨j n,j e,j u,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fs),
       image_fseq_recode_l hM hN j inj full fd fs de,image_fseq_recode_l hM hN j inj full fh fs hu,
       (image_cl_node_l (ZF.modelsKP hM) hN.1 j inj full).mp node⟩
   · rintro ⟨n,e,u,fp,de,hu,node⟩
-    obtain ⟨k,s,_,fs,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
+    obtain_dep ⟨k,s,_,fs,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
       (fn0_function_l (ZF.modelsKP hN) fp)
-    obtain ⟨g,_,dg⟩ := ZF.fseq_compose_l I hM fd fs
-    obtain ⟨v,_,hv⟩ := ZF.fseq_compose_l I hM fh fs
+    obtain_dep ⟨g,_,dg⟩ := ZF.fseq_compose_l I hM fd fs
+    obtain_dep ⟨v,_,hv⟩ := ZF.fseq_compose_l I hM fh fs
     have eq := (image_fseq_recode_l hM hN j inj full fd fs dg).unique_l J hN.1 de
     subst e
     have eq := (image_fseq_recode_l hM hN j inj full fh fs hv).unique_l J hN.1 hu
@@ -150,8 +150,8 @@ theorem image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A : M.Domain}
     (tree : Sh_tree_d hM ω c X R u C L T E K Q D H Y d h F A) :
     Sh_tree_d hN (j ω) (j c) (j X) (j R) (j u) (j C) (j L) (j T) (j E) (j K)
       (j Q) (j D) (j H) (j Y) (j d) (j h) (j F) (j A) := by
-  obtain ⟨tree',nodes⟩ := image_cl_tree_l hM hN j inj full hw hw' tree.left tree.right tree.tree tree.nodes
-  refine ⟨image_smdl_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) tree.model,
+  obtain_dep ⟨tree',nodes⟩ := image_cl_tree_l hM hN j inj full hw hw' tree.left tree.right tree.tree tree.nodes
+  refine_pack ⟨image_smdl_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) tree.model,
     image_ssk_l j inj full hM hN hw hw' tree.model tree.skolem,
     image_fseq_l hM hN j inj full hw hw' tree.positions,image_product_l j inj full tree.tasks,
     image_injection_l j inj full tree.index,image_product_l j inj full tree.letters,
@@ -159,7 +159,7 @@ theorem image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A : M.Domain}
     image_fseq_l hM hN j inj full hw hw' tree.sequences,tree',nodes⟩
   intro v x l hv pair
   obtain ⟨v₀,hv₀,rfl⟩ := (full Y v).mp hv
-  obtain ⟨x₀,l₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
+  obtain_dep ⟨x₀,l₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
   have edge := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have reads := tree.coordinates v₀ x₀ l₀ hv₀ pair₀
   exact ⟨(edge v₀ x₀ d).mp reads.1,(edge v₀ l₀ h).mp reads.2⟩
@@ -193,7 +193,7 @@ private theorem gn_dense_image_l (Q T D : M.Domain) :
       exact ⟨mem.mpr (dense.1 p₀ hp₀).1,fun eq => (dense.1 p₀ hp₀).2 (inj eq)⟩
     · intro p hp nz
       obtain ⟨p₀,hp₀,rfl⟩ := (full Q p).mp hp
-      obtain ⟨q,qp,qD⟩ := dense.2 p₀ hp₀ (fun eq => nz (congrArg j eq))
+      obtain_dep ⟨q,qp,qD⟩ := dense.2 p₀ hp₀ (fun eq => nz (congrArg j eq))
       exact ⟨j q,(below q p₀).mp qp,mem.mpr qD⟩
   · intro dense
     constructor
@@ -201,7 +201,7 @@ private theorem gn_dense_image_l (Q T D : M.Domain) :
       have good := dense.1 (j p) (mem.mpr hp)
       exact ⟨mem.mp good.1,fun eq => good.2 (congrArg j eq)⟩
     · intro p hp nz
-      obtain ⟨q,qp,qD⟩ := dense.2 (j p) (mem.mpr hp) (fun eq => nz (inj eq))
+      obtain_dep ⟨q,qp,qD⟩ := dense.2 (j p) (mem.mpr hp) (fun eq => nz (inj eq))
       obtain ⟨q₀,_,rfl⟩ := (full Q q).mp qp.1
       exact ⟨q₀,(below q₀ p).mpr qp,mem.mp qD⟩
 
@@ -257,33 +257,33 @@ theorem image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
       ∀ v x b, N.mem v (j Y) → KPair_d N v x b → Entry_d N v x (j d) ∧ Entry_d N v b (j h) := by
     intro v x b hv pair
     obtain ⟨v₀,hv₀,rfl⟩ := (full Y v).mp hv
-    obtain ⟨x₀,b₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
+    obtain_dep ⟨x₀,b₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
     exact ⟨(edge v₀ x₀ d).mp (read v₀ x₀ b₀ hv₀ pair₀).1,(edge v₀ b₀ h).mp (read v₀ x₀ b₀ hv₀ pair₀).2⟩
-  refine ⟨image_product_l j inj full tree.inner,image_product_l j inj full tree.outer,
+  refine_pack ⟨image_product_l j inj full tree.inner,image_product_l j inj full tree.outer,
     image_function_l j inj full tree.left,image_function_l j inj full tree.right,
     image_function_l j inj full tree.condition,image_function_l j inj full tree.witness,reads tree.inner_read,reads tree.outer_read,
     image_fseq_l hM hN j inj full hw hw' tree.sequences,image_tree_l j inj full tree.tree,fun p => ?_⟩
   constructor
   · intro hp
     obtain ⟨p₀,hp₀,rfl⟩ := (full A p).mp hp
-    obtain ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩ := (tree.nodes p₀).mp hp₀
+    obtain_dep ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩ := (tree.nodes p₀).mp hp₀
     have fp := fn0_function_l (ZF.modelsKP hM) fp
     have fb := hb.function_l I₀ hM tree.right fp
-    exact ⟨j n,j e,j b,j f,j u,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fp),
+    exact_pack ⟨j n,j e,j b,j f,j u,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fp),
       image_fseq_recode_l hM hN j inj full tree.left fp de,image_fseq_recode_l hM hN j inj full tree.right fp hb,
       image_fseq_recode_l hM hN j inj full tree.condition fb lf,image_fseq_recode_l hM hN j inj full tree.witness fb ru,
       (image_gn_node_l (ZF.modelsKP hM) hN.1 j inj full).mp node⟩
   · rintro ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩
-    obtain ⟨k,p₀,_,fp₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
+    obtain_dep ⟨k,p₀,_,fp₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
       (fn0_function_l (ZF.modelsKP hN) fp)
-    obtain ⟨e₀,_,de₀⟩ := ZF.fseq_compose_l I₀ hM tree.left fp₀
-    obtain ⟨b₀,fb₀,hb₀⟩ := ZF.fseq_compose_l I₀ hM tree.right fp₀
+    obtain_dep ⟨e₀,_,de₀⟩ := ZF.fseq_compose_l I₀ hM tree.left fp₀
+    obtain_dep ⟨b₀,fb₀,hb₀⟩ := ZF.fseq_compose_l I₀ hM tree.right fp₀
     have eq := (image_fseq_recode_l hM hN j inj full tree.left fp₀ de₀).unique_l J₀ hN.1 de
     subst e
     have eq := (image_fseq_recode_l hM hN j inj full tree.right fp₀ hb₀).unique_l J₀ hN.1 hb
     subst b
-    obtain ⟨f₀,_,lf₀⟩ := ZF.fseq_compose_l I₀ hM tree.condition fb₀
-    obtain ⟨u₀,_,ru₀⟩ := ZF.fseq_compose_l I₀ hM tree.witness fb₀
+    obtain_dep ⟨f₀,_,lf₀⟩ := ZF.fseq_compose_l I₀ hM tree.condition fb₀
+    obtain_dep ⟨u₀,_,ru₀⟩ := ZF.fseq_compose_l I₀ hM tree.witness fb₀
     have eq := (image_fseq_recode_l hM hN j inj full tree.condition fb₀ lf₀).unique_l J₀ hN.1 lf
     subst f
     have eq := (image_fseq_recode_l hM hN j inj full tree.witness fb₀ ru₀).unique_l J₀ hN.1 ru

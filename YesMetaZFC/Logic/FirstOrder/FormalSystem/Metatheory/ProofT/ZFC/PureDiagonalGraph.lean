@@ -14,7 +14,7 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureCompletedStage.interpretation
 universe x
 
-def numeralGraph_m : FormulaTemplate.Binary where
+noncomputable def numeralGraph_m : FormulaTemplate.Binary where
   body := ObjectExpressionIteration.condition_m zeroCode_m numeralStep_m (.fvar .here) (.fvar (.there .here))
 
 @[simp] theorem numeralGraph_apply_m {bound free : SetContext} (input output : SetTerm bound free) :
@@ -35,9 +35,9 @@ theorem numeral_negative_m (n k : Nat) (h : numeralCode_m n ≠ k) :
   exact ObjectExpressionIteration.negative_m ReducedRosser.diagonalSupport.certificate
     ReducedRosser.diagonalSupport.sequences.toArithmeticSupport zeroCode_m numeralStep_m numeralStep_variable_m n k h
 
-def outputExpr_m : Expr 2 := .node (.literal 10) [.node (.literal 5) [.var 1, .var 0]]
+noncomputable def outputExpr_m : Expr 2 := .node (.literal 10) [.node (.literal 5) [.var 1, .var 0]]
 
-def condition_m {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition_m {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
   .existsE SetSort.set (.conj
     (ObjectMinimumSemantics.minimum_m ReducedRosser.diagonalSupport.core.code_domain numeralGraph_m
       (input.weakenBound SetSort.set) (.bvar .here))
@@ -57,7 +57,7 @@ def condition_m {bound free : SetContext} (input output : SetTerm bound free) : 
   · simp
   · rfl
 
-def graph_m : FormulaTemplate.Binary where
+noncomputable def graph_m : FormulaTemplate.Binary where
   body := condition_m (.fvar .here) (.fvar (.there .here))
 
 @[simp] theorem graph_apply_m {bound free : SetContext} (input output : SetTerm bound free) :

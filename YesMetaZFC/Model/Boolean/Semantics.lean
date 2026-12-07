@@ -11,6 +11,7 @@ namespace YesMetaZFC.Model.Boolean
 open Logic Logic.FirstOrder
 universe u v w x y
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure BV_str (σ : Signature.{u, v, w}) (B : Type y) where
   Carrier : σ.SortSymbol → Type (max u x)
   nonempty : ∀ s, Nonempty (Carrier s)
@@ -22,19 +23,19 @@ namespace BV_str
 variable {σ : Signature.{u, v, w}} {B : Type y}
 
 /-- 顶值原子解释；这里不宣称它保持布尔复合公式或模型性。 -/
-abbrev top_structure (𝔹 : BA_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B) :
+noncomputable abbrev top_structure (𝔹 : BA_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B) :
     Structure.{u, v, w, x} σ where
   Carrier := ℳ.Carrier
   nonempty := ℳ.nonempty
   funcInterp := ℳ.funcInterp
   relInterp r xs := 𝔹.le 𝔹.top (ℳ.relv r xs)
 
-abbrev Env (𝔹 : BA_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B) :=
+noncomputable abbrev Env (𝔹 : BA_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B) :=
   FirstOrder.Env (top_structure 𝔹 ℳ)
 
 variable (𝔹 : CB_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B)
 
-abbrev bool_ops : Pointwise.Pr_ops (σ := σ) ℳ.Carrier B where
+noncomputable abbrev bool_ops : Pointwise.Pr_ops (σ := σ) ℳ.Carrier B where
   rel := ℳ.relv
   eqv := ℳ.eqv
   bot := 𝔹.bot
@@ -47,7 +48,7 @@ abbrev bool_ops : Pointwise.Pr_ops (σ := σ) ℳ.Carrier B where
   all _ := 𝔹.iInf
   ex _ := 𝔹.iSup
 
-abbrev algebra := Pointwise.point_alg (top_structure 𝔹.toBA_alg ℳ) (bool_ops 𝔹 ℳ)
+noncomputable abbrev algebra := Pointwise.point_alg (top_structure 𝔹.toBA_alg ℳ) (bool_ops 𝔹 ℳ)
 
 theorem args_eq {b f ss} (ts : Arguments σ b f ss) (ρ : Env 𝔹.toBA_alg ℳ b f) :
     ((algebra 𝔹 ℳ).args ts).map (fun _ t => t ρ) = ts.eval ρ := by
@@ -58,7 +59,7 @@ theorem args_eq {b f ss} (ts : Arguments σ b f ss) (ρ : Env 𝔹.toBA_alg ℳ 
         Values.cons (t.eval ρ) (ts.eval ρ)
       rw [Pointwise.tm_eq, args_eq ts ρ]
 
-abbrev value {b f} (φ : Formula σ b f) (ρ : Env 𝔹.toBA_alg ℳ b f) : B := (algebra 𝔹 ℳ).fm φ ρ
+noncomputable abbrev value {b f} (φ : Formula σ b f) (ρ : Env 𝔹.toBA_alg ℳ b f) : B := (algebra 𝔹 ℳ).fm φ ρ
 
 section
 variable {b f} (φ ψ : Formula σ b f) (ρ : Env 𝔹.toBA_alg ℳ b f)
@@ -92,7 +93,7 @@ theorem value_substitute {b f b' f'} (θ : Substitution σ b f b' f') (φ : Form
 end BV_str
 
 /-- 原生结构在命题布尔代数中的实际解释。 -/
-def native_str {σ : Signature.{u, v, w}} (ℳ : Structure.{u, v, w, x} σ) : BV_str σ Prop where
+noncomputable def native_str {σ : Signature.{u, v, w}} (ℳ : Structure.{u, v, w, x} σ) : BV_str σ Prop where
   Carrier := ℳ.Carrier
   nonempty := ℳ.nonempty
   funcInterp := ℳ.funcInterp

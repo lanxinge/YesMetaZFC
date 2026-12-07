@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Prep LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 private set_predicate Co_shell_carrier_d / co_shell_carrier_m (B H) in M :=
   ⟪Formula.satisfies_isTransitive_iff(H) ∧ ∀ D, D ⊆ B → D ∈ H⟫
@@ -29,7 +29,7 @@ theorem co_woodin_shell_carrier_l {ω κ δ η θ L A R B V N S F i δ' W H P Q 
   have κθ := rθ.isCardinal.1.transitive δ δθ κ κδ
   have wθ := rθ.isCardinal.1.transitive κ κθ ω wκ
   have PH := ((lcoll_on_inacc_v_mem_l CM hw wθ rθ sθ κθ rankθ).2 δ δ P Q δθ (fun _ h => h) early).1
-  obtain ⟨_,_,src,dst,map,_,_⟩ := strong.models
+  obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
   have tr := v_transitive_l I rank
   let nx : Nonempty {a // M.mem a A} := ⟨⟨P,map.1.1.input_mem_of_pairMember eC⟩⟩
   let D := rt_model_l A nx
@@ -45,7 +45,7 @@ theorem co_woodin_shell_carrier_l {ω κ δ η θ L A R B V N S F i δ' W H P Q 
     ((spred_source_l I Z hw strong.embedding nx ny φ (co_shell_carrier_m_freeClosed _ _ rfl rfl)
       ρ σ (Fin.cases eC (fun _ => eT))).mp ((co_shell_carrier_sat_l ρ (.bound 0) (.bound 1)).mpr source))
   have WH := ZF.v_mem_l I (ZFC.models_zf_l CM) rankδ rankθ δθ
-  obtain ⟨W',_,eq⟩ := map.1.1.2.2 W (tr _ H₀.property W WH)
+  obtain_dep ⟨W',_,eq⟩ := map.1.1.2.2 W (tr _ H₀.property W WH)
   have w'T := (map.member_l I Z hw src dst eq eT).mp WH
   exact ⟨dst₀.1,dst₀.2,fun x hx => dst₀.1 ⟨W',strong.transitive _ T.property _ w'T⟩ w'T
     ⟨x,strong.cover x hx⟩ (strong.image_cover_l Z hw rank lim rankL rankδ eq x hx)⟩
@@ -63,15 +63,15 @@ private theorem co_rt_shell_master_l (hE : Extensional M) {N : M.Domain} (tr : M
   intro D dy dense r rp
   have d : Dense_set_d M C.val U.val C.val D.val := by
     refine ⟨fun s hs => ?_,fun s hs hn => ?_⟩
-    · obtain ⟨hb,he⟩ := dense.1 ⟨s,tr _ D.property s hs⟩ hs
+    · obtain_dep ⟨hb,he⟩ := dense.1 ⟨s,tr _ D.property s hs⟩ hs
       exact ⟨hb,fun e => he (Subtype.ext e)⟩
     · let s₀ : E.Domain := ⟨s,tr _ C.property s hs⟩
-      obtain ⟨v,vs,vd⟩ := dense.2 s₀ hs (fun e => hn (congrArg Subtype.val e))
+      obtain_dep ⟨v,vs,vd⟩ := dense.2 s₀ hs (fun e => hn (congrArg Subtype.val e))
       exact ⟨v.val,(below v s₀).mp vs,vd⟩
-  obtain ⟨s,sd,sy,v,vr,vs⟩ := m.2.2 D.val dy d r.val ((below r p).mp rp)
+  obtain_dep ⟨s,sd,sy,v,vr,vs⟩ := m.2.2 D.val dy d r.val ((below r p).mp rp)
   let s₀ : E.Domain := ⟨s,tr _ Y.property s sy⟩
   let v₀ : E.Domain := ⟨v,tr _ C.property v vr.1⟩
-  exact ⟨s₀,sd,sy,v₀,(below v₀ r).mpr vr,(entry v₀ s₀ U).mpr vs⟩
+  exact_pack ⟨s₀,sd,sy,v₀,(below v₀ r).mpr vr,(entry v₀ s₀ U).mpr vs⟩
 
 /-- 目标内的壳俱乐部在外层仍闭无界。每个外层可数种子和每条实际递增序列
     都由同一个目标的可数闭性回收，序列并在两边逐成员相同。 -/
@@ -84,27 +84,27 @@ theorem co_woodin_shell_club_l {ω δ L A R B V N S F i δ' : M.Domain}
   let E := rt_model_l N ny
   let J := kp_pair_l (ZF.modelsKP ZE)
   have tr := strong.transitive
-  obtain ⟨_,_,_,dst,_,_,zn⟩ := strong.models
+  obtain_dep ⟨_,_,_,dst,_,_,zn⟩ := strong.models
   have pair := ((zn.theory_l Z hw).algebra_l I K tr dst).pair
   have entry := rt_entry_l tr ny Z.1
   have sub (x y : E.Domain) : E.MemberSubset x y ↔ M.MemberSubset x.val y.val :=
     ⟨fun h a ax => h ⟨a,tr _ x.property a ax⟩ ax,fun h a ax => h a.val ax⟩
   refine ⟨fun x xC => ?_,fun A AH size => ?_,fun f Y ff inc union => ?_⟩
   · let X : E.Domain := ⟨x,tr _ C.property x xC⟩
-    obtain ⟨xh,g,inj⟩ := club.members X xC
+    obtain_dep ⟨xh,g,inj⟩ := club.members X xC
     exact ⟨(sub X H).mp xh,g.val,ew ▸ (rt_injection_l tr ny Z.1 (KP.exists_pair K) pair g X w).mp inj⟩
-  · obtain ⟨aN,g,gN,inj⟩ := strong.countable_l hw (fun x ax => tr _ H.property x (AH x ax)) size
+  · obtain_dep ⟨aN,g,gN,inj⟩ := strong.countable_l hw (fun x ax => tr _ H.property x (AH x ax)) size
     let A₀ : E.Domain := ⟨A,aN⟩
     have sz : E.CardinalLessOrEqual J A₀ w := ⟨⟨g,gN⟩,
       (rt_injection_l tr ny Z.1 (KP.exists_pair K) pair ⟨g,gN⟩ A₀ w).mpr (ew.symm ▸ inj)⟩
-    obtain ⟨X,xC,aX⟩ := club.unbounded A₀ ((sub A₀ H).mpr AH) sz
+    obtain_dep ⟨X,xC,aX⟩ := club.unbounded A₀ ((sub A₀ H).mpr AH) sz
     exact ⟨X.val,xC,(sub A₀ X).mp aX⟩
   · have ffN := (fn0_of_function_l K ff).mono_target_l (tr _ C.property)
-    obtain ⟨fN,_,_,_⟩ := (sc_omega_closed_mem_l K hw tr dst strong.omega_mem).mp strong.closed f ffN
+    obtain_dep ⟨fN,_,_,_⟩ := (sc_omega_closed_mem_l K hw tr dst strong.omega_mem).mp strong.closed f ffN
     let f₀ : E.Domain := ⟨f,fN⟩
     have fn : E.IsSetFunctionFromTo J f₀ w C :=
       (rt_function_from_l tr ny Z.1 (KP.exists_pair K) pair f₀ w C).mpr (ew.symm ▸ ff)
-    obtain ⟨Q,hQ⟩ := ZF.exists_range_of_setFunction ZE J fn.1 fn.2.1
+    obtain_dep ⟨Q,hQ⟩ := ZF.exists_range_of_setFunction ZE J fn.1 fn.2.1
     obtain ⟨Y₀,hY⟩ := KP.exists_union (ZF.modelsKP ZE) Q
     have inc₀ : Cc_increasing_d J f₀ := fun a b x y ab ax by' =>
       (sub x y).mpr (inc a.val b.val x.val y.val ab ((entry a x f₀).mp ax) ((entry b y f₀).mp by'))
@@ -114,18 +114,18 @@ theorem co_woodin_shell_club_l {ω δ L A R B V N S F i δ' : M.Domain}
     have equal : Y₀.val = Y := Z.1.eq_of_same_members _ _ (fun x => by
       constructor
       · intro h
-        obtain ⟨n,A,hn,hx⟩ := (union₀ ⟨x,tr _ Y₀.property x h⟩).mp h
+        obtain_dep ⟨n,A,hn,hx⟩ := (union₀ ⟨x,tr _ Y₀.property x h⟩).mp h
         exact (union x).mpr ⟨n.val,A.val,(entry n A f₀).mp hn,hx⟩
       · intro h
-        obtain ⟨n,A,hn,hx⟩ := (union x).mp h
-        obtain ⟨nN,AN⟩ := rd_entry_transitive_l tr fN hn
+        obtain_dep ⟨n,A,hn,hx⟩ := (union x).mp h
+        obtain_dep ⟨nN,AN⟩ := rd_entry_transitive_l tr fN hn
         let n₀ : E.Domain := ⟨n,nN⟩
         let A₀ : E.Domain := ⟨A,AN⟩
         exact (union₀ ⟨x,tr _ AN x hx⟩).mpr ⟨n₀,A₀,(entry n₀ A₀ f₀).mpr hn,hx⟩)
     exact equal ▸ (show M.mem Y₀.val C.val from club.closed f₀ Y₀ fn inc₀ union₀)
 
 /-- 外层选壳俱乐部上的主条件与目标全内部初等求值的对应。 -/
-def Co_shell_lift_d {N : M.Domain} (trans : M.TransitiveSet N)
+noncomputable def Co_shell_lift_d {N : M.Domain} (trans : M.TransitiveSet N)
     (ny : Nonempty {a // M.mem a N}) (ZE : (rt_model_l N ny).Models ZF)
     {H C U t : (rt_model_l N ny).Domain}
     (O : Cond_order_d M C.val U.val C.val) (D : (rt_model_l N ny).Domain) : Prop :=
@@ -162,8 +162,8 @@ theorem co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
   let J := kp_pair_l (ZF.modelsKP ZE)
   have hw₀ := rt_omega_l strong.transitive ny Z.1 w (ew.symm ▸ hw)
   let O₀ := rt_cond_order_l strong.transitive ny (B := C) (R := U) (z := C) O
-  obtain ⟨D₀,d₀,_⟩ := ZFC.cc_all_l J CE hw₀ H
-  obtain ⟨D,d,lift⟩ := ng_elementary_club_l O₀ CE hw₀ tC tr bounds d₀
+  obtain_dep ⟨D₀,d₀,_⟩ := ZFC.cc_all_l J CE hw₀ H
+  obtain_dep ⟨D,d,lift⟩ := ng_elementary_club_l O₀ CE hw₀ tC tr bounds d₀
   refine ⟨D,co_woodin_shell_club_l Z hw strong ny ZE ew d,?_⟩
   intro X Y p YD exactY master G g tg pg
   have yN := strong.transitive D.val D.property Y YD
@@ -173,8 +173,8 @@ theorem co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
   have cut := mstr_trace_l (M := M) cond exactY master
   have hm := co_rt_shell_master_l Z.1 strong.transitive ny (C := C) (U := U) (Y := Y₀) (p := p) cut
   let g₀ := rt_generic_l strong.transitive ny (B := C) (R := U) (z := C) g
-  obtain ⟨H₁,Y₁,v,c,T,d,Q,Hread,Yread,vo,_,count,hc,hs,he⟩ :=
+  obtain_dep ⟨H₁,Y₁,v,c,T,d,Q,Hread,Yread,vo,_,count,hc,hs,he⟩ :=
     (lift Y₀ YD).2 p hm _ g₀ tg pg
-  exact ⟨Y₀,H₁,Y₁,v,c,T,d,Q,rfl,Hread,Yread,vo,count,hc,hs,he⟩
+  exact_pack ⟨Y₀,H₁,Y₁,v,c,T,d,Q,rfl,Hread,Yread,vo,count,hc,hs,he⟩
 
 end YesMetaZFC.SetTheory.Pmax

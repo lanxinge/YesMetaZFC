@@ -28,7 +28,7 @@ theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
   have result := kernel.continue_l ρ seed
   have fullPool := ((Formula.satisfies_conj_iff ..).mp result).2.2
   simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at seed
-  obtain ⟨omega, _, oldLanguage, _, _, _, _, _, exceeds, _⟩ := seed
+  obtain_dep ⟨omega, _, oldLanguage, _, _, _, _, _, exceeds, _⟩ := seed
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_m, ee_domain_pack_m,
     ee_domain_pack0_m, Formula.satisfies_conj_iff] at oldLanguage
   have oldPool := oldLanguage.1.2.1
@@ -41,7 +41,7 @@ theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
     ψ.bound 7,ψ.bound 8,ψ.bound 9,ψ.bound 10,ψ.bound 11].get i, ρ.free⟩
   have raw : Formula.satisfies ξ tc_rigid_seed0_m := by
     simp only [tc_rigid_seed0_m, tc_rigid_seed_fields_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
-    refine ⟨?_, ?_, ?_, ?_, ?_, hh, ?_, ?_, ?_, ?_, scope.1, scope.2.1, scope.2.2, ?_⟩
+    refine_pack ⟨?_, ?_, ?_, ?_, ?_, hh, ?_, ?_, ?_, ?_, scope.1, scope.2.1, scope.2.2, ?_⟩
     · apply (Formula.satisfies_isOmega_iff ..).mpr
       change M.IsOmega (ε.bound 0)
       rw [ωε]
@@ -77,7 +77,7 @@ theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
         (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
     · simp only [tg_elastic_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         ee_elastic_m, Formula.satisfies_mem_iff] at elastic
-      obtain ⟨v, drop, ⟨hg, hd⟩, _⟩ := elastic
+      obtain_dep ⟨v, drop, ⟨hg, hd⟩, _⟩ := elastic
       simp only [Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
       refine ⟨v, ?_, hg, hd⟩
       let φ : Formula 1 5 := td_dcp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)

@@ -23,13 +23,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Sc_fseq0_formula_d / sc_fseq0_m (w A K) in M satisfies sc_fseq0_formula_l :=
   ⟪∀ x, x ∈ K ↔ (∃ y ∈ w, fn0_sat_l(y, A, x))⟫
 
-def Sc_fseq_d (w A K X R : M.Domain) : Prop :=
+noncomputable def Sc_fseq_d (w A K X R : M.Domain) : Prop :=
   Rr_truth_d I (n := 2) X R (sc_fseq0_m (.bound 2) (.bound 1) .newest)
     (Fin.cases K (Fin.cases A (fun _ => w)))
 
 theorem Sc_fseq_d.bounds_l {w A K X R : M.Domain} (h : Sc_fseq_d I w A K X R) :
     M.mem w X ∧ M.mem A X ∧ M.mem K X := by
-  obtain ⟨b, _⟩ := h
+  obtain_dep ⟨b, _⟩ := h
   exact ⟨b 2, b 1, b 0⟩
 
 theorem Sc_fseq_d.mem_l {J : 𝒞.Interpretation M} {w A K X R : M.Domain}
@@ -80,7 +80,7 @@ theorem sc_fseq_mem_l (hKP : M.Models KP) {ω c A K X R : M.Domain}
   · intro h f
     constructor
     · intro hf
-      obtain ⟨n, hn, fn⟩ := (h ⟨f, trans K hK f hf⟩).mp hf
+      obtain_dep ⟨n, hn, fn⟩ := (h ⟨f, trans K hK f hf⟩).mp hf
       exact ⟨n.val, hn, fn0_function_l hKP fn⟩
     · rintro ⟨n, hn, fn⟩
       have fn := fn0_of_function_l hKP fn
@@ -133,7 +133,7 @@ theorem Sc_collection_d.pull_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
 
 section Pull
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 源内的实际小集合从目标收集回拉；只有字面读取端需要传递性。 -/
 theorem smap_uniform_l {ω c d X R H S q E F n r i j f D} (hω : M.IsOmega ω)
@@ -175,18 +175,18 @@ theorem sc_v_collection_l (hZFC : M.Models ZFC) {δ V : M.Domain}
   intro D hD small
   apply (sc_uniform_mem_l I hZF.1 trans model hD).mpr
   intro E F n r i j f A _ _ _ _ _ _ _ hA hAD total
-  obtain ⟨μ, e, hμ, _, index⟩ := small.mono_l hAD
+  obtain_dep ⟨μ, e, hμ, _, index⟩ := small.mono_l hAD
   let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases j (Fin.cases i (Fin.cases r (Fin.cases n
     (Fin.cases F (Fin.cases E (Fin.cases R (fun _ => V)))))))), fun _ => V⟩
   let φ : BinarySchema 9 := {
     code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat x y : φ.denote ρ x y ↔ Sbin_d I V R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
-  obtain ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := A) (Y := V)
+  obtain_dep ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := A) (Y := V)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  obtain ⟨C, hC, hf, hqV⟩ := ZF.v_small_function_l hZF hδ
+  obtain_dep ⟨C, hC, hf, hqV⟩ := ZF.v_small_function_l hZF hδ
     (ZF.v_ordinal_height_l hZF hV index.ordinal hμ) (index.bound_l (ZF.modelsKP hZF)) hA hV hq
-  exact ⟨q, C, hqV, hC, fn0_of_function_l (ZF.modelsKP hZF) hf, fun x y hxy => (sat x y).mp (select x y hxy)⟩
+  exact_pack ⟨q, C, hqV, hC, fn0_of_function_l (ZF.modelsKP hZF) hf, fun x y hxy => (sat x y).mp (select x y hxy)⟩
 end YesMetaZFC.SetTheory.Internal
 
 /-! ## 原关系小集合收集的完整历史编码
@@ -229,19 +229,19 @@ theorem sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : Ext
   constructor
   · intro h nx D μ e index ny E F n r i j f A hE hF hr hi hj hij hf hA sub total
     have small := (Rf_small_d.of_index_l I nx D μ e index).mono_l I hA sub
-    obtain ⟨B, funB, select⟩ := h A hA small E F n r i j f hE hF hr hi hj hij hf total
-    obtain ⟨_, hB, C, valid⟩ := funB
+    obtain_dep ⟨B, funB, select⟩ := h A hA small E F n r i j f hE hF hr hi hj hij hf total
+    obtain_dep ⟨_, hB, C, valid⟩ := funB
     have fn : Fn0_d (⟨A, hA⟩ : (smdl_structure_l I (R := R.eval ρ) ny).Domain) C ⟨B, hB⟩ :=
       (fn0_sat_l (ext.native_l I ny) ..).mp valid
     exact ⟨⟨B, hB⟩, C, fn, fun x y hxy =>
       select x.val y.val ((rf_val_native_l I ny (ext.native_l I ny) x y ⟨B, hB⟩).mpr hxy)⟩
   · intro h A hA small E F n r i j f hE hF hr hi hj hij hf total
     let nx : ∃ x, M.mem x (X.eval ρ) := ⟨A, hA⟩
-    obtain ⟨B, C, fn, select⟩ := h.uniform_l I small nx E F n r i j f A hE hF hr hi hj hij hf hA
+    obtain_dep ⟨B, C, fn, select⟩ := h.uniform_l I small nx E F n r i j f A hE hF hr hi hj hij hf hA
       (fun _ _ h => h) total
     refine ⟨B.val, (rf_fun_native_l I nx (ext.native_l I nx) ⟨A, hA⟩ B).mpr ⟨C, fn⟩, ?_⟩
     intro x y value
-    obtain ⟨hx, hy, hB, valid⟩ := value
+    obtain_dep ⟨hx, hy, hB, valid⟩ := value
     exact select ⟨x, hx⟩ ⟨y, hy⟩ ((rd_entry0_sat_l (ext.native_l I nx) ..).mp valid)
 
 end YesMetaZFC.SetTheory.Internal
@@ -286,14 +286,14 @@ set_predicate Sc_seq0_formula_d / sc_seq0_m (x0) bound in M using hKP satisfies 
 theorem sc_seq0_closed_l : sc_seq0_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_seq0_m, sc_fseq0_m, Definitional.Formula.FreeClosed]
 
-def Sc_sequences_d (I : kpair_convention_l.Interpretation M) (w X R : M.Domain) : Prop :=
+noncomputable def Sc_sequences_d (I : kpair_convention_l.Interpretation M) (w X R : M.Domain) : Prop :=
   Rr_truth_d I X R sc_seq0_m (fun _ : Fin 1 => w)
 
 /-- 所有新字母表的指定有限空间由同一原关系全称句子直接取得。 -/
 theorem Sc_sequences_d.space_l (I : kpair_convention_l.Interpretation M) {w X R A : M.Domain}
     (h : Sc_sequences_d I w X R) (hA : M.mem A X) : ∃ K, Sc_fseq_d I w A K X R := by
-  obtain ⟨hw, valid⟩ := h
-  obtain ⟨K, finite, _⟩ := valid ⟨A, hA⟩
+  obtain_dep ⟨hw, valid⟩ := h
+  obtain_dep ⟨K, finite, _⟩ := valid ⟨A, hA⟩
   refine ⟨K.val, Fin.cases K.property (Fin.cases hA (fun _ => hw 0)), ?_⟩
   exact (Formula.closed_env_l (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest)
     (by simp -implicitDefEqProofs) (funext (Fin.cases (Subtype.ext rfl)
@@ -322,11 +322,11 @@ theorem sc_sequences_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Mo
       sc_seq_index_sat_l hKP hZ hz, fn]
     constructor
     · intro h A hA
-      obtain ⟨K, hK⟩ := h ⟨A, hA⟩
+      obtain_dep ⟨K, hK⟩ := h ⟨A, hA⟩
       exact ⟨K.val, K.property, fun f hf => (hK.1 ⟨f, hf⟩).trans
         ⟨fun ⟨n, hn, hf⟩ => ⟨n.val, hn, hf⟩, fun ⟨n, hn, hf⟩ => ⟨⟨n, hZ ω hωZ n hn⟩, hn, hf⟩⟩, hK.2⟩
     · intro h A
-      obtain ⟨K, hK, spec, small⟩ := h A.val A.property
+      obtain_dep ⟨K, hK, spec, small⟩ := h A.val A.property
       exact ⟨⟨K, hK⟩, fun f => (spec f.val f.property).trans
         ⟨fun ⟨n, hn, hf⟩ => ⟨⟨n, hZ ω hωZ n hn⟩, hn, hf⟩, fun ⟨n, hn, hf⟩ => ⟨n.val, hn, hf⟩⟩, small⟩
   let nz : Nonempty {x // M.mem x X} := ⟨⟨ω, hωX⟩⟩
@@ -343,18 +343,18 @@ theorem sc_sequences_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Mo
       intro f
       constructor
       · intro hf
-        obtain ⟨n, hn, hf⟩ := (spec f (hX K hK f hf)).mp hf
+        obtain_dep ⟨n, hn, hf⟩ := (spec f (hX K hK f hf)).mp hf
         exact ⟨n, hn, fn0_function_l hKP hf⟩
       · rintro ⟨n, hn, hf⟩
         have fn := fn0_of_function_l hKP hf
         exact (spec f (sc_finite_function_l hKP hω hX pair un hωX (hX A hA) hn fn)).mpr ⟨n, hn, fn⟩
     refine ⟨fun A hA => ?_, fun A K μ e hA _ hμ he hK hw idx => ?_⟩
-    · obtain ⟨K, hk, spec, _⟩ := target A hA
+    · obtain_dep ⟨K, hk, spec, _⟩ := target A hA
       exact ⟨K, hk, full A K hA hk spec⟩
-    · obtain ⟨L, hl, spec, bound⟩ := target A hA
+    · obtain_dep ⟨L, hl, spec, bound⟩ := target A hA
       exact hKP.1.eq_of_same_members L K (fun f => (full A L hA hl spec f).trans (hK f).symm) ▸ bound μ e hμ he hw idx
   · rintro ⟨space, index⟩ A hA
-    obtain ⟨K, hK, spec⟩ := space A hA
+    obtain_dep ⟨K, hK, spec⟩ := space A hA
     exact ⟨K, hK, fun f _ => (spec f).trans (exists_congr fun n => and_congr_right fun _ =>
       ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩), fun μ e hμ he => index A K μ e hA hK hμ he spec⟩
 
@@ -371,7 +371,7 @@ theorem sc_sequences_iff_l (I : kpair_convention_l.Interpretation M) (hZF : M.Mo
   exact ⟨fun h => ⟨fun _ => hy, transfer.mp h.2⟩, fun h => ⟨fun _ => hx, transfer.mpr h.2⟩⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定有限列空间的实际像仍是完整有限列空间。 -/
 theorem Smap_d.sequences_l {ω c d X R Y S j A A' K K' : M.Domain}
@@ -392,7 +392,7 @@ theorem Smap_d.sequences_l {ω c d X R Y S j A A' K K' : M.Domain}
     ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩))
   intro f
   refine ⟨fun hf => ?_, fun ⟨n, hnω, fn⟩ => ?_⟩
-  · obtain ⟨n, hnω, fn⟩ := (read f (hY K' (hj.1.1.output_mem_of_pairMember hK) f hf)).mp hf
+  · obtain_dep ⟨n, hnω, fn⟩ := (read f (hY K' (hj.1.1.output_mem_of_pairMember hK) f hf)).mp hf
     exact ⟨n, hnω, fn0_function_l (ZF.modelsKP hZF) fn⟩
   · have fn := fn0_of_function_l (ZF.modelsKP hZF) fn
     exact (read f (sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).union (hj.1.1.output_mem_of_pairMember hωj)
@@ -402,10 +402,10 @@ theorem Sc_sequences_d.small_l {ω c X R A K : M.Domain} (h : Sc_sequences_d I �
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hωX : M.mem ω X) (hA : M.mem A X) (hK : M.mem K X) (seq : Fseq_space_d I ω A K)
     (small : Sc_small_d X A) : Sc_small_d X K := by
-  obtain ⟨μ, e, hμ, he, hw, idx⟩ := sc_infinite_index_l hZF hω hX hm theory hωX hA small
+  obtain_dep ⟨μ, e, hμ, he, hw, idx⟩ := sc_infinite_index_l hZF hω hX hm theory hωX hA small
   have algebra := theory.algebra_l I (ZF.modelsKP hZF) hX hm
   have read := (sc_sequences_mem_l I (ZF.modelsKP hZF) hω hX hm hωX algebra.pair algebra.union).mp h
-  obtain ⟨f, hf, hi⟩ := read.2 A K μ e hA hK hμ he seq hw idx
+  obtain_dep ⟨f, hf, hi⟩ := read.2 A K μ e hA hK hμ he seq hw idx
   exact ⟨μ, f, hμ, hf, hi⟩
 
 theorem sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsOmega ω)
@@ -419,7 +419,7 @@ theorem sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsO
   apply (sc_sequences_mem_l J (ZF.modelsKP hZF) hω (ZF.h_transitive_l J hZF hH) model
     (ZF.h_ordinal_l J hZF hχ.isLimitOrdinal hH hωχ) algebra.pair algebra.union).mpr
   refine ⟨fun _ => ZFC.h_fseq_l hZFC hω hχ hωχ hH, fun A K μ e _ hK hμ _ seq hw idx => ?_⟩
-  obtain ⟨f, hf⟩ := ZF.fseq_ordinal_bound_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
+  obtain_dep ⟨f, hf⟩ := ZF.fseq_ordinal_bound_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
   exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hH hK
     (hf.1.mono_target_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.h_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hZF hH μ hμ)), Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal hf⟩
 
@@ -427,17 +427,17 @@ theorem sc_v_sequences_l {ω δ V : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLi
     (hωδ : M.mem ω δ) (hV : V_d I δ V) {c R : M.Domain} (model : Smem_d I c V R) : Sc_sequences_d I ω V R := by
   have hωV := ZF.v_ordinal_mem_l I hZF hV hωδ
   have un a (ha : M.mem a V) : ∃ p, M.mem p V ∧ M.IsUnionOf p a := by
-    obtain ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
-    obtain ⟨p, hp⟩ := KP.exists_union (ZF.modelsKP hZF) a
+    obtain_dep ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
+    obtain_dep ⟨p, hp⟩ := KP.exists_union (ZF.modelsKP hZF) a
     exact ⟨p, v_subset_mem_l I hV (ZF.v_mem_l I hZF hY hV hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
   apply (sc_sequences_mem_l I (ZF.modelsKP hZF) hω (v_transitive_l I hV) model hωV
     (sc_v_pair_l (ZF.modelsKP hZF) hδ hV) un).mpr
   refine ⟨fun A hA => ?_, fun A K μ e _ hK hμ _ seq hw idx => ?_⟩
-  · obtain ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω A
+  · obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω A
     exact ⟨K, ZF.v_fseq_mem_l I hZF hV hδ hω hωV hA hK, hK⟩
-  · obtain ⟨q, hq⟩ := ZF.fseq_ordinal_bound_l I hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
-    obtain ⟨Y, hY, hKY, hμY⟩ := v_joint_bound_l I hV hK hμ
+  · obtain_dep ⟨q, hq⟩ := ZF.fseq_ordinal_bound_l I hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
+    obtain_dep ⟨Y, hY, hKY, hμY⟩ := v_joint_bound_l I hV hK hμ
     have hqV := v_relation_mem_l I hV hδ hY (fun p hp =>
       (fn0_of_function_l (ZF.modelsKP hZF) hq.1).1 p hp |>.elim fun a ha => ha.2.elim fun b hb =>
         ⟨a, hKY a ha.1, b, hμY b hb.1, hb.2⟩)

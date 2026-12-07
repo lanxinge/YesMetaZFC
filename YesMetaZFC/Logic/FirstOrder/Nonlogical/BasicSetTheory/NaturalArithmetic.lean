@@ -19,7 +19,7 @@ open scoped Symbols
 
 /-! ## 自然数算术 -/
 
-def natural_addition_graph_condition {bound free : SetContext}
+noncomputable def natural_addition_graph_condition {bound free : SetContext}
     (left right result graph : SetTerm bound free) : SetFormula bound free :=
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
   let left' := left.weakenFree SetSort.set
@@ -31,7 +31,7 @@ def natural_addition_graph_condition {bound free : SetContext}
             SetSort.set) ∧ₘ
         (graph ·ₘ left ≐ₘ result)))
 
-def natural_addition_bound_graph_condition {bound free : SetContext}
+noncomputable def natural_addition_bound_graph_condition {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   let graph : SetTerm bound (SetSort.set :: free) := .fvar .here
   (natural_addition_graph_condition
@@ -40,18 +40,18 @@ def natural_addition_bound_graph_condition {bound free : SetContext}
     (result.weakenFree SetSort.set)
     graph).existsFreeTop SetSort.set
 
-def natural_addition_spec {bound free : SetContext}
+noncomputable def natural_addition_spec {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   (result ∈ₘ ωₘ) ∧ₘ
     natural_addition_bound_graph_condition left right result
 
-def natural_addition_definition_instance {bound free : SetContext}
+noncomputable def natural_addition_definition_instance {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   ((left ∈ₘ ωₘ) ∧ₘ (right ∈ₘ ωₘ)) ⟶ₘ
     ((result ≐ₘ (left +ₘ right)) ↔ₘ
       natural_addition_spec left right result)
 
-def natural_addition_definition_axiom : SetSentence :=
+noncomputable def natural_addition_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let left : SetOpenTerm free := .fvar (.there (.there .here))
   let right : SetOpenTerm free := .fvar (.there .here)
@@ -59,7 +59,7 @@ def natural_addition_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_addition_definition_instance left right result)
 
-def natural_multiplication_graph_condition {bound free : SetContext}
+noncomputable def natural_multiplication_graph_condition {bound free : SetContext}
     (left right result graph : SetTerm bound free) : SetFormula bound free :=
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
   let left' := left.weakenFree SetSort.set
@@ -71,7 +71,7 @@ def natural_multiplication_graph_condition {bound free : SetContext}
             ((graph' ·ₘ index) +ₘ (right.weakenFree SetSort.set)))).forallFreeTop SetSort.set) ∧ₘ
         (graph ·ₘ left ≐ₘ result)))
 
-def natural_multiplication_bound_graph_condition {bound free : SetContext}
+noncomputable def natural_multiplication_bound_graph_condition {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   let graph : SetTerm bound (SetSort.set :: free) := .fvar .here
   (natural_multiplication_graph_condition
@@ -80,18 +80,18 @@ def natural_multiplication_bound_graph_condition {bound free : SetContext}
     (result.weakenFree SetSort.set)
     graph).existsFreeTop SetSort.set
 
-def natural_multiplication_spec {bound free : SetContext}
+noncomputable def natural_multiplication_spec {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   (result ∈ₘ ωₘ) ∧ₘ
     natural_multiplication_bound_graph_condition left right result
 
-def natural_multiplication_definition_instance {bound free : SetContext}
+noncomputable def natural_multiplication_definition_instance {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   ((left ∈ₘ ωₘ) ∧ₘ (right ∈ₘ ωₘ)) ⟶ₘ
     ((result ≐ₘ (left *ₘ right)) ↔ₘ
       natural_multiplication_spec left right result)
 
-def natural_multiplication_definition_axiom : SetSentence :=
+noncomputable def natural_multiplication_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let left : SetOpenTerm free := .fvar (.there (.there .here))
   let right : SetOpenTerm free := .fvar (.there .here)
@@ -99,7 +99,7 @@ def natural_multiplication_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_multiplication_definition_instance left right result)
 
-def natural_exponentiation_graph_condition {bound free : SetContext}
+noncomputable def natural_exponentiation_graph_condition {bound free : SetContext}
     (base exponent result graph : SetTerm bound free) : SetFormula bound free :=
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
   let exponent' := exponent.weakenFree SetSort.set
@@ -111,7 +111,7 @@ def natural_exponentiation_graph_condition {bound free : SetContext}
             ((graph' ·ₘ index) *ₘ (base.weakenFree SetSort.set)))).forallFreeTop SetSort.set) ∧ₘ
         (graph ·ₘ exponent ≐ₘ result)))
 
-def natural_exponentiation_bound_graph_condition {bound free : SetContext}
+noncomputable def natural_exponentiation_bound_graph_condition {bound free : SetContext}
     (base exponent result : SetTerm bound free) : SetFormula bound free :=
   let graph : SetTerm bound (SetSort.set :: free) := .fvar .here
   (natural_exponentiation_graph_condition
@@ -120,18 +120,18 @@ def natural_exponentiation_bound_graph_condition {bound free : SetContext}
     (result.weakenFree SetSort.set)
     graph).existsFreeTop SetSort.set
 
-def natural_exponentiation_spec {bound free : SetContext}
+noncomputable def natural_exponentiation_spec {bound free : SetContext}
     (base exponent result : SetTerm bound free) : SetFormula bound free :=
   (result ∈ₘ ωₘ) ∧ₘ
     natural_exponentiation_bound_graph_condition base exponent result
 
-def natural_exponentiation_definition_instance {bound free : SetContext}
+noncomputable def natural_exponentiation_definition_instance {bound free : SetContext}
     (base exponent result : SetTerm bound free) : SetFormula bound free :=
   ((base ∈ₘ ωₘ) ∧ₘ (exponent ∈ₘ ωₘ)) ⟶ₘ
     ((result ≐ₘ base ^ₘ exponent) ↔ₘ
       natural_exponentiation_spec base exponent result)
 
-def natural_exponentiation_definition_axiom : SetSentence :=
+noncomputable def natural_exponentiation_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let base : SetOpenTerm free := .fvar (.there (.there .here))
   let exponent : SetOpenTerm free := .fvar (.there .here)
@@ -139,7 +139,7 @@ def natural_exponentiation_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_exponentiation_definition_instance base exponent result)
 
-def natural_difference_step_condition {bound free : SetContext}
+noncomputable def natural_difference_step_condition {bound free : SetContext}
     (graph index : SetTerm bound free) : SetFormula bound free :=
   let previous : SetTerm bound (SetSort.set :: free) := .fvar .here
   let graph' := graph.weakenFree SetSort.set
@@ -149,7 +149,7 @@ def natural_difference_step_condition {bound free : SetContext}
     ((((graph' ·ₘ index') ≐ₘ Sₘ(previous)) ∧ₘ
         ((graph' ·ₘ Sₘ(index')) ≐ₘ previous)).existsFreeTop SetSort.set)
 
-def natural_difference_graph_condition {bound free : SetContext}
+noncomputable def natural_difference_graph_condition {bound free : SetContext}
     (left right result graph : SetTerm bound free) : SetFormula bound free :=
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
   let graph' := graph.weakenFree SetSort.set
@@ -159,7 +159,7 @@ def natural_difference_graph_condition {bound free : SetContext}
       ((((index ∈ₘ right') ⟶ₘ natural_difference_step_condition graph' index).forallFreeTop SetSort.set) ∧ₘ
         (graph ·ₘ right ≐ₘ result)))
 
-def natural_difference_spec {bound free : SetContext}
+noncomputable def natural_difference_spec {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   (result ∈ₘ ωₘ) ∧ₘ
     (let graph : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -169,13 +169,13 @@ def natural_difference_spec {bound free : SetContext}
        (result.weakenFree SetSort.set)
        graph).existsFreeTop SetSort.set)
 
-def natural_difference_definition_instance {bound free : SetContext}
+noncomputable def natural_difference_definition_instance {bound free : SetContext}
     (left right result : SetTerm bound free) : SetFormula bound free :=
   ((left ∈ₘ ωₘ) ∧ₘ (right ∈ₘ ωₘ)) ⟶ₘ
     ((result ≐ₘ (left -ₘ right)) ↔ₘ
       natural_difference_spec left right result)
 
-def natural_difference_definition_axiom : SetSentence :=
+noncomputable def natural_difference_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let left : SetOpenTerm free := .fvar (.there (.there .here))
   let right : SetOpenTerm free := .fvar (.there .here)
@@ -185,7 +185,7 @@ def natural_difference_definition_axiom : SetSentence :=
 
 /-! ## 有限序列与递归序列 -/
 
-def finite_sequence_member_condition {bound free : SetContext}
+noncomputable def finite_sequence_member_condition {bound free : SetContext}
     (source sequence : SetTerm bound free) : SetFormula bound free :=
   let length : SetTerm bound (SetSort.set :: free) := .fvar .here
   (length ∈ₘ ωₘ ∧ₘ
@@ -193,27 +193,27 @@ def finite_sequence_member_condition {bound free : SetContext}
       (sequence.weakenFree SetSort.set) length (source.weakenFree SetSort.set)).existsFreeTop
       SetSort.set
 
-def finite_sequence_space_spec {bound free : SetContext}
+noncomputable def finite_sequence_space_spec {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   let sequence : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((sequence ∈ₘ candidate.weakenFree SetSort.set) ↔ₘ
     finite_sequence_member_condition
       (source.weakenFree SetSort.set) sequence).forallFreeTop SetSort.set
 
-def finite_sequence_space_definition_instance {bound free : SetContext}
+noncomputable def finite_sequence_space_definition_instance {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   (source ≠ₘ ∅ₘ) ⟶ₘ
     ((candidate ≐ₘ seq_spaceₘ(source)) ↔ₘ
       finite_sequence_space_spec source candidate)
 
-def finite_sequence_space_definition_axiom : SetSentence :=
+noncomputable def finite_sequence_space_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
   let source : SetOpenTerm free := .fvar (.there .here)
   let candidate : SetOpenTerm free := .fvar .here
   Metatheory.Formula.forall_close
     (finite_sequence_space_definition_instance source candidate)
 
-def recursive_sequence_step_condition {bound free : SetContext}
+noncomputable def recursive_sequence_step_condition {bound free : SetContext}
     (source seed recursion sequence : SetTerm bound free) : SetFormula bound free :=
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
   let firstValue : SetTerm bound
@@ -245,12 +245,12 @@ def recursive_sequence_step_condition {bound free : SetContext}
         (Sₘ(index) ∈ₘ domₘ(sequence.weakenFree SetSort.set))) ⟶ₘ
       witness).forallFreeTop SetSort.set)
 
-def recursive_sequence_member_condition {bound free : SetContext}
+noncomputable def recursive_sequence_member_condition {bound free : SetContext}
     (source seed recursion sequence : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_member_condition source sequence ∧ₘ
     recursive_sequence_step_condition source seed recursion sequence
 
-def recursive_sequence_space_spec {bound free : SetContext}
+noncomputable def recursive_sequence_space_spec {bound free : SetContext}
     (source seed recursion candidate : SetTerm bound free) : SetFormula bound free :=
   let sequence : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((sequence ∈ₘ candidate.weakenFree SetSort.set) ↔ₘ
@@ -260,14 +260,14 @@ def recursive_sequence_space_spec {bound free : SetContext}
       (recursion.weakenFree SetSort.set)
       sequence).forallFreeTop SetSort.set
 
-def recursive_sequence_space_definition_instance {bound free : SetContext}
+noncomputable def recursive_sequence_space_definition_instance {bound free : SetContext}
     (source seed recursion candidate : SetTerm bound free) : SetFormula bound free :=
   ((seed ∈ₘ source) ∧ₘ
       is_mapping_formula recursion (source ×ₘ ωₘ) source) ⟶ₘ
     ((candidate ≐ₘ rec_seq_spaceₘ(source, seed, recursion)) ↔ₘ
       recursive_sequence_space_spec source seed recursion candidate)
 
-def recursive_sequence_space_definition_axiom : SetSentence :=
+noncomputable def recursive_sequence_space_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
   let source : SetOpenTerm free := .fvar (.there (.there (.there .here)))
   let seed : SetOpenTerm free := .fvar (.there (.there .here))
@@ -277,18 +277,18 @@ def recursive_sequence_space_definition_axiom : SetSentence :=
     (recursive_sequence_space_definition_instance
       source seed recursion candidate)
 
-def omega_recursive_sequence_spec {bound free : SetContext}
+noncomputable def omega_recursive_sequence_spec {bound free : SetContext}
     (source seed recursion candidate : SetTerm bound free) : SetFormula bound free :=
   candidate ≐ₘ (⋃ₘ rec_seq_spaceₘ(source, seed, recursion))
 
-def omega_recursive_sequence_definition_instance {bound free : SetContext}
+noncomputable def omega_recursive_sequence_definition_instance {bound free : SetContext}
     (source seed recursion candidate : SetTerm bound free) : SetFormula bound free :=
   ((seed ∈ₘ source) ∧ₘ
       is_mapping_formula recursion (source ×ₘ ωₘ) source) ⟶ₘ
     ((candidate ≐ₘ ω_rec_seqₘ(source, seed, recursion)) ↔ₘ
       omega_recursive_sequence_spec source seed recursion candidate)
 
-def omega_recursive_sequence_definition_axiom : SetSentence :=
+noncomputable def omega_recursive_sequence_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
   let source : SetOpenTerm free := .fvar (.there (.there (.there .here)))
   let seed : SetOpenTerm free := .fvar (.there (.there .here))
@@ -300,69 +300,69 @@ def omega_recursive_sequence_definition_axiom : SetSentence :=
 
 /-! ## 无限性与可数性 -/
 
-def is_infinite_condition {bound free : SetContext}
+noncomputable def is_infinite_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   let natural : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((natural ∈ₘ ωₘ) ⟶ₘ ¬ₘ (set.weakenFree SetSort.set ≈ₘ natural)).forallFreeTop
     SetSort.set
 
-def is_countable_condition {bound free : SetContext}
+noncomputable def is_countable_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   let function : SetTerm bound (SetSort.set :: free) := .fvar .here
   (is_surjective_formula function ωₘ (set.weakenFree SetSort.set)).existsFreeTop
     SetSort.set
 
-def is_uncountable_condition {bound free : SetContext}
+noncomputable def is_uncountable_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   ¬ₘ is_countable_condition set
 
-def is_countably_infinite_condition {bound free : SetContext}
+noncomputable def is_countably_infinite_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   set ≈ₘ ωₘ
 
-def is_infinite_definition_instance {bound free : SetContext}
+noncomputable def is_infinite_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   infiniteₘ(set) ↔ₘ is_infinite_condition set
 
-def is_countable_definition_instance {bound free : SetContext}
+noncomputable def is_countable_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   countableₘ(set) ↔ₘ is_countable_condition set
 
-def is_uncountable_definition_instance {bound free : SetContext}
+noncomputable def is_uncountable_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   uncountableₘ(set) ↔ₘ is_uncountable_condition set
 
-def is_countably_infinite_definition_instance {bound free : SetContext}
+noncomputable def is_countably_infinite_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   countably_infiniteₘ(set) ↔ₘ is_countably_infinite_condition set
 
-def is_infinite_definition_axiom : SetSentence :=
+noncomputable def is_infinite_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_infinite_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
-def is_countable_definition_axiom : SetSentence :=
+noncomputable def is_countable_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_countable_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
-def is_uncountable_definition_axiom : SetSentence :=
+noncomputable def is_uncountable_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_uncountable_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
-def is_countably_infinite_definition_axiom : SetSentence :=
+noncomputable def is_countably_infinite_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_countably_infinite_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
 /-! ## `ω × ω` 的典型序与 Gödel 编码 -/
 
-def natural_leq_condition {bound free : SetContext}
+noncomputable def natural_leq_condition {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   (left ≐ₘ right) ∨ₘ (left ∈ₘ right)
 
-def omega_pair_less_condition {bound free : SetContext}
+noncomputable def omega_pair_less_condition {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   ((left ∈ₘ (ωₘ ×ₘ ωₘ)) ∧ₘ (right ∈ₘ (ωₘ ×ₘ ωₘ))) ⟶ₘ
     ((¬ₘ (maxεₘ(ωₘ, left) ∈ₘ maxεₘ(ωₘ, right))) ⟶ₘ
@@ -372,18 +372,18 @@ def omega_pair_less_condition {bound free : SetContext}
           (((left)₀ₘ ≐ₘ (right)₀ₘ) ∧ₘ
             ((left)₁ₘ ∈ₘ (right)₁ₘ)))))
 
-def omega_pair_less_definition_instance {bound free : SetContext}
+noncomputable def omega_pair_less_definition_instance {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   omega_pair_less_formula left right ↔ₘ
     omega_pair_less_condition left right
 
-def omega_pair_less_definition_axiom : SetSentence :=
+noncomputable def omega_pair_less_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (omega_pair_less_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
 
-def godel_pairing_condition {bound free : SetContext}
+noncomputable def godel_pairing_condition {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ∈ₘ ωₘ) ∧ₘ
     (((left ∈ₘ right) ⟶ₘ
@@ -391,13 +391,13 @@ def godel_pairing_condition {bound free : SetContext}
       ((natural_leq_condition right left) ⟶ₘ
         (candidate ≐ₘ (((left ^ₘ Sₘ(Sₘ(∅ₘ))) +ₘ left) +ₘ right))))
 
-def godel_pairing_definition_instance {bound free : SetContext}
+noncomputable def godel_pairing_definition_instance {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   ((left ∈ₘ ωₘ) ∧ₘ (right ∈ₘ ωₘ)) ⟶ₘ
     ((candidate ≐ₘ godel_pairₘ(left, right)) ↔ₘ
       godel_pairing_condition left right candidate)
 
-def godel_pairing_definition_axiom : SetSentence :=
+noncomputable def godel_pairing_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (godel_pairing_definition_instance
       (.fvar (.there (.there .here)) :
@@ -409,61 +409,61 @@ def godel_pairing_definition_axiom : SetSentence :=
 
 /-! ## 理论组合与嵌入 -/
 
-def natural_addition_theory : SetTheory :=
+noncomputable def natural_addition_theory : SetTheory :=
   Theory.insert natural_addition_definition_axiom natural_set_theory
 
-def natural_multiplication_theory : SetTheory :=
+noncomputable def natural_multiplication_theory : SetTheory :=
   Theory.insert natural_multiplication_definition_axiom
     natural_addition_theory
 
-def natural_exponentiation_theory : SetTheory :=
+noncomputable def natural_exponentiation_theory : SetTheory :=
   Theory.insert natural_exponentiation_definition_axiom
     natural_multiplication_theory
 
 /-- 只携带配数定义及其真正依赖的最弱算术理论。 -/
-def godel_pairing_core_theory : SetTheory :=
+noncomputable def godel_pairing_core_theory : SetTheory :=
   Theory.insert godel_pairing_definition_axiom
     natural_exponentiation_theory
 
-def infinite_predicate_theory : SetTheory :=
+noncomputable def infinite_predicate_theory : SetTheory :=
   Theory.insert is_infinite_definition_axiom natural_exponentiation_theory
 
-def countable_predicate_theory : SetTheory :=
+noncomputable def countable_predicate_theory : SetTheory :=
   Theory.insert is_countable_definition_axiom infinite_predicate_theory
 
-def uncountable_predicate_theory : SetTheory :=
+noncomputable def uncountable_predicate_theory : SetTheory :=
   Theory.insert is_uncountable_definition_axiom countable_predicate_theory
 
-def countably_infinite_predicate_theory : SetTheory :=
+noncomputable def countably_infinite_predicate_theory : SetTheory :=
   Theory.insert is_countably_infinite_definition_axiom
     uncountable_predicate_theory
 
-def cardinality_classification_theory : SetTheory :=
+noncomputable def cardinality_classification_theory : SetTheory :=
   countably_infinite_predicate_theory
 
-def finite_sequence_space_theory : SetTheory :=
+noncomputable def finite_sequence_space_theory : SetTheory :=
   Theory.insert finite_sequence_space_definition_axiom
     cardinality_classification_theory
 
-def recursive_sequence_space_theory : SetTheory :=
+noncomputable def recursive_sequence_space_theory : SetTheory :=
   Theory.insert recursive_sequence_space_definition_axiom
     finite_sequence_space_theory
 
-def omega_recursive_sequence_theory : SetTheory :=
+noncomputable def omega_recursive_sequence_theory : SetTheory :=
   Theory.insert omega_recursive_sequence_definition_axiom
     recursive_sequence_space_theory
 
-def natural_difference_theory : SetTheory :=
+noncomputable def natural_difference_theory : SetTheory :=
   Theory.insert natural_difference_definition_axiom
     omega_recursive_sequence_theory
 
-def omega_pair_order_theory : SetTheory :=
+noncomputable def omega_pair_order_theory : SetTheory :=
   Theory.insert omega_pair_less_definition_axiom natural_difference_theory
 
-def godel_pairing_theory : SetTheory :=
+noncomputable def godel_pairing_theory : SetTheory :=
   Theory.insert godel_pairing_definition_axiom omega_pair_order_theory
 
-def natural_arithmetic_theory : SetTheory :=
+noncomputable def natural_arithmetic_theory : SetTheory :=
   godel_pairing_theory
 
 /-! ## 算术定义合同 -/

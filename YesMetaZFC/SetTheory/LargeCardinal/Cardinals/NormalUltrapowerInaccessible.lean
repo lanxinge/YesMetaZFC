@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 恒等种子与地面 κ 共用累积层的完整幂集。正则性与强极限性只在这两层中比较，
     再由原正规测度的 Łoś 反射得到严格无界的不可达点集。 -/
@@ -24,11 +24,11 @@ theorem nm_inaccessible_reflect_l {ω κ U : M.Domain}
   let NZ := ZFC.models_zf_l (nu_models_zfc_l CM hU)
   have hk := reg.isCardinal.1
   have lim := reg.isLimitOrdinal
-  obtain ⟨V,rV⟩ := ZF.v_exists_l I Z hk
-  obtain ⟨P,B,Q,pow,copy,_,target,_,_,_⟩ :=
+  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z hk
+  obtain_dep ⟨P,B,Q,pow,copy,_,target,_,_,_⟩ :=
     nu_rank_power_l CM hU hw above hk hn complete normal rV
-  obtain ⟨s,id⟩ := nu_identity_exists_l Z κ
-  obtain ⟨w,iw⟩ := nu_image_total_l I hU.1 Z ω
+  obtain_dep ⟨s,id⟩ := nu_identity_exists_l Z κ
+  obtain_dep ⟨w,iw⟩ := nu_image_total_l I hU.1 Z ω
   let k := nu_class_l I hU.1 s
   have ck : Nu_copy_d CM hU κ k := nu_identity_seed_l Z hk hU hn complete normal id
   have wV := ZF.v_ordinal_mem_l I Z rV above
@@ -62,7 +62,7 @@ theorem nm_inaccessible_reflect_l {ω κ U : M.Domain}
       Formula.satisfies_isRegularCardinal_iff (kp_pair_l (ZF.modelsKP ZT)) ZT.1,
       Formula.satisfies_isStrongLimitCardinal_iff (kp_pair_l (ZF.modelsKP ZT)) ZT.1]
     rfl
-  obtain ⟨C,sep,refl⟩ := nu_reflect_l CM hU φ closed a b (fun _ => iw) id
+  obtain_dep ⟨C,sep,refl⟩ := nu_reflect_l CM hU φ closed a b (fun _ => iw) id
   have large := refl.mp ((read NZ (b.push k)).mpr new)
   exact ⟨C,large,fun α => (sep α).trans (and_congr_right fun _ => read Z (a.push α)),
     nm_large_unbounded_l Z hk hU hn complete large⟩
@@ -74,10 +74,10 @@ theorem measurable_inaccessible_reflect_l {ω κ : M.Domain}
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I CM
-  obtain ⟨U,hU,hn,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l CM) meas
-  obtain ⟨_,w,_,hw',above,_,_,_⟩ := meas
+  obtain_dep ⟨U,hU,hn,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l CM) meas
+  obtain_dep ⟨_,w,_,hw',above,_,_,_⟩ := meas
   have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
-  obtain ⟨C,_,points,up⟩ := nm_inaccessible_reflect_l CM hw (eq ▸ above) reg strong hU hn complete normal
+  obtain_dep ⟨C,_,points,up⟩ := nm_inaccessible_reflect_l CM hw (eq ▸ above) reg strong hU hn complete normal
   exact ⟨C,points,up⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

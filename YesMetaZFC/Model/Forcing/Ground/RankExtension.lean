@@ -42,30 +42,30 @@ theorem rank_extension_l (s : Smem_d I c X R) {ω δ : M.Domain} (hw : M.IsOmega
   let ZE := preserves_zf_l OM Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   have eg a := (gval_check_map_l OM Z g gb e ec a (e a)).mpr rfl
-  obtain ⟨Y,V,j,_,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z s tr ZN O g e ei ef eg
+  obtain_dep ⟨Y,V,j,_,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z s tr ZN O g e ei ef eg
   have o := image_ordinal_l e ei ef Z.1 (internal_foundation_l OM Z g) reg.isCardinal.1
-  obtain ⟨Y',rY⟩ := ZF.v_exists_l J ZE o
+  obtain_dep ⟨Y',rY⟩ := ZF.v_exists_l J ZE o
   have native {t : M.Domain} (tX : M.mem t X) (nt : Name_d M Q.val t) : Name_d 𝒩[s] Q ⟨t,tX⟩ := by
-    obtain ⟨S,sX,tS,ss⟩ := np_small_support_l Z rank reg.isLimitOrdinal tX nt
+    obtain_dep ⟨S,sX,tS,ss⟩ := np_small_support_l Z rank reg.isLimitOrdinal tX nt
     let S₀ : (𝒩[s]).Domain := ⟨S,sX⟩
     exact ⟨S₀,(image_member_l Subtype.val fi f).mp tS,(image_supp_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f).mpr ss⟩
   have eval {t : M.Domain} (tX : M.mem t X) {x : E.Domain} (tx : Qval_d M Q.val T.val z.val G t x) :
       ∃ y, Qval_d 𝒩[s] Q T z (G ∘ Subtype.val) ⟨t,tX⟩ y ∧ j y = x := by
-    obtain ⟨y,ty⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) (native tX (qval_name_l tx))
+    obtain_dep ⟨y,ty⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) (native tX (qval_name_l tx))
     exact ⟨y,ty,qval_unique_l (vals _ _ ty) tx⟩
   have eq : Y = Y' := ZE.1.eq_of_same_members _ _ fun x => ⟨fun hx => by
     obtain ⟨a,rfl⟩ := (jY x).mp hx
-    obtain ⟨t,_,ta⟩ := value_name_l a
+    obtain_dep ⟨t,_,ta⟩ := value_name_l a
     exact name_value_rank_l Z rank OM g gb e ei ef ec rY t.property (vals t a ta),fun hx => by
-    obtain ⟨t,tX,tx⟩ := rank_name_cover_l CM hw above reg strong rank Q.property OM g gb e ei ef ec rY x hx
-    obtain ⟨y,_,eq⟩ := eval tX tx
+    obtain_dep ⟨t,tX,tx⟩ := rank_name_cover_l CM hw above reg strong rank Q.property OM g gb e ei ef ec rY x hx
+    obtain_dep ⟨y,_,eq⟩ := eval tX tx
     exact (jY x).mpr ⟨y,eq⟩⟩
   subst Y'
-  refine ⟨Y,V,rY,j,ji,jY,jf,vals,fun _ ht _ tx => eval ht tx,fun t x => (table t x).trans ⟨?_,?_⟩⟩
+  refine_pack ⟨Y,V,rY,j,ji,jY,jf,vals,fun _ ht _ tx => eval ht tx,fun t x => (table t x).trans ⟨?_,?_⟩⟩
   · rintro ⟨a,y,rfl,_,ax,_⟩
     exact ⟨a.property,ax⟩
   · rintro ⟨tX,tx⟩
-    obtain ⟨y,ty,out⟩ := eval tX tx
-    exact ⟨⟨t,tX⟩,y,rfl,ty,tx,out⟩
+    obtain_dep ⟨y,ty,out⟩ := eval tX tx
+    exact_pack ⟨⟨t,tX⟩,y,rfl,ty,tx,out⟩
 
 end YesMetaZFC.Model.Forcing.Internal

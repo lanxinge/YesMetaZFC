@@ -25,31 +25,31 @@ open IntrinsicLogicalCertificate
 
 set_option autoImplicit false
 
-abbrev schema_free : SetContext := [SetSort.set, SetSort.set]
+noncomputable abbrev schema_free : SetContext := [SetSort.set, SetSort.set]
 
-def schema_formula_slot : SetOpenTerm schema_free :=
+noncomputable def schema_formula_slot : SetOpenTerm schema_free :=
   .fvar .here
 
-def schema_certificate_slot : SetOpenTerm schema_free :=
+noncomputable def schema_certificate_slot : SetOpenTerm schema_free :=
   .fvar (.there .here)
 
 /-! ## Hilbert 结构码组合 -/
 
-def schema_conjunction_code {bound free : SetContext}
+noncomputable def schema_conjunction_code {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   neg_codeₘ(imp_codeₘ(left, neg_codeₘ(right)))
 
-def schema_iff_code {bound free : SetContext}
+noncomputable def schema_iff_code {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   neg_codeₘ(imp_codeₘ(
     imp_codeₘ(left, right),
     neg_codeₘ(imp_codeₘ(right, left))))
 
-def schema_exists_code {bound free : SetContext}
+noncomputable def schema_exists_code {bound free : SetContext}
     (body : SetTerm bound free) : SetTerm bound free :=
   neg_codeₘ(all_codeₘ(neg_codeₘ(body)))
 
-def schema_certificate_payload {bound free : SetContext}
+noncomputable def schema_certificate_payload {bound free : SetContext}
     (tag : Nat) (parameterCount bodyCode : SetTerm bound free) :
     SetTerm bound free :=
   godel_pairₘ(numₘ(tag), godel_pairₘ(parameterCount, bodyCode))
@@ -71,7 +71,7 @@ def schema_certificate_payload {bound free : SetContext}
 
 /-! ## 分离核心 -/
 
-def separation_core_code {bound free : SetContext}
+noncomputable def separation_core_code {bound free : SetContext}
     (bodyCode : SetTerm bound free) : SetTerm bound free :=
   let element : SetTerm bound free := bound_var_codeₘ(numₘ(0))
   let source : SetTerm bound free := bound_var_codeₘ(numₘ(1))
@@ -101,7 +101,7 @@ def separation_core_code {bound free : SetContext}
 
 /-! ## 收集核心 -/
 
-def collection_core_code {bound free : SetContext}
+noncomputable def collection_core_code {bound free : SetContext}
     (bodyUnderOne bodyUnderTwo : SetTerm bound free) :
     SetTerm bound free :=
   let familyInAntecedent : SetTerm bound free := bound_var_codeₘ(numₘ(2))
@@ -129,7 +129,7 @@ def collection_core_code {bound free : SetContext}
 
 /-! ## 替换核心 -/
 
-def replacement_core_code {bound free : SetContext}
+noncomputable def replacement_core_code {bound free : SetContext}
     (firstOutputCode secondOutputCode imageCode : SetTerm bound free) :
     SetTerm bound free :=
   let firstOutput : SetTerm bound free := bound_var_codeₘ(numₘ(1))
@@ -177,10 +177,10 @@ def replacement_core_code {bound free : SetContext}
 
 /-! ## witness 上下文 -/
 
-abbrev schema_bound : SetContext :=
+noncomputable abbrev schema_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
 
-def schema_plan : BoundedWitnessPlan schema_free [] schema_bound :=
+noncomputable def schema_plan : BoundedWitnessPlan schema_free [] schema_bound :=
   .cons (ωₘ : SetTerm [] schema_free)
     (.cons
       (weaken_bound_context [SetSort.set]
@@ -194,41 +194,41 @@ def schema_plan : BoundedWitnessPlan schema_free [] schema_bound :=
             (syntax_formula_code_set_term : SetOpenTerm schema_free))
           (.nil _))))
 
-def schema_parameter : SetTerm schema_bound schema_free :=
+noncomputable def schema_parameter : SetTerm schema_bound schema_free :=
   .bvar (.there (.there (.there .here)))
 
-def schema_body : SetTerm schema_bound schema_free :=
+noncomputable def schema_body : SetTerm schema_bound schema_free :=
   .bvar (.there (.there .here))
 
-def schema_shift_one : SetTerm schema_bound schema_free :=
+noncomputable def schema_shift_one : SetTerm schema_bound schema_free :=
   .bvar (.there .here)
 
-def schema_shift_two : SetTerm schema_bound schema_free :=
+noncomputable def schema_shift_two : SetTerm schema_bound schema_free :=
   .bvar .here
 
 /-! ## cutoff 提升 -/
 
-def schema_shift_one_condition
+noncomputable def schema_shift_one_condition
     {bound free : SetContext}
     (parameter bodyCode shiftOne : SetTerm bound free) :
     SetFormula bound free :=
   formula_weaken_bound_condition
     (Sₘ(parameter)) numₘ(1) bodyCode shiftOne
 
-def schema_shift_two_condition
+noncomputable def schema_shift_two_condition
     {bound free : SetContext}
     (parameter shiftOne shiftTwo : SetTerm bound free) :
     SetFormula bound free :=
   formula_weaken_bound_condition
     (Sₘ(Sₘ(parameter))) numₘ(1) shiftOne shiftTwo
 
-def collection_shift_one_condition
+noncomputable def collection_shift_one_condition
     (parameter bodyCode shiftOne : SetTerm schema_bound schema_free) :
     SetFormula schema_bound schema_free :=
   formula_weaken_bound_condition
     (Sₘ(Sₘ(parameter))) numₘ(2) bodyCode shiftOne
 
-def collection_shift_two_condition
+noncomputable def collection_shift_two_condition
     (parameter shiftOne shiftTwo : SetTerm schema_bound schema_free) :
     SetFormula schema_bound schema_free :=
   formula_weaken_bound_condition
@@ -236,7 +236,7 @@ def collection_shift_two_condition
 
 /-! ## 分离分支 -/
 
-def separation_condition_at
+noncomputable def separation_condition_at
     {bound free : SetContext}
     (formula certificate parameter bodyCode shiftOne shiftTwo :
       SetTerm bound free) : SetFormula bound free :=
@@ -251,7 +251,7 @@ def separation_condition_at
             formula_code_condition numₘ(0) formula) ∧ₘ
           forall_prefix_code_condition parameter coreCode formula)))
 
-def separation_condition
+noncomputable def separation_condition
     (formula certificate : SetTerm schema_bound schema_free) :
     SetFormula schema_bound schema_free :=
   separation_condition_at formula certificate
@@ -337,7 +337,7 @@ theorem separation_condition_delta0
           (Formula.IsDelta0.conj
             (Formula.IsDelta0.conj hCore hFormula) hPrefix)))
 
-def separation_branch : BoundedBinaryBranch schema_free where
+noncomputable def separation_branch : BoundedBinaryBranch schema_free where
   tag := 0
   bound := schema_bound
   plan := schema_plan
@@ -348,7 +348,7 @@ def separation_branch : BoundedBinaryBranch schema_free where
 
 /-! ## 收集分支 -/
 
-def collection_condition
+noncomputable def collection_condition
     (formula certificate : SetTerm schema_bound schema_free) :
     SetFormula schema_bound schema_free :=
   let parameter := schema_parameter
@@ -423,7 +423,7 @@ theorem collection_condition_delta0
           (Formula.IsDelta0.conj
             (Formula.IsDelta0.conj hCore hFormula) hPrefix)))
 
-def collection_branch : BoundedBinaryBranch schema_free where
+noncomputable def collection_branch : BoundedBinaryBranch schema_free where
   tag := 1
   bound := schema_bound
   plan := schema_plan
@@ -434,11 +434,11 @@ def collection_branch : BoundedBinaryBranch schema_free where
 
 /-! ## 替换分支 -/
 
-abbrev replacement_bound : SetContext :=
+noncomputable abbrev replacement_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set, SetSort.set,
     SetSort.set, SetSort.set, SetSort.set]
 
-def replacement_plan :
+noncomputable def replacement_plan :
     BoundedWitnessPlan schema_free [] replacement_bound :=
   .cons (ωₘ : SetTerm [] schema_free)
     (.cons
@@ -467,63 +467,63 @@ def replacement_plan :
                   (syntax_formula_code_set_term : SetOpenTerm schema_free))
                 (.nil _)))))))
 
-def replacement_parameter : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_parameter : SetTerm replacement_bound schema_free :=
   .bvar (.there (.there (.there (.there (.there (.there .here))))))
 
-def replacement_body : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_body : SetTerm replacement_bound schema_free :=
   .bvar (.there (.there (.there (.there (.there .here)))))
 
-def replacement_first_output : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_first_output : SetTerm replacement_bound schema_free :=
   .bvar (.there (.there (.there (.there .here))))
 
-def replacement_second_output : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_second_output : SetTerm replacement_bound schema_free :=
   .bvar (.there (.there (.there .here)))
 
-def replacement_under_one : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_under_one : SetTerm replacement_bound schema_free :=
   .bvar (.there (.there .here))
 
-def replacement_under_two : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_under_two : SetTerm replacement_bound schema_free :=
   .bvar (.there .here)
 
-def replacement_image : SetTerm replacement_bound schema_free :=
+noncomputable def replacement_image : SetTerm replacement_bound schema_free :=
   .bvar .here
 
-def replacement_first_output_condition
+noncomputable def replacement_first_output_condition
     {bound free : SetContext}
     (parameter bodyCode firstOutputCode :
       SetTerm bound free) : SetFormula bound free :=
   formula_weaken_bound_condition
     (Sₘ(Sₘ(parameter))) numₘ(0) bodyCode firstOutputCode
 
-def replacement_second_output_condition
+noncomputable def replacement_second_output_condition
     {bound free : SetContext}
     (parameter bodyCode secondOutputCode :
       SetTerm bound free) : SetFormula bound free :=
   formula_weaken_bound_condition
     (Sₘ(Sₘ(parameter))) numₘ(1) bodyCode secondOutputCode
 
-def replacement_under_one_condition
+noncomputable def replacement_under_one_condition
     {bound free : SetContext}
     (parameter bodyCode underOneCode :
       SetTerm bound free) : SetFormula bound free :=
   formula_weaken_bound_condition
     (Sₘ(Sₘ(parameter))) numₘ(2) bodyCode underOneCode
 
-def replacement_under_two_condition
+noncomputable def replacement_under_two_condition
     {bound free : SetContext}
     (parameter underOneCode underTwoCode :
       SetTerm bound free) : SetFormula bound free :=
   formula_weaken_bound_condition
     (Sₘ(Sₘ(Sₘ(parameter)))) numₘ(2) underOneCode underTwoCode
 
-def replacement_image_condition
+noncomputable def replacement_image_condition
     {bound free : SetContext}
     (parameter underTwoCode imageCode :
       SetTerm bound free) : SetFormula bound free :=
   formula_swap_bound_condition
     (Sₘ(Sₘ(Sₘ(Sₘ(parameter))))) numₘ(0) underTwoCode imageCode
 
-def replacement_condition_at
+noncomputable def replacement_condition_at
     {bound free : SetContext}
     (formula certificate parameter bodyCode firstOutputCode secondOutputCode
       underOneCode underTwoCode imageCode : SetTerm bound free) :
@@ -548,7 +548,7 @@ def replacement_condition_at
                 formula_code_condition numₘ(0) formula) ∧ₘ
               forall_prefix_code_condition parameter coreCode formula)))))
 
-def replacement_condition
+noncomputable def replacement_condition
     (formula certificate : SetTerm replacement_bound schema_free) :
     SetFormula replacement_bound schema_free :=
   replacement_condition_at formula certificate
@@ -687,7 +687,7 @@ theorem replacement_condition_delta0
               (Formula.IsDelta0.conj
                 (Formula.IsDelta0.conj hCore hFormula) hPrefix)))))
 
-def replacement_branch : BoundedBinaryBranch schema_free where
+noncomputable def replacement_branch : BoundedBinaryBranch schema_free where
   tag := 2
   bound := replacement_bound
   plan := replacement_plan
@@ -696,10 +696,10 @@ def replacement_branch : BoundedBinaryBranch schema_free where
     intro formula certificate
     exact replacement_condition_delta0 formula certificate
 
-def schema_branches : List (BoundedBinaryBranch schema_free) :=
+noncomputable def schema_branches : List (BoundedBinaryBranch schema_free) :=
   [separation_branch, collection_branch]
 
-def replacement_schema_branches :
+noncomputable def replacement_schema_branches :
     List (BoundedBinaryBranch schema_free) :=
   [separation_branch, replacement_branch]
 

@@ -57,7 +57,7 @@ theorem projection_get_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hGraph : Witness (ObjectHorn.step ObjectProjection.rules) (node 𝒩 1 [input, index, output])) :
     HornProv 𝒩 ObjectProjection.rules (node 𝒩 1 [input, index, output]) := by
   have hFields : ∀ v, v ∈ [input, index, output] → mem 𝒩 v (w 𝒩) := by simp [hi, hk, ho]
-  obtain ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
+  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
     rule_cases h𝒩 ObjectProjection.rules (node_natural h𝒩 1 hFields) hGraph
   rw [hHead]
   apply horn_rule_values h𝒩 ObjectProjection.rules rule hRule (ObjectProjection.head_variables rule hRule) values hv hGuards
@@ -107,7 +107,7 @@ theorem projection_get_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
 theorem projection_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) root) : HornProv 𝒩 ObjectProjection.rules root := by
-  obtain ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases h𝒩 ObjectProjection.rules hr hg
+  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases h𝒩 ObjectProjection.rules hr hg
   rw [hHead]
   apply horn_rule_values h𝒩 ObjectProjection.rules rule hRule (ObjectProjection.head_variables rule hRule) values hv hGuards
   intro premise hp

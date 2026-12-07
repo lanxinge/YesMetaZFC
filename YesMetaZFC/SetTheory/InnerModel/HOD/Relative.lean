@@ -14,10 +14,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Ha_d (k : Bool) (A x : M.Domain) : Prop :=
+noncomputable def Ha_d (k : Bool) (A x : M.Domain) : Prop :=
   ∃ T, M.TransitiveSet T ∧ M.mem x T ∧ ∀ y, M.mem y T → Oa_d k A y
-abbrev Hb_d (A x : M.Domain) := Ha_d false A x
-abbrev Hp_d (A x : M.Domain) := Ha_d true A x
+noncomputable abbrev Hb_d (A x : M.Domain) := Ha_d false A x
+noncomputable abbrev Hp_d (A x : M.Domain) := Ha_d true A x
 
 variable (hE : Extensional M) (k : Bool) in
 set_predicate existing Ha_d / ha_m (A x) in M using hE satisfies ha_read_l :=
@@ -31,11 +31,11 @@ theorem ha_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k : Bool) (A x : Term 
 
 theorem ha_oa_l {k A x} (h : Ha_d (M := M) k A x) : Oa_d k A x := h.elim fun _ h => h.2.2 x h.2.1
 theorem ha_trans_l {k A x y} (h : Ha_d (M := M) k A x) (hy : M.mem y x) : Ha_d k A y := by
-  obtain ⟨T, ht, hx, ho⟩ := h
+  obtain_dep ⟨T, ht, hx, ho⟩ := h
   exact ⟨T, ht, ht x hx y hy, ho⟩
 
 theorem hb_of_hod_l (hZF : M.Models ZF) (A : M.Domain) {x} (h : Hod_d x) : Hb_d A x := by
-  obtain ⟨T, ht, hx, ho⟩ := h
+  obtain_dep ⟨T, ht, hx, ho⟩ := h
   exact ⟨T, ht, hx, fun y hy => oa_bracket_l.mpr (ob_of_od_l hZF A (ho y hy))⟩
 
 /-- 序数参数不改变遗传序数可定义类。 -/
@@ -46,13 +46,13 @@ theorem hb_ordinal_parameter_l (hZF : M.Models ZF) {A x : M.Domain} (hA : M.IsOr
   exact ⟨T, ht, hx, fun y hy => (ob_ordinal_parameter_l hZF hA).mp (oa_bracket_l.mp (ho y hy))⟩
 
 theorem ha_ordinal_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {x} (hx : M.IsOrdinal x) : Ha_d k A x := by
-  obtain ⟨s, hs, hxs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) hx
+  obtain_dep ⟨s, hs, hxs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) hx
   exact ⟨s, hs.transitive, hxs.predecessor_mem, fun y hy => oa_ordinal_l hZF k A (hs.mem hy)⟩
 
 /-- 可定义集合的成员已遗传可定义时，分离出一个遗传容器即可。 -/
 theorem ha_of_members_l (hZF : M.Models ZF) {k A x} (hx : Oa_d (M := M) k A x)
     (hm : ∀ y, M.mem y x → Ha_d k A y) : Ha_d k A x := by
-  obtain ⟨a, V, hv, hxm⟩ := ZF.v_cover_l (kp_pair_l (ZF.modelsKP hZF)) hZF x
+  obtain_dep ⟨a, V, hv, hxm⟩ := ZF.v_cover_l (kp_pair_l (ZF.modelsKP hZF)) hZF x
   have ht := v_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hv
   let ρ : Env M 2 := ⟨Fin.cases x (fun _ => A), fun _ => x⟩
   let φ : UnarySchema 2 := { code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (ha_m k (.bound 2) .newest) }
@@ -68,7 +68,7 @@ theorem ha_of_members_l (hZF : M.Models ZF) {k A x} (hx : Oa_d (M := M) k A x)
   obtain ⟨hyV, hy⟩ := (hT y).mp hy
   exact (hT z).mpr ⟨ht y hyV z hz, Or.inr (hy.elim (fun he => hm z (he ▸ hz)) (fun h => ha_trans_l h hz))⟩
 
-def ha_cut_s (k : Bool) : UnarySchema 2 := {
+noncomputable def ha_cut_s (k : Bool) : UnarySchema 2 := {
   code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest) (.forallE (.iff (.mem .newest (.bound 2))
     (.conj (.mem .newest (.bound 1)) (ha_m k (.bound 4) .newest))))) }
 
@@ -95,7 +95,7 @@ theorem ha_cut_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {a V}
     exact hZF.1.eq_of_same_members Y S (fun y => (hy y).trans (hS y).symm)
   exact ⟨S, ha_of_members_l hZF hs (fun y hy => ((hS y).mp hy).2), hS⟩
 
-def ha_model_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : Structure.{u} where
+noncomputable def ha_model_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : Structure.{u} where
   Domain := {x : M.Domain // Ha_d k A x}
   nonempty := by
     obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)

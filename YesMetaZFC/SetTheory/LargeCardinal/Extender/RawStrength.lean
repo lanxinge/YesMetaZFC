@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b
     J O Z A p T V r o C W j D₀ a₀ f₀ H₁ : M.Domain}
@@ -69,7 +69,7 @@ theorem It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b
   have power : Source_d X' ξ β := fun x =>
     ⟨fun hx => ⟨v_subset_mem_l KpN rank source.cardinal_mem ((fullPower x).mp hx), (fullPower x).mp hx⟩,
       fun hx => (fullPower x).mpr hx.2⟩
-  obtain ⟨_, _, hℓ, _, _, K₀, P₀, A', Q', Z', e', _, hP, _, finite, powers, owned, es⟩ := strength
+  obtain_dep ⟨_, _, hℓ, _, _, K₀, P₀, A', Q', Z', e', _, hP, _, finite, powers, owned, es⟩ := strength
   have eq := hN.1.eq_of_same_members K₀ K' (fun a => (finite a).trans ((source.finite_l (ZF.modelsKP hN)) a).symm)
   subst K₀
   have eq := hN.1.eq_of_same_members P₀ β (fun a => (powers a).trans (power a).symm)
@@ -78,17 +78,17 @@ theorem It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b
   have nativeTrans : N₀.TransitiveSet β := fun x hx y hy => (power y).mpr
     ⟨source.transitive ξ source.cardinal_mem y (((power x).mp hx).2 y hy),
       actual.critical.1.transitive y (((power x).mp hx).2 y hy)⟩
-  obtain ⟨D₁, Γ₁, s, v, t, _, carrier, _, _, _, _, _, _, _, ft, _, image, pred, _⟩ :=
+  obtain_dep ⟨D₁, Γ₁, s, v, t, _, carrier, _, _, _, _, _, _, _, ft, _, image, pred, _⟩ :=
     loc.raw_present_l hZF hω model ext theory nx (ZF.modelsKP hN) U₀ w ξ ℓ e numbers finite₀ carrier₀ oc
       fk image₀ pred₀ closed hξU length β X' K' δ A' Q' Z' e'
       products (source.finite_l (ZF.modelsKP hN)) source.finite.mem_l rank height hP nativeTrans owned
       system diagram limit next embed hβb hbH ff₀ constant fv
   have copy := owned
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := copy
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := copy
   have atoms (x y : N₀.Domain) E P (hx : Rd_entry_d x.val E t) (hy : Rd_entry_d y.val P t) :
       N₀.mem x y ↔ Rd_entry_d E P W := by
     refine ⟨fun hxy => (pred y.val P hy E).mpr ⟨x.val, hxy, hx⟩, fun hEP => ?_⟩
-    obtain ⟨z, hzy, hzE⟩ := (pred y.val P hy E).mp hEP
+    obtain_dep ⟨z, hzy, hzE⟩ := (pred y.val P hy E).mp hEP
     have eq := ft.2 z x.val E hzE hx
     subst z
     exact hzy
@@ -97,28 +97,28 @@ theorem It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b
     (fun x y hx hy hxβ sub => (fullPower ⟨y, hy⟩).mpr (fun a ha =>
       (fullPower ⟨x, hx⟩).mp hxβ a (sub a.val a.property ha)))
   have closedH := (embed.rr_closed_l I hZF hω model next hbH).mp closedB
-  refine ⟨Z', collapse.transitive, es, Γ₁, t, carrier, ft, image, pred, atoms, closedH, ?_, ?_, ?_⟩
+  refine_pack ⟨Z', collapse.transitive, es, Γ₁, t, carrier, ft, image, pred, atoms, closedH, ?_, ?_, ?_⟩
   · intro α A hαA E
     constructor
     · rintro ⟨hE, sub⟩
       have hEH := closedH A E (ft.1.output_mem_of_pairMember hαA) hE
         ((image A).mpr ⟨α.val, ft.1.input_mem_of_pairMember hαA, hαA⟩) sub
-      obtain ⟨x, hx, hxE⟩ := (image E).mp hEH
+      obtain_dep ⟨x, hx, hxE⟩ := (image E).mp hEH
       let x' : N₀.Domain := ⟨x, ((carrier x).mp hx).1⟩
       refine ⟨x', fun y hy => ?_, hxE⟩
       have hyZ := collapse.transitive x' ((carrier x).mp hx).2 y hy
-      obtain ⟨P, hP, hyP⟩ := ft.1.2.2 y.val ((carrier y.val).mpr ⟨y.property, hyZ⟩)
+      obtain_dep ⟨P, hP, hyP⟩ := ft.1.2.2 y.val ((carrier y.val).mpr ⟨y.property, hyZ⟩)
       exact (atoms y α P A hyP hαA).mpr (sub P hP ((atoms y x' P E hyP hxE).mp hy))
     · rintro ⟨x, sub, hxE⟩
       refine ⟨ft.1.output_mem_of_pairMember hxE, fun P _ hPE => ?_⟩
-      obtain ⟨y, hyx, hyP⟩ := (pred x.val E hxE P).mp hPE
+      obtain_dep ⟨y, hyx, hyP⟩ := (pred x.val E hxE P).mp hPE
       let y' : N₀.Domain := ⟨y, ((carrier y).mp (ft.1.input_mem_of_pairMember hyP)).1⟩
       exact (atoms y' α P A hyP hαA).mp (sub y' hyx)
   · intro α x hα sub
     have hxX := v_subset_mem_l KpN rank (source.transitive ℓ hℓ α hα) sub
-    obtain ⟨E, _, hxE⟩ := ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)
+    obtain_dep ⟨E, _, hxE⟩ := ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)
     exact ⟨E, hxE⟩
-  · obtain ⟨x, _, sub, missing⟩ := es.2
+  · obtain_dep ⟨x, _, sub, missing⟩ := es.2
     exact ⟨x, sub, fun E hxE => missing ((carrier x.val).mp (ft.1.input_mem_of_pairMember hxE)).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

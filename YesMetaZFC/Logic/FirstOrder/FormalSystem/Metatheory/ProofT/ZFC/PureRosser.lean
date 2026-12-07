@@ -1,6 +1,44 @@
+import YesMetaZFC.Model.Henkin.SyntaxNatCoding
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding.SyntaxCoding
+import YesMetaZFC.SetTheory.Language
 import YesMetaZFC.Model.ZFC.Pure.PureZFCModels
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.PureRosserSchedule
 
+section _merged_0_PureRosserSchedule
+/-! # Rosser 回传使用的两套固定公平调度
+
+源签名沿用既有函数、关系符号的单射编号；纯签名只有一个排序、一个关系，没有
+函数。Henkin 常量和闭句的编码及公平性统一由通用语法编码层提供。
+-/
+namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRosserSchedule
+open Nonlogical.BasicSetTheory
+open _root_.YesMetaZFC.Automation.SyntaxNatCoding
+set_option autoImplicit false
+attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
+
+noncomputable def sourceSymbols : SymbolCoding signature where
+  sort := ⟨fun _ => 0, by intro left right _; cases left; cases right; rfl⟩
+  function := ⟨QuineEncoding.SyntaxCoding.function_symbol_code,
+    QuineEncoding.SyntaxCoding.function_symbol_code_injective⟩
+  relation := ⟨QuineEncoding.SyntaxCoding.relation_symbol_code,
+    QuineEncoding.SyntaxCoding.relation_symbol_code_injective⟩
+
+noncomputable def targetSymbols : SymbolCoding ℒ where
+  sort := ⟨fun _ => 0, by intro left right _; cases left; cases right; rfl⟩
+  function := {
+    encode := fun symbol => nomatch symbol
+    injective := by intro symbol; cases symbol }
+  relation := ⟨fun _ => 0, by intro left right _; cases left; cases right; rfl⟩
+
+/-- 原支撑语言的闭句在任意阶段之后再次出现。 -/
+noncomputable def source : Completeness.Henkin.Schedule signature := schedule sourceSymbols
+
+/-- 裸 ZFC 纯隶属语言的固定公平调度。 -/
+noncomputable def target : Completeness.Henkin.Schedule ℒ := schedule targetSymbols
+
+end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRosserSchedule
+end _merged_0_PureRosserSchedule
+
+section _merged_1_PureRosser
 /-! # 当前完整证明树 Rosser 句子的纯隶属配置
 
 句子和比较式固定使用最终解释及内部自然数证明图，不接受外部目标公式。纯固定点有裸 ZFC 的实际
@@ -72,11 +110,11 @@ theorem fixed_point_truth {ℳ : Structure.{0,0,0,x} ℒ}
   fixed_point.semantically_entails ℳ hℳ
 
 /-- 剩余的句子级约化真值对应，量化任意原理论模型。 -/
-def Agreement : Prop :=
+noncomputable def Agreement : Prop :=
   PureZFCModels.reduction.Agrees ReducedRosser.sentence sentence
 
 /-- 对角部分已消去后，剩余义务只涉及指定证明树的 Rosser 比较。 -/
-def ComparisonAgreement : Prop :=
+noncomputable def ComparisonAgreement : Prop :=
   PureZFCModels.reduction.Agrees
     (ReducedRosser.presentation.predicate_of ReducedRosser.sentence) comparison
 
@@ -124,3 +162,4 @@ theorem independent_of_agreement (hAgrees : Agreement)
     PureRosserSchedule.source PureRosserSchedule.target hConsistent
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRosser
+end _merged_1_PureRosser

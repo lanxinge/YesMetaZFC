@@ -63,18 +63,18 @@ theorem cc_fseq_bound_l (hZF : M.Models ZF) {ω P Q N} (hω : M.IsOmega ω)
   · obtain ⟨D, hD⟩ := separation_exists_d hZF φ ρ ω
     exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => hφ n)⟩
   · intro e he F hf
-    obtain ⟨i, _, hi⟩ := hω.1.1
-    obtain ⟨B, _, hB⟩ := hQ.2.2 i hi
-    exact ⟨i, B, hB, hf.1, hf.2.1, fun k hk => (he k hk).elim⟩
+    obtain_dep ⟨i, _, hi⟩ := hω.1.1
+    obtain_dep ⟨B, _, hB⟩ := hQ.2.2 i hi
+    exact_pack ⟨i, B, hB, hf.1, hf.2.1, fun k hk => (he k hk).elim⟩
   · intro m _ ih n hn F hf
     obtain ⟨G, hG⟩ := exists_restriction hZF I F m
     have hg := hG.isSetFunctionFromTo hf (fun i hi => (hn i).mpr (Or.inl hi))
-    obtain ⟨j, B, hB, hgB⟩ := ih G hg
-    obtain ⟨x, hx, hFx⟩ := hf.2.2 m hn.predecessor_mem
-    obtain ⟨k, C, hC, hxC⟩ := (hu x).mp hx
-    obtain ⟨l, D, hD, hBD, hCD⟩ := merge hB hC
-    refine ⟨l, D, hD, hf.1, hf.2.1, fun i hi => ?_⟩
-    obtain ⟨y, _, hy⟩ := hf.2.2 i hi
+    obtain_dep ⟨j, B, hB, hgB⟩ := ih G hg
+    obtain_dep ⟨x, hx, hFx⟩ := hf.2.2 m hn.predecessor_mem
+    obtain_dep ⟨k, C, hC, hxC⟩ := (hu x).mp hx
+    obtain_dep ⟨l, D, hD, hBD, hCD⟩ := merge hB hC
+    refine_pack ⟨l, D, hD, hf.1, hf.2.1, fun i hi => ?_⟩
+    obtain_dep ⟨y, _, hy⟩ := hf.2.2 i hi
     refine ⟨y, ?_, hy⟩
     rcases (hn i).mp hi with hi | hi
     · exact hBD y (hgB.output_mem_of_pairMember ((hG.2 i y).mpr ⟨hi, hy⟩))

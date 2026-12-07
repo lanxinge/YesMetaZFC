@@ -1,5 +1,88 @@
-import YesMetaZFC.Model.Arithmetic.RCA0.SeparatorTree
+import YesMetaZFC.Model.Arithmetic.RCA0.ScottCoding
+import YesMetaZFC.Tactic.ObtainDep
 
+section _merged_0_SeparatorTree
+/-! # Scott 路径给出相对可枚举分离
+
+一个长 n 的词只检查前 n 个坐标及前 n 个证书。两侧可枚举集不交，
+所以逐位兑现已经出现的正证书就给出每个有限高度的节点。
+-/
+namespace YesMetaZFC.Model.Arithmetic.RCA0
+open Logic.Arithmetic.Recursive.Oracle Logic.Arithmetic.NatPairing Logic.Arithmetic.PrimitiveRecursive
+open PA.Scott
+set_option autoImplicit false
+
+/-- 同一 oracle 可枚举的任意两个不交谓词，在实数族中有一个分离集。 -/
+noncomputable def Separates_d (F : (Nat → Bool) → Prop) : Prop :=
+  ∀ X, F X → ∀ P Q : Nat → Prop, Ce_d X P → Ce_d X Q → (∀ n, P n → ¬Q n) →
+    ∃ D, F D ∧ (∀ n, P n → D n = true) ∧ (∀ n, Q n → D n = false)
+
+namespace SeparatorTree
+
+private noncomputable def good_d (p q : Nat → Nat) (z : Nat) : Prop :=
+  ∀ i < fst_l z, ∀ t < fst_l z,
+    (p (pair_l i t) = 1 → entry_l (snd_l z) i = 1) ∧
+    (q (pair_l i t) = 1 → entry_l (snd_l z) i = 0)
+
+private theorem good_test_m {X : Nat → Bool} {p q : Nat → Nat} (hp : Prim X p) (hq : Prim X q) :
+    Test_d X (good_d p q) := by
+  let a (z : Nat) := pair_l (snd_l (fst_l z)) (snd_l z)
+  let bit (z : Nat) := entry_l (snd_l (fst_l (fst_l z))) (snd_l (fst_l z))
+  have ha : primitive_l a := .pair (primitive_l.snd_m .left) .right
+  have hb : primitive_l bit := primitive_l.entry_m (primitive_l.snd_m (primitive_l.fst_m .left)) (primitive_l.snd_m .left)
+  have p₁ : Test_d X (fun z => p (a z) = 1) := ⟨_, hp.comp (.pure ha), fun _ => Iff.rfl⟩
+  have q₁ : Test_d X (fun z => q (a z) = 1) := ⟨_, hq.comp (.pure ha), fun _ => Iff.rfl⟩
+  have line := (p₁.imp_m (Test_d.eq_m hb (primitive_l.const_m 1))).and_m (q₁.imp_m (Test_d.eq_m hb .zero))
+  apply ((line.all_m (primitive_l.fst_m .left)).all_m primitive_l.left).congr_m
+  intro z
+  simp only [good_d, a, bit, fst_pair_l, snd_pair_l]
+
+private theorem good_path_m (p q : Nat → Nat) (f : Nat → Bool) (n : Nat) :
+    good_d p q (bits_code_l (path_l f n)) ↔ ∀ i < n, ∀ t < n,
+      (p (pair_l i t) = 1 → f i = true) ∧ (q (pair_l i t) = 1 → f i = false) := by
+  simp only [good_d, bits_code_l, fst_pair_l, snd_pair_l, path_length]
+  apply forall_congr'
+  intro i
+  apply forall_congr'
+  intro hi
+  have hl : i < (path_l f n).length := by simpa using hi
+  rw [entry_pack_l _ hi, List.getElem?_eq_getElem hl, Option.getD_some, path_bit]
+  cases f i <;> simp
+
+theorem separates_m {F : (Nat → Bool) → Prop} (hS : Scott_d F) : Separates_d F := by
+  intro X hx P Q hP hQ disj
+  obtain_dep ⟨p, hp, ep⟩ := hP
+  obtain_dep ⟨q, hq, eq⟩ := hQ
+  obtain_dep ⟨T, ht, eT⟩ := (good_test_m hp hq).real_m hS.toIdeal_d hx
+  have word (f : Nat → Bool) (n : Nat) := (eT (bits_code_l (path_l f n))).symm.trans (good_path_m p q f n)
+  obtain_dep ⟨D, hD, path⟩ := hS.path_m T ht (by
+    intro l h k
+    by_cases hk : k ≤ l.length
+    · obtain_dep ⟨f, ef⟩ := ScottCoding.list_path_m l
+      have full := (word f l.length).mp (ef ▸ h)
+      rw [congrArg (List.take k) ef, path_take f hk]
+      exact (word _ _).mpr (fun i hi t ht => full i (Nat.lt_of_lt_of_le hi hk) t (Nat.lt_of_lt_of_le ht hk))
+    · rwa [List.take_of_length_le (by omega)]) (by
+    intro n
+    let f (i : Nat) := (List.range n).any (fun t => decide (p (pair_l i t) = 1))
+    have seen (i : Nat) : f i = true ↔ ∃ t < n, p (pair_l i t) = 1 := by simp [f]
+    refine ⟨path_l f n, path_length _ _, (word _ _).mpr (fun i _ t ht => ⟨fun h => (seen i).mpr ⟨t, ht, h⟩, ?_⟩)⟩
+    intro h
+    cases e : f i with
+    | false => rfl
+    | true =>
+      obtain_dep ⟨s, _, hs⟩ := (seen i).mp e
+      exact (disj i ((ep i).mpr ⟨s, hs⟩) ((eq i).mpr ⟨t, h⟩)).elim)
+  have all (i t : Nat) := (word D (max (i+1) (t+1))).mp (path _) i (Nat.le_max_left _ _) t (Nat.le_max_right _ _)
+  refine ⟨D, hD, fun i h => ?_, fun i h => ?_⟩
+  · obtain_dep ⟨t, ht⟩ := (ep i).mp h; exact (all i t).1 ht
+  · obtain_dep ⟨t, ht⟩ := (eq i).mp h; exact (all i t).2 ht
+
+end SeparatorTree
+end YesMetaZFC.Model.Arithmetic.RCA0
+end _merged_0_SeparatorTree
+
+section _merged_1_DeadBranches
 /-! # 有限子树高度的可枚举比较
 
 以 a 为根、深度 k 的堆码恰为 a·2ᵏ+t，其中 t<2ᵏ。若一侧先出现空层，
@@ -11,11 +94,11 @@ open Logic.Arithmetic.Recursive.Oracle Logic.Arithmetic.NatPairing Logic.Arithme
 open Logic.Arithmetic.BinaryWord
 set_option autoImplicit false
 
-def level_d (T : Nat → Bool) (a k : Nat) : Prop := ∃ t < 2^k, T (a*2^k+t) = true
+noncomputable def level_d (T : Nat → Bool) (a k : Nat) : Prop := ∃ t < 2^k, T (a*2^k+t) = true
 
-def child_l (a : Nat) (b : Bool) : Nat := a+a+b.toNat
+noncomputable def child_l (a : Nat) (b : Bool) : Nat := a+a+b.toNat
 
-def parent_d (T : Nat → Bool) : Prop := ∀ y, 1 < y → T y = true → T (y/2) = true
+noncomputable def parent_d (T : Nat → Bool) : Prop := ∀ y, 1 < y → T y = true → T (y/2) = true
 
 theorem level_step_m (T : Nat → Bool) (a k : Nat) : level_d T a (k+1) ↔
     level_d T (child_l a false) k ∨ level_d T (child_l a true) k := by
@@ -38,7 +121,7 @@ theorem level_step_m (T : Nat → Bool) (a k : Nat) : level_d T a (k+1) ↔
 
 private theorem level_pred_m {T : Nat → Bool} (tree : parent_d T) {a k : Nat} (ha : 0 < a)
     (h : level_d T a (k+1)) : level_d T a k := by
-  obtain ⟨t, ht, hy⟩ := h
+  obtain_dep ⟨t, ht, hy⟩ := h
   let b := 2^k
   have hb : 0 < b := Nat.two_pow_pos k
   have hm : 0 < a*b := Nat.mul_pos ha hb
@@ -65,7 +148,7 @@ private theorem level_test_m (T : Nat → Bool) : Test_d T (fun z => level_d T (
   intro z
   simp only [level_d, adr, fst_pair_l, snd_pair_l]
 
-def prefer_d (T : Nat → Bool) (b : Bool) (a : Nat) : Prop :=
+noncomputable def prefer_d (T : Nat → Bool) (b : Bool) (a : Nat) : Prop :=
   ∃ k, 0<a ∧ ¬level_d T (child_l a (!b)) k ∧ level_d T (child_l a b) k
 
 theorem prefer_ce_m (T : Nat → Bool) (b : Bool) : Ce_d T (prefer_d T b) := by
@@ -88,3 +171,4 @@ theorem prefer_disjoint_m {T : Nat → Bool} (tree : parent_d T) (a : Nat) :
   · exact noR (level_down_m tree hr h yesR)
 
 end YesMetaZFC.Model.Arithmetic.RCA0.DeadBranches
+end _merged_1_DeadBranches

@@ -7,8 +7,8 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotat
 open ObjectTermSyntax
 set_option autoImplicit false
 
-theorem relation_mem (symbol : RelationSymbol) : symbol ∈ SyntaxDecode.relationSymbols.toList := by
-  cases symbol <;> simp [SyntaxDecode.relationSymbols]
+theorem relation_mem (symbol : RelationSymbol) : symbol ∈ SyntaxDecode.relationSymbols.toList :=
+  Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.relation_roundtrip symbol))
 
 theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
   simp only [rules, termRules, argumentRules, formulaRules, List.mem_append,
@@ -28,10 +28,10 @@ theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.ar
   Acceptance.of_rule rule hRule values
     (fun i => rule.head.variable_le values (head_variables rule hRule i)) hGuards hPremises
 
-def termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
-def argumentRow (bound free count : Nat) (input : List Tree) : Nat :=
+noncomputable def termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
+noncomputable def argumentRow (bound free count : Nat) (input : List Tree) : Nat :=
   nodeValue 1 [bound, free, count, listValue (input.map treeValue)]
-def formulaRow (bound free : Nat) (input : Tree) : Nat := nodeValue 4 [bound, free, treeValue input]
+noncomputable def formulaRow (bound free : Nat) (input : Tree) : Nat := nodeValue 4 [bound, free, treeValue input]
 
 theorem variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :

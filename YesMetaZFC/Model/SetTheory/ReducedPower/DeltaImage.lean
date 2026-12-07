@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I a X R)
@@ -24,8 +24,8 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     Formula.satisfies ρ φ ↔ ∃ A, M.mem A X ∧ M.mem A U ∧ M.MemberSubset A D ∧
       ∀ v, M.mem v A → ∀ η : Env (smdl_structure_l I (R := R) hm.1.2.1) n,
         (∀ i, Rd_entry_d v (η.bound i).val (f i)) → Formula.satisfies η φ := by
-  obtain ⟨P, U', hp, hu, us, md⟩ := rs_restrict_model_l hZF hω hX hm theory hD hU hG model
-  obtain ⟨t, ft₀, id⟩ := fn0_identity_l (ZF.modelsKP hZF) D
+  obtain_dep ⟨P, U', hp, hu, us, md⟩ := rs_restrict_model_l hZF hω hX hm theory hD hU hG model
+  obtain_dep ⟨t, ft₀, id⟩ := fn0_identity_l (ZF.modelsKP hZF) D
   have ft := ft₀.mono_target_l (hX D hD)
   have domain s x (hsx : Rd_entry_d s x t) : Rd_entry_d x D R := by
     obtain ⟨hs, rfl⟩ := (id s x).mp hsx
@@ -38,7 +38,7 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     intro g
     constructor
     · intro hg
-      obtain ⟨hx, fg⟩ := (hG g).mp hg
+      obtain_dep ⟨hx, fg⟩ := (hG g).mp hg
       exact ⟨fg, g, (rf_fun_mem_l I hZF.1 hX hm hD).mpr
         (sc_function_domain_l (theory.algebra_l I (ZF.modelsKP hZF) hX hm) hx fg), decode hx⟩
     · rintro ⟨fg, f, ff, graph⟩
@@ -50,7 +50,7 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     intro A
     constructor
     · intro hA
-      obtain ⟨hAX, sub⟩ := (hp A).mp hA
+      obtain_dep ⟨hAX, sub⟩ := (hp A).mp hA
       refine ⟨A, hAX, fun s => ⟨?_, ?_⟩⟩
       · intro hs
         exact ⟨sub s hs, s, (id s s).mpr ⟨sub s hs, rfl⟩, (hm.2 s A).mpr ⟨hX A hAX s hs, hAX, hs⟩⟩
@@ -59,7 +59,7 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     · rintro ⟨B, hB, trace⟩
       let ψ : UnarySchema 1 := { code := .mem 0 1 }
       let ε : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-      obtain ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) ε (fun _ => hB) hD
+      obtain_dep ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) ε (fun _ => hB) hD
       have eq : A = A' := by
         apply hZF.1.eq_of_same_members
         intro s
@@ -78,7 +78,7 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     hf (fun i => decode ((hG (f i)).mp (hf i)).1) ρ values
   refine los.trans ⟨?_, ?_⟩
   · rintro ⟨A, hA, holds⟩
-    obtain ⟨hAP, hAU⟩ := (us A).mp hA
+    obtain_dep ⟨hAP, hAU⟩ := (us A).mp hA
     exact ⟨A, ((hp A).mp hAP).1, hAU, hu.base.bounds A hA, holds⟩
   · rintro ⟨A, hAX, hAU, sub, holds⟩
     exact ⟨A, (us A).mpr ⟨(hp A).mpr ⟨hAX, sub⟩, hAU⟩, holds⟩
@@ -93,7 +93,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rs_delta_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I a X R)
@@ -105,7 +105,7 @@ theorem rs_delta_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     (values : ∀ i, ∃ B, Rd_entry_d (f i) B p ∧ Rd_entry_d B (ρ.bound i) j) :
     Formula.satisfies ρ φ ↔ ∃ A, M.mem A X ∧ M.mem A U ∧ M.MemberSubset A D ∧
       ∀ v, M.mem v A → ∀ η : Env M n, (∀ i, Rd_entry_d v (η.bound i) (f i)) → Formula.satisfies η φ := by
-  obtain ⟨y, hy⟩ := target.1.2.1
+  obtain_dep ⟨y, hy⟩ := target.1.2.1
   let θ : Env (smdl_structure_l I (R := S) target.1.2.1) n :=
     ⟨fun i => ⟨ρ.bound i, (values i).elim fun _ h => hj.1.1.output_mem_of_pairMember h.2⟩, fun _ => ⟨y, hy⟩⟩
   have read : Formula.satisfies θ φ ↔ Formula.satisfies ρ φ :=
@@ -122,7 +122,7 @@ theorem rs_delta_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
   intro hAD
   constructor
   · intro holds s hs η entries
-    obtain ⟨x, hx⟩ := hm.1.2.1
+    obtain_dep ⟨x, hx⟩ := hm.1.2.1
     let η' : Env (smdl_structure_l I (R := R) hm.1.2.1) n :=
       ⟨fun i => ⟨η.bound i, ((hG (f i)).mp (hf i)).2.bound_l (entries i) |>.2⟩, fun _ => ⟨x, hx⟩⟩
     exact (Formula.closed_env_l φ hφ (ρ := image_env_l Subtype.val η') (η := η) rfl).mp

@@ -7,13 +7,13 @@ open Definitional.Project Descriptive InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Nr_formula.height_l : {n : Nat} → Nr_formula n → Nat
+noncomputable def Nr_formula.height_l : {n : Nat} → Nr_formula n → Nat
   | _, .bot | _, .dom _ | _, .edge _ _ => 0
   | _, .neg φ => φ.height_l
   | _, .bin _ φ ψ => max φ.height_l ψ.height_l
   | _, .ex φ => φ.height_l + 1
 
-def nr_tags_l (M : Structure.{u}) : {n : Nat} → (φ : Nr_formula n) → M.Domain → Nr_trace M φ → List M.Domain
+noncomputable def nr_tags_l (M : Structure.{u}) : {n : Nat} → (φ : Nr_formula n) → M.Domain → Nr_trace M φ → List M.Domain
   | _, .bot, t, _ | _, .dom _, t, _ | _, .edge _ _, t, _ => [t]
   | _, .neg φ, t, c => t :: nr_tags_l M φ c.1 c.2
   | _, .bin _ φ ψ, t, c => t :: (nr_tags_l M φ c.1.1 c.1.2 ++ nr_tags_l M ψ c.2.1 c.2.2)
@@ -24,7 +24,7 @@ theorem Nr_trace.root_tag_l {n} (φ : Nr_formula n) (t : M.Domain) (c : Nr_trace
   cases φ <;> exact .head _
 
 /-- 递归展开固定数字程序。每种节点都生成可在共同词空间上分离的实际规则。 -/
-def nr_program_m (ω A k one dt rt : M.Domain) (X : Nat → M.Domain) :
+noncomputable def nr_program_m (ω A k one dt rt : M.Domain) (X : Nat → M.Domain) :
     {n : Nat} → (φ : Nr_formula n) → M.Domain → Nr_trace M φ → List (Af_rule M)
   | n, .bot, t, _ => [nr_same_rule_m A k one (X n) (fun _ => t) .bot]
   | n, .dom i, t, _ => [nr_atom_rule_m ω A k one (X n) t dt (.dom i)]
@@ -37,10 +37,10 @@ def nr_program_m (ω A k one dt rt : M.Domain) (X : Nat → M.Domain) :
   | n, .ex φ, t, ((s,c),w) => nr_exists_rule_m ω A (X n) (X (n+1)) k t w s one ::
       nr_program_m ω A k one dt rt X φ s c
 
-abbrev Nr_edge_bit_d (A k f rt one x y : M.Domain) : Prop :=
+noncomputable abbrev Nr_edge_bit_d (A k f rt one x y : M.Domain) : Prop :=
   ∃ p, KPair_d M p x y ∧ Nr_tag_value_d A k f rt p one
 
-abbrev Nr_program_eval_d {n} (ω A k f one dt rt : M.Domain) (φ : Nr_formula n) (e : Rt_env ω n) : Prop :=
+noncomputable abbrev Nr_program_eval_d {n} (ω A k f one dt rt : M.Domain) (φ : Nr_formula n) (e : Rt_env ω n) : Prop :=
   φ.denote (fun x => M.mem x ω) (fun x => Nr_tag_value_d A k f dt x one)
     (Nr_edge_bit_d A k f rt one) (fun i => (e i.castSucc).val)
 
@@ -79,7 +79,7 @@ theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
       (fun _ _ pX c => keys n h _ _ _ (tw t (.head _)) pX c) (fun a q c => ?_)).mp (pass _ (.head _))
     · constructor
       · intro yes
-        obtain ⟨q,k⟩ := pair (e i.castSucc).val (e j.castSucc).val
+        obtain_dep ⟨q,k⟩ := pair (e i.castSucc).val (e j.castSucc).val
         exact ⟨q,k,(atom e p q ep k).mp yes⟩
       · rintro ⟨q,k,hq⟩
         exact (atom e p q ep k).mpr hq
@@ -87,7 +87,7 @@ theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
         grid.start.symm ▸ (a j.castSucc).property,c⟩
       exact ⟨rows 1 hd q qX,fun r c => keys 1 hd rt q r rtw qX c⟩
   | @neg n φ ih =>
-    obtain ⟨s,c⟩ := c
+    obtain_dep ⟨s,c⟩ := c
     have h : n ≤ d := by omega
     have pX := (grid.rows_l n p).mpr ⟨e,ep,trivial⟩
     have sw := tw s (.tail _ (c.root_tag_l φ s))
@@ -99,7 +99,7 @@ theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     exact (chk p pX).trans (not_congr (ih s c height (fun x hx => tw x (.tail _ hx))
       (fun r hr => pass r (.tail _ hr)) e ep))
   | @bin n b φ ψ ih jh =>
-    obtain ⟨⟨s,c⟩,⟨v,a⟩⟩ := c
+    obtain_dep ⟨⟨s,c⟩,⟨v,a⟩⟩ := c
     have hh : n + max φ.height_l ψ.height_l ≤ d := height
     have h₁ := Nat.le_trans (Nat.add_le_add_left (Nat.le_max_left φ.height_l ψ.height_l) n) hh
     have h₂ := Nat.le_trans (Nat.add_le_add_left (Nat.le_max_right φ.height_l ψ.height_l) n) hh
@@ -121,7 +121,7 @@ theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     · exact imp_congr left right
     · exact iff_congr left right
   | @ex n φ ih =>
-    obtain ⟨⟨s,c⟩,w⟩ := c
+    obtain_dep ⟨⟨s,c⟩,w⟩ := c
     have hh : n + (φ.height_l+1) ≤ d := height
     have h : n ≤ d := by omega
     have h' : n+1 ≤ d := by omega
@@ -141,13 +141,13 @@ theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     refine Iff.trans ?_ (nr_eval_ex_l ω _ _ φ e).symm
     constructor
     · intro pt
-      obtain ⟨x,ix,hx,xw⟩ := nr_tag_value_exists_l pair ew ref ff (fun r c => keys n h w p r wt pX c)
+      obtain_dep ⟨x,ix,hx,xw⟩ := nr_tag_value_exists_l pair ew ref ff (fun r c => keys n h w p r wt pX c)
       have xω := (ff.bound_l xw).2
-      obtain ⟨q,j⟩ := pair x p
+      obtain_dep ⟨q,j⟩ := pair x p
       have qX := (grid.step n q).mpr ⟨x,xω,p,pX,j⟩
       exact ⟨⟨x,xω⟩,(child ⟨x,xω⟩ j).mp ((chk p pX x xω q qX j).2 pt ⟨ix,hx,xw⟩)⟩
     · rintro ⟨x,hx⟩
-      obtain ⟨q,j⟩ := pair x.val p
+      obtain_dep ⟨q,j⟩ := pair x.val p
       have qX := (grid.step n q).mpr ⟨x.val,x.property,p,pX,j⟩
       exact (chk p pX x.val x.property q qX j).1 ((child x j).mpr hx)
 

@@ -11,7 +11,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Nr_word_d / nr_word_m (ω X Q T Y A₀ de df a b c d l r dx dh q) in M using hZF.1, I, hZF :=
   ⟪∃ n x h t z s u v w e f, n ∈ ω ∧ fn0_sat_l(n, Y, q) ∧
@@ -33,35 +33,35 @@ theorem nr_tree_l {ω X Q T A F₀ A₀ de df : M.Domain} (hw : M.IsOmega ω)
     (fe : M.IsSetFunctionFromTo I de A X) (ff : M.IsSetFunctionFromTo I df A Q)
     (space₀ : Fseq_space_d I ω A F₀) (tree₀ : Tree_d F₀ A₀) :
     ∃ Z W H a b c d l r Y dx dh F S, Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S := by
-  obtain ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,letters⟩ := nr_letters_l hZF ω A
-  obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
+  obtain_dep ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,letters⟩ := nr_letters_l hZF ω A
+  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   let ρ : Env M 16 := ⟨fun i => [ω,X,Q,T,Y,A₀,de,df,a,b,c,d,l,r,dx,dh].get i,fun _ => ω⟩
   let φ : UnarySchema 16 := {
     code := closedₛ nr_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
       (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) .newest }
   have sat q : φ.denote ρ q ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := readₛ nr_word_sat_l hZF ..
-  obtain ⟨S,sep⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d hZF φ ρ F
   have nodes q : M.mem q S ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := by
     rw [sep q]
     change (M.mem q F ∧ φ.denote ρ q) ↔ _
     rw [sat q]
     refine ⟨And.right,fun h => ?_⟩
-    obtain ⟨n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩ := h
-    exact ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,
+    obtain_dep ⟨n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩ := h
+    exact_pack ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,
       n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩
-  refine ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,F,S,letters,fe,ff,space₀,tree₀,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
+  refine_pack ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,F,S,letters,fe,ff,space₀,tree₀,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
   intro q hq q' hq' sub
-  obtain ⟨m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,hs,se,sf,check⟩ := (nodes q).mp hq
+  obtain_dep ⟨m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,hs,se,sf,check⟩ := (nodes q).mp hq
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
-  obtain ⟨n,hn,fq'⟩ := (space q').mp hq'
-  obtain ⟨x',h',t',z',s',u',v',w',cols'⟩ := letters.columns_l hZF fq'
-  obtain ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF letters fq'
-  obtain ⟨xx,ss,uu,vv,ww⟩ := cols'.mono_l hZF cols sub
-  obtain ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF fe fs'
-  obtain ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF ff fs'
+  obtain_dep ⟨n,hn,fq'⟩ := (space q').mp hq'
+  obtain_dep ⟨x',h',t',z',s',u',v',w',cols'⟩ := letters.columns_l hZF fq'
+  obtain_dep ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF letters fq'
+  obtain_dep ⟨xx,ss,uu,vv,ww⟩ := cols'.mono_l hZF cols sub
+  obtain_dep ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF fe fs'
+  obtain_dep ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF ff fs'
   have bound : M.MemberSubset n m := by
     intro i hi
-    obtain ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
+    obtain_dep ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
   exact (nodes q').mpr ⟨n,x',h',t',z',s',u',v',w',e',f',hn,fn0_of_function_l (ZF.modelsKP hZF) fq',cols',
     tree₀.2 s hs s' ((space₀ s').mpr ⟨n,hn,fs'⟩) ss,se',sf',

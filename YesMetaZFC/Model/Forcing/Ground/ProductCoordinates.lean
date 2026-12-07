@@ -14,7 +14,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-def Fp_coord_d (X P G i K : M.Domain) : Prop := ∀ a, M.mem a K ↔ M.mem a X ∧
+noncomputable def Fp_coord_d (X P G i K : M.Domain) : Prop := ∀ a, M.mem a K ↔ M.mem a X ∧
   (∃ q, M.mem q P ∧ Rd_entry_d i a q) ∧
   ∃ p b, M.mem p G ∧ Rd_entry_d i b p ∧ M.MemberSubset a b
 
@@ -30,7 +30,7 @@ theorem fp_coord_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X P G i K : Term
     ⟨fun ⟨p,hp,b,edge,sub⟩ => ⟨p,b,hp,edge,sub⟩,fun ⟨p,b,hp,edge,sub⟩ => ⟨p,hp,b,edge,sub⟩⟩)
 
 variable (hM : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 坐标滤子同时集合化；唯一成员方程使所有有限限制共用同一列。 -/
 theorem fp_coords_l (X P G : M.Domain) {n : M.Domain} (on : M.IsOrdinal n) :
@@ -44,7 +44,7 @@ theorem fp_coords_l (X P G : M.Domain) {n : M.Domain} (on : M.IsOrdinal n) :
     let ψ : UnarySchema 3 := { code := closedₛ set[4] ⟪
       (∃ q ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,q)) ∧
       (∃ p ∈ ⌜(.bound 2 : Term 4)⌝ₛ, ∃ b, ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,b,p) ∧ ⌜(.newest : Term 4)⌝ₛ ⊆ b)⟫ }
-    obtain ⟨K,members⟩ := ZF.separation_exists_d hM ψ η X
+    obtain_dep ⟨K,members⟩ := ZF.separation_exists_d hM ψ η X
     refine ⟨K,(read i K).mpr (fun a => (members a).trans (and_congr_right fun _ => ?_))⟩
     simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_exists_iff,rd_entry0_sat_l hM.1,Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
@@ -52,8 +52,8 @@ theorem fp_coords_l (X P G : M.Domain) {n : M.Domain} (on : M.IsOrdinal n) :
       ⟨fun ⟨p,hp,b,edge,sub⟩ => ⟨p,b,hp,edge,sub⟩,fun ⟨p,b,hp,edge,sub⟩ => ⟨p,hp,b,edge,sub⟩⟩
   have unique i K L (hK : φ.denote ρ i K) (hL : φ.denote ρ i L) : K = L :=
     hM.1.eq_of_same_members K L (fun a => ((read i K).mp hK a).trans ((read i L).mp hL a).symm)
-  obtain ⟨W,range⟩ := ZF.exists_functionalImage hM φ ρ n (fun i _ => total i) unique
-  obtain ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (fun i _ => total i)
+  obtain_dep ⟨W,range⟩ := ZF.exists_functionalImage hM φ ρ n (fun i _ => total i) unique
+  obtain_dep ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (fun i _ => total i)
     (fun i _ => unique i) (fun i K hi hK => (range K).mpr ⟨i,hi,hK⟩)
   exact ⟨F,⟨on,fn.1,fn.2.1⟩,fun i K => (edges i K).trans (and_congr_right fun _ => read i K)⟩
 
@@ -87,12 +87,12 @@ theorem Smem_d.product_coordinates_l
     edge.choose_spec.1.mem_l M trans (trans q hq _ edge.choose_spec.2)
   have ordinal {a : N.Domain} (oa : N.IsOrdinal a) :=
     image_ord_l (M := N) (N := M) native hM Subtype.val inj full oa
-  obtain ⟨F,seq,rows⟩ := fp_coords_l hM X P.val G (ordinal (hw.isOrdinal (ZF.modelsKP native)))
-  obtain ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P G).mp generic
+  obtain_dep ⟨F,seq,rows⟩ := fp_coords_l hM X P.val G (ordinal (hw.isOrdinal (ZF.modelsKP native)))
+  obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P G).mp generic
   refine ⟨F,seq,rows,?_⟩
   -- 所有有限列均取同一 F 的原限制，而非逐次选择互不相关的坐标泛型。
   intro n C S hn stage
-  obtain ⟨f,cut⟩ := ZF.exists_restriction hM I F n.val
+  obtain_dep ⟨f,cut⟩ := ZF.exists_restriction hM I F n.val
   have small : M.MemberSubset n.val ω.val :=
     (ordinal (hw.isOrdinal (ZF.modelsKP native))).transitive n.val (member.mp hn)
   have ff : M.IsSetFunction I f := ⟨cut.1,fun i a b ia ib =>
@@ -103,11 +103,11 @@ theorem Smem_d.product_coordinates_l
   have coords i K : Rd_entry_d i K f ↔ M.mem i n.val ∧ Fp_coord_d X P.val G i K :=
     (cut.2 i K).trans ((and_congr_right fun _ => rows i K).trans
       ⟨fun ⟨hi,_,spec⟩ => ⟨hi,spec⟩,fun ⟨hi,spec⟩ => ⟨hi,small i hi,spec⟩⟩)
-  obtain ⟨K,projection,gK⟩ := Smem_d.product_project_l hM source trans native hw hn fa product stage generic
+  obtain_dep ⟨K,projection,gK⟩ := Smem_d.product_project_l hM source trans native hw hn fa product stage generic
   have read := Smem_d.project_filter_read_l hM source trans native product stage hn sub projection
   have frozen q (gq : M.mem q G) : Fp_ready_d I n.val f q := by
     intro i a hi ia
-    obtain ⟨L,edge⟩ := (dom i).mp hi
+    obtain_dep ⟨L,edge⟩ := (dom i).mp hi
     exact ⟨L,edge,(((coords i L).mp edge).2 a).mpr
       ⟨(endpoints (trans P.val P.property q (sub q gq)) ia).2,
         ⟨q,sub q gq,ia⟩,q,a,gq,ia,fun _ h => h⟩⟩
@@ -120,18 +120,18 @@ theorem Smem_d.product_coordinates_l
       apply (product.generic_rows_l native hw g qP).mpr
       intro i a ia
       have hi := ((stage.conditions q).mp hq).domain i |>.mpr ⟨a,ia⟩
-      obtain ⟨L,edge,ha⟩ := ready i.val a.val (member.mp hi) ((entry i a q).mp ia)
-      obtain ⟨_,_,p,b,gp,ib,ab⟩ := ((coords i.val L).mp edge).2 a.val |>.mp ha
+      obtain_dep ⟨L,edge,ha⟩ := ready i.val a.val (member.mp hi) ((entry i a q).mp ia)
+      obtain_dep ⟨_,_,p,b,gp,ib,ab⟩ := ((coords i.val L).mp edge).2 a.val |>.mp ha
       let p₀ : N.Domain := ⟨p,trans P.val P.property p (sub p gp)⟩
       let b₀ : N.Domain := ⟨b,(endpoints p₀.property ib).2⟩
       exact ⟨p₀,b₀,gp,(entry i b₀ p₀).mpr ib,fun z hz => member.mpr (ab z.val (member.mp hz))⟩
-  refine ⟨f,K,⟨ordinal (hw.members_areOrdinals (ZF.modelsKP native) n hn),ff,dom⟩,cut,projection,?_,frozen,gK⟩
+  refine_pack ⟨f,K,⟨ordinal (hw.members_areOrdinals (ZF.modelsKP native) n hn),ff,dom⟩,cut,projection,?_,frozen,gK⟩
   intro q
   constructor
   · intro hq
     have qc := ((projection q).mp hq).1
     let q₀ : N.Domain := ⟨q,trans C.val C.property q qc⟩
-    obtain ⟨hc,p,gp,pq⟩ := (read q₀).mp hq
+    obtain_dep ⟨hc,p,gp,pq⟩ := (read q₀).mp hq
     have qP := ((stage.product_read_l native product hn).1 q₀).mp hc |>.1
     have gq := g.upward p q₀ gp qP ((product.order p q₀).mpr ⟨(g.proper p gp).1,qP,pq⟩)
     exact ⟨qc,(accepts q₀ hc).mp gq⟩

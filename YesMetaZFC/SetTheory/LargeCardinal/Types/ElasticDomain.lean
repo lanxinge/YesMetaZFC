@@ -9,7 +9,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ee_language_d.defined_l {ω κ n B U D δ η Y c R s t : M.Domain} {q : Ee_queries_d M}
     (language : Ee_language_d hZF ω κ n B U D q) (hω : M.IsOmega ω)
@@ -24,11 +24,11 @@ theorem Ee_language_d.defined_l {ω κ n B U D δ η Y c R s t : M.Domain} {q : 
     rcases (succ ω).mp (ZF.v_ordinal_height_l hZF hY (hω.isOrdinal (ZF.modelsKP hZF)) (type.constants ω hwU)) with lt | eq
     · exact (v_ordinal_l I hA).transitive ω lt
     · exact fun x hx => (eq x).mp hx
-  obtain ⟨tuple, point, critical⟩ := (language.domain ν η A Y c R s δ t hA hY succ hων model type).mp defined.2
+  obtain_dep ⟨tuple, point, critical⟩ := (language.domain ν η A Y c R s δ t hA hY succ hων model type).mp defined.2
   have hkν := ZF.v_ordinal_height_l hZF hA language.limit.1 critical
   have sub := ZF.v_mono_l I hZF language.rank hA ((v_ordinal_l I hA).transitive κ hkν)
-  obtain ⟨b, Q, v, lower, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type model tuple point
+  obtain_dep ⟨b, Q, v, lower, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type model tuple point
     (fun x hx => ((language.constants x).mp hx).elim (sub x) (fun eq => eq.symm ▸ critical))
-  exact ⟨ν, A, b, Q, v, succ, hA, lower, ⟨defined, minus⟩, realized⟩
+  exact_pack ⟨ν, A, b, Q, v, succ, hA, lower, ⟨defined, minus⟩, realized⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

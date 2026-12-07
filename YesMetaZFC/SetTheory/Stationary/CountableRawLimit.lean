@@ -8,8 +8,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 只保留实际塔高、原条件和支撑；阶段泛型由 SH14 构造。 -/
 structure Cr_context_d (ω m W P R a U K η L ρ : M.Domain) (G : M.Domain → Prop) : Prop where
@@ -28,6 +28,7 @@ structure Cr_context_d (ω m W P R a U K η L ρ : M.Domain) (G : M.Domain → P
   bound : ∀ i δ, Rd_entry_d i δ η → M.mem δ ρ
   below : M.mem ρ m
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Cr_stage_m (hZF : M.Models ZF) (ω η : M.Domain) where
   index : M.Domain
   height : M.Domain
@@ -45,10 +46,10 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 include h in
 theorem Cr_context_d.stage_l (i : M.Domain) (hi : M.mem i ω) :
     ∃ s : Cr_stage_m Z ω η, s.index = i := by
-  obtain ⟨δ,_,edge⟩ := h.heights.2.2 i hi
-  obtain ⟨V,rank⟩ := ZF.v_exists_l I Z ((v_ordinal_l I h.boundRank).mem (h.bound i δ edge))
-  obtain ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
-  obtain ⟨S,order,_⟩ := ct_order_exists_l Z carrier
+  obtain_dep ⟨δ,_,edge⟩ := h.heights.2.2 i hi
+  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ((v_ordinal_l I h.boundRank).mem (h.bound i δ edge))
+  obtain_dep ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
+  obtain_dep ⟨S,order,_⟩ := ct_order_exists_l Z carrier
   exact ⟨⟨i,δ,V,Q,S,edge,rank,carrier,order⟩,rfl⟩
 
 include h in
@@ -56,7 +57,7 @@ theorem Cr_context_d.low_generic_l (s : Cr_stage_m Z ω η) :
     Generic_d M s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p) := by
   have δρ := h.bound _ _ s.edge
   have δm := (v_ordinal_l I h.rank).transitive ρ h.below s.height δρ
-  obtain ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge
+  obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge
   exact sh14_restriction_generic_l hZFC h.omega h.rank h.carrier h.order h.generic h.condition
     h.union h.capture h.power s.edge regular.isLimitOrdinal s.rank
     (ZF.v_mono_l I Z s.rank h.boundRank ((v_ordinal_l I h.boundRank).transitive s.height δρ))
@@ -85,24 +86,24 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {P R : M.Domain} {G : M.Domain → Prop}
   (upperOrder : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (upperGeneric : Generic_d M P R P G) (ω η : M.Domain)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 资格只要求原条件属于某个低阶段；值域没有秩截断。 -/
-def Cr_rep_m (G : M.Domain → Prop) :=
+noncomputable def Cr_rep_m (G : M.Domain → Prop) :=
   {r : Ft_rep_m I G // ∃ i δ V, Rd_entry_d i δ η ∧ V_d I δ V ∧ Ct_cond_d I ω V r.condition}
 
-def cr_setoid_l : Setoid (Cr_rep_m hZF ω η G) where
+noncomputable def cr_setoid_l : Setoid (Cr_rep_m hZF ω η G) where
   r := fun r s => Ft_eq_d I r.val s.val
   iseqv := ⟨fun r => ft_eq_refl_l hZF r.val,fun e => e.symm_l hZF,
     fun e f => e.trans_l hZF upperOrder upperGeneric f⟩
 
-abbrev Cr_raw_m := Quotient (cr_setoid_l hZF upperOrder upperGeneric ω η)
+noncomputable abbrev Cr_raw_m := Quotient (cr_setoid_l hZF upperOrder upperGeneric ω η)
 
-def cr_to_high_l : Cr_raw_m hZF upperOrder upperGeneric ω η → Ft_raw_m hZF upperOrder upperGeneric :=
+noncomputable def cr_to_high_l : Cr_raw_m hZF upperOrder upperGeneric ω η → Ft_raw_m hZF upperOrder upperGeneric :=
   Quotient.lift (fun r => ft_class_l hZF upperOrder upperGeneric r.val)
     (fun r s eq => (ft_class_eq_l hZF upperOrder upperGeneric r.val s.val).mpr eq)
 
-def cr_member_d (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) : Prop :=
+noncomputable def cr_member_d (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) : Prop :=
   Quotient.liftOn₂ q p (fun r s => Ft_mem_d I r.val s.val)
     (fun _ _ _ _ e f => propext (ft_atom_congr_l hZF upperOrder upperGeneric e f))
 
@@ -129,20 +130,20 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
   (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
 
-local notation "S₀" => Cr_stage_m Z ω η
-local notation "C₀" => Cr_raw_m Z h.order h.generic ω η
+local_alias "S₀" => Cr_stage_m Z ω η
+local_alias "C₀" => Cr_raw_m Z h.order h.generic ω η
 
 /-- 阶段图原样进入极限，只附上该阶段的资格证书。 -/
-def cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_generic_l hZFC s) → C₀ :=
+noncomputable def cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_generic_l hZFC s) → C₀ :=
   Quotient.lift (fun r => Quotient.mk (cr_setoid_l Z h.order h.generic ω η)
     ⟨ct_factor_rep_l Z r,s.index,s.height,s.set,s.edge,s.rank,(s.carrier _).mp r.generic.1⟩) (by
       intro r t eq
-      obtain ⟨b,hb,hr,ht,comp⟩ := (show Ft_eq_d I r t from eq)
+      obtain_dep ⟨b,hb,hr,ht,comp⟩ := (show Ft_eq_d I r t from eq)
       exact Quotient.sound (show Ft_eq_d I (ct_factor_rep_l Z r) (ct_factor_rep_l Z t) from
         ⟨b,hb.2,hr,ht,comp⟩))
 
@@ -181,9 +182,9 @@ theorem cr_stage_cover_l (q : C₀) :
     ∃ s : S₀, ∃ p : Ft_raw_m Z s.order (h.low_generic_l hZFC s), cr_stage_map_l hZFC h s p = q := by
   induction q using Quotient.inductionOn with
   | h r =>
-    obtain ⟨i,δ,V,edge,rank,cond⟩ := r.property
-    obtain ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
-    obtain ⟨S,order,_⟩ := ct_order_exists_l Z carrier
+    obtain_dep ⟨i,δ,V,edge,rank,cond⟩ := r.property
+    obtain_dep ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
+    obtain_dep ⟨S,order,_⟩ := ct_order_exists_l Z carrier
     let s : S₀ := ⟨i,δ,V,Q,S,edge,rank,carrier,order⟩
     let p : Ft_rep_m I (fun b => M.mem b Q ∧ G b) := ⟨r.val.condition,r.val.support,
       r.val.union,r.val.graph,r.val.function,r.val.domain,⟨(carrier _).mpr cond,r.val.generic⟩⟩
@@ -205,13 +206,13 @@ theorem cr_stage_params_l {n : Nat} (q : Fin n → C₀) :
       ∀ i, cr_stage_map_l hZFC h s (p i) = q i := by
   induction n with
   | zero =>
-    obtain ⟨i,_,hi⟩ := h.omega.1.1
-    obtain ⟨s,_⟩ := h.stage_l hZFC i hi
+    obtain_dep ⟨i,_,hi⟩ := h.omega.1.1
+    obtain_dep ⟨s,_⟩ := h.stage_l hZFC i hi
     exact ⟨s,Fin.elim0,fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain ⟨s,x,ex⟩ := cr_stage_cover_l hZFC h (q 0)
-    obtain ⟨t,y,ey⟩ := ih (fun i => q i.succ)
-    obtain ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
+    obtain_dep ⟨s,x,ex⟩ := cr_stage_cover_l hZFC h (q 0)
+    obtain_dep ⟨t,y,ey⟩ := ih (fun i => q i.succ)
+    obtain_dep ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
     let up₁ := ct_transition_l Z s.order (h.low_generic_l hZFC s) k.order (h.low_generic_l hZFC k) sk
     let up₂ := ct_transition_l Z t.order (h.low_generic_l hZFC t) k.order (h.low_generic_l hZFC k) tk
     refine ⟨k,Fin.cases (up₁ x) (fun i => up₂ (y i)),?_⟩
@@ -224,10 +225,10 @@ theorem cr_pair_stage_l (q p : C₀) :
       cr_stage_map_l hZFC h s x = q ∧ cr_stage_map_l hZFC h s y = p ∧
       (q = p ↔ x = y) ∧
       (cr_member_d Z h.order h.generic ω η q p ↔ ft_member_d Z s.order (h.low_generic_l hZFC s) x y) := by
-  obtain ⟨s,w,ew⟩ := cr_stage_params_l hZFC h (fun i : Fin 2 => [q,p].get i)
+  obtain_dep ⟨s,w,ew⟩ := cr_stage_params_l hZFC h (fun i : Fin 2 => [q,p].get i)
   have e₀ : cr_stage_map_l hZFC h s (w 0) = q := ew 0
   have e₁ : cr_stage_map_l hZFC h s (w 1) = p := ew 1
-  refine ⟨s,w 0,w 1,e₀,e₁,?_,?_⟩
+  refine_pack ⟨s,w 0,w 1,e₀,e₁,?_,?_⟩
   · rw [← e₀,← e₁]
     exact cr_stage_eq_l hZFC h s (w 0) (w 1)
   · rw [← e₀,← e₁]
@@ -242,10 +243,10 @@ theorem cr_cocone_l {T : Type v}
     let P (y : T) := ∃ s : S₀, ∃ x : Ft_raw_m Z s.order (h.low_generic_l hZFC s),
       cr_stage_map_l hZFC h s x = q ∧ f s x = y
     ∃ y, P y ∧ ∀ y', P y' → y' = y := by
-  obtain ⟨s,x,hx⟩ := cr_stage_cover_l hZFC h q
+  obtain_dep ⟨s,x,hx⟩ := cr_stage_cover_l hZFC h q
   refine ⟨f s x,⟨s,x,hx,rfl⟩,?_⟩
   rintro y ⟨t,w,hw,ey⟩
-  obtain ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
+  obtain_dep ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
   let up₁ := ct_transition_l Z s.order (h.low_generic_l hZFC s) k.order (h.low_generic_l hZFC k) sk
   let up₂ := ct_transition_l Z t.order (h.low_generic_l hZFC t) k.order (h.low_generic_l hZFC k) tk
   have eq : up₂ w = up₁ x := (cr_stage_eq_l hZFC h k (up₂ w) (up₁ x)).mp
@@ -253,31 +254,31 @@ theorem cr_cocone_l {T : Type v}
       (((cr_stage_transition_l hZFC h s k sk x).trans hx).symm))
   exact ey.symm.trans ((comm t k tk w).symm.trans ((congrArg (f k) eq).trans (comm s k sk x)))
 
-def cr_structure_l : Structure.{u} where
+noncomputable def cr_structure_l : Structure.{u} where
   Domain := C₀
   nonempty := by
-    obtain ⟨i,_,hi⟩ := h.omega.1.1
-    obtain ⟨s,_⟩ := h.stage_l hZFC i hi
+    obtain_dep ⟨i,_,hi⟩ := h.omega.1.1
+    obtain_dep ⟨s,_⟩ := h.stage_l hZFC i hi
     obtain ⟨p⟩ := (ft_structure_l Z s.order (h.low_generic_l hZFC s)).nonempty
     exact ⟨cr_stage_map_l hZFC h s p⟩
   mem := cr_member_d Z h.order h.generic ω η
 
-local notation "N₀" => cr_structure_l hZFC h
-local notation "N₁" => ft_structure_l (ZFC.models_zf_l hZFC) h.order h.generic
-local notation "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
+local_alias "N₀" => cr_structure_l hZFC h
+local_alias "N₁" => ft_structure_l (ZFC.models_zf_l hZFC) h.order h.generic
+local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 有限参数先集中到一个低阶段，上商的见证在那里已有实际函数图。 -/
 theorem cr_witness_l {n : Nat} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
     (ξ : Env (N₀) n) (ν : Env (N₁) n) (map : ∀ i, ν.bound i = (k) (ξ.bound i))
     (truth : ∃ x, Definitional.Semantics.satisfies Semantics.interpretation (ν.push x) φ) :
     ∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ν.push ((k) y)) φ := by
-  obtain ⟨s,q,eq⟩ := cr_stage_params_l hZFC h ξ.bound
+  obtain_dep ⟨s,q,eq⟩ := cr_stage_params_l hZFC h ξ.bound
   let gen := h.low_generic_l hZFC s
   obtain ⟨o⟩ := (ft_structure_l Z s.order gen).nonempty
   let τ : Env (ft_structure_l Z s.order gen) n := ⟨q,fun _ => o⟩
   have read i : ν.bound i = ct_factor_l Z s.order gen h.order h.generic (τ.bound i) :=
     (map i).trans (((congrArg (k) (eq i)).symm).trans (cr_stage_high_l hZFC h s (q i)))
-  obtain ⟨y,hy⟩ := ct_factor_witness_l hZFC h.omega s.rank h.rank s.carrier h.carrier
+  obtain_dep ⟨y,hy⟩ := ct_factor_witness_l hZFC h.omega s.rank h.rank s.carrier h.carrier
     s.order gen h.order h.generic φ closed τ ν read truth
   exact ⟨cr_stage_map_l hZFC h s y,(cr_stage_high_l hZFC h s y).symm ▸ hy⟩
 
@@ -310,7 +311,7 @@ theorem cr_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
       (∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ξ.push y) φ)
     constructor
     · intro truth
-      obtain ⟨y,hy⟩ := cr_witness_l hZFC h φ closed ξ ν map truth
+      obtain_dep ⟨y,hy⟩ := cr_witness_l hZFC h φ closed ξ ν map truth
       exact ⟨y,(ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mp hy⟩
     · rintro ⟨y,hy⟩
       exact ⟨(k) y,(ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mpr hy⟩
@@ -326,7 +327,7 @@ theorem cr_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
         apply Classical.byContradiction
         intro none
         exact no (fun x => Classical.byContradiction (fun nx => none ⟨x,nx⟩))
-      obtain ⟨y,hy⟩ := cr_witness_l hZFC h (.neg φ) closed ξ ν map ex
+      obtain_dep ⟨y,hy⟩ := cr_witness_l hZFC h (.neg φ) closed ξ ν map ex
       exact hy ((ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mpr (truth y))
 
 theorem cr_project_elementary_l {n : Nat} (φ : Formula 1 n) (closed : φ.FreeClosed)

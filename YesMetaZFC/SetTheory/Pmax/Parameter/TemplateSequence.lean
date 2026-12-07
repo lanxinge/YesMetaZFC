@@ -22,15 +22,15 @@ theorem kq_cons_delta_l {d} (B o n m s x t : Term d) : (kq_cons_m B o n m s x t)
     (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 theorem kq_cons_make_l {n : Nat} {v : Fin n → M.Domain} {o a b B s x t : M.Domain}
     (no : Num_d 0 o) (na : Num_d n a) (ab : M.SuccessorOf b a)
     (hs : Wt_seq_d I v s) (ht : Wt_seq_d I (Fin.cases x v) t)
     (vx : ∀ i, M.mem (v i) B) (xb : M.mem x B) : Kq_cons_d B o a b s x t := by
   have nb : Num_d (n+1) b := ⟨a,na,ab⟩
-  refine ⟨fn0_of_function_l kp (hs.function_l I kp na vx),
+  refine_pack ⟨fn0_of_function_l kp (hs.function_l I kp na vx),
     fn0_of_function_l kp (ht.function_l I kp nb (Fin.cases xb vx)),ab,xb,(ht.entries o x).mpr ⟨0,no,rfl⟩,?_⟩
   intro i _ j _ ij y _ iy
   obtain ⟨l,num,rfl⟩ := (hs.entries i y).mp iy
@@ -42,13 +42,13 @@ theorem kq_cons_read_l {n : Nat} {v : Fin n → M.Domain} {o a b B s x t : M.Dom
     Wt_seq_d I (Fin.cases x v) t := by
   have nb : Num_d (n+1) b := ⟨a,na,data.2.2.1⟩
   have ft := fn0_function_l kp data.2.1
-  obtain ⟨w,wt,_⟩ := wt_seq_decode_l I kp nb ft
+  obtain_dep ⟨w,wt,_⟩ := wt_seq_decode_l I kp nb ft
   have eq : w = Fin.cases x v := by
     funext l
     refine Fin.cases ?_ (fun k => ?_) l
     · exact ft.1.2 o (w 0) x ((wt.entries o (w 0)).mpr ⟨0,no,rfl⟩) data.2.2.2.2.1
-    · obtain ⟨i,ni⟩ := num_exists_l kp k.val
-      obtain ⟨j,ij⟩ := KP.exists_successor kp i
+    · obtain_dep ⟨i,ni⟩ := num_exists_l kp k.val
+      obtain_dep ⟨j,ij⟩ := KP.exists_successor kp i
       have nj : Num_d k.succ.val j := ⟨i,ni,ij⟩
       have iv := (hs.entries i (v k)).mpr ⟨k,ni,rfl⟩
       have jv := data.2.2.2.2.2 i (num_lt_l Z.1 ni na k.isLt) j (num_lt_l Z.1 nj nb k.succ.isLt) ij
@@ -60,10 +60,10 @@ theorem kq_cons_read_l {n : Nat} {v : Fin n → M.Domain} {o a b B s x t : M.Dom
 theorem kq_function_hmem_l {ω θ K A B f : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hK : H_d I θ K) (aK : M.mem A K) (bK : M.mem B K)
     (fn : M.IsSetFunctionFromTo I f A B) : M.mem f K := by
-  obtain ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I A B
+  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I A B
   apply ZF.h_subsets_l I Z lim hK (ZF.h_product_limit_l Z hw lim wθ hK aK bK prod) f
   intro p pf
-  obtain ⟨a,b,ab⟩ := fn.1.1 p pf
+  obtain_dep ⟨a,b,ab⟩ := fn.1.1 p pf
   exact (prod p).mpr ⟨a,fn.input_mem_of_pairMember ⟨p,ab,pf⟩,b,fn.output_mem_of_pairMember ⟨p,ab,pf⟩,ab⟩
 
 /-- 目标内部 KP 只做有限配对和有限并，构造实际实参数图。 -/
@@ -76,18 +76,18 @@ theorem kq_sequence_mem_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.Tran
   have full := smem_full_l I src tr
   have inj : Function.Injective e := fun _ _ h => Subtype.ext h
   let w (i : Fin n) : L.Domain := ⟨v i,inside i⟩
-  obtain ⟨s,seq⟩ := wt_seq_exists_l (kp_pair_l kX) kX w
+  obtain_dep ⟨s,seq⟩ := wt_seq_exists_l (kp_pair_l kX) kX w
   refine ⟨s.val,s.property,?_,fun i x => ⟨?_,?_⟩⟩
   · intro p ps
     obtain ⟨p',hp',rfl⟩ := (full s p).mp ps
-    obtain ⟨i,x,code⟩ := seq.pairs p' hp'
+    obtain_dep ⟨i,x,code⟩ := seq.pairs p' hp'
     exact ⟨i.val,x.val,image_kpair_l e full code⟩
   · intro ix
-    obtain ⟨i',x',edge,rfl,rfl⟩ := image_entry_pull_l kX Z.1 e inj full ix
+    obtain_dep ⟨i',x',edge,rfl,rfl⟩ := image_entry_pull_l kX Z.1 e inj full ix
     obtain ⟨j,jnum,rfl⟩ := (seq.entries i' x').mp edge
     exact ⟨j,image_num_l e inj full kX.1 Z.1 jnum,rfl⟩
   · rintro ⟨j,jnum,rfl⟩
-    obtain ⟨i',num⟩ := num_exists_l kX j.val
+    obtain_dep ⟨i',num⟩ := num_exists_l kX j.val
     have eq := num_unique_l Z.1 (image_num_l e inj full kX.1 Z.1 num) jnum
     exact eq ▸ (image_entry_iff_l e inj full (KP.exists_pair kX) Z.1 i' (w j) s).mp
       ((seq.entries i' (w j)).mpr ⟨j,num,rfl⟩)

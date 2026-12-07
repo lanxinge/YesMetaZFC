@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
   {c X R : M.Domain} (model : Smem_d I c X R)
-local notation "X₀" => smdl_structure_l I (R := R) (And.left (And.right (And.left model)))
+local_alias "X₀" => smdl_structure_l I (R := R) (And.left (And.right (And.left model)))
 
 theorem Smem_d.slice_transitive_l (C : (X₀).Domain) (trans : M.TransitiveSet C.val) :
     (X₀).TransitiveSet C := by
@@ -19,7 +19,7 @@ theorem Smem_d.slice_transitive_l (C : (X₀).Domain) (trans : M.TransitiveSet C
     trans x.val ((model.2 x.val C.val).mp hx).2.2 y.val ((model.2 y.val x.val).mp hy).2.2⟩
 
 /-- 删除双重子类型标签；对象码和成员关系都保持原值。 -/
-def Smem_d.slice_env_d (C : (X₀).Domain)
+noncomputable def Smem_d.slice_env_d (C : (X₀).Domain)
     (nc : Nonempty {x : (X₀).Domain // (X₀).mem x C})
     (nv : Nonempty {x // M.mem x C.val}) {n} (ρ : Env (rt_model_l C nc) n) : Env (rt_model_l C.val nv) n :=
   image_env_l (M := rt_model_l C nc) (N := rt_model_l C.val nv)
@@ -37,7 +37,7 @@ theorem Smem_d.slice_formula_l (C : (X₀).Domain) (inside : M.MemberSubset C.va
   · exact fun x y => (smem_member_l I model.1 model.2 x.val y.val)
 
 /-- 同一个给定隶属切片中的赋值进入原模型，不改变任何坐标。 -/
-def Smem_d.native_env_d (C : (X₀).Domain) (inside : M.MemberSubset C.val X)
+noncomputable def Smem_d.native_env_d (C : (X₀).Domain) (inside : M.MemberSubset C.val X)
     (nc : Nonempty {x : (X₀).Domain // (X₀).mem x C})
     (nv : Nonempty {x // M.mem x C.val}) {n} (ρ : Env (rt_model_l C.val nv) n) : Env (rt_model_l C nc) n :=
   image_env_l (M := rt_model_l C.val nv) (N := rt_model_l C nc) (fun x => ⟨⟨x.val, inside x.val x.property⟩,
@@ -58,7 +58,7 @@ theorem Smem_d.slice_pair_l (C : (X₀).Domain) (inside : M.MemberSubset C.val X
     (pair : ∀ a b, M.mem a C.val → M.mem b C.val → ∃ p, M.mem p C.val ∧ Pair_d M p a b) :
     ∀ a b, (X₀).mem a C → (X₀).mem b C → ∃ p, (X₀).mem p C ∧ Pair_d X₀ p a b := by
   intro a b ha hb
-  obtain ⟨p, hp, spec⟩ := pair a.val b.val ((model.2 a.val C.val).mp ha).2.2
+  obtain_dep ⟨p, hp, spec⟩ := pair a.val b.val ((model.2 a.val C.val).mp ha).2.2
     ((model.2 b.val C.val).mp hb).2.2
   refine ⟨⟨p, inside p hp⟩, (model.2 p C.val).mpr ⟨inside p hp, C.property, hp⟩, fun z => ?_⟩
   exact (smem_member_l I model.1 model.2 z ⟨p, inside p hp⟩).trans

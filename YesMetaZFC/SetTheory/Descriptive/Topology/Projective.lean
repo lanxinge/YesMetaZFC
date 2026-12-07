@@ -31,30 +31,30 @@ theorem phier_stage_l (hZF : M.Models ZF) {ω A B J H n}
   obtain ⟨p, hp⟩ := plevel_exists_l I hZF ω A B J n
   have hnH := (hH.2 n p).mpr ⟨hn, hp⟩
   obtain ⟨D, hd⟩ := plevel_delta_l I (ZF.modelsKP hZF) hp
-  obtain ⟨S, P, hp, hs, ht⟩ := hp
-  exact ⟨p, S, P, D, hnH, hp, hs, ht, hd⟩
+  obtain_dep ⟨S, P, hp, hs, ht⟩ := hp
+  exact_pack ⟨p, S, P, D, hnH, hp, hs, ht, hd⟩
 
 /-- 空间、编号、配对、全层函数图及 Baire/Cantor 的射影集合族同时实际构造。 -/
 theorem dst_projective_l (hZF : M.Models ZF) : ∃ ω A B C J H P Q,
     Baire_d I ω B ∧ Cantor_d I ω C ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧
     Npair_d I ω J ∧ Phier_d I ω A B J H ∧
     (∀ K, M.mem K P ↔ Projective_d I ω A B J K) ∧ ∀ K, M.mem K Q ↔ Rclass_d C P K := by
-  obtain ⟨ω, D, B, C, A, _, hB, hD, hC, hA, ha, _, _⟩ := ds_spaces_l I hZF
+  obtain_dep ⟨ω, D, B, C, A, _, hB, hD, hC, hA, ha, _, _⟩ := ds_spaces_l I hZF
   obtain ⟨J, hJ⟩ := npair_exists_l I hZF hB.1
-  obtain ⟨H, hH, _⟩ := phier_exists_unique_l I hZF ω A B J
+  obtain_dep ⟨H, hH, _⟩ := phier_exists_unique_l I hZF ω A B J
   obtain ⟨P, hP⟩ := projective_collection_l I hZF ω A B J
   obtain ⟨Q, hQ⟩ := rclass_collection_l hZF C P
-  exact ⟨ω, A, B, C, J, H, P, Q, hB, ⟨hB.1, D, hD, hC⟩, hA, ha, hJ, hH, hP, hQ⟩
+  exact_pack ⟨ω, A, B, C, J, H, P, Q, hB, ⟨hB.1, D, hD, hC⟩, hA, ha, hJ, hH, hP, hQ⟩
 
 /-- 从原 ZFC 模型实际构造空间及可数选择实例，直接启动每层的码运算。 -/
 theorem dst_countable_l (hZFC : M.Models ZFC) : ∃ ω A B J,
     Baire_d I ω B ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧ Rcc_d I ω B ∧
     ∀ n t H, Pf_d I ω A n t H → ∀ b : Bool, ∃ q, Pjoin_d I b ω A B J n t H q := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
+  obtain_dep ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
   obtain ⟨J, hJ⟩ := npair_exists_l I hZF hB.1
   have hcc := rcc_zfc_l I hZFC ω B
-  exact ⟨ω, A, B, J, hB, hA, ha, hJ, hcc, fun _ _ _ h b =>
+  exact_pack ⟨ω, A, B, J, hB, hA, ha, hJ, hcc, fun _ _ _ h b =>
     pjoin_exists_l I hZF hB hA ha hJ (fcc_real_l I hcc (fun i p hp => (h.2.2.2 i p hp).1)) h b⟩
 
 /-- 直接从 ZF 模型启动 Suslin 定理及任意非零内部层的通用集构造。 -/
@@ -65,9 +65,9 @@ theorem dst_suslin_l (hZF : M.Models ZF) : ∃ ω A B J,
     ∀ n m, M.mem n ω → M.SuccessorOf m n →
       (∃ S, Ps_d I ω A B J m S ∧ ¬ Ps_d I ω A B J n S) ∧
       ∃ P, Pp_d I ω A B J m P ∧ ¬ Pp_d I ω A B J n P := by
-  obtain ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
+  obtain_dep ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
   obtain ⟨J, hJ⟩ := npair_exists_l I hZF hB.1
-  exact ⟨ω, A, B, J, hB, hA, ha, hJ, fun _ => suslin_l I hZF hB hA ha hJ,
+  exact_pack ⟨ω, A, B, J, hB, hA, ha, hJ, fun _ => suslin_l I hZF hB hA ha hJ,
     fun _ hn hne => universal_ps_l I hZF hB hA ha hJ hn hne,
     fun _ _ hn hm => (projective_strict_l I hZF hB hA ha hJ hn hm).2.2⟩
 

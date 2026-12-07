@@ -1,5 +1,60 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaPacketMatrix
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaPacketGraph
 
+section _merged_0_SchemaPacketMatrix
+/-! # 三个任意对象中间码的正向填充与负向消去 -/
+namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaPacket
+open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
+open _root_.YesMetaZFC.Automation ObjectHorn ObjectArithmeticTerm
+open scoped Nonlogical.BasicSetTheory.Symbols
+set_option autoImplicit false
+
+theorem matrix_positive (tag : Nat) (kind : SchemaTemplate.Kind) (count : Nat) (body output : Tree)
+    (h : SchemaKernelJoin.run kind count body = some output) :
+    Derives intrinsic_zfc_theory [] (matrix tag kind (fun i => numₘ(witnesses tag count body i))
+      (numₘ(NatPacket.encode (.node tag [leaf count, body]))) (numₘ(treeValue output) : Code)) := by
+  apply allOf_intro
+  intro φ hφ
+  simp only [checks, List.mem_cons, List.not_mem_nil, or_false] at hφ
+  rcases hφ with rfl | rfl | rfl
+  · exact ObjectPacket.positive intrinsic_zfc_certificate_core
+      intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
+      (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate
+        (relation_plane_theory_subset_function_predicate_theory
+          (power_set_operator_theory_subset_relation_plane_theory h)))
+      intrinsic_zfc_arithmetic_support.contains_infinity _ _ (NatPacket.decode_encode _)
+  · exact SchemaEnvelope.link_positive _ _ _ _
+      ((SchemaEnvelope.value_iff tag _ count (treeValue body)).mpr ⟨body, rfl, rfl⟩)
+  · exact SchemaKernelJoin.positive kind count body output h
+
+theorem matrix_negative (tag : Nat) (kind : SchemaTemplate.Kind) (packet output : Nat)
+    (hBad : (runBranch tag kind packet).map treeValue ≠ some output) (values : Fin 3 → Nat) :
+    Derives intrinsic_zfc_theory [] (¬ₘ matrix tag kind (fun i => numₘ(values i))
+      (numₘ(packet)) (numₘ(output) : Code)) := by
+  classical
+  by_cases hRaw : (NatPacket.decode packet).map treeValue = some (values 0)
+  · obtain_dep ⟨input, hPacket, hCode⟩ := Option.map_eq_some_iff.mp hRaw
+    by_cases hEnvelope : treeValue input = (SchemaEnvelope.pattern tag).eval (values 1) (values 2)
+    · obtain_dep ⟨body, hShape, hBody⟩ := (SchemaEnvelope.value_iff tag input (values 1) (values 2)).mp hEnvelope
+      apply allOf_negative_of_member (formulas := checks tag kind (fun i => numₘ(values i)) (numₘ(packet)) (numₘ(output) : Code))
+        (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+      change Derives intrinsic_zfc_theory [] (¬ₘ SchemaKernelJoin.condition kind
+        (numₘ(values 1)) (numₘ(values 2)) (numₘ(output) : Code))
+      rw [← hBody]
+      apply SchemaKernelJoin.negative
+      rw [hShape] at hPacket
+      simpa [runBranch, hPacket, SchemaEnvelope.decode, leaf] using hBad
+    · apply allOf_negative_of_member (formulas := checks tag kind (fun i => numₘ(values i)) (numₘ(packet)) (numₘ(output) : Code))
+        (List.mem_cons_of_mem _ List.mem_cons_self)
+      apply SchemaEnvelope.link_negative
+      rwa [← hCode]
+  · exact allOf_negative_of_member (formulas := checks tag kind (fun i => numₘ(values i)) (numₘ(packet)) (numₘ(output) : Code))
+      List.mem_cons_self (ObjectPacket.negative_number intrinsic_zfc_certificate_core
+        intrinsic_zfc_arithmetic_support.toArithmeticSupport packet (values 0) hRaw)
+
+end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaPacket
+end _merged_0_SchemaPacketMatrix
+
+section _merged_1_SchemaPacketDerives
 /-! # 固定二元模式传输公式的端到端正负 Derives -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaPacket
 open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
@@ -59,7 +114,7 @@ theorem bounded_transport_negative (tag : Nat) (kind : SchemaTemplate.Kind) (pac
 theorem branch_positive (tag : Nat) (kind : SchemaTemplate.Kind) (packet : Nat) (output : Tree)
     (h : runBranch tag kind packet = some output) :
     Derives intrinsic_zfc_theory [] (branch tag kind (numₘ(packet)) (numₘ(treeValue output) : Code)) := by
-  obtain ⟨count, body, hPacket, hOutput⟩ := (branch_spec tag kind packet output).mp h
+  obtain_dep ⟨count, body, hPacket, hOutput⟩ := (branch_spec tag kind packet output).mp h
   have hCode := NatPacket.encode_of_decode hPacket
   rw [← hCode]
   exact bounded_transport tag kind _ _ (Metatheory.Derives.equality_symm (limit_evaluate _))
@@ -73,7 +128,7 @@ theorem branch_negative (tag : Nat) (kind : SchemaTemplate.Kind) (packet output 
 
 theorem positive (packet : Nat) (output : Tree) (h : run packet = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(treeValue output) : Code)) := by
-  obtain ⟨entry, hEntry, hBranch⟩ := (run_spec packet output).mp h
+  obtain_dep ⟨entry, hEntry, hBranch⟩ := (run_spec packet output).mp h
   exact anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
     (branch_positive entry.1 entry.2 packet output hBranch)
 
@@ -104,7 +159,7 @@ theorem negative_at_tree (packet : Nat) (output : Tree) (h : run packet ≠ some
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
   have hNeg := negative packet (treeValue output) (by
     intro hMap
-    obtain ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
+    obtain_dep ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
     exact h (treeValue_injective hCode ▸ hResult))
   have h := FirstOrder.Derives.eq_subst
     (body := ¬ₘ condition ((numₘ(packet) : Code).weakenBound SetSort.set) (.bvar .here))
@@ -116,3 +171,4 @@ theorem negative_at_tree (packet : Nat) (output : Tree) (h : run packet ≠ some
     Term.substituteMapped, VariableSubstitution.instantiateTop] using h
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaPacket
+end _merged_1_SchemaPacketDerives

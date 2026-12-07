@@ -22,7 +22,7 @@ private theorem templateEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters 
   · intro sort entry
     cases entry <;> rfl
 
-def emptyFallback {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
+noncomputable def emptyFallback {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
   applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons (.fvar .here) .nil)
 
 theorem emptyFallback_correct {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
@@ -35,7 +35,7 @@ private theorem fallback_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
     (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ} (args : Values ℳ.Carrier parameters) :
     ∃ output, emptyFallback.satisfies ((templateEnv args).pushFree output) ∧
       ∀ other, emptyFallback.satisfies ((templateEnv args).pushFree other) → other = output := by
-  obtain ⟨output, hOutput⟩ := empty hℳ
+  obtain_dep ⟨output, hOutput⟩ := empty hℳ
   have hCorrect := fun value => (templateEnv_cons args value) ▸ emptyFallback_correct args value
   refine ⟨output, (hCorrect output).mpr hOutput, ?_⟩
   intro other hOther
@@ -67,7 +67,7 @@ inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | rightProjection : Primitive .rightProjection
   | application : Primitive .application
 
-def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .orderedPair => orderedPairGraph
@@ -85,7 +85,7 @@ theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ 
       cases args with | cons left tail =>
       cases tail with | cons right tail =>
       cases tail
-      obtain ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ left right
+      obtain_dep ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ left right
       exact ⟨output, (orderedPair_correct output left right).mpr hOutput,
         fun other hOther => PureKuratowski.code_unique hℳ ((orderedPair_correct other left right).mp hOther) hOutput⟩
   | leftProjection =>
@@ -142,7 +142,7 @@ theorem left_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
     (hPair : ∃ left right, PureKuratowski.Code ℳ pair left right) (output : Carrier ℳ) :
     (graph .leftProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∀ element, (∀ member, membership ℳ member pair → membership ℳ element member) ↔ element = output := by
-  obtain ⟨left, right, hCode⟩ := hPair
+  obtain_dep ⟨left, right, hCode⟩ := hPair
   rw [left_value hCode]
   constructor
   · intro h
@@ -156,7 +156,7 @@ theorem right_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
     (hPair : ∃ left right, PureKuratowski.Code ℳ pair left right) (output : Carrier ℳ) :
     (graph .rightProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∃ left, PureKuratowski.Code ℳ pair left output := by
-  obtain ⟨left, right, hCode⟩ := hPair
+  obtain_dep ⟨left, right, hCode⟩ := hPair
   exact (totalized_agrees rightBody (.cons pair .nil)
     ⟨right, (right_correct right pair).mpr ⟨left, hCode⟩⟩ output).trans (right_correct output pair)
 
@@ -166,7 +166,7 @@ theorem application_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {function input : Ca
     (hDomain : ∃ value, PureKuratowski.PairMember ℳ input value function) (output : Carrier ℳ) :
     (graph .application).satisfies (templateEnv (.cons output (.cons function (.cons input .nil)))) ↔
       PureKuratowski.PairMember ℳ input output function := by
-  obtain ⟨value, hValue⟩ := hDomain
+  obtain_dep ⟨value, hValue⟩ := hDomain
   rw [application_value hFunction hValue]
   exact ⟨fun h => h ▸ hValue, fun h => hFunction.2 input output value h hValue⟩
 

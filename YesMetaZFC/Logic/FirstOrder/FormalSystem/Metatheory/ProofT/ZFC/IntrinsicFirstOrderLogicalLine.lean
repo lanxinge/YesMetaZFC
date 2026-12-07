@@ -26,20 +26,20 @@ open IntrinsicLogicalCertificate
 set_option autoImplicit false
 
 /-- specialization 的直接 payload 码。 -/
-abbrev specialization_payload_code_term
+noncomputable abbrev specialization_payload_code_term
     {free : SetContext}
     (body replacement result : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(body, godel_pairₘ(replacement, result))
 
 /-- specialization 的直接分支证书码。 -/
-abbrev specialization_certificate_code_term
+noncomputable abbrev specialization_certificate_code_term
     {free : SetContext}
     (body replacement result : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(numₘ(7),
     specialization_payload_code_term body replacement result)
 
 /-- 等式替换的直接 payload 码。 -/
-abbrev equality_substitution_payload_code_term
+noncomputable abbrev equality_substitution_payload_code_term
     {free : SetContext}
     (left right body leftResult rightResult : SetOpenTerm free) :
     SetOpenTerm free :=
@@ -49,7 +49,7 @@ abbrev equality_substitution_payload_code_term
         godel_pairₘ(leftResult, rightResult))))
 
 /-- 等式替换的直接分支证书码。 -/
-abbrev equality_substitution_certificate_code_term
+noncomputable abbrev equality_substitution_certificate_code_term
     {free : SetContext}
     (left right body leftResult rightResult : SetOpenTerm free) :
     SetOpenTerm free :=
@@ -58,25 +58,25 @@ abbrev equality_substitution_certificate_code_term
       left right body leftResult rightResult)
 
 /-- 全称分配的直接 payload 码。 -/
-abbrev forall_distribution_payload_code_term
+noncomputable abbrev forall_distribution_payload_code_term
     {free : SetContext}
     (antecedent consequent : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(antecedent, consequent)
 
 /-- 全称分配的直接分支证书码。 -/
-abbrev forall_distribution_certificate_code_term
+noncomputable abbrev forall_distribution_certificate_code_term
     {free : SetContext}
     (antecedent consequent : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(numₘ(8),
     forall_distribution_payload_code_term antecedent consequent)
 
 /-- 空泛全称的直接分支证书码。 -/
-abbrev vacuous_forall_certificate_code_term
+noncomputable abbrev vacuous_forall_certificate_code_term
     {free : SetContext} (body : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(numₘ(9), body)
 
 /-- 等式自反的直接分支证书码。 -/
-abbrev equality_reflexivity_certificate_code_term
+noncomputable abbrev equality_reflexivity_certificate_code_term
     {free : SetContext} (term : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(numₘ(11), term)
 

@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {b : Bool}
 
 variable (b : Bool) in
@@ -40,9 +40,9 @@ theorem gi_exists_l {ω A X D K r a f : M.Domain} (hw : M.IsOmega ω)
   classical
   have input i : ∃ x, M.mem x A ∧ Gi_input_d hZF b ω a f i x := by
     by_cases h : Gm_turn_d I b ω i ∧ ∃ x, Rd_entry_d i x f
-    · obtain ⟨he,x,hx⟩ := h; exact ⟨x,range i x hx,Or.inl ⟨he,hx⟩⟩
+    · obtain_dep ⟨he,x,hx⟩ := h; exact ⟨x,range i x hx,Or.inl ⟨he,hx⟩⟩
     · exact ⟨a,ha,Or.inr ⟨h,rfl⟩⟩
-  obtain ⟨E,ep⟩ := ZF.exists_cartesianProduct hZF I ω X
+  obtain_dep ⟨E,ep⟩ := ZF.exists_cartesianProduct hZF I ω X
   let ρ : Env M 4 := ⟨fun i => [ω,a,f,K].get i,fun _ => ω⟩
   let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪∃ i s x p,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,i,s) ∧
@@ -53,27 +53,27 @@ theorem gi_exists_l {ω A X D K r a f : M.Domain} (hw : M.IsOmega ω)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,gi_input_sat_l hZF b,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have fk := fn0_function_l (ZF.modelsKP hZF) fn
-  obtain ⟨L,lf,ls⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := E) (target := X) (by
+  obtain_dep ⟨L,lf,ls⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := E) (target := X) (by
     intro q hq
-    obtain ⟨i,_,s,hs,pair⟩ := (ep q).mp hq
-    obtain ⟨x,hx,inp⟩ := input i
-    obtain ⟨p,px⟩ := (I).total s x
-    obtain ⟨t,_,ht⟩ := fn.2.1 p ((prod p).mpr ⟨s,hs,x,hx,px⟩)
+    obtain_dep ⟨i,_,s,hs,pair⟩ := (ep q).mp hq
+    obtain_dep ⟨x,hx,inp⟩ := input i
+    obtain_dep ⟨p,px⟩ := (I).total s x
+    obtain_dep ⟨t,_,ht⟩ := fn.2.1 p ((prod p).mpr ⟨s,hs,x,hx,px⟩)
     exact ⟨t,(sat q t).mpr ⟨i,s,x,p,pair,inp,px,ht⟩⟩) (by
     intro q _ t u ht hu
-    obtain ⟨i,s,x,p,pair,inp,px,ht⟩ := (sat q t).mp ht
-    obtain ⟨j,z,y,q',pair',inp',py,hu⟩ := (sat q u).mp hu
+    obtain_dep ⟨i,s,x,p,pair,inp,px,ht⟩ := (sat q t).mp ht
+    obtain_dep ⟨j,z,y,q',pair',inp',py,hu⟩ := (sat q u).mp hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have xy := inp.unique_l hZF ff inp'
     have pq := (I).unique px (xy.symm ▸ py)
     exact fk.1.2 p t u ht (pq.symm ▸ hu)) (by
     intro q t _ ht
-    obtain ⟨_,_,_,p,_,_,_,ht⟩ := (sat q t).mp ht
+    obtain_dep ⟨_,_,_,p,_,_,_,ht⟩ := (sat q t).mp ht
     exact (fn.bound_l ht).2)
-  obtain ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
+  obtain_dep ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
   refine ⟨H,fn0_of_function_l (ZF.modelsKP hZF) hf,hz,fun i j s t succ hs ht => ?_⟩
-  obtain ⟨q,pair,qt⟩ := steps i j s t succ hs ht
-  obtain ⟨i',s',x,p,pair',inp,px,pt⟩ := (sat q t).mp ((ls q t).mp qt).2
+  obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
+  obtain_dep ⟨i',s',x,p,pair',inp,px,pt⟩ := (sat q t).mp ((ls q t).mp qt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
   exact ⟨x,p,inp,px,pt⟩
 
@@ -94,17 +94,17 @@ theorem Gi_d.agree_l {ω X K r a f g H G n : M.Domain} (hw : M.IsOmega ω)
   have gf := fn0_function_l (ZF.modelsKP hZF) g'.1
   have all : ∀ i, M.mem i ω → (M.mem i n ∨ i = n) → ∀ s t, Rd_entry_d i s H → Rd_entry_d i t G → s = t := by
     apply hw.induction
-    · obtain ⟨B,bs⟩ := ZF.separation_exists_d hZF φ ρ ω
+    · obtain_dep ⟨B,bs⟩ := ZF.separation_exists_d hZF φ ρ ω
       exact ⟨B,fun i => (bs i).trans (and_congr_right fun _ => sat i)⟩
     · intro o ho _ s t hs ht
       exact (hf.1.2 o s r hs (h.2.1 o ho)).trans (gf.1.2 o r t (g'.2.1 o ho) ht)
     · intro i hi ih j succ bound s t hs ht
       have hin : M.mem i n := bound.elim (fun hj => (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive j hj i succ.predecessor_mem)
         (fun eq => eq ▸ succ.predecessor_mem)
-      obtain ⟨u,_,hu⟩ := h.1.2.1 i hi
-      obtain ⟨v,_,hv⟩ := g'.1.2.1 i hi
-      obtain ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
-      obtain ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
+      obtain_dep ⟨u,_,hu⟩ := h.1.2.1 i hi
+      obtain_dep ⟨v,_,hv⟩ := g'.1.2.1 i hi
+      obtain_dep ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
+      obtain_dep ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
       have xy := inp.unique_l hZF ff ((same i hin y).mpr inp')
       have pq := (I).unique pair ((ih (Or.inl hin) u v hu hv).symm ▸ xy.symm ▸ pair')
       exact kf.2 p s t pt (pq.symm ▸ qt)

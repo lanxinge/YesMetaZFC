@@ -25,23 +25,23 @@ theorem ct_name_accept_l (z : M.Models ZF) {A Q b τ P : M.Domain}
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l z.1,check_sat_l M z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
-  obtain ⟨F,hF⟩ := ZF.separation_exists_d z φ σ P
+  obtain_dep ⟨F,hF⟩ := ZF.separation_exists_d z φ σ P
   refine ⟨F,fun _ hv => ((hF _).mp hv).1,fun d c => ⟨?_,?_⟩⟩
   · rintro ⟨v,pair,hv⟩
-    obtain ⟨d',hd,c',hc,pair'⟩ := (prod v).mp ((hF v).mp hv).1
-    obtain ⟨r,s,t,pair₀,ct,tc⟩ := (sat v).mp ((hF v).mp hv).2
+    obtain_dep ⟨d',hd,c',hc,pair'⟩ := (prod v).mp ((hF v).mp hv).1
+    obtain_dep ⟨r,s,t,pair₀,ct,tc⟩ := (sat v).mp ((hF v).mp hv).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair₀
     exact ⟨hd,hc,t,ct,tc⟩
   · rintro ⟨hd,hc,t,ct,tc⟩
-    obtain ⟨v,pair⟩ := i.total d c
+    obtain_dep ⟨v,pair⟩ := i.total d c
     exact ⟨v,pair,(hF v).mpr ⟨(prod v).mpr ⟨d,hd,c,hc,pair⟩,(sat v).mpr ⟨d,c,t,pair,ct,tc⟩⟩⟩
 
 /-- 任意地面接受表在给定低塔上限制后，由真实检查名字求值。 -/
 theorem ct_accept_name_l (z : M.Models ZF) {B Q b F : M.Domain} (hb : M.mem b Q) :
     ∃ τ, Ck_bound_d Q b B τ ∧ ∀ t c, Entry_d M t c τ ↔
       M.mem c Q ∧ ∃ d, M.mem d B ∧ Check_d M b d t ∧ Rd_entry_d d c F := by
-  obtain ⟨S,source,names⟩ := check_image_l z hb B
+  obtain_dep ⟨S,source,names⟩ := check_image_l z hb B
   let ρ : Env M 2 := ⟨fun i => [b,F].get i,fun _ => b⟩
   let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
     (check_m (.bound 3) .newest (.bound 2)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
@@ -49,16 +49,16 @@ theorem ct_accept_name_l (z : M.Models ZF) {B Q b F : M.Domain} (hb : M.mem b Q)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       check_sat_l M z.1,rd_entry0_sat_l z.1]
     rfl
-  obtain ⟨τ,_,inside,edge⟩ := name_comp_l M z φ ρ Q S names
+  obtain_dep ⟨τ,_,inside,edge⟩ := name_comp_l M z φ ρ Q S names
   refine ⟨τ,?_,fun t c => (edge t c).trans ?_⟩
   · intro v hv
-    obtain ⟨t,c,ht,hc,pair,_⟩ := (inside v).mp hv
-    obtain ⟨d,hd,check⟩ := (source t).mp ht
-    exact ⟨t,c,d,pair,hc,hd,check⟩
+    obtain_dep ⟨t,c,ht,hc,pair,_⟩ := (inside v).mp hv
+    obtain_dep ⟨d,hd,check⟩ := (source t).mp ht
+    exact_pack ⟨t,c,d,pair,hc,hd,check⟩
   · constructor
     · rintro ⟨ht,hc,code⟩
-      obtain ⟨d,hd,check⟩ := (source t).mp ht
-      obtain ⟨d',check',accept⟩ := (read t c).mp code
+      obtain_dep ⟨d,hd,check⟩ := (source t).mp ht
+      obtain_dep ⟨d',check',accept⟩ := (read t c).mp code
       have eq := check_injective_l M z.1 (check_ind_l M z) (KP.exists_pair (ZF.modelsKP z)) b d d' t check check'
       exact ⟨hc,d,hd,check,eq.symm ▸ accept⟩
     · rintro ⟨hc,d,hd,check,accept⟩
@@ -77,9 +77,9 @@ theorem ct_subset_tables_l (z : M.Models ZF) {B K Q R o P : M.Domain}
     ∀ F : M.Domain, ∃ y : (extension_l M z Q R o G).Domain, (extension_l M z Q R o G).MemberSubset y (j B) ∧
       ∀ d, (extension_l M z Q R o G).mem (j d) y ↔ M.mem d B ∧ ∃ p, G p ∧ Rd_entry_d d p F := by
   let V := extension_l M z Q R o G
-  obtain ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨b,hb⟩ := g.inhabited
   have hbQ := (g.proper b hb).1
-  obtain ⟨l,lc,lf,li⟩ := check_map_l O z g hb
+  obtain_dep ⟨l,lc,lf,li⟩ := check_map_l O z g hb
   have eq : l = j := funext fun a => (gval_check_map_l O z g hb l lc a (j a)).mp (ground a)
   subst j
   have memVal {τ : M.Domain} {y : V.Domain} (hτ : Ck_bound_d Q b B τ)
@@ -91,34 +91,34 @@ theorem ct_subset_tables_l (z : M.Models ZF) {B K Q R o P : M.Domain}
   constructor
   · intro y hy
     let I := kp_pair_l (ZF.modelsKP z)
-    obtain ⟨C,Qprod⟩ := ZF.exists_cartesianProduct z I B Q
-    obtain ⟨T,pool⟩ := ck_pool_exists_l z hbQ B
-    obtain ⟨a,ca,_,_⟩ := zf_check_l M z hbQ B
-    obtain ⟨τ,hτ,vy⟩ := pool.represent_l z O hbQ ca g (lc B a ca) hy
-    obtain ⟨F,hF,read⟩ := ct_name_accept_l z (b := b) (τ := τ) Qprod
+    obtain_dep ⟨C,Qprod⟩ := ZF.exists_cartesianProduct z I B Q
+    obtain_dep ⟨T,pool⟩ := ck_pool_exists_l z hbQ B
+    obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M z hbQ B
+    obtain_dep ⟨τ,hτ,vy⟩ := pool.represent_l z O hbQ ca g (lc B a ca) hy
+    obtain_dep ⟨F,hF,read⟩ := ct_name_accept_l z (b := b) (τ := τ) Qprod
     refine ⟨F,?_,fun d => (memVal ((pool τ).mp hτ) vy d).trans ⟨?_,?_⟩⟩
     · intro v hv
-      obtain ⟨d,hd,p,hp,dp⟩ := (Qprod v).mp (hF v hv)
+      obtain_dep ⟨d,hd,p,hp,dp⟩ := (Qprod v).mp (hF v hv)
       exact (prod v).mpr ⟨d,hd,p,subQ _ hp,dp⟩
     · rintro ⟨hd,t,p,ct,edge,hp⟩
       exact ⟨hd,p,hp,(read d p).mpr ⟨hd,(g.proper p hp).1,t,ct,edge⟩⟩
     · rintro ⟨hd,p,hp,dp⟩
-      obtain ⟨_,_,t,ct,edge⟩ := (read d p).mp dp
-      exact ⟨hd,t,p,ct,edge,hp⟩
+      obtain_dep ⟨_,_,t,ct,edge⟩ := (read d p).mp dp
+      exact_pack ⟨hd,t,p,ct,edge,hp⟩
   · intro F
-    obtain ⟨τ,hτ,read⟩ := ct_accept_name_l z (B := B) (F := F) hbQ
-    obtain ⟨y,vy⟩ := name_value_l (U := G) (R := R) (z := o) (hτ.name_l z hbQ)
+    obtain_dep ⟨τ,hτ,read⟩ := ct_accept_name_l z (B := B) (F := F) hbQ
+    obtain_dep ⟨y,vy⟩ := name_value_l (U := G) (R := R) (z := o) (hτ.name_l z hbQ)
     refine ⟨y,?_,fun d => (memVal hτ vy d).trans ⟨?_,?_⟩⟩
     · intro x hx
-      obtain ⟨d,_,_,hd,_,_,_,eq⟩ := (hτ.value_l z O g l lc vy x).mp hx
+      obtain_dep ⟨d,_,_,hd,_,_,_,eq⟩ := (hτ.value_l z O g l lc vy x).mp hx
       exact (lf B x).mpr ⟨d,hd,eq⟩
     · rintro ⟨hd,t,p,ct,edge,hp⟩
-      obtain ⟨_,d',_,ct',accept⟩ := (read t p).mp edge
+      obtain_dep ⟨_,d',_,ct',accept⟩ := (read t p).mp edge
       have eq := check_injective_l M z.1 (check_ind_l M z) (KP.exists_pair (ZF.modelsKP z)) b d d' t ct ct'
       exact ⟨hd,p,hp,eq.symm ▸ accept⟩
     · rintro ⟨hd,p,hp,dp⟩
-      obtain ⟨t,ct,_,_⟩ := zf_check_l M z hbQ d
-      exact ⟨hd,t,p,ct,(read t p).mpr ⟨(g.proper p hp).1,d,hd,ct,dp⟩,hp⟩
+      obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z hbQ d
+      exact_pack ⟨hd,t,p,ct,(read t p).mpr ⟨(g.proper p hp).1,d,hd,ct,dp⟩,hp⟩
 
 end YesMetaZFC.SetTheory.Stationary
 

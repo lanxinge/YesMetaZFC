@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-! 给定同一树上的分支、系统关系的双向识别、极限和实际良基证书，
 严格得到完整的 `It_wf_branch_d`。 -/
@@ -31,7 +31,7 @@ theorem It_branch_d.wf_of_limit_l
     It_wf_branch_d hZF ω α T Q G B := by
   have elementary : Di_elementary_d I ω L A p H R :=
     system.elementary_l hZF hω diagram branch.subset ls
-  exact ⟨branch, L, A, p, H, R, r, c, N, W, ls, system, elementary,
+  exact_pack ⟨branch, L, A, p, H, R, r, c, N, W, ls, system, elementary,
     limit, model.1, wf⟩
 
 /-! 弱状态的规范分支是前一引理的直接实例。这里把 `ls` 作为显式的
@@ -59,6 +59,6 @@ theorem Wi_state_d.limit_tree_wf_branch_l
     (hω : M.IsOmega ω)
     (limit : Wi_limit_tree_d hZF ω α T Q G c N W P) :
     It_wf_branch_d hZF ω α T Q G α := by
-  obtain ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit
+  obtain_dep ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit
   exact state.limit_wf_branch_of_order_l hZF hω system ls diLimit model wf
 end YesMetaZFC.SetTheory.LargeCardinal

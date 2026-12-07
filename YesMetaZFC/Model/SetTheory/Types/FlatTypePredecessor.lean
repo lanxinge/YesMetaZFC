@@ -62,9 +62,9 @@ theorem sc_num_local_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (Z ω a z : Te
   constructor
   · exact fun ⟨ha, hz, h⟩ => (read ha hz).mp h
   · intro h
-    obtain ⟨C, code⟩ := scode_exists_l I hZF hω
+    obtain_dep ⟨C, code⟩ := scode_exists_l I hZF hω
     have data := h
-    obtain ⟨n, F, k, _, _, hf, _⟩ := data
+    obtain_dep ⟨n, F, k, _, _, hf, _⟩ := data
     have ha := trans C (scode_rank_mem_l hZF hω hδ hV hωZ code) (a.eval ρ)
       ((code (a.eval ρ)).mpr ⟨n, F, k, hf⟩)
     have hz := trans (ω.eval ρ) hωZ (z.eval ρ) (sc_num_natural_l I hZF hω h)
@@ -105,13 +105,13 @@ theorem sc_flat_local_delta_l {d} (Z ω z G n r : Term d) : (sc_flat_local_m Z �
 
 variable (hZF : M.Models ZF) {ω δ Z : M.Domain} (hω : M.IsOmega ω)
   (hδ : M.IsLimitOrdinal δ) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ Z) (hωZ : M.mem ω Z)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "T" => v_transitive_l I hV
-local notation "nz" => Nonempty.intro (Subtype.mk ω hωZ)
-local notation "N" => rt_model_l Z nz
-local notation "J" => rt_pair_l T nz (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hδ hV)
-local notation "L" => fp_rank_interpretation_l I hZF hω hV hωZ
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "T" => v_transitive_l I hV
+local_alias "nz" => Nonempty.intro (Subtype.mk ω hωZ)
+local_alias "N" => rt_model_l Z nz
+local_alias "J" => rt_pair_l T nz (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hδ hV)
+local_alias "L" => fp_rank_interpretation_l I hZF hω hV hωZ
 
 theorem rt_sc_flat_l (z G n r : (N).Domain) :
     Sc_flat_d J L ⟨ω, hωZ⟩ z G n r ↔ Sc_flat_d I K ω z.val G.val n.val r.val := by
@@ -122,7 +122,7 @@ theorem rt_sc_flat_l (z G n r : (N).Domain) :
     exact ⟨a.val, F.val, (num _ a z hω).mp ha, (syn _ a n F r).mp hf,
       (rt_sx_program_l hZF hω hV hωZ hδ F G).mp code⟩
   · rintro ⟨a, F, ha, hf, code⟩
-    obtain ⟨C, hc⟩ := scode_exists_l I hZF hω
+    obtain_dep ⟨C, hc⟩ := scode_exists_l I hZF hω
     have hC := scode_rank_mem_l hZF hω hδ hV hωZ hc
     have hA := T C hC a ((hc a).mpr ⟨n.val, F, r.val, hf⟩)
     let a' : (N).Domain := ⟨a, hA⟩
@@ -159,13 +159,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sc_lower_s : UnarySchema 4 where
+noncomputable def sc_lower_s : UnarySchema 4 where
   code := closedₛ .conj (.mem (.bound 1) (.bound 4)) (set[5] ⟪
     ∃ G ∈ ⌜(.bound 3 : Term 5)⌝ₛ, ∃ n ∈ ⌜(.bound 3 : Term 5)⌝ₛ, ∃ r ∈ ⌜(.bound 3 : Term 5)⌝ₛ,
       ⌜sc_flat_local_m⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 1 : Term 5)⌝ₛ, G, n, r) ∧
       ⌜ft_lower_m⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, G, n, r, ⌜(.newest : Term 5)⌝ₛ)⟫)
 
-def sc_lower_m {d} (ω C A z f : Term d) : Formula 1 d :=
+noncomputable def sc_lower_m {d} (ω C A z f : Term d) : Formula 1 d :=
   pred_m sc_lower_s (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => ω)))) f
 
 @[simp] theorem sc_lower_closed_l {d} (ω C A z f : Term d)
@@ -175,10 +175,10 @@ def sc_lower_m {d} (ω C A z f : Term d) : Formula 1 d :=
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "ny" => Nonempty.intro (Subtype.mk ω hωY)
-local notation "N" => rt_model_l Y ny
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "ny" => Nonempty.intro (Subtype.mk ω hωY)
+local_alias "N" => rt_model_l Y ny
 
 include hω hY in
 private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain}
@@ -192,8 +192,8 @@ private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain
   have ht := v_transitive_l Q hY
   have ct := v_transitive_l Q hC
   have hwC := ZF.v_ordinal_mem_l Q hZF hC hωξ
-  obtain ⟨e, _, heω⟩ := hω.1.1
-  obtain ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, ZF.v_ordinal_mem_l Q hZF hA (hων e heω)⟩
+  obtain_dep ⟨e, _, heω⟩ := hω.1.1
+  obtain_dep ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, ZF.v_ordinal_mem_l Q hZF hA (hων e heω)⟩
   have decode (G n r : (N).Domain) (hG : M.mem G.val C.val) (hn : M.mem n.val C.val) (hr : M.mem r.val C.val) :
       Formula.satisfies (((ρ.push G).push n).push r) (sc_flat_local_m (.bound 6) (.bound 7) (.bound 4) (.bound 2) (.bound 1) .newest) ↔
         Sc_flat_d Q K ω z.val G.val n.val r.val :=
@@ -205,23 +205,23 @@ private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain
   simp only [schema_read, sc_lower_s, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff]
   constructor
   · rintro ⟨_, G, hG, n, hn, r, hr, code, truth⟩
-    obtain ⟨a, F, num, form, recode⟩ := (decode G n r hG hn hr).mp code
-    obtain ⟨v, hv⟩ := (K).total G.val r.val
+    obtain_dep ⟨a, F, num, form, recode⟩ := (decode G n r hG hn hr).mp code
+    obtain_dep ⟨v, hv⟩ := (K).total G.val r.val
     have flat : Sformula_d K ω v n.val G.val r.val := ⟨hv, recode.program_l Q K form.2.1, form.2.2⟩
     exact ⟨a, num, (recode.satisfies_l Q K hZF hm model form hv hf hg agree).mpr ((read G n r flat).mp truth)⟩
   · rintro ⟨a, num, truth⟩
     have data := num
-    obtain ⟨n, F, r, _, _, form, _⟩ := data
-    obtain ⟨G, recode⟩ := sx_program_exists_l Q K hZF hω form.2.1
+    obtain_dep ⟨n, F, r, _, _, form, _⟩ := data
+    obtain_dep ⟨G, recode⟩ := sx_program_exists_l Q K hZF hω form.2.1
     have hn := ct ω hwC n form.2.1.1
     have hr := ct n hn r form.2.2
     have hG := fp_program_mem_l Q hZF hω hC hwC (recode.program_l Q K form.2.1)
     let G' : (N).Domain := ⟨G, ht C.val C.property G hG⟩
     let n' : (N).Domain := ⟨n, ht C.val C.property n hn⟩
     let r' : (N).Domain := ⟨r, ht C.val C.property r hr⟩
-    obtain ⟨v, hv⟩ := (K).total G r
+    obtain_dep ⟨v, hv⟩ := (K).total G r
     have flat : Sformula_d K ω v n G r := ⟨hv, recode.program_l Q K form.2.1, form.2.2⟩
-    exact ⟨hz, G', hG, n', hn, r', hr, (decode G' n' r' hG hn hr).mpr ⟨a, F, num, form, recode⟩,
+    exact_pack ⟨hz, G', hG, n', hn, r', hr, (decode G' n' r' hG hn hr).mpr ⟨a, F, num, form, recode⟩,
       (read G' n' r' flat).mpr ((recode.satisfies_l Q K hZF hm model form hv hf hg agree).mp truth)⟩
 
 include hω hY in
@@ -263,7 +263,7 @@ theorem tf_dom_unique_l (hE : Extensional M) {ω Z b k e : M.Domain}
     (dom : ∀ i, M.mem i k ↔ ∃ a, Rd_entry_d i a e) : Tf_dom_d ω Z b e ↔ b = k := by
   have read i : (∃ a, M.mem a Z ∧ Rd_entry_d i a e) ↔ M.mem i k :=
     ⟨fun ⟨a, _, ha⟩ => (dom i).mpr ⟨a, ha⟩, fun hi => by
-      obtain ⟨a, ha⟩ := (dom i).mp hi
+      obtain_dep ⟨a, ha⟩ := (dom i).mp hi
       exact ⟨a, (rd_entry_transitive_l hZ he ha).2, ha⟩⟩
   refine ⟨fun matrix => hE.eq_of_same_members b k (fun i => ⟨?_, ?_⟩), ?_⟩
   · intro hi
@@ -273,7 +273,7 @@ theorem tf_dom_unique_l (hE : Extensional M) {ω Z b k e : M.Domain}
   · rintro rfl i _
     exact (read i).symm
 
-def tf_query_s : UnarySchema 6 where
+noncomputable def tf_query_s : UnarySchema 6 where
   code := closedₛ set[7] ⟪∃ z ∈ ⌜(.bound 6 : Term 7)⌝ₛ, ∃ b ∈ ⌜(.bound 6 : Term 7)⌝ₛ, ∃ e ∈ ⌜(.bound 4 : Term 7)⌝ₛ,
     ⌜kpair0_m⌝ₚ(⌜(.newest : Term 7)⌝ₛ, z, e) ∧
     ⌜tf_dom0_m⌝ₚ(⌜(.bound 6 : Term 7)⌝ₛ, ⌜(.bound 4 : Term 7)⌝ₛ, b, e) ∧
@@ -282,7 +282,7 @@ def tf_query_s : UnarySchema 6 where
         ⌜(.bound 3 : Term 7)⌝ₛ, ⌜(.bound 2 : Term 7)⌝ₛ, ⌜(.bound 1 : Term 7)⌝ₛ, b, e, g) ∧
       ⌜sc_lower_m⌝ₚ(⌜(.bound 6 : Term 7)⌝ₛ, ⌜(.bound 4 : Term 7)⌝ₛ, ⌜(.bound 5 : Term 7)⌝ₛ, z, g))⟫
 
-def tf_query_m {d} (ω X Z n h δ p : Term d) : Formula 1 d :=
+noncomputable def tf_query_m {d} (ω X Z n h δ p : Term d) : Formula 1 d :=
   pred_m tf_query_s (Fin.cases δ (Fin.cases h (Fin.cases n (Fin.cases Z (Fin.cases X (fun _ => ω)))))) p
 
 @[simp] theorem tf_query_closed_l {d} (ω X Z n h δ p : Term d)
@@ -293,12 +293,12 @@ def tf_query_m {d} (ω X Z n h δ p : Term d) : Formula 1 d :=
 
 variable (hZF : M.Models ZF) {ω μ Y : M.Domain} (hω : M.IsOmega ω)
   (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) μ Y) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "T" => v_transitive_l Q hW
-local notation "nz" => Nonempty.intro (Subtype.mk ω hωY)
-local notation "N" => rt_model_l Y nz
-local notation "J" => fp_rank_interpretation_l Q hZF hω hW hωY
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "T" => v_transitive_l Q hW
+local_alias "nz" => Nonempty.intro (Subtype.mk ω hωY)
+local_alias "N" => rt_model_l Y nz
+local_alias "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 
 include hω hW in
 private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
@@ -314,7 +314,7 @@ private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
   let ρ : Env N 7 := (⟨Fin.cases δ (Fin.cases h (Fin.cases n (Fin.cases B
     (Fin.cases A (fun _ => ⟨ω, hωY⟩))))), fun _ => h⟩ : Env N 6).push p
   have trans := v_transitive_l Q hZ
-  obtain ⟨z₀, b₀, e₀, r₀, f₀, code, hz₀, hb₀, dom, assign, fill, fn, query⟩ :=
+  obtain_dep ⟨z₀, b₀, e₀, r₀, f₀, code, hz₀, hb₀, dom, assign, fill, fn, query⟩ :=
     pool.realize_l hZF hω (c := c) hn tuple point constants hp
   have he₀ := (code.mem_l M trans hpZ).2
   have ff := fn0_function_l (ZF.modelsKP hZF) fn
@@ -344,7 +344,7 @@ private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
     Definitional.Term.eval_weaken]
   constructor
   · rintro ⟨z, hz, b, hb, e, he, pair, hd, g, hg, mat, truth⟩
-    obtain ⟨ez, ee⟩ := (Q).injective ((cp z b e).mp pair) code
+    obtain_dep ⟨ez, ee⟩ := (Q).injective ((cp z b e).mp pair) code
     have hd' := (domain z b e).mp hd
     rw [ee] at hd'
     have eb := (tf_dom_unique_l hZF.1 (hω.transitive (ZF.modelsKP hZF)) trans he₀ hb hb₀ dom).mp hd'
@@ -356,14 +356,14 @@ private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
     exact query.mpr (ez ▸ result)
   · intro truth
     -- 只把重编码后的完整赋值送入 Y；原 r₀、f₀ 仍留在背景中。
-    obtain ⟨g, hg, fg⟩ := fn_recode_l Q K hZF ff
+    obtain_dep ⟨g, hg, fg⟩ := fn_recode_l Q K hZF ff
     have nat : M.MemberSubset ω A.val := fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i hi)
     have hG := v_subset_mem_l Q hW A.property (fp_function_rank_l Q hZF hω hV hων nat hg)
     let z : (N).Domain := ⟨z₀, T ω hωY z₀ hz₀⟩
     let b : (N).Domain := ⟨b₀, T ω hωY b₀ hb₀⟩
     let e : (N).Domain := ⟨e₀, T B.val B.property e₀ he₀⟩
     let g' : (N).Domain := ⟨g, hG⟩
-    exact ⟨z, hz₀, b, hb₀, e, he₀, (cp z b e).mpr code,
+    exact_pack ⟨z, hz₀, b, hb₀, e, he₀, (cp z b e).mpr code,
       (domain z b e).mpr ((tf_dom_unique_l hZF.1 (hω.transitive (ZF.modelsKP hZF)) trans he₀ hb₀ hb₀ dom).mpr rfl), g',
       (rt_fp_function_from_l Q hZF hω hW hωY g' ⟨ω, hωY⟩ A).mpr hg,
       (matrix z b e g').mpr ((tf_fill_iff_l hZF trans he₀ agree assign fill ff hg).mpr fg),
@@ -405,13 +405,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tf_prev_s : UnarySchema 4 where
+noncomputable def tf_prev_s : UnarySchema 4 where
   code := closedₛ set[5] ⟪∃ ν X Z, ⌜sv_max_m⌝ₚ(ν) ∧ ⌜v_m FlatPairing.convention⌝ₚ(ν, X) ∧
     ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ, Z) ∧
     ⌜tf_query_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, X, Z, ⌜(.bound 2 : Term 5)⌝ₛ,
       ⌜(.bound 1 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, ⌜(.newest : Term 5)⌝ₛ)⟫
 
-def tf_prev_m {d} (ω δ n h p : Term d) : Formula 1 d :=
+noncomputable def tf_prev_m {d} (ω δ n h p : Term d) : Formula 1 d :=
   pred_m tf_prev_s (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ω)))) p
 
 @[simp] theorem tf_prev_closed_l {d} (ω δ n h p : Term d)
@@ -433,12 +433,12 @@ theorem tf_prev_read_l {d} (ρ : Env M d) (ω δ n h p : Term d) :
 variable (hZF : M.Models ZF) {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
   (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) ν X) (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) μ Y)
   (hs : M.SuccessorOf μ ν) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "T" => v_transitive_l Q hW
-local notation "nz" => Nonempty.intro (Subtype.mk ω hωY)
-local notation "N" => rt_model_l Y nz
-local notation "J" => fp_rank_interpretation_l Q hZF hω hW hωY
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "T" => v_transitive_l Q hW
+local_alias "nz" => Nonempty.intro (Subtype.mk ω hωY)
+local_alias "N" => rt_model_l Y nz
+local_alias "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 
 include hω hV hW hs in
 private theorem tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D : M.Domain}
@@ -470,7 +470,7 @@ private theorem tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D : M.Domain
     let η : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l Q hZF hW hs.predecessor_mem⟩
     let A : (N).Domain := ⟨X, (ZF.v_successor_l Q hZF hV hW hs X).mpr (fun _ h => h)⟩
     let B : (N).Domain := ⟨Z, ZF.v_mem_l Q hZF hZ hW (ZF.v_ordinal_height_l hZF hW hδ.1 δ.property)⟩
-    exact ⟨η, A, B, (sv_max_rank_l Q hZF hV hW hs hωY η).mpr rfl,
+    exact_pack ⟨η, A, B, (sv_max_rank_l Q hZF hV hW hs hωY η).mpr rfl,
       (rt_fp_v_l Q hZF hω hW hωY η A).mpr hV,
       (rt_fp_v_l Q hZF hω hW hωY δ B).mpr hZ,
       (tf_query_source_l hZF hω hW hωY (((ρ.push η).push A).push B)

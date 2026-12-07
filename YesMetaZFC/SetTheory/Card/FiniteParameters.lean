@@ -19,7 +19,7 @@ theorem finite_params_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {n} (v : F
     exact ⟨A, finite_empty_l I hZF hω hA, fun x =>
       ⟨fun hx => (hA x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩⟩
   | succ n ih =>
-    obtain ⟨A, ha, hA⟩ := ih (fun i => v i.succ)
+    obtain_dep ⟨A, ha, hA⟩ := ih (fun i => v i.succ)
     obtain ⟨B, hB⟩ := KP.exists_insert (ZF.modelsKP hZF) A (v 0)
     refine ⟨B, finite_insert_l I hZF hω ha hB, fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)

@@ -21,7 +21,7 @@ set_predicate Cl_pair_read_d / cl_pair_read_m (Y d h) in M :=
 
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Jt_letters_check_d / jt_letters_m (ω A B Z W Y a b c d l r) in M using I, hZF, hZF.1 satisfies jt_letters_read_l :=
   ⟪Formula.satisfies_isCartesianProduct_iff(Z, A, B) ∧ Formula.satisfies_isCartesianProduct_iff(W, ω, ω) ∧
@@ -35,7 +35,7 @@ theorem jt_letters_sat_l {n} (ρ : Env M n) (ω A B Z W Y a b c d l r : Term n) 
     Formula.satisfies ρ (jt_letters_m ω A B Z W Y a b c d l r) ↔
       Jt_letters_d hZF (ω.eval ρ) (A.eval ρ) (B.eval ρ) (Z.eval ρ) (W.eval ρ) (Y.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) := by
   rw [jt_letters_read_l hZF]
-  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩ <;> exact ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩ <;> exact_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
 
 set_predicate Nr_letters_check_d / nr_letters_m (ω A Z W H a b c d l r Y dx dh) in M using I, hZF, hZF.1 satisfies nr_letters_read_l :=
   ⟪jt_letters_sat_l(ω, A, ω, Z, W, H, a, b, c, d, l, r) ∧ Formula.satisfies_isCartesianProduct_iff(Y, ω, H) ∧
@@ -76,7 +76,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Sh_tree_check_d / sh_tree_m (ω c X R u C L T E K Q D J Y d h F A) in M using I, hZF, hZF.1 satisfies sh_tree_read_l :=
   ⟪smdl_sat_l(c, X, R) ∧ ssk_sat_l(ω, c, X, u, C, L, T, E, K) ∧ fseq_space_sat_l(ω, ω, Q) ∧
@@ -89,7 +89,7 @@ theorem sh_tree_sat_l {n} (ρ : Env M n) (ω c X R u C L T E K Q D J Y d h F A :
     Formula.satisfies ρ (sh_tree_m ω c X R u C L T E K Q D J Y d h F A) ↔
       Sh_tree_d hZF (ω.eval ρ) (c.eval ρ) (X.eval ρ) (R.eval ρ) (u.eval ρ) (C.eval ρ) (L.eval ρ) (T.eval ρ) (E.eval ρ) (K.eval ρ) (Q.eval ρ) (D.eval ρ) (J.eval ρ) (Y.eval ρ) (d.eval ρ) (h.eval ρ) (F.eval ρ) (A.eval ρ) := by
   rw [sh_tree_read_l hZF]
-  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩ <;> exact ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩ <;> exact_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
 
 set_predicate Gn_tree_check_d / gn_tree_m (ω X Q T Z Y d h l r F A) in M using I, hZF, hZF.1 satisfies gn_tree_read_l :=
   ⟪Formula.satisfies_isCartesianProduct_iff(Z, Q, ω) ∧ Formula.satisfies_isCartesianProduct_iff(Y, X, Z) ∧
@@ -102,7 +102,7 @@ theorem gn_tree_sat_l {n} (ρ : Env M n) (ω X Q T Z Y d h l r F A : Term n) :
     Formula.satisfies ρ (gn_tree_m ω X Q T Z Y d h l r F A) ↔
       Gn_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (Z.eval ρ) (Y.eval ρ) (d.eval ρ) (h.eval ρ) (l.eval ρ) (r.eval ρ) (F.eval ρ) (A.eval ρ) := by
   rw [gn_tree_read_l hZF]
-  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10⟩ <;> exact ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10⟩
+  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10⟩ <;> exact_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10⟩
 
 set_predicate Jt_tree_check_d / jt_tree_m (ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) in M using I, hZF, hZF.1 satisfies jt_tree_read_l :=
   ⟪jt_letters_sat_l(ω, Ys, Yg, Z, W, Y, a, b, c, d, l, r) ∧ Formula.satisfies_isFunctionFromTo_iff(ds, Ys, X) ∧
@@ -115,7 +115,7 @@ theorem jt_tree_sat_l {n} (ρ : Env M n) (ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg
     Formula.satisfies ρ (jt_tree_m ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) ↔
       Jt_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (C.eval ρ) (Ys.eval ρ) (Yg.eval ρ) (Zg.eval ρ) (Fs.eval ρ) (As.eval ρ) (Fg.eval ρ) (Ag.eval ρ) (ds.eval ρ) (dg.eval ρ) (hg.eval ρ) (lg.eval ρ) (Z.eval ρ) (W.eval ρ) (Y.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (F.eval ρ) (A.eval ρ) := by
   rw [jt_tree_read_l hZF]
-  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩ <;> exact ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩ <;> exact_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
 
 set_predicate Nr_tree_check_d / nr_tree_m (ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S) in M using I, hZF, hZF.1 satisfies nr_tree_read_l :=
   ⟪nr_letters_sat_l(ω, A, Z, W, H, a, b, c, d, l, r, Y, dx, dh) ∧
@@ -127,7 +127,7 @@ theorem nr_tree_sat_l {n} (ρ : Env M n) (ω X Q T A F₀ A₀ de df Z W H a b c
     Formula.satisfies ρ (nr_tree_m ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S) ↔
       Nr_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (A.eval ρ) (F₀.eval ρ) (A₀.eval ρ) (de.eval ρ) (df.eval ρ) (Z.eval ρ) (W.eval ρ) (H.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (Y.eval ρ) (dx.eval ρ) (dh.eval ρ) (F.eval ρ) (S.eval ρ) := by
   rw [nr_tree_read_l hZF]
-  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7⟩ <;> exact ⟨h0,h1,h2,h3,h4,h5,h6,h7⟩
+  constructor <;> rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7⟩ <;> exact_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7⟩
 
 section
 variable {M : YesMetaZFC.SetTheory.Structure} (φ : Formula 1 4) (hc : φ.FreeClosed) (hZF : M.Models ZF)

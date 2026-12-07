@@ -22,18 +22,18 @@ inductive Site where
   deriving DecidableEq, Repr
 
 namespace Site
-def sourceDepth (site : Site) (parameterCount : Nat) : Nat :=
+noncomputable def sourceDepth (site : Site) (parameterCount : Nat) : Nat :=
   match site with
   | .separation => parameterCount + 1
   | _ => parameterCount + 2
 
-def targetDepth (site : Site) (parameterCount : Nat) : Nat :=
+noncomputable def targetDepth (site : Site) (parameterCount : Nat) : Nat :=
   match site with
   | .collectionImage | .replacementImage => parameterCount + 4
   | _ => parameterCount + 3
 
 /-- 主变量的短前缀与按位置平移的参数尾表，均为可计算的原始自然数数据。 -/
-def table (site : Site) (parameterCount : Nat) : List Nat :=
+noncomputable def table (site : Site) (parameterCount : Nat) : List Nat :=
   match site with
   | .separation => 0 :: List.ofFn (fun i : Fin parameterCount => i.val + 3)
   | .collectionPremise => 0 :: 1 :: List.ofFn (fun i : Fin parameterCount => i.val + 3)
@@ -42,7 +42,7 @@ def table (site : Site) (parameterCount : Nat) : List Nat :=
   | .replacementSecond => 0 :: 2 :: List.ofFn (fun i : Fin parameterCount => i.val + 3)
   | .replacementImage => 1 :: 0 :: List.ofFn (fun i : Fin parameterCount => i.val + 4)
 
-def mapping (site : Site) (parameterCount : Nat) :
+noncomputable def mapping (site : Site) (parameterCount : Nat) :
     Fin (site.sourceDepth parameterCount) → Fin (site.targetDepth parameterCount) :=
   match site with
   | .separation => BoundEmbedding.unaryUnderTwo

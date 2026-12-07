@@ -24,22 +24,22 @@ theorem image_transitive_l {A : M.Domain} (h : M.TransitiveSet A) : N.Transitive
 
 theorem image_smdl_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Domain}
     (h : Smdl_d (kp_pair_l hM) c A R) : Smdl_d (kp_pair_l hN) (e c) (e A) (e R) := by
-  obtain ⟨a,ha⟩ := h.2.1
+  obtain_dep ⟨a,ha⟩ := h.2.1
   refine ⟨image_kpair_l e full h.1,⟨e a,(image_member_l e inj full).mpr ha⟩,?_,?_⟩
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := (full R p).mp hp
-    obtain ⟨a,b,ab⟩ := h.2.2.1 q hq
+    obtain_dep ⟨a,b,ab⟩ := h.2.2.1 q hq
     exact ⟨e a,e b,image_kpair_l e full ab⟩
   · intro a b ab
-    obtain ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.2.2.1 a b).mp ab
+    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.2.2.1 a b).mp ab
     exact ⟨(image_member_l e inj full).mpr (h.2.2.2 x y xy).1,(image_member_l e inj full).mpr (h.2.2.2 x y xy).2⟩
 
 theorem image_smem_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Domain}
     (h : Smem_d (kp_pair_l hM) c A R) : Smem_d (kp_pair_l hN) (e c) (e A) (e R) := by
   refine ⟨image_smdl_l e inj full hM hN h.1,fun a b => ⟨?_,?_⟩⟩
   · intro ab
-    obtain ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 a b).mp ab
-    obtain ⟨hx,hy,mem⟩ := (h.2 x y).mp xy
+    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 a b).mp ab
+    obtain_dep ⟨hx,hy,mem⟩ := (h.2 x y).mp xy
     exact ⟨(image_member_l e inj full).mpr hx,(image_member_l e inj full).mpr hy,(image_member_l e inj full).mpr mem⟩
   · rintro ⟨ha,hb,mem⟩
     obtain ⟨x,hx,rfl⟩ := (full A a).mp ha
@@ -59,7 +59,7 @@ theorem image_smdl_iso_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Domain
   let f : X.Domain → Y.Domain := fun a => ⟨e a.val,(image_member_l e inj full).mpr a.property⟩
   have onto : Function.Surjective f := by
     intro y
-    obtain ⟨a,ha,eq⟩ := (full A y.val).mp y.property
+    obtain_dep ⟨a,ha,eq⟩ := (full A y.val).mp y.property
     exact ⟨⟨a,ha⟩,Subtype.ext eq⟩
   exact ⟨f,fun a b eq => Subtype.ext (inj (congrArg Subtype.val eq)),onto,fun _ => rfl,
     fun a b => image_entry_iff_l e inj full (KP.exists_pair hM) hN.1 a.val b.val R⟩
@@ -70,7 +70,7 @@ theorem image_smdl_models_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Dom
     (theory : (smdl_structure_l (kp_pair_l hM) (R := R) model.2.1).Models 𝒯) :
     (smdl_structure_l (kp_pair_l hN) (R := e R) (image_smdl_l e inj full hM hN model).2.1).Models 𝒯 := by
   let X := smdl_structure_l (kp_pair_l hM) (R := R) model.2.1
-  obtain ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e inj full hM hN model
+  obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e inj full hM hN model
   refine ⟨⟨?_⟩,fun φ hφ => ?_⟩
   · intro x y same
     obtain ⟨a,rfl⟩ := onto x
@@ -85,8 +85,8 @@ theorem image_smdl_models_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Dom
     exact (Formula.closed_env_l _ φ.freeClosed (funext (fun k => Fin.elim0 k))).mp truth
 
 variable (hM : M.Models ZF) (hN : N.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN
 
 /-- 完整初等性覆盖目标全部内部公式和全部赋值，不要求目标赋值来自源。 -/
@@ -97,12 +97,12 @@ theorem image_smap_l {ω c d A R B S j : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   have left' := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) left
   have right' := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) right
   have injection := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full map.1
-  obtain ⟨C,codes,_⟩ := map.2
+  obtain_dep ⟨C,codes,_⟩ := map.2
   refine ⟨injection,e C,image_scode_l e inj full hM hN hw hw' codes,?_⟩
   intro a f g ha hf hg assign
   obtain ⟨a₀,ha₀,rfl⟩ := (full C a).mp ha
-  obtain ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
-  obtain ⟨b,hb,bound⟩ := sbound_exists_l I hM hw program
+  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
+  obtain_dep ⟨b,hb,bound⟩ := sbound_exists_l I hM hw program
   -- 运输有界程序证书，从而保留同一支撑界 b。
   have program' := (image_sfm_l e inj full hM hN hw hw').mp program
   have bound' := image_sbound_l e inj full hM hN hw' program hb bound
@@ -111,11 +111,11 @@ theorem image_smap_l {ω c d A R B S j : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   -- 只回拉实际读取的有限前缀；完整外层赋值 f、g 无须属于源。
   obtain ⟨s₀,cut⟩ := ZF.exists_restriction hN J f (e b)
   have finite := cut.isSetFunctionFromTo hf sub
-  obtain ⟨b₀,s,_,fs,bb,ss⟩ := image_finite_function_pull_l hM hN e inj full hw hw' hb' finite
+  obtain_dep ⟨b₀,s,_,fs,bb,ss⟩ := image_finite_function_pull_l hM hN e inj full hw hw' hb' finite
   have eq := inj bb
   subst b₀
   have hs := fn0_of_function_l (ZF.modelsKP hM) fs
-  obtain ⟨t,comp⟩ := cp0_exists_l (ZF.modelsKP hM) hs (fn0_of_function_l (ZF.modelsKP hM) map.1.1)
+  obtain_dep ⟨t,comp⟩ := cp0_exists_l (ZF.modelsKP hM) hs (fn0_of_function_l (ZF.modelsKP hM) map.1.1)
   have ft := fn0_function_l (ZF.modelsKP hM) comp.1
   have ft' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full ft
   have agree : Senv_agree_d J (e b) f (e s) := by
@@ -125,15 +125,15 @@ theorem image_smap_l {ω c d A R B S j : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   have agree' : Senv_agree_d J (e b) g (e t) := by
     intro i x hi
     obtain ⟨k,hk,rfl⟩ := (full b i).mp hi
-    obtain ⟨a,ha,y,hy,ka,ay,ky⟩ := comp.2 k hk
+    obtain_dep ⟨a,ha,y,hy,ka,ay,ky⟩ := comp.2 k hk
     have kf := (agree (e k) (e a) ((image_member_l e inj full).mpr hk)).mpr ((entry k a s).mp ka)
     have kg := assign (e k) (sub (e k) ((image_member_l e inj full).mpr hk)) (e a) (e y) kf ((entry a y j).mp ay)
     have kt := (entry k y t).mp ky
     exact ⟨fun h => hg.1.2 (e k) (e y) x kg h ▸ kt,
       fun h => ft'.1.2 (e k) (e y) x kt h ▸ kg⟩
   -- 同一有限真值先由源初等图比较，再由有界求值证书搬到目标。
-  obtain ⟨E,space⟩ := ZF.exists_functionSpace hM I b A
-  obtain ⟨D,spaceD⟩ := ZF.exists_functionSpace hM I b B
+  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I b A
+  obtain_dep ⟨D,spaceD⟩ := ZF.exists_functionSpace hM I b B
   have finiteTruth := map.finite_sat_l hM hw left right hb program bound root space spaceD hs comp
   have truth : Ssat_d J (e A) (e R) (e E) (e F) (e n) (e r) (e s) ↔
       Ssat_d J (e B) (e S) (e D) (e F) (e n) (e r) (e t) :=
@@ -174,8 +174,8 @@ theorem image_spred_l (hM : M.Models KP) (hN : N.Models KP) {c X A R : M.Domain}
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   refine ⟨image_smdl_l e inj full hM hN h.1,(image_subset_iff_l e inj full).mpr h.2.1,fun x y => ⟨?_,?_⟩⟩
   · intro xy
-    obtain ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 x y).mp xy
-    obtain ⟨ha,hb,edge⟩ := (h.2.2 a b).mp ab
+    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 x y).mp xy
+    obtain_dep ⟨ha,hb,edge⟩ := (h.2.2 a b).mp ab
     exact ⟨mem.mpr ha,mem.mpr hb,edge.elim (fun t => Or.inl (mem.mpr t))
       (fun ⟨eq,ha⟩ => Or.inr ⟨congrArg e eq,mem.mpr ha⟩)⟩
   · rintro ⟨hx,hy,edge⟩
@@ -186,8 +186,8 @@ theorem image_spred_l (hM : M.Models KP) (hN : N.Models KP) {c X A R : M.Domain}
         (fun ⟨eq,ha⟩ => Or.inr ⟨inj eq,mem.mp ha⟩)⟩)
 
 variable (hM : M.Models ZF) (hN : N.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 
 theorem reflect_smap_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (left : Smdl_d I c X R) (right : Smdl_d I d Y S)
@@ -201,15 +201,15 @@ theorem reflect_smap_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω) (hw' : 
         (fn0_of_function_l (ZF.modelsKP hN) map.1.1)))
   have ji : M.IsSetInjectionFromTo I j X Y := ⟨fn0_function_l (ZF.modelsKP hM) fn,
     fun a b z az bz => inj (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
-  obtain ⟨C,codes⟩ := scode_exists_l I hM hw
-  obtain ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
-  obtain ⟨D,spaceD⟩ := ZF.exists_functionSpace hM I ω Y
-  obtain ⟨E',space'⟩ := ZF.exists_functionSpace hN J (e ω) (e X)
-  obtain ⟨D',spaceD'⟩ := ZF.exists_functionSpace hN J (e ω) (e Y)
+  obtain_dep ⟨C,codes⟩ := scode_exists_l I hM hw
+  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
+  obtain_dep ⟨D,spaceD⟩ := ZF.exists_functionSpace hM I ω Y
+  obtain_dep ⟨E',space'⟩ := ZF.exists_functionSpace hN J (e ω) (e X)
+  obtain_dep ⟨D',spaceD'⟩ := ZF.exists_functionSpace hN J (e ω) (e Y)
   have left' := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) left
   have right' := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) right
   refine ⟨ji,C,codes,fun a f g ha hf hg assign => ?_⟩
-  obtain ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
+  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
   have hf' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full hf
   have hg' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full hg
   have assign' : Smap_assign_d J (e ω) (e j) (e f) (e g) := by
@@ -227,11 +227,11 @@ theorem reflect_smap_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω) (hw' : 
 
 theorem reflect_spred_emb_l {ω X A Y B j : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (h : Spred_emb_d J (e ω) (e X) (e A) (e Y) (e B) (e j)) : Spred_emb_d I ω X A Y B j := by
-  obtain ⟨c,R,d,S,left,right,map⟩ := h
-  obtain ⟨c₀,R₀,left₀⟩ := spred_exists_l I hM
+  obtain_dep ⟨c,R,d,S,left,right,map⟩ := h
+  obtain_dep ⟨c₀,R₀,left₀⟩ := spred_exists_l I hM
     (left.1.2.1.elim fun x hx => (full X x).mp hx |>.imp fun a ha => ha.1)
     ((image_subset_iff_l e inj full).mp left.2.1)
-  obtain ⟨d₀,S₀,right₀⟩ := spred_exists_l I hM
+  obtain_dep ⟨d₀,S₀,right₀⟩ := spred_exists_l I hM
     (right.1.2.1.elim fun y hy => (full Y y).mp hy |>.imp fun a ha => ha.1)
     ((image_subset_iff_l e inj full).mp right.2.1)
   have unique {X A c R d S : N.Domain} (p : Spred_d J c X A R) (q : Spred_d J d X A S) : c = d := by
@@ -240,6 +240,6 @@ theorem reflect_spred_emb_l {ω X A Y B j : M.Domain} (hw : M.IsOmega ω) (hw' :
     exact kpair_unique_l N hN.1 (eq ▸ p.1.1) q.1.1
   have ec := unique left (image_spred_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) left₀)
   have ed := unique right (image_spred_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) right₀)
-  exact ⟨c₀,R₀,d₀,S₀,left₀,right₀,reflect_smap_l e inj full hM hN hw hw' left₀.1 right₀.1 (ec ▸ ed ▸ map)⟩
+  exact_pack ⟨c₀,R₀,d₀,S₀,left₀,right₀,reflect_smap_l e inj full hM hN hw hw' left₀.1 right₀.1 (ec ▸ ed ▸ map)⟩
 
 end YesMetaZFC.SetTheory.Internal

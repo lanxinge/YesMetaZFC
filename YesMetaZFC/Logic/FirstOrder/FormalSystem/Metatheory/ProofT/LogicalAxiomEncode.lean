@@ -6,7 +6,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.LogicalAxiomEncode
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-def encode {free : SetContext} {formula : SetOpenFormula free} :
+noncomputable def encode {free : SetContext} {formula : SetOpenFormula free} :
     HilbertBaseAxiom signature formula → Tree
   | .implication_distribution a b c => .node 0 [SyntaxEncode.formula a, SyntaxEncode.formula b, SyntaxEncode.formula c]
   | .self_implication a => .node 1 [SyntaxEncode.formula a]
@@ -40,6 +40,8 @@ def encode {free : SetContext} {formula : SetOpenFormula free} :
     (certificate : HilbertBaseAxiom signature formula) :
     LogicalAxiomDecode.decode free (encode certificate) = some ⟨formula, certificate⟩ := by
   cases certificate <;> (try cases ‹SetSort›) <;>
-    simp only [encode, LogicalAxiomDecode.decode, SyntaxEncode.formula_roundtrip,
-      SyntaxEncode.term_roundtrip, Option.pure_def, LogicalAxiomDecode.pack] <;> rfl
+    dsimp only [encode, LogicalAxiomDecode.decode, LogicalAxiomDecode.decode0,
+      LogicalAxiomDecode.decode1, LogicalAxiomDecode.decode2, LogicalAxiomDecode.decode3] <;>
+    simp only [SyntaxEncode.formula_roundtrip, SyntaxEncode.term_roundtrip,
+      Option.pure_def, LogicalAxiomDecode.pack] <;> rfl
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.LogicalAxiomEncode

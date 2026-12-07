@@ -17,7 +17,7 @@ theorem h_function_l (hZFC : M.Models ZFC) {ω χ H D F : M.Domain} (hω : M.IsO
     M.mem F H := by
   let hZF := models_zf_l hZFC
   let I := InnerModel.kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨μ, hμ, hDμ⟩ := ZF.hmem_size_l I hZF ((hH D).mp hD)
+  obtain_dep ⟨μ, hμ, hDμ⟩ := ZF.hmem_size_l I hZF ((hH D).mp hD)
   obtain ⟨R, hr⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
   have fn : M.IsSetFunctionFromTo I F D R := ⟨hf.1, hf.2.1, fun x hx =>
     (hf.2.2 x hx).imp fun y hy => ⟨(hr y).mpr ⟨x, hy.2⟩, hy.2⟩⟩

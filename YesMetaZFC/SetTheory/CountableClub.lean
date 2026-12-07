@@ -44,20 +44,20 @@ theorem ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsOmeg
     (hf : M.IsSetFunctionFromTo I f ω X) (hu : Cc_union_d I f N)
     (hc : ∀ A, M.mem A X → M.CardinalLessOrEqual I A κ) : M.CardinalLessOrEqual I N κ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
+  obtain_dep ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
   have hfY : M.IsSetFunctionFromTo I f ω Y := ⟨hf.1, hf.2.1, fun i hi => by
-    obtain ⟨A, _, hiA⟩ := hf.2.2 i hi
+    obtain_dep ⟨A, _, hiA⟩ := hf.2.2 i hi
     exact ⟨A, (hY A).mpr ⟨i, hiA⟩, hiA⟩⟩
   obtain ⟨G, hG⟩ := ZFC.surjection_bound_l I hZFC hfY (fun A hA => by
-    obtain ⟨i, hi⟩ := (hY A).mp hA
+    obtain_dep ⟨i, hi⟩ := (hY A).mp hA
     exact ⟨i, hf.input_mem_of_pairMember hi, hi⟩)
-  obtain ⟨H, hH⟩ := hκ.2
+  obtain_dep ⟨H, hH⟩ := hκ.2
   apply ZFC.infinite_union_l I hZFC hω hκ (ZF.exists_compositionInjection hZF I hG hH)
   · intro x
     exact (hu x).trans ⟨fun ⟨i, A, hi, hx⟩ => ⟨A, (hY A).mpr ⟨i, hi⟩, hx⟩,
       fun ⟨A, hA, hx⟩ => (hY A).mp hA |>.elim fun i hi => ⟨i, A, hi, hx⟩⟩
   · intro A hA
-    obtain ⟨i, hi⟩ := (hY A).mp hA
+    obtain_dep ⟨i, hi⟩ := (hY A).mp hA
     exact hc A (hf.output_mem_of_pairMember hi)
 
 /-- 一张内部可数序列的值均可数时，其实际并可数。 -/
@@ -65,7 +65,7 @@ theorem ZFC.cc_union_countable_l (hZFC : M.Models ZFC) {ω X f N} (hω : M.IsOme
     (hf : M.IsSetFunctionFromTo I f ω X) (hu : Cc_union_d I f N)
     (hc : ∀ A, M.mem A X → M.CardinalLessOrEqual I A ω) : M.CardinalLessOrEqual I N ω := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨F, hF⟩ := ZF.exists_identityBijection hZF I ω
+  obtain_dep ⟨F, hF⟩ := ZF.exists_identityBijection hZF I ω
   exact ZFC.cc_union_bound_l I hZFC hω ⟨ZF.omega_cardinal_l I hZF hω, F, hF.1⟩ hf hu hc
 
 /-- 全部内部可数子集组成实际 club，供闭包构造直接使用。 -/
@@ -73,10 +73,10 @@ theorem ZFC.cc_all_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (X : M.Doma
     ∃ C, Cc_club_d I ω X C ∧
       ∀ N, M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω := by
   let hZF := models_zf_l hZFC
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF X
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
-  obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
+  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
   have hc N : M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω :=
     (hC N).trans (and_congr (hP N) (readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _))
   refine ⟨C, ⟨fun N hN => (hc N).mp hN,
@@ -84,7 +84,7 @@ theorem ZFC.cc_all_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (X : M.Doma
   intro f N hf _ hu
   refine (hc N).mpr ⟨?_, cc_union_countable_l I hZFC hω hf hu (fun A hA => ((hc A).mp hA).2)⟩
   intro x hx
-  obtain ⟨i, A, hi, hx⟩ := (hu x).mp hx
+  obtain_dep ⟨i, A, hi, hx⟩ := (hu x).mp hx
   exact ((hc A).mp (hf.output_mem_of_pairMember hi)).1 x hx
 
 end YesMetaZFC.SetTheory

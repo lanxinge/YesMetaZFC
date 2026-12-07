@@ -46,7 +46,7 @@ inductive ProofCertificate {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : 
 namespace ProofCertificate
 
 /-- 重放证书，只在公理行调用公理表示的可靠性定理。 -/
-def replay {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+noncomputable def replay {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
     {free : SortContext σ} {formula : OpenFormula σ free} :
     ProofCertificate axioms free formula → HilbertDerivation T free formula
   | .logical_axiom certificate => .logical_axiom certificate
@@ -64,7 +64,7 @@ theorem complete {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPrese
   induction proof with
   | logical_axiom certificate => exact ⟨.logical_axiom certificate⟩
   | theory_axiom hTheory =>
-      obtain ⟨certificate, hCertificate⟩ := axioms.complete hTheory
+      obtain_dep ⟨certificate, hCertificate⟩ := axioms.complete hTheory
       cases hCertificate
       exact ⟨.theory_axiom certificate⟩
   | modus_ponens _ _ ihPremise ihImplication =>
@@ -101,7 +101,7 @@ structure ClosedProofCertificate {σ : Signature.{u, v, w}} {T : Theory σ} (axi
 namespace ClosedProofCertificate
 
 /-- 用给定的可计算句子编码比较闭证书的结论与目标。 -/
-def check_with_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+noncomputable def check_with_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
     {C : Type x} [DecidableEq C] (certificate : ClosedProofCertificate axioms)
     (encode : Sentence σ → C) (s : Sentence σ) : Bool :=
   decide (encode certificate.conclusion = encode s)
@@ -129,7 +129,7 @@ theorem check_with_complete_l {σ : Signature.{u, v, w}} {T : Theory σ} (axioms
   exact ⟨⟨s, c⟩, by simp [check_with_l]⟩
 
 /-- 以 Quine 语法码检查 FormalSystem 的闭证书结论。 -/
-def check {T : SetTheory} {axioms : AxiomPresentation T}
+noncomputable def check {T : SetTheory} {axioms : AxiomPresentation T}
     (certificate : ClosedProofCertificate axioms) (formula : SetSentence) : Bool :=
   certificate.check_with_l formula_code formula
 

@@ -28,8 +28,8 @@ private theorem ct_hartogs_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (a w : Ter
   rfl
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 低于塔高的检查序数在同一目标中已有可数副本。反过来，塔高的可数枚举
     会被实际有界名字读取压到某个更低秩层。两边因此有相同的 Hartogs 序数。 -/
@@ -62,12 +62,12 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
   dsimp only
   intro π pi pf copies u iu eu
   have wd := woodin
-  obtain ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
+  obtain_dep ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
   have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
   subst w
   have ord := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z generic) reg.isCardinal.1
   have points a (ha : G a) : ∃ x, M.mem x a := by
-    obtain ⟨_,_,_,_,stat⟩ := ref.valid a (generic.proper a ha).1
+    obtain_dep ⟨_,_,_,_,stat⟩ := ref.valid a (generic.proper a ha).1
     exact stat.2.2.1
   have mem {a b : N.Domain} : E.mem (π a) (π b) ↔ N.mem a b :=
     image_member_l (M := N) (N := E) π pi pf
@@ -76,9 +76,9 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
     rw [← eu]
     exact image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) π pi pf fn
   have small {a : N.Domain} (ah : E.mem (π a) (e δ)) : N.CardinalLessOrEqual K a u := by
-    obtain ⟨α,hα,h⟩ := (ef δ (π a)).mp ah
+    obtain_dep ⟨α,hα,h⟩ := (ef δ (π a)).mp ah
     have oα := reg.isCardinal.1.mem hα
-    obtain ⟨s,B,F,v,_,_,be,iv,count,_,_⟩ :=
+    obtain_dep ⟨s,B,F,v,_,_,be,iv,count,_,_⟩ :=
       ct_seed_collapse_l CM hw woodin rank carrier order generic e ei ef ground π pi pf copies
         (ZF.v_ordinal_mem_l I Z rank hα) oα.transitive
     have au := pi (h.symm.trans be.symm)
@@ -86,26 +86,26 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
     exact au ▸ vu ▸ count
   have big : ¬ E.CardinalLessOrEqual J (e δ) (e ω) := by
     rintro ⟨g,inj⟩
-    obtain ⟨f,ff,read⟩ := ZF.injection_retract_l J ZE inj (fun _ h => h)
+    obtain_dep ⟨f,ff,read⟩ := ZF.injection_retract_l J ZE inj (fun _ h => h)
       ((image_member_l e ei ef).mpr wδ)
-    obtain ⟨β,W,hβ,rW,bound⟩ := ct_named_bounded_l CM hw woodin rank carrier order generic e ei ef ground
+    obtain_dep ⟨β,W,hβ,rW,bound⟩ := ct_named_bounded_l CM hw woodin rank carrier order generic e ei ef ground
       (ZF.v_ordinal_subset_l I Z rank) (fn0_of_function_l (ZF.modelsKP ZE) ff)
-    obtain ⟨n,nw,edge⟩ := inj.1.2.2 (e β) ((image_member_l e ei ef).mpr hβ)
+    obtain_dep ⟨n,nw,edge⟩ := inj.1.2.2 (e β) ((image_member_l e ei ef).mpr hβ)
     obtain ⟨k,_,rfl⟩ := (ef ω n).mp nw
     exact KP.mem_irrefl_d (ZF.modelsKP Z) β
       (KP.v_ordinal_height_l (ZF.modelsKP Z) rW (reg.isCardinal.1.mem hβ) (bound k β (read _ _ edge)))
-  obtain ⟨d,od,de⟩ := ct_ordinals_l CM hw woodin rank carrier order generic e ei ef ground π pi pf copies ord
+  obtain_dep ⟨d,od,de⟩ := ct_ordinals_l CM hw woodin rank carrier order generic e ei ef ground π pi pf copies ord
   have height : E.IsHartogsNumber J (e δ) (e ω) := by
     refine ⟨ord,fun x ox => ⟨?_,?_⟩⟩
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (pf d x).mp (de.symm ▸ hx)
-      obtain ⟨f,fn⟩ := small hx
+      obtain_dep ⟨f,fn⟩ := small hx
       exact ⟨π f,transport fn⟩
     · rintro ⟨f,fn⟩
       rcases ord.trichotomy ZE.1 ox (KP.difference_exists_d (ZF.modelsKP ZE))
           (KP.intersection_exists_d (ZF.modelsKP ZE) (e δ) x) with same | lt | gt
       · exact (big (ZE.1.eq_of_same_members _ _ same ▸ ⟨f,fn⟩)).elim
-      · obtain ⟨g,inc⟩ := ZF.exists_inclusionInjection ZE J (ox.transitive.memberSubset lt)
+      · obtain_dep ⟨g,inc⟩ := ZF.exists_inclusionInjection ZE J (ox.transitive.memberSubset lt)
         exact (big (ZF.exists_compositionInjection ZE J inc fn)).elim
       · exact gt
   have hN : N.IsHartogsNumber K d u := by
@@ -115,7 +115,7 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
     have h := (height.2 (π a) o).mpr ⟨π f,transport fn⟩
     exact mem.mp (de.symm ▸ h)
   obtain ⟨κ,hκ⟩ := ZF.exists_hartogsNumber Z I ω
-  obtain ⟨p,ip⟩ := ft_image_total_l Z order generic κ
+  obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic κ
   let φ := ct_hartogs_m (.bound (0 : Fin 2)) (.bound 1)
   let ξ : Env M 2 := ⟨Fin.cases κ (fun _ => ω),fun _ => κ⟩
   let η : Env N 2 := ⟨Fin.cases p (fun _ => u),fun _ => p⟩
@@ -125,6 +125,6 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
   have pd := ZN.1.eq_of_same_members p d (fun x =>
     ⟨fun hx => (hN.2 x (hp.1.mem hx)).mpr ((hp.2 x (hp.1.mem hx)).mp hx),
       fun hx => (hp.2 x (hN.1.mem hx)).mpr ((hN.2 x (hN.1.mem hx)).mp hx)⟩)
-  exact ⟨height,κ,d,hκ,pd ▸ ip,de,hN⟩
+  exact_pack ⟨height,κ,d,hκ,pd ▸ ip,de,hN⟩
 
 end YesMetaZFC.SetTheory.Stationary

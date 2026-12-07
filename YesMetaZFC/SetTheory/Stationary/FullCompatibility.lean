@@ -19,15 +19,15 @@ theorem ft_predense_carrier_l {ω V Q : M.Domain} (carrier : Ft_carrier_d I ω V
     Ft_predense_d I ω V Q := by
   intro a ha
   have ⟨_,_,_,u,_⟩ := ha
-  exact ⟨a,(carrier a).mpr ha,ha,a,ha,ft_le_refl_l u,ft_le_refl_l u⟩
+  exact_pack ⟨a,(carrier a).mpr ha,ha,a,ha,ft_le_refl_l u,ft_le_refl_l u⟩
 
 end
 variable {M : Structure.{u}} (hZF : M.Models ZF) {N : M.Domain}
   (trans : M.TransitiveSet N) (nn : Nonempty {x // M.mem x N})
   (native : (rt_model_l N nn).Models ZF)
-local notation "𝒩" => rt_model_l N nn
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "J" => kp_pair_l (ZF.modelsKP native)
+local_alias "𝒩" => rt_model_l N nn
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP native)
 include hZF trans native
 
 theorem ft_le_native_l (a b : (𝒩).Domain) : Ft_le_d (M := 𝒩) a b ↔ Ft_le_d (M := M) a.val b.val := by
@@ -36,20 +36,20 @@ theorem ft_le_native_l (a b : (𝒩).Domain) : Ft_le_d (M := 𝒩) a b ↔ Ft_le
     exact (sp_inter_sat_l ρ (.bound 2) (.bound 1) .newest).symm.trans
       (fj_inter_absolute_l trans nn ρ (.bound 2) (.bound 1) .newest)
   have unionMem (a : (𝒩).Domain) {U : M.Domain} (hu : M.IsUnionOf U a.val) : M.mem U N := by
-    obtain ⟨v,hv⟩ := KP.exists_union (ZF.modelsKP native) a
+    obtain_dep ⟨v,hv⟩ := KP.exists_union (ZF.modelsKP native) a
     exact ((rt_union_l trans nn v a).mp hv).eq hZF.1 hu ▸ v.property
   constructor
   · rintro ⟨X,Y,ux,uy,sub,all⟩
-    refine ⟨X.val,Y.val,(rt_union_l trans nn X a).mp ux,(rt_union_l trans nn Y b).mp uy,
+    refine_pack ⟨X.val,Y.val,(rt_union_l trans nn X a).mp ux,(rt_union_l trans nn Y b).mp uy,
       (rt_member_subset_l trans nn Y X).mp sub,fun z hz => ?_⟩
-    obtain ⟨t,ht,trace⟩ := all ⟨z,trans a.val a.property z hz⟩ hz
+    obtain_dep ⟨t,ht,trace⟩ := all ⟨z,trans a.val a.property z hz⟩ hz
     exact ⟨t.val,ht,(cap Y _ t).mp trace⟩
   · rintro ⟨X,Y,ux,uy,sub,all⟩
     have hx := unionMem a ux
     have hy := unionMem b uy
-    refine ⟨⟨X,hx⟩,⟨Y,hy⟩,(rt_union_l trans nn _ a).mpr ux,(rt_union_l trans nn _ b).mpr uy,
+    refine_pack ⟨⟨X,hx⟩,⟨Y,hy⟩,(rt_union_l trans nn _ a).mpr ux,(rt_union_l trans nn _ b).mpr uy,
       (rt_member_subset_l trans nn _ _).mpr sub,fun z hz => ?_⟩
-    obtain ⟨t,ht,trace⟩ := all z.val hz
+    obtain_dep ⟨t,ht,trace⟩ := all z.val hz
     exact ⟨⟨t,trans b.val b.property t ht⟩,ht,(cap _ z _).mpr trace⟩
 
 variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)

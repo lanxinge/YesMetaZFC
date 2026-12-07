@@ -22,7 +22,7 @@ variable [DecidableEq σ.SortSymbol]
 /-! ## 规范持久变量解释 -/
 
 /-- 原 free 变量进入末位持久扩展后的规范项像。 -/
-def persistentFreeSubstitution
+noncomputable def persistentFreeSubstitution
     {bound free : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) :
     VariableSubstitution (HSignature σ) free bound
@@ -30,7 +30,7 @@ def persistentFreeSubstitution
   fun entry => .fvar (FreshVariable.persistentRenaming witnessSort entry)
 
 /-- 被消去见证常量的规范像。 -/
-def persistentImage
+noncomputable def persistentImage
     {bound free : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) :
     Term (HSignature σ) bound
@@ -39,7 +39,7 @@ def persistentImage
     witnessSort).embedBoundClosed bound
 
 /-- 把指定见证常量消去为 free 上下文末位的持久变量。 -/
-def Term.eliminatePersistentWitness
+noncomputable def Term.eliminatePersistentWitness
     {bound free : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     {sort : σ.SortSymbol}
@@ -52,7 +52,7 @@ def Term.eliminatePersistentWitness
     (persistentImage (σ := σ) witnessSort) term
 
 /-- 参数列上的规范持久变量见证消去。 -/
-def Arguments.eliminatePersistentWitness
+noncomputable def Arguments.eliminatePersistentWitness
     {bound free : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     {sorts : List σ.SortSymbol}
@@ -65,7 +65,7 @@ def Arguments.eliminatePersistentWitness
     (persistentImage (σ := σ) witnessSort) arguments
 
 /-- 公式上的规范持久变量见证消去。 -/
-def Formula.eliminatePersistentWitness
+noncomputable def Formula.eliminatePersistentWitness
     {bound free : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (formula : Formula (HSignature σ) bound free) :
@@ -141,7 +141,7 @@ omit [DecidableEq σ.SortSymbol] in
 /--
 先消去普通替换项中的见证，再在源、目标两侧保留同一个末位持久变量。
 -/
-def eliminateSubstitution
+noncomputable def eliminateSubstitution
     {sourceFree targetFree : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (substitution : VariableSubstitution (HSignature σ)
@@ -712,7 +712,7 @@ variable [DecidableEq σ.SortSymbol]
 namespace HilbertBaseAxiom
 
 /-- 每个基础 Hilbert 公理在规范见证消去下仍是同一类公理。 -/
-def eliminatePersistentWitness
+noncomputable def eliminatePersistentWitness
     {free : SortContext (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     {formula : OpenFormula (HSignature σ) free}
@@ -933,7 +933,7 @@ namespace HilbertDerivation
 若理论公理不含指定见证常量，则整棵 Hilbert 推导可一次性把该常量解释为
 free 上下文末位的持久变量。递归严格沿原推导树进行，不引入兼容推导系统。
 -/
-def eliminatePersistentWitness
+noncomputable def eliminatePersistentWitness
     {T : Theory (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (hTheoryAvoids :
@@ -991,7 +991,7 @@ def eliminatePersistentWitness
 若闭句本身不含指定见证，则消去整棵证明中的该见证后可立即删除新引入的持久变量，
 得到同一闭句的新证明树。
 -/
-def eliminateSentenceWitness
+noncomputable def eliminateSentenceWitness
     {T : Theory (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (hTheoryAvoids :

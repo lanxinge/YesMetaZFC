@@ -17,7 +17,7 @@ universe u
 namespace UnarySchema
 
 /-- 一元 schema 在参数环境下表示的纸面类。 -/
-def denote {ℳ : Structure.{u}} {parameterCount : Nat}
+noncomputable def denote {ℳ : Structure.{u}} {parameterCount : Nat}
     (schema : UnarySchema parameterCount)
     (env : Env ℳ parameterCount) (value : ℳ.Domain) : Prop :=
   ClosedFormula.denote (M := ℳ) schema.code (env.push value).bound
@@ -38,7 +38,7 @@ end UnarySchema
 namespace BinarySchema
 
 /-- 二元 schema 在参数环境下表示的纸面二元类关系。 -/
-def denote {ℳ : Structure.{u}} {parameterCount : Nat}
+noncomputable def denote {ℳ : Structure.{u}} {parameterCount : Nat}
     (schema : BinarySchema parameterCount)
     (env : Env ℳ parameterCount)
     (input output : ℳ.Domain) : Prop :=

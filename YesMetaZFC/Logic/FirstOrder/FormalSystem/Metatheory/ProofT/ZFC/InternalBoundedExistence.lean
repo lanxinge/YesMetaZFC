@@ -20,7 +20,7 @@ theorem bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
   · intro h
     exact Classical.byContradiction (fun hn => h (fun input hm hb => hn ⟨input, hm, hb⟩))
   · intro h hn
-    obtain ⟨input, hm, hb⟩ := h
+    obtain_dep ⟨input, hm, hb⟩ := h
     exact hn input hm hb
 
 /-- 有界存在也覆盖任意内部自然数界；否定方向消费有界全称组合。 -/

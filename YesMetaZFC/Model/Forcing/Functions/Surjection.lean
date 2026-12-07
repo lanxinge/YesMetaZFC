@@ -31,8 +31,8 @@ theorem old_value_lower_l {b f i x} (hb : M.mem b B) (hf : Name_d M B f) :
 theorem old_value_unique_l {a b T w f p i x y} (h : Fn_name_d M B R z a T w f)
     (ha : M.mem a B) (hb : M.mem b B) (hpa : Below_d M B R z p a) (hpb : Below_d M B R z p b)
     (hx : Old_value_d M B R z b f p i x) (hy : Old_value_d M B R z b f p i y) : x = y := by
-  obtain ⟨s, hs, t, ht, hst⟩ := hx
-  obtain ⟨s', hs', v, hv, hsv⟩ := hy
+  obtain_dep ⟨s, hs, t, ht, hst⟩ := hx
+  obtain_dep ⟨s', hs', v, hv, hsv⟩ := hy
   have he := check_unique_l M hZF.1 (check_ind_l M hZF) b i s' s hs' hs
   subst s'
   exact check_force_reflect_l O hZF hb ht hv hpb (fn_name_eq_l O hZF h ha hpa
@@ -46,11 +46,11 @@ theorem old_value_dense_l {a b T w f D X i} (h : Fn_name_d M B R z a T w f)
     (hw : Check_d M b X w) (hi : M.mem i D) :
     Dense_d M B R z (fun p => ∃ x, M.mem x X ∧ Old_value_d M B R z b f p i x) a := by
   intro p hp
-  obtain ⟨s, hs, hsN, _⟩ := zf_check_l M hZF hb i
+  obtain_dep ⟨s, hs, hsN, _⟩ := zf_check_l M hZF hb i
   have hpb := below_trans_l O hb hp ha
   have hsT := check_mem_force_l O hZF hb hs hT hp.1 hpb.2.2 hi
-  obtain ⟨q, x, hq, hx, hv⟩ := fn_name_index_l O hZF h ha.1 hb hw hp hsN hsT
-  exact ⟨q, hq, x, hx, s, hs, hv⟩
+  obtain_dep ⟨q, x, hq, hx, hv⟩ := fn_name_index_l O hZF h ha.1 hb hw hp hsN hsT
+  exact_pack ⟨q, hq, x, hx, s, hs, hv⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -70,7 +70,7 @@ set_predicate Onto_body_formula_d / onto_body_m (x0 x1 x2) bound in M using I sa
 
 theorem onto_body_closed_l : onto_body_m.FreeClosed := onto_body_m_freeClosed
 
-def Onto_name_d (B R z a T w f : M.Domain) : Prop := Fn_name_d M B R z a T w f ∧
+noncomputable def Onto_name_d (B R z a T w f : M.Domain) : Prop := Fn_name_d M B R z a T w f ∧
   Forces_d M B R z onto_body_m (fn_env_l T w f) a
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
@@ -81,7 +81,7 @@ theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z 
     (hx : M.mem x X) : Dense_d M B R z (fun p => ∃ i, M.mem i D ∧ Old_value_d M B R z b f p i x) a := by
   let ρ := fn_env_l T w f
   have names := fn_env_names_l name.1.1 name.1.2.1 name.1.2.2.1
-  obtain ⟨v,hv,nv,_⟩ := zf_check_l M hZF hb x
+  obtain_dep ⟨v,hv,nv,_⟩ := zf_check_l M hZF hb x
   have pushed : ∀ t : Term 4, Name_d M B (t.eval (ρ.push v)) := by
     intro t; cases t with
     | free i => exact names (.free i)
@@ -96,13 +96,13 @@ theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z 
     (forces_regular_l O hZF (.mem .newest (.bound 3)) (ρ.push v) pushed).1
     (forces_regular_l O hZF ψ (ρ.push v) pushed) hp.1 hp.2.1 total
       ((forces_mem_l hZF.1 .newest (.bound 3) (ρ.push v) p).mpr member)
-  obtain ⟨q,hq,s,ns,hit⟩ := forces_exists_dense_l hZF.1 existsInput p (below_refl_l O hp.1 hp.2.1)
-  obtain ⟨source,edge⟩ := (forces_conj_l _ _ _ q).mp hit
+  obtain_dep ⟨q,hq,s,ns,hit⟩ := forces_exists_dense_l hZF.1 existsInput p (below_refl_l O hp.1 hp.2.1)
+  obtain_dep ⟨source,edge⟩ := (forces_conj_l _ _ _ q).mp hit
   have source : Mem_force_d M B R z q s T := (forces_mem_l hZF.1 .newest (.bound 3) ((ρ.push v).push s) q).mp source
   have edge : Rel_force_d M B R z f q s v :=
     (force_entry_l hZF.1 ((ρ.push v).push s) q .newest (.bound 1) (.bound 2)).mp edge
-  obtain ⟨r,t,c,hr,tc,_,st⟩ := source.2 q (below_refl_l O hq.1 hq.2.1)
-  obtain ⟨_,i,hi,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
+  obtain_dep ⟨r,t,c,hr,tc,_,st⟩ := source.2 q (below_refl_l O hq.1 hq.2.1)
+  obtain_dep ⟨_,i,hi,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
     (KP.exists_pair (ZF.modelsKP hZF)) hT t c).mp tc
   have nt := check_name_l M (check_range_l M hZF) hb check
   have edge := (rel_force_regular_l O hZF name.1.2.2.1 ns nv).1 q r hq.1 hr edge
@@ -112,7 +112,7 @@ theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z 
     (force_entry_l hZF.1 (η.push s) r .newest (.bound 1) (.bound 2)).mpr edge
   have replaced := (forces_name_congr_l O hZF φ η (Fin.cases nv (fun _ => name.1.2.2.1))
     ns nt hr.1 hr.2.1 st).mp encoded
-  exact ⟨r,below_trans_l O hp.1 hr hq,i,hi,t,check,v,hv,
+  exact_pack ⟨r,below_trans_l O hp.1 hr hq,i,hi,t,check,v,hv,
     (force_entry_l hZF.1 (η.push t) r .newest (.bound 1) (.bound 2)).mp replaced⟩
 
 /-- 每个真实满射名字值给出原泛型中的满射力迫证书。 -/
@@ -136,11 +136,11 @@ theorem onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
     (Formula.satisfies_conj_iff η _ _).mpr
       ⟨(Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l O hZF generic) η _ _ _).mpr fn,
        (onto_body_formula_l (kpair_interpretation_l _ (extension_ext_l O hZF generic) (internal_pair_l O hZF generic)) η).mpr onto⟩
-  obtain ⟨p,hp,force⟩ := (forcing_truth_l O hZF generic _ closed ρ η values).mpr truth
-  obtain ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
+  obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF generic _ closed ρ η values).mpr truth
+  obtain_dep ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
   have pos := generic.proper a ha
   have force := (formula_eval_l O hZF generic _ closed ρ η values).1.1 p a (generic.proper p hp).1 ⟨pos.1,pos.2,ap⟩ force
-  obtain ⟨func,surj⟩ := (forces_conj_l _ _ _ a).mp force
+  obtain_dep ⟨func,surj⟩ := (forces_conj_l _ _ _ a).mp force
   exact ⟨a,ha,⟨pos.1,pos.2,ab⟩,⟨qval_name_l vt,qval_name_l vw,qval_name_l vf,func⟩,surj⟩
 
 end YesMetaZFC.Model.Forcing.Internal

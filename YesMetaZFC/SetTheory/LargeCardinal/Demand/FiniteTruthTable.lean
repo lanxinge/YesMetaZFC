@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theorem td_tuple_space_l {ω A : M.Domain} (hw : M.IsOmega ω)
     (count : M.CardinalLessOrEqual I A ω) (n : Nat) : ∃ D, M.CardinalLessOrEqual I D ω ∧
@@ -16,11 +16,11 @@ private theorem td_tuple_space_l {ω A : M.Domain} (hw : M.IsOmega ω)
     exact ⟨A,count,fun p => ⟨fun hp => ⟨fun _ => p,rfl,fun _ => hp⟩,fun ⟨v,h,hv⟩ =>
       (show p = v 0 from h).symm ▸ hv 0⟩⟩
   | succ n ih =>
-    obtain ⟨B,cb,read⟩ := ih
-    obtain ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I A B
+    obtain_dep ⟨B,cb,read⟩ := ih
+    obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I A B
     refine ⟨D,ZF.countable_product_l I Z hw count cb pair,fun p => (pair p).trans ⟨?_,?_⟩⟩
     · rintro ⟨a,ha,b,hb,ab⟩
-      obtain ⟨v,hv,va⟩ := (read b).mp hb
+      obtain_dep ⟨v,hv,va⟩ := (read b).mp hb
       let w : Fin (n + 2) → M.Domain := Fin.cases a v
       refine ⟨w,⟨b,?_,?_⟩,?_⟩
       · change KPair_d M p a b
@@ -64,30 +64,30 @@ structure Td_finite_tables_d (ω o A C ν : M.Domain) : Prop where
 theorem td_finite_tables_l {ω o A C ν : M.Domain} (hw : M.IsOmega ω)
     (c : M.CardinalLessOrEqual I C ω) : Td_finite_tables_d Z ω o A C ν := by
   obtain ⟨ζ,cζ⟩ := c
-  obtain ⟨id,ident⟩ := ZF.exists_identityBijection Z I ω
-  obtain ⟨F,space,τ,fτ⟩ := ZF.fseq_countable_space_l I Z hw ⟨id,ident.1⟩
-  obtain ⟨D,⟨h,inj⟩,words⟩ := td_tuple_space_l Z hw ⟨id,ident.1⟩ 4
+  obtain_dep ⟨id,ident⟩ := ZF.exists_identityBijection Z I ω
+  obtain_dep ⟨F,space,τ,fτ⟩ := ZF.fseq_countable_space_l I Z hw ⟨id,ident.1⟩
+  obtain_dep ⟨D,⟨h,inj⟩,words⟩ := td_tuple_space_l Z hw ⟨id,ident.1⟩ 4
   let η : Env M 4 := ⟨fun i => [ζ,ν,D,h].get i,fun _ => ω⟩
   let ψ : UnarySchema 4 := { code := closedₛ td_link_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   have read k : ψ.denote η k ↔ Td_link_bit_d Z ζ ν D h k := readₛ td_link_bit_sat_l Z ..
-  obtain ⟨E,es⟩ := ZF.separation_exists_d Z ψ η ω
-  refine ⟨ζ,F,τ,D,h,E,cζ,space,fτ,words,inj,fun k hk => ((es k).mp hk).1,?_,?_⟩
+  obtain_dep ⟨E,es⟩ := ZF.separation_exists_d Z ψ η ω
+  refine_pack ⟨ζ,F,τ,D,h,E,cζ,space,fτ,words,inj,fun k hk => ((es k).mp hk).1,?_,?_⟩
   · intro p k pk
     refine (es k).trans ⟨?_,fun q => ⟨inj.1.output_mem_of_pairMember pk,(read k).mpr
       ⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩
     intro h
-    obtain ⟨p',_,p'k,q⟩ := (read k).mp h.2
+    obtain_dep ⟨p',_,p'k,q⟩ := (read k).mp h.2
     exact inj.2 p' p k p'k pk ▸ q
   · intro S₀
     let ρ : Env M 9 := ⟨fun i => [ω,o,A,S₀,ζ,ν,τ,D,h].get i,fun _ => ω⟩
     let φ : UnarySchema 9 := { code := closedₛ (td_node_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest) }
     have sat k : φ.denote ρ k ↔ Td_node_bit_d Z ω o A S₀ ζ ν τ D h k := readₛ td_node_bit_sat_l Z ..
-    obtain ⟨N,ns⟩ := ZF.separation_exists_d Z φ ρ ω
+    obtain_dep ⟨N,ns⟩ := ZF.separation_exists_d Z φ ρ ω
     refine ⟨N,fun k hk => ((ns k).mp hk).1,fun p k pk => (ns k).trans ⟨?_,fun q =>
       ⟨inj.1.output_mem_of_pairMember pk,(sat k).mpr ⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩⟩
     intro h
-    obtain ⟨p',_,p'k,q⟩ := (sat k).mp h.2
+    obtain_dep ⟨p',_,p'k,q⟩ := (sat k).mp h.2
     exact inj.2 p' p k p'k pk ▸ q
 
 /-- 较长运行的节点检验只依赖含该阶段的有界历史及长度 n+1 的实词。 -/
@@ -106,11 +106,11 @@ theorem td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ s y
       (hg : ∀ f, It_map_d G₀ o i f → It_map_d G₁ o i f) (hb : M.mem i B₁)
       (hd : ∀ l a, M.mem l m → Rd_entry_d l a x₂ → Rd_entry_d l a x₁)
       (h₀ : It_prefix_test_d Z ω o Q₀ G₀ B₀ A S x₁ n u) : It_prefix_test_d Z ω o Q₁ G₁ B₁ A S x₂ n u := by
-    obtain ⟨i',y',m',a,X,R,w,z,k',A',S',f,pair,_,ni,su,ia,mdl,znum,mk,jf,jA,jS,ys,fn,real⟩ := h₀
+    obtain_dep ⟨i',y',m',a,X,R,w,z,k',A',S',f,pair,_,ni,su,ia,mdl,znum,mk,jf,jA,jS,ys,fn,real⟩ := h₀
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag pair
     have eq := su.eq Z.1 succ
     subst m'
-    exact ⟨i,y,m,a,X,R,w,z,k',A',S',f,tag,hb,ni,succ,hq a ia,mdl,znum,mk,hg f jf,jA,jS,ys,fn,
+    exact_pack ⟨i,y,m,a,X,R,w,z,k',A',S',f,tag,hb,ni,succ,hq a ia,mdl,znum,mk,hg f jf,jA,jS,ys,fn,
       fun l a l' a' lm la ll aa => real l a l' a' lm (hd l a lm la) ll aa⟩
   constructor
   · rintro ⟨r,rp,s',y',x',Q',G',u',m',is,iy,ix,cq,cg,up,sm,fw,test⟩
@@ -133,7 +133,7 @@ theorem td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ s y
   · intro test
     have test₀ := step Q G B x (v 8) (v 9) ω x₀ (fun a => (cut.models i a hi).mp)
       (fun f => (cut.maps o i f hi).mp) iw (fun l a _ la => ((restrict.2 l a).mp la).2) test
-    exact ⟨_,pack,s,y,x₀,v 8,v 9,u,m,history,value,digits,⟨v,tv,rfl⟩,⟨v,tv,rfl⟩,tag,succ,word,
+    exact_pack ⟨_,pack,s,y,x₀,v 8,v 9,u,m,history,value,digits,⟨v,tv,rfl⟩,⟨v,tv,rfl⟩,tag,succ,word,
       (it_prefix_check_iff_l Z ..).mpr test₀⟩
 
 /-- 较长运行的边检验只读取包含目标阶段的有界历史。 -/
@@ -147,10 +147,10 @@ theorem td_link_query_iff_l {ω C V ζ ν p u w σ i j k l s a b T Q G E : M.Dom
   have step (Q₀ G₀ Q₁ G₁ : M.Domain) (hq : ∀ c, Rd_entry_d j c Q₀ → Rd_entry_d j c Q₁)
       (hg : ∀ f, It_map_d G₀ i j f → It_map_d G₁ i j f) (link : It_prefix_link_d Z Q₀ G₀ u w) :
       It_prefix_link_d Z Q₁ G₁ u w := by
-    obtain ⟨i',j',a',b',f,t,c,X,R,p,q,ij,edge,at',jc,mdl,truth⟩ := link
+    obtain_dep ⟨i',j',a',b',f,t,c,X,R,p,q,ij,edge,at',jc,mdl,truth⟩ := link
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M uo p
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M wo q
-    exact ⟨i,j,a,b,f,t,c,X,R,uo,wo,ij,hg f edge,at',hq c jc,mdl,truth⟩
+    exact_pack ⟨i,j,a,b,f,t,c,X,R,uo,wo,ij,hg f edge,at',hq c jc,mdl,truth⟩
   constructor
   · rintro ⟨r,rp,s',a',b',Q',G',u',w',is,ia,ib,cq,cg,up,wp,link⟩
     have eq : r = (fun h : Fin 5 => [σ,i,j,k,l].get h) := rt_tuple_inj_l rp pack
@@ -170,7 +170,7 @@ theorem td_link_query_iff_l {ω C V ζ ν p u w σ i j k l s a b T Q G E : M.Dom
       ((it_prefix_edge_iff_l Z ..).mp link)
   · intro link
     have link₀ := step Q G (v 8) (v 9) (fun c => (cut.models j c hj).mp) (fun f => (cut.maps i j f hj).mp) link
-    exact ⟨_,pack,s,a,b,v 8,v 9,u,w,history,av,bv,⟨v,tv,rfl⟩,⟨v,tv,rfl⟩,uo,wo,
+    exact_pack ⟨_,pack,s,a,b,v 8,v 9,u,w,history,av,bv,⟨v,tv,rfl⟩,⟨v,tv,rfl⟩,uo,wo,
       (it_prefix_edge_iff_l Z ..).mpr link₀⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

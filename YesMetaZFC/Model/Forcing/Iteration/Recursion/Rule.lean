@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def row_rule_env_l {n} (ρ : Env M n) (δ F H e : M.Domain) : Env M (n+4) :=
+noncomputable def row_rule_env_l {n} (ρ : Env M n) (δ F H e : M.Domain) : Env M (n+4) :=
   (((ρ.push δ).push F).push H).push e
 
 theorem row_rule_env_cons_l {n} (ρ : Env M n) (δ F H e : M.Domain) :
@@ -22,13 +22,13 @@ theorem row_rule_env_cons_l {n} (ρ : Env M n) (δ F H e : M.Domain) :
   rw [row_rule_env_l, Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))), rfl⟩
 
-def Row_extend_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω δ F H e D V : M.Domain) : Prop :=
+noncomputable def Row_extend_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω δ F H e D V : M.Domain) : Prop :=
   Row_stage_d M δ D V e ∧
   (∀ α B R, Entry_d M α B F → Entry_d M α R H → Row_link_d I α B R D V) ∧
   ∀ p, M.mem p D → Row_supp_d I k ω p
 
 /-- 所有输出由一条原公式给出；存在唯一性和保持性必须由具体规则证明。 -/
-def Row_rule_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω : M.Domain) {n}
+noncomputable def Row_rule_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω : M.Domain) {n}
     (φ : BinarySchema (n+4)) (ρ : Env M n) : Prop :=
   ∀ δ F H e, Row_system_d I δ F H e → Row_system_supp_d I k ω F → (∃ α, M.SuccessorOf δ α) →
     ∃ D V, φ.denote (row_rule_env_l ρ δ F H e) D V ∧ Row_extend_d I k ω δ F H e D V ∧
@@ -40,7 +40,7 @@ set_predicate Cohen_rule_d / cohen_rule_m (κ δ F H e D V) in M using I :=
     check_sat_l(e, κ, t) ∧ row_cohen_sat_l(α, B, R, e, t, D, V)⟫
 
 
-def cohen_rule_s : BinarySchema 5 := {
+noncomputable def cohen_rule_s : BinarySchema 5 := {
   code := closedₛ cohen_rule_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 theorem cohen_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
@@ -55,11 +55,11 @@ theorem cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (�
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro δ F H e h hSupp hSucc
   obtain ⟨α, hδ⟩ := hSucc
-  obtain ⟨B, hB⟩ := (h.conditions.2.2 α).mp hδ.predecessor_mem
-  obtain ⟨R, hR⟩ := (h.relations.2.2 α).mp hδ.predecessor_mem
+  obtain_dep ⟨B, hB⟩ := (h.conditions.2.2 α).mp hδ.predecessor_mem
+  obtain_dep ⟨R, hR⟩ := (h.relations.2.2 α).mp hδ.predecessor_mem
   have hs := h.stages α B R hB hR
-  obtain ⟨t, ht, htn, hut⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
-  obtain ⟨μ, D, V, _, F', H', _, hNext, hCohen, _, _, hF, hH, hS⟩ := row_system_cohen_l hZF h hδ hB hR htn
+  obtain_dep ⟨t, ht, htn, hut⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
+  obtain_dep ⟨μ, D, V, _, F', H', _, hNext, hCohen, _, _, hF, hH, hS⟩ := row_system_cohen_l hZF h hδ hB hR htn
   have hd := (hF δ D).mpr (Or.inr ⟨rfl, rfl⟩)
   have hv := (hH δ V).mpr (Or.inr ⟨rfl, rfl⟩)
   refine ⟨D, V, (cohen_rule_denote_l I hZF.1 ρ δ F H e D V).mpr ⟨α, B, R, t, hδ, hB, hR, ht, hCohen⟩,
@@ -68,7 +68,7 @@ theorem cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (�
     exact hNext.links i δ P S D V ((hF i P).mpr (Or.inl hi)) ((hH i S).mpr (Or.inl hs)) hd hv
       (h.conditions.1.transitive.memberSubset ((h.conditions.2.2 i).mpr ⟨P, hi⟩))
   · intro D' V' h'
-    obtain ⟨α', B', R', t', hδ', hB', hR', ht', hCohen'⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D' V').mp h'
+    obtain_dep ⟨α', B', R', t', hδ', hB', hR', ht', hCohen'⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D' V').mp h'
     have ha := Structure.SuccessorOf.predecessor_eq hZF.1 (h.conditions.1.mem hδ.predecessor_mem) hδ hδ'
     subst α'
     have hb := h.conditions.2.1.2 α B B' hB hB'

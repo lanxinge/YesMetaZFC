@@ -1,7 +1,49 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectSyntaxTransformSpec
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectSyntaxTransformAccept
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectSyntaxTransformSound
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornLocal
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxTransformInstances
 
+section _merged_0_ObjectSyntaxTransformSpec
+/-! # 共用变换图的全自然数规格
+
+固定对象公式的布尔检查与实际 quotation 解码、递归变换精确一致。
+非法输入、未定义的模式和越界查表均参与同一正负表示。
+-/
+namespace YesMetaZFC.Automation.ObjectSyntaxTransform
+open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
+open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotation
+open ObjectHorn
+set_option autoImplicit false
+
+/-- 计算规格同时覆盖成功结果、失败输入以及错误的候选输出。 -/
+theorem checked_iff (mode depth parameter input output : Nat) :
+    checked mode depth parameter input output = true ↔
+      (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) = some output := by
+  constructor
+  · intro h
+    obtain ⟨tree, rfl, hRun⟩ := checked_sound mode depth parameter input output h
+    simpa using hRun
+  · intro h
+    obtain_dep ⟨tree, hTree, hRun⟩ := Option.bind_eq_some_iff.mp h
+    rw [← treeValue_of_decode hTree]
+    exact checked_complete mode depth parameter tree output hRun
+
+theorem checked_false_iff (mode depth parameter input output : Nat) :
+    checked mode depth parameter input output = false ↔
+      (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output := by
+  rw [Bool.eq_false_iff]
+  exact not_congr (checked_iff mode depth parameter input output)
+
+/-- 同一输入至多接受一个输出。 -/
+theorem checked_functional (mode depth parameter input left right : Nat)
+    (hLeft : checked mode depth parameter input left = true)
+    (hRight : checked mode depth parameter input right = true) : left = right :=
+  Option.some.inj (((checked_iff _ _ _ _ _).mp hLeft).symm.trans ((checked_iff _ _ _ _ _).mp hRight))
+
+end YesMetaZFC.Automation.ObjectSyntaxTransform
+end _merged_0_ObjectSyntaxTransformSpec
+
+section _merged_1_ObjectSyntaxTransformConcrete
 /-! # 局部内核变换的具体对象接口
 
 所有候选输出都是任意自然数。四个实例共用同一公式，参数分别固定模式及替换项或表码。
@@ -55,9 +97,10 @@ theorem negative_of_run_ne {T : SetTheory} (C : CertificateCore T) (A : Arithmet
   negative C A _ _ _ _ _ ((checked_false_iff _ _ _ _ _).mpr h)
 
 /-- 一元查询封装可直接用于有限局部模式。它只表示语法变换，不冒充整棵证明树测试。 -/
-def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) : ObjectCheckedTrace.LocalTest T :=
   ObjectHorn.localTest C S hPower hInfinity rules rank descending
 
 end YesMetaZFC.Automation.ObjectSyntaxTransform
+end _merged_1_ObjectSyntaxTransformConcrete

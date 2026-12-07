@@ -71,12 +71,12 @@ theorem reduct_models {𝒩 : Structure.{0,0,0,x} signature}
 theorem expands : _root_.YesMetaZFC.Automation.SemanticTransfer.Expands intrinsic_zfc_theory theory :=
   fun _ hℳ => ⟨(E hℳ).model, models hℳ⟩
 
-def reduction : _root_.YesMetaZFC.Automation.SemanticTransfer.Reduction intrinsic_zfc_theory theory where
+noncomputable def reduction : _root_.YesMetaZFC.Automation.SemanticTransfer.Reduction intrinsic_zfc_theory theory where
   model := PureProjectEmbedding.reduct
   models _ hℳ := reduct_models hℳ
 
 /-- 模型扩张这一侧已无待填参数；真值对应仍须针对指定句子证明。 -/
-def contract {target : Sentence ℒ} (hAgrees : reduction.Agrees ReducedRosser.sentence target) :
+noncomputable def contract {target : Sentence ℒ} (hAgrees : reduction.Agrees ReducedRosser.sentence target) :
     PureRosserTransfer.Contract target where
   expands := expands
   reduction := reduction

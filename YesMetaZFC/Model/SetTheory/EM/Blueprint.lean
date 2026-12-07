@@ -31,7 +31,7 @@ theorem bp_exists_l (hZF : M.Models ZF) (ω c X B u H J : M.Domain) :
     (Fin.cases c (fun _ => ω))))), fun _ => ω⟩
   let φ : UnarySchema 6 := {
     code := closedₛ bp_truth_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ J
+  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ J
   exact ⟨D, fun j => (hD j).trans (and_congr_right fun _ => readₛ bp_truth_sat_l I hZF.1 ..)⟩
 
 theorem Bp_set_d.unique_l (hE : Extensional M) {ω c X B u H J D E : M.Domain}
@@ -47,7 +47,7 @@ theorem Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s : M.Domain}
     M.mem j D ↔ Mc_truth_d I ω c X B u n a p s := by
   constructor
   · intro hd
-    obtain ⟨a', n', p', ht, truth⟩ := ((h j).mp hd).2
+    obtain_dep ⟨a', n', p', ht, truth⟩ := ((h j).mp hd).2
     obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I task
     exact truth s hs hi
   · intro truth
@@ -75,7 +75,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}} (hM : M.Models ZFDC)
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
 
 /-- 原可测见证实际产生规范公式任务域、不可分辨集及其蓝图集合。 -/
 theorem bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Interpretation M)
@@ -89,13 +89,13 @@ theorem bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Interpre
       Mc_indiscernible_d I ω c X B u H ∧
       Mc_family_d (ZF.modelsKP (ZFDC.models_zf_l hM)) ω κ c X B u C Q S P T J A F ∧
       Bp_set_d I ω c X B u H J D := by
-  obtain ⟨U, H, hU, nonprincipal, complete, normal, hH, ind⟩ :=
+  obtain_dep ⟨U, H, hU, nonprincipal, complete, normal, hH, ind⟩ :=
     mc_measurable_indiscernibles_l hM K hω hm hμκ hμ c X B u bound
-  obtain ⟨e, he, increasing⟩ := nm_large_enumeration_l I (ZFDC.models_zf_l hM) hm.1.1
+  obtain_dep ⟨e, he, increasing⟩ := nm_large_enumeration_l I (ZFDC.models_zf_l hM) hm.1.1
     hU nonprincipal complete hH
-  obtain ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l (ZFDC.models_zf_l hM) hω κ c X B u
-  obtain ⟨D, blueprint⟩ := bp_exists_l I (ZFDC.models_zf_l hM) ω c X B u H J
-  exact ⟨U, H, e, C, Q, S, P, T, J, A, F, D,
+  obtain_dep ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l (ZFDC.models_zf_l hM) hω κ c X B u
+  obtain_dep ⟨D, blueprint⟩ := bp_exists_l I (ZFDC.models_zf_l hM) ω c X B u H J
+  exact_pack ⟨U, H, e, C, Q, S, P, T, J, A, F, D,
     hU, nonprincipal, complete, normal, hH, he, increasing, ind, family, blueprint⟩
 
 end YesMetaZFC.SetTheory.Internal

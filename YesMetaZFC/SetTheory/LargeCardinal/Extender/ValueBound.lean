@@ -81,22 +81,22 @@ theorem ep_value_bound_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q 
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨U, haU⟩ := family.total n a hn ha
   have ultra := family.at_l hZF.1 haU ha hD
-  obtain ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
-  obtain ⟨v, _, _, vc, vv⟩ := constants m m
+  obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
+  obtain_dep ⟨v, _, _, vc, vv⟩ := constants m m
     (hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem m hm)
   have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
     (ep_subspace_m (.bound 2) (.bound 1) (.bound 0)) (by simp -implicitDefEqProofs) (ep_subspace_delta_l ..)
     (Fin.cases f (Fin.cases u (fun _ => v))) ⟨Fin.cases B (Fin.cases μ (fun _ => m)), fun _ => m⟩
     (Fin.cases fv (Fin.cases uv (fun _ => vv)))
-  obtain ⟨H, _, hHU, sub, good⟩ := los.mp ((ep_subspace_sat_l hZF.1 ..).mpr bound)
-  obtain ⟨g, hgX, hg, gb, eq⟩ := rs_cap_l hZF source.omega source.transitive code source.theory
+  obtain_dep ⟨H, _, hHU, sub, good⟩ := los.mp ((ep_subspace_sat_l hZF.1 ..).mpr bound)
+  obtain_dep ⟨g, hgX, hg, gb, eq⟩ := rs_cap_l hZF source.omega source.transitive code source.theory
     (source.space_mem_l hZF hn hD) (source.space_mem_l hZF hm hE) hfX hf ultra.base.bounds ⟨H, hHU, fun s x hs hsx => by
-      obtain ⟨y, _, hsy⟩ := hu.2.1 s (sub s hs)
+      obtain_dep ⟨y, _, hsy⟩ := hu.2.1 s (sub s hs)
       have point := (ep_subspace_sat_l hZF.1 ..).mp (good s hs
         ⟨Fin.cases x (Fin.cases y (fun _ => m)), fun _ => m⟩ (Fin.cases hsx (Fin.cases hsy (fun _ => vc s (sub s hs)))))
       exact fun t ht => (hE t).mpr ((point t ht).mono_target_l (small s y hsy))⟩
-  obtain ⟨H', _, gv⟩ := ep_repr_exists_l hZF family h limit haJ ha hD hgX hg
-  obtain ⟨H, fh, hHB⟩ := fv
-  exact ⟨g, hgX, hg, gb, H', gv, (ep_repr_atoms_l hZF family h limit haU fh gv).1.mpr eq ▸ hHB⟩
+  obtain_dep ⟨H', _, gv⟩ := ep_repr_exists_l hZF family h limit haJ ha hD hgX hg
+  obtain_dep ⟨H, fh, hHB⟩ := fv
+  exact_pack ⟨g, hgX, hg, gb, H', gv, (ep_repr_atoms_l hZF family h limit haU fh gv).1.mpr eq ▸ hHB⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

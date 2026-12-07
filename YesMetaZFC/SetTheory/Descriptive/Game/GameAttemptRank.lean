@@ -11,17 +11,17 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一项追加的任意严格有限前缀已经包含于旧历史。 -/
 theorem ds_before_end_l {ω X F n s t a q : M.Domain} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
     (endt : Fseq_end_d I ω t s a) (hq : M.mem q F) (qt : M.MemberSubset q t)
     (proper : ¬ M.MemberSubset t q) : M.MemberSubset q s := by
-  obtain ⟨m, n', d⟩ := endt
+  obtain_dep ⟨m, n', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
   subst n'
-  obtain ⟨k, hk, fq⟩ := (space q).mp hq
+  obtain_dep ⟨k, hk, fq⟩ := (space q).mp hq
   have rq := (ds_restrict_iff_l I fq d.source.2.2.1).mpr qt
   have rs := d.prefix_restriction
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare k hk n hn with eq | lt | gt
@@ -46,7 +46,7 @@ theorem Cg_follows_d.extend_l {ι : Bool} {ω X J σ n s t a : M.Domain} (hω : 
     (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
     (follows : Cg_follows_d I ι ω J σ s) (endt : Fseq_end_d I ω t s a)
     (move : (if ι then M.mem n J else ¬ M.mem n J) → Rd_entry_d s a σ) : Cg_follows_d I ι ω J σ t := by
-  obtain ⟨m, n', d⟩ := endt
+  obtain_dep ⟨m, n', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
   subst n'
   intro i hi turn h hr v hv
@@ -66,7 +66,7 @@ theorem Cg_tail_win_d.extend_l {ι : Bool} {ω X F J B W σ n s t a : M.Domain}
     (runs : M.IsFunctionSpace I B ω X) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
     (endt : Fseq_end_d I ω t s a) (move : (if ι then M.mem n J else ¬ M.mem n J) → Rd_entry_d s a σ) :
     Cg_tail_win_d I ι ω X F J B W t σ := by
-  obtain ⟨m, n', d⟩ := endt
+  obtain_dep ⟨m, n', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
   subst n'
   have st := (ds_restrict_iff_l I fs d.source.2.2.1).mp d.prefix_restriction
@@ -81,7 +81,7 @@ theorem Cg_tail_win_d.extend_l {ι : Bool} {ω X F J B W σ n s t a : M.Domain}
     have eh := hr.eq hZF.1 sf
     have ev := ff.1.2 n v a hv last
     exact eh.symm ▸ ev.symm ▸ move turn
-  · obtain ⟨x, _, hsx⟩ := fs.2.2 i lt
+  · obtain_dep ⟨x, _, hsx⟩ := fs.2.2 i lt
     have hhx : Rd_entry_d i x h := hsx.elim fun p hp => ⟨p, hp.1, sh p hp.2⟩
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hr.2 i x).mp hhx).1).elim
   · have th : M.MemberSubset t h := ds_append_sub_l I hZF.1 fs ⟨m, n, d⟩ sh ((hr.2 n a).mpr ⟨gt, last⟩)
@@ -117,10 +117,10 @@ theorem Cg_tail_win_d.legal_step_l {ι : Bool} {ω X F L G J B W σ n s t a : M.
   apply Classical.byContradiction
   intro bad
   have next := win.extend_l hZF hω runs hn fs endt (fun _ => value)
-  obtain ⟨m, hm, ft⟩ := (space t).mp ht
-  obtain ⟨f, ff, tf, follows⟩ := cg_tail_play_l hZF (ι := ι) hω space win.1 hm ft ha
+  obtain_dep ⟨m, hm, ft⟩ := (space t).mp ht
+  obtain_dep ⟨f, ff, tf, follows⟩ := cg_tail_play_l hZF (ι := ι) hω space win.1 hm ft ha
   have winf := next.2 f ((runs f).mpr ff) tf follows
-  obtain ⟨m', n', d⟩ := endt
+  obtain_dep ⟨m', n', d⟩ := endt
   have en := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
   have em := d.source.2.2.2.eq hZF.1 ft.2.1
   subst n' m'
@@ -185,16 +185,16 @@ theorem cg_control_l (hZF : M.Models ZF) {b : Bool} {ω e X F L G J B W σ : M.D
   let K := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 3 := ⟨Fin.cases σ (Fin.cases J (fun _ => ω)), fun _ => ω⟩
   let φ : UnarySchema 3 := { code := closedₛ cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨R, sep⟩ := ZF.separation_exists_d hZF φ ρ G
+  obtain_dep ⟨R, sep⟩ := ZF.separation_exists_d hZF φ ρ G
   have positions h : M.mem h R ↔ M.mem h G ∧ Cg_follows_d K b ω J σ h :=
     (sep h).trans (and_congr Iff.rfl (readₛ cg_follows_sat_l K hZF.1 ..))
-  refine ⟨R, space, win.1, legal, (positions e).mpr ⟨root, ?_⟩, positions, ?_⟩
+  refine_pack ⟨R, space, win.1, legal, (positions e).mpr ⟨root, ?_⟩, positions, ?_⟩
   · intro i _ _ h _ v hv
     exact (hv.elim fun p hp => he p hp.2).elim
   · intro n h a t hn hh ha fh endt rule
-    obtain ⟨hg, follows⟩ := (positions h).mp hh
+    obtain_dep ⟨hg, follows⟩ := (positions h).mp hh
     have fh := fn0_function_l (ZF.modelsKP hZF) fh
-    obtain ⟨m, t', hm, ft, endt'⟩ := ZF.fseq_end_exists_l K hZF hω hn fh ha
+    obtain_dep ⟨m, t', hm, ft, endt'⟩ := ZF.fseq_end_exists_l K hZF hω hn fh ha
     have eq := fseq_end_rebuild_l K hZF.1 endt' endt
     subst t'
     have ht := (space t).mpr ⟨m, hm, ft⟩
@@ -221,15 +221,15 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Cg_control_d.tree_l {b : Bool} {ω e X F L G J σ R : M.Domain} (hω : M.IsOmega ω)
     (control : Cg_control_d I b ω e X F L G J σ R) : Tree_d F R := by
   refine ⟨fun s hs => ((control.legal s).mp ((control.positions s).mp hs).1).1, ?_⟩
   intro s hs t ht sub
-  obtain ⟨legal, follows⟩ := (control.positions s).mp hs
-  obtain ⟨n, hn, ft⟩ := (control.space t).mp ht
-  obtain ⟨_, _, fs⟩ := (control.space s).mp ((control.legal s).mp legal).1
+  obtain_dep ⟨legal, follows⟩ := (control.positions s).mp hs
+  obtain_dep ⟨n, hn, ft⟩ := (control.space t).mp ht
+  obtain_dep ⟨_, _, fs⟩ := (control.space s).mp ((control.legal s).mp legal).1
   have res := (ds_restrict_iff_l I ft fs.1).mpr sub
   refine (control.positions t).mpr ⟨control.legal.prefix_l legal ht sub, ?_⟩
   intro i hi turn h rh v hv
@@ -250,8 +250,8 @@ theorem Cg_control_d.no_branch_l {ω e X F L G J B W σ R f : M.Domain} (hω : M
     control.legal.current_l ((control.positions s).mp (branch s hs sf)).1)
   apply win.2 f hf ?_ legal
   intro i hi turn h rh v hv
-  obtain ⟨j, succ, hj⟩ := hω.1.2 i hi
-  obtain ⟨t, ft, rt, _⟩ := ds_prefix_l I hZF hω ff hj
+  obtain_dep ⟨j, succ, hj⟩ := hω.1.2 i hi
+  obtain_dep ⟨t, ft, rt, _⟩ := ds_prefix_l I hZF hω ff hj
   have tf := (ds_restrict_iff_l I ft ff.1).mp rt
   have ht := branch t ((control.space t).mpr ⟨j, hj, ft⟩) tf
   have fh := rh.isSetFunctionFromTo ff (hω.transitive (ZF.modelsKP hZF) i hi)

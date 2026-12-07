@@ -15,10 +15,10 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def Graph (𝒩 : Structure.{0,0,0,x} signature) (input output : 𝒩.Carrier .set) : Prop :=
+noncomputable def Graph (𝒩 : Structure.{0,0,0,x} signature) (input output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectNumeralSyntax.rules) (node 𝒩 0 [input, output])
 
-def next (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable def next (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 2 [numeral 𝒩 ObjectNumeralSyntax.successorSymbol, output]
 
 theorem satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
@@ -72,9 +72,9 @@ theorem cases_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (input = z 𝒩 ∧ output = numeral 𝒩 ObjectNumeralSyntax.zeroCode) ∨
       ∃ predecessor previous, mem 𝒩 predecessor (w 𝒩) ∧ mem 𝒩 previous (w 𝒩) ∧
         input = suc 𝒩 predecessor ∧ output = next 𝒩 previous ∧ Graph 𝒩 predecessor previous := by
-  obtain ⟨trace, hTrace, hRoot, hClosed⟩ := hGraph
-  obtain ⟨rule, hRule, hStep⟩ := (step_satisfies _ _ _).mp (hClosed _ hRoot)
-  obtain ⟨values, hBounds, hHead, _, hPremises⟩ := (rule_satisfies rule _ _).mp hStep
+  obtain_dep ⟨trace, hTrace, hRoot, hClosed⟩ := hGraph
+  obtain_dep ⟨rule, hRule, hStep⟩ := (step_satisfies _ _ _).mp (hClosed _ hRoot)
+  obtain_dep ⟨values, hBounds, hHead, _, hPremises⟩ := (rule_satisfies rule _ _).mp hStep
   have hNatural i := member_natural h𝒩
     ((omega_closed h𝒩).2 _ (node_natural h𝒩 0 (by simp [hInput, hOutput]))) (hBounds i)
   simp only [ObjectNumeralSyntax.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
@@ -122,7 +122,7 @@ theorem successor_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · intro h
     rcases cases_graph h𝒩 ((omega_closed h𝒩).2 input hInput) hOutput h with h | h
     · exact False.elim (successor_ne_zero h𝒩 input h.1)
-    · obtain ⟨predecessor, previous, _, hp, hInputEq, hOutputEq, hPrevious⟩ := h
+    · obtain_dep ⟨predecessor, previous, _, hp, hInputEq, hOutputEq, hPrevious⟩ := h
       have hEq := successor_injective h𝒩 hInput hInputEq
       subst predecessor
       exact ⟨previous, hp, hPrevious, hOutputEq⟩

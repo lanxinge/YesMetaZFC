@@ -21,9 +21,9 @@ theorem il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
         Rd_entry_d x a G → Rd_entry_d y b G → Rd_entry_d a b S := by
   constructor
   · rintro ⟨F,rank⟩
-    obtain ⟨G,fn,select⟩ := an_witness_l ext sep pair ord zw square (R := F)
+    obtain_dep ⟨G,fn,select⟩ := an_witness_l ext sep pair ord zw square (R := F)
     have value x a (xD : M.mem x D) (xa : Rd_entry_d x a G) : Rd_entry_d x a F := by
-      obtain ⟨b,bE,xb⟩ := rank.1.2.1 x xD
+      obtain_dep ⟨b,bE,xb⟩ := rank.1.2.1 x xD
       exact select x a xa ⟨b,ew b bE,xb⟩
     refine ⟨G,fn,fun x a xD xa => (rank.1.bound_l (value x a xD xa)).2,?_⟩
     intro x y a b xD yD xy xa yb
@@ -31,7 +31,7 @@ theorem il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have yb' := value y b yD yb
     exact rank.2 x xD y yD a (rank.1.bound_l xa').2 b (rank.1.bound_l yb').2 xy xa' yb'
   · rintro ⟨G,fn,inside,down⟩
-    obtain ⟨F,ff,sub⟩ := aw_prefix_l ext sep fn dw
+    obtain_dep ⟨F,ff,sub⟩ := aw_prefix_l ext sep fn dw
     have value x a : Rd_entry_d x a F → Rd_entry_d x a G :=
       fun ⟨p,c,h⟩ => ⟨p,c,sub p h⟩
     refine ⟨F,ff.retarget_l (fun x a h => inside x a (ff.bound_l h).1 (value x a h)),?_⟩

@@ -330,7 +330,7 @@ theorem successor_code_cut
 
 /-! ## 后继码域对象算术核 -/
 
-def successor_core
+noncomputable def successor_core
     {T : SetTheory}
     (C : FiniteCore T)
     (hSuccessor :

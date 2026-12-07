@@ -8,11 +8,11 @@ open Definitional.Project InnerModel Internal
 universe u v
 variable {M : Structure.{u}}
 
-def Kh_cover_closed_d (X ω D : M.Domain) : Prop :=
+noncomputable def Kh_cover_closed_d (X ω D : M.Domain) : Prop :=
   ∀ T, M.mem T X → ∀ h, M.mem h X → ∀ x, M.mem x X →
     Kc_cover_d ω T h x → M.mem T D ∧ M.mem h D
 
-def kh_cover_closed_m {n} (w D : Term n) : Formula 1 n :=
+noncomputable def kh_cover_closed_m {n} (w D : Term n) : Formula 1 n :=
   .forallE (.forallE (.forallE (.imp (kc_cover_m w.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
     (.conj (.mem (.bound 2) D.weaken.weaken.weaken) (.mem (.bound 1) D.weaken.weaken.weaken)))))
 
@@ -23,7 +23,7 @@ theorem kh_cover_closed_syntax_l {n} (w D : Term n) (hw : w.freeSupport = []) (h
   exact ⟨kc_cover_m_freeClosed _ _ _ _ (lift w hw) rfl rfl rfl,⟨rfl,lift D hD⟩,rfl,lift D hD⟩
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theorem kh_cover_closed_relative_l (ext : Extensional M) {X : M.Domain} (tr : M.TransitiveSet X)
     (ne : Nonempty {a : M.Domain // M.mem a X})
@@ -47,7 +47,7 @@ theorem kh_cover_closed_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr : 
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (w D : Term n) :
     Formula.satisfies ρ (kh_cover_closed_m w D) ↔ Kh_cover_closed_d X (w.eval ρ).val (D.eval ρ).val := by
   let ne : Nonempty {a : M.Domain // M.mem a X} := by
-    obtain ⟨a,ha⟩ := src.1.2.1
+    obtain_dep ⟨a,ha⟩ := src.1.2.1
     exact ⟨⟨a,ha⟩⟩
   let η : Env (rt_model_l X ne) n := ⟨ρ.bound,ρ.free⟩
   rw [← smem_formula_l I src ne _ η]
@@ -64,30 +64,30 @@ theorem kh_cover_members_l {ω χ D T h x : M.Domain} (hw : M.IsOmega ω) (lim :
   exact ⟨tD,kq_function_hmem_l Z hw lim wχ hD tD (ZF.h_ordinal_l I Z lim hD wχ) fn⟩
 
 /-- 目标自己的 HC 以目标实际包含的传递覆盖和计数图为准。 -/
-def Kh_counted_in_d (Y ω x : M.Domain) : Prop :=
+noncomputable def Kh_counted_in_d (Y ω x : M.Domain) : Prop :=
   ∃ T, M.mem T Y ∧ ∃ h, M.mem h Y ∧ Kc_cover_d ω T h x
 
 theorem Kh_counted_in_d.mem_l {Y ω x : M.Domain} (tr : M.TransitiveSet Y) (h : Kh_counted_in_d Y ω x) :
     M.mem x Y := by
-  obtain ⟨T,tY,_,_,cover⟩ := h
+  obtain_dep ⟨T,tY,_,_,cover⟩ := h
   exact tr T tY x cover.2.1
 
 theorem Kh_counted_in_d.transitive_l {Y ω x y : M.Domain}
     (h : Kh_counted_in_d Y ω x) (yx : M.mem y x) : Kh_counted_in_d Y ω y := by
-  obtain ⟨T,tY,f,fY,tr,xT,fn,inj⟩ := h
-  exact ⟨T,tY,f,fY,tr,tr x xT y yx,fn,inj⟩
+  obtain_dep ⟨T,tY,f,fY,tr,xT,fn,inj⟩ := h
+  exact_pack ⟨T,tY,f,fY,tr,tr x xT y yx,fn,inj⟩
 
 /-- 实际传递行之间的初等映射固定源行内部 HC 的对象。 -/
 theorem Kh_counted_in_d.fixed_l {ω X a R Y d S j x : M.Domain} (hw : M.IsOmega ω)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I a X R) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
     (wX : M.mem ω X) (hc : Kh_counted_in_d X ω x) : Rd_entry_d x x j := by
-  obtain ⟨T,tX,h,hX,cover⟩ := hc
+  obtain_dep ⟨T,tX,h,hX,cover⟩ := hc
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
   have inj : M.IsSetInjectionFromTo I h T ω := ⟨fn,fun a b i ai bi =>
     cover.2.2.2 a (fn.input_mem_of_pairMember ai) b (fn.input_mem_of_pairMember bi) i
       (fn.output_mem_of_pairMember ai) ai bi⟩
-  obtain ⟨_,fix,_⟩ := map.countable_fixed_l Z hw trX trY src dst wX tX cover.1 hX inj
+  obtain_dep ⟨_,fix,_⟩ := map.countable_fixed_l Z hw trX trY src dst wX tX cover.1 hX inj
   exact fix x cover.2.1
 
 /-- 计数证书位于实际载体内，故沿任意成员满包含双向保持。 -/
@@ -139,7 +139,7 @@ theorem kh_small_counted_l {ω X a R Y e U j D₀ D₁ x : M.Domain}
   · rintro ⟨T,tD,h,hD,c⟩
     exact ⟨T,trY D₁ dY T tD,h,trY D₁ dY h hD,c⟩
   · rintro ⟨T,tY,h,hY,c⟩
-    obtain ⟨tD,hD⟩ := target T tY h hY x (trY T tY x c.2.1) c
+    obtain_dep ⟨tD,hD⟩ := target T tY h hY x (trY T tY x c.2.1) c
     exact ⟨T,tD,h,hD,c⟩
 
 end YesMetaZFC.SetTheory.Pmax

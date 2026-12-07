@@ -7,11 +7,11 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Relative LargeCardinal Ideal Stationary Descriptive
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 该实际可数相对层既识别临界像，也统一界定全部较早行的序数高度。 -/
-def Cl_root_point_d (ω z c κ J S γ : M.Domain) : Prop :=
+noncomputable def Cl_root_point_d (ω z c κ J S γ : M.Domain) : Prop :=
   M.IsLimitOrdinal γ ∧
     (∃ Y, Ja_value_d S γ Y ∧ M.CardinalLessOrEqual I Y ω ∧
       (∀ a, M.mem a γ ↔ M.mem a Y ∧ M.IsOrdinal a) ∧
@@ -40,12 +40,12 @@ theorem cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
   let nK := ZF.modelsKP nZ
   have lim : M.IsLimitOrdinal γ := by
     refine ⟨oγ,?_,?_⟩
-    · obtain ⟨q,emp⟩ := KP.exists_empty nK
+    · obtain_dep ⟨q,emp⟩ := KP.exists_empty nK
       have oq : N.IsOrdinal q := Structure.IsOrdinal.of_no_members emp
       exact ⟨q.val,(cut q.val).mpr ⟨q.property,(rt_ordinal_iff_l tr ny kp q).mp oq⟩⟩
     · intro a ha
       let b : N.Domain := ⟨a,((cut a).mp ha).1⟩
-      obtain ⟨u,ou,succ⟩ := KP.ordinal_successor_l nK ((rt_ordinal_iff_l tr ny kp b).mpr (oγ.mem ha))
+      obtain_dep ⟨u,ou,succ⟩ := KP.ordinal_successor_l nK ((rt_ordinal_iff_l tr ny kp b).mpr (oγ.mem ha))
       exact ⟨u.val,(cut u.val).mpr ⟨u.property,(rt_ordinal_iff_l tr ny kp u).mp ou⟩,succ.predecessor_mem⟩
   have height a (oa : M.IsOrdinal a) : M.mem a Y ↔ M.mem a γ :=
     ⟨fun h => (cut a).mpr ⟨h,oa⟩,fun h => ((cut a).mp h).1⟩
@@ -69,12 +69,12 @@ theorem cl_root_critical_club_l {ω Ω z c X R κ J P m : M.Domain}
       M.IsSetBijectionFromTo I j Ω C ∧ M.IsNormalOrdinalSequence I j Ω ∧ Oc_club_d Ω C ∧
       ∀ γ, M.mem γ C → Cl_root_point_d CM ω z c κ J S γ := by
   let kp := ZF.modelsKP Z
-  obtain ⟨x,B,S,code,single,tc,smallS⟩ := cl_root_real_seed_l CM hw root.transitive root.model.1 size
-  obtain ⟨f,id⟩ := ZF.exists_identityBijection Z I ω
+  obtain_dep ⟨x,B,S,code,single,tc,smallS⟩ := cl_root_real_seed_l CM hw root.transitive root.model.1 size
+  obtain_dep ⟨f,id⟩ := ZF.exists_identityBijection Z I ω
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,id.1⟩⟩
   have reg := ZFC.hartogs_regular_l I CM hw inf hΩ
   have ωΩ := cl_omega_below_hartogs_l kp hw hΩ
-  obtain ⟨w,_,hw₀,wm,_⟩ := meas.2
+  obtain_dep ⟨w,_,hw₀,wm,_⟩ := meas.2
   have eq := Z.1.eq_of_same_members w ω (fun a => ⟨hw₀.2 ω hw.1 a,hw.2 w hw₀.1 a⟩)
   have ωm : M.mem ω m := eq ▸ wm
   have Ωm : M.MemberSubset Ω m := by
@@ -82,12 +82,12 @@ theorem cl_root_critical_club_l {ω Ω z c X R κ J P m : M.Domain}
     · exact fun a ha => (h a).mp ha
     · exact meas.1.1.transitive Ω h
     · exact (ZF.cardinal_not_le_member_l I Z (meas.regular_l I Z).isCardinal ωm ((hΩ.2 m meas.1.1).mp h)).elim
-  obtain ⟨Δ,_,C,j,_,_,long,sharp,_,_,jb,norm,club,_,_,_,_,_,_,_,_,_,_,_,levels⟩ :=
+  obtain_dep ⟨Δ,_,C,j,_,_,long,sharp,_,_,jb,norm,club,_,_,_,_,_,_,_,_,_,_,_,levels⟩ :=
     cl_real_collapse_l CM hw (wf.apply ω) (rc_read_binary_l Z code) single tc meas reg ωΩ Ωm
   have xS := tc.1 B tc.2.1 x ((single x).mpr rfl)
-  refine ⟨x,B,S,Δ,C,j,code,single,tc,long,sharp,jb,norm,club,?_⟩
+  refine_pack ⟨x,B,S,Δ,C,j,code,single,tc,long,sharp,jb,norm,club,?_⟩
   intro γ hγ
-  obtain ⟨Y,lev,cut,ny,native⟩ := levels γ hγ
+  obtain_dep ⟨Y,lev,cut,ny,native⟩ := levels γ hγ
   exact cl_root_point_l CM wf hw hΩ zero root iter code tc.1 xS smallS (club.1.1 γ hγ) lev cut native
 
 end YesMetaZFC.SetTheory.Pmax

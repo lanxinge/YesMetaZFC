@@ -11,7 +11,7 @@ open Logic FirstOrder Logic.Arithmetic.Z2
 open Automation.SyntaxNatCoding
 set_option autoImplicit false
 
-def coding_m : SymbolCoding signature_m where
+noncomputable def coding_m : SymbolCoding signature_m where
   sort := ⟨fun s => match s with | .num => 0 | .set => 1,
     by intro s t h; cases s <;> cases t <;> simp_all⟩
   function := Arithmetic.Completeness.function_coding_m

@@ -18,10 +18,10 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 固定到本次实际极限及其图的完整证书，供同步复制保留同一后继。 -/
-def Er_rank_cut_at_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable def Er_rank_cut_at_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (U₀ w ξ ℓ e β X' K' jN : (smdl_structure_l I (R := S₀) nx).Domain)
     (L J O Z A p T V r o C W j q' p₀ : M.Domain) : Prop :=
@@ -159,7 +159,7 @@ def Er_rank_cut_at_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
             (∀ v t, Rr_layer_d I ω X R v t → Sc_sequences_d I v X R → Sc_collapse_d I X R → out) ∧
             (Zc_model_d I ω c X R → out))
 
-def Er_rank_cut_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable def Er_rank_cut_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (U₀ w ξ ℓ e β X' K' jN : (smdl_structure_l I (R := S₀) nx).Domain) : Prop :=
   ∃ L J O Z A p T V r o C W j q' p₀,
@@ -178,7 +178,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 variable {ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain}
   {nx : ∃ x, M.mem x N}
@@ -197,22 +197,22 @@ theorem Er_rank_cut_at_d.alphabet_image_l
     (below : (smdl_structure_l I (R := S₀) nx).MemberSubset α ξ)
     (image : Rd_entry_d a.val b k) (next : Rd_entry_d b b' j) :
     ∀ E, Rd_entry_d E b' W ↔ ∃ x, Rd_entry_d x b S ∧ Rd_entry_d x E j := by
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,agreement,_,_,_,_,
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,agreement,_,_,_,_,
     U,_,_,_,_,l,H,D,u,common,_,_,P,rankP,keep,_⟩ := data
   have ha := (KP.v_compare_l hN rank rankP below).1 a member
   have hA := (keep a b b' ha image).mpr next
   intro E
   constructor
   · intro hE
-    obtain ⟨x,hxa,hxE⟩ := (common.pred a.val b' hA E).mp hE
+    obtain_dep ⟨x,hxa,hxE⟩ := (common.pred a.val b' hA E).mp hE
     have hx := ((common.carrier x).mp (common.injection.1.input_mem_of_pairMember hxE)).1
     have hxΓ := agreement.downward a.val x (agreement.injection.1.input_mem_of_pairMember image) hx hxa
-    obtain ⟨y,_,hxy⟩ := agreement.injection.1.2.2 x hxΓ
+    obtain_dep ⟨y,_,hxy⟩ := agreement.injection.1.2.2 x hxΓ
     have low := v_transitive_l (kp_pair_l hN) rankP a ha ⟨x,hx⟩ hxa
     exact ⟨y,(agreement.predecessors a.val b image y).mpr ⟨x,hxa,hxy⟩,
       (keep ⟨x,hx⟩ y E low hxy).mp hxE⟩
   · rintro ⟨y,hy,hyE⟩
-    obtain ⟨x,hxa,hxy⟩ := (agreement.predecessors a.val b image y).mp hy
+    obtain_dep ⟨x,hxa,hxy⟩ := (agreement.predecessors a.val b image y).mp hy
     have hx := agreement.domain x (agreement.injection.1.input_mem_of_pairMember hxy)
     have low := v_transitive_l (kp_pair_l hN) rankP a ha ⟨x,hx⟩ hxa
     exact (common.pred a.val b' hA E).mpr ⟨x,hxa,(keep ⟨x,hx⟩ y E low hxy).mpr hyE⟩
@@ -230,19 +230,19 @@ theorem Er_rank_cut_at_d.alphabet_l
       M.IsSetBijectionFromTo I t D E ∧ M.IsRestrictionOf I t j D ∧
       ∀ n f, Fn0_d n D f → ∃ f', Fn0_d n E f' ∧ Smap_assign_d I n j f f' := by
   have full := data.alphabet_image_l hZF α B a rank member below image next
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,embed,_⟩ := data
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,embed,_⟩ := data
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => S),fun _ => Y⟩ Y
-  obtain ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b' (fun _ => W),fun _ => C⟩ C
+  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => S),fun _ => Y⟩ Y
+  obtain_dep ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b' (fun _ => W),fun _ => C⟩ C
   have domain x : M.mem x D ↔ M.mem x Y ∧ Rd_entry_d x b S :=
     (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have range x : M.mem x E ↔ M.mem x C ∧ Rd_entry_d x b' W :=
     (es x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain ⟨t,rest⟩ := ZF.exists_restriction hZF I j D
+  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I j D
   have fn := fn0_of_function_l (ZF.modelsKP hZF)
     (rest.isSetFunctionFromTo embed.1.1 (fun x hx => ((domain x).mp hx).1))
   have bound x y (hxy : Rd_entry_d x y t) : M.mem y E := by
-    obtain ⟨hx,hxy⟩ := (rest.2 x y).mp hxy
+    obtain_dep ⟨hx,hxy⟩ := (rest.2 x y).mp hxy
     exact (range y).mpr ⟨embed.1.1.output_mem_of_pairMember hxy,
       (full y).mpr ⟨x,((domain x).mp hx).2,hxy⟩⟩
   have ft := fn0_function_l (ZF.modelsKP hZF) (fn.retarget_l bound)
@@ -250,12 +250,12 @@ theorem Er_rank_cut_at_d.alphabet_l
     refine ⟨⟨ft,fun x y z hx hy => embed.1.2 x y z
       ((rest.2 x z).mp hx).2 ((rest.2 y z).mp hy).2⟩,?_⟩
     intro y hy
-    obtain ⟨x,hx,hxy⟩ := (full y).mp ((range y).mp hy).2
+    obtain_dep ⟨x,hx,hxy⟩ := (full y).mp ((range y).mp hy).2
     have hxD := (domain x).mpr ⟨embed.1.1.input_mem_of_pairMember hxy,hx⟩
     exact ⟨x,hxD,(rest.2 x y).mpr ⟨hxD,hxy⟩⟩
-  refine ⟨D,E,t,domain,range,bij,rest,?_⟩
+  refine_pack ⟨D,E,t,domain,range,bij,rest,?_⟩
   intro n f ff
-  obtain ⟨f',fg,graph⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) ff) ft
+  obtain_dep ⟨f',fg,graph⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) ff) ft
   refine ⟨f',fn0_of_function_l (ZF.modelsKP hZF) fg,?_⟩
   intro i hi x y hix hxy
   exact (graph i y).mpr ⟨hi,x,hix,(rest.2 x y).mpr ⟨(ff.bound_l hix).2,hxy⟩⟩
@@ -276,17 +276,17 @@ theorem Er_rank_cut_at_d.alphabet_codes_l
       ∀ n f F, Fn0_d n D f → Rr_finite_d I ω D Y S z₀ f F →
         ∃ f' F', Fn0_d n E f' ∧ Smap_assign_d I n j f f' ∧ Rd_entry_d F F' j ∧
           Rr_finite_d I ω E C W z₁ f' F' := by
-  obtain ⟨D,E,t,domain,range,bij,rest,lift⟩ :=
+  obtain_dep ⟨D,E,t,domain,range,bij,rest,lift⟩ :=
     data.alphabet_l hZF α B a rank member below image next
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,target,_,_,_,embed,_,_,_,_,_,_,_,tail⟩ := data
-  obtain ⟨U,_,_,_,_,l,H,D₀,u,_,_,_,P,_,_,κ₀,bκ,κ',_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
-  obtain ⟨w₀,w₁,z₀,z₁,_,_,_,source,numbers,_⟩ := tail
-  refine ⟨D,E,t,w₀,w₁,z₀,z₁,domain,range,bij,rest,source,numbers,?_⟩
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,target,_,_,_,embed,_,_,_,_,_,_,_,tail⟩ := data
+  obtain_dep ⟨U,_,_,_,_,l,H,D₀,u,_,_,_,P,_,_,κ₀,bκ,κ',_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
+  obtain_dep ⟨w₀,w₁,z₀,z₁,_,_,_,source,numbers,_⟩ := tail
+  refine_pack ⟨D,E,t,w₀,w₁,z₀,z₁,domain,range,bij,rest,source,numbers,?_⟩
   intro n f F fn code
-  obtain ⟨f',fn',assign⟩ := lift n f fn
+  obtain_dep ⟨f',fn',assign⟩ := lift n f fn
   have memberF := code.elim fun _ h => h.elim fun _ h => h.2.2.2.1.mem_l I
-  obtain ⟨F',_,iF⟩ := embed.1.1.2.2 F memberF
-  exact ⟨f',F',fn',assign,iF,code.image_l hZF hw parent target embed ext source numbers fn fn' assign iF⟩
+  obtain_dep ⟨F',_,iF⟩ := embed.1.1.2.2 F memberF
+  exact_pack ⟨f',F',fn',assign,iF,code.image_l hZF hw parent target embed ext source numbers fn fn' assign iF⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

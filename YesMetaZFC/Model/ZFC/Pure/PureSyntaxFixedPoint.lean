@@ -15,8 +15,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=
@@ -75,29 +75,29 @@ theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (depth length c
   apply (body_correct hℳ _ _).trans
   constructor
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
-    obtain ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ
+    obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ
       (first := kind) (second := other) (d := depth) (l := length) (c := code)
       (d' := d) (l' := l) (c' := c) hEqual
     exact hCondition
   · intro hCondition
-    exact ⟨kind,depth,length,code,rfl,hCondition⟩
+    exact_pack ⟨kind,depth,length,code,rfl,hCondition⟩
 
-def query2Source (kind : Kind) : Formula S [] [s,s,s] :=
+noncomputable def query2Source (kind : Kind) : Formula S [] [s,s,s] :=
     (membership_formula (tupleTerm kind (.fvar (.there .here)) ∅ₘ (.fvar (.there (.there .here)))) (.fvar .here))
 
-def query3Source : Formula S [] [s,s,s,s] :=
+noncomputable def query3Source : Formula S [] [s,s,s,s] :=
     (membership_formula (tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))) (.fvar .here))
 
-def query2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def query2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
   openFormula PureRoundTwoStage.interpretation (query2Source kind)
-def query3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
+noncomputable def query3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
   openFormula PureRoundTwoStage.interpretation query3Source
 
-def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
+noncomputable def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
     (applyTemplate (query2 kind) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) .nil))))
-def graph3 : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def graph3 : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
     (applyTemplate query3 (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) .nil)))))

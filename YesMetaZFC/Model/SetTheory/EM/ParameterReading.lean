@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 规范参数：序数在前，基集参数居中，默认点在最后。 -/
-def Pr_values_l {n m : Nat} (a : Fin n → M.Domain) (b : Fin m → M.Domain) (u : M.Domain) :
+noncomputable def Pr_values_l {n m : Nat} (a : Fin n → M.Domain) (b : Fin m → M.Domain) (u : M.Domain) :
     Fin (n + m + 1) → M.Domain := Fin.lastCases u (Fin.addCases a b)
 
 /-- 内部序数加法在标准有限数码上与宿主自然数加法一致。 -/
@@ -26,9 +26,9 @@ theorem pr_num_add_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
     have eq := (ZF.ordinalAddition_zero_iff hZF I hP).mp h
     exact eq.symm ▸ hN
   | succ m ih =>
-    obtain ⟨P', hP', succ⟩ := hP
+    obtain_dep ⟨P', hP', succ⟩ := hP
     have ho := hω.members_areOrdinals (ZF.modelsKP hZF) P' (num_mem_l hZF.1 hω hP')
-    obtain ⟨K', add, step⟩ := (ZF.ordinalAddition_successor_iff hZF I ho succ).mp h
+    obtain_dep ⟨K', add, step⟩ := (ZF.ordinalAddition_successor_iff hZF I ho succ).mp h
     exact ⟨K', ih hP' add, step⟩
 
 /-- 真实拼接与补全一次给出全部规范坐标条目，并同时读取所有内部公式码。 -/
@@ -47,8 +47,8 @@ theorem wt_parameters_env_l (hZF : M.Models ZF) {ω c X B u N p s : M.Domain}
   have fs := hs.function_l I hKP hN ha
   have fp := hp.function_l I hKP hP hb
   have fpX := hp.function_l I hKP hP (fun i => hBX (b i) (hb i))
-  obtain ⟨K, q, hk, add, fq, head, tail⟩ := ZF.fseq_join_l I hZF hω hn hm fs fpX
-  obtain ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF fq hu
+  obtain_dep ⟨K, q, hk, add, fq, head, tail⟩ := ZF.fseq_join_l I hZF hω hn hm fs fpX
+  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF fq hu
   have hK := pr_num_add_l I hZF hω hN hP add
   have lift k x (edge : M.PairMember I k x q) : M.PairMember I k x f :=
     (fill.2 k x).mpr ⟨hω.transitive hKP K hk k (fq.input_mem_of_pairMember edge),
@@ -67,12 +67,12 @@ theorem wt_parameters_env_l (hZF : M.Models ZF) {ω c X B u N p s : M.Domain}
         lift k (a j) ((head.2 k (a j)).mp ((hs.entries k (a j)).mpr ⟨j, code, rfl⟩)).2
     · intro k code
       obtain ⟨j', hj⟩ := num_exists_l hKP j.val
-      obtain ⟨_, l, hl, edge⟩ := (tail.2 j' (b j)).mp ((hp.entries j' (b j)).mpr ⟨j, hj, rfl⟩)
+      obtain_dep ⟨_, l, hl, edge⟩ := (tail.2 j' (b j)).mp ((hp.entries j' (b j)).mpr ⟨j, hj, rfl⟩)
       have eq := num_unique_l hZF.1 (pr_num_add_l I hZF hω hN hj hl) code
       simpa only [Pr_values_l, Fin.lastCases_castSucc, Fin.addCases_right] using eq ▸ lift l (b j) edge
 
 /-- 指定参数直接组成原关系结构上的有限赋值，列外也固定为默认点。 -/
-def pr_env_l {X R : M.Domain} (hX : ∃ x, M.mem x X) {n m : Nat}
+noncomputable def pr_env_l {X R : M.Domain} (hX : ∃ x, M.mem x X) {n m : Nat}
     (a : Fin n → M.Domain) (b : Fin m → M.Domain) (u : M.Domain)
     (ha : ∀ i, M.mem (a i) X) (hb : ∀ i, M.mem (b i) X) (hu : M.mem u X) :
     Env (smdl_structure_l I (R := R) hX) (n + m + 1) where
@@ -96,7 +96,7 @@ theorem pr_compile_read_l (hZF : M.Models ZF) {ω c X R B u N p s q l F k : M.Do
     (hBX : M.MemberSubset B X) (hu : M.mem u X) :
     Mc_truth_d I ω c X B u N q p s ↔ Definitional.Semantics.satisfies Semantics.interpretation
       (pr_env_l I (R := R) hM.2.1 a b u ha (fun i => hBX (b i) (hb i)) hu) φ := by
-  obtain ⟨f, ff, truth, entries⟩ := wt_parameters_env_l I hZF hω a b hN hs hp ha hb hBX hu
+  obtain_dep ⟨f, ff, truth, entries⟩ := wt_parameters_env_l I hZF hω a b hN hs hp ha hb hBX hu
   obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
   exact (truth q).trans ((satisfies_decode_l I hZF.1 hM hq hE).trans
     (compile X R hM.2.1 E hE f ((hE f).mpr ff)
@@ -114,8 +114,8 @@ theorem pr_source_compile_l (hZF : M.Models ZF) {ω c X R B u : M.Domain}
         ∀ (ha : ∀ i, M.mem (a i) X) (hb : ∀ i, M.mem (b i) B),
           Mc_truth_d I ω c X B u N q p s ↔ Definitional.Semantics.satisfies Semantics.interpretation
             (pr_env_l I (R := R) hM.2.1 a b u ha (fun i => hBX (b i) (hb i)) hu) φ := by
-  obtain ⟨q, l, F, k, v, hq, hv, compile⟩ := source_compile_l I hZF hω φ hφ
-  exact ⟨q, l, F, k, hq, fun a b N p s hN hs hp ha hb =>
+  obtain_dep ⟨q, l, F, k, v, hq, hv, compile⟩ := source_compile_l I hZF hω φ hφ
+  exact_pack ⟨q, l, F, k, hq, fun a b N p s hN hs hp ha hb =>
     pr_compile_read_l I hZF hω hM φ v hq hv compile a b hN hs hp ha hb hBX hu⟩
 
 end YesMetaZFC.SetTheory.Internal

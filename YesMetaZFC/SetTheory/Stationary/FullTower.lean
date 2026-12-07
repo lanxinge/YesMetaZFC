@@ -31,46 +31,46 @@ theorem ft_le_read_l (hE : Extensional M) {a b X Y}
     (ha : M.IsUnionOf X a) (hb : M.IsUnionOf Y b) (h : Ft_le_d (M := M) a b) :
     M.MemberSubset Y X ∧
       ∀ z, M.mem z a → ∃ t, M.mem t b ∧ ∀ x, M.mem x t ↔ M.mem x z ∧ M.mem x Y := by
-  obtain ⟨X', Y', hX, hY, sub, trace⟩ := h
+  obtain_dep ⟨X', Y', hX, hY, sub, trace⟩ := h
   cases hX.eq hE ha
   cases hY.eq hE hb
   exact ⟨sub, trace⟩
 
 theorem ft_le_refl_l {a X} (h : M.IsUnionOf X a) : Ft_le_d (M := M) a a := by
-  refine ⟨X, X, h, h, fun _ hx => hx, fun z hz => ⟨z, hz, ?_⟩⟩
+  refine_pack ⟨X, X, h, h, fun _ hx => hx, fun z hz => ⟨z, hz, ?_⟩⟩
   exact fun x => ⟨fun hx => ⟨hx, (h x).mpr ⟨z, hz, hx⟩⟩, And.left⟩
 
 theorem ft_le_trans_l (hE : Extensional M) {a b c}
     (hab : Ft_le_d (M := M) a b) (hbc : Ft_le_d (M := M) b c) : Ft_le_d (M := M) a c := by
-  obtain ⟨X, Y, ha, hb, subXY, ab⟩ := hab
-  obtain ⟨Y', Z, hb', hc, subYZ, bc⟩ := hbc
+  obtain_dep ⟨X, Y, ha, hb, subXY, ab⟩ := hab
+  obtain_dep ⟨Y', Z, hb', hc, subYZ, bc⟩ := hbc
   cases hb'.eq hE hb
-  refine ⟨X, Z, ha, hc, fun x hx => subXY x (subYZ x hx), ?_⟩
+  refine_pack ⟨X, Z, ha, hc, fun x hx => subXY x (subYZ x hx), ?_⟩
   intro z hz
-  obtain ⟨t, ht, zt⟩ := ab z hz
-  obtain ⟨v, hv, tv⟩ := bc t ht
+  obtain_dep ⟨t, ht, zt⟩ := ab z hz
+  obtain_dep ⟨v, hv, tv⟩ := bc t ht
   refine ⟨v, hv, fun x => ?_⟩
   exact (tv x).trans ⟨fun h => ⟨((zt x).mp h.1).1, h.2⟩,
     fun h => ⟨(zt x).mpr ⟨h.1, subYZ x h.2⟩, h.2⟩⟩
 
 theorem ft_le_antisymm_l (hE : Extensional M) {a b}
     (hab : Ft_le_d (M := M) a b) (hba : Ft_le_d (M := M) b a) : a = b := by
-  obtain ⟨X, Y, ha, hb, sub, ab⟩ := hab
-  obtain ⟨back, ba⟩ := ft_le_read_l hE hb ha hba
+  obtain_dep ⟨X, Y, ha, hb, sub, ab⟩ := hab
+  obtain_dep ⟨back, ba⟩ := ft_le_read_l hE hb ha hba
   have eqXY : X = Y := hE.eq_of_same_members X Y (fun x => ⟨back x, sub x⟩)
   subst Y
   have subset {a b X} (h : M.IsUnionOf X a)
       (tr : ∀ z, M.mem z a → ∃ t, M.mem t b ∧ ∀ x, M.mem x t ↔ M.mem x z ∧ M.mem x X) :
       M.MemberSubset a b := by
     intro z hz
-    obtain ⟨t, ht, eqn⟩ := tr z hz
+    obtain_dep ⟨t, ht, eqn⟩ := tr z hz
     have eqtz : t = z := hE.eq_of_same_members t z (fun x =>
       (eqn x).trans ⟨And.left, fun hx => ⟨hx, (h x).mpr ⟨z, hz, hx⟩⟩⟩)
     exact eqtz ▸ ht
   exact hE.eq_of_same_members a b (fun z => ⟨subset ha ab z, subset hb ba z⟩)
 
 /-- 载体保留精确条件定义，不先假设一个平稳塔偏序存在。 -/
-def Ft_carrier_d (ω V P : M.Domain) : Prop := ∀ a, M.mem a P ↔ Ft_cond_d I ω V a
+noncomputable def Ft_carrier_d (ω V P : M.Domain) : Prop := ∀ a, M.mem a P ↔ Ft_cond_d I ω V a
 
 /-- 全塔与可数塔共同使用的本地平稳加强性质。 -/
 structure Ft_refines_d (ω V P : M.Domain) : Prop where
@@ -84,7 +84,7 @@ theorem ft_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) :
     ∃ P, Ft_carrier_d I ω V P := by
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push V
   let φ : UnarySchema 2 := { code := closedₛ ft_cond_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  obtain ⟨P, hP⟩ := ZF.separation_exists_d hZF φ ρ V
+  obtain_dep ⟨P, hP⟩ := ZF.separation_exists_d hZF φ ρ V
   refine ⟨P, fun a => ?_⟩
   have sat : φ.denote ρ a ↔ Ft_cond_d I ω V a := readₛ ft_cond_sat_l I hZF.1 _ _ _ _
   exact (hP a).trans ((and_congr_right fun _ => sat).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩)
@@ -96,7 +96,7 @@ theorem ft_order_l (hZF : M.Models ZF) {ω V P R}
     (read : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) :
     Cond_order_d M P R P := {
   refl := fun a ha => by
-    obtain ⟨_, X, _, hu, _⟩ := (hP a).mp ha
+    obtain_dep ⟨_, X, _, hu, _⟩ := (hP a).mp ha
     exact (read a a).mpr ⟨ha, ha, ft_le_refl_l hu⟩
   trans := fun a b c ha _ hc hab hbc => (read a c).mpr
     ⟨ha, hc, ft_le_trans_l hZF.1 ((read a b).mp hab).2.2 ((read b c).mp hbc).2.2⟩
@@ -111,7 +111,7 @@ theorem ft_order_exists_l (hZF : M.Models ZF) {ω V P}
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let φ : BinarySchema 0 := { code := closedₛ ft_le_m (.bound 1) .newest }
-  obtain ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨Fin.elim0, fun _ => P⟩ P
+  obtain_dep ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨Fin.elim0, fun _ => P⟩ P
   have eqn a b : Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b :=
     (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ft_le_sat_l _ _ _)
   exact ⟨R, eqn, ft_order_l hZF hP eqn, rel⟩
@@ -121,8 +121,8 @@ theorem ft_exists_l (hZF : M.Models ZF) (ω V : M.Domain) : ∃ P R,
     Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P ∧
     (∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by
-  obtain ⟨P, hP⟩ := ft_carrier_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF ω V
-  obtain ⟨R, read, order, rel⟩ := ft_order_exists_l hZF hP
-  exact ⟨P, R, hP, read, order, rel⟩
+  obtain_dep ⟨P, hP⟩ := ft_carrier_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF ω V
+  obtain_dep ⟨R, read, order, rel⟩ := ft_order_exists_l hZF hP
+  exact_pack ⟨P, R, hP, read, order, rel⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -11,10 +11,10 @@ set_option autoImplicit false
 universe u v w
 variable {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
 
-def insert_m (φ : OpenFormula σ (s :: s :: Δ)) : OpenFormula σ (s :: s :: s :: Δ) :=
+noncomputable def insert_m (φ : OpenFormula σ (s :: s :: Δ)) : OpenFormula σ (s :: s :: s :: Δ) :=
   φ.renameFree (VariableRenaming.lift (VariableRenaming.lift (VariableRenaming.weaken s)))
 
-def bound_m (φ : OpenFormula σ (s :: s :: Δ))
+noncomputable def bound_m (φ : OpenFormula σ (s :: s :: Δ))
     (L : ∀ {Θ : SortContext σ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ) :
     OpenFormula σ (s :: Δ) :=
   let ψ : OpenFormula σ (s :: s :: s :: s :: Δ) :=
@@ -23,11 +23,11 @@ def bound_m (φ : OpenFormula σ (s :: s :: Δ))
   ((ψ.forallFreeTop s).forallFreeTop s).existsFreeTop s
 
 /-- 首个自由变量上存在唯一见证，其他参数不动。 -/
-def function_m (φ : OpenFormula σ (s :: Δ)) : OpenFormula σ Δ :=
+noncomputable def function_m (φ : OpenFormula σ (s :: Δ)) : OpenFormula σ Δ :=
   (Formula.conj φ ((Formula.imp (φ.renameFree (VariableRenaming.lift (VariableRenaming.weaken s)))
     (.equal (.fvar .here) (.fvar (.there .here)))).forallFreeTop s)).existsFreeTop s
 
-def segment_m (φ : OpenFormula σ (s :: s :: Δ))
+noncomputable def segment_m (φ : OpenFormula σ (s :: s :: Δ))
     (L : ∀ {Θ : SortContext σ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ) :
     OpenFormula σ (s :: Δ) :=
   (Formula.imp (L (.fvar .here) (.fvar (.there .here))) (function_m (insert_m φ))).forallFreeTop s

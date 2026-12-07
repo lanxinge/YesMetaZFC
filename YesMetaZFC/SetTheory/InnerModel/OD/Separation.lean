@@ -6,7 +6,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def oa_sep_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
+noncomputable def oa_sep_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
   code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 2))
     (pred_m φ (fun i => .bound ⟨i.val+3, by omega⟩) .newest))) }
 

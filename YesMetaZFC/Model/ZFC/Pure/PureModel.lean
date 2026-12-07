@@ -14,11 +14,11 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 universe x
 
-abbrev setSort := _root_.YesMetaZFC.SetTheory.SetSort.set
-abbrev theory : Theory ℒ := fo_theory _root_.YesMetaZFC.SetTheory.ZFC
-abbrev Carrier (M : Structure.{0, 0, 0, x} ℒ) := M.Carrier setSort
+noncomputable abbrev setSort := _root_.YesMetaZFC.SetTheory.SetSort.set
+noncomputable abbrev theory : Theory ℒ := fo_theory _root_.YesMetaZFC.SetTheory.ZFC
+noncomputable abbrev Carrier (M : Structure.{0, 0, 0, x} ℒ) := M.Carrier setSort
 
-def membership (M : Structure.{0, 0, 0, x} ℒ) (left right : Carrier M) : Prop :=
+noncomputable def membership (M : Structure.{0, 0, 0, x} ℒ) (left right : Carrier M) : Prop :=
   M.relInterp _root_.YesMetaZFC.SetTheory.RelationSymbol.membership (.cons left (.cons right .nil))
 
 variable {M : Structure.{0, 0, 0, x} ℒ}

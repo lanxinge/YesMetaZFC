@@ -62,12 +62,12 @@ theorem image_dense_set_kp_l (kp : M.Models KP) {B R z D p : M.Domain} :
     and_congr (image_member_l j inj full) (and_congr (not_congr inj.eq_iff) (entry a b R).symm)
   constructor
   · intro dense q hq
-    obtain ⟨r,hr,hD⟩ := dense (j q) ((below q p).mpr hq)
+    obtain_dep ⟨r,hr,hD⟩ := dense (j q) ((below q p).mpr hq)
     obtain ⟨s,_,rfl⟩ := (full B r).mp hr.1
     exact ⟨s,(below s q).mp hr,(image_member_l j inj full).mp hD⟩
   · intro dense q hq
     obtain ⟨a,_,rfl⟩ := (full B q).mp hq.1
-    obtain ⟨r,hr,hD⟩ := dense a ((below a p).mp hq)
+    obtain_dep ⟨r,hr,hD⟩ := dense a ((below a p).mp hq)
     exact ⟨j r,(below r a).mpr hr,(image_member_l j inj full).mpr hD⟩
 
 theorem image_dense_set_l {B R z D p : M.Domain} :
@@ -84,7 +84,7 @@ theorem image_gset_l {B R z 𝒟 : M.Domain} {H : N.Domain} {G : M.Domain → Pr
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     exact ⟨(image_member_l j inj full).mpr (generic.proper p hp).1,
       fun eq => (generic.proper p hp).2 (inj eq)⟩
-  · obtain ⟨p,hp⟩ := generic.inhabited
+  · obtain_dep ⟨p,hp⟩ := generic.inhabited
     exact ⟨j p,(values (j p)).mpr ⟨p,hp,rfl⟩⟩
   · intro x y hx hy xy
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
@@ -93,12 +93,12 @@ theorem image_gset_l {B R z 𝒟 : M.Domain} {H : N.Domain} {G : M.Domain → Pr
   · intro x y hx hy
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     obtain ⟨q,hq,rfl⟩ := (values y).mp hy
-    obtain ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
+    obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
     exact ⟨j r,(values (j r)).mpr ⟨r,hr,rfl⟩,(entry r p R).mp rp,(entry r q R).mp rq⟩
   · intro x hx D hD dense
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     obtain ⟨E,_,rfl⟩ := (full 𝒟 D).mp hD
-    obtain ⟨q,hq,hE⟩ := generic.meets p hp E ((image_dense_set_l hZF hN j inj full).mp dense)
+    obtain_dep ⟨q,hq,hE⟩ := generic.meets p hp E ((image_dense_set_l hZF hN j inj full).mp dense)
     exact ⟨j q,(values (j q)).mpr ⟨q,hq,rfl⟩,(image_member_l j inj full).mpr hE⟩
 
 omit hZF in
@@ -112,7 +112,7 @@ theorem image_global_dense_kp_l (kp : M.Models KP) {B R z D : M.Domain} (dense :
     exact ⟨(image_member_l j inj full).mpr (dense.1 p hp).1,fun eq => (dense.1 p hp).2 (inj eq)⟩
   · intro q hq nz
     obtain ⟨p,hp,rfl⟩ := (full B q).mp hq
-    obtain ⟨r,rp,rD⟩ := dense.2 p hp (fun eq => nz (congrArg j eq))
+    obtain_dep ⟨r,rp,rD⟩ := dense.2 p hp (fun eq => nz (congrArg j eq))
     exact ⟨j r,⟨(image_member_l j inj full).mpr rp.1,fun eq => rp.2.1 (inj eq),(entry r p R).mp rp.2.2⟩,
       (image_member_l j inj full).mpr rD⟩
 
@@ -126,21 +126,21 @@ theorem Gset_d.ground_l {B R z 𝒟 : M.Domain} {H : N.Domain}
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
   refine ⟨fun p hp => ⟨(image_member_l j inj full).mp (h.proper (j p) hp).1,
     fun eq => (h.proper (j p) hp).2 (congrArg j eq)⟩,?_,?_,?_,?_⟩
-  · obtain ⟨x,hx⟩ := h.inhabited
+  · obtain_dep ⟨x,hx⟩ := h.inhabited
     obtain ⟨p,_,rfl⟩ := (full B x).mp (h.proper x hx).1
     exact ⟨p,hx⟩
   · intro p q hp hq pq
     exact h.upward (j p) (j q) hp ((image_member_l j inj full).mpr hq) ((entry p q R).mp pq)
   · intro p q hp hq
-    obtain ⟨r,hr,rp,rq⟩ := h.directed (j p) (j q) hp hq
+    obtain_dep ⟨r,hr,rp,rq⟩ := h.directed (j p) (j q) hp hq
     obtain ⟨s,_,rfl⟩ := (full B r).mp (h.proper r hr).1
     exact ⟨s,hr,(entry s p R).mpr rp,(entry s q R).mpr rq⟩
   · intro p hp D dense
-    obtain ⟨E,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) B D
+    obtain_dep ⟨E,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) B D
     have hE := (power E).mpr (fun q hq => ((inter q).mp hq).1)
     have denseE : Dense_d M B R z (fun q => M.mem q E) p := fun q hq =>
       (dense q hq).imp fun r hr => ⟨hr.1,(inter r).mpr ⟨hr.1.1,hr.2⟩⟩
-    obtain ⟨q,hq,qe⟩ := h.meets (j p) hp (j E) ((image_member_l j inj full).mpr hE)
+    obtain_dep ⟨q,hq,qe⟩ := h.meets (j p) hp (j E) ((image_member_l j inj full).mpr hE)
       ((image_dense_set_l hZF hN j inj full).mpr denseE)
     obtain ⟨r,_,rfl⟩ := (full B q).mp (h.proper q hq).1
     exact ⟨r,hq,((inter r).mp ((image_member_l j inj full).mp qe)).2⟩
@@ -158,23 +158,23 @@ theorem Gset_d.ground_global_kp_l (kp : M.Models KP) {B R z : M.Domain} {𝒟 H 
       fun eq => (h.proper (j p) hp).2 (congrArg j eq)⟩
   have directed p q (hp : N.mem (j p) H) (hq : N.mem (j q) H) :
       ∃ r, N.mem (j r) H ∧ Entry_d M r p R ∧ Entry_d M r q R := by
-    obtain ⟨r,hr,rp,rq⟩ := h.directed (j p) (j q) hp hq
+    obtain_dep ⟨r,hr,rp,rq⟩ := h.directed (j p) (j q) hp hq
     obtain ⟨s,_,rfl⟩ := (full B r).mp (h.proper r hr).1
     exact ⟨s,hr,(entry s p R).mpr rp,(entry s q R).mpr rq⟩
   refine ⟨proper,?_,?_,directed,?_⟩
-  · obtain ⟨p,hp⟩ := h.inhabited
+  · obtain_dep ⟨p,hp⟩ := h.inhabited
     obtain ⟨q,_,rfl⟩ := (full B p).mp (h.proper p hp).1
     exact ⟨q,hp⟩
   · intro p q hp hq pq
     exact h.upward (j p) (j q) hp ((image_member_l j inj full).mpr hq) ((entry p q R).mp pq)
   · intro p hp D dense
-    obtain ⟨E,global,members⟩ := dense_globalize_kp_l kp O (proper p hp).1 dense
-    obtain ⟨q,hq,qE⟩ := h.meets (j p) hp (j E) (cover E global)
+    obtain_dep ⟨E,global,members⟩ := dense_globalize_kp_l kp O (proper p hp).1 dense
+    obtain_dep ⟨q,hq,qE⟩ := h.meets (j p) hp (j E) (cover E global)
       ((image_dense_set_kp_l hN j inj full kp).mpr (fun r hr => global.2 r hr.1 hr.2.1))
     obtain ⟨r,_,rfl⟩ := (full B q).mp (h.proper q hq).1
     have accepted := ((members r).mp ((image_member_l j inj full).mp qE)).2.2
     refine ⟨r,hq,accepted.elim (fun no => ?_) And.right⟩
-    obtain ⟨s,hs,sr,sp⟩ := directed r p hq hp
+    obtain_dep ⟨s,hs,sr,sp⟩ := directed r p hq hp
     exact (no ⟨s,⟨(proper s hs).1,(proper s hs).2,sr⟩,sp⟩).elim
 
 theorem Gset_d.ground_global_l {B R z 𝒟 : M.Domain} {H : N.Domain}

@@ -31,17 +31,17 @@ end
 
 section Battle
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_battle_l {ω A Y F T Z G S : M.Domain} (hw : M.IsOmega ω)
     (cover : Td_cover_d I ω A Y F T Z G S)
     (left : Tp_win_d hZF false true ω A Y F T) (right : Tp_win_d hZF true false ω A Z G S) : False := by
-  obtain ⟨H, J, B, W, τ, hist, runs, turns, payoff, win⟩ := left
-  obtain ⟨H', J', B', W', σ, hist', runs', turns', payoff', win'⟩ := right
+  obtain_dep ⟨H, J, B, W, τ, hist, runs, turns, payoff, win⟩ := left
+  obtain_dep ⟨H', J', B', W', σ, hist', runs', turns', payoff', win'⟩ := right
   have eqH : H' = H := hZF.1.eq_of_same_members H' H fun s => (hist' s).trans (hist s).symm
   have eqJ : J' = J := hZF.1.eq_of_same_members J' J fun n => (turns' n).trans (turns n).symm
   subst H' J'
-  obtain ⟨x, fx, follows, follows'⟩ := cg_battle_l hZF hw hist win'.1 win.1
+  obtain_dep ⟨x, fx, follows, follows'⟩ := cg_battle_l hZF hw hist win'.1 win.1
   have noT : ¬ Tp_projection_d I ω A Y F T x :=
     fun p => win.2 x ((runs x).mpr fx) follows' ((payoff x).mpr ⟨(runs x).mpr fx, p⟩)
   have noS := ((payoff' x).mp (win'.2 x ((runs' x).mpr fx) follows)).2
@@ -49,8 +49,8 @@ theorem td_battle_l {ω A Y F T Z G S : M.Domain} (hw : M.IsOmega ω)
 
 end Battle
 variable (hZFC : M.Models ZFC)
-local notation "hM" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "hM" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 theorem td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q : M.Domain}
     (hw : M.IsOmega ω) (hd : Woodin_d I δ) (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A)
@@ -84,10 +84,10 @@ theorem td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q : M.Domain}
     have identify (f : M.Domain → N.Domain)
         (values : ∀ a t, Check_d M p a t → Qval_d M C Q C U t (f a)) : f = e := by
       funext a
-      obtain ⟨t, ht, _⟩ := zf_check_l M hM (generic.proper p hp).1 a
+      obtain_dep ⟨t, ht, _⟩ := zf_check_l M hM (generic.proper p hp).1 a
       exact qval_unique_l (values a t ht) (hv a t ht)
-    obtain ⟨f, _, _, fv, left⟩ := win C Q collapse order O U generic p hp
-    obtain ⟨g, _, _, gv, right⟩ := win' C Q collapse order O U generic p hp
+    obtain_dep ⟨f, _, _, fv, left⟩ := win C Q collapse order O U generic p hp
+    obtain_dep ⟨g, _, _, gv, right⟩ := win' C Q collapse order O U generic p hp
     have ef := identify f fv
     have eg := identify g gv
     subst f g
@@ -105,8 +105,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R) (trans : M.TransitiveSet X)
   (ω : (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (R := R) source.1.2.1).Domain)
@@ -149,14 +149,14 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   have nf := smem_full_l I source trans
   -- 原内部 ω 由其规范像的唯一性识别，不增加源自然数标准性的假设。
   have hwN : (N).IsOmega ω := by
-    obtain ⟨w,hwn⟩ := ZF.exists_omega native
+    obtain_dep ⟨w,hwn⟩ := ZF.exists_omega native
     have moved : M.IsOmega w.val := image_omega_l (hEN := hZF.1) Subtype.val ni nf native
       (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hwn
       (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D w.val)
     have eq : w = ω := ni (hZF.1.eq_of_same_members w.val ω.val
       (fun z => ⟨moved.2 ω.val hw.1 z,hw.2 w.val moved.1 z⟩))
     exact eq ▸ hwn
-  obtain ⟨G,g,ι,ii,ifull,over,j,ground,capture⟩ := Smem_d.countable_absorb_names_l hZFC source trans rank native
+  obtain_dep ⟨G,g,ι,ii,ifull,over,j,ground,capture⟩ := Smem_d.countable_absorb_names_l hZFC source trans rank native
     hwN fa product empty alphabet hκ collapse bound O order s onto small
   have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf (product.order_l native)
   have gN := g.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf
@@ -166,11 +166,11 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   have hCZFC := preserves_zfc_l O hZFC small
   have hC := ZFC.models_zf_l hCZFC
   obtain ⟨b₁,hb₁⟩ := g.inhabited
-  obtain ⟨j₀,jc,jf,ji⟩ := check_map_l O' hZF g hb₁
+  obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O' hZF g hb₁
   have eqj : j₀ = j := funext fun a => (gval_check_map_l O' hZF g hb₁ j₀ jc a (j a)).mp (ground a)
   subst j₀
   obtain ⟨b₂,hb₂⟩ := small.inhabited
-  obtain ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
+  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
   have base a := (gval_check_map_l O hZF small hb₂ k kc a (k a)).mpr rfl
   have commute a : ι (k a) = j a := (over a (k a) (base a)).unique_l O' hZF g (ground a)
   have hwC : C₀.IsOmega (k ω.val) := image_omega_l (hEN := hC.1) k ki kf hZF
@@ -182,10 +182,10 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   have space := image_fseq_l hZF hC k ki kf hw hwC link.tree.sequences
   refine ⟨k,base,fun x fx => ?_⟩
   have real := fn0_of_function_l (ZF.modelsKP hC) fx
-  obtain ⟨_,τ,named,old⟩ := capture (k ω.val) (base ω.val) x real
+  obtain_dep ⟨_,τ,named,old⟩ := capture (k ω.val) (base ω.val) x real
   have named₀ := named
-  obtain ⟨_,y,value,_,_,_⟩ := named₀
-  obtain ⟨go,side⟩ := name.query_top_l native hc hwN fa product binary empty ca cq minimum gN value (old y value)
+  obtain_dep ⟨_,y,value,_,_,_⟩ := named₀
+  obtain_dep ⟨go,side⟩ := name.query_top_l native hc hwN fa product binary empty ca cq minimum gN value (old y value)
   have target : Fn0_d (j ω.val) (j ω.val) (ι x) := by
     have moved := fn0_of_function_l (ZF.modelsKP hB) (image_function_l ι ii ifull fx)
     simpa only [commute] using moved
@@ -193,7 +193,7 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   have reflect (sign : Bool) (Aq : M.Domain) (tree : Qs_tree_d hZF (dq_signed_m φ sign) link.tree σ.val a₀.val Aq)
       (p : (N).Domain) (hp : G p.val) (force : Qs_force_d (dq_signed_m φ sign) P V σ ω a₀ τ o p) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP hC)) (k ω.val) (k ω.val) (k Yn) (k Fn) (k Aq) x := by
-    obtain ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
+    obtain_dep ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
       (product.order_l native) g j ji jf ground sh gn joint link params hp go target named name.name force
     have project : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j Aq) (ι x) :=
       ⟨z,fn0_function_l (ZF.modelsKP hB) fz,branch,fn0_function_l (ZF.modelsKP hB) target,projection⟩
@@ -231,7 +231,7 @@ set_predicate existing Tp_win_d / tp_win_m (ω A Y F T) in M
     (hf : F.freeSupport = []) (ht : T.freeSupport = []) : (tp_win_m b positive ω A Y F T).FreeClosed := by
   cases positive <;> simp -implicitDefEqProofs [tp_win_m, Definitional.Formula.FreeClosed, hw, ha, hy, hf, ht]
 
-def td_cover0_m : Formula 1 8 :=
+noncomputable def td_cover0_m : Formula 1 8 :=
   td_cover_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
 theorem td_cover0_closed_l : td_cover0_m.FreeClosed := by
@@ -255,10 +255,10 @@ theorem td_checks_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Term d) (a 
       have eq : i = 0 := Fin.ext (by omega); exact eq ▸ h7))))))),
     fun h => ⟨h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7⟩⟩
 
-def td_parameters_m : Fin 8 → Term 24 := fun i =>
+noncomputable def td_parameters_m : Fin 8 → Term 24 := fun i =>
   [(.bound 0 : Term 24), .bound 2, .bound 6, .bound 7, .bound 8, .bound 10, .bound 11, .bound 12].get i
 
-def td_names_m : Fin 8 → Term 24 := fun i => .bound ⟨i.val + 16, by omega⟩
+noncomputable def td_names_m : Fin 8 → Term 24 := fun i => .bound ⟨i.val + 16, by omega⟩
 
 section
 variable (hZF : M.Models ZF)
@@ -280,7 +280,7 @@ end
 
 theorem td_input_closed_l : td_input_m.FreeClosed := td_input_m_freeClosed
 
-def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
+noncomputable def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF); let a := ρ.bound
   (M.IsOmega (a 0) ∧ Woodin_d I (a 1) ∧ V_d I (a 1) (a 3) ∧ M.mem (a 2) (a 3) ∧ M.mem (a 4) (a 2) ∧
     M.IsCartesianProduct I (a 6) (a 2) (a 5) ∧ Fseq_space_d I (a 0) (a 6) (a 7) ∧ Tree_d (a 7) (a 8) ∧

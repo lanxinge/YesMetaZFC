@@ -40,19 +40,19 @@ theorem It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin 
     rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open,Formula.satisfies_bind,tg_even0_sat_l hZF.1]; rfl
   obtain ⟨B,bs⟩ := ZF.separation_exists_d hZF φ η ω
   have bound {x} (hx : Tg_even_d (idx 7) f (U 0) x) : M.mem x ω := by
-    obtain ⟨v,_,_,_,_,edge⟩ := hx
+    obtain_dep ⟨v,_,_,_,_,edge⟩ := hx
     exact (tree.diagram.order.bound x (v (idx 7)) edge).1
   have iff x : M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := (bs x).trans
     ((and_congr_right fun _ => sat x).trans ⟨And.right,fun hx => ⟨bound hx,hx⟩⟩)
   have keep {i s} {v : Fin (n+1) → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s)
       {x y} (xy : Rd_entry_d x y (v (idx 8))) : Rd_entry_d x y (U 0) := by
-    obtain ⟨p,pair,hp⟩ := xy
+    obtain_dep ⟨p,pair,hp⟩ := xy
     exact ⟨p,pair,(columns 0 p).mpr ⟨v,i,s,hs,code,hp⟩⟩
   refine ⟨B,⟨fun x hx => bound ((iff x).mp hx),?_,?_,?_⟩,iff⟩
   · intro x y hx hy
-    obtain ⟨v,i,s,hs,ps,xv⟩ := (iff x).mp hx
-    obtain ⟨w,j,t,ht,pt,yw⟩ := (iff y).mp hy
-    obtain ⟨k,r,z,hr,pr,vz,wz⟩ := h.merge i j s t v w hs ht ps pt
+    obtain_dep ⟨v,i,s,hs,ps,xv⟩ := (iff x).mp hx
+    obtain_dep ⟨w,j,t,ht,pt,yw⟩ := (iff y).mp hy
+    obtain_dep ⟨k,r,z,hr,pr,vz,wz⟩ := h.merge i j s t v w hs ht ps pt
     have vh := keep hr pr (vz.2.2.2 (v (idx 7))
       ((h.read_l hZF v hs ps).tree.diagram.order.refl _ (heads i s v hs ps).predecessor_mem))
     have wh := keep hr pr (wz.2.2.2 (w (idx 7))
@@ -60,11 +60,11 @@ theorem It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin 
     exact tree.diagram.order.chain x y (z (idx 7))
       (tree.diagram.order.trans x _ _ xv vh) (tree.diagram.order.trans y _ _ yw wh)
   · intro x y xy hy
-    obtain ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
+    obtain_dep ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
     exact (iff x).mpr ⟨v,i,s,hs,ps,tree.diagram.order.trans x y (v (idx 7)) xy yv⟩
   · intro i hi
-    obtain ⟨s,_,hs⟩ := h.function.2.1 i hi
-    obtain ⟨v,code,frame⟩ := h.rows i s hs
+    obtain_dep ⟨s,_,hs⟩ := h.function.2.1 i hi
+    obtain_dep ⟨v,code,frame⟩ := h.rows i s hs
     have succ := heads i s v hs code
     have hv := tree.omega.transitive (ZF.modelsKP hZF) _ frame.finite _ succ.predecessor_mem
     exact ⟨v (idx 7),(iff _).mpr ⟨v,i,s,hs,code,tree.diagram.order.refl _ hv⟩,

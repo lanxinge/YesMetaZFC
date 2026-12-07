@@ -14,20 +14,20 @@ open Model.Boolean
 universe u v w
 variable {σ : Signature.{u,v,w}} (T : Theory σ) {Δ : SortContext σ} (Γ : Context σ Δ)
 
-def setoid_m : Setoid (OpenFormula σ Δ) where
+noncomputable def setoid_m : Setoid (OpenFormula σ Δ) where
   r φ ψ := Derives T Γ (.iff φ ψ)
   iseqv := ⟨fun _ => by derive_prop, fun _ => by derive_prop,
     fun _ _ => by derive_prop⟩
 
-abbrev Algebra_m := Quotient (setoid_m T Γ)
+noncomputable abbrev Algebra_m := Quotient (setoid_m T Γ)
 
-def class_m (φ : OpenFormula σ Δ) : Algebra_m T Γ := Quotient.mk _ φ
+noncomputable def class_m (φ : OpenFormula σ Δ) : Algebra_m T Γ := Quotient.mk _ φ
 
 theorem eq_iff_m (φ ψ : OpenFormula σ Δ) :
     class_m T Γ φ = class_m T Γ ψ ↔ Derives T Γ (.iff φ ψ) :=
   ⟨Quotient.exact, fun h => Quotient.sound (s := setoid_m T Γ) h⟩
 
-def le_m (a b : Algebra_m T Γ) : Prop :=
+noncomputable def le_m (a b : Algebra_m T Γ) : Prop :=
   Quotient.liftOn₂ a b (fun φ ψ => Derives T Γ (.imp φ ψ)) (by
     intro φ ψ χ θ h k
     apply propext
@@ -35,7 +35,7 @@ def le_m (a b : Algebra_m T Γ) : Prop :=
     change Derives T Γ (.iff ψ θ) at k
     constructor <;> intro h₁ <;> derive_prop)
 
-def meet_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
+noncomputable def meet_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
   Quotient.liftOn₂ a b (fun φ ψ => class_m T Γ (.conj φ ψ)) (by
     intro φ ψ χ θ h k
     apply Quotient.sound
@@ -44,7 +44,7 @@ def meet_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
     change Derives T Γ (.iff (.conj φ ψ) (.conj χ θ))
     derive_prop)
 
-def imp_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
+noncomputable def imp_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
   Quotient.liftOn₂ a b (fun φ ψ => class_m T Γ (.imp φ ψ)) (by
     intro φ ψ χ θ h k
     apply Quotient.sound
@@ -54,7 +54,7 @@ def imp_m (a b : Algebra_m T Γ) : Algebra_m T Γ :=
     derive_prop)
 
 /-- 原经典推导核的实际布尔代数，不要求理论一致。 -/
-def algebra_m : BA_alg (Algebra_m T Γ) where
+noncomputable def algebra_m : BA_alg (Algebra_m T Γ) where
   le := le_m T Γ
   bot := class_m T Γ .falsum
   meet := meet_m T Γ
@@ -120,10 +120,10 @@ theorem nontrivial_iff_m :
   exact not_congr (class_top_m T Γ .falsum)
 
 /-- 完备化直接消费可证等价商，不借用逻辑完备性或超滤扩张。 -/
-def completion_m : CB_alg (BA_alg.Cut_l (algebra_m T Γ)) := BA_alg.Cut_l.algebra_l
+noncomputable def completion_m : CB_alg (BA_alg.Cut_l (algebra_m T Γ)) := BA_alg.Cut_l.algebra_l
 
 /-- 扩张理论的可证公式在原林登鲍姆代数中给出滤子。 -/
-def theory_filter_m (U : Theory σ) (h : Theory.Extends U T) : Filter_l (algebra_m T Γ) where
+noncomputable def theory_filter_m (U : Theory σ) (h : Theory.Extends U T) : Filter_l (algebra_m T Γ) where
   mem a := Quotient.liftOn a (fun φ => Derives U Γ φ) (by
     intro φ ψ k
     have k₁ := Derives.theory_weaken h (show Derives T Γ (.iff φ ψ) from k)

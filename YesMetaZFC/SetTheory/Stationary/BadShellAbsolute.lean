@@ -11,9 +11,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {N : M.Domain}
   (trans : M.TransitiveSet N) (nn : Nonempty {x // M.mem x N})
   (native : (rt_model_l N nn).Models ZF)
-local notation "𝒩" => rt_model_l N nn
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "J" => kp_pair_l (ZF.modelsKP native)
+local_alias "𝒩" => rt_model_l N nn
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP native)
 include trans native
 
 /-- 初等性比较覆盖全部内部公式及赋值，而非只覆盖外部标准公式。 -/
@@ -25,14 +25,14 @@ theorem bh_elem_native_l (w U Z : (𝒩).Domain) (hω : M.IsOmega w.val) :
   have hw := rt_omega_l trans nn hZF.1 w hω
   constructor
   · rintro ⟨c,R,d,S,model,sub,elem⟩
-    exact ⟨c.val,R.val,d.val,S.val,
+    exact_pack ⟨c.val,R.val,d.val,S.val,
       image_smem_l Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hZF) model,
       image_ssub_l Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hZF) sub,
       (image_selem_iff_l Subtype.val inj full native hZF hw hω sub).mp elem⟩
   · rintro ⟨c,R,d,S,model,sub,elem⟩
-    obtain ⟨a,Q,b,T,ma,sb,eb,_,_⟩ := rt_selem_recover_l hZF trans nn native hω
+    obtain_dep ⟨a,Q,b,T,ma,sb,eb,_,_⟩ := rt_selem_recover_l hZF trans nn native hω
       w.property U.property Z.property model sub elem
-    exact ⟨a,Q,b,T,ma,sb,eb⟩
+    exact_pack ⟨a,Q,b,T,ma,sb,eb⟩
 
 variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ V) (cover : M.MemberSubset V N)
@@ -67,13 +67,13 @@ theorem bh_extension_native_l (w k K U E Z : (𝒩).Domain)
   constructor
   · rintro ⟨Y,elem,small,sub,cap,β,P,hβ,hP,ending⟩
     have ey := (bh_elem_native_l hZF trans nn native w U Y hω).mp elem
-    exact ⟨Y.val,ey,(count Y (ey.subset_l I)).mp small,(rt_member_subset_l trans nn Z Y).mp sub,
+    exact_pack ⟨Y.val,ey,(count Y (ey.subset_l I)).mp small,(rt_member_subset_l trans nn Z Y).mp sub,
       (capture Y).mp cap,β.val,P.val,hβ,(lowRank β P hβ).mp hP,(endTrace P Y).mp ending⟩
   · rintro ⟨Y,elem,small,sub,cap,β,P,hβ,hP,ending⟩
     have hY := cover Y (v_subset_mem_l I rank hUV (elem.subset_l I))
     have hβN := trans k.val k.property β hβ
     have hPN := cover P (ZF.v_mem_l I hZF hP rank (limit.1.transitive k.val kℓ β hβ))
-    exact ⟨⟨Y,hY⟩,(bh_elem_native_l hZF trans nn native w U ⟨Y,hY⟩ hω).mpr elem,
+    exact_pack ⟨⟨Y,hY⟩,(bh_elem_native_l hZF trans nn native w U ⟨Y,hY⟩ hω).mpr elem,
       (count ⟨Y,hY⟩ (elem.subset_l I)).mpr small,(rt_member_subset_l trans nn Z ⟨Y,hY⟩).mpr sub,
       (capture ⟨Y,hY⟩).mpr cap,⟨β,hβN⟩,⟨P,hPN⟩,hβ,(lowRank _ _ hβ).mpr hP,(endTrace _ _).mpr ending⟩
 

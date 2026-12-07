@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal Descriptive Model.Forcing.Internal Ideal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际条件从同一原链实数生成零值，经本身的 Ulam 调度和共同坍塌，
     在原载体内将第一个完整后继值写回原递归图。 -/
@@ -34,11 +34,11 @@ theorem cl_descending_initial_tape_l {ω Ω z E : M.Domain}
             Rd_entry_d (v 1) r G ∧ Cl_tape_slots_d r s l u (fun j : Fin 6 => [v 2,v 3,v 5,v 6,v 7,v 8].get j) ∧
             Cl_condition_successor_d CM P.kpD Subtype.val Ω (v 0) P.k (v 1) (v 4) S G (v 1) l
               (fun i : Fin 6 => [v 2,v 3,v 5,v 6,v 7,v 8].get i) := by
-  obtain ⟨δ,a,F,N,J,X,g,d,b,rows,bin,tag,inside⟩ := cl_descending_initial_in_condition_l CM wf hw zero hΩ chain dom step
-  refine ⟨δ,a,F,N,J,X,g,d,b,rows,bin,tag,?_⟩
+  obtain_dep ⟨δ,a,F,N,J,X,g,d,b,rows,bin,tag,inside⟩ := cl_descending_initial_in_condition_l CM wf hw zero hΩ chain dom step
+  refine_pack ⟨δ,a,F,N,J,X,g,d,b,rows,bin,tag,?_⟩
   intro q P bP
-  obtain ⟨hc,roots,own,δP,initial⟩ := inside q P bP
-  refine ⟨hc,roots,own,δP,initial,?_⟩
+  obtain_dep ⟨hc,roots,own,δP,initial⟩ := inside q P bP
+  refine_pack ⟨hc,roots,own,δP,initial,?_⟩
   let W := smdl_structure_l I (R := P.R) P.src.1.2.1
   let v : Fin 10 → W.Domain := fun i => ⟨_,own i⟩
   have eq : v 0 = P.w := Subtype.ext P.omega_eq.symm
@@ -46,8 +46,8 @@ theorem cl_descending_initial_tape_l {ω Ω z E : M.Domain}
   have ht : W.IsHartogsNumber (kp_pair_l P.kpD) P.k (v 0) := eq.symm ▸ P.height
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l P.circle.core
   have full := smem_full_l I P.src P.transitive
-  obtain ⟨A,_,power,_⟩ := P.circle.double_power
-  obtain ⟨C,codes⟩ := co_scode_circle_l Z P.kpD (Subtype.val : W.Domain → M.Domain)
+  obtain_dep ⟨A,_,power,_⟩ := P.circle.double_power
+  obtain_dep ⟨C,codes⟩ := co_scode_circle_l Z P.kpD (Subtype.val : W.Domain → M.Domain)
     (fun _ _ h => Subtype.ext h) full wo hw ht power sep
   have zempty x (hx : W.mem x (v 1)) : False := zero x.val ((smem_member_l I P.src.1 P.src.2 x (v 1)).mp hx)
   have dz : W.IsDomainOf (kp_pair_l P.kpD) (v 1) (v 1) := fun x =>
@@ -62,13 +62,13 @@ theorem cl_descending_initial_tape_l {ω Ω z E : M.Domain}
       Cl_tape_next_d P.kpD (v 0) P.k (v 1) (v 4) S (v 1) r ∧ Cl_tape_slots_d r s l u w :=
     cl_tape_root_l P.kpD initial codes (fun φ ρ total => uniform φ ρ (v 0) (fun _ h => h) total) wo zempty δP dz
   refine ⟨root,?_⟩
-  obtain ⟨L,B,S,prod,power,fn,genuine,disjoint⟩ := P.ulam_l Z hw
-  obtain ⟨r,s,l,u,next,slots⟩ := root S
-  obtain ⟨G,len,tape,ir⟩ := cl_tape_root_install_l P.kpD wo zempty next slots
+  obtain_dep ⟨L,B,S,prod,power,fn,genuine,disjoint⟩ := P.ulam_l Z hw
+  obtain_dep ⟨r,s,l,u,next,slots⟩ := root S
+  obtain_dep ⟨G,len,tape,ir⟩ := cl_tape_root_install_l P.kpD wo zempty next slots
   have chainRoots := cl_chain_condition_roots_l CM hw dom step
   have successor :=
     Co_pmax_condition_d.tape_successor_l CM P rfl rfl wf hw zero hΩ chain chainRoots tape ir slots disjoint
   have prod' : W.IsCartesianProduct (kp_pair_l P.kpD) L P.k (v 0) := eq.symm ▸ prod
-  exact ⟨L,B,S,G,r,s,l,u,prod',power,fn,genuine,len,tape,ir,slots,successor⟩
+  exact_pack ⟨L,B,S,G,r,s,l,u,prod',power,fn,genuine,len,tape,ir,slots,successor⟩
 
 end YesMetaZFC.SetTheory.Pmax

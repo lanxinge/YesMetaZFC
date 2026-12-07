@@ -36,7 +36,7 @@ theorem il_window_covers_large_l (CM : M.Models ZFC) {ω θ H c S : M.Domain}
   have o' := (Formula.satisfies_isOrdinal_iff ρ .newest).mp
     ((smem_formula_l I src nH _ ρ).mpr ((Formula.satisfies_isOrdinal_iff σ .newest).mpr (ow.isOrdinal kp)))
   have eq : w = (⟨ω,wH⟩ : L.Domain) := Subtype.ext (rt_omega_eq_l tr nH (ZF.modelsKP Z) hw w o' ow')
-  obtain ⟨χ,D,P,cov⟩ := il_window_cover_large_l CM hw lim wθ strong layer src κ.property η.property J.property
+  obtain_dep ⟨χ,D,P,cov⟩ := il_window_cover_large_l CM hw lim wθ strong layer src κ.property η.property J.property
     (ord κ oκ) (ord η oη) kp
   exact ⟨χ,D,P,eq.symm ▸ cov⟩
 
@@ -44,7 +44,7 @@ private theorem co_iteration_local_valid_l : Co_large_sentence_d.{u} il_local_s 
   intro F CF ω θ H hw wθ lim strong layer nH
   let Z := ZFC.models_zf_l CF
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain ⟨c,S,model,rel⟩ := smdl_membership_l I Z (nH.elim fun a => ⟨a.val,a.property⟩)
+  obtain_dep ⟨c,S,model,rel⟩ := smdl_membership_l I Z (nH.elim fun a => ⟨a.val,a.property⟩)
   let src : Smem_d I c H S := ⟨model,rel⟩
   let kp := mh_h_kp_l CF hw lim wθ layer src
   have rank := il_h_local_rank_l Z hw lim strong.1 wθ layer src kp
@@ -57,8 +57,8 @@ private theorem co_iteration_local_valid_l : Co_large_sentence_d.{u} il_local_s 
       ⟨(il_window_covers_sat_l kp σ).mpr covers,mh_h_enum_l CF hw lim wθ layer src σ⟩⟩)
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任意实际准备泛型下的大根直接具有局部下降秩及全称遗传覆盖，
     两者均沿原地面图取得同一条力迫句。 -/

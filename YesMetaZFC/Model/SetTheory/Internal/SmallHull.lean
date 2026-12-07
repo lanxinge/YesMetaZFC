@@ -15,8 +15,8 @@ theorem s1_hull_l (hZFC : M.Models ZFC) {ω κ U A} (hω : M.IsOmega ω)
     (hA : M.MemberSubset A U) (ha : M.CardinalLessOrEqual I A κ) :
     ∃ X, S1_sub_d X U ∧ M.MemberSubset A X ∧ M.CardinalLessOrEqual I X κ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF hn
-  obtain ⟨X, d, S, hs, hAX, hx, he⟩ := selem_hull_bound_l I hZFC hω hκ hm hA ha
+  obtain_dep ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF hn
+  obtain_dep ⟨X, d, S, hs, hAX, hx, he⟩ := selem_hull_bound_l I hZFC hω hκ hm hA ha
   exact ⟨X, selem_sigma1_sub_l I hZF hω ⟨hm, hr⟩ hs he, hAX, hx⟩
 
 end YesMetaZFC.SetTheory.Internal

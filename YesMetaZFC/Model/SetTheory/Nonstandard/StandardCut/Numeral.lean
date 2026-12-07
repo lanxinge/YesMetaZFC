@@ -11,11 +11,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Num_d : Nat → M.Domain → Prop
+noncomputable def Num_d : Nat → M.Domain → Prop
   | 0, x => ∀ y, ¬ M.mem y x
   | n+1, x => ∃ y, Num_d n y ∧ M.SuccessorOf x y
 
-def num_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
+noncomputable def num_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
   | 0, _, x => Formula.isEmpty x
   | k+1, _, x => .existsE (.conj (num_m k .newest) (Formula.isSuccessor x.weaken .newest))
 
@@ -36,7 +36,7 @@ theorem num_sat_l (k : Nat) {n} (ρ : Env M n) (x : Term n) :
       ih, Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 /-- 用有界量词识别标准数码，供 Δ₀ 绝对性及内部编码使用。 -/
-def num0_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
+noncomputable def num0_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
   | 0, _, x => Formula.forallMem x .falsum
   | k+1, _, x => Formula.existsMem x (.conj (num0_m k .newest) (KP.succ0_m x.weaken .newest))
 
@@ -71,8 +71,8 @@ theorem num_unique_l (hE : Extensional M) {k} {x y : M.Domain} (hx : Num_d k x) 
   induction k generalizing x y with
   | zero => exact hE.eq_of_same_members x y (fun a => ⟨fun h => (hx a h).elim, fun h => (hy a h).elim⟩)
   | succ k ih =>
-    obtain ⟨a, ha, hxa⟩ := hx
-    obtain ⟨b, hb, hyb⟩ := hy
+    obtain_dep ⟨a, ha, hxa⟩ := hx
+    obtain_dep ⟨b, hb, hyb⟩ := hy
     have he := ih ha hb
     subst b
     exact hE.eq_of_same_members x y (fun a => (hxa a).trans (hyb a).symm)
@@ -82,7 +82,7 @@ theorem num_lt_l (hE : Extensional M) {k l x y} (hx : Num_d k x) (hy : Num_d l y
   induction l generalizing y with
   | zero => omega
   | succ l ih =>
-    obtain ⟨a, ha, hya⟩ := hy
+    obtain_dep ⟨a, ha, hya⟩ := hy
     by_cases hk : k = l
     · subst k
       exact (num_unique_l hE ha hx) ▸ hya.predecessor_mem
@@ -100,11 +100,11 @@ theorem num_injective_l (hKP : M.Models KP) {k l} {x : M.Domain} (hk : Num_d k x
 theorem num_mem_l (hE : Extensional M) {ω k x} (hω : M.IsOmega ω) (hx : Num_d k x) : M.mem x ω := by
   induction k generalizing x with
   | zero =>
-    obtain ⟨e, he, heω⟩ := hω.1.1
+    obtain_dep ⟨e, he, heω⟩ := hω.1.1
     exact num_unique_l hE (k := 0) he hx ▸ heω
   | succ k ih =>
-    obtain ⟨a, ha, hxa⟩ := hx
-    obtain ⟨y, hya, hyω⟩ := hω.1.2 a (ih ha)
+    obtain_dep ⟨a, ha, hxa⟩ := hx
+    obtain_dep ⟨y, hya, hyω⟩ := hω.1.2 a (ih ha)
     have he := hE.eq_of_same_members y x (fun z => (hya z).trans (hxa z).symm)
     exact he ▸ hyω
 
@@ -114,7 +114,7 @@ theorem num_members_l (hE : Extensional M) {k : Nat} {d x : M.Domain}
   induction k generalizing d with
   | zero => exact ⟨fun hx => (hd x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩
   | succ k ih =>
-    obtain ⟨a, ha, hs⟩ := hd
+    obtain_dep ⟨a, ha, hs⟩ := hd
     rw [hs x, ih ha]
     constructor
     · rintro (⟨i, hi⟩ | he)
@@ -128,7 +128,7 @@ theorem num_members_l (hE : Extensional M) {k : Nat} {d x : M.Domain}
 theorem num_natural_l (hE : Extensional M) {k x} (hx : Num_d (M := M) k x) : KP.N0_d x := by
   induction k generalizing x with
   | zero => exact KP.n0_empty_l hx
-  | succ k ih => obtain ⟨y, hy, hs⟩ := hx; exact KP.n0_succ_l hE (ih hy) hs
+  | succ k ih => obtain_dep ⟨y, hy, hs⟩ := hx; exact KP.n0_succ_l hE (ih hy) hs
 
 theorem num_lt_iff_l (K : M.Models KP) {i j : Nat} {a b : M.Domain}
     (ha : Num_d i a) (hb : Num_d j b) : M.mem a b ↔ i < j := by

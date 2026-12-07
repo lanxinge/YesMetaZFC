@@ -30,7 +30,7 @@ theorem cl_name_read_image_l {F i p a : W.Domain} :
   · rintro ⟨r,ir,tag⟩
     exact ⟨e r,(entry i r F).mp ir,image_kpair_l e full tag⟩
   · rintro ⟨r,ir,tag⟩
-    obtain ⟨i',r',ir',ii,rfl⟩ := cl_image_entry_pull_l K k e ei full ir
+    obtain_dep ⟨i',r',ir',ii,rfl⟩ := cl_image_entry_pull_l K k e ei full ir
     exact ⟨r',ei ii ▸ ir',(image_kpair_iff_l k K.1 e ei full).mpr tag⟩
 
 theorem cl_name_request_image_l {ω S F δ i p a : W.Domain} :
@@ -41,14 +41,14 @@ theorem cl_name_request_image_l {ω S F δ i p a : W.Domain} :
     cl_image_entry_pull_l K k e ei full edge
   constructor
   · rintro ⟨n,nw,t,U,f,tag,tU,dU,ip,na⟩
-    exact ⟨e n,mem.mpr nw,e t,e U,e f,image_kpair_l e full tag,(rd t U S).mp tU,mem.mpr dU,
+    exact_pack ⟨e n,mem.mpr nw,e t,e U,e f,image_kpair_l e full tag,(rd t U S).mp tU,mem.mpr dU,
       (cl_name_read_image_l K k e ei full).mp ip,(rd n a f).mp na⟩
   · rintro ⟨n,nw,t,U,f,tag,tU,dU,⟨r,ir,rp⟩,na⟩
     obtain ⟨n,nw',rfl⟩ := (full ω n).mp nw
-    obtain ⟨t,U,tU',rfl,rfl⟩ := pull tU
-    obtain ⟨i',r,ir',ii,rfl⟩ := pull ir
-    obtain ⟨p',f,rpF,pp,rfl⟩ := image_kpair_pull_l k K.1 e ei full rp
-    exact ⟨n,nw',t,U,f,(image_kpair_iff_l k K.1 e ei full).mpr tag,tU',mem.mp dU,
+    obtain_dep ⟨t,U,tU',rfl,rfl⟩ := pull tU
+    obtain_dep ⟨i',r,ir',ii,rfl⟩ := pull ir
+    obtain_dep ⟨p',f,rpF,pp,rfl⟩ := image_kpair_pull_l k K.1 e ei full rp
+    exact_pack ⟨n,nw',t,U,f,(image_kpair_iff_l k K.1 e ei full).mpr tag,tU',mem.mp dU,
       ⟨r,ei ii ▸ ir',ei pp ▸ rpF⟩,(rd n a f).mpr na⟩
 
 /-- 极限命中的档案全部位于候选条件内。它的最后一个值由实际根箭头约束。 -/
@@ -58,7 +58,7 @@ theorem cl_name_hit_image_l {ω z δ D J a κ p b : W.Domain} (tr : M.Transitive
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   constructor
   · rintro ⟨w,own,record,eq,y,by',dy⟩
-    exact ⟨fun i => e (w i),fun i => mem.mpr (own i),(cl_limit_record_image_l K k e ei full).mp record,
+    exact_pack ⟨fun i => e (w i),fun i => mem.mpr (own i),(cl_limit_record_image_l K k e ei full).mp record,
       congrArg e eq,e y,(rd b y (w 14)).mp by',mem.mpr dy⟩
   · classical
     rintro ⟨v,own,record,eq,y,by',dy⟩
@@ -69,13 +69,13 @@ theorem cl_name_hit_image_l {ω z δ D J a κ p b : W.Domain} (tr : M.Transitive
     have eqv : (fun i => e (w i)) = v := funext hv
     have my := (rd_entry_transitive_l tr (own 14) by').2
     obtain ⟨a',_,rfl⟩ := (full D y).mp my
-    exact ⟨w,hw,(cl_limit_record_image_l K k e ei full).mpr (eqv.symm ▸ record),
+    exact_pack ⟨w,hw,(cl_limit_record_image_l K k e ei full).mpr (eqv.symm ▸ record),
       ei ((hv 18).trans eq),a',(rd b a' (w 14)).mpr ((hv 14).symm ▸ by'),mem.mp dy⟩
 
 omit K k ei full
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
 theorem cl_name_coords_identify_l {ω Ω z p D J a κ : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)

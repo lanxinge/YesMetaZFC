@@ -12,16 +12,16 @@ universe u v w x
 variable {σ : Signature.{u, v, w}} {T : Theory σ}
 
 /-- 同一候选算子的全部真值等价式在理论中可证。 -/
-def TruthSchema_m {free : SortContext σ} (T : Theory σ)
+noncomputable def TruthSchema_m {free : SortContext σ} (T : Theory σ)
     (F : OpenFormula σ free → OpenFormula σ free) : Prop :=
   ∀ φ, Derives T [] (.iff (F φ) φ)
 
 /-- 候选算子在指定模型中与全部闭句同真。 -/
-def DefinesTruth_m (ℳ : Structure.{u, v, w, x} σ) (F : Sentence σ → Sentence σ) : Prop :=
+noncomputable def DefinesTruth_m (ℳ : Structure.{u, v, w, x} σ) (F : Sentence σ → Sentence σ) : Prop :=
   ∀ φ, (F φ).TrueIn ℳ ↔ φ.TrueIn ℳ
 
 /-- 在同一任意参数赋值下，候选算子与全部开放公式同真。 -/
-def DefinesSatisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
+noncomputable def DefinesSatisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (env : Env ℳ [] free) (F : OpenFormula σ free → OpenFormula σ free) : Prop :=
   ∀ φ, (F φ).satisfies env ↔ φ.satisfies env
 

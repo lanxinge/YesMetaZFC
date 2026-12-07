@@ -55,7 +55,7 @@ theorem S1_binary.of_delta0_matrix_l {n} (φ : Delta0BinarySchema n) (ρ : Env M
   rfl
 
 /-- 在给定输入集及见证界内查询输出；参数槽为 B、X、原参数。 -/
-def S1_binary.bounded_image_s {n} (φ : S1_binary n) : Delta0UnarySchema (n + 2) where
+noncomputable def S1_binary.bounded_image_s {n} (φ : S1_binary n) : Delta0UnarySchema (n + 2) where
   code := closedₛ[by simp -implicitDefEqProofs] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2)
     (φ.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) (.bound 2) .newest))
   delta0 := deltaₛ .existsMem _ (.existsMem _ (φ.matrix.delta0.bind_l _))

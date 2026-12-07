@@ -14,12 +14,12 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 原子的目标形状；关系符号编号来自当前类型安全内核。 -/
-def atom (tag : Nat) (children : List Tree) : Tree :=
+noncomputable def atom (tag : Nat) (children : List Tree) : Tree :=
   if tag = 2 then .node 2 (leaf RelationSymbol.membership.ctorIdx :: children)
   else if tag = 11 then .node 2 (leaf RelationSymbol.subset.ctorIdx :: children)
   else .node tag children
 
-def run (input : Tree) : Option Tree :=
+noncomputable def run (input : Tree) : Option Tree :=
   match input with
   | .node 0 [] => some (leaf 0)
   | .node 1 [] => some (leaf 1)
@@ -36,11 +36,11 @@ def run (input : Tree) : Option Tree :=
   | _ => none
 termination_by sizeOf input
 
-def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
 
-def rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
+noncomputable def rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
 
-def atomExpr {n : Nat} (tag : Nat) (fields : Expr n) : Expr n :=
+noncomputable def atomExpr {n : Nat} (tag : Nat) (fields : Expr n) : Expr n :=
   if tag = 2 then rawNode 2 (.succ (.pair (.literal 1) (.pair (node RelationSymbol.membership.ctorIdx []) fields)))
   else if tag = 11 then rawNode 2 (.succ (.pair (.literal 1) (.pair (node RelationSymbol.subset.ctorIdx []) fields)))
   else rawNode tag fields
@@ -52,25 +52,25 @@ def atomExpr {n : Nat} (tag : Nat) (fields : Expr n) : Expr n :=
   · simp [atom, atomExpr, h2, rawNode, node, Expr.eval, listValue, nodeValue, leaf]
   · by_cases h11 : tag = 11 <;> simp [atom, atomExpr, h2, h11, rawNode, node, Expr.eval, listValue, nodeValue, leaf]
 
-def constantRule (tag : Nat) : Rule where
+noncomputable def constantRule (tag : Nat) : Rule where
   arity := 0
   head := node 0 [node tag [] , node tag []]
 
-def atomRule (tag : Nat) : Rule where
+noncomputable def atomRule (tag : Nat) : Rule where
   arity := 1
   head := node 0 [rawNode tag (.var 0), atomExpr tag (.var 0)]
 
-def unaryRule (tag : Nat) : Rule where
+noncomputable def unaryRule (tag : Nat) : Rule where
   arity := 2
   head := node 0 [node tag [.var 0] , node tag [.var 1]]
   premises := [node 0 [.var 0, .var 1]]
 
-def binaryRule (tag : Nat) : Rule where
+noncomputable def binaryRule (tag : Nat) : Rule where
   arity := 4
   head := node 0 [node tag [.var 0, .var 1] , node tag [.var 2, .var 3]]
   premises := [node 0 [.var 0, .var 2] , node 0 [.var 1, .var 3]]
 
-def rules : List Rule := [constantRule 0, constantRule 1, atomRule 2, atomRule 3,
+noncomputable def rules : List Rule := [constantRule 0, constantRule 1, atomRule 2, atomRule 3,
   unaryRule 4, binaryRule 5, binaryRule 6, binaryRule 7, binaryRule 8,
   unaryRule 9, unaryRule 10, atomRule 11]
 
@@ -96,7 +96,7 @@ theorem accept_rule (rule : Rule) (h : rule ∈ rules) (values : Fin rule.arity 
       rw [hEmpty] at hGuard
       cases hGuard) hPremises
 
-def condition {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [input, output])
 
 @[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
@@ -106,7 +106,7 @@ def condition {bound free : SetContext} (input output : SetTerm bound free) : Se
   simp [condition, ObjectHorn.condition, IntrinsicQuotation.node, structural_list_code_term,
     structural_raw_node_code_term, structural_code_tag, Term.substituteMapped, Arguments.substituteMapped]
 
-def template : FormulaTemplate.Binary where
+noncomputable def template : FormulaTemplate.Binary where
   body := condition (.fvar .here) (.fvar (.there .here))
 
 @[simp] theorem template_apply {bound free : SetContext} (input output : SetTerm bound free) :

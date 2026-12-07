@@ -18,7 +18,7 @@ attribute [local irreducible] InternalPositiveFormula.Positive InternalPositiveF
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-def CheckedProv (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule)
+noncomputable def CheckedProv (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule)
     (localCondition : FormulaTemplate.Unary) (root : 𝒩.Carrier .set) : Prop :=
   ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 root named →
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (ObjectCheckedReflection.template rules localCondition).body)
@@ -50,7 +50,7 @@ theorem checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (by simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! hp)
     simpa only [polarity, ite_true, hc] using! h
   · intro hp
-    obtain ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
+    obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
     have h := predicate_transport h𝒩 env values hv false (ObjectCheckedReflection.template rules localCondition) true root root hr hr hn hn hg hg
       (by simpa only [polarity, ite_true, hc] using! hp named hn hg)
     simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! h

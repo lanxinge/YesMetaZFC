@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 set_predicate It_prefix_decode_d / it_prefix_decode_m (F p u) in M using Z.1 :=
   ⟪∃ i k v, kpair0_sat_l(p,i,k) ∧ kpair0_sat_l(u,i,v) ∧ rd_entry0_sat_l(v,k,F)⟫
@@ -25,8 +25,8 @@ structure It_prefix_codes_d (ω o Q G B A₀ S₀ x E D H : M.Domain) : Prop whe
 
 private theorem it_prefix_decode_unique_l {ω V E p u v : M.Domain}
     (inj : M.IsSetInjectionFromTo I E V ω) (h : It_prefix_decode_d E p u) (k : It_prefix_decode_d E p v) : u = v := by
-  obtain ⟨i,n,a,pin,uia,an⟩ := h
-  obtain ⟨j,m,b,pjm,vjb,bm⟩ := k
+  obtain_dep ⟨i,n,a,pin,uia,an⟩ := h
+  obtain_dep ⟨j,m,b,pjm,vjb,bm⟩ := k
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pin pjm
   have eq := inj.2 a b n an bm
   exact kpair_unique_l M Z.1 uia (eq.symm ▸ vjb)
@@ -42,19 +42,19 @@ theorem It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x E 
   have sat n u : ψ.denote ρ n u ↔ ∃ p, Rd_entry_d n p H ∧ It_prefix_decode_d E p u := by
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,it_prefix_decode_sat_l Z]; rfl
-  obtain ⟨C,L,fn,read⟩ := ZFC.collect_choice_l I CM ψ ρ ω (by
+  obtain_dep ⟨C,L,fn,read⟩ := ZFC.collect_choice_l I CM ψ ρ ω (by
     intro n nw
-    obtain ⟨p,_,np⟩ := test.function.2.2 n nw
-    obtain ⟨u,pu,_⟩ := test.row n p np
+    obtain_dep ⟨p,_,np⟩ := test.function.2.2 n nw
+    obtain_dep ⟨u,pu,_⟩ := test.row n p np
     exact ⟨u,(sat n u).mpr ⟨p,np,pu⟩⟩)
   refine ⟨C,L,fn,?_,?_⟩
   · intro n u nu
-    obtain ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
-    obtain ⟨v,pv,ok⟩ := test.row n p np
+    obtain_dep ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
+    obtain_dep ⟨v,pv,ok⟩ := test.row n p np
     exact it_prefix_decode_unique_l Z inj pv pu ▸ ok
   · intro n m u v nm nu mv
-    obtain ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
-    obtain ⟨q,mq,qv⟩ := (sat m v).mp (read m v mv)
+    obtain_dep ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
+    obtain_dep ⟨q,mq,qv⟩ := (sat m v).mp (read m v mv)
     exact test.link n m p q u v nm np mq pu qv
 
 /-- 统一对象编号在选择实数、树和枝以前固定。有限检验与编号列双向等价。 -/
@@ -65,25 +65,25 @@ theorem it_prefix_codes_iff_l (CM : M.Models ZFC) {ω T o Q G B A₀ S₀ x E V 
     ∃ D H, It_prefix_codes_d Z ω o Q G B A₀ S₀ x E D H := by
   constructor
   · rintro ⟨C,L,tests⟩
-    obtain ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I ω ω
+    obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I ω ω
     let ρ : Env M 2 := ⟨Fin.cases E (fun _ => L),fun _ => L⟩
     let φ : BinarySchema 2 := { code := closedₛ it_prefix_coded_row_m (.bound 2) (.bound 3) (.bound 1) .newest }
     have sat n p : φ.denote ρ n p ↔ It_prefix_coded_row_d E L n p := readₛ it_prefix_coded_row_sat_l Z ..
     have total n (nw : M.mem n ω) : ∃ p, M.mem p D ∧ φ.denote ρ n p := by
-      obtain ⟨u,_,nu⟩ := tests.function.2.2 n nw
-      obtain ⟨i,v,_,c,X,R,_,_,_,_,_,_,uv,ib,_,_,ic,mdl,_,_,_,_,_,_,fv,_⟩ := tests.row n u nu
+      obtain_dep ⟨u,_,nu⟩ := tests.function.2.2 n nw
+      obtain_dep ⟨i,v,_,c,X,R,_,_,_,_,_,_,uv,ib,_,_,ic,mdl,_,_,_,_,_,_,fv,_⟩ := tests.row n u nu
       have iw := (diagram.model_domain i).mpr ⟨c,ic⟩
-      obtain ⟨k,kw,vk⟩ := inj.1.2.2 v (cover i c X R ic mdl.1 v (fv.1 2))
-      obtain ⟨p,ip⟩ := (I).total i k
+      obtain_dep ⟨k,kw,vk⟩ := inj.1.2.2 v (cover i c X R ic mdl.1 v (fv.1 2))
+      obtain_dep ⟨p,ip⟩ := (I).total i k
       exact ⟨p,(pair p).mpr ⟨i,iw,k,kw,ip⟩,(sat n p).mpr ⟨u,nu,i,k,v,ip,uv,vk⟩⟩
-    obtain ⟨H,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ total
-    refine ⟨D,H,pair,fn,?_,?_⟩
+    obtain_dep ⟨H,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ total
+    refine_pack ⟨D,H,pair,fn,?_,?_⟩
     · intro n p np
-      obtain ⟨u,nu,pu⟩ := (sat n p).mp (read n p np)
+      obtain_dep ⟨u,nu,pu⟩ := (sat n p).mp (read n p np)
       exact ⟨u,pu,tests.row n u nu⟩
     · intro n m p q u v nm np mq pu qv
-      obtain ⟨a,na,pa⟩ := (sat n p).mp (read n p np)
-      obtain ⟨b,mb,qb⟩ := (sat m q).mp (read m q mq)
+      obtain_dep ⟨a,na,pa⟩ := (sat n p).mp (read n p np)
+      obtain_dep ⟨b,mb,qb⟩ := (sat m q).mp (read m q mq)
       exact tests.link n m u v nm (it_prefix_decode_unique_l Z inj pa pu ▸ na)
         (it_prefix_decode_unique_l Z inj qb qv ▸ mb)
   · rintro ⟨D,H,test⟩

@@ -23,11 +23,11 @@ open _root_.YesMetaZFC.SetTheory.Definitional.Project
 set_option autoImplicit false
 
 /-- Project 深度 `depth` 对应的单排序 FormalSystem bound 上下文。 -/
-abbrev project_bound_context (depth : Nat) : SetContext :=
+noncomputable abbrev project_bound_context (depth : Nat) : SetContext :=
   List.replicate depth SetSort.set
 
 /-- 将 Project 的 `Fin` bound 位置直接转成内在变量；逐步匹配索引，避免归纳型 cases 重复计算。 -/
-def project_bound_variable :
+noncomputable def project_bound_variable :
     {depth : Nat} → Fin depth →
       Variable (project_bound_context depth) SetSort.set
   | 0, entry => Fin.elim0 entry
@@ -57,7 +57,7 @@ theorem project_bound_variable_sort
           exact project_bound_variable_sort previous
 
 /-- 单排序内在变量对应的 Project `Fin` 位置。 -/
-def project_bound_index
+noncomputable def project_bound_index
     {depth : Nat} {sort : SetSort}
     (entry : Variable (project_bound_context depth) sort) : Fin depth :=
   ⟨entry.index, by
@@ -83,7 +83,7 @@ def project_bound_index
           Variable.index] using ih previous
 
 /-- 将 Project 的 `Fin` 重命名提升为内在保排序变量重命名。 -/
-def project_bound_renaming
+noncomputable def project_bound_renaming
     {sourceDepth targetDepth : Nat}
     (indexMap : Fin sourceDepth → Fin targetDepth) :
     VariableRenaming (project_bound_context sourceDepth)
@@ -102,7 +102,7 @@ def project_bound_renaming
   simp [project_bound_renaming]
 
 /-- Project 重命名穿过一个 binder 时的有限位置映射。 -/
-def project_lift_index_map
+noncomputable def project_lift_index_map
     {sourceDepth targetDepth : Nat}
     (indexMap : Fin sourceDepth → Fin targetDepth) :
     Fin (sourceDepth + 1) → Fin (targetDepth + 1) :=
@@ -144,7 +144,7 @@ theorem project_bound_renaming_lift
         VariableRenaming.lift, Variable.index]
 
 /-- 自由闭合 Project 项的内在翻译。 -/
-def project_term {depth : Nat}
+noncomputable def project_term {depth : Nat}
     (term : Project.Term depth)
     (hClosed : term.freeSupport = []) :
     SetTerm (project_bound_context depth) [] :=
@@ -195,13 +195,13 @@ theorem project_term_bind_bound
   exact project_term_rename indexMap term hClosed
 
 /-- Project 隶属原子的 FormalSystem 版本。 -/
-def project_mem {bound : SetContext}
+noncomputable def project_mem {bound : SetContext}
     (left right : SetTerm bound []) : SetFormula bound [] :=
   .rel RelationSymbol.membership
     (.cons left (.cons right .nil))
 
 /-- 自由闭合 Project 公式的内在翻译。 -/
-def project_formula {availableStage : Nat} :
+noncomputable def project_formula {availableStage : Nat} :
     {depth : Nat} →
       (formula : Project.Formula availableStage depth) →
       formula.FreeClosed →
@@ -305,11 +305,11 @@ theorem project_formula_rename
     simpa only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.rename,
       project_bound_renaming_lift] using ih (project_lift_index_map indexMap) hClosed
 /-- Project 句子的 FormalSystem 闭句像。 -/
-def project_sentence (sentence : Project.Sentence) : SetSentence :=
+noncomputable def project_sentence (sentence : Project.Sentence) : SetSentence :=
   project_formula sentence.formula sentence.freeClosed
 
 /-- Project 句子的直接 Quine 结构码。 -/
-def project_sentence_code (sentence : Project.Sentence) : Code :=
+noncomputable def project_sentence_code (sentence : Project.Sentence) : Code :=
   fs_quote (project_sentence sentence)
 
 end QuineEncoding

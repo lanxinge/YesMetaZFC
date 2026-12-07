@@ -31,14 +31,14 @@ set_predicate CH_d / ch_m[𝒞] () bound in M using I :=
 
 end
 
-def ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨ch_m 𝒞, ch_m_freeClosed 𝒞⟩
+noncomputable def ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨ch_m 𝒞, ch_m_freeClosed 𝒞⟩
 
-def ZFC_CH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = ch_sentence_l 𝒞
+noncomputable def ZFC_CH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = ch_sentence_l 𝒞
 
-def not_ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence :=
+noncomputable def not_ch_sentence_l (𝒞 : OrderedPairConvention) : Sentence :=
   ⟨.neg (ch_m 𝒞), by simp only [Definitional.Formula.FreeClosed]; exact ch_m_freeClosed 𝒞⟩
 
-def ZFC_not_CH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = not_ch_sentence_l 𝒞
+noncomputable def ZFC_not_CH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = not_ch_sentence_l 𝒞
 
 namespace ZF
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -90,7 +90,7 @@ theorem continuum_bound_l (hZFC : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
     have hPω := ZF.exists_compositionInjection hZF I hF hG
     have hc := ZF.cardinalLess_powerSet hZF I hP
     exact hc.2 (ZF.equinumerous_of_cardinalLessOrEqual hZF I hc.1 hPω)
-  exact ⟨ω, P, κ, hω, hP, ZF.hartogs_bound_l I hZF hκ hs hn, hb⟩
+  exact_pack ⟨ω, P, κ, hω, hP, ZF.hartogs_bound_l I hZF hκ hs hn, hb⟩
 
 end ZFC
 end YesMetaZFC.SetTheory

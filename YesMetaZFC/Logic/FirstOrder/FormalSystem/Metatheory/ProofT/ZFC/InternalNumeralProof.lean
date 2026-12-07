@@ -36,7 +36,7 @@ theorem exists_introduction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       PureNaturalRosserAgreement.Proof 𝒩 result (body.existsFreeTop SetSort.set) := by
   have hBody := formula_natural h𝒩 (original_natural h𝒩) body.abstractFreeTop
   rw [original_quote] at hBody
-  obtain ⟨result, hResult, hDerives⟩ := ReducedProofLogicalConstruction.exists_introduction h𝒩
+  obtain_dep ⟨result, hResult, hDerives⟩ := ReducedProofLogicalConstruction.exists_introduction h𝒩
     hBody hNamed (formula_natural h𝒩 (fun _ => hNamed) body)
     ((syntax_satisfies _).mpr (original_wellFormed h𝒩 body.abstractFreeTop))
     ((syntax_satisfies _).mpr (PureSourceNumeralSyntax.graph_closedTerm h𝒩 hInput hNamed hGraph))

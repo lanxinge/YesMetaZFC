@@ -16,10 +16,10 @@ theorem KP.v_product_exists_l (hKP : M.Models KP) {δ U A B : M.Domain}
     (ha : M.mem A U) (hb : M.mem B U) :
     ∃ P, M.mem P U ∧ M.IsCartesianProduct (kp_pair_l hKP) P A B := by
   let J := kp_pair_l hKP
-  obtain ⟨Y,hY,ay,by'⟩ := v_joint_bound_l J rank ha hb
+  obtain_dep ⟨Y,hY,ay,by'⟩ := v_joint_bound_l J rank ha hb
   obtain ⟨P,product⟩ := KP.kprod_exists_l hKP A B
   refine ⟨P,v_relation_mem_l J rank limit hY (fun p hp => ?_),product⟩
-  obtain ⟨a,ha,b,hb,pair⟩ := (product p).mp hp
+  obtain_dep ⟨a,ha,b,hb,pair⟩ := (product p).mp hp
   exact ⟨a,ay a ha,b,by' b hb,pair⟩
 
 end YesMetaZFC.SetTheory

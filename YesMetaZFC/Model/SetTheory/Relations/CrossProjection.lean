@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_cross_projection_l {N R Γ Y S k D E u v : M.Domain}
     (nx : ∃ x, M.mem x N) (ny : ∃ x, M.mem x Y)
@@ -33,15 +33,15 @@ theorem rr_cross_projection_l {N R Γ Y S k D E u v : M.Domain}
         ∀ s r x y, Rd_entry_d s r t → Rd_entry_d s x v → Rd_entry_d r y u → Rf_val_d I Y S x y p'.val := by
   let N₀ := smdl_structure_l I (R := R) nx
   let Y₀ := smdl_structure_l I (R := S) ny
-  obtain ⟨E₀, D₀, t, ec₀, dc₀, ft, graph⟩ := smdl_graph_l hZF nx en e d p fn
+  obtain_dep ⟨E₀, D₀, t, ec₀, dc₀, ft, graph⟩ := smdl_graph_l hZF nx en e d p fn
   have eq := hZF.1.eq_of_same_members E₀ E (fun x => (ec₀ x).trans (ec x).symm)
   subst E₀
   have eq := hZF.1.eq_of_same_members D₀ D (fun x => (dc₀ x).trans (dc x).symm)
   subst D₀
-  obtain ⟨P, hP, hpP⟩ := fk.1.2.2 p.val ((carrier p.val).mpr ⟨p.property, hp⟩)
+  obtain_dep ⟨P, hP, hpP⟩ := fk.1.2.2 p.val ((carrier p.val).mpr ⟨p.property, hp⟩)
   let p' : Y₀.Domain := ⟨P, hP⟩
   have moved := rr_native_function_l I nx ny en ey U trans carrier fk pred e d p e' d' p' hee hdd hpP fn
-  refine ⟨t, ft, graph, p', hpP, moved.1, fun s r x y hsr hsx hry => ?_⟩
+  refine_pack ⟨t, ft, graph, p', hpP, moved.1, fun s r x y hsr hsx hry => ?_⟩
   let s' : N₀.Domain := ⟨s, ((ec s).mp (ft.bound_l hsr).1).1⟩
   let r' : N₀.Domain := ⟨r, ((dc r).mp (ft.bound_l hsr).2).1⟩
   have hsx := ((rv.2 s x).mp hsx).2

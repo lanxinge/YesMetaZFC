@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}}
 theorem trans_kpair_l {X p a b : M.Domain} (hX : M.TransitiveSet X) (hp : M.mem p X)
     (h : KPair_d M p a b) : M.mem a X ∧ M.mem b X := by
   have hc x (hx : x = a ∨ x = b) : M.mem x X := by
-    obtain ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
+    obtain_dep ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
     exact hX v (hX p hp v hvp) x hxv
   exact ⟨hc a (Or.inl rfl), hc b (Or.inr rfl)⟩
 
@@ -25,7 +25,7 @@ theorem trans_entry_l {X F a b : M.Domain} (hX : M.TransitiveSet X) (hF : M.mem 
 
 theorem trans_rel_l {X F p s t : M.Domain} (hX : M.TransitiveSet X) (hF : M.mem F X)
     (h : Rel_d M F p s t) : M.mem p X ∧ M.mem s X ∧ M.mem t X := by
-  obtain ⟨q, ⟨a, ha, hq⟩, hqF⟩ := h
+  obtain_dep ⟨q, ⟨a, ha, hq⟩, hqF⟩ := h
   have hc := trans_kpair_l hX (hX F hF q hqF) hq
   exact ⟨hc.1, trans_kpair_l hX hc.2 ha⟩
 
@@ -33,7 +33,7 @@ variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 variable {c X T : M.Domain} (hM : Smdl_d I c X T)
   (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
   (hX : M.TransitiveSet X)
-local notation "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
+local_alias "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
 include hT hX
 
 theorem smem_triple_l (q p s t : (L).Domain) : Triple_d L q p s t ↔ Triple_d M q.val p.val s.val t.val := by
@@ -66,13 +66,13 @@ theorem smem_match_wit_l (k : Bool) (B R z F q a t : (L).Domain) :
     · exact smem_rel_l I hM hT hX F r d a
   constructor
   · rintro ⟨r, d, c, hr, hd, hrc, hrel'⟩
-    exact ⟨r.val, d.val, c.val, (smem_below_l I hM hT hX B R z r q).mp hr,
+    exact_pack ⟨r.val, d.val, c.val, (smem_below_l I hM hT hX B R z r q).mp hr,
       (smem_entry_l I hM hT hX d c t).mp hd, (smem_entry_l I hM hT hX r c R).mp hrc, (hrel r d).mp hrel'⟩
   · rintro ⟨r, d, c, hr, hd, hrc, hrel'⟩
     let r' : (L).Domain := ⟨r, hX B.val B.property r hr.1⟩
     let d' : (L).Domain := ⟨d, (trans_entry_l hX t.property hd).1⟩
     let c' : (L).Domain := ⟨c, (trans_entry_l hX t.property hd).2⟩
-    exact ⟨r', d', c', (smem_below_l I hM hT hX B R z r' q).mpr hr,
+    exact_pack ⟨r', d', c', (smem_below_l I hM hT hX B R z r' q).mpr hr,
       (smem_entry_l I hM hT hX d' c' t).mpr hd, (smem_entry_l I hM hT hX r' c' R).mpr hrc, (hrel r' d').mpr hrel'⟩
 
 theorem smem_match_l (k : Bool) (B R z F p s t : (L).Domain) :
@@ -110,11 +110,11 @@ theorem smem_supp_l (B S : (L).Domain) : Supp_d L B S ↔ Supp_d M B.val S.val :
   · intro h t ht p hp
     let t' : (L).Domain := ⟨t, hX S.val S.property t ht⟩
     let p' : (L).Domain := ⟨p, hX t t'.property p hp⟩
-    obtain ⟨a, b, hab, ha, hb⟩ := h t' ((smem_member_l I hM hT t' S).mpr ht) p' ((smem_member_l I hM hT p' t').mpr hp)
+    obtain_dep ⟨a, b, hab, ha, hb⟩ := h t' ((smem_member_l I hM hT t' S).mpr ht) p' ((smem_member_l I hM hT p' t').mpr hp)
     exact ⟨a.val, b.val, (smem_kpair_l I hM hT hX p' a b).mp hab,
       (smem_member_l I hM hT a S).mp ha, (smem_member_l I hM hT b B).mp hb⟩
   · intro h t ht p hp
-    obtain ⟨a, b, hab, ha, hb⟩ := h t.val ((smem_member_l I hM hT t S).mp ht) p.val ((smem_member_l I hM hT p t).mp hp)
+    obtain_dep ⟨a, b, hab, ha, hb⟩ := h t.val ((smem_member_l I hM hT t S).mp ht) p.val ((smem_member_l I hM hT p t).mp hp)
     let a' : (L).Domain := ⟨a, hX S.val S.property a ha⟩
     let b' : (L).Domain := ⟨b, hX B.val B.property b hb⟩
     exact ⟨a', b', (smem_kpair_l I hM hT hX p a' b').mpr hab,

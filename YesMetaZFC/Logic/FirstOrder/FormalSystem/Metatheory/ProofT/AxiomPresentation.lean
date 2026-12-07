@@ -18,6 +18,7 @@ set_option autoImplicit false
 
 universe u v w
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 原理论公理的显式语法证书族。 -/
 structure AxiomPresentation {σ : Signature.{u, v, w}} (T : Theory σ) where
   Certificate : Type
@@ -28,7 +29,7 @@ structure AxiomPresentation {σ : Signature.{u, v, w}} (T : Theory σ) where
 namespace AxiomPresentation
 
 /-- 一条固定公理用唯一证书命名。 -/
-def singleton {σ : Signature.{u, v, w}} (formula : Sentence σ) :
+noncomputable def singleton {σ : Signature.{u, v, w}} (formula : Sentence σ) :
     AxiomPresentation (Theory.singleton formula) where
   Certificate := Unit
   sentence := fun _ => formula
@@ -38,7 +39,7 @@ def singleton {σ : Signature.{u, v, w}} (formula : Sentence σ) :
     exact ⟨(), hTarget.symm⟩
 
 /-- 理论并用带标签的证书和保持两个分支的身份。 -/
-def union {σ : Signature.{u, v, w}} {T U : Theory σ}
+noncomputable def union {σ : Signature.{u, v, w}} {T U : Theory σ}
     (left : AxiomPresentation T) (right : AxiomPresentation U) :
     AxiomPresentation (Theory.union T U) where
   Certificate := Sum left.Certificate right.Certificate
@@ -59,13 +60,13 @@ def union {σ : Signature.{u, v, w}} {T U : Theory σ}
         exact ⟨.inr certificate, hCertificate⟩
 
 /-- 加入固定公理时同步扩张证书分支。 -/
-def insert {σ : Signature.{u, v, w}} (formula : Sentence σ) {T : Theory σ}
+noncomputable def insert {σ : Signature.{u, v, w}} (formula : Sentence σ) {T : Theory σ}
     (presentation : AxiomPresentation T) :
     AxiomPresentation (Theory.insert formula T) :=
   union (singleton formula) presentation
 
 /-- 参数化公理族保留参数及该参数分支的证书。 -/
-def indexed {σ : Signature.{u, v, w}} {Index : Type} {family : Index → Theory σ}
+noncomputable def indexed {σ : Signature.{u, v, w}} {Index : Type} {family : Index → Theory σ}
     (presentations : ∀ index, AxiomPresentation (family index)) :
     AxiomPresentation (fun formula => ∃ index, family index formula) where
   Certificate := (index : Index) × (presentations index).Certificate
@@ -78,7 +79,7 @@ def indexed {σ : Signature.{u, v, w}} {Index : Type} {family : Index → Theory
     exact ⟨⟨index, certificate⟩, hCertificate⟩
 
 /-- 证书指定的公理与待检查闭句作可计算结构比较。 -/
-def check {T : SetTheory} (presentation : AxiomPresentation T)
+noncomputable def check {T : SetTheory} (presentation : AxiomPresentation T)
     (certificate : presentation.Certificate) (formula : SetSentence) : Bool :=
   decide (formula_code (presentation.sentence certificate) = formula_code formula)
 

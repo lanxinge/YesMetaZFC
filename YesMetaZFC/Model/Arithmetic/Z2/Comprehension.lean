@@ -1,8 +1,36 @@
+import YesMetaZFC.Logic.Arithmetic.Z2.Syntax
+import YesMetaZFC.Model.FirstOrder.Semantics
 import YesMetaZFC.Logic.Arithmetic.Z2.Induction
-import YesMetaZFC.Model.Arithmetic.Z2.Structure
 import YesMetaZFC.Model.Interpretation.ModelClosure
 import YesMetaZFC.Model.FirstOrder.Soundness
 
+section _merged_0_Structure
+/-! # 任意双排序算术结构
+
+数集载体及成员关系来自给定结构，不预设外部幂集、标准性或良基性。
+-/
+namespace YesMetaZFC.Model.Arithmetic.Z2
+open Logic FirstOrder Logic.Arithmetic.Z2
+set_option autoImplicit false
+universe u
+
+noncomputable abbrev num_l (ℳ : Structure.{0, 0, 0, u} signature_m) := ℳ.Carrier sort_m.num
+
+noncomputable abbrev set_l (ℳ : Structure.{0, 0, 0, u} signature_m) := ℳ.Carrier sort_m.set
+
+noncomputable def zero_l (ℳ : Structure.{0, 0, 0, u} signature_m) : num_l ℳ :=
+  ℳ.funcInterp .zero .nil
+
+noncomputable def succ_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) : num_l ℳ :=
+  ℳ.funcInterp .succ (.cons n .nil)
+
+noncomputable def mem_l {ℳ : Structure.{0, 0, 0, u} signature_m} (n : num_l ℳ) (X : set_l ℳ) : Prop :=
+  ℳ.relInterp .mem (.cons n (.cons X .nil))
+
+end YesMetaZFC.Model.Arithmetic.Z2
+end _merged_0_Structure
+
+section _merged_1_Comprehension
 /-! # 完整理解及公式归纳的任意模型语义
 
 数域与集域均取模型的整个载体。新集合槽的语义与其值无关，
@@ -88,3 +116,4 @@ theorem induct_m (hZ₂ : Theory.Models ℳ theory_m)
   exact fun n => (hP n).mp (h n)
 
 end YesMetaZFC.Model.Arithmetic.Z2
+end _merged_1_Comprehension

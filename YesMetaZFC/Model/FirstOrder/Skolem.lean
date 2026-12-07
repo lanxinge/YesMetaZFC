@@ -32,7 +32,7 @@ inductive SkolemIndex_m (ℳ : Structure.{u, v, w, x} σ) : Type (max u v w x) w
 namespace Skolem_m
 
 /-- 把具体函数应用装配成独立于语言的多排序闭包规则。 -/
-def rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemIndex_m ℳ) where
+noncomputable def rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemIndex_m ℳ) where
   Arity
     | .func r _ => Σ s, Variable (σ.funcDomain r) s
     | @SkolemIndex_m.witness _ _ b f _ _ _ _ =>
@@ -52,7 +52,7 @@ def rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemIndex_m ℳ) wh
     | .func r ts => ℳ.funcInterp r ts
     | .witness φ ρ h => F.witness φ ρ h
 
-def Closed_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Prop :=
+noncomputable def Closed_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Prop :=
   F.rules_m.Closed_l A
 
 private theorem values_mem_m {A : ∀ s, ℳ.Carrier s → Prop} {ss}
@@ -80,7 +80,7 @@ theorem nonempty_m (F : Skolem_m ℳ) {A : ∀ s, ℳ.Carrier s → Prop}
   exact ⟨(fun i => nomatch i), (fun i => nomatch i)⟩
 
 /-- 任意 Skolem 封闭子集的同层子结构；不额外选择基点。 -/
-def substructure_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop)
+noncomputable def substructure_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop)
     (hA : F.Closed_m A) : Substructure_m ℳ where
   carrier := A
   nonempty := F.nonempty_m hA
@@ -98,7 +98,7 @@ theorem elementary_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop)
   (F.substructure_m A hA).tarski_vaught_m.mpr (F.witness_closed_m A hA)
 
 /-- 对任意生成子集构造实际 Skolem 壳，包含空生成集。 -/
-def hull_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Substructure_m ℳ :=
+noncomputable def hull_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Substructure_m ℳ :=
   F.substructure_m (F.rules_m.Closure_l A) (F.rules_m.closed_l A)
 
 theorem seed_mem_m (F : Skolem_m ℳ) {A : ∀ s, ℳ.Carrier s → Prop} {s a}
@@ -140,7 +140,7 @@ theorem hull_union_iff_m (F : Skolem_m ℳ) {I : Type y}
       (F.hull_m (fun s a => ∃ i, A i s a)).carrier s a := F.rules_m.closure_union_iff_l A
 
 /-- 同时对任意额外指标族封闭的 Skolem 壳；额外运算可以不属于原语言。 -/
-def hull_with_m (F : Skolem_m ℳ) {I : Type y}
+noncomputable def hull_with_m (F : Skolem_m ℳ) {I : Type y}
     (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I)
     (A : ∀ s, ℳ.Carrier s → Prop) : Substructure_m ℳ :=
   F.substructure_m ((F.rules_m.sum_l G).Closure_l A)

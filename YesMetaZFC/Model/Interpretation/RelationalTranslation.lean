@@ -22,42 +22,42 @@ structure Interpretation (σ τ : Signature.{0, 0, 0}) where
 
 
 /-- 旧变量跨过整个新 bound 块。 -/
-def skip (introduced : SortContext τ) {bound : SortContext τ} {sort : τ.SortSymbol}
+noncomputable def skip (introduced : SortContext τ) {bound : SortContext τ} {sort : τ.SortSymbol}
     (entry : Variable bound sort) : Variable (introduced ++ bound) sort :=
   match introduced with
   | [] => entry
   | _ :: rest => .there (skip rest entry)
 
-def weakenTerm (introduced : SortContext τ) {bound free : SortContext τ} {sort : τ.SortSymbol}
+noncomputable def weakenTerm (introduced : SortContext τ) {bound free : SortContext τ} {sort : τ.SortSymbol}
     (term : Term τ bound free sort) : Term τ (introduced ++ bound) free sort :=
   term.renameMapped (skip introduced) VariableRenaming.id
 
 /-- 整个新 bound 块的异质参数列。 -/
-def witnesses (sorts : SortContext τ) {bound free : SortContext τ} :
+noncomputable def witnesses (sorts : SortContext τ) {bound free : SortContext τ} :
     Arguments τ (sorts ++ bound) free sorts :=
   match sorts with
   | [] => .nil
   | sort :: rest => .cons (.bvar .here) ((witnesses rest).weakenBound sort)
 
 /-- 关闭 bound 块，最前面的变量先关闭。 -/
-def existsBlock (sorts : SortContext τ) {bound free : SortContext τ}
+noncomputable def existsBlock (sorts : SortContext τ) {bound free : SortContext τ}
     (body : Formula τ (sorts ++ bound) free) : Formula τ bound free :=
   match sorts with
   | [] => body
   | sort :: rest => existsBlock rest (.existsE sort body)
 
-abbrev TermAssignment (I : Interpretation σ τ) (source : SortContext σ)
+noncomputable abbrev TermAssignment (I : Interpretation σ τ) (source : SortContext σ)
     (bound free : SortContext τ) :=
   {sort : σ.SortSymbol} → Variable source sort → Term τ bound free (I.sort sort)
 
-def weakenAssignment (I : Interpretation σ τ) (introduced : SortContext τ)
+noncomputable def weakenAssignment (I : Interpretation σ τ) (introduced : SortContext τ)
     {source : SortContext σ} {bound free : SortContext τ}
     (assignment : TermAssignment I source bound free) : TermAssignment I source (introduced ++ bound) free :=
   fun entry => weakenTerm introduced (assignment entry)
 
 mutual
 /-- 任意源项的目标关系图，输出是任意目标项。 -/
-def term (I : Interpretation σ τ) {sb sf : SortContext σ}
+noncomputable def term (I : Interpretation σ τ) {sb sf : SortContext σ}
     {bound free : SortContext τ} {sort : σ.SortSymbol}
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
     (input : Term σ sb sf sort) (output : Term τ bound free (I.sort sort)) : Formula τ bound free :=
@@ -72,7 +72,7 @@ def term (I : Interpretation σ τ) {sb sf : SortContext σ}
           (.cons (weakenTerm _ output) (witnesses _))))
 
 /-- 参数图逐槽连接，保留异质排序及所有参数之间的共享变量。 -/
-def arguments (I : Interpretation σ τ) {sb sf : SortContext σ}
+noncomputable def arguments (I : Interpretation σ τ) {sb sf : SortContext σ}
     {bound free : SortContext τ} {sorts : SortContext σ}
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
     (input : Arguments σ sb sf sorts) (output : Arguments τ bound free (sorts.map I.sort)) : Formula τ bound free :=
@@ -83,7 +83,7 @@ def arguments (I : Interpretation σ τ) {sb sf : SortContext σ}
 end
 
 /-- 源 bound 量词提升赋值；源 free 变量只做目标 weakening。 -/
-def liftAssignment (I : Interpretation σ τ) (sort : σ.SortSymbol)
+noncomputable def liftAssignment (I : Interpretation σ τ) (sort : σ.SortSymbol)
     {source : SortContext σ} {bound free : SortContext τ}
     (assignment : TermAssignment I source bound free) :
     TermAssignment I (sort :: source) (I.sort sort :: bound) free :=
@@ -92,7 +92,7 @@ def liftAssignment (I : Interpretation σ τ) (sort : σ.SortSymbol)
   | .there previous => (assignment previous).weakenBound (I.sort sort)
 
 /-- 完整十一构造子翻译；否定不移到项图内部。 -/
-def formula (I : Interpretation σ τ) {sb sf : SortContext σ} {bound free : SortContext τ}
+noncomputable def formula (I : Interpretation σ τ) {sb sf : SortContext σ} {bound free : SortContext τ}
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
     (input : Formula σ sb sf) : Formula τ bound free :=
   match input with
@@ -119,7 +119,7 @@ def formula (I : Interpretation σ τ) {sb sf : SortContext σ} {bound free : So
       (formula I (liftAssignment I sort bs) (weakenAssignment I [I.sort sort] fs) body)
 
 /-- 闭句翻译，无自由赋值参数。 -/
-def sentence (I : Interpretation σ τ) (input : Sentence σ) : Sentence τ :=
+noncomputable def sentence (I : Interpretation σ τ) (input : Sentence σ) : Sentence τ :=
   formula I (fun {sort} (entry : Variable [] sort) => nomatch entry)
     (fun {sort} (entry : Variable [] sort) => nomatch entry) input
 

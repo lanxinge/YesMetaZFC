@@ -58,7 +58,7 @@ theorem tg_round_control_l (hKP : M.Models KP) {w η C : M.Domain}
     (fs : Fs_read_d w C) (nc : Nonempty {x // M.mem x C})
     (ρ : Env (rt_model_l C nc) 54) (valid : Formula.satisfies ρ tg_round0_m) :
     M.mem (ρ.bound 15).val (ρ.bound 18).val ∧ M.IsRegularCardinal (kp_pair_l hKP) (ρ.bound 18).val := by
-  obtain ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp valid
+  obtain_dep ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp valid
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
   exact ⟨data.2.2.1, ti_woodin_regular_l hKP rank limit fs nc _ (.bound 2) seed.2.2.2.1⟩
@@ -72,7 +72,7 @@ private theorem tgr_saved_l (hKP : M.Models KP) {w η C : M.Domain}
     ((Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp valid).1)
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 完整原记录与候选一起搬运；原生秩层给出 δ 的正则性及历史界的合法参数位置。 -/
 theorem Tg_record_d.map_l
@@ -87,8 +87,8 @@ theorem Tg_record_d.map_l
       Rd_entry_d δ δ' j ∧ Rd_entry_d r r' j ∧ Tg_record_d I w' Y S η' C' κ' δ' r' ∧
       Rd_entry_d κ' δ' S ∧ Rd_entry_d χ δ' S ∧ Rd_entry_d χ C' S ∧
       Rr_truth_d I Y S (Formula.isRegularCardinal kpair_convention_l .newest) (fun _ : Fin 1 => δ') := by
-  obtain ⟨w', _, hw'⟩ := map.1.1.2.2 w h.context.omega_mem
-  obtain ⟨η', C', hη, hC, context⟩ := h.context.map_l hZF hΩ mx my map hw'
+  obtain_dep ⟨w', _, hw'⟩ := map.1.1.2.2 w h.context.omega_mem
+  obtain_dep ⟨η', C', hη, hC, context⟩ := h.context.map_l hZF hΩ mx my map hw'
   let N := smdl_structure_l I (R := S) my.2.1
   let D : N.Domain := ⟨C', context.member⟩
   let a : N.Domain := ⟨η', context.height⟩
@@ -114,23 +114,23 @@ theorem Tg_record_d.map_l
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => t)).mpr
       ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l hY) hY.1 _ .newest).mpr ht)
   rcases h.data with ⟨v, record, tuple, hw, hk, hd⟩ | ⟨v, record, tuple, hw, hk, hd⟩
-  · obtain ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
+  · obtain_dep ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
       D hC fs.transitive nd tg_issued0_m tg_issued0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
     have ek := map.1.1.1.2 κ (ρ.bound 24).val.val κ' (hk ▸ images 24) hκ
-    obtain ⟨lt, rt⟩ := tg_issued_control_l hY rank limit fs nd ρ valid
+    obtain_dep ⟨lt, rt⟩ := tg_issued_control_l hY rank limit fs nd ρ valid
     have low := below (ρ.bound 24).val (ρ.bound 5).val ek lt rt.isCardinal.1
-    exact ⟨w', η', C', (ρ.bound 5).val.val, s.val, hw', hη, hC, hd ▸ images 5, hrs,
+    exact_pack ⟨w', η', C', (ρ.bound 5).val.val, s.val, hw', hη, hC, hd ▸ images 5, hrs,
       ⟨context, Or.inl ⟨_, saved, values, ew, ek, rfl⟩⟩,
       ek ▸ lt, low, fs.transitive (ρ.bound 5).val (ρ.bound 5).property b low,
       regular (ρ.bound 5).val rt⟩
-  · obtain ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
+  · obtain_dep ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
       D hC fs.transitive nd tg_saved_record0_m tg_saved_record0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
     have ek := map.1.1.1.2 κ (ρ.bound 17).val.val κ' (hk ▸ images 17) hκ
-    obtain ⟨lt, rt⟩ := tgr_saved_l hY rank limit fs nd ρ valid
+    obtain_dep ⟨lt, rt⟩ := tgr_saved_l hY rank limit fs nd ρ valid
     have low := below (ρ.bound 17).val (ρ.bound 20).val ek lt rt.isCardinal.1
-    exact ⟨w', η', C', (ρ.bound 20).val.val, s.val, hw', hη, hC, hd ▸ images 20, hrs,
+    exact_pack ⟨w', η', C', (ρ.bound 20).val.val, s.val, hw', hη, hC, hd ▸ images 20, hrs,
       ⟨context, Or.inr ⟨_, saved, values, ew, ek, rfl⟩⟩,
       ek ▸ lt, low, fs.transitive (ρ.bound 20).val (ρ.bound 20).property b low,
       regular (ρ.bound 20).val rt⟩

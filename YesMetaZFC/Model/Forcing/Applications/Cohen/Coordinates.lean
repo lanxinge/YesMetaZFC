@@ -27,10 +27,10 @@ theorem fresh_rows_l (hZFC : M.Models ZFC) {ω p} (hω : M.IsOmega ω)
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, kpair_sat_l M hZF.1]
     rfl
-  obtain ⟨n, hn, hf⟩ := ZFC.finite_avoid_l I hZFC hω hp φ ρ (by
+  obtain_dep ⟨n, hn, hf⟩ := ZFC.finite_avoid_l I hZFC hω hp φ ρ (by
     intro n m s _ _ _ hn hm
-    obtain ⟨a, c, hs, ha⟩ := (hφ n s).mp hn
-    obtain ⟨a', c', hs', ha'⟩ := (hφ m s).mp hm
+    obtain_dep ⟨a, c, hs, ha⟩ := (hφ n s).mp hn
+    obtain_dep ⟨a', c', hs', ha'⟩ := (hφ m s).mp hm
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hs hs'
     exact ha.elim (fun h => ha'.elim (fun k => (kpair_injective_l M h k).2)
       (fun k => (kpair_injective_l M h k).2)) (fun h => ha'.elim
@@ -54,8 +54,8 @@ theorem fn_input_l {B R ω X Y : M.Domain} {U : M.Domain → Prop}
   intro p hp
   by_cases hn : ∃ y, Entry_d M a y p
   · exact ⟨p, below_refl_l O hp.1 hp.2.1, hn⟩
-  · obtain ⟨y, hy⟩ := hY
-    obtain ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l _ hZF hω ((hB p).mp hp.1) ha hy hn
+  · obtain_dep ⟨y, hy⟩ := hY
+    obtain_dep ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l _ hZF hω ((hB p).mp hp.1) ha hy hn
     exact ⟨q, subset_below_l hZF hR hp.1 ((hB q).mpr hq) hqp, y, haq⟩
 
 set_predicate Split_d[M] / split_m (ω i j o l p) in M :=
@@ -65,7 +65,7 @@ set_predicate Split_d[M] / split_m (ω i j o l p) in M :=
 variable {B R ω κ P Y o l : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R B) (hZFC : M.Models ZFC) (hU : Generic_d M B R B U)
   (hω : M.IsOmega ω)
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))
 include O hZFC hU hω
 
 omit O in
@@ -80,10 +80,10 @@ theorem rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
   apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => readₛ split_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
   intro p hp
   have hpF := (hB p).mp hp.1
-  obtain ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i j
-  obtain ⟨a, ha⟩ := (I).total i n
-  obtain ⟨c, hc⟩ := (I).total j n
-  obtain ⟨q, d, hd, hq, hqF, haq⟩ := ZF.pfn_insert_l I hZF hpF.1
+  obtain_dep ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i j
+  obtain_dep ⟨a, ha⟩ := (I).total i n
+  obtain_dep ⟨c, hc⟩ := (I).total j n
+  obtain_dep ⟨q, d, hd, hq, hqF, haq⟩ := ZF.pfn_insert_l I hZF hpF.1
     ((hP a).mpr ⟨i, hi, n, hn, ha⟩) ((hY o).mpr (Or.inl rfl)) (hnew a (Or.inl ha))
   have hqN : Fn_d I ω P Y q := ⟨hqF, ZF.finite_insert_l I hZF hω hpF.2 hq⟩
   have hcn : ¬ ∃ v, Entry_d M c v q := by
@@ -92,9 +92,9 @@ theorem rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
     · exact hnew c (Or.inr hc) ⟨v, d', hd', hd'p⟩
     · have hca := (kpair_injective_l M hd' hd).1
       exact hne (kpair_injective_l M ha (hca ▸ hc)).1
-  obtain ⟨r, hr, hqr, hcr⟩ := ZF.fn_insert_l I hZF hω hqN
+  obtain_dep ⟨r, hr, hqr, hcr⟩ := ZF.fn_insert_l I hZF hω hqN
     ((hP c).mpr ⟨j, hj, n, hn, hc⟩) ((hY l).mpr (Or.inr rfl)) hcn
-  refine ⟨r, subset_below_l hZF hR hp.1 ((hB r).mpr hr)
+  refine_pack ⟨r, subset_below_l hZF hR hp.1 ((hB r).mpr hr)
     (fun x hx => hqr x ((hq x).mpr (Or.inl hx))), n, a, c, hn, ha, hc, ?_, hcr⟩
   exact haq.elim fun d hd => ⟨d, hd.1, hqr d hd.2⟩
 
@@ -115,16 +115,16 @@ theorem row_diagonal_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o 
   apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => readₛ diagonal_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
   intro p hp
   have hpF := (hB p).mp hp.1
-  obtain ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i i
-  obtain ⟨a, ha⟩ := (I).total i n
+  obtain_dep ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i i
+  obtain_dep ⟨a, ha⟩ := (I).total i n
   have extend v (hv : M.mem v Y) : ∃ q, Below_d M B R B q p ∧ Entry_d M a v q := by
-    obtain ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l I hZF hω hpF
+    obtain_dep ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l I hZF hω hpF
       ((hP a).mpr ⟨i, hi, n, hn, ha⟩) hv (hnew a (Or.inl ha))
     exact ⟨q, subset_below_l hZF hR hp.1 ((hB q).mpr hq) hqp, haq⟩
   by_cases hnA : M.mem n A
-  · obtain ⟨q, hq, haq⟩ := extend o ((hY o).mpr (Or.inl rfl))
-    exact ⟨q, hq, n, a, hn, ha, Or.inl ⟨hnA, haq⟩⟩
-  · obtain ⟨q, hq, haq⟩ := extend l ((hY l).mpr (Or.inr rfl))
-    exact ⟨q, hq, n, a, hn, ha, Or.inr ⟨hnA, haq⟩⟩
+  · obtain_dep ⟨q, hq, haq⟩ := extend o ((hY o).mpr (Or.inl rfl))
+    exact_pack ⟨q, hq, n, a, hn, ha, Or.inl ⟨hnA, haq⟩⟩
+  · obtain_dep ⟨q, hq, haq⟩ := extend l ((hY l).mpr (Or.inr rfl))
+    exact_pack ⟨q, hq, n, a, hn, ha, Or.inr ⟨hnA, haq⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

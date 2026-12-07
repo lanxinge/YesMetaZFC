@@ -15,7 +15,7 @@ open Nonlogical.BasicSetTheory QuineEncoding
 
 set_option autoImplicit false
 
-private abbrev Project := _root_.YesMetaZFC.SetTheory.Definitional.Project.Sentence
+private noncomputable abbrev Project := _root_.YesMetaZFC.SetTheory.Definitional.Project.Sentence
 
 /-- ZFC 公理行的语法证书；schema 携带实际的参数数目和公式。 -/
 inductive ZFCAxiomCertificate where
@@ -37,7 +37,7 @@ namespace ZFCAxiomCertificate
 open _root_.YesMetaZFC.SetTheory
 
 /-- 从证书直接重建 Project 公理闭句。 -/
-def sentence : ZFCAxiomCertificate → Project
+noncomputable def sentence : ZFCAxiomCertificate → Project
   | .extensionality => Axioms.extensionality
   | .emptySet => Axioms.emptySet
   | .pairing => Axioms.pairing
@@ -83,7 +83,7 @@ theorem complete {formula : Project}
 end ZFCAxiomCertificate
 
 /-- ZFC 公理像的精确证书表示。 -/
-def intrinsic_zfc_base_axiom_presentation :
+noncomputable def intrinsic_zfc_base_axiom_presentation :
     AxiomPresentation intrinsic_zfc_axiom_theory where
   Certificate := ZFCAxiomCertificate
   sentence := fun certificate => project_sentence certificate.sentence
@@ -94,7 +94,7 @@ def intrinsic_zfc_base_axiom_presentation :
     exact ⟨certificate, congrArg project_sentence hCertificate⟩
 
 /-- 完整支撑公理理论的公理检查入口。 -/
-def intrinsic_zfc_axiom_presentation : AxiomPresentation intrinsic_zfc_theory :=
+noncomputable def intrinsic_zfc_axiom_presentation : AxiomPresentation intrinsic_zfc_theory :=
   AxiomPresentation.union intrinsic_zfc_base_axiom_presentation
     intrinsic_proof_axiom_presentation
 

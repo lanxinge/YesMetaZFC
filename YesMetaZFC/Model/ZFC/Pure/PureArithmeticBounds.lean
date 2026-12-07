@@ -20,7 +20,7 @@ noncomputable abbrev add (hℳ : Theory.Models ℳ theory) := arithmetic hℳ .a
 noncomputable abbrev mul (hℳ : Theory.Models ℳ theory) := arithmetic hℳ .multiplication
 noncomputable abbrev power (hℳ : Theory.Models ℳ theory) := arithmetic hℳ .exponentiation
 
-def Le (left right : Carrier ℳ) : Prop := left = right ∨ membership ℳ left right
+noncomputable def Le (left right : Carrier ℳ) : Prop := left = right ∨ membership ℳ left right
 
 theorem ordinal (hℳ : Theory.Models ℳ theory) {value : Carrier ℳ}
     (hValue : membership ℳ value (omega hℳ)) :
@@ -158,7 +158,7 @@ theorem positive_square_bound (hℳ : Theory.Models ℳ theory) {base : Carrier 
   have hNonempty := _root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_isNonemptyOnOrdinals
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hBase)
     hPositive (succ hℳ (zero hℳ)) (ordinal hℳ hOne) _ hPrevious
-  obtain ⟨previous, hValue, hProduct⟩ :=
+  obtain_dep ⟨previous, hValue, hProduct⟩ :=
     (_root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_successor_iff (project_modelsZF hℳ)
       (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hBase) (ordinal hℳ hOne)
       (succ_project hℳ _)).mp (arithmetic_correct hℳ .exponentiation hBase (succ_mem hℳ hOne))

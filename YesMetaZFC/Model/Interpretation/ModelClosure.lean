@@ -12,7 +12,7 @@ universe u v w x
 variable {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
 
 /-- 按排序列表逐个接收参数，避免每个闭句重新拆解异质值列。 -/
-def Curried : (free : SortContext σ) → (Values ℳ.Carrier free → Prop) → Prop
+noncomputable def Curried : (free : SortContext σ) → (Values ℳ.Carrier free → Prop) → Prop
   | .nil, body => body .nil
   | .cons _ rest, body => ∀ value, Curried rest (fun args => body (.cons value args))
 

@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.save_round_native_l {w N R η C : M.Domain}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N)
@@ -46,25 +46,25 @@ theorem Tg_context_d.save_round_native_l {w N R η C : M.Domain}
   have regular := (tg_round_control_l hK rankC limitC fs nc ρ valid).2
   have data := ((tg_round0_sat_l ρ).mp valid).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
-  obtain ⟨above, _, _, _, _, _, language, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
+  obtain_dep ⟨above, _, _, _, _, _, language, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
   let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)
     (Fin.cases (.bound 50) (Fin.cases (.bound 51) (Fin.cases (.bound 52) (fun _ => .bound 53))))))
-  obtain ⟨L, W, _, hWC, X, K, R₀, F, c, d, Y, S, j, κ', U', D', u', image⟩ := tg_image_absolute_l ground omega rankC fs nc ρ
+  obtain_dep ⟨L, W, _, hWC, X, K, R₀, F, c, d, Y, S, j, κ', U', D', u', image⟩ := tg_image_absolute_l ground omega rankC fs nc ρ
     (.bound 16) (.bound 21) (.bound 18) (.bound 23) (.bound 24) (.bound 31) (.bound 32) (.bound 34)
     (.bound 15) (.bound 12) (.bound 11) (.bound 36) (.bound 38) (.bound 2) (.bound 1) (.bound 0)
     s (Subtype.ext hw) regular image
   have full := image
-  obtain ⟨rankX, source, hLδ, hκL, hτL,
+  obtain_dep ⟨rankX, source, hLδ, hκL, hτL,
     rankW, hQW, loc, card, strong, mx, my, ultra, crit, bound, limit, iU, iD, iu, pool, reply⟩ := full
   have limitL := card.limit_l hK source.transitive (source.algebra_l hK).pair
   have high : N₀.mem (ρ.bound 39).val L :=
     limitL.1.transitive (ρ.bound 15).val hτL (ρ.bound 39).val ((Formula.satisfies_mem_iff ..).mp above)
   -- 原语言的 Vτ 与原模型的实际 Vτ 相同，故其常量域属于 V_L。
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_m, Formula.satisfies_conj_iff] at language
-  obtain ⟨_, _, base, constants, _⟩ := language
+  obtain_dep ⟨_, _, base, constants, _⟩ := language
   have relative := (vr_sat_l hK fs.transitive nc ρ (.bound 15) (.bound 14)).mp base
   have oτ := limitL.1.mem hτL
-  obtain ⟨B, rB⟩ := ZF.v_exists_l J native oτ
+  obtain_dep ⟨B, rB⟩ := ZF.v_exists_l J native oτ
   have hBC := ZF.v_mem_l J native rB rankC (ZF.v_ordinal_height_l native rankC oτ (ρ.bound 15).property)
   have eq := vr_agree_l native fs.transitive (ρ.bound 14).property rB (fs.transitive B hBC) relative
   have rτ : V_d J (ρ.bound 15).val (ρ.bound 14).val := by rw [eq]; exact rB
@@ -85,11 +85,11 @@ theorem Tg_context_d.save_round_native_l {w N R η C : M.Domain}
   have limit : Rr_truth_d I N R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => L.val) :=
     (rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
       (fun _ : Fin 1 => L)).mpr ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limitL)
-  obtain ⟨r, saved, code⟩ := context.save_l I hZF.1 ext limit rank hWC nc ρ valid hw ⟨hτW, hU, hQW, hanswer⟩
+  obtain_dep ⟨r, saved, code⟩ := context.save_l I hZF.1 ext limit rank hWC nc ρ valid hw ⟨hτW, hU, hQW, hanswer⟩
   have slots : (fun i => ((s i).eval ρ).val) = (fun i => (ρ.bound ([47,48,49,50,51,52,53].get i)).val) := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))) i
-  exact ⟨L, W, r, saved, code, high, X, K, R₀, F, c, d, Y, S, j, κ', U', D', u', slots ▸ image⟩
+  exact_pack ⟨L, W, r, saved, code, high, X, K, R₀, F, c, d, Y, S, j, κ', U', D', u', slots ▸ image⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

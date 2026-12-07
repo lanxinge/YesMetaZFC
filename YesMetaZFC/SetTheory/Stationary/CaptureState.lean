@@ -42,8 +42,8 @@ set_predicate Cs_link_d / cs_link_m (ω V v:4 w:4) in M using I :=
 
 section Actual
 variable (hZFC : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l hZFC
-local notation "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z₀" => ZFC.models_zf_l hZFC
+local_alias "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω χ H δ V A B F : M.Domain}
   (hω : M.IsOmega ω)
   (regular : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
@@ -59,37 +59,37 @@ theorem cs_advance_l
     {v : Fin 4 → M.Domain} (state : Cs_state_d 𝕀 ω V H F v) :
     ∃ w : Fin 4 → M.Domain, Cs_state_d 𝕀 ω V H F w ∧ Cs_link_d 𝕀 ω V v w := by
   classical
-  obtain ⟨elementary,small,hw,hF,ha,haV,table,_⟩ := state
-  obtain ⟨c,R,d,S,model,sub,elem⟩ := elementary
-  obtain ⟨D,hD,pick⟩ := cq_pick_l 𝕀 Z₀ hω table hw
+  obtain_dep ⟨elementary,small,hw,hF,ha,haV,table,_⟩ := state
+  obtain_dep ⟨c,R,d,S,model,sub,elem⟩ := elementary
+  obtain_dep ⟨D,hD,pick⟩ := cq_pick_l 𝕀 Z₀ hω table hw
   have extend : ∃ Y P, Bh_elem_d 𝕀 ω H Y ∧ M.CardinalLessOrEqual 𝕀 Y ω ∧
       M.MemberSubset (v 1) Y ∧ M.mem P Y ∧ M.mem P V ∧ M.MemberSubset (v 2) P ∧
       (∀ x, M.mem x (v 2) → (M.mem x Y ↔ M.mem x (v 1))) ∧
       (M.MemberSubset D V → Ct_predense_d 𝕀 ω V D → Cs_done_d D Y P) := by
     by_cases task : M.MemberSubset D V ∧ Ct_predense_d 𝕀 ω V D
-    · obtain ⟨Y,e,T,sy,ey,xy,count,capture,keep⟩ := cp_selector_step_l hZFC hω regular above hH
+    · obtain_dep ⟨Y,e,T,sy,ey,xy,count,capture,keep⟩ := cp_selector_step_l hZFC hω regular above hH
         model sub elem fn ready select hw hF hD ha task.1 haV task.2 small
-      obtain ⟨b,hbD,hbY,t,ht,hit⟩ := capture
-      obtain ⟨P,hPY,hPV,ap,hbP,support⟩ := cp_protect_l hZFC hω regular above hH model sy ey
+      obtain_dep ⟨b,hbD,hbY,t,ht,hit⟩ := capture
+      obtain_dep ⟨P,hPY,hPV,ap,hbP,support⟩ := cp_protect_l hZFC hω regular above hH model sy ey
         limit rank haV (task.1 b hbD) (xy _ ha) hbY
-      exact ⟨Y,P,⟨c,R,e,T,model,sy,ey⟩,count,xy,hPY,hPV,ap,keep,
+      exact_pack ⟨Y,P,⟨c,R,e,T,model,sy,ey⟩,count,xy,hPY,hPV,ap,keep,
         fun _ _ => ⟨b,hbD,hbY,hbP,support,t,ht,hit⟩⟩
-    · exact ⟨v 1,v 2,⟨c,R,d,S,model,sub,elem⟩,small,fun _ h => h,ha,haV,
+    · exact_pack ⟨v 1,v 2,⟨c,R,d,S,model,sub,elem⟩,small,fun _ h => h,ha,haV,
         (fun _ h => h),(fun _ _ => Iff.rfl),fun h₁ h₂ => (task ⟨h₁,h₂⟩).elim⟩
-  obtain ⟨Y,P,elementary,count,xy,hPY,hPV,ap,keep,done⟩ := extend
-  obtain ⟨f,fi⟩ := count
-  obtain ⟨E,enum,retract⟩ := ZF.injection_retract_l 𝕀 Z₀ fi (fun _ h => h) (xy _ hw)
-  obtain ⟨d',J,succ,table',append⟩ := cq_append_l 𝕀 Z₀ hω table xy enum
+  obtain_dep ⟨Y,P,elementary,count,xy,hPY,hPV,ap,keep,done⟩ := extend
+  obtain_dep ⟨f,fi⟩ := count
+  obtain_dep ⟨E,enum,retract⟩ := ZF.injection_retract_l 𝕀 Z₀ fi (fun _ h => h) (xy _ hw)
+  obtain_dep ⟨d',J,succ,table',append⟩ := cq_append_l 𝕀 Z₀ hω table xy enum
   have last : Cq_last_d 𝕀 ω d' Y J := by
     intro n sn x hx
     have hn := hω.transitive (ZF.modelsKP Z₀) d' table'.1 n sn.predecessor_mem
     have eq := sn.predecessor_eq Z₀.1 (hω.members_areOrdinals (ZF.modelsKP Z₀) n hn) succ
     subst n
-    obtain ⟨e,he,value⟩ := fi.1.2.2 x hx
-    obtain ⟨p,pair⟩ := (𝕀).total (v 0) e
+    obtain_dep ⟨e,he,value⟩ := fi.1.2.2 x hx
+    obtain_dep ⟨p,pair⟩ := (𝕀).total (v 0) e
     exact ⟨e,p,he,pair,(append.new_l 𝕀 (ZF.modelsKP Z₀) he pair).mpr (retract x e value)⟩
   let w : Fin 4 → M.Domain := fun i => [d',Y,P,J].get i
-  exact ⟨w,⟨elementary,⟨f,fi⟩,xy _ hw,xy _ hF,hPY,hPV,table',last⟩,
+  exact_pack ⟨w,⟨elementary,⟨f,fi⟩,xy _ hw,xy _ hF,hPY,hPV,table',last⟩,
     succ,xy,ap,keep,⟨E,enum,append⟩,D,hD,pick,done⟩
 
 include hω in
@@ -99,18 +99,18 @@ theorem cs_start_l {X a : M.Domain} (elementary : Bh_elem_d 𝕀 ω H X)
     (ha : M.mem a X) (haV : M.mem a V) :
     ∃ o, ∃ v : Fin 4 → M.Domain, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf (v 0) o ∧
       v 1 = X ∧ v 2 = a ∧ Cs_state_d 𝕀 ω V H F v := by
-  obtain ⟨f,fi⟩ := small
-  obtain ⟨E,enum,retract⟩ := ZF.injection_retract_l 𝕀 Z₀ fi (fun _ h => h) hw
-  obtain ⟨o,d,J,empty,succ,table,append⟩ := cq_one_l 𝕀 Z₀ hω enum
+  obtain_dep ⟨f,fi⟩ := small
+  obtain_dep ⟨E,enum,retract⟩ := ZF.injection_retract_l 𝕀 Z₀ fi (fun _ h => h) hw
+  obtain_dep ⟨o,d,J,empty,succ,table,append⟩ := cq_one_l 𝕀 Z₀ hω enum
   have last : Cq_last_d 𝕀 ω d X J := by
     intro n sn x hx
     have hn := hω.transitive (ZF.modelsKP Z₀) d table.1 n sn.predecessor_mem
     have eq := sn.predecessor_eq Z₀.1 (hω.members_areOrdinals (ZF.modelsKP Z₀) n hn) succ
     subst n
-    obtain ⟨e,he,value⟩ := fi.1.2.2 x hx
-    obtain ⟨p,pair⟩ := (𝕀).total o e
+    obtain_dep ⟨e,he,value⟩ := fi.1.2.2 x hx
+    obtain_dep ⟨p,pair⟩ := (𝕀).total o e
     exact ⟨e,p,he,pair,(append.new_l 𝕀 (ZF.modelsKP Z₀) he pair).mpr (retract x e value)⟩
-  exact ⟨o,(fun i => [d,X,a,J].get i),empty,succ,rfl,rfl,elementary,⟨f,fi⟩,hw,hF,ha,haV,table,last⟩
+  exact_pack ⟨o,(fun i => [d,X,a,J].get i),empty,succ,rfl,rfl,elementary,⟨f,fi⟩,hw,hF,ha,haV,table,last⟩
 
 end Actual
 end YesMetaZFC.SetTheory.Stationary

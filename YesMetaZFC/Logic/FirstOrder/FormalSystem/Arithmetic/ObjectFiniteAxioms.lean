@@ -13,21 +13,21 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding IntrinsicQu
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def axioms (sentences : List SetSentence) : SetTheory := fun φ => φ ∈ sentences
+noncomputable def axioms (sentences : List SetSentence) : SetTheory := fun φ => φ ∈ sentences
 
-def certificates (sentences : List SetSentence) : AxiomPresentation (axioms sentences) where
+noncomputable def certificates (sentences : List SetSentence) : AxiomPresentation (axioms sentences) where
   Certificate := Fin sentences.length
   sentence i := sentences[i]
   sound i := List.getElem_mem i.isLt
   complete := by
     intro φ h
-    obtain ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
+    obtain_dep ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
     exact ⟨⟨i, hi⟩, hφ⟩
 
-def entries (sentences : List SetSentence) (key : Nat → Nat) : List ObjectFiniteTable.Entry :=
+noncomputable def entries (sentences : List SetSentence) (key : Nat → Nat) : List ObjectFiniteTable.Entry :=
   (List.finRange sentences.length).map (fun i => (key i.val, SyntaxEncode.formula sentences[i]))
 
-def checked (sentences : List SetSentence) (key : Nat → Nat) (packet : Nat) (φ : SetSentence) : Bool :=
+noncomputable def checked (sentences : List SetSentence) (key : Nat → Nat) (packet : Nat) (φ : SetSentence) : Bool :=
   (List.finRange sentences.length).any (fun i =>
     decide (packet = key i.val) && (AxiomPresentation.singleton sentences[i]).check () φ)
 
@@ -43,7 +43,7 @@ theorem checked_sound {sentences : List SetSentence} {key : Nat → Nat} {packet
 
 theorem checked_complete (sentences : List SetSentence) (key : Nat → Nat) {φ : SetSentence}
     (h : axioms sentences φ) : ∃ packet, checked sentences key packet φ = true := by
-  obtain ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
+  obtain_dep ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
   exact ⟨key i, (checked_eq_true_iff sentences key (key i) φ).mpr ⟨⟨i, hi⟩, rfl, hφ⟩⟩
 
 theorem positive {T : SetTheory} (sentences : List SetSentence) (key : Nat → Nat)
@@ -76,7 +76,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T) (sentences : List SetSe
       (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hKey))
 
 /-- 有限公理成员关系的全部表示字段，不要求额外表示假设。 -/
-def presentation {T : SetTheory} (C : CertificateCore T) (sentences : List SetSentence) (key : Nat → Nat) :
+noncomputable def presentation {T : SetTheory} (C : CertificateCore T) (sentences : List SetSentence) (key : Nat → Nat) :
     Delta1AxiomPresentation T (axioms sentences) where
   condition := ObjectFiniteTable.template (entries sentences key)
   delta0 packet output := by

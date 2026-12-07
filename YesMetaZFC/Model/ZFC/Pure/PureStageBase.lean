@@ -16,21 +16,21 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature PureFunctionDefinitions.parameterSorts
 universe x
 
-def emptyGraph {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
+noncomputable def emptyGraph {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
   PureFunctionDefinitions.comprehension .falsum
 
 private theorem empty_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {parameters : SortContext ℒ} (args : Values ℳ.Carrier parameters) :
     ∃ output, emptyGraph.satisfies (templateEnv (.cons output args)) ∧
       ∀ other, emptyGraph.satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain ⟨output, hEmpty⟩ := PureModel.empty hℳ
+  obtain_dep ⟨output, hEmpty⟩ := PureModel.empty hℳ
   have hGraph : emptyGraph.satisfies (templateEnv (.cons output args)) :=
     (PureFunctionDefinitions.comprehension_correct .falsum args output).mpr
       (fun element => ⟨hEmpty element, False.elim⟩)
   exact ⟨output, hGraph, fun other hOther =>
     PureFunctionDefinitions.comprehension_unique hℳ .falsum args other output hOther hGraph⟩
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .emptySet => PureFunctionDefinitions.graph .emptySet
@@ -60,11 +60,11 @@ def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
   | .orderedPairReverse => PureOmegaAndReverse.graph .orderedPairReverse
   | _ => emptyGraph
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .emptySet | .powerSet | .unorderedPair | .singleton | .union | .successor | .orderedPair | .leftProjection | .rightProjection | .application | .cartesianProduct | .mappingCollection | .domain | .range | .identity | .restriction | .binaryUnion | .symmetricDifference | .relationConverse | .relationComposition | .membershipRelation | .image | .inductiveCore | .omega | .orderedPairReverse => true
   | _ => false
 
-def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation symbol := match symbol with

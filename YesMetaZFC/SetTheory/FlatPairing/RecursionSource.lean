@@ -9,9 +9,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω μ Y : M.Domain} (hω : M.IsOmega ω) (hW : V_d I μ Y) (hωY : M.mem ω Y)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
 theorem rt_fp_domain_l (A F : (N).Domain) :
     (N).IsDomainOf J A F ↔ M.IsDomainOf K A.val F.val := by
@@ -21,7 +21,7 @@ theorem rt_fp_domain_l (A F : (N).Domain) :
   · intro h x
     constructor
     · intro hx
-      obtain ⟨y, hxy⟩ := (h ⟨x, trans A.val A.property x hx⟩).mp hx
+      obtain_dep ⟨y, hxy⟩ := (h ⟨x, trans A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y F).mp hxy⟩
     · rintro ⟨y, hxy⟩
       have xy := rt_fp_coordinates_l I hZF hω hW F.property hxy
@@ -29,7 +29,7 @@ theorem rt_fp_domain_l (A F : (N).Domain) :
   · intro h x
     constructor
     · intro hx
-      obtain ⟨y, hxy⟩ := (h x.val).mp hx
+      obtain_dep ⟨y, hxy⟩ := (h x.val).mp hx
       exact ⟨⟨y, (rt_fp_coordinates_l I hZF hω hW F.property hxy).2⟩, (entry _ _ F).mpr hxy⟩
     · rintro ⟨y, hxy⟩
       exact (h x.val).mpr ⟨y.val, (entry x y F).mp hxy⟩
@@ -42,7 +42,7 @@ theorem rt_fp_restriction_l (P F A : (N).Domain) :
     refine ⟨(rt_fp_relation_l I hZF hω hW hωY P).mp rel, fun x y => ⟨?_, ?_⟩⟩
     · intro hxy
       have xy := rt_fp_coordinates_l I hZF hω hW P.property hxy
-      obtain ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry _ _ P).mpr hxy)
+      obtain_dep ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry _ _ P).mpr hxy)
       exact ⟨hx, (entry _ _ F).mp he⟩
     · rintro ⟨hx, hxy⟩
       have xy := rt_fp_coordinates_l I hZF hω hW F.property hxy

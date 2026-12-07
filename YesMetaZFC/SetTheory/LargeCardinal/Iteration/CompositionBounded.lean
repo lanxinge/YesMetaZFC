@@ -25,19 +25,19 @@ theorem it_comp0_iff_l {B f g h : M.Domain}
   · intro c
     refine ⟨?_,fun x z => ⟨?_,?_⟩⟩
     · intro p hp
-      obtain ⟨x,_,z,_,tag⟩ := c.1 p hp
+      obtain_dep ⟨x,_,z,_,tag⟩ := c.1 p hp
       exact ⟨x,z,tag⟩
     · rintro ⟨p,tag,ph⟩
-      obtain ⟨x₀,hx,z₀,hz,tag₀⟩ := c.1 p ph
+      obtain_dep ⟨x₀,hx,z₀,hz,tag₀⟩ := c.1 p ph
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag₀
-      obtain ⟨y,_,xy,yz⟩ := (c.2 x hx z hz).mp ⟨p,tag,ph⟩
+      obtain_dep ⟨y,_,xy,yz⟩ := (c.2 x hx z hz).mp ⟨p,tag,ph⟩
       exact ⟨y,xy,yz⟩
     · rintro ⟨y,xy,yz⟩
       exact (c.2 x (bf xy).1 z (bg yz).2).mpr ⟨y,(bf xy).2,xy,yz⟩
   · intro c
     refine ⟨fun p hp => ?_,fun x _ z _ => (c.2 x z).trans (exists_congr fun y => ?_)⟩
-    · obtain ⟨x,z,tag⟩ := c.1 p hp
-      obtain ⟨y,xy,yz⟩ := (c.2 x z).mp ⟨p,tag,hp⟩
+    · obtain_dep ⟨x,z,tag⟩ := c.1 p hp
+      obtain_dep ⟨y,xy,yz⟩ := (c.2 x z).mp ⟨p,tag,hp⟩
       exact ⟨x,(bf xy).1,z,(bg yz).2,tag⟩
     · exact ⟨fun h => ⟨(bf h.1).2,h⟩,And.right⟩
 
@@ -48,7 +48,7 @@ theorem it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
   obtain ⟨B,b⟩ := KP.exists_union K U
   refine ⟨B,fun {p x z} hp tag => ?_⟩
   have bound a (ha : a = x ∨ a = z) : M.mem a B := by
-    obtain ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
+    obtain_dep ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
     exact (b a).mpr ⟨w,(un w).mpr ⟨p,hp,pw⟩,wa⟩
   exact ⟨bound x (.inl rfl),bound z (.inr rfl)⟩
 

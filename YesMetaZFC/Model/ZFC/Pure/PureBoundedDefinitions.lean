@@ -17,14 +17,14 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := SetSort.set
+noncomputable abbrev s := SetSort.set
 
 inductive Primitive : FunctionSymbol → Type where
   | finiteSubsetCollection : Primitive .finiteSubsetCollection
   | powerSetBijection : Primitive .powerSetBijection
   | indexOrder : Primitive .indexOrder
 
-def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
   | .finiteSubsetCollection => finite_subset_collection_member_condition (.fvar .here)
@@ -37,7 +37,7 @@ def condition {symbol : FunctionSymbol} (primitive : Primitive symbol) :
       (index_order_member_condition (.fvar (.there .here)) sourceCarrier
         (.fvar (.there (.there (.there .here)))) (.fvar .here))
 
-def ambientTerm {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def ambientTerm {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     SetTerm [] (signature.funcDomain symbol) :=
   match primitive with
   | .finiteSubsetCollection => power_set_term (.fvar .here)
@@ -47,7 +47,7 @@ def ambientTerm {symbol : FunctionSymbol} (primitive : Primitive symbol) :
       let maps := mapping_collection_term (.fvar (.there .here)) (.fvar (.there (.there (.there .here))))
       cartesian_product_term maps maps
 
-def specification {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def specification {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     SetFormula [] (s :: signature.funcDomain symbol) :=
   match primitive with
   | .finiteSubsetCollection => finite_subset_collection_spec (.fvar (.there .here)) (.fvar .here)
@@ -59,11 +59,11 @@ theorem dependencies_covered {symbol : FunctionSymbol} (primitive : Primitive sy
     formulaCovered PureStageTwoBase.functionCovered PureNaturalRelations.relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
-def body {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def body {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   openFormula PureNaturalRelations.interpretation (condition primitive)
 
-def graph {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 

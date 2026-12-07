@@ -15,7 +15,7 @@ attribute [local implicit_reducible] PureProjectEmbedding.reduct _root_.YesMetaZ
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def Witness (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .set) : Prop :=
+noncomputable def Witness (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .set) : Prop :=
   ∃ trace, mem 𝒩 trace (powerset 𝒩 (w 𝒩)) ∧ mem 𝒩 root trace ∧ Closed step trace
 
 /-- 相同根值的轨迹对应只依赖自然数行上的局部对应。 -/
@@ -114,10 +114,10 @@ theorem collect (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · intro point hp
       exact False.elim (PureSourceNumerals.empty_spec h𝒩 point hp)
   | cons root roots ih =>
-    obtain ⟨left, hLeft, hRoot, hClosed⟩ := hRoots root List.mem_cons_self
-    obtain ⟨right, hRight, hRootsMem, hRightClosed⟩ := ih
+    obtain_dep ⟨left, hLeft, hRoot, hClosed⟩ := hRoots root List.mem_cons_self
+    obtain_dep ⟨right, hRight, hRootsMem, hRightClosed⟩ := ih
       (fun point hp => hRoots point (List.mem_cons_of_mem root hp))
-    obtain ⟨joined, hBound, hLeftSub, hRightSub, hJoined⟩ :=
+    obtain_dep ⟨joined, hBound, hLeftSub, hRightSub, hJoined⟩ :=
       merge h𝒩 step hMono hLeft hRight hClosed hRightClosed
     refine ⟨joined, hBound, ?_, hJoined⟩
     intro point hp

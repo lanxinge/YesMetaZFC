@@ -9,17 +9,17 @@ import YesMetaZFC.Logic.Arithmetic.Z2.Syntax
 namespace YesMetaZFC.Logic.Arithmetic.PA.Translation
 open FirstOrder
 set_option autoImplicit false
-local notation "σ₀" => Arithmetic.signature_m
-local notation "τ" => Z2.signature_m
+local_alias "σ₀" => Arithmetic.signature_m
+local_alias "τ" => Z2.signature_m
 
-def context_m (Γ : SortContext σ₀) : SortContext τ := Γ.map (fun _ => Z2.sort_m.num)
+noncomputable def context_m (Γ : SortContext σ₀) : SortContext τ := Γ.map (fun _ => Z2.sort_m.num)
 
-def variable_m {Γ : SortContext σ₀} {s : Arithmetic.sort_m} :
+noncomputable def variable_m {Γ : SortContext σ₀} {s : Arithmetic.sort_m} :
     Variable Γ s → Variable (context_m Γ) Z2.sort_m.num
   | .here => .here
   | .there v => .there (variable_m v)
 
-private def app {Γ Δ : SortContext σ₀} (f : Arithmetic.func_m) :
+private noncomputable def app {Γ Δ : SortContext σ₀} (f : Arithmetic.func_m) :
     Arguments τ (context_m Γ) (context_m Δ) (context_m ((σ₀).funcDomain f)) →
       Term τ (context_m Γ) (context_m Δ) .num :=
   match f with
@@ -29,19 +29,19 @@ private def app {Γ Δ : SortContext σ₀} (f : Arithmetic.func_m) :
   | .mul => Term.app (σ := τ) .mul
 
 mutual
-def term_m {Γ Δ : SortContext σ₀} : {s : Arithmetic.sort_m} →
+noncomputable def term_m {Γ Δ : SortContext σ₀} : {s : Arithmetic.sort_m} →
     Term σ₀ Γ Δ s → Term τ (context_m Γ) (context_m Δ) .num
   | _, .bvar v => .bvar (variable_m v)
   | _, .fvar v => .fvar (variable_m v)
   | _, .app f a => app f (arguments_m a)
 
-def arguments_m {Γ Δ : SortContext σ₀} : {Θ : SortContext σ₀} →
+noncomputable def arguments_m {Γ Δ : SortContext σ₀} : {Θ : SortContext σ₀} →
     Arguments σ₀ Γ Δ Θ → Arguments τ (context_m Γ) (context_m Δ) (context_m Θ)
   | _, .nil => .nil
   | _, .cons t a => .cons (term_m t) (arguments_m a)
 end
 
-def formula_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Formula τ (context_m Γ) (context_m Δ)
+noncomputable def formula_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Formula τ (context_m Γ) (context_m Δ)
   | .falsum => .falsum
   | .truth => .truth
   | .rel r _ => nomatch r
@@ -54,7 +54,7 @@ def formula_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Formula τ (
   | .forallE _ φ => .forallE .num (formula_m φ)
   | .existsE _ φ => .existsE .num (formula_m φ)
 
-def renaming_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming Γ Δ) :
+noncomputable def renaming_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming Γ Δ) :
     VariableRenaming (context_m Γ) (context_m Δ) :=
   fun {s} v => match Γ, v with
     | [], v => nomatch v
@@ -68,7 +68,7 @@ def renaming_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming Γ Δ) :
   | here => rfl
   | there v h => exact h (fun v => ρ (.there v))
 
-def substitution_m {Γ Θ Ξ : SortContext σ₀} (ρ : VariableSubstitution σ₀ Γ Θ Ξ) :
+noncomputable def substitution_m {Γ Θ Ξ : SortContext σ₀} (ρ : VariableSubstitution σ₀ Γ Θ Ξ) :
     VariableSubstitution τ (context_m Γ) (context_m Θ) (context_m Ξ) :=
   fun {s} v => match Γ, v with
     | [], v => nomatch v

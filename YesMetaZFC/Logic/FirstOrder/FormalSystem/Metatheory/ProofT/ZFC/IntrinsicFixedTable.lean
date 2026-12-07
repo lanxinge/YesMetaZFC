@@ -33,7 +33,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- ZFC 的八条固定公理；schema 实例由独立的内在分支表提供。 -/
-def fixed_sentences :
+noncomputable def fixed_sentences :
     List _root_.YesMetaZFC.SetTheory.Definitional.Project.Sentence :=
   [ Axioms.extensionality,
     Axioms.emptySet,
@@ -45,7 +45,7 @@ def fixed_sentences :
     Axioms.choice ]
 
 /-- 把带下标的 Project 句子转换为固定表行。 -/
-def fixed_rows_from :
+noncomputable def fixed_rows_from :
     Nat →
       List _root_.YesMetaZFC.SetTheory.Definitional.Project.Sentence →
         List (Nat × closed_term)
@@ -64,7 +64,7 @@ def fixed_rows_from :
       simp [fixed_rows_from, ih]
 
 /-- 当前 ZFC 固定公理的内在证书表。 -/
-def fixed_table : FixedAxiomTable where
+noncomputable def fixed_table : FixedAxiomTable where
   rows := fixed_rows_from 0 fixed_sentences
 
 @[simp] theorem fixed_table_rows :
@@ -72,11 +72,11 @@ def fixed_table : FixedAxiomTable where
   rfl
 
 /-- 八条 ZFC 固定公理的 Quine 公式序列。 -/
-def fixed_formula_sequence : closed_term :=
+noncomputable def fixed_formula_sequence : closed_term :=
   fixed_table.formula_sequence
 
 /-- 八条 ZFC 固定公理的证书 numeral 序列。 -/
-def fixed_certificate_sequence : closed_term :=
+noncomputable def fixed_certificate_sequence : closed_term :=
   fixed_table.certificate_sequence
 
 @[simp] theorem fixed_formula_elements_eq :

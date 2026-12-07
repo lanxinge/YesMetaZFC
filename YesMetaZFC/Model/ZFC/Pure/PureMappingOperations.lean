@@ -15,11 +15,11 @@ attribute [local implicit_reducible] PureFunctionDefinitions.parameterSorts
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-def identityBody : Formula ℒ [] [setSort, setSort] :=
+noncomputable def identityBody : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there .here)))
     (code (.fvar .here) (.bvar .here) (.bvar .here))
 
-def restrictionBody : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def restrictionBody : Formula ℒ [] [setSort, setSort, setSort] :=
   .conj (mem (.fvar .here) (.fvar (.there .here))) <|
     .existsE setSort <| .existsE setSort <|
       .conj (mem (.bvar (.there .here)) (.fvar (.there (.there .here))))
@@ -29,13 +29,13 @@ inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | identity : Primitive .identity
   | restriction : Primitive .restriction
 
-def body {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def body {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .identity => identityBody
   | .restriction => restrictionBody
 
-def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
@@ -56,7 +56,7 @@ theorem restriction_correct (output function source : Carrier ℳ) :
   simp only [body, restrictionBody, Formula.satisfies, code_satisfies]
   rfl
 
-private def identitySchema : Project.UnarySchema 1 where
+private noncomputable def identitySchema : Project.UnarySchema 1 where
   code := closedₛ .existsE <| .conj (.mem (.bound 0) (.bound 2))
     (PureKuratowskiProject.convention.code (.bound 1) (.bound 0) (.bound 0))
 private theorem identitySchema_correct (hℳ : Theory.Models ℳ theory)
@@ -77,18 +77,18 @@ theorem exists_output (hℳ : Theory.Models ℳ theory)
   | identity =>
     cases args with | cons source tail =>
     cases tail
-    obtain ⟨product, hProduct⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    obtain_dep ⟨product, hProduct⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) source source
     let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 :=
       { bound := fun _ => source, free := fun _ => source }
-    obtain ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d
+    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d
       (project_modelsZF hℳ) identitySchema env product
     refine ⟨output, (identity_correct output source).mpr ?_⟩
     intro pair
     have hCondition := identitySchema_correct hℳ env pair
     have hBound (h : ∃ input, membership ℳ input source ∧ PureKuratowski.Code ℳ pair input input) :
         membership ℳ pair product := by
-      obtain ⟨input, hInput, hCode⟩ := h
+      obtain_dep ⟨input, hInput, hCode⟩ := h
       exact (hProduct pair).mpr ⟨input, hInput, input, hInput, hCode⟩
     exact (hOutput pair).trans ⟨fun h => hCondition.mp h.2, fun h =>
       ⟨hBound h, hCondition.mpr h⟩⟩
@@ -98,7 +98,7 @@ theorem exists_output (hℳ : Theory.Models ℳ theory)
     cases tail
     let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 :=
       { bound := fun _ => source, free := fun _ => source }
-    obtain ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d (project_modelsZF hℳ)
+    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d (project_modelsZF hℳ)
       (Project.UnarySchema.restrictionMember PureKuratowskiProject.convention) env function
     refine ⟨output, (restriction_correct output function source).mpr ?_⟩
     intro pair
@@ -113,7 +113,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain ⟨output, hOutput⟩ := exists_output hℳ primitive args
+  obtain_dep ⟨output, hOutput⟩ := exists_output hℳ primitive args
   exact ⟨output, hOutput, fun other hOther =>
     PureFunctionDefinitions.comprehension_unique hℳ (body primitive) args other output hOther hOutput⟩
 
@@ -127,7 +127,7 @@ theorem identity_spec (output source product : Carrier ℳ)
   rw [identity_correct]
   have hBound (pair : Carrier ℳ) (h : ∃ input, membership ℳ input source ∧ PureKuratowski.Code ℳ pair input input) :
       membership ℳ pair product := by
-    obtain ⟨input, hInput, hCode⟩ := h
+    obtain_dep ⟨input, hInput, hCode⟩ := h
     exact ((PureMappingDefinitions.cartesian_correct product source source).mp hProduct pair).mpr
       ⟨input, hInput, input, hInput, hCode⟩
   exact ⟨fun h pair => (h pair).trans ⟨fun h => ⟨hBound pair h, h⟩, And.right⟩,
@@ -141,12 +141,12 @@ theorem restriction_project (hℳ : Theory.Models ℳ theory) (output function s
   have hSpec := (restriction_correct output function source).mp hGraph
   constructor
   · intro pair hPair
-    obtain ⟨_, input, value, _, hCode⟩ := (hSpec pair).mp hPair
+    obtain_dep ⟨_, input, value, _, hCode⟩ := (hSpec pair).mp hPair
     exact ⟨input, value, hCode⟩
   · intro input value
     constructor
     · rintro ⟨pair, hCode, hPair⟩
-      obtain ⟨hFunction, selectedInput, selectedValue, hInput, hSelected⟩ := (hSpec pair).mp hPair
+      obtain_dep ⟨hFunction, selectedInput, selectedValue, hInput, hSelected⟩ := (hSpec pair).mp hPair
       have hEq := (PureKuratowski.code_injective hCode hSelected).1
       exact ⟨hEq ▸ hInput, pair, hCode, hFunction⟩
     · rintro ⟨hInput, pair, hCode, hPair⟩

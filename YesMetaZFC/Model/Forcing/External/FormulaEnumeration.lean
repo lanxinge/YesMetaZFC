@@ -17,7 +17,7 @@ universe u v w
 variable {B : Type v} (𝔹 : CB_alg B) (N : Name_domain_l.{u, v} B)
   (e : Nat → {G : BV_graph.{u, v} B // N.mem G})
 
-private def values_enum_l : (ss : SortContext ℒ) → Nat →
+private noncomputable def values_enum_l : (ss : SortContext ℒ) → Nat →
     Values (domain_str_l 𝔹 N).Carrier ss
   | [], _ => .nil
   | _ :: ss, n => .cons (e (NatPairing.first n)) (values_enum_l ss (NatPairing.second n))
@@ -32,7 +32,7 @@ private theorem values_enum_surjective_l (he : Function.Surjective e) {ss}
     exact ⟨NatPairing.pair i j, by simp only [values_enum_l, NatPairing.first_pair,
       NatPairing.second_pair, hj]⟩
 
-private def env_enum_l (b f : SortContext ℒ) (n : Nat) :
+private noncomputable def env_enum_l (b f : SortContext ℒ) (n : Nat) :
     (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f where
   boundVal := valuesAssignment (values_enum_l 𝔹 N e b (NatPairing.first n))
   freeVal := valuesAssignment (values_enum_l 𝔹 N e f (NatPairing.second n))

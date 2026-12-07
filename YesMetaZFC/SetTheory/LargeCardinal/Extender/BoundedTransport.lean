@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' A A' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
@@ -21,7 +21,7 @@ theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' 
     Eb_pool_d ω κ' L' Y B' J' K' P' G' A' := by
   have ωσ := hσ.omega_l I hZF hω hX hY hm hn hωX
   have out {a b} (h : Rd_entry_d a b σ) : M.mem b Y := hσ.1.1.output_mem_of_pairMember h
-  refine ⟨out hJ, out hP, out hG, out hA, ?_, ?_, ?_⟩
+  refine_pack ⟨out hJ, out hP, out hG, out hA, ?_, ?_, ?_⟩
   · exact hσ.power_l hZF hω hX hY hm hn hK hP pool.subsets
   · let φ : Formula 1 4 := .iff (.mem .newest (.bound 1))
       (Formula.forallMem .newest (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
@@ -56,12 +56,12 @@ theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' 
     simp only [φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_existsMem_iff, eb_node_sat_l hZF.1, eb_space_sat_l hZF.1, fn0_sat_l hZF.1, kpair0_sat_l hZF.1] at tr
     have read := tr.mp ⟨fun u hu => (pool.nodes u).mp hu, fun a ha f hf n hn D hd h => by
-      obtain ⟨u, pair⟩ := (I).total a f
+      obtain_dep ⟨u, pair⟩ := (I).total a f
       exact ⟨u, (pool.nodes u).mpr ⟨a, ha, f, hf, pair, n, hn, D, hd, h⟩, pair⟩⟩
     intro u
     refine ⟨read.1 u, ?_⟩
     rintro ⟨a, ha, f, hf, pair, n, hn, D, hd, ff, space, gf⟩
-    obtain ⟨v, hv, pair'⟩ := read.2 a ha f hf n hn D hd ⟨ff, space, gf⟩
+    obtain_dep ⟨v, hv, pair'⟩ := read.2 a ha f hf n hn D hd ⟨ff, space, gf⟩
     exact kpair_unique_l M hZF.1 pair' pair ▸ hv
 
 /-- 全部节点、原测度关系与递归求值方程一同传输，保留给定求值图的实际像。 -/
@@ -73,12 +73,12 @@ theorem Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q
     (hB : Rd_entry_d B B' σ) (hF : Rd_entry_d F F' σ) (hA : Rd_entry_d A A' σ)
     (hQ : Rd_entry_d Q Q' σ) (hZ : Rd_entry_d Z Z' σ) (he : Rd_entry_d e e' σ)
     (collapse : Eb_collapse_d ω κ L K X B F A Q Z e) : Eb_collapse_d ω κ' L' K' Y B' F' A' Q' Z' e' := by
-  obtain ⟨J, P, G, U, V, pool, indices, hU, hV, _, _, range, membership, shape, edges, wc, member⟩ := collapse
-  obtain ⟨J', _, hJ⟩ := hσ.1.1.2.2 J pool.indices
-  obtain ⟨P', _, hP⟩ := hσ.1.1.2.2 P pool.powers
-  obtain ⟨G', _, hG⟩ := hσ.1.1.2.2 G pool.functions
-  obtain ⟨U', hU', hUU⟩ := hσ.1.1.2.2 U hU
-  obtain ⟨V', hV', hVV⟩ := hσ.1.1.2.2 V hV
+  obtain_dep ⟨J, P, G, U, V, pool, indices, hU, hV, _, _, range, membership, shape, edges, wc, member⟩ := collapse
+  obtain_dep ⟨J', _, hJ⟩ := hσ.1.1.2.2 J pool.indices
+  obtain_dep ⟨P', _, hP⟩ := hσ.1.1.2.2 P pool.powers
+  obtain_dep ⟨G', _, hG⟩ := hσ.1.1.2.2 G pool.functions
+  obtain_dep ⟨U', hU', hUU⟩ := hσ.1.1.2.2 U hU
+  obtain_dep ⟨V', hV', hVV⟩ := hσ.1.1.2.2 V hV
   have ωσ := hσ.omega_l I hZF hω hX hY hm hn hωX
   have pool' := pool.map_l hZF hω hX hY hm hn hσ hωX hκ hL hK hB hJ hP hG hA
   have indices' := ep_indices_map_l hZF hω hX hY hm hn hσ theory hωX hL hJ indices
@@ -100,7 +100,7 @@ theorem Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q
       (Fin.cases he (Fin.cases hZ (Fin.cases hQ (fun _ => hA))))
     simp only [wc_map_sat_l hZF.1] at tr
     exact tr.mp wc
-  refine ⟨J', P', G', U', V', pool', indices', hU', hV', hσ.1.1.output_mem_of_pairMember hQ,
+  refine_pack ⟨J', P', G', U', V', pool', indices', hU', hV', hσ.1.1.output_mem_of_pairMember hQ,
     hσ.1.1.output_mem_of_pairMember he, ?_, ?_, shape', ?_, wc', ?_⟩
   · have tr := smap_delta_l I hZF hω hX hY hm hn hσ (n := 2)
       (rd_graph_m .range (.bound 1) (.bound 1) (.bound 1) .newest)
@@ -132,8 +132,8 @@ theorem Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q
     have read := tr.mp (fun u hu v hv => (edges u v).trans ⟨fun h => h.2.2, fun h => ⟨hu, hv, h⟩⟩)
     intro u v
     refine ⟨fun h => ?_, fun ⟨hu, hv, h⟩ => (read u hu v hv).mpr h⟩
-    obtain ⟨p, pair, hp⟩ := h
-    obtain ⟨a, ha, b, hb, pair'⟩ := shape' p hp
+    obtain_dep ⟨p, pair, hp⟩ := h
+    obtain_dep ⟨a, ha, b, hb, pair'⟩ := shape' p hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨ha, hb, (read a ha b hb).mp ⟨p, pair, hp⟩⟩
   · -- 重复代表也完整反映成员关系；此条款随原求值图一起传输。

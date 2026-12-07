@@ -6,14 +6,14 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal LargeCardinal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K₀" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K₀
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K₀" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K₀
 
 private theorem co_eval_transitive_row_l {ω α T N G H B z κ J i d : M.Domain}
     (diag : It_diagram_d I ω α T N G) (cert : Co_history_eval0_d B α T N G H z κ J)
     (id : Rd_entry_d i d N) : ∃ Y S, M.TransitiveSet Y ∧ Smem_d I d Y S := by
-  obtain ⟨Y,_,S,_,m,_⟩ := cert.2.1 i ((diag.model_domain i).mpr ⟨d,id⟩) d (cert.1.2.1.bound_l id).2 id
+  obtain_dep ⟨Y,_,S,_,m,_⟩ := cert.2.1 i ((diag.model_domain i).mpr ⟨d,id⟩) d (cert.1.2.1.bound_l id).2 id
   exact ⟨Y,S,(co_member0_iff_l K₀).mp m⟩
 
 /-- 两次严格加强复合时，原历史保留至旧末行，复合历史从该行开始的末腿
@@ -37,9 +37,9 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
       Rd_entry_d Q.k.val R.k.val e ∧
       ∃ α T N G H l, M.SuccessorOf α l ∧ Co_trans_history_d Z ω z Q.c Q.k.val Q.J.val α T N G H ∧
         Rd_entry_d l b N ∧ It_map_d G z l e := by
-  obtain ⟨_,row⟩ := P.row_l Z wf hw
-  obtain ⟨w,inside,_,new,hz,hκ,hJ,hc,ha,hb,trace,back⟩ := co_strength_check_move_l CM hw zero P Q R row pq qr
-  obtain ⟨v,b,W,V,e,old,vz,vκ,vJ,vc,vi,vb,vK,vA,img,sw,trW,em,kr,pre,
+  obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
+  obtain_dep ⟨w,inside,_,new,hz,hκ,hJ,hc,ha,hb,trace,back⟩ := co_strength_check_move_l CM hw zero P Q R row pq qr
+  obtain_dep ⟨v,b,W,V,e,old,vz,vκ,vJ,vc,vi,vb,vK,vA,img,sw,trW,em,kr,pre,
     β,T₁,N₁,G₁,H₁,l,βl,dia,line,zb,stp,lim₁,lb,ze⟩ := back wf
   have wi : w 10 = R.k.val := em.1.1.1.2 _ _ _ (vi ▸ img 10) kr
   have moveA : Rd_entry_d Q.a.val R.a.val e := by
@@ -53,8 +53,8 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
     simpa only [hz,hκ,hJ] using h
   have vroot : Rd_entry_d z P.c (v 3) := vz ▸ vc ▸ (show Rd_entry_d (v 6) (v 9) (v 3) from old.2.2.1)
   have wroot : Rd_entry_d z P.c (w 3) := hz ▸ hc ▸ (show Rd_entry_d (w 6) (w 9) (w 3) from new.2.2.1)
-  obtain ⟨a,lin,sv,lv⟩ := co_history_eval_read_l Z hw vroot row ev
-  obtain ⟨a',lin',sW,lw⟩ := co_history_eval_read_l Z hw wroot row ew
+  obtain_dep ⟨a,lin,sv,lv⟩ := co_history_eval_read_l Z hw vroot row ev
+  obtain_dep ⟨a',lin',sW,lw⟩ := co_history_eval_read_l Z hw wroot row ew
   have vLast : M.SuccessorOf (v 1) Q.k.val := vi ▸ (show M.SuccessorOf (v 1) (v 10) from old.2.1)
   have va := vLast.predecessor_mem
   have wa : M.mem R.k.val (w 1) := wi ▸ (show M.SuccessorOf (w 1) (w 10) from new.2.1).predecessor_mem
@@ -68,8 +68,8 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
         ((KP.limit0_sat_l Q.kpD ρ .newest).mpr (co_hartogs_omega_limit_l Q.kpD Q.omega Q.height)))
   have vd : Rd_entry_d Q.k.val (v 11) (v 3) := vi ▸ (show Rd_entry_d (v 10) (v 11) (v 3) from old.2.2.2.1)
   have wd : Rd_entry_d R.k.val (w 11) (w 3) := wi ▸ (show Rd_entry_d (w 10) (w 11) (w 3) from new.2.2.2.1)
-  obtain ⟨tv,mv⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (v 11) (v 12) (v 13) from old.2.2.2.2.1)
-  obtain ⟨tw,mw⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w 11) (w 12) (w 13) from new.2.2.2.2.1)
+  obtain_dep ⟨tv,mv⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (v 11) (v 12) (v 13) from old.2.2.2.2.1)
+  obtain_dep ⟨tw,mw⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w 11) (w 12) (w 13) from new.2.2.2.2.1)
   have vzj : It_map_d (v 4) z Q.k.val (v 14) := vz ▸ vi ▸ it_map0_iff_l.mp
     (show It_map0_d (v 4) (v 6) (v 10) (v 14) from old.2.2.2.2.2.1)
   have wzj : It_map_d (w 4) z R.k.val (w 14) := hz ▸ wi ▸ it_map0_iff_l.mp
@@ -79,35 +79,35 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
   have wA : Rd_entry_d P.a.val R.a.val (w 14) := ha ▸ hb ▸
     (show Rd_entry_d (w 16) (w 17) (w 14) from new.2.2.2.2.2.2.2.1)
   have wK := co_strength_last_height_l Z hw P R a' wroot wd tw mw wzj wJ trace
-  obtain ⟨d,Y,S,id⟩ := a'.model_l Z wa₀
-  obtain ⟨Y',S',tr,ms⟩ := co_eval_transitive_row_l CM a' ew id.1
+  obtain_dep ⟨d,Y,S,id⟩ := a'.model_l Z wa₀
+  obtain_dep ⟨Y',S',tr,ms⟩ := co_eval_transitive_row_l CM a' ew id.1
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I ms.1 id.2
-  obtain ⟨_,ee,_,legs⟩ := il_limit_transitive_unique_l Z wf hw a a' lin lin' lv lw
-    (fun i c ic => by obtain ⟨X,U,_,m⟩ := co_eval_transitive_row_l CM a ev ic; exact ⟨X,U,m⟩)
+  obtain_dep ⟨_,ee,_,legs⟩ := il_limit_transitive_unique_l Z wf hw a a' lin lin' lv lw
+    (fun i c ic => by obtain_dep ⟨X,U,_,m⟩ := co_eval_transitive_row_l CM a ev ic; exact ⟨X,U,m⟩)
     lim va wa₀ vd id.1 mv ms tv tr (fun i hi c ic => ((pre i hi).2.1.model c).mp ic)
     (fun i j hj ij f hf => ((pre j hj).2.1.arrows i ij f).mp hf)
   have end' : Rd_entry_d Q.k.val (v 11) (w 3) := ee.symm ▸ id.1
-  obtain ⟨t,qt⟩ := a'.map_l Z (lin' Q.k.val R.k.val wa qrκ)
+  obtain_dep ⟨t,qt⟩ := a'.map_l Z (lin' Q.k.val R.k.val wa qrκ)
   have tmap := a'.elementary Q.k.val R.k.val t (v 11) (v 12) (v 13) (w 11) (w 12) (w 13) qt end' wd mv.1 mw.1
   have leg i g (hi : M.mem i Q.k.val) : It_map_d (v 4) i Q.k.val g ↔ It_map_d (w 4) i Q.k.val g := by
-    obtain ⟨f,hf⟩ := a.map_l Z (lin i Q.k.val va hi)
-    obtain ⟨h,hh⟩ := a'.map_l Z (lin' i Q.k.val wa₀ hi)
+    obtain_dep ⟨f,hf⟩ := a.map_l Z (lin i Q.k.val va hi)
+    obtain_dep ⟨h,hh⟩ := a'.map_l Z (lin' i Q.k.val wa₀ hi)
     have e := legs i hi f h hf hh
     exact ⟨fun hg => (a.map_unique_l Z hf hg) ▸ e.symm ▸ hh,
       fun hg => (a'.map_unique_l Z hh hg) ▸ e ▸ hf⟩
   have pair x y (xv : M.mem x (v 12)) (xy : Rd_entry_d x y e) : Rd_entry_d x y t := by
-    obtain ⟨i,hi,f,u,hf,ux⟩ := lv Q.k.val (v 11) (v 12) (v 13) va lim vd mv.1 x xv
-    obtain ⟨c,D,S,ic,sm⟩ := a.model_l Z (a.order.ordinal.transitive Q.k.val va i hi)
+    obtain_dep ⟨i,hi,f,u,hf,ux⟩ := lv Q.k.val (v 11) (v 12) (v 13) va lim vd mv.1 x xv
+    obtain_dep ⟨c,D,S,ic,sm⟩ := a.model_l Z (a.order.ordinal.transitive Q.k.val va i hi)
     have fm := a.elementary i Q.k.val f c D S (v 11) (v 12) (v 13) hf ic vd sm mv.1
     have uu := (pre i hi).2.2 c D S ic sm u (fm.1.1.input_mem_of_pairMember ux)
     have fQ : M.mem f Q.D := by
-      obtain ⟨k,_,kf⟩ := hf
+      obtain_dep ⟨k,_,kf⟩ := hf
       exact (rd_entry_transitive_l Q.transitive (em.1.1.input_mem_of_pairMember (img 4)) kf).2
-    obtain ⟨F,_,fF⟩ := em.1.1.2.2 f fQ
+    obtain_dep ⟨F,_,fF⟩ := em.1.1.2.2 f fQ
     have qF := (co_map_move_l Z hw Q.transitive trW Q.src sw em (img 4) (pre i hi).1
       (vi ▸ wi ▸ img 10) fF).mp hf
     have uy := (em.entry_l Z hw Q.transitive trW Q.src sw uu xy fF).mp ux
-    obtain ⟨y',_,xy'⟩ := tmap.1.1.2.2 x xv
+    obtain_dep ⟨y',_,xy'⟩ := tmap.1.1.2.2 x xv
     have uy' := a'.comp i Q.k.val R.k.val f t F ((leg i f hi).mp hf) qt qF u x y' ux xy'
     have ic' := ((pre i hi).2.1.model c).mp ic
     have Fm := a'.elementary i R.k.val F c D S (w 11) (w 12) (w 13) qF ic' wd sm mw.1
@@ -116,17 +116,17 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
       (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T) (root : Rd_entry_d z P.c N)
       (steps : Il_input_successors_d Z ω α N G z P.k.val P.J.val H) (limits : Il_input_limits_d Z α N G) :
       Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H := by
-    refine ⟨dia,linear,root,?_,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
+    refine_pack ⟨dia,linear,root,?_,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
     intro i hi
-    obtain ⟨d,id⟩ := (dia.model_domain i).mp hi
-    obtain ⟨Y,S,tr,sm⟩ := co_eval_transitive_row_l CM dia cert id
-    exact ⟨d,Y,S,id,tr,sm⟩
-  refine ⟨v,w,b,W,V,e,t,old,new,inside,read a ev lin vroot sv lv,read a' ew lin' wroot sW lw,vi,wi,vzj,vK,vA,wzj,wK,wA,
+    obtain_dep ⟨d,id⟩ := (dia.model_domain i).mp hi
+    obtain_dep ⟨Y,S,tr,sm⟩ := co_eval_transitive_row_l CM dia cert id
+    exact_pack ⟨d,Y,S,id,tr,sm⟩
+  refine_pack ⟨v,w,b,W,V,e,t,old,new,inside,read a ev lin vroot sv lv,read a' ew lin' wroot sW lw,vi,wi,vzj,vK,vA,wzj,wK,wA,
     sw,trW,em,moveA,img,end',qt,?_,?_,kr,?_⟩
   · intro x y
     refine ⟨fun h => ?_,fun ⟨xv,xy⟩ => pair x y xv xy⟩
     have xv := tmap.1.1.input_mem_of_pairMember h
-    obtain ⟨y',_,xy'⟩ := em.1.1.2.2 x (Q.transitive _ (em.1.1.input_mem_of_pairMember (img 12)) x xv)
+    obtain_dep ⟨y',_,xy'⟩ := em.1.1.2.2 x (Q.transitive _ (em.1.1.input_mem_of_pairMember (img 12)) x xv)
     exact ⟨xv,(tmap.1.1.1.2 x y' y (pair x y' xv xy') h) ▸ xy'⟩
   · intro i hi
     rcases (vLast i).mp hi with lt | eq
@@ -137,27 +137,27 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
         fun h => (a'.model_function.2 _ _ _ end' h) ▸ vd⟩,?_,?_⟩
       · intro k ki g
         rcases ki with rfl | lt
-        · obtain ⟨f,hf⟩ := a.map_l Z (a.order.refl Q.k.val va)
-          obtain ⟨h,hh⟩ := a'.map_l Z (a'.order.refl Q.k.val wa₀)
+        · obtain_dep ⟨f,hf⟩ := a.map_l Z (a.order.refl Q.k.val va)
+          obtain_dep ⟨h,hh⟩ := a'.map_l Z (a'.order.refl Q.k.val wa₀)
           have fm := a.elementary _ _ f _ _ _ _ _ _ hf vd vd mv.1 mv.1
           have hm := a'.elementary _ _ h _ _ _ _ _ _ hh end' end' mv.1 mv.1
           have eq : f = h := (fn0_of_function_l K₀ fm.1.1).ext_l Z.1 (fn0_of_function_l K₀ hm.1.1) (by
             intro x hx
-            obtain ⟨y,_,xy⟩ := fm.1.1.2.2 x hx
-            obtain ⟨u,_,xu⟩ := hm.1.1.2.2 x hx
+            obtain_dep ⟨y,_,xy⟩ := fm.1.1.2.2 x hx
+            obtain_dep ⟨u,_,xu⟩ := hm.1.1.2.2 x hx
             exact ⟨x,(a.identity _ _ hf _ _ xy).symm ▸ xy,(a'.identity _ _ hh _ _ xu).symm ▸ xu⟩)
           exact ⟨fun g' => (a.map_unique_l Z hf g') ▸ eq.symm ▸ hh,
             fun g' => (a'.map_unique_l Z hh g') ▸ eq ▸ hf⟩
         · exact leg k g lt
       · intro U
         have no {B α H} (F : Co_history_filters0_d B α H) (h : Rd_entry_d Q.k.val U H) : False := by
-          obtain ⟨_,j,s⟩ := F.index_l h
+          obtain_dep ⟨_,j,s⟩ := F.index_l h
           exact it_successor_not_limit_l Z.1 (lim.1.mem s.predecessor_mem) s lim
         exact iff_of_false (no ev.2.2.2.1) (no ew.2.2.2.1)
-  · obtain ⟨_,qrow⟩ := Q.row_l Z wf hw
-    obtain ⟨N,G,H,diag,zc,ld,zj,rows,steps,limits,shape⟩ :=
+  · obtain_dep ⟨_,qrow⟩ := Q.row_l Z wf hw
+    obtain_dep ⟨N,G,H,diag,zc,ld,zj,rows,steps,limits,shape⟩ :=
       co_strength_normalize_l CM hw dia βl line zero zb qrow stp lim₁ lb trW sw ze
-    exact ⟨β,T₁,N,G,H,l,βl,⟨diag,line,zc,rows,steps,limits,shape⟩,ld,zj⟩
+    exact_pack ⟨β,T₁,N,G,H,l,βl,⟨diag,line,zc,rows,steps,limits,shape⟩,ld,zj⟩
 
 /-- 同一根的两个加强有共同严格加强时，两条原历史都是同一实际传递历史的初段。 -/
 theorem co_strength_directed_histories_l {ω Ω z p q q' r : M.Domain}
@@ -176,19 +176,19 @@ theorem co_strength_directed_histories_l {ω Ω z p q q' r : M.Domain}
       It_map_d (v' 4) z Q'.k.val (v' 14) ∧ Rd_entry_d P.k.val Q'.k.val (v' 14) ∧ Rd_entry_d P.a.val Q'.a.val (v' 14) ∧
       (∀ i, M.mem i (v 1) → Co_history_stage_same_d i (v 3) (w 3) (v 4) (w 4) (v 5) (w 5)) ∧
       ∀ i, M.mem i (v' 1) → Co_history_stage_same_d i (v' 3) (w 3) (v' 4) (w 4) (v' 5) (w 5) := by
-  obtain ⟨v,w,_,_,_,_,_,old,a,owned,V,A,vi,wi,vz,vk,va,zj,kj,aj,_,_,_,_,_,_,_,_,pre,_,_⟩ :=
+  obtain_dep ⟨v,w,_,_,_,_,_,old,a,owned,V,A,vi,wi,vz,vk,va,zj,kj,aj,_,_,_,_,_,_,_,_,pre,_,_⟩ :=
     co_strength_transport_join_l CM wf hw zero P Q R pq qr
-  obtain ⟨v',w',_,_,_,_,_,old',a',_,V',A',vi',wi',vz',vk',va',zj',kj',aj',_,_,_,_,_,_,_,_,pre',_,_⟩ :=
+  obtain_dep ⟨v',w',_,_,_,_,_,old',a',_,V',A',vi',wi',vz',vk',va',zj',kj',aj',_,_,_,_,_,_,_,_,pre',_,_⟩ :=
     co_strength_transport_join_l CM wf hw zero P Q' R pq' q'r
-  obtain ⟨_,root⟩ := P.row_l Z wf hw
+  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
   have s : M.SuccessorOf (w 1) R.k.val := wi ▸ (show M.SuccessorOf (w 1) (w 10) from a.2.1)
   have s' : M.SuccessorOf (w' 1) R.k.val := wi' ▸ (show M.SuccessorOf (w' 1) (w' 10) from a'.2.1)
   have b : Rd_entry_d R.k.val (w 11) (w 3) := wi ▸ (show Rd_entry_d (w 10) (w 11) (w 3) from a.2.2.2.1)
   have b' : Rd_entry_d R.k.val (w' 11) (w' 3) := wi' ▸ (show Rd_entry_d (w' 10) (w' 11) (w' 3) from a'.2.2.2.1)
-  obtain ⟨tr,m⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w 11) (w 12) (w 13) from a.2.2.2.2.1)
-  obtain ⟨tr',m'⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w' 11) (w' 12) (w' 13) from a'.2.2.2.2.1)
-  obtain ⟨_,_,_,eN,eG,eH,_,_,_,_⟩ := co_history_unique_l Z wf hw zero P root A A' s s' b b' m m' tr tr' zj zj' kj kj' aj aj'
-  exact ⟨v,v',w,old,old',a,owned,vi,vi',wi,V,V',A,vz,vk,va,vz',vk',va',pre,
+  obtain_dep ⟨tr,m⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w 11) (w 12) (w 13) from a.2.2.2.2.1)
+  obtain_dep ⟨tr',m'⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (w' 11) (w' 12) (w' 13) from a'.2.2.2.2.1)
+  obtain_dep ⟨_,_,_,eN,eG,eH,_,_,_,_⟩ := co_history_unique_l Z wf hw zero P root A A' s s' b b' m m' tr tr' zj zj' kj kj' aj aj'
+  exact_pack ⟨v,v',w,old,old',a,owned,vi,vi',wi,V,V',A,vz,vk,va,vz',vk',va',pre,
     fun i hi => eN.symm ▸ eG.symm ▸ eH.symm ▸ pre' i hi⟩
 
 end YesMetaZFC.SetTheory.Pmax

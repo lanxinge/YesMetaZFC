@@ -5,25 +5,25 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 private theorem cl_rp_asymm_l {X κ U R f g : M.Domain}
     (base : Base_d κ U) (proper : ∀ A, M.mem A U → ∃ i, M.mem i A) (Rmem : Rd_fun_d .mem X X X R)
     (ff : Fn0_d κ X f) (gf : Fn0_d κ X g)
     (fg : Rp_rel_d I X U R f g) (gg : Rp_rel_d I X U R g f) : False := by
-  obtain ⟨A,aU,ab⟩ := fg
-  obtain ⟨B,bU,ba⟩ := gg
-  obtain ⟨C,cU,ca,cb⟩ := base.meet A B aU bU
-  obtain ⟨i,ic⟩ := proper C cU
-  obtain ⟨x,_,y,_,ix,iy,xy⟩ := ab i (ca i ic)
-  obtain ⟨v,_,w,_,iv,iw,vw⟩ := ba i (cb i ic)
+  obtain_dep ⟨A,aU,ab⟩ := fg
+  obtain_dep ⟨B,bU,ba⟩ := gg
+  obtain_dep ⟨C,cU,ca,cb⟩ := base.meet A B aU bU
+  obtain_dep ⟨i,ic⟩ := proper C cU
+  obtain_dep ⟨x,_,y,_,ix,iy,xy⟩ := ab i (ca i ic)
+  obtain_dep ⟨v,_,w,_,iv,iw,vw⟩ := ba i (cb i ic)
   have ex := (fn0_function_l K ff).1.2 i w x iw ix
   have ey := (fn0_function_l K gf).1.2 i v y iv iy
   have xl := ((cl_mem_graph_l K Rmem).mp xy).2.2
   have yl : M.mem y x := ex ▸ ey ▸ ((cl_mem_graph_l K Rmem).mp vw).2.2
-  obtain ⟨D,hD⟩ := KP.exists_pair K x y
-  obtain ⟨s,sD,min⟩ := KP.mem_minimal_exists_d K ⟨x,(hD x).mpr (.inl rfl)⟩
+  obtain_dep ⟨D,hD⟩ := KP.exists_pair K x y
+  obtain_dep ⟨s,sD,min⟩ := KP.mem_minimal_exists_d K ⟨x,(hD x).mpr (.inl rfl)⟩
   rcases (hD s).mp sD with rfl | rfl
   · exact min y ((hD y).mpr (.inr rfl)) yl
   · exact min x ((hD x).mpr (.inl rfl)) xl
@@ -46,29 +46,29 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
   have gf := model.map.functions g (model.map.projection.input_mem_of_pairMember gb)
   let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let η : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
-  obtain ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
+  obtain_dep ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
   have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
     (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have γsub : M.MemberSubset γ X := by
-    obtain ⟨B,_,_,sub,inside,tr,_,_,_⟩ := cover [γ] (by simpa using γX)
+    obtain_dep ⟨B,_,_,sub,inside,tr,_,_,_⟩ := cover [γ] (by simpa using γX)
     exact fun a ha => sub a (tr γ (inside γ (by simp)) a ha)
   have choose a (aγ : M.mem a γ) : ∃ f x, M.mem f G ∧ Cl_canonical_d a p f ∧ Rd_entry_d f x P ∧ M.mem x D := by
-    obtain ⟨f,fX,ff,cf⟩ := cl_canonical_cover_l Z cover kX (γsub a aγ) pX (o.mem aγ)
+    obtain_dep ⟨f,fX,ff,cf⟩ := cl_canonical_cover_l Z cover kX (γsub a aγ) pX (o.mem aγ)
     have fG := (pool f).mpr ⟨fX,ff⟩
-    obtain ⟨x,xC,fx⟩ := model.map.projection.2.2 f fG
-    obtain ⟨n,nκ,na⟩ := onto a aγ
-    exact ⟨f,x,fG,cf,fx,(below x).mpr ⟨xC,(model.relation f g x b fx gb).mpr
+    obtain_dep ⟨x,xC,fx⟩ := model.map.projection.2.2 f fG
+    obtain_dep ⟨n,nκ,na⟩ := onto a aγ
+    exact_pack ⟨f,x,fG,cf,fx,(below x).mpr ⟨xC,(model.relation f g x b fx gb).mpr
       (cl_canonical_less_l Z base Rmem tail o aγ nκ na ff gf cf cg)⟩⟩
   have name x (xD : M.mem x D) : ∃ a f, M.mem a γ ∧ M.mem f G ∧ Cl_canonical_d a p f ∧ Rd_entry_d f x P := by
-    obtain ⟨xC,xb⟩ := (below x).mp xD
-    obtain ⟨h,hx⟩ := (model.map.range x).mp xC
-    obtain ⟨hX,hf⟩ := (pool h).mp (model.map.projection.input_mem_of_pairMember hx)
-    obtain ⟨a,f,aγ,fX,ff,cf,eq⟩ := cl_canonical_predecessor_l Z cover base inSource normal Rmem ok o kX γX pX hX pf hf cg
+    obtain_dep ⟨xC,xb⟩ := (below x).mp xD
+    obtain_dep ⟨h,hx⟩ := (model.map.range x).mp xC
+    obtain_dep ⟨hX,hf⟩ := (pool h).mp (model.map.projection.input_mem_of_pairMember hx)
+    obtain_dep ⟨a,f,aγ,fX,ff,cf,eq⟩ := cl_canonical_predecessor_l Z cover base inSource normal Rmem ok o kX γX pX hX pf hf cg
       ((model.relation h g x b hx gb).mp xb)
     have fG := (pool f).mpr ⟨fX,ff⟩
-    obtain ⟨y,_,fy⟩ := model.map.projection.2.2 f fG
+    obtain_dep ⟨y,_,fy⟩ := model.map.projection.2.2 f fG
     have ex := (rp_kernel_l I Z.1 base model.map hx fy).mpr eq
-    exact ⟨a,f,aγ,fG,cf,ex.symm ▸ fy⟩
+    exact_pack ⟨a,f,aγ,fG,cf,ex.symm ▸ fy⟩
   have compare {a d f h x y} (aγ : M.mem a γ) (dγ : M.mem d γ)
       (fG : M.mem f G) (hG : M.mem h G) (cf : Cl_canonical_d a p f) (ch : Cl_canonical_d d p h)
       (fx : Rd_entry_d f x P) (hy : Rd_entry_d h y P) : Rd_entry_d x y T ↔ M.mem a d := by
@@ -77,7 +77,7 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
     have forward {a d f h} (ad : M.mem a d) (aγ : M.mem a γ) (dγ : M.mem d γ)
         (ff : Fn0_d κ X f) (hf : Fn0_d κ X h) (cf : Cl_canonical_d a p f) (ch : Cl_canonical_d d p h) :
         Rp_rel_d I X U R f h := by
-      obtain ⟨n,nκ,na⟩ := onto a aγ
+      obtain_dep ⟨n,nκ,na⟩ := onto a aγ
       exact cl_canonical_less_l Z base Rmem tail (o.mem dγ) ad nκ na ff hf cf ch
     apply (model.relation f h x y fx hy).trans
     refine ⟨fun fh => ?_,fun ad => forward ad aγ dγ ff hf cf ch⟩
@@ -96,13 +96,13 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_mem_iff,cl_canonical_sat_l K,rd_entry0_sat_l Z.1]
     rfl
-  obtain ⟨J,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := γ)
+  obtain_dep ⟨J,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := γ)
     (fun x hx => by
-      obtain ⟨a,f,aγ,fG,cf,fx⟩ := name x hx
+      obtain_dep ⟨a,f,aγ,fG,cf,fx⟩ := name x hx
       exact ⟨a,(read x a).mpr ⟨aγ,f,fG,cf,fx⟩⟩)
     (fun x _ a d hx hy => by
-      obtain ⟨aγ,f,fG,cf,fx⟩ := (read x a).mp hx
-      obtain ⟨dγ,h,hG,ch,hx⟩ := (read x d).mp hy
+      obtain_dep ⟨aγ,f,fG,cf,fx⟩ := (read x a).mp hx
+      obtain_dep ⟨dγ,h,hG,ch,hx⟩ := (read x d).mp hy
       have none : ¬ Rd_entry_d x x T := fun xt => by
         have fh := (model.relation f f x x fx fx).mp xt
         exact cl_rp_asymm_l Z base proper Rmem ((pool f).mp fG).2 ((pool f).mp fG).2 fh fh
@@ -114,16 +114,16 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
   have tab x a := (rows x a).trans (and_congr_right fun _ => read x a)
   refine ⟨D,J,below,⟨o.transitive,fn0_of_function_l K fn,?_,?_,?_⟩,tab⟩
   · intro a aγ
-    obtain ⟨f,x,fG,cf,fx,xD⟩ := choose a aγ
+    obtain_dep ⟨f,x,fG,cf,fx,xD⟩ := choose a aγ
     exact ⟨x,xD,(tab x a).mpr ⟨xD,aγ,f,fG,cf,fx⟩⟩
   · intro x _ y _ a _ xa ya
-    obtain ⟨_,_,f,fG,cf,fx⟩ := (tab x a).mp xa
-    obtain ⟨_,_,h,hG,ch,hy⟩ := (tab y a).mp ya
+    obtain_dep ⟨_,_,f,fG,cf,fx⟩ := (tab x a).mp xa
+    obtain_dep ⟨_,_,h,hG,ch,hy⟩ := (tab y a).mp ya
     have eq := cl_canonical_unique_l Z ((pool f).mp fG).2 ((pool h).mp hG).2 cf ch
     exact model.map.projection.1.2 f x y fx (eq.symm ▸ hy)
   · intro x _ y _ a _ d _ xa yd
-    obtain ⟨_,aγ,f,fG,cf,fx⟩ := (tab x a).mp xa
-    obtain ⟨_,dγ,h,hG,ch,hy⟩ := (tab y d).mp yd
+    obtain_dep ⟨_,aγ,f,fG,cf,fx⟩ := (tab x a).mp xa
+    obtain_dep ⟨_,dγ,h,hG,ch,hy⟩ := (tab y d).mp yd
     exact compare aγ dγ fG hG cf ch fx hy
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
@@ -140,12 +140,12 @@ theorem cl_canonical_initial_l {X κ γ p U : M.Domain}
       (∀ x, M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T) ∧ Wc_iso_d D T γ J ∧
       ∀ x β, Rd_entry_d x β J ↔ M.mem x D ∧ M.mem β γ ∧
         ∃ f, M.mem f G ∧ Cl_canonical_d β p f ∧ Rd_entry_d f x P := by
-  obtain ⟨g,gX,gf,cg⟩ := cl_canonical_cover_l Z cover kX γX pX o
-  obtain ⟨R,Rmem⟩ := rd_fun_exists_l K .mem X X X
-  obtain ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z base gX gf R
-  obtain ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
-  obtain ⟨D,J,below,iso,read⟩ := cl_canonical_initial_in_l Z cover base proper inSource normal tail
+  obtain_dep ⟨g,gX,gf,cg⟩ := cl_canonical_cover_l Z cover kX γX pX o
+  obtain_dep ⟨R,Rmem⟩ := rd_fun_exists_l K .mem X X X
+  obtain_dep ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z base gX gf R
+  obtain_dep ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
+  obtain_dep ⟨D,J,below,iso,read⟩ := cl_canonical_initial_in_l Z cover base proper inSource normal tail
     ok o kX γX pX pf onto Rmem pool model cg gb
-  exact ⟨R,G,c,P,C,T,g,b,D,J,Rmem,pool,model,cg,gb,below,iso,read⟩
+  exact_pack ⟨R,G,c,P,C,T,g,b,D,J,Rmem,pool,model,cg,gb,below,iso,read⟩
 
 end YesMetaZFC.SetTheory.Pmax

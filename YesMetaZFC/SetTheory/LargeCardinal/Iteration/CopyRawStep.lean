@@ -13,8 +13,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_history_d.copy_cert_l
     {ω c₀ Xᵣ Rᵣ θ T Q G E Λ n m H ST QT GT k χ p
@@ -52,14 +52,14 @@ theorem Ic_history_d.copy_cert_l
       M.MemberSubset H H' ∧ M.MemberSubset QT QT' ∧ M.MemberSubset GT GT' ∧
       Ic_at_d H' m P C τ v Y γ ∧ Ic_bound_d I H' Q P Rp τ m l ∧
       Ic_agree_d I N R B σ P Rp C τ ℓ.val l L U₁ V₂ Δ t := by
-  obtain ⟨finite,closed,carrier,hβU,hβX,transβ,products,length,raw,diagram,limit,mp,
+  obtain_dep ⟨finite,closed,carrier,hβU,hβX,transβ,products,length,raw,diagram,limit,mp,
     _,_,_,embed,_,constants,agreement,payload,_,_,_,
     Uc,_,_,_,_,lc,Vc,Dc,tc,common₀,_,_,rest⟩ := data
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
-  obtain ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,present,prepare,_⟩ := pool
-  obtain ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
+  obtain_dep ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,present,prepare,_⟩ := pool
+  obtain_dep ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
     hist.copy_step_l hZFC mx mn hN w ξ ℓ e X₀ δ K₀ R₀ U₀ β₀ A₀ Q₀ B₀ e₀
       numbers source rank height loc quality hξ hℓ he finite closed carrier hU hD rA rB hη
       agreement square parent_image parent_small hβU hβX transβ products pool dc bc
@@ -67,21 +67,21 @@ theorem Ic_history_d.copy_cert_l
       (fn0_of_function_l (ZF.modelsKP hZF) embed.1.1) constants common₀ restrict endpoint layer
       tree hn hm pred hc hb hd edge move payload active lf ai an bound above
   -- 复制已经给出实际良基目标；其源证书提供原目标的外延性。
-  obtain ⟨d',hd',_,next⟩ := result.row_l hZF last
+  obtain_dep ⟨d',hd',_,next⟩ := result.row_l hZF last
   have eq := tree.diagram.model_function.2 m d' d hd' hd
   subst d'
-  obtain ⟨P₀,Rp₀,_,_,_,mp₀,target,_⟩ := (next.source_l hZF).objects
-  obtain ⟨eqP,eqR⟩ := smdl_unique_l I mp₀ mp
+  obtain_dep ⟨P₀,Rp₀,_,_,_,mp₀,target,_⟩ := (next.source_l hZF).objects
+  obtain_dep ⟨eqP,eqR⟩ := smdl_unique_l I mp₀ mp
   subst P₀ Rp₀
-  obtain ⟨b',hb',_,own⟩ := hist.row_l hZF an
+  obtain_dep ⟨b',hb',_,own⟩ := hist.row_l hZF an
   have eq := tree.diagram.model_function.2 n b' b hb' hb
   subst b'
-  obtain ⟨R',S,_,a,_,_,mn',mb,_,_,_,_,_,_,map⟩ := own
+  obtain_dep ⟨R',S,_,a,_,_,mn',mb,_,_,_,_,_,_,map⟩ := own
   have eq := (smdl_unique_l I mn' mn).2
   subst R'
-  obtain ⟨el,eU,eV,eD,et⟩ := adjacent.common_unique_l hZF common tree.omega mn mb map target.ext
+  obtain_dep ⟨el,eU,eV,eD,et⟩ := adjacent.common_unique_l hZF common tree.omega mn mb map target.ext
   rw [el,eU,eV,eD,et] at adjacent
-  exact ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,el ▸ bnd,adjacent⟩
+  exact_pack ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,el ▸ bnd,adjacent⟩
 
 /-- 原操作列、支撑列及工作历史沿已选活动边同步延长。 -/
 theorem Ic_history_d.copy_original_cert_l
@@ -125,7 +125,7 @@ theorem Ic_history_d.copy_original_cert_l
       M.MemberSubset H H₁ ∧ M.MemberSubset QT QT₁ ∧ M.MemberSubset GT GT₁ ∧
       Ic_at_d H₁ m P C τ v Y γ ∧ Ic_bound_d I H₁ Q₁ P Rp τ m l ∧
       Ic_agree_d I N R B σ P Rp C τ ℓ.val l ψ U₁ V₂ Δ t := by
-  obtain ⟨Λ₁,lf₁,levels₁,entries,hist₁⟩ := hist.original_extend_l hZF tree hm lf levels next extension move payload
+  obtain_dep ⟨Λ₁,lf₁,levels₁,entries,hist₁⟩ := hist.original_extend_l hZF tree hm lf levels next extension move payload
   have bound₁ := hist.bound_extend_l hZF tree next extension hm.predecessor_mem bound
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hk := (tree.diagram.model_domain k).mpr ⟨c,hc⟩
@@ -135,20 +135,20 @@ theorem Ic_history_d.copy_original_cert_l
     refine ⟨hk,fun i => (extension.2.1 i m).trans ?_⟩
     exact ⟨fun h => h.elim (fun h => (ir m (tree.diagram.order.bound i m h).2).elim)
       (fun h => h.2.imp_right (order i).mpr),fun h => Or.inr ⟨rfl,h.imp_right (order i).mp⟩⟩
-  obtain ⟨b',hb',_,own⟩ := hist.row_l hZF an
+  obtain_dep ⟨b',hb',_,own⟩ := hist.row_l hZF an
   have eq := tree.diagram.model_function.2 n b' b hb' hb
   subst b'
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,map⟩ := own
-  obtain ⟨κ,_,hξ⟩ := map.1.1.2.2 ξ.val ξ.property
-  obtain ⟨ψ,_,hℓ⟩ := map.1.1.2.2 ℓ.val ℓ.property
-  obtain ⟨F,_,he⟩ := map.1.1.2.2 e.val e.property
-  obtain ⟨Y,v,C,γ,τ,r,H₁,ST₁,QT₁,GT₁,succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,map⟩ := own
+  obtain_dep ⟨κ,_,hξ⟩ := map.1.1.2.2 ξ.val ξ.property
+  obtain_dep ⟨ψ,_,hℓ⟩ := map.1.1.2.2 ℓ.val ℓ.property
+  obtain_dep ⟨F,_,he⟩ := map.1.1.2.2 e.val e.property
+  obtain_dep ⟨Y,v,C,γ,τ,r,H₁,ST₁,QT₁,GT₁,succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
     hist₁.copy_cert_l hZFC mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data numbers source rank height loc quality
       hξ hℓ he hU hD rA rB hη square parent_image parent_small common next hn hm pred
       (extension.2.2.1 k c hc) (extension.2.2.1 n b hb) hd edge move
       ((entries n ℓ.val).mpr (Or.inr ⟨rfl,rfl⟩)) lf₁ ai an bound₁ above
   have eq := succ.eq hZF.1 extension.1
   subst r
-  exact ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,entries,result,rows,codes,maps,last,bnd,adjacent⟩
+  exact_pack ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,entries,result,rows,codes,maps,last,bnd,adjacent⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

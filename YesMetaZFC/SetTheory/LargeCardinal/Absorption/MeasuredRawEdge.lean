@@ -9,8 +9,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 直接使用活动边保存的原商和常值箭头。已选返回图先给出良基性，
 再将原关系后继坍塌并搬运返回图，所用扩展器与原操作一致。 -/
@@ -28,9 +28,9 @@ theorem It_active_d.return_collapse_l
       It_comp_d j f i ∧ It_comp_d f τ η ∧ It_comp_d i τ π := by
   have hw := owner.omega
   let kp := ZF.modelsKP Z
-  obtain ⟨loc,agree,K₀,J,O,Z₀,A,q,T₀,T₂,r,N₀,T',source,system,limit,model,ji,constants⟩ :=
+  obtain_dep ⟨loc,agree,K₀,J,O,Z₀,A,q,T₀,T₂,r,N₀,T',source,system,limit,model,ji,constants⟩ :=
     active.system_l Z owner parent mx my payload
-  obtain ⟨en,et⟩ := smdl_unique_l I model mn
+  obtain_dep ⟨en,et⟩ := smdl_unique_l I model mn
   subst N₀ T'
   have family := (loc.measures_l Z hw (owner.read_source_l Z) ⟨c,mx⟩ owner.theory
     (fun _ D _ hD _ => power D hD)).transfer_l agree
@@ -44,19 +44,19 @@ theorem It_active_d.return_collapse_l
   have wf := wf_of_map_l Z ((it_wf_mem_l kp mv).read_l I mv.1) (fn0_of_function_l kp ret.1.1)
     (fun x y u v xy xu yv => (ret.relation_l I Z hw mn mv.1 xu yv).mp xy)
   have ext : Wc_ext_d Y S := rf_ext_mem_l I Z.1 parent.transitive my
-  obtain ⟨N₁,f,g,a,T₁,nt,wc,bj,m,ef,_,inv,eg⟩ :=
+  obtain_dep ⟨N₁,f,g,a,T₁,nt,wc,bj,m,ef,_,inv,eg⟩ :=
     wc_smaps_l Z hw mn wf (ji.extensional_l Z hw my.1 mn ext)
-  obtain ⟨i,ip,comp₁⟩ := it_comp_elementary_l Z ji ef
-  obtain ⟨τ,tp,back⟩ := it_comp_elementary_l Z eg ret
+  obtain_dep ⟨i,ip,comp₁⟩ := it_comp_elementary_l Z ji ef
+  obtain_dep ⟨τ,tp,back⟩ := it_comp_elementary_l Z eg ret
   have back' : It_comp_d f τ η := by
     refine ⟨ret.1.1.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain ⟨v,_,xv⟩ := ef.1.1.2.2 x (ret.1.1.input_mem_of_pairMember xy)
+      obtain_dep ⟨v,_,xv⟩ := ef.1.1.2.2 x (ret.1.1.input_mem_of_pairMember xy)
       exact ⟨v,xv,(back.2 v y).mpr ⟨x,(inv x v).mpr xv,xy⟩⟩
     · rintro ⟨v,xv,vy⟩
-      obtain ⟨u,vu,uy⟩ := (back.2 v y).mp vy
+      obtain_dep ⟨u,vu,uy⟩ := (back.2 v y).mp vy
       exact bj.1.2 x u v xv ((inv u v).mp vu) ▸ uy
-  exact ⟨K₀,source,family,coherent,atoms,normal,ord.1,ord.2,a,N₁,T₁,i,τ,f,m,nt,
+  exact_pack ⟨K₀,source,family,coherent,atoms,normal,ord.1,ord.2,a,N₁,T₁,i,τ,f,m,nt,
     ⟨Y,S,N₁,T₁,J,O,Z₀,A,q,T₀,T₂,r,b,N,T,j,f,my,m,system,limit,mn,wc,bj,ef,ji,constants,ip,comp₁⟩,
     ef,bj,tp,comp₁,back',comp₁.assoc_l back' square⟩
 
@@ -85,23 +85,23 @@ theorem It_active_d.measured_raw_return_l
       M.mem N₁ P₁ ∧ M.IsRestrictionOf I i I₁ Y ∧ M.IsRestrictionOf I τ τ₁ N₁ ∧
     ∃ k₁ u₁ : (smdl_structure_l I (R := S₁) m₁.1.2.1).Domain,
       Rd_entry_d k₁.val κ₀ τ₁ ∧ Rd_entry_d u₁.val m₀ τ₁ ∧ Vr_d P₁ k₁.val N₁ ∧ Nm_measure_d k₁ u₁ := by
-  obtain ⟨K₀,source,family,coherent,atoms,normal,ordκ,ordL,a,N₁,T₁,i,τ,f,ml,lt,ultra,ef,bj,rl,cf,cr,comp⟩ :=
+  obtain_dep ⟨K₀,source,family,coherent,atoms,normal,ordκ,ordL,a,N₁,T₁,i,τ,f,ml,lt,ultra,ef,bj,rl,cf,cr,comp⟩ :=
     active.return_collapse_l hZFC owner parent mx my power payload mn mv ret square
   have hw := owner.omega
   have ut := v_transitive_l I rankU
   have wP := pt Y yP ω parent.omega_mem
   have wU := map.1.1.output_mem_of_pairMember (map.omega_l I Z hw pt ut mp mt wP)
   have wα := ZF.v_ordinal_height_l Z rankU (hw.isOrdinal (ZF.modelsKP Z)) wU
-  obtain ⟨K₁,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
+  obtain_dep ⟨K₁,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
   obtain ⟨e₁,mt₁⟩ := full.source.code
-  obtain ⟨_,er⟩ := smem_unique_l I Z.1 mt₁ mt
+  obtain_dep ⟨_,er⟩ := smem_unique_l I Z.1 mt₁ mt
   subst R₁
   obtain ⟨K₂,high⟩ := full.source.pull_l Z pt wP mp mt map
     (pt Y yP κ source.cardinal_mem) ordκ source.below
-  obtain ⟨l,P₁,S₁,I₁,τ₁,m₁,trans,up,back,commute,nP,ic,tc,_,k₁,u₁,_,_,kr,ur,vr,_,nm⟩ :=
+  obtain_dep ⟨l,P₁,S₁,I₁,τ₁,m₁,trans,up,back,commute,nP,ic,tc,_,k₁,u₁,_,_,kr,ur,vr,_,nm⟩ :=
     ultra.measured_return_l hZFC source my ml family coherent atoms normal ordκ ordL high mp k u
       measure yP rank mt ut map kk uu reg mv vt rl comp cut
-  exact ⟨a,N₁,T₁,i,τ,f,ml,lt,ef,bj,rl,cf,cr,l,P₁,S₁,I₁,τ₁,m₁,trans,
+  exact_pack ⟨a,N₁,T₁,i,τ,f,ml,lt,ef,bj,rl,cf,cr,l,P₁,S₁,I₁,τ₁,m₁,trans,
     up.elementary_l Z mp.1 m₁.1,back,commute,nP,ic,tc,k₁,u₁,kr,ur,vr,nm⟩
 
 
@@ -116,24 +116,24 @@ theorem It_copyable_d.node_collapse_l {ω c X R o α V a S π T Q G E : M.Domain
         M.IsSetBijectionFromTo I f A N ∧ Smap_d I ω b d A N f ∧
         M.IsSetBijectionFromTo I g N A ∧ Smap_d I ω d b N A g ∧
         ∀ x y, Rd_entry_d x y f ↔ Rd_entry_d y x g := by
-  obtain ⟨_,_,_,_,H,Q',_,_,_,_,_,_,hist,_,_⟩ :=
+  obtain_dep ⟨_,_,_,_,H,Q',_,_,_,_,_,_,hist,_,_⟩ :=
     copy.rank_copy_l hZFC tree mx mv map rank lim ho (D := V)
   intro i b A B ib m
   have hi := (tree.diagram.model_domain i).mpr ⟨b,ib⟩
-  obtain ⟨b₀,A₀,V₀,π₀,z,Z₀,α₀,_,ib₀,_,row⟩ := hist.at_l Z hi
+  obtain_dep ⟨b₀,A₀,V₀,π₀,z,Z₀,α₀,_,ib₀,_,row⟩ := hist.at_l Z hi
   have eb := tree.diagram.model_function.2 i b₀ b ib₀ ib
   subst b₀
-  obtain ⟨B₀,R₀,S₀,c₀,K,K',m₀,mt,_,_,_,_,_,_,j⟩ := row
-  obtain ⟨ea,er⟩ := smdl_unique_l I m₀ m
+  obtain_dep ⟨B₀,R₀,S₀,c₀,K,K',m₀,mt,_,_,_,_,_,_,j⟩ := row
+  obtain_dep ⟨ea,er⟩ := smdl_unique_l I m₀ m
   subst A₀ B₀
   have kp := ZF.modelsKP Z
   have wf := wf_of_map_l Z ((it_wf_mem_l kp mt).read_l I mt.1) (fn0_of_function_l kp j.1.1)
     (fun x y u v xy xu yv => (j.relation_l I Z tree.omega m mt.1 xu yv).mp xy)
-  obtain ⟨A₁,B₁,_,_,_,m₁,core,_⟩ := (tree.sources i b ib).objects
-  obtain ⟨ea,er⟩ := smdl_unique_l I m₁ m
+  obtain_dep ⟨A₁,B₁,_,_,_,m₁,core,_⟩ := (tree.sources i b ib).objects
+  obtain_dep ⟨ea,er⟩ := smdl_unique_l I m₁ m
   subst A₁ B₁
-  obtain ⟨N,f,g,d,W,nt,wc,bj,mn,ef,bi,iv,eg⟩ := wc_smaps_l Z tree.omega m wf core.ext
-  exact ⟨N,f,g,d,W,mn,nt,wc,bj,ef,bi,eg,fun x y => (iv x y).symm⟩
+  obtain_dep ⟨N,f,g,d,W,nt,wc,bj,mn,ef,bi,iv,eg⟩ := wc_smaps_l Z tree.omega m wf core.ext
+  exact_pack ⟨N,f,g,d,W,mn,nt,wc,bj,ef,bi,eg,fun x y => (iv x y).symm⟩
 
 
 /-- 坍塌图由原节点的关系唯一决定，替换得到一张定义域为内部 ω 的整表。 -/
@@ -154,28 +154,28 @@ theorem It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E : M.Domai
     rfl
   have collapse i b A B (ib : Rd_entry_d i b Q) (mb : Smdl_d I b A B) :
       ∃ f N d W, Wc_iso_d A B N f ∧ Smem_d I d N W ∧ Smap_d I ω b d A N f := by
-    obtain ⟨N,f,g,d,W,m,nt,wc,bj,ef,_,_,_⟩ := copy.node_collapse_l hZFC tree mx mv map rank lim ho i b A B ib mb
+    obtain_dep ⟨N,f,g,d,W,m,nt,wc,bj,ef,_,_,_⟩ := copy.node_collapse_l hZFC tree mx mv map rank lim ho i b A B ib mb
     have fn := fn0_of_function_l (ZF.modelsKP Z) bj.1.1
-    exact ⟨f,N,d,W,⟨nt,fn,bj.2,fun x _ y _ z _ => bj.1.2 x y z,
+    exact_pack ⟨f,N,d,W,⟨nt,fn,bj.2,fun x _ y _ z _ => bj.1.2 x y z,
       fun x _ y _ z _ w _ => wc.member_l fn bj.1.2⟩,m,ef⟩
   have total i (hi : M.mem i ω) : ∃ f, φ.denote ρ i f := by
-    obtain ⟨b,A,B,ib,m⟩ := tree.diagram.model_l Z hi
-    obtain ⟨f,N,_,_,iso,_,_⟩ := collapse i b A B ib m
+    obtain_dep ⟨b,A,B,ib,m⟩ := tree.diagram.model_l Z hi
+    obtain_dep ⟨f,N,_,_,iso,_,_⟩ := collapse i b A B ib m
     exact ⟨f,(sat i f).mpr ⟨b,A,B,N,ib,m.1,iso⟩⟩
   have unique i f g (hf : φ.denote ρ i f) (hg : φ.denote ρ i g) : f = g := by
-    obtain ⟨b,A,B,N,ib,p,iso⟩ := (sat i f).mp hf
-    obtain ⟨b',A',B',N',ib',p',iso'⟩ := (sat i g).mp hg
+    obtain_dep ⟨b,A,B,N,ib,p,iso⟩ := (sat i f).mp hf
+    obtain_dep ⟨b',A',B',N',ib',p',iso'⟩ := (sat i g).mp hg
     have eq := tree.diagram.model_function.2 i b' b ib' ib
     subst b'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
     exact iso.graph_unique_l Z iso'
-  obtain ⟨D,ds⟩ := ZF.exists_functionalImageOn Z φ ρ ω total (fun i _ => unique i)
-  obtain ⟨C,fc,cs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
+  obtain_dep ⟨D,ds⟩ := ZF.exists_functionalImageOn Z φ ρ ω total (fun i _ => unique i)
+  obtain_dep ⟨C,fc,cs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
     (fun i _ => unique i) (fun i f hi hf => (ds f).mpr ⟨i,hi,hf⟩)
   refine ⟨C,fc.1,fc.2.1,fun i f b A B iF ib mb => ?_⟩
-  obtain ⟨g,N,d,W,iso,m,el⟩ := collapse i b A B ib mb
+  obtain_dep ⟨g,N,d,W,iso,m,el⟩ := collapse i b A B ib mb
   have eq := unique i g f ((sat i g).mpr ⟨b,A,B,N,ib,mb.1,iso⟩) ((cs i f).mp iF).2
-  exact ⟨N,d,W,eq ▸ iso,m,eq ▸ el⟩
+  exact_pack ⟨N,d,W,eq ▸ iso,m,eq ▸ el⟩
 
 /-- 从同一张原树坍塌表读取活动边的三行。所属模型的幂集来自其根
 初等图传来的 ZFC，活动证书及常值方块保留原边和原扩展器。 -/
@@ -199,22 +199,22 @@ theorem It_tree_d.collapse_activity_l
       Ep_source_d I ω κ' K Y' S' ∧ Em_source_d ω κ' L' Y' F' ∧ Ec_source_d I ω κ' L' Y' F' ∧
       It_ultra_d I ω κ' L' F' d' b' i ∧
       ∀ x x' y y', Rd_entry_d x x' π → Rd_entry_d x y j → Rd_entry_d y y' ν → Rd_entry_d x' y' i := by
-  obtain ⟨X,R,mx⟩ := tree.diagram.models ξ c oc
-  obtain ⟨Y,S,my⟩ := tree.diagram.models k d pc
-  obtain ⟨N,U,mn⟩ := tree.diagram.models η b nc
-  obtain ⟨X',c',R',cx,mx',fx⟩ := table ξ σ c X R ox oc mx
-  obtain ⟨Y',d',S',cy,my',fy⟩ := table k π d Y S px pc my
-  obtain ⟨N',b',U',cn,mn',fn⟩ := table η ν b N U nx nc mn
+  obtain_dep ⟨X,R,mx⟩ := tree.diagram.models ξ c oc
+  obtain_dep ⟨Y,S,my⟩ := tree.diagram.models k d pc
+  obtain_dep ⟨N,U,mn⟩ := tree.diagram.models η b nc
+  obtain_dep ⟨X',c',R',cx,mx',fx⟩ := table ξ σ c X R ox oc mx
+  obtain_dep ⟨Y',d',S',cy,my',fy⟩ := table k π d Y S px pc my
+  obtain_dep ⟨N',b',U',cn,mn',fn⟩ := table η ν b N U nx nc mn
   have hξ := (tree.diagram.model_domain ξ).mpr ⟨c,oc⟩
-  obtain ⟨f,hf⟩ := tree.diagram.map_l Z (tree.diagram.order.root_l Z ho ξ hξ)
+  obtain_dep ⟨f,hf⟩ := tree.diagram.map_l Z (tree.diagram.order.root_l Z ho ξ hξ)
   have emb := tree.diagram.elementary o ξ f a A B c X R hf (tree.root o ho) oc root.model mx
   have zX := root.map_l Z tree.omega mx emb
   have zX' := zX.map_l Z tree.omega mx'.1 fx
   have power := zX'.power_l Z tree.omega cx.transitive mx'
-  obtain ⟨κ,L,F,κ',L',F',i,p',K,pay,kk,ll,ff,pay',edge,loc,agree,source,family,coherent,ultra,square⟩ :=
+  obtain_dep ⟨κ,L,F,κ',L',F',i,p',K,pay,kk,ll,ff,pay',edge,loc,agree,source,family,coherent,ultra,square⟩ :=
     active.collapse_l Z (tree.sources ξ c oc) (tree.sources k d pc) mx my mn mx' my' mn' cx cy cn fx fy fn
       (ZF.modelsKP (ZFC.models_zf_l (zX.native_l I Z tree.omega))) power
-  exact ⟨X,R,Y,S,N,U,c',X',R',d',Y',S',b',N',U',κ,L,F,κ',L',F',i,p',K,mx,my,mn,
+  exact_pack ⟨X,R,Y,S,N,U,c',X',R',d',Y',S',b',N',U',κ,L,F,κ',L',F',i,p',K,mx,my,mn,
     mx',my',mn',cx,cy,cn,fx,fy,fn,pay,kk,ll,ff,pay',edge,loc,agree,source,family,coherent,ultra,square⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

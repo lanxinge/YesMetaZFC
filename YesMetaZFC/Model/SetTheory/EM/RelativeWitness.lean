@@ -28,15 +28,15 @@ private theorem st_schema_app_l (z : M.Models ZF) {ω c X R u C S T D K : M.Doma
   let φ₀ : Formula 1 (n+1) := pred_m ψ (fun i => .bound i.castSucc) (.bound (Fin.last n))
   let φ : Formula 0 (n+1) := source_core_l φ₀
   have fc := source_core_closed_l φ₀ (pred_m_freeClosed ψ _ _ (fun _ => rfl) rfl)
-  obtain ⟨l,arity,same⟩ := st_label_exists_l I z hw weak φ fc
+  obtain_dep ⟨l,arity,same⟩ := st_label_exists_l I z hw weak φ fc
   cases l with
   | mk d η ηc l raw =>
     change d = n at arity
     subst d
     change HEq η φ at same
     cases same
-    obtain ⟨a,i,li,code⟩ := raw
-    obtain ⟨s,seq⟩ := wt_seq_exists_l I kp (fun j => (ρ.bound j).val)
+    obtain_dep ⟨a,i,li,code⟩ := raw
+    obtain_dep ⟨s,seq⟩ := wt_seq_exists_l I kp (fun j => (ρ.bound j).val)
     have ev (y : N.Domain) : St_pred_d (N := N) φ ρ.free ρ.bound y ↔ ψ.denote ρ y := by
       let τ : Env (rt_model_l X nx) (n+1) := ⟨Fin.lastCases y ρ.bound,ρ.free⟩
       let η : Env N (n+1) := ⟨τ.bound,τ.free⟩
@@ -57,15 +57,15 @@ private theorem st_schema_app_l (z : M.Models ZF) {ω c X R u C S T D K : M.Doma
       ⟨(ev x).mpr ((unique x).mpr rfl),fun y hy => (unique y).mp ((ev y).mp hy)⟩
     have pad := st_pad_self_l u₀ (ρ.bound : Fin n → N.Domain)
     have vx := (code.unique_l I z hw source.1 u₀ x ρ.bound ρ.free seq).mpr (pad.symm ▸ read)
-    obtain ⟨p,lp⟩ := I.total l.val s
-    obtain ⟨k,hk⟩ := num_exists_l kp n
+    obtain_dep ⟨p,lp⟩ := I.total l.val s
+    obtain_dep ⟨k,hk⟩ := num_exists_l kp n
     have hs := (weak.params s).mpr ⟨k,num_mem_l z.1 hw hk,seq.function_l I kp hk (fun j => (ρ.bound j).property)⟩
     have hp := (weak.domain p).mpr ⟨l.val,l.property,s,hs,lp⟩
-    exact ⟨⟨n,φ,ηc,l,a,i,li,code⟩,fun j => (ρ.bound j).val,s,p,values,seq,lp,
+    exact_pack ⟨⟨n,φ,ηc,l,a,i,li,code⟩,fun j => (ρ.bound j).val,s,p,values,seq,lp,
       (weak.spec p x.val).mpr ⟨hp,a,i,l.val,s,li,lp,Or.inl vx⟩⟩
 
 variable (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 给定取值像中的全部原参数，存在公式有同一项域中的见证。
     新节点只增加基集实数常元；没有增加不可分辨元。 -/
@@ -89,7 +89,7 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
   let F := Wt_term_m ({x // M.mem x B} ⊕ {x // M.mem x κ}) (St_label_m I ω T)
   let τ := (ρ.push r).push w
   let V (v : F) (y : N.Domain) := Wt_eval_d I K bp_seed_l (St_realize_m I v) y.val
-  obtain ⟨q,b,x,hb,hx,bqx,least⟩ := ja_real_least_l native space cover φ ρ yes
+  obtain_dep ⟨q,b,x,hb,hx,bqx,least⟩ := ja_real_least_l native space cover φ ρ yes
   let empty : Fin 0 → F := Fin.elim0
   let ψ₀ : UnarySchema 0 := { code := closedₛ Formula.isOmega .newest }
   have uniq y : ψ₀.denote (⟨Fin.elim0,ρ.free⟩ : Env N 0) y ↔ y = w := by
@@ -105,14 +105,14 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
     apply (UnarySchema.read_open _ _ ρB y).trans
     exact (Formula.satisfies_isFunctionSpace_iff (kp_pair_l (ZF.modelsKP native)) native.1 (ρB.push y) ..).trans
       ⟨fun h => native.1.eq_of_same_members y r (fun x => (h x).trans (space.2 x).symm),fun e => e.symm ▸ space.2⟩
-  obtain ⟨lB,bv⟩ := st_schema_app_l z hw source weak bp_seed_l ψB (fun _ => wt) ρB r (fun _ => wv) bu
+  obtain_dep ⟨lB,bv⟩ := st_schema_app_l z hw source weak bp_seed_l ψB (fun _ => wt) ρB r (fun _ => wv) bu
   let bt : F := .app lB 1 (fun _ => wt)
   let p (i : Fin n) : Term (n+2+1) := .bound ⟨i.val+3,by omega⟩
   let ψ : UnarySchema (n+2) := {
     code := closedₛ[ja_real_least_closed_l φ p _ _ _ (fun _ => rfl) rfl rfl rfl] ja_real_least_m φ p (.bound 1) (.bound 2) .newest }
   let args : Fin (n+2) → F := Fin.cases wt (Fin.cases bt fun i => (t i).val)
   have argv : ∀ i, V (args i) (τ.bound i) := Fin.cases wv (Fin.cases bv values)
-  obtain ⟨l,qv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ args τ q argv (fun y => readₛ least y)
+  obtain_dep ⟨l,qv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ args τ q argv (fun y => readₛ least y)
   let qt : F := .app l (n+2) args
   let rt : F := .gen (.inl ⟨b.val,hb⟩)
   let υ : Env N 4 := ⟨Fin.cases w (Fin.cases r (Fin.cases b (fun _ => q))),ρ.free⟩
@@ -122,14 +122,14 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
     apply (UnarySchema.read_open _ _ υ y).trans
     exact (ja_real_value_sat_l (kp_pair_l (ZF.modelsKP native)) native.1 (υ.push y) ..).trans
       ⟨fun hy => hy.unique_l native space bqx,fun e => e.symm ▸ bqx⟩
-  obtain ⟨l',xv⟩ := st_schema_app_l z hw source weak bp_seed_l χ ts υ x
+  obtain_dep ⟨l',xv⟩ := st_schema_app_l z hw source weak bp_seed_l χ ts υ x
     (Fin.cases wv (Fin.cases bv (Fin.cases rfl (fun _ => qv)))) xu
   refine ⟨x,hx,⟨.app l' 4 ts,?_⟩,xv⟩
   have app {n : Nat} (l : St_label_m I ω T) (as : Fin n → F)
       (hs : ∀ i, Bp_supported_d I L (as i)) : Bp_supported_d I L (.app l n as) := by
     intro x hx
     simp only [Wt_term_m.ord_support,List.mem_flatten,List.mem_ofFn] at hx
-    obtain ⟨a,⟨i,rfl⟩,hx⟩ := hx
+    obtain_dep ⟨a,⟨i,rfl⟩,hx⟩ := hx
     exact hs i x hx
   have zero l : Bp_supported_d I L (.app l 0 empty) := app l empty (fun i => Fin.elim0 i)
   have bs : Bp_supported_d I L bt := app lB (fun _ => wt) (fun _ => zero l₀)
@@ -160,9 +160,9 @@ theorem bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
   let χ : UnarySchema 1 := {code := closedₛ pair0_m .newest (.bound 1) (.bound 1)}
   have one (b : N.Domain) : N.mem b U ↔ b = a := (single b.val).trans
     ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
-  obtain ⟨l,uv⟩ := st_schema_app_l z hw source weak bp_seed_l χ (fun _ => at₀) η U (fun _ => rfl)
+  obtain_dep ⟨l,uv⟩ := st_schema_app_l z hw source weak bp_seed_l χ (fun _ => at₀) η U (fun _ => rfl)
     (fun y => readₛ ja_singleton_parameter_l native.1 one ρ.free y)
-  obtain ⟨y,hy,pick⟩ := ja_ob_pick_l native (B := U) φ ρ (yes.elim fun v hv => ⟨v,cover v,hv⟩)
+  obtain_dep ⟨y,hy,pick⟩ := ja_ob_pick_l native (B := U) φ ρ (yes.elim fun v hv => ⟨v,cover v,hv⟩)
   let p (i : Fin n) : Term (n+1+1) := .bound ⟨i.val+2,by omega⟩
   let ψ : UnarySchema (n+1) := {
     code := closedₛ[ja_ob_pick_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl] ja_ob_pick_m φ p (.bound 1) .newest }
@@ -170,11 +170,11 @@ theorem bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
   have read b : ψ.denote (ρ.push U) b ↔ b = y := by
     apply (UnarySchema.read_open _ _ (ρ.push U) b).trans
     exact (ja_ob_pick_sat_l (kp_pair_l (ZF.modelsKP native)) φ native.1 ((ρ.push U).push b) p (.bound 1) .newest).trans (pick b)
-  obtain ⟨m,mv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ ts (ρ.push U) y (Fin.cases uv values) read
+  obtain_dep ⟨m,mv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ ts (ρ.push U) y (Fin.cases uv values) read
   refine ⟨y,hy,⟨.app m (n+1) ts,?_⟩,mv⟩
   intro b hb
   simp only [Wt_term_m.ord_support,List.mem_flatten,List.mem_ofFn] at hb
-  obtain ⟨_,⟨i,rfl⟩,hi⟩ := hb
+  obtain_dep ⟨_,⟨i,rfl⟩,hi⟩ := hb
   refine Fin.cases ?_ (fun j hj => (t j).property b hj) i hi
   simp [ts,at₀,Wt_term_m.ord_support]
 
@@ -209,7 +209,7 @@ theorem bq_witness_elementary_l
     | inl a => exact hBX _ a.property
     | inr a => exact hκX _ a.property
   have total (a : Γ.Domain) : ∃ x, V a x := by
-    obtain ⟨x,hx,ax⟩ := wt_value_total_l I (ZF.modelsKP z) hw weak bp_seed_l seeds (v a)
+    obtain_dep ⟨x,hx,ax⟩ := wt_value_total_l I (ZF.modelsKP z) hw weak bp_seed_l seeds (v a)
     exact ⟨⟨x,hx⟩,ax⟩
   have mem {a b : Γ.Domain} {x y : N.Domain} (ax : V a x) (by₀ : V b y) : Γ.mem a b ↔ N.mem x y := by
     refine (bq_member_value_l z hw ord source.1 hκX hBX weak ext family bp ind sub a b).trans ⟨?_,?_⟩
@@ -220,18 +220,18 @@ theorem bq_witness_elementary_l
     · exact fun h => ⟨x.val,y.val,ax,by₀,(source.2 _ _).mpr ⟨x.property,y.property,h⟩⟩
   have witnesses {n} (φ : UnarySchema n) (ρ : Env Γ n) (τ : Env N n) (par : ∀ i, V (ρ.bound i) (τ.bound i))
       (yes : ∃ x, φ.denote τ x) : ∃ a x, V a x ∧ φ.denote τ x := by
-    obtain ⟨t,rep⟩ := wt_collect_l (fun i => Quotient.exists_rep (ρ.bound i))
+    obtain_dep ⟨t,rep⟩ := wt_collect_l (fun i => Quotient.exists_rep (ρ.bound i))
     have values i : Wt_eval_d I K bp_seed_l (St_realize_m I (t i).val) (τ.bound i).val :=
       show V (Quotient.mk _ (t i)) (τ.bound i) from (rep i).symm ▸ par i
-    obtain ⟨x,hx,s,sx⟩ := witness φ τ t values yes
+    obtain_dep ⟨x,hx,s,sx⟩ := witness φ τ t values yes
     exact ⟨Quotient.mk _ s,x,sx,hx⟩
   have elem {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env Γ n) (τ : Env N n)
       (par : ∀ i, V (ρ.bound i) (τ.bound i)) : Formula.satisfies ρ φ ↔ Formula.satisfies τ φ :=
     pc_tarski_l V total mem witnesses φ closed ρ τ par
   refine ⟨⟨⟨?_⟩,?_⟩,@elem⟩
   · intro a b same
-    obtain ⟨x,xv⟩ := total a
-    obtain ⟨y,yv⟩ := total b
+    obtain_dep ⟨x,xv⟩ := total a
+    obtain_dep ⟨y,yv⟩ := total b
     let ρ : Env Γ 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
     let τ : Env N 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
     let φ := Formula.extensionalEq (.bound 0 : Term 2) (.bound 1)

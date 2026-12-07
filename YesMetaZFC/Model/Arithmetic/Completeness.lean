@@ -12,11 +12,11 @@ open Logic FirstOrder Logic.Arithmetic
 open FirstOrder.Completeness.Henkin Automation.SyntaxNatCoding
 set_option autoImplicit false
 
-def function_coding_m : NatCoding func_m where
+noncomputable def function_coding_m : NatCoding func_m where
   encode | .zero => 0 | .succ => 1 | .add => 2 | .mul => 3
   injective := by intro f g h; cases f <;> cases g <;> simp_all
 
-def coding_m : SymbolCoding signature_m where
+noncomputable def coding_m : SymbolCoding signature_m where
   sort := ⟨fun _ => 0, by intro s t _; cases s; cases t; rfl⟩
   function := function_coding_m
   relation := ⟨(fun r => nomatch r), by intro r; cases r⟩

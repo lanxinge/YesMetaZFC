@@ -12,11 +12,11 @@ open Logic FirstOrder Logic.Arithmetic.RCA0
 open Logic.Arithmetic.ACA0 (arith_m)
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
-local notation "Ext" => Logic.Arithmetic.Z2.extensionality_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "Ext" => Logic.Arithmetic.Z2.extensionality_m
 
-abbrev theory_m : Theory τ := Theory.insert Ext ParamInd.theory_m
+noncomputable abbrev theory_m : Theory τ := Theory.insert Ext ParamInd.theory_m
 
 theorem rca_extends_m : Theory.Extends Logic.Arithmetic.RCA0.theory_m theory_m := by
   rintro θ (rfl | h)
@@ -49,7 +49,7 @@ theorem conservative_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenForm
   change Derives theory_m [] ψ
   apply Automation.SemanticTransfer.derives_open_m (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
   intro L hL η
-  obtain ⟨A, e, num, ha⟩ := extension_m hL
+  obtain_dep ⟨A, e, num, ha⟩ := extension_m hL
   exact (ACA0.absolute_m e num ψ (discharge_m hyp hφ) η).mpr (hp.sound ha _ (by intro χ hc; cases hc))
 
 /-- Π¹₁ 闭句以带任意有限数、集自由槽的算术矩阵作全称闭合。 -/

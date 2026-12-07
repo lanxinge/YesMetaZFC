@@ -29,12 +29,12 @@ theorem kh_truth_restrict_l {A A' : M.Domain} {P Q : M.Domain → Prop}
     · rintro ⟨x,px,h⟩
       exact ⟨x,sub x px,(ih (Fin.cases x v) (Fin.cases px pv)).mp h⟩
     · intro yes
-      obtain ⟨x,px,h⟩ := recover φ v pv yes
+      obtain_dep ⟨x,px,h⟩ := recover φ v pv yes
       exact ⟨x,px,(ih (Fin.cases x v) (Fin.cases px pv)).mpr h⟩
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 准备后真实迭代行的 HC 保持带 A 公式。编码、坍塌和量词见证都在同一行内构造。 -/
 theorem kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J : M.Domain}
@@ -58,20 +58,20 @@ theorem kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J : M.Domain}
   have Breal r := (ba.2 r).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have ww := iterate.omega_l I Z hw trX trY src dst wX
   have wY := iterate.1.1.output_mem_of_pairMember ww
-  obtain ⟨z,hz,zw⟩ := hw.1.1
+  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have zY := trY ω wY z zw
   have ty := iterate.native_models_l Z hw src.1 dst.1 theory
-  obtain ⟨kY,weak,_,_,th,_⟩ := il_source_theory_l Z wf hw dst trY ty
+  obtain_dep ⟨kY,weak,_,_,th,_⟩ := il_source_theory_l Z wf hw dst trY ty
   have alg := th.algebra_l I kp trY dst
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
   have lY := iterate.1.1.output_mem_of_pairMember ll
   have jY := iterate.1.1.output_mem_of_pairMember jj
-  obtain ⟨f,g,fY,gY,index⟩ := kc_index_native_l Z dst trY weak.sep hw wY lY jY prod table
+  obtain_dep ⟨f,g,fY,gY,index⟩ := kc_index_native_l Z dst trY weak.sep hw wY lY jY prod table
   have code x (hx : Kh_counted_in_d Y ω x) : ∃ b, M.mem b Y ∧ M.mem b B ∧ Kh_name_d ω z f g b x := by
-    obtain ⟨T,tY,h,hY,cover⟩ := hx
-    obtain ⟨b,bY,bf,D,F,_,_,cert⟩ := kc_encode_native_l Z dst trY weak.sep alg hw hz zw
+    obtain_dep ⟨T,tY,h,hY,cover⟩ := hx
+    obtain_dep ⟨b,bY,bf,D,F,_,_,cert⟩ := kc_encode_native_l Z dst trY weak.sep alg hw hz zw
       wY lY fY gY tY hY prod index cover
-    exact ⟨b,bY,(Breal b).mpr bf,D,T,F,cert⟩
+    exact_pack ⟨b,bY,(Breal b).mpr bf,D,T,F,cert⟩
   apply kh_truth_restrict_l (fun x ⟨T,_,h,_,c⟩ => ⟨T,h,c⟩)
     (fun x hx => trace x (hx.mem_l trY)) _ φ v hv
   intro n ψ w hw₀ truth
@@ -92,12 +92,12 @@ theorem kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J : M.Domain}
   have uY : ∀ i, M.mem (u i) Y := Fin.cases fY (Fin.cases gY fun i => (br i).1)
   have uB : ∀ i, M.mem (u i) B :=
     Fin.cases ((Breal f).mpr index.fst) (Fin.cases ((Breal g).mpr index.snd) fun i => (br i).2.1)
-  obtain ⟨c,cY,cB,y⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
+  obtain_dep ⟨c,cY,cB,y⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
     wX lX jX cc prod fn table realsX row u uY uB full
   have valid := (kc_guard_truth_l u p q c).mp y.1
-  obtain ⟨D,T,F,x,dY,tY,FY,xY,cert⟩ := kc_collapse_native_l Z dst trY kY weak.sep hw dc hz zw
+  obtain_dep ⟨D,T,F,x,dY,tY,FY,xY,cert⟩ := kc_collapse_native_l Z dst trY kY weak.sep hw dc hz zw
     wY lY fY gY cY prod index.fst index.snd Breal valid
-  obtain ⟨h,hY,cover⟩ := kc_iso_cover_in_l Z trY dst kY wY zY fY gY cY dY tY FY xY cert
+  obtain_dep ⟨h,hY,cover⟩ := kc_iso_cover_in_l Z trY dst kY wY zY fY gY cY dY tY FY xY cert
   let u' : Fin ((n+2)+1) → M.Domain := Fin.cases c u
   let w' : Fin (n+1) → M.Domain := Fin.cases x w
   have idx : Kc_index_d I ω (u' p.succ) (u' q.succ) := index

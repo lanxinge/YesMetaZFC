@@ -11,11 +11,11 @@ namespace YesMetaZFC.SetTheory
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 theorem KP.v_ordinal_height_l {δ U κ : M.Domain}
     (rank : V_d I δ U) (ordinal : M.IsOrdinal κ) (member : M.mem κ U) : M.mem κ δ := by
-  obtain ⟨B,F,cert⟩ := vc_complete_l hKP rank
+  obtain_dep ⟨B,F,cert⟩ := vc_complete_l hKP rank
   have height := v_ordinal_l I rank
   have trans := v_transitive_l I rank
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases U (fun _ => F)),fun _ => δ⟩
@@ -35,11 +35,11 @@ theorem KP.v_ordinal_height_l {δ U κ : M.Domain}
     intro β hβ ih
     apply (read β).mpr
     intro W hW γ hγ edge ord mem
-    obtain ⟨η,hη,Z,hZ,value,sub⟩ := ((cert γ).2.2.1 β hβ W hW edge).mp mem
+    obtain_dep ⟨η,hη,Z,hZ,value,sub⟩ := ((cert γ).2.2.1 β hβ W hW edge).mp mem
     have bound : M.MemberSubset γ η := fun x hx =>
       (read η).mp (ih η hη) Z hZ x (trans γ hγ x hx) value (ord.mem hx) (sub x hx)
     exact ordinal_down_l hKP ord (height.mem hβ) bound hη)
-  obtain ⟨β,hβ,W,hW,edge,sub⟩ := (cert κ).2.2.2.mp member
+  obtain_dep ⟨β,hβ,W,hW,edge,sub⟩ := (cert κ).2.2.2.mp member
   have bound : M.MemberSubset κ β := fun x hx =>
     (read β).mp (all β hβ) W hW x (trans κ member x hx) edge (ordinal.mem hx) (sub x hx)
   exact ordinal_down_l hKP ordinal height bound hβ

@@ -15,83 +15,83 @@ open ObjectHorn ObjectCodeProjection
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-abbrev node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
-abbrev cons {n : Nat} (first rest : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair first rest))
-abbrev rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
-abbrev varCode {n : Nat} (free : Bool) (index : Expr n) : Expr n := node (if free then 1 else 0) [.node index []]
-abbrev row {n : Nat} (kind : Nat) (mode depth parameter input output : Expr n) : Expr n :=
+noncomputable abbrev node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable abbrev cons {n : Nat} (first rest : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair first rest))
+noncomputable abbrev rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
+noncomputable abbrev varCode {n : Nat} (free : Bool) (index : Expr n) : Expr n := node (if free then 1 else 0) [.node index []]
+noncomputable abbrev row {n : Nat} (kind : Nat) (mode depth parameter input output : Expr n) : Expr n :=
   node kind [mode, depth, parameter, input, output]
 
-abbrev lookupHead : Rule where
+noncomputable abbrev lookupHead : Rule where
   arity := 2
   head := node 0 [cons (.var 0) (.var 1), .literal 0, .var 0]
-abbrev lookupTail : Rule where
+noncomputable abbrev lookupTail : Rule where
   arity := 4
   head := node 0 [cons (.var 0) (.var 1), .succ (.var 2), .var 3]
   premises := [node 0 [.var 1, .var 2, .var 3]]
 
-abbrev boundIdentity (mode : Nat) (below : Bool := false) : Rule where
+noncomputable abbrev boundIdentity (mode : Nat) (below : Bool := false) : Rule where
   arity := 3
   head := row 1 (.literal mode) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))
   guards := if below then [(.var 2, .var 0)] else []
-abbrev boundAbstract : Rule where
+noncomputable abbrev boundAbstract : Rule where
   arity := 3
   head := row 1 (.literal 1) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.succ (.var 2)))
   guards := [(.var 0, .succ (.var 2))]
-abbrev boundPoint : Rule where
+noncomputable abbrev boundPoint : Rule where
   arity := 2
   head := row 1 (.literal 2) (.var 0) (.var 1) (varCode false (.var 0)) (.var 1)
-abbrev boundPredecessor : Rule where
+noncomputable abbrev boundPredecessor : Rule where
   arity := 3
   head := row 1 (.literal 2) (.var 0) (.var 1) (varCode false (.succ (.var 2))) (varCode false (.var 2))
   guards := [(.var 0, .succ (.var 2))]
-abbrev freeWeaken : Rule where
+noncomputable abbrev freeWeaken : Rule where
   arity := 3
   head := row 1 (.literal 0) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.succ (.var 2)))
-abbrev freeAbstractHead : Rule where
+noncomputable abbrev freeAbstractHead : Rule where
   arity := 2
   head := row 1 (.literal 1) (.var 0) (.var 1) (varCode true (.literal 0)) (varCode false (.var 0))
-abbrev freeAbstractTail : Rule where
+noncomputable abbrev freeAbstractTail : Rule where
   arity := 3
   head := row 1 (.literal 1) (.var 0) (.var 1) (varCode true (.succ (.var 2))) (varCode true (.var 2))
-abbrev freeIdentity : Rule where
+noncomputable abbrev freeIdentity : Rule where
   arity := 3
   head := row 1 (.literal 2) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.var 2))
-abbrev freeReplace : Rule where
+noncomputable abbrev freeReplace : Rule where
   arity := 4
   head := row 1 (.literal 3) (.var 0) (.var 1) (varCode true (.var 2)) (.var 3)
   premises := [node 0 [.var 1, .var 2, .var 3]]
 
-abbrev application (kind : Nat) : Rule where
+noncomputable abbrev application (kind : Nat) : Rule where
   arity := 6
   head := row kind (.var 0) (.var 1) (.var 2)
     (rawNode 2 (cons (.node (.var 3) []) (.var 4)))
     (rawNode 2 (cons (.node (.var 3) []) (.var 5)))
   premises := [row 2 (.var 0) (.var 1) (.var 2) (.var 4) (.var 5)]
-abbrev nilArguments : Rule where
+noncomputable abbrev nilArguments : Rule where
   arity := 3
   head := row 2 (.var 0) (.var 1) (.var 2) (.list []) (.list [])
   guards := [(.var 0, .literal 4)]
-abbrev consArguments : Rule where
+noncomputable abbrev consArguments : Rule where
   arity := 7
   head := row 2 (.var 0) (.var 1) (.var 2) (cons (.var 3) (.var 4)) (cons (.var 5) (.var 6))
   premises := [row 1 (.var 0) (.var 1) (.var 2) (.var 3) (.var 5),
     row 2 (.var 0) (.var 1) (.var 2) (.var 4) (.var 6)]
-abbrev constant (tag : Nat) : Rule where
+noncomputable abbrev constant (tag : Nat) : Rule where
   arity := 3
   head := row 3 (.var 0) (.var 1) (.var 2) (node tag []) (node tag [])
   guards := [(.var 0, .literal 4)]
-abbrev binary (tag childKind : Nat) : Rule where
+noncomputable abbrev binary (tag childKind : Nat) : Rule where
   arity := 7
   head := row 3 (.var 0) (.var 1) (.var 2) (node tag [.var 3, .var 4]) (node tag [.var 5, .var 6])
   premises := [row childKind (.var 0) (.var 1) (.var 2) (.var 3) (.var 5),
     row childKind (.var 0) (.var 1) (.var 2) (.var 4) (.var 6)]
-abbrev unary (tag : Nat) (binder : Bool) : Rule where
+noncomputable abbrev unary (tag : Nat) (binder : Bool) : Rule where
   arity := 5
   head := row 3 (.var 0) (.var 1) (.var 2) (node tag [.var 3]) (node tag [.var 4])
   premises := [row 3 (.var 0) (if binder then .succ (.var 1) else .var 1) (.var 2) (.var 3) (.var 4)]
 
-def rules : List Rule :=
+noncomputable def rules : List Rule :=
   [lookupHead, lookupTail,
     boundIdentity 0, boundIdentity 3, boundIdentity 1 true, boundAbstract,
     boundIdentity 2 true, boundPoint, boundPredecessor,
@@ -101,7 +101,7 @@ def rules : List Rule :=
     binary 5 3, binary 6 3, binary 7 3, binary 8 3, unary 9 true, unary 10 true]
 
 /-- 查表按表码下降；语法递归按输入码下降，参数码为查表转移提供余量。 -/
-def rank (code : Nat) : Nat := if tag code = 0 then field code 0 else field code 2 + field code 3
+noncomputable def rank (code : Nat) : Nat := if tag code = 0 then field code 0 else field code 2 + field code 3
 
 @[simp] theorem rank_lookup (table index output : Nat) : rank (nodeValue 0 [table, index, output]) = table := by
   simp [rank]
@@ -137,10 +137,10 @@ theorem descending : Descending rules rank := by
       (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _))
   all_goals exact node_field_lt _ _ _ (by simp)
 
-def checked (mode depth parameter input output : Nat) : Bool :=
+noncomputable def checked (mode depth parameter input output : Nat) : Bool :=
   check rules rank (nodeValue 3 [mode, depth, parameter, input, output])
 
-def condition {bound free : SetContext} (mode depth parameter input output : SetTerm bound free) :
+noncomputable def condition {bound free : SetContext} (mode depth parameter input output : SetTerm bound free) :
     SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 3 [mode, depth, parameter, input, output])
 

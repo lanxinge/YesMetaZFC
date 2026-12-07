@@ -11,13 +11,13 @@ open _root_.YesMetaZFC.SetTheory
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def schemaConclusion : ZFCAxiomCertificate → Option Tree
+noncomputable def schemaConclusion : ZFCAxiomCertificate → Option Tree
   | .separation schema => some (SyntaxEncode.formula (project_sentence (Axioms.Schema.separation schema)))
   | .collection schema => some (SyntaxEncode.formula (project_sentence (Axioms.Schema.collection schema)))
   | _ => none
 
 /-- 独立规格使用原公理解码器、原模式构造与当前内核 AST 编码。 -/
-def actual (packet : Nat) : Option Tree := do
+noncomputable def actual (packet : Nat) : Option Tree := do
   let input ← NatPacket.decode packet
   let certificate ← zfc_base_axiom_decode input
   schemaConclusion certificate

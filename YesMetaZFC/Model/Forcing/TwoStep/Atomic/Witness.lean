@@ -25,13 +25,13 @@ theorem two_step_eq_pick_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     intro q hq
     have hqc := below_trans_l L he.1 hq hw
     have hqd := L.trans q w d hq.1 hw.1 (name_entry_l M hx had).2 hq.2.2 hwd
-    obtain ⟨r, e, f, hr, hef, hrf, hae⟩ := ((eq_force_unfold_l M hZF hx hy).mp he).2.1 a d had q hqc hqd
+    obtain_dep ⟨r, e, f, hr, hef, hrf, hae⟩ := ((eq_force_unfold_l M hZF hx hy).mp he).2.1 a d had q hqc hqd
     exact ⟨r, hr, (hD r).mpr ⟨hr.1, e, f, hef, hrf, hae⟩⟩
-  obtain ⟨q, hq, r, t, hr, hrD, hrq, hrw⟩ := generic_pick_l hZF hU
+  obtain_dep ⟨q, hq, r, t, hr, hrD, hrq, hrw⟩ := generic_pick_l hZF hU
     (proj_below_defined_l M hZF.1 C S D w) hp
     (two_step_projection_dense_l O hZF h L hT hw.1 hwp hd)
-  obtain ⟨e, f, hef, hrf, hae⟩ := ((hD r).mp hrD).2
-  exact ⟨r, q, t, e, f, ⟨hr, fun hh => KP.mem_irrefl_d (ZF.modelsKP hZF) C (hh ▸ hr), hrw⟩,
+  obtain_dep ⟨e, f, hef, hrf, hae⟩ := ((hD r).mp hrD).2
+  exact_pack ⟨r, q, t, e, f, ⟨hr, fun hh => KP.mem_irrefl_d (ZF.modelsKP hZF) C (hh ▸ hr), hrw⟩,
     hrq, hq, hef, hrf, hae⟩
 
 end YesMetaZFC.Model.Forcing.Internal

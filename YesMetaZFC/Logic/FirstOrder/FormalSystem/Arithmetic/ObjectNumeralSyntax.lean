@@ -14,10 +14,10 @@ open ObjectHorn ObjectCodeProjection
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-abbrev node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
-abbrev zeroCode : Nat := treeValue (SyntaxEncode.term (numₘ(0) : Code))
-abbrev successorSymbol : Nat := treeValue (leaf FunctionSymbol.successor.ctorIdx)
-def value : Nat → Nat
+noncomputable abbrev node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable abbrev zeroCode : Nat := treeValue (SyntaxEncode.term (numₘ(0) : Code))
+noncomputable abbrev successorSymbol : Nat := treeValue (leaf FunctionSymbol.successor.ctorIdx)
+noncomputable def value : Nat → Nat
   | 0 => zeroCode
   | n + 1 => nodeValue 2 [successorSymbol, value n]
 
@@ -33,15 +33,15 @@ theorem value_encode_m {bound free : SetContext} (number : Nat) :
 theorem value_encode (number : Nat) : value number = treeValue (SyntaxEncode.term (numₘ(number) : Code)) :=
   value_encode_m number
 
-abbrev zeroRule : Rule where
+noncomputable abbrev zeroRule : Rule where
   arity := 0
   head := node 0 [.literal 0, .literal zeroCode]
-abbrev successorRule : Rule where
+noncomputable abbrev successorRule : Rule where
   arity := 2
   head := node 0 [.succ (.var 0), node 2 [.literal successorSymbol, .var 1]]
   premises := [node 0 [.var 0, .var 1]]
-def rules : List Rule := [zeroRule, successorRule]
-def rank (row : Nat) : Nat := field row 0
+noncomputable def rules : List Rule := [zeroRule, successorRule]
+noncomputable def rank (row : Nat) : Nat := field row 0
 
 theorem descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
@@ -62,7 +62,7 @@ private theorem accept (number : Nat) : Acceptance rules (nodeValue 0 [number, v
       (fun i => successorRule.head.variable_le _ (by exact (show ∀ j : Fin 2, j ∈ successorRule.head.variables from by decide) i))
       (by intro g hg; cases hg) (by intro p hp; obtain rfl := List.mem_singleton.mp hp; exact ih)
 
-private def Meaning (row : Nat) : Prop := value (field row 0) = field row 1
+private noncomputable def Meaning (row : Nat) : Prop := value (field row 0) = field row 1
 private theorem sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hPremises : ∀ p, p ∈ rule.premises → Meaning (p.eval values)) : Meaning (rule.head.eval values) := by
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
@@ -71,7 +71,7 @@ private theorem sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.
   · simpa [Meaning, Expr.eval, value] using congrArg (fun n => nodeValue 2 [successorSymbol, n])
       (hPremises _ List.mem_cons_self)
 
-def checked (number output : Nat) : Bool := check rules rank (nodeValue 0 [number, output])
+noncomputable def checked (number output : Nat) : Bool := check rules rank (nodeValue 0 [number, output])
 theorem checked_iff (number output : Nat) : checked number output = true ↔ value number = output := by
   constructor
   · intro h
@@ -81,7 +81,7 @@ theorem checked_iff (number output : Nat) : checked number output = true ↔ val
     rw [← h]
     exact acceptance_check rules rank descending _ (accept number)
 
-def condition {bound free : SetContext} (number output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (number output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [number, output])
 @[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (number output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
@@ -92,7 +92,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (number : Nat) :
     Derives T [] (condition (numₘ(number)) (numₘ(value number) : Code)) := by
-  obtain ⟨rows, hRoot, hRows⟩ := accept number
+  obtain_dep ⟨rows, hRoot, hRows⟩ := accept number
   exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, value number]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
 

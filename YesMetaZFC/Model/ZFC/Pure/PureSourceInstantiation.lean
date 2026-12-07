@@ -13,16 +13,16 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def originalValues (𝒩 : Structure.{0,0,0,x} signature) (index : Nat) : 𝒩.Carrier .set :=
+noncomputable def originalValues (𝒩 : Structure.{0,0,0,x} signature) (index : Nat) : 𝒩.Carrier .set :=
   node 𝒩 1 [node 𝒩 index []]
 
-abbrev term (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
+noncomputable abbrev term (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
     {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) : 𝒩.Carrier .set :=
   ObjectCodeInstantiation.term (node 𝒩) values input
-abbrev arguments (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
+noncomputable abbrev arguments (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
     {bound free sorts : SetContext} (input : Arguments signature bound free sorts) : List (𝒩.Carrier .set) :=
   ObjectCodeInstantiation.arguments (node 𝒩) values input
-abbrev formula (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
+noncomputable abbrev formula (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set)
     {bound free : SetContext} (input : SetFormula bound free) : 𝒩.Carrier .set :=
   ObjectCodeInstantiation.formula (node 𝒩) values input
 

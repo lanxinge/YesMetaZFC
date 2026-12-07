@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在背景中实际选择有限序列坍缩的泛型，并将原名字商呈示为同一背景中的传递集合。
     检查值逐点固定，扩张满射取值于原集合，扩张序数恰是地模型序数。 -/
@@ -42,26 +42,26 @@ theorem il_height_collapse_l {ω D c R : M.Domain}
   have ai : Function.Injective a := fun _ _ h => Subtype.ext h
   have af := smem_full_l I src tr
   have am {x y : N.Domain} := image_member_l a ai af (a := x) (b := y)
-  obtain ⟨B,T,space,ord,order⟩ := fseq_collapse_order_l W nw X
-  obtain ⟨p,empty,pw⟩ := nw.1.1
+  obtain_dep ⟨B,T,space,ord,order⟩ := fseq_collapse_order_l W nw X
+  obtain_dep ⟨p,empty,pw⟩ := nw.1.1
   have pp : Fn0_d p X p := ⟨fun t ht => (empty t ht).elim,fun t ht => (empty t ht).elim,
     fun t ht => (empty t ht).elim⟩
   have pB := (space p).mpr ⟨p,pw,fn0_function_l (ZF.modelsKP W) pp⟩
   have O := image_cond_order_l (ZF.modelsKP W) Z.1 a ai af ord
-  obtain ⟨G,_,gg,g⟩ := co_seed_generic_l Z hw dc tr src (ZF.modelsKP W) small B.property T.property O (am.mpr pB)
+  obtain_dep ⟨G,_,gg,g⟩ := co_seed_generic_l Z hw dc tr src (ZF.modelsKP W) small B.property T.property O (am.mpr pB)
   let U := fun p : N.Domain => M.mem p.val G
   let E := extension_l N W B T B U
   let V : E.Models ZFC := preserves_zfc_l ord native g
   let Z' := ZFC.models_zf_l V
   let K' := ZF.modelsKP Z'
-  obtain ⟨Y,e,trY,ran,ei,ef,fixed,onto⟩ := bg_extension_l Z src tr W ord gg
-  obtain ⟨b,hb⟩ := g.inhabited
-  obtain ⟨j,jv,jf,ji,jord⟩ := check_map_ordinals_l ord W g hb
+  obtain_dep ⟨Y,e,trY,ran,ei,ef,fixed,onto⟩ := bg_extension_l Z src tr W ord gg
+  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨j,jv,jf,ji,jord⟩ := check_map_ordinals_l ord W g hb
   have fix x : e (j x) = x.val := fixed x (j x) ((gval_check_map_l ord W g hb j jv x (j x)).mpr rfl)
   have wo : E.IsOmega (j w) := image_omega_l (hEN := Z'.1) j ji jf W
     (fun _ => KP.mem_minimal_exists_d K') nw (fun t => KP.difference_exists_d K' t (j w))
-  obtain ⟨f,ff,sur,_⟩ := fseq_generic_surjection_l W nw space order g ord inh hb j ji jf jv
-  refine ⟨B,T,G,Y,ord,gg,V,e,j,f,trY,ei,fun y => ⟨onto y,fun ⟨x,eq⟩ => eq ▸ ran x⟩,ef,fix,ji,jf,wo,ff,sur,?_⟩
+  obtain_dep ⟨f,ff,sur,_⟩ := fseq_generic_surjection_l W nw space order g ord inh hb j ji jf jv
+  refine_pack ⟨B,T,G,Y,ord,gg,V,e,j,f,trY,ei,fun y => ⟨onto y,fun ⟨x,eq⟩ => eq ▸ ran x⟩,ef,fix,ji,jf,wo,ff,sur,?_⟩
   intro y oy
   constructor
   · intro hy

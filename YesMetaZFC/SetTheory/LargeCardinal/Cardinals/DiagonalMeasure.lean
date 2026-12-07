@@ -26,13 +26,13 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
   let φ : UnarySchema 2 := { code := closedₛ ed_all_m .newest (.bound 2) (.bound 1) .newest }
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ
+  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases F (fun _ => U), fun _ => κ⟩ κ
   have diagonal ξ : M.mem ξ D ↔ M.mem ξ κ ∧ Ed_all_d ξ U F ξ :=
     (hD ξ).trans (and_congr_right fun _ => readₛ ed_all_sat_l hZF.1 ..)
   refine ⟨D, ?_, diagonal⟩
-  obtain ⟨B, hB⟩ := KP.difference_exists_d (ZF.modelsKP hZF) D κ
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨B, hB⟩ := KP.difference_exists_d (ZF.modelsKP hZF) D κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
       (fun ξ hξ => ((diagonal ξ).mp hξ).1) hB with hDU | hBU
   · exact hDU
@@ -46,12 +46,12 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
     have least ξ (hξ : M.mem ξ B) : ∃ α, Dm_bad_d U F ξ α ∧
         ∀ β, M.mem β α → ¬ Dm_bad_d U F ξ β := by
       let ψ : UnarySchema 3 := { code := closedₛ dm_bad_m (.bound 3) (.bound 2) (.bound 1) .newest }
-      obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF ψ
+      obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF ψ
         ⟨Fin.cases ξ (Fin.cases F (fun _ => U)), fun _ => κ⟩ ξ
       have spec α : M.mem α A ↔ M.mem α ξ ∧ Dm_bad_d U F ξ α :=
         (hA α).trans (and_congr_right fun _ => readₛ dm_bad_sat_l hZF.1 ..)
       obtain ⟨α, ha⟩ := failure ξ hξ
-      obtain ⟨α, hα, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+      obtain_dep ⟨α, hα, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
         ⟨α, (spec α).mpr ⟨ha.1, ha⟩⟩
       exact ⟨α, ((spec α).mp hα).2, fun β hβα hb => minimal β ((spec β).mpr ⟨hb.1, hb⟩) hβα⟩
     have unique ξ α β (hξ : M.mem ξ κ)
@@ -79,7 +79,7 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
         Formula.satisfies_mem_iff, dm_bad_sat_l hZF.1, Formula.satisfies_forallMem_iff,
         Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
       rfl
-    obtain ⟨f, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := κ) (target := κ)
+    obtain_dep ⟨f, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := κ) (target := κ)
       (fun ξ _ => by
         by_cases hξ : M.mem ξ B
         · obtain ⟨α, hα⟩ := least ξ hξ
@@ -99,15 +99,15 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
       rcases (sat ξ α).mp ((read ξ α).mp hξα).2 with ha | ha
       · exact ha.2.1.1
       · exact (ha.1 hξ).elim
-    obtain ⟨β, T, hβκ, hTU, fiber⟩ := normal B f hBU
+    obtain_dep ⟨β, T, hβκ, hTU, fiber⟩ := normal B f hBU
       (fn0_of_function_l (ZF.modelsKP hZF) hf) regressive
-    obtain ⟨A, hAU, hβA⟩ := hF.2.1 β hβκ
+    obtain_dep ⟨A, hAU, hβA⟩ := hF.2.1 β hβκ
     -- 常值纤维与第 β 列有共同点，该点同时属于且不属于同一个 A。
-    obtain ⟨C, hCU, hCT, hCA⟩ := hU.1.2.2.2 T A hTU hAU
+    obtain_dep ⟨C, hCU, hCT, hCA⟩ := hU.1.2.2.2 T A hTU hAU
     obtain ⟨ξ, hξ⟩ := hU.2.1 C hCU
     obtain ⟨hξB, hξβ⟩ := (fiber ξ).mp (hCT ξ hξ)
     rcases (sat ξ β).mp ((read ξ β).mp hξβ).2 with bad | outside
-    · obtain ⟨A', hA'U, hβA', hξA'⟩ := bad.2.1.2
+    · obtain_dep ⟨A', hA'U, hβA', hξA'⟩ := bad.2.1.2
       have eq := hF.2.2 β hβκ A' hA'U A hAU hβA' hβA
       exact (hξA' (eq.symm ▸ hCA ξ hξ)).elim
     · exact (outside.1 hξB).elim
@@ -124,10 +124,10 @@ theorem nm_pair_homogeneous_l (hZF : M.Models ZF) {κ U : M.Domain} (hκ : M.IsO
        (∀ α β, M.mem α H → M.mem β H → M.mem α β → ¬ Rd_entry_d α β R)) := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   have row α : ∃ B, Dm_row_d κ R α B := by
     let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
-    obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ
+    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φ
       ⟨Fin.cases α (fun _ => R), fun _ => κ⟩ κ
     exact ⟨B, fun β => (hB β).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)⟩
   have row_unique {α B C} (hb : Dm_row_d κ R α B) (hc : Dm_row_d κ R α C) : B = C :=
@@ -147,16 +147,16 @@ theorem nm_pair_homogeneous_l (hZF : M.Models ZF) {κ U : M.Domain} (hκ : M.IsO
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_iff_iff]
     rfl
-  obtain ⟨F, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := U)
+  obtain_dep ⟨F, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := U)
     (fun α _ => by
-      obtain ⟨B, hb⟩ := row α
+      obtain_dep ⟨B, hb⟩ := row α
       by_cases hBU : M.mem B U
       · exact ⟨B, (sat α B).mpr ⟨B, hb, .inl ⟨hBU, rfl⟩⟩⟩
-      · obtain ⟨A, ha⟩ := KP.difference_exists_d (ZF.modelsKP hZF) B κ
+      · obtain_dep ⟨A, ha⟩ := KP.difference_exists_d (ZF.modelsKP hZF) B κ
         exact ⟨A, (sat α A).mpr ⟨B, hb, .inr ⟨hBU, ha⟩⟩⟩)
     (fun α _ A C ha hc => by
-      obtain ⟨B, hb, ha⟩ := (sat α A).mp ha
-      obtain ⟨B', hb', hc⟩ := (sat α C).mp hc
+      obtain_dep ⟨B, hb, ha⟩ := (sat α A).mp ha
+      obtain_dep ⟨B', hb', hc⟩ := (sat α C).mp hc
       have eq := row_unique hb' hb
       subst B'
       rcases ha with ha | ha <;> rcases hc with hc | hc
@@ -165,45 +165,45 @@ theorem nm_pair_homogeneous_l (hZF : M.Models ZF) {κ U : M.Domain} (hκ : M.IsO
       · exact (ha.1 hc.1).elim
       · exact hZF.1.eq_of_same_members A C (fun β => (ha.2 β).trans (hc.2 β).symm))
     (fun α A _ ha => by
-      obtain ⟨B, hb, ha⟩ := (sat α A).mp ha
+      obtain_dep ⟨B, hb, ha⟩ := (sat α A).mp ha
       rcases ha with ha | ha
       · exact ha.2.symm ▸ ha.1
       · exact (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
           (fun β hβ => ((hb β).mp hβ).1) ha.2).elim (fun h => (ha.1 h).elim) id)
   have hF := fn0_of_function_l (ZF.modelsKP hZF) hf
-  obtain ⟨D, hDU, diagonal⟩ := nm_diagonal_l hZF hκ hU normal hF
+  obtain_dep ⟨D, hDU, diagonal⟩ := nm_diagonal_l hZF hκ hU normal hF
   -- 正色行本身形成内部集合 Z；同一个超滤决定最后保留哪种颜色。
   let ψ : UnarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 2) (dm_row_m (.bound 4) (.bound 2) (.bound 1) .newest) }
-  obtain ⟨Z, hZ⟩ := ZF.separation_exists_d hZF ψ ρ κ
+  obtain_dep ⟨Z, hZ⟩ := ZF.separation_exists_d hZF ψ ρ κ
   have positive α : M.mem α Z ↔ M.mem α κ ∧ ∃ B, M.mem B U ∧ Dm_row_d κ R α B := by
     simpa only [schema_read, ψ, Formula.satisfies_existsMem_iff, dm_row_sat_l hZF.1] using! hZ α
   have color α β A (hαA : Rd_entry_d α A F) (hβA : M.mem β A) :
       M.mem α Z ↔ Rd_entry_d α β R := by
-    obtain ⟨B, hb, ha⟩ := (sat α A).mp ((read α A).mp hαA).2
+    obtain_dep ⟨B, hb, ha⟩ := (sat α A).mp ((read α A).mp hαA).2
     rcases ha with ha | ha
     · have hαZ := (positive α).mpr ⟨(hF.bound_l hαA).1, B, ha.1, hb⟩
       exact ⟨fun _ => ((hb β).mp (ha.2 ▸ hβA)).2, fun _ => hαZ⟩
     · have hαZ : ¬ M.mem α Z := by
         intro h
-        obtain ⟨_, C, hCU, hc⟩ := (positive α).mp h
+        obtain_dep ⟨_, C, hCU, hc⟩ := (positive α).mp h
         exact ha.1 (row_unique hc hb ▸ hCU)
       have hR : ¬ Rd_entry_d α β R := fun h => ((ha.2 β).mp hβA).2
         ((hb β).mpr ⟨((ha.2 β).mp hβA).1, h⟩)
       exact ⟨fun h => (hαZ h).elim, fun h => (hR h).elim⟩
-  obtain ⟨W, hw⟩ := KP.difference_exists_d (ZF.modelsKP hZF) Z κ
+  obtain_dep ⟨W, hw⟩ := KP.difference_exists_d (ZF.modelsKP hZF) Z κ
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
       (fun α hα => ((positive α).mp hα).1) hw with hZU | hWU
-  · obtain ⟨H, hH⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) D Z
+  · obtain_dep ⟨H, hH⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) D Z
     refine ⟨H, FilterZF.inter_mem_d hU.1 hDU hZU hH, .inl ?_⟩
     intro α β hα hβ hαβ
-    obtain ⟨A, hAU, hαA⟩ := hF.2.1 α ((diagonal α).mp ((hH α).mp hα).1).1
+    obtain_dep ⟨A, hAU, hαA⟩ := hF.2.1 α ((diagonal α).mp ((hH α).mp hα).1).1
     exact (color α β A hαA (((diagonal β).mp ((hH β).mp hβ).1).2 α hαβ A hAU hαA)).mp
       ((hH α).mp hα).2
-  · obtain ⟨H, hH⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) D W
+  · obtain_dep ⟨H, hH⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) D W
     refine ⟨H, FilterZF.inter_mem_d hU.1 hDU hWU hH, .inr ?_⟩
     intro α β hα hβ hαβ hr
-    obtain ⟨A, hAU, hαA⟩ := hF.2.1 α ((diagonal α).mp ((hH α).mp hα).1).1
+    obtain_dep ⟨A, hAU, hαA⟩ := hF.2.1 α ((diagonal α).mp ((hH α).mp hα).1).1
     exact ((hw α).mp ((hH α).mp hα).2).2
       ((color α β A hαA (((diagonal β).mp ((hH β).mp hβ).1).2 α hαβ A hAU hαA)).mpr hr)
 

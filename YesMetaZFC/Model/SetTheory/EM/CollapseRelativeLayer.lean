@@ -26,33 +26,33 @@ theorem er_height_l (z : M.Models ZF) {C X k κ α H e : M.Domain}
   let I := kp_pair_l kp
   rcases Structure.IsOrdinal.trichotomy z.1 oα oκ (KP.difference_exists_d kp) (KP.intersection_exists_d kp α κ) with h | h | h
   · exact z.1.eq_of_same_members α κ h
-  · obtain ⟨Y,yr⟩ := ZF.exists_range_of_setFunction z I kf.1.1 kf.1.2.1
+  · obtain_dep ⟨Y,yr⟩ := ZF.exists_range_of_setFunction z I kf.1.1 kf.1.2.1
     have kb : M.IsSetBijectionFromTo I k C Y := ⟨⟨⟨kf.1.1,kf.1.2.1,fun a ha =>
       (kf.1.2.2 a ha).imp fun x hx => ⟨(yr x).mpr ⟨a,hx.2⟩,hx.2⟩⟩,kf.2⟩,fun x hx =>
       ((yr x).mp hx).imp fun a ax => ⟨kf.1.input_mem_of_pairMember ax,ax⟩⟩
-    obtain ⟨j,jb,js⟩ := ZF.exists_inverseBijectionWithPairs z I kb
+    obtain_dep ⟨j,jb,js⟩ := ZF.exists_inverseBijectionWithPairs z I kb
     have eY := en.mono_target_l I (fun x hx => (yr x).mpr (cover x hx))
-    obtain ⟨g,gf,gs⟩ := ZF.exists_compositionFunction z I eY jb.1.1
+    obtain_dep ⟨g,gf,gs⟩ := ZF.exists_compositionFunction z I eY jb.1.1
     have into i a (ia : Rd_entry_d i a g) : M.mem a α := by
-      obtain ⟨_,x,ix,xa⟩ := (gs i a).mp ia
+      obtain_dep ⟨_,x,ix,xa⟩ := (gs i a).mp ia
       have ax := (js x a).mp xa
       exact (cutC a).mpr ⟨kf.1.input_mem_of_pairMember ax,(ord a x ax).mpr (oκ.mem (sub x (en.output_mem_of_pairMember ix)))⟩
     have g₀ : M.IsSetFunctionFromTo I g κ α := ⟨gf.1,gf.2.1,fun i hi =>
       (gf.2.2 i hi).imp fun a ha => ⟨into i a ha.2,ha.2⟩⟩
     have up i j a b (ij : M.mem i j) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) : M.mem a b := by
-      obtain ⟨_,x,ix,xa⟩ := (gs i a).mp ia
-      obtain ⟨_,y,jy,yb⟩ := (gs j b).mp jb
+      obtain_dep ⟨_,x,ix,xa⟩ := (gs i a).mp ia
+      obtain_dep ⟨_,y,jy,yb⟩ := (gs j b).mp jb
       exact (km a b x y ((js x a).mp xa) ((js y b).mp yb)).mpr
         (inc.2 i (en.input_mem_of_pairMember ix) j (en.input_mem_of_pairMember jy) ij x y ix jy)
-    obtain ⟨a,ha,ax⟩ := g₀.2.2 α h
+    obtain_dep ⟨a,ha,ax⟩ := g₀.2.2 α h
     exact (nm_no_drop_l I z oκ g₀ up α a ax ha).elim
-  · obtain ⟨g,gs⟩ := ZF.exists_restriction z I k α
+  · obtain_dep ⟨g,gs⟩ := ZF.exists_restriction z I k α
     have gf := gs.isSetFunctionFromTo kf.1 (fun a ha => ((cutC a).mp ha).1)
     have g₀ : M.IsSetFunctionFromTo I g α κ := ⟨gf.1,gf.2.1,fun a ha => (gf.2.2 a ha).imp fun x hx =>
       ⟨(cutX x).mpr ⟨hx.1,(ord a x ((gs.2 a x).mp hx.2).2).mp ((cutC a).mp ha).2⟩,hx.2⟩⟩
     have up i j a b (ij : M.mem i j) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) : M.mem a b :=
       (km i j a b ((gs.2 i a).mp ia).2 ((gs.2 j b).mp jb).2).mp ij
-    obtain ⟨a,ha,ax⟩ := g₀.2.2 κ h
+    obtain_dep ⟨a,ha,ax⟩ := g₀.2.2 κ h
     exact (nm_no_drop_l I z oα g₀ up κ a ax ha).elim
 
 theorem er_ordinal_l (z : M.Models ZF) {C X k : M.Domain}
@@ -86,41 +86,41 @@ theorem er_height_from_order_l (z : M.Models ZF) {C X k α O δ g : M.Domain}
     α = δ ∧ ∀ a x, Rd_entry_d a x k → M.IsOrdinal a → Rd_entry_d x a g := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtain ⟨f,fs⟩ := ZF.exists_restriction z I k α
+  obtain_dep ⟨f,fs⟩ := ZF.exists_restriction z I k α
   have ff := fs.isSetFunctionFromTo kf.1 (fun a ha => ((cut a).mp ha).1)
   have f₀ : M.IsSetFunctionFromTo I f α O := ⟨ff.1,ff.2.1,fun a ha => (ff.2.2 a ha).imp fun x hx => by
     have ax := ((fs.2 a x).mp hx.2).2
     exact ⟨(range x).mpr ⟨(ord a x ax).mp ((cut a).mp ha).2,a,ax⟩,hx.2⟩⟩
-  obtain ⟨j,jf,js⟩ := ZF.exists_compositionFunction z I f₀ gb.1.1
+  obtain_dep ⟨j,jf,js⟩ := ZF.exists_compositionFunction z I f₀ gb.1.1
   have read a ξ : Rd_entry_d a ξ j ↔ M.mem a α ∧ ∃ x, Rd_entry_d a x k ∧ Rd_entry_d x ξ g :=
     (js a ξ).trans ⟨fun ⟨ha,x,ax,h⟩ => ⟨ha,x,((fs.2 a x).mp ax).2,h⟩,
       fun ⟨ha,x,ax,h⟩ => ⟨ha,x,(fs.2 a x).mpr ⟨ha,ax⟩,h⟩⟩
   have jmem a b ξ η (aξ : Rd_entry_d a ξ j) (bη : Rd_entry_d b η j) : M.mem a b ↔ M.mem ξ η := by
-    obtain ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
-    obtain ⟨_,y,by₀,yη⟩ := (read b η).mp bη
+    obtain_dep ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
+    obtain_dep ⟨_,y,by₀,yη⟩ := (read b η).mp bη
     exact (km a b x y ax by₀).trans (gm x y ξ η xξ yη)
   have jb : M.IsSetBijectionFromTo I j α δ := ⟨⟨jf,fun a b ξ aξ bξ => by
-    obtain ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
-    obtain ⟨_,y,by₀,yξ⟩ := (read b ξ).mp bξ
+    obtain_dep ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
+    obtain_dep ⟨_,y,by₀,yξ⟩ := (read b ξ).mp bξ
     exact kf.2 a b x ax ((gb.1.2 x y ξ xξ yξ).symm ▸ by₀)⟩,fun ξ hξ => by
-    obtain ⟨x,hx,xξ⟩ := gb.2 ξ hξ
-    obtain ⟨ox,a,ax⟩ := (range x).mp hx
+    obtain_dep ⟨x,hx,xξ⟩ := gb.2 ξ hξ
+    obtain_dep ⟨ox,a,ax⟩ := (range x).mp hx
     have ha := (cut a).mpr ⟨kf.1.input_mem_of_pairMember ax,(ord a x ax).mpr ox⟩
     exact ⟨a,ha,(read a ξ).mpr ⟨ha,x,ax,xξ⟩⟩⟩
-  obtain ⟨l,lf,ls⟩ := ZF.exists_inverseBijectionWithPairs z I jb
+  obtain_dep ⟨l,lf,ls⟩ := ZF.exists_inverseBijectionWithPairs z I jb
   have down := nm_no_drop_l I z od lf.1.1 (fun i j a b ij ia jb =>
     (jmem a b i j ((ls i a).mp ia) ((ls j b).mp jb)).mpr ij)
   have up := nm_no_drop_l I z oa jf (fun i j a b ij ia jb => (jmem i j a b ia jb).mp ij)
   have eq : α = δ := by
     rcases Structure.IsOrdinal.trichotomy z.1 oa od (KP.difference_exists_d kp) (KP.intersection_exists_d kp α δ) with h | h | h
     · exact z.1.eq_of_same_members α δ h
-    · obtain ⟨a,ha,αa⟩ := lf.1.1.2.2 α h
+    · obtain_dep ⟨a,ha,αa⟩ := lf.1.1.2.2 α h
       exact (down α a αa ha).elim
-    · obtain ⟨ξ,hξ,dξ⟩ := jf.2.2 δ h
+    · obtain_dep ⟨ξ,hξ,dξ⟩ := jf.2.2 δ h
       exact (up δ ξ dξ hξ).elim
   refine ⟨eq,fun a x ax ha => ?_⟩
   have aα := (cut a).mpr ⟨kf.1.input_mem_of_pairMember ax,ha⟩
-  obtain ⟨ξ,hξ,xξ⟩ := gb.1.1.2.2 x ((range x).mpr ⟨(ord a x ax).mp ha,a,ax⟩)
+  obtain_dep ⟨ξ,hξ,xξ⟩ := gb.1.1.2.2 x ((range x).mpr ⟨(ord a x ax).mp ha,a,ax⟩)
   have aξ := (read a ξ).mpr ⟨aα,x,ax,xξ⟩
   rcases Structure.IsOrdinal.trichotomy z.1 ha (od.mem hξ) (KP.difference_exists_d kp) (KP.intersection_exists_d kp a ξ) with h | h | h
   · exact (z.1.eq_of_same_members a ξ h).symm ▸ xξ
@@ -142,9 +142,9 @@ theorem er_relative_cut_l (z : M.Models ZF) {C X S k : M.Domain}
   let N := rt_model_l X nx
   let s : U.Domain := ⟨S,kf.input_mem_of_pairMember fix⟩
   let t : N.Domain := ⟨S,kf.output_mem_of_pairMember fix⟩
-  obtain ⟨α,Y,oa,cutC,lev,iff⟩ := ja_transitive_recognition_l z trC nc zC s
+  obtain_dep ⟨α,Y,oa,cutC,lev,iff⟩ := ja_transitive_recognition_l z trC nc zC s
   have eq : Y = C := iff.mpr (fun x => by
-    obtain ⟨y,hy,xy⟩ := kf.2.2 x.val x.property
+    obtain_dep ⟨y,hy,xy⟩ := kf.2.2 x.val x.property
     let σ : Env U 2 := ⟨Fin.cases s (fun _ => x),fun _ => s⟩
     let τ : Env N 2 := ⟨Fin.cases t (fun _ => ⟨y,hy⟩),fun _ => t⟩
     let φ := la_m (.bound (0 : Fin 2)) (.bound 1)
@@ -154,7 +154,7 @@ theorem er_relative_cut_l (z : M.Models ZF) {C X S k : M.Domain}
   exact ⟨α,oa,cutC,eq ▸ lev⟩
 
 variable (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- SH31 的同一个实际短项商坍塌成整个相对层。
     原 club 枚举逐点等于这张坍塌图在不可分辨元上的限制。 -/
@@ -183,7 +183,7 @@ theorem Ep_height_d.relative_collapse_l
       (∀ i a, Rd_entry_d i a j ↔ M.mem i δ ∧ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d a x k) ∧
       ∃ c' R', Smem_d I c' C R' ∧ Bp_set_d I ω c' C B B K₀ J D ∧ Mc_indiscernible_d I ω c' C B B K₀ ∧
         (∀ a, M.mem a C → M.MemberSubset a B → Rd_entry_d a a k) := by
-  obtain ⟨C₀,T₁,L,V,P₀,A₀,f₀,O,E,F₀,g,j,E₀,q,Q₀,v,R₀,init,res,seeds,flat,quo,os,_,_,gb,gm,js,jb,normal,club,_⟩ := height
+  obtain_dep ⟨C₀,T₁,L,V,P₀,A₀,f₀,O,E,F₀,g,j,E₀,q,Q₀,v,R₀,init,res,seeds,flat,quo,os,_,_,gb,gm,js,jb,normal,club,_⟩ := height
   let kp := ZF.models_kpi_l z
   have tr := ja_transitive_l S kp tc.1 level
   have ord := ja_ordinal_subset_l kp tc.1 oκ level
@@ -191,13 +191,13 @@ theorem Ep_height_d.relative_collapse_l
   have sub : M.MemberSubset L H := fun x hx =>
     ((init x).mp hx).elim fun i hi => en.output_mem_of_pairMember hi.2
   have lκ : M.MemberSubset L κ := fun x hx => hH x (sub x hx)
-  obtain ⟨C,f,k,iso,kf,chart,range,km,nc,zC,elem⟩ := bq_collapse_l z hw oκ source tr ord reals
+  obtain_dep ⟨C,f,k,iso,kf,chart,range,km,nc,zC,elem⟩ := bq_collapse_l z hw oκ source tr ord reals
     weak family bp ind sub lκ ωX zX space code standard flat seeds quo
   have fixed := er_real_seed_l z tc hw realFn tr iso.transitive ωX weak.point zX space kf km elem standard
     (fun x hx => (range x).mpr (flat.seed_l z hw source tr ((seeds x).mpr (Or.inl hx))))
   have fix := fixed.1
   have fix_real_set a (ha : M.mem a C) (sub : M.MemberSubset a B) : Rd_entry_d a a k := by
-    obtain ⟨x,hx,ax⟩ := kf.1.2.2 a ha
+    obtain_dep ⟨x,hx,ax⟩ := kf.1.2.2 a ha
     have bb := fixed.2 B tc.2.1
     let φ := Formula.subset (.bound (0 : Fin 2)) (.bound 1)
     let ξ : Env (rt_model_l C nc) 2 :=
@@ -215,42 +215,42 @@ theorem Ep_height_d.relative_collapse_l
       exact ⟨fun ya => (read (sub y ya)).mp ya,fun yx => (read (xb y yx)).mpr yx⟩
     exact eq.symm ▸ ax
   have sEq : (⟨S,kf.1.output_mem_of_pairMember fix⟩ : (rt_model_l X nx).Domain) = sX := Subtype.ext sXS.symm
-  obtain ⟨α,oa,cut,lev⟩ := er_relative_cut_l z iso.transitive zC zX kf.1 elem fix (sEq.symm ▸ all)
+  obtain_dep ⟨α,oa,cut,lev⟩ := er_relative_cut_l z iso.transitive zC zX kf.1 elem fix (sEq.symm ▸ all)
   have erord a x := er_ordinal_l z iso.transitive tr kf.1 elem (a := a) (x := x)
   have rv x : (∃ a, Rd_entry_d a x v) ↔ ∃ a, Rd_entry_d a x k := by
     refine ⟨fun ⟨a,ax⟩ => ?_,fun ⟨b,bx⟩ => ?_⟩
-    · obtain ⟨b,_,ab⟩ := iso.function.2.1 a (quo.values.bound_l ax).1
+    · obtain_dep ⟨b,_,ab⟩ := iso.function.2.1 a (quo.values.bound_l ax).1
       exact ⟨b,(chart b x).mpr ⟨a,ab,ax⟩⟩
-    · obtain ⟨a,_,ax⟩ := (chart b x).mp bx
+    · obtain_dep ⟨a,_,ax⟩ := (chart b x).mp bx
       exact ⟨a,ax⟩
   have oRange x := (os x).trans (and_congr_right fun _ => rv x)
-  obtain ⟨ad,ordGraph⟩ := er_height_from_order_l z kf km erord oa normal.1.1.1.1 cut oRange gb gm
+  obtain_dep ⟨ad,ordGraph⟩ := er_height_from_order_l z kf km erord oa normal.1.1.1.1 cut oRange gb gm
   have enum i a : Rd_entry_d i a j ↔ M.mem i δ ∧ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d a x k := by
     constructor
     · intro ia
-      obtain ⟨x,ix,xa⟩ := (js i a).mp ia
+      obtain_dep ⟨x,ix,xa⟩ := (js i a).mp ia
       have ia' := (res.2 i x).mp ix
-      obtain ⟨ox,b,bx⟩ := (oRange x).mp (gb.1.1.input_mem_of_pairMember xa)
+      obtain_dep ⟨ox,b,bx⟩ := (oRange x).mp (gb.1.1.input_mem_of_pairMember xa)
       have ba := gb.1.1.1.2 x b a (ordGraph b x bx ((erord b x bx).mpr ox)) xa
       exact ⟨ia'.1,x,ia'.2,ba ▸ bx⟩
     · rintro ⟨hi,x,ix,ax⟩
       exact (js i a).mpr ⟨x,(res.2 i x).mpr ⟨hi,ix⟩,ordGraph a x ax
         ((erord a x ax).mpr (oκ.mem (hH x (en.output_mem_of_pairMember ix))))⟩
   obtain ⟨u₀⟩ := (rt_model_l C nc).nonempty
-  obtain ⟨c',R',struct,mem⟩ := smdl_membership_l (M := M) I z ⟨u₀.val,u₀.property⟩
+  obtain_dep ⟨c',R',struct,mem⟩ := smdl_membership_l (M := M) I z ⟨u₀.val,u₀.property⟩
   have bp' := bp_elementary_rebase_l z ⟨struct,mem⟩ source iso.transitive tr elem kf km hw standard
     (fixed.2 B tc.2.1) (fun x hx => fixed.2 x (tc.1 B tc.2.1 x hx)) oκ hH bp ind family jb.1.1 normal.1 ωδ (by
       intro a ha
-      obtain ⟨i,_,ia⟩ := jb.2 a ha
-      obtain ⟨_,x,ix,ax⟩ := (enum i a).mp ia
+      obtain_dep ⟨i,_,ia⟩ := jb.2 a ha
+      obtain_dep ⟨_,x,ix,ax⟩ := (enum i a).mp ia
       exact ⟨x,en.output_mem_of_pairMember ix,ax⟩)
-  refine ⟨L,V,C₀,T₁,P₀,A₀,f₀,E₀,q,Q₀,v,R₀,C,f,k,j,init,flat,quo,iso,ad ▸ lev,kf,chart,?_,jb,normal,club,enum,c',R',⟨struct,mem⟩,bp'.1,bp'.2,fix_real_set⟩
+  refine_pack ⟨L,V,C₀,T₁,P₀,A₀,f₀,E₀,q,Q₀,v,R₀,C,f,k,j,init,flat,quo,iso,ad ▸ lev,kf,chart,?_,jb,normal,club,enum,c',R',⟨struct,mem⟩,bp'.1,bp'.2,fix_real_set⟩
   intro a
   constructor
   · intro ha
-    obtain ⟨x,_,ax⟩ := kf.1.2.2 a ha
-    obtain ⟨t,tx⟩ := (range x).mp ⟨a,ax⟩
-    obtain ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun y hy => (seeds y).mp hy) lκ standard tx
+    obtain_dep ⟨x,_,ax⟩ := kf.1.2.2 a ha
+    obtain_dep ⟨t,tx⟩ := (range x).mp ⟨a,ax⟩
+    obtain_dep ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun y hy => (seeds y).mp hy) lκ standard tx
     exact ⟨x,s,ax,sx⟩
   · rintro ⟨x,_,ax,_⟩
     exact kf.1.input_mem_of_pairMember ax

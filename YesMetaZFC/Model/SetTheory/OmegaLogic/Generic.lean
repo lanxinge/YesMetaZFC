@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ol_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
+noncomputable def Ol_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
   ∀ {B R z : M.Domain} (O : Cond_order_d M B R z)
     {G} (g : Generic_d M B R z G) {b} (_gb : G b),
     let E := extension_l M Z B R z G
@@ -27,11 +27,11 @@ theorem ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Func
   intro B R z O G g b gb E J j check α ord rank
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtain ⟨p, gp, hpForce⟩ := (ol_force_truth_l O Z g gb j check ol_rank_body_m ol_rank_body_closed_l ω α T).mpr
+  obtain_dep ⟨p, gp, hpForce⟩ := (ol_force_truth_l O Z g gb j check ol_rank_body_m ol_rank_body_closed_l ω α T).mpr
     ((ol_rank_sat_l J (preserves_zf_l O Z g).1 _ (.bound 2) (.bound 1) .newest).mpr rank)
   have hp := g.proper p gp
-  obtain ⟨C, cone, pC, minimal⟩ := ropen_condition_l Z O hp.1 hp.2
-  obtain ⟨K₀, S, e, regular, empty, order, complete⟩ := ropen_completion_l Z O
+  obtain_dep ⟨C, cone, pC, minimal⟩ := ropen_condition_l Z O hp.1 hp.2
+  obtain_dep ⟨K₀, S, e, regular, empty, order, complete⟩ := ropen_completion_l Z O
   obtain ⟨A, interval⟩ := BooleanZF.bi_exists_l I Z K₀ S C ((regular C).mpr cone)
   have alg := interval.complete_l I complete
   have cA := (interval.carrier C).mpr ⟨interval.bound, complete.order.refl C interval.bound⟩
@@ -62,24 +62,24 @@ theorem ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Func
       (fun _ _ _ h₁ h₂ => h₁.unique_l L Z hV h₂) φ _ x
   have premise : Ol_force_d ol_rank_body_m A S e C ω α T := by
     let v : Fin 3 → M.Domain := fun n => [T, α, ω].get n
-    obtain ⟨ρ, hρ, names⟩ := check_env_l Z cA v
+    obtain_dep ⟨ρ, hρ, names⟩ := check_env_l Z cA v
     apply (ol_force_env_l Z ol_rank_body_m ol_rank_body_closed_l ρ hρ).mpr
     apply Classical.byContradiction
     intro no
-    obtain ⟨X, hX, negative⟩ := regular_neg_witness_l (forces_regular_l L Z ol_rank_body_m ρ names) cA nz no
+    obtain_dep ⟨X, hX, negative⟩ := regular_neg_witness_l (forces_regular_l L Z ol_rank_body_m ρ names) cA nz no
     have xs := (family X).mp hX.1
     have ne : ∃ t, M.mem t X := by
       apply Classical.byContradiction
       intro none
       exact hX.2.1 (Z.1.eq_of_same_members X e (fun x => iff_of_false (fun hx => none ⟨x, hx⟩) (empty x)))
     obtain ⟨t, ht⟩ := ne
-    obtain ⟨q, hq, qX⟩ := ropen_condition_refine_l Z O hp.1 hp.2 minimal xs.1 xs.2 ht
-    obtain ⟨U, hU, uq⟩ := internal_generic_l O d onto hq.1 hq.2.1
+    obtain_dep ⟨q, hq, qX⟩ := ropen_condition_refine_l Z O hp.1 hp.2 minimal xs.1 xs.2 ht
+    obtain_dep ⟨U, hU, uq⟩ := internal_generic_l O d onto hq.1 hq.2.1
     have up := hU.upward q p uq hp.1 hq.2.2
     have hV := ropen_local_generic_l Z O family rel empty cone hU ⟨p, up, pC⟩
     have hit : V U C := ⟨cA, p, up, pC⟩
-    obtain ⟨i, ic, _, _⟩ := check_map_l O Z hU up
-    obtain ⟨k, kc, _, _⟩ := check_map_l L Z hV hit
+    obtain_dep ⟨i, ic, _, _⟩ := check_map_l O Z hU up
+    obtain_dep ⟨k, kc, _, _⟩ := check_map_l L Z hV hit
     have hT := (ol_force_truth_l O Z hU up i ic ol_rank_body_m ol_rank_body_closed_l ω α T).mp ⟨p, up, hpForce⟩
     let η : Env (extension_l M Z A S e (V U)) 3 := ⟨fun n => k (v n), fun _ => k T⟩
     have notT := (Formula.satisfies_neg_iff η ol_rank_body_m).mp
@@ -89,7 +89,7 @@ theorem ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Func
   have force := valid A S e alg α ord C cA nz top premise
   have hV := ropen_local_generic_l Z O family rel empty cone g ⟨p, gp, pC⟩
   have hit : V G C := ⟨cA, p, gp, pC⟩
-  obtain ⟨k, kc, _, _⟩ := check_map_l L Z hV hit
+  obtain_dep ⟨k, kc, _, _⟩ := check_map_l L Z hV hit
   have check' := check_map_change_l O Z g gb gp j check
   have truth := (ol_force_truth_l L Z hV hit k kc ol_sentence_body_m ol_sentence_body_closed_l ω α a).mp ⟨C, hit, force⟩
   exact (ol_sentence_sat_l J (preserves_zf_l O Z g).1 _ (.bound 2) (.bound 1) .newest).mp
@@ -99,13 +99,13 @@ theorem ol_generic_valid_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Func
     {ω T a : M.Domain} (valid : Ol_generic_d Z ω T a) : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a := by
   intro B R z alg α ord p hp nz _ premise
   let O := cond_order_l M Z.1 (KP.exists_pair (ZF.modelsKP Z)) alg.toBoolean_d
-  obtain ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, α, ω].get i)
+  obtain_dep ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, α, ω].get i)
   apply (ol_force_env_l Z ol_sentence_body_m ol_sentence_body_closed_l ρ hρ).mpr
   refine forces_countable_l O Z d onto ol_sentence_body_m ol_sentence_body_closed_l ρ
     (fun i => names (.bound i)) hp nz (fun G g gp η vals => ?_)
   have ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain ⟨j, check, _, _⟩ := check_map_l O Z g gp
+  obtain_dep ⟨j, check, _, _⟩ := check_map_l O Z g gp
   have read := (ol_force_truth_l O Z g gp j check ol_rank_body_m ol_rank_body_closed_l ω α T).mp ⟨p, gp, premise⟩
   have rank := (ol_rank_sat_l J ZE.1 _ (.bound 2) (.bound 1) .newest).mp read
   have h := valid O g gp j check _ ord rank

@@ -20,7 +20,7 @@ open scoped Symbols
 /-! ## 关系谓词与双重并集 -/
 
 /-- 关系的每个成员都是规范有序对。 -/
-def is_relation_condition {bound free : SetContext}
+noncomputable def is_relation_condition {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let member : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((member ∈ₘ relation.weakenFree SetSort.set) ⟶ₘ
@@ -28,24 +28,24 @@ def is_relation_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 关系谓词符号的开放定义实例。 -/
-def is_relation_definition_instance {bound free : SetContext}
+noncomputable def is_relation_definition_instance {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   is_relation_formula relation ↔ₘ is_relation_condition relation
 
 /-- 关系谓词符号的闭定义公理。 -/
-def is_relation_definition_axiom : SetSentence :=
+noncomputable def is_relation_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_relation_definition_instance
       (FreshVariable.newest
         (σ := signature) (free := []) SetSort.set))
 
 /-- 文献双重并集运算的非冗余表示。 -/
-abbrev double_union_term {bound free : SetContext}
+noncomputable abbrev double_union_term {bound free : SetContext}
     (relation : SetTerm bound free) : SetTerm bound free :=
   ⋃ₘ ⋃ₘ relation
 
 /-- 双重并集成员条件。 -/
-abbrev double_union_member_condition {bound free : SetContext}
+noncomputable abbrev double_union_member_condition {bound free : SetContext}
     (relation element : SetTerm bound free) : SetFormula bound free :=
   union_witness_condition (⋃ₘ relation) element
 
@@ -58,7 +58,7 @@ inductive RelationCoordinate where
   deriving DecidableEq, Repr
 
 /-- 按坐标选择有序对投影项。 -/
-def relation_coordinate_projection_term {bound free : SetContext}
+noncomputable def relation_coordinate_projection_term {bound free : SetContext}
     (coordinate : RelationCoordinate) (pair : SetTerm bound free) :
     SetTerm bound free :=
   match coordinate with
@@ -66,7 +66,7 @@ def relation_coordinate_projection_term {bound free : SetContext}
   | .range => (pair)₁ₘ
 
 /-- 一个元素由关系中某个有序对的指定坐标取得。 -/
-def relation_coordinate_member_condition {bound free : SetContext}
+noncomputable def relation_coordinate_member_condition {bound free : SetContext}
     (coordinate : RelationCoordinate)
     (relation element : SetTerm bound free) : SetFormula bound free :=
   let pair : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -76,7 +76,7 @@ def relation_coordinate_member_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- `candidate` 是 `relation` 的指定坐标集合。 -/
-def relation_coordinate_spec {bound free : SetContext}
+noncomputable def relation_coordinate_spec {bound free : SetContext}
     (coordinate : RelationCoordinate)
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -87,7 +87,7 @@ def relation_coordinate_spec {bound free : SetContext}
         (relation.weakenFree SetSort.set) element)
 
 /-- 对固定关系断言指定坐标集合存在。 -/
-def relation_coordinate_exists {bound free : SetContext}
+noncomputable def relation_coordinate_exists {bound free : SetContext}
     (coordinate : RelationCoordinate)
     (relation : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -96,7 +96,7 @@ def relation_coordinate_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 从任意母集中分离指定坐标。 -/
-def relation_coordinate_separation_spec {bound free : SetContext}
+noncomputable def relation_coordinate_separation_spec {bound free : SetContext}
     (coordinate : RelationCoordinate)
     (relation source candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -106,7 +106,7 @@ def relation_coordinate_separation_spec {bound free : SetContext}
         (relation.weakenFree SetSort.set) element)
 
 /-- 对固定关系与母集断言一个坐标分离结果存在。 -/
-def relation_coordinate_separation_exists {bound free : SetContext}
+noncomputable def relation_coordinate_separation_exists {bound free : SetContext}
     (coordinate : RelationCoordinate)
     (relation source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -116,7 +116,7 @@ def relation_coordinate_separation_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 坐标筛选条件作为公共分离谓词。 -/
-def relation_coordinate_predicate {free : SetContext}
+noncomputable def relation_coordinate_predicate {free : SetContext}
     (coordinate : RelationCoordinate) (relation : SetOpenTerm free) :
     SetPredicate free where
   body :=
@@ -128,41 +128,41 @@ def relation_coordinate_predicate {free : SetContext}
 
 /-! ## 定义域和值域接口 -/
 
-abbrev relation_domain_member_condition {bound free : SetContext}
+noncomputable abbrev relation_domain_member_condition {bound free : SetContext}
     (relation element : SetTerm bound free) : SetFormula bound free :=
   relation_coordinate_member_condition RelationCoordinate.domain
     relation element
 
-abbrev relation_domain_spec {bound free : SetContext}
+noncomputable abbrev relation_domain_spec {bound free : SetContext}
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   relation_coordinate_spec RelationCoordinate.domain relation candidate
 
-abbrev relation_domain_exists {bound free : SetContext}
+noncomputable abbrev relation_domain_exists {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   relation_coordinate_exists RelationCoordinate.domain relation
 
-abbrev relation_range_member_condition {bound free : SetContext}
+noncomputable abbrev relation_range_member_condition {bound free : SetContext}
     (relation element : SetTerm bound free) : SetFormula bound free :=
   relation_coordinate_member_condition RelationCoordinate.range
     relation element
 
-abbrev relation_range_spec {bound free : SetContext}
+noncomputable abbrev relation_range_spec {bound free : SetContext}
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   relation_coordinate_spec RelationCoordinate.range relation candidate
 
-abbrev relation_range_exists {bound free : SetContext}
+noncomputable abbrev relation_range_exists {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   relation_coordinate_exists RelationCoordinate.range relation
 
 /-- 定义域函数符号的开放定义实例。 -/
-def domain_definition_instance {bound free : SetContext}
+noncomputable def domain_definition_instance {bound free : SetContext}
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   is_relation_formula relation ⟶ₘ
     ((candidate ≐ₘ domₘ(relation)) ↔ₘ
       relation_domain_spec relation candidate)
 
 /-- 定义域函数符号的闭定义公理。 -/
-def domain_definition_axiom : SetSentence :=
+noncomputable def domain_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (domain_definition_instance
       (.fvar (.there .here) :
@@ -171,14 +171,14 @@ def domain_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 值域函数符号的开放定义实例。 -/
-def range_definition_instance {bound free : SetContext}
+noncomputable def range_definition_instance {bound free : SetContext}
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   is_relation_formula relation ⟶ₘ
     ((candidate ≐ₘ ranₘ(relation)) ↔ₘ
       relation_range_spec relation candidate)
 
 /-- 值域函数符号的闭定义公理。 -/
-def range_definition_axiom : SetSentence :=
+noncomputable def range_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (range_definition_instance
       (.fvar (.there .here) :
@@ -189,15 +189,15 @@ def range_definition_axiom : SetSentence :=
 /-! ## 理论组合 -/
 
 /-- 左右投影与一元并集所需的最小公共理论。 -/
-def relation_base_theory : SetTheory :=
+noncomputable def relation_base_theory : SetTheory :=
   Theory.union right_projection_operator_theory union_operator_theory
 
 /-- 在公共基座上加入关系谓词。 -/
-def relation_predicate_theory : SetTheory :=
+noncomputable def relation_predicate_theory : SetTheory :=
   Theory.insert is_relation_definition_axiom relation_base_theory
 
 /-- 在给定基座上加入某一坐标的全部类型化分离实例。 -/
-def relation_coordinate_separation_theory
+noncomputable def relation_coordinate_separation_theory
     (coordinate : RelationCoordinate) (base : SetTheory) : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (relation : SetOpenTerm free),
@@ -206,21 +206,21 @@ def relation_coordinate_separation_theory
     base sentence
 
 /-- 加入定义域分离 schema。 -/
-def relation_domain_theory : SetTheory :=
+noncomputable def relation_domain_theory : SetTheory :=
   relation_coordinate_separation_theory
     RelationCoordinate.domain relation_predicate_theory
 
 /-- 加入定义域函数符号。 -/
-def relation_domain_operator_theory : SetTheory :=
+noncomputable def relation_domain_operator_theory : SetTheory :=
   Theory.insert domain_definition_axiom relation_domain_theory
 
 /-- 在已有关系与定义域层上加入值域分离 schema。 -/
-def relation_range_theory : SetTheory :=
+noncomputable def relation_range_theory : SetTheory :=
   relation_coordinate_separation_theory
     RelationCoordinate.range relation_domain_operator_theory
 
 /-- 在值域存在理论上加入值域函数符号。 -/
-def relation_range_operator_theory : SetTheory :=
+noncomputable def relation_range_operator_theory : SetTheory :=
   Theory.insert range_definition_axiom relation_range_theory
 
 /-! ## 结构自然性 -/

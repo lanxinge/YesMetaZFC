@@ -10,24 +10,24 @@ set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (non : ∃ a : num_l A, ¬ Numeral.Std_d a)
-local notation "N" => Numeral.value_l (ℳ := A)
-local notation "s" => sort_m.num
-local notation "G" => Logic.Arithmetic.PrimitiveRecursive.graph_m
+local_alias "N" => Numeral.value_l (ℳ := A)
+local_alias "s" => sort_m.num
+local_alias "G" => Logic.Arithmetic.PrimitiveRecursive.graph_m
 
 include h non in
 theorem ssy_join_m {X Y : Nat → Bool} (hx : ssy_d A X) (hy : ssy_d A Y) :
     ssy_d A (fun i => if i%2 = 0 then X (i/2) else Y (i/2)) := by
-  obtain ⟨a,ha⟩ := hx
-  obtain ⟨b,hb⟩ := hy
-  obtain ⟨p,hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
-  obtain ⟨q,hq⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m primitive_l.div_two_m
-  obtain ⟨r,hr⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m primitive_l.mod_two_m
+  obtain_dep ⟨a,ha⟩ := hx
+  obtain_dep ⟨b,hb⟩ := hy
+  obtain_dep ⟨p,hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
+  obtain_dep ⟨q,hq⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m primitive_l.div_two_m
+  obtain_dep ⟨r,hr⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m primitive_l.mod_two_m
   let φ : OpenFormula signature_m [s,s,s] := .existsE s (.conj
     (G q (.fvar .here) (.bvar .here))
     (.disj (.conj (G r (.fvar .here) zero_m) (StdBit.bit_m p (.bvar .here) (.fvar (.there .here))))
       (.conj (.neg (G r (.fvar .here) zero_m)) (StdBit.bit_m p (.bvar .here) (.fvar (.there (.there .here)))))))
   let ρ := (Env.empty.pushFree b).pushFree a
-  obtain ⟨w,hw⟩ := StdBit.std_trace_m h non φ ρ
+  obtain_dep ⟨w,hw⟩ := StdBit.std_trace_m h non φ ρ
   refine ⟨w,fun i => (hw i).trans ?_⟩
   have t : φ.satisfies (ρ.pushFree (N i)) ↔
       ∃ v, PrimitiveRecursive.relation_l q (N i) v ∧
@@ -56,7 +56,7 @@ private theorem word_code_m : primitive_l (fun z => bits_code_l (path_l (snd_l z
     (primitive_l.pair .left (w.pack_m .right .left))
 
 -- 自由槽依次为前缀长度、候选路径、层数上界及树码。
-private def prefix_m (p c : code_m) : OpenFormula signature_m [s,s,s,s] :=
+private noncomputable def prefix_m (p c : code_m) : OpenFormula signature_m [s,s,s,s] :=
   let same : Formula signature_m [s,s] [s,s,s,s] := .forallE s (.imp (lt_m (.bvar .here) (.fvar .here))
     (.iff (StdBit.bit_m p (.bvar .here) (.bvar (.there .here)))
       (StdBit.bit_m p (.bvar .here) (.fvar (.there .here)))))
@@ -75,9 +75,9 @@ theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
     (inf : ∀ n, ∃ l : List Bool, l.length = n ∧ T (bits_code_l l) = true) :
     ∃ r, ssy_d A r ∧ ∀ n, T (bits_code_l (path_l r n)) = true := by
   classical
-  obtain ⟨a,ha⟩ := ht
-  obtain ⟨p,hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
-  obtain ⟨c,hc⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m word_code_m
+  obtain_dep ⟨a,ha⟩ := ht
+  obtain_dep ⟨p,hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
+  obtain_dep ⟨c,hc⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m word_code_m
   let Q (k w : num_l A) := ∃ b, PrimitiveRecursive.relation_l p k b ∧ ∃ r, lt_l r b ∧
     (∀ i, lt_l i k → (StdBit.read_l p i r ↔ StdBit.read_l p i w)) ∧
     ∃ q, Pairing.graph_l k r q ∧ ∃ z, PrimitiveRecursive.relation_l c q z ∧ StdBit.read_l p z a
@@ -119,8 +119,8 @@ theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
       rw [path_bit _ hi, e i (by simpa using hi), List.getElem?_eq_getElem hj]
       rfl
   have finite (n : Nat) : φ.satisfies ((Env.empty.pushFree a).pushFree (N n)) := by
-    obtain ⟨l,hl,htl⟩ := inf n
-    obtain ⟨r,_,hr⟩ := StdBit.pack_bits_m (fun i => l[i]?.getD false = true) n
+    obtain_dep ⟨l,hl,htl⟩ := inf n
+    obtain_dep ⟨r,_,hr⟩ := StdBit.pack_bits_m (fun i => l[i]?.getD false = true) n
     have e : path_l r.testBit n = l := eq hl (fun i hi => Bool.eq_iff_iff.mpr (hr i hi))
     apply (sat _).mpr
     refine ⟨N r,fun k hk => ?_⟩
@@ -135,11 +135,11 @@ theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
         · intro i hi _; simp [Nat.testBit_mod_two_pow,show i < j.val by simpa using hi]
       rw [e',← path_take r.testBit jn,e]
       exact pref l htl _
-  obtain ⟨b,nb,hb⟩ := overspill_m h (non.imp (fun _ nu i e => nu ⟨i,e⟩)) φ ((Env.empty.pushFree a)) finite
-  obtain ⟨w,hw⟩ := (sat b).mp hb
+  obtain_dep ⟨b,nb,hb⟩ := overspill_m h (non.imp (fun _ nu i e => nu ⟨i,e⟩)) φ ((Env.empty.pushFree a)) finite
+  obtain_dep ⟨w,hw⟩ := (sat b).mp hb
   let r := fun i => decide (StdBit.bit_d w i)
   refine ⟨r,⟨w,fun i => by simp [r]⟩,fun n => ?_⟩
-  obtain ⟨k,_,hk,htk⟩ := (std n w).mp (hw (N n) (lt_le_m (PA.qf_models_m h) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) n)))
+  obtain_dep ⟨k,_,hk,htk⟩ := (std n w).mp (hw (N n) (lt_le_m (PA.qf_models_m h) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) n)))
   have e : path_l r n = path_l k.testBit n := by
     apply List.ext_getElem
     · simp

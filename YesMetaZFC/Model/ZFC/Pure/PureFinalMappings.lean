@@ -10,10 +10,10 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-abbrev projection (𝒩 : Structure.{0,0,0,x} S) (coordinate : RelationCoordinate) (a : 𝒩.Carrier s) :=
+noncomputable abbrev projection (𝒩 : Structure.{0,0,0,x} S) (coordinate : RelationCoordinate) (a : 𝒩.Carrier s) :=
   match coordinate with
   | .domain => 𝒩.funcInterp .leftProjection (.cons a .nil)
   | .range => 𝒩.funcInterp .rightProjection (.cons a .nil)

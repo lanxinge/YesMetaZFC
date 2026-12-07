@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Prep LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 section
 variable (J : kpair_convention_l.Interpretation M)
@@ -37,18 +37,18 @@ theorem co_bad_budget_select_l {η F₀ F₂ : M.Domain}
   let φ : BinarySchema 2 := {code := closedₛ co_bad_budget_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have read δ ζ : φ.denote ρ δ ζ ↔ Co_bad_budget_d I F₀ F₂ δ ζ :=
     readₛ co_bad_budget_sat_l I Z.1 ((ρ.push δ).push ζ) (.bound 2) (.bound 3) (.bound 1) .newest
-  obtain ⟨F₃,fn,spec⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun δ hδ => by
-    obtain ⟨θ,δθ,θη,rθ,sθ⟩ := above δ hδ
-    obtain ⟨γ,θγ,γη,rγ,sγ⟩ := above θ θη
-    obtain ⟨y,yη,γy⟩ := f₂.2.2 γ γη
-    obtain ⟨t,tη,yt⟩ := f₀.2.2 y yη
-    obtain ⟨ζ,tζ,ζη,rζ,sζ⟩ := above t tη
+  obtain_dep ⟨F₃,fn,spec⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun δ hδ => by
+    obtain_dep ⟨θ,δθ,θη,rθ,sθ⟩ := above δ hδ
+    obtain_dep ⟨γ,θγ,γη,rγ,sγ⟩ := above θ θη
+    obtain_dep ⟨y,yη,γy⟩ := f₂.2.2 γ γη
+    obtain_dep ⟨t,tη,yt⟩ := f₀.2.2 y yη
+    obtain_dep ⟨ζ,tζ,ζη,rζ,sζ⟩ := above t tη
     exact ⟨ζ,ζη,(read δ ζ).mpr ⟨rζ,sζ,θ,γ,y,t,δθ,θγ,inc₂ γ y γy,inc₀ y t yt,tζ,
       rθ,sθ,rγ,sγ,γy,yt⟩⟩)
   exact ⟨F₃,fn,fun δ ζ h => (read δ ζ).mp (spec δ ζ h)⟩
 
 /-- 原首段的力迫反例在同一个地面预算内给出投影和原阵列对应行的平稳交。 -/
-def Co_bad_budget_hits_d (I₀ : kpair_convention_l.Interpretation M)
+noncomputable def Co_bad_budget_hits_d (I₀ : kpair_convention_l.Interpretation M)
     (ω κ b k A y Vθ Vγ Vt B R C S L Q : M.Domain) : Prop :=
   ∀ n W α p w, M.mem n ω → M.PairMember I₀ n W A → Check_d M b ω w →
     Name_d M B α → M.mem p B →
@@ -99,12 +99,12 @@ private theorem co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B
   have inP := lcoll_on_sub_l K (ordη.transitive.memberSubset ζη) bounded whole
   have top_eq {a} (ha : ∀ x, ¬ M.mem x a) : a = b := Z.1.eq_of_same_members _ _ fun x =>
     ⟨fun h => (ha x h).elim,fun h => (empty x h).elim⟩
-  obtain ⟨_,bγ,ebγ,bγC,_⟩ := lcoll_on_order_l Z middle
-  obtain ⟨_,bP,ebP,_,tP⟩ := lcoll_on_order_l Z whole
+  obtain_dep ⟨_,bγ,ebγ,bγC,_⟩ := lcoll_on_order_l Z middle
+  obtain_dep ⟨_,bP,ebP,_,tP⟩ := lcoll_on_order_l Z whole
   have bC : M.mem b C := top_eq ebγ ▸ bγC
   have topP : ∀ q, M.mem q P → Entry_d M q b J := top_eq ebP ▸ tP
   intro n W α p w nω nW cw nα pB neg
-  obtain ⟨μ,s,ν,σ,r,nμ,ns,μV,sV,recipe,nν,σV,nice,rp,forceD,exactProj,stat⟩ :=
+  obtain_dep ⟨μ,s,ν,σ,r,nμ,ns,μV,sV,recipe,nν,σV,nice,rp,forceD,exactProj,stat⟩ :=
     co_lcoll_bad_proj_ground_l CM hw hκ κδ δθ θγ rθ sθ rγ sγ vθ vγ early middle empty cw check nα pB neg
   let φ : Formula 1 2 := oc_stationary_m (.bound 0) (.bound 1)
   let ρs : Env M 2 := ⟨Surface.sp_cons c (fun _ => σ),fun _ => C⟩
@@ -114,8 +114,8 @@ private theorem co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B
       ρs ρs' (fun _ => rfl) r).mp stat
   have statη := lcoll_force_stat_up_l CM hw hκ (ordη.transitive.memberSubset γη) rγ.isCardinal.1 middle whole
     O OP empty bC topP check rp.1 rp.2.1 nice stat'
-  obtain ⟨q,β,τ,Bᵧ,Rᵧ,βy,βτ,coly,qy,qr,hit⟩ := second n W r σ nω nW rp.1 σV nice statη
-  obtain ⟨Bₜ,Rₜ,colt⟩ := lcoll_on_exists_l Z ω κ t
+  obtain_dep ⟨q,β,τ,Bᵧ,Rᵧ,βy,βτ,coly,qy,qr,hit⟩ := second n W r σ nω nW rp.1 σV nice statη
+  obtain_dep ⟨Bₜ,Rₜ,colt⟩ := lcoll_on_exists_l Z ω κ t
   obtain ⟨τV,nt⟩ := first n W β τ Bₜ Rₜ nω nW βy βτ colt
   have σL := lcoll_on_sub_nice_l K inL.1 nice
   have τL := lcoll_on_sub_nice_l K (lcoll_on_sub_l K (ordζ.transitive.memberSubset tζ) colt bounded).1 nt
@@ -124,7 +124,7 @@ private theorem co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B
   have qrL := (inP.2.1 q r).mpr ⟨qL,inL.1 r rp.1,qr.2.2⟩
   have hitL := lcoll_force_inter_down_l CM hw hκ (ordη.transitive.memberSubset ζη) ordζ bounded whole OL OP
     empty (inL.1 b bC) topP check qL qn σL τL hit
-  refine ⟨μ,s,ν,σ,r,q,β,τ,nμ,ns,μV,sV,recipe,nν,σV,nice,rp,?_,?_,βy,βτ,τV,τL,⟨qL,qn,qrL⟩,hitL⟩
+  refine_pack ⟨μ,s,ν,σ,r,q,β,τ,nμ,ns,μV,sV,recipe,nν,σV,nice,rp,?_,?_,βy,βτ,τV,τL,⟨qL,qn,qrL⟩,hitL⟩
   · let ρd : Env M 5 := ⟨Surface.sp_cons s (Surface.sp_cons w (Surface.sp_cons c
       (Surface.sp_cons μ (fun _ => α)))),fun _ => μ⟩
     exact (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.code.erase co_bad_catalog_s.code.closed
@@ -135,7 +135,7 @@ private theorem co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B
       (co_bad_proj_env_l c μ s ν σ) ρp (fun _ => rfl) r).mpr exactProj
 
 /-- 给定首段与第三类预算值，固定一组对所有力迫反例通用的中段偏序。 -/
-def Co_lcoll_bad_budget_window_d (I₀ : kpair_convention_l.Interpretation M)
+noncomputable def Co_lcoll_bad_budget_window_d (I₀ : kpair_convention_l.Interpretation M)
     (ω κ A b c δ ζ : M.Domain) : Prop :=
   ∃ θ γ y t Vθ Vγ Vt C S L Q,
     M.mem δ θ ∧ M.mem θ γ ∧ M.mem γ y ∧ M.mem y t ∧ M.mem t ζ ∧
@@ -147,7 +147,7 @@ def Co_lcoll_bad_budget_window_d (I₀ : kpair_convention_l.Interpretation M)
       Co_bad_budget_hits_d I₀ ω κ b c A y Vθ Vγ Vt B R C S L Q
 
 /-- 在封闭的首段中，每个原阵列行有自己的准确截断名称，且其值见证预稠密性。 -/
-def Co_lcoll_predense_window_d (ω κ A b δ V : M.Domain) : Prop :=
+noncomputable def Co_lcoll_predense_window_d (ω κ A b δ V : M.Domain) : Prop :=
   ∀ B R, Lcoll_d I ω κ δ B R →
     ∀ n W, M.mem n ω → M.PairMember I n W A →
       ∃ α U, M.mem α V ∧ M.mem U V ∧ M.IsRestrictionOf I U W δ ∧
@@ -171,68 +171,68 @@ theorem co_lcoll_bad_budget_l {ω κ η V P J b c A : M.Domain}
         (∀ ξ y, M.mem ξ δ → (M.PairMember I ξ y F₀ ∨ M.PairMember I ξ y F₂) → M.mem y δ) →
         Co_lcoll_predense_window_d CM ω κ A b δ V) ∧
       ∀ δ ζ, M.PairMember I δ ζ F₃ → M.mem κ δ → Co_lcoll_bad_budget_window_d I ω κ A b c δ ζ := by
-  obtain ⟨wη,rη,sη,_,wκ,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  obtain_dep ⟨wη,rη,sη,_,wκ,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   have oη := rη.isCardinal.1
-  obtain ⟨O,b',em,b'P,top'⟩ := lcoll_on_order_l Z whole
+  obtain_dep ⟨O,b',em,b'P,top'⟩ := lcoll_on_order_l Z whole
   have eq : b' = b := Z.1.eq_of_same_members _ _ fun x =>
     ⟨fun h => (em x h).elim,fun h => (empty x h).elim⟩
-  obtain ⟨F₀,f₀,spec₀⟩ := ns_array_closure_fn_l CM wη κη rη rank whole array
-  obtain ⟨F₂,f₂,spec₂⟩ := budget_predense_step_l CM hw wη hκ κη rη sη rank whole O empty
+  obtain_dep ⟨F₀,f₀,spec₀⟩ := ns_array_closure_fn_l CM wη κη rη rank whole array
+  obtain_dep ⟨F₂,f₂,spec₂⟩ := budget_predense_step_l CM hw wη hκ κη rη sη rank whole O empty
     (eq ▸ b'P) (eq ▸ top') check array
-  obtain ⟨F₃,f₃,spec₃⟩ := co_bad_budget_select_l CM
+  obtain_dep ⟨F₃,f₃,spec₃⟩ := co_bad_budget_select_l CM
     (fun a aη => by
-      obtain ⟨d,ad,dη,_,r,s⟩ := woodin_inaccessible_above_l I CM hw wd aη
+      obtain_dep ⟨d,ad,dη,_,r,s⟩ := woodin_inaccessible_above_l I CM hw wd aη
       exact ⟨d,ad,dη,r,s⟩)
     f₀ f₂ (fun a b h => (spec₀ a (f₀.input_mem_of_pairMember h) b h).2.1)
     (fun a b h => (spec₂ a b h).1)
-  refine ⟨F₀,F₂,F₃,f₀,f₂,f₃,?_,?_⟩
+  refine_pack ⟨F₀,F₂,F₃,f₀,f₂,f₃,?_,?_⟩
   · intro δ κδ δη rδ sδ closed B R early n W nω nW
     obtain ⟨Vδ,vδ⟩ := ZF.v_exists_l I Z rδ.isCardinal.1
-    obtain ⟨Oδ,b₀,emp,b₀B,_⟩ := lcoll_on_order_l Z early
+    obtain_dep ⟨Oδ,b₀,emp,b₀B,_⟩ := lcoll_on_order_l Z early
     have e : b₀ = b := Z.1.eq_of_same_members _ _ fun x =>
       ⟨fun h => (emp x h).elim,fun h => (empty x h).elim⟩
     have wδ := rδ.isCardinal.1.transitive κ κδ ω wκ
-    obtain ⟨α,fam,nα,nice,read⟩ := ns_predense_at_closed_inacc_l CM hw wδ
+    obtain_dep ⟨α,fam,nα,nice,read⟩ := ns_predense_at_closed_inacc_l CM hw wδ
       wη hκ κδ κη δη rδ sδ rη sη rank vδ whole early O Oδ empty (e ▸ b₀B) (eq ▸ top') check array f₀
       (fun ξ y h => spec₀ ξ (f₀.input_mem_of_pairMember h) y h)
       (fun ξ y hx h => closed ξ y hx (.inl h)) f₂ spec₂
       (fun ξ y hx h => closed ξ y hx (.inr h)) nω nW
     have names {β τ} (βδ : M.mem β δ) (h : Rd_entry_d β τ W) : M.mem τ Vδ := by
-      obtain ⟨ξ,ξδ,βξ⟩ := rδ.isLimitOrdinal.2.2 β βδ
+      obtain_dep ⟨ξ,ξδ,βξ⟩ := rδ.isLimitOrdinal.2.2 β βδ
       have ξη := rη.isCardinal.1.transitive δ δη ξ ξδ
-      obtain ⟨t,_,edge⟩ := f₀.2.2 ξ ξη
+      obtain_dep ⟨t,_,edge⟩ := f₀.2.2 ξ ξη
       have tδ := closed ξ t ξδ (.inl edge)
-      obtain ⟨Vt,vt⟩ := ZF.v_exists_l I Z (rδ.isCardinal.1.mem tδ)
-      obtain ⟨C,S,col⟩ := lcoll_on_exists_l Z ω κ t
+      obtain_dep ⟨Vt,vt⟩ := ZF.v_exists_l I Z (rδ.isCardinal.1.mem tδ)
+      obtain_dep ⟨C,S,col⟩ := lcoll_on_exists_l Z ω κ t
       have bound := (spec₀ ξ ξη t edge).2.2 n W β τ nω nW βξ h Vt C S vt col
       exact ZF.v_mono_l I Z vt vδ (rδ.isCardinal.1.transitive.memberSubset tδ) τ bound.1
     have VδV := ZF.v_mem_l I Z vδ rank δη
-    obtain ⟨U,restrict⟩ := ZF.exists_restriction Z I W δ
+    obtain_dep ⟨U,restrict⟩ := ZF.exists_restriction Z I W δ
     have UV := v_relation_mem_l I rank rη.isLimitOrdinal VδV (F := U) (fun p hp => by
-      obtain ⟨ξ,τ,pair⟩ := restrict.1 p hp
+      obtain_dep ⟨ξ,τ,pair⟩ := restrict.1 p hp
       obtain ⟨ξδ,ξτ⟩ := (restrict.2 ξ τ).mp ⟨p,pair,hp⟩
       exact ⟨ξ,ZF.v_ordinal_mem_l I Z vδ ξδ,τ,names ξδ ξτ,pair⟩)
-    obtain ⟨o,emp',oω⟩ := hw.1.1
+    obtain_dep ⟨o,emp',oω⟩ := hw.1.1
     have bo : b = o := Z.1.eq_of_same_members _ _ fun x =>
       ⟨fun h => (empty x h).elim,fun h => (emp' x h).elim⟩
     have bVδ : M.mem b Vδ := bo.symm ▸ ZF.v_ordinal_mem_l I Z vδ (rδ.isCardinal.1.transitive ω wδ o oω)
     have αV := v_relation_mem_l I rank rη.isLimitOrdinal VδV (F := α) (fun p hp => by
-      obtain ⟨ξ,τ,hξ,ξτ,pair⟩ := fam.1 p hp
+      obtain_dep ⟨ξ,τ,hξ,ξτ,pair⟩ := fam.1 p hp
       exact ⟨τ,names hξ ξτ,b,bVδ,pair⟩)
-    exact ⟨α,U,αV,UV,restrict,
+    exact_pack ⟨α,U,αV,UV,restrict,
       ⟨fun p hp => let ⟨ξ,τ,ξδ,ξτ,pair⟩ := fam.1 p hp
         ⟨ξ,τ,ξδ,(restrict.2 ξ τ).mpr ⟨ξδ,ξτ⟩,pair⟩,
         fun ξ τ ξδ ξτ => fam.2 ξ τ ξδ ((restrict.2 ξ τ).mp ξτ).2⟩,nα,nice,read⟩
   intro δ ζ pair κδ
-  obtain ⟨rζ,sζ,θ,γ,y,t,δθ,θγ,γy,yt,tζ,rθ,sθ,rγ,sγ,γF₂,yF₀⟩ := spec₃ δ ζ pair
+  obtain_dep ⟨rζ,sζ,θ,γ,y,t,δθ,θγ,γy,yt,tζ,rθ,sθ,rγ,sγ,γF₂,yF₀⟩ := spec₃ δ ζ pair
   have ζη := f₃.output_mem_of_pairMember pair
   have tη := oη.transitive ζ ζη t tζ
   obtain ⟨Vθ,vθ⟩ := ZF.v_exists_l I Z rθ.isCardinal.1
   obtain ⟨Vγ,vγ⟩ := ZF.v_exists_l I Z rγ.isCardinal.1
-  obtain ⟨Vt,vt⟩ := ZF.v_exists_l I Z (oη.mem tη)
-  obtain ⟨C,S,middle⟩ := lcoll_on_exists_l Z ω κ γ
-  obtain ⟨L,Q,bounded⟩ := lcoll_on_exists_l Z ω κ ζ
-  refine ⟨θ,γ,y,t,Vθ,Vγ,Vt,C,S,L,Q,δθ,θγ,γy,yt,tζ,vθ,vγ,vt,rθ,sθ,rζ,sζ,middle,bounded,?_⟩
+  obtain_dep ⟨Vt,vt⟩ := ZF.v_exists_l I Z (oη.mem tη)
+  obtain_dep ⟨C,S,middle⟩ := lcoll_on_exists_l Z ω κ γ
+  obtain_dep ⟨L,Q,bounded⟩ := lcoll_on_exists_l Z ω κ ζ
+  refine_pack ⟨θ,γ,y,t,Vθ,Vγ,Vt,C,S,L,Q,δθ,θγ,γy,yt,tζ,vθ,vγ,vt,rθ,sθ,rζ,sζ,middle,bounded,?_⟩
   intro B R early
   have first := (spec₀ y (f₀.input_mem_of_pairMember yF₀) t yF₀).2.2
   have second := (spec₂ γ y γF₂).2.2

@@ -12,20 +12,20 @@ namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ℓ V N : M.Domain} (limit : M.IsLimitOrdinal ℓ)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ V)
   (cover : M.MemberSubset V N) (trans : M.TransitiveSet N)
   (nn : Nonempty {x // M.mem x N})
-local notation "𝒩" => rt_model_l N nn
+local_alias "𝒩" => rt_model_l N nn
 include limit rank
 
 /-- 两个低秩坐标集上的每一张函数图都属于同一窗口。 -/
 theorem cw_function_rank_l {A B f : M.Domain} (hA : M.mem A V) (hB : M.mem B V)
     (fn : M.IsSetFunctionFromTo I f A B) : M.mem f V := by
-  obtain ⟨C,hC,ac,bc⟩ := v_joint_bound_l I rank hA hB
+  obtain_dep ⟨C,hC,ac,bc⟩ := v_joint_bound_l I rank hA hB
   exact v_relation_mem_l I rank limit hC (fun p hp => by
-    obtain ⟨a,b,pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨a,b,pair⟩ := fn.1.1 p hp
     exact ⟨a,ac a (fn.input_mem_of_pairMember ⟨p,pair,hp⟩),
       b,bc b (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
 
@@ -110,13 +110,13 @@ theorem cw_stationary_absolute_l {ω : M.Domain} (hω : M.IsOmega ω) (hwV : M.m
       fun z hz => points ⟨z,trans _ (a.eval ρ).property z hz⟩ hz
     refine ⟨space,points',ne.elim (fun z hz => ⟨z.val,hz⟩),fun F fn => ?_⟩
     have hs := ZF.v_fseq_mem_l I hZF rank limit hω hwV hx space
-    obtain ⟨z,hz,closed⟩ := test ⟨F,cover F (cw_function_rank_l hZF limit rank hs hx fn)⟩ fn
+    obtain_dep ⟨z,hz,closed⟩ := test ⟨F,cover F (cw_function_rank_l hZF limit rank hs hx fn)⟩ fn
     exact ⟨z.val,hz,(close _ z (points' z.val hz)).mp closed⟩
   · intro h
     refine ⟨h.1,fun z hz => h.2.1 z.val hz,?_,fun F fn => ?_⟩
-    · obtain ⟨z,hz⟩ := h.2.2.1
+    · obtain_dep ⟨z,hz⟩ := h.2.2.1
       exact ⟨⟨z,trans _ (a.eval ρ).property z hz⟩,hz⟩
-    · obtain ⟨z,hz,closed⟩ := h.2.2.2 F.val fn
+    · obtain_dep ⟨z,hz,closed⟩ := h.2.2.2 F.val fn
       let t : (𝒩).Domain := ⟨z, trans _ (a.eval ρ).property z hz⟩
       exact ⟨t, hz, (close F t (h.2.1 z hz)).mpr closed⟩
 
@@ -151,13 +151,13 @@ theorem cw_rank_absolute_l {d} (ρ : Env 𝒩 d) (a b : Term d)
   rw [vr_sat_l (ZF.modelsKP hZF) trans nn]
   constructor
   · intro relative
-    obtain ⟨P,hP⟩ := ZF.v_exists_l I hZF (limit.1.mem ha)
+    obtain_dep ⟨P,hP⟩ := ZF.v_exists_l I hZF (limit.1.mem ha)
     have hPV := ZF.v_mem_l I hZF hP rank ha
     have eq := vr_agree_l hZF trans (b.eval ρ).property hP
       (fun x hx => cover x (v_transitive_l I rank P hPV x hx)) relative
     exact eq.symm ▸ hP
   · intro actual
-    obtain ⟨B,F,hB,hF,history,_⟩ := vr_source_l hZF rank limit ha actual
+    obtain_dep ⟨B,F,hB,hF,history,_⟩ := vr_source_l hZF rank limit ha actual
     exact ⟨B,F,cover B hB,cover F hF,fun t _ => history t⟩
 
 end YesMetaZFC.SetTheory.Stationary

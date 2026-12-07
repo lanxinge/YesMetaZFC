@@ -28,15 +28,15 @@ theorem ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q 
   have hDX := source.space_mem_l hZF hn hD
   obtain ⟨U, haU⟩ := family.total n a hn ha
   have ultra := family.at_l hZF.1 haU ha hD
-  obtain ⟨H, hHC, rep⟩ := ep_repr_exists_l hZF family h limit haJ ha hD hgX
+  obtain_dep ⟨H, hHC, rep⟩ := ep_repr_exists_l hZF family h limit haJ ha hD hgX
     (hg.mono_target_l (source.transitive E (source.space_mem_l hZF hm hE)))
-  obtain ⟨x, _, hHx⟩ := he.1.1.2.2 H hHC
+  obtain_dep ⟨x, _, hHx⟩ := he.1.1.2.2 H hHC
   have value : Ep_value_d q e a g x := ⟨H, rep, hHx⟩
-  obtain ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
+  obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
   have natural := hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem
-  obtain ⟨f, _, hf, fc, fv⟩ := constants m m (natural m hm)
-  obtain ⟨κ', _, hκκ⟩ := hj.1.1.2.2 κ source.cardinal_mem
-  obtain ⟨k, _, hk, kc, kv⟩ := constants κ κ' hκκ
+  obtain_dep ⟨f, _, hf, fc, fv⟩ := constants m m (natural m hm)
+  obtain_dep ⟨κ', _, hκκ⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  obtain_dep ⟨k, _, hk, kc, kv⟩ := constants κ κ' hκκ
   have xf : Fn0_d m κ' x := by
     have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
       (fn0_m (.bound 2) (.bound 1) (.bound 0)) (by simp -implicitDefEqProofs) (fn0_delta_l ..)
@@ -51,14 +51,14 @@ theorem ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q 
     rw [em, ek]
     exact (hE _).mp (hg.bound_l (entries 0)).2
   have equal : x = t := xf.ext_l hZF.1 hrt.1 fun i hi => by
-    obtain ⟨α, _, hiα⟩ := hrt.1.2.1 i hi
-    obtain ⟨l, hln, hil⟩ := hr.2.1 i hi
-    obtain ⟨u, huX, hu⟩ := source.coordinate_l hZF hn hD hln
-    obtain ⟨B, _, ub⟩ := ep_repr_exists_l hZF family h limit haJ ha hD huX
+    obtain_dep ⟨α, _, hiα⟩ := hrt.1.2.1 i hi
+    obtain_dep ⟨l, hln, hil⟩ := hr.2.1 i hi
+    obtain_dep ⟨u, huX, hu⟩ := source.coordinate_l hZF hn hD hln
+    obtain_dep ⟨B, _, ub⟩ := ep_repr_exists_l hZF family h limit haJ ha hD huX
       (hu.1.mono_target_l (source.transitive κ source.cardinal_mem))
     have uv : Ep_value_d q e a u α := ⟨B, ub,
       fixed α B ⟨n, a, l, D, u, ha, (hrt.value_l hr ha hil).mp hiα, hD, hu, ub⟩⟩
-    obtain ⟨fᵢ, _, hfᵢ, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) m hm i hi))
+    obtain_dep ⟨fᵢ, _, hfᵢ, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) m hm i hi))
     have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
       (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
       (Fin.cases g (Fin.cases u (fun _ => fᵢ)))

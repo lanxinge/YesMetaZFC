@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 量词遍历关系载体，原子从实际关系图的成员中读取配对。 -/
-def rr0_rel_m : {n d : Nat} → Formula 1 n → Term d → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def rr0_rel_m : {n d : Nat} → Formula 1 n → Term d → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _, _ => .falsum
   | _, _, .truth, _, _, _ => .truth
   | _, _, .mem s t, _, R, e => rd_entry0_m (s.bind e) (t.bind e) R
@@ -66,7 +66,7 @@ theorem rr0_rel_delta_l {n d} (φ : Formula 1 n) (X R : Term d) (e : Fin n → T
       (by simpa using hR) (Fin.cases rfl (fun i => by simpa using he i))⟩
 
 variable (kp : M.Models KP)
-local notation "I" => kp_pair_l kp
+local_alias "I" => kp_pair_l kp
 
 include kp in
 /-- 有界编译与原关系解释逐公式相同。 -/

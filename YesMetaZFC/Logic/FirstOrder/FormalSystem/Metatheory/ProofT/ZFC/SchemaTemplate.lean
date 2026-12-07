@@ -20,46 +20,46 @@ inductive Kind where
   deriving DecidableEq, Repr
 
 /-- 此标签只分派模板，不改变 ZFC 公理证书的标签与公理表。 -/
-def Kind.tag : Kind → Nat
+noncomputable def Kind.tag : Kind → Nat
   | .separation => 0
   | .collection => 1
   | .replacement => 2
 
-def Kind.sourceDepth (kind : Kind) (n : Nat) : Nat :=
+noncomputable def Kind.sourceDepth (kind : Kind) (n : Nat) : Nat :=
   match kind with
   | .separation => n + 1
   | .collection | .replacement => n + 2
 
-def boundTerm (index : Nat) : Template 3 := .unary 0 (.leaf index)
-def member (left right : Nat) : Template 3 := .binary 2 (boundTerm left) (boundTerm right)
+noncomputable def boundTerm (index : Nat) : Template 3 := .unary 0 (.leaf index)
+noncomputable def member (left right : Nat) : Template 3 := .binary 2 (boundTerm left) (boundTerm right)
 
-def separation : Template 3 :=
+noncomputable def separation : Template 3 :=
   .unary 9 <| .unary 10 <| .unary 9 <|
     .binary 8 (member 0 1) (.binary 5 (member 0 2) (.hole 0))
 
-def collection : Template 3 :=
+noncomputable def collection : Template 3 :=
   .unary 9 <| .binary 7
     (.unary 9 (.binary 7 (member 0 1) (.unary 10 (.hole 0))))
     (.unary 10 (.unary 9 (.binary 7 (member 0 2)
       (.unary 10 (.binary 5 (member 0 2) (.hole 1))))))
 
-def replacement : Template 3 :=
+noncomputable def replacement : Template 3 :=
   .binary 7
     (.unary 9 (.unary 9 (.unary 9 (.binary 7
       (.binary 5 (.hole 0) (.hole 1)) (.binary 3 (boundTerm 1) (boundTerm 0))))))
     (.unary 9 (.unary 10 (.unary 9 (.binary 8 (member 0 1)
       (.unary 10 (.binary 5 (member 0 3) (.hole 2)))))))
 
-def Kind.shape : Kind → Template 3
+noncomputable def Kind.shape : Kind → Template 3
   | .separation => SchemaTemplate.separation
   | .collection => SchemaTemplate.collection
   | .replacement => SchemaTemplate.replacement
 
-def build (kind : Kind) (inputs : Fin 3 → Tree) : Tree := kind.shape.plug inputs
+noncomputable def build (kind : Kind) (inputs : Fin 3 → Tree) : Tree := kind.shape.plug inputs
 
-def one (body : Tree) : Fin 3 → Tree := fun _ => body
-def two (first second : Tree) : Fin 3 → Tree := fun i => if i.val = 0 then first else second
-def three (first second third : Tree) : Fin 3 → Tree :=
+noncomputable def one (body : Tree) : Fin 3 → Tree := fun _ => body
+noncomputable def two (first second : Tree) : Fin 3 → Tree := fun i => if i.val = 0 then first else second
+noncomputable def three (first second third : Tree) : Fin 3 → Tree :=
   fun i => if i.val = 0 then first else if i.val = 1 then second else third
 
 /-- 与实际模式定义的对应是任意参数数目的语法等式，不依赖样例计算。 -/
@@ -85,7 +85,7 @@ theorem replacement_core {n : Nat} (schema : Project.BinarySchema n) :
   rfl
 
 /-- 先消费已有的六个实际重命名位置，再由固定模板装配核心树。 -/
-def renameInputs (kind : Kind) (n : Nat) (input : Tree) : Option (Fin 3 → Tree) := do
+noncomputable def renameInputs (kind : Kind) (n : Nat) (input : Tree) : Option (Fin 3 → Tree) := do
   let rename (site : SchemaRename.Site) :=
     SchemaRename.run (site.targetDepth n) (site.table n) input
   match kind with
@@ -102,7 +102,7 @@ def renameInputs (kind : Kind) (n : Nat) (input : Tree) : Option (Fin 3 → Tree
     let third ← rename .replacementImage
     pure (three first second third)
 
-def run (kind : Kind) (n : Nat) (input : Tree) : Option Tree :=
+noncomputable def run (kind : Kind) (n : Nat) (input : Tree) : Option Tree :=
   (renameInputs kind n input).map (build kind)
 
 theorem run_eq_some_iff (kind : Kind) (n : Nat) (input output : Tree) :

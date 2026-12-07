@@ -1,13 +1,14 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.CounterLimit
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.TwinTreeOutward
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 不可达秩层以下的实数吸收与派生决定性 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 有界 Woodin 序列的初始乘积参数全部属于同一个不可达秩段。 -/
 theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
@@ -16,31 +17,31 @@ theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
     ∃ o K VK Y μ, (∀ x, ¬ M.mem x o) ∧ Rd_entry_d o K A ∧ Woodin_d I K ∧
       V_d I K VK ∧ M.IsUncountableCardinal I Ω K ∧ M.mem Ω θ ∧ V_d I θ Y ∧
       M.IsSetFunctionFromTo I A Ω μ ∧ M.mem A Y ∧ M.mem μ Y ∧ M.mem a Y := by
-  obtain ⟨o,empty,ho⟩ := hw.1.1
-  obtain ⟨K,first⟩ := (seq.domain o).mp ho
+  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  obtain_dep ⟨K,first⟩ := (seq.domain o).mp ho
   have woodin := seq.woodin o K first
   have wd := woodin
-  obtain ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := wd
+  obtain_dep ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := wd
   have ew₁ : w₁ = Ω := hZF.1.eq_of_same_members _ _ (fun i => ⟨hw₁.2 Ω hw.1 i,hw.2 w₁ hw₁.1 i⟩)
   have card : M.IsUncountableCardinal I Ω K := ⟨hK.1,ew₁ ▸ wK⟩
   have wθ := reg.isCardinal.1.transitive K (bound.output_mem_of_pairMember first) Ω card.2
-  obtain ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
+  obtain_dep ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
   have wY := ZF.v_ordinal_mem_l I hZF rank wθ
-  obtain ⟨id,bj⟩ := ZF.exists_identityBijection hZF I Ω
-  obtain ⟨_,_,_,hAY⟩ := ZF.v_small_function_l hZF reg wθ ⟨id,bj.1⟩ wY rank
+  obtain_dep ⟨id,bj⟩ := ZF.exists_identityBijection hZF I Ω
+  obtain_dep ⟨_,_,_,hAY⟩ := ZF.v_small_function_l hZF reg wθ ⟨id,bj.1⟩ wY rank
     (bound.mono_target_l I (fun _ h => ZF.v_ordinal_mem_l I hZF rank h))
-  obtain ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A] (by
+  obtain_dep ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A] (by
     intro t ht
     simpa only [List.mem_singleton.mp ht] using hAY)
   have fa' : M.IsSetFunctionFromTo I A Ω μ := ⟨bound.1,bound.2.1,fun i hi => by
-    obtain ⟨δ,hδ,edge⟩ := bound.2.2 i hi
+    obtain_dep ⟨δ,hδ,edge⟩ := bound.2.2 i hi
     exact ⟨δ,ZF.v_ordinal_height_l hZF rU (reg.isCardinal.1.mem hδ)
       (rd_entry_transitive_l (v_transitive_l I rU) (vA A (by simp)) edge).2,edge⟩⟩
-  obtain ⟨B,fB⟩ := ZF.exists_functionSpace hZF I Ω Ω
+  obtain_dep ⟨B,fB⟩ := ZF.exists_functionSpace hZF I Ω Ω
   have hB := ZF.v_function_space_mem_l I hZF rank reg.isLimitOrdinal wY (fun _ h => h) fB
   have ha := v_transitive_l I rank B hB a
     ((fB _).mpr (fn0_function_l (ZF.modelsKP hZF) binary.1))
-  exact ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,ZF.v_ordinal_mem_l I hZF rank μθ,ha⟩
+  exact_pack ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,ZF.v_ordinal_mem_l I hZF rank μθ,ha⟩
 
 /-- 用序列上方的不可达秩层作返回目标。原乘积吸收测试壳的全部实数，
 且每个由原实数参数与序数码呈示的派生收益已经决定。 -/
@@ -80,13 +81,13 @@ theorem wd_inaccessible_limit_l {Ω A θ : M.Domain} (hw : M.IsOmega Ω)
       Lr_seed_d hD w' b s ∧ Fseq_space_d (kp_pair_l (ZF.modelsKP hD)) w' w' T ∧ D.mem a' b ∧
       ∀ q B, Jp_d (kp_pair_l (ZF.modelsKP hD)) lr_payoff_m s b a' q B →
         Det_d (kp_pair_l (ZF.modelsKP hD)) w' b T B := by
-  obtain ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
+  obtain_dep ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
   have eΩ : x 0 = Ω := hZF.1.eq_of_same_members _ _ (fun i =>
     ⟨seed.1.1.2 Ω hw.1 i,hw.2 (x 0) seed.1.1.1 i⟩)
   have binary : Bc_binary_d Ω (x 4) := eΩ ▸ data.binary
-  obtain ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,hμ,ha⟩ :=
+  obtain_dep ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,hμ,ha⟩ :=
     wd_bounded_rank_l hZFC hw seq bound reg binary
-  obtain ⟨d,S,target,_,c,X,R,π,source,cert,trans,count,map,w,A₁,μ₁,o₁,κ₁,a,Q,U₁,_,ew,ea,_,clock,
+  obtain_dep ⟨d,S,target,_,c,X,R,π,source,cert,trans,count,map,w,A₁,μ₁,o₁,κ₁,a,Q,U₁,_,ew,ea,_,clock,
     binary₁,seq₁,fa₁,_,empty₁,first₁,img,prod,_,_,H,g⟩ :=
     wd_initial_rank_l hZFC hw binary rank wθ reg strong seq fa' empty first hAY
       hμ ha (n := 0) Fin.elim0 (fun i => i.elim0)
@@ -95,7 +96,7 @@ theorem wd_inaccessible_limit_l {Ω A θ : M.Domain} (hw : M.IsOmega Ω)
   have hw' : M.IsOmega w.val := ew.symm ▸ hw
   have cert' : Zc_model_d I w.val c X R := ew.symm ▸ cert
   have run' : Ab_counter_run_d hZF w.val c X R d Y S π A₁.val Q.val U₁.val H x := ew.symm ▸ run
-  obtain ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number',present,no,
+  obtain_dep ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number',present,no,
     c₂,X₂,R₂,_,η,model,theory,trans',count',_,ret,_,e,_,_,eω,eₐ,clock',binary',seq',fa'',empty',first',
     img',prod',σ,name,H₀,generic,same⟩ := run'.limit_l hZF source hw' cert' target fa₁ binary₁ empty₁ first₁ img ea
   let N := smdl_structure_l I (R := R₂) model.1.2.1
@@ -105,19 +106,19 @@ theorem wd_inaccessible_limit_l {Ω A θ : M.Domain} (hw : M.IsOmega Ω)
   let H' : N.Domain → Prop := fun q => M.mem q.val H₀
   have g' : Generic_d N (e Q) (e U₁) (e Q) H' :=
     ((model.generic_code_l I hZF.1 trans' (ZF.modelsKP native) (e Q) (e U₁) (e Q) H₀).mp generic).2
-  obtain ⟨Z,value,_⟩ := name.value_l native clock' fa'' prod' g'
-  obtain ⟨q,hq⟩ := g'.inhabited
-  obtain ⟨k,checks,_,_⟩ := check_map_l (prod'.order_l native) native g' hq
+  obtain_dep ⟨Z,value,_⟩ := name.value_l native clock' fa'' prod' g'
+  obtain_dep ⟨q,hq⟩ := g'.inhabited
+  obtain_dep ⟨k,checks,_,_⟩ := check_map_l (prod'.order_l native) native g' hq
   have ground t := (gval_check_map_l (prod'.order_l native) native g' hq k checks t (k t)).mpr rfl
   have hE := preserves_zf_l (prod'.order_l native) native g'
-  obtain ⟨S',tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
+  obtain_dep ⟨S',tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
   have determined := qs_derived_det_l hZFC lr_payoff_closed_l model trans' (e w) hω tω
     target rank (eω.symm ▸ ret) fa'' prod' name binary' empty' first' img'
     ((eω.trans ew).symm ▸ card) seq' woodin rK
     ((eω.trans ew).symm ▸ ZF.v_ordinal_mem_l I hZF rK card.2) (fun _ h => h)
     H' g' k ground Z value S' tc
   cases ew
-  exact ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,
+  exact_pack ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,
     (fun i => test.map.1.1.input_mem_of_pairMember (images i)),eyω,reals,tc₀,finite,data',number',present,no,
     d,Y,S,target,rank,c₂,X₂,R₂,η,model,theory,trans',count',ret,
     e w,e A₁,e μ₁,e o₁,e κ₁,e a,e Q,e U₁,σ,eω,eₐ,clock',binary',seq',fa'',empty',first',

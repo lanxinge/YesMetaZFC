@@ -15,13 +15,13 @@ attribute [local implicit_reducible] RelationalTranslation.Expansion.model
 universe x
 variable {parameters : SetContext}
 
-abbrev Candidate_m (parameters : SetContext) :=
+noncomputable abbrev Candidate_m (parameters : SetContext) :=
   OpenFormula ℒ (pureContext_m (SetSort.set :: parameters))
 
-def sourceTemplate_m (P : Candidate_m parameters) : ObjectDiagonal.ParameterFormula_m parameters :=
+noncomputable def sourceTemplate_m (P : Candidate_m parameters) : ObjectDiagonal.ParameterFormula_m parameters :=
   PureOpenTransfer.embed_m P
 
-def sourceLiar_m (P : Candidate_m parameters) : SetOpenFormula parameters :=
+noncomputable def sourceLiar_m (P : Candidate_m parameters) : SetOpenFormula parameters :=
   ReducedTarski.Parameters.liarFormula_m (sourceTemplate_m P)
 
 noncomputable def liarFormula_m (P : Candidate_m parameters) : OpenFormula ℒ (pureContext_m parameters) :=
@@ -75,7 +75,7 @@ theorem biconditional_unprovable_m (P : Candidate_m parameters)
     (SemanticTransfer.consistent_open_m PureRosserSchedule.target hT _)
 
 /-- 原公式按自身原编码索引，右侧为其纯隶属翻译。 -/
-def TruthSchema_m (P : Candidate_m parameters) : Prop :=
+noncomputable def TruthSchema_m (P : Candidate_m parameters) : Prop :=
   ∀ φ : SetOpenFormula parameters,
     Derives PureModel.theory [] (.iff (predicate_m P φ) (translate_m φ))
 
@@ -85,7 +85,7 @@ theorem undefinable_syntax_m (parameters : SetContext)
   rintro ⟨P, h⟩
   exact biconditional_unprovable_m P hT (h (sourceLiar_m P))
 
-def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
+noncomputable def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
     (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters) : Prop :=
   ∀ φ : SetOpenFormula parameters, (predicate_m P φ).satisfies env ↔ (translate_m φ).satisfies env
 

@@ -12,7 +12,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Jt_letters_d (ω A B Z W Y a b c d l r : M.Domain) : Prop where
   pair₁ : M.IsCartesianProduct I Z A B
@@ -51,10 +51,10 @@ theorem jt_letters_l (ω A B : M.Domain) : ∃ Z W Y a b c d l r, Jt_letters_d h
   obtain ⟨Z,pair₁⟩ := ZF.exists_cartesianProduct hZF I A B
   obtain ⟨W,pair₂⟩ := ZF.exists_cartesianProduct hZF I ω ω
   obtain ⟨Y,pair₃⟩ := ZF.exists_cartesianProduct hZF I Z W
-  obtain ⟨c,d,fc,fd,read₁⟩ := cl_pair_maps_l hZF pair₁
-  obtain ⟨l,r,fl,fr,read₂⟩ := cl_pair_maps_l hZF pair₂
-  obtain ⟨a,b,fa,fb,read₃⟩ := cl_pair_maps_l hZF pair₃
-  exact ⟨Z,W,Y,a,b,c,d,l,r,pair₁,pair₂,pair₃,fa,fb,fc,fd,fl,fr,read₁,read₂,read₃⟩
+  obtain_dep ⟨c,d,fc,fd,read₁⟩ := cl_pair_maps_l hZF pair₁
+  obtain_dep ⟨l,r,fl,fr,read₂⟩ := cl_pair_maps_l hZF pair₂
+  obtain_dep ⟨a,b,fa,fb,read₃⟩ := cl_pair_maps_l hZF pair₃
+  exact_pack ⟨Z,W,Y,a,b,c,d,l,r,pair₁,pair₂,pair₃,fa,fb,fc,fd,fl,fr,read₁,read₂,read₃⟩
 
 theorem Jt_cols_d.functions_l {ω A B Z W Y a b c d l r n q t z s p v w : M.Domain}
     (letters : Jt_letters_d hZF ω A B Z W Y a b c d l r) (fq : M.IsSetFunctionFromTo I q n Y)
@@ -63,7 +63,7 @@ theorem Jt_cols_d.functions_l {ω A B Z W Y a b c d l r n q t z s p v w : M.Doma
       M.IsSetFunctionFromTo I p n B ∧ M.IsSetFunctionFromTo I v n ω ∧ M.IsSetFunctionFromTo I w n ω := by
   have ft := cols.qt.function_l I hZF letters.a_fn fq
   have fz := cols.qz.function_l I hZF letters.b_fn fq
-  exact ⟨ft,fz,cols.ts.function_l I hZF letters.c_fn ft,cols.tp.function_l I hZF letters.d_fn ft,
+  exact_pack ⟨ft,fz,cols.ts.function_l I hZF letters.c_fn ft,cols.tp.function_l I hZF letters.d_fn ft,
     cols.zv.function_l I hZF letters.l_fn fz,cols.zw.function_l I hZF letters.r_fn fz⟩
 
 theorem Jt_cols_d.mono_l {a b c d l r q t z s p v w q' t' z' s' p' v' w' : M.Domain}
@@ -72,7 +72,7 @@ theorem Jt_cols_d.mono_l {a b c d l r q t z s p v w q' t' z' s' p' v' w' : M.Dom
       M.MemberSubset p p' ∧ M.MemberSubset v v' ∧ M.MemberSubset w w' := by
   have tt := cols.qt.mono_l I cols'.qt sub
   have zz := cols.qz.mono_l I cols'.qz sub
-  exact ⟨tt,zz,cols.ts.mono_l I cols'.ts tt,cols.tp.mono_l I cols'.tp tt,cols.zv.mono_l I cols'.zv zz,cols.zw.mono_l I cols'.zw zz⟩
+  exact_pack ⟨tt,zz,cols.ts.mono_l I cols'.ts tt,cols.tp.mono_l I cols'.tp tt,cols.zv.mono_l I cols'.zv zz,cols.zw.mono_l I cols'.zw zz⟩
 
 theorem Jt_cols_d.unique_l {a b c d l r q t z s p v w t' z' s' p' v' w' : M.Domain}
     (cols : Jt_cols_d hZF a b c d l r q t z s p v w) (cols' : Jt_cols_d hZF a b c d l r q t' z' s' p' v' w') :
@@ -81,29 +81,29 @@ theorem Jt_cols_d.unique_l {a b c d l r q t z s p v w t' z' s' p' v' w' : M.Doma
   subst t'
   have eq := cols.qz.unique_l I hZF.1 cols'.qz
   subst z'
-  exact ⟨rfl,rfl,cols.ts.unique_l I hZF.1 cols'.ts,cols.tp.unique_l I hZF.1 cols'.tp,
+  exact_pack ⟨rfl,rfl,cols.ts.unique_l I hZF.1 cols'.ts,cols.tp.unique_l I hZF.1 cols'.tp,
     cols.zv.unique_l I hZF.1 cols'.zv,cols.zw.unique_l I hZF.1 cols'.zw⟩
 
 theorem Jt_letters_d.columns_l {ω A B Z W Y a b c d l r n q : M.Domain}
     (letters : Jt_letters_d hZF ω A B Z W Y a b c d l r) (fq : M.IsSetFunctionFromTo I q n Y) :
     ∃ t z s p v w, Jt_cols_d hZF a b c d l r q t z s p v w := by
-  obtain ⟨t,ft,qt⟩ := ZF.fseq_compose_l I hZF letters.a_fn fq
-  obtain ⟨z,fz,qz⟩ := ZF.fseq_compose_l I hZF letters.b_fn fq
-  obtain ⟨s,_,ts⟩ := ZF.fseq_compose_l I hZF letters.c_fn ft
-  obtain ⟨p,_,tp⟩ := ZF.fseq_compose_l I hZF letters.d_fn ft
-  obtain ⟨v,_,zv⟩ := ZF.fseq_compose_l I hZF letters.l_fn fz
-  obtain ⟨w,_,zw⟩ := ZF.fseq_compose_l I hZF letters.r_fn fz
-  exact ⟨t,z,s,p,v,w,qt,qz,ts,tp,zv,zw⟩
+  obtain_dep ⟨t,ft,qt⟩ := ZF.fseq_compose_l I hZF letters.a_fn fq
+  obtain_dep ⟨z,fz,qz⟩ := ZF.fseq_compose_l I hZF letters.b_fn fq
+  obtain_dep ⟨s,_,ts⟩ := ZF.fseq_compose_l I hZF letters.c_fn ft
+  obtain_dep ⟨p,_,tp⟩ := ZF.fseq_compose_l I hZF letters.d_fn ft
+  obtain_dep ⟨v,_,zv⟩ := ZF.fseq_compose_l I hZF letters.l_fn fz
+  obtain_dep ⟨w,_,zw⟩ := ZF.fseq_compose_l I hZF letters.r_fn fz
+  exact_pack ⟨t,z,s,p,v,w,qt,qz,ts,tp,zv,zw⟩
 
 theorem Jt_letters_d.word_l {ω A B Z W Y a b c d l r n s p v w : M.Domain}
     (letters : Jt_letters_d hZF ω A B Z W Y a b c d l r)
     (fs : Fn0_d n A s) (fp : Fn0_d n B p) (fv : Fn0_d n ω v) (fw : Fn0_d n ω w) :
     ∃ q t z, M.IsSetFunctionFromTo I q n Y ∧ Jt_cols_d hZF a b c d l r q t z s p v w := by
-  obtain ⟨t,ft,ts,tp⟩ := cl_pair_word_l hZF letters.pair₁ letters.c_fn letters.d_fn letters.read₁ fs fp
-  obtain ⟨z,fz,zv,zw⟩ := cl_pair_word_l hZF letters.pair₂ letters.l_fn letters.r_fn letters.read₂ fv fw
-  obtain ⟨q,fq,qt,qz⟩ := cl_pair_word_l hZF letters.pair₃ letters.a_fn letters.b_fn letters.read₃
+  obtain_dep ⟨t,ft,ts,tp⟩ := cl_pair_word_l hZF letters.pair₁ letters.c_fn letters.d_fn letters.read₁ fs fp
+  obtain_dep ⟨z,fz,zv,zw⟩ := cl_pair_word_l hZF letters.pair₂ letters.l_fn letters.r_fn letters.read₂ fv fw
+  obtain_dep ⟨q,fq,qt,qz⟩ := cl_pair_word_l hZF letters.pair₃ letters.a_fn letters.b_fn letters.read₃
     (fn0_of_function_l (ZF.modelsKP hZF) ft) (fn0_of_function_l (ZF.modelsKP hZF) fz)
-  exact ⟨q,t,z,fq,qt,qz,ts,tp,zv,zw⟩
+  exact_pack ⟨q,t,z,fq,qt,qz,ts,tp,zv,zw⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -116,7 +116,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Jt_word_d / jt_word_m (ω Y As Ag ds dg hg lg a b c d l r C q) in M using hZF.1, I, hZF :=
   ⟪∃ n t z s p v w e g f, n ∈ ω ∧ fn0_sat_l(n, Y, q) ∧ jt_cols_sat_l(a, b, c, d, l, r, q, t, z, s, p, v, w) ∧
@@ -144,38 +144,38 @@ theorem jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg : M.Domain} (hw : M
     (hG : M.IsSetFunctionFromTo I hg Yg Zg) (lG : M.IsSetFunctionFromTo I lg Zg Q)
     (sS : Fseq_space_d I ω Ys Fs) (sG : Fseq_space_d I ω Yg Fg) (tS : Tree_d Fs As) (tG : Tree_d Fg Ag) :
     ∃ Z W Y a b c d l r F A, Jt_tree_d hZF ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A := by
-  obtain ⟨Z,W,Y,a,b,c,d,l,r,letters⟩ := jt_letters_l hZF ω Ys Yg
-  obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
+  obtain_dep ⟨Z,W,Y,a,b,c,d,l,r,letters⟩ := jt_letters_l hZF ω Ys Yg
+  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   let ρ : Env M 15 := ⟨fun i => [ω,Y,As,Ag,ds,dg,hg,lg,a,b,c,d,l,r,C].get i,fun _ => ω⟩
   let φ : UnarySchema 15 := {
     code := closedₛ jt_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
       (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) .newest }
   have sat q : φ.denote ρ q ↔ Jt_word_d hZF ω Y As Ag ds dg hg lg a b c d l r C q := readₛ jt_word_sat_l hZF ..
-  obtain ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ F
   have nodes q : M.mem q A ↔ Jt_word_d hZF ω Y As Ag ds dg hg lg a b c d l r C q := by
     rw [sep q]
     change (M.mem q F ∧ φ.denote ρ q) ↔ _
     rw [sat q]
     exact ⟨And.right,fun ⟨n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩ =>
       ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩⟩
-  refine ⟨Z,W,Y,a,b,c,d,l,r,F,A,letters,dS,dG,hG,lG,sS,sG,tS,tG,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
+  refine_pack ⟨Z,W,Y,a,b,c,d,l,r,F,A,letters,dS,dG,hG,lG,sS,sG,tS,tG,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
   intro q hq q' hq' sub
-  obtain ⟨m,t,z,s,p,v,w,e,g,f,_,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩ := (nodes q).mp hq
+  obtain_dep ⟨m,t,z,s,p,v,w,e,g,f,_,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩ := (nodes q).mp hq
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
-  obtain ⟨_,_,fs,_,_,_⟩ := cols.functions_l hZF letters fq
+  obtain_dep ⟨_,_,fs,_,_,_⟩ := cols.functions_l hZF letters fq
   have fe := se.function_l I hZF dS fs
-  obtain ⟨n,hn,fq'⟩ := (space q').mp hq'
-  obtain ⟨t',z',s',p',v',w',cols'⟩ := letters.columns_l hZF fq'
-  obtain ⟨_,_,fs',fp',_,_⟩ := cols'.functions_l hZF letters fq'
-  obtain ⟨_,_,ss,pp,vv,ww⟩ := cols'.mono_l hZF cols sub
-  obtain ⟨e',fe',se'⟩ := ZF.fseq_compose_l I hZF dS fs'
-  obtain ⟨e'',fe'',pe'⟩ := ZF.fseq_compose_l I hZF dG fp'
+  obtain_dep ⟨n,hn,fq'⟩ := (space q').mp hq'
+  obtain_dep ⟨t',z',s',p',v',w',cols'⟩ := letters.columns_l hZF fq'
+  obtain_dep ⟨_,_,fs',fp',_,_⟩ := cols'.functions_l hZF letters fq'
+  obtain_dep ⟨_,_,ss,pp,vv,ww⟩ := cols'.mono_l hZF cols sub
+  obtain_dep ⟨e',fe',se'⟩ := ZF.fseq_compose_l I hZF dS fs'
+  obtain_dep ⟨e'',fe'',pe'⟩ := ZF.fseq_compose_l I hZF dG fp'
   have ee := se'.mono_l I se ss
   have ep := pe'.mono_l I pe pp
   have eq := ((ds_restrict_iff_l I fe'' fe.1).mpr ep).eq hZF.1 ((ds_restrict_iff_l I fe' fe.1).mpr ee)
   subst e''
-  obtain ⟨g',fg',pg'⟩ := ZF.fseq_compose_l I hZF hG fp'
-  obtain ⟨f',_,gf'⟩ := ZF.fseq_compose_l I hZF lG fg'
+  obtain_dep ⟨g',fg',pg'⟩ := ZF.fseq_compose_l I hZF hG fp'
+  obtain_dep ⟨f',_,gf'⟩ := ZF.fseq_compose_l I hZF lG fg'
   have ff := gf'.mono_l I gf (pg'.mono_l I pg pp)
   exact (nodes q').mpr ⟨n,t',z',s',p',v',w',e',g',f',hn,fn0_of_function_l (ZF.modelsKP hZF) fq',cols',
     tS.2 s hs s' ((sS s').mpr ⟨n,hn,fs'⟩) ss,tG.2 p hp p' ((sG p').mpr ⟨n,hn,fp'⟩) pp,se',pe',pg',gf',
@@ -193,10 +193,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 保存实际复合图，故同一投影可在扩张中读取新出现的无限列。 -/
-def Jt_projection_d (a c d ds hg lg de df : M.Domain) : Prop := ∃ s p g,
+noncomputable def Jt_projection_d (a c d ds hg lg de df : M.Domain) : Prop := ∃ s p g,
   Fseq_recode_d I c a s ∧ Fseq_recode_d I ds s de ∧ Fseq_recode_d I d a p ∧
     Fseq_recode_d I hg p g ∧ Fseq_recode_d I lg g df
 
@@ -204,19 +204,19 @@ theorem Jt_projection_d.compatible_l {a b c d l r ds hg lg de df q t z s p v w e
     (projection : Jt_projection_d hZF a c d ds hg lg de df)
     (cols : Jt_cols_d hZF a b c d l r q t z s p v w) (se : Fseq_recode_d I ds s e)
     (pg : Fseq_recode_d I hg p g) (gf : Fseq_recode_d I lg g f) : Fseq_recode_d I de q e ∧ Fseq_recode_d I df q f := by
-  obtain ⟨_,_,_,cS,ce,cG,cP,cf⟩ := projection
+  obtain_dep ⟨_,_,_,cS,ce,cG,cP,cf⟩ := projection
   exact ⟨(cols.qt.comp_l I cols.ts cS).comp_l I se ce,
     ((cols.qt.comp_l I cols.tp cG).comp_l I pg cP).comp_l I gf cf⟩
 
 theorem Jt_tree_d.projections_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A : M.Domain}
     (tree : Jt_tree_d hZF ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) :
     ∃ de df, M.IsSetFunctionFromTo I de Y X ∧ M.IsSetFunctionFromTo I df Y Q ∧ Jt_projection_d hZF a c d ds hg lg de df := by
-  obtain ⟨aS,fS,cS⟩ := ZF.fseq_compose_l I hZF tree.letters.c_fn tree.letters.a_fn
-  obtain ⟨de,fe,ce⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fS
-  obtain ⟨aG,fG,cG⟩ := ZF.fseq_compose_l I hZF tree.letters.d_fn tree.letters.a_fn
-  obtain ⟨aP,fP,cP⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fG
-  obtain ⟨df,ff,cf⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fP
-  exact ⟨de,df,fe,ff,aS,aG,aP,cS,ce,cG,cP,cf⟩
+  obtain_dep ⟨aS,fS,cS⟩ := ZF.fseq_compose_l I hZF tree.letters.c_fn tree.letters.a_fn
+  obtain_dep ⟨de,fe,ce⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fS
+  obtain_dep ⟨aG,fG,cG⟩ := ZF.fseq_compose_l I hZF tree.letters.d_fn tree.letters.a_fn
+  obtain_dep ⟨aP,fP,cP⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fG
+  obtain_dep ⟨df,ff,cf⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fP
+  exact_pack ⟨de,df,fe,ff,aS,aG,aP,cS,ce,cG,cP,cf⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -229,7 +229,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Nr_letters_d (ω A Z W H a b c d l r Y dx dh : M.Domain) : Prop where
   auxiliary : Jt_letters_d hZF ω A ω Z W H a b c d l r
@@ -256,10 +256,10 @@ theorem nr_cols_sat_l {n} (ρ : Env M n) (a b c d l r dx dh q x h t z s u v w : 
 
 theorem nr_letters_l (ω A : M.Domain) : ∃ Z W H a b c d l r Y dx dh,
     Nr_letters_d hZF ω A Z W H a b c d l r Y dx dh := by
-  obtain ⟨Z,W,H,a,b,c,d,l,r,aux⟩ := jt_letters_l hZF ω A ω
-  obtain ⟨Y,product⟩ := ZF.exists_cartesianProduct hZF I ω H
-  obtain ⟨dx,dh,fx,fh,read⟩ := cl_pair_maps_l hZF product
-  exact ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,aux,product,fx,fh,read⟩
+  obtain_dep ⟨Z,W,H,a,b,c,d,l,r,aux⟩ := jt_letters_l hZF ω A ω
+  obtain_dep ⟨Y,product⟩ := ZF.exists_cartesianProduct hZF I ω H
+  obtain_dep ⟨dx,dh,fx,fh,read⟩ := cl_pair_maps_l hZF product
+  exact_pack ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,aux,product,fx,fh,read⟩
 
 theorem Nr_cols_d.functions_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w : M.Domain}
     (letters : Nr_letters_d hZF ω A Z W H a b c d l r Y dx dh) (fq : M.IsSetFunctionFromTo I q n Y)
@@ -268,22 +268,22 @@ theorem Nr_cols_d.functions_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v 
       M.IsSetFunctionFromTo I u n ω ∧ M.IsSetFunctionFromTo I v n ω ∧ M.IsSetFunctionFromTo I w n ω := by
   have fx := cols.query.function_l I hZF letters.query fq
   have fh := cols.witness.function_l I hZF letters.witness fq
-  obtain ⟨_,_,fs,fu,fv,fw⟩ := cols.auxiliary.functions_l hZF letters.auxiliary fh
-  exact ⟨fx,fh,fs,fu,fv,fw⟩
+  obtain_dep ⟨_,_,fs,fu,fv,fw⟩ := cols.auxiliary.functions_l hZF letters.auxiliary fh
+  exact_pack ⟨fx,fh,fs,fu,fv,fw⟩
 
 theorem Nr_letters_d.columns_l {ω A Z W H a b c d l r Y dx dh n q : M.Domain}
     (letters : Nr_letters_d hZF ω A Z W H a b c d l r Y dx dh) (fq : M.IsSetFunctionFromTo I q n Y) :
     ∃ x h t z s u v w, Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w := by
-  obtain ⟨x,_,qx⟩ := ZF.fseq_compose_l I hZF letters.query fq
-  obtain ⟨h,fh,qh⟩ := ZF.fseq_compose_l I hZF letters.witness fq
-  obtain ⟨t,z,s,u,v,w,aux⟩ := letters.auxiliary.columns_l hZF fh
-  exact ⟨x,h,t,z,s,u,v,w,qx,qh,aux⟩
+  obtain_dep ⟨x,_,qx⟩ := ZF.fseq_compose_l I hZF letters.query fq
+  obtain_dep ⟨h,fh,qh⟩ := ZF.fseq_compose_l I hZF letters.witness fq
+  obtain_dep ⟨t,z,s,u,v,w,aux⟩ := letters.auxiliary.columns_l hZF fh
+  exact_pack ⟨x,h,t,z,s,u,v,w,qx,qh,aux⟩
 
 theorem Nr_cols_d.mono_l {a b c d l r dx dh q x h t z s u v w q' x' h' t' z' s' u' v' w' : M.Domain}
     (cols : Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w)
     (next : Nr_cols_d hZF a b c d l r dx dh q' x' h' t' z' s' u' v' w') (sub : M.MemberSubset q q') :
     M.MemberSubset x x' ∧ M.MemberSubset s s' ∧ M.MemberSubset u u' ∧ M.MemberSubset v v' ∧ M.MemberSubset w w' := by
-  obtain ⟨_,_,ss,uu,vv,ww⟩ := cols.auxiliary.mono_l hZF next.auxiliary (cols.witness.mono_l I next.witness sub)
+  obtain_dep ⟨_,_,ss,uu,vv,ww⟩ := cols.auxiliary.mono_l hZF next.auxiliary (cols.witness.mono_l I next.witness sub)
   exact ⟨cols.query.mono_l I next.query sub,ss,uu,vv,ww⟩
 
 theorem Nr_cols_d.unique_l {a b c d l r dx dh q x h t z s u v w x' h' t' z' s' u' v' w' : M.Domain}
@@ -299,9 +299,9 @@ theorem Nr_letters_d.word_l {ω A Z W H a b c d l r Y dx dh n x s u v w : M.Doma
     (letters : Nr_letters_d hZF ω A Z W H a b c d l r Y dx dh)
     (fx : Fn0_d n ω x) (fs : Fn0_d n A s) (fu : Fn0_d n ω u) (fv : Fn0_d n ω v) (fw : Fn0_d n ω w) :
     ∃ q h t z, M.IsSetFunctionFromTo I q n Y ∧ Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w := by
-  obtain ⟨h,t,z,fh,cols⟩ := letters.auxiliary.word_l hZF fs fu fv fw
-  obtain ⟨q,fq,qx,qh⟩ := cl_pair_word_l hZF letters.product letters.query letters.witness letters.read
+  obtain_dep ⟨h,t,z,fh,cols⟩ := letters.auxiliary.word_l hZF fs fu fv fw
+  obtain_dep ⟨q,fq,qx,qh⟩ := cl_pair_word_l hZF letters.product letters.query letters.witness letters.read
     fx (fn0_of_function_l (ZF.modelsKP hZF) fh)
-  exact ⟨q,h,t,z,fq,qx,qh,cols⟩
+  exact_pack ⟨q,h,t,z,fq,qx,qh,cols⟩
 
 end YesMetaZFC.Model.Forcing.Internal

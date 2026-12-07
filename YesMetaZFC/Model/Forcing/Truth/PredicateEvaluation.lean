@@ -1,14 +1,162 @@
-import YesMetaZFC.Model.Forcing.Truth.PredicateQuantifier
+import YesMetaZFC.Model.Forcing.Truth.PredicateSyntax
 
+section _merged_0_PredicateRead
+/-! # 从集合地面结构分离实际的力迫截面 -/
+namespace YesMetaZFC.Model.Forcing.Internal
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.LargeCardinal
+universe u
+variable {M : Structure.{u}} (Z : M.Models ZF) {c X D R : M.Domain}
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+variable (s : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X D R)
+local_alias "Sp" => smdl_structure_l I (R := R) (And.left (And.right (And.left s)))
+local_alias "N" => rt_model_l X (Exists.elim (And.left (And.right (And.left s))) (fun a ha => Nonempty.intro (Subtype.mk a ha)))
+
+noncomputable def pf_env_l {L : Structure.{u}} {n} (ρ : Env L n) (ω Q T z p : L.Domain) : Env L (n+5) :=
+  fenv_l (ρ.push ω) Q T z p
+
+theorem pf_scope_env_l {L : Structure.{u}} {n} (ρ : Env L n) (ω Q T z p x : L.Domain) :
+    ((pf_env_l ρ ω Q T z p).push x).reindex pf_scope_l = pf_env_l (ρ.push x) ω Q T z p := by
+  rw [Env.mk.injEq]
+  exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))),rfl⟩
+
+/-- 关系结构的公式只在参数落入载体时读取。取分离公式时使用同一原载体和关系图。 -/
+noncomputable def Pf_read_d {n} (ω Q T z : (Sp).Domain) (φ : Formula 1 (n+5)) (ρ : Env Sp n) (p : M.Domain) : Prop :=
+  let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
+  Rr_truth_d I X R φ (η.push p).bound
+
+theorem pf_read_l {n} (ω Q T z p : (Sp).Domain) {φ : Formula 1 (n+5)} (fc : φ.FreeClosed) (ρ : Env Sp n) :
+    Pf_read_d Z s ω Q T z φ ρ p.val ↔ Formula.satisfies (pf_env_l ρ ω Q T z p) φ := by
+  let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
+  have eq : (η.push p.val).bound = fun i => ((pf_env_l ρ ω Q T z p).bound i).val :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
+  unfold Pf_read_d
+  change Rr_truth_d I X R φ (η.push p.val).bound ↔ _
+  rw [eq]
+  exact (rr_truth_native_l I (And.left (And.right (And.left s))) φ fc (pf_env_l ρ ω Q T z p).bound).trans
+    (Formula.closed_env_l φ fc rfl)
+
+theorem pf_read_defined_l {n} (ω Q T z : (Sp).Domain) {φ : Formula 1 (n+5)} (fc : φ.FreeClosed) (ρ : Env Sp n) :
+    Defined_d M (Pf_read_d Z s ω Q T z φ ρ) := by
+  let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
+  let a : Fin (n+5) → Term (n+7) := Fin.cases .newest (fun i => .bound ⟨i.val+3,by omega⟩)
+  let ψ : UnarySchema (n+6) := {
+    code := closedₛ[rr_truth_closed_l _ fc _ _ a rfl rfl (Fin.cases rfl fun _ => rfl)] rr_truth_m (𝒞 := kpair_convention_l) φ (.bound 1) (.bound 2) a }
+  refine ⟨n+6,ψ,(η.push R).push X,fun p => ?_⟩
+  apply (UnarySchema.read_open _ _ ((η.push R).push X) p).trans
+  refine (rr_truth_sat_l I (((η.push R).push X).push p) φ fc (.bound 1) (.bound 2) a).trans ?_
+  have eq : (fun i => (a i).eval (((η.push R).push X).push p)) = (η.push p).bound :=
+    funext (Fin.cases rfl fun _ => rfl)
+  change Rr_truth_d I X R φ _ ↔ Rr_truth_d I X R φ _
+  rw [eq]
+
+theorem pf_pure_sat_l {n} (φ : Formula 1 n) (ρ : Env Sp n) :
+    Formula.satisfies ρ (pf_pure_m φ) ↔ Formula.satisfies (⟨ρ.bound,ρ.free⟩ : Env N n) φ :=
+  (spred_core_sat_l I (ZF.modelsKP Z) s _ _ ⟨ρ.bound,ρ.free⟩).trans (source_core_sat_l _ _)
+
+theorem pf_neg_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
+    (φ : Formula 1 (n+5)) (ρ : Env Sp n) :
+    Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_neg_m φ) ↔
+      ∀ q : (Sp).Domain, Below_d N Q T z q p → ¬ Formula.satisfies (pf_env_l ρ ω Q T z q) φ := by
+  simp only [pf_neg_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,
+    pf_pure_sat_l Z s,below_sat_l N (rt_model_ext_l Z.1 xt _),Formula.satisfies_rename,
+    pf_env_l,fenv_l,Env.reindex_push_unaryUnderOne]
+  rfl
+
+theorem pf_all_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
+    (φ : Formula 1 (n+6)) (ρ : Env Sp n) :
+    Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_all_m φ) ↔
+      ∀ t : (Sp).Domain, Name_d N Q t → Formula.satisfies (pf_env_l (ρ.push t) ω Q T z p) φ := by
+  simp only [pf_all_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,pf_pure_sat_l Z s,
+    name_sat_l N (rt_model_ext_l Z.1 xt _),Formula.satisfies_rename,pf_scope_env_l]
+  rfl
+
+theorem pf_some_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
+    (φ : Formula 1 (n+6)) (ρ : Env Sp n) :
+    Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_some_m φ) ↔
+      ∃ t : (Sp).Domain, Name_d N Q t ∧ Formula.satisfies (pf_env_l (ρ.push t) ω Q T z p) φ := by
+  simp only [pf_some_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,pf_pure_sat_l Z s,
+    name_sat_l N (rt_model_ext_l Z.1 xt _),Formula.satisfies_rename,pf_scope_env_l]
+  rfl
+
+theorem pf_tag_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
+    (t : Term n) (ρ : Env Sp n) :
+    Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_tag_m t) ↔ Wd_budget_d D ω.val (t.eval ρ).val p.val := by
+  simp only [pf_tag_m,wd_budget_sat_l Z xt s,pf_env_l,Definitional.Term.eval_rename,fenv_param_l,
+    Definitional.Term.eval_weaken]
+  rfl
+
+end YesMetaZFC.Model.Forcing.Internal
+end _merged_0_PredicateRead
+
+section _merged_1_PredicateQuantifier
+/-! # 同一外层泛型对局部名字量词的求值 -/
+namespace YesMetaZFC.Model.Forcing.Internal
+open SetTheory SetTheory.Definitional.Project
+universe u v
+variable {M : Structure.{u}} {Q T z : M.Domain} {G : M.Domain → Prop}
+
+theorem pf_eval_congr_l {P S : M.Domain → Prop} {a : Prop}
+    (g : Generic_d M Q T z G) (e : ∀ p, M.mem p Q → (P p ↔ S p)) (h : Eval_d M Q T z G P a) :
+    Eval_d M Q T z G S a := by
+  refine ⟨⟨fun p q hp hq hS => (e q hq.1).mp (h.1.1 p q hp hq ((e p hp).mpr hS)),?_⟩,?_⟩
+  · intro p hp nz d
+    exact (e p hp).mp (h.1.2 p hp nz (fun q hq => by
+      obtain_dep ⟨r,hr,rs⟩ := d q hq
+      exact ⟨r,hr,(e r hr.1).mpr rs⟩))
+  · exact (exists_congr fun p => and_congr_right fun gp => (e p (g.proper p gp).1).symm).trans h.2
+
+theorem pf_defined_guard_l (Z : M.Models ZF) {P S : M.Domain → Prop} (h : Defined_d M P)
+    (e : ∀ p, M.mem p Q → (P p ↔ S p)) : Defined_d M (fun p => M.mem p Q ∧ S p) := by
+  obtain_dep ⟨D,ds⟩ := defined_set_l M Z h Q
+  let φ : UnarySchema 1 := {code := .mem 0 1}
+  exact ⟨1,φ,⟨fun _ => D,fun _ => D⟩,fun p => (ds p).trans (and_congr_right (e p))⟩
+
+/-- 量词可以遍历局部名字。决定集与反例集只需在实际偏序上有地面分离公式。 -/
+theorem pf_eval_all_l (O : Cond_order_d M Q T z) (Z : M.Models ZF) (g : Generic_d M Q T z G)
+    {K : Type v} {P : K → M.Domain → Prop} {A : K → Prop}
+    (defAll : Defined_d M (fun p => M.mem p Q ∧ ∀ x, P x p))
+    (defCounter : Defined_d M (fun p => M.mem p Q ∧ ∃ x, Neg_d M Q T z (P x) p))
+    (h : ∀ x, Eval_d M Q T z G (P x) (A x)) : Eval_d M Q T z G (fun p => ∀ x, P x p) (∀ x, A x) := by
+  refine ⟨⟨fun p q hp hq a x => (h x).1.1 p q hp hq (a x),?_⟩,?_⟩
+  · intro p hp nz d x
+    exact (h x).1.2 p hp nz (fun q hq => (d q hq).elim fun r hr => ⟨r,hr.1,hr.2 x⟩)
+  · constructor
+    · rintro ⟨p,gp,all⟩ x
+      exact (h x).2.mp ⟨p,gp,all x⟩
+    · intro a
+      apply Classical.byContradiction
+      intro no
+      obtain_dep ⟨p,gp,hn⟩ := (generic_decide_l O Z g defAll).elim
+        (fun ⟨p,gp,hp⟩ => False.elim (no ⟨p,gp,hp.2⟩)) id
+      obtain_dep ⟨q,gq,_,x,counter⟩ := generic_pick_l Z g defCounter gp (by
+        intro q hq
+        apply Classical.byContradiction
+        intro nd
+        apply hn q hq
+        refine ⟨hq.1,fun x => (h x).1.2 q hq.1 hq.2.1 ?_⟩
+        intro r hr
+        apply Classical.byContradiction
+        intro nx
+        exact nd ⟨r,hr,hr.1,x,fun s hs ps => nx ⟨s,hs,ps⟩⟩)
+      obtain_dep ⟨r,gr,px⟩ := (h x).2.mpr (a x)
+      obtain_dep ⟨s,gs,sq,sr⟩ := g.directed q r gq gr
+      have hs := g.proper s gs
+      exact counter s ⟨hs.1,hs.2,sq⟩ ((h x).1.1 r s (g.proper r gr).1 ⟨hs.1,hs.2,sr⟩ px)
+
+end YesMetaZFC.Model.Forcing.Internal
+end _merged_1_PredicateQuantifier
+
+section _merged_2_PredicateEvaluation
 /-! # 带谓词名字商的全部外部有限公式真值 -/
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF) {c X D R : M.Domain}
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 variable (s : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X D R)
-local notation "Sp" => smdl_structure_l I (R := R) (And.left (And.right (And.left s)))
-local notation "N" => rt_model_l X (Exists.elim (And.left (And.right (And.left s))) (fun a ha => Nonempty.intro (Subtype.mk a ha)))
+local_alias "Sp" => smdl_structure_l I (R := R) (And.left (And.right (And.left s)))
+local_alias "N" => rt_model_l X (Exists.elim (And.left (And.right (And.left s))) (fun a ha => Nonempty.intro (Subtype.mk a ha)))
 variable {Q T z : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) s.1.2.1).Domain} {G : M.Domain → Prop}
 
 theorem pf_local_below_l (xt : M.TransitiveSet X) (ZN : (N).Models KP) (p q : (Sp).Domain) :
@@ -29,7 +177,7 @@ variable (ZN : (rt_model_l X (s.1.2.1.elim fun a ha => ⟨⟨a,ha⟩⟩)).Models
   (ON : Cond_order_d (rt_model_l X (s.1.2.1.elim fun a ha => ⟨⟨a,ha⟩⟩)) Q T z)
   (g : Generic_d M Q.val T.val z.val G)
   (gN : Generic_d (rt_model_l X (s.1.2.1.elim fun a ha => ⟨⟨a,ha⟩⟩)) Q T z (G ∘ Subtype.val))
-local notation "E" => extension_l N ZN Q T z (G ∘ Subtype.val)
+local_alias "E" => extension_l N ZN Q T z (G ∘ Subtype.val)
 
 include xt ZN in
 private theorem pf_neg_read_l {n} (φ : Formula 1 (n+5)) (fc : φ.FreeClosed) (ρ : Env Sp n)
@@ -59,7 +207,7 @@ private theorem pf_publish_l {P : (N).Domain → Prop} {P' : M.Domain → Prop} 
     let p' := native p hp
     refine (same p' hp).mp (val.1.2 p' hp (fun e => nz (congrArg Subtype.val e)) ?_)
     intro q hq
-    obtain ⟨r,hr,hP⟩ := dense q.val ((read p' q).mp hq)
+    obtain_dep ⟨r,hr,hP⟩ := dense q.val ((read p' q).mp hq)
     let r' := native r hr.1
     exact ⟨r',(read q r').mpr hr,(same r' hr.1).mpr hP⟩
   · exact ⟨fun ⟨p,hp,h⟩ => val.2.mp ⟨native p (g.proper p hp).1,hp,
@@ -132,7 +280,7 @@ private theorem pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.FreeClo
   have defAll := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_all_closed_l _ fc) ρ) spec
   have defCounter := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_some_closed_l _ (pf_neg_closed_l _ fc)) ρ) counter
   have e (t : K) : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ (ρ.push t.val)) (∀ x, Qval_d N Q T z (G ∘ Subtype.val) t.val x → a x) := by
-    obtain ⟨x,tx⟩ := @name_value_l N Q T z (G ∘ Subtype.val) t.val t.property
+    obtain_dep ⟨x,tx⟩ := @name_value_l N Q T z (G ∘ Subtype.val) t.val t.property
     exact eval_congr_l (h t.val x tx) ⟨fun hx y ty => qval_unique_l tx ty ▸ hx,fun h => h x tx⟩
   have vals := pf_eval_congr_l g (fun p hp => (spec p hp).symm) (pf_eval_all_l O Z g defAll defCounter e)
   exact eval_congr_l vals ⟨fun h x => (value_name_l x).elim fun t ht => h ⟨t,ht.1⟩ x ht.2,fun h _ x _ => h x⟩
@@ -250,3 +398,4 @@ theorem pf_formula_eval_l (U : (E).Domain → Prop)
     exact Classical.not_forall_not
 
 end YesMetaZFC.Model.Forcing.Internal
+end _merged_2_PredicateEvaluation

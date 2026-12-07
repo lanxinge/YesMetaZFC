@@ -11,6 +11,7 @@ namespace YesMetaZFC.Model.Forcing
 universe u v
 variable {P : Type u} (R : PO_pre P)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure PO_filter where
   mem : P → Prop
   inhabited : ∃ p, mem p
@@ -20,12 +21,12 @@ structure PO_filter where
 namespace PO_filter
 variable {R}
 
-def Meets_l (G : PO_filter R) (D : P → Prop) : Prop := ∃ p, G.mem p ∧ D p
+noncomputable def Meets_l (G : PO_filter R) (D : P → Prop) : Prop := ∃ p, G.mem p ∧ D p
 
-def Generic_l (G : PO_filter R) (𝒟 : (P → Prop) → Prop) : Prop :=
+noncomputable def Generic_l (G : PO_filter R) (𝒟 : (P → Prop) → Prop) : Prop :=
   ∀ D, 𝒟 D → R.Dense_l D → G.Meets_l D
 
-def principal_l (p : P) : PO_filter R where
+noncomputable def principal_l (p : P) : PO_filter R where
   mem q := R.le p q
   inhabited := ⟨p, R.le_refl p⟩
   upward h k := R.le_trans h k
@@ -38,7 +39,7 @@ theorem descending_le_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n))
   | @step n _ ih => exact R.le_trans (h n) ih
 
 /-- 递降链的向上闭包；共同加强由两下标的最大值显式给出。 -/
-def sequence_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n)) : PO_filter R where
+noncomputable def sequence_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n)) : PO_filter R where
   mem p := ∃ n, R.le (s n) p
   inhabited := ⟨s 0, 0, R.le_refl _⟩
   upward := fun ⟨n, h⟩ k => ⟨n, R.le_trans h k⟩

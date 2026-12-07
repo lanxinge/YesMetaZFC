@@ -21,7 +21,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Domain}
     (hω : M.IsOmega ω) (mn : Smdl_d I c N T) (mb : Smem_d I d B S) (ma : Smem_d I a A R)
@@ -61,8 +61,8 @@ theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Doma
         ((fs_read_sat_l en ρ (.bound 1) .newest).mpr finite))
   have closed' := (map.rr_closed_l I hZF hω mn mb.1 hU).mp closed
   have hκD := (map.relation_l I hZF hω mn mb.1 hξ hU).mp hξU
-  obtain ⟨z', natural, digits⟩ := rr_layer_mem_l I hZF mb bt hw (hω.transitive (ZF.modelsKP hZF))
-  obtain ⟨k', layer, identity⟩ := rr_layer_mem_l I hZF ma ta hD (rank.transitive_l ta hD)
+  obtain_dep ⟨z', natural, digits⟩ := rr_layer_mem_l I hZF mb bt hw (hω.transitive (ZF.modelsKP hZF))
+  obtain_dep ⟨k', layer, identity⟩ := rr_layer_mem_l I hZF ma ta hD (rank.transitive_l ta hD)
   have dc x : M.mem x D ↔ M.mem x B ∧ Rd_entry_d x D S :=
     ⟨fun hx => ⟨bt D hD' x hx, (mb.2 x D).mpr ⟨bt D hD' x hx, hD', hx⟩⟩,
       fun h => ((mb.2 x D).mp h.2).2.2⟩
@@ -82,16 +82,16 @@ theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Doma
     exact (ma.2 y D).mpr ⟨hy, hD, rank.subset_mem_l ta hD ((ma.2 x D).mp hxD).2.2 hy contained⟩
   have agree := er_agree_layer_l I mb.1.2.1 eb w' U' ξ' natural finite' dc layer.injection
     layer.image pred closed' ac hκD
-  obtain ⟨θ, fθ, graph⟩ := ZF.exists_compositionFunction hZF I fk.1 copy
+  obtain_dep ⟨θ, fθ, graph⟩ := ZF.exists_compositionFunction hZF I fk.1 copy
   have first : It_comp_d k π θ := ⟨fθ.1.1, fun x y => (graph x y).trans
     ⟨And.right, fun ⟨s, hxs, hsy⟩ => ⟨fk.1.input_mem_of_pairMember hxs, s, hxs, hsy⟩⟩⟩
-  refine ⟨z', k', θ, natural, digits, agree, identity, dc, layer.image, ac, first, fθ.1.1, ?_⟩
+  refine_pack ⟨z', k', θ, natural, digits, agree, identity, dc, layer.image, ac, first, fθ.1.1, ?_⟩
   intro x y
   constructor
   · intro hxy
-    obtain ⟨s, hxs, hsy⟩ := (first.2 x y).mp hxy
+    obtain_dep ⟨s, hxs, hsy⟩ := (first.2 x y).mp hxy
     have hx := (carrier x).mp (fk.1.input_mem_of_pairMember hxs)
-    obtain ⟨x', _, hxx⟩ := map.1.1.2.2 x hx.1
+    obtain_dep ⟨x', _, hxx⟩ := map.1.1.2.2 x hx.1
     have eq := copy.1.2 s x' y (square x x' s hxx hxs) hsy
     have hxD : M.mem x' D := ((mb.2 x' D).mp ((map.relation_l I hZF hω mn mb.1 hxx hU).mp hx.2)).2.2
     exact ⟨x', hxx, (identity x' y).mpr ⟨hxD, eq⟩⟩
@@ -99,7 +99,7 @@ theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Doma
     obtain ⟨hxD, rfl⟩ := (identity x' y).mp hx'y
     have hx := (carrier x).mpr ⟨map.1.1.input_mem_of_pairMember hxx,
       (map.relation_l I hZF hω mn mb.1 hxx hU).mpr ((mb.2 x' D).mpr ⟨bt D hD' x' hxD, hD', hxD⟩)⟩
-    obtain ⟨s, _, hxs⟩ := fk.1.2.2 x hx
+    obtain_dep ⟨s, _, hxs⟩ := fk.1.2.2 x hx
     exact (first.2 x x').mpr ⟨s, hxs, square x x' s hxx hxs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -115,8 +115,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ic_copy_step_l
     {ω κ L F K₁ K₂ K₃ K₄ A S B T Z V U W α β a d z π σ
@@ -183,9 +183,9 @@ theorem ic_copy_step_l
       ∃ D, M.mem D U ∧ Vr_d U L D ∧ Er_level_d N L D ∧ Sc_rank_size_d I N L ∧
         Es_strength_d U L N ∧ ∀ η, M.mem η L → Ea_agree_d ω η U N := by
   -- 原证书的像给出实际工作扩展器；临界点同时从共同图回收到父模型的像。
-  obtain ⟨Kb, owner, loc', strong', card'⟩ := quality.copy_l hZF ns hb hσ hNs cut hξ hℓ he
+  obtain_dep ⟨Kb, owner, loc', strong', card'⟩ := quality.copy_l hZF ns hb hσ hNs cut hξ hℓ he
   have ord := (loc'.ordinals_l (ZF.modelsKP hZF) cut.transitive cut.code).1
-  obtain ⟨x, _, hξx⟩ := agreement.injection.1.2.2 ξ.val agreement.critical
+  obtain_dep ⟨x, _, hξx⟩ := agreement.injection.1.2.2 ξ.val agreement.critical
   have point := square ξ.val κ x hξ hξx
   have hκA := hπ.1.1.output_mem_of_pairMember point
   have hξU := ((carrier ξ.val).mp agreement.critical).2
@@ -193,12 +193,12 @@ theorem ic_copy_step_l
   have hD' := hσ.1.1.output_mem_of_pairMember hU
   have hκZ := ambient.source.transitive A hA κ hκA
   have hκU := outer.source.transitive B hB κ owner.cardinal_mem
-  obtain ⟨Ka, sa⟩ := small.rebase_l hκA owner.below
+  obtain_dep ⟨Ka, sa⟩ := small.rebase_l hκA owner.below
     (sc_ordinal_small_l hZF small.omega small.transitive ha small.theory hκA ord)
-  obtain ⟨Kz, az⟩ := ambient.rebase_l hZF hκZ owner.below
+  obtain_dep ⟨Kz, az⟩ := ambient.rebase_l hZF hκZ owner.below
     (sc_ordinal_small_l hZF small.omega ambient.source.transitive hz ambient.source.theory hκZ ord)
-  obtain ⟨u, hu⟩ := outer.source.code
-  obtain ⟨Ku, ou⟩ := outer.rebase_l hZF hκU owner.below
+  obtain_dep ⟨u, hu⟩ := outer.source.code
+  obtain_dep ⟨Ku, ou⟩ := outer.rebase_l hZF hκU owner.below
     (sc_ordinal_small_l hZF small.omega outer.source.transitive hu outer.source.theory hκU ord)
   have same : Ea_agree_d ω κ A B := fun n D C hn hd hc =>
     (sa.rank_agree_l hZF hD rA hη hκD n D C hn hd hc).symm.trans
@@ -209,28 +209,28 @@ theorem ic_copy_step_l
     (agree_a m D C hm hd hc).symm.trans ((same m D C hm hd hc).trans (agree_b m D C hm hd hc))
   have card_u := card'.of_rank_l hZF outer.source.transitive
     (outer.source.algebra_l (ZF.modelsKP hZF)).pair hB rb hβ
-  obtain ⟨_, power, cover, inaccessible⟩ := ou.read_l hZF
-  obtain ⟨regular, sizes⟩ := inaccessible L card_u
+  obtain_dep ⟨_, power, cover, inaccessible⟩ := ou.read_l hZF
+  obtain_dep ⟨regular, sizes⟩ := inaccessible L card_u
   have above : M.mem ω L := (Formula.satisfies_mem_iff _ _ _).mp
     ((Formula.satisfies_conj_iff _ _ _).mp card_u.2.2).1
-  obtain ⟨up, strong, card_full, N, Rₙ, n, j, Kₙ, W', hn, big, next, hW, rW, level, rank_size, exactness, later⟩ :=
+  obtain_dep ⟨up, strong, card_full, N, Rₙ, n, j, Kₙ, W', hn, big, next, hW, rW, level, rank_size, exactness, later⟩ :=
     az.rank_apply_l hZFC ou.source (ou.closed.bounded_l I) power cover (regular ω above) sizes
       zu hz hB rb hβ ⟨d, hb⟩ loc' strong' card'
   -- 原小工作源的像由这条大超幂边本身给出，保留其真实相对秩历史。
   have hj := big.elementary_l hZF hz.1 hn.1
-  obtain ⟨A', hA', hAA⟩ := hj.1.1.2.2 A hA
-  obtain ⟨C, f, hC, hf, cert⟩ := ra
+  obtain_dep ⟨A', hA', hAA⟩ := hj.1.1.2.2 A hA
+  obtain_dep ⟨C, f, hC, hf, cert⟩ := ra
   have hαZ := sc_function_domain_mem_l hZF small.omega az.source.transitive hz az.source.theory hf (cert A hA).2.1
   have ra : Vr_d Z α A := ⟨C, f, hC, hf, cert⟩
-  obtain ⟨α', _, hαα⟩ := hj.1.1.2.2 α hαZ
+  obtain_dep ⟨α', _, hαα⟩ := hj.1.1.2.2 α hαZ
   have ra' := (hj.hierarchy_l hZF small.omega az.source.transitive next.source.transitive hz hn hαα hAA).mp ra
   have hl := (hj.limit_l hZF small.omega az.source.transitive next.source.transitive hz hn hαα).mp hα
   have hw := hj.omega_l I hZF small.omega az.source.transitive next.source.transitive hz hn az.source.omega_mem
   have hwA' := ((hn.2 ω A').mp ((hj.relation_l I hZF small.omega hz.1 hn.1 hw hAA).mp
     ((hz.2 ω A).mpr ⟨az.source.omega_mem, hA, small.omega_mem⟩))).2.2
-  obtain ⟨a', S', ha'⟩ := smdl_membership_l I hZF ⟨ω, hwA'⟩
+  obtain_dep ⟨a', S', ha'⟩ := smdl_membership_l I hZF ⟨ω, hwA'⟩
   -- 工作共同图恰以原 U₀ 的实际像为定义域，两张完整复合图一同构造。
-  obtain ⟨zt, kt, θ, nt, digits, agree, identity, dc', image', closed', left, right⟩ :=
+  obtain_dep ⟨zt, kt, θ, nt, digits, agree, identity, dc', image', closed', left, right⟩ :=
     ic_working_layer_l hZF small.omega ns hb ha hσ hπ.1.1 hNs.1 w U₀ ξ numbers finite owner_closed hξU
       carrier agreement.injection square hU hξ cut.transitive small.transitive cut.omega_mem hD rA
   have maps : Er_maps_d I ω Ns Ts ξ.val zs ks kt π σ := by
@@ -240,7 +240,7 @@ theorem ic_copy_step_l
     exact (identity x' y').mpr
       ⟨((hb.2 x' D₀).mp ((hσ.relation_l I hZF small.omega ns hb.1 hxx hU).mp hx.2)).2.2, eq⟩
   have pulled := (it_source_mem_l hZF ha small).pull_l hZF parent ha.1 hπ
-  obtain ⟨P₀, Rₚ, _, _, _, mp, core, _⟩ := pulled.objects
+  obtain_dep ⟨P₀, Rₚ, _, _, _, mp, core, _⟩ := pulled.objects
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I mp parent
   have owner_local := it_local_short_l I ns.2.1 (kp_pair_l hNs) hNs.1
     (loc.rank_absolute_l hNs source.omega rank height source.code)
@@ -251,20 +251,20 @@ theorem ic_copy_step_l
       ∃ B, (smdl_structure_l I (R := Ts) ns.2.1).IsPowerSetOf B D :=
     v_power_exists_l (kp_pair_l hNs) hNs rank (v_subset_mem_l (kp_pair_l hNs) rank source.finite.mem_l
       (fun s hs => ((source.finite_l hNs) s).mpr ⟨m, hm, fn0_function_l hNs ((space s).mp hs)⟩))
-  obtain ⟨P', hP', ps'⟩ := power Ku ou.source.finite.mem_l
+  obtain_dep ⟨P', hP', ps'⟩ := power Ku ou.source.finite.mem_l
   have back : Ea_agree_d ω κ U Z := fun m D C hm hd hc => (zu m D C hm hd hc).symm
   have family := (up.measures_l hZF small.omega (ou.source.read_source_l hZF) ou.source.code ou.source.theory
     (sf_finite_power_l hZF small.omega ou.source.transitive ou.source.code ou.source.theory
       (ou.source.finite_l (ZF.modelsKP hZF)) hP' ps')).transfer_l back
   have coherent := (up.coherent_l hZF (ou.source.read_source_l hZF) ou.source.code).transfer_l hZF back
   have saved := big
-  obtain ⟨Z₀, V₀, N₀, Rₙ₀, J, O, D, E, p, T₁, V₁, q, c, C₁, W₁, i, e₁,
+  obtain_dep ⟨Z₀, V₀, N₀, Rₙ₀, J, O, D, E, p, T₁, V₁, q, c, C₁, W₁, i, e₁,
     mz, mn, system, limit, model, wc, bij, em, _, constants, _, comp⟩ := saved
-  obtain ⟨eqZ, eqV⟩ := smdl_unique_l I mz.1 hz.1
+  obtain_dep ⟨eqZ, eqV⟩ := smdl_unique_l I mz.1 hz.1
   subst Z₀ V₀
-  obtain ⟨eqN, eqR⟩ := smdl_unique_l I mn.1 hn.1
+  obtain_dep ⟨eqN, eqR⟩ := smdl_unique_l I mn.1 hn.1
   subst N₀ Rₙ₀
-  obtain ⟨Jc, Oc, Zc, Dc, pc, Tc, Vc, qc, cc, Cc, Wc, systemc, rawc, limitc, modelc, copied,
+  obtain_dep ⟨Jc, Oc, Zc, Dc, pc, Tc, Vc, qc, cc, Cc, Wc, systemc, rawc, limitc, modelc, copied,
     v, k, hv, hk, values, _, commute, wf, ready, ⟨K', small'⟩, _, _, _, τ, ht, nodes, composition⟩ :=
     raw.into_set_l hZFC az.source next.source sa family coherent system limit model hz hn em hj constants comp
       ha ha' hAA (fun m D C hm hd hc => (agree_a m D C hm hd hc).mpr)
@@ -279,23 +279,23 @@ theorem ic_copy_step_l
   let ℓ' : Bn.Domain := ⟨L, hσ.1.1.output_mem_of_pairMember hℓ⟩
   let e' : Bn.Domain := ⟨F, hσ.1.1.output_mem_of_pairMember he⟩
   let U' : Bn.Domain := ⟨D₀, hD'⟩
-  obtain ⟨b₀, hb₀, hβ₀⟩ := hσ.1.1.2.2 β₀.val β₀.property
-  obtain ⟨a₀, ha₀, hA₀⟩ := hσ.1.1.2.2 A₀.val A₀.property
-  obtain ⟨b₁, hb₁, hB₀⟩ := hσ.1.1.2.2 B₀.val B₀.property
-  obtain ⟨e₀', he₀', hE₀⟩ := hσ.1.1.2.2 e₀.val e₀.property
+  obtain_dep ⟨b₀, hb₀, hβ₀⟩ := hσ.1.1.2.2 β₀.val β₀.property
+  obtain_dep ⟨a₀, ha₀, hA₀⟩ := hσ.1.1.2.2 A₀.val A₀.property
+  obtain_dep ⟨b₁, hb₁, hB₀⟩ := hσ.1.1.2.2 B₀.val B₀.property
+  obtain_dep ⟨e₀', he₀', hE₀⟩ := hσ.1.1.2.2 e₀.val e₀.property
   let β' : Bn.Domain := ⟨b₀, hb₀⟩
   let Ap : Bn.Domain := ⟨a₀, ha₀⟩
   let Bp' : Bn.Domain := ⟨b₁, hb₁⟩
   let ep : Bn.Domain := ⟨e₀', he₀'⟩
-  obtain ⟨_,_,hℓX,_⟩ := loc
-  obtain ⟨Hp, _, support⟩ := (source.sequences_l hNs).1 ℓ hℓX
-  obtain ⟨b, _, hβb⟩ := agreement.injection.1.2.2 β₀.val ((carrier β₀.val).mpr ⟨β₀.property, hβU⟩)
-  obtain ⟨_, _, ic, _, _, hic, _, cic, _⟩ := copied
+  obtain_dep ⟨_,_,hℓX,_⟩ := loc
+  obtain_dep ⟨Hp, _, support⟩ := (source.sequences_l hNs).1 ℓ hℓX
+  obtain_dep ⟨b, _, hβb⟩ := agreement.injection.1.2.2 β₀.val ((carrier β₀.val).mpr ⟨β₀.property, hβU⟩)
+  obtain_dep ⟨_, _, ic, _, _, hic, _, cic, _⟩ := copied
   have length' x : M.mem x L ↔ M.mem x B ∧ Rd_entry_d x L T :=
     ⟨fun hx => ⟨cut.transitive L ℓ'.property x hx,
       (hb.2 x L).mpr ⟨cut.transitive L ℓ'.property x hx, ℓ'.property, hx⟩⟩,
       fun h => ((hb.2 x L).mp h.2).2.2⟩
-  obtain ⟨Xp, Kp, δp, Qp, H₁, _, _, _, _, _, finite₁, support₁, rank₁, height₁, hK₁, hβ₁,
+  obtain_dep ⟨Xp, Kp, δp, Qp, H₁, _, _, _, _, _, finite₁, support₁, rank₁, height₁, hK₁, hβ₁,
     pool₁, D₁, B₁, v₁, t₁, _, _, _, _, it₁, present₁, _, ψ, _, first, second⟩ :=
     er_present_copy_l hZF small.omega ns hb.1 hσ hNs parent.2.1 ha.1.2.1
       (core.ext.native_l I parent.2.1) (sa.ext.native_l I ha.1.2.1) hπ.1.1
@@ -310,9 +310,9 @@ theorem ic_copy_step_l
   have rZ := ra.of_rank_l az.source.transitive hA hD rA
   have common := az.source.common_functions_l hZF owner hDZ rZ hD' rB hη hκD hβD
   have hβZ := az.source.transitive D₀ hDZ b₀ hβD
-  obtain ⟨G, hG, hβG⟩ := hj.1.1.2.2 b₀ hβZ
-  obtain ⟨Hc, hβH, hHG⟩ := (comp.2 b₀ G).mp hβG
-  obtain ⟨u₀, a₂, B₂, f₂, D₂, _, ff₂, fc₂, hf₂, pair₂, huH⟩ := constants b₀ Hc hβH
+  obtain_dep ⟨G, hG, hβG⟩ := hj.1.1.2.2 b₀ hβZ
+  obtain_dep ⟨Hc, hβH, hHG⟩ := (comp.2 b₀ G).mp hβG
+  obtain_dep ⟨u₀, a₂, B₂, f₂, D₂, _, ff₂, fc₂, hf₂, pair₂, huH⟩ := constants b₀ Hc hβH
   have transβ' : M.TransitiveSet b₀ := by
     let ρ : Env (smdl_structure_l I (R := Ts) ns.2.1) 1 := ⟨fun _ => β₀, fun _ => β₀⟩
     let ν : Env Bn 1 := ⟨fun _ => β', fun _ => β'⟩
@@ -325,7 +325,7 @@ theorem ic_copy_step_l
       (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
       ⟨fun _ => b₀, fun _ => b₀⟩ ⟨fun _ => G, fun _ => G⟩ (fun _ => hβG)).mp
         ((Formula.satisfies_isTransitive_iff ..).mpr transβ'))
-  obtain ⟨_, _, points⟩ := present₁.set_copy_l hZF hb hBn w' ξ' ℓ' Kp Xp β' e' Ap Qp Bp' ep H₁ δp
+  obtain_dep ⟨_, _, points⟩ := present₁.set_copy_l hZF hb hBn w' ξ' ℓ' Kp Xp β' e' Ap Qp Bp' ep H₁ δp
     az.source owner nt finite₁ support₁ rank₁ height₁ hK₁ hβ₁ common hβZ family system limit wc bij
     (ff₂.function_l az.source.transitive) fc₂ ⟨u₀, B₂, pair₂, hf₂, huH⟩ hHG transG pool₁
     (cut.transitive D₀ hD') digits (fun x y h => ((identity x y).mp h).2) limitc
@@ -334,9 +334,9 @@ theorem ic_copy_step_l
   -- 原完整实现中的两个条目确定新共同层的支撑和秩对象，使用同一个 k。
   have end_image := points ℓ.val L l hℓ endpoint
   have hLA := hk.1.1.output_mem_of_pairMember end_image
-  obtain ⟨hwB, rwB⟩ := rb.rank_l hZF outer.source.transitive hB hβ ℓ'.property hW rW
-  obtain ⟨hwA, rwA⟩ := ra'.rank_l hZF next.source.transitive hA' hl hLA level.member level.hierarchy
-  obtain ⟨U₂, hu₂, hUU⟩ := hσ.1.1.2.2 U₁ new_common.left_rank.2.1
+  obtain_dep ⟨hwB, rwB⟩ := rb.rank_l hZF outer.source.transitive hB hβ ℓ'.property hW rW
+  obtain_dep ⟨hwA, rwA⟩ := ra'.rank_l hZF next.source.transitive hA' hl hLA level.member level.hierarchy
+  obtain_dep ⟨U₂, hu₂, hUU⟩ := hσ.1.1.2.2 U₁ new_common.left_rank.2.1
   have moved := ((rr_rank_truth_l I).mp new_common.left_rank).map_l I hZF small.omega ns hb.1 hσ
     (w := Fin.cases U₂ (fun _ : Fin 1 => L))
     (by simp -implicitDefEqProofs) (Fin.cases hUU (fun _ => hℓ))
@@ -349,7 +349,7 @@ theorem ic_copy_step_l
       card'.limit_l (ZF.modelsKP hZF) cut.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair,
       ⟨W', hwB, hwA, rwB, rwA, hUW, points U₁ W' V₂ hUW layer⟩, hℓ, end_image,
       fun x x' E hxx hxE => points x x' E hxx ((restrict.2 x E).mp hxE).2⟩
-  exact ⟨N, Rₙ, n, j, Kₙ, α', A', S', a', k, K', hn, big, next, hαα, hAA, hl,
+  exact_pack ⟨N, Rₙ, n, j, Kₙ, α', A', S', a', k, K', hn, big, next, hαα, hAA, hl,
     hA', ra', ha', small', hk, commute, wf, ready, zu, up, strong, card_full, points, aligned,
     W', hW, rW, level, rank_size, exactness, later⟩
 
@@ -366,7 +366,7 @@ universe u
 variable {M : Structure.{u}}
 section
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Ic_row_d / ic_row_m (ω c X A π z Z α) in M using hZF, hZF.1, (ZF.modelsKP hZF), I :=
   ⟪∃ R S V a K K', Smdl_d(c, X, R) ∧
@@ -379,7 +379,7 @@ set_predicate Ic_row_d / ic_row_m (ω c X A π z Z α) in M using hZF, hZF.1, (Z
 /-- 同一复制行自动给出原关系源和全部内部数字坐标。 -/
 theorem Ic_row_d.source_l {ω c X A π z Z α : M.Domain} (row : Ic_row_d hZF ω c X A π z Z α) :
     It_source_d hZF ω c := by
-  obtain ⟨R, S, V, a, K, K', mx, ma, _, small, _, _, _, _, map⟩ := row
+  obtain_dep ⟨R, S, V, a, K, K', mx, ma, _, small, _, _, _, _, map⟩ := row
   exact (it_source_mem_l hZF ma small).pull_l hZF mx ma.1 map
 
 /-- 只在工作侧重定临界点；原临界点仍是原模型中的对象码。 -/
@@ -388,19 +388,19 @@ theorem Ic_row_d.rebase_l {ω c X A π z Z α κ κ' : M.Domain} (row : Ic_row_d
     ∃ R S V a K K', Smdl_d I c X R ∧ Smem_d I a A S ∧ Smem_d I z Z V ∧
       Ep_source_d I ω κ' K A S ∧ Ic_model_d hZF ω κ' K' Z V ∧
       M.mem A Z ∧ Vr_d Z α A ∧ M.IsLimitOrdinal α ∧ Smap_d I ω c a X A π := by
-  obtain ⟨R, S, V, a, _, _, mx, ma, mz, small, ambient, hA, rank, limit, map⟩ := row
+  obtain_dep ⟨R, S, V, a, _, _, mx, ma, mz, small, ambient, hA, rank, limit, map⟩ := row
   have hκA := map.1.1.output_mem_of_pairMember image
   have hκZ := ambient.source.transitive A hA κ' hκA
-  obtain ⟨K, sa⟩ := small.rebase_l hκA below
+  obtain_dep ⟨K, sa⟩ := small.rebase_l hκA below
     (sc_ordinal_small_l hZF small.omega small.transitive ma small.theory hκA ord)
-  obtain ⟨K', sz⟩ := ambient.rebase_l hZF hκZ below
+  obtain_dep ⟨K', sz⟩ := ambient.rebase_l hZF hκZ below
     (sc_ordinal_small_l hZF small.omega ambient.source.transitive mz ambient.source.theory hκZ ord)
-  exact ⟨R, S, V, a, K, K', mx, ma, mz, sa, sz, hA, rank, limit, map⟩
+  exact_pack ⟨R, S, V, a, K, K', mx, ma, mz, sa, sz, hA, rank, limit, map⟩
 
 end
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定原源与实际初等图，正规工作外层提供首行。 -/
 theorem ic_initial_row_l {ω δ Z α A X R c a S π : M.Domain}
@@ -408,10 +408,10 @@ theorem ic_initial_row_l {ω δ Z α A X R c a S π : M.Domain}
     (map : Smap_d I ω c a X A π) (above : M.mem ω δ) (regular : M.IsRegularCardinal I δ)
     (outer : V_d I δ Z) (hA : M.mem A Z) (rank : Vr_d Z α A) (limit : M.IsLimitOrdinal α) :
     ∃ z, Ic_row_d hZF ω c X A π z Z α := by
-  obtain ⟨K', V, ambient⟩ := ic_regular_model_l hZFC source.omega above regular outer
-  obtain ⟨z, mz⟩ := ambient.source.code
-  obtain ⟨K, small⟩ := source.image_mem_l hZF mx ma (rank.transitive_l ambient.source.transitive hA) map
-  exact ⟨z, R, S, V, a, K, K', mx, ma, mz, small, ambient, hA, rank, limit, map⟩
+  obtain_dep ⟨K', V, ambient⟩ := ic_regular_model_l hZFC source.omega above regular outer
+  obtain_dep ⟨z, mz⟩ := ambient.source.code
+  obtain_dep ⟨K, small⟩ := source.image_mem_l hZF mx ma (rank.transitive_l ambient.source.transitive hA) map
+  exact_pack ⟨z, R, S, V, a, K, K', mx, ma, mz, small, ambient, hA, rank, limit, map⟩
 
 /-- 同一原关系后继实际生成下一行；原后继的良基性由复制证明。 -/
 theorem Ic_row_d.step_l
@@ -469,19 +469,19 @@ theorem Ic_row_d.step_l
         Ex_strength_d I ω κ L U F ∧ Sc_inaccessible_d ω U L ∧
         ∃ D, M.mem D U ∧ Vr_d U L D ∧ Er_level_d N L D ∧ Sc_rank_size_d I N L ∧
           Es_strength_d U L N ∧ ∀ η, M.mem η L → Ea_agree_d ω η U N := by
-  obtain ⟨R, S, V, a, _, _, mx₀, ma, mz, small, ambient, hA, ra, hα, hp⟩ := row
-  obtain ⟨R', T, W, d, _, _, mh₀, mb, mu, cut, outer, hB, rb, hβ, hs⟩ := own
+  obtain_dep ⟨R, S, V, a, _, _, mx₀, ma, mz, small, ambient, hA, ra, hα, hp⟩ := row
+  obtain_dep ⟨R', T, W, d, _, _, mh₀, mb, mu, cut, outer, hB, rb, hβ, hs⟩ := own
   obtain ⟨_, rfl⟩ := smdl_unique_l I mx₀ mx
   obtain ⟨_, rfl⟩ := smdl_unique_l I mh₀ mh
-  obtain ⟨N, Rₙ, n, j, Kₙ, α', A', S', a', k, K', mn, big, next, hαα, hAA, hl,
+  obtain_dep ⟨N, Rₙ, n, j, Kₙ, α', A', S', a', k, K', mn, big, next, hαα, hAA, hl,
     hA', ra', ma', small', hk, commute, wf, ready, zu, up, strong, card_full, points, aligned, shared⟩ :=
     ic_copy_step_l hZFC small cut ambient outer hA ra hα hB rb hβ ma mb mz mx mh hp hs hN
       w ξ ℓ e X₀ δ K₀ R₀ U₀ β₀ A₀ Q₀ B₀ e₀ numbers source rank height loc quality hξ hℓ he
       finite owner_closed carrier hU hD rA rB hη agreement square parent_image parent_small hβU hβX transβ products
       pool dc bc ft present prepare length raw diagram limit original fj cj new_common restrict endpoint layer
-  obtain ⟨Kn, full⟩ := next.rebase_l hZF next.source.omega_mem (fun _ h => h)
+  obtain_dep ⟨Kn, full⟩ := next.rebase_l hZF next.source.omega_mem (fun _ h => h)
     (next.source.cardinal_small.mono_mem_l I mn next.source.omega_mem next.source.below)
-  exact ⟨N, n, A', α', j, k, ⟨Rₚ, S', Rₙ, a', K', Kn, original, ma', mn, small', full, hA', ra', hl, hk⟩,
+  exact_pack ⟨N, n, A', α', j, k, ⟨Rₚ, S', Rₙ, a', K', Kn, original, ma', mn, small', full, hA', ra', hl, hk⟩,
     hαα, hAA, big, commute, wf, ready, zu, points, aligned, W, mu, up, strong, card_full, shared⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

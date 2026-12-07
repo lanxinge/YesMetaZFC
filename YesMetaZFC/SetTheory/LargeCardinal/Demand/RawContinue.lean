@@ -12,8 +12,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_raw_continue_l
     {Ω c₀ X₀ R₀ wr zr o n m T Q G E cN N R qN z Da a D₀ γ₀ C₀ CN γN VN tN : M.Domain}
@@ -95,63 +95,62 @@ theorem td_raw_continue_l
   have ground := (root.map_l hZF tree.omega mn fromN).native_l I hZF tree.omega
   have hN := ZF.modelsKP (ZFC.models_zf_l ground)
   -- 先选真实旧行，再依次读取共同层、继续输入和第一次施加。
-  obtain ⟨s,saved,selected,parent,parentRoot,first⟩ := archive.demand_first_l hZFC tree.omega
-    root rootNumbers mn fromN ι issued ne numbers slice omegaLow lettersLow lettersRoot
+  obtain_dep ⟨s,saved,selected,parent,parentRoot,
+    l,V,Δ,g,common,_,_,
+    τ,w,θ,_,_,_,_,_,
+    ρ,_,_,_,_,coords,_,
+    s₀,pn,pm,_,_,_,_,
+    X,K,R',L,F,c,d,Y,T',j,κ',U',D',u',rankX,source,height,
+    _,_,below,_,loc,card,strong,_,_,_,_,_,_,_,_,_,_,_,
+    α,β,B,v,_,_,_,_,_,_,inverse,
+    Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,cP,P,S,jP,qP,pP,cert,
+    mp,Ul,lp,Vp,Δp,gp,commonP,
+    CP,γP,VP,tP,sliceP,_,_,_,rootsP,
+    Ac,Qc,Yc,ec,Dc,Γc,t,_,_,_,_,_,_,_,_,_,_,
+    η,_,_,ζ,_,_,_,_,
+    nativeP,Bc,Vc,Dq,_,_,_,_,
+    pn',pm',_,_,_,_,
+    e',l',s',k',pc',qc',_,_,_,_,_,
+    ν₁,X₁,c₁,R₁,r₁,a₁,b₁,z₁,π₁,_,dep,tab,depthStep,_,tableGraph,
+    ξ,_,_,_,_,_,_,_,_,_,_,_,_,
+    ε,same,round,endpoint,points,depth,chosen,lower,rootLow,
+    roundLetters,roundTree,omegaP,lettersP,basePoints,oddCount,supportBelow,oddCode,growth,realTrace,realPoint,lowerN⟩ :=
+    archive.demand_first_l hZFC tree.omega
+      root rootNumbers mn fromN ι issued ne numbers slice omegaLow lettersLow lettersRoot
       sequence index χ hχ treeLinks powerCount
-  obtain ⟨l,V,Δ,g,common,_,_,first⟩ := first
-  obtain ⟨τ,w,θ,_,_,_,_,_,first⟩ := first
-  obtain ⟨ρ,_,_,_,_,coords,_,first⟩ := first
-  obtain ⟨s₀,pn,pm,_,_,_,_,first⟩ := first
-  obtain ⟨X,K,R',L,F,c,d,Y,T',j,κ',U',D',u',rankX,source,height,first⟩ := first
-  obtain ⟨_,_,below,_,loc,card,strong,_,_,_,_,_,_,_,_,_,_,_,first⟩ := first
-  obtain ⟨α,β,B,v,_,_,_,_,_,_,inverse,first⟩ := first
-  obtain ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,cP,P,S,jP,qP,pP,cert,first⟩ := first
-  obtain ⟨mp,Ul,lp,Vp,Δp,gp,commonP,first⟩ := first
-  obtain ⟨CP,γP,VP,tP,sliceP,_,_,_,rootsP,first⟩ := first
-  obtain ⟨Ac,Qc,Yc,ec,Dc,Γc,t,_,_,_,_,_,_,_,_,_,_,first⟩ := first
-  obtain ⟨η,_,_,ζ,_,_,_,_,first⟩ := first
-  obtain ⟨nativeP,Bc,Vc,Dq,_,_,_,_,first⟩ := first
-  obtain ⟨pn',pm',_,_,_,_,first⟩ := first
-  obtain ⟨e',l',s',k',pc',qc',_,_,_,_,_,first⟩ := first
-  obtain ⟨ν₁,X₁,c₁,R₁,r₁,a₁,b₁,z₁,π₁,_,dep,tab,depthStep,_,tableGraph,first⟩ := first
-  obtain ⟨ξ,_,_,_,_,_,_,_,_,_,_,_,_,first⟩ := first
-  obtain ⟨ε,same,round,endpoint,points,depth,chosen,lower,rootLow,
-    roundLetters,roundTree,omegaP,lettersP,basePoints,oddCount,supportBelow,oddCode,growth,realTrace,realPoint,lowerN⟩ := first
   have numbersρ : Rr_layer_d I Ω N R (ρ.bound 0).val z :=
     (congrArg Subtype.val (coords 0)).symm ▸ numbers
   have lower' x (hx : Rd_entry_d x γP S) : Rd_entry_d x (ε.bound 24).val S :=
     (congrArg Subtype.val (same 5)).symm ▸ lower x hx
   have historyBound x (hx : Rd_entry_d x lp S) : Rd_entry_d x (ε.bound 43).val S := endpoint.symm ▸ hx
   -- 第二施加只读取上述同一次输出；新奇行连同枚举在这里实际登记。
-  have second := cert.demand_double_l hZFC root rootNumbers tree hm mn qr parent current
-    parentRoot origin hN ⟨V,common.right_rank.2.1⟩ (ρ.bound 0) (ρ.bound 1) L F β X K j
-      (ρ.bound 2) (ι.bound 24) (ι.bound 25) source.omega rankX height card
-      (coords 2 ▸ below) mp commonP ε round (points 2) (points 5) ι issued points basePoints realTrace realPoint
-      sliceP omegaP lettersP rootsP lower' historyBound numbersρ archive archiveBound powerCount oddCount
-      supportBelow alphabetCode oddCode depth chosen rootLow roundLetters roundTree ha sequence index treeLinks
-  refine second.elim fun L₂ h => h.elim fun W₂ h => h.elim fun X₂ h => h.elim fun K₂ h =>
-    h.elim fun R₂ h => h.elim fun F₂ h => h.elim fun c₂ h => h.elim fun d₂ h => ?_
-  obtain ⟨Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image₂,_,_,second⟩ := h
-  obtain ⟨α₂,β₂,B₂,v₂,zp,_,_,_,_,_,_,_,numsP,second⟩ := second
-  refine second.elim fun Ls₂ h => h.elim fun Js₂ h => h.elim fun Os₂ h => h.elim fun Zs₂ h =>
-    h.elim fun Ds₂ h => h.elim fun ps₂ h => h.elim fun Vs₂ h => h.elim fun Ws₂ h => h.elim fun qs₂ h => ?_
-  obtain ⟨cH,H,RH,J,qH,pH,_,target,embed,rootH,rootGraph,payload₂,_,second⟩ := h
-  obtain ⟨mh,lH,VH,ΔH,gH,D,tH,_,_,_,_,_,_,_,second⟩ := second
-  obtain ⟨ζ₂,_,_,_,_,_,_,_,_,_,_,ι',images,issued',_,second⟩ := second
-  obtain ⟨CH,γH,VH₀,tH₀,sliceH,_,_,_,boundH,_,_,_,wLow,aLow,second⟩ := second
-  obtain ⟨b,pair,answer,keys,zh,h,jh,nums,second⟩ := second
-  obtain ⟨nativeH,ending,_,_,_,_,_,a',Da',r,En,ha',succ,seq,tuple,append,registered,second⟩ := second
-  obtain ⟨θ₁,T₁,Q₁,G₁,E₁,θ₂,T₂,Q₂,G₂,Eout,tree₁,ext₁,node₁,edge₁,move₁,root₁,
-    tree₂,ext₂,node₂,edge₂,move₂,root₂,critical,links,copy₂,next⟩ := second
+  obtain_dep ⟨L₂,W₂,X₂,K₂,R₂,F₂,c₂,d₂,
+    Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image₂,_,_,
+    α₂,β₂,B₂,v₂,zp,_,_,_,_,_,_,_,numsP,
+    Ls₂,Js₂,Os₂,Zs₂,Ds₂,ps₂,Vs₂,Ws₂,qs₂,
+    cH,H,RH,J,qH,pH,_,target,embed,rootH,rootGraph,payload₂,_,
+    mh,lH,VH,ΔH,gH,D,tH,_,_,_,_,_,_,_,
+    ζ₂,_,_,_,_,_,_,_,_,_,_,ι',images,issued',_,
+    CH,γH,VH₀,tH₀,sliceH,_,_,_,boundH,_,_,_,wLow,aLow,
+    b,pair,answer,keys,zh,h,jh,nums,
+    nativeH,ending,_,_,_,_,_,a',Da',r,En,ha',succ,seq,tuple,append,registered,
+    θ₁,T₁,Q₁,G₁,E₁,θ₂,T₂,Q₂,G₂,Eout,tree₁,ext₁,node₁,edge₁,move₁,root₁,
+    tree₂,ext₂,node₂,edge₂,move₂,root₂,critical,links,copy₂,next⟩ :=
+    cert.demand_double_l hZFC root rootNumbers tree hm mn qr parent current
+      parentRoot origin hN ⟨V,common.right_rank.2.1⟩ (ρ.bound 0) (ρ.bound 1) L F β X K j
+        (ρ.bound 2) (ι.bound 24) (ι.bound 25) source.omega rankX height card
+        (coords 2 ▸ below) mp commonP ε round (points 2) (points 5) ι issued points basePoints realTrace realPoint
+        sliceP omegaP lettersP rootsP lower' historyBound numbersρ archive archiveBound powerCount oddCount
+        supportBelow alphabetCode oddCode depth chosen rootLow roundLetters roundTree ha sequence index treeLinks
   have roots : It_comp_d qN J qH := ⟨rootH.1.1.1.1,fun x y => (rootGraph x y).trans
     ⟨And.right,fun ⟨a,xa,ay⟩ => ⟨fromN.1.1.input_mem_of_pairMember xa,a,xa,ay⟩⟩⟩
   have firstData := cert
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,payload₁,_⟩ := firstData
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,payload₁,_⟩ := firstData
   have quality₁ := it_owner_l I mn hN (ρ.bound 0) (ρ.bound 1) L F
     (ρ.bound 2) X K R' numbersρ rankX height source loc card strong
   have chosenSource := selected
-  obtain ⟨r₀,k₀,_,entry₀,pack₀⟩ := chosenSource
-  obtain ⟨_,_,p₀,κ₀,F₀,oldMove,oldPayload⟩ := treeLinks k₀ r₀ s entry₀ pack₀
+  obtain_dep ⟨r₀,k₀,_,entry₀,pack₀⟩ := chosenSource
+  obtain_dep ⟨_,_,p₀,κ₀,F₀,oldMove,oldPayload⟩ := treeLinks k₀ r₀ s entry₀ pack₀
   have copy₁ := ic_copy_past_l hZFC tree hm saved.model mn parent current hN
     ⟨V,common.right_rank.2.1⟩ (ρ.bound 0) (ρ.bound 1) L F β X K j (ρ.bound 2) R' cert
       numbersρ source rankX height loc quality₁ common oldMove oldPayload inverse saved.small commonP
@@ -160,8 +159,8 @@ theorem td_raw_continue_l
   have copy := copy₁.trans_l hZF copy₂
   have owned₁ := ext₁.owned_apply_l I owned tree₁.move_function.2 move₁ payload₁
     (ext₁.2.2.1 n cN current) quality₁
-  obtain ⟨rank₂,source₂,_,_,_,_,_,loc₂,card₂,strong₂,_⟩ := image₂
-  obtain ⟨_,height₂,_⟩ := td_round_native_l (ZF.modelsKP nativeP) ε round
+  obtain_dep ⟨rank₂,source₂,_,_,_,_,_,loc₂,card₂,strong₂,_⟩ := image₂
+  obtain_dep ⟨_,height₂,_⟩ := td_round_native_l (ZF.modelsKP nativeP) ε round
   have quality₂ := it_owner_l I mp (ZF.modelsKP nativeP) (ε.bound 19) (ε.bound 24) L₂ F₂
     (ε.bound 21) X₂ K₂ R₂ numsP rank₂ height₂ source₂ loc₂ card₂ strong₂
   have owned₂ := ext₂.owned_apply_l I owned₁ tree₂.move_function.2 move₂ payload₂
@@ -174,7 +173,7 @@ theorem td_raw_continue_l
     exact ext₂.raw_critical_apply_l I (ZF.modelsKP hZF)
       (fun i c hi => (tree₁.diagram.model_domain i).mpr ⟨c,hi⟩) kept tree₂.move_function move₂ payload₂
       (ext₂.2.2.1 m cP node₁) mp ((ext₂.2.2.2.1 o m qP ext₁.1.predecessor_mem).mpr root₁) sliceP lower'
-  refine ⟨s,selected,parent,parentRoot,(ρ.bound 1).val,(ε.bound 24).val,
+  refine_pack ⟨s,selected,parent,parentRoot,(ρ.bound 1).val,(ε.bound 24).val,
     θ₁,T₁,Q₁,G₁,E₁,cP,P,S,jP,qP,pP,θ₂,T₂,Q₂,G₂,Eout,cH,H,RH,J,qH,pH,
     tree₁,ext₁,node₁,edge₁,move₁,root₁,tree₂,owned₂,ext₂,node₂,edge₂,move₂,root₂,critical,rawCritical,
     mh,target,embed,rootH,roots,CH,γH,VH₀,tH₀,lH,zh,a',Da',r,
@@ -184,9 +183,9 @@ theorem td_raw_continue_l
   -- 所有树边及新行先于输入固定；原策略随后产生实数步和下一请求。
   intro x hx
   dsimp only
-  obtain ⟨b',y,t',ψ,xb,hy,even,odd,digit,aux,value,head,_,valid,increase,bound,history,
+  obtain_dep ⟨b',y,t',ψ,xb,hy,even,odd,digit,aux,value,head,_,valid,increase,bound,history,
     archive',rank,count,code,index'⟩ := next x hx
-  exact ⟨b',y,h,t',ψ,xb,hy,⟨b,ending⟩,even,odd,digit,aux,value,head,valid,index',
+  exact_pack ⟨b',y,h,t',ψ,xb,hy,⟨b,ending⟩,even,odd,digit,aux,value,head,valid,index',
     (congrArg Subtype.val (head 6)).symm ▸ (roots.2 _ _).mpr ⟨_,lettersRoot,images 6⟩,
     (congrArg Subtype.val (head 7)).symm ▸ (roots.2 _ _).mpr ⟨_,treeRoot,images 7⟩,
     increase,bound,history,archive',rank,count,code⟩

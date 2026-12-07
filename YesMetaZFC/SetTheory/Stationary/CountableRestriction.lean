@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω η V W Q P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal η)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) η V)
@@ -26,8 +26,8 @@ include hω limit rank small large sub order generic
 /-- 共同加强由低支撑的真实平稳交迹产生，而非假设低塔继承有向性。 -/
 theorem ct_restriction_common_l {a b : M.Domain} (ha : M.mem a Q) (hb : M.mem b Q)
     (ga : G a) (gb : G b) : ∃ c, M.mem c Q ∧ G c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
-  obtain ⟨d,gd,da,db⟩ := ft_generic_common_l order generic ga gb
-  obtain ⟨c,hc,dc,ca,cb⟩ := ct_common_refine_l I hZF hω limit rank ((small a).mp ha) ((small b).mp hb)
+  obtain_dep ⟨d,gd,da,db⟩ := ft_generic_common_l order generic ga gb
+  obtain_dep ⟨c,hc,dc,ca,cb⟩ := ct_common_refine_l I hZF hω limit rank ((small a).mp ha) ((small b).mp hb)
     ((large d).mp (generic.proper d gd).1) da db
   have hcQ := (small c).mpr hc
   have hcP := small.full_subset_l I large sub c hcQ
@@ -40,8 +40,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m V)
@@ -66,30 +66,30 @@ theorem fe_countable_trace_l {η W : M.Domain} (hη : M.mem η m) (limit : M.IsL
       E.MemberSubset H (e Q) ∧
       (∀ a b, E.mem a H → E.mem b (e Q) → Entry_d E a b (e S) → E.mem b H) ∧
       (∀ a b, E.mem a H → E.mem b H → ∃ c, E.mem c H ∧ Entry_d E c a (e S) ∧ Entry_d E c b (e S)) := by
-  obtain ⟨Q,S,small,read,valid,_⟩ := ct_rank_exists_l hZFC hω limit rankW
+  obtain_dep ⟨Q,S,small,read,valid,_⟩ := ct_rank_exists_l hZFC hω limit rankW
   have hW := ZF.v_mem_l I Z rankW rank hη
   have hQ := v_subset_mem_l I rank hW (fun a ha => ((small a).mp ha).1.1)
   have WV := ZF.v_mono_l I Z rankW rank (measurable.1.1.transitive η hη)
-  obtain ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ
+  obtain_dep ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ
   have entries := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
   have fj := measurable_fully_jonsson_l hZFC hω measurable
-  refine ⟨Q,S,small,read,valid,
+  refine_pack ⟨Q,S,small,read,valid,
     fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hQ,
     H,hH,trace,?_,?_,?_⟩
   · intro y hy
-    obtain ⟨a,ha,_,rfl⟩ := (trace y).mp hy
+    obtain_dep ⟨a,ha,_,rfl⟩ := (trace y).mp hy
     exact (image_member_l e inj full).mpr ha
   · intro x y hx hy xy
-    obtain ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
+    obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
     obtain ⟨b,hb,rfl⟩ := (full Q y).mp hy
     have ab := ((read a b).mp ((entries a b S).mpr xy)).2.2
     have aP := small.full_subset_l I carrier WV a ha
     have bP := small.full_subset_l I carrier WV b hb
     exact (trace (e b)).mpr ⟨b,hb,generic.upward a b ga bP ((order a b).mpr ⟨aP,bP,ab⟩),rfl⟩
   · intro x y hx hy
-    obtain ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
-    obtain ⟨b,hb,gb,rfl⟩ := (trace y).mp hy
-    obtain ⟨c,hc,gc,ca,cb⟩ := ct_restriction_common_l Z hω limit rankW small carrier WV order generic ha hb ga gb
+    obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
+    obtain_dep ⟨b,hb,gb,rfl⟩ := (trace y).mp hy
+    obtain_dep ⟨c,hc,gc,ca,cb⟩ := ct_restriction_common_l Z hω limit rankW small carrier WV order generic ha hb ga gb
     exact ⟨e c,(trace (e c)).mpr ⟨c,hc,gc,rfl⟩,
       (entries c a S).mp ((read c a).mpr ⟨hc,ha,ca⟩),(entries c b S).mp ((read c b).mpr ⟨hc,hb,cb⟩)⟩
 

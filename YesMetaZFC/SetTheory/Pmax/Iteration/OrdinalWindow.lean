@@ -29,7 +29,7 @@ theorem il_rank_window_delta_l {n} (x A β F : Term n) : (il_rank_window_m x A �
   exact .imp (.mem ..) (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.mem ..)))
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在常用的遗传片段内构造真正的局部秩。其图落在传递闭包与一个小序数的乘积中。 -/
 theorem il_h_local_rank_l {ω θ X c R : M.Domain}
@@ -39,18 +39,18 @@ theorem il_h_local_rank_l {ω θ X c R : M.Domain}
     Il_local_rank_d (M := smdl_structure_l I (R := R) src.1.2.1) := by
   let K := smdl_structure_l I (R := R) src.1.2.1
   have tr := ZF.h_transitive_l I Z hs
-  obtain ⟨V,hV⟩ := ZF.v_exists_l I Z card.1
+  obtain_dep ⟨V,hV⟩ := ZF.v_exists_l I Z card.1
   intro (x : K.Domain)
-  obtain ⟨A,μ,tc,μθ,size⟩ := (hs x.val).mp x.property
+  obtain_dep ⟨A,μ,tc,μθ,size⟩ := (hs x.val).mp x.property
   have ax := (hs A).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) μθ size)
   have aV := ZF.rk_transitive_mem_l I Z tc.1 card μθ size hV
   obtain ⟨β,hβ⟩ := ZF.rk_exists_l I Z A
   have oβ := hβ.ordinal I
   have βx := ZF.h_ordinal_l I Z lim hs ((ZF.rk_mem_l I Z hβ hV).mp aV)
-  obtain ⟨ξ,F,oξ,fn,onto,read⟩ := ZF.rk_image_l I Z tc.1
+  obtain_dep ⟨ξ,F,oξ,fn,onto,read⟩ := ZF.rk_image_l I Z tc.1
   have fn' : Fn0_d A β F := (fn0_of_function_l (ZF.modelsKP Z) fn).retarget_l
     (fun a b ab => ZF.rk_member_l I Z ((read a b).mp ab).2 hβ ((read a b).mp ab).1)
-  obtain ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I A β
+  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I A β
   have px := ZF.h_product_limit_l Z hw lim wθ hs ax βx prod
   have fx := ZF.h_subsets_l I Z lim hs px F (fun p hp => (prod p).mpr (fn'.1 p hp))
   let a : K.Domain := ⟨A,ax⟩
@@ -75,8 +75,8 @@ theorem il_local_rank_iff_l {ω c X R a Y S j : M.Domain} (hw : M.IsOmega ω)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP) :
     Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1) ↔
       Il_local_rank_d (M := smdl_structure_l I (R := S) dst.2.1) := by
-  obtain ⟨x,hx⟩ := src.2.1
-  obtain ⟨y,hy,xy⟩ := map.1.1.2.2 x hx
+  obtain_dep ⟨x,hx⟩ := src.2.1
+  obtain_dep ⟨y,hy,xy⟩ := map.1.1.2.2 x hx
   let ρ : Env (smdl_structure_l I (R := R) src.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩
   let σ : Env (smdl_structure_l I (R := S) dst.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨y,hy⟩⟩
   have moved := smap_source_l I Z hw src dst map il_local_rank_m il_local_rank_m_freeClosed ρ σ

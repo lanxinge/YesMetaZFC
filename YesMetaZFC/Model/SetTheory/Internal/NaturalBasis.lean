@@ -15,7 +15,7 @@ include ht hE
 
 theorem rt_nat_into_l (w z c s : (rt_model_l Q hn).Domain)
     (h : Mc_nat_d w.val z.val c.val s.val) : Mc_nat_d w z c s := by
-  refine ⟨rt_omega_l ht hn hE w h.omega,fun x => h.empty x.val,
+  refine_pack ⟨rt_omega_l ht hn hE w h.omega,fun x => h.empty x.val,
     (rt_fn_l ht hn hE w w c).mpr h.constant,?_,(rt_fn_l ht hn hE w w s).mpr h.successor,?_⟩
   · intro n y
     exact (rt_entry_l ht hn hE n y c).trans ((h.constant_entry n.val y.val).trans
@@ -28,7 +28,7 @@ theorem rt_nat_out_l (w z c s : (rt_model_l Q hn).Domain) (hw : M.IsOmega w.val)
     (h : Mc_nat_d w z c s) : Mc_nat_d w.val z.val c.val s.val := by
   have fc := (rt_fn_l ht hn hE w w c).mp h.constant
   have fs := (rt_fn_l ht hn hE w w s).mp h.successor
-  refine ⟨hw,fun x hx => h.empty ⟨x,ht z.val z.property x hx⟩ hx,fc,?_,fs,?_⟩
+  refine_pack ⟨hw,fun x hx => h.empty ⟨x,ht z.val z.property x hx⟩ hx,fc,?_,fs,?_⟩
   · intro n y
     constructor
     · intro ny
@@ -50,7 +50,7 @@ theorem rt_nat_out_l (w z c s : (rt_model_l Q hn).Domain) (hw : M.IsOmega w.val)
       exact ⟨nb,(rt_successor_l ht hn hE b a).mp
         ((h.successor_entry a b).mp ((rt_entry_l ht hn hE a b s).mpr ny)).2⟩
     · rintro ⟨nb,succ⟩
-      obtain ⟨v,hv,vb⟩ := hw.1.2 n nb
+      obtain_dep ⟨v,hv,vb⟩ := hw.1.2 n nb
       have yb : M.mem y w.val := Structure.SuccessorOf.eq hE hv succ ▸ vb
       let a : (rt_model_l Q hn).Domain := ⟨n,ht w.val w.property n nb⟩
       let b : (rt_model_l Q hn).Domain := ⟨y,ht w.val w.property y yb⟩

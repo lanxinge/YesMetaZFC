@@ -11,8 +11,8 @@ universe u
 variable {M : Structure.{u}}
 section
 variable (Z : M.Models ZF)
-local notation "K₀" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K₀
+local_alias "K₀" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K₀
 
 private theorem co_condition_ordinal_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
     (x : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain) :
@@ -30,7 +30,7 @@ theorem co_hc_root_count_l {ω Ω z p d D R : M.Domain}
     (count : Kh_counted_in_d D ω p) : ∃ f, M.mem f D ∧ M.IsSetInjectionFromTo I f P.D ω := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   have mem x y := smem_member_l I src.1 src.2 x y
-  obtain ⟨C,cQ,f,fQ,cover,pr,gf⟩ := count
+  obtain_dep ⟨C,cQ,f,fQ,cover,pr,gf⟩ := count
   have xC := Rt_tuple_d.members_l P.code cover pr 0
   have xQ := tr C cQ P.D xC
   have ff := fn0_function_l K₀ gf.1
@@ -39,7 +39,7 @@ theorem co_hc_root_count_l {ω Ω z p d D R : M.Domain}
   let X : L.Domain := ⟨P.D,xQ⟩
   let A : L.Domain := ⟨C,cQ⟩
   have sub : L.MemberSubset X A := fun x xx => (mem x A).mpr (cover P.D xC x.val ((mem x X).mp xx))
-  obtain ⟨e,ei⟩ := co_injection_restrict_l K sub ((co_injection_inside_l Z src tr K cQ wD fQ).mpr fi)
+  obtain_dep ⟨e,ei⟩ := co_injection_restrict_l K sub ((co_injection_inside_l Z src tr K cQ wD fQ).mpr fi)
   exact ⟨e.val,e.property,(co_injection_inside_l Z src tr K xQ wD e.property).mp ei⟩
 
 /-- 严格加强抬高条件的第一不可数序数。遗传可数证书在上方实际模型内把旧高度计数。 -/
@@ -56,7 +56,7 @@ theorem co_strength_height_strict_l {ω Ω z p q : M.Domain}
   let k : L.Domain := ⟨P.k.val,Q.transitive P.D xQ _ P.k.property⟩
   have mem a b := smem_member_l I Q.src.1 Q.src.2 a b
   have ord := (co_condition_ordinal_l Z Q k).mpr ((co_condition_ordinal_l Z P P.k).mp P.height.1)
-  obtain ⟨f,fQ,fi⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ pq.1
+  obtain_dep ⟨f,fQ,fi⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ pq.1
   have sub : L.MemberSubset k x := fun a ha => (mem a x).mpr (P.transitive P.k.val P.k.property a.val ((mem a k).mp ha))
   have size : L.CardinalLessOrEqual (kp_pair_l K) k w := co_injection_restrict_l K sub
     ((co_injection_inside_l Z Q.src Q.transitive K xQ wQ fQ).mpr fi)
@@ -71,19 +71,19 @@ private theorem co_strength_omega_square_l {ω Ω z q : M.Domain}
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := smem_full_l I Q.src Q.transitive
   let K := Q.kpD
-  obtain ⟨_,U,C,_,grid,fn,_,code,_⟩ := co_ad_base_exists_l Z wf K e ei ef hw Q.omega Q.omega_eq
+  obtain_dep ⟨_,U,C,_,grid,fn,_,code,_⟩ := co_ad_base_exists_l Z wf K e ei ef hw Q.omega Q.omega_eq
   have inj : L.IsSetInjectionFromTo (kp_pair_l K) C U Q.w := by
     have g := fn0_function_l K fn
     refine ⟨g,fun p q n pn qn => ?_⟩
-    obtain ⟨a,_,b,_,pab⟩ := grid.1 p (g.input_mem_of_pairMember pn)
-    obtain ⟨a',_,b',_,qab⟩ := grid.1 q (g.input_mem_of_pairMember qn)
+    obtain_dep ⟨a,_,b,_,pab⟩ := grid.1 p (g.input_mem_of_pairMember pn)
+    obtain_dep ⟨a',_,b',_,qab⟩ := grid.1 q (g.input_mem_of_pairMember qn)
     have read {v x y : L.Domain} (tag : KPair_d L v x y) (vn : Rd_entry_d v n C) :=
       co_ad_pair_code_l Z (image_kpair_l e ef tag) (co_ad_pair_up_l e ei ef
         ((co_ad_pair_sat_l K Q.w v n).mpr (by
-          obtain ⟨W,h⟩ := code v (g.input_mem_of_pairMember vn) n (g.output_mem_of_pairMember vn) vn
-          obtain ⟨t,_,D,_,a,_,F,_,tw,sq,vD,vn'⟩ := h
-          exact ⟨t,D,a,F,tw,sq,vD,vn'⟩)))
-    obtain ⟨aa,bb⟩ := oc_pair_injective_l I Z (read pab pn) (read qab qn)
+          obtain_dep ⟨W,h⟩ := code v (g.input_mem_of_pairMember vn) n (g.output_mem_of_pairMember vn) vn
+          obtain_dep ⟨t,_,D,_,a,_,F,_,tw,sq,vD,vn'⟩ := h
+          exact_pack ⟨t,D,a,F,tw,sq,vD,vn'⟩)))
+    obtain_dep ⟨aa,bb⟩ := oc_pair_injective_l I Z (read pab pn) (read qab qn)
     exact kpair_unique_l L K.1 pab ((ei aa).symm ▸ (ei bb).symm ▸ qab)
   let ρ : Env L 2 := ⟨Fin.cases Q.w (fun _ => U),fun _ => Q.w⟩
   have product := (oc_grid_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
@@ -91,7 +91,7 @@ private theorem co_strength_omega_square_l {ω Ω z q : M.Domain}
       ((oc_grid_sat_l K.1 ρ (.bound 0) (.bound 1)).mpr grid))
   have g := (oc_grid_read_l Z.1 (KP.exists_pair K₀)).mp product
   have j := (co_injection_inside_l Z Q.src Q.transitive K U.property Q.w.property C.property).mp inj
-  exact ⟨U.val,C.val,U.property,C.property,
+  exact_pack ⟨U.val,C.val,U.property,C.property,
     Eq.mp (congrArg (fun v => M.IsCartesianProduct I U.val v v) Q.omega_eq) g,
     Eq.mp (congrArg (fun v => M.IsSetInjectionFromTo I C.val U.val v) Q.omega_eq) j⟩
 
@@ -121,26 +121,26 @@ theorem co_strength_end_index_l {ω Ω z p q P₀ α T N G H B l d Y S j : M.Dom
   have oΘ := (ord Q.k).mp Q.height.1
   have small i (ih : M.mem i Q.k.val) : ∃ g, M.mem g Q.D ∧ M.IsSetInjectionFromTo I g i ω := by
     let v : L.Domain := ⟨i,Q.transitive Q.k.val Q.k.property i ih⟩
-    obtain ⟨g,gi⟩ := (Q.height.2 v ((ord v).mpr (oΘ.mem ih))).mp ((mem v Q.k).mpr ih)
+    obtain_dep ⟨g,gi⟩ := (Q.height.2 v ((ord v).mpr (oΘ.mem ih))).mp ((mem v Q.k).mpr ih)
     have gi' : L.IsSetInjectionFromTo (kp_pair_l K) g v w := ww ▸ gi
     exact ⟨g.val,g.property,(co_injection_inside_l Z Q.src Q.transitive K v.property wQ g.property).mp gi'⟩
-  obtain ⟨e,eQ,ei⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ counted
-  obtain ⟨U,D,uQ,dQ,prod,num⟩ := co_strength_omega_square_l Z wf hw Q
-  obtain ⟨_,native⟩ := Q.row_l Z wf hw
+  obtain_dep ⟨e,eQ,ei⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ counted
+  obtain_dep ⟨U,D,uQ,dQ,prod,num⟩ := co_strength_omega_square_l Z wf hw Q
+  obtain_dep ⟨_,native⟩ := Q.row_l Z wf hw
   have alg := native.theory.algebra_l I K₀ Q.transitive Q.src
   have all := co_history_rows_counted_l Z wf hw zero Q.src Q.transitive K alg wQ uQ dQ prod num aQ nQ gQ bQ
     diag cert zc P.src.1 eQ ei oΘ small
-  obtain ⟨F,inc,read,_⟩ := co_history_regular_l Z hw diag lin zero zc row rows steps limits
+  obtain_dep ⟨F,inc,read,_⟩ := co_history_regular_l Z hw diag lin zero zc row rows steps limits
   have eq : l = Q.k.val := by
     rcases (diag.order.ordinal.mem last.predecessor_mem).trichotomy Z.1 oΘ (KP.difference_exists_d K₀)
         (KP.intersection_exists_d K₀ l Q.k.val) with h | lt | gt
     · exact Z.1.eq_of_same_members _ _ h
-    · obtain ⟨s,sQ,si⟩ := all l d Y S last.predecessor_mem lt ld dst.1
+    · obtain_dep ⟨s,sQ,si⟩ := all l d Y S last.predecessor_mem lt ld dst.1
       have yQ := (diag.elementary z l j P.c P.D P.R d Y S zj zc ld P.src.1 dst.1).1.1.output_mem_of_pairMember height
       -- 末行载体由完备档案的同一个共同界读出。
-      obtain ⟨⟨_,nB,_,_,_,_⟩,m,_,_,_,_⟩ := cert
-      obtain ⟨Y',yB,S',_,hs,_⟩ := m l last.predecessor_mem d (nB.bound_l ld).2 ld
-      obtain ⟨trY,sy⟩ := (co_member0_iff_l K₀).mp hs
+      obtain_dep ⟨⟨_,nB,_,_,_,_⟩,m,_,_,_,_⟩ := cert
+      obtain_dep ⟨Y',yB,S',_,hs,_⟩ := m l last.predecessor_mem d (nB.bound_l ld).2 ld
+      obtain_dep ⟨trY,sy⟩ := (co_member0_iff_l K₀).mp hs
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I sy.1 dst.1
       have sub := trY Q.k.val yQ
       have hY : M.mem Y' Q.D := Q.transitive B bQ Y' yB
@@ -157,8 +157,8 @@ theorem co_strength_end_index_l {ω Ω z p q P₀ α T N G H B l d Y S j : M.Dom
 end
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 每次实际加强都有一个在上方条件中完整可读的 κ 长迭代，κ 为上方条件的第一不可数序数。 -/
 theorem co_strength_full_length_l {ω Ω z p q : M.Domain}
@@ -174,13 +174,13 @@ theorem co_strength_full_length_l {ω Ω z p q : M.Domain}
       Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H ∧
       (∀ i c X R f, Rd_entry_d i c N → M.TransitiveSet X → Smem_d I c X R →
         It_map_d G i Q.k.val f → M.mem X Q.D ∧ M.mem f Q.D) := by
-  obtain ⟨_,row⟩ := P.row_l Z wf hw
-  obtain ⟨α,T,N,G,H,l,d,Y,S,j,J',_,_,B,last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace,aQ,_,_,rows,own,_,
+  obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
+  obtain_dep ⟨α,T,N,G,H,l,d,Y,S,j,J',_,_,B,last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace,aQ,_,_,rows,own,_,
     tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,cert⟩ := co_strength_normalized_inside_l CM hw zero P Q row pq
   have h := co_strength_last_height_l Z hw P Q diag zc ld tr sm zj jJ trace
   obtain ⟨rfl,count,_⟩ := co_strength_end_index_l Z wf hw zero P Q row pq.1 diag last lin zc rows steps limits ld sm zj h aQ nQ gQ bQ cert
   have hist : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H :=
     ⟨diag,lin,zc,rows,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
-  exact ⟨α,T,N,G,H,B,d,Y,S,j,J',last,diag,zc,ld,tr,sm,zj,h,ab,jJ,trace,aQ,tQ,nQ,gQ,hQ,bQ,yQ,jQ,cert,count,hist,own⟩
+  exact_pack ⟨α,T,N,G,H,B,d,Y,S,j,J',last,diag,zc,ld,tr,sm,zj,h,ab,jJ,trace,aQ,tQ,nQ,gQ,hQ,bQ,yQ,jQ,cert,count,hist,own⟩
 
 end YesMetaZFC.SetTheory.Pmax

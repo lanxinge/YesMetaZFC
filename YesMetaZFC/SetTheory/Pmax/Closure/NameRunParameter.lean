@@ -34,15 +34,15 @@ theorem Co_prepared_q_d.name_run_parameter_l {ω Ω A z X p₀ u x E : M.Domain}
   have sat x : φ.denote ρ x ↔ Cl_name_param_member_d Q.k C x :=
     readₛ cl_name_param_member_sat_l k.1 ..
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l Q.circle.core
-  obtain ⟨b,bread⟩ := sep φ ρ Q.k
-  obtain ⟨q,tag⟩ := Q.code
+  obtain_dep ⟨b,bread⟩ := sep φ ρ Q.k
+  obtain_dep ⟨q,tag⟩ := Q.code
   let Pq := Q.condition_l CM (p := q) tag
   have read x : W.mem x b ↔ W.mem x Q.k ∧ Cl_name_param_member_d Q.k C x :=
     (bread x).trans (and_congr_right fun _ => sat x)
   refine ⟨b,fun x => ⟨?_,?_⟩⟩
   · intro xb
     obtain ⟨x,xb',rfl⟩ := (full b x).mp xb
-    obtain ⟨i,_,p,D,J,a,ip,code,xa⟩ := ((read x).mp xb').2
+    obtain_dep ⟨i,_,p,D,J,a,ip,code,xa⟩ := ((read x).mp xb').2
     have ip' := (rd i p C).mp ip
     obtain ⟨R⟩ := view.roots i.val p.val ip'
     have tag := (cl_tuple_image_l K.1 k.1 e ei full).mp code
@@ -50,7 +50,7 @@ theorem Co_prepared_q_d.name_run_parameter_l {ω Ω A z X p₀ u x E : M.Domain}
     have xa' : M.mem x.val a.val := mem.mpr xa
     exact ⟨i.val,p.val,ip',R,eq ▸ xa'⟩
   · rintro ⟨i,p,ip,R,xa⟩
-    obtain ⟨i,p,ip',rfl,rfl⟩ := pull ip
+    obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
     have ds := Rt_tuple_d.members_l R.code Q.transitive p.property
     let D : W.Domain := ⟨R.D,ds 0⟩
     let J : W.Domain := ⟨R.J.val,ds 1⟩

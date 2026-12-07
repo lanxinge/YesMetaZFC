@@ -6,11 +6,11 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theorem mh_tc_mem_l {θ K x T : M.Domain} (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
     (xK : M.mem x K) (tc : Tc_d x T) : M.mem T K := by
-  obtain ⟨U,μ,tu,μθ,uμ⟩ := (hK x).mp xK
+  obtain_dep ⟨U,μ,tu,μθ,uμ⟩ := (hK x).mp xK
   exact (tc_unique_l Z.1 tu tc) ▸ (hK U).mpr (ZF.hmem_of_subset_l I Z lim tu.1 (fun _ h => h) μθ uμ)
 
 /-- 最小传递容器可以在源遗传片段中检验，原来的 TC 本身就是内部比较对象。 -/
@@ -34,7 +34,7 @@ private theorem mh_tc_absolute_l {θ K : M.Domain} (lim : M.IsLimitOrdinal θ) (
     Formula.satisfies_imp_iff, ts, ss, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨trT,xT,min⟩
-    obtain ⟨U,tu⟩ := ZF.tc_exists_l I Z (x.eval ρ).val
+    obtain_dep ⟨U,tu⟩ := ZF.tc_exists_l I Z (x.eval ρ).val
     have uK := mh_tc_mem_l Z lim hK (x.eval ρ).property tu
     let v : L.Domain := ⟨U,uK⟩
     have sub := min v tu.1 tu.2.1
@@ -56,15 +56,15 @@ theorem mh_hmem_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨T,μ,tc,μχ,g,gi⟩
-    exact ⟨T.val,μ.val,tc,μχ,g.val,gi⟩
+    exact_pack ⟨T.val,μ.val,tc,μχ,g.val,gi⟩
   · rintro ⟨T,μ,tc,μχ,g,gi⟩
     have tK := mh_tc_mem_l Z lim hK (x.eval ρ).property tc
     have μK := tr (χ.eval ρ).val (χ.eval ρ).property μ μχ
-    obtain ⟨P,pr⟩ := ZF.exists_cartesianProduct Z I T μ
+    obtain_dep ⟨P,pr⟩ := ZF.exists_cartesianProduct Z I T μ
     have pK := ZF.h_product_limit_l Z hw lim wθ hK tK μK pr
     have f := fn0_of_function_l kp gi.1
     have gK := ZF.h_subsets_l I Z lim hK pK g (fun p hp => (pr p).mpr (f.1 p hp))
-    exact ⟨(⟨T,tK⟩ : L.Domain),⟨μ,μK⟩,tc,μχ,⟨g,gK⟩,gi⟩
+    exact_pack ⟨(⟨T,tK⟩ : L.Domain),⟨μ,μK⟩,tc,μχ,⟨g,gK⟩,gi⟩
 
 /-- 对外层指标以下的 χ，原生 Hχ 的反向读取覆盖背景中的全部遗传小对象。
     这些对象的同一传递闭包和注入图已见证它们属于整个外层遗传片段。 -/
@@ -83,7 +83,7 @@ theorem mh_h_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
       let y : (rt_model_l K nK).Domain := ⟨x,tr (A.eval ρ).val (A.eval ρ).property x xA⟩
       exact (h y).mp xA
     · intro small
-      obtain ⟨T,μ,tc,μχ,count⟩ := small
+      obtain_dep ⟨T,μ,tc,μχ,count⟩ := small
       have xK := (hK x).mpr ⟨T,μ,tc,lim.1.transitive (χ.eval ρ).val χθ μ μχ,count⟩
       exact (h ⟨x,xK⟩).mpr ⟨T,μ,tc,μχ,count⟩
   · intro h x
@@ -102,7 +102,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
   let ρ : Env L 1 := ⟨fun _ => χ,fun _ => χ⟩
   have graph {A B f : M.Domain} (aK : M.mem A K) (bK : M.mem B K)
       (fn : M.IsSetFunctionFromTo I f A B) : M.mem f K := by
-    obtain ⟨P,p⟩ := KP.kprod_exists_l kp A B
+    obtain_dep ⟨P,p⟩ := KP.kprod_exists_l kp A B
     exact ZF.h_subsets_l I Z lim hK (ZF.h_product_limit_l Z hw lim wθ hK aK bK p) f
       (fun x hx => (p x).mpr ((fn0_of_function_l kp fn).1 x hx))
   have card : Formula.satisfies ρ (Formula.isCardinal kpair_convention_l .newest) ↔
@@ -115,7 +115,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
       Definitional.Term.eval_weaken]
     rintro ⟨o,no⟩
     refine ⟨(rt_ordinal_iff_l tr nK kp χ).mp o,fun a aχ h => ?_⟩
-    obtain ⟨f,bj⟩ := h
+    obtain_dep ⟨f,bj⟩ := h
     have aK := tr χ.val χ.property a aχ
     exact no ⟨a,aK⟩ aχ ⟨⟨f,graph aK χ.property bj.1.1⟩,bj⟩
   have cofinal {d} (e : Env L d) (a b : Term d) :
@@ -125,7 +125,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
       rt_cofinal_formula_l kp tr nK,Definitional.Term.eval_newest,Definitional.Term.eval_weaken]
     refine ⟨fun ⟨f,cf,_⟩ => ⟨f.val,cf⟩,?_⟩
     rintro ⟨f,cf⟩
-    obtain ⟨R,r, _⟩ := cf.2.2.1.2.2
+    obtain_dep ⟨R,r, _⟩ := cf.2.2.1.2.2
     have rK := ZF.h_subsets_l I Z lim hK (b.eval e).property R (cf.range_isCofinalSubset kp.1 r).2.1
     exact ⟨⟨f,graph (a.eval e).property (b.eval e).property cf.isSetFunctionFromTo⟩,cf,R,rK,r⟩
   change Formula.satisfies ρ _ ↔ _
@@ -137,7 +137,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
   · rintro ⟨h₁,h₂,h₃⟩
     have o := (card.mp h₁).1
     exact ⟨card.mp h₁,h₂,fun a ha => by
-      obtain ⟨f,cf⟩ := ha
+      obtain_dep ⟨f,cf⟩ := ha
       have oa := cf.2.1.1.1.1
       rcases o.trichotomy kp.1 oa (KP.difference_exists_d kp) (KP.intersection_exists_d kp χ.val a) with e | lt | gt
       · exact .inl (kp.1.eq_of_same_members _ _ e)
@@ -149,7 +149,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
     exact ⟨card.mpr h₁,h₂,fun a ha => (h₃ a.val ha).elim (fun h => .inl (Subtype.ext h)) Or.inr⟩
 
 /-- 大模型的原生遗传片段公式，使用该模型自己的传递闭包、注入图与成员量词。 -/
-def Mh_hereditary_d {c N R : M.Domain} (src : Smem_d I c N R)
+noncomputable def Mh_hereditary_d {c N R : M.Domain} (src : Smem_d I c N R)
     (χ A : M.Domain) : Prop :=
   ∃ (hχ : M.mem χ N) (hA : M.mem A N),
     Formula.satisfies (⟨Fin.cases ⟨χ,hχ⟩ (fun _ => ⟨A,hA⟩),fun _ => ⟨χ,hχ⟩⟩ :
@@ -160,7 +160,7 @@ theorem mh_hereditary_image_l {ω N c R K d S j χ A χ' A' : M.Domain}
     (hw : M.IsOmega ω) (src : Smem_d I c N R) (dst : Smem_d I d K S)
     (map : Smap_d I ω c d N K j) (χj : Rd_entry_d χ χ' j) (Aj : Rd_entry_d A A' j)
     (h : Mh_hereditary_d Z src χ A) : Mh_hereditary_d Z dst χ' A' := by
-  obtain ⟨hχ,hA,root⟩ := h
+  obtain_dep ⟨hχ,hA,root⟩ := h
   refine ⟨map.1.1.output_mem_of_pairMember χj,map.1.1.output_mem_of_pairMember Aj,?_⟩
   exact (smap_source_l I Z hw src.1 dst.1 map (h_m (.bound 0) (.bound 1))
     (h_m_freeClosed _ _ rfl rfl) ⟨Fin.cases ⟨χ,hχ⟩ (fun _ => ⟨A,hA⟩),fun _ => ⟨χ,hχ⟩⟩ _
@@ -170,8 +170,8 @@ theorem mh_hereditary_image_l {ω N c R K d S j χ A χ' A' : M.Domain}
 theorem mh_hereditary_unique_l {N c R χ A B : M.Domain} (model : Smem_d I c N R)
     (kp : (smdl_structure_l I (R := R) model.1.2.1).Models KP)
     (a : Mh_hereditary_d Z model χ A) (b : Mh_hereditary_d Z model χ B) : A = B := by
-  obtain ⟨hχ,hA,ha⟩ := a
-  obtain ⟨_,hB,hb⟩ := b
+  obtain_dep ⟨hχ,hA,ha⟩ := a
+  obtain_dep ⟨_,hB,hb⟩ := b
   let L := smdl_structure_l I (R := R) model.1.2.1
   let read (x : L.Domain) := h_sat_l (kp_pair_l kp) kp.1
     (⟨Fin.cases ⟨χ,hχ⟩ (fun _ => x),fun _ => ⟨χ,hχ⟩⟩ : Env L 2) (.bound 0) (.bound 1)
@@ -208,8 +208,8 @@ theorem mh_hereditary_subsets_l {ω χ K c R N d S j C A : M.Domain}
     (map : Smap_d I ω d c N K j) (cj : Rd_entry_d A C j) :
     ∀ Q, M.mem Q A → ∀ X, M.mem X N → M.MemberSubset X Q → M.mem X A := by
   intro Q hQ X hX sub
-  obtain ⟨q,_,qj⟩ := map.1.1.2.2 Q (trN A (map.1.1.input_mem_of_pairMember cj) Q hQ)
-  obtain ⟨x,_,xj⟩ := map.1.1.2.2 X hX
+  obtain_dep ⟨q,_,qj⟩ := map.1.1.2.2 Q (trN A (map.1.1.input_mem_of_pairMember cj) Q hQ)
+  obtain_dep ⟨x,_,xj⟩ := map.1.1.2.2 X hX
   have qc := (map.member_l I Z hw src dst qj cj).mp hQ
   have xq := (map.subset_l Z hw trN trK src dst xj qj).mp sub
   exact (map.member_l I Z hw src dst xj cj).mpr (ZF.h_subsets_l I Z lim hC qc x xq)

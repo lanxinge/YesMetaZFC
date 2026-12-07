@@ -18,7 +18,7 @@ open scoped Symbols
 /-! ## 上下文嵌入 -/
 
 /-! 将一组外部参数整体放入若干新 free 槽之后。 -/
-def prefix_free_renaming {free pre : SetContext} :
+noncomputable def prefix_free_renaming {free pre : SetContext} :
     VariableRenaming free (pre ++ free) :=
   match pre with
   | [] => VariableRenaming.id
@@ -27,7 +27,7 @@ def prefix_free_renaming {free pre : SetContext} :
         (VariableRenaming.weaken introduced)
         (prefix_free_renaming (pre := rest) (free := free))
 
-def prefix_free_substitution {free pre : SetContext} :
+noncomputable def prefix_free_substitution {free pre : SetContext} :
     VariableSubstitution signature free [] (pre ++ free) :=
   fun entry => .fvar (prefix_free_renaming (pre := pre) entry)
 
@@ -44,7 +44,7 @@ structure ReplacementPredicate where
   body : SetOpenFormula (SetSort.set :: SetSort.set :: parameterContext)
 
 /-! 在指定目标上下文中实例化替换关系的输入与输出。 -/
-def replacement_body_at {pre : SetContext}
+noncomputable def replacement_body_at {pre : SetContext}
     (predicate : ReplacementPredicate)
     (input output : SetTerm [] (pre ++ predicate.parameterContext)) :
     SetOpenFormula (pre ++ predicate.parameterContext) :=
@@ -55,7 +55,7 @@ def replacement_body_at {pre : SetContext}
           (free := predicate.parameterContext) (pre := pre))))
 
 /-! 替换公理模式的函数性条件。 -/
-def replacement_functionality_core (predicate : ReplacementPredicate) :
+noncomputable def replacement_functionality_core (predicate : ReplacementPredicate) :
     SetOpenFormula predicate.parameterContext :=
   let input : SetOpenTerm
       ([SetSort.set, SetSort.set, SetSort.set] ++ predicate.parameterContext) :=
@@ -75,7 +75,7 @@ def replacement_functionality_core (predicate : ReplacementPredicate) :
     |>.forallFreeTop SetSort.set
 
 /-! 替换公理模式的像集存在条件。 -/
-def replacement_collection_core (predicate : ReplacementPredicate) :
+noncomputable def replacement_collection_core (predicate : ReplacementPredicate) :
     SetOpenFormula predicate.parameterContext :=
   let source : SetOpenTerm
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ predicate.parameterContext) :=
@@ -99,19 +99,19 @@ def replacement_collection_core (predicate : ReplacementPredicate) :
     |>.forallFreeTop SetSort.set
 
 /-! 替换公理模式的开放核心与闭实例。 -/
-def replacement_axiom_core (predicate : ReplacementPredicate) :
+noncomputable def replacement_axiom_core (predicate : ReplacementPredicate) :
     SetOpenFormula predicate.parameterContext :=
   replacement_functionality_core predicate ⟶ₘ
     replacement_collection_core predicate
 
-def replacement_axiom (predicate : ReplacementPredicate) : SetSentence :=
+noncomputable def replacement_axiom (predicate : ReplacementPredicate) : SetSentence :=
   Metatheory.Formula.forall_close (replacement_axiom_core predicate)
 
-def replacement_schema : SetTheory :=
+noncomputable def replacement_schema : SetTheory :=
   fun formula => ∃ predicate : ReplacementPredicate,
     formula = replacement_axiom predicate
 
-def replacement_theory : SetTheory :=
+noncomputable def replacement_theory : SetTheory :=
   fun formula => natural_arithmetic_theory formula ∨
     replacement_schema formula
 
@@ -142,7 +142,7 @@ structure RecursiveStep where
   body : SetOpenFormula
     (SetSort.set :: SetSort.set :: SetSort.set :: parameterContext)
 
-def recursive_step_body_at {pre : SetContext}
+noncomputable def recursive_step_body_at {pre : SetContext}
     (step : RecursiveStep)
     (index current next : SetTerm [] (pre ++ step.parameterContext)) :
     SetOpenFormula (pre ++ step.parameterContext) :=
@@ -154,7 +154,7 @@ def recursive_step_body_at {pre : SetContext}
             (free := step.parameterContext) (pre := pre)))))
 
 /-! 后继位置上的递归步条件。 -/
-def transfinite_recursion_step_condition_at {pre : SetContext}
+noncomputable def transfinite_recursion_step_condition_at {pre : SetContext}
     (step : RecursiveStep)
     (sequence : SetOpenTerm (pre ++ step.parameterContext)) :
     SetOpenFormula (pre ++ step.parameterContext) :=
@@ -187,7 +187,7 @@ def transfinite_recursion_step_condition_at {pre : SetContext}
   let nextForall := nextCondition.forallFreeTop SetSort.set
   ((index ∈ₘ ωₘ) ⟶ₘ nextForall).forallFreeTop SetSort.set
 
-def transfinite_recursion_step_condition (step : RecursiveStep)
+noncomputable def transfinite_recursion_step_condition (step : RecursiveStep)
     (sequence : SetOpenTerm step.parameterContext) :
     SetOpenFormula step.parameterContext :=
   transfinite_recursion_step_condition_at (pre := []) step sequence
@@ -196,7 +196,7 @@ def transfinite_recursion_step_condition (step : RecursiveStep)
 以 `ω` 为定义域的递归序列规格。该定义是参数化开放公式，调用方的参数上下文
 由递归步本身携带。
 -/
-def transfinite_recursion_spec_at {pre : SetContext}
+noncomputable def transfinite_recursion_spec_at {pre : SetContext}
     (step : RecursiveStep)
     (seed sequence : SetOpenTerm (pre ++ step.parameterContext)) :
     SetOpenFormula (pre ++ step.parameterContext) :=
@@ -205,18 +205,18 @@ def transfinite_recursion_spec_at {pre : SetContext}
       (((sequence ·ₘ numₘ(0)) ≐ₘ seed) ∧ₘ
         transfinite_recursion_step_condition_at (pre := pre) step sequence))
 
-def transfinite_recursion_spec (step : RecursiveStep)
+noncomputable def transfinite_recursion_spec (step : RecursiveStep)
     (seed sequence : SetOpenTerm step.parameterContext) :
     SetOpenFormula step.parameterContext :=
   transfinite_recursion_spec_at (pre := []) step seed sequence
 
-def transfinite_recursion_definition_instance {pre : SetContext}
+noncomputable def transfinite_recursion_definition_instance {pre : SetContext}
     (step : RecursiveStep)
     (seed candidate : SetOpenTerm (pre ++ step.parameterContext)) :
     SetOpenFormula (pre ++ step.parameterContext) :=
   transfinite_recursion_spec_at (pre := pre) step seed candidate
 
-def transfinite_recursion_definition (step : RecursiveStep)
+noncomputable def transfinite_recursion_definition (step : RecursiveStep)
     (seed : SetOpenTerm step.parameterContext) :
     SetOpenFormula step.parameterContext :=
   let candidate : SetOpenTerm
@@ -227,7 +227,7 @@ def transfinite_recursion_definition (step : RecursiveStep)
         SetSort.set SetSort.set seed) candidate).existsFreeTop SetSort.set
 
 /-! 超限递归层不新增独立公理，只消费替换理论。 -/
-def hypertransfinite_recursion_theory : SetTheory :=
+noncomputable def hypertransfinite_recursion_theory : SetTheory :=
   replacement_theory
 
 end BasicSetTheory

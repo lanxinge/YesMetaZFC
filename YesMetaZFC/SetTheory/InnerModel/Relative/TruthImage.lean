@@ -18,7 +18,7 @@ theorem real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {D B S : M.Domain} (trans : M.TransitiveSet D)
     (reals : ∀ x, M.mem x B → Fn0_d D D x) (ne : ∃ x, M.mem x B) (tc : Tc_d B S) : Tc_d (e B) (e S) := by
-  obtain ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hM D B
+  obtain_dep ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hM D B
   have eq := tc_unique_l hM.1 tc (rf_seed_l trans reals ne un un' seed)
   subst T
   have union {B U} (un : ∀ x, M.mem x U ↔ ∃ y, M.mem y B ∧ M.mem x y) :
@@ -27,7 +27,7 @@ theorem real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
     constructor
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (full U x).mp hx
-      obtain ⟨b,hb,ab⟩ := (un a).mp ha
+      obtain_dep ⟨b,hb,ab⟩ := (un a).mp ha
       exact ⟨e b,(image_member_l e inj full).mpr hb,(image_member_l e inj full).mpr ab⟩
     · rintro ⟨y,hy,xy⟩
       obtain ⟨b,hb,rfl⟩ := (full B y).mp hy
@@ -47,13 +47,13 @@ theorem real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
       · exact Or.inr (Or.inr (Or.inr (Or.inr ((image_member_l e inj full).mpr ha))))
     · rintro (rfl | hx | hx | hx | hx)
       · exact ⟨B,(seed B).mpr (Or.inl rfl),rfl⟩
-      · obtain ⟨a,ha,eq⟩ := (full B x).mp hx
+      · obtain_dep ⟨a,ha,eq⟩ := (full B x).mp hx
         exact ⟨a,(seed a).mpr (Or.inr (Or.inl ha)),eq⟩
-      · obtain ⟨a,ha,eq⟩ := (full U x).mp hx
+      · obtain_dep ⟨a,ha,eq⟩ := (full U x).mp hx
         exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inl ha))),eq⟩
-      · obtain ⟨a,ha,eq⟩ := (full V x).mp hx
+      · obtain_dep ⟨a,ha,eq⟩ := (full V x).mp hx
         exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inr (Or.inl ha)))),eq⟩
-      · obtain ⟨a,ha,eq⟩ := (full D x).mp hx
+      · obtain_dep ⟨a,ha,eq⟩ := (full D x).mp hx
         exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inr (Or.inr ha)))),eq⟩
   · obtain ⟨a,ha,rfl⟩ := (full B x).mp hx
     let ρ : Env M 3 := ⟨fun k => [D,D,a].get k,fun _ => a⟩
@@ -84,8 +84,8 @@ theorem lr_truth_decode_l (hM : M.Models ZF) {ω B : M.Domain}
     ⟨fun h => ⟨⟨y,lr_transitive_l hM a.property h⟩,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   obtain ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hM)) hM B
   have seed : Lr_seed_d hM ω B S := ⟨space,tc⟩
-  obtain ⟨params,Q,sub,sat⟩ := truth
-  refine ⟨fun i => eq ▸ params i,S,tc,Q.val,(lr_iff_l hM seed Q.val).mp Q.property,?_,
+  obtain_dep ⟨params,Q,sub,sat⟩ := truth
+  refine_pack ⟨fun i => eq ▸ params i,S,tc,Q.val,(lr_iff_l hM seed Q.val).mp Q.property,?_,
     (st_image_l (M := L) (N := M) Subtype.val inj full Q φ hc x).mp sat⟩
   intro y hy
   obtain ⟨z,hz,rfl⟩ := (full b y).mp (eq.symm ▸ hy)
@@ -101,7 +101,7 @@ theorem Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
       (dr_m φ .newest (fun i => .bound i.succ)) := by
   let ρ : Env M (n+1) := ⟨Fin.cases B x,fun _ => B⟩
   let η := image_env_l e ρ
-  obtain ⟨params,S,tc,Q,⟨α,W,layer,qW⟩,sub,sat⟩ := truth
+  obtain_dep ⟨params,S,tc,Q,⟨α,W,layer,qW⟩,sub,sat⟩ := truth
   have tc' := real_tc_image_l hM hN e inj full trans reals ne tc
   have la : Formula.satisfies ((η.push (e S)).push (e Q)) (la_m (.bound 1) .newest) := by
     simp only [la_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,ja_value_sat_l,
@@ -116,7 +116,7 @@ theorem Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
   rw [← env]
   simp only [dr_m,Formula.satisfies_conj_iff,st_params_sat_l,Formula.satisfies_exists_iff,
     tc_sat_l,Formula.satisfies_subset_iff,st_sat_l φ hc,Definitional.Term.eval_weaken]
-  refine ⟨fun i => (image_member_l e inj full).mpr (params i),e S,tc',e Q,la,?_,
+  refine_pack ⟨fun i => (image_member_l e inj full).mpr (params i),e S,tc',e Q,la,?_,
     (st_image_l e inj full Q φ hc x).mp sat⟩
   intro y hy
   obtain ⟨z,hz,rfl⟩ := (full B y).mp hy

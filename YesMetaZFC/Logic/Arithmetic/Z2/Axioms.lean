@@ -10,20 +10,20 @@ namespace YesMetaZFC.Logic.Arithmetic.Z2
 open FirstOrder
 set_option autoImplicit false
 
-def number_m (k : Robinson.base_m) : Sentence signature_m :=
+noncomputable def number_m (k : Robinson.base_m) : Sentence signature_m :=
   Metatheory.Formula.forall_close
     (Robinson.template_m (σ := signature_m) sort_m.num zero_m succ_m add_m mul_m k)
 
-def extensionality_m : Sentence signature_m :=
+noncomputable def extensionality_m : Sentence signature_m :=
   .forallE .set (.forallE .set
     (.imp (.forallE .num (.iff (mem_m (.bvar .here) (.bvar (.there (.there .here))))
       (mem_m (.bvar .here) (.bvar (.there .here)))))
       (.equal (.bvar (.there .here)) (.bvar .here))))
 
-def set_induction_m : Sentence signature_m :=
+noncomputable def set_induction_m : Sentence signature_m :=
   (induction_m (mem_m (.fvar .here) (.fvar (.there .here)))).forallFreeTop sort_m.set
 
-def comprehension_m {Δ : SortContext signature_m}
+noncomputable def comprehension_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) : Formula signature_m [] Δ :=
   ((Formula.iff (mem_m (.fvar .here) (.fvar (.there .here))) (insert_m φ)).forallFreeTop
     sort_m.num).existsFreeTop sort_m.set
@@ -36,7 +36,7 @@ inductive axiom_m : Sentence signature_m → Prop where
   | comprehension {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) :
       axiom_m (Metatheory.Formula.forall_close (comprehension_m φ))
 
-def theory_m : Theory signature_m := axiom_m
+noncomputable def theory_m : Theory signature_m := axiom_m
 
 theorem comprehension_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}

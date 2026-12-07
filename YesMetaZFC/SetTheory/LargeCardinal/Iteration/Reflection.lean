@@ -64,7 +64,7 @@ set_predicate Pn_model_native_d / pn_model_m (ω κ K X R) in M using hKP, hKP.1
   ⟪ep_source_sat_l(ω,κ,K,X,R) ∧ Pn_branch_d(ω,X) ∧ Pn_structure_native_d(X) ∧ Pn_closure_native_d(ω,X)⟫
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem pn_model_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
     Formula.satisfies ρ (pn_model_m ω κ K X R) ↔ Pn_model_d hZF (ω.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
@@ -90,8 +90,8 @@ theorem pn_model_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
 
 theorem Pn_model_d.rebase_l {ω κ K X R μ : M.Domain} (h : Pn_model_d hZF ω κ K X R)
     (hμ : M.mem μ X) (above : M.MemberSubset ω μ) (small : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) X R μ) : ∃ K', Pn_model_d hZF ω μ K' X R := by
-  obtain ⟨K', s⟩ := h.source.rebase_l hμ above small
-  exact ⟨K', s, h.branches, h.hierarchy, h.power, h.cover, h.small, h.inaccessible⟩
+  obtain_dep ⟨K', s⟩ := h.source.rebase_l hμ above small
+  exact_pack ⟨K', s, h.branches, h.hierarchy, h.power, h.cover, h.small, h.inaccessible⟩
 
 /-- 初始模型就是给定正规秩层；所有递归字段均有原生构造。 -/
 theorem pn_regular_model_l (hZFC : M.Models ZFC) {ω δ V : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω δ)
@@ -99,9 +99,9 @@ theorem pn_regular_model_l (hZFC : M.Models ZFC) {ω δ V : M.Domain} (hω : M.I
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) :
     ∃ K R, Pn_model_d (ZFC.models_zf_l hZFC) ω ω K V R := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨K, seq⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω ω
-  obtain ⟨R, s⟩ := ep_regular_source_l hZFC hω above regular rank above (fun _ h => h) seq
-  exact ⟨K, R, s, sc_v_branch_l hZF regular.isLimitOrdinal rank s.omega_mem,
+  obtain_dep ⟨K, seq⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω ω
+  obtain_dep ⟨R, s⟩ := ep_regular_source_l hZFC hω above regular rank above (fun _ h => h) seq
+  exact_pack ⟨K, R, s, sc_v_branch_l hZF regular.isLimitOrdinal rank s.omega_mem,
     sc_v_hierarchy_l hZF regular.isLimitOrdinal rank, sc_v_power_l (ZF.modelsKP hZF) regular.isLimitOrdinal rank,
     sc_v_cover_l hZF rank, sh_source_of_v_l hZFC hω regular.isLimitOrdinal above rank,
     sc_v_inaccessible_closure_l hZFC hω regular.isLimitOrdinal rank⟩
@@ -161,7 +161,7 @@ structure Ic_model_d (hZF : M.Models ZF) (ω κ K X R : M.Domain) : Prop where
   core : Rr_truth_d (kp_pair_l (ZF.modelsKP hZF)) X R ic_core0_m (fun _ : Fin 1 => ω)
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Ic_model_native_d / ic_model_m (ω κ K X R) in M
     using (ZF.modelsKP hZF), hZF.1, I satisfies ic_model_read_l :=
@@ -176,13 +176,13 @@ theorem ic_model_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
 /-- 现有隶属源的实际消费者从同一原关系核读取四项结构条件。 -/
 theorem Ic_model_d.read_l {ω κ K X R : M.Domain} (h : Ic_model_d hZF ω κ K X R) :
     Sc_hierarchy_d X ∧ Sc_power_d X ∧ Sc_cover_d X ∧ Sc_inaccessible_closure_d I ω X := by
-  obtain ⟨c, model⟩ := h.source.code
+  obtain_dep ⟨c, model⟩ := h.source.code
   exact (ic_core_mem_l I (ZF.modelsKP hZF) model h.source.transitive h.source.omega_mem (h.source.algebra_l (ZF.modelsKP hZF)).pair).mp h.core
 
 theorem Ic_model_d.rebase_l {ω κ K X R μ : M.Domain} (h : Ic_model_d hZF ω κ K X R)
     (hμ : M.mem μ X) (above : M.MemberSubset ω μ) (small : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) X R μ) :
     ∃ K', Ic_model_d hZF ω μ K' X R := by
-  obtain ⟨K', s⟩ := h.source.rebase_l hμ above small
+  obtain_dep ⟨K', s⟩ := h.source.rebase_l hμ above small
   exact ⟨K', s, h.closed, h.core⟩
 
 variable (hZFC : M.Models ZFC)
@@ -192,9 +192,9 @@ theorem ic_regular_model_l {ω δ V : M.Domain} (hω : M.IsOmega ω) (above : M.
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) :
     ∃ K R, Ic_model_d (ZFC.models_zf_l hZFC) ω ω K V R := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨K, seq⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω ω
-  obtain ⟨R, s⟩ := ep_regular_source_l hZFC hω above regular rank above (fun _ h => h) seq
-  obtain ⟨c, model⟩ := s.code
+  obtain_dep ⟨K, seq⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω ω
+  obtain_dep ⟨R, s⟩ := ep_regular_source_l hZFC hω above regular rank above (fun _ h => h) seq
+  obtain_dep ⟨c, model⟩ := s.code
   exact ⟨K, R, s, sc_v_omega_closed_l hZF hω regular above rank s.omega_mem model,
     (ic_core_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) model s.transitive s.omega_mem (s.algebra_l (ZF.modelsKP hZF)).pair).mpr
       ⟨sc_v_hierarchy_l hZF regular.isLimitOrdinal rank, sc_v_power_l (ZF.modelsKP hZF) regular.isLimitOrdinal rank,
@@ -217,7 +217,7 @@ theorem Ic_model_d.ultra_l {ω κ K X R K' Y R' L F c d N S j : M.Domain}
   have hw := hj.omega_l (kp_pair_l (ZF.modelsKP hZF)) hZF h.source.omega h.source.transitive hN hm hn h.source.omega_mem
   obtain ⟨K₀, s⟩ := h.source.successor_l hZF hm hn hN hj (hj.1.1.output_mem_of_pairMember hw) (fun _ h => h)
     ((hj.small_l (kp_pair_l (ZF.modelsKP hZF)) hZF h.source.omega hm.1 hn.1 hw).mp (h.source.cardinal_small.mono_mem_l (kp_pair_l (ZF.modelsKP hZF)) hm h.source.omega_mem h.source.below))
-  obtain ⟨hierarchy, power, _, _⟩ := h.read_l hZF
+  obtain_dep ⟨hierarchy, power, _, _⟩ := h.read_l hZF
   exact ⟨K₀, s, ultra.closed_l hZFC h.source owner agree h.closed closed hierarchy power op oc bound sizes hL loc strength hm hn,
     Rr_truth_d.map_l (kp_pair_l (ZF.modelsKP hZF)) hZF h.source.omega hm.1 hn.1 hj ic_core0_closed_l h.core (fun _ => hw)⟩
 
@@ -232,8 +232,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_model_d.apply_l {ω κ K X R K' Y S L F c : M.Domain}
     (h : Ic_model_d hZF ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
@@ -244,17 +244,17 @@ theorem Ic_model_d.apply_l {ω κ K X R K' Y S L F c : M.Domain}
     ∃ N V d j K₀ W, Smem_d I d N V ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j ∧
       Ic_model_d hZF ω L K₀ N V ∧ M.mem W Y ∧ Vr_d Y L W ∧ Er_level_d N L W ∧
       Sc_rank_size_d I N L ∧ Es_strength_d Y L N ∧ ∀ μ, M.mem μ L → Ea_agree_d ω μ Y N := by
-  obtain ⟨co, mo⟩ := owner.code
+  obtain_dep ⟨co, mo⟩ := owner.code
   have data := loc
-  obtain ⟨_, _, _, _, pre⟩ := (it_local_mem_l I owner.code).mp data
+  obtain_dep ⟨_, _, _, _, pre⟩ := (it_local_mem_l I owner.code).mp data
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have hwL := hL.1.transitive κ pre.1.2.2.2.2.1 ω pre.1.2.2.1
   have below := hL.1.transitive ω hwL
-  obtain ⟨P, hP, ps⟩ := op K' owner.finite.mem_l
-  obtain ⟨J, O, Z, A, p, T, U, q, b, C, W, system, limit, model, _, _, collapse⟩ :=
+  obtain_dep ⟨P, hP, ps⟩ := op K' owner.finite.mem_l
+  obtain_dep ⟨J, O, Z, A, p, T, U, q, b, C, W, system, limit, model, _, _, collapse⟩ :=
     loc.closed_limit_l hZFC h.source owner closed agree hP ps
-  obtain ⟨_, c₀, i, N, e, _, d, V, j, mx, hi, constants, ht, wc, bij, hn, he, _, _, _, hj, js, _⟩ := collapse
-  obtain ⟨eq, _⟩ := smem_unique_l I hZF.1 mx hm
+  obtain_dep ⟨_, c₀, i, N, e, _, d, V, j, mx, hi, constants, ht, wc, bij, hn, he, _, _, _, hj, js, _⟩ := collapse
+  obtain_dep ⟨eq, _⟩ := smem_unique_l I hZF.1 mx hm
   subst c₀
   have ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j := ⟨X, R, N, V, J, O, Z, A, p, T, U, q, b, C, W, i, e,
     hm, hn, system, limit, model, wc, bij, he, hi, constants, hj, hj.1.1.1.1,
@@ -273,10 +273,10 @@ theorem Ic_model_d.apply_l {ω κ K X R K' Y S L F c : M.Domain}
     (sc_ordinal_small_l hZF h.source.omega ht hn next.source.theory hLN hL.1)
   have successor : Ep_successor_d hZF ω κ L X R F N V :=
     ⟨J, O, Z, A, p, T, U, q, b, C, W, d, e, system, limit, model, hn, ht, wc, bij, he⟩
-  obtain ⟨rₛ, pₛ, _, _⟩ := ready.read_l hZF
-  obtain ⟨W₀, hw, rank, level, sizes', exactness, common⟩ := loc.rank_agree_l hZFC h.source owner ready.source
+  obtain_dep ⟨rₛ, pₛ, _, _⟩ := ready.read_l hZF
+  obtain_dep ⟨W₀, hw, rank, level, sizes', exactness, common⟩ := loc.rank_agree_l hZFC h.source owner ready.source
     agree (closed.branch_l (ZF.modelsKP hZF) owner.omega owner.transitive mo owner.omega_mem) op oc rₛ pₛ sizes hL successor strength
-  exact ⟨N, V, d, j, K₀, W₀, hn, ultra, ready, hw, rank, level, sizes', exactness, common⟩
+  exact_pack ⟨N, V, d, j, K₀, W₀, hn, ultra, ready, hw, rank, level, sizes', exactness, common⟩
 
 /-- 小秩段中的 nice 判断先向上保持；输出的边实际施加到完整工作源。 -/
 theorem Ic_model_d.rank_apply_l {ω κ K X R K' Y S δ A R₀ L F c : M.Domain}
@@ -347,21 +347,21 @@ theorem ir_context_l (hZFC : M.Models ZFC) {ω : M.Domain}
       Fs_read_d ω C ∧ M.mem A C ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val C := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨P,pair⟩ := KP.exists_pair (ZF.modelsKP hZF) ω A
-  obtain ⟨η,C,rank,limit,hP,reflect⟩ := ZF.lr_finite_l I hZF Φ P
+  obtain_dep ⟨P,pair⟩ := KP.exists_pair (ZF.modelsKP hZF) ω A
+  obtain_dep ⟨η,C,rank,limit,hP,reflect⟩ := ZF.lr_finite_l I hZF Φ P
   have trans := v_transitive_l I rank
   have hωC := trans P hP ω ((pair ω).mpr (Or.inl rfl))
   have hAC := trans P hP A ((pair A).mpr (Or.inr rfl))
-  obtain ⟨B,pair'⟩ := KP.exists_pair (ZF.modelsKP hZF) η C
-  obtain ⟨θ,X,regular,above,outer,hB⟩ := ZFC.v_regular_cover_l I hZFC hω B
-  obtain ⟨K,R,source⟩ := ic_regular_model_l hZFC hω above regular outer
-  obtain ⟨c,code⟩ := source.source.code
+  obtain_dep ⟨B,pair'⟩ := KP.exists_pair (ZF.modelsKP hZF) η C
+  obtain_dep ⟨θ,X,regular,above,outer,hB⟩ := ZFC.v_regular_cover_l I hZFC hω B
+  obtain_dep ⟨K,R,source⟩ := ic_regular_model_l hZFC hω above regular outer
+  obtain_dep ⟨c,code⟩ := source.source.code
   have hηX := source.source.transitive B hB η ((pair' η).mpr (Or.inl rfl))
   have hCX := source.source.transitive B hB C ((pair' C).mpr (Or.inr rfl))
-  obtain ⟨D,F,hD,hF,cert,_⟩ := vr_source_l hZF outer regular.isLimitOrdinal
+  obtain_dep ⟨D,F,hD,hF,cert,_⟩ := vr_source_l hZF outer regular.isLimitOrdinal
     (ZF.v_ordinal_height_l hZF outer limit.1 hηX) rank
   have relative : Vr_d X η C := ⟨D,F,hD,hF,fun t _ => cert t⟩
-  exact ⟨θ,X,R,c,K,η,C,regular,outer,code,source,hηX,hCX,relative,limit,
+  exact_pack ⟨θ,X,R,c,K,η,C,regular,outer,code,source,hηX,hCX,relative,limit,
     source.source.rank_read_source_l hZF hCX relative limit hωC,hAC,reflect⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

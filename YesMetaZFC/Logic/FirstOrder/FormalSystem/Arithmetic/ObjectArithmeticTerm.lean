@@ -8,7 +8,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def shift {bound free : SetContext} : Nat → SetTerm bound free → SetTerm bound free
+noncomputable def shift {bound free : SetContext} : Nat → SetTerm bound free → SetTerm bound free
   | 0, input => input
   | n + 1, input => Sₘ(shift n input)
 
@@ -35,10 +35,10 @@ theorem power_congr {T : SetTheory} {left right a b : Code}
   exact Metatheory.Derives.equality_trans hl hr
 
 /-- 长度 n+2、元素不超过 n+8 的结构表的统一初等界。 -/
-def tableBound {bound free : SetContext} (n : SetTerm bound free) : SetTerm bound free :=
+noncomputable def tableBound {bound free : SetContext} (n : SetTerm bound free) : SetTerm bound free :=
   shift 8 n ^ₘ (numₘ(16) ^ₘ shift 2 n)
 
-def tableBoundValue (n : Nat) : Nat := (n + 8) ^ (16 ^ (n + 2))
+noncomputable def tableBoundValue (n : Nat) : Nat := (n + 8) ^ (16 ^ (n + 2))
 
 theorem tableBound_evaluate {T : SetTheory} (S : ArithmeticEvaluationSupport T) (n : Nat) :
     Derives T [] ((tableBound (numₘ(n)) : Code) ≐ₘ numₘ(tableBoundValue n)) := by

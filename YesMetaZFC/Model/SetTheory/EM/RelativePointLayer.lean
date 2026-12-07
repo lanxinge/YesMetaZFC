@@ -55,7 +55,7 @@ theorem er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
   let β : N.Domain := ⟨b,kf.output_mem_of_pairMember ab⟩
   let K := ZF.models_kpi_l z
   obtain ⟨w,hw⟩ := ja_value_exists_l s (ZF.models_kpi_l zC) α
-  obtain ⟨v,hv,wv⟩ := kf.2.2 w.val w.property
+  obtain_dep ⟨v,hv,wv⟩ := kf.2.2 w.val w.property
   let y : N.Domain := ⟨v,hv⟩
   let ρ : Env U 3 := ⟨Fin.cases s (Fin.cases α fun _ => w),fun _ => s⟩
   let τ : Env N 3 := ⟨Fin.cases t (Fin.cases β fun _ => y),fun _ => t⟩
@@ -104,7 +104,7 @@ theorem er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
   let τ₁ : Env N 1 := ⟨fun _ => ⟨Y,YX⟩,fun _ => ⟨Y,YX⟩⟩
   have nw : Nonempty {x // M.mem x w.val} := by
     obtain ⟨q⟩ := ny
-    obtain ⟨p,hp,_⟩ := (Formula.satisfies_existsMem_iff ρ₁ .newest .truth).mp
+    obtain_dep ⟨p,hp,_⟩ := (Formula.satisfies_existsMem_iff ρ₁ .newest .truth).mp
       ((elem (Formula.existsMem .newest .truth) (by decide) ρ₁ τ₁ (fun _ => WY)).mpr
         ((Formula.satisfies_existsMem_iff τ₁ .newest .truth).mpr ⟨⟨q.val,trX Y YX q.val q.property⟩,q.property,True.intro⟩))
     exact ⟨⟨p.val,hp⟩⟩

@@ -18,7 +18,7 @@ open scoped Symbols
 /-! ## 关系逆 -/
 
 /-- 关系逆候选由原关系中的某个成员反转得到。 -/
-def relation_converse_graph_condition {bound free : SetContext}
+noncomputable def relation_converse_graph_condition {bound free : SetContext}
     (relation element : SetTerm bound free) : SetFormula bound free :=
   let original : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((original ∈ₘ relation.weakenFree SetSort.set) ∧ₘ
@@ -26,18 +26,18 @@ def relation_converse_graph_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 关系逆的标准笛卡尔积母集。 -/
-abbrev relation_converse_bound_term {bound free : SetContext}
+noncomputable abbrev relation_converse_bound_term {bound free : SetContext}
     (relation : SetTerm bound free) : SetTerm bound free :=
   ranₘ(relation) ×ₘ domₘ(relation)
 
 /-- 关系逆规格的点态成员条件。 -/
-def relation_converse_member_condition {bound free : SetContext}
+noncomputable def relation_converse_member_condition {bound free : SetContext}
     (relation element : SetTerm bound free) : SetFormula bound free :=
   (element ∈ₘ relation_converse_bound_term relation) ∧ₘ
     relation_converse_graph_condition relation element
 
 /-- candidate 是 relation 的关系逆。 -/
-def relation_converse_spec {bound free : SetContext}
+noncomputable def relation_converse_spec {bound free : SetContext}
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -45,7 +45,7 @@ def relation_converse_spec {bound free : SetContext}
       (relation.weakenFree SetSort.set) element)
 
 /-- 对固定关系断言一个关系逆候选存在。 -/
-def relation_converse_exists {bound free : SetContext}
+noncomputable def relation_converse_exists {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (relation_converse_spec
@@ -53,7 +53,7 @@ def relation_converse_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 从任意母集中分离关系逆元素。 -/
-def relation_converse_separation_spec {bound free : SetContext}
+noncomputable def relation_converse_separation_spec {bound free : SetContext}
     (relation source candidate : SetTerm bound free) :
     SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -63,7 +63,7 @@ def relation_converse_separation_spec {bound free : SetContext}
         (relation.weakenFree SetSort.set) element)
 
 /-- 对固定关系与母集断言关系逆分离结果存在。 -/
-def relation_converse_separation_exists {bound free : SetContext}
+noncomputable def relation_converse_separation_exists {bound free : SetContext}
     (relation source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (relation_converse_separation_spec
@@ -72,7 +72,7 @@ def relation_converse_separation_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 关系逆图条件作为公共分离谓词。 -/
-def relation_converse_predicate {free : SetContext}
+noncomputable def relation_converse_predicate {free : SetContext}
     (relation : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -82,14 +82,14 @@ def relation_converse_predicate {free : SetContext}
       (relation.weakenFree SetSort.set) element).abstractFreeTop
 
 /-- 关系逆函数符号的开放定义实例。 -/
-def relation_converse_definition_instance {bound free : SetContext}
+noncomputable def relation_converse_definition_instance {bound free : SetContext}
     (relation candidate : SetTerm bound free) : SetFormula bound free :=
   is_relation_formula relation ⟶ₘ
     ((candidate ≐ₘ converseₘ(relation)) ↔ₘ
       relation_converse_spec relation candidate)
 
 /-- 关系逆函数符号的闭定义公理。 -/
-def relation_converse_definition_axiom : SetSentence :=
+noncomputable def relation_converse_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (relation_converse_definition_instance
       (.fvar (.there .here) :
@@ -100,7 +100,7 @@ def relation_converse_definition_axiom : SetSentence :=
 /-! ## 关系复合 -/
 
 /-- 存在一个中间点连接第一条关系与第二条关系。 -/
-def relation_composition_graph_condition {bound free : SetContext}
+noncomputable def relation_composition_graph_condition {bound free : SetContext}
     (first second element : SetTerm bound free) : SetFormula bound free :=
   let middle : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((⟨(element.weakenFree SetSort.set)₀ₘ, middle⟩ₘ ∈ₘ
@@ -110,18 +110,18 @@ def relation_composition_graph_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 关系复合的标准笛卡尔积母集。 -/
-abbrev relation_composition_bound_term {bound free : SetContext}
+noncomputable abbrev relation_composition_bound_term {bound free : SetContext}
     (first second : SetTerm bound free) : SetTerm bound free :=
   domₘ(first) ×ₘ ranₘ(second)
 
 /-- 关系复合规格的点态成员条件。 -/
-def relation_composition_member_condition {bound free : SetContext}
+noncomputable def relation_composition_member_condition {bound free : SetContext}
     (first second element : SetTerm bound free) : SetFormula bound free :=
   (element ∈ₘ relation_composition_bound_term first second) ∧ₘ
     relation_composition_graph_condition first second element
 
 /-- candidate 是 second ∘ first。 -/
-def relation_composition_spec {bound free : SetContext}
+noncomputable def relation_composition_spec {bound free : SetContext}
     (first second candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -130,7 +130,7 @@ def relation_composition_spec {bound free : SetContext}
       (second.weakenFree SetSort.set) element)
 
 /-- 对固定两个关系断言一个复合候选存在。 -/
-def relation_composition_exists {bound free : SetContext}
+noncomputable def relation_composition_exists {bound free : SetContext}
     (first second : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (relation_composition_spec
@@ -139,7 +139,7 @@ def relation_composition_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 从任意母集中分离关系复合元素。 -/
-def relation_composition_separation_spec {bound free : SetContext}
+noncomputable def relation_composition_separation_spec {bound free : SetContext}
     (first second source candidate : SetTerm bound free) :
     SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -150,7 +150,7 @@ def relation_composition_separation_spec {bound free : SetContext}
         (second.weakenFree SetSort.set) element)
 
 /-- 对固定关系与母集断言关系复合分离结果存在。 -/
-def relation_composition_separation_exists {bound free : SetContext}
+noncomputable def relation_composition_separation_exists {bound free : SetContext}
     (first second source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (relation_composition_separation_spec
@@ -160,7 +160,7 @@ def relation_composition_separation_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 关系复合图条件作为公共分离谓词。 -/
-def relation_composition_predicate {free : SetContext}
+noncomputable def relation_composition_predicate {free : SetContext}
     (first second : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -171,14 +171,14 @@ def relation_composition_predicate {free : SetContext}
       (second.weakenFree SetSort.set) element).abstractFreeTop
 
 /-- 关系复合函数符号的开放定义实例。 -/
-def relation_composition_definition_instance {bound free : SetContext}
+noncomputable def relation_composition_definition_instance {bound free : SetContext}
     (first second candidate : SetTerm bound free) : SetFormula bound free :=
   (is_relation_formula first ∧ₘ is_relation_formula second) ⟶ₘ
     ((candidate ≐ₘ (second ∘ₘ first)) ↔ₘ
       relation_composition_spec first second candidate)
 
 /-- 关系复合函数符号的闭定义公理。 -/
-def relation_composition_definition_axiom : SetSentence :=
+noncomputable def relation_composition_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (relation_composition_definition_instance
       (.fvar (.there (.there .here)) :
@@ -191,18 +191,18 @@ def relation_composition_definition_axiom : SetSentence :=
 /-! ## 理论边界 -/
 
 /-- 关系平面上加入全部类型化关系逆分离实例。 -/
-def relation_converse_theory : SetTheory :=
+noncomputable def relation_converse_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (relation : SetOpenTerm free),
       sentence = (relation_converse_predicate relation).separation_axiom) ∨
     relation_plane_theory sentence
 
 /-- 加入关系逆函数符号。 -/
-def relation_converse_operator_theory : SetTheory :=
+noncomputable def relation_converse_operator_theory : SetTheory :=
   Theory.insert relation_converse_definition_axiom relation_converse_theory
 
 /-- 关系逆层上加入全部类型化关系复合分离实例。 -/
-def relation_composition_theory : SetTheory :=
+noncomputable def relation_composition_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (first second : SetOpenTerm free),
       sentence =
@@ -210,7 +210,7 @@ def relation_composition_theory : SetTheory :=
     relation_converse_operator_theory sentence
 
 /-- 加入关系复合函数符号。 -/
-def relation_composition_operator_theory : SetTheory :=
+noncomputable def relation_composition_operator_theory : SetTheory :=
   Theory.insert relation_composition_definition_axiom
     relation_composition_theory
 

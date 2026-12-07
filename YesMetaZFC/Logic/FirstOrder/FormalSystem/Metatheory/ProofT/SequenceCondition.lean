@@ -19,16 +19,16 @@ open Nonlogical.BasicSetTheory
 open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped Symbols
 
-def nat_sequence_code_step_condition {bound free : SetContext}
+noncomputable def nat_sequence_code_step_condition {bound free : SetContext}
     (sequence trace index : SetTerm bound free) : SetFormula bound free :=
   (trace ·ₘ Sₘ(index)) ≐ₘ
     Sₘ(godel_pairₘ(trace ·ₘ index, sequence ·ₘ index))
 
-def sequence_domain_code_bound {bound free : SetContext}
+noncomputable def sequence_domain_code_bound {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   domₘ(sequence) ∈ₘ Sₘ(code)
 
-def nat_sequence_value_code_bound {bound free : SetContext}
+noncomputable def nat_sequence_value_code_bound {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -39,7 +39,7 @@ def nat_sequence_value_code_bound {bound free : SetContext}
     (domₘ(sequence))
     ((sequenceOne ·ₘ index) ∈ₘ codeOne)
 
-def sequence_trace_code_bound {bound free : SetContext}
+noncomputable def sequence_trace_code_bound {bound free : SetContext}
     (trace code : SetTerm bound free) : SetFormula bound free :=
   let traceOne : SetTerm (SetSort.set :: bound) free :=
     trace.weakenBound SetSort.set
@@ -50,7 +50,7 @@ def sequence_trace_code_bound {bound free : SetContext}
     (domₘ(trace))
     ((traceOne ·ₘ index) ∈ₘ Sₘ(codeOne))
 
-def nat_sequence_code_trace_condition {bound free : SetContext}
+noncomputable def nat_sequence_code_trace_condition {bound free : SetContext}
     (sequence code trace : SetTerm (SetSort.set :: bound) free) :
     SetFormula (SetSort.set :: bound) free :=
   let sequenceTwo : SetTerm
@@ -73,7 +73,7 @@ def nat_sequence_code_trace_condition {bound free : SetContext}
       ((trace ·ₘ numₘ(0)) ≐ₘ numₘ(0)) ∧ₘ
       (stepCondition ∧ₘ (code ≐ₘ (trace ·ₘ domₘ(sequence)))))
 
-def nat_sequence_code_condition {bound free : SetContext}
+noncomputable def nat_sequence_code_condition {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -128,7 +128,7 @@ def nat_sequence_code_condition {bound free : SetContext}
   rfl
 
 /-- 二维证明序列递推步的四槽内在公式模板。 -/
-def ProofT.proof_sequence_code_step_condition_template :
+noncomputable def ProofT.proof_sequence_code_step_condition_template :
     ProofT.FormulaTemplate.Quaternary where
   body :=
     let sequence : SetOpenTerm
@@ -147,7 +147,7 @@ def ProofT.proof_sequence_code_step_condition_template :
       ((trace ·ₘ Sₘ(index)) ≐ₘ
         Sₘ(godel_pairₘ(trace ·ₘ index, rowCode)))
 
-def proof_sequence_code_step_condition {bound free : SetContext}
+noncomputable def proof_sequence_code_step_condition {bound free : SetContext}
     (sequence trace index rowCode : SetTerm bound free) : SetFormula bound free :=
   ProofT.proof_sequence_code_step_condition_template
     sequence trace index rowCode
@@ -169,7 +169,7 @@ def proof_sequence_code_step_condition {bound free : SetContext}
     sequence trace index rowCode
 
 /-- 二维证明序列逐行条件的四槽内在公式模板。 -/
-def ProofT.proof_sequence_code_row_condition_template :
+noncomputable def ProofT.proof_sequence_code_row_condition_template :
     ProofT.FormulaTemplate.Quaternary where
   body :=
     let sequence : SetOpenTerm
@@ -191,7 +191,7 @@ def ProofT.proof_sequence_code_row_condition_template :
         (index.weakenBound SetSort.set)
         (.bvar .here))
 
-def proof_sequence_code_row_condition {bound free : SetContext}
+noncomputable def proof_sequence_code_row_condition {bound free : SetContext}
     (sequence trace code index : SetTerm bound free) : SetFormula bound free :=
   ProofT.proof_sequence_code_row_condition_template
     sequence trace code index
@@ -236,7 +236,7 @@ def proof_sequence_code_row_condition {bound free : SetContext}
   simp only [Term.instantiateTop_weakenBound]
   rfl
 
-def proof_sequence_code_pointwise_condition {bound free : SetContext}
+noncomputable def proof_sequence_code_pointwise_condition {bound free : SetContext}
     (sequence trace code : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -250,7 +250,7 @@ def proof_sequence_code_pointwise_condition {bound free : SetContext}
       sequenceOne traceOne codeOne (.bvar .here))
 
 /-- 二维证明序列轨迹主体的三槽内在公式模板。 -/
-def ProofT.proof_sequence_code_trace_body_template :
+noncomputable def ProofT.proof_sequence_code_trace_body_template :
     ProofT.FormulaTemplate.Ternary where
   body :=
     let sequence : SetOpenTerm
@@ -268,7 +268,7 @@ def ProofT.proof_sequence_code_trace_body_template :
       (proof_sequence_code_pointwise_condition sequence trace code ∧ₘ
         (code ≐ₘ (trace ·ₘ domₘ(sequence))))
 
-def proof_sequence_code_trace_body {bound free : SetContext}
+noncomputable def proof_sequence_code_trace_body {bound free : SetContext}
     (sequence code trace : SetTerm bound free) : SetFormula bound free :=
   ProofT.proof_sequence_code_trace_body_template sequence code trace
 
@@ -285,7 +285,7 @@ def proof_sequence_code_trace_body {bound free : SetContext}
   exact ProofT.FormulaTemplate.apply_three_openBoundTop_arguments
     ProofT.proof_sequence_code_trace_body_template sequence code trace
 
-def proof_sequence_code_trace_condition {bound free : SetContext}
+noncomputable def proof_sequence_code_trace_condition {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -295,13 +295,13 @@ def proof_sequence_code_trace_condition {bound free : SetContext}
     (seq_spaceₘ(ωₘ))
     (proof_sequence_code_trace_body sequenceOne codeOne (.bvar .here))
 
-def proof_sequence_code_condition {bound free : SetContext}
+noncomputable def proof_sequence_code_condition {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   ((((sequence ∈ₘ seq_spaceₘ(syntax_formula_code_set_term)) ∧ₘ
       (code ∈ₘ ωₘ)) ∧ₘ sequence_domain_code_bound sequence code) ∧ₘ
     proof_sequence_code_trace_condition sequence code)
 
-def proof_sequence_terminal_condition {bound free : SetContext}
+noncomputable def proof_sequence_terminal_condition {bound free : SetContext}
     (sequence conclusion : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set

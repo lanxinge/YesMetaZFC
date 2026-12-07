@@ -21,7 +21,7 @@ theorem rs_projection_id_l {D X U G p C K j t}
     have hfG := hp.projection.input_mem_of_pairMember hf
     have hF := hp.functions f hfG
     have hcp : Cp0_d D D X t f f := ⟨hF, fun v hv => by
-      obtain ⟨x, hx, hvx⟩ := hF.2.1 v hv
+      obtain_dep ⟨x, hx, hvx⟩ := hF.2.1 v hv
       exact ⟨v, hv, x, hx, (ht v v).mpr ⟨hv, rfl⟩, hvx, hvx⟩⟩
     exact hl f f B B ((hK f f).mpr ⟨hfG, hfG, hcp⟩) hf hf
   exact fun B A => ⟨fun h => ⟨hj.input_mem_of_pairMember h,
@@ -42,20 +42,20 @@ theorem rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ p�
       M.PairMember I B A j₀₁ ∧ M.PairMember I A C j₁₂ ∧ M.PairMember I B C j₀₂ := by
     obtain ⟨f, hf⟩ := (hp₀.range B).mp hB
     have hfG := hp₀.projection.input_mem_of_pairMember hf
-    obtain ⟨g, hg, hfg⟩ := hK₀₁.2.2 f hfG
-    obtain ⟨h, hh, hgh⟩ := hK₁₂.2.2 g hg
-    obtain ⟨A, _, hgp⟩ := hp₁.projection.2.2 g hg
-    obtain ⟨C, _, hhp⟩ := hp₂.projection.2.2 h hh
+    obtain_dep ⟨g, hg, hfg⟩ := hK₀₁.2.2 f hfG
+    obtain_dep ⟨h, hh, hgh⟩ := hK₁₂.2.2 g hg
+    obtain_dep ⟨A, _, hgp⟩ := hp₁.projection.2.2 g hg
+    obtain_dep ⟨C, _, hhp⟩ := hp₂.projection.2.2 h hh
     have hfh := k₀₂ f h hfG hh (Cp0_d.assoc_l ht hs hu (hp₀.functions f hfG) (k₀₁ f g hfg) (k₁₂ g h hgh))
     exact ⟨A, C, l₀₁ f g B A hfg hf hgp, l₁₂ g h A C hgh hgp hhp, l₀₂ f h B C hfh hf hhp⟩
   intro B C
   constructor
   · intro h
     have hB := hj₀₂.input_mem_of_pairMember h
-    obtain ⟨A, C', hBA, hAC, hBC⟩ := triangle B hB
+    obtain_dep ⟨A, C', hBA, hAC, hBC⟩ := triangle B hB
     exact ⟨hB, A, hBA, hj₀₂.1.2 B C' C hBC h ▸ hAC⟩
   · rintro ⟨hB, A, hBA, hAC⟩
-    obtain ⟨A', C', hBA', hAC', hBC'⟩ := triangle B hB
+    obtain_dep ⟨A', C', hBA', hAC', hBC'⟩ := triangle B hB
     have ea := hj₀₁.1.2 B A' A hBA' hBA
     exact hj₁₂.1.2 A C' C (ea ▸ hAC') hAC ▸ hBC'
 
@@ -69,11 +69,11 @@ theorem rs_projection_constant_l {D E X U V F G p q C N K j i₀ i₁ t}
     (h₁ : ∀ x B, M.PairMember I x B i₁ ↔ M.mem x X ∧ ∃ f, M.mem f G ∧ Rs_const_d E x f ∧ M.PairMember I f B q) :
     ∀ x B A, M.PairMember I x B i₀ → (M.PairMember I B A j ↔ M.PairMember I x A i₁) := by
   intro x B A hxB
-  obtain ⟨hx, f, hf, hconst, hfp⟩ := (h₀ x B).mp hxB
-  obtain ⟨g, hg, hfg⟩ := hK.2.2 f hf
-  obtain ⟨C, _, hgq⟩ := hq.projection.2.2 g hg
+  obtain_dep ⟨hx, f, hf, hconst, hfp⟩ := (h₀ x B).mp hxB
+  obtain_dep ⟨g, hg, hfg⟩ := hK.2.2 f hf
+  obtain_dep ⟨C, _, hgq⟩ := hq.projection.2.2 g hg
   have constant : Rs_const_d E x g := fun v hv => by
-    obtain ⟨w, hw, hvw⟩ := ht.2.1 v hv
+    obtain_dep ⟨w, hw, hvw⟩ := ht.2.1 v hv
     exact ((hk f g hfg).value_l ht (hp.functions f hf) hvw).mpr (hconst w hw)
   have hxC := (h₁ x C).mpr ⟨hx, g, hg, constant, hgq⟩
   have hBC := hl f g B C hfg hfp hgq

@@ -14,18 +14,18 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe x
 
-private def mem {bound free : SortContext ℒ}
+private noncomputable def mem {bound free : SortContext ℒ}
     (left right : Term ℒ bound free setSort) : Formula ℒ bound free :=
   .rel _root_.YesMetaZFC.SetTheory.RelationSymbol.membership (.cons left (.cons right .nil))
 
 /-- 从“候选元素、参数”正文进入“输出、参数”关系图内部。 -/
-def conditionSubstitution {parameters : SortContext ℒ} :
+noncomputable def conditionSubstitution {parameters : SortContext ℒ} :
     VariableSubstitution ℒ (setSort :: parameters) [setSort] (setSort :: parameters) :=
   fun entry => match entry with
   | .here => .bvar .here
   | .there previous => .fvar (.there previous)
 
-def comprehension {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
+noncomputable def comprehension {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
     Formula ℒ [] (setSort :: parameters) :=
   .forallE setSort (.iff (mem (.bvar .here) (.fvar .here))
     (body.substituteMapped VariableSubstitution.empty conditionSubstitution))
@@ -68,17 +68,17 @@ theorem comprehension_unique {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Model
     ((comprehension_correct body args left).mp hLeft element).trans
       ((comprehension_correct body args right).mp hRight element).symm)
 
-private def emptyBody : Formula ℒ [] [setSort] := .falsum
-private def pairBody : Formula ℒ [] [setSort, setSort, setSort] :=
+private noncomputable def emptyBody : Formula ℒ [] [setSort] := .falsum
+private noncomputable def pairBody : Formula ℒ [] [setSort, setSort, setSort] :=
   .disj (.equal (.fvar .here) (.fvar (.there .here)))
     (.equal (.fvar .here) (.fvar (.there (.there .here))))
-private def singletonBody : Formula ℒ [] [setSort, setSort] :=
+private noncomputable def singletonBody : Formula ℒ [] [setSort, setSort] :=
   .equal (.fvar .here) (.fvar (.there .here))
-private def unionBody : Formula ℒ [] [setSort, setSort] :=
+private noncomputable def unionBody : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort (.conj (mem (.bvar .here) (.fvar (.there .here))) (mem (.fvar .here) (.bvar .here)))
-private def powerBody : Formula ℒ [] [setSort, setSort] :=
+private noncomputable def powerBody : Formula ℒ [] [setSort, setSort] :=
   .forallE setSort (.imp (mem (.bvar .here) (.fvar .here)) (mem (.bvar .here) (.fvar (.there .here))))
-private def successorBody : Formula ℒ [] [setSort, setSort] :=
+private noncomputable def successorBody : Formula ℒ [] [setSort, setSort] :=
   .disj (mem (.fvar .here) (.fvar (.there .here))) (.equal (.fvar .here) (.fvar (.there .here)))
 
 /-- 已具体消去的函数，索引就是原支撑签名的函数符号。 -/
@@ -90,13 +90,13 @@ inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | powerSet : Primitive .powerSet
   | successor : Primitive .successor
 
-def parameterSorts (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) : SortContext ℒ :=
+noncomputable def parameterSorts (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) : SortContext ℒ :=
   (Nonlogical.BasicSetTheory.signature.funcDomain symbol).map (fun _ => setSort)
 
 attribute [local implicit_reducible] parameterSorts
 
 /-- 可直接填入全语言关系解释的实际函数定义图。 -/
-def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: parameterSorts symbol) :=
   match primitive with
   | .emptySet => comprehension emptyBody
@@ -145,7 +145,7 @@ theorem exists_output {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M Pur
   cases primitive with
   | emptySet =>
     cases args
-    obtain ⟨output, hOutput⟩ := PureModel.empty hM
+    obtain_dep ⟨output, hOutput⟩ := PureModel.empty hM
     refine ⟨output, (comprehension_correct emptyBody .nil output).mpr ?_⟩
     intro element
     exact ⟨fun h => hOutput element h, False.elim⟩
@@ -153,27 +153,27 @@ theorem exists_output {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M Pur
     cases args with | cons left tail =>
     cases tail with | cons right tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := PureModel.pair hM left right
+    obtain_dep ⟨output, hOutput⟩ := PureModel.pair hM left right
     exact ⟨output, (comprehension_correct pairBody _ output).mpr hOutput⟩
   | singleton =>
     cases args with | cons input tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := PureModel.singleton hM input
+    obtain_dep ⟨output, hOutput⟩ := PureModel.singleton hM input
     exact ⟨output, (comprehension_correct singletonBody _ output).mpr hOutput⟩
   | union =>
     cases args with | cons input tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := PureModel.union hM input
+    obtain_dep ⟨output, hOutput⟩ := PureModel.union hM input
     exact ⟨output, (comprehension_correct unionBody _ output).mpr hOutput⟩
   | powerSet =>
     cases args with | cons input tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := PureModel.power hM input
+    obtain_dep ⟨output, hOutput⟩ := PureModel.power hM input
     exact ⟨output, (comprehension_correct powerBody _ output).mpr hOutput⟩
   | successor =>
     cases args with | cons input tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := PureModel.successor hM input
+    obtain_dep ⟨output, hOutput⟩ := PureModel.successor hM input
     exact ⟨output, (comprehension_correct successorBody _ output).mpr hOutput⟩
 
 /-- 六种实际基础函数对任意参数都有唯一输出，不依赖支撑理论的一致性或模型。 -/
@@ -182,7 +182,7 @@ theorem functional {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M PureMo
     (args : Values M.Carrier (parameterSorts symbol)) :
     ∃ output : Carrier M, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain ⟨output, hOutput⟩ := exists_output hM primitive args
+  obtain_dep ⟨output, hOutput⟩ := exists_output hM primitive args
   refine ⟨output, hOutput, ?_⟩
   intro other hOther
   cases primitive <;> exact comprehension_unique hM _ args other output hOther hOutput

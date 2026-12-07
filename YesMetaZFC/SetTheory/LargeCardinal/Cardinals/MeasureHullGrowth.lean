@@ -23,8 +23,8 @@ theorem mh_identity_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ f : Term d
   simp (disch := assumption) only [mh_identity_read_l, Mh_identity_native_d]
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 原壳中实际存在 κ 的恒等图；不把函数封闭性作为额外输入。 -/
 theorem mh_identity_mem_l {ω χ c d H R X S κ : M.Domain}
@@ -35,7 +35,7 @@ theorem mh_identity_mem_l {ω χ c d H R X S κ : M.Domain}
   let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let σ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
   have read a b : ψ.denote σ a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ σ
+  obtain_dep ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ σ
     (source := κ) (target := κ) (fun a _ => ⟨a, (read a a).mpr rfl⟩)
     (fun a _ b c hb hc => ((read a b).mp hb).symm.trans ((read a c).mp hc))
     (fun a b ha hb => (read a b).mp hb ▸ ha)
@@ -51,7 +51,7 @@ theorem mh_identity_mem_l {ω χ c d H R X S κ : M.Domain}
   have sat (g : L.Domain) : φ.denote ρ g ↔ Fn0_d κ κ g.val ∧ ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ g.val := by
     apply (UnarySchema.read_open _ _ ρ g).trans
     exact (smem_delta_image_l I model ht (mh_identity_delta_l ..) (ρ.push g)).trans (mh_identity_sat_l hZF.1 ..)
-  obtain ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
+  obtain_dep ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
     ⟨⟨f, hfH⟩, (sat ⟨f, hfH⟩).mpr ⟨fn, id⟩⟩
   exact ⟨g.val, g.property, (sat ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩
 
@@ -59,7 +59,7 @@ theorem Mh_eval_d.point_l {ω χ c d H R X S κ α Y : M.Domain}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hκ : M.mem κ X) (hα : M.mem α κ) (eval : Mh_eval_d κ H X α Y) : M.mem α Y := by
-  obtain ⟨f, hfx, hf, id⟩ := mh_identity_mem_l hZFC hω hχ hωχ hH model sub elem hκ
+  obtain_dep ⟨f, hfx, hf, id⟩ := mh_identity_mem_l hZFC hω hχ hωχ hH model sub elem hκ
   exact (eval α).mpr ⟨f, hfx, hf.mono_target_l ((ZF.h_transitive_l I hZF hH) κ (sub.subset κ hκ)), id α hα⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -68,7 +68,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 有序数大小界的旧壳，其实际评价像保持同一个大小界；不调用选择公理。 -/
 theorem Mh_eval_d.small_l {κ H X α Y μ j : M.Domain} (hα : M.mem α κ) (hμ : M.IsOrdinal μ)
@@ -76,22 +76,22 @@ theorem Mh_eval_d.small_l {κ H X α Y μ j : M.Domain} (hα : M.mem α κ) (hμ
     M.CardinalLessOrEqual I Y μ := by
   let σ : Env M 2 := ⟨Fin.cases H (fun _ => κ), fun _ => X⟩
   let ψ : UnarySchema 2 := { code := closedₛ fn0_m (.bound 2) (.bound 1) .newest }
-  obtain ⟨J, sep⟩ := ZF.separation_exists_d hZF ψ σ X
+  obtain_dep ⟨J, sep⟩ := ZF.separation_exists_d hZF ψ σ X
   have members f : M.mem f J ↔ M.mem f X ∧ Fn0_d κ H f :=
     (sep f).trans (and_congr_right fun _ => readₛ fn0_sat_l hZF.1 ..)
-  obtain ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (fun f hf => ((members f).mp hf).1)
+  obtain_dep ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (fun f hf => ((members f).mp hf).1)
   have smallJ := ZF.exists_compositionInjection hZF I he small
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => X⟩
   let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 1) }
   have read f y : φ.denote ρ f y ↔ Rd_entry_d α y f := readₛ rd_entry0_sat_l hZF.1 ..
-  obtain ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun f hf => (((members f).mp hf).2.2.1 α hα).imp fun y hy => (read f y).mpr hy.2)
     (fun f hf y z hy hz =>
       (fn0_function_l (ZF.modelsKP hZF) ((members f).mp hf).2).1.2 α y z ((read f y).mp hy) ((read f z).mp hz))
     (fun f y hf hy => (eval y).mpr ⟨f, ((members f).mp hf).1, ((members f).mp hf).2, (read f y).mp hy⟩)
   apply ZF.ordinal_image_bound_l I hZF hμ smallJ hg
   intro y hy
-  obtain ⟨f, hfx, hf, edge⟩ := (eval y).mp hy
+  obtain_dep ⟨f, hfx, hf, edge⟩ := (eval y).mp hy
   have hfJ := (members f).mpr ⟨hfx, hf⟩
   exact ⟨f, hfJ, (graph f y).mpr ⟨hfJ, (read f y).mpr edge⟩⟩
 
@@ -99,10 +99,10 @@ theorem Mh_eval_d.small_l {κ H X α Y μ j : M.Domain} (hα : M.mem α κ) (hμ
 theorem mh_trace_bound_l {κ X μ j : M.Domain} (hκ : M.IsRegularCardinal I κ)
     (hμ : M.mem μ κ) (small : M.IsSetInjectionFromTo I j X μ) :
     ∃ β, M.mem β κ ∧ ∀ ξ, M.mem ξ X → M.mem ξ κ → ξ = β ∨ M.mem ξ β := by
-  obtain ⟨T, cap⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) X κ
-  obtain ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (fun ξ hξ => ((cap ξ).mp hξ).1)
+  obtain_dep ⟨T, cap⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) X κ
+  obtain_dep ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (fun ξ hξ => ((cap ξ).mp hξ).1)
   have size := ZF.exists_compositionInjection hZF I he small
-  obtain ⟨β, hβ, bound⟩ := (ZF.small_subset_bounded_l I hZF hκ
+  obtain_dep ⟨β, hβ, bound⟩ := (ZF.small_subset_bounded_l I hZF hκ
     (fun ξ hξ => ((cap ξ).mp hξ).2) hμ size).exists_bound
   exact ⟨β, hβ, fun ξ hξX hξκ => bound ξ ((cap ξ).mpr ⟨hξX, hξκ⟩)⟩
 

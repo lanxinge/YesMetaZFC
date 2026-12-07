@@ -37,7 +37,7 @@ private set_predicate Qs_source_native_d[φ] / qs_source_fields_m[φ] (v:assign[
 
 end
 
-def qs_source_m (φ : Formula 1 4) : Formula 1 12 := qs_source_fields_m φ Term.bound
+noncomputable def qs_source_m (φ : Formula 1 4) : Formula 1 12 := qs_source_fields_m φ Term.bound
 
 theorem qs_source_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_source_m φ).FreeClosed := by
   simp -implicitDefEqProofs [qs_source_m, qs_source_fields_m, Definitional.Formula.FreeClosed, dm_min_closed_l hc]
@@ -62,7 +62,7 @@ theorem qs_source_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClos
     entry_sat_l M hZF.1, check_sat_l M hZF.1, force_at_sat_l]
   constructor
   · rintro ⟨⟨f,p,n,b,e,a,ca,cq⟩,force⟩
-    refine ⟨f,p,n,b,e,a,ca,cq,?_⟩
+    refine_pack ⟨f,p,n,b,e,a,ca,cq,?_⟩
     exact (forces_env_l hZF.1 _ (dm_min_closed_l hc) _ _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mp force
   · intro h
@@ -70,13 +70,13 @@ theorem qs_source_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClos
     exact (forces_env_l hZF.1 _ (dm_min_closed_l hc) _ _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mp h.minimum
 
-def qs_source_parameters_m : Fin 12 → Term 80 := fun i =>
+noncomputable def qs_source_parameters_m : Fin 12 → Term 80 := fun i =>
   .bound (([0,5,6,7,8,9,10,11,12,13,14,15] : List (Fin 80)).get i)
 
 private set_predicate Qs_inside_fields_d / qs_members_m (X v:12) in M :=
   ⟪⋀ᶠ i : 12, v[i] ∈ X⟫
 
-def qs_inside_m : Formula 1 80 := qs_members_m (.bound 2) qs_source_parameters_m
+noncomputable def qs_inside_m : Formula 1 80 := qs_members_m (.bound 2) qs_source_parameters_m
 
 theorem qs_inside_closed_l : qs_inside_m.FreeClosed :=
   qs_members_m_freeClosed (.bound 2) qs_source_parameters_m rfl (fun _ => rfl)
@@ -85,7 +85,7 @@ theorem qs_inside_sat_l (ρ : Env M 80) :
     Formula.satisfies ρ qs_inside_m ↔ ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2) := by
   exact qs_members_sat_l ρ (.bound 2) qs_source_parameters_m
 
-def qs_source_env_l (hZF : M.Models ZF) (ρ : Env M 80)
+noncomputable def qs_source_env_l (hZF : M.Models ZF) (ρ : Env M 80)
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3))
     (inside : ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2)) :
     Env (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := ρ.bound 3) source.1.2.1) 12 :=
@@ -116,14 +116,14 @@ open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Mo
 universe u
 variable {M : Structure.{u}}
 
-def qs_cover_parameters_m : Fin 8 → Term 80 := fun i =>
+noncomputable def qs_cover_parameters_m : Fin 8 → Term 80 := fun i =>
   .bound (([0,0,65,68,70,65,68,71] : List (Fin 80)).get i)
 
-def qs_cover_names_m : Fin 8 → Term 80 := fun i => .bound ⟨i.val + 72,by omega⟩
+noncomputable def qs_cover_names_m : Fin 8 → Term 80 := fun i => .bound ⟨i.val + 72,by omega⟩
 
 section
 variable (hZF : M.Models ZF) (φ : Formula 1 4) (hc : φ.FreeClosed)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 include hc in
 /-- 闭性用于解释相对真值，源公式只取决于收益公式本身。 -/
@@ -166,7 +166,7 @@ private set_predicate Qs_input_fields_d[φ] / qs_input_fields_m[φ] (a:80) in M
 
 end
 
-def qs_input_m (φ : Formula 1 4) : Formula 1 80 := qs_input_fields_m φ Term.bound
+noncomputable def qs_input_m (φ : Formula 1 4) : Formula 1 80 := qs_input_fields_m φ Term.bound
 
 theorem qs_input_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_input_m φ).FreeClosed := by
   apply qs_input_fields_m_freeClosed <;> first | exact hc | exact fun _ => rfl
@@ -207,11 +207,11 @@ theorem qs_input_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClose
   constructor
   · rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
     let link : Nr_link_d hZF h15 (ρ.bound 7) (ρ.bound 54) (ρ.bound 55) (ρ.bound 56) (ρ.bound 57) (ρ.bound 58) (ρ.bound 59) (ρ.bound 60) (ρ.bound 61) (ρ.bound 62) (ρ.bound 63) (ρ.bound 64) (ρ.bound 65) (ρ.bound 66) (ρ.bound 67) (ρ.bound 68) (ρ.bound 69) := ⟨h16,h17⟩
-    refine ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,link,?_,?_,h20,h21⟩
+    refine_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,link,?_,?_,h20,h21⟩
     · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc true) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) link.tree).mp h18
     · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc false) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) link.tree).mp h19
   · intro h
-    refine ⟨h.omega,h.model,h.transitive,h.rank,h.theory,h.inside,h.source_truth,h.large,h.collapse,h.bound,
+    refine_pack ⟨h.omega,h.model,h.transitive,h.rank,h.theory,h.inside,h.source_truth,h.large,h.collapse,h.bound,
       h.order,h.positive,h.nonzero,h.sh,h.gn,h.joint,h.link.tree,h.link.projections,?_,?_,h.params,h.checks⟩
     · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc true) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) h.link.tree).mpr h.pos
     · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc false) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) h.link.tree).mpr h.neg
@@ -268,7 +268,7 @@ theorem Qs_cover_data_d.countable_forces_l (hZFC : M.Models ZFC) {φ : Formula 1
   apply forces_countable_l O hZF s onto td_cover0_m td_cover0_closed_l _
     (fun i => check_name_l M (check_range_l M hZF) data.positive (data.checks i)) data.positive data.nonzero
   intro H small hp η values
-  obtain ⟨k,ground,cover⟩ := data.countable_cover_l hZFC hc ρ s onto O small
+  obtain_dep ⟨k,ground,cover⟩ := data.countable_cover_l hZFC hc ρ s onto O small
   let E := extension_l M hZF (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H
   let ξ : Env E 8 := ⟨fun i => k ((qs_cover_parameters_m i).eval ρ),fun _ => k (ρ.bound 0)⟩
   have hE := preserves_zf_l O hZF small
@@ -279,7 +279,7 @@ theorem Qs_cover_data_d.countable_forces_l (hZFC : M.Models ZFC) {φ : Formula 1
     ⟨ρ.bound 19,(qs_cover_names_m i).eval ρ,hp,data.checks i,values i⟩
   exact (Formula.closed_env_l _ td_cover0_closed_l (funext same)).mp truth
 
-def qs_cover_force_m : Formula 1 80 :=
+noncomputable def qs_cover_force_m : Formula 1 80 :=
   force_at_m td_cover0_m qs_cover_names_m (.bound 17) (.bound 18) (.bound 17) (.bound 19)
 
 theorem qs_cover_force_closed_l : qs_cover_force_m.FreeClosed :=
@@ -311,11 +311,11 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 仅组合已有参数，不选择任何对象或名字。 -/
-def qs_cover_env_l (v : Fin 72 → M.Domain) (η : Fin 8 → M.Domain) : Env M 80 :=
+noncomputable def qs_cover_env_l (v : Fin 72 → M.Domain) (η : Fin 8 → M.Domain) : Env M 80 :=
   ⟨Fin.addCases (m := 72) (n := 8) (motive := fun _ => M.Domain) v η,fun _ => v 19⟩
 
 theorem qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
@@ -353,11 +353,11 @@ theorem qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
     Zg,Yg,dg,hg,lg,rg,Fg,Ag,C, -- 泛型树及登记列
     Z,W,Y,a,b,c',d',l,r,F,A, -- 联合树
     de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,positive,negative].get i) η) := by
-  obtain ⟨w,cw,_,_⟩ := zf_check_l M hZF hp ω.val
-  obtain ⟨y,cy,_,_⟩ := zf_check_l M hZF hp Yn
-  obtain ⟨f,cf,_,_⟩ := zf_check_l M hZF hp Fn
-  obtain ⟨t,ct,_,_⟩ := zf_check_l M hZF hp positive
-  obtain ⟨s,cs,_,_⟩ := zf_check_l M hZF hp negative
+  obtain_dep ⟨w,cw,_,_⟩ := zf_check_l M hZF hp ω.val
+  obtain_dep ⟨y,cy,_,_⟩ := zf_check_l M hZF hp Yn
+  obtain_dep ⟨f,cf,_,_⟩ := zf_check_l M hZF hp Fn
+  obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF hp positive
+  obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M hZF hp negative
   let η : Env M 8 := ⟨fun i => [w,w,y,f,t,y,f,s].get i,fun _ => p⟩
   have checks : ∀ i, Check_d M p ([ω.val,ω.val,Yn,Fn,positive,Yn,Fn,negative].get i) (η.bound i) :=
     Fin.cases cw (Fin.cases cw (Fin.cases cy (Fin.cases cf
@@ -378,7 +378,7 @@ theorem qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
   let ν := qs_source_env_l hZF ρ source inside
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have seed : Qs_source_d native φ ν := by
-    refine ⟨fa,product,name,binary,empty,alphabet,ca,cq,?_⟩
+    refine_pack ⟨fa,product,name,binary,empty,alphabet,ca,cq,?_⟩
     let δ : Env N 3 := ⟨fun i => [σ,sa,sq].get i,fun _ => σ⟩
     let δ' : Env N 3 := ⟨fun i => [ν.bound 5,ν.bound 10,ν.bound 11].get i,ν.free⟩
     exact (forces_env_l (M := N) (B := P) (R := V) (z := P) native.1
@@ -423,8 +423,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
@@ -497,9 +497,9 @@ private theorem td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ : E
     (generic : Generic_d N (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) U) (hp : U (ρ.bound 15)) :
     Formula.satisfies ρ td_output_m := by
   let hN := ZFC.models_zf_l hZFC
-  obtain ⟨⟨hw, hd, rank, hA, ha, pair, space, tree, pair', space', tree', collapse, order⟩, checks, force⟩ :=
+  obtain_dep ⟨⟨hw, hd, rank, hA, ha, pair, space, tree, pair', space', tree', collapse, order⟩, checks, force⟩ :=
     (td_input_sat_l hN ρ).mp input
-  obtain ⟨e, hv, he, hi⟩ := check_map_l O hN generic hp
+  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hN generic hp
   let E := extension_l N hN (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) U
   have hE : E.Models ZF := preserves_zf_l O hN generic
   let η : Env N 8 := ⟨fun i => (td_names_m i).eval ρ, fun _ => (td_names_m 0).eval ρ⟩
@@ -520,8 +520,8 @@ private theorem td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ : E
   exact (td_output_sat_l hN ρ).mpr result
 
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hM" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "hM" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 任一正坍缩条件迫使两树穷尽已足够；不把泛型存在性列为调用前提。 -/
 theorem td_ground_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
@@ -544,10 +544,10 @@ theorem td_ground_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
     η.bound 0, η.bound 1, η.bound 2, η.bound 3, η.bound 4, η.bound 5, η.bound 6, η.bound 7].get i, η.free⟩
   have names : ∀ i, (td_names_m i).eval ρ = η.bound i := by
     simp only [Fin.forall_fin_succ]
-    exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun i => Fin.elim0 i⟩
+    exact_pack ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun i => Fin.elim0 i⟩
   have parameters : ∀ i, (td_parameters_m i).eval ρ = [ω, A, Y, F, T, Z, G, S].get i := by
     simp only [Fin.forall_fin_succ]
-    exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun i => Fin.elim0 i⟩
+    exact_pack ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun i => Fin.elim0 i⟩
   have input : Td_input_d hM ρ := by
     refine ⟨⟨hw, hd, rank, hA, ha, pair, space, tree, pair', space', tree', collapse, order⟩,
       fun i => ?_, ?_⟩
@@ -571,8 +571,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_cover_data_d.ground_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ) {V : M.Domain}
@@ -586,7 +586,7 @@ theorem Qs_cover_data_d.ground_l {φ : Formula 1 4} (hc : φ.FreeClosed)
       ([ρ.bound 0,ρ.bound 0,ρ.bound 65,ρ.bound 68,ρ.bound 70,ρ.bound 65,ρ.bound 68,ρ.bound 71].get i) :=
     Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
-  obtain ⟨a,_,ha⟩ := data.omega.1.1
+  obtain_dep ⟨a,_,ha⟩ := data.omega.1.1
   exact td_ground_l hZFC data.omega hd rank inside ha data.link.tree.letters.product data.link.tree.sequences data.pos.tree
     data.link.tree.letters.product data.link.tree.sequences data.neg.tree data.collapse data.order data.positive data.nonzero η
     (fun i => parameters i ▸ data.checks i) (data.forces_l hZFC hc ρ)
@@ -602,7 +602,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Td_winner_d (b : Bool) (ω A Y F T Z G S H J B W σ : M.Domain) : Prop where
   finite : Fseq_space_d I ω A H
@@ -617,7 +617,7 @@ theorem tp_payoff_l (ω A Y F T B : M.Domain) :
     ∃ W, ∀ x, M.mem x W ↔ M.mem x B ∧ Tp_projection_d I ω A Y F T x := by
   let ρ : Env M 5 := ⟨fun i => [ω, A, Y, F, T].get i, fun _ => ω⟩
   let φ : UnarySchema 5 := { code := closedₛ tp_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  obtain ⟨W, read⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain_dep ⟨W, read⟩ := ZF.separation_exists_d hZF φ ρ B
   exact ⟨W, fun x => (read x).trans (and_congr_right fun _ => readₛ tp_projection_sat_l I hZF.1 ..)⟩
 
 theorem td_winner_l {ω A Γ Y F T Λ Z G S : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
@@ -631,7 +631,7 @@ theorem td_winner_l {ω A Γ Y F T Λ Z G S : M.Domain} (hw : M.IsOmega ω) (dc 
   · have avoid x (fx : M.IsSetFunctionFromTo I x ω A) (follow : Cg_follows_d I true ω J σ x) :
         ¬ Tp_projection_d I ω A Z G S x :=
       disjoint x ((payoff x).mp (win.2 x ((runs x).mpr fx) follow)).2
-    exact ⟨true, H, J, B, W, σ, hist, runs, turns, payoff, win,
+    exact_pack ⟨true, H, J, B, W, σ, hist, runs, turns, payoff, win,
       tp_certificate_l hZF hw dc pair' space' tree' hist win.1 avoid⟩
   · have avoid x (fx : M.IsSetFunctionFromTo I x ω A) (follow : Cg_follows_d I false ω J σ x) :
         ¬ Tp_projection_d I ω A Y F T x := by
@@ -639,14 +639,14 @@ theorem td_winner_l {ω A Γ Y F T Λ Z G S : M.Domain} (hw : M.IsOmega ω) (dc 
       have enters : Tp_projection_d I ω A Z G S x := Classical.byContradiction
         (fun no => win.2 x ((runs x).mpr fx) follow ((payoff x).mpr ⟨(runs x).mpr fx, no⟩))
       exact disjoint x yes enters
-    obtain ⟨W, payoff'⟩ := tp_payoff_l hZF ω A Y F T B
-    exact ⟨false, H, J, B, W, σ, hist, runs, turns, payoff',
+    obtain_dep ⟨W, payoff'⟩ := tp_payoff_l hZF ω A Y F T B
+    exact_pack ⟨false, H, J, B, W, σ, hist, runs, turns, payoff',
       ⟨win.1, fun x hx follow yes => avoid x ((runs x).mp hx) follow ((payoff' x).mp yes).2⟩,
       tp_certificate_l hZF hw dc pair space tree hist win.1 avoid⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "hM" => ZFC.models_zf_l hZFC
-local notation "K" => kp_pair_l (ZF.modelsKP hM)
+local_alias "hM" => ZFC.models_zf_l hZFC
+local_alias "K" => kp_pair_l (ZF.modelsKP hM)
 
 /-! 
 双树输入所需的坍缩条件集与反向包含序可以直接由有限序列坍缩工厂生成。
@@ -657,7 +657,7 @@ theorem td_collapse_order_l {ω δ : M.Domain} (hw : M.IsOmega ω) :
     ∃ C Q, Fseq_space_d K ω δ C ∧
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
       Cond_order_d M C Q C := by
-  obtain ⟨C, Q, space, order, base⟩ := fseq_collapse_order_l hM hw δ
+  obtain_dep ⟨C, Q, space, order, base⟩ := fseq_collapse_order_l hM hw δ
   exact ⟨C, Q, space, base, order⟩
 
 /-! 给定一个正条件，有限的八个双树参数可以统一取其 check 名称。 -/
@@ -667,7 +667,7 @@ theorem td_check_env_l {ω A Y F T Z G S C p : M.Domain} (hZFC : M.Models ZFC)
       ∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i) := by
   let v : Fin 8 → M.Domain := [ω, A, Y, F, T, Z, G, S].get
   have hZF : M.Models ZF := ZFC.models_zf_l hZFC
-  obtain ⟨η, checks, _⟩ := YesMetaZFC.Model.Forcing.Internal.check_env_l
+  obtain_dep ⟨η, checks, _⟩ := YesMetaZFC.Model.Forcing.Internal.check_env_l
     (M := M) (B := C) (n := 8) (b := p) hZF hp v
   exact ⟨η, checks⟩
 
@@ -715,7 +715,7 @@ theorem td_basic_input_l {ω δ A Y F T Z G S : M.Domain}
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
       M.mem p C ∧ p ≠ C ∧
       (∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i)) := by
-  obtain ⟨C, Q, collapse, order, _⟩ := td_collapse_order_l hZFC (δ := δ) hw
+  obtain_dep ⟨C, Q, collapse, order, _⟩ := td_collapse_order_l hZFC (δ := δ) hw
   let e : M.Domain := Classical.choose (KP.exists_empty (ZF.modelsKP hM))
   have empty : ∀ x, ¬M.mem x e := Classical.choose_spec (KP.exists_empty (ZF.modelsKP hM))
   have he : Num_d 0 e := empty
@@ -725,7 +725,7 @@ theorem td_basic_input_l {ω δ A Y F T Z G S : M.Domain}
     exact KP.mem_irrefl_d (ZF.modelsKP hM) C (eq ▸ hp)
   obtain ⟨η, checks⟩ := td_check_env_l hZFC
     (ω := ω) (A := A) (Y := Y) (F := F) (T := T) (Z := Z) (G := G) (S := S) (C := C) (p := e) hp
-  exact ⟨C, Q, e, η, collapse, order, hp, hn, checks⟩
+  exact_pack ⟨C, Q, e, η, collapse, order, hp, hn, checks⟩
 /-- 优化稿 2.3：一次原坍缩的强迫穷尽给出地面互补、实际赢家及反方树秩。 -/
 theorem td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
     (hw : M.IsOmega ω) (hd : Woodin_d K δ) (rank : V_d K δ X) (hA : M.mem A X) (ha : M.mem a A)
@@ -740,7 +740,7 @@ theorem td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
     (∀ x, M.IsSetFunctionFromTo K x ω A →
       (Tp_projection_d K ω A Y F T x ↔ ¬ Tp_projection_d K ω A Z G S x)) ∧
     ∃ b H J B W σ, Td_winner_d hM b ω A Y F T Z G S H J B W σ := by
-  obtain ⟨cover, winning⟩ := td_ground_l hZFC hw hd rank hA ha pair space tree pair' space' tree'
+  obtain_dep ⟨cover, winning⟩ := td_ground_l hZFC hw hd rank hA ha pair space tree pair' space' tree'
     collapse order hp hn η checks force
   exact ⟨fun x fx => ⟨disjoint x, fun no => (cover x fx).elim id (fun yes => (no yes).elim)⟩,
     td_winner_l hM hw (ZFC.dc_l K hZFC hw) pair space tree pair' space' tree' disjoint winning⟩
@@ -758,8 +758,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_cover_data_d.determinacy_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ)
@@ -795,7 +795,7 @@ theorem Qs_cover_data_d.determinacy_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have disjoint x (yes : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) x)
       (no : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) x) : False :=
     (sound true _ data.pos x yes).disjoint_l hZF hc (sound false _ data.neg x no)
-  obtain ⟨cover,winning⟩ := data.ground_l hZFC hc ρ hd rank inside
+  obtain_dep ⟨cover,winning⟩ := data.ground_l hZFC hc ρ hd rank inside
   refine ⟨cover,fun x fx => ⟨⟨sound true _ data.pos x,?_⟩,⟨sound false _ data.neg x,?_⟩⟩,?_⟩
   · intro yes
     exact (cover x fx).elim id (fun no => ((yes.disjoint_l hZF hc) (sound false _ data.neg x no)).elim)
@@ -818,8 +818,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_cover_data_d.no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ)
@@ -831,15 +831,15 @@ theorem Qs_cover_data_d.no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (aC : ∃ i, Rd_entry_d i (ρ.bound 10) (ρ.bound 42))
     {V : M.Domain} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
     (inside : M.mem (ρ.bound 0) V) : False := by
-  obtain ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence AC σC aC hd rank inside
-  obtain ⟨_,r,_,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) data.omega
+  obtain_dep ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence AC σC aC hd rank inside
+  obtain_dep ⟨_,r,_,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) data.omega
   have fr := fn0_function_l (ZF.modelsKP hZF) basis.constant
   have query : ∃ sign, Lq_signed_d hZF φ sign (ρ.bound 0) (ρ.bound 10) r := by
     rcases cover r fr with yes | no
     · exact ⟨true,((truth r fr).1).mp yes⟩
     · exact ⟨false,((truth r fr).2).mp no⟩
-  obtain ⟨sign,query⟩ := query
-  obtain ⟨w,b,a,x₀,S,T,c,A,ew,ea,_,space,seed,finite,present,least,bad,_⟩ := query.native_l hZF hc
+  obtain_dep ⟨sign,query⟩ := query
+  obtain_dep ⟨w,b,a,x₀,S,T,c,A,ew,ea,_,space,seed,finite,present,least,bad,_⟩ := query.native_l hZF hc
   let L := Relative.lr_model_l hZF
   have hL : L.Models ZF := Relative.lr_model_zf_l hZF
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -892,8 +892,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
@@ -913,18 +913,18 @@ theorem qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Do
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) ω A₀)
     {α Vα : M.Domain} (hα : Woodin_d I α) (rankα : V_d I α Vα)
     (inside : M.mem ω.val Vα) (bound : M.MemberSubset α κ.val) : False := by
-  obtain ⟨e,he,_⟩ := hw.1.1
-  obtain ⟨u,S,L,T,E,K,Wₛ,D,J,Ys,ds,hs,Fs,As,sh,_⟩ := sh_tree_exists_l hZFC hw source.1
+  obtain_dep ⟨e,he,_⟩ := hw.1.1
+  obtain_dep ⟨u,S,L,T,E,K,Wₛ,D,J,Ys,ds,hs,Fs,As,sh,_⟩ := sh_tree_exists_l hZFC hw source.1
     (B := e) (fun x hx => (he x hx).elim)
     (ZF.finite_countable_l I hZF hw (ZF.finite_empty_l I hZF hw he))
-  obtain ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l hZF hw X P.val V.val
-  obtain ⟨base,fb,_⟩ := ZF.exists_constantFunction hZF I (source := ω.val) ω.property
-  obtain ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
+  obtain_dep ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l hZF hw X P.val V.val
+  obtain_dep ⟨base,fb,_⟩ := ZF.exists_constantFunction hZF I (source := ω.val) ω.property
+  obtain_dep ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
       de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩ :=
     qs_context_l hZF (dq_signed_closed_l hc) hw sh gn P.property V.property A₀.property σ.property a₀.property
       (fn0_of_function_l (ZF.modelsKP hZF) fb)
-  obtain ⟨Q,U,collapse,order,_⟩ := td_collapse_order_l hZFC (δ := α) hw
-  obtain ⟨p,emptyP,hpω⟩ := hw.1.1
+  obtain_dep ⟨Q,U,collapse,order,_⟩ := td_collapse_order_l hZFC (δ := α) hw
+  obtain_dep ⟨p,emptyP,hpω⟩ := hw.1.1
   have hp : M.mem p Q := (collapse p).mpr ⟨p,hpω,ds_empty_fun_l I emptyP⟩
   have nz : p ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hp)
   obtain ⟨η,data⟩ := qs_cover_context_l hZFC hc source trans rank ω hw certificate
@@ -951,8 +951,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem qs_no_derived_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
@@ -976,7 +976,7 @@ theorem qs_no_derived_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R �
   dsimp only
   intro G generic j ground Z q value minimum
   have target := ZFC.models_zf_l (certificate.native_l I hZF hw)
-  obtain ⟨q₀,o',sa,sq,_,empty',ca,cq,_,forced,_⟩ :=
+  obtain_dep ⟨q₀,o',sa,sq,_,empty',ca,cq,_,forced,_⟩ :=
     name.minimum_top_l native hc hwN fa.1 product generic j ground value minimum
   have eq : o' = o := native.1.eq_of_same_members _ _ (fun x => iff_of_false (empty' x) (empty x))
   subst o'
@@ -1004,8 +1004,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S₀ θ π K : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -1046,7 +1046,7 @@ theorem qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S₀
     ((smem_formula_l I source nx (Formula.isOmega .newest) ρ).mp
       ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nx hZF.1 ω hw)))
   -- 返回图实际生产初等映射及目标 ZFC；不可数性只用于真实返回像 K。
-  obtain ⟨e,elem,values⟩ := returned.project_l I hZF hw source.1 target.1
+  obtain_dep ⟨e,elem,values⟩ := returned.project_l I hZF hw source.1 target.1
   have eqω : (e ω).val = ω.val := returned.1.1.1.2 _ _ _ (values ω)
     (returned.omega_l I hZF hw trans (v_transitive_l I rank) source target ω.property)
   have eqκ : (e κ).val = K := returned.1.1.1.2 _ _ _ (values κ) image
@@ -1058,21 +1058,21 @@ theorem qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S₀
   let D := Relative.la_model_l (M := E) S (ZF.models_kpi_l hE)
   have hD : D.Models ZF := Relative.la_model_zf_l (M := E) S hE tc.1
   let J := kp_pair_l (ZF.modelsKP hD)
-  obtain ⟨j',ground',_,models⟩ := name.derived_model_l native (G := G) (Z := Z) hwN fa product generic value
+  obtain_dep ⟨j',ground',_,models⟩ := name.derived_model_l native (G := G) (Z := Z) hwN fa product generic value
   have eqj : j' = j := funext fun a => (ground' a).unique_l (product.order_l native) native generic (ground a)
   subst j'
-  obtain ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
-  obtain ⟨T,finite⟩ := ZF.fseq_space_exists_l J hD seed.1.1 w
+  obtain_dep ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
+  obtain_dep ⟨T,finite⟩ := ZF.fseq_space_exists_l J hD seed.1.1 w
   have ha := name.ground_real_l native hwN fa product generic j ground value binary.1
   let a : D.Domain := ⟨j a₀,Relative.la_transitive_l (M := E) S (ZF.models_kpi_l hE) tc.1 b.property (eb.symm ▸ ha)⟩
   have real : D.mem a b := by
     change E.mem (j a₀) b.val
     exact eb.symm ▸ ha
-  refine ⟨w,b,s,T,a,ew,eb,es,rfl,seed,finite,real,fun q A present => ?_⟩
+  refine_pack ⟨w,b,s,T,a,ew,eb,es,rfl,seed,finite,real,fun q A present => ?_⟩
   apply Classical.byContradiction
   intro bad
   have failed : Jp_bad_d J φ w s b T a q := ⟨A,present,bad⟩
-  obtain ⟨d,least⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q) hc failed
+  obtain_dep ⟨d,least⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q) hc failed
   have minimum : Dm_min_d hE φ Z (j a₀) d.val := ⟨S,tc,b,a,d,eb,rfl,rfl,real,w,s,T,seed.1,seed.2,finite,least⟩
   exact qs_no_derived_minimum_l hZFC hc target (v_transitive_l I rank) rank native e elem ω hwN hw' cert'
     fa product name binary empty alphabet card sequence hα rankα (eqω.symm ▸ inside) (eqκ.symm ▸ bound)
@@ -1091,8 +1091,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "K" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "K" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
 /-- 输出同一 e(σ) 的目标获胜性；目标只需 ZF，I 的分支才使用覆盖。 -/
@@ -1118,15 +1118,15 @@ theorem Td_winner_d.outward_l {b : Bool} {ω A Y F T Z G S H J B W σ : M.Domain
     constructor
     · intro hn
       obtain ⟨k, hk, rfl⟩ := (he J n).mp hn
-      obtain ⟨hkw, even⟩ := (winner.turns k).mp hk
+      obtain_dep ⟨hkw, even⟩ := (winner.turns k).mp hk
       exact ⟨(image_member_l e hi he).mpr hkw, (image_even_l hM hN e hi he hw).mp even⟩
     · rintro ⟨hn, even⟩
       obtain ⟨k, hk, rfl⟩ := (he ω n).mp hn
       exact (image_member_l e hi he).mpr ((winner.turns k).mpr
         ⟨hk, (image_even_l hM hN e hi he hw).mpr even⟩)
-  obtain ⟨B', runs⟩ := ZF.exists_functionSpace hN K (e ω) (e A)
-  obtain ⟨W', payoff⟩ := tp_payoff_l hN (e ω) (e A) (e Y) (e F) (e T) B'
-  refine ⟨B', W', hist, runs, turns, payoff, ⟨cert'.1, ?_⟩, cert'⟩
+  obtain_dep ⟨B', runs⟩ := ZF.exists_functionSpace hN K (e ω) (e A)
+  obtain_dep ⟨W', payoff⟩ := tp_payoff_l hN (e ω) (e A) (e Y) (e F) (e T) B'
+  refine_pack ⟨B', W', hist, runs, turns, payoff, ⟨cert'.1, ?_⟩, cert'⟩
   intro x hx follows
   have fx := (runs x).mp hx
   cases b

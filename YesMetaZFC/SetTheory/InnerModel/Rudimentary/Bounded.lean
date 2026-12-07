@@ -15,15 +15,15 @@ variable {M : Structure.{u}}
 inductive Ri_sym where
   | prod | mid | last | range | mem | fibers
 
-def ri_left_l {α : Type u} : Ri_sym → α → α → α
+noncomputable def ri_left_l {α : Type u} : Ri_sym → α → α → α
   | .prod, x, _ | .range, x, _ | .mem, x, _ => x
   | .mid, _, y | .last, _, y | .fibers, _, y => y
 
-def ri_right_l {α : Type u} : Ri_sym → α → α → α
+noncomputable def ri_right_l {α : Type u} : Ri_sym → α → α → α
   | .prod, _, y | .fibers, _, y => y
   | .mid, x, _ | .last, x, _ | .range, x, _ | .mem, x, _ => x
 
-def Ri_valid_d (p : M.Domain) : Prop := ∃ a b, KPair_d M p a b
+noncomputable def Ri_valid_d (p : M.Domain) : Prop := ∃ a b, KPair_d M p a b
 
 set_predicate Ri_valid_bounds_d / ri_valid_m (p) in M satisfies ri_valid_read_l :=
   ⟪∃ s ∈ p, ∃ a ∈ s, ∃ t ∈ p, ∃ b ∈ t, kpair0_sat_l(p, a, b)⟫
@@ -37,9 +37,9 @@ theorem ri_valid_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p : Term n) :
   constructor
   · rintro ⟨_, _, a, _, _, _, b, _, h⟩; exact ⟨a, b, h⟩
   · rintro ⟨a, b, h⟩
-    obtain ⟨s, hs, ha⟩ := (kpair_union_l M h a).mpr (Or.inl rfl)
-    obtain ⟨t, ht, hb⟩ := (kpair_union_l M h b).mpr (Or.inr rfl)
-    exact ⟨s, hs, a, ha, t, ht, b, hb, h⟩
+    obtain_dep ⟨s, hs, ha⟩ := (kpair_union_l M h a).mpr (Or.inl rfl)
+    obtain_dep ⟨t, ht, hb⟩ := (kpair_union_l M h b).mpr (Or.inr rfl)
+    exact_pack ⟨s, hs, a, ha, t, ht, b, hb, h⟩
 
 variable (hE : Extensional M) (k : Ri_sym) in
 set_predicate Ri_guard_d / ri_guard_m (a b) in M using hE :=
@@ -53,7 +53,7 @@ set_predicate Ri_guard_d / ri_guard_m (a b) in M using hE :=
 theorem ri_guard_delta_l {n} (k : Ri_sym) (a b : Term n) : (ri_guard_m k a b).IsDelta0 := by
   cases k <;> first | exact ri_valid_delta_l _ | exact .mem _ _ | exact .truth
 
-def Ri_value_d : Ri_sym → M.Domain → M.Domain → M.Domain → M.Domain → Prop
+noncomputable def Ri_value_d : Ri_sym → M.Domain → M.Domain → M.Domain → M.Domain → Prop
   | .prod, _, a, b, w => KPair_d M w a b
   | .mid, _, a, b, w => ∃ p q, KPair_d M a p q ∧ Rd_triple_d w p b q
   | .last, _, a, b, w => ∃ p q, KPair_d M a p q ∧ Rd_triple_d w p q b
@@ -73,7 +73,7 @@ private set_predicate Ri_range_bounds_d / ri_range_value_m (a w) in M :=
 private set_predicate Ri_mem_value_d / ri_mem_value_m (a b w) in M :=
   ⟪a ∈ b ∧ kpair0_sat_l(w, a, b)⟫
 
-def ri_value_m {n} : Ri_sym → Term n → Term n → Term n → Term n → Formula 1 n
+noncomputable def ri_value_m {n} : Ri_sym → Term n → Term n → Term n → Term n → Formula 1 n
   | .prod, _, a, b, w => kpair0_m w a b
   | .mid, _, a, b, w => ri_mid_value_m a b w
   | .last, _, a, b, w => ri_last_value_m a b w
@@ -103,52 +103,52 @@ theorem ri_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Ri_sym) (x a
   · constructor
     · rintro ⟨_, _, p, _, _, _, q, _, h, g⟩; exact ⟨p, q, h, g⟩
     · rintro ⟨p, q, h, g⟩
-      obtain ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
-      obtain ⟨t, ht, hq⟩ := (kpair_union_l M h q).mpr (Or.inr rfl)
-      exact ⟨s, hs, p, hp, t, ht, q, hq, h, g⟩
+      obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
+      obtain_dep ⟨t, ht, hq⟩ := (kpair_union_l M h q).mpr (Or.inr rfl)
+      exact_pack ⟨s, hs, p, hp, t, ht, q, hq, h, g⟩
   · constructor
     · rintro ⟨_, _, p, _, _, _, q, _, h, g⟩; exact ⟨p, q, h, g⟩
     · rintro ⟨p, q, h, g⟩
-      obtain ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
-      obtain ⟨t, ht, hq⟩ := (kpair_union_l M h q).mpr (Or.inr rfl)
-      exact ⟨s, hs, p, hp, t, ht, q, hq, h, g⟩
+      obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
+      obtain_dep ⟨t, ht, hq⟩ := (kpair_union_l M h q).mpr (Or.inr rfl)
+      exact_pack ⟨s, hs, p, hp, t, ht, q, hq, h, g⟩
   · constructor
     · rintro ⟨_, _, p, _, h⟩; exact ⟨p, h⟩
     · rintro ⟨p, h⟩
-      obtain ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
+      obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
       exact ⟨s, hs, p, hp, h⟩
 
 theorem ri_total_l (hKP : M.Models KP) (k : Ri_sym) (x a b : M.Domain)
     (h : Ri_guard_d k a b) : ∃ w, Ri_value_d k x a b w := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have triple (p q r : M.Domain) : ∃ w, Rd_triple_d w p q r := by
-    obtain ⟨s, hs⟩ := I.total q r
-    obtain ⟨w, hw⟩ := I.total p s
+    obtain_dep ⟨s, hs⟩ := I.total q r
+    obtain_dep ⟨w, hw⟩ := I.total p s
     exact ⟨w, s, hs, hw⟩
   cases k with
   | prod => exact I.total a b
-  | mid => obtain ⟨p, q, hp⟩ := h; exact (triple p b q).imp (fun w hw => ⟨p, q, hp, hw⟩)
-  | last => obtain ⟨p, q, hp⟩ := h; exact (triple p q b).imp (fun w hw => ⟨p, q, hp, hw⟩)
-  | range => obtain ⟨p, q, hp⟩ := h; exact ⟨q, p, hp⟩
+  | mid => obtain_dep ⟨p, q, hp⟩ := h; exact (triple p b q).imp (fun w hw => ⟨p, q, hp, hw⟩)
+  | last => obtain_dep ⟨p, q, hp⟩ := h; exact (triple p q b).imp (fun w hw => ⟨p, q, hp, hw⟩)
+  | range => obtain_dep ⟨p, q, hp⟩ := h; exact ⟨q, p, hp⟩
   | mem => exact (I.total a b).imp (fun _ hw => ⟨h, hw⟩)
   | fibers => exact rd_fiber_exists_l hKP x a
 
 theorem ri_unique_l (hE : Extensional M) {k : Ri_sym} {x a b v w : M.Domain}
     (h : Ri_value_d k x a b v) (g : Ri_value_d k x a b w) : v = w := by
   have triple {v w a b c : M.Domain} (h : Rd_triple_d v a b c) (g : Rd_triple_d w a b c) : v = w := by
-    obtain ⟨p, hp, hv⟩ := h
-    obtain ⟨q, hq, hw⟩ := g
+    obtain_dep ⟨p, hp, hv⟩ := h
+    obtain_dep ⟨q, hq, hw⟩ := g
     have he := kpair_unique_l M hE hp hq
     subst q
     exact kpair_unique_l M hE hv hw
   cases k with
   | prod => exact kpair_unique_l M hE h g
   | mid | last =>
-    obtain ⟨p, q, hp, hv⟩ := h
-    obtain ⟨r, s, hr, hw⟩ := g
+    obtain_dep ⟨p, q, hp, hv⟩ := h
+    obtain_dep ⟨r, s, hr, hw⟩ := g
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hr
     exact triple hv hw
-  | range => obtain ⟨p, hp⟩ := h; obtain ⟨q, hq⟩ := g; exact (kpair_injective_l M hp hq).2
+  | range => obtain_dep ⟨p, hp⟩ := h; obtain_dep ⟨q, hq⟩ := g; exact (kpair_injective_l M hp hq).2
   | mem => exact kpair_unique_l M hE h.2 g.2
   | fibers => exact hE.eq_of_same_members v w (fun t => (h t).trans (g t).symm)
 
@@ -160,7 +160,7 @@ theorem ri_guard_of_value_l {k : Ri_sym} {x a b w : M.Domain} (h : Ri_value_d k 
   | range => exact h.elim fun p hp => ⟨p, w, hp⟩
   | mem => exact h.1
 
-def Ri_image_d (k : Ri_sym) (x y W : M.Domain) : Prop := ∀ t, M.mem t W ↔
+noncomputable def Ri_image_d (k : Ri_sym) (x y W : M.Domain) : Prop := ∀ t, M.mem t W ↔
   ∃ a, M.mem a (ri_left_l k x y) ∧ ∃ b, M.mem b (ri_right_l k x y) ∧ Ri_value_d k x a b t
 
 variable (hE : Extensional M) (k : Ri_sym) in
@@ -188,13 +188,13 @@ theorem ri_image_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Ri_sym) (x y 
   constructor
   · rintro ⟨h, g⟩ t
     refine ⟨h t, fun ⟨a, ha, b, hb, ht⟩ => ?_⟩
-    obtain ⟨s, hs, hv⟩ := g a ha b hb (ri_guard_of_value_l ht)
+    obtain_dep ⟨s, hs, hv⟩ := g a ha b hb (ri_guard_of_value_l ht)
     exact (ri_unique_l hKP.1 hv ht) ▸ hs
   · intro h
     exact ⟨fun t => (h t).mp, fun a ha b hb hg =>
       (ri_total_l hKP k (x.eval ρ) a b hg).elim fun t ht => ⟨t, (h t).mpr ⟨a, ha, b, hb, ht⟩, ht⟩⟩
 
-def ri_symbol_l : Ri_sym → Rd_sym
+noncomputable def ri_symbol_l : Ri_sym → Rd_sym
   | .prod => .prod | .mid => .mid | .last => .last | .range => .range | .mem => .mem | .fibers => .fibers
 
 theorem ri_image_value_l (k : Ri_sym) (x y z W : M.Domain) :

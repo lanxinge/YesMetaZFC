@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaBody
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 模式正文的有限表重命名
@@ -12,9 +13,9 @@ open _root_.YesMetaZFC.SetTheory
 open _root_.YesMetaZFC.SetTheory.Definitional
 set_option autoImplicit false
 
-def lift (table : List Nat) : List Nat := 0 :: table.map Nat.succ
+noncomputable def lift (table : List Nat) : List Nat := 0 :: table.map Nat.succ
 
-def encodeMap {sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) :
+noncomputable def encodeMap {sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) :
     List Nat := List.ofFn (fun index => (indexMap index).val)
 
 @[simp] theorem encodeMap_length {sourceDepth targetDepth : Nat}
@@ -29,11 +30,11 @@ def encodeMap {sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fi
     lift (encodeMap indexMap) = encodeMap (BoundEmbedding.lift indexMap) := by
   simp [encodeMap, lift, List.ofFn_succ, BoundEmbedding.lift, List.map_ofFn, Function.comp_def]
 
-def term (table : List Nat) : Tree → Option Tree
+noncomputable def term (table : List Nat) : Tree → Option Tree
   | .node 0 [(.node index [])] => (fun target => .node 0 [leaf target]) <$> table[index]?
   | _ => none
 
-def formula (table : List Nat) (input : Tree) : Option Tree :=
+noncomputable def formula (table : List Nat) (input : Tree) : Option Tree :=
   match input with
   | .node 0 [] => some (leaf 0)
   | .node 1 [] => some (leaf 1)
@@ -179,7 +180,7 @@ theorem formula_eq_none_iff (table : List Nat) (input : Tree) :
   simpa only [SchemaBody.check, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] using h
 
 /-- 表中每个目标索引均须落在目标作用域内，即使该位置未在正文中使用。 -/
-def valid (targetDepth : Nat) (table : List Nat) : Bool :=
+noncomputable def valid (targetDepth : Nat) (table : List Nat) : Bool :=
   table.all (fun index => decide (index < targetDepth))
 
 theorem valid_eq_true_iff (targetDepth : Nat) (table : List Nat) :
@@ -207,7 +208,7 @@ theorem valid_eq_true_iff (targetDepth : Nat) (table : List Nat) :
         ih.mpr (fun index hIndex => h index (.tail _ hIndex))]
       rfl
 
-def indexMap (targetDepth : Nat) (table : List Nat) (hValid : valid targetDepth table = true) :
+noncomputable def indexMap (targetDepth : Nat) (table : List Nat) (hValid : valid targetDepth table = true) :
     Fin table.length → Fin targetDepth := fun index =>
   ⟨table[index.val]'index.isLt,
     (valid_eq_true_iff targetDepth table).mp hValid _ (List.getElem_mem index.isLt)⟩
@@ -236,7 +237,7 @@ theorem formula_eq_some_iff (targetDepth : Nat) (table : List Nat)
   · intro h
     have hSome : (formula table input).isSome = true := by rw [h]; rfl
     rw [formula_isSome] at hSome
-    obtain ⟨body, hClosed, hCode⟩ := (SchemaBody.check_eq_true_iff table.length input).mp hSome
+    obtain_dep ⟨body, hClosed, hCode⟩ := (SchemaBody.check_eq_true_iff table.length input).mp hSome
     have hOutput := formula_encode_rename (indexMap targetDepth table hValid) body hClosed
     rw [encode_indexMap, hCode] at hOutput
     exact ⟨body, hClosed, hCode, Option.some.inj (hOutput.symm.trans h)⟩
@@ -264,7 +265,7 @@ theorem decode_formula (targetDepth : Nat) (table : List Nat)
         ((Definitional.Formula.freeClosed_rename _ body).mpr hClosed)
 
 /-- 完整执行入口先检查目标表，再递归检查和重命名原始正文。 -/
-def run (targetDepth : Nat) (table : List Nat) (input : Tree) : Option Tree :=
+noncomputable def run (targetDepth : Nat) (table : List Nat) (input : Tree) : Option Tree :=
   if valid targetDepth table then formula table input else none
 
 theorem run_isSome (targetDepth : Nat) (table : List Nat) (input : Tree) :

@@ -11,7 +11,7 @@ set_option autoImplicit false
 universe u v w
 variable {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
 
-def prefix_m (φ : OpenFormula σ (s :: s :: Δ))
+noncomputable def prefix_m (φ : OpenFormula σ (s :: s :: Δ))
     (L E : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (D V : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (R : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ) :

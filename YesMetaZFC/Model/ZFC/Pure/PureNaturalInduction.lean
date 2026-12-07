@@ -14,8 +14,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable abbrev omega (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=
@@ -90,7 +90,7 @@ theorem application_member (hℳ : Theory.Models ℳ theory)
   (PureRelationFunctions.application_spec hMapping.1 ((hMapping.2.1 input).mp hInput) _).mp
     (((PureDifferenceStage.realizes hℳ).function .application (.cons function (.cons input .nil)) _).mpr rfl)
 
-def equalValues : Formula S [] [s,s,s] :=
+noncomputable def equalValues : Formula S [] [s,s,s] :=
   .equal (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
     (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here))
 
@@ -108,7 +108,7 @@ theorem omega_recurrence_ext (hℳ : Theory.Models ℳ theory)
   exact PureMappingSpecifications.mapping_ext hℳ hFirst hSecond (fun input hInput =>
     ⟨_, application_member hℳ hFirst hInput, (hValues input hInput).symm ▸ application_member hℳ hSecond hInput⟩)
 
-def equalValuesWithin : Formula S [] [s,s,s,s] :=
+noncomputable def equalValuesWithin : Formula S [] [s,s,s,s] :=
   .imp (Nonlogical.BasicSetTheory.membership_formula (.fvar .here) (.fvar (.there (.there (.there .here)))))
     (.equal (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
       (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here)))

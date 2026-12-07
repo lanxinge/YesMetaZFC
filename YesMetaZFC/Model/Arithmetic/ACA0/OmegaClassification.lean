@@ -12,11 +12,11 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0
 open Logic FirstOrder Logic.Arithmetic.ACA0 Logic.Arithmetic.Recursive.Oracle
 open Logic.Arithmetic.NatPairing Logic.Arithmetic.PrimitiveRecursive RCA0 OracleEnv
 set_option autoImplicit false
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortContext τ}
-local notation "𝒩" => Z2.set_structure_l standard_m C hC
+local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 variable {F : (Nat → Bool) → Prop} {X : Nat → Bool}
 
 private theorem equality_test_m {s : Logic.Arithmetic.Z2.sort_m} (t u : Term τ Γ Δ s)
@@ -25,7 +25,7 @@ private theorem equality_test_m {s : Logic.Arithmetic.Z2.sort_m} (t u : Term τ 
   | num => exact Test_d.eq_m (term_rec_m ν hv t) (term_rec_m ν hv u)
   | set =>
     have fixed (v : Term τ Γ Δ S) (i : Nat) : v.eval (ν i) = v.eval (ν 0) := by
-      obtain ⟨Y, _, ey⟩ := term_rec_m ν hv v
+      obtain_dep ⟨Y, _, ey⟩ := term_rec_m ν hv v
       exact Subtype.ext (funext (fun n => propext ((ey i n).trans (ey 0 n).symm)))
     exact (Test_d.const_m (t.eval (ν 0) = u.eval (ν 0))).congr_m (fun i => by rw [fixed t i, fixed u i])
 
@@ -66,9 +66,9 @@ theorem omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theo
     have hI := (omega_rca_iff_m hF).mp (models_rca_m hA)
     refine ⟨hI.join_m, ?_⟩
     intro X hx P hp
-    obtain ⟨φ, hφ, eφ⟩ := ce_sigma_m hp
+    obtain_dep ⟨φ, hφ, eφ⟩ := ce_sigma_m hp
     let A : Z2.set_l (omega_l hF) := ⟨fun i => X i = true, (family_real_m X).mpr hx⟩
-    obtain ⟨Y, ey⟩ := collect_m hA φ hφ.arith ((Env.empty (M := omega_l hF)).pushFree A)
+    obtain_dep ⟨Y, ey⟩ := collect_m hA φ hφ.arith ((Env.empty (M := omega_l hF)).pushFree A)
     exact Y.property.congr_m (fun i => (ey i).trans (eφ A (fun _ => Iff.rfl) i))
   · rintro ⟨join, closed⟩
     have hI := closed.ideal_m hF join
@@ -86,7 +86,7 @@ theorem omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theo
     | comprehension φ hφ =>
       apply (Automation.ModelClosure.forall_close_iff _).mpr
       intro η
-      obtain ⟨X, hx, hv⟩ := section_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
+      obtain_dep ⟨X, hx, hv⟩ := section_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
       apply (Z2.comprehension_sat_m φ η).mpr
       exact ⟨⟨_, arith_family_m hI closed hx φ hφ _ hv⟩, fun _ => Iff.rfl⟩
 

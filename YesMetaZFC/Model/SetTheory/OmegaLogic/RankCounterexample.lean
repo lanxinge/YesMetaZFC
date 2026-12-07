@@ -9,13 +9,13 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def ol_cut_body_m : Formula 1 4 :=
+noncomputable def ol_cut_body_m : Formula 1 4 :=
   lr_rel_m (ol_counterexample_m (.bound 2) (.bound 1) .newest) (.bound 3) (fun i => .bound (Fin.castSucc i))
 
 theorem ol_cut_body_closed_l : ol_cut_body_m.FreeClosed :=
   lr_rel_closed_l _ (ol_counterexample_m_freeClosed _ _ _ rfl rfl rfl) _ _ rfl (fun _ => rfl)
 
-def ol_cut_env_l (X ω T a : M.Domain) : Env M 4 := ⟨fun i => [a,T,ω,X].get i,fun _ => a⟩
+noncomputable def ol_cut_env_l (X ω T a : M.Domain) : Env M 4 := ⟨fun i => [a,T,ω,X].get i,fun _ => a⟩
 
 private theorem ol_native_ordinal_l (Z : M.Models ZF) {c X R : M.Domain}
     (s : Smem_d (kp_pair_l (ZF.modelsKP Z)) c X R) (tr : M.TransitiveSet X)
@@ -30,8 +30,8 @@ private theorem ol_native_ordinal_l (Z : M.Models ZF) {c X R : M.Domain}
       ((Formula.satisfies_isOrdinal_iff ρ .newest).trans (rt_ordinal_iff_l tr n (ZF.modelsKP Z) a)))
 
 variable (C : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l C
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 小偏序的实际反例可在地面不可达初段中用同一滤子读取。 -/
 theorem ol_local_counterexample_l {ω κ X T a α B R z : M.Domain} (hw : M.IsOmega ω)
@@ -46,7 +46,7 @@ theorem ol_local_counterexample_l {ω κ X T a α B R z : M.Domain} (hw : M.IsOm
       let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
       Ol_rank_d J (j ω) (j α) (j T) ∧ ¬ Ol_sentence_d J (j ω) (j α) (j a)) :
     Formula.satisfies (ol_cut_env_l X ω T a) ol_cut_body_m := by
-  obtain ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
+  obtain_dep ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
   let N := smdl_structure_l I (R := S) s.1.2.1
   let ZN := ZFC.models_zf_l (zc.native_l I Z hw)
   have tr := v_transitive_l I rank
@@ -62,8 +62,8 @@ theorem ol_local_counterexample_l {ω κ X T a α B R z : M.Domain} (hw : M.IsOm
   let gN := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val inj f (B := B₀) (R := S₀) (z := z₀)
   let b₀ : N.Domain := ⟨b,tr B bX b (g.proper b gb).1⟩
   have ord := (ol_native_ordinal_l Z s tr A).mpr oα
-  obtain ⟨k,kc,laws⟩ := ol_small_extension_l C s w hw above reg strong rank ZN ON g gb j ji jf jc
-  obtain ⟨ht,ha⟩ := laws A ord (Γ.bound 1) (Γ.bound 0)
+  obtain_dep ⟨k,kc,laws⟩ := ol_small_extension_l C s w hw above reg strong rank ZN ON g gb j ji jf jc
+  obtain_dep ⟨ht,ha⟩ := laws A ord (Γ.bound 1) (Γ.bound 0)
   have hbad : Ol_bad_generic_d ZN (Γ.bound 2) (Γ.bound 1) (Γ.bound 0) :=
     ⟨B₀,S₀,z₀,ON,G ∘ Subtype.val,gN,b₀,gb,k,kc,A,ord,ht.mpr bad.1,fun h => bad.2 (ha.mp h)⟩
   apply (lr_rel_decode_l I s.1 s.2 tr _ (ol_counterexample_m_freeClosed _ _ _ rfl rfl rfl)
@@ -77,7 +77,7 @@ theorem ol_local_counterexample_up_l (d : Nat → M.Domain) (onto : Function.Sur
     (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ) (rank : V_d I κ X)
     (tX : M.mem T X) (aX : M.mem a X) (h : Formula.satisfies (ol_cut_env_l X ω T a) ol_cut_body_m) :
     Ol_bad_generic_d Z ω T a := by
-  obtain ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
+  obtain_dep ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
   let N := smdl_structure_l I (R := S) s.1.2.1
   let ZN := ZFC.models_zf_l (zc.native_l I Z hw)
   have tr := v_transitive_l I rank
@@ -88,16 +88,16 @@ theorem ol_local_counterexample_up_l (d : Nat → M.Domain) (onto : Function.Sur
   have sat := (lr_rel_decode_l I s.1 s.2 tr _ (ol_counterexample_m_freeClosed _ _ _ rfl rfl rfl)
     Γ (ol_cut_env_l X ω T a) (.bound 3) (fun i => .bound (Fin.castSucc i)) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).mp h
-  obtain ⟨B,R,z,p,q,r,α,ON,o,hr,rn,hp,hq,rp,rq,fp,fq⟩ := (ol_counterexample_sat_l ZN.1 Γ (.bound 2) (.bound 1) .newest).mp sat
+  obtain_dep ⟨B,R,z,p,q,r,α,ON,o,hr,rn,hp,hq,rp,rq,fp,fq⟩ := (ol_counterexample_sat_l ZN.1 Γ (.bound 2) (.bound 1) .newest).mp sat
   let O := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val inj f ON
-  obtain ⟨G,g,gr⟩ := internal_generic_l O d onto ((image_member_l Subtype.val inj f).mpr hr) (fun e => rn (inj e))
-  obtain ⟨j,jc,jf,ji⟩ := check_map_l O Z g gr
+  obtain_dep ⟨G,g,gr⟩ := internal_generic_l O d onto ((image_member_l Subtype.val inj f).mpr hr) (fun e => rn (inj e))
+  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O Z g gr
   let gN := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val inj f
-  obtain ⟨k,kc,laws⟩ := ol_small_extension_l C s w hw above reg strong rank ZN ON g gr j ji jf jc
+  obtain_dep ⟨k,kc,laws⟩ := ol_small_extension_l C s w hw above reg strong rank ZN ON g gr j ji jf jc
   have ⟨t,n⟩ := ol_counterexample_read_l ZN ON gN (b := r) gr k kc
     (gN.upward r p gr hp rp) (gN.upward r q gr hq rq) fp fq
-  obtain ⟨ht,ha⟩ := laws α o (Γ.bound 1) (Γ.bound 0)
+  obtain_dep ⟨ht,ha⟩ := laws α o (Γ.bound 1) (Γ.bound 0)
   have ord := (ol_native_ordinal_l Z s tr α).mp o
-  exact ⟨B.val,R.val,z.val,O,G,g,r.val,gr,j,jc,α.val,ord,ht.mp t,fun h => n (ha.mpr h)⟩
+  exact_pack ⟨B.val,R.val,z.val,O,G,g,r.val,gr,j,jc,α.val,ord,ht.mp t,fun h => n (ha.mpr h)⟩
 
 end YesMetaZFC.SetTheory.OmegaLogic

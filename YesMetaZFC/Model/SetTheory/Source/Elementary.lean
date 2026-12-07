@@ -19,13 +19,13 @@ theorem selem_source_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
     (ρ : Env (smdl_structure_l I (R := R) hS.source.2.1) n)
     (η : Env (smdl_structure_l I (R := S) hS.target.2.1) n)
     (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
+  obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
   obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
   obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
   obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
   have hi : Function.Injective v := fun i j hij => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (hij.symm ▸ hv j))
-  obtain ⟨f, hf, hp⟩ := senv_params_l I hZF hD hS.target.2.1 v (fun i => (η.bound i).val)
+  obtain_dep ⟨f, hf, hp⟩ := senv_params_l I hZF hD hS.target.2.1 v (fun i => (η.bound i).val)
     hi (fun i => num_mem_l hZF.1 hω (hv i)) (fun i => (η.bound i).property)
   have hfN := (hD f).mp hf
   have hfX := (hE f).mpr (hfN.mono_target_l I hS.subset)

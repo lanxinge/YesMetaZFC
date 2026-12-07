@@ -18,7 +18,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Td_letter_d (side : Bool) (S z : M.Domain) : Prop :=
+noncomputable def Td_letter_d (side : Bool) (S z : M.Domain) : Prop :=
   ∃ q i p x a b t, M.mem q S ∧ Rd_entry_d i p q ∧
     KPair_d M p x t ∧ KPair_d M t a b ∧ z = (if side then b else a)
 
@@ -35,7 +35,7 @@ theorem td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side : Bool) (S
 
 theorem Td_letter_d.mem_l {side : Bool} {S z X : M.Domain}
     (h : Td_letter_d side S z) (trans : M.TransitiveSet X) (hS : M.mem S X) : M.mem z X := by
-  obtain ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩ := h
+  obtain_dep ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩ := h
   have hqX := trans S hS q hq
   have hpX := (rd_entry_transitive_l trans hqX hi).2
   have htX := (hp.mem_l M trans hpX).2
@@ -68,13 +68,13 @@ theorem td_letter_source_l {X : M.Domain} (trans : M.TransitiveSet X)
   all_goals
     constructor
     · rintro ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩
-      exact ⟨q.val,i.val,p.val,x.val,a.val,b.val,t.val,hq,hi,hp,ht,congrArg Subtype.val eq⟩
+      exact_pack ⟨q.val,i.val,p.val,x.val,a.val,b.val,t.val,hq,hi,hp,ht,congrArg Subtype.val eq⟩
     · rintro ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩
       have hqX := trans _ (S.eval ρ).property q hq
       have bounds := rd_entry_transitive_l trans hqX hi
       have pBounds := hp.mem_l M trans bounds.2
       have tBounds := ht.mem_l M trans pBounds.2
-      exact ⟨⟨q,hqX⟩,hq,⟨i,bounds.1⟩,⟨p,bounds.2⟩,⟨x,pBounds.1⟩,
+      exact_pack ⟨⟨q,hqX⟩,hq,⟨i,bounds.1⟩,⟨p,bounds.2⟩,⟨x,pBounds.1⟩,
         ⟨a,tBounds.1⟩,⟨b,tBounds.2⟩,⟨t,pBounds.2⟩,hi,hp,ht,Subtype.ext eq⟩
 
 set_predicate Td_alphabet_d / td_alphabet_m (S A B) in M :=
@@ -97,23 +97,23 @@ theorem Td_alphabet_d.ext_l (hE : Extensional M)
 
 /-- 两个最小辅助字母载体由同一树的传递闭包内实际分离。 -/
 theorem td_alphabet_exists_l (hZF : M.Models ZF) (S : M.Domain) : ∃ A B, Td_alphabet_d S A B := by
-  obtain ⟨T,trans,hST,_⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF S
+  obtain_dep ⟨T,trans,hST,_⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF S
   have build (side : Bool) : ∃ A, ∀ z, M.mem z A ↔ Td_letter_d side S z := by
     let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
     let φ : UnarySchema 1 := { code := closedₛ td_letter_m side (.bound 1) .newest }
-    obtain ⟨A,ha⟩ := ZF.separation_exists_d hZF φ ρ T
+    obtain_dep ⟨A,ha⟩ := ZF.separation_exists_d hZF φ ρ T
     refine ⟨A,fun z => (ha z).trans ?_⟩
     have read : φ.denote ρ z ↔ Td_letter_d side S z := readₛ td_letter_sat_l hZF.1 ..
     exact ⟨fun hz => read.mp hz.2, fun hz => ⟨hz.mem_l trans hST,read.mpr hz⟩⟩
-  obtain ⟨A,ha⟩ := build false
-  obtain ⟨B,hb⟩ := build true
+  obtain_dep ⟨A,ha⟩ := build false
+  obtain_dep ⟨B,hb⟩ := build true
   exact ⟨A,B,ha,hb⟩
 
 /-- 同一完整节点的两张辅助图自动落在从该树恢复的对应最小字母载体。 -/
 theorem Td_alphabet_d.node_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {S A B k s a b : M.Domain} (alph : Td_alphabet_d S A B) (node : Tg_node_d I k S s a b) :
     (∀ i z, Rd_entry_d i z a → M.mem z A) ∧ (∀ i z, Rd_entry_d i z b → M.mem z B) := by
-  obtain ⟨hs,ha,hb,q,hq,join⟩ := node
+  obtain_dep ⟨hs,ha,hb,q,hq,join⟩ := node
   have codes : I.Codes = KPair_d M := by
     funext p x y
     let ρ : Env M 3 := ⟨fun i => [p,x,y].get i,fun _ => p⟩
@@ -125,13 +125,13 @@ theorem Td_alphabet_d.node_l (I : kpair_convention_l.Interpretation M) (hE : Ext
   constructor
   · intro i z iz
     have iz := point.mp iz
-    obtain ⟨x,y,w,t,p,_,iy,_,ht,hp,ip⟩ := join.2 i ((ha.2 i).mpr ⟨z,iz⟩)
+    obtain_dep ⟨x,y,w,t,p,_,iy,_,ht,hp,ip⟩ := join.2 i ((ha.2 i).mpr ⟨z,iz⟩)
     have eq := ha.1.2 i y z iy iz
     rw [codes] at ht hp
     exact (alph.1 z).mpr ⟨q,i,p,x,y,w,t,hq,point.mpr ip,hp,ht,eq.symm⟩
   · intro i z iz
     have iz := point.mp iz
-    obtain ⟨x,y,w,t,p,_,_,iw,ht,hp,ip⟩ := join.2 i ((hb.2 i).mpr ⟨z,iz⟩)
+    obtain_dep ⟨x,y,w,t,p,_,_,iw,ht,hp,ip⟩ := join.2 i ((hb.2 i).mpr ⟨z,iz⟩)
     have eq := hb.1.2 i w z iw iz
     rw [codes] at ht hp
     exact (alph.2 z).mpr ⟨q,i,p,x,y,w,t,hq,point.mpr ip,hp,ht,eq.symm⟩
@@ -182,7 +182,7 @@ theorem Td_alphabet_d.carrier_mem_l
     (transT : M.TransitiveSet T) (hST : M.mem S T)
     (alphabet : Td_alphabet_d S A B) :
     M.mem A V ∧ M.mem B V := by
-  obtain ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hT
+  obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hT
   have hPm : M.mem P V := v_power_mem_l I hV hδ hT hP
   have subA : M.MemberSubset A T := by
     intro z hz
@@ -203,10 +203,10 @@ theorem Td_alphabet_d.carrier_mem_rank_l
     (hδ : M.IsLimitOrdinal δ) (hS : M.mem S V)
     (alphabet : Td_alphabet_d S A B) :
     M.mem A V ∧ M.mem B V := by
-  obtain ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hS
+  obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hS
   have hPV : M.mem P V := v_power_mem_l I hV hδ hS hP
   have hSP : M.mem S P := (hP S).mpr (fun _ hx => hx)
-  obtain ⟨β, W, hβ, hW, hPW⟩ := (ZF.v_unfold_l I hZF hV P).mp hPV
+  obtain_dep ⟨β, W, hβ, hW, hPW⟩ := (ZF.v_unfold_l I hZF hV P).mp hPV
   have hSW : M.mem S W := hPW S hSP
   have hWV : M.mem W V := ZF.v_mem_l I hZF hW hV hβ
   exact Td_alphabet_d.carrier_mem_l I hZF hV hδ hWV (v_transitive_l I hW) hSW alphabet
@@ -263,15 +263,15 @@ theorem td_tree_of_l (I : kpair_convention_l.Interpretation M)
     (pair : M.IsCartesianProduct I P A B) (triple : M.IsCartesianProduct I Y X P) : Td_tree_d I ω X S := by
   refine ⟨?_,?_⟩
   · intro q hq
-    obtain ⟨n,hn,fn⟩ := (space q).mp (tree.1 q hq)
+    obtain_dep ⟨n,hn,fn⟩ := (space q).mp (tree.1 q hq)
     refine ⟨n,hn,⟨fn.1,fn.2.1⟩,fun i p ip => ?_⟩
-    obtain ⟨x,hx,t,ht,hp⟩ := (triple p).mp (fn.output_mem_of_pairMember ip)
-    obtain ⟨a,ha,b,hb,code⟩ := (pair t).mp ht
-    exact ⟨x,a,b,t,hx,hp,code⟩
+    obtain_dep ⟨x,hx,t,ht,hp⟩ := (triple p).mp (fn.output_mem_of_pairMember ip)
+    obtain_dep ⟨a,ha,b,hb,code⟩ := (pair t).mp ht
+    exact_pack ⟨x,a,b,t,hx,hp,code⟩
   · intro q t n hq hn graph sub
-    obtain ⟨m,hm,fn⟩ := (space q).mp (tree.1 q hq)
+    obtain_dep ⟨m,hm,fn⟩ := (space q).mp (tree.1 q hq)
     have bound i p (ip : M.PairMember I i p t) : M.mem p Y := by
-      obtain ⟨r,code,hr⟩ := ip
+      obtain_dep ⟨r,code,hr⟩ := ip
       exact fn.output_mem_of_pairMember ⟨r,code,sub r hr⟩
     have ft : M.IsSetFunctionFromTo I t n Y := ⟨graph.1,graph.2,
       fun i hi => ((graph.2 i).mp hi).imp fun p hp => ⟨bound i p hp,hp⟩⟩
@@ -296,11 +296,11 @@ theorem td_tree_source_l {X : M.Domain} (trans : M.TransitiveSet X)
     refine ⟨?_,?_⟩
     · intro q hq
       have hqX := trans _ (S.eval ρ).property q hq
-      obtain ⟨n,hn,graph,triples⟩ := nodes ⟨q,hqX⟩ hq
+      obtain_dep ⟨n,hn,graph,triples⟩ := nodes ⟨q,hqX⟩ hq
       refine ⟨n.val,hn,graph,fun i p ip => ?_⟩
       have hp := rd_entry_transitive_l trans hqX ip
-      obtain ⟨x,a,b,t,hx,first,second⟩ := triples ⟨i,hp.1⟩ ⟨p,hp.2⟩ ip
-      exact ⟨x.val,a.val,b.val,t.val,hx,first,second⟩
+      obtain_dep ⟨x,a,b,t,hx,first,second⟩ := triples ⟨i,hp.1⟩ ⟨p,hp.2⟩ ip
+      exact_pack ⟨x.val,a.val,b.val,t.val,hx,first,second⟩
     · intro q t n hq hn graph sub
       have hqX := trans _ (S.eval ρ).property q hq
       exact restricted ⟨q,hqX⟩ hq ⟨t,subsets q t hqX sub⟩
@@ -308,40 +308,40 @@ theorem td_tree_source_l {X : M.Domain} (trans : M.TransitiveSet X)
   · intro tree
     constructor
     · intro q hq
-      obtain ⟨n,hn,graph,triples⟩ := tree.nodes q.val hq
+      obtain_dep ⟨n,hn,graph,triples⟩ := tree.nodes q.val hq
       refine ⟨⟨n,trans _ (ω.eval ρ).property n hn⟩,hn,graph,?_⟩
       intro i p ip
-      obtain ⟨x,a,b,t,hx,first,second⟩ := triples i.val p.val ip
+      obtain_dep ⟨x,a,b,t,hx,first,second⟩ := triples i.val p.val ip
       have hp := first.mem_l M trans p.property
       have ht := second.mem_l M trans hp.2
-      exact ⟨⟨x,hp.1⟩,⟨a,ht.1⟩,⟨b,ht.2⟩,⟨t,hp.2⟩,hx,first,second⟩
+      exact_pack ⟨⟨x,hp.1⟩,⟨a,ht.1⟩,⟨b,ht.2⟩,⟨t,hp.2⟩,hx,first,second⟩
     · intro q hq t n hn graph sub
       exact tree.restriction q.val t.val n.val hq hn graph
         (fun x hx => sub ⟨x,trans t.val t.property x hx⟩ hx)
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 内在树实际恢复通常表示，并使两个辅助域恰为该树的最小出现域。 -/
 theorem Td_tree_d.space_l {ω X S : M.Domain} (tree : Td_tree_d I ω X S) (hω : M.IsOmega ω) :
     ∃ A B P Y F, Td_alphabet_d S A B ∧ M.IsCartesianProduct I P A B ∧
       M.IsCartesianProduct I Y X P ∧ Fseq_space_d I ω Y F ∧ Tree_d F S := by
-  obtain ⟨A,B,alph⟩ := td_alphabet_exists_l hZF S
-  obtain ⟨P,pair⟩ := ZF.exists_cartesianProduct hZF I A B
-  obtain ⟨Y,triple⟩ := ZF.exists_cartesianProduct hZF I X P
-  obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hω Y
+  obtain_dep ⟨A,B,alph⟩ := td_alphabet_exists_l hZF S
+  obtain_dep ⟨P,pair⟩ := ZF.exists_cartesianProduct hZF I A B
+  obtain_dep ⟨Y,triple⟩ := ZF.exists_cartesianProduct hZF I X P
+  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hω Y
   have members q (hq : M.mem q S) : M.mem q F := by
-    obtain ⟨n,hn,graph,triples⟩ := tree.nodes q hq
+    obtain_dep ⟨n,hn,graph,triples⟩ := tree.nodes q hq
     have bound i p (ip : Rd_entry_d i p q) : M.mem p Y := by
-      obtain ⟨x,a,b,t,hx,hp,ht⟩ := triples i p ip
+      obtain_dep ⟨x,a,b,t,hx,hp,ht⟩ := triples i p ip
       have aA := (alph.1 a).mpr ⟨q,i,p,x,a,b,t,hq,ip,hp,ht,rfl⟩
       have bB := (alph.2 b).mpr ⟨q,i,p,x,a,b,t,hq,ip,hp,ht,rfl⟩
       exact (triple p).mpr ⟨x,hx,t,(pair t).mpr ⟨a,aA,b,bB,ht⟩,hp⟩
     exact (space q).mpr ⟨n,hn,graph.1,graph.2,
       fun i hi => ((graph.2 i).mp hi).imp fun p hp => ⟨bound i p hp,hp⟩⟩
-  refine ⟨A,B,P,Y,F,alph,pair,triple,space,members,?_⟩
+  refine_pack ⟨A,B,P,Y,F,alph,pair,triple,space,members,?_⟩
   intro q hq t ht sub
-  obtain ⟨n,hn,fn⟩ := (space t).mp ht
+  obtain_dep ⟨n,hn,fn⟩ := (space t).mp ht
   exact tree.restriction q t n hq hn ⟨fn.1,fn.2.1⟩ sub
 
 end YesMetaZFC.SetTheory.Internal
@@ -369,7 +369,7 @@ set_predicate Td_pending_query_d / td_pending_query0_m (ω A e n j U D k q) boun
     (q ∈ T ↔ td_pending_sat_l(ω, A, k, S, p)))⟫
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_pending_source_l {ν X : M.Domain} (rank : V_d I ν X)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (ω A k S p : Term d) :
@@ -393,7 +393,7 @@ theorem td_pending_source_l {ν X : M.Domain} (rank : V_d I ν X)
 /-- 已选第一辅助字母真实出现，完整树的限制封闭性因此给出空根。 -/
 theorem Td_pending_d.root_l {ω A k S p e : M.Domain} (hω : M.IsOmega ω)
     (pending : Td_pending_d I ω A k S p) (empty : ∀ x, ¬ M.mem x e) : M.mem e S := by
-  obtain ⟨tree,z,_,q,i,t,x,a,b,v,hq,_⟩ := pending
+  obtain_dep ⟨tree,z,_,q,i,t,x,a,b,v,hq,_⟩ := pending
   exact tree.restriction q e e hq (num_mem_l hZF.1 hω (show Num_d 0 e from empty))
     (tg_graph_empty_l I empty) (fun x hx => (empty x hx).elim)
 
@@ -402,12 +402,12 @@ theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega
     (hn : M.mem n ω) (he : M.mem e n) (hj : M.mem j n)
     (pool : Tt_pool_d I ω n U D) (hωU : M.mem ω U) (hAU : M.mem A U) (hk : M.mem k U) :
     ∃ q, Td_pending_query_d I ω A e n j U D k q := by
-  obtain ⟨N,C,names,sequences,product⟩ := pool
-  obtain ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hω hn 3
+  obtain_dep ⟨N,C,names,sequences,product⟩ := pool
+  obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hω hn 3
   let a : Fin 3 → M.Domain := fun i => [ω,A,k].get i
   have ha : ∀ i, M.mem (a i) U := Fin.cases hωU (Fin.cases hAU (Fin.cases hk (fun i => Fin.elim0 i)))
-  obtain ⟨v,hv⟩ := Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
-  obtain ⟨J,column,original,params⟩ := columns U N names v
+  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
+  obtain_dep ⟨J,column,original,params⟩ := columns U N names v
     (fun i => (names (v i)).mpr (Or.inr (Or.inr ⟨a i,ha i,hv i⟩)))
   obtain ⟨z₀,empty⟩ := KP.exists_empty (ZF.modelsKP hZF)
   have base : Sfm_d I ω z₀ z₀ := ⟨num_mem_l hZF.1 hω (show Num_d 0 z₀ from empty),
@@ -417,26 +417,26 @@ theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega
   let slots : Fin 5 → M.Domain := fun i => [σ 0,σ 1,σ 2,e,j].get i
   have bounded : ∀ i, M.mem (slots i) b := Fin.cases (bound 0) (Fin.cases (bound 1)
     (Fin.cases (bound 2) (Fin.cases (nb e he) (Fin.cases (nb j hj) (fun i => Fin.elim0 i)))))
-  obtain ⟨m,G,u,build,compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
+  obtain_dep ⟨m,G,u,build,compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
     (source_core_closed_l φ closed) slots hb bounded base
-  obtain ⟨f,formCode⟩ := (I).total G u
+  obtain_dep ⟨f,formCode⟩ := (I).total G u
   have form : Sformula_d I ω f m G u := ⟨formCode,build.program,build.root⟩
-  obtain ⟨z,code⟩ := sc_num_exists_l I hZF hω form
-  obtain ⟨q,cq⟩ := (I).total z J
+  obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hω form
+  obtain_dep ⟨q,cq⟩ := (I).total z J
   have hz := sc_num_natural_l I hZF hω code
   have hq := (product q).mpr ⟨z,hz,J,(sequences J).mpr ⟨b,hb,column⟩,cq⟩
   refine ⟨q,hq,fun ν X c R r δ T S p rank model type rS rp => ?_⟩
   have trans := v_transitive_l I rank
-  obtain ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
+  obtain_dep ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     type.tuple type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) column)
-  obtain ⟨f₁,fill,ff₁⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
+  obtain_dep ⟨f₁,fill,ff₁⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value i j x (hj : Rd_entry_d i j J) (hx : Tn_value_d n r δ j x) : Rd_entry_d i x f₁ :=
     (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hb i (column.input_mem_of_pairMember hj),
       Or.inl ⟨column.input_mem_of_pairMember hj,(assign.2 i x).mpr ⟨j,hj,hx⟩⟩⟩
   have vars i x (hx : Rd_entry_d i x r) : Rd_entry_d i x f₁ :=
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have constants i : Rd_entry_d (σ i) (a i) f₁ := value (σ i) (v i) (a i) (params i) (Or.inr (Or.inr (hv i)))
-  obtain ⟨E,hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace hZF I ω X
   have hf₁ := (hE f₁).mpr ff₁
   let nx : Nonempty {x // M.mem x X} := ⟨⟨S,(type.tuple.bound_l rS).2⟩⟩
   let ρ : Env (rt_model_l X nx) 5 := ⟨fun i =>
@@ -466,12 +466,12 @@ theorem tt_demand_pending_realize_l
     (alphabet : Td_alphabet_d S U₁ U₂) (chosen : M.mem z U₁) (pending : KPair_d M p k z) :
     ∃ D T q, Tt_realized_d I ω c X R n r δ U D T ∧
       Td_pending_query_d I ω A e n j U D k q ∧ M.mem q T := by
-  obtain ⟨D,T,pool,truth,_⟩ := tt_type_exists_l I hZF hω c n r δ U
+  obtain_dep ⟨D,T,pool,truth,_⟩ := tt_type_exists_l I hZF hω c n r δ U
   have actual : Tt_realized_d I ω c X R n r δ U D T := ⟨model.1,hn,tuple,point,constants,pool,truth⟩
-  obtain ⟨q,query⟩ := tt_demand_pending_query_l hZF hω hn he hj pool hωU hAU hk
+  obtain_dep ⟨q,query⟩ := tt_demand_pending_query_l hZF hω hn he hj pool hωU hAU hk
   have full : Td_pending_d I ω A k S p :=
     ⟨td_tree_of_l I space tree pair triple,z,pending,(alphabet.1 z).mp chosen⟩
-  exact ⟨D,T,q,actual,query,(query.2 ν X c R r δ T S p rank model actual rS rp).mpr full⟩
+  exact_pack ⟨D,T,q,actual,query,(query.2 ν X c R r δ T S p rank model actual rS rp).mpr full⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -488,7 +488,7 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 theorem td_pending_query0_closed_l : td_pending_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_pending_query0_m,Definitional.Formula.FreeClosed]
 
-def td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula 1 d :=
+noncomputable def td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula 1 d :=
   td_pending_query0_m.bind (fun i => [ω,A,e,n,j,U,D,k,q].get i)
 
 @[simp] theorem td_pending_query_m_freeClosed {d} (ω A e n j U D k q : Term d)
@@ -526,7 +526,7 @@ theorem Td_pending_query_d.scope_l {ω A e n j U D k q V W : M.Domain}
     (sub : M.MemberSubset U V) (query : Td_pending_query_d I ω A e n j U D k q) :
     Td_pending_query_d I ω A e n j V W k q := by
   refine ⟨small.mono_l I large sub q query.1, fun ν X c R r δ T S p rank model type rS rp => ?_⟩
-  obtain ⟨t, restricted, same⟩ := type.constants_restrict_l I hKP small sub
+  obtain_dep ⟨t, restricted, same⟩ := type.constants_restrict_l I hKP small sub
   exact (same q query.1).symm.trans (query.2 ν X c R r δ t S p rank model restricted rS rp)
 
 end YesMetaZFC.SetTheory.Internal
@@ -540,7 +540,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原 dcp 的实际类型消费原 subtype 查询，产生较低实现及严格高度下降。 -/
 theorem td_reply_read_l
@@ -565,24 +565,24 @@ theorem td_reply_read_l
       Td_pending_d I ω A k S p ∧ Tg_bound_d I δ S β ∧ Tg_height_d β ν ∧ M.mem β α ∧
       M.IsSetBijectionFromTo I π m m ∧
       (∀ i t x, Rd_entry_d t i π → M.mem i n → (Rd_entry_d i x r ↔ Rd_entry_d t x s)) := by
-  obtain ⟨_,ν,hν,witness⟩ := (ts_subtype_realized_l hZF hw prog hY model type
+  obtain_dep ⟨_,ν,hν,witness⟩ := (ts_subtype_realized_l hZF hw prog hY model type
     hκ hτ subtype.1 hm hB oldConstants hC constants pool sub).mp subtype
-  obtain ⟨X,d,H,s,f,g,π,hX,lower,actual,ff,_,graph,orig,bij,perm⟩ := witness
-  obtain ⟨S,_,root⟩ := actual.tuple.2.1 e he
-  obtain ⟨p,_,pending⟩ := actual.tuple.2.1 j hj
-  obtain ⟨β,_,last⟩ := actual.tuple.2.1 l hl
+  obtain_dep ⟨X,d,H,s,f,g,π,hX,lower,actual,ff,_,graph,orig,bij,perm⟩ := witness
+  obtain_dep ⟨S,_,root⟩ := actual.tuple.2.1 e he
+  obtain_dep ⟨p,_,pending⟩ := actual.tuple.2.1 j hj
+  obtain_dep ⟨β,_,last⟩ := actual.tuple.2.1 l hl
   have hp := (pendingQuery.2 ν X d H s δ w S p hX lower actual root pending).mp qp
   have hb := (boundQuery.2 ν X d H s δ w S β hX lower actual root last).mp qb
   have hh := (heightQuery.2 ν X d H s δ w β hX lower actual last).mp qh
   have lt : M.mem β α := by
-    obtain ⟨β₁,β₂,h₁,h₂,h₃⟩ := hh
+    obtain_dep ⟨β₁,β₂,h₁,h₂,h₃⟩ := hh
     have oν := v_ordinal_l I hX
     have βν := oν.transitive β₂ h₃.predecessor_mem β
       ((oν.mem h₃.predecessor_mem).transitive β₁ h₂.predecessor_mem β h₁.predecessor_mem)
     exact ((oldHeight ν).mp hν).elim
       (fun h => ((v_ordinal_l I hY).mem oldHeight.predecessor_mem).transitive ν h β βν)
       (fun eq => (eq β).mp βν)
-  refine ⟨ν,X,d,H,s,S,p,β,π,hν,hX,lower,actual,root,pending,last,hp,hb,hh,lt,bij,?_⟩
+  refine_pack ⟨ν,X,d,H,s,S,p,β,π,hν,hX,lower,actual,root,pending,last,hp,hb,hh,lt,bij,?_⟩
   intro i t x ti hi
   have ht := bij.1.1.input_mem_of_pairMember ti
   constructor
@@ -591,7 +591,7 @@ theorem td_reply_read_l
     exact (graph t x).mp ((perm t ht x (ff.output_mem_of_pairMember fx)).mpr
       ⟨i,bij.1.1.output_mem_of_pairMember ti,ti,fx⟩)
   · intro tx
-    obtain ⟨i',_,ti',fx⟩ := (perm t ht x (actual.tuple.bound_l tx).2).mp ((graph t x).mpr tx)
+    obtain_dep ⟨i',_,ti',fx⟩ := (perm t ht x (actual.tuple.bound_l tx).2).mp ((graph t x).mpr tx)
     exact (orig i x hi).mpr (bij.1.1.1.2 t i' i ti' ti ▸ fx)
 
 end YesMetaZFC.SetTheory.Internal

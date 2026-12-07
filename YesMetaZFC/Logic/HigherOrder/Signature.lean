@@ -14,12 +14,12 @@ inductive SimpleType (Base : Type u) where
   deriving Repr, DecidableEq
 namespace SimpleType
 /-- 多元函数类型的右结合编码。 -/
-def arrowFrom {Base : Type u} :
+noncomputable def arrowFrom {Base : Type u} :
     List (SimpleType Base) → SimpleType Base → SimpleType Base
   | [], result => result
   | argument :: rest, result => .arrow argument (arrowFrom rest result)
 /-- 若当前 sort 是箭头类型，则返回定义域和值域。 -/
-def arrow? {Base : Type u} :
+noncomputable def arrow? {Base : Type u} :
     SimpleType Base → Option (SimpleType Base × SimpleType Base)
   | .arrow domain codomain => some (domain, codomain)
   | .base _ => none
@@ -38,11 +38,11 @@ structure Signature where
   relDomain : RelSymbol → List (SimpleType BaseSort)
 namespace Signature
 /-- 函数字符的未柯里化元数。 -/
-def funcArity (σ : Signature) (symbol : σ.FuncSymbol) : Nat := (σ.funcDomain symbol).length
+noncomputable def funcArity (σ : Signature) (symbol : σ.FuncSymbol) : Nat := (σ.funcDomain symbol).length
 /-- 关系字符的元数。 -/
-def relArity (σ : Signature) (symbol : σ.RelSymbol) : Nat := (σ.relDomain symbol).length
+noncomputable def relArity (σ : Signature) (symbol : σ.RelSymbol) : Nat := (σ.relDomain symbol).length
 /-- 把函数符号视为可继续被 `apply` 消费的柯里化类型。 -/
-def funcSort (σ : Signature) (symbol : σ.FuncSymbol) : SimpleType σ.BaseSort :=
+noncomputable def funcSort (σ : Signature) (symbol : σ.FuncSymbol) : SimpleType σ.BaseSort :=
   SimpleType.arrowFrom (σ.funcDomain symbol) (σ.funcCodomain symbol)
 end Signature
 end HigherOrder

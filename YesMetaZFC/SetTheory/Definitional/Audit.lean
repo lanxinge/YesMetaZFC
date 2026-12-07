@@ -12,11 +12,11 @@ namespace Audit
 universe u v
 namespace Term
 /-- 把旧核项嵌入新核。 -/
-def embed {depth : Nat} : Pure.Term depth → Definitional.Term depth
+noncomputable def embed {depth : Nat} : Pure.Term depth → Definitional.Term depth
   | .bound entry => .bound entry
   | .free id => .free id
 /-- 把新核项翻译到旧核。 -/
-def expand {depth : Nat} : Definitional.Term depth → Pure.Term depth
+noncomputable def expand {depth : Nat} : Definitional.Term depth → Pure.Term depth
   | .bound entry => .bound entry
   | .free id => .free id
 @[simp] theorem expand_embed {depth : Nat} (term : Pure.Term depth) :
@@ -33,7 +33,7 @@ def expand {depth : Nat} : Definitional.Term depth → Pure.Term depth
 end Term
 namespace Formula
 /-- 旧纯隶属公式嵌入新核。 -/
-def embed {σ : AtomSignature.{u}} {availableStage depth : Nat} :
+noncomputable def embed {σ : AtomSignature.{u}} {availableStage depth : Nat} :
     Pure.Formula depth → Definitional.Formula σ .named availableStage depth
   | .falsum => .falsum
   | .truth => .truth
@@ -46,7 +46,7 @@ def embed {σ : AtomSignature.{u}} {availableStage depth : Nat} :
   | .forallE body => .forallE (embed body)
   | .existsE body => .existsE (embed body)
 /-- 将定义原子递归消去到旧纯隶属核。 -/
-def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) :
+noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) :
     {availableStage depth : Nat} →
       Definitional.Formula σ .named availableStage depth →
         Pure.Formula depth
@@ -154,7 +154,7 @@ termination_by availableStage _depth formula _hClosed =>
 end Formula
 namespace Sentence
 /-- 把旧核句子嵌入新核。 -/
-def embed {σ : AtomSignature.{u}} (sentence : Pure.Sentence) :
+noncomputable def embed {σ : AtomSignature.{u}} (sentence : Pure.Sentence) :
     Definitional.Sentence σ where
   formula :=
     Formula.embed (σ := σ) (availableStage := σ.maxStage)
@@ -162,7 +162,7 @@ def embed {σ : AtomSignature.{u}} (sentence : Pure.Sentence) :
   freeClosed :=
     Formula.freeClosed_embed sentence.formula sentence.freeClosed
 /-- 把新核句子完全展开到旧纯隶属核。 -/
-def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Definitional.Sentence σ) : Pure.Sentence where
+noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Definitional.Sentence σ) : Pure.Sentence where
   formula := Formula.expand definitions sentence.formula
   freeClosed :=
     Formula.expand_freeClosed definitions sentence.formula
@@ -175,11 +175,11 @@ def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : D
 end Sentence
 namespace Theory
 /-- 新核理论完全展开后在旧核中的像。 -/
-def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Definitional.Theory σ) : Pure.Theory :=
+noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Definitional.Theory σ) : Pure.Theory :=
   fun candidate =>
     ∃ sentence, theory sentence ∧ Sentence.expand definitions sentence = candidate
 /-- 旧核理论沿完全展开逆像提升到新核。 -/
-def lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) : Definitional.Theory σ :=
+noncomputable def lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) : Definitional.Theory σ :=
   fun sentence => theory (Sentence.expand definitions sentence)
 /-- 提升旧核理论后再展开，严格回到原理论。 -/
 theorem expand_lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) :

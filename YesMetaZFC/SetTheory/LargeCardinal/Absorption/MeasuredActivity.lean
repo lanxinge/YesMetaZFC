@@ -5,9 +5,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 用坍塌表的三个节点执行一次活动复制。低层返回腿由原枝腿和
 指定后继坍塌决定，高层返回腿在该低层上取相同的值。 -/
@@ -43,41 +43,41 @@ theorem It_active_d.measured_collapse_l
     ∃ k₁ u₁ : (smdl_structure_l I (R := S₁) m₁.1.2.1).Domain,
       Rd_entry_d k.val k₁.val I₁ ∧ Rd_entry_d u.val u₁.val I₁ ∧
       Rd_entry_d k₁.val κ₀ τ₁ ∧ Rd_entry_d u₁.val μ₀ τ₁ ∧ Vr_d P' k₁.val N' ∧ Nm_measure_d k₁ u₁ := by
-  obtain ⟨κ,L,F,κ',L',F',i,p',K,pay,κκ,LL,FF,pay',edge,loc,agree,source,family,coherent,ultra,low⟩ :=
+  obtain_dep ⟨κ,L,F,κ',L',F',i,p',K,pay,κκ,LL,FF,pay',edge,loc,agree,source,family,coherent,ultra,low⟩ :=
     active.collapse_l Z sx sy mx my mn mx' my' mn' cx cy cn fx fy fn hx power
   have hw := sx.omega
   have ei := ultra.elementary_l Z my'.1 mn'.1
-  obtain ⟨t,bt,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (cn.bijection_l kp)
+  obtain_dep ⟨t,bt,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (cn.bijection_l kp)
   have et := smap_of_iso_l I Z hw mn'.1 mn bt (fun x y x₀ y₀ xx yy =>
     (fn.relation_l I Z hw mn mn'.1 ((inv x x₀).mp xx) ((inv y y₀).mp yy)).symm)
-  obtain ⟨h,eh,comp⟩ := it_comp_elementary_l Z et raw
+  obtain_dep ⟨h,eh,comp⟩ := it_comp_elementary_l Z et raw
   have back : It_comp_d ν h η₁ := by
     refine ⟨raw.1.1.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain ⟨v,_,xv⟩ := fn.1.1.2.2 x (raw.1.1.input_mem_of_pairMember xy)
+      obtain_dep ⟨v,_,xv⟩ := fn.1.1.2.2 x (raw.1.1.input_mem_of_pairMember xy)
       exact ⟨v,xv,(comp.2 v y).mpr ⟨x,(inv v x).mpr xv,xy⟩⟩
     · rintro ⟨v,xv,vy⟩
-      obtain ⟨a,va,ay⟩ := (comp.2 v y).mp vy
+      obtain_dep ⟨a,va,ay⟩ := (comp.2 v y).mp vy
       exact cn.injective x (fn.1.1.input_mem_of_pairMember xv) a (et.1.1.output_mem_of_pairMember va)
         v (fn.1.1.output_mem_of_pairMember xv) xv ((inv v a).mp va) ▸ ay
   have forward x' z (xz : Rd_entry_d x' z r) : ∃ y', Rd_entry_d x' y' i ∧ Rd_entry_d y' z h := by
-    obtain ⟨x,_,xx⟩ := cy.onto x' (prev.1.1.input_mem_of_pairMember xz)
-    obtain ⟨y,xy,yz⟩ := (commute.2 x z).mp ((prevCut.2 x z).mpr ⟨x',xx,xz⟩)
-    obtain ⟨y',yy,yz'⟩ := (back.2 y z).mp yz
+    obtain_dep ⟨x,_,xx⟩ := cy.onto x' (prev.1.1.input_mem_of_pairMember xz)
+    obtain_dep ⟨y,xy,yz⟩ := (commute.2 x z).mp ((prevCut.2 x z).mpr ⟨x',xx,xz⟩)
+    obtain_dep ⟨y',yy,yz'⟩ := (back.2 y z).mp yz
     exact ⟨y',low x x' y y' xx xy yy,yz'⟩
   have square : It_comp_d i h r := by
     refine ⟨prev.1.1.1.1,fun x' z => ⟨forward x' z,?_⟩⟩
     rintro ⟨y',xy,yz⟩
-    obtain ⟨z',_,xz⟩ := prev.1.1.2.2 x' (ei.1.1.input_mem_of_pairMember xy)
-    obtain ⟨v,xv,vz⟩ := forward x' z' xz
+    obtain_dep ⟨z',_,xz⟩ := prev.1.1.2.2 x' (ei.1.1.input_mem_of_pairMember xy)
+    obtain_dep ⟨v,xv,vz⟩ := forward x' z' xz
     have eq := ei.1.1.1.2 x' v y' xv xy
     subst v
     exact eh.1.1.1.2 y' z' z vz yz ▸ xz
-  obtain ⟨_,owner⟩ := sx.image_mem_l Z mx mx' cx.transitive fx
+  obtain_dep ⟨_,owner⟩ := sx.image_mem_l Z mx mx' cx.transitive fx
   have fs := owner.read_source_l Z
   have ord := loc.ordinals_l kp cx.transitive ⟨c',mx'⟩
   have atoms := loc.atoms_l Z fs ⟨c',mx'⟩
-  obtain ⟨_,ow⟩ := owner.rebase_l loc.2.1 source.below
+  obtain_dep ⟨_,ow⟩ := owner.rebase_l loc.2.1 source.below
     (sc_ordinal_small_l Z hw cx.transitive mx' owner.theory loc.2.1 ord.1)
   have normal := (loc.normal_l Z fs ⟨c',mx'⟩).transfer_l Z ow source
     (fun n D A hn hD sub hA => (agree n D A hn hD sub).mpr hA)
@@ -85,23 +85,23 @@ theorem It_active_d.measured_collapse_l
   have wP := pt Y' owned ω source.omega_mem
   have wU := map.1.1.output_mem_of_pairMember (map.omega_l I Z hw pt ut mp mt wP)
   have wα := ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) wU
-  obtain ⟨_,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
+  obtain_dep ⟨_,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
   obtain ⟨_,mt₁⟩ := full.source.code
-  obtain ⟨_,er⟩ := smem_unique_l I Z.1 mt₁ mt
+  obtain_dep ⟨_,er⟩ := smem_unique_l I Z.1 mt₁ mt
   subst R₁
-  obtain ⟨_,high⟩ := full.source.pull_l Z pt wP mp mt map
+  obtain_dep ⟨_,high⟩ := full.source.pull_l Z pt wP mp mt map
     (pt Y' owned κ' source.cardinal_mem) ord.1 source.below
-  obtain ⟨l',P',S₁,I₁,τ₁,m₁,tr,up,rt,cm,own,ic,hc,image,k₁,u₁,ki,ui,krt,urt,vr,_,nm⟩ :=
+  obtain_dep ⟨l',P',S₁,I₁,τ₁,m₁,tr,up,rt,cm,own,ic,hc,image,k₁,u₁,ki,ui,krt,urt,vr,_,nm⟩ :=
     ultra.measured_return_l hZFC source my' mn' family coherent atoms normal ord.1 ord.2 high mp k u
       measure owned rank mt ut map kk uu reg mv vt eh square cut
   have ei₁ := up.elementary_l Z mp.1 m₁.1
-  obtain ⟨Q,YQ,QV⟩ := (cm.2 Y' V).mp parentImage
+  obtain_dep ⟨Q,YQ,QV⟩ := (cm.2 Y' V).mp parentImage
   have qr := (ei₁.hierarchy_l Z hw pt tr mp m₁ ki YQ).mp rank
   have nq := qr.unique_l Z tr (ei₁.1.1.output_mem_of_pairMember YQ) own vr
   have actual : It_comp_d ν τ₁ η₁ := ⟨back.1,fun x y =>
     (back.2 x y).trans (exists_congr fun z => and_congr_right fun xz =>
       (hc.2 z y).trans (and_iff_right (fn.1.1.output_mem_of_pairMember xz)))⟩
-  exact ⟨κ,L,F,κ',L',F',i,p',h,pay,κκ,LL,FF,pay',edge,source.cardinal_mem,⟨_,high⟩,
+  exact_pack ⟨κ,L,F,κ',L',F',i,p',h,pay,κκ,LL,FF,pay',edge,source.cardinal_mem,⟨_,high⟩,
     eh,back,square,l',P',S₁,I₁,τ₁,m₁,tr,
     ei₁,rt,cm,own,ic,hc,nq ▸ QV,actual,image,k₁,u₁,ki,ui,krt,urt,vr,nm⟩
 

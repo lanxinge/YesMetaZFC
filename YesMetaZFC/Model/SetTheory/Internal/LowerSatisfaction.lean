@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def lp_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def lp_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _ => .falsum
   | _, _, .truth, _, _ => .truth
   | _, _, .mem s t, _, e => .mem (s.bind e) (t.bind e)
@@ -124,7 +124,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def ft_lower_m {d} (X ω F n r f : Term d) : Formula 1 d :=
+noncomputable def ft_lower_m {d} (X ω F n r f : Term d) : Formula 1 d :=
   lp_rel_m (ft_prev_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) X
     (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (fun _ => ω)))))
 
@@ -136,8 +136,8 @@ def ft_lower_m {d} (X ω F n r f : Term d) : Formula 1 d :=
     (Fin.cases hf (Fin.cases hr (Fin.cases hn (Fin.cases hF (fun _ => hω)))))
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 theorem ft_lower_rank_l {d} (ρ : Env M d) (X ω F n r f : Term d) {ν c R a : M.Domain}
     (hω : M.IsOmega (ω.eval ρ)) (hV : V_d I ν (X.eval ρ)) (hων : M.MemberSubset (ω.eval ρ) ν)
@@ -145,7 +145,7 @@ theorem ft_lower_rank_l {d} (ρ : Env M d) (X ω F n r f : Term d) {ν c R a : M
     (hf : M.IsSetFunctionFromTo K (f.eval ρ) (ω.eval ρ) (X.eval ρ)) :
     Formula.satisfies ρ (ft_lower_m X ω F n r f) ↔ Satisfies_d K (ω.eval ρ) c a (f.eval ρ) := by
   obtain ⟨μ, hs⟩ := KP.exists_successor (ZF.modelsKP hZF) ν
-  obtain ⟨Y, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hV) hs)
+  obtain_dep ⟨Y, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hV) hs)
   have power := ZF.v_successor_l I hZF hV hW hs
   have nat : M.MemberSubset (ω.eval ρ) (X.eval ρ) := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
   have hw := (power (ω.eval ρ)).mpr nat

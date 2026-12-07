@@ -32,7 +32,7 @@ theorem natural_term_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input : SetOpenTerm free} (hi : TermEvaluates env values input) :
     ProvableCode 𝒩 (formula 𝒩 values (input ∈ₘ ωₘ)) := by
-  obtain ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
+  obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
   have he := numeralValues_prepend hv hi.1 hn hg
   let namedNatural : SetOpenFormula (.set :: free) := .fvar .here ∈ₘ ωₘ
   let result : SetOpenFormula (.set :: free) := input.weakenFree SetSort.set ∈ₘ ωₘ

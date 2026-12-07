@@ -26,7 +26,7 @@ theorem kc_iso_delta_l {n} (ω z f g b D Y F x : Term n) : (kc_iso_m ω z f g b 
   · exact .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
       (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.iff (kc_edge_delta_l ..) (.mem _ _)))))))
 
-def Kc_check_d (X ω z f g : M.Domain) : Prop :=
+noncomputable def Kc_check_d (X ω z f g : M.Domain) : Prop :=
   ∀ b, M.mem b X → Fn0_d ω ω b →
     Formula.satisfies (⟨fun i => [f,g,b].get i,fun _ => ω⟩ : Env M 3)
       (kc_shape_m (.bound 0) (.bound 1) (.bound 2)) →
@@ -36,8 +36,8 @@ def Kc_check_d (X ω z f g : M.Domain) : Prop :=
     ∃ D, M.mem D X ∧ ∃ Y, M.mem Y X ∧ ∃ F, M.mem F X ∧ ∃ x, M.mem x X ∧ Kc_iso_d ω z f g b D Y F x
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- Hθ 的全部实数满足同一句检查命题；只用 ω＜θ 和 θ 的极限性界住输出。 -/
 theorem kc_check_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
@@ -50,8 +50,8 @@ theorem kc_check_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω) (dc : Dc_
     ⟨D,R,Y,F,x,sub,read,root,trans,bij,zx,edges⟩
   · exact .inl ⟨c,kq_function_hmem_l Z hw lim wθ hX wX wX (fn0_function_l kp cf),cf,d⟩
   · have dX := ZF.h_subsets_l I Z lim hX wX D sub
-    obtain ⟨e,inv,_⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
-    obtain ⟨i,inc⟩ := ZF.exists_inclusionInjection Z I sub
+    obtain_dep ⟨e,inv,_⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+    obtain_dep ⟨i,inc⟩ := ZF.exists_inclusionInjection Z I sub
     have yX := (hX Y).mpr (ZF.hmem_of_subset_l I Z lim trans (fun _ h => h) wθ
       (ZF.exists_compositionInjection Z I inv.1 inc))
     have fX := kq_function_hmem_l Z hw lim wθ hX dX yX bij.1.1
@@ -60,15 +60,15 @@ theorem kc_check_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω) (dc : Dc_
       fn0_of_function_l kp bij.1.1,bij.2,fun i _ j _ a _ => bij.1.2 i j a,zx,
       fun i _ j _ a _ c _ => edges i j a c⟩
 
-private def kc_check_shape_m : Formula 1 5 :=
+private noncomputable def kc_check_shape_m : Formula 1 5 :=
   (kc_shape_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)).bind
     (fun i => [(.bound 3 : Term 5),.bound 4,.newest].get i)
 
-private def kc_check_desc_m : Formula 1 6 :=
+private noncomputable def kc_check_desc_m : Formula 1 6 :=
   (kc_desc_m (.bound (1 : Fin 4)) (.bound 2) (.bound 3) (.bound 0)).bind
     (fun i => [(.newest : Term 6),.bound 4,.bound 5,.bound 1].get i)
 
-private def kc_check_m : Formula 1 4 :=
+private noncomputable def kc_check_m : Formula 1 4 :=
   .forallE (.imp (fn0_m (.bound 1) (.bound 1) .newest)
     (.imp kc_check_shape_m (.disj (.existsE (.conj (fn0_m (.bound 2) (.bound 2) .newest) kc_check_desc_m))
       (.existsE (.existsE (.existsE (.existsE
@@ -178,7 +178,7 @@ theorem kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b : M.Domain}
     (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ z, (∀ x, ¬ M.mem x z) ∧ ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
       ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
-  obtain ⟨z,hz,zw⟩ := hw.1.1
+  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have trK := ZF.h_transitive_l I Z hK
   have wl := inverse.omega_l I Z hw trX trK src top wX
   have wj := iterate.omega_l I Z hw trX trY src dst wX

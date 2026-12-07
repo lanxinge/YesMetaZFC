@@ -14,8 +14,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureNaturalDifferenceStage.expansion hℳ
 noncomputable abbrev epsilon (hℳ : Theory.Models ℳ theory) (carrier : Carrier ℳ) := (E hℳ).function .membershipRelation (.cons carrier .nil)
@@ -58,7 +58,7 @@ theorem range_correct (hℳ : Theory.Models ℳ theory) (function output : Carri
 theorem value_mem (hℳ : Theory.Models ℳ theory) {function source target input : Carrier ℳ}
     (hMap : PureMappingDefinitions.IsMapping ℳ function source target) (hInput : membership ℳ input source) :
     membership ℳ (value hℳ function input) target := by
-  obtain ⟨output,hOutput,hPair⟩ := hMap.2.2 input hInput
+  obtain_dep ⟨output,hOutput,hPair⟩ := hMap.2.2 input hInput
   exact (hMap.1.2 input output _ hPair (application_member hℳ hMap hInput)) ▸ hOutput
 
 theorem bijection_correct (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
@@ -81,7 +81,7 @@ theorem bijection_correct (hℳ : Theory.Models ℳ theory) (function source tar
   · rintro ⟨⟨hMap,hInject⟩,_,_,hRange⟩
     refine ⟨⟨hMap,fun first second output hFirst hSecond => hInject first second output ⟨hFirst,hSecond⟩⟩,?_⟩
     intro output hOutput
-    obtain ⟨input,hPair⟩ := (range_correct hℳ function output).mp (hRange ▸ hOutput)
+    obtain_dep ⟨input,hPair⟩ := (range_correct hℳ function output).mp (hRange ▸ hOutput)
     exact ⟨input,(hMap.2.1 input).mpr ⟨output,hPair⟩,hPair⟩
   · rintro ⟨⟨hMap,hInject⟩,hSurject⟩
     refine ⟨⟨hMap,fun first second output h => hInject first second output h.1 h.2⟩,hMap.1,?_,?_⟩
@@ -91,14 +91,14 @@ theorem bijection_correct (hℳ : Theory.Models ℳ theory) (function source tar
       rw [range_correct]
       constructor
       · intro hOutput
-        obtain ⟨input,_,hPair⟩ := hSurject output hOutput
+        obtain_dep ⟨input,_,hPair⟩ := hSurject output hOutput
         exact ⟨input,hPair⟩
       · rintro ⟨input,hPair⟩
-        obtain ⟨other,hOther,hOtherPair⟩ := hMap.2.2 input ((hMap.2.1 input).mpr ⟨output,hPair⟩)
+        obtain_dep ⟨other,hOther,hOtherPair⟩ := hMap.2.2 input ((hMap.2.1 input).mpr ⟨output,hPair⟩)
         exact (hMap.1.2 input other output hOtherPair hPair) ▸ hOther
 
 /-- 原线序的逐点条件；保留其额外的载体限制。 -/
-def Linear (relation carrier : Carrier ℳ) : Prop :=
+noncomputable def Linear (relation carrier : Carrier ℳ) : Prop :=
   PureKuratowski.IsRelation ℳ relation ∧
     (∀ left right, PureKuratowski.PairMember ℳ left right relation → membership ℳ left carrier ∧ membership ℳ right carrier) ∧
       (∀ input, membership ℳ input carrier → ¬ PureKuratowski.PairMember ℳ input input relation) ∧
@@ -131,7 +131,7 @@ theorem linear_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Car
   · rintro ⟨hRelation,hBound,⟨hIrrefl,hTrans⟩,hCompare⟩
     refine ⟨hRelation,?_,hIrrefl,fun a b c ha hb hc hab hbc => hTrans a b c ⟨ha,hb,hc⟩ ⟨hab,hbc⟩,?_⟩
     · rintro left right ⟨pair,hCode,hPair⟩
-      obtain ⟨a,ha,b,hb,hAB⟩ := (hProduct pair).mp (hBound pair hPair)
+      obtain_dep ⟨a,ha,b,hb,hAB⟩ := (hProduct pair).mp (hBound pair hPair)
       have hEqual := PureKuratowski.code_injective hCode hAB
       exact ⟨hEqual.1.symm ▸ ha,hEqual.2.symm ▸ hb⟩
     · intro left right hLeft hRight
@@ -143,7 +143,7 @@ theorem linear_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Car
   · rintro ⟨hRelation,hBound,hIrrefl,hTrans,hCompare⟩
     refine ⟨hRelation,?_,⟨hIrrefl,fun a b c h hEdge => hTrans a b c h.1 h.2.1 h.2.2 hEdge.1 hEdge.2⟩,?_⟩
     · intro pair hPair
-      obtain ⟨left,right,hCode⟩ := hRelation pair hPair
+      obtain_dep ⟨left,right,hCode⟩ := hRelation pair hPair
       have hB := hBound left right ⟨pair,hCode,hPair⟩
       exact (hProduct pair).mpr ⟨left,hB.1,right,hB.2,hCode⟩
     · intro left right hMem hNo hNe
@@ -173,11 +173,11 @@ theorem epsilon_correct (hℳ : Theory.Models ℳ theory) (carrier left right : 
       membership ℳ left carrier ∧ membership ℳ right carrier ∧ membership ℳ left right := by
   constructor
   · rintro ⟨pair,hCode,hPair⟩
-    obtain ⟨a,b,ha,hb,hAB,hab⟩ := (epsilon_members hℳ carrier pair).mp hPair
+    obtain_dep ⟨a,b,ha,hb,hAB,hab⟩ := (epsilon_members hℳ carrier pair).mp hPair
     have hEq := PureKuratowski.code_injective hCode hAB
     exact ⟨hEq.1.symm ▸ ha,hEq.2.symm ▸ hb,hEq.1.symm ▸ hEq.2.symm ▸ hab⟩
   · rintro ⟨hLeft,hRight,hEdge⟩
-    obtain ⟨pair,hCode⟩ := PureKuratowski.exists_code hℳ left right
+    obtain_dep ⟨pair,hCode⟩ := PureKuratowski.exists_code hℳ left right
     exact ⟨pair,hCode,(epsilon_members hℳ carrier pair).mpr ⟨left,right,hLeft,hRight,hCode,hEdge⟩⟩
 
 theorem epsilon_linear (hℳ : Theory.Models ℳ theory) {carrier ordinal : Carrier ℳ}
@@ -185,7 +185,7 @@ theorem epsilon_linear (hℳ : Theory.Models ℳ theory) {carrier ordinal : Carr
     (hSubset : ∀ input, membership ℳ input carrier → membership ℳ input ordinal) : Linear (epsilon hℳ carrier) carrier := by
   refine ⟨?_,fun left right h => ⟨((epsilon_correct hℳ carrier left right).mp h).1,((epsilon_correct hℳ carrier left right).mp h).2.1⟩,?_,?_,?_⟩
   · intro pair hPair
-    obtain ⟨left,right,_,_,hCode,_⟩ := (epsilon_members hℳ carrier pair).mp hPair
+    obtain_dep ⟨left,right,_,_,hCode,_⟩ := (epsilon_members hℳ carrier pair).mp hPair
     exact ⟨left,right,hCode⟩
   · intro input hInput hEdge
     exact hOrdinal.wellOrder.linear.irrefl input (hSubset input hInput) ((epsilon_correct hℳ carrier input input).mp hEdge).2.2
@@ -200,7 +200,7 @@ theorem epsilon_linear (hℳ : Theory.Models ℳ theory) {carrier ordinal : Carr
     · exact Or.inr (Or.inr ((epsilon_correct hℳ carrier right left).mpr ⟨hRight,hLeft,hGreater⟩))
 
 /-- 任意非空子集均有给定方向的极值。 -/
-def Extremes (relation carrier : Carrier ℳ) (greatest : Bool) : Prop :=
+noncomputable def Extremes (relation carrier : Carrier ℳ) (greatest : Bool) : Prop :=
   ∀ subset, (∀ input, membership ℳ input subset → membership ℳ input carrier) → (∃ input, membership ℳ input subset) →
     ∃ candidate, membership ℳ candidate subset ∧ ∀ input, membership ℳ input subset → candidate ≠ input →
       if greatest then PureKuratowski.PairMember ℳ input candidate relation else PureKuratowski.PairMember ℳ candidate input relation
@@ -230,10 +230,10 @@ theorem extremes_correct (hℳ : Theory.Models ℳ theory) (relation carrier : C
     simp only [hPower,hNonempty]
     constructor
     · intro h subset hSubset hInhabited
-      obtain ⟨candidate,hCandidate,hExtreme⟩ := h subset ⟨hSubset,hInhabited⟩
+      obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := h subset ⟨hSubset,hInhabited⟩
       exact ⟨candidate,hCandidate,fun input hInput hNe => (edge_correct hℳ _ _ _).mp (hExtreme input hInput hNe)⟩
     · intro h subset hData
-      obtain ⟨candidate,hCandidate,hExtreme⟩ := h subset hData.1 hData.2
+      obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := h subset hData.1 hData.2
       exact ⟨candidate,hCandidate,fun input hInput hNe => (edge_correct hℳ _ _ _).mpr (hExtreme input hInput hNe)⟩
 
 theorem natural_order_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) :
@@ -248,7 +248,7 @@ theorem well_order (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier
   classical
   refine ⟨linear_project hℳ hLinear,?_⟩
   intro subset hSubset hNonempty
-  obtain ⟨candidate,hCandidate,hExtreme⟩ := hLeast subset hSubset hNonempty
+  obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := hLeast subset hSubset hNonempty
   refine ⟨candidate,hCandidate,fun input hInput => ?_⟩
   by_cases hEqual : candidate = input
   · exact Or.inl (hEqual ▸ (fun _ => Iff.rfl))

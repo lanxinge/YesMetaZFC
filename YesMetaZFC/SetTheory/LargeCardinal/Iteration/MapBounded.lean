@@ -18,7 +18,7 @@ theorem it_map0_iff_l {G i j f : M.Domain} : It_map0_d G i j f ↔ It_map_d G i 
   · rintro ⟨e,eG,p,_,r,_,kr,re⟩
     exact ⟨r,kr,e,re,eG⟩
   · rintro ⟨r,kr,e,re,eG⟩
-    obtain ⟨p,pe,rp⟩ := (kpair_union_l M re r).mpr (.inl rfl)
-    exact ⟨e,eG,p,pe,r,rp,kr,re⟩
+    obtain_dep ⟨p,pe,rp⟩ := (kpair_union_l M re r).mpr (.inl rfl)
+    exact_pack ⟨e,eG,p,pe,r,rp,kr,re⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

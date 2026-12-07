@@ -26,8 +26,8 @@ theorem check_mem_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y 
 theorem check_mem_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y s t p}
     (hb : M.mem b B) (hs : Check_d M b x s) (ht : Check_d M b y t)
     (hp : Below_d M B R z p b) (hm : Mem_force_d M B R z p s t) : M.mem x y := by
-  obtain ⟨q, a, c, hq, ha, _, he⟩ := hm.2 p (below_refl_l O hp.1 hp.2.1)
-  obtain ⟨_, u, huy, hu⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht a c).mp ha
+  obtain_dep ⟨q, a, c, hq, ha, _, he⟩ := hm.2 p (below_refl_l O hp.1 hp.2.1)
+  obtain_dep ⟨_, u, huy, hu⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht a c).mp ha
   exact (check_force_reflect_l O hZF hb hs hu (below_trans_l O hb hq hp) he).symm ▸ huy
 
 theorem check_rel_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F x y T s t p}
@@ -57,16 +57,16 @@ theorem check_rel_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F x 
     (fun K hK η O' _ _ _ hh U hU hpU ξ hξ => ?_) hZF ρ O names hp.1 hp.2.1
       ((raw M hZF.1 ρ).mpr ⟨hb, hF, hs, ht, hxy, hp⟩)
   · exact (force_entry_l hZF.1 ⟨fun i => (e i).eval ρ, ρ.free⟩ p (.bound 1) (.bound 0) (.bound 2)).mp hf
-  · obtain ⟨hbB, hF', hs', ht', hxy', hp'⟩ := (raw K hK.1 η).mp hh
+  · obtain_dep ⟨hbB, hF', hs', ht', hxy', hp'⟩ := (raw K hK.1 η).mp hh
     have hb' := hU.upward _ _ hpU hbB hp'.2.2
-    obtain ⟨f, hv, he, _⟩ := check_map_l O' hK hU hb'
+    obtain_dep ⟨f, hv, he, _⟩ := check_map_l O' hK hU hb'
     have hFv := qval_unique_l (hv _ _ hF') (hξ 2)
     have hxv := qval_unique_l (hv _ _ hs') (hξ 1)
     have hyv := qval_unique_l (hv _ _ ht') (hξ 0)
     apply (entry_sat_l _ (extension_ext_l O' hK hU) ξ (.bound 1) (.bound 0) (.bound 2)).mpr
     change Entry_d _ (ξ.bound 1) (ξ.bound 0) (ξ.bound 2)
     rw [← hFv, ← hxv, ← hyv]
-    obtain ⟨v, hvp, hvF⟩ := hxy'
+    obtain_dep ⟨v, hvp, hvF⟩ := hxy'
     exact ⟨f v, image_kpair_l f he hvp, (he _ _).mpr ⟨v, hvF, rfl⟩⟩
 
 /-- 正条件迫使两个规范名称满足旧关系，当且仅当旧对象确实满足该关系；此处给出反射方向。 -/
@@ -94,9 +94,9 @@ theorem check_rel_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F 
   have h := source_of_generics_l α β hα hβ (.bound 10) (.bound 9) (.bound 8) (.bound 0) rfl rfl rfl rfl
     (fun K hK η O' hh U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((raw M hZF.1 ρ).mpr ⟨hb, hF, hs, ht, hp, hrel⟩)
   · exact (entry_sat_l M hZF.1 ρ (.bound 5) (.bound 4) (.bound 6)).mp h
-  · obtain ⟨hb', hF', hs', ht', hp', hr'⟩ := (raw K hK.1 η).mp hh
+  · obtain_dep ⟨hb', hF', hs', ht', hp', hr'⟩ := (raw K hK.1 η).mp hh
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
-    obtain ⟨e, hv, hm, hi⟩ := check_map_l O' hK hU hbU
+    obtain_dep ⟨e, hv, hm, hi⟩ := check_map_l O' hK hU hbU
     have he := (rel_force_truth_l O' hK hU (hv _ _ hs') (hv _ _ ht') (hv _ _ hF')).mp ⟨η.bound 0, hpU, hr'⟩
     exact (entry_sat_l K hK.1 η (.bound 5) (.bound 4) (.bound 6)).mpr
       ((image_entry_iff_l e hi hm (KP.exists_pair (ZF.modelsKP hK)) (extension_ext_l O' hK hU) _ _ _).mpr he)
@@ -123,8 +123,8 @@ private theorem check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hb : M.mem b B)
     (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f X Y)
     (hτ : Name_d M B τ) : ∃ σ, Name_d M B σ ∧ Check_app_d M B R z b f τ σ := by
-  obtain ⟨d, hd, hdn, _⟩ := zf_check_l M hZF hb Y
-  obtain ⟨W, hW⟩ := name_pool_exists_l M hZF hdn hdn
+  obtain_dep ⟨d, hd, hdn, _⟩ := zf_check_l M hZF hb Y
+  obtain_dep ⟨W, hW⟩ := name_pool_exists_l M hZF hdn hdn
   let ρ₀ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let ρ : Env M 6 := ((ρ₀.push b).push f).push τ
   let φ : BinarySchema 6 := {
@@ -139,10 +139,10 @@ private theorem check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     rfl
   have hn t (ht : M.mem t W) : Name_d M B t := ⟨W, ht, hW.closed⟩
   have checkn x s (hs : Check_d M b x s) := check_name_l M (check_range_l M hZF) hb hs
-  obtain ⟨σ, hσ, hm⟩ := name_pool_mix_l O hZF hW φ ρ (by
+  obtain_dep ⟨σ, hσ, hm⟩ := name_pool_mix_l O hZF hW φ ρ (by
     intro p q s t r hp hq hs ht hps hqt hrp hrq
-    obtain ⟨x, y, a, hxy, hxa, hys, hpb, hτa⟩ := (hφ s p).mp hps
-    obtain ⟨x', y', a', hxy', hxa', hyt, _, hτa'⟩ := (hφ t q).mp hqt
+    obtain_dep ⟨x, y, a, hxy, hxa, hys, hpb, hτa⟩ := (hφ s p).mp hps
+    obtain_dep ⟨x', y', a', hxy', hxa', hyt, _, hτa'⟩ := (hφ t q).mp hqt
     have haa := eq_force_trans_l O hZF (checkn x a hxa) hτ (checkn x' a' hxa')
       (eq_force_symm_l hZF hτ (checkn x a hxa) (eq_force_lower_l O hZF hτ (checkn x a hxa) p r hp hrp hτa))
       (eq_force_lower_l O hZF hτ (checkn x' a' hxa') q r hq hrq hτa')
@@ -166,17 +166,17 @@ theorem check_apply_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f X Y τ
       (∀ p, Below_d M B R z p b → Mem_force_d M B R z p τ c →
         Mem_force_d M B R z p σ d ∧ Rel_force_d M B R z F p τ σ) ∧
       Check_app_d M B R z b f τ σ := by
-  obtain ⟨σ, hσ, he⟩ := check_apply_mix_l O hZF hb hf hτ
-  obtain ⟨c, hc, _, _⟩ := zf_check_l M hZF hb X
-  obtain ⟨d, hd, hdn, _⟩ := zf_check_l M hZF hb Y
-  obtain ⟨F, hF, hFn, _⟩ := zf_check_l M hZF hb f
-  refine ⟨σ, c, d, F, hσ, hc, hd, hF, fun p hp hτc => ?_, he⟩
+  obtain_dep ⟨σ, hσ, he⟩ := check_apply_mix_l O hZF hb hf hτ
+  obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb X
+  obtain_dep ⟨d, hd, hdn, _⟩ := zf_check_l M hZF hb Y
+  obtain_dep ⟨F, hF, hFn, _⟩ := zf_check_l M hZF hb f
+  refine_pack ⟨σ, c, d, F, hσ, hc, hd, hF, fun p hp hτc => ?_, he⟩
   apply (regular_conj_l (regular_mem_l O σ d) (rel_force_regular_l O hZF hFn hτ hσ)).2 p hp.1 hp.2.1
   intro q hq
-  obtain ⟨r, s, a, hrq, hsa, _, hτs⟩ := hτc.2 q hq
-  obtain ⟨_, x, hx, hxs⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hc s a).mp hsa
-  obtain ⟨y, hy, hxy⟩ := hf.2.2 x hx
-  obtain ⟨t, hyt, htn, _⟩ := zf_check_l M hZF hb y
+  obtain_dep ⟨r, s, a, hrq, hsa, _, hτs⟩ := hτc.2 q hq
+  obtain_dep ⟨_, x, hx, hxs⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hc s a).mp hsa
+  obtain_dep ⟨y, hy, hxy⟩ := hf.2.2 x hx
+  obtain_dep ⟨t, hyt, htn, _⟩ := zf_check_l M hZF hb y
   have hsn := check_name_l M (check_range_l M hZF) hb hxs
   have hrb := below_trans_l O hb (below_trans_l O hp.1 hrq hq) hp
   have hσt := he r x y s t hrb hxy hxs hyt hτs
@@ -242,8 +242,8 @@ theorem check_function_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (.bound 0) (.bound 1) (.bound 2) (.bound 10)
     (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl rfl
     (fun N hN η L _ _ _ hh U generic accepted ξ values => by
-      obtain ⟨hb,ht,hw,hs,fn,hp⟩ := (raw N hN η).mp hh
-      obtain ⟨j,checks,full,inj⟩ := check_map_l L hN generic (generic.upward _ _ accepted hb hp.2.2)
+      obtain_dep ⟨hb,ht,hw,hs,fn,hp⟩ := (raw N hN η).mp hh
+      obtain_dep ⟨j,checks,full,inj⟩ := check_map_l L hN generic (generic.upward _ _ accepted hb hp.2.2)
       have eqt := qval_unique_l (checks _ _ ht) (values 1)
       have eqw := qval_unique_l (checks _ _ hw) (values 2)
       have eqs := qval_unique_l (checks _ _ hs) (values 0)
@@ -297,8 +297,8 @@ theorem check_preord_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b D
       ((raw M hZF.1 ρ).mpr ⟨hb, hC, hT, hV, hp⟩)
   · exact (forces_env_l hZF.1 φ (preord_m_freeClosed _ _ rfl rfl)
       ⟨fun i => (e i).eval ρ, ρ.free⟩ (ord_env_l M C T) (Fin.cases rfl (fun _ => rfl)) p).mp hf
-  · obtain ⟨hb', hC', hT', hv', hp'⟩ := (raw K hK.1 η).mp hh
-    obtain ⟨f, hval, hmem, hinj⟩ := check_map_l L hK hU (hU.upward _ _ hpU hb' hp'.2.2)
+  · obtain_dep ⟨hb', hC', hT', hv', hp'⟩ := (raw K hK.1 η).mp hh
+    obtain_dep ⟨f, hval, hmem, hinj⟩ := check_map_l L hK hU (hU.upward _ _ hpU hb' hp'.2.2)
     have hCv := qval_unique_l (hval _ _ hC') (hξ 0)
     have hTv := qval_unique_l (hval _ _ hT') (hξ 1)
     apply (preord_sat_l (extension_ext_l L hK hU) ξ (.bound 0) (.bound 1)).mpr

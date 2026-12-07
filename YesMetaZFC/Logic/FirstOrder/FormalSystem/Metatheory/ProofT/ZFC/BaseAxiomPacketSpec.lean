@@ -11,7 +11,7 @@ open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def checked (packet : Nat) (formula : SetSentence) : Bool :=
+noncomputable def checked (packet : Nat) (formula : SetSentence) : Bool :=
   match decode packet with
   | none => false
   | some certificate => intrinsic_zfc_base_axiom_presentation.check certificate formula
@@ -60,7 +60,7 @@ theorem checked_negative {packet : Nat} {formula : SetSentence} (h : checked pac
     cases hTrue)
 
 /-- 完整基础公理关系的具体实例，所有字段均由本轮及模式层的定理填入。 -/
-def presentation : Delta1AxiomPresentation intrinsic_zfc_theory intrinsic_zfc_axiom_theory where
+noncomputable def presentation : Delta1AxiomPresentation intrinsic_zfc_theory intrinsic_zfc_axiom_theory where
   condition := template
   delta0 packet output := by rw [template_apply]; exact condition_delta0 packet output
   checked := checked

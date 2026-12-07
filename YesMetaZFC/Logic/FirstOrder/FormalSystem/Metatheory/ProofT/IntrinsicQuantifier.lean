@@ -228,7 +228,7 @@ theorem bounded_forall_elim
   exact FirstOrder.Derives.imp_elim hAt hBoundAt
 
 /-- 有界存在的成员 guard 与主体合取。 -/
-def bounded_exists_body
+noncomputable def bounded_exists_body
     {free : SetContext}
     (bound : SetOpenTerm free)
     (body : SetFormula [SetSort.set] free) :

@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z₀" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 将所有截迹及其避免函数选成同一张内部表，供大壳整体携带。 -/
 theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
@@ -20,11 +20,11 @@ theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
         ∃ E F, KPair_d M p E F ∧ Sp_inter_d D K E ∧ M.IsSetFunctionFromTo I F T U ∧
           ∀ Z, Bh_elem_d I ω U Z → M.CardinalLessOrEqual I Z ω → M.mem κ Z → M.mem E Z →
             Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
-  obtain ⟨κ,K,U,hκ,meas,rankK,haK,pow,reflect⟩ :=
+  obtain_dep ⟨κ,K,U,hκ,meas,rankK,haK,pow,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn tasks
-  obtain ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
-  obtain ⟨B,hB⟩ := ZF.exists_functionSpace Z₀ I T U
-  obtain ⟨Q,hQ⟩ := ZF.exists_cartesianProduct Z₀ I U B
+  obtain_dep ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
+  obtain_dep ⟨B,hB⟩ := ZF.exists_functionSpace Z₀ I T U
+  obtain_dep ⟨Q,hQ⟩ := ZF.exists_cartesianProduct Z₀ I U B
   let ρ : Env M 6 :=
     ⟨Fin.cases A (Fin.cases T (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))),fun _ => A⟩
   let φ : BinarySchema 6 := {
@@ -45,21 +45,21 @@ theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
       Formula.satisfies_isFunctionFromTo_iff I Z₀.1, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, bh_bad_sat_l I Z₀.1, fs_closed_sat_l I Z₀.1]
     rfl
-  obtain ⟨H,hH,spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Q) (by
+  obtain_dep ⟨H,hH,spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Q) (by
     intro n hn
-    obtain ⟨D,_,hD⟩ := fn.2.2 n hn
-    obtain ⟨E,C,S,F,hE,hC,hS,hF,avoid,_⟩ := reflect n D hD
+    obtain_dep ⟨D,_,hD⟩ := fn.2.2 n hn
+    obtain_dep ⟨E,C,S,F,hE,hC,hS,hF,avoid,_⟩ := reflect n D hD
     have eq := Z₀.1.eq_of_same_members S T (fun x => (hS x).trans (fs x).symm)
     subst S
-    obtain ⟨p,hp⟩ := (kp_pair_l (ZF.modelsKP Z₀)).total E F
+    obtain_dep ⟨p,hp⟩ := (kp_pair_l (ZF.modelsKP Z₀)).total E F
     have he := (pow E).mpr (fun x hx => ((hE x).mp hx).1)
     exact ⟨p,(hQ p).mpr ⟨E,he,F,(hB F).mpr hF,hp⟩,
       (read n p).mpr ⟨D,E,F,hD,hp,hE,hF,fun Z hZ => avoid Z ((hC Z).mpr hZ)⟩⟩)
-  refine ⟨κ,K,U,T,B,Q,H,hκ,meas,rankK,haK,pow,fs,hQ,hH,fun n D p hD hp => ?_⟩
-  obtain ⟨D',E,F,hD',pair,inter,club,avoid⟩ := (read n p).mp (spec n p hp)
+  refine_pack ⟨κ,K,U,T,B,Q,H,hκ,meas,rankK,haK,pow,fs,hQ,hH,fun n D p hD hp => ?_⟩
+  obtain_dep ⟨D',E,F,hD',pair,inter,club,avoid⟩ := (read n p).mp (spec n p hp)
   have eq := fn.1.2 n D D' hD hD'
   subst D'
-  exact ⟨E,F,pair,inter,club,fun Z elem small hk he closed =>
+  exact_pack ⟨E,F,pair,inter,club,fun Z elem small hk he closed =>
     Classical.byContradiction fun no => avoid Z ⟨elem,small,hk,he,no⟩ closed⟩
 
 end YesMetaZFC.SetTheory.Stationary

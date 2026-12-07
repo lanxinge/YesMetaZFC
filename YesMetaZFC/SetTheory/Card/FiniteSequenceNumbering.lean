@@ -14,8 +14,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem fseq_snoc_unique_l (hE : Extensional M) {Q J L m F z w}
     (hQ : M.IsSetFunction I Q) (hJ : M.IsSetFunction I J) (hL : M.IsSetFunction I L)
     (hF : M.IsSetFunction I F) (hz : Fseq_snoc_d I Q J L m F z) (hw : Fseq_snoc_d I Q J L m F w) : z = w := by
-  obtain ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
-  obtain ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
+  obtain_dep ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
+  obtain_dep ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
   have he := hP.eq hE hT
   subst T
   have he := hF.2 m x y hx hy
@@ -33,8 +33,8 @@ theorem fseq_snoc_injective_l (hE : Extensional M) {Q J L A X W κ m n F G z}
     (hL : M.IsSetInjectionFromTo I L A κ) (hn : M.IsOrdinal n) (hs : M.SuccessorOf n m)
     (hF : M.IsSetFunctionFromTo I F n X) (hG : M.IsSetFunctionFromTo I G n X)
     (hz : Fseq_snoc_d I Q J L m F z) (hw : Fseq_snoc_d I Q J L m G z) : F = G := by
-  obtain ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
-  obtain ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
+  obtain_dep ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
+  obtain_dep ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
   have he := hJ.2 p q z hz hw
   subst q
   obtain ⟨he, hf⟩ := I.injective hp hq
@@ -54,12 +54,12 @@ theorem fseq_snoc_total_l (hZF : M.Models ZF) {κ X W Q J L A m n F}
     ∃ z, M.mem z κ ∧ Fseq_snoc_d I Q J L m F z := by
   obtain ⟨P, hP⟩ := exists_restriction hZF I F m
   have hm : M.MemberSubset m n := fun i hi => (hs i).mpr (Or.inl hi)
-  obtain ⟨a, ha, hPa⟩ := hL.2.2 P ((hA P).mpr (hP.isSetFunctionFromTo hF hm))
-  obtain ⟨x, hx, hFx⟩ := hF.2.2 m hs.predecessor_mem
-  obtain ⟨b, hb, hxb⟩ := hQ.2.2 x hx
+  obtain_dep ⟨a, ha, hPa⟩ := hL.2.2 P ((hA P).mpr (hP.isSetFunctionFromTo hF hm))
+  obtain_dep ⟨x, hx, hFx⟩ := hF.2.2 m hs.predecessor_mem
+  obtain_dep ⟨b, hb, hxb⟩ := hQ.2.2 x hx
   obtain ⟨p, hp⟩ := I.total a b
-  obtain ⟨z, hz, hpz⟩ := hJ.2.2 p ((hW p).mpr ⟨a, ha, b, hb, hp⟩)
-  exact ⟨z, hz, P, x, hP, hFx, a, b, p, hPa, hxb, hp, hpz⟩
+  obtain_dep ⟨z, hz, hpz⟩ := hJ.2.2 p ((hW p).mpr ⟨a, ha, b, hb, hp⟩)
+  exact_pack ⟨z, hz, P, x, hP, hFx, a, b, p, hPa, hxb, hp, hpz⟩
 
 /-- 同一内部递归表在每个内部自然数层都给出实际单射 X^n → κ。 -/
 theorem fseq_numbering_l (hZF : M.Models ZF) {ω κ X S W Q J H}
@@ -86,7 +86,7 @@ theorem fseq_numbering_l (hZF : M.Models ZF) {ω κ X S W Q J H}
   · intro n hn K hK
     -- 零层只有空函数，统一编号为内部零。
     have hnω := (hH.1.2.2 n).mpr ⟨K, hK⟩
-    obtain ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
+    obtain_dep ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
     have hd := (hH.restriction hnω hP).1.2.2
     have he F z : M.PairMember I F z K ↔ M.mem F S ∧ M.mem z κ ∧
         M.IsSetFunctionFromTo I F n X ∧ ∀ i, ¬ M.mem i z :=
@@ -108,10 +108,10 @@ theorem fseq_numbering_l (hZF : M.Models ZF) {ω κ X S W Q J H}
   · intro m hm ih n hn K hK
     -- 后继层先限制到 m，再用固定的 J 合并前缀与末项编号。
     have hnω := (hH.1.2.2 n).mpr ⟨K, hK⟩
-    obtain ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
+    obtain_dep ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
     have hd := (hH.restriction hnω hP).1.2.2
     obtain ⟨L, hL⟩ := (hH.1.2.2 m).mp hm
-    obtain ⟨A, hA, hInj⟩ := ih L hL
+    obtain_dep ⟨A, hA, hInj⟩ := ih L hL
     have hLP := (hP.2 m L).mpr ⟨hn.predecessor_mem, hL⟩
     have he F z : M.PairMember I F z K ↔ M.mem F S ∧ M.mem z κ ∧
         M.IsSetFunctionFromTo I F n X ∧ Fseq_snoc_d I Q J L m F z :=
@@ -119,7 +119,7 @@ theorem fseq_numbering_l (hZF : M.Models ZF) {ω κ X S W Q J H}
         fseq_at_succ_l I hZF.1 hd (hP.isSetFunction hH.1.2.1) (hω.members_areOrdinals (ZF.modelsKP hZF) m hm) hn hLP F z)
     obtain ⟨B, hB⟩ := exists_functionSpace hZF I n X
     have total F (hF : M.mem F B) : ∃ z, M.mem z κ ∧ M.PairMember I F z K := by
-      obtain ⟨z, hz, hf⟩ := fseq_snoc_total_l I hZF hW hQ.1 hJ.1 hA hInj.1 hn ((hB F).mp hF)
+      obtain_dep ⟨z, hz, hf⟩ := fseq_snoc_total_l I hZF hW hQ.1 hJ.1 hA hInj.1 hn ((hB F).mp hF)
       exact ⟨z, hz, (he F z).mpr ⟨(hS F).mpr ⟨n, hnω, (hB F).mp hF⟩, hz, (hB F).mp hF, hf⟩⟩
     refine ⟨B, hB, ⟨⟨hStep.1, ?_⟩, ?_, total⟩, ?_⟩
     · intro F z w hz hw

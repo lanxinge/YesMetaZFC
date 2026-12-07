@@ -9,9 +9,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Descriptive LargeCardinal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Kq_num_program_d (ω A E k : M.Domain) {n : Nat} (φ : Nr_formula n) where
   S : M.Domain
   P : M.Domain
@@ -42,34 +43,34 @@ theorem kq_num_program_l {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
     (hw : M.IsOmega ω) (φ : Nr_formula n) :
     Nonempty (Kq_num_program_d ω c.V c.B c.H φ) := by
   have ord := hw.isOrdinal K
-  obtain ⟨o,empty,ow⟩ := hw.1.1
-  obtain ⟨a,oa,aw⟩ := hw.1.2 o ow
+  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+  obtain_dep ⟨a,oa,aw⟩ := hw.1.2 o ow
   have lim : M.IsLimitOrdinal ω := ⟨ord,⟨o,ow⟩,fun k kw =>
     (hw.1.2 k kw).elim fun b h => ⟨b,h.2,h.1.predecessor_mem⟩⟩
   have natV x (xw : M.mem x ω) := ZF.v_ordinal_mem_l I Z c.rank xw
   have pairU {a b r : M.Domain} := ZF.v_kpair_mem_l Z (a := a) (b := b) (p := r) lim c.rank
-  obtain ⟨S,_,read⟩ := kq_number_graph_l Z (V := c.V) (H := c.H) (D := c.B)
+  obtain_dep ⟨S,_,read⟩ := kq_number_graph_l Z (V := c.V) (H := c.H) (D := c.B)
     (n := 0) Fin.elim0 Fin.elim0
   have fn := c.decode.1.1
   have iso : Wc_iso_d c.B S c.V c.H := ⟨v_transitive_l I c.rank,fn0_of_function_l K fn,c.decode.2,
     fun a _ b _ x _ => c.decode.1.2 a b x,fun a aB b bB x xV y yV ax by₀ => by
       refine (read a b).trans ⟨?_,?_⟩
       · rintro ⟨_,_,h | ⟨i,_⟩⟩
-        · obtain ⟨u,_,v,_,au,bv,uv⟩ := h
+        · obtain_dep ⟨u,_,v,_,au,bv,uv⟩ := h
           exact fn.1.2 a u x au ax ▸ fn.1.2 b v y bv by₀ ▸ uv
         · exact Fin.elim0 i
       · exact fun xy => ⟨aB,bB,.inl ⟨x,xV,y,yV,ax,by₀,xy⟩⟩⟩
-  obtain ⟨X,Y,g⟩ := nr_grid_exists_l K ω
+  obtain_dep ⟨X,Y,g⟩ := nr_grid_exists_l K ω
   have rows j : M.MemberSubset (X j) c.V := by
     induction j with
     | zero => exact g.start.symm ▸ natV
     | succ j ih =>
       intro p hp
-      obtain ⟨s,sw,t,tx,st⟩ := (g.step j p).mp hp
+      obtain_dep ⟨s,sw,t,tx,st⟩ := (g.step j p).mp hp
       exact pairU (natV s sw) (ih t tx) st
-  obtain ⟨P,prodA⟩ := KP.kprod_exists_l K c.V ω
+  obtain_dep ⟨P,prodA⟩ := KP.kprod_exists_l K c.V ω
   obtain ⟨Q,prodω⟩ := KP.kprod_exists_l K ω ω
-  obtain ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
+  obtain_dep ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
   have eq := List.length_eq_zero_iff.mp hl
   subst l
   refine ⟨⟨S,P,Q,o,a,dt,rt,t,b,X,Y,iso,fun x hx => c.numeric x ((c.cover x).mpr (.inl hx)),natV,ow,aw,
@@ -79,7 +80,7 @@ theorem kq_num_program_l {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
   · simpa only [List.append_nil] using distinct
 
 /-- 把原程序的键域和标签同时搬运，继续使用地面的逐项编号。 -/
-def Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models ZF)
+noncomputable def Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models ZF)
     (e : M.Domain → E'.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E'.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω A E k : M.Domain} {n : Nat} {φ : Nr_formula n} (p : Kq_num_program_d ω A E k φ) :
@@ -130,7 +131,7 @@ def Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models ZF)
     rw [List.Nodup,List.pairwise_map]
     exact p.tag_nodup.imp (fun h eq => h (ei eq))
 
-def Kq_num_program_d.rules_m {ω A E k : M.Domain} {n : Nat} {φ : Nr_formula n}
+noncomputable def Kq_num_program_d.rules_m {ω A E k : M.Domain} {n : Nat} {φ : Nr_formula n}
     (p : Kq_num_program_d ω A E k φ) : List (Af_rule M) :=
   nr_program_m ω A k p.one p.dt p.rt p.X φ p.root p.tags
 
@@ -144,14 +145,14 @@ theorem Kq_num_program_d.cert_l {ω A E k D R : M.Domain} {n : Nat} {φ : Nr_for
       Nr_bits_read_d A k f p.one ω p.dt D ∧ Nr_bits_read_d A k f p.one (p.X 1) p.rt R := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
   have ord := hw.isOrdinal K
-  obtain ⟨T,t⟩ := nr_truth_table_l Z.1 sep p.grid φ (D := D) (R := R)
-  obtain ⟨c,check⟩ := nr_trace_exists_l Z.1 sep (I).total ord p.zw p.grid φ t
+  obtain_dep ⟨T,t⟩ := nr_truth_table_l Z.1 sep p.grid φ (D := D) (R := R)
+  obtain_dep ⟨c,check⟩ := nr_trace_exists_l Z.1 sep (I).total ord p.zw p.grid φ t
   let d := n + φ.height_l + 1
-  obtain ⟨f,ff,dom,edge,store,_,pass⟩ := nr_program_pack_l Z.1 sep (I).total ord p.zw p.ow p.ne p.num p.iso
+  obtain_dep ⟨f,ff,dom,edge,store,_,pass⟩ := nr_program_pack_l Z.1 sep (I).total ord p.zw p.ow p.ne p.num p.iso
     p.naturals p.prodA p.prodω p.grid (d := d) (by omega)
     (fun j _ => p.rows j) (fun j _ t q r tw qx h => p.keys t q r tw (p.rows j q qx) h)
     φ p.root p.tags T c (by omega) p.tag_mem [] (by simp) (by simp) (by simpa using p.tag_nodup) check
-  exact ⟨f,ff,pass,(nr_stores_root_l φ store row rowX).mpr ((t.read_l w wr).mpr truth),dom,edge⟩
+  exact_pack ⟨f,ff,pass,(nr_stores_root_l φ store row rowX).mpr ((t.read_l w wr).mpr truth),dom,edge⟩
 
 include Z in
 /-- 原程序的任何全长接受证书产生真实载体与边图，并严格解释根位。 -/
@@ -161,13 +162,13 @@ theorem Kq_num_program_d.read_l {ω A E k f : M.Domain} {n : Nat} {φ : Nr_formu
     ∃ D R, M.MemberSubset D ω ∧ Nr_bits_read_d A k f p.one ω p.dt D ∧
       Nr_bits_read_d A k f p.one (p.X 1) p.rt R ∧ (Nr_tag_value_d A k f p.root row p.one ↔ nr_eval_d ω D R φ w) := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
-  obtain ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (one := p.one) (dt := p.dt) (rt := p.rt) (f := f) Z.1 sep p.iso p.grid
+  obtain_dep ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (one := p.one) (dt := p.dt) (rt := p.rt) (f := f) Z.1 sep p.iso p.grid
   let d := n + φ.height_l + 1
   have info := nr_program_read_l Z.1 (I).total p.num p.iso p.naturals ff p.grid (d := d) (by omega)
     (fun j _ => p.rows j) (fun j _ t b a tw bX h => p.keys t b a tw (p.rows j b bX) h)
     (p.tag_mem _ (.head _)) (p.tag_mem _ (.tail _ (.head _))) φ p.root p.tags (by omega)
     (fun s hs => p.tag_mem s (.tail _ (.tail _ hs))) pass w wr
-  exact ⟨D,R,dw,fun a aw => ⟨fun h => (hD a).mpr ⟨aw,h⟩,fun h => ((hD a).mp h).2⟩,
+  exact_pack ⟨D,R,dw,fun a aw => ⟨fun h => (hD a).mpr ⟨aw,h⟩,fun h => ((hD a).mp h).2⟩,
     fun b bX => ⟨fun h => (hR b).mpr ⟨bX,h⟩,fun h => ((hR b).mp h).2⟩,
     info.trans (Nr_formula.denote_congr_l (fun x xw => ⟨fun h => (hD x).mpr ⟨xw,h⟩,fun h => ((hD x).mp h).2⟩)
       (fun x y xw yw => (edge x y xw yw).symm) φ _ fun i => (w i.castSucc).property)⟩

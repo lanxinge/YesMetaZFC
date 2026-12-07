@@ -11,6 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 外部档案原行：产生结点、模型、原回答、根图及其工作复制，均保留原对象码。 -/
 structure Tg_archive_row_d (α : Type u) where
   i : α
@@ -27,7 +28,7 @@ structure Tg_archive_row_d (α : Type u) where
   A : α
   π : α
 
-def Tg_archive_row_d.values_d {α : Type u} (s : Tg_archive_row_d α) : Fin 13 → α :=
+noncomputable def Tg_archive_row_d.values_d {α : Type u} (s : Tg_archive_row_d α) : Fin 13 → α :=
   fun j => [s.i,s.c,s.X,s.R,s.w,s.η,s.C,s.L,s.U,s.q,s.p,s.A,s.π].get j
 
 section
@@ -38,17 +39,17 @@ set_predicate Tg_saved_code_native_d / tg_saved_code_body_m (Y R ω V q v:54) in
 
 end
 
-def tg_saved_code0_m : Formula 1 59 :=
+noncomputable def tg_saved_code0_m : Formula 1 59 :=
   tg_saved_code_body_m (.bound 54) (.bound 55) (.bound 56) (.bound 57) (.bound 58)
     (fun i => .bound (i.castAdd 5))
 
 theorem tg_saved_code0_closed_l : tg_saved_code0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_saved_code0_m]
 
-def Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Domain) : Prop :=
+noncomputable def Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Domain) : Prop :=
   Formula.satisfies (⟨Fin.addCases (m := 54) (n := 5) v (fun i : Fin 5 => [Y,R,ω,V,q].get i), fun _ => q⟩ : Env M 59) tg_saved_code0_m
 
-def tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term d) : Formula 1 d :=
+noncomputable def tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term d) : Formula 1 d :=
   tg_saved_code0_m.bind (Fin.addCases (m := 54) (n := 5) v (fun i : Fin 5 => [Y,R,ω,V,q].get i))
 
 @[simp] theorem tg_saved_code_closed_l {d} (Y R ω V q : Term d) (v : Fin 54 → Term d)
@@ -93,13 +94,13 @@ theorem Tg_saved_code_d.inj_l (I : kpair_convention_l.Interpretation M) (hE : Ex
     {Y R ω V ω' V' q : M.Domain} {v w : Fin 54 → M.Domain}
     (a : Tg_saved_code_d Y R ω V q v) (b : Tg_saved_code_d Y R ω' V' q w) :
     (Fin.cases ω (Fin.cases V v) : Fin 56 → M.Domain) = Fin.cases ω' (Fin.cases V' w) := by
-  obtain ⟨ext, a⟩ := (tg_saved_code_read_l I hE).mp a
+  obtain_dep ⟨ext, a⟩ := (tg_saved_code_read_l I hE).mp a
   exact a.inj_l I ext ((tg_saved_code_read_l I hE).mp b).2
 
 theorem Tg_saved_code_d.values_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {Y R ω V q : M.Domain} {v : Fin 54 → M.Domain} (h : Tg_saved_code_d Y R ω V q v) :
     ∀ i, M.mem (v i) Y := by
-  obtain ⟨m, _⟩ := ((tg_saved_code_read_l I hE).mp h).2
+  obtain_dep ⟨m, _⟩ := ((tg_saved_code_read_l I hE).mp h).2
   exact fun i => m i.succ.succ.succ
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -138,7 +139,7 @@ theorem Tg_archive_row_d.eq_l {a b : Tg_archive_row_d M.Domain} (h : a.values_d 
     | exact congrFun h 6 | exact congrFun h 7 | exact congrFun h 8
     | exact congrFun h 9 | exact congrFun h 10 | exact congrFun h 11 | exact congrFun h 12
 
-def Tg_archive_names_d (S H : M.Domain) : Prop :=
+noncomputable def Tg_archive_names_d (S H : M.Domain) : Prop :=
   ∀ m r, ∀ a : Tg_archive_row_d M.Domain, M.PairMember I m r H → Rt_tuple_d a.values_d r →
     Tg_saved_name_d I S a.X a.R a.w a.U a.q a.p
 

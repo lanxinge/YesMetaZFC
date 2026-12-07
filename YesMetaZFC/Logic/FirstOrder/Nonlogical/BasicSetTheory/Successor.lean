@@ -17,17 +17,17 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 等于 `source` 或属于 `source`。 -/
-def successor_member_condition {bound free : SetContext}
+noncomputable def successor_member_condition {bound free : SetContext}
     (element source : SetTerm bound free) : SetFormula bound free :=
   (element ≐ₘ source) ∨ₘ (element ∈ₘ source)
 
 /-- 文献采用的后继成员条件。 -/
-def successor_paper_condition {bound free : SetContext}
+noncomputable def successor_paper_condition {bound free : SetContext}
     (element source : SetTerm bound free) : SetFormula bound free :=
   (¬ₘ (element ≐ₘ source)) ⟶ₘ (element ∈ₘ source)
 
 /-- `candidate` 正好是 `source` 的后继。 -/
-def successor_spec {bound free : SetContext}
+noncomputable def successor_spec {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -35,7 +35,7 @@ def successor_spec {bound free : SetContext}
       (source.weakenFree SetSort.set))
 
 /-- 文献蕴含写法下的后继规格。 -/
-def successor_paper_spec {bound free : SetContext}
+noncomputable def successor_paper_spec {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -43,41 +43,41 @@ def successor_paper_spec {bound free : SetContext}
       (source.weakenFree SetSort.set))
 
 /-- 对固定集合断言其后继存在。 -/
-def successor_exists {bound free : SetContext}
+noncomputable def successor_exists {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (successor_spec (source.weakenFree SetSort.set) candidate)
     |>.existsFreeTop SetSort.set
 
 /-- 文献蕴含写法下的后继存在公式。 -/
-def successor_paper_exists {bound free : SetContext}
+noncomputable def successor_paper_exists {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (successor_paper_spec (source.weakenFree SetSort.set) candidate)
     |>.existsFreeTop SetSort.set
 
 /-- 由配对与二元并给出的规范后继见证。 -/
-abbrev successor_witness_term {bound free : SetContext}
+noncomputable abbrev successor_witness_term {bound free : SetContext}
     (source : SetTerm bound free) : SetTerm bound free :=
   source ∪ₘ {source, source}ₘ
 
 /-- 后继存在性所需的最弱既有理论。 -/
-def successor_base_theory : SetTheory :=
+noncomputable def successor_base_theory : SetTheory :=
   binary_union_operator_theory
 
 /-- 后继函数符号的开放定义实例。 -/
-def successor_definition_instance {bound free : SetContext}
+noncomputable def successor_definition_instance {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   Sₘ(source) ≐ₘ successor_witness_term source
 
 /-- 后继函数符号的闭定义公理。 -/
-def successor_definition_axiom : SetSentence :=
+noncomputable def successor_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (successor_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
 /-- 在既有后继构造理论上加入后继函数符号。 -/
-def successor_operator_theory : SetTheory :=
+noncomputable def successor_operator_theory : SetTheory :=
   Theory.insert successor_definition_axiom successor_base_theory
 
 /-- 二元并函数符号理论嵌入后继函数符号理论。 -/

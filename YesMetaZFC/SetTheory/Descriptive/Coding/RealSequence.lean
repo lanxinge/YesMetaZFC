@@ -35,7 +35,7 @@ theorem rs_pack_exists_l (z : M.Models ZF) {ω B n s : M.Domain}
   let I := kp_pair_l kp
   let σ : Env M 1 := ⟨fun _ => s,fun _ => s⟩
   let φ : BinarySchema 1 := { code := closedₛ rs_cell_m (.bound 2) (.bound 1) .newest }
-  obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote z I φ σ ω
+  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote z I φ σ ω
   have cell i k : Rd_entry_d i k R ↔ Rs_cell_d I s i k := by
     have now : φ.denote σ i k ↔ Rs_cell_d I s i k := readₛ rs_cell_sat_l I z.1 ..
     refine (read i k).trans ⟨fun h => now.mp h.2.2,?_⟩
@@ -44,7 +44,7 @@ theorem rs_pack_exists_l (z : M.Models ZF) {ω B n s : M.Domain}
     exact ⟨(space.1.isOrdinal kp).transitive n hn i (seq.input_mem_of_pairMember ir),
       oc_pair_natural_l I z space.1 (f.input_mem_of_pairMember jy) (f.output_mem_of_pairMember jy) pair,
       now.mpr ⟨r,j,y,ir,jy,pair⟩⟩
-  obtain ⟨b,bb,encoded,rows⟩ := bc_edges_encode_l z space.1 rel
+  obtain_dep ⟨b,bb,encoded,rows⟩ := bc_edges_encode_l z space.1 rel
   refine ⟨b,(space.2 b).mpr (fn0_function_l kp bb.1),⟨bb,fun k => (rows k).trans ?_⟩,
     fun i k => (cell i k).symm.trans (encoded i k)⟩
   exact and_congr_right fun _ => exists_congr fun i => and_congr_right fun _ =>
@@ -83,14 +83,14 @@ theorem rs_pack_prefix_l (z : M.Models ZF) {ω B n d q q' b b' : M.Domain}
         ∀ j, M.mem j d → ∀ v, Rd_entry_d j v r → Rd_entry_d j v s)
       (k : M.Domain) (kd : M.mem k d) (h : ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b) :
       ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b' := by
-    obtain ⟨kw,i,iw,l,lw,outer,r,j,v,ir,jv,inner⟩ := (p.2 k).mp h
+    obtain_dep ⟨kw,i,iw,l,lw,outer,r,j,v,ir,jv,inner⟩ := (p.2 k).mp h
     have fr := (space.2 r).mp (f.output_mem_of_pairMember ir)
     have jw := fr.input_mem_of_pairMember jv
     have vw := fr.output_mem_of_pairMember jv
     have jk : M.MemberSubset j k := fun a ha => oc_pair_right_bound_l I z space.1 iw lw outer a
       (oc_pair_left_bound_l I z space.1 jw vw inner a ha)
     have jd := ordinal_down_l kp (ow.mem jw) (ow.mem dw) jk kd
-    obtain ⟨s,_,is⟩ := f'.2.2 i (f.input_mem_of_pairMember ir)
+    obtain_dep ⟨s,_,is⟩ := f'.2.2 i (f.input_mem_of_pairMember ir)
     exact (p'.2 k).mpr ⟨kw,i,iw,l,lw,outer,s,j,v,is,near i r s ir is j jd v jv,inner⟩
   intro k kd
   exact p.1.row_iff_l kp p'.1
@@ -108,19 +108,19 @@ theorem rs_code_unique_l (z : M.Models ZF) {ω B n m s t b : M.Domain}
       (read : ∀ i k, Rs_cell_d I s i k ↔ Rs_cell_d I t i k) {i r : M.Domain} (ir : Rd_entry_d i r s) :
       Rd_entry_d i r t := by
     have fr := (space.2 r).mp (fs.output_mem_of_pairMember ir)
-    obtain ⟨j,_,hj⟩ := space.1.1.1
-    obtain ⟨y,hy,jy⟩ := fr.2.2 j hj
+    obtain_dep ⟨j,_,hj⟩ := space.1.1.1
+    obtain_dep ⟨y,hy,jy⟩ := fr.2.2 j hj
     have o := space.1.isOrdinal (ZF.modelsKP z)
-    obtain ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem hj) (o.mem hy)
-    obtain ⟨u,_,_,iu,_,_⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
+    obtain_dep ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem hj) (o.mem hy)
+    obtain_dep ⟨u,_,_,iu,_,_⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
     have fu := (space.2 u).mp (ft.output_mem_of_pairMember iu)
     have same j y (jy : Rd_entry_d j y r) : Rd_entry_d j y u := by
-      obtain ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem (fr.input_mem_of_pairMember jy)) (o.mem (fr.output_mem_of_pairMember jy))
-      obtain ⟨u',j',y',iu',j'y',p⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
+      obtain_dep ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem (fr.input_mem_of_pairMember jy)) (o.mem (fr.output_mem_of_pairMember jy))
+      obtain_dep ⟨u',j',y',iu',j'y',p⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
       obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I z pair p
       exact ft.1.2 i u' u iu' iu ▸ j'y'
     have eq : r = u := fr.1.1.eq_of_pairMember_iff z.1 fu.1.1 (fun j y => ⟨same j y,fun jy => by
-      obtain ⟨v,_,jv⟩ := fr.2.2 j (fu.input_mem_of_pairMember jy)
+      obtain_dep ⟨v,_,jv⟩ := fr.2.2 j (fu.input_mem_of_pairMember jy)
       exact (fu.1.2 j v y (same j v jv) jy) ▸ jv⟩)
     exact eq.symm ▸ iu
   have read i k := (sc i k).trans (tc i k).symm

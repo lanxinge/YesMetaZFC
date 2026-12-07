@@ -33,18 +33,18 @@ theorem selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
     have hφ (y : L.Domain) : φ.denote ρ y ↔ M.mem y.val β ∧ M.mem x y.val := by
       simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
       exact and_congr (smem_member_l I hSub.source hT y _) (smem_member_l I hSub.source hT _ y)
-    obtain ⟨y, hy, hxy⟩ := hβ.2.2 x hxβ
+    obtain_dep ⟨y, hy, hxy⟩ := hβ.2.2 x hxβ
     obtain ⟨z, hz⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (Fin.cases rfl (fun _ => rfl))
       ⟨⟨y, hH β (hSub.subset β hβN) y hy⟩, (hφ _).mpr ⟨hy, hxy⟩⟩
     exact ⟨z.val, z.property, (hφ _).mp hz⟩
   obtain ⟨A, hA⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N β
   obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((hA x).mp hx).1)
   obtain ⟨g, hg⟩ := hN
-  obtain ⟨γ, F, hγ, hγβ, hF, hc, hα⟩ := ZF.cc_cofinal_sequence_l I hZF hω hβ.1
+  obtain_dep ⟨γ, F, hγ, hγβ, hF, hc, hα⟩ := ZF.cc_cofinal_sequence_l I hZF hω hβ.1
     (fun x hx => ((hA x).mp hx).2) (ZF.exists_compositionInjection hZF I hf hg)
     ((hA α).mpr ⟨hαN, hαβ⟩) (fun x hx => by
-      obtain ⟨y, hyN, hyβ, hxy⟩ := next x ((hA x).mp hx).1 ((hA x).mp hx).2
+      obtain_dep ⟨y, hyN, hyβ, hxy⟩ := next x ((hA x).mp hx).1 ((hA x).mp hx).2
       exact ⟨y, (hA y).mpr ⟨hyN, hyβ⟩, hxy⟩)
-  exact ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩
+  exact_pack ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩
 
 end YesMetaZFC.Model.Forcing.Internal

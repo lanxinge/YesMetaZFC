@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Boolean.Order
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 链完备偏序中的递增不动点
 
@@ -17,7 +18,7 @@ inductive FP_stage (R : CS_order B) (f : B → B) : B → Prop where
   | sup (p : B → Prop) (hp : ∀ a, p a → FP_stage R f a) (hc : R.Chain p) :
       FP_stage R f (R.sup p hc)
 
-def FP_extreme (R : CS_order B) (f : B → B) (a : B) : Prop :=
+noncomputable def FP_extreme (R : CS_order B) (f : B → B) (a : B) : Prop :=
   ∀ b, FP_stage R f b → R.le b a → b ≠ a → R.le (f b) a
 
 namespace CS_order
@@ -38,7 +39,7 @@ theorem stage_gap {a b : B} (ha : FP_extreme R f a) (hb : FP_stage R f b) :
       · exact Or.inr (R.le_trans h (hf b))
   | sup p hp hc ih =>
       by_cases h : ∃ b, p b ∧ R.le (f a) b
-      · obtain ⟨b, hb, hab⟩ := h
+      · obtain_dep ⟨b, hb, hab⟩ := h
         exact Or.inr (R.le_trans hab (R.le_sup p hc b hb))
       · apply Or.inl
         apply R.sup_le p hc a
@@ -72,7 +73,7 @@ theorem stage_extreme {a : B} (ha : FP_stage R f a) : FP_extreme R f a := by
           intro a ha
           apply Classical.byContradiction
           exact fun hn => k ⟨a, ha, hn⟩
-        obtain ⟨a, ha, hna⟩ := hex
+        obtain_dep ⟨a, ha, hna⟩ := hex
         have hba' : R.le b a := by
           rcases R.stage_gap f hf (ih a ha) hb with k | k
           · exact k

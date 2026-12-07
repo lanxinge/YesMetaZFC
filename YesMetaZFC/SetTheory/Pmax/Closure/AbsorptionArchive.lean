@@ -13,12 +13,12 @@ private set_predicate Cl_saved_native_d / cl_saved_native_m (ω z δ a J p) in M
   ⟪∃ v : 19, Cl_limit_record_d(ω,z,δ,a,p,v) ∧ Formula.satisfies_extensionalEq_iff_eq(v[18] ,J)⟫
 
 /-- 该末档案的每个实际坐标均属于保存它的传递行，含原行的理想坐标。 -/
-def Cl_saved_archive_d (D ω z δ a J p : M.Domain) : Prop :=
+noncomputable def Cl_saved_archive_d (D ω z δ a J p : M.Domain) : Prop :=
   ∃ v : Fin 19 → M.Domain, (∀ i, M.mem (v i) D) ∧ Cl_limit_record_d ω z δ a p v ∧ v 18 = J
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 private theorem cl_saved_native_iff_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
     (kp : (smdl_structure_l I (R := R) sm.1.2.1).Models KP)
@@ -114,13 +114,13 @@ private theorem cl_saved_strength_from_l {ω Ω z p s D J : M.Domain}
     (ideals : ∀ X L, M.mem X D → Co_ns_trace0_d L X J → Co_ns_trace0_d L X Q.J.val)
     (count : Kh_counted_in_d D ω p) (saved : Cl_saved_archive_d D ω z Q.k.val Q.a.val J p) :
     Co_pmax_lt_d Z P Q := by
-  obtain ⟨v,own,record,ideal⟩ := saved
-  obtain ⟨_,root⟩ := P.row_l Z wf hw
-  obtain ⟨hist,last,tip,tr,sm,edge,_,param,jJ,_⟩ := cl_limit_record_read_l Z hw P root record
+  obtain_dep ⟨v,own,record,ideal⟩ := saved
+  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
+  obtain_dep ⟨hist,last,tip,tr,sm,edge,_,param,jJ,_⟩ := cl_limit_record_read_l Z hw P root record
   have low : Co_ns_trace0_d (v 15) (v 12) J := ideal ▸
     (show Co_ns_trace0_d (v 15) (v 12) (v 18) from record.1.2.2.2.2.2.2.2.2)
-  obtain ⟨A,aD,h,hD,small⟩ := count
-  exact ⟨⟨A,inc A aD,h,inc h hD,small⟩,
+  obtain_dep ⟨A,aD,h,hD,small⟩ := count
+  exact_pack ⟨⟨A,inc A aD,h,inc h hD,small⟩,
     v 1,v 2,v 3,v 4,v 5,Q.k.val,v 11,v 12,v 13,v 14,v 15,last,hist.diagram,hist.linear,hist.first,
     hist.steps,hist.limits,tip,tr,sm,edge,inc _ (own 14),inc _ (own 12),param,jJ,ideals _ _ (own 12) low⟩
 

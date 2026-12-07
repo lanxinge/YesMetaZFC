@@ -13,14 +13,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `set` 包含某个空集，并且对集合后继封闭。 -/
-def IsInductive (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop := (∃ empty, (∀ value, ¬ ℳ.mem value empty) ∧
+noncomputable def IsInductive (ℳ : Structure.{u}) (set : ℳ.Domain) : Prop := (∃ empty, (∀ value, ¬ ℳ.mem value empty) ∧
         ℳ.mem empty set) ∧
     ∀ predecessor, ℳ.mem predecessor set →
       ∃ successor,
         ℳ.SuccessorOf successor predecessor ∧
           ℳ.mem successor set
 /-- `ω` 是包含于每个归纳集的归纳集。 -/
-def IsOmega (ℳ : Structure.{u}) (ω : ℳ.Domain) : Prop :=
+noncomputable def IsOmega (ℳ : Structure.{u}) (ω : ℳ.Domain) : Prop :=
   ℳ.IsInductive ω ∧
     ∀ set, ℳ.IsInductive set → ℳ.MemberSubset ω set
 namespace IsOmega
@@ -117,7 +117,7 @@ theorem exists_inductive {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
 end KP
 namespace ZF
 /-- “属于每个归纳集”的无参数分离模式。 -/
-private def omegaSchema : Definitional.Project.UnarySchema 0 where
+private noncomputable def omegaSchema : Definitional.Project.UnarySchema 0 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isInductive
       Definitional.Project.Term.newest) (.mem (.bound 1) Definitional.Project.Term.newest)
 /-- ZF 中存在最小归纳集。 -/
@@ -175,21 +175,21 @@ theorem exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
   exact ⟨ω, hOmegaInductive, fun set hSet value hValue =>
     (hOmegaSemantic value).mp hValue |>.2 set hSet⟩
 /-- “当前自然数为空或为 `ω` 中某个自然数的后继”的分离模式。 -/
-private def emptyOrSuccessorInOmegaSchema : Definitional.Project.UnarySchema 1 where
+private noncomputable def emptyOrSuccessorInOmegaSchema : Definitional.Project.UnarySchema 1 where
   code := closedₛ .disj (Definitional.Project.Formula.isEmpty (.bound 0)) <|
     .existsE <| .conj (.mem Definitional.Project.Term.newest (.bound 2)) (Definitional.Project.Formula.isSuccessor (.bound 1) Definitional.Project.Term.newest)
 /-- 固定左自然数后，序数加法在 `ω` 中封闭。 -/
-private def ordinalAdditionClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def ordinalAdditionClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 2 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalAddition 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
 /-- 固定左自然数后，序数乘法在 `ω` 中封闭。 -/
-private def ordinalMultiplicationClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def ordinalMultiplicationClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 2 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalMultiplication 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
 /-! 固定自然数底数后，序数幂在 `ω` 中封闭。 -/
-private def ordinalExponentiationClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def ordinalExponentiationClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 2 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalExponentiation 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
@@ -263,7 +263,7 @@ theorem members_areOrdinals {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
   let φ : Definitional.Project.Delta0UnarySchema 0 := {
     code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   apply hω.induction (fun x => ℳ.IsOrdinal x)
-  · obtain ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
+  · obtain_dep ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
     exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP ..)⟩
   · exact fun _ h => Structure.IsOrdinal.of_no_members h
   · exact fun _ _ h _ hs => KP.successor_isOrdinal hKP h hs
@@ -275,7 +275,7 @@ theorem transitive {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
   let φ : Definitional.Project.Delta0UnarySchema 1 := {
     code := closedₛ Definitional.Project.Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom .. }
   apply hω.induction (fun x => ℳ.MemberSubset x ω)
-  · obtain ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
+  · obtain_dep ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
     exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => readₛ Definitional.Project.Formula.satisfies_subset_iff ..)⟩
   · exact fun _ hz x hx => (hz x hx).elim
   · intro k hk sub s hs x hx

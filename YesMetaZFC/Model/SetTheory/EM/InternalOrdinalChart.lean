@@ -13,8 +13,8 @@ set_predicate Et_seed_eval_d / et_seed_eval_m (ω c X u V x) in M using I :=
     fn0_sat_l(n,V,s) ∧ wsk_value_sat_l(ω,c,X,u,a,i,s,x)⟫
 
 variable (z : M.Models ZF)
-local notation "K" => ZF.modelsKP z
-local notation "J" => kp_pair_l (ZF.modelsKP z)
+local_alias "K" => ZF.modelsKP z
+local_alias "J" => kp_pair_l (ZF.modelsKP z)
 
 /-- 短项图和原始商共用的源结构及递增不可分辨元枚举。 -/
 set_predicate Ep_window_source_d / ep_window_source_m (ω c X B κ e H R) in M using J, z.1 :=
@@ -27,18 +27,18 @@ theorem Et_flat_d.seed_eval_l {ω c X u V C T S D f x : M.Domain}
     Et_seed_eval_d J ω c X u V x ↔ ∃ t, Rd_entry_d t x f := by
   constructor
   · rintro ⟨a,i,n,s,l,F,r,ha,hi,hn,hs,hx⟩
-    obtain ⟨k,ak⟩ := (kp_pair_l K).total a i
-    obtain ⟨t,kt⟩ := (kp_pair_l K).total k s
+    obtain_dep ⟨k,ak⟩ := (kp_pair_l K).total a i
+    obtain_dep ⟨t,kt⟩ := (kp_pair_l K).total k s
     have hk := (flat.labels k).mpr ⟨a,(flat.codes a).mpr ⟨l,F,r,ha⟩,i,hi,ak⟩
     have ht := (flat.domain t).mpr ⟨k,hk,s,(flat.params s).mpr ⟨n,hn,fn0_function_l K hs⟩,kt⟩
     exact ⟨t,(flat.values t x).mpr ⟨ht,a,i,k,s,ak,kt,hx⟩⟩
   · rintro ⟨t,tx⟩
-    obtain ⟨ht,w⟩ := (flat.values t x).mp tx
-    obtain ⟨k,hk,s,hs,kt⟩ := (flat.domain t).mp ht
-    obtain ⟨a,ha,i,hi,ak⟩ := (flat.labels k).mp hk
-    obtain ⟨l,F,r,hf⟩ := (flat.codes a).mp ha
-    obtain ⟨n,hn,sf⟩ := (flat.params s).mp hs
-    exact ⟨a,i,n,s,l,F,r,hf,hi,hn,fn0_of_function_l K sf,(wsk_choice_decode_l J ak kt).mp w⟩
+    obtain_dep ⟨ht,w⟩ := (flat.values t x).mp tx
+    obtain_dep ⟨k,hk,s,hs,kt⟩ := (flat.domain t).mp ht
+    obtain_dep ⟨a,ha,i,hi,ak⟩ := (flat.labels k).mp hk
+    obtain_dep ⟨l,F,r,hf⟩ := (flat.codes a).mp ha
+    obtain_dep ⟨n,hn,sf⟩ := (flat.params s).mp hs
+    exact_pack ⟨a,i,n,s,l,F,r,hf,hi,hn,fn0_of_function_l K sf,(wsk_choice_decode_l J ak kt).mp w⟩
 
 /-- 在每个非零极限初段内，较早生成元下方的全部序数项值沿同一序数图满射到
     坍塌点以下。这是一阶陈述，整个图可由 Łoś 搬运到原始超幂。 -/
@@ -63,28 +63,28 @@ theorem ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L : M.Domain}
       ∀ x, (M.IsOrdinal x ∧ ∃ t, Rd_entry_d t x f') ↔ M.mem x O ∧ M.mem x b) :
     Ep_ordinal_windows_d z ω c X B u δ e j := by
   intro β βδ bl
-  obtain ⟨a,_,βa⟩ := jb.1.1.2.2 β βδ
-  obtain ⟨d,βd,da⟩ := (js β a).mp βa
-  obtain ⟨L',V,P',D',f',E',init,ev,seeds,flat,cut⟩ := short β d bl βd
+  obtain_dep ⟨a,_,βa⟩ := jb.1.1.2.2 β βδ
+  obtain_dep ⟨d,βd,da⟩ := (js β a).mp βa
+  obtain_dep ⟨L',V,P',D',f',E',init,ev,seeds,flat,cut⟩ := short β d bl βd
   refine ⟨V,fun y => (seeds y).trans (or_congr Iff.rfl (init y)),?_⟩
   intro i iβ a ia
-  obtain ⟨b,ib,ba⟩ := (js i a).mp ia
+  obtain_dep ⟨b,ib,ba⟩ := (js i a).mp ia
   have ie := ((res.2 i b).mp ib).2
   have βe := ((res.2 β d).mp βd).2
   have bd := inc.2 i (sub i (od.transitive β βδ i iβ)) β (sub β βδ) iβ b d ie βe
   have bOrd := inc.1.2 i (sub i (od.transitive β βδ i iβ)) b ie
   have dOrd := inc.1.2 β (sub β βδ) d βe
-  obtain ⟨P,ps⟩ := KP.intersection_exists_d K O b
-  obtain ⟨h,hs⟩ := ZF.exists_restriction z J g P
+  obtain_dep ⟨P,ps⟩ := KP.intersection_exists_d K O b
+  obtain_dep ⟨h,hs⟩ := ZF.exists_restriction z J g P
   have hf := hs.isSetFunctionFromTo gb.1.1 (fun y hy => ((ps y).mp hy).1)
   have hr : M.IsSetFunctionFromTo J h P a := ⟨hf.1,hf.2.1,fun y hy => (hf.2.2 y hy).imp fun ξ hξ =>
     ⟨(gm y b ξ a ((hs.2 y ξ).mp hξ.2).2 ba).mp ((ps y).mp hy).2,hξ.2⟩⟩
   have hb : M.IsSetBijectionFromTo J h P a := ⟨⟨hr,fun y v ξ hy hv =>
     gb.1.2 y v ξ ((hs.2 y ξ).mp hy).2 ((hs.2 v ξ).mp hv).2⟩,fun ξ hξ => by
-      obtain ⟨y,hy,yξ⟩ := gb.2 ξ (od.transitive a (gb.1.1.output_mem_of_pairMember ba) ξ hξ)
+      obtain_dep ⟨y,hy,yξ⟩ := gb.2 ξ (od.transitive a (gb.1.1.output_mem_of_pairMember ba) ξ hξ)
       have q := (ps y).mpr ⟨hy,(gm y b ξ a yξ ba).mpr hξ⟩
       exact ⟨y,q,(hs.2 y ξ).mpr ⟨q,yξ⟩⟩⟩
-  refine ⟨b,P,h,ie,fun x => ?_,hb,fun x y ξ ζ hx hy => gm x y ξ ζ ((hs.2 x ξ).mp hx).2 ((hs.2 y ζ).mp hy).2⟩
+  refine_pack ⟨b,P,h,ie,fun x => ?_,hb,fun x y ξ ζ hx hy => gm x y ξ ζ ((hs.2 x ξ).mp hx).2 ((hs.2 y ζ).mp hy).2⟩
   have seed := Et_flat_d.seed_eval_l z flat (x := x)
   refine (ps x).trans ⟨?_,?_⟩
   · rintro ⟨xO,xb⟩

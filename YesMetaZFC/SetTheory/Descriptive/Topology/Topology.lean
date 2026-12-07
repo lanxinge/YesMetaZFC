@@ -18,7 +18,7 @@ set_predicate Cyl_d / cyl_m (B s U) in M :=
 
 theorem cyl_exists_l (hKP : M.Models KP) (B s : M.Domain) : ∃ U, Cyl_d B s U := by
   let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset (.bound 1) .newest, delta0 := deltaₛ .atom _ _ _ }
-  obtain ⟨U, hU⟩ := KP.separation_exists_d hKP φ ⟨fun _ => s, fun _ => s⟩ B
+  obtain_dep ⟨U, hU⟩ := KP.separation_exists_d hKP φ ⟨fun _ => s, fun _ => s⟩ B
   exact ⟨U, fun f => (hU f).trans (and_congr_right fun _ =>
     readₛ Formula.satisfies_subset_iff _ _ _)⟩
 
@@ -55,8 +55,8 @@ theorem cyl_nonempty_l (hZF : M.Models ZF) {ω X B s n U}
     (hω : M.IsOmega ω) (hB : M.IsFunctionSpace I B ω X) (hn : M.mem n ω)
     (hs : M.IsSetFunctionFromTo I s n X) (hU : Cyl_d B s U) (hX : ∃ a, M.mem a X) :
     ∃ f, M.mem f U := by
-  obtain ⟨a, ha⟩ := hX
-  obtain ⟨f, hf, hr, _⟩ := ds_extend_l I hZF hω hn hs ha
+  obtain_dep ⟨a, ha⟩ := hX
+  obtain_dep ⟨f, hf, hr, _⟩ := ds_extend_l I hZF hω hn hs ha
   exact ⟨f, (hU f).mpr ⟨(hB f).mpr hf, (ds_restrict_iff_l I hs hf.1).mp hr⟩⟩
 
 /-- 两个合法柱集或者不交，或者其中一个包含另一个。 -/
@@ -68,7 +68,7 @@ theorem cyl_nested_l (hE : Extensional M) {ω X B s t n m U V}
     M.IsDisjoint U V ∨ M.MemberSubset U V ∨ M.MemberSubset V U := by
   classical
   by_cases h : ∃ f, M.mem f U ∧ M.mem f V
-  · obtain ⟨f, hf, hg⟩ := h
+  · obtain_dep ⟨f, hf, hg⟩ := h
     have a := (hU f).mp hf
     have b := (hV f).mp hg
     exact Or.inr ((ds_prefix_compare_l I hE hω hn hm hs ht ((hB f).mp a.1).1 a.2 b.2).elim
@@ -81,17 +81,17 @@ theorem ds_separate_l (hZF : M.Models ZF) {ω X B S f g}
     (hf : M.mem f B) (hg : M.mem g B) (hne : f ≠ g) :
     ∃ s t U V, M.mem s S ∧ M.mem t S ∧ Cyl_d B s U ∧ Cyl_d B t V ∧
       M.mem f U ∧ M.mem g V ∧ M.IsDisjoint U V := by
-  obtain ⟨i, a, b, hi, hfa, hgb, hab⟩ := ds_differ_l I hZF.1 ((hB f).mp hf) ((hB g).mp hg) hne
-  obtain ⟨n, hni, hn⟩ := hω.1.2 i hi
-  obtain ⟨s, hs, hsf, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
-  obtain ⟨t, ht, htg, _⟩ := ds_prefix_l I hZF hω ((hB g).mp hg) hn
-  obtain ⟨U, hU⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
-  obtain ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B t
-  refine ⟨s, t, U, V, (hS s).mpr ⟨n, hn, hs⟩, (hS t).mpr ⟨n, hn, ht⟩, hU, hV,
+  obtain_dep ⟨i, a, b, hi, hfa, hgb, hab⟩ := ds_differ_l I hZF.1 ((hB f).mp hf) ((hB g).mp hg) hne
+  obtain_dep ⟨n, hni, hn⟩ := hω.1.2 i hi
+  obtain_dep ⟨s, hs, hsf, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
+  obtain_dep ⟨t, ht, htg, _⟩ := ds_prefix_l I hZF hω ((hB g).mp hg) hn
+  obtain_dep ⟨U, hU⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
+  obtain_dep ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B t
+  refine_pack ⟨s, t, U, V, (hS s).mpr ⟨n, hn, hs⟩, (hS t).mpr ⟨n, hn, ht⟩, hU, hV,
     (hU f).mpr ⟨hf, (ds_restrict_iff_l I hs ((hB f).mp hf).1).mp hsf⟩,
     (hV g).mpr ⟨hg, (ds_restrict_iff_l I ht ((hB g).mp hg).1).mp htg⟩, ?_⟩
   intro x ⟨hxU, hxV⟩
-  obtain ⟨hx, hsx⟩ := (hU x).mp hxU
+  obtain_dep ⟨hx, hsx⟩ := (hU x).mp hxU
   have htx := ((hV x).mp hxV).2
   have ha := ((ds_restrict_iff_l I hs ((hB x).mp hx).1).mpr hsx).2 i a
   have hb := ((ds_restrict_iff_l I ht ((hB x).mp hx).1).mpr htx).2 i b
@@ -105,12 +105,12 @@ theorem cyl_outside_l (hZF : M.Models ZF) {ω X B S s n U f}
     (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (hU : Cyl_d B s U)
     (hf : M.mem f B) (hfu : ¬ M.mem f U) :
     ∃ t V, M.mem t S ∧ Cyl_d B t V ∧ M.mem f V ∧ M.IsDisjoint U V := by
-  obtain ⟨t, ht, htf, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
-  obtain ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B t
+  obtain_dep ⟨t, ht, htf, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
+  obtain_dep ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B t
   have hsub := (ds_restrict_iff_l I ht ((hB f).mp hf).1).mp htf
-  refine ⟨t, V, (hS t).mpr ⟨n, hn, ht⟩, hV, (hV f).mpr ⟨hf, hsub⟩, ?_⟩
+  refine_pack ⟨t, V, (hS t).mpr ⟨n, hn, ht⟩, hV, (hV f).mpr ⟨hf, hsub⟩, ?_⟩
   intro g ⟨hgu, hgv⟩
-  obtain ⟨hg, hsg⟩ := (hU g).mp hgu
+  obtain_dep ⟨hg, hsg⟩ := (hU g).mp hgu
   have htg := ((hV g).mp hgv).2
   have e := ((ds_restrict_iff_l I hs ((hB g).mp hg).1).mpr hsg).eq hZF.1
     ((ds_restrict_iff_l I ht ((hB g).mp hg).1).mpr htg)
@@ -133,7 +133,7 @@ set_predicate Open_d / open_m (S B U) in M :=
   ⟪U ⊆ B ∧ (∀ f ∈ U, ∃ s ∈ S, s ⊆ f ∧ (∀ g ∈ B, s ⊆ g → g ∈ U))⟫
 
 /-- 给定内部开集族的通常拓扑公理。 -/
-def Top_d (B τ : M.Domain) : Prop :=
+noncomputable def Top_d (B τ : M.Domain) : Prop :=
   (∀ U, M.mem U τ → M.MemberSubset U B) ∧ M.mem B τ ∧
   (∃ e, (∀ x, ¬ M.mem x e) ∧ M.mem e τ) ∧
   (∀ U V, M.mem U τ → M.mem V τ → ∃ W,
@@ -168,8 +168,8 @@ theorem ds_open_union_l {S B A U : M.Domain} (hA : ∀ V, M.mem V A → Open_d S
     (hU : M.IsUnionOf U A) : Open_d S B U := by
   refine ⟨fun f hf => ((hU f).mp hf).elim fun V h => (hA V h.1).1 f h.2, ?_⟩
   intro f hf
-  obtain ⟨V, hV, hf⟩ := (hU f).mp hf
-  obtain ⟨s, hs, hsf, h⟩ := (hA V hV).2 f hf
+  obtain_dep ⟨V, hV, hf⟩ := (hU f).mp hf
+  obtain_dep ⟨s, hs, hsf, h⟩ := (hA V hV).2 f hf
   exact ⟨s, hs, hsf, fun g hg hsg => (hU g).mpr ⟨V, hV, h g hg hsg⟩⟩
 
 theorem ds_open_inter_l (hE : Extensional M) {ω X B S U V W}
@@ -177,11 +177,11 @@ theorem ds_open_inter_l (hE : Extensional M) {ω X B S U V W}
     (hU : Open_d S B U) (hV : Open_d S B V)
     (hW : ∀ f, M.mem f W ↔ M.mem f U ∧ M.mem f V) : Open_d S B W := by
   refine ⟨fun f hf => hU.1 f ((hW f).mp hf).1, fun f hf => ?_⟩
-  obtain ⟨hu, hv⟩ := (hW f).mp hf
-  obtain ⟨s, hs, hsf, hsu⟩ := hU.2 f hu
-  obtain ⟨t, ht, htf, htv⟩ := hV.2 f hv
-  obtain ⟨n, hn, hsn⟩ := (hS s).mp hs
-  obtain ⟨m, hm, htm⟩ := (hS t).mp ht
+  obtain_dep ⟨hu, hv⟩ := (hW f).mp hf
+  obtain_dep ⟨s, hs, hsf, hsu⟩ := hU.2 f hu
+  obtain_dep ⟨t, ht, htf, htv⟩ := hV.2 f hv
+  obtain_dep ⟨n, hn, hsn⟩ := (hS s).mp hs
+  obtain_dep ⟨m, hm, htm⟩ := (hS t).mp ht
   rcases ds_prefix_compare_l I hE hω hn hm hsn htm ((hB f).mp (hU.1 f hu)).1 hsf htf with hst | hts
   · exact ⟨t, ht, htf, fun g hg htg => (hW g).mpr
       ⟨hsu g hg (fun p hp => htg p (hst p hp)), htv g hg htg⟩⟩
@@ -191,15 +191,15 @@ theorem ds_open_inter_l (hE : Extensional M) {ω X B S U V W}
 theorem ds_open_whole_l (hZF : M.Models ZF) {ω X B S}
     (hω : M.IsOmega ω) (hB : M.IsFunctionSpace I B ω X) (hS : Fseq_space_d I ω X S) : Open_d S B B := by
   refine ⟨fun _ h => h, fun f hf => ?_⟩
-  obtain ⟨n, _, hn⟩ := hω.1.1
-  obtain ⟨s, hs, hr, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
+  obtain_dep ⟨n, _, hn⟩ := hω.1.1
+  obtain_dep ⟨s, hs, hr, _⟩ := ds_prefix_l I hZF hω ((hB f).mp hf) hn
   exact ⟨s, (hS s).mpr ⟨n, hn, hs⟩, (ds_restrict_iff_l I hs ((hB f).mp hf).1).mp hr, fun _ h _ => h⟩
 
 /-- 从实际空间和全部有限列直接构造拓扑，并核验全部内部拓扑公理。 -/
 theorem ds_topology_l (hZF : M.Models ZF) {ω X B S}
     (hω : M.IsOmega ω) (hB : M.IsFunctionSpace I B ω X) (hS : Fseq_space_d I ω X S) :
     ∃ τ, Top_d B τ ∧ ∀ U, M.mem U τ ↔ Open_d S B U := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 2 := (⟨fun _ => S, fun _ => S⟩ : Env M 1).push B
   let φ : UnarySchema 2 := { code := closedₛ open_m (.bound 2) (.bound 1) .newest }
   obtain ⟨τ, hτ⟩ := ZF.separation_exists_d hZF φ ρ P
@@ -207,14 +207,14 @@ theorem ds_topology_l (hZF : M.Models ZF) {ω X B S}
     have h := (hτ U).trans (and_congr_right fun _ => readₛ open_sat_l (ρ.push U) _ _ _)
     exact h.trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
   refine ⟨τ, ⟨fun U hU => ((ht U).mp hU).1, (ht B).mpr (ds_open_whole_l I hZF hω hB hS), ?_, ?_, ?_⟩, ht⟩
-  · obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  · obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
     exact ⟨e, he, (ht e).mpr (ds_open_empty_l he)⟩
   · intro U V hU hV
-    obtain ⟨W, hW⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) U V
+    obtain_dep ⟨W, hW⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) U V
     exact ⟨W, hW, (ht W).mpr (ds_open_inter_l I hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) hB hS
       ((ht U).mp hU) ((ht V).mp hV) hW)⟩
   · intro A hA
-    obtain ⟨U, hU⟩ := KP.exists_union (ZF.modelsKP hZF) A
+    obtain_dep ⟨U, hU⟩ := KP.exists_union (ZF.modelsKP hZF) A
     exact ⟨U, hU, (ht U).mpr (ds_open_union_l (fun V hV => (ht V).mp (hA V hV)) hU)⟩
 
 /-- 柱集的相对补也是开集。 -/
@@ -222,11 +222,11 @@ theorem ds_cyl_clopen_l (hZF : M.Models ZF) {ω X B S s U}
     (hω : M.IsOmega ω) (hB : M.IsFunctionSpace I B ω X) (hS : Fseq_space_d I ω X S)
     (hs : M.mem s S) (hU : Cyl_d B s U) : Open_d S B U ∧
       ∃ V, (∀ f, M.mem f V ↔ M.mem f B ∧ ¬ M.mem f U) ∧ Open_d S B V := by
-  obtain ⟨V, hV⟩ := KP.difference_exists_d (ZF.modelsKP hZF) U B
+  obtain_dep ⟨V, hV⟩ := KP.difference_exists_d (ZF.modelsKP hZF) U B
   refine ⟨ds_open_cyl_l hs hU, V, hV, fun f hf => ((hV f).mp hf).1, fun f hf => ?_⟩
-  obtain ⟨n, hn, hsn⟩ := (hS s).mp hs
-  obtain ⟨hfB, hfU⟩ := (hV f).mp hf
-  obtain ⟨t, W, ht, hW, hfW, hUW⟩ := cyl_outside_l I hZF hω hB hS hn hsn hU hfB hfU
+  obtain_dep ⟨n, hn, hsn⟩ := (hS s).mp hs
+  obtain_dep ⟨hfB, hfU⟩ := (hV f).mp hf
+  obtain_dep ⟨t, W, ht, hW, hfW, hUW⟩ := cyl_outside_l I hZF hω hB hS hn hsn hU hfB hfU
   exact ⟨t, ht, ((hW f).mp hfW).2, fun g hg htg => (hV g).mpr
     ⟨hg, fun hgu => hUW g ⟨hgu, (hW g).mpr ⟨hg, htg⟩⟩⟩⟩
 
@@ -236,9 +236,9 @@ theorem ds_no_isolated_l (hZF : M.Models ZF) {ω X B S U f a b}
     (ha : M.mem a X) (hb : M.mem b X) (hab : a ≠ b) (hU : Open_d S B U) (hf : M.mem f U) :
     ∃ g, M.mem g U ∧ g ≠ f := by
   classical
-  obtain ⟨s, hs, _, hu⟩ := hU.2 f hf
-  obtain ⟨n, hn, hsn⟩ := (hS s).mp hs
-  obtain ⟨g, h, hg, hh, hsg, hsh, hgh⟩ := ds_split_l I hZF hω hn hsn ha hb hab
+  obtain_dep ⟨s, hs, _, hu⟩ := hU.2 f hf
+  obtain_dep ⟨n, hn, hsn⟩ := (hS s).mp hs
+  obtain_dep ⟨g, h, hg, hh, hsg, hsh, hgh⟩ := ds_split_l I hZF hω hn hsn ha hb hab
   by_cases e : g = f
   · exact ⟨h, hu h ((hB h).mpr hh) hsh, fun eh => hgh (e.trans eh.symm)⟩
   · exact ⟨g, hu g ((hB g).mpr hg) hsg, e⟩
@@ -249,7 +249,7 @@ theorem ds_basis_l (hZF : M.Models ZF) {B S P : M.Domain} (hP : M.IsPowerSetOf P
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
   let φ : BinarySchema 1 := { code := closedₛ cyl_m (.bound 2) (.bound 1) .newest }
   have hp s U : φ.denote ρ s U ↔ Cyl_d B s U := readₛ cyl_sat_l _ _ _ _
-  obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := P)
+  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := P)
     (fun s _ => (cyl_exists_l (ZF.modelsKP hZF) B s).imp fun U hU => (hp s U).mpr hU)
     (fun s _ U V hU hV => cyl_unique_l hZF.1 ((hp s U).mp hU) ((hp s V).mp hV))
     (fun s U _ hU => (hP U).mpr (cyl_subset_l ((hp s U).mp hU)))
@@ -262,9 +262,9 @@ theorem ds_countable_basis_l (hZF : M.Models ZF) {ω B S : M.Domain}
     (∀ V, M.mem V K ↔ ∃ s, M.mem s S ∧ Cyl_d B s V) ∧
     ∀ U, Open_d S B U ↔ M.MemberSubset U B ∧
       ∀ f, M.mem f U → ∃ V, M.mem V K ∧ M.mem f V ∧ M.MemberSubset V U := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
-  obtain ⟨F, hF, hf⟩ := ds_basis_l I hZF (S := S) hP
-  obtain ⟨K, hK⟩ := ZF.exists_range_of_setFunction hZF I hF.1 hF.2.1
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
+  obtain_dep ⟨F, hF, hf⟩ := ds_basis_l I hZF (S := S) hP
+  obtain_dep ⟨K, hK⟩ := ZF.exists_range_of_setFunction hZF I hF.1 hF.2.1
   have hk V : M.mem V K ↔ ∃ s, M.mem s S ∧ Cyl_d B s V :=
     (hK V).trans (exists_congr fun s => hf s V)
   have fk : M.IsSetFunctionFromTo I F S K := ⟨hF.1, hF.2.1, fun s hs =>
@@ -274,14 +274,14 @@ theorem ds_countable_basis_l (hZF : M.Models ZF) {ω B S : M.Domain}
   refine ⟨K, ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) hs fk fs, hk, fun U => ⟨?_, ?_⟩⟩
   · intro hU
     refine ⟨hU.1, fun f hfU => ?_⟩
-    obtain ⟨s, hs, hsf, hu⟩ := hU.2 f hfU
-    obtain ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
+    obtain_dep ⟨s, hs, hsf, hu⟩ := hU.2 f hfU
+    obtain_dep ⟨V, hV⟩ := cyl_exists_l (ZF.modelsKP hZF) B s
     exact ⟨V, (hk V).mpr ⟨s, hs, hV⟩, (hV f).mpr ⟨hU.1 f hfU, hsf⟩,
       fun g hg => hu g ((hV g).mp hg).1 ((hV g).mp hg).2⟩
   · rintro ⟨hUB, hU⟩
     refine ⟨hUB, fun f hfU => ?_⟩
-    obtain ⟨V, hVK, hfV, hVU⟩ := hU f hfU
-    obtain ⟨s, hs, hV⟩ := (hk V).mp hVK
+    obtain_dep ⟨V, hVK, hfV, hVU⟩ := hU f hfU
+    obtain_dep ⟨s, hs, hV⟩ := (hk V).mp hVK
     exact ⟨s, hs, ((hV f).mp hfV).2, fun g hg hsg => hVU g ((hV g).mpr ⟨hg, hsg⟩)⟩
 
 end YesMetaZFC.SetTheory.Descriptive

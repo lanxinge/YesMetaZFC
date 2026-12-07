@@ -26,7 +26,7 @@ theorem mh_defined_colors_l (z : M.Models ZF) {J S P : M.Domain} (power : M.IsPo
       (Formula.satisfies_bind (((σ.push S).push j).push C |>.push s) a φ.code.erase).trans
         (Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
     exact iff_congr Iff.rfl (and_congr Iff.rfl tr)
-  obtain ⟨F,ff,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I ψ (σ.push S) (source := J) (target := P)
+  obtain_dep ⟨F,ff,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I ψ (σ.push S) (source := J) (target := P)
     (fun j _ => by
       let χ : UnarySchema (n+1) := ⟨φ.code⟩
       obtain ⟨C,sep⟩ := ZF.separation_exists_d z χ (σ.push j) S

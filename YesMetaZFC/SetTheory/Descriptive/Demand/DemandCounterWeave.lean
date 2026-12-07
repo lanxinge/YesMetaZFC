@@ -46,7 +46,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure Dg_counter_d (ω U₁ U₂ x S V F L G J B W O : M.Domain) : Prop where
   alphabet : ∀ z, M.mem z V ↔ M.mem z U₁ ∨ M.mem z U₂
@@ -61,23 +61,23 @@ structure Dg_counter_d (ω U₁ U₂ x S V F L G J B W O : M.Domain) : Prop wher
 
 theorem dg_counter_l {ω : M.Domain} (hw : M.IsOmega ω) (U₁ U₂ x S : M.Domain) :
     ∃ V F L G J B W O, Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O := by
-  obtain ⟨V,alphabet⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) U₁ U₂
-  obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw V
+  obtain_dep ⟨V,alphabet⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) U₁ U₂
+  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw V
   let ρ : Env M 6 := ⟨fun i => [ω,V,U₁,U₂,x,S].get i,fun _ => ω⟩
   let φ : UnarySchema 6 := { code := closedₛ dg_check_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
-  obtain ⟨L,ls⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtain_dep ⟨L,ls⟩ := ZF.separation_exists_d hZF φ ρ F
   have checks h : M.mem h L ↔ M.mem h F ∧ Dg_check_d I ω V U₁ U₂ x S h :=
     (ls h).trans (and_congr_right fun _ => readₛ dg_check_sat_l I hZF.1 ..)
-  obtain ⟨G,legal,_⟩ := cg_legal_l (ZF.modelsKP hZF) F L
+  obtain_dep ⟨G,legal,_⟩ := cg_legal_l (ZF.modelsKP hZF) F L
   let ψ : UnarySchema 1 := { code := closedₛ .neg (gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest) }
-  obtain ⟨J,js⟩ := ZF.separation_exists_d hZF ψ ⟨fun _ => ω,fun _ => ω⟩ ω
+  obtain_dep ⟨J,js⟩ := ZF.separation_exists_d hZF ψ ⟨fun _ => ω,fun _ => ω⟩ ω
   have turns n : M.mem n J ↔ M.mem n ω ∧ ¬ Gm_even_d I ω n := by
     apply (js n).trans (and_congr_right fun _ => ?_)
     simp only [schema_read, ψ,Formula.satisfies_neg_iff,gm_even_sat_l I hZF.1]
     rfl
-  obtain ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω V
-  obtain ⟨W,O,payoff,complement,opened⟩ := cg_payoff_l hZF ω V F L J B
-  exact ⟨V,F,L,G,J,B,W,O,alphabet,space,checks,legal,turns,runs,payoff,complement,opened⟩
+  obtain_dep ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω V
+  obtain_dep ⟨W,O,payoff,complement,opened⟩ := cg_payoff_l hZF ω V F L J B
+  exact_pack ⟨V,F,L,G,J,B,W,O,alphabet,space,checks,legal,turns,runs,payoff,complement,opened⟩
 
 variable {ω U₁ U₂ x S V F L G J B W O : M.Domain}
 
@@ -97,8 +97,8 @@ theorem Dg_counter_d.root_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W
 theorem Dg_counter_d.control_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
     (hw : M.IsOmega ω) {τ : M.Domain} (win : Cg_win_d I true ω V F J B W τ) :
     ∃ e R, (∀ y, ¬ M.mem y e) ∧ Cg_control_d I true ω e V F L G J τ R := by
-  obtain ⟨e,empty,_⟩ := hw.1.1
-  obtain ⟨R,control⟩ := cg_control_l hZF hw empty h.space h.legal (h.root_l hZF hw empty) h.runs h.payoff win
+  obtain_dep ⟨e,empty,_⟩ := hw.1.1
+  obtain_dep ⟨R,control⟩ := cg_control_l hZF hw empty h.space h.legal (h.root_l hZF hw empty) h.runs h.payoff win
   exact ⟨e,R,empty,control⟩
 
 /-- 只要已有一个实际可选字母，闭博弈定理就生产其中一方的真实胜策。 -/
@@ -120,7 +120,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 @[simp] private theorem dg_space_closed_l {d} (B ω V : Term d)
     (hB : B.freeSupport = []) (hw : ω.freeSupport = []) (hV : V.freeSupport = []) :
@@ -151,7 +151,7 @@ theorem dg_first_win_set_l (ω U₁ U₂ S B : M.Domain) :
     ∃ A, ∀ x, M.mem x A ↔ M.mem x B ∧ Dg_first_win_d hZF ω U₁ U₂ S x := by
   let ρ : Env M 4 := ⟨fun i => [ω,U₁,U₂,S].get i,fun _ => ω⟩
   let φ : UnarySchema 4 := { code := closedₛ dg_first_win_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  obtain ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ B
   exact ⟨A,fun x => (read x).trans (and_congr_right fun _ => readₛ dg_first_win_sat_l hZF ..)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -165,7 +165,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_counter_d.first_round_l {ω U₁ U₂ x S V F L G J B W O e σ R n h : M.Domain}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw : M.IsOmega ω)
@@ -174,19 +174,19 @@ theorem Dg_counter_d.first_round_l {ω U₁ U₂ x S V F L G J B W O e σ R n h 
     ∃ m t d, M.mem m ω ∧ M.SuccessorOf m n ∧ Fn0_d m V t ∧ M.mem t R ∧
       Fseq_end_d I ω t h d ∧ M.mem d U₁ := by
   have hf := (game.space h).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fh⟩
-  obtain ⟨d,hd,value⟩ := control.strategy.2.1 h hf
-  obtain ⟨m,t,hm,ft,end'⟩ := ZF.fseq_end_exists_l I hZF hw hn (fn0_function_l (ZF.modelsKP hZF) fh) hd
+  obtain_dep ⟨d,hd,value⟩ := control.strategy.2.1 h hf
+  obtain_dep ⟨m,t,hm,ft,end'⟩ := ZF.fseq_end_exists_l I hZF hw hn (fn0_function_l (ZF.modelsKP hZF) fh) hd
   have own : ¬ M.mem n J := fun h => ((game.turns n).mp h).2 even
   have ht := control.step n h d t hn hh hd fh end' (Or.inr ⟨own,value⟩)
   have data := end'
-  obtain ⟨m₀,n₀,data⟩ := data
+  obtain_dep ⟨m₀,n₀,data⟩ := data
   have eq := data.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have eq' := data.source.2.2.2.eq hZF.1 ft.2.1
   subst n₀ m₀
-  obtain ⟨l,_,fl,check⟩ := ((game.checks t).mp (game.legal.current_l ((control.positions t).mp ht).1)).2
+  obtain_dep ⟨l,_,fl,check⟩ := ((game.checks t).mp (game.legal.current_l ((control.positions t).mp ht).1)).2
   have eq := fl.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) ft)
   subst l
-  refine ⟨m,t,d,hm,data.length_successor,fn0_of_function_l (ZF.modelsKP hZF) ft,ht,end',?_⟩
+  refine_pack ⟨m,t,d,hm,data.length_successor,fn0_of_function_l (ZF.modelsKP hZF) ft,ht,end',?_⟩
   rcases check with no | ⟨i,z,succ,iz,rule⟩
   · exact (no n data.length_successor.predecessor_mem).elim
   · have eq := data.length_successor.predecessor_eq hZF.1 (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) succ
@@ -206,14 +206,14 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_first_win_d.mono_nodes_l {ω U₁ U₂ S T x y : M.Domain} (hw : M.IsOmega ω)
     (nodes : ∀ n s a b, M.mem n ω → M.IsRestrictionOf I s y n → Tg_node_d I n S s a b →
       ∃ t, M.IsRestrictionOf I t x n ∧ Tg_node_d I n T t a b)
     (winning : Dg_first_win_d hZF ω U₁ U₂ T x) : Dg_first_win_d hZF ω U₁ U₂ S y := by
-  obtain ⟨V,F,L,G,J,B,W,O,σ,game,win⟩ := winning
-  obtain ⟨V',F',L',G',J',B',W',O',old⟩ := dg_counter_l hZF hw U₁ U₂ y S
+  obtain_dep ⟨V,F,L,G,J,B,W,O,σ,game,win⟩ := winning
+  obtain_dep ⟨V',F',L',G',J',B',W',O',old⟩ := dg_counter_l hZF hw U₁ U₂ y S
   have eq := hZF.1.eq_of_same_members V' V (fun z => (old.alphabet z).trans (game.alphabet z).symm)
   subst V'
   have eq := hZF.1.eq_of_same_members F' F (fun s => (old.space s).trans (game.space s).symm)
@@ -224,18 +224,18 @@ theorem Dg_first_win_d.mono_nodes_l {ω U₁ U₂ S T x y : M.Domain} (hw : M.Is
   subst B'
   have sub : M.MemberSubset L' L := by
     intro h hh
-    obtain ⟨hf,n,hn,fn,rest⟩ := (old.checks h).mp hh
+    obtain_dep ⟨hf,n,hn,fn,rest⟩ := (old.checks h).mp hh
     refine (game.checks h).mpr ⟨hf,n,hn,fn,?_⟩
     rcases rest with zero | ⟨m,z,succ,mz,turn⟩
     · exact Or.inl zero
     · refine Or.inr ⟨m,z,succ,mz,?_⟩
       rcases turn with even | ⟨odd,hz,k,s,a,b,hk,twice,fa,fb,cut,node,weave⟩
       · exact Or.inl even
-      · obtain ⟨t,cut',node'⟩ := nodes k s a b hk cut node
+      · obtain_dep ⟨t,cut',node'⟩ := nodes k s a b hk cut node
         exact Or.inr ⟨odd,hz,k,t,a,b,hk,twice,fa,fb,cut',node',weave⟩
   have unchanged i j p (hj : M.mem j ω) (fp : Fn0_d j V p) (succ : M.SuccessorOf j i)
       (turn : ¬ M.mem i J) (valid : M.mem p L) : M.mem p L' := by
-    obtain ⟨hp,n,hn,fn,check⟩ := (game.checks p).mp valid
+    obtain_dep ⟨hp,n,hn,fn,check⟩ := (game.checks p).mp valid
     have eq := fn.domain_eq_l hZF.1 fp
     subst n
     refine (old.checks p).mpr ⟨hp,j,hj,fp,?_⟩
@@ -248,11 +248,11 @@ theorem Dg_first_win_d.mono_nodes_l {ω U₁ U₂ S T x y : M.Domain} (hw : M.Is
       have hz := check.elim And.right (fun h => (h.1 even).elim)
       exact Or.inr ⟨i,z,succ,mz,Or.inl ⟨even,hz⟩⟩
   have zero p (hp : M.mem p F) (empty : ∀ x, ¬ M.mem x p) : M.mem p L' := by
-    obtain ⟨e,he,heω⟩ := hw.1.1
+    obtain_dep ⟨e,he,heω⟩ := hw.1.1
     have fp : Fn0_d e V p := ⟨fun q hq => (empty q hq).elim,
       fun i hi => (he i hi).elim,fun i hi => (he i hi).elim⟩
     exact (old.checks p).mpr ⟨hp,e,heω,fp,Or.inl he⟩
-  refine ⟨V,F,L',G',J,B,W',O',σ,old,win.1,?_⟩
+  refine_pack ⟨V,F,L',G',J,B,W',O',σ,old,win.1,?_⟩
   intro f hf follows hW
   exact win.2 f hf follows (old.payoff.mono_l hZF game.payoff hw game.space ((game.runs f).mp hf).1
     hf zero sub unchanged hW)
@@ -269,7 +269,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_counter_d.reply_round_l
     {ω U₁ U₂ x S V F L G J B W O e τ R n h z : M.Domain}
@@ -282,9 +282,9 @@ theorem Dg_counter_d.reply_round_l
       Fseq_end_d I ω h₁ h z ∧ Fseq_end_d I ω h₂ h₁ z' ∧
       Rd_entry_d h₁ z' τ ∧ M.mem z' U₂ ∧ Dg_round_d I ω U₁ U₂ x S n' h₂ := by
   have hzV := (game.alphabet z).mpr (Or.inl hz)
-  obtain ⟨m,h₁,hm,f₁,end₁⟩ := ZF.fseq_end_exists_l I hZF hw hn (fn0_function_l (ZF.modelsKP hZF) fh) hzV
+  obtain_dep ⟨m,h₁,hm,f₁,end₁⟩ := ZF.fseq_end_exists_l I hZF hw hn (fn0_function_l (ZF.modelsKP hZF) fh) hzV
   have data₁ := end₁
-  obtain ⟨m₀,n₀,d₁⟩ := data₁
+  obtain_dep ⟨m₀,n₀,d₁⟩ := data₁
   have eqn := d₁.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have eqm := d₁.source.2.2.2.eq hZF.1 f₁.2.1
   subst n₀ m₀
@@ -294,10 +294,10 @@ theorem Dg_counter_d.reply_round_l
       Or.inr ⟨n,z,d₁.length_successor,d₁.last_value,Or.inl ⟨even,hz⟩⟩⟩
   have notOwn : ¬ M.mem n J := fun own => ((game.turns n).mp own).2 even
   have h₁R := control.step n h z h₁ hn hh hzV fh end₁ (Or.inl ⟨notOwn,check₁⟩)
-  obtain ⟨z',hz'V,value⟩ := control.strategy.2.1 h₁ h₁F
-  obtain ⟨n',h₂,hn',f₂,end₂⟩ := ZF.fseq_end_exists_l I hZF hw hm f₁ hz'V
+  obtain_dep ⟨z',hz'V,value⟩ := control.strategy.2.1 h₁ h₁F
+  obtain_dep ⟨n',h₂,hn',f₂,end₂⟩ := ZF.fseq_end_exists_l I hZF hw hm f₁ hz'V
   have data₂ := end₂
-  obtain ⟨n₁,m₁,d₂⟩ := data₂
+  obtain_dep ⟨n₁,m₁,d₂⟩ := data₂
   have eqm := d₂.prefix_sequence.2.2.2.eq hZF.1 f₁.2.1
   have eqn := d₂.source.2.2.2.eq hZF.1 f₂.2.1
   subst m₁ n₁
@@ -307,7 +307,7 @@ theorem Dg_counter_d.reply_round_l
   have h₂R := control.step m h₁ z' h₂ hm h₁R hz'V (fn0_of_function_l (ZF.modelsKP hZF) f₁)
     end₂ (Or.inr ⟨own,value⟩)
   have check₂ := ((game.checks h₂).mp (game.legal.current_l ((control.positions h₂).mp h₂R).1)).2
-  obtain ⟨l,_,fl,check₂⟩ := check₂
+  obtain_dep ⟨l,_,fl,check₂⟩ := check₂
   have eq := fl.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) f₂)
   subst l
   have good : M.mem z' U₂ ∧ Dg_round_d I ω U₁ U₂ x S n' h₂ := by
@@ -319,7 +319,7 @@ theorem Dg_counter_d.reply_round_l
       have eq := f₂.1.2 m y z' point d₂.last_value
       subst y
       exact checks.elim (fun h => (odd h.1).elim) And.right
-  exact ⟨m,n',h₁,h₂,z',hm,hn',d₁.length_successor,d₂.length_successor,
+  exact_pack ⟨m,n',h₁,h₂,z',hm,hn',d₁.length_successor,d₂.length_successor,
     fn0_of_function_l (ZF.modelsKP hZF) f₁,fn0_of_function_l (ZF.modelsKP hZF) f₂,
     h₁R,h₂R,end₁,end₂,value,good⟩
 
@@ -334,7 +334,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem dg_twice_inj_l {ω i j n : M.Domain} (hw : M.IsOmega ω)
     (hi : M.mem i ω) (hj : M.mem j ω)
@@ -342,8 +342,8 @@ theorem dg_twice_inj_l {ω i j n : M.Domain} (hw : M.IsOmega ω)
   have ord := hw.members_areOrdinals (ZF.modelsKP hZF)
   have strict {i j a b} (hi : M.mem i ω) (hj : M.mem j ω) (ij : M.mem i j)
       (ha : M.IsOrdinalAddition I a i i) (hb : M.IsOrdinalAddition I b j j) : M.mem a b := by
-    obtain ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord j hj)
-    obtain ⟨q,hq,_⟩ := ZF.ordinalAddition_existsUnique hZF I j (ord i hi)
+    obtain_dep ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord j hj)
+    obtain_dep ⟨q,hq,_⟩ := ZF.ordinalAddition_existsUnique hZF I j (ord i hi)
     have eq := Structure.natural_add_comm hZF I hw hi hj hp hq
     have ap := ZF.ordinalAddition_isIncreasingOnOrdinals hZF I (ord i hi) i j (ord i hi) (ord j hj) ij a p ha hp
     have qb := ZF.ordinalAddition_isIncreasingOnOrdinals hZF I (ord j hj) i j (ord i hi) (ord j hj) ij q b hq hb
@@ -357,7 +357,7 @@ theorem dg_twice_next_l {ω k l n m r : M.Domain} (hw : M.IsOmega ω)
     (hk : M.mem k ω) (sk : M.SuccessorOf l k) (sn : M.SuccessorOf m n)
     (sm : M.SuccessorOf r m) (add : M.IsOrdinalAddition I n k k) : M.IsOrdinalAddition I r l l := by
   have ok := hw.members_areOrdinals (ZF.modelsKP hZF) k hk
-  obtain ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I l ok
+  obtain_dep ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I l ok
   have next := Structure.natural_add_left_successor hZF I hw hk sk hk add hp
   have eq := next.eq hZF.1 sn
   exact (ZF.ordinalAddition_successor_iff hZF I ok sk).mpr ⟨m,eq ▸ hp,sm⟩
@@ -371,21 +371,21 @@ theorem Dg_weave_d.subset_l (J : kpair_convention_l.Interpretation M)
     point.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   constructor
   · intro p hp
-    obtain ⟨i,x,pair⟩ := fa.1.1 p hp
+    obtain_dep ⟨i,x,pair⟩ := fa.1.1 p hp
     have hi := hk i ((fa.2 i).mpr ⟨x,p,pair,hp⟩)
-    obtain ⟨j,add,point⟩ := (old.1 i hi x).mp ⟨p,pair,hp⟩
-    obtain ⟨q,pair',hq⟩ := (next.1 i hi x).mpr ⟨j,add,keep point⟩
+    obtain_dep ⟨j,add,point⟩ := (old.1 i hi x).mp ⟨p,pair,hp⟩
+    obtain_dep ⟨q,pair',hq⟩ := (next.1 i hi x).mpr ⟨j,add,keep point⟩
     exact J.unique pair' pair ▸ hq
   · intro p hp
-    obtain ⟨i,x,pair⟩ := fb.1.1 p hp
+    obtain_dep ⟨i,x,pair⟩ := fb.1.1 p hp
     have hi := hk i ((fb.2 i).mpr ⟨x,p,pair,hp⟩)
-    obtain ⟨j,l,add,succ,point⟩ := (old.2 i hi x).mp ⟨p,pair,hp⟩
-    obtain ⟨q,pair',hq⟩ := (next.2 i hi x).mpr ⟨j,l,add,succ,keep point⟩
+    obtain_dep ⟨j,l,add,succ,point⟩ := (old.2 i hi x).mp ⟨p,pair,hp⟩
+    obtain_dep ⟨q,pair',hq⟩ := (next.2 i hi x).mpr ⟨j,l,add,succ,keep point⟩
     exact J.unique pair' pair ▸ hq
 
 private theorem dg_end_at_l {ω n V h t z : M.Domain} (fn : Fn0_d n V h)
     (end' : Fseq_end_d I ω t h z) : Rd_entry_d n z t := by
-  obtain ⟨_,m,data⟩ := end'
+  obtain_dep ⟨_,m,data⟩ := end'
   have eq := data.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   exact eq ▸ data.last_value
 
@@ -404,8 +404,8 @@ theorem Dg_counter_d.reply_extend_l
       Fn0_d k' U₁ a' ∧ Fn0_d k' U₂ b' ∧ Dg_weave_d I ω h₂ a' b' ∧
       (∀ p, M.mem p a' ↔ M.mem p a ∨ KPair_d M p k z) ∧
       (∀ p, M.mem p b' ↔ M.mem p b ∨ KPair_d M p k z') := by
-  obtain ⟨k',succ,hk'⟩ := hw.1.2 k hk
-  obtain ⟨m,n',h₁,h₂,z',hm,hn',sn,sm,f₁,f₂,_,h₂R,end₁,end₂,value,hz',l,s',a',b',hl,add',fa',fb',rest,node,weave'⟩ :=
+  obtain_dep ⟨k',succ,hk'⟩ := hw.1.2 k hk
+  obtain_dep ⟨m,n',h₁,h₂,z',hm,hn',sn,sm,f₁,f₂,_,h₂R,end₁,end₂,value,hz',l,s',a',b',hl,add',fa',fb',rest,node,weave'⟩ :=
     game.reply_round_l hZF hw control hn fh hh ⟨k,hk,add⟩ hz
   have next := dg_twice_next_l hZF hw hk succ sn sm add
   have eq := dg_twice_inj_l hZF hw hl hk' add' next
@@ -415,17 +415,17 @@ theorem Dg_counter_d.reply_extend_l
   have gb : Tg_graph_d I k b := ⟨(fn0_function_l (ZF.modelsKP hZF) fb).1,(fn0_function_l (ZF.modelsKP hZF) fb).2.1⟩
   have ga' : Tg_graph_d I k' a' := ⟨(fn0_function_l (ZF.modelsKP hZF) fa').1,(fn0_function_l (ZF.modelsKP hZF) fa').2.1⟩
   have gb' : Tg_graph_d I k' b' := ⟨(fn0_function_l (ZF.modelsKP hZF) fb').1,(fn0_function_l (ZF.modelsKP hZF) fb').2.1⟩
-  obtain ⟨suba,subb⟩ := weave.subset_l I weave' (hw.transitive (ZF.modelsKP hZF) k hk) ga gb sub
+  obtain_dep ⟨suba,subb⟩ := weave.subset_l I weave' (hw.transitive (ZF.modelsKP hZF) k hk) ga gb sub
   have hit : Rd_entry_d n z h₂ := (dg_end_at_l hZF fh end₁).elim fun p hp => ⟨p,hp.1,end₂.subset_l I p hp.2⟩
   have hitA := (weave'.1 k hk z).mpr ⟨n,add,hit⟩
   have hitB := (weave'.2 k hk z').mpr ⟨n,m,add,sn,dg_end_at_l hZF f₁ end₂⟩
-  obtain ⟨u,pu,appendA⟩ := tg_graph_extend_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) succ ga ga' suba
+  obtain_dep ⟨u,pu,appendA⟩ := tg_graph_extend_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) succ ga ga' suba
   have eu := ga'.1.2 k u z pu hitA
   subst u
-  obtain ⟨v,pv,appendB⟩ := tg_graph_extend_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) succ gb gb' subb
+  obtain_dep ⟨v,pv,appendB⟩ := tg_graph_extend_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) succ gb gb' subb
   have ev := gb'.1.2 k v z' pv hitB
   subst v
-  exact ⟨k',n',h₁,h₂,z',s',a',b',succ,hk',hn',next,f₂,h₂R,end₁,end₂,value,hz',rest,node,
+  exact_pack ⟨k',n',h₁,h₂,z',s',a',b',succ,hk',hn',next,f₂,h₂R,end₁,end₂,value,hz',rest,node,
     fa',fb',weave',appendA,appendB⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -439,7 +439,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_weave_d.append_l {ω k n m V A B h h₁ h₂ a b a' b' d r : M.Domain}
     (weave : Dg_weave_d I ω h a b) (hw : M.IsOmega ω) (hk : M.mem k ω)
@@ -458,7 +458,7 @@ theorem Dg_weave_d.append_l {ω k n m V A B h h₁ h₂ a b a' b' d r : M.Domain
     constructor
     · intro ix
       rcases (ra i x).mp ix with ix | ⟨rfl,rfl⟩
-      · obtain ⟨j,ji,jx⟩ := (weave.1 i hi x).mp ix
+      · obtain_dep ⟨j,ji,jx⟩ := (weave.1 i hi x).mp ix
         exact ⟨j,ji,(rt j x).mpr (Or.inl ((rh j x).mpr (Or.inl jx)))⟩
       · exact ⟨n,add,(rt n x).mpr (Or.inl ((rh n x).mpr (Or.inr ⟨rfl,rfl⟩)))⟩
     · rintro ⟨j,ji,jx⟩
@@ -471,7 +471,7 @@ theorem Dg_weave_d.append_l {ω k n m V A B h h₁ h₂ a b a' b' d r : M.Domain
     constructor
     · intro ix
       rcases (rb i x).mp ix with ix | ⟨rfl,rfl⟩
-      · obtain ⟨j,l,ji,lj,lx⟩ := (weave.2 i hi x).mp ix
+      · obtain_dep ⟨j,l,ji,lj,lx⟩ := (weave.2 i hi x).mp ix
         exact ⟨j,l,ji,lj,(rt l x).mpr (Or.inl ((rh l x).mpr (Or.inl lx)))⟩
       · exact ⟨n,m,add,succ,(rt m x).mpr (Or.inr ⟨rfl,rfl⟩)⟩
     · rintro ⟨j,l,ji,lj,lx⟩
@@ -495,7 +495,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_counter_d.enumeration_strategy_l
     {ω U₁ U₂ x S V F L G J B W O e : M.Domain}
@@ -504,8 +504,8 @@ theorem Dg_counter_d.enumeration_strategy_l
     ∃ σ, Fn0_d F U₁ σ ∧ ∀ n s k z, Fn0_d n V s → M.mem k ω →
       M.IsOrdinalAddition I n k k → Rd_entry_d s z σ → Rd_entry_d k z e := by
   classical
-  obtain ⟨o,_,ho⟩ := hw.1.1
-  obtain ⟨a,ha,_⟩ := ef.2.1 o ho
+  obtain_dep ⟨o,_,ho⟩ := hw.1.1
+  obtain_dep ⟨a,ha,_⟩ := ef.2.1 o ho
   let ρ : Env M 4 := ⟨fun i => [ω,V,e,a].get i,fun _ => ω⟩
   let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪∃ n ∈ ⌜(.bound 2 : Term 6)⌝ₛ,
     ⌜fn0_m⌝ₚ(n,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ) ∧
@@ -523,15 +523,15 @@ theorem Dg_counter_d.enumeration_strategy_l
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl
   have total s (hs : M.mem s F) : ∃ y, φ.denote ρ s y := by
-    obtain ⟨n,hn,fs⟩ := (game.space s).mp hs
+    obtain_dep ⟨n,hn,fs⟩ := (game.space s).mp hs
     by_cases even : Gm_even_d I ω n
-    · obtain ⟨k,hk,add⟩ := even
-      obtain ⟨y,_,point⟩ := ef.2.1 k hk
+    · obtain_dep ⟨k,hk,add⟩ := even
+      obtain_dep ⟨y,_,point⟩ := ef.2.1 k hk
       exact ⟨y,(sat s y).mpr ⟨n,hn,fn0_of_function_l (ZF.modelsKP hZF) fs,Or.inl ⟨k,hk,add,point⟩⟩⟩
     · exact ⟨a,(sat s a).mpr ⟨n,hn,fn0_of_function_l (ZF.modelsKP hZF) fs,Or.inr ⟨even,rfl⟩⟩⟩
   have one s y z (hy : φ.denote ρ s y) (hz : φ.denote ρ s z) : y = z := by
-    obtain ⟨n,_,fs,left⟩ := (sat s y).mp hy
-    obtain ⟨m,_,ft,right⟩ := (sat s z).mp hz
+    obtain_dep ⟨n,_,fs,left⟩ := (sat s y).mp hy
+    obtain_dep ⟨m,_,ft,right⟩ := (sat s z).mp hz
     have eq := ft.domain_eq_l hZF.1 fs
     subst m
     rcases left with ⟨i,hi,add,iy⟩ | ⟨odd,eqy⟩ <;>
@@ -541,16 +541,16 @@ theorem Dg_counter_d.enumeration_strategy_l
     · exact (odd' ⟨i,hi,add⟩).elim
     · exact (odd ⟨j,hj,add'⟩).elim
     · exact eqy.trans eqz.symm
-  obtain ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     total (fun s _ => one s) (by
       intro s y _ hy
-      obtain ⟨_,_,_,rule⟩ := (sat s y).mp hy
+      obtain_dep ⟨_,_,_,rule⟩ := (sat s y).mp hy
       rcases rule with ⟨_,_,_,point⟩ | ⟨_,eq⟩
       · exact (ef.bound_l point).2
       · exact eq.symm ▸ ha)
   refine ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,?_⟩
   intro n s k z fs hk add point
-  obtain ⟨m,_,ft,rule⟩ := (sat s z).mp ((values s z).mp point).2
+  obtain_dep ⟨m,_,ft,rule⟩ := (sat s z).mp ((values s z).mp point).2
   have eq := ft.domain_eq_l hZF.1 fs
   subst m
   rcases rule with ⟨j,hj,add',jz⟩ | ⟨odd,_⟩
@@ -569,7 +569,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 指定枚举驱动的实际对弈：全部有限前缀合法，偶数坐标逐点等于该枚举。 -/
 theorem Dg_counter_d.enumerated_play_l
@@ -580,10 +580,10 @@ theorem Dg_counter_d.enumerated_play_l
       (∀ n, M.mem n ω → ∀ t, M.IsRestrictionOf I t h n → M.mem t G) ∧
       (∀ k n y, M.mem k ω → M.IsOrdinalAddition I n k k → Rd_entry_d n y h → Rd_entry_d k y e) := by
   classical
-  obtain ⟨σ,strategy,values⟩ := game.enumeration_strategy_l hZF hw ef
+  obtain_dep ⟨σ,strategy,values⟩ := game.enumeration_strategy_l hZF hw ef
   have strategyV := strategy.mono_target_l (fun z hz => (game.alphabet z).mpr (Or.inl hz))
-  obtain ⟨h,hf,follows,opponent⟩ := cg_battle_l hZF (J := J) hw game.space win.1 strategyV
-  obtain ⟨o,R,empty,control⟩ := game.control_l hZF hw win
+  obtain_dep ⟨h,hf,follows,opponent⟩ := cg_battle_l hZF (J := J) hw game.space win.1 strategyV
+  obtain_dep ⟨o,R,empty,control⟩ := game.control_l hZF hw win
   let ρ : Env M 2 := ⟨Fin.cases h (fun _ => R),fun _ => ω⟩
   let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ t,
     ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(t,⌜(.bound 1 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ) →
@@ -594,19 +594,19 @@ theorem Dg_counter_d.enumerated_play_l
     rfl
   have all : ∀ n, M.mem n ω → ∀ t, M.IsRestrictionOf I t h n → M.mem t R := by
     apply hw.induction
-    · obtain ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ ω
+    · obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ ω
       exact ⟨A,fun n => (read n).trans (and_congr_right fun _ => sat n)⟩
     · intro z hz t rest
       have no p (hp : M.mem p t) : False := by
-        obtain ⟨i,y,pair⟩ := rest.1 p hp
+        obtain_dep ⟨i,y,pair⟩ := rest.1 p hp
         exact hz i ((rest.2 i y).mp ⟨p,pair,hp⟩).1
       have eq := hZF.1.eq_of_same_members t o (fun p => iff_of_false (no p) (empty p))
       exact eq.symm ▸ control.root
     · intro n hn ih m succ t rest
-      obtain ⟨m',succ',hm'⟩ := hw.1.2 n hn
+      obtain_dep ⟨m',succ',hm'⟩ := hw.1.2 n hn
       have hm : M.mem m ω := succ'.eq hZF.1 succ ▸ hm'
-      obtain ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw hf hn
-      obtain ⟨y,hy,point⟩ := hf.2.2 n hn
+      obtain_dep ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw hf hn
+      obtain_dep ⟨y,hy,point⟩ := hf.2.2 n hn
       have ft := rest.isSetFunctionFromTo hf (hw.transitive (ZF.modelsKP hZF) m hm)
       have ends := ds_cut_end_l hZF hw hf hn succ rs rest point
       by_cases own : M.mem n J
@@ -624,7 +624,7 @@ theorem Dg_counter_d.enumerated_play_l
   intro k n y hk add point
   have hn := hf.input_mem_of_pairMember point
   have own : ¬ M.mem n J := fun h => ((game.turns n).mp h).2 ⟨k,hk,add⟩
-  obtain ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw hf hn
+  obtain_dep ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw hf hn
   exact values n s k y (fn0_of_function_l (ZF.modelsKP hZF) fs) hk add (opponent n hn own s rest y point)
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -638,7 +638,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_counter_d.weave_run_l
     {ω U₁ U₂ x S V F L G J B W O e h : M.Domain}
@@ -660,17 +660,17 @@ theorem Dg_counter_d.weave_run_l
       M.SuccessorOf l k ∧ M.mem l ω ∧ M.IsOrdinalAddition I n l l ∧
       M.IsRestrictionOf I t h n ∧ M.IsRestrictionOf I s x l ∧
       Fn0_d l U₁ a ∧ Fn0_d l U₂ b ∧ Tg_node_d I l S s a b ∧ Dg_weave_d I ω t a b := by
-    obtain ⟨l,sk,hl⟩ := hw.1.2 k hk
-    obtain ⟨r,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I k (ord k hk)
+    obtain_dep ⟨l,sk,hl⟩ := hw.1.2 k hk
+    obtain_dep ⟨r,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I k (ord k hk)
     have hr := ZF.ordinalAddition_mem_omega hZF I hw hk hk add
-    obtain ⟨m,sr,hm⟩ := hw.1.2 r hr
-    obtain ⟨n,sm,hn⟩ := hw.1.2 m hm
+    obtain_dep ⟨m,sr,hm⟩ := hw.1.2 r hr
+    obtain_dep ⟨n,sm,hn⟩ := hw.1.2 m hm
     have next := dg_twice_next_l hZF hw hk sk sr sm add
-    obtain ⟨t,cut⟩ := ZF.exists_restriction hZF I h n
+    obtain_dep ⟨t,cut⟩ := ZF.exists_restriction hZF I h n
     have ft := fn0_of_function_l (ZF.modelsKP hZF)
       (cut.isSetFunctionFromTo fh (hw.transitive (ZF.modelsKP hZF) n hn))
     have check := ((game.checks t).mp (game.legal.current_l (legal n hn t cut))).2
-    obtain ⟨n₀,_,ft₀,check⟩ := check
+    obtain_dep ⟨n₀,_,ft₀,check⟩ := check
     have eq := ft₀.domain_eq_l hZF.1 ft
     subst n₀
     have odd : ¬ Gm_even_d I ω m := fun even =>
@@ -681,21 +681,21 @@ theorem Dg_counter_d.weave_run_l
       subst i
       have round : Dg_round_d I ω U₁ U₂ x S n t :=
         checks.elim (fun yes => (odd yes.1).elim) (fun yes => yes.2.2)
-      obtain ⟨l₀,s,a,b,hl₀,add₀,fa,fb,rest,node,weave⟩ := round
+      obtain_dep ⟨l₀,s,a,b,hl₀,add₀,fa,fb,rest,node,weave⟩ := round
       have eq := dg_twice_inj_l hZF hw hl₀ hl add₀ next
       subst l₀
-      exact ⟨l,n,t,s,a,b,sk,hl,next,cut,rest,fa,fb,node,weave⟩
+      exact_pack ⟨l,n,t,s,a,b,sk,hl,next,cut,rest,fa,fb,node,weave⟩
   -- 奇数坐标关系是单值的；其值域所属由上面的实际完整轮读出。
   let odd i y := ∃ j l, M.IsOrdinalAddition I j i i ∧ M.SuccessorOf l j ∧ Rd_entry_d l y h
   have total i (hi : M.mem i ω) : ∃ y, M.mem y U₂ ∧ odd i y := by
-    obtain ⟨l,n,t,s,a,b,sk,_,_,cut,_,_,fb,_,weave⟩ := rounds i hi
-    obtain ⟨y,hy,iy⟩ := fb.2.1 i sk.predecessor_mem
-    obtain ⟨j,m,add,succ,point⟩ := (weave.2 i hi y).mp iy
-    exact ⟨y,hy,j,m,add,succ,((cut.2 m y).mp point).2⟩
+    obtain_dep ⟨l,n,t,s,a,b,sk,_,_,cut,_,_,fb,_,weave⟩ := rounds i hi
+    obtain_dep ⟨y,hy,iy⟩ := fb.2.1 i sk.predecessor_mem
+    obtain_dep ⟨j,m,add,succ,point⟩ := (weave.2 i hi y).mp iy
+    exact_pack ⟨y,hy,j,m,add,succ,((cut.2 m y).mp point).2⟩
   have unique i (hi : M.mem i ω) y z (hy : odd i y) (hz : odd i z) : y = z := by
-    obtain ⟨j,l,add,succ,point⟩ := hy
-    obtain ⟨j',l',add',succ',point'⟩ := hz
-    obtain ⟨_,_,one⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord i hi)
+    obtain_dep ⟨j,l,add,succ,point⟩ := hy
+    obtain_dep ⟨j',l',add',succ',point'⟩ := hz
+    obtain_dep ⟨_,_,one⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord i hi)
     have eq := (one j add).trans (one j' add').symm
     subst j'
     have eq := succ.eq hZF.1 succ'
@@ -711,20 +711,20 @@ theorem Dg_counter_d.weave_run_l
       Formula.satisfies_isOrdinalAddition_iff I hZF.1,Formula.satisfies_isSuccessor_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain ⟨b,fb,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := U₂)
+  obtain_dep ⟨b,fb,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := U₂)
     (fun i hi => (total i hi).imp fun y hy => (sat i y).mpr hy.2)
     (fun i hi y z hy hz => unique i hi y z ((sat i y).mp hy) ((sat i z).mp hz)) (by
       intro i y hi hy
-      obtain ⟨z,hz,iz⟩ := total i hi
+      obtain_dep ⟨z,hz,iz⟩ := total i hi
       exact (unique i hi y z ((sat i y).mp hy) iz).symm ▸ hz)
   have weave : Dg_weave_d I ω h e b := by
     constructor
     · intro i hi y
       constructor
       · intro iy
-        obtain ⟨j,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord i hi)
+        obtain_dep ⟨j,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord i hi)
         have hj := ZF.ordinalAddition_mem_omega hZF I hw hi hi add
-        obtain ⟨z,_,jz⟩ := hf.2.1 j hj
+        obtain_dep ⟨z,_,jz⟩ := hf.2.1 j hj
         have eq := fe.1.2 i z y (evenExact i j z hi add jz) iy
         exact ⟨j,add,eq ▸ jz⟩
       · rintro ⟨j,add,jy⟩
@@ -738,21 +738,21 @@ theorem Dg_counter_d.weave_run_l
     have af := fn0_function_l (ZF.modelsKP hZF) fa
     refine ⟨af.1.1,fun i y => ⟨fun iy => ⟨(fa.bound_l iy).1,keep i y iy⟩,?_⟩⟩
     rintro ⟨hi,iy⟩
-    obtain ⟨z,_,iz⟩ := fa.2.1 i hi
+    obtain_dep ⟨z,_,iz⟩ := fa.2.1 i hi
     exact (ff.2 i y z iy (keep i z iz)).symm ▸ iz
   refine ⟨b,fn0_of_function_l (ZF.modelsKP hZF) fb,weave,?_⟩
   intro k hk
-  obtain ⟨l,n,t,s,a,b₀,sk,hl,add,cut,rest,fa,fb₀,node,woven⟩ := rounds k hk
+  obtain_dep ⟨l,n,t,s,a,b₀,sk,hl,add,cut,rest,fa,fb₀,node,woven⟩ := rounds k hk
   have acut : M.IsRestrictionOf I a e l := restriction fa fe.1 (by
     intro i y iy
     have hi := hw.transitive (ZF.modelsKP hZF) l hl i (fa.bound_l iy).1
-    obtain ⟨j,aj,jy⟩ := (woven.1 i hi y).mp iy
+    obtain_dep ⟨j,aj,jy⟩ := (woven.1 i hi y).mp iy
     exact (weave.1 i hi y).mpr ⟨j,aj,((cut.2 j y).mp jy).2⟩)
   have bcut : M.IsRestrictionOf I b₀ b l := restriction fb₀ fb.1 (by
     intro i y iy
     have hi := hw.transitive (ZF.modelsKP hZF) l hl i (fb₀.bound_l iy).1
-    obtain ⟨j,m,aj,sj,jy⟩ := (woven.2 i hi y).mp iy
+    obtain_dep ⟨j,m,aj,sj,jy⟩ := (woven.2 i hi y).mp iy
     exact (weave.2 i hi y).mpr ⟨j,m,aj,sj,((cut.2 m y).mp jy).2⟩)
-  exact ⟨l,n,t,s,a,b₀,sk,hl,add,cut,rest,acut,bcut,node⟩
+  exact_pack ⟨l,n,t,s,a,b₀,sk,hl,add,cut,rest,acut,bcut,node⟩
 
 end YesMetaZFC.SetTheory.Descriptive

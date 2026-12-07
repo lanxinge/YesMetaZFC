@@ -9,8 +9,8 @@ open Logic FirstOrder Logic.Arithmetic.Z2.Pairing
 open Automation.RelationalTranslation (templateEnv applyTemplate_satisfies)
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
 
 theorem graph_m (η : Env L Γ Δ) (x y z : Term τ Γ Δ N) :

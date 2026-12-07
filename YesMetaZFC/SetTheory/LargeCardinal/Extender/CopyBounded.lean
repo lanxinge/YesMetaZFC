@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意常值代表的复制与原源嵌入交换，且与两侧原有常值支撑的选择无关。 -/
 theorem ep_copy_constant_l
@@ -29,13 +29,13 @@ theorem ep_copy_constant_l
     (copy : ∀ E E', Rd_entry_d E E' τ ↔ M.mem E C ∧ ∃ u, Rd_entry_d u E q ∧ Ec_node_d π σ q' u E')
     (hxx : Rd_entry_d x x' π) (ff : Fn0_d D₀ X f₀) (constant : Rs_const_d D₀ x f₀) (fv : Ep_repr_d q a₀ f₀ H)
     (ff' : Fn0_d D₁ Y f₁) (constant' : Rs_const_d D₁ x' f₁) (fv' : Ep_repr_d q' a₁ f₁ H') : Rd_entry_d H H' τ := by
-  obtain ⟨hfX, n, hnω, ha, D₂, space, fn⟩ := fv.source_l hZF family system limit
+  obtain_dep ⟨hfX, n, hnω, ha, D₂, space, fn⟩ := fv.source_l hZF family system limit
   have eq := fn.domain_eq_l hZF.1 ff
   subst D₂
-  obtain ⟨U, haU⟩ := family.total n a₀ hnω ha
-  obtain ⟨a', _, haa⟩ := hσ.1.1.2.2 a₀ (rd_entry_transitive_l hN (hσ.1.1.input_mem_of_pairMember hFσ) haU).1
-  obtain ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f₀ hfX
-  obtain ⟨D', _, hDD⟩ := hπ.1.1.2.2 D₀ (source.space_mem_l hZF hnω space)
+  obtain_dep ⟨U, haU⟩ := family.total n a₀ hnω ha
+  obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a₀ (rd_entry_transitive_l hN (hσ.1.1.input_mem_of_pairMember hFσ) haU).1
+  obtain_dep ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f₀ hfX
+  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D₀ (source.space_mem_l hZF hnω space)
   have space' := ep_space_map_l hZF source target hm hn hπ hκπ hnω space hDD
   have ha' := (hσ.function_l hZF source.omega hN hN' h₀ h₁
     (hσ.natural_l hZF source.omega hN hN' h₀ h₁ hωN n hnω) hLσ haa).mp ha
@@ -43,7 +43,7 @@ theorem ep_copy_constant_l
     hωN hLσ haa ((system.indices a₀).mp (fv.index_l hZF system limit)))
   have fn' := (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff (source.function_l hZF hfX ff)).function_l target.transitive
   have fc' := rs_constant_image_l hZF source.omega source.transitive target.transitive hm hn hπ hDD hxx hff constant
-  obtain ⟨E', _, ev⟩ := ep_repr_exists_l hZF family' system' limit' haJ' ha' space' hfY fn'
+  obtain_dep ⟨E', _, ev⟩ := ep_repr_exists_l hZF family' system' limit' haJ' ha' space' hfY fn'
   have eq := ep_repr_constant_l hZF target family' system' limit' fn' ff' fc' constant' ev fv'
   exact ep_copy_repr_l limit.projection copy haa hff fv (eq ▸ ev)
 
@@ -70,7 +70,7 @@ theorem ep_copy_bounded_l
     (hΓ' : M.TransitiveSet Γ') (hΓσ : Rd_entry_d Γ Θ σ) (collapse : Eb_collapse_d ω κ L K₀ N κ F D Q Γ e) :
     Θ = Γ' ∧ ∀ x x', M.mem x Γ → Rd_entry_d x x' σ → Rd_entry_d x x' k := by
   have data := collapse
-  obtain ⟨J₀, P₀, G₀, U₀, V₀, pool, _, _, _, hQ, he, _, _, _, _, map, _⟩ := data
+  obtain_dep ⟨J₀, P₀, G₀, U₀, V₀, pool, _, _, _, hQ, he, _, _, _, _, map, _⟩ := data
   have common n D f hn (space : Ep_space_d κ n D) (fn : Fn0_d D κ f) : M.mem f X ↔ M.mem f N :=
     ⟨fun hf => agree.subset_l.function_l hZF source owner hn space hf fn,
       fun hf => (show Ea_subset_d ω κ N X from fun n D A hn hd hA => (agree n D A hn hd hA).mpr).function_l
@@ -81,29 +81,29 @@ theorem ep_copy_bounded_l
         hZF owner' target hn space hf fn⟩
   have evaluation := (collapse.realize_l hZF source owner common source.cardinal_mem family system limit wc bij
     ff constant fv hHΓ map.transitive).2
-  obtain ⟨D', _, hDD⟩ := hσ.1.1.2.2 D pool.carrier
-  obtain ⟨Q', _, hQQ⟩ := hσ.1.1.2.2 Q hQ
-  obtain ⟨e', _, hee⟩ := hσ.1.1.2.2 e he
-  obtain ⟨K₂, _, hKK⟩ := hσ.1.1.2.2 K₀ owner.finite.mem_l
+  obtain_dep ⟨D', _, hDD⟩ := hσ.1.1.2.2 D pool.carrier
+  obtain_dep ⟨Q', _, hQQ⟩ := hσ.1.1.2.2 Q hQ
+  obtain_dep ⟨e', _, hee⟩ := hσ.1.1.2.2 e he
+  obtain_dep ⟨K₂, _, hKK⟩ := hσ.1.1.2.2 K₀ owner.finite.mem_l
   have finite := hσ.sequences_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner'.theory owner.omega_mem hκσ hKK (owner.finite_l (ZF.modelsKP hZF))
   have eq := hZF.1.eq_of_same_members K₂ K₁ (fun f => (finite f).trans ((owner'.finite_l (ZF.modelsKP hZF)) f).symm)
   subst K₂
   have collapse' := collapse.map_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ owner'.theory
     owner.omega_mem hκσ hLσ hKK hκσ hFσ hDD hQQ hΓσ hee
-  obtain ⟨same, evaluation'⟩ := collapse'.realize_l hZF target owner' common' target.cardinal_mem family'
+  obtain_dep ⟨same, evaluation'⟩ := collapse'.realize_l hZF target owner' common' target.cardinal_mem family'
     system' limit' wc' bij' ff' constant' fv' hHΓ' hΓ'
   refine ⟨same, ?_⟩
   intro x x' hx hxx
-  obtain ⟨u, hu, hux⟩ := map.onto x hx
-  obtain ⟨_, a, f, pair, E, ev, hEx⟩ := (evaluation u x).mp hux
-  obtain ⟨n, a', D₃, f', hnω, haJ, ha, space, hfN, fn, pair'⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
-  obtain ⟨ea, ef⟩ := kpair_injective_l M pair' pair
+  obtain_dep ⟨u, hu, hux⟩ := map.onto x hx
+  obtain_dep ⟨_, a, f, pair, E, ev, hEx⟩ := (evaluation u x).mp hux
+  obtain_dep ⟨n, a', D₃, f', hnω, haJ, ha, space, hfN, fn, pair'⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
+  obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair' pair
   subst a' f'
   have hfX := (ev.source_l hZF family system limit).1
-  obtain ⟨f', _, hff⟩ := hπ.1.1.2.2 f hfX
+  obtain_dep ⟨f', _, hff⟩ := hπ.1.1.2.2 f hfX
   have hffσ := maps.function_l hZF source owner hY owner'.transitive hm hn hπ h₀ h₁ hσ hκπ hκσ hnω space hfX fn hff
-  obtain ⟨a', _, haa⟩ := hσ.1.1.2.2 a (owner.transitive J₀ pool.indices a haJ)
-  obtain ⟨u', _, huu⟩ := hσ.1.1.2.2 u (owner.transitive D pool.carrier u hu)
+  obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (owner.transitive J₀ pool.indices a haJ)
+  obtain_dep ⟨u', _, huu⟩ := hσ.1.1.2.2 u (owner.transitive D pool.carrier u hu)
   have tr := smap_delta_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ (n := 3)
     (kpair0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (kpair0_delta_l ..)
     ⟨Fin.cases f (Fin.cases a (fun _ => u)), fun _ => u⟩ ⟨Fin.cases f' (Fin.cases a' (fun _ => u')), fun _ => u'⟩
@@ -111,8 +111,8 @@ theorem ep_copy_bounded_l
   simp only [kpair0_sat_l hZF.1] at tr
   have pair' := tr.mp pair
   have hux' := (hσ.entry_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ huu hxx hee).mp hux
-  obtain ⟨_, a'', f'', pair'', E', ev', hE'x'⟩ := (evaluation' u' x').mp hux'
-  obtain ⟨ea, ef⟩ := kpair_injective_l M pair'' pair'
+  obtain_dep ⟨_, a'', f'', pair'', E', ev', hE'x'⟩ := (evaluation' u' x').mp hux'
+  obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair'' pair'
   subst a'' f''
   exact copied a a' f f' x x' haa hff ⟨E, ev, hEx⟩ ⟨E', ev', hE'x'⟩
 

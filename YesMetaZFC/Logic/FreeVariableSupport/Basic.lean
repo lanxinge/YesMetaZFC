@@ -15,39 +15,39 @@ namespace FirstOrder
 universe u v w
 
 /-- free 上下文上的有限可计算支持。 -/
-abbrev FreeSupport (σ : Signature.{u, v, w}) (free : SortContext σ) :=
+noncomputable abbrev FreeSupport (σ : Signature.{u, v, w}) (free : SortContext σ) :=
   Fin free.length → Bool
 
 namespace FreeSupport
 
 /-- 空支持。 -/
-def empty {σ : Signature.{u, v, w}} {free : SortContext σ} :
+noncomputable def empty {σ : Signature.{u, v, w}} {free : SortContext σ} :
     FreeSupport σ free :=
   fun _ => false
 
 /-- 只包含一个上下文位置的支持。 -/
-def singleton {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable def singleton {σ : Signature.{u, v, w}} {free : SortContext σ}
     {sort : σ.SortSymbol} (entry : Variable free sort) :
     FreeSupport σ free :=
   fun position => decide (position = entry.position)
 
 /-- 两个支持的并。 -/
-def union {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable def union {σ : Signature.{u, v, w}} {free : SortContext σ}
     (left right : FreeSupport σ free) : FreeSupport σ free :=
   fun position => left position || right position
 
 /-- 一个位置属于支持。 -/
-def Contains {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable def Contains {σ : Signature.{u, v, w}} {free : SortContext σ}
     (support : FreeSupport σ free) (position : Fin free.length) : Prop :=
   support position = true
 
 /-- 左支持包含于右支持。 -/
-def Subset {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable def Subset {σ : Signature.{u, v, w}} {free : SortContext σ}
     (left right : FreeSupport σ free) : Prop :=
   ∀ position, left.Contains position → right.Contains position
 
 /-- 两个支持不相交。 -/
-def Disjoint {σ : Signature.{u, v, w}} {free : SortContext σ}
+noncomputable def Disjoint {σ : Signature.{u, v, w}} {free : SortContext σ}
     (left right : FreeSupport σ free) : Prop :=
   ∀ position, left.Contains position → right.Contains position → False
 
@@ -86,7 +86,7 @@ end FreeSupport
 mutual
 
 /-- 项的自由变量支持。 -/
-def Term.freeSupport {σ : Signature.{u, v, w}}
+noncomputable def Term.freeSupport {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol} :
     Term σ bound free sort → FreeSupport σ free
   | .bvar _ => FreeSupport.empty
@@ -94,7 +94,7 @@ def Term.freeSupport {σ : Signature.{u, v, w}}
   | .app _ arguments => Arguments.freeSupport arguments
 
 /-- 异质参数列的自由变量支持。 -/
-def Arguments.freeSupport {σ : Signature.{u, v, w}}
+noncomputable def Arguments.freeSupport {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sorts : List σ.SortSymbol} :
     Arguments σ bound free sorts → FreeSupport σ free
   | .nil => FreeSupport.empty
@@ -106,7 +106,7 @@ end
 namespace Formula
 
 /-- 公式的自由变量支持。 -/
-def freeSupport {σ : Signature.{u, v, w}}
+noncomputable def freeSupport {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} :
     Formula σ bound free → FreeSupport σ free
   | .falsum => FreeSupport.empty

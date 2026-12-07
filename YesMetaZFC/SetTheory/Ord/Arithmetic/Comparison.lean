@@ -46,7 +46,7 @@ namespace Definitional
 namespace Project
 namespace UnarySchema
 /-- 当前加法值的成员由左初段或更早的加法值给出。 -/
-private def ordinalAdditionMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+private noncomputable def ordinalAdditionMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .forallE <| .imp (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 2) (.bound 1)) <|
     .forallE <| .iff (.mem Term.newest (.bound 1)) <|
@@ -54,7 +54,7 @@ private def ordinalAdditionMembership (𝒞 : OrderedPairConvention) : UnarySche
         Formula.existsMem (.bound 2) <|
           Formula.isOrdinalAddition 𝒞 (.bound 1) (.bound 4) Term.newest
 /-- 当前乘法值的成员按右参数分解为唯一块中的加法余项。 -/
-private def ordinalMultiplicationMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+private noncomputable def ordinalMultiplicationMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 2) (.bound 1)) <|
     .forallE <| .iff (.mem Term.newest (.bound 1)) <|
@@ -63,11 +63,11 @@ private def ordinalMultiplicationMembership (𝒞 : OrderedPairConvention) : Una
             Term.newest (.bound 5) (.bound 1)) (Formula.existsMem (.bound 5) <|
             Formula.isOrdinalAddition 𝒞 (.bound 3) (.bound 1) Term.newest)
 /-- 当前候选满足固定目标不大于对应的加法值。 -/
-private def ordinalAdditionUpperBound (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+private noncomputable def ordinalAdditionUpperBound (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 2) (.bound 1)) (.disj (Formula.extensionalEq (.bound 3) Term.newest) (.mem (.bound 3) Term.newest))
 /-- 当前候选的后继乘法块严格越过固定被除数。 -/
-private def ordinalMultiplicationUpperBlock (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+private noncomputable def ordinalMultiplicationUpperBlock (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isSuccessor Term.newest (.bound 1)) <|
     .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
         Term.newest (.bound 3) (.bound 1)) (.mem (.bound 4) Term.newest)

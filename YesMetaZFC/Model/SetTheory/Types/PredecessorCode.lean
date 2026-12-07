@@ -25,8 +25,8 @@ set_predicate Tf_type_local_formula_d / tf_type_local_m (Y ω δ n h D t) in M :
   tf_type_local_m_freeClosed _ _ _ _ _ _ _ hY hω hδ hn hh hD ht
 
 variable (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 对任意候选集合精确成立；不要求它预先属于后继秩层或已经是类型。 -/
 theorem tf_type_rank_l {d} (ρ : Env M d) (Y ω δ n h D t : Term d) {ν μ X Z c R s U : M.Domain}
@@ -91,7 +91,7 @@ theorem tt_predecessor_formula_l {ω δ ν μ X Y Z c R n s U D : M.Domain}
         (Fin.cases δ (Fin.cases ω (fun _ => Y)))))), fun _ => h⟩ : Env M 7)
           (tf_type_local_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) ↔
         Tt_truth_d Q ω c n s δ D t) := by
-  obtain ⟨h, hh, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
+  obtain_dep ⟨h, hh, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
   exact ⟨h, hh, agree, fun t => tf_type_rank_l hZF _ _ _ _ _ _ _ _
     hω hV hW hs hZ hδ hωδ hm hn tuple point constants pool hU hh agree⟩
 
@@ -106,8 +106,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 private theorem st_type_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (hw : M.mem w b) (hv : M.mem v b) (hd : M.mem d b) (he : M.mem e b) (ht : M.mem t b)
@@ -121,11 +121,11 @@ private theorem st_type_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega �
       M.PairMember Q e D f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
   let φ : Formula 1 6 := tf_type_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2) (.bound 1)
-  obtain ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
+  obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
     (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w)))))
     (Fin.cases ht (Fin.cases he (Fin.cases hv (Fin.cases hd (fun _ => hw)))))
-  refine ⟨a, m, G, u, form, fun ν μ X Y Z c R c' R' δ U D s f z hV hW hs hZ hδ hωδ
+  refine_pack ⟨a, m, G, u, form, fun ν μ X Y Z c R c' R' δ U D s f z hV hW hs hZ hδ hωδ
     lower upper fs point constants pool hU fn orig fw fv fd fe ft => ?_⟩
   have hωY := fn.output_mem_of_pairMember fw
   have hDZ := pool.rank_mem_l (ZF.modelsKP hZF) hω hZ hδ (ZF.v_ordinal_mem_l Q hZF hZ hωδ) hn hU
@@ -149,7 +149,7 @@ private theorem st_type_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega �
   · rintro ⟨h, hh, same, truth⟩
     exact (atom h (graph h.val hh same)).mp truth
   · intro truth
-    obtain ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
+    obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
@@ -167,19 +167,19 @@ theorem st_type_build_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
       M.PairMember Q n ω f → M.PairMember Q v n f → M.PairMember Q d δ f →
       M.PairMember Q e D f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
-  obtain ⟨v, hv, hvω⟩ := hω.1.2 n hn
-  obtain ⟨d, hd, hdω⟩ := hω.1.2 v hvω
-  obtain ⟨e, he, heω⟩ := hω.1.2 d hdω
-  obtain ⟨t, ht, htω⟩ := hω.1.2 e heω
-  obtain ⟨b, hb, hbω⟩ := hω.1.2 t htω
+  obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 n hn
+  obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 v hvω
+  obtain_dep ⟨e, he, heω⟩ := hω.1.2 d hdω
+  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 e heω
+  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 t htω
   have et := (hω.members_areOrdinals (ZF.modelsKP hZF) t htω).transitive e ht.predecessor_mem
   have de := (hω.members_areOrdinals (ZF.modelsKP hZF) e heω).transitive d he.predecessor_mem
   have vd := (hω.members_areOrdinals (ZF.modelsKP hZF) d hdω).transitive v hd.predecessor_mem
   have tb := (hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive t hb.predecessor_mem
   have nb := tb n (et n (de n (vd n hv.predecessor_mem)))
-  obtain ⟨a, m, G, u, form, read⟩ := st_type_slots_l hZF hω hbω nb
+  obtain_dep ⟨a, m, G, u, form, read⟩ := st_type_slots_l hZF hω hbω nb
     (tb v (et v (de v hd.predecessor_mem))) (tb d (et d he.predecessor_mem))
     (tb e ht.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
-  exact ⟨v, d, e, t, a, m, G, u, hv, hd, he, ht, form, read⟩
+  exact_pack ⟨v, d, e, t, a, m, G, u, hv, hd, he, ht, form, read⟩
 
 end YesMetaZFC.SetTheory.Internal

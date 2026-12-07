@@ -10,10 +10,10 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 父行由真实档案索引选择，原边上的几何仍读取两端保存码。 -/
-def Tg_raw_iteration_parent_d (v : Fin 20 → M.Domain) (a : Fin 46 → M.Domain)
+noncomputable def Tg_raw_iteration_parent_d (v : Fin 20 → M.Domain) (a : Fin 46 → M.Domain)
     (k G : M.Domain) (row : Tg_raw_archive_row_d M.Domain) : Prop :=
   ∃ j, It_map_d G k (v 6) j ∧
     ((a 23 = a 1 ∧ k = v 7 ∧ Tg_raw_archive_reset_d I row (a 7) j) ∨
@@ -22,7 +22,7 @@ def Tg_raw_iteration_parent_d (v : Fin 20 → M.Domain) (a : Fin 46 → M.Domain
           Rt_tuple_d old.values_d r ∧ old.i = k ∧ Tg_raw_archive_step_d I old row j))
 
 /-- 两次原树延伸、严格历史增长与恰一次原字母追加共用这一组对象。 -/
-def Tg_raw_iteration_next_d (ω c₀ A x : M.Domain) (v w : Fin 20 → M.Domain)
+noncomputable def Tg_raw_iteration_next_d (ω c₀ A x : M.Domain) (v w : Fin 20 → M.Domain)
     (a b : Fin 46 → M.Domain) : Prop :=
   ∃ k T Q G E j,
     It_tree_d hZF ω c₀ (w 7) T Q G E ∧

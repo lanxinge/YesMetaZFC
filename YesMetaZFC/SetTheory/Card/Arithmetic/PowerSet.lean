@@ -11,7 +11,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `function` 是 `subset` 关于 `source` 的 `{zero, one}` 值特征函数。 -/
-def IsCharacteristicFunctionOf {ℳ : Structure.{u}}
+noncomputable def IsCharacteristicFunctionOf {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (source two zero one subset function : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 function source two ∧
     ∀ input output,
@@ -22,11 +22,11 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 固定子集后，特征函数在单个输入上的值关系。 -/
-def characteristicValue : BinarySchema 3 where
+noncomputable def characteristicValue : BinarySchema 3 where
   code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 0) (.bound 4))) (.conj (.neg <| .mem (.bound 1) (.bound 2))
       (Formula.extensionalEq (.bound 0) (.bound 3)))
 /-- 把幂集成员映到其特征函数图。 -/
-def characteristicFunction (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable def characteristicFunction (𝒞 : OrderedPairConvention) : BinarySchema 4 where
   code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 2) (.bound 3)) <|
     .forallE <| .forallE <|
       .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
@@ -36,7 +36,7 @@ def characteristicFunction (𝒞 : OrderedPairConvention) : BinarySchema 4 where
 end BinarySchema
 namespace UnarySchema
 /-- 从函数图中分离取值为 `one` 的输入。 -/
-def oneFiber (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def oneFiber (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 1)
 end UnarySchema
 namespace Formula

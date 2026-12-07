@@ -17,8 +17,8 @@ theorem ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ N₀ N₁ : SetTheory.Structure.{u}, N₀.Models (ZFC_CH kpair_convention_l) ∧
       N₁.Models (ZFC_not_CH kpair_convention_l) := by
-  obtain ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
-  obtain ⟨C, S, V, _, _, hnCH⟩ := not_ch_extension_l M hZFC e he
+  obtain_dep ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
+  obtain_dep ⟨C, S, V, _, _, hnCH⟩ := not_ch_extension_l M hZFC e he
   exact ⟨extension_l M (ZFC.models_zf_l hZFC) B R B U,
     extension_l M (ZFC.models_zf_l hZFC) C S C V, hCH, hnCH⟩
 

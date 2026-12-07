@@ -10,9 +10,9 @@ namespace YesMetaZFC.Model.Arithmetic.PA.Scott
 open Logic FirstOrder Logic.Arithmetic Logic.Arithmetic.PrimitiveRecursive
 open Logic.Arithmetic.NatPairing Logic.Arithmetic.Recursive.Oracle
 set_option autoImplicit false
-local notation "σ" => Logic.Arithmetic.signature_m
+local_alias "σ" => Logic.Arithmetic.signature_m
 
-private def signed_bit_m (p : code_m) (Y : Nat → Bool) (i : Nat) : Types.Unary_m :=
+private noncomputable def signed_bit_m (p : code_m) (Y : Nat → Bool) (i : Nat) : Types.Unary_m :=
   let φ := StdBit.bit_m p (numeral_m i) (.fvar .here)
   if Y i then φ else .neg φ
 
@@ -32,19 +32,19 @@ theorem true_model_contains_m (X : Nat → Bool) :
   have finite : Types.Finite_d standard_m P := by
     apply Types.finite_instances_m standard_m (signed_bit_m p Y)
     intro k
-    obtain ⟨v, _, digits⟩ := StdBit.pack_bits_m (fun i => Y i = true) k
+    obtain_dep ⟨v, _, digits⟩ := StdBit.pack_bits_m (fun i => Y i = true) k
     refine ⟨Numeral.value_l v, fun i hi => (signed_sat_m pa_models_m p (congrFun hp) Y i _).mpr ?_⟩
     exact (StdBit.numeral_bit_m pa_models_m v i).trans (digits i hi)
-  obtain ⟨B, enum, truth, a, ha⟩ := Types.realize_m standard_m P finite
+  obtain_dep ⟨B, enum, truth, a, ha⟩ := Types.realize_m standard_m P finite
   have hb : Theory.Models B Logic.Arithmetic.PA.theory_m := fun φ h => (truth φ).mpr (pa_models_m φ h)
   have bits (i : Nat) : StdBit.bit_d a i ↔ Y i = true := (signed_sat_m hb p (congrFun hp) Y i a).mp (ha _ ⟨i, rfl⟩)
   have nstd : ∃ b : num_l B, ¬Numeral.Std_d b := ⟨a, marked_nonstd_m hb bits⟩
-  exact ⟨B, hb, enum, truth, nstd, (ssy_scott_m hb nstd).down_m Y X ⟨a, bits⟩ (Prim.join_left_m _ _).rec_m⟩
+  exact_pack ⟨B, hb, enum, truth, nstd, (ssy_scott_m hb nstd).down_m Y X ⟨a, bits⟩ (Prim.join_left_m _ _).rec_m⟩
 
 theorem countable_cover_m (R : Nat → Nat → Bool) :
     ∃ F, Scott_d F ∧ countable_d F ∧ ∀ k, F (R k) := by
   let X (z : Nat) := R (fst_l z) (snd_l z)
-  obtain ⟨B, hb, enum, _, non, hx⟩ := true_model_contains_m X
+  obtain_dep ⟨B, hb, enum, _, non, hx⟩ := true_model_contains_m X
   obtain ⟨hS, hc⟩ := (scott_iff_m (ssy_d B)).mpr ⟨B, hb, enum, non, fun _ => Iff.rfl⟩
   refine ⟨ssy_d B, hS, hc, fun k => hS.down_m X (R k) hx ?_⟩
   exact (Prim.row_m R k).rec_m

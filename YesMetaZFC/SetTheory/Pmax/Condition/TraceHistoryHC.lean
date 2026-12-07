@@ -1,7 +1,56 @@
-import YesMetaZFC.SetTheory.Pmax.Condition.PreparedTraceHistory
+import YesMetaZFC.SetTheory.Pmax.Condition.FamilyPrepared
+import YesMetaZFC.SetTheory.Collapse.EmbeddingFixed
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCSourceFormula
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCFormulaTruth
 
+section _merged_0_PreparedTraceHistory
+/-! # 在实际传递末行读取准备条件的参数像 -/
+namespace YesMetaZFC.SetTheory.Pmax
+open Definitional.Project InnerModel Internal LargeCardinal
+universe u
+variable {M : Structure.{u}} (CM : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+
+/-- 当原历史已经给出传递末行，准备条件的坍塌腿就在该行计算。
+    这把整条历史的参数迹落实到原文中用于搬运见证的指定箭头。 -/
+theorem Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R j : M.Domain}
+    {v : Fin 29 → M.Domain} (q : Co_prepared_q_d CM ω Ω A z X p s x v) (hw : M.IsOmega ω)
+    (bound : ∀ u, M.mem u α → u = Ω ∨ M.mem u Ω)
+    (diag : It_diagram_d I ω α T N G)
+    (lin : ∀ k l, M.mem l α → M.mem k l → Rd_entry_d k l T)
+    (root : Rd_entry_d z q.c N) (steps : Il_input_successors_d Z ω α N G z q.k.val q.J.val H)
+    (lim : Il_input_limits_d Z α N G)
+    (last : Rd_entry_d i d N) (tr : M.TransitiveSet Y) (src : Smem_d I d Y R) (leg : It_map_d G z i j) :
+    ∃ B, M.mem B Y ∧ Rd_entry_d q.A₀ B j ∧ (∀ t, M.mem t B ↔ M.mem t A ∧ M.mem t Y) := by
+  obtain_dep ⟨D,c,S,k,B,trD,dst,_,collapsed,bD,ab,trace,_⟩ :=
+    q.stages α T N G H i bound diag lin root steps lim ((diag.model_domain i).mpr ⟨d,last⟩)
+  obtain_dep ⟨a,U,L,p,h,ia,model,map,bij,hm,entries⟩ := collapsed
+  have ea := diag.model_function.2 i a d ia last
+  subst a
+  obtain_dep ⟨eU,eL⟩ := smdl_unique_l I model src.1
+  subst U L
+  have ep := diag.map_unique_l Z map leg
+  subst p
+  have rel a b u w (aU : Rd_entry_d a u h) (bW : Rd_entry_d b w h) :=
+    hm.member_l I Z hw src dst aU bW
+  obtain_dep ⟨sub,fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel trD (fun y hY => (bij.2 y hY).imp fun _ h => h.2)
+  have sub' : M.MemberSubset Y D := by
+    intro y hy
+    obtain_dep ⟨u,hu,yu⟩ := bij.1.1.2.2 y hy
+    have eq := bij.1.2 y u u yu (fix u hu)
+    exact eq.symm ▸ hu
+  have eq := Z.1.eq_of_same_members _ _ fun y => ⟨sub y,sub' y⟩
+  subst D
+  obtain_dep ⟨a,aa,ba⟩ := (entries q.A₀ B).mp ab
+  have eq := bij.1.1.1.2 a a B (fix a (bij.1.1.input_mem_of_pairMember ba)) ba
+  exact ⟨B,bD,eq ▸ aa,trace⟩
+
+end YesMetaZFC.SetTheory.Pmax
+end _merged_0_PreparedTraceHistory
+
+section _merged_1_TraceHistoryHC
 /-! # 实际加强历史保持实数参数迹的有限 HC 检验 -/
 namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
@@ -9,12 +58,12 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 固定项依次为 ω、自然数积、字母积、语法码域、零、根高度、根理想与根成员图。 -/
-def co_trace_slots_l (i : Fin 8) : Fin 29 := [1,17,2,3,8,9,10,25].get i
+noncomputable def co_trace_slots_l (i : Fin 8) : Fin 29 := [1,17,2,3,8,9,10,25].get i
 
-private def co_tr_slot_l (i : Fin 29) : Fin (9+29) := ⟨i,by omega⟩
-private def co_tr_old_l (i : Fin 9) : Fin (9+29) := ⟨29+i,by omega⟩
+private noncomputable def co_tr_slot_l (i : Fin 29) : Fin (9+29) := ⟨i,by omega⟩
+private noncomputable def co_tr_old_l (i : Fin 9) : Fin (9+29) := ⟨29+i,by omega⟩
 
-private def co_tr_guard_m : Formula 1 (9+29) :=
+private noncomputable def co_tr_guard_m : Formula 1 (9+29) :=
   .conj (co_c1_cert0_m (fun i => .bound (co_tr_slot_l i))) (rb_conj_m fun i =>
     Formula.extensionalEq (.bound (co_tr_slot_l (co_trace_slots_l i))) (.bound (co_tr_old_l (i.castAdd 1))))
 
@@ -30,21 +79,21 @@ private theorem co_tr_guard_delta_l : co_tr_guard_m.IsDelta0 := by
     | succ n ih => exact .conj (δ 0) (ih _ fun i => δ i.succ)
   exact .conj (co_c1_cert0_delta_l ..) (finite _ fun _ => .atom ..)
 
-private def co_tr_value_m : Formula 1 (9+29+1) :=
+private noncomputable def co_tr_value_m : Formula 1 (9+29+1) :=
   .conj (.mem .newest (.bound (co_tr_slot_l 21).succ))
     (rd_entry0_m (.bound (co_tr_old_l 8).succ) .newest (.bound (co_tr_slot_l 23).succ))
 
-private def co_tr_match_m : Kh_form_m (9+29+1) :=
+private noncomputable def co_tr_match_m : Kh_form_m (9+29+1) :=
   let p : Kh_form_m (9+29+2) := .member 0 1
   let q : Kh_form_m (9+29+2) := .holds 0
   .neg (.existsE (.conj (.member 0 (co_tr_slot_l 21).succ.succ)
     (.neg (.conj (.neg (.conj p (.neg q))) (.neg (.conj q (.neg p)))))))
 
-private def co_tr_image_m : Kh_form_m (9+29) :=
+private noncomputable def co_tr_image_m : Kh_form_m (9+29) :=
   .existsE (.conj (Kh_form_m.of_formula_l co_tr_value_m (by decide)) co_tr_match_m)
 
 /-- 检验所有遗传可数的原档案，最后一个自由参数是根中实际的 A 迹。 -/
-def co_trace_hc_m : Kh_form_m 9 :=
+noncomputable def co_trace_hc_m : Kh_form_m 9 :=
   .neg (kh_exists_n_m 29 (.conj (Kh_form_m.of_formula_l co_tr_guard_m co_tr_guard_closed_l)
     (.neg co_tr_image_m)))
 
@@ -113,7 +162,7 @@ theorem co_trace_hc_truth_l {A : M.Domain} {P : M.Domain → Prop}
       obtain ⟨by₀,entry⟩ := (value B hB).mp chk
       refine ⟨B,by₀,entry,fun t => ⟨fun tb => ?_,fun ⟨ta,ty⟩ => ((read B).mp yes t ty).mpr ta⟩⟩
       have ty : M.mem t (v 21) := by
-        obtain ⟨_,_,_,model,_⟩ := cert.2
+        obtain_dep ⟨_,_,_,model,_⟩ := cert.2
         exact ((co_member0_iff_l K).mp model).1 B by₀ t tb
       exact ⟨((read B).mp yes t ty).mp tb,ty⟩
     · rintro ⟨B,by₀,entry,yes⟩
@@ -127,12 +176,12 @@ theorem co_trace_hc_truth_l {A : M.Domain} {P : M.Domain → Prop}
     apply (image v hv cert).mp
     exact Classical.byContradiction fun no => h ⟨v,hv,(guard v hv).mpr ⟨cert,slots⟩,no⟩
   · rintro h ⟨v,hv,g,no⟩
-    obtain ⟨cert,slots⟩ := (guard v hv).mp g
+    obtain_dep ⟨cert,slots⟩ := (guard v hv).mp g
     exact no ((image v hv cert).mpr (h v hv cert slots))
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "J" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "J" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际准备条件满足有限迹检验。对任意合格档案，直接使用原末腿上的迹，免去反射完整 C3 模式。 -/
 theorem Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C : M.Domain}
@@ -143,7 +192,7 @@ theorem Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C : M.Domain}
     let a : Fin 9 → M.Domain := fun i => [ω,P,L,C,z,q.k.val,q.J.val,q.c,q.A₀].get i
     (∀ i, Hmem_d J Ω (a i)) → Kh_truth_d A (Hmem_d J Ω) co_trace_hc_m a := by
   intro a own
-  obtain ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
+  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
   have tr x (hx : Hmem_d J Ω x) y (hy : M.mem y x) : Hmem_d J Ω y :=
     (hH y).mp (ZF.h_transitive_l J Z hH x ((hH x).mpr hx) y hy)
   apply (co_trace_hc_truth_l (ZF.modelsKP Z) tr a own).mpr
@@ -155,15 +204,15 @@ theorem Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C : M.Domain}
   have ek : v 9 = q.k.val := align 5
   have ej : v 10 = q.J.val := align 6
   have ec : v 25 = q.c := align 7
-  obtain ⟨_,root,last,Y,map,_⟩ := cert.2
+  obtain_dep ⟨_,root,last,Y,map,_⟩ := cert.2
   have start : Rd_entry_d z q.c (v 6) := ez ▸ ec ▸ root
   have history : Il_history0_d (ZF.modelsKP Z) (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)
       (v 7) (v 8) (v 9) (v 10) (v 11) (v 12) (v 13) (v 14) (v 15) (v 16) := cert.1
   rw [ew,eL,eC,ez,ek,ej] at history
-  obtain ⟨diag,lin,steps,lim⟩ := Il_history0_d.read_l Z hw start q.src.1 q.kpD prod ops codes history
+  obtain_dep ⟨diag,lin,steps,lim⟩ := Il_history0_d.read_l Z hw start q.src.1 q.kpD prod ops codes history
   have aΩ := Prep.h_ordinal_lt_of_mem_l CM (hΩ.isCardinal Z J) hH diag.order.ordinal ((hH _).mpr (small 4))
   have bound i (hi : M.mem i (v 4)) : i = Ω ∨ M.mem i Ω := .inr (hΩ.1.transitive _ aΩ _ hi)
-  obtain ⟨trY,src⟩ := (co_member0_iff_l (ZF.modelsKP Z)).mp Y
+  obtain_dep ⟨trY,src⟩ := (co_member0_iff_l (ZF.modelsKP Z)).mp Y
   exact q.trace_history_l CM hw bound diag lin start steps lim last trY src
     (ez ▸ it_map0_iff_l.mp map)
 
@@ -182,12 +231,12 @@ theorem Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀ : M.Domain}
         ∀ t, M.mem t B ↔ M.mem t A ∧ M.mem t (v 21) := by
   intro a own truth
   let K := ZF.modelsKP Z
-  obtain ⟨e,ee⟩ := ZF.exists_identityBijection Z J ω
+  obtain_dep ⟨e,ee⟩ := ZF.exists_identityBijection Z J ω
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,ee.1⟩
-  obtain ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
+  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
   have tr t (ht : Hmem_d J Ω t) y (hy : M.mem y t) :
       Hmem_d J Ω y := (hH y).mp (ZF.h_transitive_l J Z hH t ((hH t).mpr ht) y hy)
-  obtain ⟨inside,cert⟩ := q.archive_read_l CM
+  obtain_dep ⟨inside,cert⟩ := q.archive_read_l CM
   have size i := ZF.hmem_of_transitive_l J Z q.transitive (inside i) wΩ q.count
   have eP := Z.1.eq_of_same_members (v 17) P fun u => (q.program.1 u).trans (prod u).symm
   have eL := Z.1.eq_of_same_members (v 2) L fun u => ((eP ▸ q.program.2.1) u).trans (ops u).symm
@@ -197,3 +246,4 @@ theorem Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀ : M.Domain}
       (Fin.cases hz (Fin.cases hk (Fin.cases hJ (Fin.cases hc fun i => i.elim0))))))))
 
 end YesMetaZFC.SetTheory.Pmax
+end _merged_1_TraceHistoryHC

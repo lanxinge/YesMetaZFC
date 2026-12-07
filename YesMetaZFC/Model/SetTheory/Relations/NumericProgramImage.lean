@@ -67,7 +67,7 @@ private theorem nr_exists_image_l (j : M.Domain → N.Domain) (ω A X Y k t w s 
   simp only [Af_rule.image_m,nr_exists_rule_m,args]
   rfl
 
-def Nr_trace.image_m (j : M.Domain → N.Domain) :
+noncomputable def Nr_trace.image_m (j : M.Domain → N.Domain) :
     {n : Nat} → (φ : Nr_formula n) → Nr_trace M φ → Nr_trace N φ
   | _, .bot, _ | _, .dom _, _ | _, .edge _ _, _ => PUnit.unit
   | _, .neg φ, c => (j c.1,Nr_trace.image_m j φ c.2)
@@ -80,13 +80,13 @@ theorem Nr_trace.tags_image_l (j : M.Domain → N.Domain) {n} (φ : Nr_formula n
   induction φ generalizing t with
   | bot | dom | edge => rfl
   | neg φ ih =>
-    obtain ⟨s,c⟩ := c
+    obtain_dep ⟨s,c⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,ih]
   | bin _ φ ψ ih jh =>
-    obtain ⟨⟨s,c⟩,q,l⟩ := c
+    obtain_dep ⟨⟨s,c⟩,q,l⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,List.map_append,ih,jh]
   | ex φ ih =>
-    obtain ⟨⟨s,c⟩,w⟩ := c
+    obtain_dep ⟨⟨s,c⟩,w⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,ih]
 
 theorem nr_program_image_l (j : M.Domain → N.Domain) (ω A k one dt rt : M.Domain)
@@ -97,17 +97,17 @@ theorem nr_program_image_l (j : M.Domain → N.Domain) (ω A k one dt rt : M.Dom
   | bot => simp only [nr_program_m,List.map_cons,List.map_nil,nr_same_image_l]; rfl
   | dom | edge => simp only [nr_program_m,List.map_cons,List.map_nil,nr_atom_image_l]; rfl
   | neg φ ih =>
-    obtain ⟨s,c⟩ := c
+    obtain_dep ⟨s,c⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,nr_same_image_l,ih]
     congr 2
     exact funext fun i => nr_list_arg_image_l j [t,s,s] i
   | bin _ φ ψ ih jh =>
-    obtain ⟨⟨s,c⟩,q,l⟩ := c
+    obtain_dep ⟨⟨s,c⟩,q,l⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,List.map_append,nr_same_image_l,ih,jh]
     congr 2
     exact funext fun i => nr_list_arg_image_l j [t,s,q] i
   | ex φ ih =>
-    obtain ⟨⟨s,c⟩,w⟩ := c
+    obtain_dep ⟨⟨s,c⟩,w⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,nr_exists_image_l,ih,Function.comp_apply]
 
 end YesMetaZFC.SetTheory.Internal

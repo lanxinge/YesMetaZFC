@@ -6,12 +6,12 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Descriptive Relative LargeCardinal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (CM : M.Models ZFC) (ZE : E.Models ZF)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
-local notation "N" => InnerModel.Relative.lr_model_l Z
-local notation "W" => InnerModel.Relative.lr_model_zf_l Z
-local notation "L" => ZF.modelsKP W
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+local_alias "N" => InnerModel.Relative.lr_model_l Z
+local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
+local_alias "L" => ZF.modelsKP W
 
 /-- 对原 L(ℝ) 中准备条件的实际档案族，真实泛型历史的每个末像成员都来自同一个泛型。
     资格由与名称决定共同准备的原加强图读出。准备行和根条件共用载体及理想，参数可由下降链另行产生。 -/
@@ -42,19 +42,19 @@ theorem Co_prepared_q_d.absorb_name_family_l
   have mem {a b : (N).Domain} : M.mem (e a) (e b) ↔ (N).mem a b := image_member_l e ei ef
   have entry := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
   have nwf : WellFounded (N).mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
-  obtain ⟨w',k',ew,ek,nw,_,HC⟩ := lr_hc_agreement_l Z hw hΩ
+  obtain_dep ⟨w',k',ew,ek,nw,_,HC⟩ := lr_hc_agreement_l Z hw hΩ
   have we : w' = w := Subtype.ext ew
   have ke : k' = k := Subtype.ext ek
   subst w' k'
   have cover y (hc : Hmem_d I (e k) y) : ∃ a, e a = y := ((HC y).mp hc).imp fun _ h => h.1
   have empty t (tz : M.mem t (e z)) : False := by
-    obtain ⟨b,bz,_⟩ := (ef z t).mp tz
+    obtain_dep ⟨b,bz,_⟩ := (ef z t).mp tz
     exact zero b bz
-  obtain ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
+  obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
   have source r (hr : M.mem r (e T₀)) : Kh_counted_in_d Q.D w.val r ∧
       Rd_entry_d r r R.val := by
     obtain ⟨b,bT,rfl⟩ := (ef T₀ r).mp hr
-    obtain ⟨bB,hb,_⟩ := family b bT
+    obtain_dep ⟨bB,hb,_⟩ := family b bT
     exact ⟨pD.trans sameD ▸ (kh_counted_image_l W.1 Z.1 e ei ef).mp hb,(entry b b R).mp (ord.order.refl b bB)⟩
   refine Co_generic_root_d.absorb_family_l W ZE j ji jf nwf nw ow zero ord gen P root edge
     (fun r hr => (family r hr).2) ?_

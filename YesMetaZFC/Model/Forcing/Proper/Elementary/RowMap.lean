@@ -14,7 +14,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_map_d (M : SetTheory.Structure.{u}) (α t C D F : M.Domain) : Prop :=
+noncomputable def Row_map_d (M : SetTheory.Structure.{u}) (α t C D F : M.Domain) : Prop :=
   (∀ v, M.mem v F → ∃ c q, M.mem c C ∧ M.mem q D ∧ KPair_d M v c q) ∧
   ∀ c q, M.mem c C → M.mem q D → (Entry_d M c q F ↔ Row_code_d M α t c q)
 
@@ -34,8 +34,8 @@ theorem Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) (c q) :
     Entry_d M c q F ↔ M.mem c C ∧ M.mem q D ∧ Row_code_d M α t c q := by
   constructor
   · intro hcq
-    obtain ⟨v, hv, hvF⟩ := hcq
-    obtain ⟨c', q', hc, hq, hv'⟩ := h.1 v hvF
+    obtain_dep ⟨v, hv, hvF⟩ := hcq
+    obtain_dep ⟨c', q', hc, hq, hv'⟩ := h.1 v hvF
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
     exact ⟨hc, hq, (h.2 _ _ hc hq).mp ⟨v, hv, hvF⟩⟩
   · rintro ⟨hc, hq, hcode⟩
@@ -56,7 +56,7 @@ theorem smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
   · rintro ⟨hF, hf⟩
     refine ⟨fun v hv => ?_, fun c q hc hq => ?_⟩
     · let v' : L.Domain := ⟨v, hH F.val F.property v hv⟩
-      obtain ⟨c, q, hc, hq, hv⟩ := hF v' ((smem_member_l I hM hJ v' F).mpr hv)
+      obtain_dep ⟨c, q, hc, hq, hv⟩ := hF v' ((smem_member_l I hM hJ v' F).mpr hv)
       exact ⟨c.val, q.val, (smem_member_l I hM hJ c C).mp hc, (smem_member_l I hM hJ q D).mp hq,
         (smem_kpair_l I hM hJ hH v' c q).mp hv⟩
     · let c' : L.Domain := ⟨c, hH C.val C.property c hc⟩
@@ -66,7 +66,7 @@ theorem smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
           (smem_row_code_l I hM hJ hH α t c' q'))
   · rintro ⟨hF, hf⟩
     refine ⟨fun v hv => ?_, fun c q hc hq => ?_⟩
-    · obtain ⟨c, q, hc, hq, hv⟩ := hF v.val ((smem_member_l I hM hJ v F).mp hv)
+    · obtain_dep ⟨c, q, hc, hq, hv⟩ := hF v.val ((smem_member_l I hM hJ v F).mp hv)
       let c' : L.Domain := ⟨c, hH C.val C.property c hc⟩
       let q' : L.Domain := ⟨q, hH D.val D.property q hq⟩
       exact ⟨c', q', (smem_member_l I hM hJ c' C).mpr hc, (smem_member_l I hM hJ q' D).mpr hq,
@@ -87,10 +87,10 @@ theorem selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (h�
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   have htr := ZF.h_transitive_l I hZF hH
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I C D
+  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I C D
   have hPH := ZFC.h_product_l hZFC hω hχ hωχ hH (hSub.subset C hC) (hSub.subset D hD) hP
   have hFH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hPH F (fun v hv => (hP v).mpr (by
-    obtain ⟨c, q, hc, hq, hv⟩ := hF.1 v hv
+    obtain_dep ⟨c, q, hc, hq, hv⟩ := hF.1 v hv
     exact ⟨c, hc, q, hq, hv⟩))
   let L := smdl_structure_l I (R := J) hSub.source.2.1
   let Q := smdl_structure_l I (R := K) hSub.target.2.1
@@ -102,7 +102,7 @@ theorem selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (h�
     apply (UnarySchema.read_open _ _ ρ F).trans
     exact (row_map_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _).trans
       (smem_row_map_l I hSub.source hJ htr _ _ _ _ F)
-  obtain ⟨F', hF'⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η
+  obtain_dep ⟨F', hF'⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
   exact (row_map_unique_l hZF.1 ((hφ _).mp hF') hF) ▸ F'.property
 

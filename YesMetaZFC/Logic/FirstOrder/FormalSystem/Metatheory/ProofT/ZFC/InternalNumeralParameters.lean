@@ -15,7 +15,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def NumeralValues (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set) : Prop :=
+noncomputable def NumeralValues (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set) : Prop :=
   ∀ i, mem 𝒩 (values i) (w 𝒩) ∧ ∃ input, mem 𝒩 input (w 𝒩) ∧ PureSourceNumeralSyntax.Graph 𝒩 input (values i)
 
 theorem numeralValues_natural {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values) :
@@ -36,7 +36,7 @@ theorem numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     PureSourceFormulaConstruction.FormulaGraph (numeral 𝒩 bound.length) (z 𝒩) (formula 𝒩 values body) :=
   formula_wellFormed h𝒩 (numeralValues_natural hValues) (omega_closed h𝒩).1 (by
     intro depth i _
-    obtain ⟨input, hi, hg⟩ := (hValues i).2
+    obtain_dep ⟨input, hi, hg⟩ := (hValues i).2
     exact PureSourceNumeralSyntax.graph_term h𝒩 (numeral_natural h𝒩 depth) (omega_closed h𝒩).1
       hi (hValues i).1 hg) body
 
@@ -80,7 +80,7 @@ theorem numeral_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       | there previous =>
         have hCode := ObjectCodeInstantiation.variable_of_encode (node 𝒩) values true previous.index _
           (SyntaxTransform.freeLift_abstract (free := free) depth (.there previous))
-        obtain ⟨input, hi, hg⟩ := (hValues previous.index).2
+        obtain_dep ⟨input, hi, hg⟩ := (hValues previous.index).2
         simpa only [PureSourceInstantiation.term, hCode, ite_true, Nat.zero_add] using!
           PureSourceNumeralSyntax.graph_transform h𝒩 (numeral_natural h𝒩 2) (numeral_natural h𝒩 depth)
             hNamed (numeral_lt h𝒩 (by decide)) hi (hValues previous.index).1 hg) 0 body

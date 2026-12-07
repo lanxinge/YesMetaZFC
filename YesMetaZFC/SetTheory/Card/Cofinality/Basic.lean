@@ -11,7 +11,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence` 是长度为 `length`、在极限序数 `α` 中共尾的严格递增序列。 -/
-def IsCofinalOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def IsCofinalOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length α : ℳ.Domain) : Prop :=
   ℳ.IsLimitOrdinal α ∧
     ℳ.IsIncreasingOrdinalSequence 𝕀 sequence length ∧
@@ -20,7 +20,7 @@ def IsCofinalOrdinalSequence {ℳ : Structure.{u}}
           ∀ value, ℳ.PairMember 𝕀 index value sequence →
             ℳ.mem value α
 /-- `sequence` 是长度为 `length`、在极限序数 `α` 中共尾的非递减序列。 -/
-def IsCofinalNondecreasingOrdinalSequence
+noncomputable def IsCofinalNondecreasingOrdinalSequence
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length α : ℳ.Domain) : Prop :=
   ℳ.IsLimitOrdinal α ∧
@@ -30,24 +30,24 @@ def IsCofinalNondecreasingOrdinalSequence
           ∀ value, ℳ.PairMember 𝕀 index value sequence →
             ℳ.mem value α
 /-- 存在一个长度为 `length`、在 `α` 中共尾的严格递增序列。 -/
-def HasCofinalOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def HasCofinalOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (length α : ℳ.Domain) : Prop :=
   ∃ sequence,
     ℳ.IsCofinalOrdinalSequence 𝕀 sequence length α
 /-- 存在一个长度为 `length`、在 `α` 中共尾的非递减序列。 -/
-def HasCofinalNondecreasingOrdinalSequence
+noncomputable def HasCofinalNondecreasingOrdinalSequence
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (length α : ℳ.Domain) : Prop :=
   ∃ sequence,
     ℳ.IsCofinalNondecreasingOrdinalSequence 𝕀
       sequence length α
 /-- `set` 是极限序数 `α` 的共尾子集。 -/
-def IsCofinalSubset (ℳ : Structure.{u}) (set α : ℳ.Domain) : Prop :=
+noncomputable def IsCofinalSubset (ℳ : Structure.{u}) (set α : ℳ.Domain) : Prop :=
   ℳ.IsLimitOrdinal α ∧
     ℳ.MemberSubset set α ∧
       ℳ.IsUnionOf α set
 /-- `κ` 是 `α` 的共尾度，即具有共尾序列的最小序数长度。 -/
-def IsCofinality {ℳ : Structure.{u}}
+noncomputable def IsCofinality {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ α : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ℳ.HasCofinalOrdinalSequence 𝕀 κ α ∧

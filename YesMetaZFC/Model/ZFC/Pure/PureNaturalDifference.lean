@@ -13,11 +13,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def Step (hℳ : Theory.Models ℳ theory) (current next : Carrier ℳ) : Prop :=
+noncomputable def Step (hℳ : Theory.Models ℳ theory) (current next : Carrier ℳ) : Prop :=
   (current = zero hℳ ∧ next = zero hℳ) ∨ ∃ previous, current = succ hℳ previous ∧ next = previous
 
 theorem union_zero (hℳ : Theory.Models ℳ theory) : PureSetIterations.Union (zero hℳ) (zero hℳ) := by
@@ -48,7 +48,7 @@ theorem step_exists (hℳ : Theory.Models ℳ theory) {current : Carrier ℳ}
       · exact h
       · exact False.elim (hZero (extensionality hℳ current (zero hℳ)
           (fun member => iff_of_false (fun hMember => h ⟨member,hMember⟩) (zero_spec hℳ member))))
-    obtain ⟨previous,hPrevious,hSuccessor⟩ := (omega_project hℳ).exists_predecessor_of_mem_of_nonempty (project_modelsZF hℳ) hCurrent hNonempty
+    obtain_dep ⟨previous,hPrevious,hSuccessor⟩ := (omega_project hℳ).exists_predecessor_of_mem_of_nonempty (project_modelsZF hℳ) hCurrent hNonempty
     have hEqual := _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ previous)
     exact ⟨previous,hPrevious,Or.inr ⟨previous,hEqual,rfl⟩,hEqual.symm ▸ union_successor hℳ hPrevious⟩
 
@@ -65,11 +65,11 @@ theorem step_union (hℳ : Theory.Models ℳ theory) {current next : Carrier ℳ
 theorem union_step (hℳ : Theory.Models ℳ theory) {current next : Carrier ℳ}
     (hCurrent : membership ℳ current (omega hℳ)) (hUnion : PureSetIterations.Union current next) :
     membership ℳ next (omega hℳ) ∧ Step hℳ current next := by
-  obtain ⟨previous,hPrevious,hStep,hPreviousUnion⟩ := step_exists hℳ hCurrent
+  obtain_dep ⟨previous,hPrevious,hStep,hPreviousUnion⟩ := step_exists hℳ hCurrent
   have hEqual := extensionality hℳ next previous (fun element => (hUnion element).trans (hPreviousUnion element).symm)
   exact hEqual.symm ▸ ⟨hPrevious,hStep⟩
 
-def naturalValues : Formula S [] [s,s] :=
+noncomputable def naturalValues : Formula S [] [s,s] :=
   Nonlogical.BasicSetTheory.membership_formula
     (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here)) Nonlogical.BasicSetTheory.omega_term
 
@@ -84,7 +84,7 @@ theorem iteration_natural (hℳ : Theory.Models ℳ theory) {sequence initial : 
   · intro index hIndex hPrevious
     exact (union_step hℳ hPrevious (hIteration.2.2.2 index hIndex)).1
 
-def Iteration (hℳ : Theory.Models ℳ theory) (left right sequence output : Carrier ℳ) : Prop :=
+noncomputable def Iteration (hℳ : Theory.Models ℳ theory) (left right sequence output : Carrier ℳ) : Prop :=
   PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ right) (omega hℳ) ∧
     value hℳ sequence (zero hℳ) = left ∧
       (∀ index, membership ℳ index right → Step hℳ (value hℳ sequence index) (value hℳ sequence (succ hℳ index))) ∧
@@ -93,7 +93,7 @@ def Iteration (hℳ : Theory.Models ℳ theory) (left right sequence output : Ca
 theorem iteration_exists (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     ∃ output sequence, membership ℳ output (omega hℳ) ∧ Iteration hℳ left right sequence output := by
-  obtain ⟨whole,hWhole,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) left
+  obtain_dep ⟨whole,hWhole,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) left
   have hIteration := PureOmegaIteration.iterates_of_graph hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) hWhole
   have hNatural := iteration_natural hℳ hIteration hLeft
   have hWholeMap : PureMappingDefinitions.IsMapping ℳ whole (omega hℳ) (omega hℳ) := by
@@ -102,7 +102,7 @@ theorem iteration_exists (hℳ : Theory.Models ℳ theory) {left right : Carrier
     have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
       (((PureDifferenceStage.realizes hℳ).function .application (.cons whole (.cons input .nil)) _).mpr rfl)
     exact ⟨value hℳ whole input,hNatural input hInput,hValue⟩
-  obtain ⟨sequence,hSequence⟩ := PureMappingOperations.exists_output hℳ .restriction (.cons whole (.cons (succ hℳ right) .nil))
+  obtain_dep ⟨sequence,hSequence⟩ := PureMappingOperations.exists_output hℳ .restriction (.cons whole (.cons (succ hℳ right) .nil))
   have hRestriction := PureMappingOperations.restriction_project hℳ sequence whole (succ hℳ right) hSequence
   have hMap : PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ right) (omega hℳ) := by
     exact PureMappingOperations.restriction_mapping hℳ sequence whole (omega hℳ) (omega hℳ) (succ hℳ right)
@@ -112,7 +112,7 @@ theorem iteration_exists (hℳ : Theory.Models ℳ theory) {left right : Carrier
     have hPair := application_member hℳ hMap hInput
     have hWholePair := (hRestriction.2 input _).mp hPair |>.2
     exact hIteration.1.2 input _ _ hWholePair (application_member hℳ hWholeMap (input_mem_omega hℳ hRight hInput))
-  refine ⟨value hℳ whole right,sequence,hNatural right hRight,hMap,?_,?_,hValues ((succ_spec hℳ right right).mpr (Or.inr rfl))⟩
+  refine_pack ⟨value hℳ whole right,sequence,hNatural right hRight,hMap,?_,?_,hValues ((succ_spec hℳ right right).mpr (Or.inr rfl))⟩
   · exact (hValues (zero_mem_successor hℳ hRight)).trans hIteration.2.2.1
   · intro index hIndex
     have hIndexSucc := (succ_spec hℳ right index).mpr (Or.inl hIndex)
@@ -125,8 +125,8 @@ theorem iteration_unique (hℳ : Theory.Models ℳ theory) {left right first sec
     (hSecond : Iteration hℳ left right second outSecond) : outFirst = outSecond := by
   have hEqual := finite_recurrence_ext hℳ hRight hFirst.1 hSecond.1 (hFirst.2.1.trans hSecond.2.1.symm) (fun index hIndex hCurrent => by
     have hInput := (succ_spec hℳ right index).mpr (Or.inl hIndex)
-    obtain ⟨vF,hVF,hPF⟩ := hFirst.1.2.2 index hInput
-    obtain ⟨vS,hVS,hPS⟩ := hSecond.1.2.2 index hInput
+    obtain_dep ⟨vF,hVF,hPF⟩ := hFirst.1.2.2 index hInput
+    obtain_dep ⟨vS,hVS,hPS⟩ := hSecond.1.2.2 index hInput
     have hNaturalFirst := (hFirst.1.1.2 index vF _ hPF (application_member hℳ hFirst.1 hInput)) ▸ hVF
     have hNaturalSecond := (hSecond.1.1.2 index vS _ hPS (application_member hℳ hSecond.1 hInput)) ▸ hVS
     have hUF := step_union hℳ hNaturalFirst (hFirst.2.2.1 index hIndex)
@@ -135,7 +135,7 @@ theorem iteration_unique (hℳ : Theory.Models ℳ theory) {left right first sec
     exact extensionality hℳ _ _ (fun element => (hUF element).trans (hUS element).symm))
   exact hFirst.2.2.2.symm.trans (hEqual ▸ hSecond.2.2.2)
 
-def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.natural_difference_spec
+noncomputable def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.natural_difference_spec
   (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
 
 theorem specification_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
@@ -152,9 +152,9 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) (left right outp
     PureArithmeticStage.value_eq hℳ,PureArithmeticStage.membership_correct hℳ,PureArithmeticStage.mapping_correct hℳ]
   rfl
 
-def body : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] :=
   .conj PureOrdinalArithmetic.naturalGuard (openFormula PureArithmeticStage.interpretation specification)
-def graph : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
@@ -168,7 +168,7 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carr
 theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) := by
-  obtain ⟨output,sequence,hOutput,hSequence⟩ := iteration_exists hℳ hLeft hRight
+  obtain_dep ⟨output,sequence,hOutput,hSequence⟩ := iteration_exists hℳ hLeft hRight
   exact ⟨output,(body_correct hℳ left right output).mpr ⟨⟨hLeft,hRight⟩,hOutput,sequence,hSequence⟩⟩
 
 theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
@@ -176,8 +176,8 @@ theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) 
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
   apply PureRelationFunctions.totalized_functional hℳ body (.cons left (.cons right .nil))
   intro first second hFirst hSecond
-  obtain ⟨⟨_,hRight⟩,_,firstSequence,hF⟩ := (body_correct hℳ left right first).mp hFirst
-  obtain ⟨_,_,secondSequence,hS⟩ := (body_correct hℳ left right second).mp hSecond
+  obtain_dep ⟨⟨_,hRight⟩,_,firstSequence,hF⟩ := (body_correct hℳ left right first).mp hFirst
+  obtain_dep ⟨_,_,secondSequence,hS⟩ := (body_correct hℳ left right second).mp hSecond
   exact iteration_unique hℳ hRight hF hS
 
 theorem agrees (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}

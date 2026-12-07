@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {X B F : M.Domain}
 theorem Mc_map_d.nonempty_l {X B F : M.Domain} (h : Mc_map_d X B F)
     (hn : Nonempty {x : M.Domain // M.mem x X}) : Nonempty {x : M.Domain // M.mem x B} := by
   obtain ⟨x⟩ := hn
-  obtain ⟨y, hy, _⟩ := h.function.2.1 x.val x.property
+  obtain_dep ⟨y, hy, _⟩ := h.function.2.1 x.val x.property
   exact ⟨⟨y, hy⟩⟩
 
 theorem Mc_map_d.core_formula_l (h : Mc_map_d X B F)
@@ -44,13 +44,13 @@ theorem Mc_map_d.core_formula_l (h : Mc_map_d X B F)
       let x : (rt_model_l X hX).Domain := ⟨a, (h.function.bound_l ha).1⟩
       exact (ih hφ (ρ.push x) (η.push y) (Fin.cases ha he)).mp (hs x)
     · intro hs x
-      obtain ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
+      obtain_dep ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
       let y : (rt_model_l B hB).Domain := ⟨b, hb⟩
       exact (ih hφ (ρ.push x) (η.push y) (Fin.cases hab he)).mpr (hs y)
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
-      obtain ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
+      obtain_dep ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
       let y : (rt_model_l B hB).Domain := ⟨b, hb⟩
       exact ⟨y, (ih hφ (ρ.push x) (η.push y) (Fin.cases hab he)).mp hx⟩
     · rintro ⟨y, hy⟩

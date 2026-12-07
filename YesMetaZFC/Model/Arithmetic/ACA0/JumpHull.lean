@@ -6,7 +6,7 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0
 open Logic FirstOrder Logic.Arithmetic.ACA0 Logic.Arithmetic.Recursive.Oracle RCA0
 set_option autoImplicit false
 
-abbrev generated_l (X : Nat → Bool) := ideal_l (Jump.ideal_m X)
+noncomputable abbrev generated_l (X : Nat → Bool) := ideal_l (Jump.ideal_m X)
 
 theorem generated_iff_stages_m (X : Nat → Bool) :
     Theory.Models (generated_l X) theory_m ↔ ∀ n, ∃ J, Jump.Iter_d X n J := by
@@ -20,7 +20,7 @@ theorem generated_models_m (hF : ∃ X, F X) (h : Theory.Models (omega_l hF) the
     Theory.Models (generated_l X) theory_m := by
   apply (generated_iff_stages_m X).mpr
   intro n
-  obtain ⟨J, e, _⟩ := Jump.stages_m ((omega_aca_iff_jump_m hF).mp h).2 hx n
+  obtain_dep ⟨J, e, _⟩ := Jump.stages_m ((omega_aca_iff_jump_m hF).mp h).2 hx n
   exact ⟨J, e⟩
 
 theorem generated_least_m (hF : ∃ X, F X) (h : Theory.Models (omega_l hF) theory_m) (hx : F X)
@@ -36,7 +36,7 @@ theorem generated_intersection_m (stages : ∀ n, ∃ J, Jump.Iter_d X n J) :
 
 theorem strictly_above_m (hF : ∃ X, F X) (h : Theory.Models (omega_l hF) theory_m) (hx : F X) :
     ∃ J, F J ∧ Rec_d J (bit_l X) ∧ ¬ Rec_d X (bit_l J) := by
-  obtain ⟨J, hj, e⟩ := ((omega_aca_iff_jump_m hF).mp h).2 X hx
+  obtain_dep ⟨J, hj, e⟩ := ((omega_aca_iff_jump_m hF).mp h).2 X hx
   exact ⟨J, hj, Jump.below_m e, Jump.strict_m e⟩
 
 end YesMetaZFC.Model.Arithmetic.ACA0

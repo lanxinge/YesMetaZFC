@@ -16,7 +16,7 @@ local notation "τ" => Logic.Arithmetic.Z2.signature_m
 local notation "PA" => Logic.Arithmetic.PA.theory_m
 
 /-- 在 ACA₀ 上加入附加算术理论的逐句像。 -/
-abbrev extend_m (T : Theory σ) : Theory τ := Z2.NumberExtension.extend_m theory_m T
+noncomputable abbrev extend_m (T : Theory σ) : Theory τ := Z2.NumberExtension.extend_m theory_m T
 
 private theorem expand_m (M : Structure.{0,0,0,0} σ) (h : Theory.Models M PA) :
     ∃ (C : (num_l M → Prop) → Prop) (hC : Nonempty {X // C X}), Theory.Models (Z2.set_structure_l M C hC) theory_m :=

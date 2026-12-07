@@ -7,13 +7,13 @@ set_option autoImplicit false
 variable {τ : Signature.{0,0,0}}
 
 /-- 将排序异质参数列视作类型安全的同时自由代入。 -/
-def argumentsSubstitution {bound free sorts : SortContext τ}
+noncomputable def argumentsSubstitution {bound free sorts : SortContext τ}
     (arguments : Arguments τ bound free sorts) : VariableSubstitution τ sorts bound free :=
   fun entry => match arguments, entry with
     | .cons head _, .here => head
     | .cons _ tail, .there previous => argumentsSubstitution tail previous
 
-def applyTemplate {bound free sorts : SortContext τ}
+noncomputable def applyTemplate {bound free sorts : SortContext τ}
     (body : Formula τ [] sorts) (arguments : Arguments τ bound free sorts) : Formula τ bound free :=
   body.substituteMapped VariableSubstitution.empty (argumentsSubstitution arguments)
 

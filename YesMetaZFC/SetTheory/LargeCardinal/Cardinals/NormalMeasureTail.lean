@@ -50,11 +50,11 @@ theorem nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o : M.Domain}
     rfl
   have total x (_ : M.mem x κ) : ∃ y, φ.denote σ x y := by
     by_cases hx : M.mem x H
-    · obtain ⟨t,y,ht,tx,ty,yx⟩ := ready x hx
+    · obtain_dep ⟨t,y,ht,tx,ty,yx⟩ := ready x hx
       let ψ : UnarySchema 4 := { code := closedₛ nm_tail_value_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
       let ρ : Env M 4 := ⟨fun i => [S,R,o,x].get i,fun _ => x⟩
       have read y : ψ.denote ρ y ↔ P x y := readₛ nm_tail_value_sat_l z.1 ..
-      obtain ⟨v,_,hv,min⟩ := ZF.ordinal_min_l z ψ ρ ((hκ.mem (subH x hx)).mem yx)
+      obtain_dep ⟨v,_,hv,min⟩ := ZF.ordinal_min_l z ψ ρ ((hκ.mem (subH x hx)).mem yx)
         ((read y).mpr ⟨yx,t,ht,tx,ty⟩)
       exact ⟨v,(sat x v).mpr (Or.inl ⟨hx,(read v).mp hv,fun w hw h => min w hw ((read w).mpr h)⟩)⟩
     · exact ⟨b₀,(sat x b₀).mpr (Or.inr ⟨hx,rfl⟩)⟩
@@ -67,7 +67,7 @@ theorem nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o : M.Domain}
     · exact (hv.1 hy.1).elim
     · exact (hy.1 hv.1).elim
     · exact hy.2.trans hv.2.symm
-  obtain ⟨f,hf,read⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := κ) (target := κ) total unique (by
+  obtain_dep ⟨f,hf,read⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := κ) (target := κ) total unique (by
     intro x y hx hy
     rcases (sat x y).mp hy with hy | hy
     · exact hκ.transitive x hx y hy.2.1.1
@@ -76,24 +76,24 @@ theorem nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o : M.Domain}
     rcases (sat x y).mp ((read x y).mp xy).2 with h | h
     · exact h.2.1
     · exact (h.1 hx).elim
-  obtain ⟨y,B,_,hB,fiber⟩ := normal H f hH (fn0_of_function_l k hf) (fun x y hx xy => (reg x y hx xy).1)
-  obtain ⟨a,ha⟩ := hU.2.1 B hB
-  obtain ⟨aH,ay⟩ := (fiber a).mp ha
-  obtain ⟨ya,s,hs,os,sy⟩ := reg a y aH ay
-  obtain ⟨n,hn,fs⟩ := finite s hs
-  obtain ⟨A,range⟩ := ZF.exists_range_of_setFunction z I fs.1 fs.2.1
+  obtain_dep ⟨y,B,_,hB,fiber⟩ := normal H f hH (fn0_of_function_l k hf) (fun x y hx xy => (reg x y hx xy).1)
+  obtain_dep ⟨a,ha⟩ := hU.2.1 B hB
+  obtain_dep ⟨aH,ay⟩ := (fiber a).mp ha
+  obtain_dep ⟨ya,s,hs,os,sy⟩ := reg a y aH ay
+  obtain_dep ⟨n,hn,fs⟩ := finite s hs
+  obtain_dep ⟨A,range⟩ := ZF.exists_range_of_setFunction z I fs.1 fs.2.1
   have fA : M.IsSetFunctionFromTo I s n A :=
     ⟨fs.1,fs.2.1,fun i hi => (fs.2.2 i hi).imp fun v hv => ⟨(range v).mpr ⟨i,hv.2⟩,hv.2⟩⟩
   have hA : Finite_d I ω A := ZF.finite_image_l I z hw
     ⟨n,hn,ZF.exists_inclusionInjection z I (source := n) (fun _ h => h)⟩ fA (fun x hx => by
-      obtain ⟨i,ix⟩ := (range x).mp hx
+      obtain_dep ⟨i,ix⟩ := (range x).mp hx
       exact ⟨i,fs.input_mem_of_pairMember ix,ix⟩)
   have Aκ : M.MemberSubset A κ := fun x hx => ((range x).mp hx).elim fun _ h => fs.output_mem_of_pairMember h
-  obtain ⟨c,hc,max⟩ := ZF.finite_max_l I z hw hκ hA Aκ ⟨a,(range a).mpr ⟨o,os⟩⟩
-  obtain ⟨b,hb,cb⟩ := nm_large_unbounded_l z hκ hU nonprincipal complete hB c (Aκ c hc)
+  obtain_dep ⟨c,hc,max⟩ := ZF.finite_max_l I z hw hκ hA Aκ ⟨a,(range a).mpr ⟨o,os⟩⟩
+  obtain_dep ⟨b,hb,cb⟩ := nm_large_unbounded_l z hκ hU nonprincipal complete hB c (Aκ c hc)
   obtain ⟨bH,by₀⟩ := (fiber b).mp hb
-  obtain ⟨_,t,ht,ot,ty⟩ := reg b y bH by₀
-  refine ⟨a,b,s,t,y,aH,bH,hs,ht,os,ot,sy,ty,ya,fun i v iv => ?_⟩
+  obtain_dep ⟨_,t,ht,ot,ty⟩ := reg b y bH by₀
+  refine_pack ⟨a,b,s,t,y,aH,bH,hs,ht,os,ot,sy,ty,ya,fun i v iv => ?_⟩
   rcases max v ((range v).mpr ⟨i,iv⟩) with h | eq
   · exact (hκ.mem (subH b bH)).transitive c cb v h
   · exact eq.symm ▸ cb

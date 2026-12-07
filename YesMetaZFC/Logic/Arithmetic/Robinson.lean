@@ -15,12 +15,12 @@ inductive base_m where
   | nonzero | injective | predecessor | add_zero | add_succ | mul_zero | mul_succ
   deriving DecidableEq
 
-def parameters_m {σ : Signature.{u, v, w}} (n : σ.SortSymbol) : base_m → SortContext σ
+noncomputable def parameters_m {σ : Signature.{u, v, w}} (n : σ.SortSymbol) : base_m → SortContext σ
   | .nonzero | .predecessor | .add_zero | .mul_zero => [n]
   | .injective | .add_succ | .mul_succ => [n, n]
 
 /-- 参数槽依次为 x、y；数域运算均显式提供。 -/
-def template_m {σ : Signature.{u, v, w}} (n : σ.SortSymbol)
+noncomputable def template_m {σ : Signature.{u, v, w}} (n : σ.SortSymbol)
     (z : ∀ {Γ Δ}, Term σ Γ Δ n)
     (s : ∀ {Γ Δ}, Term σ Γ Δ n → Term σ Γ Δ n)
     (a m : ∀ {Γ Δ}, Term σ Γ Δ n → Term σ Γ Δ n → Term σ Γ Δ n)

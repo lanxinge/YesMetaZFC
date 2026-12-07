@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.RepresentationCongruence
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.NatEncode
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 三类公理模式的 quotation 边界审计
@@ -13,7 +14,7 @@ open Nonlogical.BasicSetTheory QuineEncoding
 open _root_.YesMetaZFC.SetTheory.Definitional
 set_option autoImplicit false
 
-private def isHilbert {bound free : SetContext} : SetFormula bound free → Bool
+private noncomputable def isHilbert {bound free : SetContext} : SetFormula bound free → Bool
   | .rel _ _ | .equal _ _ => true
   | .neg body | .forallE _ body => isHilbert body
   | .imp left right => isHilbert left && isHilbert right
@@ -95,7 +96,7 @@ theorem intrinsic_quote_ne_hilbertize (formula : SetSentence)
       IntrinsicQuotation.quote (Formula.hilbertize SetSort.set formula) :=
   fun hQuote => h (IntrinsicQuotation.quote_injective hQuote)
 
-def axiomCertificate (certificate : ZFCAxiomCertificate) : IntrinsicClosedProofCertificate :=
+noncomputable def axiomCertificate (certificate : ZFCAxiomCertificate) : IntrinsicClosedProofCertificate :=
   ⟨_, ProofCertificate.theory_axiom (axioms := intrinsic_zfc_axiom_presentation)
     (Sum.inl certificate)⟩
 
@@ -112,7 +113,7 @@ theorem axiom_check_collision (certificate : ZFCAxiomCertificate)
   · exact intrinsic_zfc_nat_check_encode _
   · apply Bool.eq_false_iff.mpr
     intro hChecked
-    obtain ⟨decoded, hDecoded, hConclusion⟩ :=
+    obtain_dep ⟨decoded, hDecoded, hConclusion⟩ :=
       (intrinsic_zfc_nat_check_eq_true_iff _ _).mp hChecked
     rw [intrinsic_zfc_nat_decode_encode] at hDecoded
     cases Option.some.inj hDecoded

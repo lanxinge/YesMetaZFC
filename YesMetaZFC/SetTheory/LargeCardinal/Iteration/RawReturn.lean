@@ -11,8 +11,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.return_cut_l
     {ω c₀ X₀ R₀ c N R d P S q zp L l U V Γ g : M.Domain}
@@ -51,12 +51,12 @@ theorem Ic_common_d.return_cut_l
   have hN := ZF.modelsKP native
   let ln : Pn.Domain := ⟨l,common.right_rank.1⟩
   let Vn : Pn.Domain := ⟨V,common.right_rank.2.1⟩
-  obtain ⟨ν,cf,uncountable⟩ := cofinal
-  obtain ⟨α,β,hα,hβ,hκ,limitα,rankβ,_⟩ := common.limit_cut_l (ZF.modelsKP hZF)
+  obtain_dep ⟨ν,cf,uncountable⟩ := cofinal
+  obtain_dep ⟨α,β,hα,hβ,hκ,limitα,rankβ,_⟩ := common.limit_cut_l (ZF.modelsKP hZF)
     mn.2.1 mp.2.1 native hP w ν τ κ omega cf uncountable below point
   have rankV := (rr_rank_native_l I mp.2.1 hP ln Vn).mp common.right_rank
   have limitV := common.right_limit_native_l I hZF.1 mn mp hN hP
-  obtain ⟨B,k,carrier,function,image,pred,inverse⟩ := common.reverse_native_l hZF mn hN
+  obtain_dep ⟨B,k,carrier,function,image,pred,inverse⟩ := common.reverse_native_l hZF mn hN
   have high : Pn.mem α Lp :=
     (loc.ordinals_l hP source.transitive source.code).2.transitive ln above α hα
   have result := loc.raw_rank_source_l hZFC hω mp.2.1 ground
@@ -64,6 +64,6 @@ theorem Ic_common_d.return_cut_l
     mp root mn fromRoot numbers rankV limitV carrier function image pred
     common.left_closed small hβ hκ limitα rankβ high source rank height mx my ultra
     card strong critical bound
-  exact ⟨α,β,hα,hβ,hκ,limitα,rankβ,B,k,carrier,function,image,pred,inverse,result⟩
+  exact_pack ⟨α,β,hα,hβ,hκ,limitα,rankβ,B,k,carrier,function,image,pred,inverse,result⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

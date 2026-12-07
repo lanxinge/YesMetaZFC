@@ -16,7 +16,7 @@ theorem val_enumerated_l (wf : WellFounded M.mem) (sl : Setlike_d.{u,v} M)
   let E := ext_structure_l (name_domain_l M wf sl B empty) U
   have pick (t : M.Domain) : ∃ y : E.Domain, Name_d M B t → Val_d M B U t y.val := by
     by_cases h : Name_d M B t
-    · obtain ⟨x,eval,_⟩ := val_exists_unique_l M wf sl B U h
+    · obtain_dep ⟨x,eval,_⟩ := val_exists_unique_l M wf sl B U h
       exact ⟨⟨x,(ext_iff_l M wf sl B empty U x).mpr ⟨t,eval⟩⟩,fun _ => eval⟩
     · obtain ⟨x⟩ := E.nonempty
       exact ⟨x,fun n => (h n).elim⟩

@@ -1,28 +1,85 @@
+import YesMetaZFC.Model.Forcing.Proper.Generic.Hull
+import YesMetaZFC.Model.Forcing.Extension.Choice
+import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationBadProjection
-import YesMetaZFC.SetTheory.Pmax.Condition.PreparationSubnamePool
 import YesMetaZFC.Model.Forcing.Truth.ClosedReading
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 
+section _merged_0_PreparationSubnamePool
+/-! # 由固定载体名界定所有子集名称 -/
+namespace YesMetaZFC.SetTheory.Pmax
+open Definitional.Project InnerModel Model.Forcing.Internal
+universe u
+variable {M : Structure.{u}} (Z : M.Models ZF)
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+
+/-- 给每个小名称加上全部条件所得的载体名，属于同一包含名称层和偏序的极限秩窗。 -/
+theorem co_ng_name_rank_l {δ W B V μ : M.Domain} (rank : V_d I δ W)
+    (lim : M.IsLimitOrdinal δ) (BV : M.mem B W) (VV : M.mem V W) (nμ : Ng_name_d M B V μ) :
+    M.mem μ W := by
+  obtain_dep ⟨U,uW,vU,bU⟩ := v_joint_bound_l I rank VV BV
+  refine v_relation_mem_l I rank lim uW (fun q hq => ?_)
+  obtain_dep ⟨t,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B μ).mp nμ.1 q hq
+  obtain_dep ⟨tV,_,pB⟩ := (nμ.2 t p).mp ⟨q,h,hq⟩
+  exact ⟨t,vU t tV,p,bU p pB,h⟩
+
+/-- 载体值的每个实际子集都可用载体名称的一个子集精确命名。 -/
+theorem co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
+    {G : M.Domain → Prop} (g : Generic_d M B R z G)
+    (nμ : Ng_name_d M B V μ) {H Y : (extension_l M Z B R z G).Domain}
+    (vμ : Qval_d M B R z G μ H) (vτ : Qval_d M B R z G τ Y)
+    (sub : (extension_l M Z B R z G).MemberSubset Y H) :
+    ∃ t, M.MemberSubset t μ ∧ Qval_d M B R z G t Y := by
+  let ρ : Env M 4 := ⟨Fin.cases B (Fin.cases R (Fin.cases z (fun _ => τ))),fun _ => B⟩
+  let φ : BinarySchema 4 := {
+    code := closedₛ mem_force_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5) }
+  have read a p : φ.denote ρ a p ↔ Mem_force_d M B R z p a τ :=
+    readₛ mem_force_sat_l M Z.1 ((ρ.push a).push p) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5)
+  obtain_dep ⟨S,hS⟩ := ng_source_exists_l M Z B V
+  obtain_dep ⟨t,nt,mem,entry⟩ := name_comp_l M Z φ ρ B S (fun a h => ((hS a).mp h).2)
+  have tμ : M.MemberSubset t μ := by
+    intro q hq
+    obtain_dep ⟨a,p,aS,pB,h,_⟩ := (mem q).mp hq
+    obtain_dep ⟨r,hr,rm⟩ := (nμ.2 a p).mpr ⟨((hS a).mp aS).1,((hS a).mp aS).2,pB⟩
+    exact (kpair_unique_l M Z.1 hr h) ▸ rm
+  obtain_dep ⟨U,vt⟩ := name_value_l (R := R) (z := z) (U := G) nt
+  have eq : U = Y := (preserves_zf_l O Z g).1.eq_of_same_members U Y (fun x => by
+    constructor
+    · intro xu
+      obtain_dep ⟨a,p,ap,pg,ax⟩ := (qval_mem_l O Z g vt).mp xu
+      exact (qval_mem_forcing_l O Z g ax vτ).mp ⟨p,pg,(read a p).mp ((entry a p).mp ap).2.2⟩
+    · intro xy
+      obtain_dep ⟨a,aV,ax⟩ := (ng_value_l O Z g nμ vμ x).mp (sub x xy)
+      obtain_dep ⟨p,pg,pf⟩ := (qval_mem_forcing_l O Z g ax vτ).mpr xy
+      exact (qval_mem_l O Z g vt).mpr ⟨a,p,(entry a p).mpr
+        ⟨(hS a).mpr ⟨aV,qval_name_l ax⟩,(g.proper p pg).1,(read a p).mpr pf⟩,pg,ax⟩)
+  exact ⟨t,tμ,eq ▸ vt⟩
+
+end YesMetaZFC.SetTheory.Pmax
+end _merged_0_PreparationSubnamePool
+
+section _merged_1_PreparationBadCatalogueRecipe
 /-! # 有界坏壳目录的直接名称构造 -/
 namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Prep Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def co_bad_catalog_s : UnarySchema 4 where
+noncomputable def co_bad_catalog_s : UnarySchema 4 where
   code := closedₛ[co_bad_catalog_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] co_bad_catalog_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
 
 /-- 检查坐标、整份壳层名称、初段行名称。 -/
-def co_bad_catalog_env_l (w k H A : M.Domain) : Env M 4 :=
+noncomputable def co_bad_catalog_env_l (w k H A : M.Domain) : Env M 4 :=
   ⟨Fin.cases w (Fin.cases k (Fin.cases H (fun _ => A))),fun _ => H⟩
 
-def co_bad_test_m : Formula 1 5 :=
+noncomputable def co_bad_test_m : Formula 1 5 :=
   sp_bad_hull_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
 
 @[simp] theorem co_bad_test_closed_l : co_bad_test_m.FreeClosed :=
   sp_bad_hull_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl
 
-def co_bad_test_env_l (w k H A a : M.Domain) : Env M 5 :=
+noncomputable def co_bad_test_env_l (w k H A a : M.Domain) : Env M 5 :=
   ⟨Fin.cases w (Fin.cases k (Fin.cases H (Fin.cases A (fun _ => a)))),fun _ => H⟩
 
 /-- 目录的所有带权条目均来自同一个有界子名称池，在原条件上检验坏壳公式。 -/
@@ -32,13 +89,13 @@ set_predicate Co_bad_recipe_d / co_bad_recipe_m (B R z w k μ A D) in M using (E
       (consₛ(w,consₛ(k,consₛ(μ,consₛ(A,constₛ(1,a))))), B,R,z,p,μ)⟫
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
 /-- 在载体名的实际幂集上做一次加权分离。所有候选都已经是名称。 -/
 theorem co_bad_recipe_exists_l {B R z w k μ A : M.Domain} (nμ : Name_d M B μ) :
     ∃ D, Name_d M B D ∧ Co_bad_recipe_d B R z w k μ A D := by
-  obtain ⟨S,hS⟩ := ZF.exists_powerSet Z μ
+  obtain_dep ⟨S,hS⟩ := ZF.exists_powerSet Z μ
   let ρ : Env M 7 := ⟨fun i => [B,R,z,w,k,μ,A].get i,fun _ => μ⟩
   let vs : Fin 5 → Term 9 :=
     Fin.cases (.bound 5) (Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 1))))
@@ -53,7 +110,7 @@ theorem co_bad_recipe_exists_l {B R z w k μ A : M.Domain} (nμ : Name_d M B μ)
         ⟨fun i => (vs i).eval ((ρ.push a).push p),fun _ => μ⟩
         (co_bad_test_env_l w k μ A a)
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) p)
-  obtain ⟨D,nD,_,edges⟩ := name_comp_l M Z φ ρ B S (fun a ha =>
+  obtain_dep ⟨D,nD,_,edges⟩ := name_comp_l M Z φ ρ B S (fun a ha =>
     name_subset_l M (KP.exists_pair (ZF.modelsKP Z)) (KP.exists_union (ZF.modelsKP Z)) nμ ((hS a).mp ha))
   refine ⟨D,nD,fun a p => (edges a p).trans (and_congr (hS a) (and_congr_right fun _ => ?_))⟩
   let ξ : Env M 5 := ⟨Surface.sp_cons w (Surface.sp_cons k (Surface.sp_cons μ
@@ -65,12 +122,12 @@ theorem co_bad_recipe_exists_l {B R z w k μ A : M.Domain} (nμ : Name_d M B μ)
 theorem co_bad_recipe_rank_l {γ W B R z w k μ A D : M.Domain}
     (rank : V_d I γ W) (lim : M.IsLimitOrdinal γ) (BW : M.mem B W) (μW : M.mem μ W)
     (nD : Name_d M B D) (recipe : Co_bad_recipe_d B R z w k μ A D) : M.mem D W := by
-  obtain ⟨S,power⟩ := ZF.exists_powerSet Z μ
+  obtain_dep ⟨S,power⟩ := ZF.exists_powerSet Z μ
   have SW := v_power_mem_l I rank lim μW power
-  obtain ⟨U,uW,sU,bU⟩ := v_joint_bound_l I rank SW BW
+  obtain_dep ⟨U,uW,sU,bU⟩ := v_joint_bound_l I rank SW BW
   refine v_relation_mem_l I rank lim uW (fun q qD => ?_)
-  obtain ⟨a,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B D).mp nD q qD
-  obtain ⟨aμ,pB,_⟩ := (recipe a p).mp ⟨q,h,qD⟩
+  obtain_dep ⟨a,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B D).mp nD q qD
+  obtain_dep ⟨aμ,pB,_⟩ := (recipe a p).mp ⟨q,h,qD⟩
   exact ⟨a,sU a ((power a).mpr aμ),p,bU p pB,h⟩
 
 /-- 从柱条件与原名字逐点读回目录。在反向用载体名的子集命名实际坏壳。 -/
@@ -101,12 +158,12 @@ theorem co_bad_recipe_value_l {B R z w k μ A D V : M.Domain}
   intro T
   constructor
   · intro h
-    obtain ⟨a,p,entry,pg,va⟩ := (qval_mem_l O Z g vD).mp h
+    obtain_dep ⟨a,p,entry,pg,va⟩ := (qval_mem_l O Z g vD).mp h
     exact (truth va).mp ⟨p,pg,((read a p).mp entry).2.2⟩
   · intro h
-    obtain ⟨τ,_,vt⟩ := value_name_l T
-    obtain ⟨a,sub,va⟩ := co_ng_subname_l Z O g nμ vμ vt h.1
-    obtain ⟨p,pg,pf⟩ := (truth va).mpr h
+    obtain_dep ⟨τ,_,vt⟩ := value_name_l T
+    obtain_dep ⟨a,sub,va⟩ := co_ng_subname_l Z O g nμ vμ vt h.1
+    obtain_dep ⟨p,pg,pf⟩ := (truth va).mpr h
     exact (qval_mem_l O Z g vD).mpr ⟨a,p,(read a p).mpr ⟨sub,(g.proper p pg).1,pf⟩,pg,va⟩
 
 private set_predicate Co_bad_recipe_data_d / co_bad_recipe_data_m
@@ -147,3 +204,4 @@ theorem co_bad_recipe_force_l {B R z w k μ A D V p : M.Domain} (O : Cond_order_
     (fun i => by simp only [t,σ,Term.eval_bound,Fin.addCases_left]) p).mp p'
 
 end YesMetaZFC.SetTheory.Pmax
+end _merged_1_PreparationBadCatalogueRecipe

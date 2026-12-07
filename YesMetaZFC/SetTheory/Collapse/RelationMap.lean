@@ -50,8 +50,8 @@ theorem Wc_map_d.graph_l {A R B F : M.Domain} (h : Wc_map_d A R B F) : Wc_graph_
 
 theorem wc_map_exists_l (hZF : M.Models ZF) {A R : M.Domain} (hw : Wf_rel_d A R) :
     ∃ B F, Wc_map_d A R B F := by
-  obtain ⟨B, F, hf, hg, onto, ht⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
-  exact ⟨B, F, ht, hf, fun x hx => ((onto x).mp hx).imp fun a ha => ⟨(hf.bound_l ha).1, ha⟩,
+  obtain_dep ⟨B, F, hf, hg, onto, ht⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
+  exact_pack ⟨B, F, ht, hf, fun x hx => ((onto x).mp hx).imp fun a ha => ⟨(hf.bound_l ha).1, ha⟩,
     fun a _ x _ ha y _ => (hg.2 a x ha).2.2 y⟩
 
 theorem Wc_map_d.well_founded_l (hKP : M.Models KP) {A R B F : M.Domain} (h : Wc_map_d A R B F) :
@@ -63,14 +63,14 @@ theorem Wc_map_d.well_founded_l (hKP : M.Models KP) {A R B F : M.Domain} (h : Wc
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : φ.toUnarySchema.denote ρ x ↔ ∃ a, M.mem a Y ∧ Rd_entry_d a x F := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]; rfl
-  obtain ⟨Z, spec⟩ := KP.separation_exists_d hKP φ ρ B
+  obtain_dep ⟨Z, spec⟩ := KP.separation_exists_d hKP φ ρ B
   have read x : M.mem x Z ↔ M.mem x B ∧ ∃ a, M.mem a Y ∧ Rd_entry_d a x F :=
     (spec x).trans (and_congr_right fun _ => sat x)
-  obtain ⟨x, hx, hax⟩ := h.function.2.1 a (hs a ha)
-  obtain ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
-  obtain ⟨hyB, b, hb, hby⟩ := (read y).mp hy
+  obtain_dep ⟨x, hx, hax⟩ := h.function.2.1 a (hs a ha)
+  obtain_dep ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
+  obtain_dep ⟨hyB, b, hb, hby⟩ := (read y).mp hy
   refine ⟨b, hb, fun c hc hcb => ?_⟩
-  obtain ⟨v, hv, hcv⟩ := h.function.2.1 c (hs c hc)
+  obtain_dep ⟨v, hv, hcv⟩ := h.function.2.1 c (hs c hc)
   exact minimal v ((read v).mpr ⟨hv, c, hc, hcv⟩)
     ((h.equation b (hs b hb) y hyB hby v hv).mpr ⟨c, hs c hc, hcb, hcv⟩)
 
@@ -89,8 +89,8 @@ theorem Wc_map_d.unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
   have hw := h.well_founded_l (ZF.modelsKP hZF)
   have sub {B C F G} (h : Wc_map_d A R B F) (g : Wc_map_d A R C G) : M.MemberSubset B C := by
     intro x hx
-    obtain ⟨a, ha, hax⟩ := h.onto x hx
-    obtain ⟨y, hy, hay⟩ := g.function.2.1 a ha
+    obtain_dep ⟨a, ha, hax⟩ := h.onto x hx
+    obtain_dep ⟨y, hy, hay⟩ := g.function.2.1 a ha
     exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)
 
@@ -98,8 +98,8 @@ theorem Wc_map_d.graph_unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
     (h : Wc_map_d A R B F) (g : Wc_map_d A R C G) : F = G := by
   apply h.function.ext_l hZF.1 g.function
   intro a ha
-  obtain ⟨x, _, hax⟩ := h.function.2.1 a ha
-  obtain ⟨y, _, hay⟩ := g.function.2.1 a ha
+  obtain_dep ⟨x, _, hax⟩ := h.function.2.1 a ha
+  obtain_dep ⟨y, _, hay⟩ := g.function.2.1 a ha
   exact ⟨x, hax, (wc_value_unique_l hZF.1 (ZF.separates_l hZF) (h.well_founded_l (ZF.modelsKP hZF))
     ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hay⟩
 

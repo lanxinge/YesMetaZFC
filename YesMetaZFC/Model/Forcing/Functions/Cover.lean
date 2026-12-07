@@ -20,10 +20,10 @@ set_predicate Cover_body_formula_d / cover_body_m (x0 x1 x2) bound in M satisfie
 @[simp] theorem cover_body_closed_l : cover_body_m.FreeClosed := by
   simp [cover_body_m, Definitional.Formula.FreeClosed]
 
-def cover_env_l {M : SetTheory.Structure.{u}} (t u s : M.Domain) : Env M 3 :=
+noncomputable def cover_env_l {M : SetTheory.Structure.{u}} (t u s : M.Domain) : Env M 3 :=
   ((⟨fun _ => t, fun _ => t⟩ : Env M 1).push u).push s
 
-def cover_force_m {n} (B R z p t u s : Term n) : Formula 1 n :=
+noncomputable def cover_force_m {n} (B R z p t u s : Term n) : Formula 1 n :=
   force_at_m cover_body_m (Fin.cases s (Fin.cases u (fun _ => t))) B R z p
 @[simp] theorem cover_force_closed_l {n} (B R z p t u s : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
@@ -67,7 +67,7 @@ theorem check_cover_reflect_l {b X A t s p} (hb : M.mem b B) (ht : Check_d M b X
   have hsn := check_name_l M (check_range_l M hZF) hb hs
   let ρ := cover_env_l t t s
   intro x hx
-  obtain ⟨v, hv, hvn, _⟩ := zf_check_l M hZF hb x
+  obtain_dep ⟨v, hv, hvn, _⟩ := zf_check_l M hZF hb x
   let η := ρ.push v
   have hη : ∀ a : Term 4, Name_d M B (a.eval η) := by
     intro a

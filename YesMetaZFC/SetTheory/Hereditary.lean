@@ -27,7 +27,7 @@ namespace ZF
 
 theorem hmem_size_l (hZF : M.Models ZF) {κ x} (hx : Hmem_d I κ x) :
     ∃ μ, M.mem μ κ ∧ M.CardinalLessOrEqual I x μ := by
-  obtain ⟨T, μ, hT, hμ, ht⟩ := hx
+  obtain_dep ⟨T, μ, hT, hμ, ht⟩ := hx
   obtain ⟨F, hF⟩ := exists_inclusionInjection hZF I (hT.1 x hT.2.1)
   obtain ⟨G, hG⟩ := ht
   exact ⟨μ, hμ, exists_compositionInjection hZF I hF hG⟩
@@ -50,12 +50,12 @@ theorem h_exists_l (hZF : M.Models ZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H
   change (M.mem x V ∧ φ.denote ρ x) ↔ _
   rw [hx]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-  obtain ⟨T, μ, hT, hμ, ht⟩ := h
+  obtain_dep ⟨T, μ, hT, hμ, ht⟩ := h
   exact rk_transitive_bound_l I hZF hT.1 hκ hμ ht hV x hT.2.1
 
 theorem h_transitive_l (hZF : M.Models ZF) {κ H} (hH : H_d I κ H) : M.TransitiveSet H := by
   intro x hx y hy
-  obtain ⟨T, μ, hT, hμ, ht⟩ := (hH x).mp hx
+  obtain_dep ⟨T, μ, hT, hμ, ht⟩ := (hH x).mp hx
   exact (hH y).mpr (hmem_of_transitive_l I hZF hT.1 (hT.1 x hT.2.1 y hy) hμ ht)
 
 /-- 小传递集合的任意子集也遗传小；追加该子集只增加一个基数槽位。 -/
@@ -69,7 +69,7 @@ theorem hmem_of_subset_l (hZF : M.Models ZF) {κ T μ D} (hκ : M.IsLimitOrdinal
     rcases (hS x).mp hx with hx | rfl
     · exact Or.inl (hT x hx y hy)
     · exact Or.inl (hDT y hy)
-  obtain ⟨ν, hν, hμν⟩ := hκ.2.2 μ hμ
+  obtain_dep ⟨ν, hν, hμν⟩ := hκ.2.2 μ hμ
   obtain ⟨σ, hσ⟩ := KP.exists_successor (modelsKP hZF) μ
   obtain ⟨F, hF⟩ := insert_bound_l I hZF hσ ht hS
   have hσν : M.MemberSubset σ ν := by
@@ -84,7 +84,7 @@ theorem hmem_of_subset_l (hZF : M.Models ZF) {κ T μ D} (hκ : M.IsLimitOrdinal
 /-- 极限指标下 H(κ) 对其元素的全部实际子集封闭；不要求强极限性。 -/
 theorem h_subsets_l (hZF : M.Models ZF) {κ H B} (hκ : M.IsLimitOrdinal κ)
     (hH : H_d I κ H) (hB : M.mem B H) : ∀ D, M.MemberSubset D B → M.mem D H := by
-  obtain ⟨T, μ, hT, hμ, ht⟩ := (hH B).mp hB
+  obtain_dep ⟨T, μ, hT, hμ, ht⟩ := (hH B).mp hB
   exact fun D hDB => (hH D).mpr (hmem_of_subset_l I hZF hκ hT.1
     (fun x hx => hT.1 B hT.2.1 x (hDB x hx)) hμ ht)
 

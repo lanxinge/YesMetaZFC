@@ -21,7 +21,7 @@ private theorem bh_pure_bind_sat_l {n k} (φ : {body : Formula 1 n // body.FreeC
       Formula.satisfies (⟨fun i => (v i).eval ρ, fun _ => o.eval ρ⟩ : Env M n) (wd_pure_m φ.val) :=
   Formula.satisfies_bind_closed_l ⟨wd_pure_m φ.val, wd_pure_closed_l _ φ.property⟩ ρ o v
 
-private def bh_budget_body_l : {φ : Formula 1 3 // φ.FreeClosed} :=
+private noncomputable def bh_budget_body_l : {φ : Formula 1 3 // φ.FreeClosed} :=
   ⟨wd_budget_m (.bound 0) (.bound 1) (.bound 2), wd_budget_m_freeClosed _ _ _ rfl rfl rfl⟩
 
 attribute [local simp] bh_budget_body_l
@@ -57,7 +57,7 @@ end
 
 private theorem bh_budget_source_closed_l : bh_budget_source_m.FreeClosed := bh_budget_source_m_freeClosed
 
-private def Bh_budget_native_d (_hZF : M.Models ZF) {X : M.Domain}
+private noncomputable def Bh_budget_native_d (_hZF : M.Models ZF) {X : M.Domain}
     (nn : Nonempty {x // M.mem x X}) (native : (rt_model_l X nn).Models ZF)
     (A : M.Domain) (z t ω : (rt_model_l X nn).Domain) : Prop :=
   let 𝒩 := rt_model_l X nn
@@ -118,7 +118,7 @@ private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z 
   let tr := v_transitive_l I rank
   let cover : M.MemberSubset X X := fun _ h => h
   intro n hn β γ K W U E B S edge kRank wRank power inter bad stat
-  obtain ⟨D,_,hD⟩ := fn.2.2 n.val hn
+  obtain_dep ⟨D,_,hD⟩ := fn.2.2 n.val hn
   have row b : Wd_budget_d A t n.val b ↔ M.mem b X ∧ M.mem b D := by
     refine (family n.val b hn).trans (and_congr_right fun _ => ?_)
     constructor
@@ -157,13 +157,13 @@ private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z 
   have actualStat := (cw_countable_stationary_l hZF limit rank cover tr nn hω hωX ρ
     (.bound 3) (.bound 2) (.bound 1) .newest rfl U.property).mp
       ((cs_stationary_sat_l J native.1 ρ ..).mpr stat)
-  obtain ⟨_,T,hT,_,budget⟩ := res
+  obtain_dep ⟨_,T,hT,_,budget⟩ := res
   have eq := ZF.v_unique_l I hZF hT wR
   subst T
-  obtain ⟨b,c,hb,hc,hD,cb,cc,ca,cle⟩ := budget n.val D hD K.val U.val E.val B.val S.val kR actualPower actualInter actualBad actualStat.1
+  obtain_dep ⟨b,c,hb,hc,hD,cb,cc,ca,cle⟩ := budget n.val D hD K.val U.val E.val B.val S.val kR actualPower actualInter actualBad actualStat.1
   let b' : 𝒩.Domain := ⟨b,cb.1.1⟩
   let c' : 𝒩.Domain := ⟨c,cc.1.1⟩
-  exact ⟨b',c',(row b).mpr ⟨cb.1.1,hD⟩,
+  exact_pack ⟨b',c',(row b).mpr ⟨cb.1.1,hD⟩,
     (ct_cond_native_l hZF tr nn native limit rank cover w W b' hω hωX cb.1.1).mpr
       ⟨⟨hb,cb.1.2⟩,cb.2⟩,
     (ct_cond_native_l hZF tr nn native limit rank cover w W c' hω hωX cc.1.1).mpr
@@ -197,16 +197,16 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hd' := hd
-  obtain ⟨ω₀,_,hω₀,hωδ,rδ,_,_,_⟩ := hd
+  obtain_dep ⟨ω₀,_,hω₀,hωδ,rδ,_,_,_⟩ := hd
   have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x,hω.2 ω₀ hω₀.1 x⟩)
   subst ω₀
   have hδ := rδ.isLimitOrdinal
   have hωX := ZF.v_ordinal_mem_l I hZF hX hωδ
-  obtain ⟨f,hf,spec⟩ := bh_common_budget_l I hZFC hω hωδ rδ hX ha fn tasks
-  obtain ⟨t,ht,htω⟩ := hω.exists_ordinalOne_mem
+  obtain_dep ⟨f,hf,spec⟩ := bh_common_budget_l I hZFC hω hωδ rδ hX ha fn tasks
+  obtain_dep ⟨t,ht,htω⟩ := hω.exists_ordinalOne_mem
   have htX := (v_transitive_l I hX) ω hωX t htω
-  obtain ⟨G,hG,tag⟩ := wd_rows_exists_l hZF (F := F) hX hδ htX
-  obtain ⟨w,Y,z,A,κ,γ,hw,hY,hz,_,graph,other,hκ,eγ,closed,strong⟩ := woodin_budget_l hZFC hd' hf G
+  obtain_dep ⟨G,hG,tag⟩ := wd_rows_exists_l hZF (F := F) hX hδ htX
+  obtain_dep ⟨w,Y,z,A,κ,γ,hw,hY,hz,_,graph,other,hκ,eγ,closed,strong⟩ := woodin_budget_l hZFC hd' hf G
   have ew := hZF.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
   have eY := ZF.v_unique_l I hZF hY hX
   subst w
@@ -214,18 +214,18 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   have γδ := hf.output_mem_of_pairMember eγ
   have edge := spec κ γ eγ
   have aκ K (hK : V_d I κ K) : M.mem a K := by
-    obtain ⟨L,R,V,N,S,B,i,k,_,_,_,_,_,_,_,strong₀,_⟩ := strong ω hωδ
+    obtain_dep ⟨L,R,V,N,S,B,i,k,_,_,_,_,_,_,_,strong₀,_⟩ := strong ω hωδ
     have ωκ := ed_critical_omega_l I hZF hω strong₀.embedding (v_transitive_l I hX)
       strong₀.transitive strong₀.critical
-    obtain ⟨e,_,heω⟩ := hω.1.1
+    obtain_dep ⟨e,_,heω⟩ := hω.1.1
     have eκ := strong₀.critical.ordinal.transitive ω ωκ e heω
     have eδ := hδ.1.transitive κ hκ e eκ
-    obtain ⟨v,_,hev⟩ := hf.2.2 e eδ
-    obtain ⟨_,W,hW,haW,_⟩ := spec e v hev
+    obtain_dep ⟨v,_,hev⟩ := hf.2.2 e eδ
+    obtain_dep ⟨_,W,hW,haW,_⟩ := spec e v hev
     exact ZF.v_mono_l I hZF hW hK (strong₀.critical.ordinal.transitive v (closed e v eκ hev)) a haW
-  refine ⟨κ,γ,A,hκ,edge.1,γδ,aκ,fun ν hν => ?_⟩
-  obtain ⟨L,R,V,N,S,B,i,k,hLδ,κL,νL,γL,rL,_,rank,h,readγ⟩ := strong ν hν
-  refine ⟨L,R,V,N,S,B,i,k,hLδ,νL,γL,rL,rank,h,?_⟩
+  refine_pack ⟨κ,γ,A,hκ,edge.1,γδ,aκ,fun ν hν => ?_⟩
+  obtain_dep ⟨L,R,V,N,S,B,i,k,hLδ,κL,νL,γL,rL,_,rank,h,readγ⟩ := strong ν hν
+  refine_pack ⟨L,R,V,N,S,B,i,k,hLδ,νL,γL,rL,rank,h,?_⟩
   have tx := v_transitive_l I hX
   have tn := h.transitive
   have ωκ := ed_critical_omega_l I hZF hω h.embedding tx tn h.critical
@@ -233,17 +233,17 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   have hωV := ZF.v_ordinal_mem_l I hZF rank ωL
   have htκ := h.critical.ordinal.transitive ω ωκ t htω
   have hzω : M.mem z ω := by
-    obtain ⟨e,he,heω⟩ := hω.1.1
+    obtain_dep ⟨e,he,heω⟩ := hω.1.1
     exact (hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))) ▸ heω
   have hzκ := h.critical.ordinal.transitive ω ωκ z hzω
-  have hzt : t ≠ z := fun eq => by obtain ⟨e,_,he⟩ := ht; exact hz e (eq ▸ (he e).mpr (Or.inr (fun _ => Iff.rfl)))
+  have hzt : t ≠ z := fun eq => by obtain_dep ⟨e,_,he⟩ := ht; exact hz e (eq ▸ (he e).mpr (Or.inr (fun _ => Iff.rfl)))
   have htV := ZF.v_ordinal_mem_l I hZF rank (rL.isLimitOrdinal.1.transitive κ κL t htκ)
   have hzX := tx ω hωX z hzω
   have jω := h.critical.fixed ω ωκ
   have jz := h.critical.fixed z hzκ
   have jt := h.critical.fixed t htκ
-  obtain ⟨_,_,sx,sy,_,Zx,Zy⟩ := h.models
-  obtain ⟨_,_,_,_,hx,hy,ji⟩ := h.embedding
+  obtain_dep ⟨_,_,sx,sy,_,Zx,Zy⟩ := h.models
+  obtain_dep ⟨_,_,_,_,hx,hy,ji⟩ := h.embedding
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω,hωX⟩⟩
   let ny : Nonempty {x // M.mem x N} := ⟨⟨ω,h.omega_mem⟩⟩
   have sourceZF := ZFC.models_zf_l (Zx.membership_l I hZF hω sx nx)
@@ -306,7 +306,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
     intro x
     constructor
     · intro hx
-      obtain ⟨hxK,hxD⟩ := (hE x.val).mp hx
+      obtain_dep ⟨hxK,hxD⟩ := (hE x.val).mp hx
       exact ⟨hxK,(read ((v_transitive_l I rank) K hKV x.val hxK)).mpr hxD⟩
     · rintro ⟨hx,ht⟩
       exact (hE x.val).mpr ⟨hx,(read ((v_transitive_l I rank) K hKV x.val hx)).mp ht⟩
@@ -317,7 +317,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   have statTruth := (cs_stationary_sat_l J targetZF.1 ρ (.bound 3) (.bound 2) (.bound 1) .newest).mp
     ((cw_countable_stationary_l hZF lim rank h.cover tn ny hω hωV ρ
       (.bound 3) (.bound 2) (.bound 1) .newest rfl hUV).mpr stat)
-  obtain ⟨b,c,hb,hb',hc,ca,cb⟩ := target (lift n hnV) hn κ' γ' K' W' U' E' C' T'
+  obtain_dep ⟨b,c,hb,hb',hc,ca,cb⟩ := target (lift n hnV) hn κ' γ' K' W' U' E' C' T'
     ((readγ γ).mpr rfl) kTruth wTruth powTruth interTruth badTruth statTruth
   have hbV := (v_transitive_l I rank) W hWV b.val hb'.1.1
   have hcV := (v_transitive_l I rank) W hWV c.val hc.1.1
@@ -328,7 +328,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
     exact ((wd_row_read_l hZF other hG hzt).trans
       ((row x).trans ⟨And.right,fun hD => ⟨hxX,hD⟩⟩)).symm
   have trace' := wd_row_image_l hZF hω tx tn h.embedding jt jn ik ie trace
-  exact ⟨b.val,c.val,(read hbV).mp hb,(trace' b.val).mpr ⟨coverK b.val hbV,hb⟩,
+  exact_pack ⟨b.val,c.val,(read hbV).mp hb,(trace' b.val).mpr ⟨coverK b.val hbV,hb⟩,
     (ct_cond_native_l hZF tn ny targetZF lim rank h.cover wy W' b hω hωV hbV).mp hb',
     (ct_cond_native_l hZF tn ny targetZF lim rank h.cover wy W' c hω hωV hcV).mp hc,
     (ft_le_native_l hZF tn ny targetZF c C').mp ca,(ft_le_native_l hZF tn ny targetZF c b).mp cb⟩

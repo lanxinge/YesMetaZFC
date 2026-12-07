@@ -22,7 +22,7 @@ theorem il_succ_row0_delta_l {n} (p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term
     (.conj (.forallMem _ (rd_entry0_delta_l ..)) (il_succ0_delta_l ..))))
 
 /-- 二十列的原档案共用一条实际记录，读出的所有列都位于同一给定集合。 -/
-def il_succ_record0_m {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) : Formula 1 n :=
+noncomputable def il_succ_record0_m {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) : Formula 1 n :=
   rt_bexists_m 20 S (il_succ_row0_m (rt_lift_m 20 p) (rt_lift_m 20 ω) (rt_lift_m 20 L)
     (rt_lift_m 20 C) (rt_lift_m 20 X) (rt_lift_m 20 R) (rt_lift_m 20 κ) (rt_lift_m 20 J)
     (rt_lift_m 20 H) (rt_lift_m 20 a₀) (rt_lift_m 20 B₀) (rt_lift_m 20 T₀) (rt_lift_m 20 j₀)
@@ -42,7 +42,7 @@ theorem il_succ_record0_delta_l {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ :
   apply rt_bexists_closed_l _ _ hS
   apply il_succ_row0_m_freeClosed <;> simp [rt_lift_m, *]
 
-def Il_succ_record0_d (kp : M.Models KP) (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : M.Domain) : Prop :=
+noncomputable def Il_succ_record0_d (kp : M.Models KP) (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : M.Domain) : Prop :=
   ∃ w : Fin 20 → M.Domain, (∀ i, M.mem (w i) S) ∧ Il_succ_row0_d kp p ω L C X R κ J H a₀ B₀ T₀ j₀ w
 
 theorem il_succ_record0_sat_l (kp : M.Models KP) {n} (ρ : Env M n)
@@ -61,12 +61,12 @@ set_predicate_rule Il_succ_record0_d := il_succ_record0_sat_l
 
 theorem Il_succ_record0_d.target_l {kp : M.Models KP} {S p ω L C X R κ J H a B T j : M.Domain}
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a B T j) : Smdl0_d a B T := by
-  obtain ⟨_,_,_,_,_,_,_,_,target,_⟩ := h
+  obtain_dep ⟨_,_,_,_,_,_,_,_,target,_⟩ := h
   exact target
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 规范档案可存为一个实际记录，进入任一包含它的实际传递集合后仍通过原检验。 -/
 theorem il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
@@ -76,9 +76,9 @@ theorem il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
     (sizeX : M.CardinalLessOrEqual I X ω) (h : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀) :
     ∃ p, ∀ S, M.TransitiveSet S → M.mem p S → Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀ := by
-  obtain ⟨u,v,_,cut,id,_,check⟩ := (il_succ0_normal_l Z hw src κX kX th unif prod ops codes sizeX).mp h
+  obtain_dep ⟨u,v,_,cut,id,_,check⟩ := (il_succ0_normal_l Z hw src κX kX th unif prod ops codes sizeX).mp h
   let w (i : Fin 20) : M.Domain := Fin.addCases (m := 12) (n := 8) (motive := fun _ => M.Domain) u v i
-  obtain ⟨p,rec⟩ := rt_tuple_exists_l kp w
+  obtain_dep ⟨p,rec⟩ := rt_tuple_exists_l kp w
   refine ⟨p,fun S tr hp => ⟨w,Rt_tuple_d.members_l (k := 19) (v := w) rec tr hp,rec,?_,?_,?_,?_⟩⟩
   · exact fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
   · exact fun x _ => cut x
@@ -92,7 +92,7 @@ theorem Il_succ_record0_d.read_l {S p ω L C P c X R κ J H a₀ B₀ T₀ j₀ 
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) :
     Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ := by
-  obtain ⟨w,_,_,_,_,_,check⟩ := h
+  obtain_dep ⟨w,_,_,_,_,_,check⟩ := h
   exact check.read_l Z hw src ext prod ops codes
 
 end YesMetaZFC.SetTheory.Pmax

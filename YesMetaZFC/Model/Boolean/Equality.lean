@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Boolean.Names
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 布尔名称等号的传递性与隶属同余
 
@@ -109,7 +110,7 @@ theorem eq_of_map (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (f : G.Domain 
           have k := mem_intro 𝔹 (G.at_node b) (H.at_node (f a)) ⟨f b, hf b a b.2⟩
           simpa only [hv b a b.2, ih b b.2, BA_alg.meet_top, BA_alg.top_meet] using k
         · intro c
-          obtain ⟨b, hba, hbc⟩ := hb a c c.2
+          obtain_dep ⟨b, hba, hbc⟩ := hb a c c.2
           have he : bv_eq 𝔹 (H.at_node c) (G.at_node b) = 𝔹.top := by
             rw [← hbc, eq_symm, ih b hba]
           have hv' : H.val c (f a) = G.val b a := by rw [← hbc]; exact hv b a hba

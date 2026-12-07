@@ -11,11 +11,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .godelPairing => PureGodelPairing.graph
@@ -23,11 +23,11 @@ def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
   | .finiteHierarchy => PureSetIterations.hierarchyGraph
   | symbol => PureArithmeticStage.functionGraph symbol
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .godelPairing | .transitiveClosure | .finiteHierarchy => true
   | symbol => PureArithmeticStage.functionCovered symbol
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureArithmeticStage.interpretation.relation
@@ -87,7 +87,7 @@ theorem closure_specification (hℳ : Theory.Models ℳ theory) (source output :
     ((openFormula_correct (PureArithmeticStage.expansion hℳ) (PureArithmeticStage.realizes hℳ)
       PureTransitiveClosure.specification (.cons output (.cons source .nil))).trans (transfer hℳ _ rfl (.cons output (.cons source .nil))))
 
-def hierarchySpec : Formula S [] [s] :=
+noncomputable def hierarchySpec : Formula S [] [s] :=
   Nonlogical.BasicSetTheory.transfinite_recursion_spec_at (pre := [s]) Nonlogical.BasicSetTheory.finite_hierarchy_step
     Nonlogical.BasicSetTheory.empty_set_term (.fvar .here)
 

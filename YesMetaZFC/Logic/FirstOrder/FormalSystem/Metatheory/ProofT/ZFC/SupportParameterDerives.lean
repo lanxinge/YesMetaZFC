@@ -13,7 +13,7 @@ open _root_.YesMetaZFC.Automation
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def condition {bound free : SetContext} (kind : Kind) (input : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (kind : Kind) (input : SetTerm bound free) : SetFormula bound free :=
   ObjectTermSyntax.parameterCondition (numₘ(kind.arity)) input
 
 theorem condition_delta0 {bound free : SetContext} (kind : Kind) (input : SetTerm bound free) :

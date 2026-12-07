@@ -43,9 +43,9 @@ theorem sv_max_successor_l (hZF : M.Models ZF) {μ Y : M.Domain}
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X) (hW : V_d I μ Y)
   (hs : M.SuccessorOf μ ν) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 include hZF hV hW hs
 
 theorem sv_max_rank_l (a : (N).Domain) : Sv_max_d a ↔ a.val = ν := by

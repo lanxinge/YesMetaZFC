@@ -68,21 +68,21 @@ theorem bp_measurable_ready_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConvention
       Bp_set_d I ω c X B u H J d ∧ Ep_ready_d I ω κ c X B u H := by
   let z := ZFDC.models_zf_l hM
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain ⟨U,H₀,_,C,Q,S,P,T,J,A,F,d,hU,nc,cp,nm,hH₀,_,_,ind₀,family,bp₀⟩ :=
+  obtain_dep ⟨U,H₀,_,C,Q,S,P,T,J,A,F,d,hU,nc,cp,nm,hH₀,_,_,ind₀,family,bp₀⟩ :=
     bp_measurable_exists_l hM K hw meas hμκ inf c X B u small
   have measure : Nm_measure_d κ U := ⟨hU,nc,cp,nm⟩
-  obtain ⟨V,o,p,W,H,alphabet,words,hH,sub,hom⟩ := ep_homogeneous_l z hw meas.1.1
+  obtain_dep ⟨V,o,p,W,H,alphabet,words,hH,sub,hom⟩ := ep_homogeneous_l z hw meas.1.1
     measure hH₀ hμκ inf small family.codes family.labels
   have ind : Mc_indiscernible_d I ω c X B u H := by
     intro a l F r i j s f g ha hi hj hs hf hg fi gi
     exact ind₀ a l F r i j s f g ha hi hj hs (hf.mono_target_l sub) (hg.mono_target_l sub) fi gi
-  obtain ⟨d',bp'⟩ := bp_exists_l I z ω c X B u H J
-  obtain ⟨ω',_,hw',above,_,_,_⟩ := meas.2
+  obtain_dep ⟨d',bp'⟩ := bp_exists_l I z ω c X B u H J
+  obtain_dep ⟨ω',_,hw',above,_,_,_⟩ := meas.2
   have same := z.1.eq_of_same_members ω' ω (fun a => ⟨hw'.2 ω hw.1 a,hw.2 ω' hw'.1 a⟩)
   have ωκ := meas.1.1.transitive ω (same ▸ above)
   have eq := bp_same_measure_eq_l z hw meas.1.1 ωκ hU nc cp hH₀ hH family bp₀ bp' ind₀ ind
-  obtain ⟨e,eb,ei⟩ := nm_large_enumeration_l I z meas.1.1 hU nc cp hH
-  exact ⟨U,H,e,C,Q,S,P,T,J,A,F,d,measure,hH,eb,ei,ind,family,eq.symm ▸ bp',
+  obtain_dep ⟨e,eb,ei⟩ := nm_large_enumeration_l I z meas.1.1 hU nc cp hH
+  exact_pack ⟨U,H,e,C,Q,S,P,T,J,A,F,d,measure,hH,eb,ei,ind,family,eq.symm ▸ bp',
     C,T,V,o,p,W,family.codes,family.labels,alphabet,words,hom⟩
 
 end YesMetaZFC.SetTheory.Internal

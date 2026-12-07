@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-def npair_env_l (a b t : M.Domain) : Env M 3 := ((⟨fun _ => a, fun _ => a⟩ : Env M 1).push b).push t
+noncomputable def npair_env_l (a b t : M.Domain) : Env M 3 := ((⟨fun _ => a, fun _ => a⟩ : Env M 1).push b).push t
 
 theorem npair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
     (ha : Name_d M B a) (hb : Name_d M B b) (ht : Npair_d M B a b t) (hp : M.mem p B) (hz : p ≠ z) :

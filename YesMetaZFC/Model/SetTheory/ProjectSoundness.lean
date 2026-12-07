@@ -10,7 +10,7 @@ import YesMetaZFC.Model.Semantics.Background
 namespace YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics
 universe u
 
-def model_l (M : SetTheory.Structure.{u}) : Logic.FirstOrder.Structure.{0,0,0,u} ℒ where
+noncomputable def model_l (M : SetTheory.Structure.{u}) : Logic.FirstOrder.Structure.{0,0,0,u} ℒ where
   Carrier _ := M.Domain
   nonempty _ := M.nonempty
   funcInterp f := nomatch f

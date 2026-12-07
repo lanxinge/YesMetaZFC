@@ -24,7 +24,7 @@ structure LevyBound (σ : Signature.{u, v, w}) where
 namespace LevyBound
 
 /-- 构造类型正确的有界关系原子式。 -/
-def membership {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable def membership {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {bound free : SortContext σ}
     (element set : Term σ bound free ℬ.sort) : Formula σ bound free :=
   .rel ℬ.relation
@@ -104,7 +104,7 @@ theorem pair_arguments_substituteMapped
       (VariableRenaming.weaken introduced) set
 
 /-- 标准有界全称量词 `∀ x ∈ set, body`。 -/
-def boundedForall {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable def boundedForall {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {bound free : SortContext σ}
     (set : Term σ bound free ℬ.sort)
     (body : Formula σ (ℬ.sort :: bound) free) :
@@ -138,7 +138,7 @@ def boundedForall {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     Renaming.bound, Term.renameMapped, VariableRenaming.weaken]
 
 /-- 标准有界存在量词 `∃ x ∈ set, body`。 -/
-def boundedExists {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable def boundedExists {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {bound free : SortContext σ}
     (set : Term σ bound free ℬ.sort)
     (body : Formula σ (ℬ.sort :: bound) free) :
@@ -328,7 +328,7 @@ inductive LevyPolarity where
 
 namespace LevyPolarity
 
-def flip : LevyPolarity → LevyPolarity
+noncomputable def flip : LevyPolarity → LevyPolarity
   | .sigma => .pi
   | .pi => .sigma
 
@@ -373,12 +373,12 @@ inductive IsLevel1 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ) :
         IsLevel1 ℬ polarity (ℬ.boundedExists set body)
 
 /-- 相对 `Sigma1` 公式。 -/
-abbrev IsSigma1 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable abbrev IsSigma1 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {bound free : SortContext σ} (formula : Formula σ bound free) :=
   IsLevel1 ℬ .sigma formula
 
 /-- 相对 `Pi1` 公式。 -/
-abbrev IsPi1 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+noncomputable abbrev IsPi1 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {bound free : SortContext σ} (formula : Formula σ bound free) :=
   IsLevel1 ℬ .pi formula
 

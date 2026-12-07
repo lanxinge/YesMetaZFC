@@ -16,14 +16,14 @@ structure SuccessorSupremum (OrdinalValue : Type v) where
   successor : OrdinalValue → OrdinalValue
   supremum : {ι : Type u} → (ι → OrdinalValue) → OrdinalValue
 /-- 当前秩是所有前驱秩的后继之上确界。 -/
-def step {P : Type u} {OrdinalValue : Type v} (E : P → P → Prop) (operations : SuccessorSupremum.{u, v} OrdinalValue) (current : P) (previous : ∀ predecessor,
+noncomputable def step {P : Type u} {OrdinalValue : Type v} (E : P → P → Prop) (operations : SuccessorSupremum.{u, v} OrdinalValue) (current : P) (previous : ∀ predecessor,
       E predecessor current → OrdinalValue) :
     OrdinalValue :=
   operations.supremum fun predecessor :
       Recursion.Predecessor E current =>
     operations.successor (previous predecessor.1 predecessor.2)
 /-- `ρ` 满足良基关系的秩递归方程。 -/
-def IsRankFunction {P : Type u} {OrdinalValue : Type v} (E : P → P → Prop) (operations : SuccessorSupremum.{u, v} OrdinalValue) (ρ : P → OrdinalValue) : Prop :=
+noncomputable def IsRankFunction {P : Type u} {OrdinalValue : Type v} (E : P → P → Prop) (operations : SuccessorSupremum.{u, v} OrdinalValue) (ρ : P → OrdinalValue) : Prop :=
   Recursion.SatisfiesEquation (step E operations) ρ
 /-- 秩函数定义直接展开为前驱秩后继的上确界方程。 -/
 theorem isRankFunction_iff

@@ -8,10 +8,10 @@ import YesMetaZFC.Model.Arithmetic.RCA0.ParameterConservativity
 namespace YesMetaZFC.Model.Arithmetic.RCA0.Parameters
 open Logic FirstOrder Logic.Arithmetic.RCA0
 set_option autoImplicit false
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 
-private def tags_l : Structure.{0,0,0,0} τ where
+private noncomputable def tags_l : Structure.{0,0,0,0} τ where
   Carrier | .num => Nat | .set => Bool
   nonempty | .num => ⟨0⟩ | .set => ⟨false⟩
   funcInterp
@@ -21,7 +21,7 @@ private def tags_l : Structure.{0,0,0,0} τ where
     | .mul, .cons m (.cons n .nil) => m*n
   relInterp | .mem, .cons _ (.cons _ .nil) => False
 
-private def numbers_l : Str_iso standard_m (Z2.reduct_m tags_l) where
+private noncomputable def numbers_l : Str_iso standard_m (Z2.reduct_m tags_l) where
   map | .num, n => n
   inverse | .num, n => n
   map_injective | .num => fun _ _ h => h

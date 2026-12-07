@@ -15,7 +15,7 @@ namespace FirstOrder
 universe u v w
 
 /-- 在固定目标 free 上下文中的函数应用映射。 -/
-abbrev FunctionMap (σ : Signature.{u, v, w})
+noncomputable abbrev FunctionMap (σ : Signature.{u, v, w})
     (targetFree : SortContext σ) :=
   ∀ {bound : SortContext σ} (function : σ.FuncSymbol),
     Arguments σ bound targetFree (σ.funcDomain function) →
@@ -24,7 +24,7 @@ abbrev FunctionMap (σ : Signature.{u, v, w})
 namespace FunctionMap
 
 /-- 不改变任何函数符号的恒等映射。 -/
-def id {σ : Signature.{u, v, w}} {targetFree : SortContext σ} :
+noncomputable def id {σ : Signature.{u, v, w}} {targetFree : SortContext σ} :
     FunctionMap σ targetFree :=
   fun function arguments => .app function arguments
 
@@ -33,7 +33,7 @@ end FunctionMap
 mutual
 
 /-- 对项执行函数符号映射与 free 变量重命名。 -/
-def Term.mapFunction {σ : Signature.{u, v, w}}
+noncomputable def Term.mapFunction {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (freeRenaming : VariableRenaming sourceFree targetFree)
     (functionMap : FunctionMap σ targetFree) :
@@ -45,7 +45,7 @@ def Term.mapFunction {σ : Signature.{u, v, w}}
       functionMap function (Arguments.mapFunction freeRenaming functionMap arguments)
 
 /-- 对异质参数列执行函数符号映射。 -/
-def Arguments.mapFunction {σ : Signature.{u, v, w}}
+noncomputable def Arguments.mapFunction {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (freeRenaming : VariableRenaming sourceFree targetFree)
     (functionMap : FunctionMap σ targetFree) :
@@ -58,7 +58,7 @@ def Arguments.mapFunction {σ : Signature.{u, v, w}}
         (Arguments.mapFunction freeRenaming functionMap tail)
 
 /-- 对公式执行函数符号映射与 free 变量重命名。 -/
-def Formula.mapFunction {σ : Signature.{u, v, w}}
+noncomputable def Formula.mapFunction {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (freeRenaming : VariableRenaming sourceFree targetFree)
     (functionMap : FunctionMap σ targetFree) :

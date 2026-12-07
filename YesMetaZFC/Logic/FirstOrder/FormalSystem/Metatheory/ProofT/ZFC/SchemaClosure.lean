@@ -15,7 +15,7 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def close (count : Nat) (input : Tree) : Tree := ObjectUnaryIteration.tree 9 count input
+noncomputable def close (count : Nat) (input : Tree) : Tree := ObjectUnaryIteration.tree 9 count input
 
 theorem encode_forallClosure (n : Nat) (body : Project.Formula 1 n) :
     close n (ProjectEncode.formula body) = ProjectEncode.formula (Project.Formula.forallClosure n body) := by
@@ -25,13 +25,13 @@ theorem encode_forallClosure (n : Nat) (body : Project.Formula 1 n) :
     rw [Project.Formula.forallClosure, Definitional.Formula.forallClosure, ← ih]
     exact (ObjectUnaryIteration.tree_succ_right 9 n _).symm
 
-def condition {bound free : SetContext} (count input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (count input output : SetTerm bound free) : SetFormula bound free :=
   ObjectUnaryIteration.condition (numₘ(9)) count input output
 
 theorem condition_delta0 {bound free : SetContext} (count input output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition count input output) := ObjectUnaryIteration.condition_delta0 _ _ _ _
 
-def template : FormulaTemplate.Ternary where
+noncomputable def template : FormulaTemplate.Ternary where
   body := condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
 theorem template_apply {bound free : SetContext} (count input output : SetTerm bound free) :
@@ -71,7 +71,7 @@ theorem negative_at_tree (count : Nat) (input output : Tree) (h : close count in
   ObjectUnaryIteration.negative_at_tree intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport 9 count input output h
 
-def run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
+noncomputable def run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
   (SchemaTemplate.run kind n input).map (close n)
 
 theorem run_isSome (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :

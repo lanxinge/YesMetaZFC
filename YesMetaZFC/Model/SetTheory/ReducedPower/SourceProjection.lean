@@ -18,7 +18,7 @@ theorem sc_pull_l (hZF : M.Models ZF) {ω c X R E t A}
     (hE : M.mem E X) (ht : M.mem t X) (hA : M.mem A X) : ∃ B, M.mem B X ∧ Pull_d E t A B := by
   let ρ : Env M 2 := ⟨Fin.cases t (fun _ => A), fun _ => A⟩
   let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  obtain ⟨B, hBX, hB⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+  obtain_dep ⟨B, hBX, hB⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (rd_entry0_delta_l ..)) ρ (Fin.cases ht (fun _ => hA)) hE
@@ -31,12 +31,12 @@ theorem sc_equalizer_l (hZF : M.Models ZF) {ω c X R D f g}
     (theory : Sc_theory_d I ω X R)
     (hD : M.mem D X) (hf : Sfun_d X D f) (hg : M.mem g X) : ∃ A, M.mem A X ∧
       ∀ v, M.mem v A ↔ M.mem v D ∧ ∃ x, M.mem x X ∧ Rd_entry_d v x f ∧ Rd_entry_d v x g := by
-  obtain ⟨hfX, C, hC, hFC⟩ := hf
+  obtain_dep ⟨hfX, C, hC, hFC⟩ := hf
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases g (fun _ => C)), fun _ => C⟩
   let φ : UnarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 3)
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))) }
-  obtain ⟨A, hAX, hA⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+  obtain_dep ⟨A, hAX, hA⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hfX (Fin.cases hg (fun _ => hC))) hD

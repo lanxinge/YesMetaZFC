@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Interpretation.RelationalEnvironment
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 部分定义图的规范总化
 
@@ -11,7 +12,7 @@ set_option autoImplicit false
 universe x
 variable {σ : Signature.{0, 0, 0}} {bound free : SortContext σ} {sort : σ.SortSymbol}
 
-def formula (body fallback : Formula σ bound (sort :: free)) : Formula σ bound (sort :: free) :=
+noncomputable def formula (body fallback : Formula σ bound (sort :: free)) : Formula σ bound (sort :: free) :=
   .disj body (.conj ((Formula.neg (body.existsFreeTop sort)).weakenFree sort) fallback)
 
 theorem satisfies {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
@@ -53,7 +54,7 @@ theorem functional {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
     have hAgrees := agrees env body fallback ⟨output, hOutput⟩
     exact ⟨output, (hAgrees output).mpr hOutput,
       fun other hOther => hUnique other output ((hAgrees other).mp hOther) hOutput⟩
-  · obtain ⟨output, hOutput, hOnly⟩ := hFallback
+  · obtain_dep ⟨output, hOutput, hOnly⟩ := hFallback
     have hAgrees := fallback_of_absent env body fallback hExists
     exact ⟨output, (hAgrees output).mpr hOutput,
       fun other hOther => hOnly other ((hAgrees other).mp hOther)⟩

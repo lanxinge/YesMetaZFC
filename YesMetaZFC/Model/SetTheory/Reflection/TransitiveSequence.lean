@@ -52,8 +52,8 @@ theorem rt_ordinal_l (a : (rt_model_l X hn).Domain) (h : M.IsOrdinal a.val) : (r
       fun x hx y hy => (h.wellOrder.linear.compare x.val hx y.val hy).imp
         (fun eq z => eq z.val) id⟩
   · intro B sub ne
-    obtain ⟨x, hx⟩ := ne
-    obtain ⟨z, hz, least⟩ := h.wellOrder.least B.val (fun t ht => sub ⟨t, hX B.val B.property t ht⟩ ht) ⟨x.val, hx⟩
+    obtain_dep ⟨x, hx⟩ := ne
+    obtain_dep ⟨z, hz, least⟩ := h.wellOrder.least B.val (fun t ht => sub ⟨t, hX B.val B.property t ht⟩ ht) ⟨x.val, hx⟩
     exact ⟨⟨z, hX B.val B.property z hz⟩, hz, fun y hy => (least y.val hy).imp (fun eq t => eq t.val) id⟩
 
 theorem rt_ordinal_iff_l (hKP : M.Models KP) (a : (rt_model_l X hn).Domain) :
@@ -75,11 +75,11 @@ theorem rt_inductive_l (hE : Extensional M) (A : (rt_model_l X hn).Domain) :
   constructor
   · rintro ⟨⟨z, hz, hzA⟩, hs⟩
     exact ⟨⟨z.val, fun x hx => hz ⟨x, hX z.val z.property x hx⟩ hx, hzA⟩, fun a ha => by
-      obtain ⟨s, hs, hsA⟩ := hs ⟨a, hX A.val A.property a ha⟩ ha
+      obtain_dep ⟨s, hs, hsA⟩ := hs ⟨a, hX A.val A.property a ha⟩ ha
       exact ⟨s.val, (rt_successor_l hX hn hE ..).mp hs, hsA⟩⟩
   · rintro ⟨⟨z, hz, hzA⟩, hs⟩
     exact ⟨⟨⟨z, hX A.val A.property z hzA⟩, fun x => hz x.val, hzA⟩, fun a ha => by
-      obtain ⟨s, hs, hsA⟩ := hs a.val ha
+      obtain_dep ⟨s, hs, hsA⟩ := hs a.val ha
       exact ⟨⟨s, hX A.val A.property s hsA⟩, (rt_successor_l hX hn hE ..).mpr hs, hsA⟩⟩
 
 theorem rt_omega_l (hE : Extensional M) (ω : (rt_model_l X hn).Domain) (hω : M.IsOmega ω.val) :
@@ -102,17 +102,17 @@ theorem rt_omega_eq_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsOmega ω)
       ⟨fun ha => back ⟨a,hX w.val w.property a ha⟩ ha,sub a⟩
 
 /-- 只使用源内实际配对闭包，解释本身不作选择。 -/
-def rt_pair_l (hE : Extensional M) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b) :
+noncomputable def rt_pair_l (hE : Extensional M) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b) :
     kpair_convention_l.Interpretation (rt_model_l X hn) :=
   kpair_interpretation_l _ (rt_model_ext_l hE hX hn) (fun a b => by
-    obtain ⟨p, hp, pair⟩ := hp a.val b.val a.property b.property
+    obtain_dep ⟨p, hp, pair⟩ := hp a.val b.val a.property b.property
     exact ⟨⟨p, hp⟩, fun x => (pair x.val).trans
       (or_congr ⟨Subtype.ext, congrArg Subtype.val⟩ ⟨Subtype.ext, congrArg Subtype.val⟩)⟩)
 
 variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
   (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
-local notation "J" => rt_pair_l hX hn hE hp
-local notation "I" => kpair_interpretation_l M hE hP
+local_alias "J" => rt_pair_l hX hn hE hp
+local_alias "I" => kpair_interpretation_l M hE hP
 
 theorem rt_function_l (f : (rt_model_l X hn).Domain) :
     (rt_model_l X hn).IsSetFunction J f ↔ M.IsSetFunction I f.val := by
@@ -124,7 +124,7 @@ theorem rt_function_l (f : (rt_model_l X hn).Domain) :
   constructor
   · rintro ⟨relation, functional⟩
     refine ⟨fun p hp => ?_, fun a b c hab hac => ?_⟩
-    · obtain ⟨a, b, hp'⟩ := relation ⟨p, hX f.val f.property p hp⟩ hp
+    · obtain_dep ⟨a, b, hp'⟩ := relation ⟨p, hX f.val f.property p hp⟩ hp
       exact ⟨a.val, b.val, (pair _ a b).mp hp'⟩
     · have ab := rd_entry_transitive_l hX f.property hab
       have ac := rd_entry_transitive_l hX f.property hac
@@ -132,7 +132,7 @@ theorem rt_function_l (f : (rt_model_l X hn).Domain) :
         ((entry _ _ f).mpr hab) ((entry _ _ f).mpr hac))
   · rintro ⟨relation, functional⟩
     refine ⟨fun p hp => ?_, fun a b c hab hac => ?_⟩
-    · obtain ⟨a, b, hp'⟩ := relation p.val hp
+    · obtain_dep ⟨a, b, hp'⟩ := relation p.val hp
       have ab := hp'.mem_l M hX p.property
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, (pair p _ _).mpr hp'⟩
     · exact Subtype.ext (functional a.val b.val c.val ((entry a b f).mp hab) ((entry a c f).mp hac))
@@ -144,21 +144,21 @@ theorem rt_function_from_l (f A B : (rt_model_l X hn).Domain) :
   · rintro ⟨hf, domain, total⟩
     refine ⟨(rt_function_l hX hn hE hP hp f).mp hf, fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
-      obtain ⟨y, hxy⟩ := (domain ⟨x, hX A.val A.property x hx⟩).mp hx
+      obtain_dep ⟨y, hxy⟩ := (domain ⟨x, hX A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y f).mp hxy⟩
     · rintro ⟨y, hxy⟩
       have xy := rd_entry_transitive_l hX f.property hxy
       exact (domain ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, (entry _ _ f).mpr hxy⟩
-    · obtain ⟨y, hy, hxy⟩ := total ⟨x, hX A.val A.property x hx⟩ hx
+    · obtain_dep ⟨y, hy, hxy⟩ := total ⟨x, hX A.val A.property x hx⟩ hx
       exact ⟨y.val, hy, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, domain, total⟩
     refine ⟨(rt_function_l hX hn hE hP hp f).mpr hf, fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
-      obtain ⟨y, hxy⟩ := (domain x.val).mp hx
+      obtain_dep ⟨y, hxy⟩ := (domain x.val).mp hx
       exact ⟨⟨y, (rd_entry_transitive_l hX f.property hxy).2⟩, (entry _ _ f).mpr hxy⟩
     · rintro ⟨y, hxy⟩
       exact (domain x.val).mpr ⟨y.val, (entry _ _ f).mp hxy⟩
-    · obtain ⟨y, hy, hxy⟩ := total x.val hx
+    · obtain_dep ⟨y, hy, hxy⟩ := total x.val hx
       exact ⟨⟨y, hX B.val B.property y hy⟩, hy, (entry _ _ f).mpr hxy⟩
 
 theorem rt_injection_l (f A B : (rt_model_l X hn).Domain) :
@@ -180,11 +180,11 @@ theorem rt_bijection_l (f A B : (rt_model_l X hn).Domain) :
   constructor
   · rintro ⟨hf, onto⟩
     refine ⟨(rt_injection_l hX hn hE hP hp f A B).mp hf, fun y hy => ?_⟩
-    obtain ⟨x, hx, hxy⟩ := onto ⟨y, hX B.val B.property y hy⟩ hy
+    obtain_dep ⟨x, hx, hxy⟩ := onto ⟨y, hX B.val B.property y hy⟩ hy
     exact ⟨x.val, hx, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, onto⟩
     refine ⟨(rt_injection_l hX hn hE hP hp f A B).mpr hf, fun y hy => ?_⟩
-    obtain ⟨x, hx, hxy⟩ := onto y.val hy
+    obtain_dep ⟨x, hx, hxy⟩ := onto y.val hy
     exact ⟨⟨x, hX A.val A.property x hx⟩, hx, (entry _ _ f).mpr hxy⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -200,7 +200,7 @@ universe u
 variable {M : Structure.{u}} {X : M.Domain} (hX : M.TransitiveSet X)
   (nx : Nonempty {x // M.mem x X})
 include hX
-local notation "N" => rt_model_l X nx
+local_alias "N" => rt_model_l X nx
 
 theorem rt_limit_l (hKP : M.Models KP) (a : (N).Domain) : (N).IsLimitOrdinal a ↔ M.IsLimitOrdinal a.val := by
   refine and_congr (rt_ordinal_iff_l hX nx hKP a) ?_
@@ -216,7 +216,7 @@ theorem rt_union_l (a b : (N).Domain) : (N).IsUnionOf a b ↔ M.IsUnionOf a.val 
   constructor
   · intro h x
     refine ⟨fun hx => ?_, fun ⟨y, hy, hxy⟩ => ?_⟩
-    · obtain ⟨y, hy, hxy⟩ := (h ⟨x, hX a.val a.property x hx⟩).mp hx
+    · obtain_dep ⟨y, hy, hxy⟩ := (h ⟨x, hX a.val a.property x hx⟩).mp hx
       exact ⟨y.val, hy, hxy⟩
     · exact (h ⟨x, hX y (hX b.val b.property y hy) x hxy⟩).mpr ⟨⟨y, hX b.val b.property y hy⟩, hy, hxy⟩
   · intro h x
@@ -225,8 +225,8 @@ theorem rt_union_l (a b : (N).Domain) : (N).IsUnionOf a b ↔ M.IsUnionOf a.val 
 
 variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
   (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
-local notation "I" => kpair_interpretation_l M hE hP
-local notation "J" => rt_pair_l hX nx hE hp
+local_alias "I" => kpair_interpretation_l M hE hP
+local_alias "J" => rt_pair_l hX nx hE hp
 
 theorem rt_cardinal_l (κ : (N).Domain) (h : M.IsCardinal I κ.val) : (N).IsCardinal J κ := by
   refine ⟨rt_ordinal_l hX nx κ h.1, ?_⟩
@@ -250,7 +250,7 @@ theorem rt_range_l (R f : (N).Domain) : (N).IsRangeOf J R f ↔ M.IsRangeOf I R.
   constructor
   · intro h y
     refine ⟨fun hy => ?_, fun ⟨x, hxy⟩ => ?_⟩
-    · obtain ⟨x, hxy⟩ := (h ⟨y, hX R.val R.property y hy⟩).mp hy
+    · obtain_dep ⟨x, hxy⟩ := (h ⟨y, hX R.val R.property y hy⟩).mp hy
       exact ⟨x.val, (entry ..).mp hxy⟩
     · have xy := rd_entry_transitive_l hX f.property hxy
       exact (h ⟨y, xy.2⟩).mpr ⟨⟨x, xy.1⟩, (entry ..).mpr hxy⟩
@@ -272,7 +272,7 @@ theorem rt_cofinal_up_l (hKP : M.Models KP) (f μ κ : (N).Domain)
     have by' := rd_entry_transitive_l hX f.property hy
     exact h.2.1.2 ⟨a, ax.1⟩ ha ⟨b, by'.1⟩ hb hab ⟨x, ax.2⟩ ⟨y, by'.2⟩
       ((rt_entry_l hX nx hE ..).mpr hx) ((rt_entry_l hX nx hE ..).mpr hy)
-  · obtain ⟨R, range, union⟩ := h.2.2.1.2.2
+  · obtain_dep ⟨R, range, union⟩ := h.2.2.1.2.2
     exact ⟨R.val, (rt_range_l hX nx hE hP hp R f).mp range, (rt_union_l hX nx κ R).mp union⟩
 
 /-- 给定实际值域的所有权后，同一图在传递源中保持共尾性。 -/
@@ -281,10 +281,10 @@ theorem rt_cofinal_down_l (f μ κ R : (N).Domain) (range : M.IsRangeOf I R.val 
   have ff := (rt_function_from_l hX nx hE hP hp f μ κ).mpr h.isSetFunctionFromTo
   have hk : (N).IsLimitOrdinal κ := by
     refine ⟨rt_ordinal_l hX nx κ h.1.1, ?_, ?_⟩
-    · obtain ⟨x, hx⟩ := h.1.2.1
+    · obtain_dep ⟨x, hx⟩ := h.1.2.1
       exact ⟨⟨x, hX κ.val κ.property x hx⟩, hx⟩
     · intro x hx
-      obtain ⟨y, hy, hxy⟩ := h.1.2.2 x.val hx
+      obtain_dep ⟨y, hy, hxy⟩ := h.1.2.2 x.val hx
       exact ⟨⟨y, hX κ.val κ.property y hy⟩, hy, hxy⟩
   have values : (N).IsOrdinalValuedSequence J f μ :=
     ⟨⟨rt_ordinal_l hX nx μ h.2.1.1.1.1, ff.1, ff.2.1⟩,
@@ -309,7 +309,7 @@ universe u
 variable {M : Structure.{u}} {X : M.Domain} (hX : M.TransitiveSet X)
   (nx : Nonempty {x // M.mem x X}) (hE : Extensional M)
 include hX hE
-local notation "N" => rt_model_l X nx
+local_alias "N" => rt_model_l X nx
 
 theorem rt_kpair_formula_l {d} (ρ : Env N d) (p a b : Term d) :
     Formula.satisfies ρ (kpair_convention_l.code p a b) ↔ KPair_d M (p.eval ρ).val (a.eval ρ).val (b.eval ρ).val := by
@@ -328,7 +328,7 @@ theorem rt_entry_formula_l {d} (ρ : Env N d) (a b f : Term d) :
     fun ⟨p, hp, hf⟩ => ⟨⟨p, hX _ (f.eval ρ).property p hf⟩, hp, hf⟩⟩
 
 variable (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
-local notation "I" => kpair_interpretation_l M hE hP
+local_alias "I" => kpair_interpretation_l M hE hP
 
 theorem rt_function_formula_l {d} (ρ : Env N d) (f : Term d) :
     Formula.satisfies ρ (Formula.isFunction kpair_convention_l f) ↔ M.IsSetFunction I (f.eval ρ).val := by
@@ -340,14 +340,14 @@ theorem rt_function_formula_l {d} (ρ : Env N d) (f : Term d) :
   constructor
   · rintro ⟨rel, func⟩
     refine ⟨fun p hp => ?_, fun a b c hab hac => ?_⟩
-    · obtain ⟨a, b, hp'⟩ := rel ⟨p, hX _ (f.eval ρ).property p hp⟩ hp
+    · obtain_dep ⟨a, b, hp'⟩ := rel ⟨p, hX _ (f.eval ρ).property p hp⟩ hp
       exact ⟨a.val, b.val, hp'⟩
     · have ab := rd_entry_transitive_l hX (f.eval ρ).property hab
       have ac := rd_entry_transitive_l hX (f.eval ρ).property hac
       exact congrArg Subtype.val (func ⟨a, ab.1⟩ ⟨b, ab.2⟩ ⟨c, ac.2⟩ ⟨hab, hac⟩)
   · rintro ⟨rel, func⟩
     refine ⟨fun p hp => ?_, fun a b c h => ?_⟩
-    · obtain ⟨a, b, pair⟩ := rel p.val hp
+    · obtain_dep ⟨a, b, pair⟩ := rel p.val hp
       have ab := pair.mem_l M hX p.property
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, pair⟩
     · exact Subtype.ext (func a.val b.val c.val h.1 h.2)
@@ -360,7 +360,7 @@ theorem rt_domain_formula_l {d} (ρ : Env N d) (A f : Term d) :
   constructor
   · intro h x
     refine ⟨fun hx => ?_, fun ⟨y, hxy⟩ => ?_⟩
-    · obtain ⟨y, hxy⟩ := (h ⟨x, hX _ (A.eval ρ).property x hx⟩).mp hx
+    · obtain_dep ⟨y, hxy⟩ := (h ⟨x, hX _ (A.eval ρ).property x hx⟩).mp hx
       exact ⟨y.val, hxy⟩
     · have xy := rd_entry_transitive_l hX (f.eval ρ).property hxy
       exact (h ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, hxy⟩
@@ -376,7 +376,7 @@ theorem rt_range_formula_l {d} (ρ : Env N d) (A f : Term d) :
   constructor
   · intro h y
     refine ⟨fun hy => ?_, fun ⟨x, hxy⟩ => ?_⟩
-    · obtain ⟨x, hxy⟩ := (h ⟨y, hX _ (A.eval ρ).property y hy⟩).mp hy
+    · obtain_dep ⟨x, hxy⟩ := (h ⟨y, hX _ (A.eval ρ).property y hy⟩).mp hy
       exact ⟨x.val, hxy⟩
     · have xy := rd_entry_transitive_l hX (f.eval ρ).property hxy
       exact (h ⟨y, xy.2⟩).mpr ⟨⟨x, xy.1⟩, hxy⟩
@@ -391,9 +391,9 @@ theorem rt_function_from_formula_l {d} (ρ : Env N d) (f A B : Term d) :
     rt_domain_formula_l hX nx hE hP, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
     rt_entry_formula_l hX nx hE, Definitional.Term.eval_weaken, Term.eval_bound_zero_push, Term.eval_bound_one_push]
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨fun h a ha => ?_, fun h a ha => ?_⟩)
-  · obtain ⟨b, hb, hab⟩ := h ⟨a, hX _ (A.eval ρ).property a ha⟩ ha
+  · obtain_dep ⟨b, hb, hab⟩ := h ⟨a, hX _ (A.eval ρ).property a ha⟩ ha
     exact ⟨b.val, hb, hab⟩
-  · obtain ⟨b, hb, hab⟩ := h a.val ha
+  · obtain_dep ⟨b, hb, hab⟩ := h a.val ha
     exact ⟨⟨b, hX _ (B.eval ρ).property b hb⟩, hb, hab⟩
 
 theorem rt_injection_formula_l {d} (ρ : Env N d) (f A B : Term d) :
@@ -417,9 +417,9 @@ theorem rt_bijection_formula_l {d} (ρ : Env N d) (f A B : Term d) :
     rt_entry_formula_l hX nx hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
   refine and_congr Iff.rfl ⟨fun h b hb => ?_, fun h b hb => ?_⟩
-  · obtain ⟨a, ha, hab⟩ := h ⟨b, hX _ (B.eval ρ).property b hb⟩ hb
+  · obtain_dep ⟨a, ha, hab⟩ := h ⟨b, hX _ (B.eval ρ).property b hb⟩ hb
     exact ⟨a.val, ha, hab⟩
-  · obtain ⟨a, ha, hab⟩ := h b.val hb
+  · obtain_dep ⟨a, ha, hab⟩ := h b.val hb
     exact ⟨⟨a, hX _ (A.eval ρ).property a ha⟩, ha, hab⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -435,8 +435,8 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain}
   (hX : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X})
 include hKP hX
-local notation "N" => rt_model_l X nx
-local notation "I" => kp_pair_l hKP
+local_alias "N" => rt_model_l X nx
+local_alias "I" => kp_pair_l hKP
 
 theorem rt_ordinal_sequence_formula_l {d} (ρ : Env N d) (f n : Term d) :
     Formula.satisfies ρ (Formula.isOrdinalValuedSequence kpair_convention_l f n) ↔
@@ -512,9 +512,9 @@ variable {M : Structure.{u}} (hE : Extensional M)
   (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})
   (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
 include hE hZ
-local notation "N" => rt_model_l Z nz
-local notation "I" => kpair_interpretation_l M hE hP
-local notation "J" => rt_pair_l hZ nz hE pair
+local_alias "N" => rt_model_l Z nz
+local_alias "I" => kpair_interpretation_l M hE hP
+local_alias "J" => rt_pair_l hZ nz hE pair
 
 theorem rt_kpair_l (p a b : (N).Domain) : (J).Codes p a b ↔ (I).Codes p.val a.val b.val := by
   let ρ : Env N 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => p⟩
@@ -524,10 +524,10 @@ theorem rt_kpair_l (p a b : (N).Domain) : (J).Codes p a b ↔ (I).Codes p.val a.
 theorem rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation I R.val := by
   constructor
   · intro h p hp
-    obtain ⟨a, b, code⟩ := h ⟨p, hZ R.val R.property p hp⟩ hp
+    obtain_dep ⟨a, b, code⟩ := h ⟨p, hZ R.val R.property p hp⟩ hp
     exact ⟨a.val, b.val, (rt_kpair_l hE hP hZ nz pair ..).mp code⟩
   · intro h p hp
-    obtain ⟨a, b, code⟩ := h p.val hp
+    obtain_dep ⟨a, b, code⟩ := h p.val hp
     have mem := code.mem_l M hZ p.property
     exact ⟨⟨a, mem.1⟩, ⟨b, mem.2⟩, (rt_kpair_l hE hP hZ nz pair ..).mpr code⟩
 
@@ -574,12 +574,12 @@ theorem rt_wc_graph_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z
   have ent := rt_entry_l hZ nz hKP.1
   refine ⟨(rt_relation_l hKP.1 (KP.exists_pair hKP) hZ nz pair F).mp h.1, fun a x hax => ?_⟩
   have ax := rd_entry_transitive_l hZ F.property hax
-  obtain ⟨ha, total, values⟩ := h.2 ⟨a, ax.1⟩ ⟨x, ax.2⟩ ((ent ..).mpr hax)
+  obtain_dep ⟨ha, total, values⟩ := h.2 ⟨a, ax.1⟩ ⟨x, ax.2⟩ ((ent ..).mpr hax)
   refine ⟨ha, (fun b hb hba => ?_), fun y => ⟨?_, ?_⟩⟩
-  · obtain ⟨y, hby⟩ := total ⟨b, hZ X.val X.property b hb⟩ hb ((ent ..).mpr hba)
+  · obtain_dep ⟨y, hby⟩ := total ⟨b, hZ X.val X.property b hb⟩ hb ((ent ..).mpr hba)
     exact ⟨y.val, (ent ..).mp hby⟩
   · intro hy
-    obtain ⟨b, hb, hba, hby⟩ := (values ⟨y, hZ x ax.2 y hy⟩).mp hy
+    obtain_dep ⟨b, hb, hba, hby⟩ := (values ⟨y, hZ x ax.2 y hy⟩).mp hy
     exact ⟨b.val, hb, (ent ..).mp hba, (ent ..).mp hby⟩
   · rintro ⟨b, hb, hba, hby⟩
     exact (values ⟨y, (rd_entry_transitive_l hZ F.property hby).2⟩).mpr
@@ -599,9 +599,9 @@ variable {M : Structure.{u}} (hE : Extensional M)
   (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})
   (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
 include hZ
-local notation "N" => rt_model_l Z nz
-local notation "I" => kpair_interpretation_l M hE hP
-local notation "J" => rt_pair_l hZ nz hE pair
+local_alias "N" => rt_model_l Z nz
+local_alias "I" => kpair_interpretation_l M hE hP
+local_alias "J" => rt_pair_l hZ nz hE pair
 
 theorem rt_member_subset_l (A B : (N).Domain) :
     (N).MemberSubset A B ↔ M.MemberSubset A.val B.val :=
@@ -614,7 +614,7 @@ theorem rt_domain_l (A F : (N).Domain) :
   · intro h x
     constructor
     · intro hx
-      obtain ⟨y, hxy⟩ := (h ⟨x, hZ A.val A.property x hx⟩).mp hx
+      obtain_dep ⟨y, hxy⟩ := (h ⟨x, hZ A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry ..).mp hxy⟩
     · rintro ⟨y, hxy⟩
       have xy := rd_entry_transitive_l hZ F.property hxy
@@ -632,7 +632,7 @@ theorem rt_restriction_l (P F A : (N).Domain) :
     refine ⟨(rt_relation_l hE hP hZ nz pair P).mp rel, fun x y => ⟨?_, ?_⟩⟩
     · intro hxy
       have xy := rd_entry_transitive_l hZ P.property hxy
-      obtain ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry ..).mpr hxy)
+      obtain_dep ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry ..).mpr hxy)
       exact ⟨hx, (entry ..).mp he⟩
     · rintro ⟨hx, hxy⟩
       have xy := rd_entry_transitive_l hZ F.property hxy
@@ -648,18 +648,18 @@ theorem rt_cartesian_l (P A B : (N).Domain) :
   · intro h p
     constructor
     · intro hp
-      obtain ⟨a, ha, b, hb, hp⟩ := (h ⟨p, hZ P.val P.property p hp⟩).mp hp
+      obtain_dep ⟨a, ha, b, hb, hp⟩ := (h ⟨p, hZ P.val P.property p hp⟩).mp hp
       exact ⟨a.val, ha, b.val, hb, (code ..).mp hp⟩
     · rintro ⟨a, ha, b, hb, hp⟩
       let a' : (N).Domain := ⟨a, hZ A.val A.property a ha⟩
       let b' : (N).Domain := ⟨b, hZ B.val B.property b hb⟩
-      obtain ⟨q, hq⟩ := (J).total a' b'
+      obtain_dep ⟨q, hq⟩ := (J).total a' b'
       have eq := (I).unique hp ((code ..).mp hq)
       exact eq ▸ (h q).mpr ⟨a', ha, b', hb, hq⟩
   · intro h p
     constructor
     · intro hp
-      obtain ⟨a, ha, b, hb, hp⟩ := (h p.val).mp hp
+      obtain_dep ⟨a, ha, b, hb, hp⟩ := (h p.val).mp hp
       exact ⟨⟨a, hZ A.val A.property a ha⟩, ha, ⟨b, hZ B.val B.property b hb⟩, hb, (code ..).mpr hp⟩
     · rintro ⟨a, ha, b, hb, hp⟩
       exact (h p.val).mpr ⟨a.val, ha, b.val, hb, (code ..).mp hp⟩
@@ -689,9 +689,9 @@ variable {M : Structure.{u}} (hE : Extensional M)
   (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})
   (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
 include hZ
-local notation "N" => rt_model_l Z nz
-local notation "I" => kpair_interpretation_l M hE hP
-local notation "J" => rt_pair_l hZ nz hE pair
+local_alias "N" => rt_model_l Z nz
+local_alias "I" => kpair_interpretation_l M hE hP
+local_alias "J" => rt_pair_l hZ nz hE pair
 
 theorem rt_predecessor_l (P R A p : (N).Domain) :
     (N).IsPredecessorSet J P R A p ↔ M.IsPredecessorSet I P.val R.val A.val p.val := by
@@ -700,7 +700,7 @@ theorem rt_predecessor_l (P R A p : (N).Domain) :
   · intro h x
     constructor
     · intro hx
-      obtain ⟨ha, hr⟩ := (h ⟨x, hZ P.val P.property x hx⟩).mp hx
+      obtain_dep ⟨ha, hr⟩ := (h ⟨x, hZ P.val P.property x hx⟩).mp hx
       exact ⟨ha, (entry ..).mp hr⟩
     · rintro ⟨ha, hr⟩
       exact (h ⟨x, hZ A.val A.property x ha⟩).mpr ⟨ha, (entry ..).mpr hr⟩
@@ -730,7 +730,7 @@ theorem rt_order_collapse_l (F R A P : (N).Domain) :
     have values := h ⟨x, hZ P.val P.property x hx⟩ hx ⟨y, xy.2⟩ ((entry ..).mpr hxy)
     constructor
     · intro hz
-      obtain ⟨a, ha, hax, haz⟩ := (values ⟨z, hZ y xy.2 z hz⟩).mp hz
+      obtain_dep ⟨a, ha, hax, haz⟩ := (values ⟨z, hZ y xy.2 z hz⟩).mp hz
       exact ⟨a.val, ha, (entry ..).mp hax, (entry ..).mp haz⟩
     · rintro ⟨a, ha, hax, haz⟩
       exact (values ⟨z, (rd_entry_transitive_l hZ F.property haz).2⟩).mpr
@@ -738,7 +738,7 @@ theorem rt_order_collapse_l (F R A P : (N).Domain) :
   · intro h x hx y hxy z
     constructor
     · intro hz
-      obtain ⟨a, ha, hax, haz⟩ := (h x.val hx y.val ((entry ..).mp hxy) z.val).mp hz
+      obtain_dep ⟨a, ha, hax, haz⟩ := (h x.val hx y.val ((entry ..).mp hxy) z.val).mp hz
       exact ⟨⟨a, hZ P.val P.property a ha⟩, ha, (entry ..).mpr hax, (entry ..).mpr haz⟩
     · rintro ⟨a, ha, hax, haz⟩
       exact (h x.val hx y.val ((entry ..).mp hxy) z.val).mpr
@@ -753,9 +753,9 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP) {Z : M.Domain}
   (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})
   (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
-local notation "N" => rt_model_l Z nz
-local notation "I" => kp_pair_l hKP
-local notation "J" => rt_pair_l hZ nz (And.left hKP) pair
+local_alias "N" => rt_model_l Z nz
+local_alias "I" => kp_pair_l hKP
+local_alias "J" => rt_pair_l hZ nz (And.left hKP) pair
 
 theorem rt_sequence_l (F n : (N).Domain) :
     (N).IsSequenceOfLength J F n ↔ M.IsSequenceOfLength I F.val n.val :=

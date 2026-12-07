@@ -30,20 +30,20 @@ theorem cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
     code := closedₛ cl_arch_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
   let ρ : Env W 8 := ⟨fun i => [ω,z,δ,a,E,N,J,V].get i,fun _ => V⟩
   have sat i s : φ.denote ρ i s ↔ Cl_arch_pick_d ω z δ a E N J V i s := readₛ cl_arch_pick_sat_l k ..
-  obtain ⟨F',_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
+  obtain_dep ⟨F',_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
     intro i iw
-    obtain ⟨Y,_,iy⟩ := nFn.2.1 i iw
-    obtain ⟨L,_,il⟩ := jFn.2.1 i iw
-    obtain ⟨l,succ,lw⟩ := hw.1.2 (e i) (m.mpr iw)
-    obtain ⟨A,lA⟩ := (h.models.2 l).mp lw
-    obtain ⟨B,lB⟩ := (h.ideals.2 l).mp lw
-    obtain ⟨_,_,_,p,s,v,ip,_,sA,tag,check,vY,vL⟩ :=
+    obtain_dep ⟨Y,_,iy⟩ := nFn.2.1 i iw
+    obtain_dep ⟨L,_,il⟩ := jFn.2.1 i iw
+    obtain_dep ⟨l,succ,lw⟩ := hw.1.2 (e i) (m.mpr iw)
+    obtain_dep ⟨A,lA⟩ := (h.models.2 l).mp lw
+    obtain_dep ⟨B,lB⟩ := (h.ideals.2 l).mp lw
+    obtain_dep ⟨_,_,_,p,s,v,ip,_,sA,tag,check,vY,vL⟩ :=
       h.link succ.predecessor_mem ((rd i Y N).mp iy) ((rd i L J).mp il) lA lB
-    obtain ⟨s₀,sV,es⟩ := (full V s).mp ((h.union s).mpr ⟨l,lw,A,lA,sA⟩)
+    obtain_dep ⟨s₀,sV,es⟩ := (full V s).mp ((h.union s).mpr ⟨l,lw,A,lA,sA⟩)
     subst s
-    obtain ⟨r,rpair,rE⟩ := ip
+    obtain_dep ⟨r,rpair,rE⟩ := ip
     obtain ⟨r₀,_,rfl⟩ := (full E r).mp rE
-    obtain ⟨_,⟨p₀,ep⟩⟩ := cl_pair_coordinates_l e full rpair
+    obtain_dep ⟨_,⟨p₀,ep⟩⟩ := cl_pair_coordinates_l e full rpair
     subst p
     obtain ⟨v₀,ev⟩ := cl_tuple_coordinates_l e full tag
     have tip : Rd_entry_d (e i) (e p₀) (e E) := ⟨e r₀,rpair,rE⟩
@@ -58,18 +58,18 @@ theorem cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
   have cert i s (is : Rd_entry_d i s (e F')) : ∃ p, ∃ v : Fin 19 → M.Domain,
       Rd_entry_d i p (e E) ∧ Rt_tuple_d v s ∧ Cl_limit_record_d (e ω) (e z) (e δ) (e a) p v ∧
       Rd_entry_d i (v 12) (e N) ∧ Rd_entry_d i (v 15) (e J) := by
-    obtain ⟨j,t,jt,rfl,rfl⟩ := (image_entries_l e full ff.1.1 i s).mp is
-    obtain ⟨_,p,v,jp,tag,check,y,L⟩ := (sat j t).mp (read j t jt)
-    exact ⟨e p,fun i => e (v i),(rd j p E).mp jp,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
+    obtain_dep ⟨j,t,jt,rfl,rfl⟩ := (image_entries_l e full ff.1.1 i s).mp is
+    obtain_dep ⟨_,p,v,jp,tag,check,y,L⟩ := (sat j t).mp (read j t jt)
+    exact_pack ⟨e p,fun i => e (v i),(rd j p E).mp jp,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
       (cl_limit_record_image_l K k e ei full).mp check,(rd j (v 12) N).mp y,(rd j (v 15) J).mp L⟩
   refine ⟨F',fnV,⟨⟨lift.1,lift.2.1⟩,h.models,h.ideals,?_,?_,h.theory,h.link,h.union,h.transitive⟩⟩
   · intro i s is
-    obtain ⟨p,v,ip,tag,check,_,_⟩ := cert i s is
+    obtain_dep ⟨p,v,ip,tag,check,_,_⟩ := cert i s is
     exact ⟨p,v,ip,tag,check⟩
   · intro i Y L iy il
-    obtain ⟨s,_,is⟩ := lift.2.2 i ((h.models.2 i).mpr ⟨Y,iy⟩)
-    obtain ⟨p,v,ip,tag,check,iy',il'⟩ := cert i s is
-    obtain ⟨q,P,_,_,iq,_,_,_,_,_⟩ := h.row i Y L iy il
-    exact ⟨p,(ef.2 i q p iq ip) ▸ P,s,v,ip,is,tag,check,h.models.1.2 i _ _ iy' iy,h.ideals.1.2 i _ _ il' il⟩
+    obtain_dep ⟨s,_,is⟩ := lift.2.2 i ((h.models.2 i).mpr ⟨Y,iy⟩)
+    obtain_dep ⟨p,v,ip,tag,check,iy',il'⟩ := cert i s is
+    obtain_dep ⟨q,P,_,_,iq,_,_,_,_,_⟩ := h.row i Y L iy il
+    exact_pack ⟨p,(ef.2 i q p iq ip) ▸ P,s,v,ip,is,tag,check,h.models.1.2 i _ _ iy' iy,h.ideals.1.2 i _ _ il' il⟩
 
 end YesMetaZFC.SetTheory.Pmax

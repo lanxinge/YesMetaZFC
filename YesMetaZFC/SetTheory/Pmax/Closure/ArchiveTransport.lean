@@ -37,12 +37,12 @@ theorem cl_record0_iff_l (K : M.Models KP) {ω z δ a p : M.Domain} {v : Fin 19 
     Cl_record0_d ω z δ a p v ↔ Cl_limit_record_d ω z δ a p v := by
   constructor
   · rintro ⟨h,zv,dv,av,edge,_,_,D,_,_,_,S,_,tag,model,height⟩
-    exact ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
+    exact_pack ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
   · rintro ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
     have pair := ((co_member0_iff_l K).mp model).2.1.1
-    obtain ⟨A,ha,da⟩ := (kpair_union_l M pair D).mpr (.inl rfl)
-    obtain ⟨B,hb,sb⟩ := (kpair_union_l M pair S).mpr (.inr rfl)
-    exact ⟨h,zv,dv,av,edge,A,ha,D,da,B,hb,S,sb,tag,model,height⟩
+    obtain_dep ⟨A,ha,da⟩ := (kpair_union_l M pair D).mpr (.inl rfl)
+    obtain_dep ⟨B,hb,sb⟩ := (kpair_union_l M pair S).mpr (.inr rfl)
+    exact_pack ⟨h,zv,dv,av,edge,A,ha,D,da,B,hb,S,sb,tag,model,height⟩
 
 /-- 根模型两坐标受其原配对码界定，整个原档案可沿成员满嵌入双向运输。 -/
 theorem cl_limit_record_image_l (K : M.Models KP) (k : W.Models KP)
@@ -76,7 +76,7 @@ theorem cl_pair_coordinates_l (e : W.Domain → M.Domain)
     (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
     {p : W.Domain} {x y : M.Domain} (tag : KPair_d M (e p) x y) : (∃ a, e a = x) ∧ (∃ b, e b = y) := by
   have own t (ht : t = x ∨ t = y) : ∃ a, e a = t := by
-    obtain ⟨w,wp,tw⟩ := (kpair_union_l M tag t).mpr ht
+    obtain_dep ⟨w,wp,tw⟩ := (kpair_union_l M tag t).mpr ht
     obtain ⟨u,_,rfl⟩ := (full p w).mp wp
     exact ((full u t).mp tw).imp fun a h => h.2
   exact ⟨own x (.inl rfl),own y (.inr rfl)⟩
@@ -90,9 +90,9 @@ theorem cl_tuple_coordinates_l (e : W.Domain → M.Domain)
   | zero =>
     exact ⟨fun _ => p,funext (Fin.cases tag (fun i => Fin.elim0 i))⟩
   | succ n ih =>
-    obtain ⟨q,pp,hq⟩ := tag
-    obtain ⟨⟨a,ea⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full pp
-    obtain ⟨w,ew⟩ := ih hq
+    obtain_dep ⟨q,pp,hq⟩ := tag
+    obtain_dep ⟨⟨a,ea⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full pp
+    obtain_dep ⟨w,ew⟩ := ih hq
     exact ⟨Fin.cases a w,funext (Fin.cases ea (fun i => congrFun ew i))⟩
 
 /-- 原加强档案全部列和上方载体的成员约束都随成员满包含双向保持。 -/
@@ -131,7 +131,7 @@ theorem cl_chain_archive_image_l (K : M.Models KP) (k : W.Models KP)
   · rintro ⟨D,tag,own,cert,sh⟩
     exact ⟨e D,(tuple D).mp tag,fun i => (image_member_l e ei full).mpr (own i),check.mp cert,(shape D).mp sh⟩
   · rintro ⟨D,tag,own,cert,sh⟩
-    obtain ⟨w,eq⟩ := cl_tuple_coordinates_l e full tag
+    obtain_dep ⟨w,eq⟩ := cl_tuple_coordinates_l e full tag
     have d : e (w 0) = D := congrFun eq 0
     subst D
     exact ⟨w 0,(tuple _).mpr tag,fun i => (image_member_l e ei full).mp (own i),check.mpr cert,(shape _).mpr sh⟩
@@ -143,10 +143,10 @@ theorem cl_chain_archive_pull_l (K : M.Models KP) (k : W.Models KP)
     {ω z c κ J a q : W.Domain} {v : Fin 19 → M.Domain}
     (h : Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) v) :
     ∃ w, Cl_chain_archive_d ω z c κ J a q w ∧ ∀ i, e (w i) = v i := by
-  obtain ⟨D,tag,own,cert,shape⟩ := h
-  obtain ⟨r,eq⟩ := cl_tuple_coordinates_l e full tag
+  obtain_dep ⟨D,tag,own,cert,shape⟩ := h
+  obtain_dep ⟨r,eq⟩ := cl_tuple_coordinates_l e full tag
   have d : e (r 0) = D := congrFun eq 0
-  obtain ⟨w,read⟩ := Classical.axiomOfChoice (fun i => (full (r 0) (v i)).mp (d.symm ▸ own i))
+  obtain_dep ⟨w,read⟩ := Classical.axiomOfChoice (fun i => (full (r 0) (v i)).mp (d.symm ▸ own i))
   have h' : Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) v :=
     ⟨D,tag,own,cert,shape⟩
   exact ⟨w,(cl_chain_archive_image_l K k e ei full).mpr ((funext fun i => (read i).2).symm ▸ h'),

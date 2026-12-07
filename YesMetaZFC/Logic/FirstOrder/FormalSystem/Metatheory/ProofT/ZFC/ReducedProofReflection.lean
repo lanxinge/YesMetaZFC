@@ -79,8 +79,8 @@ theorem introspection_of_matrix_reflection (φ : SetSentence)
   intro 𝒩 h𝒩
   change (provable φ).TrueIn 𝒩 → (provable (provable φ)).TrueIn 𝒩
   intro hProvable
-  obtain ⟨input, hInput, hProof⟩ := (provable_satisfies φ).mp hProvable
-  obtain ⟨named, proof, hNamed, hGraph, hp, hDerives⟩ :=
+  obtain_dep ⟨input, hInput, hProof⟩ := (provable_satisfies φ).mp hProvable
+  obtain_dep ⟨named, proof, hNamed, hGraph, hp, hDerives⟩ :=
     hReflection 𝒩 h𝒩 input hInput ((proofMatrix_satisfies φ input).mpr ⟨hInput, hProof⟩)
   have h := InternalNumeralProof.exists_introduction h𝒩 (proofMatrix φ) hInput hNamed hGraph hp hDerives
   rw [proofMatrix_exists] at h
@@ -108,8 +108,8 @@ theorem introspection_of_verification_reflection (φ : SetSentence)
   apply introspection_of_matrix_reflection φ
   intro 𝒩 h𝒩 input hInput hMatrix
   rw [proofMatrix_split, Formula.satisfies] at hMatrix
-  obtain ⟨named, hNamed, hGraph, hVerification⟩ := hReflection 𝒩 h𝒩 input hInput hMatrix.2
-  obtain ⟨proof, hp, hProof⟩ := matrix_of_verification h𝒩 φ hInput hNamed hGraph hVerification
-  exact ⟨named, proof, hNamed, hGraph, hp, hProof⟩
+  obtain_dep ⟨named, hNamed, hGraph, hVerification⟩ := hReflection 𝒩 h𝒩 input hInput hMatrix.2
+  obtain_dep ⟨proof, hp, hProof⟩ := matrix_of_verification h𝒩 φ hInput hNamed hGraph hVerification
+  exact_pack ⟨named, proof, hNamed, hGraph, hp, hProof⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

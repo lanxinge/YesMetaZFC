@@ -13,25 +13,25 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 attribute [local irreducible] ReducedAxioms.basis
 
-def value (certificate : ReducedAxiomPacket.Certificate) : Nat :=
+noncomputable def value (certificate : ReducedAxiomPacket.Certificate) : Nat :=
   treeValue (SyntaxEncode.formula (axiomPresentation.sentence certificate))
-def run (packet : Nat) : Option Nat := (ReducedAxiomPacket.decode packet).map value
+noncomputable def run (packet : Nat) : Option Nat := (ReducedAxiomPacket.decode packet).map value
 
-def checked (packet output : Nat) : Bool := decide (run packet = some output)
+noncomputable def checked (packet output : Nat) : Bool := decide (run packet = some output)
 
 theorem checked_iff (packet output : Nat) : checked packet output = true ↔
     ∃ certificate, ReducedAxiomPacket.encode certificate = packet ∧ value certificate = output := by
   constructor
   · intro h
-    obtain ⟨certificate, hDecode, hValue⟩ := Option.map_eq_some_iff.mp (of_decide_eq_true h)
+    obtain_dep ⟨certificate, hDecode, hValue⟩ := Option.map_eq_some_iff.mp (of_decide_eq_true h)
     exact ⟨certificate, (ReducedAxiomPacket.decode_eq_some_iff packet certificate).mp hDecode, hValue⟩
   · rintro ⟨certificate, hPacket, hValue⟩
     exact decide_eq_true (Option.map_eq_some_iff.mpr
       ⟨certificate, (ReducedAxiomPacket.decode_eq_some_iff packet certificate).mpr hPacket, hValue⟩)
 
-def entries : List ObjectFiniteTable.Entry := ObjectFiniteAxioms.entries basis.axioms key
+noncomputable def entries : List ObjectFiniteTable.Entry := ObjectFiniteAxioms.entries basis.axioms key
 
-def condition {bound free : SetContext} (packet output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (packet output : SetTerm bound free) : SetFormula bound free :=
   BaseAxiomPacket.condition packet output ∨ₘ ObjectFiniteTable.condition entries packet output
 
 @[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (packet output : SetTerm sb sf)
@@ -40,7 +40,7 @@ def condition {bound free : SetContext} (packet output : SetTerm bound free) : S
       condition (packet.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [condition, Formula.substituteMapped]
 
-def template : FormulaTemplate.Binary where
+noncomputable def template : FormulaTemplate.Binary where
   body := condition (.fvar .here) (.fvar (.there .here))
 
 @[simp] theorem template_apply {bound free : SetContext} (packet output : SetTerm bound free) :
@@ -67,7 +67,7 @@ theorem negative (packet output : Nat) (h : checked packet output = false) :
   apply IntrinsicSchema.disj_neg
   · apply BaseAxiomPacket.negative
     intro hBase
-    obtain ⟨tree, hTree, hValue⟩ := Option.map_eq_some_iff.mp hBase
+    obtain_dep ⟨tree, hTree, hValue⟩ := Option.map_eq_some_iff.mp hBase
     obtain ⟨certificate, hPacket, rfl⟩ := (BaseAxiomPacket.run_eq_some_iff packet tree).mp hTree
     apply hNo
     apply Option.map_eq_some_iff.mpr
@@ -83,14 +83,14 @@ theorem negative (packet output : Nat) (h : checked packet output = false) :
     apply (ReducedAxiomPacket.decode_eq_some_iff packet _).mpr
     exact hPacket.symm
 
-def binaryTest : ObjectBinaryTest.Test intrinsic_zfc_theory where
+noncomputable def binaryTest : ObjectBinaryTest.Test intrinsic_zfc_theory where
   condition := template
   delta0 := .disj (BaseAxiomPacket.condition_delta0 _ _) (ObjectFiniteTable.condition_delta0 _ _ _)
   checked := checked
   positive packet output h := by rw [template_apply]; exact positive packet output h
   negative packet output h := by rw [template_apply]; exact negative packet output h
 
-def localTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
+noncomputable def localTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
   ObjectBinaryTest.localTest intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.contains_successor binaryTest
 
 @[simp] theorem localTest_checked_pair (packet output : Nat) :

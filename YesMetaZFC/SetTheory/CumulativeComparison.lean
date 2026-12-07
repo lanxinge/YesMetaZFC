@@ -10,12 +10,12 @@ namespace YesMetaZFC.SetTheory
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
     (sub : M.MemberSubset α β) : M.MemberSubset V W ∧ (M.mem α β → M.mem V W) := by
-  obtain ⟨B, F, left⟩ := vc_complete_l hKP h
-  obtain ⟨C, G, right⟩ := vc_complete_l hKP k
+  obtain_dep ⟨B, F, left⟩ := vc_complete_l hKP h
+  obtain_dep ⟨C, G, right⟩ := vc_complete_l hKP k
   have f := (left V).2.1
   have g := (right W).2.1
   have eq_step {δ P Q : M.Domain} (da : M.MemberSubset δ α) (db : M.MemberSubset δ β)
@@ -25,12 +25,12 @@ theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
     intro t
     constructor
     · intro ht
-      obtain ⟨ε, he, A, _, ha, ta⟩ := (p t).mp ht
-      obtain ⟨A', ha', ea'⟩ := g.2.1 ε (db ε he)
+      obtain_dep ⟨ε, he, A, _, ha, ta⟩ := (p t).mp ht
+      obtain_dep ⟨A', ha', ea'⟩ := g.2.1 ε (db ε he)
       exact (q t).mpr ⟨ε, he, A', ha', ea', prev ε he A A' ha ea' ▸ ta⟩
     · intro ht
-      obtain ⟨ε, he, A', _, ha', ta'⟩ := (q t).mp ht
-      obtain ⟨A, ha, ea⟩ := f.2.1 ε (da ε he)
+      obtain_dep ⟨ε, he, A', _, ha', ta'⟩ := (q t).mp ht
+      obtain_dep ⟨A, ha, ea⟩ := f.2.1 ε (da ε he)
       exact (p t).mpr ⟨ε, he, A, ha, ea, (prev ε he A A' ea ha').symm ▸ ta'⟩
   let ρ : Env M 4 := ⟨Fin.cases B (Fin.cases C (Fin.cases F (fun _ => G))), fun _ => α⟩
   let φ : Delta0UnarySchema 4 := {
@@ -55,11 +55,11 @@ theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
     (read δ).mp (all δ hδ) P (f.bound_l eP).2 Q (g.bound_l eQ).2 eP eQ
   refine ⟨?_, ?_⟩
   · intro t ht
-    obtain ⟨δ, hδ, P, _, eP, tp⟩ := (left t).2.2.2.mp ht
-    obtain ⟨Q, hQ, eQ⟩ := g.2.1 δ (sub δ hδ)
+    obtain_dep ⟨δ, hδ, P, _, eP, tp⟩ := (left t).2.2.2.mp ht
+    obtain_dep ⟨Q, hQ, eQ⟩ := g.2.1 δ (sub δ hδ)
     exact (right t).2.2.2.mpr ⟨δ, sub δ hδ, Q, hQ, eQ, same δ hδ P Q eP eQ ▸ tp⟩
   · intro ha
-    obtain ⟨Q, hQ, eQ⟩ := g.2.1 α ha
+    obtain_dep ⟨Q, hQ, eQ⟩ := g.2.1 α ha
     have eq := eq_step (fun _ h => h) sub (fun t => (left t).2.2.2)
       (fun t => (right t).2.2.1 α ha Q hQ eQ) same
     exact (right V).2.2.2.mpr ⟨α, ha, Q, hQ, eQ, fun t ht => eq ▸ ht⟩
@@ -68,12 +68,12 @@ theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
 theorem KP.v_history_inside_l {δ U α V : M.Domain} (upper : V_d I δ U) (limit : M.IsLimitOrdinal δ)
     (hα : M.mem α U) (hV : M.mem V U) (lower : V_d I α V) :
     ∃ F, M.mem F U ∧ ∀ t, Vc_d α V V F t := by
-  obtain ⟨B, F, cert⟩ := vc_complete_l hKP lower
+  obtain_dep ⟨B, F, cert⟩ := vc_complete_l hKP lower
   have f := (cert V).2.1
   have range ε A (ea : Rd_entry_d ε A F) : M.mem A V :=
     (cert A).2.2.2.mpr ⟨ε, (f.bound_l ea).1, A, (f.bound_l ea).2, ea, fun _ h => h⟩
   have fv := f.retarget_l range
-  obtain ⟨Z, hZ, az, vz⟩ := v_joint_bound_l I upper hα hV
+  obtain_dep ⟨Z, hZ, az, vz⟩ := v_joint_bound_l I upper hα hV
   have hF := v_relation_mem_l I upper limit hZ (F := F) (fun p hp =>
     (fv.1 p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, az a ha.1, b, vz b hb.1, hb.2⟩)
   have step δ P (eqn : ∀ t, Vc_step_d δ B F P t) t : Vc_step_d δ V F P t :=

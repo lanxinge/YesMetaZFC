@@ -11,13 +11,13 @@ open _root_.YesMetaZFC.Automation
 set_option autoImplicit false
 attribute [local irreducible] ReducedAxioms.basis
 
-abbrev Certificate := ZFCAxiomCertificate ⊕ Fin basis.axioms.length
+noncomputable abbrev Certificate := ZFCAxiomCertificate ⊕ Fin basis.axioms.length
 
-def encodeTree : Certificate → Tree
+noncomputable def encodeTree : Certificate → Tree
   | .inl certificate => zfc_base_axiom_encode certificate
   | .inr index => .node 10 [leaf index.val]
 
-def decodeTree : Tree → Option Certificate
+noncomputable def decodeTree : Tree → Option Certificate
   | .node 10 [.node index []] =>
     if h : index < basis.axioms.length then some (.inr ⟨index, h⟩) else none
   | input => (zfc_base_axiom_decode input).map Sum.inl
@@ -40,12 +40,12 @@ theorem tree_canonical {input : Tree} {certificate : Certificate}
       subst certificate
       rfl
     · cases h
-  · obtain ⟨source, hSource, hCertificate⟩ := Option.map_eq_some_iff.mp h
+  · obtain_dep ⟨source, hSource, hCertificate⟩ := Option.map_eq_some_iff.mp h
     subst certificate
     exact zfc_base_axiom_encode_of_decode hSource
 
-def encode (certificate : Certificate) : Nat := NatPacket.encode (encodeTree certificate)
-def decode (packet : Nat) : Option Certificate := (NatPacket.decode packet).bind decodeTree
+noncomputable def encode (certificate : Certificate) : Nat := NatPacket.encode (encodeTree certificate)
+noncomputable def decode (packet : Nat) : Option Certificate := (NatPacket.decode packet).bind decodeTree
 
 theorem decode_encode (certificate : Certificate) : decode (encode certificate) = some certificate := by
   simp only [decode, encode, NatPacket.decode_encode, Option.bind_some, tree_roundtrip]
@@ -54,7 +54,7 @@ theorem decode_eq_some_iff (packet : Nat) (certificate : Certificate) :
     decode packet = some certificate ↔ encode certificate = packet := by
   constructor
   · intro h
-    obtain ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
     unfold encode
     rw [tree_canonical hCertificate]
     exact NatPacket.encode_of_decode hPacket
@@ -63,7 +63,7 @@ theorem decode_eq_some_iff (packet : Nat) (certificate : Certificate) :
     exact decode_encode certificate
 
 /-- 实际解码后使用原有精确语法比较，不以对象公式的真假定义检查器。 -/
-def checked (packet : Nat) (φ : SetSentence) : Bool :=
+noncomputable def checked (packet : Nat) (φ : SetSentence) : Bool :=
   match decode packet with
   | none => false
   | some certificate => axiomPresentation.check certificate φ
@@ -105,13 +105,13 @@ theorem checked_agrees (packet : Nat) (φ : SetSentence) :
     · exact ⟨.inr index, hPacket.symm, hFormula⟩
 
 /-- 使用实际包解码器的完整公理基表示；目标理论仍明确保留为等价公理基。 -/
-def presentation : Delta1AxiomPresentation intrinsic_zfc_theory ReducedAxioms.theory where
+noncomputable def presentation : Delta1AxiomPresentation intrinsic_zfc_theory ReducedAxioms.theory where
   condition := ReducedAxioms.presentation.condition
   delta0 := ReducedAxioms.presentation.delta0
   checked := checked
   checked_sound h := ReducedAxioms.presentation.checked_sound (by rwa [← checked_agrees])
   checked_complete h := by
-    obtain ⟨packet, hPacket⟩ := ReducedAxioms.presentation.checked_complete h
+    obtain_dep ⟨packet, hPacket⟩ := ReducedAxioms.presentation.checked_complete h
     exact ⟨packet, by rwa [checked_agrees]⟩
   condition_positive h := ReducedAxioms.presentation.condition_positive (by rwa [← checked_agrees])
   condition_negative h := ReducedAxioms.presentation.condition_negative (by rwa [← checked_agrees])

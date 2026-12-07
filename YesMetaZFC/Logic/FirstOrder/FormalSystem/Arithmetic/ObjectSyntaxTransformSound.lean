@@ -12,13 +12,13 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotat
 open ObjectHorn ObjectCodeProjection
 set_option autoImplicit false
 
-private def termMeaning (mode depth parameter input output : Nat) : Prop :=
+private noncomputable def termMeaning (mode depth parameter input output : Nat) : Prop :=
   ∃ tree, treeValue tree = input ∧ SyntaxTransform.term mode depth parameter tree = some output
-private def argumentsMeaning (mode depth parameter input output : Nat) : Prop :=
+private noncomputable def argumentsMeaning (mode depth parameter input output : Nat) : Prop :=
   ∃ trees, listValue (trees.map treeValue) = input ∧ SyntaxTransform.arguments mode depth parameter trees = some output
-private def formulaMeaning (mode depth parameter input output : Nat) : Prop :=
+private noncomputable def formulaMeaning (mode depth parameter input output : Nat) : Prop :=
   ∃ tree, treeValue tree = input ∧ SyntaxTransform.formula mode depth parameter tree = some output
-private def Meaning (code : Nat) : Prop :=
+private noncomputable def Meaning (code : Nat) : Prop :=
   match tag code with
   | 0 => SyntaxTransform.lookup (field code 0) (field code 1) = some (field code 2)
   | 1 => termMeaning (field code 0) (field code 1) (field code 2) (field code 3) (field code 4)
@@ -117,8 +117,8 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · exact ⟨.node 0 [] , by simp, by simp [SyntaxTransform.formula, hGuards]⟩
   · exact ⟨.node 1 [] , by simp, by simp [SyntaxTransform.formula, hGuards]⟩
   · simpa [Meaning] using application_sound 3 _ _ _ _ _ _ (Or.inr rfl) hPremises
-  · obtain ⟨left, hLeft, hLeftRun⟩ := hPremises.1
-    obtain ⟨right, hRight, hRightRun⟩ := hPremises.2
+  · obtain_dep ⟨left, hLeft, hLeftRun⟩ := hPremises.1
+    obtain_dep ⟨right, hRight, hRightRun⟩ := hPremises.2
     exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] , by simp [SyntaxTransform.formula, hLeftRun, hRightRun]⟩
   · exact unary_sound 4 false _ _ _ _ _ (Or.inl ⟨rfl, rfl⟩) hPremises
   · exact binary_sound 5 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2

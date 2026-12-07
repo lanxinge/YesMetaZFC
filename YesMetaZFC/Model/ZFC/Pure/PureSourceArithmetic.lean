@@ -14,27 +14,27 @@ set_option autoImplicit false
 attribute [local implicit_reducible] Expansion.model _root_.YesMetaZFC.SetTheory.signature
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
-abbrev Operation := PureArithmeticRecurrence.Operation
+noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 
-def arithmetic (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right : 𝒩.Carrier .set) :=
+noncomputable def arithmetic (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right : 𝒩.Carrier .set) :=
   match operation with
   | .addition => sum 𝒩 left right
   | .multiplication => product 𝒩 left right
   | .exponentiation => power 𝒩 left right
 
-def seed (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (right : 𝒩.Carrier .set) :=
+noncomputable def seed (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (right : 𝒩.Carrier .set) :=
   match operation with
   | .addition => right
   | .multiplication => z 𝒩
   | .exponentiation => suc 𝒩 (z 𝒩)
 
-def step (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right current : 𝒩.Carrier .set) :=
+noncomputable def step (𝒩 : Structure.{0,0,0,x} signature) (operation : Operation) (left right current : 𝒩.Carrier .set) :=
   match operation with
   | .addition => suc 𝒩 current
   | .multiplication => sum 𝒩 current right
   | .exponentiation => product 𝒩 current left
 
-def Iteration (𝒩 : Structure.{0,0,0,x} signature) (length initial : 𝒩.Carrier .set)
+noncomputable def Iteration (𝒩 : Structure.{0,0,0,x} signature) (length initial : 𝒩.Carrier .set)
     (next : 𝒩.Carrier .set → 𝒩.Carrier .set) (sequence output : 𝒩.Carrier .set) : Prop :=
   Mapping 𝒩 sequence (suc 𝒩 length) (w 𝒩) ∧ value 𝒩 sequence (z 𝒩) = initial ∧
     (∀ input, mem 𝒩 input length → value 𝒩 sequence (suc 𝒩 input) = next (value 𝒩 sequence input)) ∧
@@ -124,7 +124,7 @@ theorem iteration_change_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   refine ⟨hIteration.1, hIteration.2.1, ?_, hIteration.2.2.2⟩
   intro input hInput
   have hIn := (PureNaturalInduction.succ_spec (PureZFCModels.reduct_models h𝒩) length input).mpr (Or.inl hInput)
-  obtain ⟨current, hCurrent, hGraph⟩ := hIteration.1.2.2 input hIn
+  obtain_dep ⟨current, hCurrent, hGraph⟩ := hIteration.1.2.2 input hIn
   have hEqual := hIteration.1.1.2 input _ current
     (PureNaturalInduction.application_member (PureZFCModels.reduct_models h𝒩) hIteration.1 hIn) hGraph
   have hNatural : mem 𝒩 (PureNaturalInduction.value (PureZFCModels.reduct_models h𝒩) sequence input) (w 𝒩) := by
@@ -140,8 +140,8 @@ theorem arithmetic_agrees_of_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   have hCanonical := PureZFCModels.models (PureZFCModels.reduct_models h𝒩)
   have hLeft' : mem (canonical h𝒩) left (w (canonical h𝒩)) := omega_agrees h𝒩 ▸ hLeft
   have hRight' : mem (canonical h𝒩) right (w (canonical h𝒩)) := omega_agrees h𝒩 ▸ hRight
-  obtain ⟨_, first, hFirst⟩ := specification h𝒩 operation hLeft hRight
-  obtain ⟨_, second, hSecond⟩ := specification hCanonical operation hLeft' hRight'
+  obtain_dep ⟨_, first, hFirst⟩ := specification h𝒩 operation hLeft hRight
+  obtain_dep ⟨_, second, hSecond⟩ := specification hCanonical operation hLeft' hRight'
   have hLength : mem 𝒩 (PureArithmeticRecurrence.length (ℳ := PureProjectEmbedding.reduct 𝒩) operation left right) (w 𝒩) := by
     cases operation
     · exact hLeft

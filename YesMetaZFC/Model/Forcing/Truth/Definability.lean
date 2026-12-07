@@ -27,13 +27,13 @@ theorem cond_order_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
   ⟨h.order.refl, h.order.trans, fun p hp hz =>
     h.order.antisymm p z hp h.bot_mem hz (h.bot_le p hp)⟩
 
-def Dense_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
+noncomputable def Dense_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
   ∀ q, Below_d M B R z q p → ∃ r, Below_d M B R z r q ∧ P r
 
-def Neg_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
+noncomputable def Neg_d (B R z : M.Domain) (P : M.Domain → Prop) (p : M.Domain) : Prop :=
   ∀ q, Below_d M B R z q p → ¬ P q
 
-def Lower_d (B R z : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable def Lower_d (B R z : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∀ p q, M.mem p B → Below_d M B R z q p → P p → P q
 
 structure Generic_d (B R z : M.Domain) (U : M.Domain → Prop) : Prop where
@@ -67,8 +67,8 @@ theorem dense_intro_l {P : M.Domain → Prop} (h : Lower_d M B R z P)
 theorem dense_idem_l {P : M.Domain → Prop} {p}
     (h : Dense_d M B R z (Dense_d M B R z P) p) : Dense_d M B R z P p := by
   intro q hq
-  obtain ⟨r, hr, hd⟩ := h q hq
-  obtain ⟨s, hs, hP⟩ := hd r (below_refl_l O hr.1 hr.2.1)
+  obtain_dep ⟨r, hr, hd⟩ := h q hq
+  obtain_dep ⟨s, hs, hP⟩ := hd r (below_refl_l O hr.1 hr.2.1)
   exact ⟨s, below_trans_l O hq.1 hs hr, hP⟩
 
 /-- 原子条件的主滤子给出实际泛型实例：任意模型内稠密集都必须遇到该原子。 -/
@@ -80,7 +80,7 @@ theorem generic_atom_l {a} (ha : M.mem a B) (hn : a ≠ z)
   upward p q hp hq h := ⟨hq, O.trans a p q ha hp.1 hq hp.2 h⟩
   directed p q hp hq := ⟨a, ⟨ha, O.refl a ha⟩, hp.2, hq.2⟩
   meets p hp D hd := by
-    obtain ⟨q, hq, hD⟩ := hd a ⟨ha, hn, hp.2⟩
+    obtain_dep ⟨q, hq, hD⟩ := hd a ⟨ha, hn, hp.2⟩
     exact ⟨q, ⟨hq.1, hA q hq⟩, hD⟩
 
 omit O in
@@ -91,7 +91,7 @@ theorem subset_order_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) (B : M.
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let φ : BinarySchema 0 := { code := closedₛ Formula.subset .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  obtain ⟨R, hGraph, hR⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
+  obtain_dep ⟨R, hGraph, hR⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
   have hr p q : Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p :=
     (hR p q).trans (and_congr_right fun _ => and_congr_right fun _ =>
       readₛ Formula.satisfies_subset_iff ((ρ.push p).push q) .newest (.bound 1))
@@ -114,7 +114,7 @@ theorem eq_force_lower_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (hs : Name_d M B s) (ht : Name_d M B t) :
     Lower_d M B R z (fun p => Eq_force_d M B R z p s t) := by
   intro p q hp hq h
-  obtain ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
+  obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
   apply (eq_force_unfold_weak_l M kp sep hs ht).mpr
   exact ⟨hq.1, fun a b hab r hr' hrb => hl a b hab r (below_trans_l O hp hr' hq) hrb,
     fun a b hab r hr' hrb => hr a b hab r (below_trans_l O hp hr' hq) hrb⟩
@@ -134,19 +134,19 @@ theorem eq_force_dense_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
       (h : ∀ q, Below_d M B R z q p → ∃ r, Below_d M B R z r q ∧ Eq_match_d M k B R z r s t) :
       Eq_match_d M k B R z p s t := by
     intro a b hab q hq hqb
-    obtain ⟨r, hr, he⟩ := h q hq
+    obtain_dep ⟨r, hr, he⟩ := h q hq
     have hb := (name_entry_l M hs hab).2
-    obtain ⟨v, d, c, hv, hd, hvc, he⟩ := he a b hab r (below_refl_l O hr.1 hr.2.1)
+    obtain_dep ⟨v, d, c, hv, hd, hvc, he⟩ := he a b hab r (below_refl_l O hr.1 hr.2.1)
       (O.trans r q b hr.1 hq.1 hb hr.2.2 hqb)
-    exact ⟨v, d, c, below_trans_l O hq.1 hv hr, hd, hvc, he⟩
+    exact_pack ⟨v, d, c, below_trans_l O hq.1 hv hr, hd, hvc, he⟩
   refine ⟨hp, ?_, ?_⟩
   · apply hm false hs
     intro q hq
-    obtain ⟨r, hr, he⟩ := h q hq
+    obtain_dep ⟨r, hr, he⟩ := h q hq
     exact ⟨r, hr, ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.1⟩
   · apply hm true ht
     intro q hq
-    obtain ⟨r, hr, he⟩ := h q hq
+    obtain_dep ⟨r, hr, he⟩ := h q hq
     exact ⟨r, hr, ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.2⟩
 
 theorem eq_force_dense_l (hZF : M.Models ZF) {s t p}
@@ -168,7 +168,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Defined_d (P : M.Domain → Prop) : Prop :=
+noncomputable def Defined_d (P : M.Domain → Prop) : Prop :=
   ∃ n, ∃ φ : UnarySchema n, ∃ ρ : Env M n, ∀ p, φ.denote ρ p ↔ P p
 
 section
@@ -191,8 +191,8 @@ theorem neg_pred_sat_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env
 
 theorem defined_set_sep_l (sep : Sep_schema_d M) {P : M.Domain → Prop} (h : Defined_d M P) (B : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p := by
-  obtain ⟨n, φ, ρ, hφ⟩ := h
-  obtain ⟨D, hD⟩ := sep φ ρ B
+  obtain_dep ⟨n, φ, ρ, hφ⟩ := h
+  obtain_dep ⟨D, hD⟩ := sep φ ρ B
   exact ⟨D, fun p => (hD p).trans (and_congr_right fun _ => hφ p)⟩
 
 theorem defined_set_l (hZF : M.Models ZF) {P : M.Domain → Prop} (h : Defined_d M P) (B : M.Domain) :
@@ -203,7 +203,7 @@ theorem defined_set_l (hZF : M.Models ZF) {P : M.Domain → Prop} (h : Defined_d
 theorem defined_decide_l (hE : Extensional M) {P : M.Domain → Prop}
     (h : Defined_d M P) (B R z : M.Domain) :
     Defined_d M (fun p => P p ∨ Neg_d M B R z P p) := by
-  obtain ⟨n, φ, ρ, hφ⟩ := h
+  obtain_dep ⟨n, φ, ρ, hφ⟩ := h
   let e : Fin n → Term (n + 4) := fun i => .bound ⟨i.val + 4, by omega⟩
   let ψ : UnarySchema (n + 3) := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e]] .disj (pred_m φ e (.bound 0))
@@ -238,9 +238,9 @@ variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 theorem generic_pick_sep_l (sep : Sep_schema_d M) (hU : Generic_d M B R z U)
     {P : M.Domain → Prop} (hP : Defined_d M P) {p} (hp : U p)
     (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q := by
-  obtain ⟨D, hD⟩ := defined_set_sep_l M sep hP B
-  obtain ⟨q, hq, hqD⟩ := hU.meets p hp D (fun q hq => by
-    obtain ⟨r, hr, hP⟩ := hd q hq
+  obtain_dep ⟨D, hD⟩ := defined_set_sep_l M sep hP B
+  obtain_dep ⟨q, hq, hqD⟩ := hU.meets p hp D (fun q hq => by
+    obtain_dep ⟨r, hr, hP⟩ := hd q hq
     exact ⟨r, hr, (hD r).mpr ⟨hr.1, hP⟩⟩)
   exact ⟨q, hq, ((hD q).mp hqD).2⟩
 
@@ -253,11 +253,11 @@ theorem generic_decide_sep_l (O : Cond_order_d M B R z) (hE : Extensional M) (se
     (hU : Generic_d M B R z U) {P : M.Domain → Prop} (hP : Defined_d M P) :
     (∃ p, U p ∧ P p) ∨ (∃ p, U p ∧ Neg_d M B R z P p) := by
   classical
-  obtain ⟨p, hp⟩ := hU.inhabited
-  obtain ⟨q, hq, hd⟩ := generic_pick_sep_l sep hU (defined_decide_l M hE hP B R z) hp (by
+  obtain_dep ⟨p, hp⟩ := hU.inhabited
+  obtain_dep ⟨q, hq, hd⟩ := generic_pick_sep_l sep hU (defined_decide_l M hE hP B R z) hp (by
     intro q hq
     by_cases h : ∃ r, Below_d M B R z r q ∧ P r
-    · obtain ⟨r, hr, hP⟩ := h
+    · obtain_dep ⟨r, hr, hP⟩ := h
       exact ⟨r, hr, Or.inl hP⟩
     · exact ⟨q, below_refl_l O hq.1 hq.2.1, Or.inr (fun r hr hP => h ⟨r, hr, hP⟩)⟩)
   exact hd.elim (fun h => Or.inl ⟨q, hq, h⟩) (fun h => Or.inr ⟨q, hq, h⟩)
@@ -273,7 +273,7 @@ theorem generic_neg_sep_l (O : Cond_order_d M B R z) (hE : Extensional M) (sep :
     (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p := by
   constructor
   · rintro ⟨p, hp, hn⟩ ⟨q, hq, hP⟩
-    obtain ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     have hr' := hU.proper r hr
     exact hn r ⟨hr'.1, hr'.2, hrp⟩ (hl q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hP)
   · intro h

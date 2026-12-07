@@ -15,7 +15,7 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 theorem is_equivalence_relation (hℳ : Theory.Models ℳ theory) :

@@ -28,8 +28,8 @@ set_predicate Fc_hull_d / fc_hull_m (ω X T K A N) in M using I :=
 
 theorem fc_value_mono_l {ω T K A B x} (h : M.MemberSubset A B) (hx : Fc_value_d I ω T K A x) :
     Fc_value_d I ω T K B x := by
-  obtain ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
-  exact ⟨n, s, t, p, hn, hs.mono_target_l I h, ht, hp, hx⟩
+  obtain_dep ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
+  exact_pack ⟨n, s, t, p, hn, hs.mono_target_l I h, ht, hp, hx⟩
 
 theorem fc_hull_unique_l (hE : Extensional M) {ω X T K A N L}
     (hN : Fc_hull_d I ω X T K A N) (hL : Fc_hull_d I ω X T K A L) : N = L :=

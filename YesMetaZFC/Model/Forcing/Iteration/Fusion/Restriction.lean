@@ -29,7 +29,7 @@ theorem row_fusion_restrict_l (hZF : M.Models ZF) {δ F H e ω D V J q}
   have unique α (_ : M.mem α J) p r (hp : φ.denote ρ α p) (hr : φ.denote ρ α r) : p = r :=
     ((hφ α p).mp hp).eq hZF.1 ((hφ α r).mp hr)
   obtain ⟨X, hX⟩ := ZF.exists_functionalImageOn hZF φ ρ J total unique
-  obtain ⟨Q, hQ, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
+  obtain_dep ⟨Q, hQ, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun α p hα hp => (hX p).mpr ⟨α, hα, hp⟩)
   have edge α p : Entry_d M α p Q ↔ M.mem α J ∧ M.IsRestrictionOf I p q α :=
     (he α p).trans (and_congr_right fun _ => hφ α p)
@@ -53,20 +53,20 @@ theorem row_fusion_reconstruct_l (hZF : M.Models ZF) {δ F H e ω D V J q}
     (∀ v, M.mem v q ↔ ∃ α p, Entry_d M α p Q ∧ M.mem v p) ∧
     ∀ α p, Entry_d M α p Q → M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α ∧ Entry_d M q p V := by
-  obtain ⟨Q, hQ, he⟩ := row_fusion_restrict_l hZF h hl hq hJ hcof
+  obtain_dep ⟨Q, hQ, he⟩ := row_fusion_restrict_l hZF h hl hq hJ hcof
   have qr := ((hl.conditions q).mp hq).1
   refine ⟨Q, hQ, fun v => ⟨fun hv => ?_, ?_⟩, fun α p hp => ?_⟩
-  · obtain ⟨i, s, his⟩ := qr.graph v hv
-    obtain ⟨α, hα, hiα⟩ := hcof i (qr.domain i s ⟨v, his, hv⟩)
+  · obtain_dep ⟨i, s, his⟩ := qr.graph v hv
+    obtain_dep ⟨α, hα, hiα⟩ := hcof i (qr.domain i s ⟨v, his, hv⟩)
     obtain ⟨p, hp⟩ := (hQ.domain α).mp hα
-    obtain ⟨w, hw, hwp⟩ := (((he α p).mp hp).2.2 i s).mpr ⟨hiα, v, his, hv⟩
+    obtain_dep ⟨w, hw, hwp⟩ := (((he α p).mp hp).2.2 i s).mpr ⟨hiα, v, his, hv⟩
     exact ⟨α, p, hp, kpair_unique_l M hZF.1 hw his ▸ hwp⟩
   · rintro ⟨α, p, hp, hv⟩
     have hr := ((he α p).mp hp).2
-    obtain ⟨i, s, his⟩ := hr.1 v hv
-    obtain ⟨w, hw, hwq⟩ := ((hr.2 i s).mp ⟨v, his, hv⟩).2
+    obtain_dep ⟨i, s, his⟩ := hr.1 v hv
+    obtain_dep ⟨w, hw, hwq⟩ := ((hr.2 i s).mp ⟨v, his, hv⟩).2
     exact kpair_unique_l M hZF.1 hw his ▸ hwq
-  · obtain ⟨B, hB, _⟩ := hQ.conditions α p hp
+  · obtain_dep ⟨B, hB, _⟩ := hQ.conditions α p hp
     obtain ⟨R, hR⟩ := (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
     have hpre := ((he α p).mp hp).2
     exact ⟨hpre, (row_lim_link_l hZF h hω hl hB hR (hS α B hB)).below q p hq hpre⟩

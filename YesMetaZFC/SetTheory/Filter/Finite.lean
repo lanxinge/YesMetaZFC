@@ -33,9 +33,9 @@ theorem finite_meet_l (hZF : M.Models ZF) {ω D U : M.Domain} (hω : M.IsOmega �
     obtain ⟨G, hg⟩ := ZF.exists_restriction hZF I F n
     have gn := hg.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf)
       (fun i hi => (hs i).mpr (Or.inl hi))
-    obtain ⟨C, hCU, hC⟩ := ih G (fn0_of_function_l (ZF.modelsKP hZF) gn)
-    obtain ⟨B, hBU, hnB⟩ := hf.2.1 n hs.predecessor_mem
-    obtain ⟨E, hEU, hEC, hEB⟩ := hU.meet C B hCU hBU
+    obtain_dep ⟨C, hCU, hC⟩ := ih G (fn0_of_function_l (ZF.modelsKP hZF) gn)
+    obtain_dep ⟨B, hBU, hnB⟩ := hf.2.1 n hs.predecessor_mem
+    obtain_dep ⟨E, hEU, hEC, hEB⟩ := hU.meet C B hCU hBU
     refine ⟨E, hEU, fun i A hi hiA x hx => ?_⟩
     rcases (hs i).mp hi with hin | hin
     · exact hC i A hin ((hg.2 i A).mpr ⟨hin, hiA⟩) x (hEC x hx)

@@ -9,15 +9,15 @@ namespace SetTheory
 namespace WellFounded
 universe u
 /-- `candidate` 是谓词子集 `part` 关于 `E` 的极小元。 -/
-def IsMinimal {P : Type u} (E : P → P → Prop) (part : P → Prop) (candidate : P) : Prop :=
+noncomputable def IsMinimal {P : Type u} (E : P → P → Prop) (part : P → Prop) (candidate : P) : Prop :=
   part candidate ∧
     ∀ predecessor, part predecessor → ¬ E predecessor candidate
 /-- 每个非空谓词子集都具有关于 `E` 的极小元。 -/
-def HasMinimalElements {P : Type u} (E : P → P → Prop) : Prop :=
+noncomputable def HasMinimalElements {P : Type u} (E : P → P → Prop) : Prop :=
   ∀ part : P → Prop, (∃ value, part value) →
     ∃ candidate, IsMinimal E part candidate
 /-- `sequence` 沿关系 `E` 严格下降。 -/
-def IsDescendingSequence {P : Type u} (E : P → P → Prop) (sequence : Nat → P) : Prop :=
+noncomputable def IsDescendingSequence {P : Type u} (E : P → P → Prop) (sequence : Nat → P) : Prop :=
   ∀ index, E (sequence index.succ) (sequence index)
 /-- Lean 良基关系满足纸面的极小元定义。 -/
 theorem min_exists_of_wf_l {P : Type u}

@@ -14,8 +14,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureRelatedSyntaxStage.expansion hℳ
 
@@ -23,17 +23,17 @@ inductive Kind where
   | term | formula
   deriving DecidableEq
 
-def memberSource (kind : Kind) : Formula S [] [s,s] :=
+noncomputable def memberSource (kind : Kind) : Formula S [] [s,s] :=
   match kind with
   | .term => FormalSystem.related_term_code_condition (.fvar (.there .here)) (.fvar .here)
   | .formula => FormalSystem.related_formula_code_condition (.fvar (.there .here)) (.fvar .here)
 
-def member (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
+noncomputable def member (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
   openFormula PureRelatedSyntaxStage.interpretation (memberSource kind)
-def graph (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
+noncomputable def graph (kind : Kind) : Formula ℒ [] [setSort,setSort] :=
   PureFunctionDefinitions.comprehension (member kind)
 
-def specification (kind : Kind) : Formula S [] [s,s] :=
+noncomputable def specification (kind : Kind) : Formula S [] [s,s] :=
   match kind with
   | .term => FormalSystem.related_term_set_spec (.fvar (.there .here)) (.fvar .here)
   | .formula => FormalSystem.related_formula_set_spec (.fvar (.there .here)) (.fvar .here)

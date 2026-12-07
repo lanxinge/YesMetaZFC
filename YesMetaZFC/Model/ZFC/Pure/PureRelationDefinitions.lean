@@ -14,15 +14,15 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature PureFunctionDefinitions.parameterSorts
 universe x
 
-abbrev PureTerm (bound free : SortContext ℒ) := Term ℒ bound free setSort
+noncomputable abbrev PureTerm (bound free : SortContext ℒ) := Term ℒ bound free setSort
 
-def mem {bound free : SortContext ℒ} (left right : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def mem {bound free : SortContext ℒ} (left right : PureTerm bound free) : Formula ℒ bound free :=
   .rel _root_.YesMetaZFC.SetTheory.RelationSymbol.membership (.cons left (.cons right .nil))
 
-def pair {bound free : SortContext ℒ} (output left right : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def pair {bound free : SortContext ℒ} (output left right : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate (PureFunctionDefinitions.graph .unorderedPair) (.cons output (.cons left (.cons right .nil)))
 
-def single {bound free : SortContext ℒ} (output element : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def single {bound free : SortContext ℒ} (output element : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate (PureFunctionDefinitions.graph .singleton) (.cons output (.cons element .nil))
 
 theorem pair_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
@@ -35,7 +35,7 @@ theorem single_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortCo
     (single output element).satisfies env ↔ PureKuratowski.Single ℳ (output.eval env) (element.eval env) := by
   exact (applyTemplate_satisfies env _ _).trans (PureFunctionDefinitions.singleton_correct _ _)
 
-def orderedPairGraph : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def orderedPairGraph : Formula ℒ [] [setSort, setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
     .conj (single (.bvar (.there .here)) (.fvar (.there .here)))
       (.conj (pair (.bvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))
@@ -47,7 +47,7 @@ theorem orderedPair_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (output left righ
   simp only [orderedPairGraph, Formula.satisfies, pair_satisfies, single_satisfies]
   rfl
 
-def code {bound free : SortContext ℒ} (output left right : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def code {bound free : SortContext ℒ} (output left right : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate orderedPairGraph (.cons output (.cons left (.cons right .nil)))
 
 theorem code_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
@@ -55,11 +55,11 @@ theorem code_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortCont
     (code output left right).satisfies env ↔ PureKuratowski.Code ℳ (output.eval env) (left.eval env) (right.eval env) :=
   (applyTemplate_satisfies env _ _).trans (orderedPair_correct _ _ _)
 
-def isOrderedPairGraph : Formula ℒ [] [setSort] :=
+noncomputable def isOrderedPairGraph : Formula ℒ [] [setSort] :=
   .existsE setSort <| .existsE setSort <|
     code (.fvar .here) (.bvar (.there .here)) (.bvar .here)
 
-def isOrderedPair {bound free : SortContext ℒ} (input : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def isOrderedPair {bound free : SortContext ℒ} (input : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate isOrderedPairGraph (.cons input .nil)
 
 theorem isOrderedPair_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
@@ -69,11 +69,11 @@ theorem isOrderedPair_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free :
   simp only [isOrderedPairGraph, Formula.satisfies, code_satisfies]
   rfl
 
-def pairMemberGraph : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def pairMemberGraph : Formula ℒ [] [setSort, setSort, setSort] :=
   .existsE setSort <| .conj (code (.bvar .here) (.fvar .here) (.fvar (.there .here)))
     (mem (.bvar .here) (.fvar (.there (.there .here))))
 
-def pairMember {bound free : SortContext ℒ} (left right relation : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def pairMember {bound free : SortContext ℒ} (left right relation : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate pairMemberGraph (.cons left (.cons right (.cons relation .nil)))
 
 theorem pairMember_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
@@ -84,10 +84,10 @@ theorem pairMember_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : So
   simp only [pairMemberGraph, Formula.satisfies, code_satisfies]
   rfl
 
-def isRelationGraph : Formula ℒ [] [setSort] :=
+noncomputable def isRelationGraph : Formula ℒ [] [setSort] :=
   .forallE setSort <| .imp (mem (.bvar .here) (.fvar .here)) (isOrderedPair (.bvar .here))
 
-def isRelation {bound free : SortContext ℒ} (input : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def isRelation {bound free : SortContext ℒ} (input : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate isRelationGraph (.cons input .nil)
 
 theorem isRelation_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
@@ -97,14 +97,14 @@ theorem isRelation_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : So
   simp only [isRelationGraph, Formula.satisfies, isOrderedPair_satisfies]
   rfl
 
-def isFunctionGraph : Formula ℒ [] [setSort] :=
+noncomputable def isFunctionGraph : Formula ℒ [] [setSort] :=
   .conj (isRelation (.fvar .here)) <|
     .forallE setSort <| .forallE setSort <| .forallE setSort <|
       .imp (.conj (pairMember (.bvar (.there (.there .here))) (.bvar (.there .here)) (.fvar .here))
         (pairMember (.bvar (.there (.there .here))) (.bvar .here) (.fvar .here)))
         (.equal (.bvar (.there .here)) (.bvar .here))
 
-def isFunction {bound free : SortContext ℒ} (input : PureTerm bound free) : Formula ℒ bound free :=
+noncomputable def isFunction {bound free : SortContext ℒ} (input : PureTerm bound free) : Formula ℒ bound free :=
   applyTemplate isFunctionGraph (.cons input .nil)
 
 theorem isFunction_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : SortContext ℒ}
@@ -114,13 +114,13 @@ theorem isFunction_satisfies {ℳ : Structure.{0, 0, 0, x} ℒ} {bound free : So
   simp only [isFunctionGraph, Formula.satisfies, isRelation_satisfies, pairMember_satisfies, and_imp]
   rfl
 
-def leftBody : Formula ℒ [] [setSort, setSort] :=
+noncomputable def leftBody : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| code (.fvar (.there .here)) (.fvar .here) (.bvar .here)
 
-def rightBody : Formula ℒ [] [setSort, setSort] :=
+noncomputable def rightBody : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| code (.fvar (.there .here)) (.bvar .here) (.fvar .here)
 
-def applicationBody : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def applicationBody : Formula ℒ [] [setSort, setSort, setSort] :=
   .conj (isFunction (.fvar (.there .here)))
     (pairMember (.fvar (.there (.there .here))) (.fvar .here) (.fvar (.there .here)))
 
@@ -140,7 +140,7 @@ theorem application_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (output function 
   simp only [applicationBody, Formula.satisfies, isFunction_satisfies, pairMember_satisfies]
   rfl
 
-def subsetGraph : Formula ℒ [] [setSort, setSort] :=
+noncomputable def subsetGraph : Formula ℒ [] [setSort, setSort] :=
   .forallE setSort <| .imp (mem (.bvar .here) (.fvar .here)) (mem (.bvar .here) (.fvar (.there .here)))
 
 theorem subset_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (left right : Carrier ℳ) :
@@ -155,7 +155,7 @@ inductive RelationPrimitive : Nonlogical.BasicSetTheory.RelationSymbol → Type 
   | isRelation : RelationPrimitive .isRelation
   | isFunction : RelationPrimitive .isFunction
 
-def relationGraph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : RelationPrimitive symbol) :
+noncomputable def relationGraph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : RelationPrimitive symbol) :
     Formula ℒ [] ((Nonlogical.BasicSetTheory.signature.relDomain symbol).map (fun _ => setSort)) :=
   match primitive with
   | .membership => mem (.fvar .here) (.fvar (.there .here))

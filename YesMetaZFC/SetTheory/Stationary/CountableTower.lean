@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Ct_cond_d / ct_cond_m (ω V a) in M using I :=
   ⟪Ft_cond_d(ω, V, a) ∧ ∀ z ∈ a, st_card_le(z, ω)⟫
 
-def Ct_carrier_d (ω V Q : M.Domain) : Prop := ∀ a, M.mem a Q ↔ Ct_cond_d I ω V a
+noncomputable def Ct_carrier_d (ω V Q : M.Domain) : Prop := ∀ a, M.mem a Q ↔ Ct_cond_d I ω V a
 
 theorem Ct_carrier_d.refines_l {ω V Q : M.Domain} (h : Ct_carrier_d I ω V Q) : Ft_refines_d I ω V Q :=
   ⟨fun q hq => ((h q).mp hq).1,fun q T hq sub hT =>
@@ -36,7 +36,7 @@ theorem ct_order_l (hZF : M.Models ZF) {ω V Q R : M.Domain}
     (read : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) :
     Cond_order_d M Q R Q := {
   refl := fun a ha => by
-    obtain ⟨_,X,_,union,_⟩ := ((carrier a).mp ha).1
+    obtain_dep ⟨_,X,_,union,_⟩ := ((carrier a).mp ha).1
     exact (read a a).mpr ⟨ha,ha,ft_le_refl_l union⟩
   trans := fun a b c ha _ hc ab bc => (read a c).mpr
     ⟨ha,hc,ft_le_trans_l hZF.1 ((read a b).mp ab).2.2 ((read b c).mp bc).2.2⟩
@@ -51,7 +51,7 @@ theorem ct_order_exists_l (hZF : M.Models ZF) {ω V Q : M.Domain}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Q⟩
   have decode (a b : M.Domain) : φ.denote ρ a b ↔ Ft_le_d (M := M) a b :=
     ft_le_sat_l ((ρ.push a).push b) (.bound 1) .newest
-  obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ Q
+  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ Q
   have eqn a b : Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b :=
     (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => decode a b)
   exact ⟨R,eqn,ct_order_l hZF carrier eqn,rel.1⟩
@@ -68,7 +68,7 @@ theorem ct_countable_power_l (hZFC : M.Models ZFC) {ω δ V X : M.Domain}
     (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V) (hx : M.mem X V) :
     ∃ a, Ct_cond_d I ω V a ∧ ∀ z, M.mem z a ↔ M.MemberSubset z X ∧ M.CardinalLessOrEqual I z ω := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain ⟨S,a,read,stationary⟩ := cs_all_exists_l I hZFC hω X
+  obtain_dep ⟨S,a,read,stationary⟩ := cs_all_exists_l I hZFC hω X
   obtain ⟨Q,power⟩ := ZF.exists_powerSet hZF X
   have ha := v_subset_mem_l I rank (v_power_mem_l I rank limit hx power)
     (fun z hz => (power z).mpr ((read z).mp hz).1)
@@ -84,10 +84,10 @@ theorem ct_rank_exists_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
   have hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨Q,carrier⟩ := ct_carrier_exists_l I hZF ω V
-  obtain ⟨R,read,order,_⟩ := ct_order_exists_l hZF carrier
+  obtain_dep ⟨R,read,order,_⟩ := ct_order_exists_l hZF carrier
   obtain ⟨α,hα⟩ := limit.2.1
-  obtain ⟨a,cond,_⟩ := ct_countable_power_l I hZFC hω limit rank (ZF.v_ordinal_mem_l I hZF rank hα)
-  exact ⟨Q,R,carrier,read,order,a,(carrier a).mpr cond⟩
+  obtain_dep ⟨a,cond,_⟩ := ct_countable_power_l I hZFC hω limit rank (ZF.v_ordinal_mem_l I hZF rank hα)
+  exact_pack ⟨Q,R,carrier,read,order,a,(carrier a).mpr cond⟩
 
 /-- 空支撑上的唯一点给出可数塔的最大条件。 -/
 theorem ct_top_l (hZFC : M.Models ZFC) {ω δ V Q R : M.Domain}
@@ -99,10 +99,10 @@ theorem ct_top_l (hZFC : M.Models ZFC) {ω δ V Q R : M.Domain}
   let Z := ZFC.models_zf_l hZFC
   let k := ZF.modelsKP Z
   let J := kp_pair_l k
-  obtain ⟨o,hO,_⟩ := hw.1.1
+  obtain_dep ⟨o,hO,_⟩ := hw.1.1
   obtain ⟨α,hα⟩ := limit.2.1
   have osv : M.mem o V := v_subset_mem_l J rank (ZF.v_ordinal_mem_l J Z rank hα) (fun x hx => (hO x hx).elim)
-  obtain ⟨b,cond,law⟩ := ct_countable_power_l J hZFC hw limit rank osv
+  obtain_dep ⟨b,cond,law⟩ := ct_countable_power_l J hZFC hw limit rank osv
   have hb := (carrier b).mpr cond
   have bo : M.IsUnionOf o b := by
     intro x
@@ -110,7 +110,7 @@ theorem ct_top_l (hZFC : M.Models ZFC) {ω δ V Q R : M.Domain}
   have ob : M.mem o b := (law o).mpr ⟨fun _ h => h,
     ZF.exists_inclusionInjection Z J (fun x hx => (hO x hx).elim)⟩
   exact ⟨b,hb,fun q hq => by
-    obtain ⟨⟨_,Y,_,union,_⟩,_⟩ := (carrier q).mp hq
+    obtain_dep ⟨⟨_,Y,_,union,_⟩,_⟩ := (carrier q).mp hq
     exact (order q b).mpr ⟨hq,hb,Y,o,union,bo,fun x hx => (hO x hx).elim,
       fun z _ => ⟨o,ob,fun x => ⟨fun hx => (hO x hx).elim,And.right⟩⟩⟩⟩
 

@@ -27,7 +27,7 @@ inductive ZFAxiomCertificate where
 
 namespace ZFAxiomCertificate
 
-def sentence : ZFAxiomCertificate → Project.Sentence
+noncomputable def sentence : ZFAxiomCertificate → Project.Sentence
   | .extensionality => Axioms.extensionality
   | .emptySet => Axioms.emptySet
   | .pairing => Axioms.pairing
@@ -66,7 +66,7 @@ theorem complete {s : Project.Sentence} (h : SetTheory.ZF s) :
 end ZFAxiomCertificate
 
 /-- 公理证书恰好覆盖原 Project ZF 的纯语言公理像。 -/
-def zf_axiom_presentation_l : AxiomPresentation (fo_theory SetTheory.ZF) where
+noncomputable def zf_axiom_presentation_l : AxiomPresentation (fo_theory SetTheory.ZF) where
   Certificate := ZFAxiomCertificate
   sentence := fun c => fo_sentence c.sentence
   sound := fun c => ⟨c.sentence, c.sound, rfl⟩
@@ -75,12 +75,12 @@ def zf_axiom_presentation_l : AxiomPresentation (fo_theory SetTheory.ZF) where
     obtain ⟨c, hc⟩ := ZFAxiomCertificate.complete h
     exact ⟨c, congrArg fo_sentence hc⟩
 
-abbrev ZFClosedProofCertificate := ClosedProofCertificate zf_axiom_presentation_l
+noncomputable abbrev ZFClosedProofCertificate := ClosedProofCertificate zf_axiom_presentation_l
 
 open Automation.SyntaxNatCoding (formula_encode formula_encode_injective)
 
 /-- 核对结构证书的实际结论与目标 Project 闭句。 -/
-def zf_certificate_check_l (c : ZFClosedProofCertificate)
+noncomputable def zf_certificate_check_l (c : ZFClosedProofCertificate)
     (s : Project.Sentence) : Bool :=
   c.check_with_l (formula_encode pure_symbols_l) (fo_sentence s)
 

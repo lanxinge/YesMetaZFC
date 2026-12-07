@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 全称闭合前面的有限个参数，保留最后一个指定的检查名参数。 -/
-def co_close_params_m : (n : Nat) → Formula 1 (n+1) → Formula 1 1
+noncomputable def co_close_params_m : (n : Nat) → Formula 1 (n+1) → Formula 1 1
   | 0, φ => φ
   | n+1, φ => co_close_params_m n (.forallE φ)
 
@@ -35,7 +35,7 @@ theorem co_close_params_sat_l {n} (φ : Formula 1 (n+1)) (ρ : Env M 1) :
     · intro h ξ f q
       exact (Formula.satisfies_forall_iff ξ φ).mpr fun x => h (ξ.push x) f q
 
-def co_uniform_m {n d} (φ : BinarySchema n) (e : Fin n → Term d) (κ : Term d) : Formula 1 d :=
+noncomputable def co_uniform_m {n d} (φ : BinarySchema n) (e : Fin n → Term d) (κ : Term d) : Formula 1 d :=
   .forallE (.imp (Formula.subset .newest κ.weaken)
     (.imp (Formula.forallMem .newest (.existsE
       (binary_pred_m φ (fun i => (e i).weaken.weaken.weaken) (.bound 1) .newest)))
@@ -58,7 +58,7 @@ theorem co_uniform_sat_l (ext : Extensional M) {n d} (φ : BinarySchema n) (e : 
   rfl
 
 /-- 闭合所有定义参数，临界载体保留为唯一检查名坐标。 -/
-def co_large_uniform_m {n} (φ : BinarySchema n) : Formula 1 1 :=
+noncomputable def co_large_uniform_m {n} (φ : BinarySchema n) : Formula 1 1 :=
   co_close_params_m n (co_uniform_m φ (fun i => .bound i.castSucc) (.bound (Fin.last n)))
 
 theorem co_large_uniform_closed_l {n} (φ : BinarySchema n) : (co_large_uniform_m φ).FreeClosed :=
@@ -79,7 +79,7 @@ theorem co_large_uniform_decode_l (ext : Extensional M) (κ b : M.Domain)
   simpa only [e,t,ζ,η,Term.eval_bound,Fin.lastCases_castSucc,Fin.lastCases_last] using
     (co_uniform_sat_l ext φ e t ζ).mp q
 
-def co_ordinal_uniform_s {n} (φ : BinarySchema n) : Sentence :=
+noncomputable def co_ordinal_uniform_s {n} (φ : BinarySchema n) : Sentence :=
   ⟨.forallE (.imp (Formula.isOrdinal .newest) (co_large_uniform_m φ)),
     ⟨Formula.isOrdinal_freeClosed .newest rfl,co_large_uniform_closed_l φ⟩⟩
 

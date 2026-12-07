@@ -10,11 +10,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-def Qgeneric_d (j : M.Domain → N.Domain) (G : M.Domain → Prop) (x : N.Domain) : Prop :=
+noncomputable def Qgeneric_d (j : M.Domain → N.Domain) (G : M.Domain → Prop) (x : N.Domain) : Prop :=
   ∃ b, G b ∧ j b = x
 
 variable (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
     (O : Cond_order_d M Q T w)
@@ -39,26 +39,26 @@ theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hE.1
   have accepted {x} (hx : G x) : E.mem (j x) D := by
     refine (quotient (j x)).mpr ⟨x,(big.proper x hx).1,(big.proper x hx).2,rfl,fun a y _ hit ay => ?_⟩
-    obtain ⟨z,hz,zx,zy⟩ := big.directed x y hx ((read a y ay).mpr hit)
+    obtain_dep ⟨z,hz,zx,zy⟩ := big.directed x y hx ((read a y ay).mpr hit)
     exact ⟨z,⟨(big.proper z hz).1,(big.proper z hz).2,zx⟩,zy⟩
   have positive {x} (hx : E.mem x D) : x ≠ j d := by
-    obtain ⟨b,_,nz,rfl,_⟩ := (quotient x).mp hx
+    obtain_dep ⟨b,_,nz,rfl,_⟩ := (quotient x).mp hx
     exact fun eq => nz (inj eq)
   refine ⟨?_,?_,?_,?_,?_⟩
   · rintro x ⟨b,hb,rfl⟩
     exact ⟨accepted hb,positive (accepted hb)⟩
-  · obtain ⟨x,hx⟩ := big.inhabited
+  · obtain_dep ⟨x,hx⟩ := big.inhabited
     exact ⟨j x,x,hx,rfl⟩
   · rintro x y ⟨b,hb,rfl⟩ hy xy
-    obtain ⟨a,ha,_,rfl,_⟩ := (quotient y).mp hy
+    obtain_dep ⟨a,ha,_,rfl,_⟩ := (quotient y).mp hy
     exact ⟨a,big.upward b a hb ha ((entry b a V).mpr xy),rfl⟩
   · rintro x y ⟨a,ha,rfl⟩ ⟨b,hb,rfl⟩
-    obtain ⟨s,hs,sa,sb⟩ := big.directed a b ha hb
+    obtain_dep ⟨s,hs,sa,sb⟩ := big.directed a b ha hb
     exact ⟨j s,⟨s,hs,rfl⟩,(entry s a V).mp sa,(entry s b V).mp sb⟩
   · rintro y ⟨x,hx,rfl⟩ F dense
-    obtain ⟨σ,nσ,vσ⟩ := value_name_l F
-    obtain ⟨ν,relation,nν,_⟩ := zf_check_l M hZF hcQ V
-    obtain ⟨t,check,nt,_⟩ := zf_check_l M hZF hcQ x
+    obtain_dep ⟨σ,nσ,vσ⟩ := value_name_l F
+    obtain_dep ⟨ν,relation,nν,_⟩ := zf_check_l M hZF hcQ V
+    obtain_dep ⟨t,check,nt,_⟩ := zf_check_l M hZF hcQ x
     let ρ := stage_env_l M τ ν σ t
     let η := stage_env_l E D (j V) F (j x)
     let φ : Formula 1 4 := stage_dense_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
@@ -70,35 +70,35 @@ theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
       | bound i => exact Fin.cases (checks x t check) (Fin.cases vσ (Fin.cases (checks V ν relation) (fun _ => value))) i
     have hd : Stage_dense_d E D (j V) F (j x) := by
       intro y hy
-      obtain ⟨z,hz,zF⟩ := dense y ⟨hy.1, positive hy.1, hy.2⟩
+      obtain_dep ⟨z,hz,zF⟩ := dense y ⟨hy.1, positive hy.1, hy.2⟩
       exact ⟨z,hz.1,hz.2.2,zF⟩
-    obtain ⟨p,hp,force⟩ := (forcing_truth_l O hZF small φ closed ρ η values).mpr
+    obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF small φ closed ρ η values).mpr
       ((stage_dense_sat_l E hE.1 η _ _ _ _).mpr hd)
     -- 同时保持密度证书、检查名字的基条件以及忠实区间的顶。
-    obtain ⟨r,hr,ru⟩ := hitU
-    obtain ⟨s,hs,sp,sc⟩ := small.directed p c hp hc
-    obtain ⟨q,hq,qs,qr⟩ := small.directed s r hs hr
+    obtain_dep ⟨r,hr,ru⟩ := hitU
+    obtain_dep ⟨s,hs,sp,sc⟩ := small.directed p c hp hc
+    obtain_dep ⟨q,hq,qs,qr⟩ := small.directed s r hs hr
     have hq' := small.proper q hq
     have qc : Below_d M Q T w q c := ⟨hq'.1,hq'.2,
       O.trans q s c hq'.1 (small.proper s hs).1 hcQ qs sc⟩
     have qp : Below_d M Q T w q p := ⟨hq'.1,hq'.2,
       O.trans q s p hq'.1 (small.proper s hs).1 (small.proper p hp).1 qs sp⟩
     have qu := ((family u).mp interval.bound).2.1 r q (small.proper r hr).1 ⟨hq'.1,hq'.2,qr⟩ ru
-    obtain ⟨a,regular,qa,minimal⟩ := ropen_condition_l hZF O hq'.1 hq'.2
+    obtain_dep ⟨a,regular,qa,minimal⟩ := ropen_condition_l hZF O hq'.1 hq'.2
     have haK := (family a).mpr regular
     have ha := (interval.carrier a).mpr ⟨haK,(order a u).mpr ⟨haK,interval.bound,
       minimal u ((family u).mp interval.bound) qu⟩⟩
-    obtain ⟨b,hb,ab⟩ := hom.function.2.2 a ha
+    obtain_dep ⟨b,hb,ab⟩ := hom.function.2.2 a ha
     have gb := (read a b ab).mpr ⟨q,hq,qa⟩
-    obtain ⟨X,meet⟩ := target.meet x b (big.proper x hx).1 hb
-    obtain ⟨s,gs,sx,sb⟩ := big.directed x b hx gb
+    obtain_dep ⟨X,meet⟩ := target.meet x b (big.proper x hx).1 hb
+    obtain_dep ⟨s,gs,sx,sb⟩ := big.directed x b hx gb
     have gX := big.upward s X gs meet.1 ((meet.2 s (big.proper s gs).1).mpr ⟨sx,sb⟩)
     have named : ∀ t : Term 4, Name_d M Q (t.eval ρ) := fun t => qval_name_l (values t)
     have lower := (forces_regular_l O hZF φ ρ named).1 p q (small.proper p hp).1 qp force
     have bounds := BooleanZF.meet_bounds_d I target.order meet
     have lift := quotient_dense_l hZF O family order source empty interval target hom fn adj hcQ name relation nσ check
       qc ab minimal meet.1 bounds.2 bounds.1 (big.proper x hx).1 lower
-    obtain ⟨Z,gZ,q',a',b',x',t',qc',ha',qa',minimal',ab',hx',Zb',Zx',check',force'⟩ :=
+    obtain_dep ⟨Z,gZ,q',a',b',x',t',qc',ha',qa',minimal',ab',hx',Zb',Zx',check',force'⟩ :=
       generic_pick_l hZF big (qhit_defined_l hZF Q T w c A J L V σ) gX lift
     have gb' := big.upward Z b' gZ (hom.function.output_mem_of_pairMember ab') Zb'
     have hq' := (ropen_condition_hit_l hZF O qc'.1 qc'.2.1 qa' minimal' small).mp ((read a' b' ab').mp gb')

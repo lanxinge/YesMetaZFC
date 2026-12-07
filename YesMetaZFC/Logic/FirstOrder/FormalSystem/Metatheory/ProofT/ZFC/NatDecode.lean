@@ -8,10 +8,10 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 
 /-- 不含经典选择的具体正向解码函数。 -/
-def intrinsic_zfc_nat_decode : Nat → Option IntrinsicClosedProofCertificate :=
+noncomputable def intrinsic_zfc_nat_decode : Nat → Option IntrinsicClosedProofCertificate :=
   NatDecode.decode intrinsic_zfc_axiom_decode
 
-def intrinsic_zfc_nat_check : Nat → SetSentence → Bool :=
+noncomputable def intrinsic_zfc_nat_check : Nat → SetSentence → Bool :=
   NatDecode.check intrinsic_zfc_axiom_decode
 
 theorem intrinsic_zfc_nat_decode_sound {code : Nat} {certificate : IntrinsicClosedProofCertificate}

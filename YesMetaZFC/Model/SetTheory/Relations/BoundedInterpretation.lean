@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原公式的量词限制在载体上，成员原子只查询给定关系图。 -/
-def rr_rel0_m : {n d : Nat} → Formula 1 n → Term d → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def rr_rel0_m : {n d : Nat} → Formula 1 n → Term d → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _, _ => .falsum
   | _, _, .truth, _, _, _ => .truth
   | _, _, .mem s t, _, R, v => rd_entry0_m (s.bind v) (t.bind v) R

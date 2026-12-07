@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原档案支撑是同一操作的载荷时，历史中的共同层就是档案的实际共同层。 -/
 theorem Ic_history_d.archive_agree_l
@@ -24,7 +24,7 @@ theorem Ic_history_d.archive_agree_l
     (common : Ic_common_d I X R N S L l V W D t) :
     ∃ φ, Ic_agree_d I X R A π N S B σ L l φ V W D t := by
   have support := (levels k L).mpr ⟨p,κ,F,move,payload⟩
-  obtain ⟨l₀,φ,V₀,W₀,D₀,t₀,c₀,d₀,R₀,S₀,qc₀,qd₀,mx₀,mn₀,agree⟩ :=
+  obtain_dep ⟨l₀,φ,V₀,W₀,D₀,t₀,c₀,d₀,R₀,S₀,qc₀,qd₀,mx₀,mn₀,agree⟩ :=
     (hist.past k n X A π z Z α N B σ u U β old top lt).active_l (lf.2 k) support
   have ec := qf.2 k c₀ c qc₀ qc
   have ed := qf.2 n d₀ d qd₀ qd
@@ -32,13 +32,13 @@ theorem Ic_history_d.archive_agree_l
   have eR := (smdl_unique_l I mx₀ mx).2
   have eS := (smdl_unique_l I mn₀ mn).2
   subst R₀ S₀
-  obtain ⟨c',qc',_,row⟩ := hist.row_l hZF old
+  obtain_dep ⟨c',qc',_,row⟩ := hist.row_l hZF old
   have ec := qf.2 k c' c qc' qc
   subst c'
-  obtain ⟨R',_,_,_,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
+  obtain_dep ⟨R',_,_,_,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
   have eR := (smdl_unique_l I mx' mx).2
   subst R'
-  obtain ⟨el,eV,eW,eD,et⟩ := agree.common_unique_l hZF common hω mx ma map ext
+  obtain_dep ⟨el,eV,eW,eD,et⟩ := agree.common_unique_l hZF common hω mx ma map ext
   rw [el,eV,eW,eD,et] at agree
   exact ⟨φ,agree⟩
 
@@ -53,8 +53,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ic_copy_past_l
     {ω c₀ Xᵣ Rᵣ n m T Q G E χ k c X Rx b N R q Γ ks zs
@@ -86,7 +86,7 @@ theorem ic_copy_past_l
     Ic_round_d hZF ω (fun i => [n,m,T,Q,G,E,N,R,χ].get i)
       (fun i => [m,θ,T₁,Q₁,G₁,E₁,P,Rp,l].get i) := by
   intro H ST QT GT ⟨hn,Λ,lf,levels,hist,B,σ,u,U,β,top,bound⟩
-  obtain ⟨m₀,sm,hmω⟩ := tree.omega.1.2 n hn
+  obtain_dep ⟨m₀,sm,hmω⟩ := tree.omega.1.2 n hn
   have em := sm.eq hZF.1 hm
   subst m₀
   have hk := (tree.diagram.model_domain k).mpr ⟨c,parent⟩
@@ -95,38 +95,38 @@ theorem ic_copy_past_l
     · exact lt
     · have eq := hZF.1.eq_of_same_members k n eq
       subst k
-      obtain ⟨r,hr,sr⟩ := (tree.move_domain n).mp ⟨p₀,oldMove⟩
+      obtain_dep ⟨r,hr,sr⟩ := (tree.move_domain n).mp ⟨p₀,oldMove⟩
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) m (sr.eq hZF.1 hm ▸ hr)).elim
-  obtain ⟨c',X',A,π,z,Z,α,old,qc,_,row⟩ := hist.at_l hZF hk
+  obtain_dep ⟨c',X',A,π,z,Z,α,old,qc,_,row⟩ := hist.at_l hZF hk
   have ec := tree.diagram.model_function.2 k c' c qc parent
   subst c'
-  obtain ⟨Rx',_,_,_,_,_,mx',_,_,_,_,_,_,_,left⟩ := row
-  obtain ⟨eX,eR⟩ := smdl_unique_l I mx' mx
+  obtain_dep ⟨Rx',_,_,_,_,_,mx',_,_,_,_,_,_,_,left⟩ := row
+  obtain_dep ⟨eX,eR⟩ := smdl_unique_l I mx' mx
   subst X' Rx'
-  obtain ⟨_,_,_,own⟩ := hist.row_l hZF top
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,right⟩ := own
+  obtain_dep ⟨_,_,_,own⟩ := hist.row_l hZF top
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,right⟩ := own
   have ext : Rf_ext_d I N R := fun x hx y hy same => congrArg Subtype.val
     (hN.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => same z.val z.property))
   obtain ⟨η,agree⟩ := hist.archive_agree_l hZF tree.omega tree.diagram.model_function lf levels
     old top lt parent current mx mn ext oldMove oldPayload past
-  obtain ⟨D,hA,hB,rA,rB,_,hU⟩ := agree.work
+  obtain_dep ⟨D,hA,hB,rA,rB,_,hU⟩ := agree.work
   have square x x' y (xx : Rd_entry_d x x' σ) (xy : Rd_entry_d x y ks) : Rd_entry_d y x' π := by
     have yx := (inverse x y).mp xy
-    obtain ⟨y',_,yy⟩ := left.1.1.2.2 y ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember yx)).1
+    obtain_dep ⟨y',_,yy⟩ := left.1.1.2.2 y ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember yx)).1
     exact right.1.1.1.2 x y' x' (agree.points y y' x yy yx) xx ▸ yy
   have carrier := data.2.2.1
   have image y : Rd_entry_d y V₀ Rx ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y ks := by
     constructor
     · intro hy
       have hd := (past.carrier y).mpr ⟨(mx.2.2.2 y V₀ hy).1,hy⟩
-      obtain ⟨x,hx,yx⟩ := past.injection.1.2.2 y hd
+      obtain_dep ⟨x,hx,yx⟩ := past.injection.1.2.2 y hd
       exact ⟨x,(carrier x).mpr ⟨hx,(past.image x).mpr ⟨y,hd,yx⟩⟩,(inverse x y).mpr yx⟩
     · rintro ⟨x,_,xy⟩
       exact ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember ((inverse x y).mp xy))).2
-  obtain ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,_,hist₁,rows,codes,maps,last,bnd,_⟩ :=
+  obtain_dep ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,_,hist₁,rows,codes,maps,last,bnd,_⟩ :=
     hist.copy_original_cert_l hZFC mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data
       numbers source rank height loc quality hU hA rA rB agree.limit square image small common
       tree hn hm next extension parent current target edge move payload lf levels old top bound above
-  exact ⟨H₁,ST₁,QT₁,GT₁,⟨hmω,Λ₁,lf₁,levels₁,hist₁,C,τ,v,Y,γ,last,bnd⟩,rows,codes,maps⟩
+  exact_pack ⟨H₁,ST₁,QT₁,GT₁,⟨hmω,Λ₁,lf₁,levels₁,hist₁,C,τ,v,Y,γ,last,bnd⟩,rows,codes,maps⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

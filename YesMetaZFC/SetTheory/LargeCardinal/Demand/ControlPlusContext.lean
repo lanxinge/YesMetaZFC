@@ -13,8 +13,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_game_d.control_context_l
     {p : Tg_params_d M.Domain} {A F L G J B W O Z g σ : M.Domain}
@@ -27,10 +27,10 @@ theorem Td_game_d.control_context_l
         [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
       Rt_tuple_d v r ∧ ∃ nc : Nonempty {x // M.mem x C}, ∃ ρ : Env (rt_model_l C nc) 19,
         (∀ i, (ρ.bound i).val = v i) ∧ Formula.satisfies ρ td_control0_m ∧ Td_kernel_d (rt_model_l C nc) := by
-  obtain ⟨H,r,tuple,_,valid⟩ := game.control_record_l hZFC woodin root win
+  obtain_dep ⟨H,r,tuple,_,valid⟩ := game.control_record_l hZFC woodin root win
   let φ : Formula 1 1 := rt_record_m td_control0_m .newest
   have hc : φ.FreeClosed := rt_record_closed_l _ _ td_control0_closed_l rfl
-  obtain ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hr,reflect⟩ :=
+  obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hr,reflect⟩ :=
     td_context_l hZFC game.setup.omega r [⟨1,φ,hc⟩]
   have reflected := (reflect ⟨1,φ,hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
@@ -43,9 +43,9 @@ theorem Td_game_d.control_context_l
       (η := ⟨Fin.cases C (fun _ => r),fun _ => C⟩)
       (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω,finite.omega_mem⟩⟩
-  obtain ⟨_,v,code,truth⟩ := (rt_record_in_read_l hZF.1 td_control0_m td_control0_closed_l finite.transitive nc).mp record
+  obtain_dep ⟨_,v,code,truth⟩ := (rt_record_in_read_l hZF.1 td_control0_m td_control0_closed_l finite.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple
-  exact ⟨H,r,θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,record,tuple,
+  exact_pack ⟨H,r,θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,record,tuple,
     nc,⟨v,fun _ => v 0⟩,congrFun eq,truth,
     context.kernel_mem_l source.source.transitive ⟨c,model⟩ finite.transitive nc⟩
 
@@ -65,7 +65,7 @@ variable (hZF : M.Models ZF) in
 set_predicate Td_issued_control_fields_d / td_issued_control_fields_m (p:12 ) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
   ⟪Td_reset_control_fields_d(p) ∧ Td_issue_control_fields_d(p)⟫
 
-def td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
+noncomputable def td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_issued_control_fields_m p.values_l
 
 @[simp] theorem td_issued_control_closed_l {d} (p : Tg_params_d (Term d))
@@ -93,15 +93,15 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def td_issued_control0_m : Formula 1 19 :=
+noncomputable def td_issued_control0_m : Formula 1 19 :=
   td_issued_control_m (tg_control_params_d (fun i => (.bound i : Term 19)))
 
 theorem td_issued_control0_closed_l : td_issued_control0_m.FreeClosed := by
   apply td_issued_control_closed_l
   simp only [Tg_params_d.closed_l]
-  exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  exact_pack ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
-def td_control_plus_m : Formula 1 19 := .conj td_control0_m td_issued_control0_m
+noncomputable def td_control_plus_m : Formula 1 19 := .conj td_control0_m td_issued_control0_m
 
 theorem td_control_plus_closed_l : td_control_plus_m.FreeClosed :=
   ⟨td_control0_closed_l, td_issued_control0_closed_l⟩
@@ -122,20 +122,8 @@ theorem Td_game_d.issued_control_l
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
   let q : Tg_params_d (Term 19) := tg_control_params_d (fun i => (.bound i : Term 19))
   have hqp : q.map_l (fun t => t.eval ρ) = p := by
-    cases p with
-    | mk ω e a b c δ Ap Sp ν Ep Pp Qp =>
-      simp [q,ρ,v,Tg_params_d.map_l,tg_control_params_d]
-      change
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (3 : Fin 19) = b) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (4 : Fin 19) = c) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (5 : Fin 19) = δ) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (6 : Fin 19) = Ap) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (7 : Fin 19) = Sp) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (8 : Fin 19) = ν) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (9 : Fin 19) = Ep) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (10 : Fin 19) = Pp) ∧
-        ([ω,e,a,b,c,δ,Ap,Sp,ν,Ep,Pp,Qp,A,F,L,G,J,σ,tail].get (11 : Fin 19) = Qp)
-      exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+    cases p
+    rfl
   have setup : Td_setup_d hZFC (q.map_l (fun t => t.eval ρ)) A := by
     rw [hqp]
     exact game.setup
@@ -165,7 +153,7 @@ theorem Td_game_d.control_plus_context_l
           Formula.satisfies ρ td_control0_m ∧
           Formula.satisfies ρ td_issued_control0_m ∧
           Td_kernel_d (rt_model_l C nc) := by
-  obtain ⟨H,r,tuple,control,_⟩ := game.control_record_l hZFC woodin root win
+  obtain_dep ⟨H,r,tuple,control,_⟩ := game.control_record_l hZFC woodin root win
   let v : Fin 19 → M.Domain := fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
@@ -180,7 +168,7 @@ theorem Td_game_d.control_plus_context_l
       ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) recordφ := by
     exact (rt_record_sat_l (ZFC.models_zf_l hZFC).1 _ _ _ td_control_plus_closed_l).mpr
       ⟨v,tuple,both⟩
-  obtain ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hA,reflect⟩ :=
+  obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hA,reflect⟩ :=
     td_context_l hZFC game.setup.omega r [⟨1,recordφ,recordφ_closed⟩]
   have reflected := (reflect ⟨1,recordφ,recordφ_closed⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r)
@@ -195,12 +183,12 @@ theorem Td_game_d.control_plus_context_l
       (η := ⟨Fin.cases C (fun _ => r),fun _ => C⟩)
       (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω,finite.omega_mem⟩⟩
-  obtain ⟨_,vC,code,truth⟩ :=
+  obtain_dep ⟨_,vC,code,truth⟩ :=
     (rt_record_in_read_l (ZFC.models_zf_l hZFC).1 td_control_plus_m td_control_plus_closed_l
       finite.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple
   have split := (Formula.satisfies_conj_iff _ td_control0_m td_issued_control0_m).mp truth
-  exact ⟨H,r,θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,record,tuple,
+  exact_pack ⟨H,r,θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,record,tuple,
     nc,⟨vC,fun _ => vC 0⟩,congrFun eq,split.1,split.2,
     context.kernel_mem_l source.source.transitive ⟨c,model⟩ finite.transitive nc⟩
 

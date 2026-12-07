@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 set_predicate Co_ns_trace0_d / co_ns_trace0_m (J Y NS) in M :=
   ⟪(∀ x ∈ J, x ∈ Y ∧ x ∈ NS) ∧ ∀ x ∈ Y, x ∈ NS → x ∈ J⟫
@@ -47,7 +47,7 @@ theorem co_hchi_ns_collapse_l {ω χ X K c R d S f P Ω NS Y J a n y j : M.Domai
     Ns_ideal_d (M := rt_model_l X ⟨⟨a,map.1.1.input_mem_of_pairMember ha⟩⟩)
       ⟨a,map.1.1.input_mem_of_pairMember ha⟩ ⟨n,map.1.1.input_mem_of_pairMember hn⟩ ∧
     (∀ B, M.mem B j ↔ M.mem B y ∧ M.mem B n) := by
-  obtain ⟨oK,nK,actual,_⟩ := co_hchi_ns_l Z lim layer Ωχ power pK ns
+  obtain_dep ⟨oK,nK,actual,_⟩ := co_hchi_ns_l Z lim layer Ωχ power pK ns
     (map.1.1.output_mem_of_pairMember hy) (map.1.1.output_mem_of_pairMember hj) trace
   let ρ : Env M 3 := ⟨fun k => [j,y,n].get k,fun _ => j⟩
   let η : Env M 3 := ⟨fun k => [J,Y,NS].get k,fun _ => J⟩

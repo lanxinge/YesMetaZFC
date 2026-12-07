@@ -15,8 +15,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_matrix_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a b B E H G t : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
@@ -27,19 +27,19 @@ theorem ep_matrix_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a b
     (assignments : M.IsFunctionSpace I E b B) (fh : Fn0_d D E H) (fg : Fn0_d b X G) (ft : Fn0_d b N t)
     (matrix : ∀ v s i f x, Rd_entry_d v s H → Rd_entry_d i f G → (Rd_entry_d i x s ↔ Rd_entry_d v x f))
     (values : ∀ i f x, Rd_entry_d i f G → Rd_entry_d i x t → Ep_value_d q e a f x) : Ep_value_d q e a H t := by
-  obtain ⟨E₀, hE₀, rep⟩ := ep_repr_exists_l hZF family system limit haJ ha space hH
+  obtain_dep ⟨E₀, hE₀, rep⟩ := ep_repr_exists_l hZF family system limit haJ ha space hH
     (fh.mono_target_l (source.transitive E hE))
-  obtain ⟨s, _, hEs⟩ := he.1.1.2.2 E₀ hE₀
+  obtain_dep ⟨s, _, hEs⟩ := he.1.1.2.2 E₀ hE₀
   have value : Ep_value_d q e a H s := ⟨E₀, rep, hEs⟩
-  obtain ⟨c₀, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent system limit model he haJ ha space
+  obtain_dep ⟨c₀, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent system limit model he haJ ha space
   have natural := hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem
-  obtain ⟨kb, _, fb, bc, bv⟩ := constants b b (natural b hb)
-  obtain ⟨B', hB', hBB⟩ := hj.1.1.2.2 B hB
-  obtain ⟨kB, _, fB, Bc, Bv⟩ := constants B B' hBB
-  obtain ⟨_, n', hn, ha', _⟩ := rep.source_l hZF family system limit
+  obtain_dep ⟨kb, _, fb, bc, bv⟩ := constants b b (natural b hb)
+  obtain_dep ⟨B', hB', hBB⟩ := hj.1.1.2.2 B hB
+  obtain_dep ⟨kB, _, fB, Bc, Bv⟩ := constants B B' hBB
+  obtain_dep ⟨_, n', hn, ha', _⟩ := rep.source_l hZF family system limit
   have en := ha'.domain_eq_l hZF.1 ha
   subst n'
-  obtain ⟨U, haU⟩ := family.total n a hn ha
+  obtain_dep ⟨U, haU⟩ := family.total n a hn ha
   have fs : Fn0_d b B' s := by
     have los := ep_delta_value_l hZFC source family coherent system limit model hN target he haJ ha space haU (k := 3)
       (fn0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (fn0_delta_l ..)
@@ -55,9 +55,9 @@ theorem ep_matrix_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a b
     rw [eb, eB]
     exact fn0_of_function_l (ZF.modelsKP hZF) ((assignments _).mp (fh.bound_l (entries 0)).2)
   have eq := (fs.mono_target_l (hN B' hB')).ext_l hZF.1 ft (fun i hi => by
-    obtain ⟨f, _, hif⟩ := fg.2.1 i hi
-    obtain ⟨x, _, hix⟩ := ft.2.1 i hi
-    obtain ⟨ki, _, fi, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) b hb i hi))
+    obtain_dep ⟨f, _, hif⟩ := fg.2.1 i hi
+    obtain_dep ⟨x, _, hix⟩ := ft.2.1 i hi
+    obtain_dep ⟨ki, _, fi, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) b hb i hi))
     have los := ep_delta_value_l hZFC source family coherent system limit model hN target he haJ ha space haU (k := 3)
       (rd_entry0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
       (Fin.cases H (Fin.cases f (fun _ => ki)))
@@ -84,8 +84,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_set_value_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀
     a₀ A₀ R₀ a₁ A₁ R₁ n D a U b l P r g t : M.Domain}
@@ -101,16 +101,16 @@ theorem ep_set_value_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j 
     (value : Ep_value_d q e a g t) : ∃ E E', M.IsFunctionSpace I E b A₀ ∧ M.IsFunctionSpace I E' b A₁ ∧
       (Ssat_d I A₁ R₁ E' P l r t ↔ ∃ B, M.mem B X ∧ M.mem B U ∧ M.MemberSubset B D ∧
         ∀ s, M.mem s B → ∀ f, Rd_entry_d s f g → Ssat_d I A₀ R₀ E P l r f) := by
-  obtain ⟨E, E', C₀, H, C₁, H', hE, hE', _, hCC, hHH, old, new⟩ :=
+  obtain_dep ⟨E, E', C₀, H, C₁, H', hE, hE', _, hCC, hHH, old, new⟩ :=
     ep_set_tables_l hZF source target hm hn hj hA
       (ep_set_membership_l hZF source target hm hn hj h₀ h₁ hA) program hb bound
   have natural := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   have hrω := source.omega.transitive (ZF.modelsKP hZF) l program.1 r hr
-  obtain ⟨cr, _, fr, rc, rv⟩ := ep_value_constant_l hZF source family system limit constants comp
+  obtain_dep ⟨cr, _, fr, rc, rv⟩ := ep_value_constant_l hZF source family system limit constants comp
     hnω haJ ha space (source.transitive ω source.omega_mem r hrω) (natural r hrω)
-  obtain ⟨cH, _, fH, Hc, Hv⟩ := ep_value_constant_l hZF source family system limit constants comp
+  obtain_dep ⟨cH, _, fH, Hc, Hv⟩ := ep_value_constant_l hZF source family system limit constants comp
     hnω haJ ha space (hj.1.1.input_mem_of_pairMember hHH) hHH
-  obtain ⟨cC, _, fC, Cc, Cv⟩ := ep_value_constant_l hZF source family system limit constants comp
+  obtain_dep ⟨cC, _, fC, Cc, Cv⟩ := ep_value_constant_l hZF source family system limit constants comp
     hnω haJ ha space (hj.1.1.input_mem_of_pairMember hCC) hCC
   have los := ep_delta_value_l hZFC source family coherent system limit model target.transitive hn he haJ ha space haU (k := 4)
     (fv_at_m (.bound 3) (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (fv_at_delta_l ..)
@@ -146,8 +146,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀
     a₀ A₀ R₀ a₁ A₁ R₁ K₀ n D a U o G p₀ C₀ T₀ k : M.Domain}
@@ -171,53 +171,53 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
   have sub := target.transitive A₁ (hj.1.1.output_mem_of_pairMember hA)
   have ultra := (family.at_l hZF.1 haU ha space).transfer_l
     (fun B hB => ⟨cover n D B hnω space hB, inside B⟩)
-  obtain ⟨P, U₀, hp, hu, us, cmp⟩ := rs_restrict_model_l hZF small.omega small.transitive h₀ small.theory
+  obtain_dep ⟨P, U₀, hp, hu, us, cmp⟩ := rs_restrict_model_l hZF small.omega small.transitive h₀ small.theory
     (small.space_mem_l hZF hnω space) ultra hG component
-  obtain ⟨Codes, codes⟩ := scode_exists_l I hZF source.omega
+  obtain_dep ⟨Codes, codes⟩ := scode_exists_l I hZF source.omega
   obtain ⟨Eω, hEω⟩ := ZF.exists_functionSpace hZF I ω A₀
   obtain ⟨Qω, hQω⟩ := ZF.exists_functionSpace hZF I ω C₀
   obtain ⟨Tω, hTω⟩ := ZF.exists_functionSpace hZF I ω A₁
   refine ⟨hk, Codes, codes, fun z u v hz fu fv assign => ?_⟩
-  obtain ⟨l, F₀, r, code⟩ := (codes z).mp hz
-  obtain ⟨b, hb, bound⟩ := sbound_exists_l I hZF source.omega code.2.1
+  obtain_dep ⟨l, F₀, r, code⟩ := (codes z).mp hz
+  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF source.omega code.2.1
   have bω := source.omega.transitive (ZF.modelsKP hZF) b hb
-  obtain ⟨g, fg, eval⟩ := rp_representatives_l I hZFC component.map fu
+  obtain_dep ⟨g, fg, eval⟩ := rp_representatives_l I hZFC component.map fu
   have fg₀ : M.IsSetFunctionFromTo I g ω A₀ := ⟨fg.1, fg.2.1, fun m hm =>
     (fg.2.2 m hm).imp fun f hf => ⟨((hG f).mp hf.1).1, hf.2⟩⟩
   have sf f (hf : M.mem f G) := (rf_fun_mem_l I hZF.1 small.transitive h₀ hD₀).mpr
     (small.function_l hZF ((hG f).mp hf).1 ((hG f).mp hf).2)
   have evaluation : Rs_eval_d I ω D A₀ R₀ p₀ g u := by
     intro m hm
-    obtain ⟨f, hf, hmf⟩ := fg.2.2 m hm
-    obtain ⟨B, _, hfB⟩ := component.map.projection.2.2 f hf
-    exact ⟨f, B, hmf, sf f hf, hfB, eval m hm f B hmf hfB⟩
+    obtain_dep ⟨f, hf, hmf⟩ := fg.2.2 m hm
+    obtain_dep ⟨B, _, hfB⟩ := component.map.projection.2.2 f hf
+    exact_pack ⟨f, B, hmf, sf f hf, hfB, eval m hm f B hmf hfB⟩
   -- 只转置程序实际读取的有限代表；量词的全部赋值仍由原真值表解释。
   obtain ⟨g₀, gr⟩ := ZF.exists_restriction hZF I g b
   obtain ⟨v₀, vr⟩ := ZF.exists_restriction hZF I v b
   have fg₁ := fn0_of_function_l (ZF.modelsKP hZF) (gr.isSetFunctionFromTo fg₀ bω)
   have fv₁ := fn0_of_function_l (ZF.modelsKP hZF) (vr.isSetFunctionFromTo fv bω)
-  obtain ⟨B, E₀, H, hB, hE₀, hH, hE, fH, matrix⟩ := small.matrix_l hZF hb (small.space_mem_l hZF hnω space)
+  obtain_dep ⟨B, E₀, H, hB, hE₀, hH, hE, fH, matrix⟩ := small.matrix_l hZF hb (small.space_mem_l hZF hnω space)
     fg₁ (fun m f hmf => ((hG f).mp (fg.output_mem_of_pairMember ((gr.2 m f).mp hmf).2)).2)
   have mv := ep_matrix_value_l hZFC source family coherent system limit model target.transitive hn he haJ ha space
     hb (inside B hB) (inside E₀ hE₀) (inside H hH) hE fH (fg₁.mono_target_l inside) (fv₁.mono_target_l sub) matrix (by
       intro m f x hmf hmx
       have hmf' := ((gr.2 m f).mp hmf).2
-      obtain ⟨B, hBC, hfB⟩ := component.map.projection.2.2 f (fg.output_mem_of_pairMember hmf')
-      obtain ⟨y, _, hBy⟩ := hk.1.2.2 B hBC
+      obtain_dep ⟨B, hBC, hfB⟩ := component.map.projection.2.2 f (fg.output_mem_of_pairMember hmf')
+      obtain_dep ⟨y, _, hBy⟩ := hk.1.2.2 B hBC
       have eq := fv.1.2 m y x (assign m (bω m (fg₁.bound_l hmf).1) B y
         (eval m (bω m (fg₁.bound_l hmf).1) f B hmf' hfB) hBy) ((vr.2 m x).mp hmx).2
       exact eq ▸ values f B y hfB hBy)
-  obtain ⟨E, E', hs, ht, truth⟩ := ep_set_value_l hZFC source target family coherent system limit model hm hn he hj
+  obtain_dep ⟨E, E', hs, ht, truth⟩ := ep_set_value_l hZFC source target family coherent system limit model hm hn he hj
     constants comp h₀ h₁ hA hnω haJ ha space haU code.2.1 hb bound code.2.2 mv
   have point s t (hsD : M.mem s D) (hst : Rd_entry_d s t H) :
       Pe_sat_d I b D A₀ R₀ Eω F₀ l r g s ↔ Ssat_d I A₀ R₀ E F₀ l r t := by
-    obtain ⟨w, hw, pw⟩ := pe_value_exists_l I hZF ext hEω ((hEω g).mpr fg₀) bω (small.transitive D hD₀ s hsD)
+    obtain_dep ⟨w, hw, pw⟩ := pe_value_exists_l I hZF ext hEω ((hEω g).mpr fg₀) bω (small.transitive D hD₀ s hsD)
       ((h₀.2 s D).mpr ⟨small.transitive D hD₀ s hsD, hD₀, hsD⟩)
       (fun m f hm => evaluation.repr_l I fg.1 m f (bω m hm))
     have ft := (fn0_of_function_l (ZF.modelsKP hZF) ((hE t).mp (fH.bound_l hst).2)).mono_target_l (small.transitive B hB)
     have same : Senv_agree_d I b w t := by
       intro m x hm
-      obtain ⟨f, _, hmf⟩ := fg₁.2.1 m hm
+      obtain_dep ⟨f, _, hmf⟩ := fg₁.2.1 m hm
       exact (pw.value_l I ext fg.1 ((hEω w).mp hw).1 hm ((gr.2 m f).mp hmf).2).trans
         ((rf_val_mem_l I hZF.1 small.transitive h₀ (fg₁.bound_l hmf).2).trans (matrix s t m f x hst hmf).symm)
     exact (pe_sat_value_l I hZF ext code.2.1 bound code.2.2 hEω ((hEω g).mpr fg₀) hw pw).trans
@@ -233,7 +233,7 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
         fun s hs t hst => (point s t (((hp B).mp hBP).2 s hs) hst).mp (all s hs)⟩
     · rintro ⟨B, hBX, hBU, hBD, all⟩
       refine ⟨B, (us B).mpr ⟨(hp B).mpr ⟨cover n D B hnω space hBD hBX, hBD⟩, hBU⟩, fun s hs => ?_⟩
-      obtain ⟨t, _, hst⟩ := fH.2.1 s (hBD s hs)
+      obtain_dep ⟨t, _, hst⟩ := fH.2.1 s (hBD s hs)
       exact (point s t (hBD s hs) hst).mpr (all s hs t hst)
   have old := rs_los_l hZF small.omega small.transitive h₀ small.theory (small.uniform_l hZF hnω space)
     (small.space_mem_l hZF hnω space) hp hu hG cmp hEω hQω code.2.1 hb bound code.2.2 g u
@@ -255,8 +255,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀
     a₀ A₀ R₀ a₁ A₁ R₁ K₀ J₀ O₀ Z₀ D₀ p₀ T₀ V₀ q₀ c₁ C₀ W₀ : M.Domain}
@@ -279,77 +279,77 @@ theorem ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
   have family₀ := family.transfer_l agree
   have coherent₀ := coherent.transfer_l hZF agree
   have elementary := system₀.toEp_graph_d.elementary_l hZF small family₀ coherent₀
-  obtain ⟨r, hr, _, reps⟩ := ep_inclusion_l hZF h₀ hm inside family₀ family system₀ limit₀ system limit
-  obtain ⟨g, fg, gs⟩ := ZF.exists_compositionFunction hZF I hr.1 he.1.1
+  obtain_dep ⟨r, hr, _, reps⟩ := ep_inclusion_l hZF h₀ hm inside family₀ family system₀ limit₀ system limit
+  obtain_dep ⟨g, fg, gs⟩ := ZF.exists_compositionFunction hZF I hr.1 he.1.1
   have inj x y z (hx : Rd_entry_d x z g) (hy : Rd_entry_d y z g) : x = y := by
-    obtain ⟨_, E, hxE, hEz⟩ := (gs x z).mp hx
-    obtain ⟨_, H, hyH, hHz⟩ := (gs y z).mp hy
+    obtain_dep ⟨_, E, hxE, hEz⟩ := (gs x z).mp hx
+    obtain_dep ⟨_, H, hyH, hHz⟩ := (gs y z).mp hy
     exact hr.2 x y H (he.1.2 E H z hEz hHz ▸ hxE) hyH
   have values a f E x (old : Ep_repr_d q₀ a f E) (hEx : Rd_entry_d E x g) : Ep_value_d q e a f x := by
-    obtain ⟨_, H, hEH, hHx⟩ := (gs E x).mp hEx
+    obtain_dep ⟨_, H, hEH, hHx⟩ := (gs E x).mp hEx
     exact ⟨H, (reps a f E H old).mp hEH, hHx⟩
   have into E x (hEx : Rd_entry_d E x g) : M.mem x A₁ := by
-    obtain ⟨n, a, D, f, hnω, _, ha, space, _, ff, old⟩ :=
+    obtain_dep ⟨n, a, D, f, hnω, _, ha, space, _, ff, old⟩ :=
       ep_repr_surjective_l hZF family₀ system₀ limit₀ (fg.input_mem_of_pairMember hEx)
-    obtain ⟨H, rep, hHx⟩ := values a f E x old hEx
-    obtain ⟨k, _, fk, kc, B, br, hBA⟩ := ep_value_constant_l hZF source family system limit constants comp
+    obtain_dep ⟨H, rep, hHx⟩ := values a f E x old hEx
+    obtain_dep ⟨k, _, fk, kc, B, br, hBA⟩ := ep_value_constant_l hZF source family system limit constants comp
       hnω (rep.index_l hZF system limit) ha space hA₀ hA
     have member := ep_repr_bound_mem_l hZF source family system limit fk kc br hA₀ hnω ha space ff rep
     exact ((hn.2 x A₁).mp ((he.relation_l I hZF source.omega model hn.1 hHx hBA).mp member)).2.2
   have fg₁ := (fn0_of_function_l (ZF.modelsKP hZF) fg).retarget_l into
   have hg : M.IsSetInjectionFromTo I g C₀ A₁ := ⟨fn0_function_l (ZF.modelsKP hZF) fg₁, inj⟩
-  obtain ⟨f, ff, fs⟩ := ZF.exists_compositionFunction hZF I
+  obtain_dep ⟨f, ff, fs⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) limit₀.projection) hg.1
-  obtain ⟨_, hz⟩ := system₀.codes
+  obtain_dep ⟨_, hz⟩ := system₀.codes
   have models := system₀.components
   have component a o (hao : Rd_entry_d a o Z₀) : ∃ H Q k,
       Smdl_d I o H Q ∧ Smap_d I ω o a₁ H A₁ k ∧
         ∀ B x, Rd_entry_d B x k ↔ M.mem B H ∧ ∃ u, KPair_d M u a B ∧ Rd_entry_d u x f := by
-    obtain ⟨n, D, U, G, p', H, Q, hnω, ha, space, haU, hG, cmp⟩ := models a o hao
-    obtain ⟨t, ht, ts⟩ := ep_stage_embedding_l hZF small.omega system₀.toEg_graph_d system₀.diagram limit₀ elementary model₀ hao cmp.code
-    obtain ⟨k, fk, ks⟩ := ZF.exists_compositionFunction hZF I ht.1.1 hg.1
+    obtain_dep ⟨n, D, U, G, p', H, Q, hnω, ha, space, haU, hG, cmp⟩ := models a o hao
+    obtain_dep ⟨t, ht, ts⟩ := ep_stage_embedding_l hZF small.omega system₀.toEg_graph_d system₀.diagram limit₀ elementary model₀ hao cmp.code
+    obtain_dep ⟨k, fk, ks⟩ := ZF.exists_compositionFunction hZF I ht.1.1 hg.1
     have hk : M.IsSetInjectionFromTo I k H A₁ := ⟨fk, fun B D x hBx hDx => by
-      obtain ⟨_, E, hBE, hEx⟩ := (ks B x).mp hBx
-      obtain ⟨_, E', hDE, hE'x⟩ := (ks D x).mp hDx
+      obtain_dep ⟨_, E, hBE, hEx⟩ := (ks B x).mp hBx
+      obtain_dep ⟨_, E', hDE, hE'x⟩ := (ks D x).mp hDx
       exact ht.1.2 B D E' (inj E E' x hEx hE'x ▸ hBE) hDE⟩
     have val f₀ B x (hfB : Rd_entry_d f₀ B p') (hBx : Rd_entry_d B x k) : Ep_value_d q e a f₀ x := by
-      obtain ⟨_, E, hBE, hEx⟩ := (ks B x).mp hBx
-      obtain ⟨_, u, hu, huE⟩ := (ts B E).mp hBE
+      obtain_dep ⟨_, E, hBE, hEx⟩ := (ks B x).mp hBx
+      obtain_dep ⟨_, u, hu, huE⟩ := (ts B E).mp hBE
       exact values a f₀ E x ⟨u, B, hu, cmp.map.representative_l I (family₀.at_l hZF.1 haU ha space).base hfB, huE⟩ hEx
     have hk' := ep_set_component_l hZFC source target small family coherent system limit model hm hn he hj constants comp
       h₀ h₁ hA cover hnω ((system.indices a).mpr ((system₀.indices a).mp (hz.bound_l hao).1)) ha space haU hG cmp hk val
-    refine ⟨H, Q, k, cmp.code, hk', fun B x => ⟨?_, ?_⟩⟩
+    refine_pack ⟨H, Q, k, cmp.code, hk', fun B x => ⟨?_, ?_⟩⟩
     · intro hBx
-      obtain ⟨hB, E, hBE, hEx⟩ := (ks B x).mp hBx
-      obtain ⟨_, u, hu, huE⟩ := (ts B E).mp hBE
+      obtain_dep ⟨hB, E, hBE, hEx⟩ := (ks B x).mp hBx
+      obtain_dep ⟨_, u, hu, huE⟩ := (ts B E).mp hBE
       exact ⟨hB, u, hu, (fs u x).mpr ⟨(limit₀.projection.bound_l huE).1, E, huE, hEx⟩⟩
     · rintro ⟨hB, u, hu, hux⟩
-      obtain ⟨_, E, huE, hEx⟩ := (fs u x).mp hux
+      obtain_dep ⟨_, E, huE, hEx⟩ := (fs u x).mp hux
       exact (ks B x).mpr ⟨hB, E, (ts B E).mpr ⟨hB, u, hu, huE⟩, hEx⟩
   have cone a o Y Q (stage : Di_stage_d I D₀ p₀ V₀ a o Y Q) :
       ∃ k, Smap_d I ω o a₁ Y A₁ k ∧ ∀ u x, Rd_entry_d u x k ↔ M.mem u Y ∧ Rd_entry_d u x f := by
-    obtain ⟨u, hu⟩ := stage.1.2.1
-    obtain ⟨o', _, hao⟩ := hz.2.1 a (system₀.projection.bound_l ((stage.2.1 u).mp hu).2).2
-    obtain ⟨H, Q', k, cmp, hk, ks⟩ := component a o' hao
-    obtain ⟨t, _, ht, _, ts, _⟩ := ep_tag_l hZF small.omega system₀.codes system₀.nodes system₀.index
+    obtain_dep ⟨u, hu⟩ := stage.1.2.1
+    obtain_dep ⟨o', _, hao⟩ := hz.2.1 a (system₀.projection.bound_l ((stage.2.1 u).mp hu).2).2
+    obtain_dep ⟨H, Q', k, cmp, hk, ks⟩ := component a o' hao
+    obtain_dep ⟨t, _, ht, _, ts, _⟩ := ep_tag_l hZF small.omega system₀.codes system₀.nodes system₀.index
       system₀.toEg_graph_d.label_l system₀.toEg_graph_d.relation_l stage hao cmp
-    obtain ⟨s, hs, ss⟩ := smap_comp_l I hZF ht hk
+    obtain_dep ⟨s, hs, ss⟩ := smap_comp_l I hZF ht hk
     refine ⟨s, hs, fun u x => (ss u x).trans (and_congr_right fun hu => ?_)⟩
     constructor
     · rintro ⟨B, huB, hBx⟩
-      obtain ⟨_, v, hv, hvx⟩ := (ks B x).mp hBx
+      obtain_dep ⟨_, v, hv, hvx⟩ := (ks B x).mp hBx
       exact ((I).unique ((ts u B).mp huB).2 hv).symm ▸ hvx
     · intro hux
-      obtain ⟨B, hB, huB⟩ := ht.1.1.2.2 u hu
+      obtain_dep ⟨B, hB, huB⟩ := ht.1.1.2.2 u hu
       exact ⟨B, huB, (ks B x).mpr ⟨hB, u, ((ts u B).mp huB).2, hux⟩⟩
   have comm u v x y (huv : Rd_entry_d u v T₀) (hux : Rd_entry_d u x f) (hvy : Rd_entry_d v y f) : x = y := by
-    obtain ⟨_, E, huE, hEx⟩ := (fs u x).mp hux
-    obtain ⟨_, H, hvH, hHy⟩ := (fs v y).mp hvy
+    obtain_dep ⟨_, E, huE, hEx⟩ := (fs u x).mp hux
+    obtain_dep ⟨_, H, hvH, hHy⟩ := (fs v y).mp hvy
     exact fg.1.2 E x y hEx ((limit₀.commute_l system₀.diagram huv huE hvH).symm ▸ hHy)
-  obtain ⟨g', hg', _, unique⟩ := di_factor_elementary_l hZF small.omega system₀.diagram limit₀ elementary model₀ h₁.1
+  obtain_dep ⟨g', hg', _, unique⟩ := di_factor_elementary_l hZF small.omega system₀.diagram limit₀ elementary model₀ h₁.1
     (fn0_of_function_l (ZF.modelsKP hZF) ff) comm cone
   have eq := unique g fg₁ (fun u E x huE hux => by
-    obtain ⟨_, H, huH, hHx⟩ := (fs u x).mp hux
+    obtain_dep ⟨_, H, huH, hHx⟩ := (fs u x).mp hux
     exact (fn0_function_l (ZF.modelsKP hZF) limit₀.projection).1.2 u H E huH huE ▸ hHx)
   exact ⟨g, eq.symm ▸ hg', values⟩
 

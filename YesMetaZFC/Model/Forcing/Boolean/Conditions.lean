@@ -12,9 +12,9 @@ open Boolean
 universe u
 variable {B : Type u} (𝔹 : BA_alg B)
 
-abbrev Pos_l := {b : B // b ≠ 𝔹.bot}
+noncomputable abbrev Pos_l := {b : B // b ≠ 𝔹.bot}
 
-def positive_order_l : PO_ord (Pos_l 𝔹) where
+noncomputable def positive_order_l : PO_ord (Pos_l 𝔹) where
   le p q := 𝔹.le p.1 q.1
   le_refl p := 𝔹.le_refl p.1
   le_trans := 𝔹.le_trans

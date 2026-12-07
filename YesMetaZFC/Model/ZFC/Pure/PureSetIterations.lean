@@ -12,15 +12,15 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def Union (input output : Carrier ℳ) : Prop := ∀ element, membership ℳ element output ↔
+noncomputable def Union (input output : Carrier ℳ) : Prop := ∀ element, membership ℳ element output ↔
   ∃ member, membership ℳ member input ∧ membership ℳ element member
 
-def Power (input output : Carrier ℳ) : Prop := ∀ subset, membership ℳ subset output ↔
+noncomputable def Power (input output : Carrier ℳ) : Prop := ∀ subset, membership ℳ subset output ↔
   ∀ member, membership ℳ member subset → membership ℳ member input
 
-def unionStep : Project.BinarySchema 0 where
+noncomputable def unionStep : Project.BinarySchema 0 where
   code := closedₛ Project.Formula.isUnion (.bound 0) (.bound 1)
-def powerStep : Project.BinarySchema 0 where
+noncomputable def powerStep : Project.BinarySchema 0 where
   code := closedₛ Project.Formula.isPowerSet (.bound 0) (.bound 1)
 theorem union_rep : PureOmegaIteration.Represents (ℳ := ℳ) unionStep Union := by
   intro env input output
@@ -43,7 +43,7 @@ theorem power_total (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
     (fun element => (hOther element).trans (hOutput element).symm)⟩
 
 /-- 有限层级是从空集开始的幂集迭代；其图不使用待解释的层级符号。 -/
-def hierarchyGraph : Formula ℒ [] [setSort] :=
+noncomputable def hierarchyGraph : Formula ℒ [] [setSort] :=
   .existsE setSort <| .conj (applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons (.bvar .here) .nil))
     (applyTemplate (PureOmegaIteration.graph powerStep) (.cons (.fvar .here) (.cons (.bvar .here) .nil)))
 
@@ -63,7 +63,7 @@ theorem hierarchy_correct (hℳ : Theory.Models ℳ theory) (sequence : Carrier 
 theorem hierarchy_functional (hℳ : Theory.Models ℳ theory) :
     ∃ sequence : Carrier ℳ, hierarchyGraph.satisfies (templateEnv (.cons sequence .nil)) ∧
       ∀ other, hierarchyGraph.satisfies (templateEnv (.cons other .nil)) → other = sequence := by
-  obtain ⟨sequence,hSequence,hUnique⟩ := PureOmegaIteration.functional hℳ power_rep (power_total hℳ) (zero hℳ)
+  obtain_dep ⟨sequence,hSequence,hUnique⟩ := PureOmegaIteration.functional hℳ power_rep (power_total hℳ) (zero hℳ)
   exact ⟨sequence,(hierarchy_correct hℳ sequence).mpr hSequence,
     fun other hOther => hUnique other ((hierarchy_correct hℳ other).mp hOther)⟩
 

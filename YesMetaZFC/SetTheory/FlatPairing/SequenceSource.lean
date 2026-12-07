@@ -11,9 +11,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω μ Y : M.Domain} (hω : M.IsOmega ω) (hW : V_d I μ Y) (hωY : M.mem ω Y)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
 theorem rt_fs_trace_l (A f H : (N).Domain) :
     Fs_trace_d J ⟨ω, hωY⟩ A f H ↔ Fs_trace_d K ω A.val f.val H.val := by
@@ -25,7 +25,7 @@ theorem rt_fs_trace_l (A f H : (N).Domain) :
   · rintro ⟨hH, zero, step⟩
     refine ⟨fn.mp hH, ?_, ?_⟩
     · intro z hz
-      obtain ⟨e, he, heω⟩ := hω.1.1
+      obtain_dep ⟨e, he, heω⟩ := hω.1.1
       have hzω := hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x)) ▸ heω
       let z' : (N).Domain := ⟨z, trans ω hωY z hzω⟩
       exact (entry z' z' H).mp (zero z' (fun x => hz x.val))

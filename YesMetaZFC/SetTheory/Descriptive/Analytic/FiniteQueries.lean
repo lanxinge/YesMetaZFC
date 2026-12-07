@@ -7,13 +7,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Af_reject_d {n m} (U : M.Domain) (a : Fin m → M.Domain) (φ : Formula 1 (n+m))
+noncomputable def Af_reject_d {n m} (U : M.Domain) (a : Fin m → M.Domain) (φ : Formula 1 (n+m))
     (q : List (Fin n × Fin n)) (f : M.Domain) : Prop :=
   ∃ v : Fin n → M.Domain, (∀ i, M.mem (v i) U) ∧
     Formula.satisfies ⟨Fin.addCases v a,fun _ => U⟩ φ ∧
     ∀ r ∈ q, Rd_entry_d (v r.1) (v r.2) f
 
-private def af_reads_m {n d} (v : Fin n → Term d) (f : Term d) :
+private noncomputable def af_reads_m {n d} (v : Fin n → Term d) (f : Term d) :
     List (Fin n × Fin n) → Formula 1 d
   | [] => .truth
   | r :: rs => .conj (rd_entry0_m (v r.1) (v r.2) f) (af_reads_m v f rs)
@@ -48,18 +48,18 @@ private theorem af_reject_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
     (fn : Fn0_d ω ω f) (bad : Af_reject_d U a φ q f) :
     ∃ s, M.mem s L ∧ M.MemberSubset s f ∧ Af_reject_d U a φ q s := by
-  obtain ⟨v,vu,h,reads⟩ := bad
+  obtain_dep ⟨v,vu,h,reads⟩ := bad
   have bound : ∃ l, M.mem l ω ∧ ∀ r ∈ q, M.mem (v r.1) l := by
     induction q with
     | nil =>
-      obtain ⟨z,_,zw⟩ := hw.1.1
+      obtain_dep ⟨z,_,zw⟩ := hw.1.1
       exact ⟨z,zw,fun _ h => (List.not_mem_nil h).elim⟩
     | cons r q ih =>
-      obtain ⟨l,lw,b⟩ := ih (fun s hs => reads s (.tail _ hs))
+      obtain_dep ⟨l,lw,b⟩ := ih (fun s hs => reads s (.tail _ hs))
       have rw := (fn.bound_l (reads r (.head _))).1
       by_cases rl : M.mem (v r.1) l
       · exact ⟨l,lw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ rl) (b s)⟩
-      · obtain ⟨k,sk,kw⟩ := hw.1.2 (v r.1) rw
+      · obtain_dep ⟨k,sk,kw⟩ := hw.1.2 (v r.1) rw
         have low : M.MemberSubset l (v r.1) := by
           rcases ord.wellOrder.linear.compare (v r.1) rw l lw with eq | h | h
           · exact fun x hx => (eq x).mpr hx
@@ -67,10 +67,10 @@ private theorem af_reject_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
           · exact (ord.mem rw).transitive l h
         exact ⟨k,kw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ sk.predecessor_mem)
           (fun hs => (sk (v s.1)).mpr (.inl (low _ (b s hs))))⟩
-  obtain ⟨l,lw,low⟩ := bound
-  obtain ⟨s,fs,sub⟩ := aw_prefix_l ext sep fn (ord.transitive l lw)
-  refine ⟨s,(space s).mpr ⟨l,lw,fs⟩,sub,v,vu,h,fun r hr => ?_⟩
-  obtain ⟨x,xw,p,c,hp⟩ := fs.2.1 (v r.1) (low r hr)
+  obtain_dep ⟨l,lw,low⟩ := bound
+  obtain_dep ⟨s,fs,sub⟩ := aw_prefix_l ext sep fn (ord.transitive l lw)
+  refine_pack ⟨s,(space s).mpr ⟨l,lw,fs⟩,sub,v,vu,h,fun r hr => ?_⟩
+  obtain_dep ⟨x,xw,p,c,hp⟩ := fs.2.1 (v r.1) (low r hr)
   have a := reads r hr
   have eq := fn.2.2 (v r.1) (fn.bound_l a).1 x xw (v r.2) (fn.bound_l a).2 ⟨p,c,sub p hp⟩ a
   exact ⟨p,eq ▸ c,hp⟩
@@ -115,17 +115,18 @@ theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · exact (Formula.satisfies_bind_closed_l ⟨φ,hc⟩ η (rt_lift_m n (.bound 1)) t).trans
         (Formula.closed_env_l φ hc idx)
     · simpa only [fresh,sf] using af_reads_sat_l ext η v f q
-  obtain ⟨B,hB⟩ := sep χ ρ L
+  obtain_dep ⟨B,hB⟩ := sep χ ρ L
   have spec s : M.mem s B ↔ M.mem s L ∧ Af_reject_d U a φ q s :=
     (hB s).trans (and_congr_right fun _ => read s)
   refine ⟨B,spec,fun f fn => ⟨?_,?_⟩⟩
   · intro avoid bad
-    obtain ⟨s,sL,sf,h⟩ := af_reject_prefix_l ext sep hw ord space fn bad
+    obtain_dep ⟨s,sL,sf,h⟩ := af_reject_prefix_l ext sep hw ord space fn bad
     exact avoid s ((spec s).mpr ⟨sL,h⟩) sf
   · intro pass s sB sf
-    obtain ⟨v,vu,h,reads⟩ := ((spec s).mp sB).2
+    obtain_dep ⟨v,vu,h,reads⟩ := ((spec s).mp sB).2
     exact pass ⟨v,vu,h,fun i hi => (reads i hi).elim fun p ⟨c,hp⟩ => ⟨p,c,sf p hp⟩⟩
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 有限规则族可以共用一个禁止词集，各规则的参数域和查询元数可以不同。 -/
 structure Af_rule (M : Structure.{u}) where
   arity : Nat
@@ -137,7 +138,7 @@ structure Af_rule (M : Structure.{u}) where
   bounded : guard.IsDelta0
   queries : List (Fin arity × Fin arity)
 
-abbrev Af_rule.reject_d (r : Af_rule M) (f : M.Domain) : Prop :=
+noncomputable abbrev Af_rule.reject_d (r : Af_rule M) (f : M.Domain) : Prop :=
   Af_reject_d r.carrier r.args r.guard r.queries f
 
 theorem af_rules_avoid_l (ext : Extensional M) (sep : Sep0_schema_d M)
@@ -149,10 +150,10 @@ theorem af_rules_avoid_l (ext : Extensional M) (sep : Sep0_schema_d M)
     Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f := by
   constructor
   · intro avoid r hr fails
-    obtain ⟨s,sL,sf,bad⟩ := af_reject_prefix_l ext sep hw ord space fn fails
+    obtain_dep ⟨s,sL,sf,bad⟩ := af_reject_prefix_l ext sep hw ord space fn fails
     exact avoid s ((spec s).mpr ⟨sL,r,hr,bad⟩) sf
   · intro pass s hs sf
-    obtain ⟨_,r,hr,v,vu,g,reads⟩ := (spec s).mp hs
+    obtain_dep ⟨_,r,hr,v,vu,g,reads⟩ := (spec s).mp hs
     exact pass r hr ⟨v,vu,g,fun q hq => (reads q hq).elim fun p ⟨c,hp⟩ => ⟨p,c,sf p hp⟩⟩
 
 /-- 禁止词由词本身的有限读数决定，成员判据也适用于共用词空间的外层。 -/
@@ -163,25 +164,25 @@ theorem af_rules_forbidden_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ B, (∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s) ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f) := by
   suffices h : ∃ B, ∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s by
-    obtain ⟨B,spec⟩ := h
+    obtain_dep ⟨B,spec⟩ := h
     exact ⟨B,spec,fun _ fn => af_rules_avoid_l ext sep hw ord space spec fn⟩
   induction rules with
   | nil =>
     let ρ : Env M 0 := ⟨Fin.elim0,fun _ => L⟩
     let φ : Delta0UnarySchema 0 := {code := .falsum,delta0 := .falsum}
-    obtain ⟨B,hB⟩ := sep φ ρ L
+    obtain_dep ⟨B,hB⟩ := sep φ ρ L
     have empty s (h : M.mem s B) : False :=
       ((hB s).mp h).2
     exact ⟨B,fun s => ⟨fun hs => (empty s hs).elim,fun ⟨_,r,hr,_⟩ => (List.not_mem_nil hr).elim⟩⟩
   | cons r rs ih =>
-    obtain ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
+    obtain_dep ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
       r.args r.guard r.closed r.bounded r.queries
-    obtain ⟨C,hC⟩ := ih
+    obtain_dep ⟨C,hC⟩ := ih
     let ρ : Env M 2 := ⟨Fin.cases B (fun _ => C),fun _ => L⟩
     let φ : Delta0UnarySchema 2 := {
       code := closedₛ .disj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))
       delta0 := deltaₛ .disj (.mem ..) (.mem ..) }
-    obtain ⟨T,hT⟩ := sep φ ρ L
+    obtain_dep ⟨T,hT⟩ := sep φ ρ L
     have row s : M.mem s T ↔ M.mem s B ∨ M.mem s C := by
       have sat : Formula.satisfies (ρ.push s) φ.code.erase ↔ M.mem s B ∨ M.mem s C := by
         simp only [schema_read, φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff]
@@ -205,7 +206,7 @@ theorem af_rules_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (rules : List (Af_rule M)) :
     ∃ B, M.MemberSubset B L ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f) := by
-  obtain ⟨B,mem,pass⟩ := af_rules_forbidden_exact_l ext sep hw ord space rules
+  obtain_dep ⟨B,mem,pass⟩ := af_rules_forbidden_exact_l ext sep hw ord space rules
   exact ⟨B,fun s hs => ((mem s).mp hs).1,pass⟩
 
 end YesMetaZFC.SetTheory.Descriptive

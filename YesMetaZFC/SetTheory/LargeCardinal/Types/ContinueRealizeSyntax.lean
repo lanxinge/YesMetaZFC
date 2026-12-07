@@ -15,7 +15,7 @@ variable {M : Structure.{u}}
 -- ω,n,b,z,η,Y,c,R,r,δ,U,D,t,κ,τ,m,A,V,W,u；最后七项是原程序槽位。
 section
 variable (hZF₀ : M.Models ZF)
-local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+local_alias "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
 set_predicate Tc_realize_seed_fields_d / tc_realize_seed_fields_m (p:27) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
   ⟪Formula.satisfies_isOmega_iff(p[0]) ∧ ts_numeric_sat_l(p[0],p[1],p[2],p[3],selectₛ(p, Fin.natAdd 20)) ∧
@@ -28,18 +28,18 @@ set_predicate Tc_realize_seed_fields_d / tc_realize_seed_fields_m (p:27) in M us
 
 end
 
-def tc_realize_seed0_m : Formula 1 27 := tc_realize_seed_fields_m Term.bound
+noncomputable def tc_realize_seed0_m : Formula 1 27 := tc_realize_seed_fields_m Term.bound
 
 section
 variable (hZF₀ : M.Models ZF)
-local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+local_alias "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
 set_predicate Tc_realize_result_fields_d / tc_realize_result_fields_m (p:27) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
   ⟪∃ ν, ν ∈ p[4] ∧ ts_at_sat_l(p[0],p[9],p[1],p[8],p[15],p[17],p[18],p[19],ν)⟫
 
 end
 
-def tc_realize_result0_m : Formula 1 27 := tc_realize_result_fields_m Term.bound
+noncomputable def tc_realize_result0_m : Formula 1 27 := tc_realize_result_fields_m Term.bound
 
 theorem tc_realize_seed0_closed_l : tc_realize_seed0_m.FreeClosed :=
   tc_realize_seed_fields_m_freeClosed _ (fun _ => rfl)
@@ -47,7 +47,7 @@ theorem tc_realize_seed0_closed_l : tc_realize_seed0_m.FreeClosed :=
 theorem tc_realize_result0_closed_l : tc_realize_result0_m.FreeClosed :=
   tc_realize_result_fields_m_freeClosed _ (fun _ => rfl)
 
-def tc_realize_m : Formula 1 0 := Formula.forallClosure 27 (.imp tc_realize_seed0_m tc_realize_result0_m)
+noncomputable def tc_realize_m : Formula 1 0 := Formula.forallClosure 27 (.imp tc_realize_seed0_m tc_realize_result0_m)
 
 theorem tc_realize_closed_l : tc_realize_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tc_realize_seed0_closed_l, tc_realize_result0_closed_l⟩

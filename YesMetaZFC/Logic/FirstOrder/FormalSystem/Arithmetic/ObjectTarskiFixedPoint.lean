@@ -12,13 +12,13 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def negativeTemplate_m (P : FormulaTemplate.Unary) : FormulaTemplate.Unary := ⟨¬ₘ P.body⟩
+noncomputable def negativeTemplate_m (P : FormulaTemplate.Unary) : FormulaTemplate.Unary := ⟨¬ₘ P.body⟩
 
 theorem negative_apply_m (P : FormulaTemplate.Unary) {bound free : SetContext}
     (s : SetTerm bound free) : negativeTemplate_m P s = (¬ₘ P s) := rfl
 
 /-- 由具体自代入算法生成句子，使用原码域和完整结构 quotation。 -/
-def liarSentence_m (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
+noncomputable def liarSentence_m (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
   ObjectDiagonal.fixedPoint D (negativeTemplate_m P)
 
 theorem liar_fixed_point_m {T : SetTheory} (S : ObjectDiagonal.Support T)
@@ -31,7 +31,7 @@ theorem liar_fixed_point_m {T : SetTheory} (S : ObjectDiagonal.Support T)
 namespace Parameters
 variable {parameters : SetContext}
 
-def liarFormula_m (D : Delta0CodeDomain) (P : ObjectDiagonal.ParameterFormula_m parameters) :
+noncomputable def liarFormula_m (D : Delta0CodeDomain) (P : ObjectDiagonal.ParameterFormula_m parameters) :
     SetOpenFormula parameters := ObjectParameterDiagonal.fixedPoint_m D (¬ₘ P)
 
 theorem liar_fixed_point_m {T : SetTheory} (S : ObjectDiagonal.Support T)

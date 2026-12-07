@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel Internal Relative Descriptive LargeCardinal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 先固定实数 sharp 的同一对测度树和测度池，再对任意相对可构造实数集
     仅用其有限前缀图拉回。两侧都给出通常树投影及完整测度塔判据。 -/
@@ -34,21 +34,21 @@ theorem cr_lr_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
             (Td_measured_projection_d ω H Y T' U x ↔ M.mem x B) ∧
             (Td_measured_projection_d ω H Y S' U x ↔ ¬ M.mem x B) := by
   let kp := ZF.modelsKP Z
-  obtain ⟨A,_,_,P,τ,χ,H,Y,F,T,S,U,ba,_,power,card,hart,pair,space,tree,tree',count,pool,high,
+  obtain_dep ⟨A,_,_,P,τ,χ,H,Y,F,T,S,U,ba,_,power,card,hart,pair,space,tree,tree',count,pool,high,
     ⟨K,tc,query⟩,exactness⟩ := cr_sharp_measured_trees_l CM hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ
-  obtain ⟨L,real⟩ := ZF.fseq_space_exists_l I Z hw ω
-  refine ⟨A,K,P,τ,χ,H,Y,F,L,T,S,U,ba,tc,power,card,hart,pair,space,real,tree,tree',count,pool,high,?_⟩
+  obtain_dep ⟨L,real⟩ := ZF.fseq_space_exists_l I Z hw ω
+  refine_pack ⟨A,K,P,τ,χ,H,Y,F,L,T,S,U,ba,tc,power,card,hart,pair,space,real,tree,tree',count,pool,high,?_⟩
   intro B sub con
-  obtain ⟨f,fn,lip,read⟩ := query B sub con
-  obtain ⟨g,r,ev⟩ := pf_map_exists_l Z ba real fn lip
-  obtain ⟨T',tr,pull⟩ := tp_prefix_pull_l Z r real space tree
-  obtain ⟨S',sr,pull'⟩ := tp_prefix_pull_l Z r real space tree'
-  refine ⟨g,T',S',r,tr,sr,pull,pull',fun x fx => ?_⟩
+  obtain_dep ⟨f,fn,lip,read⟩ := query B sub con
+  obtain_dep ⟨g,r,ev⟩ := pf_map_exists_l Z ba real fn lip
+  obtain_dep ⟨T',tr,pull⟩ := tp_prefix_pull_l Z r real space tree
+  obtain_dep ⟨S',sr,pull'⟩ := tp_prefix_pull_l Z r real space tree'
+  refine_pack ⟨g,T',S',r,tr,sr,pull,pull',fun x fx => ?_⟩
   have xA := (ba.2 x).mpr (fn0_function_l kp fx)
-  obtain ⟨y,yA,xy⟩ := fn.2.2 x xA
+  obtain_dep ⟨y,yA,xy⟩ := fn.2.2 x xA
   have fy := fn0_of_function_l kp ((ba.2 y).mp yA)
   have xy₀ := ev x y xy
-  obtain ⟨pos,neg,pt,ps⟩ := exactness y fy
+  obtain_dep ⟨pos,neg,pt,ps⟩ := exactness y fy
   have a := pos.trans (read x y xy)
   have b := neg.trans (not_congr (read x y xy))
   exact ⟨(pull.projection_l Z r hw real space pair fx fy xy₀).trans a,

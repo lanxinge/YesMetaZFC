@@ -14,7 +14,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def sr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _ => .falsum
   | _, _, .truth, _, _ => .truth
   | _, _, .mem s t, _, e => .mem (s.bind e) (t.bind e)
@@ -31,7 +31,7 @@ def sr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) →
   | _, _, .forallE φ, X, e => Formula.forallMem X (sr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
 /-- 背景成员关系上的限定读法。量词及定义原子的见证限于载体，行坐标无须属于载体。 -/
-def Sr_denote_d (X : M.Domain) :
+noncomputable def Sr_denote_d (X : M.Domain) :
     {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .truth, _ => True

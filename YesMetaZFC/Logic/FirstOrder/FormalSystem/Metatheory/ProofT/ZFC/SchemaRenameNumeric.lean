@@ -7,7 +7,7 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def numberRow (relation : Nat) (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat) : Nat :=
+noncomputable def numberRow (relation : Nat) (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat) : Nat :=
   nodeValue relation [listValue table, cutoff, treeValue input, output]
 
 theorem term_number_reject (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat)
@@ -71,7 +71,7 @@ private theorem binary_number_matched (tag : Nat) (atomic : Bool) (table : List 
   have h := (nodeValue_eq_iff 2 2 [listValue table, cutoff, treeValue input, output]
     [values 0, values 1, nodeValue tag [values 2, values 3] , nodeValue tag [values 4, values 5]]).mp hHead |>.2
   simp only [List.cons.injEq, and_true] at h
-  obtain ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two h.2.2.1
+  obtain_dep ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two h.2.2.1
   have rejectChild : ∀ child out, sizeOf child < sizeOf (Tree.node tag [left, right]) →
       ((if atomic then SchemaRename.term else SchemaRename.formula) (lifted cutoff table) child).map treeValue ≠ some out →
       Rejection rules (numberRow (if atomic then 3 else 2) table cutoff child out) := by

@@ -11,10 +11,10 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
+noncomputable def run (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) : Option Tree :=
   (SchemaClosure.run kind n input).bind ObjectProjectQuotation.run
 
-def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) (middle n input output : SetTerm bound free) :
+noncomputable def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) (middle n input output : SetTerm bound free) :
     SetFormula bound free :=
   SchemaJoin.condition (numₘ(kind.tag)) n input middle ∧ₘ ObjectProjectQuotation.condition middle output
 
@@ -26,11 +26,11 @@ def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) (middle n inpu
       (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [matrix, Formula.substituteMapped]
 
-def template (kind : SchemaTemplate.Kind) : FormulaTemplate.Ternary where
+noncomputable def template (kind : SchemaTemplate.Kind) : FormulaTemplate.Ternary where
   body := quantify 1 (Sₘ(.fvar (.there (.there .here))))
     (matrix kind (.bvar (project_bound_variable (0 : Fin 1))) (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))
 
-def condition {bound free : SetContext} (kind : SchemaTemplate.Kind) (n input output : SetTerm bound free) :
+noncomputable def condition {bound free : SetContext} (kind : SchemaTemplate.Kind) (n input output : SetTerm bound free) :
     SetFormula bound free := template kind n input output
 
 theorem template_delta0 (kind : SchemaTemplate.Kind) : Formula.IsDelta0 set_levy_bound (template kind).body :=
@@ -84,7 +84,7 @@ theorem matrix_negative (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (o
 theorem positive (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
     (h : run kind n input = some output) :
     Derives intrinsic_zfc_theory [] (condition kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
-  obtain ⟨middle, hMiddle, hOutput⟩ := Option.bind_eq_some_iff.mp h
+  obtain_dep ⟨middle, hMiddle, hOutput⟩ := Option.bind_eq_some_iff.mp h
   unfold condition template FormulaTemplate.apply_three FormulaTemplate.instantiate
   apply quantify_positive (values := fun _ => treeValue middle)
   · intro i

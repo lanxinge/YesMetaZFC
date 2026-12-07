@@ -32,8 +32,8 @@ theorem distribution (φ ψ : SetSentence) :
   intro 𝒩 h𝒩
   change (provable (Formula.imp φ ψ)).TrueIn 𝒩 → (provable φ).TrueIn 𝒩 → (provable ψ).TrueIn 𝒩
   intro hImplication hPremise
-  obtain ⟨implication, hi, hImplication⟩ := (provable_satisfies _).mp hImplication
-  obtain ⟨premise, hp, hPremise⟩ := (provable_satisfies _).mp hPremise
+  obtain_dep ⟨implication, hi, hImplication⟩ := (provable_satisfies _).mp hImplication
+  obtain_dep ⟨premise, hp, hPremise⟩ := (provable_satisfies _).mp hPremise
   exact (provable_satisfies ψ).mpr ⟨ReducedProofLocalConstruction.mpCode 𝒩 premise implication ψ,
     ReducedProofComposition.modus_ponens h𝒩 φ ψ hp hi hPremise hImplication⟩
 

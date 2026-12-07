@@ -13,14 +13,14 @@ open Automation.ModelClosure (valuesOfAssignment)
 open Automation.RelationalTranslation (valuesAssignment)
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Nonlogical.BasicSetTheory.signature
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Nonlogical.BasicSetTheory.signature
 variable {N : Structure.{0,0,0,u} τ}
 
-abbrev omega_l (N : Structure.{0,0,0,u} τ) := {x : N.Carrier .set // mem N x (w N)}
+noncomputable abbrev omega_l (N : Structure.{0,0,0,u} τ) := {x : N.Carrier .set // mem N x (w N)}
 
 /-- 直接限制原结构给出的运算，闭性由实际内部递推保证。 -/
-def reduct_m (h : Theory.Models N intrinsic_zfc_theory) : Structure.{0,0,0,u} σ where
+noncomputable def reduct_m (h : Theory.Models N intrinsic_zfc_theory) : Structure.{0,0,0,u} σ where
   Carrier _ := omega_l N
   nonempty _ := ⟨⟨z N, (omega_closed h).1⟩⟩
   funcInterp
@@ -32,11 +32,11 @@ def reduct_m (h : Theory.Models N intrinsic_zfc_theory) : Structure.{0,0,0,u} σ
       ⟨product N a.val b.val, (specification h .multiplication a.property b.property).1⟩
   relInterp r := nomatch r
 
-def vals_m {Γ : SortContext σ} : Values (fun _ => omega_l N) Γ → Values N.Carrier (ctx_m Γ)
+noncomputable def vals_m {Γ : SortContext σ} : Values (fun _ => omega_l N) Γ → Values N.Carrier (ctx_m Γ)
   | .nil => .nil
   | .cons a v => .cons a.val (vals_m v)
 
-def env_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortContext σ}
+noncomputable def env_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortContext σ}
     (ρ : Env (reduct_m h) Γ Δ) : Env N (ctx_m Γ) (ctx_m Δ) where
   boundVal := valuesAssignment (vals_m (valuesOfAssignment ρ.boundVal))
   freeVal := valuesAssignment (vals_m (valuesOfAssignment ρ.freeVal))

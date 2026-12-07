@@ -7,11 +7,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def tc_real_reach_d (M : Structure.{u}) : Nat → M.Domain → M.Domain → Prop
+noncomputable def tc_real_reach_d (M : Structure.{u}) : Nat → M.Domain → M.Domain → Prop
   | 0, x, A => x = A
   | n + 1, x, A => x = A ∨ ∃ y, M.mem y A ∧ tc_real_reach_d M n x y
 
-private def cr_reach_m (n : Nat) {d} (x A : Term d) : Formula 1 d :=
+private noncomputable def cr_reach_m (n : Nat) {d} (x A : Term d) : Formula 1 d :=
   match n with
   | 0 => Formula.extensionalEq x A
   | k + 1 => .disj (Formula.extensionalEq x A) (Formula.existsMem A (cr_reach_m k x.weaken .newest))
@@ -61,11 +61,11 @@ theorem tc_real_reach_l (z : M.Models ZF) {ω A T : M.Domain} (hω : M.IsOmega �
     · exact Or.inr ⟨r,hr,Or.inr ⟨x,hp,Or.inr ⟨y,hy,Or.inl rfl⟩⟩⟩
     · exact Or.inr ⟨r,hr,Or.inr ⟨p,hp,Or.inr ⟨x,hq,Or.inr ⟨y,hy,rfl⟩⟩⟩⟩
     · subst w
-      obtain ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
+      obtain_dep ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
       have hxω := ((kpair_union_l M ij x).mp ⟨q,hq,hw⟩).elim (fun eq => eq.symm ▸ hi) (fun eq => eq.symm ▸ hj)
       have hyω := hω.transitive (ZF.modelsKP z) x hxω y hy
-      obtain ⟨v,_,p',yp',p'r⟩ := (reals r hr).2.1 y hyω
-      obtain ⟨q',hq',yq'⟩ := (kpair_union_l M yp' y).mpr (Or.inl rfl)
+      obtain_dep ⟨v,_,p',yp',p'r⟩ := (reals r hr).2.1 y hyω
+      obtain_dep ⟨q',hq',yq'⟩ := (kpair_union_l M yp' y).mpr (Or.inl rfl)
       exact Or.inr ⟨r,hr,Or.inr ⟨p',p'r,Or.inr ⟨q',hq',Or.inr ⟨y,yq',rfl⟩⟩⟩⟩
   exact fun x => ⟨fun hx => (read x).mp (tc.2.2 S hs ((read A).mpr (Or.inl rfl)) x hx),
     tc_real_reach_mem_l tc.1 tc.2.1 4⟩

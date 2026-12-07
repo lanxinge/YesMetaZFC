@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g : M.Domain}
     (hω : M.IsOmega ω) (fk : M.IsSetInjectionFromTo I k Γ Y)
@@ -25,15 +25,15 @@ theorem rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g : M.Domain}
     (hf : M.mem f E) (hg : M.mem g D) (guard : Rd_entry_d b H g)
     (params : ∀ i x y, M.mem i b → Rd_entry_d i x f → Rd_entry_d x y k → Rd_entry_d i y g) :
     Ssat_d I Γ R E F n r f ↔ Ssat_d I Y S D G m u g := by
-  obtain ⟨A, range⟩ := ZF.exists_range_of_setFunction hZF I fk.1.1 fk.1.2.1
+  obtain_dep ⟨A, range⟩ := ZF.exists_range_of_setFunction hZF I fk.1.1 fk.1.2.1
   have fn : M.IsSetFunctionFromTo I k Γ A :=
     ⟨fk.1.1, fk.1.2.1, fun x hx =>
       (fk.1.2.2 x hx).imp fun y hy => ⟨(range y).mpr ⟨x, hy.2⟩, hy.2⟩⟩
   have bij : M.IsSetBijectionFromTo I k Γ A :=
     ⟨⟨fn, fk.2⟩, fun y hy => ((range y).mp hy).elim fun x hx =>
       ⟨x, fn.input_mem_of_pairMember hx, hx⟩⟩
-  obtain ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω A
-  obtain ⟨v, fv, map⟩ := smap_assign_exists_l I hZF fn ((hE f).mp hf)
+  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω A
+  obtain_dep ⟨v, fv, map⟩ := smap_assign_exists_l I hZF fn ((hE f).mp hf)
   have context : Sr_context_d I ω A S Y S H K D := by
     refine ⟨fun x hx => ((range x).mp hx).elim fun a ha => fk.1.output_mem_of_pairMember ha,
       fun _ _ _ _ => Iff.rfl, ?_, hK, hD⟩
@@ -43,8 +43,8 @@ theorem rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g : M.Domain}
   have agree : Senv_agree_d I b v g := by
     intro i y hi
     have hiω := hω.transitive (ZF.modelsKP hZF) b hb i hi
-    obtain ⟨x, hx, hix⟩ := ((hE f).mp hf).2.2 i hiω
-    obtain ⟨z, _, hxz⟩ := fn.2.2 x hx
+    obtain_dep ⟨x, hx, hix⟩ := ((hE f).mp hf).2.2 i hiω
+    obtain_dep ⟨z, _, hxz⟩ := fn.2.2 x hx
     have hiv := map i hiω x z hix hxz
     have hig := params i x z hi hix hxz
     exact ⟨fun hy => fv.1.2 i y z hy hiv ▸ hig,
@@ -64,7 +64,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D : M.Domain}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
@@ -77,12 +77,12 @@ theorem rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D : M.Domain}
     (hE : M.IsFunctionSpace I E ω Γ) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hf : M.mem f E) (hD : M.mem D Γ) :
     ∃ A, M.mem A Γ ∧ Sr_sep_d I Γ T E F n r i f D A := by
-  obtain ⟨b, hb, bound, hib, _⟩ := sbound_above_l I hZF hω hF hi hi
-  obtain ⟨m, G, V, state⟩ := sr_compile_at_l I hZF hω hF hb
-  obtain ⟨u, hu, hru⟩ := state.map.2.2 r hr
-  obtain ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
-  obtain ⟨g, fg, assign⟩ := smap_assign_exists_l I hZF fk.1 ((hE f).mp hf)
-  obtain ⟨h, gh, fh⟩ := senv_update_exists_l I hZF fg hb hH
+  obtain_dep ⟨b, hb, bound, hib, _⟩ := sbound_above_l I hZF hω hF hi hi
+  obtain_dep ⟨m, G, V, state⟩ := sr_compile_at_l I hZF hω hF hb
+  obtain_dep ⟨u, hu, hru⟩ := state.map.2.2 r hr
+  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtain_dep ⟨g, fg, assign⟩ := smap_assign_exists_l I hZF fk.1 ((hE f).mp hf)
+  obtain_dep ⟨h, gh, fh⟩ := senv_update_exists_l I hZF fg hb hH
   have hbg := (gh.2 b H).mpr (Or.inl ⟨rfl, rfl⟩)
   have hbi : b ≠ i := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) b (eq.symm ▸ hib)
   have compare x y (hx : M.mem x Γ) (hxy : Rd_entry_d x y k) v w
@@ -98,22 +98,22 @@ theorem rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D : M.Domain}
     · have hjb : j ≠ b := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) b (eq ▸ hj)
       exact (hw.2 j z').mpr (Or.inr ⟨hji, (gh.2 j z').mpr
         (Or.inr ⟨hjb, assign j (hω.transitive (ZF.modelsKP hZF) b hb j hj) z z' hjz hzz⟩)⟩)
-  obtain ⟨d, hd, hDd⟩ := fk.1.2.2 D hD
-  obtain ⟨A, hA, sep⟩ := sc_separation_raw_l I hZF hω mx my map theory
+  obtain_dep ⟨d, hd, hDd⟩ := fk.1.2.2 D hD
+  obtain_dep ⟨A, hA, sep⟩ := sc_separation_raw_l I hZF hω mx my map theory
     hK state.program hu hi ((hK h).mpr fh) hd
-  obtain ⟨B, hB, hBA⟩ := (image A).mp (closed d A hd hA ((image d).mpr ⟨D, hD, hDd⟩)
+  obtain_dep ⟨B, hB, hBA⟩ := (image A).mp (closed d A hd hA ((image d).mpr ⟨D, hD, hDd⟩)
     (fun x hx hxa => ((sep x hx).mp hxa).1))
   refine ⟨B, hB, fun x hx => ?_⟩
-  obtain ⟨y, hy, hxy⟩ := fk.1.2.2 x hx
+  obtain_dep ⟨y, hy, hxy⟩ := fk.1.2.2 x hx
   have truth :
       (∃ v, Senv_update_d I f i x v ∧ Ssat_d I Γ T E F n r v) ↔
       ∃ w, Senv_update_d I h i y w ∧ Ssat_d I Y S K G m u w := by
     constructor
     · rintro ⟨v, fv, valid⟩
-      obtain ⟨w, hw, _⟩ := senv_update_exists_l I hZF fh hi hy
+      obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF fh hi hy
       exact ⟨w, hw, (compare x y hx hxy v w fv hw).mp valid⟩
     · rintro ⟨w, hw, valid⟩
-      obtain ⟨v, fv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
+      obtain_dep ⟨v, fv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
       exact ⟨v, fv, (compare x y hx hxy v w fv hw).mpr valid⟩
   exact (atoms x B y A hxy hBA).trans
     ((sep y hy).trans (and_congr (atoms x D y d hxy hDd).symm truth.symm))

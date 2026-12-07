@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 集合函数图的逐项坐标分解
 
@@ -26,28 +27,28 @@ theorem function_coords_l (hZF : M.Models ZF) {X C Y Z F}
       cases k <;> simp only [ψ, schema_eval, Bool.false_eq_true, ↓reduceIte,
         Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
         I.realizes, Formula.satisfies_extensionalEq_iff_eq hZF.1] <;> rfl
-    obtain ⟨G, hG, hg⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := X)
+    obtain_dep ⟨G, hG, hg⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := X)
       (target := if k then Z else Y) (by
         intro i hi
-        obtain ⟨c, hc, hic⟩ := hF.2.2 i hi
-        obtain ⟨y, z, _, _, hcy⟩ := hC c hc
+        obtain_dep ⟨c, hc, hic⟩ := hF.2.2 i hi
+        obtain_dep ⟨y, z, _, _, hcy⟩ := hC c hc
         exact ⟨if k then z else y, (hψ i _).mpr ⟨c, y, z, hic, hcy, rfl⟩⟩) (by
         intro i _ a b ha hb
-        obtain ⟨c, y, z, hic, hc, rfl⟩ := (hψ i a).mp ha
-        obtain ⟨c', y', z', hic', hc', rfl⟩ := (hψ i b).mp hb
+        obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := (hψ i a).mp ha
+        obtain_dep ⟨c', y', z', hic', hc', rfl⟩ := (hψ i b).mp hb
         have he := hF.1.2 i c c' hic hic'
         subst c'
         obtain ⟨rfl, rfl⟩ := I.injective hc hc'
         rfl) (by
         intro i v _ hv
-        obtain ⟨c, y, z, hic, hc, rfl⟩ := (hψ i v).mp hv
-        obtain ⟨y', z', hy, hz, hc'⟩ := hC c (hF.output_mem_of_pairMember hic)
+        obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := (hψ i v).mp hv
+        obtain_dep ⟨y', z', hy, hz, hc'⟩ := hC c (hF.output_mem_of_pairMember hic)
         obtain ⟨rfl, rfl⟩ := I.injective hc hc'
         cases k <;> assumption)
     exact ⟨G, hG, fun i c y z hic hc => (hg i _).mpr
       ⟨hF.input_mem_of_pairMember hic, (hψ i _).mpr ⟨c, y, z, hic, hc, rfl⟩⟩⟩
-  obtain ⟨G, hG, hg⟩ := project false
-  obtain ⟨H, hH, hh⟩ := project true
+  obtain_dep ⟨G, hG, hg⟩ := project false
+  obtain_dep ⟨H, hH, hh⟩ := project true
   exact ⟨G, H, hG, hH, fun i c y z hic hc => ⟨hg i c y z hic hc, hh i c y z hic hc⟩⟩
 
 end YesMetaZFC.SetTheory.ZF

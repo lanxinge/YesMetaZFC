@@ -29,7 +29,7 @@ theorem ft_eval_function_l (hZF : M.Models ZF) {G : M.Domain → Prop} {r : Ft_r
   let φ : BinarySchema 2 := {
     code := closedₛ ft_eval_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read z x : φ.denote ρ z x ↔ Ft_eval_d I r z x := readₛ ft_eval_sat_l I ..
-  obtain ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun z hz => (total z hz).imp fun x hx => (read z x).mpr hx)
     (fun z _ x y hx hy => r.eval_unique_l I hZF.1 ((read z x).mp hx) ((read z y).mp hy))
     (fun z x hz hx => bound z x hz ((read z x).mp hx))

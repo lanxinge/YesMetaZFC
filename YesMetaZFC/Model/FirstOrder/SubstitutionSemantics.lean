@@ -19,7 +19,7 @@ universe u v w x
 namespace Env
 
 /-- 在 free 上下文头部压入一个值。 -/
-def pushFree {σ : Signature.{u, v, w}}
+noncomputable def pushFree {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier sort) :
@@ -52,7 +52,7 @@ def pushFree {σ : Signature.{u, v, w}}
   rfl
 
 /-- 将目标环境沿一个类型化替换拉回源上下文。恒等替换保持根级快路径。 -/
-def pullback {σ : Signature.{u, v, w}}
+noncomputable def pullback {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (env : Env M targetBound targetFree) :
@@ -64,7 +64,7 @@ def pullback {σ : Signature.{u, v, w}}
         freeVal := fun entry => (freeSubstitution entry).eval env }
 
 /-- 将目标环境沿一个类型化重命名拉回源上下文。 -/
-def pullbackRenaming {σ : Signature.{u, v, w}}
+noncomputable def pullbackRenaming {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (env : Env M targetBound targetFree) :

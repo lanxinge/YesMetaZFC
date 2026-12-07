@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.Divisibility
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # PA 中内部有限截段的共同倍数
 
@@ -38,7 +39,7 @@ theorem exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
     · exact dvd_mul_m hPA (hcd d hd ((lt_succ_m (PA.qf_models_m hPA)).mp hdn)) _
 
 theorem bounded_m (n b : num_l ℳ) : ∃ c, lt_l b c ∧ common_l n c := by
-  obtain ⟨c, hc, hcd⟩ := exists_m hPA n
+  obtain_dep ⟨c, hc, hcd⟩ := exists_m hPA n
   have hb := mul_le_mul_right_m (PA.qf_models_m hPA) (succ_l b) hc
   rw [one_mul_m (PA.qf_models_m hPA)] at hb
   exact ⟨mul_l c (succ_l b), hb, le_lt_trans_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) b) hb,

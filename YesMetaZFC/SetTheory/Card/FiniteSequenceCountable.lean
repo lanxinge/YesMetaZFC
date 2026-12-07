@@ -42,32 +42,32 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     rfl
   apply exists_setInjectionFromTo_of_denote hZF I φ ρ
   · intro F hF
-    obtain ⟨n, hn, hf⟩ := (hS F).mp hF
+    obtain_dep ⟨n, hn, hf⟩ := (hS F).mp hF
     obtain ⟨K, hK⟩ := (hH.1.2.2 n).mp hn
-    obtain ⟨A, hA, hk⟩ := levels n hn K hK
-    obtain ⟨t, ht, hFt⟩ := hk.1.2.2 F ((hA F).mpr hf)
+    obtain_dep ⟨A, hA, hk⟩ := levels n hn K hK
+    obtain_dep ⟨t, ht, hFt⟩ := hk.1.2.2 F ((hA F).mpr hf)
     obtain ⟨p, hp⟩ := I.total n t
-    obtain ⟨z, _, hz⟩ := hJ.1.2.2 p ((hW p).mpr ⟨n, hωκ n hn, t, ht, hp⟩)
+    obtain_dep ⟨z, _, hz⟩ := hJ.1.2.2 p ((hW p).mpr ⟨n, hωκ n hn, t, ht, hp⟩)
     exact ⟨z, (hφ F z).mpr ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩⟩
   · intro F _ z w hz hw
-    obtain ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
-    obtain ⟨m, L, s, q, _, hg, hL, hFs, hq, hw⟩ := (hφ F w).mp hw
+    obtain_dep ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
+    obtain_dep ⟨m, L, s, q, _, hg, hL, hFs, hq, hw⟩ := (hφ F w).mp hw
     have he := hf.2.1.eq hZF.1 hg.2.1
     subst m
     have he := hH.1.2.1.2 n K L hK hL
     subst L
-    obtain ⟨A, _, hk⟩ := levels n hn K hK
+    obtain_dep ⟨A, _, hk⟩ := levels n hn K hK
     have he := hk.1.1.2 F t s hFt hFs
     subst s
     have he := I.unique hp hq
     subst q
     exact hJ.1.1.2 p z w hz hw
   · intro F z _ hz
-    obtain ⟨_, _, _, _, _, _, _, _, _, hz⟩ := (hφ F z).mp hz
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, hz⟩ := (hφ F z).mp hz
     exact hJ.1.output_mem_of_pairMember hz
   · intro F G z _ _ hz hw
-    obtain ⟨n, K, t, p, hn, _, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
-    obtain ⟨m, L, s, q, _, _, hL, hGs, hq, hw⟩ := (hφ G z).mp hw
+    obtain_dep ⟨n, K, t, p, hn, _, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
+    obtain_dep ⟨m, L, s, q, _, _, hL, hGs, hq, hw⟩ := (hφ G z).mp hw
     have he := hJ.2 p q z hz hw
     subst q
     obtain ⟨he, hf⟩ := I.injective hp hq
@@ -75,7 +75,7 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     subst s
     have he := hH.1.2.1.2 n K L hK hL
     subst L
-    obtain ⟨A, _, hk⟩ := levels n hn K hK
+    obtain_dep ⟨A, _, hk⟩ := levels n hn K hK
     exact hk.2 F G t hFt hGs
 
 /-- 可数性是无限基数界的 ω 实例；沿用同一个内部递归编号。 -/
@@ -94,9 +94,9 @@ theorem fseq_countable_space_l (hZF : M.Models ZF) {ω X} (hω : M.IsOmega ω)
 theorem fseq_ordinal_bound_l (hZF : M.Models ZF) {ω μ A K : M.Domain} (hω : M.IsOmega ω)
     (hμ : M.IsOrdinal μ) (hw : M.MemberSubset ω μ) (ha : M.CardinalLessOrEqual I A μ)
     (seq : Fseq_space_d I ω A K) : M.CardinalLessOrEqual I K μ := by
-  obtain ⟨δ, ho, hs⟩ := KP.ordinal_successor_l (modelsKP hZF) hμ
+  obtain_dep ⟨δ, ho, hs⟩ := KP.ordinal_successor_l (modelsKP hZF) hμ
   have hμδ := hs.predecessor_mem
-  obtain ⟨ν, hν, inf, ⟨g, hg⟩, _⟩ := common_cardinal_l I hZF ho
+  obtain_dep ⟨ν, hν, inf, ⟨g, hg⟩, _⟩ := common_cardinal_l I hZF ho
     (ordinal_down_l (modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) ho hw hμδ) hμδ hμδ
   obtain ⟨e, he⟩ := ha
   obtain ⟨q, hq⟩ := fseq_bound_l I hZF hω inf (exists_compositionInjection hZF I he hg) seq

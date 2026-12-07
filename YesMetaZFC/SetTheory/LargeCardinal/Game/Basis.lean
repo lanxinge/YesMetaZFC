@@ -29,9 +29,9 @@ theorem Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π : M.Domain}
     (h : Tg_anchor_d (kp_pair_l hKP) γ B X R π) (trans : M.TransitiveSet X)
     (model : Smem_d (kp_pair_l hKP) c X R) :
     M.mem γ X ∧ M.mem B X ∧ Vr_d X γ B ∧ ∀ x, M.mem x B → Rd_entry_d x x π := by
-  obtain ⟨a, V, s, t, height, layer, rank, fixed⟩ := h
-  obtain ⟨ea, _⟩ := height.mem_l hKP trans model
-  obtain ⟨ev, graph⟩ := layer.mem_l hKP trans model
+  obtain_dep ⟨a, V, s, t, height, layer, rank, fixed⟩ := h
+  obtain_dep ⟨ea, _⟩ := height.mem_l hKP trans model
+  obtain_dep ⟨ev, graph⟩ := layer.mem_l hKP trans model
   have hγ := ea ▸ height.member
   have hB := ev ▸ layer.member
   exact ⟨hγ, hB, (rr_rank_mem_l (kp_pair_l hKP) hKP model trans hγ hB).mp (ea ▸ ev ▸ rank),
@@ -39,7 +39,7 @@ theorem Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π : M.Domain}
 
 section Transport
 variable (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 /-- 同一原低层在两侧的完整解释沿实际复合根图交换。 -/
 theorem Tg_anchor_d.extend_l {γ B Y S C W q q' j h a V r s t : M.Domain}
@@ -48,27 +48,27 @@ theorem Tg_anchor_d.extend_l {γ B Y S C W q q' j h a V r s t : M.Domain}
     (right : Rr_layer_d I B C W V t) (rank : Rr_rank_d I C W a V)
     (step : ∀ x b, Rd_entry_d x b r → ∀ E, Rd_entry_d x E t ↔ Rd_entry_d b E j)
     (comp : It_comp_d q j q') : Tg_anchor_d I γ B C W q' := by
-  obtain ⟨a₀, V₀, s₀, t₀, _, old, _, fixed⟩ := prior
+  obtain_dep ⟨a₀, V₀, s₀, t₀, _, old, _, fixed⟩ := prior
   have eq := (left.unique_l hKP old ext).2
-  refine ⟨a, V, s, t, height, right, rank, ?_⟩
+  refine_pack ⟨a, V, s, t, height, right, rank, ?_⟩
   intro x E hxE
-  obtain ⟨b, _, hxb⟩ := left.injection.1.2.2 x (right.injection.1.input_mem_of_pairMember hxE)
+  obtain_dep ⟨b, _, hxb⟩ := left.injection.1.2.2 x (right.injection.1.input_mem_of_pairMember hxE)
   exact (comp.2 x E).mpr ⟨b, fixed x b (eq ▸ hxb), (step x b hxb E).mp hxE⟩
 
 end Transport
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已有真实隶属实例给出完整锚点，不向一般原关系模型添加传递性。 -/
 theorem Tg_anchor_d.of_mem_l {γ B c X R π : M.Domain} (model : Smem_d I c X R)
     (trans : M.TransitiveSet X) (hγ : M.mem γ X) (hB : M.mem B X) (rank : Vr_d X γ B)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x π) : Tg_anchor_d I γ B X R π := by
-  obtain ⟨s, height, _⟩ := rr_layer_mem_l I hZF model trans hγ (rank.ordinal_l hB).transitive
-  obtain ⟨t, layer, graph⟩ := rr_layer_mem_l I hZF model trans hB (rank.transitive_l trans hB)
-  refine ⟨γ, B, s, t, height, layer, (rr_rank_mem_l I (ZF.modelsKP hZF) model trans hγ hB).mpr rank, ?_⟩
+  obtain_dep ⟨s, height, _⟩ := rr_layer_mem_l I hZF model trans hγ (rank.ordinal_l hB).transitive
+  obtain_dep ⟨t, layer, graph⟩ := rr_layer_mem_l I hZF model trans hB (rank.transitive_l trans hB)
+  refine_pack ⟨γ, B, s, t, height, layer, (rr_rank_mem_l I (ZF.modelsKP hZF) model trans hγ hB).mpr rank, ?_⟩
   intro x y hxy
-  obtain ⟨hx, eq⟩ := (graph x y).mp hxy
+  obtain_dep ⟨hx, eq⟩ := (graph x y).mp hxy
   rw [← eq]
   exact fixed x hx
 
@@ -80,7 +80,7 @@ theorem It_diagram_d.anchor_root_l {ω α T J G i c X R β B : M.Domain}
   obtain ⟨π, edge⟩ := tree.map_l hZF (tree.order.refl i ((tree.model_domain i).mpr ⟨c, hc⟩))
   have j := tree.elementary i i π c X R c X R edge hc hc model.1 model.1
   have fixed x (hx : M.mem x X) : Rd_entry_d x x π := by
-    obtain ⟨y, _, image⟩ := j.1.1.2.2 x hx
+    obtain_dep ⟨y, _, image⟩ := j.1.1.2.2 x hx
     exact (tree.identity i π edge x y image).symm ▸ image
   exact ⟨π, edge, fixed, Tg_anchor_d.of_mem_l hZF model ht hβ hB rank (fun x hx => fixed x (ht B hB x hx))⟩
 
@@ -120,8 +120,8 @@ theorem Tg_anchor_d.peer_l {ω β B r Z Q x X R y Y S π σ C₀ C D : M.Domain}
   have inhabited := nd
   obtain ⟨a⟩ := inhabited
   let θ : Env (rt_model_l D nd) n := ⟨fun i => ⟨(ρ.bound i).val, inside i⟩, fun _ => a⟩
-  obtain ⟨f, left, cf⟩ := rr_layer_mem_l I hZF mx xt (j.1.1.output_mem_of_pairMember iC) ct
-  obtain ⟨g, right, dg⟩ := rr_layer_mem_l I hZF my yt (k.1.1.output_mem_of_pairMember iD) dt
+  obtain_dep ⟨f, left, cf⟩ := rr_layer_mem_l I hZF mx xt (j.1.1.output_mem_of_pairMember iC) ct
+  obtain_dep ⟨g, right, dg⟩ := rr_layer_mem_l I hZF my yt (k.1.1.output_mem_of_pairMember iD) dt
   exact ⟨θ, fun _ => rfl, (smap_peer_l hZF hω mz mx.1 my.1 j k left right iC iD nc nd
     φ closed ρ θ (fun i => (ρ.bound i).val) (fun i => (ρ.bound i).val) (fun i => (θ.bound i).val)
     fixed fixed' (fun i => (cf _ _).mpr ⟨(ρ.bound i).property, rfl⟩)
@@ -139,34 +139,34 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_anchor_d.alphabet_l {γ Bγ X R p A a : M.Domain}
     (anchor : Tg_anchor_d I γ Bγ X R p) (function : M.IsSetFunction I p)
     (hA : M.mem A Bγ) (image : Rd_entry_d A a p) :
     ∃ L t, (∀ y, M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R) ∧
       M.IsSetBijectionFromTo I t A L ∧ M.IsRestrictionOf I t p A := by
-  obtain ⟨_,_,_,s,_,layer,_,fixed⟩ := anchor
-  obtain ⟨a',_,hAa⟩ := layer.injection.1.2.2 A hA
+  obtain_dep ⟨_,_,_,s,_,layer,_,fixed⟩ := anchor
+  obtain_dep ⟨a',_,hAa⟩ := layer.injection.1.2.2 A hA
   have eq := function.2 A a' a (fixed A a' hAa) image
   have hAa : Rd_entry_d A a s := eq ▸ hAa
   have graph x y (hx : M.mem x A) : Rd_entry_d x y p ↔ Rd_entry_d x y s := by
     constructor
     · intro hxy
-      obtain ⟨z,_,hxz⟩ := layer.injection.1.2.2 x (layer.transitive A hA x hx)
+      obtain_dep ⟨z,_,hxz⟩ := layer.injection.1.2.2 x (layer.transitive A hA x hx)
       exact function.2 x z y (fixed x z hxz) hxy ▸ hxz
     · exact fixed x y
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨L,spec⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases a (fun _ => R),fun _ => X⟩ X
+  obtain_dep ⟨L,spec⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases a (fun _ => R),fun _ => X⟩ X
   have carrier y : M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R :=
     (spec y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain ⟨t,rest⟩ := ZF.exists_restriction hZF I p A
+  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I p A
   have cut : M.IsRestrictionOf I t s A :=
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩
   have ft : M.IsSetFunctionFromTo I t A X :=
     cut.isSetFunctionFromTo layer.injection.1 (layer.transitive A hA)
   have bound x y (hxy : Rd_entry_d x y t) : M.mem y L := by
-    obtain ⟨hx,hs⟩ := (cut.2 x y).mp hxy
+    obtain_dep ⟨hx,hs⟩ := (cut.2 x y).mp hxy
     exact (carrier y).mpr ⟨ft.output_mem_of_pairMember hxy,
       (layer.predecessors A a hAa y).mpr ⟨x,hx,hs⟩⟩
   have fl : M.IsSetFunctionFromTo I t A L := ⟨ft.1,ft.2.1,fun x hx =>
@@ -175,7 +175,7 @@ theorem Tg_anchor_d.alphabet_l {γ Bγ X R p A a : M.Domain}
   · intro x y z hx hy
     exact layer.injection.2 x y z ((cut.2 x z).mp hx).2 ((cut.2 y z).mp hy).2
   · intro y hy
-    obtain ⟨x,hx,hxy⟩ := (layer.predecessors A a hAa y).mp ((carrier y).mp hy).2
+    obtain_dep ⟨x,hx,hxy⟩ := (layer.predecessors A a hAa y).mp ((carrier y).mp hy).2
     exact ⟨x,hx,(rest.2 x y).mpr ⟨hx,fixed x y hxy⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -189,7 +189,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_anchor_d.native_peer_l {ω γ B r Z Q x X R y Y S π σ C₀ H f : M.Domain}
     (anchor : Tg_anchor_d I γ B X R π) (target : Tg_anchor_d I γ B Y S σ)
@@ -210,17 +210,17 @@ theorem Tg_anchor_d.native_peer_l {ω γ B r Z Q x X R y Y S π σ C₀ H f : M.
     ∃ θ : Env (rt_model_l D nd) n,
       (∀ i, ∃ a, Rd_entry_d a (ρ.bound i).val.val f ∧ Rd_entry_d a (θ.bound i).val.val σ) ∧
       Formula.satisfies θ φ := by
-  obtain ⟨a, U, s, t, _, layer, _, fixed⟩ := anchor
+  obtain_dep ⟨a, U, s, t, _, layer, _, fixed⟩ := anchor
   have eq := (source.unique_l (ZF.modelsKP hZF) layer ext).2
   have lift x y (hxy : Rd_entry_d x y f) : Rd_entry_d x y π := fixed x y (eq ▸ hxy)
-  obtain ⟨b, V, s', t', _, next, _, fixed'⟩ := target
-  obtain ⟨v, hv⟩ := Classical.axiomOfChoice (fun i => (source.image (ρ.bound i).val.val).mp (low i))
+  obtain_dep ⟨b, V, s', t', _, next, _, fixed'⟩ := target
+  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i => (source.image (ρ.bound i).val.val).mp (low i))
   have points i : ∃ z : (rt_model_l D nd).Domain, Rd_entry_d (v i) z.val.val σ := by
-    obtain ⟨z, hz, hz'⟩ := next.injection.1.2.2 (v i) (hv i).1
+    obtain_dep ⟨z, hz, hz'⟩ := next.injection.1.2.2 (v i) (hv i).1
     have old := (j.relation_l I hZF hω mz mx (lift _ _ (hv i).2) iC).mpr (ρ.bound i).property
     exact ⟨⟨⟨z, hz⟩, (k.relation_l I hZF hω mz my (fixed' _ _ hz') iD).mp old⟩,
       fixed' _ _ hz'⟩
-  obtain ⟨v', hv'⟩ := Classical.axiomOfChoice points
+  obtain_dep ⟨v', hv'⟩ := Classical.axiomOfChoice points
   have inhabited := nd
   obtain ⟨d⟩ := inhabited
   let θ : Env (rt_model_l D nd) n := ⟨v', fun _ => d⟩
@@ -240,7 +240,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_basis_d (γ B C₀ w X R C p : M.Domain) : Prop :=
+noncomputable def Tg_basis_d (γ B C₀ w X R C p : M.Domain) : Prop :=
   Rd_entry_d C₀ C p ∧ ∃ a V z t,
     Rr_layer_d I γ X R a z ∧ Rr_layer_d I B X R V t ∧ Rr_rank_d I X R a V ∧
     Rr_truth_d I X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => a) ∧
@@ -248,11 +248,11 @@ def Tg_basis_d (γ B C₀ w X R C p : M.Domain) : Prop :=
 
 theorem Tg_basis_d.anchor_l {γ B C₀ w X R C p : M.Domain}
     (h : Tg_basis_d I γ B C₀ w X R C p) : Tg_anchor_d I γ B X R p := by
-  obtain ⟨_,a,V,z,t,height,layer,rank,_,_,fixed⟩ := h
-  exact ⟨a,V,z,t,height,layer,rank,fixed⟩
+  obtain_dep ⟨_,a,V,z,t,height,layer,rank,_,_,fixed⟩ := h
+  exact_pack ⟨a,V,z,t,height,layer,rank,fixed⟩
 
 variable (hZF : M.Models ZF)
-local notation "J" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 现有传递隶属初值直接产生原生基底；一般原模型随后使用同一关系证书。 -/
 theorem Tg_basis_d.of_mem_l {γ B C₀ w c X R C p : M.Domain}
@@ -260,15 +260,15 @@ theorem Tg_basis_d.of_mem_l {γ B C₀ w c X R C p : M.Domain}
     (hγ : M.mem γ X) (hB : M.mem B X) (limit : M.IsLimitOrdinal γ) (rank : Vr_d X γ B)
     (omega : M.mem w B) (image : Rd_entry_d C₀ C p)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x p) : Tg_basis_d J γ B C₀ w X R C p := by
-  obtain ⟨s,height,_⟩ := rr_layer_mem_l J hZF model trans hγ limit.1.transitive
-  obtain ⟨t,layer,graph⟩ := rr_layer_mem_l J hZF model trans hB (rank.transitive_l trans hB)
+  obtain_dep ⟨s,height,_⟩ := rr_layer_mem_l J hZF model trans hγ limit.1.transitive
+  obtain_dep ⟨t,layer,graph⟩ := rr_layer_mem_l J hZF model trans hB (rank.transitive_l trans hB)
   have truth : Rr_truth_d J X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => γ) := by
     let nx : Nonempty {x // M.mem x X} := ⟨⟨γ,hγ⟩⟩
     let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨γ,hγ⟩,fun _ => ⟨γ,hγ⟩⟩
     exact ⟨fun _ => hγ,(smem_formula_l J model nx _ ρ).mp
       ((Formula.satisfies_isLimitOrdinal_iff ..).mpr
         ((rt_limit_l trans nx (ZF.modelsKP hZF) ⟨γ,hγ⟩).mpr limit))⟩
-  refine ⟨image,γ,B,s,t,height,layer,
+  refine_pack ⟨image,γ,B,s,t,height,layer,
     (rr_rank_mem_l J (ZF.modelsKP hZF) model trans hγ hB).mpr rank,truth,
     (model.2 w B).mpr ⟨trans B hB w omega,hB,omega⟩,?_⟩
   intro x y hxy

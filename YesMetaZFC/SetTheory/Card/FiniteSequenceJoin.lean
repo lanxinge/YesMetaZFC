@@ -25,7 +25,7 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
       M.IsRestrictionOf I f F n ∧ Fs_tail_d I n m F g := by
   have no := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
   have mo := hω.members_areOrdinals (ZF.modelsKP hZF) m hm
-  obtain ⟨k, hk, _⟩ := ordinalAddition_existsUnique hZF I n mo
+  obtain_dep ⟨k, hk, _⟩ := ordinalAddition_existsUnique hZF I n mo
   let ρ : Env M 4 := ⟨Fin.cases n (Fin.cases m (Fin.cases f (fun _ => g))), fun _ => A⟩
   let φ : BinarySchema 4 := {
     code := closedₛ .disj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
@@ -39,12 +39,12 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     rfl
   have disjoint i j (hi : M.mem i n) (hj : M.mem j m) (h : M.IsOrdinalAddition I i n j) : False :=
     KP.mem_irrefl_d (modelsKP hZF) i (ordinalAddition_left_member_mem_value hZF I no (mo.mem hj) hi h)
-  obtain ⟨F, hF, he⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := k) (target := A) (by
+  obtain_dep ⟨F, hF, he⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := k) (target := A) (by
     intro i hi
     rcases (ordinalAddition_mem_iff hZF I mo hk).mp hi with hi | ⟨j, hj, ha⟩
-    · obtain ⟨x, _, hx⟩ := hf.2.2 i hi
+    · obtain_dep ⟨x, _, hx⟩ := hf.2.2 i hi
       exact ⟨x, (sat i x).mpr (Or.inl hx)⟩
-    · obtain ⟨x, _, hx⟩ := hg.2.2 j hj
+    · obtain_dep ⟨x, _, hx⟩ := hg.2.2 j hj
       exact ⟨x, (sat i x).mpr (Or.inr ⟨j, hj, ha, hx⟩)⟩) (by
     intro i _ x y hx hy
     rcases (sat i x).mp hx with hx | ⟨j, hj, ha, hx⟩ <;>
@@ -63,7 +63,7 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     exact (ordinalAddition_mem_iff hZF I mo hk).mpr (h.elim
       (fun h => Or.inl (hf.input_mem_of_pairMember h)) (fun ⟨j, hj, ha, _⟩ => Or.inr ⟨j, hj, ha⟩))
-  refine ⟨k, F, ordinalAddition_mem_omega hZF I hω hn hm hk, hk, hF, ⟨hf.1.1, ?_⟩, hg.1.1, ?_⟩
+  refine_pack ⟨k, F, ordinalAddition_mem_omega hZF I hω hn hm hk, hk, hF, ⟨hf.1.1, ?_⟩, hg.1.1, ?_⟩
   · intro i x
     exact ⟨fun h => ⟨hf.input_mem_of_pairMember h, (graph i x).mpr (Or.inl h)⟩,
       fun ⟨hi, h⟩ => ((graph i x).mp h).elim id (fun ⟨j, hj, ha, _⟩ => (disjoint i j hi hj ha).elim)⟩
@@ -71,7 +71,7 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     constructor
     · intro h
       have hj := hg.input_mem_of_pairMember h
-      obtain ⟨i, hi, _⟩ := ordinalAddition_existsUnique hZF I n (mo.mem hj)
+      obtain_dep ⟨i, hi, _⟩ := ordinalAddition_existsUnique hZF I n (mo.mem hj)
       exact ⟨hj, i, hi, (graph i x).mpr (Or.inr ⟨j, hj, hi, h⟩)⟩
     · rintro ⟨hj, i, hi, h⟩
       rcases (graph i x).mp h with h | ⟨l, hl, hh, h⟩

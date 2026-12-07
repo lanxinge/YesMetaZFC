@@ -41,10 +41,10 @@ theorem smem_restriction_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
   · constructor
     · intro hg v hv
       let v' : L.Domain := ⟨v, hH A.val A.property v hv⟩
-      obtain ⟨i, s, his⟩ := hg v' ((smem_member_l I hM hT v' A).mpr hv)
+      obtain_dep ⟨i, s, his⟩ := hg v' ((smem_member_l I hM hT v' A).mpr hv)
       exact ⟨i.val, s.val, (smem_kpair_l I hM hT hH v' i s).mp his⟩
     · intro hg v hv
-      obtain ⟨i, s, his⟩ := hg v.val ((smem_member_l I hM hT v A).mp hv)
+      obtain_dep ⟨i, s, his⟩ := hg v.val ((smem_member_l I hM hT v A).mp hv)
       have ht := trans_kpair_l hH v.property his
       exact ⟨⟨i, ht.1⟩, ⟨s, ht.2⟩, (smem_kpair_l I hM hT hH v _ _).mpr his⟩
   · constructor
@@ -87,8 +87,8 @@ theorem selem_restriction_l (hZF : M.Models ZF) {ω χ H c T d N S α p q}
     readₛ smem_restriction_l I hSub.source hT htr hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) _ _ _ _
   have hqp : M.MemberSubset q p := by
     intro v hv
-    obtain ⟨i, s, his⟩ := hq.1 v hv
-    obtain ⟨w, hw, hwp⟩ := ((hq.2 i s).mp ⟨v, his, hv⟩).2
+    obtain_dep ⟨i, s, his⟩ := hq.1 v hv
+    obtain_dep ⟨w, hw, hwp⟩ := ((hq.2 i s).mp ⟨v, his, hv⟩).2
     exact I.unique hw his ▸ hwp
   have hqH := ZF.h_subsets_l I hZF hχ hH (hSub.subset p hp) q hqp
   obtain ⟨a, ha⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (Fin.cases rfl (fun _ => rfl))

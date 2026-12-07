@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 将原 Hχ 对具体准备的 MA 力迫沿原回嵌反射，在恢复档案的那个滤子下解释。 -/
 theorem co_preparation_ma_collapse_l {ω η χ K H c d S R f : M.Domain} (hw : M.IsOmega ω)

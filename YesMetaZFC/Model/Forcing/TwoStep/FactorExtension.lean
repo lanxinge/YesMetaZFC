@@ -27,12 +27,12 @@ theorem two_step_factors_over_l (O : Cond_order_d M B R z) (Z : M.Models ZF)
         Miso_over_d (extension_l M Z C S C V) F (Gval_d M C S C V) (fun a => Gval_d E Q J Q H (j a)) := by
   let G := First_generic_d M B R V
   let E := extension_l M Z B R z G
-  obtain ⟨g₀,Q,D,J,hQ,hD,hJ,K,g₁,_⟩ := two_step_factors_l O Z h L nT pre g
+  obtain_dep ⟨g₀,Q,D,J,hQ,hD,hJ,K,g₁,_⟩ := two_step_factors_l O Z h L nT pre g
   let H := Second_generic_d M Z B R z G V Q D
   obtain ⟨x,hx⟩ := g.inhabited
-  obtain ⟨p,s,ps,_,pb,_⟩ := (h.conditions x).mp (g.proper x hx).1
+  obtain_dep ⟨p,s,ps,_,pb,_⟩ := (h.conditions x).mp (g.proper x hx).1
   have gb : G b := ⟨h.base,x,p,s,hx,ps,pb.2.2⟩
-  obtain ⟨j,checks,full,inj⟩ := check_map_l O Z g₀ gb
+  obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O Z g₀ gb
   have rel a c (ha : E.mem a Q) (hc : E.mem c Q) : Entry_d E a c D ↔ Entry_d E a c J :=
     ⟨fun h => (hJ a c).mpr ⟨ha,hc,h⟩,fun h => ((hJ a c).mp h).2.2⟩
   have same : V = Compose_generic_d M B R z C G H := funext fun x => propext (two_step_recover_l O Z h L g hQ hD x)
@@ -40,8 +40,8 @@ theorem two_step_factors_over_l (O : Cond_order_d M B R z) (Z : M.Models ZF)
       Miso_over_d (extension_l M Z C S C V') (extension_l E (preserves_zf_l O Z g₀) Q J Q H)
         (Gval_d M C S C V') (fun a => Gval_d E Q J Q H (j a)) := by
     subst V'
-    obtain ⟨f,val,mem,fi,fo⟩ := two_step_iso_l O Z g₀ h L hQ hD rel K g₁ gb
+    obtain_dep ⟨f,val,mem,fi,fo⟩ := two_step_iso_l O Z g₀ h L hQ hD rel K g₁ gb
     exact ⟨f,mem,fi,fo,curry_ground_l O Z g₀ h K g₁ (same ▸ g) f val fi gb j checks⟩
-  exact ⟨g₀,gb,Q,D,J,hQ,hD,hJ,K,g₁,j,checks,full,inj,over V same⟩
+  exact_pack ⟨g₀,gb,Q,D,J,hQ,hD,hJ,K,g₁,j,checks,full,inj,over V same⟩
 
 end YesMetaZFC.Model.Forcing.Internal

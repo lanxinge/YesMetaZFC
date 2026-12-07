@@ -16,11 +16,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
+noncomputable def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .implicationDistributionAxiomSet => graph .implicationDistribution
   | .selfImplicationAxiomSet => graph .selfImplication
@@ -33,12 +33,12 @@ def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFun
   | .equalityReflexivityAxiomSet => graph .equalityReflexivity
   | symbol => PureRelatedStage.interpretation.function symbol
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureRelatedStage.interpretation.relation
 
-def functionCovered : FunctionSymbol → Bool
+noncomputable def functionCovered : FunctionSymbol → Bool
   | .implicationDistributionAxiomSet => true
   | .selfImplicationAxiomSet => true
   | .weakeningAxiomSet => true
@@ -49,7 +49,7 @@ def functionCovered : FunctionSymbol → Bool
   | .quantifierDistributionAxiomSet => true
   | .equalityReflexivityAxiomSet => true
   | symbol => PureRelatedStage.functionCovered symbol
-def relationCovered := PureRelatedStage.relationCovered
+noncomputable def relationCovered := PureRelatedStage.relationCovered
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
 theorem prior_extension : CoveredExtension PureRelatedStage.interpretation interpretation.function interpretation.relation
@@ -134,7 +134,7 @@ theorem membership_specification (hℳ : Theory.Models ℳ theory) (kind : Kind)
 theorem propositional_axioms (hℳ : Theory.Models ℳ theory) :
     FormalSystem.propositional_axiom_schema_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   intro code
-  exact ⟨membership_specification hℳ .implicationDistribution code,
+  exact_pack ⟨membership_specification hℳ .implicationDistribution code,
     membership_specification hℳ .selfImplication code,
     membership_specification hℳ .weakening code,
     membership_specification hℳ .contradiction code,

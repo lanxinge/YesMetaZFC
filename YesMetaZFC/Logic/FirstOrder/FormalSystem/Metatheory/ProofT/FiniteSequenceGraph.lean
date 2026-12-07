@@ -22,6 +22,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 有限序列图只需要的对象理论合同。 -/
 structure FiniteSequenceGraphSupport (T : SetTheory)
     extends ArithmeticSupport T where
@@ -43,20 +44,20 @@ structure FiniteSequenceEvaluationSupport (T : SetTheory)
     ∀ {sentence}, finite_sequence_formal_system_theory sentence → T sentence
 
 /-- 有限图项满足函数图与递归构造相等的对象条件。 -/
-def finite_sequence_graph_condition {bound free : SetContext}
+noncomputable def finite_sequence_graph_condition {bound free : SetContext}
     (start : Nat) (elements : List (SetTerm bound free))
     (graph : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_condition graph ∧ₘ
     (graph ≐ₘ standard_sequence_from start elements)
 
 /-- 有限图中元素成员的直接对象条件。 -/
-def finite_sequence_graph_member_condition {bound free : SetContext}
+noncomputable def finite_sequence_graph_member_condition {bound free : SetContext}
     (start : Nat) (elements : List (SetTerm bound free))
     (member : SetTerm bound free) : SetFormula bound free :=
   member ∈ₘ standard_sequence_from start elements
 
 /-- 图条件的固定点实例，供下游按需要追加定义合同。 -/
-def finite_sequence_graph_definition_instance {bound free : SetContext}
+noncomputable def finite_sequence_graph_definition_instance {bound free : SetContext}
     (start : Nat) (elements : List (SetTerm bound free))
     (graph : SetTerm bound free) : SetFormula bound free :=
   (graph ≐ₘ standard_sequence_from start elements) ↔ₘ

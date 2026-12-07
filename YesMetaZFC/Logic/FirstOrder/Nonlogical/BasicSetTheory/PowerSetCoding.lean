@@ -17,10 +17,10 @@ open scoped Symbols
 
 /-! ## 二值编码规格 -/
 
-def binary_value_set_term {bound free : SetContext} : SetTerm bound free :=
+noncomputable def binary_value_set_term {bound free : SetContext} : SetTerm bound free :=
   {numₘ(0), numₘ(1)}ₘ
 
-def power_set_bijection_member_condition {bound free : SetContext}
+noncomputable def power_set_bijection_member_condition {bound free : SetContext}
     (natural element : SetTerm bound free) : SetFormula bound free :=
   let natural' := natural.weakenFree SetSort.set
   let element' := element.weakenFree SetSort.set
@@ -40,20 +40,20 @@ def power_set_bijection_member_condition {bound free : SetContext}
   (element ∈ₘ (𝒫ₘ(natural) ×ₘ
       Mapₘ(natural, binary_value_set_term))) ∧ₘ pointwise_condition
 
-def power_set_bijection_spec {bound free : SetContext}
+noncomputable def power_set_bijection_spec {bound free : SetContext}
     (natural candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
     (power_set_bijection_member_condition
       (natural.weakenFree SetSort.set) element)
 
-def power_set_bijection_separation_exists {bound free : SetContext}
+noncomputable def power_set_bijection_separation_exists {bound free : SetContext}
     (natural : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (power_set_bijection_spec
     (natural.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
-def power_set_bijection_predicate {free : SetContext}
+noncomputable def power_set_bijection_predicate {free : SetContext}
     (natural : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -62,13 +62,13 @@ def power_set_bijection_predicate {free : SetContext}
     (power_set_bijection_member_condition
       (natural.weakenFree SetSort.set) element).abstractFreeTop
 
-def power_set_bijection_definition_instance {bound free : SetContext}
+noncomputable def power_set_bijection_definition_instance {bound free : SetContext}
     (natural candidate : SetTerm bound free) : SetFormula bound free :=
   is_natural_number_formula natural ⟶ₘ
     ((candidate ≐ₘ chiₘ(natural)) ↔ₘ
       power_set_bijection_spec natural candidate)
 
-def power_set_bijection_definition_axiom : SetSentence :=
+noncomputable def power_set_bijection_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
   let natural : SetOpenTerm free := .fvar (.there .here)
   let candidate : SetOpenTerm free := .fvar .here
@@ -77,13 +77,13 @@ def power_set_bijection_definition_axiom : SetSentence :=
 
 /-! ## 理论组合与嵌入 -/
 
-def power_set_bijection_separation_theory : SetTheory :=
+noncomputable def power_set_bijection_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (natural : SetOpenTerm free),
       sentence = (power_set_bijection_predicate natural).separation_axiom) ∨
     index_order_theory sentence
 
-def power_set_bijection_theory : SetTheory :=
+noncomputable def power_set_bijection_theory : SetTheory :=
   Theory.insert power_set_bijection_definition_axiom
     power_set_bijection_separation_theory
 

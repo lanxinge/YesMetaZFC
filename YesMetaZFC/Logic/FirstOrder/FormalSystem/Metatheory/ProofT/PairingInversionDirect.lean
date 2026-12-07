@@ -65,19 +65,19 @@ private theorem neg_numeral_equality_rename_empty
   simp only [Formula.renameFree, Formula.rename, Renaming.free,
     Formula.renameMapped, finite_numeral_term_renameMapped]
 
-private def pair_right_context {free : SetContext}
+private noncomputable def pair_right_context {free : SetContext}
     (tag : Nat) : SetTerm [SetSort.set] free :=
   godel_pairing_term
     (Term.weakenBound SetSort.set (numₘ(tag) : SetTerm [] free))
     (.bvar .here)
 
-private def pair_left_context {free : SetContext}
+private noncomputable def pair_left_context {free : SetContext}
     (right : SetTerm [] free) : SetTerm [SetSort.set] free :=
   godel_pairing_term
     (.bvar .here)
     (Term.weakenBound SetSort.set right)
 
-private def pair_right_context_of_left {free : SetContext}
+private noncomputable def pair_right_context_of_left {free : SetContext}
     (left : SetTerm [] free) : SetTerm [SetSort.set] free :=
   godel_pairing_term
     (Term.weakenBound SetSort.set left)

@@ -21,17 +21,17 @@ open scoped Symbols
 /-! ## 复合母集与成员条件 -/
 
 /-- 文献三重复合对应的幂集项。 -/
-abbrev power_set_binary_union_term {bound free : SetContext}
+noncomputable abbrev power_set_binary_union_term {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   𝒫ₘ(left ∪ₘ right)
 
 /-- 笛卡尔积构造使用的四重复合母集。 -/
-abbrev cartesian_product_bound_term {bound free : SetContext}
+noncomputable abbrev cartesian_product_bound_term {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   𝒫ₘ(power_set_binary_union_term left right)
 
 /-- `element` 是 `left` 与 `right` 中元素组成的规范有序对。 -/
-def cartesian_product_member_condition {bound free : SetContext}
+noncomputable def cartesian_product_member_condition {bound free : SetContext}
     (left right element : SetTerm bound free) : SetFormula bound free :=
   let leftCoordinate : SetTerm bound (SetSort.set :: free) := .fvar .here
   let rightCoordinate : SetTerm bound
@@ -46,7 +46,7 @@ def cartesian_product_member_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- `product` 恰由母集中满足坐标条件的元素组成。 -/
-def cartesian_product_spec {bound free : SetContext}
+noncomputable def cartesian_product_spec {bound free : SetContext}
     (left right product : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification product
@@ -58,7 +58,7 @@ def cartesian_product_spec {bound free : SetContext}
         (right.weakenFree SetSort.set) element)
 
 /-- 对固定两个集合断言满足笛卡尔积规格的结果存在。 -/
-def cartesian_product_exists {bound free : SetContext}
+noncomputable def cartesian_product_exists {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   let product : SetTerm bound (SetSort.set :: free) := .fvar .here
   (cartesian_product_spec
@@ -69,7 +69,7 @@ def cartesian_product_exists {bound free : SetContext}
 /-! ## 参数化分离实例与理论 -/
 
 /-- 以 `left`、`right` 为参数的笛卡尔积筛选谓词。 -/
-def cartesian_product_predicate {free : SetContext}
+noncomputable def cartesian_product_predicate {free : SetContext}
     (left right : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -80,26 +80,26 @@ def cartesian_product_predicate {free : SetContext}
       (right.weakenFree SetSort.set) element).abstractFreeTop
 
 /-- 复合母集与规范有序对所需的最小描述符理论。 -/
-def cartesian_product_base_theory : SetTheory :=
+noncomputable def cartesian_product_base_theory : SetTheory :=
   Theory.union ordered_pair_operator_theory
     (Theory.union power_set_operator_theory
       binary_union_operator_theory)
 
 /-- 在复合项基础上加入全部类型化笛卡尔积分离实例。 -/
-def cartesian_product_theory : SetTheory :=
+noncomputable def cartesian_product_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (left right : SetOpenTerm free),
       sentence = (cartesian_product_predicate left right).separation_axiom) ∨
     cartesian_product_base_theory sentence
 
 /-- 笛卡尔积函数符号的开放定义实例。 -/
-def cartesian_product_definition_instance {bound free : SetContext}
+noncomputable def cartesian_product_definition_instance {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ≐ₘ (left ×ₘ right)) ↔ₘ
     cartesian_product_spec left right candidate
 
 /-- 笛卡尔积函数符号的闭定义公理。 -/
-def cartesian_product_definition_axiom : SetSentence :=
+noncomputable def cartesian_product_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (cartesian_product_definition_instance
       (.fvar (.there (.there .here)) :
@@ -110,7 +110,7 @@ def cartesian_product_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-- 在笛卡尔积存在理论上加入二元函数符号。 -/
-def cartesian_product_operator_theory : SetTheory :=
+noncomputable def cartesian_product_operator_theory : SetTheory :=
   Theory.insert cartesian_product_definition_axiom cartesian_product_theory
 
 /-! ## 结构自然性 -/

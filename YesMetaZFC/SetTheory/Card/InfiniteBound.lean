@@ -35,8 +35,8 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
   obtain ⟨G, hG⟩ := hY
   have hwκ := hω.subset_limitOrdinal (ZF.modelsKP hZF)
     (infiniteCardinal_isLimitOrdinal hZF I hω (omega_cardinal_l I hZF hω) hκ)
-  obtain ⟨e, he, heω⟩ := hω.1.1
-  obtain ⟨l, hl, hlω⟩ := hω.1.2 e heω
+  obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  obtain_dep ⟨l, hl, hlω⟩ := hω.1.2 e heω
   have hne : e ≠ l := by intro hh; subst l; exact he e hl.predecessor_mem
   obtain ⟨W, hW⟩ := exists_cartesianProduct hZF I κ κ
   let ρ : Env M 5 := ((((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push X).push e).push l
@@ -55,10 +55,10 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
   obtain ⟨H, hH⟩ := exists_setInjectionFromTo_of_denote hZF I φ ρ (source := U) (target := W) (by
     intro x hx
     by_cases hxx : M.mem x X
-    · obtain ⟨n, _, hxn⟩ := hF.1.2.2 x hxx
+    · obtain_dep ⟨n, _, hxn⟩ := hF.1.2.2 x hxx
       obtain ⟨p, hp⟩ := I.total e n
       exact ⟨p, (hφ x p).mpr (Or.inl ⟨hxx, n, hxn, hp⟩)⟩
-    · obtain ⟨n, _, hxn⟩ := hG.1.2.2 x (((hU x).mp hx).resolve_left hxx)
+    · obtain_dep ⟨n, _, hxn⟩ := hG.1.2.2 x (((hU x).mp hx).resolve_left hxx)
       obtain ⟨p, hp⟩ := I.total l n
       exact ⟨p, (hφ x p).mpr (Or.inr ⟨hxx, n, hxn, hp⟩)⟩) (by
     intro x _ p q hp hq

@@ -15,8 +15,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem ft_power_condition_l (hZF : M.Models ZF) {ω δ V X}
     (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ) (hV : V_d I δ V) (hX : M.mem X V) :
     ∃ A, M.IsPowerSetOf A X ∧ Ft_cond_d I ω V A := by
-  obtain ⟨S, A, power, stationary⟩ := fs_all_exists_l I hZF hω X
-  exact ⟨A, power, v_power_mem_l I hV hδ hX power,
+  obtain_dep ⟨S, A, power, stationary⟩ := fs_all_exists_l I hZF hω X
+  exact_pack ⟨A, power, v_power_mem_l I hV hδ hX power,
     X, S, stationary.union_l I hZF hω, stationary⟩
 
 /-- 平稳子集以同一并支撑成为加强；无额外投影或正规性假设。 -/
@@ -26,7 +26,7 @@ theorem ft_stationary_refine_l (hZF : M.Models ZF) {ω δ V A T X S}
     (stationary : Fs_stationary_d I ω X S T) :
     Ft_cond_d I ω V T ∧ Ft_le_d (M := M) T A := by
   have hT := stationary.union_l I hZF hω
-  refine ⟨⟨v_subset_mem_l I hV hA.1 sub, X, S, hT, stationary⟩,
+  refine_pack ⟨⟨v_subset_mem_l I hV hA.1 sub, X, S, hT, stationary⟩,
     X, X, hT, union, fun _ h => h, ?_⟩
   intro z hz
   exact ⟨z, sub z hz, fun x => ⟨fun hx => ⟨hx, stationary.2.1 z hz x hx⟩, And.left⟩⟩
@@ -41,10 +41,10 @@ theorem ft_rank_exists_l (hZF : M.Models ZF) {ω δ V}
       M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     YesMetaZFC.Model.Forcing.Internal.Cond_order_d M P R P ∧
     (∃ a, M.mem a P) := by
-  obtain ⟨P, R, carrier, order, valid, _⟩ := ft_exists_l hZF ω V
+  obtain_dep ⟨P, R, carrier, order, valid, _⟩ := ft_exists_l hZF ω V
   obtain ⟨α, hα⟩ := hδ.2.1
   have ha := ZF.v_ordinal_mem_l (kp_pair_l (ZF.modelsKP hZF)) hZF hV hα
-  obtain ⟨A, _, condition⟩ := ft_power_condition_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω hδ hV ha
-  exact ⟨P, R, carrier, order, valid, A, (carrier A).mpr condition⟩
+  obtain_dep ⟨A, _, condition⟩ := ft_power_condition_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω hδ hV ha
+  exact_pack ⟨P, R, carrier, order, valid, A, (carrier A).mpr condition⟩
 
 end YesMetaZFC.SetTheory.Stationary

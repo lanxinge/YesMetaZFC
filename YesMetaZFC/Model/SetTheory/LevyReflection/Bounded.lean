@@ -7,13 +7,13 @@ import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Substitution
 namespace YesMetaZFC.SetTheory
 open Definitional.Project
 
-def lr_truth_s (φ : UnarySchema 1) : BinarySchema 1 where
+noncomputable def lr_truth_s (φ : UnarySchema 1) : BinarySchema 1 where
   code := closedₛ[lr_rel_closed_l φ.code.erase φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 2) (Fin.cases .newest (fun _ => .bound 1))
 
-def Lr_truth_d {M : Structure} (φ : UnarySchema 1) (X q y : M.Domain) : Prop :=
+noncomputable def Lr_truth_d {M : Structure} (φ : UnarySchema 1) (X q y : M.Domain) : Prop :=
   (lr_truth_s φ).denote (⟨fun _ => X, fun _ => X⟩ : Env M 1) q y
 
-def lr_truth_m {d} (φ : UnarySchema 1) (X q y : Term d) : Formula 1 d :=
+noncomputable def lr_truth_m {d} (φ : UnarySchema 1) (X q y : Term d) : Formula 1 d :=
   binary_pred_m (lr_truth_s φ) (fun _ => X) q y
 
 @[simp] theorem lr_truth_closed_l {d} (φ : UnarySchema 1) (X q y : Term d)

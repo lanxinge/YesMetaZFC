@@ -20,7 +20,7 @@ theorem of_derives (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {sentence :
     (h : Derives intrinsic_zfc_theory [] sentence) :
     ∃ proof, mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof
       ((IntrinsicQuotation.quote sentence).eval (Env.empty : Env 𝒩 [] [])) := by
-  obtain ⟨proof, hp, hProof⟩ := (ReducedProvability.provable_satisfies sentence).mp
+  obtain_dep ⟨proof, hp, hProof⟩ := (ReducedProvability.provable_satisfies sentence).mp
     ((ReducedProvability.necessitation h).semantically_entails 𝒩 h𝒩)
   exact ⟨proof, hp, (codeProof_quotation _ _).mpr hProof⟩
 
@@ -39,7 +39,7 @@ theorem forall_elimination (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ((syntax_satisfies _).mpr (numeral_wellFormed h𝒩 hValues body.abstractFreeTop))
     ((syntax_satisfies _).mpr (PureSourceNumeralSyntax.graph_closedTerm h𝒩 hi hn hg))
     (numeral_point h𝒩 body hValues hn)
-  obtain ⟨proof, hp, hProof⟩ := hProof
+  obtain_dep ⟨proof, hp, hProof⟩ := hProof
   exact ⟨_, ReducedProofComposition.modus_ponens_code h𝒩
     (formula_natural h𝒩 (numeralValues_natural hValues) (body.forallFreeTop SetSort.set)) hInstance
     ((syntax_satisfies _).mpr (numeral_wellFormed h𝒩 hValues (body.forallFreeTop SetSort.set)))
@@ -61,7 +61,7 @@ theorem specialize_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     cases sort
     have hTail : NumeralValues 𝒩 (fun i => values (i + 1)) := fun i => hValues (i + 1)
     have hUniversal := ih (body.forallFreeTop SetSort.set) (Derives.forall_intro hDerives) hTail
-    obtain ⟨input, hi, hg⟩ := (hValues 0).2
+    obtain_dep ⟨input, hi, hg⟩ := (hValues 0).2
     have h := forall_elimination h𝒩 body hTail hi (hValues 0).1 hg hUniversal
     rw [ObjectCodeInstantiation.prepend_eta] at h
     exact h
@@ -101,8 +101,8 @@ theorem values_modus_ponens (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hLeft : ProvableCode 𝒩 (formula 𝒩 values left))
     (hImp : ProvableCode 𝒩 (formula 𝒩 values (.imp left right))) :
     ProvableCode 𝒩 (formula 𝒩 values right) := by
-  obtain ⟨premise, hp, hPremise⟩ := hLeft
-  obtain ⟨implication, hi, hImplication⟩ := hImp
+  obtain_dep ⟨premise, hp, hPremise⟩ := hLeft
+  obtain_dep ⟨implication, hi, hImplication⟩ := hImp
   exact ⟨_, ReducedProofComposition.modus_ponens_code h𝒩
     (formula_natural h𝒩 (numeralValues_natural hValues) left) (formula_natural h𝒩 (numeralValues_natural hValues) right)
     ((syntax_satisfies _).mpr (numeral_wellFormed h𝒩 hValues left))

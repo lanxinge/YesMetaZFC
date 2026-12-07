@@ -6,10 +6,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (W : N.Models ZF) (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "L" => ZF.modelsKP W
-local notation "I" => kp_pair_l K
-local notation "J" => kp_pair_l L
+local_alias "K" => ZF.modelsKP Z
+local_alias "L" => ZF.modelsKP W
+local_alias "I" => kp_pair_l K
+local_alias "J" => kp_pair_l L
 variable (e : N.Domain → M.Domain) (ei : Function.Injective e)
 variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
 include ei ef
@@ -20,18 +20,18 @@ theorem co_trans_history_image_l {ω z c κ U D S α T Q G H : N.Domain}
     (src : Smem_d J c D S) (ext : Extensional (smdl_structure_l J (R := S) src.1.2.1))
     (hist : Co_trans_history_d W ω z c κ U α T Q G H) :
     Co_trans_history_d Z (e ω) (e z) (e c) (e κ) (e U) (e α) (e T) (e Q) (e G) (e H) := by
-  obtain ⟨diag,lin,steps,limits⟩ :=
+  obtain_dep ⟨diag,lin,steps,limits⟩ :=
     il_iteration_image_l W Z e ei ef hw hw' hist.diagram hist.linear hist.first src.1 ext hist.steps hist.limits
   have entry := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
-  refine ⟨diag,lin,(entry z c Q).mp hist.first,?_,steps,limits,?_⟩
+  refine_pack ⟨diag,lin,(entry z c Q).mp hist.first,?_,steps,limits,?_⟩
   · intro i iα
     obtain ⟨j,ja,rfl⟩ := (ef α i).mp iα
-    obtain ⟨d,X,R,jd,tr,m⟩ := hist.rows j ja
-    exact ⟨e d,e X,e R,(entry j d Q).mp jd,image_transitive_l e ef tr,image_smem_l e ei ef L K m⟩
+    obtain_dep ⟨d,X,R,jd,tr,m⟩ := hist.rows j ja
+    exact_pack ⟨e d,e X,e R,(entry j d Q).mp jd,image_transitive_l e ef tr,image_smem_l e ei ef L K m⟩
   · intro i u iu
-    obtain ⟨j,v,jv,rfl,rfl⟩ := (image_entries_l e ef hist.steps.1.1 i u).mp iu
-    obtain ⟨ja,p,s⟩ := hist.filter_index j v jv
+    obtain_dep ⟨j,v,jv,rfl,rfl⟩ := (image_entries_l e ef hist.steps.1.1 i u).mp iu
+    obtain_dep ⟨ja,p,s⟩ := hist.filter_index j v jv
     exact ⟨mem.mpr ja,e p,image_successor_l (hEN := Z.1) e ei ef W.1 s⟩
 
 include W Z in
@@ -56,17 +56,17 @@ theorem co_history_stage_image_l {ω z c κ U α T Q G H β S Q' G' H' i : N.Dom
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have val {F : N.Domain} (rel : N.IsSetRelation J F) {x : M.Domain} (a : Rd_entry_d (e i) x (e F)) :
       ∃ y, e y = x := by
-    obtain ⟨_,b,_,_,eq⟩ := (image_entries_l e ef rel (e i) x).mp a
+    obtain_dep ⟨_,b,_,_,eq⟩ := (image_entries_l e ef rel (e i) x).mp a
     exact ⟨b,eq⟩
   have arrow {F : N.Domain} (rel : N.IsSetRelation J F) {k f : M.Domain} (a : It_map_d (e F) k (e i) f) :
       ∃ g, e g = f := by
-    obtain ⟨r,_,rf⟩ := a
-    obtain ⟨s,g,_,_,eq⟩ := (image_entries_l e ef rel r f).mp rf
+    obtain_dep ⟨r,_,rf⟩ := a
+    obtain_dep ⟨s,g,_,_,eq⟩ := (image_entries_l e ef rel r f).mp rf
     exact ⟨g,eq⟩
   have earlier k (h : k = e i ∨ M.mem k (e i)) : ∃ j, (j = i ∨ N.mem j i) ∧ e j = k := by
     rcases h with rfl | h
     · exact ⟨i,.inl rfl,rfl⟩
-    · obtain ⟨j,ji,eq⟩ := (ef i k).mp h
+    · obtain_dep ⟨j,ji,eq⟩ := (ef i k).mp h
       exact ⟨j,.inr ji,eq⟩
   have moveLeg {F k f : N.Domain} : It_map_d F k i f ↔ It_map_d (e F) (e k) (e i) (e f) :=
     co_history_leg_iff_l W Z e ei ef

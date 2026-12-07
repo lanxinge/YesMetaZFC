@@ -7,10 +7,10 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SmallGraph
 universe u v
 variable {M : Structure.{u}} {B R z S F : M.Domain} {U : M.Domain → Prop}
 
-private def fb_values_l (B : M.Domain) (U : M.Domain → Prop) (S : M.Domain) (x : SG_set.{v}) : Prop :=
+private noncomputable def fb_values_l (B : M.Domain) (U : M.Domain → Prop) (S : M.Domain) (x : SG_set.{v}) : Prop :=
   ∃ t, M.mem t S ∧ Val_d M B U t x
 
-private def fb_structure_l (b : ∃ x : SG_set.{v}, fb_values_l B U S x) : Structure where
+private noncomputable def fb_structure_l (b : ∃ x : SG_set.{v}, fb_values_l B U S x) : Structure where
   Domain := {x : SG_set.{v} // fb_values_l B U S x}
   nonempty := b.elim fun x h => ⟨⟨x,h⟩⟩
   mem x y := x.val ∈ y.val
@@ -18,7 +18,7 @@ private def fb_structure_l (b : ∃ x : SG_set.{v}, fb_values_l B U S x) : Struc
 section Eval
 variable (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep_schema_d M)
 variable (g : Generic_d M B R z U)
-local notation "W" => Fb_code_d M B R z S F
+local_alias "W" => Fb_code_d M B R z S F
 
 private theorem fb_defined_l {n} (C : Formula 1 (n+6)) (c : C.FreeClosed) (ρ : Env M n) :
     Defined_d M (W C ρ) :=
@@ -55,12 +55,12 @@ private theorem fb_eval_imp_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T : 
 
 variable (wf : _root_.WellFounded M.mem) (like : Setlike_d.{u,v} M) (supp : Supp_d M B S)
 variable (table : Fb_eq_table_d M B R z S F) (avail : ∃ x : SG_set.{v}, fb_values_l B U S x)
-local notation "E" => fb_structure_l avail
+local_alias "E" => fb_structure_l avail
 
-private def fb_value_l (t : M.Domain) (x : (E).Domain) : Prop :=
+private noncomputable def fb_value_l (t : M.Domain) (x : (E).Domain) : Prop :=
   M.mem t S ∧ Val_d M B U t x.val
 
-local notation "V" => fb_value_l avail
+local_alias "V" => fb_value_l avail
 
 include O kp sep g wf like supp in
 private theorem fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (E).Domain → Prop}
@@ -81,22 +81,22 @@ private theorem fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (E).
       simp only [T,Fb_code_d,Formula.satisfies_existsMem_iff,Formula.satisfies_rename,fb_env_quant_l]
       exact exists_congr fun t => and_congr_right fun _ => fb_code_neg_l kp.1 C (ρ.push t))
   have value t (ht : M.mem t S) : ∃ x : (E).Domain, V t x := by
-    obtain ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ⟨S,ht,supp⟩
+    obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ⟨S,ht,supp⟩
     exact ⟨⟨x,t,ht,hx⟩,ht,hx⟩
   have eval : Eval_d M B R z U (fun p => ∀ t, M.mem t S → W C (ρ.push t) p)
       (∀ t, M.mem t S → ∃ x, V t x ∧ A x) := by
     apply eval_all_sep_l O g kp.1 sep hd hc
     intro t ht
-    obtain ⟨x,vx⟩ := value t ht
+    obtain_dep ⟨x,vx⟩ := value t ht
     exact eval_congr_l (h t x vx) ⟨fun a => ⟨x,vx,a⟩,
       fun ⟨y,vy,a⟩ => (Subtype.ext (val_unique_l vy.2 vx.2) : y = x) ▸ a⟩
   refine eval_congr_l eval ⟨?_,?_⟩
   · intro all x
-    obtain ⟨t,ht,vx⟩ := x.property
-    obtain ⟨y,vy,a⟩ := all t ht
+    obtain_dep ⟨t,ht,vx⟩ := x.property
+    obtain_dep ⟨y,vy,a⟩ := all t ht
     exact (Subtype.ext (val_unique_l vy.2 vx) : y = x) ▸ a
   · intro h t ht
-    obtain ⟨x,vx⟩ := value t ht
+    obtain_dep ⟨x,vx⟩ := value t ht
     exact ⟨x,vx,h x⟩
 
 include O kp sep g wf supp table in
@@ -132,7 +132,7 @@ private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.Fre
   case falsum =>
     simp only [fb_code_m,Formula.satisfies_falsum_iff]
     exact ⟨⟨fun _ _ _ _ h => h,fun p pB pn h => by
-      obtain ⟨_,_,no⟩ := h p (below_refl_l O pB pn)
+      obtain_dep ⟨_,_,no⟩ := h p (below_refl_l O pB pn)
       exact no⟩,⟨fun ⟨_,_,h⟩ => h,False.elim⟩⟩
   case truth =>
     simp only [fb_code_m,Formula.satisfies_truth_iff]
@@ -216,8 +216,8 @@ theorem fb_delta_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep
   have full (x : L.Domain) (y : E.Domain) : E.mem y (e x) ↔ ∃ w : L.Domain, L.mem w x ∧ e w = y := by
     constructor
     · intro h
-      obtain ⟨t,tS,tx⟩ := x.property
-      obtain ⟨s,b,sb,_,sy⟩ := (val_mem_l M tx).mp h
+      obtain_dep ⟨t,tS,tx⟩ := x.property
+      obtain_dep ⟨s,b,sb,_,sy⟩ := (val_mem_l M tx).mp h
       exact ⟨⟨y.val,s,(supp_entry_l M supp tS sb).1,sy⟩,h,Subtype.ext rfl⟩
     · rintro ⟨w,h,rfl⟩
       exact h

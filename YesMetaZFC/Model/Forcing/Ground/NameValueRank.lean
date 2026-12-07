@@ -26,27 +26,27 @@ theorem np_small_support_l (hZF : M.Models ZF) {m V B t : M.Domain}
     (ht : M.mem t V) (name : Name_d M B t) :
     ∃ S, M.mem S V ∧ M.mem t S ∧ Supp_d M B S := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨α,A,hα,rankA,sub⟩ := (ZF.v_unfold_l I hZF rank t).mp ht
-  obtain ⟨β,hβ,ab⟩ := limit.2.2 α hα
-  obtain ⟨X,rankX⟩ := ZF.v_exists_l I hZF (limit.1.mem hβ)
+  obtain_dep ⟨α,A,hα,rankA,sub⟩ := (ZF.v_unfold_l I hZF rank t).mp ht
+  obtain_dep ⟨β,hβ,ab⟩ := limit.2.2 α hα
+  obtain_dep ⟨X,rankX⟩ := ZF.v_exists_l I hZF (limit.1.mem hβ)
   have htX := (ZF.v_unfold_l I hZF rankX t).mpr ⟨α,A,ab,rankA,sub⟩
   have hX := ZF.v_mem_l I hZF rankX rank hβ
   have tr := v_transitive_l I rankX
-  obtain ⟨S,htS,supp⟩ := name
+  obtain_dep ⟨S,htS,supp⟩ := name
   let φ : UnarySchema 1 := { code := .mem 0 1 }
   let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-  obtain ⟨W,sep⟩ := ZF.separation_exists_d hZF φ ρ X
+  obtain_dep ⟨W,sep⟩ := ZF.separation_exists_d hZF φ ρ X
   have read a : M.mem a W ↔ M.mem a X ∧ M.mem a S := sep a
   refine ⟨W,v_subset_mem_l I rank hX (fun a ha => ((read a).mp ha).1),
     (read t).mpr ⟨htX,htS⟩,?_⟩
   intro a ha p hp
-  obtain ⟨haX,haS⟩ := (read a).mp ha
-  obtain ⟨s,b,pair,sS,bB⟩ := supp a haS p hp
-  obtain ⟨v,vp,sv⟩ := (kpair_union_l M pair s).mpr (Or.inl rfl)
+  obtain_dep ⟨haX,haS⟩ := (read a).mp ha
+  obtain_dep ⟨s,b,pair,sS,bB⟩ := supp a haS p hp
+  obtain_dep ⟨v,vp,sv⟩ := (kpair_union_l M pair s).mpr (Or.inl rfl)
   exact ⟨s,b,pair,(read s).mpr ⟨tr v (tr p (tr a haX p hp) v vp) s sv,sS⟩,bB⟩
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任何名字的实际取值留在同一旧序数给出的秩界内。 -/
 theorem name_value_rank_l {δ X B R z b : M.Domain} (rank : V_d I δ X) (O : Cond_order_d M B R z)
@@ -62,36 +62,36 @@ theorem name_value_rank_l {δ X B R z b : M.Domain} (rank : V_d I δ X) (O : Con
   let E := extension_l M Z B R z G
   let ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain ⟨S,tS,supp⟩ := qval_name_l tx
-  obtain ⟨A,F,fn,rf⟩ := name_rank_graph_l Z S
-  obtain ⟨D,_,dv⟩ := support_values_l Z O g (g.proper b gb).1 supp e ec
+  obtain_dep ⟨S,tS,supp⟩ := qval_name_l tx
+  obtain_dep ⟨A,F,fn,rf⟩ := name_rank_graph_l Z S
+  obtain_dep ⟨D,_,dv⟩ := support_values_l Z O g (g.proper b gb).1 supp e ec
   have entries := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZE.1
   have old {α : M.Domain} (oa : M.IsOrdinal α) : E.IsOrdinal (e α) :=
     image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z g) oa
   have rankRead s a (edge : Entry_d E (e s) a (e F)) : ∃ α, Rk_d I s α ∧ e α = a := by
-    obtain ⟨r,α,ra,rs,eq⟩ := (image_entries_l e ef fn.1.1 (e s) a).mp edge
+    obtain_dep ⟨r,α,ra,rs,eq⟩ := (image_entries_l e ef fn.1.1 (e s) a).mp edge
     have h := ei rs
     subst r
     exact ⟨α,((rf s α).mp ra).2,eq⟩
   let ρ : Env E 2 := ⟨Fin.cases (e F) (fun _ => D),fun _ => D⟩
   let φ : UnarySchema 2 := {code := closedₛ (nv_bad_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)}
   have sat s : φ.denote ρ s ↔ Nv_bad_d J D (e F) s := readₛ nv_bad_sat_l J ZE.1 ..
-  obtain ⟨K,sep⟩ := ZF.separation_exists_d ZE φ ρ (e S)
+  obtain_dep ⟨K,sep⟩ := ZF.separation_exists_d ZE φ ρ (e S)
   have bad s := (sep s).trans (and_congr_right fun _ => sat s)
   have empty : ∀ s, ¬ E.mem s K := by
     intro s sk
-    obtain ⟨a,aK,least⟩ := entry_min_l ZE ⟨s,sk⟩
-    obtain ⟨_,v,α,β,av,aα,rv,nb⟩ := (bad a).mp aK
-    obtain ⟨u,uS,rfl,uv⟩ := (dv a v).mp av
+    obtain_dep ⟨a,aK,least⟩ := entry_min_l ZE ⟨s,sk⟩
+    obtain_dep ⟨_,v,α,β,av,aα,rv,nb⟩ := (bad a).mp aK
+    obtain_dep ⟨u,uS,rfl,uv⟩ := (dv a v).mp av
     obtain ⟨γ,ru,rfl⟩ := rankRead u α aα
-    obtain ⟨V,rV⟩ := ZF.v_exists_l J ZE (old ru.ordinal)
-    obtain ⟨_,_,_,minimum⟩ := rv
+    obtain_dep ⟨V,rV⟩ := ZF.v_exists_l J ZE (old ru.ordinal)
+    obtain_dep ⟨_,_,_,minimum⟩ := rv
     apply nb (minimum (e γ) V rV ?_)
     intro y hy
-    obtain ⟨s,p,sp,_,sy⟩ := (qval_mem_l O Z g uv).mp hy
+    obtain_dep ⟨s,p,sp,_,sy⟩ := (qval_mem_l O Z g uv).mp hy
     have sS : M.mem s S := by
-      obtain ⟨a,ab,au⟩ := sp
-      obtain ⟨v,q,vp,vs,_⟩ := supp u uS a au
+      obtain_dep ⟨a,ab,au⟩ := sp
+      obtain_dep ⟨v,q,vp,vs,_⟩ := supp u uS a au
       exact (kpair_injective_l M vp ab).1 ▸ vs
     obtain ⟨ξ,rs⟩ := ZF.rk_exists_l I Z s
     obtain ⟨η,ry⟩ := ZF.rk_exists_l J ZE y

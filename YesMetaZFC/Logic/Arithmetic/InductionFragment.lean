@@ -5,19 +5,19 @@ import YesMetaZFC.Logic.FirstOrder.QuantifierFragment
 namespace YesMetaZFC.Logic.Arithmetic.Fragment
 open FirstOrder
 set_option autoImplicit false
-local notation "σ" => signature_m
-local notation "N" => sort_m.num
+local_alias "σ" => signature_m
+local_alias "N" => sort_m.num
 
-abbrev Class_m := {Δ : SortContext σ} → OpenFormula σ (N :: Δ) → Prop
+noncomputable abbrev Class_m := {Δ : SortContext σ} → OpenFormula σ (N :: Δ) → Prop
 
 inductive axiom_m (F : Class_m) : Sentence σ → Prop where
   | number {θ : Sentence σ} : Q.theory_m θ → axiom_m F θ
   | induction {Δ : SortContext σ} (φ : OpenFormula σ (N :: Δ)) :
       F φ → axiom_m F (Metatheory.Formula.forall_close (PA.induction_m φ))
 
-abbrev theory_m (F : Class_m) : Theory σ := axiom_m F
-abbrev Open_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) : Prop := φ.quantifier_sorts_m (fun _ => false)
-abbrev qf_m : Theory σ := theory_m (fun φ => Open_m φ)
+noncomputable abbrev theory_m (F : Class_m) : Theory σ := axiom_m F
+noncomputable abbrev Open_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) : Prop := φ.quantifier_sorts_m (fun _ => false)
+noncomputable abbrev qf_m : Theory σ := theory_m (fun φ => Open_m φ)
 
 theorem extends_q_m (F : Class_m) : Theory.Extends (theory_m F) Q.theory_m := axiom_m.number
 

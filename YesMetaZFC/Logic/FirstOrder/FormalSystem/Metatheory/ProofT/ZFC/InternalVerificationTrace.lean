@@ -16,7 +16,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def verificationRoot (φ : SetSentence) : SetOpenTerm [.set] :=
+noncomputable def verificationRoot (φ : SetSentence) : SetOpenTerm [.set] :=
   IntrinsicQuotation.node 1 [(.fvar .here), (IntrinsicQuotation.quote φ : SetOpenTerm []).weakenFree SetSort.set]
 
 theorem verificationMatrix_trace (φ : SetSentence) :

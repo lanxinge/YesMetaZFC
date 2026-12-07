@@ -33,7 +33,7 @@ set_predicate Td_trace_d / td_trace_m (c e a n h k τ w) in M using I :=
 
 end
 
-def td_trace0_m : Formula 1 8 :=
+noncomputable def td_trace0_m : Formula 1 8 :=
   td_trace_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
 theorem td_trace0_closed_l : td_trace0_m.FreeClosed := by simp -implicitDefEqProofs [td_trace0_m]
@@ -41,12 +41,12 @@ theorem td_trace0_closed_l : td_trace0_m.FreeClosed := by simp -implicitDefEqPro
 theorem Td_trace_d.mono_l (I : kpair_convention_l.Interpretation M) {c e a n h h' k τ w : M.Domain}
     (trace : Td_trace_d I c e a n h k τ w) (sub : M.MemberSubset h h') :
     Td_trace_d I c e a n h' k τ w := by
-  obtain ⟨v,ℓ,κ,u,b,request,move,answer,pair⟩ := trace
-  exact ⟨v,ℓ,κ,u,b,request.mono_l I sub,move,answer.mono_l I sub,pair⟩
+  obtain_dep ⟨v,ℓ,κ,u,b,request,move,answer,pair⟩ := trace
+  exact_pack ⟨v,ℓ,κ,u,b,request.mono_l I sub,move,answer.mono_l I sub,pair⟩
 
 variable (I : kpair_convention_l.Interpretation M)
 
-def Td_trace_at_d (N R c e a n h k τ w : M.Domain) : Prop :=
+noncomputable def Td_trace_at_d (N R c e a n h k τ w : M.Domain) : Prop :=
   Rr_truth_d I N R td_trace0_m (fun i => [c,e,a,n,h,k,τ,w].get i)
 
 theorem td_trace_native_l {N R : M.Domain} (nx : ∃ x, M.mem x N)
@@ -80,14 +80,14 @@ theorem Td_trace_at_d.image_l (hZF : M.Models ZF)
       M.PairMember I k k' j ∧ M.PairMember I τ τ' j ∧ M.PairMember I u u' j ∧
       Td_trace_at_d I P S c' e' a' n' h' k' τ' u' := by
   have members := trace.1
-  obtain ⟨n',hn,inn⟩ := map.1.1.2.2 n (members 3)
-  obtain ⟨k',hk,ik⟩ := map.1.1.2.2 k (members 5)
-  obtain ⟨τ',hτ,iτ⟩ := map.1.1.2.2 τ (members 6)
-  obtain ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 7)
+  obtain_dep ⟨n',hn,inn⟩ := map.1.1.2.2 n (members 3)
+  obtain_dep ⟨k',hk,ik⟩ := map.1.1.2.2 k (members 5)
+  obtain_dep ⟨τ',hτ,iτ⟩ := map.1.1.2.2 τ (members 6)
+  obtain_dep ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 7)
   have digits := (numbers.omega_map_l I hZF hΩ mn mp map en ep numbers').2
-  obtain ⟨n₀,_,in₀⟩ := numbers'.injection.1.2.2 m (numbers.injection.1.input_mem_of_pairMember index)
+  obtain_dep ⟨n₀,_,in₀⟩ := numbers'.injection.1.2.2 m (numbers.injection.1.input_mem_of_pairMember index)
   have eq := map.1.1.1.2 n n₀ n' (digits m n n₀ index in₀) inn
-  exact ⟨n',k',τ',u',eq ▸ in₀,ik,iτ,iu,
+  exact_pack ⟨n',k',τ',u',eq ▸ in₀,ik,iτ,iu,
     trace.map_l I hZF hΩ mn mp map td_trace0_closed_l
       (Fin.cases (points 0) (Fin.cases (points 1) (Fin.cases (points 2) (Fin.cases inn
         (Fin.cases (points 3) (Fin.cases ik (Fin.cases iτ (Fin.cases iu (fun i => Fin.elim0 i)))))))))⟩
@@ -118,7 +118,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_power_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
@@ -130,13 +130,13 @@ theorem td_power_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E := by
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨A,hA⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases U.val (fun _ => R),fun _ => X⟩ X
+  obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases U.val (fun _ => R),fun _ => X⟩ X
   have letters x : M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R :=
     (hA x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx hN U P letters carrier code
-  obtain ⟨k,hk⟩ := count
+  obtain_dep ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx hN U P letters carrier code
+  obtain_dep ⟨k,hk⟩ := count
   have small := ZF.exists_compositionInjection hZF I hj hk
-  obtain ⟨E,enum⟩ := td_enum_l hZF letters small z.property chosen
+  obtain_dep ⟨E,enum⟩ := td_enum_l hZF letters small z.property chosen
   exact ⟨A,E,letters,small,enum⟩
 
 /-- 实际子集族使用包含单射，无须另外给出编码函数。 -/
@@ -168,7 +168,7 @@ theorem td_code_sat_l {N : Structure.{u}} (hN : N.Models KP) {d} (ρ : Env N d) 
     Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l hN) hN.1,Definitional.Term.eval_weaken]
   rfl
 
-def Td_code_d (J : kpair_convention_l.Interpretation M) (X R S δ : M.Domain) : Prop :=
+noncomputable def Td_code_d (J : kpair_convention_l.Interpretation M) (X R S δ : M.Domain) : Prop :=
   Rr_truth_d J (n := 1) X R (td_code_m (.bound 0) (.bound 1)) (Fin.cases S (fun _ => δ))
 
 /-- 初始模型内的实际字母单射产生编码不变量。 -/
@@ -208,9 +208,9 @@ theorem Td_code_d.enum_l {Ω X R : M.Domain} (nx : ∃ x, M.mem x X)
     funext (Fin.cases rfl (fun _ => rfl))
   have truth := (rr_truth_native_l I nx (td_code_m (.bound 0) (.bound 1))
     (by simp -implicitDefEqProofs) v).mp (values.symm ▸ code)
-  obtain ⟨U',V',P',alphabet',power',coding⟩ :=
+  obtain_dep ⟨U',V',P',alphabet',power',coding⟩ :=
     (td_code_sat_l hN ⟨v,fun _ => S⟩ (.bound 0) (.bound 1)).mp truth
-  obtain ⟨P,B,power,carrier,small⟩ := count.native_l hZF nx δ
+  obtain_dep ⟨P,B,power,carrier,small⟩ := count.native_l hZF nx δ
   have eu := (alphabet'.ext_l hN.1 alphabet).1
   have ep : P' = P := hN.1.eq_of_same_members _ _
     (fun x => (power' x).trans (power x).symm)
@@ -229,6 +229,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} {Ar Sr : M.Domain}
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Td_archive_row_d (α : Type u) where
   v : Fin 62 → α
   i : α
@@ -243,7 +244,7 @@ structure Td_archive_row_d (α : Type u) where
   ancestors : α
   enumeration : α
 
-def Td_archive_row_d.values_d {α : Type u} (s : Td_archive_row_d α) : Fin 73 → α :=
+noncomputable def Td_archive_row_d.values_d {α : Type u} (s : Td_archive_row_d α) : Fin 73 → α :=
   Fin.addCases (m := 62) (n := 11) s.v
     (fun i => [s.i,s.c,s.X,s.R,s.p,s.L,s.U,s.z,s.depth,s.ancestors,s.enumeration].get i)
 
@@ -288,19 +289,19 @@ structure Td_archive_source_d (Ω c₀ X₀ Ar Sr D₀ : M.Domain) (s : Td_archi
   support_below : Rd_entry_d s.L (s.v 21) s.R
   alphabet_code : Td_code_d I s.X s.R (s.v 22) (s.v 21)
 
-def Td_archive_view_d (v : Fin 62 → M.Domain) (g N R c e a z h m : M.Domain) : Prop :=
+noncomputable def Td_archive_view_d (v : Fin 62 → M.Domain) (g N R c e a z h m : M.Domain) : Prop :=
   ∃ n k τ w, M.PairMember I m n z ∧ M.PairMember I (v 25) k g ∧
     M.PairMember I (v 0) τ g ∧ M.PairMember I (v 4) w g ∧
     Td_trace_at_d I N R c e a n h k τ w ∧
     ∃ s, M.PairMember I (v 44) s g ∧ Td_play_at_d I N R c a h s
 
-def Td_archive_entry_d (Ω c₀ X₀ Ar Sr N R χ c e a z h m r D₀ q : M.Domain) : Prop :=
+noncomputable def Td_archive_entry_d (Ω c₀ X₀ Ar Sr N R χ c e a z h m r D₀ q : M.Domain) : Prop :=
   ∃ s : Td_archive_row_d M.Domain, Rt_tuple_d s.values_d r ∧ Td_archive_source_d I Ω c₀ X₀ Ar Sr D₀ s ∧
     ∃ l V Δ g, Ic_common_d I s.X s.R N R s.L l s.U V Δ g ∧
       (M.PairMember I l χ R ∨ l = χ) ∧ Tg_root_square_d D₀ s.p q g ∧
         Td_archive_view_d I s.v g N R c e a z h m
 
-def Td_archive_d (Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q : M.Domain) : Prop :=
+noncomputable def Td_archive_d (Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q : M.Domain) : Prop :=
   ∀ m r, M.PairMember I m r D → Td_archive_entry_d I Ω c₀ X₀ Ar Sr N R χ c e a z h m r D₀ q
 
 /-- 空集同时给出零长档案函数与全部对应的初始实例。 -/
@@ -319,7 +320,7 @@ theorem Td_archive_entry_d.read_l {Ω c₀ X₀ N R χ c e a z h m r D₀ q : M.
     ∃ l V Δ g, Ic_common_d I s.X s.R N R s.L l s.U V Δ g ∧
       (M.PairMember I l χ R ∨ l = χ) ∧ Tg_root_square_d D₀ s.p q g ∧
         Td_archive_view_d I s.v g N R c e a z h m := by
-  obtain ⟨s',code',rest⟩ := entry
+  obtain_dep ⟨s',code',rest⟩ := entry
   exact Td_archive_row_d.eq_l (rt_tuple_inj_l code' code) ▸ rest
 
 /-- 数字图只识别档案轮号；请求与回答从当前模型中的同一历史直接读出。 -/
@@ -331,7 +332,7 @@ theorem Td_archive_view_d.read_l {cN N R g z m : M.Domain} {v : Fin 62 → M.Dom
     ∃ k τ w : (smdl_structure_l I (R := R) mn.2.1).Domain,
       Td_trace_d (kp_pair_l hN) c e a n h k τ w ∧
       (∀ i : Fin 3, M.PairMember I (v ([25,0,4].get i)) ([k,τ,w].get i).val g) := by
-  obtain ⟨n',k,τ,w,idx,ik,iτ,iw,trace,_⟩ := view
+  obtain_dep ⟨n',k,τ,w,idx,ik,iτ,iw,trace,_⟩ := view
   have eq := numbers.2 m n' n.val idx index
   subst n'
   let kn := (⟨k,trace.1 5⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
@@ -350,12 +351,12 @@ theorem Td_archive_d.mono_l {Ω c₀ X₀ D cN N R χ c e a z h h' D₀ q : M.Do
     (sub : ∀ x, M.mem x N → M.PairMember I x h R → M.PairMember I x h' R) :
     Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h' D₀ q := by
   intro m r hr
-  obtain ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,trace,t,point,play⟩ := old m r hr
-  exact ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,
+  obtain_dep ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,trace,t,point,play⟩ := old m r hr
+  exact_pack ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,
     trace.mono_l I mn hN member sub,t,point,play.mono_l I mn hN member sub⟩
 
 variable (hZF : M.Models ZF)
-local notation "J" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一次实际父边与已复合共同图使用同一批像，轮号不被重置。 -/
 theorem Td_archive_view_d.image_l
@@ -368,12 +369,12 @@ theorem Td_archive_view_d.image_l
     (points : ∀ i : Fin 4, Rd_entry_d ([c,e,a,h].get i) ([c',e',a',h'].get i) j)
     (square : ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j)) :
     Td_archive_view_d J v g' P S c' e' a' z' h' m := by
-  obtain ⟨n,k,τ,u,index,ik,iτ,iu,trace,s,is,play⟩ := view
-  obtain ⟨n',k',τ',u',index',kk,ττ,uu,moved⟩ :=
+  obtain_dep ⟨n,k,τ,u,index,ik,iτ,iu,trace,s,is,play⟩ := view
+  obtain_dep ⟨n',k',τ',u',index',kk,ττ,uu,moved⟩ :=
     trace.image_l J hZF hΩ mn mp map en ep numbers numbers' points index
-  obtain ⟨s',ss,played⟩ := play.image_l J hZF hΩ mn mp map
+  obtain_dep ⟨s',ss,played⟩ := play.image_l J hZF hΩ mn mp map
     (Fin.cases (points 0) (Fin.cases (points 2) (Fin.cases (points 3) (fun i => Fin.elim0 i))))
-  exact ⟨n',k',τ',u',index',(square _ _ _ ik).mpr kk,
+  exact_pack ⟨n',k',τ',u',index',(square _ _ _ ik).mpr kk,
     (square _ _ _ iτ).mpr ττ,(square _ _ _ iu).mpr uu,moved,s',(square _ _ _ is).mpr ss,played⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -388,7 +389,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_archive_links_d (o Q G E D : M.Domain) : Prop :=
+noncomputable def Td_archive_links_d (o Q G E D : M.Domain) : Prop :=
   ∀ m r, ∀ s : Td_archive_row_d M.Domain, Rd_entry_d m r D → Rt_tuple_d s.values_d r →
     Rd_entry_d s.i s.c Q ∧ It_map_d G o s.i s.p ∧
       ∃ p κ F, Rd_entry_d s.i p E ∧ It_payload_d p κ s.L F
@@ -406,9 +407,9 @@ theorem Td_archive_links_d.extend_l (hZF : M.Models ZF)
     (extension : It_extension_d α ξ k T Q G E β T' Q' G' E') :
     Td_archive_links_d o Q' G' E' D := by
   intro m r s entry code
-  obtain ⟨node,root,p,κ,F,move,payload⟩ := links m r s entry code
+  obtain_dep ⟨node,root,p,κ,F,move,payload⟩ := links m r s entry code
   have hi := (tree.diagram.model_domain s.i).mpr ⟨s.c,node⟩
-  exact ⟨extension.2.2.1 s.i s.c node,(extension.2.2.2.1 o s.i s.p hi).mpr root,
+  exact_pack ⟨extension.2.2.1 s.i s.c node,(extension.2.2.2.1 o s.i s.p hi).mpr root,
     p,κ,F,extension.2.2.2.2.1 s.i p move,payload⟩
 
 /-- 精确追加的行码决定同一源行，不重新选择模型、节点或根边。 -/
@@ -435,7 +436,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_clear_d (D n T : M.Domain) : Prop := ∀ m r, ∀ s : Td_archive_row_d M.Domain,
+noncomputable def Td_clear_d (D n T : M.Domain) : Prop := ∀ m r, ∀ s : Td_archive_row_d M.Domain,
   Rd_entry_d m r D → Rt_tuple_d s.values_d r → ¬ Rd_entry_d s.i n T
 
 theorem Td_clear_d.empty_l {D n T : M.Domain} (empty : ∀ x, ¬ M.mem x D) : Td_clear_d D n T := by
@@ -481,7 +482,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_archive_d.step_l
     {Ω c₀ X₀ D cN N R cP P S μ ν U V Γ t j χ w z w' z' c e a h c' e' a' h' D₀ q q' : M.Domain}
@@ -504,14 +505,14 @@ theorem Td_archive_d.step_l
       (⟨x,hx⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain) ⟨y,hy⟩
       (fun v => same v.val v.property))
   intro m r entry
-  obtain ⟨s,code,source,l,W,Δ,g,common,upper,root,view⟩ := old m r entry
+  obtain_dep ⟨s,code,source,l,W,Δ,g,common,upper,root,view⟩ := old m r entry
   have low : Rd_entry_d l κ.val R := upper.elim
     (fun h => (v_ordinal_l (kp_pair_l hN) rank).transitive
       ⟨χ,(mn.2.2.2 χ κ.val bound).1⟩ bound ⟨l,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain ⟨l',W',g',next,cap,graph⟩ := step.native_archive_step_l hZF mn mp hN
+  obtain_dep ⟨l',W',g',next,cap,graph⟩ := step.native_archive_step_l hZF mn mp hN
     (ep.native_l I mp.2.1) κ K rank below square s.X s.R s.L l s.U W Δ g common low
-  exact ⟨s,code,source,l',W',Δ,g',next,Or.inl cap,
+  exact_pack ⟨s,code,source,l',W',Δ,g',next,Or.inl cap,
     root.comp_l (common.graph_comp_l hZF next graph) roots,
     view.image_l hZF hΩ mn mp map en ep numbers numbers' points graph⟩
 
@@ -546,14 +547,14 @@ theorem Td_archive_d.advance_l
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
   have ordinal := limit.1.mem (show Nn.mem ⟨κ,(mn.2.2.2 κ μ below).1⟩ ⟨μ,first.left_rank.1⟩ from below)
   intro m r entry
-  obtain ⟨row,code,source,l₀,B,Dg,g,common,upper,root,view⟩ := old m r entry
+  obtain_dep ⟨row,code,source,l₀,B,Dg,g,common,upper,root,view⟩ := old m r entry
   have low : Rd_entry_d l₀ κ R := upper.elim
     (fun h => ordinal.transitive ⟨χ,(mn.2.2.2 χ κ bound).1⟩ bound ⟨l₀,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain ⟨l',B',g',next,cap,graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP
+  obtain_dep ⟨l',B',g',next,cap,graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP
     (ey.native_l I my.2.1) κ₀ K rank point below above inverse square
       row.X row.R row.L l₀ row.U B Dg g common low
-  exact ⟨row,code,source,l',B',Dg,g',next,Or.inl cap,
+  exact_pack ⟨row,code,source,l',B',Dg,g',next,Or.inl cap,
     root.comp_l (common.graph_comp_l hZF next graph) roots,
     view.image_l hZF hΩ mn my map en ey numbers numbers' points graph⟩
 

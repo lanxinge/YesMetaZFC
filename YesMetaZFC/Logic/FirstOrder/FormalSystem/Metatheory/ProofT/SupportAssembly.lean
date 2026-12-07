@@ -10,7 +10,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportAssembly
 open Nonlogical.BasicSetTheory NatPacket SupportParameters
 set_option autoImplicit false
 
-def predicate {free : SetContext} : (kind : Kind) →
+noncomputable def predicate {free : SetContext} : (kind : Kind) →
     Arguments signature [] free (List.replicate kind.arity SetSort.set) → SetPredicate free
   | .domain, .cons relation .nil => relation_coordinate_predicate .domain relation
   | .range, .cons relation .nil => relation_coordinate_predicate .range relation
@@ -25,17 +25,17 @@ def predicate {free : SetContext} : (kind : Kind) →
   | .symmetricDifference, .cons left (.cons right .nil) => symmetric_difference_predicate left right
   | .inductiveCore, .cons source .nil => inductive_core_predicate source
 
-def openAxiom (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
+noncomputable def openAxiom (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
   (predicate kind parameters.args).separation_open_axiom
 
-def sentence (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetSentence :=
+noncomputable def sentence (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetSentence :=
   (predicate kind parameters.args).separation_axiom
 
 /-- 每个族只有一份固定开放公式，其自由槽恰好是原证书中的项参数。 -/
-def template (kind : Kind) : SetOpenFormula (List.replicate kind.arity SetSort.set) :=
+noncomputable def template (kind : Kind) : SetOpenFormula (List.replicate kind.arity SetSort.set) :=
   (predicate kind (SyntaxEncode.substitutionArguments _ VariableSubstitution.freeId)).separation_open_axiom
 
-def instantiate (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
+noncomputable def instantiate (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) : SetOpenFormula parameters.free :=
   (template kind).substituteFree (SyntaxDecode.substitution parameters.args)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportAssembly

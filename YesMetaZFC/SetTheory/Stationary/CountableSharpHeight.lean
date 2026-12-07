@@ -26,7 +26,7 @@ theorem cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
   let d : T₀.Domain := ⟨j δ,δT⟩
   have pairT (a b : F.Domain) (ha : F.mem a T) (hb : F.mem b T) :
       ∃ p, F.mem p T ∧ Pair_d F p a b := by
-    obtain ⟨p,hp⟩ := KP.exists_pair t ⟨a,ha⟩ ⟨b,hb⟩
+    obtain_dep ⟨p,hp⟩ := KP.exists_pair t ⟨a,ha⟩ ⟨b,hb⟩
     refine ⟨p.val,p.property,fun x => ⟨?_,?_⟩⟩
     · intro hx
       rcases (hp ⟨x,tr p.val p.property x hx⟩).mp hx with eq | eq
@@ -42,17 +42,17 @@ theorem cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
   have limitF := (rt_limit_l tr nt f d).mp reg.isLimitOrdinal
   have limit : N.IsLimitOrdinal δ := by
     refine ⟨image_ordinal_reflect_l j ji jf zF.1 limitF.1,?_,?_⟩
-    · obtain ⟨x,hx⟩ := limitF.2.1
-      obtain ⟨a,ha,_⟩ := (jf δ x).mp hx
+    · obtain_dep ⟨x,hx⟩ := limitF.2.1
+      obtain_dep ⟨a,ha,_⟩ := (jf δ x).mp hx
       exact ⟨a,ha⟩
     · intro x hx
-      obtain ⟨y,hy,hxy⟩ := limitF.2.2 (j x) (mem.mpr hx)
+      obtain_dep ⟨y,hy,hxy⟩ := limitF.2.2 (j x) (mem.mpr hx)
       obtain ⟨a,ha,rfl⟩ := (jf δ y).mp hy
       exact ⟨a,ha,mem.mp hxy⟩
   have graph {μ g : N.Domain} (hμ : N.mem μ δ) (fn : N.IsSetFunctionFromTo I g μ δ) : F.mem (j g) T := by
     apply capture
     intro p hp
-    obtain ⟨x,y,pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨x,y,pair⟩ := fn.1.1 p hp
     let xy : Rd_entry_d x y g := ⟨p,pair,hp⟩
     exact ⟨x,y,limit.1.transitive μ hμ x (fn.input_mem_of_pairMember xy),fn.output_mem_of_pairMember xy,pair⟩
   have imageFn {μ g} (fn : N.IsSetFunctionFromTo I g μ δ) : F.IsSetFunctionFromTo J (j g) (j μ) (j δ) :=
@@ -64,16 +64,16 @@ theorem cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
     let vals : F.IsOrdinalValuedSequence J (j g) (j μ) :=
       ⟨⟨image_ordinal_l j ji jf zN.1 (fun _ => KP.mem_minimal_exists_d f) cofinal.2.1.1.1.1,fn.1,fn.2.1⟩,
         fun _ _ _ hx => limitF.1.mem (fn.output_mem_of_pairMember hx)⟩
-    obtain ⟨Q,range,union⟩ := cofinal.2.2.1.2.2
+    obtain_dep ⟨Q,range,union⟩ := cofinal.2.2.1.2.2
     have rangeF : F.IsRangeOf J (j Q) (j g) := by
       intro y
       constructor
       · intro hy
         obtain ⟨v,hv,rfl⟩ := (jf Q y).mp hy
-        obtain ⟨x,hx⟩ := (range v).mp hv
+        obtain_dep ⟨x,hx⟩ := (range v).mp hv
         exact ⟨j x,(ent x v g).mp hx⟩
       · rintro ⟨x,xy⟩
-        obtain ⟨u,v,uv,_,rfl⟩ := (image_entries_l j jf cofinal.isSetFunctionFromTo.1.1 x y).mp xy
+        obtain_dep ⟨u,v,uv,_,rfl⟩ := (image_entries_l j jf cofinal.isSetFunctionFromTo.1.1 x y).mp xy
         exact mem.mpr ((range v).mpr ⟨u,uv⟩)
     have cof := image_cofinal_subset_l j ji jf zN.1 (fun _ => KP.mem_minimal_exists_d f) (cofinal.range_isCofinalSubset zN.1 range)
     have cf : F.IsCofinalOrdinalSequence J (j g) (j μ) (j δ) := by
@@ -85,7 +85,7 @@ theorem cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
       obtain ⟨y',_,rfl⟩ := (jf δ y').mp (fn.output_mem_of_pairMember iy')
       exact mem.mpr (cofinal.2.1.2 i hi₀ i' hi₁ (mem.mp ii) y y' ((ent _ _ _).mpr iy) ((ent _ _ _).mpr iy'))
     have ft := (rt_function_from_l tr nt zF.1 (KP.exists_pair f) pairT c a d).mpr fn
-    obtain ⟨Y,yr⟩ := ZF.exists_range_of_setFunction zt (kp_pair_l t) ft.1 ft.2.1
+    obtain_dep ⟨Y,yr⟩ := ZF.exists_range_of_setFunction zt (kp_pair_l t) ft.1 ft.2.1
     have yrF := (rt_range_l tr nt zF.1 (KP.exists_pair f) pairT Y c).mp yr
     have cfT := rt_cofinal_down_l tr nt zF.1 (KP.exists_pair f) pairT c a d Y yrF cf
     rcases reg.2.2 a ⟨c,cfT⟩ with eq | less
@@ -109,7 +109,7 @@ theorem cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
     have bh : F.IsSetBijectionFromTo J (j g) (j μ) (j δ) := ⟨inj,by
       intro y hy
       obtain ⟨y,hy₀,rfl⟩ := (jf δ y).mp hy
-      obtain ⟨x,hx,xy⟩ := bj.2 y hy₀
+      obtain_dep ⟨x,hx,xy⟩ := bj.2 y hy₀
       exact ⟨j x,mem.mpr hx,(ent _ _ _).mp xy⟩⟩
     exact reg.1.2 a (mem.mpr hμ) ⟨c,(rt_bijection_l tr nt zF.1 (KP.exists_pair f) pairT c a d).mpr bh⟩
   · rintro μ ⟨g,hg⟩
@@ -127,21 +127,21 @@ theorem cs_height_above_l (z : N.Models ZFC) {ω a b : N.Domain} (hw : N.IsOmega
   let kp := ZF.modelsKP zf
   let I := kp_pair_l kp
   have bound x (ox : N.IsOrdinal x) : ∃ d, N.IsRegularCardinal I d ∧ N.mem ω d ∧ N.mem x d := by
-    obtain ⟨d,V,reg,above,rank,hx⟩ := ZFC.v_regular_cover_l I z hw x
+    obtain_dep ⟨d,V,reg,above,rank,hx⟩ := ZFC.v_regular_cover_l I z hw x
     exact ⟨d,reg,above,ZF.v_ordinal_height_l zf rank ox hx⟩
   rcases oa.trichotomy zf.1 ob (KP.difference_exists_d kp) (KP.intersection_exists_d kp a b) with eq | lt | gt
   · have eq := zf.1.eq_of_same_members _ _ eq
-    obtain ⟨d,reg,above,bd⟩ := bound b ob
+    obtain_dep ⟨d,reg,above,bd⟩ := bound b ob
     exact ⟨d,reg,above,eq.symm ▸ bd,bd⟩
-  · obtain ⟨d,reg,above,bd⟩ := bound b ob
+  · obtain_dep ⟨d,reg,above,bd⟩ := bound b ob
     exact ⟨d,reg,above,reg.1.1.transitive b bd a lt,bd⟩
-  · obtain ⟨d,reg,above,ad⟩ := bound a oa
+  · obtain_dep ⟨d,reg,above,ad⟩ := bound a oa
     exact ⟨d,reg,above,ad,reg.1.1.transitive a ad b gt⟩
 
 universe u₁
 variable {M : Structure.{u₁}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 真实名字支撑给它的所有取值一个统一的检查基数界。 -/
 theorem cs_support_value_bound_l {B R b σ S μ : M.Domain}
@@ -155,24 +155,24 @@ theorem cs_support_value_bound_l {B R b σ S μ : M.Domain}
   let N := extension_l M Z B R b G
   let zN := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP zN)
-  obtain ⟨i,inj⟩ := small
-  obtain ⟨H,hit,code⟩ := g.value_set_l Z O k kg
+  obtain_dep ⟨i,inj⟩ := small
+  obtain_dep ⟨H,hit,code⟩ := g.value_set_l Z O k kg
   have hH : N.MemberSubset H (k B) := fun p hp => ((code B).proper p hp).1
   have hits p : G p ↔ N.mem (k p) H :=
     ((hit (k p)).trans ⟨fun ⟨q,gq,eq⟩ => (ki eq) ▸ gq,fun hp => ⟨p,hp,rfl⟩⟩).symm
-  obtain ⟨R',Y,F,edges,eval⟩ := nv_eval_exists_l zN H (k S)
+  obtain_dep ⟨R',Y,F,edges,eval⟩ := nv_eval_exists_l zN H (k S)
   have read {s : M.Domain} (hs : M.mem s S) {x : N.Domain} (sx : Qval_d M B R b G s x) : Rd_entry_d (k s) x F := by
     exact nv_eval_generic_l Z zN O g k ki kf id (fun a y => ⟨fun hy => ⟨y,hy,rfl⟩,fun ⟨v,hv,eq⟩ => eq ▸ hv⟩)
       supp hs hits hH edges eval (acc.inv hs) sx
   have sub : N.MemberSubset A Y := by
     intro x hx
-    obtain ⟨t,p,tp,_,tx⟩ := (qval_mem_l O Z g value).mp hx
+    obtain_dep ⟨t,p,tp,_,tx⟩ := (qval_mem_l O Z g value).mp hx
     exact (eval.function.bound_l (read ((supp_entry_l M supp tS tp).1) tx)).2
   have size := ZFC.surjection_bound_l J (preserves_zfc_l O hZFC g)
     (fn0_function_l (ZF.modelsKP zN) eval.function) (fun x hx => eval.onto x hx)
-  obtain ⟨a,aa⟩ := ZF.exists_inclusionInjection zN J sub
-  obtain ⟨u,uu⟩ := size
-  obtain ⟨v,vv⟩ := ZF.exists_compositionInjection zN J aa uu
+  obtain_dep ⟨a,aa⟩ := ZF.exists_inclusionInjection zN J sub
+  obtain_dep ⟨u,uu⟩ := size
+  obtain_dep ⟨v,vv⟩ := ZF.exists_compositionInjection zN J aa uu
   exact ZF.exists_compositionInjection zN J vv (image_injection_l k ki kf inj)
 
 /-- 用实际低秩名字的支撑给原扩张的指定集合统一估计大小。 -/
@@ -186,8 +186,8 @@ theorem cs_low_name_bound_l {ω m W B R b τ : M.Domain} (hw : M.IsOmega ω) (ab
     let N := extension_l M Z B R b G
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
     ∃ μ, M.mem μ m ∧ N.CardinalLessOrEqual J A (k μ) := by
-  obtain ⟨S,sW,tS,supp⟩ := np_small_support_l Z rank reg.isLimitOrdinal tW (qval_name_l value)
-  obtain ⟨μ,μm,small⟩ := ZFC.inaccessible_member_small_l hZFC hw above reg strong rank sW
+  obtain_dep ⟨S,sW,tS,supp⟩ := np_small_support_l Z rank reg.isLimitOrdinal tW (qval_name_l value)
+  obtain_dep ⟨μ,μm,small⟩ := ZFC.inaccessible_member_small_l hZFC hw above reg strong rank sW
   exact ⟨μ,μm,cs_support_value_bound_l hZFC supp tS (acc.inv sW) small O g k ki kf kg value⟩
 
 /-- 原小强迫的两个序数坐标有旧平方为界，故右侧正则性可由 T 反射。 -/
@@ -214,22 +214,22 @@ theorem cs_product_height_l (zF : F.Models ZF) {m W B R b δ c S : M.Domain}
   have dc : (⟨l (k δ),dT⟩ : (rt_model_l T nt).Domain) = ⟨e δ,fixed δ dW⟩ := Subtype.ext eq
   apply cs_regular_reflect_l zN zF l li lf tr dT zt (dc.symm ▸ reg)
   intro f bounded
-  obtain ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I δ δ
+  obtain_dep ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I δ δ
   have qW := ZF.v_product_mem_l I Z rank lim dW dW prod
   have pr := image_product_l (hEN := zN.1) (hPN := KP.exists_pair (ZF.modelsKP zN)) k ki kf prod
   have sub : N.MemberSubset f (k Q) := fun p hp => by
-    obtain ⟨a,b,ha,hb,pair⟩ := bounded p hp
+    obtain_dep ⟨a,b,ha,hb,pair⟩ := bounded p hp
     exact (pr p).mpr ⟨a,ha,b,hb,pair⟩
-  obtain ⟨_,_,_,result⟩ := cr_capture_bounded_value_l Z zF rank lim src native bW qW acc O gen k kg e ei ef l lf
+  obtain_dep ⟨_,_,_,result⟩ := cr_capture_bounded_value_l Z zF rank lim src native bW qW acc O gen k kg e ei ef l lf
     hH hits tr hT fixed zt sub
   exact result
 
 universe u₂
 variable {E : Structure.{u₂}} {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
   (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-local notation "N₁" => cr_structure_l hZFC h
-local notation "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
-local notation "J" => kp_pair_l (ZF.modelsKP NZ)
+local_alias "N₁" => cr_structure_l hZFC h
+local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
+local_alias "J" => kp_pair_l (ZF.modelsKP NZ)
 
 /-- 左侧全部有界序数图落在原秩段，从同一个 T 反射正则性。 -/
 theorem cs_tower_height_l (zF : F.Models ZF)
@@ -254,7 +254,7 @@ theorem cs_tower_height_l (zF : F.Models ZF)
   have lf (a : B.Domain) x : E.mem x (l a) ↔ ∃ b, B.mem b a ∧ l b = x := by
     constructor
     · intro hx
-      obtain ⟨p,px⟩ := (rel.right x).mp (trD _ ((rel.right _).mpr ⟨a.val,cv a⟩) x hx)
+      obtain_dep ⟨p,px⟩ := (rel.right x).mp (trD _ ((rel.right _).mpr ⟨a.val,cv a⟩) x hx)
       let p₀ : B.Domain := ⟨p,(rel.left p).mpr ⟨x,px⟩⟩
       exact ⟨p₀,(rel.compare _ _ _ _ px (cv a)).2.mpr hx,(rel.compare _ _ _ _ (cv p₀) px).1.mp rfl⟩
     · rintro ⟨p,hp,rfl⟩
@@ -277,9 +277,9 @@ theorem cs_tower_height_l (zF : F.Models ZF)
   have rn := cs_regular_reflect_l NZ NZ (id : (N₁).Domain → (N₁).Domain) Function.injective_id
     (fun a x => ⟨fun hx => ⟨x,hx,rfl⟩,fun ⟨w,hw,eq⟩ => eq ▸ hw⟩) trb db zb regB (by
       intro F bound
-      obtain ⟨Q,prod⟩ := ZF.exists_cartesianProduct NZ J δ δ
+      obtain_dep ⟨Q,prod⟩ := ZF.exists_cartesianProduct NZ J δ δ
       exact v_subset_mem_l J rank (ZF.v_product_mem_l J NZ rank lim db db prod) (fun p hp => by
-        obtain ⟨a,b,ha,hb,ab⟩ := bound p hp
+        obtain_dep ⟨a,b,ha,hb,ab⟩ := bound p hp
         exact (prod p).mpr ⟨a,ha,b,hb,ab⟩))
   exact ⟨ZF.v_ordinal_height_l NZ rank rn.1.1 db,rn⟩
 

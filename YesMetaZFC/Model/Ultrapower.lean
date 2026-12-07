@@ -21,20 +21,20 @@ theorem nonempty_m : ReducedProduct.Nonempty_m (fun _ : I => ℳ) := by
   exact ⟨fun _ => a⟩
 
 /-- 固定原结构的 universe；不是在 `max` 新指标层后提升原模型。 -/
-@[implicit_reducible] def structure_m : Structure.{u, v, w, max x y} σ :=
+@[implicit_reducible] noncomputable def structure_m : Structure.{u, v, w, max x y} σ :=
   ReducedProduct.structure_m (fun _ => ℳ) U (nonempty_m ℳ)
 
-def constant_m : Fn_map ℳ (ReducedProduct.product_m (fun _ : I => ℳ) (nonempty_m ℳ)) where
+noncomputable def constant_m : Fn_map ℳ (ReducedProduct.product_m (fun _ : I => ℳ) (nonempty_m ℳ)) where
   map _ a _ := a
   function_eq r ts := by
     funext i
     change ℳ.funcInterp r ts = ℳ.funcInterp r _
     rw [Values.map_comp, Values.map_id]
 
-def diagonal_fn_m : Fn_map ℳ (structure_m ℳ U) :=
+noncomputable def diagonal_fn_m : Fn_map ℳ (structure_m ℳ U) :=
   (ReducedProduct.quotient_m (fun _ => ℳ) U (nonempty_m ℳ)).comp (constant_m ℳ)
 
-def diagonal_m (hU : U.Proper) : Str_emb ℳ (structure_m ℳ U) where
+noncomputable def diagonal_m (hU : U.Proper) : Str_emb ℳ (structure_m ℳ U) where
   toFn_map := diagonal_fn_m ℳ U
   map_injective s a b h :=
     (U.const_iff_l hU (a = b)).mp ((Germ_l.class_eq_l U (fun _ => a) (fun _ => b)).mp h)
@@ -52,7 +52,7 @@ def diagonal_m (hU : U.Proper) : Str_emb ℳ (structure_m ℳ U) where
       rfl)
 
 /-- 只在完整 Łoś 定理及初等性中消费的见证合同，不影响商结构本身。 -/
-def Witness_m : Prop := ReducedProduct.Witness_m (fun _ => ℳ) U (nonempty_m ℳ)
+noncomputable def Witness_m : Prop := ReducedProduct.Witness_m (fun _ => ℳ) U (nonempty_m ℳ)
 
 theorem constant_projection_m {b f} (ρ : Env ℳ b f) (i : I) :
     (ρ.map (constant_m ℳ).map).map
@@ -77,12 +77,12 @@ theorem principal_witness_m (i : I) : Witness_m ℳ (Filter.point_l i) := by
   exact ⟨fun _ => a, (Filter.point_mem_l i _).mpr ha⟩
 
 /-- 在主超滤的指定点求值；商运算直接下降为实际数据函数。 -/
-def evaluation_m (i : I) (s : σ.SortSymbol)
+noncomputable def evaluation_m (i : I) (s : σ.SortSymbol)
     (a : (structure_m ℳ (Filter.point_l i)).Carrier s) : ℳ.Carrier s :=
   Quotient.liftOn a (fun f => f i) (fun _ _ h => h rfl)
 
 /-- 主超幂与原结构的显式同构；其逆不是从满射证明选择出来的。 -/
-def principal_iso_m (i : I) : Str_iso ℳ (structure_m ℳ (Filter.point_l i)) where
+noncomputable def principal_iso_m (i : I) : Str_iso ℳ (structure_m ℳ (Filter.point_l i)) where
   toStr_emb := diagonal_m ℳ (Filter.point_l i) (Filter.point_proper_l i)
   inverse := evaluation_m ℳ i
   left_inv _ _ := rfl

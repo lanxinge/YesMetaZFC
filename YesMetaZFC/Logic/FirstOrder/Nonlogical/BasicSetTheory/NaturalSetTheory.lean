@@ -17,7 +17,7 @@ open scoped Symbols
 
 /-! ## 有界与无界子集 -/
 
-def unbounded_subset_condition {bound free : SetContext}
+noncomputable def unbounded_subset_condition {bound free : SetContext}
     (subset relation carrier : SetTerm bound free) : SetFormula bound free :=
   let boundElement : SetTerm bound (SetSort.set :: free) := .fvar .here
   let element : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
@@ -33,12 +33,12 @@ def unbounded_subset_condition {bound free : SetContext}
     ((boundElement ∈ₘ carrier.weakenFree SetSort.set ⟶ₘ witness).forallFreeTop
       SetSort.set)
 
-def unbounded_subset_definition_instance {bound free : SetContext}
+noncomputable def unbounded_subset_definition_instance {bound free : SetContext}
     (subset relation carrier : SetTerm bound free) : SetFormula bound free :=
   unboundedₘ(subset, relation, carrier) ↔ₘ
     unbounded_subset_condition subset relation carrier
 
-def unbounded_subset_definition_axiom : SetSentence :=
+noncomputable def unbounded_subset_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let subset : SetOpenTerm free := .fvar (.there (.there .here))
   let relation : SetOpenTerm free := .fvar (.there .here)
@@ -46,7 +46,7 @@ def unbounded_subset_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (unbounded_subset_definition_instance subset relation carrier)
 
-def bounded_subset_condition {bound free : SetContext}
+noncomputable def bounded_subset_condition {bound free : SetContext}
     (subset relation carrier : SetTerm bound free) : SetFormula bound free :=
   let boundElement : SetTerm bound (SetSort.set :: free) := .fvar .here
   let element : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
@@ -61,12 +61,12 @@ def bounded_subset_condition {bound free : SetContext}
         SetSort.set
   (subset ⊆ₘ carrier) ∧ₘ boundBody.existsFreeTop SetSort.set
 
-def bounded_subset_definition_instance {bound free : SetContext}
+noncomputable def bounded_subset_definition_instance {bound free : SetContext}
     (subset relation carrier : SetTerm bound free) : SetFormula bound free :=
   boundedₘ(subset, relation, carrier) ↔ₘ
     bounded_subset_condition subset relation carrier
 
-def bounded_subset_definition_axiom : SetSentence :=
+noncomputable def bounded_subset_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let subset : SetOpenTerm free := .fvar (.there (.there .here))
   let relation : SetOpenTerm free := .fvar (.there .here)
@@ -76,19 +76,19 @@ def bounded_subset_definition_axiom : SetSentence :=
 
 /-! ## 自然离散线性序的序型 -/
 
-def natural_order_type_condition {bound free : SetContext}
+noncomputable def natural_order_type_condition {bound free : SetContext}
     (relation carrier candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ∈ₘ ωₘ) ∧ₘ
     is_order_isomorphic_formula
       relation carrier (εₘ(candidate)) candidate
 
-def natural_order_type_definition_instance {bound free : SetContext}
+noncomputable def natural_order_type_definition_instance {bound free : SetContext}
     (relation carrier candidate : SetTerm bound free) : SetFormula bound free :=
   is_natural_discrete_linear_order_formula relation carrier ⟶ₘ
     ((candidate ≐ₘ ord_typeₘ(relation, carrier)) ↔ₘ
       natural_order_type_condition relation carrier candidate)
 
-def natural_order_type_definition_axiom : SetSentence :=
+noncomputable def natural_order_type_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let relation : SetOpenTerm free := .fvar (.there (.there .here))
   let carrier : SetOpenTerm free := .fvar (.there .here)
@@ -98,7 +98,7 @@ def natural_order_type_definition_axiom : SetSentence :=
 
 /-! ## 自然数子集的序型 -/
 
-def natural_subset_type_condition {bound free : SetContext}
+noncomputable def natural_subset_type_condition {bound free : SetContext}
     (subset candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ∈ₘ Sₘ(ωₘ)) ∧ₘ
     ((boundedₘ(subset, εₘ(ωₘ), ωₘ) ⟶ₘ
@@ -108,13 +108,13 @@ def natural_subset_type_condition {bound free : SetContext}
       (¬ₘ boundedₘ(subset, εₘ(ωₘ), ωₘ) ⟶ₘ
         (candidate ≐ₘ ωₘ)))
 
-def natural_subset_type_definition_instance {bound free : SetContext}
+noncomputable def natural_subset_type_definition_instance {bound free : SetContext}
     (subset candidate : SetTerm bound free) : SetFormula bound free :=
   (subset ⊆ₘ ωₘ) ⟶ₘ
     ((candidate ≐ₘ nat_subset_typeₘ(subset)) ↔ₘ
       natural_subset_type_condition subset candidate)
 
-def natural_subset_type_definition_axiom : SetSentence :=
+noncomputable def natural_subset_type_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
   let subset : SetOpenTerm free := .fvar (.there .here)
   let candidate : SetOpenTerm free := .fvar .here
@@ -123,19 +123,19 @@ def natural_subset_type_definition_axiom : SetSentence :=
 
 /-! ## 理论组合与嵌入 -/
 
-def unbounded_subset_theory : SetTheory :=
+noncomputable def unbounded_subset_theory : SetTheory :=
   Theory.insert unbounded_subset_definition_axiom infinity_theory
 
-def bounded_subset_theory : SetTheory :=
+noncomputable def bounded_subset_theory : SetTheory :=
   Theory.insert bounded_subset_definition_axiom unbounded_subset_theory
 
-def natural_order_type_theory : SetTheory :=
+noncomputable def natural_order_type_theory : SetTheory :=
   Theory.insert natural_order_type_definition_axiom bounded_subset_theory
 
-def natural_subset_type_theory : SetTheory :=
+noncomputable def natural_subset_type_theory : SetTheory :=
   Theory.insert natural_subset_type_definition_axiom natural_order_type_theory
 
-def natural_set_theory : SetTheory :=
+noncomputable def natural_set_theory : SetTheory :=
   natural_subset_type_theory
 
 derive_theory_subset infinity_theory ⊆ unbounded_subset_theory

@@ -28,7 +28,7 @@ theorem eq {ℳ : Structure.{u}}
 end Structure.IsCardinalSuccessor
 namespace ZF
 /-- 从给定序数上界中分离严格位于参数序数之上的基数。 -/
-private def cardinalAboveMembership (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def cardinalAboveMembership (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .conj (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0)) (.mem (.bound 1) (.bound 0))
 /-- 基数上界分离模式的模型语义。 -/
@@ -47,7 +47,7 @@ private theorem satisfies_cardinalAboveMembership_iff
       ℳ.mem (env.bound 0) candidate)
   rfl
 /-- “当前指标处的每个 Aleph 值都是基数”的一参数归纳模式。 -/
-private def alephValueCardinalAt (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def alephValueCardinalAt (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isAlephNumber 𝒞 (.bound 2) (.bound 1) (.bound 0))
     (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0))

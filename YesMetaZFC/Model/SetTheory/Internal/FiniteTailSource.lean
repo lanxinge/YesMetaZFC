@@ -13,11 +13,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {η Y : M.Domain}
   (hη : M.IsLimitOrdinal η) (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y)
   (ny : Nonempty {x // M.mem x Y})
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "T" => v_transitive_l Q hY
-local notation "P" => sc_v_pair_l (ZF.modelsKP hZF) hη hY
-local notation "N" => rt_model_l Y ny
-local notation "J" => rt_pair_l T ny (And.left hZF) P
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "T" => v_transitive_l Q hY
+local_alias "P" => sc_v_pair_l (ZF.modelsKP hZF) hη hY
+local_alias "N" => rt_model_l Y ny
+local_alias "J" => rt_pair_l T ny (And.left hZF) P
 
 theorem rt_oa_step_l (a f x : (N).Domain) :
     (N).IsOrdinalAdditionStep J a f x ↔ M.IsOrdinalAdditionStep Q a.val f.val x.val := by
@@ -36,28 +36,28 @@ theorem rt_oa_step_l (a f x : (N).Domain) :
       M.IsSuccessorLengthSequenceWithLast Q f.val b.val := by
     constructor
     · rintro ⟨i, hi, k, hk, hf, hb⟩
-      exact ⟨i.val, (rt_ordinal_iff_l T ny (ZF.modelsKP hZF) i).mp hi, k.val,
+      exact_pack ⟨i.val, (rt_ordinal_iff_l T ny (ZF.modelsKP hZF) i).mp hi, k.val,
         (rt_successor_l T ny hZF.1 k i).mp hk, (seq ..).mp hf, (ent ..).mp hb⟩
     · rintro ⟨i, hi, k, hk, hf, hb⟩
       let k' : (N).Domain := ⟨k, ZF.v_domain_mem_l Q hZF hY f.property hf.2.2⟩
       let i' : (N).Domain := ⟨i, T k k'.property i hk.predecessor_mem⟩
-      exact ⟨i', rt_ordinal_l T ny i' hi, k', (rt_successor_l T ny hZF.1 k' i').mpr hk,
+      exact_pack ⟨i', rt_ordinal_l T ny i' hi, k', (rt_successor_l T ny hZF.1 k' i').mpr hk,
         (seq ..).mpr hf, (ent ..).mpr hb⟩
   have limit : (N).IsLimitLengthSequenceWithUnion J f x ↔
       M.IsLimitLengthSequenceWithUnion Q f.val x.val := by
     constructor
     · rintro ⟨k, hk, hf, r, hr, hx⟩
-      exact ⟨k.val, (rt_limit_l T ny (ZF.modelsKP hZF) k).mp hk, (seq ..).mp hf, r.val,
+      exact_pack ⟨k.val, (rt_limit_l T ny (ZF.modelsKP hZF) k).mp hk, (seq ..).mp hf, r.val,
         (rt_range_l T ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) P r f).mp hr,
         (rt_union_l T ny x r).mp hx⟩
     · rintro ⟨k, hk, hf, r, hr, hx⟩
       let k' : (N).Domain := ⟨k, ZF.v_domain_mem_l Q hZF hY f.property hf.2.2⟩
-      obtain ⟨β, B, hβ, hB, sub⟩ := (ZF.v_unfold_l Q hZF hY f.val).mp f.property
+      obtain_dep ⟨β, B, hβ, hB, sub⟩ := (ZF.v_unfold_l Q hZF hY f.val).mp f.property
       have hrY : M.mem r Y := (ZF.v_unfold_l Q hZF hY r).mpr ⟨β, B, hβ, hB, fun b hb => by
-        obtain ⟨i, p, code, hp⟩ := (hr b).mp hb
+        obtain_dep ⟨i, p, code, hp⟩ := (hr b).mp hb
         exact (code.mem_l M (v_transitive_l Q hB) (sub p hp)).2⟩
       let r' : (N).Domain := ⟨r, hrY⟩
-      exact ⟨k', (rt_limit_l T ny (ZF.modelsKP hZF) k').mpr hk, (seq ..).mpr hf, r',
+      exact_pack ⟨k', (rt_limit_l T ny (ZF.modelsKP hZF) k').mpr hk, (seq ..).mpr hf, r',
         (rt_range_l T ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) P r' f).mpr hr,
         (rt_union_l T ny x r').mpr hx⟩
   refine or_congr (and_congr first ⟨congrArg Subtype.val, Subtype.ext⟩) (or_congr ?_ limit)
@@ -77,10 +77,10 @@ theorem rt_oa_recursion_l (a f b : (N).Domain) :
   constructor
   · intro h i hi x hix
     have ix := rd_entry_transitive_l T f.property hix
-    obtain ⟨g, hg, hx⟩ := h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((ent ..).mpr hix)
+    obtain_dep ⟨g, hg, hx⟩ := h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((ent ..).mpr hix)
     exact ⟨g.val, (cut ..).mp hg, (rt_oa_step_l hZF hη hY ny ..).mp hx⟩
   · intro h i hi x hix
-    obtain ⟨g, hg, hx⟩ := h i.val hi x.val ((ent ..).mp hix)
+    obtain_dep ⟨g, hg, hx⟩ := h i.val hi x.val ((ent ..).mp hix)
     let g' : (N).Domain := ⟨g, ZF.v_restriction_mem_l Q hZF hY f.property hg⟩
     exact ⟨g', (cut ..).mpr hg, (rt_oa_step_l hZF hη hY ny ..).mpr hx⟩
 
@@ -91,10 +91,10 @@ theorem rt_oa_l (a b x : (N).Domain) (ha : M.IsOrdinal a.val) :
   · rintro ⟨f, hf, hx⟩
     exact ⟨f.val, (rt_oa_recursion_l hZF hη hY ny ..).mp hf, (rt_oa_step_l hZF hη hY ny ..).mp hx⟩
   · intro sum
-    obtain ⟨f, hf, hx⟩ := sum
-    obtain ⟨B, hB, hbB, hxB⟩ := v_joint_bound_l Q hY b.property x.property
+    obtain_dep ⟨f, hf, hx⟩ := sum
+    obtain_dep ⟨B, hB, hbB, hxB⟩ := v_joint_bound_l Q hY b.property x.property
     have hfY : M.mem f Y := v_relation_mem_l Q hY hη hB (fun p hp => by
-      obtain ⟨i, v, code⟩ := hf.1.2.1.1 p hp
+      obtain_dep ⟨i, v, code⟩ := hf.1.2.1.1 p hp
       have entry : M.PairMember Q i v f := ⟨p, code, hp⟩
       have hi := (hf.1.2.2 i).mpr ⟨v, entry⟩
       have add := hf.recursionValue_of_pairMember hi entry
@@ -117,10 +117,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {η Y : M.Domain}
   (hη : M.IsLimitOrdinal η) (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y)
   (ny : Nonempty {x // M.mem x Y})
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "T" => v_transitive_l I hY
-local notation "N" => rt_model_l Y ny
-local notation "J" => rt_pair_l T ny (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hη hY)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "T" => v_transitive_l I hY
+local_alias "N" => rt_model_l Y ny
+local_alias "J" => rt_pair_l T ny (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hη hY)
 
 theorem rt_ot_tail_l (ω n ν : (N).Domain) :
     Ot_tail_d J ω n ν ↔ Ot_tail_d I ω.val n.val ν.val := by

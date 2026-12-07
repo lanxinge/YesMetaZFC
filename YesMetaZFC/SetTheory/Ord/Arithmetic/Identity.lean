@@ -11,7 +11,7 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 忽略固定参数、把每个输入映到自身的恒等类关系。 -/
-private def ordinalIdentity : BinarySchema 1 where
+private noncomputable def ordinalIdentity : BinarySchema 1 where
   code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0)
 private theorem denote_ordinalIdentity_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :

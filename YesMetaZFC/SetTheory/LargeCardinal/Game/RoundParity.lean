@@ -35,15 +35,15 @@ theorem tg_round_index_l (hKP : M.Models KP) {Ω X R z : M.Domain}
     (numbers : Rr_layer_d I Ω X R w.val z)
     (hn : (smdl_structure_l I (R := R) nx).mem n w) :
     ∃ m, Tg_round_index_d I Ω z nx w n m := by
-  obtain ⟨m,hm,mn⟩ := (numbers.image n.val).mp hn
-  refine ⟨m,numbers,hΩ,hm,mn,?_,?_⟩
+  obtain_dep ⟨m,hm,mn⟩ := (numbers.image n.val).mp hn
+  refine_pack ⟨m,numbers,hΩ,hm,mn,?_,?_⟩
   · intro H seq k hk
-    obtain ⟨l,hl,lk⟩ := (numbers.predecessors m n.val mn k).mp hk
-    obtain ⟨r,lr⟩ := (seq.2.2 l).mp hl
+    obtain_dep ⟨l,hl,lk⟩ := (numbers.predecessors m n.val mn k).mp hk
+    obtain_dep ⟨r,lr⟩ := (seq.2.2 l).mp hl
     exact ⟨l,r,hl,lk,lr⟩
   · intro n' step
-    obtain ⟨m',next,hm'⟩ := hΩ.1.2 m hm
-    obtain ⟨p,hp,mp⟩ := numbers.injection.1.2.2 m' hm'
+    obtain_dep ⟨m',next,hm'⟩ := hΩ.1.2 m hm
+    obtain_dep ⟨p,hp,mp⟩ := numbers.injection.1.2.2 m' hm'
     have succ := numbers.successor_l I hKP.1 ext n ⟨p,hp⟩ mn mp next
     have eq := congrArg Subtype.val (succ.eq ext step)
     refine ⟨m',hm',next,eq ▸ mp,?_⟩
@@ -62,7 +62,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_round_index_d.even_l {Ω X R z m : M.Domain} {nx : ∃ x, M.mem x X}
     {w n C : (smdl_structure_l I (R := R) nx).Domain}

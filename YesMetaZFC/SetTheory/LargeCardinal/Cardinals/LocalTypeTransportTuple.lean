@@ -35,15 +35,15 @@ include hZF in
 theorem li_unbounded_l {ω e γ U D : M.Domain} (hω : M.IsOmega ω) (hU : V_d I γ U) :
     ∃ t, ∀ β, M.IsOrdinal β → ∃ ν, M.IsOrdinal ν ∧ M.mem γ ν ∧ M.mem β ν ∧
       Li_type_d I ω e U D ν t := by
-  obtain ⟨P, power⟩ := ZF.exists_powerSet hZF D
+  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF D
   let φ : BinarySchema 4 := { code := closedₛ li_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases U (Fin.cases e (fun _ => ω))), fun _ => ω⟩
   have read ν t : φ.denote ρ ν t ↔ Li_type_d I ω e U D ν t := readₛ li_type_sat_l I (ZF.modelsKP hZF) ..
-  obtain ⟨t, _, all⟩ := ZF.ordinal_unbounded_fiber_l hZF φ ρ (v_ordinal_l I hU) (P := P) (by
+  obtain_dep ⟨t, _, all⟩ := ZF.ordinal_unbounded_fiber_l hZF φ ρ (v_ordinal_l I hU) (P := P) (by
     intro ν hν hγν
-    obtain ⟨t, h⟩ := li_type_exists_l I hZF hω hU hν hγν
+    obtain_dep ⟨t, h⟩ := li_type_exists_l I hZF hω hU hν hγν
     have sub : M.MemberSubset t D := by
-      obtain ⟨_, _, _, _, _, _, _, _, _, truth⟩ := h
+      obtain_dep ⟨_, _, _, _, _, _, _, _, _, truth⟩ := h
       exact fun p hp => ((truth p).mp hp).1
     exact ⟨t, (power t).mpr sub, (read ν t).mpr h⟩)
   exact ⟨t, fun β hβ => (all β hβ).imp fun ν h => ⟨h.1, h.2.1, h.2.2.1, (read ν t).mp h.2.2.2⟩⟩
@@ -55,22 +55,22 @@ theorem li_indiscernibles_l {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsO
       V_d I γ U ∧ Tt_pool_d I ω e U D ∧ ∀ α, M.IsOrdinal α →
         ∃ ν μ ξ, M.mem α ν ∧ M.mem δ ν ∧ M.IsOrdinalAddition I ξ ν ω ∧ M.mem ξ μ ∧
           Li_pair_d I ω e U D ν μ := by
-  obtain ⟨e, he, heω⟩ := hω.1.1
-  obtain ⟨γ, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I δ (hω.isOrdinal (ZF.modelsKP hZF))
+  obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  obtain_dep ⟨γ, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I δ (hω.isOrdinal (ZF.modelsKP hZF))
   have hγ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hδ).1.2 _ _ (hω.isOrdinal (ZF.modelsKP hZF)) sum
   have hδγ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) sum).mpr
     (Or.inr ⟨e, heω, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩)
-  obtain ⟨U, hU⟩ := ZF.v_exists_l I hZF hγ
-  obtain ⟨D, pool⟩ := tt_pool_exists_l I hZF hω e U
-  obtain ⟨t, all⟩ := li_unbounded_l I hZF (e := e) (D := D) hω hU
-  refine ⟨e, γ, U, D, he, heω, sum, hU, pool, fun α hα => ?_⟩
-  obtain ⟨ν, hν, hγν, hαν, low⟩ := all α hα
-  obtain ⟨ξ, next, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
+  obtain_dep ⟨U, hU⟩ := ZF.v_exists_l I hZF hγ
+  obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω e U
+  obtain_dep ⟨t, all⟩ := li_unbounded_l I hZF (e := e) (D := D) hω hU
+  refine_pack ⟨e, γ, U, D, he, heω, sum, hU, pool, fun α hα => ?_⟩
+  obtain_dep ⟨ν, hν, hγν, hαν, low⟩ := all α hα
+  obtain_dep ⟨ξ, next, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
   have hξ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hν).1.2 _ _ (hω.isOrdinal (ZF.modelsKP hZF)) next
   have hνξ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) next).mpr
     (Or.inr ⟨e, heω, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩)
-  obtain ⟨μ, hμ, _, hξμ, high⟩ := all ξ hξ
-  exact ⟨ν, μ, ξ, hαν, hν.transitive γ hγν δ hδγ, next, hξμ,
+  obtain_dep ⟨μ, hμ, _, hξμ, high⟩ := all ξ hξ
+  exact_pack ⟨ν, μ, ξ, hαν, hν.transitive γ hγν δ hδγ, next, hξμ,
     hν, hμ, hμ.transitive ξ hξμ ν hνξ, t, low, high⟩
 
 /-- 原定义的逐公式读取：同一完整类型使 (ν,a₀,…,aₖ₋₁) 与 (μ,a₀,…,aₖ₋₁) 真值相同。 -/
@@ -84,10 +84,10 @@ theorem Li_pair_d.read_l {ω e U D ν μ : M.Domain} (hω : M.IsOmega ω)
       ∃ l : Tt_realized_d Q ω c X R e e ν U D t, ∃ r : Tt_realized_d Q ω d Y S e e μ U D t,
         ∀ k (φ : Formula 1 (k+1)), φ.FreeClosed → ∀ a : Fin k → M.Domain, ∀ ha : ∀ i, M.mem (a i) U,
           Formula.satisfies (l.point_env_l Q a ha) φ ↔ Formula.satisfies (r.point_env_l Q a ha) φ := by
-  obtain ⟨_, _, _, t, low, high⟩ := h
-  obtain ⟨ξ, X, c, R, sum, hX, model, l⟩ := low.realized_l _ he heω pool
-  obtain ⟨ζ, Y, d, S, sum', hY, model', r⟩ := high.realized_l _ he heω pool
-  exact ⟨ξ, ζ, X, Y, c, R, d, S, t, sum, sum', hX, hY, model, model', l, r,
+  obtain_dep ⟨_, _, _, t, low, high⟩ := h
+  obtain_dep ⟨ξ, X, c, R, sum, hX, model, l⟩ := low.realized_l _ he heω pool
+  obtain_dep ⟨ζ, Y, d, S, sum', hY, model', r⟩ := high.realized_l _ he heω pool
+  exact_pack ⟨ξ, ζ, X, Y, c, R, d, S, t, sum, sum', hX, hY, model, model', l, r,
     fun _ φ hφ a ha => l.point_congr_l hZF hω r φ hφ a ha⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -128,10 +128,10 @@ theorem li_least_l {ω e U D δ ν μ : M.Domain} (hδν : M.mem δ ν) (h : Li_
     rfl
   let ψ : UnarySchema 5 := { code := .existsE φ.code }
   have domain b : ψ.denote ρ b ↔ ∃ a, φ.denote ρ b a := Iff.rfl
-  obtain ⟨b, _, hb, first⟩ := ZF.ordinal_min_l hZF ψ ρ h.2.1 ((domain μ).mpr ⟨ν, (read μ ν).mpr ⟨hδν, h⟩⟩)
-  obtain ⟨a, hab⟩ := (domain b).mp hb
+  obtain_dep ⟨b, _, hb, first⟩ := ZF.ordinal_min_l hZF ψ ρ h.2.1 ((domain μ).mpr ⟨ν, (read μ ν).mpr ⟨hδν, h⟩⟩)
+  obtain_dep ⟨a, hab⟩ := (domain b).mp hb
   let χ : UnarySchema 6 := { code := φ.code }
-  obtain ⟨a', _, ha', second⟩ := ZF.ordinal_min_l hZF χ (ρ.push b) ((read b a).mp hab).2.1 hab
+  obtain_dep ⟨a', _, ha', second⟩ := ZF.ordinal_min_l hZF χ (ρ.push b) ((read b a).mp hab).2.1 hab
   have chosen := (read b a').mp ha'
   refine ⟨a', b, chosen.1, chosen.2, fun x y hx hxy => ⟨?_, ?_⟩⟩
   · exact fun hyb => first y hyb ((domain y).mpr ⟨x, (read y x).mpr ⟨hx, hxy⟩⟩)
@@ -159,10 +159,10 @@ theorem Li_least_d.unique_l {ω e U D δ ν μ a b : M.Domain}
 theorem li_canonical_l {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) :
     ∃ e γ U D ν μ, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ M.IsOrdinalAddition I γ δ ω ∧
       V_d I γ U ∧ Tt_pool_d I ω e U D ∧ Li_least_d I ω e U D δ ν μ := by
-  obtain ⟨e, γ, U, D, he, heω, sum, hU, pool, pairs⟩ := li_indiscernibles_l I hZF hω hδ
-  obtain ⟨ν, μ, _, _, hδν, _, _, pair⟩ := pairs δ hδ
-  obtain ⟨a, b, least⟩ := li_least_l I hZF hδν pair
-  exact ⟨e, γ, U, D, a, b, he, heω, sum, hU, pool, least⟩
+  obtain_dep ⟨e, γ, U, D, he, heω, sum, hU, pool, pairs⟩ := li_indiscernibles_l I hZF hω hδ
+  obtain_dep ⟨ν, μ, _, _, hδν, _, _, pair⟩ := pairs δ hδ
+  obtain_dep ⟨a, b, least⟩ := li_least_l I hZF hδν pair
+  exact_pack ⟨e, γ, U, D, a, b, he, heω, sum, hU, pool, least⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -176,16 +176,16 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Li_pair_d.finite_gap_l {ω e γ U D ν μ k β : M.Domain}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
     (hU : V_d I γ U) (hwU : M.mem ω U) (pool : Tt_pool_d I ω e U D)
     (pair : Li_pair_d I ω e U D ν μ) (hk : M.mem k ω) (sum : M.IsOrdinalAddition I β ν k) : M.mem β μ := by
-  obtain ⟨ξ, ζ, X, Y, c, R, d, S, t, sx, sy, hx, hy, mx, my, low, high, _⟩ := pair.read_l hZF hω he heω pool
+  obtain_dep ⟨ξ, ζ, X, Y, c, R, d, S, t, sx, sy, hx, hy, mx, my, low, high, _⟩ := pair.read_l hZF hω he heω pool
   have lx := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I pair.1).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) sx
   have ly := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I pair.2.1).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) sy
-  obtain ⟨n, tail⟩ := ZF.ot_tail_exists_l I hZF hω pair.1
+  obtain_dep ⟨n, tail⟩ := ZF.ot_tail_exists_l I hZF hω pair.1
   let a : Fin 2 → M.Domain := Fin.cases ω (fun _ => n)
   have ha : ∀ i, M.mem (a i) U := Fin.cases hwU (fun _ => v_transitive_l I hU ω hwU n tail.1)
   let φ : Formula 1 3 := ot_tail_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 0)
@@ -214,12 +214,12 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 指定有限后继秩层、实际元组及其完整类型共同构成搬运结果。 -/
-def Li_finite_d (ω e δ ν k n E U D t : M.Domain) : Prop := M.mem k ω ∧ M.mem e k ∧ ∃ β A c R s,
+noncomputable def Li_finite_d (ω e δ ν k n E U D t : M.Domain) : Prop := M.mem k ω ∧ M.mem e k ∧ ∃ β A c R s,
   M.IsOrdinalAddition I β ν k ∧ V_d I β A ∧ Smem_d I c A R ∧
     Tn_assign_d e e ν E s ∧ Tt_realized_d I ω c A R n s δ U D t
 
 variable (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一次生成固定名字域；随后任意内部有限后继层及名字列都自动取得同一完整类型。 -/
 theorem Li_pair_d.finite_types_l {ω e γ W F δ ν μ : M.Domain}
@@ -237,52 +237,52 @@ theorem Li_pair_d.finite_types_l {ω e γ W F δ ν μ : M.Domain}
   have wt := v_transitive_l Q hW
   have hδW := ZF.v_ordinal_mem_l Q hZF hW hδγ
   have hωW := wt δ hδW ω hωδ
-  obtain ⟨C, P, hC, hPW, params⟩ := tt_constants_exists_l hZF hW hγ hδγ
+  obtain_dep ⟨C, P, hC, hPW, params⟩ := tt_constants_exists_l hZF hW hγ hδγ
   have hCW := ZF.v_mem_l Q hZF hC hW hδγ
   have ct := v_transitive_l Q hC
   have hωC := ZF.v_ordinal_mem_l Q hZF hC hωδ
-  obtain ⟨Z, names⟩ := tn_names_exists_l hZF e P
+  obtain_dep ⟨Z, names⟩ := tn_names_exists_l hZF e P
   have hZW := names.rank_mem_l (ZF.modelsKP hZF) hω hW hγ hωW heω hPW
-  obtain ⟨G, seq⟩ := ZF.fseq_space_exists_l Q hZF hω Z
+  obtain_dep ⟨G, seq⟩ := ZF.fseq_space_exists_l Q hZF hω Z
   have hGW := ZF.v_fseq_mem_l Q hZF hW hγ hω hωW hZW seq
-  refine ⟨C, P, Z, hC, params, names, fun κ k n E hκδ hk hek hn column => ?_⟩
+  refine_pack ⟨C, P, Z, hC, params, names, fun κ k n E hκδ hk hek hn column => ?_⟩
   have hEW := wt G hGW E ((seq E).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) column⟩)
   have ho := hω.members_areOrdinals (ZF.modelsKP hZF) k hk
   have build (v : M.Domain) (hv : M.IsOrdinal v) (hδv : M.mem δ v) :
       ∃ β A c R s, M.IsOrdinalAddition Q β v k ∧ V_d Q β A ∧ Smem_d Q c A R ∧
         Tn_assign_d e e v E s ∧ Fn0_d n A s ∧ M.mem δ A ∧ M.mem κ A ∧
           M.MemberSubset C A ∧ M.MemberSubset ω β := by
-    obtain ⟨β, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF Q v ho
+    obtain_dep ⟨β, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF Q v ho
     have hβ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hv).1.2 _ _ ho sum
     have hvβ := (ZF.ordinalAddition_mem_iff hZF Q ho sum).mpr
       (Or.inr ⟨e, hek, (ZF.ordinalAddition_zero_iff hZF Q he).mpr rfl⟩)
     have hδβ := hβ.transitive v hvβ δ hδv
-    obtain ⟨A, hA⟩ := ZF.v_exists_l Q hZF hβ
+    obtain_dep ⟨A, hA⟩ := ZF.v_exists_l Q hZF hβ
     have point := ZF.v_ordinal_mem_l Q hZF hA hδβ
     have sub := ZF.v_mono_l Q hZF hC hA (hβ.transitive δ hδβ)
     have empty : Fn0_d e A e := ⟨fun p hp => (he p hp).elim,
       fun i hi => (he i hi).elim, fun i hi => (he i hi).elim⟩
-    obtain ⟨s, assign, tuple⟩ := tn_assign_exists_l hZF (Structure.IsOrdinal.of_no_members he) empty
+    obtain_dep ⟨s, assign, tuple⟩ := tn_assign_exists_l hZF (Structure.IsOrdinal.of_no_members he) empty
       (ZF.v_ordinal_mem_l Q hZF hA hvβ) (fun x hx => ((params x).mp hx).elim (sub x) (fun eq => eq.symm ▸ point)) names column
-    obtain ⟨c, R, model⟩ := smdl_membership_l Q hZF ⟨δ, point⟩
-    exact ⟨β, A, c, R, s, sum, hA, model, assign, tuple, point,
+    obtain_dep ⟨c, R, model⟩ := smdl_membership_l Q hZF ⟨δ, point⟩
+    exact_pack ⟨β, A, c, R, s, sum, hA, model, assign, tuple, point,
       ZF.v_ordinal_mem_l Q hZF hA (hβ.transitive δ hδβ κ hκδ), sub,
       fun i hi => hβ.transitive δ hδβ i (hδ.1.transitive ω hωδ i hi)⟩
   have hν := h.1
   have hμ := h.2.1
-  obtain ⟨β, A, c, R, s, sum, hA, model, assign, tuple, point, hκA, ca, hων⟩ := build ν hν hδν
-  obtain ⟨β', A', c', R', s', sum', hA', model', assign', tuple', point', hκA', ca', hωμ⟩ :=
+  obtain_dep ⟨β, A, c, R, s, sum, hA, model, assign, tuple, point, hκA, ca, hων⟩ := build ν hν hδν
+  obtain_dep ⟨β', A', c', R', s', sum', hA', model', assign', tuple', point', hκA', ca', hωμ⟩ :=
     build μ hμ (hμ.transitive ν h.2.2.1 δ hδν)
-  obtain ⟨B, U, hB, hUC, constants⟩ := tt_constants_exists_l hZF hC hδ hκδ
-  obtain ⟨D, pool⟩ := tt_pool_exists_l Q hZF hω n U
+  obtain_dep ⟨B, U, hB, hUC, constants⟩ := tt_constants_exists_l hZF hC hδ hκδ
+  obtain_dep ⟨D, pool⟩ := tt_pool_exists_l Q hZF hω n U
   have hDC := pool.rank_mem_l (ZF.modelsKP hZF) hω hC hδ hωC hn hUC
-  obtain ⟨t, truth, _⟩ := tt_truth_exists_l Q hZF ω c n s δ D
+  obtain_dep ⟨t, truth, _⟩ := tt_truth_exists_l Q hZF ω c n s δ D
   have htW := wt C hCW t (v_subset_mem_l Q hC hDC (fun p hp => ((truth p).mp hp).1))
   have ha : ∀ i, M.mem (tm_params_l ω C κ k n Z E δ e t i) W :=
     Fin.cases hωW (Fin.cases hCW (Fin.cases (wt δ hδW κ hκδ)
       (Fin.cases (wt ω hωW k hk) (Fin.cases (wt ω hωW n hn) (Fin.cases hZW
         (Fin.cases hEW (Fin.cases hδW (Fin.cases (wt ω hωW e heω) (fun _ => htW)))))))))
-  obtain ⟨ξ, ζ, X, Y, a, H, b, K, u, sx, sy, hx, hy, mx, my, l, r, _⟩ := h.read_l hZF hω he heω pool₀
+  obtain_dep ⟨ξ, ζ, X, Y, a, H, b, K, u, sx, sy, hx, hy, mx, my, l, r, _⟩ := h.read_l hZF hω he heω pool₀
   have hξ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hν).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) sx
   have hζ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hμ).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) sy
   have hβξ := ZF.ordinalAddition_isIncreasingOnOrdinals hZF Q hν k ω ho (hω.isOrdinal (ZF.modelsKP hZF)) hk β ξ sum sx
@@ -293,7 +293,7 @@ theorem Li_pair_d.finite_types_l {ω e γ W F δ ν μ : M.Domain}
     hB constants pool model' hn column assign' tuple' point' ha
   have same := l.point_congr_l hZF hω r tm_type_f tm_type_closed_l (tm_params_l ω C κ k n Z E δ e t) ha
   have truth' := high.mp (same.mp (low.mpr truth))
-  exact ⟨B, U, D, t, hB, constants, pool,
+  exact_pack ⟨B, U, D, t, hB, constants, pool,
     ⟨hk, hek, β, A, c, R, s, sum, hA, model, assign,
       ⟨model.1, hn, tuple, point, fun x hx => ca x (ct U hUC x hx), pool, truth⟩⟩,
     ⟨hk, hek, β', A', c', R', s', sum', hA', model', assign',
@@ -310,7 +310,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意内部有限元组均自动命名；原常量域、全部查询及完整类型集合字面不变。 -/
 theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t : M.Domain}
@@ -330,46 +330,46 @@ theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t 
   have wt := v_transitive_l Q hW
   have hωW := wt δ hδW ω hωδ
   have hCW := ZF.v_mem_l Q hZF hC hW (ZF.v_ordinal_height_l hZF hW hδ.1 hδW)
-  obtain ⟨β', sum', _⟩ := ZF.ordinalAddition_existsUnique hZF Q μ ho
+  obtain_dep ⟨β', sum', _⟩ := ZF.ordinalAddition_existsUnique hZF Q μ ho
   have hb' := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hμ).1.2 _ _ ho sum'
-  obtain ⟨A', ha'⟩ := ZF.v_exists_l Q hZF hb'
+  obtain_dep ⟨A', ha'⟩ := ZF.v_exists_l Q hZF hb'
   -- ν≤μ 推出 ν+k≤μ+k；这里只用加法余项、结合律和右参数单调性。
   have sub : M.MemberSubset A A' := by
-    obtain ⟨j, add, _⟩ := ZF.ordinalAddition_existsUnique_rightRemainder hZF Q hν hμ h.2.2.1
-    obtain ⟨l, plus, _⟩ := ZF.ordinalAddition_existsUnique hZF Q j ho
+    obtain_dep ⟨j, add, _⟩ := ZF.ordinalAddition_existsUnique_rightRemainder hZF Q hν hμ h.2.2.1
+    obtain_dep ⟨l, plus, _⟩ := ZF.ordinalAddition_existsUnique hZF Q j ho
     have hj := add.right_isOrdinal
     have hl := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hj).1.2 _ _ ho plus
-    obtain ⟨b, comb, _⟩ := ZF.ordinalAddition_existsUnique hZF Q ν hl
+    obtain_dep ⟨b, comb, _⟩ := ZF.ordinalAddition_existsUnique hZF Q ν hl
     have eq := ZF.ordinalAddition_assoc hZF Q hν hj ho add plus comb sum'
     have le : M.MemberSubset β β' := by
       rcases ZF.ordinalAddition_right_eq_or_mem hZF Q hj ho plus with eqk | lt
       · subst l
-        obtain ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν ho
+        obtain_dep ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν ho
         exact (unique β sum).trans ((unique b comb).symm.trans eq) ▸ (fun _ hx => hx)
       · exact hb'.transitive β (eq ▸ ZF.ordinalAddition_isIncreasingOnOrdinals hZF Q hν k l ho hl lt β b sum comb)
     exact ZF.v_mono_l Q hZF hA ha' le
-  obtain ⟨N, names⟩ := tn_names_exists_l hZF e A
-  obtain ⟨E, column, assign, quote, move⟩ := tm_quote_l hZF he names type.tuple
+  obtain_dep ⟨N, names⟩ := tn_names_exists_l hZF e A
+  obtain_dep ⟨E, column, assign, quote, move⟩ := tm_quote_l hZF he names type.tuple
     (fun i x hx => Or.inr ((fn0_function_l (ZF.modelsKP hZF) type.tuple).output_mem_of_pairMember hx))
   -- 名字列的值全在共同参数带中；内部有限闭包给出列本身及一个源内名字界。
   have name_mem i a (ha : Rd_entry_d i a E) : M.mem a W := by
-    obtain ⟨x, hx, ⟨_, eq⟩ | ⟨hne, code⟩⟩ := (quote i a).mp ha
+    obtain_dep ⟨x, hx, ⟨_, eq⟩ | ⟨hne, code⟩⟩ := (quote i a).mp ha
     · exact eq.symm ▸ wt ω hωW e heω
     · have hxW := (values i x hx).resolve_left hne
-      obtain ⟨P, hp, pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) hγ hW x x hxW hxW
-      obtain ⟨Z, nz⟩ := tn_names_exists_l hZF e P
+      obtain_dep ⟨P, hp, pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) hγ hW x x hxW hxW
+      obtain_dep ⟨Z, nz⟩ := tn_names_exists_l hZF e P
       exact wt Z (nz.rank_mem_l (ZF.modelsKP hZF) hω hW hγ hωW heω hp) a
         ((nz a).mpr (Or.inr (Or.inr ⟨x, (pair x).mpr (Or.inl rfl), code⟩)))
   have ew := fn0_function_l (ZF.modelsKP hZF) (column.retarget_l name_mem)
-  obtain ⟨Z, hZW, ez, hEW⟩ := ZF.v_finite_function_l hZF hω hγ hW hωW type.finite ew
+  obtain_dep ⟨Z, hZW, ez, hEW⟩ := ZF.v_finite_function_l hZF hω hγ hW hωW type.finite ew
   have empty : Fn0_d e A' e := ⟨fun p hp => (he p hp).elim,
     fun i hi => (he i hi).elim, fun i hi => (he i hi).elim⟩
   have hμβ' := (ZF.ordinalAddition_mem_iff hZF Q ho sum').mpr
     (Or.inr ⟨e, hek, (ZF.ordinalAddition_zero_iff hZF Q he).mpr rfl⟩)
-  obtain ⟨s', assign', tuple'⟩ := tn_assign_exists_l hZF (Structure.IsOrdinal.of_no_members he) empty
+  obtain_dep ⟨s', assign', tuple'⟩ := tn_assign_exists_l hZF (Structure.IsOrdinal.of_no_members he) empty
     (ZF.v_ordinal_mem_l Q hZF ha' hμβ') sub names column
   have point' := sub δ type.point
-  obtain ⟨c', R', model'⟩ := smdl_membership_l Q hZF ⟨δ, point'⟩
+  obtain_dep ⟨c', R', model'⟩ := smdl_membership_l Q hZF ⟨δ, point'⟩
   have hUC := tt_constants_rank_l hZF hC hδ hκδ hB constants
   have hDC := type.pool.rank_mem_l (ZF.modelsKP hZF) hω hC hδ (ZF.v_ordinal_mem_l Q hZF hC hωδ) type.finite hUC
   have htW := wt C hCW t (v_subset_mem_l Q hC hDC (fun p hp => ((type.truth p).mp hp).1))
@@ -377,7 +377,7 @@ theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t 
     Fin.cases hωW (Fin.cases hCW (Fin.cases (wt δ hδW κ hκδ)
       (Fin.cases (wt ω hωW k hk) (Fin.cases (wt ω hωW n type.finite) (Fin.cases hZW
         (Fin.cases hEW (Fin.cases hδW (Fin.cases (wt ω hωW e heω) (fun _ => htW)))))))))
-  obtain ⟨ξ, ζ, X, Y, a, H, b, K, u, sx, sy, hx, hy, mx, my, l, r, _⟩ := h.read_l hZF hω he heω pool₀
+  obtain_dep ⟨ξ, ζ, X, Y, a, H, b, K, u, sx, sy, hx, hy, mx, my, l, r, _⟩ := h.read_l hZF hω he heω pool₀
   have hξ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hν).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) sx
   have hζ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hμ).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) sy
   have hβξ := ZF.ordinalAddition_isIncreasingOnOrdinals hZF Q hν k ω ho (hω.isOrdinal (ZF.modelsKP hZF)) hk β ξ sum sx
@@ -393,7 +393,7 @@ theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t 
     (v_transitive_l Q ha' δ point' κ hκδ) hC hδ hωδ hκδ hB constants type.pool model' type.finite
     (fn0_of_function_l (ZF.modelsKP hZF) ez) assign' tuple' point' params
   have same := l.point_congr_l hZF hω r tm_type_f tm_type_closed_l (tm_params_l ω C κ k n Z E δ e t) params
-  exact ⟨β', A', c', R', s', sum', ha', model', move μ s' assign',
+  exact_pack ⟨β', A', c', R', s', sum', ha', model', move μ s' assign',
     ⟨model'.1, type.finite, tuple', point', fun x hx => sub x (type.constants x hx), type.pool,
       high.mp (same.mp (low.mpr type.truth))⟩⟩
 
@@ -406,10 +406,10 @@ theorem li_canonical_finite_l {ω δ : M.Domain} (hω : M.IsOmega ω)
       ∀ κ k n E, M.mem κ δ → M.mem k ω → M.mem e k → M.mem n ω → Fn0_d n Z E →
         ∃ B U D t, V_d Q κ B ∧ (∀ x, M.mem x U ↔ M.mem x B ∨ x = κ) ∧ Tt_pool_d Q ω n U D ∧
           Li_finite_d Q ω e δ ν k n E U D t ∧ Li_finite_d Q ω e δ μ k n E U D t := by
-  obtain ⟨e, γ, W, F, ν, μ, he, heω, band, hw, pool, least⟩ := li_canonical_l Q hZF hω hδ.1
-  obtain ⟨C, P, Z, hc, params, names, all⟩ :=
+  obtain_dep ⟨e, γ, W, F, ν, μ, he, heω, band, hw, pool, least⟩ := li_canonical_l Q hZF hω hδ.1
+  obtain_dep ⟨C, P, Z, hc, params, names, all⟩ :=
     least.2.1.finite_types_l hZF hω he heω hδ hωδ band hw pool least.1
-  exact ⟨e, γ, W, F, ν, μ, C, P, Z, he, heω, band, hw, pool, least, hc, params, names, all⟩
+  exact_pack ⟨e, γ, W, F, ν, μ, C, P, Z, he, heω, band, hw, pool, least, hc, params, names, all⟩
 
 /-- 参数带可取任意 θ≥δ；自动选出最小对后，直接搬运已有元组和原完整类型。 -/
 theorem li_canonical_transport_l {ω δ θ : M.Domain} (hω : M.IsOmega ω)
@@ -422,13 +422,13 @@ theorem li_canonical_transport_l {ω δ θ : M.Domain} (hω : M.IsOmega ω)
         (∀ i x, Rd_entry_d i x s → x = ν ∨ M.mem x W) →
         ∃ β' A' c' R' s', M.IsOrdinalAddition Q β' μ k ∧ V_d Q β' A' ∧ Smem_d Q c' A' R' ∧
           Tm_move_d ν μ s s' ∧ Tt_realized_d Q ω c' A' R' n s' δ U D t := by
-  obtain ⟨e, γ, W, F, ν, μ, he, heω, band, hw, pool, least⟩ := li_canonical_l Q hZF hω hθ
+  obtain_dep ⟨e, γ, W, F, ν, μ, he, heω, band, hw, pool, least⟩ := li_canonical_l Q hZF hω hθ
   have hγ := (ZF.ordinalAddition_isNormalOrdinalFunction hZF Q hθ).limit_value (hω.isLimitOrdinal (ZF.modelsKP hZF)) band
   have hθγ := (ZF.ordinalAddition_mem_iff hZF Q (hω.isOrdinal (ZF.modelsKP hZF)) band).mpr
     (Or.inr ⟨e, heω, (ZF.ordinalAddition_zero_iff hZF Q he).mpr rfl⟩)
   have hδγ := hδθ.elim (fun eq => eq.symm ▸ hθγ) (hγ.1.transitive θ hθγ δ)
-  obtain ⟨C, hc⟩ := ZF.v_exists_l Q hZF hδ.1
-  refine ⟨e, γ, W, F, ν, μ, C, he, heω, band, hw, pool, least, hc,
+  obtain_dep ⟨C, hc⟩ := ZF.v_exists_l Q hZF hδ.1
+  refine_pack ⟨e, γ, W, F, ν, μ, C, he, heω, band, hw, pool, least, hc,
     fun _ _ _ _ _ _ _ _ _ _ _ _ hκδ hk hek sum ha model hb constants type values => ?_⟩
   exact least.2.1.transport_l hZF hω he heω hδ hωδ hγ hw (ZF.v_ordinal_mem_l Q hZF hw hδγ)
     pool hκδ hk hek sum ha model hc hb constants type values

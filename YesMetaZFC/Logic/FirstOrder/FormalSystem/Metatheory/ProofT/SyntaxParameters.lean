@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxCanonical
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 参数化支撑公理的 indexed 数据外壳
 
@@ -9,11 +10,11 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxParameters
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-def encodeTerms {free sorts : SetContext} : Arguments signature [] free sorts → Tree
+noncomputable def encodeTerms {free sorts : SetContext} : Arguments signature [] free sorts → Tree
   | .nil => leaf 0
   | .cons head tail => .node 0 [SyntaxEncode.term head, encodeTerms tail]
 
-def terms (free : SetContext) : (sorts : SetContext) → Tree → Option (Arguments signature [] free sorts)
+noncomputable def terms (free : SetContext) : (sorts : SetContext) → Tree → Option (Arguments signature [] free sorts)
   | [] , .node 0 [] => some .nil
   | .set :: sorts, .node 0 [head, tail] => do
       return .cons (← SyntaxDecode.term [] free head) (← terms free sorts tail)
@@ -34,8 +35,8 @@ theorem terms_encode_of_decode (free sorts : SetContext) (input : Tree)
   fun_cases terms free sorts input
   case case1 => cases h; rfl
   case case2 sorts head tail =>
-    obtain ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨tailTerms, hTail, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨tailTerms, hTail, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [encodeTerms]
     rw [SyntaxDecode.term_encode_of_decode [] free head headTerm hHead,
@@ -49,10 +50,10 @@ structure Parameters (count : Nat) where
   free : SetContext
   args : Arguments signature [] free (List.replicate count SetSort.set)
 
-def encode {count : Nat} (parameters : Parameters count) : Tree :=
+noncomputable def encode {count : Nat} (parameters : Parameters count) : Tree :=
   .node 0 [SyntaxEncode.context parameters.free, encodeTerms parameters.args]
 
-def decode (count : Nat) : Tree → Option (Parameters count)
+noncomputable def decode (count : Nat) : Tree → Option (Parameters count)
   | .node 0 [contextTree, termsTree] => do
       let free ← SyntaxDecode.context contextTree
       let args ← terms free (List.replicate count SetSort.set) termsTree
@@ -67,8 +68,8 @@ theorem encode_of_decode {count : Nat} {input : Tree} {parameters : Parameters c
     (h : decode count input = some parameters) : encode parameters = input := by
   fun_cases decode count input
   case case1 contextTree termsTree =>
-    obtain ⟨free, hFree, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨free, hFree, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [encode]
     rw [SyntaxDecode.context_encode_of_decode hFree, terms_encode_of_decode free _ termsTree args hArgs]

@@ -16,34 +16,34 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
+noncomputable def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .relatedNonlogicalSymbolSet => PureSyntaxStage.interpretation.function .omega
   | symbol => PureSyntaxStage.interpretation.function symbol
 
-def prior : Interpretation S ℒ where
+noncomputable def prior : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureSyntaxStage.interpretation.relation
 
-def structureBody : Formula S [] [s,s,s] :=
+noncomputable def structureBody : Formula S [] [s,s,s] :=
   FormalSystem.structure_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation symbol := match symbol with
     | .isStructure => openFormula prior structureBody
     | symbol => PureSyntaxStage.interpretation.relation symbol
 
-def functionCovered : FunctionSymbol → Bool
+noncomputable def functionCovered : FunctionSymbol → Bool
   | .relatedNonlogicalSymbolSet => true
   | symbol => PureSyntaxStage.functionCovered symbol
-def relationCovered : RelationSymbol → Bool
+noncomputable def relationCovered : RelationSymbol → Bool
   | .isStructure => true
   | symbol => PureSyntaxStage.relationCovered symbol
 

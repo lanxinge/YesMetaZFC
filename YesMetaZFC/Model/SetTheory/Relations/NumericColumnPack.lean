@@ -17,7 +17,7 @@ private theorem nr_column_tag_l {cs : List (Nr_column M)} (h : (cs.map Nr_column
   induction cs with
   | nil => exact (List.not_mem_nil hc).elim
   | cons b cs ih =>
-    obtain ⟨hn,hs⟩ := List.nodup_cons.mp h
+    obtain_dep ⟨hn,hs⟩ := List.nodup_cons.mp h
     rcases List.mem_cons.mp hc with headC | tailC
     · subst c
       rcases List.mem_cons.mp hd with headD | tailD
@@ -44,18 +44,18 @@ private theorem nr_columns_graph_l (ext : Extensional M) (sep : Sep0_schema_d M)
   | nil =>
     let ρ : Env M 0 := ⟨Fin.elim0,fun _ => A⟩
     let φ : Delta0UnarySchema 0 := {code := .falsum,delta0 := .falsum}
-    obtain ⟨T,hT⟩ := sep φ ρ P
+    obtain_dep ⟨T,hT⟩ := sep φ ρ P
     have false p (h : M.mem p T) : False := ((hT p).mp h).2
     exact ⟨T,fun p h => (false p h).elim,fun a x => ⟨fun ⟨p,_,h⟩ => (false p h).elim,
       fun ⟨_,_,c,hc,_⟩ => (List.not_mem_nil hc).elim⟩⟩
   | cons c cs ih =>
-    obtain ⟨T,sub,entry⟩ := ih
+    obtain_dep ⟨T,sub,entry⟩ := ih
     let ρ : Env M 6 := ⟨fun i => [A,ω,c.tag,c.source,c.graph,T].get i,fun _ => A⟩
     let φ : Delta0UnarySchema 6 := {
       code := closedₛ nr_col_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
       delta0 := deltaₛ .disj (.mem ..) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
         (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))) }
-    obtain ⟨U,hU⟩ := sep φ ρ P
+    obtain_dep ⟨U,hU⟩ := sep φ ρ P
     have row p : M.mem p U ↔ Nr_col_row_d A ω c.tag c.source c.graph T p := by
       refine (hU p).trans ((and_congr_right fun _ =>
         readₛ nr_col_row_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest).trans ?_)
@@ -63,15 +63,15 @@ private theorem nr_columns_graph_l (ext : Extensional M) (sep : Sep0_schema_d M)
     refine ⟨U,fun p hp => ((hU p).mp hp).1,fun a x => ⟨?_,?_⟩⟩
     · rintro ⟨p,code,hp⟩
       rcases (row p).mp hp with old | ⟨b,bA,y,yw,k,q,qC,cq,qy⟩
-      · obtain ⟨aA,xw,d,hd,rest⟩ := (entry a x).mp ⟨p,code,old⟩
+      · obtain_dep ⟨aA,xw,d,hd,rest⟩ := (entry a x).mp ⟨p,code,old⟩
         exact ⟨aA,xw,d,.tail _ hd,rest⟩
       · obtain ⟨rfl,rfl⟩ := kpair_injective_l M code k
-        exact ⟨bA,yw,c,.head _,q,qC,cq,qy⟩
+        exact_pack ⟨bA,yw,c,.head _,q,qC,cq,qy⟩
     · rintro ⟨aA,xw,d,hd,q,qC,cq,qv⟩
       rcases List.mem_cons.mp hd with rfl | hd
-      · obtain ⟨p,code⟩ := pair a x
+      · obtain_dep ⟨p,code⟩ := pair a x
         exact ⟨p,code,(row p).mpr (.inr ⟨a,aA,x,xw,code,q,qC,cq,qv⟩)⟩
-      · obtain ⟨p,code,hp⟩ := (entry a x).mpr ⟨aA,xw,d,hd,q,qC,cq,qv⟩
+      · obtain_dep ⟨p,code,hp⟩ := (entry a x).mpr ⟨aA,xw,d,hd,q,qC,cq,qv⟩
         exact ⟨p,code,(row p).mpr (.inl hp)⟩
 
 /-- 不同的标签使各列的键互不冲突。在旧矩形中装配后，用共同副本编号，
@@ -87,26 +87,26 @@ theorem nr_columns_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (keys : ∀ c ∈ cs, ∀ q p, M.mem q c.source → KPair_d M p c.tag q → M.mem p A) :
     ∃ f, Fn0_d ω ω f ∧ ∀ c ∈ cs, ∀ q, M.mem q c.source → ∀ x,
       (Nr_tag_value_d A k f c.tag q x ↔ Rd_entry_d q x c.graph) := by
-  obtain ⟨T,_,row⟩ := nr_columns_graph_l ext sep pair prodA cs
-  obtain ⟨V,v,choose⟩ := an_witness_l ext sep pair ord zw prodA (R := T)
+  obtain_dep ⟨T,_,row⟩ := nr_columns_graph_l ext sep pair prodA cs
+  obtain_dep ⟨V,v,choose⟩ := an_witness_l ext sep pair ord zw prodA (R := T)
   have value c (hc : c ∈ cs) q (qC : M.mem q c.source) p (code : KPair_d M p c.tag q) x
       (px : Rd_entry_d p x V) : Rd_entry_d q x c.graph := by
-    obtain ⟨y,yw,qy⟩ := (fn c hc).2.1 q qC
+    obtain_dep ⟨y,yw,qy⟩ := (fn c hc).2.1 q qC
     have py := (row p y).mpr ⟨keys c hc q p qC code,yw,c,hc,q,qC,code,qy⟩
-    obtain ⟨_,_,d,hd,r,_,dr,rx⟩ := (row p x).mp (choose p x px ⟨y,yw,py⟩)
-    obtain ⟨eq,qeq⟩ := kpair_injective_l M code dr
+    obtain_dep ⟨_,_,d,hd,r,_,dr,rx⟩ := (row p x).mp (choose p x px ⟨y,yw,py⟩)
+    obtain_dep ⟨eq,qeq⟩ := kpair_injective_l M code dr
     have e := nr_column_tag_l unique hc hd eq
     subst d r
     exact rx
-  obtain ⟨f,ff,read⟩ := nr_pack_l ext sep pair ord zw ew ref v prodω
+  obtain_dep ⟨f,ff,read⟩ := nr_pack_l ext sep pair ord zw ew ref v prodω
   refine ⟨f,ff,fun c hc q qC x => ⟨?_,?_⟩⟩
   · rintro ⟨i,⟨p,pA,code,ip⟩,ix⟩
     exact value c hc q qC p code x ((read i p x pA ip).mpr ix)
   · intro qx
-    obtain ⟨p,code⟩ := pair c.tag q
+    obtain_dep ⟨p,code⟩ := pair c.tag q
     have pA := keys c hc q p qC code
-    obtain ⟨i,_,ip⟩ := ref.onto p pA
-    obtain ⟨y,yw,py⟩ := v.2.1 p pA
+    obtain_dep ⟨i,_,ip⟩ := ref.onto p pA
+    obtain_dep ⟨y,yw,py⟩ := v.2.1 p pA
     have qy := value c hc q qC p code y py
     have eq := (fn c hc).2.2 q qC y yw x ((fn c hc).bound_l qx).2 qy qx
     exact ⟨i,⟨p,pA,code,ip⟩,(read i p x pA ip).mp (eq ▸ py)⟩
@@ -129,7 +129,7 @@ theorem nr_bit_values_l (ext : Extensional M) (sep : Sep0_schema_d M)
     code := closedₛ nr_bit_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.disj (.conj (.mem ..) (.atom ..)) (.conj (.neg (.mem ..)) (.atom ..))))) }
-  obtain ⟨F,hF⟩ := sep φ ρ P
+  obtain_dep ⟨F,hF⟩ := sep φ ρ P
   have row p : M.mem p F ↔ Nr_bit_pair_d C ω T zero one p := by
     refine (hF p).trans ((and_congr_right fun _ =>
       nr_bit_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest).trans ?_)
@@ -138,11 +138,11 @@ theorem nr_bit_values_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ((M.mem a T ∧ x = one) ∨ (¬ M.mem a T ∧ x = zero)) := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain ⟨b,bC,y,_,d,h⟩ := (row p).mp hp
+      obtain_dep ⟨b,bC,y,_,d,h⟩ := (row p).mp hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
       exact ⟨bC,h⟩
     · rintro ⟨aC,h⟩
-      obtain ⟨p,c⟩ := pair a x
+      obtain_dep ⟨p,c⟩ := pair a x
       have xw := h.elim (fun e => e.2.symm ▸ ow) (fun e => e.2.symm ▸ zw)
       exact ⟨p,c,(row p).mpr ⟨a,aC,x,xw,c,h⟩⟩
   refine ⟨F,⟨fun p hp => (prod p).mp ((hF p).mp hp).1,?_,?_⟩,fun a ac => ?_⟩

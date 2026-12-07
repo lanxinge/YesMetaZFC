@@ -18,23 +18,23 @@ theorem hod_choice_set_l (hZF : M.Models ZF) {A : M.Domain} (hA : Hod_d A)
     ∃ C, Hod_d C ∧ ∀ a, M.mem a A → ∃ x, (M.mem x C ∧ M.mem x a) ∧
       ∀ y, (M.mem y C ∧ M.mem y a) → y = x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨C, hOD, hC⟩ := od_choices_exists_l hZF I (hod_od_l hA)
+  obtain_dep ⟨C, hOD, hC⟩ := od_choices_exists_l hZF I (hod_od_l hA)
   have hH : Hod_d C := by
-    obtain ⟨T, ht, hAT, ho⟩ := hA
+    obtain_dep ⟨T, ht, hAT, ho⟩ := hA
     apply hod_bounded_l (ZF.modelsKP hZF) ht ho hOD
     intro x hx
-    obtain ⟨a, ha, hp⟩ := (hC x).mp hx
+    obtain_dep ⟨a, ha, hp⟩ := (hC x).mp hx
     exact ht a (ht A hAT a ha) x hp.1
   refine ⟨C, hH, fun a ha => ?_⟩
   obtain ⟨x, hp⟩ := od_pick_exists_l I hZF ((hn a ha).imp fun x hx =>
     ⟨hx, hod_od_l (hod_transitive_l (hod_transitive_l hA ha) hx)⟩)
   refine ⟨x, ⟨(hC x).mpr ⟨a, ha, hp⟩, hp.1⟩, fun y hy => ?_⟩
-  obtain ⟨b, hb, hpy⟩ := (hC y).mp hy.1
+  obtain_dep ⟨b, hb, hpy⟩ := (hC y).mp hy.1
   have eq : a = b := Classical.byContradiction (fun he => hd a ha b hb he ⟨y, hy.2, hpy.1⟩)
   subst b
   exact od_pick_unique_l I hZF hpy hp
 
-def hod_model_l (hZF : M.Models ZF) : Structure.{u} where
+noncomputable def hod_model_l (hZF : M.Models ZF) : Structure.{u} where
   Domain := {x : M.Domain // Hod_d x}
   nonempty := by
     obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
@@ -64,9 +64,9 @@ theorem hod_model_choice_l (hZF : M.Models ZF) : (hod_model_l hZF).SatisfiesSent
     intro ⟨x, hx, hy⟩
     exact hA.2 ⟨a, hod_transitive_l A.property ha⟩ ha ⟨b, hod_transitive_l A.property hb⟩ hb
       (fun h => he (congrArg Subtype.val h)) ⟨⟨x, hod_transitive_l (hod_transitive_l A.property ha) hx⟩, hx, hy⟩
-  obtain ⟨C, hc, hC⟩ := hod_choice_set_l hZF A.property hn hd
+  obtain_dep ⟨C, hc, hC⟩ := hod_choice_set_l hZF A.property hn hd
   refine ⟨⟨C, hc⟩, fun a ha => ?_⟩
-  obtain ⟨x, hx, hm⟩ := hC a.val ha
+  obtain_dep ⟨x, hx, hm⟩ := hC a.val ha
   exact ⟨⟨x, hod_transitive_l a.property hx.2⟩, hx, fun y hy => Subtype.ext (hm y.val hy)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

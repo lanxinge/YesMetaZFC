@@ -15,9 +15,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel LargeCardinal Descriptive
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 两个实际坍塌、回嵌与树限制图。把共用坐标固定后，后续准备可引用同一份树和排斥秩。 -/
 structure Mh_family_capture_d (ω χ C a θ K b W P Q F A S μ : M.Domain) where
   B : M.Domain
@@ -132,7 +133,7 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
   let trH := ZF.h_transitive_l I Z hH
   let trK := ZF.h_transitive_l I Z hK
   have wχ : M.mem ω χ := by
-    obtain ⟨α,αχ,size⟩ := ZF.hmem_size_l I Z ((hC ω).mp wC)
+    obtain_dep ⟨α,αχ,size⟩ := ZF.hmem_size_l I Z ((hC ω).mp wC)
     rcases (hw.isOrdinal kp).trichotomy Z.1 (χlim.1.mem αχ) (KP.difference_exists_d kp)
       (KP.intersection_exists_d kp ω α) with e | lt | gt
     · exact (Z.1.eq_of_same_members ω α e).symm ▸ αχ
@@ -143,25 +144,25 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
   have wH := trH C cH ω wC
   have χK := ZF.h_ordinal_l I Z lim hK χθ
   let p (i : Fin 4) := [K,A,χ,P].get i
-  obtain ⟨E,e,es⟩ := ZF.finite_params_l I Z hw p
-  obtain ⟨S',ins⟩ := KP.exists_unionOfTwo kp S E
+  obtain_dep ⟨E,e,es⟩ := ZF.finite_params_l I Z hw p
+  obtain_dep ⟨S',ins⟩ := KP.exists_unionOfTwo kp S E
   have eH : M.MemberSubset E H := fun x hx => by
     obtain ⟨i,rfl⟩ := (es x).mp hx
     exact Fin.cases kH (Fin.cases (trH K kH A aK) (Fin.cases (trH K kH χ χK) (Fin.cases pH (fun i => Fin.elim0 i)))) i
   have sH : M.MemberSubset S' H := fun x hx => ((ins x).mp hx).elim (seed x) (eH x)
   have small := ZF.countable_union_two_l I Z hw smallS (ZF.finite_countable_l I Z hw e) ins
-  obtain ⟨B,cB,RB,Y,cY,RY,bs,be,bc,ys,ye,yμ,wB,CB,qB,sB,WB,by₀,trace,cap⟩ :=
+  obtain_dep ⟨B,cB,RB,Y,cY,RY,bs,be,bc,ys,ye,yμ,wB,CB,qB,sB,WB,by₀,trace,cap⟩ :=
     mh_tree_family_hull_l CM hw reg wΘ hH outer wH pH (trH K kH Q qK) cH sH small
       (fun x hx => trH K kH x (family x hx)) smallW uH smallU pair words reals pool repr inf μσ νσ smallA smallC
   have base i : M.mem (p i) B := sB _ ((ins _).mpr (.inr ((es _).mpr ⟨i,rfl⟩)))
-  obtain ⟨X,X',D,N,f,g,j,l,c₀,R₀,c₁,R₁,x,y,trD,trN,dω,fi,gi,sub,cd,dN,DN,src₀,src₁,j₀,l₀,inv₀,inv,wj,wl,fix,rr,rs⟩ :=
+  obtain_dep ⟨X,X',D,N,f,g,j,l,c₀,R₀,c₁,R₁,x,y,trD,trN,dω,fi,gi,sub,cd,dN,DN,src₀,src₁,j₀,l₀,inv₀,inv,wj,wl,fix,rr,rs⟩ :=
     mh_synchronized_collapse_l Z hw outer trH low (ZF.h_transitive_l I Z hC) high trK bs be ys ye by₀ trace CB
       (base 0) cK wC wB bc
   have wf : M.MemberSubset W X' := fun T h => (y T).mpr ⟨by₀ T (WB T h), family T h⟩
   have fn := fn0_function_l kp gi.function
-  obtain ⟨Q',_,qq⟩ := fn.2.2 Q ((y Q).mpr ⟨by₀ Q qB,qK⟩)
-  obtain ⟨A',_,aa⟩ := fn.2.2 A ((y A).mpr ⟨by₀ A (base 1),aK⟩)
-  obtain ⟨χ',_,dd⟩ := fn.2.2 χ ((y χ).mpr ⟨by₀ χ (base 2),χK⟩)
+  obtain_dep ⟨Q',_,qq⟩ := fn.2.2 Q ((y Q).mpr ⟨by₀ Q qB,qK⟩)
+  obtain_dep ⟨A',_,aa⟩ := fn.2.2 A ((y A).mpr ⟨by₀ A (base 1),aK⟩)
+  obtain_dep ⟨χ',_,dd⟩ := fn.2.2 χ ((y χ).mpr ⟨by₀ χ (base 2),χK⟩)
   have cl := (inv C D).mpr cd
   have al := (inv A A').mpr aa
   have χl := (inv χ χ').mpr dd
@@ -188,8 +189,8 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
         (∀ u, M.mem u N → M.IsSetFunctionFromTo I u κ' D → M.mem u D) := by
     have kC := ZF.h_ordinal_l I Z χlim hC kχ
     have kB := sB κ ((ins κ).mpr (.inl ks))
-    obtain ⟨k',_,kf⟩ := fi.function.2.1 κ ((x κ).mpr ⟨kB,kC⟩)
-    obtain ⟨q,hq,hf⟩ := kf
+    obtain_dep ⟨k',_,kf⟩ := fi.function.2.1 κ ((x κ).mpr ⟨kB,kC⟩)
+    obtain_dep ⟨q,hq,hf⟩ := kf
     have kf : Rd_entry_d κ k' f := ⟨q,hq,hf⟩
     have kg : Rd_entry_d κ k' g := ⟨q,hq,sub q hf⟩
     have kj := (inv₀ κ k').mpr kf
@@ -197,39 +198,39 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
     have kθ := lim.1.transitive χ χθ κ kχ
     have down : ∃ (w k : L.Domain), w.val = ω ∧ k.val = k' ∧ L.IsOmega w ∧
         L.IsHartogsNumber (kp_pair_l kpD) k w ∧ Mb_branch_schema_d L k := by
-      obtain ⟨w,h⟩ := mb_collapse_hartogs_l CM hw χlim wχ hC hk low src₀ j₀ wj kj kpD
-      exact ⟨_,_,rfl,rfl,w,h,mb_collapse_branch_l CM hw cχ wχ kχ kc hC low src₀ trD j₀ kj⟩
+      obtain_dep ⟨w,h⟩ := mb_collapse_hartogs_l CM hw χlim wχ hC hk low src₀ j₀ wj kj kpD
+      exact_pack ⟨_,_,rfl,rfl,w,h,mb_collapse_branch_l CM hw cχ wχ kχ kc hC low src₀ trD j₀ kj⟩
     have up : ∃ (w k : M₀.Domain), w.val = ω ∧ k.val = k' ∧ M₀.IsOmega w ∧
         M₀.IsHartogsNumber (kp_pair_l kpN) k w ∧ Mb_branch_schema_d M₀ k := by
-      obtain ⟨w,h⟩ := mb_collapse_hartogs_l CM hw lim wθ hK hk high src₁ l₀ wl kl kpN
-      exact ⟨_,_,rfl,rfl,w,h,mb_collapse_branch_l CM hw cθ wθ kθ kt hK high src₁ trN l₀ kl⟩
+      obtain_dep ⟨w,h⟩ := mb_collapse_hartogs_l CM hw lim wθ hK hk high src₁ l₀ wl kl kpN
+      exact_pack ⟨_,_,rfl,rfl,w,h,mb_collapse_branch_l CM hw cθ wθ kθ kt hK high src₁ trN l₀ kl⟩
     have uD := mh_collapse_coded_uniform_l CM hw cχ wχ kχ kc hC low src₀ trD j₀ kj
     have uN := mh_collapse_coded_uniform_l CM hw cθ wθ kθ kt hK high src₁ trN l₀ kl
-    exact ⟨k',kf,kg,down,up,uD,uN,mh_collapse_functions_l CM hw cχ wχ kχ kc hC high trK src₁ trN l₀ kl cl⟩
+    exact_pack ⟨k',kf,kg,down,up,uD,uN,mh_collapse_functions_l CM hw cχ wχ kχ kc hC high trK src₁ trN l₀ kl cl⟩
   have subsets := mh_hereditary_subsets_l Z hw χlim hC high trK src₁ trN l₀ cl
   have smallPower A A' (aa : Rd_entry_d A A' f) (ground : ∃ P, M.mem P C ∧ M.IsPowerSetOf P A) :
       ∃ P, M.mem P D ∧ FilterZF.Source_d D A' P ∧ FilterZF.Source_d N A' P := by
-    obtain ⟨Q,qC,pow⟩ := ground
+    obtain_dep ⟨Q,qC,pow⟩ := ground
     have aj := (inv₀ A A').mpr aa
     have aD := j₀.1.1.input_mem_of_pairMember aj
-    obtain ⟨P,pD,_,read⟩ := mh_given_power_collapse_l Z hw low (ZF.h_transitive_l I Z hC) src₀ trD j₀ aj qC pow
+    obtain_dep ⟨P,pD,_,read⟩ := mh_given_power_collapse_l Z hw low (ZF.h_transitive_l I Z hC) src₀ trD j₀ aj qC pow
     exact ⟨P,pD,read,fun x => (read x).trans ⟨fun ⟨xd,sub⟩ => ⟨DN x xd,sub⟩,
       fun ⟨xn,sub⟩ => ⟨subsets A' aD x xn sub,sub⟩⟩⟩
   have powers (strong : M.IsStrongLimitCardinal I θ) Q (qN : M.mem Q N) : ∃ P, M.mem P N ∧
       (∀ X, M.mem X P ↔ M.mem X N ∧ M.MemberSubset X Q) ∧
       (M.mem Q D → ∀ X, M.mem X P ↔ M.mem X D ∧ M.MemberSubset X Q) := by
-    obtain ⟨P,pN,read⟩ := mh_power_collapse_l Z hw lim strong hK high src₁ trN l₀ Q qN
+    obtain_dep ⟨P,pN,read⟩ := mh_power_collapse_l Z hw lim strong hK high src₁ trN l₀ Q qN
     exact ⟨P,pN,read,fun qD X => (read X).trans ⟨fun ⟨xn,xq⟩ => ⟨subsets Q qD X xn xq,xq⟩,
       fun ⟨xd,xq⟩ => ⟨DN X xd,xq⟩⟩⟩
   have aD := (l₀.member_l I Z hw src₁ high al cl).mpr
-  obtain ⟨F',space'⟩ := ZF.fseq_space_exists_l I Z hw Q'
-  obtain ⟨J,cut⟩ := ZF.exists_restriction Z I g W
+  obtain_dep ⟨F',space'⟩ := ZF.fseq_space_exists_l I Z hw Q'
+  obtain_dep ⟨J,cut⟩ := ZF.exists_restriction Z I g W
   have re s (h : M.MemberSubset s A) x (xs : M.mem x s) := fn0_of_function_l kp ((reals.2 x).mp (h x xs))
   have reals' := rr A A' aa (re A (fun _ h => h))
   have capture T (tW : M.mem T W) (x : M.Domain) (hx : Tp_projection_d I ω ω Q F T x) : ∃ q,
       M.IsSetFunctionFromTo I q ω Q ∧ M.IsLeftFunctionProjection I x q ω ω ∧
       ∀ n, M.mem n ω → ∃ s, M.mem s X' ∧ M.mem s T ∧ M.IsRestrictionOf I s q n := by
-    obtain ⟨q,fq,left,all⟩ := cap T tW x hx
+    obtain_dep ⟨q,fq,left,all⟩ := cap T tW x hx
     exact ⟨q,fq,left,fun n hn => (all n hn).imp fun s h => ⟨(y s).mpr ⟨h.1,trK T (family T tW) s h.2.1⟩,h.2⟩⟩
   have collapsed {T T'} (tW : M.mem T W) (tt : Rd_entry_d T T' g) :=
     mh_collapsed_projection_l Z hw trN trK src₁ high l₀ gi inv wl qq tt words space' (trees T tW) (capture T tW)
@@ -240,39 +241,39 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
     have fK := kq_function_hmem_l Z hw lim wθ hK lK wK fn₀
     have owns x (hx : M.mem x S) (xK : M.mem x K) : M.mem x X' :=
       (y x).mpr ⟨by₀ x (sB x ((ins x).mpr (.inl hx))),xK⟩
-    obtain ⟨L',lN,ll⟩ := fn.2.2 L (owns L lS lK)
-    obtain ⟨F',fN,ff⟩ := fn.2.2 F (owns F fS fK)
+    obtain_dep ⟨L',lN,ll⟩ := fn.2.2 L (owns L lS lK)
+    obtain_dep ⟨F',fN,ff⟩ := fn.2.2 F (owns F fS fK)
     have ll' := (inv L L').mpr ll
     have ff' := (inv F F').mpr ff
     obtain ⟨rfl,rfl⟩ := kq_pair_preimage_l Z hw trN trK src₁ high l₀ kpN (mh_h_kp_l CM hw lim wθ hK high)
       (l₀.1.1.input_mem_of_pairMember wl) ll' ff' prod fn₀
     exact ⟨lN,fN,ll',ff'⟩
   have alphabet : ∃ P', M.mem P' N ∧ Rd_entry_d P P' g ∧ M.IsCartesianProduct I Q' ω P' := by
-    obtain ⟨C₀,ν,tc,νθ,νsize⟩ := (hK Q).mp qK
-    obtain ⟨z,_,zω⟩ := hw.1.1
+    obtain_dep ⟨C₀,ν,tc,νθ,νsize⟩ := (hK Q).mp qK
+    obtain_dep ⟨z,_,zω⟩ := hw.1.1
     have pK : M.mem P K := (hK P).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun ξ ξP => by
-      obtain ⟨r,rp⟩ := (I).total z ξ
+      obtain_dep ⟨r,rp⟩ := (I).total z ξ
       have rq := (pair r).mpr ⟨z,zω,ξ,ξP,rp⟩
       exact (KPair_d.mem_l M rp tc.1 (tc.1 Q tc.2.1 r rq)).2) νθ νsize)
-    obtain ⟨P',pN,pp⟩ := fn.2.2 P ((y P).mpr ⟨by₀ P (base 3),pK⟩)
+    obtain_dep ⟨P',pN,pp⟩ := fn.2.2 P ((y P).mpr ⟨by₀ P (base 3),pK⟩)
     exact ⟨P',pN,pp,(mh_product_collapse_l Z hw src₁ high trN trK l₀ kpN
       (mh_h_kp_l CM hw lim wθ hK high) ((inv Q Q').mpr qq) wl ((inv P P').mpr pp)).mpr pair⟩
   have height Ω A₀ J₀ E T (hΩ : M.IsHartogsNumber I Ω ω) (tW : M.mem T W)
       (nseq : Fseq_space_d I ω ω A₀) (ncount : M.CardinalLessOrEqual I A₀ ω) (np : Npair_d I ω J₀)
       (ext : ∀ x, M.mem x E ↔ Tp_projection_d I ω ω Q F T x) (no : ¬ An_d I ω A₀ A J₀ E) :
       M.MemberSubset Ω N := by
-    obtain ⟨P',pN,_,prod⟩ := alphabet
-    obtain ⟨ν,nN,on,small⟩ := mh_collapse_ordinal_bound_l CM hw lim wθ hK high src₁ trN l₀ kpN pN
-    obtain ⟨T',_,tt⟩ := fn.2.2 T (wf T tW)
+    obtain_dep ⟨P',pN,_,prod⟩ := alphabet
+    obtain_dep ⟨ν,nN,on,small⟩ := mh_collapse_ordinal_bound_l CM hw lim wθ hK high src₁ trN l₀ kpN pN
+    obtain_dep ⟨T',_,tt⟩ := fn.2.2 T (wf T tW)
     have h := (collapsed tW tt).2
     exact mh_nonanalytic_height_l CM hw hΩ trN nN on small prod space' reals nseq ncount np
       (fun x => (ext x).trans (h x).symm) no
   have fstRank (card : M.IsCardinal I θ) T₀ T₁ S₀ S₁ (a : Rd_entry_d T₀ S₀ J) (b : Rd_entry_d T₁ S₁ J)
       (no : ∀ x, Tp_projection_d I ω ω Q F T₀ x → ¬ Tp_projection_d I ω ω Q F T₁ x) :
       ∃ D α H, M.mem D N ∧ M.mem α N ∧ M.mem H N ∧ Ka_rank_d ω Q' Q' S₀ S₁ D α H := by
-    obtain ⟨aW,ag⟩ := (cut.2 T₀ S₀).mp a
-    obtain ⟨bW,bg⟩ := (cut.2 T₁ S₁).mp b
-    obtain ⟨D,α,H,dK,aK,hH,rank⟩ := ka_rank_hmem_l Z hw (ZFC.dc_l I CM hw) lim wθ card hK (family T₀ aW) (family T₁ bW)
+    obtain_dep ⟨aW,ag⟩ := (cut.2 T₀ S₀).mp a
+    obtain_dep ⟨bW,bg⟩ := (cut.2 T₁ S₁).mp b
+    obtain_dep ⟨D,α,H,dK,aK,hH,rank⟩ := ka_rank_hmem_l Z hw (ZFC.dc_l I CM hw) lim wθ card hK (family T₀ aW) (family T₁ bW)
       pair words words (trees T₀ aW) (trees T₁ bW) no
     have ql := (inv Q Q').mpr qq
     exact ka_rank_collapse_l Z hw hK trN src₁ high l₀ wl ql ql ((inv T₀ S₀).mpr ag) ((inv T₁ S₁).mpr bg) dK aK hH rank
@@ -280,16 +281,16 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
     x,y,trD,trN,dω,dN,fi,gi,sub,cd,j₀,l₀,inv₀,inv,repD,repN,thD,thN,firstUncountable,smallPower,dd,lim',hD,subsets,powers,wj,wl,fix,fun s t st h => rr s t st (re s h),
     fun s t st h => rs s t st (re s h),aa,reals',aD,qq,space',alphabet,cut,cut.isSetFunctionFromTo fn wf,finiteTables,height,fstRank,
     fun T T' e => ?_⟩⟩
-  obtain ⟨tW,tt⟩ := (cut.2 T T').mp e
-  obtain ⟨tree,external⟩ := collapsed tW tt
+  obtain_dep ⟨tW,tt⟩ := (cut.2 T T').mp e
+  obtain_dep ⟨tree,external⟩ := collapsed tW tt
   have ql := (inv Q Q').mpr qq
   have tl := (inv T T').mpr tt
-  obtain ⟨E,E',en,el,subE,base,traceE⟩ := mh_projection_set_l Z hw lim hK high src₁ trN l₀ wl ql tl al words reals
+  obtain_dep ⟨E,E',en,el,subE,base,traceE⟩ := mh_projection_set_l Z hw lim hK high src₁ trN l₀ wl ql tl al words reals
   have ee := (inv E E').mp el
   have trace' := rr E E' ee (re E subE)
   have eD (ac : M.mem A C) : M.mem E' D := subsets A' (aD ac) E' en fun x h =>
     (reals' x).mpr ⟨subE x ((trace' x).mp h).1,((trace' x).mp h).2⟩
-  refine ⟨fn.output_mem_of_pairMember tt,tree,external,E,E',en,ee,base,trace',eD,fun x h => ?_⟩
+  refine_pack ⟨fn.output_mem_of_pairMember tt,tree,external,E,E',en,ee,base,trace',eD,fun x h => ?_⟩
   let N₀ := smdl_structure_l I (R := R₁) src₁.1.2.1
   let w : N₀.Domain := ⟨ω,l₀.1.1.input_mem_of_pairMember wl⟩
   let ρ : Env N₀ 4 := ⟨fun i => [w,⟨Q',l₀.1.1.input_mem_of_pairMember ql⟩,
@@ -305,18 +306,18 @@ theorem mh_tree_family_hmem_l {ω θ K Q F W : M.Domain}
     (trees : ∀ T, M.mem T W → Tree_d F T) : M.mem F K ∧ M.mem W K := by
   let kp := ZF.modelsKP Z
   have wK := ZF.h_ordinal_l I Z lim hK wθ
-  obtain ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I ω Q
+  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I ω Q
   have pK := ZF.h_product_limit_l Z hw lim wθ hK wK qK prod
-  obtain ⟨A,pow⟩ := ZF.exists_powerSet Z P
+  obtain_dep ⟨A,pow⟩ := ZF.exists_powerSet Z P
   have aK := mh_power_hmem_l Z lim strong hK pK pow
   have fK := ZF.h_subsets_l I Z lim hK aK F fun s hs => by
-    obtain ⟨n,nw,fn⟩ := (words s).mp hs
+    obtain_dep ⟨n,nw,fn⟩ := (words s).mp hs
     apply (pow s).mpr
     intro p ps
-    obtain ⟨i,y,c⟩ := fn.1.1 p ps
+    obtain_dep ⟨i,y,c⟩ := fn.1.1 p ps
     have edge : Rd_entry_d i y s := ⟨p,c,ps⟩
     exact (prod p).mpr ⟨i,hw.transitive kp n nw i (fn.input_mem_of_pairMember edge),y,fn.output_mem_of_pairMember edge,c⟩
-  obtain ⟨B,bpow⟩ := ZF.exists_powerSet Z F
+  obtain_dep ⟨B,bpow⟩ := ZF.exists_powerSet Z F
   have bK := mh_power_hmem_l Z lim strong hK fK bpow
   exact ⟨fK,ZF.h_subsets_l I Z lim hK bK W fun t ht => (bpow t).mpr (trees t ht).1⟩
 

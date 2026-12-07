@@ -7,19 +7,19 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def lifted : Nat → List Nat → List Nat
+noncomputable def lifted : Nat → List Nat → List Nat
   | 0, table => table
   | cutoff + 1, table => SchemaRename.lift (lifted cutoff table)
 
-def lookupRow (table : List Nat) (index output : Nat) : Nat := nodeValue 0 [listValue table, index, output]
-def indexRow (table : List Nat) (cutoff index output : Nat) : Nat :=
+noncomputable def lookupRow (table : List Nat) (index output : Nat) : Nat := nodeValue 0 [listValue table, index, output]
+noncomputable def indexRow (table : List Nat) (cutoff index output : Nat) : Nat :=
   nodeValue 1 [listValue table, cutoff, index, output]
-def formulaRow (table : List Nat) (cutoff : Nat) (input output : Tree) : Nat :=
+noncomputable def formulaRow (table : List Nat) (cutoff : Nat) (input output : Tree) : Nat :=
   nodeValue 2 [listValue table, cutoff, treeValue input, treeValue output]
-def termRow (table : List Nat) (cutoff : Nat) (input output : Tree) : Nat :=
+noncomputable def termRow (table : List Nat) (cutoff : Nat) (input output : Tree) : Nat :=
   nodeValue 3 [listValue table, cutoff, treeValue input, treeValue output]
-def validRow (target : Nat) (table : List Nat) : Nat := nodeValue 4 [target, listValue table]
-def runRow (target : Nat) (table : List Nat) (input output : Tree) : Nat :=
+noncomputable def validRow (target : Nat) (table : List Nat) : Nat := nodeValue 4 [target, listValue table]
+noncomputable def runRow (target : Nat) (table : List Nat) (input output : Tree) : Nat :=
   nodeValue 5 [target, listValue table, treeValue input, treeValue output]
 
 theorem head_variables (rule : Rule) (hRule : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
@@ -184,21 +184,21 @@ theorem formula_accept (current : List Nat) (input : Tree) :
     exact constant_accept 1 table cutoff (Or.inr rfl)
   case case3 current left right | case4 current left right | case12 current left right =>
     intro table cutoff hTable output hOutput
-    obtain ⟨leftOut, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp hOutput
-    obtain ⟨rightOut, hRight, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨leftOut, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp hOutput
+    obtain_dep ⟨rightOut, hRight, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
     cases hOutput
     exact binary_accept _ 3 table cutoff left right leftOut rightOut (by simp [rules])
       (term_accept table cutoff left leftOut (hTable ▸ hLeft))
       (term_accept table cutoff right rightOut (hTable ▸ hRight))
   case case5 current body ih =>
     intro table cutoff hTable output hOutput
-    obtain ⟨bodyOut, hBody, hOutput⟩ := Option.bind_eq_some_iff.mp hOutput
+    obtain_dep ⟨bodyOut, hBody, hOutput⟩ := Option.bind_eq_some_iff.mp hOutput
     cases hOutput
     exact unary_accept 4 false table cutoff body bodyOut (by simp [rules])
       (ih table cutoff hTable bodyOut hBody)
   case case10 current body ih | case11 current body ih =>
     intro table cutoff hTable output hOutput
-    obtain ⟨bodyOut, hBody, hOutput⟩ := Option.bind_eq_some_iff.mp hOutput
+    obtain_dep ⟨bodyOut, hBody, hOutput⟩ := Option.bind_eq_some_iff.mp hOutput
     cases hOutput
     exact unary_accept _ true table cutoff body bodyOut (by simp [rules])
       (ih table (cutoff + 1) (congrArg SchemaRename.lift hTable) bodyOut hBody)
@@ -207,8 +207,8 @@ theorem formula_accept (current : List Nat) (input : Tree) :
      | case8 current left right ihLeft ihRight
      | case9 current left right ihLeft ihRight =>
     intro table cutoff hTable output hOutput
-    obtain ⟨leftOut, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp hOutput
-    obtain ⟨rightOut, hRight, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨leftOut, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp hOutput
+    obtain_dep ⟨rightOut, hRight, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
     cases hOutput
     exact binary_accept _ 2 table cutoff left right leftOut rightOut (by simp [rules])
       (ihLeft table cutoff hTable leftOut hLeft) (ihRight table cutoff hTable rightOut hRight)

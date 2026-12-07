@@ -30,7 +30,7 @@ structure FormulaTemplate (templateFree : SetContext) where
 namespace FormulaTemplate
 
 /-- 将模板的 free 槽位一次性映射到目标上下文。 -/
-def instantiate
+noncomputable def instantiate
     {templateFree bound free : SetContext}
     (template : FormulaTemplate templateFree)
     (substitution : VariableSubstitution signature templateFree bound free) :
@@ -153,17 +153,17 @@ theorem instantiate_delta0
       change (term.weakenBound outerSort).instantiateTop replacement = term
       exact Term.instantiateTop_weakenBound replacement term
 
-abbrev Unary := FormulaTemplate [SetSort.set]
-abbrev Binary := FormulaTemplate [SetSort.set, SetSort.set]
-abbrev Ternary :=
+noncomputable abbrev Unary := FormulaTemplate [SetSort.set]
+noncomputable abbrev Binary := FormulaTemplate [SetSort.set, SetSort.set]
+noncomputable abbrev Ternary :=
   FormulaTemplate
     [SetSort.set, SetSort.set, SetSort.set]
-abbrev Quaternary :=
+noncomputable abbrev Quaternary :=
   FormulaTemplate
     [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
 
 /-- 单参数模板的类型化应用。 -/
-def apply_one
+noncomputable def apply_one
     (template : Unary)
     {bound free : SetContext}
     (term : SetTerm bound free) :
@@ -172,7 +172,7 @@ def apply_one
     (VariableSubstitution.cons term VariableSubstitution.empty)
 
 /-- 双参数模板的类型化应用。 -/
-def apply_two
+noncomputable def apply_two
     (template : Binary)
     {bound free : SetContext}
     (left right : SetTerm bound free) :
@@ -183,7 +183,7 @@ def apply_two
 
 /-! 三参数模板为 schema 条件保留 formula、certificate、base 三个槽位。 -/
 
-def apply_three
+noncomputable def apply_three
     (template : Ternary)
     {bound free : SetContext}
     (first second third : SetTerm bound free) :
@@ -194,7 +194,7 @@ def apply_three
         (VariableSubstitution.cons third VariableSubstitution.empty)))
 
 /-- 四参数模板的类型化应用。 -/
-def apply_four
+noncomputable def apply_four
     (template : Quaternary)
     {bound free : SetContext}
     (first second third fourth : SetTerm bound free) :
@@ -384,24 +384,24 @@ def apply_four
                 | here => rfl
                 | there impossible => cases impossible
 
-instance unary_coe_fun : CoeFun Unary
+noncomputable instance unary_coe_fun : CoeFun Unary
     (fun _ => ∀ {bound free : SetContext},
       SetTerm bound free → SetFormula bound free) where
   coe template := fun {_ _} term => template.apply_one term
 
-instance binary_coe_fun : CoeFun Binary
+noncomputable instance binary_coe_fun : CoeFun Binary
     (fun _ => ∀ {bound free : SetContext},
       SetTerm bound free → SetTerm bound free → SetFormula bound free) where
   coe template := fun {_ _} left right => template.apply_two left right
 
-instance ternary_coe_fun : CoeFun Ternary
+noncomputable instance ternary_coe_fun : CoeFun Ternary
     (fun _ => ∀ {bound free : SetContext},
       SetTerm bound free → SetTerm bound free → SetTerm bound free →
         SetFormula bound free) where
   coe template := fun {_ _} first second third =>
     template.apply_three first second third
 
-instance quaternary_coe_fun : CoeFun Quaternary
+noncomputable instance quaternary_coe_fun : CoeFun Quaternary
     (fun _ => ∀ {bound free : SetContext},
       SetTerm bound free → SetTerm bound free → SetTerm bound free →
         SetTerm bound free → SetFormula bound free) where

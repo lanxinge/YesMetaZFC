@@ -13,20 +13,20 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .minimumDifference => PureMinimumDifference.graph
   | symbol => PureSequenceStage.functionGraph symbol
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .minimumDifference => true
   | symbol => PureSequenceStage.functionCovered symbol
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureSequenceStage.interpretation.relation

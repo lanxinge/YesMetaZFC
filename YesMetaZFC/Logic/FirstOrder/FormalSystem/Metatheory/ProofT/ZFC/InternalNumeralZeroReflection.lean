@@ -14,8 +14,8 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def zeroBody : SetOpenFormula [.set] := (.fvar .here) ≐ₘ ∅ₘ
-def successorNonzeroBody : SetOpenFormula [.set] := ¬ₘ (Sₘ(.fvar .here) ≐ₘ ∅ₘ)
+noncomputable def zeroBody : SetOpenFormula [.set] := (.fvar .here) ≐ₘ ∅ₘ
+noncomputable def successorNonzeroBody : SetOpenFormula [.set] := ¬ₘ (Sₘ(.fvar .here) ≐ₘ ∅ₘ)
 
 theorem zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input named : 𝒩.Carrier .set} (hNamed : mem 𝒩 named (w 𝒩))
@@ -48,7 +48,7 @@ theorem nonzero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (.neg zeroBody)) := by
   rcases PureSourceNumeralSyntax.cases_graph h𝒩 hInput hNamed hGraph with hZero | hSuccessor
   · exact False.elim (hNonzero hZero.1)
-  obtain ⟨predecessor, previous, hp, hv, _, rfl, hPrevious⟩ := hSuccessor
+  obtain_dep ⟨predecessor, previous, hp, hv, _, rfl, hPrevious⟩ := hSuccessor
   have h := specialize h𝒩 successorNonzeroBody successor_nonzero_derives hp hv hPrevious
   have hSymbol := tree_numeral h𝒩 (NatPacket.leaf FunctionSymbol.successor.ctorIdx)
   change node 𝒩 FunctionSymbol.successor.ctorIdx [] = numeral 𝒩 ObjectNumeralSyntax.successorSymbol at hSymbol

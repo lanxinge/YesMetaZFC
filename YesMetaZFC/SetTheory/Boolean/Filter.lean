@@ -39,11 +39,11 @@ set_predicate Ideal_d / ideal_m[𝒞] (B R z I) in ℳ using 𝕀 satisfies idea
 
 end
 
-def generated_filter_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
+noncomputable def generated_filter_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
   code := closedₛ .forallE (.imp (.conj (filter_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
-def generated_ideal_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
+noncomputable def generated_ideal_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
   code := closedₛ .forallE (.imp (.conj (ideal_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
@@ -53,7 +53,7 @@ theorem generated_filter_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Mo
       ∀ F, Filter_d 𝕀 B R t F → Subset_d (ℳ := ℳ) S F → Subset_d (ℳ := ℳ) G F := by
   let e : Env ℳ 4 := ⟨fun i => if i = 0 then S else if i = 1 then t else
     if i = 2 then R else B, fun _ => B⟩
-  obtain ⟨G, hG⟩ := ZF.separation_exists_d hZF (generated_filter_m 𝒞) e B
+  obtain_dep ⟨G, hG⟩ := ZF.separation_exists_d hZF (generated_filter_m 𝒞) e B
   have k : ∀ a, ℳ.mem a G ↔ ℳ.mem a B ∧
       ∀ F, Filter_d 𝕀 B R t F → Subset_d (ℳ := ℳ) S F → ℳ.mem a F := by
     intro a
@@ -77,7 +77,7 @@ theorem generated_ideal_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Mod
       ∀ I, Ideal_d 𝕀 B R z I → Subset_d (ℳ := ℳ) S I → Subset_d (ℳ := ℳ) G I := by
   let e : Env ℳ 4 := ⟨fun i => if i = 0 then S else if i = 1 then z else
     if i = 2 then R else B, fun _ => B⟩
-  obtain ⟨G, hG⟩ := ZF.separation_exists_d hZF (generated_ideal_m 𝒞) e B
+  obtain_dep ⟨G, hG⟩ := ZF.separation_exists_d hZF (generated_ideal_m 𝒞) e B
   have k : ∀ a, ℳ.mem a G ↔ ℳ.mem a B ∧
       ∀ I, Ideal_d 𝕀 B R z I → Subset_d (ℳ := ℳ) S I → ℳ.mem a I := by
     intro a

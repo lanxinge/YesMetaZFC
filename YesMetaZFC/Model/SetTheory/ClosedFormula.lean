@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Definitional.ClosedFormula
 universe v
 
 /-- Project 的两个原子都只读参数；闭模式直接在有限赋值上求值。 -/
-def denote {M : Structure.{v}} {k d} (p : ClosedFormula Project.coreSignature k d) (ρ : Fin d → M.Domain) : Prop :=
+noncomputable def denote {M : Structure.{v}} {k d} (p : ClosedFormula Project.coreSignature k d) (ρ : Fin d → M.Domain) : Prop :=
   match p with
   | .falsum => False
   | .truth => True

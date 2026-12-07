@@ -20,7 +20,7 @@ inductive HenkinFunc (σ : Signature.{u, v, w}) where
 
 /-- 签名投影参与隐式参数类型的比较，需在隐式透明度下展开。 -/
 @[implicit_reducible]
-def henkinSignature (σ : Signature.{u, v, w}) : Signature where
+noncomputable def henkinSignature (σ : Signature.{u, v, w}) : Signature where
   SortSymbol := σ.SortSymbol
   FuncSymbol := HenkinFunc σ
   RelSymbol := σ.RelSymbol
@@ -37,12 +37,12 @@ namespace HenkinSignature
 variable {σ : Signature.{u, v, w}}
 
 /-- Henkin 常量扩张后的签名。 -/
-abbrev HSignature (σ : Signature.{u, v, w}) := henkinSignature σ
+noncomputable abbrev HSignature (σ : Signature.{u, v, w}) := henkinSignature σ
 
 mutual
 
 /-- 将原签名项提升到 Henkin 签名。 -/
-def liftTerm {bound free : SortContext σ} :
+noncomputable def liftTerm {bound free : SortContext σ} :
     {sort : σ.SortSymbol} → Term σ bound free sort →
       Term (henkinSignature σ) bound free sort
   | _, .bvar entry => .bvar entry
@@ -51,7 +51,7 @@ def liftTerm {bound free : SortContext σ} :
       .app (HenkinFunc.base function) (liftArguments arguments)
 
 /-- 将原签名参数列提升到 Henkin 签名。 -/
-def liftArguments {bound free : SortContext σ} :
+noncomputable def liftArguments {bound free : SortContext σ} :
     {sorts : List σ.SortSymbol} → Arguments σ bound free sorts →
       Arguments (henkinSignature σ) bound free sorts
   | _, .nil => .nil
@@ -59,7 +59,7 @@ def liftArguments {bound free : SortContext σ} :
       .cons (liftTerm head) (liftArguments tail)
 
 /-- 将原签名公式提升到 Henkin 签名。 -/
-def liftFormula {bound free : SortContext σ} :
+noncomputable def liftFormula {bound free : SortContext σ} :
     Formula σ bound free → Formula (henkinSignature σ) bound free
   | .falsum => .falsum
   | .truth => .truth

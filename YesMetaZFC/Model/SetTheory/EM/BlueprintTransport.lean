@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Relative Ideal
 universe u
 variable {M : Structure.{u}} (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 对任意实际公式码，标准根的反编译只依赖程序。两边取相同的公式，
     再用原初等性比较由实际有限赋值补全的真值。 -/
@@ -24,14 +24,14 @@ theorem ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
     Satisfies_d I ω c a f ↔ Satisfies_d I ω d a g := by
   classical
   let kp := ZF.modelsKP z
-  obtain ⟨xs,xsGraph,xC⟩ := wt_seq_decode_l I kp nk pfn
-  obtain ⟨ys,ysGraph,yX⟩ := wt_seq_decode_l I kp nk qfn
-  obtain ⟨E,H,_,hE,hH,_,_,_,_⟩ := smdl_table_l I z hC.1 hA
-  obtain ⟨E',H',_,hE',hH',_,_,_,_⟩ := smdl_table_l I z hX.1 hA
+  obtain_dep ⟨xs,xsGraph,xC⟩ := wt_seq_decode_l I kp nk pfn
+  obtain_dep ⟨ys,ysGraph,yX⟩ := wt_seq_decode_l I kp nk qfn
+  obtain_dep ⟨E,H,_,hE,hH,_,_,_,_⟩ := smdl_table_l I z hC.1 hA
+  obtain_dep ⟨E',H',_,hE',hH',_,_,_,_⟩ := smdl_table_l I z hX.1 hA
   let w (i : M.Domain) : Term (j+1) := if h : M.mem i k then
     .bound (Classical.choose ((wt_num_members_l z.1 nk i).mp h)).castSucc else .bound (Fin.last j)
   have wc i : (w i).freeSupport = [] := by by_cases h : M.mem i k <;> simp [w,h]
-  obtain ⟨φ,hφ,decode⟩ := ssat_standard_l I z hA.2.1 hA.2.2 nr w wc
+  obtain_dep ⟨φ,hφ,decode⟩ := ssat_standard_l I z hA.2.1 hA.2.2 nr w wc
   have read {Y R : M.Domain} {hY : ∃ x, M.mem x Y} {u p f : M.Domain}
       (hu : M.mem u Y) (hs : Senv_fill_d I ω u k p f)
       {a : Fin j → M.Domain} (seq : Wt_seq_d I a p) (inY : ∀ i, M.mem (a i) Y) :
@@ -63,7 +63,7 @@ theorem ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
       have τl : τ.bound (Fin.last j) = ⟨v,hv⟩ := Fin.lastCases_last (motive := fun _ => (rt_model_l X nx).Domain) ..
       rw [σl,τl]
       exact uv
-    · obtain ⟨i,ni⟩ := num_exists_l kp l.val
+    · obtain_dep ⟨i,ni⟩ := num_exists_l kp l.val
       have hx := (xsGraph.entries i (xs l)).mpr ⟨l,ni,rfl⟩
       have hy := (ysGraph.entries i (ys l)).mpr ⟨l,ni,rfl⟩
       have σl : σ.bound l.castSucc = ⟨xs l,xC l⟩ := Fin.lastCases_castSucc (motive := fun _ => (rt_model_l C nc).Domain) ..
@@ -101,38 +101,38 @@ theorem mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
   have uC := K.1.input_mem_of_pairMember hu
   have uX := K.1.output_mem_of_pairMember hu
   have pC := hp.mono_target_l I (fun x hx => K.1.input_mem_of_pairMember (fix x hx))
-  obtain ⟨l',q,hl,add,qf,pre,tail⟩ := ZF.fseq_join_l I z hw hn hm hs pC
-  obtain ⟨q',q'f,comp⟩ := ZF.exists_compositionFunction z I qf K.1
+  obtain_dep ⟨l',q,hl,add,qf,pre,tail⟩ := ZF.fseq_join_l I z hw hn hm hs pC
+  obtain_dep ⟨q',q'f,comp⟩ := ZF.exists_compositionFunction z I qf K.1
   have qmap i x y (ix : Rd_entry_d i x q) (iy : Rd_entry_d i y q') : Rd_entry_d x y k := by
-    obtain ⟨_,x',ix',xy⟩ := (comp i y).mp iy
+    obtain_dep ⟨_,x',ix',xy⟩ := (comp i y).mp iy
     exact qf.1.2 i x' x ix' ix ▸ xy
   have pre' : M.IsRestrictionOf I t q' n := by
     refine ⟨ht.1.1,fun i y => ⟨?_,?_⟩⟩
     · intro iy
       have hi := ht.input_mem_of_pairMember iy
-      obtain ⟨x,_,ix⟩ := hs.2.2 i hi
+      obtain_dep ⟨x,_,ix⟩ := hs.2.2 i hi
       have xq := ((pre.2 i x).mp ix).2
       exact ⟨hi,(comp i y).mpr ⟨qf.input_mem_of_pairMember xq,x,xq,st i x y ix iy⟩⟩
     · intro h
-      obtain ⟨x,_,ix⟩ := hs.2.2 i h.1
-      obtain ⟨y',_,iy'⟩ := ht.2.2 i h.1
+      obtain_dep ⟨x,_,ix⟩ := hs.2.2 i h.1
+      obtain_dep ⟨y',_,iy'⟩ := ht.2.2 i h.1
       exact K.1.1.2 x y' y (st i x y' ix iy') (qmap i x y ((pre.2 i x).mp ix).2 h.2) ▸ iy'
   have tail' : Fs_tail_d I n m q' p := by
     refine ⟨hp.1.1,fun j x => ⟨?_,?_⟩⟩
     · intro jx
-      obtain ⟨hj,i,hi,ix⟩ := (tail.2 j x).mp jx
+      obtain_dep ⟨hj,i,hi,ix⟩ := (tail.2 j x).mp jx
       exact ⟨hj,i,hi,(comp i x).mpr ⟨qf.input_mem_of_pairMember ix,x,ix,fix x (hp.output_mem_of_pairMember jx)⟩⟩
     · rintro ⟨hj,i,ha,ix⟩
-      obtain ⟨y,_,jy⟩ := hp.2.2 j hj
-      obtain ⟨_,i',ha',iy⟩ := (tail.2 j y).mp jy
-      obtain ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I n ((hw.members_areOrdinals kp m hm).mem hj)
+      obtain_dep ⟨y,_,jy⟩ := hp.2.2 j hj
+      obtain_dep ⟨_,i',ha',iy⟩ := (tail.2 j y).mp jy
+      obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I n ((hw.members_areOrdinals kp m hm).mem hj)
       have ie := (unique i' ha').trans (unique i ha).symm
       have yx := K.1.1.2 y y x (fix y (hp.output_mem_of_pairMember jy)) (qmap i y x (ie ▸ iy) ix)
       exact yx ▸ jy
-  obtain ⟨f,ff,_⟩ := senv_fill_exists_l I z (ω := ω) qf uC
-  obtain ⟨f',ff',_⟩ := senv_fill_exists_l I z (ω := ω) q'f uX
-  obtain ⟨j,nj⟩ := standard l' hl
-  obtain ⟨i,ni⟩ := standard r (hw.transitive kp l hA.2.1.1 r hA.2.2)
+  obtain_dep ⟨f,ff,_⟩ := senv_fill_exists_l I z (ω := ω) qf uC
+  obtain_dep ⟨f',ff',_⟩ := senv_fill_exists_l I z (ω := ω) q'f uX
+  obtain_dep ⟨j,nj⟩ := standard l' hl
+  obtain_dep ⟨i,ni⟩ := standard r (hw.transitive kp l hA.2.1.1 r hA.2.2)
   exact (mc_truth_decode_l I z hw hm hp hl add qf pre tail ff).trans
     ((ssat_fill_elementary_l z hC hX trC trX elem hA ni nj qf q'f ff ff' uC uX hu qmap).trans
       (mc_truth_decode_l I z hw hm hp hl add q'f pre' tail' ff').symm)
@@ -161,52 +161,52 @@ theorem bp_elementary_rebase_l
         ∀ {a l F r m p}, Sformula_d I ω a l F r → M.mem n ω → M.mem m ω → Fn0_d m B p →
           (Mc_truth_d I ω c C B u n a p s ↔ Mc_truth_d I ω d X B u n a p t) := by
     have rt (x : M.Domain) (hx : M.mem x K) : M.mem x C := by
-      obtain ⟨y,_,xy⟩ := cover x hx
+      obtain_dep ⟨y,_,xy⟩ := cover x hx
       exact kf.1.input_mem_of_pairMember xy
     have sf := fn0_function_l kp (hs.retarget_l fun _ x hx => rt x (hs.bound_l hx).2)
-    obtain ⟨t,tf,ts⟩ := ZF.exists_compositionFunction z I sf kf.1
+    obtain_dep ⟨t,tf,ts⟩ := ZF.exists_compositionFunction z I sf kf.1
     have map i x y (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) : Rd_entry_d x y k := by
-      obtain ⟨_,x',ix',xy⟩ := (ts i y).mp iy
+      obtain_dep ⟨_,x',ix',xy⟩ := (ts i y).mp iy
       exact sf.1.2 i x' x ix' ix ▸ xy
     have ht : M.IsSetFunctionFromTo I t n H := ⟨tf.1,tf.2.1,fun i hi => (tf.2.2 i hi).imp fun y hy => by
-      obtain ⟨_,x,ix,xy⟩ := (ts i y).mp hy.2
-      obtain ⟨v,hv,xv⟩ := cover x (hs.bound_l ix).2
+      obtain_dep ⟨_,x,ix,xy⟩ := (ts i y).mp hy.2
+      obtain_dep ⟨v,hv,xv⟩ := cover x (hs.bound_l ix).2
       exact ⟨kf.1.1.2 x v y xv xy ▸ hv,hy.2⟩⟩
     have ti : M.IsIncreasingOrdinalSequence I t n := by
       refine ⟨⟨⟨si.1.1.1,ht.1,ht.2.1⟩,fun i _ y iy => hκ.mem (hH y (ht.output_mem_of_pairMember iy))⟩,?_⟩
       intro i hi j hj ij x y ix jy
-      obtain ⟨a,_,ia⟩ := sf.2.2 i hi
-      obtain ⟨b,_,jb⟩ := sf.2.2 j hj
+      obtain_dep ⟨a,_,ia⟩ := sf.2.2 i hi
+      obtain_dep ⟨b,_,jb⟩ := sf.2.2 j hj
       exact (km a b x y (map i a x ia ix) (map j b y jb jy)).mp (si.2 i hi j hj ij a b ia jb)
     exact ⟨t,fn0_of_function_l kp ht,ti,fun ha hn hm hp => mc_truth_elementary_l z hC hX trC trX elem kf
       hw standard hu fix hn hm (fn0_function_l kp hp) sf tf map ha⟩
   have indK : Mc_indiscernible_d I ω c C B u K := by
     intro a l F r n m p s t ha hn hm hp hs ht si ti
-    obtain ⟨s',hs',si',sr⟩ := lift hs si
-    obtain ⟨t',ht',ti',tr⟩ := lift ht ti
+    obtain_dep ⟨s',hs',si',sr⟩ := lift hs si
+    obtain_dep ⟨t',ht',ti',tr⟩ := lift ht ti
     exact (sr ha hn hm hp).trans ((ind a l F r n m p s' t' ha hn hm hp hs' ht' si' ti').trans (tr ha hn hm hp).symm)
   refine ⟨fun j => ?_,indK⟩
   constructor
   · intro hj
-    obtain ⟨hJ,a,n,p,task,htruth⟩ := (hD j).mp hj
-    obtain ⟨v,hv,p',hp',pair⟩ := (family.domain j).mp hJ
-    obtain ⟨a',ha',n',hn',av⟩ := (family.labels v).mp hv
+    obtain_dep ⟨hJ,a,n,p,task,htruth⟩ := (hD j).mp hj
+    obtain_dep ⟨v,hv,p',hp',pair⟩ := (family.domain j).mp hJ
+    obtain_dep ⟨a',ha',n',hn',av⟩ := (family.labels v).mp hv
     obtain ⟨rfl,rfl,rfl⟩ := task.unique_l I (show Mc_task_d I j a' n' p' from ⟨v,av,pair⟩)
-    obtain ⟨l,F,r,ha⟩ := (family.codes a).mp ha'
-    obtain ⟨m,hm,pfn⟩ := (family.params p).mp hp'
-    refine ⟨hJ,a,n,p,task,fun s hs si => ?_⟩
-    obtain ⟨t,ht,ti,tr⟩ := lift hs si
+    obtain_dep ⟨l,F,r,ha⟩ := (family.codes a).mp ha'
+    obtain_dep ⟨m,hm,pfn⟩ := (family.params p).mp hp'
+    refine_pack ⟨hJ,a,n,p,task,fun s hs si => ?_⟩
+    obtain_dep ⟨t,ht,ti,tr⟩ := lift hs si
     exact (tr ha hn' hm (fn0_of_function_l kp pfn)).mpr (htruth t ht ti)
   · rintro ⟨hJ,a,n,p,task,htruth⟩
-    obtain ⟨v,hv,p',hp',pair⟩ := (family.domain j).mp hJ
-    obtain ⟨a',ha',n',hn',av⟩ := (family.labels v).mp hv
+    obtain_dep ⟨v,hv,p',hp',pair⟩ := (family.domain j).mp hJ
+    obtain_dep ⟨a',ha',n',hn',av⟩ := (family.labels v).mp hv
     obtain ⟨rfl,rfl,rfl⟩ := task.unique_l I (show Mc_task_d I j a' n' p' from ⟨v,av,pair⟩)
-    obtain ⟨l,F,r,ha⟩ := (family.codes a).mp ha'
-    obtain ⟨m,hm,pfn⟩ := (family.params p).mp hp'
-    obtain ⟨L,s,_,sub,_,sf,si⟩ := bp_initial_exists_l I z (hw.members_areOrdinals kp n hn')
+    obtain_dep ⟨l,F,r,ha⟩ := (family.codes a).mp ha'
+    obtain_dep ⟨m,hm,pfn⟩ := (family.params p).mp hp'
+    obtain_dep ⟨L,s,_,sub,_,sf,si⟩ := bp_initial_exists_l I z (hw.members_areOrdinals kp n hn')
       (fun i hi => ωδ i (hw.transitive kp n hn' i hi)) he inc
     have hs : Fn0_d n K s := (fn0_of_function_l kp sf.1.1).mono_target_l sub
-    obtain ⟨t,ht,ti,tr⟩ := lift hs si
+    obtain_dep ⟨t,ht,ti,tr⟩ := lift hs si
     have hp := fn0_of_function_l kp pfn
     exact (hD.read_l I ind hJ task ha hn' hm hp ht ti).mpr ((tr ha hn' hm hp).mp (htruth s hs si))
 
@@ -225,7 +225,7 @@ theorem bp_relative_club_eq_l {ω δ S B Y₀ Y₁ c₀ c₁ R₀ R₁ H₀ H₁
     (ind₀ : Mc_indiscernible_d I ω c₀ Y₀ B B H₀) (ind₁ : Mc_indiscernible_d I ω c₁ Y₁ B B H₁) : D₀ = D₁ := by
   have eq := ja_value_unique_l S (ZF.models_kpi_l z) lev₀ lev₁
   subst Y₁
-  obtain ⟨ce,re⟩ := smem_unique_l I z.1 src₀ src₁
+  obtain_dep ⟨ce,re⟩ := smem_unique_l I z.1 src₀ src₁
   subst c₁ R₁
   have he := scode_unique_l I z.1 code₀ code₁
   subst C₁
@@ -235,7 +235,7 @@ theorem bp_relative_club_eq_l {ω δ S B Y₀ Y₁ c₀ c₁ R₀ R₁ H₀ H₁
   subst T₁
   have je := z.1.eq_of_same_members J₀ J₁ (fun p => (task₀ p).trans (task₁ p).symm)
   subst J₁
-  obtain ⟨C,Q,S',P,T,J,A,F,family⟩ := mc_family_exists_l z hw δ c₀ Y₀ B B
+  obtain_dep ⟨C,Q,S',P,T,J,A,F,family⟩ := mc_family_exists_l z hw δ c₀ Y₀ B B
   have he := scode_unique_l I z.1 code₀ family.codes
   subst C
   have pe := z.1.eq_of_same_members U₀ Q (fun p => (param₀ p).trans (family.params p).symm)

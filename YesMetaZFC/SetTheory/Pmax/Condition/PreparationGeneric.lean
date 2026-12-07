@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 外壳全局稠密集都是准备偏序的子集，沿实际回嵌回到小壳。
     因此枚举小壳产生的原滤子已经对外壳泛型。 -/
@@ -27,7 +27,7 @@ theorem co_preparation_generic_l {ω χ H d S N c R j C a b P Q T p : M.Domain}
       Generic_d (smdl_structure_l I (R := R) src.1.2.1) ⟨Q,qN⟩ ⟨T,tN⟩ ⟨Q,qN⟩ (fun x => M.mem x.val U) := by
   dsimp only
   have subsets := mh_hereditary_subsets_l Z hw lim hC outer trH src trN map aC Q qa
-  obtain ⟨U,pu,g,gs⟩ := co_seed_generic_l Z hw dc tra small ka count qa ta O pq
+  obtain_dep ⟨U,pu,g,gs⟩ := co_seed_generic_l Z hw dc tra small ka count qa ta O pq
   let L := smdl_structure_l I (R := R) src.1.2.1
   let e : L.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h

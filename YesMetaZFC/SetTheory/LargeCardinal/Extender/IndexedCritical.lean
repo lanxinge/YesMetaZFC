@@ -5,14 +5,14 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两侧的隶属结构传递，且自然数逐点固定，故任意源内自然数子集逐点固定。 -/
 theorem ec_subset_omega_fixed_l {ω c d X R Y S j b : M.Domain}
     (hw : M.IsOmega ω) (hx : M.TransitiveSet X) (hy : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (wx : M.mem ω X) (bx : M.mem b X) (sub : M.MemberSubset b ω) : Rd_entry_d b b j := by
-  obtain ⟨b',_,bb⟩ := map.1.1.2.2 b bx
+  obtain_dep ⟨b',_,bb⟩ := map.1.1.2.2 b bx
   have wb := map.omega_l I Z hw hx hy mx my wx
   have b'w := (map.subset_l Z hw hx hy mx my bb wb).mp sub
   have fixed := map.natural_l Z hw hx hy mx my wx
@@ -25,11 +25,11 @@ theorem Ec_closed_d.real_l {ω τ κ K c X R P b : M.Domain}
     (closed : Ec_closed_d τ X) (source : Ep_source_d I ω κ K X R)
     (mx : Smem_d I c X R) (power : M.IsPowerSetOf P ω)
     (size : M.CardinalLessOrEqual I P τ) (sub : M.MemberSubset b ω) : M.mem b X := by
-  obtain ⟨a,ai⟩ := ZF.exists_inclusionInjection Z I sub
-  obtain ⟨e,ei⟩ := ZF.exists_inclusionInjection Z I (fun n hn =>
+  obtain_dep ⟨a,ai⟩ := ZF.exists_inclusionInjection Z I sub
+  obtain_dep ⟨e,ei⟩ := ZF.exists_inclusionInjection Z I (fun n hn =>
     (power n).mpr ((source.omega.isOrdinal (ZF.modelsKP Z)).transitive.memberSubset hn))
-  obtain ⟨h,hi⟩ := ZF.exists_compositionInjection Z I ai ei
-  obtain ⟨g,gi⟩ := size
+  obtain_dep ⟨h,hi⟩ := ZF.exists_compositionInjection Z I ai ei
+  obtain_dep ⟨g,gi⟩ := size
   exact closed.small_set_l Z source.omega source.omega_mem source.transitive mx source.theory
     (ZF.exists_compositionInjection Z I hi gi) (fun n hn => source.transitive ω source.omega_mem n (sub n hn))
 
@@ -57,7 +57,7 @@ theorem ec_real_family_fixed_l {ω τ κ K c X R d Y S j P D : M.Domain}
     (map : Smap_d I ω c d X Y j) (power : M.IsPowerSetOf P ω)
     (size : M.CardinalLessOrEqual I P τ) (hD : M.mem D X)
     (sub : ∀ b, M.mem b D → M.MemberSubset b ω) : Rd_entry_d D D j := by
-  obtain ⟨D',_,im⟩ := map.1.1.2.2 D hD
+  obtain_dep ⟨D',_,im⟩ := map.1.1.2.2 D hD
   have hw := source.omega
   have hx := source.transitive
   have wX := source.omega_mem
@@ -83,10 +83,10 @@ theorem ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P : M
   have tr := source.transitive
   have wx := source.omega_mem
   rintro ⟨t,ti⟩
-  obtain ⟨u,ui⟩ := card.2
-  obtain ⟨v,vi⟩ := ZF.exists_compositionInjection Z I ti ui.1
-  obtain ⟨f,ff,onto⟩ := ZF.injection_retract_l I Z vi (fun _ h => h) wκ
-  obtain ⟨g,gi⟩ := card.2.symm Z I
+  obtain_dep ⟨u,ui⟩ := card.2
+  obtain_dep ⟨v,vi⟩ := ZF.exists_compositionInjection Z I ti ui.1
+  obtain_dep ⟨f,ff,onto⟩ := ZF.injection_retract_l I Z vi (fun _ h => h) wκ
+  obtain_dep ⟨g,gi⟩ := card.2.symm Z I
   have size : M.CardinalLessOrEqual I P τ := ⟨g,gi.1⟩
   have reals b (hb : M.mem b P) : M.mem b X :=
     closed.real_l Z source mx power size ((power b).mp hb)
@@ -94,8 +94,8 @@ theorem ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P : M
   have fx := closed.small_graph_l Z CM hw wx tr mx source.theory
     (source.algebra_l hKP).pair size (fn0_of_function_l hKP ff) reals
     (fun b a ba => tr κ crit.source a (ff.output_mem_of_pairMember ba))
-  obtain ⟨P',_,pp⟩ := map.1.1.2.2 P pX
-  obtain ⟨f',_,im⟩ := map.1.1.2.2 f fx
+  obtain_dep ⟨P',_,pp⟩ := map.1.1.2.2 P pX
+  obtain_dep ⟨f',_,im⟩ := map.1.1.2.2 f fx
   have all := map.function_l Z hw tr hy mx my pp crit.image im
   have ff' := fn0_function_l hKP (all.mp (fn0_of_function_l hKP ff))
   have κk : M.mem κ k := by
@@ -114,13 +114,13 @@ theorem ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P : M
     (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) ξ η
     (Fin.cases im (Fin.cases crit.image (fun _ => pp)))).mp
     ((sat ξ).mpr (fun a ha => by
-      obtain ⟨b,hb,ab⟩ := vi.1.2.2 a ha
+      obtain_dep ⟨b,hb,ab⟩ := vi.1.2.2 a ha
       exact ⟨b,hb,onto a b ab⟩)))
-  obtain ⟨b,bP,bκ⟩ := surj κ κk
+  obtain_dep ⟨b,bP,bκ⟩ := surj κ κk
   have bp : M.mem b P := (power b).mpr
     (ec_real_family_image_l Z hw tr hy mx my map wx pp (fun q hq => (power q).mp hq) b bP)
   have bj := ec_subset_omega_fixed_l Z hw tr hy mx my map wx (reals b bp) ((power b).mp bp)
-  obtain ⟨a,ha,ba⟩ := ff.2.2 b bp
+  obtain_dep ⟨a,ha,ba⟩ := ff.2.2 b bp
   have aj := crit.fixed a ha
   have ba' := (map.entry_l Z hw tr hy mx my bj aj im).mp ba
   exact KP.mem_irrefl_d hKP κ (ff'.1.2 b a κ ba' bκ ▸ ha)
@@ -137,7 +137,7 @@ theorem It_ultra_d.continuum_closed_l (CM : M.Models ZFC)
     (loc : It_local_d I ω Y R' κ L F) (strength : Ex_strength_d I ω κ L Y F)
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d I ω κ L F c d j) :
     Ec_closed_d τ N ∧ ∀ x, M.IsOrdinal x → M.CardinalLessOrEqual I x τ → Rd_entry_d x x j := by
-  obtain ⟨Q,hQ,subsets⟩ := op K' owner.finite.mem_l
+  obtain_dep ⟨Q,hQ,subsets⟩ := op K' owner.finite.mem_l
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l Z owner.omega (owner.read_source_l Z) owner.code owner.theory
     (sf_finite_power_l Z owner.omega owner.transitive owner.code owner.theory
@@ -146,7 +146,7 @@ theorem It_ultra_d.continuum_closed_l (CM : M.Models ZFC)
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   have hN := ultra.transitive_l Z hn.1
   have hj := ultra.elementary_l Z hm.1 hn.1
-  obtain ⟨k,_,κk⟩ := hj.1.1.2.2 κ source.cardinal_mem
+  obtain_dep ⟨k,_,κk⟩ := hj.1.1.2.2 κ source.cardinal_mem
   have crit := ultra.critical_l Z source family owner agree loc pre.1.2.2.2.2.1 hm hn κk
   have large := ec_critical_size_l Z CM source hm hn hN hj crit pre.1.2.2.1 closed power card
   have lower x (ox : M.IsOrdinal x) (small : M.CardinalLessOrEqual I x τ) : M.mem x κ := by
@@ -154,10 +154,10 @@ theorem It_ultra_d.continuum_closed_l (CM : M.Models ZFC)
     rcases ox.trichotomy Z.1 crit.ordinal (KP.difference_exists_d kp) (KP.intersection_exists_d kp x κ) with eq | lt | gt
     · exact (large (Z.1.eq_of_same_members x κ eq ▸ small)).elim
     · exact lt
-    · obtain ⟨f,ff⟩ := small
-      obtain ⟨g,gg⟩ := ZF.exists_inclusionInjection Z I (ox.transitive.memberSubset gt)
+    · obtain_dep ⟨f,ff⟩ := small
+      obtain_dep ⟨g,gg⟩ := ZF.exists_inclusionInjection Z I (ox.transitive.memberSubset gt)
       exact (large (ZF.exists_compositionInjection Z I gg ff)).elim
-  obtain ⟨f,ff⟩ := ZF.exists_identityBijection Z I τ
+  obtain_dep ⟨f,ff⟩ := ZF.exists_identityBijection Z I τ
   have τκ := lower τ card.1.1 ⟨f,ff.1⟩
   exact ⟨ultra.indexed_closed_l Z CM source owner agree τκ closed owner_closed branches hierarchy xp
     op oc regular sizes hL loc strength hm hn, fun x ox small => crit.fixed x (lower x ox small)⟩
@@ -171,17 +171,17 @@ theorem Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a : M.Domain}
   let kp := ZF.modelsKP Z
   apply Classical.byContradiction
   intro missing
-  obtain ⟨b,ob,su⟩ := KP.ordinal_successor_l kp oa
+  obtain_dep ⟨b,ob,su⟩ := KP.ordinal_successor_l kp oa
   let ρ : Env M 1 := ⟨fun _ => X,fun _ => X⟩
   let φ : UnarySchema 1 := {code := closedₛ .neg (.mem .newest (.bound 1))}
-  obtain ⟨C,sep⟩ := ZF.separation_exists_d Z φ ρ b
+  obtain_dep ⟨C,sep⟩ := ZF.separation_exists_d Z φ ρ b
   have read x : M.mem x C ↔ M.mem x b ∧ ¬ M.mem x X := by
     apply (sep x).trans
     simp only [schema_read, φ,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff]
     rfl
-  obtain ⟨x,xC,min⟩ := ob.wellOrder.least C (fun x hx => ((read x).mp hx).1)
+  obtain_dep ⟨x,xC,min⟩ := ob.wellOrder.least C (fun x hx => ((read x).mp hx).1)
     ⟨a,(read a).mpr ⟨su.predecessor_mem,missing⟩⟩
-  obtain ⟨xb,nx⟩ := (read x).mp xC
+  obtain_dep ⟨xb,nx⟩ := (read x).mp xC
   have ox := ob.mem xb
   have sub : M.MemberSubset x a := ((su x).mp xb).elim oa.transitive.memberSubset (fun eq y hy => (eq y).mp hy)
   have low y (yx : M.mem y x) : M.mem y X := by
@@ -191,8 +191,8 @@ theorem Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a : M.Domain}
     have yC := (read y).mpr ⟨yb,ny⟩
     exact (min y yC).elim (fun eq => ox.wellOrder.linear.irrefl y yx ((eq y).mp yx))
       (fun xy => KP.mem_irrefl_d kp x (ox.transitive y yx x xy))
-  obtain ⟨e,ee⟩ := ZF.exists_inclusionInjection Z I sub
-  obtain ⟨f,ff⟩ := size
+  obtain_dep ⟨e,ee⟩ := ZF.exists_inclusionInjection Z I sub
+  obtain_dep ⟨f,ff⟩ := size
   exact nx (closed.small_set_l Z source.omega source.omega_mem source.transitive model source.theory
     (ZF.exists_compositionInjection Z I ee ff) low)
 

@@ -27,7 +27,7 @@ theorem row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
       (∀ i p, Entry_d M i p H' ↔ Entry_d M i p H ∨ (i = δ ∧ p = V)) ∧
       ∀ {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) k ω, M.IsOmega ω →
         Row_system_supp_d I k ω F → Row_system_supp_d I k ω F' := by
-  obtain ⟨D, V, G, hD, hNext, hReg, hId, hLink, hSupp⟩ :=
+  obtain_dep ⟨D, V, G, hD, hNext, hReg, hId, hLink, hSupp⟩ :=
     row_successor_l hZF (h.stages α B R hB hR) hδ hA hT ht hP hTop
   obtain ⟨μ, hμ⟩ := KP.exists_successor (ZF.modelsKP hZF) δ
   have links i P S (hi : Entry_d M i P F) (hiS : Entry_d M i S H) :
@@ -37,8 +37,8 @@ theorem row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
       · exact (h.conditions.1.mem hδ.predecessor_mem).transitive.memberSubset hiα
       · exact fun x hx => (hiα x).mp hx
     exact row_link_comp_l hZF hD.order hiα (h.links i α P S B R hi hiS hB hR hiα) hLink
-  obtain ⟨F', H', hs, hF, hH, hS⟩ := row_system_extend_l (ZF.modelsKP hZF) h hμ hD links
-  exact ⟨μ, D, V, G, F', H', hμ, hs, hNext, hReg, hId, hF, hH,
+  obtain_dep ⟨F', H', hs, hF, hH, hS⟩ := row_system_extend_l (ZF.modelsKP hZF) h hμ hD links
+  exact_pack ⟨μ, D, V, G, F', H', hμ, hs, hNext, hReg, hId, hF, hH,
     fun I k ω hω hOld => hS I k ω hOld (hSupp I k ω hω (hOld α B hB))⟩
 
 /-- 添加量是最后阶段的任意名称；所有早期阶段的链接随 Cohen 后继自动延长。 -/
@@ -56,10 +56,10 @@ theorem row_system_cohen_l (hZF : M.Models ZF) {α δ F H e B R κ}
           Row_system_supp_d I k ω F → Row_system_supp_d I k ω F' := by
   have hs := h.stages α B R hB hR
   have nz {p} (hp : M.mem p B) : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
-  obtain ⟨A, T, t, hNames, _⟩ := cohen_names_l hs.order hZF hκ
-  obtain ⟨μ, D, V, G, F', H', hμ, hSystem, hNext, hReg, hId, hF, hH, hS⟩ :=
+  obtain_dep ⟨A, T, t, hNames, _⟩ := cohen_names_l hs.order hZF hκ
+  obtain_dep ⟨μ, D, V, G, F', H', hμ, hSystem, hNext, hReg, hId, hF, hH, hS⟩ :=
     row_system_successor_l hZF h hδ hB hR hNames.1.1 hNames.1.2.1 hNames.1.2.2
       (hNames.2.2.2.1 e hs.base (nz hs.base)) (hNames.2.2.2.2 e hs.base (nz hs.base))
-  exact ⟨μ, D, V, G, F', H', hμ, hSystem, ⟨A, T, t, hNames, hNext⟩, hReg, hId, hF, hH, hS⟩
+  exact_pack ⟨μ, D, V, G, F', H', hμ, hSystem, ⟨A, T, t, hNames, hNext⟩, hReg, hId, hF, hH, hS⟩
 
 end YesMetaZFC.Model.Forcing.Internal

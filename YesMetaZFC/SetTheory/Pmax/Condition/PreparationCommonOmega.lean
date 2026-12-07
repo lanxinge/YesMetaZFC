@@ -37,7 +37,7 @@ theorem co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {F :
     have edge x y := image_entry_iff_l j ji jf pair kf.1 x y D
     have rel : E.IsSetRelation J D := by
       intro p hp
-      obtain ⟨i,a,ia⟩ := inj.1.1.1 (j p) ((image_member_l j ji jf).mpr hp)
+      obtain_dep ⟨i,a,ia⟩ := inj.1.1.1 (j p) ((image_member_l j ji jf).mpr hp)
       have z : F.PairMember K i a (j D) := ⟨j p,ia,(image_member_l j ji jf).mpr hp⟩
       obtain ⟨x,_,rfl⟩ := (jf (e κ) i).mp (inj.1.input_mem_of_pairMember z)
       obtain ⟨y,_,rfl⟩ := (jf (e ω) a).mp (inj.1.output_mem_of_pairMember z)
@@ -47,25 +47,25 @@ theorem co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {F :
     refine ⟨⟨⟨rel,fun x y z xy xz => ji (inj.1.1.2 _ _ _ ((edge x y).mp xy) ((edge x z).mp xz))⟩,
       fun x => ⟨?_,?_⟩,?_⟩,fun x y z xz yz => ji (inj.2 _ _ _ ((edge x z).mp xz) ((edge y z).mp yz))⟩
     · intro hx
-      obtain ⟨y,hy,xy⟩ := inj.1.2.2 (j x) ((image_member_l j ji jf).mpr hx)
+      obtain_dep ⟨y,hy,xy⟩ := inj.1.2.2 (j x) ((image_member_l j ji jf).mpr hx)
       obtain ⟨z,_,rfl⟩ := (jf (e ω) y).mp hy
       exact ⟨z,(edge x z).mpr xy⟩
     · rintro ⟨y,xy⟩
       exact (image_member_l j ji jf).mp (inj.1.input_mem_of_pairMember ((edge x y).mp xy))
     · intro x hx
-      obtain ⟨y,hy,xy⟩ := inj.1.2.2 (j x) ((image_member_l j ji jf).mpr hx)
+      obtain_dep ⟨y,hy,xy⟩ := inj.1.2.2 (j x) ((image_member_l j ji jf).mpr hx)
       obtain ⟨z,zh,rfl⟩ := (jf (e ω) y).mp hy
       exact ⟨z,zh,(edge x z).mpr xy⟩
   have uncountable : ¬ F.CardinalLessOrEqual K (h κ) (h ω) := by
     rintro ⟨D,dD⟩
     have bound : F.MemberSubset D (h P) := by
       intro p hp
-      obtain ⟨a,b,ab⟩ := dD.1.1.1 p hp
+      obtain_dep ⟨a,b,ab⟩ := dD.1.1.1 p hp
       have edge : F.PairMember K a b D := ⟨p,ab,hp⟩
       obtain ⟨i,iκ,rfl⟩ := (hf κ a).mp (dD.1.input_mem_of_pairMember edge)
       obtain ⟨j₀,jω,rfl⟩ := (hf ω b).mp (dD.1.output_mem_of_pairMember edge)
       obtain ⟨q,hq⟩ := I.total i j₀
-      obtain ⟨s,t,si,st,tq⟩ := hq
+      obtain_dep ⟨s,t,si,st,tq⟩ := hq
       have sT := (pow s).mpr (fun x hx => ((si x).mp hx).symm ▸ iκ)
       have tT := (pow t).mpr (fun x hx => ((st x).mp hx).elim (fun eq => eq.symm ▸ iκ)
         (fun eq => eq.symm ▸ sub j₀ jω))
@@ -94,10 +94,10 @@ theorem co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {F :
         (cC p).trans (and_congr_right fun _ => Formula.satisfies_restrictionMember_iff K _ _)
       have res : F.IsRestrictionOf K C D (h κ) := by
         refine ⟨fun p hp => ?_,fun x y => ⟨?_,?_⟩⟩
-        · obtain ⟨_,x,y,xy,_⟩ := (read p).mp hp
+        · obtain_dep ⟨_,x,y,xy,_⟩ := (read p).mp hp
           exact ⟨x,y,xy⟩
         · rintro ⟨p,xy,hp⟩
-          obtain ⟨pD,u,v,uv,uk⟩ := (read p).mp hp
+          obtain_dep ⟨pD,u,v,uv,uk⟩ := (read p).mp hp
           exact ⟨(kpair_injective_l F xy uv).1.symm ▸ uk,p,xy,pD⟩
         · rintro ⟨xk,p,xy,pD⟩
           exact ⟨p,xy,(read p).mpr ⟨pD,x,y,xy,xk⟩⟩

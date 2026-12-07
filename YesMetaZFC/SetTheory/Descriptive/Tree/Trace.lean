@@ -35,7 +35,7 @@ set_predicate Pr_d / pr_m (B J R K) in M using I :=
 theorem pr_exists_l (hZF : M.Models ZF) (B J R : M.Domain) : ∃ K, Pr_d I B J R K := by
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push J).push R
   let φ : UnarySchema 3 := { code := closedₛ prv_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨K, hK⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain_dep ⟨K, hK⟩ := ZF.separation_exists_d hZF φ ρ B
   exact ⟨K, fun x => (hK x).trans (and_congr_right fun _ => readₛ prv_sat_l I _ _ _ _ _)⟩
 
 theorem pr_unique_l (hE : Extensional M) {B J R K L} (h : Pr_d I B J R K) (k : Pr_d I B J R L) : K = L :=
@@ -44,20 +44,20 @@ theorem pr_unique_l (hE : Extensional M) {B J R K L} (h : Pr_d I B J R K) (k : P
 theorem pr_mono_l {B J R Q K L} (h : Pr_d I B J R K) (k : Pr_d I B J Q L)
     (hRQ : M.MemberSubset R Q) : M.MemberSubset K L := by
   intro x hx
-  obtain ⟨hxB, y, z, hy, hz, hp, hr⟩ := (h x).mp hx
+  obtain_dep ⟨hxB, y, z, hy, hz, hp, hr⟩ := (h x).mp hx
   exact (k x).mpr ⟨hxB, y, z, hy, hz, hp, hRQ z hr⟩
 
 set_predicate Pstep_d / pstep_m (B J K L) in M using I :=
   ⟪∃ C, Cm_d(B, K, C) ∧ Pr_d(B, J, C, L)⟫
 
 theorem pstep_exists_l (hZF : M.Models ZF) (B J K : M.Domain) : ∃ L, Pstep_d I B J K L := by
-  obtain ⟨C, hC⟩ := cm_exists_l (ZF.modelsKP hZF) B K
-  obtain ⟨L, hL⟩ := pr_exists_l I hZF B J C
+  obtain_dep ⟨C, hC⟩ := cm_exists_l (ZF.modelsKP hZF) B K
+  obtain_dep ⟨L, hL⟩ := pr_exists_l I hZF B J C
   exact ⟨L, C, hC, hL⟩
 
 theorem pstep_unique_l (hE : Extensional M) {B J K L V} (h : Pstep_d I B J K L) (k : Pstep_d I B J K V) : L = V := by
-  obtain ⟨C, hC, hL⟩ := h
-  obtain ⟨D, hD, hV⟩ := k
+  obtain_dep ⟨C, hC, hL⟩ := h
+  obtain_dep ⟨D, hD, hV⟩ := k
   exact pr_unique_l I hE hL (cm_unique_l hE hD hC ▸ hV)
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -92,7 +92,7 @@ theorem rclass_collection_l (hZF : M.Models ZF) (X C : M.Domain) : ∃ D, ∀ K,
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
   let φ : BinarySchema 1 := { code := closedₛ tr_m (.bound 2) (.bound 1) .newest }
   have hp K L : φ.denote ρ K L ↔ Tr_d X K L := readₛ tr_sat_l _ _ _ _
-  obtain ⟨D, hD⟩ := ZF.exists_functionalImageOn hZF φ ρ C
+  obtain_dep ⟨D, hD⟩ := ZF.exists_functionalImageOn hZF φ ρ C
     (fun K _ => (tr_exists_l (ZF.modelsKP hZF) X K).imp fun L h => (hp K L).mpr h)
     (fun K _ L U h k => tr_unique_l hZF.1 ((hp K L).mp h) ((hp K U).mp k))
   exact ⟨D, fun K => (hD K).trans (exists_congr fun L => and_congr_right fun _ => hp L K)⟩

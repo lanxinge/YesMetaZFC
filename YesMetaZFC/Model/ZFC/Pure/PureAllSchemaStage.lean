@@ -16,28 +16,28 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
+noncomputable def functionGraph (symbol : FunctionSymbol) : Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .specializationAxiomSet => graph .specialization
   | .vacuousQuantifierAxiomSet => graph .vacuousQuantifier
   | .equalitySubstitutionAxiomSet => graph .equalitySubstitution
   | symbol => PureTransformStage.interpretation.function symbol
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureTransformStage.interpretation.relation
 
-def functionCovered : FunctionSymbol → Bool
+noncomputable def functionCovered : FunctionSymbol → Bool
   | .specializationAxiomSet => true
   | .vacuousQuantifierAxiomSet => true
   | .equalitySubstitutionAxiomSet => true
   | symbol => PureTransformStage.functionCovered symbol
-def relationCovered := PureTransformStage.relationCovered
+noncomputable def relationCovered := PureTransformStage.relationCovered
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
 theorem prior_extension : CoveredExtension PureTransformStage.interpretation interpretation.function interpretation.relation
@@ -136,7 +136,7 @@ theorem old_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   exact transfer_regraph _ _ _ _ (PureLogicalSchemaStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
 
-def oldTerm {bound free : SortContext S} : PureLogicalSchemaSets.Kind → Term S bound free s
+noncomputable def oldTerm {bound free : SortContext S} : PureLogicalSchemaSets.Kind → Term S bound free s
   | .implicationDistribution => implication_distribution_axiom_set_term
   | .selfImplication => self_implication_axiom_set_term
   | .weakening => weakening_axiom_set_term

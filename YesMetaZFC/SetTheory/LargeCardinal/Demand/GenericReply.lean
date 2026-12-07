@@ -16,8 +16,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem woodin_demand_continue_l
     {ω δ e k d₀ q₀ l n τ U D w η Y c R r s₀ ψ S a b p β s a' b' k' p' χ : M.Domain}
@@ -41,13 +41,13 @@ theorem woodin_demand_continue_l
       Td_groups_d I ω e n r' a' b' ∧ Tg_node_d I k' S s a' b' ∧
       (∀ i y, M.mem i l → (Rd_entry_d i y s₀ ↔ Rd_entry_d i y r')) ∧
       Tx_exceeds_d hZF ω δ τ n U D w κ m V P u := by
-  obtain ⟨Z,hZ,hS⟩ := bound.2.2
-  obtain ⟨ω',Z',μ,A,d,H,hw',hZ',hμ,hA,lower,all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
+  obtain_dep ⟨Z,hZ,hS⟩ := bound.2.2
+  obtain_dep ⟨ω',Z',μ,A,d,H,hw',hZ',hμ,hA,lower,all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
   have eqω := hZF.1.eq_of_same_members ω' ω (fun i => ⟨hw'.2 ω hw.1 i,hw.2 ω' hw'.1 i⟩)
   subst ω'
   have eqZ := ZF.v_unique_l I hZF hZ' hZ
   subst Z'
-  obtain ⟨left,right⟩ := node.aux_labels_rank_l hZF hZ hS
+  obtain_dep ⟨left,right⟩ := node.aux_labels_rank_l hZF hZ hS
   have fn := fn0_function_l (ZF.modelsKP hZF) record.tuple
   have on := hw.members_areOrdinals (ZF.modelsKP hZF) n record.finite
   have ol := on.mem record.height_end.predecessor_mem
@@ -58,9 +58,9 @@ theorem woodin_demand_continue_l
   have ok : M.IsOrdinal k := record.twice.elim (fun _ h => h.1.1.1)
   have hk : M.mem k ω := (ZF.ordinalAddition_left_eq_or_mem hZF I ok record.twice).elim
     (fun eq => eq.symm ▸ hd₀) (hw.transitive (ZF.modelsKP hZF) d₀ hd₀ k)
-  obtain ⟨k₀,next₀,hk₀⟩ := hw.1.2 k hk
+  obtain_dep ⟨k₀,next₀,hk₀⟩ := hw.1.2 k hk
   have hk' : M.mem k' ω := next₀.eq hZF.1 next ▸ hk₀
-  obtain ⟨v,hv,_⟩ := ZF.ordinalAddition_existsUnique hZF I k' ok
+  obtain_dep ⟨v,hv,_⟩ := ZF.ordinalAddition_existsUnique hZF I k' ok
   have step := Structure.natural_add_left_successor hZF I hw hk next hk record.twice hv
   have eq := step.eq hZF.1 record.labels_end
   have twice : M.IsOrdinalAddition I l k' k' :=
@@ -69,7 +69,7 @@ theorem woodin_demand_continue_l
   obtain ⟨r₁,cut⟩ := ZF.exists_restriction hZF I s₀ l
   have fr₁ := cut.isSetFunctionFromTo fn (on.transitive l record.height_end.predecessor_mem)
   have small : M.IsSetFunctionFromTo I r₁ l Z := ⟨fr₁.1,fr₁.2.1,fun i hi => by
-    obtain ⟨y,_,iy⟩ := fr₁.2.2 i hi
+    obtain_dep ⟨y,_,iy⟩ := fr₁.2.2 i hi
     have ry := ((cut.2 i y).mp iy).2
     refine ⟨y,?_,iy⟩
     by_cases ie : i = e
@@ -108,13 +108,13 @@ theorem woodin_demand_continue_l
       · exact ((cut₀.2 i y).mp iy).2
       · exact pending
   -- 唯一新增的是第二图的末标签；旧 pending 继续占据原槽。
-  obtain ⟨v₀,fv,added₂⟩ := td_tuple_append_l (ZF.modelsKP hZF) ol record.height_end fq₁
+  obtain_dep ⟨v₀,fv,added₂⟩ := td_tuple_append_l (ZF.modelsKP hZF) ol record.height_end fq₁
     (right p' ((appendB p').mpr (Or.inr rfl)))
   have odd : ¬ Gm_even_d I ω q₀ := fun even =>
     ((gm_even_successor_l I hZF hw hd₀ record.labels_end).mp even) ⟨k,hk,record.twice⟩
   have groups := groups₀.append_pair_l hZF hw empty hq record.pending_end record.height_end
     fq₀ fq₁ odd added₁ added₂ appendA appendB
-  obtain ⟨m,κ,B,V,E,P,r',u,_,_,q,hm,above,hκ,language,full,_,_,elastic,keep,moved,_,_⟩ :=
+  obtain_dep ⟨m,κ,B,V,E,P,r',u,_,_,q,hm,above,hκ,language,full,_,_,elastic,keep,moved,_,_⟩ :=
     all n v₀ record.finite fv χ hχ
   have agree i y (hi : M.mem i l) : Rd_entry_d i y s₀ ↔ Rd_entry_d i y r' := by
     have hin := on.transitive l record.height_end.predecessor_mem i hi
@@ -137,13 +137,13 @@ theorem woodin_demand_continue_l
       exact (groups.2 y).trans
         ⟨fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(keep i y hi).mpr iy⟩,
           fun ⟨i,hi,ne,par,iy⟩ => ⟨i,hi,ne,par,(keep i y hi).mp iy⟩⟩
-  obtain ⟨μ',γ,succ,mid,top⟩ := height
+  obtain_dep ⟨μ',γ,succ,mid,top⟩ := height
   have eqμ := succ.eq hZF.1 hμ
   subst μ'
-  refine ⟨μ,A,d,H,κ,B,V,E,P,m,r',u,q,hμ,hA,lower,above,hκ,language,hm,hk',twice,
+  refine_pack ⟨μ,A,d,H,κ,B,V,E,P,m,r',u,q,hμ,hA,lower,above,hκ,language,hm,hk',twice,
     full,elastic,(agree e S (ol.transitive q₀ record.pending_end.predecessor_mem e record.root_before)).mp record.root,
     (agree q₀ p record.pending_end.predecessor_mem).mp record.pending,inserted,moved,groups',node,agree,?_⟩
-  exact ⟨ordinal_down_l (ZF.modelsKP hZF) hτ language.limit.1 hτχ above,
+  exact_pack ⟨ordinal_down_l (ZF.modelsKP hZF) hτ language.limit.1 hτχ above,
     fun i hi => (hm i).mpr (Or.inl hi),η,Y,c,R,r,hY,model,type,μ,γ,mid,top.predecessor_mem,
     (ts_at_insert_l hZF hw record.height_end hm hA lower full ⟨fn.1,fn.2.1⟩
       agree record.height inserted moved).input_permute_l hZF hw
@@ -161,8 +161,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_counter_continue_l
     {ω δ A e k d₀ q₀ l n θ U D w η Y c R r s₀ ψ S a b p β χ
@@ -198,20 +198,20 @@ theorem td_counter_continue_l
         Td_groups_d I ω e n r' a' b' ∧ Tg_node_d I k' S s' a' b' ∧
         (∀ i y, M.mem i l → (Rd_entry_d i y s₀ ↔ Rd_entry_d i y r')) ∧
         Tx_exceeds_d hZF ω δ θ n U D w κ m V' P u := by
-  obtain ⟨_,z,cp,letter⟩ := pending
+  obtain_dep ⟨_,z,cp,letter⟩ := pending
   have hz := (alphabet.1 z).mpr letter
   have hl := hw.transitive (ZF.modelsKP hZF) n record.finite l record.height_end.predecessor_mem
   have hq := hw.transitive (ZF.modelsKP hZF) l hl q₀ record.pending_end.predecessor_mem
   have hd₀ := hw.transitive (ZF.modelsKP hZF) q₀ hq d₀ record.labels_end.predecessor_mem
-  obtain ⟨k',n',h₁,h₂,z',s',a',b',next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',rest,node,
+  obtain_dep ⟨k',n',h₁,h₂,z',s',a',b',next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',rest,node,
     fa',fb',weave',first,second⟩ :=
       game.reply_extend_l hZF hw control hk hd₀ record.twice fh hh fa fb weave hz
-  obtain ⟨p',cp'⟩ := (I).total k z'
+  obtain_dep ⟨p',cp'⟩ := (I).total k z'
   have appendA y : M.mem y a' ↔ M.mem y a ∨ y = p :=
     (first y).trans (or_congr Iff.rfl ⟨fun cy => (I).unique cy cp,fun eq => eq.symm ▸ cp⟩)
   have appendB y : M.mem y b' ↔ M.mem y b ∨ y = p' :=
     (second y).trans (or_congr Iff.rfl ⟨fun cy => (I).unique cy cp',fun eq => eq.symm ▸ cp'⟩)
-  exact ⟨z,k',n',h₁,h₂,z',s',a',b',p',cp,hz,next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',
+  exact_pack ⟨z,k',n',h₁,h₂,z',s',a',b',p',cp,hz,next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',
     rest,node,fa',fb',weave',cp',appendA,appendB,
     woodin_demand_continue_l hZFC hd hw empty hθ hθχ hχ hY model type record perm points bound height
       next node appendA appendB⟩
@@ -228,8 +228,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_generic_reply_l
     {ω δ A e k d₀ q l m κ τ U D V W B C v w b₀ a₀ z₀ η Y c R r α
@@ -289,11 +289,11 @@ theorem td_generic_reply_l
   have rootS := start.root_l hZF hw empty
   have fna := fn0_function_l (ZF.modelsKP hZF) fa
   have fnb := fn0_function_l (ZF.modelsKP hZF) fb
-  obtain ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points⟩ :=
+  obtain_dep ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points⟩ :=
     td_reply_descend_l hZF hw empty prog hY model type oldHeight hκ hτ hm hB oldConstants
       hC constants pool sub subtype add sq sl sm root groups ⟨fna.1,fna.2.1⟩ ⟨fnb.1,fnb.2.1⟩
       rootS letter pendingQuery boundQuery heightQuery qp qb qh
-  refine ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points,?_⟩
+  refine_pack ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points,?_⟩
   exact td_counter_continue_l hZFC hd hw empty hτ.1 hτχ hχ hX lower actual record perm points
     bound height alphabet pending game control hk fh hh fa fb weave
 

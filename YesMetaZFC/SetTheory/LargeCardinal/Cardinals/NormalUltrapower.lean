@@ -16,17 +16,17 @@ structure Nu_rep_m (κ : M.Domain) where
   function : M.IsSetFunction I graph
   domain : M.IsDomainOf I κ graph
 
-def Nu_pred_atom_d {κ : M.Domain} (U : M.Domain → Prop) (R : M.Domain → M.Domain → Prop)
+noncomputable def Nu_pred_atom_d {κ : M.Domain} (U : M.Domain → Prop) (R : M.Domain → M.Domain → Prop)
     (f g : Nu_rep_m I κ) : Prop := ∃ A, U A ∧ ∀ ξ, M.mem ξ A →
   ∃ x y, M.PairMember I ξ x f.graph ∧ M.PairMember I ξ y g.graph ∧ R x y
 
-abbrev Nu_atom_d {κ : M.Domain} (U : M.Domain) (R : M.Domain → M.Domain → Prop)
+noncomputable abbrev Nu_atom_d {κ : M.Domain} (U : M.Domain) (R : M.Domain → M.Domain → Prop)
     (f g : Nu_rep_m I κ) := Nu_pred_atom_d I (fun A => M.mem A U) R f g
 
-abbrev Nu_eq_d {κ : M.Domain} (U : M.Domain) (f g : Nu_rep_m I κ) := Nu_atom_d I U Eq f g
-abbrev Nu_mem_d {κ : M.Domain} (U : M.Domain) (f g : Nu_rep_m I κ) := Nu_atom_d I U M.mem f g
+noncomputable abbrev Nu_eq_d {κ : M.Domain} (U : M.Domain) (f g : Nu_rep_m I κ) := Nu_atom_d I U Eq f g
+noncomputable abbrev Nu_mem_d {κ : M.Domain} (U : M.Domain) (f g : Nu_rep_m I κ) := Nu_atom_d I U M.mem f g
 
-def Nu_const_d {κ : M.Domain} (x : M.Domain) (f : Nu_rep_m I κ) : Prop :=
+noncomputable def Nu_const_d {κ : M.Domain} (x : M.Domain) (f : Nu_rep_m I κ) : Prop :=
   ∀ ξ, M.mem ξ κ → M.PairMember I ξ x f.graph
 
 theorem Nu_rep_m.total_l {κ : M.Domain} (f : Nu_rep_m I κ) {ξ : M.Domain}
@@ -34,13 +34,13 @@ theorem Nu_rep_m.total_l {κ : M.Domain} (f : Nu_rep_m I κ) {ξ : M.Domain}
 
 theorem Nu_eq_d.symm_l {κ U : M.Domain} {f g : Nu_rep_m I κ} (h : Nu_eq_d I U f g) :
     Nu_eq_d I U g f := by
-  obtain ⟨A, hA, h⟩ := h
+  obtain_dep ⟨A, hA, h⟩ := h
   exact ⟨A, hA, fun ξ hξ => (h ξ hξ).elim fun x hx => hx.elim fun y hy =>
     ⟨y, x, hy.2.1, hy.1, hy.2.2.symm⟩⟩
 
 theorem Nu_atom_d.flip_l {κ U : M.Domain} {R : M.Domain → M.Domain → Prop}
     {f g : Nu_rep_m I κ} (h : Nu_atom_d I U R f g) : Nu_atom_d I U (fun x y => R y x) g f := by
-  obtain ⟨A, hA, h⟩ := h
+  obtain_dep ⟨A, hA, h⟩ := h
   exact ⟨A, hA, fun ξ hξ => (h ξ hξ).elim fun x hx => hx.elim fun y hy =>
     ⟨y, x, hy.2.1, hy.1, hy.2.2⟩⟩
 
@@ -54,22 +54,22 @@ theorem nu_eq_refl_l (f : Nu_rep_m I κ) : Nu_eq_d I U f f := by
 
 theorem Nu_eq_d.trans_l {f g h : Nu_rep_m I κ} (a : Nu_eq_d I U f g)
     (b : Nu_eq_d I U g h) : Nu_eq_d I U f h := by
-  obtain ⟨A, hA, a⟩ := a
-  obtain ⟨B, hB, b⟩ := b
-  obtain ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
+  obtain_dep ⟨A, hA, a⟩ := a
+  obtain_dep ⟨B, hB, b⟩ := b
+  obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
-  obtain ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
-  obtain ⟨y', z, gy', hz, yz⟩ := b ξ (cb ξ hξ)
+  obtain_dep ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
+  obtain_dep ⟨y', z, gy', hz, yz⟩ := b ξ (cb ξ hξ)
   exact ⟨x, z, fx, hz, xy.trans ((g.function.2 ξ y y' gy gy').trans yz)⟩
 
 theorem Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U f f') : Nu_atom_d I U R f' g := by
-  obtain ⟨A, hA, a⟩ := a
-  obtain ⟨B, hB, b⟩ := b
-  obtain ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
+  obtain_dep ⟨A, hA, a⟩ := a
+  obtain_dep ⟨B, hB, b⟩ := b
+  obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
-  obtain ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
-  obtain ⟨x', z, fx', fz, xz⟩ := b ξ (cb ξ hξ)
+  obtain_dep ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
+  obtain_dep ⟨x', z, fx', fz, xz⟩ := b ξ (cb ξ hξ)
   exact ⟨z, y, fz, gy, (f.function.2 ξ x x' fx fx').trans xz ▸ xy⟩
 
 theorem Nu_atom_d.right_l {R : M.Domain → M.Domain → Prop} {f g g' : Nu_rep_m I κ}
@@ -82,15 +82,15 @@ theorem nu_atom_congr_l {R : M.Domain → M.Domain → Prop} {f g f' g' : Nu_rep
   ⟨fun h => (h.left_l I hU a).right_l I hU b,
     fun h => (h.left_l I hU (a.symm_l I)).right_l I hU (b.symm_l I)⟩
 
-def nu_setoid_l : Setoid (Nu_rep_m I κ) where
+noncomputable def nu_setoid_l : Setoid (Nu_rep_m I κ) where
   r := Nu_eq_d I U
   iseqv := ⟨nu_eq_refl_l I hU, fun h => h.symm_l I, fun h k => h.trans_l I hU k⟩
 
-abbrev Nu_raw_m := Quotient (nu_setoid_l I hU)
+noncomputable abbrev Nu_raw_m := Quotient (nu_setoid_l I hU)
 
-def nu_class_l (f : Nu_rep_m I κ) : Nu_raw_m I hU := Quotient.mk _ f
+noncomputable def nu_class_l (f : Nu_rep_m I κ) : Nu_raw_m I hU := Quotient.mk _ f
 
-def nu_member_d (x y : Nu_raw_m I hU) : Prop :=
+noncomputable def nu_member_d (x y : Nu_raw_m I hU) : Prop :=
   Quotient.liftOn₂ x y (Nu_mem_d I U) (fun _ _ _ _ h k => propext (nu_atom_congr_l I hU h k))
 
 theorem nu_class_eq_l (f g : Nu_rep_m I κ) :
@@ -104,7 +104,7 @@ omit hU in
 theorem nu_const_exists_l (hZF : M.Models ZF) (x : M.Domain) :
     ∃ f : Nu_rep_m I κ, Nu_const_d I x f := by
   obtain ⟨A, hA⟩ := KP.exists_singleton (ZF.modelsKP hZF) x
-  obtain ⟨f, hf, spec⟩ := ZF.exists_constantFunction hZF I (source := κ) ((hA x).mpr rfl)
+  obtain_dep ⟨f, hf, spec⟩ := ZF.exists_constantFunction hZF I (source := κ) ((hA x).mpr rfl)
   exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ hξ => (spec ξ x).mpr ⟨hξ, rfl⟩⟩
 
 theorem nu_const_atom_l (proper : FilterZF.Proper_d (ℳ := M) U)
@@ -113,13 +113,13 @@ theorem nu_const_atom_l (proper : FilterZF.Proper_d (ℳ := M) U)
   constructor
   · rintro ⟨A, hA, h⟩
     obtain ⟨ξ, hξ⟩ := proper A hA
-    obtain ⟨v, w, fv, gw, vw⟩ := h ξ hξ
+    obtain_dep ⟨v, w, fv, gw, vw⟩ := h ξ hξ
     exact f.function.2 ξ v x fv (hf ξ (hU.1 A hA ξ hξ)) ▸
       g.function.2 ξ w y gw (hg ξ (hU.1 A hA ξ hξ)) ▸ vw
   · exact fun h => ⟨κ, hU.2.1, fun ξ hξ => ⟨x, y, hf ξ hξ, hg ξ hξ, h⟩⟩
 
 /-- 常值像关系有唯一商值；不从存在命题选取宿主全局函数。 -/
-def Nu_image_d (x : M.Domain) (q : Nu_raw_m I hU) : Prop :=
+noncomputable def Nu_image_d (x : M.Domain) (q : Nu_raw_m I hU) : Prop :=
   ∃ f : Nu_rep_m I κ, Nu_const_d I x f ∧ nu_class_l I hU f = q
 
 theorem nu_image_total_l (hZF : M.Models ZF) (x : M.Domain) : ∃ q, Nu_image_d I hU x q := by
@@ -140,7 +140,7 @@ theorem nu_image_member_l (proper : FilterZF.Proper_d (ℳ := M) U)
   obtain ⟨g, hg, rfl⟩ := hy
   exact nu_const_atom_l I hU proper hf hg
 
-def nu_structure_l (hZF : M.Models ZF) : Structure.{u} where
+noncomputable def nu_structure_l (hZF : M.Models ZF) : Structure.{u} where
   Domain := Nu_raw_m I hU
   nonempty := by
     obtain ⟨x⟩ := M.nonempty

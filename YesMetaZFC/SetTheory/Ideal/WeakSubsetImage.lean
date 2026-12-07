@@ -22,7 +22,7 @@ theorem il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
     (base : Val_d M B (G ∘ j) s X) (val : Val_d N (j B) G t Y)
     (sub : ∀ y, y ∈ Y → y ∈ X) : ∃ u, Val_d M B (G ∘ j) u Y := by
   have named : Name_d M B s := base.elim fun _ h => h.1.1
-  obtain ⟨S,sS,hS⟩ := named
+  obtain_dep ⟨S,sS,hS⟩ := named
   obtain ⟨P,hP⟩ := KP.kprod_exists_l kp S B
   have im := image_product_l j ji jf (hEM := kp.1) (hPM := KP.exists_pair kp)
     (hEN := kn.1) (hPN := KP.exists_pair kn) hP
@@ -42,7 +42,7 @@ theorem il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
     rw [image_entry_iff_l j ji jf (KP.exists_pair kp) kn.1 a r D,eD]
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain ⟨a',r',c',f⟩ := (sat p).mp ((hA p).mp hp).2
+      obtain_dep ⟨a',r',c',f⟩ := (sat p).mp ((hA p).mp hp).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l N c c'
       exact f
     · intro f
@@ -50,24 +50,24 @@ theorem il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
       have pP := (im p).mpr ⟨j a,(image_member_l j ji jf).mpr aS,j r,(image_member_l j ji jf).mpr rB,c⟩
       exact ⟨p,c,(hA p).mpr ⟨pP,(sat p).mpr ⟨j a,j r,c,f⟩⟩⟩
   have nD : Name_d M B D := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS (fun p hp => by
-    obtain ⟨a,aS,r,rB,c⟩ := (hP p).mp (bounded p hp)
+    obtain_dep ⟨a,aS,r,rB,c⟩ := (hP p).mp (bounded p hp)
     exact ⟨a,r,c,aS,rB⟩)
-  obtain ⟨Z,dZ,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j) nD
+  obtain_dep ⟨Z,dZ,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j) nD
   have eq : Z = Y := SG_set.ext fun y => by
     constructor
     · intro hy
-      obtain ⟨a,r,⟨p,c,hp⟩,hr,ay⟩ := (val_mem_l M dZ).mp hy
-      obtain ⟨a',aS,r',rB,c'⟩ := (hP p).mp (bounded p hp)
+      obtain_dep ⟨a,r,⟨p,c,hp⟩,hr,ay⟩ := (val_mem_l M dZ).mp hy
+      obtain_dep ⟨a',aS,r',rB,c'⟩ := (hP p).mp (bounded p hp)
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
       exact (val_mem_forcing_l O kn sepn g (weak_val_image_l kp kn.1 wf wn j ji jf ay) val).mp
         ⟨j r,hr,(entry a r aS rB).mp ⟨p,c,hp⟩⟩
     · intro hy
-      obtain ⟨a,r,⟨p,c,hp⟩,_,ay⟩ := (val_mem_l M base).mp (sub y hy)
-      obtain ⟨a',r',c',aS,_⟩ := hS s sS p hp
+      obtain_dep ⟨a,r,⟨p,c,hp⟩,_,ay⟩ := (val_mem_l M base).mp (sub y hy)
+      obtain_dep ⟨a',r',c',aS,_⟩ := hS s sS p hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
-      obtain ⟨q,hq,f⟩ := (val_mem_forcing_l O kn sepn g
+      obtain_dep ⟨q,hq,f⟩ := (val_mem_forcing_l O kn sepn g
         (weak_val_image_l kp kn.1 wf wn j ji jf ay) val).mpr hy
-      obtain ⟨r₀,rB,rq⟩ := (jf B q).mp (g.proper q hq).1
+      obtain_dep ⟨r₀,rB,rq⟩ := (jf B q).mp (g.proper q hq).1
       have hr₀ : G (j r₀) := rq.symm ▸ hq
       exact (val_mem_l M dZ).mpr ⟨a,r₀,(entry a r₀ aS rB).mpr (rq.symm ▸ f),hr₀,ay⟩
   exact ⟨D,eq ▸ dZ⟩

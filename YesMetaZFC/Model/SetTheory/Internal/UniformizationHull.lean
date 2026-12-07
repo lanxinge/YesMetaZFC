@@ -25,17 +25,17 @@ theorem h_uniform_hull_l (hZFC : M.Models ZFC) {ω A} (hω : M.IsOmega ω)
           (i ≠ j → ∃ g C, M.mem g B ∧ M.mem C B ∧ Suniform_d I B S E F n r i j f D C g) := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
+  obtain_dep ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
   have hHt := ZF.h_transitive_l I hZF hH
-  obtain ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF ⟨A, hAH⟩
-  obtain ⟨X, e, T, B, F, q, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hq⟩ :=
+  obtain_dep ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF ⟨A, hAH⟩
+  obtain_dep ⟨X, e, T, B, F, q, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hq⟩ :=
     selem_hull_collapse_l hZFC hω hHt ⟨hm, hr⟩ (hHt A hAH) hc
-  refine ⟨χ, H, B, c, R, d, S, q, hχ, hωχ, hH, hB, hb, ⟨hm, hr⟩, hs, hq, ?_, ?_⟩
+  refine_pack ⟨χ, H, B, c, R, d, S, q, hχ, hωχ, hH, hB, hb, ⟨hm, hr⟩, hs, hq, ?_, ?_⟩
   · intro x hx
-    obtain ⟨b, hb, hf⟩ := hf.function.2.1 x (hAX x hx)
+    obtain_dep ⟨b, hb, hf⟩ := hf.function.2.1 x (hAX x hx)
     exact ⟨b, hb, (hp x b).mpr hf⟩
   · intro E F n r i f D hE hF hrF hi hf hD
-    obtain ⟨D', hDH, hDD⟩ := hq.1.1.2.2 D hD
+    obtain_dep ⟨D', hDH, hDD⟩ := hq.1.1.2.2 D hD
     have small := (hq.small_l I hZF hω hs.1 hm hDD).mpr
       ((rf_small_mem_l I (ZF.modelsKP hZF) hHt ⟨hm, hr⟩ hDH).mpr (sc_h_small_l hZFC hω hχ hωχ hH hDH))
     refine ⟨?_, fun j hj hh => ⟨smap_collection_l I hZFC hω hχ hωχ hH hB hs ⟨hm, hr⟩ hq hE hF hrF hi hj hf hD hh,

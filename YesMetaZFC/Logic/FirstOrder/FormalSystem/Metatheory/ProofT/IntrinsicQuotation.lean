@@ -12,18 +12,18 @@ open Nonlogical.BasicSetTheory QuineEncoding NatPacket
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def node {bound free : SetContext} (tag : Nat) (fields : List (SetTerm bound free)) :
+noncomputable def node {bound free : SetContext} (tag : Nat) (fields : List (SetTerm bound free)) :
     SetTerm bound free := Sₘ(godel_pairₘ(numₘ(tag), structural_list_code_term fields))
 
 mutual
-def tree : Tree → Code
+noncomputable def tree : Tree → Code
   | .node tag children => node tag (forest children)
-def forest : List Tree → List Code
+noncomputable def forest : List Tree → List Code
   | [] => []
   | head :: tail => tree head :: forest tail
 end
 
-private def numeral? (input : SyntaxCoding.TermCode) : Option Nat :=
+private noncomputable def numeral? (input : SyntaxCoding.TermCode) : Option Nat :=
   match input with
   | .application symbol .nil => if symbol == FunctionSymbol.emptySet.ctorIdx then some 0 else none
   | .application symbol (.cons rest .nil) =>
@@ -32,7 +32,7 @@ private def numeral? (input : SyntaxCoding.TermCode) : Option Nat :=
 termination_by sizeOf input
 
 mutual
-private def tree? (input : SyntaxCoding.TermCode) : Option Tree :=
+private noncomputable def tree? (input : SyntaxCoding.TermCode) : Option Tree :=
   match input with
   | .application successor (.cons (.application pairing (.cons tag (.cons fields .nil))) .nil) =>
       if successor == FunctionSymbol.successor.ctorIdx && pairing == FunctionSymbol.godelPairing.ctorIdx then do
@@ -40,7 +40,7 @@ private def tree? (input : SyntaxCoding.TermCode) : Option Tree :=
       else none
   | _ => none
 termination_by sizeOf input
-private def forest? (input : SyntaxCoding.TermCode) : Option (List Tree) :=
+private noncomputable def forest? (input : SyntaxCoding.TermCode) : Option (List Tree) :=
   match input with
   | .application successor (.cons (.application pairing (.cons tag (.cons fields .nil))) .nil) =>
       if successor == FunctionSymbol.successor.ctorIdx && pairing == FunctionSymbol.godelPairing.ctorIdx then
@@ -102,11 +102,11 @@ private theorem forest_roundtrip (input : List Tree) :
 end
 
 /-- 当前全部十一种公式构造子的直接对象码。 -/
-def quote {bound free : SetContext} (formula : SetFormula bound free) : Code :=
+noncomputable def quote {bound free : SetContext} (formula : SetFormula bound free) : Code :=
   tree (SyntaxEncode.formula formula)
 
 /-- 根据预期的类型化上下文恢复公式；不解释对象项的集合论语义。 -/
-def unquote (bound free : SetContext) (code : Code) : Option (SetFormula bound free) := do
+noncomputable def unquote (bound free : SetContext) (code : Code) : Option (SetFormula bound free) := do
   SyntaxDecode.formula bound free (← tree? (SyntaxCoding.term_code code))
 
 @[simp] theorem unquote_quote {bound free : SetContext} (formula : SetFormula bound free) :
@@ -122,7 +122,7 @@ theorem quote_injective {bound free : SetContext} :
   simpa only [unquote_quote, Option.some.injEq] using hDecoded
 
 /-- 否定码是同一对象语言中的固定项构造，供 Rosser 谓词消费。 -/
-def negation {bound free : SetContext} (code : SetTerm bound free) : SetTerm bound free :=
+noncomputable def negation {bound free : SetContext} (code : SetTerm bound free) : SetTerm bound free :=
   node 4 [code]
 
 @[simp] theorem quote_negation {bound free : SetContext} (formula : SetFormula bound free) :

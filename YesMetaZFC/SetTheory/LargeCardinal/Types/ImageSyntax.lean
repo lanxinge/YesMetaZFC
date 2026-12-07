@@ -22,7 +22,7 @@ set_predicate Ti_image_native_d / ti_image_m (ω κ δ τ U D u X K R L F c d Y 
     esp_entry(U, U', j) ∧ esp_entry(D, D', j) ∧ esp_entry(u, u', j)⟫
 
 variable (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 theorem ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s) :
     Formula.satisfies ρ (ti_image_m ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u') ↔
@@ -41,11 +41,11 @@ theorem ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y T j
   unfold Ti_image_native_d
   constructor
   · rintro ⟨rank, source, hL, hk, ht, quality, rest⟩
-    obtain ⟨loc, card, strong⟩ := ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
+    obtain_dep ⟨loc, card, strong⟩ := ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
       (ex_quality_sat_l hKP ρ ω κ L X F source)).mp quality
-    exact ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩
+    exact_pack ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩
   · rintro ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩
-    exact ⟨rank, source, hL, hk, ht, ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
+    exact_pack ⟨rank, source, hL, hk, ht, ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
       (ex_quality_sat_l hKP ρ ω κ L X F source)).mpr ⟨loc, card, strong⟩, rest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

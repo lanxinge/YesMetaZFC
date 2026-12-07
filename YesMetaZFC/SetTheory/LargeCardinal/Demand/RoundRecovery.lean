@@ -18,7 +18,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已搬入第一后继的旧轮和同次 subtype 实际产生原候选的实现。 -/
 theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0_m)
@@ -33,12 +33,12 @@ theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0
       Ts_real_d hZF (η.bound 0) (ρ.bound 21) (η.bound 1) (ρ.bound 10)
         (η.bound 4) V D (η.bound 6) (ρ.bound 5) := by
   have hKP := ZF.modelsKP hZF
-  obtain ⟨seed,round⟩ := (td_round0_sat_l ρ).mp old
+  obtain_dep ⟨seed,round⟩ := (td_round0_sat_l ρ).mp old
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have omega : M.IsOmega (η.bound 0) := (same 0).symm ▸
     (Formula.satisfies_isOmega_iff ..).mp seed.1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at round
-  obtain ⟨_,_,_,_,rank,model,language,type,_⟩ := round
+  obtain_dep ⟨_,_,_,_,rank,model,language,type,_⟩ := round
   have rank := (v_sigma_sat_l hKP ..).mp rank
   have model := (smem_sat_l I ..).mp model
   have type := (tt_realized_sat_l I hKP ..).mp type
@@ -55,10 +55,10 @@ theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0
     exact type
   let σ : Fin 7 → Term 17 := fun i =>
     [.bound 10,.bound 11,.bound 12,.bound 13,.bound 14,.bound 15,.bound 16].get i
-  obtain ⟨below,_,q,query,member⟩ :=
+  obtain_dep ⟨below,_,q,query,member⟩ :=
     (ts_subtype_sat_l hKP η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) σ).mp subtype
-  obtain ⟨a,compiled⟩ := (ts_numeric0_sat_l hZF _).mp program
+  obtain_dep ⟨a,compiled⟩ := (ts_numeric0_sat_l hZF _).mp program
   have slots : (fun i => (σ i).eval η) =
       (fun i => [η.bound 10,η.bound 11,η.bound 12,η.bound 13,η.bound 14,η.bound 15,η.bound 16].get i) := by
     funext i
@@ -69,10 +69,10 @@ theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0
     rw [slots]
     exact compiled
   have below' : M.mem (η.bound 3) (ρ.bound 0) := same 2 ▸ below
-  obtain ⟨B,V,base,_,constants⟩ := tt_constants_exists_l hZF oldRank oldLimit below'
-  obtain ⟨D,pool⟩ := tt_pool_exists_l I hZF omega (η.bound 4) V
+  obtain_dep ⟨B,V,base,_,constants⟩ := tt_constants_exists_l hZF oldRank oldLimit below'
+  obtain_dep ⟨D,pool⟩ := tt_pool_exists_l I hZF omega (η.bound 4) V
   have oldLimit' : M.IsLimitOrdinal (η.bound 2) := (same 2).symm ▸ oldLimit
-  exact ⟨B,V,D,base,constants,pool,
+  exact_pack ⟨B,V,D,base,constants,pool,
     ((query.read_l hZF omega compiled rank model actual oldLimit'
       limit below finite base constants pool).mp member).2⟩
 
@@ -94,17 +94,17 @@ theorem Td_continue_d.max_l
     (defined : ∃ v, Td_dcp_d I q n E u v ∧ M.mem g₀ v ∧ M.mem g₁ v)
     (maxQuery : Tg_max_query_d I ω q n U D pm) :
     M.mem pm u := by
-  obtain ⟨_,v',w',ℓ',j',κ',u',τ',T,d',q',l',m',B',V',W',request',move',answer',pair',
+  obtain_dep ⟨_,v',w',ℓ',j',κ',u',τ',T,d',q',l',m',B',V',W',request',move',answer',pair',
     _,arity',_,rankOld',constantsOld',poolOld',exceeds⟩ := rule
   have ev := request'.unique_l hZF oc fh request
   subst v'
-  obtain ⟨el,ej,ek,eu⟩ := move'.unique_l move
+  obtain_dep ⟨el,ej,ek,eu⟩ := move'.unique_l move
   subst ℓ' j' κ' u'
   have ew := answer'.unique_l hZF oc fh answer
   subst w'
-  obtain ⟨et,eT⟩ := kpair_injective_l M pair' pair
+  obtain_dep ⟨et,eT⟩ := kpair_injective_l M pair' pair
   subst τ' T
-  obtain ⟨ed,eq,eh,em⟩ := arity'.unique_l hZF arity
+  obtain_dep ⟨ed,eq,eh,em⟩ := arity'.unique_l hZF arity
   subst d' q' l' m'
   have eb := ZF.v_unique_l I hZF rankOld' rankOld
   subst B'
@@ -115,7 +115,7 @@ theorem Td_continue_d.max_l
   have ev := hZF.1.eq_of_same_members V U (fun x => (constantsLanguage x).trans (constantsCurrent x).symm)
   subst V
   have height := heightQuery.scope_l I (ZF.modelsKP hZF) poolOld poolOld' (fun _ hx => hx)
-  obtain ⟨v,drop,largest,parameters⟩ := defined
+  obtain_dep ⟨v,drop,largest,parameters⟩ := defined
   exact tg_exceeds_rigid_l hZF hw arity.2.2.2.predecessor_mem drop.1 domain
     height maxQuery heightMember drop ⟨largest,parameters⟩ exceeds
 
@@ -149,20 +149,20 @@ theorem td_return_recovery_l
       (∀ x, M.mem x a' ↔ M.mem x a ∨ KPair_d M x j z) ∧
       M.mem z' U₂ ∧ Rd_entry_d j z' b' ∧
       (∀ x, M.mem x b' ↔ M.mem x b ∨ KPair_d M x j z') := by
-  obtain ⟨below,_,code,query,member⟩ := subtype
-  obtain ⟨included,ν,hν,witness⟩ :=
+  obtain_dep ⟨below,_,code,query,member⟩ := subtype
+  obtain_dep ⟨included,ν,hν,witness⟩ :=
     (query.read_l hZF hw prog rank model oldType oldLimit currentLimit below hn currentRank constants pool).mp member
   have rootS := pending.root_l hZF hw empty
-  obtain ⟨_,z₁,pair₁,letter⟩ := pending
+  obtain_dep ⟨_,z₁,pair₁,letter⟩ := pending
   have ez := (kpair_injective_l M pair₁ pair).2
   have chosen : M.mem z U₁ := ez ▸ (alphabet.1 z₁).mpr letter
   have fr := fn0_function_l (ZF.modelsKP hZF) record.tuple
-  obtain ⟨Z,c',H,r',a',b',z',π,hZ,model',actual,permutation,moved,succ,root',last',labels,node,
+  obtain_dep ⟨Z,c',H,r',a',b',z',π,hZ,model',actual,permutation,moved,succ,root',last',labels,node,
     groups,fa',fb',suba,subb,oldz,appendA,hz',newz,appendB⟩ :=
     td_two_graph_recovery_l hZF empty next record.height_end last included nodeQuery maxQuery
       rankHeight treeHeight rootS ⟨fr.1,fr.2.1⟩ record.root record.height fa fb alphabet disjoint chosen pair record.values
       nodeMember maxMember witness
-  exact ⟨ν,Z,c',H,r',a',b',z',π,hν,hZ,model',actual,permutation,moved,succ,root',last',labels,node,
+  exact_pack ⟨ν,Z,c',H,r',a',b',z',π,hν,hZ,model',actual,permutation,moved,succ,root',last',labels,node,
     groups,fa',fb',suba,subb,oldz,appendA,hz',newz,appendB⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -176,14 +176,14 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 旧实数字母域严格落在回答的秩层内，供下一次临界点以下的共同方块使用。 -/
 theorem td_round_letters_l (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
     V_d I (ρ.bound 0) (ρ.bound 1) ∧ M.mem (ρ.bound 50) (ρ.bound 1) := by
-  obtain ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
+  obtain_dep ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,language,_,_,_,_,_,_,_,letters,_⟩ := seed
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,language,_,_,_,_,_,_,_,letters,_⟩ := seed
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,
     Formula.satisfies_conj_iff] at language
   have base : V_d I (ρ.bound 24) (ρ.bound 34) :=
@@ -227,17 +227,17 @@ theorem td_round_recover_l (ρ : Env M 62) (round : Formula.satisfies ρ td_roun
       M.mem z (ρ.bound 48) ∧ Rd_entry_d (ρ.bound 25) z b ∧
       (∀ x, M.mem x b ↔ M.mem x (ρ.bound 46) ∨ KPair_d M x (ρ.bound 25) z) := by
   have hKP := ZF.modelsKP hZF
-  obtain ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
+  obtain_dep ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
     Formula.satisfies_isEmpty_iff,woodin_sat_l I hZF.1,tg_low_sat_l hZF,
     tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,
     td_separated_sat_l hZF.1,Formula.satisfies_mem_iff] at seed
-  obtain ⟨hw,he,woodin,low,_,_,_,_,_,_,_,_,_,_,_,_,_,_,node,tree,_,alphabet,chosen,_,_,separated⟩ := seed
-  obtain ⟨_,_,_,_,regular,_⟩ := woodin
-  obtain ⟨_,B,rankB,treeB⟩ := low.read_l hZF regular.isLimitOrdinal.1
+  obtain_dep ⟨hw,he,woodin,low,_,_,_,_,_,_,_,_,_,_,_,_,_,_,node,tree,_,alphabet,chosen,_,_,separated⟩ := seed
+  obtain_dep ⟨_,_,_,_,regular,_⟩ := woodin
+  obtain_dep ⟨_,B,rankB,treeB⟩ := low.read_l hZF regular.isLimitOrdinal.1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,kpair0_sat_l hZF.1,
     td_record_sat_l I hZF.1] at witness
-  obtain ⟨_,_,_,_,_,_,_,_,_,pair,record,_⟩ := witness
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,pair,record,_⟩ := witness
   have pending : Td_pending_d I (ρ.bound 19) (ρ.bound 50) (ρ.bound 25) (ρ.bound 22) (ρ.bound 11) :=
     ⟨tree,ρ.bound 49,pair,(alphabet.1 _).mp chosen⟩
   have range := alphabet.node_l I hZF.1 node
@@ -245,12 +245,12 @@ theorem td_round_recover_l (ρ : Env M 62) (round : Formula.satisfies ρ td_roun
     ⟨node.2.1.1,node.2.1.2,fun i hi => ((node.2.1.2 i).mp hi).imp fun x hx => ⟨range.1 i x hx,hx⟩⟩
   have fb : M.IsSetFunctionFromTo I (ρ.bound 46) (ρ.bound 25) (ρ.bound 48) :=
     ⟨node.2.2.1.1,node.2.2.1.2,fun i hi => ((node.2.2.1.2 i).mp hi).imp fun x hx => ⟨range.2 i x hx,hx⟩⟩
-  obtain ⟨ν,hν,actual⟩ := real
+  obtain_dep ⟨ν,hν,actual⟩ := real
   have fr := fn0_function_l hKP record.tuple
-  obtain ⟨X,c,R,r,a,b,z,π,result⟩ := td_two_graph_recovery_l hZF he next record.height_end last
+  obtain_dep ⟨X,c,R,r,a,b,z,π,result⟩ := td_two_graph_recovery_l hZF he next record.height_end last
     (fun x hx => (last x).mpr (Or.inl hx)) nodeQuery maxQuery rankB treeB
       (pending.root_l hZF hw he) ⟨fr.1,fr.2.1⟩ record.root record.height fa fb alphabet
         (separated.alphabet_l alphabet) chosen pair record.values nodeMember maxMember actual
-  exact ⟨ν,X,c,R,r,a,b,z,π,hν,result⟩
+  exact_pack ⟨ν,X,c,R,r,a,b,z,π,hν,result⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

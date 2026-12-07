@@ -13,7 +13,7 @@ open Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-abbrev Sl_trans (d : V.{u}) : Prop := ∀ x, x ∈ d → V.sub x d
+noncomputable abbrev Sl_trans (d : V.{u}) : Prop := ∀ x, x ∈ d → V.sub x d
 
 theorem sl_irrefl (d : V.{u}) : ¬ d ∈ d :=
   V.mem_ind (p := fun x => ¬ x ∈ x) (fun x ih h => ih x h h) d
@@ -46,7 +46,7 @@ theorem sl_pair_fail (d : V.{u}) (h : Sl_trans d) (ρ : Env.{u} [] []) :
   exact st_use (p d hd d hd) (fun ⟨c, hc, q⟩ => sl_irrefl d
     (sl_next_sub d h hc d ((q d hd).mpr (nn_in (.inl (V.eq_refl d))))))
 
-def sl_stage (d : V.{u}) : Nat → V.{u}
+noncomputable def sl_stage (d : V.{u}) : Nat → V.{u}
   | 0 => d
   | n+1 => sc_next (sl_stage d n)
 
@@ -65,7 +65,7 @@ theorem sl_pair_stage (n : Nat) (ρ : Env.{u+1} [] []) :
   sl_pair_fail _ (sl_stage_trans _ sl_space_trans n) ρ
 
 /-- 非空输入上的恒真关系，按现有“保留全部见证”构造得到整个旧载体。 -/
-def sl_pool : V.{u+1} :=
+noncomputable def sl_pool : V.{u+1} :=
   gl_pool (.truth : FirstOrder.Formula ℒ [] [.set, .set]) FirstOrder.Env.empty
     (V.pair V.empty.{u} V.empty)
 

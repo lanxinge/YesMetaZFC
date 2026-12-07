@@ -21,8 +21,8 @@ set_predicate Co_ma_le_d / co_ma_le_m (ω κ) in M using I₀, (Extensional M) :
 end
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- c.c.c. 的每个背景反链与所得滤子都是片段偏序的子集。
     片段内给出的任务计数单射在背景有效，故可直接调用背景 MA。 -/
@@ -37,9 +37,9 @@ theorem co_hchi_ma_l {χ H η : M.Domain} (lim : M.IsLimitOrdinal χ) (hH : H_d 
   have ext := rt_model_ext_l Z.1 tr nh
   let lift (A : L.Domain) (x : M.Domain) (h : M.mem x A.val) : L.Domain := ⟨x,tr A.val A.property x h⟩
   have pair x y (xH : M.mem x H) (yH : M.mem y H) : ∃ p, M.mem p H ∧ Pair_d M p x y := by
-    obtain ⟨T,μ,t,_,μχ,_,sz,h⟩ := mh_param_bound_l Z hw lim wχ hH
+    obtain_dep ⟨T,μ,t,_,μχ,_,sz,h⟩ := mh_param_bound_l Z hw lim wχ hH
       (Fin.cases x (fun _ : Fin 1 => y)) (Fin.cases xH (fun _ => yH))
-    obtain ⟨p,hp⟩ := KP.exists_pair K x y
+    obtain_dep ⟨p,hp⟩ := KP.exists_pair K x y
     exact ⟨p,(hH p).mpr (ZF.hmem_of_subset_l I Z lim t
       (fun q hq => ((hp q).mp hq).elim (fun e => e.symm ▸ h 0) (fun e => e.symm ▸ h 1)) μχ sz),hp⟩
   let J := rt_pair_l tr nh Z.1 pair
@@ -64,33 +64,33 @@ theorem co_hchi_ma_l {χ H η : M.Domain} (lim : M.IsLimitOrdinal χ) (hH : H_d 
       rintro p q hp hq ⟨r,hr,rq⟩
       exact Subtype.ext (ant.2 p.val q.val hp hq ⟨r.val,⟨hr.1,fun e => hr.2.1 (Subtype.ext e),
         (entry r p R).mp hr.2.2⟩,(entry r q R).mp rq⟩)
-    obtain ⟨f,hf⟩ := ccc A₀ ant₀
+    obtain_dep ⟨f,hf⟩ := ccc A₀ ant₀
     exact ⟨f.val,(injection f A₀ w).mp hf⟩
   have denseM S (sD : M.mem S D.val) : Dense_set_d M P.val R.val P.val S := by
     let S₀ := lift D S sD
-    obtain ⟨sub,ds⟩ := dense S₀ sD
+    obtain_dep ⟨sub,ds⟩ := dense S₀ sD
     refine ⟨fun p hp => ⟨(sub (lift S₀ p hp) hp).1,fun e => (sub (lift S₀ p hp) hp).2 (Subtype.ext e)⟩,?_⟩
     intro p hp pn
-    obtain ⟨q,hq,qS⟩ := ds (lift P p hp) hp (fun e => pn (congrArg Subtype.val e))
+    obtain_dep ⟨q,hq,qS⟩ := ds (lift P p hp) hp (fun e => pn (congrArg Subtype.val e))
     exact ⟨q.val,⟨hq.1,fun e => hq.2.1 (Subtype.ext e),(entry ..).mp hq.2.2⟩,qS⟩
-  obtain ⟨p,hp⟩ := ne
+  obtain_dep ⟨p,hp⟩ := ne
   obtain ⟨fκ,hκ⟩ := small
   have enough : ¬ M.CardinalLessOrEqual I η D.val := fun ⟨h,hh⟩ =>
     lt (ZF.exists_compositionInjection Z I hh ((injection fκ D κ).mp hκ))
-  obtain ⟨F,f,hit⟩ := ma P.val R.val D.val ⟨p.val,hp⟩ orderM cccM
+  obtain_dep ⟨F,f,hit⟩ := ma P.val R.val D.val ⟨p.val,hp⟩ orderM cccM
     enough denseM
   have fH := ZF.h_subsets_l I Z lim hH P.property F (fun p hp => (f.1 p hp).1)
   let F₀ : L.Domain := ⟨F,fH⟩
   refine ⟨F₀,⟨fun p hp => ⟨(f.1 p.val hp).1,fun e => (f.1 p.val hp).2 (congrArg Subtype.val e)⟩,?_,?_,?_⟩,?_⟩
-  · obtain ⟨q,hq⟩ := f.2.1
+  · obtain_dep ⟨q,hq⟩ := f.2.1
     exact ⟨lift F₀ q hq,hq⟩
   · intro p q hp hq pq
     exact f.2.2.1 p.val q.val hp hq ((entry ..).mp pq)
   · intro p q hp hq
-    obtain ⟨r,hr,rp,rq⟩ := f.2.2.2 p.val q.val hp hq
+    obtain_dep ⟨r,hr,rp,rq⟩ := f.2.2.2 p.val q.val hp hq
     exact ⟨lift F₀ r hr,hr,(entry ..).mpr rp,(entry ..).mpr rq⟩
   · intro S hS
-    obtain ⟨q,hq,qS⟩ := hit S.val hS
+    obtain_dep ⟨q,hq,qS⟩ := hit S.val hS
     exact ⟨lift F₀ q hq,hq,qS⟩
 
 end YesMetaZFC.SetTheory.Pmax

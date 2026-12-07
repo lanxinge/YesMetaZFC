@@ -11,8 +11,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem row_iteration_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hPr : Row_pr_rule_d I φ ρ)
@@ -35,7 +35,7 @@ theorem row_iteration_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
   have hp := row_iteration_proper_l hZFC hω hRule hPr h
   refine ⟨κ, hκ, fun β D V hD hV U hU => ?_⟩
   have hs := h.1.stages β D V hD hV
-  obtain ⟨p, hpU⟩ := hU.inhabited
+  obtain_dep ⟨p, hpU⟩ := hU.inhabited
   have hb := hU.upward p b hpU hs.base (hs.top p (hU.proper p hpU).1)
   exact proper_extension_l hs.order hZFC hU hω (hp β D V hD hV) hb hκ
 

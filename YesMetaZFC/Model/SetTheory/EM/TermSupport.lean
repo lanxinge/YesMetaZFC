@@ -21,8 +21,8 @@ theorem Et_flat_d.support_l (z : M.Models ZF)
       ∀ i, M.mem i A ↔ ∃ x j, Rd_entry_d i x e ∧ Rd_entry_d j x s := by
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain ⟨l,lT,s,hs,pair⟩ := (terms.domain t).mp ht
-  obtain ⟨n,hn,fn⟩ := (terms.params s).mp hs
+  obtain_dep ⟨l,lT,s,hs,pair⟩ := (terms.domain t).mp ht
+  obtain_dep ⟨n,hn,fn⟩ := (terms.params s).mp hs
   obtain ⟨Y,range⟩ := ZF.exists_range_of_setFunction z I fn.1 fn.2.1
   have sy : M.IsSetFunctionFromTo I s n Y :=
     ⟨fn.1,fn.2.1,fun i hi => (fn.2.2 i hi).imp fun x hx => ⟨(range x).mpr ⟨i,hx.2⟩,hx.2⟩⟩
@@ -49,19 +49,19 @@ theorem Et_flat_d.support_l (z : M.Models ZF)
   have gY : M.IsSetInjectionFromTo I g A Y := by
     refine ⟨⟨fg.1,fg.2.1,?_⟩,?_⟩
     · intro i hi
-      obtain ⟨x,j,ix,jx⟩ := (support i).mp hi
+      obtain_dep ⟨x,j,ix,jx⟩ := (support i).mp hi
       exact ⟨x,(range x).mpr ⟨j,jx⟩,(cut.2 i x).mpr ⟨hi,ix⟩⟩
     · intro i j x ix jx
       exact enum.1.2 i j x ((cut.2 i x).mp ix).2 ((cut.2 j x).mp jx).2
-  obtain ⟨n',hn',f',bound⟩ := yFinite
+  obtain_dep ⟨n',hn',f',bound⟩ := yFinite
   have finite : Finite_d I ω A := ⟨n',hn',ZF.exists_compositionInjection z I gY bound⟩
   by_cases ne : ∃ x, M.mem x A
-  · obtain ⟨i,hi,max⟩ := ZF.finite_max_l I z hw lim.1 finite sub ne
-    obtain ⟨β,hβ,iβ⟩ := lim.2.2 i (sub i hi)
-    exact ⟨l,s,A,β,pair,hβ,finite,fun j hj => (max j hj).elim
+  · obtain_dep ⟨i,hi,max⟩ := ZF.finite_max_l I z hw lim.1 finite sub ne
+    obtain_dep ⟨β,hβ,iβ⟩ := lim.2.2 i (sub i hi)
+    exact_pack ⟨l,s,A,β,pair,hβ,finite,fun j hj => (max j hj).elim
       (fun ji => (lim.1.mem hβ).transitive i iβ j ji) (fun eq => eq.symm ▸ iβ),support⟩
   · obtain ⟨β,hβ⟩ := lim.2.1
-    exact ⟨l,s,A,β,pair,hβ,finite,fun j hj => (ne ⟨j,hj⟩).elim,support⟩
+    exact_pack ⟨l,s,A,β,pair,hβ,finite,fun j hj => (ne ⟨j,hj⟩).elim,support⟩
 
 /-- 商的任何实际取值都有一个带真实有限序数支撑的代表。 -/
 theorem Et_quotient_d.support_l (z : M.Models ZF)
@@ -77,9 +77,9 @@ theorem Et_quotient_d.support_l (z : M.Models ZF)
   let k := ZF.modelsKP z
   obtain ⟨t,ta⟩ := (quotient.classes.range a).mp (quotient.values.bound_l ax).1
   have ht := (quotient.classes.function.bound_l ta).1
-  obtain ⟨y,_,ty⟩ := terms.graph.2.2 t ht
+  obtain_dep ⟨y,_,ty⟩ := terms.graph.2.2 t ht
   have eq := (fn0_function_l k quotient.values).1.2 a y x (quotient.commute t a y ta ty) ax
-  obtain ⟨l,s,A,β,code,hβ,finite,bound,support⟩ := terms.support_l z hw lim enum ht
-  exact ⟨t,l,s,A,β,ta,eq ▸ ty,code,hβ,finite,bound,support⟩
+  obtain_dep ⟨l,s,A,β,code,hβ,finite,bound,support⟩ := terms.support_l z hw lim enum ht
+  exact_pack ⟨t,l,s,A,β,ta,eq ▸ ty,code,hβ,finite,bound,support⟩
 
 end YesMetaZFC.SetTheory.Internal

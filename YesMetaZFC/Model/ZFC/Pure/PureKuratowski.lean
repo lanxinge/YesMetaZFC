@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.ZFC.Pure.PureModel
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 纯 ZFC 模型中的 Kuratowski 有序对
 
@@ -11,13 +12,13 @@ set_option autoImplicit false
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-def Single (ℳ : Structure.{0, 0, 0, x} ℒ) (output element : Carrier ℳ) : Prop :=
+noncomputable def Single (ℳ : Structure.{0, 0, 0, x} ℒ) (output element : Carrier ℳ) : Prop :=
   ∀ member, membership ℳ member output ↔ member = element
 
-def Pair (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
+noncomputable def Pair (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
   ∀ member, membership ℳ member output ↔ member = left ∨ member = right
 
-def Code (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
+noncomputable def Code (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
   ∃ single pair, Single ℳ single left ∧ Pair ℳ pair left right ∧ Pair ℳ output single pair
 
 theorem single_unique (hℳ : Theory.Models ℳ theory) {first second element : Carrier ℳ}
@@ -33,12 +34,12 @@ theorem exists_code (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ)
   obtain ⟨single, hSingle⟩ := singleton hℳ left
   obtain ⟨pair, hPair⟩ := PureModel.pair hℳ left right
   obtain ⟨output, hOutput⟩ := PureModel.pair hℳ single pair
-  exact ⟨output, single, pair, hSingle, hPair, hOutput⟩
+  exact_pack ⟨output, single, pair, hSingle, hPair, hOutput⟩
 
 theorem code_unique (hℳ : Theory.Models ℳ theory) {first second left right : Carrier ℳ}
     (hFirst : Code ℳ first left right) (hSecond : Code ℳ second left right) : first = second := by
-  obtain ⟨single, pair, hSingle, hPair, hFirst⟩ := hFirst
-  obtain ⟨single', pair', hSingle', hPair', hSecond⟩ := hSecond
+  obtain_dep ⟨single, pair, hSingle, hPair, hFirst⟩ := hFirst
+  obtain_dep ⟨single', pair', hSingle', hPair', hSecond⟩ := hSecond
   have hS := single_unique hℳ hSingle hSingle'
   have hP := pair_unique hℳ hPair hPair'
   subst single'
@@ -49,7 +50,7 @@ theorem code_unique (hℳ : Theory.Models ℳ theory) {first second left right :
 theorem code_intersection {output left right : Carrier ℳ} (hCode : Code ℳ output left right)
     (element : Carrier ℳ) :
     (∀ member, membership ℳ member output → membership ℳ element member) ↔ element = left := by
-  obtain ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
+  obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
   constructor
   · intro h
     exact (hSingle element).mp (h single ((hOutput single).mpr (Or.inl rfl)))
@@ -62,7 +63,7 @@ theorem code_union {output left right : Carrier ℳ} (hCode : Code ℳ output le
     (element : Carrier ℳ) :
     (∃ member, membership ℳ member output ∧ membership ℳ element member) ↔
       element = left ∨ element = right := by
-  obtain ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
+  obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
   constructor
   · rintro ⟨member, hMember, hElement⟩
     rcases (hOutput member).mp hMember with rfl | rfl
@@ -84,10 +85,10 @@ theorem code_injective {output left right left' right' : Carrier ℳ}
   · exact hRight'.elim (fun h' => h.trans h'.symm) Eq.symm
   · exact h
 
-def Left (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
+noncomputable def Left (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
   ∃ right, Code ℳ pair output right
 
-def Right (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
+noncomputable def Right (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
   ∃ left, Code ℳ pair left output
 
 theorem left_unique {first second pair : Carrier ℳ}
@@ -102,17 +103,17 @@ theorem right_unique {first second pair : Carrier ℳ}
   obtain ⟨left', hSecond⟩ := hSecond
   exact (code_injective hFirst hSecond).2
 
-def PairMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right relation : Carrier ℳ) : Prop :=
+noncomputable def PairMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right relation : Carrier ℳ) : Prop :=
   ∃ pair, Code ℳ pair left right ∧ membership ℳ pair relation
 
-def IsRelation (ℳ : Structure.{0, 0, 0, x} ℒ) (relation : Carrier ℳ) : Prop :=
+noncomputable def IsRelation (ℳ : Structure.{0, 0, 0, x} ℒ) (relation : Carrier ℳ) : Prop :=
   ∀ pair, membership ℳ pair relation → ∃ left right, Code ℳ pair left right
 
-def IsFunction (ℳ : Structure.{0, 0, 0, x} ℒ) (function : Carrier ℳ) : Prop :=
+noncomputable def IsFunction (ℳ : Structure.{0, 0, 0, x} ℒ) (function : Carrier ℳ) : Prop :=
   IsRelation ℳ function ∧ ∀ input first second,
     PairMember ℳ input first function → PairMember ℳ input second function → first = second
 
-def Application (ℳ : Structure.{0, 0, 0, x} ℒ) (output function input : Carrier ℳ) : Prop :=
+noncomputable def Application (ℳ : Structure.{0, 0, 0, x} ℒ) (output function input : Carrier ℳ) : Prop :=
   IsFunction ℳ function ∧ PairMember ℳ input output function
 
 theorem application_unique {first second function input : Carrier ℳ}

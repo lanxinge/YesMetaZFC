@@ -23,18 +23,18 @@ theorem Fn_read_d.image_eq_l (hM : M.Models KP) (hE : E.Models KP)
   have covered {a : N.Domain} {y : E.Domain} (hy : E.mem y (j a)) : ∃ b, j b = y := by
     have hy' := (image_member_l e ei ef).mpr hy
     rw [commute] at hy'
-    obtain ⟨b,_,hb⟩ := (kf a (e y)).mp hy'
+    obtain_dep ⟨b,_,hb⟩ := (kf a (e y)).mp hy'
     exact ⟨b,ei ((commute b).trans hb)⟩
   apply image.1.1.eq_of_pairMember_iff hM.1 fx
   intro a b
   constructor
   · intro edge
-    obtain ⟨u,v,uv,rfl,rfl⟩ := (image_entries_l e ef ff.1.1 a b).mp edge
+    obtain_dep ⟨u,v,uv,rfl,rfl⟩ := (image_entries_l e ef ff.1.1 a b).mp edge
     obtain ⟨c,rfl⟩ := covered (f.bound_l uv).1
     obtain ⟨d,rfl⟩ := covered (f.bound_l uv).2
     exact (read _ _).mpr ⟨c,d,(commute c).symm,(commute d).symm,uv⟩
   · intro edge
-    obtain ⟨c,d,rfl,rfl,cd⟩ := (read a b).mp edge
+    obtain_dep ⟨c,d,rfl,rfl,cd⟩ := (read a b).mp edge
     exact (image_entries_l e ef ff.1.1 _ _).mpr ⟨j c,j d,cd,commute c,commute d⟩
 
 theorem function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : Extensional E)
@@ -48,7 +48,7 @@ theorem function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : Ext
   intro a b
   constructor
   · intro edge
-    obtain ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l k kf rel a b).mp edge
+    obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l k kf rel a b).mp edge
     exact ⟨a₀,b₀,rfl,rfl,(right a₀ b₀ f).mp old⟩
   · rintro ⟨a₀,b₀,rfl,rfl,edge⟩
     exact (left a₀ b₀ f).mp ((right a₀ b₀ f).mpr edge)
@@ -76,7 +76,7 @@ theorem fn_bg_ground_l (B T z D A f : (smdl_structure_l I (R := R) source.1.2.1)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   obtain ⟨b,hb⟩ := generic.inhabited
-  obtain ⟨j,checks,jfull,ji⟩ := check_map_l order native generic hb
+  obtain_dep ⟨j,checks,jfull,ji⟩ := check_map_l order native generic hb
   have hE := preserves_zf_l order native generic
   let ρ : Env N 3 := ⟨fun i => [D,A,f].get i,fun _ => f⟩
   have fn' : Fn0_d (j D) (j A) (j f) :=

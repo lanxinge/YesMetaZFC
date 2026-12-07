@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.ProductConstruction
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 带标签不交并
 固定两个不同标签，把左右集合分别映到 `tag × set` 的有序对编码行，再取二元并。
@@ -9,7 +10,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `union` 是由两个不同标签编码出的不交并。 -/
-def IsTaggedUnion {ℳ : Structure.{u}}
+noncomputable def IsTaggedUnion {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (union leftTag rightTag left right : ℳ.Domain) : Prop :=
   ∃ leftCopy rightCopy, (∀ pair, ℳ.mem pair leftCopy ↔
       ∃ value, ℳ.mem value left ∧
@@ -33,7 +34,7 @@ theorem tagged_union_exists_d
     ⟨rightCopy, hRightCopy⟩
   rcases KP.exists_unionOfTwo (modelsKP hZF) leftCopy rightCopy with
     ⟨union, hUnion⟩
-  refine ⟨union, leftCopy, rightCopy,
+  refine_pack ⟨union, leftCopy, rightCopy,
     hLeftCopy, hRightCopy, ?_, hUnion⟩
   intro pair hBoth
   rcases (hLeftCopy pair).mp hBoth.1 with

@@ -13,17 +13,17 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def Subset (left right : Carrier ℳ) : Prop := ∀ element, membership ℳ element left → membership ℳ element right
-def Transitive (set : Carrier ℳ) : Prop := ∀ member, membership ℳ member set → ∀ element, membership ℳ element member → membership ℳ element set
+noncomputable def Subset (left right : Carrier ℳ) : Prop := ∀ element, membership ℳ element left → membership ℳ element right
+noncomputable def Transitive (set : Carrier ℳ) : Prop := ∀ member, membership ℳ member set → ∀ element, membership ℳ element member → membership ℳ element set
 
-def Closure (source output : Carrier ℳ) : Prop :=
+noncomputable def Closure (source output : Carrier ℳ) : Prop :=
   (Subset source output ∧ Transitive output) ∧ ∀ lower, Subset source lower ∧ Transitive lower → Subset output lower
 
-def subsetValues : Formula S [] [s,s,s] :=
+noncomputable def subsetValues : Formula S [] [s,s,s] :=
   Nonlogical.BasicSetTheory.subset_formula
     (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
     (.fvar (.there (.there .here)))
@@ -38,22 +38,22 @@ theorem iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source lo
     rw [hIteration.2.2.1]
     exact hSource
   · intro input hInput hPrevious element hElement
-    obtain ⟨member,hMember,hElementMember⟩ := (hIteration.2.2.2 input hInput element).mp hElement
+    obtain_dep ⟨member,hMember,hElementMember⟩ := (hIteration.2.2.2 input hInput element).mp hElement
     exact hLower member (hPrevious member hMember) element hElementMember
 
 /-- 任意集合都存在包含它的最小传递集。 -/
 theorem exists_closure (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) : ∃ output, Closure source output := by
-  obtain ⟨sequence,hSequence,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) source
+  obtain_dep ⟨sequence,hSequence,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) source
   have hIteration := PureOmegaIteration.iterates_of_graph hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) hSequence
-  obtain ⟨range,hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range sequence
+  obtain_dep ⟨range,hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range sequence
   have hRange := (PureRelationCoordinates.range_correct range sequence).mp hRange
-  obtain ⟨output,hOutput⟩ := PureModel.union hℳ range
+  obtain_dep ⟨output,hOutput⟩ := PureModel.union hℳ range
   have hMember (element : Carrier ℳ) : membership ℳ element output ↔
       ∃ input, membership ℳ input (omega hℳ) ∧ membership ℳ element (value hℳ sequence input) := by
     rw [hOutput element]
     constructor
     · rintro ⟨member,hMember,hElement⟩
-      obtain ⟨input,hPair⟩ := (hRange member).mp hMember
+      obtain_dep ⟨input,hPair⟩ := (hRange member).mp hMember
       have hInput := (hIteration.2.1 input).mpr ⟨member,hPair⟩
       have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
         (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
@@ -67,20 +67,20 @@ theorem exists_closure (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) 
   · intro element hElement
     exact (hMember element).mpr ⟨zero hℳ,zero_mem hℳ,hIteration.2.2.1.symm ▸ hElement⟩
   · intro member hMemberOutput element hElement
-    obtain ⟨input,hInput,hMemberValue⟩ := (hMember member).mp hMemberOutput
+    obtain_dep ⟨input,hInput,hMemberValue⟩ := (hMember member).mp hMemberOutput
     exact (hMember element).mpr ⟨succ hℳ input,succ_mem hℳ hInput,
       (hIteration.2.2.2 input hInput element).mpr ⟨member,hMemberValue,hElement⟩⟩
   · intro lower hLower element hElement
-    obtain ⟨input,hInput,hElementValue⟩ := (hMember element).mp hElement
+    obtain_dep ⟨input,hInput,hElementValue⟩ := (hMember element).mp hElement
     exact iterations_bounded hℳ hIteration hLower.1 hLower.2 input hInput element hElementValue
 
 theorem unique (hℳ : Theory.Models ℳ theory) {source first second : Carrier ℳ}
     (hFirst : Closure source first) (hSecond : Closure source second) : first = second :=
   extensionality hℳ first second (fun element => ⟨hFirst.2 second hSecond.1 element,hSecond.2 first hFirst.1 element⟩)
 
-def specification : Formula S [] [s,s] :=
+noncomputable def specification : Formula S [] [s,s] :=
   Nonlogical.BasicSetTheory.transitive_closure_spec (.fvar (.there .here)) (.fvar .here)
-def graph : Formula ℒ [] [setSort,setSort] := openFormula PureArithmeticStage.interpretation specification
+noncomputable def graph : Formula ℒ [] [setSort,setSort] := openFormula PureArithmeticStage.interpretation specification
 
 theorem transitive_correct (hℳ : Theory.Models ℳ theory) (set : Carrier ℳ) :
     (PureArithmeticStage.expansion hℳ).relation .isTransitiveSet (.cons set .nil) ↔ Transitive set := by
@@ -109,7 +109,7 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) (source output : Carrier
 theorem functional (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
-  obtain ⟨output,hOutput⟩ := exists_closure hℳ source
+  obtain_dep ⟨output,hOutput⟩ := exists_closure hℳ source
   exact ⟨output,(graph_correct hℳ source output).mpr hOutput,
     fun other hOther => unique hℳ ((graph_correct hℳ source other).mp hOther) hOutput⟩
 

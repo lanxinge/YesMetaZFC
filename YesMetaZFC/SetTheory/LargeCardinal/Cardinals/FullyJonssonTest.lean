@@ -23,14 +23,14 @@ theorem fj_positive_test_l (hZF : M.Models ZF) {ω κ V X A T : M.Domain}
   · rintro ⟨T', B, points, stationary⟩ F hF
     have eq : T' = T := hZF.1.eq_of_same_members T' T (fun s => (stationary.1 s).trans (space s).symm)
     subst T'
-    obtain ⟨Z, hZ, closed⟩ := stationary.2.2.2 F hF
+    obtain_dep ⟨Z, hZ, closed⟩ := stationary.2.2.2 F hF
     exact ⟨Z, (points Z).mp hZ, closed⟩
   · intro test
     obtain ⟨B, points⟩ := fj_points_exists_l I hZF κ V X A
     obtain ⟨v, hv⟩ := nonempty
-    obtain ⟨F, hF, _⟩ := ZF.exists_constantFunction hZF I (source := T) hv
-    obtain ⟨Z, point, _⟩ := test F hF
-    exact ⟨T, B, points, space, (fun z hz => ((points z).mp hz).1), ⟨Z, (points Z).mpr point⟩,
+    obtain_dep ⟨F, hF, _⟩ := ZF.exists_constantFunction hZF I (source := T) hv
+    obtain_dep ⟨Z, point, _⟩ := test F hF
+    exact_pack ⟨T, B, points, space, (fun z hz => ((points z).mp hz).1), ⟨Z, (points Z).mpr point⟩,
       fun G hG => (test G hG).imp fun z hz => ⟨(points z).mpr hz.1, hz.2⟩⟩
 
 /-- 反射所用的 κ 以下完全 Jónsson 点集，直接由同一个原公式分离。 -/

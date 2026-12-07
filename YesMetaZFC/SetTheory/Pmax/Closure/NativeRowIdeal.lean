@@ -13,12 +13,12 @@ theorem cl_ideal_row_pull_l (K : M.Models KP) (k : W.Models KP)
     (full : ∀ a v, M.mem v (e a) ↔ ∃ b, W.mem b a ∧ e b = v)
     {δ Y J c R : W.Domain} (src : Smem_d (kp_pair_l k) c Y R)
     (row : Cl_ideal_row_d K (e δ) (e Y) (e J)) : Cl_ideal_row_d k δ Y J := by
-  obtain ⟨d,S,tr,dst,kp,δ',J',dδ,dJ,ideal,normal⟩ := row
+  obtain_dep ⟨d,S,tr,dst,kp,δ',J',dδ,dJ,ideal,normal⟩ := row
   have src' := image_smem_l e ei full k K src
   obtain ⟨_,rfl⟩ := smem_unique_l (kp_pair_l K) K.1 dst src'
   let L := smdl_structure_l (kp_pair_l k) (R := R) src.1.2.1
   let N := smdl_structure_l (kp_pair_l K) (R := e R) dst.1.2.1
-  obtain ⟨f,fi,fs,fe,fr⟩ := image_smdl_iso_l e ei full k K src.1
+  obtain_dep ⟨f,fi,fs,fe,fr⟩ := image_smdl_iso_l e ei full k K src.1
   have kpL : L.Models KP := by
     refine ⟨⟨fun a b eq => fi (kp.1.eq_of_same_members (f a) (f b) (fun y => ?_))⟩,?_⟩
     · obtain ⟨x,rfl⟩ := fs y
@@ -39,7 +39,7 @@ theorem cl_ideal_row_pull_l (K : M.Models KP) (k : W.Models KP)
   let ρ : Env L 2 := ⟨Fin.cases δ₀ (fun _ => J₀),fun _ => δ₀⟩
   have hi : Id_ideal_d (f δ₀) (f J₀) := eqδ.symm ▸ eqJ.symm ▸ ideal
   have hn : Id_normal_d (f δ₀) (f J₀) := eqδ.symm ▸ eqJ.symm ▸ normal
-  exact ⟨c,R,ty,src,kpL,δ₀,J₀,hδ,hJ,
+  exact_pack ⟨c,R,ty,src,kpL,δ₀,J₀,hδ,hJ,
     (id_ideal_sat_l ρ (.bound 0) (.bound 1)).mp
       ((formula_image_l f fs fr _ ρ).mpr ((id_ideal_sat_l (image_env_l f ρ) (.bound 0) (.bound 1)).mpr hi)),
     (id_normal_sat_l kpL.1 ρ (.bound 0) (.bound 1)).mp
@@ -54,14 +54,14 @@ theorem Cl_countable_rows_native_d.seed_l (K : M.Models KP) (sep : Sep_schema_d 
     ∃ V U, (∀ A, M.mem A V ↔ ∃ j T, Rd_entry_d j T J ∧ M.mem A T) ∧
       M.mem p U ∧ M.MemberSubset U X ∧ FilterZF.Sf_ultra_d X δ U ∧ Cl_normal_d X δ U ∧
       ∀ j T A, Rd_entry_d j T J → M.mem A T → ¬ M.mem A U := by
-  obtain ⟨_,_,nf,nd,jf,jd,_,link,union⟩ := rows.1
+  obtain_dep ⟨_,_,nf,nd,jf,jd,_,link,union⟩ := rows.1
   obtain ⟨f,inj⟩ := rows.2
   apply cl_chain_seed_ultra_l K sep hw ⟨f,(co_inj0_iff_l K).mp inj⟩ (hw.isOrdinal K)
     nf nd jf jd union ?_ theory ?_ iy il py pos
   · intro i j Y W ij iy jw
     obtain ⟨L,il⟩ := (jd i).mp ((nd i).mpr ⟨Y,iy⟩)
     obtain ⟨T,jt⟩ := (jd j).mp ((nd j).mpr ⟨W,jw⟩)
-    obtain ⟨_,_,tw,_,_,_⟩ := rows.root_fields_l K jw
+    obtain_dep ⟨_,_,tw,_,_,_⟩ := rows.root_fields_l K jw
     exact tw Y (link i j Y W L T ij iy il jw jt).1
   · intro i j Y L T ij iy il jt A ay
     obtain ⟨W,jw⟩ := (nd j).mp ((jd j).mpr ⟨T,jt⟩)
@@ -79,8 +79,8 @@ theorem Cl_row_core_d.ideal_source_l (CM : M.Models ZFC) (k : W.Models KP)
   let K := ZF.modelsKP (ZFC.models_zf_l CM)
   intro i Y U iy iu
   have entry := image_entry_iff_l e ei full (KP.exists_pair k) K.1
-  obtain ⟨c,R,_,src,_,_⟩ := rows.root_fields_l k iy
-  obtain ⟨c',R',_,row,_⟩ := h.theory (e i) (e Y) (e U) ((entry i Y N).mp iy) ((entry i U J).mp iu)
+  obtain_dep ⟨c,R,_,src,_,_⟩ := rows.root_fields_l k iy
+  obtain_dep ⟨c',R',_,row,_⟩ := h.theory (e i) (e Y) (e U) ((entry i Y N).mp iy) ((entry i U J).mp iu)
   exact cl_ideal_row_pull_l K k e ei full src
     ⟨c',R',row.transitive,row.model,row.kp,⟨e δ,row.kappa_mem⟩,⟨e U,row.ideal_mem⟩,rfl,rfl,row.ideal,row.normal⟩
 

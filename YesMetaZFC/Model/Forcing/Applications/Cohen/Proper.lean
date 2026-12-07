@@ -32,7 +32,7 @@ theorem cohen_names_proper_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC :
     apply (Formula.satisfies_imp_iff _ _ _).mpr
     intro hcohen
     let J := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hN)))
-    obtain ⟨ν, hν, L, _, hc, _⟩ := cohen_spec_forcing_l N hN ((cohen_sat_l J hN.1 η _ _ _).mp hcohen)
+    obtain_dep ⟨ν, hν, L, _, hc, _⟩ := cohen_spec_forcing_l N hN ((cohen_sat_l J hN.1 η _ _ _).mp hcohen)
     apply (Formula.satisfies_bind _ _ _).mpr
     exact (proper_exists_sat_l J hN.1 _ _ _).mpr ⟨ν, hν, ccc_proper_l L hN hν hc⟩
   let ρ := cohen_env_l κ A T

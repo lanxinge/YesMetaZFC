@@ -24,19 +24,19 @@ variable (Z : M.Models ZF)
 include Z in
 private theorem tc_prefix_bound_exists_l {α P s : M.Domain} (hs : M.IsTransfiniteSequence I s) :
     ∃ X, Tc_prefix_bound_d I α P s X := by
-  obtain ⟨i,hi⟩ := hs
-  obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction Z I hi.2.1 hi.2.2
-  obtain ⟨B,hB⟩ := KP.exists_union (ZF.modelsKP Z) R
-  obtain ⟨C,hC⟩ := ZF.exists_cartesianProduct Z I α B
-  obtain ⟨E,hE⟩ := ZF.exists_powerSet Z C
-  obtain ⟨X,hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) E P
-  exact ⟨X,R,B,C,E,hR,hB,hC,hE,hX⟩
+  obtain_dep ⟨i,hi⟩ := hs
+  obtain_dep ⟨R,hR⟩ := ZF.exists_range_of_setFunction Z I hi.2.1 hi.2.2
+  obtain_dep ⟨B,hB⟩ := KP.exists_union (ZF.modelsKP Z) R
+  obtain_dep ⟨C,hC⟩ := ZF.exists_cartesianProduct Z I α B
+  obtain_dep ⟨E,hE⟩ := ZF.exists_powerSet Z C
+  obtain_dep ⟨X,hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) E P
+  exact_pack ⟨X,R,B,C,E,hR,hB,hC,hE,hX⟩
 
 include Z in
 private theorem tc_prefix_bound_unique_l {α P s X Y : M.Domain}
     (h : Tc_prefix_bound_d I α P s X) (g : Tc_prefix_bound_d I α P s Y) : X = Y := by
-  obtain ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := h
-  obtain ⟨R',B',C',E',gr,gb,gc,ge,gy⟩ := g
+  obtain_dep ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := h
+  obtain_dep ⟨R',B',C',E',gr,gb,gc,ge,gy⟩ := g
   have r := Z.1.eq_of_same_members R R' fun x => (hr x).trans (gr x).symm
   subst R'
   have b := Z.1.eq_of_same_members B B' fun x => (hb x).trans (gb x).symm
@@ -47,7 +47,7 @@ private theorem tc_prefix_bound_unique_l {α P s X Y : M.Domain}
   subst E'
   exact Z.1.eq_of_same_members X Y fun x => (hx x).trans (gy x).symm
 
-private def tc_layer_s (Φ : Lr_family) : BinarySchema 2 := {
+private noncomputable def tc_layer_s (Φ : Lr_family) : BinarySchema 2 := {
   code := closedₛ .existsE (.conj (tc_prefix_bound_m (𝒞 := 𝒞) (.bound 3) (.bound 4) (.bound 2) .newest)
     (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))) }
 
@@ -67,7 +67,7 @@ theorem ZF.transfinite_choice_layers_l {n} {ω α a : M.Domain} (hw : M.IsOmega 
         (∀ j x, M.PairMember I j x f → ∃ V, M.PairMember I j V Q ∧ M.mem x V) →
         (∃ y, φ.denote ρ f y) → ∃ y, M.mem y Y ∧ φ.denote ρ f y := by
   let u : Fin (n+1) → M.Domain := Fin.cases a ρ.bound
-  obtain ⟨P,_,p⟩ := ZF.finite_params_l I Z hw u
+  obtain_dep ⟨P,_,p⟩ := ZF.finite_params_l I Z hw u
   have aP : M.mem a P := (p a).mpr ⟨0,rfl⟩
   have parP i : M.mem (ρ.bound i) P := (p _).mpr ⟨i.succ,rfl⟩
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
@@ -77,27 +77,27 @@ theorem ZF.transfinite_choice_layers_l {n} {ω α a : M.Domain} (hw : M.IsOmega 
       ∃ X, Tc_prefix_bound_d I α P s X ∧ Lr_next_d I Φ X Y := tc_layer_denote_l I Z.1 Φ η s Y
   have op : M.IsClassFunctionOnTransfiniteSequences I ((tc_layer_s (𝒞 := 𝒞) Φ).denote η) := by
     intro s hs
-    obtain ⟨X,hX⟩ := tc_prefix_bound_exists_l I Z hs
-    obtain ⟨Y,hY⟩ := ZF.lr_next_exists_l I Z hw Φ X
+    obtain_dep ⟨X,hX⟩ := tc_prefix_bound_exists_l I Z hs
+    obtain_dep ⟨Y,hY⟩ := ZF.lr_next_exists_l I Z hw Φ X
     refine ⟨Y,(read s Y).mpr ⟨X,hX,hY⟩,fun V hV => ?_⟩
-    obtain ⟨X',hX',hv⟩ := (read s V).mp hV
+    obtain_dep ⟨X',hX',hv⟩ := (read s V).mp hV
     have ex := tc_prefix_bound_unique_l I Z hX' hX
     exact Lr_next_d.unique_l I Z (ex ▸ hv) hY
-  obtain ⟨Q,hQ⟩ := ZF.recursiveSequence_exists Z I η (tc_layer_s Φ) op ha
+  obtain_dep ⟨Q,hQ⟩ := ZF.recursiveSequence_exists Z I η (tc_layer_s Φ) op ha
   refine ⟨Q,hQ.1,fun i Y iY => ?_⟩
   have hi := (hQ.1.2.2 i).mpr ⟨Y,iY⟩
-  obtain ⟨s,hs,step⟩ := hQ.2 i hi Y iY
-  obtain ⟨X,hX,hY⟩ := (read s Y).mp step
-  obtain ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := hX
-  obtain ⟨⟨β,rank⟩,xY,closed⟩ := hY.cover_l I Z
+  obtain_dep ⟨s,hs,step⟩ := hQ.2 i hi Y iY
+  obtain_dep ⟨X,hX,hY⟩ := (read s Y).mp step
+  obtain_dep ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := hX
+  obtain_dep ⟨⟨β,rank⟩,xY,closed⟩ := hY.cover_l I Z
   have aX : M.mem a X := (hx a).mpr (.inr aP)
   refine ⟨v_transitive_l I rank X xY a aX,fun f fi owned total => ?_⟩
   have fC : M.MemberSubset f C := by
     intro r rf
-    obtain ⟨j,x,jx⟩ := fi.2.1.1 r rf
+    obtain_dep ⟨j,x,jx⟩ := fi.2.1.1 r rf
     have jf : M.PairMember I j x f := ⟨r,jx,rf⟩
     have ji := (fi.2.2 j).mpr ⟨x,jf⟩
-    obtain ⟨V,jV,xV⟩ := owned j x jf
+    obtain_dep ⟨V,jV,xV⟩ := owned j x jf
     have jVs := (hs.2 j V).mpr ⟨ji,jV⟩
     exact (hc r).mpr ⟨j,ha.transitive i hi j ji,x,(hb x).mpr ⟨V,(hr V).mpr ⟨j,jVs⟩,xV⟩,jx⟩
   have fX : M.mem f X := (hx f).mpr (.inl ((he f).mpr fC))
@@ -131,11 +131,11 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
     ∃ F, M.IsRecursiveSequence I (φ.denote ρ) F α := by
   classical
   let Z := ZFC.models_zf_l CM
-  obtain ⟨a,_ha⟩ := KP.exists_empty (ZF.modelsKP Z)
-  obtain ⟨Q,hQ,budget⟩ := ZF.transfinite_choice_layers_l I Z (a := a) hw ha φ ρ
-  obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction Z I hQ.2.1 hQ.2.2
-  obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP Z) R
-  obtain ⟨K,select⟩ := ZFC.selector_l CM I U
+  obtain_dep ⟨a,_ha⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtain_dep ⟨Q,hQ,budget⟩ := ZF.transfinite_choice_layers_l I Z (a := a) hw ha φ ρ
+  obtain_dep ⟨R,hR⟩ := ZF.exists_range_of_setFunction Z I hQ.2.1 hQ.2.2
+  obtain_dep ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP Z) R
+  obtain_dep ⟨K,select⟩ := ZFC.selector_l CM I U
   let η : Env M (n+4) := (((ρ.push a).push K).push Q).push α
   let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
   let ψ : BinarySchema (n+4) := {
@@ -147,7 +147,7 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
       (by change Tc_pick_d I φ _ α Q K a s y ↔ _; rw [env])
   have chosen s Y : ∃ A, Tc_candidate_d (M := M) φ ρ Y s A := by
     let χ : UnarySchema (n+1) := ⟨φ.code⟩
-    obtain ⟨A,hA⟩ := ZF.separation_exists_d Z χ (ρ.push s) Y
+    obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d Z χ (ρ.push s) Y
     exact ⟨A,hA⟩
   have length_eq {s i j} (si : M.IsSequenceOfLength I s i) (sj : M.IsSequenceOfLength I s j) : i = j :=
     Z.1.eq_of_same_members i j (fun x => (si.2.2 x).trans (sj.2.2 x).symm)
@@ -156,9 +156,9 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
   have op : M.IsClassFunctionOnTransfiniteSequences I (ψ.denote η) := by
     intro s _
     by_cases hs : ∃ i, M.mem i α ∧ M.IsSequenceOfLength I s i
-    · obtain ⟨i,hi,si⟩ := hs
-      obtain ⟨Y,iY⟩ := (hQ.2.2 i).mp hi
-      obtain ⟨A,hA⟩ := chosen s Y
+    · obtain_dep ⟨i,hi,si⟩ := hs
+      obtain_dep ⟨Y,iY⟩ := (hQ.2.2 i).mp hi
+      obtain_dep ⟨A,hA⟩ := chosen s Y
       have reduce y (hy : ψ.denote η s y) : (M.mem y A ∧ M.PairMember I A y K) ∨ ((∀ x, ¬ M.mem x A) ∧ y = a) := by
         rcases (read s y).mp hy with ⟨j,hj,sj,V,B,jV,hB,pick⟩ | ⟨hn,_⟩
         · have e := length_eq sj si
@@ -169,7 +169,7 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
         · exact (hn ⟨i,hi,si⟩).elim
       by_cases nonempty : ∃ x, M.mem x A
       · have sub : M.MemberSubset A U := fun x hx => (hU x).mpr ⟨Y,(hR Y).mpr ⟨i,iY⟩,((hA x).mp hx).1⟩
-        obtain ⟨y,hy,pick,unique⟩ := select A sub nonempty
+        obtain_dep ⟨y,hy,pick,unique⟩ := select A sub nonempty
         refine ⟨y,(read s y).mpr (.inl ⟨i,hi,si,Y,A,iY,hA,.inl ⟨hy,pick⟩⟩),fun z hz => ?_⟩
         exact (reduce z hz).elim (fun h => unique z h.1 h.2) (fun h => (h.1 y hy).elim)
       · have empty : ∀ x, ¬ M.mem x A := fun x hx => nonempty ⟨x,hx⟩
@@ -177,27 +177,27 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
         exact (reduce z hz).elim (fun h => (empty z h.1).elim) And.right
     · refine ⟨a,(read s a).mpr (.inr ⟨hs,rfl⟩),fun y hy => ?_⟩
       exact ((read s y).mp hy).elim (fun ⟨i,hi,si,_⟩ => (hs ⟨i,hi,si⟩).elim) And.right
-  obtain ⟨F,hF⟩ := ZF.recursiveSequence_exists Z I η ψ op ha
+  obtain_dep ⟨F,hF⟩ := ZF.recursiveSequence_exists Z I η ψ op ha
   have rows i y (iy : M.PairMember I i y F) : ∃ s Y A, M.IsRestrictionOf I s F i ∧
       M.PairMember I i Y Q ∧ Tc_candidate_d (M := M) φ ρ Y s A ∧
       ((M.mem y A ∧ M.PairMember I A y K) ∨ ((∀ x, ¬ M.mem x A) ∧ y = a)) := by
     have hi := (hF.1.2.2 i).mpr ⟨y,iy⟩
-    obtain ⟨s,rs,sy⟩ := hF.2 i hi y iy
+    obtain_dep ⟨s,rs,sy⟩ := hF.2 i hi y iy
     have si := hF.1.restriction hi rs
     rcases (read s y).mp sy with ⟨j,hj,sj,Y,A,jY,hA,pick⟩ | ⟨hn,_⟩
     · have e := length_eq sj si
       subst j
-      exact ⟨s,Y,A,rs,jY,hA,pick⟩
+      exact_pack ⟨s,Y,A,rs,jY,hA,pick⟩
     · exact (hn ⟨i,hi,si⟩).elim
   have owned i y (iy : M.PairMember I i y F) : ∃ Y, M.PairMember I i Y Q ∧ M.mem y Y := by
-    obtain ⟨_,Y,A,_,iY,hA,pick⟩ := rows i y iy
+    obtain_dep ⟨_,Y,A,_,iY,hA,pick⟩ := rows i y iy
     exact ⟨Y,iY,pick.elim (fun h => ((hA y).mp h.1).1) (fun h => h.2.symm ▸ (budget i Y iY).1)⟩
   refine ⟨F,hF.1,?_⟩
   have good : ∀ i, M.mem i α → Tc_row_ok_d I φ ρ F i := by
     let g : Fin n → Term (n+2) := fun j => .bound ⟨j.val+2,by omega⟩
     let χ : UnarySchema (n+1) := {
       code := closedₛ[tc_row_ok_m_freeClosed φ g _ _ (fun _ => rfl) rfl rfl] .neg (tc_row_ok_m (𝒞 := 𝒞) φ g (.bound 1) .newest) }
-    obtain ⟨C,hC⟩ := ZF.separation_exists_d Z χ (ρ.push F) α
+    obtain_dep ⟨C,hC⟩ := ZF.separation_exists_d Z χ (ρ.push F) α
     have sat i : χ.denote (ρ.push F) i ↔ ¬ Tc_row_ok_d I φ ρ F i := by
       simp only [schema_read, χ, Formula.satisfies_neg_iff]
       exact not_congr (tc_row_ok_sat_l I φ ((ρ.push F).push i) g (.bound 1) .newest)
@@ -205,8 +205,8 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
     intro j hj
     apply Classical.byContradiction
     intro bj
-    obtain ⟨i,iC,least⟩ := ha.wellOrder.least C (fun i hi => ((bad i).mp hi).1) ⟨j,(bad j).mpr ⟨hj,bj⟩⟩
-    obtain ⟨hi,bi⟩ := (bad i).mp iC
+    obtain_dep ⟨i,iC,least⟩ := ha.wellOrder.least C (fun i hi => ((bad i).mp hi).1) ⟨j,(bad j).mpr ⟨hj,bj⟩⟩
+    obtain_dep ⟨hi,bi⟩ := (bad i).mp iC
     have ih j (ji : M.mem j i) : Tc_row_ok_d I φ ρ F j := by
       apply Classical.byContradiction
       intro b
@@ -215,13 +215,13 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
       · exact KP.mem_irrefl_d (ZF.modelsKP Z) i ((ha.mem hi).transitive j ji i ij)
     apply bi
     intro y iy
-    obtain ⟨s,Y,A,rs,iY,hA,pick⟩ := rows i y iy
+    obtain_dep ⟨s,Y,A,rs,iY,hA,pick⟩ := rows i y iy
     have si := hF.1.restriction hi rs
     have previous : M.ObeysRecursion I (φ.denote ρ) s i := by
       intro j ji x jx
-      obtain ⟨f,rf,fx⟩ := ih j ji x ((rs.2 j x).mp jx).2
+      obtain_dep ⟨f,rf,fx⟩ := ih j ji x ((rs.2 j x).mp jx).2
       exact ⟨f,rs.trans rf (si.1.transitive j ji),fx⟩
-    obtain ⟨z,zY,zs⟩ := (budget i Y iY).2 s si
+    obtain_dep ⟨z,zY,zs⟩ := (budget i Y iY).2 s si
       (fun j x jx => owned j x ((rs.2 j x).mp jx).2) (step i s hi ⟨si,previous⟩)
     refine ⟨s,rs,?_⟩
     exact pick.elim (fun h => ((hA y).mp h.1).2) (fun h => (h.1 z ((hA z).mpr ⟨zY,zs⟩)).elim)

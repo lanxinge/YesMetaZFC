@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿实际初等图逐个搬运树内有限初段，所得外部枝保留原实数坐标。
     初段长度取背景内部的全部自然数。 -/
@@ -17,52 +17,52 @@ theorem Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x : M.Domain}
     (wX : M.mem ω X) (aa : Rd_entry_d A A' j) (tt : Rd_entry_d T T' j)
     (space : Fseq_space_d I ω A F) (space' : Fseq_space_d I ω A' F')
     (p : Tp_projection_d I ω ω A F T x) : Tp_projection_d I ω ω A' F' T' x := by
-  obtain ⟨q,fq,branch,proj⟩ := p
+  obtain_dep ⟨q,fq,branch,proj⟩ := p
   have nat := map.natural_l Z hw tx ty src dst wX
-  obtain ⟨f,cut⟩ := ZF.exists_restriction Z I j A
+  obtain_dep ⟨f,cut⟩ := ZF.exists_restriction Z I j A
   have typed := cut.isSetFunctionFromTo map.1.1 (tx A (map.1.1.input_mem_of_pairMember aa))
   have into {u v} (uv : Rd_entry_d u v f) : M.mem v A' := by
-    obtain ⟨ha,h⟩ := (cut.2 u v).mp uv
+    obtain_dep ⟨ha,h⟩ := (cut.2 u v).mp uv
     exact (map.member_l I Z hw src dst h aa).mp ha
   have fn : M.IsSetFunctionFromTo I f A A' :=
     fn0_function_l (ZF.modelsKP Z) ((fn0_of_function_l (ZF.modelsKP Z) typed).retarget_l (fun _ _ => into))
-  obtain ⟨q',fq',rec⟩ := ZF.fseq_compose_l I Z fn fq
+  obtain_dep ⟨q',fq',rec⟩ := ZF.fseq_compose_l I Z fn fq
   refine ⟨q',fq',?_,proj.1,?_⟩
   · apply (tree_branch_l I Z hw space' fq').mpr
     intro n hn
-    obtain ⟨s,hs,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
-    obtain ⟨t,_,st⟩ := map.1.1.2.2 s (tx T (map.1.1.input_mem_of_pairMember tt) s hs)
+    obtain_dep ⟨s,hs,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
+    obtain_dep ⟨t,_,st⟩ := map.1.1.2.2 s (tx T (map.1.1.input_mem_of_pairMember tt) s hs)
     have small := hw.transitive (ZF.modelsKP Z) n hn
     have fs := rs.isSetFunctionFromTo fq small
     have ft := fn0_function_l (ZF.modelsKP Z) ((map.function_l Z hw tx ty src dst (nat n hn) aa st).mp
       (fn0_of_function_l (ZF.modelsKP Z) fs))
     refine ⟨t,(map.member_l I Z hw src dst st tt).mp hs,(ds_restrict_iff_l I ft fq'.1).mpr ?_⟩
     intro p hp
-    obtain ⟨i,v,code⟩ := ft.1.1 p hp
+    obtain_dep ⟨i,v,code⟩ := ft.1.1 p hp
     have iv : Rd_entry_d i v t := ⟨p,code,hp⟩
     have hi := ft.input_mem_of_pairMember iv
-    obtain ⟨u,hu,iu⟩ := fs.2.2 i hi
-    obtain ⟨v',_,uv'⟩ := fn.2.2 u hu
+    obtain_dep ⟨u,hu,iu⟩ := fs.2.2 i hi
+    obtain_dep ⟨v',_,uv'⟩ := fn.2.2 u hu
     have iv' := (map.entry_l Z hw tx ty src dst (nat i (small i hi)) ((cut.2 u v').mp uv').2 st).mp iu
     have eq := ft.1.2 i v' v iv' iv
-    obtain ⟨p',code',hp'⟩ := (rec.2 i v).mpr ⟨u,((rs.2 i u).mp iu).2,eq ▸ uv'⟩
+    obtain_dep ⟨p',code',hp'⟩ := (rec.2 i v).mpr ⟨u,((rs.2 i u).mp iu).2,eq ▸ uv'⟩
     exact kpair_unique_l M Z.1 code' code ▸ hp'
   · intro i a
     have push {a} (ia : Rd_entry_d i a x) : ∃ v b, Rd_entry_d i v q' ∧ KPair_d M v a b := by
-      obtain ⟨u,b,iu,pair⟩ := (proj.2 i a).mp ia
+      obtain_dep ⟨u,b,iu,pair⟩ := (proj.2 i a).mp ia
       have ua := fq.output_mem_of_pairMember iu
       have uX := tx A (map.1.1.input_mem_of_pairMember aa) u ua
       have bX : M.mem b X := by
-        obtain ⟨_,t,_,tb,ht⟩ := pair
+        obtain_dep ⟨_,t,_,tb,ht⟩ := pair
         exact tx t (tx u uX t ((ht t).mpr (.inr rfl))) b ((tb b).mpr (.inr rfl))
-      obtain ⟨b',_,bb⟩ := map.1.1.2.2 b bX
-      obtain ⟨v,_,uv⟩ := fn.2.2 u ua
+      obtain_dep ⟨b',_,bb⟩ := map.1.1.2.2 b bX
+      obtain_dep ⟨v,_,uv⟩ := fn.2.2 u ua
       exact ⟨v,b',(rec.2 i v).mpr ⟨u,iu,uv⟩,
         (map.kpair_l Z hw tx ty src dst ((cut.2 u v).mp uv).2 (nat a (proj.1.output_mem_of_pairMember ia)) bb).mp pair⟩
     refine ⟨push,?_⟩
     rintro ⟨v,b,iv,pair⟩
-    obtain ⟨a',_,ia'⟩ := proj.1.2.2 i (fq'.input_mem_of_pairMember iv)
-    obtain ⟨v',b',iv',pair'⟩ := push ia'
+    obtain_dep ⟨a',_,ia'⟩ := proj.1.2.2 i (fq'.input_mem_of_pairMember iv)
+    obtain_dep ⟨v',b',iv',pair'⟩ := push ia'
     have eq := fq'.1.2 i v' v iv' iv
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
 
@@ -99,7 +99,7 @@ theorem Tp_chart_d.external_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.
   let J := kp_pair_l (ZF.modelsKP ZN)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src tr
-  obtain ⟨wn,pair,words,tree⟩ := chart
+  obtain_dep ⟨wn,pair,words,tree⟩ := chart
   refine ⟨image_fseq_l ZN Z Subtype.val inj full wn hw words,fun x fx => ?_⟩
   have fn := fn0_function_l (ZF.modelsKP ZN) ((smem_fn0_l I Z.1 src tr w w x).mpr fx)
   exact ⟨Tp_projection_d.image_l ZN Z Subtype.val inj full pair,

@@ -12,25 +12,25 @@ universe u
 variable {M : Structure.{u}}
 
 variable (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 theorem ct_support_refine_l {ω δ V X a : M.Domain} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V) (hx : M.mem X V) (ha : Ct_cond_d I ω V a) :
     ∃ b Y, Ct_cond_d I ω V b ∧ Ft_le_d (M := M) b a ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
-  obtain ⟨⟨haV,S,T,union,stationary⟩,small⟩ := ha
+  obtain_dep ⟨⟨haV,S,T,union,stationary⟩,small⟩ := ha
   have hs := ft_support_mem_l I Z rank haV union
-  obtain ⟨W,hW,sw,xw⟩ := v_joint_bound_l I rank hs hx
-  obtain ⟨Y,join⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) S X
+  obtain_dep ⟨W,hW,sw,xw⟩ := v_joint_bound_l I rank hs hx
+  obtain_dep ⟨Y,join⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) S X
   have hy := v_subset_mem_l I rank hW (fun x hx => ((join x).mp hx).elim (sw x) (xw x))
   have sy : M.MemberSubset S Y := fun x hx => (join x).mpr (Or.inl hx)
   have xy : M.MemberSubset X Y := fun x hx => (join x).mpr (Or.inr hx)
-  obtain ⟨T',Q,b,count,lift,stat⟩ := cs_lift_exists_l I hZFC hω ⟨stationary,small⟩ sy
-  obtain ⟨B,power⟩ := ZF.exists_powerSet Z Y
+  obtain_dep ⟨T',Q,b,count,lift,stat⟩ := cs_lift_exists_l I hZFC hω ⟨stationary,small⟩ sy
+  obtain_dep ⟨B,power⟩ := ZF.exists_powerSet Z Y
   have hb := v_subset_mem_l I rank (v_power_mem_l I rank limit hy power)
     (fun z hz => (power z).mpr ((count z).mp ((lift z).mp hz).1).1)
   have uy := stat.1.union_l I Z hω
-  exact ⟨b,Y,⟨⟨hb,Y,T',uy,stat.1⟩,stat.2⟩,
+  exact_pack ⟨b,Y,⟨⟨hb,Y,T',uy,stat.1⟩,stat.2⟩,
     ⟨Y,S,uy,union,sy,fun z hz => ((lift z).mp hz).2⟩,uy,xy⟩
 
 /-- 低塔泛型命中实际支撑覆盖稠密集。 -/
@@ -40,15 +40,15 @@ theorem ct_generic_support_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
     (order : ∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b)
     (generic : Generic_d M Q S Q G) (hx : M.mem X V) :
     ∃ b Y, G b ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
-  obtain ⟨D,read⟩ := ft_support_set_l Z Q X
-  obtain ⟨a,ga⟩ := generic.inhabited
-  obtain ⟨b,gb,hb⟩ := generic.meets a ga D (by
+  obtain_dep ⟨D,read⟩ := ft_support_set_l Z Q X
+  obtain_dep ⟨a,ga⟩ := generic.inhabited
+  obtain_dep ⟨b,gb,hb⟩ := generic.meets a ga D (by
     intro c hc
-    obtain ⟨b,Y,cond,bc,uy,xy⟩ := ct_support_refine_l hZFC hω limit rank hx ((carrier c).mp hc.1)
+    obtain_dep ⟨b,Y,cond,bc,uy,xy⟩ := ct_support_refine_l hZFC hω limit rank hx ((carrier c).mp hc.1)
     have h := (carrier b).mpr cond
     exact ⟨b,⟨h,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ h),
       (order b c).mpr ⟨h,hc.1,bc⟩⟩,(read b).mpr ⟨h,Y,uy,xy⟩⟩)
-  obtain ⟨_,Y,uy,xy⟩ := (read b).mp hb
+  obtain_dep ⟨_,Y,uy,xy⟩ := (read b).mp hb
   exact ⟨b,Y,gb,uy,xy⟩
 
 /-- 独立可数塔的原始商中，实际种子逐个包含且只包含旧支撑点的常值像。
@@ -66,9 +66,9 @@ theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
         ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q) ∧
       ∀ a, M.mem a Q → M.IsUnionOf X a → ∀ p, Ft_image_d Z order generic a p →
         (ft_member_d Z order generic (ft_class_l Z order generic s) p ↔ G a) := by
-  obtain ⟨b,Y,gb,uy,xy⟩ := ct_generic_support_l hZFC hω limit rank carrier order generic hx
-  obtain ⟨s,sb,_,seed⟩ := ft_seed_rep_l I Z gb uy xy
-  obtain ⟨t,tb,constant⟩ := ft_const_on_rep_l Z gb uy ω
+  obtain_dep ⟨b,Y,gb,uy,xy⟩ := ct_generic_support_l hZFC hω limit rank carrier order generic hx
+  obtain_dep ⟨s,sb,_,seed⟩ := ft_seed_rep_l I Z gb uy xy
+  obtain_dep ⟨t,tb,constant⟩ := ft_const_on_rep_l Z gb uy ω
   have bs : Ft_le_d b s.condition := sb.symm ▸ ft_le_refl_l uy
   have bt : Ft_le_d b t.condition := tb.symm ▸ ft_le_refl_l uy
   let N := ft_structure_l Z order generic
@@ -79,10 +79,10 @@ theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
   have hc : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
   have holds : Ft_holds_d Z (source_core_l φ) r ω := by
     refine ⟨b,gb,Fin.cases bs (Fin.cases bt (fun i => Fin.elim0 i)),fun z hz => ?_⟩
-    obtain ⟨x,ev⟩ := s.eval_total_l I Z.1 bs hz
+    obtain_dep ⟨x,ev⟩ := s.eval_total_l I Z.1 bs hz
     have cap := (seed.eval_l I Z.1 bs hz x).mp ev
-    obtain ⟨f,inj⟩ := ((carrier b).mp (generic.proper b gb).1).2 z hz
-    obtain ⟨g,sub⟩ := ZF.exists_inclusionInjection Z I (fun a ha => ((cap a).mp ha).1)
+    obtain_dep ⟨f,inj⟩ := ((carrier b).mp (generic.proper b gb).1).2 z hz
+    obtain_dep ⟨g,sub⟩ := ZF.exists_inclusionInjection Z I (fun a ha => ((cap a).mp ha).1)
     let v : Fin 2 → M.Domain := Fin.cases x (Fin.cases ω Fin.elim0)
     refine ⟨v,Fin.cases ev (Fin.cases (constant.eval_l Z bt hz) (fun i => Fin.elim0 i)),?_⟩
     apply (source_core_sat_l φ _).mpr
@@ -91,7 +91,7 @@ theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
     (source_core_closed_l φ hc) r ρ (fun _ => rfl) ω).mpr holds
   have small := (Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l (ZF.modelsKP ZN)) ZN.1 ρ _ _).mp
     ((source_core_sat_l φ ρ).mp formula)
-  exact ⟨s,ft_class_l Z order generic t,seed,⟨t,constant,rfl⟩,small,
+  exact_pack ⟨s,ft_class_l Z order generic t,seed,⟨t,constant,rfl⟩,small,
     ft_seed_refine_exact_l hZFC hω rank order generic (Ct_carrier_d.refines_l I carrier) seed,
     fun a ha union p image => ft_seed_generic_l Z order generic ha union seed image⟩
 
@@ -109,10 +109,10 @@ theorem ct_generic_copy_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
       (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
         N.mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) ∧
       ∀ a, M.mem a Q → M.IsUnionOf X a → ∀ p, Ft_image_d Z order generic a p → (N.mem s p ↔ G a) := by
-  obtain ⟨s,_,seed,_,_,_,select⟩ := ct_generic_seed_l hZFC hω limit rank carrier order generic hx
-  obtain ⟨B,F,hB,iso,total,onto,read⟩ :=
+  obtain_dep ⟨s,_,seed,_,_,_,select⟩ := ct_generic_seed_l hZFC hω limit rank carrier order generic hx
+  obtain_dep ⟨B,F,hB,iso,total,onto,read⟩ :=
     ft_seed_copy_l hZFC hω rank order generic (Ct_carrier_d.refines_l I carrier) seed transitive
-  exact ⟨ft_class_l Z order generic s,B,F,hB,iso,total,onto,read,select⟩
+  exact_pack ⟨ft_class_l Z order generic s,B,F,hB,iso,total,onto,read,select⟩
 
 /-- 独立可数塔的原始 ω 只含地面自然数的常值像。
     命中的细锥在一个条件上同时包含整个地面内部 ω。 -/
@@ -124,33 +124,33 @@ theorem ct_generic_omega_l {ω δ V Q S : M.Domain} {G : M.Domain → Prop}
     let N := ft_structure_l Z order generic
     ∃ u : N.Domain, Ft_image_d Z order generic ω u ∧ N.IsOmega u ∧
       ∀ q, N.mem q u ↔ ∃ n, M.mem n ω ∧ Ft_image_d Z order generic n q := by
-  obtain ⟨s,u,seed,iu,_,exactSeed,_⟩ := ct_generic_seed_l hZFC hw limit rank carrier order generic hwV
+  obtain_dep ⟨s,u,seed,iu,_,exactSeed,_⟩ := ct_generic_seed_l hZFC hw limit rank carrier order generic hwV
   obtain ⟨v,constant,rfl⟩ := iu
   let φ : UnarySchema 2 := {
     code := closedₛ .conj (ft_le_m .newest (.bound 1)) (Formula.forallMem .newest (Formula.subset (.bound 3) .newest)) }
   let ρ : Env M 2 := ⟨Fin.cases s.condition (fun _ => ω),fun _ => ω⟩
-  obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ Q
+  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ Q
   have read T : M.mem T D ↔ M.mem T Q ∧ Ft_le_d T s.condition ∧ ∀ z, M.mem z T → M.MemberSubset ω z := by
     refine (sep T).trans (and_congr_right fun _ => ?_)
     simp only [schema_read, φ,Formula.satisfies_conj_iff,ft_le_sat_l,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
     rfl
-  obtain ⟨b,gb,bd⟩ := generic.meets s.condition s.generic D (by
+  obtain_dep ⟨b,gb,bd⟩ := generic.meets s.condition s.generic D (by
     intro a ha
     have ac := ((order a s.condition).mp ha.2.2).2.2
-    obtain ⟨⟨av,X,B,ux,stat⟩,count⟩ := (carrier a).mp ha.1
+    obtain_dep ⟨⟨av,X,B,ux,stat⟩,count⟩ := (carrier a).mp ha.1
     have wX : M.MemberSubset ω X := fun x hx => (ft_le_read_l Z.1 ux s.union ac).1 x (seed.1 x hx)
-    obtain ⟨T,stationary,fine⟩ := fs_omega_fine_l Z hw stat wX
+    obtain_dep ⟨T,stationary,fine⟩ := fs_omega_fine_l Z hw stat wX
     have sub : M.MemberSubset T a := fun z hz => ((fine z).mp hz).1
-    obtain ⟨valid,below⟩ := ft_stationary_refine_l I Z hw rank ⟨av,X,B,ux,stat⟩ ux sub stationary
+    obtain_dep ⟨valid,below⟩ := ft_stationary_refine_l I Z hw rank ⟨av,X,B,ux,stat⟩ ux sub stationary
     have hT := (carrier T).mpr ⟨valid,fun z hz => count z (sub z hz)⟩
     exact ⟨T,⟨hT,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ hT),(order T a).mpr ⟨hT,ha.1,below⟩⟩,
       (read T).mpr ⟨hT,ft_le_trans_l Z.1 below ac,fun z hz => ((fine z).mp hz).2⟩⟩)
-  obtain ⟨a,ga,ab,av⟩ := ft_generic_common_l order generic gb v.generic
-  obtain ⟨Y,uy⟩ := KP.exists_union (ZF.modelsKP Z) a
-  obtain ⟨X,ux⟩ := KP.exists_union (ZF.modelsKP Z) b
+  obtain_dep ⟨a,ga,ab,av⟩ := ft_generic_common_l order generic gb v.generic
+  obtain_dep ⟨Y,uy⟩ := KP.exists_union (ZF.modelsKP Z) a
+  obtain_dep ⟨X,ux⟩ := KP.exists_union (ZF.modelsKP Z) b
   have as := ft_le_trans_l Z.1 ab ((read b).mp bd).2.1
   have eq : Ft_eq_d I s v := ⟨a,ga,as,av,fun z hz => by
-    obtain ⟨t,ht,cap⟩ := (ft_le_read_l Z.1 uy ux ab).2 z hz
+    obtain_dep ⟨t,ht,cap⟩ := (ft_le_read_l Z.1 uy ux ab).2 z hz
     have wz : M.MemberSubset ω z := fun n hn => ((cap n).mp (((read b).mp bd).2.2 t ht n hn)).1
     have value := (seed.eval_l I Z.1 as hz ω).mpr (fun n => ⟨fun hn => ⟨wz n hn,hn⟩,And.right⟩)
     exact ⟨ω,ω,value,constant.eval_l Z av hz,rfl⟩⟩

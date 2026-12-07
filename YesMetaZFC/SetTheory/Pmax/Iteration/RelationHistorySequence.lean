@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 section
 variable {ω α T Q G : M.Domain}
@@ -28,25 +28,25 @@ theorem Il_history_sequence_d.frames_l {H : M.Domain} (seq : Il_history_sequence
       ∀ s (v : Fin 8 → M.Domain), M.mem s C → Rt_tuple_d v s →
         (∀ i x, Rd_entry_d i x (v 2) ↔ M.mem i (v 0) ∧ Rd_entry_d i x Q) ∧
         ∀ i j f, It_map_d (v 3) i j f ↔ M.mem j (v 0) ∧ It_map_d G i j f := by
-  obtain ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I seq.function seq.domain
+  obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I seq.function seq.domain
   have read {i r : M.Domain} {v : Fin 8 → M.Domain} (ir : Rd_entry_d i r H) (code : Rt_tuple_d v r) :
       M.SuccessorOf (v 0) i ∧ Il_frame_d I ω α T v ∧
       (∀ j x, Rd_entry_d j x (v 2) ↔ M.mem j (v 0) ∧ Rd_entry_d j x Q) ∧
       ∀ j k f, It_map_d (v 3) j k f ↔ M.mem k (v 0) ∧ It_map_d G j k f := by
-    obtain ⟨w,hw,data⟩ := seq.rows i r ir
+    obtain_dep ⟨w,hw,data⟩ := seq.rows i r ir
     exact rt_tuple_inj_l hw code ▸ data
   have frames : Il_frames_d I ω α T C := by
     refine ⟨?_,?_,?_⟩
     · intro r v hr code
-      obtain ⟨i,ir⟩ := (range r).mp hr
+      obtain_dep ⟨i,ir⟩ := (range r).mp hr
       exact (read ir code).2.1
     · intro i hi
-      obtain ⟨r,ir⟩ := (seq.domain i).mp hi
-      obtain ⟨v,code,len,_⟩ := seq.rows i r ir
+      obtain_dep ⟨r,ir⟩ := (seq.domain i).mp hi
+      obtain_dep ⟨v,code,len,_⟩ := seq.rows i r ir
       exact ⟨r,v,(range r).mpr ⟨i,ir⟩,code,len.predecessor_mem⟩
     · intro r s v w hr hs cr cs
-      obtain ⟨i,ir⟩ := (range r).mp hr
-      obtain ⟨j,js⟩ := (range s).mp hs
+      obtain_dep ⟨i,ir⟩ := (range r).mp hr
+      obtain_dep ⟨j,js⟩ := (range s).mp hs
       rcases small.order.ordinal.wellOrder.linear.compare i ((seq.domain i).mpr ⟨r,ir⟩)
           j ((seq.domain j).mpr ⟨s,js⟩) with eq | ij | ji
       · have e := Z.1.eq_of_same_members i j eq
@@ -55,11 +55,11 @@ theorem Il_history_sequence_d.frames_l {H : M.Domain} (seq : Il_history_sequence
         subst s
         have e := rt_tuple_inj_l cr cs
         subst w
-        exact ⟨r,v,hr,cr,fun _ _ h => h,fun _ _ h => h⟩
-      · exact ⟨s,w,hs,cs,seq.keep i j r s v w ij ir js cr cs,fun _ _ h => h⟩
-      · exact ⟨r,v,hr,cr,fun _ _ h => h,seq.keep j i s r w v ji js ir cs cr⟩
+        exact_pack ⟨r,v,hr,cr,fun _ _ h => h,fun _ _ h => h⟩
+      · exact_pack ⟨s,w,hs,cs,seq.keep i j r s v w ij ir js cr cs,fun _ _ h => h⟩
+      · exact_pack ⟨r,v,hr,cr,fun _ _ h => h,seq.keep j i s r w v ji js ir cs cr⟩
   exact ⟨C,range,frames,fun s v hs code => by
-    obtain ⟨i,ir⟩ := (range s).mp hs
+    obtain_dep ⟨i,ir⟩ := (range s).mp hs
     exact (read ir code).2.2⟩
 
 end
@@ -72,8 +72,8 @@ theorem Il_history_sequence_d.last_l {ω α T Q G H ξ : M.Domain}
       v 0 = α ∧ v 1 = T ∧ v 2 = Q ∧ v 3 = G ∧ Il_frame_d I ω α T v ∧
       ∀ i s (u : Fin 8 → M.Domain), Rd_entry_d i s H → Rt_tuple_d u s →
         ∀ a : Fin 6, M.MemberSubset (u (Fin.natAdd 2 a)) (v (Fin.natAdd 2 a)) := by
-  obtain ⟨r,ir⟩ := (seq.domain ξ).mp hs.predecessor_mem
-  obtain ⟨v,code,len,frame,models,maps⟩ := seq.rows ξ r ir
+  obtain_dep ⟨r,ir⟩ := (seq.domain ξ).mp hs.predecessor_mem
+  obtain_dep ⟨v,code,len,frame,models,maps⟩ := seq.rows ξ r ir
   have e₀ : v 0 = α := Z.1.eq_of_same_members _ _ (fun i => (len i).trans (hs i).symm)
   have e₁ : v 1 = T := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) Z.1 frame.small.order.relation small.order.relation
     (fun i j => (frame.order i j).trans ⟨And.left,fun a => ⟨a,e₀.symm ▸ (small.order.bound i j a).2⟩⟩)
@@ -82,15 +82,15 @@ theorem Il_history_sequence_d.last_l {ω α T Q G H ξ : M.Domain}
   have e₃ : v 3 = G := frame.small.map_function.1.eq_of_pairMember_iff Z.1 small.map_function.1 (fun p f => by
     constructor
     · intro pf
-      obtain ⟨i,j,pair⟩ := frame.small.order.relation p ((frame.small.map_domain p).mpr ⟨f,pf⟩)
-      obtain ⟨q,qr,qf⟩ := ((maps i j f).mp ⟨p,pair,pf⟩).2
+      obtain_dep ⟨i,j,pair⟩ := frame.small.order.relation p ((frame.small.map_domain p).mpr ⟨f,pf⟩)
+      obtain_dep ⟨q,qr,qf⟩ := ((maps i j f).mp ⟨p,pair,pf⟩).2
       exact kpair_unique_l M Z.1 qr pair ▸ qf
     · intro pf
       have pt := (small.map_domain p).mpr ⟨f,pf⟩
-      obtain ⟨i,j,pair⟩ := small.order.relation p pt
-      obtain ⟨q,qr,qf⟩ := (maps i j f).mpr ⟨e₀.symm ▸ (small.order.bound i j ⟨p,pair,pt⟩).2,p,pair,pf⟩
+      obtain_dep ⟨i,j,pair⟩ := small.order.relation p pt
+      obtain_dep ⟨q,qr,qf⟩ := (maps i j f).mpr ⟨e₀.symm ▸ (small.order.bound i j ⟨p,pair,pt⟩).2,p,pair,pf⟩
       exact kpair_unique_l M Z.1 qr pair ▸ qf)
-  refine ⟨r,v,ir,code,e₀,e₁,e₂,e₃,frame,fun i s u is uc => ?_⟩
+  refine_pack ⟨r,v,ir,code,e₀,e₁,e₂,e₃,frame,fun i s u is uc => ?_⟩
   rcases (hs i).mp ((seq.domain i).mpr ⟨s,is⟩) with hi | hi
   · exact seq.keep i ξ s r u v hi is ir uc code
   · have ei := Z.1.eq_of_same_members i ξ hi
@@ -109,21 +109,21 @@ theorem il_history_root_l {ω d D V c N R m : M.Domain} (hw : M.IsOmega ω)
       Il_history_sequence_d Z (ω := ω) (α := v 0) (T := v 1) (Q := v 2) (G := v 3) H ∧
       Rd_entry_d z d (v 2) ∧ Rd_entry_d z c (v 4) ∧ Rd_entry_d z m (v 6) ∧
       ∃ f, Rd_entry_d z f (v 7) ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ x = y := by
-  obtain ⟨z,α,T,Q,G,Q',G',A,F,f,hz,hs,small,large,pair,_,zd,zc,zm,zf,identity⟩ := il_pair_root_l Z hw sub hm cut
+  obtain_dep ⟨z,α,T,Q,G,Q',G',A,F,f,hz,hs,small,large,pair,_,zd,zc,zm,zf,identity⟩ := il_pair_root_l Z hw sub hm cut
   let v : Fin 8 → M.Domain := fun i => [α,T,Q,G,Q',G',A,F].get i
   have frame : Il_frame_d I ω α T v := ⟨fun _ h => h,fun i j => ⟨fun h => ⟨h,(small.order.bound i j h).2⟩,And.left⟩,
     small,large,pair⟩
-  obtain ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
-  obtain ⟨C,hC⟩ := KP.exists_singleton (ZF.modelsKP Z) r
-  obtain ⟨H,fn,vals⟩ := ZF.exists_constantFunction Z I (source := α) ((hC r).mpr rfl)
+  obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
+  obtain_dep ⟨C,hC⟩ := KP.exists_singleton (ZF.modelsKP Z) r
+  obtain_dep ⟨H,fn,vals⟩ := ZF.exists_constantFunction Z I (source := α) ((hC r).mpr rfl)
   have one i (hi : M.mem i α) : i = z := ((hs i).mp hi).elim (fun h => (hz i h).elim) (Z.1.eq_of_same_members i z)
-  refine ⟨z,r,H,v,hz,hs,code,(vals z r).mpr ⟨hs.predecessor_mem,rfl⟩,frame,⟨fn.1,fn.2.1,?_,?_⟩,
+  refine_pack ⟨z,r,H,v,hz,hs,code,(vals z r).mpr ⟨hs.predecessor_mem,rfl⟩,frame,⟨fn.1,fn.2.1,?_,?_⟩,
     zd,zc,zm,f,zf,identity⟩
   · intro i s is
-    obtain ⟨hi,es⟩ := (vals i s).mp is
+    obtain_dep ⟨hi,es⟩ := (vals i s).mp is
     have ei := one i hi
     subst i s
-    exact ⟨v,code,hs,frame,fun j x => ⟨fun h => ⟨(small.model_domain j).mpr ⟨x,h⟩,h⟩,And.right⟩,
+    exact_pack ⟨v,code,hs,frame,fun j x => ⟨fun h => ⟨(small.model_domain j).mpr ⟨x,h⟩,h⟩,And.right⟩,
       fun j k f => ⟨fun h => ⟨(small.order.bound j k (small.map_bound_l Z h)).2,h⟩,And.right⟩⟩
   · intro i j t s u w ij it js
     have ej := one j ((vals j s).mp js).1
@@ -140,22 +140,22 @@ theorem Il_history_sequence_d.append_l {ω α T Q G H r : M.Domain}
       ∀ a : Fin 6, M.MemberSubset (u (Fin.natAdd 2 a)) (v (Fin.natAdd 2 a))) :
     ∃ H', Il_history_sequence_d Z (ω := ω) (α := v 0) (T := v 1) (Q := v 2) (G := v 3) H' ∧
       ∀ i s, Rd_entry_d i s H' ↔ Rd_entry_d i s H ∨ i = α ∧ s = r := by
-  obtain ⟨H',sh,entries⟩ := Structure.IsSequenceOfLength.exists_append (value := r) (ZF.modelsKP Z) I
+  obtain_dep ⟨H',sh,entries⟩ := Structure.IsSequenceOfLength.exists_append (value := r) (ZF.modelsKP Z) I
     ⟨oa,seq.function,seq.domain⟩ frame.small.order.ordinal hs
   have no : ¬ M.mem α α := KP.mem_irrefl_d (ZF.modelsKP Z) α
   have opt {i : M.Domain} (hi : M.mem i α) : M.mem i (v 0) := (hs i).mpr (.inl hi)
   refine ⟨H',⟨sh.2.1,sh.2.2,?_,?_⟩,entries⟩
   · intro i s is
     rcases (entries i s).mp is with is₀ | ⟨ei,es⟩
-    · obtain ⟨u,uc,hu,su,uq,ug⟩ := seq.rows i s is₀
-      refine ⟨u,uc,hu,⟨fun j hj => opt (su.length j hj),fun j k => ?_,su.small,su.large,su.pair⟩,?_,?_⟩
+    · obtain_dep ⟨u,uc,hu,su,uq,ug⟩ := seq.rows i s is₀
+      refine_pack ⟨u,uc,hu,⟨fun j hj => opt (su.length j hj),fun j k => ?_,su.small,su.large,su.pair⟩,?_,?_⟩
       · exact (su.order j k).trans (and_congr_left fun hk => (oldcmp j k (su.length k hk)).symm)
       · intro j x
         exact (uq j x).trans (and_congr_right fun hj => (oldmodel j x (su.length j hj)).symm)
       · intro j k f
         exact (ug j k f).trans (and_congr_right fun hk => (oldarrow j k f (su.length k hk)).symm)
     · subst i s
-      refine ⟨v,code,hs,frame,?_,?_⟩
+      refine_pack ⟨v,code,hs,frame,?_,?_⟩
       · intro i x
         exact ⟨fun ix => ⟨(frame.small.model_domain i).mpr ⟨x,ix⟩,ix⟩,And.right⟩
       · intro i j f
@@ -184,8 +184,8 @@ theorem il_history_append_limit_l {ω α T Q G H c X R P : M.Domain}
       (∀ i s, Rd_entry_d i s H' ↔ Rd_entry_d i s H ∨ i = α ∧ s = r) ∧
       ∃ d Y W, Rd_entry_d α d (v 4) ∧ Smdl_d I d Y W ∧
         ∀ y, M.mem y Y → ∃ i g x, M.mem i α ∧ It_map_d (v 5) i α g ∧ Rd_entry_d x y g := by
-  obtain ⟨C,range,fam,input⟩ := seq.frames_l Z small
-  obtain ⟨r,v,code,hs,frame,ord,models,⟨e,arrows⟩,inc,d,Y,W,P',m,D,e₀,S,f,ad,am,af,
+  obtain_dep ⟨C,range,fam,input⟩ := seq.frames_l Z small
+  obtain_dep ⟨r,v,code,hs,frame,ord,models,⟨e,arrows⟩,inc,d,Y,W,P',m,D,e₀,S,f,ad,am,af,
     model,sub,cut,fb,fe,legs,cover,move⟩ := il_history_limit_l Z hw hl small br fam input cp
   have no : ¬ M.mem α α := KP.mem_irrefl_d (ZF.modelsKP Z) α
   have oldcmp {i j : M.Domain} (hj : M.mem j α) : Rd_entry_d i j (v 1) ↔ Rd_entry_d i j T :=
@@ -194,9 +194,9 @@ theorem il_history_append_limit_l {ω α T Q G H c X R P : M.Domain}
     (models i x).trans ⟨fun h => h.elim id (fun h => (no (h.1 ▸ hi)).elim),Or.inl⟩
   have oldarrow {i j f : M.Domain} (hj : M.mem j α) : It_map_d (v 3) i j f ↔ It_map_d G i j f :=
     (arrows i j f).trans ⟨fun h => h.elim id (fun h => (no (h.1 ▸ hj)).elim),Or.inl⟩
-  obtain ⟨H',valid,entries⟩ := seq.append_l Z hl.1 code hs frame (fun _ _ => oldcmp) (fun _ _ => oldmodel)
+  obtain_dep ⟨H',valid,entries⟩ := seq.append_l Z hl.1 code hs frame (fun _ _ => oldcmp) (fun _ _ => oldmodel)
     (fun _ _ _ => oldarrow) (fun i s u is code => inc s u ((range s).mpr ⟨i,is⟩) code)
-  exact ⟨H',r,v,code,hs,frame,valid,ord,models,⟨e,arrows⟩,entries,d,Y,W,ad,model,cover⟩
+  exact_pack ⟨H',r,v,code,hs,frame,valid,ord,models,⟨e,arrows⟩,entries,d,Y,W,ad,model,cover⟩
 
 set_predicate Il_frame_native_d / il_frame_m (ω α T v:8) in M using Z satisfies il_frame_read_l :=
   ⟪v[0] ⊆ α ∧ (∀ i j, esp_entry(i,j,v[1]) ↔ esp_entry(i,j,T) ∧ j ∈ v[0]) ∧

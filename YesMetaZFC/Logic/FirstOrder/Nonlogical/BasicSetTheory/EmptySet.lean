@@ -17,59 +17,59 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- 恒假分离谓词。 -/
-def empty_predicate {free : SetContext} : SetPredicate free where
+noncomputable def empty_predicate {free : SetContext} : SetPredicate free where
   body := ¬ₘ ((.bvar .here : SetTerm [SetSort.set] free) ≐ₘ .bvar .here)
 
 /-- 规范新元素不等于自身的否定条件。 -/
-def empty_condition {bound free : SetContext} :
+noncomputable def empty_condition {bound free : SetContext} :
     SetFormula bound (SetSort.set :: free) :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   ¬ₘ (element ≐ₘ element)
 
 /-- 一个集合没有元素的成员规格。 -/
-def empty_set_spec {bound free : SetContext}
+noncomputable def empty_set_spec {bound free : SetContext}
     (empty : SetTerm bound free) : SetFormula bound free :=
   membership_specification empty empty_condition
 
 /-- 空集存在性的闭句。 -/
-def empty_set_exists : SetSentence :=
+noncomputable def empty_set_exists : SetSentence :=
   let candidate : SetOpenTerm [SetSort.set] := .fvar .here
   (empty_set_spec candidate).existsFreeTop SetSort.set
 
 /-- 一个集合至少含有一个元素。 -/
-def set_has_member {bound free : SetContext}
+noncomputable def set_has_member {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   (element ∈ₘ source.weakenFree SetSort.set).existsFreeTop SetSort.set
 
 /-- 一个集合没有任何元素。 -/
-def set_has_no_members {bound free : SetContext}
+noncomputable def set_has_no_members {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   (¬ₘ (element ∈ₘ source.weakenFree SetSort.set)).forallFreeTop SetSort.set
 
 /-- 一个集合不等于空集常量。 -/
-def set_nonempty_condition {bound free : SetContext}
+noncomputable def set_nonempty_condition {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   ¬ₘ (source ≐ₘ (∅ₘ : SetTerm bound free))
 
 /-- 由恒假分离实例生成的空集理论。 -/
-def empty_set_theory : SetTheory :=
+noncomputable def empty_set_theory : SetTheory :=
   (empty_predicate (free := [])).separation_theory
 
 /-- 空集常量的定义实例。 -/
-def empty_set_definition_instance {bound free : SetContext}
+noncomputable def empty_set_definition_instance {bound free : SetContext}
     (candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ≐ₘ (∅ₘ : SetTerm bound free)) ↔ₘ empty_set_spec candidate
 
 /-- 空集常量的闭定义公理。 -/
-def empty_set_definition_axiom : SetSentence :=
+noncomputable def empty_set_definition_axiom : SetSentence :=
   let candidate : SetOpenTerm [SetSort.set] := .fvar .here
   Metatheory.Formula.forall_close
     (empty_set_definition_instance candidate)
 
 /-- 在空集存在理论上加入空集常量定义。 -/
-def empty_set_symbol_theory : SetTheory :=
+noncomputable def empty_set_symbol_theory : SetTheory :=
   Theory.insert empty_set_definition_axiom empty_set_theory
 
 /-- 恒假分离规格等价于空集规格。 -/

@@ -24,7 +24,7 @@ universe u
 variable {M : Structure.{u}}
 section Upload
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
     {φ : Formula 1 n} (hc : φ.FreeClosed) {v : Fin m → M.Domain}
@@ -41,9 +41,9 @@ theorem ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
   have moved := (h.formula_l hZF space.1 ψ (Relative.dr_closed_l φ hc _ _ rfl (fun _ => rfl))
     (by simp [ab_test_queries_l,ψ]) ρ η images).mp truth
   have dr : Relative.Dr_truth_d B φ x := (Relative.dr_sat_l (ZF.modelsKP hZF) φ hc η _ _).mp moved
-  obtain ⟨S₀,tc,_⟩ := dr.2
+  obtain_dep ⟨S₀,tc,_⟩ := dr.2
   have seed : Relative.Lr_seed_d hZF ω B S₀ := ⟨space,tc⟩
-  obtain ⟨b,bB,y,values,sr⟩ := (Relative.dr_model_l (ZF.models_kpi_l hZF) tc φ hc x).mp dr
+  obtain_dep ⟨b,bB,y,values,sr⟩ := (Relative.dr_model_l (ZF.models_kpi_l hZF) tc φ hc x).mp dr
   let K := Relative.la_model_l S₀ (ZF.models_kpi_l hZF)
   let L := Relative.lr_model_l hZF
   let f : K.Domain → L.Domain := fun a => ⟨a.val,(Relative.lr_iff_l hZF seed a.val).mpr a.property⟩
@@ -76,17 +76,17 @@ theorem Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
         ∃ b : (Relative.lr_model_l hZF).Domain, b.val = B ∧
         ∃ y : Fin n → (Relative.lr_model_l hZF).Domain,
           (∀ k, (y k).val = x k) ∧ Sr_truth_d b φ y := by
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,upload⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,upload⟩ :=
     run.finish_l hZF test.model test.transitive (ω := ⟨ω,hω⟩) hw
-  obtain ⟨B,reals,all⟩ := upload
-  obtain ⟨C,bc,space⟩ := test.real_image_l hZF hw hω B.property reals
+  obtain_dep ⟨B,reals,all⟩ := upload
+  obtain_dep ⟨C,bc,space⟩ := test.real_image_l hZF hw hω B.property reals
   refine ⟨C,space,?_⟩
   intro i r w ir wr
-  obtain ⟨data,all⟩ := all i r w ir wr
+  obtain_dep ⟨data,all⟩ := all i r w ir wr
   refine ⟨data,?_⟩
   dsimp only
   intro x accepted
-  obtain ⟨y,values,sat⟩ := all φ hc x accepted
+  obtain_dep ⟨y,values,sat⟩ := all φ hc x accepted
   let N := smdl_structure_l I (R := R) test.model.1.2.1
   let ρ : Env N (n+1) := ⟨Fin.cases B y,fun _ => B⟩
   have params : ∀ k, N.mem (y k) B := (st_params_sat_l ρ .newest (fun k => .bound k.succ)).mp sat.1
@@ -111,8 +111,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
     {ω A Q U i n C T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -136,13 +136,13 @@ theorem ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I 
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source xt
   have si := image_successor_l (hEN := hZF.1) Subtype.val inj full native.1 succ
-  obtain ⟨m,L,Z,x₀,T₀,α,V,d,W,P,b₀,R₀,π,test,sm,hm,_,hωP,_,_,_,_,_,_,_,
+  obtain_dep ⟨m,L,Z,x₀,T₀,α,V,d,W,P,b₀,R₀,π,test,sm,hm,_,hωP,_,_,_,_,_,_,_,
       C₀,Y₀,S₀,B₀,H₀,_,_,_,_,_,_,_,_,J,_,_,run,_,r,_,ir,v,vr,em,ec,eX,eR,eA,eQ,eU,_,projection⟩ :=
     ab_test_run_l hZFC hΩ certificate source xt count target rank embed hw sequence product generic
       ((smem_member_l I source.1 source.2 i ω).mp hi) φ hc x truth.1 (l := 0) Fin.elim0
   have mn := sm.eq hZF.1 si
-  obtain ⟨B,space,all⟩ := run.test_truth_l hZF hc test hΩ hωP (cY := C₀) (Y := Y₀) (U := S₀)
-  obtain ⟨data,correct⟩ := all i.val r v ir vr
+  obtain_dep ⟨B,space,all⟩ := run.test_truth_l hZF hc test hΩ hωP (cY := C₀) (Y := Y₀) (U := S₀)
+  obtain_dep ⟨data,correct⟩ := all i.val r v ir vr
   subst c X R
   let N' := smdl_structure_l I (R := v 2) data.model.1.2.1
   have hN := ZFC.models_zf_l (data.theory.native_l I hZF hΩ)
@@ -158,15 +158,15 @@ theorem ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I 
   have eq : Q' = Q := Subtype.ext eQ
   have eu : U' = U := Subtype.ext eU
   have en : n' = n := Subtype.ext (em.trans mn)
-  obtain ⟨_,_,_,prefixStage⟩ := (ab_kernel_read_l I data.model data.transitive hN ω' A' Q' U' n' C' T').mp data.kernel
+  obtain_dep ⟨_,_,_,prefixStage⟩ := (ab_kernel_read_l I data.model data.transitive hN ω' A' Q' U' n' C' T').mp data.kernel
   have stage' : Fp_prefix_d native ω A n C' T' := by simpa only [ew,ea,eq,eu,en] using! prefixStage
   have eC : C' = C := native.1.eq_of_same_members C' C (fun p => (stage'.conditions p).trans (stage.conditions p).symm)
   have project : Fp_filter_project_d C.val U.val G (v 11) := by
     have val : v 8 = C.val := congrArg Subtype.val eC
     simpa only [val] using! projection
-  obtain ⟨sub,g⟩ := (source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic
+  obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic
   have hn : N.mem n ω := by
-    obtain ⟨n₀,s₀,hn₀⟩ := hw.1.2 i hi
+    obtain_dep ⟨n₀,s₀,hn₀⟩ := hw.1.2 i hi
     exact s₀.eq native.1 succ ▸ hn₀
   have read := Smem_d.project_filter_read_l hZF source xt native product stage hn sub project
   have accepts p (hp : N.mem p C) : M.mem p.val G ↔ M.mem p.val (v 11) := by
@@ -174,12 +174,12 @@ theorem ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I 
     · intro gp
       exact (read p).mpr ⟨hp,p,gp,Fp_le_d.refl_l (kp_pair_l (ZF.modelsKP native)) p⟩
     · intro gp
-      obtain ⟨_,q,gq,qp⟩ := (read p).mp gp
+      obtain_dep ⟨_,q,gq,qp⟩ := (read p).mp gp
       have hq := (g.proper q gq).1
       have pp := ((stage.product_read_l native product hn).1 p).mp hp |>.1
       exact g.upward q p gq pp ((product.order q p).mpr ⟨hq,pp,qp⟩)
   have selected : Fp_truth_d native Subtype.val ω A Q U C (fun p => M.mem p.val (v 11)) φ x := by
-    obtain ⟨real,H,gH,frozen,rest⟩ := truth
+    obtain_dep ⟨real,H,gH,frozen,rest⟩ := truth
     exact ⟨real,H,gH,fun p hp => (frozen p hp).trans (accepts p hp),rest⟩
   refine ⟨B,space,correct x ?_⟩
   change Fp_truth_d hN (Subtype.val : N'.Domain → M.Domain) ω' A' Q' U' C'
@@ -214,13 +214,13 @@ theorem ab_lemma85_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
   intro r name Z value k ground n φ hc x y real read truth
   let N := smdl_structure_l I (R := R) source.1.2.1
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
-  obtain ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
+  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
     sequence.function sequence.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic).2
-  obtain ⟨i,m,C,T,hi,succ,_,stage,finite⟩ := name.truth_prefix_l native Subtype.val hw fa product g
+  obtain_dep ⟨i,m,C,T,hi,succ,_,stage,finite⟩ := name.truth_prefix_l native Subtype.val hw fa product g
     value k ground real read truth
   exact ab_prefix_correct_l hZFC source hΩ certificate xt count target rank embed hw sequence product generic
     hi succ stage φ hc x finite
@@ -236,8 +236,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I c X R)
     {ω A Q U : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -264,13 +264,13 @@ theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I
   have O := product.order_l native
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic).2
   have hE := preserves_zf_l O native g
-  obtain ⟨j,y,τy,ground,_,read⟩ := named
-  obtain ⟨Z,rZ⟩ := name_value_l (R := U) (z := Q) (U := H) name.name
+  obtain_dep ⟨j,y,τy,ground,_,read⟩ := named
+  obtain_dep ⟨Z,rZ⟩ := name_value_l (R := U) (z := Q) (U := H) name.name
   let η : Env E 4 := ⟨fun i => [Z,j ω,j a,y].get i,fun _ => Z⟩
   have sat := (qs_truth_l native O g (dq_signed_closed_l hc sign) (ω := ω) (a := a) hb j ground rZ τy).mp ⟨p,hp,force⟩
-  obtain ⟨z,c₁,s₁,code₁,basis,binaryA,binary,decoded,truth⟩ :=
+  obtain_dep ⟨z,c₁,s₁,code₁,basis,binaryA,binary,decoded,truth⟩ :=
     (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc sign η).mp sat
-  obtain ⟨j₀,checks,jfull,ji⟩ := check_map_l O native g hb
+  obtain_dep ⟨j₀,checks,jfull,ji⟩ := check_map_l O native g hb
   have ej : j₀ = j := funext fun t => (gval_check_map_l O native g hb j₀ checks t (j t)).mp (ground t)
   subst j₀
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -279,24 +279,24 @@ theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I
   have baM : Bc_binary_d ω.val a.val := (bc_binary_image_l Subtype.val ni nfull native.1 hZF.1).mp ba
   have readA := function_read_ground_l (ZF.modelsKP native) hZF.1 hE.1 Subtype.val ni nfull j ji jfull
     (fn0_function_l (ZF.modelsKP native) ba.1).1.1
-  obtain ⟨j₁,ground₁,values⟩ := real_values_background_l hZF source xt native (ω := ω) O generic
+  obtain_dep ⟨j₁,ground₁,values⟩ := real_values_background_l hZF source xt native (ω := ω) O generic
   have ej₁ : j₁ = j := funext fun t => (ground₁ t).unique_l O native g (ground t)
   subst j₁
-  obtain ⟨c₀,fc,_,rc⟩ := values c₁ basis.constant
-  obtain ⟨s₀,fs,_,rs⟩ := values s₁ basis.successor
-  obtain ⟨code,fb,_,rb⟩ := values code₁ binary.1
+  obtain_dep ⟨c₀,fc,_,rc⟩ := values c₁ basis.constant
+  obtain_dep ⟨s₀,fs,_,rs⟩ := values s₁ basis.successor
+  obtain_dep ⟨code,fb,_,rb⟩ := values code₁ binary.1
   obtain ⟨z₀,natural⟩ := natural_basis_read_l (ZF.modelsKP native) hZF.1 hE.1 Subtype.val ni nfull j ji jfull
     hw hΩ basis fc fs rc rs
-  obtain ⟨bits,decode⟩ := rb.binary_decode_l native hZF hE Subtype.val ni nfull j ji jfull
+  obtain_dep ⟨bits,decode⟩ := rb.binary_decode_l native hZF hE Subtype.val ni nfull j ji jfull
     (hw.isOrdinal (ZF.modelsKP native)) fb fx read binary decoded
   let v : Fin 4 → M.Domain := fun i => [c₀,s₀,a.val,code].get i
   let w : Fin 4 → E.Domain := fun i => [c₁,s₁,j a,code₁].get i
   have reals : ∀ i, Fn0_d ω.val ω.val (v i) := Fin.cases fc (Fin.cases fs (Fin.cases baM.1 (Fin.cases fb (fun i => Fin.elim0 i))))
   have reads : ∀ i, Fn_read_d (M := M) Subtype.val j (w i) (v i) :=
     Fin.cases rc (Fin.cases rs (Fin.cases readA (Fin.cases rb (fun i => Fin.elim0 i))))
-  obtain ⟨B,space,b₀,eb,v₀,images,uploaded⟩ := ab_lemma85_l hZFC source hΩ certificate xt count target rank embed hw
+  obtain_dep ⟨B,space,b₀,eb,v₀,images,uploaded⟩ := ab_lemma85_l hZFC source hΩ certificate xt count target rank embed hw
     sequence product generic r name Z rZ j ground (Relative.jp_signed_m φ sign) (Relative.jp_signed_closed_l hc sign) v w reals reads truth
-  exact ⟨B,space,z₀,c₀,s₀,code,natural,baM,bits,decode,b₀,eb,v₀,images,uploaded⟩
+  exact_pack ⟨B,space,z₀,c₀,s₀,code,natural,baM,bits,decode,b₀,eb,v₀,images,uploaded⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -310,8 +310,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem gh_query_upload_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
     {c X R θ N d H B π j cB RB P' V' G x : M.Domain}
@@ -340,9 +340,9 @@ theorem gh_query_upload_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
   let Ω : C.Domain := ⟨ω.val,hwB⟩
   let P₁ : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
   let V₁ : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
-  obtain ⟨_,omega,_,_⟩ := h.numbers_l hZF hw source trans
+  obtain_dep ⟨_,omega,_,_⟩ := h.numbers_l hZF hw source trans
   have hΩ : C.IsOmega Ω := omega
-  obtain ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
+  obtain_dep ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
   have point (z : C.Domain) (y : M.Domain) (yz : Rd_entry_d y z.val π) : (g z).val = y :=
     h.embedding.1.1.1.2 _ _ _ (values z) ((h.inverse_entries y z.val).mpr yz)
   have gP : g P₁ = P := Subtype.ext (point P₁ P.val h.conditions)
@@ -368,10 +368,10 @@ theorem gh_query_upload_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
       (rp_name_sat_l small ρ (.bound 0) (.bound 1) (.bound 2) (.bound 4)).mp pulled.2.2⟩
   have same : a'.val = a₀.val := h.embedding.relation_preimage_l hZF hw h.transitive trans h.model source fixedω fixed
     ((h.inverse_entries a₀.val a'.val).mpr imagea) ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1.1,fun _ _ edge => fa.bound_l edge⟩
-  obtain ⟨Z,space,z,c₀,s₀,code,natural,binarya,binary,decode,b₀,eb,v,images,truth⟩ :=
+  obtain_dep ⟨Z,space,z,c₀,s₀,code,natural,binarya,binary,decode,b₀,eb,v,images,truth⟩ :=
     ab_signed_query_l hZFC h.model hw h.theory h.transitive h.countable source rank h.embedding hΩ
     data.1 data.2.1 h.generic fx hc sign a' σ' τ' b' p' data.2.2 hb hp force named
-  exact ⟨Z,space,z,c₀,s₀,code,natural,same ▸ binarya,binary,decode,b₀,eb,v,
+  exact_pack ⟨Z,space,z,c₀,s₀,code,natural,same ▸ binarya,binary,decode,b₀,eb,v,
     fun i => (images i).trans (congrArg (fun a : M.Domain => ([c₀,s₀,a,code] : List M.Domain).get i) same),truth⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

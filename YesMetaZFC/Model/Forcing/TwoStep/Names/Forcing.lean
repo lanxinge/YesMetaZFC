@@ -29,7 +29,7 @@ theorem curry_forces_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let ρ₀ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push t
   let ρ := ((((((fenv_l ρ₀ B R z p).push b).push T).push W).push C).push S).push x
   have htN : Name_d M B t := curry_name_l M hZF (fun c q s hc hcs => by
-    obtain ⟨hs, hq, _⟩ := (two_step_mem_l h hcs).mp hc
+    obtain_dep ⟨hs, hq, _⟩ := (two_step_mem_l h hcs).mp hc
     exact ⟨hq.1, W, hs, h.closed⟩) ht
   apply forces_of_generics_l φ (name_m_freeClosed _ _ rfl rfl) α hα e
     (.bound 9) (.bound 8) (.bound 7) (.bound 6) (fun _ => rfl) rfl rfl rfl rfl

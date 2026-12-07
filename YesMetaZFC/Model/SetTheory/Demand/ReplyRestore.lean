@@ -17,12 +17,12 @@ variable {M : Structure.{u}}
 /-- 实际出现过字母的树含非空节点，其真实标签对排除树为序数。 -/
 theorem Td_letter_d.not_ordinal_l (hirr : ∀ x, ¬ M.mem x x)
     {side : Bool} {S z : M.Domain} (letter : Td_letter_d side S z) : ¬ M.IsOrdinal S := by
-  obtain ⟨q,i,p,x,a,b,t,hq,⟨u,pair,hu⟩,_⟩ := letter
+  obtain_dep ⟨q,i,p,x,a,b,t,hq,⟨u,pair,hu⟩,_⟩ := letter
   exact fun ordinal => pair.not_transitive_l M hirr ((ordinal.mem hq).mem hu).transitive
 
 variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
   (hirr : ∀ x, ¬ M.mem x x)
-local notation "I" => kpair_interpretation_l M hE hP
+local_alias "I" => kpair_interpretation_l M hE hP
 include hirr
 
 /-- π 从新位置指向原位置；只约束两新增槽的集合，不预设其各自固定。 -/
@@ -66,13 +66,13 @@ theorem td_reply_endpoints_l
     by_cases ie : i = e
     · exact notOrdinal (old.2 e β S (ie ▸ value) oldRoot ▸ ordinal)
     · rcases (labels β).mpr ⟨i,hi,ie,value⟩ with ha | hb
-      · obtain ⟨u,v,pair⟩ := fa.1.1 β ha
+      · obtain_dep ⟨u,v,pair⟩ := fa.1.1 β ha
         exact pair.not_transitive_l M hirr ordinal.transitive
-      · obtain ⟨u,v,pair⟩ := fb.1.1 β hb
+      · obtain_dep ⟨u,v,pair⟩ := fb.1.1 β hb
         exact pair.not_transitive_l M hirr ordinal.transitive
   have qm : M.mem q m := (sm q).mpr (Or.inl sl.predecessor_mem)
-  obtain ⟨i,hi,qi⟩ := bij.1.1.2.2 q qm
-  obtain ⟨j,hj,lj⟩ := bij.1.1.2.2 l sm.predecessor_mem
+  obtain_dep ⟨i,hi,qi⟩ := bij.1.1.2.2 q qm
+  obtain_dep ⟨j,hj,lj⟩ := bij.1.1.2.2 l sm.predecessor_mem
   have si : i = q ∨ i = l := (split i hi).elim (fun hi => (pendingOut i qi hi).elim) id
   have sj : j = q ∨ j = l := (split j hj).elim (fun hj => (heightOut j lj hj).elim) id
   have order : (i = q ∧ j = l) ∨ (i = l ∧ j = q) := by
@@ -92,7 +92,7 @@ theorem td_reply_endpoints_l
     · intro hv
       rcases split t (bij.1.1.output_mem_of_pairMember point) with ht | ht
       · exact ht
-      · obtain ⟨w,hw,wt⟩ := cover t ht
+      · obtain_dep ⟨w,hw,wt⟩ := cover t ht
         exact (outside w hw (bij.1.2 v w t point wt ▸ hv)).elim
     · intro ht
       rcases split v (bij.1.1.input_mem_of_pairMember point) with hv | eq | eq
@@ -100,19 +100,19 @@ theorem td_reply_endpoints_l
       · exact (pendingOut t (eq ▸ point) ht).elim
       · exact (heightOut t (eq ▸ point) ht).elim
   have em : M.mem e m := (sm e).mpr (Or.inl ((sl e).mpr (Or.inl heq)))
-  obtain ⟨v,_,ev⟩ := bij.1.1.2.2 e em
+  obtain_dep ⟨v,_,ev⟩ := bij.1.1.2.2 e em
   have hv := (keep e v ev).mp heq
   have value := (moved v e T ev hv).mpr newRoot
   have ve : v = e := by
     apply Classical.byContradiction
     intro ne
     rcases (labels T).mpr ⟨v,hv,ne,value⟩ with ha | hb
-    · obtain ⟨x,y,pair⟩ := fa.1.1 T ha
+    · obtain_dep ⟨x,y,pair⟩ := fa.1.1 T ha
       exact KPair_d.empty_not_mem_l empty pair rootT
-    · obtain ⟨x,y,pair⟩ := fb.1.1 T hb
+    · obtain_dep ⟨x,y,pair⟩ := fb.1.1 T hb
       exact KPair_d.empty_not_mem_l empty pair rootT
   have eqT : T = S := old.2 e T S (ve ▸ value) oldRoot
-  exact ⟨i,j,qi,lj,order,ve ▸ ev,eqT,keep⟩
+  exact_pack ⟨i,j,qi,lj,order,ve ▸ ev,eqT,keep⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -125,7 +125,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 恢复记录可有不同坐标次序；输出双射明确连接同一个原回答元组。 -/
 theorem td_reply_record_l
@@ -147,10 +147,10 @@ theorem td_reply_record_l
   have hl := hw.transitive (ZF.modelsKP hZF) m hm l sm.predecessor_mem
   have hq := hw.transitive (ZF.modelsKP hZF) l hl q sl.predecessor_mem
   have oldFn : M.IsSetFunctionFromTo I r q X := ⟨old.1,old.2,fun i hi => by
-    obtain ⟨x,ix⟩ := (old.2 i).mp hi
-    obtain ⟨j,_,ji⟩ := perm.2 i (qm i hi)
+    obtain_dep ⟨x,ix⟩ := (old.2 i).mp hi
+    obtain_dep ⟨j,_,ji⟩ := perm.2 i (qm i hi)
     exact ⟨x,(actual.bound_l ((moved i j x ji hi).mp ix)).2,ix⟩⟩
-  obtain ⟨l',m',r₀,record,kept⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq
+  obtain_dep ⟨l',m',r₀,record,kept⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq
     (fn0_of_function_l (ZF.modelsKP hZF) oldFn) root groups
     (actual.bound_l pending).2 (actual.bound_l height).2
   have el := record.pending_end.eq hZF.1 sl
@@ -160,14 +160,14 @@ theorem td_reply_record_l
   obtain ⟨ρ,cut⟩ := ZF.exists_restriction hZF I π q
   have base := cut.isSetFunctionFromTo perm.1.1 qm
   have small : M.IsSetFunctionFromTo I ρ q q := ⟨base.1,base.2.1,fun i hi => by
-    obtain ⟨j,_,ij⟩ := base.2.2 i hi
+    obtain_dep ⟨j,_,ij⟩ := base.2.2 i hi
     exact ⟨j,(preserved i j ((cut.2 i j).mp ij).2).mp hi,ij⟩⟩
   have bij : M.IsSetBijectionFromTo I ρ q q := ⟨⟨small,fun i j x ix jx =>
     perm.1.2 i j x ((cut.2 i x).mp ix).2 ((cut.2 j x).mp jx).2⟩,fun j hj => by
-      obtain ⟨i,_,ij⟩ := perm.2 j (qm j hj)
+      obtain_dep ⟨i,_,ij⟩ := perm.2 j (qm j hj)
       have hi := (preserved i j ij).mpr hj
       exact ⟨i,hi,(cut.2 i j).mpr ⟨hi,ij⟩⟩⟩
-  obtain ⟨ψ,bψ,entries⟩ := tp_extend_l hZF qm bij
+  obtain_dep ⟨ψ,bψ,entries⟩ := tp_extend_l hZF qm bij
   have sf := (fn0_function_l (ZF.modelsKP hZF) actual).1
   have rf := (fn0_function_l (ZF.modelsKP hZF) record.tuple).1
   refine ⟨r₀,ψ,record,bψ,fun i j x ij => ?_⟩
@@ -198,7 +198,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原字母真实出现即可处理零轮，无需假定旧节点具有正长度。 -/
 theorem td_reply_restore_l
@@ -220,8 +220,8 @@ theorem td_reply_restore_l
       (∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x s ↔ Rd_entry_d j x r₀)) := by
   have hirr := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have rootT := pending.root_l hZF hw empty
-  obtain ⟨_,z,cp,_⟩ := pending
-  obtain ⟨_,_,_,_,_,_,eq,keep⟩ := td_reply_endpoints_l hZF.1
+  obtain_dep ⟨_,z,cp,_⟩ := pending
+  obtain_dep ⟨_,_,_,_,_,_,eq,keep⟩ := td_reply_endpoints_l hZF.1
     (KP.exists_pair (ZF.modelsKP hZF)) hirr empty ((old.2 e).mpr ⟨S,root⟩)
     sl sm old.1 root groups.cover_l fa fb rootS rootT (letter.not_ordinal_l hirr)
     newRoot newPending newHeight cp ordinal perm moved
@@ -258,14 +258,14 @@ theorem td_reply_descend_l
       M.IsSetBijectionFromTo I ψ m m ∧
       (∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x s ↔ Rd_entry_d j x r₀)) := by
   have qm : M.MemberSubset q m := fun i hi => (sm i).mpr (Or.inl ((sl i).mpr (Or.inl hi)))
-  obtain ⟨ν,X,c',H,s,T,p,β,π,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,bij,moved⟩ :=
+  obtain_dep ⟨ν,X,c',H,s,T,p,β,π,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,bij,moved⟩ :=
     td_reply_read_l hZF hw prog hY model type oldHeight hκ hτ hm hB oldConstants hC
       constants pool sub subtype (qm e (type.tuple.bound_l root).1)
       ((sm q).mpr (Or.inl sl.predecessor_mem)) sm.predecessor_mem pendingQuery boundQuery heightQuery qp qb qh
   have fn := fn0_function_l (ZF.modelsKP hZF) type.tuple
-  obtain ⟨eq,r₀,ψ,record,perm,points⟩ := td_reply_restore_l hZF hw empty hm add sq sl sm
+  obtain_dep ⟨eq,r₀,ψ,record,perm,points⟩ := td_reply_restore_l hZF hw empty hm add sq sl sm
     ⟨fn.1,fn.2.1⟩ root groups fa fb rootS letter actual.tuple rT rp rβ pending bound.1 bij moved
   subst T
-  exact ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,record,perm,points⟩
+  exact_pack ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,record,perm,points⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -17,22 +17,22 @@ inductive Term (depth : Nat) where
   deriving Repr
 namespace Term
 /-- 按 substitution 替换 bound 变量。 -/
-def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
+noncomputable def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
     Term sourceDepth → Term targetDepth
   | .bound entry => substitution entry
   | .free id => .free id
 /-- 在上下文顶部加入一个新 binder。 -/
-def weaken {depth : Nat} (term : Term depth) : Term (depth + 1) :=
+noncomputable def weaken {depth : Nat} (term : Term depth) : Term (depth + 1) :=
   term.bind (.bound ∘ Fin.succ)
 /-- 当前上下文顶部最新引入的 bound 变量。 -/
-def newest {depth : Nat} : Term (depth + 1) :=
+noncomputable def newest {depth : Nat} : Term (depth + 1) :=
   .bound 0
 /-- substitution 穿过一个 binder 时的 lifting。 -/
-def liftSubstitution {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
+noncomputable def liftSubstitution {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
     Fin (sourceDepth + 1) → Term (targetDepth + 1) :=
   Fin.cases newest fun entry => (substitution entry).weaken
 /-- 项中出现的自由变量编号。 -/
-def freeSupport {depth : Nat} : Term depth → List FreeVarId
+noncomputable def freeSupport {depth : Nat} : Term depth → List FreeVarId
   | .bound _ => []
   | .free id => [id]
 @[simp] theorem freeSupport_bound {depth : Nat} (entry : Fin depth) : (Term.bound entry).freeSupport = [] :=
@@ -59,7 +59,7 @@ theorem liftSubstitution_closed {sourceDepth targetDepth : Nat} (substitution : 
   · rfl
   · simpa [liftSubstitution] using hClosed previous
 /-- 纯集合论项的解释。 -/
-def eval {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Term depth → ℳ.Domain
+noncomputable def eval {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Term depth → ℳ.Domain
   | .bound entry => env.bound entry
   | .free id => env.free id
 @[simp] theorem eval_weaken {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) (value : ℳ.Domain) (term : Term depth) :
@@ -81,7 +81,7 @@ inductive Formula : Nat → Type where
   deriving Repr
 namespace Formula
 /-- 按 substitution 替换公式中的 bound 变量。 -/
-def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
+noncomputable def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
     Formula sourceDepth → Formula targetDepth
   | .falsum => .falsum
   | .truth => .truth
@@ -94,7 +94,7 @@ def bind {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Ter
   | .forallE body => .forallE (bind (Term.liftSubstitution substitution) body)
   | .existsE body => .existsE (bind (Term.liftSubstitution substitution) body)
 /-- 公式中出现的自由变量编号。 -/
-def freeSupport {depth : Nat} : Formula depth → List FreeVarId
+noncomputable def freeSupport {depth : Nat} : Formula depth → List FreeVarId
   | .falsum => []
   | .truth => []
   | .mem left right => left.freeSupport ++ right.freeSupport
@@ -108,7 +108,7 @@ def freeSupport {depth : Nat} : Formula depth → List FreeVarId
   | .existsE body =>
       body.freeSupport
 /-- 公式没有自由变量。 -/
-abbrev FreeClosed {depth : Nat} (formula : Formula depth) : Prop :=
+noncomputable abbrev FreeClosed {depth : Nat} (formula : Formula depth) : Prop :=
   formula.freeSupport = []
 /-- 不引入自由变量的 substitution 保持公式的自由变量支持。 -/
 theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
@@ -137,7 +137,7 @@ theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution
 end Formula
 namespace Env
 /-- 沿纯项 substitution 拉回共享环境。 -/
-def substitute {ℳ : SetTheory.Structure.{u}}
+noncomputable def substitute {ℳ : SetTheory.Structure.{u}}
     {sourceDepth targetDepth : Nat} (env : SetTheory.Env ℳ targetDepth) (substitution : Fin sourceDepth → Term targetDepth) :
     SetTheory.Env ℳ sourceDepth where
   bound := fun entry => Term.eval env (substitution entry)
@@ -158,7 +158,7 @@ private theorem substitute_liftSubstitution {ℳ : SetTheory.Structure.{u}}
       exact Term.eval_weaken env value (substitution previous)
   · rfl
 /-- 纯集合论公式的 Tarski 满足关系。 -/
-def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Formula depth → Prop
+noncomputable def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Formula depth → Prop
   | .falsum => False
   | .truth => True
   | .mem left right => ℳ.mem (left.eval env) (right.eval env)
@@ -220,22 +220,22 @@ structure Sentence where
   formula : Formula 0
   freeClosed : formula.FreeClosed
 /-- 纯集合论理论是纯句子的谓词。 -/
-abbrev Theory := Sentence → Prop
+noncomputable abbrev Theory := Sentence → Prop
 namespace Structure
 /-- 一个结构满足纯句子。 -/
-def SatisfiesSentence (ℳ : SetTheory.Structure.{u}) (sentence : Sentence) : Prop :=
+noncomputable def SatisfiesSentence (ℳ : SetTheory.Structure.{u}) (sentence : Sentence) : Prop :=
   ∀ free : FreeVarId → ℳ.Domain,
     Formula.satisfies {
       bound := Fin.elim0
       free := free
     } sentence.formula
 /-- 一个外延结构满足纯理论中的全部句子。 -/
-def Models (ℳ : SetTheory.Structure.{u}) (theory : Theory) : Prop :=
+noncomputable def Models (ℳ : SetTheory.Structure.{u}) (theory : Theory) : Prop :=
   SetTheory.Extensional ℳ ∧
     ∀ sentence, theory sentence → SatisfiesSentence ℳ sentence
 end Structure
 /-- 固定模型 universe 的纯集合论语义蕴涵。 -/
-def SemanticallyEntails (theory : Theory) (target : Sentence) : Prop :=
+noncomputable def SemanticallyEntails (theory : Theory) (target : Sentence) : Prop :=
   ∀ ℳ : SetTheory.Structure.{u},
     Structure.Models ℳ theory →
       Structure.SatisfiesSentence ℳ target

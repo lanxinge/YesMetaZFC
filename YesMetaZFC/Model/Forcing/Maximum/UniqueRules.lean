@@ -33,7 +33,7 @@ theorem name_hull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B s t W : Term 
 /-- 最小闭库在原 ZF 内存在；没有选定泛型，也不沿外部良基关系递归。 -/
 theorem name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht : Name_d M B t) :
     ∃ W, Name_hull_d M B s t W := by
-  obtain ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
+  obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push s).push t
   let φ : UnarySchema 3 := {
@@ -43,7 +43,7 @@ theorem name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht :
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, supp_sat_l M hZF.1]
     rfl
-  obtain ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ S
+  obtain_dep ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ S
   have hW x : M.mem x W ↔ ∀ U, M.mem s U → M.mem t U → Supp_d M B U → M.mem x U := by
     refine (hW' x).trans ?_
     change (M.mem x S ∧ φ.denote ρ x) ↔ _
@@ -51,7 +51,7 @@ theorem name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht :
     exact ⟨And.right, fun hx => ⟨hx S hsS htS hS, hx⟩⟩
   refine ⟨W, ⟨(hW s).mpr (fun _ hs _ _ => hs), (hW t).mpr (fun _ _ ht _ => ht), ?_, ?_⟩⟩
   · intro x hx v hv
-    obtain ⟨a, b, hab, _, hb⟩ := hS x ((hW x).mp hx S hsS htS hS) v hv
+    obtain_dep ⟨a, b, hab, _, hb⟩ := hS x ((hW x).mp hx S hsS htS hS) v hv
     exact ⟨a, b, hab, (hW a).mpr (fun U hsU htU hU =>
       (supp_entry_l M hU ((hW x).mp hx U hsU htU hU) ⟨v, hab, hv⟩).1), hb⟩
   · exact fun U hsU htU hU x hx => (hW x).mp hx U hsU htU hU
@@ -100,17 +100,17 @@ theorem mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M B W
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, binary_pred_sat_l, below_sat_l M hZF.1, entry_sat_l M hZF.1, he]
     rfl
-  obtain ⟨u, hu, _, hU⟩ := name_comp_l M hZF ψ δ B W (fun a ha => ⟨W, ha, hW⟩)
+  obtain_dep ⟨u, hu, _, hU⟩ := name_comp_l M hZF ψ δ B W (fun a ha => ⟨W, ha, hW⟩)
   have bound a d (had : Entry_d M a d u) : ∃ s b, M.mem s W ∧ Entry_d M a b s := by
-    obtain ⟨s, _, b, hs, _, _, _, hab, _⟩ := (hψ a d).mp ((hU a d).mp had).2.2
+    obtain_dep ⟨s, _, b, hs, _, _, _, hab, _⟩ := (hψ a d).mp ((hU a d).mp had).2.2
     exact ⟨s, b, hs, hab⟩
   refine ⟨u, hu, bound, fun p t hp ht hφ => ?_⟩
   have htN : Name_d M B t := ⟨W, ht, hW⟩
   apply (eq_force_unfold_l M hZF hu htN).mpr
   refine ⟨hp, ?_, ?_⟩
   · intro a d had q hq hqd
-    obtain ⟨_, hdB, hψ'⟩ := (hU a d).mp had
-    obtain ⟨s, r, b, hs, hrB, hsr, hdr, hab, hdb⟩ := (hψ a d).mp hψ'
+    obtain_dep ⟨_, hdB, hψ'⟩ := (hU a d).mp had
+    obtain_dep ⟨s, r, b, hs, hrB, hsr, hdr, hab, hdb⟩ := (hψ a d).mp hψ'
     have hbB := (supp_entry_l M hW hs hab).2
     have hqr := below_trans_l O hrB ⟨hq.1, hq.2.1, hqd⟩ hdr
     have hqb := O.trans q d b hq.1 hdB hbB hqd hdb
@@ -119,7 +119,7 @@ theorem mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M B W
     exact hl a b hab q (below_refl_l O hq.1 hq.2.1) hqb
   · intro a b hab q hq hqb
     have ha := (supp_entry_l M hW ht hab).1
-    refine ⟨q, a, q, below_refl_l O hq.1 hq.2.1, ?_, O.refl q hq.1,
+    refine_pack ⟨q, a, q, below_refl_l O hq.1 hq.2.1, ?_, O.refl q hq.1,
       eq_force_refl_l O hZF hq.1 ⟨W, ha, hW⟩⟩
     exact (hU a q).mpr ⟨ha, hq.1, (hψ a q).mpr ⟨t, p, b, ht, hp, hφ, hq, hab, hqb⟩⟩
 
@@ -148,21 +148,21 @@ set_predicate Name_pool_d / name_pool_m (B s t W) in M :=
 
 theorem name_pool_exists_l (hZF : M.Models ZF) {B s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : ∃ W, Name_pool_d M B s t W := by
-  obtain ⟨S, hS⟩ := name_hull_exists_l M hZF hs ht
+  obtain_dep ⟨S, hS⟩ := name_hull_exists_l M hZF hs ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨X, hX⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain ⟨W, hW⟩ := ZF.exists_powerSet hZF X
+  obtain_dep ⟨X, hX⟩ := ZF.exists_cartesianProduct hZF I S B
+  obtain_dep ⟨W, hW⟩ := ZF.exists_powerSet hZF X
   refine ⟨W, S, hS, fun a => (hW a).trans ?_⟩
   exact ⟨fun h v hv => by
-    obtain ⟨s, hs, b, hb, hp⟩ := (hX v).mp (h v hv)
+    obtain_dep ⟨s, hs, b, hb, hp⟩ := (hX v).mp (h v hv)
     exact ⟨s, b, hp, hs, hb⟩, fun h v hv => by
-    obtain ⟨s, b, hp, hs, hb⟩ := h v hv
+    obtain_dep ⟨s, b, hp, hs, hb⟩ := h v hv
     exact (hX v).mpr ⟨s, hs, b, hb, hp⟩⟩
 
 theorem name_pool_unique_l (hE : Extensional M) {B s t W V}
     (h : Name_pool_d M B s t W) (k : Name_pool_d M B s t V) : W = V := by
-  obtain ⟨S, hS, hW⟩ := h
-  obtain ⟨T, hT, hV⟩ := k
+  obtain_dep ⟨S, hS, hW⟩ := h
+  obtain_dep ⟨T, hT, hV⟩ := k
   have he := name_hull_unique_l M hE hS hT
   subst T
   exact hE.eq_of_same_members W V (fun a => (hW a).trans (hV a).symm)
@@ -170,30 +170,30 @@ theorem name_pool_unique_l (hE : Extensional M) {B s t W V}
 variable {M} {B s t W : M.Domain}
 
 theorem Name_pool_d.left (h : Name_pool_d M B s t W) : M.mem s W := by
-  obtain ⟨S, hS, hW⟩ := h
+  obtain_dep ⟨S, hS, hW⟩ := h
   exact (hW s).mpr (hS.closed s hS.left)
 
 theorem Name_pool_d.right (h : Name_pool_d M B s t W) : M.mem t W := by
-  obtain ⟨S, hS, hW⟩ := h
+  obtain_dep ⟨S, hS, hW⟩ := h
   exact (hW t).mpr (hS.closed t hS.right)
 
 theorem Name_pool_d.closed (h : Name_pool_d M B s t W) : Supp_d M B W := by
-  obtain ⟨S, hS, hW⟩ := h
+  obtain_dep ⟨S, hS, hW⟩ := h
   intro a ha v hv
-  obtain ⟨c, b, hc, hcS, hb⟩ := (hW a).mp ha v hv
+  obtain_dep ⟨c, b, hc, hcS, hb⟩ := (hW a).mp ha v hv
   exact ⟨c, b, hc, (hW c).mpr (hS.closed c hcS), hb⟩
 
 /-- 任意名称只要其直接子名称来自库中名称的直接子名称，就仍在同一库中。 -/
 theorem Name_pool_d.mem_of_entries (h : Name_pool_d M B s t W) {q}
     (hq : Name_d M B q)
     (hb : ∀ a d, Entry_d M a d q → ∃ r b, M.mem r W ∧ Entry_d M a b r) : M.mem q W := by
-  obtain ⟨S, hS, hW⟩ := h
+  obtain_dep ⟨S, hS, hW⟩ := h
   apply (hW q).mpr
-  obtain ⟨V, hqV, hV⟩ := hq
+  obtain_dep ⟨V, hqV, hV⟩ := hq
   intro v hv
-  obtain ⟨a, d, hvad, _, hd⟩ := hV q hqV v hv
-  obtain ⟨r, b, hr, w, hwa, hw⟩ := hb a d ⟨v, hvad, hv⟩
-  obtain ⟨a', b', hw', ha, _⟩ := (hW r).mp hr w hw
+  obtain_dep ⟨a, d, hvad, _, hd⟩ := hV q hqV v hv
+  obtain_dep ⟨r, b, hr, w, hwa, hw⟩ := hb a d ⟨v, hvad, hv⟩
+  obtain_dep ⟨a', b', hw', ha, _⟩ := (hW r).mp hr w hw
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hwa hw'
   exact ⟨a, d, hvad, ha, hd⟩
 
@@ -204,7 +204,7 @@ theorem name_pool_mix_l {R z} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       φ.denote ρ a p → φ.denote ρ b q → Below_d M B R z r p → Below_d M B R z r q →
       Eq_force_d M B R z r a b) :
     ∃ a, M.mem a W ∧ ∀ p b, M.mem p B → M.mem b W → φ.denote ρ b p → Eq_force_d M B R z p a b := by
-  obtain ⟨a, ha, hb, hm⟩ := mixing_l O hZF φ ρ h.closed hc
+  obtain_dep ⟨a, ha, hb, hm⟩ := mixing_l O hZF φ ρ h.closed hc
   exact ⟨a, h.mem_of_entries ha hb, hm⟩
 
 /-- 被迫属于目标集的任意名称，在同一条件上有库内等值代表；只需 ZF。 -/
@@ -217,7 +217,7 @@ theorem name_pool_represent_l {R z v} (O : Cond_order_d M B R z) (hZF : M.Models
   have hφ a p : φ.denote ρ a p ↔ Eq_force_d M B R z p a v :=
     readₛ eq_force_sat_l M hZF.1 ((ρ.push a).push p) _ _ _ _ _ _
   have hn a (ha : M.mem a W) : Name_d M B a := ⟨W, ha, h.closed⟩
-  obtain ⟨a, ha, hm⟩ := name_pool_mix_l O hZF h φ ρ (by
+  obtain_dep ⟨a, ha, hm⟩ := name_pool_mix_l O hZF h φ ρ (by
     intro p q a b r hp hq ha hb hpa hqb hrp hrq
     exact eq_force_trans_l O hZF (hn a ha) hv (hn b hb)
       (eq_force_lower_l O hZF (hn a ha) hv p r hp hrp ((hφ a p).mp hpa))
@@ -225,7 +225,7 @@ theorem name_pool_represent_l {R z v} (O : Cond_order_d M B R z) (hZF : M.Models
         (eq_force_lower_l O hZF (hn b hb) hv q r hq hrq ((hφ b q).mp hqb))))
   refine ⟨a, ha, fun p hp => eq_force_dense_l O hZF (hn a ha) hv hp.1 ?_⟩
   intro q hq
-  obtain ⟨r, b, c, hr, hbc, _, he⟩ := hp.2 q hq
+  obtain_dep ⟨r, b, c, hr, hbc, _, he⟩ := hp.2 q hq
   have hb := (supp_entry_l M h.closed h.left hbc).1
   have he' := eq_force_symm_l hZF hv (hn b hb) he
   exact ⟨r, hr, eq_force_trans_l O hZF (hn a ha) (hn b hb) hv
@@ -286,7 +286,7 @@ theorem name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       (yes : Forces_d M B R z φ.code.erase (η.push s) p)
       (no : Forces_d M B R z (.neg φ.code.erase) (η.push s) q) : False :=
     (forces_neg_l hZF.1 _ _ q).mp no r hrq ((reg s hs).1 p r hp hrp yes)
-  obtain ⟨a, ha, mix⟩ := name_pool_mix_l O hZF pool χ δ (by
+  obtain_dep ⟨a, ha, mix⟩ := name_pool_mix_l O hZF pool χ δ (by
     intro p q a b r hp hq _ _ hpa hqb hrp hrq
     rcases (hχ a p).mp hpa with ⟨ha, yes⟩ | ⟨ha, no⟩
     · rcases (hχ b q).mp hqb with ⟨hb, _⟩ | ⟨_, no⟩
@@ -304,7 +304,7 @@ theorem name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   by_cases yes : Forces_d M B R z φ.code.erase (η.push s) q
   · exact ⟨q, below_refl_l O hq.1 hq.2.1,
       (forces_name_congr_l O hZF φ η hρ (hn a ha) (hn s hs) hq.1 hq.2.1 (same q hq.1 yes)).mpr yes⟩
-  · obtain ⟨r, hr, no⟩ := regular_neg_witness_l (reg s hs) hq.1 hq.2.1 yes
+  · obtain_dep ⟨r, hr, no⟩ := regular_neg_witness_l (reg s hs) hq.1 hq.2.1 yes
     have eq := mix r t hr.1 ht ((hχ t r).mpr (Or.inr ⟨rfl, (forces_neg_l hZF.1 _ _ r).mpr no⟩))
     exact ⟨r, hr, (forces_name_congr_l O hZF φ η hρ (hn a ha) (hn t ht) hr.1 hr.2.1 eq).mpr
       ((change_env t r).mp (fallback r hr.1 hr.2.1))⟩

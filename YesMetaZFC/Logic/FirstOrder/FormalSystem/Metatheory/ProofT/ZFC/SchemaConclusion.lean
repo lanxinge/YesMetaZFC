@@ -22,16 +22,16 @@ inductive Instance where
   | collection {n : Nat} (schema : Project.BinarySchema n)
   | replacement {n : Nat} (schema : Project.BinarySchema n)
 
-def sourceSentence : Instance → Project.Sentence
+noncomputable def sourceSentence : Instance → Project.Sentence
   | .separation schema => _root_.YesMetaZFC.SetTheory.Axioms.Schema.separation schema
   | .collection schema => _root_.YesMetaZFC.SetTheory.Axioms.Schema.collection schema
   | .replacement schema => _root_.YesMetaZFC.SetTheory.Axioms.Schema.replacement schema
 
-def conclusion (candidate : Instance) : SetSentence :=
+noncomputable def conclusion (candidate : Instance) : SetSentence :=
   QuineEncoding.project_sentence (sourceSentence candidate)
 
 /-- 结论检查保留原始 AST 的精确相等标准。 -/
-def check (candidate : Instance) (target : SetSentence) : Bool :=
+noncomputable def check (candidate : Instance) (target : SetSentence) : Bool :=
   decide (formula_code (conclusion candidate) = formula_code target)
 
 @[simp] theorem check_eq_true_iff (candidate : Instance) (target : SetSentence) :
@@ -40,7 +40,7 @@ def check (candidate : Instance) (target : SetSentence) : Bool :=
   exact ⟨fun h => formula_code_injective h, congrArg formula_code⟩
 
 /-- 单一二元 Δ₀ 模板只检查两个已经得到的公式码是否相等。 -/
-def condition : FormulaTemplate.Binary where
+noncomputable def condition : FormulaTemplate.Binary where
   body := .equal (.fvar .here) (.fvar (.there .here))
 
 theorem condition_delta0 {bound free : SetContext} (expected target : SetTerm bound free) :

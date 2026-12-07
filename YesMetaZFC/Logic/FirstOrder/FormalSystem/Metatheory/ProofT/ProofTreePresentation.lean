@@ -20,7 +20,7 @@ private theorem root_quote {T : SetTheory} (C : CertificateCore T) (code : Nat) 
     (.cons (FirstOrder.Derives.eq_symm (quote_evaluate C formula)) .nil))
 
 /-- 对完整局部表示的单一装配入口；它不自行提供局部表示。 -/
-def ofLocalTest {Traw Thilbert : SetTheory} {axioms : AxiomPresentation Thilbert}
+noncomputable def ofLocalTest {Traw Thilbert : SetTheory} {axioms : AxiomPresentation Thilbert}
     {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder)
     (C : CertificateCore Traw) (S : FiniteSequenceGraphSupport Traw)
     (hPower : ∀ {φ}, power_set_operator_theory φ → Traw φ)

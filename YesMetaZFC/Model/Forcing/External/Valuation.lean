@@ -13,7 +13,7 @@ universe u v
 variable {B : Type v}
 
 /-- 名称求值的图呈现；非成员边及未被接受的标签均不产生成员。 -/
-def val_graph_l (U : B → Prop) (G : BV_graph.{u, v} B) : WF_graph.{u} where
+noncomputable def val_graph_l (U : B → Prop) (G : BV_graph.{u, v} B) : WF_graph.{u} where
   Domain := G.Domain
   nonempty := G.nonempty
   mem a b := G.mem a b ∧ U (G.val a b)
@@ -21,7 +21,7 @@ def val_graph_l (U : B → Prop) (G : BV_graph.{u, v} B) : WF_graph.{u} where
   wf := ⟨fun a => G.wf.induction a fun a ih =>
     Acc.intro a fun b h => ih b h.1⟩
 
-def val_l (U : B → Prop) (G : BV_graph.{u, v} B) : SG_set.{u} :=
+noncomputable def val_l (U : B → Prop) (G : BV_graph.{u, v} B) : SG_set.{u} :=
   SG_set.mk (val_graph_l U G)
 
 /-- 纸面递归式：τᴳ = {σᴳ | (σ,b) ∈ τ 且 b ∈ G}。 -/
@@ -33,7 +33,7 @@ theorem val_mem_l (U : B → Prop) (G : BV_graph.{u, v} B) (x : SG_set.{u}) :
     fun ⟨a, h, e⟩ => ⟨a.1, ⟨a.2, h⟩, e⟩⟩
 
 /-- 规范名称在原成员图的每条边上标记顶值。 -/
-def check_graph_l (𝔹 : BA_alg B) (G : WF_graph.{u}) : BV_graph.{u, v} B where
+noncomputable def check_graph_l (𝔹 : BA_alg B) (G : WF_graph.{u}) : BV_graph.{u, v} B where
   toWF_graph := G
   val _ _ := 𝔹.top
 

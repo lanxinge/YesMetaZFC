@@ -62,7 +62,7 @@ theorem numeral_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (bod
       intro input hInput hProperty
       apply (atNumber_satisfies _ _ _).mpr
       intro named hNamed hGraph
-      obtain ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hInput hNamed).mp hGraph
+      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hInput hNamed).mp hGraph
       exact hStep input previous hInput hp hPrevious ((atNumber_satisfies _ _ _).mp hProperty previous hp hPrevious))
   exact (atNumber_satisfies _ _ _).mp (hAll input hInput) named hNamed hGraph
 

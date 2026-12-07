@@ -73,7 +73,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.rank_image_l {ω c X R a A S π : M.Domain}
     (map : Smap_d I ω c a X A π) (hω : M.IsOmega ω)
@@ -84,8 +84,8 @@ theorem Smap_d.rank_image_l {ω c X R a A S π : M.Domain}
     (limit : (smdl_structure_l I (R := R) mx.2.1).IsLimitOrdinal δ) :
     ∃ η W, Rd_entry_d δ.val η π ∧ Rd_entry_d V.val W π ∧
       M.mem W A ∧ Vr_d A η W ∧ M.IsLimitOrdinal η := by
-  obtain ⟨η,hη,dη⟩ := map.1.1.2.2 δ.val δ.property
-  obtain ⟨W,hW,vW⟩ := map.1.1.2.2 V.val V.property
+  obtain_dep ⟨η,hη,dη⟩ := map.1.1.2.2 δ.val δ.property
+  obtain_dep ⟨W,hW,vW⟩ := map.1.1.2.2 V.val V.property
   have r := (rr_rank_mem_l I (ZF.modelsKP hZF) ma trans hη hW).mp
     ((rr_rank_truth_l I).mpr (((rr_rank_truth_l I).mp
       ((rr_rank_native_l I mx.2.1 hX δ V).mpr rank)).map_l I hZF hω mx ma.1 map
@@ -97,6 +97,6 @@ theorem Smap_d.rank_image_l {ω c X R a A S π : M.Domain}
     (by simp -implicitDefEqProofs) (fun _ : Fin 1 => dη)
   have limit' := (KP.limit0_sat_l (ZF.modelsKP hZF) _ .newest).mp
     ((rr_truth_mem_l I trans ma (KP.limit0_m .newest) (KP.limit0_delta_l ..) (fun _ : Fin 1 => η)).mp moved).2
-  exact ⟨η,W,dη,vW,hW,r,limit'⟩
+  exact_pack ⟨η,W,dη,vW,hW,r,limit'⟩
 
 end YesMetaZFC.SetTheory.Internal

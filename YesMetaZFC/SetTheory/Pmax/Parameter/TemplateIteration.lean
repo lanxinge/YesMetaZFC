@@ -10,6 +10,7 @@ open Definitional.Project Internal InnerModel Relative Descriptive LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 一个模板在地面、初始大模型及迭代模型中的实际树，所有像来自同两张图。 -/
 structure Kq_stage_template_d (J : kpair_convention_l.Interpretation M) (ω A B Y l j : M.Domain)
     {n : Nat} (φ : Rt_form_m n) where
@@ -34,8 +35,8 @@ structure Kq_stage_template_d (J : kpair_convention_l.Interpretation M) (ω A B 
   capture : ∀ x, M.mem x Y → Tp_projection_d J ω ω P₁ F₁ T₁ x → ∃ f, M.mem f Y ∧ Mh_branch_d ω P₁ T₁ x f
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 扩壳给出的精确投影及两侧分支回收接到同一实际迭代图。 -/
 theorem kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S₀ C H : M.Domain}
@@ -55,12 +56,12 @@ theorem kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S₀ C
     (trace : ∀ x, M.mem x X → (M.mem x C ↔ Tp_projection_d I ω ω L U T₀ x)) :
     Nonempty (Kq_stage_template_d I ω A B Y l j φ) := by
   have ww := map.omega_l I Z hw trX trY src dst wX
-  obtain ⟨P₁,_,pj⟩ := map.1.1.2.2 L lX
-  obtain ⟨T₁,_,tj⟩ := map.1.1.2.2 T₀ tX
-  obtain ⟨S₁,_,sj⟩ := map.1.1.2.2 S₀ sX
-  obtain ⟨C₁,_,cj⟩ := map.1.1.2.2 C cX
+  obtain_dep ⟨P₁,_,pj⟩ := map.1.1.2.2 L lX
+  obtain_dep ⟨T₁,_,tj⟩ := map.1.1.2.2 T₀ tX
+  obtain_dep ⟨S₁,_,sj⟩ := map.1.1.2.2 S₀ sX
+  obtain_dep ⟨C₁,_,cj⟩ := map.1.1.2.2 C cX
   obtain ⟨F₁,fp₁⟩ := ZF.fseq_space_exists_l I Z hw P₁
-  obtain ⟨H₁,hY,hj⟩ := map.1.1.2.2 H hX
+  obtain_dep ⟨H₁,hY,hj⟩ := map.1.1.2.2 H hX
   have kpY := map.native_models_l Z hw src.1 dst.1 kpX
   have pair' := (mh_product_collapse_l Z hw src dst trX trY map kpX kpY pj ww hj).mp pair
   let ψ : Formula 1 3 := mh_tree_m (.bound 0) (.bound 1) (.bound 2)
@@ -102,21 +103,21 @@ theorem kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l g 
         (M.mem x X → Tp_projection_d I ω ω P F T x → ∃ f, M.mem f X ∧ Mh_branch_d ω P T x f)) :
     ∀ n (φ : Rt_form_m n), Nonempty (Kq_stage_template_d I ω A B Y l j φ) := by
   intro n φ
-  obtain ⟨T,U,tV,uV,compl,repr⟩ := templates n φ
-  obtain ⟨T₀,tX,tt⟩ := fn.2.2 T tV
-  obtain ⟨U₀,uX,uu⟩ := fn.2.2 U uV
-  obtain ⟨tree,pos⟩ := collapse T T₀ tt
-  obtain ⟨tree',neg⟩ := collapse U U₀ uu
+  obtain_dep ⟨T,U,tV,uV,compl,repr⟩ := templates n φ
+  obtain_dep ⟨T₀,tX,tt⟩ := fn.2.2 T tV
+  obtain_dep ⟨U₀,uX,uu⟩ := fn.2.2 U uV
+  obtain_dep ⟨tree,pos⟩ := collapse T T₀ tt
+  obtain_dep ⟨tree',neg⟩ := collapse U U₀ uu
   have no x (t : Tp_projection_d I ω ω P F T x) : ¬ Tp_projection_d I ω ω P F U x :=
     (compl x (fn0_of_function_l kp (t.elim fun _ h => h.2.2.1))).mp t
-  obtain ⟨C,α,R₀,cX,aX,rX,rank⟩ := ranks T U T₀ U₀ tt uu no
+  obtain_dep ⟨C,α,R₀,cX,aX,rX,rank⟩ := ranks T U T₀ U₀ tt uu no
   have cover x (real : M.IsSetFunctionFromTo I x ω ω) :
       Tp_projection_d I ω ω P₀ F₀ T₀ x ∨ Tp_projection_d I ω ω P₀ F₀ U₀ x := by
     by_cases has : Tp_projection_d I ω ω P F U x
     · exact .inr ((neg x).mpr has)
     · exact .inl ((pos x).mpr ((compl x (fn0_of_function_l kp real)).mpr has))
-  obtain ⟨E,eD,positive⟩ := internal_projection P₀ T₀ F₀ (incl _ pX) (incl _ tX) fp₀ tree
-  obtain ⟨_,_,negative⟩ := internal_projection P₀ U₀ F₀ (incl _ pX) (incl _ uX) fp₀ tree'
+  obtain_dep ⟨E,eD,positive⟩ := internal_projection P₀ T₀ F₀ (incl _ pX) (incl _ tX) fp₀ tree
+  obtain_dep ⟨_,_,negative⟩ := internal_projection P₀ U₀ F₀ (incl _ pX) (incl _ uX) fp₀ tree'
   have localTrace x (hx : M.mem x X) : M.mem x E ↔ Tp_projection_d I ω ω P₀ F₀ T₀ x :=
     (positive x).1.trans ⟨And.right,fun hit =>
       ⟨(shared x (hit.elim fun _ h => fn0_of_function_l kp h.2.2.1)).mp hx,hit⟩⟩
@@ -147,10 +148,10 @@ theorem kq_stage_witness_l {n : Nat} {ω θ K d S X c R Y e U l j A B C C' L J :
   have ⟨lj,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
   have natl := inverse.natural_l Z hw trX trK src top wX
   have natj := iterate.natural_l Z hw trX trY src dst wX
-  obtain ⟨o,zero,ow⟩ := hw.1.1
-  obtain ⟨a,na⟩ := num_exists_l kp n
+  obtain_dep ⟨o,zero,ow⟩ := hw.1.1
+  obtain_dep ⟨a,na⟩ := num_exists_l kp n
   have aw := num_mem_l Z.1 hw na
-  obtain ⟨b,ab,bw⟩ := hw.1.2 a aw
+  obtain_dep ⟨b,ab,bw⟩ := hw.1.2 a aw
   let v₀ : Fin 11 → M.Domain := fun i => [ω,C,L,J,o,a,b,parent.P₀,child.P₀,parent.T₀,child.T₀].get i
   let vK : Fin 11 → M.Domain := fun i => [ω,B,L,J,o,a,b,parent.P,child.P,parent.T,child.T].get i
   let vY' : Fin 11 → M.Domain := fun i => [ω,C',L,J,o,a,b,parent.P₁,child.P₁,parent.T₁,child.T₁].get i
@@ -196,7 +197,7 @@ theorem kq_stage_witness_prepared_l
     ⟨target.1,fun s h => target.2 s (.inl h)⟩
   have ww := iterate.omega_l I Z hw trX trY src dst wX
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
-  obtain ⟨P,pY,alphabet⟩ := child.alphabet
+  obtain_dep ⟨P,pY,alphabet⟩ := child.alphabet
   exact kq_witness_native_l Z dst trY wf hw theoryY (target.2 _ (.inr rfl))
     (iterate.1.1.output_mem_of_pairMember ww) (iterate.1.1.output_mem_of_pairMember cc)
     (iterate.1.1.output_mem_of_pairMember ll) (iterate.1.1.output_mem_of_pairMember jj)

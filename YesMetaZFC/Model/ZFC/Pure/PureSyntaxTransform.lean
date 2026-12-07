@@ -16,18 +16,18 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureSyntaxStage.expansion hℳ
 
 theorem omega_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .omega .nil = omega hℳ := PureSyntaxOperator.omega_eq hℳ
 
-def selected : RelationSymbol → Bool
+noncomputable def selected : RelationSymbol → Bool
   | .syntaxTransform => true
   | _ => false
 
-def replace : PredicateExpansion.Replacements S s := fun state symbol args =>
+noncomputable def replace : PredicateExpansion.Replacements S s := fun state symbol args =>
   match symbol,args with
   | .syntaxTransform,(.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) => membership_formula (PureNaturalTuple.term [a0,a1,a2,a3,a4,a5,a6]) state
   | symbol,args => .rel symbol args
@@ -53,7 +53,7 @@ theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortCont
       rfl
   all_goals exact atom _ _
 
-def condition : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
+noncomputable def condition : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
 noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))))) condition
 
@@ -79,12 +79,12 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
   · intro symbol hSelected args
     cases symbol <;> first | rfl | contradiction
 
-def step : Formula S [] [s,s] :=
+noncomputable def step : Formula S [] [s,s] :=
   .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| 
   let original := applyTemplate condition (.cons (.bvar (.there (.there (.there (.there (.there (.there .here))))))) (.cons (.bvar (.there (.there (.there (.there (.there .here)))))) (.cons (.bvar (.there (.there (.there (.there .here))))) (.cons (.bvar (.there (.there (.there .here)))) (.cons (.bvar (.there (.there .here))) (.cons (.bvar (.there .here)) (.cons (.bvar .here) .nil)))))))
   (Formula.conj (.equal (.fvar .here) (PureNaturalTuple.term [(.bvar (.there (.there (.there (.there (.there (.there .here))))))),(.bvar (.there (.there (.there (.there (.there .here)))))),(.bvar (.there (.there (.there (.there .here))))),(.bvar (.there (.there (.there .here)))),(.bvar (.there (.there .here))),(.bvar (.there .here)),(.bvar .here)]))
     (PredicateExpansion.expand replace (.fvar (.there .here)) original))
-def body : Formula ℒ [] [setSort,setSort] := openFormula PureSyntaxStage.interpretation step
+noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureSyntaxStage.interpretation step
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (state output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body .nil state output ↔
@@ -110,7 +110,7 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body .nil first output → PureLeastFixedPoint.Holds body .nil second output := by
   intro h
-  obtain ⟨a0,a1,a2,a3,a4,a5,a6,hEq,h⟩ := (body_correct hℳ first output).mp h
+  obtain_dep ⟨a0,a1,a2,a3,a4,a5,a6,hEq,h⟩ := (body_correct hℳ first output).mp h
   exact (body_correct hℳ second output).mpr ⟨a0,a1,a2,a3,a4,a5,a6,hEq,condition_mono hℳ hSubset a0 a1 a2 a3 a4 a5 a6 h⟩
 
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ)
@@ -131,7 +131,7 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a
 
 theorem body_bounded (hℳ : Theory.Models ℳ theory) (state output : Carrier ℳ)
     (h : PureLeastFixedPoint.Holds body .nil state output) : membership ℳ output (PureNaturalTuple.ambient hℳ 7) := by
-  obtain ⟨a0,a1,a2,a3,a4,a5,a6,rfl,hCondition⟩ := (body_correct hℳ state output).mp h
+  obtain_dep ⟨a0,a1,a2,a3,a4,a5,a6,rfl,hCondition⟩ := (body_correct hℳ state output).mp h
   exact PureNaturalTuple.bounded hℳ [a0,a1,a2,a3,a4,a5,a6] (condition_bounded hℳ state a0 a1 a2 a3 a4 a5 a6 hCondition)
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=
@@ -154,12 +154,12 @@ theorem equation (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6 : Carri
     rcases hList with ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,_⟩
     exact h
   · intro h
-    exact ⟨a0,a1,a2,a3,a4,a5,a6,rfl,h⟩
+    exact_pack ⟨a0,a1,a2,a3,a4,a5,a6,rfl,h⟩
 
-def querySource : Formula S [] [s,s,s,s,s,s,s,s] := membership_formula
+noncomputable def querySource : Formula S [] [s,s,s,s,s,s,s,s] := membership_formula
   (PureNaturalTuple.term [(.fvar (.there .here)),(.fvar (.there (.there .here))),(.fvar (.there (.there (.there .here)))),(.fvar (.there (.there (.there (.there .here))))),(.fvar (.there (.there (.there (.there (.there .here)))))),(.fvar (.there (.there (.there (.there (.there (.there .here))))))),(.fvar (.there (.there (.there (.there (.there (.there (.there .here))))))))]) (.fvar .here)
-def query : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort,setSort] := openFormula PureSyntaxStage.interpretation querySource
-def graph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort] :=
+noncomputable def query : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort,setSort] := openFormula PureSyntaxStage.interpretation querySource
+noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
     (applyTemplate query (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))))))

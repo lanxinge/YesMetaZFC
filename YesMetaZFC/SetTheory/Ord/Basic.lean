@@ -296,7 +296,7 @@ end Definitional.Project.Formula
 namespace Ordinal
 /-- 每个序数都是传递集。 -/
 
-def transitiveSentence : Definitional.Project.Sentence :=
+noncomputable def transitiveSentence : Definitional.Project.Sentence :=
   sentence! ⟪∀ α, Ord(α) → Trans(α)⟫
 theorem transitive :
     SemanticallyEntails.{0} Theory.empty transitiveSentence := by
@@ -312,7 +312,7 @@ theorem transitive :
   exact hα.transitive
 /-- 没有成员的对象是序数。 -/
 
-def emptyOrdSentence : Definitional.Project.Sentence :=
+noncomputable def emptyOrdSentence : Definitional.Project.Sentence :=
   sentence! ⟪∀ empty, (∀ element, element ∉ empty) → Ord(empty)⟫
 theorem emptyOrd :
     SemanticallyEntails.{0} Theory.empty emptyOrdSentence := by
@@ -331,7 +331,7 @@ theorem emptyOrd :
   exact Structure.IsOrdinal.of_no_members hEmpty
 /-- 序数的任意成员仍然是序数。 -/
 
-def memOrdSentence : Definitional.Project.Sentence :=
+noncomputable def memOrdSentence : Definitional.Project.Sentence :=
   sentence! ⟪∀ α β, (Ord(α) ∧ β <ₒ α) → Ord(β)⟫
 theorem memOrd :
     SemanticallyEntails.{0} Theory.empty memOrdSentence := by
@@ -349,7 +349,7 @@ theorem memOrd :
   exact hαβ.1.mem hαβ.2
 /-- 对序数而言，真包含等价于严格隶属的正向部分。 -/
 
-def subsetMemSentence : Definitional.Project.Sentence :=
+noncomputable def subsetMemSentence : Definitional.Project.Sentence :=
   sentence! ⟪∀ α β, (Ord(α) ∧ Ord(β) ∧ α ⊊ β) → α <ₒ β⟫
 theorem subsetMem :
     SemanticallyEntails.{0} SetTheory.KP subsetMemSentence := by
@@ -370,7 +370,7 @@ theorem subsetMem :
     h.1 h.2.1 h.2.2 (KP.difference_exists_d hKP α β)
 /-- 任意两个序数满足相等或严格隶属的三歧律。 -/
 
-def trichotomySentence : Definitional.Project.Sentence :=
+noncomputable def trichotomySentence : Definitional.Project.Sentence :=
   sentence! ⟪∀ α β, (Ord(α) ∧ Ord(β)) → (α = β ∨ α <ₒ β ∨ β <ₒ α)⟫
 theorem trichotomy :
     SemanticallyEntails.{0} SetTheory.KP trichotomySentence := by

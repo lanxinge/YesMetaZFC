@@ -23,14 +23,14 @@ open QuineEncoding
 set_option autoImplicit false
 
 /-- Project ZFC 公理在内在 FormalSystem 闭句中的直接像。 -/
-def intrinsic_zfc_axiom_theory : SetTheory :=
+noncomputable def intrinsic_zfc_axiom_theory : SetTheory :=
   fun formula =>
     ∃ sentence,
       _root_.YesMetaZFC.SetTheory.ZFC sentence ∧
         formula = project_sentence sentence
 
 /-- ZFC 公理像与公共内在证明支撑组成的唯一 raw 目标理论。 -/
-def intrinsic_zfc_theory : SetTheory :=
+noncomputable def intrinsic_zfc_theory : SetTheory :=
   Theory.union intrinsic_zfc_axiom_theory intrinsic_proof_theory
 
 derive_theory_subset intrinsic_zfc_axiom_theory ⊆ intrinsic_zfc_theory

@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 整个源函数池由根箭头搬运。目标中的任意新函数也由内部全称式覆盖。 -/
 theorem cl_ordinal_pool_image_l {ω c X R d Y S j κ θ F G : M.Domain}
@@ -42,8 +42,8 @@ theorem co_successor_height_l {ω Ω z q c X R κ J P j H d Y S l ζ : M.Domain}
     (dst : Smem_d I d Y S) (trY : M.TransitiveSet Y)
     (succ : Il_succ_d I ω c X R κ J H d Y S l) (kζ : Rd_entry_d κ ζ l) :
     M.mem ζ X := by
-  obtain ⟨F,fD,pool⟩ := co_ordinal_function_space_l Z Q hw
-  obtain ⟨G,gX,fg⟩ := map.1.1.2.2 F fD
+  obtain_dep ⟨F,fD,pool⟩ := co_ordinal_function_space_l Z Q hw
+  obtain_dep ⟨G,gX,fg⟩ := map.1.1.2.2 F fD
   have gp := cl_ordinal_pool_image_l Z hw Q.src src.model Q.transitive src.transitive map kκ fg pool
   have sep : Sep_schema_d (smdl_structure_l I (R := R) src.model.1.2.1) :=
     Co_zf_core_d.separates_l (map.native_models_l Z hw Q.src.1 src.model.1 Q.circle.core)
@@ -62,13 +62,13 @@ theorem co_history_successor_height_l {ω Ω z q P α T N G H i k b X R d Y S f 
     (kη : Rd_entry_d Q.k.val η f) (kν : Rd_entry_d Q.k.val ν h) :
     M.mem ν X := by
   have map := hist.diagram.elementary z i f Q.c Q.D Q.R b X R zf hist.first ib Q.src.1 src.1
-  obtain ⟨η',J,W,kη',jJ,_,row⟩ := root.image_l Z hw trX src map
+  obtain_dep ⟨η',J,W,kη',jJ,_,row⟩ := root.image_l Z hw trX src map
   have eq := map.1.1.1.2 Q.k.val η' η kη' kη
   subst η'
   have kα := (hist.diagram.order.bound i k (hist.diagram.map_bound_l Z ig)).2
-  obtain ⟨U,_,step⟩ := hist.steps.2 k i kα sk
+  obtain_dep ⟨U,_,step⟩ := hist.steps.2 k i kα sk
   have one := step f η J b X R d Y S g zf kη jJ ib src.1 kd dst.1 ig
-  obtain ⟨v,_,ηv⟩ := (one.arrow_l Z).2.1.1.2.2 η row.kappa_mem
+  obtain_dep ⟨v,_,ηv⟩ := (one.arrow_l Z).2.1.1.2.2 η row.kappa_mem
   have eq := (hist.diagram.elementary z k h Q.c Q.D Q.R d Y S zh hist.first kd Q.src.1 dst.1).1.1.1.2
     Q.k.val v ν (hist.diagram.comp z i k f g h zf ig zh Q.k.val η v kη ηv) kν
   exact eq ▸ co_successor_height_l Z wf hw Q row map kη dst trY one ηv

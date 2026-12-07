@@ -43,10 +43,10 @@ theorem fseq_lift_l (hZF : M.Models ZF) {ω X Y F n s} (hω : M.IsOmega ω)
   · intro m hm ih n hn s hs
     obtain ⟨r, hr⟩ := exists_restriction hZF I s m
     have hrY := hr.isSetFunctionFromTo hs (fun i hi => (hn i).mpr (Or.inl hi))
-    obtain ⟨t, ht, hc⟩ := ih r hrY
-    obtain ⟨y, hy, hsy⟩ := hs.2.2 m hn.predecessor_mem
-    obtain ⟨x, hx, hxy⟩ := hF y hy
-    obtain ⟨v, hv, hvt⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
+    obtain_dep ⟨t, ht, hc⟩ := ih r hrY
+    obtain_dep ⟨y, hy, hsy⟩ := hs.2.2 m hn.predecessor_mem
+    obtain_dep ⟨x, hx, hxy⟩ := hF y hy
+    obtain_dep ⟨v, hv, hvt⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
       (modelsKP hZF) I ⟨(hω.isOrdinal (ZF.modelsKP hZF)).mem hm, ht.1, ht.2.1⟩
       (KP.successor_isOrdinal (modelsKP hZF) ((hω.isOrdinal (ZF.modelsKP hZF)).mem hm) hn) hn
     refine ⟨v, ⟨hv.2.1, hv.2.2, fun i hi => ?_⟩, fun i a b ha hb => ?_⟩

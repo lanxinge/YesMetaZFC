@@ -6,11 +6,11 @@ namespace YesMetaZFC.Model.SetTheory.OmegaArithmetic
 open Logic FirstOrder FirstOrder.FormalSystem.ProofT.ZFC
 set_option autoImplicit false
 universe u
-local notation "σ₀" => Logic.Arithmetic.signature_m
+local_alias "σ₀" => Logic.Arithmetic.signature_m
 variable {A : Structure.{0,0,0,u} σ₀}
 
 /-- 这里的算术后果是纯 ZFC 对真正相对化公式的推导。 -/
-def consequences_m : Theory σ₀ := fun φ => Derives PureModel.theory [] (pure_form_m φ)
+noncomputable def consequences_m : Theory σ₀ := fun φ => Derives PureModel.theory [] (pure_form_m φ)
 
 theorem pure_models_consequences_m {M : Structure.{0,0,0,u} ℒ}
     (h : Theory.Models M PureModel.theory) :
@@ -29,7 +29,7 @@ theorem exists_true_m (hA : Theory.Models A consequences_m) {φ : Sentence σ₀
     exact (pure_sentence_sat_m h (.neg φ)).mpr (fun p => hn ⟨M, h, p⟩)
   exact (hA _ d) hφ
 
-private def truth_image_m (A : Structure.{0,0,0,u} σ₀) : Theory ℒ :=
+private noncomputable def truth_image_m (A : Structure.{0,0,0,u} σ₀) : Theory ℒ :=
   fun ψ => ∃ φ : Sentence σ₀, φ.TrueIn A ∧ ψ = pure_form_m φ
 
 private theorem finite_image_m (Γ : List (Sentence ℒ))
@@ -39,7 +39,7 @@ private theorem finite_image_m (Γ : List (Sentence ℒ))
   induction Γ with
   | nil => exact ⟨.nil, (fun _ h => nomatch h), (fun _ h => nomatch h)⟩
   | cons ψ Γ ih =>
-    obtain ⟨Δ, hΔ, hs⟩ := ih (fun ρ hr => hΓ ρ (List.mem_cons_of_mem ψ hr))
+    obtain_dep ⟨Δ, hΔ, hs⟩ := ih (fun ρ hr => hΓ ρ (List.mem_cons_of_mem ψ hr))
     rcases hΓ ψ List.mem_cons_self with h | ⟨φ, ht, e⟩
     · exact ⟨Δ, hΔ, fun ρ hr => (List.mem_cons.mp hr).elim
         (fun e => .inl (e.symm ▸ h)) (hs ρ)⟩
@@ -57,10 +57,10 @@ theorem exists_elem_equiv_m (hA : Theory.Models A consequences_m) :
   have hc : Derives.Consistent T (free := []) [] := by
     intro d
     obtain ⟨p⟩ := Derives.finiteTheorySupport d
-    obtain ⟨Δ, hΔ, hs⟩ := finite_image_m p.sentences p.subset
+    obtain_dep ⟨Δ, hΔ, hs⟩ := finite_image_m p.sentences p.subset
     let φ := Formula.conjunctionList Δ
     have hφ : φ.TrueIn A := (Formula.satisfies_conjunctionList_iff Env.empty Δ).mpr hΔ
-    obtain ⟨M, hM, hφ⟩ := exists_true_m hA hφ
+    obtain_dep ⟨M, hM, hφ⟩ := exists_true_m hA hφ
     have hΔ' := (Formula.satisfies_conjunctionList_iff Env.empty Δ).mp hφ
     exact p.derivation.semantically_entails M (fun ψ hp => (hs ψ hp).elim (hM ψ)
       (fun ⟨χ, hm, e⟩ => e.symm ▸ (pure_sentence_sat_m hM χ).mpr (hΔ' χ hm)))

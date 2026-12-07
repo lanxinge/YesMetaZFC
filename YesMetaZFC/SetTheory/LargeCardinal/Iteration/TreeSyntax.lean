@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate It_tree_core_native_d / it_tree_core_m (ω c α T Q G E) in M using I, hZF, hZF.1 satisfies it_tree_core_read_l :=
   ⟪esp_omega(ω) ∧ it_diagram_sat_l(ω, α, T, Q, G) ∧

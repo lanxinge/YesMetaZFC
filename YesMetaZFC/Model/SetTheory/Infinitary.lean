@@ -9,18 +9,18 @@ namespace YesMetaZFC
 namespace SetTheory
 namespace Infinitary
 universe i u
-abbrev Kappa := Logic.Infinitary.Kappa
+noncomputable abbrev Kappa := Logic.Infinitary.Kappa
 /-- 无穷语言项；依然没有函数符号。 -/
 inductive Term (Γ : Type i) where
   | bound : Γ → Term Γ
   | free : FreeVarId → Term Γ
 namespace Term
-def rename {Γ Δ : Type i} (indexMap : Γ → Δ) : Term Γ → Term Δ
+noncomputable def rename {Γ Δ : Type i} (indexMap : Γ → Δ) : Term Γ → Term Δ
   | .bound entry => .bound (indexMap entry)
   | .free id => .free id
-def weaken {Γ : Type i} (term : Term Γ) : Term (Sum Γ Unit) :=
+noncomputable def weaken {Γ : Type i} (term : Term Γ) : Term (Sum Γ Unit) :=
   term.rename Sum.inl
-def newest {Γ : Type i} : Term (Sum Γ Unit) :=
+noncomputable def newest {Γ : Type i} : Term (Sum Γ Unit) :=
   .bound (.inr ())
 end Term
 /--
@@ -49,15 +49,15 @@ inductive Formula (κ : Kappa.{i}) : Type i → Type (i + 1) where
   | existsBlock {Γ I : Type i} :
       κ.Small I → Formula κ (Sum Γ I) → Formula κ Γ
 namespace Formula
-private def sumMap {Γ Δ I : Type i} (indexMap : Γ → Δ) :
+private noncomputable def sumMap {Γ Δ I : Type i} (indexMap : Γ → Δ) :
     Sum Γ I → Sum Δ I
   | .inl entry => .inl (indexMap entry)
   | .inr index => .inr index
-private def sumMapUnit {Γ Δ : Type i} (indexMap : Γ → Δ) :
+private noncomputable def sumMapUnit {Γ Δ : Type i} (indexMap : Γ → Δ) :
     Sum Γ Unit → Sum Δ Unit
   | .inl entry => .inl (indexMap entry)
   | .inr marker => .inr marker
-def rename {κ : Kappa.{i}} {Γ Δ : Type i} (indexMap : Γ → Δ) : Formula κ Γ → Formula κ Δ
+noncomputable def rename {κ : Kappa.{i}} {Γ Δ : Type i} (indexMap : Γ → Δ) : Formula κ Γ → Formula κ Δ
   | .falsum => .falsum
   | .truth => .truth
   | .mem left right => .mem (left.rename indexMap) (right.rename indexMap)
@@ -74,14 +74,14 @@ def rename {κ : Kappa.{i}} {Γ Δ : Type i} (indexMap : Γ → Δ) : Formula κ
   | .iDisj hSmall family => .iDisj hSmall fun index => rename indexMap (family index)
   | .forallBlock hSmall body => .forallBlock hSmall (rename (sumMap indexMap) body)
   | .existsBlock hSmall body => .existsBlock hSmall (rename (sumMap indexMap) body)
-private def pairArguments {Γ : Type i} (left right : Term Γ) :
+private noncomputable def pairArguments {Γ : Type i} (left right : Term Γ) :
     Fin 2 → Term Γ :=
   Fin.cases left <| Fin.cases right Fin.elim0
 /-- 无穷层中的原生外延等同原子。 -/
-def extensionalEq {κ : Kappa.{i}} {Γ : Type i} (left right : Term Γ) : Formula κ Γ :=
+noncomputable def extensionalEq {κ : Kappa.{i}} {Γ : Type i} (left right : Term Γ) : Formula κ Γ :=
   .atom .extensionalEq (pairArguments left right)
 /-- 无穷层中的原生子集原子。 -/
-def subset {κ : Kappa.{i}} {Γ : Type i} (left right : Term Γ) : Formula κ Γ :=
+noncomputable def subset {κ : Kappa.{i}} {Γ : Type i} (left right : Term Γ) : Formula κ Γ :=
   .atom .subset (pairArguments left right)
 end Formula
 /-- 无穷语言环境。 -/
@@ -89,25 +89,25 @@ structure Env (ℳ : SetTheory.Structure.{u}) (Γ : Type i) where
   bound : Γ → ℳ.Domain
   free : FreeVarId → ℳ.Domain
 namespace Env
-def push {ℳ : SetTheory.Structure.{u}} {Γ I : Type i} (env : Env ℳ Γ) (values : I → ℳ.Domain) : Env ℳ (Sum Γ I) where
+noncomputable def push {ℳ : SetTheory.Structure.{u}} {Γ I : Type i} (env : Env ℳ Γ) (values : I → ℳ.Domain) : Env ℳ (Sum Γ I) where
   bound
     | .inl entry => env.bound entry
     | .inr index => values index
   free := env.free
-def pushOne {ℳ : SetTheory.Structure.{u}} {Γ : Type i} (env : Env ℳ Γ) (value : ℳ.Domain) : Env ℳ (Sum Γ Unit) where
+noncomputable def pushOne {ℳ : SetTheory.Structure.{u}} {Γ : Type i} (env : Env ℳ Γ) (value : ℳ.Domain) : Env ℳ (Sum Γ Unit) where
   bound
     | .inl entry => env.bound entry
     | .inr _ => value
   free := env.free
 end Env
 namespace Term
-def eval {ℳ : SetTheory.Structure.{u}} {Γ : Type i} (env : Env ℳ Γ) : Term Γ → ℳ.Domain
+noncomputable def eval {ℳ : SetTheory.Structure.{u}} {Γ : Type i} (env : Env ℳ Γ) : Term Γ → ℳ.Domain
   | .bound entry => env.bound entry
   | .free id => env.free id
 end Term
 namespace Formula
 /-- 纯集合论 `L_{κ,κ}` 的 Tarski 语义。 -/
-def satisfies {κ : Kappa.{i}} {ℳ : SetTheory.Structure.{u}}
+noncomputable def satisfies {κ : Kappa.{i}} {ℳ : SetTheory.Structure.{u}}
     {Γ : Type i} (env : Env ℳ Γ) : Formula κ Γ → Prop
   | .falsum => False
   | .truth => True
@@ -131,14 +131,14 @@ def satisfies {κ : Kappa.{i}} {ℳ : SetTheory.Structure.{u}}
       ∃ values, satisfies (env.push values) body
 end Formula
 namespace FinitaryEmbedding
-private def finSuccToSum {depth : Nat} :
+private noncomputable def finSuccToSum {depth : Nat} :
     ULift.{i, 0} (Fin (depth + 1)) → Sum (ULift.{i, 0} (Fin depth)) Unit
   | ⟨entry⟩ => Fin.cases (.inr ()) (fun previous => .inl ⟨previous⟩) entry
-def term {depth : Nat} :
+noncomputable def term {depth : Nat} :
     Definitional.Project.Term depth → Term (ULift.{i, 0} (Fin depth))
   | .bound entry => .bound ⟨entry⟩
   | .free id => .free id
-def formula {κ : Kappa.{i}} {depth : Nat} :
+noncomputable def formula {κ : Kappa.{i}} {depth : Nat} :
     Definitional.Project.Formula 1 depth →
       Formula κ (ULift.{i, 0} (Fin depth))
   | .falsum => .falsum

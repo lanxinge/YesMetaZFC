@@ -24,7 +24,7 @@ include he
 
 theorem rd_quad_image_l {q a k t g : M.Domain} (code : Rd_quad_d q a k t g) :
     Rd_quad_d (e q) (e a) (e k) (e t) (e g) := by
-  obtain ⟨v, vg, w, kw, aw⟩ := code
+  obtain_dep ⟨v, vg, w, kw, aw⟩ := code
   exact ⟨e v, image_kpair_l e he vg, e w, image_kpair_l e he kw, image_kpair_l e he aw⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -38,8 +38,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x χ : M.Domain}
     (hd : Woodin_d I δ) (hω : M.IsOmega ω) (hel : M.mem e l) (hn : M.SuccessorOf n l)
@@ -54,27 +54,27 @@ theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x 
       Tt_realized_d I ω d A H m r' δ V P u ∧ Tg_elastic_d I n m E q u ∧
       Rd_entry_d e S r' ∧ Rd_entry_d l x r' ∧ Rd_entry_d n β r' ∧ Sg_set_d I e n r' g' ∧
       Tx_exceeds_d hZF ω δ τ n U D w κ m V P u := by
-  obtain ⟨Z, hZ, hS⟩ := bound.2.2
-  obtain ⟨ω', Z', μ, A, d, H, hw, hZ', hμ, hA, lower, all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
+  obtain_dep ⟨Z, hZ, hS⟩ := bound.2.2
+  obtain_dep ⟨ω', Z', μ, A, d, H, hw, hZ', hμ, hA, lower, all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
   have eqω := hZF.1.eq_of_same_members ω' ω (fun i => ⟨hw.2 ω hω.1 i, hω.2 ω' hw.1 i⟩)
   subst ω'
   have eqZ := ZF.v_unique_l I hZF hZ' hZ
   subst Z'
   have labels := node.labels_rank_l hZF hZ hS
-  obtain ⟨a, cut⟩ := ZF.exists_restriction hZF I r l
+  obtain_dep ⟨a, cut⟩ := ZF.exists_restriction hZF I r l
   have fa := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) type.tuple)
     (fun i hi => (hn i).mpr (Or.inl hi))
   have small : M.IsSetFunctionFromTo I a l Z := ⟨fa.1, fa.2.1, fun i hi => by
-    obtain ⟨y, _, iy⟩ := fa.2.2 i hi
+    obtain_dep ⟨y, _, iy⟩ := fa.2.2 i hi
     have ry := ((cut.2 i y).mp iy).2
     refine ⟨y, ?_, iy⟩
     by_cases eq : i = e
     · exact ((fn0_function_l (ZF.modelsKP hZF) type.tuple).1.2 e y S (eq ▸ ry) rS).symm ▸ hS
     · exact labels y ((extend y).mpr (Or.inl ((set y).mpr ⟨i, hi, eq, ry⟩)))⟩
   have on := hω.members_areOrdinals (ZF.modelsKP hZF) n type.finite
-  obtain ⟨b, fb, kept, bx⟩ := tt_column_append_l hZF (on.mem hn.predecessor_mem) hn small
+  obtain_dep ⟨b, fb, kept, bx⟩ := tt_column_append_l hZF (on.mem hn.predecessor_mem) hn small
     (labels x ((extend x).mpr (Or.inr rfl)))
-  obtain ⟨m, κ, B, V, E, P, r', u, v, p, q, hm, above, hk, language, full, _, _, elastic, keep, rb, _, _⟩ :=
+  obtain_dep ⟨m, κ, B, V, E, P, r', u, v, p, q, hm, above, hk, language, full, _, _, elastic, keep, rb, _, _⟩ :=
     all n b type.finite (fn0_of_function_l (ZF.modelsKP hZF) fb) χ hχ
   have agree i y (hi : M.mem i l) : Rd_entry_d i y r ↔ Rd_entry_d i y r' :=
     (show Rd_entry_d i y r ↔ Rd_entry_d i y a from
@@ -86,7 +86,7 @@ theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x 
     constructor
     · intro hy
       rcases (extend y).mp hy with hy | eq
-      · obtain ⟨i, hi, ne, iy⟩ := (set y).mp hy
+      · obtain_dep ⟨i, hi, ne, iy⟩ := (set y).mp hy
         exact ⟨i, on.transitive l hn.predecessor_mem i hi, ne, (agree i y hi).mp iy⟩
       · exact ⟨l, hn.predecessor_mem, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) l (eq.symm ▸ hel), eq.symm ▸ rx⟩
     · rintro ⟨i, hi, ne, iy⟩
@@ -95,11 +95,11 @@ theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x 
       · exact Or.inl ((set y).mpr ⟨i, hi, ne, (agree i y hi).mpr iy⟩)
       · exact Or.inr ((fn0_function_l (ZF.modelsKP hZF) full.tuple).1.2 l y x
           (hZF.1.eq_of_same_members i l eq ▸ iy) rx)
-  obtain ⟨μ', γ, succ, mid, top⟩ := height
+  obtain_dep ⟨μ', γ, succ, mid, top⟩ := height
   have eqμ := succ.eq hZF.1 hμ
   subst μ'
   have hγ : M.mem γ η := top.predecessor_mem
-  exact ⟨μ, A, d, H, κ, B, V, E, P, m, r', u, q, hμ, hA, lower, above, hk, language, hm, full, elastic,
+  exact_pack ⟨μ, A, d, H, κ, B, V, E, P, m, r', u, q, hμ, hA, lower, above, hk, language, hm, full, elastic,
     (agree e S hel).mp rS, rx, rb, nextSet,
     ordinal_down_l (ZF.modelsKP hZF) hτ language.limit.1 hτχ above,
     fun i hi => (hm i).mpr (Or.inl hi), η, Y, c, R, r, hY, model, type, μ, γ, mid, hγ,
@@ -118,8 +118,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
     {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x χ Z : M.Domain}
@@ -144,11 +144,11 @@ theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   have hkω := setup.omega.transitive (ZF.modelsKP hZF) N hnω k hN.predecessor_mem
   have hel := (setup.omega.members_areOrdinals (ZF.modelsKP hZF) k hkω).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨j, hk.predecessor_mem⟩ setup.empty
-  obtain ⟨μ, A, d, H, κ, C, V, E, P, m, r', u, q, hμ, hA, lower, above, hκ, language, hm,
+  obtain_dep ⟨μ, A, d, H, κ, C, V, E, P, m, r', u, q, hμ, hA, lower, above, hκ, language, hm,
     full, elastic, root, _, last', nextSet, exceeds⟩ := woodin_game_continue_l hZFC hd setup.omega hel hN
       oldLanguage.limit.1 hτχ hχ hY model type rS last set bound height node extend
   -- 查询表使用自己的实际编译结果；只通过完整类型的语义转移弹性。
-  obtain ⟨C', V', E', q', data, target⟩ := setup.elastic.elim fun _ table =>
+  obtain_dep ⟨C', V', E', q', data, target⟩ := setup.elastic.elim fun _ table =>
     table.get_l hZFC hκ hnω language.limit
   have eqC := ZF.v_unique_l I hZF target.rank language.rank
   subst C'
@@ -156,8 +156,8 @@ theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   subst V'
   have eqE := target.pool.unique_l hZF.1 I language.pool
   subst E'
-  obtain ⟨v, drop, elastic⟩ := elastic
-  obtain ⟨r₀, v₀, _, drop₀, prefixType⟩ := full.dcp_l hZF setup.omega hm language.pool
+  obtain_dep ⟨v, drop, elastic⟩ := elastic
+  obtain_dep ⟨r₀, v₀, _, drop₀, prefixType⟩ := full.dcp_l hZF setup.omega hm language.pool
   have eqv := drop₀.unique_l I hZF.1 drop
   subst v₀
   have elastic' : Tg_elastic_d I N m E q' u :=
@@ -167,7 +167,7 @@ theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   have htV := (language.constants t).mpr (Or.inl (sub t ht))
   have request : Tg_query_request_d hZF p.ω κ k s t :=
     ⟨language.limit, hkω, C, V, language.rank, language.constants, hsV, htV⟩
-  obtain ⟨key, row, encoded, entry, N', m', C', V', P', qr, qm, qb, qh, qn, pack, tail,
+  obtain_dep ⟨key, row, encoded, entry, N', m', C', V', P', qr, qm, qb, qh, qn, pack, tail,
     hN', hm', rowCode, packCode, tailCode, query, _, nodeQuery, _⟩ :=
     setup.queries.get_l hZFC setup.limit setup.above setup.rank hκ request
   have eqN := hN'.eq hZF.1 hN
@@ -182,7 +182,7 @@ theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   subst P'
   have queryData : Tg_query_data_d p.Q κ k s t C V P qr qm qb qh qn :=
     ⟨key, row, pack, tail, encoded, entry, rowCode, packCode, tailCode⟩
-  obtain ⟨Zβ, hZβ, hSβ⟩ := bound.2.2
+  obtain_dep ⟨Zβ, hZβ, hSβ⟩ := bound.2.2
   have hg'A := (ZF.v_unfold_l I hZF hA g').mpr ⟨β, Zβ, hμ.predecessor_mem, hZβ, node.labels_rank_l hZF hZβ hSβ⟩
   have truth := (nodeQuery.2 d A H r' p.δ u p.S lower (v_transitive_l I hA) full root).mpr
     ⟨g', hg'A, nextSet, node⟩
@@ -194,17 +194,17 @@ theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   have hPX := full.pool.rank_mem_l (ZF.modelsKP hZF) setup.omega setup.rank setup.limit hwX full.finite hVX
   have uu : M.MemberSubset u P := fun a ha => ((full.truth a).mp ha).1
   have huX := v_subset_mem_l I setup.rank hPX uu
-  obtain ⟨v₁, hv₁, cv₁⟩ := algebra.kpair_l (ZF.v_ordinal_mem_l I hZF setup.rank hκ) huX
-  obtain ⟨v₂, hv₂, cv₂⟩ := algebra.kpair_l (tr V hVX t htV) hv₁
-  obtain ⟨a, ha, ca⟩ := algebra.kpair_l (tr p.ω hwX ℓ hℓ) hv₂
+  obtain_dep ⟨v₁, hv₁, cv₁⟩ := algebra.kpair_l (ZF.v_ordinal_mem_l I hZF setup.rank hκ) huX
+  obtain_dep ⟨v₂, hv₂, cv₂⟩ := algebra.kpair_l (tr V hVX t htV) hv₁
+  obtain_dep ⟨a, ha, ca⟩ := algebra.kpair_l (tr p.ω hwX ℓ hℓ) hv₂
   have move : Tg_aux_data_d a ℓ t κ u := ⟨v₁, ⟨v₂, cv₂, ca⟩, cv₁⟩
   have nonempty : t ≠ p.e := by
     intro eq
-    obtain ⟨y, _, v, _, hv⟩ := ft.2.1 j hk.predecessor_mem
+    obtain_dep ⟨y, _, v, _, hv⟩ := ft.2.1 j hk.predecessor_mem
     exact setup.empty v (eq ▸ hv)
-  refine ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', above, hκ, language.rank, ha, move,
+  refine_pack ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', above, hκ, language.rank, ha, move,
     hμ, hA, lower, hm, language.constants, full, root, last', nextSet, fun n h z digits real hℓn old₀ old₁ growth => ?_⟩
-  exact ⟨ℓ, t, κ, u, k, N, m, z, s, C, V, P, qr, qm, qb, qh, qn, C, V, E,
+  exact_pack ⟨ℓ, t, κ, u, k, N, m, z, s, C, V, P, qr, qm, qb, qh, qn, C, V, E,
     q'.largest, q'.domain, q'.inaccessible, q'.stretch,
     move, hκ, ft, hN, hm, digits, real, request, queryData, uu, data, elastic', truth, growth,
     Or.inr ⟨nonempty, hℓn, a₀, b₀, ℓ₀, t₀, κ₀, u₀, τ, w, j, k, N, B, U, D,
@@ -223,8 +223,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_setup_d.generic_dense_l {p : Tg_params_d M.Domain}
     {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x F f E : M.Domain}
@@ -249,56 +249,56 @@ theorem Tg_setup_d.generic_dense_l {p : Tg_params_d M.Domain}
       ∀ n h z, Tg_digits_d hZF p.c p.b n p.A h z → M.IsRestrictionOf I s z k → M.mem ℓ n →
         Tg_event_d I p.c ℓ p.e h a₀ → Tg_event_d I p.c ℓ p.a h b₀ →
         Tg_growth_d hZF p.e p.c p.A n h κ C → Tg_aux_d hZF p n h a := by
-  obtain ⟨n, hn, fn⟩ := (space f).mp hf
+  obtain_dep ⟨n, hn, fn⟩ := (space f).mp hf
   have on := setup.omega.members_areOrdinals (ZF.modelsKP hZF) n hn
   have oE := setup.omega.members_areOrdinals (ZF.modelsKP hZF) E hE
-  obtain ⟨E', succ, hE'⟩ := setup.omega.1.2 E hE
+  obtain_dep ⟨E', succ, hE'⟩ := setup.omega.1.2 E hE
   have fit : ∃ i, M.mem i p.ω ∧ M.mem E i ∧ M.MemberSubset n i := by
     rcases on.trichotomy hZF.1 oE (KP.difference_exists_d (ZF.modelsKP hZF))
         (KP.intersection_exists_d (ZF.modelsKP hZF) n E) with eq | lt | gt
     · exact ⟨E', hE', succ.predecessor_mem, fun a ha => (succ a).mpr (Or.inl ((eq a).mp ha))⟩
     · exact ⟨E', hE', succ.predecessor_mem, fun a ha => (succ a).mpr (Or.inl (oE.transitive n lt a ha))⟩
     · exact ⟨n, hn, gt, fun _ ha => ha⟩
-  obtain ⟨i, hi, hEi, ni⟩ := fit
+  obtain_dep ⟨i, hi, hEi, ni⟩ := fit
   have oi := setup.omega.members_areOrdinals (ZF.modelsKP hZF) i hi
   have hwX := ZF.v_ordinal_mem_l I hZF setup.rank setup.above
   have tr := v_transitive_l I setup.rank
   have heω := num_mem_l hZF.1 setup.omega (show Num_d 0 p.e from setup.empty)
-  obtain ⟨b, fill, fb⟩ := senv_fill_exists_l I hZF fn (tr p.ω hwX p.e heω)
+  obtain_dep ⟨b, fill, fb⟩ := senv_fill_exists_l I hZF fn (tr p.ω hwX p.e heω)
   obtain ⟨f₀, restrict⟩ := ZF.exists_restriction hZF I b i
   have ff₀ := restrict.isSetFunctionFromTo fb (setup.omega.transitive (ZF.modelsKP hZF) i hi)
   have kept a y (ay : Rd_entry_d a y f) : Rd_entry_d a y f₀ := by
     have ha := fn.input_mem_of_pairMember ay
     exact (restrict.2 a y).mpr ⟨ni a ha, (fill.2 a y).mpr
       ⟨setup.omega.transitive (ZF.modelsKP hZF) n hn a ha, Or.inl ⟨ha, ay⟩⟩⟩
-  obtain ⟨C₀, hC₀, values, _⟩ := ZF.v_finite_function_l hZF setup.omega setup.limit setup.rank hwX hi ff₀
+  obtain_dep ⟨C₀, hC₀, values, _⟩ := ZF.v_finite_function_l hZF setup.omega setup.limit setup.rank hwX hi ff₀
   -- 同时界定整段已有枚举值、两张节点图与旧回答的参数域。
   have algebra := sc_v_algebra_l hZFC setup.limit setup.rank
-  obtain ⟨S₀, hS₀, pair₀⟩ := algebra.pair s t hs ht
-  obtain ⟨T₀, hT₀, pair₁⟩ := algebra.pair S₀ τ hS₀ (ZF.v_ordinal_mem_l I hZF setup.rank hτ)
-  obtain ⟨Z₀, hZ₀, cZ, tZ⟩ := v_joint_bound_l I setup.rank hC₀ hT₀
-  obtain ⟨χ, Z, hχ, hZ, zz⟩ := (ZF.v_unfold_l I hZF setup.rank Z₀).mp hZ₀
+  obtain_dep ⟨S₀, hS₀, pair₀⟩ := algebra.pair s t hs ht
+  obtain_dep ⟨T₀, hT₀, pair₁⟩ := algebra.pair S₀ τ hS₀ (ZF.v_ordinal_mem_l I hZF setup.rank hτ)
+  obtain_dep ⟨Z₀, hZ₀, cZ, tZ⟩ := v_joint_bound_l I setup.rank hC₀ hT₀
+  obtain_dep ⟨χ, Z, hχ, hZ, zz⟩ := (ZF.v_unfold_l I hZF setup.rank Z₀).mp hZ₀
   have trZ := v_transitive_l I hZ
   have hS₀Z := zz S₀ (tZ S₀ ((pair₁ S₀).mpr (Or.inl rfl)))
   have hτZ := zz τ (tZ τ ((pair₁ τ).mpr (Or.inr rfl)))
   have hτχ := ZF.v_ordinal_height_l hZF hZ oldLanguage.limit.1 hτZ
-  obtain ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', above, hκ, hC, ha, move, hμ, hA, lower,
+  obtain_dep ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', above, hκ, hC, ha, move, hμ, hA, lower,
     hm, constants, full, first, last', nextSet, legal⟩ := setup.generic_continue_l hZFC hd hℓ oldMove oldAnswer ft₀ hk hN ft cut
       oldLanguage hY model type rS last set bound height node extend hχ
       ((v_ordinal_l I hZ).transitive τ hτχ) hZ
       (trZ S₀ hS₀Z s ((pair₀ s).mpr (Or.inl rfl))) (trZ S₀ hS₀Z t ((pair₀ t).mpr (Or.inr rfl)))
-  obtain ⟨i', si, hi'⟩ := setup.omega.1.2 i hi
-  obtain ⟨q, fq, old, last⟩ := tt_column_append_l hZF oi si ff₀ ha
+  obtain_dep ⟨i', si, hi'⟩ := setup.omega.1.2 i hi
+  obtain_dep ⟨q, fq, old, last⟩ := tt_column_append_l hZF oi si ff₀ ha
   have sub : M.MemberSubset f q := by
     intro v hv
-    obtain ⟨j, y, pair⟩ := fn.1.1 v hv
+    obtain_dep ⟨j, y, pair⟩ := fn.1.1 v hv
     have jy : Rd_entry_d j y f := ⟨v, pair, hv⟩
-    obtain ⟨v', cp, hv'⟩ := (old j y (ni j (fn.input_mem_of_pairMember jy))).mpr (kept j y jy)
+    obtain_dep ⟨v', cp, hv'⟩ := (old j y (ni j (fn.input_mem_of_pairMember jy))).mpr (kept j y jy)
     exact (kpair_unique_l M hZF.1 pair cp).symm ▸ hv'
   have before j y (hj : M.mem j i) (jy : Rd_entry_d j y q) : M.mem y C :=
     ZF.v_mono_l I hZF hZ hC ((v_ordinal_l I hC).transitive χ above) y
       (zz y (cZ y (values.output_mem_of_pairMember ((old j y hj).mp jy))))
-  exact ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', i, q, hκ, hC, ha, move, hμ, hA, lower, hm, constants,
+  exact_pack ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', i, q, hκ, hC, ha, move, hμ, hA, lower, hm, constants,
     full, first, last', nextSet, (space q).mpr ⟨i', hi', fq⟩, sub, hEi, hi, last, before, legal⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -312,7 +312,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Tg_generic_target_fields_d / tg_generic_target_fields_m (p:12 ℓ s t k N β g a₀ b₀ κ C a u) in M
     using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
@@ -330,10 +330,10 @@ set_predicate Tg_generic_target_fields_d / tg_generic_target_fields_m (p:12 ℓ 
       Tg_growth_d(p[1] , p[4] , p[6] , n, h, κ, C) →
       tg_aux_fields_sat_l(p, n, h, a))⟫
 
-def Tg_generic_target_d (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ κ C a u : M.Domain) : Prop :=
+noncomputable def Tg_generic_target_d (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ κ C a u : M.Domain) : Prop :=
   Tg_generic_target_fields_d hZF p.values_l ℓ s t k N β g a₀ b₀ κ C a u
 
-def tg_generic_target_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) : Formula 1 d :=
+noncomputable def tg_generic_target_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) : Formula 1 d :=
   tg_generic_target_fields_m p.values_l ℓ s t k N β g a₀ b₀ κ C a u
 
 theorem tg_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) :
@@ -341,7 +341,7 @@ theorem tg_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (�
   simpa only [tg_generic_target_m, Tg_generic_target_d, Tg_params_d.values_map_l] using
     (tg_generic_target_fields_sat_l hZF ρ p.values_l ℓ s t k N β g a₀ b₀ κ C a u)
 
-def tg_generic_target0_m : Formula 1 25 :=
+noncomputable def tg_generic_target0_m : Formula 1 25 :=
   tg_generic_target_fields_m (fun i => .bound (i.castAdd 13)) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) (.bound 23) (.bound 24)
 
 theorem tg_generic_target0_closed_l : tg_generic_target0_m.FreeClosed := by
@@ -356,10 +356,10 @@ set_predicate Tg_dense_hit_fields_d / tg_dense_hit_fields_m (p:12 ℓ s t k N β
   ⟪∃ κ C a u i, Tg_generic_target_fields_d(p, ℓ, s, t, k, N, β, g, a₀, b₀, κ, C, a, u) ∧
     E ∈ i ∧ i ∈ p[0] ∧ esp_entry(i, a, q) ∧ ∀ j y, j ∈ i → esp_entry(j, y, q) → y ∈ C⟫
 
-def Tg_dense_hit_d (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ E q : M.Domain) : Prop :=
+noncomputable def Tg_dense_hit_d (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ E q : M.Domain) : Prop :=
   Tg_dense_hit_fields_d hZF p.values_l ℓ s t k N β g a₀ b₀ E q
 
-def tg_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ E q : Term d) : Formula 1 d :=
+noncomputable def tg_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ E q : Term d) : Formula 1 d :=
   tg_dense_hit_fields_m p.values_l ℓ s t k N β g a₀ b₀ E q
 
 theorem tg_dense_hit_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ E q : Term d) :
@@ -378,7 +378,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Tg_level_d / tg_level_m (ω e δ S l κ u α g) in M using hZF, hZF.1, (ZF.modelsKP hZF), I :=
   ⟪∃ μ A d H n C V P r,
@@ -389,7 +389,7 @@ set_predicate Tg_level_d / tg_level_m (ω e δ S l κ u α g) in M using hZF, hZ
     esp_entry(e, S, r) ∧ esp_entry(l, α, r) ∧
     sg_set_sat_l(e, l, r, g)⟫
 
-def Tg_level_key_d (p : Tg_params_d M.Domain) (X Z a k t g α : M.Domain) : Prop :=
+noncomputable def Tg_level_key_d (p : Tg_params_d M.Domain) (X Z a k t g α : M.Domain) : Prop :=
   M.mem a X ∧ M.mem k p.ω ∧ M.mem t X ∧ M.MemberSubset g Z ∧ (M.mem α p.ν ∨ α = p.ν) ∧
   ∃ ℓ κ u l, Tg_aux_data_d a ℓ t κ u ∧ M.mem κ p.δ ∧ Fn0_d k p.ω t ∧ M.SuccessorOf l k ∧
     Tg_level_d hZF p.ω p.e p.δ p.S l κ u α g
@@ -405,16 +405,16 @@ theorem tg_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z a 
   simp only [tg_level_key_read_l hZF, Tg_level_key_native_d, Tg_level_key_d]
   rfl
 
-def Tg_level_table_d (p : Tg_params_d M.Domain) (X Z R : M.Domain) : Prop := M.IsSetRelation I R ∧
+noncomputable def Tg_level_table_d (p : Tg_params_d M.Domain) (X Z R : M.Domain) : Prop := M.IsSetRelation I R ∧
   ∀ q α, Rd_entry_d q α R ↔ ∃ a k t g, Rd_quad_d q a k t g ∧ Tg_level_key_d hZF p X Z a k t g α
 
 theorem tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg_level_table_d hZF p X Z R := by
-  obtain ⟨P, power⟩ := ZF.exists_powerSet hZF Z
+  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF Z
   obtain ⟨D₁, prod₁⟩ := ZF.exists_cartesianProduct hZF I X P
   obtain ⟨D₂, prod₂⟩ := ZF.exists_cartesianProduct hZF I p.ω D₁
   obtain ⟨D₃, prod₃⟩ := ZF.exists_cartesianProduct hZF I X D₂
   obtain ⟨ν, succ⟩ := KP.exists_successor (ZF.modelsKP hZF) p.ν
-  obtain ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D₃ ν
+  obtain_dep ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D₃ ν
   let ρ : Env M 7 := ⟨fun i => [p.ω, p.e, p.δ, p.S, p.ν, X, Z].get i, fun _ => p.ω⟩
   let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ a k t g,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, a, k, t, g) ∧
@@ -427,10 +427,10 @@ theorem tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg
       Formula.satisfies_subset_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       tg_aux_data_sat_l hZF.1, fn0_sat_l hZF.1, Formula.satisfies_isSuccessor_iff,
       tg_level_sat_l hZF, Definitional.Term.eval_weaken]; rfl
-  obtain ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
+  obtain_dep ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
   refine ⟨R, rel.1, fun q α => (read q α).trans ⟨fun h => (sat q α).mp h.2.2, fun h => ?_⟩⟩
-  obtain ⟨a, k, t, g, code, key⟩ := h
-  obtain ⟨v, vg, w, kw, aw⟩ := code
+  obtain_dep ⟨a, k, t, g, code, key⟩ := h
+  obtain_dep ⟨v, vg, w, kw, aw⟩ := code
   have hq := (prod₃ q).mpr ⟨a, key.1, w, (prod₂ w).mpr ⟨k, key.2.1, v,
     (prod₁ v).mpr ⟨t, key.2.2.1, g, (power g).mpr key.2.2.2.1, vg⟩, kw⟩, aw⟩
   have hα := key.2.2.2.2.1.elim (fun h => (succ α).mpr (Or.inl h)) (fun eq => eq.symm ▸ succ.predecessor_mem)
@@ -440,8 +440,8 @@ theorem tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg
 /-- 稠密工厂的真实实现直接进入旧高度关系。 -/
 theorem Tg_generic_target_d.level_l {p : Tg_params_d M.Domain} {ℓ s t k n β g a₀ b₀ κ C a u : M.Domain}
     (h : Tg_generic_target_d hZF p ℓ s t k n β g a₀ b₀ κ C a u) : Tg_level_d hZF p.ω p.e p.δ p.S n κ u β g := by
-  obtain ⟨μ, A, d, H, m, V, P, r, hμ, hA, model, hm, constants, full, first, last, labels⟩ := h.2.2.2.1
-  exact ⟨μ, A, d, H, m, C, V, P, r, hμ, hA, model, hm, h.2.1, constants, full, first, last, labels⟩
+  obtain_dep ⟨μ, A, d, H, m, V, P, r, hμ, hA, model, hm, constants, full, first, last, labels⟩ := h.2.2.2.1
+  exact_pack ⟨μ, A, d, H, m, C, V, P, r, hμ, hA, model, hm, h.2.1, constants, full, first, last, labels⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -454,7 +454,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 set_predicate Tg_tracked_d / tg_tracked_m (ω H K enum R T G α) in M using I :=
   ⟪∃ n h i a k t g q,
@@ -464,7 +464,7 @@ set_predicate Tg_tracked_d / tg_tracked_m (ω H K enum R T G α) in M using I :=
 
 variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
 theorem Tg_level_table_d.track_l {p : Tg_params_d M.Domain} {X Z R n h a k t g α : M.Domain}
@@ -472,8 +472,8 @@ theorem Tg_level_table_d.track_l {p : Tg_params_d M.Domain} {X Z R n h a k t g �
     (hn : M.mem n p.ω) (nh : Rd_entry_d (e n) (e h) H) (ki : Rd_entry_d (e h) i K) (ia : Rd_entry_d i (e a) enum)
     (key : Tg_level_key_d hM p X Z a k t g α) (rt : N.IsRestrictionOf J (e t) T (e k)) (rg : N.IsRestrictionOf J (e g) G (e k)) :
     Tg_tracked_d hN (e p.ω) H K enum (e R) T G (e α) := by
-  obtain ⟨q, code⟩ := rd_quad_exists_l (ZF.modelsKP hM) a k t g
-  exact ⟨e n, e h, i, e a, e k, e t, e g, e q, (image_member_l e hi he).mpr hn, nh, ki, ia,
+  obtain_dep ⟨q, code⟩ := rd_quad_exists_l (ZF.modelsKP hM) a k t g
+  exact_pack ⟨e n, e h, i, e a, e k, e t, e g, e q, (image_member_l e hi he).mpr hn, nh, ki, ia,
     rd_quad_image_l e he code, (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 q α R).mp
       ((table.2 q α).mpr ⟨a, k, t, g, code, key⟩), rt, rg⟩
 
@@ -484,13 +484,13 @@ theorem Tg_level_table_d.read_tracked_l {p : Tg_params_d M.Domain} {X Z R F : M.
     ∃ n h a k t g β, ∃ i : N.Domain, e β = α ∧ M.mem n p.ω ∧ Rd_entry_d (e n) (e h) H ∧
       Rd_entry_d (e h) i K ∧ Rd_entry_d i (e a) enum ∧ Tg_level_key_d hM p X Z a k t g β ∧
       N.IsRestrictionOf J (e t) T (e k) ∧ N.IsRestrictionOf J (e g) G (e k) := by
-  obtain ⟨n, h, i, a, k, t, g, q, hn, nh, ki, ia, code, ent, rt, rg⟩ := tracked
-  obtain ⟨n₀, hn₀, en⟩ := (he p.ω n).mp hn; subst n
-  obtain ⟨h₀, _, eh⟩ := (he F h).mp (hf.bound_l nh).2; subst h
-  obtain ⟨q₀, β, ent₀, eq, eβ⟩ := (image_entries_l e he table.1 q α).mp ent; subst q α
-  obtain ⟨a₀, k₀, t₀, g₀, code₀, key⟩ := (table.2 q₀ β).mp ent₀
-  obtain ⟨rfl, rfl, rfl, rfl⟩ := (rd_quad_image_l e he code₀).unique_l code
-  exact ⟨n₀, h₀, a₀, k₀, t₀, g₀, β, i, rfl, hn₀, nh, ki, ia, key, rt, rg⟩
+  obtain_dep ⟨n, h, i, a, k, t, g, q, hn, nh, ki, ia, code, ent, rt, rg⟩ := tracked
+  obtain_dep ⟨n₀, hn₀, en⟩ := (he p.ω n).mp hn; subst n
+  obtain_dep ⟨h₀, _, eh⟩ := (he F h).mp (hf.bound_l nh).2; subst h
+  obtain_dep ⟨q₀, β, ent₀, eq, eβ⟩ := (image_entries_l e he table.1 q α).mp ent; subst q α
+  obtain_dep ⟨a₀, k₀, t₀, g₀, code₀, key⟩ := (table.2 q₀ β).mp ent₀
+  obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := (rd_quad_image_l e he code₀).unique_l code
+  exact_pack ⟨n₀, h₀, a₀, k₀, t₀, g₀, β, i, rfl, hn₀, nh, ki, ia, key, rt, rg⟩
 
 omit hi he in
 /-- 同一严格下降在扩张内部的最小高度上给出矛盾；不额外使用依赖选择。 -/
@@ -501,7 +501,7 @@ theorem tg_tracked_min_l {ω H K enum R T G α : M.Domain} (hα : M.IsOrdinal α
   let ρ : Env M 7 := ⟨fun i => [ω, H, K, enum, R, T, G].get i, fun _ => ω⟩
   let φ : UnarySchema 7 := { code := closedₛ tg_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
   have sat β : φ.denote ρ β ↔ Tg_tracked_d hM ω H K enum R T G β := readₛ tg_tracked_sat_l hM hM.1 ..
-  obtain ⟨β, hβ, state, least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
+  obtain_dep ⟨β, hβ, state, least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
   exact ⟨β, hβ, (sat β).mp state, fun γ hγ h => least γ hγ ((sat γ).mpr h)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

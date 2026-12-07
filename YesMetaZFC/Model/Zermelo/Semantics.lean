@@ -12,7 +12,7 @@ namespace YesMetaZFC.Model.Zermelo
 open Logic Logic.FirstOrder SetTheory
 universe u
 
-abbrev carrier : FirstOrder.Structure.{0,0,0,u+1} ℒ where
+noncomputable abbrev carrier : FirstOrder.Structure.{0,0,0,u+1} ℒ where
   Carrier _ := V.{u}
   nonempty _ := ⟨V.empty⟩
   funcInterp f := nomatch f
@@ -20,9 +20,9 @@ abbrev carrier : FirstOrder.Structure.{0,0,0,u+1} ℒ where
 
 attribute [local implicit_reducible] SetTheory.signature
 
-abbrev Env := FirstOrder.Env carrier.{u}
+noncomputable abbrev Env := FirstOrder.Env carrier.{u}
 
-abbrev algebra : Sem_algebra.{0,0,0,u+1,u+1} ℒ where
+noncomputable abbrev algebra : Sem_algebra.{0,0,0,u+1,u+1} ℒ where
   Tm b f _ := Env.{u} b f → V.{u}
   Pr b f := Env.{u} b f → Prop
   bvar i ρ := ρ.boundVal i
@@ -40,7 +40,7 @@ abbrev algebra : Sem_algebra.{0,0,0,u+1,u+1} ℒ where
   all _ p ρ := ∀ a, p (ρ.pushBound a)
   ex _ p ρ := ¬¬∃ a, p (ρ.pushBound a)
 
-abbrev sat {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) : Prop := algebra.fm φ ρ
+noncomputable abbrev sat {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) : Prop := algebra.fm φ ρ
 
 theorem tm_val {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) :
     algebra.tm t ρ = t.eval ρ := by
@@ -59,7 +59,7 @@ theorem sat_mem {b f} (t t' : FirstOrder.Term ℒ b f SetSort.set) (ρ : Env.{u}
   rw [tm_val, tm_val]
   rfl
 
-instance sat_st {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) : St (sat φ ρ) := by
+noncomputable instance sat_st {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) : St (sat φ ρ) := by
   induction φ with
   | falsum => exact st_false
   | truth => exact st_true
@@ -73,7 +73,7 @@ instance sat_st {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) : St 
   | iff _ _ ih ik => letI := ih ρ; letI := ik ρ; exact st_iff
   | forallE s φ ih => letI := fun a => ih (ρ.pushBound a); exact st_all
 
-def Env_rel {b f} (ρ τ : Env.{u} b f) : Prop :=
+noncomputable def Env_rel {b f} (ρ τ : Env.{u} b f) : Prop :=
   (∀ {s} (i : Variable b s), V.eq (ρ.boundVal i) (τ.boundVal i)) ∧
   (∀ {s} (i : Variable f s), V.eq (ρ.freeVal i) (τ.freeVal i))
 
@@ -230,12 +230,12 @@ theorem sat_weaken {b f s} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) 
     sat (φ.weakenFree s) (ρ.pushFree x) ↔ sat φ ρ :=
   sat_rename φ _ _ _ _ (fun _ => rfl) (fun _ => rfl)
 
-abbrev background : Sem_background.{0,0,0,u+1,u+1} ℒ where
+noncomputable abbrev background : Sem_background.{0,0,0,u+1,u+1} ℒ where
   context := algebra.toSem_context
   valid p := ∀ ρ, p ρ
 
 /-- 实际模型是原相对语义接口的一个具体实例。 -/
-abbrev model : Sem_model background.{u} where
+noncomputable abbrev model : Sem_model background.{u} where
   app := algebra.app
   rel := algebra.rel
 

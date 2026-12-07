@@ -14,7 +14,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def od_s : UnarySchema 0 := { code := closedₛ od_in_m (𝒞 := kpair_convention_l) .newest }
+noncomputable def od_s : UnarySchema 0 := { code := closedₛ od_in_m (𝒞 := kpair_convention_l) .newest }
 
 set_predicate Od_d / od_m (x) in M :=
   ⟪pred_anchor_l[od_s] (rowₛ[], x, x)⟫

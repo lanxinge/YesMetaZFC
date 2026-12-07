@@ -15,22 +15,22 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev Operation := PureArithmeticRecurrence.Operation
+noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def schema (operation : Operation) : Project.BinarySchema 1 :=
+noncomputable def schema (operation : Operation) : Project.BinarySchema 1 :=
   match operation with
   | .addition => Project.BinarySchema.ordinalAddition PureKuratowskiProject.convention
   | .multiplication => Project.BinarySchema.ordinalMultiplication PureKuratowskiProject.convention
   | .exponentiation => Project.BinarySchema.ordinalExponentiation PureKuratowskiProject.convention
 
-def OrdinalValue (hℳ : Theory.Models ℳ theory) (operation : Operation) (output left right : Carrier ℳ) : Prop :=
+noncomputable def OrdinalValue (hℳ : Theory.Models ℳ theory) (operation : Operation) (output left right : Carrier ℳ) : Prop :=
   match operation with
   | .addition => (Project.FirstOrderSemantics.reduct ℳ).IsOrdinalAddition (PureKuratowskiProject.interpretation hℳ) output left right
   | .multiplication => (Project.FirstOrderSemantics.reduct ℳ).IsOrdinalMultiplication (PureKuratowskiProject.interpretation hℳ) output left right
   | .exponentiation => (Project.FirstOrderSemantics.reduct ℳ).IsOrdinalExponentiation (PureKuratowskiProject.interpretation hℳ) output left right
 
-def env (left default : Carrier ℳ) : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 where
+noncomputable def env (left default : Carrier ℳ) : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 where
   bound := fun _ => left
   free := fun _ => default
 
@@ -41,7 +41,7 @@ theorem denote_correct (hℳ : Theory.Models ℳ theory) (operation : Operation)
   · exact Project.BinarySchema.denote_ordinalMultiplication_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1 _ _ _
   · exact Project.BinarySchema.denote_ordinalExponentiation_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1 _ _ _
 
-def ordinalGraph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def ordinalGraph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
   applyTemplate (PureProjectTemplate.toPure (schema operation).code.erase (schema operation).code.closed)
     (.cons (.fvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) .nil)))
 
@@ -63,7 +63,7 @@ theorem ordinal_correct (hℳ : Theory.Models ℳ theory) (operation : Operation
   exact (Project.BinarySchema.denote_iff (schema operation) (env left output) right output).symm.trans
     (denote_correct hℳ operation left right output output)
 
-def naturalGuard : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def naturalGuard : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons (.bvar .here) .nil)) <|
     .conj (PureRelationDefinitions.mem (.fvar (.there .here)) (.bvar .here))
       (PureRelationDefinitions.mem (.fvar (.there (.there .here))) (.bvar .here))
@@ -81,8 +81,8 @@ theorem guard_correct (hℳ : Theory.Models ℳ theory) (output left right : Car
   · intro h
     exact ⟨omega hℳ, ((PureDifferenceStage.realizes hℳ).function .omega .nil _).mpr rfl, h⟩
 
-def body (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] := .conj naturalGuard (ordinalGraph operation)
-def graph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def body (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] := .conj naturalGuard (ordinalGraph operation)
+noncomputable def graph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula (body operation) PureRelationFunctions.emptyFallback
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (output left right : Carrier ℳ) :
@@ -105,7 +105,7 @@ theorem ordinal_existsUnique (hℳ : Theory.Models ℳ theory) (operation : Oper
 theorem ordinal_unique (hℳ : Theory.Models ℳ theory) (operation : Operation)
     {left right first second : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
     (hFirst : OrdinalValue hℳ operation first left right) (hSecond : OrdinalValue hℳ operation second left right) : first = second := by
-  obtain ⟨_, _, hUnique⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
+  obtain_dep ⟨_, _, hUnique⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
   exact (hUnique first hFirst).trans (hUnique second hSecond).symm
 
 theorem closed (hℳ : Theory.Models ℳ theory) (operation : Operation)
@@ -129,7 +129,7 @@ theorem agrees (hℳ : Theory.Models ℳ theory) (operation : Operation)
     {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
     (output : Carrier ℳ) :
     (graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔ OrdinalValue hℳ operation output left right := by
-  obtain ⟨witness,hWitness,_⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
+  obtain_dep ⟨witness,hWitness,_⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
   exact (PureRelationFunctions.totalized_agrees (body operation) (.cons left (.cons right .nil))
     ⟨witness, (body_correct hℳ operation witness left right).mpr ⟨⟨hLeft,hRight⟩,hWitness⟩⟩ output).trans
       ((body_correct hℳ operation output left right).trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩)
@@ -144,11 +144,11 @@ theorem sequence_exists (hℳ : Theory.Models ℳ theory) (operation : Operation
     rcases (succ_spec hℳ length input).mp hInput with hLess | rfl
     · exact (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hLess
     · exact hLength
-  obtain ⟨sequence,hMapping,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
+  obtain_dep ⟨sequence,hMapping,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (schema operation) (env left left)
     (source := succ hℳ length) (target := omega hℳ)
     (fun input hInput => by
-      obtain ⟨output,hOutput,_⟩ := ordinal_existsUnique hℳ operation left hLeft (hInputOmega hInput)
+      obtain_dep ⟨output,hOutput,_⟩ := ordinal_existsUnique hℳ operation left hLeft (hInputOmega hInput)
       exact ⟨output,(denote_correct hℳ operation left input output left).mpr hOutput⟩)
     (fun input hInput first second hFirst hSecond => ordinal_unique hℳ operation hLeft (hInputOmega hInput)
       ((denote_correct hℳ operation left input first left).mp hFirst) ((denote_correct hℳ operation left input second left).mp hSecond))

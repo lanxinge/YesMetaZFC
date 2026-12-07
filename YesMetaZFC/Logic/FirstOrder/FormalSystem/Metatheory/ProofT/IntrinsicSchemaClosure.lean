@@ -32,7 +32,7 @@ inductive WitnessPlan (free : SetContext) :
         WitnessPlan free outer inner
 
 /-- 按依赖索引把最终矩阵封装为纯存在闭包。 -/
-def witness_closure
+noncomputable def witness_closure
     {free outer inner : SetContext} :
     WitnessPlan free outer inner →
       SetFormula inner free → SetFormula outer free
@@ -69,7 +69,7 @@ inductive BoundedWitnessPlan (free : SetContext) :
         BoundedWitnessPlan free outer inner
 
 /-- 按依赖索引生成嵌套有界存在式。 -/
-def bounded_witness_closure
+noncomputable def bounded_witness_closure
     {free outer inner : SetContext} :
     BoundedWitnessPlan free outer inner →
       SetFormula inner free → SetFormula outer free
@@ -95,6 +95,7 @@ theorem bounded_witness_closure_delta0
 
 /-! ## 有界闭包的类型化运输 -/
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 一个有界闭包计划在替换后的 outer 上下文中的完整运输结果。 -/
 structure BoundedWitnessTransport
     (sourceFree sourceOuter sourceInner targetFree targetOuter : SetContext) where
@@ -106,7 +107,7 @@ structure BoundedWitnessTransport
     VariableSubstitution signature sourceFree inner targetFree
 
 /-- 沿计划递归提升 bound/free 替换，并同步改写每一层界项。 -/
-def BoundedWitnessPlan.transport
+noncomputable def BoundedWitnessPlan.transport
     {sourceFree sourceOuter sourceInner targetFree targetOuter : SetContext}
     (plan : BoundedWitnessPlan sourceFree sourceOuter sourceInner)
     (boundSubstitution :
@@ -196,7 +197,7 @@ theorem bounded_witness_closure_cons_intro
 见证赋值沿计划从外向内扩展一份直接 bound 替换。每层界项立即在当前赋值下
 解释，最终矩阵因此只执行一次替换，不积累多层 `transport` 复合。
 -/
-def BoundedWitnessAssignment
+noncomputable def BoundedWitnessAssignment
     (T : SetTheory)
     {free : SetContext}
     (Γ : Context signature free)
@@ -216,7 +217,7 @@ def BoundedWitnessAssignment
           (VariableSubstitution.cons witnessed.1 outerSubstitution)
 
 /-- 见证赋值最终得到从完整矩阵 bound 上下文到开放上下文的直接替换。 -/
-def BoundedWitnessAssignment.finalSubstitution
+noncomputable def BoundedWitnessAssignment.finalSubstitution
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -304,7 +305,7 @@ theorem bounded_witness_closure_sigma1
 /-! ## 带闭包的 schema 分支 -/
 
 /-- 把开放项提升到给定的 bound 上下文，提升过程由上下文类型决定。 -/
-def weaken_bound_context
+noncomputable def weaken_bound_context
     {free : SetContext}
     (bound : SetContext)
     (term : SetOpenTerm free) : SetTerm bound free :=
@@ -339,6 +340,7 @@ theorem weaken_bound_context_eq_embedBoundClosed
   exact Term.embedBoundClosed_substituteMapped
     term boundSubstitution freeSubstitution
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /--
 带依赖 witness 闭包的三元 schema 分支。
 
@@ -358,7 +360,7 @@ structure BoundedTernaryBranch (free : SetContext) where
         (condition formula certificate base)
 
 /-- 关闭一个带依赖 witness 的三元 schema 分支。 -/
-def BoundedTernaryBranch.condition_closed
+noncomputable def BoundedTernaryBranch.condition_closed
     {free : SetContext}
     (branch : BoundedTernaryBranch free)
     (formula certificate base : SetOpenTerm free) :
@@ -392,6 +394,7 @@ theorem BoundedTernaryBranch.condition_closed_sigma1
 
 /-! ## 带依赖 witness 闭包的二元证书分支 -/
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 固定表与 schema 表共用的二元内在条件分支。 -/
 structure BoundedBinaryBranch (free : SetContext) where
   tag : Nat
@@ -405,7 +408,7 @@ structure BoundedBinaryBranch (free : SetContext) where
         (condition formula certificate)
 
 /-- 关闭一个带依赖 witness 的二元证书分支。 -/
-def BoundedBinaryBranch.condition_closed
+noncomputable def BoundedBinaryBranch.condition_closed
     {free : SetContext}
     (branch : BoundedBinaryBranch free)
     (formula certificate : SetOpenTerm free) :
@@ -436,7 +439,7 @@ theorem BoundedBinaryBranch.condition_closed_sigma1
   (branch.condition_closed_delta0 formula certificate).to_sigma1
 
 /-- 二元内在证书分支的统一有限析取。 -/
-def bounded_binary_condition_list
+noncomputable def bounded_binary_condition_list
     {free : SetContext}
     (branches : List (BoundedBinaryBranch free))
     (formula certificate : SetOpenTerm free) :
@@ -515,7 +518,7 @@ theorem bounded_binary_condition_list_neg
         using IntrinsicSchema.disj_neg hHeadNeg hRestNeg
 
 /-- 带闭包 schema 分支的统一有限析取。 -/
-def bounded_condition_list
+noncomputable def bounded_condition_list
     {free : SetContext}
     (branches : List (BoundedTernaryBranch free))
     (formula certificate base : SetOpenTerm free) :

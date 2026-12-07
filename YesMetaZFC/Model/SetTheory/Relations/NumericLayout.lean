@@ -7,13 +7,13 @@ open InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Nr_formula.width_l : {n : Nat} → Nr_formula n → Nat
+noncomputable def Nr_formula.width_l : {n : Nat} → Nr_formula n → Nat
   | _, .bot | _, .dom _ | _, .edge _ _ => 1
   | _, .neg φ => φ.width_l+1
   | _, .bin _ φ ψ => φ.width_l+ψ.width_l+1
   | _, .ex φ => φ.width_l+2
 
-private def nr_layout_m (M : Structure.{u}) (g : Nat → M.Domain) :
+private noncomputable def nr_layout_m (M : Structure.{u}) (g : Nat → M.Domain) :
     {n : Nat} → (φ : Nr_formula n) → Nat → Nr_trace M φ
   | _, .bot, _ | _, .dom _, _ | _, .edge _ _, _ => PUnit.unit
   | _, .neg φ, b => (g (b+1),nr_layout_m M g φ (b+1))
@@ -43,11 +43,11 @@ theorem nr_layout_exists_l (ext : Extensional M) {ω : M.Domain} (hw : M.IsOmega
   have numbers (k : Nat) : ∃ x, M.mem x ω ∧ Num_d k x := by
     induction k with
     | zero =>
-      obtain ⟨z,hz,zw⟩ := hw.1.1
+      obtain_dep ⟨z,hz,zw⟩ := hw.1.1
       exact ⟨z,zw,hz⟩
     | succ k ih =>
-      obtain ⟨x,xw,hx⟩ := ih
-      obtain ⟨y,sy,yw⟩ := hw.1.2 x xw
+      obtain_dep ⟨x,xw,hx⟩ := ih
+      obtain_dep ⟨y,sy,yw⟩ := hw.1.2 x xw
       exact ⟨y,yw,x,hx,sy⟩
   obtain ⟨g,hg⟩ := Classical.axiomOfChoice numbers
   have inj : Function.Injective g := by
@@ -58,7 +58,7 @@ theorem nr_layout_exists_l (ext : Extensional M) {ω : M.Domain} (hw : M.IsOmega
     · exact e
     · have m := num_lt_l ext (hg b).2 (hg a).2 gt
       exact (ord.wellOrder.linear.irrefl _ (hg b).1 (eq ▸ m)).elim
-  refine ⟨g 0,g 1,g 2,nr_layout_m M g φ 2,(List.range' (2+φ.width_l) m).map g,by simp,?_⟩
+  refine_pack ⟨g 0,g 1,g 2,nr_layout_m M g φ 2,(List.range' (2+φ.width_l) m).map g,by simp,?_⟩
   rw [nr_layout_tags_l]
   rw [← List.map_append,List.range'_append_1]
   change ((List.range' 0 ((φ.width_l+m)+2)).map g).Nodup ∧

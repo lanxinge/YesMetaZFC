@@ -86,7 +86,7 @@ theorem tg_raw_saved_base_sat_l (I : kpair_convention_l.Interpretation M) (hE : 
   simp (disch := assumption) only [tg_raw_saved_base_read_l (I := I), Tg_raw_saved_base_native_d]
   constructor
   · rintro ⟨v,slice,omega,bound⟩
-    exact ⟨v 0,v 1,v 2,slice,omega,bound⟩
+    exact_pack ⟨v 0,v 1,v 2,slice,omega,bound⟩
   · rintro ⟨γ,V,t,slice,omega,bound⟩
     exact ⟨(fun i => [γ,V,t].get i),slice,omega,bound⟩
 

@@ -59,19 +59,19 @@ theorem gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Models 
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,mv_succ_at_sat_l B.pair_l]
     exact ⟨fun ⟨hb,s⟩ => ⟨hb,(mv_succ_at_read_l B.pair_l K a ⟨b,hb⟩).mp s⟩,
       fun ⟨hb,s⟩ => ⟨hb,(mv_succ_at_read_l B.pair_l K a ⟨b,hb⟩).mpr s⟩⟩
-  obtain ⟨g,hg,edge⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l
+  obtain_dep ⟨g,hg,edge⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l
     (source := K.carrier) (target := K.carrier) φ ρ (fun a ha => by
-      obtain ⟨b,hb⟩ := KP.exists_insert Z (⟨a,ha⟩ : K.native_l.Domain) ⟨a,ha⟩
+      obtain_dep ⟨b,hb⟩ := KP.exists_insert Z (⟨a,ha⟩ : K.native_l.Domain) ⟨a,ha⟩
       have s : K.native_l.SuccessorOf b ⟨a,ha⟩ := fun _ => (hb _).trans
         (or_congr Iff.rfl ⟨fun e => e ▸ fun _ => Iff.rfl,fun e => Z.1.eq_of_same_members _ _ e⟩)
       exact ⟨b.val,(read ⟨a,ha⟩ b.val).mpr ⟨b.property,s⟩⟩) (by
         intro a ha b c hb hc
-        obtain ⟨hb,s⟩ := (read ⟨a,ha⟩ b).mp hb
-        obtain ⟨hc,t⟩ := (read ⟨a,ha⟩ c).mp hc
+        obtain_dep ⟨hb,s⟩ := (read ⟨a,ha⟩ b).mp hb
+        obtain_dep ⟨hc,t⟩ := (read ⟨a,ha⟩ c).mp hc
         exact congrArg Subtype.val (Z.1.eq_of_same_members ⟨b,hb⟩ ⟨c,hc⟩ (fun x => (s x).trans (t x).symm)))
     (fun a b ha h => ((read ⟨a,ha⟩ b).mp h).1)
-  obtain ⟨o,ho⟩ := num_exists_l Z 0
-  obtain ⟨f,hf,z,s⟩ := ZFC.iterate_l B.pair_l B.zf B.natural hg o.property
+  obtain_dep ⟨o,ho⟩ := num_exists_l Z 0
+  obtain_dep ⟨f,hf,z,s⟩ := ZFC.iterate_l B.pair_l B.zf B.natural hg o.property
   refine ⟨f,hf,?_⟩
   intro n
   induction n with
@@ -80,7 +80,7 @@ theorem gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Models 
     exact Subtype.ext (hf.1.2 i o.val x.val (z i hi) hx) ▸ ho
   | succ n ih =>
     rintro j y ⟨i,ni,ji⟩ jy
-    obtain ⟨x,hx,ix⟩ := hf.2.2 i (num_mem_l B.zf.1 B.natural ni)
+    obtain_dep ⟨x,hx,ix⟩ := hf.2.2 i (num_mem_l B.zf.1 B.natural ni)
     let t : K.native_l.Domain := ⟨x,hx⟩
     exact ⟨t,ih i t ni ix,((read t y.val).mp ((edge x y.val).mp (s i j x y.val ji ix jy)).2).2⟩
 
@@ -97,11 +97,11 @@ theorem gh_coded_ssy_l (B : Mv_bg_m.{u}) (ns : ¬ Omega_std_d B.omega)
   classical
   let I := B.pair_l
   let W := ZF.modelsKP B.zf
-  obtain ⟨g,hg,numeral⟩ := gh_num_graph_l B K Z
-  obtain ⟨v,hv⟩ := Classical.axiomOfChoice (num_exists_l W)
+  obtain_dep ⟨g,hg,numeral⟩ := gh_num_graph_l B K Z
+  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (num_exists_l W)
   have trace (a : K.native_l.Domain) {n i} (hi : Num_d n i) :
       Mv_trace_pull_d I K.carrier K.rel g a.val i ↔ Mv_trace_d a n := by
-    obtain ⟨x,hx,ix⟩ := hg.2.2 i (num_mem_l W.1 B.natural hi)
+    obtain_dep ⟨x,hx,ix⟩ := hg.2.2 i (num_mem_l W.1 B.natural hi)
     let t : K.native_l.Domain := ⟨x,hx⟩
     have nt := numeral n i t hi ix
     constructor
@@ -119,7 +119,7 @@ theorem gh_coded_ssy_l (B : Mv_bg_m.{u}) (ns : ¬ Omega_std_d B.omega)
   · rintro ⟨a,ha⟩
     let ρ : Env B.model 4 := ⟨sp_cons a.val (sp_cons g (sp_cons K.rel (sp_cons K.carrier Fin.elim0))),fun _ => g⟩
     let φ : UnarySchema 4 := { code := closedₛ mv_trace_pull_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-    obtain ⟨b,hb⟩ := ZF.separation_exists_d B.zf φ ρ B.omega
+    obtain_dep ⟨b,hb⟩ := ZF.separation_exists_d B.zf φ ρ B.omega
     refine ⟨b,fun n => ?_⟩
     have rd := mv_trace_pull_sat_l I (ρ.push (v n)) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
     exact ⟨fun ⟨i,ni,ib⟩ => (ha n).mp ((trace a ni).mp
@@ -132,20 +132,20 @@ theorem gh_coded_ssy_l (B : Mv_bg_m.{u}) (ns : ¬ Omega_std_d B.omega)
       mv_trace_prefix_sat_l I (ρ.push i) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
     let U := Mv_trace_prefix_d I K.carrier K.rel g a
     have sep : ∃ s, ∀ i, B.model.mem i s ↔ B.model.mem i B.omega ∧ U i := by
-      obtain ⟨s,hs⟩ := ZF.separation_exists_d B.zf φ ρ B.omega
+      obtain_dep ⟨s,hs⟩ := ZF.separation_exists_d B.zf φ ρ B.omega
       exact ⟨s,fun i => (hs i).trans (and_congr_right fun _ => spec i)⟩
     have bit (n : Nat) {i} (ni : Num_d n i) : B.model.mem i a ↔ P n := by
       exact ⟨fun h => (ha n).mp ⟨i,ni,h⟩,fun p => by
-        obtain ⟨j,nj,hj⟩ := (ha n).mpr p
+        obtain_dep ⟨j,nj,hj⟩ := (ha n).mpr p
         exact num_unique_l W.1 nj ni ▸ hj⟩
     have finite n : U (v n) := by
-      obtain ⟨x,hx⟩ := gh_trace_finite_l Z ((List.range n).filter (fun k => decide (P k)))
+      obtain_dep ⟨x,hx⟩ := gh_trace_finite_l Z ((List.range n).filter (fun k => decide (P k)))
       refine ⟨x.val,x.property,fun i hi => ?_⟩
-      obtain ⟨k,nk⟩ := (num_members_l W.1 (hv n)).mp hi
+      obtain_dep ⟨k,nk⟩ := (num_members_l W.1 (hv n)).mp hi
       exact (bit k.val nk).trans (((trace x nk).trans
         ((hx k.val).trans (by simp [k.isLt]))).symm)
-    obtain ⟨d,nd⟩ := omega_nonstd_l ns
-    obtain ⟨n,nn,_,x,hx,e⟩ := ((std_spill_of_sep_l W B.natural ns sep).mp (by
+    obtain_dep ⟨d,nd⟩ := omega_nonstd_l ns
+    obtain_dep ⟨n,nn,_,x,hx,e⟩ := ((std_spill_of_sep_l W B.natural ns sep).mp (by
       rintro i ⟨n,ni⟩
       refine ⟨⟨v (n+1),num_mem_l W.1 B.natural (hv (n+1))⟩,⟨n+1,hv (n+1)⟩,
         num_lt_l W.1 ni (hv (n+1)) (Nat.lt_succ_self _),finite (n+1)⟩)) d nd

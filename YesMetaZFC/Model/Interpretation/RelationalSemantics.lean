@@ -18,7 +18,7 @@ structure Expansion (I : Interpretation σ τ) (M : Structure.{0, 0, 0, x} τ) w
   relation : (symbol : σ.RelSymbol) →
     Values (fun sort => M.Carrier (I.sort sort)) (σ.relDomain symbol) → Prop
 
-def Expansion.model {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+noncomputable def Expansion.model {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     (E : Expansion I M) : Structure.{0, 0, 0, x} σ where
   Carrier sort := M.Carrier (I.sort sort)
   nonempty sort := M.nonempty (I.sort sort)
@@ -32,7 +32,7 @@ structure Realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E
   relation : ∀ symbol args,
     (I.relation symbol).satisfies (templateEnv (mapValues I args)) ↔ E.relation symbol args
 
-def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E : Expansion I M)
+noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E : Expansion I M)
     {sb sf : SortContext σ} {bound free : SortContext τ} (env : Env M bound free)
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free) : Env E.model sb sf where
   boundVal entry := (bs entry).eval env

@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同时给定支撑像和代表像时，复制节点方程直接给出两个原商元素之间的条目。 -/
 theorem ep_copy_repr_l {A C q q' π σ τ a a' f f' E E' : M.Domain}
@@ -18,8 +18,8 @@ theorem ep_copy_repr_l {A C q q' π σ τ a a' f f' E E' : M.Domain}
     (copy : ∀ B H, Rd_entry_d B H τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q' u H)
     (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π) (fv : Ep_repr_d q a f E) (fv' : Ep_repr_d q' a' f' E') :
     Rd_entry_d E E' τ := by
-  obtain ⟨u, B, pair, hf, huE⟩ := fv
-  obtain ⟨v, B', pair', hf', hvE⟩ := fv'
+  obtain_dep ⟨u, B, pair, hf, huE⟩ := fv
+  obtain_dep ⟨v, B', pair', hf', hvE⟩ := fv'
   exact (copy E E').mpr ⟨(projection.bound_l huE).2, u, huE,
     a, B, a', B', v, pair, haa, ⟨f, f', hf, hf', hff⟩, pair', hvE⟩
 
@@ -54,12 +54,12 @@ theorem ep_copy_seed_l
     (hτ : Fn0_d C C' τ)
     (copy : ∀ B E, Rd_entry_d B E τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q' u E)
     (hα : Rd_entry_d α α' σ) (seed : Ep_seed_d κ L q α E) (hEE : Rd_entry_d E E' τ) : Ep_seed_d κ' L' q' α' E' := by
-  obtain ⟨n, a, i, D, f, ha, hi, hD, hf, value⟩ := seed
-  obtain ⟨hfX, n', hnω, ha', _⟩ := value.source_l hZF family h limit
+  obtain_dep ⟨n, a, i, D, f, ha, hi, hD, hf, value⟩ := seed
+  obtain_dep ⟨hfX, n', hnω, ha', _⟩ := value.source_l hZF family h limit
   have en := ha'.domain_eq_l hZF.1 ha
   subst n'
-  obtain ⟨U, haU⟩ := family.total n a hnω ha
-  obtain ⟨a', _, haa⟩ := hσ.1.1.2.2 a (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1
+  obtain_dep ⟨U, haU⟩ := family.total n a hnω ha
+  obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1
   have hna := hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN n hnω
   have hai := hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN i
     (source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1)
@@ -67,16 +67,16 @@ theorem ep_copy_seed_l
   have hi' := (hσ.entry_l hZF source.omega owner owner' h₀ h₁ hai hα haa).mp hi
   have haJ' := (h'.indices a').mpr (ec_support_image_l hZF source.omega owner owner' h₀ h₁ hσ hωN hL haa
     ((h.indices a).mp (value.index_l hZF h limit)))
-  obtain ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f hfX
-  obtain ⟨D', _, hDD⟩ := hπ.1.1.2.2 D (source.space_mem_l hZF hnω hD)
+  obtain_dep ⟨f', hfY, hff⟩ := hπ.1.1.2.2 f hfX
+  obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D (source.space_mem_l hZF hnω hD)
   have hD' := ep_space_map_l hZF source target hm hn hπ hκ hnω hD hDD
   have hf' := ep_coord_image_l hZF source.omega source.transitive target.transitive hm hn hπ hκ hDD
     (hπ.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem i
       (source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1)) hff hD' hf
-  obtain ⟨E₀, _, value'⟩ := ep_repr_exists_l hZF family' h' limit' haJ' ha' hD' hfY
+  obtain_dep ⟨E₀, _, value'⟩ := ep_repr_exists_l hZF family' h' limit' haJ' ha' hD' hfY
     (hf'.1.mono_target_l (target.transitive κ' target.cardinal_mem))
   have hE₀ := ep_copy_repr_l limit.projection copy haa hff value value'
   have eq := (fn0_function_l (ZF.modelsKP hZF) hτ).1.2 E E₀ E' hE₀ hEE
-  exact ⟨n, a', i, D', f', ha', hi', hD', hf', eq ▸ value'⟩
+  exact_pack ⟨n, a', i, D', f', ha', hi', hD', hf', eq ▸ value'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -17,29 +17,29 @@ open scoped Symbols
 
 /-! ## 良序 -/
 
-def well_order_condition {bound free : SetContext}
+noncomputable def well_order_condition {bound free : SetContext}
     (relation carrier : SetTerm bound free) : SetFormula bound free :=
   is_linear_order_formula relation carrier ∧ₘ
     natural_order_least_element_condition relation carrier
 
-def well_order_definition_instance {bound free : SetContext}
+noncomputable def well_order_definition_instance {bound free : SetContext}
     (relation carrier : SetTerm bound free) : SetFormula bound free :=
   is_well_order_formula relation carrier ↔ₘ
     well_order_condition relation carrier
 
-def well_order_definition_axiom : SetSentence :=
+noncomputable def well_order_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (well_order_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
 
-def well_order_theory : SetTheory :=
+noncomputable def well_order_theory : SetTheory :=
   Theory.insert well_order_definition_axiom
     natural_discrete_linear_order_theory
 
 /-! ## 有限自然数项 -/
 
-def finite_numeral_term {bound free : SetContext} : Nat → SetTerm bound free
+noncomputable def finite_numeral_term {bound free : SetContext} : Nat → SetTerm bound free
   | 0 => (∅ₘ : SetTerm bound free)
   | number + 1 => Sₘ(finite_numeral_term number)
 
@@ -111,7 +111,7 @@ scoped notation:max "numₘ(" number ")" =>
 
 /-! ## 理论嵌入 -/
 
-def finite_ordinal_theory : SetTheory :=
+noncomputable def finite_ordinal_theory : SetTheory :=
   well_order_theory
 
 derive_theory_subset natural_discrete_linear_order_theory ⊆ well_order_theory

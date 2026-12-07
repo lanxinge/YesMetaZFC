@@ -44,11 +44,11 @@ theorem ordinal_unbounded_fiber_l {k} (φ : BinarySchema k) (ρ : Env M k)
   -- 包含 C 与 γ 的秩层同时严格越过所有收集到的序数界。
   let I := kp_pair_l (modelsKP hZF)
   obtain ⟨B, pair⟩ := KP.exists_pair (modelsKP hZF) C γ
-  obtain ⟨ν, V, hV, hBV⟩ := v_cover_l I hZF B
+  obtain_dep ⟨ν, V, hV, hBV⟩ := v_cover_l I hZF B
   have tr := v_transitive_l I hV
   have hγν := v_ordinal_height_l hZF hV hγ (tr B hBV γ ((pair γ).mpr (Or.inr rfl)))
-  obtain ⟨t, ht, h⟩ := total ν (v_ordinal_l I hV) hγν
-  obtain ⟨β, hβC, hb⟩ := bounds t ht
+  obtain_dep ⟨t, ht, h⟩ := total ν (v_ordinal_l I hV) hγν
+  obtain_dep ⟨β, hβC, hb⟩ := bounds t ht
   obtain ⟨hβ, bound⟩ := (read t β).mp hb
   exact bound ν (v_ordinal_l I hV) hγν (v_ordinal_height_l hZF hV hβ
     (tr C (tr B hBV C ((pair C).mpr (Or.inl rfl))) β hβC)) h

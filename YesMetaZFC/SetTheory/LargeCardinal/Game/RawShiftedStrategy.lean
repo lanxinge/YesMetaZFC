@@ -11,9 +11,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_raw_shifted_d (ω o c X₀ R₀ γ₀ D₀ C₀ Y F S f : M.Domain) : Prop :=
+noncomputable def Tg_raw_shifted_d (ω o c X₀ R₀ γ₀ D₀ C₀ Y F S f : M.Domain) : Prop :=
   ∃ T Q G E, It_tree_core_d hZF ω c ω T Q G E ∧
     Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E ∧
     ∀ b, It_wf_branch_d hZF ω ω T Q G b →
@@ -38,8 +38,8 @@ theorem Tg_raw_iteration_run_d.shifted_l
     fun _ wf => h.wf_projection_l hZF u root cut numbers space closed input played wf⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "hZ" => ZFC.models_zf_l hZFC
-local notation "J" => kp_pair_l (ZF.modelsKP hZ)
+local_alias "hZ" => ZFC.models_zf_l hZFC
+local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 原辅助胜策自产树根并开始同次运行，给出一般原树的全分支策略。 -/
 theorem Tg_game_d.raw_shifted_strategy_l
@@ -74,10 +74,10 @@ theorem Tg_game_d.raw_shifted_strategy_l
     have values : (fun i => (ρ.bound i).val) = Fin.cases p.S.val (fun _ : Fin 1 => T.val) :=
       funext (Fin.cases rfl (fun _ => rfl))
     exact values ▸ moved
-  obtain ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀,empty,cut,_,finites,_,_,_,_,_,strategy,runs⟩ :=
+  obtain_dep ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀,empty,cut,_,finites,_,_,_,_,_,strategy,runs⟩ :=
     game.raw_strategy_l hZFC hΩ certificate numbers woodin win
-  refine ⟨o,γ,V,Dₛ,C,A₀,J₀,σ₀,empty,cut,finites,strategy,fun f input follows => ?_⟩
-  obtain ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
+  refine_pack ⟨o,γ,V,Dₛ,C,A₀,J₀,σ₀,empty,cut,finites,strategy,fun f input follows => ?_⟩
+  obtain_dep ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
   exact run.shifted_l hZ tree certificate cut numbers finite truth input played
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -12,8 +12,8 @@ namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (C : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l C
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个临界点控制初始段的每一行，并允许事后提高覆盖窗口。 -/
 theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
@@ -27,33 +27,33 @@ theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
           Rd_entry_d K K' i → Rd_entry_d E E' i →
           ∀ b, M.mem b W → (M.mem b D ↔ M.mem b E') := by
   have original := wd
-  obtain ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
+  obtain_dep ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
   have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
   subst w
   have lim := reg.isLimitOrdinal
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
-  obtain ⟨β,U,hβ,rU,haU⟩ := (ZF.v_limit_mem_l I Z rank lim.2.2 a).mp ha
-  obtain ⟨f,hf,constant⟩ := ZF.exists_constantFunction Z I (source := δ) hβ
-  obtain ⟨t,ht,tω⟩ := hw.exists_ordinalOne_mem
+  obtain_dep ⟨β,U,hβ,rU,haU⟩ := (ZF.v_limit_mem_l I Z rank lim.2.2 a).mp ha
+  obtain_dep ⟨f,hf,constant⟩ := ZF.exists_constantFunction Z I (source := δ) hβ
+  obtain_dep ⟨t,ht,tω⟩ := hw.exists_ordinalOne_mem
   have tV := (v_transitive_l I rank) ω wV t tω
-  obtain ⟨P,ps,tag⟩ := wd_rows_exists_l Z (F := F) rank lim tV
-  obtain ⟨w,V',z,A,κ,γ,ho,rV',hz,_,_,other,κδ,_,closed,family⟩ := woodin_budget_l C original hf P
+  obtain_dep ⟨P,ps,tag⟩ := wd_rows_exists_l Z (F := F) rank lim tV
+  obtain_dep ⟨w,V',z,A,κ,γ,ho,rV',hz,_,_,other,κδ,_,closed,family⟩ := woodin_budget_l C original hf P
   have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
   have eV := ZF.v_unique_l I Z rV' rank
   subst w V'
-  obtain ⟨L,R,W,N,S,B,i,k,_,κL,_,_,_,_,_,h,_⟩ := family ω wδ
+  obtain_dep ⟨L,R,W,N,S,B,i,k,_,κL,_,_,_,_,_,h,_⟩ := family ω wδ
   have tx := v_transitive_l I rank
   have wκ := ed_critical_omega_l I Z hw h.embedding tx h.transitive h.critical
-  obtain ⟨o,_,oω⟩ := hw.1.1
+  obtain_dep ⟨o,_,oω⟩ := hw.1.1
   have oκ := h.critical.ordinal.transitive ω wκ o oω
   have βκ := closed o β oκ ((constant o β).mpr ⟨lim.1.transitive κ κδ o oκ,rfl⟩)
   have measurable := h.measurable_l Z hw rank lim κL
-  obtain ⟨K,rK⟩ := ZF.v_exists_l I Z h.critical.ordinal
+  obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z h.critical.ordinal
   have haK := ZF.v_mono_l I Z rU rK (h.critical.ordinal.transitive β βκ) a haU
-  refine ⟨κ,K,A,κδ,measurable,rK,haK,?_⟩
+  refine_pack ⟨κ,K,A,κδ,measurable,rK,haK,?_⟩
   intro ν hν
-  obtain ⟨L,R,W,N,S,B,i,k,Lδ,κL,νL,_,regL,_,rW,h,_⟩ := family ν hν
-  refine ⟨L,R,W,N,S,B,i,k,Lδ,κL,νL,regL,rW,h,?_⟩
+  obtain_dep ⟨L,R,W,N,S,B,i,k,Lδ,κL,νL,_,regL,_,rW,h,_⟩ := family ν hν
+  refine_pack ⟨L,R,W,N,S,B,i,k,Lδ,κL,νL,regL,rW,h,?_⟩
   intro n D E K' E' nκ nd cut ik ie b bW
   have ol := regL.isLimitOrdinal
   have nV := ZF.v_ordinal_mem_l I Z rank (lim.1.transitive κ κδ n nκ)
@@ -61,7 +61,7 @@ theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
   have tW := ZF.v_ordinal_mem_l I Z rW (ol.1.transitive κ κL t tκ)
   have nW := ZF.v_ordinal_mem_l I Z rW (ol.1.transitive κ κL n nκ)
   have tz : t ≠ z := fun eq => by
-    obtain ⟨q,_,hq⟩ := ht
+    obtain_dep ⟨q,_,hq⟩ := ht
     exact hz q (eq ▸ (hq q).mpr (Or.inr fun _ => Iff.rfl))
   have read x : Wd_budget_d A t n x ↔ M.mem x V ∧ M.mem x D := by
     refine ((wd_row_read_l Z other ps tz).trans (tag n x nV)).trans (and_congr_right fun _ => ?_)
@@ -85,36 +85,36 @@ theorem ft_woodin_predense_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
     (tasks : ∀ n D, Rd_entry_d n D F → Ft_predense_d I ω V D) :
     ∃ κ K, M.mem κ δ ∧ Measurable_d I κ ∧ V_d I κ K ∧ M.mem a K ∧
       ∀ n D, M.mem n κ → Rd_entry_d n D F → ∃ E, Sp_inter_d D K E ∧ Ft_predense_d I ω K E := by
-  obtain ⟨κ,K,A,κδ,meas,rK,haK,family⟩ := ft_woodin_rows_l C hw wd rank ha rows
-  obtain ⟨w,_,ho,wδ,reg,_,_,_⟩ := wd
+  obtain_dep ⟨κ,K,A,κδ,meas,rK,haK,family⟩ := ft_woodin_rows_l C hw wd rank ha rows
+  obtain_dep ⟨w,_,ho,wδ,reg,_,_,_⟩ := wd
   have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
   subst w
   have lim := reg.isLimitOrdinal
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
   have vt := v_transitive_l I rank
   have kV := ZF.v_mem_l I Z rK rank κδ
-  refine ⟨κ,K,κδ,meas,rK,haK,fun n D nκ nd => ?_⟩
-  obtain ⟨E,cut⟩ := sp_inter_exists_l (ZF.modelsKP Z) D K
+  refine_pack ⟨κ,K,κδ,meas,rK,haK,fun n D nκ nd => ?_⟩
+  obtain_dep ⟨E,cut⟩ := sp_inter_exists_l (ZF.modelsKP Z) D K
   have eV := v_subset_mem_l I rank kV (fun b hb => ((cut b).mp hb).1)
   refine ⟨E,cut,fun p hp => ?_⟩
   have pV := vt K kV p hp.1
-  obtain ⟨b,bd,hb,c,hc,cp,cb⟩ := tasks n D nd p ⟨pV,hp.2⟩
-  obtain ⟨ν,T,hν,rT,bound⟩ := ZF.v_list_bound_l I Z rank lim [b,c] (by
+  obtain_dep ⟨b,bd,hb,c,hc,cp,cb⟩ := tasks n D nd p ⟨pV,hp.2⟩
+  obtain_dep ⟨ν,T,hν,rT,bound⟩ := ZF.v_list_bound_l I Z rank lim [b,c] (by
     intro x hx
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with rfl | rfl
     · exact hb.1
     · exact hc.1)
-  obtain ⟨L,R,W,N,S,B,i,k,Lδ,κL,νL,regL,rW,h,read⟩ := family ν hν
+  obtain_dep ⟨L,R,W,N,S,B,i,k,Lδ,κL,νL,regL,rW,h,read⟩ := family ν hν
   have ll := regL.isLimitOrdinal
   have wκ := ed_critical_omega_l I Z hw h.embedding vt h.transitive h.critical
   have wW := ZF.v_ordinal_mem_l I Z rW (ll.1.transitive κ κL ω wκ)
   have into := ZF.v_mono_l I Z rT rW (ll.1.transitive ν νL)
   have bW := into b (bound b (by simp))
   have cW := into c (bound c (by simp))
-  obtain ⟨_,_,mx,mn,map,Zx,Zn⟩ := h.models
-  obtain ⟨K',kn,ik⟩ := map.1.1.2.2 K kV
-  obtain ⟨E',en,ie⟩ := map.1.1.2.2 E eV
+  obtain_dep ⟨_,_,mx,mn,map,Zx,Zn⟩ := h.models
+  obtain_dep ⟨K',kn,ik⟩ := map.1.1.2.2 K kV
+  obtain_dep ⟨E',en,ie⟩ := map.1.1.2.2 E eV
   have coverK := h.image_cover_l Z hw rank lim rW rK ik
   have be := (read n D E K' E' nκ nd cut ik ie b bW).mp bd
   have pp := h.low_fixed_l Z hw rank lim rW ll κL rK p hp.1
@@ -153,11 +153,11 @@ theorem ft_woodin_predense_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
     ((smap_source_l I Z hw mx.1 mn.1 map φ fc ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩
       (Fin.cases pp (Fin.cases ik (Fin.cases ie (fun _ => h.critical.fixed ω wκ))))).trans
       (smem_formula_l I mn nn φ η).symm)
-  obtain ⟨q,hq,hq',r,hr,rp,rq⟩ := (sat zU ρ).mp (move.mpr target)
+  obtain_dep ⟨q,hq,hq',r,hr,rp,rq⟩ := (sat zU ρ).mp (move.mpr target)
   let w₀ : U.Domain := ⟨ω,wV⟩
   let K₀ : U.Domain := ⟨K,kV⟩
   have old (x : U.Domain) := ft_cond_native_l Z vt nz zU lim rank (fun _ hx => hx) w₀ K₀ x hw wV x.property
-  exact ⟨q.val,hq,(old q).mp hq',r.val,(old r).mp hr,
+  exact_pack ⟨q.val,hq,(old q).mp hq',r.val,(old r).mp hr,
     (ft_le_native_l Z vt nz zU r ⟨p,pV⟩).mp rp,(ft_le_native_l Z vt nz zU r q).mp rq⟩
 
 end YesMetaZFC.SetTheory.Stationary

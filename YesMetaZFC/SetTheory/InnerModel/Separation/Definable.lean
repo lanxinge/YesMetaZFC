@@ -21,9 +21,9 @@ theorem rt_definable_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
   have he i : e i.castSucc = ρ.bound i := by
     change (if h : i.val < n then ρ.bound ⟨i.val, h⟩ else d') = _
     rw [dite_eq_left i.isLt]
-  obtain ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ.code.erase φ.code.closed Fin.castSucc
-  obtain ⟨q, hqC, hq⟩ := rt_tuple_closed_l hKP hC (fun i => (e i).val) (fun i => hUC _ (e i).property)
-  obtain ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fiber hRC hqC hqC
+  obtain_dep ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ.code.erase φ.code.closed Fin.castSucc
+  obtain_dep ⟨q, hqC, hq⟩ := rt_tuple_closed_l hKP hC (fun i => (e i).val) (fun i => hUC _ (e i).property)
+  obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fiber hRC hqC hqC
   refine ⟨Y, hYC, fun x => ((hR.fiber_l hKP e hq).mp hY x).trans ?_⟩
   apply exists_congr; intro hx
   apply (Definitional.ClosedFormula.denote_iff φ.code _).symm.trans

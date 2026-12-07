@@ -27,14 +27,14 @@ theorem nmap_check_l (hZF : M.Models ZF) {b c : M.Domain}
     have he : v = t := hZF.1.eq_of_same_members v t (fun w => by
       constructor
       · intro hw
-        obtain ⟨a, d, a', d', had, haa, hdd, hw⟩ := (nmap_mem_l M hZF.1 hI hv w).mp hw
-        obtain ⟨rfl, y, hy, hya⟩ := (check_entry_l M hZF.1 hI hP hs a d).mp had
+        obtain_dep ⟨a, d, a', d', had, haa, hdd, hw⟩ := (nmap_mem_l M hZF.1 hI hv w).mp hw
+        obtain_dep ⟨rfl, y, hy, hya⟩ := (check_entry_l M hZF.1 hI hP hs a d).mp had
         obtain ⟨u, hu⟩ := check_child_l M ht hy
         have hau := (hφ y).mp (ih y hy) a u ⟨hya, hu⟩
         have ha := nmap_unique_l M hZF.1 hI F a a' u haa hau
         exact (check_mem_l M hZF.1 hI ht w).mpr ⟨y, u, hy, hu, ha ▸ (hf d').mp hdd ▸ hw⟩
       · intro hw
-        obtain ⟨y, a', hy, hya', hw⟩ := (check_mem_l M hZF.1 hI ht w).mp hw
+        obtain_dep ⟨y, a', hy, hya', hw⟩ := (check_mem_l M hZF.1 hI ht w).mp hw
         obtain ⟨a, hya⟩ := check_child_l M hs hy
         exact (nmap_mem_l M hZF.1 hI hv w).mpr ⟨a, b, a', c,
           (check_entry_l M hZF.1 hI hP hs a b).mpr ⟨rfl, y, hy, hya⟩,

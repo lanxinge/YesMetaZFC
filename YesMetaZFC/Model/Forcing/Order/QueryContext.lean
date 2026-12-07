@@ -17,7 +17,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_tree_d.branch_l {φ : Formula 1 4} 
     {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S σ a₀ S' q x h t z s u v w e f : M.Domain}
@@ -26,7 +26,7 @@ theorem Qs_tree_d.branch_l {φ : Formula 1 4}
     (fq : M.IsSetFunctionFromTo I q ω Y) (cols : Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w)
     (se : Fseq_recode_d I de s e) (sf : Fseq_recode_d I df s f) :
     Branch_d F S' q ↔ Branch_d F S q ∧ Qs_at_d φ X Q T σ ω a₀ ω e f v w := by
-  obtain ⟨_,_,fs,_,fv,fw⟩ := cols.functions_l hZF base.letters fq
+  obtain_dep ⟨_,_,fs,_,fv,fw⟩ := cols.functions_l hZF base.letters fq
   have fe := se.function_l I hZF base.enumeration fs
   have ff := sf.function_l I hZF base.conditions fs
   constructor
@@ -34,29 +34,29 @@ theorem Qs_tree_d.branch_l {φ : Formula 1 4}
     refine ⟨fun q₀ hq₀ sub => ((tree.nodes q₀).mp (branch q₀ hq₀ sub)).1,?_⟩
     apply qs_branch_l hZF hw
     intro n hn
-    obtain ⟨q₀,fq₀,cut,_⟩ := ds_prefix_l I hZF hw fq hn
+    obtain_dep ⟨q₀,fq₀,cut,_⟩ := ds_prefix_l I hZF hw fq hn
     have sub := (ds_restrict_iff_l I fq₀ fq.1).mp cut
-    obtain ⟨_,m,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,_,typed,cols₀,se₀,sf₀,check⟩ :=
+    obtain_dep ⟨_,m,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,_,typed,cols₀,se₀,sf₀,check⟩ :=
       (tree.nodes q₀).mp (branch q₀ ((base.sequences q₀).mpr ⟨n,hn,fq₀⟩) sub)
     have eq := typed.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fq₀)
     subst m
-    obtain ⟨_,_,fs₀,_,fv₀,fw₀⟩ := cols₀.functions_l hZF base.letters fq₀
+    obtain_dep ⟨_,_,fs₀,_,fv₀,fw₀⟩ := cols₀.functions_l hZF base.letters fq₀
     have fe₀ := se₀.function_l I hZF base.enumeration fs₀
     have ff₀ := sf₀.function_l I hZF base.conditions fs₀
-    obtain ⟨_,ss,_,vv,ww⟩ := cols₀.mono_l hZF cols sub
-    exact ⟨e₀,f₀,v₀,w₀,check,(ds_restrict_iff_l I fe₀ fe.1).mpr (se₀.mono_l I se ss),
+    obtain_dep ⟨_,ss,_,vv,ww⟩ := cols₀.mono_l hZF cols sub
+    exact_pack ⟨e₀,f₀,v₀,w₀,check,(ds_restrict_iff_l I fe₀ fe.1).mpr (se₀.mono_l I se ss),
       (ds_restrict_iff_l I ff₀ ff.1).mpr (sf₀.mono_l I sf ss),
       (ds_restrict_iff_l I fv₀ fv.1).mpr vv,(ds_restrict_iff_l I fw₀ fw.1).mpr ww⟩
   · rintro ⟨branch,check⟩ q₀ hq₀ sub
-    obtain ⟨n,hn,fq₀⟩ := (base.sequences q₀).mp hq₀
-    obtain ⟨x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,cols₀⟩ := base.letters.columns_l hZF fq₀
-    obtain ⟨_,_,fs₀,_,_,_⟩ := cols₀.functions_l hZF base.letters fq₀
-    obtain ⟨e₀,_,se₀⟩ := ZF.fseq_compose_l I hZF base.enumeration fs₀
-    obtain ⟨f₀,_,sf₀⟩ := ZF.fseq_compose_l I hZF base.conditions fs₀
-    obtain ⟨_,ss,_,vv,ww⟩ := cols₀.mono_l hZF cols sub
+    obtain_dep ⟨n,hn,fq₀⟩ := (base.sequences q₀).mp hq₀
+    obtain_dep ⟨x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,cols₀⟩ := base.letters.columns_l hZF fq₀
+    obtain_dep ⟨_,_,fs₀,_,_,_⟩ := cols₀.functions_l hZF base.letters fq₀
+    obtain_dep ⟨e₀,_,se₀⟩ := ZF.fseq_compose_l I hZF base.enumeration fs₀
+    obtain_dep ⟨f₀,_,sf₀⟩ := ZF.fseq_compose_l I hZF base.conditions fs₀
+    obtain_dep ⟨_,ss,_,vv,ww⟩ := cols₀.mono_l hZF cols sub
     have bound : M.MemberSubset n ω := by
       intro i hi
-      obtain ⟨y,_,p,pair,hp⟩ := fq₀.2.2 i hi
+      obtain_dep ⟨y,_,p,pair,hp⟩ := fq₀.2.2 i hi
       exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
     exact (tree.nodes q₀).mpr ⟨branch q₀ hq₀ sub,n,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,hn,
       fn0_of_function_l (ZF.modelsKP hZF) fq₀,cols₀,se₀,sf₀,
@@ -73,8 +73,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
@@ -104,9 +104,9 @@ theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   let U := smdl_structure_l I (R := R) source.1.2.1
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have nτ : Name_d U P τ := by
-    obtain ⟨_,_,value,_⟩ := named
+    obtain_dep ⟨_,_,value,_⟩ := named
     exact qval_name_l value
-  obtain ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
+  obtain_dep ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
       fq',branch',cols,fq,branch,hull,collapse,code,accept,constants,e,f,q₀,se,sf,_,below,baseIndex,nameIndex,zero⟩ :=
     link.complete_l hZFC source trans ω P V p₀ b₀ τ hw certificate O generic sh gn joint params hp₀ hb real named
   have root := (qs_check_read_l I source trans native.1 hc P V σ ω a₀ b₀ τ q₀).mpr
@@ -114,7 +114,7 @@ theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have signed : Qs_at_d φ X P.val V.val σ.val ω.val a₀.val ω.val e f v' w' := by
     intro o i j p b τ' _ _ _ empty oi oj ib jτ op
     exact (baseIndex o i b oi ib).symm ▸ (nameIndex o j τ' oj jτ).symm ▸ (zero o p empty op).symm ▸ root
-  exact ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
+  exact_pack ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
     fq',(tree.branch_l hZF hw fq' cols se sf).mpr ⟨branch',signed⟩,cols,fq,branch,hull,collapse,code,accept,constants⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -129,8 +129,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
@@ -167,7 +167,7 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have hU := ZFC.models_zf_l hUZFC
   have hw' : U.IsOmega (j ω.val) := image_omega_l (hEN := hU.1) j ji jf hZF
     (internal_foundation_l O' hZF generic) hw (fun D => KP.difference_exists_d (ZF.modelsKP hU) D (j ω.val))
-  obtain ⟨source',trans',native',G,_,e,point,onto,elem,trace,g,values⟩ :=
+  obtain_dep ⟨source',trans',native',G,_,e,point,onto,elem,trace,g,values⟩ :=
     Smem_d.extension_source_l hZF source trans native O generic j ji jf ground
   let N' := smdl_structure_l (kp_pair_l (ZF.modelsKP hU)) (R := j R) source'.1.2.1
   let f : N.Domain → N'.Domain := fun a => ⟨j a.val,(image_member_l j ji jf).mpr a.property⟩
@@ -186,7 +186,7 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have link' := image_nr_link_l hZF hU j ji jf hw hw' joint link
   have tree' := image_qs_tree_l hZF hU j ji jf hc hw hw' tree
   have params' := image_jt_params_l hZF hU j ji jf params
-  obtain ⟨_,_,_,_,_,q,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fq,branch,cols,_⟩ :=
+  obtain_dep ⟨_,_,_,_,_,q,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fq,branch,cols,_⟩ :=
     tree'.complete_l hUZFC hc source' trans' (f ω) (f P) (f V) (f σ) (f a₀) (f p₀) (f b₀) (f τ)
       hw' certificate' O'' g sh' gn' joint' link' params' ((trace p₀).mpr hp₀) ((trace b₀).mpr hb)
       real named' name' force'
@@ -195,7 +195,7 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   constructor
   · rintro ⟨z,iz,zv⟩
     have hz := fq.output_mem_of_pairMember iz
-    obtain ⟨a,_,t,_,pair⟩ := (link'.tree.letters.product z).mp hz
+    obtain_dep ⟨a,_,t,_,pair⟩ := (link'.tree.letters.product z).mp hz
     have za := (link'.tree.letters.read z a t hz pair).1
     have eq := link'.tree.letters.query.1.2 z a v za zv
     exact ⟨z,t,iz,eq ▸ pair⟩
@@ -213,7 +213,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R N d H B π j cB RB P' V' G e f x u v w : M.Domain}
@@ -238,13 +238,13 @@ theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   let L := smdl_structure_l I (R := R) source.1.2.1
   let C := smdl_structure_l I (R := RB) h.model.1.2.1
   have small := ZFC.models_zf_l (h.theory.native_l I hZF hw)
-  obtain ⟨o,i,k,b,τ,p₀,empty,oi,ok,ib,kτ,op,_,hwB,τ',ττ,named,b',p',bb,pp,bG,pG⟩ :=
+  obtain_dep ⟨o,i,k,b,τ,p₀,empty,oi,ok,ib,kτ,op,_,hwB,τ',ττ,named,b',p',bb,pp,bG,pG⟩ :=
     nr_value_l hZF source trans native ω P V hw h O fe ff fx fu fv fw accepted run
   let Ω : C.Domain := ⟨ω.val,hwB⟩
   let P₁ : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
   let V₁ : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
   have root := signed o i k p₀ b τ (fv.bound_l oi).1 (fv.bound_l oi).2 (fw.bound_l ok).2 empty oi ok ib kτ op
-  obtain ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
+  obtain_dep ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
   have point (z : C.Domain) (y : M.Domain) (yz : Rd_entry_d y z.val π) : (g z).val = y :=
     h.embedding.1.1.1.2 _ _ _ (values z) ((h.inverse_entries y z.val).mpr yz)
   have gP : g P₁ = P := Subtype.ext (point P₁ P.val h.conditions)
@@ -260,7 +260,7 @@ theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     rw [gP,gV,gσ,gΩ,ga]
     exact (qs_check_read_l I source trans native hc P V σ ω a₀ (g b') (g τ') (g p')).mp
       (by simpa only [point b' b bb,point τ' τ ττ,point p' p₀ pp] using root)
-  exact ⟨hwB,τ',b',p',bG,pG,
+  exact_pack ⟨hwB,τ',b',p',bG,pG,
     (qs_force_sat_l small.1 hc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mp
       ((elem (qs_force0_m φ) (qs_force0_closed_l hc) ρ).mpr old),named⟩
 
@@ -275,7 +275,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
@@ -308,26 +308,26 @@ theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed)
           Fn_value_d hU Subtype.val p t p ⟨ω.val,hwB⟩ τ' (fun p => M.mem p.val G) x := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have base : Branch_d Fn An q' := fun q hq sub => ((tree.nodes q).mp (branch' q hq sub)).1
-  obtain ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' base
+  obtain_dep ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' base
   have signed := ((tree.branch_l hZF hw fq' cols' qe qf).mp branch').2
-  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,closed⟩ :=
+  obtain_dep ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,closed⟩ :=
     jt_model_l hZF hw source trans native P V O sh gn joint params fq branch
   obtain ⟨qe₀,qf₀⟩ := link.projections.compatible_l hZF cols se pg gf
   have eqe := qe₀.unique_l I hZF.1 qe
   subst e₀
   have eqf := qf₀.unique_l I hZF.1 qf
   subst f₀
-  obtain ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
+  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
   obtain ⟨i,iσ⟩ := σC
-  obtain ⟨k,ka⟩ := aC
-  obtain ⟨σ',hσ',imageσ⟩ := collapse.collapse.function.2.1 σ.val (constants i σ.val iσ)
-  obtain ⟨a',ha',imagea⟩ := collapse.collapse.function.2.1 a₀.val (constants k a₀.val ka)
-  obtain ⟨hwB,τ',b',p',bG,pG,force,named⟩ := qs_value_l hZF hc source trans native.1 ω P V σ a₀ hw collapse O
+  obtain_dep ⟨k,ka⟩ := aC
+  obtain_dep ⟨σ',hσ',imageσ⟩ := collapse.collapse.function.2.1 σ.val (constants i σ.val iσ)
+  obtain_dep ⟨a',ha',imagea⟩ := collapse.collapse.function.2.1 a₀.val (constants k a₀.val ka)
+  obtain_dep ⟨hwB,τ',b',p',bG,pG,force,named⟩ := qs_value_l hZF hc source trans native.1 ω P V σ a₀ hw collapse O
     fe ff fx fu fv fw accepted run signed ⟨σ',hσ'⟩ ⟨a',ha'⟩ imageσ imagea
-  refine ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,count,closed,collapse,?_,
+  refine_pack ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,count,closed,collapse,?_,
     hwB,⟨σ',hσ'⟩,⟨a',ha'⟩,τ',b',p',imageσ,imagea,bG,pG,force,named⟩
   intro i z iz
-  obtain ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
+  obtain_dep ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
   exact ⟨z',zz,(collapse.inverse_entries z z').mpr zz⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -341,7 +341,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem qs_context_l {φ : Bool → Formula 1 4} (hc : ∀ s, (φ s).FreeClosed)
     {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag P V B A₀ σ a₀ : M.Domain}
@@ -355,14 +355,14 @@ theorem qs_context_l {φ : Bool → Formula 1 4} (hc : ∀ s, (φ s).FreeClosed)
       ∃ link : Nr_link_d hZF joint V de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An,
       ∃ positive negative, Qs_tree_d hZF (φ true) link.tree σ a₀ positive ∧ Qs_tree_d hZF (φ false) link.tree σ a₀ negative := by
   let params : Fin 3 → M.Domain := fun i => [A₀,σ,a₀].get i
-  obtain ⟨C,registered,points,cover⟩ := jt_params_finite_l hZF hw hP hV fb params
+  obtain_dep ⟨C,registered,points,cover⟩ := jt_params_finite_l hZF hw hP hV fb params
     (Fin.cases hA (Fin.cases hσ (Fin.cases ha₀ (fun i => Fin.elim0 i))))
-  obtain ⟨Z,W,Y,a,b,c',d',l,r,F,A,joint⟩ := jt_tree_l hZF (C := C) hw sh.left gn.left gn.right gn.condition
+  obtain_dep ⟨Z,W,Y,a,b,c',d',l,r,F,A,joint⟩ := jt_tree_l hZF (C := C) hw sh.left gn.left gn.right gn.condition
     sh.sequences gn.sequences sh.tree gn.tree
-  obtain ⟨de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link⟩ := nr_link_l hZF hw joint V
-  obtain ⟨positive,pos⟩ := qs_tree_l hZF (hc true) link.tree σ a₀
-  obtain ⟨negative,neg⟩ := qs_tree_l hZF (hc false) link.tree σ a₀
-  exact ⟨C,registered,points 0,points 1,points 2,cover,Z,W,Y,a,b,c',d',l,r,F,A,joint,
+  obtain_dep ⟨de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link⟩ := nr_link_l hZF hw joint V
+  obtain_dep ⟨positive,pos⟩ := qs_tree_l hZF (hc true) link.tree σ a₀
+  obtain_dep ⟨negative,neg⟩ := qs_tree_l hZF (hc false) link.tree σ a₀
+  exact_pack ⟨C,registered,points 0,points 1,points 2,cover,Z,W,Y,a,b,c',d',l,r,F,A,joint,
     de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩
 
 end YesMetaZFC.Model.Forcing.Internal

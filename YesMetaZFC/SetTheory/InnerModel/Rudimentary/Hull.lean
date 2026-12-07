@@ -7,9 +7,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Rd_closure_d (U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Rd_iter_d U ω C
+noncomputable def Rd_closure_d (U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Rd_iter_d U ω C
 
-def rd_closure_s : S1_binary 0 where
+noncomputable def rd_closure_s : S1_binary 0 where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (.conj (omega0_m .newest)
       ((rc_value_s rd_iter_op_s).matrix_m (fun _ => .bound 3) .newest (.bound 2) (.bound 1)))
@@ -42,7 +42,7 @@ theorem rd_closure_exists_l (hM : M.Models KPi) (U : M.Domain) : ∃ C, Rd_closu
 theorem rd_closure_spec_l (hM : M.Models KPi) {U C : M.Domain} (hc : Rd_closure_d U C) :
     Rd_closed_d C ∧ M.MemberSubset U C ∧
       ∀ D, Rd_closed_d D → M.MemberSubset U D → M.MemberSubset C D := by
-  obtain ⟨ω, hω, hc⟩ := hc
+  obtain_dep ⟨ω, hω, hc⟩ := hc
   have hs := rd_iter_omega_closed_l hM hω hc
   exact ⟨hs.1, hs.2, fun _ hd hu => rd_iter_le_l hM hd hu hc⟩
 

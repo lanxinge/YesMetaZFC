@@ -21,8 +21,8 @@ theorem od_lt_irrefl_l (hZF : M.Models ZF) (x : M.Domain) : ¬ Od_lt_d I x x := 
 
 theorem od_lt_trans_l (hZF : M.Models ZF) {x y z}
     (h : Od_lt_d I x y) (g : Od_lt_d I y z) : Od_lt_d I x z := by
-  obtain ⟨q, r, hq, hr, hqr⟩ := h
-  obtain ⟨s, t, hs, ht, hst⟩ := g
+  obtain_dep ⟨q, r, hq, hr, hqr⟩ := h
+  obtain_dep ⟨s, t, hs, ht, hst⟩ := g
   have eq := od_min_unique_l I hZF hr hs; subst s
   exact ⟨q, t, hq, ht, (od_eval_ordinal_l I hZF ht.1).transitive r hst q hqr⟩
 
@@ -40,7 +40,7 @@ theorem od_lt_compare_l (hZF : M.Models ZF) {x y : M.Domain} (hx : Od_d x) (hy :
 theorem od_lt_least_l (hZF : M.Models ZF) {A : M.Domain}
     (hA : ∀ x, M.mem x A → Od_d x) (hn : ∃ x, M.mem x A) :
     ∃ x, M.mem x A ∧ ∀ y, M.mem y A → x = y ∨ Od_lt_d I x y := by
-  obtain ⟨x, hx, q, hq, hm⟩ := od_pick_exists_l I hZF (hn.imp fun x hx => ⟨hx, hA x hx⟩)
+  obtain_dep ⟨x, hx, q, hq, hm⟩ := od_pick_exists_l I hZF (hn.imp fun x hx => ⟨hx, hA x hx⟩)
   have hmin : Od_min_d I q x := ⟨hq, fun r hr he => hm r hr x hx he⟩
   refine ⟨x, hx, fun y hy => ?_⟩
   obtain ⟨r, hr⟩ := od_min_exists_l I hZF (hA y hy)

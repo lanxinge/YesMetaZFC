@@ -8,14 +8,14 @@ namespace YesMetaZFC
 namespace Logic
 namespace HigherOrder
 universe u v w
-abbrev FreeVarId := Nat
+noncomputable abbrev FreeVarId := Nat
 /-- 高阶变量。 -/
 inductive Var (σ : Signature.{u, v, w}) where
   | bvar (sort : SimpleType σ.BaseSort) (index : Nat)
   | fvar (sort : SimpleType σ.BaseSort) (id : FreeVarId)
 namespace Var
 /-- 变量携带的简单类型。 -/
-def sort {σ : Signature.{u, v, w}} : Var σ → SimpleType σ.BaseSort
+noncomputable def sort {σ : Signature.{u, v, w}} : Var σ → SimpleType σ.BaseSort
   | .bvar sort _ => sort
   | .fvar sort _ => sort
 end Var
@@ -39,10 +39,10 @@ inductive Formula (σ : Signature.{u, v, w}) where
   | forallE (sort : SimpleType σ.BaseSort) (body : Formula σ)
   | existsE (sort : SimpleType σ.BaseSort) (body : Formula σ)
 /-- 本地绑定上下文按 de Bruijn 索引从近到远排列。 -/
-abbrev Context (σ : Signature.{u, v, w}) := List (SimpleType σ.BaseSort)
+noncomputable abbrev Context (σ : Signature.{u, v, w}) := List (SimpleType σ.BaseSort)
 namespace Context
 /-- 透明的 de Bruijn 上下文查找。 -/
-def lookup? {σ : Signature.{u, v, w}} :
+noncomputable def lookup? {σ : Signature.{u, v, w}} :
     Context σ → Nat → Option (SimpleType σ.BaseSort)
   | [], _ => none
   | sort :: _, 0 => some sort
@@ -99,7 +99,7 @@ inductive FormulaWellFormed {σ : Signature.{u, v, w}} :
       FormulaWellFormed context (.existsE sort body)
 mutual
   /-- 在绑定上下文中推断项的简单类型。失败同时表示 scope 或 sort 错误。 -/
-  def Term.inferSortWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Context σ) : Term σ → Option (SimpleType σ.BaseSort)
+  noncomputable def Term.inferSortWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Context σ) : Term σ → Option (SimpleType σ.BaseSort)
     | .var (.bvar sort index) =>
         if Context.lookup? context index = some sort then some sort else none
     | .var (.fvar sort _) => some sort
@@ -117,7 +117,7 @@ mutual
         let bodySort ← Term.inferSortWith (domain :: context) body
         if bodySort = codomain then some (.arrow domain codomain) else none
   /-- 推断参数列表的逐项类型。 -/
-  def Term.inferSortListWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Context σ) : List (Term σ) → Option (List (SimpleType σ.BaseSort))
+  noncomputable def Term.inferSortListWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Context σ) : List (Term σ) → Option (List (SimpleType σ.BaseSort))
     | [] => some []
     | term :: rest => do
         let sort ← Term.inferSortWith context term
@@ -126,10 +126,10 @@ mutual
 end
 namespace Term
 /-- 在空绑定上下文中检查闭项并返回其类型。 -/
-def inferSort? {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (term : Term σ) : Option (SimpleType σ.BaseSort) :=
+noncomputable def inferSort? {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (term : Term σ) : Option (SimpleType σ.BaseSort) :=
   term.inferSortWith []
 /-- 闭项的可计算类型检查。 -/
-def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (term : Term σ) : Bool :=
+noncomputable def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (term : Term σ) : Bool :=
   term.inferSort?.isSome
 end Term
 mutual
@@ -216,7 +216,7 @@ mutual
 end
 namespace Formula
 /-- 公式的可计算 scope 与 sort 检查。 -/
-def checkWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Context σ) : Formula σ → Bool
+noncomputable def checkWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Context σ) : Formula σ → Bool
   | .falsum | .truth => true
   | .rel symbol arguments =>
       Term.inferSortListWith context arguments == some (σ.relDomain symbol)
@@ -227,7 +227,7 @@ def checkWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (context : Co
       left.checkWith context && right.checkWith context
   | .forallE sort body | .existsE sort body => body.checkWith (sort :: context)
 /-- 闭公式的可计算检查。 -/
-def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (formula : Formula σ) : Bool :=
+noncomputable def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (formula : Formula σ) : Bool :=
   formula.checkWith []
 /-- 公式 checker 的正确性。 -/
 theorem checkWith_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
@@ -263,7 +263,7 @@ theorem checkWith_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
 end Formula
 mutual
   /-- 大于等于 cutoff 的 de Bruijn 索引整体上移。 -/
-  def Term.shiftAbove {σ : Signature.{u, v, w}} (amount cutoff : Nat) : Term σ → Term σ
+  noncomputable def Term.shiftAbove {σ : Signature.{u, v, w}} (amount cutoff : Nat) : Term σ → Term σ
     | .var (.bvar sort index) =>
         if index < cutoff then .var (.bvar sort index) else .var (.bvar sort (index + amount))
     | .var (.fvar sort id) => .var (.fvar sort id)
@@ -273,7 +273,7 @@ mutual
     | .lam domain codomain body =>
         .lam domain codomain (body.shiftAbove amount (cutoff + 1))
   /-- 对项列表执行 de Bruijn 上移。 -/
-  def Term.shiftListAbove {σ : Signature.{u, v, w}} (amount cutoff : Nat) :
+  noncomputable def Term.shiftListAbove {σ : Signature.{u, v, w}} (amount cutoff : Nat) :
       List (Term σ) → List (Term σ)
     | [] => []
     | term :: rest =>
@@ -281,7 +281,7 @@ mutual
 end
 mutual
   /-- 用项替换指定深度的 de Bruijn 变量。 -/
-  def Term.instantiateAt {σ : Signature.{u, v, w}} (depth : Nat) (replacement : Term σ) : Term σ → Term σ
+  noncomputable def Term.instantiateAt {σ : Signature.{u, v, w}} (depth : Nat) (replacement : Term σ) : Term σ → Term σ
     | .var (.bvar sort index) =>
         if index < depth then
           .var (.bvar sort index)
@@ -297,14 +297,14 @@ mutual
     | .lam domain codomain body =>
         .lam domain codomain (Term.instantiateAt (depth + 1) replacement body)
   /-- 对项列表执行局部无名替换。 -/
-  def Term.instantiateListAt {σ : Signature.{u, v, w}} (depth : Nat) (replacement : Term σ) : List (Term σ) → List (Term σ)
+  noncomputable def Term.instantiateListAt {σ : Signature.{u, v, w}} (depth : Nat) (replacement : Term σ) : List (Term σ) → List (Term σ)
     | [] => []
     | term :: rest =>
         Term.instantiateAt depth replacement term ::
           Term.instantiateListAt depth replacement rest
 end
 /-- 替换最外层 lambda 绑定变量。 -/
-def Term.instantiate {σ : Signature.{u, v, w}} (replacement body : Term σ) : Term σ :=
+noncomputable def Term.instantiate {σ : Signature.{u, v, w}} (replacement body : Term σ) : Term σ :=
   Term.instantiateAt 0 replacement body
 /-- 原生 HO substitution 的带类型 binding。 -/
 structure TermBinding (σ : Signature.{u, v, w}) where
@@ -312,10 +312,10 @@ structure TermBinding (σ : Signature.{u, v, w}) where
   id : FreeVarId
   replacement : Term σ
 /-- 原生 HO 有限 substitution；靠前 binding 优先。 -/
-abbrev TermSubstitution (σ : Signature.{u, v, w}) := List (TermBinding σ)
+noncomputable abbrev TermSubstitution (σ : Signature.{u, v, w}) := List (TermBinding σ)
 namespace TermSubstitution
 /-- 查找一个带 simple type 的自由变量 binding。 -/
-def lookup {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) (sort : SimpleType σ.BaseSort)
+noncomputable def lookup {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) (sort : SimpleType σ.BaseSort)
     (id : FreeVarId) : Option (Term σ) :=
   match substitution with
   | [] => none
@@ -325,19 +325,19 @@ def lookup {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : 
       else
         lookup rest sort id
 /-- 指定 key 没有出现在 substitution 中。 -/
-def keyAbsent {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (sort : SimpleType σ.BaseSort) (id : FreeVarId) : TermSubstitution σ → Bool
+noncomputable def keyAbsent {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (sort : SimpleType σ.BaseSort) (id : FreeVarId) : TermSubstitution σ → Bool
   | [] => true
   | binding :: rest =>
       decide (binding.sort ≠ sort ∨ binding.id ≠ id) && keyAbsent sort id rest
 /-- substitution 中每个 replacement 都闭合、类型正确，并且 key 唯一。 -/
-def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
+noncomputable def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
     TermSubstitution σ → Bool
   | [] => true
   | binding :: rest =>
       decide (binding.replacement.inferSort? = some binding.sort) &&
         keyAbsent binding.sort binding.id rest && check rest
 /-- substitution 的语义可采纳性。 -/
-def Admissible {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) : Prop :=
+noncomputable def Admissible {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) : Prop :=
   ∀ sort id replacement,
     lookup substitution sort id = some replacement →
       replacement.inferSort? = some sort
@@ -372,7 +372,7 @@ theorem check_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
 end TermSubstitution
 mutual
   /-- 将 typed substitution 作用到原生 HO 项。 -/
-  def Term.applySubstitution {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) : Term σ → Term σ
+  noncomputable def Term.applySubstitution {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) : Term σ → Term σ
     | .var (.bvar sort index) => .var (.bvar sort index)
     | .var (.fvar sort id) =>
         match substitution.lookup sort id with
@@ -385,7 +385,7 @@ mutual
     | .lam domain codomain body =>
         .lam domain codomain (body.applySubstitution substitution)
   /-- 将 typed substitution 作用到项列表。 -/
-  def Term.applySubstitutionList {σ : Signature.{u, v, w}}
+  noncomputable def Term.applySubstitutionList {σ : Signature.{u, v, w}}
       [DecidableEq σ.BaseSort] (substitution : TermSubstitution σ) :
       List (Term σ) → List (Term σ)
     | [] => []
@@ -395,7 +395,7 @@ mutual
 end
 mutual
   /-- 将原生 HO 项中的自由变量编号整体平移。 -/
-  def Term.renameFreeVars {σ : Signature.{u, v, w}} (offset : Nat) :
+  noncomputable def Term.renameFreeVars {σ : Signature.{u, v, w}} (offset : Nat) :
       Term σ → Term σ
     | .var (.bvar sort index) => .var (.bvar sort index)
     | .var (.fvar sort id) => .var (.fvar sort (id + offset))
@@ -406,7 +406,7 @@ mutual
     | .lam domain codomain body =>
         .lam domain codomain (body.renameFreeVars offset)
   /-- 将项列表中的自由变量编号整体平移。 -/
-  def Term.renameFreeVarsList {σ : Signature.{u, v, w}} (offset : Nat) :
+  noncomputable def Term.renameFreeVarsList {σ : Signature.{u, v, w}} (offset : Nat) :
       List (Term σ) → List (Term σ)
     | [] => []
     | term :: rest =>

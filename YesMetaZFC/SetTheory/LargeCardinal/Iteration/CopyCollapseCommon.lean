@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 保留给定原目标及其塌缩，构造共同层的实际逆图。 -/
 theorem ic_collapse_common_l
@@ -26,10 +26,10 @@ theorem ic_collapse_common_l
     ∃ l V t, Rd_entry_d l L g ∧ Rd_entry_d V W g ∧
       (∀ x E, Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g) ∧
       Ic_common_d I X R N S L l W V W t := by
-  obtain ⟨l,_,hl⟩ := bij.2 L hLP
-  obtain ⟨V,_,hV⟩ := bij.2 W hWP
-  obtain ⟨s,bs,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  obtain ⟨t,rest⟩ := ZF.exists_restriction hZF I s W
+  obtain_dep ⟨l,_,hl⟩ := bij.2 L hLP
+  obtain_dep ⟨V,_,hV⟩ := bij.2 W hWP
+  obtain_dep ⟨s,bs,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I s W
   have graph x E : Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g :=
     (rest.2 x E).trans (and_congr Iff.rfl (inverse x E))
   have ft : M.IsSetInjectionFromTo I t W N :=
@@ -48,17 +48,17 @@ theorem ic_collapse_common_l
       Er_rep_d X R N S t x E ↔ Rd_entry_d E x g := by
     constructor
     · intro h
-      obtain ⟨y,hy,hEy⟩ := map.1.1.2.2 E h.2.1
+      obtain_dep ⟨y,hy,hEy⟩ := map.1.1.2.2 E h.2.1
       have eq : x = y := hZF.1.eq_of_same_members x y (fun a => by
         constructor
         · intro hax
-          obtain ⟨Q,_,hQa⟩ := bij.2 a (pt W hWP a (sub a hax))
+          obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt W hWP a (sub a hax))
           have edge := (h.2.2 Q).mpr ⟨a,xt x hx a hax,
             (mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,(graph a Q).mpr ⟨sub a hax,hQa⟩⟩
           exact (rel Q E a y hQa hEy).mp edge
         · intro hay
-          obtain ⟨Q,_,hQa⟩ := bij.2 a (pt y hy a hay)
-          obtain ⟨b,_,hbx,hbQ⟩ := (h.2.2 Q).mp ((rel Q E a y hQa hEy).mpr hay)
+          obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt y hy a hay)
+          obtain_dep ⟨b,_,hbx,hbQ⟩ := (h.2.2 Q).mp ((rel Q E a y hQa hEy).mpr hay)
           have eq := map.1.1.1.2 Q b a ((graph b Q).mp hbQ).2 hQa
           exact eq ▸ ((mx.2 b x).mp hbx).2.2)
       exact eq.symm ▸ hEy
@@ -66,7 +66,7 @@ theorem ic_collapse_common_l
       refine ⟨hx,map.1.1.input_mem_of_pairMember hEx,fun Q => ?_⟩
       constructor
       · intro hQE
-        obtain ⟨a,_,hQa⟩ := map.1.1.2.2 Q (mn.2.2.2 Q E hQE).1
+        obtain_dep ⟨a,_,hQa⟩ := map.1.1.2.2 Q (mn.2.2.2 Q E hQE).1
         have hax := (rel Q E a x hQa hEx).mp hQE
         exact ⟨a,xt x hx a hax,(mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,
           (graph a Q).mpr ⟨sub a hax,hQa⟩⟩
@@ -84,9 +84,9 @@ theorem ic_collapse_common_l
       have hαL' := ((mx.2 α L).mp hαL).2.2
       have bound : M.MemberSubset x α := fun a ha =>
         ((mx.2 a α).mp (sub a (xt x hx a ha) ((mx.2 a x).mpr ⟨xt x hx a ha,hx,ha⟩))).2.2
-      obtain ⟨E,_,hEx⟩ := bij.2 x (exactness.1 α hαL' x hx bound)
+      obtain_dep ⟨E,_,hEx⟩ := bij.2 x (exactness.1 α hαL' x hx bound)
       exact ⟨E,(rep x E hx (fun a ha => ords a (limit.1.transitive α hαL' a (bound a ha)))).mpr hEx⟩
-    · obtain ⟨x,hx,bound,missing⟩ := exactness.2
+    · obtain_dep ⟨x,hx,bound,missing⟩ := exactness.2
       refine ⟨x,hx,fun a ha hax => (mx.2 a L).mpr ⟨ha,hLX,bound a ((mx.2 a x).mp hax).2.2⟩,?_⟩
       intro E h
       exact missing (map.1.1.output_mem_of_pairMember ((rep x E hx (fun a ha => ords a (bound a ha))).mp h))
@@ -104,7 +104,7 @@ theorem ic_collapse_common_l
     exact (smem_formula_l I mx nx _
       (⟨fun _ => ⟨L,hLX⟩,fun _ => ⟨L,hLX⟩⟩ : Env (rt_model_l X nx) 1)).mp
         ((Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l xt nx (ZF.modelsKP hZF) ⟨L,hLX⟩).mpr limit))
-  refine ⟨l,V,t,hl,hV,graph,⟨(rr_rank_mem_l I (ZF.modelsKP hZF) mx xt hLX hWX).mpr left,
+  refine_pack ⟨l,V,t,hl,hV,graph,⟨(rr_rank_mem_l I (ZF.modelsKP hZF) mx xt hLX hWX).mpr left,
     rawRank,nativeLimit,?_,ft,?_,pred,closed mx xt hWX left,
     (map.rr_closed_l I hZF hw mn mp.1 hV).mpr (closed mp pt hWP right),(rep L l hLX ords).mpr hl,exact'⟩⟩
   · intro x
@@ -113,7 +113,7 @@ theorem ic_collapse_common_l
   · intro E
     constructor
     · intro hEV
-      obtain ⟨x,_,hEx⟩ := map.1.1.2.2 E (mn.2.2.2 E V hEV).1
+      obtain_dep ⟨x,_,hEx⟩ := map.1.1.2.2 E (mn.2.2.2 E V hEV).1
       have hx := (rel E V x W hEx hV).mp hEV
       exact ⟨x,hx,(graph x E).mpr ⟨hx,hEx⟩⟩
     · rintro ⟨x,hx,hxE⟩
@@ -137,13 +137,13 @@ theorem ic_collapse_agree_l
     ∃ l V t, Rd_entry_d l L g ∧ Rd_entry_d V W g ∧
       (∀ x E, Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g) ∧
       Ic_agree_d I X R A π N S B σ L l φ W V W t := by
-  obtain ⟨l,V,t,hl,hV,graph,common⟩ := ic_collapse_common_l hZF hw mx xt mn mp pt map bij
+  obtain_dep ⟨l,V,t,hl,hV,graph,common⟩ := ic_collapse_common_l hZF hw mx xt mn mp pt map bij
     hLX hLP hWX hWP left right limit exactness
-  refine ⟨l,V,t,hl,hV,graph,common,ta,tb,limit',
+  refine_pack ⟨l,V,t,hl,hV,graph,common,ta,tb,limit',
     ⟨W',hWA,hWB,rankA,rankB,levelπ,(comp.2 V W').mpr ⟨W,hV,levelq⟩⟩,
     endπ,(comp.2 l φ).mpr ⟨L,hl,endq⟩,?_⟩
   intro x x' E hxx hxE
-  obtain ⟨hx,hEx⟩ := (graph x E).mp hxE
+  obtain_dep ⟨hx,hEx⟩ := (graph x E).mp hxE
   exact (comp.2 E x').mpr ⟨x,hEx,points x x' hx hxx⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

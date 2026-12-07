@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_elastic_d (l n D : M.Domain) (q : Ee_queries_d M) (t : M.Domain) : Prop :=
+noncomputable def Tg_elastic_d (l n D : M.Domain) (q : Ee_queries_d M) (t : M.Domain) : Prop :=
   ∃ v, Td_dcp_d I l n D t v ∧ Ee_elastic_d q v
 
 set_predicate Tg_elastic_native_d / tg_elastic_m (l n D g h i e t) in M using I satisfies tg_elastic_read_l :=
@@ -24,7 +24,7 @@ theorem tg_elastic_sat_l (hE : Extensional M) {d} (ρ : Env M d) (l n D g h i e 
   exact tg_elastic_read_l I hE ρ l n D g h i e t
 
 variable (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只消费 dcp⁻ 的定义域，所需强度为 ZF；不使用不可达性或扩展器。 -/
 theorem td_defined_read_l {ω κ l n B U D P δ η Y c R r t v : M.Domain} {q : Ee_queries_d M}
@@ -34,10 +34,10 @@ theorem td_defined_read_l {ω κ l n B U D P δ η Y c R r t v : M.Domain} {q : 
     ∃ s ν A b H w, M.IsRestrictionOf Q s r l ∧ Tt_realized_d Q ω c Y R l s δ U D v ∧
       M.SuccessorOf η ν ∧ V_d Q ν A ∧ Smem_d Q b A H ∧
       Ee_minus_d Q ω D q v w ∧ Tt_realized_d Q ω b A H l s δ U D w := by
-  obtain ⟨s, v', cut, drop', prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
+  obtain_dep ⟨s, v', cut, drop', prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
   have eq := drop'.unique_l Q hZF.1 drop
   subst v'
-  obtain ⟨ν, A, b, H, w, succ, hA, lower, minus, realized⟩ := language.defined_l hZF hω hY model prefixType defined
-  exact ⟨s, ν, A, b, H, w, cut, prefixType, succ, hA, lower, minus, realized⟩
+  obtain_dep ⟨ν, A, b, H, w, succ, hA, lower, minus, realized⟩ := language.defined_l hZF hω hY model prefixType defined
+  exact_pack ⟨s, ν, A, b, H, w, cut, prefixType, succ, hA, lower, minus, realized⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

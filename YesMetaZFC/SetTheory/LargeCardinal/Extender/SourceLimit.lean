@@ -29,7 +29,7 @@ theorem eb_witness_delta_l {d} (ω κ L B J K V R F G u v c E : Term d) :
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (.mem ..) (eb_constraint_delta_l ..)))))))))
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (hL : M.mem L X) (hB : M.mem B X)
@@ -41,9 +41,9 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
       (∀ i c E U, Rd_entry_d i c A → Rd_entry_d i E C → Rd_entry_d c U F → M.mem E U) ∧
       ∀ i j u v c E, M.SuccessorOf j i → Rd_entry_d i u s → Rd_entry_d j v s →
         Rd_entry_d i c A → Rd_entry_d i E C → Eb_witness_d ω κ L B J K V R F G v u c E := by
-  obtain ⟨code, model⟩ := source.code
-  obtain ⟨P, hP, union⟩ := (source.algebra_l (ZF.modelsKP hZF)).union V hV
-  obtain ⟨T, hT, product⟩ := (source.algebra_l (ZF.modelsKP hZF)).product J P hJ hP
+  obtain_dep ⟨code, model⟩ := source.code
+  obtain_dep ⟨P, hP, union⟩ := (source.algebra_l (ZF.modelsKP hZF)).union V hV
+  obtain_dep ⟨T, hT, product⟩ := (source.algebra_l (ZF.modelsKP hZF)).product J P hJ hP
   let ρ : Env M 13 := ⟨Fin.cases P (Fin.cases s (Fin.cases D (Fin.cases G (Fin.cases F (Fin.cases R (Fin.cases V
     (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases K (Fin.cases κ (fun _ => ω)))))))))))), fun _ => ω⟩
   let φ : BinarySchema 13 := {
@@ -58,7 +58,7 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
         KPair_d M p c E ∧ Eb_witness_d ω κ L B J K V R F G v u c E := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       KP.succ0_sat_l hZF.1, rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1, eb_witness_sat_l hZF.1]; rfl
-  obtain ⟨H, hH, hf, select⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory φ
+  obtain_dep ⟨H, hH, hf, select⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
@@ -66,11 +66,11 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
     ρ (Fin.cases hP (Fin.cases hs (Fin.cases hD (Fin.cases hG (Fin.cases hF (Fin.cases hR (Fin.cases hV
       (Fin.cases hJ (Fin.cases hB (Fin.cases hL (Fin.cases source.finite.mem_l (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))))))
     source.omega_mem hT (fun i hi => by
-      obtain ⟨j, hji, hj⟩ := source.omega.1.2 i hi
-      obtain ⟨u, hu, hiu⟩ := fn.2.1 i hi
-      obtain ⟨v, hv, hjv⟩ := fn.2.1 j hj
-      obtain ⟨a, ha, f, hff, b, hb, g, hg, vp, up, c, hc, U, hU, hcU, E, hE, constraint⟩ := links i j u v hji hiu hjv
-      obtain ⟨p, hp⟩ := (kp_pair_l (ZF.modelsKP hZF)).total c E
+      obtain_dep ⟨j, hji, hj⟩ := source.omega.1.2 i hi
+      obtain_dep ⟨u, hu, hiu⟩ := fn.2.1 i hi
+      obtain_dep ⟨v, hv, hjv⟩ := fn.2.1 j hj
+      obtain_dep ⟨a, ha, f, hff, b, hb, g, hg, vp, up, c, hc, U, hU, hcU, E, hE, constraint⟩ := links i j u v hji hiu hjv
+      obtain_dep ⟨p, hp⟩ := (kp_pair_l (ZF.modelsKP hZF)).total c E
       have ep := (union E).mpr ⟨U, hU, hE⟩
       exact ⟨p, (product p).mpr ⟨c, hc, E, ep, hp⟩, (sat i p).mpr
         ⟨j, hj, hji, u, hu, v, hv, hiu, hjv, c, hc, E, ep, hp, a, ha, f, hff, b, hb, g, hg, vp, up, U, hU, hcU, hE, constraint⟩⟩)
@@ -80,13 +80,13 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
   have first i c : ψ.denote η i c ↔ ∃ p, M.mem p T ∧ ∃ E, M.mem E P ∧ Rd_entry_d i p H ∧ KPair_d M p c E := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
-  obtain ⟨A, hA, fa, firsts⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory ψ
+  obtain_dep ⟨A, hA, fa, firsts⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory ψ
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) η
     (Fin.cases hH (Fin.cases hT (fun _ => hP))) source.omega_mem hJ (fun i hi => by
-      obtain ⟨p, hp, hip⟩ := hf.2.1 i hi
-      obtain ⟨c, hc, E, hE, pair⟩ := (product p).mp hp
+      obtain_dep ⟨p, hp, hip⟩ := hf.2.1 i hi
+      obtain_dep ⟨c, hc, E, hE, pair⟩ := (product p).mp hp
       exact ⟨c, hc, (first i c).mpr ⟨p, hp, E, hE, hip, pair⟩⟩)
   let ε : Env M 3 := ⟨Fin.cases H (Fin.cases T (fun _ => J)), fun _ => J⟩
   let χ : BinarySchema 3 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
@@ -94,30 +94,30 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
   have second i E : χ.denote ε i E ↔ ∃ p, M.mem p T ∧ ∃ c, M.mem c J ∧ Rd_entry_d i p H ∧ KPair_d M p c E := by
     simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
-  obtain ⟨C, hC, fc, seconds⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory χ
+  obtain_dep ⟨C, hC, fc, seconds⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory χ
     (by
       simp only [schema_read, χ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) ε
     (Fin.cases hH (Fin.cases hT (fun _ => hJ))) source.omega_mem hP (fun i hi => by
-      obtain ⟨p, hp, hip⟩ := hf.2.1 i hi
-      obtain ⟨c, hc, E, hE, pair⟩ := (product p).mp hp
+      obtain_dep ⟨p, hp, hip⟩ := hf.2.1 i hi
+      obtain_dep ⟨c, hc, E, hE, pair⟩ := (product p).mp hp
       exact ⟨E, hE, (second i E).mpr ⟨p, hp, c, hc, hip, pair⟩⟩)
   have chosen i c E (hic : Rd_entry_d i c A) (hiE : Rd_entry_d i E C) :
       ∃ j u v, M.SuccessorOf j i ∧ Rd_entry_d i u s ∧ Rd_entry_d j v s ∧ Eb_witness_d ω κ L B J K V R F G v u c E := by
-    obtain ⟨p, _, E', _, hip, hp⟩ := (first i c).mp (firsts i c hic)
-    obtain ⟨p', _, c', _, hip', hp'⟩ := (second i E).mp (seconds i E hiE)
+    obtain_dep ⟨p, _, E', _, hip, hp⟩ := (first i c).mp (firsts i c hic)
+    obtain_dep ⟨p', _, c', _, hip', hp'⟩ := (second i E).mp (seconds i E hiE)
     have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 i p' p hip' hip
     subst p'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-    obtain ⟨j, _, hji, u, _, v, _, hiu, hjv, c', _, E', _, hp', hw⟩ := (sat i p).mp (select i p hip)
+    obtain_dep ⟨j, _, hji, u, _, v, _, hiu, hjv, c', _, E', _, hp', hw⟩ := (sat i p).mp (select i p hip)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
-    exact ⟨j, u, v, hji, hiu, hjv, hw⟩
-  refine ⟨P, A, C, hP, hA, hC, fa, fc, ?_, ?_⟩
+    exact_pack ⟨j, u, v, hji, hiu, hjv, hw⟩
+  refine_pack ⟨P, A, C, hP, hA, hC, fa, fc, ?_, ?_⟩
   · intro i c E U hic hiE hcU
-    obtain ⟨_, _, _, _, _, _, a, _, f, _, b, _, g, _, _, _, V', _, hcV, hE, _⟩ := chosen i c E hic hiE
+    obtain_dep ⟨_, _, _, _, _, _, a, _, f, _, b, _, g, _, _, _, V', _, hcV, hE, _⟩ := chosen i c E hic hiE
     exact functional c V' U hcV hcU ▸ hE
   · intro i j u v c E hji hiu hjv hic hiE
-    obtain ⟨j', u', v', hji', hiu', hjv', hw⟩ := chosen i c E hic hiE
+    obtain_dep ⟨j', u', v', hji', hiu', hjv', hw⟩ := chosen i c E hic hiE
     have ej := Structure.SuccessorOf.eq hZF.1 hji' hji
     subst j'
     have eu := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i u' u hiu' hiu
@@ -143,19 +143,19 @@ theorem Eb_witness_d.realize_l (hKP : M.Models KP) {ω κ L B J K V R F G u v c 
     (witness : Eb_witness_d ω κ L B J K V R F G u v c E)
     (fe : Fn0_d ω L e) (fh : Fn0_d ω κ h) (hs : M.mem s E) (eval : Ec_eval_d ω κ L e h c s) :
     ∃ x y, M.mem x B ∧ M.mem y B ∧ Eb_eval_d ω κ L e h u x ∧ Eb_eval_d ω κ L e h v y ∧ Rd_entry_d x y R := by
-  obtain ⟨a, _, f, _, b, _, g, _, up, vp, _, _, _, _, m, _, n, _, l, _, r, _, t, _, fr, ft, fc, ca, cb, point⟩ := witness
-  obtain ⟨p, _, q, _, x, hx, y, hy, cp, cq, px, qy, xy⟩ := point s hs
-  exact ⟨x, y, hx, hy, ⟨a, f, p, up, ec_eval_comp_l hKP fe fh fc fr ca cp eval, px⟩,
+  obtain_dep ⟨a, _, f, _, b, _, g, _, up, vp, _, _, _, _, m, _, n, _, l, _, r, _, t, _, fr, ft, fc, ca, cb, point⟩ := witness
+  obtain_dep ⟨p, _, q, _, x, hx, y, hy, cp, cq, px, qy, xy⟩ := point s hs
+  exact_pack ⟨x, y, hx, hy, ⟨a, f, p, up, ec_eval_comp_l hKP fe fh fc fr ca cp eval, px⟩,
     ⟨b, g, q, vp, ec_eval_comp_l hKP fe fh fc ft cb cq eval, qy⟩, xy⟩
 
 theorem Eb_pool_d.eval_unique_l (hKP : M.Models KP) {ω κ L X B J K P G D e h u x y : M.Domain}
     (pool : Eb_pool_d ω κ L X B J K P G D) (hu : M.mem u D)
     (injective : ∀ i j x, Rd_entry_d i x e → Rd_entry_d j x e → i = j) (fh : Fn0_d ω κ h)
     (hx : Eb_eval_d ω κ L e h u x) (hy : Eb_eval_d ω κ L e h u y) : x = y := by
-  obtain ⟨a, _, f, _, pair, _, _, A, _, _, _, fn⟩ := (pool.nodes u).mp hu
-  obtain ⟨a', f', r, pair', er, hrx⟩ := hx
+  obtain_dep ⟨a, _, f, _, pair, _, _, A, _, _, _, fn⟩ := (pool.nodes u).mp hu
+  obtain_dep ⟨a', f', r, pair', er, hrx⟩ := hx
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
-  obtain ⟨a', f', s, pair', es, hsy⟩ := hy
+  obtain_dep ⟨a', f', s, pair', es, hsy⟩ := hy
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
   have eq := ec_eval_unique_l hKP.1 injective fh es er
   subst s
@@ -172,9 +172,9 @@ theorem eb_desc_realize_l (hZF : M.Models ZF) {ω κ L X B J K P G D V R F s A C
     ∃ v, Fn0_d ω B v ∧ Wf_desc_d R v := by
   have edge i j u v (hji : M.SuccessorOf j i) (hiu : Rd_entry_d i u s) (hjv : Rd_entry_d j v s) :
       ∃ x y, M.mem x B ∧ M.mem y B ∧ Eb_eval_d ω κ L e h v x ∧ Eb_eval_d ω κ L e h u y ∧ Rd_entry_d x y R := by
-    obtain ⟨c, _, hic⟩ := fa.2.1 i (fn.bound_l hiu).1
-    obtain ⟨E, _, hiE⟩ := fc.2.1 i (fn.bound_l hiu).1
-    obtain ⟨r, hr, er⟩ := realize i c E hic hiE
+    obtain_dep ⟨c, _, hic⟩ := fa.2.1 i (fn.bound_l hiu).1
+    obtain_dep ⟨E, _, hiE⟩ := fc.2.1 i (fn.bound_l hiu).1
+    obtain_dep ⟨r, hr, er⟩ := realize i c E hic hiE
     exact (constraints i j u v c E hji hiu hjv hic hiE).realize_l (ZF.modelsKP hZF)
       (fn0_of_function_l (ZF.modelsKP hZF) fe.1) fh hr er
   let ρ : Env M 8 := ⟨Fin.cases s (Fin.cases D (Fin.cases B (Fin.cases e (Fin.cases h
@@ -186,24 +186,24 @@ theorem eb_desc_realize_l (hZF : M.Models ZF) {ω κ L X B J K P G D V R F s A C
   have sat i x : φ.denote ρ i x ↔ ∃ u, M.mem u D ∧ Rd_entry_d i u s ∧ M.mem x B ∧ Eb_eval_d ω κ L e h u x := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, eb_eval_sat_l hZF.1]; rfl
-  obtain ⟨v, vf, values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ (source := ω) (target := B)
+  obtain_dep ⟨v, vf, values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ (source := ω) (target := B)
     (fun i hi => by
-      obtain ⟨j, hji, hj⟩ := hω.1.2 i hi
-      obtain ⟨u, hu, hiu⟩ := fn.2.1 i hi
-      obtain ⟨v, _, hjv⟩ := fn.2.1 j hj
-      obtain ⟨_, x, _, hx, _, ex, _⟩ := edge i j u v hji hiu hjv
+      obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i hi
+      obtain_dep ⟨u, hu, hiu⟩ := fn.2.1 i hi
+      obtain_dep ⟨v, _, hjv⟩ := fn.2.1 j hj
+      obtain_dep ⟨_, x, _, hx, _, ex, _⟩ := edge i j u v hji hiu hjv
       exact ⟨x, (sat i x).mpr ⟨u, hu, hiu, hx, ex⟩⟩)
     (fun i _ x y hx hy => by
-      obtain ⟨u, hu, hiu, _, ex⟩ := (sat i x).mp hx
-      obtain ⟨v, _, hiv, _, ey⟩ := (sat i y).mp hy
+      obtain_dep ⟨u, hu, hiu, _, ex⟩ := (sat i x).mp hx
+      obtain_dep ⟨v, _, hiv, _, ey⟩ := (sat i y).mp hy
       have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i v u hiv hiu
       subst v
       exact pool.eval_unique_l (ZF.modelsKP hZF) hu fe.2 fh ex ey)
     (fun i x _ hx => ((sat i x).mp hx).elim fun _ h => h.2.2.1)
   refine ⟨v, fn0_of_function_l (ZF.modelsKP hZF) vf, fun i j x y hji hix hjy => ?_⟩
-  obtain ⟨u, hu, hiu, _, ex⟩ := (sat i x).mp ((values i x).mp hix).2
-  obtain ⟨w, hw, hjw, _, ey⟩ := (sat j y).mp ((values j y).mp hjy).2
-  obtain ⟨y', x', _, _, ey', ex', rel⟩ := edge i j u w hji hiu hjw
+  obtain_dep ⟨u, hu, hiu, _, ex⟩ := (sat i x).mp ((values i x).mp hix).2
+  obtain_dep ⟨w, hw, hjw, _, ey⟩ := (sat j y).mp ((values j y).mp hjy).2
+  obtain_dep ⟨y', x', _, _, ey', ex', rel⟩ := edge i j u w hji hiu hjw
   have eqx := pool.eval_unique_l (ZF.modelsKP hZF) hu fe.2 fh ex' ex
   have eqy := pool.eval_unique_l (ZF.modelsKP hZF) hw fe.2 fh ey' ey
   exact eqx ▸ eqy ▸ rel
@@ -219,7 +219,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R' : M.Domain}
     (hDC : Dc_d I ω) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀)
@@ -233,25 +233,25 @@ theorem ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R' : M.D
       Eb_pool_d ω κ L X B J K P G D ∧ M.mem V X ∧ M.mem Q X ∧ M.IsRangeOf I V F ∧
       (∀ u v, Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L B J K V R' F G u v) ∧
       M.mem s X ∧ Fn0_d ω D s ∧ Wf_desc_d Q s := by
-  obtain ⟨P, G, D, V, Q, e, pool, hV, hQ, range, _, _, _, edges, quotient, covers⟩ :=
+  obtain_dep ⟨P, G, D, V, Q, e, pool, hV, hQ, range, _, _, _, edges, quotient, covers⟩ :=
     eb_graph_l hZF source power family system limit hL hF hB hR relation
   let ρ : Env M 3 := ⟨Fin.cases C (Fin.cases g (fun _ => e)), fun _ => C⟩
   let φ : BinarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5))) }
   have sat i u : φ.denote ρ i u ↔ ∃ E, M.mem E C ∧ Rd_entry_d i E g ∧ Rd_entry_d u E e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain ⟨f, hf, select⟩ := dc_uniformize_formula_l hZF φ ρ source.omega hDC (X := D) (fun i hi => by
-    obtain ⟨E, he, hiE⟩ := fn.2.1 i hi
-    obtain ⟨n, a, Y, f, hn, ha, hna, space, hfx, hfn, value⟩ := bounded i E hiE
-    obtain ⟨u, hu, hue⟩ := covers n a Y f E hn ha hna space hfx hfn value
+  obtain_dep ⟨f, hf, select⟩ := dc_uniformize_formula_l hZF φ ρ source.omega hDC (X := D) (fun i hi => by
+    obtain_dep ⟨E, he, hiE⟩ := fn.2.1 i hi
+    obtain_dep ⟨n, a, Y, f, hn, ha, hna, space, hfx, hfn, value⟩ := bounded i E hiE
+    obtain_dep ⟨u, hu, hue⟩ := covers n a Y f E hn ha hna space hfx hfn value
     exact ⟨u, hu, (sat i u).mpr ⟨E, he, hiE, hue⟩⟩)
   have decreasing : Wf_desc_d Q f := by
     intro i j u v hij hiu hjv
-    obtain ⟨E, _, hiE, hue⟩ := (sat i u).mp (select i u hiu)
-    obtain ⟨H, _, hjH, hvh⟩ := (sat j v).mp (select j v hjv)
+    obtain_dep ⟨E, _, hiE, hue⟩ := (sat i u).mp (select i u hiu)
+    obtain_dep ⟨H, _, hjH, hvh⟩ := (sat j v).mp (select j v hjv)
     exact (quotient v u H E hvh hue).mpr (desc i j E H hij hiE hjH)
-  obtain ⟨s, hs, sf, sd⟩ := branches D Q pool.carrier hQ ⟨f, hf, decreasing⟩
-  exact ⟨P, G, D, V, Q, s, pool, hV, hQ, range, edges, hs, sf, sd⟩
+  obtain_dep ⟨s, hs, sf, sd⟩ := branches D Q pool.carrier hQ ⟨f, hf, decreasing⟩
+  exact_pack ⟨P, G, D, V, Q, s, pool, hV, hQ, range, edges, hs, sf, sd⟩
 
 theorem ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g : M.Domain}
     (hDC : Dc_d I ω) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
@@ -264,18 +264,18 @@ theorem ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g : M.Domain}
       Eb_pool_d ω κ L X B J K P G D ∧ M.mem V X ∧ M.mem Q X ∧ M.IsRangeOf I V F ∧
       (∀ u v, Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L B J K V R' F G u v) ∧
       M.mem s X ∧ Fn0_d ω D s ∧ Wf_desc_d Q s := by
-  obtain ⟨B, hB, _, bounded⟩ := ep_desc_bound_l hZF source cover family system limit model elementary fn desc
-  obtain ⟨b, code⟩ := source.code
+  obtain_dep ⟨B, hB, _, bounded⟩ := ep_desc_bound_l hZF source cover family system limit model elementary fn desc
+  obtain_dep ⟨b, code⟩ := source.code
   let membership : BinarySchema 0 := { code := .mem 1 0 }
-  obtain ⟨R', hR, _, rel⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory membership (.mem ..)
+  obtain_dep ⟨R', hR, _, rel⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory membership (.mem ..)
     ⟨Fin.elim0, fun _ => B⟩ (fun i => Fin.elim0 i) hB hB
   have read x y : Rd_entry_d x y R' ↔ M.mem x B ∧ M.mem y B ∧ M.mem x y :=
     (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Iff.rfl)
   have relation x y (hx : M.mem x B) (hy : M.mem y B) : Rd_entry_d x y R' ↔ Rd_entry_d x y R :=
     ⟨fun h => (code.2 x y).mpr ⟨source.transitive B hB x hx, source.transitive B hB y hy, ((read x y).mp h).2.2⟩,
       fun h => (read x y).mpr ⟨hx, hy, ((code.2 x y).mp h).2.2⟩⟩
-  obtain ⟨P, G, D, V, Q, s, data⟩ := ep_bounded_desc_l hZF hDC source branches power family hL hF hB hR relation system limit fn desc bounded
-  exact ⟨B, R', P, G, D, V, Q, s, hB, hR, read, data⟩
+  obtain_dep ⟨P, G, D, V, Q, s, data⟩ := ep_bounded_desc_l hZF hDC source branches power family hL hF hB hR relation system limit fn desc bounded
+  exact_pack ⟨B, R', P, G, D, V, Q, s, hB, hR, read, data⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -288,7 +288,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一内部扩展器把源内代表下降图实现为原有界关系的下降图。 -/
 theorem It_local_d.realize_desc_l {ω κ K X R K' Y R' L F V B R₀ J P₀ G D V₀ s : M.Domain}
@@ -303,14 +303,14 @@ theorem It_local_d.realize_desc_l {ω κ K X R K' Y R' L F V B R₀ J P₀ G D V
   have family := loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
     (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV owner_power)
   have local_copy := loc
-  obtain ⟨_, _, hL, hF, _⟩ := local_copy
-  obtain ⟨P, N, H, hP, hN, hH, fn, fh, large, constraints⟩ := eb_source_constraints_l hZF source (inside L hL) hB
+  obtain_dep ⟨_, _, hL, hF, _⟩ := local_copy
+  obtain_dep ⟨P, N, H, hP, hN, hH, fn, fh, large, constraints⟩ := eb_source_constraints_l hZF source (inside L hL) hB
     pool.indices pool.functions hV₀ hR₀ (inside F hF) pool.carrier hs fs family.function links
-  obtain ⟨J', _, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L (inside L hL)
+  obtain_dep ⟨J', _, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L (inside L hL)
   have supports : Fn0_d ω J' N := fn.retarget_l (fun i a hia => by
-    obtain ⟨n, hn, ha, _⟩ := (indices a).mp (fn.bound_l hia).2
+    obtain_dep ⟨n, hn, ha, _⟩ := (indices a).mp (fn.bound_l hia).2
     exact (seq a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩)
-  obtain ⟨e, h, _, _, fe, fh', _, realize⟩ := es_source_joint_fiber_l hZF source owner inside agree owner_branches loc
+  obtain_dep ⟨e, h, _, _, fe, fh', _, realize⟩ := es_source_joint_fiber_l hZF source owner inside agree owner_branches loc
     hV owner_power hP hN hH seq supports fh large
   exact eb_desc_realize_l hZF source.omega pool fs fn fh fe fh' realize constraints
 
@@ -326,16 +326,16 @@ theorem It_local_d.source_wf_l {ω κ K X R K' Y R' L F V J O Z A p T S q c C W 
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
     (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV owner_power)).transfer_l reverse
   have local_copy := loc
-  obtain ⟨_, _, hL, hF, _⟩ := local_copy
+  obtain_dep ⟨_, _, hL, hF, _⟩ := local_copy
   apply wf_of_no_desc_l hZF hDC
   intro g fg dg
-  obtain ⟨B, R₀, P₀, G, D, V₀, Q, s, hB, hR₀, membership, pool, hV₀, _, _, edges, hs, fs, ds⟩ :=
+  obtain_dep ⟨B, R₀, P₀, G, D, V₀, Q, s, hB, hR₀, membership, pool, hV₀, _, _, edges, hs, fs, ds⟩ :=
     ep_source_desc_l hZF hDC source branches cover power family (inside L hL) (inside F hF) system limit model elementary fg dg
-  obtain ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner inside agree owner_branches hV owner_power hB hR₀ system.indices pool hV₀ hs fs
+  obtain_dep ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner inside agree owner_branches hV owner_power hB hR₀ system.indices pool hV₀ hs fs
     (fun i j u v hij hiu hjv => ((edges v u).mp (ds i j u v hij hiu hjv)).2.2)
   have wf : Wf_rel_d B R₀ := by
     intro A _ hn
-    obtain ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
+    obtain_dep ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
     exact ⟨a, ha, fun b hb hba => minimal b hb ((membership b a).mp hba).2.2⟩
   exact wf_no_desc_l hZF source.omega wf fv dv
 
@@ -350,8 +350,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem It_local_d.limit_l {ω κ K X R K' Y S L F V : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
@@ -362,11 +362,11 @@ theorem It_local_d.limit_l {ω κ K X R K' Y S L F V : M.Domain}
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
     (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV owner_power)).transfer_l reverse
-  obtain ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, elementary⟩ :=
+  obtain_dep ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, elementary⟩ :=
     loc.apply_l hZFC source owner hV owner_power reverse
   have wf := loc.source_wf_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power
     inside agree owner_branches hV owner_power system limit model elementary
-  exact ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, wf, elementary,
+  exact_pack ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, wf, elementary,
     ep_collapse_l hZF source family system limit model elementary wf⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

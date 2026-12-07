@@ -14,7 +14,7 @@ variable {σ : Signature.{u, v, w}}
 set_option autoImplicit false
 
 /-- 参数列占据替换的前缀槽位，剩余槽位由给定映射处理。 -/
-def Arguments.substitutionWith {bound free tail : SortContext σ}
+noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
     (rest : VariableSubstitution σ tail bound free) :
     {slots : SortContext σ} → Arguments σ bound free slots →
       VariableSubstitution σ (slots ++ tail) bound free
@@ -23,7 +23,7 @@ def Arguments.substitutionWith {bound free tail : SortContext σ}
       VariableSubstitution.cons head (remaining.substitutionWith rest)
 
 /-- 仅关闭指定前缀；列表头是最内层的新增自由槽。 -/
-def Formula.existsFreePrefix {bound free : SortContext σ} :
+noncomputable def Formula.existsFreePrefix {bound free : SortContext σ} :
     (slots : SortContext σ) → Formula σ bound (slots ++ free) → Formula σ bound free
   | [], body => body
   | sort :: remaining, body => existsFreePrefix remaining (body.existsFreeTop sort)

@@ -139,7 +139,7 @@ theorem is_relation_subset_double_union_square
 /-! ## 关系平方见证 -/
 
 /-- 双重并集及其平方作为关系界的结构化存在公式。 -/
-def relation_square_witnesses {bound free : SetContext}
+noncomputable def relation_square_witnesses {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let double : SetTerm bound (SetSort.set :: free) := .fvar .here
   let square : SetTerm bound (SetSort.set :: SetSort.set :: free) :=

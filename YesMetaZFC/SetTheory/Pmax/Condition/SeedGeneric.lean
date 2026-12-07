@@ -7,10 +7,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
-def Co_normal_d (D κ U : M.Domain) : Prop :=
+noncomputable def Co_normal_d (D κ U : M.Domain) : Prop :=
   ∀ A r, M.mem A U → M.mem r D → Fn0_d A κ r →
     (∀ a b, M.mem a A → Rd_entry_d a b r → M.mem b a) →
     ∃ b B, M.mem b κ ∧ M.mem B U ∧ M.MemberSubset B A ∧ ∀ a, M.mem a B → Rd_entry_d a b r
@@ -44,15 +44,15 @@ theorem co_seed_generic_l {ω D c R Q T p : M.Domain} (hw : M.IsOmega ω) (dc : 
     (order : Cond_order_d M Q T Q) (pq : M.mem p Q) :
     ∃ U, M.mem p U ∧ Gset_d Q T Q D U ∧
       Generic_d (smdl_structure_l I (R := R) src.1.2.1) ⟨Q,qD⟩ ⟨T,tD⟩ ⟨Q,qD⟩ (fun x => M.mem x.val U) := by
-  obtain ⟨h,hi⟩ := count
-  obtain ⟨e,ef,retract⟩ := ZF.injection_retract_l I Z hi (fun _ h => h) (tr Q qD p pq)
-  obtain ⟨f,u,ff,fu,run,zero⟩ := gn_run_exists_l Z hw dc order ef pq
-  obtain ⟨N,E,U,range,reads,entries,g,_⟩ := gn_run_filter_l Z hw order (fn0_of_function_l kp ef) ff fu run
+  obtain_dep ⟨h,hi⟩ := count
+  obtain_dep ⟨e,ef,retract⟩ := ZF.injection_retract_l I Z hi (fun _ h => h) (tr Q qD p pq)
+  obtain_dep ⟨f,u,ff,fu,run,zero⟩ := gn_run_exists_l Z hw dc order ef pq
+  obtain_dep ⟨N,E,U,range,reads,entries,g,_⟩ := gn_run_filter_l Z hw order (fn0_of_function_l kp ef) ff fu run
   have old x : M.mem x N ↔ M.mem x D := ⟨fun xN => ((range x).mp xN).elim fun _ h => ef.output_mem_of_pairMember h,
     fun xd => by
-      obtain ⟨i,_,xi⟩ := hi.1.2.2 x xd
+      obtain_dep ⟨i,_,xi⟩ := hi.1.2.2 x xd
       exact (range x).mpr ⟨i,retract x i xi⟩⟩
-  obtain ⟨z,hz,_⟩ := hw.1.1
+  obtain_dep ⟨z,hz,_⟩ := hw.1.1
   have pu := (entries p).mpr ⟨pq,z,p,zero z hz,order.refl p pq⟩
   let L := smdl_structure_l I (R := R) src.1.2.1
   let j : L.Domain → M.Domain := Subtype.val
@@ -66,7 +66,7 @@ theorem co_seed_generic_l {ω D c R Q T p : M.Domain} (hw : M.IsOmega ω) (dc : 
   intro a au A ad dense
   let v : L.Domain := ⟨a,tr Q qD a (g.proper a au).1⟩
   let B : L.Domain := ⟨A,ad⟩
-  obtain ⟨s,su,sB⟩ := native.meets v au B ((image_dense_set_kp_l Z.1 j inj full kD).mp dense)
+  obtain_dep ⟨s,su,sB⟩ := native.meets v au B ((image_dense_set_kp_l Z.1 j inj full kD).mp dense)
   exact ⟨s.val,su,(mem s B).mp sB⟩
 
 private theorem co_native_subset_l {D c R : M.Domain} (tr : M.TransitiveSet D) (src : Smem_d I c D R)
@@ -100,7 +100,7 @@ theorem co_pos_generic_props_l {κ D c R P J q H : M.Domain}
     (normal : Id_normal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
     (raw : Il_pos_generic_d D R κ J q H) :
     FilterZF.Rel_ultra_d (ℳ := M) κ P H ∧ Co_normal_d D κ H ∧ ∀ A, M.mem A H → ¬ M.mem A J := by
-  obtain ⟨Q,T,qD,tD,_,pos,ord,_,ultra⟩ := il_ideal_generic_l Z tr src kD κD pD jD power ideal
+  obtain_dep ⟨Q,T,qD,tD,_,pos,ord,_,ultra⟩ := il_ideal_generic_l Z tr src kD κD pD jD power ideal
   let L := smdl_structure_l I (R := R) src.1.2.1
   let e : L.Domain → M.Domain := Subtype.val
   let k : L.Domain := ⟨κ,κD⟩
@@ -125,24 +125,24 @@ theorem co_pos_generic_props_l {κ D c R P J q H : M.Domain}
   let q : L.Domain := ⟨Q,qD⟩
   let t : L.Domain := ⟨T,tD⟩
   have order₀ := co_pos_order_l Z tr src kD qD tD ord
-  obtain ⟨hD,positive,native⟩ := (il_pos_generic_iff_l Z src.1 k j q t order₀).mp raw
+  obtain_dep ⟨hD,positive,native⟩ := (il_pos_generic_iff_l Z src.1 k j q t order₀).mp raw
   let v (p : M.Domain) (ph : M.mem p H) : L.Domain := ⟨p,hD p ph⟩
   have proper p (ph : M.mem p H) : M.mem p Q ∧ p ≠ Q :=
     ⟨(mem (v p ph) q).mp (native.proper (v p ph) ph).1,
       fun eq => (native.proper (v p ph) ph).2 (Subtype.ext eq)⟩
   have g : Gset_d Q T Q D H := by
     refine ⟨proper,?_,?_,?_,?_⟩
-    · obtain ⟨a,ha⟩ := native.inhabited
+    · obtain_dep ⟨a,ha⟩ := native.inhabited
       exact ⟨a.val,ha⟩
     · intro a b ah bQ ab
       let w : L.Domain := ⟨b,tr Q qD b bQ⟩
       exact native.upward (v a ah) w ah ((mem w q).mpr bQ) ((ent (v a ah) w t).mpr ab)
     · intro a b ah bh
-      obtain ⟨w,wh,wa,wb⟩ := native.directed (v a ah) (v b bh) ah bh
+      obtain_dep ⟨w,wh,wa,wb⟩ := native.directed (v a ah) (v b bh) ah bh
       exact ⟨w.val,wh,(ent w (v a ah) t).mp wa,(ent w (v b bh) t).mp wb⟩
     · intro a ah A aD dense
       let w : L.Domain := ⟨A,aD⟩
-      obtain ⟨s,sh,sA⟩ := native.meets (v a ah) ah w ((image_dense_set_kp_l Z.1 e inj full kD).mp dense)
+      obtain_dep ⟨s,sh,sA⟩ := native.meets (v a ah) ah w ((image_dense_set_kp_l Z.1 e inj full kD).mp dense)
       exact ⟨s.val,sh,(mem s w).mp sA⟩
   refine ⟨ultra H g,?_,fun A ah => ((pos A).mp (proper A ah).1).2⟩
   intro A r ah rD rf reg
@@ -151,9 +151,9 @@ theorem co_pos_generic_props_l {κ D c R P J q H : M.Domain}
   let ρ : Env L 3 := ⟨fun i => [a,k,s].get i,fun _ => a⟩
   have f₀ : Fn0_d a k s := (fn0_sat_l kD.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
     ((smem_delta_image_l I src tr (fn0_delta_l ..) ρ).mpr ((fn0_sat_l Z.1 (image_env_l e ρ) ..).mpr rf))
-  obtain ⟨b,B,bk,bh,ba,br⟩ := id_generic_normal_kp_l kD normal positive order₀ native (show M.mem a.val H from ah) f₀
+  obtain_dep ⟨b,B,bk,bh,ba,br⟩ := id_generic_normal_kp_l kD normal positive order₀ native (show M.mem a.val H from ah) f₀
     (fun x y xa xy => (mem y x).mpr (reg x.val y.val ((mem x a).mp xa) ((ent x y s).mp xy)))
-  exact ⟨b.val,B.val,(mem b k).mp bk,bh,(co_native_subset_l Z tr src B a).mp ba,
+  exact_pack ⟨b.val,B.val,(mem b k).mp bk,bh,(co_native_subset_l Z tr src B a).mp ba,
     fun x xB => (ent ⟨x,tr B.val B.property x xB⟩ b s).mp
       (br ⟨x,tr B.val B.property x xB⟩ ((mem ⟨x,tr B.val B.property x xB⟩ B).mpr xB))⟩
 
@@ -168,8 +168,8 @@ theorem co_seed_ideal_l {ω κ D c R P J p : M.Domain} (hw : M.IsOmega ω) (dc :
     (pp : M.mem p P) (pj : ¬ M.mem p J) :
     ∃ Q U, M.mem p U ∧ Il_pos_generic_d D R κ J Q U ∧ FilterZF.Rel_ultra_d (ℳ := M) κ P U ∧
       Co_normal_d D κ U ∧ ∀ A, M.mem A U → ¬ M.mem A J := by
-  obtain ⟨Q,T,qD,tD,_,pos,ord,order,_⟩ := il_ideal_generic_l Z tr src kD κD pD jD power ideal
-  obtain ⟨U,pu,g,native⟩ := co_seed_generic_l Z hw dc tr src kD count qD tD order ((pos p).mpr ⟨pp,pj⟩)
+  obtain_dep ⟨Q,T,qD,tD,_,pos,ord,order,_⟩ := il_ideal_generic_l Z tr src kD κD pD jD power ideal
+  obtain_dep ⟨U,pu,g,native⟩ := co_seed_generic_l Z hw dc tr src kD count qD tD order ((pos p).mpr ⟨pp,pj⟩)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let k : L.Domain := ⟨κ,κD⟩
   let j : L.Domain := ⟨J,jD⟩

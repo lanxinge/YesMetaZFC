@@ -11,14 +11,14 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_pr_bounds_d (I : kpair_convention_l.Interpretation M) (F G b D N A Q : M.Domain) : Prop :=
+noncomputable def Row_pr_bounds_d (I : kpair_convention_l.Interpretation M) (F G b D N A Q : M.Domain) : Prop :=
   ∀ i j x y α B R p τ q σ, M.SuccessorOf j i → Entry_d M i x Q → Entry_d M j y Q →
     Entry_d M i α A → Entry_d M α B F → Entry_d M α R G → KPair_d M x p τ → KPair_d M y q σ →
     Name_d M B σ ∧ ∀ k z γ C T r η, (M.mem j k ∨ j = k) → Entry_d M k z Q → Entry_d M k γ A →
       Entry_d M γ C F → Entry_d M γ T G → KPair_d M z r η → Row_cut_lower_d I α B R b D N σ p γ T r
 
 variable (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
@@ -30,7 +30,7 @@ theorem row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
     (hs : ∀ i j y z, M.SuccessorOf j i → Entry_d M i y Q → Entry_d M j z Q →
       Row_pr_advance_d I F G b D V N A E i y z) : Row_pr_bounds_d I F G b D N A Q := by
   intro i j x y α B R p τ q σ hj hx hy hiα hB hR hxp hyq
-  obtain ⟨j', α', B', R', γ, C, T, U, hj', hiα', hjγ, hB', hR', hC, hT, _, hmove⟩ := hs i j x y hj hx hy
+  obtain_dep ⟨j', α', B', R', γ, C, T, U, hj', hiα', hjγ, hB', hR', hC, hT, _, hmove⟩ := hs i j x y hj hx hy
   have he := hZF.1.eq_of_same_members j' j (fun z => (hj' z).trans (hj z).symm)
   subst j'
   have heα := hA.1.2 i α' α hiα' hiα
@@ -38,7 +38,7 @@ theorem row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
   have heB := h.conditions.2.1.2 α B' B hB' hB
   have heR := h.relations.2.1.2 α R' R hR' hR
   subst B'; subst R'
-  obtain ⟨p', τ', q', σ', _, _, _, hxp', hyq', hpq, hσ, _, _, _, _, _, _, hLow⟩ := hmove
+  obtain_dep ⟨p', τ', q', σ', _, _, _, hxp', hyq', hpq, hσ, _, _, _, _, _, _, hLow⟩ := hmove
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hxp hxp'
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hyq hyq'
   exact ⟨hσ, row_pr_bound_l hZF hω h hD hV hA hm hi hQ hv hs hB hR hσ hy hjγ hT hyq

@@ -26,8 +26,8 @@ theorem row_splice_exists_l (hZF : M.Models ZF) (α q p : M.Domain) : ∃ r, Row
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
     rfl
-  obtain ⟨a, ha⟩ := ZF.separation_exists_d hZF φ ρ p
-  obtain ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) q a
+  obtain_dep ⟨a, ha⟩ := ZF.separation_exists_d hZF φ ρ p
+  obtain_dep ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) q a
   refine ⟨r, fun v => (hr v).trans ?_⟩
   rw [ha v, hφ v]
   exact or_congr_right ⟨fun ⟨hv, i, s, his, hi⟩ => ⟨i, s, his, hv, hi⟩,
@@ -102,15 +102,15 @@ theorem row_splice_restore_l (hE : Extensional M) {α a p}
   intro v
   constructor
   · intro hv
-    obtain ⟨i, s, his⟩ := hp v hv
+    obtain_dep ⟨i, s, his⟩ := hp v hv
     classical
     by_cases hi : M.mem i α
-    · obtain ⟨w, hw, hwa⟩ := (hcut i s).mpr ⟨hi, v, his, hv⟩
+    · obtain_dep ⟨w, hw, hwa⟩ := (hcut i s).mpr ⟨hi, v, his, hv⟩
       exact Or.inl ((kpair_unique_l M hE hw his) ▸ hwa)
     · exact Or.inr ⟨i, s, his, hv, hi⟩
   · rintro (hv | ⟨_, _, _, hv, _⟩)
-    · obtain ⟨i, s, his⟩ := ha v hv
-      obtain ⟨w, hw, hwp⟩ := ((hcut i s).mp ⟨v, his, hv⟩).2
+    · obtain_dep ⟨i, s, his⟩ := ha v hv
+      obtain_dep ⟨w, hw, hwp⟩ := ((hcut i s).mp ⟨v, his, hv⟩).2
       exact (kpair_unique_l M hE hw his) ▸ hwp
     · exact hv
 
@@ -123,18 +123,18 @@ theorem row_splice_cut_l (hE : Extensional M) {α β q p r b d}
     (hrd : ∀ i s, Entry_d M i s d ↔ M.mem i β ∧ Entry_d M i s r)
     (hr : Row_splice_d M α q p r) : Row_splice_d M α q b d := by
   have mem {v i s X} (hv : KPair_d M v i s) (hs : Entry_d M i s X) : M.mem v X := by
-    obtain ⟨w, hw, hwX⟩ := hs
+    obtain_dep ⟨w, hw, hwX⟩ := hs
     exact (kpair_unique_l M hE hw hv) ▸ hwX
   intro v
   constructor
   · intro hv
-    obtain ⟨i, s, his⟩ := hd v hv
-    obtain ⟨hi, hir⟩ := (hrd i s).mp ⟨v, his, hv⟩
+    obtain_dep ⟨i, s, his⟩ := hd v hv
+    obtain_dep ⟨hi, hir⟩ := (hrd i s).mp ⟨v, his, hv⟩
     rcases (row_splice_entry_l M hr i s).mp hir with hq | ⟨hp, hiα⟩
     · exact Or.inl (mem his hq)
     · exact Or.inr ⟨i, s, his, mem his ((hb i s).mpr ⟨hi, hp⟩), hiα⟩
   · rintro (hv | ⟨i, s, his, hv, hi⟩)
-    · obtain ⟨i, s, his⟩ := hq v hv
+    · obtain_dep ⟨i, s, his⟩ := hq v hv
       have hqs : Entry_d M i s q := ⟨v, his, hv⟩
       exact mem his ((hrd i s).mpr ⟨hαβ i (hdom i s hqs), (row_splice_entry_l M hr i s).mpr (Or.inl hqs)⟩)
     · obtain ⟨hiβ, hp⟩ := (hb i s).mp ⟨v, his, hv⟩
@@ -147,10 +147,10 @@ theorem row_splice_nested_l (hE : Extensional M) {α β q b p d r} (hαβ : M.Me
   have cut v i s (hv : KPair_d M v i s) : M.mem v b ↔ M.mem i β ∧ M.mem v p := by
     constructor
     · intro hvb
-      obtain ⟨hi, w, hw, hwp⟩ := (hcut i s).mp ⟨v, hv, hvb⟩
+      obtain_dep ⟨hi, w, hw, hwp⟩ := (hcut i s).mp ⟨v, hv, hvb⟩
       exact ⟨hi, (kpair_unique_l M hE hw hv) ▸ hwp⟩
     · rintro ⟨hi, hvp⟩
-      obtain ⟨w, hw, hwb⟩ := (hcut i s).mpr ⟨hi, v, hv, hvp⟩
+      obtain_dep ⟨w, hw, hwb⟩ := (hcut i s).mpr ⟨hi, v, hv, hvp⟩
       exact (kpair_unique_l M hE hw hv) ▸ hwb
   intro v
   rw [hr v, hd v]
@@ -191,16 +191,16 @@ theorem row_append_splice_l (hE : Extensional M) {α t a q s p r}
 theorem row_splice_supp_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
     {k ω α q p r} (hω : M.IsOmega ω) (hq : Row_supp_d I k ω q) (hp : Row_supp_d I k ω p)
     (h : Row_splice_d M α q p r) : Row_supp_d I k ω r := by
-  obtain ⟨D, hD, hd⟩ := hq
-  obtain ⟨E, hE, he⟩ := hp
-  obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D E
-  obtain ⟨F, hF⟩ := coord_exists_l M hZF r
+  obtain_dep ⟨D, hD, hd⟩ := hq
+  obtain_dep ⟨E, hE, he⟩ := hp
+  obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D E
+  obtain_dep ⟨F, hF⟩ := coord_exists_l M hZF r
   have hu : Supp_size_d I k ω U := by
     cases k with
     | false => exact ZF.finite_union_l I hZF hω hd he hU
     | true => exact ZF.countable_union_two_l I hZF hω hd he hU
   refine ⟨F, hF, supp_size_subset_l I hZF hu (fun i hi => ?_)⟩
-  obtain ⟨s, hs⟩ := (hF i).mp hi
+  obtain_dep ⟨s, hs⟩ := (hF i).mp hi
   exact (hU i).mpr (((row_splice_entry_l M h i s).mp hs).elim
     (fun hs => Or.inl ((hD i).mpr ⟨s, hs⟩)) (fun hs => Or.inr ((hE i).mpr ⟨s, hs.1⟩)))
 

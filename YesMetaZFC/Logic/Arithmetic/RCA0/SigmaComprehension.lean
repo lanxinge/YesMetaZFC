@@ -4,15 +4,15 @@ import YesMetaZFC.Logic.Arithmetic.RCA0.Axioms
 namespace YesMetaZFC.Logic.Arithmetic.RCA0.SigmaComp
 open FirstOrder
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
-local notation "N" => Z2.sort_m.num
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Z2.sort_m.num
 
 inductive axiom_m : Sentence τ → Prop where
   | base {θ} : RCA0.theory_m θ → axiom_m θ
   | collect {Δ : SortContext τ} (φ : OpenFormula τ (N :: Δ)) : Sigma1_m φ →
       axiom_m (Metatheory.Formula.forall_close (Z2.comprehension_m φ))
 
-abbrev theory_m : Theory τ := axiom_m
+noncomputable abbrev theory_m : Theory τ := axiom_m
 
 theorem aca_derives_m {θ : Sentence τ} (h : theory_m θ) : Provable ACA0.theory_m θ := by
   cases h with

@@ -15,38 +15,38 @@ open ObjectHorn ObjectTermSyntax
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def constantRule (tag : Nat) : Rule where
+noncomputable def constantRule (tag : Nat) : Rule where
   arity := 2
   head := node 4 [.var 0, .var 1, node tag []]
 
-def relationRule (symbol : RelationSymbol) : Rule where
+noncomputable def relationRule (symbol : RelationSymbol) : Rule where
   arity := 3
   head := node 4 [.var 0, .var 1, rawNode 2 (cons (node symbol.ctorIdx []) (.var 2))]
   premises := [node 1 [.var 0, .var 1, .literal (signature.relDomain symbol).length, .var 2]]
 
-def equalityRule : Rule where
+noncomputable def equalityRule : Rule where
   arity := 4
   head := node 4 [.var 0, .var 1, node 3 [.var 2, .var 3]]
   premises := [node 0 [.var 0, .var 1, .var 2] , node 0 [.var 0, .var 1, .var 3]]
 
-def unaryRule (tag : Nat) (binder : Bool) : Rule where
+noncomputable def unaryRule (tag : Nat) (binder : Bool) : Rule where
   arity := 3
   head := node 4 [.var 0, .var 1, node tag [.var 2]]
   premises := [node 4 [if binder then .succ (.var 0) else .var 0, .var 1, .var 2]]
 
-def binaryRule (tag : Nat) : Rule where
+noncomputable def binaryRule (tag : Nat) : Rule where
   arity := 4
   head := node 4 [.var 0, .var 1, node tag [.var 2, .var 3]]
   premises := [node 4 [.var 0, .var 1, .var 2] , node 4 [.var 0, .var 1, .var 3]]
 
-def formulaRules : List Rule :=
+noncomputable def formulaRules : List Rule :=
   [constantRule 0, constantRule 1] ++ SyntaxDecode.relationSymbols.toList.map relationRule ++
   [equalityRule, unaryRule 4 false, binaryRule 5, binaryRule 6, binaryRule 7, binaryRule 8,
     unaryRule 9 true, unaryRule 10 true]
 
-def rules : List Rule := termRules ++ argumentRules ++ formulaRules
+noncomputable def rules : List Rule := termRules ++ argumentRules ++ formulaRules
 
-def rank (row : Nat) : Nat :=
+noncomputable def rank (row : Nat) : Nat :=
   ObjectCodeProjection.field row (if ObjectCodeProjection.tag row = 1 then 3 else 2)
 
 @[simp] theorem rank_term (bound free input : Nat) : rank (nodeValue 0 [bound, free, input]) = input := by
@@ -90,9 +90,9 @@ theorem descending : Descending rules rank := by
     | exact ObjectCodeProjection.node_field_lt _ [values 2, values 3] _ (List.mem_cons_of_mem _ List.mem_cons_self)
 
 /-- 检查器覆盖所有自然数，包括不编码任何语法树的输入。 -/
-def checked (bound free input : Nat) : Bool := ObjectHorn.check rules rank (nodeValue 4 [bound, free, input])
+noncomputable def checked (bound free input : Nat) : Bool := ObjectHorn.check rules rank (nodeValue 4 [bound, free, input])
 
-def condition {bound free : SetContext} (b f input : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (b f input : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 4 [b, f, input])
 
 @[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
@@ -101,7 +101,7 @@ def condition {bound free : SetContext} (b f input : SetTerm bound free) : SetFo
       condition (b.substituteMapped bs fs) (f.substituteMapped bs fs) (input.substituteMapped bs fs) := by
   simp [condition]
 
-def template : FormulaTemplate.Ternary where
+noncomputable def template : FormulaTemplate.Ternary where
   body := condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
 @[simp] theorem template_apply {bound free : SetContext} (b f input : SetTerm bound free) :

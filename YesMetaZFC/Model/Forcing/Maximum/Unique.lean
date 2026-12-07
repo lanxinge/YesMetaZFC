@@ -34,8 +34,8 @@ theorem unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
   have ex p hp hz := (forces_env_l hZF.1 (.existsE φ.code.erase)
     (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) ρ η (fun _ => rfl) p).mp (hEx p hp hz)
   have un p hp hz := (forces_env_l hZF.1 _ (unique_closed_l φ) ρ η (fun _ => rfl) p).mp (hUn p hp hz)
-  obtain ⟨A, hA, hSound, hPool⟩ := witness_pool_l (B := B) (R := R) (z := z) hZF φ η
-  obtain ⟨W, hAW, hW⟩ := hA
+  obtain_dep ⟨A, hA, hSound, hPool⟩ := witness_pool_l (B := B) (R := R) (z := z) hZF φ η
+  obtain_dep ⟨W, hAW, hW⟩ := hA
   let δ := ((η.push B).push R).push z
   let es : Fin n → Term (n+5) := fun i => .bound ⟨i.val+5, by omega⟩
   have hδ a b : (⟨fun i => (es i).eval ((δ.push a).push b), ((δ.push a).push b).free⟩ : Env M n) = η := by
@@ -45,7 +45,7 @@ theorem unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
   have hχ s p : χ.denote δ s p ↔ Forces_d M B R z φ.code.erase (η.push s) p := by
     simp only [schema_eval, χ, force_at_sat_l, args_cons_l, hδ]
     rfl
-  obtain ⟨s, hs, _, hMix⟩ := mixing_l O hZF χ δ hW (by
+  obtain_dep ⟨s, hs, _, hMix⟩ := mixing_l O hZF χ δ hW (by
     intro p q s t r hp hq hs ht hsp htq hrp hrq
     have hsN : Name_d M B s := ⟨W, hs, hW⟩
     have htN : Name_d M B t := ⟨W, ht, hW⟩
@@ -55,12 +55,12 @@ theorem unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
   have hsφ p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z φ.code.erase (η.push s) p := by
     apply (forces_regular_l O hZF φ.code.erase (η.push s) (push s hs)).2 p hp hz
     intro q hq
-    obtain ⟨r, hr, v, hv, hφ⟩ := forces_exists_dense_l hZF.1 (ex p hp hz) q hq
+    obtain_dep ⟨r, hr, v, hv, hφ⟩ := forces_exists_dense_l hZF.1 (ex p hp hz) q hq
     obtain ⟨u, hu⟩ := hPool r hr.1 v hv hφ
     have huW := (supp_entry_l M hW hAW hu).1
     have heq := hMix r u hr.1 huW ((hχ u r).mpr (hSound u r hu))
     exact ⟨r, hr, (forces_name_congr_l O hZF φ η hρ hs ⟨W, huW, hW⟩ hr.1 hr.2.1 heq).mpr (hSound u r hu)⟩
-  obtain ⟨t, _, htNorm, ht, hts⟩ := norm_name_exists_l O hZF hs
+  obtain_dep ⟨t, _, htNorm, ht, hts⟩ := norm_name_exists_l O hZF hs
   have htφ p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z φ.code.erase (ρ.push t) p :=
     (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).mpr
       ((forces_name_congr_l O hZF φ η hρ ht hs hp hz (hts p hp hz)).mpr (hsφ p hp hz))

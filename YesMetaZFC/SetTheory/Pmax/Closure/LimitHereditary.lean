@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- KP 中的恒等图已足以证明自然数的 Hartogs 高度严格超过自然数集。 -/
 theorem cl_omega_below_hartogs_l (kp : M.Models KP) {ω k : M.Domain}
@@ -15,7 +15,7 @@ theorem cl_omega_below_hartogs_l (kp : M.Models KP) {ω k : M.Domain}
   let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq .newest (.bound 1),delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq kp.1 ..
-  obtain ⟨f,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := ω) (B := ω)
+  obtain_dep ⟨f,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := ω) (B := ω)
     (fun x hx => ⟨x,hx,(sat x x).mpr rfl⟩)
     (fun x _ y t xy xt => ((sat x y).mp xy).trans ((sat x t).mp xt).symm)
   exact (height.2 ω (hw.isOrdinal kp)).mpr ⟨f,fn0_function_l kp fn,fun x y t xt yt =>
@@ -49,20 +49,20 @@ theorem cl_simultaneous_limit_hc_l {ω α T Q G H : M.Domain}
       N.Models KP ∧ ∃ w : N.Domain, N.IsOmega w ∧ Rd_entry_d w.val ω e ∧
         ∃ D Y ε, Cl_hc_core_d Z cone.model.2.1 w D Y ε := by
   have src i c (ic : Rd_entry_d i c Q) : ∃ W S, M.TransitiveSet W ∧ Smem_d I c W S := by
-    obtain ⟨k,ik⟩ := (dom i).mp ((diag.model_domain i).mpr ⟨c,ic⟩)
-    obtain ⟨W,S,sm,tr,_⟩ := theory i c k ic ik
+    obtain_dep ⟨k,ik⟩ := (dom i).mp ((diag.model_domain i).mpr ⟨c,ic⟩)
+    obtain_dep ⟨W,S,sm,tr,_⟩ := theory i c k ic ik
     exact ⟨W,S,tr,sm⟩
   have height i k c W S (ik : Rd_entry_d i k H) (ic : Rd_entry_d i c Q) (sm : Smem_d I c W S) :
       M.IsOrdinal k ∧ M.mem k W := by
-    obtain ⟨Y,V,old,tr,kp,_,_,ky,_,nk⟩ := theory i c k ic ik
+    obtain_dep ⟨Y,V,old,tr,kp,_,_,ky,_,nk⟩ := theory i c k ic ik
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old.1 sm.1
     exact ⟨(cl_inside_ordinal_l Z old tr kp ⟨k,ky⟩).mp nk.1,ky⟩
-  obtain ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,read,mx,mark,below,initial,bound,ord,iso,cut⟩ :=
+  obtain_dep ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,read,mx,mark,below,initial,bound,ord,iso,cut⟩ :=
     cl_simultaneous_limit_cut_l Z hw lim diag lin src dom height move fix
-  obtain ⟨i,hi⟩ := lim.2.1
-  obtain ⟨k,ik⟩ := (dom i).mp hi
-  obtain ⟨d,id⟩ := (diag.model_domain i).mp hi
-  obtain ⟨W,V,src,tr,kp,sep,wW,kW,nw,nk⟩ := theory i d k id ik
+  obtain_dep ⟨i,hi⟩ := lim.2.1
+  obtain_dep ⟨k,ik⟩ := (dom i).mp hi
+  obtain_dep ⟨d,id⟩ := (diag.model_domain i).mp hi
+  obtain_dep ⟨W,V,src,tr,kp,sep,wW,kW,nw,nk⟩ := theory i d k id ik
   obtain ⟨f,if₀⟩ := (cone.domain i).mp hi
   have em := cone.elementary i f d W V if₀ id src.1
   let W₀ := smdl_structure_l I (R := V) src.1.2.1
@@ -71,7 +71,7 @@ theorem cl_simultaneous_limit_hc_l {ω α T Q G H : M.Domain}
   have wf₀ : WellFounded W₀.mem := Subrelation.wf (fun h => (smem_member_l I src.1 src.2 _ _).mp h)
     (InvImage.wf (Subtype.val : W₀.Domain → M.Domain) wf)
   have ranks := cl_hc_ranks_l kp sep wf₀ nw nk
-  obtain ⟨w,wx,ww⟩ := em.1.1.2.2 ω wW
+  obtain_dep ⟨w,wx,ww⟩ := em.1.1.2.2 ω wW
   let w' : N.Domain := ⟨w,wx⟩
   let m' : N.Domain := ⟨m,mx⟩
   let ρ : Env W₀ 2 := ⟨Fin.cases ⟨ω,wW⟩ (fun _ => ⟨k,kW⟩),fun _ => ⟨ω,wW⟩⟩
@@ -87,10 +87,10 @@ theorem cl_simultaneous_limit_hc_l {ω α T Q G H : M.Domain}
   have wκ := (smem_member_l I src.1 src.2 ⟨ω,wW⟩ ⟨k,kW⟩).mp (cl_omega_below_hartogs_l kp nw nk)
   have wE := (cut w ω).mpr ⟨i,f,k,if₀,ik,wκ,ww⟩
   have well := il_relation_external_wf_l Z wf (iso.well_founded_l K)
-  obtain ⟨D,Y,ε,core⟩ := cl_hc_core_l Z cone.model.2.1 kp'.1 w' (fun A trA hc => by
-    obtain ⟨θ,th,F,h⟩ := after A trA hc
+  obtain_dep ⟨D,Y,ε,core⟩ := cl_hc_core_l Z cone.model.2.1 kp'.1 w' (fun A trA hc => by
+    obtain_dep ⟨θ,th,F,h⟩ := after A trA hc
     exact cl_hc_rank_collapse_l Z cone.model.2.1 below initial well kp'.1 A θ F trA th h)
-  exact ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,cone,sys,raw,read,mx,mark,below,initial,bound,ord,iso,
+  exact_pack ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,cone,sys,raw,read,mx,mark,below,initial,bound,ord,iso,
     cut,kp',w',nw',wE,D,Y,ε,core⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -9,8 +9,8 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
-local notation "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 由原大扩张中实际读出的滤子构造中间商。商的稠密集来自原大偏序的正条件，
     两次扩张与原大扩张的同构逐个固定地面参数。 -/
@@ -38,8 +38,8 @@ theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
         Dense_set_d E D U D A ∧ E.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP ZE)) A (k κ) ∧
         Miso_over_d (ext E ZE D U D L) (ext M z P R P G)
           (fun a => Gval_d E D U D L (k a)) (Gval_d M P R P G) := by
-  obtain ⟨p,𝒟,K,S,e,C,L,V,d,F,hp,nh,_⟩ := gn_value_complete_l z O OQ g gb ty i ii ifull ic small bound
-  obtain ⟨H,h,filter,A,J,_,_,_,_,_,_,B,_,_,c,hc,k,ki,kf,kc,D,read,_,_,_,Γ,fn,basis,tr,ξ,ν,_,_,_,
+  obtain_dep ⟨p,𝒟,K,S,e,C,L,V,d,F,hp,nh,_⟩ := gn_value_complete_l z O OQ g gb ty i ii ifull ic small bound
+  obtain_dep ⟨H,h,filter,A,J,_,_,_,_,_,_,B,_,_,c,hc,k,ki,kf,kc,D,read,_,_,_,Γ,fn,basis,tr,ξ,ν,_,_,_,
     b',W,C',S',U,_,_,_,edge,OU,hU,_,_,_,_,_,_,_,iso⟩ := nh.quotient_l z g hp
   have eq : H = (fun q => (ext M z P R P G).mem (i q) Y) := by
     funext q
@@ -49,23 +49,23 @@ theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
     · rintro ⟨t,ct,hit⟩
       exact (qval_mem_forcing_l O z g (ic q t ct) ty).mp hit
     · intro hq
-      obtain ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 q
+      obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 q
       exact ⟨t,ct,(qval_mem_forcing_l O z g (ic q t ct) ty).mpr hq⟩
   subst H
   let E := ext M z Q T Q (fun q => (ext M z P R P G).mem (i q) Y)
   let ZE := preserves_zf_l OQ z small
   let J₀ := kp_pair_l (ZF.modelsKP ZE)
   have old x (hx : E.mem x D) : ∃ v, M.mem v L ∧ k v = x := by
-    obtain ⟨a,ha,_,eq,_⟩ := (read x).mp hx
+    obtain_dep ⟨a,ha,_,eq,_⟩ := (read x).mp hx
     exact ⟨a,ha,eq⟩
   have cL := (nh.localFamily C).mpr ⟨nh.cone,fun _ h => h⟩
   have cne : C ≠ d := fun eq => nh.localEmpty p (eq ▸ nh.point)
   have below a (ha : M.mem a L) : Entry_d M a C V :=
     (nh.localOrder a C ha cL).mpr ((nh.localFamily a).mp ha).2
-  obtain ⟨x,hx⟩ := hU.inhabited
-  obtain ⟨a,ha,ha0,eq,good⟩ := (read x).mp (hU.proper x hx).1
+  obtain_dep ⟨x,hx⟩ := hU.inhabited
+  obtain_dep ⟨a,ha,ha0,eq,good⟩ := (read x).mp (hU.proper x hx).1
   have cD : E.mem (k C) D := (read _).mpr ⟨C,cL,cne,rfl,fun u y hu hit uy => by
-    obtain ⟨r,hr,hy⟩ := good u y hu hit uy
+    obtain_dep ⟨r,hr,hy⟩ := good u y hu hit uy
     exact ⟨r,⟨hr.1,hr.2.1,nh.target.order.trans r a C hr.1 ha cL hr.2.2 (below a ha)⟩,hy⟩⟩
   have entry := image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP z)) ZE.1
   have top y (hy : E.mem y D) : Entry_d E y (k C) U := by
@@ -75,30 +75,30 @@ theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have subC {a} (ha : M.mem a C) : M.mem a P := (nh.cone.1 a ha).1
   have OC : Preord_d M C R :=
     ⟨fun a ha => O.refl a (subC ha),fun a b c ha hb hc => O.trans a b c (subC ha) (subC hb) (subC hc)⟩
-  obtain ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := quotient_basis_l z ZE k ki kf OC fn D
+  obtain_dep ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := quotient_basis_l z ZE k ki kf OC fn D
   have map := basis₀.map_l z ZE ki kf O nh.cone nh.localFamily nh.localOrder fn basis old edge mapFn tr
   obtain ⟨A₀,ran⟩ := ZF.exists_range_of_setFunction ZE J₀ mapFn.1 mapFn.2.1
   have sub : E.MemberSubset A₀ D := fun a ha => by
-    obtain ⟨q,qa⟩ := (ran a).mp ha
+    obtain_dep ⟨q,qa⟩ := (ran a).mp ha
     exact mapFn.output_mem_of_pairMember qa
   have dense : Dense_set_d E D U D A₀ :=
     ⟨fun a ha => ⟨sub a ha,fun eq => KP.mem_irrefl_d (ZF.modelsKP ZE) D (eq ▸ sub a ha)⟩,
       fun a ha ne => by
-        obtain ⟨p,q,pq,qa⟩ := map.dense a ha ne
+        obtain_dep ⟨p,q,pq,qa⟩ := map.dense a ha ne
         exact ⟨q,⟨(map.domain p q pq).2.1,(map.domain p q pq).2.2,qa⟩,(ran q).mpr ⟨p,pq⟩⟩⟩
   have f : E.IsSetFunctionFromTo J₀ F₀ B₀ A₀ :=
     ⟨mapFn.1,mapFn.2.1,fun a ha => (mapFn.2.2 a ha).imp fun q h => ⟨(ran q).mpr ⟨a,h.2⟩,h.2⟩⟩
   have sur : E.IsSetSurjectiveOnto J₀ F₀ B₀ A₀ := fun a ha => by
-    obtain ⟨p,pa⟩ := (ran a).mp ha
+    obtain_dep ⟨p,pa⟩ := (ran a).mp ha
     exact ⟨p,mapFn.input_mem_of_pairMember pa,pa⟩
   have sm := basis₀.size_l z ZE ki kf (fun p hp => (nh.cone.1 p hp).1) size
   have ord := image_ordinal_l k ki kf z.1 (internal_foundation_l OQ z small) oκ
-  exact ⟨c,hc,k,ki,kf,kc,fun a => (gval_check_map_l OQ z small hc k kc a (k a)).mpr rfl,
+  exact_pack ⟨c,hc,k,ki,kf,kc,fun a => (gval_check_map_l OQ z small hc k kc a (k a)).mpr rfl,
     D,U,k C,A₀,_,OU,hU,ht,top,dense,ZF.ordinal_image_bound_l J₀ ZE ord sm f sur,iso.symm_l⟩
 
 variable (zC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l zC
-local notation "J" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l zC
+local_alias "J" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大扩张内读取小泛型后，SH11 比较两边实际顶条件的真值。
     同一实际中间商及检查嵌入同时比较任意高度和全部查询码，包含第一步新增的实参数。 -/
@@ -136,13 +136,13 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   let ZF₀ := preserves_zf_l O Z g
   let ZCE := preserves_zfc_l OQ zC small
   let ZE := ZFC.models_zf_l ZCE
-  obtain ⟨c,hc,k,ki,kf,kc,_,D,U,t,A,L,OU,hU,ht,top,dense,sz,iso⟩ :=
+  obtain_dep ⟨c,hc,k,ki,kf,kc,_,D,U,t,A,L,OU,hU,ht,top,dense,sz,iso⟩ :=
     cr_shell_quotient_l Z O OQ card.1.1 size g gb i ii ifull ic ty within small
   let V := ext E ZE D U D L
   let ZV := preserves_zf_l OU ZE hU
-  obtain ⟨e,ec,ef,ei⟩ := check_map_l OU ZE hU ht
+  obtain_dep ⟨e,ec,ef,ei⟩ := check_map_l OU ZE hU ht
   have eg x := (gval_check_map_l OU ZE hU ht e ec x (e x)).mpr rfl
-  obtain ⟨f,fm,fi,fo,fg⟩ := iso
+  obtain_dep ⟨f,fm,fi,fo,fg⟩ := iso
   have base a : f (e (k a)) = i a :=
     ((fg a _).mp (eg (k a))).unique_l O Z g ((gval_check_map_l O Z g gb i ic a (i a)).mpr rfl)
   have ff a x : F.mem x (f a) ↔ ∃ b, V.mem b a ∧ f b = x := by
@@ -176,12 +176,12 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   have pF := p.ground_image_l Z ZF₀ i ii ifull hw ωF height
   have pV := pE.ground_image_l ZE ZV e ei ef ωE ωV funE
   have emptyE x (hx : E.mem x (k o)) : False := by
-    obtain ⟨a,ha,_⟩ := (kf o x).mp hx
+    obtain_dep ⟨a,ha,_⟩ := (kf o x).mp hx
     exact empty a ha
   have rowE := (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP Z)) ZE.1 o κ η).mp row
-  obtain ⟨n,hn⟩ := rp_name_exists_l ZE ωE funE pE
-  obtain ⟨m,hm⟩ := rp_name_exists_l ZF₀ ωF funF pF
-  obtain ⟨u,hu⟩ := rp_name_exists_l ZV ωV funV pV
+  obtain_dep ⟨n,hn⟩ := rp_name_exists_l ZE ωE funE pE
+  obtain_dep ⟨m,hm⟩ := rp_name_exists_l ZF₀ ωF funF pF
+  obtain_dep ⟨u,hu⟩ := rp_name_exists_l ZV ωV funV pV
   let ρ : Env V 4 := ⟨fun j => [e (k ω),e (k η),e (k B),u].get j,fun _ => u⟩
   have huF : Rp_name_d ZF₀ (i ω) (i η) (i B) (f u) := by
     let ψ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
@@ -191,7 +191,7 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
     change Rp_name_d ZF₀ (f (e (k ω))) (f (e (k η))) (f (e (k B))) (f u) at sat
     simpa only [base] using sat
   have eq := (huF.unique_l ZF₀ hm)
-  refine ⟨c,hc,k,ki,kf,kc,f ∘ e,fi.comp ei,full,base,n,m,hn,hm,?_⟩
+  refine_pack ⟨c,hc,k,ki,kf,kc,f ∘ e,fi.comp ei,full,base,n,m,hn,hm,?_⟩
   intro δ r
   have smallTruth := cr_small_dense_top_l ZCE (δ := k δ) (r := r)
     ωE funE emptyE rowE cardE sz pE hn OU top dense hU ht e eg hu

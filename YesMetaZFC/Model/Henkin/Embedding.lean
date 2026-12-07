@@ -22,7 +22,7 @@ variable {σ : Signature.{u, v, w}}
 /-! ## 重命名与替换的提升 -/
 
 /-- 原签名重命名在 Henkin 扩张中的同一排序映射。 -/
-def liftRenaming
+noncomputable def liftRenaming
     {sourceBound sourceFree targetBound targetFree : SortContext σ} :
     Renaming σ sourceBound sourceFree targetBound targetFree →
       Renaming (HSignature σ) sourceBound sourceFree targetBound targetFree
@@ -31,14 +31,14 @@ def liftRenaming
       .map boundRenaming freeRenaming
 
 /-- 原签名变量替换逐项提升到 Henkin 扩张。 -/
-def liftVariableSubstitution
+noncomputable def liftVariableSubstitution
     {source targetBound targetFree : SortContext σ}
     (substitution : VariableSubstitution σ source targetBound targetFree) :
     VariableSubstitution (HSignature σ) source targetBound targetFree :=
   fun entry => liftTerm (substitution entry)
 
 /-- 原签名替换逐项提升到 Henkin 扩张。 -/
-def liftSubstitution
+noncomputable def liftSubstitution
     {sourceBound sourceFree targetBound targetFree : SortContext σ} :
     Substitution σ sourceBound sourceFree targetBound targetFree →
       Substitution (HSignature σ) sourceBound sourceFree
@@ -586,7 +586,7 @@ theorem liftFormula_not_usesWitness
       liftTerm_not_usesWitness, liftArguments_not_usesWitness]
 
 /-- 原理论在 Henkin 签名中的像。成员必须精确来自一条原理论闭句。 -/
-def liftTheory (T : Theory σ) : Theory (HSignature σ) :=
+noncomputable def liftTheory (T : Theory σ) : Theory (HSignature σ) :=
   fun sentence =>
     ∃ source : Sentence σ, T source ∧ liftFormula source = sentence
 
@@ -615,7 +615,7 @@ theorem liftTheory_avoids
 namespace HilbertBaseAxiom
 
 /-- 原签名逻辑公理逐构造提升为 Henkin 签名逻辑公理。 -/
-def liftHenkin
+noncomputable def liftHenkin
     {free : SortContext σ} {formula : OpenFormula σ free}
     (hAxiom : HilbertBaseAxiom σ formula) :
     HilbertBaseAxiom (HSignature σ) (liftFormula formula) := by
@@ -803,7 +803,7 @@ end HilbertBaseAxiom
 namespace HilbertDerivation
 
 /-- 原签名 Hilbert 推导逐节点提升到 Henkin 签名。 -/
-def liftHenkin {T : Theory σ}
+noncomputable def liftHenkin {T : Theory σ}
     {free : SortContext σ} {formula : OpenFormula σ free} :
     HilbertDerivation T free formula →
       HilbertDerivation (liftTheory T) free (liftFormula formula)
@@ -880,7 +880,7 @@ end Derives
 /-! ## 结构还原与语义保持 -/
 
 /-- 忘掉 Henkin 见证常量，得到原签名结构。 -/
-def henkinReduct
+noncomputable def henkinReduct
     (M : Structure.{u, max u v, w, x} (HSignature σ)) :
     Structure.{u, v, w, x} σ where
   Carrier := M.Carrier
@@ -890,7 +890,7 @@ def henkinReduct
   relInterp := M.relInterp
 
 /-- Henkin 环境在原签名还原上的同载体环境。 -/
-def henkinReductEnv
+noncomputable def henkinReductEnv
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
     {bound free : SortContext σ} (env : Env M bound free) :
     Env (henkinReduct M) bound free where

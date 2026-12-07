@@ -10,20 +10,20 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def cp_pair_l {n} (p q : Cp_code n) : Cp_code n := .op .pair p q .zero
-def cp_diff_l {n} (p q : Cp_code n) : Cp_code n := .op .diff p q .zero
-def cp_one_l {n} : Cp_code n := cp_pair_l .zero .zero
-def cp_not_l {n} (p : Cp_code n) : Cp_code n := cp_diff_l cp_one_l p
-def cp_and_l {n} (p q : Cp_code n) : Cp_code n := cp_diff_l p (cp_diff_l p q)
-def cp_or_l {n} (p q : Cp_code n) : Cp_code n := cp_not_l (cp_and_l (cp_not_l p) (cp_not_l q))
-def cp_imp_l {n} (p q : Cp_code n) : Cp_code n := cp_not_l (cp_diff_l p q)
-def cp_iff_l {n} (p q : Cp_code n) : Cp_code n := cp_and_l (cp_imp_l p q) (cp_imp_l q p)
-def cp_subset_l {n} (p q : Cp_code n) : Cp_code n := cp_not_l (.bunion (cp_diff_l p q) cp_one_l)
-def cp_member_l {n} (p q : Cp_code n) : Cp_code n := cp_subset_l (cp_pair_l p p) q
-def cp_equal_l {n} (p q : Cp_code n) : Cp_code n := cp_and_l (cp_subset_l p q) (cp_subset_l q p)
+noncomputable def cp_pair_l {n} (p q : Cp_code n) : Cp_code n := .op .pair p q .zero
+noncomputable def cp_diff_l {n} (p q : Cp_code n) : Cp_code n := .op .diff p q .zero
+noncomputable def cp_one_l {n} : Cp_code n := cp_pair_l .zero .zero
+noncomputable def cp_not_l {n} (p : Cp_code n) : Cp_code n := cp_diff_l cp_one_l p
+noncomputable def cp_and_l {n} (p q : Cp_code n) : Cp_code n := cp_diff_l p (cp_diff_l p q)
+noncomputable def cp_or_l {n} (p q : Cp_code n) : Cp_code n := cp_not_l (cp_and_l (cp_not_l p) (cp_not_l q))
+noncomputable def cp_imp_l {n} (p q : Cp_code n) : Cp_code n := cp_not_l (cp_diff_l p q)
+noncomputable def cp_iff_l {n} (p q : Cp_code n) : Cp_code n := cp_and_l (cp_imp_l p q) (cp_imp_l q p)
+noncomputable def cp_subset_l {n} (p q : Cp_code n) : Cp_code n := cp_not_l (.bunion (cp_diff_l p q) cp_one_l)
+noncomputable def cp_member_l {n} (p q : Cp_code n) : Cp_code n := cp_subset_l (cp_pair_l p p) q
+noncomputable def cp_equal_l {n} (p q : Cp_code n) : Cp_code n := cp_and_l (cp_subset_l p q) (cp_subset_l q p)
 
-def Cp_bit_d (P : Prop) (y : M.Domain) : Prop := ∀ t, M.mem t y ↔ (∀ z, ¬ M.mem z t) ∧ P
-def Cp_decides_d {n} (p : Cp_code n) (ρ : Env M n) (P : Prop) : Prop :=
+noncomputable def Cp_bit_d (P : Prop) (y : M.Domain) : Prop := ∀ t, M.mem t y ↔ (∀ z, ¬ M.mem z t) ∧ P
+noncomputable def Cp_decides_d {n} (p : Cp_code n) (ρ : Env M n) (P : Prop) : Prop :=
   ∀ y, Cp_eval_d p ρ y → Cp_bit_d P y
 
 theorem Cp_decides_d.congr_l {n} {p : Cp_code n} {ρ : Env M n} {P Q : Prop}
@@ -112,12 +112,12 @@ theorem cp_bunion_bit_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code (n 
     (hq : ∀ z, M.mem z X → Cp_decides_d q (ρ.push z) (P z)) :
     Cp_decides_d (.bunion p q) ρ (∃ z, M.mem z X ∧ P z) := by
   intro y hy t
-  obtain ⟨X', R, hx, ht, hr, hy⟩ := hy
+  obtain_dep ⟨X', R, hx, ht, hr, hy⟩ := hy
   have he := cp_eval_unique_l hKP.1 p ρ hx hp; subst X'
   rw [hy t]
   constructor
   · rintro ⟨v, hvR, htv⟩
-    obtain ⟨z, hz, hv⟩ := (hr v).mp hvR
+    obtain_dep ⟨z, hz, hv⟩ := (hr v).mp hvR
     have h := (hq z hz v hv t).mp htv
     exact ⟨h.1, z, hz, h.2⟩
   · rintro ⟨he, z, hz, hp⟩

@@ -15,12 +15,12 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def CodeProof (𝒩 : Structure.{0,0,0,x} signature) (code conclusion : 𝒩.Carrier .set) : Prop :=
+noncomputable def CodeProof (𝒩 : Structure.{0,0,0,x} signature) (code conclusion : 𝒩.Carrier .set) : Prop :=
   ReducedProofPresentation.presentation.graph.condition.body.satisfies
     (templateEnv (.cons code (.cons conclusion .nil)))
 
 /-- 原证明关系加内部自然数 guard 的存在投影。 -/
-def ProvableCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion : 𝒩.Carrier .set) : Prop :=
+noncomputable def ProvableCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion : 𝒩.Carrier .set) : Prop :=
   ∃ proof, mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof conclusion
 
 theorem provableCode_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)

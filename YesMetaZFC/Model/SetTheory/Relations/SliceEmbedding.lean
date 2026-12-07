@@ -9,7 +9,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.slice_l {ω c d X R Y S j : M.Domain}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
@@ -56,9 +56,9 @@ theorem Smap_d.slice_image_l {ω c d X R Y S j : M.Domain}
       (Formula.satisfies ρ φ ↔ Formula.satisfies σ φ) := by
   have values i : ∃ y : (rt_model_l (M := smdl_structure_l I (R := S) my.2.1) D nd).Domain,
       Rd_entry_d (ρ.bound i).val.val y.val.val j := by
-    obtain ⟨y, hy, pair⟩ := map.1.1.2.2 (ρ.bound i).val.val (ρ.bound i).val.property
+    obtain_dep ⟨y, hy, pair⟩ := map.1.1.2.2 (ρ.bound i).val.val (ρ.bound i).val.property
     exact ⟨⟨⟨y, hy⟩, (map.relation_l I hZF hω mx my pair image).mp (ρ.bound i).property⟩, pair⟩
-  obtain ⟨v, hv⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice values
   have inhabited := nd
   obtain ⟨a⟩ := inhabited
   let σ := (⟨v, fun _ => a⟩ : Env (rt_model_l (M := smdl_structure_l I (R := S) my.2.1) D nd) n)
@@ -118,9 +118,9 @@ theorem smap_numeric_model_peer_l
   have points i : ∃ a, Rd_entry_d a (ρ.bound i).val j ∧ Rd_entry_d a (σ.bound i).val k := by
     rcases values i with ⟨h,h'⟩ | ⟨a,ha,ha'⟩
     · exact ⟨w₀,h.symm ▸ jl.1,h'.symm ▸ kr.1⟩
-    · obtain ⟨v,_,hav⟩ := root.injection.1.2.2 a (source.injection.1.input_mem_of_pairMember ha)
+    · obtain_dep ⟨v,_,hav⟩ := root.injection.1.2.2 a (source.injection.1.input_mem_of_pairMember ha)
       exact ⟨v,jl.2 a v _ hav ha,kr.2 a v _ hav ha'⟩
-  obtain ⟨v,hv⟩ := Classical.axiomOfChoice points
+  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice points
   let α : Env (smdl_structure_l I (R := R) mb.2.1) n :=
     ⟨fun i => ⟨v i,left.1.1.input_mem_of_pairMember (hv i).1⟩,fun _ => ⟨w₀,root.member⟩⟩
   exact (smap_source_l I hZF hω mb mx left φ closed α ρ (fun i => (hv i).1)).symm.trans
@@ -153,9 +153,9 @@ theorem smap_numeric_slice_peer_l
   have points i : ∃ a, Rd_entry_d a (ρ.bound i).val.val j ∧ Rd_entry_d a (σ.bound i).val.val k := by
     rcases values i with ⟨h, h'⟩ | ⟨a, ha, ha'⟩
     · exact ⟨w₀, h.symm ▸ jl.1, h'.symm ▸ kr.1⟩
-    · obtain ⟨v, _, hav⟩ := root.injection.1.2.2 a (source.injection.1.input_mem_of_pairMember ha)
+    · obtain_dep ⟨v, _, hav⟩ := root.injection.1.2.2 a (source.injection.1.input_mem_of_pairMember ha)
       exact ⟨v, jl.2 a v _ hav ha, kr.2 a v _ hav ha'⟩
-  obtain ⟨v, hv⟩ := Classical.axiomOfChoice points
+  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice points
   exact smap_slice_peer_l hZF hω mb mx my left right C D ct dt nc nd iC iD φ closed ρ σ v
     (fun i => (hv i).1) (fun i => (hv i).2)
 

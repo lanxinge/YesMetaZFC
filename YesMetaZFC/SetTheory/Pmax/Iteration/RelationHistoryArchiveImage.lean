@@ -7,7 +7,7 @@ open Descriptive InnerModel Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-def Il_archive_layout.image_m (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
+noncomputable def Il_archive_layout.image_m (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
     (b : Il_archive_layout M φ) : Il_archive_layout N φ :=
   ⟨j b.domainTag,j b.edgeTag,j b.rootTag,Nr_trace.image_m j φ b.children,
     j b.rankTag,j b.extTag,j b.matchTag,j b.coverTag,j b.selectTag⟩
@@ -17,7 +17,7 @@ theorem Il_archive_layout.tags_image_l (j : M.Domain → N.Domain) {n} {φ : Nr_
   simp only [Il_archive_layout.image_m,Il_archive_layout.tags_m,List.map_cons,List.map_append,
     List.map_nil,Nr_trace.tags_image_l]
 
-def il_fixed_image_m (j : M.Domain → N.Domain)
+noncomputable def il_fixed_image_m (j : M.Domain → N.Domain)
     (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x) {E : M.Domain}
     (q : Fin 22 × {x : M.Domain // M.mem x E}) : Fin 22 × {x : N.Domain // N.mem x (j E)} :=
   ⟨q.1,⟨j q.2.val,(full E _).mpr ⟨q.2.val,q.2.property,rfl⟩⟩⟩
@@ -82,9 +82,9 @@ theorem il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
     obtain ⟨q,cq⟩ := K.total a b
     have eq := kpair_unique_l N ent (image_kpair_l j full cq) c
     exact eq ▸ mem.mpr (keys n nd a b q aω bX cq)
-  obtain ⟨b,distinct,tagω⟩ := il_archive_layout_l ext hw ord
+  obtain_dep ⟨b,distinct,tagω⟩ := il_archive_layout_l ext hw ord
   let rules := il_archive_rules_m ω A k I J E S z one X b fixed
-  obtain ⟨B,spec,_⟩ := af_rules_forbidden_exact_l ext sep hw ord words rules
+  obtain_dep ⟨B,spec,_⟩ := af_rules_forbidden_exact_l ext sep hw ord words rules
   have spec' := af_forbidden_spec_image_l ext ent j inj full spec
   rw [il_archive_rules_image_l j full ω A k I J E S z one X b fixed] at spec'
   have distinct' : (b.image_m j).tags_m.Nodup := by

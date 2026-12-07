@@ -17,11 +17,11 @@ set_predicate Cmp_d / cmp_m (B R z p q) in M :=
   ⟪∃ r, below_sat_l(B, R, z, r, p) ∧ entry_sat_l(r, q, R)⟫
 
 
-def Antichain_d (B R z A : M.Domain) : Prop :=
+noncomputable def Antichain_d (B R z A : M.Domain) : Prop :=
   (∀ p, M.mem p A → M.mem p B ∧ p ≠ z) ∧
     ∀ p q, M.mem p A → M.mem q A → Cmp_d M B R z p q → p = q
 
-def Ccc_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω B R z : M.Domain) : Prop :=
+noncomputable def Ccc_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω B R z : M.Domain) : Prop :=
   ∀ A, Antichain_d M B R z A → M.CardinalLessOrEqual I A ω
 
 /-- 每个满足有限函数逐成员规格与反向包含规格的实际偏序均满足 CCC。 -/
@@ -38,7 +38,7 @@ theorem fn_ccc_l (hZFC : M.Models ZFC) {ω X Y B R} (hω : M.IsOmega ω)
   intro A hA
   apply ZFC.fn_ccc_l I hZFC hω hY (fun p hp => (hB p).mp (hA.1 p hp).1)
   intro p q hp hq hpq
-  obtain ⟨r, hr, hrp, hrq⟩ := ZF.fn_union_l I hZF hω
+  obtain_dep ⟨r, hr, hrp, hrq⟩ := ZF.fn_union_l I hZF hω
     ((hB p).mp (hA.1 p hp).1) ((hB q).mp (hA.1 q hq).1) hpq
   have hrB := (hB r).mpr hr
   exact hA.2 p q hp hq ⟨r,
@@ -58,7 +58,7 @@ theorem fn_order_ccc_l (hZFC : M.Models ZFC) {ω Y} (hω : M.IsOmega ω)
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨B, hB⟩ := ZF.fn_set_l I hZF ω X Y
-  obtain ⟨R, hR, O, _⟩ := subset_order_l M hZF B
-  exact ⟨B, R, hB, hR, O, fn_ccc_l M hZFC hω hY hB hR⟩
+  obtain_dep ⟨R, hR, O, _⟩ := subset_order_l M hZF B
+  exact_pack ⟨B, R, hB, hR, O, fn_ccc_l M hZFC hω hY hB hR⟩
 
 end YesMetaZFC.Model.Forcing.Internal

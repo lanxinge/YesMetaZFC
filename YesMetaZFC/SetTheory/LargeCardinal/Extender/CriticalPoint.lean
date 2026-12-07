@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /- 临界点计算只需源内主测度的正向条款。 -/
 set_predicate Ep_positive_d / ep_positive_m (ω κ X F) in M :=
@@ -22,10 +22,10 @@ theorem It_local_d.principal_l {ω κ K X R L F n a U B : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (loc : It_local_d I ω X R κ L F)
     (hn : M.mem n ω) (ha : Fn0_d n κ a) (haU : Rd_entry_d a U F) (hB : M.mem B X) :
     M.mem B U ↔ (∀ s, M.mem s B → Fn0_d n κ s) ∧ M.mem a B := by
-  obtain ⟨_, _, hL, hF, sat⟩ := (it_local_mem_l I source.code).mp loc
+  obtain_dep ⟨_, _, hL, hF, sat⟩ := (it_local_mem_l I source.code).mp loc
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp sat).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, principal, _⟩ := pre
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, principal, _⟩ := pre
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, source.omega_mem⟩⟩
   have au := rd_entry_transitive_l source.transitive hF haU
   let n' : (rt_model_l X nx).Domain := ⟨n, source.transitive ω source.omega_mem n hn⟩
@@ -49,34 +49,34 @@ theorem It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ' : M.Domain}
   have bound := ultra.support_l hZF source family coherent atoms normal hκ hL hm hn hκj
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hY := ultra.transitive_l hZF hn.1
-  refine ⟨hκ, source.cardinal_mem, hj.ordinal_l hZF source.omega source.transitive hY hm hn hκj hκ,
+  refine_pack ⟨hκ, source.cardinal_mem, hj.ordinal_l hZF source.omega source.transitive hY hm hn hκj hκ,
     hκj, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) κ (eq.symm ▸ bound κ hκL), ?_⟩
-  obtain ⟨X₀, R₀, Y₀, S₀, J, O, Z, A, p, T, V, q, b, C, W, i, e,
+  obtain_dep ⟨X₀, R₀, Y₀, S₀, J, O, Z, A, p, T, V, q, b, C, W, i, e,
     mx, my, system, limit, _, collapse, bij, _, _, constants, _, comp⟩ := ultra
-  obtain ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
-  obtain ⟨ey, es⟩ := smdl_unique_l I my.1 hn.1
+  obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
+  obtain_dep ⟨ey, es⟩ := smdl_unique_l I my.1 hn.1
   subst X₀ R₀ Y₀ S₀
   have seed := (ep_seed_collapse_l hZF source hκ.transitive hL.transitive family coherent atoms normal
     system limit collapse (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
   intro α hα
   have hαX := source.transitive κ source.cardinal_mem α hα
-  obtain ⟨α', _, image⟩ := hj.1.1.2.2 α hαX
-  obtain ⟨n, ⟨o, ho, succ⟩, hnω⟩ := source.omega.exists_ordinalOne_mem
-  obtain ⟨a, fn, graph⟩ := ZF.exists_constantFunction hZF I (source := n) hα
+  obtain_dep ⟨α', _, image⟩ := hj.1.1.2.2 α hαX
+  obtain_dep ⟨n, ⟨o, ho, succ⟩, hnω⟩ := source.omega.exists_ordinalOne_mem
+  obtain_dep ⟨a, fn, graph⟩ := ZF.exists_constantFunction hZF I (source := n) hα
   have small := fn0_of_function_l (ZF.modelsKP hZF) fn
   have ha := small.mono_target_l (hL.transitive κ hκL)
   have single x (hx : M.mem x n) : x = o := ((succ x).mp hx).elim (fun h => (ho x h).elim) (hZF.1.eq_of_same_members x o)
   have haJ := (system.indices a).mpr ⟨n, hnω, ha, fun x y z hx hy =>
     (single x (fn.input_mem_of_pairMember hx)).trans (single y (fn.input_mem_of_pairMember hy)).symm⟩
-  obtain ⟨D, _, space⟩ := source.space_l hZF hnω
-  obtain ⟨f, hfX, coord⟩ := source.coordinate_l hZF hnω space succ.predecessor_mem
-  obtain ⟨E, _, value⟩ := ep_repr_exists_l hZF family system limit haJ ha space hfX
+  obtain_dep ⟨D, _, space⟩ := source.space_l hZF hnω
+  obtain_dep ⟨f, hfX, coord⟩ := source.coordinate_l hZF hnω space succ.predecessor_mem
+  obtain_dep ⟨E, _, value⟩ := ep_repr_exists_l hZF family system limit haJ ha space hfX
     (coord.1.mono_target_l (source.transitive κ source.cardinal_mem))
-  obtain ⟨g, _, _, constant, H, rep, hH⟩ := ep_value_constant_l hZF source family system limit constants comp hnω haJ ha space hαX image
-  obtain ⟨U, haU⟩ := family.total n a hnω ha
+  obtain_dep ⟨g, _, _, constant, H, rep, hH⟩ := ep_value_constant_l hZF source family system limit constants comp hnω haJ ha space hαX image
+  obtain_dep ⟨U, haU⟩ := family.total n a hnω ha
   have haX := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union source.omega_mem
     (source.transitive κ source.cardinal_mem) hnω small
-  obtain ⟨B, hBX, pair⟩ := (source.algebra_l (ZF.modelsKP hZF)).pair a a haX haX
+  obtain_dep ⟨B, hBX, pair⟩ := (source.algebra_l (ZF.modelsKP hZF)).pair a a haX haX
   have read x : M.mem x B ↔ x = a := (pair x).trans ⟨fun h => h.elim id id, Or.inl⟩
   have hBU := principal n a U D B hnω small space haU hBX
     (fun s hs => (space s).mpr ((read s).mp hs ▸ small)) ((read a).mpr rfl)

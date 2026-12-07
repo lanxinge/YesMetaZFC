@@ -16,7 +16,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} {B R z A T : M.Domain}
 
-def dn_s : UnarySchema 2 := {
+noncomputable def dn_s : UnarySchema 2 := {
   code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
 
 /-- 条件域本身是稠密集；排除值取域本身，由基础公理保证它不是条件。 -/
@@ -68,7 +68,7 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
         ∃ s, M.mem s D ∧ Qval_d M B R z U s K := by
   let ρ := ord_env_l M A T
   have fallback p hp hz := dense_full_force_l O hZF hA hT hp hz (pre p hp hz)
-  obtain ⟨W, pool⟩ := name_pool_exists_l M hZF hA hA
+  obtain_dep ⟨W, pool⟩ := name_pool_exists_l M hZF hA hA
   let δ := ((ρ.push B).push R).push z
   let e : Fin 3 → Term 6 := Fin.cases .newest (Fin.cases (.bound 4) (fun _ => .bound 5))
   let χ : UnarySchema 5 := {
@@ -82,17 +82,17 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     apply imp_congr_right; intro _
     exact forces_env_l hZF.1 dn_s.code.erase dn_s.code.closed _ _
       (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) p
-  obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF χ δ W
+  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d hZF χ δ W
   have hd' s := (hd s).trans (and_congr_right fun _ => spec s)
   refine ⟨W, D, pool, hd', ?_⟩
   intro U generic C S K valueA valueT dense
-  obtain ⟨s, _, value⟩ := value_name_l K
+  obtain_dep ⟨s, _, value⟩ := value_name_l K
   obtain ⟨q, hq, valueq⟩ : ∃ q, M.mem q W ∧ Qval_d M B R z U q K := by
-    obtain ⟨H, hull, bound⟩ := pool
-    obtain ⟨q, _, hq, _, vq⟩ := normalize_name_l O hZF generic hull.closed hull.left value valueA
+    obtain_dep ⟨H, hull, bound⟩ := pool
+    obtain_dep ⟨q, _, hq, _, vq⟩ := normalize_name_l O hZF generic hull.closed hull.left value valueA
       (fun x hx => (dense.1 x hx).1)
     exact ⟨q, (bound q).mpr (fun p hp => by
-      obtain ⟨a, b, ha, hb, pair⟩ := hq p hp
+      obtain_dep ⟨a, b, ha, hb, pair⟩ := hq p hp
       exact ⟨a, b, pair, ha, hb⟩), vq⟩
   let E := extension_l M hZF B R z U
   let η : Env E 3 := (ord_env_l E C S).push K
@@ -104,10 +104,10 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   have truth : Formula.satisfies η dn_s.code.erase := by
     simp only [schema_read, dn_s]
     exact (dense_set_sat_l E (extension_ext_l O hZF generic) η _ _ _ _).mpr dense
-  obtain ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic dn_s.code.erase dn_s.code.closed (ρ.push q) η values).mpr truth
-  obtain ⟨a, ha, all, eq⟩ := name_pool_patch_l O hZF dn_s ρ (Fin.cases hA (fun _ => hT))
+  obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic dn_s.code.erase dn_s.code.closed (ρ.push q) η values).mpr truth
+  obtain_dep ⟨a, ha, all, eq⟩ := name_pool_patch_l O hZF dn_s ρ (Fin.cases hA (fun _ => hT))
     pool hq pool.left fallback
-  obtain ⟨V, hv⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B a from ⟨W, ha, pool.closed⟩)
+  obtain_dep ⟨V, hv⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B a from ⟨W, ha, pool.closed⟩)
   have same : V = K := (qval_eq_l O hZF generic hv valueq).mp ⟨p, hp, eq p (generic.proper p hp).1 forced⟩
   exact ⟨a, (hd' a).mpr ⟨ha, all⟩, same ▸ hv⟩
 
@@ -123,7 +123,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Dn_family_d (B R z A T W D : M.Domain) : Prop := ∀ s, M.mem s D ↔ M.mem s W ∧
+noncomputable def Dn_family_d (B R z A T W D : M.Domain) : Prop := ∀ s, M.mem s D ↔ M.mem s W ∧
   ∀ p, M.mem p B → p ≠ z → Forces_d M B R z dn_s.code.erase ((ord_env_l M A T).push s) p
 
 set_predicate Dn_family_check_d / dn_family_m (B R z A T W D) in M satisfies dn_family_read_l :=
@@ -159,7 +159,7 @@ theorem Name_pool_d.dense_cover_l {B R z A T W D : M.Domain}
     (valueA : Qval_d M B R z G A P) (valueT : Qval_d M B R z G T U)
     (dense : Dense_set_d (extension_l M hZF B R z G) P U P K) :
     ∃ s, M.mem s D ∧ Qval_d M B R z G s K := by
-  obtain ⟨W',D',pool',family',cover⟩ := dense_names_l O hZF ⟨W,pool.left,pool.closed⟩ hT pre
+  obtain_dep ⟨W',D',pool',family',cover⟩ := dense_names_l O hZF ⟨W,pool.left,pool.closed⟩ hT pre
   have eq := name_pool_unique_l M hZF.1 pool' pool
   subst W'
   have eq := hZF.1.eq_of_same_members D' D (fun s => (family' s).trans (family s).symm)

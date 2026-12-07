@@ -34,10 +34,10 @@ theorem mh_cut_exists_l (hZF : M.Models ZF) {κ H A f a : M.Domain}
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
-  obtain ⟨g, hg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := A)
+  obtain_dep ⟨g, hg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := A)
     (fun ξ _ => by
       by_cases h : ∃ y, M.mem y A ∧ Rd_entry_d ξ y f
-      · obtain ⟨y, hy⟩ := h; exact ⟨y, (read ξ y).mpr (Or.inl hy)⟩
+      · obtain_dep ⟨y, hy⟩ := h; exact ⟨y, (read ξ y).mpr (Or.inl hy)⟩
       · exact ⟨a, (read ξ a).mpr (Or.inr ⟨h, rfl⟩)⟩)
     (fun ξ _ y z hy hz => by
       rcases (read ξ y).mp hy with hy | hy <;> rcases (read ξ z).mp hz with hz | hz
@@ -51,8 +51,8 @@ theorem mh_cut_exists_l (hZF : M.Models ZF) {κ H A f a : M.Domain}
   · exact fun ξ hξ h => (spec ξ a).mpr ⟨hξ, (read ξ a).mpr (Or.inr ⟨h, rfl⟩)⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 截值图确实属于原初等壳。 -/
 theorem mh_cut_mem_l {ω χ c d H R X S κ A f a : M.Domain}
@@ -61,7 +61,7 @@ theorem mh_cut_mem_l {ω χ c d H R X S κ A f a : M.Domain}
     (hκ : M.mem κ X) (hA : M.mem A X) (hfx : M.mem f X) (hax : M.mem a X)
     (hf : Fn0_d κ H f) (ha : M.mem a A) : ∃ g, M.mem g X ∧ Mh_cut_d κ A f a g := by
   have ht := ZF.h_transitive_l I hZF hH
-  obtain ⟨g, hg⟩ := mh_cut_exists_l hZF hf ha
+  obtain_dep ⟨g, hg⟩ := mh_cut_exists_l hZF hf ha
   have hgH := ZFC.h_function_l hZFC hω hχ hωχ hH (sub.subset κ hκ)
     ((fn0_function_l (ZF.modelsKP hZF) hg.1).mono_target_l I (ht A (sub.subset A hA)))
   let L := smdl_structure_l I (R := R) model.1.2.1
@@ -74,7 +74,7 @@ theorem mh_cut_mem_l {ω χ c d H R X S κ A f a : M.Domain}
   have read (b : L.Domain) : φ.denote ρ b ↔ Mh_cut_d κ A f a b.val := by
     apply (UnarySchema.read_open _ _ ρ b).trans
     exact (smem_delta_image_l I model ht (mh_cut_delta_l ..) (ρ.push b)).trans (mh_cut_sat_l hZF.1 ..)
-  obtain ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η
+  obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨g, hgH⟩, (read ⟨g, hgH⟩).mpr hg⟩
   exact ⟨b.val, b.property, (read ⟨b.val, sub.subset b.val b.property⟩).mp hb⟩
 
@@ -94,7 +94,7 @@ theorem mh_eval_low_l {ω χ c d H R X S κ U A α Y J C : M.Domain}
   intro y
   constructor
   · rintro ⟨hyY, hyA⟩
-    obtain ⟨f, hfx, hf, hfy⟩ := (eval y).mp hyY
+    obtain_dep ⟨f, hfx, hf, hfy⟩ := (eval y).mp hyY
     let L := smdl_structure_l I (R := R) model.1.2.1
     let N := smdl_structure_l I (R := S) sub.target.2.1
     let ρ : Env L 1 := ⟨fun _ => ⟨A, sub.subset A hA⟩, fun _ => ⟨A, sub.subset A hA⟩⟩
@@ -103,11 +103,11 @@ theorem mh_eval_low_l {ω χ c d H R X S κ U A α Y J C : M.Domain}
     have read (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val A := by
       apply (UnarySchema.denote_iff φ ρ a).trans
       exact (smem_delta_image_l I model ht (.mem ..) (ρ.push a)).trans (Formula.satisfies_mem_iff ..)
-    obtain ⟨a, ha⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
+    obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
       ⟨⟨y, (hf.bound_l hfy).2⟩, (read ⟨y, (hf.bound_l hfy).2⟩).mpr hyA⟩
-    obtain ⟨g, hgX, hg⟩ := mh_cut_mem_l hZFC hω hχ hωχ hH model sub elem hκ hA hfx a.property hf
+    obtain_dep ⟨g, hgX, hg⟩ := mh_cut_mem_l hZFC hω hχ hωχ hH model sub elem hκ hA hfx a.property hf
       ((read ⟨a.val, sub.subset a.val a.property⟩).mp ha)
-    obtain ⟨b, hbA, hgb⟩ := table.2.1 g ((family g).mpr ⟨hgX, hg.1⟩)
+    obtain_dep ⟨b, hbA, hgb⟩ := table.2.1 g ((family g).mpr ⟨hgX, hg.1⟩)
     have hyb := (fn0_function_l (ZF.modelsKP hZF) hg.1).1.2 α y b
       (hg.2.1 α hα y hyA hfy) (common g b hgb)
     have hbX := mh_value_mem_l I hZF hω ht model sub elem hκ hU hgX filter proper hg.1 (values g b hgb)

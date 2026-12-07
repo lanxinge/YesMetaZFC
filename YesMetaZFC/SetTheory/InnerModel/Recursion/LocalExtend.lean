@@ -48,14 +48,14 @@ theorem rc_local_extend_l (hKP : M.Models KP) {C A F T y : M.Domain} (hC : Rd_cl
   obtain ⟨p, hp⟩ := (kp_pair_l hKP).total A y
   have hP := rd_fun_enclosed_l hKP hC hA hop.enclosed_l hA (rd_opair_value_l hKP.1 hp)
   have hpC : M.mem p C := hP.elim fun B h => hc B h.1 p h.2.2
-  obtain ⟨G, _, hg⟩ := rd_insert_closed_l hKP hC (hc T hTC F h.graph) hpC
+  obtain_dep ⟨G, _, hg⟩ := rd_insert_closed_l hKP hC (hc T hTC F h.graph) hpC
   have hG := rd_insert_enclosed_l hKP hC hF hP hg
-  obtain ⟨S, hSC, hs⟩ := rd_insert_closed_l hKP hC (hc T hTC A h.domain) (hc T hTC A h.domain)
+  obtain_dep ⟨S, hSC, hs⟩ := rd_insert_closed_l hKP hC (hc T hTC A h.domain) (hc T hTC A h.domain)
   have st : M.TransitiveSet S := fun a ha b hb => (hs b).mpr (Or.inl (((hs a).mp ha).elim
     (fun ha => h.hereditary a ha b hb) (fun he => he ▸ hb)))
   have hS := rd_transitive_enclosed_l hKP hC hSC st
-  obtain ⟨W, hWC, hwt, hyW, hw⟩ := hop
-  obtain ⟨B, hBC, hb, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [T, W] (by
+  obtain_dep ⟨W, hWC, hwt, hyW, hw⟩ := hop
+  obtain_dep ⟨B, hBC, hb, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [T, W] (by
     intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     exact hx.elim (fun e => e ▸ rd_transitive_enclosed_l hKP hC hTC h.trans)
       (fun e => e ▸ rd_transitive_enclosed_l hKP hC hWC hwt))
@@ -65,12 +65,12 @@ theorem rc_local_extend_l (hKP : M.Models KP) {C A F T y : M.Domain} (hC : Rd_cl
     refine ⟨?_, ?_, ?_⟩
     · intro q hq
       rcases (hg q).mp hq with hq | rfl
-      · obtain ⟨a, ha, z, hz, hq⟩ := h.function.1 q hq
+      · obtain_dep ⟨a, ha, z, hz, hq⟩ := h.function.1 q hq
         exact ⟨a, (hs a).mpr (Or.inl ha), z, tb z hz, hq⟩
       · exact ⟨A, (hs A).mpr (Or.inr rfl), y, hyB, hp⟩
     · intro a ha
       rcases (hs a).mp ha with ha | he
-      · obtain ⟨z, hz, he⟩ := h.function.2.1 a ha
+      · obtain_dep ⟨z, hz, he⟩ := h.function.2.1 a ha
         exact ⟨z, tb z hz, (entry a z).mpr (Or.inl he)⟩
       · subst a; exact ⟨y, hyB, (entry A y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
     · intro a _ z _ v _ hz hv
@@ -79,15 +79,15 @@ theorem rc_local_extend_l (hKP : M.Models KP) {C A F T y : M.Domain} (hC : Rd_cl
       · exact (KP.mem_irrefl_d hKP A (hv.1 ▸ (h.function.bound_l hz).1)).elim
       · exact (KP.mem_irrefl_d hKP A (hz.1 ▸ (h.function.bound_l hv).1)).elim
       · exact hz.2.trans hv.2.symm
-  obtain ⟨D, hDC, hd⟩ := rc_local_cover_l hKP hC hBC hb st fn hS hG φ ρ (by
+  obtain_dep ⟨D, hDC, hd⟩ := rc_local_cover_l hKP hC hBC hb st fn hS hG φ ρ (by
     intro a ha z haz
     rcases (hs a).mp ha with ha | he
     · have hazF : Rd_entry_d a z F := ((entry a z).mp haz).elim id
         (fun he => (KP.mem_irrefl_d hKP A (he.1 ▸ ha)).elim)
-      obtain ⟨R, hRT, hr, hrφ⟩ := h.step a ha
-      obtain ⟨w, hwT, hw⟩ := hrφ z (h.function.bound_l hazF).2 hazF
+      obtain_dep ⟨R, hRT, hr, hrφ⟩ := h.step a ha
+      obtain_dep ⟨w, hwT, hw⟩ := hrφ z (h.function.bound_l hazF).2 hazF
       have old := res0_restriction_l hKP h.function hr
-      refine ⟨R, tb R hRT, w, tb w hwT, ⟨old.1, fun b v => ?_⟩, hw⟩
+      refine_pack ⟨R, tb R hRT, w, tb w hwT, ⟨old.1, fun b v => ?_⟩, hw⟩
       exact (old.2 b v).trans (and_congr_right fun hba =>
         ⟨fun he => (entry b v).mpr (Or.inl he), fun he => ((entry b v).mp he).elim id
           (fun e => (KP.mem_irrefl_d hKP A (e.1 ▸ h.hereditary a ha b hba)).elim)⟩)
@@ -95,7 +95,7 @@ theorem rc_local_extend_l (hKP : M.Models KP) {C A F T y : M.Domain} (hC : Rd_cl
       have he : z = y := ((entry A z).mp haz).elim
         (fun he => (KP.mem_irrefl_d hKP A (h.function.bound_l he).1).elim) And.right
       subst z
-      refine ⟨F, tb F h.graph, W, hL W (by simp), ⟨(fn0_function_l hKP h.function).1.1, fun b v => ?_⟩, hw⟩
+      refine_pack ⟨F, tb F h.graph, W, hL W (by simp), ⟨(fn0_function_l hKP h.function).1.1, fun b v => ?_⟩, hw⟩
       exact ⟨fun he => ⟨(h.function.bound_l he).1, (entry b v).mpr (Or.inl he)⟩,
         fun ⟨hbA, he⟩ => ((entry b v).mp he).elim id (fun e => (KP.mem_irrefl_d hKP A (e.1 ▸ hbA)).elim)⟩)
   exact hd.in_value_l hKP.1 hDC ((hs A).mpr (Or.inr rfl)) ((entry A y).mpr (Or.inr ⟨rfl, rfl⟩))

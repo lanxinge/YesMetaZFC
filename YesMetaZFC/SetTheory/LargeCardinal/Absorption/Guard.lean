@@ -19,8 +19,8 @@ theorem ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     ∃ Γ, ∀ q p d, Ag_drel_d Γ q p d ↔
       M.mem q Q ∧ M.mem p P ∧ M.mem d D ∧ Ag_demand_d Q T b q p d := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨A,prod⟩ := ZF.exists_cartesianProduct hZF I P D
-  obtain ⟨B,pairs⟩ := ZF.exists_cartesianProduct hZF I Q A
+  obtain_dep ⟨A,prod⟩ := ZF.exists_cartesianProduct hZF I P D
+  obtain_dep ⟨B,pairs⟩ := ZF.exists_cartesianProduct hZF I Q A
   let ρ : Env M 3 := ⟨fun i => [Q,T,b].get i,fun _ => Q⟩
   let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ q p d z,
     ⌜kpair_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,q,z) ∧ ⌜kpair_m⌝ₚ(z,p,d) ∧
@@ -33,18 +33,18 @@ theorem ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
   obtain ⟨Γ,read⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨Γ,fun q p d => ⟨?_,?_⟩⟩
   · rintro ⟨z,zp,a,aq,ha⟩
-    obtain ⟨hB,ht⟩ := (read a).mp ha
-    obtain ⟨q',hq,z',hz,az⟩ := (pairs a).mp hB
-    obtain ⟨r,s,t,w,ar,ws,hit⟩ := (sat a).mp ht
+    obtain_dep ⟨hB,ht⟩ := (read a).mp ha
+    obtain_dep ⟨q',hq,z',hz,az⟩ := (pairs a).mp hB
+    obtain_dep ⟨r,s,t,w,ar,ws,hit⟩ := (sat a).mp ht
     obtain ⟨rfl,rfl⟩ := I.injective aq az
     obtain ⟨rfl,rfl⟩ := I.injective aq ar
     obtain ⟨rfl,rfl⟩ := I.injective zp ws
-    obtain ⟨p',hp,d',hd,zd⟩ := (prod z).mp hz
+    obtain_dep ⟨p',hp,d',hd,zd⟩ := (prod z).mp hz
     obtain ⟨rfl,rfl⟩ := I.injective zp zd
     exact ⟨hq,hp,hd,hit⟩
   · rintro ⟨hq,hp,hd,hit⟩
-    obtain ⟨z,zp⟩ := I.total p d
-    obtain ⟨a,aq⟩ := I.total q z
+    obtain_dep ⟨z,zp⟩ := I.total p d
+    obtain_dep ⟨a,aq⟩ := I.total q z
     exact ⟨z,zp,a,aq,(read a).mpr ⟨(pairs a).mpr ⟨q,hq,z,(prod z).mpr ⟨p,hp,d,hd,zp⟩,aq⟩,
       (sat a).mpr ⟨q,p,d,z,aq,zp,hit⟩⟩⟩
 
@@ -55,7 +55,7 @@ theorem ag_drel_image_l (hM : M.Models KP) {N : Structure.{v}} (hN : Extensional
   have entry := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   refine ⟨fun ⟨z,zp,qz⟩ => ⟨j z,image_kpair_l j full zp,(entry q z Γ).mp qz⟩,?_⟩
   rintro ⟨z,zp,qz⟩
-  obtain ⟨a,ap⟩ := (kp_pair_l hM).total p d
+  obtain_dep ⟨a,ap⟩ := (kp_pair_l hM).total p d
   have eq := kpair_unique_l N hN zp (image_kpair_l j full ap)
   exact ⟨a,ap,(entry q a Γ).mpr (eq ▸ qz)⟩
 

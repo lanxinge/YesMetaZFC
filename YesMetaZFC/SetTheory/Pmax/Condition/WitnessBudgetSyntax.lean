@@ -67,11 +67,11 @@ theorem co_w_template0_iff_l (K : M.Models KP) {n} (φ : Rt_form_m n) {ω A B P 
     Co_w_template0_d K φ ω A B P F T ↔ Kq_template_d (kp_pair_l K) ω A B P F T φ := by
   constructor
   · intro h v hv
-    obtain ⟨s,b,seq,bB,pack,test⟩ := h v hv
-    exact ⟨s,b,(co_w_seq0_iff_l K).mp seq,bB,pack,test⟩
+    obtain_dep ⟨s,b,seq,bB,pack,test⟩ := h v hv
+    exact_pack ⟨s,b,(co_w_seq0_iff_l K).mp seq,bB,pack,test⟩
   · intro h v hv
-    obtain ⟨s,b,seq,bB,pack,test⟩ := h v hv
-    exact ⟨s,b,(co_w_seq0_iff_l K).mpr seq,bB,pack,test⟩
+    obtain_dep ⟨s,b,seq,bB,pack,test⟩ := h v hv
+    exact_pack ⟨s,b,(co_w_seq0_iff_l K).mpr seq,bB,pack,test⟩
 
 attribute [local simp] co_w_template0_m_freeClosed
 
@@ -83,16 +83,16 @@ private set_predicate Co_w_template_pair_d[ψ] / co_w_template_pair_m[ψ] (ω A 
     Co_w_template0_d[n,ψ] (ω,A,B,Q,F,T)⟫
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
-def Co_family_budget_d.fields_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) : Fin 20 → M.Domain :=
+noncomputable def Co_family_budget_d.fields_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) : Fin 20 → M.Domain :=
   fun i => [d.η,d.χ,d.β,d.C,d.c,d.R,d.power,d.B,d.P,d.Q,d.F,d.W,d.U,d.Tpos,d.Tneg,d.Te,d.Se,d.E,d.Fω,d.Jω].get i
 
 theorem Co_family_budget_d.core_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) :
     Co_w_budget0_d K ω Ω Λ A (d.fields_l CM) := by
-  exact ⟨d.woodin,d.omega_lt,d.first_lt,d.prepare_lt,d.measure_lt,d.bound,d.regular,d.strong,d.layer,
+  exact_pack ⟨d.woodin,d.omega_lt,d.first_lt,d.prepare_lt,d.measure_lt,d.bound,d.regular,d.strong,d.layer,
     d.parameter_mem,d.test_mem,(co_member0_iff_l K).mpr ⟨ZF.h_transitive_l I Z d.layer,d.source⟩,
     d.enumerate,d.infinite,d.pow,d.pow_size,d.baire,d.real_size,d.pair,d.words,d.real_words,d.count_words,
     d.n_pair,d.nonanalytic,d.count_trees,d.count_measures,d.pool,d.tree,d.represent,d.pos,d.neg,d.test,
@@ -132,15 +132,15 @@ theorem co_family_budget_pull_l (CN : N.Models ZFC)
             Kq_template_d (kp_pair_l KN) ω a (v 7) (v 9) (v 10) T ψ := by
     let σ : Env N 6 := ⟨fun i => [ω,a,v 7,v 9,v 10,v 11].get i,fun _ => a⟩
     let θ : Formula 1 6 := co_w_template_pair_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-    obtain ⟨T,S,tW,sW,dis,kq⟩ := old
+    obtain_dep ⟨T,S,tW,sW,dis,kq⟩ := old
     have inM := (co_w_template_pair_sat_l K ψ (image_env_l e σ)
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr
       ⟨T,tW,S,sW,dis,(co_w_template0_iff_l K ψ).mpr kq⟩
-    obtain ⟨T,tW,S,sW,dis,kq⟩ := (co_w_template_pair_sat_l KN ψ σ
+    obtain_dep ⟨T,tW,S,sW,dis,kq⟩ := (co_w_template_pair_sat_l KN ψ σ
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp
       ((elem θ (co_w_template_pair_m_freeClosed ψ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) σ).mpr inM)
-    exact ⟨T,S,tW,sW,dis,(co_w_template0_iff_l KN ψ).mp kq⟩
-  obtain ⟨wd,wχ,kχ,eχ,χβ,βΛ,reg,strong,hC,aC,eC,src,small,inf,pow,psz,ba,bsz,pair,word,wordω,smallω,
+    exact_pack ⟨T,S,tW,sW,dis,(co_w_template0_iff_l KN ψ).mp kq⟩
+  obtain_dep ⟨wd,wχ,kχ,eχ,χβ,βΛ,reg,strong,hC,aC,eC,src,small,inf,pow,psz,ba,bsz,pair,word,wordω,smallω,
     np,na,wsz,usz,pool,tree,rep,pos,neg,test,test_neg,pa,pe,dis,dis'⟩ := read
   refine ⟨{
     η := v 0, χ := v 1, β := v 2, C := v 3, c := v 4, R := v 5, power := v 6, B := v 7,

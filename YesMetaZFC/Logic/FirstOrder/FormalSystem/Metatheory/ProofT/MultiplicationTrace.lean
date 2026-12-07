@@ -18,7 +18,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private def standard_multiplication_trace_elements
+private noncomputable def standard_multiplication_trace_elements
     {free : SetContext} (left right : Nat) :
     List (SetOpenTerm free) :=
   (List.range (left + 1)).map (fun index => numₘ(index * right))
@@ -51,7 +51,7 @@ private theorem standard_multiplication_trace_step
     Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
     Term.instantiateTop_weakenBound, Term.instantiateTop_bvar_here] using! h
 
-private def standard_multiplication_trace_step_formula
+private noncomputable def standard_multiplication_trace_step_formula
     (left right : Nat) : SetSentence :=
   let point : SetOpenTerm [SetSort.set] := .fvar .here
   let trace : SetOpenTerm [] :=

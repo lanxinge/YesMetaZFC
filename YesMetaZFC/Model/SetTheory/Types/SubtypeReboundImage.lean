@@ -34,19 +34,19 @@ theorem ts_rebound_delta_l {d} (ω n b z U N E D t : Term d) (σ : Fin 7 → Ter
         (.forallMem _ (.forallMem _ (.imp (kpair0_delta_l ..) (.imp (kpair0_delta_l ..) (.iff (.mem ..) (.mem ..)))))))))))))))
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ts_program_d.rebound_l {ω n b a z η Y c R s δ U N E D t : M.Domain}
     (hω : M.IsOmega ω) {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
     (hY : V_d I η Y) (model : Smem_d I c Y R) (type : Tt_realized_d I ω c Y R n s δ U D t)
     (names : Tn_names_d n U N) (hωU : M.mem ω U) (hωsub : M.MemberSubset ω U) : Ts_rebound_d ω n b z U N E D t σ := by
   intro κ hκU ξ hξU τ hτU m hm w hw ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C _ col C' _ col' q _ q' _ pair pair'
-  obtain ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
-  obtain ⟨p, hp⟩ := KP.exists_pair (ZF.modelsKP hZF) τ τ
-  obtain ⟨V, hV⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B p
+  obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
+  obtain_dep ⟨p, hp⟩ := KP.exists_pair (ZF.modelsKP hZF) τ τ
+  obtain_dep ⟨V, hV⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B p
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ :=
     (hV x).trans (or_congr Iff.rfl ((hp x).trans ⟨fun h => h.elim id id, Or.inl⟩))
-  obtain ⟨Q, pool⟩ := tt_pool_exists_l I hZF hω m V
+  obtain_dep ⟨Q, pool⟩ := tt_pool_exists_l I hZF hω m V
   have cq := col.query_l names ⟨hw, hωsub m hm, hωsub n prog.finite, hτU, hκU, hωU⟩ pair
   have cq' := col'.query_l names ⟨hw, hωsub m hm, hωsub n prog.finite, hτU, hξU, hωU⟩ pair'
   exact (cq.read_l hZF hω prog hY model type hκ hτ hτκ hm hB constants pool).trans
@@ -63,7 +63,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
@@ -76,7 +76,7 @@ theorem Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hY hm hn hωX
   have hw := hj.omega_l I hZF hω trans hY hm hn hωX
-  obtain ⟨N, E, N', E', names, seq, prod, hN, hE, _⟩ :=
+  obtain_dep ⟨N, E, N', E', names, seq, prod, hN, hE, _⟩ :=
     hj.type_frame_l hZF hω hX hθ hωX hY hm hn hnω (fixed n hnω) hUX hU hD pool
   have names' := smap_delta_l I hZF hω trans hY hm hn hj (n := 3)
     (tn_names0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (tn_names0_delta_l ..)
@@ -92,7 +92,7 @@ theorem Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
   have product : M.IsCartesianProduct I D' ω E' := fun p => (prod'.mp (fun p => (prod p).trans
     ⟨fun ⟨a, ha, b, hb, cp⟩ => ⟨a, b, ha, hb, cp⟩, fun ⟨a, b, ha, hb, cp⟩ => ⟨a, ha, b, hb, cp⟩⟩) p).trans
     ⟨fun ⟨a, b, ha, hb, cp⟩ => ⟨a, ha, b, hb, cp⟩, fun ⟨a, ha, b, hb, cp⟩ => ⟨a, b, ha, hb, cp⟩⟩
-  exact ⟨N, E, N', E', names, seq, prod, hN, hE, names'.mp names,
+  exact_pack ⟨N, E, N', E', names, seq, prod, hN, hE, names'.mp names,
     hj.sequences_l hZF hω trans hY hm hn theory hωX hN hE seq, product⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -106,7 +106,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
@@ -148,7 +148,7 @@ theorem Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' η 
     (hκ : M.IsLimitOrdinal κ) (hξ : M.IsLimitOrdinal ξ) (hτ : M.IsLimitOrdinal τ)
     (hτξ : M.mem τ ξ) (hξU : M.mem ξ U') (hmm : M.mem m ω)
     (subtype : Ts_subtype_d ω n κ τ m V w b σ z t') : Ts_subtype_d ω n ξ τ m U' w b σ z t' := by
-  obtain ⟨N, E, N', E', names, seq, prod, hN, hE, names', seq', prod'⟩ :=
+  obtain_dep ⟨N, E, N', E', names, seq, prod, hN, hE, names', seq', prod'⟩ :=
     hj.type_full_l hZF hω hX hθ hωX hY hm hn theory prog.finite hUX hU hD type.pool
   have full : Tt_pool_d I ω n U' D' := ⟨N', E', names', seq', prod'⟩
   have closed := prog.rebound_l hZF hω hA model type names hωU nat (E := E)
@@ -156,12 +156,12 @@ theorem Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' η 
     (sc_num_natural_l I hZF hω prog.code) (fun i => hω.transitive (ZF.modelsKP hZF) b prog.length (σ i) (prog.slots i)) hU hN hE hD ht).mp closed
   have sub := (hj.subset_l hZF hω (v_transitive_l I hX) hY hm hn ht hD).mp
     (fun p hp => ((type.truth p).mp hp).1)
-  obtain ⟨hτκ, nm, q, code, hq⟩ := subtype
+  obtain_dep ⟨hτκ, nm, q, code, hq⟩ := subtype
   have code' := code.pool_l (ZF.modelsKP hZF) (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite) full (sub q hq)
-  obtain ⟨q', hq', query⟩ := prog.query_exists_l hZF full
+  obtain_dep ⟨q', hq', query⟩ := prog.query_exists_l hZF full
     ⟨code'.constants.1, code'.constants.2.1, code'.constants.2.2.1, code'.constants.2.2.2.1, hξU, code'.constants.2.2.2.2.2⟩
-  obtain ⟨C, col, cq⟩ := code'.column_l hZF.1 names'
-  obtain ⟨C', col', cq'⟩ := query.column_l hZF.1 names'
+  obtain_dep ⟨C, col, cq⟩ := code'.column_l hZF.1 names'
+  obtain_dep ⟨C', col', cq'⟩ := query.column_l hZF.1 names'
   have truth := image κ code'.constants.2.2.2.2.1 ξ hξU τ code'.constants.2.2.2.1 m hmm w code'.constants.1
     ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C ((seq' C).mpr ⟨b, prog.length, fn0_function_l (ZF.modelsKP hZF) col.1⟩) col
     C' ((seq' C').mpr ⟨b, prog.length, fn0_function_l (ZF.modelsKP hZF) col'.1⟩) col' q (sub q hq) q' hq' cq cq'

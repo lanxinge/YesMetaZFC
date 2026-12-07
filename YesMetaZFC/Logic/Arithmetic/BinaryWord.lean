@@ -1,5 +1,6 @@
 import Init.Data.Nat.Bitwise.Lemmas
 import Lean.Elab.Tactic.Omega
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有限二叉词的堆编码
 
@@ -9,7 +10,7 @@ import Lean.Elab.Tactic.Omega
 namespace YesMetaZFC.Logic.Arithmetic.BinaryWord
 set_option autoImplicit false
 
-def word_l (f : Nat → Bool) : Nat → Nat
+noncomputable def word_l (f : Nat → Bool) : Nat → Nat
   | 0 => 1
   | n+1 => let a := word_l f n; a+a+(f n).toNat
 
@@ -54,7 +55,7 @@ theorem exists_word_m (a : Nat) (ha : 0 < a) : ∃ (f : Nat → Bool) (n : Nat),
   | ind a ih =>
     by_cases e : a = 1
     · exact ⟨fun _ => false, 0, e.symm⟩
-    obtain ⟨f, k, hk⟩ := ih (a/2) (by omega) (by omega)
+    obtain_dep ⟨f, k, hk⟩ := ih (a/2) (by omega) (by omega)
     let g (i : Nat) := if i=k then decide (a%2=1) else f i
     have same : word_l g k = word_l f k := word_congr_m k (fun i hi => ite_eq_right (Nat.ne_of_lt hi))
     refine ⟨g, k+1, ?_⟩

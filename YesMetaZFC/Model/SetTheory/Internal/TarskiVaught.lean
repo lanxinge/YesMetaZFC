@@ -19,28 +19,28 @@ theorem ssk_full_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOmega ω)
     (hM : Smdl_d I c X R) (hC : Scode_d I ω C) (hN : M.MemberSubset N X) (hu : M.mem u N)
     (hs : Ssk_closed_d I ω c X u C N) : Stv_d I ω c X C N := by
   rintro a i f ha hi hf ⟨x, g, hx, hg, ht⟩
-  obtain ⟨n, F, k, hCode⟩ := (hC a).mp ha
-  obtain ⟨b, hb, hBound⟩ := sbound_exists_l I hZF hω hCode.2.1
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨n, F, k, hCode⟩ := (hC a).mp ha
+  obtain_dep ⟨b, hb, hBound⟩ := sbound_exists_l I hZF hω hCode.2.1
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
   have agree {p q} (hp : M.IsSetFunctionFromTo I p ω X) (hq : M.IsSetFunctionFromTo I q ω X)
       (he : Senv_agree_d I b p q) : Satisfies_d I ω c a p ↔ Satisfies_d I ω c a q :=
     (satisfies_decode_l I hZF.1 hM hCode hE).trans
       ((ssat_agree_l I hZF hCode.2.1 hBound hE hCode.2.2 ((hE p).mpr hp) ((hE q).mpr hq) he).trans
         (satisfies_decode_l I hZF.1 hM hCode hE).symm)
-  obtain ⟨s, hRestr⟩ := ZF.exists_restriction hZF I f b
+  obtain_dep ⟨s, hRestr⟩ := ZF.exists_restriction hZF I f b
   have hbw := hω.transitive (ZF.modelsKP hZF) b hb
   have hsN := hRestr.isSetFunctionFromTo hf hbw
-  obtain ⟨f₀, hFill, hf₀⟩ := senv_fill_exists_l I hZF (ω := ω) hsN hu
+  obtain_dep ⟨f₀, hFill, hf₀⟩ := senv_fill_exists_l I hZF (ω := ω) hsN hu
   have he := senv_fill_agree_l I hbw hRestr hFill
   have hfX := hf.mono_target_l I hN
   have hf₀X := hf₀.mono_target_l I hN
-  obtain ⟨g₀, hg₀, hG₀⟩ := senv_update_exists_l I hZF hf₀X hi hx
+  obtain_dep ⟨g₀, hg₀, hG₀⟩ := senv_update_exists_l I hZF hf₀X hi hx
   have ht₀ := (agree (hg.function_l I hfX hi hx) hG₀ (he.update_l I hg hg₀)).mp ht
-  obtain ⟨y, hy, hys⟩ := hs a i b s ha hi hb hsN
+  obtain_dep ⟨y, hy, hys⟩ := hs a i b s ha hi hb hsN
     ⟨x, hx, b, f₀, g₀, hb, hsN.mono_target_l I hN, hFill, hg₀, ht₀⟩
-  obtain ⟨q₀, hq₀, hQ₀⟩ := senv_update_exists_l I hZF hf₀ hi hy
+  obtain_dep ⟨q₀, hq₀, hQ₀⟩ := senv_update_exists_l I hZF hf₀ hi hy
   have hyt := (ssk_wit_decode_l I hZF.1 hb (hsN.mono_target_l I hN) hFill hq₀).mp hys
-  obtain ⟨q, hq, hQ⟩ := senv_update_exists_l I hZF hf hi hy
+  obtain_dep ⟨q, hq, hQ⟩ := senv_update_exists_l I hZF hf hi hy
   exact ⟨y, q, hy, hq,
     (agree (hQ.mono_target_l I hN) (hQ₀.mono_target_l I hN) (he.update_l I hq hq₀)).mpr hyt⟩
 
@@ -61,8 +61,8 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
     (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) (hTV : Stv_d I ω c X C N)
     (hF : Sfm_d I ω n F) (hE : M.IsFunctionSpace I E ω X) (hD : M.IsFunctionSpace I D ω N)
     (hk : M.mem k n) (hf : M.mem f D) : Ssat_d I X R E F n k f ↔ Ssat_d I N S D F n k f := by
-  obtain ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
-  obtain ⟨J, hJ⟩ := seval_exists_l I hZF N S D F hF.2.1.1
+  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
+  obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF N S D F hF.2.1.1
   have large {f} (hf : M.mem f D) : M.mem f E := (hE f).mpr (((hD f).mp hf).mono_target_l I hS.subset)
   let ρ : Env M 8 := (((((((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push E).push N).push S).push D).push F).push n
   let φ : UnarySchema 8 := {
@@ -79,16 +79,16 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
   apply (hφ r).mpr
   intro f hf
   have hfE := large hf
-  obtain ⟨a, ha⟩ := (hF.2.1.2.2 r).mp hr
+  obtain_dep ⟨a, ha⟩ := (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r a ha with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-  · obtain ⟨x, hx, hix⟩ := ((hD f).mp hf).2.2 i hi
-    obtain ⟨y, hy, hjy⟩ := ((hD f).mp hf).2.2 j hj
+  · obtain_dep ⟨x, hx, hix⟩ := ((hD f).mp hf).2.2 i hi
+    obtain_dep ⟨y, hy, hjy⟩ := ((hD f).mp hf).2.2 j hj
     have rel : M.PairMember I x y R ↔ M.PairMember I x y S :=
       ⟨fun h => (hS.relation x y).mpr ⟨hx, hy, h⟩, fun h => ((hS.relation x y).mp h).2.2⟩
     exact (ssat_rel_l I hZF hF hH ha hs hE hfE hix hjy).trans
       (rel.trans (ssat_rel_l I hZF hF hJ ha hs hD hf hix hjy).symm)
-  · obtain ⟨x, _, hix⟩ := ((hD f).mp hf).2.2 i hi
-    obtain ⟨y, _, hjy⟩ := ((hD f).mp hf).2.2 j hj
+  · obtain_dep ⟨x, _, hix⟩ := ((hD f).mp hf).2.2 i hi
+    obtain_dep ⟨y, _, hjy⟩ := ((hD f).mp hf).2.2 j hj
     exact (ssat_eq_l I hZF hF hH ha hs hE hfE hix hjy).trans
       (ssat_eq_l I hZF hF hJ ha hs hD hf hix hjy).symm
   · rw [ssat_nor_l I hZF hF hH ha hs hfE, ssat_nor_l I hZF hF hJ ha hs hf]
@@ -96,9 +96,9 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
   · rw [ssat_exists_l I hZF hF hH ha hs hfE, ssat_exists_l I hZF hF hJ ha hs hf]
     constructor
     · rintro ⟨x, g, hx, hg, ht⟩
-      obtain ⟨b, hb⟩ := I.total F j
+      obtain_dep ⟨b, hb⟩ := I.total F j
       have hB : Sformula_d I ω b n F j := ⟨hb, hF, hF.2.1.1.transitive r hr j hj⟩
-      obtain ⟨y, h, hy, hh, ht⟩ := hTV b i f ((hC b).mpr ⟨n, F, j, hB⟩) hi ((hD f).mp hf)
+      obtain_dep ⟨y, h, hy, hh, ht⟩ := hTV b i f ((hC b).mpr ⟨n, F, j, hB⟩) hi ((hD f).mp hf)
         ⟨x, g, hx, hg, (satisfies_decode_l I hZF.1 hS.source hB hE).mpr ht⟩
       have hhD := (hD h).mpr (hh.function_l I ((hD f).mp hf) hi hy)
       exact ⟨y, h, hy, hh, ((hφ j).mp (ih j hj) h hhD).mp
@@ -110,11 +110,11 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
 /-- 完整内部见证回拉蕴含全部内部公式、全部内部赋值下的初等性。 -/
 theorem selem_of_tv_l (hZF : M.Models ZF) {ω c d X R N S C}
     (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) (hTV : Stv_d I ω c X C N) : Selem_d I ω c d := by
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
   apply (selem_decode_l I hZF.1 hS hC).mpr
   intro a f ha hf
-  obtain ⟨n, F, k, hk⟩ := (hC a).mp ha
+  obtain_dep ⟨n, F, k, hk⟩ := (hC a).mp ha
   exact (satisfies_decode_l I hZF.1 hS.source hk hE).trans
     ((ssat_submodel_l I hZF hS hC hTV hk.2.1 hE hD hk.2.2 ((hD f).mpr hf)).trans
       (satisfies_decode_l I hZF.1 hS.target hk hD).symm)
@@ -123,18 +123,18 @@ theorem selem_of_tv_l (hZF : M.Models ZF) {ω c d X R N S C}
 theorem stv_of_selem_l (hZF : M.Models ZF) {ω c d X R N S C} (hω : M.IsOmega ω)
     (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) (he : Selem_d I ω c d) : Stv_d I ω c X C N := by
   have elem := (selem_decode_l I hZF.1 hS hC).mp he
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
   rintro a i f ha hi hf ⟨x, g, hx, hg, ht⟩
-  obtain ⟨n, F, k, hA⟩ := (hC a).mp ha
-  obtain ⟨m, G, r, hb, hex⟩ := sfm_ex_l I hZF hω hA.2.1 hi hA.2.2
-  obtain ⟨b, hbr⟩ := I.total G r
+  obtain_dep ⟨n, F, k, hA⟩ := (hC a).mp ha
+  obtain_dep ⟨m, G, r, hb, hex⟩ := sfm_ex_l I hZF hω hA.2.1 hi hA.2.2
+  obtain_dep ⟨b, hbr⟩ := I.total G r
   have hB : Sformula_d I ω b m G r := ⟨hbr, hb.program, hb.root⟩
   have hTrue := (hex X R E f ((hE f).mpr (hf.mono_target_l I hS.subset))).mpr
     ⟨x, g, hx, hg, (satisfies_decode_l I hZF.1 hS.source hA hE).mp ht⟩
   have hSmall := (satisfies_decode_l I hZF.1 hS.target hB hD).mp
     ((elem b f ((hC b).mpr ⟨m, G, r, hB⟩) hf).mp ((satisfies_decode_l I hZF.1 hS.source hB hE).mpr hTrue))
-  obtain ⟨y, h, hy, hh, hs⟩ := (hex N S D f ((hD f).mpr hf)).mp hSmall
+  obtain_dep ⟨y, h, hy, hh, hs⟩ := (hex N S D f ((hD f).mpr hf)).mp hSmall
   have hFn := hh.function_l I hf hi hy
   exact ⟨y, h, hy, hh, (elem a h ha hFn).mpr ((satisfies_decode_l I hZF.1 hS.target hA hD).mpr hs)⟩
 

@@ -17,7 +17,7 @@ inductive func_m where
   | zero | succ | add | mul
   deriving DecidableEq
 
-abbrev signature_m : Signature where
+noncomputable abbrev signature_m : Signature where
   SortSymbol := sort_m
   FuncSymbol := func_m
   RelSymbol := Empty

@@ -7,8 +7,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 theorem co_linear_full_l {α T : M.Domain} (E : Extensional M) (ord : It_order_d α T)
     (linear : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T) : It_branch_d α T α := by
@@ -34,7 +34,7 @@ theorem co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P : M.Domain}
       (∀ i k f, M.mem k α → (It_map_d G' i k f ↔ It_map_d G i k f)) ∧
       (∀ i f, M.mem i α → (It_map_d G' i α f ↔ Rd_entry_d i f P)) ∧ Rd_entry_d α d Q' := by
   have branch := co_linear_full_l Z.1 diag.order linear
-  obtain ⟨β,T',Q',G',e,hβ,next,ord,models,maps⟩ := it_limit_diagram_l Z hw diag lim branch cone
+  obtain_dep ⟨β,T',Q',G',e,hβ,next,ord,models,maps⟩ := it_limit_diagram_l Z hw diag lim branch cone
   have no := KP.mem_irrefl_d kp α
   have split i (iβ : M.mem i β) : M.mem i α ∨ i = α :=
     ((hβ i).mp iβ).imp id (Z.1.eq_of_same_members i α)
@@ -50,7 +50,7 @@ theorem co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P : M.Domain}
     refine ⟨steps.1,fun i k hi sk => ?_⟩
     rcases split i hi with iα | eq
     · have kα := diag.order.ordinal.transitive i iα k sk.predecessor_mem
-      obtain ⟨u,iu,step⟩ := steps.2 i k iα sk
+      obtain_dep ⟨u,iu,step⟩ := steps.2 i k iα sk
       exact ⟨u,iu,fun p κ J c D R d B S f zp pk pj kc src id dst kf =>
         step p κ J c D R d B S f ((old z k p kα).mp zp) pk pj (mOld k c kα kc) src
           (mOld i d iα id) dst ((old k i f iα).mp kf)⟩
@@ -59,16 +59,16 @@ theorem co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P : M.Domain}
   have newLimits : Il_input_limits_d Z β Q' G' := by
     intro i a B R hi il ia sa x xB
     rcases split i hi with iα | eq
-    · obtain ⟨k,ki,f,u,kf,ux⟩ := limits i a B R iα il (mOld i a iα ia) sa x xB
-      exact ⟨k,ki,f,u,(old k i f iα).mpr kf,ux⟩
+    · obtain_dep ⟨k,ki,f,u,kf,ux⟩ := limits i a B R iα il (mOld i a iα ia) sa x xB
+      exact_pack ⟨k,ki,f,u,(old k i f iα).mpr kf,ux⟩
     · subst i
       have ad := ((models α a).mp ia).elim (fun h => (no ((diag.model_domain α).mpr ⟨a,h⟩)).elim) And.right
       subst a
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I sa cone.model
-      obtain ⟨k,f,u,kf,ux⟩ := cone.cover x xB
+      obtain_dep ⟨k,f,u,kf,ux⟩ := cone.cover x xB
       have kα := (cone.domain k).mpr ⟨f,kf⟩
-      exact ⟨k,kα,f,u,(tip k f kα).mpr kf,ux⟩
-  refine ⟨β,T',Q',G',hβ,next,?_,newSteps,newLimits,models,old,tip,(models α d).mpr (.inr ⟨rfl,rfl⟩)⟩
+      exact_pack ⟨k,kα,f,u,(tip k f kα).mpr kf,ux⟩
+  refine_pack ⟨β,T',Q',G',hβ,next,?_,newSteps,newLimits,models,old,tip,(models α d).mpr (.inr ⟨rfl,rfl⟩)⟩
   intro i k kβ ik
   rcases split k kβ with kα | eq
   · exact (ord i k).mpr (.inl (linear i k kα ik))
@@ -80,8 +80,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对全序数枝形成原直极限，应用普通可迭代性，再从同一商重读传递极限的全部腿。
     可数阶段保持可数，Ω 末端也在同一构造范围内。 -/
@@ -103,26 +103,26 @@ theorem co_history_limit_l {ω Ω α T Q G z c₀ D₀ R₀ κ₀ J₀ H : M.Dom
         (∀ i c X R, M.mem i α → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω) →
         M.CardinalLessOrEqual I Y ω) := by
   have branch := co_linear_full_l Z.1 diag.order linear
-  obtain ⟨L,A,p,D,R,q,c,C,V,ls,system,elem,lim₀,model⟩ := it_branch_data_l Z hw diag branch lim.2.1
-  obtain ⟨e,ident,read⟩ := smap_identity_l I Z (X := C) (c := c) hw
-  obtain ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw diag branch.subset system elem lim₀ model model ident
+  obtain_dep ⟨L,A,p,D,R,q,c,C,V,ls,system,elem,lim₀,model⟩ := it_branch_data_l Z hw diag branch lim.2.1
+  obtain_dep ⟨e,ident,read⟩ := smap_identity_l I Z (X := C) (c := c) hw
+  obtain_dep ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw diag branch.subset system elem lim₀ model model ident
     (fun y hy => ⟨y,hy,(read y y).mpr ⟨hy,rfl⟩⟩)
-  obtain ⟨γ,T₀,Q₀,G₀,hγ,raw,lin,hs,hl,modelRows,_,_,ac⟩ := co_history_add_limit_l Z hw lim diag linear steps limits cone
+  obtain_dep ⟨γ,T₀,Q₀,G₀,hγ,raw,lin,hs,hl,modelRows,_,_,ac⟩ := co_history_add_limit_l Z hw lim diag linear steps limits cone
   have bounded i (iγ : M.mem i γ) : i = Ω ∨ M.mem i Ω := by
     rcases ((hγ i).mp iγ).imp id (Z.1.eq_of_same_members i α) with iα | eq
     · exact .inr (αΩ.elim (fun eq => eq ▸ iα) (fun lt => oΩ.transitive α lt i iα))
     · subst i
       exact αΩ
   have wf := iterable γ T₀ Q₀ G₀ H bounded raw lin ((modelRows z c₀).mpr (.inl zc)) hs hl α c C V ac model
-  obtain ⟨u,zu⟩ := (cone.domain z).mp ((diag.model_domain z).mpr ⟨c₀,zc⟩)
+  obtain_dep ⟨u,zu⟩ := (cone.domain z).mp ((diag.model_domain z).mpr ⟨c₀,zc⟩)
   have ext : Rf_ext_d I D₀ R₀ := fun x hx y hy agree => congrArg Subtype.val
     ((smem_ext_l I root.1 root.2 tr₀ Z.1).eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun v => agree v.val v.property))
   have wext : Wc_ext_d C V := (cone.elementary z u c₀ D₀ R₀ zu zc root.1).extensional_l Z hw root.1 model ext
-  obtain ⟨Y,h,k,d,S,trY,_,bij,smem,collapse,_,_,_⟩ :=
+  obtain_dep ⟨Y,h,k,d,S,trY,_,bij,smem,collapse,_,_,_⟩ :=
     wc_smaps_l Z hw model (co_internal_wf_l Z model wf) wext
-  obtain ⟨P',_,target,_,_,_⟩ := it_limit_cone_l Z hw diag branch.subset system elem lim₀ model smem.1 collapse bij.2
-  obtain ⟨β,T',Q',G',hβ,next,ln,ss,ll,mrows,arrows,tip,ad⟩ := co_history_add_limit_l Z hw lim diag linear steps limits target
-  exact ⟨β,T',Q',G',d,Y,S,P',hβ,next,ln,ss,ll,mrows,arrows,tip,ad,trY,smem,target,
+  obtain_dep ⟨P',_,target,_,_,_⟩ := it_limit_cone_l Z hw diag branch.subset system elem lim₀ model smem.1 collapse bij.2
+  obtain_dep ⟨β,T',Q',G',hβ,next,ln,ss,ll,mrows,arrows,tip,ad⟩ := co_history_add_limit_l Z hw lim diag linear steps limits target
+  exact_pack ⟨β,T',Q',G',d,Y,S,P',hβ,next,ln,ss,ll,mrows,arrows,tip,ad,trY,smem,target,
     fun hc count => target.countable_l CM hw diag branch.subset hc count⟩
 
 end YesMetaZFC.SetTheory.Pmax

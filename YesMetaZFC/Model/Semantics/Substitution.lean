@@ -12,6 +12,7 @@ universe u v w x y
 
 variable {σ : Signature.{u, v, w}}
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 项代入只要求变量与函数应用的局部作用律。 -/
 structure Tm_substitution (A : Sem_algebra.{u, v, w, x, y} σ) where
   tm : ∀ {b f b' f' s}, Substitution σ b f b' f' → A.Tm b f s → A.Tm b' f' s
@@ -22,6 +23,7 @@ structure Tm_substitution (A : Sem_algebra.{u, v, w, x, y} σ) where
   app_eq : ∀ {b f b' f'} (θ : Substitution σ b f b' f') a ts,
     tm θ (A.app a ts) = A.app a (ts.map (fun _ => tm θ))
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 完整谓词代入另要求原子、联结词及量词的局部作用律。 -/
 structure Sem_substitution (A : Sem_algebra.{u, v, w, x, y} σ)
     extends Tm_substitution A where
@@ -172,7 +174,7 @@ theorem pullback_comp {b f b' f' b'' f''}
 variable {V : Type y} (L : Pr_ops (σ := σ) ℳ.Carrier V)
 
 /-- 量词的自然性归结为环境拉回与压栈交换。 -/
-def pull : Sem_substitution (point_alg ℳ L) where
+noncomputable def pull : Sem_substitution (point_alg ℳ L) where
   tm θ t ρ := t (ρ.pullback θ)
   fm θ p ρ := p (ρ.pullback θ)
   bvar_eq θ i := by funext ρ; rw [tm_eq]; cases θ <;> rfl
@@ -219,7 +221,7 @@ theorem arguments_substitute {b f b' f' ss} (θ : Substitution σ b f b' f')
   | cons t ts h => exact congrArg (Arguments.cons _) h
 
 /-- 原 AST 也是代入作用的实际实例，不需要商化或选择函数。 -/
-def substitution (σ : Signature.{u, v, w}) : Sem_substitution (algebra σ) where
+noncomputable def substitution (σ : Signature.{u, v, w}) : Sem_substitution (algebra σ) where
   tm θ t := t.substitute θ
   fm θ φ := φ.substitute θ
   bvar_eq _ _ := (tm_eq _).symm

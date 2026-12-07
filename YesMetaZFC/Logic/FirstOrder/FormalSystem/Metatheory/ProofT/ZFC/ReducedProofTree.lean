@@ -12,16 +12,16 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 attribute [local irreducible] ReducedAxioms.basis
 
-def decoder : AxiomDecoder ReducedAxioms.axiomPresentation := ReducedAxiomPacket.decodeTree
+noncomputable def decoder : AxiomDecoder ReducedAxioms.axiomPresentation := ReducedAxiomPacket.decodeTree
 
-def codec : AxiomCodec decoder where
+noncomputable def codec : AxiomCodec decoder where
   encode := ReducedAxiomPacket.encodeTree
   roundtrip := ReducedAxiomPacket.tree_roundtrip
 
-def encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) : Nat :=
+noncomputable def encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) : Nat :=
   ProofTreeCode.encode codec proof.proof
 
-def checked (code : Nat) (formula : SetSentence) : Bool := ProofTreeCode.checked decoder code formula
+noncomputable def checked (code : Nat) (formula : SetSentence) : Bool := ProofTreeCode.checked decoder code formula
 
 theorem checked_sound {code : Nat} {formula : SetSentence} (h : checked code formula = true) :
     Derives intrinsic_zfc_theory [] formula :=

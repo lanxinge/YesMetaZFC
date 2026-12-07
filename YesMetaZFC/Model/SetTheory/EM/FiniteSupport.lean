@@ -15,13 +15,13 @@ universe u v w
 namespace Wt_term_m
 
 /-- 仅收集序数指标；基集常元保留在项中，不参与排序。 -/
-def ord_support {A O : Type u} {L : Type v} : Wt_term_m (A ⊕ O) L → List O
+noncomputable def ord_support {A O : Type u} {L : Type v} : Wt_term_m (A ⊕ O) L → List O
   | .gen (.inl _) => []
   | .gen (.inr a) => [a]
   | .app _ _ t => (List.ofFn fun i => (t i).ord_support).flatten
 
 /-- 基集常元按出现顺序收集，允许重复，不要求基集上的可判定相等。 -/
-def base_support {A O : Type u} {L : Type v} : Wt_term_m (A ⊕ O) L → List A
+noncomputable def base_support {A O : Type u} {L : Type v} : Wt_term_m (A ⊕ O) L → List A
   | .gen (.inl a) => [a]
   | .gen (.inr _) => []
   | .app _ _ t => (List.ofFn fun i => (t i).base_support).flatten
@@ -42,22 +42,22 @@ theorem ord_support_rename_l {G : Type w} {A O : Type u} {L : Type v} (f : G →
   | app l n t ih =>
     intro x hx
     simp only [Wt_term_m.subst,ord_support,List.mem_flatten,List.mem_ofFn] at hx
-    obtain ⟨_,⟨i,rfl⟩,hx⟩ := hx
+    obtain_dep ⟨_,⟨i,rfl⟩,hx⟩ := hx
     exact ih i x hx
 
 end Wt_term_m
 
 /-- 有限位置到原指标的展开是普通可计算代换，不选择指标的逆像。 -/
-def wt_expand_l {A O : Type u} {L : Type v} (b : List O)
+noncomputable def wt_expand_l {A O : Type u} {L : Type v} (b : List O)
     (t : Wt_term_m (A ⊕ Fin b.length) L) : Wt_term_m (A ⊕ O) L :=
   t.subst (fun x => .gen (Sum.map id b.get x))
 
 /-- 前段槽解释为递增序数，后段槽解释为基集常元。 -/
-def wt_parameter_gen_l {A O : Type u} (b : List O) (r : List A) :
+noncomputable def wt_parameter_gen_l {A O : Type u} (b : List O) (r : List A) :
     Fin (b.length + r.length) → A ⊕ O :=
   Fin.addCases (fun i => .inr (b.get i)) (fun i => .inl (r.get i))
 
-def wt_parameters_expand_l {A O : Type u} {L : Type v} (b : List O) (r : List A)
+noncomputable def wt_parameters_expand_l {A O : Type u} {L : Type v} (b : List O) (r : List A)
     (t : Wt_term_m (Fin (b.length + r.length)) L) : Wt_term_m (A ⊕ O) L :=
   t.subst (fun i => .gen (wt_parameter_gen_l b r i))
 
@@ -66,8 +66,8 @@ private theorem fs_collect_l {X : Type u} {n : Nat} {P : Fin n → X → Prop}
   induction n with
   | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain ⟨x, hx⟩ := h 0
-    obtain ⟨f, hf⟩ := ih (fun i => h i.succ)
+    obtain_dep ⟨x, hx⟩ := h 0
+    obtain_dep ⟨f, hf⟩ := ih (fun i => h i.succ)
     exact ⟨Fin.cases x f, Fin.cases hx hf⟩
 
 /-- 有序插入同时删除相等项；三歧性的消去始终留在存在命题内。 -/
@@ -78,7 +78,7 @@ private theorem fs_insert_l {O : Type u} (r : O → O → Prop)
   induction b with
   | nil => exact ⟨[a], by simp, fun x => by simp⟩
   | cons d b ih =>
-    obtain ⟨hd, hb'⟩ := List.pairwise_cons.mp hb
+    obtain_dep ⟨hd, hb'⟩ := List.pairwise_cons.mp hb
     rcases compare a d with rfl | had | hda
     · exact ⟨a :: b, hb, fun x => by simp only [List.mem_cons, or_self_left]⟩
     · refine ⟨a :: d :: b, List.pairwise_cons.mpr ⟨?_, hb⟩, fun x => List.mem_cons⟩
@@ -86,7 +86,7 @@ private theorem fs_insert_l {O : Type u} (r : O → O → Prop)
       rcases List.mem_cons.mp hx with rfl | hx
       · exact had
       · exact trans a d x had (hd x hx)
-    · obtain ⟨c, hc, member⟩ := ih hb'
+    · obtain_dep ⟨c, hc, member⟩ := ih hb'
       refine ⟨d :: c, List.pairwise_cons.mpr ⟨?_, hc⟩, fun x => ?_⟩
       · intro x hx
         rcases (member x).mp hx with rfl | hx
@@ -102,8 +102,8 @@ private theorem fs_sort_l {O : Type u} (r : O → O → Prop)
   induction a with
   | nil => exact ⟨[], .nil, fun _ => Iff.rfl⟩
   | cons x a ih =>
-    obtain ⟨b, hb, member⟩ := ih
-    obtain ⟨c, hc, insert⟩ := fs_insert_l r trans compare x b hb
+    obtain_dep ⟨b, hb, member⟩ := ih
+    obtain_dep ⟨c, hc, insert⟩ := fs_insert_l r trans compare x b hb
     exact ⟨c, hc, fun y => (insert y).trans ((or_congr_right (member y)).trans List.mem_cons.symm)⟩
 
 /-- 支撑包含关系只在此局部构造中使用；公开入口实际产生共同支撑。 -/
@@ -122,7 +122,7 @@ private theorem fs_reindex_l {A O : Type u} {L : Type v} (b : List O)
       apply cover a
       simp only [Wt_term_m.ord_support, List.mem_flatten, List.mem_ofFn]
       exact ⟨(t i).ord_support, ⟨i, rfl⟩, ha⟩
-    obtain ⟨s, hs⟩ := fs_collect_l (fun i => ih i (covered i))
+    obtain_dep ⟨s, hs⟩ := fs_collect_l (fun i => ih i (covered i))
     refine ⟨.app l n s, ?_⟩
     exact congrArg (Wt_term_m.app l n) (funext hs)
 
@@ -152,7 +152,7 @@ theorem wt_parameters_reindex_l {A O : Type u} {L : Type v} (b : List O) (r : Li
       apply base a
       simp only [Wt_term_m.base_support, List.mem_flatten, List.mem_ofFn]
       exact ⟨(t i).base_support, ⟨i, rfl⟩, ha⟩
-    obtain ⟨s, hs⟩ := fs_collect_l (fun i => ih i (covered i) (based i))
+    obtain_dep ⟨s, hs⟩ := fs_collect_l (fun i => ih i (covered i) (based i))
     exact ⟨.app l n s, congrArg (Wt_term_m.app l n) (funext hs)⟩
 
 /-- 在实参数段前插一个输入槽，原项的解释对该槽的值保持不变。 -/
@@ -194,11 +194,11 @@ theorem wt_common_support_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdi
       (∀ x, x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support) ∧
       ∃ s₀ t₀ : Wt_term_m (A ⊕ Fin b.length) L,
         wt_expand_l b s₀ = s ∧ wt_expand_l b t₀ = t := by
-  obtain ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
+  obtain_dep ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
   have members x : x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support := (cover x).trans List.mem_append
   obtain ⟨s₀, hs⟩ := fs_reindex_l b s (fun x hx => (members x).mpr (Or.inl hx))
   obtain ⟨t₀, ht⟩ := fs_reindex_l b t (fun x hx => (members x).mpr (Or.inr hx))
-  exact ⟨b, hb, members, s₀, t₀, hs, ht⟩
+  exact_pack ⟨b, hb, members, s₀, t₀, hs, ht⟩
 
 /-- 两个项共同重索引为纯有限槽：序数在前，基集参数在后，与内部真值编码一致。 -/
 theorem wt_common_parameters_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdinal α)
@@ -209,14 +209,14 @@ theorem wt_common_parameters_l (hE : Extensional M) {α : M.Domain} (hα : M.IsO
       r = s.base_support ++ t.base_support ∧
       ∃ s₀ t₀ : Wt_term_m (Fin (b.length + r.length)) L,
         wt_parameters_expand_l b r s₀ = s ∧ wt_parameters_expand_l b r t₀ = t := by
-  obtain ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
+  obtain_dep ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
   have members x : x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support := (cover x).trans List.mem_append
   let r := s.base_support ++ t.base_support
   obtain ⟨s₀, hs⟩ := wt_parameters_reindex_l b r s (fun x hx => (members x).mpr (Or.inl hx))
     (fun a ha => List.mem_append.mpr (Or.inl ha))
   obtain ⟨t₀, ht⟩ := wt_parameters_reindex_l b r t (fun x hx => (members x).mpr (Or.inr hx))
     (fun a ha => List.mem_append.mpr (Or.inr ha))
-  exact ⟨b, r, hb, members, rfl, s₀, t₀, hs, ht⟩
+  exact_pack ⟨b, r, hb, members, rfl, s₀, t₀, hs, ht⟩
 
 /-- 严格递增且成员相同的支撑列相等，故共同排序与插入过程无关。 -/
 theorem wt_support_unique_l {α : M.Domain} (hα : M.IsOrdinal α)
@@ -241,10 +241,10 @@ theorem wt_increasing_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M
     (inc : ∀ i j, i < j → M.mem (b i) (b j)) :
     ∃ N s, Num_d n N ∧ Wt_seq_d I b s ∧
       M.IsSetFunctionFromTo I s N α ∧ M.IsIncreasingOrdinalSequence I s N := by
-  obtain ⟨N, hN⟩ := num_exists_l hKP n
-  obtain ⟨s, hs⟩ := wt_seq_exists_l I hKP b
+  obtain_dep ⟨N, hN⟩ := num_exists_l hKP n
+  obtain_dep ⟨s, hs⟩ := wt_seq_exists_l I hKP b
   have fn := hs.function_l I hKP hN sub
-  refine ⟨N, s, hN, hs, fn, ⟨⟨hω.members_areOrdinals hKP N (num_mem_l hKP.1 hω hN),
+  refine_pack ⟨N, s, hN, hs, fn, ⟨⟨hω.members_areOrdinals hKP N (num_mem_l hKP.1 hω hN),
     fn.1, fn.2.1⟩, ?_⟩, ?_⟩
   · intro i _ x hx
     exact hα.mem (fn.output_mem_of_pairMember hx)

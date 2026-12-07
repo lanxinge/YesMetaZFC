@@ -15,12 +15,12 @@ variable {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
 namespace Str_emb
 
 /-- 对任意有限参数环境，保持并反映全部一阶公式。 -/
-def Elementary_m (e : Str_emb ℳ 𝒩) : Prop :=
+noncomputable def Elementary_m (e : Str_emb ℳ 𝒩) : Prop :=
   ∀ {b f} (φ : Formula σ b f) (ρ : Env ℳ b f),
     Formula.satisfies ρ φ ↔ Formula.satisfies (ρ.map e.map) φ
 
 /-- 目标中的存在公式有来自源结构的见证；矩阵仍在目标中解释。 -/
-def WitnessClosed_m (e : Str_emb ℳ 𝒩) : Prop :=
+noncomputable def WitnessClosed_m (e : Str_emb ℳ 𝒩) : Prop :=
   ∀ {b f s} (φ : Formula σ (s :: b) f) (ρ : Env ℳ b f),
     (∃ a, Formula.satisfies ((ρ.map e.map).pushBound a) φ) →
       ∃ a, Formula.satisfies ((ρ.map e.map).pushBound (e.map s a)) φ

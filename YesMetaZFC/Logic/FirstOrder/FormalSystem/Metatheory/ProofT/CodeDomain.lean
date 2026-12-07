@@ -28,16 +28,16 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 纯集合论语言中由成员关系给出的标准 Lévy 有界量词参数。 -/
-def set_levy_bound : Formula.LevyBound signature where
+noncomputable def set_levy_bound : Formula.LevyBound signature where
   sort := SetSort.set
   relation := RelationSymbol.membership
   domains := by rfl
 
 /-- 后继码域模板的唯一 free 槽位。 -/
-abbrev successor_code_domain_free : SetContext := [SetSort.set]
+noncomputable abbrev successor_code_domain_free : SetContext := [SetSort.set]
 
 /-- 对象证明码沿 von Neumann 后继无缺口的内在条件模板。 -/
-def successor_code_domain : FormulaTemplate.Unary where
+noncomputable def successor_code_domain : FormulaTemplate.Unary where
   body :=
     let point : SetOpenTerm successor_code_domain_free := .fvar .here
     ((point ≐ₘ ∅ₘ) ∨ₘ (∅ₘ ∈ₘ point)) ∧ₘ

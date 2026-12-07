@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 模型内部的成员归纳
 
@@ -13,7 +14,7 @@ universe u
 variable (M : Structure.{u})
 
 /-- 只对对象语言的实际公式授予归纳，不包含任意外部谓词。 -/
-def Mem_ind_d : Prop := ∀ {n} (φ : UnarySchema n) (ρ : Env M n),
+noncomputable def Mem_ind_d : Prop := ∀ {n} (φ : UnarySchema n) (ρ : Env M n),
   (∀ x, (∀ y, M.mem y x → φ.denote ρ y) → φ.denote ρ x) → ∀ x, φ.denote ρ x
 
 section
@@ -45,8 +46,8 @@ theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
       rw [hv z]
       constructor
       · rintro (hz | hz)
-        · obtain ⟨y, hy, hz⟩ := (hT z).mp hz
-          obtain ⟨t, ht, hy⟩ := (hS y).mp hy
+        · obtain_dep ⟨y, hy, hz⟩ := (hT z).mp hz
+          obtain_dep ⟨t, ht, hy⟩ := (hS y).mp hy
           obtain ⟨i, hi⟩ := (hR t).mp ht
           exact Or.inr ⟨i, t, y, hi, hy, hz⟩
         · exact Or.inl hz
@@ -62,22 +63,22 @@ theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
   have hs z : M.mem z S ↔ ∃ i t, M.PairMember I i t F ∧ M.mem z t := by
     constructor
     · intro hz
-      obtain ⟨t, ht, hz⟩ := (hS z).mp hz
+      obtain_dep ⟨t, ht, hz⟩ := (hS z).mp hz
       obtain ⟨i, hi⟩ := (hR t).mp ht
       exact ⟨i, t, hi, hz⟩
     · rintro ⟨i, t, hi, hz⟩
       exact (hS z).mpr ⟨t, (hR t).mpr ⟨i, hi⟩, hz⟩
   refine ⟨S, ?_, ?_⟩
-  · obtain ⟨i, _, hi⟩ := hω.1.1
+  · obtain_dep ⟨i, _, hi⟩ := hω.1.1
     obtain ⟨t, ht⟩ := (hF.1.2.2 i).mp hi
-    obtain ⟨P, _, hp⟩ := hF.2 i hi t ht
+    obtain_dep ⟨P, _, hp⟩ := hF.2 i hi t ht
     exact (hs x).mpr ⟨i, t, ht, ((hφ P t).mp hp x).mpr (Or.inl rfl)⟩
   · intro z hz y hy
-    obtain ⟨i, t, hi, hz⟩ := (hs z).mp hz
+    obtain_dep ⟨i, t, hi, hz⟩ := (hs z).mp hz
     have hiω := (hF.1.2.2 i).mpr ⟨t, hi⟩
-    obtain ⟨j, hj, hjω⟩ := hω.1.2 i hiω
+    obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hiω
     obtain ⟨v, hv⟩ := (hF.1.2.2 j).mp hjω
-    obtain ⟨P, hp, hstep⟩ := hF.2 j hjω v hv
+    obtain_dep ⟨P, hp, hstep⟩ := hF.2 j hjω v hv
     exact (hs y).mpr ⟨j, v, hv, ((hφ P v).mp hstep y).mpr
       (Or.inr ⟨i, t, z, (hp.2 i t).mpr ⟨hj.predecessor_mem, hi⟩, hz, hy⟩)⟩
 
@@ -86,13 +87,13 @@ theorem ZF.mem_ind_l (hZF : M.Models ZF) {C : OrderedPairConvention}
     (I : C.Interpretation M) : Mem_ind_d M := by
   intro n φ ρ h x
   classical
-  obtain ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF I x
+  obtain_dep ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF I x
   obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ.neg ρ S
   have ht y : M.mem y T ↔ M.mem y S ∧ ¬ φ.denote ρ y := by
     simpa only [UnarySchema.neg, Formula.satisfies_neg_iff, schema_eval] using hT y
   apply Classical.byContradiction
   intro hn
-  obtain ⟨y, hy, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (ht x).mpr ⟨hx, hn⟩⟩
+  obtain_dep ⟨y, hy, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (ht x).mpr ⟨hx, hn⟩⟩
   apply ((ht y).mp hy).2
   apply h y
   intro z hz

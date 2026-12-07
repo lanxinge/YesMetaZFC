@@ -14,7 +14,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 非空辅助域上的真实初态；所有根几何和空档案条件由原游戏构造。 -/
 theorem Td_game_d.raw_start_l
@@ -65,13 +65,13 @@ theorem Td_game_d.raw_start_l
   have ground := certificate.native_l I hZF hΩ
   have native := ZFC.models_zf_l ground
   let K := kp_pair_l (ZF.modelsKP native)
-  obtain ⟨v,pair⟩ := K.total p.e a
+  obtain_dep ⟨v,pair⟩ := K.total p.e a
   have root := (show Td_pending_d K p.ω p.A p.e p.S v from
     ⟨treeS,a,pair,(alphabet.1 a).mp chosen⟩).root_l native game.setup.omega game.setup.empty
-  obtain ⟨H,_,_,control,_⟩ := game.control_record_l ground woodin root win
+  obtain_dep ⟨H,_,_,control,_⟩ := game.control_record_l ground woodin root win
   let ν : Env N 19 := ⟨fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i,fun _ => p.ω⟩
-  obtain ⟨ι,head,issued,zero,reset,first,ending⟩ := td_issued_start_l native ν control
+  obtain_dep ⟨ι,head,issued,zero,reset,first,ending⟩ := td_issued_start_l native ν control
   have h0 : ι.bound 0 = p.ω := head 0
   have h1 : ι.bound 1 = p.e := head 1
   have h5 : ι.bound 5 = p.δ := head 5
@@ -94,13 +94,13 @@ theorem Td_game_d.raw_start_l
   have reset' : ι.bound 23 = ι.bound 1 := reset.trans h1.symm
   have tree' : Td_tree_d K (ι.bound 0) (ι.bound 6) (ι.bound 7) := by
     exact h0.symm ▸ h6.symm ▸ h7.symm ▸ treeS
-  obtain ⟨ξ,_,_,low,mid,ρ,same,round,_,_,_⟩ := td_issued_reset_l ground ι issued resetControl reset'
+  obtain_dep ⟨ξ,_,_,low,mid,ρ,same,round,_,_,_⟩ := td_issued_reset_l ground ι issued resetControl reset'
     tree' (h7.symm ▸ alphabet) chosen (h5.symm ▸ heδ) (h7.symm ▸ separated)
   -- 首个短扩展器本身给出 ω<κ；不把内部基数性当作背景基数性。
-  obtain ⟨_,_,_,_,_,L₁,W₁,X₁,K₁,R₁,F₁,c₁,d₁,Y₁,S₁,j₁,κ₁,U',E',u',image⟩ :=
+  obtain_dep ⟨_,_,_,_,_,L₁,W₁,X₁,K₁,R₁,F₁,c₁,d₁,Y₁,S₁,j₁,κ₁,U',E',u',image⟩ :=
     td_round_native_l (ZF.modelsKP native) ρ round
-  obtain ⟨_,_,_,_,_,_,_,locality,_,_,model,_⟩ := image
-  obtain ⟨_,_,_,_,short⟩ := (it_local_mem_l K ⟨c₁,model⟩).mp locality
+  obtain_dep ⟨_,_,_,_,_,_,_,locality,_,_,model,_⟩ := image
+  obtain_dep ⟨_,_,_,_,short⟩ := (it_local_mem_l K ⟨c₁,model⟩).mp locality
   have pre := (Formula.satisfies_conj_iff ..).mp short |>.1
   simp only [ex_pre_m,Formula.satisfies_conj_iff] at pre
   have above : N.mem (ρ.bound 19) (ρ.bound 24) := (Formula.satisfies_mem_iff ..).mp pre.2.2.1
@@ -112,16 +112,16 @@ theorem Td_game_d.raw_start_l
   have aux := state.auxiliary
   simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l K native.1,td_aux_fields_sat_l native] at aux
-  obtain ⟨h,_,aux⟩ := aux
+  obtain_dep ⟨h,_,aux⟩ := aux
   change Td_aux_d native (tg_control_params_d (fun i => ι.bound (i.castAdd 28)))
     (ι.bound 19) h (ι.bound 21) at aux
   rw [hp] at aux
-  obtain ⟨ℓ,k,κ,u,d,q₁,n₁,m₁,x,s,B₁,U,Du,Dw,pn,pm,pp,pb,ph,C₁,V₁,E₁,g₀,g₁,g₂,g₃,
+  obtain_dep ⟨ℓ,k,κ,u,d,q₁,n₁,m₁,x,s,B₁,U,Du,Dw,pn,pm,pp,pb,ph,C₁,V₁,E₁,g₀,g₁,g₂,g₃,
     move,_,hκδ,_,_,_,request,query,_,_,_,_,growth,_⟩ := aux
   have eqκ : κ = ι.bound 24 := (move.unique_l state.payload.1).2.2.1
-  obtain ⟨_,_,_,_,_,rank,_,_⟩ := game.setup.queries.read_l ground hκδ request query
+  obtain_dep ⟨_,_,_,_,_,rank,_,_⟩ := game.setup.queries.read_l ground hκδ request query
   have letters : N.mem p.A B₁ := growth.elim And.right (fun old => by
-    obtain ⟨j,_,_,_,_,_,succ,_⟩ := old
+    obtain_dep ⟨j,_,_,_,_,_,succ,_⟩ := old
     exact (game.setup.empty j (zero ▸ succ.predecessor_mem)).elim)
   have rank : V_d K (ι.bound 24) B₁ := eqκ ▸ rank
   have limit : N.IsLimitOrdinal (ι.bound 24) := eqκ ▸ request.1
@@ -132,13 +132,13 @@ theorem Td_game_d.raw_start_l
     (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ι.bound 24)).mpr
       ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limit)
   obtain ⟨K₀,source⟩ := certificate.source_l hZF hΩ numbers
-  obtain ⟨o,m,T,Q,G₀,empty,succ,tree⟩ :=
+  obtain_dep ⟨o,m,T,Q,G₀,empty,succ,tree⟩ :=
     it_root_l hZF ⟨hΩ,X,R,p.ω.val,K₀,z,certificate.model,source,numbers⟩
   have node := tree.root o empty
-  obtain ⟨q,edge⟩ := tree.diagram.map_l hZF (tree.diagram.order.refl o succ.predecessor_mem)
+  obtain_dep ⟨q,edge⟩ := tree.diagram.map_l hZF (tree.diagram.order.refl o succ.predecessor_mem)
   have map := tree.diagram.elementary o o q c X R c X R edge node node certificate.model certificate.model
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
-    obtain ⟨y,_,xy⟩ := map.1.1.2.2 x hx
+    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x hx
     exact (tree.diagram.identity o q edge x y xy).symm ▸ xy
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨A₀,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
@@ -146,21 +146,21 @@ theorem Td_game_d.raw_start_l
     (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨D₀,cut⟩ := tg_root_cut_l hZF certificate.model rawRank rawLimit omegaLow
     letters carrier
-  obtain ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property
+  obtain_dep ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property
   have ho := num_mem_l hZF.1 hΩ (show Num_d 0 o from empty)
-  obtain ⟨e,he,point⟩ := numbers.injection.1.2.2 o ho
+  obtain_dep ⟨e,he,point⟩ := numbers.injection.1.2.2 o ho
   have ee : e = p.e.val := congrArg Subtype.val (native.1.eq_of_same_members (⟨e,he⟩ : N.Domain) p.e
     (fun x => iff_of_false (fun hx => by
-      obtain ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
+      obtain_dep ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
       exact empty i hi) (game.setup.empty x)))
-  obtain ⟨sequence,archive⟩ := td_archive_empty_l I (Ar := p.A.val) (Sr := p.S.val)
+  obtain_dep ⟨sequence,archive⟩ := td_archive_empty_l I (Ar := p.A.val) (Sr := p.S.val)
     (Ω := Ω) (c₀ := c) (X₀ := X) (N := X) (R := R) (χ := p.e.val)
     (c := (ι.bound 4).val) (e := (ι.bound 1).val) (a := (ι.bound 2).val)
     (z := z) (h := (ι.bound 20).val) (D₀ := D₀) (q := q) empty
-  obtain ⟨P,hP,code⟩ := coding
+  obtain_dep ⟨P,hP,code⟩ := coding
   have alphabetCode := td_code_l hZF certificate.model.2.1 (ZF.modelsKP native)
     p.S p.δ U₁ U₂ P alphabet hP code
-  refine ⟨H,ι,head,issued,resetControl,zero,reset',first,?_,o,m,T,Q,G₀,q,A₀,D₀,B₁.val,t,
+  refine_pack ⟨H,ι,head,issued,resetControl,zero,reset',first,?_,o,m,T,Q,G₀,q,A₀,D₀,B₁.val,t,
     empty,ho,succ,tree,node,edge,fixed,?_,?_,cut,slice,?_,?_,?_,emptyBelow,?_,sequence,?_,
     archive,Td_archive_links_d.empty_l empty,(congrArg Subtype.val h5).symm ▸ powerCount,
     (congrArg Subtype.val h7).symm ▸ (congrArg Subtype.val h5).symm ▸ alphabetCode⟩
@@ -203,7 +203,7 @@ set_predicate Td_static_fields_d / td_static_fields_m (p:19) in M using I :=
 
 end
 
-def td_static0_m : Formula 1 19 := td_static_fields_m Term.bound
+noncomputable def td_static0_m : Formula 1 19 := td_static_fields_m Term.bound
 
 theorem td_static0_closed_l : td_static0_m.FreeClosed :=
   td_static_fields_m_freeClosed _ (fun _ => rfl)
@@ -219,7 +219,7 @@ theorem td_static0_sat_l (hKP : M.Models KP) (ρ : Env M 19) :
     ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩) rfl) Iff.rfl
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 -- 固定项：Ω,c₀,o,X₀,R₀,γ₀,D₀,C₀,Ar,Sr。
 -- 头部：N,R,c,q,z,n,m,T,Q,G,E,Da,a,χ,C,γ,V,t,Λ。
@@ -259,7 +259,7 @@ structure Td_state_d (g : Fin 10 → M.Domain) (v : Fin 19 → M.Domain)
   owned : It_owned_d I (g 0) (v 8) (v 10)
 
 /-- 同一内部响应只读当前状态和原根字母，不依赖未来输入。 -/
-def Td_parent_d (J : kpair_convention_l.Interpretation M) (Ω : M.Domain)
+noncomputable def Td_parent_d (J : kpair_convention_l.Interpretation M) (Ω : M.Domain)
     (v : Fin 19 → M.Domain) (k G : M.Domain) (row : Td_archive_row_d M.Domain) : Prop :=
   ∃ j, It_map_d G k (v 6) j ∧
     ((k = v 5 ∧ ∀ x, ¬ M.mem x row.depth) ∨
@@ -301,7 +301,7 @@ theorem td_digit0_sat_l (hKP : M.Models KP) (ρ : Env M 11) :
   rfl
 
 /-- 两条实际原边、原策略的实数步、精确追加行及奇父深度一起保存。 -/
-def td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z : α) : Fin 11 → α :=
+noncomputable def td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z : α) : Fin 11 → α :=
   Fin.cases (u 0) (Fin.cases (u 19) (Fin.cases (u 6) (Fin.cases (u 17) (Fin.cases (h) (Fin.cases (t) (Fin.cases (b 20) (Fin.cases (b 21) (Fin.cases (y) (Fin.cases (z) (Fin.cases (u 20) (Fin.elim0)))))))))))
 
 theorem td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b : Fin 47 → α) (h t y z : α) :
@@ -311,7 +311,7 @@ theorem td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b :
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (fun i => Fin.elim0 i))))))))))))
 
-def td_copy_frame_d {α : Type u} (v : Fin 19 → α) : Fin 9 → α :=
+noncomputable def td_copy_frame_d {α : Type u} (v : Fin 19 → α) : Fin 9 → α :=
   fun i => v ([5,6,7,8,9,10,0,1,13].get i)
 
 theorem td_copy_frame_values_l {α : Type u} (v : Fin 19 → α) :
@@ -319,7 +319,7 @@ theorem td_copy_frame_values_l {α : Type u} (v : Fin 19 → α) :
   funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))))
 
-def Td_run_step_d (g : Fin 10 → M.Domain) (x : M.Domain) (v w : Fin 19 → M.Domain)
+noncomputable def Td_run_step_d (g : Fin 10 → M.Domain) (x : M.Domain) (v w : Fin 19 → M.Domain)
     (a b : Fin 47 → M.Domain) : Prop :=
   Ic_round_d hZF (g 0) (td_copy_frame_d v) (td_copy_frame_d w) ∧
   ∃ k T Q G E J,

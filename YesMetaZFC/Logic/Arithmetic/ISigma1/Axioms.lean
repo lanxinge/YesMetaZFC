@@ -9,14 +9,14 @@ import YesMetaZFC.Logic.Arithmetic.RCA0.ParamInduction
 namespace YesMetaZFC.Logic.Arithmetic.ISigma1
 open FirstOrder PA.Translation
 set_option autoImplicit false
-local notation "σ" => Arithmetic.signature_m
-local notation "N" => Arithmetic.sort_m.num
+local_alias "σ" => Arithmetic.signature_m
+local_alias "N" => Arithmetic.sort_m.num
 
-abbrev Bounded_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) := RCA0.Bounded_m (formula_m φ)
-abbrev Sigma1_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) := RCA0.Sigma1_m (formula_m φ)
+noncomputable abbrev Bounded_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) := RCA0.Bounded_m (formula_m φ)
+noncomputable abbrev Sigma1_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) := RCA0.Sigma1_m (formula_m φ)
 
-abbrev delta_theory_m : Theory σ := Fragment.theory_m (fun φ => Bounded_m φ)
-abbrev theory_m : Theory σ := Fragment.theory_m (fun φ => Sigma1_m φ)
+noncomputable abbrev delta_theory_m : Theory σ := Fragment.theory_m (fun φ => Bounded_m φ)
+noncomputable abbrev theory_m : Theory σ := Fragment.theory_m (fun φ => Sigma1_m φ)
 
 theorem open_bounded_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) (h : Fragment.Open_m φ) : Bounded_m φ := by
   match φ, h with

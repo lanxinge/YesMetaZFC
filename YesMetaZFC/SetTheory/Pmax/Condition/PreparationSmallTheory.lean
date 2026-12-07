@@ -7,12 +7,12 @@ open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.
 universe u
 variable {M : Structure.{u}}
 
-abbrev co_small_sentence_m (s : Sentence) : Formula 1 1 := lr_rel_m s.formula .newest Fin.elim0
+noncomputable abbrev co_small_sentence_m (s : Sentence) : Formula 1 1 := lr_rel_m s.formula .newest Fin.elim0
 
 theorem co_small_sentence_closed_l (s : Sentence) : (co_small_sentence_m s).FreeClosed :=
   lr_rel_closed_l _ s.freeClosed _ _ rfl (fun i => Fin.elim0 i)
 
-private def co_small_force_data_m {d} (v : Fin 10 → Term d) : Formula 1 d :=
+private noncomputable def co_small_force_data_m {d} (v : Fin 10 → Term d) : Formula 1 d :=
   .conj (Formula.isOmega (v 0)) (.conj (.mem (v 0) (v 1))
     (.conj (Formula.isRegularCardinal kpair_convention_l (v 1)) (.conj (Formula.isTransitive (v 2))
     (.conj (h_m (𝒞 := kpair_convention_l) (v 1) (v 3)) (.conj (.mem (v 4) (v 3))
@@ -20,7 +20,7 @@ private def co_small_force_data_m {d} (v : Fin 10 → Term d) : Formula 1 d :=
 
 private theorem co_small_force_data_closed_l {d} (v : Fin 10 → Term d) (h : ∀ i, (v i).freeSupport = []) :
     (co_small_force_data_m v).FreeClosed := by
-  exact ⟨Formula.isOmega_freeClosed _ (h 0),⟨h 0,h 1⟩,Formula.isRegularCardinal_freeClosed _ _ (h 1),
+  exact_pack ⟨Formula.isOmega_freeClosed _ (h 0),⟨h 0,h 1⟩,Formula.isRegularCardinal_freeClosed _ _ (h 1),
     Formula.isTransitive_freeClosed _ (h 2),h_m_freeClosed _ _ (h 1) (h 3),⟨h 4,h 3⟩,
     ng_name_m_freeClosed _ _ _ (h 4) (h 2) (h 8),ng_name_m_freeClosed _ _ _ (h 4) (h 3) (h 9),h 9,h 2⟩
 
@@ -35,8 +35,8 @@ private theorem co_small_force_data_sat_l (I₀ : kpair_convention_l.Interpretat
     Formula.satisfies_isRegularCardinal_iff I₀ ext,Formula.satisfies_isTransitive_iff,h_sat_l I₀ ext,ng_name_sat_l M ext]
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大壳的内部力迫中，规范小壳的值满足每一条正则遗传片段的句子。 -/
 theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega ω)
@@ -46,7 +46,7 @@ theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega 
     (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
     (qC : M.mem Q.val C) (ct : Ng_name_d M Q.val C t.val) (s : Sentence) (valid : Il_regular_sentence_d.{u} s) :
     Forces_d _ Q R z (co_small_sentence_m s) ⟨fun _ => t,fun _ => Q⟩ b := by
-  obtain ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
+  obtain_dep ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
   let ρ : Env M 10 := ⟨fun i => [ω,χ,H,C,Q.val,R.val,z.val,b.val,a,t.val].get i,fun _ => a⟩
   let u : Fin 10 → Term 10 := .bound
   let f : Fin 2 → Term 10 := Fin.cases (.bound 8) (fun _ => .bound 9)
@@ -65,17 +65,17 @@ theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega 
     let E := extension_l N ZN (η.bound 4) (η.bound 5) (η.bound 6) G
     let ZE := preserves_zf_l O ZN g
     let J := kp_pair_l (ZF.modelsKP ZE)
-    obtain ⟨hw,wχ,reg,tr,hC,qC,ha,ct,tH⟩ := (co_small_force_data_sat_l I' CN.1 η u).mp premise
-    obtain ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
+    obtain_dep ⟨hw,wχ,reg,tr,hC,qC,ha,ct,tH⟩ := (co_small_force_data_sat_l I' CN.1 η u).mp premise
+    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
     have get := ng_value_l O ZN g ha (q 0)
-    obtain ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev (ng_value_l O ZN g ct (q 1))
+    obtain_dep ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev (ng_value_l O ZN g ct (q 1))
     have wE := image_omega_l (hEN := ZE.1) e ei ef ZN (internal_foundation_l O ZN g) hw
       (fun A => KP.difference_exists_d (ZF.modelsKP ZE) A (e (η.bound 0)))
     have wχ' := (image_member_l e ei ef).mpr wχ
     let D := ξ.bound 1
     let Y := ξ.bound 0
     have wD := ZF.h_ordinal_l J ZE reg'.isLimitOrdinal layer wχ'
-    obtain ⟨c,R,model⟩ := smdl_membership_l J ZE ⟨e (η.bound 0),wD⟩
+    obtain_dep ⟨c,R,model⟩ := smdl_membership_l J ZE ⟨e (η.bound 0),wD⟩
     let nD : Nonempty {x : E.Domain // E.mem x D} := ⟨⟨e (η.bound 0),wD⟩⟩
     let ζ : Env (rt_model_l D nD) 0 := ⟨Fin.elim0,fun _ => ⟨e (η.bound 0),wD⟩⟩
     have sat := (smem_formula_l J model nD s.formula ζ).mpr ((Structure.satisfiesSentence_iff _ s).mp
@@ -122,7 +122,7 @@ theorem co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z' : M.Doma
   intro L E D tD s valid
   let V := smdl_structure_l I (R := S) dst.1.2.1
   have kv := mh_h_kp_l CM hw lim wθ hH dst
-  obtain ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
+  obtain_dep ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
   have eq {x : L.Domain} {u} (h : Rd_entry_d x.val u f) : (j x).val = u :=
     map.1.1.1.2 _ _ _ (graph x) h
   have b'Q := (map.member_l I Z hw src dst (graph b) (graph Q)).mp

@@ -29,7 +29,7 @@ theorem spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA : M
   let φ : BinarySchema 1 := {
     code := closedₛ .disj (.mem (.bound 1) .newest)
       (.conj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) (.bound 2))) }
-  obtain ⟨c, R, hc, hr⟩ := smdl_exists_l I hZF φ ⟨fun _ => A, fun _ => A⟩ hX
+  obtain_dep ⟨c, R, hc, hr⟩ := smdl_exists_l I hZF φ ⟨fun _ => A, fun _ => A⟩ hX
   refine ⟨c, R, hc, hA, fun x y => (hr x y).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)⟩
   simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
@@ -55,10 +55,10 @@ set_predicate Smap_assign_d / smap_assign_m (ω j f g) in M using I :=
 theorem smap_assign_exists_l (hZF : M.Models ZF) {ω X Y j f}
     (hj : M.IsSetFunctionFromTo I j X Y) (hf : M.IsSetFunctionFromTo I f ω X) :
     ∃ g, M.IsSetFunctionFromTo I g ω Y ∧ Smap_assign_d I ω j f g := by
-  obtain ⟨g, hg, he⟩ := ZF.exists_compositionFunction hZF I hf hj
+  obtain_dep ⟨g, hg, he⟩ := ZF.exists_compositionFunction hZF I hf hj
   exact ⟨g, hg, fun n hn x y hx hy => (he n y).mpr ⟨hn, x, hx, hy⟩⟩
 
-def Smap_d (ω c d X Y j : M.Domain) : Prop := M.IsSetInjectionFromTo I j X Y ∧
+noncomputable def Smap_d (ω c d X Y j : M.Domain) : Prop := M.IsSetInjectionFromTo I j X Y ∧
   ∃ C, Scode_d I ω C ∧ ∀ a f g, M.mem a C → M.IsSetFunctionFromTo I f ω X →
     M.IsSetFunctionFromTo I g ω Y → Smap_assign_d I ω j f g →
       (Satisfies_d I ω c a f ↔ Satisfies_d I ω d a g)
@@ -83,9 +83,9 @@ theorem Smap_d.ssat_l (hE : Extensional M) {ω c d X R Y S E K j n F r f g}
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hA : M.IsFunctionSpace I E ω X)
     (hB : M.IsFunctionSpace I K ω Y) (hf : M.mem f E) (hg : M.mem g K) (hfg : Smap_assign_d I ω j f g) :
     Ssat_d I X R E F n r f ↔ Ssat_d I Y S K F n r g := by
-  obtain ⟨a, ha⟩ := I.total F r
+  obtain_dep ⟨a, ha⟩ := I.total F r
   have hc : Sformula_d I ω a n F r := ⟨ha, hF, hr⟩
-  obtain ⟨C, hC, hh⟩ := h.2
+  obtain_dep ⟨C, hC, hh⟩ := h.2
   exact (satisfies_decode_l I hE hX hc hA).symm.trans
     ((hh a f g ((hC a).mpr ⟨n, F, r, hc⟩) ((hA f).mp hf) ((hB g).mp hg) hfg).trans
       (satisfies_decode_l I hE hY hc hB))
@@ -104,7 +104,7 @@ theorem smap_identity_of_graph_l (ext : Extensional M) {ω X c C j}
   have eq : f = g := hf.1.1.eq_of_pairMember_iff ext hg.1.1 (fun n x => ⟨fun hx => ?_, fun hx => ?_⟩)
   · exact eq ▸ Iff.rfl
   · exact hh n (hf.input_mem_of_pairMember hx) x x hx ((he x x).mpr ⟨hf.output_mem_of_pairMember hx, rfl⟩)
-  · obtain ⟨y, hy, hny⟩ := hf.2.2 n (hg.input_mem_of_pairMember hx)
+  · obtain_dep ⟨y, hy, hny⟩ := hf.2.2 n (hg.input_mem_of_pairMember hx)
     have hng := hh n (hg.input_mem_of_pairMember hx) y y hny ((he y y).mpr ⟨hy, rfl⟩)
     exact hg.1.2 n y x hng hx ▸ hny
 
@@ -113,21 +113,21 @@ theorem smap_identity_l (hZF : M.Models ZF) {ω X c} (hω : M.IsOmega ω) :
     ∃ j, Smap_d I ω c c X X j ∧ ∀ x y, M.PairMember I x y j ↔ M.mem x X ∧ x = y := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
   have hd x y := Formula.denote_identityValue_iff hZF.1 ρ x y
-  obtain ⟨j, hj, hj'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I BinarySchema.identityValue ρ
+  obtain_dep ⟨j, hj, hj'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I BinarySchema.identityValue ρ
     (source := X) (target := X) (fun x _ => ⟨x, (hd x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((hd x y).mp hy).symm.trans ((hd x z).mp hz))
     (fun x y hx hy => (hd x y).mp hy ▸ hx)
   have he x y : M.PairMember I x y j ↔ M.mem x X ∧ x = y :=
     (hj' x y).trans (and_congr_right fun _ => hd x y)
-  obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   exact ⟨j,smap_identity_of_graph_l I hZF.1 hC hj he,he⟩
 
 /-- 恒等图给出每个实际带谓词集合结构的初等嵌入实例。 -/
 theorem spred_identity_l (hZF : M.Models ZF) {ω X A} (hω : M.IsOmega ω)
     (hX : ∃ x, M.mem x X) (hA : M.MemberSubset A X) : ∃ j, Spred_emb_d I ω X A X A j := by
-  obtain ⟨c, R, hc⟩ := spred_exists_l I hZF hX hA
-  obtain ⟨j, hj, _⟩ := smap_identity_l I hZF (X := X) (c := c) hω
-  exact ⟨j, c, R, c, R, hc, hc, hj⟩
+  obtain_dep ⟨c, R, hc⟩ := spred_exists_l I hZF hX hA
+  obtain_dep ⟨j, hj, _⟩ := smap_identity_l I hZF (X := X) (c := c) hω
+  exact_pack ⟨j, c, R, c, R, hc, hc, hj⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -148,16 +148,16 @@ theorem smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega ω
     (η : Env (smdl_structure_l I (R := S) hY.2.1) n)
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω Y
   have hi : Function.Injective v := fun i r h => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv r))
-  obtain ⟨f, hf, hρ⟩ := senv_params_l I hZF hE hX.2.1 v (fun i => (ρ.bound i).val)
+  obtain_dep ⟨f, hf, hρ⟩ := senv_params_l I hZF hE hX.2.1 v (fun i => (ρ.bound i).val)
     hi (fun i => num_mem_l hZF.1 hω (hv i)) (fun i => (ρ.bound i).property)
-  obtain ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 ((hE f).mp hf)
+  obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 ((hE f).mp hf)
   have hη i := hfg (v i) (num_mem_l hZF.1 hω (hv i)) (ρ.bound i).val (η.bound i).val (hρ i) (hp i)
-  obtain ⟨C, hC, ht⟩ := hj.2
+  obtain_dep ⟨C, hC, ht⟩ := hj.2
   exact ((satisfies_decode_l I hZF.1 hX ha hE).trans (hc X R hX.2.1 E hE f hf ρ hρ)).symm.trans
     ((ht a f g ((hC a).mpr ⟨l, F, k, ha⟩) ((hE f).mp hf) hg hfg).trans
       ((satisfies_decode_l I hZF.1 hY ha hD).trans (hc Y S hY.2.1 D hD g ((hD g).mpr hg) η hη)))
@@ -201,9 +201,9 @@ theorem Smap_d.project_l (hZF : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw :
       Pe_d f ∧ ∀ x, M.PairMember I x.val (f x).val j := by
   have values (x : (smdl_structure_l I (R := R) mx.2.1).Domain) :
       ∃ y : (smdl_structure_l I (R := S) my.2.1).Domain, M.PairMember I x.val y.val j := by
-    obtain ⟨y, hy, xy⟩ := map.1.1.2.2 x.val x.property
+    obtain_dep ⟨y, hy, xy⟩ := map.1.1.2.2 x.val x.property
     exact ⟨⟨y, hy⟩, xy⟩
-  obtain ⟨f, values⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨f, values⟩ := Classical.axiomOfChoice values
   exact ⟨f, fun φ hc ρ => smap_source_l I hZF hw mx my map φ hc ρ (image_env_l f ρ)
     (fun i => values (ρ.bound i)), values⟩
 
@@ -224,8 +224,8 @@ theorem spred_mem_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
     M.PairMember I x y R ∧ ¬ M.PairMember I y x R ↔ M.mem x y := by
   have asymm {x y} (hxy : M.mem x y) : ¬ M.mem y x := by
     intro hyx
-    obtain ⟨P, hp⟩ := KP.exists_pair hKP x y
-    obtain ⟨z, hz, hm⟩ := KP.mem_minimal_exists_d hKP ⟨x, (hp x).mpr (Or.inl rfl)⟩
+    obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP x y
+    obtain_dep ⟨z, hz, hm⟩ := KP.mem_minimal_exists_d hKP ⟨x, (hp x).mpr (Or.inl rfl)⟩
     rcases (hp z).mp hz with rfl | rfl
     · exact hm y ((hp y).mpr (Or.inr rfl)) hyx
     · exact hm x ((hp x).mpr (Or.inl rfl)) hxy
@@ -240,7 +240,7 @@ theorem spred_mem_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
     · exact asymm hxy hm
     · exact KP.mem_irrefl_d hKP _ hxy
 
-def spred_core_l : {n : Nat} → Formula 0 n → Formula 1 n
+noncomputable def spred_core_l : {n : Nat} → Formula 0 n → Formula 1 n
   | _, .falsum => .falsum
   | _, .truth => .truth
   | _, .mem s t => .conj (.mem s t) (.neg (.mem t s))
@@ -286,7 +286,7 @@ theorem spred_source_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
     (ρ : Env (rt_model_l X hn) n) (η : Env (rt_model_l Y hm) n)
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨c, R, d, S, hx, hy, hj⟩ := h
+  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   let ψ := spred_core_l (source_core_l φ)
   have tr (Z P Q c) (hz : Spred_d I c Z P Q) (hz' : Nonempty {x // M.mem x Z})
       (ρ : Env (rt_model_l Z hz') n) :=
@@ -301,11 +301,11 @@ theorem spred_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
     {n} (φ : Formula 1 n) (hf : φ.FreeClosed) (hd : φ.IsDelta0)
     (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨c, R, d, S, hx, hy, hj⟩ := h
+  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   have hρ i := hj.1.1.input_mem_of_pairMember (hp i)
   have hη i := hj.1.1.output_mem_of_pairMember (hp i)
-  obtain ⟨x, hxX⟩ := hx.1.2.1
-  obtain ⟨y, hyY⟩ := hy.1.2.1
+  obtain_dep ⟨x, hxX⟩ := hx.1.2.1
+  obtain_dep ⟨y, hyY⟩ := hy.1.2.1
   let hn : Nonempty {x // M.mem x X} := ⟨⟨x, hxX⟩⟩
   let hm : Nonempty {x // M.mem x Y} := ⟨⟨y, hyY⟩⟩
   let ρ' : Env (rt_model_l X hn) n := ⟨fun i => ⟨ρ.bound i, hρ i⟩, fun _ => ⟨x, hxX⟩⟩
@@ -324,9 +324,9 @@ theorem spred_forall_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) :
     (∀ x, M.mem x X → Formula.satisfies (ρ.push x) φ) ↔
       ∀ y, M.mem y Y → Formula.satisfies (η.push y) φ := by
-  obtain ⟨c, R, d, S, hx, hy, hj⟩ := h
-  obtain ⟨x, hxX⟩ := hx.1.2.1
-  obtain ⟨y, hyY⟩ := hy.1.2.1
+  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  obtain_dep ⟨x, hxX⟩ := hx.1.2.1
+  obtain_dep ⟨y, hyY⟩ := hy.1.2.1
   let hn : Nonempty {x // M.mem x X} := ⟨⟨x, hxX⟩⟩
   let hm : Nonempty {x // M.mem x Y} := ⟨⟨y, hyY⟩⟩
   let ρ' : Env (rt_model_l X hn) n :=
@@ -345,7 +345,7 @@ theorem spred_forall_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega
 
 theorem spred_predicate_l (hZF : M.Models ZF) {ω X A Y B j x y} (hω : M.IsOmega ω)
     (h : Spred_emb_d I ω X A Y B j) (hp : M.PairMember I x y j) : M.mem x A ↔ M.mem y B := by
-  obtain ⟨c, R, d, S, hx, hy, hj⟩ := h
+  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   let x' : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨x, hj.1.1.input_mem_of_pairMember hp⟩
   let y' : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨y, hj.1.1.output_mem_of_pairMember hp⟩
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj (n := 1) (.mem (.bound 0) (.bound 0))
@@ -357,9 +357,9 @@ theorem spred_predicate_l (hZF : M.Models ZF) {ω X A Y B j x y} (hω : M.IsOmeg
 /-- 谓词自身的传递性由扩张语言的初等性保持，不能只用遗忘谓词后的嵌入代替。 -/
 theorem spred_transitive_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
     (h : Spred_emb_d I ω X A Y B j) (hY : M.TransitiveSet Y) (hA : M.TransitiveSet A) : M.TransitiveSet B := by
-  obtain ⟨c, R, d, S, hx, hy, hj⟩ := h
-  obtain ⟨x, hxX⟩ := hx.1.2.1
-  obtain ⟨y, hyY⟩ := hy.1.2.1
+  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  obtain_dep ⟨x, hxX⟩ := hx.1.2.1
+  obtain_dep ⟨y, hyY⟩ := hy.1.2.1
   let φ : Formula 1 0 := .forallE (.forallE (.imp
     (.conj (.mem .newest .newest) (.conj (.mem (.bound 1) .newest) (.neg (.mem .newest (.bound 1)))))
     (.mem (.bound 1) (.bound 1))))
@@ -426,17 +426,17 @@ theorem smap_delta_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     {n} (φ : Formula 1 n) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) q) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
   exact spred_delta_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hq⟩ hX hY φ hf hd ρ η hp
 
 theorem Smap_d.omega_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (hωX : M.mem ω X) : M.PairMember I ω ω q := by
-  obtain ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
+  obtain_dep ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
   subst ω₀
-  obtain ⟨Ω, _, hωΩ⟩ := hq.1.1.2.2 ω hωX
+  obtain_dep ⟨Ω, _, hωΩ⟩ := hq.1.1.2.2 ω hωX
   have transfer := smap_delta_l I hZF hω hX hY hm hn hq (n := 1) (omega0_m (.bound 0))
     (by simp -implicitDefEqProofs) (omega0_delta_l _) ⟨fun _ => ω, fun _ => ω⟩ ⟨fun _ => Ω, fun _ => Ω⟩ (fun _ => hωΩ)
   simp only [omega0_sat_l hZF.1] at transfer
@@ -464,7 +464,7 @@ theorem spred_trace_l (hZF : M.Models ZF) {ω X A Y B j D D' t t' : M.Domain}
     (hD : M.PairMember I D D' j) (ht : M.PairMember I t t' j)
     (trace : ∀ x, M.mem x t ↔ M.mem x D ∧ M.mem x A) :
     ∀ y, M.mem y t' ↔ M.mem y D' ∧ M.mem y B := by
-  obtain ⟨c, R, d, S, hx, hy, hj⟩ := h
+  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   let φ : Formula 1 2 := .forallE (.iff
     (.conj (.mem .newest (.bound 1)) (.neg (.mem (.bound 1) .newest)))
     (.conj (.conj (.mem .newest (.bound 2)) (.neg (.mem (.bound 2) .newest)))

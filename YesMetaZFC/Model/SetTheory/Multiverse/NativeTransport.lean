@@ -12,13 +12,13 @@ open Definitional.Project FirstOrderSemantics
 open Logic FirstOrder
 universe u v
 attribute [local implicit_reducible] SetTheory.signature
-local notation "s" => SetSort.set
+local_alias "s" => SetSort.set
 
 theorem gh_sat_image_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} {N : FirstOrder.Structure.{0,0,0,v} ℒ}
     (e : Str_emb M N) (onto : ∀ t, Function.Surjective (e.map t)) (S : Mv_saturated_d M) :
     Mv_saturated_d N := by
   intro Δ η p rec finite
-  obtain ⟨r, er⟩ := Classical.axiomOfChoice (onto s)
+  obtain_dep ⟨r, er⟩ := Classical.axiomOfChoice (onto s)
   let ρ : FirstOrder.Env M [] Δ := {
     boundVal := fun i => nomatch i
     freeVal := fun {t} i => by
@@ -39,11 +39,11 @@ theorem gh_sat_image_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} {N : FirstOrder.
       φ.satisfies (ρ.pushFree x) ↔ φ.satisfies (η.pushFree (e.map s x)) := by
     simpa only [FirstOrder.Env.map_pushFree, map] using e.formula_iff onto φ (ρ.pushFree x)
   obtain ⟨x, hx⟩ := S Δ ρ p rec (fun l hl => by
-    obtain ⟨y,hy⟩ := finite l hl
+    obtain_dep ⟨y,hy⟩ := finite l hl
     exact ⟨r y, fun φ hm => (read φ (r y)).mpr (by rw [er y]; exact hy φ hm)⟩)
   exact ⟨e.map s x, fun φ hp => (read φ x).mp (hx φ hp)⟩
 
-def gh_mem_emb_m {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+noncomputable def gh_mem_emb_m {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
     (e : M.Domain → N.Domain) (i : Function.Injective e) (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) :
     Str_emb (model_l M) (model_l N) where
   map _ := e
@@ -81,7 +81,7 @@ theorem gh_mem_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
     (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) :
     ∃ r : N.Domain → M.Domain, Function.Injective r ∧ Function.Surjective r ∧
       ∀ x y, N.mem x y ↔ M.mem (r x) (r y) := by
-  obtain ⟨r,hr⟩ := Classical.axiomOfChoice o
+  obtain_dep ⟨r,hr⟩ := Classical.axiomOfChoice o
   exact ⟨r,fun x y h => (hr x).symm.trans ((congrArg e h).trans (hr y)),
     fun x => ⟨e x,i (hr (e x))⟩,fun x y => by rw [m (r x) (r y),hr x,hr y]⟩
 
@@ -89,7 +89,7 @@ theorem gh_mem_models_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structu
     (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
     (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) {T : SetTheory.Theory} (Z : N.Models T) :
     M.Models T := by
-  obtain ⟨r,_,o,m⟩ := gh_mem_inv_l e i o m
+  obtain_dep ⟨r,_,o,m⟩ := gh_mem_inv_l e i o m
   exact gh_mem_models_l r o m Z
 
 theorem gh_reduct_zfc_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (Z : Theory.Models M (fo_theory ZFC)) :
@@ -110,13 +110,13 @@ theorem gh_enum_of_inj_l {A : Type u} {B : Type v} (a : Nonempty A) (e : A → B
     (inj : Function.Injective e) (cnt : ∃ f : Nat → B, Function.Surjective f) :
     ∃ f : Nat → A, Function.Surjective f := by
   obtain ⟨a⟩ := a
-  obtain ⟨f,hf⟩ := cnt
+  obtain_dep ⟨f,hf⟩ := cnt
   have choose n : ∃ b : A, ∀ c, e c = f n → b = c := by
     by_cases h : ∃ c, e c = f n
-    · obtain ⟨c,hc⟩ := h
+    · obtain_dep ⟨c,hc⟩ := h
       exact ⟨c, fun x hx => inj (hc.trans hx.symm)⟩
     · exact ⟨a, fun x hx => (h ⟨x,hx⟩).elim⟩
-  obtain ⟨g,hg⟩ := Classical.axiomOfChoice choose
+  obtain_dep ⟨g,hg⟩ := Classical.axiomOfChoice choose
   exact ⟨g, fun x => (hf (e x)).elim fun n hn => ⟨n,hg n x hn.symm⟩⟩
 
 end YesMetaZFC.SetTheory.Multiverse

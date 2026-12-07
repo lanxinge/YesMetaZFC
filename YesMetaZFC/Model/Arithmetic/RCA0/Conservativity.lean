@@ -6,11 +6,11 @@ namespace YesMetaZFC.Model.Arithmetic.RCA0
 open Logic FirstOrder Logic.Arithmetic.RCA0
 open Logic.Arithmetic.PA.Translation renaming formula_m → image_m
 set_option autoImplicit false
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 local notation "IΣ" => Logic.Arithmetic.ISigma1.theory_m
 
-abbrev extend_m (T : Theory σ) : Theory τ := Z2.NumberExtension.extend_m theory_m T
+noncomputable abbrev extend_m (T : Theory σ) : Theory τ := Z2.NumberExtension.extend_m theory_m T
 
 private theorem expand_m (M : Structure.{0,0,0,0} σ) (h : Theory.Models M IΣ) :
     ∃ (C : (num_l M → Prop) → Prop) (hC : Nonempty {X // C X}), Theory.Models (Z2.set_structure_l M C hC) theory_m :=

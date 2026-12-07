@@ -6,9 +6,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 在可枚举的良基母背景中，满足局部闭性的大根的原理想历史在根内各阶段真实良基。 -/
 theorem il_external_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
@@ -42,17 +42,17 @@ theorem il_external_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
   have oδ : L.IsOrdinal δ := (KP.ord0_sat_l kp ρ .newest).mp
     ((smem_delta_image_l I src trN (KP.ord0_delta_l .newest) ρ).mpr
       ((KP.ord0_sat_l K (image_env_l j ρ) .newest).mpr (diag.order.ordinal.mem hi)))
-  obtain ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
-  obtain ⟨η,a,ηa,oη,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
+  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
+  obtain_dep ⟨η,a,ηa,oη,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
     κ.property J.property src.1 kp rank zp ib dst bad
-  obtain ⟨χ,P,s,seed,wEq,kEq,bd,root,kH,th,uH⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
+  obtain_dep ⟨χ,P,s,seed,wEq,kEq,bd,root,kH,th,uH⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
     wω δ κ η J oδ oκ oη ideal.1 points
-  obtain ⟨_,_,_,_,endα,empty,_,_,kD,jD,eD⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jf seed
+  obtain_dep ⟨_,_,_,_,endα,empty,_,_,kD,jD,eD⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jf seed
   have kz : (s 4).val = z := Z.1.eq_of_same_members _ _ fun x => iff_of_false (empty x) (hz x)
   have kv : (s 5).val = κ.val := congrArg Subtype.val kEq
   have data := seed
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,_⟩ := data
-  obtain ⟨sub,cut⟩ := smem_cut_l K src trN (s 7).property root
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,_⟩ := data
+  obtain_dep ⟨sub,cut⟩ := smem_cut_l K src trN (s 7).property root
   have pD : M.mem P.val (s 7).val := (smem_member_l I src.1 src.2 P (s 7)).mp bd.2.2.1
   have raw : ¬ WellFounded (fun x y : {x // M.mem x B ∧ Rd_entry_d x a S} => Rd_entry_d x.val y.val S) := by
     intro good

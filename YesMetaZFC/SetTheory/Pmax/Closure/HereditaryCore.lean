@@ -11,8 +11,8 @@ set_predicate Cl_hc_element_d / cl_hc_element_m (x ω) in M using (Extensional M
   ⟪∃ A, x ∈ A ∧ Formula.satisfies_isTransitive_iff(A) ∧ ∃ f, Co_inj0_d(A,ω,f)⟫
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 原始行中的实际 HC 截面。小截面的原坍塌图逐点限制自同一个大坍塌图。 -/
 structure Cl_hc_core_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
@@ -39,7 +39,7 @@ theorem cl_hc_core_l {W R : M.Domain} (ne : ∃ x, M.mem x W)
   let ψ : UnarySchema 3 := {
     code := closedₛ[rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) t }
   let ρ : Env M 3 := ⟨fun j => [ω.val,W,R].get j,fun _ => W⟩
-  obtain ⟨H,hH⟩ := ZF.separation_exists_d Z ψ ρ W
+  obtain_dep ⟨H,hH⟩ := ZF.separation_exists_d Z ψ ρ W
   have read x : M.mem x H ↔ ∃ hx : M.mem x W, Cl_hc_element_d (M := S) ⟨x,hx⟩ ω := by
     have transfer (hx : M.mem x W) : ψ.denote ρ x ↔ Cl_hc_element_d (M := S) ⟨x,hx⟩ ω := by
       let η : Env S 2 := ⟨Fin.cases ⟨x,hx⟩ (fun _ => ω),fun _ => ω⟩
@@ -50,23 +50,23 @@ theorem cl_hc_core_l {W R : M.Domain} (ne : ∃ x, M.mem x W)
       fun ⟨hx,h⟩ => (hH x).mpr ⟨hx,(transfer hx).mpr h⟩⟩
   have sub : M.MemberSubset H W := fun x hx => ((read x).mp hx).1
   have down : Cl_initial_d H W R := ⟨sub,fun x xH y yW yx => by
-    obtain ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
+    obtain_dep ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
     exact (read y).mpr ⟨yW,A,tr ⟨x,xW⟩ xa ⟨y,yW⟩ yx,tr,f,hf⟩⟩
   have wf := cl_initial_wf_l K (D := H) (T := R) fun x xH => by
-    obtain ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
-    obtain ⟨D,V,e,rd,initial,iso⟩ := small A tr ⟨f,hf⟩
+    obtain_dep ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
+    obtain_dep ⟨D,V,e,rd,initial,iso⟩ := small A tr ⟨f,hf⟩
     refine ⟨D,(rd x).mpr ⟨xW,xa⟩,⟨fun y yD => ?_,fun z zD y yH yz =>
       initial.2 z zD y (sub y yH) yz⟩,iso.well_founded_l K⟩
-    obtain ⟨yW,ya⟩ := (rd y).mp yD
+    obtain_dep ⟨yW,ya⟩ := (rd y).mp yD
     exact (read y).mpr ⟨yW,A,ya,tr,f,hf⟩
   have ex : Wc_ext_d H R := by
     intro x xH y yH eq
     exact congrArg Subtype.val (ext.eq_of_same_members (⟨x,sub x xH⟩ : S.Domain) ⟨y,sub y yH⟩ fun s =>
       ⟨fun sx => (eq s.val (down.2 x xH s.val s.property sx)).mp sx,
        fun sy => (eq s.val (down.2 y yH s.val s.property sy)).mpr sy⟩)
-  obtain ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) wf ex
-  refine ⟨H,Y,e,read,down,iso,fun A V f initial nested old a x ax => ?_⟩
-  obtain ⟨y,_,ay⟩ := iso.function.2.1 a (nested a (old.function.bound_l ax).1)
+  obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) wf ex
+  refine_pack ⟨H,Y,e,read,down,iso,fun A V f initial nested old a x ax => ?_⟩
+  obtain_dep ⟨y,_,ay⟩ := iso.function.2.1 a (nested a (old.function.bound_l ax).1)
   have xy := cl_initial_rank_l K (ZF.separates_l Z) nested
     (fun b bA c cH cb => initial.2 b bA c (sub c cH) cb) (fun _ _ _ _ => Iff.rfl) old iso ax ay
   exact xy.symm ▸ ay
@@ -97,7 +97,7 @@ theorem cl_initial_collapse_delta_l {H W R Y e : M.Domain} (ne : ∃ x, M.mem x 
       exact ⟨t,zx,(fn0_function_l K iso.function).1.2 z (f t) y (fx t) zy⟩
     · rintro ⟨z,zx,eq⟩
       exact ⟨z.val,z.property,zx,eq ▸ fx z⟩
-  obtain ⟨z,zh⟩ := nh
+  obtain_dep ⟨z,zh⟩ := nh
   let a (i : Fin n) : L.Domain := ⟨(ρ.bound i).val,(iso.function.bound_l (image i)).1⟩
   let ξ : Env L n := ⟨a,fun _ => ⟨z,zh⟩⟩
   refine (Formula.closed_env_l φ cl (ρ := ρ) (η := image_env_l into ξ)

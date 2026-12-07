@@ -9,38 +9,38 @@ import YesMetaZFC.Logic.Arithmetic.RCA0.Pairing
 namespace YesMetaZFC.Logic.Arithmetic.ACA0.Range.Graph
 open FirstOrder RCA0 Z2.Pairing
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
-local notation "N" => Z2.sort_m.num
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Z2.sort_m.num
 /-- 自由首槽为见证，次槽为被投影的索引。 -/
-abbrev Matrix_m (Δ : SortContext τ) := OpenFormula τ (N :: N :: Δ)
+noncomputable abbrev Matrix_m (Δ : SortContext τ) := OpenFormula τ (N :: N :: Δ)
 variable {Γ Δ Θ : SortContext τ}
-local notation "Num" => Term τ Γ Θ N
+local_alias "Num" => Term τ Γ Θ N
 
-def args_m (r : VariableRenaming Δ Θ) (i x : Num) : VariableSubstitution τ (N :: N :: Δ) Γ Θ :=
+noncomputable def args_m (r : VariableRenaming Δ Θ) (i x : Num) : VariableSubstitution τ (N :: N :: Δ) Γ Θ :=
   fun v => match v with
   | .here => x
   | .there v => match v with
     | .here => i
     | .there v => .fvar (r v)
 
-def read_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (i x : Num) : Formula τ Γ Θ :=
+noncomputable def read_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (i x : Num) : Formula τ Γ Θ :=
   φ.substituteMapped (fun {s} (v : Variable ([] : SortContext τ) s) => nomatch v) (args_m r i x)
 
-def first_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (i x : Num) : Formula τ Γ Θ :=
+noncomputable def first_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (i x : Num) : Formula τ Γ Θ :=
   .conj (read_m φ r i x) (all_lt_m x (.neg (read_m φ r (i.weakenBound N) (.bvar .here))))
 
-def hit_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (t i : Num) : Formula τ Γ Θ :=
+noncomputable def hit_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (t i : Num) : Formula τ Γ Θ :=
   ex_lt_m (Z2.succ_m t) (.conj (pair_m (i.weakenBound N) (.bvar .here) (t.weakenBound N))
     (first_m φ r (i.weakenBound N) (.bvar .here)))
 
-def output_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (t y : Num) : Formula τ Γ Θ :=
+noncomputable def output_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (t y : Num) : Formula τ Γ Θ :=
   let hits := hit_m φ r (t.weakenBound N) (.bvar .here)
   let bound := Z2.succ_m t
   .disj (ex_lt_m bound (.conj hits (pair_m Z2.zero_m (.bvar .here) (y.weakenBound N))))
     (.conj (.neg (ex_lt_m bound hits)) (pair_m (Z2.succ_m Z2.zero_m) t y))
 
 /-- z 是输入 t 与实际输出 y 的图码。乘方配对的坐标均不超过 z。 -/
-def graph_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
+noncomputable def graph_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
   let z : OpenTerm τ (N :: Δ) N := .fvar .here
   let t : Term τ [N,N] (N :: Δ) N := .bvar (.there .here)
   let y : Term τ [N,N] (N :: Δ) N := .bvar .here

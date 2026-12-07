@@ -8,11 +8,11 @@ namespace YesMetaZFC.Model.Arithmetic.RCA0.Internal
 open Logic FirstOrder Logic.Arithmetic.RCA0
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
-local notation "M" => Z2.reduct_m L
-local notation "D" => Z2.num_l L
+local_alias "M" => Z2.reduct_m L
+local_alias "D" => Z2.num_l L
 
 theorem all_m (η : Env L Γ Δ) (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) :
     (all_lt_m t φ).satisfies η ↔ ∀ i : D, Z2.lt_l i (t.eval η) → φ.satisfies (η.pushBound i) := by

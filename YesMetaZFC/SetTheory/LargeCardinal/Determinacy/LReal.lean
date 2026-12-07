@@ -9,8 +9,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem wd_lr_ad_l {ω A κ : M.Domain} (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω A)
     (bound : M.IsSetFunctionFromTo I A ω κ) (meas : Measurable_d I κ) :

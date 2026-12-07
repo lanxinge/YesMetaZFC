@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.numeric_model_l
     {Ω b B R₀ c X R d Y S j k w₀ z₀ w z w' z' L l U V Γ t : M.Domain}
@@ -54,7 +54,7 @@ theorem Ic_common_d.numeric_model_l
   let nu : Nonempty {x : Xn.Domain // Xn.mem x Un} := ⟨⟨wn,hwU⟩⟩
   let nv : Nonempty {y : Yn.Domain // Yn.mem y Vn} := ⟨⟨wn',hwV⟩⟩
   simp only [ee_numeric0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at valid
-  obtain ⟨l₀,v,d₀,e,zg,zh,zi,ze,kw,pg,cg,ph,ch,pi,pair,ci,pe,ce⟩ := valid
+  obtain_dep ⟨l₀,v,d₀,e,zg,zh,zi,ze,kw,pg,cg,ph,ch,pi,pair,ci,pe,ce⟩ := valid
   let ε := ρ.push l₀ |>.push v |>.push d₀ |>.push e |>.push zg |>.push zh |>.push zi |>.push ze |>.push kw
   have metaG := pg
   simp only [ee_largest_program_m,Formula.satisfies_bind,ee_largest_program0_m,
@@ -72,7 +72,7 @@ theorem Ic_common_d.numeric_model_l
   have metaE := pe
   simp only [ee_stretch_program_m,Formula.satisfies_bind,ee_stretch_program0_m,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at metaE
-  obtain ⟨hn,hv,hd,he,hz,_⟩ := metaE
+  obtain_dep ⟨hn,hv,hd,he,hz,_⟩ := metaE
   have hn : Xn.mem (ρ.bound 2) wn := hω ▸ hn
   have hv : Xn.mem v wn := hω ▸ hv
   have hd : Xn.mem d₀ wn := hω ▸ hd
@@ -84,9 +84,9 @@ theorem Ic_common_d.numeric_model_l
   have ce₀ := (ee_stretch_code_sat_l hX.1 ε (.bound 9) (.bound 11) (.bound 10) (.bound 7)
     (.bound 6) (.bound 5) (.bound 1) (.bound 16)).mp ce
   have hkw : Xn.mem kw Un := by
-    obtain ⟨_,F,_,_,_,_,cp,slots⟩ := ci₀
+    obtain_dep ⟨_,F,_,_,_,_,cp,slots⟩ := ci₀
     have hF := (cp.mem_l Xn ut (low 6)).2
-    obtain ⟨i,ni⟩ := num_exists_l hX 1
+    obtain_dep ⟨i,ni⟩ := num_exists_l hX 1
     exact (rd_entry_transitive_l ut hF (slots 1 i ni)).2
   have all : ∀ i, Xn.mem (ε.bound i) Un :=
     Fin.cases hkw (Fin.cases (ut wn hwU _ hz) (Fin.cases (ut wn hwU _ hi)
@@ -94,10 +94,10 @@ theorem Ic_common_d.numeric_model_l
         (Fin.cases (ut wn hwU _ hd) (Fin.cases (ut wn hwU _ hv) (Fin.cases (ut wn hwU _ hl) low))))))))
   let εU : Env (rt_model_l Un nu) 17 := ⟨fun i => ⟨ε.bound i,all i⟩,fun _ => ⟨wn,hwU⟩⟩
   have values (i : Fin 9) : ∃ y : Yn.Domain, Rd_entry_d (ε.bound (i.castAdd 8)).val y.val t := by
-    obtain ⟨y,hy,xy⟩ := common.injection.1.2.2 (ε.bound (i.castAdd 8)).val
+    obtain_dep ⟨y,hy,xy⟩ := common.injection.1.2.2 (ε.bound (i.castAdd 8)).val
       ((common.carrier _).mpr ⟨(ε.bound _).property,all _⟩)
     exact ⟨⟨y,hy⟩,xy⟩
-  obtain ⟨v',images⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨v',images⟩ := Classical.axiomOfChoice values
   let υ := η.push (v' 8) |>.push (v' 7) |>.push (v' 6) |>.push (v' 5) |>.push (v' 4)
     |>.push (v' 3) |>.push (v' 2) |>.push (v' 1) |>.push (v' 0)
   have linked : ∀ i, Rd_entry_d (ε.bound i).val (υ.bound i).val t :=
@@ -133,11 +133,11 @@ theorem Ic_common_d.numeric_model_l
           have point : Rd_entry_d w (υ.bound (ix i)).val t :=
             Eq.mp (congrArg (fun x => Rd_entry_d x (υ.bound (ix i)).val t) eq₀) (linked (ix i))
           exact Or.inl ⟨eq₀,common.injection.1.1.2 w _ w' point digits.1⟩
-        · obtain ⟨a,_,ha⟩ := (source.image _).mp hi
+        · obtain_dep ⟨a,_,ha⟩ := (source.image _).mp hi
           exact Or.inr ⟨a,ha,(digits.2 a _).mpr ⟨_,ha,linked (ix i)⟩⟩)).mp truth
     exact (Formula.satisfies_bind υ f φ).mpr ((Formula.closed_env_l φ closed eqυ).mpr moved)
   simp only [ee_numeric0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff]
-  refine ⟨v' 8,v' 7,v' 6,v' 5,v' 4,v' 3,v' 2,v' 1,v' 0,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  refine_pack ⟨v' 8,v' 7,v' 6,v' 5,v' 4,v' 3,v' 2,v' 1,v' 0,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · let ix : Fin 2 → Fin 17 := Fin.cases 9 (fun _ => 4)
     let f : Fin 2 → Term 17 := Fin.cases (.bound 9) (fun _ => .bound 4)
     exact move ee_largest_program0_m ee_largest_program0_closed_l ix f
@@ -193,7 +193,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.language_model_l
     {Ω b B R₀ c X R d Y S j k w₀ z₀ w z w' z' L l U V Γ t : M.Domain}
@@ -229,7 +229,7 @@ theorem Ic_common_d.language_model_l
   have omega' := target.omega_l I (ZF.modelsKP hZF) hΩ hY.1
   have parts := valid
   simp only [ee_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at parts
-  obtain ⟨domain,lim,base,constants,hg,hh,hi,he,_,_,numeric⟩ := parts
+  obtain_dep ⟨domain,lim,base,constants,hg,hh,hi,he,_,_,numeric⟩ := parts
   have lim := (Formula.satisfies_isLimitOrdinal_iff ..).mp lim
   have base := (v_sigma_sat_l hX ..).mp base
   have constants := (tt_constants0_sat_l hX.1 ..).mp constants
@@ -241,7 +241,7 @@ theorem Ic_common_d.language_model_l
     have codes := numeric
     simp only [ee_numeric_m,Formula.satisfies_bind,ee_numeric0_m,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff] at codes
-    obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,p,_⟩ := codes
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,p,_⟩ := codes
     simp only [ee_stretch_program_m,Formula.satisfies_bind,ee_stretch_program0_m,
       Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at p
     exact p.1
@@ -258,12 +258,12 @@ theorem Ic_common_d.language_model_l
       (Fin.cases hB (Fin.cases hU (Fin.cases hPool
         (Fin.cases (ut _ hPool _ hg) (Fin.cases (ut _ hPool _ hh)
           (Fin.cases (ut _ hPool _ hi) (Fin.cases (ut _ hPool _ he) (fun i => Fin.elim0 i))))))))))
-  obtain ⟨A,E,names,seq,product⟩ := pool
+  obtain_dep ⟨A,E,names,seq,product⟩ := pool
   have hA := names.rank_mem_l hX hω ru limit (hwN.symm ▸ hwU) hn hU
-  obtain ⟨D,hD,wd,ad⟩ := v_joint_bound_l (kp_pair_l hX) ru (low 0) hA
+  obtain_dep ⟨D,hD,wd,ad⟩ := v_joint_bound_l (kp_pair_l hX) ru (low 0) hA
   have hE : Xn.mem E Un := v_relations_mem_l (kp_pair_l hX) ru limit hD (fun f hf p hp => by
-    obtain ⟨n,hn,fn⟩ := (seq f).mp hf
-    obtain ⟨a,b,pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨n,hn,fn⟩ := (seq f).mp hf
+    obtain_dep ⟨a,b,pair⟩ := fn.1.1 p hp
     exact ⟨a,wd a (hω.transitive hX n hn a (fn.input_mem_of_pairMember ⟨p,pair,hp⟩)),
       b,ad b (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
   have ey := right.extensional_l hZF hΩ mb my ext
@@ -271,14 +271,14 @@ theorem Ic_common_d.language_model_l
   let nu : Nonempty {x : Xn.Domain // Xn.mem x Un} := ⟨⟨wn,hwU⟩⟩
   have values (a : Xn.Domain) (ha : Xn.mem a Un) :
       ∃ y : Yn.Domain, Rd_entry_d a.val y.val t := by
-    obtain ⟨y,hy,ay⟩ := common.injection.1.2.2 a.val ((common.carrier a.val).mpr ⟨a.property,ha⟩)
+    obtain_dep ⟨y,hy,ay⟩ := common.injection.1.2.2 a.val ((common.carrier a.val).mpr ⟨a.property,ha⟩)
     exact ⟨⟨y,hy⟩,ay⟩
-  obtain ⟨v,points⟩ := Classical.axiomOfChoice (fun i => values (ρ.bound i) (low i))
+  obtain_dep ⟨v,points⟩ := Classical.axiomOfChoice (fun i => values (ρ.bound i) (low i))
   let θ : Env Yn 10 := ⟨v,fun _ => wn'⟩
   have hw' : (θ.bound 0).val = w' := common.injection.1.1.2 w _ w' (hw ▸ points 0) digits.1
   have hwY : θ.bound 0 = wn' := Subtype.ext hw'
-  obtain ⟨A',AA⟩ := values A hA
-  obtain ⟨E',EE⟩ := values E hE
+  obtain_dep ⟨A',AA⟩ := values A hA
+  obtain_dep ⟨E',EE⟩ := values E hE
   have move {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
       (a : Env Xn n) (b : Env Yn n) (ha : ∀ i, Xn.mem (a.bound i) Un)
       (ab : ∀ i, Rd_entry_d (a.bound i).val (b.bound i).val t) :
@@ -311,23 +311,23 @@ theorem Ic_common_d.language_model_l
     intro f'
     constructor
     · intro hf'
-      obtain ⟨f,hf,ff⟩ := (common.pred E.val E'.val EE f'.val).mp hf'
+      obtain_dep ⟨f,hf,ff⟩ := (common.pred E.val E'.val EE f'.val).mp hf'
       let fn : Xn.Domain := ⟨f,(mx.2.2.2 f E.val hf).1⟩
-      obtain ⟨n,hn,fnf⟩ := (seq fn).mp hf
-      obtain ⟨n',nn⟩ := values n (ut _ (low 0) n hn)
+      obtain_dep ⟨n,hn,fnf⟩ := (seq fn).mp hf
+      obtain_dep ⟨n',nn⟩ := values n (ut _ (low 0) n hn)
       exact ⟨n',(common.pred _ _ (points 0) _).mpr ⟨n.val,hn,nn⟩,fn0_function_l hY
         (rr_native_function_l I mx.2.1 my.2.1 hX.1 hY.1 Un ut common.carrier common.injection
           common.pred n A fn n' A' f' nn AA ff (fn0_of_function_l hX fnf)).1⟩
     · rintro ⟨n',hn',fnf⟩
-      obtain ⟨n,hn,nn⟩ := (common.pred _ _ (points 0) n'.val).mp hn'
+      obtain_dep ⟨n,hn,nn⟩ := (common.pred _ _ (points 0) n'.val).mp hn'
       let n₀ : Xn.Domain := ⟨n,(mx.2.2.2 n (ρ.bound 0).val hn).1⟩
-      obtain ⟨P,hP,prod⟩ := KP.v_product_exists_l hX ru limit (ut _ (low 0) n₀ hn) hA
-      obtain ⟨f,_,ff,fn⟩ := rr_cross_capture_l I mx.2.1 my.2.1 hX hY.1 Un n₀ A P ut
+      obtain_dep ⟨P,hP,prod⟩ := KP.v_product_exists_l hX ru limit (ut _ (low 0) n₀ hn) hA
+      obtain_dep ⟨f,_,ff,fn⟩ := rr_cross_capture_l I mx.2.1 my.2.1 hX hY.1 Un n₀ A P ut
         common.carrier common.injection common.image common.pred common.right_closed hP prod
         n' A' f' nn AA (fn0_of_function_l hY fnf)
       exact (common.pred E.val E'.val EE f'.val).mpr
         ⟨f.val,(seq f).mpr ⟨n₀,hn,fn0_function_l hX fn⟩,ff⟩
-  obtain ⟨F,hF,cert⟩ := KP.v_history_inside_l hX ru limit hk hB base
+  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hX ru limit hk hB base
   have rank : Vr_d Un (ρ.bound 1) (ρ.bound 3) := ⟨_,F,hB,hF,fun x _ => cert x⟩
   have rawRank := rr_native_rank_value_l I mx.2.1 my.2.1 hY.1 Un (ρ.bound 1) (ρ.bound 3)
     ut common.carrier common.injection common.image common.pred common.right_closed (low 1) (low 3)
@@ -367,7 +367,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.candidate_model_l
     {Ω b B R₀ c X R d Y S j k w₀ z₀ w z w' z' L l U V Γ t : M.Domain}
@@ -389,8 +389,8 @@ theorem Ic_common_d.candidate_model_l
   let P := smdl_structure_l I (R := S) my.2.1
   have hN := ZF.modelsKP zx
   have hP := ZF.modelsKP (ZFC.models_zf_l zy)
-  obtain ⟨lang,elastic⟩ := (Formula.satisfies_conj_iff ..).mp valid
-  obtain ⟨low,ε,images,ew,lang'⟩ := common.language_model_l hZF hΩ mb mx my zx zy left right ext
+  obtain_dep ⟨lang,elastic⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  obtain_dep ⟨low,ε,images,ew,lang'⟩ := common.language_model_l hZF hΩ mb mx my zx zy left right ext
     root source target (ρ.reindex fun i => i.succ.succ) hw hk ((Formula.satisfies_rename ..).mp lang)
   let Un : N.Domain := ⟨U,common.left_rank.2.1⟩
   let Vn : P.Domain := ⟨V,common.right_rank.2.1⟩
@@ -403,11 +403,11 @@ theorem Ic_common_d.candidate_model_l
     ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest)
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => Ln)).mp common.limit)
   have values (x : N.Domain) (hx : N.mem x Un) : ∃ y : P.Domain, Rd_entry_d x.val y.val t := by
-    obtain ⟨y,hy,xy⟩ := common.injection.1.2.2 x.val ((common.carrier _).mpr ⟨x.property,hx⟩)
+    obtain_dep ⟨y,hy,xy⟩ := common.injection.1.2.2 x.val ((common.carrier _).mpr ⟨x.property,hx⟩)
     exact ⟨⟨y,hy⟩,xy⟩
   have hnU : N.mem (ρ.bound 1) Un := ut _ (low 0) _ ((congrArg (fun x => Rd_entry_d _ x R) hw).mpr hn)
-  obtain ⟨u',iu⟩ := values (ρ.bound 0) hu
-  obtain ⟨n',inn⟩ := values (ρ.bound 1) hnU
+  obtain_dep ⟨u',iu⟩ := values (ρ.bound 0) hu
+  obtain_dep ⟨n',inn⟩ := values (ρ.bound 1) hnU
   let θ := ε.push n' |>.push u'
   have points : ∀ i, Rd_entry_d (ρ.bound i).val (θ.bound i).val t :=
     Fin.cases iu (Fin.cases inn images)
@@ -420,7 +420,7 @@ theorem Ic_common_d.candidate_model_l
   let b : Env (rt_model_l Vn nv) 12 := ⟨fun i => ⟨θ.bound i,all' i⟩,fun _ => ⟨θ.bound 0,all' 0⟩⟩
   let φ : Formula 1 12 :=
     tg_elastic_m (.bound 4) (.bound 1) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 0)
-  obtain ⟨v,drop,ev⟩ := (tg_elastic_sat_l (kp_pair_l hN) hN.1 ..).mp elastic
+  obtain_dep ⟨v,drop,ev⟩ := (tg_elastic_sat_l (kp_pair_l hN) hN.1 ..).mp elastic
   have hv : N.mem v Un := v_subset_mem_l (kp_pair_l hN) ru (low 5)
     (fun p hp => ((drop.2 p).mp hp).1)
   let vU : (rt_model_l Un nu).Domain := ⟨v,hv⟩
@@ -433,7 +433,7 @@ theorem Ic_common_d.candidate_model_l
   have moved := (rr_native_slice_l I mx.2.1 my.2.1 Un Vn nu nv common.carrier common.injection
     common.image common.pred φ (by simp -implicitDefEqProofs [φ]) a b points).mp reflected
   simp only [φ,tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at moved
-  obtain ⟨vV,drop',ev'⟩ := moved
+  obtain_dep ⟨vV,drop',ev'⟩ := moved
   have drop' := (td_dcp_source_l hP.1 (KP.exists_pair hP) vt nv
     (common.pair_native_l hZF mx my hN)
     (b.push vV) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mp drop'

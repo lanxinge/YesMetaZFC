@@ -38,7 +38,7 @@ theorem vc_sound_l (hKP : M.Models KP) {a X B F : M.Domain} (h : ∀ t, Vc_d a X
   have hf := fn0_function_l hKP (h X).2.1
   refine ⟨F, ⟨⟨(h X).1, hf.1, hf.2.1⟩, ?_⟩, ?_⟩
   · intro b hb Y hY
-    obtain ⟨P, hP⟩ := res0_exists_l hKP F b B
+    obtain_dep ⟨P, hP⟩ := res0_exists_l hKP F b B
     have hr := res0_restriction_l hKP (h X).2.1 hP
     refine ⟨P, hr, fun t => ((h t).2.2.1 b hb Y (hf.output_mem_of_pairMember hY) hY).trans ?_⟩
     exact ⟨fun ⟨c, hc, Z, _, hz, ht⟩ => ⟨c, Z, (hr.2 c Z).mpr ⟨hc, hz⟩, ht⟩,
@@ -50,14 +50,14 @@ theorem vc_sound_l (hKP : M.Models KP) {a X B F : M.Domain} (h : ∀ t, Vc_d a X
 
 theorem vc_complete_l (hKP : M.Models KP) {a X : M.Domain} (h : V_d (kp_pair_l hKP) a X) :
     ∃ B F, ∀ t, Vc_d a X B F t := by
-  obtain ⟨F, hf, hx⟩ := h
-  obtain ⟨B, hB⟩ := rd_fun_exists_l hKP .range F F F
+  obtain_dep ⟨F, hf, hx⟩ := h
+  obtain_dep ⟨B, hB⟩ := rd_fun_exists_l hKP .range F F F
   have hb Y : M.mem Y B ↔ ∃ b, Rd_entry_d b Y F := hB Y
   have hF : M.IsSetFunctionFromTo (kp_pair_l hKP) F a B :=
     ⟨hf.1.2.1, hf.1.2.2, fun b hba => (hf.1.2.2 b).mp hba |>.elim fun Y hy => ⟨Y, (hb Y).mpr ⟨b, hy⟩, hy⟩⟩
   refine ⟨B, F, fun t => ⟨hf.1.1, fn0_of_function_l hKP hF, ?_, ?_⟩⟩
   · intro b hba Y _ hY
-    obtain ⟨P, hP, hp⟩ := hf.2 b hba Y hY
+    obtain_dep ⟨P, hP, hp⟩ := hf.2 b hba Y hY
     exact (hp t).trans ⟨fun ⟨c, Z, hz, ht⟩ => ⟨c, ((hP.2 c Z).mp hz).1, Z,
       hF.output_mem_of_pairMember ((hP.2 c Z).mp hz).2, ((hP.2 c Z).mp hz).2, ht⟩,
       fun ⟨c, hc, Z, _, hz, ht⟩ => ⟨c, Z, (hP.2 c Z).mpr ⟨hc, hz⟩, ht⟩⟩

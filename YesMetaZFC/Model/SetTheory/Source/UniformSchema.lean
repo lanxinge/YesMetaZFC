@@ -9,13 +9,13 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 每个关于指定载体之子集的全定义关系公式都有一个实际选择图。 -/
-def Sc_uniform_schema_d (M : Structure.{u}) (D : M.Domain) : Prop :=
+noncomputable def Sc_uniform_schema_d (M : Structure.{u}) (D : M.Domain) : Prop :=
   ∀ {n} (φ : BinarySchema n) (ρ : Env M n) (A : M.Domain), M.MemberSubset A D →
     (∀ x, M.mem x A → ∃ y, φ.denote ρ x y) →
     ∃ B C, Fn0_d A C B ∧ ∀ x y, Rd_entry_d x y B → φ.denote ρ x y
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两个原程序的更新槽位由同一个有限原语言赋值表示。
     选择图只由原生成员模型的统一化模式产生。 -/
@@ -27,16 +27,16 @@ theorem sc_uniform_of_schema_l (wf : WellFounded M.mem) {ω c X R D : M.Domain} 
   have ext := smem_ext_l I src.1 src.2 tr Z.1
   apply (sc_uniform_mem_l I Z.1 tr src dX).mpr
   intro E F n r i j f A space program hr hi hj _ hf hA sub total
-  obtain ⟨m,ψ,ρ,test⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space program hr hi hj hf
+  obtain_dep ⟨m,ψ,ρ,test⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space program hr hi hj hf
   let A₀ : L.Domain := ⟨A,hA⟩
   let D₀ : L.Domain := ⟨D,dX⟩
   have sub₀ : L.MemberSubset A₀ D₀ := fun x hx => (mem x D₀).mpr (sub x.val ((mem x A₀).mp hx))
   have total₀ x (hx : L.mem x A₀) : ∃ y, ψ.denote ρ x y := by
-    obtain ⟨y,hy,ty⟩ := total x.val ((mem x A₀).mp hx)
+    obtain_dep ⟨y,hy,ty⟩ := total x.val ((mem x A₀).mp hx)
     exact ⟨⟨y,hy⟩,(test x ⟨y,hy⟩).mp ty⟩
-  obtain ⟨B,C,sel,select⟩ := un ψ ρ A₀ sub₀ total₀
+  obtain_dep ⟨B,C,sel,select⟩ := un ψ ρ A₀ sub₀ total₀
   have f₀ := (smem_fn0_l I Z.1 src tr A₀ C B).mp sel
-  refine ⟨B.val,C.val,B.property,C.property,f₀,fun x y xy => ?_⟩
+  refine_pack ⟨B.val,C.val,B.property,C.property,f₀,fun x y xy => ?_⟩
   let x₀ : L.Domain := ⟨x,tr A hA x (f₀.bound_l xy).1⟩
   let y₀ : L.Domain := ⟨y,tr C.val C.property y (f₀.bound_l xy).2⟩
   let η : Env L 3 := ⟨fun k => [x₀,y₀,B].get k,fun _ => B⟩

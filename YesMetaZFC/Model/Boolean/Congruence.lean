@@ -15,17 +15,17 @@ variable {σ : Signature.{u, v, w}} {B : Type y}
 namespace BV_str
 variable (𝔹 : BA_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B)
 
-def Args_rel (c : B) : {ss : List σ.SortSymbol} → Values ℳ.Carrier ss → Values ℳ.Carrier ss → Prop
+noncomputable def Args_rel (c : B) : {ss : List σ.SortSymbol} → Values ℳ.Carrier ss → Values ℳ.Carrier ss → Prop
   | _, .nil, .nil => True
   | _, .cons a as, .cons b bs => 𝔹.le c (ℳ.eqv a b) ∧ Args_rel c as bs
 
-def Fn_respects : Prop := ∀ a c (xs ys : Values ℳ.Carrier (σ.funcDomain a)),
+noncomputable def Fn_respects : Prop := ∀ a c (xs ys : Values ℳ.Carrier (σ.funcDomain a)),
   Args_rel 𝔹 ℳ c xs ys → 𝔹.le c (ℳ.eqv (ℳ.funcInterp a xs) (ℳ.funcInterp a ys))
 
-def Rel_respects : Prop := ∀ r c (xs ys : Values ℳ.Carrier (σ.relDomain r)),
+noncomputable def Rel_respects : Prop := ∀ r c (xs ys : Values ℳ.Carrier (σ.relDomain r)),
   Args_rel 𝔹 ℳ c xs ys → 𝔹.Agree c (ℳ.relv r xs) (ℳ.relv r ys)
 
-def Env_rel {b f} (c : B) (ρ τ : Env 𝔹 ℳ b f) : Prop :=
+noncomputable def Env_rel {b f} (c : B) (ρ τ : Env 𝔹 ℳ b f) : Prop :=
   (∀ {s} (i : Variable b s), 𝔹.le c (ℳ.eqv (ρ.boundVal i) (τ.boundVal i))) ∧
   (∀ {s} (i : Variable f s), 𝔹.le c (ℳ.eqv (ρ.freeVal i) (τ.freeVal i)))
 

@@ -13,13 +13,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def bp_seed_l {B κ : M.Domain} : ({x // M.mem x B} ⊕ {x // M.mem x κ}) → M.Domain :=
+noncomputable def bp_seed_l {B κ : M.Domain} : ({x // M.mem x B} ⊕ {x // M.mem x κ}) → M.Domain :=
   Sum.elim Subtype.val Subtype.val
 
-abbrev Bp_term_m (ω B κ T : M.Domain) :=
+noncomputable abbrev Bp_term_m (ω B κ T : M.Domain) :=
   Wt_term_m ({x // M.mem x B} ⊕ {x // M.mem x κ}) (St_label_m I ω T)
 
-def Bp_supported_d {ω B κ T : M.Domain} (H : M.Domain) (s : Bp_term_m I ω B κ T) : Prop :=
+noncomputable def Bp_supported_d {ω B κ T : M.Domain} (H : M.Domain) (s : Bp_term_m I ω B κ T) : Prop :=
   ∀ x, x ∈ s.ord_support → M.mem x.val H
 
 section
@@ -40,7 +40,7 @@ theorem bp_template_closed_l {ω T : M.Domain} {d : Nat} (member : Bool)
   · exact st_term_mem_closed_l I s t _ _ (fun _ => rfl) rfl
 
 /-- 实际规范化、真实编译以及 D 成员共同定义原子；这里没有求值关系。 -/
-def Bp_atom_on_d (ω B κ T : M.Domain) (P : M.Domain → Prop) (member : Bool)
+noncomputable def Bp_atom_on_d (ω B κ T : M.Domain) (P : M.Domain → Prop) (member : Bool)
     (s t : Bp_term_m I ω B κ T) : Prop :=
   ∃ (b : List {x // M.mem x κ}) (r : List {x // M.mem x B}),
   ∃ s₀ t₀ : Wt_term_m (Fin (b.length + r.length)) (St_label_m I ω T),
@@ -54,7 +54,7 @@ def Bp_atom_on_d (ω B κ T : M.Domain) (P : M.Domain → Prop) (member : Bool)
       Scompile_d I ω l F k v (bp_template_m I member s₀ t₀) ∧
       Mc_task_d I j a N p ∧ P j
 
-abbrev Bp_atom_d (ω B κ T D : M.Domain) :=
+noncomputable abbrev Bp_atom_d (ω B κ T D : M.Domain) :=
   Bp_atom_on_d I ω B κ T (fun j => M.mem j D)
 
 /-- 在同一代码坐标上替换外层蓝图成员读法，项和任务均保持原样。 -/
@@ -64,8 +64,8 @@ theorem bp_atom_on_congr_l {ω B κ T : M.Domain} {P Q : M.Domain → Prop} {m :
   have same : P = Q := funext (fun j => propext (eq j))
   rw [same]
 
-abbrev Bp_eq_d (ω B κ T D : M.Domain) (s t : Bp_term_m I ω B κ T) := Bp_atom_d I ω B κ T D false s t
-abbrev Bp_mem_d (ω B κ T D : M.Domain) (s t : Bp_term_m I ω B κ T) := Bp_atom_d I ω B κ T D true s t
+noncomputable abbrev Bp_eq_d (ω B κ T D : M.Domain) (s t : Bp_term_m I ω B κ T) := Bp_atom_d I ω B κ T D false s t
+noncomputable abbrev Bp_mem_d (ω B κ T D : M.Domain) (s t : Bp_term_m I ω B κ T) := Bp_atom_d I ω B κ T D true s t
 
 private theorem bp_realize_expand_l {ω B κ T : M.Domain}
     (b : List {x // M.mem x κ}) (r : List {x // M.mem x B})
@@ -81,7 +81,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω κ c X R B u H J D Cw Sw T Dw K Cf Q S P Tf A Ff : M.Domain}
 variable (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ)
 variable (hM : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
@@ -153,11 +153,11 @@ private theorem bp_code_read_l (member : Bool) (s t : Bp_term_m I ω B κ T)
     (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
     M.mem j D ↔ if member then M.PairMember I x y R else x = y := by
   have hKP := ZF.modelsKP hZF
-  obtain ⟨N', q, hN', hq, _, increasing⟩ := wt_support_sequence_l I hKP hω hκ b inc
+  obtain_dep ⟨N', q, hN', hq, _, increasing⟩ := wt_support_sequence_l I hKP hω hκ b inc
   have eq := num_unique_l hZF.1 hN' hN
   subst N'
   have fq := hq.function_l I hKP hN (fun i => inside (b.get i) (List.get_mem b i))
-  obtain ⟨m, hm⟩ := num_exists_l hKP r.length
+  obtain_dep ⟨m, hm⟩ := num_exists_l hKP r.length
   have fp := hp.function_l I hKP hm (fun i => (r.get i).property)
   have read := blueprint.read_l I ind hj task ha (num_mem_l hZF.1 hω hN)
     (num_mem_l hZF.1 hω hm) (fn0_of_function_l hKP fp) (fn0_of_function_l hKP fq) increasing
@@ -178,29 +178,29 @@ theorem bp_real_member_query_l (t : Bp_term_m I ω B κ T) (ht : Bp_supported_d 
         Wt_seq_d I (fun i => ((⟨x,hx⟩ :: r).get i).val) p ∧
         Mc_task_d I j a n p ∧ M.mem j J ∧ (M.mem j D ↔ M.PairMember I x y R) := by
   let kp := ZF.modelsKP hZF
-  obtain ⟨b,inc,cover⟩ := wt_ordinal_sort_l hZF.1 hκ t.ord_support
+  obtain_dep ⟨b,inc,cover⟩ := wt_ordinal_sort_l hZF.1 hκ t.ord_support
   let r := t.base_support
   obtain ⟨t₀,et⟩ := wt_parameters_reindex_l b r t (fun i hi => (cover i).mpr hi) (fun _ h => h)
   obtain ⟨t₁,lift⟩ := wt_parameters_cons_l b r t₀
   let s₁ : Wt_term_m (Fin (b.length + (r.length + 1))) (St_label_m I ω T) :=
     .gen (Fin.natAdd b.length (0 : Fin (r.length + 1)))
-  obtain ⟨a,l,F,k,v,ha,hv,compile⟩ := source_compile_l I hZF hω
+  obtain_dep ⟨a,l,F,k,v,ha,hv,compile⟩ := source_compile_l I hZF hω
     (bp_template_m I true s₁ t₁) (bp_template_closed_l I true s₁ t₁)
-  obtain ⟨n,hn⟩ := num_exists_l kp b.length
-  obtain ⟨m,hm⟩ := num_exists_l kp (r.length + 1)
+  obtain_dep ⟨n,hn⟩ := num_exists_l kp b.length
+  obtain_dep ⟨m,hm⟩ := num_exists_l kp (r.length + 1)
   have nω := num_mem_l hZF.1 hω hn
   refine ⟨a,n,r,nω,fun x hx => ?_⟩
   let q := ⟨x,hx⟩ :: r
-  obtain ⟨p,hp⟩ := wt_seq_exists_l I kp (fun i => (q.get i).val)
+  obtain_dep ⟨p,hp⟩ := wt_seq_exists_l I kp (fun i => (q.get i).val)
   have fp := hp.function_l I kp hm (fun i => (q.get i).property)
-  obtain ⟨j,hj,task,_⟩ := family.index_l hZF ((family.codes a).mpr ⟨l,F,k,ha⟩)
+  obtain_dep ⟨j,hj,task,_⟩ := family.index_l hZF ((family.codes a).mpr ⟨l,F,k,ha⟩)
     nω ((family.params p).mpr ⟨m,num_mem_l hZF.1 hω hm,fp⟩)
   let s : Bp_term_m I ω B κ T := .gen (.inl ⟨x,hx⟩)
   have es : wt_parameters_expand_l b q s₁ = s := by
     simp only [s,s₁,wt_parameters_expand_l,Wt_term_m.subst,wt_parameter_gen_l,Fin.addCases_right]
     rfl
   have inside i (hi : i ∈ b) := ht i ((cover i).mp hi)
-  exact ⟨p,j,hp,task,hj,
+  exact_pack ⟨p,j,hp,task,hj,
     bp_code_read_l hZF hω hκ hM hκX hBX hu hK ext blueprint ind true s t b q s₁ t₁ inc
       inside es ((lift ⟨x,hx⟩).trans et) v hn hp ha hv compile task hj rfl hy⟩
 
@@ -219,18 +219,18 @@ theorem bp_atom_iff_l (member : Bool) (s t : Bp_term_m I ω B κ T)
     exact (bp_code_read_l hZF hω hκ hM hκX hBX hu hK ext blueprint ind member s t b r s₀ t₀
       inc (inside b cover) es et v hN hp ha hv compile task ((blueprint j).mp hd).1 hx hy).mp hd
   · intro relation
-    obtain ⟨b, r, inc, cover, bases, s₀, t₀, es, et⟩ := wt_common_parameters_l hZF.1 hκ s t
-    obtain ⟨N, hN⟩ := num_exists_l (ZF.modelsKP hZF) b.length
-    obtain ⟨p, hp⟩ := wt_seq_exists_l I (ZF.modelsKP hZF) (fun i => (r.get i).val)
-    obtain ⟨a, l, F, k, v, ha, hv, compile⟩ := source_compile_l I hZF hω
+    obtain_dep ⟨b, r, inc, cover, bases, s₀, t₀, es, et⟩ := wt_common_parameters_l hZF.1 hκ s t
+    obtain_dep ⟨N, hN⟩ := num_exists_l (ZF.modelsKP hZF) b.length
+    obtain_dep ⟨p, hp⟩ := wt_seq_exists_l I (ZF.modelsKP hZF) (fun i => (r.get i).val)
+    obtain_dep ⟨a, l, F, k, v, ha, hv, compile⟩ := source_compile_l I hZF hω
       (bp_template_m I member s₀ t₀) (bp_template_closed_l I member s₀ t₀)
-    obtain ⟨m, hm⟩ := num_exists_l (ZF.modelsKP hZF) r.length
+    obtain_dep ⟨m, hm⟩ := num_exists_l (ZF.modelsKP hZF) r.length
     have fp := hp.function_l I (ZF.modelsKP hZF) hm (fun i => (r.get i).property)
-    obtain ⟨j, hj, task, _⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, F, k, ha⟩)
+    obtain_dep ⟨j, hj, task, _⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, F, k, ha⟩)
       (num_mem_l hZF.1 hω hN) ((family.params p).mpr ⟨m, num_mem_l hZF.1 hω hm, fp⟩)
     have hd := (bp_code_read_l hZF hω hκ hM hκX hBX hu hK ext blueprint ind member s t b r s₀ t₀
       inc (inside b cover) es et v hN hp ha hv compile task hj hx hy).mpr relation
-    exact ⟨b, r, s₀, t₀, inc, cover, bases, es, et, N, p, a, l, F, k, v, j,
+    exact_pack ⟨b, r, s₀, t₀, inc, cover, bases, es, et, N, p, a, l, F, k, v, j,
       hN, hp, ha, hv, compile, task, hd⟩
 
 theorem bp_eq_iff_l (s t : Bp_term_m I ω B κ T)
@@ -252,7 +252,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 section Source
 variable {ω κ α B c X R C S T D K H J Δ Cf Q S₀ P Tf A Ff : M.Domain}
@@ -263,8 +263,8 @@ variable {ω κ α B c X R C S T D K H J Δ Cf Q S₀ P Tf A Ff : M.Domain}
   (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S₀ P Tf J A Ff)
   (bp : Bp_set_d (kp_pair_l (ZF.modelsKP z)) ω c X B B H J Δ)
   (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) ω c X B B H)
-local notation "Γ" => Bp_term_m I ω B α T
-local notation "G" => ({x // M.mem x B} ⊕ {x // M.mem x α})
+local_alias "Γ" => Bp_term_m I ω B α T
+local_alias "G" => ({x // M.mem x B} ⊕ {x // M.mem x α})
 
 set_option maxHeartbeats 450000 in
 include hw ord oa src tr weak BX HX cap family bp ind in
@@ -293,10 +293,10 @@ theorem bl_assigned_l (member : Bool) (s t : Γ)
     have lift i k (ik : i < k) : M.mem (d i) (d k) :=
       inc _ _ ((cover _).mp (List.get_mem b i)) ((cover _).mp (List.get_mem b k))
         ((List.pairwise_iff_getElem.mp order) i.val k.val i.isLt k.isLt ik)
-    obtain ⟨n',a,hn',sy,_,ai⟩ := wt_increasing_sequence_l I kp hw ord d (fun i => cap _ (hh i)) lift
+    obtain_dep ⟨n',a,hn',sy,_,ai⟩ := wt_increasing_sequence_l I kp hw ord d (fun i => cap _ (hh i)) lift
     have eq := num_unique_l z.1 hN hn'
     subst n'
-    obtain ⟨m,hm⟩ := num_exists_l kp r.length
+    obtain_dep ⟨m,hm⟩ := num_exists_l kp r.length
     have rB i := (r.get i).property
     have dX i := HX _ (hh i)
     have bf := bp.read_l I ind jJ task hq (num_mem_l z.1 hw hN) (num_mem_l z.1 hw hm)
@@ -334,15 +334,15 @@ theorem bl_assigned_l (member : Bool) (s t : Γ)
   · rintro ⟨b,r,s₀,t₀,order,cover,_,hs,ht,n,p,q,L,F,h,v,j,hN,rp,hq,hv,hc,task,hd⟩
     exact (read b r s₀ t₀ order cover hs ht v hN rp hq hv hc task ((bp j).mp hd).1).mp hd
   · intro h
-    obtain ⟨b,r,order,cover,rs,s₀,t₀,hs,ht⟩ := wt_common_parameters_l z.1 oa s t
-    obtain ⟨n,hn⟩ := num_exists_l kp b.length
-    obtain ⟨m,hm⟩ := num_exists_l kp r.length
-    obtain ⟨p,rp⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
-    obtain ⟨q,L,F,k,v,hq,hv,hc⟩ := source_compile_l I z hw (bp_template_m I member s₀ t₀)
+    obtain_dep ⟨b,r,order,cover,rs,s₀,t₀,hs,ht⟩ := wt_common_parameters_l z.1 oa s t
+    obtain_dep ⟨n,hn⟩ := num_exists_l kp b.length
+    obtain_dep ⟨m,hm⟩ := num_exists_l kp r.length
+    obtain_dep ⟨p,rp⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
+    obtain_dep ⟨q,L,F,k,v,hq,hv,hc⟩ := source_compile_l I z hw (bp_template_m I member s₀ t₀)
       (bp_template_closed_l I member s₀ t₀)
-    obtain ⟨j,jJ,task,_⟩ := family.index_l z ((family.codes q).mpr ⟨L,F,k,hq⟩)
+    obtain_dep ⟨j,jJ,task,_⟩ := family.index_l z ((family.codes q).mpr ⟨L,F,k,hq⟩)
       (num_mem_l z.1 hw hn) ((family.params p).mpr ⟨m,num_mem_l z.1 hw hm,rp.function_l I kp hm (fun i => (r.get i).property)⟩)
-    exact ⟨b,r,s₀,t₀,order,cover,rs,hs,ht,n,p,q,L,F,k,v,j,hn,rp,hq,hv,hc,task,
+    exact_pack ⟨b,r,s₀,t₀,order,cover,rs,hs,ht,n,p,q,L,F,k,v,j,hn,rp,hq,hv,hc,task,
       (read b r s₀ t₀ order cover hs ht v hn rp hq hv hc task jJ).mpr h⟩
 
 end Source

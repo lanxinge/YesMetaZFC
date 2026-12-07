@@ -20,12 +20,12 @@ structure Ep_alphabet_d (ω B A o p : M.Domain) : Prop where
 theorem ep_alphabet_l (z : M.Models ZF) {ω B : M.Domain} (hw : M.IsOmega ω) :
     ∃ A o p, Ep_alphabet_d ω B A o p ∧ M.mem o ω ∧ M.mem p ω := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain ⟨o,_,ho⟩ := hw.1.1
-  obtain ⟨p,succ,hp⟩ := hw.1.2 o ho
+  obtain_dep ⟨o,_,ho⟩ := hw.1.1
+  obtain_dep ⟨p,succ,hp⟩ := hw.1.2 o ho
   obtain ⟨C₀,c₀⟩ := ZF.exists_cartesianRow z I o B
   obtain ⟨C₁,c₁⟩ := ZF.exists_cartesianRow z I p ω
-  obtain ⟨A,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP z) C₀ C₁
-  exact ⟨A,o,p,⟨fun eq => KP.mem_irrefl_d (ZF.modelsKP z) o (eq.symm ▸ succ.predecessor_mem),
+  obtain_dep ⟨A,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP z) C₀ C₁
+  exact_pack ⟨A,o,p,⟨fun eq => KP.mem_irrefl_d (ZF.modelsKP z) o (eq.symm ▸ succ.predecessor_mem),
     fun x => (union x).trans (or_congr (c₀ x) (c₁ x))⟩,ho,hp⟩
 
 theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
@@ -34,9 +34,9 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
     (hB : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) B μ) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) A μ := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain ⟨b,ib⟩ := hB
-  obtain ⟨w,iw⟩ := hμ.2
-  obtain ⟨P,prod⟩ := ZF.exists_cartesianProduct z I ω μ
+  obtain_dep ⟨b,ib⟩ := hB
+  obtain_dep ⟨w,iw⟩ := hμ.2
+  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct z I ω μ
   let σ : Env M 4 := ⟨fun i => [o,p,b,w].get i,fun _ => o⟩
   let x : Term 6 := .bound 1
   let y : Term 6 := .newest
@@ -63,23 +63,23 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
     exact I.unique yo y'o
   have total x (hx : M.mem x A) : ∃ y, φ.denote σ x y := by
     rcases (alphabet.read x).mp hx with ⟨a,ha,pair⟩ | ⟨a,ha,pair⟩
-    · obtain ⟨ξ,_,edge⟩ := ib.1.2.2 a ha
-      obtain ⟨y,out⟩ := I.total o ξ
+    · obtain_dep ⟨ξ,_,edge⟩ := ib.1.2.2 a ha
+      obtain_dep ⟨y,out⟩ := I.total o ξ
       exact ⟨y,(read x y).mpr ⟨a,ξ,Or.inl ⟨pair,edge,out⟩⟩⟩
-    · obtain ⟨ξ,_,edge⟩ := iw.1.2.2 a ha
-      obtain ⟨y,out⟩ := I.total p ξ
+    · obtain_dep ⟨ξ,_,edge⟩ := iw.1.2.2 a ha
+      obtain_dep ⟨y,out⟩ := I.total p ξ
       exact ⟨y,(read x y).mpr ⟨a,ξ,Or.inr ⟨pair,edge,out⟩⟩⟩
-  obtain ⟨f,ff,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := A) (target := P) total (by
+  obtain_dep ⟨f,ff,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := A) (target := P) total (by
     intro x _ y y' hy hy'
-    obtain ⟨a,ξ,h⟩ := (read x y).mp hy
-    obtain ⟨a',ξ',h'⟩ := (read x y').mp hy'
+    obtain_dep ⟨a,ξ,h⟩ := (read x y).mp hy
+    obtain_dep ⟨a',ξ',h'⟩ := (read x y').mp hy'
     rcases h with ⟨l,e,r⟩ | ⟨l,e,r⟩ <;> rcases h' with ⟨l',e',r'⟩ | ⟨l',e',r'⟩
     · exact same ib.1.1 l l' e e' r r'
     · exact (alphabet.distinct (kpair_injective_l M l l').1).elim
     · exact (alphabet.distinct (kpair_injective_l M l' l).1).elim
     · exact same iw.1.1 l l' e e' r r') (by
     intro x y _ hy
-    obtain ⟨a,ξ,h⟩ := (read x y).mp hy
+    obtain_dep ⟨a,ξ,h⟩ := (read x y).mp hy
     rcases h with ⟨_,e,r⟩ | ⟨_,e,r⟩
     · exact (prod y).mpr ⟨o,ho,ξ,ib.1.output_mem_of_pairMember e,r⟩
     · exact (prod y).mpr ⟨p,hp,ξ,iw.1.output_mem_of_pairMember e,r⟩)
@@ -92,14 +92,14 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
     exact I.unique xa xa'
   have fInj : M.IsSetInjectionFromTo I f A P := ⟨ff,by
     intro x x' y xy x'y
-    obtain ⟨a,ξ,h⟩ := (read x y).mp ((spec x y).mp xy).2
-    obtain ⟨a',ξ',h'⟩ := (read x' y).mp ((spec x' y).mp x'y).2
+    obtain_dep ⟨a,ξ,h⟩ := (read x y).mp ((spec x y).mp xy).2
+    obtain_dep ⟨a',ξ',h'⟩ := (read x' y).mp ((spec x' y).mp x'y).2
     rcases h with ⟨l,e,r⟩ | ⟨l,e,r⟩ <;> rcases h' with ⟨l',e',r'⟩ | ⟨l',e',r'⟩
     · exact inv ib l l' e e' r r'
     · exact (alphabet.distinct (kpair_injective_l M r r').1).elim
     · exact (alphabet.distinct (kpair_injective_l M r' r).1).elim
     · exact inv iw l l' e e' r r'⟩
-  obtain ⟨j,jInj⟩ := ZF.infinite_product_l I z hw hμ hμ.2
+  obtain_dep ⟨j,jInj⟩ := ZF.infinite_product_l I z hw hμ hμ.2
     (ZF.exists_inclusionInjection z I (source := μ) (fun _ h => h)) prod
   exact ZF.exists_compositionInjection z I fInj jInj
 
@@ -125,16 +125,16 @@ theorem Ep_inst_d.exists_l (z : M.Models ZF) {ω B A o p w s m n X : M.Domain}
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l z.1,ep_read_sat_l z.1]
     rfl
-  obtain ⟨t,fn,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := m) (target := X) (by
+  obtain_dep ⟨t,fn,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := m) (target := X) (by
     intro i hi
-    obtain ⟨a,ha,ia⟩ := word.2.2 i hi
+    obtain_dep ⟨a,ha,ia⟩ := word.2.2 i hi
     rcases (alphabet.read a).mp ha with ⟨x,_,ax⟩ | ⟨j,_,aj⟩
     · exact ⟨x,(read i x).mpr ⟨a,ia,Or.inl ax⟩⟩
-    · obtain ⟨x,_,jx⟩ := tuple.2.2 j (bound i a j ia aj)
+    · obtain_dep ⟨x,_,jx⟩ := tuple.2.2 j (bound i a j ia aj)
       exact ⟨x,(read i x).mpr ⟨a,ia,Or.inr ⟨j,aj,jx⟩⟩⟩) (by
     intro i _ x y hx hy
-    obtain ⟨a,ia,ax⟩ := (read i x).mp hx
-    obtain ⟨b,ib,by₀⟩ := (read i y).mp hy
+    obtain_dep ⟨a,ia,ax⟩ := (read i x).mp hx
+    obtain_dep ⟨b,ib,by₀⟩ := (read i y).mp hy
     obtain rfl := word.1.2 i a b ia ib
     rcases ax with ax | ⟨j,aj,jx⟩ <;> rcases by₀ with ay | ⟨l,al,ly⟩
     · exact (kpair_injective_l M ax ay).2
@@ -143,7 +143,7 @@ theorem Ep_inst_d.exists_l (z : M.Models ZF) {ω B A o p w s m n X : M.Domain}
     · obtain ⟨_,rfl⟩ := kpair_injective_l M aj al
       exact tuple.1.2 j x y jx ly) (by
     intro i x _ hx
-    obtain ⟨a,ia,ax⟩ := (read i x).mp hx
+    obtain_dep ⟨a,ia,ax⟩ := (read i x).mp hx
     rcases ax with ax | ⟨j,_,jx⟩
     · rcases (alphabet.read a).mp (word.output_mem_of_pairMember ia) with ⟨y,hy,ay⟩ | ⟨j,_,aj⟩
       · exact sub x ((kpair_injective_l M ax ay).2.symm ▸ hy)
@@ -181,18 +181,18 @@ theorem ep_abstract_l (z : M.Models ZF) {ω B A o p s t m n X : M.Domain}
       Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,kpair0_sat_l z.1,
       rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
-  obtain ⟨w,fn,edge⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := m) (target := A) (by
+  obtain_dep ⟨w,fn,edge⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := m) (target := A) (by
     intro i hi
-    obtain ⟨x,_,ix⟩ := params.2.2 i hi
+    obtain_dep ⟨x,_,ix⟩ := params.2.2 i hi
     by_cases hx : M.mem x B
-    · obtain ⟨a,code⟩ := I.total o x
+    · obtain_dep ⟨a,code⟩ := I.total o x
       exact ⟨a,(read i a).mpr ⟨x,ix,Or.inl ⟨hx,code⟩⟩⟩
-    · obtain ⟨j,jx⟩ := (cover i x ix).resolve_left hx
-      obtain ⟨a,code⟩ := I.total p j
+    · obtain_dep ⟨j,jx⟩ := (cover i x ix).resolve_left hx
+      obtain_dep ⟨a,code⟩ := I.total p j
       exact ⟨a,(read i a).mpr ⟨x,ix,Or.inr ⟨hx,j,jx,code⟩⟩⟩) (by
     intro i _ a b ha hb
-    obtain ⟨x,ix,code⟩ := (read i a).mp ha
-    obtain ⟨y,iy,code'⟩ := (read i b).mp hb
+    obtain_dep ⟨x,ix,code⟩ := (read i a).mp ha
+    obtain_dep ⟨y,iy,code'⟩ := (read i b).mp hb
     obtain rfl := params.1.2 i x y ix iy
     rcases code with ⟨hx,ca⟩ | ⟨hx,j,jx,ca⟩ <;> rcases code' with ⟨hx',cb⟩ | ⟨hx',l,lx,cb⟩
     · exact I.unique ca cb
@@ -201,20 +201,20 @@ theorem ep_abstract_l (z : M.Models ZF) {ω B A o p s t m n X : M.Domain}
     · obtain rfl := tuple.2 j l x jx lx
       exact I.unique ca cb) (by
     intro i a _ ha
-    obtain ⟨x,_,code⟩ := (read i a).mp ha
+    obtain_dep ⟨x,_,code⟩ := (read i a).mp ha
     rcases code with ⟨hx,ca⟩ | ⟨_,j,jx,ca⟩
     · exact (alphabet.read a).mpr (Or.inl ⟨x,hx,ca⟩)
     · exact (alphabet.read a).mpr (Or.inr ⟨j,hω j (tuple.1.input_mem_of_pairMember jx),ca⟩))
   have exactSlot i a (ia : Rd_entry_d i a w) : ∃ x, Rd_entry_d i x t ∧ Ep_read_d o p s a x := by
-    obtain ⟨x,ix,code⟩ := (read i a).mp ((edge i a).mp ia).2
+    obtain_dep ⟨x,ix,code⟩ := (read i a).mp ((edge i a).mp ia).2
     exact ⟨x,ix,code.elim (fun h => Or.inl h.2) (fun h => Or.inr (h.2.imp fun _ h => ⟨h.2,h.1⟩))⟩
   refine ⟨w,fn,fun i x => ⟨?_,?_⟩,?_⟩
   · intro ix
-    obtain ⟨a,_,ia⟩ := fn.2.2 i (params.input_mem_of_pairMember ix)
-    obtain ⟨y,iy,ay⟩ := exactSlot i a ia
+    obtain_dep ⟨a,_,ia⟩ := fn.2.2 i (params.input_mem_of_pairMember ix)
+    obtain_dep ⟨y,iy,ay⟩ := exactSlot i a ia
     exact ⟨a,ia,params.1.2 i y x iy ix ▸ ay⟩
   · rintro ⟨a,ia,ax⟩
-    obtain ⟨y,iy,ay⟩ := exactSlot i a ia
+    obtain_dep ⟨y,iy,ay⟩ := exactSlot i a ia
     have eq : x = y := by
       rcases ax with ax | ⟨j,aj,jx⟩ <;> rcases ay with ay | ⟨l,al,ly⟩
       · exact (kpair_injective_l M ax ay).2
@@ -224,7 +224,7 @@ theorem ep_abstract_l (z : M.Models ZF) {ω B A o p s t m n X : M.Domain}
         exact tuple.1.1.2 j x y jx ly
     exact eq.symm ▸ iy
   · intro i a j ia aj
-    obtain ⟨x,_,ax⟩ := exactSlot i a ia
+    obtain_dep ⟨x,_,ax⟩ := exactSlot i a ia
     rcases ax with ax | ⟨l,al,lx⟩
     · exact (alphabet.distinct (kpair_injective_l M ax aj).1).elim
     · exact (kpair_injective_l M aj al).2.symm ▸ tuple.1.input_mem_of_pairMember lx
@@ -239,8 +239,8 @@ set_predicate Ep_eval_d / ep_eval_m (ω c X u o p l w s x) in M using I :=
 theorem Ep_eval_d.unique_l (z : M.Models ZF) {ω c X u o p l w s x y : M.Domain}
     (hx : Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w s x)
     (hy : Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w s y) : x = y := by
-  obtain ⟨t,a,ta,tt,code,vx⟩ := hx
-  obtain ⟨t',a',ta',tt',code',vy⟩ := hy
+  obtain_dep ⟨t,a,ta,tt,code,vx⟩ := hx
+  obtain_dep ⟨t',a',ta',tt',code',vy⟩ := hy
   have e := ta.eq_of_pairMember_iff z.1 ta' (fun i x => (tt i x).trans (tt' i x).symm)
   subst t'
   obtain rfl := kpair_unique_l M z.1 code code'

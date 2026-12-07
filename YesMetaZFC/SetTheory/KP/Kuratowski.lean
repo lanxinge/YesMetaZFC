@@ -42,7 +42,7 @@ theorem kpair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
   · rintro ⟨s, _, t, _, hs, ht, hp⟩
     exact ⟨s, t, fun z => (hs z).trans ⟨fun h => h.elim id id, Or.inl⟩, ht, hp⟩
   · rintro ⟨s, t, hs, ht, hp⟩
-    exact ⟨s, (hp s).mpr (Or.inl rfl), t, (hp t).mpr (Or.inr rfl),
+    exact_pack ⟨s, (hp s).mpr (Or.inl rfl), t, (hp t).mpr (Or.inr rfl),
       (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩), ht, hp⟩
 
 namespace KP
@@ -77,11 +77,11 @@ private theorem krow_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (D x Y : Term 
   constructor
   · rintro ⟨h, g⟩ p
     refine ⟨h p, fun ⟨y, hy, hp⟩ => ?_⟩
-    obtain ⟨q, hq, hqy⟩ := g y hy
+    obtain_dep ⟨q, hq, hqy⟩ := g y hy
     exact (kpair_unique_l M hKP.1 hqy hp) ▸ hq
   · intro h
     refine ⟨fun p => (h p).mp, fun y hy => ?_⟩
-    obtain ⟨p, hp⟩ := (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total (x.eval ρ) y
+    obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total (x.eval ρ) y
     exact ⟨p, (h p).mpr ⟨y, hy, hp⟩, hp⟩
 
 /-- KP 已足以构造标准 Kuratowski 笛卡尔积。 -/
@@ -96,18 +96,18 @@ theorem kprod_exists_l (hKP : M.Models KP) (X Y : M.Domain) :
       ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
     simp only [schema_eval, φ]
     exact krow_sat_l hKP _ _ _ _
-  obtain ⟨C, hC⟩ := d0_image_l hKP φ ρ X
+  obtain_dep ⟨C, hC⟩ := d0_image_l hKP φ ρ X
     (fun x _ => (krow_exists_l hKP x Y).imp (fun D hD => (hφ x D).mpr hD))
     (fun x _ D E hD hE => hKP.1.eq_of_same_members D E
       (fun p => ((hφ x D).mp hD p).trans ((hφ x E).mp hE p).symm))
-  obtain ⟨D, hD⟩ := exists_union hKP C
+  obtain_dep ⟨D, hD⟩ := exists_union hKP C
   refine ⟨D, fun p => (hD p).trans ?_⟩
   constructor
   · rintro ⟨B, hB, hp⟩
-    obtain ⟨x, hx, hB⟩ := (hC B).mp hB
+    obtain_dep ⟨x, hx, hB⟩ := (hC B).mp hB
     exact ⟨x, hx, ((hφ x B).mp hB p).mp hp⟩
   · rintro ⟨x, hx, y, hy, hp⟩
-    obtain ⟨B, hB⟩ := krow_exists_l hKP x Y
+    obtain_dep ⟨B, hB⟩ := krow_exists_l hKP x Y
     exact ⟨B, (hC B).mpr ⟨x, hx, (hφ x B).mpr hB⟩, (hB p).mpr ⟨y, hy, hp⟩⟩
 
 end KP

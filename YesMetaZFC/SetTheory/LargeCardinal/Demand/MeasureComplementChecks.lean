@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
 /-- 候选的集中性只读取足以覆盖候选长度的实数前缀。 -/
@@ -18,15 +18,15 @@ theorem rq_candidate_cut_l {ω P Q T x s t U_t m k : M.Domain}
   constructor
   · intro h
     refine ⟨fun n U nU => ?_,h.2⟩
-    obtain ⟨E,V,X,r,nV,e,xx,fr,rx,sec⟩ := h.1 n U nU
+    obtain_dep ⟨E,V,X,r,nV,e,xx,fr,rx,sec⟩ := h.1 n U nU
     have nk := mk n (ft.bound_l nU).1
     have ns := ok.transitive.memberSubset nk
-    exact ⟨E,V,X,r,nV,e,xx,fr,ds_prefix_mono_l I (fn0_function_l kp fr) sf.1
+    exact_pack ⟨E,V,X,r,nV,e,xx,fr,ds_prefix_mono_l I (fn0_function_l kp fr) sf.1
       ((ds_restrict_iff_l I (fn0_function_l kp fr) xf).mpr rx) cut ns,sec⟩
   · intro h
     refine ⟨fun n U nU => ?_,h.2⟩
-    obtain ⟨E,V,X,r,nV,e,xx,fr,rs,sec⟩ := h.1 n U nU
-    exact ⟨E,V,X,r,nV,e,xx,fr,fun p hp => sx p (rs p hp),sec⟩
+    obtain_dep ⟨E,V,X,r,nV,e,xx,fr,rs,sec⟩ := h.1 n U nU
+    exact_pack ⟨E,V,X,r,nV,e,xx,fr,fun p hp => sx p (rs p hp),sec⟩
 
 /-- 一个候选的编号和长度都已进入当前检验阶段。 -/
 set_predicate Rq_ready_d / rq_ready_m (ω P Q T U_t e k x t n U i) in M :=
@@ -69,8 +69,8 @@ theorem Rq_checks_d.restrict_l {ω P Q T U_t e θ J k l x f s g : M.Domain}
     Rq_checks_d ω P Q T U_t e θ J l s g := by
   have lift {t n U i} (r : Rq_ready_d ω P Q T U_t e l s t n U i) :
       Rq_ready_d ω P Q T U_t e k x t n U i := by
-    obtain ⟨il,ti,m,ml,b,ft,nU,c⟩ := (rq_ready_cut_l Z ol xf sf cut).mp r
-    exact ⟨lk i il,ti,m,lk m ml,b,ft,nU,c⟩
+    obtain_dep ⟨il,ti,m,ml,b,ft,nU,c⟩ := (rq_ready_cut_l Z ol xf sf cut).mp r
+    exact_pack ⟨lk i il,ti,m,lk m ml,b,ft,nU,c⟩
   exact ⟨fun t n U i r a ia => h.1 t n U i (lift r) a ((gc.2 i a).mp ia).2,
     fun t t' n m U V i j r r' b tt a a' ia ja =>
       h.2 t t' n m U V i j (lift r) (lift r') b tt a a' ((gc.2 i a).mp ia).2 ((gc.2 j a').mp ja).2⟩

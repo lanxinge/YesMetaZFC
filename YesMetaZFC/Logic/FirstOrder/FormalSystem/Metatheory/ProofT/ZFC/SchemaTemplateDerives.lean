@@ -15,7 +15,7 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def program : List (Nat × Template 3) :=
+noncomputable def program : List (Nat × Template 3) :=
   [(0, separation), (1, collection), (2, replacement)]
 
 theorem program_entry (kind : Kind) : (kind.tag, kind.shape) ∈ program := by
@@ -26,7 +26,7 @@ theorem shape_of_tag (kind : Kind) (entry : Nat × Template 3)
   simp only [program, List.mem_cons, List.not_mem_nil, or_false] at hEntry
   rcases hEntry with rfl | rfl | rfl <;> cases kind <;> simp_all [Kind.tag, Kind.shape]
 
-def condition {bound free : SetContext} (tag : SetTerm bound free)
+noncomputable def condition {bound free : SetContext} (tag : SetTerm bound free)
     (inputs : Fin 3 → SetTerm bound free) (output : SetTerm bound free) : SetFormula bound free :=
   ObjectTreeTemplate.graph program tag inputs output
 
@@ -43,7 +43,7 @@ theorem condition_delta0 {bound free : SetContext} (tag : SetTerm bound free)
         (output.substituteMapped bs fs) := ObjectTreeTemplate.graph_substituteMapped _ _ _ _ _ _
 
 /-- 五个固定 free 槽位：种类、三个正文位置、输出。 -/
-def template : FormulaTemplate [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] where
+noncomputable def template : FormulaTemplate [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] where
   body := condition (.fvar .here)
     (fun i => if i.val = 0 then .fvar (.there .here)
       else if i.val = 1 then .fvar (.there (.there .here))

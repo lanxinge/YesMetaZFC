@@ -18,12 +18,12 @@ theorem Smap_d.separation_l (hZF : M.Models ZF) {ω c d X R Y S q E K F n r i f 
     (hf : M.mem f E) (hg : M.mem g K) (assign : Smap_assign_d I ω q f g)
     (hD : M.PairMember I D D' q) (hA : M.PairMember I A A' q)
     (sep : Sr_sep_d I X R E F n r i f D A) : Sr_sep_d I Y S K F n r i g D' A' := by
-  obtain ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
-  obtain ⟨m, G, k, build, read⟩ := sfm_sep_test_raw_l I hZF hω hF hr hi hs ht hsi hti
-  obtain ⟨f₁, u₁, hf₁⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs (hq.1.1.input_mem_of_pairMember hD)
-  obtain ⟨f₂, u₂, hf₂⟩ := senv_update_exists_l I hZF hf₁ ht (hq.1.1.input_mem_of_pairMember hA)
-  obtain ⟨g₁, v₁, hg₁⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs (hq.1.1.output_mem_of_pairMember hD)
-  obtain ⟨g₂, v₂, hg₂⟩ := senv_update_exists_l I hZF hg₁ ht (hq.1.1.output_mem_of_pairMember hA)
+  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
+  obtain_dep ⟨m, G, k, build, read⟩ := sfm_sep_test_raw_l I hZF hω hF hr hi hs ht hsi hti
+  obtain_dep ⟨f₁, u₁, hf₁⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs (hq.1.1.input_mem_of_pairMember hD)
+  obtain_dep ⟨f₂, u₂, hf₂⟩ := senv_update_exists_l I hZF hf₁ ht (hq.1.1.input_mem_of_pairMember hA)
+  obtain_dep ⟨g₁, v₁, hg₁⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs (hq.1.1.output_mem_of_pairMember hD)
+  obtain_dep ⟨g₂, v₂, hg₂⟩ := senv_update_exists_l I hZF hg₁ ht (hq.1.1.output_mem_of_pairMember hA)
   have old := sr_sep_agree_l I hZF (R := R) (D := D) (A := A) hF hb hr hi hE hf ((hE f₂).mpr hf₂)
     (fun i x hi => (u₁.agree_l I hsb i x hi).trans (u₂.agree_l I htb i x hi))
   have next := sr_sep_agree_l I hZF (R := S) (D := D') (A := A') hF hb hr hi hK hg ((hK g₂).mpr hg₂)

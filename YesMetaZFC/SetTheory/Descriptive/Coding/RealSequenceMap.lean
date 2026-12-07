@@ -29,28 +29,28 @@ theorem rs_cons_map_l (z : M.Models ZF) {ω B o n t : M.Domain}
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       cons_sat_l I z.1,rs_pack_sat_l I z.1]
     rfl
-  obtain ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)
+  obtain_dep ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)
     (by
       intro x hx
-      obtain ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
-      obtain ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
+      obtain_dep ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
+      obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
       exact ⟨b,(sat x b).mpr ⟨q,cons,pack⟩⟩)
     (by
       intro x _ b c hb hc
-      obtain ⟨q,cq,pb⟩ := (sat x b).mp hb
-      obtain ⟨s,cs,pc⟩ := (sat x c).mp hc
+      obtain_dep ⟨q,cq,pb⟩ := (sat x b).mp hb
+      obtain_dep ⟨s,cs,pc⟩ := (sat x c).mp hc
       exact rs_pack_unique_l z (cons_unique_l I z.1 cq cs ▸ pb) pc)
     (by
       intro x b _ hb
-      obtain ⟨_,_,pack⟩ := (sat x b).mp hb
+      obtain_dep ⟨_,_,pack⟩ := (sat x b).mp hb
       exact (space.2 b).mpr (fn0_function_l kp pack.1.1))
   have read x b := (graph x b).trans (and_congr_right fun _ => sat x b)
   refine ⟨f,fn,read,?_⟩
   intro x y b c fb fc d dw xy
-  obtain ⟨hx,q,cq,pq⟩ := (read x b).mp fb
-  obtain ⟨hy,s,cs,ps⟩ := (read y c).mp fc
-  obtain ⟨k,q₀,_,ks,fq,cq₀⟩ := cons_exists_l I z space.1 empty hx nw tail
-  obtain ⟨l,s₀,_,ls,fs,cs₀⟩ := cons_exists_l I z space.1 empty hy nw tail
+  obtain_dep ⟨hx,q,cq,pq⟩ := (read x b).mp fb
+  obtain_dep ⟨hy,s,cs,ps⟩ := (read y c).mp fc
+  obtain_dep ⟨k,q₀,_,ks,fq,cq₀⟩ := cons_exists_l I z space.1 empty hx nw tail
+  obtain_dep ⟨l,s₀,_,ls,fs,cs₀⟩ := cons_exists_l I z space.1 empty hy nw tail
   have eq := ks.eq z.1 ls
   subst l
   have qe := cons_unique_l I z.1 cq₀ cq

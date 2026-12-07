@@ -11,45 +11,45 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def fenv_l {M : SetTheory.Structure.{u}} {n} (ρ : Env M n) (B R z p : M.Domain) : Env M (n + 4) :=
+noncomputable def fenv_l {M : SetTheory.Structure.{u}} {n} (ρ : Env M n) (B R z p : M.Domain) : Env M (n + 4) :=
   (((ρ.push B).push R).push z).push p
 
-def param_shift_l {n} (i : Fin n) : Fin (n + 4) := ⟨i.val + 4, by omega⟩
+noncomputable def param_shift_l {n} (i : Fin n) : Fin (n + 4) := ⟨i.val + 4, by omega⟩
 
-def name_shift_l {n} : Fin (n + 5) → Fin (n + 5) :=
+noncomputable def name_shift_l {n} : Fin (n + 5) → Fin (n + 5) :=
   Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (Fin.cases 4 (Fin.cases 0
     (fun i => ⟨i.val + 5, by omega⟩)))))
 
-def neg_code_m {n} (φ : Formula 1 (n + 4)) : Formula 1 (n + 4) :=
+noncomputable def neg_code_m {n} (φ : Formula 1 (n + 4)) : Formula 1 (n + 4) :=
   .forallE (.imp (below_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1))
     (.neg (φ.rename (BoundEmbedding.unaryUnderOne (parameterCount := n + 3)))))
 derive_free_closed neg_code_m
 
-def imp_code_m {n} (φ ψ : Formula 1 (n + 4)) : Formula 1 (n + 4) :=
+noncomputable def imp_code_m {n} (φ ψ : Formula 1 (n + 4)) : Formula 1 (n + 4) :=
   neg_code_m (.conj φ (neg_code_m ψ))
 @[simp] theorem imp_code_m_freeClosed {n} (φ ψ : Formula 1 (n+4))
     (h : φ.FreeClosed) (k : ψ.FreeClosed) : (imp_code_m φ ψ).FreeClosed :=
   neg_code_m_freeClosed _ ⟨h, neg_code_m_freeClosed _ k⟩
 
-def all_code_m {n} (φ : Formula 1 (n + 5)) : Formula 1 (n + 4) :=
+noncomputable def all_code_m {n} (φ : Formula 1 (n + 5)) : Formula 1 (n + 4) :=
   .forallE (.imp (name_m (.bound 4) .newest) (φ.rename name_shift_l))
 derive_free_closed all_code_m
 
-def some_code_m {n} (φ : Formula 1 (n + 5)) : Formula 1 (n + 4) :=
+noncomputable def some_code_m {n} (φ : Formula 1 (n + 5)) : Formula 1 (n + 4) :=
   .existsE (.conj (name_m (.bound 4) .newest) (φ.rename name_shift_l))
 derive_free_closed some_code_m
 
-def mem_code_m {n} (s t : Term n) : Formula 1 (n + 4) :=
+noncomputable def mem_code_m {n} (s t : Term n) : Formula 1 (n + 4) :=
   mem_force_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
     (s.rename param_shift_l) (t.rename param_shift_l)
 derive_free_closed mem_code_m
 
-def eq_code_m {n} (s t : Term n) : Formula 1 (n + 4) :=
+noncomputable def eq_code_m {n} (s t : Term n) : Formula 1 (n + 4) :=
   eq_force_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
     (s.rename param_shift_l) (t.rename param_shift_l)
 derive_free_closed eq_code_m
 
-def force_code_m {a} : {n : Nat} → Formula a n → Formula 1 (n + 4)
+noncomputable def force_code_m {a} : {n : Nat} → Formula a n → Formula 1 (n + 4)
   | _, .falsum => .falsum
   | _, .truth => .truth
   | _, .mem s t => mem_code_m s t
@@ -89,10 +89,10 @@ theorem force_code_closed_l {a n} (φ : Formula a n) (h : φ.FreeClosed) : (forc
 
 variable (M : SetTheory.Structure.{u})
 
-def Code_d {n} (B R z : M.Domain) (φ : Formula 1 (n + 4)) (ρ : Env M n) (p : M.Domain) : Prop :=
+noncomputable def Code_d {n} (B R z : M.Domain) (φ : Formula 1 (n + 4)) (ρ : Env M n) (p : M.Domain) : Prop :=
   Formula.satisfies (fenv_l ρ B R z p) φ
 
-def Forces_d {a n} (B R z : M.Domain) (φ : Formula a n) (ρ : Env M n) (p : M.Domain) : Prop :=
+noncomputable def Forces_d {a n} (B R z : M.Domain) (φ : Formula a n) (ρ : Env M n) (p : M.Domain) : Prop :=
   Code_d M B R z (force_code_m φ) ρ p
 
 theorem fenv_param_l {n} (ρ : Env M n) (B R z p : M.Domain) :
@@ -164,10 +164,10 @@ open SetTheory
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
-def Regular_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable def Regular_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (P : M.Domain → Prop) : Prop :=
   Lower_d M B R z P ∧ ∀ p, M.mem p B → p ≠ z → Dense_d M B R z P p → P p
 
-def Eval_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
+noncomputable def Eval_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
     (P : M.Domain → Prop) (Q : Prop) : Prop := Regular_d M B R z P ∧ ((∃ p, U p ∧ P p) ↔ Q)
 
 theorem eval_congr_l {P : M.Domain → Prop} {Q S : Prop} (h : Eval_d M B R z U P Q)
@@ -179,7 +179,7 @@ include O
 theorem regular_neg_l {P : M.Domain → Prop} (h : Lower_d M B R z P) :
     Regular_d M B R z (Neg_d M B R z P) := by
   refine ⟨neg_lower_l O P, fun p _ _ hd q hq hP => ?_⟩
-  obtain ⟨r, hr, hn⟩ := hd q hq
+  obtain_dep ⟨r, hr, hn⟩ := hd q hq
   exact hn r (below_refl_l O hr.1 hr.2.1) (h q r hq.1 hr hP)
 
 omit O in
@@ -194,9 +194,9 @@ theorem regular_conj_l {P Q : M.Domain → Prop}
 theorem mem_force_dense_l {s t p} (hp : M.mem p B)
     (hd : Dense_d M B R z (fun q => Mem_force_d M B R z q s t) p) : Mem_force_d M B R z p s t := by
   refine ⟨hp, fun q hq => ?_⟩
-  obtain ⟨r, hr, _, h⟩ := hd q hq
-  obtain ⟨v, a, b, hv, ha, hvb, he⟩ := h r (below_refl_l O hr.1 hr.2.1)
-  exact ⟨v, a, b, below_trans_l O hq.1 hv hr, ha, hvb, he⟩
+  obtain_dep ⟨r, hr, _, h⟩ := hd q hq
+  obtain_dep ⟨v, a, b, hv, ha, hvb, he⟩ := h r (below_refl_l O hr.1 hr.2.1)
+  exact_pack ⟨v, a, b, below_trans_l O hq.1 hv hr, ha, hvb, he⟩
 
 theorem regular_mem_l (s t : M.Domain) :
     Regular_d M B R z (fun p => Mem_force_d M B R z p s t) := by
@@ -251,9 +251,9 @@ theorem eval_conj_l {P Q : M.Domain → Prop} {A C : Prop}
   · rintro ⟨p, hp, hP, hQ⟩
     exact ⟨h.2.mp ⟨p, hp, hP⟩, k.2.mp ⟨p, hp, hQ⟩⟩
   · rintro ⟨hA, hC⟩
-    obtain ⟨p, hp, hP⟩ := h.2.mpr hA
-    obtain ⟨q, hq, hQ⟩ := k.2.mpr hC
-    obtain ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    obtain_dep ⟨p, hp, hP⟩ := h.2.mpr hA
+    obtain_dep ⟨q, hq, hQ⟩ := k.2.mpr hC
+    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     have hr' := hU.proper r hr
     exact ⟨r, hr, h.1.1 p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ hP,
       k.1.1 q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hQ⟩
@@ -275,8 +275,8 @@ theorem eval_all_sep_l (ext : Extensional M) (sep : Sep_schema_d M)
     · intro hQ
       apply Classical.byContradiction
       intro hn
-      obtain ⟨p, hp, hnP⟩ := (generic_decide_sep_l O ext sep hU hD).elim (fun h => False.elim (hn h)) id
-      obtain ⟨q, hq, x, hx, hnX⟩ := generic_pick_sep_l sep hU hC hp (by
+      obtain_dep ⟨p, hp, hnP⟩ := (generic_decide_sep_l O ext sep hU hD).elim (fun h => False.elim (hn h)) id
+      obtain_dep ⟨q, hq, x, hx, hnX⟩ := generic_pick_sep_l sep hU hC hp (by
         intro q hq
         apply Classical.byContradiction
         intro hnC
@@ -287,8 +287,8 @@ theorem eval_all_sep_l (ext : Extensional M) (sep : Sep_schema_d M)
         apply Classical.byContradiction
         intro hnX
         exact hnC ⟨r, hr, x, hx, fun s hs hP => hnX ⟨s, hs, hP⟩⟩)
-      obtain ⟨r, hr, hP⟩ := (h x hx).2.mpr (hQ x hx)
-      obtain ⟨s, hs, hsq, hsr⟩ := hU.directed q r hq hr
+      obtain_dep ⟨r, hr, hP⟩ := (h x hx).2.mpr (hQ x hx)
+      obtain_dep ⟨s, hs, hsq, hsr⟩ := hU.directed q r hq hr
       have hs' := hU.proper s hs
       exact hnX s ⟨hs'.1, hs'.2, hsq⟩
         ((h x hx).1.1 r s (hU.proper r hr).1 ⟨hs'.1, hs'.2, hsr⟩ hP)
@@ -315,7 +315,7 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop
 
 theorem defined_congr_l {P Q : M.Domain → Prop} (h : Defined_d M P) (e : ∀ p, P p ↔ Q p) :
     Defined_d M Q := by
-  obtain ⟨n, φ, ρ, hφ⟩ := h
+  obtain_dep ⟨n, φ, ρ, hφ⟩ := h
   exact ⟨n, φ, ρ, fun p => (hφ p).trans (e p)⟩
 
 section
@@ -363,7 +363,7 @@ structure Name_read_d {E : Structure.{v}} (V : M.Domain → E.Domain → Prop) :
   mem_truth : ∀ {s t x y}, V s x → V t y → ((∃ p, U p ∧ Mem_force_d M B R z p s t) ↔ E.mem x y)
   eq_eval : ∀ {s t x y}, V s x → V t y → Eval_d M B R z U (fun p => Eq_force_d M B R z p s t) (x = y)
 
-def Val_env_d {E : Structure.{v}} {n} (V : M.Domain → E.Domain → Prop) (ρ : Env M n) (η : Env E n) : Prop :=
+noncomputable def Val_env_d {E : Structure.{v}} {n} (V : M.Domain → E.Domain → Prop) (ρ : Env M n) (η : Env E n) : Prop :=
   ∀ t : Term n, V (t.eval ρ) (t.eval η)
 
 private theorem val_env_push_l {E : Structure.{v}} {V : M.Domain → E.Domain → Prop}
@@ -406,8 +406,8 @@ private theorem code_eval_all_l {n} {C : Formula 1 (n + 5)} {ρ : Env M n} {Q : 
   apply eval_congr_l hall
   constructor
   · intro h x
-    obtain ⟨t, ht, hx⟩ := rd.cover x
-    obtain ⟨y, hy, hQ⟩ := h t ht
+    obtain_dep ⟨t, ht, hx⟩ := rd.cover x
+    obtain_dep ⟨y, hy, hQ⟩ := h t ht
     exact (show y = x from rd.unique hy hx) ▸ hQ
   · intro h t ht
     obtain ⟨x, hx⟩ := rd.value t ht
@@ -436,7 +436,7 @@ theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : �
   case falsum =>
     simp only [force_code_m, Code_d, Formula.satisfies_falsum_iff]
     refine ⟨⟨fun _ _ _ _ h => h, fun p hp hn hd => ?_⟩, ?_⟩
-    · obtain ⟨q, _, hq⟩ := hd p (below_refl_l O hp hn)
+    · obtain_dep ⟨q, _, hq⟩ := hd p (below_refl_l O hp hn)
       exact hq
     · exact ⟨fun ⟨_, _, h⟩ => h, False.elim⟩
   case truth =>
@@ -525,7 +525,7 @@ theorem val_formula_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : 
   let rd : Name_read_d (B := B) (R := R) (z := z) (U := U) (E := E)
       (fun t x => Val_d M B U t x.val) := {
     value t ht := by
-      obtain ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
+      obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
       exact ⟨⟨x,(names x).mpr ⟨t,hx⟩⟩,hx⟩
     cover x := by
       obtain ⟨t,hx⟩ := (names x.val).mp x.property
@@ -540,13 +540,13 @@ theorem val_formula_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 include O hZF hU
 
-local notation "E₀" => extension_l M hZF B R z U
+local_alias "E₀" => extension_l M hZF B R z U
 
-def Env_val_d {n} (ρ : Env M n) (η : Env E₀ n) : Prop :=
+noncomputable def Env_val_d {n} (ρ : Env M n) (η : Env E₀ n) : Prop :=
   ∀ t : Term n, Qval_d M B R z U (t.eval ρ) (t.eval η)
 
 /-- 名称赋值直接投到商类；不选择商的代表元。 -/
-def qenv_l {n} (ρ : Env M n) (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Env E₀ n where
+noncomputable def qenv_l {n} (ρ : Env M n) (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Env E₀ n where
   bound i := Quot.mk _ ⟨ρ.bound i, hρ (.bound i)⟩
   free i := Quot.mk _ ⟨ρ.free i, hρ (.free i)⟩
 

@@ -16,7 +16,7 @@ inductive Values {S : Type u} (Carrier : S → Type x) :
 namespace Values
 
 /-- 对异质值列逐排序应用一个载体映射。 -/
-def map {S : Type u} {Source : S → Type x} {Target : S → Type y}
+noncomputable def map {S : Type u} {Source : S → Type x} {Target : S → Type y}
     (f : ∀ sort, Source sort → Target sort) :
     {sorts : List S} → Values Source sorts → Values Target sorts
   | _, .nil => .nil

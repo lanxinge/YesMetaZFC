@@ -12,11 +12,11 @@ inductive code_m where
   | pair (c d : code_m) | comp (c d : code_m) | prec (c d : code_m)
   deriving DecidableEq, Repr
 
-def run_l (f g : Nat → Nat) (x : Nat) : Nat → Nat
+noncomputable def run_l (f g : Nat → Nat) (x : Nat) : Nat → Nat
   | 0 => f x
   | n + 1 => g (NatPairing.pair_l x (NatPairing.pair_l n (run_l f g x n)))
 
-def eval_l : code_m → Nat → Nat
+noncomputable def eval_l : code_m → Nat → Nat
   | .zero => fun _ => 0
   | .succ => Nat.succ
   | .left => fun n => (NatPairing.unpair_l n).1

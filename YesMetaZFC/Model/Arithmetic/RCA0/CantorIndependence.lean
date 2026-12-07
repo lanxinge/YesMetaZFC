@@ -18,7 +18,7 @@ theorem independent_m :
     have hit := p.sound hr Env.empty (by intro θ hθ; cases hθ)
     exact cone_not_wkl_m X ((omega_wkl_compact_iff_m hI.inhabited_m).mpr (Theory.models_insert.mpr ⟨hit, hr⟩))
   · intro p
-    obtain ⟨F, hs, _, _⟩ := countable_cover_m (fun _ _ => false)
+    obtain_dep ⟨F, hs, _, _⟩ := countable_cover_m (fun _ _ => false)
     have hr := ideal_models_m hs.toIdeal_d
     have hc := (compact_iff_m hs.inhabited_m).mpr (compact_of_scott_m hs)
     exact p.sound hr Env.empty (by intro θ hθ; cases hθ) hc

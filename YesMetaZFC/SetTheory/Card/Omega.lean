@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 模型内部 ω 的基数性
 
@@ -24,11 +25,11 @@ theorem omega_skip_l (hZF : M.Models ZF) {ω i : M.Domain} (hω : M.IsOmega ω) 
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_isSuccessor_iff]
     rfl
-  obtain ⟨F, hF, he⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω) (by
+  obtain_dep ⟨F, hF, he⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω) (by
     intro x hx
     by_cases hxi : M.mem x i
     · exact ⟨x, (hφ x x).mpr (Or.inl ⟨hxi, rfl⟩)⟩
-    · obtain ⟨y, hy, _⟩ := hω.1.2 x hx
+    · obtain_dep ⟨y, hy, _⟩ := hω.1.2 x hx
       exact ⟨y, (hφ x y).mpr (Or.inr ⟨hxi, hy⟩)⟩) (by
     intro x _ y z hy hz
     rcases (hφ x y).mp hy with hy | hy <;> rcases (hφ x z).mp hz with hz | hz
@@ -39,7 +40,7 @@ theorem omega_skip_l (hZF : M.Models ZF) {ω i : M.Domain} (hω : M.IsOmega ω) 
     intro x y hx hy
     rcases (hφ x y).mp hy with hy | hy
     · exact hy.2 ▸ hx
-    · obtain ⟨z, hz, hzω⟩ := hω.1.2 x hx
+    · obtain_dep ⟨z, hz, hzω⟩ := hω.1.2 x hx
       exact Structure.SuccessorOf.eq hZF.1 hy.2 hz ▸ hzω)
   refine ⟨F, ⟨hF, ?_⟩, ?_⟩
   · intro x y z hx hy
@@ -69,33 +70,33 @@ theorem omega_not_le_finite_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOme
     simp only [schema_read, φ, Formula.satisfies_neg_iff, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
     rfl
   · intro e he ⟨F, hF⟩
-    obtain ⟨o, _, ho⟩ := hω.1.1
-    obtain ⟨x, hx, _⟩ := hF.1.2.2 o ho
+    obtain_dep ⟨o, _, ho⟩ := hω.1.1
+    obtain_dep ⟨x, hx, _⟩ := hF.1.2.2 o ho
     exact he x hx
   · intro n hn ih s hs ⟨F, hF⟩
     by_cases hhit : ∃ i, M.PairMember I i n F
     · obtain ⟨i, hi⟩ := hhit
-      obtain ⟨G, hG, hGi⟩ := omega_skip_l I hZF hω (hF.1.input_mem_of_pairMember hi)
-      obtain ⟨H, hH, he⟩ := exists_compositionFunction hZF I hG.1 hF.1
+      obtain_dep ⟨G, hG, hGi⟩ := omega_skip_l I hZF hω (hF.1.input_mem_of_pairMember hi)
+      obtain_dep ⟨H, hH, he⟩ := exists_compositionFunction hZF I hG.1 hF.1
       have hinj : M.IsSetInjective I H := by
         intro x y v hx hy
-        obtain ⟨_, a, hxa, hav⟩ := (he x v).mp hx
-        obtain ⟨_, b, hyb, hbv⟩ := (he y v).mp hy
+        obtain_dep ⟨_, a, hxa, hav⟩ := (he x v).mp hx
+        obtain_dep ⟨_, b, hyb, hbv⟩ := (he y v).mp hy
         have hab := hF.2 a b v hav hbv
         exact hG.2 x y a hxa (hab ▸ hyb)
       apply ih
       refine ⟨H, ⟨hH.1, hH.2.1, fun x hx => ?_⟩, hinj⟩
-      obtain ⟨y, hy, hxy⟩ := hH.2.2 x hx
+      obtain_dep ⟨y, hy, hxy⟩ := hH.2.2 x hx
       rcases (hs y).mp hy with hyn | heq
       · exact ⟨y, hyn, hxy⟩
       · have heq := hZF.1.eq_of_same_members y n heq
         subst y
-        obtain ⟨_, a, hxa, han⟩ := (he x n).mp hxy
+        obtain_dep ⟨_, a, hxa, han⟩ := (he x n).mp hxy
         have hai := hF.2 a i n han hi
         exact False.elim (hGi x (hai ▸ hxa))
     · apply ih
       refine ⟨F, ⟨hF.1.1, hF.1.2.1, fun x hx => ?_⟩, hF.2⟩
-      obtain ⟨y, hy, hxy⟩ := hF.1.2.2 x hx
+      obtain_dep ⟨y, hy, hxy⟩ := hF.1.2.2 x hx
       rcases (hs y).mp hy with hyn | heq
       · exact ⟨y, hyn, hxy⟩
       · exact False.elim (hhit ⟨x, hZF.1.eq_of_same_members y n heq ▸ hxy⟩)
@@ -112,7 +113,7 @@ theorem countable_insert_l (hZF : M.Models ZF) {ω X S a : M.Domain} (hω : M.Is
     M.CardinalLessOrEqual I S ω := by
   classical
   obtain ⟨F, hF⟩ := hX
-  obtain ⟨e, he, heω⟩ := hω.1.1
+  obtain_dep ⟨e, he, heω⟩ := hω.1.1
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push a).push e
   let φ : BinarySchema 3 := {
     code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
@@ -132,8 +133,8 @@ theorem countable_insert_l (hZF : M.Models ZF) {ω X S a : M.Domain} (hω : M.Is
     by_cases hxa : x = a
     · exact ⟨e, (hφ x e).mpr (Or.inl ⟨hxa, rfl⟩)⟩
     · have hxX := ((hS x).mp hx).resolve_right hxa
-      obtain ⟨n, hn, hxn⟩ := hF.1.2.2 x hxX
-      obtain ⟨y, hy, _⟩ := hω.1.2 n hn
+      obtain_dep ⟨n, hn, hxn⟩ := hF.1.2.2 x hxX
+      obtain_dep ⟨y, hy, _⟩ := hω.1.2 n hn
       exact ⟨y, (hφ x y).mpr (Or.inr ⟨hxa, n, hxn, hy⟩)⟩
   · intro x _ y z hy hz'
     rcases (hφ x y).mp hy with hy | ⟨hne, n, hxn, hy⟩ <;>
@@ -147,7 +148,7 @@ theorem countable_insert_l (hZF : M.Models ZF) {ω X S a : M.Domain} (hω : M.Is
   · intro x y _ hy
     rcases (hφ x y).mp hy with hy | ⟨_, n, hxn, hy⟩
     · exact hy.2 ▸ heω
-    · obtain ⟨s, hs, hsω⟩ := hω.1.2 n (hF.1.output_mem_of_pairMember hxn)
+    · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n (hF.1.output_mem_of_pairMember hxn)
       exact Structure.SuccessorOf.eq hZF.1 hy hs ▸ hsω
   · intro x y z _ _ hx hy
     rcases (hφ x z).mp hx with hx | ⟨_, n, hxn, hx⟩ <;>

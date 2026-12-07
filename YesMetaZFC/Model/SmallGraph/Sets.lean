@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SmallGraph.RootSum
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 良基小图的双模拟商
 
@@ -9,27 +10,27 @@ import YesMetaZFC.Model.SmallGraph.RootSum
 namespace YesMetaZFC.Model.SmallGraph
 universe u
 
-abbrev graph_setoid : Setoid WF_graph.{u} where
+noncomputable abbrev graph_setoid : Setoid WF_graph.{u} where
   r G H := G.toSG_graph.Bisim H.toSG_graph
   iseqv := ⟨fun G => SG_graph.bs_refl G.toSG_graph,
     fun h => SG_graph.bs_symm h, fun h k => SG_graph.bs_trans h k⟩
 
 /-- 全部良基有根小图按双模拟取商，载体层级此后保持不变。 -/
-abbrev SG_set : Type (u + 1) := Quotient graph_setoid.{u}
+noncomputable abbrev SG_set : Type (u + 1) := Quotient graph_setoid.{u}
 
 namespace SG_set
 
-def mk (G : WF_graph.{u}) : SG_set.{u} := Quotient.mk graph_setoid G
+noncomputable def mk (G : WF_graph.{u}) : SG_set.{u} := Quotient.mk graph_setoid G
 
 theorem mk_eq {G H : WF_graph.{u}} : mk G = mk H ↔ G.toSG_graph.Bisim H.toSG_graph :=
   ⟨fun h => Quotient.exact h, fun h => Quotient.sound h⟩
 
 /-- 商上的成员关系，不读取任选的图代表。 -/
-def mem : SG_set.{u} → SG_set.{u} → Prop :=
+noncomputable def mem : SG_set.{u} → SG_set.{u} → Prop :=
   Quotient.lift₂ (fun G H => G.toSG_graph.Raw_mem H.toSG_graph)
     (fun _ _ _ _ h k => propext (SG_graph.mem_congr h k))
 
-instance sg_membership : Membership SG_set.{u} SG_set.{u} where
+noncomputable instance sg_membership : Membership SG_set.{u} SG_set.{u} where
   mem y x := mem x y
 
 /-- 每个成员由同一小图中的一个根成员节点呈现。 -/
@@ -52,11 +53,11 @@ theorem ext {x y : SG_set.{u}} (h : ∀ z, z ∈ x ↔ z ∈ y) : x = y := by
           constructor
           · intro a ha
             have hz := (h (mk (G.at_node a))).mp ((mem_mk G _).mpr ⟨a, ha, rfl⟩)
-            obtain ⟨b, hb, hab⟩ := (mem_mk H _).mp hz
+            obtain_dep ⟨b, hb, hab⟩ := (mem_mk H _).mp hz
             exact ⟨b, hb, mk_eq.mp hab⟩
           · intro b hb
             have hz := (h (mk (H.at_node b))).mpr ((mem_mk H _).mpr ⟨b, hb, rfl⟩)
-            obtain ⟨a, ha, hab⟩ := (mem_mk G _).mp hz
+            obtain_dep ⟨a, ha, hab⟩ := (mem_mk G _).mp hz
             exact ⟨a, ha, mk_eq.mp hab.symm⟩
 
 /-- 商成员关系的良基性由当前呈现图的节点归纳推出。 -/
@@ -73,11 +74,11 @@ theorem mem_wf : WellFounded (fun x y : SG_set.{u} => x ∈ y) := by
         exact ih b hb
       exact h G.root
 
-def empty : SG_set.{u} := mk WF_graph.empty
+noncomputable def empty : SG_set.{u} := mk WF_graph.empty
 
 theorem not_mem_empty (x : SG_set.{u}) : ¬ x ∈ empty := by
   intro h
-  obtain ⟨a, ha, _⟩ := (mem_mk WF_graph.empty x).mp h
+  obtain_dep ⟨a, ha, _⟩ := (mem_mk WF_graph.empty x).mp h
   exact ha
 
 /-- 每个模型集合都具有 `Type u` 中的实际成员指标族，允许重复呈现。 -/

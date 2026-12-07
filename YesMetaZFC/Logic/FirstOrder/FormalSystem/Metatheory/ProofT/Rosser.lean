@@ -24,7 +24,7 @@ open QuineEncoding
 set_option autoImplicit false
 
 /-! 闭代码上的 Rosser 谓词。 -/
-def rosser_predicate
+noncomputable def rosser_predicate
     {T : SetTheory}
     (G : Delta0ProofGraph)
     (C : Core T)
@@ -53,6 +53,7 @@ structure RosserAssembly
       Derives T [] (¬ₘ G.comparison C.code_domain left right)
 
 /-! 原始理论与目标理论之间只保留理论包含，不再引入 Hilbert 化桥接。 -/
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure RosserPresentation
     (Traw Thilbert : SetTheory) where
   proof : Delta1ProofPresentation Traw Thilbert
@@ -64,17 +65,17 @@ namespace RosserPresentation
 
 variable {Traw Thilbert : SetTheory}
 
-def graph
+noncomputable def graph
     (R : RosserPresentation Traw Thilbert) :
     Delta0ProofGraph :=
   R.proof.graph
 
-def predicate
+noncomputable def predicate
     (R : RosserPresentation Traw Thilbert)
     (code : QuineEncoding.Code) : SetSentence :=
   rosser_predicate R.graph R.core code
 
-def predicate_of
+noncomputable def predicate_of
     (R : RosserPresentation Traw Thilbert)
     (formula : SetSentence) : SetSentence :=
   R.predicate (IntrinsicQuotation.quote formula)

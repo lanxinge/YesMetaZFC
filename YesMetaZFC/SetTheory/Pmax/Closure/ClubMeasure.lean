@@ -25,7 +25,7 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
   classical
   let φ : Delta0UnarySchema 0 := {code := closedₛ Formula.existsMem .newest .truth,delta0 := deltaₛ .existsMem _ .truth}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
-  obtain ⟨B,cut⟩ := KP.separation_exists_d K φ ρ A
+  obtain_dep ⟨B,cut⟩ := KP.separation_exists_d K φ ρ A
   have read i : M.mem i B ↔ M.mem i A ∧ ∃ j, M.mem j i := by
     refine (cut i).trans (and_congr_right fun _ => ?_)
     simp [φ,Formula.satisfies_existsMem_iff,Formula.satisfies_truth_iff]
@@ -38,7 +38,7 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
       delta0 := deltaₛ cl_club_gap_delta_l .. }
     let η : Env M 1 := ⟨fun _ => C,fun _ => C⟩
     have sat i t : ψ.toBinarySchema.denote η i t ↔ Cl_club_gap_d C i t := readₛ cl_club_gap_sat_l ..
-    obtain ⟨f,fn,value⟩ := cl_least_ordinal_l K ψ η (X := B) lim.1 (fun i iB => by
+    obtain_dep ⟨f,fn,value⟩ := cl_least_ordinal_l K ψ η (X := B) lim.1 (fun i iB => by
       have ik := bsub i iB
       have no : ¬ Oc_acc_d C i := fun acc => ((comp i).mp ((read i).mp iB).1).2 (club.1.2 i ik acc)
       have gap : ∃ t, Cl_club_gap_d C i t := by
@@ -49,17 +49,17 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
           intro miss
           apply bad
           exact ⟨t,ti,fun j ji jC tj => miss ⟨j,ji,tj,jC⟩⟩
-        obtain ⟨t,ti⟩ := ((read i).mp iB).2
-        obtain ⟨j,ji,_,jC⟩ := cofinal t ti
+        obtain_dep ⟨t,ti⟩ := ((read i).mp iB).2
+        obtain_dep ⟨j,ji,_,jC⟩ := cofinal t ti
         exact no ⟨⟨j,ji,jC⟩,cofinal⟩
-      obtain ⟨t,h⟩ := gap
+      obtain_dep ⟨t,h⟩ := gap
       exact ⟨t,lim.1.transitive i ik t h.1,(sat i t).mpr h⟩)
-    obtain ⟨t,T,tk,pos,fiber⟩ := normal B f ⟨bsub,nJ⟩ fn (fun i t _ it => ((sat i t).mp (value i t it)).1)
-    obtain ⟨j,jC,tj⟩ := club.2 t tk
+    obtain_dep ⟨t,T,tk,pos,fiber⟩ := normal B f ⟨bsub,nJ⟩ fn (fun i t _ it => ((sat i t).mp (value i t it)).1)
+    obtain_dep ⟨j,jC,tj⟩ := club.2 t tk
     have jk := club.1.1 j jC
     have bound : M.MemberSubset T j := by
       intro i iT
-      obtain ⟨iB,it⟩ := (fiber i).mp iT
+      obtain_dep ⟨iB,it⟩ := (fiber i).mp iT
       have ik := bsub i iB
       have nc := ((comp i).mp ((read i).mp iB).1).2
       rcases lim.1.wellOrder.linear.compare i ik j jk with eq | ij | ji
@@ -67,10 +67,10 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
       · exact ij
       · exact (((sat i t).mp (value i t it)).2 j ji jC tj).elim
     exact pos.2 (base.2.2.1 j T (small j jk) bound)
-  obtain ⟨z,hz⟩ := KP.exists_empty K
+  obtain_dep ⟨z,hz⟩ := KP.exists_empty K
   have zk := lim.1.empty_mem_of_nonempty K lim.2.1 hz
-  obtain ⟨j,jκ,zj⟩ := lim.2.2 z zk
-  obtain ⟨D,dJ,d⟩ := base.2.2.2 B j bJ (small j jκ)
+  obtain_dep ⟨j,jκ,zj⟩ := lim.2.2 z zk
+  obtain_dep ⟨D,dJ,d⟩ := base.2.2.2 B j bJ (small j jκ)
   refine base.2.2.1 D A dJ (fun i iA => (d i).mpr ?_)
   by_cases ne : ∃ t, M.mem t i
   · exact .inl ((read i).mpr ⟨iA,ne⟩)
@@ -78,7 +78,7 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
     exact .inr (eq.symm ▸ zj)
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 共同超滤子避开原工作行的理想时，包含该行中的每一份实际 club。 -/
 theorem cl_ultra_row_club_l {c W R X U : M.Domain} (src : Smem_d I c W R) (tr : M.TransitiveSet W)
@@ -96,13 +96,13 @@ theorem cl_ultra_row_club_l {c W R X U : M.Domain} (src : Smem_d I c W R) (tr : 
   have full := smem_full_l I src tr
   have mem (a b : N.Domain) := smem_member_l I src.1 src.2 a b
   have cn := (oc_club_transfer_l e ei full κ L).mp club
-  obtain ⟨A,ac⟩ := KP.difference_exists_d K L κ
+  obtain_dep ⟨A,ac⟩ := KP.difference_exists_d K L κ
   have aJ := (mem A J).mp (cl_club_complement_ideal_l K lim base small normal cn ac)
   have acomp i : M.mem i A.val ↔ M.mem i κ.val ∧ ¬ M.mem i C := by
     constructor
     · intro hi
       let i₀ : N.Domain := ⟨i,tr A.val A.property i hi⟩
-      obtain ⟨ik,nc⟩ := (ac i₀).mp ((mem i₀ A).mpr hi)
+      obtain_dep ⟨ik,nc⟩ := (ac i₀).mp ((mem i₀ A).mpr hi)
       exact ⟨(mem i₀ κ).mp ik,fun h => nc ((mem i₀ L).mpr h)⟩
     · rintro ⟨ik,nc⟩
       let i₀ : N.Domain := ⟨i,tr κ.val κ.property i ik⟩

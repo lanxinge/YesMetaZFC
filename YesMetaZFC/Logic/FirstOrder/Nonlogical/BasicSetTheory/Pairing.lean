@@ -18,12 +18,12 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 是 `left` 或 `right`。 -/
-def pair_member_condition {bound free : SetContext}
+noncomputable def pair_member_condition {bound free : SetContext}
     (element left right : SetTerm bound free) : SetFormula bound free :=
   (element ≐ₘ left) ∨ₘ (element ≐ₘ right)
 
 /-- `pair` 恰好含有 `left` 与 `right`。 -/
-def pair_spec {bound free : SetContext}
+noncomputable def pair_spec {bound free : SetContext}
     (left right pair : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification pair
@@ -73,7 +73,7 @@ def pair_spec {bound free : SetContext}
     (VariableRenaming.weaken introduced) left right pair
 
 /-- 对固定的两个集合断言其无序对存在。 -/
-def pair_exists {bound free : SetContext}
+noncomputable def pair_exists {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   let pair : SetTerm bound (SetSort.set :: free) := .fvar .here
   (pair_spec (left.weakenFree SetSort.set)
@@ -81,7 +81,7 @@ def pair_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 配对存在公理。 -/
-def pairing_axiom : SetSentence :=
+noncomputable def pairing_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (pair_exists
       (.fvar (.there .here) :
@@ -90,16 +90,16 @@ def pairing_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 只在外延理论上加入配对存在公理。 -/
-def pairing_theory : SetTheory :=
+noncomputable def pairing_theory : SetTheory :=
   Theory.insert pairing_axiom extensionality_theory
 
 /-- 无序对函数符号的开放定义实例。 -/
-def pair_definition_instance {bound free : SetContext}
+noncomputable def pair_definition_instance {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ≐ₘ {left, right}ₘ) ↔ₘ pair_spec left right candidate
 
 /-- 无序对函数符号的定义公理。 -/
-def pair_definition_axiom : SetSentence :=
+noncomputable def pair_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (pair_definition_instance
       (.fvar (.there (.there .here)) :
@@ -110,11 +110,11 @@ def pair_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-- 在配对存在理论上加入无序对函数符号定义。 -/
-def pairing_operator_theory : SetTheory :=
+noncomputable def pairing_operator_theory : SetTheory :=
   Theory.insert pair_definition_axiom pairing_theory
 
 /-- `singleton` 恰好只含有 `element`。 -/
-def singleton_spec {bound free : SetContext}
+noncomputable def singleton_spec {bound free : SetContext}
     (element singleton : SetTerm bound free) : SetFormula bound free :=
   let member : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification singleton
@@ -147,26 +147,26 @@ def singleton_spec {bound free : SetContext}
     (VariableRenaming.weaken introduced) element singleton
 
 /-- 对固定集合断言其单点集存在。 -/
-def singleton_exists {bound free : SetContext}
+noncomputable def singleton_exists {bound free : SetContext}
     (element : SetTerm bound free) : SetFormula bound free :=
   let singleton : SetTerm bound (SetSort.set :: free) := .fvar .here
   (singleton_spec (element.weakenFree SetSort.set) singleton)
     |>.existsFreeTop SetSort.set
 
 /-- 单点集函数符号的开放定义实例。 -/
-def singleton_definition_instance {bound free : SetContext}
+noncomputable def singleton_definition_instance {bound free : SetContext}
     (element : SetTerm bound free) : SetFormula bound free :=
   {element}ₘ ≐ₘ {element, element}ₘ
 
 /-- 单点集函数符号的定义公理。 -/
-def singleton_definition_axiom : SetSentence :=
+noncomputable def singleton_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (singleton_definition_instance
       (FreshVariable.newest
         (σ := signature) (free := []) SetSort.set))
 
 /-- 在无序对函数符号理论上加入单点集函数符号定义。 -/
-def singleton_operator_theory : SetTheory :=
+noncomputable def singleton_operator_theory : SetTheory :=
   Theory.insert singleton_definition_axiom pairing_operator_theory
 
 /-- 配对存在公理可在任意两个集合项处实例化。 -/

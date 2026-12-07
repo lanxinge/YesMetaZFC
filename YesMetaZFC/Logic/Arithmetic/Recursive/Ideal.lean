@@ -1,14 +1,15 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 import YesMetaZFC.Logic.Arithmetic.Recursive.Decision
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 图灵理想、有限并和相对证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-def join_l (X Y : Nat → Bool) (i : Nat) : Bool := if i%2 = 0 then X (i/2) else Y (i/2)
+noncomputable def join_l (X Y : Nat → Bool) (i : Nat) : Bool := if i%2 = 0 then X (i/2) else Y (i/2)
 
-def Down_d (S : (Nat → Bool) → Prop) : Prop :=
+noncomputable def Down_d (S : (Nat → Bool) → Prop) : Prop :=
   ∀ X Y, S X → Rec_d X (bit_l Y) → S Y
 
 structure Ideal_d (S : (Nat → Bool) → Prop) : Prop where
@@ -16,7 +17,7 @@ structure Ideal_d (S : (Nat → Bool) → Prop) : Prop where
   join_m : ∀ X Y, S X → S Y → S (join_l X Y)
   down_m : Down_d S
 
-def Family_d (S : (Nat → Bool) → Prop) (P : Nat → Prop) : Prop :=
+noncomputable def Family_d (S : (Nat → Bool) → Prop) (P : Nat → Prop) : Prop :=
   ∃ X, S X ∧ ∀ i, P i ↔ X i = true
 
 theorem family_real_m {S : (Nat → Bool) → Prop} (X : Nat → Bool) :
@@ -83,7 +84,7 @@ end Prim
 
 theorem Ce_d.ex_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
     Ce_d X (fun i => ∃ a, P (pair_l i a)) := by
-  obtain ⟨v, hv, e⟩ := h
+  obtain_dep ⟨v, hv, e⟩ := h
   refine ⟨_, hv.comp (.pure (.pair (.pair .left (primitive_l.fst_m .right)) (primitive_l.snd_m .right))), ?_⟩
   intro i
   simp only [fst_pair_l, snd_pair_l, e]
@@ -92,8 +93,8 @@ theorem Ce_d.ex_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
 /-- 正反两种相对证书完全判定一个谓词时，特征函数相对于同一 oracle 可计算。 -/
 theorem characteristic_m {X : Nat → Bool} {P : Nat → Prop} (pos : Ce_d X P) (neg : Ce_d X (fun i => ¬ P i)) :
     ∃ f : Nat → Bool, Rec_d X (bit_l f) ∧ ∀ i, P i ↔ f i = true := by
-  obtain ⟨p, hp, ep⟩ := pos
-  obtain ⟨q, hq, eq⟩ := neg
+  obtain_dep ⟨p, hp, ep⟩ := pos
+  obtain_dep ⟨q, hq, eq⟩ := neg
   obtain ⟨f, e⟩ := decide_cert_m p q ep eq
   let a (z : Nat) := pair_l (fst_l (fst_l z)) (snd_l z)
   let y (z : Nat) := snd_l (fst_l z)

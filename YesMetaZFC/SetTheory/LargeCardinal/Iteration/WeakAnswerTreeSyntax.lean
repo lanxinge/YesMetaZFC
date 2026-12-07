@@ -61,7 +61,7 @@ theorem it_embedding_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N
   exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.model,h.function,h.domain,h.elementary,h.commute⟩⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem it_embedding_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
     Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
@@ -108,9 +108,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
- def wi_limit_tree_m {d} (ω B T Q G c N W P : Term d) : Formula 1 d := set[d] ⟪
+ noncomputable def wi_limit_tree_m {d} (ω B T Q G c N W P : Term d) : Formula 1 d := set[d] ⟪
   ∃ L A p H R r, ⌜it_system_m⌝ₚ(⌜B⌝ₛ, L, ⌜Q⌝ₛ, ⌜G⌝ₛ, A, p, H, R) ∧
     (∀ i j, ⌜rd_entry0_m⌝ₚ(i, j, L) ↔ i ∈ ⌜B⌝ₛ ∧ j ∈ ⌜B⌝ₛ ∧
       ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ)) ∧
@@ -148,7 +148,7 @@ universe u
 variable {M : Structure.{u}}
 variable (I : kpair_convention_l.Interpretation M)
 
- def di_elementary_m {d} (ω L A p T R : Term d) : Formula 1 d := set[d] ⟪
+ noncomputable def di_elementary_m {d} (ω L A p T R : Term d) : Formula 1 d := set[d] ⟪
   ∀ i j c X S d Y V,
     ⌜di_stage_m⌝ₚ(⌜A⌝ₛ,⌜p⌝ₛ,⌜R⌝ₛ,i,c,X,S) →
     ⌜di_stage_m⌝ₚ(⌜A⌝ₛ,⌜p⌝ₛ,⌜R⌝ₛ,j,d,Y,V) →
@@ -177,7 +177,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Wi_state_native_d / wi_state_m (ω α T Q G a A S P) in M using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies wi_state_read_l :=
   ⟪it_diagram_sat_l(ω, α, T, Q, G) ∧
@@ -242,7 +242,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 theorem wi_chain_past_l {ω D H : M.Domain} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
@@ -266,21 +266,21 @@ theorem wi_chain_past_l {ω D H : M.Domain} (hw : M.IsOmega ω) (fn : Fn0_d ω D
       intro k hk ih j succ
       apply (read j).mpr
       intro i T Q G P U Q' G' P' hij first last
-      obtain ⟨s,_,ks⟩ := (fn0_function_l (ZF.modelsKP hZF) fn).2.2 k hk
-      obtain ⟨V,Q₀,G₀,P₀,quad⟩ := rows k s ks
+      obtain_dep ⟨s,_,ks⟩ := (fn0_function_l (ZF.modelsKP hZF) fn).2.2 k hk
+      obtain_dep ⟨V,Q₀,G₀,P₀,quad⟩ := rows k s ks
       have mid : Wi_at_d H k V Q₀ G₀ P₀ := ⟨s,ks,quad⟩
       have tail := step k j V Q₀ G₀ P₀ U Q' G' P' succ mid last
       rcases (succ i).mp hij with lt | eq
       · exact ((read k).mp ih i T Q G P V Q₀ G₀ P₀ lt first mid).trans_l tail
       · have eq := hZF.1.eq_of_same_members i k eq
         subst i
-        obtain ⟨s',ks',quad'⟩ := first
+        obtain_dep ⟨s',ks',quad'⟩ := first
         have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 k s' s ks' ks
         subst s'
-        obtain ⟨rfl,rfl,rfl,rfl⟩ := quad'.unique_l quad
+        obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := quad'.unique_l quad
         exact tail)
   intro i j T Q G P U Q' G' P' hij first last
-  obtain ⟨s,js,quad⟩ := last
+  obtain_dep ⟨s,js,quad⟩ := last
   exact (read j).mp (all j (fn.bound_l js).1) i T Q G P U Q' G' P' hij first ⟨s,js,quad⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -293,7 +293,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate It_wf_branch_native_d / it_wf_branch_m (ω α T Q G B) in M using hZF, hZF.1, I satisfies it_wf_branch_read_l :=
   ⟪it_branch_sat_l(α, T, B) ∧
@@ -392,7 +392,7 @@ universe u
 variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
 
- def wi_success_tree_m {d} (ω α t B Q G : Term d) : Formula 1 d := set[d] ⟪
+ noncomputable def wi_success_tree_m {d} (ω α t B Q G : Term d) : Formula 1 d := set[d] ⟪
   ∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j,
     ⌜KP.succ0_m⌝ₚ(⌜α⌝ₛ,ξ) ∧
     ⌜wi_tree_m⌝ₚ(⌜t⌝ₛ,T₀,Q₀,G₀,E₀,L₀) ∧

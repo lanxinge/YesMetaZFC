@@ -11,9 +11,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Rw_op_d (F p : M.Domain) : Prop := ∃ X Y, Rd_fun_d .range F F F X ∧
+noncomputable def Rw_op_d (F p : M.Domain) : Prop := ∃ X Y, Rd_fun_d .range F F F X ∧
   (∀ q, M.mem q Y ↔ ∃ r, M.mem r X ∧ Rw_state_d r q) ∧ Rw_join_d Y p
-def rw_op_s : S1_binary 0 := (rd_unary_s .range).comp (rw_state_s.image.comp rw_join_s)
+noncomputable def rw_op_s : S1_binary 0 := (rd_unary_s .range).comp (rw_state_s.image.comp rw_join_s)
 
 theorem rw_op_sat_l (hKP : M.Models KP) (ρ : Env M 0) (F p : M.Domain) :
     rw_op_s.schema.denote ρ F p ↔ Rw_op_d F p := by
@@ -33,8 +33,8 @@ theorem rw_op_total_l (hKP : M.Models KP) (ρ : Env M 0) (F : M.Domain) : ∃ p,
 
 theorem rw_op_unique_l (hKP : M.Models KP) (ρ : Env M 0) (F p q : M.Domain)
     (h : rw_op_s.schema.denote ρ F p) (g : rw_op_s.schema.denote ρ F q) : p = q := by
-  obtain ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp h
-  obtain ⟨X', Y', hx', hy', hq⟩ := (rw_op_sat_l hKP ..).mp g
+  obtain_dep ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp h
+  obtain_dep ⟨X', Y', hx', hy', hq⟩ := (rw_op_sat_l hKP ..).mp g
   have he := rd_fun_unique_l hKP.1 hx hx'; subst X'
   have he := hKP.1.eq_of_same_members Y Y' (fun r => (hy r).trans (hy' r).symm); subst Y'
   exact rw_join_unique_l hKP.1 hp hq

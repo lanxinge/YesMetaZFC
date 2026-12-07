@@ -14,7 +14,7 @@ universe u
 variable {R : Type}
 
 /-- 扩张签名加入任意有限元数的新关系，函数以图关系表示。 -/
-def signature_l (arity : R → Nat) : Signature.{0, 0, 0} where
+noncomputable def signature_l (arity : R → Nat) : Signature.{0, 0, 0} where
   SortSymbol := SetSort
   FuncSymbol := Empty
   RelSymbol := Sum RelationSymbol R
@@ -26,13 +26,13 @@ def signature_l (arity : R → Nat) : Signature.{0, 0, 0} where
 
 attribute [local implicit_reducible] signature_l _root_.YesMetaZFC.SetTheory.signature Expansion.model
 
-abbrev Definitions (arity : R → Nat) :=
+noncomputable abbrev Definitions (arity : R → Nat) :=
   (r : R) → {φ : Project.Formula 1 (arity r) // φ.FreeClosed}
 
 variable {arity : R → Nat}
 
 /-- 原语言进入扩张时，隶属关系对应于同名的原关系。 -/
-def inclusion_l (arity : R → Nat) : Automation.RelationalTranslation.Interpretation ℒ (signature_l arity) where
+noncomputable def inclusion_l (arity : R → Nat) : Automation.RelationalTranslation.Interpretation ℒ (signature_l arity) where
   sort := id
   function f := nomatch f
   relation
@@ -40,18 +40,18 @@ def inclusion_l (arity : R → Nat) : Automation.RelationalTranslation.Interpret
 
 attribute [local implicit_reducible] inclusion_l
 
-def lift_l (arity : R → Nat) (s : Project.Sentence) : FirstOrder.Sentence (signature_l arity) :=
+noncomputable def lift_l (arity : R → Nat) (s : Project.Sentence) : FirstOrder.Sentence (signature_l arity) :=
   sentence (inclusion_l arity) (fo_sentence s)
 
-private def template_l {n} (φ : {φ : Project.Formula 1 n // φ.FreeClosed}) :
+private noncomputable def template_l {n} (φ : {φ : Project.Formula 1 n // φ.FreeClosed}) :
     FirstOrder.Formula ℒ [] (fo_bound_context n) :=
   (fo_formula φ.val φ.property).substituteMapped (fun i => .fvar i) VariableSubstitution.empty
 
-private def lift_open_l {Γ : SortContext ℒ} (φ : FirstOrder.Formula ℒ [] Γ) :
+private noncomputable def lift_open_l {Γ : SortContext ℒ} (φ : FirstOrder.Formula ℒ [] Γ) :
     FirstOrder.Formula (signature_l arity) [] Γ :=
   formula (inclusion_l arity) (fun {sort} (i : Variable [] sort) => nomatch i) (fun i => .fvar i) φ
 
-private def reduct_l (N : FirstOrder.Structure.{0, 0, 0, u} (signature_l arity)) :
+private noncomputable def reduct_l (N : FirstOrder.Structure.{0, 0, 0, u} (signature_l arity)) :
     Expansion (inclusion_l arity) N where
   function := N.funcInterp
   relation r := N.relInterp (.inl r)
@@ -89,7 +89,7 @@ private theorem lift_open_correct_l (N : FirstOrder.Structure.{0, 0, 0, u} (sign
   unfold lift_open_l
   rw [formula_correct (reduct_l N) (reduct_realizes_l N), reduct_template_l]
 
-private def free_arguments_l {σ : Signature.{0, 0, 0}} :
+private noncomputable def free_arguments_l {σ : Signature.{0, 0, 0}} :
     (Γ : SortContext σ) → Arguments σ [] Γ Γ
   | [] => .nil
   | k :: Γ => .cons (.fvar .here) ((free_arguments_l Γ).weakenFree k)
@@ -105,16 +105,16 @@ private theorem free_arguments_eval_l {σ : Signature.{0, 0, 0}}
     rw [Arguments.eval_weakenFree, ih]
 
 /-- 逐个关闭定义的对象参数，得到新符号与原正文等价的闭公理。 -/
-def definition_l (D : Definitions arity) (r : R) : FirstOrder.Sentence (signature_l arity) :=
+noncomputable def definition_l (D : Definitions arity) (r : R) : FirstOrder.Sentence (signature_l arity) :=
   Metatheory.Formula.forall_close (.iff
     (.rel (.inr r) (free_arguments_l (σ := signature_l arity) (fo_bound_context (arity r))))
     (lift_open_l (template_l (D r))))
 
-def theory_l (D : Definitions arity) (T : Project.Theory) : FirstOrder.Theory (signature_l arity) :=
+noncomputable def theory_l (D : Definitions arity) (T : Project.Theory) : FirstOrder.Theory (signature_l arity) :=
   fun φ => (∃ s, T s ∧ φ = lift_l arity s) ∨ ∃ r, φ = definition_l D r
 
 /-- 逐符号按原一阶正文解释新关系。 -/
-def expand_l (D : Definitions arity) (M : FirstOrder.Structure.{0, 0, 0, u} ℒ) :
+noncomputable def expand_l (D : Definitions arity) (M : FirstOrder.Structure.{0, 0, 0, u} ℒ) :
     FirstOrder.Structure.{0, 0, 0, u} (signature_l arity) where
   Carrier := M.Carrier
   nonempty := M.nonempty

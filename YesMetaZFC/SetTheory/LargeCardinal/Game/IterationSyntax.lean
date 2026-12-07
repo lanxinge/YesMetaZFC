@@ -81,7 +81,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Tg_iteration_native_d / tg_iteration_m (ω c o C₀ S₀ γ Bγ A v:29 a:46) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies tg_iteration_read_l :=
   ⟪(v[7] ∈ ω ∧ KP.succ0_sat_l(v[6] , v[7]) ∧
@@ -132,7 +132,7 @@ theorem Tg_iteration_d.pack_l {ω c o C₀ S₀ γ Bγ A : M.Domain} {v : Fin 29
       Rt_tuple_d (Fin.addCases (m := 29) (n := 46) (motive := fun _ => M.Domain) v a) s ∧
       Tg_iteration_code_d hZF ω c o C₀ S₀ γ Bγ A s := by
   let q : Fin 75 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v a
-  obtain ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
+  obtain_dep ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
   exact ⟨s,code,q,code,by simpa only [q,Fin.addCases_left,Fin.addCases_right] using h⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

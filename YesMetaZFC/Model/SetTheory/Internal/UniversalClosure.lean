@@ -34,12 +34,12 @@ theorem senv_patch_l (hZF : M.Models ZF) {ω X b f g : M.Domain}
   have sat i x : φ.denote ρ i x ↔ (M.mem i b ∧ M.PairMember I i x g) ∨ (¬ M.mem i b ∧ M.PairMember I i x f) := by
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-  obtain ⟨h, hh, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X)
+  obtain_dep ⟨h, hh, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X)
     (fun i hi => by
       by_cases h : M.mem i b
-      · obtain ⟨x, _, hx⟩ := hg.2.2 i hi
+      · obtain_dep ⟨x, _, hx⟩ := hg.2.2 i hi
         exact ⟨x, (sat i x).mpr (Or.inl ⟨h, hx⟩)⟩
-      · obtain ⟨x, _, hx⟩ := hf.2.2 i hi
+      · obtain_dep ⟨x, _, hx⟩ := hf.2.2 i hi
         exact ⟨x, (sat i x).mpr (Or.inr ⟨h, hx⟩)⟩)
     (fun i _ x y hx hy => by
       rcases (sat i x).mp hx with ⟨hi, hx⟩ | ⟨hi, hx⟩ <;>
@@ -91,16 +91,16 @@ theorem sall_exists_l (hZF : M.Models ZF) {ω F n r b : M.Domain} (hω : M.IsOme
       exact eq ▸ ht
     · exact fun ht => ht f hf (fun _ _ _ _ => Iff.rfl)
   · intro a ha ih s hs
-    obtain ⟨m, G, k, hm, hk, old⟩ := (sat a).mp ih
-    obtain ⟨l, H, t, build, code⟩ := sfm_all_l I hZF hω hm ha hk
+    obtain_dep ⟨m, G, k, hm, hk, old⟩ := (sat a).mp ih
+    obtain_dep ⟨l, H, t, build, code⟩ := sfm_all_l I hZF hω hm ha hk
     have successor i : M.mem i s ↔ M.mem i a ∨ i = a := (hs i).trans
       (or_congr Iff.rfl ⟨hZF.1.eq_of_same_members i a, fun eq => eq ▸ fun _ => Iff.rfl⟩)
     refine (sat s).mpr ⟨l, H, t, build.program, build.root, fun X R E f hE hf => ?_⟩
     rw [code X R E f hE hf]
     constructor
     · intro ht g hg tail
-      obtain ⟨x, hx, hax⟩ := ((hE g).mp hg).2.2 a ha
-      obtain ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ha hx
+      obtain_dep ⟨x, hx, hax⟩ := ((hE g).mp hg).2.2 a ha
+      obtain_dep ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ha hx
       apply (old X R E u hE ((hE u).mpr huf)).mp (ht x u hx hu) g hg
       intro i hi hn y
       classical
@@ -128,11 +128,11 @@ theorem sfm_close_l (hZF : M.Models ZF) {ω F n r : M.Domain} (hω : M.IsOmega �
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : ∃ m G k, Sfm_d I ω m G ∧ M.mem k m ∧
       ∀ X R E f, M.IsFunctionSpace I E ω X → M.mem f E →
         (Ssat_d I X R E G m k f ↔ ∀ g, M.mem g E → Ssat_d I X R E F n r g) := by
-  obtain ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
-  obtain ⟨m, G, k, hm, hk, code⟩ := sall_exists_l I hZF hω hF hr hb
-  refine ⟨m, G, k, hm, hk, fun X R E f hE hf => (code X R E f hE hf).trans ⟨?_, ?_⟩⟩
+  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
+  obtain_dep ⟨m, G, k, hm, hk, code⟩ := sall_exists_l I hZF hω hF hr hb
+  refine_pack ⟨m, G, k, hm, hk, fun X R E f hE hf => (code X R E f hE hf).trans ⟨?_, ?_⟩⟩
   · intro ht g hg
-    obtain ⟨h, hh, agree, tail⟩ := senv_patch_l I hZF ((hE f).mp hf) ((hE g).mp hg) (hω.transitive (ZF.modelsKP hZF) b hb)
+    obtain_dep ⟨h, hh, agree, tail⟩ := senv_patch_l I hZF ((hE f).mp hf) ((hE g).mp hg) (hω.transitive (ZF.modelsKP hZF) b hb)
     exact (ssat_agree_l I hZF hF bound hE hr hg ((hE h).mpr hh) agree).mpr (ht h ((hE h).mpr hh) tail)
   · exact fun ht g hg _ => ht g hg
 
@@ -140,10 +140,10 @@ theorem Smap_d.valid_l (hZF : M.Models ZF) {ω c d X R Y S j F n r E K : M.Domai
     (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j) (hc : Smdl_d I c X R) (hd : Smdl_d I d Y S)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hE : M.IsFunctionSpace I E ω X) (hK : M.IsFunctionSpace I K ω Y) :
     (∀ f, M.mem f E → Ssat_d I X R E F n r f) ↔ ∀ g, M.mem g K → Ssat_d I Y S K F n r g := by
-  obtain ⟨x, hx⟩ := hc.2.1
-  obtain ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF I (source := ω) hx
-  obtain ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF h.1.1 hf
-  obtain ⟨m, G, k, hm, hk, code⟩ := sfm_close_l I hZF hω hF hr
+  obtain_dep ⟨x, hx⟩ := hc.2.1
+  obtain_dep ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF I (source := ω) hx
+  obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF h.1.1 hf
+  obtain_dep ⟨m, G, k, hm, hk, code⟩ := sfm_close_l I hZF hω hF hr
   exact (code X R E f hE ((hE f).mpr hf)).symm.trans
     ((h.ssat_l I hZF.1 hc hd hm hk hE hK ((hE f).mpr hf) ((hK g).mpr hg) hfg).trans
       (code Y S K g hK ((hK g).mpr hg)))
@@ -151,11 +151,11 @@ theorem Smap_d.valid_l (hZF : M.Models ZF) {ω c d X R Y S j F n r E K : M.Domai
 theorem Smap_d.models_forward_l (hZF : M.Models ZF) {ω c d X R Y S j T}
     (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j) (hc : Smdl_d I c X R) (hd : Smdl_d I d Y S)
     (ht : Smodels_d I ω c T) : Smodels_d I ω d T := by
-  obtain ⟨X', R', E, A, hc', hE, hA, sub, truth⟩ := ht
+  obtain_dep ⟨X', R', E, A, hc', hE, hA, sub, truth⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hc hc'
-  obtain ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
-  refine ⟨Y, S, K, A, hd, hK, hA, sub, fun a ha g hg => ?_⟩
-  obtain ⟨n, F, r, code⟩ := (hA a).mp (sub a ha)
+  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  refine_pack ⟨Y, S, K, A, hd, hK, hA, sub, fun a ha g hg => ?_⟩
+  obtain_dep ⟨n, F, r, code⟩ := (hA a).mp (sub a ha)
   apply (satisfies_decode_l I hZF.1 hd code hK).mpr
   exact (h.valid_l I hZF hω hc hd code.2.1 code.2.2 hE hK).mp
     (fun f hf => (satisfies_decode_l I hZF.1 hc' code hE).mp (truth a ha f hf)) g hg

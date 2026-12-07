@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原上层目标到末模型的实际常值图及全部序数节点共用同一末商。 -/
 structure Nm_tail_frame_d (ω κ ℓ U c Y L B p F V g W R A d J : M.Domain) : Prop where
@@ -36,93 +36,93 @@ theorem nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i : M.Domain}
       Rd_entry_d κ D i ∧ Rd_entry_d U u i ∧ Nm_normal_step_d Z ω Y S Y' e k D u a ∧
       ∀ x y b b', Rd_entry_d x b h → Rd_entry_d y b' h' → (Rd_entry_d x y k ↔ Rd_entry_d b b' F) := by
   let kp := ZF.modelsKP Z
-  obtain ⟨L,B,p,F,V,g,W,R,o,n,j,Aₛ,frame,elem,fa,iter,inc,_,empty,_,ho,hn,ij,atom,range,zero⟩ := chart
+  obtain_dep ⟨L,B,p,F,V,g,W,R,o,n,j,Aₛ,frame,elem,fa,iter,inc,_,empty,_,ho,hn,ij,atom,range,zero⟩ := chart
   have ⟨S₀,G,A₀,Q,E₀,E,q,C,T,f,g₀,space,funs,terms,edge,diag,eqv,quot,tw,bf,_,_,sys,_,limit,mem,order,row,move,cone,_⟩ := frame
-  obtain ⟨m,ms⟩ := KP.exists_successor kp n
-  obtain ⟨v,hv,nv⟩ := lim.2.2 n hn
+  obtain_dep ⟨m,ms⟩ := KP.exists_successor kp n
+  obtain_dep ⟨v,hv,nv⟩ := lim.2.2 n hn
   have hm : M.mem m ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem hn) ms) lim.1
     (fun x hx => ((ms x).mp hx).elim (fun h => (lim.1.mem hv).transitive n nv x h)
       (fun e => (Z.1.eq_of_same_members x n e).symm ▸ nv)) hv
   have tags a (ha : M.mem a ℓ) : ∃ d A R, Di_stage_d I B p V a d A R := by
-    obtain ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
-    obtain ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))
-    obtain ⟨b,ba,_⟩ := (row a x).mpr ⟨ha,t,ht,tx⟩
+    obtain_dep ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
+    obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))
+    obtain_dep ⟨b,ba,_⟩ := (row a x).mpr ⟨ha,t,ht,tx⟩
     exact di_stage_exists_l Z sys ba
-  obtain ⟨d₀,A,R₀,s₀⟩ := tags n hn
-  obtain ⟨d₁,A',R₁,s₁⟩ := tags m hm
-  obtain ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
+  obtain_dep ⟨d₀,A,R₀,s₀⟩ := tags n hn
+  obtain_dep ⟨d₁,A',R₁,s₁⟩ := tags m hm
+  obtain_dep ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
     iter n m d₀ A R₀ d₁ A' R₁ ms s₀ s₁
   have tailIn : ∃ x, M.mem x W := by
-    obtain ⟨x,hx⟩ := s₀.1.2.1
+    obtain_dep ⟨x,hx⟩ := s₀.1.2.1
     exact (limit.projection.2.1 x ((s₀.2.1 x).mp hx).1).imp fun _ h => h.1
-  obtain ⟨dW,cW⟩ := (I).total W R
+  obtain_dep ⟨dW,cW⟩ := (I).total W R
   have mW : Smem_d I dW W R := ⟨⟨cW,tailIn,limit.graph,limit.bounded⟩,mem⟩
-  obtain ⟨l,el,ls⟩ := di_elementary_limit_l Z hw sys limit elem s₀ mW.1
-  obtain ⟨b,bb,eb,comm⟩ := nm_stage_iso_l Z hw sys limit s₀ mx.1 ij
+  obtain_dep ⟨l,el,ls⟩ := di_elementary_limit_l Z hw sys limit elem s₀ mW.1
+  obtain_dep ⟨b,bb,eb,comm⟩ := nm_stage_iso_l Z hw sys limit s₀ mx.1 ij
     (fun x y v w xv yw => ((mx.2 x y).trans
       ((and_iff_right (ij.1.input_mem_of_pairMember xv)).trans
         (and_iff_right (ij.1.input_mem_of_pairMember yw)))).trans
       ((atom x y v w xv yw).trans ((mem v w).trans
         ((and_iff_right (ij.1.output_mem_of_pairMember xv)).trans
           (and_iff_right (ij.1.output_mem_of_pairMember yw)))).symm)) range
-  obtain ⟨b₂,eb₂,bs⟩ := smap_comp_l I Z eb el
+  obtain_dep ⟨b₂,eb₂,bs⟩ := smap_comp_l I Z eb el
   have eq₀ : b₂ = j := (fn0_of_function_l kp eb₂.1.1).ext_l Z.1 (fn0_of_function_l kp ij.1)
     (fun x hx => by
-      obtain ⟨v,_,xv⟩ := eb₂.1.1.2.2 x hx
-      obtain ⟨_,z,xz,zv⟩ := (bs x v).mp xv
+      obtain_dep ⟨v,_,xv⟩ := eb₂.1.1.2.2 x hx
+      obtain_dep ⟨_,z,xz,zv⟩ := (bs x v).mp xv
       exact ⟨v,xv,comm x z v xz ((ls z v).mp zv).2⟩)
   subst b₂
-  obtain ⟨h₂,eh₂,hs⟩ := smap_comp_l I Z eh el
+  obtain_dep ⟨h₂,eh₂,hs⟩ := smap_comp_l I Z eh el
   have hRange v : (∃ x, Rd_entry_d x v h₂) ↔ ∃ z, Rd_entry_d z n p ∧ Rd_entry_d z v g := by
     constructor
     · rintro ⟨x,xv⟩
-      obtain ⟨_,b,xb,bv⟩ := (hs x v).mp xv
+      obtain_dep ⟨_,b,xb,bv⟩ := (hs x v).mp xv
       exact ⟨b,((s₀.2.1 b).mp (eh.1.1.output_mem_of_pairMember xb)).2,((ls b v).mp bv).2⟩
     · rintro ⟨b,bn,bv⟩
       have bA := (s₀.2.1 b).mpr ⟨(sys.index.bound_l bn).1,bn⟩
-      obtain ⟨x,hx,xb⟩ := bh.2 b bA
+      obtain_dep ⟨x,hx,xb⟩ := bh.2 b bA
       exact ⟨x,(hs x v).mpr ⟨hx,b,xb,(ls b v).mpr ⟨bA,bv⟩⟩⟩
-  obtain ⟨H,rr⟩ := ZF.exists_range_of_setFunction Z I ij.1.1 ij.1.2.1
+  obtain_dep ⟨H,rr⟩ := ZF.exists_range_of_setFunction Z I ij.1.1 ij.1.2.1
   have ⟨eY,ehj⟩ := nm_range_return_unique_l Z hw mx m₀ mW ty t₀ eb₂ eh₂ rr
     (fun x => (rr x).trans ((range x).trans (hRange x).symm))
   subst Y₀ h₂
-  obtain ⟨ec,es⟩ := smem_unique_l I Z.1 m₀ mx
+  obtain_dep ⟨ec,es⟩ := smem_unique_l I Z.1 m₀ mx
   subst d' S'
-  obtain ⟨P,ep,ps⟩ := smap_comp_l I Z first eb₂
-  obtain ⟨P',ep',ps'⟩ := smap_comp_l I Z ej eb₂
+  obtain_dep ⟨P,ep,ps⟩ := smap_comp_l I Z first eb₂
+  obtain_dep ⟨P',ep',ps'⟩ := smap_comp_l I Z ej eb₂
   have same v : (∃ x, Rd_entry_d x v P) ↔ ∃ x, Rd_entry_d x v P' := by
     have p₀ : (∃ x, Rd_entry_d x v P) ↔ ∃ x y, Rd_entry_d x y i ∧ Rd_entry_d y v j :=
       exists_congr fun x => (ps x v).trans ⟨And.right,fun h => ⟨first.1.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
     have p₁ : (∃ x, Rd_entry_d x v P') ↔ ∃ x y b, Rd_entry_d x y J ∧ Rd_entry_d y b h ∧ Rd_entry_d b v g := by
       constructor
       · rintro ⟨x,xv⟩
-        obtain ⟨_,y,xy,yv⟩ := (ps' x v).mp xv
-        obtain ⟨_,b,yb,bv⟩ := (hs y v).mp yv
-        exact ⟨x,y,b,xy,yb,((ls b v).mp bv).2⟩
+        obtain_dep ⟨_,y,xy,yv⟩ := (ps' x v).mp xv
+        obtain_dep ⟨_,b,yb,bv⟩ := (hs y v).mp yv
+        exact_pack ⟨x,y,b,xy,yb,((ls b v).mp bv).2⟩
       · rintro ⟨x,y,b,xy,yb,bv⟩
         have bA := eh.1.1.output_mem_of_pairMember yb
         exact ⟨x,(ps' x v).mpr ⟨ej.1.1.input_mem_of_pairMember xy,y,xy,
           (hs y v).mpr ⟨eh.1.1.input_mem_of_pairMember yb,b,yb,(ls b v).mpr ⟨bA,bv⟩⟩⟩⟩
     exact p₀.trans ((zero v).trans ((root o v ho empty).symm.trans p₁.symm))
-  obtain ⟨Q,qr⟩ := ZF.exists_range_of_setFunction Z I ep.1.1.1 ep.1.1.2.1
+  obtain_dep ⟨Q,qr⟩ := ZF.exists_range_of_setFunction Z I ep.1.1.1 ep.1.1.2.1
   have eP := (nm_range_return_unique_l Z hw src src mW tx tx ep ep' qr
     (fun x => (qr x).trans (same x))).2
   have eJ : J = i := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
     (fun x hx => by
-      obtain ⟨y,hy,xy⟩ := ej.1.1.2.2 x hx
-      obtain ⟨z,_,yz⟩ := ij.1.2.2 y hy
+      obtain_dep ⟨y,hy,xy⟩ := ej.1.1.2.2 x hx
+      obtain_dep ⟨z,_,yz⟩ := ij.1.2.2 y hy
       have px := (ps' x z).mpr ⟨hx,y,xy,yz⟩
-      obtain ⟨_,w,xw,wz⟩ := (ps x z).mp (eP.symm ▸ px)
+      obtain_dep ⟨_,w,xw,wz⟩ := (ps x z).mp (eP.symm ▸ px)
       exact ⟨y,xy,ij.2 y w z yz wz ▸ xw⟩)
   subst J
   have rootRow z : (∃ x, Rd_entry_d x z P) ↔ ∃ a, Rd_entry_d a o p ∧ Rd_entry_d a z g :=
     (exists_congr fun x => (ps x z).trans ⟨And.right,fun h =>
       ⟨first.1.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩).trans (zero z)
-  exact ⟨L,B,p,F,V,g,W,R,Aₛ,dW,P,n,m,d₀,A,R₀,d₁,A',R₁,h,h',e,Y',T',k,D.val,u.val,a,
+  exact_pack ⟨L,B,p,F,V,g,W,R,Aₛ,dW,P,n,m,d₀,A,R₀,d₁,A',R₁,h,h',e,Y',T',k,D.val,u.val,a,
     ⟨frame,mW,elem,fa,iter,inc,ep,o,empty,ho,rootRow⟩,ms,hm,s₀,s₁,bh,bh',m',t',ek,kD,uU,normal,arr⟩
 
 /-- 原首步之后，下一张复制方块及其源侧良基正规超幂。 -/
-def Nm_tail_next_d (ω κ ℓ U d₀ Y c X R d Y₁ π k μ : M.Domain) : Prop :=
+noncomputable def Nm_tail_next_d (ω κ ℓ U d₀ Y c X R d Y₁ π k μ : M.Domain) : Prop :=
   ∃ L B p F V g W S Aₛ dW J n m c₀ A R₀ c₁ A' R₁ h h' e Y₂ T j a X₂ R₂ i π₂ G b q C Q s,
     Nm_tail_frame_d Z ω κ ℓ U d₀ Y L B p F V g W S Aₛ dW J ∧ M.SuccessorOf m n ∧ M.mem m ℓ ∧
     Di_stage_d I B p V n c₀ A R₀ ∧ Di_stage_d I B p V m c₁ A' R₁ ∧
@@ -146,16 +146,16 @@ theorem nm_tail_next_l {ω κ ℓ U Y d₀ R₀ c X R d Y₁ S π j k μ k₁ μ
     (th : Sc_theory_d I ω X R) (cl : Sc_collection_d I ω X R)
     (chart : Nm_tail_chart_d Z ω κ ℓ U d₀ Y Y₁ j) :
     Nm_tail_next_d Z ω κ ℓ U d₀ Y c X R d Y₁ π k μ := by
-  obtain ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,D,u,a,frame,
+  obtain_dep ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,D,u,a,frame,
     succ,hm,s₀,s₁,bh,bh',m₂,t₂,ej₂,kD,uU,normal,arr⟩ :=
     nm_first_next_l Z hw lim xκ src₀ t₀ dst ty first chart
   have ek := first.1.1.1.2 κ D k₁ kD κk
   have eu := first.1.1.1.2 U u μ₁ uU Uu
   subst D u
   have ord := first.ordinal_l Z hw t₀ ty src₀ dst κk oκ
-  obtain ⟨b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read,_⟩ :=
+  obtain_dep ⟨b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read,_⟩ :=
     nm_tail_copy_l Z hw tx ty t₂ src dst m₂ ret ej₂ kk uu ord th cl normal
-  exact ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,
+  exact_pack ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,
     frame,succ,hm,s₀,s₁,bh,bh',arr,m₂,t₂,ej₂,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

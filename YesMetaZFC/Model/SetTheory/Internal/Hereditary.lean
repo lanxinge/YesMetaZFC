@@ -19,7 +19,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 variable {c X R : M.Domain} (hM : Smdl_d I c X R)
   (hR : ∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-local notation "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
+local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR
 
 theorem smem_member_l (a b : (L).Domain) : (L).mem a b ↔ M.mem a.val b.val :=
@@ -78,7 +78,7 @@ theorem ssk_mem_decode_l (hE : Extensional M) {ω X u a i s x c R} (h : Smem_d I
   · exact fun hx => ⟨c, R, h, hx⟩
 
 /-- 参数依次为内部 ω、载体、基点、公式码、变量号和有限赋值图。 -/
-def ssk_mem_s (𝒞 : OrderedPairConvention) : UnarySchema 6 := {
+noncomputable def ssk_mem_s (𝒞 : OrderedPairConvention) : UnarySchema 6 := {
   code := closedₛ ssk_mem_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 end YesMetaZFC.SetTheory.Internal
@@ -109,7 +109,7 @@ theorem smem_formula_l {c X R : M.Domain} (h : Smem_d I c X R)
 theorem smem_delta_image_l {c X R : M.Domain} (hm : Smem_d I c X R) (hX : M.TransitiveSet X)
     {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l Subtype.val ρ) φ := by
-  obtain ⟨x, hx⟩ := hm.1.2.1
+  obtain_dep ⟨x, hx⟩ := hm.1.2.1
   let ne : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   exact (smem_formula_l I hm ne φ ⟨ρ.bound, ρ.free⟩).symm.trans (rt_model_delta_l hX ne hd _)
 

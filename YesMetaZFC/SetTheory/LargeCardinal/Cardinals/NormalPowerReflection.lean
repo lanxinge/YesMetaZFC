@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 有限幂的组成赋值通过到整个阶段的初等图读取。 -/
 theorem nm_power_formula_l (hZFC : M.Models ZFC)
@@ -19,14 +19,14 @@ theorem nm_power_formula_l (hZFC : M.Models ZFC)
     Formula.satisfies η φ ↔ ∃ A, M.mem A W ∧ ∀ t, M.mem t A →
       ∃ ζ : Env (smdl_structure_l I (R := R) source.2.1) n,
         (∀ i, Rd_entry_d t (ζ.bound i).val (f i)) ∧ Formula.satisfies ζ φ := by
-  obtain ⟨b,read⟩ := Classical.axiomOfChoice maps
-  obtain ⟨a,ha⟩ := old.code.2.1
+  obtain_dep ⟨b,read⟩ := Classical.axiomOfChoice maps
+  obtain_dep ⟨a,ha⟩ := old.code.2.1
   let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) n :=
     ⟨fun i => ⟨b i,old.map.projection.output_mem_of_pairMember (read i).1⟩,fun _ => ⟨a,ha⟩⟩
   exact (smap_source_l I Z hw old.code dst target φ closed ρ η (fun i => (read i).2)).symm.trans
     (rp_full_source_l hZFC hw ultra source old functions φ closed f ρ (fun i => (read i).1))
 
-private def nm_measure_atom_m {n : Nat} (b : Bool) (U f g : Term n) : Formula 1 n :=
+private noncomputable def nm_measure_atom_m {n : Nat} (b : Bool) (U f g : Term n) : Formula 1 n :=
   .existsMem U (.forallMem .newest (.existsE (.existsE (.conj
     (rd_entry0_m (.bound 2) (.bound 1) f.weaken.weaken.weaken.weaken)
     (.conj (rd_entry0_m (.bound 2) .newest g.weaken.weaken.weaken.weaken)
@@ -58,14 +58,14 @@ private theorem nm_measure_atom_read_l {X c R : M.Domain} (b : Bool) (tx : M.Tra
   refine read.trans ⟨?_,?_⟩
   · rintro ⟨A,hA,read⟩
     refine ⟨A.val,hA,fun a ha => ?_⟩
-    obtain ⟨x,y,ax,ay,xy⟩ := read ⟨a,tx A.val A.property a ha⟩ ha
-    refine ⟨x.val,x.property,y.val,y.property,ax,ay,?_⟩
+    obtain_dep ⟨x,y,ax,ay,xy⟩ := read ⟨a,tx A.val A.property a ha⟩ ha
+    refine_pack ⟨x.val,x.property,y.val,y.property,ax,ay,?_⟩
     cases b
     · exact (mx.2 x.val y.val).mpr ⟨x.property,y.property,xy⟩
     · exact xy
   · rintro ⟨A,hA,read⟩
     refine ⟨⟨A,tx (ρ.bound 2).val (ρ.bound 2).property A hA⟩,hA,fun a ha => ?_⟩
-    obtain ⟨x,hx,y,hy,ax,ay,xy⟩ := read a.val ha
+    obtain_dep ⟨x,hx,y,hy,ax,ay,xy⟩ := read a.val ha
     refine ⟨⟨x,hx⟩,⟨y,hy⟩,ax,ay,?_⟩
     cases b
     · exact ((mx.2 x y).mp xy).2.2
@@ -124,10 +124,10 @@ theorem nm_curry_reflect_l (hZFC : M.Models ZFC) (b : Bool)
     have su : Rd_entry_d s (ζ.bound 2).val u := values 2
     have eq := (fn0_function_l kp (old.map.functions u (old.map.projection.input_mem_of_pairMember up))).1.2
       s (ζ.bound 2).val U su (const s (ultra.1.1 Q hQ s hs))
-    exact ⟨_,ff.output_mem_of_pairMember sh,_,fg.output_mem_of_pairMember sk,sh,sk,
+    exact_pack ⟨_,ff.output_mem_of_pairMember sh,_,fg.output_mem_of_pairMember sk,sh,sk,
       eq ▸ (nm_measure_atom_read_l Z b tx src ζ).mp read⟩
 
-private def nm_domain_m : Formula 1 2 := .conj (Formula.isFunction kpair_convention_l .newest)
+private noncomputable def nm_domain_m : Formula 1 2 := .conj (Formula.isFunction kpair_convention_l .newest)
   (Formula.isDomain kpair_convention_l (.bound 1) .newest)
 
 private theorem nm_domain_read_l {X c R : M.Domain} (tx : M.TransitiveSet X) (mx : Smem_d I c X R)
@@ -143,7 +143,7 @@ private theorem nm_domain_read_l {X c R : M.Domain} (tx : M.TransitiveSet X) (mx
   refine atom.trans ⟨fun ⟨h,d⟩ => fn0_of_function_l kp ⟨h,d,?_⟩,
     fun s => ⟨(fn0_function_l kp s).1,(fn0_function_l kp s).2.1⟩⟩
   intro a ha
-  obtain ⟨b,ab⟩ := (d a).mp ha
+  obtain_dep ⟨b,ab⟩ := (d a).mp ha
   exact ⟨b,(rd_entry_transitive_l tx (ρ.bound 0).property ab).2,ab⟩
 
 /-- 在实际旧商里，定义域恰为常值临界点的像，当且仅当代表在旧测度
@@ -203,10 +203,10 @@ theorem nm_power_subset_l (hZFC : M.Models ZFC)
       fun _ => ⟨κ₁,target.1.1.output_mem_of_pairMember uj⟩⟩
   have sat : Formula.satisfies η φ := (smem_delta_image_l I dst ty delta η).mpr
     ((Formula.satisfies_subset_iff ..).mpr sub)
-  obtain ⟨H,hH,read⟩ := (nm_power_formula_l Z hZFC hw ultra src.1 dst.1 functions old target φ closed
+  obtain_dep ⟨H,hH,read⟩ := (nm_power_formula_l Z hZFC hw ultra src.1 dst.1 functions old target φ closed
     (Fin.cases f (fun _ => u)) η (Fin.cases ⟨B,fp,fj⟩ (fun _ => ⟨A,up,uj⟩))).mp sat
   refine ⟨H,hH,fun s hs => ?_⟩
-  obtain ⟨ζ,rows,truth⟩ := read s hs
+  obtain_dep ⟨ζ,rows,truth⟩ := read s hs
   have b : Rd_entry_d s (ζ.bound 1).val u := rows 1
   have eq := (fn0_function_l kp (old.map.functions u (old.map.projection.input_mem_of_pairMember up))).1.2
     s (ζ.bound 1).val κ b (const s (ultra.1.1 H hH s hs))
@@ -244,9 +244,9 @@ theorem nm_power_constant_l (hZFC : M.Models ZFC)
     ((smem_delta_image_l I dst ty delta η).trans (rs_const_sat_l Z.1 ..))
   apply transfer.mp
   apply (rp_full_source_l hZFC hw ultra src.1 old functions φ closed row ρ reps).mpr
-  obtain ⟨W,hW,values⟩ := holds
+  obtain_dep ⟨W,hW,values⟩ := holds
   refine ⟨W,hW,fun s hs => ?_⟩
-  obtain ⟨x,h,sx,sh,c⟩ := values s hs
+  obtain_dep ⟨x,h,sx,sh,c⟩ := values s hs
   have xX := (old.map.functions f (old.map.projection.input_mem_of_pairMember fp) |>.bound_l sx).2
   have hX := (old.map.functions g (old.map.projection.input_mem_of_pairMember gp) |>.bound_l sh).2
   let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
@@ -282,7 +282,7 @@ theorem nm_power_eval_l (hZFC : M.Models ZFC)
   apply read.mp
   apply (rp_full_source_l hZFC hw ultra src.1 model functions φ closed row ρ (Fin.cases hp (Fin.cases gp (fun _ => fp)))).mpr
   refine ⟨D,ultra.1.2.1,fun s hs => ?_⟩
-  obtain ⟨u,v,w,su,sv,sw,ev⟩ := point s hs
+  obtain_dep ⟨u,v,w,su,sv,sw,ev⟩ := point s hs
   have mem {i t e} (ie : Rd_entry_d i e p) (st : Rd_entry_d s t i) : M.mem t X :=
     ((model.map.functions i (model.map.projection.input_mem_of_pairMember ie)).bound_l st).2
   let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
@@ -304,11 +304,11 @@ theorem nm_curry_represent_l (hZFC : M.Models ZFC)
     ∃ f g B, Fn0_d E X f ∧ M.IsSetFunctionFromTo I g D H ∧ Rd_entry_d g B p ∧ Rd_entry_d B F₁ j ∧
       ∀ s h, Rd_entry_d s h g ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s h := by
   let kp := ZF.modelsKP Z
-  obtain ⟨B,hB,BF⟩ := bij.2 F₁ FY
-  obtain ⟨q,qp⟩ := (old.map.range B).mp hB
-  obtain ⟨W,hW,good⟩ := (nm_power_domain_l Z hZFC hw ultra tx src ty dst functions old collapse κX const up qp uj BF).mp hf
+  obtain_dep ⟨B,hB,BF⟩ := bij.2 F₁ FY
+  obtain_dep ⟨q,qp⟩ := (old.map.range B).mp hB
+  obtain_dep ⟨W,hW,good⟩ := (nm_power_domain_l Z hZFC hw ultra tx src ty dst functions old collapse κX const up qp uj BF).mp hf
   have fq := fn0_function_l kp (old.map.functions q (old.map.projection.input_mem_of_pairMember qp))
-  obtain ⟨b,hb,_⟩ := ZF.exists_constantFunction Z I (source := κ) κX
+  obtain_dep ⟨b,hb,_⟩ := ZF.exists_constantFunction Z I (source := κ) κX
   have bH := (hs b).mpr hb
   let ρ : Env M 3 := ⟨fun i => [b,H,q].get i,fun _ => b⟩
   let ψ : Formula 1 5 := .disj (.conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))
@@ -320,7 +320,7 @@ theorem nm_curry_represent_l (hZFC : M.Models ZFC)
     simp only [φ,ψ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq Z.1,Formula.satisfies_neg_iff,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain ⟨g,fg,table⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := H) (by
+  obtain_dep ⟨g,fg,table⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := H) (by
     intro s _
     classical
     by_cases h : ∃ v, M.mem v H ∧ Rd_entry_d s v q
@@ -335,12 +335,12 @@ theorem nm_curry_represent_l (hZFC : M.Models ZFC)
     intro s h _ a
     exact ((read s h).mp a).elim And.left (fun h => h.1.symm ▸ bH))
   have gG := (functions g).mpr (fg.mono_target_l I owned)
-  obtain ⟨B',_,gB⟩ := old.map.projection.2.2 g gG
+  obtain_dep ⟨B',_,gB⟩ := old.map.projection.2.2 g gG
   have same : B' = B := (rp_kernel_l I Z.1 ultra.1.base_l old.map gB qp).mpr ⟨W,hW,fun s sh => by
-    obtain ⟨h,qh,fh⟩ := good s sh
+    obtain_dep ⟨h,qh,fh⟩ := good s sh
     have hH := (hs h).mpr (fn0_function_l kp fh)
     exact ⟨h,owned h hH,(table s h).mpr ⟨ultra.1.1 W hW s sh,(read s h).mpr (Or.inl ⟨hH,qh⟩)⟩,qh⟩⟩
-  obtain ⟨f,ff,split⟩ := nm_uncurry_l Z hn hm hd he fg hs
-  exact ⟨f,g,B,ff,fg,same ▸ gB,BF,split⟩
+  obtain_dep ⟨f,ff,split⟩ := nm_uncurry_l Z hn hm hd he fg hs
+  exact_pack ⟨f,g,B,ff,fg,same ▸ gB,BF,split⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

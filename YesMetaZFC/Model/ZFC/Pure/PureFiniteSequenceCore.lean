@@ -17,7 +17,7 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev add (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :=
   (E hℳ).function .naturalAddition (.cons left (.cons right .nil))
 
-def Finite (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) : Prop :=
+noncomputable def Finite (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) : Prop :=
   PureKuratowski.IsFunction ℳ function ∧ membership ℳ (domain hℳ function) (omega hℳ)
 
 theorem finite_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext Nonlogical.BasicSetTheory.signature}

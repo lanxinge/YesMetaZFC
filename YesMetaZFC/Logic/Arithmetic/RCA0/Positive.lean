@@ -8,8 +8,8 @@ import YesMetaZFC.Logic.Arithmetic.RCA0.Axioms
 namespace YesMetaZFC.Logic.Arithmetic.RCA0
 open FirstOrder
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
-local notation "N" => Z2.sort_m.num
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Z2.sort_m.num
 variable {Γ Δ A B : SortContext τ}
 
 private theorem le_binder_m (s t : Term τ Γ Δ N) : Z2.le_m s t =

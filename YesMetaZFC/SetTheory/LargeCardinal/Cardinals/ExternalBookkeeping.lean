@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.NatPairing
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 外部代码的相容 bookkeeping
 
@@ -48,7 +49,7 @@ noncomputable def Bk_countable.subtype {D : Type u} (count : Bk_countable D)
   simp only [dite_eq_left c.2]
 
 /-! 显式可数空间对有限乘积封闭；代码元组因此不需要额外的外部选择。 -/
-def Bk_countable.prod {A : Type u} {B : Type v}
+noncomputable def Bk_countable.prod {A : Type u} {B : Type v}
     (left : Bk_countable A) (right : Bk_countable B) : Bk_countable (A × B) where
   enum n := (left.enum
       (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l n).1,
@@ -59,21 +60,22 @@ def Bk_countable.prod {A : Type u} {B : Type v}
     simp only [YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.unpair_pair_l,
       left.pick_spec, right.pick_spec]
 
-def Bk_countable.nat : Bk_countable Nat where
+noncomputable def Bk_countable.nat : Bk_countable Nat where
   enum n := n
   pick n := n
   pick_spec _ := rfl
 
 /-! owner 代码的标准形状：阶段码、阶段行码和模型内部自然数坐标。 -/
-abbrev Bk_owner_code (D : Type u) := (D × D) × D
+noncomputable abbrev Bk_owner_code (D : Type u) := (D × D) × D
 
-def Bk_countable.owner_code_l {D : Type u} (count : Bk_countable D) :
+noncomputable def Bk_countable.owner_code_l {D : Type u} (count : Bk_countable D) :
     Bk_countable (Bk_owner_code D) :=
   Bk_countable.prod (Bk_countable.prod count count) count
 
 /-! `Bk_cover` 把 bookkeeping 与实际目标的凝聚图分开。`owner` 只要求目标值
 先在某一阶段代码中出现；`embed_coherent` 再把阶段间运输识别成同一目标值。
 -/
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Bk_cover (C : Type u) (S : Nat → Type v) (Y : Type w) where
   system : Bk_system C S
   embed : ∀ n, S n → Y
@@ -82,7 +84,7 @@ structure Bk_cover (C : Type u) (S : Nat → Type v) (Y : Type w) where
   owner : ∀ y : Y, ∃ m c, embed m (system.decode m c) = y
 
 /-- `slot` 给出每个代码的无限次未来出现；这是调度所需的最弱重复枚举接口。 -/
-def Bk_replete (enum : Nat → C) (slot : C → Nat → Nat) : Prop :=
+noncomputable def Bk_replete (enum : Nat → C) (slot : C → Nat → Nat) : Prop :=
   ∀ c k, k < slot c k ∧ enum (slot c k) = c
 
 theorem Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
@@ -120,7 +122,7 @@ theorem Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
         count.pick_spec]
 
 /-! 带 owner stage 下界的重复枚举。 -/
-def Bk_countable.tail_slot {C : Type u} (count : Bk_countable C)
+noncomputable def Bk_countable.tail_slot {C : Type u} (count : Bk_countable C)
     (stage : C → Nat) (c : C) (k : Nat) : Nat :=
   YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l (count.pick c)
     (max k (stage c) + 1)
@@ -192,7 +194,7 @@ theorem Bk_system.branch_schedule_l
       z n = sys.transport (Nat.le_of_lt h) (sys.decode m c) := by
   refine ⟨fun n => sys.decode n (enum n), ?_⟩
   intro b m c
-  obtain ⟨k, hmk, hbranch⟩ := hit b m c
+  obtain_dep ⟨k, hmk, hbranch⟩ := hit b m c
   let n := front c k
   have hcode : enum n = c := (replete c k).2
   have hcoh := sys.coherent (Nat.le_of_lt hmk) c
@@ -232,12 +234,12 @@ theorem Bk_cover.condensation_l
     ∃ z : ∀ n, S n, ∀ b y, ∃ n, branch b n ∧
       ∃ m c, cover.embed m (cover.system.decode m c) = y ∧
         cover.embed n (z n) = y := by
-  obtain ⟨z, hz⟩ := Bk_system.branch_schedule_l cover.system enum front replete branch hit
+  obtain_dep ⟨z, hz⟩ := Bk_system.branch_schedule_l cover.system enum front replete branch hit
   refine ⟨z, ?_⟩
   intro b y
-  obtain ⟨m, c, howner⟩ := cover.owner y
-  obtain ⟨n, hbranch, hmn, htransport⟩ := hz b m c
-  refine ⟨n, hbranch, m, c, howner, ?_⟩
+  obtain_dep ⟨m, c, howner⟩ := cover.owner y
+  obtain_dep ⟨n, hbranch, hmn, htransport⟩ := hz b m c
+  refine_pack ⟨n, hbranch, m, c, howner, ?_⟩
   rw [htransport]
   exact (cover.embed_coherent (Nat.le_of_lt hmn) c).trans howner
 
@@ -262,6 +264,7 @@ theorem Bk_cover.condensation_countable_l
 一个代码只需从自己的 owner 阶段开始有代表；更早阶段由 `default` 填充，
 不会把尚未出现的目标成员伪装成早期阶段的像。该结构正好允许实际迭代中
 先选 owner，再沿单调分支 transport 到任意晚阶段。 -/
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Bk_tail_system (C : Type u) (S : Nat → Type v) where
   stage : C → Nat
   decode : ∀ c, S (stage c)
@@ -271,6 +274,7 @@ structure Bk_tail_system (C : Type u) (S : Nat → Type v) where
     extend c n h = transport h (decode c)
   default : ∀ n, S n
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Bk_tail_cover (C : Type u) (S : Nat → Type v) (Y : Type w) where
   system : Bk_tail_system C S
   embed : ∀ n, S n → Y
@@ -296,7 +300,7 @@ theorem Bk_tail_system.schedule_l
     else sys.default n
   refine ⟨z, ?_⟩
   intro b c
-  obtain ⟨k, hmk, hbranch⟩ := hit b 0 c
+  obtain_dep ⟨k, hmk, hbranch⟩ := hit b 0 c
   let n := slot c k
   have hnstage := (replete c k).2.1
   have hcode := (replete c k).2.2
@@ -315,11 +319,11 @@ theorem Bk_tail_cover.condensation_l
     ∃ z : ∀ n, S n, ∀ b y, ∃ n, branch b n ∧ ∃ c,
       cover.embed n (z n) = y ∧
         cover.embed (cover.system.stage c) (cover.system.decode c) = y := by
-  obtain ⟨z, hz⟩ := cover.system.schedule_l enum slot replete branch hit
+  obtain_dep ⟨z, hz⟩ := cover.system.schedule_l enum slot replete branch hit
   refine ⟨z, ?_⟩
   intro b y
-  obtain ⟨c, howner⟩ := cover.owner y
-  obtain ⟨n, hbranch, henum, hstage, hextend⟩ := hz b c
+  obtain_dep ⟨c, howner⟩ := cover.owner y
+  obtain_dep ⟨n, hbranch, henum, hstage, hextend⟩ := hz b c
   refine ⟨n, hbranch, c, ?_, howner⟩
   calc
     cover.embed n (z n) = cover.embed n (cover.system.extend (enum n) n hstage) := by rw [hextend]

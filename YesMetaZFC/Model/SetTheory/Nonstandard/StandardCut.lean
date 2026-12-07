@@ -8,9 +8,9 @@ namespace YesMetaZFC.SetTheory.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Std_d (x : M.Domain) : Prop := ∃ k, Num_d k x
+noncomputable def Std_d (x : M.Domain) : Prop := ∃ k, Num_d k x
 
-def Omega_std_d (ω : M.Domain) : Prop := ∀ x, M.mem x ω → Std_d x
+noncomputable def Omega_std_d (ω : M.Domain) : Prop := ∀ x, M.mem x ω → Std_d x
 
 /-- ω 的成员都是空集或另一个内部自然数的后继。 -/
 theorem omega_cases_l (K : M.Models KP) {ω x : M.Domain} (hw : M.IsOmega ω)
@@ -55,11 +55,11 @@ theorem std_overspill_l (hE : Extensional M) {ω s : M.Domain} (hw : M.IsOmega �
   have std (x : M.Domain) (hx : M.mem x s) : Std_d x :=
     Classical.byContradiction (fun hs => n ⟨x, hx, hs⟩)
   have ind : M.IsInductive s := by
-    obtain ⟨z, hz, _⟩ := hw.1.1
+    obtain_dep ⟨z, hz, _⟩ := hw.1.1
     refine ⟨⟨z, hz, h z ⟨0, hz⟩⟩, ?_⟩
     intro x hx
     obtain ⟨k, hk⟩ := std x hx
-    obtain ⟨y, hy, _⟩ := hw.1.2 x (num_mem_l hE hw hk)
+    obtain_dep ⟨y, hy, _⟩ := hw.1.2 x (num_mem_l hE hw hk)
     exact ⟨y, hy, h y ⟨k + 1, x, hk, hy⟩⟩
   exact hn (fun x hx => std x (hw.2 s ind x hx))
 
@@ -68,7 +68,7 @@ theorem num_acc_l {k : Nat} {x : M.Domain} (h : Num_d k x) : Acc M.mem x := by
   induction k generalizing x with
   | zero => exact .intro x (fun y hy => (h y hy).elim)
   | succ k ih =>
-    obtain ⟨a, ha, hs⟩ := h
+    obtain_dep ⟨a, ha, hs⟩ := h
     have ac := ih ha
     refine .intro x (fun y hy => ?_)
     rcases (hs y).mp hy with hy | e

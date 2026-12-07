@@ -17,7 +17,7 @@ theorem reg_surj_ccc_l (hZF : M.Models ZF) {ω P R z Q S w F}
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
   have hφ q p : φ.denote ρ q p ↔ Entry_d M p q F := readₛ entry_sat_l M hZF.1 _ _ _ _
-  obtain ⟨K, hK, hk⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := P)
+  obtain_dep ⟨K, hK, hk⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := P)
     (fun q hq => by
       obtain ⟨p, hp⟩ := hs q (ha.1 q hq).1 (ha.1 q hq).2
       exact ⟨p, (hφ q p).mpr hp⟩)
@@ -27,7 +27,7 @@ theorem reg_surj_ccc_l (hZF : M.Models ZF) {ω P R z Q S w F}
   obtain ⟨D, hD⟩ := ZF.exists_range_of_setFunction hZF I hK.1 hK.2.1
   have hKD : M.IsSetInjectionFromTo I K A D := by
     refine ⟨⟨hK.1, hK.2.1, fun q hq => ?_⟩, fun q r p hq hr => h.functional p q r (edge hq) (edge hr)⟩
-    obtain ⟨p, _, hp⟩ := hK.2.2 q hq
+    obtain_dep ⟨p, _, hp⟩ := hK.2.2 q hq
     exact ⟨p, (hD p).mpr ⟨q, hp⟩, hp⟩
   have hd : Antichain_d M P R z D := by
     refine ⟨fun p hp => ?_, fun p r hp hr hpr => ?_⟩

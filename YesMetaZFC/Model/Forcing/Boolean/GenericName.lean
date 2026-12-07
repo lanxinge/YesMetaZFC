@@ -12,15 +12,15 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def gn_body_m : Formula 1 5 := gset_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+noncomputable def gn_body_m : Formula 1 5 := gset_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 theorem gn_body_closed_l : gn_body_m.FreeClosed := gset_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
 
-def Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B τ ∧
+noncomputable def Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B τ ∧
   ∃ A S v D, Check_d M b Q A ∧ Check_d M b T S ∧ Check_d M b w v ∧ Check_d M b 𝒟 D ∧
     Forces_d M B R z gn_body_m ⟨Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A)))),fun _ => τ⟩ p
 
-def gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
+noncomputable def gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
   force_at_m gn_body_m (Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A))))) B R z p
 
 @[simp] theorem gn_force_closed_l {n} (B R z p A S v D τ : Term n)
@@ -53,7 +53,7 @@ theorem Gn_d.value_l (h : Gn_d B R z b Q T w 𝒟 τ p) (power : M.IsPowerSetOf 
     (full : ∀ a y, (extension_l M hZF B R z G).mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a)) :
     Generic_d M Q T w (fun q => (extension_l M hZF B R z G).mem (j q) H) := by
-  obtain ⟨_,A,S,v,D,hA,hS,hv,hD,forced⟩ := h
+  obtain_dep ⟨_,A,S,v,D,hA,hS,hv,hD,forced⟩ := h
   let ρ : Env M 5 := ⟨Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A)))),fun _ => τ⟩
   let η : Env (extension_l M hZF B R z G) 5 :=
     ⟨Fin.cases H (Fin.cases (j 𝒟) (Fin.cases (j w) (Fin.cases (j T) (fun _ => j Q)))),fun _ => H⟩
@@ -76,10 +76,10 @@ theorem gn_of_value_l {G : M.Domain → Prop} (generic : Generic_d M B R z G) (h
     (bound : ∀ y, (extension_l M hZF B R z G).mem y H → (extension_l M hZF B R z G).mem y (j Q)) :
     ∃ p, G p ∧ Entry_d M p b R ∧ Gn_d B R z b Q T w 𝒟 τ p := by
   have hbB := (generic.proper b hb).1
-  obtain ⟨A,hA,_,_⟩ := zf_check_l M hZF hbB Q
-  obtain ⟨S,hS,_,_⟩ := zf_check_l M hZF hbB T
-  obtain ⟨v,hv,_,_⟩ := zf_check_l M hZF hbB w
-  obtain ⟨D,hD,_,_⟩ := zf_check_l M hZF hbB 𝒟
+  obtain_dep ⟨A,hA,_,_⟩ := zf_check_l M hZF hbB Q
+  obtain_dep ⟨S,hS,_,_⟩ := zf_check_l M hZF hbB T
+  obtain_dep ⟨v,hv,_,_⟩ := zf_check_l M hZF hbB w
+  obtain_dep ⟨D,hD,_,_⟩ := zf_check_l M hZF hbB 𝒟
   let ρ : Env M 5 := ⟨Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A)))),fun _ => τ⟩
   let η : Env (extension_l M hZF B R z G) 5 :=
     ⟨Fin.cases H (Fin.cases (j 𝒟) (Fin.cases (j w) (Fin.cases (j T) (fun _ => j Q)))),fun _ => H⟩
@@ -94,10 +94,10 @@ theorem gn_of_value_l {G : M.Domain → Prop} (generic : Generic_d M B R z G) (h
       (image_gset_l hZF (extension_ext_l O hZF generic) j inj full small (fun y =>
         ⟨fun hy => ((full Q y).mp (bound y hy)).elim fun q hq => ⟨q,hq.2.symm ▸ hy,hq.2⟩,
           fun ⟨q,hq,eq⟩ => eq ▸ hq⟩))
-  obtain ⟨q,hq,forced⟩ := (forcing_truth_l O hZF generic gn_body_m gn_body_closed_l ρ η values).mpr truth
-  obtain ⟨p,hp,pq,pb⟩ := generic.directed q b hq hb
+  obtain_dep ⟨q,hq,forced⟩ := (forcing_truth_l O hZF generic gn_body_m gn_body_closed_l ρ η values).mpr truth
+  obtain_dep ⟨p,hp,pq,pb⟩ := generic.directed q b hq hb
   have lower := (formula_eval_l O hZF generic gn_body_m gn_body_closed_l ρ η values).1.1
-  exact ⟨p,hp,pb,qval_name_l value,A,S,v,D,hA,hS,hv,hD,
+  exact_pack ⟨p,hp,pb,qval_name_l value,A,S,v,D,hA,hS,hv,hD,
     lower q p (generic.proper q hq).1 ⟨(generic.proper p hp).1,(generic.proper p hp).2,pq⟩ forced⟩
 
 end YesMetaZFC.Model.Forcing.Internal

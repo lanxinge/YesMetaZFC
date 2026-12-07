@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 两个坐标用同一规格表达；非配对输入只要求函数总定义。 -/
-def Ce_coord_d (i : Bool) (D f : M.Domain) : Prop := Fn0_d D D f ∧
+noncomputable def Ce_coord_d (i : Bool) (D f : M.Domain) : Prop := Fn0_d D D f ∧
   ∀ a, M.mem a D → ∀ b, M.mem b D → ∀ p, M.mem p D →
     KPair_d M p a b → Rd_entry_d p (if i then a else b) f
 
@@ -37,7 +37,7 @@ theorem ce_coord_sat_l (hE : Extensional M) {n} (ρ : Env M n) (i : Bool) (D f :
 
 theorem ce_coord_exists_l (hZF : M.Models ZF) (i : Bool) {D : M.Domain}
     (ne : ∃ a, M.mem a D) : ∃ f, Ce_coord_d i D f := by
-  obtain ⟨o,ho⟩ := ne
+  obtain_dep ⟨o,ho⟩ := ne
   let ρ : Env M 2 := ⟨Fin.cases o (fun _ => D), fun _ => o⟩
   let φ : BinarySchema 2 := {
     code := closedₛ[by cases i <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj
@@ -53,11 +53,11 @@ theorem ce_coord_exists_l (hZF : M.Models ZF) (i : Bool) {D : M.Domain}
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       kpair0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Bool.false_eq_true, ↓reduceIte] <;> rfl
-  obtain ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF))
+  obtain_dep ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF))
     φ ρ (source := D) (target := D)
     (fun p _ => by
       by_cases h : ∃ a, M.mem a D ∧ ∃ b, M.mem b D ∧ KPair_d M p a b
-      · obtain ⟨a,ha,b,hb,hp⟩ := h
+      · obtain_dep ⟨a,ha,b,hb,hp⟩ := h
         exact ⟨if i then a else b, (read p _).mpr (Or.inl ⟨a,ha,b,hb,hp,rfl⟩)⟩
       · exact ⟨o,(read p o).mpr (Or.inr ⟨h,rfl⟩)⟩)
     (fun p _ y z hy hz => by
@@ -75,8 +75,8 @@ theorem ce_coord_exists_l (hZF : M.Models ZF) (i : Bool) {D : M.Domain}
     (graph p _).mpr ⟨hp,(read p _).mpr (Or.inl ⟨a,ha,b,hb,pair,rfl⟩)⟩⟩
 
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω χ H c R X d S : M.Domain}
   (hω : M.IsOmega ω)
   (regular : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
@@ -89,7 +89,7 @@ include hω regular above hH model sub elem
 /-- 坐标图由唯一的配对坐标实际构造；入壳反射只需参数 D。 -/
 theorem ce_coord_mem_l {D : M.Domain} (hDX : M.mem D X) (ne : ∃ a, M.mem a D) (i : Bool) :
     ∃ f, M.mem f X ∧ Ce_coord_d i D f := by
-  obtain ⟨f,coord⟩ := ce_coord_exists_l Z i ne
+  obtain_dep ⟨f,coord⟩ := ce_coord_exists_l Z i ne
   have trans := ZF.h_transitive_l I Z hH
   have hfH := ZFC.h_function_l hZFC hω regular above hH (sub.subset D hDX)
     (fn0_function_l (ZF.modelsKP Z) (coord.1.mono_target_l (trans D (sub.subset D hDX))))
@@ -98,17 +98,17 @@ theorem ce_coord_mem_l {D : M.Domain} (hDX : M.mem D X) (ne : ∃ a, M.mem a D) 
     code := closedₛ ce_coord_m i (.bound 1) .newest
     delta0 := deltaₛ ce_coord_delta_l .. }
   have read f : φ.toUnarySchema.denote ρ f ↔ Ce_coord_d i D f := readₛ ce_coord_sat_l Z.1 ..
-  obtain ⟨g,hg,h⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
+  obtain_dep ⟨g,hg,h⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
     (fun _ => hDX) hfH ((read f).mpr coord)
   exact ⟨g,hg,(read g).mp h⟩
 
 theorem ce_range_mem_l {D f : M.Domain} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     ∃ C, M.mem C X ∧ M.IsRangeOf I C f := by
-  obtain ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I (fn0_function_l (ZF.modelsKP Z) fn).1
+  obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I (fn0_function_l (ZF.modelsKP Z) fn).1
     (fn0_function_l (ZF.modelsKP Z) fn).2.1
   have algebra := sc_h_algebra_l hZFC hω regular above hH
-  obtain ⟨U,hUH,hu⟩ := algebra.union f (sub.subset f hfX)
-  obtain ⟨V,hVH,hv⟩ := algebra.union U hUH
+  obtain_dep ⟨U,hUH,hu⟩ := algebra.union f (sub.subset f hfX)
+  obtain_dep ⟨V,hVH,hv⟩ := algebra.union U hUH
   have hCH := ZF.h_subsets_l I Z regular.isLimitOrdinal hH hVH C
     (fun x hx => ((range x).mp hx).elim fun a ax => (rd_entry_bound_l hu hv ax).2)
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
@@ -117,16 +117,16 @@ theorem ce_range_mem_l {D f : M.Domain} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     delta0 := deltaₛ rd_graph_delta_l .. }
   have read C : φ.toUnarySchema.denote ρ C ↔ M.IsRangeOf I C f :=
     readₛ rd_graph_sat_l (ZF.modelsKP Z) (ρ.push C) .range (.bound 1) (.bound 1) (.bound 1) .newest
-  obtain ⟨C',hC',hr⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
+  obtain_dep ⟨C',hC',hr⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
     (fun _ => hfX) hCH ((read C).mpr range)
   exact ⟨C',hC',(read C').mp hr⟩
 
 theorem ce_comp_mem_l {D E p f : M.Domain} (hDX : M.mem D X) (hEX : M.mem E X)
     (hpX : M.mem p X) (hfX : M.mem f X)
     (fp : Fn0_d D E p) (ff : Fn0_d E H f) : ∃ g, M.mem g X ∧ Cp0_d D E H p f g := by
-  obtain ⟨C,hCX,range⟩ := ce_range_mem_l hZFC hω regular above hH model sub elem hfX ff
+  obtain_dep ⟨C,hCX,range⟩ := ce_range_mem_l hZFC hω regular above hH model sub elem hfX ff
   have fc : Fn0_d E C f := ff.retarget_l (fun {a} {x} ax => (range x).mpr ⟨a,ax⟩)
-  obtain ⟨g,comp⟩ := cp0_exists_l (ZF.modelsKP Z) fp fc
+  obtain_dep ⟨g,comp⟩ := cp0_exists_l (ZF.modelsKP Z) fp fc
   have hCH := sub.subset C hCX
   have trans := ZF.h_transitive_l I Z hH
   have hgH := ZFC.h_function_l hZFC hω regular above hH (sub.subset D hDX)
@@ -136,7 +136,7 @@ theorem ce_comp_mem_l {D E p f : M.Domain} (hDX : M.mem D X) (hEX : M.mem E X)
     code := closedₛ cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ cp0_delta_l .. }
   have read g : φ.toUnarySchema.denote ρ g ↔ Cp0_d D E C p f g := readₛ cp0_sat_l Z.1 ..
-  obtain ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
+  obtain_dep ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
     (Fin.cases hfX (Fin.cases hpX (Fin.cases hCX (Fin.cases hEX
       (Fin.cases hDX (fun i => Fin.elim0 i)))))) hgH ((read g).mpr comp)
   exact ⟨g',hgX,cp0_mono_l (trans C hCH) ((read g').mp hg)⟩
@@ -148,11 +148,11 @@ theorem ce_pair_stage_l {D a b p A B E : M.Domain} (hDX : M.mem D X)
     M.MemberSubset A E ∧ M.MemberSubset B E := by
   have incl (i : Bool) {v V} (ev : Mh_eval_d D H X v V) (hv : v = if i then a else b) :
       M.MemberSubset V E := by
-    obtain ⟨q,hqX,coord⟩ := ce_coord_mem_l hZFC hω regular above hH model sub elem hDX ⟨a,ha⟩ i
+    obtain_dep ⟨q,hqX,coord⟩ := ce_coord_mem_l hZFC hω regular above hH model sub elem hDX ⟨a,ha⟩ i
     have point : Rd_entry_d p v q := hv ▸ coord.2 a ha b hb p hp pair
     intro y hy
-    obtain ⟨f,hfX,fn,edge⟩ := (ev y).mp hy
-    obtain ⟨g,hgX,comp⟩ := ce_comp_mem_l hZFC hω regular above hH model sub elem hDX hDX hqX hfX coord.1 fn
+    obtain_dep ⟨f,hfX,fn,edge⟩ := (ev y).mp hy
+    obtain_dep ⟨g,hgX,comp⟩ := ce_comp_mem_l hZFC hω regular above hH model sub elem hDX hDX hqX hfX coord.1 fn
     exact (ep y).mpr ⟨g,hgX,comp.1,(comp.value_l coord.1 fn point).mpr edge⟩
   exact ⟨incl true ea rfl,incl false eb rfl⟩
 

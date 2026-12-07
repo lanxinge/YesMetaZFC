@@ -16,11 +16,11 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 
 /-- 支撑公理理论的具体闭证明证书类型。 -/
-abbrev IntrinsicClosedProofCertificate :=
+noncomputable abbrev IntrinsicClosedProofCertificate :=
   ClosedProofCertificate intrinsic_zfc_axiom_presentation
 
 /-- 结构证书的实际可计算结论检查。 -/
-def intrinsic_zfc_certificate_check
+noncomputable def intrinsic_zfc_certificate_check
     (certificate : IntrinsicClosedProofCertificate) (formula : SetSentence) : Bool :=
   certificate.check formula
 

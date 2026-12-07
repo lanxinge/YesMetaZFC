@@ -29,18 +29,18 @@ theorem ng_source_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ S, Ng_sour
 theorem ng_name_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ t, Ng_name_d M B N t := by
   obtain ⟨S, hS⟩ := ng_source_exists_l M hZF B N
   let φ : BinarySchema 0 := { code := .truth }
-  obtain ⟨t, ht, _, he⟩ := name_comp_l M hZF φ ⟨Fin.elim0, fun _ => B⟩ B S (fun s hs => ((hS s).mp hs).2)
+  obtain_dep ⟨t, ht, _, he⟩ := name_comp_l M hZF φ ⟨Fin.elim0, fun _ => B⟩ B S (fun s hs => ((hS s).mp hs).2)
   refine ⟨t, ht, fun s p => (he s p).trans ?_⟩
   simp only [schema_eval, φ, Formula.satisfies_truth_iff, and_true, hS s]
   exact and_assoc
 
 theorem ng_name_unique_l (hE : Extensional M) {B N s t} (hs : Ng_name_d M B N s) (ht : Ng_name_d M B N t) : s = t := by
   have rel {t} (ht : Name_d M B t) : ∀ p, M.mem p t → ∃ a b, KPair_d M p a b := by
-    obtain ⟨S, ht, hS⟩ := ht
+    obtain_dep ⟨S, ht, hS⟩ := ht
     exact fun p hp => (hS t ht p hp).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
   exact entry_ext_l M hE (rel hs.1) (rel ht.1) (fun a b => (hs.2 a b).trans (ht.2 a b).symm)
 
-def Ng_mem_d (B R z : M.Domain) (U : M.Domain → Prop) (N : M.Domain) (x : Name_quot_l M B R z U) : Prop :=
+noncomputable def Ng_mem_d (B R z : M.Domain) (U : M.Domain → Prop) (N : M.Domain) (x : Name_quot_l M B R z U) : Prop :=
   ∃ s, M.mem s N ∧ Qval_d M B R z U s x
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
@@ -69,9 +69,9 @@ theorem ng_transitive_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Gen
     {X} {Y : (extension_l M hZF B R z U).Domain} (hX : M.TransitiveSet X)
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) : (extension_l M hZF B R z U).TransitiveSet Y := by
   intro x hx y hy
-  obtain ⟨t, htX, htx⟩ := (hY x).mp hx
-  obtain ⟨s, b, ⟨p, hp, hpt⟩, _, hsy⟩ := (qval_mem_l O hZF hU htx).mp hy
-  obtain ⟨v, hvp, hsv⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
+  obtain_dep ⟨t, htX, htx⟩ := (hY x).mp hx
+  obtain_dep ⟨s, b, ⟨p, hp, hpt⟩, _, hsy⟩ := (qval_mem_l O hZF hU htx).mp hy
+  obtain_dep ⟨v, hvp, hsv⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
   exact (hY y).mpr ⟨s, hX v (hX p (hX t htX p hpt) v hvp) s hsv, hsy⟩
 
 end YesMetaZFC.Model.Forcing.Internal

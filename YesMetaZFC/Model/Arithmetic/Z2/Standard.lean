@@ -9,7 +9,7 @@ namespace YesMetaZFC.Model.Arithmetic.Z2
 open Logic FirstOrder Logic.Arithmetic.Z2
 set_option autoImplicit false
 
-abbrev standard_m : Structure.{0, 0, 0, 0} signature_m where
+noncomputable abbrev standard_m : Structure.{0, 0, 0, 0} signature_m where
   Carrier | .num => Nat | .set => Nat → Prop
   nonempty | .num => ⟨0⟩ | .set => ⟨fun _ => False⟩
   funcInterp

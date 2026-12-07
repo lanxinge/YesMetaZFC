@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
     (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
@@ -33,7 +33,7 @@ theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
   have state := (tg_issued_sat_l J ext ι).mp issued
-  obtain ⟨h, _, _, B', U, Q, _, _, _, _, _, endt, _, _, _, _, _, _, _, fork, _, _, _, _, _, _, newLanguage⟩ :=
+  obtain_dep ⟨h, _, _, B', U, Q, _, _, _, _, _, endt, _, _, _, _, _, _, _, fork, _, _, _, _, _, _, newLanguage⟩ :=
     tg_issued_query_l J ext ι issued
   let χ : Env (rt_model_l C nc) 15 := ⟨fun i => [ι.bound 0, ι.bound 1, ι.bound 2, ι.bound 4, ι.bound 5,
     ι.bound 19, h, ι.bound 22, ι.bound 23, ι.bound 24, ι.bound 26, ι.bound 28, U, Q, ι.bound 25].get i, ι.free⟩
@@ -41,17 +41,17 @@ theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
   simp only [tg_continue0_m, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_mem_iff, tg_event_sat_l J ext, tg_aux_data_sat_l ext, kpair0_sat_l ext,
     fn0_sat_l ext, Formula.satisfies_isSuccessor_iff, Formula.satisfies_isRestriction_iff J] at cont
-  obtain ⟨_, v, z₀, l, t₀, κ, u₀, τ, w, a, b, m, B₀, V, P,
+  obtain_dep ⟨_, v, z₀, l, t₀, κ, u₀, τ, w, a, b, m, B₀, V, P,
     aux, move, answer, cp, tags, sk, restriction, sl, sm, limit, base, constants, pool, exceeds⟩ := cont
-  obtain ⟨⟨v', l', κ', u', oldAux, oldMove⟩, oldAnswer⟩ := event
+  obtain_dep ⟨⟨v', l', κ', u', oldAux, oldMove⟩, oldAnswer⟩ := event
   have ev := tg_control_event_unique_l J ext _ state.control state.history (aux.end_l endt) oldAux
   have et : t₀ = t := (move.unique_l (ev.symm ▸ oldMove)).2.1
   have etv := congrArg Subtype.val et
   have sub : M.MemberSubset t.val (ι.bound 23).val := by
     have rest := (rt_restriction_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair t₀ (ι.bound 23) a).mp restriction
     intro p hp
-    obtain ⟨i, x, code⟩ := rest.1 p (etv.symm ▸ hp)
-    obtain ⟨q, cq, hq⟩ := ((rest.2 i x).mp ⟨p, code, etv.symm ▸ hp⟩).2
+    obtain_dep ⟨i, x, code⟩ := rest.1 p (etv.symm ▸ hp)
+    obtain_dep ⟨q, cq, hq⟩ := ((rest.2 i x).mp ⟨p, code, etv.symm ▸ hp⟩).2
     exact kpair_unique_l M hZF.1 cq code ▸ hq
   have ez := tg_control_event_unique_l J ext _ state.control state.history (answer.end_l endt) oldAnswer
   have cpM := (kpair0_sat_l hZF.1 ..).mp ((rt_model_delta_l fs.transitive nc
@@ -87,8 +87,8 @@ theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
   have pool' := ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp language'.1).2).1
   have hwθ : (θ.bound 0).val = ω := (congrArg Subtype.val same).trans hw
   have pool' := (fs.pool_sat_l (ZF.modelsKP hZF) nc θ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hwθ).mp pool'
-  obtain ⟨A₀, E₀, _, _, names₀, seq₀, prod₀⟩ := oldPool
-  obtain ⟨A₁, E₁, _, _, names₁, seq₁, prod₁⟩ := pool'
+  obtain_dep ⟨A₀, E₀, _, _, names₀, seq₀, prod₀⟩ := oldPool
+  obtain_dep ⟨A₁, E₁, _, _, names₁, seq₁, prod₁⟩ := pool'
   have θP : θ.bound 5 = P := Subtype.ext ((show Tt_pool_d I ω (θ.bound 2).val (θ.bound 4).val (θ.bound 5).val from
     ⟨A₁, E₁, names₁, seq₁, prod₁⟩).unique_l hZF.1 I
       ((congrArg Subtype.val θm).symm ▸ (congrArg Subtype.val θV).symm ▸ ⟨A₀, E₀, names₀, seq₀, prod₀⟩))
@@ -105,12 +105,12 @@ theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
     ι.bound 24, ι.bound 28, B', U, Q, ι.bound 25, ι.bound 36, b₁, ι.bound 37,
     θ.bound 6, θ.bound 7, θ.bound 8, θ.bound 9, ι.bound 38, ι.bound 39, ι.bound 40,
     ι.bound 41, ι.bound 42, ι.bound 43, ι.bound 44, χ₀].get i, ι.free⟩
-  refine ⟨ε, ?_, ?_, wu, mi, ?_, sub, rfl⟩
+  refine_pack ⟨ε, ?_, ?_, wu, mi, ?_, sub, rfl⟩
   · simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff]
     have rules := control.2.2.1
     simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
     simp only [tg_reply_language0_m, Formula.satisfies_conj_iff] at newLanguage
-    refine ⟨rules.1, ?_, ?_, newLanguage.2.2.2.1, state.bound, newLanguage.2.2.2.2.1,
+    refine_pack ⟨rules.1, ?_, ?_, newLanguage.2.2.2.1, state.bound, newLanguage.2.2.2.2.1,
       newLanguage.2.2.2.2.2.1, ?_, ?_, hχ⟩
     · simp only [ts_program_m, Formula.satisfies_bind]
       apply (Formula.closed_env_l ts_program0_m ts_program0_closed_l (ρ := _) (η := _) ?_).mp program

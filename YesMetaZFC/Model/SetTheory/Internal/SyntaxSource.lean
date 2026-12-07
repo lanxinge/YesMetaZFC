@@ -12,9 +12,9 @@ section Pairing
 variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
   (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})
   (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
-local notation "N" => rt_model_l Z nz
-local notation "I" => kpair_interpretation_l M hE hP
-local notation "J" => rt_pair_l hZ nz hE pair
+local_alias "N" => rt_model_l Z nz
+local_alias "I" => kpair_interpretation_l M hE hP
+local_alias "J" => rt_pair_l hZ nz hE pair
 
 theorem rt_sop_l (k : Nat) (c i j : (N).Domain) :
     Sop_d J k c i j ↔ Sop_d I k c.val i.val j.val := by
@@ -42,9 +42,9 @@ end Pairing
 
 variable (hKP : M.Models KP) (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})
   (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
-local notation "N" => rt_model_l Z nz
-local notation "I" => kp_pair_l hKP
-local notation "J" => rt_pair_l hZ nz (And.left hKP) pair
+local_alias "N" => rt_model_l Z nz
+local_alias "I" => kp_pair_l hKP
+local_alias "J" => rt_pair_l hZ nz (And.left hKP) pair
 
 theorem rt_sfm_l (ω n F : (N).Domain) : Sfm_d J ω n F ↔ Sfm_d I ω.val n.val F.val := by
   refine and_congr Iff.rfl (and_congr (rt_sequence_l hKP hZ nz pair F n) ?_)

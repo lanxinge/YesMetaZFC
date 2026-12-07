@@ -20,11 +20,11 @@ set_predicate Il_archive_budget_d / il_archive_budget_m (A ν μ θ) in M using 
 theorem il_archive_budget_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (local_rank : Il_local_rank_d (M := M)) {ω : M.Domain} (hw : M.IsOmega ω) (A : M.Domain) :
     ∃ ν μ θ, Il_archive_budget_d A ν μ θ := by
-  obtain ⟨T,β,F,r⟩ := local_rank A
-  obtain ⟨ν,oν,βν⟩ := kp_ordinal_limit_above_l kp sep hw r.2.2.1
-  obtain ⟨μ,oμ,νμ⟩ := kp_ordinal_limit_above_l kp sep hw oν.1
-  obtain ⟨θ,oθ,μθ⟩ := kp_ordinal_limit_above_l kp sep hw oμ.1
-  exact ⟨ν,μ,θ,⟨T,β,F,r,βν⟩,oν,νμ,oμ,μθ,oθ⟩
+  obtain_dep ⟨T,β,F,r⟩ := local_rank A
+  obtain_dep ⟨ν,oν,βν⟩ := kp_ordinal_limit_above_l kp sep hw r.2.2.1
+  obtain_dep ⟨μ,oμ,νμ⟩ := kp_ordinal_limit_above_l kp sep hw oν.1
+  obtain_dep ⟨θ,oθ,μθ⟩ := kp_ordinal_limit_above_l kp sep hw oμ.1
+  exact_pack ⟨ν,μ,θ,⟨T,β,F,r,βν⟩,oν,νμ,oμ,μθ,oθ⟩
 
 /-- 检查像的成员没有新增值。用原实际下降图沿地面成员归纳，逐个把
     检查像装进对应的外层层级，因而任何满足预算公式的旧三元组都有效。 -/
@@ -39,7 +39,7 @@ theorem il_archive_budget_image_l (kp : M.Models KP) (Z : N.Models ZF) (wf : Wel
       N.MemberSubset (e A) W := by
   let kn := ZF.modelsKP Z
   let I := kp_pair_l kn
-  obtain ⟨⟨T,β,F,⟨aT,tr,oβ,fn,lower⟩,βν⟩,oν,νμ,oμ,μθ,oθ⟩ := hw
+  obtain_dep ⟨⟨T,β,F,⟨aT,tr,oβ,fn,lower⟩,βν⟩,oν,νμ,oμ,μθ,oθ⟩ := hw
   have mem {x y} : N.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei full
   have ord {x} (ox : M.IsOrdinal x) : N.IsOrdinal (e x) :=
     image_ordinal_l e ei full kp.1 (fun _ h => KP.mem_minimal_exists_d kn h) ox
@@ -48,7 +48,7 @@ theorem il_archive_budget_image_l (kp : M.Models KP) (Z : N.Models ZF) (wf : Wel
     refine ⟨ord ox.1,⟨e y,mem.mpr hy⟩,?_⟩
     intro y hy
     obtain ⟨x',hx',rfl⟩ := (full x y).mp hy
-    obtain ⟨z,hz,xz⟩ := ox.2.2 x' hx'
+    obtain_dep ⟨z,hz,xz⟩ := ox.2.2 x' hx'
     exact ⟨e z,mem.mpr hz,mem.mpr xz⟩
   have place (x : M.Domain) : ∀ ξ, M.mem x T → Rd_entry_d x ξ F →
       ∀ B, V_d I (e ξ) B → N.MemberSubset (e x) B := by
@@ -57,20 +57,20 @@ theorem il_archive_budget_image_l (kp : M.Models KP) (Z : N.Models ZF) (wf : Wel
       intro ξ xT xξ B rank y hy
       obtain ⟨a,ax,rfl⟩ := (full x y).mp hy
       have aT := tr x xT a ax
-      obtain ⟨ζ,ζβ,aζ⟩ := fn.2.1 a aT
+      obtain_dep ⟨ζ,ζβ,aζ⟩ := fn.2.1 a aT
       have ζξ := lower a aT x xT ζ ζβ ξ (fn.bound_l xξ).2 ax aζ xξ
       obtain ⟨C,rankC⟩ := ZF.v_exists_l I Z (ord (oβ.mem ζβ))
       exact (ZF.v_unfold_l I Z rank (e a)).mpr ⟨e ζ,C,mem.mpr ζξ,rankC,ih a ax ζ aT aζ C rankC⟩
   obtain ⟨V,rV⟩ := ZF.v_exists_l I Z (ord oν.1)
   obtain ⟨U,rU⟩ := ZF.v_exists_l I Z (ord oμ.1)
   obtain ⟨W,rW⟩ := ZF.v_exists_l I Z (ord oθ.1)
-  obtain ⟨ξ,ξβ,aξ⟩ := fn.2.1 A aT
+  obtain_dep ⟨ξ,ξβ,aξ⟩ := fn.2.1 A aT
   obtain ⟨B,rB⟩ := ZF.v_exists_l I Z (ord (oβ.mem ξβ))
   have aV := (ZF.v_unfold_l I Z rV (e A)).mpr
     ⟨e ξ,B,mem.mpr (oν.1.transitive β βν ξ ξβ),rB,place A ξ aT aξ B rB⟩
   have νθ := oθ.1.transitive μ μθ ν νμ
   have sub := ZF.v_mono_l I Z rV rW ((ord oθ.1).transitive.memberSubset (mem.mpr νθ))
-  exact ⟨V,U,W,lim oν,rV,aV,mem.mpr νμ,lim oμ,rU,mem.mpr μθ,lim oθ,rW,
+  exact_pack ⟨V,U,W,lim oν,rV,aV,mem.mpr νμ,lim oμ,rU,mem.mpr μθ,lim oθ,rW,
     (v_transitive_l I rW) (e A) (sub _ aV)⟩
 
 end YesMetaZFC.SetTheory.Pmax

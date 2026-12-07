@@ -11,21 +11,21 @@ include hU
 omit hU in
 private theorem nu_pred_symm_l {f g : Nu_rep_m I₀ κ} (h : Nu_pred_atom_d I₀ U Eq f g) :
     Nu_pred_atom_d I₀ U Eq g f := by
-  obtain ⟨A,hA,eq⟩ := h
+  obtain_dep ⟨A,hA,eq⟩ := h
   exact ⟨A,hA,fun i hi => (eq i hi).elim fun x ⟨y,ix,iy,e⟩ => ⟨y,x,iy,ix,e.symm⟩⟩
 
 private theorem nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g' : Nu_rep_m I₀ κ}
     (h : Nu_pred_atom_d I₀ U P f g) (hf : Nu_pred_atom_d I₀ U Eq f f')
     (hg : Nu_pred_atom_d I₀ U Eq g g') : Nu_pred_atom_d I₀ U P f' g' := by
-  obtain ⟨A,hA,a⟩ := h
-  obtain ⟨B,hB,b⟩ := hf
-  obtain ⟨C,hC,c⟩ := hg
-  obtain ⟨D,hD,dA,dB⟩ := hU.directed A B hA hB
-  obtain ⟨E,hE,eD,eC⟩ := hU.directed D C hD hC
+  obtain_dep ⟨A,hA,a⟩ := h
+  obtain_dep ⟨B,hB,b⟩ := hf
+  obtain_dep ⟨C,hC,c⟩ := hg
+  obtain_dep ⟨D,hD,dA,dB⟩ := hU.directed A B hA hB
+  obtain_dep ⟨E,hE,eD,eC⟩ := hU.directed D C hD hC
   refine ⟨E,hE,fun i hi => ?_⟩
-  obtain ⟨x,y,ix,iy,xy⟩ := a i (dA i (eD i hi))
-  obtain ⟨a,a',ia,ia',eq⟩ := b i (dB i (eD i hi))
-  obtain ⟨b,b',ib,ib',same⟩ := c i (eC i hi)
+  obtain_dep ⟨x,y,ix,iy,xy⟩ := a i (dA i (eD i hi))
+  obtain_dep ⟨a,a',ia,ia',eq⟩ := b i (dB i (eD i hi))
+  obtain_dep ⟨b,b',ib,ib',same⟩ := c i (eC i hi)
   have x' := (f.function.2 i x a ix ia).trans eq
   have y' := (g.function.2 i y b iy ib).trans same
   exact ⟨a',b',ia',ib',x' ▸ y' ▸ xy⟩
@@ -33,16 +33,16 @@ private theorem nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g' :
 private theorem nu_pred_refl_l (f : Nu_rep_m I₀ κ) : Nu_pred_atom_d I₀ U Eq f f :=
   ⟨κ,hU.top,fun _ hi => (f.total_l I₀ hi).imp fun _ h => ⟨_,h,h,rfl⟩⟩
 
-def nu_pred_setoid_l : Setoid (Nu_rep_m I₀ κ) where
+noncomputable def nu_pred_setoid_l : Setoid (Nu_rep_m I₀ κ) where
   r := Nu_pred_atom_d I₀ U Eq
   iseqv := ⟨nu_pred_refl_l I₀ hU,fun h => nu_pred_symm_l I₀ h,
     fun h g => nu_pred_move_l I₀ hU h (nu_pred_refl_l I₀ hU _) g⟩
 
-abbrev Nu_pred_raw_m := Quotient (nu_pred_setoid_l I₀ hU)
+noncomputable abbrev Nu_pred_raw_m := Quotient (nu_pred_setoid_l I₀ hU)
 
-def nu_pred_class_l (f : Nu_rep_m I₀ κ) : Nu_pred_raw_m I₀ hU := Quotient.mk _ f
+noncomputable def nu_pred_class_l (f : Nu_rep_m I₀ κ) : Nu_pred_raw_m I₀ hU := Quotient.mk _ f
 
-def nu_pred_member_d (x y : Nu_pred_raw_m I₀ hU) : Prop :=
+noncomputable def nu_pred_member_d (x y : Nu_pred_raw_m I₀ hU) : Prop :=
   Quotient.liftOn₂ x y (Nu_pred_atom_d I₀ U M.mem) (fun _ _ _ _ h g => propext
     ⟨fun m => nu_pred_move_l I₀ hU m h g,
       fun m => nu_pred_move_l I₀ hU m (nu_pred_symm_l I₀ h) (nu_pred_symm_l I₀ g)⟩)
@@ -51,11 +51,11 @@ theorem nu_pred_class_eq_l (f g : Nu_rep_m I₀ κ) :
     nu_pred_class_l I₀ hU f = nu_pred_class_l I₀ hU g ↔ Nu_pred_atom_d I₀ U Eq f g :=
   ⟨Quotient.exact,fun h => Quotient.sound (s := nu_pred_setoid_l I₀ hU) h⟩
 
-def Nu_pred_image_d (x : M.Domain) (q : Nu_pred_raw_m I₀ hU) : Prop :=
+noncomputable def Nu_pred_image_d (x : M.Domain) (q : Nu_pred_raw_m I₀ hU) : Prop :=
   ∃ f : Nu_rep_m I₀ κ, Nu_const_d I₀ x f ∧ nu_pred_class_l I₀ hU f = q
 
 theorem nu_pred_image_total_l (z : M.Models ZF) (x : M.Domain) : ∃ q, Nu_pred_image_d I₀ hU x q := by
-  obtain ⟨f,hf⟩ := nu_const_exists_l I₀ z (κ := κ) x
+  obtain_dep ⟨f,hf⟩ := nu_const_exists_l I₀ z (κ := κ) x
   exact ⟨nu_pred_class_l I₀ hU f,f,hf,rfl⟩
 
 private theorem nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x y : M.Domain}
@@ -63,8 +63,8 @@ private theorem nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x y :
     Nu_pred_atom_d I₀ U P f g ↔ P x y := by
   refine ⟨?_,fun h => ⟨κ,hU.top,fun i hi => ⟨x,y,hf i hi,hg i hi,h⟩⟩⟩
   rintro ⟨A,hA,read⟩
-  obtain ⟨i,hi⟩ := hU.proper A hA
-  obtain ⟨a,b,ia,ib,ab⟩ := read i hi
+  obtain_dep ⟨i,hi⟩ := hU.proper A hA
+  obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
   have iκ := hU.bounds A hA i hi
   exact (f.function.2 i a x ia (hf i iκ)) ▸ (g.function.2 i b y ib (hg i iκ)) ▸ ab
 
@@ -81,19 +81,19 @@ theorem nu_pred_image_member_l {x y : M.Domain} {p q : Nu_pred_raw_m I₀ hU}
   obtain ⟨g,hg,rfl⟩ := hy
   exact nu_pred_const_atom_l I₀ hU hf hg
 
-def nu_pred_structure_l (z : M.Models ZF) : Structure.{u} where
+noncomputable def nu_pred_structure_l (z : M.Models ZF) : Structure.{u} where
   Domain := Nu_pred_raw_m I₀ hU
   mem := nu_pred_member_d I₀ hU
   nonempty := by
     obtain ⟨x⟩ := M.nonempty
-    obtain ⟨q,_⟩ := nu_pred_image_total_l I₀ hU z x
+    obtain_dep ⟨q,_⟩ := nu_pred_image_total_l I₀ hU z x
     exact ⟨q⟩
 
 section
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
-local notation "N" => nu_pred_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) hU (ZFC.models_zf_l CM)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "N" => nu_pred_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) hU (ZFC.models_zf_l CM)
 
 theorem nu_pred_los_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
     (r : Fin n → Nu_rep_m I κ) (ρ : Env N n) (read : ∀ i, ρ.bound i = nu_pred_class_l I hU (r i)) (o : M.Domain) :
@@ -124,10 +124,10 @@ theorem nu_pred_models_zfc_l : (N).Models ZFC := by
         let φ : Formula 0 2 := st_eq_m (.bound 0) (.bound 1)
         have holds := (nu_pred_los_l hU CM φ (st_eq_closed_l _ _ rfl rfl) r ρ (fun _ => rfl) o).mp
           ((source_core_sat_l (Formula.extensionalEq (.bound 0) (.bound 1)) ρ).mpr same)
-        obtain ⟨A,hA,truth⟩ := holds
+        obtain_dep ⟨A,hA,truth⟩ := holds
         apply (nu_pred_class_eq_l I hU f g).mpr
         refine ⟨A,hA,fun i hi => ?_⟩
-        obtain ⟨w,hw,h⟩ := truth i hi
+        obtain_dep ⟨w,hw,h⟩ := truth i hi
         exact ⟨w 0,w 1,hw 0,hw 1,(st_eq_sat_l Z.1 (⟨w,fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
   · intro s hs free
     obtain ⟨o⟩ := M.nonempty
@@ -143,15 +143,15 @@ theorem nu_pred_models_zfc_l : (N).Models ZFC := by
 theorem nu_pred_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env M n) (τ : Env N n) (images : ∀ i, Nu_pred_image_d I hU (ρ.bound i) (τ.bound i)) :
     Formula.satisfies τ φ ↔ Formula.satisfies ρ φ := by
-  obtain ⟨r,hr⟩ := wt_collect_l images
+  obtain_dep ⟨r,hr⟩ := wt_collect_l images
   obtain ⟨o⟩ := M.nonempty
   let ψ := source_core_l φ
   have core := source_core_closed_l φ closed
   refine (source_core_sat_l φ τ).symm.trans ((nu_pred_los_l hU CM ψ core r τ (fun i => (hr i).2.symm) o).trans ?_)
   constructor
   · rintro ⟨A,hA,truth⟩
-    obtain ⟨i,hi⟩ := hU.proper A hA
-    obtain ⟨w,hw,yes⟩ := truth i hi
+    obtain_dep ⟨i,hi⟩ := hU.proper A hA
+    obtain_dep ⟨w,hw,yes⟩ := truth i hi
     have same : w = ρ.bound := funext fun j => (r j).function.2 i (w j) (ρ.bound j) (hw j)
       ((hr j).1 i (hU.bounds A hA i hi))
     exact (source_core_sat_l φ ρ).mp ((pure_closed_env_l ψ core same).mp yes)

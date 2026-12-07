@@ -12,9 +12,9 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {ω C : M.Domain}
   (hw : M.IsOmega ω) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "N" => rt_model_l C nc
-local notation "J" => rt_pair_l fs.transitive nc (And.left hZF) fs.pair
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "N" => rt_model_l C nc
+local_alias "J" => rt_pair_l fs.transitive nc (And.left hZF) fs.pair
 include hw
 
 theorem fs_add_step_l (a f x n : (N).Domain) (hn : M.mem n.val ω) (seq : M.IsSequenceOfLength I f.val n.val) :
@@ -33,13 +33,13 @@ theorem fs_add_step_l (a f x n : (N).Domain) (hn : M.mem n.val ω) (seq : M.IsSe
   have last (b : (N).Domain) : (N).IsSuccessorLengthSequenceWithLast J f b ↔ M.IsSuccessorLengthSequenceWithLast I f.val b.val := by
     constructor
     · rintro ⟨i,hi,k,hk,hf,hb⟩
-      exact ⟨i.val,(rt_ordinal_iff_l fs.transitive nc (ZF.modelsKP hZF) i).mp hi,k.val,
+      exact_pack ⟨i.val,(rt_ordinal_iff_l fs.transitive nc (ZF.modelsKP hZF) i).mp hi,k.val,
         (rt_successor_l fs.transitive nc hZF.1 k i).mp hk,(sq ..).mp hf,(ent ..).mp hb⟩
     · rintro ⟨i,hi,k,hk,hf,hb⟩
       have eq := hf.2.2.eq hZF.1 seq.2.2
       let k' : (N).Domain := ⟨k,eq.symm ▸ n.property⟩
       let i' : (N).Domain := ⟨i,fs.transitive _ k'.property i hk.predecessor_mem⟩
-      exact ⟨i',rt_ordinal_l fs.transitive nc i' hi,k',(rt_successor_l fs.transitive nc hZF.1 k' i').mpr hk,
+      exact_pack ⟨i',rt_ordinal_l fs.transitive nc i' hi,k',(rt_successor_l fs.transitive nc hZF.1 k' i').mpr hk,
         (sq ..).mpr hf,(ent ..).mpr hb⟩
   have no : ¬ M.IsLimitLengthSequenceWithUnion I f.val x.val := by
     rintro ⟨k,hk,hf,_⟩
@@ -71,14 +71,14 @@ theorem fs_add_recursion_l (a f b : (N).Domain) (hb : M.mem b.val ω) :
     have seq := (sq ..).mp seq
     refine ⟨seq,fun i hi x hx => ?_⟩
     have ix := rd_entry_transitive_l fs.transitive f.property hx
-    obtain ⟨g,hg,hx⟩ := step ⟨i,ix.1⟩ hi ⟨x,ix.2⟩ ((ent ..).mpr hx)
+    obtain_dep ⟨g,hg,hx⟩ := step ⟨i,ix.1⟩ hi ⟨x,ix.2⟩ ((ent ..).mpr hx)
     have hg := (cut ..).mp hg
     have gf := hg.isSetFunctionFromTo (bound seq) (seq.1.transitive i hi)
     exact ⟨g.val,hg,(fs_add_step_l hZF hw fs nc a g ⟨x,ix.2⟩ ⟨i,ix.1⟩ (hw.transitive (ZF.modelsKP hZF) _ hb i hi)
       ⟨seq.1.mem hi,gf.1,gf.2.1⟩).mp hx⟩
   · rintro ⟨seq,step⟩
     refine ⟨(sq ..).mpr seq,fun i hi x hx => ?_⟩
-    obtain ⟨g,hg,hx⟩ := step i.val hi x.val ((ent ..).mp hx)
+    obtain_dep ⟨g,hg,hx⟩ := step i.val hi x.val ((ent ..).mp hx)
     have gf := hg.isSetFunctionFromTo (bound seq) (seq.1.transitive i.val hi)
     have hiω := hw.transitive (ZF.modelsKP hZF) _ hb i.val hi
     let g' : (N).Domain := ⟨g,fs.functions i.val C g hiω (fun _ h => h) (fn0_of_function_l (ZF.modelsKP hZF) gf)⟩

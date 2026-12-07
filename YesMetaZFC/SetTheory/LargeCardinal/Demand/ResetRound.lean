@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
+local_alias "hZF" => ZFC.models_zf_l hZFC
 
 theorem Td_setup_d.reset_round_l
     {p : Tg_params_d M.Domain} {X n h a ℓ κ u U₁ U₂ z χ : M.Domain}
@@ -26,7 +26,7 @@ theorem Td_setup_d.reset_round_l
       Formula.satisfies η td_round0_m ∧
       Td_reset_seed_d p a ℓ κ u U₁ U₂ z χ (fun i => η.bound (Fin.natAdd 19 i)) ∧
       η.free = (fun _ => p.ω) := by
-  obtain ⟨seed,seed_truth,linked⟩ :=
+  obtain_dep ⟨seed,seed_truth,linked⟩ :=
     setup.reset_input_l hZFC woodin aux data tree alphabet chosen hχ separated
   let ρ : Env M 43 := ⟨seed,fun _ => p.ω⟩
   have renewal := td_renewal_true_l hZFC (fun _ => p.ω)
@@ -68,11 +68,11 @@ theorem Td_game_d.reset_round_l
       Td_reset_seed_d p a ℓ κ u U₁ U₂ z χ (fun i => η.bound (Fin.natAdd 19 i)) ∧
       η.free = (fun _ => p.ω) := by
   obtain ⟨R, control⟩ := game.control_l hZFC win
-  obtain ⟨a,h,j,ha,value,append,hj,succ,fn,hh,clock,aux,event,ℓ,κ,u,data⟩ :=
+  obtain_dep ⟨a,h,j,ha,value,append,hj,succ,fn,hh,clock,aux,event,ℓ,κ,u,data⟩ :=
     (game.rules_l hZFC).start_l hZF control
-  obtain ⟨η,round,linked,free⟩ :=
+  obtain_dep ⟨η,round,linked,free⟩ :=
     game.setup.reset_round_l hZFC woodin aux data tree alphabet chosen hχ separated
-  exact ⟨R,a,h,j,ℓ,κ,u,η,control,ha,value,append,hj,succ,fn,hh,clock,aux,event,
+  exact_pack ⟨R,a,h,j,ℓ,κ,u,η,control,ha,value,append,hj,succ,fn,hh,clock,aux,event,
     round,linked,free⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

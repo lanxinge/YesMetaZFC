@@ -14,19 +14,19 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev Operation := PureArithmeticRecurrence.Operation
+noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 选择的空集与后继保留内部 ω 的封闭性。 -/
 theorem zero_mem (hℳ : Theory.Models ℳ theory) : membership ℳ (zero hℳ) (omega hℳ) := by
-  obtain ⟨empty,hEmpty,hMem⟩ := (omega_project hℳ).1.1
+  obtain_dep ⟨empty,hEmpty,hMem⟩ := (omega_project hℳ).1.1
   have hEqual : empty = zero hℳ := extensionality hℳ empty (zero hℳ)
     (fun element => iff_of_false (hEmpty element) (zero_spec hℳ element))
   exact hEqual ▸ hMem
 
 theorem succ_mem (hℳ : Theory.Models ℳ theory) {input : Carrier ℳ} (hInput : membership ℳ input (omega hℳ)) :
     membership ℳ (succ hℳ input) (omega hℳ) := by
-  obtain ⟨successor,hSuccessor,hMem⟩ := (omega_project hℳ).1.2 input hInput
+  obtain_dep ⟨successor,hSuccessor,hMem⟩ := (omega_project hℳ).1.2 input hInput
   have hEqual := _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ input)
   exact hEqual ▸ hMem
 
@@ -90,25 +90,25 @@ theorem ordinal_step_value (hℳ : Theory.Models ℳ theory) (operation : Operat
   have hCurrentOmega := closed hℳ operation hBase hInput hCurrent
   cases operation with
   | addition =>
-    obtain ⟨previous,hPrevious,hSuccessor⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_successor_iff
+    obtain_dep ⟨previous,hPrevious,hSuccessor⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .addition hBase hInput hPrevious hCurrent
     subst previous
     exact _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ current)
   | multiplication =>
-    obtain ⟨previous,hPrevious,hSum⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_successor_iff
+    obtain_dep ⟨previous,hPrevious,hSum⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hBaseOrdinal hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .multiplication hBase hInput hPrevious hCurrent
     subst previous
     exact ordinal_unique hℳ .addition hCurrentOmega hBase hSum (arithmetic_correct hℳ .addition hCurrentOmega hBase)
   | exponentiation =>
-    obtain ⟨previous,hPrevious,hProduct⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_successor_iff
+    obtain_dep ⟨previous,hPrevious,hProduct⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hBaseOrdinal hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .exponentiation hBase hInput hPrevious hCurrent
     subst previous
     exact ordinal_unique hℳ .multiplication hCurrentOmega hBase hProduct (arithmetic_correct hℳ .multiplication hCurrentOmega hBase)
 
-def base (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
+noncomputable def base (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
   match operation with
   | .addition | .multiplication => right
   | .exponentiation => left
@@ -121,7 +121,7 @@ theorem iteration_exists (hℳ : Theory.Models ℳ theory) (operation : Operatio
       sequence (arithmetic hℳ operation left right) := by
   have hBase : membership ℳ (base operation left right) (omega hℳ) := by cases operation <;> first | exact hRight | exact hLeft
   have hLength : membership ℳ (PureArithmeticRecurrence.length operation left right) (omega hℳ) := by cases operation <;> first | exact hLeft | exact hRight
-  obtain ⟨sequence,hMapping,hValues⟩ := sequence_exists hℳ operation hBase hLength
+  obtain_dep ⟨sequence,hMapping,hValues⟩ := sequence_exists hℳ operation hBase hLength
   have hValue {input : Carrier ℳ} (hInput : membership ℳ input (succ hℳ (PureArithmeticRecurrence.length operation left right))) :
       OrdinalValue hℳ operation (value hℳ sequence input) (base operation left right) input :=
     ((hValues input _).mp (application_member hℳ hMapping hInput)).2

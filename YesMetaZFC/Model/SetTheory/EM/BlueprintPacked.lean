@@ -9,11 +9,11 @@ open Definitional.Project InnerModel Descriptive Model.Forcing.Internal
 universe u v
 
 /-- 原序数槽保持原次序，实参数从解码列读取，实数基集仍为末槽。 -/
-private def bp_unpack_l {A : Type v} {n m : Nat} (e : Fin (n+2) → A) (w : Fin (3+m) → A) :
+private noncomputable def bp_unpack_l {A : Type v} {n m : Nat} (e : Fin (n+2) → A) (w : Fin (3+m) → A) :
     Fin (n+m+1) → A :=
   Fin.lastCases (e (Fin.last (n+1))) (Fin.addCases (fun i => e i.castSucc.castSucc) (fun j => w (j.natAdd 3)))
 
-private def bp_pack_body_m {n m : Nat} (φ : Formula 1 (n+m+1)) (d : Nat)
+private noncomputable def bp_pack_body_m {n m : Nat} (φ : Formula 1 (n+m+1)) (d : Nat)
     (e : Fin (n+2) → Term d) (w : Fin (3+m) → Term d) : Formula 1 d :=
   let ω := w (Fin.castAdd m (0 : Fin 3))
   let l := w (Fin.castAdd m (1 : Fin 3))
@@ -25,14 +25,14 @@ private def bp_pack_body_m {n m : Nat} (φ : Formula 1 (n+m+1)) (d : Nat)
           (.conj (num_m i.val .newest) (rd_entry0_m .newest (w (i.natAdd 3)).weaken p.weaken))))
           (φ.bind (bp_unpack_l e w))))))
 
-private def bp_pack_m {n m : Nat} (φ : Formula 1 (n+m+1)) : Formula 1 (n+2) :=
+private noncomputable def bp_pack_m {n m : Nat} (φ : Formula 1 (n+m+1)) : Formula 1 (n+2) :=
   st_bind_m (3+m) (bp_pack_body_m φ)
 
 private theorem bp_pack_closed_l {n m : Nat} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed) :
     (bp_pack_m φ).FreeClosed := by
   apply st_bind_closed_l (bp_pack_body_m φ)
   intro d e w he hw
-  refine ⟨Formula.isOmega_freeClosed _ (hw _),num_closed_l _ _ (hw _),
+  refine_pack ⟨Formula.isOmega_freeClosed _ (hw _),num_closed_l _ _ (hw _),
     Formula.isFunctionFromTo_freeClosed _ _ _ _ (hw _) (hw _) (he _),
     rs_code_m_freeClosed _ _ _ (hw _) (hw _) (he _),st_conj_closed_l _ (fun i =>
       ⟨num_closed_l _ _ rfl,rd_entry0_m_freeClosed _ _ _ rfl
@@ -102,12 +102,12 @@ private theorem bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
     have eqp := rs_code_unique_l z space fw fn (eqω ▸ bc) code
     apply (Formula.closed_env_l φ cl (fixed ?_)).mp h
     intro j
-    obtain ⟨i,hi,edge⟩ := rows j
+    obtain_dep ⟨i,hi,edge⟩ := rows j
     exact fn.1.2 i _ _ (eqp ▸ edge) ((hp.entries i (r j)).mpr ⟨j,hi,rfl⟩)
   · intro h
     let w : Fin (3+m) → N.Domain := Fin.addCases (Fin.cases ω (Fin.cases l (fun _ => p))) r
     have eq j : w (j.natAdd 3) = r j := Fin.addCases_right j
-    refine ⟨w,?_,?_,?_,?_,?_,(Formula.closed_env_l φ cl (fixed eq)).mpr h⟩
+    refine_pack ⟨w,?_,?_,?_,?_,?_,(Formula.closed_env_l φ cl (fixed eq)).mpr h⟩
     · simp only [w,c,Fin.addCases_left]
       exact space.1
     · simp only [w,c,Fin.addCases_left]
@@ -117,7 +117,7 @@ private theorem bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
     · simp only [w,c,Fin.addCases_left]
       exact code
     · intro j
-      obtain ⟨i,hi⟩ := num_exists_l (ZF.modelsKP z) j.val
+      obtain_dep ⟨i,hi⟩ := num_exists_l (ZF.modelsKP z) j.val
       refine ⟨i,hi,?_⟩
       simp only [w,c,Fin.addCases_left,Fin.addCases_right]
       exact (hp.entries i (r j)).mpr ⟨j,hi,rfl⟩
@@ -133,10 +133,10 @@ private theorem bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : L.M
       ((delta0_image_l e ei ef (num0_delta_l i .newest) ρ).mp ((num0_sat_l zL.1 i ρ .newest).mpr ha))
   refine ⟨fun q hq => ?_,fun i a => ⟨?_,?_⟩⟩
   · obtain ⟨q₀,hq₀,rfl⟩ := (ef p q).mp hq
-    obtain ⟨i,a,pair⟩ := hp.pairs q₀ hq₀
+    obtain_dep ⟨i,a,pair⟩ := hp.pairs q₀ hq₀
     exact ⟨e i,e a,image_kpair_l e ef pair⟩
   · intro edge
-    obtain ⟨i,a,ia,rfl,rfl⟩ := image_entry_pull_l (ZF.modelsKP zL) z.1 e ei ef edge
+    obtain_dep ⟨i,a,ia,rfl,rfl⟩ := image_entry_pull_l (ZF.modelsKP zL) z.1 e ei ef edge
     obtain ⟨j,hj,rfl⟩ := (hp.entries i a).mp ia
     exact ⟨j,number hj,rfl⟩
   · rintro ⟨j,hj,rfl⟩
@@ -147,7 +147,7 @@ private theorem bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : L.M
 
 section
 variable {M : Structure.{u}} (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 固定参数尾在集合模型中给出同长前缀连续的载荷函数，并读取编译所用的实际列。 -/
 theorem bp_pack_map_l {ω B : M.Domain} (space : Baire_d I ω B) (r : List {x // M.mem x B}) :
@@ -155,10 +155,10 @@ theorem bp_pack_map_l {ω B : M.Domain} (space : Baire_d I ω B) (r : List {x //
       ∀ x (hx : M.mem x B) q b, Wt_seq_d I (fun i => ((⟨x,hx⟩ :: r).get i).val) q →
         Rs_pack_d I ω q b → Rd_entry_d x b f := by
   let kp := ZF.modelsKP z
-  obtain ⟨o,empty,_⟩ := space.1.1.1
-  obtain ⟨t,ht⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
-  obtain ⟨n,hn⟩ := num_exists_l kp r.length
-  obtain ⟨f,map⟩ := rs_cons_map_l z space empty (num_mem_l z.1 space.1 hn)
+  obtain_dep ⟨o,empty,_⟩ := space.1.1.1
+  obtain_dep ⟨t,ht⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
+  obtain_dep ⟨n,hn⟩ := num_exists_l kp r.length
+  obtain_dep ⟨f,map⟩ := rs_cons_map_l z space empty (num_mem_l z.1 space.1 hn)
     (ht.function_l I kp hn (fun i => (r.get i).property))
   refine ⟨o,t,f,map,fun x hx q b hq pack => (map.read x b).mpr ⟨hx,q,?_,pack⟩⟩
   refine ⟨hq.pairs,fun i y => ⟨?_,?_⟩⟩
@@ -200,7 +200,7 @@ theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef (a : L.Domain) (v : M.Domain) : M.mem v (e a) ↔ ∃ u, L.mem u a ∧ e u = v :=
     ⟨fun h => ⟨⟨v,tr a.val a.property v h⟩,h,rfl⟩,fun ⟨u,h,hu⟩ => hu ▸ h⟩
-  obtain ⟨o,inc,cover⟩ := wt_ordinal_sort_l z.1 oκ t.ord_support
+  obtain_dep ⟨o,inc,cover⟩ := wt_ordinal_sort_l z.1 oκ t.ord_support
   let r := t.base_support
   obtain ⟨t₀,et⟩ := wt_parameters_reindex_l o r t (fun i hi => (cover i).mpr hi) (fun _ h => h)
   obtain ⟨t₁,lift⟩ := wt_parameters_cons_l o r t₀
@@ -209,9 +209,9 @@ theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A
   let ψ := bp_template_m I true s₁ t₁
   let φ := pure_raise_m ψ
   have cl : φ.FreeClosed := pure_raise_closed_l ψ (bp_template_closed_l I true s₁ t₁)
-  obtain ⟨a,l,F,k,ha,compile⟩ := pr_source_compile_l I z (B := B) hw src.1 (bp_pack_m φ)
+  obtain_dep ⟨a,l,F,k,ha,compile⟩ := pr_source_compile_l I z (B := B) hw src.1 (bp_pack_m φ)
     (bp_pack_closed_l φ cl) reals bX
-  obtain ⟨n,g,hn,hg,_,incr⟩ := wt_support_sequence_l I kp hw oκ o inc
+  obtain_dep ⟨n,g,hn,hg,_,incr⟩ := wt_support_sequence_l I kp hw oκ o inc
   let a₀ (i : Fin o.length) := (o.get i).val
   have aX i := ord (a₀ i) (o.get i).property
   have inH i := ht (o.get i) ((cover _).mp (List.get_mem o i))
@@ -222,14 +222,14 @@ theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A
   let xq := ⟨x,hx⟩ :: r
   let v (i : Fin (r.length + 1)) : L.Domain := ⟨(xq.get i).val,reals _ (xq.get i).property⟩
   have vB i : L.mem (v i) ⟨B,bX⟩ := (xq.get i).property
-  obtain ⟨d,hd⟩ := num_exists_l (ZF.modelsKP zX) (r.length+1)
-  obtain ⟨q,hq⟩ := wt_seq_exists_l U (ZF.modelsKP zX) v
+  obtain_dep ⟨d,hd⟩ := num_exists_l (ZF.modelsKP zX) (r.length+1)
+  obtain_dep ⟨q,hq⟩ := wt_seq_exists_l U (ZF.modelsKP zX) v
   have fq := hq.function_l U (ZF.modelsKP zX) hd vB
-  obtain ⟨b,hb,pack,code⟩ := rs_pack_exists_l zX space (num_mem_l zX.1 space.1 hd) fq
-  obtain ⟨p,hp⟩ := wt_seq_exists_l I kp (fun _ : Fin 1 => b.val)
+  obtain_dep ⟨b,hb,pack,code⟩ := rs_pack_exists_l zX space (num_mem_l zX.1 space.1 hd) fq
+  obtain_dep ⟨p,hp⟩ := wt_seq_exists_l I kp (fun _ : Fin 1 => b.val)
   have fp := hp.function_l I kp h₁ (fun _ => hb)
   have oneω := num_mem_l z.1 hw h₁
-  obtain ⟨j,hj,task,_⟩ := family.index_l z ((family.codes a).mpr ⟨l,F,k,ha⟩)
+  obtain_dep ⟨j,hj,task,_⟩ := family.index_l z ((family.codes a).mpr ⟨l,F,k,ha⟩)
     nω ((family.params p).mpr ⟨one,oneω,fp⟩)
   have read := bp.read_l I ind hj task ha nω oneω (fn0_of_function_l kp fp) (fn0_of_function_l kp fg) incr
   have native := compile a₀ (fun _ : Fin 1 => b.val) n p g hn hg hp aX (fun _ => hb)
@@ -269,7 +269,7 @@ theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A
   let ext := smem_ext_l I src.1 src.2 tr z.1
   have value := bp_template_value_l z hw src.1 ord reals bX weak ext true s t o xq s₁ t₁ es
     ((lift ⟨x,hx⟩).trans et) rfl ty
-  refine ⟨q.val,b.val,p,j,bp_seq_image_l zX z e ei ef hq,pack.image_l zX z e ei ef space fq,hb,hp,task,hj,?_⟩
+  refine_pack ⟨q.val,b.val,p,j,bp_seq_image_l zX z e ei ef hq,pack.image_l zX z e ei ef space fq,hb,hp,task,hj,?_⟩
   exact read.trans (native.trans ((smem_formula_l I src nx _ τ).symm.trans (decoded.trans
     ((Formula.closed_env_l φ cl env).trans ((smem_formula_l I src nx _ τ₀).trans
       ((pure_raise_sat_l ψ ρ₀).trans value))))))

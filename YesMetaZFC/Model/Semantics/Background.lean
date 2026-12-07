@@ -32,19 +32,19 @@ variable {σ : Signature.{u, v, w}} {𝒱 : Sem_background.{u, v, w, x, y} σ}
   (ℳ : Sem_model 𝒱)
 
 /-- 把背景操作与当前模型的符号解释装配给唯一的公式求值器。 -/
-abbrev algebra : Sem_algebra.{u, v, w, x, y} σ where
+noncomputable abbrev algebra : Sem_algebra.{u, v, w, x, y} σ where
   toSem_context := 𝒱.context
   app := ℳ.app
   rel := ℳ.rel
 
 /-- 默认使用当前标准 AST；内部语法视角另由 `Syntax_view` 接入。 -/
-def holds {f} (φ : OpenFormula σ f) : Prop := 𝒱.valid (ℳ.algebra.fm φ)
+noncomputable def holds {f} (φ : OpenFormula σ f) : Prop := 𝒱.valid (ℳ.algebra.fm φ)
 
 /-- 背景相对于标准理论所认可的模型性。 -/
-def models (T : Theory σ) : Prop := ∀ φ, T φ → ℳ.holds φ
+noncomputable def models (T : Theory σ) : Prop := ∀ φ, T φ → ℳ.holds φ
 
 /-- 有限假设由原核的蕴含闭包解释；不添加另一套推导。 -/
-def entails {f} (Γ : Context σ f) (φ : OpenFormula σ f) : Prop :=
+noncomputable def entails {f} (Γ : Context σ f) (φ : OpenFormula σ f) : Prop :=
   ℳ.holds (Context.discharge Γ φ)
 
 end Sem_model
@@ -96,12 +96,12 @@ namespace Native
 variable {σ : Signature.{u, v, w}} (ℳ : Structure.{u, v, w, x} σ)
 
 /-- 原生背景保持原结构的载体 universe。 -/
-abbrev background : Sem_background.{u, v, w, max u x, max u x} σ where
+noncomputable abbrev background : Sem_background.{u, v, w, max u x, max u x} σ where
   context := (algebra ℳ).toSem_context
   valid p := ∀ ρ, p ρ
 
 /-- 原结构的函数、关系在默认背景中的实际解释。 -/
-abbrev model : Sem_model (background ℳ) where
+noncomputable abbrev model : Sem_model (background ℳ) where
   app := (algebra ℳ).app
   rel := (algebra ℳ).rel
 
@@ -160,13 +160,13 @@ namespace Ast
 variable {σ : Signature.{u, v, w}}
 
 /-- 理论内部的标准语法视角：成立表示背景理论可证，而非存在外部模型。 -/
-abbrev background (U : Theory σ) :
+noncomputable abbrev background (U : Theory σ) :
     Sem_background.{u, v, w, max u v w, max u v w} σ where
   context := (algebra σ).toSem_context
   valid φ := Provable U φ
 
 /-- 默认语法模型逐字解释原符号；同一背景也允许其他已核验的符号解释。 -/
-abbrev model (U : Theory σ) : Sem_model (background U) where
+noncomputable abbrev model (U : Theory σ) : Sem_model (background U) where
   app := (algebra σ).app
   rel := (algebra σ).rel
 

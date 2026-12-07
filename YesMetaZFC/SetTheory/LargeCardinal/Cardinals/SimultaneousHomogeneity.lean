@@ -22,7 +22,7 @@ theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain
     ∃ H, M.mem H U ∧ ∀ i n R, Rd_entry_d i n A → Rd_entry_d i R F →
       Mh_hom_d (kp_pair_l (ZF.modelsKP hZF)) n H R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
+  obtain_dep ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
   let φ : BinarySchema 3 := {
     code := closedₛ .existsE (.existsE (.existsE
       (.conj (rd_entry0_m (.bound 4) (.bound 2) (.bound 6))
@@ -38,18 +38,18 @@ theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain
   have aSingle := (fn0_function_l (ZF.modelsKP hZF) arity).1.2
   have fSingle := (fn0_function_l (ZF.modelsKP hZF) colors).1.2
   have qSingle := (fn0_function_l (ZF.modelsKP hZF) hQ).1.2
-  obtain ⟨L, hL, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨L, hL, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := J) (target := U) (by
       intro i hi
-      obtain ⟨n, hn, hin⟩ := arity.2.1 i hi
-      obtain ⟨C, _, hnC⟩ := hQ.2.1 n hn
-      obtain ⟨R, hR, hiR⟩ := colors.2.1 i hi
-      obtain ⟨H, _, hRH⟩ := (tables n C hnC).1.2.1 R hR
+      obtain_dep ⟨n, hn, hin⟩ := arity.2.1 i hi
+      obtain_dep ⟨C, _, hnC⟩ := hQ.2.1 n hn
+      obtain_dep ⟨R, hR, hiR⟩ := colors.2.1 i hi
+      obtain_dep ⟨H, _, hRH⟩ := (tables n C hnC).1.2.1 R hR
       exact ⟨H, (sat i H).mpr ⟨n, C, R, hin, hnC, hiR, hRH⟩⟩)
     (by
       intro i _ H K hh hk
-      obtain ⟨n, C, R, hin, hnC, hiR, hRH⟩ := (sat i H).mp hh
-      obtain ⟨m, D, T, him, hmD, hiT, hTK⟩ := (sat i K).mp hk
+      obtain_dep ⟨n, C, R, hin, hnC, hiR, hRH⟩ := (sat i H).mp hh
+      obtain_dep ⟨m, D, T, him, hmD, hiT, hTK⟩ := (sat i K).mp hk
       have eq := aSingle i n m hin him
       subst m
       have eq := qSingle n C D hnC hmD
@@ -59,20 +59,20 @@ theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain
       exact (fn0_function_l (ZF.modelsKP hZF) (tables n C hnC).1).1.2 R H K hRH hTK)
     (by
       intro i H _ hh
-      obtain ⟨n, C, R, _, hnC, _, hRH⟩ := (sat i H).mp hh
+      obtain_dep ⟨n, C, R, _, hnC, _, hRH⟩ := (sat i H).mp hh
       exact ((tables n C hnC).1.bound_l hRH).2)
   have selected i n R H (hin : Rd_entry_d i n A) (hiR : Rd_entry_d i R F)
       (hiH : Rd_entry_d i H L) : Mh_hom_d I n H R := by
-    obtain ⟨m, C, T, him, hmC, hiT, hTH⟩ := (sat i H).mp ((read i H).mp hiH).2
+    obtain_dep ⟨m, C, T, him, hmC, hiT, hTH⟩ := (sat i H).mp ((read i H).mp hiH).2
     have eq := aSingle i m n him hin
     subst m
     have eq := fSingle i T R hiT hiR
     subst T
     exact (tables n C hmC).2 R H hTH
-  obtain ⟨H, hHU, intersection⟩ := nm_indexed_intersection_l hZF hU.1.2.1 complete hμ index
+  obtain_dep ⟨H, hHU, intersection⟩ := nm_indexed_intersection_l hZF hU.1.2.1 complete hμ index
     (fn0_of_function_l (ZF.modelsKP hZF) hL)
   refine ⟨H, hHU, fun i n R hin hiR => ?_⟩
-  obtain ⟨K, _, hiK⟩ := hL.2.2 i (arity.bound_l hin).1
+  obtain_dep ⟨K, _, hiK⟩ := hL.2.2 i (arity.bound_l hin).1
   exact (selected i n R K hin hiR hiK).mono_l I
     (fun x hx => ((intersection x).mp hx).2 i K hiK)
 

@@ -34,7 +34,7 @@ theorem rr_native_slice_l {N R Γ C W t : M.Domain}
       (carrier x.val.val).mpr ⟨x.val.property, x.property⟩, (hf x).2⟩⟩
   have onto : Function.Surjective e := by
     intro y
-    obtain ⟨x, hx, hxy⟩ := (image y.val.val).mp y.property
+    obtain_dep ⟨x, hx, hxy⟩ := (image y.val.val).mp y.property
     let a : (rt_model_l U nu).Domain := ⟨⟨x, ((carrier x).mp hx).1⟩, ((carrier x).mp hx).2⟩
     exact ⟨a, Subtype.ext (Subtype.ext (ft.1.1.2 x (f a) y.val.val (hf a).2 hxy))⟩
   have atoms x y : (rt_model_l U nu).mem x y ↔ (rt_model_l V nv).mem (e x) (e y) := by

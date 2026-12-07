@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_cross_functions_l {N T Γ Y S H k D t G : M.Domain}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y Y)
@@ -62,13 +62,13 @@ theorem rr_cross_functions_l {N T Γ Y S H k D t G : M.Domain}
     constructor
     · intro decode
       refine ⟨fg, fun s hs => ?_⟩
-      obtain ⟨v, hv, hsv⟩ := fF.2.1 s hs
-      obtain ⟨y, hy, hvy⟩ := fk.1.2.2 v hv
-      obtain ⟨x, hx, hsx⟩ := ft.2.1 s hs
-      exact ⟨v, hv, y, hy, hsv, hvy, (decode s ⟨x, hx⟩ ⟨y, hy⟩ hsx).mpr (point s v y x hsv hvy hsx)⟩
+      obtain_dep ⟨v, hv, hsv⟩ := fF.2.1 s hs
+      obtain_dep ⟨y, hy, hvy⟩ := fk.1.2.2 v hv
+      obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s hs
+      exact_pack ⟨v, hv, y, hy, hsv, hvy, (decode s ⟨x, hx⟩ ⟨y, hy⟩ hsx).mpr (point s v y x hsv hvy hsx)⟩
     · intro comp s x y hsx
-      obtain ⟨v, hv, hsv⟩ := fF.2.1 s (ft.bound_l hsx).1
-      obtain ⟨z, hz, hvz⟩ := fk.1.2.2 v hv
+      obtain_dep ⟨v, hv, hsv⟩ := fF.2.1 s (ft.bound_l hsx).1
+      obtain_dep ⟨z, hz, hvz⟩ := fk.1.2.2 v hv
       have value := point s v z x.val hsv hvz hsx
       have read := (comp.value_l fF key hsv).mpr hvz
       constructor
@@ -83,25 +83,25 @@ theorem rr_cross_functions_l {N T Γ Y S H k D t G : M.Domain}
   intro g
   constructor
   · rintro ⟨hg, bounded⟩
-    obtain ⟨fg, B, f', fn', decode⟩ := (family g).mp hg
+    obtain_dep ⟨fg, B, f', fn', decode⟩ := (family g).mp hg
     have fn : Fn0_d d' a' f' := fn'.retarget_l (fun x y hxy => by
-      obtain ⟨s, hs, hsx⟩ := (pred d.val d'.val hd x.val).mp (fn'.bound_l hxy).1
+      obtain_dep ⟨s, hs, hsx⟩ := (pred d.val d'.val hd x.val).mp (fn'.bound_l hxy).1
       have hsD := (dc s).mpr ⟨((carrier s).mp (fk.1.input_mem_of_pairMember hsx)).1, hs⟩
       exact bounded s y.val ((decode s x y ((rt.2 s x.val).mpr ⟨hsD, hsx⟩)).mpr hxy))
-    obtain ⟨f, hf, hff, fn⟩ := rr_cross_capture_l I nx ny hN ey U d a p trans carrier fk image pred closed hp product d' a' f' hd ha fn
-    obtain ⟨D', A, F, dc', ac, fF, graph⟩ := smdl_graph_l hZF nx hN.1 d a f fn
+    obtain_dep ⟨f, hf, hff, fn⟩ := rr_cross_capture_l I nx ny hN ey U d a p trans carrier fk image pred closed hp product d' a' f' hd ha fn
+    obtain_dep ⟨D', A, F, dc', ac, fF, graph⟩ := smdl_graph_l hZF nx hN.1 d a f fn
     have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
     subst D'
     have fF := fF.mono_target_l (fun v hv => (carrier v).mpr ⟨((ac v).mp hv).1,
       trans a haU ⟨v, ((ac v).mp hv).1⟩ ((ac v).mp hv).2⟩)
-    exact ⟨f, F, hf, fn, fF, graph, (exchange f f' hff fn fF graph fg).mp decode⟩
+    exact_pack ⟨f, F, hf, fn, fF, graph, (exchange f f' hff fn fF graph fg).mp decode⟩
   · rintro ⟨f, F, hf, fn, fF, graph, comp⟩
-    obtain ⟨v, hv, hfv⟩ := fk.1.2.2 f.val ((carrier f.val).mpr ⟨f.property, hf⟩)
+    obtain_dep ⟨v, hv, hfv⟩ := fk.1.2.2 f.val ((carrier f.val).mpr ⟨f.property, hf⟩)
     let f' : Y₀.Domain := ⟨v, hv⟩
     have moved := rr_native_function_l I nx ny hN.1 ey U trans carrier fk pred d a f d' a' f' hd ha hfv fn
     refine ⟨(family g).mpr ⟨comp.1, a', f', moved.1, (exchange f f' hfv fn fF graph comp.1).mpr comp⟩, ?_⟩
     intro s y hsy
-    obtain ⟨v, hv, hsv⟩ := fF.2.1 s (comp.1.bound_l hsy).1
+    obtain_dep ⟨v, hv, hsv⟩ := fF.2.1 s (comp.1.bound_l hsy).1
     let s' : N₀.Domain := ⟨s, ((dc s).mp (fF.bound_l hsv).1).1⟩
     let v' : N₀.Domain := ⟨v, ((carrier v).mp hv).1⟩
     exact (pred a.val a'.val ha y).mpr ⟨v, (fn.bound_l ((graph s' v').mp hsv)).2,

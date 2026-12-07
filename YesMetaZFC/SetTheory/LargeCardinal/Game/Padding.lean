@@ -12,11 +12,11 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω X η C : M.Domain} (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 38)
-local notation "p" => (fun i => Subtype.val (Env.bound ρ i))
-local notation "σ" => (Fin.cases (p 31) (Fin.cases (p 32) (Fin.cases (p 33) (Fin.cases (p 34)
+local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
+local_alias "σ" => (Fin.cases (p 31) (Fin.cases (p 32) (Fin.cases (p 33) (Fin.cases (p 34)
   (Fin.cases (p 35) (Fin.cases (p 36) (fun _ => p 37)))))))
 
 theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z₀ : M.Domain}
@@ -54,25 +54,25 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
         ∃ π₂, It_map_d G₂ o β π₂ ∧ Rd_entry_d Cᵣ C' π₂ ∧ Tg_anchor_d I γ Z₀ N R' π₂ ∧
           Tg_past_update_d hZF ω X (p 5) α X R μ K η C L W N κ' j J J₂
             (fun i => ((tg_round_env_d ρ v).bound i).val) := by
-  obtain ⟨ag, az, ar, af⟩ := anchor.read_l (ZF.modelsKP hZF) owner.source.transitive mx
-  obtain ⟨v, valid⟩ := tg_successor_read_l ρ seed ((context.kernel_mem_l owner.source.transitive owner.source.code (context.read_l hZF owner.source).1.transitive nc).renew_l ρ seed)
+  obtain_dep ⟨ag, az, ar, af⟩ := anchor.read_l (ZF.modelsKP hZF) owner.source.transitive mx
+  obtain_dep ⟨v, valid⟩ := tg_successor_read_l ρ seed ((context.kernel_mem_l owner.source.transitive owner.source.code (context.read_l hZF owner.source).1.transitive nc).renew_l ρ seed)
   let ε := tg_round_env_d ρ v
-  obtain ⟨β, T₁, J₁, G₁, E₁, c₁, id, padded, pad, hc₁, nextNode, edge₁, identity, empty⟩ := tree.pad_l hZF succ
+  obtain_dep ⟨β, T₁, J₁, G₁, E₁, c₁, id, padded, pad, hc₁, nextNode, edge₁, identity, empty⟩ := tree.pad_l hZF succ
   have eq := tree.tree.diagram.model_function.2 ξ c₁ c hc₁ hc
   subst c₁
   have oldNode := pad.2.2.1 ξ c hc
   have oldRoot := (pad.2.2.2.1 o ξ π succ.predecessor_mem).mpr root
   have embed := padded.tree.diagram.elementary ξ α id c X R c X R edge₁ oldNode nextNode mx.1 mx.1
   have fixed x (hx : M.mem x X) : Rd_entry_d x x id := by
-    obtain ⟨y, _, hxy⟩ := embed.1.1.2.2 x hx
+    obtain_dep ⟨y, _, hxy⟩ := embed.1.1.2.2 x hx
     exact (identity x y hxy).symm ▸ hxy
   obtain ⟨π₁, root₁⟩ := padded.tree.diagram.map_l hZF (padded.tree.diagram.order.root_l hZF ho α pad.1.predecessor_mem)
   have iRoot₁ := padded.tree.diagram.comp o ξ α π id π₁ oldRoot edge₁ root₁ Cᵣ C C iRoot (fixed C context.member)
   have anchor₁ := Tg_anchor_d.of_mem_l hZF mx owner.source.transitive ag az ar
     (fun x hx => padded.tree.diagram.comp o ξ α π id π₁ oldRoot edge₁ root₁ x x x (af x hx)
       (fixed x (owner.source.transitive Z₀ az x hx)))
-  obtain ⟨ζ, V, hV, rank, hζ, hVC, hζδ, hκV⟩ := context.round_scope_l hZFC nc ε owner hw valid
-  obtain ⟨β₂, T₂, J₂, G₂, E₂, H₂, d, j, N, R', K₀, L, F, κ', U', D', u', η', C', W,
+  obtain_dep ⟨ζ, V, hV, rank, hζ, hVC, hζδ, hκV⟩ := context.round_scope_l hZFC nc ε owner hw valid
+  obtain_dep ⟨β₂, T₂, J₂, G₂, E₂, H₂, d, j, N, R', K₀, L, F, κ', U', D', u', η', C', W,
     result, ext, target, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights,
     hU, hD, hu, reply, iη, iC, context', legal, hW, hWC, common, level, hQW, hwW, agreement, fixedV⟩ :=
     context.round_l hZFC nc ε context owner owner padded pad.1 nextNode oldNode mx mx
@@ -87,10 +87,10 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
     (limit.1.mem bound).transitive _ hκτ x (lower x hx)
   have hκL := limit.1.transitive (v 15).val bound (p 5) hκτ
   have copy := fixedV
-  obtain ⟨V₀, hV₀, rank₀, _, _, pointwise⟩ := copy
+  obtain_dep ⟨V₀, hV₀, rank₀, _, _, pointwise⟩ := copy
   have hgL := ordinal_down_l (ZF.modelsKP hZF) (ar.ordinal_l az) limit.1 lower hκL
   have hgW := common.ordinal_subset_l hZF owner.source.transitive hW γ hgL
-  obtain ⟨hzW, rzW⟩ := common.rank_l hZF owner.source.transitive hW limit hgW az ar
+  obtain_dep ⟨hzW, rzW⟩ := common.rank_l hZF owner.source.transitive hW limit hgW az ar
   have sz := (rank₀.compare_l hZF owner.source.transitive hV₀ az ar lower).1
   have anchor₂ := Tg_anchor_d.of_mem_l hZF mn ready.source.transitive
     (ready.source.transitive W level.member γ hgW) (ready.source.transitive W level.member Z₀ hzW)
@@ -101,7 +101,7 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
     (limit.1.transitive _ hκL) limit hWC common bound hwW (limit.1.transitive _ hκL)
     ready.source.transitive level.member level.hierarchy subset hV₀ rank₀ pointwise
     (fun i d hi => ext.2.2.1 i d (pad.2.2.1 i d hi)) (ext.2.2.1 α c nextNode) mx
-  exact ⟨v, valid, high, β, T₁, J₁, G₁, E₁, id, π₁, padded, pad, nextNode, edge₁, identity, empty,
+  exact_pack ⟨v, valid, high, β, T₁, J₁, G₁, E₁, id, π₁, padded, pad, nextNode, edge₁, identity, empty,
     root₁, iRoot₁, anchor₁, β₂, T₂, J₂, G₂, E₂, H₂, d, j, N, R', K₀, L, F, κ', U', D', u', η', C', W,
     result, ext, target, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights,
     hU, hD, hu, reply, iη, iC, context', legal, hW, hWC, common, level, hQW, hwW, agreement, fixedV,

@@ -11,12 +11,12 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- 从给定函数图中分离 Cantor 对角集的模式。 -/
-private def cantorDiagonalSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def cantorDiagonalSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .neg <| .existsE <| .conj (Definitional.Project.Formula.orderedPairMem
       𝒞 (.bound 1) (.bound 0) (.bound 2)) (.mem (.bound 1) (.bound 0))
 /-- 生成 `x ↦ ⟨x, {x}⟩` 函数图成员的模式。 -/
-private def singletonGraphSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def singletonGraphSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.BinarySchema 0 where
   code := closedₛ .existsE <| .conj (Definitional.Project.Formula.isSingleton (.bound 0) (.bound 2)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 /-- 对角模式恰好表达 `x ∉ f(x)`。 -/

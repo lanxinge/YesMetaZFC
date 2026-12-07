@@ -24,13 +24,13 @@ set_predicate Ck_pool_d / ck_pool_m (B b D W) in M :=
 theorem ck_pool_exists_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (D : M.Domain) :
     ∃ W, Ck_pool_d B b D W := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨a,check,_,_⟩ := zf_check_l M hZF hb D
+  obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF hb D
   obtain ⟨S,domain⟩ := entry_domain_l M hZF a
   have checks s : M.mem s S ↔ ∃ d, M.mem d D ∧ Check_d M b d s := by
     apply (domain s).trans
     constructor
     · rintro ⟨p,v,vs,vA⟩
-      obtain ⟨d,t,hd,ct,pair⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) check v).mp vA
+      obtain_dep ⟨d,t,hd,ct,pair⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) check v).mp vA
       obtain ⟨eq,_⟩ := kpair_injective_l M vs pair
       exact ⟨d,hd,eq.symm ▸ ct⟩
     · rintro ⟨d,hd,ct⟩
@@ -41,11 +41,11 @@ theorem ck_pool_exists_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (
   refine ⟨W,fun t => (power t).trans ?_⟩
   constructor
   · intro sub v hv
-    obtain ⟨s,hs,p,hp,pair⟩ := (product v).mp (sub v hv)
-    obtain ⟨d,hd,ct⟩ := (checks s).mp hs
-    exact ⟨s,p,d,pair,hp,hd,ct⟩
+    obtain_dep ⟨s,hs,p,hp,pair⟩ := (product v).mp (sub v hv)
+    obtain_dep ⟨d,hd,ct⟩ := (checks s).mp hs
+    exact_pack ⟨s,p,d,pair,hp,hd,ct⟩
   · intro bounded v hv
-    obtain ⟨s,p,d,pair,hp,hd,ct⟩ := bounded v hv
+    obtain_dep ⟨s,p,d,pair,hp,hd,ct⟩ := bounded v hv
     exact (product v).mpr ⟨s,(checks s).mpr ⟨d,hd,ct⟩,p,hp,pair⟩
 
 theorem Ck_pool_d.unique_l (hE : Extensional M) {B b D W V : M.Domain}
@@ -56,7 +56,7 @@ theorem Ck_bound_d.name_l (hZF : M.Models ZF) {B b D t : M.Domain}
     (bound : Ck_bound_d B b D t) (hb : M.mem b B) : Name_d M B t := by
   apply (name_unfold_l M (name_ops_l M hZF) B t).mpr
   intro v hv
-  obtain ⟨s,p,d,pair,hp,_,check⟩ := bound v hv
+  obtain_dep ⟨s,p,d,pair,hp,_,check⟩ := bound v hv
   exact ⟨s,p,pair,hp,check_name_l M (check_range_l M hZF) hb check⟩
 
 theorem Ck_pool_d.name_l (hZF : M.Models ZF) {B b D W t : M.Domain}
@@ -69,16 +69,16 @@ theorem Ck_pool_d.represent_l (hZF : M.Models ZF) {B R z b D W a : M.Domain}
     (check : Check_d M b D a) {U : M.Domain → Prop} (g : Generic_d M B R z U)
     {x y : (extension_l M hZF B R z U).Domain} (value : Qval_d M B R z U a y)
     (sub : ∀ v, v ∈ x → v ∈ y) : ∃ t, M.mem t W ∧ Qval_d M B R z U t x := by
-  obtain ⟨s,_,sx⟩ := value_name_l x
-  obtain ⟨S,ha,hS⟩ := check_name_l M (check_range_l M hZF) hb check
-  obtain ⟨t,nt,_,bound,tx⟩ := normalize_name_l O hZF g hS ha sx value sub
+  obtain_dep ⟨s,_,sx⟩ := value_name_l x
+  obtain_dep ⟨S,ha,hS⟩ := check_name_l M (check_range_l M hZF) hb check
+  obtain_dep ⟨t,nt,_,bound,tx⟩ := normalize_name_l O hZF g hS ha sx value sub
   refine ⟨t,(pool t).mpr ?_,tx⟩
   intro v hv
-  obtain ⟨s,p,pair,hp,_⟩ := (name_unfold_l M (name_ops_l M hZF) B t).mp nt v hv
-  obtain ⟨q,⟨u,up,hu⟩,_⟩ := bound s p ⟨v,pair,hv⟩
-  obtain ⟨d,s',hd,cs,up'⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) check u).mp hu
+  obtain_dep ⟨s,p,pair,hp,_⟩ := (name_unfold_l M (name_ops_l M hZF) B t).mp nt v hv
+  obtain_dep ⟨q,⟨u,up,hu⟩,_⟩ := bound s p ⟨v,pair,hv⟩
+  obtain_dep ⟨d,s',hd,cs,up'⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) check u).mp hu
   obtain ⟨eq,_⟩ := kpair_injective_l M up up'
-  exact ⟨s,p,d,pair,hp,hd,eq.symm ▸ cs⟩
+  exact_pack ⟨s,p,d,pair,hp,hd,eq.symm ▸ cs⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -104,7 +104,7 @@ theorem ck_pools_l (B D : M.Domain) : ∃ U, ∀ t,
   obtain ⟨U,union⟩ := KP.exists_union (ZF.modelsKP hZF) V
   refine ⟨U,fun t => (union t).trans ⟨?_,?_⟩⟩
   · rintro ⟨W,hW,ht⟩
-    obtain ⟨b,hb,pool⟩ := (range W).mp hW
+    obtain_dep ⟨b,hb,pool⟩ := (range W).mp hW
     exact ⟨b,hb,((read b W).mp pool t).mp ht⟩
   · rintro ⟨b,hb,bound⟩
     obtain ⟨W,pool⟩ := ck_pool_exists_l hZF hb D

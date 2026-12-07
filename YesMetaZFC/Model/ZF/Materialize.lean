@@ -1,5 +1,113 @@
-import YesMetaZFC.Model.ZF.Reach
+import YesMetaZFC.Model.ZF.Semantics
 
+section _merged_0_Reach
+/-! # 一阶可定义见证的共尾性
+
+在高度 r 处，一条带参查询贡献其见证的最小秩。高度 b 若连同有限序数和
+参数秩至多为 b 的全部查询共尾于 r，就称它能到达 r。取所有这样的查询，
+使整个定义既不需要选共尾映射，也不需要把公式或参数编码成模型内的集合。
+-/
+namespace YesMetaZFC.Model.RankModel
+open Zermelo
+universe u
+
+noncomputable def rk_scan (r : V.{u}) (q : Query V.{u}) : V.{u} → Prop :=
+  rk_min fun y => y ≺ r ∧ q.holds (· ≺ r) y
+
+noncomputable def rk_reach (r b : V.{u}) : Prop := ∀ t, t ≺ r →
+  t ≼ b ∨ (∃ n, V.nat n ≺ r ∧ t ≼ V.nat n) ∨
+    ∃ (q : Query V.{u}) (y : V.{u}), q.bounded b ∧ rk_scan r q y ∧ t ≼ y
+
+noncomputable def rk_good (r : V.{u}) : Prop :=
+  (∃ t, t ≺ r) → ∃ b, b ≺ r ∧ rk_reach r b
+
+/-- 所有不高于 x 的秩都能到达时，把 x 纳入模型。 -/
+noncomputable def rk_domain (x : V.{u}) : Prop := ∀ r, r ≼ x → rk_good r
+
+theorem rk_domain_mem (em : EM) {a x : V.{u}} (ha : rk_domain a) (hx : x ∈ a) : rk_domain x :=
+  fun r h => ha r (rk_trans h (rk_weaken (rk_mem em hx)))
+
+theorem rk_cut {r s : V.{u}} (h : r ≼ s) (k : s ≼ r) (x : V.{u}) : x ≺ r ↔ x ≺ s :=
+  ⟨fun e => rk_lt_le e h, fun e => rk_lt_le e k⟩
+
+theorem rk_min_congr {P Q : V.{u} → Prop} (h : ∀ x, P x ↔ Q x) (a : V.{u}) :
+    rk_min P a ↔ rk_min Q a :=
+  ⟨fun ⟨p, hp⟩ => ⟨(h a).mp p, fun b hb => hp b ((h b).mpr hb)⟩,
+   fun ⟨q, hq⟩ => ⟨(h a).mpr q, fun b hb => hq b ((h b).mp hb)⟩⟩
+
+theorem rk_scan_congr {r s : V.{u}} (h : r ≼ s) (k : s ≼ r) (q : Query V.{u}) (y : V.{u}) :
+    rk_scan r q y ↔ rk_scan s q y :=
+  rk_min_congr (fun x => and_congr (rk_cut h k x) (q.holds_congr (rk_cut h k) (V.eq_refl x))) y
+
+theorem rk_reach_mono {r s a b : V.{u}} (h : r ≼ s) (k : s ≼ r) (e : a ≼ b)
+    (p : rk_reach r a) : rk_reach s b := by
+  intro t ht
+  rcases p t (rk_lt_le ht k) with v | ⟨n, hn, hv⟩ | ⟨q, y, hq, hy, hv⟩
+  · exact .inl (rk_trans v e)
+  · exact .inr (.inl ⟨n, rk_lt_le hn h, hv⟩)
+  · exact .inr (.inr ⟨q, y, fun i => rk_trans (hq i) e, (rk_scan_congr h k q y).mp hy, hv⟩)
+
+theorem rk_good_congr {r s : V.{u}} (h : r ≼ s) (k : s ≼ r) (p : rk_good r) : rk_good s := by
+  rintro ⟨t, ht⟩
+  obtain_dep ⟨b, hb, hr⟩ := p ⟨t, rk_lt_le ht k⟩
+  exact ⟨b, rk_lt_le hb h, rk_reach_mono h k (rk_refl _) hr⟩
+
+theorem rk_domain_empty : rk_domain V.empty.{u} := by
+  rintro r hr ⟨t, ht⟩
+  obtain ⟨i, _⟩ := rk_lt_le ht hr
+  exact i.elim
+
+private theorem below_succ {x a : V.{u}} (h : x ≺ V.succ a) : x ≼ a := by
+  obtain ⟨i, hi⟩ := h
+  cases i with
+  | inl j => exact rk_trans hi (rk_child_le a j)
+  | inr _ => exact hi
+
+theorem rk_domain_succ (em : EM) {a : V.{u}} (ha : rk_domain a) : rk_domain (V.succ a) := by
+  intro r hr
+  rcases em (V.succ a ≼ r) with hs | hn
+  · apply rk_good_congr hs hr
+    exact fun _ => ⟨a, ⟨.inr ⟨⟩, rk_refl _⟩, fun _ ht => .inl (below_succ ht)⟩
+  · exact ha r (below_succ (rk_not_le em hn))
+
+/-- 量词域含有实际的 ω 树及其每个有限序数。 -/
+theorem rk_domain_omega (em : EM) : rk_domain V.omega.{u} := by
+  have finite (n : Nat) : rk_domain (V.nat.{u} n) := by
+    induction n with | zero => exact rk_domain_empty | succ n ih => exact rk_domain_succ em ih
+  intro r hr
+  rcases em (V.omega ≼ r) with hs | hn
+  · apply rk_good_congr hs hr
+    refine fun _ => ⟨V.empty, ⟨⟨0⟩, rk_refl _⟩,?_⟩
+    rintro t ⟨i, hi⟩
+    exact .inr (.inl ⟨i.down, rk_child V.omega i, hi⟩)
+  · obtain ⟨i, hi⟩ := rk_not_le em hn
+    exact finite i.down r hi
+
+/-- 第一个不可达高度以下恰为模型的量词域。 -/
+theorem rk_domain_cut (em : EM) {r : V.{u}} (h : rk_min (fun a => ¬ rk_good a) r) (x : V.{u}) :
+    rk_domain x ↔ x ≺ r := by
+  constructor
+  · intro hx
+    exact rk_not_le em fun hr => h.1 (hx r hr)
+  · intro hx s hs
+    exact em_dn em fun hn => rk_irrefl r (rk_le_lt (h.2 s hn) (rk_le_lt hs hx))
+
+/-- 若 r 不可达，则任意固定参数界都给出一个统一的见证秩界。 -/
+theorem rk_cut_bound (em : EM) {r b : V.{u}} (hr : ¬ rk_reach r b) :
+    ∃ t, t ≺ r ∧ ∀ (q : Query V.{u}) y, q.bounded b → rk_scan r q y → y ≺ t := by
+  apply em_dn em
+  intro hn
+  apply hr
+  intro t ht
+  apply Or.inr ∘ Or.inr
+  apply em_dn em
+  intro hn'
+  exact hn ⟨t, ht, fun q y hq hy => rk_not_le em fun he => hn' ⟨q, y, hq, hy, he⟩⟩
+
+end YesMetaZFC.Model.RankModel
+end _merged_0_Reach
+
+section _merged_1_Materialize
 /-! # 由可访问性得到秩的共同上界
 
 沿用 Carneiro 在 ConZF 中的两步递归，先求参数界 g，再枚举 V_(g+1) 中的有限参数。
@@ -10,13 +118,13 @@ namespace YesMetaZFC.Model.RankModel
 open Zermelo
 universe u
 
-private abbrev Spec := V.{u} → Prop
-private def unique_rank (P : Spec.{u}) := ∀ {a b}, P a → P b → a ≼ b
+private noncomputable abbrev Spec := V.{u} → Prop
+private noncomputable def unique_rank (P : Spec.{u}) := ∀ {a b}, P a → P b → a ≼ b
 
-private def low (P : Spec.{u}) (b : V.{u}) : Prop :=
+private noncomputable def low (P : Spec.{u}) (b : V.{u}) : Prop :=
   ∃ r, P r ∧ rk_min (fun z => z ≺ r ∧ rk_reach r z) b
 
-private def output (P : Spec.{u}) (q : Query V.{u}) (y : V.{u}) : Prop :=
+private noncomputable def output (P : Spec.{u}) (q : Query V.{u}) (y : V.{u}) : Prop :=
   ∃ r, P r ∧ rk_scan r q y
 
 private inductive Child : Spec.{u} → Spec.{u} → Prop where
@@ -44,19 +152,19 @@ private theorem child_nonempty {P B : Spec.{u}} (h : Child B P) : ∃ y, B y := 
   cases h with | low h | query _ h => exact h
 
 /-- 把依赖于命题证明的一棵树并入结果。命题为空时得到空树。 -/
-private def guard (p : Prop) (f : p → V.{u}) : V.{u} :=
+private noncomputable def guard (p : Prop) (f : p → V.{u}) : V.{u} :=
   .sup ((h : PLift p) × (f h.down).idx) fun j => (f j.1.down).elem j.2
 
 private theorem guard_le {p : Prop} {f : p → V.{u}} (h : p) : f h ≼ guard p f :=
   rk_le_iff.mpr fun i => ⟨⟨⟨h⟩, i⟩, rk_refl _⟩
 
-private def param_bound (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
+private noncomputable def param_bound (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
   guard (∃ b, low P b) fun h => rec (low P) (.low h)
 
-private def branch (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) (q : Query V.{u}) : V.{u} :=
+private noncomputable def branch (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) (q : Query V.{u}) : V.{u} :=
   guard (∃ y, output P q y) fun h => rec (output P q) (.query q h)
 
-private def step (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
+private noncomputable def step (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
   let g := param_bound P rec
   let a := rk_level (V.succ g)
   .sup (Option (ULift.{u} Nat ⊕ Query a.idx)) fun
@@ -64,7 +172,7 @@ private def step (P : Spec.{u}) (rec : ∀ B, Child B P → V.{u}) : V.{u} :=
     | some (.inl n) => V.nat n.down
     | some (.inr k) => branch P rec (k.map a.elem)
 
-private def bound (P : Spec.{u}) (h : Acc Child P) : V.{u} :=
+private noncomputable def bound (P : Spec.{u}) (h : Acc Child P) : V.{u} :=
   Acc.rec (motive := fun _ _ => V.{u}) (fun P _ rec => step P rec) h
 
 private theorem bound_eq (P : Spec.{u}) (h : Acc Child P) :
@@ -121,3 +229,4 @@ theorem rk_family_bound (em : EM) {ι : Type u} (P : ι → V.{u} → Prop)
   exact ⟨y, hy.1.2, i, (realize em (s i) hy hy.1.1).2 _⟩
 
 end YesMetaZFC.Model.RankModel
+end _merged_1_Materialize

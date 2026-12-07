@@ -14,14 +14,14 @@ universe u
 
 /-- 对任意有限参数列，每个有限可实现的可计算一元型在原模型内实现。
     在集合论中，有限个待求对象可编码为同一个有序组。 -/
-def Mv_saturated_d (M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ) : Prop :=
+noncomputable def Mv_saturated_d (M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ) : Prop :=
   ∀ (Δ : SortContext ℒ) (η : Logic.FirstOrder.Env M [] Δ) (p : OpenFormula ℒ (.set :: Δ) → Prop),
     Arithmetic.Recursive.RecSet_d (fun k => ∃ φ, p φ ∧ formula_encode pure_symbols_l φ = k) →
     (∀ l : List (OpenFormula ℒ (.set :: Δ)), (∀ φ ∈ l, p φ) →
       ∃ x, ∀ φ ∈ l, φ.satisfies (η.pushFree x)) →
     ∃ x, ∀ φ, p φ → φ.satisfies (η.pushFree x)
 
-def Mv_ccsm_d (T : Logic.FirstOrder.Theory ℒ) (M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ) : Prop :=
+noncomputable def Mv_ccsm_d (T : Logic.FirstOrder.Theory ℒ) (M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ) : Prop :=
   Theory.Models M T ∧ Mv_saturated_d M ∧ ∃ e : Nat → M.Carrier .set, Function.Surjective e
 
 end YesMetaZFC.SetTheory.Multiverse

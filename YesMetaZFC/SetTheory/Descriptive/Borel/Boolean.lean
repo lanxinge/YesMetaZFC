@@ -53,7 +53,7 @@ theorem br_extend_l (hZF : M.Models ZF) {T R L N U A V a}
     (h : Br_part_d T R L N U A V) (ha : M.mem a T) (hna : ¬ M.mem a A)
     (hp : ∀ b, M.mem b T → Rd_entry_d b a R → M.mem b A) :
     ∃ C W, Br_part_d T R L N U C W ∧ M.mem a C := by
-  obtain ⟨C, hC⟩ := KP.exists_insert (ZF.modelsKP hZF) A a
+  obtain_dep ⟨C, hC⟩ := KP.exists_insert (ZF.modelsKP hZF) A a
   let ρ : Env M 7 := ((((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push R).push L).push N).push U).push V).push a
   let φ : UnarySchema 7 := {
     code := closedₛ .disj (.mem .newest (.bound 2)) (.conj (Formula.extensionalEq .newest (.bound 1))
@@ -61,7 +61,7 @@ theorem br_extend_l (hZF : M.Models ZF) {T R L N U A V a}
   have hφ b : φ.denote ρ b ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) := by
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, br_step_sat_l hZF.1]; rfl
-  obtain ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ C
+  obtain_dep ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ C
   have hW b : M.mem b W ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) :=
     ((hW' b).trans (and_congr_right fun _ => hφ b)).trans
       ⟨And.right, fun h' => ⟨(hC b).mpr (h'.elim (fun hb => Or.inl (h.2.1 b hb)) (fun hb => Or.inr hb.1)), h'⟩⟩
@@ -92,8 +92,8 @@ theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_re
   have hp v a : (φ v).denote ρ a ↔ ∃ C W, Br_part_d T R L N U C W ∧ M.mem a (if v then W else C) := by
     cases v <;> simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       br_part_sat_l hZF.1, Formula.satisfies_mem_iff, Bool.false_eq_true, ↓reduceIte] <;> rfl
-  obtain ⟨A, hA'⟩ := ZF.separation_exists_d hZF (φ false) ρ T
-  obtain ⟨V, hV'⟩ := ZF.separation_exists_d hZF (φ true) ρ T
+  obtain_dep ⟨A, hA'⟩ := ZF.separation_exists_d hZF (φ false) ρ T
+  obtain_dep ⟨V, hV'⟩ := ZF.separation_exists_d hZF (φ true) ρ T
   have hA a : M.mem a A ↔ ∃ C W, Br_part_d T R L N U C W ∧ M.mem a C :=
     ((hA' a).trans (and_congr_right fun _ => hp false a)).trans
       ⟨And.right, fun h => ⟨h.elim fun C h => h.elim fun W h => h.1.1 a h.2, h⟩⟩
@@ -102,18 +102,18 @@ theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_re
       ⟨And.right, fun h => ⟨h.elim fun C h => h.elim fun W h => h.1.1 a (h.1.2.1 a h.2), h⟩⟩
   have agree {C W a} (h : Br_part_d T R L N U C W) (ha : M.mem a C) : M.mem a V ↔ M.mem a W := by
     refine ⟨fun hv => ?_, fun hv => (hV a).mpr ⟨C, W, h, hv⟩⟩
-    obtain ⟨E, Z, hz, haz⟩ := (hV a).mp hv
+    obtain_dep ⟨E, Z, hz, haz⟩ := (hV a).mp hv
     exact (br_agree_l hZF hw hz h a (hz.2.1 a haz) ha).mp haz
   have part : Br_part_d T R L N U A V := by
     refine ⟨fun a ha => ((hA' a).mp ha).1, ?_, ?_, ?_⟩
     · intro a ha
-      obtain ⟨C, W, h, ha⟩ := (hV a).mp ha
+      obtain_dep ⟨C, W, h, ha⟩ := (hV a).mp ha
       exact (hA a).mpr ⟨C, W, h, h.2.1 a ha⟩
     · intro a ha b hb hr
-      obtain ⟨C, W, h, ha⟩ := (hA a).mp ha
+      obtain_dep ⟨C, W, h, ha⟩ := (hA a).mp ha
       exact (hA b).mpr ⟨C, W, h, h.2.2.1 a ha b hb hr⟩
     · intro a ha
-      obtain ⟨C, W, h, ha⟩ := (hA a).mp ha
+      obtain_dep ⟨C, W, h, ha⟩ := (hA a).mp ha
       exact (agree h ha).trans ((h.2.2.2 a ha).trans
         (br_step_congr_l (fun b hb hr => (agree h (h.2.2.1 a ha b hb hr)).symm)))
   have full : M.MemberSubset T A := by
@@ -125,7 +125,7 @@ theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_re
       classical
       by_cases h : M.mem a A
       · exact h
-      · obtain ⟨C, W, hw, hac⟩ := br_extend_l hZF part ha h (fun b hb hr => (hψ b).mp (ih b hb hr))
+      · obtain_dep ⟨C, W, hw, hac⟩ := br_extend_l hZF part ha h (fun b hb hr => (hψ b).mp (ih b hb hr))
         exact (hA a).mpr ⟨C, W, hw, hac⟩))
     exact fun a ha => (hψ a).mp (all a ha)
   have ev : Br_eval_d T R L N U V := ⟨fun a ha => part.1 a (part.2.1 a ha),

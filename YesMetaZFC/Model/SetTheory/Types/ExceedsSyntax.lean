@@ -11,8 +11,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 任意子域上的双射在其外取恒等；不需要域是外部有限集。 -/
 theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
@@ -30,10 +30,10 @@ theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
-  obtain ⟨θ,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := m) (target := m)
+  obtain_dep ⟨θ,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := m) (target := m)
     (fun i _ => by
       by_cases hi : M.mem i n
-      · obtain ⟨j,_,ij⟩ := bij.1.1.2.2 i hi
+      · obtain_dep ⟨j,_,ij⟩ := bij.1.1.2.2 i hi
         exact ⟨j,(sat i j).mpr (Or.inl ij)⟩
       · exact ⟨i,(sat i i).mpr (Or.inr ⟨hi,rfl⟩)⟩)
     (fun i _ x y hx hy => by
@@ -58,7 +58,7 @@ theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
     · exact ex.symm.trans ey
   · intro j hj
     by_cases hn : M.mem j n
-    · obtain ⟨i,hi,ij⟩ := bij.2 j hn
+    · obtain_dep ⟨i,hi,ij⟩ := bij.2 j hn
       exact ⟨i,included i hi,(entries i j).mpr (Or.inl ij)⟩
     · exact ⟨j,hj,(entries j j).mpr (Or.inr ⟨hj,hn,rfl⟩)⟩
 
@@ -68,14 +68,14 @@ theorem Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ : M.Domain}
     (included : M.MemberSubset n m) (bij : M.IsSetBijectionFromTo Q ψ n n)
     (points : ∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x r ↔ Rd_entry_d j x s)) :
     Ts_at_d hZF ω δ n r m U D w ν := by
-  obtain ⟨A,c,R,t,g,h,π,rank,model,type,fg,fh,realized,original,bijπ,perm⟩ := witness
-  obtain ⟨θ,bijθ,extend⟩ := tp_extend_l hZF included bij
+  obtain_dep ⟨A,c,R,t,g,h,π,rank,model,type,fg,fh,realized,original,bijπ,perm⟩ := witness
+  obtain_dep ⟨θ,bijθ,extend⟩ := tp_extend_l hZF included bij
   obtain ⟨g₀,cut⟩ := ZF.exists_restriction hZF K g m
   have fm := hw.transitive (ZF.modelsKP hZF) m type.finite
   have fg₀ := cut.isSetFunctionFromTo fg fm
-  obtain ⟨θK,fθK,recode⟩ := fn_recode_l Q K hZF bijθ.1.1
-  obtain ⟨v,fv,composition⟩ := ZF.exists_compositionFunction hZF K fθK fg₀
-  obtain ⟨g',fill,fg'⟩ := senv_fill_exists_l K hZF fv type.point
+  obtain_dep ⟨θK,fθK,recode⟩ := fn_recode_l Q K hZF bijθ.1.1
+  obtain_dep ⟨v,fv,composition⟩ := ZF.exists_compositionFunction hZF K fθK fg₀
+  obtain_dep ⟨g',fill,fg'⟩ := senv_fill_exists_l K hZF fv type.point
   have filled i x (hi : M.mem i m) : M.PairMember K i x g' ↔ M.PairMember K i x v := by
     exact (fill.2 i x).trans ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim),
       fun hx => ⟨fm i hi,Or.inl ⟨hi,hx⟩⟩⟩
@@ -90,30 +90,30 @@ theorem Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ : M.Domain}
     · intro hx
       exact ⟨hi,j,(recode i j).mpr ij,(cut.2 j x).mpr ⟨hj,hx⟩⟩
   have newOriginal i x (hi : M.mem i n) : Rd_entry_d i x r ↔ M.PairMember K i x g' := by
-    obtain ⟨j,hj,ij⟩ := bij.1.1.2.2 i hi
+    obtain_dep ⟨j,hj,ij⟩ := bij.1.1.2.2 i hi
     exact (points i j x ij).trans ((original j x hj).trans
       (renamed i j x ((extend i j).mpr (Or.inl ij))).symm)
-  obtain ⟨θi,inverse,back⟩ := ZF.exists_inverseBijectionWithPairs hZF Q bijθ
-  obtain ⟨π',fπ',composed⟩ := ZF.exists_compositionFunction hZF Q bijπ.1.1 inverse.1.1
+  obtain_dep ⟨θi,inverse,back⟩ := ZF.exists_inverseBijectionWithPairs hZF Q bijθ
+  obtain_dep ⟨π',fπ',composed⟩ := ZF.exists_compositionFunction hZF Q bijπ.1.1 inverse.1.1
   have bijπ' : M.IsSetBijectionFromTo Q π' m m := by
     refine ⟨⟨fπ',?_⟩,?_⟩
     · intro i j x hx hy
-      obtain ⟨_,a,ia,ax⟩ := (composed i x).mp hx
-      obtain ⟨_,b,jb,bx⟩ := (composed j x).mp hy
+      obtain_dep ⟨_,a,ia,ax⟩ := (composed i x).mp hx
+      obtain_dep ⟨_,b,jb,bx⟩ := (composed j x).mp hy
       have eq := inverse.1.2 a b x ax bx
       exact bijπ.1.2 i j a ia (eq.symm ▸ jb)
     · intro x hx
-      obtain ⟨j,hj,jx⟩ := inverse.2 x hx
-      obtain ⟨i,hi,ij⟩ := bijπ.2 j hj
+      obtain_dep ⟨j,hj,jx⟩ := inverse.2 x hx
+      obtain_dep ⟨i,hi,ij⟩ := bijπ.2 j hj
       exact ⟨i,hi,(composed i x).mpr ⟨hi,j,ij,jx⟩⟩
-  refine ⟨A,c,R,t,g',h,π',rank,model,type,fg',fh,realized,newOriginal,bijπ',fun i hi x hx => ?_⟩
+  refine_pack ⟨A,c,R,t,g',h,π',rank,model,type,fg',fh,realized,newOriginal,bijπ',fun i hi x hx => ?_⟩
   constructor
   · intro ix
-    obtain ⟨j,hj,ij,jx⟩ := (perm i hi x hx).mp ix
-    obtain ⟨k,hk,kj⟩ := bijθ.2 j hj
+    obtain_dep ⟨j,hj,ij,jx⟩ := (perm i hi x hx).mp ix
+    obtain_dep ⟨k,hk,kj⟩ := bijθ.2 j hj
     exact ⟨k,hk,(composed i k).mpr ⟨hi,j,ij,(back j k).mpr kj⟩,(renamed k j x kj).mpr jx⟩
   · rintro ⟨k,_,ik,kx⟩
-    obtain ⟨_,j,ij,jk⟩ := (composed i k).mp ik
+    obtain_dep ⟨_,j,ij,jk⟩ := (composed i k).mp ik
     exact (perm i hi x hx).mpr ⟨j,bijπ.1.1.output_mem_of_pairMember ij,ij,
       (renamed k j x ((back j k).mp jk)).mp kx⟩
 
@@ -128,15 +128,15 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ts_at_prefix_l {ω ν A c R q m s r δ U D w : M.Domain}
     (hw : M.IsOmega ω) (rank : V_d I ν A) (model : Smem_d I c A R)
     (type : Tt_realized_d I ω c A R m r δ U D w) (sub : M.MemberSubset q m)
     (kept : ∀ i x, M.mem i q → (Rd_entry_d i x s ↔ Rd_entry_d i x r)) :
     Ts_at_d hZF ω δ q s m U D w ν := by
-  obtain ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,orig,bij,perm⟩ := ts_at_self_l hZF hw rank model type
-  exact ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,
+  obtain_dep ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,orig,bij,perm⟩ := ts_at_self_l hZF hw rank model type
+  exact_pack ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,
     fun i x hi => (kept i x hi).trans (orig i x (sub i hi)),bij,perm⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -151,14 +151,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tx_exceeds_d (hZF : M.Models ZF) (ω δ κ n U D u τ m V W w : M.Domain) : Prop :=
+noncomputable def Tx_exceeds_d (hZF : M.Models ZF) (ω δ κ n U D u τ m V W w : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   M.mem κ τ ∧ M.MemberSubset n m ∧ ∃ η Y c R s, V_d I η Y ∧ Smem_d I c Y R ∧
     Tt_realized_d I ω c Y R n s δ U D u ∧ ∃ ν μ, M.SuccessorOf μ ν ∧ M.mem μ η ∧
       Ts_at_d hZF ω δ n s m V W w ν
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tx_exceeds_same_l {ω δ κ n U D u τ V W w η Y c R ν A d S μ s : M.Domain}
     (hω : M.IsOmega ω) (hκτ : M.mem κ τ) (hY : V_d I η Y) (upper : Smem_d I c Y R)
@@ -178,8 +178,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 set_predicate Tp_perm_raw_formula_d / tp_perm_raw_m (m A π g h) in M using K, hZF.1 satisfies tp_perm_raw_formula_l :=
   ⟪∀ i ∈ m, ∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(i, x, h) ↔ (∃ j ∈ m, rd_entry0_sat_l(i, j, π) ∧
@@ -208,7 +208,7 @@ set_predicate Ts_at0_formula_d / ts_at0_m (ω δ n s m U D w ν) bound in M
 
 theorem ts_at0_closed_l : ts_at0_m.FreeClosed := ts_at0_m_freeClosed
 
-def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
+noncomputable def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
   ts_at0_m.bind (fun i => [ω, δ, n, s, m, U, D, w, ν].get i)
 
 @[simp] theorem ts_at_closed_l {d} (ω δ n s m U D w ν : Term d)
@@ -217,7 +217,7 @@ def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
     (hν : ν.freeSupport = []) : (ts_at_m ω δ n s m U D w ν).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ts_at0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hw, hδ, hn, hs, hm, hU, hD, hu, hν, fun i => Fin.elim0 i⟩
+  exact_pack ⟨hw, hδ, hn, hs, hm, hU, hD, hu, hν, fun i => Fin.elim0 i⟩
 
 theorem ts_at_sat_l {d} (ρ : Env M d) (ω δ n s m U D w ν : Term d) :
     Formula.satisfies ρ (ts_at_m ω δ n s m U D w ν) ↔ Ts_at_d hZF
@@ -238,7 +238,7 @@ set_predicate Tx_exceeds0_formula_d / tx_exceeds0_m (ω δ κ n U D u τ m V W w
 theorem tx_exceeds0_closed_l : tx_exceeds0_m.FreeClosed := by
   simp -implicitDefEqProofs [tx_exceeds0_m, Definitional.Formula.FreeClosed]
 
-def tx_exceeds_m {d} (ω δ κ n U D u τ m V W w : Term d) : Formula 1 d :=
+noncomputable def tx_exceeds_m {d} (ω δ κ n U D u τ m V W w : Term d) : Formula 1 d :=
   tx_exceeds0_m.bind (fun i => [ω, δ, κ, n, U, D, u, τ, m, V, W, w].get i)
 
 @[simp] theorem tx_exceeds_closed_l {d} (ω δ κ n U D u τ m V W w : Term d)
@@ -248,7 +248,7 @@ def tx_exceeds_m {d} (ω δ κ n U D u τ m V W w : Term d) : Formula 1 d :=
     (tx_exceeds_m ω δ κ n U D u τ m V W w).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tx_exceeds0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hω, hδ, hκ, hn, hU, hD, hu, hτ, hm, hV, hW, hw, fun i => Fin.elim0 i⟩
+  exact_pack ⟨hω, hδ, hκ, hn, hU, hD, hu, hτ, hm, hV, hW, hw, fun i => Fin.elim0 i⟩
 
 theorem tx_exceeds_sat_l {d} (ρ : Env M d) (ω δ κ n U D u τ m V W w : Term d) :
     Formula.satisfies ρ (tx_exceeds_m ω δ κ n U D u τ m V W w) ↔ Tx_exceeds_d hZF

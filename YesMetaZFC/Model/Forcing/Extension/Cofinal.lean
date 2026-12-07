@@ -22,10 +22,10 @@ theorem Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Gener
   have extend (n : Nat) (p : A) : ∃ r : A, Entry_d M r.val p.val R ∧
       (U (a n) → Entry_d M r.val (a n) R) := by
     by_cases hn : U (a n)
-    · obtain ⟨r, hr, rp, ra⟩ := generic.directed p.val (a n) p.property hn
+    · obtain_dep ⟨r, hr, rp, ra⟩ := generic.directed p.val (a n) p.property hn
       exact ⟨⟨r, hr⟩, rp, fun _ => ra⟩
     · exact ⟨p, O.refl p.val (generic.proper p.val p.property).1, fun h => (hn h).elim⟩
-  obtain ⟨p, hp⟩ := generic.inhabited
+  obtain_dep ⟨p, hp⟩ := generic.inhabited
   let f : Nat → A := Nat.rec ⟨p, hp⟩ (fun n r => Classical.choose (extend n r))
   have step n : Entry_d M (f (n+1)).val (f n).val R ∧
       (U (a n) → Entry_d M (f (n+1)).val (a n) R) := Classical.choose_spec (extend n (f n))
@@ -42,14 +42,14 @@ theorem Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Gener
           (generic.proper _ (f m).property).1 (generic.proper _ (f n).property).1 (step m).1 (ih (by omega))
   refine ⟨fun n => (f n).val, fun n => (f n).property, mono, ?_⟩
   intro r hr k
-  obtain ⟨n, eq⟩ := onto r (generic.proper r hr).1
+  obtain_dep ⟨n, eq⟩ := onto r (generic.proper r hr).1
   exact ⟨max k (n+1), Nat.le_max_left .., O.trans _ _ _
     (generic.proper _ (f (max k (n+1))).property).1 (generic.proper _ (f (n+1)).property).1
     (generic.proper _ hr).1 (mono _ _ (Nat.le_max_right ..)) (eq ▸ (step n).2 (eq.symm ▸ hr))⟩
 
 variable (O : Cond_order_d M P R z) (hZF : M.Models ZF) (generic : Generic_d M P R z U)
 include O generic
-local notation "E" => extension_l M hZF P R z U
+local_alias "E" => extension_l M hZF P R z U
 
 theorem generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n))
     (cofinal : ∀ p, U p → ∀ k, ∃ n, k ≤ n ∧ Entry_d M (q n) p R)
@@ -62,8 +62,8 @@ theorem generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n))
   · intro no
     apply Classical.byContradiction
     intro falsehood
-    obtain ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic (.neg φ) hc ρ η values).mpr falsehood
-    obtain ⟨n, hn, below⟩ := cofinal p hp k
+    obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic (.neg φ) hc ρ η values).mpr falsehood
+    obtain_dep ⟨n, hn, below⟩ := cofinal p hp k
     exact no n hn ((forces_regular_l O hZF (.neg φ) ρ (env_val_name_l hZF values)).1 p (q n)
       (generic.proper p hp).1 ⟨(generic.proper _ (accepted n)).1, (generic.proper _ (accepted n)).2, below⟩ forced)
 
@@ -74,7 +74,7 @@ theorem Generic_d.nonrefute_sequence_l (a : Nat → M.Domain)
       ∀ {d} (φ : Formula 1 d), φ.FreeClosed → ∀ ρ : Env M d, ∀ η : Env E d,
         Env_val_d hZF ρ η → ∀ k, Formula.satisfies η φ ↔
           ∀ n, k ≤ n → ¬ Forces_d M P R z (.neg φ) ρ (q n) := by
-  obtain ⟨q, accepted, mono, cofinal⟩ := generic.cofinal_sequence_l O a onto
+  obtain_dep ⟨q, accepted, mono, cofinal⟩ := generic.cofinal_sequence_l O a onto
   exact ⟨q, accepted, mono, fun φ hc ρ η values k => generic_nonrefute_l O hZF generic
     accepted cofinal φ hc ρ η values k⟩
 

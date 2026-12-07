@@ -11,8 +11,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m V)
@@ -36,10 +36,10 @@ theorem fe_extension_bounded_l (measurable : Measurable_d I m) :
             ∀ a y, Rd_entry_d a y K ↔ ∃ t, M.mem t S ∧ e t = a ∧ Qval_d M P R P G t y) ∧
           (∀ t y, M.mem t V → Qval_d M P R P G t y → E.mem y U) ∧
           ∃ A q C L f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f := by
-  obtain ⟨e,inj,full,ground,U,trans,cover,height,nU,model,A,q,C,L,f,quot,iso⟩ :=
+  obtain_dep ⟨e,inj,full,ground,U,trans,cover,height,nU,model,A,q,C,L,f,quot,iso⟩ :=
     fe_extension_p_l hZFC hω rank carrier order generic measurable
   have hE := preserves_zf_l (ft_order_l Z carrier order) Z generic
-  exact ⟨e,inj,full,ground,U,trans,cover,height,nU,model,
+  exact_pack ⟨e,inj,full,ground,U,trans,cover,height,nU,model,
     fun _ hD => fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hD,
     fun _ hS supp => fe_name_pool_l hZFC hω rank carrier order generic measurable e inj full ground quot iso nU (ZFC.models_zf_l model) hS supp,
     fun _ _ ht val => fe_small_name_value_l hZFC hω rank carrier order generic measurable e inj full ground quot iso nU (ZFC.models_zf_l model) ht val,

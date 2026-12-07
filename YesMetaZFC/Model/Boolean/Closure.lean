@@ -1,5 +1,53 @@
-import YesMetaZFC.Model.Boolean.NameModel
+import YesMetaZFC.Model.Boolean.Maximum
+import YesMetaZFC.Model.Boolean.Soundness
+import YesMetaZFC.SetTheory.Language
 
+section _merged_0_NameModel
+/-! # 标准布尔名称结构
+
+同一小节点层的全部良基带权图形成名称域；布尔等号保留完整真值。
+已经证明的图等号与隶属同余给出实际结构证书。
+-/
+
+namespace YesMetaZFC.Model.Boolean
+open Logic Logic.FirstOrder SetTheory
+universe u
+variable {B : Type u} (𝔹 : CB_alg B)
+
+noncomputable def name_structure : BV_str.{0, 0, 0, u+1, u} ℒ B where
+  Carrier _ := BV_graph.{u, u} B
+  nonempty _ := ⟨BV_graph.empty 𝔹.toPO_bot⟩
+  funcInterp f := nomatch f
+  eqv := BV_graph.bv_eq 𝔹
+  relv | .membership, .cons G (.cons H .nil) => BV_graph.bv_mem 𝔹 G H
+
+attribute [local implicit_reducible] name_structure
+
+theorem name_laws : BV_laws 𝔹.toBA_alg (name_structure 𝔹) where
+  eq_refl := BV_graph.eq_refl 𝔹
+  eq_symm := BV_graph.eq_symm 𝔹
+  eq_trans := BV_graph.eq_trans 𝔹
+  fn f := nomatch f
+  rel := by
+    intro r c xs ys h
+    cases r
+    cases xs; rename_i G xs; cases xs; rename_i H xs; cases xs
+    cases ys; rename_i G' ys; cases ys; rename_i H' ys; cases ys
+    refine ⟨𝔹.le_trans (𝔹.meet_mono (𝔹.le_meet h.1 h.2.1) (𝔹.le_refl _))
+      (BV_graph.mem_congr 𝔹 G G' H H'), ?_⟩
+    have hg : 𝔹.le c (BV_graph.bv_eq 𝔹 G' G) := by rw [BV_graph.eq_symm]; exact h.1
+    have hh : 𝔹.le c (BV_graph.bv_eq 𝔹 H' H) := by rw [BV_graph.eq_symm]; exact h.2.1
+    exact 𝔹.le_trans (𝔹.meet_mono (𝔹.le_meet hg hh) (𝔹.le_refl _))
+      (BV_graph.mem_congr 𝔹 G' G H' H)
+
+noncomputable abbrev name_model := BV_str.model 𝔹 (name_structure 𝔹)
+
+theorem name_rules : Sem_rules (name_model 𝔹) := BV_str.rules 𝔹 _ (name_laws 𝔹)
+
+end YesMetaZFC.Model.Boolean
+end _merged_0_NameModel
+
+section _merged_1_Closure
 /-! # 标准布尔宇宙的集合运算
 
 有界量词沿根成员展开；分离通过重加权，幂集通过所有小权函数构造。
@@ -10,7 +58,7 @@ namespace YesMetaZFC.Model.Boolean.BV_graph
 universe u
 variable {B : Type u} (𝔹 : CB_alg B)
 
-def Stable (p : BV_graph.{u, u} B → B) : Prop :=
+noncomputable def Stable (p : BV_graph.{u, u} B → B) : Prop :=
   ∀ G H, 𝔹.le (𝔹.meet (bv_eq 𝔹 G H) (p G)) (p H)
 
 theorem stable_agree {p : BV_graph.{u, u} B → B} (hp : Stable 𝔹 p) (G H) :
@@ -46,7 +94,7 @@ theorem stable_sup {ι : Sort _} (P : ι → BV_graph.{u, u} B → B) (h : ∀ i
   fun G H => (𝔹.agree_iSup (fun i => stable_agree 𝔹 (h i) G H)).1
 end
 
-def pair (G H : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
+noncomputable def pair (G H : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun i : PUnit.{u+1} ⊕ PUnit.{u+1} => i.elim (fun _ => G) (fun _ => H))
     (fun _ => 𝔹.top)
 
@@ -77,7 +125,7 @@ theorem bounded_all (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) (c : B) :
     rw [← 𝔹.meet_assoc, 𝔹.meet_comm, eq_symm 𝔹 H (G.at_node a)]
     exact 𝔹.le_trans (𝔹.meet_mono (𝔹.le_refl _) (h a)) (hp (G.at_node a) H)
 
-def sep (G : BV_graph.{u, u} B) (p : BV_graph.{u, u} B → B) : BV_graph.{u, u} B :=
+noncomputable def sep (G : BV_graph.{u, u} B) (p : BV_graph.{u, u} B → B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun a : G.Child G.root => G.at_node a)
     (fun a => 𝔹.meet (G.val a G.root) (p (G.at_node a)))
 
@@ -89,7 +137,7 @@ theorem sep_mem (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) (H) :
   rw [𝔹.meet_assoc, 𝔹.meet_comm (p (G.at_node a)), 𝔹.meet_left_comm (p H),
     𝔹.meet_comm (p H), 𝔹.agree_cut (stable_agree 𝔹 hp H (G.at_node a))]
 
-def subset (G H : BV_graph.{u, u} B) : B :=
+noncomputable def subset (G H : BV_graph.{u, u} B) : B :=
   𝔹.iInf (fun K : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 K G) (bv_mem 𝔹 K H))
 
 theorem subset_use (G H K : BV_graph.{u, u} B) :
@@ -111,11 +159,11 @@ theorem subset_left (G H K : BV_graph.{u, u} B) :
   exact 𝔹.le_trans (𝔹.le_meet (𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)) he)
     (subset_use 𝔹 G K J)
 
-def subname (G : BV_graph.{u, u} B) (w : G.Child G.root → B) : BV_graph.{u, u} B :=
+noncomputable def subname (G : BV_graph.{u, u} B) (w : G.Child G.root → B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun a : G.Child G.root => G.at_node a)
     (fun a => 𝔹.meet (G.val a G.root) (w a))
 
-def power (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
+noncomputable def power (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (subname 𝔹 G) (fun _ => 𝔹.top)
 
 theorem subname_subset (G : BV_graph.{u, u} B) (w) : subset 𝔹 (subname 𝔹 G w) G = 𝔹.top := by
@@ -147,7 +195,7 @@ theorem power_mem (G H : BV_graph.{u, u} B) : bv_mem 𝔹 H (power 𝔹 G) = sub
     exact 𝔹.le_trans he (𝔹.le_iSup (fun w => bv_eq 𝔹 H (subname 𝔹 G w))
       (fun a => p (G.at_node a)))
 
-def union (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
+noncomputable def union (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   mix 𝔹 (fun a : G.Child G.root => G.at_node a) (fun a => G.val a G.root)
 
 theorem bounded_sup (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) :
@@ -176,7 +224,7 @@ theorem collection (G : BV_graph.{u, u} B) (R : BV_graph.{u, u} B → BV_graph.{
     (hR : ∀ H, Stable 𝔹 (R H)) : ∃ C : BV_graph.{u, u} B,
       ∀ a : G.Child G.root, 𝔹.le (𝔹.iSup (R (G.at_node a)))
         (𝔹.iSup (fun H => 𝔹.meet (bv_mem 𝔹 H C) (R (G.at_node a) H))) := by
-  obtain ⟨F, hF⟩ := Classical.axiomOfChoice (fun a : G.Child G.root =>
+  obtain_dep ⟨F, hF⟩ := Classical.axiomOfChoice (fun a : G.Child G.root =>
     maximum 𝔹 (R (G.at_node a)) (hR (G.at_node a)))
   let C := root_sum 𝔹.toSup_order F (fun _ => 𝔹.top)
   refine ⟨C, fun a => ?_⟩
@@ -189,3 +237,4 @@ theorem collection (G : BV_graph.{u, u} B) (R : BV_graph.{u, u} B → BV_graph.{
   exact 𝔹.le_meet (𝔹.le_trans (𝔹.le_top _) hm) (𝔹.le_refl _)
 
 end YesMetaZFC.Model.Boolean.BV_graph
+end _merged_1_Closure

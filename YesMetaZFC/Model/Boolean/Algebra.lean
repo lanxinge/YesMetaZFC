@@ -9,6 +9,7 @@ import YesMetaZFC.Model.Boolean.Order
 namespace YesMetaZFC.Model.Boolean
 universe u v
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 以偏序、交和剩余运算给出的布尔代数。 -/
 structure BA_alg (B : Type u) extends PO_bot B where
   meet : B → B → B
@@ -23,10 +24,10 @@ structure CB_alg (B : Type u) extends BA_alg B, Sup_order B
 namespace BA_alg
 variable {B : Type u} (𝔹 : BA_alg B)
 
-abbrev top : B := 𝔹.imp 𝔹.bot 𝔹.bot
-abbrev neg (a : B) : B := 𝔹.imp a 𝔹.bot
-abbrev join (a b : B) : B := 𝔹.neg (𝔹.meet (𝔹.neg a) (𝔹.neg b))
-abbrev iff (a b : B) : B := 𝔹.meet (𝔹.imp a b) (𝔹.imp b a)
+noncomputable abbrev top : B := 𝔹.imp 𝔹.bot 𝔹.bot
+noncomputable abbrev neg (a : B) : B := 𝔹.imp a 𝔹.bot
+noncomputable abbrev join (a b : B) : B := 𝔹.neg (𝔹.meet (𝔹.neg a) (𝔹.neg b))
+noncomputable abbrev iff (a b : B) : B := 𝔹.meet (𝔹.imp a b) (𝔹.imp b a)
 
 theorem le_meet {a b c : B} (h : 𝔹.le a b) (k : 𝔹.le a c) : 𝔹.le a (𝔹.meet b c) :=
   (𝔹.le_meet_iff _ _ _).mpr ⟨h, k⟩
@@ -159,7 +160,7 @@ theorem meet_iSup {ι : Sort v} (b : B) (f : ι → B) :
 end CB_alg
 
 /-- 默认二值代数的实际完备实例；运算直接构造命题，经典性只用于双重否定律的证明。 -/
-def prop_algebra : CB_alg Prop where
+noncomputable def prop_algebra : CB_alg Prop where
   toSup_order := prop_order
   meet := And
   imp p q := p → q

@@ -1,6 +1,78 @@
-import YesMetaZFC.SetTheory.Descriptive.Coding.RootedEdge
+import YesMetaZFC.SetTheory.Descriptive.Coding.RootedCollapse
+import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
 import YesMetaZFC.SetTheory.Descriptive.Coding.RootedIndex
 
+section _merged_0_RootedEdge
+/-! # 同一严格成员图的规范带根实码 -/
+namespace YesMetaZFC.SetTheory.Descriptive
+open Definitional.Project InnerModel
+universe u
+variable {M : Structure.{u}}
+
+variable (I : kpair_convention_l.Interpretation M) in
+/-- 对角线记录载体，严格边记录成员。其余所有位由二值规则固定为零。 -/
+set_predicate Rc_bits_d / rc_bits_m (ω D R b) in M using I, (Extensional M) :=
+  ⟪bc_binary_sat_l(ω,b) ∧ ∀ k,
+    (∃ v, KP.succ0_sat_l(v,k) ∧ rd_entry0_sat_l(k,v,b)) ↔ k ∈ ω ∧
+      (∃ i ∈ D, ∃ j ∈ D, oc_pair_sat_l(i,j,k) ∧
+        (Formula.satisfies_extensionalEq_iff_eq(i,j) ∨ rd_entry0_sat_l(i,j,R)))⟫
+
+variable (z : M.Models ZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
+
+/-- 实际分离得到含对角线的关系，再用已有自然数关系编码同时读取全部位。 -/
+theorem rc_bits_exists_l {ω D R : M.Domain} (hw : M.IsOmega ω) (sub : M.MemberSubset D ω)
+    (rel : M.IsSetRelationOn I R D) (irr : ∀ i, ¬ Rd_entry_d i i R) :
+    ∃ b, Rc_bits_d I ω D R b ∧ Wo_read_d I ω b D R := by
+  let ρ : Env M 1 := ⟨fun _ => R,fun _ => R⟩
+  let φ : BinarySchema 1 := {
+    code := closedₛ .disj (Formula.extensionalEq (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  have sat i j : φ.denote ρ i j ↔ i = j ∨ Rd_entry_d i j R := by
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,
+      Formula.satisfies_extensionalEq_iff_eq z.1,rd_entry0_sat_l z.1]
+    rfl
+  obtain_dep ⟨U,ur,graph⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D
+  have edges i j := (graph i j).trans (and_congr_right fun _ => and_congr_right fun _ => sat i j)
+  have un : M.IsSetRelationOn I U ω := ⟨ur.1,fun i j ij =>
+    ⟨sub i (ur.2 i j ij).1,sub j (ur.2 i j ij).2⟩⟩
+  obtain_dep ⟨b,bin,read,rows⟩ := bc_edges_encode_l z hw un
+  have bits : Rc_bits_d I ω D R b := by
+    refine ⟨bin,fun k => (rows k).trans (and_congr_right fun _ => ⟨?_,?_⟩)⟩
+    · rintro ⟨i,_,j,_,pair,ij⟩
+      obtain_dep ⟨id,jd,h⟩ := (edges i j).mp ij
+      exact_pack ⟨i,id,j,jd,pair,h⟩
+    · rintro ⟨i,id,j,jd,pair,h⟩
+      exact_pack ⟨i,sub i id,j,sub j jd,pair,(edges i j).mpr ⟨id,jd,h⟩⟩
+  refine_pack ⟨b,bits,U,un,read,fun i => ⟨?_,?_⟩,rel.1,fun i j => ⟨?_,?_⟩⟩
+  · intro iD
+    exact (edges i i).mpr ⟨iD,iD,.inl rfl⟩
+  · exact fun h => ((edges _ _).mp h).1
+  · intro ij
+    obtain_dep ⟨id,jd⟩ := rel.2 i j ij
+    exact ⟨id,jd,fun eq => irr j (eq ▸ ij),(edges i j).mpr ⟨id,jd,.inr ij⟩⟩
+  · rintro ⟨_,_,ne,ij⟩
+    exact ((edges i j).mp ij).2.2.elim (fun e => (ne e).elim) id
+
+/-- 控制输出前缀只需比较以该长度以下的点为源的边。 -/
+theorem Rc_bits_d.prefix_l {ω D R R' b b' d : M.Domain} (hw : M.IsOmega ω)
+    (dw : M.mem d ω) (sub : M.MemberSubset D ω) (h : Rc_bits_d I ω D R b)
+    (h' : Rc_bits_d I ω D R' b')
+    (agree : ∀ i, M.mem i d → ∀ j, Rd_entry_d i j R ↔ Rd_entry_d i j R') :
+    ∀ k, M.mem k d → ∀ v, Rd_entry_d k v b ↔ Rd_entry_d k v b' := by
+  let kp := ZF.modelsKP z
+  have ord := hw.isOrdinal kp
+  intro k kd
+  apply h.1.row_iff_l kp h'.1
+  refine (h.2 k).trans ((and_congr_right fun _ => ?_).trans (h'.2 k).symm)
+  refine exists_congr fun i => and_congr_right fun id => exists_congr fun j => and_congr_right fun jd =>
+    and_congr_right fun pair => or_congr_right ?_
+  exact agree i (ordinal_down_l kp (ord.mem (sub i id)) (ord.mem dw)
+    (oc_pair_left_bound_l I z hw (sub i id) (sub j jd) pair) kd) j
+
+end YesMetaZFC.SetTheory.Descriptive
+end _merged_0_RootedEdge
+
+section _merged_1_RootedTask
 /-! # 同一编号上的实际单实任务码 -/
 namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
@@ -16,7 +88,7 @@ structure Rc_task_code_d (I : kpair_convention_l.Interpretation M)
   read : Rc_read_d I ω y j
 
 variable (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 零号参数的单条 Kuratowski 边就是指定值的一元参数列。 -/
 theorem rc_singleton_seq_l {o b v p : M.Domain} (empty : Num_d 0 o)
@@ -35,8 +107,8 @@ theorem rc_task_code_l {ω V o c d e n E D b : M.Domain} (hw : M.IsOmega ω) (r 
     (he : M.IsSingletonOf e c) (ix : Rc_index_d I ω V n E D) (real : Fn0_d ω ω b) :
     ∃ p j y, Wt_seq_d I (fun _ : Fin 1 => b) p ∧ KPair_d M j c p ∧
       Rc_task_code_d I ω o c d e E D b y j := by
-  obtain ⟨s,p,T,sh,param,task,inj,out,tr,cover⟩ := rc_shell_exists_l z hw r ow cV hd he real
-  obtain ⟨S,F,ss,labels,bi⟩ := ix.graph_l z inj out cover
+  obtain_dep ⟨s,p,T,sh,param,task,inj,out,tr,cover⟩ := rc_shell_exists_l z hw r ow cV hd he real
+  obtain_dep ⟨S,F,ss,labels,bi⟩ := ix.graph_l z inj out cover
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ a b,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,a,⌜(.bound 2 : Term 3)⌝ₛ) ∧
@@ -45,23 +117,23 @@ theorem rc_task_code_l {ω V o c d e n E D b : M.Domain} (hw : M.IsOmega ω) (r 
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,rd_entry0_sat_l z.1]
     rfl
-  obtain ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D
+  obtain_dep ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D
   have mem i j a b (ia : Rd_entry_d i a F) (jb : Rd_entry_d j b F) :
       Rd_entry_d i j R ↔ M.mem a b := by
     refine ⟨?_,fun ab => (edge i j).mpr ⟨bi.1.1.input_mem_of_pairMember ia,
       bi.1.1.input_mem_of_pairMember jb,(sat i j).mpr ⟨a,b,ia,jb,ab⟩⟩⟩
     intro ij
-    obtain ⟨a',b',ia',jb',ab⟩ := (sat i j).mp ((edge i j).mp ij).2.2
+    obtain_dep ⟨a',b',ia',jb',ab⟩ := (sat i j).mp ((edge i j).mp ij).2.2
     exact (bi.1.1.1.2 i _ _ ia' ia) ▸ (bi.1.1.1.2 j _ _ jb' jb) ▸ ab
   have irr i (ii : Rd_entry_d i i R) : False := by
-    obtain ⟨x,_,ix⟩ := bi.1.1.2.2 i (rel.2 i i ii).1
+    obtain_dep ⟨x,_,ix⟩ := bi.1.1.2.2 i (rel.2 i i ii).1
     exact KP.mem_irrefl_d (ZF.modelsKP z) x ((mem i i x x ix ix).mp ii)
-  obtain ⟨y,bits,read⟩ := rc_bits_exists_l z hw (ix.sub_l z hw) rel irr
+  obtain_dep ⟨y,bits,read⟩ := rc_bits_exists_l z hw (ix.sub_l z hw) rel irr
   have iso : Wc_iso_d D R T F := ⟨tr,fn0_of_function_l (ZF.modelsKP z) bi.1.1,bi.2,
     fun i _ j _ x _ => bi.1.2 i j x,fun i _ j _ a _ b _ => mem i j a b⟩
   have root : Rd_entry_d o (s 0) F := labels o _ |>.mpr (.inr ((ss.entries o _).mpr ⟨0,empty,rfl⟩))
-  obtain ⟨v,ps,vob⟩ := param
-  exact ⟨p,s 0,y,rc_singleton_seq_l z empty vob ps,task,⟨s,S,F,T,R,rfl,sh,ss,labels,iso,rel,bits⟩,
+  obtain_dep ⟨v,ps,vob⟩ := param
+  exact_pack ⟨p,s 0,y,rc_singleton_seq_l z empty vob ps,task,⟨s,S,F,T,R,rfl,sh,ss,labels,iso,rel,bits⟩,
     ⟨bits.1,o,D,R,T,F,ow,empty,read,iso,root⟩⟩
 
 /-- 改变输入时，仅指向实数节点的边可能变化。固定边按下标精确匹配。
@@ -75,14 +147,14 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
     ∀ k, M.mem k h → ∀ v, Rd_entry_d k v y ↔ Rd_entry_d k v y' := by
   let kp := ZF.modelsKP z
   let ord := hw.isOrdinal kp
-  obtain ⟨s,S,F,T,R,_,sh,ss,lab,iso,rel,bits⟩ := xb.data
-  obtain ⟨s',S',F',T',R',_,sh',ss',lab',iso',rel',bits'⟩ := xb'.data
+  obtain_dep ⟨s,S,F,T,R,_,sh,ss,lab,iso,rel,bits⟩ := xb.data
+  obtain_dep ⟨s',S',F',T',R',_,sh',ss',lab',iso',rel',bits'⟩ := xb'.data
   let W := Sum M.Domain (Fin 6)
   let val (s : Fin 6 → M.Domain) : W → M.Domain := Sum.elim id s
   let idx (i : M.Domain) : W → Prop := Sum.elim (fun a => Rd_entry_d a i E) (fun k => Num_d k.val i)
   have code (i : M.Domain) (iD : M.mem i D) : ∃ a, idx i a := by
     rcases (ix.domain i).mp iD with ixn | ⟨a,ha⟩
-    · obtain ⟨k,kn⟩ := (wt_num_members_l z.1 ix.slots i).mp ixn
+    · obtain_dep ⟨k,kn⟩ := (wt_num_members_l z.1 ix.slots i).mp ixn
       exact ⟨.inr k,kn⟩
     · exact ⟨.inl a,ha⟩
   have row {s : Fin 6 → M.Domain} {S F : M.Domain} (q : Wt_seq_d I s S) (l : Rc_labels_d E S F)
@@ -94,8 +166,8 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
   have inj {s : Fin 6 → M.Domain} {S F T R : M.Domain} (q : Wt_seq_d I s S) (l : Rc_labels_d E S F)
       (is : Wc_iso_d D R T F) : Function.Injective s := by
     intro k m eq
-    obtain ⟨u,hu⟩ := num_exists_l kp k.val
-    obtain ⟨v,hv⟩ := num_exists_l kp m.val
+    obtain_dep ⟨u,hu⟩ := num_exists_l kp k.val
+    obtain_dep ⟨v,hv⟩ := num_exists_l kp m.val
     have uF := row q l u (.inr k) hu
     have vF := row q l v (.inr m) hv
     have ⟨uD,aT⟩ := is.function.bound_l uF
@@ -111,11 +183,11 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
   have change_row {b b' a i : M.Domain} (f : Fn0_d ω ω b) (f' : Fn0_d ω ω b')
       (eq : ∀ k, M.mem k h → ∀ v, Rd_entry_d k v b → Rd_entry_d k v b')
       (ai : Rd_entry_d a i E) (ih : M.mem i h) (ab : M.mem a b) : M.mem a b' := by
-    obtain ⟨k,v,pair⟩ := (fn0_function_l kp f).1.1 a ab
+    obtain_dep ⟨k,v,pair⟩ := (fn0_function_l kp f).1.1 a ab
     have kv : Rd_entry_d k v b := ⟨a,pair,ab⟩
     have ⟨kw,vw⟩ := f.bound_l kv
     have kh := ordinal_down_l kp (ord.mem kw) (ord.mem hh) (ix.delay a i k v ai kw vw pair) ih
-    obtain ⟨p,pair',pb⟩ := eq k kh v kv
+    obtain_dep ⟨p,pair',pb⟩ := eq k kh v kv
     exact (kpair_unique_l M z.1 pair pair').symm ▸ pb
   have compare (i j : M.Domain) (ih : M.mem i h) (a t : W) (ai : idx i a) (tj : idx j t) :
       M.mem (val s a) (val s t) ↔ M.mem (val s' a) (val s' t) := by
@@ -155,8 +227,8 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
   apply bits.prefix_l z hw hh (ix.sub_l z hw) bits'
   intro i ih k
   have transfer (iD : M.mem i D) (kD : M.mem k D) : Rd_entry_d i k R ↔ Rd_entry_d i k R' := by
-    obtain ⟨a,ia⟩ := code i iD
-    obtain ⟨t,kt⟩ := code k kD
+    obtain_dep ⟨a,ia⟩ := code i iD
+    obtain_dep ⟨t,kt⟩ := code k kD
     have ia₀ := row ss lab i a ia
     have kt₀ := row ss lab k t kt
     have ia₁ := row ss' lab' i a ia
@@ -168,3 +240,4 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
     fun h => (transfer (rel'.2 _ _ h).1 (rel'.2 _ _ h).2).mpr h⟩
 
 end YesMetaZFC.SetTheory.Descriptive
+end _merged_1_RootedTask

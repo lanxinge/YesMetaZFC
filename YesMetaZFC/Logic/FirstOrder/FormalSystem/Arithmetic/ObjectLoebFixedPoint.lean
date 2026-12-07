@@ -8,7 +8,7 @@ open ProofT
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def reflectionTemplate_m (G : Delta0ProofGraph) (φ : SetSentence) : FormulaTemplate.Unary :=
+noncomputable def reflectionTemplate_m (G : Delta0ProofGraph) (φ : SetSentence) : FormulaTemplate.Unary :=
   ⟨G.provability (.fvar .here) ⟶ₘ φ.weakenFree SetSort.set⟩
 
 theorem reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpenTerm []) :
@@ -35,7 +35,7 @@ theorem reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpe
     exact Formula.substituteMapped_weakenFree_instantiateFreeTop SetSort.set s φ
 
 /-- 具体固定点，保持原码域及结构 quotation。 -/
-def fixedPoint_m (D : Delta0CodeDomain) (G : Delta0ProofGraph) (φ : SetSentence) : SetSentence :=
+noncomputable def fixedPoint_m (D : Delta0CodeDomain) (G : Delta0ProofGraph) (φ : SetSentence) : SetSentence :=
   ObjectDiagonal.fixedPoint D (reflectionTemplate_m G φ)
 
 theorem fixed_point_m {T : SetTheory} (S : ObjectDiagonal.Support T)

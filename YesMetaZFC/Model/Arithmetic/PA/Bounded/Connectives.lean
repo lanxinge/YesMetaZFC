@@ -6,14 +6,14 @@ open Logic FirstOrder Logic.Arithmetic
 set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
-local notation "Z" => zero_l A
-local notation "O" => succ_l (zero_l A)
+local_alias "Z" => zero_l A
+local_alias "O" => succ_l (zero_l A)
 
-private def lift (f : Nat → Nat) : Nat → Nat
+private noncomputable def lift (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | i+1 => f i+1
 
-def Expr.rename (f : Nat → Nat) : Expr → Expr
+noncomputable def Expr.rename (f : Nat → Nat) : Expr → Expr
   | .zero => .zero
   | .head => .var (f 0)
   | .shift p => p.rename (fun i => f (i+1))
@@ -35,12 +35,12 @@ theorem Expr.rename_val (p : Expr) (f : Nat → Nat) (ρ : Nat → num_l A) (y :
       funext i; cases i <;> rfl
     simp only [eq]
 
-abbrev Expr.Sat (p : Expr) (ρ : Nat → num_l A) : Prop := p.value ρ O
+noncomputable abbrev Expr.Sat (p : Expr) (ρ : Nat → num_l A) : Prop := p.value ρ O
 
-def Expr.not (p : Expr) : Expr := .bin .eq (.bin .eq p (.succ .zero)) .zero
-def Expr.all (b p : Expr) : Expr := (Expr.ex b p.not).not
-def Expr.ands : List Expr → Expr := List.foldr (.bin .and) (.succ .zero)
-def Expr.ors : List Expr → Expr := List.foldr (.bin .or) .zero
+noncomputable def Expr.not (p : Expr) : Expr := .bin .eq (.bin .eq p (.succ .zero)) .zero
+noncomputable def Expr.all (b p : Expr) : Expr := (Expr.ex b p.not).not
+noncomputable def Expr.ands : List Expr → Expr := List.foldr (.bin .and) (.succ .zero)
+noncomputable def Expr.ors : List Expr → Expr := List.foldr (.bin .or) .zero
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
@@ -56,7 +56,7 @@ theorem Expr.eq_sat {x y : Expr} {a b : num_l A} {ρ : Nat → num_l A}
 
 theorem Expr.not_sat (p : Expr) (ρ : Nat → num_l A) : p.not.Sat ρ ↔ ¬ p.Sat ρ := by
   classical
-  obtain ⟨x,hx⟩ := p.total ρ
+  obtain_dep ⟨x,hx⟩ := p.total ρ
   let q := Expr.bin .eq p (.succ .zero)
   have hz : Expr.zero.value ρ Z := rfl
   change (Expr.bin .eq q .zero).Sat ρ ↔ ¬ p.Sat ρ
@@ -96,9 +96,9 @@ private theorem or_sat (p q : Expr) (ρ : Nat → num_l A) :
     · exact .inr hy
     · exact (nz h e).elim
   · rintro (hp|hq)
-    · obtain ⟨y,hy⟩ := q.total ρ
+    · obtain_dep ⟨y,hy⟩ := q.total ρ
       exact ⟨O,y,hp,hy,.inl ⟨.inl rfl,rfl⟩⟩
-    · obtain ⟨x,hx⟩ := p.total ρ
+    · obtain_dep ⟨x,hx⟩ := p.total ρ
       exact ⟨x,O,hx,hq,.inl ⟨.inr rfl,rfl⟩⟩
 
 theorem Expr.ands_sat (l : List Expr) (ρ : Nat → num_l A) :

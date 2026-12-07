@@ -11,10 +11,10 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 set_option autoImplicit false
 set_option maxRecDepth 32768
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 
-def reduct (𝒩 : Structure.{0,0,0,x} S) : Structure.{0,0,0,x} ℒ where
+noncomputable def reduct (𝒩 : Structure.{0,0,0,x} S) : Structure.{0,0,0,x} ℒ where
   Carrier _ := 𝒩.Carrier s
   nonempty _ := 𝒩.nonempty s
   funcInterp symbol := nomatch symbol
@@ -27,7 +27,7 @@ def reduct (𝒩 : Structure.{0,0,0,x} S) : Structure.{0,0,0,x} ℒ where
 
 attribute [local implicit_reducible] reduct _root_.YesMetaZFC.SetTheory.signature
 
-def pureEnv {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
+noncomputable def pureEnv {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
     (env : Env 𝒩 (project_bound_context depth) []) : Env (reduct 𝒩) (Project.fo_bound_context depth) [] where
   boundVal := by
     intro sort entry

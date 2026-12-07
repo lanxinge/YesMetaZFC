@@ -30,7 +30,7 @@ theorem tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
   have original := state.auxiliary
   simp only [tg_issued_aux0_m, tg_issued_aux_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     tg_aux_fields_m, Formula.satisfies_bind] at original
-  obtain ⟨h, _, aux⟩ := original
+  obtain_dep ⟨h, _, aux⟩ := original
   have control := state.control
   simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have reset := control.2.2.2.2.1
@@ -51,15 +51,15 @@ theorem tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))) i
-  obtain ⟨v, body⟩ := (rt_exists_sat_l (n := 38) χ tg_reset_body0_m).mp prepared
-  obtain ⟨seed, links⟩ := (Formula.satisfies_conj_iff ..).mp body
+  obtain_dep ⟨v, body⟩ := (rt_exists_sat_l (n := 38) χ tg_reset_body0_m).mp prepared
+  obtain_dep ⟨seed, links⟩ := (Formula.satisfies_conj_iff ..).mp body
   have seed : Formula.satisfies (⟨v, ρ.free⟩ : Env M 38) tg_seed0_m :=
     (Formula.closed_env_l tg_seed0_m tg_seed0_closed_l (ρ := _) (η := ⟨v, ρ.free⟩)
       (funext (rt_push_new_l χ v))).mp ((Formula.satisfies_rename ..).mp seed)
   simp only [Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hE,
     Formula.satisfies_exists_iff, tg_aux_data_sat_l hE, tg_ee_data_sat_l hE, tg_program_data_sat_l hE,
     Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken] at links
-  obtain ⟨hw, he, hd, hS, hν, hk, hb, hs, ht, hg, ⟨ℓ, move⟩, elastic, program, letters⟩ := links
+  obtain_dep ⟨hw, he, hd, hS, hν, hk, hb, hs, ht, hg, ⟨ℓ, move⟩, elastic, program, letters⟩ := links
   have he : v 1 = ρ.bound 1 := he
   have hk : v 6 = ρ.bound 1 := hk
   have eq : ℓ = ρ.bound 22 := (move.unique_l state.move).1
@@ -79,12 +79,12 @@ theorem tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
   simp only [tg_tables_m, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE] at tables
   have ee : Tg_ee_data_d (ρ.bound 9) (ρ.bound 24) (ρ.bound 27)
       (v 14) (v 15) (v 16) ⟨v 27, v 28, v 29, v 30⟩ := eκ ▸ el ▸ elastic
-  obtain ⟨_, eU, eD, _⟩ := ee.unique_l hE tables.2.2.1 state.elastic
+  obtain_dep ⟨_, eU, eD, _⟩ := ee.unique_l hE tables.2.2.1 state.elastic
   have pp : Tg_program_data_d (ρ.bound 10) (ρ.bound 27) (v 20) (v 22)
       (Fin.cases (v 31) (Fin.cases (v 32) (Fin.cases (v 33) (Fin.cases (v 34)
         (Fin.cases (v 35) (Fin.cases (v 36) (fun _ => v 37))))))) := el ▸ program
-  obtain ⟨eb, ez, ep⟩ := pp.unique_l hE tables.2.2.2 state.program
-  refine ⟨⟨v, ρ.free⟩, seed, ?_, hk, hb, hs, ht, hg, eq ▸ move, elastic, program, letters, ?_⟩
+  obtain_dep ⟨eb, ez, ep⟩ := pp.unique_l hE tables.2.2.2 state.program
+  refine_pack ⟨⟨v, ρ.free⟩, seed, ?_, hk, hb, hs, ht, hg, eq ▸ move, elastic, program, letters, ?_⟩
   · intro i
     exact Fin.cases hw (Fin.cases he (Fin.cases hd (Fin.cases hS (Fin.cases hν (fun k => Fin.elim0 k))))) i
   · intro w i

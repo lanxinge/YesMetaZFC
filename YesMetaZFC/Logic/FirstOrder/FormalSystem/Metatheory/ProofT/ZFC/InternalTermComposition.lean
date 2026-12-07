@@ -17,17 +17,17 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def termEqualityCode {free : SetContext} (𝒩 : Structure.{0,0,0,x} signature)
+noncomputable def termEqualityCode {free : SetContext} (𝒩 : Structure.{0,0,0,x} signature)
     (values : Nat → 𝒩.Carrier .set) (input : SetOpenTerm free) (result : 𝒩.Carrier .set) :=
   node 𝒩 3 [term 𝒩 values input, result]
 
 /-- 数值封闭性及任意合法结果数码的实际等式证明。 -/
-def TermEvaluates {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
+noncomputable def TermEvaluates {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set)
     (input : SetOpenTerm free) : Prop :=
   mem 𝒩 (input.eval env) (w 𝒩) ∧ ∀ result, mem 𝒩 result (w 𝒩) →
     PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) result → ProvableCode 𝒩 (termEqualityCode 𝒩 values input result)
 
-def BinaryEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : BinaryTerm) : Prop :=
+noncomputable def BinaryEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : BinaryTerm) : Prop :=
   ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
     mem 𝒩 (binaryValue 𝒩 operation left right) (w 𝒩) ∧
     ∀ first second result, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
@@ -55,7 +55,7 @@ theorem evaluationCode_eq (operation : BinaryTerm) (first second result : 𝒩.C
     (operation.weakenFree SetSort.set), result] = _
   rw [ObjectCodeInstantiation.term_weakenFree]
 
-def liftThree {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: .set :: free) :=
+noncomputable def liftThree {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: .set :: free) :=
   ((input.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
 
 theorem liftThree_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
@@ -64,13 +64,13 @@ theorem liftThree_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
       (liftThree input) = term 𝒩 values input := by
   simp only [liftThree, term, ObjectCodeInstantiation.term_weakenFree]
 
-def compositionLeft {free : SetContext} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
+noncomputable def compositionLeft {free : SetContext} (left : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
   liftThree left ≐ₘ (.fvar (.there (.there .here)))
-def compositionRight {free : SetContext} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
+noncomputable def compositionRight {free : SetContext} (right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
   liftThree right ≐ₘ (.fvar (.there .here))
-def compositionOperation {free : SetContext} (operation : BinaryTerm) : SetOpenFormula (.set :: .set :: .set :: free) :=
+noncomputable def compositionOperation {free : SetContext} (operation : BinaryTerm) : SetOpenFormula (.set :: .set :: .set :: free) :=
   ObjectNumeralEvaluation.termAt operation (.fvar (.there (.there .here))) (.fvar (.there .here)) ≐ₘ (.fvar .here)
-def compositionResult {free : SetContext} (operation : BinaryTerm) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
+noncomputable def compositionResult {free : SetContext} (operation : BinaryTerm) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
   ObjectNumeralEvaluation.termAt operation (liftThree left) (liftThree right) ≐ₘ (.fvar .here)
 
 theorem composition_derives {free : SetContext} (operation : BinaryTerm) (left right : SetOpenTerm free) :
@@ -132,8 +132,8 @@ theorem binary_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · rw [termAt_eval]; exact hp.1
   · intro result ho hResult
     rw [termAt_eval] at hResult
-    obtain ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
-    obtain ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
+    obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
+    obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
     exact compose_proof h𝒩 env values hv operation left right hl.1 hr.1 hp.1 hf hFirst hs hSecond ho hResult
       (hl.2 first hf hFirst) (hr.2 second hs hSecond) (hp.2 first second result hf hFirst hs hSecond ho hResult)
 

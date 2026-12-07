@@ -16,10 +16,10 @@ theorem sfm_total_l (hZF : M.Models ZF) {ω n F r i j s} (hω : M.IsOmega ω)
     (hs : M.mem s ω) (hsi : s ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
       (Ssat_d I X R E G m k f ↔ Scollect_d I X R E F n r i j f D X) := by
-  obtain ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_ex_l I hZF hω hF hj hr
-  obtain ⟨n₂, F₂, h₂, a₂⟩ := sfm_rel_l I hZF hω h₁.program hi hs
-  obtain ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_imp_l I hZF hω h₂.program h₂.root (h₂.span r₁ h₁.root)
-  obtain ⟨m, G, k, h₄, a₄⟩ := sfm_all_l I hZF hω h₃.program hi h₃.root
+  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_ex_l I hZF hω hF hj hr
+  obtain_dep ⟨n₂, F₂, h₂, a₂⟩ := sfm_rel_l I hZF hω h₁.program hi hs
+  obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_imp_l I hZF hω h₂.program h₂.root (h₂.span r₁ h₁.root)
+  obtain_dep ⟨m, G, k, h₄, a₄⟩ := sfm_all_l I hZF hω h₃.program hi h₃.root
   refine ⟨m, G, k, ((h₁.comp I h₂).comp I h₃).comp I h₄, fun X R E c f D hX hm hE hf hD => ?_⟩
   have hDX := ((hE f).mp hf).output_mem_of_pairMember hD
   have read x g (hx : M.mem x X) (hu : Senv_update_d I f i x g) :
@@ -36,7 +36,7 @@ theorem sfm_total_l (hZF : M.Models ZF) {ω n F r i j s} (hω : M.IsOmega ω)
   constructor
   · intro hh x hx
     have hxX := hX D hDX x hx
-    obtain ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hxX
+    obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hxX
     exact (read x g hxX hu).mp (hh x g hxX hu) hx
   · exact fun hh x g hx hu => (read x g hx hu).mpr (hh x)
 
@@ -46,10 +46,10 @@ theorem sfm_collect_l (hZF : M.Models ZF) {ω n F r i j s t b} (hω : M.IsOmega 
     (hb : Sbound_d I F b) (htb : ¬ M.mem t b) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
       (Ssat_d I X R E G m k f ↔ ∃ C, M.mem C X ∧ Scollect_d I X R E F n r i j f D C) := by
-  obtain ⟨n₁, F₁, h₁, a₁⟩ := sfm_rel_l I hZF hω hF hj ht
-  obtain ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
-  obtain ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_total_l I hZF hω h₂.program h₂.root hi hj hs hsi
-  obtain ⟨m, G, k, h₄, a₄⟩ := sfm_ex_l I hZF hω h₃.program ht h₃.root
+  obtain_dep ⟨n₁, F₁, h₁, a₁⟩ := sfm_rel_l I hZF hω hF hj ht
+  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
+  obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_total_l I hZF hω h₂.program h₂.root hi hj hs hsi
+  obtain_dep ⟨m, G, k, h₄, a₄⟩ := sfm_ex_l I hZF hω h₃.program ht h₃.root
   refine ⟨m, G, k, ((h₁.comp I h₂).comp I h₃).comp I h₄, fun X R E c f D hX hm hE hf hD => ?_⟩
   have hDX := ((hE f).mp hf).output_mem_of_pairMember hD
   have body C g (hC : M.mem C X) (hu : Senv_update_d I f t C g) :
@@ -57,8 +57,8 @@ theorem sfm_collect_l (hZF : M.Models ZF) {ω n F r i j s t b} (hω : M.IsOmega 
     have hg := (hE g).mpr (hu.function_l I ((hE f).mp hf) ht hC)
     have point x y (hx : M.mem x X) (hy : M.mem y X) :
         Sbin_d I X R E F₂ n₂ r₂ i j g x y ↔ M.mem y C ∧ Sbin_d I X R E F n r i j f x y := by
-      obtain ⟨u, hv, huf⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
-      obtain ⟨v, hw, hvf⟩ := senv_update_exists_l I hZF huf hj hy
+      obtain_dep ⟨u, hv, huf⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
+      obtain_dep ⟨v, hw, hvf⟩ := senv_update_exists_l I hZF huf hj hy
       have htC := (hw.2 t C).mpr (Or.inr ⟨htj, (hv.2 t C).mpr
         (Or.inr ⟨hti, (hu.2 t C).mpr (Or.inl ⟨rfl, rfl⟩)⟩)⟩)
       have hjy := (hw.2 j y).mpr (Or.inl ⟨rfl, rfl⟩)
@@ -79,7 +79,7 @@ theorem sfm_collect_l (hZF : M.Models ZF) {ω n F r i j s t b} (hω : M.IsOmega 
   constructor
   · exact fun ⟨C, g, hc, hu, hh⟩ => ⟨C, hc, (body C g hc hu).mp hh⟩
   · rintro ⟨C, hc, hh⟩
-    obtain ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ht hc
+    obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ht hc
     exact ⟨C, g, hc, hu, (body C g hc hu).mpr hh⟩
 
 end YesMetaZFC.SetTheory.Internal

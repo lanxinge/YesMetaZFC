@@ -1,9 +1,10 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacket
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 版本一自然数传输格式的往返定理 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket
 
-def packBytes (bytes : List Nat) : Nat := bytes.foldr (fun byte rest => byte + 256 * rest) 1
+noncomputable def packBytes (bytes : List Nat) : Nat := bytes.foldr (fun byte rest => byte + 256 * rest) 1
 
 theorem packBytes_pos (bytes : List Nat) : 0 < packBytes bytes := by
   induction bytes with
@@ -155,7 +156,7 @@ end
     | _ => none) = some tree
   rw [readBytes_pack _ (by
     intro byte h
-    obtain ⟨token, _, hToken⟩ := List.mem_flatMap.mp h
+    obtain_dep ⟨token, _, hToken⟩ := List.mem_flatMap.mp h
     exact varint_bytes token byte hToken)]
   dsimp
   rw [readTokens_flatMap]

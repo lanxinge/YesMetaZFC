@@ -11,7 +11,7 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- 从给定序数的后继中分离与该序数等势的序数。 -/
-private def ordinalCardinalCandidate (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def ordinalCardinalCandidate (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .conj (Definitional.Project.Formula.isOrdinal (.bound 0)) (Definitional.Project.Formula.equinumerous 𝒞 (.bound 0) (.bound 1))
 /-- 序数基数候选模式的模型语义。 -/

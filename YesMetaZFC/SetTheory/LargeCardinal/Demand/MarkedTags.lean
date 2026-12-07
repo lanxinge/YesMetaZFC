@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 配对词的实际条目方程。 -/
 set_predicate Td_zip_d / td_zip_m (t a b) in M :=
@@ -23,15 +23,15 @@ theorem td_zip_of_recode_l {n X Y P f g t a b : M.Domain}
   intro i p
   constructor
   · intro ip
-    obtain ⟨x,_,y,_,pxy⟩ := (pair p).mp (fb.output_mem_of_pairMember ip)
-    obtain ⟨px,py⟩ := read p x y (fb.output_mem_of_pairMember ip) pxy
+    obtain_dep ⟨x,_,y,_,pxy⟩ := (pair p).mp (fb.output_mem_of_pairMember ip)
+    obtain_dep ⟨px,py⟩ := read p x y (fb.output_mem_of_pairMember ip) pxy
     exact ⟨x,y,(bt.2 i x).mpr ⟨p,ip,px⟩,(ba.2 i y).mpr ⟨p,ip,py⟩,pxy⟩
   · rintro ⟨x,y,ix,iy,pair₀⟩
-    obtain ⟨q,iq,qx⟩ := (bt.2 i x).mp ix
-    obtain ⟨s,is,sy⟩ := (ba.2 i y).mp iy
+    obtain_dep ⟨q,iq,qx⟩ := (bt.2 i x).mp ix
+    obtain_dep ⟨s,is,sy⟩ := (ba.2 i y).mp iy
     have eq := fb.1.2 i s q is iq
-    obtain ⟨u,_,v,_,pair₁⟩ := (pair q).mp (fb.output_mem_of_pairMember iq)
-    obtain ⟨qu,qv⟩ := read q u v (fb.output_mem_of_pairMember iq) pair₁
+    obtain_dep ⟨u,_,v,_,pair₁⟩ := (pair q).mp (fb.output_mem_of_pairMember iq)
+    obtain_dep ⟨qu,qv⟩ := read q u v (fb.output_mem_of_pairMember iq) pair₁
     have xu := ff.1.2 q u x qu qx
     have vy := fg.1.2 q v y qv (eq ▸ sy)
     exact kpair_unique_l M Z.1 (vy ▸ xu ▸ pair₁) pair₀ ▸ iq
@@ -40,8 +40,8 @@ theorem td_zip_of_recode_l {n X Y P f g t a b : M.Domain}
 theorem td_zip_exists_l {n X Y P t a : M.Domain}
     (pair : M.IsCartesianProduct I P X Y) (ft : Fn0_d n X t) (fa : Fn0_d n Y a) :
     ∃ b, Fn0_d n P b ∧ Td_zip_d t a b := by
-  obtain ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z pair
-  obtain ⟨b,fb,bt,ba⟩ := cl_pair_word_l Z pair ff fg read ft fa
+  obtain_dep ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z pair
+  obtain_dep ⟨b,fb,bt,ba⟩ := cl_pair_word_l Z pair ff fg read ft fa
   exact ⟨b,fn0_of_function_l (ZF.modelsKP Z) fb,td_zip_of_recode_l Z pair ff fg read fb bt ba⟩
 
 theorem Td_zip_d.restrict_l {k t a b t' a' b' : M.Domain}
@@ -51,11 +51,11 @@ theorem Td_zip_d.restrict_l {k t a b t' a' b' : M.Domain}
   intro i w
   constructor
   · intro iw
-    obtain ⟨ik,iw⟩ := (b₀.2 i w).mp iw
-    obtain ⟨x,y,ix,iy,xy⟩ := (p i w).mp iw
+    obtain_dep ⟨ik,iw⟩ := (b₀.2 i w).mp iw
+    obtain_dep ⟨x,y,ix,iy,xy⟩ := (p i w).mp iw
     exact ⟨x,y,(t₀.2 i x).mpr ⟨ik,ix⟩,(a₀.2 i y).mpr ⟨ik,iy⟩,xy⟩
   · rintro ⟨x,y,ix,iy,xy⟩
-    obtain ⟨ik,ix⟩ := (t₀.2 i x).mp ix
+    obtain_dep ⟨ik,ix⟩ := (t₀.2 i x).mp ix
     exact (b₀.2 i w).mpr ⟨ik,(p i w).mpr ⟨x,y,ix,((a₀.2 i y).mp iy).2,xy⟩⟩
 
 include Z in
@@ -71,27 +71,27 @@ theorem Td_zip_d.subset_l {n X Y P t a b s u v : M.Domain}
   · intro bv
     constructor
     · intro w hw
-      obtain ⟨i,hi,x,hx,iw⟩ := ft.1 w hw
-      obtain ⟨y,_,iy⟩ := fa.2.1 i hi
-      obtain ⟨z,pxy⟩ := (I).total x y
+      obtain_dep ⟨i,hi,x,hx,iw⟩ := ft.1 w hw
+      obtain_dep ⟨y,_,iy⟩ := fa.2.1 i hi
+      obtain_dep ⟨z,pxy⟩ := (I).total x y
       have zv := push bv ((p i z).mpr ⟨x,y,⟨w,iw,hw⟩,iy,pxy⟩)
-      obtain ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
+      obtain_dep ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
       obtain rfl := (kpair_injective_l M pxy p').1
-      obtain ⟨w',pw',ww'⟩ := ix'
+      obtain_dep ⟨w',pw',ww'⟩ := ix'
       exact kpair_unique_l M Z.1 pw' iw ▸ ww'
     · intro w hw
-      obtain ⟨i,hi,y,hy,iw⟩ := fa.1 w hw
-      obtain ⟨x,_,ix⟩ := ft.2.1 i hi
-      obtain ⟨z,pxy⟩ := (I).total x y
+      obtain_dep ⟨i,hi,y,hy,iw⟩ := fa.1 w hw
+      obtain_dep ⟨x,_,ix⟩ := ft.2.1 i hi
+      obtain_dep ⟨z,pxy⟩ := (I).total x y
       have zv := push bv ((p i z).mpr ⟨x,y,ix,⟨w,iw,hw⟩,pxy⟩)
-      obtain ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
+      obtain_dep ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
       obtain rfl := (kpair_injective_l M pxy p').2
-      obtain ⟨w',pw',ww'⟩ := iy'
+      obtain_dep ⟨w',pw',ww'⟩ := iy'
       exact kpair_unique_l M Z.1 pw' iw ▸ ww'
   · rintro ⟨ts,au⟩ r hr
-    obtain ⟨i,_,z,_,pr⟩ := fb.1 r hr
-    obtain ⟨x,y,ix,iy,pxy⟩ := (p i z).mp ⟨r,pr,hr⟩
-    obtain ⟨r',pr',hr'⟩ := (q i z).mpr ⟨x,y,push ts ix,push au iy,pxy⟩
+    obtain_dep ⟨i,_,z,_,pr⟩ := fb.1 r hr
+    obtain_dep ⟨x,y,ix,iy,pxy⟩ := (p i z).mp ⟨r,pr,hr⟩
+    obtain_dep ⟨r',pr',hr'⟩ := (q i z).mpr ⟨x,y,push ts ix,push au iy,pxy⟩
     exact kpair_unique_l M Z.1 pr' pr ▸ hr'
 
 set_predicate Td_tag_map_d / td_tag_map_m (t n P X Y f) in M :=
@@ -109,13 +109,13 @@ theorem td_tag_map_l {n A B P X Y t : M.Domain}
   have sat a b : φ.denote ρ a b ↔ Fn0_d n P b ∧ Td_zip_d t a b := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
     rfl
-  obtain ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y)
+  obtain_dep ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y)
     (fun a ha => by
-      obtain ⟨b,hb,h⟩ := td_zip_exists_l Z pair tag (fn0_of_function_l kp ((words a).mp ha))
+      obtain_dep ⟨b,hb,h⟩ := td_zip_exists_l Z pair tag (fn0_of_function_l kp ((words a).mp ha))
       exact ⟨b,(sat a b).mpr ⟨hb,h⟩⟩)
     (fun a ha b c hb hc => by
-      obtain ⟨fb,ab⟩ := (sat a b).mp hb
-      obtain ⟨fc,ac⟩ := (sat a c).mp hc
+      obtain_dep ⟨fb,ab⟩ := (sat a b).mp hb
+      obtain_dep ⟨fc,ac⟩ := (sat a c).mp hc
       exact (fn0_function_l kp fb).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fc).1.1
         (fun i x => (ab i x).trans (ac i x).symm))
     (fun a b _ hb => (words' b).mpr (fn0_function_l kp ((sat a b).mp hb).1))
@@ -137,17 +137,17 @@ theorem Td_tag_map_d.project_l
       (M.mem D V ↔ M.mem E V') := by
   let kp := ZF.modelsKP Z
   intro D dY
-  obtain ⟨C,pull⟩ := ed_pull_l Z X f D
-  obtain ⟨B₀,law,forward⟩ := project C (fun x hx => ((pull x).mp hx).1)
+  obtain_dep ⟨C,pull⟩ := ed_pull_l Z X f D
+  obtain_dep ⟨B₀,law,forward⟩ := project C (fun x hx => ((pull x).mp hx).1)
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
   let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
-  obtain ⟨E,sep⟩ := ZF.separation_exists_d Z ψ ρ Y'
+  obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z ψ ρ Y'
   have read y : M.mem y E ↔ M.mem y Y' ∧ ∃ r, M.mem r D ∧ M.MemberSubset r y := by
     apply (sep y).trans
     simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
     rfl
   have nm : M.MemberSubset n m := fun i hi => by
-    obtain ⟨x,_,ix⟩ := ft.2.1 i hi
+    obtain_dep ⟨x,_,ix⟩ := ft.2.1 i hi
     exact (fs.bound_l (ix.elim fun z hz => ⟨z,hz.1,ts z hz.2⟩)).1
   have right : FilterZF.Pull_d X' g E B₀ := by
     intro x
@@ -157,19 +157,19 @@ theorem Td_tag_map_d.project_l
     have fx := (late x).mp hx
     constructor
     · rintro ⟨r,hr,rx⟩
-      obtain ⟨u,_,ru⟩ := b.2.2.1 x hx
-      obtain ⟨y,dy,ry⟩ := (pull r).mp hr |>.2
+      obtain_dep ⟨u,_,ru⟩ := b.2.2.1 x hx
+      obtain_dep ⟨y,dy,ry⟩ := (pull r).mp hr |>.2
       have fy := (words r).mp ((pull r).mp hr).1
       have uy := ((Td_zip_d.subset_l Z ft (fn0_of_function_l kp fy)
         ((a.1 r y).mp ry).2.1 ((a.1 r y).mp ry).2.2 ((b.1 x u).mp ru).2.2).mpr ⟨ts,rx⟩)
       exact ⟨u,(read u).mpr ⟨(tagged' u).mpr (fn0_function_l kp ((b.1 x u).mp ru).2.1),y,dy,uy⟩,ru⟩
     · rintro ⟨u,ue,xu⟩
-      obtain ⟨_,y,yD,yu⟩ := (read u).mp ue
-      obtain ⟨r,rx⟩ := ZF.exists_restriction Z I x n
+      obtain_dep ⟨_,y,yD,yu⟩ := (read u).mp ue
+      obtain_dep ⟨r,rx⟩ := ZF.exists_restriction Z I x n
       have fr := rx.isSetFunctionFromTo fx nm
       have rX := (words r).mpr fr
-      obtain ⟨v,_,rv⟩ := a.2.2.1 r rX
-      obtain ⟨_,fv,zv⟩ := (a.1 r v).mp rv
+      obtain_dep ⟨v,_,rv⟩ := a.2.2.1 r rX
+      obtain_dep ⟨_,fv,zv⟩ := (a.1 r v).mp rv
       have vz := (Td_zip_d.subset_l Z ft (fn0_of_function_l kp fr) fv zv ((b.1 x u).mp xu).2.2).mpr
         ⟨ts,(ds_restrict_iff_l I fr fx.1).mp rx⟩
       have fy := (tagged y).mp (dY y yD)

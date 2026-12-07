@@ -11,7 +11,7 @@ universe u v
 namespace BA_alg
 variable {B : Type u} (𝔹 : BA_alg B)
 
-def Agree (c a b : B) : Prop := 𝔹.le (𝔹.meet c a) b ∧ 𝔹.le (𝔹.meet c b) a
+noncomputable def Agree (c a b : B) : Prop := 𝔹.le (𝔹.meet c a) b ∧ 𝔹.le (𝔹.meet c b) a
 
 theorem agree_refl (c a : B) : 𝔹.Agree c a a := ⟨𝔹.meet_le_right _ _, 𝔹.meet_le_right _ _⟩
 

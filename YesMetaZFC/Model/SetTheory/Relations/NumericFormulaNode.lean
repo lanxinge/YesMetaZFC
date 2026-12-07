@@ -11,7 +11,7 @@ variable (ext : Extensional M) in
 private set_predicate Nr_same_d / nr_same_m (X p q r) in M using ext :=
   ⟪p ∈ X ∧ Formula.satisfies_extensionalEq_iff_eq(q,p) ∧ Formula.satisfies_extensionalEq_iff_eq(r,p)⟫
 
-private def nr_same_task_m : Formula 1 4 := nr_same_m (.bound 3) (.bound 0) (.bound 1) (.bound 2)
+private noncomputable def nr_same_task_m : Formula 1 4 := nr_same_m (.bound 3) (.bound 0) (.bound 1) (.bound 2)
 
 private theorem nr_same_task_closed_l : nr_same_task_m.FreeClosed :=
   nr_same_m_freeClosed _ _ _ _ rfl rfl rfl rfl
@@ -19,7 +19,7 @@ private theorem nr_same_task_closed_l : nr_same_task_m.FreeClosed :=
 private theorem nr_same_task_delta_l : nr_same_task_m.IsDelta0 :=
   .conj (.mem ..) (.conj (.atom ..) (.atom ..))
 
-def nr_same_rule_m (A k one X : M.Domain) (tags : Fin 3 → M.Domain) (g : Nr_gate) : Af_rule M :=
+noncomputable def nr_same_rule_m (A k one X : M.Domain) (tags : Fin 3 → M.Domain) (g : Nr_gate) : Af_rule M :=
   nr_gate_rule_m A k one tags (fun _ : Fin 1 => X) g nr_same_task_m nr_same_task_closed_l nr_same_task_delta_l
 
 /-- 常值、否定和二元联结词都只比较同一赋值行。 -/
@@ -57,12 +57,12 @@ inductive Nr_atom (n : Nat) where
   | dom (i : Fin n)
   | edge (i j : Fin n)
 
-def Nr_atom.key_d {n} (b : Nr_atom n) (v : Fin (n+1) → M.Domain) (q : M.Domain) : Prop :=
+noncomputable def Nr_atom.key_d {n} (b : Nr_atom n) (v : Fin (n+1) → M.Domain) (q : M.Domain) : Prop :=
   match b with
   | .dom i => q = v i.castSucc
   | .edge i j => KPair_d M q (v i.castSucc) (v j.castSucc)
 
-private def Nr_atom.key_m {n d} (b : Nr_atom n) (v : Fin (n+1) → Term d) (q : Term d) : Formula 1 d :=
+private noncomputable def Nr_atom.key_m {n d} (b : Nr_atom n) (v : Fin (n+1) → Term d) (q : Term d) : Formula 1 d :=
   match b with
   | .dom i => Formula.extensionalEq q (v i.castSucc)
   | .edge i j => kpair0_m q (v i.castSucc) (v j.castSucc)
@@ -74,7 +74,7 @@ private theorem Nr_atom.key_sat_l (ext : Extensional M) {n d} (b : Nr_atom n)
   | dom i => exact Formula.satisfies_extensionalEq_iff_eq ext ..
   | edge i j => exact kpair0_sat_l ext ..
 
-private def nr_atom_task_m {n} (b : Nr_atom n) : Formula 1 5 :=
+private noncomputable def nr_atom_task_m {n} (b : Nr_atom n) : Formula 1 5 :=
   let v (i : Fin (n+1)) : Term (5+(n+1)) := .bound ⟨i.val,by omega⟩
   .conj (.mem (.bound 0) (.bound 4)) (.conj (Formula.extensionalEq (.bound 2) (.bound 1))
     (rt_bexists_m (n+1) (.bound 3)
@@ -95,7 +95,7 @@ private theorem nr_atom_task_delta_l {n} (b : Nr_atom n) : (nr_atom_task_m b).Is
   | dom => exact .atom ..
   | edge => exact kpair0_delta_l ..
 
-def nr_atom_rule_m {n} (ω A k one X t s : M.Domain) (b : Nr_atom n) : Af_rule M :=
+noncomputable def nr_atom_rule_m {n} (ω A k one X t s : M.Domain) (b : Nr_atom n) : Af_rule M :=
   nr_gate_rule_m A k one (fun i => [t,s,s].get i) (fun (i : Fin 2) => [ω,X].get i)
     .copy (nr_atom_task_m b) (nr_atom_task_closed_l b) (nr_atom_task_delta_l b)
 
@@ -147,13 +147,13 @@ theorem nr_atom_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
     have h := nr_atom_task_sat_l ext b ρ (ω := ω) (X := X) (p := u 0) (q := u 1) (r := u 2)
       rfl rfl rfl rfl rfl
     refine ⟨fun hu => h.mp hu.2,fun hu => ⟨?_,h.mpr hu⟩⟩
-    obtain ⟨hp,eq,e,_,key⟩ := hu
+    obtain_dep ⟨hp,eq,e,_,key⟩ := hu
     have qA := (ks e (u 1) key).1
     exact Fin.cases (XA _ hp) (Fin.cases qA (Fin.cases (eq.symm ▸ qA) (fun j => Fin.elim0 j)))
   refine (nr_gate_rule_l ext pair ew ref ωA ff tags a .copy (nr_atom_task_m b)
     (nr_atom_task_closed_l b) (nr_atom_task_delta_l b) ?_).trans ?_
   · intro u hu i
-    obtain ⟨hp,eq,e,_,key⟩ := (task u).mp hu
+    obtain_dep ⟨hp,eq,e,_,key⟩ := (task u).mp hu
     have q := (ks e (u 1) key).2
     refine Fin.cases (fun r hr => kt _ r hp hr) (Fin.cases q (Fin.cases ?_ (fun j => Fin.elim0 j))) i
     exact fun r hr => q r (eq ▸ hr)
@@ -163,7 +163,7 @@ theorem nr_atom_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
       have pX := (space p).mpr ⟨e,ep,trivial⟩
       exact h u ((task u).mpr ⟨pX,rfl,e,ep,eq⟩)
     · intro h u hu
-      obtain ⟨_,_,e,ep,eq⟩ := (task u).mp hu
+      obtain_dep ⟨_,_,e,ep,eq⟩ := (task u).mp hu
       exact h e (u 0) (u 1) ep eq
 
 end YesMetaZFC.SetTheory.Internal

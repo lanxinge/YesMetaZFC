@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Definitional.Project.Order
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
 import YesMetaZFC.SetTheory.Extension
 import YesMetaZFC.Model.SetTheory.OrderSemantics
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 集合编码关系与函数的纸面语义
 有序对公式本身只给出编码语法。`OrderedPairConvention.Interpretation` 明确记录一个模型
@@ -12,6 +13,7 @@ namespace YesMetaZFC
 namespace SetTheory
 universe u
 namespace Definitional.Project.OrderedPairConvention
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 有序对编码约定在一个集合结构中的完整纸面解释。 -/
 structure Interpretation (𝒞 : OrderedPairConvention) (ℳ : Structure.{u}) where
   Codes : ℳ.Domain → ℳ.Domain → ℳ.Domain → Prop
@@ -45,25 +47,25 @@ end Definitional
 namespace Structure
 /-- 关系集合 `relation` 含有表示 `(left, right)` 的有序对。 -/
 
-def PairMember {ℳ : Structure.{u}}
+noncomputable def PairMember {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right relation : ℳ.Domain) : Prop :=
   ∃ pair, 𝕀.Codes pair left right ∧ ℳ.mem pair relation
 /-- `relation` 的每个成员都编码某个有序对。 -/
 
-def IsSetRelation {ℳ : Structure.{u}}
+noncomputable def IsSetRelation {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation : ℳ.Domain) : Prop :=
   ∀ pair, ℳ.mem pair relation →
     ∃ left right, 𝕀.Codes pair left right
 /-- `relation` 是只连接 `carrier` 中元素的集合编码关系。 -/
 
-def IsSetRelationOn {ℳ : Structure.{u}}
+noncomputable def IsSetRelationOn {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier : ℳ.Domain) : Prop :=
   IsSetRelation 𝕀 relation ∧
     ∀ left right, PairMember 𝕀 left right relation →
       ℳ.mem left carrier ∧ ℳ.mem right carrier
 /-- `function` 是单值的集合编码关系。 -/
 
-def IsSetFunction {ℳ : Structure.{u}}
+noncomputable def IsSetFunction {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function : ℳ.Domain) : Prop :=
   IsSetRelation 𝕀 function ∧
     ∀ input first second,
@@ -72,13 +74,13 @@ def IsSetFunction {ℳ : Structure.{u}}
         first = second
 /-- `domain` 正好是 `relation` 的定义域。 -/
 
-def IsDomainOf {ℳ : Structure.{u}}
+noncomputable def IsDomainOf {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (domain relation : ℳ.Domain) : Prop :=
   ∀ input, ℳ.mem input domain ↔
     ∃ output, PairMember 𝕀 input output relation
 /-- `range` 正好是 `relation` 的值域。 -/
 
-def IsRangeOf {ℳ : Structure.{u}}
+noncomputable def IsRangeOf {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (range relation : ℳ.Domain) : Prop :=
   ∀ output, ℳ.mem output range ↔
     ∃ input, PairMember 𝕀 input output relation
@@ -106,7 +108,7 @@ theorem eq {ℳ : Structure.{u}}
 end IsRangeOf
 /-- `function` 是从 `source` 到 `target` 的集合编码函数。 -/
 
-def IsSetFunctionFromTo {ℳ : Structure.{u}}
+noncomputable def IsSetFunctionFromTo {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function source target : ℳ.Domain) : Prop :=
   IsSetFunction 𝕀 function ∧
     IsDomainOf 𝕀 source function ∧
@@ -115,7 +117,7 @@ def IsSetFunctionFromTo {ℳ : Structure.{u}}
           PairMember 𝕀 input output function
 /-- 集合编码函数在其定义域上是单射。 -/
 
-def IsSetInjective {ℳ : Structure.{u}}
+noncomputable def IsSetInjective {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function : ℳ.Domain) : Prop :=
   ∀ first second output,
     ℳ.PairMember 𝕀 first output function →
@@ -123,20 +125,20 @@ def IsSetInjective {ℳ : Structure.{u}}
         first = second
 /-- 集合编码函数把 `source` 满射到 `target`。 -/
 
-def IsSetSurjectiveOnto {ℳ : Structure.{u}}
+noncomputable def IsSetSurjectiveOnto {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function source target : ℳ.Domain) : Prop :=
   ∀ output, ℳ.mem output target →
     ∃ input, ℳ.mem input source ∧
       ℳ.PairMember 𝕀 input output function
 /-- `function` 是从 `source` 到 `target` 的集合编码单射。 -/
 
-def IsSetInjectionFromTo {ℳ : Structure.{u}}
+noncomputable def IsSetInjectionFromTo {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function source target : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 function source target ∧
     ℳ.IsSetInjective 𝕀 function
 /-- `function` 是从 `source` 到 `target` 的集合编码双射。 -/
 
-def IsSetBijectionFromTo {ℳ : Structure.{u}}
+noncomputable def IsSetBijectionFromTo {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function source target : ℳ.Domain) : Prop :=
   ℳ.IsSetInjectionFromTo 𝕀 function source target ∧
     ℳ.IsSetSurjectiveOnto 𝕀 function source target
@@ -165,7 +167,7 @@ theorem output_mem_of_pairMember {ℳ : Structure.{u}}
 end IsSetFunctionFromTo
 /-- `restriction` 正好是 `function` 在 `source` 上的限制。 -/
 
-def IsRestrictionOf {ℳ : Structure.{u}}
+noncomputable def IsRestrictionOf {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (restriction function source : ℳ.Domain) : Prop :=
   IsSetRelation 𝕀 restriction ∧
     ∀ input output,
@@ -185,7 +187,7 @@ theorem mem_iff_pairMember {ℳ : Structure.{u}}
   constructor
   · intro hMember
     rcases hRelation pair hMember with ⟨left, right, hCode⟩
-    exact ⟨left, right, hCode, pair, hCode, hMember⟩
+    exact_pack ⟨left, right, hCode, pair, hCode, hMember⟩
   · rintro ⟨left, right, hCode, encoded, hEncoded, hMember⟩
     have hEq := 𝕀.unique hCode hEncoded
     simpa [hEq] using hMember

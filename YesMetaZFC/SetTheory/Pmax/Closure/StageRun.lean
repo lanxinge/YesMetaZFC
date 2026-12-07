@@ -6,9 +6,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 可继续延长的实际阶段史。临界点图严格增长且仍处于背景第一不可数序数以下。 -/
 structure Cl_stage_run_d (ω Ω z α T Qs Gs H As L E : M.Domain) : Prop
@@ -44,8 +44,8 @@ theorem Cl_stage_prefix_d.trans_kp_l (k : M.Models KP)
     fun t s a hs => (g.common t s a (into s hs)).trans (f.common t s a hs),?_⟩
   intro i q e w s iq ie iw is
   have hi := (qd i).mpr ⟨q,iq⟩
-  obtain ⟨p,ip⟩ := (qm i).mp hi
-  obtain ⟨r,ir⟩ := (gm i).mp hi
+  obtain_dep ⟨p,ip⟩ := (qm i).mp hi
+  obtain_dep ⟨r,ir⟩ := (gm i).mp hi
   have p₀ := f.columns i q e p r iq ie ip ir
   have p₁ := g.columns i p r w s ip ir iw is
   exact ⟨fun t c ht => (p₁.1 t c (into t ht)).trans (p₀.1 t c ht),
@@ -61,13 +61,13 @@ theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C 
       Cl_stage_prefix_d α T Qs Gs H As L U A B H' As' L' ∧
       Rd_entry_d α β H' ∧ Rd_entry_d α b As' ∧
       ∀ t f, M.mem t α → (It_map_d L' t α f ↔ Rd_entry_d t f D) := by
-  obtain ⟨η,U,A,B,H',As',L',e,hη,cols,lin,hf,hd,lf,ld,us,hr,ar,lr,er,read⟩ :=
+  obtain_dep ⟨η,U,A,B,H',As',L',e,hη,cols,lin,hf,hd,lf,ld,us,hr,ar,lr,er,read⟩ :=
     h.toCl_stage_columns_d.append_l CM wf hw h.linear h.heights.1 h.heights.2 h.common_keys.1 h.common_keys.2 new incoming
   have no := KP.mem_irrefl_d K α
   have ord : M.IsOrdinal α := by
-    obtain ⟨i,_,iw⟩ := hw.1.1
-    obtain ⟨Q,iq⟩ := (h.models.2 i).mp iw
-    obtain ⟨G,ig⟩ := (h.arrows.2 i).mp iw
+    obtain_dep ⟨i,_,iw⟩ := hw.1.1
+    obtain_dep ⟨Q,iq⟩ := (h.models.2 i).mp iw
+    obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp iw
     exact (h.diagram i Q G iq ig).order.ordinal
   have preserve {t : M.Domain} (ht : M.mem t α) {P Q R : Prop} (read : P ↔ Q ∨ t = α ∧ R) : P ↔ Q :=
     read.trans ⟨fun a => a.elim id (fun ⟨eq,_⟩ => (no (eq ▸ ht)).elim),Or.inl⟩
@@ -81,7 +81,7 @@ theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C 
     refine ⟨fun t s hs => preserve hs (us t s),fun t k ht => preserve ht (hr t k),
       fun t a ht => preserve ht (ar t a),fun t s f hs => preserve hs (lr t s f),?_⟩
     intro i Q G Q' G' iq ig iq' ig'
-    obtain ⟨Q₀,G₀,r,u,v,iq₀,ig₀,_,_,_,_,qr,gr⟩ := read i Q' G' iq' ig'
+    obtain_dep ⟨Q₀,G₀,r,u,v,iq₀,ig₀,_,_,_,_,qr,gr⟩ := read i Q' G' iq' ig'
     have eq := h.models.1.2 i Q₀ Q iq₀ iq
     have eq' := h.arrows.1.2 i G₀ G ig₀ ig
     subst Q₀ G₀
@@ -91,14 +91,14 @@ theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C 
     · exact h.diagonal t f tf x y xy
     · exact ((er x y).mp xy).2
     · exact (no (eq ▸ (incoming.common.2 t).mpr ⟨f,tf⟩)).elim
-  refine ⟨η,U,A,B,H',As',L',hη,⟨cols,lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩,pre,
+  refine_pack ⟨η,U,A,B,H',As',L',hη,⟨cols,lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩,pre,
     (hr α β).mpr (.inr ⟨rfl,rfl⟩),(ar α b).mpr (.inr ⟨rfl,rfl⟩),?_⟩
   intro t f ht
   refine (lr t α f).trans ⟨?_,fun hf => .inr ⟨rfl,.inr hf⟩⟩
   rintro (⟨r,tag,rf⟩ | ⟨_,⟨rfl,_⟩ | tf⟩)
-  · obtain ⟨i,_,iw⟩ := hw.1.1
-    obtain ⟨Q,iq⟩ := (h.models.2 i).mp iw
-    obtain ⟨G,ig⟩ := (h.arrows.2 i).mp iw
+  · obtain_dep ⟨i,_,iw⟩ := hw.1.1
+    obtain_dep ⟨Q,iq⟩ := (h.models.2 i).mp iw
+    obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp iw
     exact (no ((h.diagram i Q G iq ig).order.bound t α ⟨r,tag,(h.common_keys.2 r).mpr ⟨f,rf⟩⟩).2).elim
   · exact (no ht).elim
   · exact tf
@@ -116,10 +116,10 @@ theorem Cl_stage_run_d.limit_append_l {ω Ω z α T Qs Gs H As L E : M.Domain}
       (∀ x, M.mem x b ↔ ∃ t a, Rd_entry_d t a As ∧ M.mem x a) ∧
       (∀ t f, M.mem t α → (It_map_d L' t α f ↔ Rd_entry_d t f D)) ∧
       (∀ x, M.mem x X ↔ ∃ t j y, Rd_entry_d t j D ∧ Rd_entry_d y x j) := by
-  obtain ⟨C,table⟩ := h.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inr αΩ) h.linear
+  obtain_dep ⟨C,table⟩ := h.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inr αΩ) h.linear
     h.heights.1 h.heights.2 h.small h.strict ef
-  obtain ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := α) (C := C)
-  obtain ⟨β,b,F,N,J,X,core,_,small,_,sup,higher,param,fans,move,_,cover⟩ :=
+  obtain_dep ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := α) (C := C)
+  obtain_dep ⟨β,b,F,N,J,X,core,_,small,_,sup,higher,param,fans,move,_,cover⟩ :=
     h.toCl_stage_columns_d.simultaneous_limit_l CM wf hw zero hΩ lim h.linear
       h.heights.1 h.heights.2 h.common_keys.1 h.small h.strict ef table legs
   obtain ⟨βΩ,count⟩ := small αΩ
@@ -127,14 +127,14 @@ theorem Cl_stage_run_d.limit_append_l {ω Ω z α T Qs Gs H As L E : M.Domain}
   have incoming : Cl_stage_incoming_d CM ω Ω z α Qs Gs H As E β b F N J X C D := by
     refine ⟨⟨table.function,table.domain⟩,⟨legs.function,legs.domain⟩,?_,?_⟩
     · intro i Q G r Y iq ig ir iy
-      obtain ⟨v,tag,eq,sm,cone,_⟩ := fans i r Q G Y ir iq ig iy
+      obtain_dep ⟨v,tag,eq,sm,cone,_⟩ := fans i r Q G Y ir iq ig iy
       exact ⟨v,tag,eq,sm,cone.toIt_embedding_d⟩
     · intro t j δ a F₀ N₀ J₀ X₀ tj old tδ ta stage
-      obtain ⟨_,jδ,ja,fix,_,_,read⟩ := move t j tj δ a F₀ N₀ J₀ X₀ old tδ ta stage
+      obtain_dep ⟨_,jδ,ja,fix,_,_,read⟩ := move t j tj δ a F₀ N₀ J₀ X₀ old tδ ta stage
       refine ⟨jδ,ja,fix,fun i Y A iy ia => ?_⟩
-      obtain ⟨image,Q,G,r,f,c,R,v,iq,ig,ir,tag,tf,tc,sm,_,_,_,eq⟩ := read i Y A iy ia
-      exact ⟨image,Q,G,r,f,c,R,v,iq,ig,ir,tag,tf,tc,sm,eq⟩
-  obtain ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := h.append_l CM wf hw new βΩ higher incoming
-  exact ⟨η,U,A,B,H',As',L',β,b,F,N,J,X,D,hη,out,pre,new,tip,aTip,sup,param,edges,cover⟩
+      obtain_dep ⟨image,Q,G,r,f,c,R,v,iq,ig,ir,tag,tf,tc,sm,_,_,_,eq⟩ := read i Y A iy ia
+      exact_pack ⟨image,Q,G,r,f,c,R,v,iq,ig,ir,tag,tf,tc,sm,eq⟩
+  obtain_dep ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := h.append_l CM wf hw new βΩ higher incoming
+  exact_pack ⟨η,U,A,B,H',As',L',β,b,F,N,J,X,D,hη,out,pre,new,tip,aTip,sup,param,edges,cover⟩
 
 end YesMetaZFC.SetTheory.Pmax

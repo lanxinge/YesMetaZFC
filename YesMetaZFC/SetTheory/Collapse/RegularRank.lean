@@ -49,13 +49,13 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
   have hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
   have hwo := hω.isOrdinal (ZF.modelsKP hZF)
-  obtain ⟨ζ, card, above, uncountable⟩ : ∃ ζ, M.IsCardinal I ζ ∧ M.mem η ζ ∧ M.mem ω ζ := by
+  obtain_dep ⟨ζ, card, above, uncountable⟩ : ∃ ζ, M.IsCardinal I ζ ∧ M.mem η ζ ∧ M.mem ω ζ := by
     rcases ho.trichotomy hZF.1 hwo (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP η ω) with eq | hηω | hωη
-    · obtain ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
+    · obtain_dep ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
       exact ⟨ζ, hc, (hZF.1.eq_of_same_members η ω eq).symm ▸ hwζ, hwζ⟩
-    · obtain ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
+    · obtain_dep ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
       exact ⟨ζ, hc, hc.1.transitive ω hwζ η hηω, hwζ⟩
-    · obtain ⟨ζ, hc, hηζ⟩ := ZF.exists_cardinalAbove hZF I ho
+    · obtain_dep ⟨ζ, hc, hηζ⟩ := ZF.exists_cardinalAbove hZF I ho
       exact ⟨ζ, hc, hηζ, hc.1.transitive η hηζ ω hωη⟩
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ β ν,
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ, β, ⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
@@ -68,34 +68,34 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
       Definitional.Term.eval_weaken]; rfl
   have total a (ha : M.mem a A) : ∃ κ, φ.denote ρ a κ := by
     obtain ⟨β, hβ⟩ := (rank.2.1 a).mp ha
-    obtain ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
+    obtain_dep ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ν
     exact ⟨κ, (sat a κ).mpr ⟨β, ν, hβ, hν, hκ⟩⟩
   have unique a κ μ (hk : φ.denote ρ a κ) (hm : φ.denote ρ a μ) : κ = μ := by
-    obtain ⟨β, ν, hβ, hν, hk⟩ := (sat a κ).mp hk
-    obtain ⟨γ, ξ, hγ, hξ, hm⟩ := (sat a μ).mp hm
+    obtain_dep ⟨β, ν, hβ, hν, hk⟩ := (sat a κ).mp hk
+    obtain_dep ⟨γ, ξ, hγ, hξ, hm⟩ := (sat a μ).mp hm
     have eq := rank.1.2 a γ β hγ hβ
     subst γ
-    obtain ⟨_, _, least⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
+    obtain_dep ⟨_, _, least⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     have eq := (least ξ hξ).trans (least ν hν).symm
     subst ξ
     apply hZF.1.eq_of_same_members κ μ
     intro x
     exact ⟨fun hx => (hm.2 x (hk.1.mem hx)).mpr ((hk.2 x (hk.1.mem hx)).mp hx),
       fun hx => (hk.2 x (hm.1.mem hx)).mpr ((hm.2 x (hm.1.mem hx)).mp hx)⟩
-  obtain ⟨D, hd⟩ := ZF.exists_functionalImage hZF φ ρ A total unique
-  obtain ⟨H, hf, hs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun a _ => unique a)
+  obtain_dep ⟨D, hd⟩ := ZF.exists_functionalImage hZF φ ρ A total unique
+  obtain_dep ⟨H, hf, hs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun a _ => unique a)
     (fun a κ ha hκ => (hd κ).mpr ⟨a, ha, hκ⟩)
   have read a κ (hκ : Rd_entry_d a κ H) := (sat a κ).mp ((hs a κ).mp hκ).2
   have inf β ν (hβ : M.IsOrdinal β) (hν : M.IsAlephNumber I ζ β ν) : M.IsInfiniteCardinal I ω ν := by
     have hn := ZF.aleph_isInfiniteCardinal hZF I card hβ hν
-    obtain ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (card.1.transitive.memberSubset uncountable)
-    obtain ⟨f, hf⟩ := hn.2
+    obtain_dep ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (card.1.transitive.memberSubset uncountable)
+    obtain_dep ⟨f, hf⟩ := hn.2
     exact ⟨hn.1, ZF.exists_compositionInjection hZF I he hf⟩
   have below ν κ (hn : M.IsOrdinal ν) (hk : M.IsHartogsNumber I κ ν) : M.mem ν κ :=
     (hk.2 ν hn).mpr (ZF.exists_inclusionInjection hZF I (source := ν) (fun _ hx => hx))
   refine ⟨H, hf.1, hf.2.1, fun a κ hκ => ?_, fun a b κ μ hab ha hb => ?_⟩
-  · obtain ⟨β, ν, hβ, hν, hk⟩ := read a κ hκ
+  · obtain_dep ⟨β, ν, hβ, hν, hk⟩ := read a κ hκ
     have hn := inf β ν (rank.2.2 a β hβ).1 hν
     have bζν := (ZF.aleph_isInfiniteCardinal hZF I card (rank.2.2 a β hβ).1 hν).2
     have νκ := below ν κ hn.1.1 hk
@@ -104,8 +104,8 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
       · exact eq.symm ▸ νκ
       · exact hk.1.transitive ν νκ ζ hζν
     exact ⟨ZFC.hartogs_regular_l I hZFC hω hn hk, hk.1.transitive ζ ζκ η above⟩
-  · obtain ⟨α, ν, hα, hν, hk⟩ := read a κ ha
-    obtain ⟨β, ξ, hβ, hξ, hm⟩ := read b μ hb
+  · obtain_dep ⟨α, ν, hα, hν, hk⟩ := read a κ ha
+    obtain_dep ⟨β, ξ, hβ, hξ, hm⟩ := read b μ hb
     have αβ := ((rank.2.2 b β hβ).2 α).mpr ⟨a, α, (rank.2.1 a).mpr ⟨α, hα⟩, hab, hα, Or.inl rfl⟩
     have νξ := ZF.aleph_isIncreasingOnOrdinals hZF I card α β (rank.2.2 a α hα).1 (rank.2.2 b β hβ).1 αβ ν ξ hν hξ
     have cn := (inf α ν (rank.2.2 a α hα).1 hν).1

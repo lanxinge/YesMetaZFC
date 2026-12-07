@@ -10,7 +10,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Distributive_d (B R z ω : M.Domain) : Prop := ∀ H {p},
+noncomputable def Distributive_d (B R z ω : M.Domain) : Prop := ∀ H {p},
   (∀ i, M.mem i ω → Dense_d M B R z (fun q => Entry_d M i q H) p) →
   (∀ i, M.mem i ω → Lower_d M B R z (fun q => Entry_d M i q H)) →
   M.mem p B → p ≠ z → ∃ q, Below_d M B R z q p ∧ ∀ i, M.mem i ω → Entry_d M i q H
@@ -26,9 +26,9 @@ theorem distributive_intersection_l (hZF : M.Models ZF) {B R z ω} (hD : Distrib
   obtain ⟨W, hW⟩ := KP.exists_union (ZF.modelsKP hZF) P
   have hw i (hi : M.mem i ω) : M.mem i W := (hW i).mpr ⟨ω, (hP ω).mpr (Or.inl rfl), hi⟩
   have hb q (hq : M.mem q B) : M.mem q W := (hW q).mpr ⟨B, (hP B).mpr (Or.inr rfl), hq⟩
-  obtain ⟨H, _, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
-  obtain ⟨q, hq, hi⟩ := hD H (fun i hi p hp => by
-    obtain ⟨q, hq, hφ⟩ := hd i hi p hp
+  obtain_dep ⟨H, _, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
+  obtain_dep ⟨q, hq, hi⟩ := hD H (fun i hi p hp => by
+    obtain_dep ⟨q, hq, hφ⟩ := hd i hi p hp
     exact ⟨q, hq, (he i q).mpr ⟨hw i hi, hb q hq.1, hφ⟩⟩)
     (fun i hi p q hp hq h => (he i q).mpr
       ⟨hw i hi, hb q hq.1, hl i hi p q hp hq ((he i p).mp h).2.2⟩) hp hn

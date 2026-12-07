@@ -16,32 +16,32 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 variable (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 include O
 
 private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Surjective e₀)
     {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
     (hb : M.mem b B) (hp : Below_d M B R z p b) (hu : Check_d M b X u) (hw : Check_d M b ω w)
     (hf : Inj_name_d M B R z p t w f) : ∃ q, Below_d M B R z q p ∧ Old_cover_d I ω B R z b X t u q := by
-  obtain ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) X ω
-  obtain ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b P
-  obtain ⟨u', hu'⟩ := hc X (hT.1 P hT.2.1 X ((hP X).mpr (Or.inl rfl)))
-  obtain ⟨w', hw'⟩ := hc ω (hT.1 P hT.2.1 ω ((hP ω).mpr (Or.inr rfl)))
+  obtain_dep ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) X ω
+  obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b P
+  obtain_dep ⟨u', hu'⟩ := hc X (hT.1 P hT.2.1 X ((hP X).mpr (Or.inl rfl)))
+  obtain_dep ⟨w', hw'⟩ := hc ω (hT.1 P hT.2.1 ω ((hP ω).mpr (Or.inr rfl)))
   have heu := check_unique_l M hZF.1 (check_ind_l M hZF) b X u' u ⟨J, hJ, hu'⟩ hu
   have hew := check_unique_l M hZF.1 (check_ind_l M hZF) b ω w' w ⟨J, hJ, hw'⟩ hw
   subst u' w'
   let a : Fin 7 → M.Domain := Fin.cases B (Fin.cases R (Fin.cases z (Fin.cases J (Fin.cases X (Fin.cases ω (fun _ => f))))))
-  obtain ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω a
-  obtain ⟨χ, H, c, S, N, d, K, q, hχ, hωχ, hH, hM, hSub, hElem, hAN, hn, hqp, hm, hg⟩ :=
+  obtain_dep ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω a
+  obtain_dep ⟨χ, H, c, S, N, d, K, q, hχ, hωχ, hH, hM, hSub, hElem, hAN, hn, hqp, hm, hg⟩ :=
     ng_hchi_hull_l O hZFC hω hPr (ZF.finite_countable_l I hZF hω ha) hp.1 hp.2.1
   have memN i : M.mem (a i) N := hAN _ ((hA _).mpr ⟨i, rfl⟩)
-  obtain ⟨Y, hY⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N X
-  obtain ⟨g, hgN⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((hY x).mp hx).1)
-  obtain ⟨j, hj⟩ := hn
+  obtain_dep ⟨Y, hY⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N X
+  obtain_dep ⟨g, hgN⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((hY x).mp hx).1)
+  obtain_dep ⟨j, hj⟩ := hn
   have hCount := ZF.exists_compositionInjection hZF I hgN hj
-  obtain ⟨s, hs, hsn, _⟩ := zf_check_l M hZF hb Y
-  refine ⟨q, hqp, Y, s, (fun x hx => ((hY x).mp hx).2), hCount, hs, ?_⟩
+  obtain_dep ⟨s, hs, hsn, _⟩ := zf_check_l M hZF hb Y
+  refine_pack ⟨q, hqp, Y, s, (fun x hx => ((hY x).mp hx).2), hCount, hs, ?_⟩
   let ρ := cover_env_l t u s
   have hρ : ∀ i, Name_d M B (ρ.bound i) :=
     Fin.cases hsn (Fin.cases (check_name_l M (check_range_l M hZF) hb hu) (fun _ => hf.1))
@@ -52,9 +52,9 @@ private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Su
   let E := extension_l M hZF B R z U
   let I' := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
-  obtain ⟨_, H', Z, ω', c', S', d', K', _, _, _, _, _, _, hZ, hω', htr', _, hM', hSub', hElem'⟩ := hg U hU hq
-  obtain ⟨e, hv, he, _⟩ := check_map_l O hZF hU hbU
-  obtain ⟨F, hF⟩ := name_value_l (R := R) (z := z) (U := U) hf.2.2.1
+  obtain_dep ⟨_, H', Z, ω', c', S', d', K', _, _, _, _, _, _, hZ, hω', htr', _, hM', hSub', hElem'⟩ := hg U hU hq
+  obtain_dep ⟨e, hv, he, _⟩ := check_map_l O hZF hU hbU
+  obtain_dep ⟨F, hF⟩ := name_value_l (R := R) (z := z) (U := U) hf.2.2.1
   have hinj := inj_name_val_l O hZF hU hf hpU (hη 2) (hv ω w hw) hF
   have hFN : F ∈ Z := (hZ F).mpr ⟨f, memN 6, hF⟩
   have htr := ZF.h_transitive_l I hZF hH
@@ -62,7 +62,7 @@ private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Su
   have fn i s t (hs : Entry_d M i s J) (ht : Entry_d M i t J) : s = t :=
     check_unique_l M hZF.1 (check_ind_l M hZF) b i s t ⟨J, hJ, hs⟩ ⟨J, hJ, ht⟩
   have hωZ i (hiω : M.mem i ω) : e i ∈ Z := by
-    obtain ⟨v, hiv⟩ := (hJ.2 ω w hw').1 i hiω
+    obtain_dep ⟨v, hiv⟩ := (hJ.2 ω w hw').1 i hiω
     have hvN := selem_entry_value_l I hM.2 htr hZF hω hSub hElem (memN 3) (hωN i hiω) fn hiv
     exact (hZ (e i)).mpr ⟨v, hvN, hv i v ⟨J, hJ, hiv⟩⟩
   have hXe : e X = η.bound 1 := qval_unique_l (hv X u hu) (hη 1)
@@ -70,11 +70,11 @@ private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Su
   simp only [cover_body_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]
   change ∀ x, x ∈ η.bound 2 → x ∈ η.bound 1 → x ∈ η.bound 0
   intro x hx hxX
-  obtain ⟨v, hvω, hxv⟩ := hinj.1.2.2 x hx
+  obtain_dep ⟨v, hvω, hxv⟩ := hinj.1.2.2 x hx
   obtain ⟨i, hiω, rfl⟩ := (he ω v).mp hvω
-  obtain ⟨y, hyZ, hyi⟩ := selem_entry_witness_l I' hM'.2 htr' hE hω' hSub' hElem' hFN (hωZ i hiω) ⟨x, hxv⟩
+  obtain_dep ⟨y, hyZ, hyi⟩ := selem_entry_witness_l I' hM'.2 htr' hE hω' hSub' hElem' hFN (hωZ i hiω) ⟨x, hxv⟩
   have hxZ : x ∈ Z := hinj.2 y x (e i) hyi hxv ▸ hyZ
-  obtain ⟨a, haN, haX, hax⟩ := (ng_ground_trace_l hZFC hω hχ hωχ hH hM.2 hSub hElem O hU
+  obtain_dep ⟨a, haN, haX, hax⟩ := (ng_ground_trace_l hZFC hω hχ hωχ hH hM.2 hSub hElem O hU
     (memN 0) (memN 1) (memN 2) (memN 3) (memN 4) hJ hu' hbU hm hq e hv x).mp
       ⟨(hZ x).mp hxZ, hXe.symm ▸ hxX⟩
   exact hYe ▸ (he Y x).mpr ⟨a, (hY a).mpr ⟨haN, haX⟩, hax⟩
@@ -114,7 +114,7 @@ theorem proper_name_cover_l {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Prope
   apply (result M hZFC ρ).mp
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun V hV e he η hs => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨O, hω, hPr, hb, hp, hu, hw, hf⟩)
-  obtain ⟨O', hω', hPr', hb', hp', hu', hw', hf'⟩ := (raw V hV η).mp hs
+  obtain_dep ⟨O', hω', hPr', hb', hp', hu', hw', hf'⟩ := (raw V hV η).mp hs
   exact (result V hV η).mpr (countable_cover_l O' hV e he hω' hPr' hb' hp' hu' hw' hf')
 
 theorem proper_cover_dense_l {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)

@@ -80,7 +80,7 @@ theorem rk_models_zf_of_em (em : EM) : rk_model.{u}.models (Project.fo_theory Se
       (V.succ_mem a x).trans ⟨em_dn em, nn_in⟩, V.omega_succ h⟩
   | foundation =>
     rintro _ _ a ha ⟨x, _, hx⟩
-    obtain ⟨m, hm, hmin⟩ := em_dn em (V.foundation a (nn_in ⟨x, hx⟩))
+    obtain_dep ⟨m, hm, hmin⟩ := em_dn em (V.foundation a (nn_in ⟨x, hx⟩))
     exact ⟨m, rk_domain_mem em ha hm, hm, fun y _ => hmin y⟩
 
 theorem rk_models_zf : rk_model.{u}.models (Project.fo_theory SetTheory.ZF) :=

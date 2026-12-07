@@ -13,12 +13,12 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 以零槽和后继槽直接拼接有限赋值。 -/
-private def consValues {n : Nat} (head : Nat) (tail : Fin n → Nat) : Fin (n + 1) → Nat
+private noncomputable def consValues {n : Nat} (head : Nat) (tail : Fin n → Nat) : Fin (n + 1) → Nat
   | ⟨0, _⟩ => head
   | ⟨k + 1, h⟩ => tail ⟨k, Nat.lt_of_succ_lt_succ h⟩
 
 /-- 完整枚举给定有限界内的变量赋值。 -/
-def environments (bound : Nat) : (arity : Nat) → List (Fin arity → Nat)
+noncomputable def environments (bound : Nat) : (arity : Nat) → List (Fin arity → Nat)
   | 0 => [Fin.elim0]
   | n + 1 => (List.range (bound + 1)).flatMap fun head =>
       (environments bound n).map fun tail => consValues head tail
@@ -44,7 +44,7 @@ theorem mem_environments (bound arity : Nat) (values : Fin arity → Nat) :
       cases i using Fin.cases <;> rfl
 
 /-- 只对实际匹配且满足守卫的规则要求严格下降。 -/
-def Descending (rules : List Rule) (rank : Nat → Nat) : Prop :=
+noncomputable def Descending (rules : List Rule) (rank : Nat → Nat) : Prop :=
   ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
     (∀ i, values i ≤ rule.head.eval values) →
     (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
@@ -52,7 +52,7 @@ def Descending (rules : List Rule) (rank : Nat → Nat) : Prop :=
       rank (premise.eval values) < rank (rule.head.eval values)
 
 /-- 有限搜索只是参考检查器；其语义不依赖任何对象公式或可证性判断。 -/
-def check (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
+noncomputable def check (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
   rules.any fun rule => (environments root rule.arity).any fun values =>
     (root == rule.head.eval values) &&
     rule.guards.all (fun guard => decide (guard.1.eval values < guard.2.eval values)) &&
@@ -74,14 +74,14 @@ theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
     decide_eq_true_eq, mem_environments]
   constructor
   · rintro ⟨rule, hRule, values, hBound, ⟨hHead, hGuards⟩, hPremises⟩
-    refine ⟨rule, hRule, values, hBound, hHead, hGuards, ?_⟩
+    refine_pack ⟨rule, hRule, values, hBound, hHead, hGuards, ?_⟩
     intro premise hPremise
     have h := hPremises premise hPremise
     split at h
     · exact h
     · cases h
   · rintro ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩
-    refine ⟨rule, hRule, values, hBound, ⟨hHead, hGuards⟩, ?_⟩
+    refine_pack ⟨rule, hRule, values, hBound, ⟨hHead, hGuards⟩, ?_⟩
     intro premise hPremise
     have hRank : rank (premise.eval values) < rank root := by
       rw [hHead]
@@ -92,31 +92,33 @@ theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
 theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)
     (descending : Descending rules rank) (root : Nat)
     (h : check rules rank root = true) : Acceptance rules root := by
-  obtain ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
+  obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
     (check_eq_true_iff rules rank descending root).mp h
   rw [hHead]
   apply Acceptance.of_rule rule hRule values (by rwa [← hHead]) hGuards
   intro premise hPremise
+  have smaller : rank (premise.eval values) < rank root := by
+    rw [hHead]
+    exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
   exact check_acceptance rules rank descending (premise.eval values) (hPremises premise hPremise)
 termination_by rank root
-decreasing_by
-  rw [hHead]
-  exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
+decreasing_by assumption
 
 theorem acceptance_check (rules : List Rule) (rank : Nat → Nat)
     (descending : Descending rules rank) (root : Nat)
     (h : Acceptance rules root) : check rules rank root = true := by
-  obtain ⟨rows, hRoot, hRows⟩ := h
-  obtain ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows root hRoot
+  obtain_dep ⟨rows, hRoot, hRows⟩ := h
+  obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows root hRoot
   apply (check_eq_true_iff rules rank descending root).mpr
-  refine ⟨rule, hRule, values, hBound, hHead, hGuards, ?_⟩
+  refine_pack ⟨rule, hRule, values, hBound, hHead, hGuards, ?_⟩
   intro premise hPremise
+  have smaller : rank (premise.eval values) < rank root := by
+    rw [hHead]
+    exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
   exact acceptance_check rules rank descending (premise.eval values)
     ⟨rows, hPremises premise hPremise, hRows⟩
 termination_by rank root
-decreasing_by
-  rw [hHead]
-  exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
+decreasing_by assumption
 
 universe u
 
@@ -130,7 +132,7 @@ theorem exists_check_failure {α : Type u} (items : List α) (checked : α → B
     cases hChecked : checked item with
     | false => exact ⟨item, List.mem_cons_self, hChecked⟩
     | true =>
-      obtain ⟨failed, hMember, hFalse⟩ := ih (by
+      obtain_dep ⟨failed, hMember, hFalse⟩ := ih (by
         intro hAll
         apply hFailure
         intro value hValue
@@ -150,7 +152,7 @@ theorem check_rejection (rules : List Rule) (rank : Nat → Nat)
       ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩
     rw [hFalse] at hTrue
     cases hTrue
-  obtain ⟨premise, hPremise, hFailure⟩ :=
+  obtain_dep ⟨premise, hPremise, hFailure⟩ :=
     exists_check_failure rule.premises (fun premise => check rules rank (premise.eval values)) hFailure
   refine ⟨premise, hPremise, hFailure, ?_⟩
   rw [hHead]
@@ -165,16 +167,17 @@ theorem check_sound (rules : List Rule) (rank : Nat → Nat)
       (∀ premise, premise ∈ rule.premises → meaning (premise.eval values)) →
       meaning (rule.head.eval values))
     (root : Nat) (h : check rules rank root = true) : meaning root := by
-  obtain ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
+  obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
     (check_eq_true_iff rules rank descending root).mp h
   rw [hHead]
   apply sound rule hRule values (by rwa [← hHead]) hGuards
   intro premise hPremise
+  have smaller : rank (premise.eval values) < rank root := by
+    rw [hHead]
+    exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
   exact check_sound rules rank descending meaning sound (premise.eval values) (hPremises premise hPremise)
 termination_by rank root
-decreasing_by
-  rw [hHead]
-  exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
+decreasing_by assumption
 
 theorem check_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
@@ -182,7 +185,7 @@ theorem check_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequen
     (rules : List Rule) (rank : Nat → Nat) (descending : Descending rules rank)
     (root : Nat) (h : check rules rank root = true) :
     Derives T [] (condition rules (numₘ(root) : Code)) := by
-  obtain ⟨rows, hRoot, hRows⟩ := check_acceptance rules rank descending root h
+  obtain_dep ⟨rows, hRoot, hRows⟩ := check_acceptance rules rank descending root h
   exact positive C S hPower hInfinity rules root rows hRoot hRows
 
 theorem check_negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)

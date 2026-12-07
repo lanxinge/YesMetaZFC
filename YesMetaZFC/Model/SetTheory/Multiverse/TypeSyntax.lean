@@ -11,12 +11,12 @@ namespace YesMetaZFC.SetTheory.Multiverse.GhSyntax
 open Logic FirstOrder Automation.SyntaxNatCoding
 open Arithmetic.PrimitiveRecursive Arithmetic.Recursive
 open Arithmetic.NatPairing (pair_l)
-local notation "s" => SetSort.set
-local notation "bp" => FirstOrder.NatPairing.pair
-local notation "enc" => formula_encode pure_symbols_l
+local_alias "s" => SetSort.set
+local_alias "bp" => FirstOrder.NatPairing.pair
+local_alias "enc" => formula_encode pure_symbols_l
 set_option backward.isDefEq.respectTransparency false
 
-private def slot_m : (Δ : SortContext ℒ) → (n : Nat) → n < Δ.length → Variable Δ s
+private noncomputable def slot_m : (Δ : SortContext ℒ) → (n : Nat) → n < Δ.length → Variable Δ s
   | .set :: _, 0, _ => .here
   | .set :: Δ, n+1, h => .there (slot_m Δ n (Nat.lt_of_succ_lt_succ h))
 
@@ -40,21 +40,21 @@ private def slot_m : (Δ : SortContext ℒ) → (n : Nat) → n < Δ.length → 
     | here => rfl
     | there i => exact congrArg Variable.there (ih i)
 
-private abbrev Tm (Γ Δ : SortContext ℒ) := FirstOrder.Term ℒ Γ Δ s
-private abbrev Fm (Γ Δ : SortContext ℒ) := FirstOrder.Formula ℒ Γ Δ
+private noncomputable abbrev Tm (Γ Δ : SortContext ℒ) := FirstOrder.Term ℒ Γ Δ s
+private noncomputable abbrev Fm (Γ Δ : SortContext ℒ) := FirstOrder.Formula ℒ Γ Δ
 
-private def tm_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) (j : Nat) : Option (Tm Γ Θ) :=
+private noncomputable def tm_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) (j : Nat) : Option (Tm Γ Θ) :=
   let i := rest j
   if tag j = 0 then
     if h : i < Γ.length then some (.bvar (slot_m Γ i h)) else none
   else if h : i < Δ.length then some (.fvar (ρ (slot_m Δ i h))) else none
 
-private def atom_m {Γ Δ : SortContext ℒ} (isMem : Bool) (a b : Option (Tm Γ Δ)) : Fm Γ Δ :=
+private noncomputable def atom_m {Γ Δ : SortContext ℒ} (isMem : Bool) (a b : Option (Tm Γ Δ)) : Fm Γ Δ :=
   match a, b with
   | some t, some u => if isMem then .rel .membership (.cons t (.cons u .nil)) else .equal t u
   | _, _ => .truth
 
-private def node_m {Γ Δ : SortContext ℒ} (t u : Option (Tm Γ Δ)) (a b : Fm Γ Δ)
+private noncomputable def node_m {Γ Δ : SortContext ℒ} (t u : Option (Tm Γ Δ)) (a b : Fm Γ Δ)
     (q : Fm (s :: Γ) Δ) : Nat → Fm Γ Δ
   | 0 => .falsum
   | 1 => .truth
@@ -70,7 +70,7 @@ private def node_m {Γ Δ : SortContext ℒ} (t u : Option (Tm Γ Δ)) (a b : Fm
   | _+11 => .falsum
 
 /-- 在每个原公式的数码上返回原公式的自由变元重命名。 -/
-def read_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) : Nat → Nat → Fm Γ Θ
+noncomputable def read_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ Θ) : Nat → Nat → Fm Γ Θ
   | 0, _ => .falsum
   | k+1, n =>
     node_m (tm_m Γ Δ Θ ρ (left n)) (tm_m Γ Δ Θ ρ (right n))
@@ -184,7 +184,7 @@ theorem read_encode_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ)
       congr 1
       exact (congrArg (fun q => a.renameMapped q ρ) lift_id_l).symm
 
-private def tm_num_l (ν : Nat → Nat) (b f j : Nat) : Nat :=
+private noncomputable def tm_num_l (ν : Nat → Nat) (b f j : Nat) : Nat :=
   let i := rest j
   if tag j = 0 then
     if i < b then bp 0 (bp 0 i) else 0
@@ -202,14 +202,14 @@ private theorem tm_num_eq_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming 
     · simp only [tm_num_l, tm_m, ite_eq_right t, ite_eq_right e, dite_eq_right e]
       rfl
 
-private def bp_p (a b : Prog) : Prog :=
+private noncomputable def bp_p (a b : Prog) : Prog :=
   .bin (fun n => bp (fst_l n) (snd_l n)) (.prim_m (pr_pair_l .left .right)) a b
 
 @[simp] private theorem bp_val_l (q : Nat → Nat) (e : Nat) (a b : Prog) :
     (bp_p a b).value q e = bp (a.value q e) (b.value q e) := by
   simp [bp_p, Prog.value]
 
-private def tm_p {ν : Nat → Nat} (hν : Rec_d ν) (b f j : Prog) : Prog := open Prog in
+private noncomputable def tm_p {ν : Nat → Nat} (hν : Rec_d ν) (b f j : Prog) : Prog := open Prog in
   let i := j.app rest (.prim_m rest_pr)
   .branch ((j.app tag (.prim_m tag_pr)).eq (lit 0))
     (.branch (i.lt b) (bp_p (lit 0) (bp_p (lit 0) i)) (lit 0))
@@ -222,7 +222,7 @@ private def tm_p {ν : Nat → Nat} (hν : Rec_d ν) (b f j : Prog) : Prog := op
     by_cases b' : rest (j.value q e) < b.value q e <;>
     by_cases f' : rest (j.value q e) < f.value q e <;> simp [a,b',f']
 
-private def read_p {ν : Nat → Nat} (hν : Rec_d ν) : Prog := open Prog in
+private noncomputable def read_p {ν : Nat → Nat} (hν : Rec_d ν) : Prog := open Prog in
   let x := var 0
   let b := x.left
   let f := x.right.left

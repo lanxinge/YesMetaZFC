@@ -17,8 +17,8 @@ theorem power_function_bound_l (hZF : M.Models ZF) {ω κ D P F : M.Domain}
     (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal I ω κ)
     (small : M.CardinalLessOrEqual I D κ) (power : M.IsPowerSetOf P κ)
     (space : M.IsFunctionSpace I F D P) : M.CardinalLessOrEqual I F P := by
-  obtain ⟨z,empty,hz⟩ := hω.1.1
-  obtain ⟨o,succ,_⟩ := hω.1.2 z hz
+  obtain_dep ⟨z,empty,hz⟩ := hω.1.1
+  obtain_dep ⟨o,succ,_⟩ := hω.1.2 z hz
   have ne : z ≠ o := fun eq => empty z (eq.symm ▸ succ.predecessor_mem)
   obtain ⟨two,digits⟩ := KP.exists_pair (modelsKP hZF) z o
   obtain ⟨B,binary⟩ := exists_functionSpace hZF I κ two

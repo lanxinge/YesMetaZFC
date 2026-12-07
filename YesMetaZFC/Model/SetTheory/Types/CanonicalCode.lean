@@ -24,16 +24,16 @@ set_predicate Sc_node_d / sc_node_m (c z) in M using I :=
     scc_ord_pair(i, j, t) ∧ scc_ord_pair(k, t, z)⟫
 
 theorem sc_node_unique_l (hZF : M.Models ZF) {c z w} (h : Sc_node_d I c z) (g : Sc_node_d I c w) : z = w := by
-  obtain ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
-  obtain ⟨l, q, a, b, s, hc', hq, hs, hw⟩ := g
+  obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
+  obtain_dep ⟨l, q, a, b, s, hc', hq, hs, hw⟩ := g
   obtain ⟨rfl, rfl⟩ := I.injective hc hc'
   obtain ⟨rfl, rfl⟩ := I.injective hp hq
   have eq := oc_pair_unique_l I hZF ht hs; subst s
   exact oc_pair_unique_l I hZF hz hw
 
 theorem sc_node_injective_l (hZF : M.Models ZF) {c d z} (h : Sc_node_d I c z) (g : Sc_node_d I d z) : c = d := by
-  obtain ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
-  obtain ⟨l, q, a, b, s, hd, hq, hs, hw⟩ := g
+  obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
+  obtain_dep ⟨l, q, a, b, s, hd, hq, hs, hw⟩ := g
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hz hw
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF ht hs
   have eq := I.unique hp hq; subst q
@@ -42,11 +42,11 @@ theorem sc_node_injective_l (hZF : M.Models ZF) {c d z} (h : Sc_node_d I c z) (g
 theorem sc_node_exists_l (hZF : M.Models ZF) {ω P Q c} (hω : M.IsOmega ω)
     (hP : M.IsCartesianProduct I P ω ω) (hQ : M.IsCartesianProduct I Q ω P) (hc : M.mem c Q) :
     ∃ z, M.mem z ω ∧ Sc_node_d I c z := by
-  obtain ⟨k, hk, p, hp, hc⟩ := (hQ c).mp hc
-  obtain ⟨i, hi, j, hj, hp⟩ := (hP p).mp hp
-  obtain ⟨t, ht⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) (hω.members_areOrdinals (ZF.modelsKP hZF) j hj)
-  obtain ⟨z, hz⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) (oc_pair_types_l I hZF ht).2.2
-  exact ⟨z, oc_pair_natural_l I hZF hω hk (oc_pair_natural_l I hZF hω hi hj ht) hz,
+  obtain_dep ⟨k, hk, p, hp, hc⟩ := (hQ c).mp hc
+  obtain_dep ⟨i, hi, j, hj, hp⟩ := (hP p).mp hp
+  obtain_dep ⟨t, ht⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) (hω.members_areOrdinals (ZF.modelsKP hZF) j hj)
+  obtain_dep ⟨z, hz⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) (oc_pair_types_l I hZF ht).2.2
+  exact_pack ⟨z, oc_pair_natural_l I hZF hω hk (oc_pair_natural_l I hZF hω hi hj ht) hz,
     k, p, i, j, t, hc, hp, ht, hz⟩
 
 set_predicate Sc_rows_d / sc_rows_m (ω n F G) in M using I :=
@@ -55,8 +55,8 @@ set_predicate Sc_rows_d / sc_rows_m (ω n F G) in M using I :=
 
 theorem sc_rows_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hf : Sfm_d I ω n F) :
     ∃ G, Sc_rows_d I ω n F G := by
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I ω ω
-  obtain ⟨Q, hQ⟩ := ZF.exists_cartesianProduct hZF I ω P
+  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtain_dep ⟨Q, hQ⟩ := ZF.exists_cartesianProduct hZF I ω P
   have total i (hi : M.mem i n) c (hic : M.PairMember I i c F) : ∃ z, M.mem z ω ∧ Sc_node_d I c z :=
     sc_node_exists_l I hZF hω hP hQ (sfm_node_mem_l I hZF hω hP hQ
       (hω.transitive (ZF.modelsKP hZF) n hf.1 i hi) (hf.2.2 i c hic))
@@ -67,19 +67,19 @@ theorem sc_rows_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hf :
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, sc_node_sat_l I hZF.1]
     rfl
-  obtain ⟨G, hg, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := ω) (by
+  obtain_dep ⟨G, hg, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := ω) (by
     intro i hi
-    obtain ⟨c, hic⟩ := (hf.2.1.2.2 i).mp hi
-    obtain ⟨z, _, hz⟩ := total i hi c hic
+    obtain_dep ⟨c, hic⟩ := (hf.2.1.2.2 i).mp hi
+    obtain_dep ⟨z, _, hz⟩ := total i hi c hic
     exact ⟨z, (sat i z).mpr ⟨c, hic, hz⟩⟩) (by
       intro i _ z w hz hw
-      obtain ⟨c, hc, hz⟩ := (sat i z).mp hz
-      obtain ⟨d, hd, hw⟩ := (sat i w).mp hw
+      obtain_dep ⟨c, hc, hz⟩ := (sat i z).mp hz
+      obtain_dep ⟨d, hd, hw⟩ := (sat i w).mp hw
       have eq := hf.2.1.2.1.2 i c d hc hd; subst d
       exact sc_node_unique_l I hZF hz hw) (by
         intro i z hi hz
-        obtain ⟨c, hc, hz⟩ := (sat i z).mp hz
-        obtain ⟨w, hw, hc'⟩ := total i hi c hc
+        obtain_dep ⟨c, hc, hz⟩ := (sat i z).mp hz
+        obtain_dep ⟨w, hw, hc'⟩ := total i hi c hc
         exact (sc_node_unique_l I hZF hz hc').symm ▸ hw)
   exact ⟨G, hg, fun i z => (he i z).trans (and_congr_right fun _ => sat i z)⟩
 
@@ -94,10 +94,10 @@ theorem Sc_rows_d.source_unique_l (hZF : M.Models ZF) {ω n m F H G}
   have transfer {F H : M.Domain} (hf : M.IsSequenceOfLength I F n)
       (h : Sc_rows_d I ω n F G) (g : Sc_rows_d I ω n H G) {i c} (hic : M.PairMember I i c F) : M.PairMember I i c H := by
     have hi := (hf.2.2 i).mpr ⟨c, hic⟩
-    obtain ⟨z, _, hz⟩ := h.1.2.2 i hi
-    obtain ⟨_, c', hic', hc⟩ := (h.2 i z).mp hz
+    obtain_dep ⟨z, _, hz⟩ := h.1.2.2 i hi
+    obtain_dep ⟨_, c', hic', hc⟩ := (h.2 i z).mp hz
     have eq := hf.2.1.2 i c c' hic hic'; subst c'
-    obtain ⟨_, d, hid, hd⟩ := (g.2 i z).mp hz
+    obtain_dep ⟨_, d, hid, hd⟩ := (g.2 i z).mp hz
     exact (sc_node_injective_l I hZF hc hd).symm ▸ hid
   exact hf.2.1.1.eq_of_pairMember_iff hZF.1 hh.2.1.1 (fun _ _ => ⟨transfer hf h g, transfer hh g h⟩)
 
@@ -119,22 +119,22 @@ set_predicate Sc_num_d / sc_num_m (ω a z) in M using I :=
 
 theorem sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
     (h : Sformula_d I ω a n F k) : ∃ z, Sc_num_d I ω a z := by
-  obtain ⟨G, hg⟩ := sc_rows_exists_l I hZF hω h.2.1
+  obtain_dep ⟨G, hg⟩ := sc_rows_exists_l I hZF hω h.2.1
   have ho : M.IsOrdinalValuedSequence I G n :=
     ⟨⟨h.2.1.2.1.1, hg.1.1, hg.1.2.1⟩,
       fun _ _ z hz => hω.members_areOrdinals (ZF.modelsKP hZF) z (hg.1.output_mem_of_pairMember hz)⟩
-  obtain ⟨c, hc⟩ := oc_seq_exists_l I hZF h.2.1.1 ho
-  obtain ⟨z, hz⟩ := oc_pair_exists_l I hZF (oc_seq_ordinal_l I hZF hc) (h.2.1.2.1.1.mem h.2.2)
-  exact ⟨z, n, F, k, G, c, h, hg, hc, hz⟩
+  obtain_dep ⟨c, hc⟩ := oc_seq_exists_l I hZF h.2.1.1 ho
+  obtain_dep ⟨z, hz⟩ := oc_pair_exists_l I hZF (oc_seq_ordinal_l I hZF hc) (h.2.1.2.1.1.mem h.2.2)
+  exact_pack ⟨z, n, F, k, G, c, h, hg, hc, hz⟩
 
 theorem sc_num_natural_l (hZF : M.Models ZF) {ω a z} (hω : M.IsOmega ω) (h : Sc_num_d I ω a z) : M.mem z ω := by
-  obtain ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
+  obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
   exact oc_pair_natural_l I hZF hω (oc_seq_natural_l I hZF hω hg.1 hc)
     (hω.transitive (ZF.modelsKP hZF) n hf.2.1.1 k hf.2.2) hz
 
 theorem sc_num_unique_l (hZF : M.Models ZF) {ω a z w} (h : Sc_num_d I ω a z) (g : Sc_num_d I ω a w) : z = w := by
-  obtain ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
-  obtain ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
+  obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
+  obtain_dep ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := sformula_unique_l I hZF.1 hf hh
   have eq := hg.unique_l I hZF.1 hk; subst K
   have eq := oc_seq_unique_l I hZF hc hd; subst d
@@ -142,8 +142,8 @@ theorem sc_num_unique_l (hZF : M.Models ZF) {ω a z w} (h : Sc_num_d I ω a z) (
 
 theorem sc_num_injective_l (hZF : M.Models ZF) {ω a b z} (hω : M.IsOmega ω)
     (h : Sc_num_d I ω a z) (g : Sc_num_d I ω b z) : a = b := by
-  obtain ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
-  obtain ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
+  obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
+  obtain_dep ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hz hw
   have eq := oc_seq_injective_l I hZF hω hc hd; subst K
   have eq := hg.source_unique_l I hZF hf.2.1.2.1 hh.2.1.2.1 hk; subst H
@@ -155,31 +155,31 @@ theorem sc_num_tables_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C N 
       (∀ a z, M.PairMember I a z E ↔ Sc_num_d I ω a z) ∧
       (∀ z a, M.PairMember I z a D ↔ Sc_num_d I ω a z) ∧
       (∀ z, M.mem z N ↔ ∃ a, Sc_num_d I ω a z) := by
-  obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : BinarySchema 1 := { code := closedₛ sc_num_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   have sat a z : φ.denote ρ a z ↔ Sc_num_d I ω a z := readₛ sc_num_sat_l I hZF.1 _ _ _ _
   have total a (ha : M.mem a C) : ∃ z, φ.denote ρ a z := by
-    obtain ⟨n, F, k, ha⟩ := (hC a).mp ha
+    obtain_dep ⟨n, F, k, ha⟩ := (hC a).mp ha
     exact (sc_num_exists_l I hZF hω ha).imp fun z hz => (sat a z).mpr hz
   have unique a (_ : M.mem a C) z w (hz : φ.denote ρ a z) (hw : φ.denote ρ a w) : z = w :=
     sc_num_unique_l I hZF ((sat a z).mp hz) ((sat a w).mp hw)
   have source {a z} (h : Sc_num_d I ω a z) : M.mem a C := by
-    obtain ⟨n, F, k, _, _, h, _⟩ := h
+    obtain_dep ⟨n, F, k, _, _, h, _⟩ := h
     exact (hC a).mpr ⟨n, F, k, h⟩
-  obtain ⟨N, hN⟩ := ZF.exists_functionalImageOn hZF φ ρ C total unique
-  obtain ⟨E, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
+  obtain_dep ⟨N, hN⟩ := ZF.exists_functionalImageOn hZF φ ρ C total unique
+  obtain_dep ⟨E, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun a z ha hz => (hN z).mpr ⟨a, ha, hz⟩)
   have graph a z : M.PairMember I a z E ↔ Sc_num_d I ω a z :=
     (he a z).trans ⟨fun h => (sat a z).mp h.2, fun h => ⟨source h, (sat a z).mpr h⟩⟩
   have bij : M.IsSetBijectionFromTo I E C N := by
     refine ⟨⟨hf, fun a b z h g => sc_num_injective_l I hZF hω ((graph a z).mp h) ((graph b z).mp g)⟩,
       fun z hz => ?_⟩
-    obtain ⟨a, ha, hz⟩ := (hN z).mp hz
+    obtain_dep ⟨a, ha, hz⟩ := (hN z).mp hz
     exact ⟨a, ha, (graph a z).mpr ((sat a z).mp hz)⟩
-  obtain ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  refine ⟨C, N, E, D, hC, fun z hz => ?_, bij, hd, graph, fun z a => (inv z a).trans (graph a z), ?_⟩
-  · obtain ⟨a, _, hz⟩ := (hN z).mp hz
+  obtain_dep ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  refine_pack ⟨C, N, E, D, hC, fun z hz => ?_, bij, hd, graph, fun z a => (inv z a).trans (graph a z), ?_⟩
+  · obtain_dep ⟨a, _, hz⟩ := (hN z).mp hz
     exact sc_num_natural_l I hZF hω ((sat a z).mp hz)
   · intro z
     exact (hN z).trans ⟨fun ⟨a, _, h⟩ => ⟨a, (sat a z).mp h⟩,

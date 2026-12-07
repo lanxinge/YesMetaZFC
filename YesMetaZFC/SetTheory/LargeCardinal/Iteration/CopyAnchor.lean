@@ -41,14 +41,14 @@ theorem Ic_common_d.left_rank_mem_l
     {X R N S L l U V D t : M.Domain}
     (h : Ic_common_d I X R N S L l U V D t) :
     M.mem U X := by
-  obtain ⟨_, hU, _⟩ := h.left_rank
+  obtain_dep ⟨_, hU, _⟩ := h.left_rank
   exact hU
 
 theorem Ic_common_d.right_rank_mem_l
     {X R N S L l U V D t : M.Domain}
     (h : Ic_common_d I X R N S L l U V D t) :
     M.mem V N := by
-  obtain ⟨_, hV, _⟩ := h.right_rank
+  obtain_dep ⟨_, hV, _⟩ := h.right_rank
   exact hV
 
 section
@@ -154,19 +154,19 @@ theorem Ic_common_d.right_limit_native_l (I : kpair_convention_l.Interpretation 
   have pick (x : Xn.Domain) (hx : Xn.mem x Ln) : ∃ y : Yn.Domain,
       Rd_entry_d x.val y.val g ∧ Rd_entry_d y.val l S := by
     have hu := KP.v_ordinal_subset_l hX rank x hx
-    obtain ⟨y,hy,xy⟩ := common.injection.1.2.2 x.val ((common.carrier x.val).mpr ⟨x.property,hu⟩)
+    obtain_dep ⟨y,hy,xy⟩ := common.injection.1.2.2 x.val ((common.carrier x.val).mpr ⟨x.property,hu⟩)
     exact ⟨⟨y,hy⟩,xy,(common.endpoint.2.2 y).mpr ⟨x.val,x.property,hx,xy⟩⟩
-  obtain ⟨a,ha⟩ := left.2.1
-  obtain ⟨a',_,ha'⟩ := pick a ha
+  obtain_dep ⟨a,ha⟩ := left.2.1
+  obtain_dep ⟨a',_,ha'⟩ := pick a ha
   refine ⟨v_ordinal_l (kp_pair_l hY) right,⟨a',ha'⟩,?_⟩
   intro y hy
-  obtain ⟨x,hx,xL,xy⟩ := (common.endpoint.2.2 y.val).mp hy
-  obtain ⟨b,bL,xb⟩ := left.2.2 ⟨x,hx⟩ xL
-  obtain ⟨b',bb,b'l⟩ := pick b bL
+  obtain_dep ⟨x,hx,xL,xy⟩ := (common.endpoint.2.2 y.val).mp hy
+  obtain_dep ⟨b,bL,xb⟩ := left.2.2 ⟨x,hx⟩ xL
+  obtain_dep ⟨b',bb,b'l⟩ := pick b bL
   exact ⟨b',b'l,(common.pred b.val b'.val bb y.val).mpr ⟨x,xb,xy⟩⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 共同端点的完整极限性由实际工作像读取，不要求原模型满足 KP。 -/
 theorem Ic_agree_d.right_limit_l
@@ -187,7 +187,7 @@ theorem Ic_agree_d.right_ord_l
     (hω : M.IsOmega ω) (mn : Smdl_d I cn N S) (mb : Smem_d I cb B RB)
     (map : Smap_d I ω cn cb N B σ) :
     Rr_truth_d I N S (KP.ord0_m .newest) (fun _ : Fin 1 => l) := by
-  obtain ⟨m, h⟩ := a.right_limit_l hZF hω mn mb map
+  obtain_dep ⟨m, h⟩ := a.right_limit_l hZF hω mn mb map
   exact ⟨m, ((Formula.satisfies_conj_iff ..).mp h).1⟩
 
 /-- 两个共同层通过已有切片秩历史复合，且保留同一个实际复合图。 -/
@@ -211,8 +211,8 @@ theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domai
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => A₀)).mp trans)
   have hlE := (b.carrier l).mpr ⟨l₀.property, hlA⟩
   have hVE := (b.carrier V).mpr ⟨V₀.property, hVA⟩
-  obtain ⟨l', _, hll⟩ := b.injection.1.2.2 l hlE
-  obtain ⟨V', _, hVV⟩ := b.injection.1.2.2 V hVE
+  obtain_dep ⟨l', _, hll⟩ := b.injection.1.2.2 l hlE
+  obtain_dep ⟨V', _, hVV⟩ := b.injection.1.2.2 V hVE
   have down x y (hx : M.mem x E) (hyx : Rd_entry_d y x S) : M.mem y E :=
     (b.carrier y).mpr ⟨(mn.2.2.2 y x hyx).1,
       ta ⟨x, ((b.carrier x).mp hx).1⟩ ((b.carrier x).mp hx).2
@@ -223,33 +223,33 @@ theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domai
         ((a.image y).mpr ⟨x, a.injection.1.input_mem_of_pairMember hxy, hxy⟩)⟩
   have ft := fn0_function_l (ZF.modelsKP hZF)
     ((fn0_of_function_l (ZF.modelsKP hZF) a.injection.1).retarget_l inside)
-  obtain ⟨v, fv, graph⟩ := ZF.exists_compositionFunction hZF I ft b.injection.1
+  obtain_dep ⟨v, fv, graph⟩ := ZF.exists_compositionFunction hZF I ft b.injection.1
   have comp : It_comp_d t s v := ⟨fv.1.1, fun x y => (graph x y).trans
     ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨a.injection.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩
   have inj : M.IsSetInjectionFromTo I v D C := by
     refine ⟨fv, fun x y P hx hy => ?_⟩
-    obtain ⟨E₀, hxE, hEP⟩ := (comp.2 x P).mp hx
-    obtain ⟨F₀, hyF, hFP⟩ := (comp.2 y P).mp hy
+    obtain_dep ⟨E₀, hxE, hEP⟩ := (comp.2 x P).mp hx
+    obtain_dep ⟨F₀, hyF, hFP⟩ := (comp.2 y P).mp hy
     exact a.injection.2 x y F₀ (b.injection.2 E₀ F₀ P hEP hFP ▸ hxE) hyF
   have image P : Rd_entry_d P V' W ↔ ∃ x, M.mem x D ∧ Rd_entry_d x P v := by
     constructor
     · intro hP
-      obtain ⟨Q, hQV, hQP⟩ := (b.pred V V' hVV P).mp hP
-      obtain ⟨x, hx, hxQ⟩ := (a.image Q).mp hQV
+      obtain_dep ⟨Q, hQV, hQP⟩ := (b.pred V V' hVV P).mp hP
+      obtain_dep ⟨x, hx, hxQ⟩ := (a.image Q).mp hQV
       exact ⟨x, hx, (comp.2 x P).mpr ⟨Q, hxQ, hQP⟩⟩
     · rintro ⟨x, hx, hxP⟩
-      obtain ⟨Q, hxQ, hQP⟩ := (comp.2 x P).mp hxP
+      obtain_dep ⟨Q, hxQ, hQP⟩ := (comp.2 x P).mp hxP
       exact (b.pred V V' hVV P).mpr ⟨Q, (a.image Q).mpr ⟨x, hx, hxQ⟩, hQP⟩
   have pred x P (hxP : Rd_entry_d x P v) Q :
       Rd_entry_d Q P W ↔ ∃ y, Rd_entry_d y x R ∧ Rd_entry_d y Q v := by
-    obtain ⟨E₀, hxE, hEP⟩ := (comp.2 x P).mp hxP
+    obtain_dep ⟨E₀, hxE, hEP⟩ := (comp.2 x P).mp hxP
     constructor
     · intro hQP
-      obtain ⟨F₀, hFE, hFQ⟩ := (b.pred E₀ P hEP Q).mp hQP
-      obtain ⟨y, hyx, hyF⟩ := (a.pred x E₀ hxE F₀).mp hFE
+      obtain_dep ⟨F₀, hFE, hFQ⟩ := (b.pred E₀ P hEP Q).mp hQP
+      obtain_dep ⟨y, hyx, hyF⟩ := (a.pred x E₀ hxE F₀).mp hFE
       exact ⟨y, hyx, (comp.2 y Q).mpr ⟨F₀, hyF, hFQ⟩⟩
     · rintro ⟨y, hyx, hyQ⟩
-      obtain ⟨F₀, hyF, hFQ⟩ := (comp.2 y Q).mp hyQ
+      obtain_dep ⟨F₀, hyF, hFQ⟩ := (comp.2 y Q).mp hyQ
       exact (b.pred E₀ P hEP Q).mpr ⟨F₀, (a.pred x E₀ hxE F₀).mpr ⟨y, hyx, hyF⟩, hFQ⟩
   -- 直接使用较高切片内的实际历史，不把局部秩比较加强为整个原模型的 KP。
   let p : Fin 3 → N₀.Domain := fun i =>
@@ -263,7 +263,7 @@ theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domai
   have localRank : Formula.satisfies
       (⟨Fin.cases ⟨V₀, hVA⟩ (fun _ => ⟨l₀, hlA⟩), fun _ => ⟨l₀, hlA⟩⟩ : Env (rt_model_l A₀ na) 2)
       (v_sigma_m (.bound 1) .newest) := by
-    obtain ⟨D₁, hD₁, F₁, hF₁, cert⟩ := history
+    obtain_dep ⟨D₁, hD₁, F₁, hF₁, cert⟩ := history
     refine ⟨⟨D₁, hD₁⟩, ⟨F₁, hF₁⟩, fun x => ?_⟩
     exact (rt_model_delta_l ta na (vc_matrix_delta_l ..) _).mpr (cert x.val x.property)
   have target := rr_native_rank_value_l I mn.2.1 mc.2.1 ext
@@ -280,7 +280,7 @@ theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domai
   have exactness := a.exactness.comp_l (ZF.modelsKP hZF) b.injection b.carrier down inside b.image b.pred
     b.left_closed b.right_closed comp hlE a.endpoint
     (fun x y hx hy hxl hyx => limitX.1.transitive ⟨x, hx⟩ hxl ⟨y, hy⟩ hyx)
-  exact ⟨l', V', v, hll, hVV, comp,
+  exact_pack ⟨l', V', v, hll, hVV, comp,
     ⟨a.left_rank, target, a.limit, a.carrier, inj, image, pred,
       a.left_closed, closed, endpoint, exactness⟩⟩
 
@@ -295,10 +295,10 @@ theorem Ic_agree_d.trans_l
     ∃ l' V' v, Rd_entry_d l l' s ∧ Rd_entry_d V V' s ∧ It_comp_d t s v ∧
       Ic_agree_d I X R A π C T D τ L l' φ U V' E v := by
   have lt' := ((mb.2 φ ψ).mp ((map.relation_l I hZF hω mn mb.1 a.right_end b.left_end).mp lt)).2.2
-  obtain ⟨W, hwA, hwB, rwA, rwB, huW, hvW⟩ := a.work
-  obtain ⟨Z, hzB, hzD, rzB, rzD, hHZ, _⟩ := b.work
+  obtain_dep ⟨W, hwA, hwB, rwA, rwB, huW, hvW⟩ := a.work
+  obtain_dep ⟨Z, hzB, hzD, rzB, rzD, hHZ, _⟩ := b.work
   have hφZ := rzB.ordinal_subset_l hZF b.left_trans hzB φ lt'
-  obtain ⟨hwZ, rwZ⟩ := rzB.rank_l hZF b.left_trans hzB b.limit hφZ hwB rwB
+  obtain_dep ⟨hwZ, rwZ⟩ := rzB.rank_l hZF b.left_trans hzB b.limit hφZ hwB rwB
   have pull_mem {x y x' y'} (hx : Rd_entry_d x x' σ) (hy : Rd_entry_d y y' σ) (h : M.mem x' y') :
       Rd_entry_d x y S := (map.relation_l I hZF hω mn mb.1 hx hy).mpr
     ((mb.2 x' y').mpr ⟨map.1.1.output_mem_of_pairMember hx, map.1.1.output_mem_of_pairMember hy, h⟩)
@@ -318,15 +318,15 @@ theorem Ic_agree_d.trans_l
       (.bound 2) (.bound 1) .newest).mpr rwZ⟩
   have rank := rank.pull_l I hZF hω mn mb.1 map (by simp -implicitDefEqProofs)
     images
-  obtain ⟨l', V', v, hll, hVV, comp, common⟩ := a.common.trans_l hZF b.common mn mc ext trans
+  obtain_dep ⟨l', V', v, hll, hVV, comp, common⟩ := a.common.trans_l hZF b.common mn mc ext trans
     (pull_mem a.right_end hHZ hφZ) (pull_mem hvW hHZ hwZ) rank
   have hwD := b.right_trans Z hzD W hwZ
   have rwD := rzD.of_rank_l b.right_trans hzD hwZ rwZ
-  refine ⟨l', V', v, hll, hVV, comp, common, a.left_trans, b.right_trans, a.limit,
+  refine_pack ⟨l', V', v, hll, hVV, comp, common, a.left_trans, b.right_trans, a.limit,
     ⟨W, hwA, hwD, rwA, rwD, huW, b.points V W V' hvW hVV⟩, a.left_end,
     b.points l φ l' a.right_end hll, ?_⟩
   intro x x' E hxx hxE
-  obtain ⟨y, hxy, hyE⟩ := (comp.2 x E).mp hxE
+  obtain_dep ⟨y, hxy, hyE⟩ := (comp.2 x E).mp hxE
   exact b.points y x' E (a.points x x' y hxx hxy) hyE
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -338,7 +338,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原边在临界点以下搬运每份旧档案，同时保留其实际工作解释。 -/
-def Ic_archive_image_d (I : kpair_convention_l.Interpretation M)
+noncomputable def Ic_archive_image_d (I : kpair_convention_l.Interpretation M)
     (N R B σ Y S D τ j κ : M.Domain) : Prop :=
   ∀ X T A π L l φ U V Γ g,
     Ic_agree_d I X T A π N R B σ L l φ U V Γ g → Rd_entry_d l κ R →
@@ -346,7 +346,7 @@ def Ic_archive_image_d (I : kpair_convention_l.Interpretation M)
         ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j)
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一条活动边的共同层复合，在低秩方块上与同一原树边逐点相等。 -/
 theorem Ic_agree_d.archive_step_l
@@ -370,7 +370,7 @@ theorem Ic_agree_d.archive_step_l
           step.common.limit)
   intro X T A π L l φ W Z Δ g old low
   have lower := limit.1.transitive κ below ⟨l,old.common.right_rank.1⟩ low
-  obtain ⟨l',Z',g',_,_,comp,next⟩ := old.trans_l hZF step hω mn mp mb map ext lower
+  obtain_dep ⟨l',Z',g',_,_,comp,next⟩ := old.trans_l hZF step hω mn mp mb map ext lower
   let l₀ : N₀.Domain := ⟨l,old.common.right_rank.1⟩
   let Z₀ : N₀.Domain := ⟨Z,old.common.right_rank.2.1⟩
   have rz := (rr_rank_native_l I mn.2.1 hN l₀ Z₀).mp old.common.right_rank
@@ -419,19 +419,19 @@ theorem Ic_agree_d.archive_image_l
   intro X S₀ A π L₀ l₀ φ A₀ B₀ D₀ g old low
   have low₀ := limit.1.transitive ⟨κ,(mn.2.2.2 κ μ below).1⟩ below
     ⟨l₀,old.common.right_rank.1⟩ low
-  obtain ⟨l₁,B₁,g₁,il,_,comp₁,old₁⟩ := old.trans_l hZF first hω mn mp mb map hP.1 low₀
+  obtain_dep ⟨l₁,B₁,g₁,il,_,comp₁,old₁⟩ := old.trans_l hZF first hω mn mp mb map hP.1 low₀
   have low₁ : P₀.mem ⟨l₁,old₁.common.right_rank.1⟩ κ₀ :=
     (first.common.pred κ κ₀.val point l₁).mpr ⟨l₀,low,il⟩
   have low₂ := limit'.1.transitive κ₀ above ⟨l₁,old₁.common.right_rank.1⟩ low₁
-  obtain ⟨l₂,B₂,g₂,_,_,comp₂,old₂⟩ := old₁.trans_l hZF second hω mp my mc copy ext low₂
+  obtain_dep ⟨l₂,B₂,g₂,_,_,comp₂,old₂⟩ := old₁.trans_l hZF second hω mp my mc copy ext low₂
   let a₀ : P₀.Domain := ⟨l₁,old₁.common.right_rank.1⟩
   let B₁₀ : P₀.Domain := ⟨B₁,old₁.common.right_rank.2.1⟩
   have rb := (rr_rank_native_l I mp.2.1 hP a₀ B₁₀).mp old₁.common.right_rank
   have sub := (KP.v_compare_l hP rb rank ((v_ordinal_l (kp_pair_l hP) rank).transitive a₀ low₁)).1
   refine ⟨l₂,B₂,g₂,old₂,?_⟩
   intro x y E xy
-  obtain ⟨z,hz,xz⟩ := old₁.common.injection.1.2.2 x (old.common.injection.1.input_mem_of_pairMember xy)
-  obtain ⟨y₀,xy₀,yz⟩ := (comp₁.2 x z).mp xz
+  obtain_dep ⟨z,hz,xz⟩ := old₁.common.injection.1.2.2 x (old.common.injection.1.input_mem_of_pairMember xy)
+  obtain_dep ⟨y₀,xy₀,yz⟩ := (comp₁.2 x z).mp xz
   have eq := old.common.injection.1.1.2 x y₀ y xy₀ xy
   subst y₀
   have hzB : P₀.mem ⟨z,hz⟩ B₁₀ := (old₁.common.image z).mpr
@@ -454,7 +454,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_agree_d.common_unique_l
     {ω X R A π N S B σ L l φ U V D t l' U' V' D' t' c a T : M.Domain}
@@ -463,8 +463,8 @@ theorem Ic_agree_d.common_unique_l
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
     (map : Smap_d I ω c a X A π) (ext : Rf_ext_d I N S) :
     l = l' ∧ U = U' ∧ V = V' ∧ D = D' ∧ t = t' := by
-  obtain ⟨W,hw,_,rank,_,uw,_⟩ := h.work
-  obtain ⟨W',hw',uw'⟩ := map.1.1.2.2 U' g.left_rank.2.1
+  obtain_dep ⟨W,hw,_,rank,_,uw,_⟩ := h.work
+  obtain_dep ⟨W',hw',uw'⟩ := map.1.1.2.2 U' g.left_rank.2.1
   have rank' := (rr_rank_mem_l I (ZF.modelsKP hZF) ma h.left_trans
     (map.1.1.output_mem_of_pairMember h.left_end) hw').mp
       ((rr_rank_truth_l I).mpr (((rr_rank_truth_l I).mp g.left_rank).map_l I hZF hω mx ma.1 map
@@ -476,8 +476,8 @@ theorem Ic_agree_d.common_unique_l
   subst D'
   have trans := rank.transitive_l h.left_trans hw
   have down x y (hx : M.mem x D) (yx : Rd_entry_d y x R) : M.mem y D := by
-    obtain ⟨x',hx',xx⟩ := map.1.1.2.2 x ((h.common.carrier x).mp hx).1
-    obtain ⟨y',hy',yy⟩ := map.1.1.2.2 y (mx.2.2.2 y x yx).1
+    obtain_dep ⟨x',hx',xx⟩ := map.1.1.2.2 x ((h.common.carrier x).mp hx).1
+    obtain_dep ⟨y',hy',yy⟩ := map.1.1.2.2 y (mx.2.2.2 y x yx).1
     have xw := ((ma.2 x' W).mp ((map.relation_l I hZF hω mx ma.1 xx uw).mp
       ((h.common.carrier x).mp hx).2)).2.2
     have yx' := ((ma.2 y' x').mp ((map.relation_l I hZF hω mx ma.1 yy xx).mp yx)).2.2
@@ -485,7 +485,7 @@ theorem Ic_agree_d.common_unique_l
       (map.relation_l I hZF hω mx ma.1 yy uw).mpr
         ((ma.2 y' W).mpr ⟨hy',hw,trans x' xw y' yx'⟩)⟩
   -- 良基性来自指定工作嵌入；不要求原模型外部良基。
-  obtain ⟨R₀,wf,relation⟩ := wf_membership_l hZF A
+  obtain_dep ⟨R₀,wf,relation⟩ := wf_membership_l hZF A
   have wfX : Wf_rel_d X R := wf_of_map_l hZF wf
     (fn0_of_function_l (ZF.modelsKP hZF) map.1.1) (fun x y x' y' xy xx yy =>
       (relation x' y').mpr ((ma.2 x' y').mp ((map.relation_l I hZF hω mx ma.1 xx yy).mp xy)))
@@ -494,10 +494,10 @@ theorem Ic_agree_d.common_unique_l
   have graph x y : Rd_entry_d x y t ↔ Rd_entry_d x y t' := by
     constructor
     · intro xy
-      obtain ⟨z,_,xz⟩ := g.injection.1.2.2 x (h.common.injection.1.input_mem_of_pairMember xy)
+      obtain_dep ⟨z,_,xz⟩ := g.injection.1.2.2 x (h.common.injection.1.input_mem_of_pairMember xy)
       exact (same x y z xy xz).symm ▸ xz
     · intro xy
-      obtain ⟨z,_,xz⟩ := h.common.injection.1.2.2 x (g.injection.1.input_mem_of_pairMember xy)
+      obtain_dep ⟨z,_,xz⟩ := h.common.injection.1.2.2 x (g.injection.1.input_mem_of_pairMember xy)
       exact same x z y xz xy ▸ xz
   have eqt := h.common.injection.1.1.1.eq_of_pairMember_iff hZF.1 g.injection.1.1.1 graph
   subst t'
@@ -518,7 +518,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hK : M.Models KP)
-local notation "I" => kp_pair_l hK
+local_alias "I" => kp_pair_l hK
 
 theorem Ic_common_d.limit_cut_l {X R Y S L l U V Γ t : M.Domain}
     (common : Ic_common_d I X R Y S L l U V Γ t)
@@ -552,20 +552,20 @@ theorem Ic_common_d.limit_cut_l {X R Y S L l U V Γ t : M.Domain}
   have limit : X₀.IsLimitOrdinal L₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
       (fun _ : Fin 1 => L₀)).mp common.limit)
-  obtain ⟨a, _, ha, hτa, haL, least⟩ := ZF.oa_omega_bound_l hX J omega limit cofinal uncountable below
-  obtain ⟨B, rankB⟩ := ZF.v_exists_l J hX ha.1
+  obtain_dep ⟨a, _, ha, hτa, haL, least⟩ := ZF.oa_omega_bound_l hX J omega limit cofinal uncountable below
+  obtain_dep ⟨B, rankB⟩ := ZF.v_exists_l J hX ha.1
   have haU := ZF.v_ordinal_mem_l J hX rankU haL
   have hBU := ZF.v_mem_l J hX rankB rankU haL
   have hτB := ZF.v_ordinal_mem_l J hX rankB hτa
   have pick (x : X₀.Domain) (hx : X₀.mem x U₀) :
       ∃ y : Y₀.Domain, Rd_entry_d x.val y.val t := by
-    obtain ⟨y, hy, xy⟩ := common.injection.1.2.2 x.val ((common.carrier x.val).mpr ⟨x.property, hx⟩)
+    obtain_dep ⟨y, hy, xy⟩ := common.injection.1.2.2 x.val ((common.carrier x.val).mpr ⟨x.property, hx⟩)
     exact ⟨⟨y, hy⟩, xy⟩
   obtain ⟨α, ia⟩ := pick a haU
   obtain ⟨β, ib⟩ := pick B hBU
   let nu : Nonempty {x : X₀.Domain // X₀.mem x U₀} := ⟨⟨a, haU⟩⟩
   -- 先把源的实际秩历史收回共同层，再搬运全部层值方程。
-  obtain ⟨F, hF, history⟩ := KP.v_history_inside_l (ZF.modelsKP hX) rankU limit haU hBU rankB
+  obtain_dep ⟨F, hF, history⟩ := KP.v_history_inside_l (ZF.modelsKP hX) rankU limit haU hBU rankB
   have relative : Vr_d U₀ a B := ⟨B, F, hBU, hF, fun x _ => history x⟩
   have rank := rr_native_rank_value_l I nx ny hY.1 U₀ a B trans common.carrier common.injection
     common.image common.pred common.right_closed haU hBU ia ib
@@ -596,7 +596,7 @@ theorem Ic_common_d.limit_cut_l {X R Y S L l U V Γ t : M.Domain}
   simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, KP.limit0_sat_l hY,
     Definitional.Term.eval_newest] at minimal
-  exact ⟨α, β, (common.endpoint.2.2 α.val).mpr ⟨a.val, a.property, haL, ia⟩,
+  exact_pack ⟨α, β, (common.endpoint.2.2 α.val).mpr ⟨a.val, a.property, haL, ia⟩,
     (common.image β.val).mpr ⟨B.val, common.injection.1.input_mem_of_pairMember ib, ib⟩,
     (common.pred B.val β.val ib κ.val).mpr ⟨τ.val, hτB, point⟩, limit',
     (rr_rank_native_l I ny hY α β).mp rank, fun δ limitδ hκδ x hx => by
@@ -618,7 +618,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 支撑的每个原成员都在同一共同图的定义域内。 -/
 theorem Ic_agree_d.domain_l
@@ -627,9 +627,9 @@ theorem Ic_agree_d.domain_l
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
     (map : Smap_d I ω c a X A π) (hx : Rd_entry_d x L R) : M.mem x D := by
   have hxX := (mx.2.2.2 x L hx).1
-  obtain ⟨y, hy, hxy⟩ := map.1.1.2.2 x hxX
+  obtain_dep ⟨y, hy, hxy⟩ := map.1.1.2.2 x hxX
   have hyφ := ((ma.2 y φ).mp ((map.relation_l I hZF hω mx ma.1 hxy h.left_end).mp hx)).2.2
-  obtain ⟨W, hwA, _, rank, _, hUW, _⟩ := h.work
+  obtain_dep ⟨W, hwA, _, rank, _, hUW, _⟩ := h.work
   have hyW := rank.ordinal_subset_l hZF h.left_trans hwA y hyφ
   exact (h.common.carrier x).mpr ⟨hxX, (map.relation_l I hZF hω mx ma.1 hxy hUW).mpr
     ((ma.2 y W).mpr ⟨hy, hwA, hyW⟩)⟩
@@ -648,18 +648,18 @@ theorem Ic_agree_d.height_unique_l
     have hLL := (map.relation_l I hZF hω mx ma.1 h.left_end g.left_end).mpr
       ((ma.2 φ φ').mpr ⟨map.1.1.output_mem_of_pairMember h.left_end,
         map.1.1.output_mem_of_pairMember g.left_end, lt⟩)
-    obtain ⟨x, hx, sub, missing⟩ := h.common.exactness.2.2
-    obtain ⟨E, rep⟩ := g.common.exactness.2.1 L h.common.left_rank.1 hLL x hx sub
+    obtain_dep ⟨x, hx, sub, missing⟩ := h.common.exactness.2.2
+    obtain_dep ⟨E, rep⟩ := g.common.exactness.2.1 L h.common.left_rank.1 hLL x hx sub
     have same y (hy : M.mem y X) (hyx : Rd_entry_d y x R) P :
         Rd_entry_d y P t' ↔ Rd_entry_d y P t := by
       have hyL := sub y hy hyx
-      obtain ⟨y', hy', yy⟩ := map.1.1.2.2 y hy
+      obtain_dep ⟨y', hy', yy⟩ := map.1.1.2.2 y hy
       have hyφ := ((ma.2 y' φ).mp ((map.relation_l I hZF hω mx ma.1 yy h.left_end).mp hyL)).2.2
       have hyL' := (map.relation_l I hZF hω mx ma.1 yy g.left_end).mpr
         ((ma.2 y' φ').mpr ⟨hy', map.1.1.output_mem_of_pairMember g.left_end,
           g.limit.1.transitive φ lt y' hyφ⟩)
-      obtain ⟨P₀, _, yt⟩ := h.common.injection.1.2.2 y (h.domain_l hZF hω mx ma map hyL)
-      obtain ⟨P₁, _, ys⟩ := g.common.injection.1.2.2 y (g.domain_l hZF hω mx ma map hyL')
+      obtain_dep ⟨P₀, _, yt⟩ := h.common.injection.1.2.2 y (h.domain_l hZF hω mx ma map hyL)
+      obtain_dep ⟨P₁, _, ys⟩ := g.common.injection.1.2.2 y (g.domain_l hZF hω mx ma map hyL')
       constructor
       · intro yp
         exact (inj.2 P₀ P y' (h.points y y' P₀ yy yt) (g.points y y' P yy yp)) ▸ yt
@@ -684,15 +684,15 @@ theorem Ic_agree_d.not_refl_l
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
     (map : Smap_d I ω c a X A π) : False := by
   have fixed y E (hyE : Rd_entry_d y E t) : y = E := by
-    obtain ⟨y', _, yy⟩ := map.1.1.2.2 y
+    obtain_dep ⟨y', _, yy⟩ := map.1.1.2.2 y
       ((h.common.carrier y).mp (h.common.injection.1.input_mem_of_pairMember hyE)).1
     exact map.1.2 y E y' yy (h.points y y' E yy hyE)
-  obtain ⟨x, hx, sub, missing⟩ := h.common.exactness.2.2
+  obtain_dep ⟨x, hx, sub, missing⟩ := h.common.exactness.2.2
   apply missing x
   refine ⟨hx, hx, fun P => ⟨?_, ?_⟩⟩
   · intro hp
     have hP := (mx.2.2.2 P x hp).1
-    obtain ⟨E, _, pe⟩ := h.common.injection.1.2.2 P (h.domain_l hZF hω mx ma map (sub P hP hp))
+    obtain_dep ⟨E, _, pe⟩ := h.common.injection.1.2.2 P (h.domain_l hZF hω mx ma map (sub P hP hp))
     exact ⟨P, hP, hp, (fixed P E pe).symm ▸ pe⟩
   · rintro ⟨y, _, hy, yp⟩
     exact fixed y P yp ▸ hy
@@ -708,7 +708,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.labels_l {X R N S L l U V Γ t : M.Domain}
     (h : Ic_common_d I X R N S L l U V Γ t)
@@ -742,16 +742,16 @@ theorem Ic_common_d.labels_l {X R N S L l U V Γ t : M.Domain}
   have haω := omega.transitive hX n hn a last.predecessor_mem
   have hkω := omega.transitive hX a haω k first.predecessor_mem
   have hfU : X₀.mem f U₀ := v_relation_mem_l (kp_pair_l hX) rank limit hwU (fun p hp => by
-    obtain ⟨i, hi, y, hy, pair⟩ := labels.1 p hp
+    obtain_dep ⟨i, hi, y, hy, pair⟩ := labels.1 p hp
     exact ⟨i, omega.transitive hX k hkω i hi, y, hy, pair⟩)
   have pick (x : X₀.Domain) (hx : X₀.mem x U₀) :
       ∃ y : N₀.Domain, Rd_entry_d x.val y.val t ∧ Rd_entry_d y.val V S := by
     have dom := (h.carrier x.val).mpr ⟨x.property, hx⟩
-    obtain ⟨y, hy, pair⟩ := h.injection.1.2.2 x.val dom
+    obtain_dep ⟨y, hy, pair⟩ := h.injection.1.2.2 x.val dom
     exact ⟨⟨y, hy⟩, pair, (h.image y).mpr ⟨x.val, dom, pair⟩⟩
-  obtain ⟨k', ik, hkV⟩ := pick k (trans w hwU k hkω)
-  obtain ⟨a', ia, haV⟩ := pick a (trans w hwU a haω)
-  obtain ⟨f', ifn, hfV⟩ := pick f hfU
+  obtain_dep ⟨k', ik, hkV⟩ := pick k (trans w hwU k hkω)
+  obtain_dep ⟨a', ia, haV⟩ := pick a (trans w hwU a haω)
+  obtain_dep ⟨f', ifn, hfV⟩ := pick f hfU
   have fn := (rr_native_function_l I nx nn hX.1 en U₀ trans h.carrier h.injection h.pred
     k w f k' w' f' ik iw ifn labels).1
   let nu : Nonempty {x : X₀.Domain // X₀.mem x U₀} := ⟨⟨w, hwU⟩⟩
@@ -767,7 +767,7 @@ theorem Ic_common_d.labels_l {X R N S L l U V Γ t : M.Domain}
       ((rr_native_delta_l I nx nn U₀ trans nu h.carrier h.injection h.pred
         (KP.succ0_m .newest (.bound 1)) (by simp -implicitDefEqProofs) (KP.succ0_delta_l ..)
         ρ θ (Fin.cases ix (fun _ => iy))).mp ((KP.succ0_sat_l hX.1 _ .newest (.bound 1)).mpr succ))
-  exact ⟨k', a', f', ik, ia, ifn, hkV, haV, hfV, fn,
+  exact_pack ⟨k', a', f', ik, ia, ifn, hkV, haV, hfV, fn,
     successor a k a' k' ia ik first, successor n a n' a' inum ia last⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -782,7 +782,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ic_past_d (I : kpair_convention_l.Interpretation M) (Q L i j X A π Y B σ : M.Domain) : Prop :=
+noncomputable def Ic_past_d (I : kpair_convention_l.Interpretation M) (Q L i j X A π Y B σ : M.Domain) : Prop :=
   (∃ c, Rd_entry_d i c Q ∧ Rd_entry_d j c Q ∧ X = Y ∧ A = B ∧ π = σ ∧ ∀ ρ, ¬ Rd_entry_d i ρ L) ∨
   ∃ k ρ l φ U V D t c d R S, (i = k ∨ M.mem i k) ∧ M.mem k j ∧ Rd_entry_d k ρ L ∧
     (∀ ν, Rd_entry_d i ν L → i = k) ∧ Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧
@@ -832,7 +832,7 @@ theorem Ic_past_d.active_l {Q L i j X A π Y B σ ρ : M.Domain}
     subst k
     have eq := hf μ ρ hm hi
     subst μ
-    exact ⟨l, φ, U, V, D, t, c, d, R, S, rest⟩
+    exact_pack ⟨l, φ, U, V, D, t, c, d, R, S, rest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -846,7 +846,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同域共同图的逐点原边方程给出完整图复合。 -/
 theorem Ic_common_d.graph_comp_l
@@ -857,7 +857,7 @@ theorem Ic_common_d.graph_comp_l
     It_comp_d g j g' := by
   refine ⟨next.injection.1.1.1,fun x E => ⟨?_,?_⟩⟩
   · intro hx
-    obtain ⟨y,_,xy⟩ := old.injection.1.2.2 x (next.injection.1.input_mem_of_pairMember hx)
+    obtain_dep ⟨y,_,xy⟩ := old.injection.1.2.2 x (next.injection.1.input_mem_of_pairMember hx)
     exact ⟨y,xy,(graph x y E xy).mp hx⟩
   · rintro ⟨y,xy,yE⟩
     exact (graph x y E xy).mpr yE
@@ -885,7 +885,7 @@ theorem Ic_common_d.native_trans_l
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => μ₀)).mp step.limit)
   have hlA : N₀.mem l₀ A₀ := KP.v_ordinal_subset_l hN upper l₀ below
   have hVA : N₀.mem V₀ A₀ := (KP.v_compare_l hN lower upper (limit.1.transitive l₀ below)).2 below
-  obtain ⟨F,hF,cert⟩ := KP.v_history_inside_l hN upper limit hlA hVA lower
+  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hN upper limit hlA hVA lower
   have localrank : Vr_d A₀ l₀ V₀ := ⟨V₀,F,hVA,hF,fun x _ => cert x⟩
   have trans : Rr_truth_d I N S (Formula.isTransitive .newest) (fun _ : Fin 1 => A) :=
     (rr_truth_native_l I mn.2.1 (Formula.isTransitive .newest)
@@ -902,8 +902,8 @@ theorem Ic_common_d.native_trans_l
       (Fin.cases V (Fin.cases l (fun _ : Fin 1 => A))) := by
     rw [← values]
     exact (rr_truth_native_l I mn.2.1 _ (by simp -implicitDefEqProofs) p).mpr nativeRank
-  obtain ⟨l',V',g',il,iV,comp,common⟩ := old.trans_l hZF step mn mp ext trans hlA hVA rank
-  exact ⟨l',V',g',il,iV,comp,common,(step.endpoint.2.2 l').mpr ⟨l,old.right_rank.1,below,il⟩⟩
+  obtain_dep ⟨l',V',g',il,iV,comp,common⟩ := old.trans_l hZF step mn mp ext trans hlA hVA rank
+  exact_pack ⟨l',V',g',il,iV,comp,common,(step.endpoint.2.2 l').mpr ⟨l,old.right_rank.1,below,il⟩⟩
 
 /-- 原工厂的低秩方块将一次共同图复合识别为同一原树边。 -/
 theorem Ic_common_d.native_archive_step_l
@@ -925,12 +925,12 @@ theorem Ic_common_d.native_archive_step_l
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨μ,step.left_rank.1⟩)).mp step.limit)
   intro X S₀ L l A B Δ g old low
   have lower := limit.1.transitive κ below ⟨l,old.right_rank.1⟩ low
-  obtain ⟨l',B',g',_,_,comp,common,bound⟩ := old.native_trans_l hZF step mn mp hN ext lower
+  obtain_dep ⟨l',B',g',_,_,comp,common,bound⟩ := old.native_trans_l hZF step mn mp hN ext lower
   let l₀ : N₀.Domain := ⟨l,old.right_rank.1⟩
   let B₀ : N₀.Domain := ⟨B,old.right_rank.2.1⟩
   have rb := (rr_rank_native_l I mn.2.1 hN l₀ B₀).mp old.right_rank
   have sub := (KP.v_compare_l hN rb rank ((v_ordinal_l (kp_pair_l hN) rank).transitive l₀ low)).1
-  refine ⟨l',B',g',common,bound,?_⟩
+  refine_pack ⟨l',B',g',common,bound,?_⟩
   intro x y E xy
   let y₀ : N₀.Domain := ⟨y,old.injection.1.output_mem_of_pairMember xy⟩
   have hy : N₀.mem y₀ B₀ := (old.image y).mpr ⟨x,old.injection.1.input_mem_of_pairMember xy,xy⟩
@@ -967,18 +967,18 @@ theorem Ic_common_d.native_archive_image_l
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨L,second.left_rank.1⟩)).mp second.limit)
   intro X S₀ L₀ l₀ A B D g old low
   have low₀ := limit.1.transitive ⟨κ,(mn.2.2.2 κ μ below).1⟩ below ⟨l₀,old.right_rank.1⟩ low
-  obtain ⟨l₁,B₁,g₁,il,_,comp₁,old₁,_⟩ := old.native_trans_l hZF first mn mp hN hP.1 low₀
+  obtain_dep ⟨l₁,B₁,g₁,il,_,comp₁,old₁,_⟩ := old.native_trans_l hZF first mn mp hN hP.1 low₀
   have low₁ : P₀.mem ⟨l₁,old₁.right_rank.1⟩ κ₀ := (first.pred κ κ₀.val point l₁).mpr ⟨l₀,low,il⟩
   have low₂ := limit'.1.transitive κ₀ above ⟨l₁,old₁.right_rank.1⟩ low₁
-  obtain ⟨l₂,B₂,g₂,_,_,comp₂,old₂,bound⟩ := old₁.native_trans_l hZF second mp my hP ext low₂
+  obtain_dep ⟨l₂,B₂,g₂,_,_,comp₂,old₂,bound⟩ := old₁.native_trans_l hZF second mp my hP ext low₂
   let a₀ : P₀.Domain := ⟨l₁,old₁.right_rank.1⟩
   let B₁₀ : P₀.Domain := ⟨B₁,old₁.right_rank.2.1⟩
   have rb := (rr_rank_native_l I mp.2.1 hP a₀ B₁₀).mp old₁.right_rank
   have sub := (KP.v_compare_l hP rb rank ((v_ordinal_l (kp_pair_l hP) rank).transitive a₀ low₁)).1
-  refine ⟨l₂,B₂,g₂,old₂,bound,?_⟩
+  refine_pack ⟨l₂,B₂,g₂,old₂,bound,?_⟩
   intro x y E xy
-  obtain ⟨z,hz,xz⟩ := old₁.injection.1.2.2 x (old.injection.1.input_mem_of_pairMember xy)
-  obtain ⟨y₀,xy₀,yz⟩ := (comp₁.2 x z).mp xz
+  obtain_dep ⟨z,hz,xz⟩ := old₁.injection.1.2.2 x (old.injection.1.input_mem_of_pairMember xy)
+  obtain_dep ⟨y₀,xy₀,yz⟩ := (comp₁.2 x z).mp xz
   have eq := old.injection.1.1.2 x y₀ y xy₀ xy
   subst y₀
   have hzB : P₀.mem ⟨z,hz⟩ B₁₀ := (old₁.image z).mpr ⟨x,old₁.injection.1.input_mem_of_pairMember xz,xz⟩
@@ -997,7 +997,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
     (h : Ic_common_d I X R N S L l U V Γ t) (mx : Smdl_d I c X R)
@@ -1013,18 +1013,18 @@ theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
   have rank : V_d (kp_pair_l hx) Ln Un := (rr_rank_native_l I mx.2.1 hx Ln Un).mp h.left_rank
   have trans : Xn.TransitiveSet Un := v_transitive_l (kp_pair_l hx) rank
   have down (x y : M.Domain) (hΓ : M.mem x Γ) (hy : Rd_entry_d y x R) : M.mem y Γ := by
-    obtain ⟨hxX,hxU⟩ := (h.carrier x).mp hΓ
+    obtain_dep ⟨hxX,hxU⟩ := (h.carrier x).mp hΓ
     have hyX := (mx.2.2.2 y x hy).1
     exact (h.carrier y).mpr ⟨hyX,trans ⟨x,hxX⟩ hxU ⟨y,hyX⟩ hy⟩
   have ft : M.IsSetFunctionFromTo I t Γ N := h.injection.1
-  obtain ⟨E,range⟩ := ZF.exists_range_of_setFunction hZF I ft.1 ft.2.1
+  obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction hZF I ft.1 ft.2.1
   have bij : M.IsSetBijectionFromTo I t Γ E := ⟨⟨⟨ft.1,ft.2.1,fun x hx =>
     (ft.2.2 x hx).imp fun y hy => ⟨(range y).mpr ⟨x,hy.2⟩,hy.2⟩⟩,h.injection.2⟩,
     fun y hy => ((range y).mp hy).imp fun x hx => ⟨ft.input_mem_of_pairMember hx,hx⟩⟩
-  obtain ⟨k,back,graph⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtain_dep ⟨k,back,graph⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
   have fk : M.IsSetInjectionFromTo I k E X := ⟨⟨back.1.1.1,back.1.1.2.1,fun x hx =>
     (back.1.1.2.2 x hx).imp fun y hy => ⟨((h.carrier y).mp hy.1).1,hy.2⟩⟩,back.1.2⟩
-  refine ⟨E,k,?_,fk,?_,?_,graph⟩
+  refine_pack ⟨E,k,?_,fk,?_,?_,graph⟩
   · intro x
     exact (range x).trans ⟨fun ⟨y,hy⟩ => ⟨ft.output_mem_of_pairMember hy,
       (h.image x).mpr ⟨y,ft.input_mem_of_pairMember hy,hy⟩⟩,
@@ -1032,7 +1032,7 @@ theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
   · intro y
     constructor
     · intro hy
-      obtain ⟨x,_,pair⟩ := ft.2.2 y ((h.carrier y).mpr ⟨(mx.2.2.2 y U hy).1,hy⟩)
+      obtain_dep ⟨x,_,pair⟩ := ft.2.2 y ((h.carrier y).mpr ⟨(mx.2.2.2 y U hy).1,hy⟩)
       exact ⟨x,(range x).mpr ⟨y,pair⟩,(graph x y).mpr pair⟩
     · rintro ⟨x,_,pair⟩
       exact ((h.carrier y).mp (ft.input_mem_of_pairMember ((graph x y).mp pair))).2
@@ -1040,10 +1040,10 @@ theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
     have yx := (graph x y).mp pair
     constructor
     · intro hzy
-      obtain ⟨v,_,zv⟩ := ft.2.2 z (down y z (ft.input_mem_of_pairMember yx) hzy)
+      obtain_dep ⟨v,_,zv⟩ := ft.2.2 z (down y z (ft.input_mem_of_pairMember yx) hzy)
       exact ⟨v,(h.pred y x yx v).mpr ⟨z,hzy,zv⟩,(graph v z).mpr zv⟩
     · rintro ⟨v,hvx,vz⟩
-      obtain ⟨a,hay,av⟩ := (h.pred y x yx v).mp hvx
+      obtain_dep ⟨a,hay,av⟩ := (h.pred y x yx v).mp hvx
       exact h.injection.2 a z v av ((graph v z).mp vz) ▸ hay
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -1072,13 +1072,13 @@ theorem Ic_common_d.layer_image_l (hKP : M.Models KP)
     (common.carrier x).mpr ⟨source.injection.1.output_mem_of_pairMember hax,
       trans ⟨H,source.member⟩ inside ⟨x,source.injection.1.output_mem_of_pairMember hax⟩
         ((source.image x).mpr ⟨a,source.injection.1.input_mem_of_pairMember hax,hax⟩)⟩
-  obtain ⟨H',_,iH⟩ := common.injection.1.2.2 H ((common.carrier H).mpr ⟨source.member,inside⟩)
-  obtain ⟨g',layer,graph⟩ := source.image_l hKP common.injection member common.pred iH
-  obtain ⟨eqH,eqg⟩ := layer.unique_l hKP target ext
+  obtain_dep ⟨H',_,iH⟩ := common.injection.1.2.2 H ((common.carrier H).mpr ⟨source.member,inside⟩)
+  obtain_dep ⟨g',layer,graph⟩ := source.image_l hKP common.injection member common.pred iH
+  obtain_dep ⟨eqH,eqg⟩ := layer.unique_l hKP target ext
   exact ⟨eqH ▸ iH,eqg ▸ graph⟩
 
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.anchor_peer_l
     {ω γ B r Z Q x X R y Y S π σ C₀ L l U V Γ t H f : M.Domain}
@@ -1103,15 +1103,15 @@ theorem Ic_common_d.anchor_peer_l
     (low : ∀ i, Rd_entry_d (ρ.bound i).val.val H R) (valid : Formula.satisfies ρ φ) :
     ∃ θ : Env (rt_model_l D nd) n,
       (∀ i, Rd_entry_d (ρ.bound i).val.val (θ.bound i).val.val t) ∧ Formula.satisfies θ φ := by
-  obtain ⟨θ, roots, truth⟩ := anchor.native_peer_l hZF target hω mz mx my j k ex source
+  obtain_dep ⟨θ, roots, truth⟩ := anchor.native_peer_l hZF target hω mz mx my j k ex source
     C D ct dt nc nd iC iD φ closed ρ low valid
-  obtain ⟨a', V', s', t', _, targetLayer, _, fixed⟩ := target
+  obtain_dep ⟨a', V', s', t', _, targetLayer, _, fixed⟩ := target
   have graph := (common.layer_image_l (ZF.modelsKP hZF) mx.2.1 ey source targetLayer trans inside).2
   refine ⟨θ, fun i => ?_, truth⟩
-  obtain ⟨a, hax, hay⟩ := roots i
+  obtain_dep ⟨a, hax, hay⟩ := roots i
   have member : M.mem (ρ.bound i).val.val Γ := (common.carrier _).mpr
     ⟨(ρ.bound i).val.property, trans ⟨H,source.member⟩ inside (ρ.bound i).val (low i)⟩
-  obtain ⟨z, _, hxz⟩ := common.injection.1.2.2 (ρ.bound i).val.val member
+  obtain_dep ⟨z, _, hxz⟩ := common.injection.1.2.2 (ρ.bound i).val.val member
   have point := fixed a z ((graph a z).mpr ⟨_, hax, hxz⟩)
   exact k.1.1.1.2 a z (θ.bound i).val.val point hay ▸ hxz
 
@@ -1139,14 +1139,14 @@ theorem Ic_common_d.anchor_back_l
     (low : ∀ i, Rd_entry_d (ρ.bound i).val.val K S) (valid : Formula.satisfies ρ φ) :
     ∃ θ : Env (rt_model_l C nc) n,
       (∀ i, Rd_entry_d (θ.bound i).val.val (ρ.bound i).val.val t) ∧ Formula.satisfies θ φ := by
-  obtain ⟨θ,roots,truth⟩ := target.native_peer_l hZF anchor hω mz my mx k j ey next
+  obtain_dep ⟨θ,roots,truth⟩ := target.native_peer_l hZF anchor hω mz my mx k j ey next
     D C dt ct nd nc iD iC φ closed ρ low valid
   have graph := (common.layer_image_l (ZF.modelsKP hZF) mx.2.1 ey source next trans inside).2
-  obtain ⟨a,V₀,s,t₀,_,layer,_,fixed⟩ := anchor
+  obtain_dep ⟨a,V₀,s,t₀,_,layer,_,fixed⟩ := anchor
   have eq := (source.unique_l (ZF.modelsKP hZF) layer ex).2
   refine ⟨θ,fun i => ?_,truth⟩
-  obtain ⟨a,ha,haθ⟩ := roots i
-  obtain ⟨b,hab,hb⟩ := (graph a (ρ.bound i).val.val).mp ha
+  obtain_dep ⟨a,ha,haθ⟩ := roots i
+  obtain_dep ⟨b,hab,hb⟩ := (graph a (ρ.bound i).val.val).mp ha
   exact j.1.1.1.2 a b (θ.bound i).val.val (fixed a b (eq ▸ hab)) haθ ▸ hb
 
 end YesMetaZFC.SetTheory.LargeCardinal

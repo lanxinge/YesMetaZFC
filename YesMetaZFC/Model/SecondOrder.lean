@@ -14,27 +14,27 @@ namespace SecondOrder
 
 universe u v w i x y
 
-abbrev ObjContext := Infinitary.Context
+noncomputable abbrev ObjContext := Infinitary.Context
 
 /-- 二阶关系变量上下文，按参数排序列表分族。 -/
-abbrev RelContext (σ : Signature.{u, v, w}) := List σ.SortSymbol → Type i
+noncomputable abbrev RelContext (σ : Signature.{u, v, w}) := List σ.SortSymbol → Type i
 
 namespace RelContext
 
-def empty {σ : Signature.{u, v, w}} : RelContext.{u, v, w, i} σ :=
+noncomputable def empty {σ : Signature.{u, v, w}} : RelContext.{u, v, w, i} σ :=
   fun _ => ULift.{i, 0} Empty
 
 /-- 在指定参数排序处加入一个新的关系变量。 -/
-def extend {σ : Signature.{u, v, w}}
+noncomputable def extend {σ : Signature.{u, v, w}}
     (context : RelContext.{u, v, w, i} σ)
     (domains : List σ.SortSymbol) : RelContext.{u, v, w, i} σ :=
   fun query => Sum (context query) (PLift (query = domains))
 
 end RelContext
 
-abbrev One : Type i := ULift.{i, 0} Unit
+noncomputable abbrev One : Type i := ULift.{i, 0} Unit
 
-def oneSort {σ : Signature.{u, v, w}}
+noncomputable def oneSort {σ : Signature.{u, v, w}}
     (sort : σ.SortSymbol) : One.{i} → σ.SortSymbol :=
   fun _ => sort
 
@@ -123,7 +123,7 @@ structure Env {σ : Signature.{u, v, w}}
 
 namespace Env
 
-def pushObj {σ : Signature.{u, v, w}}
+noncomputable def pushObj {σ : Signature.{u, v, w}}
     {H : Structure.{u, v, w, x, y} σ}
     {objBound objFree : ObjContext.{u, v, w, i} σ}
     {relBound relFree : RelContext.{u, v, w, i} σ}
@@ -135,7 +135,7 @@ def pushObj {σ : Signature.{u, v, w}}
   boundRel := env.boundRel
   freeRel := env.freeRel
 
-def pushRel {σ : Signature.{u, v, w}}
+noncomputable def pushRel {σ : Signature.{u, v, w}}
     {H : Structure.{u, v, w, x, y} σ}
     {objBound objFree : ObjContext.{u, v, w, i} σ}
     {relBound relFree : RelContext.{u, v, w, i} σ}
@@ -159,7 +159,7 @@ end Env
 namespace Formula
 
 /-- Henkin 二阶满足关系；这是默认可接自动化证书的语义。 -/
-def satisfies {σ : Signature.{u, v, w}}
+noncomputable def satisfies {σ : Signature.{u, v, w}}
     {H : Structure.{u, v, w, x, y} σ}
     {objBound objFree : ObjContext.{u, v, w, i} σ}
     {relBound relFree : RelContext.{u, v, w, i} σ}
@@ -201,7 +201,7 @@ end Henkin
 namespace Full
 
 /-- Full 二阶语义中的关系变量解释为全部类型正确的谓词。 -/
-abbrev Relation {σ : Signature.{u, v, w}}
+noncomputable abbrev Relation {σ : Signature.{u, v, w}}
     (M : FirstOrder.Structure.{u, v, w, x} σ)
     (domains : List σ.SortSymbol) :=
   FirstOrder.Values M.Carrier domains → Prop
@@ -216,7 +216,7 @@ structure Env {σ : Signature.{u, v, w}}
 
 namespace Env
 
-def pushObj {σ : Signature.{u, v, w}}
+noncomputable def pushObj {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {objBound objFree : ObjContext.{u, v, w, i} σ}
     {relBound relFree : RelContext.{u, v, w, i} σ}
@@ -228,7 +228,7 @@ def pushObj {σ : Signature.{u, v, w}}
   boundRel := env.boundRel
   freeRel := env.freeRel
 
-def pushRel {σ : Signature.{u, v, w}}
+noncomputable def pushRel {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {objBound objFree : ObjContext.{u, v, w, i} σ}
     {relBound relFree : RelContext.{u, v, w, i} σ}
@@ -252,7 +252,7 @@ end Env
 namespace Formula
 
 /-- Full 二阶满足关系：二阶量词遍历全部类型正确的谓词。 -/
-def satisfies {σ : Signature.{u, v, w}}
+noncomputable def satisfies {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {objBound objFree : ObjContext.{u, v, w, i} σ}
     {relBound relFree : RelContext.{u, v, w, i} σ}
@@ -297,7 +297,7 @@ inductive SemanticsMode where
 
 namespace SemanticsMode
 
-def automationSupported : SemanticsMode → Bool
+noncomputable def automationSupported : SemanticsMode → Bool
   | .henkin => true
   | .full => false
 

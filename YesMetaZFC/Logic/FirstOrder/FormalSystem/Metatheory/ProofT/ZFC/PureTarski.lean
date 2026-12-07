@@ -42,7 +42,7 @@ theorem biconditional_unprovable_m (P : Candidate_m parameters)
   Tarski.biconditional_unprovable_m (liar_fixed_point_m P)
     (SemanticTransfer.consistent_open_m PureRosserSchedule.target hT _)
 
-def TruthSchema_m (P : Candidate_m parameters) : Prop :=
+noncomputable def TruthSchema_m (P : Candidate_m parameters) : Prop :=
   ∀ φ : OpenFormula ℒ (pureContext_m parameters),
     Derives PureModel.theory [] (.iff (predicate_m P φ) φ)
 
@@ -57,7 +57,7 @@ noncomputable def quotation_m {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) (φ : OpenFormula ℒ (pureContext_m parameters)) :
     PureModel.Carrier ℳ := number_m hℳ (code_m (bound := []) (free := parameters) φ)
 
-def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
+noncomputable def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) (env : Env ℳ [] (pureContext_m parameters))
     (P : Candidate_m parameters) : Prop :=
   ∀ φ : OpenFormula ℒ (pureContext_m parameters),

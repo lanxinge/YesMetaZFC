@@ -15,31 +15,31 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       P.generic_d G ∧ P.extension_d G N ∧ ∀ S, Mv_ssy_d M.native_l S ↔ Mv_ssy_d N.native_l S := by
   let B := gh_sg_m hw
   let I := B.pair_l
-  obtain ⟨cM,sat,count⟩ := gh_family_code_l M hM
+  obtain_dep ⟨cM,sat,count⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
   obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
   let V := B.inside_l M cM ω hω
   let J := V.pair_l
-  obtain ⟨K,KZ,Kc,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ sat count
+  obtain_dep ⟨K,KZ,Kc,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ sat count
   let Z := ZFC.models_zf_l KZ
   let WK := ZF.modelsKP Z
-  obtain ⟨Q,H,G,qread,qK,hQ,gen,hit⟩ :=
+  obtain_dep ⟨Q,H,G,qread,qK,hQ,gen,hit⟩ :=
     gh_cg_generic_l hw MZ.1 P V (ZFC.dc_l J MZ hω) K Kc e ei eo em
   have Hne : ∃ t, V.model.mem t H := by
-    obtain ⟨x,hx⟩ := gen.2.1
-    obtain ⟨a,_,_,_,ha⟩ := P.conditions
+    obtain_dep ⟨x,hx⟩ := gen.2.1
+    obtain_dep ⟨a,_,_,_,ha⟩ := P.conditions
     have xm := ((ha x).mp (gen.1 x hx)).1
-    obtain ⟨t,ht⟩ := eo ⟨x,xm⟩
+    obtain_dep ⟨t,ht⟩ := eo ⟨x,xm⟩
     exact ⟨t.val,(hit t).mpr ((congrArg (fun a : M.native_l.Domain => a.val) ht).symm ▸ hx)⟩
-  obtain ⟨a,φ,cl,ref⟩ := gh_sg_def_source_l hw MZ.1 P.conditions K e eo em
+  obtain_dep ⟨a,φ,cl,ref⟩ := gh_sg_def_source_l hw MZ.1 P.conditions K e eo em
   let ψ : UnarySchema 1 := {code := closedₛ[cl] φ}
   let ρ : Env K.native_l 1 := ⟨fun _ => a,fun _ => a⟩
   have cond (t : K.native_l.Domain) : ψ.denote ρ t ↔ V.model.mem t.val Q :=
     (UnarySchema.read_open φ cl ρ t).trans ((ref t).trans (qread t).symm)
-  obtain ⟨L,F,ev⟩ := cv_model_l V K Z tr sm qK hQ Hne ψ ρ cond
+  obtain_dep ⟨L,F,ev⟩ := cv_model_l V K Z tr sm qK hQ Hne ψ ρ cond
   have Lc := gh_enum_of_inj_l L.native_l.nonempty
     (Subtype.val : L.native_l.Domain → V.model.Domain) (fun _ _ h => Subtype.ext h) count
-  obtain ⟨N,k,ki,ko,km,_⟩ := gh_sg_encode_l hw L.native_l Lc
+  obtain_dep ⟨N,k,ki,ko,km,_⟩ := gh_sg_encode_l hw L.native_l Lc
   have Le := smem_ext_l J ev.smem.1 ev.smem.2 ev.transitive V.zf.1
   have Ne : Extensional N.native_l := ⟨fun x y h => by
     obtain ⟨a,rfl⟩ := ko x
@@ -47,14 +47,14 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     exact congrArg k (Le.eq_of_same_members a b
       (fun s => (km s a).trans ((h (k s)).trans (km s b).symm)))⟩
   let l (x : K.native_l.Domain) : L.native_l.Domain := ⟨x.val,ev.ground x⟩
-  obtain ⟨r,er⟩ := Classical.axiomOfChoice eo
+  obtain_dep ⟨r,er⟩ := Classical.axiomOfChoice eo
   have re (x : K.native_l.Domain) : r (e x) = x := ei (er (e x))
   have ri : Function.Injective r := fun a b eq => (er a).symm.trans ((congrArg e eq).trans (er b))
   let j := k ∘ l ∘ r
   have ji : Function.Injective j := ki.comp ((show Function.Injective l from
     fun _ _ h => Subtype.ext (congrArg (fun x : L.native_l.Domain => x.val) h)).comp ri)
   -- 在小图背景中收集地嵌入和名字值图，然后逐项读取类扩张证书。
-  obtain ⟨Jg,Jinj,je⟩ := gh_sg_inj_l hw (X := M.carrier) (Y := N.carrier) j ji
+  obtain_dep ⟨Jg,Jinj,je⟩ := gh_sg_inj_l hw (X := M.carrier) (Y := N.carrier) j ji
   have jkey (t : K.native_l.Domain) (x : L.native_l.Domain) :
       B.model.PairMember I (e t).val (k x).val Jg ↔ x.val = t.val := by
     have jg : (k x).val = (j (e t)).val ↔ x.val = t.val := by
@@ -64,13 +64,13 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
         fun h => congrArg (fun x : L.native_l.Domain => (k x).val) (Subtype.ext h)⟩
     exact (je _ _).trans ⟨fun ⟨a,ha,eq⟩ => jg.mp (by rw [← show a = e t from Subtype.ext ha]; exact eq.symm),
       fun h => ⟨e t,rfl,(jg.mpr h).symm⟩⟩
-  obtain ⟨Fg,_,fe⟩ := gh_sg_rel_l hw M.carrier N.carrier (fun t x =>
+  obtain_dep ⟨Fg,_,fe⟩ := gh_sg_rel_l hw M.carrier N.carrier (fun t x =>
     ∃ (s : K.native_l.Domain) (a : L.native_l.Domain), (e s).val = t ∧ (k a).val = x ∧
       V.model.PairMember J s.val a.val F)
   have fkey (t : K.native_l.Domain) (x : L.native_l.Domain) :
       B.model.PairMember I (e t).val (k x).val Fg ↔ V.model.PairMember J t.val x.val F := by
     refine ⟨fun h => ?_,fun h => (fe _ _).mpr ⟨(e t).property,(k x).property,t,x,rfl,rfl,h⟩⟩
-    obtain ⟨s,a,hs,ha,sa⟩ := ((fe _ _).mp h).2.2
+    obtain_dep ⟨s,a,hs,ha,sa⟩ := ((fe _ _).mp h).2.2
     exact ei (Subtype.ext hs) ▸ ki (Subtype.ext ha) ▸ sa
   have full (x : K.native_l.Domain) (y : M.native_l.Domain) :
       M.native_l.mem y (e x) ↔ ∃ t, K.native_l.mem t x ∧ e t = y := by
@@ -118,7 +118,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
         ((delta0_image_l lval li vl (show φ.IsDelta0 from kpair0_delta_l ..) ρ).mpr
           ((kpair0_sat_l V.zf.1 (image_env_l lval ρ) (.bound 0) (.bound 1) (.bound 2)).mpr h)))
   have val : P.extension_d G N := by
-    refine ⟨Jg,Fg,Ne,Jinj,?_,?_,?_,?_,?_,?_,?_⟩
+    refine_pack ⟨Jg,Fg,Ne,Jinj,?_,?_,?_,?_,?_,?_,?_⟩
     · intro a b y ab
       obtain ⟨t,rfl⟩ := eo a
       obtain ⟨c,rfl⟩ := ko b
@@ -126,14 +126,14 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       have ct := (jkey t c).mp ab
       refine ((km s c).symm.trans lmem.symm).trans ⟨?_,?_⟩
       · intro h
-        obtain ⟨x,xt,eq⟩ := (vk t s.val).mp (ct ▸ h)
+        obtain_dep ⟨x,xt,eq⟩ := (vk t s.val).mp (ct ▸ h)
         exact ⟨e x,(em x t).mp xt,(jkey x s).mpr eq.symm⟩
       · rintro ⟨x,xt,xs⟩
         obtain ⟨r,rfl⟩ := eo x
         exact ct.symm ▸ ((jkey r s).mp xs).symm ▸ (image_member_l incl incli vk).mpr ((em r t).mpr xt)
     · intro t nt
       obtain ⟨s,rfl⟩ := eo t
-      obtain ⟨x,sx⟩ := ev.total s ((name s).mp nt)
+      obtain_dep ⟨x,sx⟩ := ev.total s ((name s).mp nt)
       exact ⟨k x,(fkey s x).mpr sx⟩
     · intro t x y tx ty
       obtain ⟨s,rfl⟩ := eo t
@@ -142,7 +142,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       exact congrArg k (Subtype.ext (ev.unique s _ _ ((fkey s a).mp tx) ((fkey s b).mp ty)))
     · intro x
       obtain ⟨a,rfl⟩ := ko x
-      obtain ⟨s,ns,sa⟩ := ev.onto a
+      obtain_dep ⟨s,ns,sa⟩ := ev.onto a
       exact ⟨e s,(name s).mpr ns,(fkey s a).mpr sa⟩
     · intro p a t y pg ca ay
       obtain ⟨b,rfl⟩ := eo p
@@ -164,7 +164,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
         exact ⟨t,q,(entry _ _ _).mpr rp,(hit q).mpr pG,(fkey t b).mp rv⟩
     · intro S hS
       obtain ⟨T,rfl⟩ := eo S
-      obtain ⟨f,loc,pairs⟩ := ev.local_graph T ((supp T).mp hS)
+      obtain_dep ⟨f,loc,pairs⟩ := ev.local_graph T ((supp T).mp hS)
       refine ⟨k f,fun a x => ?_,?_⟩
       · obtain ⟨a,rfl⟩ := ko a
         obtain ⟨x,rfl⟩ := ko x
@@ -175,9 +175,9 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
               exact ⟨s,(em s T).mpr ht,((jkey s a).mp ta).symm,(fkey s x).mp tx⟩⟩)
       · intro z hz
         obtain ⟨p,rfl⟩ := ko z
-        obtain ⟨x,y,pair⟩ := pairs p.val (lmem.mpr ((km p f).mpr hz))
+        obtain_dep ⟨x,y,pair⟩ := pairs p.val (lmem.mpr ((km p f).mpr hz))
         have code := pair
-        obtain ⟨a,b,_,hb,hp⟩ := pair
+        obtain_dep ⟨a,b,_,hb,hp⟩ := pair
         have bL := ev.transitive p.val p.property b ((hp b).mpr (.inr rfl))
         let x₀ : L.native_l.Domain := ⟨x,ev.transitive b bL x ((hb x).mpr (.inl rfl))⟩
         let y₀ : L.native_l.Domain := ⟨y,ev.transitive b bL y ((hb y).mpr (.inr rfl))⟩
@@ -186,9 +186,9 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have NZ := (pres G gen).2 N val
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω sat
   have Ns := gh_mem_sat_l k ki ko km (GhTruth.observer_saturated_l V MZ ns L)
-  obtain ⟨c,hc⟩ := Lc
+  obtain_dep ⟨c,hc⟩ := Lc
   have LZ := gh_mem_models_inv_l k ki ko km (B.models_l NZ)
-  exact ⟨G,N,⟨N,rfl,NZ,Ns,k ∘ c,ko.comp hc⟩,gen,val,fun S =>
+  exact_pack ⟨G,N,⟨N,rfl,NZ,Ns,k ∘ c,ko.comp hc⟩,gen,val,fun S =>
     (gh_coded_ssy_l V ns L (ZF.modelsKP (ZFC.models_zf_l LZ)) S).symm.trans (gh_mem_ssy_l k ko km S)⟩
 
 end YesMetaZFC.SetTheory.Multiverse

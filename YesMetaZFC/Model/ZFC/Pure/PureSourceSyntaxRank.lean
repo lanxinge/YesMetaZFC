@@ -12,9 +12,9 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def Value (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
+noncomputable def Value (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
   node 𝒩 row.tag row.fields
-def Natural (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : Prop :=
+noncomputable def Natural (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : Prop :=
   ∀ value ∈ row.fields, mem 𝒩 value (w 𝒩)
 
 theorem value_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -47,7 +47,7 @@ theorem below_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
     (values : Fin n → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
     {child parent : ObjectHorn.Expr n} (h : Below child parent) :
     mem 𝒩 (exprValue 𝒩 values child) (exprValue 𝒩 values parent) := by
-  obtain ⟨index, body, rfl, rfl, hi⟩ := h
+  obtain_dep ⟨index, body, rfl, rfl, hi⟩ := h
   exact expr_bound h𝒩 hv body hi
 
 /-- 只反演一条原规则；每个子行仍读取原内部轨迹。 -/
@@ -57,11 +57,11 @@ theorem rule_ranked (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ∃ head : Row (𝒩.Carrier .set), Natural 𝒩 head ∧ Value 𝒩 head = exprValue 𝒩 values rule.head ∧
       ∀ premise ∈ rule.premises, ∃ child : Row (𝒩.Carrier .set), Natural 𝒩 child ∧
         Value 𝒩 child = exprValue 𝒩 values premise ∧ mem 𝒩 child.input head.input := by
-  obtain ⟨head, he, hChildren⟩ := ranked rule hRule
+  obtain_dep ⟨head, he, hChildren⟩ := ranked rule hRule
   refine ⟨head.map (exprValue 𝒩 values), map_natural h𝒩 values hv head, ?_, ?_⟩
   · rw [value_map, he]
   · intro premise hp
-    obtain ⟨child, hc, hd⟩ := hChildren premise hp
+    obtain_dep ⟨child, hc, hd⟩ := hChildren premise hp
     refine ⟨child.map (exprValue 𝒩 values), map_natural h𝒩 values hv child, ?_, ?_⟩
     · rw [value_map, hc]
     · simpa only [Row.map_input] using below_value h𝒩 values hv hd

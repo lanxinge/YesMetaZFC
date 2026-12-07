@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory
 open Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : M.mem x B)
     (fn : M.IsSetFunctionFromTo I e ω B) (onto : M.IsSetSurjectiveOnto I e ω B) :
@@ -40,8 +40,8 @@ theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω
     by_cases hi : M.mem i m
     · exact ⟨x,(read i x).mpr ⟨fun _ => rfl,fun _ _ _ _ no _ => (no hi).elim⟩⟩
     · by_cases code : codes i
-      · obtain ⟨a,ha,b,hb,pair⟩ := code
-        obtain ⟨y,_,edge⟩ := fn.2.2 b hb
+      · obtain_dep ⟨a,ha,b,hb,pair⟩ := code
+        obtain_dep ⟨y,_,edge⟩ := fn.2.2 b hb
         refine ⟨y,(read i y).mpr ⟨fun h => h.elim (fun h => (hi h).elim)
           (fun h => (h ⟨a,ha,b,hb,pair⟩).elim),?_⟩⟩
         intro a' _ b' _ _ pair'
@@ -53,24 +53,24 @@ theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω
     · exact ((read i y).mp hy).1 fallback |>.trans (((read i z).mp hz).1 fallback).symm
     · have hi : ¬ M.mem i m := fun h => fallback (Or.inl h)
       have code : codes i := Classical.byContradiction (fun h => fallback (Or.inr h))
-      obtain ⟨a,ha,b,hb,pair⟩ := code
+      obtain_dep ⟨a,ha,b,hb,pair⟩ := code
       exact fn.1.2 b y z (((read i y).mp hy).2 a ha b hb hi pair) (((read i z).mp hz).2 a ha b hb hi pair)
   have bounded i y (hy : φ.denote ρ i y) : M.mem y B := by
     classical
     by_cases fallback : M.mem i m ∨ ¬ codes i
     · exact (((read i y).mp hy).1 fallback).symm ▸ hx
     · have hi : ¬ M.mem i m := fun h => fallback (Or.inl h)
-      obtain ⟨a,ha,b,hb,pair⟩ := Classical.byContradiction (fun h : ¬ codes i => fallback (Or.inr h))
+      obtain_dep ⟨a,ha,b,hb,pair⟩ := Classical.byContradiction (fun h : ¬ codes i => fallback (Or.inr h))
       exact fn.output_mem_of_pairMember (((read i y).mp hy).2 a ha b hb hi pair)
-  obtain ⟨f,ff,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (fun i _ => total i)
+  obtain_dep ⟨f,ff,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (fun i _ => total i)
     (fun i _ => unique i) (fun i y _ hy => bounded i y hy)
   refine ⟨f,ff,?_,?_⟩
   · intro i hi
     exact (edges i x).mpr ⟨hw.transitive (ZF.modelsKP hZF) m hm i hi,
       (read i x).mpr ⟨fun _ => rfl,fun _ _ _ _ no _ => (no hi).elim⟩⟩
   · intro y hy
-    obtain ⟨b,hb,be⟩ := onto y hy
-    obtain ⟨i,pair⟩ := oc_pair_exists_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
+    obtain_dep ⟨b,hb,be⟩ := onto y hy
+    obtain_dep ⟨i,pair⟩ := oc_pair_exists_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
       (hw.members_areOrdinals (ZF.modelsKP hZF) b hb)
     have hi := oc_pair_natural_l I hZF hw hm hb pair
     have outside : ¬ M.mem i m := fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) i

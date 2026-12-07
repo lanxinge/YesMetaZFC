@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
     (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (hm : Smdl_d I c X R)
@@ -40,7 +40,7 @@ theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
         Formula.satisfies_extensionalEq_iff_eq en, Formula.satisfies_mem_iff] <;> rfl
     refine native.trans ⟨?_, ?_⟩
     · rintro ⟨y, z, hxy, hxz, rel⟩
-      refine ⟨y.val, y.property, z.val, z.property, (hf s x y hsx).mpr hxy, (hg s x z hsx).mpr hxz, ?_⟩
+      refine_pack ⟨y.val, y.property, z.val, z.property, (hf s x y hsx).mpr hxy, (hg s x z hsx).mpr hxz, ?_⟩
       cases k
       · exact rel
       · exact congrArg Subtype.val rel
@@ -49,12 +49,12 @@ theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
       cases k
       · exact rel
       · exact Subtype.ext rel
-  obtain ⟨B, hB, sep⟩ := sc_separate_raw_l I hZF hω hm theory model hq φ ρ d
-  obtain ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
+  obtain_dep ⟨B, hB, sep⟩ := sc_separate_raw_l I hZF hω hm theory model hq φ ρ d
+  obtain_dep ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
   refine ⟨A, (hP A).mpr ⟨B, hB, trace⟩, fun s => (trace s).trans ?_⟩
   apply and_congr_right
   intro hs
-  obtain ⟨x, hx, hsx⟩ := ft.2.1 s hs
+  obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s hs
   refine ⟨fun ⟨y, hsy, hy⟩ => ?_, fun ha => ?_⟩
   · have eq := (fn0_function_l (ZF.modelsKP hZF) ft).1.2 s y x hsy hsx
     exact (read s ⟨x, hx⟩ hsx).mp ((sep ⟨x, hx⟩).mp (eq ▸ hy)).2
@@ -75,9 +75,9 @@ theorem rc_restrict_model_l {ω c X R c' Y S q D t P U V o G p C T : M.Domain}
   have transfer k f g (hf : M.mem f G) (hg : M.mem g G) :
       (∃ A, M.mem A U ∧ ∀ s, M.mem s A → Rp_atom_d I k Y S f g s) ↔
         ∃ A, M.mem A V ∧ ∀ s, M.mem s A → Rp_atom_d I k Y S f g s := by
-    obtain ⟨F, hF⟩ := hG f hf
-    obtain ⟨G, hG⟩ := hG g hg
-    obtain ⟨A, hA, trace⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G ft domain hP hF hG k
+    obtain_dep ⟨F, hF⟩ := hG f hf
+    obtain_dep ⟨G, hG⟩ := hG g hg
+    obtain_dep ⟨A, hA, trace⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G ft domain hP hF hG k
     refine ⟨fun ⟨B, hB, truth⟩ => ?_, fun ⟨B, hB, truth⟩ => ⟨B, ((hv B).mp hB).2, truth⟩⟩
     have large := upward B A hB hA
       (fun s hs => (trace s).mpr ⟨hU.bounds B hB s hs, truth s hs⟩)

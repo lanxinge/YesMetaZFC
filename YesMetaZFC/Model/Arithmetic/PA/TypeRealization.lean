@@ -10,11 +10,11 @@ namespace YesMetaZFC.Model.Arithmetic.PA.Types
 open Logic FirstOrder Logic.Arithmetic Scott
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "N" => Logic.Arithmetic.sort_m.num
-abbrev Unary_m := OpenFormula σ [N]
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "N" => Logic.Arithmetic.sort_m.num
+noncomputable abbrev Unary_m := OpenFormula σ [N]
 
-private def named_m (p : Unary_m) : Sentence (fin_l 1) :=
+private noncomputable def named_m (p : Unary_m) : Sentence (fin_l 1) :=
   (base_l.fm p).instantiateFreeTop (const_tm (0 : Fin 1))
 
 private theorem named_sat_m (B : Structure.{0,0,0,u} (fin_l 1)) (p : Unary_m) :
@@ -43,7 +43,7 @@ private theorem named_expand_m (M : Structure.{0,0,0,u} σ) (a : num_l M) (p : U
 
 variable (M : Structure.{0,0,0,u} σ) (P : Unary_m → Prop)
 
-def Finite_d : Prop :=
+noncomputable def Finite_d : Prop :=
   ∀ l : List Unary_m, (∀ p ∈ l, P p) → ∃ a : num_l M, ∀ p ∈ l, p.satisfies (Env.empty.pushFree a)
 
 /-- 自然数编号的类型只需实现每个有限初段。 -/
@@ -54,21 +54,21 @@ theorem finite_instances_m (p : Nat → Unary_m) (hit : ∀ k, ∃ a : num_l M,
     induction l with
     | nil => exact ⟨0, by simp⟩
     | cons φ l ih =>
-      obtain ⟨j, ej⟩ := hl φ List.mem_cons_self
-      obtain ⟨k, hk⟩ := ih (fun θ h => hl θ (List.mem_cons_of_mem _ h))
+      obtain_dep ⟨j, ej⟩ := hl φ List.mem_cons_self
+      obtain_dep ⟨k, hk⟩ := ih (fun θ h => hl θ (List.mem_cons_of_mem _ h))
       refine ⟨max (j+1) k, fun θ h => ?_⟩
       rcases List.mem_cons.mp h with rfl | ht
       · exact ⟨j, Nat.le_max_left _ _, ej⟩
-      · obtain ⟨i, hi, ei⟩ := hk θ ht
+      · obtain_dep ⟨i, hi, ei⟩ := hk θ ht
         exact ⟨i, Nat.lt_of_lt_of_le hi (Nat.le_max_right _ _), ei⟩
-  obtain ⟨k, hk⟩ := bound
-  obtain ⟨a, ha⟩ := hit k
+  obtain_dep ⟨k, hk⟩ := bound
+  obtain_dep ⟨a, ha⟩ := hit k
   exact ⟨a, fun θ ht => by obtain ⟨i, hi, rfl⟩ := hk θ ht; exact ha i hi⟩
 
-private def base_d (θ : Sentence (fin_l 1)) : Prop :=
+private noncomputable def base_d (θ : Sentence (fin_l 1)) : Prop :=
   ∃ φ : Sentence σ, φ.TrueIn M ∧ base_l.fm φ = θ
 
-private def theory_d (θ : Sentence (fin_l 1)) : Prop := base_d M θ ∨ ∃ p, P p ∧ named_m p = θ
+private noncomputable def theory_d (θ : Sentence (fin_l 1)) : Prop := base_d M θ ∨ ∃ p, P p ∧ named_m p = θ
 
 /-- 从有限公理支撑中分离有限多个类型要求，保留原语言真句。 -/
 private theorem requests_m (l : List (Sentence (fin_l 1))) (h : ∀ θ ∈ l, theory_d M P θ) :
@@ -76,7 +76,7 @@ private theorem requests_m (l : List (Sentence (fin_l 1))) (h : ∀ θ ∈ l, th
   induction l with
   | nil => exact ⟨([] : List Unary_m), by simp, by simp⟩
   | cons θ l ih =>
-    obtain ⟨q, hq, cover⟩ := ih (fun φ hφ => h φ (List.mem_cons_of_mem _ hφ))
+    obtain_dep ⟨q, hq, cover⟩ := ih (fun φ hφ => h φ (List.mem_cons_of_mem _ hφ))
     rcases h θ List.mem_cons_self with ground | ⟨p, hp, ep⟩
     · refine ⟨q, hq, fun φ hφ => ?_⟩
       rcases List.mem_cons.mp hφ with rfl | e
@@ -94,8 +94,8 @@ theorem realize_m (hf : Finite_d M P) :
   have con : Derives.Consistent (theory_d M P) (free := []) [] := by
     intro bad
     obtain ⟨s⟩ := Derives.finiteTheorySupport bad
-    obtain ⟨q, hq, cover⟩ := requests_m M P s.sentences s.subset
-    obtain ⟨a, hit⟩ := hf q hq
+    obtain_dep ⟨q, hq, cover⟩ := requests_m M P s.sentences s.subset
+    obtain_dep ⟨a, hit⟩ := hf q hq
     let L := base_expand_l M (fun _ : Fin 1 => a)
     have model : Theory.Models L (fun θ => θ ∈ s.sentences) := by
       intro θ hθ
@@ -104,7 +104,7 @@ theorem realize_m (hf : Finite_d M P) :
         exact truth
       · exact (named_expand_m M a p).mpr (hit p hp)
     exact s.derivation.sound model Env.empty (by intro χ hχ; cases hχ)
-  obtain ⟨B, hb, E, enum⟩ := enumerated_model_m (Logic.Arithmetic.Effective.const_m 1) con
+  obtain_dep ⟨B, hb, E, enum⟩ := enumerated_model_m (Logic.Arithmetic.Effective.const_m 1) con
   have transfer (φ : Sentence σ) (h : φ.TrueIn M) : φ.TrueIn (base_l.red B) :=
     (base_l.true_m B φ).mp (hb _ (.inl ⟨φ, h, rfl⟩))
   refine ⟨base_l.red B, ⟨E, enum⟩, fun φ => ⟨fun h => ?_, transfer φ⟩, const_val B 0,

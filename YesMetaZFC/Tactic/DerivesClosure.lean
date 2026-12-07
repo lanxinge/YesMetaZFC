@@ -1,4 +1,4 @@
-import Lean
+import Lean.Elab.Tactic.ElabTerm
 import YesMetaZFC.Logic.FirstOrder.Derivation.Quantifier
 
 /-!

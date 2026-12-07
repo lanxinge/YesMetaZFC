@@ -36,17 +36,17 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
       Formula.satisfies_isSuccessor_iff, binary_pred_sat_l]
     rfl
   let t : Fin (n+2) → M.Domain := Fin.cases a (Fin.cases ω ρ.bound)
-  obtain ⟨A, _, h⟩ := ZF.finite_params_l I hZF hω t
+  obtain_dep ⟨A, _, h⟩ := ZF.finite_params_l I hZF hω t
   have hA i : M.mem (t i) A := (h _).mpr ⟨i, rfl⟩
-  obtain ⟨α, X, hX, _, hAX, hc⟩ := ZF.lr_closed_layer_l I hZF hω [⟨n+2, ψ⟩] A
+  obtain_dep ⟨α, X, hX, _, hAX, hc⟩ := ZF.lr_closed_layer_l I hZF hω [⟨n+2, ψ⟩] A
   have htr := v_transitive_l I hX
   have haX : M.mem a X := htr A hAX a (hA 0)
   have hωX : M.mem ω X := htr A hAX ω (hA 1)
   have hρX i : M.mem (ρ.bound i) X := htr A hAX _ (hA i.succ.succ)
   have step i x (hi : M.mem i ω) (hx : M.mem x X) (hv : V.denote ρ i x) :
       ∃ y, M.mem y X ∧ ψ.denote ((ρ.push i).push x) y := by
-    obtain ⟨j, hj, _⟩ := hω.1.2 i hi
-    obtain ⟨y, hy, hxy⟩ := ht i j x hi hj hv
+    obtain_dep ⟨j, hj, _⟩ := hω.1.2 i hi
+    obtain_dep ⟨y, hy, hxy⟩ := ht i j x hi hj hv
     exact hc ⟨n+2, ψ⟩ (by simp) ((ρ.push i).push x)
       (Fin.cases hx (Fin.cases (htr ω hωX i hi) hρX)) ⟨y, (hψ i x y).mpr ⟨⟨j, hj, hy⟩, hxy⟩⟩
   -- 对层中无效对象作常值延拓；下方内部归纳证明实际路径绝不进入此分支。
@@ -66,10 +66,10 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, binary_pred_sat_l, pred_sat_l]
     rw [he]
     rfl
-  obtain ⟨F, hF, hz, hf⟩ := ZFC.indexed_choice_l I hZFC θ (ρ.push a) hω haX (by
+  obtain_dep ⟨F, hF, hz, hf⟩ := ZFC.indexed_choice_l I hZFC θ (ρ.push a) hω haX (by
     intro i x hi hx
     by_cases hv : V.denote ρ i x
-    · obtain ⟨y, hy, hxy⟩ := step i x hi hx hv
+    · obtain_dep ⟨y, hy, hxy⟩ := step i x hi hx hv
       exact ⟨y, hy, (hθ i x y).mpr (Or.inl ⟨hv, hxy⟩)⟩
     · exact ⟨a, haX, (hθ i x a).mpr (Or.inr ⟨hv, rfl⟩)⟩)
   have valid : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x F → V.denote ρ i x := by
@@ -88,13 +88,13 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
       have hx := hF.1.2 z x a hzx (hz z hz')
       exact hx.symm ▸ he.symm ▸ ha
     · intro i hi ih j hj y hjy
-      obtain ⟨x, _, hix⟩ := hF.2.2 i hi
+      obtain_dep ⟨x, _, hix⟩ := hF.2.2 i hi
       have hv := ih x hix
       rcases (hθ i x y).mp (hf i j x y hj hix hjy) with h | h
-      · obtain ⟨⟨k, hk, hy⟩, _⟩ := (hψ i x y).mp h.2
+      · obtain_dep ⟨⟨k, hk, hy⟩, _⟩ := (hψ i x y).mp h.2
         exact hZF.1.eq_of_same_members k j (fun t => (hk t).trans (hj t).symm) ▸ hy
       · exact (h.1 hv).elim
-  refine ⟨X, F, hF, hz o ho, fun i x hi => valid i (hF.input_mem_of_pairMember hi) x hi, ?_⟩
+  refine_pack ⟨X, F, hF, hz o ho, fun i x hi => valid i (hF.input_mem_of_pairMember hi) x hi, ?_⟩
   intro i j x y hj hix hjy
   rcases (hθ i x y).mp (hf i j x y hj hix hjy) with h | h
   · exact ((hψ i x y).mp h.2).2

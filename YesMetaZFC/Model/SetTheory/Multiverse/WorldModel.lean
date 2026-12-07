@@ -19,7 +19,7 @@ private theorem gh_row_values_l (M : B.world_m) {n : Nat} (v : Fin n → B.model
     (hf : B.model.IsSetFunctionFromTo B.pair_l f B.omega M.carrier) :
     ∃ a : Fin n → M.native_l.Domain, ∀ i, B.model.PairMember B.pair_l (v i) (a i).val f := by
   have value i : ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l (v i) x.val f := by
-    obtain ⟨x,hx,h⟩ := hf.2.2 _ (hv i)
+    obtain_dep ⟨x,hx,h⟩ := hf.2.2 _ (hv i)
     exact ⟨⟨x,hx⟩,h⟩
   exact Classical.axiomOfChoice value
 
@@ -42,12 +42,12 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
       rw [eq]
       exact (SetTheory.Structure.satisfiesSentence_iff M.native_l φ).mp (Z.2 φ hp) f
     simp only [zc_base_m, Formula.satisfies_conj_iff]
-    exact ⟨read _ (.zf .extensionality),read _ (.zf .emptySet),read _ (.zf .pairing),
+    exact_pack ⟨read _ (.zf .extensionality),read _ (.zf .emptySet),read _ (.zf .pairing),
       read _ (.zf .union),read _ (.zf .powerSet),read _ (.zf .infinity),
       read _ (.zf .foundation),read _ .choice⟩
   · intro D F n r i f A hD hF hr hi hf hA
-    obtain ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
-    obtain ⟨a,ha⟩ := gh_row_values_l M v hv ((hD f).mp hf)
+    obtain_dep ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
+    obtain_dep ⟨a,ha⟩ := gh_row_values_l M v hv ((hD f).mp hf)
     let ρ : Env M.native_l k := ⟨a,fun _ => ⟨A,hA⟩⟩
     let t (j : Fin k) : Term (k+1) := if v j = i then .newest else .bound j.succ
     let ψ := φ.bind t
@@ -73,14 +73,14 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
       have v' := sem M.carrier M.rel D M.code g M.spec ext hD hg
         (Definitional.Env.substitute τ t) at_j
       exact v'.trans ((UnarySchema.read_open ψ closed ρ x).trans (Formula.satisfies_bind τ t φ)).symm
-    obtain ⟨C, hc⟩ := ZF.separation_exists_d S D' ρ ⟨A,hA⟩
+    obtain_dep ⟨C, hc⟩ := ZF.separation_exists_d S D' ρ ⟨A,hA⟩
     refine ⟨C.val,C.property,fun x hx => (hc ⟨x,hx⟩).trans (and_congr_right fun _ => ?_)⟩
     refine ⟨fun ht => ?_,fun ⟨g,u,ht⟩ => (read ⟨x,hx⟩ g u).mp ht⟩
-    obtain ⟨g,u,_⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi hx
+    obtain_dep ⟨g,u,_⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi hx
     exact ⟨g,u,(read ⟨x,hx⟩ g u).mpr ht⟩
   · intro D F n r i j f A hD hF hr hi hj ne hf hA total
-    obtain ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
-    obtain ⟨a,ha⟩ := gh_row_values_l M v hv ((hD f).mp hf)
+    obtain_dep ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
+    obtain_dep ⟨a,ha⟩ := gh_row_values_l M v hv ((hD f).mp hf)
     let ρ : Env M.native_l k := ⟨a,fun _ => ⟨A,hA⟩⟩
     let t (l : Fin k) : Term (k+2) :=
       if v l = i then .bound 1 else if v l = j then .newest else .bound l.succ.succ
@@ -99,8 +99,8 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
     let D' : BinarySchema k := {code := closedₛ[closed] ψ}
     have read (x y : M.native_l.Domain) :
         Sbin_d I M.carrier M.rel D F n r i j f x.val y.val ↔ D'.denote ρ x y := by
-      obtain ⟨g,ug,fg⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi x.property
-      obtain ⟨h,uh,fh⟩ := senv_update_exists_l I B.zf fg hj y.property
+      obtain_dep ⟨g,ug,fg⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi x.property
+      obtain_dep ⟨h,uh,fh⟩ := senv_update_exists_l I B.zf fg hj y.property
       let τ := (ρ.push x).push y
       have at_l l : B.model.PairMember I (v l) ((t l).eval τ).val h := by
         by_cases eq : v l = i
@@ -118,22 +118,22 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
       exact (sbin_value_l I E ug uh).trans (v'.trans
         ((BinarySchema.read_open ψ closed ρ x y).trans (Formula.satisfies_bind τ t φ)).symm)
     obtain ⟨C,hC⟩ := ZF.collection_exists_d S D' ρ ⟨A,hA⟩ (fun x hx => by
-      obtain ⟨y,hy,h⟩ := total x.val x.property hx
+      obtain_dep ⟨y,hy,h⟩ := total x.val x.property hx
       exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mp h⟩)
     refine ⟨C.val,C.property,fun x hx ha => ?_⟩
-    obtain ⟨y,hy,ht⟩ := hC ⟨x,hx⟩ ha
+    obtain_dep ⟨y,hy,ht⟩ := hC ⟨x,hx⟩ ha
     exact ⟨y.val,y.property,hy,(read ⟨x,hx⟩ y).mpr ht⟩
 
 /-- 家族以实际集合码标记。在良基小图背景中，内部证书与外部 ZFC 模型性
     由 `gh_zfc_wf_l` 和 `Mv_bg_m.models_l` 双向对应。 -/
-def Gh_family_d (B : Mv_bg_m.{u}) (c : B.model.Domain) : Prop :=
+noncomputable def Gh_family_d (B : Mv_bg_m.{u}) (c : B.model.Domain) : Prop :=
   ∃ M : B.world_m, M.code = c ∧ M.zfc_d B.omega ∧ Mv_saturated_d (model_l M.native_l) ∧
     ∃ e : Nat → M.native_l.Domain, Function.Surjective e
 
 theorem gh_family_code_l (M : B.world_m) (h : Gh_family_d B M.code) :
     M.zfc_d B.omega ∧ Mv_saturated_d (model_l M.native_l) ∧
       ∃ e : Nat → M.native_l.Domain, Function.Surjective e := by
-  obtain ⟨⟨c,X,R,hm⟩,h,z,s,n⟩ := h
+  obtain_dep ⟨⟨c,X,R,hm⟩,h,z,s,n⟩ := h
   cases M with
   | mk d Y S hk =>
     change c = d at h
@@ -143,12 +143,12 @@ theorem gh_family_code_l (M : B.world_m) (h : Gh_family_d B M.code) :
 
 theorem gh_family_inhabited_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (h : Consistent ZFC) : ∃ c, Gh_family_d (gh_sg_m hw) c := by
-  obtain ⟨M,Z,S,N⟩ := gh_ccsm_exists_l (fo_theory ZFC) h
-  obtain ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N
+  obtain_dep ⟨M,Z,S,N⟩ := gh_ccsm_exists_l (fo_theory ZFC) h
+  obtain_dep ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N
   have ZK := gh_mem_models_l e o m (gh_reduct_zfc_l M Z)
   have SK := gh_mem_sat_l e i o m (gh_reduct_sat_l M S)
-  obtain ⟨f,hf⟩ := N
-  exact ⟨K.code,K,rfl,gh_zfc_wf_l SG_set.mem_wf K ZK,SK,e ∘ f,fun x => by
+  obtain_dep ⟨f,hf⟩ := N
+  exact_pack ⟨K.code,K,rfl,gh_zfc_wf_l SG_set.mem_wf K ZK,SK,e ∘ f,fun x => by
     obtain ⟨y,rfl⟩ := o x
     obtain ⟨n,rfl⟩ := hf y
     exact ⟨n,rfl⟩⟩

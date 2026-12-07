@@ -22,8 +22,8 @@ theorem cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
   constructor
   · intro ha
     obtain ⟨b,hb,rfl⟩ := (full C a).mp ha
-    obtain ⟨n,F,r,code,program,root⟩ := (codes b).mp hb
-    exact ⟨e n,e F,e r,image_kpair_l e full code,pg.mp program,mem.mpr root⟩
+    obtain_dep ⟨n,F,r,code,program,root⟩ := (codes b).mp hb
+    exact_pack ⟨e n,e F,e r,image_kpair_l e full code,pg.mp program,mem.mpr root⟩
   · rintro ⟨n,F,r,code,program,root⟩
     obtain ⟨m,mw,rfl⟩ := (full ω n).mp program.1
     have fn := sfm_letter_function_l L nw program (move prod) (move letters)
@@ -51,7 +51,7 @@ theorem cl_smap_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
   have wf' : WellFounded W.mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) L.1
   have j' := image_injection_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full map.1
-  obtain ⟨C,codes,_⟩ := map.2
+  obtain_dep ⟨C,codes,_⟩ := map.2
   have codes' := cl_scode_image_l K L e ei full wf' hw nw codes
   obtain ⟨E',space'⟩ := ZF.exists_functionSpace Z J (e ω) (e X)
   obtain ⟨D',spaceD'⟩ := ZF.exists_functionSpace Z J (e ω) (e Y)
@@ -59,40 +59,40 @@ theorem cl_smap_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
   have right' := image_smdl_l e ei full K L right
   refine ⟨j',e C,codes',fun a f g ha hf hg assign => ?_⟩
   obtain ⟨a₀,ha₀,rfl⟩ := (full C a).mp ha
-  obtain ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
+  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
   have pg' := (image_sfm_kp_l e ei full K L hw nw).mp program
   have root' := mem.mpr root
-  obtain ⟨b',bw',bound⟩ := sbound_exists_l J Z nw pg'
+  obtain_dep ⟨b',bw',bound⟩ := sbound_exists_l J Z nw pg'
   obtain ⟨b,bw,rfl⟩ := (full ω b').mp bw'
   have bω := hw.transitive K b bw
   have bω' := nw.transitive L (e b) bw'
   obtain ⟨s',cut⟩ := ZF.exists_restriction Z J f (e b)
-  obtain ⟨s,fs,eS⟩ := image_finite_function_weak_pull_l K L.1 wf' e ei full hw bw
+  obtain_dep ⟨s,fs,eS⟩ := image_finite_function_weak_pull_l K L.1 wf' e ei full hw bw
     (fn0_of_function_l L (cut.isSetFunctionFromTo hf bω'))
   obtain ⟨x,xX⟩ := left.2.1
-  obtain ⟨p,fp,sp,_⟩ := wfc_fill_l K fs bω xX
+  obtain_dep ⟨p,fp,sp,_⟩ := wfc_fill_l K fs bω xX
   obtain ⟨q,co⟩ := cp0_exists_l K fp (fn0_of_function_l K map.1.1)
   have hp := (space p).mpr (fn0_function_l K fp)
   have hq := (spaceD q).mpr (fn0_function_l K co.1)
   have hp' := (space' (e p)).mpr (fn0_function_l L (image_fn0_weak_l K L.1 e ei full fp))
   have hq' := (spaceD' (e q)).mpr (fn0_function_l L (image_fn0_weak_l K L.1 e ei full co.1))
   have agree i (ib : W.mem i b) : ∃ x, Rd_entry_d (e i) (e x) f ∧ Rd_entry_d i x p := by
-    obtain ⟨x,_,ix⟩ := fs.2.1 i ib
+    obtain_dep ⟨x,_,ix⟩ := fs.2.1 i ib
     have ix' := ((cut.2 (e i) (e x)).mp (eS ▸ (entry i x s).mp ix)).2
-    obtain ⟨z,tag,zs⟩ := ix
+    obtain_dep ⟨z,tag,zs⟩ := ix
     exact ⟨x,ix',z,tag,sp z zs⟩
   have eq₀ : Senv_agree_d J (e b) f (e p) := by
     intro i x hi
     obtain ⟨k,kb,rfl⟩ := (full b i).mp hi
-    obtain ⟨a,ka,kp⟩ := agree k kb
+    obtain_dep ⟨a,ka,kp⟩ := agree k kb
     have kp' := (entry k a p).mp kp
     exact ⟨fun kx => hf.1.2 (e k) (e a) x ka kx ▸ kp',
       fun kx => ((space' (e p)).mp hp').1.2 (e k) (e a) x kp' kx ▸ ka⟩
   have eq₁ : Senv_agree_d J (e b) g (e q) := by
     intro i y hi
     obtain ⟨k,kb,rfl⟩ := (full b i).mp hi
-    obtain ⟨a,ka,kp⟩ := agree k kb
-    obtain ⟨x,xX,ax⟩ := map.1.1.2.2 a (fp.bound_l kp).2
+    obtain_dep ⟨a,ka,kp⟩ := agree k kb
+    obtain_dep ⟨x,xX,ax⟩ := map.1.1.2.2 a (fp.bound_l kp).2
     have kx := assign (e k) (bω' (e k) hi) (e a) (e x) ka ((entry a x j).mp ax)
     have kq := (entry k x q).mp ((co.entry_l fp (fn0_of_function_l K map.1.1)).mpr ⟨a,kp,ax⟩)
     exact ⟨fun ky => hg.1.2 (e k) (e x) y kx ky ▸ kq,

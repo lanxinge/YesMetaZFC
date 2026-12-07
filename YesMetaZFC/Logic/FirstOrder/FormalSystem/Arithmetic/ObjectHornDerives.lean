@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHorn
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicSyntaxTransport
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicSchema
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 有限规则的对象推导编译
@@ -57,7 +58,7 @@ theorem anyOf_negative {T : SetTheory} {free : SetContext} {Γ : Context signatu
     exact IntrinsicSchema.disj_neg (h head List.mem_cons_self)
       (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
 
-def numeralSubstitution {n : Nat} {free : SetContext} (values : Fin n → Nat) :
+noncomputable def numeralSubstitution {n : Nat} {free : SetContext} (values : Fin n → Nat) :
     VariableSubstitution signature (project_bound_context n) [] free :=
   fun {sort} entry => by
     cases sort
@@ -243,7 +244,7 @@ theorem Rule.negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSup
           · exact Or.inr ⟨failed, List.mem_cons_of_mem guard hFailed, hNotLt⟩
         · exact Or.inr ⟨guard, List.mem_cons_self, hGuard⟩
     rcases guardCases rule.guards with hGuards | ⟨guard, hGuard, hNotLt⟩
-    · obtain ⟨premise, hPremise, hNeg⟩ := hReject values hValues hHead hGuards
+    · obtain_dep ⟨premise, hPremise, hNeg⟩ := hReject values hValues hHead hGuards
       have hMember := allOf_elim
         (FirstOrder.Derives.conj_elim_right (FirstOrder.Derives.conj_elim_right hMatrix))
         (List.mem_map.mpr ⟨premise, hPremise, rfl⟩)

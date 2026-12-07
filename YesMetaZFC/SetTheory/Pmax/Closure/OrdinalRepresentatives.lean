@@ -29,7 +29,7 @@ theorem co_power_of_index_l (K : M.Models KP) {κ C j P : M.Domain}
       code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 4)))
       delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
     let η : Env M 3 := ⟨fun i => [κ,j,A].get i,fun _ => κ⟩
-    obtain ⟨B,cut⟩ := KP.separation_exists_d K ψ η C
+    obtain_dep ⟨B,cut⟩ := KP.separation_exists_d K ψ η C
     have sat t : ψ.toUnarySchema.denote η t ↔ ∃ n, M.mem n κ ∧ Rd_entry_d t n j ∧ M.mem n A := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1]
@@ -41,26 +41,26 @@ theorem co_power_of_index_l (K : M.Models KP) {κ C j P : M.Domain}
       code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
       delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
     let η : Env M 2 := ⟨Fin.cases f (fun _ => j),fun _ => j⟩
-    obtain ⟨A,cut⟩ := KP.separation_exists_d K ψ η κ
+    obtain_dep ⟨A,cut⟩ := KP.separation_exists_d K ψ η κ
     have readA n : M.mem n A ↔ M.mem n κ ∧ ∃ t, M.mem t f ∧ Rd_entry_d t n j := by
       refine (cut n).trans (and_congr_right fun _ => ?_)
       simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
       rfl
-    obtain ⟨B,bW,code⟩ := box A ((power A).mpr fun n hn => ((readA n).mp hn).1)
+    obtain_dep ⟨B,bW,code⟩ := box A ((power A).mpr fun n hn => ((readA n).mp hn).1)
     have dec := (read A B).mp code
     have same : B = f := K.1.eq_of_same_members B f fun t => by
       constructor
       · intro tb
-        obtain ⟨n,_,tn,nA⟩ := (dec.2 t (dec.1 t tb)).mp tb
-        obtain ⟨u,uf,un⟩ := ((readA n).mp nA).2
+        obtain_dep ⟨n,_,tn,nA⟩ := (dec.2 t (dec.1 t tb)).mp tb
+        obtain_dep ⟨u,uf,un⟩ := ((readA n).mp nA).2
         exact (index.2 t u n tn un).symm ▸ uf
       · intro tf
-        obtain ⟨n,nκ,tn⟩ := index.1.2.2 t (sub t tf)
+        obtain_dep ⟨n,nκ,tn⟩ := index.1.2.2 t (sub t tf)
         exact (dec.2 t (sub t tf)).mpr ⟨n,nκ,tn,(readA n).mpr ⟨nκ,t,tf,tn⟩⟩
     exact same ▸ bW
   let χ : Delta0UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1),delta0 := deltaₛ .atom ..}
   let ξ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  obtain ⟨V,hV⟩ := KP.separation_exists_d K χ ξ W
+  obtain_dep ⟨V,hV⟩ := KP.separation_exists_d K χ ξ W
   exact ⟨V,fun f => (hV f).trans ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..).trans
     ⟨And.right,fun sub => ⟨covers f sub,sub⟩⟩)⟩
 
@@ -69,16 +69,16 @@ theorem cl_ordinal_function_space_l (K : M.Models KP) {κ C j P : M.Domain}
     (grid : M.IsCartesianProduct (kp_pair_l K) C κ κ)
     (index : M.IsSetInjectionFromTo (kp_pair_l K) j C κ) (power : M.IsPowerSetOf P κ) :
     ∃ F, ∀ f, M.mem f F ↔ Fn0_d κ κ f := by
-  obtain ⟨W,pow⟩ := co_power_of_index_l K index power
+  obtain_dep ⟨W,pow⟩ := co_power_of_index_l K index power
   let χ : Delta0UnarySchema 1 := {code := closedₛ fn0_m (.bound 1) (.bound 1) .newest,delta0 := deltaₛ fn0_delta_l ..}
   let ξ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
-  obtain ⟨F,hF⟩ := KP.separation_exists_d K χ ξ W
+  obtain_dep ⟨F,hF⟩ := KP.separation_exists_d K χ ξ W
   refine ⟨F,fun f => (hF f).trans ((and_congr_right fun _ => readₛ fn0_sat_l K.1 ..).trans ⟨And.right,?_⟩)⟩
   intro fn
   exact ⟨(pow f).mpr (fun t tf => (grid t).mpr (fn.1 t tf)),fn⟩
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际 Pmax 条件的双幂集和内部 Hartogs 高度给出原生 κ^κ 集合。 -/
 theorem co_ordinal_function_space_l {ω Ω z q : M.Domain} (Q : Co_pmax_condition_d Z ω Ω z q)
@@ -91,10 +91,10 @@ theorem co_ordinal_function_space_l {ω Ω z q : M.Domain} (Q : Co_pmax_conditio
   have mem (a b : L.Domain) := smem_member_l I Q.src.1 Q.src.2 a b
   let K := Q.kpD
   have wo : M.IsOmega (e Q.w) := Eq.mpr (congrArg M.IsOmega Q.omega_eq) hw
-  obtain ⟨C,j,grid,inj⟩ := co_ad_task_index_l Z K (Co_zf_core_d.separates_l Q.circle.core) e ei full
+  obtain_dep ⟨C,j,grid,inj⟩ := co_ad_task_index_l Z K (Co_zf_core_d.separates_l Q.circle.core) e ei full
     Q.omega wo Q.height
-  obtain ⟨P,_,pow,_⟩ := Q.circle.double_power
-  obtain ⟨F,read⟩ := cl_ordinal_function_space_l K ((oc_grid_read_l K.1 (KP.exists_pair K)).mp grid) inj pow
+  obtain_dep ⟨P,_,pow,_⟩ := Q.circle.double_power
+  obtain_dep ⟨F,read⟩ := cl_ordinal_function_space_l K ((oc_grid_read_l K.1 (KP.exists_pair K)).mp grid) inj pow
   have readFn (f : L.Domain) : Fn0_d Q.k Q.k f ↔ Fn0_d Q.k.val Q.k.val f.val := by
     let ρ : Env L 2 := ⟨Fin.cases Q.k (fun _ => f),fun _ => f⟩
     exact (fn0_sat_l K.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans

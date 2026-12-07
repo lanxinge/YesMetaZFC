@@ -25,7 +25,7 @@ set_predicate Tg_return_row_d / tg_return_row_m (ω H π P i r) in M :=
   simp -implicitDefEqProofs [hw, hH, hπ, hP, hi, hr]
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_sequence_d.return_unique_l {ω c o C γ Z A D f π P i m n : M.Domain} {U : Fin 6 → M.Domain}
     {v w : Fin 5 → M.Domain} (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω)
@@ -34,11 +34,11 @@ theorem Tg_sequence_d.return_unique_l {ω c o C γ Z A D f π P i m n : M.Domain
     (legs : ∀ i j, Rd_entry_d i j P → M.IsSetFunction I j)
     (hv : Tg_return_node_d ω (U 5) π P m i (v 0) (v 1) (v 2) (v 3) (v 4))
     (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w := by
-  obtain ⟨Y, R, μ, K, η, C, L, V, q, a, row, code, num, a₀, a₁, a₂, a₃, j, i₀, i₁, i₂, i₃, hj, v₀, v₁, v₂, v₃⟩ := hv
-  obtain ⟨Y', R', μ', K', η', C', L', V', q', b, row', code', num', b₀, b₁, b₂, b₃, j', i₀', i₁', i₂', i₃', hj', w₀, w₁, w₂, w₃⟩ := hw'
-  obtain ⟨r, hr, cr⟩ := row
-  obtain ⟨s, hs, cs⟩ := row'
-  obtain ⟨_, eq⟩ := h.archive_unique_l hZF hw columns archive hr hs cr.choose_spec.1 cs.choose_spec.1
+  obtain_dep ⟨Y, R, μ, K, η, C, L, V, q, a, row, code, num, a₀, a₁, a₂, a₃, j, i₀, i₁, i₂, i₃, hj, v₀, v₁, v₂, v₃⟩ := hv
+  obtain_dep ⟨Y', R', μ', K', η', C', L', V', q', b, row', code', num', b₀, b₁, b₂, b₃, j', i₀', i₁', i₂', i₃', hj', w₀, w₁, w₂, w₃⟩ := hw'
+  obtain_dep ⟨r, hr, cr⟩ := row
+  obtain_dep ⟨s, hs, cs⟩ := row'
+  obtain_dep ⟨_, eq⟩ := h.archive_unique_l hZF hw columns archive hr hs cr.choose_spec.1 cs.choose_spec.1
   subst s
   have eq := rt_tuple_inj_l cr cs
   have eY : Y = Y' := congrFun eq 1
@@ -83,8 +83,8 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
   have nodes := limit.nodes
   have proper := limit.proper
   have hw := tree.tree.omega
-  obtain ⟨z, hz, _, hzOdd, late⟩ := tail
-  obtain ⟨J, jf, first, adjacent, above⟩ := branch.successor_sequence_l hZF hw tree.tree.diagram.order hz
+  obtain_dep ⟨z, hz, _, hzOdd, late⟩ := tail
+  obtain_dep ⟨J, jf, first, adjacent, above⟩ := branch.successor_sequence_l hZF hw tree.tree.diagram.order hz
   have unique {m n i} {v w : Fin 5 → M.Domain}
       (hv : Tg_return_node_d ω (U 5) π P m i (v 0) (v 1) (v 2) (v 3) (v 4))
       (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w :=
@@ -98,16 +98,16 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, tg_return_row_sat_l hZF.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
   have total i (hi : M.mem i ω) : ∃ r, φ.denote ρ i r := by
-    obtain ⟨k, hk, hik⟩ := jf.2.1 i hi
+    obtain_dep ⟨k, hk, hik⟩ := jf.2.1 i hi
     have odd : Tg_odd_node_d (U 5) k := (above i k hik).elim (fun eq => eq ▸ hzOdd) (fun zk => (late k hk zk).1.1)
-    obtain ⟨m, r, t, hr, pair⟩ := odd
-    obtain ⟨n, S, s, t, g, _, _, _, _, _, _, trace⟩ := nodes m k r t hk hr pair
+    obtain_dep ⟨m, r, t, hr, pair⟩ := odd
+    obtain_dep ⟨n, S, s, t, g, _, _, _, _, _, _, trace⟩ := nodes m k r t hk hr pair
     let v : Fin 5 → M.Domain := Fin.cases n (Fin.cases S (Fin.cases s (Fin.cases t (fun _ => g))))
-    obtain ⟨q, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
+    obtain_dep ⟨q, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
     exact ⟨q, (sat i q).mpr ⟨k, hik, m, n, S, s, t, g, trace, code⟩⟩
   have one i r s (hr : φ.denote ρ i r) (hs : φ.denote ρ i s) : r = s := by
-    obtain ⟨k, hk, m, n, S, s₀, t₀, g, trace, code⟩ := (sat i r).mp hr
-    obtain ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := (sat i s).mp hs
+    obtain_dep ⟨k, hk, m, n, S, s₀, t₀, g, trace, code⟩ := (sat i r).mp hr
+    obtain_dep ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := (sat i s).mp hs
     have eq := (fn0_function_l (ZF.modelsKP hZF) jf).1.2 i l k hl hk
     subst l
     let v : Fin 5 → M.Domain := Fin.cases n (Fin.cases S (Fin.cases s₀ (Fin.cases t₀ (fun _ => g))))
@@ -116,39 +116,39 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
     have left : Rt_tuple_d v r := code
     have right : Rt_tuple_d w s := code'
     exact rt_tuple_unique_l hZF.1 left (eq.symm ▸ right)
-  obtain ⟨D', ds⟩ := ZF.exists_functionalImage hZF φ ρ ω total one
-  obtain ⟨F, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun i _ => one i)
+  obtain_dep ⟨D', ds⟩ := ZF.exists_functionalImage hZF φ ρ ω total one
+  obtain_dep ⟨F, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun i _ => one i)
     (fun i r hi hr => (ds r).mpr ⟨i, hi, hr⟩)
   have read i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) :
       ∃ k m, Rd_entry_d i k J ∧ Tg_return_node_d ω (U 5) π P m k (v 0) (v 1) (v 2) (v 3) (v 4) ∧
         M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧ Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) := by
-    obtain ⟨k, hk, m, n, S, s, t, g, trace, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
+    obtain_dep ⟨k, hk, m, n, S, s, t, g, trace, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
     have eq := rt_tuple_inj_l pack code
     have trace : Tg_return_node_d ω (U 5) π P m k (v 0) (v 1) (v 2) (v 3) (v 4) :=
       congrFun eq 0 ▸ congrFun eq 1 ▸ congrFun eq 2 ▸ congrFun eq 3 ▸ congrFun eq 4 ▸ trace
     have copy := trace
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, row, _⟩ := copy
-    obtain ⟨r, hr, cell⟩ := row
-    obtain ⟨n', S', s', t', g', hn, hS, hs, ht, hg, node, tr⟩ :=
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, row, _⟩ := copy
+    obtain_dep ⟨r, hr, cell⟩ := row
+    obtain_dep ⟨n', S', s', t', g', hn, hS, hs, ht, hg, node, tr⟩ :=
       nodes m k r cell.choose (jf.bound_l hk).2 hr cell.choose_spec.1
     let w : Fin 5 → M.Domain := Fin.cases n' (Fin.cases S' (Fin.cases s' (Fin.cases t' (fun _ => g'))))
     have eq : v = w := unique trace tr
-    refine ⟨k, m, hk, trace, eq.symm ▸ hn, ?_, eq.symm ▸ node⟩
+    refine_pack ⟨k, m, hk, trace, eq.symm ▸ hn, ?_, eq.symm ▸ node⟩
     intro a
     rw [eq]
     exact Fin.cases (limit.transitive ω limit.omega_mem n' hn) (Fin.cases hS (Fin.cases hs (Fin.cases ht (Fin.cases hg (fun a => Fin.elim0 a))))) a
   have coded i r (hr : Rd_entry_d i r F) : ∃ v : Fin 5 → M.Domain, Rt_tuple_d v r := by
-    obtain ⟨_, _, _, n, S, s, t, g, _, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
+    obtain_dep ⟨_, _, _, n, S, s, t, g, _, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
     exact ⟨_, pack⟩
   refine ⟨D', J, F, ⟨hw, limit.transitive, limit.omega_mem, jf, fn0_of_function_l (ZF.modelsKP hZF) ff, coded, read, ?_⟩⟩
   intro i j r s v w succ hr hs code pack
-  obtain ⟨x, m, hx, tr, _, _, _⟩ := read i r v hr code
-  obtain ⟨y, n, hy, tr', _, _, _⟩ := read j s w hs pack
+  obtain_dep ⟨x, m, hx, tr, _, _, _⟩ := read i r v hr code
+  obtain_dep ⟨y, n, hy, tr', _, _, _⟩ := read j s w hs pack
   have pred := adjacent i j x y succ hx hy
   have zy : M.mem z y := (above i x hx).elim (fun eq => eq.symm ▸ pred.1)
     (fun zx => (hw.members_areOrdinals (ZF.modelsKP hZF) y (branch.subset y (jf.bound_l hy).2)).transitive x pred.1 z zx)
-  obtain ⟨edge, prior⟩ := late y (jf.bound_l hy).2 zy
-  obtain ⟨_, q, ξ, k, e, t, ℓ, Sₑ, Y, R, μ, K, η, C, L, V, c, S, l, digits, g, row, br, odd, pk, hξ⟩ := edge
+  obtain_dep ⟨edge, prior⟩ := late y (jf.bound_l hy).2 zy
+  obtain_dep ⟨_, q, ξ, k, e, t, ℓ, Sₑ, Y, R, μ, K, η, C, L, V, c, S, l, digits, g, row, br, odd, pk, hξ⟩ := edge
   have eq := pk.unique_l hZF tree.tree.diagram.order pred (branch.subset y (jf.bound_l hy).2)
   subst k
   have ne : t ≠ e := by
@@ -156,7 +156,7 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
     rcases odd with ⟨_, ex, _⟩ | ⟨ne, _⟩
     · exact (prior x pk).2.1 (ex.symm ▸ hξ)
     · exact ne eq
-  obtain ⟨l', S', s', t', g', l₀, S₀, s₀, t₀, g₀, _, _, _, _, step, _, _, new, old, sub, _⟩ :=
+  obtain_dep ⟨l', S', s', t', g', l₀, S₀, s₀, t₀, g₀, _, _, _, _, step, _, _, new, old, sub, _⟩ :=
     proper q ξ y x e t ℓ Sₑ Y R μ K η C L V c S l digits g (jf.bound_l hy).2 row br odd pk ne
   let v' : Fin 5 → M.Domain := Fin.cases l₀ (Fin.cases S₀ (Fin.cases s₀ (Fin.cases t₀ (fun _ => g₀))))
   let w' : Fin 5 → M.Domain := Fin.cases l' (Fin.cases S' (Fin.cases s' (Fin.cases t' (fun _ => g'))))
@@ -177,7 +177,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_return_sequence_d.union_l {ω H π P N b D J F : M.Domain}
     (h : Tg_return_sequence_d hZF ω H π P N b D J F) (a : Fin 3) : ∃ g, Tg_return_union_d hZF ω N F a g := by
@@ -188,7 +188,7 @@ theorem Tg_return_sequence_d.union_l {ω H π P N b D J F : M.Domain}
     codes := h.codes
     rows := by
       intro i r v hr code
-      obtain ⟨_,_,_,_,finite,members,node⟩ := h.rows i r v hr code
+      obtain_dep ⟨_,_,_,_,finite,members,node⟩ := h.rows i r v hr code
       exact ⟨finite,members,node⟩
     steps := h.steps }
   exact sequence.union_l hZF a
@@ -206,45 +206,45 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A : M.Domain} {g : Fin 3 → M.Domain}
     (h : Tg_return_sequence_d hZF ω H π P N b D J F) (xt : M.TransitiveSet X) (mx : Smem_d I c X R)
     (origin : Tg_return_tree_d hZF ω c X N H π P S S' σ x) (input : Fn0_d ω A x)
     (unions : ∀ a, Tg_return_union_d hZF ω N F a (g a)) :
     ∃ Y q t u, Tg_cofinal_branch_d hZF ω Y S q ∧ Tg_graph_d I ω t ∧ Tg_graph_d I ω u ∧ Tg_join_d I ω x t u q := by
-  obtain ⟨d, W, mn, map, _, treeImage, trees, plays⟩ := origin
+  obtain_dep ⟨d, W, mn, map, _, treeImage, trees, plays⟩ := origin
   have nat := map.natural_l hZF h.omega h.transitive xt mn mx h.omega_mem
   have compose a := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) (unions a).1) map.1.1
-  obtain ⟨f₀, fn₀, graph₀⟩ := compose 0
-  obtain ⟨f₁, fn₁, graph₁⟩ := compose 1
-  obtain ⟨f₂, fn₂, graph₂⟩ := compose 2
+  obtain_dep ⟨f₀, fn₀, graph₀⟩ := compose 0
+  obtain_dep ⟨f₁, fn₁, graph₁⟩ := compose 1
+  obtain_dep ⟨f₂, fn₂, graph₂⟩ := compose 2
   let f : Fin 3 → M.Domain := Fin.cases f₀ (Fin.cases f₁ (fun _ => f₂))
   have fn : ∀ a, M.IsSetFunctionFromTo I (f a) ω X := Fin.cases fn₀ (Fin.cases fn₁ (Fin.cases fn₂ (fun a => Fin.elim0 a)))
   have graph : ∀ a i y, Rd_entry_d i y (f a) ↔ M.mem i ω ∧ ∃ x, Rd_entry_d i x (g a) ∧ Rd_entry_d x y σ :=
     Fin.cases graph₀ (Fin.cases graph₁ (Fin.cases graph₂ (fun a => Fin.elim0 a)))
   have front i y (iy : Rd_entry_d i y f₀) : Rd_entry_d i y x := by
-    obtain ⟨hi,z,⟨p,pair,hp⟩,zy⟩ := (graph₀ i y).mp iy
-    obtain ⟨j,r,v,jr,code,hp⟩ := ((unions 0).2.1 p).mp hp
-    obtain ⟨k,m,_,trace,_,_,_⟩ := h.rows j r v jr code
-    obtain ⟨s,is,sub⟩ := plays m k (v 0) (v 1) (v 2) (v 3) (v 4) trace
+    obtain_dep ⟨hi,z,⟨p,pair,hp⟩,zy⟩ := (graph₀ i y).mp iy
+    obtain_dep ⟨j,r,v,jr,code,hp⟩ := ((unions 0).2.1 p).mp hp
+    obtain_dep ⟨k,m,_,trace,_,_,_⟩ := h.rows j r v jr code
+    obtain_dep ⟨s,is,sub⟩ := plays m k (v 0) (v 1) (v 2) (v 3) (v 4) trace
     have entry : Rd_entry_d i y s := (map.entry_l hZF h.omega h.transitive xt mn mx (nat i hi) zy is).mp ⟨p,pair,hp⟩
     exact entry.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   have fnx := fn0_function_l (ZF.modelsKP hZF) input
   have ex : f₀ = x := fn₀.1.1.eq_of_pairMember_iff hZF.1 fnx.1.1 (fun i y => ⟨front i y,fun iy => by
-    obtain ⟨z,_,iz⟩ := fn₀.2.2 i (input.bound_l iy).1
+    obtain_dep ⟨z,_,iz⟩ := fn₀.2.2 i (input.bound_l iy).1
     exact fnx.1.2 i z y (front i z iz) iy ▸ iz⟩)
-  obtain ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
-  refine ⟨Y,q,f₁,f₂,⟨fn0_of_function_l (ZF.modelsKP hZF) fq,fun n hn => ?_⟩,
+  obtain_dep ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
+  refine_pack ⟨Y,q,f₁,f₂,⟨fn0_of_function_l (ZF.modelsKP hZF) fq,fun n hn => ?_⟩,
     ⟨fn₁.1,fn₁.2.1⟩,⟨fn₂.1,fn₂.2.1⟩,ex ▸ join⟩
-  obtain ⟨z, _, ⟨p, pp, hp⟩⟩ := (unions 2).1.2.1 n hn
-  obtain ⟨i, r, v, hr, code, hp⟩ := ((unions 2).2.1 p).mp hp
-  obtain ⟨k, m, _, trace, hvω, member, node⟩ := h.rows i r v hr code
+  obtain_dep ⟨z, _, ⟨p, pp, hp⟩⟩ := (unions 2).1.2.1 n hn
+  obtain_dep ⟨i, r, v, hr, code, hp⟩ := ((unions 2).2.1 p).mp hp
+  obtain_dep ⟨k, m, _, trace, hvω, member, node⟩ := h.rows i r v hr code
   have nlen : M.mem n (v 0) := (node.2.2.1.2 n).mpr ⟨z,p,pp,hp⟩
   have treeEq := trees m k (v 0) (v 1) (v 2) (v 3) (v 4) trace
-  obtain ⟨s, _, is⟩ := map.1.1.2.2 (v 2) (member 2)
-  obtain ⟨t, _, it⟩ := map.1.1.2.2 (v 3) (member 3)
-  obtain ⟨u, _, iu⟩ := map.1.1.2.2 (v 4) (member 4)
+  obtain_dep ⟨s, _, is⟩ := map.1.1.2.2 (v 2) (member 2)
+  obtain_dep ⟨t, _, it⟩ := map.1.1.2.2 (v 3) (member 3)
+  obtain_dep ⟨u, _, iu⟩ := map.1.1.2.2 (v 4) (member 4)
   let w : Fin 5 → M.Domain := Fin.cases (v 0) (Fin.cases S (Fin.cases s (Fin.cases t (fun _ => u))))
   have images : ∀ a, Rd_entry_d (v a) (w a) σ := Fin.cases (nat _ hvω)
     (Fin.cases (treeEq.symm ▸ treeImage) (Fin.cases is (Fin.cases it (Fin.cases iu (fun a => Fin.elim0 a)))))
@@ -257,19 +257,19 @@ theorem Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A : M.
       Fin.cases node.1 (Fin.cases node.2.1 (Fin.cases node.2.2.1 (fun a => Fin.elim0 a))) a
     have newGraph := (map.tg_graph_l hZF h.omega h.transitive xt mn mx (nat _ hvω) coord).mp oldGraph
     intro p hp
-    obtain ⟨j, y, pair⟩ := newGraph.1.1 p hp
+    obtain_dep ⟨j, y, pair⟩ := newGraph.1.1 p hp
     have entry : Rd_entry_d j y (w ([2,3,4].get a)) := ⟨p,pair,hp⟩
     have hj := (newGraph.2 j).mpr ⟨y,entry⟩
     have hjω := h.omega.transitive (ZF.modelsKP hZF) _ hvω j hj
-    obtain ⟨x, ix⟩ := (oldGraph.2 j).mp hj
+    obtain_dep ⟨x, ix⟩ := (oldGraph.2 j).mp hj
     have xN := (rd_entry_transitive_l h.transitive (member ([2,3,4].get a)) ix).2
-    obtain ⟨y', _, iy⟩ := map.1.1.2.2 x xN
+    obtain_dep ⟨y', _, iy⟩ := map.1.1.2.2 x xN
     have iy' := (map.entry_l hZF h.omega h.transitive xt mn mx (nat j hjω) iy coord).mp ix
     have eq := newGraph.1.2 j y' y iy' entry
-    obtain ⟨p', pair', hp'⟩ := (graph a j y).mpr ⟨hjω, x, ((cut.2 j x).mp ix).2, eq ▸ iy⟩
+    obtain_dep ⟨p', pair', hp'⟩ := (graph a j y).mpr ⟨hjω, x, ((cut.2 j x).mp ix).2, eq ▸ iy⟩
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
-  obtain ⟨_, _, _, q', hq', joined⟩ := new
-  exact ⟨v 0,q',nlen,hvω,hq',joined.1,Tg_join_d.subset_l joined join fn₀.1 fn₁.1 fn₂.1
+  obtain_dep ⟨_, _, _, q', hq', joined⟩ := new
+  exact_pack ⟨v 0,q',nlen,hvω,hq',joined.1,Tg_join_d.subset_l joined join fn₀.1 fn₁.1 fn₂.1
     (h.omega.transitive (ZF.modelsKP hZF) _ hvω) (sub 0) (sub 1) (sub 2)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

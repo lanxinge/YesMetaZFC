@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Substitution
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # KP 中的 Σ₁ 收集与 Δ₁ 分离
 
@@ -21,17 +22,17 @@ namespace Definitional.Project
 structure S1_binary (n : Nat) where
   matrix : Delta0UnarySchema (n + 2)
 
-def S1_binary.matrix_binary {n} (φ : S1_binary n) : Delta0BinarySchema (n + 1) where
+noncomputable def S1_binary.matrix_binary {n} (φ : S1_binary n) : Delta0BinarySchema (n + 1) where
   code := φ.matrix.code
   delta0 := φ.matrix.delta0
 
-def S1_binary.schema {n} (φ : S1_binary n) : BinarySchema n where
+noncomputable def S1_binary.schema {n} (φ : S1_binary n) : BinarySchema n where
   code := .existsE φ.matrix.code
 
 theorem S1_binary.sat_l {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
     φ.schema.denote ρ x y ↔ ∃ w, φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := Iff.rfl
 
-def S1_binary.matrix_m {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d) : Formula 1 d :=
+noncomputable def S1_binary.matrix_m {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d) : Formula 1 d :=
   binary_pred_m φ.matrix_binary.toBinarySchema (Fin.cases x e) y w
 
 @[simp] theorem S1_binary.matrix_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d)
@@ -60,7 +61,7 @@ theorem S1_binary.matrix_anchor_l {n d} (φ : S1_binary n) (ρ : Env M d) (e : F
   φ.matrix_sat_l ρ e a b W
 
 /-- 每条 Δ₀ 关系都有实际 Σ₁ 表示；见证槽仅作存在量化。 -/
-def S1_binary.of_delta0 {n} (φ : Delta0BinarySchema n) : S1_binary n where
+noncomputable def S1_binary.of_delta0 {n} (φ : Delta0BinarySchema n) : S1_binary n where
   matrix := {
     code := φ.code.reindex Fin.succ
     delta0 := by rw [ClosedFormula.erase_reindex]; exact φ.delta0.rename_l Fin.succ }
@@ -98,14 +99,14 @@ theorem s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n
     rfl
   obtain ⟨C, hC⟩ := collection_exists_d hKP ψ ρ X (by
     intro x hx
-    obtain ⟨y, hy⟩ := ht x hx
-    obtain ⟨w, hw⟩ := (φ.sat_l ρ x y).mp hy
-    obtain ⟨v, hv⟩ := exists_pair hKP y w
+    obtain_dep ⟨y, hy⟩ := ht x hx
+    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x y).mp hy
+    obtain_dep ⟨v, hv⟩ := exists_pair hKP y w
     exact ⟨v, (hψ x v).mpr ⟨y, (hv y).mpr (Or.inl rfl), w, (hv w).mpr (Or.inr rfl), hw⟩⟩)
-  obtain ⟨B, hB⟩ := exists_union hKP C
+  obtain_dep ⟨B, hB⟩ := exists_union hKP C
   refine ⟨B, fun x hx => ?_⟩
-  obtain ⟨v, hv, hvψ⟩ := hC x hx
-  obtain ⟨y, hyv, w, hwv, hw⟩ := (hψ x v).mp hvψ
+  obtain_dep ⟨v, hv, hvψ⟩ := hC x hx
+  obtain_dep ⟨y, hyv, w, hwv, hw⟩ := (hψ x v).mp hvψ
   exact ⟨y, (hB y).mpr ⟨v, hv, hyv⟩, w, (hB w).mpr ⟨v, hv, hwv⟩, hw⟩
 
 /-- 互补的两条 Σ₁ 定义在任意集合上给出实际分离集。 -/
@@ -125,7 +126,7 @@ theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
     intro x hx
     by_cases h : ∃ w, φ.toBinarySchema.denote ρ x w
     · exact h.elim fun w hw => ⟨w, (ht x w).mpr (Or.inl hw)⟩
-    · obtain ⟨w, hw⟩ := Classical.not_not.mp (fun hn => h ((hc x hx).mpr hn))
+    · obtain_dep ⟨w, hw⟩ := Classical.not_not.mp (fun hn => h ((hc x hx).mpr hn))
       exact ⟨w, (ht x w).mpr (Or.inr hw)⟩)
   let e : Fin (n + 2) → Fin (n + 3) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 3, by omega⟩))
   let δ : Delta0UnarySchema (n + 1) := {
@@ -138,12 +139,12 @@ theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
       ∃ w, M.mem w B ∧ φ.toBinarySchema.denote ρ x w := by
     simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
-  obtain ⟨Y, hY⟩ := separation_exists_d hKP δ (ρ.push B) X
+  obtain_dep ⟨Y, hY⟩ := separation_exists_d hKP δ (ρ.push B) X
   refine ⟨Y, fun x => (hY x).trans ?_⟩
   change (M.mem x X ∧ δ.toUnarySchema.denote (ρ.push B) x) ↔ _
   rw [hδ x]
   refine ⟨fun ⟨hx, w, _, hw⟩ => ⟨hx, w, hw⟩, fun ⟨hx, hp⟩ => ?_⟩
-  obtain ⟨w, hwB, hw⟩ := hB x hx
+  obtain_dep ⟨w, hwB, hw⟩ := hB x hx
   exact ⟨hx, w, hwB, ((ht x w).mp hw).elim id (fun h => ((hc x hx).mp hp ⟨w, h⟩).elim)⟩
 
 /-- Σ₁ 单值关系在集合上的精确像集；收集见证后只需一次 Δ₀ 分离。 -/
@@ -151,7 +152,7 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     ∃ Y, ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ φ.schema.denote ρ x y := by
-  obtain ⟨B, hB⟩ := s1_collection_l hKP φ ρ X ht
+  obtain_dep ⟨B, hB⟩ := s1_collection_l hKP φ ρ X ht
   let e : Fin (n + 3) → Fin (n + 5) :=
     Fin.cases 0 (Fin.cases 2 (Fin.cases 1 (fun i => ⟨i.val + 5, by omega⟩)))
   let ψ : Delta0UnarySchema (n + 2) := {
@@ -165,7 +166,7 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
       φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
-  obtain ⟨Y, hY⟩ := separation_exists_d hKP ψ η B
+  obtain_dep ⟨Y, hY⟩ := separation_exists_d hKP ψ η B
   refine ⟨Y, fun y => (hY y).trans ?_⟩
   change (M.mem y B ∧ ψ.toUnarySchema.denote η y) ↔ _
   rw [hψ y]
@@ -173,10 +174,10 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
   · rintro ⟨_, x, hx, w, _, hw⟩
     exact ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩
   · rintro ⟨x, hx, hy⟩
-    obtain ⟨z, hz, w, hwB, hw⟩ := hB x hx
+    obtain_dep ⟨z, hz, w, hwB, hw⟩ := hB x hx
     have heq := hu x hx y z hy ((φ.sat_l ρ x z).mpr ⟨w, hw⟩)
     subst z
-    exact ⟨hz, x, hx, w, hwB, hw⟩
+    exact_pack ⟨hz, x, hx, w, hwB, hw⟩
 
 theorem d0_image_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.toBinarySchema.denote ρ x y)

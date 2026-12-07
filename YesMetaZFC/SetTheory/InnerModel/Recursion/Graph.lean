@@ -18,13 +18,13 @@ theorem fn0_delta_l {n} (A B F : Term n) : (fn0_m A B F).IsDelta0 :=
     (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
       (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom _ _ _)))))))
 
-def kp_pair_l (hKP : M.Models KP) : kpair_convention_l.Interpretation M :=
+noncomputable def kp_pair_l (hKP : M.Models KP) : kpair_convention_l.Interpretation M :=
   kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
 
 theorem Fn0_d.bound_l {A B F a b : M.Domain} (h : Fn0_d A B F) (ha : Rd_entry_d a b F) :
     M.mem a A ∧ M.mem b B := by
-  obtain ⟨p, hp, hpf⟩ := ha
-  obtain ⟨x, hx, y, hy, hxy⟩ := h.1 p hpf
+  obtain_dep ⟨p, hp, hpf⟩ := ha
+  obtain_dep ⟨x, hx, y, hy, hxy⟩ := h.1 p hpf
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hxy
   exact ⟨hx, hy⟩
 
@@ -32,7 +32,7 @@ theorem fn0_function_l (hKP : M.Models KP) {A B F : M.Domain} (h : Fn0_d A B F) 
     M.IsSetFunctionFromTo (kp_pair_l hKP) F A B := by
   refine ⟨⟨?_, ?_⟩, ?_, h.2.1⟩
   · intro p hp
-    obtain ⟨a, _, b, _, hab⟩ := h.1 p hp
+    obtain_dep ⟨a, _, b, _, hab⟩ := h.1 p hp
     exact ⟨a, b, hab⟩
   · intro a b c hb hc
     exact h.2.2 a (h.bound_l hb).1 b (h.bound_l hb).2 c (h.bound_l hc).2 hb hc
@@ -43,7 +43,7 @@ theorem fn0_of_function_l (hKP : M.Models KP) {A B F : M.Domain}
     (h : M.IsSetFunctionFromTo (kp_pair_l hKP) F A B) : Fn0_d A B F := by
   refine ⟨?_, h.2.2, fun a _ b _ c _ => h.1.2 a b c⟩
   intro p hp
-  obtain ⟨a, b, hab⟩ := h.1.1 p hp
+  obtain_dep ⟨a, b, hab⟩ := h.1.1 p hp
   have he : M.PairMember (kp_pair_l hKP) a b F := ⟨p, hab, hp⟩
   exact ⟨a, h.input_mem_of_pairMember he, b, h.output_mem_of_pairMember he, hab⟩
 
@@ -79,7 +79,7 @@ theorem res0_restriction_l (hKP : M.Models KP) {R F X Y A : M.Domain}
   refine ⟨fun p hp => (h.2.1 p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, b, hb.2⟩, fun a b => ?_⟩
   constructor
   · rintro ⟨p, hp, hpr⟩
-    obtain ⟨x, hx, y, _, hxy⟩ := h.2.1 p hpr
+    obtain_dep ⟨x, hx, y, _, hxy⟩ := h.2.1 p hpr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hxy
     exact ⟨hx, p, hp, h.1 p hpr⟩
   · rintro ⟨ha, hab⟩
@@ -94,7 +94,7 @@ theorem res0_exists_l (hKP : M.Models KP) (F A Y : M.Domain) :
   have hφ p : φ.toUnarySchema.denote ρ p ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]
     rfl
-  obtain ⟨R, hR⟩ := KP.separation_exists_d hKP φ ρ F
+  obtain_dep ⟨R, hR⟩ := KP.separation_exists_d hKP φ ρ F
   have hr p : M.mem p R ↔ M.mem p F ∧ ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b :=
     (hR p).trans (and_congr_right fun _ => hφ p)
   refine ⟨R, fun p hp => ((hr p).mp hp).1, fun p hp => ((hr p).mp hp).2, fun a ha b hb => ?_⟩
@@ -104,12 +104,12 @@ theorem res0_exists_l (hKP : M.Models KP) (F A Y : M.Domain) :
 theorem res0_of_restriction_l (hKP : M.Models KP) {R F X Y A : M.Domain}
     (hF : Fn0_d X Y F) (h : M.IsRestrictionOf (kp_pair_l hKP) R F A) : Res0_d R F A Y := by
   have row p (hp : M.mem p R) : ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b := by
-    obtain ⟨a, b, hab⟩ := h.1 p hp
+    obtain_dep ⟨a, b, hab⟩ := h.1 p hp
     have hh := (h.2 a b).mp ⟨p, hab, hp⟩
     exact ⟨a, hh.1, b, (hF.bound_l hh.2).2, hab⟩
   refine ⟨fun p hp => ?_, row, fun a ha b _ => (h.2 a b).trans ⟨And.right, fun h => ⟨ha, h⟩⟩⟩
-  obtain ⟨a, _, b, _, hab⟩ := row p hp
-  obtain ⟨q, hq, hqf⟩ := ((h.2 a b).mp ⟨p, hab, hp⟩).2
+  obtain_dep ⟨a, _, b, _, hab⟩ := row p hp
+  obtain_dep ⟨q, hq, hqf⟩ := ((h.2 a b).mp ⟨p, hab, hp⟩).2
   exact (kpair_unique_l M hKP.1 hq hab) ▸ hqf
 
 end YesMetaZFC.SetTheory.InnerModel

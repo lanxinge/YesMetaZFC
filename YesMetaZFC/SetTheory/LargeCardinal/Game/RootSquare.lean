@@ -10,7 +10,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_root_square_d (D p q g : M.Domain) : Prop :=
+noncomputable def Tg_root_square_d (D p q g : M.Domain) : Prop :=
   ∀ a, M.mem a D → ∀ x, Rd_entry_d a x p → ∀ y,
     Rd_entry_d x y g ↔ Rd_entry_d a y q
 

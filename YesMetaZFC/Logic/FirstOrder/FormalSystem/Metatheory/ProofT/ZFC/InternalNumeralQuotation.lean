@@ -14,7 +14,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def ClosedTerm (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : Prop :=
+noncomputable def ClosedTerm (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : Prop :=
   TermGraph ObjectFormulaSyntax.rules (z 𝒩) (z 𝒩) output
 
 theorem closedTerm_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
@@ -113,7 +113,7 @@ theorem graph_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       intro input hInput hProperty
       apply (wellFormedAt_satisfies _ _ _ _).mpr
       intro output hOutput hGraph
-      obtain ⟨previous, hp, hPrevious, rfl⟩ := (successor_iff h𝒩 hInput hOutput).mp hGraph
+      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (successor_iff h𝒩 hInput hOutput).mp hGraph
       exact successor_term h𝒩 hBound hFree hp ((wellFormedAt_satisfies _ _ _ _).mp hProperty previous hp hPrevious))
   exact (wellFormedAt_satisfies _ _ _ _).mp (hAll input hInput) output hOutput hGraph
 
@@ -136,7 +136,7 @@ theorem quotation_exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output ∧ ClosedTerm 𝒩 output ∧
       ∀ other, mem 𝒩 other (w 𝒩) → Graph 𝒩 input other → other = output := by
-  obtain ⟨output, hOutput, hGraph, hUnique⟩ := exists_unique h𝒩 hInput
+  obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := exists_unique h𝒩 hInput
   exact ⟨output, hOutput, hGraph, graph_closedTerm h𝒩 hInput hOutput hGraph, hUnique⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceNumeralSyntax

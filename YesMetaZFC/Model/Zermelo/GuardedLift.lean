@@ -12,7 +12,7 @@ universe u
 attribute [local implicit_reducible] SetTheory.signature
 
 /-- 原树的逐层嵌入；只扩大分支指标所在的宇宙。 -/
-def gl_lift : V.{u} → V.{u+1}
+noncomputable def gl_lift : V.{u} → V.{u+1}
   | .sup ι f => .sup (ULift.{u+1} ι) (fun i => gl_lift (f i.down))
 
 theorem gl_eq : ∀ a b : V.{u}, V.eq (gl_lift a) (gl_lift b) ↔ V.eq a b
@@ -32,14 +32,14 @@ theorem gl_mem (a b : V.{u}) : gl_lift a ∈ gl_lift b ↔ a ∈ b := by
        fun ⟨i, h⟩ => ⟨⟨i⟩, (gl_eq _ _).mpr h⟩⟩
 
 /-- 旧载体在高层中的实际集合，作为升层公式的量词范围。 -/
-def gl_space : V.{u+1} := .sup V.{u} gl_lift
+noncomputable def gl_space : V.{u+1} := .sup V.{u} gl_lift
 
-def gl_env {b f} (ρ : Env.{u} b f) : Env.{u+1} b f where
+noncomputable def gl_env {b f} (ρ : Env.{u} b f) : Env.{u+1} b f where
   boundVal i := gl_lift (ρ.boundVal i)
   freeVal i := gl_lift (ρ.freeVal i)
 
 -- 新增的首个自由变量表示旧载体；源公式的自由变量全部后移一格。
-def gl_form {b f} : Formula ℒ b f → Formula ℒ b (.set :: f)
+noncomputable def gl_form {b f} : Formula ℒ b f → Formula ℒ b (.set :: f)
   | .falsum => .falsum
   | .truth => .truth
   | .equal t s => .equal (t.weakenFree SetSort.set) (s.weakenFree SetSort.set)
@@ -110,7 +110,7 @@ theorem gl_sat {b f} (φ : Formula ℒ b f) (ρ : Env.{u} b f) :
       exact st_use h (fun ⟨y, h⟩ => nn_in ⟨gl_lift y, V.elem_mem gl_space y,
         (sat_congr (gl_form φ) (gl_push ρ y gl_space)).mpr ((ih (ρ.pushBound y)).mpr h)⟩)
 
-def gl_args {b f} (ρ : Env.{u} b f) (x y : V.{u}) : Env.{u} b (.set :: .set :: f) :=
+noncomputable def gl_args {b f} (ρ : Env.{u} b f) (x y : V.{u}) : Env.{u} b (.set :: .set :: f) :=
   (ρ.pushFree x).pushFree y
 
 theorem gl_bind {b f} (ρ : Env.{u} b f) (x y : V.{u}) (x' y' : V.{u+1})
@@ -172,7 +172,7 @@ theorem gl_abs {b f} (φ : Formula ℒ b f) (a : V.{u}) (ρ : Env.{u} b f) :
         (sat_congr (gl_form φ) (gl_push ρ y (gl_lift a))).mpr ((ih (ρ.pushBound y)).mpr h)⟩)
 
 /-- 保留全部关系见证的显式池，不选取代表。 -/
-def gl_pool {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
+noncomputable def gl_pool {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
     (a : V.{u}) : V.{u+1} :=
   .sup {y : V.{u} // ∃ x, x ∈ a ∧ sat φ (gl_args ρ x y)} (fun y => gl_lift y.val)
 

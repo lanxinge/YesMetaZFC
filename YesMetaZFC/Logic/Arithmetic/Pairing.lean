@@ -9,24 +9,24 @@ namespace YesMetaZFC.Logic.Arithmetic.Pairing
 open FirstOrder
 set_option autoImplicit false
 
-def graph_m {Γ Δ : SortContext signature_m} (m n p : Term signature_m Γ Δ .num) :
+noncomputable def graph_m {Γ Δ : SortContext signature_m} (m n p : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ :=
   .disj (.conj (lt_m m n) (.equal (add_m (mul_m n n) m) p))
     (.conj (.neg (lt_m m n)) (.equal (add_m (add_m (mul_m m m) m) n) p))
 
-def domain_m {Γ Δ : SortContext signature_m} (m n : Term signature_m Γ Δ .num) :
+noncomputable def domain_m {Γ Δ : SortContext signature_m} (m n : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num
   (graph_m (m.weakenBound sort_m.num) (n.weakenBound sort_m.num) (.bvar .here))
 
-def range_m {Γ Δ : SortContext signature_m} (p : Term signature_m Γ Δ .num) :
+noncomputable def range_m {Γ Δ : SortContext signature_m} (p : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num (.existsE .num
   (graph_m (.bvar (.there .here)) (.bvar .here) ((p.weakenBound sort_m.num).weakenBound sort_m.num)))
 
-def left_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
+noncomputable def left_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num
   (graph_m (t.weakenBound sort_m.num) (.bvar .here) (s.weakenBound sort_m.num))
 
-def right_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
+noncomputable def right_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := .existsE .num
   (graph_m (.bvar .here) (t.weakenBound sort_m.num) (s.weakenBound sort_m.num))
 

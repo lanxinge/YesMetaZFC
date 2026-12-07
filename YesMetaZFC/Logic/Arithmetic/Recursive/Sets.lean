@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Table
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 递归数集与布尔运算
 
@@ -8,12 +9,12 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-def RecSet_d (P : Nat → Prop) : Prop := Ce_d P ∧ Ce_d (fun i => ¬ P i)
+noncomputable def RecSet_d (P : Nat → Prop) : Prop := Ce_d P ∧ Ce_d (fun i => ¬ P i)
 
 theorem Ce_d.or_m {P Q : Nat → Prop} (hp : Ce_d P) (hq : Ce_d Q) :
     Ce_d (fun i => P i ∨ Q i) := by
-  obtain ⟨p, h₁, ep⟩ := hp
-  obtain ⟨q, h₂, eq⟩ := hq
+  obtain_dep ⟨p, h₁, ep⟩ := hp
+  obtain_dep ⟨q, h₂, eq⟩ := hq
   let a (z : Nat) := pair_l (fst_l z) (snd_l (snd_l z))
   let v (z : Nat) := if fst_l (snd_l z) = 0 then p (a z) else q (a z)
   have ha : primitive_l a := .pair .left (primitive_l.snd_m .right)

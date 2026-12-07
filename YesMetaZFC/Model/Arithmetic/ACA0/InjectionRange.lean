@@ -7,11 +7,11 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0.Range
 open Logic FirstOrder Logic.Arithmetic.ACA0.Range Logic.Arithmetic.Recursive.Oracle
 open Logic.Arithmetic.NatPairing Logic.Arithmetic.PrimitiveRecursive RCA0 OracleFormula
 set_option autoImplicit false
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortContext τ}
-local notation "𝒩" => Z2.set_structure_l standard_m C hC
+local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 
 theorem edge_sat_m (η : Env 𝒩 Γ Δ) (G : Term τ Γ Δ S) (x y : Term τ Γ Δ N) :
     (edge_m G x y).satisfies η ↔ (G.eval η).val (pair_l (x.eval η) (y.eval η)) := by
@@ -27,7 +27,7 @@ theorem image_of_injection_m (h : range_m.TrueIn 𝒩) (G : Z2.set_l 𝒩) {f : 
       (show Z2.num_l 𝒩 from y)
     have e := edge_relation_m η (.fvar .here) (.bvar (.there .here)) (.bvar .here)
     exact e.symm.trans ((edge_sat_m η _ _ _).trans (hg x y))
-  obtain ⟨B, hb⟩ := relation_range_m h G read (fun x => ⟨f x, rfl⟩)
+  obtain_dep ⟨B, hb⟩ := relation_range_m h G read (fun x => ⟨f x, rfl⟩)
     (fun a b => a.symm.trans b) (fun a b => inj (a.trans b.symm))
   exact (funext (fun y => propext (hb y))) ▸ B.property
 

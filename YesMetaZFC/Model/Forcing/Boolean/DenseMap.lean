@@ -26,10 +26,10 @@ theorem dmap_of_order_l {P R z Q S w F : M.Domain} (L : Cond_order_d M Q S w)
     (order : ∀ p q x y, Entry_d M p x F → Entry_d M q y F → (Entry_d M x y S ↔ Entry_d M p q R))
     (dense : ∀ x, M.mem x Q → x ≠ w → ∃ p y, Entry_d M p y F ∧ Entry_d M y x S) :
     Dmap_d P R z Q S w F := by
-  refine ⟨total,domain,functional,(fun p q x y px qy => (order p q x y px qy).mpr),?_,dense⟩
+  refine_pack ⟨total,domain,functional,(fun p q x y px qy => (order p q x y px qy).mpr),?_,dense⟩
   intro p q x y px qy cmp
-  obtain ⟨r,hr,ry⟩ := cmp
-  obtain ⟨s,t,st,tr⟩ := dense r hr.1 hr.2.1
+  obtain_dep ⟨r,hr,ry⟩ := cmp
+  obtain_dep ⟨s,t,st,tr⟩ := dense r hr.1 hr.2.1
   have hs := domain s t st
   exact ⟨s,⟨hs.1.1,hs.1.2,(order s p t x st px).mp
     (L.trans t r x hs.2.1 hr.1 (domain p x px).2.1 tr hr.2.2)⟩,
@@ -38,13 +38,13 @@ theorem dmap_of_order_l {P R z Q S w F : M.Domain} (L : Cond_order_d M Q S w)
 theorem Dmap_d.lower_l {P R z Q S w F p x q : M.Domain} (h : Dmap_d P R z Q S w F)
     (L : Cond_order_d M Q S w) (px : Entry_d M p x F) (qx : Below_d M Q S w q x) :
     ∃ s y, Below_d M P R z s p ∧ Entry_d M s y F ∧ Below_d M Q S w y q := by
-  obtain ⟨r,v,rv,vq⟩ := h.dense q qx.1 qx.2.1
+  obtain_dep ⟨r,v,rv,vq⟩ := h.dense q qx.1 qx.2.1
   have hv := (h.domain r v rv).2
   have vx := L.trans v q x hv.1 qx.1 (h.domain p x px).2.1 vq qx.2.2
-  obtain ⟨s,sr,sp⟩ := h.compat r p v x rv px ⟨v,below_refl_l L hv.1 hv.2,vx⟩
+  obtain_dep ⟨s,sr,sp⟩ := h.compat r p v x rv px ⟨v,below_refl_l L hv.1 hv.2,vx⟩
   obtain ⟨y,sy⟩ := h.total s sr.1 sr.2.1
   have hy := (h.domain s y sy).2
-  exact ⟨s,y,⟨sr.1,sr.2.1,sp⟩,sy,hy.1,hy.2,
+  exact_pack ⟨s,y,⟨sr.1,sr.2.1,sp⟩,sy,hy.1,hy.2,
     L.trans y v q hy.1 hv.1 qx.1 (h.mono s r y v sy rv sr.2.2) vq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

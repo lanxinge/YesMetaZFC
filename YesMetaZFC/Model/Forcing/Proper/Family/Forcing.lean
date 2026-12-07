@@ -10,19 +10,19 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 private theorem countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjective e)
     {ω δ F G b A} (hω : M.IsOmega ω) (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G)
     (ha : M.CardinalLessOrEqual I A ω) : ∃ χ X N w v,
       Hsub_d I ω χ X N ∧ M.MemberSubset A N ∧ M.mem F N ∧ M.mem G N ∧ M.mem δ N ∧ M.mem b N ∧
       Hlift_d M ω δ F G b χ X N w v := by
-  obtain ⟨χ, X, c, J, N, d, K, hχ, hωχ, hX, hM, hSub, hElem, hAN, hn, hFN, hGN, hδN, hbN, hg⟩ :=
+  obtain_dep ⟨χ, X, c, J, N, d, K, hχ, hωχ, hX, hM, hSub, hElem, hAN, hn, hFN, hGN, hδN, hbN, hg⟩ :=
     ng_family_hull_l (δ := δ) (b := b) hZFC hω hF hG ha
-  obtain ⟨w, hw⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
-  obtain ⟨v, hv⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
-  refine ⟨χ, X, N, w, v, ⟨hω, hχ, hωχ, hX, hn, c, J, d, K, hM, hSub, hElem⟩,
+  obtain_dep ⟨w, hw⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
+  obtain_dep ⟨v, hv⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
+  refine_pack ⟨χ, X, N, w, v, ⟨hω, hχ, hωχ, hX, hn, c, J, d, K, hM, hSub, hElem⟩,
     hAN, hFN, hGN, hδN, hbN, hw, hv, ?_⟩
   intro i B R q ν μ hi hiN hiB hiR O hb hm hqb hν hμ
   have hwN := check_name_l M (check_range_l M hZF) hb hw
@@ -35,7 +35,7 @@ private theorem countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjecti
   let E := extension_l M hZF B R B U
   let J := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
-  obtain ⟨g, Y, Z, ω', c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hω', _, hn', hM', hSub', hElem'⟩ :=
+  obtain_dep ⟨g, Y, Z, ω', c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hω', _, hn', hM', hSub', hElem'⟩ :=
     hg i B R q hi hiN hiB hiR O hm U hU hq hbU
   have hYeq : Y = η.bound 1 := hE.1.eq_of_same_members _ _
     (fun x => (hY x).trans (ng_value_l O hZF hU hν (hη 1) x).symm)
@@ -52,7 +52,7 @@ private theorem countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjecti
   subst ω'
   apply (hsub_sat_l J hE.1 η (.bound 3) (.bound 2) (.bound 1) .newest).mpr
   change Hsub_d J (η.bound 3) (η.bound 2) (η.bound 1) (η.bound 0)
-  exact ⟨hωη, heχ ▸ hreg, heω ▸ heχ ▸ (image_member_l g hinj hmem).mpr hωχ,
+  exact_pack ⟨hωη, heχ ▸ hreg, heω ▸ heχ ▸ (image_member_l g hinj hmem).mpr hωχ,
     heχ ▸ hH', hn', c', T', d', S', hM', hSub', hElem'⟩
 
 /-- 一次取得共同 N 及其每个成员阶段、每个主条件的内部 H(χ) 提升力迫证书。 -/
@@ -93,7 +93,7 @@ theorem ng_family_forcing_l {ω δ F G b A} (hω : M.IsOmega ω)
   apply (result M hZFC ρ).mp
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun K hK e he η hp => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨hω, hF, hG, ha⟩)
-  obtain ⟨hω', hF', hG', ha'⟩ := (raw K hK η).mp hp
+  obtain_dep ⟨hω', hF', hG', ha'⟩ := (raw K hK η).mp hp
   exact (result K hK η).mpr (countable_hlift_l hK e he hω' hF' hG' ha')
 
 end YesMetaZFC.Model.Forcing.Internal

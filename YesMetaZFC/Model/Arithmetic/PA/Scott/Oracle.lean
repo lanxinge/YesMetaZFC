@@ -10,12 +10,12 @@ open Logic.Arithmetic.Recursive
 set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
-local notation "N" => Numeral.value_l (ℳ := A)
-local notation "s" => sort_m.num
-local notation "B" => Logic.Arithmetic.History.binary_m
+local_alias "N" => Numeral.value_l (ℳ := A)
+local_alias "s" => sort_m.num
+local_alias "B" => Logic.Arithmetic.History.binary_m
 
 /-- 标准系统采用模型数的二进制标准位。 -/
-def ssy_d (A : Structure.{0,0,0,u} signature_m) (X : Nat → Bool) : Prop :=
+noncomputable def ssy_d (A : Structure.{0,0,0,u} signature_m) (X : Nat → Bool) : Prop :=
   ∃ a : num_l A, ∀ i, StdBit.bit_d a i ↔ X i = true
 
 /-- 奇数位全部取一的模型数无法等于任何标准数码。 -/
@@ -28,18 +28,18 @@ theorem marked_nonstd_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) {a : 
   rw [Nat.testBit_lt_two_pow hi] at one
   cases one
 
-private def prm_m {Γ Δ : SortContext signature_m} : Term signature_m Γ Δ s :=
+private noncomputable def prm_m {Γ Δ : SortContext signature_m} : Term signature_m Γ Δ s :=
   match Δ with
   | .num :: .num :: _ => .fvar (.there .here)
   | _ => zero_m
 
-private def Rel (A : Structure.{0,0,0,u} signature_m) := num_l A → num_l A → num_l A → Prop
+private noncomputable def Rel (A : Structure.{0,0,0,u} signature_m) := num_l A → num_l A → num_l A → Prop
 
-private def sat_d (G : B) (R : Rel A) : Prop :=
+private noncomputable def sat_d (G : B) (R : Rel A) : Prop :=
   ∀ {Γ Δ} (ρ : Env A Γ (s::s::Δ)) (x y : Term signature_m Γ (s::s::Δ) s),
     (G x y).satisfies ρ ↔ R (ρ.freeVal (.there .here)) (x.eval ρ) (y.eval ρ)
 
-private def fun_d (R : Rel A) : Prop := ∀ a x y z, R a x y → R a x z → y = z
+private noncomputable def fun_d (R : Rel A) : Prop := ∀ a x y z, R a x y → R a x z → y = z
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 
@@ -55,7 +55,7 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
       fun ρ x y => PrimitiveRecursive.graph_sat_m c ρ x y,
       fun _ _ _ _ => PrimitiveRecursive.unique_m h c, fun _ _ => PrimitiveRecursive.numeral_m h c⟩
   | bit =>
-    obtain ⟨c,e⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)
+    obtain_dep ⟨c,e⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)
     let p (a x : num_l A) := StdBit.read_l c x a
     let G : B := fun x y => .disj (.conj (StdBit.bit_m c x prm_m) (.equal y (numeral_m 1)))
       (.conj (.neg (StdBit.bit_m c x prm_m)) (.equal y zero_m))
@@ -74,9 +74,9 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
         (StdBit.read_numeral_m h c (congrFun e) a i).trans (ha i)
       cases z : X i <;> simp [Oracle.bit_l,z,b]
   | @comp f g _ _ hf hg =>
-    obtain ⟨F,R,hF,uF,nF⟩ := hf
-    obtain ⟨G,S,hG,uG,nG⟩ := hg
-    refine ⟨Logic.Arithmetic.PrimitiveRecursive.comp_m F G,fun a x y => ∃ v, S a x v ∧ R a v y,?_,?_,?_⟩
+    obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
+    obtain_dep ⟨G,S,hG,uG,nG⟩ := hg
+    refine_pack ⟨Logic.Arithmetic.PrimitiveRecursive.comp_m F G,fun a x y => ∃ v, S a x v ∧ R a v y,?_,?_,?_⟩
     · intro Γ Δ ρ x y
       unfold sat_d at hF hG
       simp only [Logic.Arithmetic.PrimitiveRecursive.comp_m,Formula.satisfies,hF,hG,Term.eval_weakenBound]
@@ -86,9 +86,9 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
       exact uF a v y z hy hz
     · exact fun a ha i => ⟨_,nG a ha i,nF a ha (g i)⟩
   | @pair f g _ _ hf hg =>
-    obtain ⟨F,R,hF,uF,nF⟩ := hf
-    obtain ⟨G,S,hG,uG,nG⟩ := hg
-    refine ⟨Logic.Arithmetic.PrimitiveRecursive.pair_m F G,
+    obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
+    obtain_dep ⟨G,S,hG,uG,nG⟩ := hg
+    refine_pack ⟨Logic.Arithmetic.PrimitiveRecursive.pair_m F G,
       fun a x y => ∃ v w, R a x v ∧ S a x w ∧ Pairing.graph_l v w y,?_,?_,?_⟩
     · intro Γ Δ ρ x y
       unfold sat_d at hF hG
@@ -100,10 +100,10 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
       exact Pairing.unique_m hy hz
     · exact fun a ha i => ⟨_,_,nF a ha i,nG a ha i,Numeral.pair_m h _ _⟩
   | @prec f g _ _ hf hg =>
-    obtain ⟨F,R,hF,uF,nF⟩ := hf
-    obtain ⟨G,S,hG,uG,nG⟩ := hg
+    obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
+    obtain_dep ⟨G,S,hG,uG,nG⟩ := hg
     let T (a : num_l A) := PrimitiveRecursive.iteration_l (S a)
-    refine ⟨Logic.Arithmetic.PrimitiveRecursive.prec_m F G,
+    refine_pack ⟨Logic.Arithmetic.PrimitiveRecursive.prec_m F G,
       fun a x y => ∃ v k, Pairing.graph_l v k x ∧ History.graph_l (R a) (T a) v k y,?_,?_,?_⟩
     · intro Γ Δ ρ x y
       unfold sat_d at hF hG
@@ -129,14 +129,14 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
           exact ⟨_,_,Numeral.pair_m h _ _,Numeral.pair_m h _ _,nG a ha _⟩
       exact ⟨_,_,by simpa only [pair_unpair_l] using Numeral.pair_m h (fst_l i) (snd_l i),step _ _⟩
 
-private def cert_m (G : B) (j : Nat) {Γ Δ : SortContext signature_m}
+private noncomputable def cert_m (G : B) (j : Nat) {Γ Δ : SortContext signature_m}
     (x t : Term signature_m Γ Δ s) : Formula signature_m Γ Δ :=
   .existsE s (.existsE s (.conj
     (Logic.Arithmetic.Pairing.graph_m ((x.weakenBound s).weakenBound s) (numeral_m j) (.bvar (.there .here)))
     (.conj (Logic.Arithmetic.Pairing.graph_m (.bvar (.there .here)) ((t.weakenBound s).weakenBound s) (.bvar .here))
       (G (.bvar .here) (numeral_m 1)))))
 
-private def cert_d (R : Rel A) (a x t : num_l A) (j : Nat) : Prop :=
+private noncomputable def cert_d (R : Rel A) (a x t : num_l A) (j : Nat) : Prop :=
   ∃ p q, Pairing.graph_l x (N j) p ∧ Pairing.graph_l p t q ∧ R a q (N 1)
 
 private theorem cert_sat (G : B) (R : Rel A) (hg : sat_d G R) {Γ Δ : SortContext signature_m}
@@ -150,9 +150,9 @@ include h in
 /-- 用较早的正反证书决定标准输入，随后将这个带参数的迹重新编码成一个模型数。 -/
 theorem ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y : Nat → Bool}
     (hx : ssy_d A X) (hy : Oracle.Rec_d X (Oracle.bit_l Y)) : ssy_d A Y := by
-  obtain ⟨a,ha⟩ := hx
-  obtain ⟨v,hv,ev⟩ := hy
-  obtain ⟨G,R,hG,uG,nG⟩ := prim_m h hv
+  obtain_dep ⟨a,ha⟩ := hx
+  obtain_dep ⟨v,hv,ev⟩ := hy
+  obtain_dep ⟨G,R,hG,uG,nG⟩ := prim_m h hv
   have ok (i t j : Nat) : cert_d R a (N i) (N t) j ↔ v (pair_l (pair_l i j) t) = 1 := by
     let p := pair_l i j
     let q := pair_l p t
@@ -175,7 +175,7 @@ theorem ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y : Nat → Bo
       ∃ t, cert_d R a (N i) t 1 ∧ ∀ z, le_l z t → ¬ cert_d R a (N i) z 0 := by
     simp only [φ,Formula.satisfies,cert_sat G R hG,le_sat_m]
     rfl
-  obtain ⟨b,hb⟩ := StdBit.std_trace_m h non φ ρ
+  obtain_dep ⟨b,hb⟩ := StdBit.std_trace_m h non φ ρ
   refine ⟨b,fun i => (hb i).trans ((sat i).trans ?_)⟩
   constructor
   · rintro ⟨t,ht,hs⟩
@@ -185,13 +185,13 @@ theorem ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y : Nat → Bo
       obtain ⟨j,hj⟩ := (test i 0).mpr (by simp [Oracle.bit_l,e])
       rcases le_total_m (PA.delta_models_m h) (N j) t with ht' | ht'
       · exact (hs _ ht' hj).elim
-      · obtain ⟨k,ek⟩ := (Numeral.le_value_m h j).mp ht'
+      · obtain_dep ⟨k,ek⟩ := (Numeral.le_value_m h j).mp ht'
         have bad := (test i 1).mp ⟨k.val,ek ▸ ht⟩
         simp [Oracle.bit_l,e] at bad
   · intro e
     obtain ⟨j,hj⟩ := (test i 1).mpr (by simp [Oracle.bit_l,e])
     refine ⟨N j,hj,fun z hz hz' => ?_⟩
-    obtain ⟨k,ek⟩ := (Numeral.le_value_m h j).mp hz
+    obtain_dep ⟨k,ek⟩ := (Numeral.le_value_m h j).mp hz
     have bad := (test i 0).mp ⟨k.val,ek ▸ hz'⟩
     simp [Oracle.bit_l,e] at bad
 

@@ -17,22 +17,22 @@ theorem wt_collect_l {α : Type v} {n : Nat} {P : Fin n → α → Prop}
   induction n with
   | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain ⟨x, hx⟩ := h 0
-    obtain ⟨f, hf⟩ := ih (fun i => h i.succ)
+    obtain_dep ⟨x, hx⟩ := h 0
+    obtain_dep ⟨f, hf⟩ := ih (fun i => h i.succ)
     exact ⟨Fin.cases x f, Fin.cases hx hf⟩
 
 theorem wt_set_l (hKP : M.Models KP) {n : Nat} (v : Fin n → M.Domain) :
     ∃ A, ∀ x, M.mem x A ↔ ∃ i, v i = x := by
   induction n with
   | zero =>
-    obtain ⟨A, hA⟩ := KP.exists_empty hKP
+    obtain_dep ⟨A, hA⟩ := KP.exists_empty hKP
     exact ⟨A, fun x => ⟨fun hx => (hA x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩⟩
   | succ n ih =>
-    obtain ⟨A, hA⟩ := ih (fun i => v i.succ)
-    obtain ⟨B, hB⟩ := KP.exists_insert hKP A (v 0)
+    obtain_dep ⟨A, hA⟩ := ih (fun i => v i.succ)
+    obtain_dep ⟨B, hB⟩ := KP.exists_insert hKP A (v 0)
     refine ⟨B, fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)
-      · obtain ⟨i, hi⟩ := (hA x).mp hx
+      · obtain_dep ⟨i, hi⟩ := (hA x).mp hx
         exact ⟨i.succ, hi⟩
       · exact ⟨0, rfl⟩
     · rintro ⟨i, rfl⟩
@@ -43,11 +43,11 @@ theorem wt_num_members_l (hE : Extensional M) {n : Nat} {N : M.Domain}
   induction n generalizing N with
   | zero => exact ⟨fun hx => (hN x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩
   | succ n ih =>
-    obtain ⟨K, hK, hN⟩ := hN
+    obtain_dep ⟨K, hK, hN⟩ := hN
     constructor
     · intro hx
       rcases (hN x).mp hx with hx | hx
-      · obtain ⟨i, hi⟩ := (ih hK).mp hx
+      · obtain_dep ⟨i, hi⟩ := (ih hK).mp hx
         exact ⟨i.castSucc, hi⟩
       · have e := hE.eq_of_same_members x K hx
         exact ⟨Fin.last n, e.symm ▸ hK⟩
@@ -61,9 +61,9 @@ structure Wt_seq_d {n : Nat} (v : Fin n → M.Domain) (s : M.Domain) : Prop wher
 
 theorem wt_seq_exists_l (hKP : M.Models KP) {n : Nat} (v : Fin n → M.Domain) :
     ∃ s, Wt_seq_d I v s := by
-  obtain ⟨k, hk⟩ := wt_collect_l (fun i : Fin n => num_exists_l hKP i.val)
-  obtain ⟨p, hp⟩ := wt_collect_l (fun i : Fin n => I.total (k i) (v i))
-  obtain ⟨s, hs⟩ := wt_set_l hKP p
+  obtain_dep ⟨k, hk⟩ := wt_collect_l (fun i : Fin n => num_exists_l hKP i.val)
+  obtain_dep ⟨p, hp⟩ := wt_collect_l (fun i : Fin n => I.total (k i) (v i))
+  obtain_dep ⟨s, hs⟩ := wt_set_l hKP p
   refine ⟨s, ?_, fun i x => ?_⟩
   · intro z hz
     obtain ⟨j, rfl⟩ := (hs z).mp hz
@@ -89,24 +89,24 @@ theorem Wt_seq_d.function_l (hKP : M.Models KP) {n : Nat} {v : Fin n → M.Domai
   · intro k
     constructor
     · intro hk
-      obtain ⟨i, hi⟩ := (wt_num_members_l hKP.1 hN k).mp hk
+      obtain_dep ⟨i, hi⟩ := (wt_num_members_l hKP.1 hN k).mp hk
       exact ⟨v i, (h.entries k _).mpr ⟨i, hi, rfl⟩⟩
     · rintro ⟨x, hx⟩
-      obtain ⟨i, hi, _⟩ := (h.entries k x).mp hx
+      obtain_dep ⟨i, hi, _⟩ := (h.entries k x).mp hx
       exact num_lt_l hKP.1 hi hN i.isLt
   · intro k hk
-    obtain ⟨i, hi⟩ := (wt_num_members_l hKP.1 hN k).mp hk
+    obtain_dep ⟨i, hi⟩ := (wt_num_members_l hKP.1 hN k).mp hk
     exact ⟨v i, hv i, (h.entries k _).mpr ⟨i, hi, rfl⟩⟩
 
 /-- 标准数码长度的实际函数图可逐位读成外部元组。 -/
 theorem wt_seq_decode_l (hKP : M.Models KP) {n : Nat} {N X s : M.Domain}
     (hN : Num_d n N) (fn : M.IsSetFunctionFromTo I s N X) :
     ∃ a : Fin n → M.Domain, Wt_seq_d I a s ∧ ∀ i, M.mem (a i) X := by
-  obtain ⟨q,hq⟩ := wt_collect_l (fun i : Fin n => num_exists_l hKP i.val)
-  obtain ⟨a,ha⟩ := wt_collect_l (fun i : Fin n => fn.2.2 (q i) (num_lt_l hKP.1 (hq i) hN i.isLt))
+  obtain_dep ⟨q,hq⟩ := wt_collect_l (fun i : Fin n => num_exists_l hKP i.val)
+  obtain_dep ⟨a,ha⟩ := wt_collect_l (fun i : Fin n => fn.2.2 (q i) (num_lt_l hKP.1 (hq i) hN i.isLt))
   refine ⟨a,⟨fn.1.1,fun j x => ⟨?_,?_⟩⟩,fun i => (ha i).1⟩
   · intro jx
-    obtain ⟨i,hi⟩ := (wt_num_members_l hKP.1 hN j).mp (fn.input_mem_of_pairMember jx)
+    obtain_dep ⟨i,hi⟩ := (wt_num_members_l hKP.1 hN j).mp (fn.input_mem_of_pairMember jx)
     have eq := num_unique_l hKP.1 (hq i) hi
     exact ⟨i,hi,fn.1.2 j (a i) x (eq ▸ (ha i).2) jx⟩
   · rintro ⟨i,hi,rfl⟩
@@ -118,12 +118,12 @@ theorem Wt_seq_d.unique_l (hE : Extensional M) {n : Nat} {v : Fin n → M.Domain
   intro p
   constructor
   · intro hp
-    obtain ⟨i, x, hi⟩ := h.pairs p hp
-    obtain ⟨q, hq, hqt⟩ := (g.entries i x).mpr ((h.entries i x).mp ⟨p, hi, hp⟩)
+    obtain_dep ⟨i, x, hi⟩ := h.pairs p hp
+    obtain_dep ⟨q, hq, hqt⟩ := (g.entries i x).mpr ((h.entries i x).mp ⟨p, hi, hp⟩)
     exact I.unique hq hi ▸ hqt
   · intro hp
-    obtain ⟨i, x, hi⟩ := g.pairs p hp
-    obtain ⟨q, hq, hqs⟩ := (h.entries i x).mpr ((g.entries i x).mp ⟨p, hi, hp⟩)
+    obtain_dep ⟨i, x, hi⟩ := g.pairs p hp
+    obtain_dep ⟨q, hq, hqs⟩ := (h.entries i x).mpr ((g.entries i x).mp ⟨p, hi, hp⟩)
     exact I.unique hq hi ▸ hqs
 
 /-- 任意有限元数的真正嵌套项；生成元及运算标签与语法本身分离。 -/
@@ -133,20 +133,20 @@ inductive Wt_term_m (G : Type v) (L : Type w) : Type (max v w) where
 
 namespace Wt_term_m
 
-def subst {G : Type v} {H : Type z} {L : Type w} (σ : G → Wt_term_m H L) :
+noncomputable def subst {G : Type v} {H : Type z} {L : Type w} (σ : G → Wt_term_m H L) :
     Wt_term_m G L → Wt_term_m H L
   | .gen a => σ a
   | .app l n t => .app l n (fun i => (t i).subst σ)
 
 /-- 有限支撑容许重复，故不需要生成元上的可判定相等。 -/
-def support {G : Type v} {L : Type w} : Wt_term_m G L → List G
+noncomputable def support {G : Type v} {L : Type w} : Wt_term_m G L → List G
   | .gen a => [a]
   | .app _ _ t => (List.ofFn fun i => (t i).support).flatten
 
 end Wt_term_m
 
 /-- 逐层收集子项值、编码参数列并读取真实图的关系式求值。 -/
-def Wt_eval_d {G : Type v} {T : M.Domain} (K : M.Domain) (v : G → M.Domain) :
+noncomputable def Wt_eval_d {G : Type v} {T : M.Domain} (K : M.Domain) (v : G → M.Domain) :
     Wt_term_m G {l // M.mem l T} → M.Domain → Prop
   | .gen a, x => x = v a
   | .app l n t, x => ∃ w : Fin n → M.Domain, ∃ s p,
@@ -161,14 +161,14 @@ theorem wt_eval_total_l (hKP : M.Models KP) {ω c X u C S T D K : M.Domain}
   induction t with
   | gen a => exact ⟨v a, hv a, rfl⟩
   | app l n t ih =>
-    obtain ⟨w, hw⟩ := wt_collect_l ih
-    obtain ⟨s, hs⟩ := wt_seq_exists_l I hKP w
-    obtain ⟨N, hN⟩ := num_exists_l hKP n
+    obtain_dep ⟨w, hw⟩ := wt_collect_l ih
+    obtain_dep ⟨s, hs⟩ := wt_seq_exists_l I hKP w
+    obtain_dep ⟨N, hN⟩ := num_exists_l hKP n
     have hsS := (h.params s).mpr ⟨N, num_mem_l hKP.1 hω hN, hs.function_l I hKP hN (fun i => (hw i).1)⟩
-    obtain ⟨p, hp⟩ := I.total l.val s
+    obtain_dep ⟨p, hp⟩ := I.total l.val s
     have hpD := (h.domain p).mpr ⟨l.val, l.property, s, hsS, hp⟩
-    obtain ⟨x, hx, hpx⟩ := h.graph.2.2 p hpD
-    exact ⟨x, hx, w, s, p, fun i => (hw i).2, hs, hp, hpx⟩
+    obtain_dep ⟨x, hx, hpx⟩ := h.graph.2.2 p hpD
+    exact_pack ⟨x, hx, w, s, p, fun i => (hw i).2, hs, hp, hpx⟩
 
 theorem wt_eval_unique_l (hE : Extensional M) {T K : M.Domain}
     (hK : M.IsSetFunction I K) {G : Type v} (v : G → M.Domain)
@@ -177,8 +177,8 @@ theorem wt_eval_unique_l (hE : Extensional M) {T K : M.Domain}
   induction t generalizing x y with
   | gen a => exact hx.trans hy.symm
   | app l n t ih =>
-    obtain ⟨a, s, p, ha, hs, hp, hx⟩ := hx
-    obtain ⟨b, r, q, hb, hr, hq, hy⟩ := hy
+    obtain_dep ⟨a, s, p, ha, hs, hp, hx⟩ := hx
+    obtain_dep ⟨b, r, q, hb, hr, hq, hy⟩ := hy
     have e : a = b := funext fun i => ih i (ha i) (hb i)
     subst b
     have e := hs.unique_l I hE hr
@@ -193,7 +193,7 @@ theorem wt_eval_bound_l {T X D K : M.Domain} (hK : M.IsSetFunctionFromTo I K D X
   cases t with
   | gen a => exact hx ▸ hv a
   | app l n t =>
-    obtain ⟨_, _, _, _, _, _, hp⟩ := hx
+    obtain_dep ⟨_, _, _, _, _, _, hp⟩ := hx
     exact hK.output_mem_of_pairMember hp
 
 /-- 求值只读取项中实际出现的有限个生成元。 -/

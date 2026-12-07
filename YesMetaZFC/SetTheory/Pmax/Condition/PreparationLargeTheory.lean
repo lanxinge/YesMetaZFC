@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
 universe u
 
-abbrev co_large_power_s : Sentence := ⟨sc_power_m,
+noncomputable abbrev co_large_power_s : Sentence := ⟨sc_power_m,
   by simp -implicitDefEqProofs [sc_power_m,Definitional.Formula.FreeClosed]⟩
 
 /-- 由实际迫后背景重新验证各项理论。替换先取遗传小的收集界，再取精确像集。 -/
@@ -20,7 +20,7 @@ theorem co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y
   let Z := ZFC.models_zf_l CE
   let I := kp_pair_l (ZF.modelsKP Z)
   let L := rt_model_l Y ny
-  obtain ⟨c,R,p⟩ := smdl_membership_l I Z (ny.elim fun a => ⟨a.val,a.property⟩)
+  obtain_dep ⟨c,R,p⟩ := smdl_membership_l I Z (ny.elim fun a => ⟨a.val,a.property⟩)
   let S := smdl_structure_l I (R := R) p.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have read (s : Sentence) (h : S.SatisfiesSentence s) : L.SatisfiesSentence s :=
@@ -30,7 +30,7 @@ theorem co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y
   have rep : Mh_sigma1_replacement_d S := mh_h_sigma1_replacement_l CE hw lim wθ layer p
   refine ⟨⟨rt_model_ext_l Z.1 tr ny,fun s hs => read s (kp.2 s hs)⟩,fun φ hφ => read _ (rep φ hφ),?_,?_⟩
   · intro n φ η A
-    obtain ⟨D,hD⟩ := mh_h_separation_l CE lim layer p φ ⟨η.bound,η.free⟩ A
+    obtain_dep ⟨D,hD⟩ := mh_h_separation_l CE lim layer p φ ⟨η.bound,η.free⟩ A
     refine ⟨D,fun x => ?_⟩
     have sat : φ.denote η x ↔ φ.denote (⟨η.bound,η.free⟩ : Env S n) x :=
       (UnarySchema.denote_iff φ η x).trans
@@ -40,13 +40,13 @@ theorem co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y
       ((hD x).trans (and_congr (smem_member_l I p.1 p.2 x A) sat.symm))
   · refine (Structure.satisfiesSentence_iff L co_large_power_s).mpr fun f => (sc_power_sat_l tr ny ⟨Fin.elim0,f⟩).mpr ?_
     intro A aY
-    obtain ⟨P,pow⟩ := ZF.exists_powerSet Z A
+    obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z A
     have pY := mh_power_hmem_l Z lim strong layer aY pow
     exact ⟨P,pY,fun x => ⟨fun h => ⟨tr P pY x h,(pow x).mp h⟩,fun h => (pow x).mpr h.2⟩⟩
 
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大壳中取得幂集公理的力迫句，参数只沿已登记的实际偏序。 -/
 theorem co_large_slice_power_force_l {ω μ σ θ H c S : M.Domain}
@@ -96,8 +96,8 @@ theorem co_large_slice_theory_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
     exact (Axioms.Schema.separation_sat_iff_d ρ φ).mp
       ((Formula.satisfies_forallClosure_iff ρ.free (Axioms.Schema.separationCore φ)).mp
         ((Structure.satisfiesSentence_iff E _).mp sat ρ.free) ρ.bound) A
-  · obtain ⟨a,ha⟩ := g.inhabited
-    obtain ⟨e,_,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper a ha).1 ha
+  · obtain_dep ⟨a,ha⟩ := g.inhabited
+    obtain_dep ⟨e,_,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper a ha).1 ha
     have sat := (Structure.satisfiesSentence_iff E co_large_power_s).mp
       (send co_large_power_s (fun F CF _ _ _ hw wa lim strong layer ny =>
         (co_large_native_theory_l F CF hw wa lim strong layer ny).2.2.2)) (fun _ => e b)

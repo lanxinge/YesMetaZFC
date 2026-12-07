@@ -30,8 +30,8 @@ theorem co_ad_norm_unique_l (Z : M.Models ZF) (wf : WellFounded M.mem) {ω κ a 
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d ω κ a x J) : G = J := by
   let k := ZF.modelsKP Z
   let K : M.Models KPi := KPi.models_iff_l.mpr ⟨k,fun _ _ h z => wf.induction z h⟩
-  obtain ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := g
-  obtain ⟨T,V,t,C,H,seed',order',tag',base',fn',read'⟩ := j
+  obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := g
+  obtain_dep ⟨T,V,t,C,H,seed',order',tag',base',fn',read'⟩ := j
   have ST := co_parameter_seed_unique_l k.1 seed seed'
   subst T
   have OV := co_seed_order_unique_l k.1 order order'
@@ -42,24 +42,24 @@ theorem co_ad_norm_unique_l (Z : M.Models ZF) (wf : WellFounded M.mem) {ω κ a 
     ⟨fun h => ⟨v,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   have hb := base
   have hc := base'
-  obtain ⟨_,_,D,_,_,b,_,_⟩ := base
-  obtain ⟨_,_,E,_,_,c,_,_⟩ := base'
+  obtain_dep ⟨_,_,D,_,_,b,_,_⟩ := base
+  obtain_dep ⟨_,_,E,_,_,c,_,_⟩ := base'
   have BC : B = C := b.ext_l k.1 c fun i hi => by
-    obtain ⟨r,_,ir⟩ := b.2.1 i hi
-    obtain ⟨q,_,iq⟩ := c.2.1 i hi
+    obtain_dep ⟨r,_,ir⟩ := b.2.1 i hi
+    obtain_dep ⟨q,_,iq⟩ := c.2.1 i hi
     have eq := k.1.eq_of_same_members r q fun n =>
       ((co_ad_base_cell_l Z k id Function.injective_id idf hb ir).2 n).trans
         ((co_ad_base_cell_l Z k id Function.injective_id idf hc iq).2 n).symm
     exact ⟨r,ir,eq.symm ▸ iq⟩
   subst C
-  obtain ⟨O',o,wo⟩ := co_seed_order_l k ord seed
+  obtain_dep ⟨O',o,wo⟩ := co_seed_order_l k ord seed
   have eq := co_seed_order_unique_l k.1 o order
   have single := co_ad_step_unique_l K wf tag (co_parameter_seed_transitive_l ord aκ xκ seed)
     (eq ▸ wo) order.1 (fn0_function_l k b).1 (ω := ω) (κ := κ)
   apply fn.ext_l k.1 fn'
   intro i hi
-  obtain ⟨r,hr,ir⟩ := fn.2.1 i hi
-  obtain ⟨q,hq,iq⟩ := fn'.2.1 i hi
+  obtain_dep ⟨r,hr,ir⟩ := fn.2.1 i hi
+  obtain_dep ⟨q,hq,iq⟩ := fn'.2.1 i hi
   have rq := rc_value_unique_l K co_ad_step_s _ single (read i hi r hr ir) (read' i hi q hq iq)
   exact ⟨r,ir,rq.symm ▸ iq⟩
 
@@ -73,7 +73,7 @@ theorem co_ad_norm_agree_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : L.Mod
     (ord : L.IsOrdinal κ) (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ)
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d v η b y J) : e G = f J := by
   let kp := ZF.modelsKP Z
-  obtain ⟨ew,ek,ea,ex⟩ := same
+  obtain_dep ⟨ew,ek,ea,ex⟩ := same
   have h := co_ad_norm_image_l l kp f fi ff j
   rw [←ew,←ek,←ea,←ex] at h
   have up {p q : L.Domain} (s : L.MemberSubset p q) : M.MemberSubset (e p) (e q) := by

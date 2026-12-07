@@ -23,7 +23,7 @@ open StructuredCertificateCondition
 set_option autoImplicit false
 
 /-- checked 序列在量词内部使用的规范逐行公式体。 -/
-def row_body
+noncomputable def row_body
     (verifier : CheckedVerifier)
     {free : SetContext}
     (sequence certificates : SetOpenTerm free) :
@@ -39,7 +39,7 @@ def row_body
       sequenceOne certificatesOne indexVariable
 
 /-- 一个具体外部下标处的公式良构与 checked 行条件。 -/
-def row_instance
+noncomputable def row_instance
     (verifier : CheckedVerifier)
     {free : SetContext}
     (sequence certificates : SetOpenTerm free)

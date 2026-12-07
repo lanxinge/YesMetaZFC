@@ -13,13 +13,13 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 
-def hsub_body_m : Formula 1 4 := hsub_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest
+noncomputable def hsub_body_m : Formula 1 4 := hsub_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest
 @[simp] theorem hsub_body_closed_l : hsub_body_m.FreeClosed := hsub_m_freeClosed _ _ _ _ rfl rfl rfl rfl
 
-def hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain) : Env M 4 :=
+noncomputable def hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain) : Env M 4 :=
   (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push v).push ν).push μ
 
-def hsub_force_m {n} (B R q w v ν μ : Term n) : Formula 1 n :=
+noncomputable def hsub_force_m {n} (B R q w v ν μ : Term n) : Formula 1 n :=
   force_at_m hsub_body_m (Fin.cases μ (Fin.cases ν (Fin.cases v (fun _ => w)))) B R B q
 
 @[simp] theorem hsub_force_closed_l {n} (B R q w v ν μ : Term n)

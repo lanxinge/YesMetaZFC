@@ -51,7 +51,7 @@ theorem applyTemplate_satisfies {M : Structure.{0, 0, 0, x} τ}
   rwa [pullback_arguments] at h
 
 /-- 在旧环境前加入一个异质 bound 值块。 -/
-def pushBlock {M : Structure.{0, 0, 0, x} τ} {bound free sorts : SortContext τ}
+noncomputable def pushBlock {M : Structure.{0, 0, 0, x} τ} {bound free sorts : SortContext τ}
     (env : Env M bound free) (values : Values M.Carrier sorts) : Env M (sorts ++ bound) free :=
   match values with
   | .nil => env
@@ -120,7 +120,7 @@ theorem existsBlock_satisfies {M : Structure.{0, 0, 0, x} τ}
       | cons head tail => exact ⟨tail, head, h⟩
 
 /-- 参数列的递归只依赖排序映射，不携带函数图、关系图或所选扩张。 -/
-def mapSortValues (sortMap : σ.SortSymbol → τ.SortSymbol) {M : Structure.{0, 0, 0, x} τ}
+noncomputable def mapSortValues (sortMap : σ.SortSymbol → τ.SortSymbol) {M : Structure.{0, 0, 0, x} τ}
     {sorts : SortContext σ} (values : Values (fun sort => M.Carrier (sortMap sort)) sorts) :
     Values M.Carrier (sorts.map sortMap) :=
   match values with
@@ -128,7 +128,7 @@ def mapSortValues (sortMap : σ.SortSymbol → τ.SortSymbol) {M : Structure.{0,
   | .cons head tail => .cons head (mapSortValues sortMap tail)
 
 /-- 沿源到目标的排序映射转换语义参数列。 -/
-def mapValues (I : Interpretation σ τ) {M : Structure.{0, 0, 0, x} τ} {sorts : SortContext σ}
+noncomputable def mapValues (I : Interpretation σ τ) {M : Structure.{0, 0, 0, x} τ} {sorts : SortContext σ}
     (values : Values (fun sort => M.Carrier (I.sort sort)) sorts) : Values M.Carrier (sorts.map I.sort) :=
   mapSortValues I.sort values
 

@@ -10,12 +10,12 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- 定义域属于模型 `ω` 的序列。 -/
-def IsFiniteSequenceOfLength
+noncomputable def IsFiniteSequenceOfLength
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω sequence length : ℳ.Domain) : Prop :=
   ℳ.mem length ω ∧ ℳ.IsSequenceOfLength 𝕀 sequence length
 /-- 存在某个模型内部有限长度的序列。 -/
-def IsFiniteSequence
+noncomputable def IsFiniteSequence
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω sequence : ℳ.Domain) : Prop :=
   ∃ length, ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length

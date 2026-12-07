@@ -10,13 +10,13 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence` 是定义域为空序数的超限序列。 -/
-def IsZeroLengthSequence {ℳ : Structure.{u}}
+noncomputable def IsZeroLengthSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence : ℳ.Domain) : Prop :=
   ∃ zero,
     ℳ.IsSequenceOfLength 𝕀 sequence zero ∧
       ∀ value, ¬ ℳ.mem value zero
 /-- `sequence` 的定义域是后继序数，且 `last` 是最后一个值。 -/
-def IsSuccessorLengthSequenceWithLast {ℳ : Structure.{u}}
+noncomputable def IsSuccessorLengthSequenceWithLast {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence last : ℳ.Domain) : Prop :=
   ∃ predecessor,
     ℳ.IsOrdinal predecessor ∧
@@ -25,7 +25,7 @@ def IsSuccessorLengthSequenceWithLast {ℳ : Structure.{u}}
           ℳ.IsSequenceOfLength 𝕀 sequence length ∧
             ℳ.PairMember 𝕀 predecessor last sequence
 /-- `sequence` 的定义域是极限序数，且 `limit` 是其值域的并。 -/
-def IsLimitLengthSequenceWithUnion {ℳ : Structure.{u}}
+noncomputable def IsLimitLengthSequenceWithUnion {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence limit : ℳ.Domain) : Prop :=
   ∃ length,
     ℳ.IsLimitOrdinal length ∧
@@ -34,25 +34,25 @@ def IsLimitLengthSequenceWithUnion {ℳ : Structure.{u}}
           ℳ.IsRangeOf 𝕀 range sequence ∧
             ℳ.IsUnionOf limit range
 /-- `one` 是某个空集的后继。 -/
-def IsOrdinalOne (ℳ : Structure.{u}) (one : ℳ.Domain) : Prop :=
+noncomputable def IsOrdinalOne (ℳ : Structure.{u}) (one : ℳ.Domain) : Prop :=
   ∃ zero, (∀ value, ¬ ℳ.mem value zero) ∧
       ℳ.SuccessorOf one zero
 /-- 固定左参数的序数加法递归阶段。 -/
-def IsOrdinalAdditionStep {ℳ : Structure.{u}}
+noncomputable def IsOrdinalAdditionStep {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left sequence output : ℳ.Domain) : Prop :=
   (ℳ.IsZeroLengthSequence 𝕀 sequence ∧ output = left) ∨ (∃ last,
       ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence last ∧
         ℳ.SuccessorOf output last) ∨
     ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence output
 /-- `sum` 是 `left + right` 的超限递归值。 -/
-def IsOrdinalAddition {ℳ : Structure.{u}}
+noncomputable def IsOrdinalAddition {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sum left right : ℳ.Domain) : Prop :=
   ℳ.IsRecursionValue 𝕀 (ℳ.IsOrdinalAdditionStep 𝕀 left) right sum
 /--
 固定左参数的序数乘法递归阶段。
 序数左参数使用文献递归；非序数左参数的空集分支只用于满足递归内核的全定义合同。
 -/
-def IsOrdinalMultiplicationStep {ℳ : Structure.{u}}
+noncomputable def IsOrdinalMultiplicationStep {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left sequence output : ℳ.Domain) : Prop := (¬ ℳ.IsOrdinal left ∧
       ∀ value, ¬ ℳ.mem value output) ∨ (ℳ.IsOrdinal left ∧ ((ℳ.IsZeroLengthSequence 𝕀 sequence ∧
           ∀ value, ¬ ℳ.mem value output) ∨ (∃ last,
@@ -62,11 +62,11 @@ def IsOrdinalMultiplicationStep {ℳ : Structure.{u}}
         ℳ.IsLimitLengthSequenceWithUnion 𝕀
           sequence output))
 /-- `product` 是 `left * right` 的超限递归值。 -/
-def IsOrdinalMultiplication {ℳ : Structure.{u}}
+noncomputable def IsOrdinalMultiplication {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (product left right : ℳ.Domain) : Prop :=
   ℳ.IsRecursionValue 𝕀 (ℳ.IsOrdinalMultiplicationStep 𝕀 left) right product
 /-- 固定底数的序数幂递归阶段。 -/
-def IsOrdinalExponentiationStep {ℳ : Structure.{u}}
+noncomputable def IsOrdinalExponentiationStep {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (base sequence output : ℳ.Domain) : Prop :=
   (ℳ.IsZeroLengthSequence 𝕀 sequence ∧
       ℳ.IsOrdinalOne output) ∨ (∃ last,
@@ -74,11 +74,11 @@ def IsOrdinalExponentiationStep {ℳ : Structure.{u}}
         ℳ.IsOrdinalMultiplication 𝕀 output last base) ∨
     ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence output
 /-- `power` 是 `base ^ exponent` 的超限递归值。 -/
-def IsOrdinalExponentiation {ℳ : Structure.{u}}
+noncomputable def IsOrdinalExponentiation {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (power base exponent : ℳ.Domain) : Prop :=
   ℳ.IsRecursionValue 𝕀 (ℳ.IsOrdinalExponentiationStep 𝕀 base) exponent power
 /-- `dividend` 关于 `divisor` 的序数商余分解。 -/
-def IsOrdinalDivision {ℳ : Structure.{u}}
+noncomputable def IsOrdinalDivision {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (dividend divisor quotient remainder : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal quotient ∧ ℳ.mem remainder divisor ∧
     ∃ product,
@@ -87,7 +87,7 @@ def IsOrdinalDivision {ℳ : Structure.{u}}
         ℳ.IsOrdinalAddition 𝕀
           dividend product remainder
 /-- `relation` 是 `carrier` 上的集合编码严格线序。 -/
-def IsSetCodedLinearOrder {ℳ : Structure.{u}}
+noncomputable def IsSetCodedLinearOrder {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier : ℳ.Domain) : Prop :=
   ℳ.IsSetRelation 𝕀 relation ∧ ((∀ value, ℳ.mem value carrier →
         ¬ ℳ.PairMember 𝕀 value value relation) ∧ (∀ left, ℳ.mem left carrier →
@@ -102,7 +102,7 @@ def IsSetCodedLinearOrder {ℳ : Structure.{u}}
             ℳ.PairMember 𝕀 left right relation ∨
             ℳ.PairMember 𝕀 right left relation
 /-- `sumRelation` 精确实现不相交线性序的序和关系。 -/
-def IsLinearOrderSumRelation {ℳ : Structure.{u}}
+noncomputable def IsLinearOrderSumRelation {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sumRelation leftCarrier leftRelation rightCarrier rightRelation :
       ℳ.Domain) : Prop :=
   ∀ left right,
@@ -110,7 +110,7 @@ def IsLinearOrderSumRelation {ℳ : Structure.{u}}
         ℳ.PairMember 𝕀 left right leftRelation) ∨ (ℳ.mem left rightCarrier ∧ ℳ.mem right rightCarrier ∧
         ℳ.PairMember 𝕀 left right rightRelation) ∨ (ℳ.mem left leftCarrier ∧ ℳ.mem right rightCarrier)
 /-- `sumCarrier, sumRelation` 是两个不相交线性序的序和。 -/
-def IsLinearOrderSum {ℳ : Structure.{u}}
+noncomputable def IsLinearOrderSum {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sumCarrier sumRelation leftCarrier leftRelation
       rightCarrier rightRelation : ℳ.Domain) : Prop :=
   ℳ.IsSetCodedLinearOrder 𝕀 leftRelation leftCarrier ∧
@@ -121,7 +121,7 @@ def IsLinearOrderSum {ℳ : Structure.{u}}
     ℳ.IsLinearOrderSumRelation 𝕀 sumRelation
       leftCarrier leftRelation rightCarrier rightRelation
 /-- `productRelation` 精确实现第二坐标优先的右字典序。 -/
-def IsRightLexicographicProductRelation {ℳ : Structure.{u}}
+noncomputable def IsRightLexicographicProductRelation {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (productRelation leftCarrier leftRelation
       rightCarrier rightRelation : ℳ.Domain) : Prop :=
   ∀ firstPair secondPair,
@@ -136,7 +136,7 @@ def IsRightLexicographicProductRelation {ℳ : Structure.{u}}
                   ℳ.PairMember 𝕀 firstLeft secondLeft
                     leftRelation))
 /-- `productCarrier, productRelation` 是两个线性序的右字典序积。 -/
-def IsLinearOrderProduct {ℳ : Structure.{u}}
+noncomputable def IsLinearOrderProduct {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (productCarrier productRelation leftCarrier leftRelation
       rightCarrier rightRelation : ℳ.Domain) : Prop :=
   ℳ.IsSetCodedLinearOrder 𝕀 leftRelation leftCarrier ∧

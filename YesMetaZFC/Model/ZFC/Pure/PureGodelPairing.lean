@@ -13,8 +13,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable abbrev two (hℳ : Theory.Models ℳ theory) : Carrier ℳ := succ hℳ (succ hℳ (zero hℳ))
@@ -23,7 +23,7 @@ noncomputable def firstBranch (hℳ : Theory.Models ℳ theory) (left right : Ca
 noncomputable def secondBranch (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) : Carrier ℳ :=
   arithmetic hℳ .addition (arithmetic hℳ .addition (arithmetic hℳ .exponentiation left (two hℳ)) left) right
 
-def specification : Formula S [] [s,s,s] :=
+noncomputable def specification : Formula S [] [s,s,s] :=
   Nonlogical.BasicSetTheory.godel_pairing_condition (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
 
 theorem specification_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
@@ -39,9 +39,9 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) (left right outp
     Term.eval,Arguments.eval,Expansion.model,omega_eq hℳ,zero_eq hℳ,succ_eq hℳ,membership_correct hℳ]
   rfl
 
-def body : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] :=
   .conj PureOrdinalArithmetic.naturalGuard (openFormula PureArithmeticStage.interpretation specification)
-def graph : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :

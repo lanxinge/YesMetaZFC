@@ -11,7 +11,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 set_predicate Rpr_d / rpr_m (B R z p A) in M using hZF :=
   ⟪ropen_sat_l(B, R, z, A) ∧ p ∈ A ∧ (∀ U, ropen_sat_l(B, R, z, U) → p ∈ U → A ⊆ U)⟫
@@ -26,10 +26,10 @@ theorem Rpr_d.dense_l {B R z p A q : M.Domain} (O : Cond_order_d M B R z)
     (h : Rpr_d B R z p A) (hq : M.mem q A) : Dense_d M B R z (fun r => Entry_d M r p R) q := by
   let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
   let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
   have read r : M.mem r D ↔ Below_d M B R z r p :=
     ((members r).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun hr => ⟨hr.1,hr⟩⟩
-  obtain ⟨U,regular,values⟩ := ropen_closure_l hZF O D
+  obtain_dep ⟨U,regular,values⟩ := ropen_closure_l hZF O D
   have hp := h.1.1 p h.2.1
   have pu := (values p).mpr ⟨hp.1,hp.2,fun r hr => ⟨r,below_refl_l O hr.1 hr.2.1,(read r).mpr hr⟩⟩
   exact fun r hr => (((values q).mp (h.2.2 U regular pu q hq)).2.2 r hr).imp fun s hs =>
@@ -46,7 +46,7 @@ theorem rpr_graph_l {B R z C K : M.Domain} (O : Cond_order_d M B R z) (cone : Ro
   let ρ : Env M 3 := ⟨fun i => [B,R,z].get i,fun _ => B⟩
   let φ : BinarySchema 3 := { code := closedₛ rpr_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
   have sat p A : φ.denote ρ p A ↔ Rpr_d B R z p A := readₛ rpr_sat_l hZF ..
-  obtain ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := K)
+  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := K)
     (fun p hp => (ropen_condition_l hZF O (cone.1 p hp).1 (cone.1 p hp).2).imp fun A hA => (sat p A).mpr hA)
     (fun _ _ _ _ ha hb => ((sat _ _).mp ha).unique_l hZF ((sat _ _).mp hb))
     (fun p A hp hA => (family A).mpr ⟨((sat p A).mp hA).1,((sat p A).mp hA).2.2 C cone hp⟩)

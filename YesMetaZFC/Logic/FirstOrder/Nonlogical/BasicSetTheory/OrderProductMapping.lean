@@ -15,7 +15,7 @@ namespace BasicSetTheory
 
 open scoped Symbols
 
-def mapping_product_member_condition {bound free : SetContext}
+noncomputable def mapping_product_member_condition {bound free : SetContext}
     (firstFunction firstSource secondFunction secondSource element :
       SetTerm bound free) : SetFormula bound free :=
   let first : SetTerm bound (SetSort.set :: SetSort.set :: free) :=
@@ -37,7 +37,7 @@ def mapping_product_member_condition {bound free : SetContext}
       |>.existsFreeTop SetSort.set)
     |>.existsFreeTop SetSort.set
 
-def mapping_product_spec {bound free : SetContext}
+noncomputable def mapping_product_spec {bound free : SetContext}
     (firstFunction firstSource secondFunction secondSource candidate :
       SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -49,7 +49,7 @@ def mapping_product_spec {bound free : SetContext}
       (secondSource.weakenFree SetSort.set)
       element)
 
-def mapping_product_separation_spec {bound free : SetContext}
+noncomputable def mapping_product_separation_spec {bound free : SetContext}
     (firstFunction firstSource firstTarget secondFunction secondSource secondTarget
       candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -66,7 +66,7 @@ def mapping_product_separation_spec {bound free : SetContext}
         (secondSource.weakenFree SetSort.set)
         element)
 
-def mapping_product_separation_exists {bound free : SetContext}
+noncomputable def mapping_product_separation_exists {bound free : SetContext}
     (firstFunction firstSource firstTarget secondFunction secondSource secondTarget :
       SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -79,7 +79,7 @@ def mapping_product_separation_exists {bound free : SetContext}
     (secondTarget.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-def mapping_product_predicate {free : SetContext}
+noncomputable def mapping_product_predicate {free : SetContext}
     (firstFunction firstSource firstTarget secondFunction secondSource secondTarget :
       SetOpenTerm free) : SetPredicate free where
   body :=
@@ -96,7 +96,7 @@ def mapping_product_predicate {free : SetContext}
         (secondSource.weakenFree SetSort.set)
         element).abstractFreeTop
 
-def mapping_product_definition_instance {bound free : SetContext}
+noncomputable def mapping_product_definition_instance {bound free : SetContext}
     (firstFunction firstSource firstTarget secondFunction secondSource secondTarget candidate :
       SetTerm bound free) : SetFormula bound free :=
   (is_mapping_formula firstFunction firstSource firstTarget ∧ₘ
@@ -105,7 +105,7 @@ def mapping_product_definition_instance {bound free : SetContext}
       mapping_product_spec firstFunction firstSource
         secondFunction secondSource candidate)
 
-def mapping_product_definition_axiom : SetSentence :=
+noncomputable def mapping_product_definition_axiom : SetSentence :=
   let free :=
     [SetSort.set, SetSort.set, SetSort.set, SetSort.set,
       SetSort.set, SetSort.set, SetSort.set]
@@ -127,7 +127,7 @@ def mapping_product_definition_axiom : SetSentence :=
       firstFunction firstSource firstTarget
       secondFunction secondSource secondTarget candidate)
 
-def mapping_product_separation_theory : SetTheory :=
+noncomputable def mapping_product_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext)
       (firstFunction firstSource firstTarget secondFunction secondSource secondTarget :
@@ -137,7 +137,7 @@ def mapping_product_separation_theory : SetTheory :=
           secondFunction secondSource secondTarget).separation_axiom) ∨
     order_product_theory sentence
 
-def mapping_product_theory : SetTheory :=
+noncomputable def mapping_product_theory : SetTheory :=
   Theory.insert mapping_product_definition_axiom
     mapping_product_separation_theory
 

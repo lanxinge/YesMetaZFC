@@ -21,8 +21,8 @@ theorem mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
       Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω d c B X j := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨x, hx⟩ := hm.1.2.1
-  obtain ⟨b, hb, _⟩ := hf.function.2.1 x hx
-  obtain ⟨d, S, hd, hs⟩ := smdl_membership_l I hZF ⟨b, hb⟩
+  obtain_dep ⟨b, hb, _⟩ := hf.function.2.1 x hx
+  obtain_dep ⟨d, S, hd, hs⟩ := smdl_membership_l I hZF ⟨b, hb⟩
   have rel a b x y (ha : M.PairMember I a x F) (hb : M.PairMember I b y F) :
       M.PairMember I a b R ↔ M.PairMember I x y S := by
     have ha' := hf.function.bound_l ha
@@ -31,8 +31,8 @@ theorem mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
       ⟨fun h => ⟨ha'.2, hb'.2, (hf.member a b x y ha hb).mp h.2.2⟩,
         fun h => ⟨ha'.1, hb'.1, (hf.member a b x y ha hb).mpr h.2.2⟩⟩ (hs x y).symm)
   have bij := hf.bijection_l (ZF.modelsKP hZF)
-  obtain ⟨j, hj, he⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  exact ⟨d, S, j, ⟨hd, hs⟩, smap_of_iso_l I hZF hω hm.1 hd bij rel, hj, fun x y => he y x,
+  obtain_dep ⟨j, hj, he⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  exact_pack ⟨d, S, j, ⟨hd, hs⟩, smap_of_iso_l I hZF hω hm.1 hd bij rel, hj, fun x y => he y x,
     smap_of_iso_l I hZF hω hd hm.1 hj (fun x y a b ha hb =>
       (rel a b x y ((he x a).mp ha) ((he y b).mp hb)).symm)⟩
 
@@ -46,9 +46,9 @@ theorem selem_collapse_l (hZF : M.Models ZF) {ω c d U R X S} (hω : M.IsOmega �
       (∀ x y, M.PairMember I y x j ↔ Rd_entry_d x y F) ∧
       Smem_d I e B T ∧ Smap_d I ω e c B U j := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨B, F, hB, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l hZF)
+  obtain_dep ⟨B, F, hB, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l hZF)
     ((selem_sigma1_sub_l I hZF hω hm hs he).extensional_l hZF.1 hU)
-  obtain ⟨e, T, j, ht, _, hj, hp, hk⟩ := mc_smaps_l hZF hω hf (smem_sub_l I hm hs)
-  exact ⟨B, F, j, e, T, hB, hf, hj, hp, ht, hk.target_sub_l I hZF.1 hs he⟩
+  obtain_dep ⟨e, T, j, ht, _, hj, hp, hk⟩ := mc_smaps_l hZF hω hf (smem_sub_l I hm hs)
+  exact_pack ⟨B, F, j, e, T, hB, hf, hj, hp, ht, hk.target_sub_l I hZF.1 hs he⟩
 
 end YesMetaZFC.SetTheory.Internal

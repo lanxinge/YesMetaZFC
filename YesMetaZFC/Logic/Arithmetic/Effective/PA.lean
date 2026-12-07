@@ -5,19 +5,19 @@ namespace YesMetaZFC.Logic.Arithmetic.Effective
 open FirstOrder NatPairing Recursive
 open PrimitiveRecursive (fst_l snd_l fst_pair_l snd_pair_l run_l primitive_l)
 set_option autoImplicit false
-local notation "s" => sort_m.num
+local_alias "s" => sort_m.num
 
-private def q_no : Robinson.base_m → Nat
+private noncomputable def q_no : Robinson.base_m → Nat
   | .nonzero => 0 | .injective => 1 | .predecessor => 2 | .add_zero => 3
   | .add_succ => 4 | .mul_zero => 5 | .mul_succ => 6
 
-private def q_at : Nat → Option Robinson.base_m
+private noncomputable def q_at : Nat → Option Robinson.base_m
   | 0 => some .nonzero | 1 => some .injective | 2 => some .predecessor | 3 => some .add_zero
   | 4 => some .add_succ | 5 => some .mul_zero | 6 => some .mul_succ | _+7 => none
 
 @[simp] private theorem q_at_no (k : Robinson.base_m) : q_at (q_no k) = some k := by cases k <;> rfl
 
-def pa_ax_m : Axioms (d := signature_m.funcDomain) PA.theory_m := fun n =>
+noncomputable def pa_ax_m : Axioms (d := signature_m.funcDomain) PA.theory_m := fun n =>
   let p := data_l n
   if n = 0 then none else
   match tag_l n with
@@ -46,8 +46,8 @@ theorem pa_covers_m : pa_ax_m.Covers := by
 theorem Rec_d_node_m {f g : Nat → Nat} (hf : Rec_d f) (hg : Rec_d g) :
     Rec_d (fun z => node_l (f z) (g z)) := (hf.pair_m hg).add_m (.const_m 1)
 
-def zero_code_l : Nat := node_l 2 (pair_l 0 0)
-def succ_code_l (x : Nat) : Nat := node_l 2 (pair_l 1 (node_l x 0))
+noncomputable def zero_code_l : Nat := node_l 2 (pair_l 0 0)
+noncomputable def succ_code_l (x : Nat) : Nat := node_l 2 (pair_l 1 (node_l x 0))
 
 theorem succ_code_rec {f : Nat → Nat} (h : Rec_d f) : Rec_d (fun i => succ_code_l (f i)) :=
   Rec_d_node_m (.const_m 2) ((Rec_d.const_m 1).pair_m (Rec_d_node_m h (.const_m 0)))
@@ -61,14 +61,14 @@ theorem numeral_code_rec : Rec_d (fun n => tm_code arith_m (numeral_m (Γ := [])
     | succ n ih => rw [run_l,snd_pair_l,snd_pair_l,ih]; rfl
   simpa only [e,id] using Rec_d.run_m (.const_m zero_code_l) h (.const_m 0) .id_m
 
-private def vargs_p : Prog :=
+private noncomputable def vargs_p : Prog :=
   let x := Prog.var 0
   let n := x.left
   let j := x.right
   .branch n (Prog.node (Prog.node (Prog.lit 1) j)
     (.call ((n.sub (Prog.lit 1)).pair (j.add (Prog.lit 1))))) (Prog.lit 0)
 
-private def vargs_l (n j : Nat) := vargs_p.compute n (pair_l n j)
+private noncomputable def vargs_l (n j : Nat) := vargs_p.compute n (pair_l n j)
 
 private theorem vargs_rec {n j : Nat → Nat} (hn : Rec_d n) (hj : Rec_d j) :
     Rec_d (fun x => vargs_l (n x) (j x)) := vargs_p.compute_rec hn (hn.pair_m hj)
@@ -90,8 +90,8 @@ private theorem var_lt {Δ : List sort_m} {u : sort_m} (v : Variable Δ u) : v.i
   | here => simp [Variable.index]
   | there _ ih => exact Nat.succ_lt_succ ih
 
-private def forall_code_l (p : Nat) := node_l 8 (trans_at 2 0 p)
-private def close_l (p n : Nat) := run_l id (fun z => forall_code_l (snd_l (snd_l z))) p n
+private noncomputable def forall_code_l (p : Nat) := node_l 8 (trans_at 2 0 p)
+private noncomputable def close_l (p n : Nat) := run_l id (fun z => forall_code_l (snd_l (snd_l z))) p n
 
 private theorem close_rec {p n : Nat → Nat} (hp : Rec_d p) (hn : Rec_d n) : Rec_d (fun z => close_l (p z) (n z)) :=
   Rec_d.run_m .id_m (Rec_d_node_m (.const_m 8)
@@ -114,7 +114,7 @@ private theorem close_eq {Δ : List sort_m} (φ : OpenFormula signature_m Δ) :
     rw [List.length_cons,step,e,Metatheory.Formula.forall_close_cons]
     exact ih _
 
-private def ind_p : Prog := open Prog in
+private noncomputable def ind_p : Prog := open Prog in
   let x := var 0
   let n := x.left
   let p := x.right

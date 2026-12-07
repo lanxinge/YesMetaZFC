@@ -32,7 +32,7 @@ theorem sfm_template_l (hZF : M.Models ZF) {ω n F σ} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) {d} (φ : Formula 1 d) (hφ : φ.FreeClosed)
     (v : Fin d → M.Domain) (hσ : M.mem σ ω) (hv : ∀ i, M.mem (v i) σ) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ Scompile_d I ω m G k v φ := by
-  obtain ⟨m, G, k, hg, hc⟩ := source_compile_core_l I hZF hω (source_core_l φ) (source_core_closed_l φ hφ) v hσ hv hF
+  obtain_dep ⟨m, G, k, hg, hc⟩ := source_compile_core_l I hZF hω (source_core_l φ) (source_core_closed_l φ hφ) v hσ hv hF
   have sem : Scompile_d I ω m G k v φ := fun X R hX E hE f hf ρ hp =>
     (hc X R hX E hE f hf ρ hp).trans (source_core_sat_l φ ρ)
   exact ⟨m, G, k, hg, sem⟩
@@ -43,7 +43,7 @@ theorem sfm_delta_l (hZF : M.Models ZF) {ω n F σ} (hω : M.IsOmega ω)
     Sbuild_d I ω n F m G k ∧ ∀ X R E c f (ρ : Env M d), M.TransitiveSet X → Smem_d I c X R →
       M.IsFunctionSpace I E ω X → M.mem f E → (∀ i, M.PairMember I (v i) (ρ.bound i) f) →
       (Ssat_d I X R E G m k f ↔ Formula.satisfies ρ φ) := by
-  obtain ⟨m, G, k, hg, h⟩ := sfm_template_l I hZF hω hF φ hφ v hσ hv
+  obtain_dep ⟨m, G, k, hg, h⟩ := sfm_template_l I hZF hω hF φ hφ v hσ hv
   exact ⟨m, G, k, hg, fun _ _ _ _ _ ρ hX hm hE hf hp => h.delta_l I hφ hd ρ hX hm hE hf hp⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -72,10 +72,10 @@ theorem sfm_function_l (hZF : M.Models ZF) {ω n F i s u σ} (hω : M.IsOmega ω
       M.PairMember I i B f → M.PairMember I s D f → (Ssat_d I X R E G m k f ↔ Sfun_d X D B) := by
   let q : Fin 3 → M.Domain := Fin.cases s (Fin.cases u (fun _ => i))
   let φ : Formula 1 3 := fn0_m (.bound 0) (.bound 1) (.bound 2)
-  obtain ⟨v, J, r, h, hh⟩ := sfm_delta_l I hZF hω hF φ (by simp -implicitDefEqProofs [φ]) (fn0_delta_l ..)
+  obtain_dep ⟨v, J, r, h, hh⟩ := sfm_delta_l I hZF hω hF φ (by simp -implicitDefEqProofs [φ]) (fn0_delta_l ..)
     q hσ (Fin.cases hs (Fin.cases hu (fun _ => hi)))
   have huω := hω.transitive (ZF.modelsKP hZF) σ hσ u hu
-  obtain ⟨m, G, k, g, hg⟩ := sfm_ex_l I hZF hω h.program huω h.root
+  obtain_dep ⟨m, G, k, g, hg⟩ := sfm_ex_l I hZF hω h.program huω h.root
   refine ⟨m, G, k, h.comp I g, fun X R E c f B D hX hm hE hf hiB hsD => ?_⟩
   have read C a (hC : M.mem C X) (ha : Senv_update_d I f u C a) :
       Ssat_d I X R E J v r a ↔ Fn0_d D C B := by
@@ -90,7 +90,7 @@ theorem sfm_function_l (hZF : M.Models ZF) {ω n F i s u σ} (hω : M.IsOmega ω
   · rintro ⟨C, a, hC, ha, ht⟩
     exact ⟨((hE f).mp hf).output_mem_of_pairMember hiB, C, hC, (read C a hC ha).mp ht⟩
   · rintro ⟨_, C, hC, ht⟩
-    obtain ⟨a, ha, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) huω hC
+    obtain_dep ⟨a, ha, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) huω hC
     exact ⟨C, a, hC, ha, (read C a hC ha).mpr ht⟩
 
 end YesMetaZFC.SetTheory.Internal

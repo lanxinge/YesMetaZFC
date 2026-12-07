@@ -23,8 +23,8 @@ theorem ng_index_unique_l (hE : Extensional M) {ω δ F G X k i B R μ a j C S �
     (hG : ∀ i R S, Entry_d M i R G → Entry_d M i S G → R = S)
     (h : Ng_index_d I ω δ F G X k i B R μ a) (h' : Ng_index_d I ω δ F G X k j C S ν d) :
     i = j ∧ B = C ∧ R = S ∧ μ = ν ∧ a = d := by
-  obtain ⟨hi, hiB, hiR, hμ, l, f, s, hk, hs, ha⟩ := h
-  obtain ⟨hj, hjC, hjS, hν, l', f', s', hk', hs', hd⟩ := h'
+  obtain_dep ⟨hi, hiB, hiR, hμ, l, f, s, hk, hs, ha⟩ := h
+  obtain_dep ⟨hj, hjC, hjS, hν, l', f', s', hk', hs', hd⟩ := h'
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hk hk'
   obtain ⟨rfl, rfl⟩ := fseq_end_unique_l I hE hs hs'
   have hBC := hF i B C hiB hjC
@@ -32,7 +32,7 @@ theorem ng_index_unique_l (hE : Extensional M) {ω δ F G X k i B R μ a j C S �
   subst C S
   exact ⟨rfl, rfl, rfl, ng_name_unique_l M hE hμ hν, kpair_unique_l M hE ha hd⟩
 
-def Ng_index_op_d (k : Bool) (B R b ω X w μ u a t : M.Domain) : Prop :=
+noncomputable def Ng_index_op_d (k : Bool) (B R b ω X w μ u a t : M.Domain) : Prop :=
   if k then Ng_select_op_d I (ssk_mem_s kpair_convention_l) (ng_elementary_env_l w μ u) B R B b ω X u a t
   else Ng_dense_op_d (ssk_mem_s kpair_convention_l) (ng_elementary_env_l w μ u) B R B b X a t
 

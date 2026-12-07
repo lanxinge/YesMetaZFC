@@ -16,7 +16,7 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def condition : FormulaTemplate.Binary := ObjectPacket.template
+noncomputable def condition : FormulaTemplate.Binary := ObjectPacket.template
 
 theorem condition_delta0 {bound free : SetContext} (packet treeCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition packet treeCode) := by
@@ -56,7 +56,7 @@ theorem negative_at_tree (packet : Nat) (input : Tree) (h : NatPacket.decode pac
     intrinsic_zfc_arithmetic_support.toArithmeticSupport packet input h
 
 /-- 正文包依次经过原始解析、六处重命名、核心模板和参数全称闭合。 -/
-def schemaRun (kind : SchemaTemplate.Kind) (n packet : Nat) : Option Tree :=
+noncomputable def schemaRun (kind : SchemaTemplate.Kind) (n packet : Nat) : Option Tree :=
   (NatPacket.decode packet).bind (SchemaClosure.run kind n)
 
 theorem schemaRun_encode (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
@@ -83,7 +83,7 @@ theorem proof_packet {packet : Nat} {certificate : IntrinsicClosedProofCertifica
     (h : intrinsic_zfc_nat_decode packet = some certificate) :
     ∃ input, NatPacket.decode packet = some input ∧
       Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (tree input)) := by
-  obtain ⟨input, hPacket, _⟩ := Option.bind_eq_some_iff.mp h
+  obtain_dep ⟨input, hPacket, _⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨input, hPacket, positive_at_tree packet input hPacket⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.NatPacketLink

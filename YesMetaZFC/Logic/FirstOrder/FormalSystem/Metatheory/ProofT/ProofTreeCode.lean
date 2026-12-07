@@ -14,7 +14,7 @@ open _root_.YesMetaZFC.Automation.ObjectHorn
 open _root_.YesMetaZFC.Automation.ObjectCodeProjection
 set_option autoImplicit false
 
-def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
     (proof : ProofCertificate axioms free formula) : Nat :=
   let result : Nat × List Nat := match proof with
@@ -52,7 +52,7 @@ theorem encode_substitution_source {T : SetTheory} {axioms : AxiomPresentation T
     field (encode codec (.free_substitution subst proof)) 2 = source.length := by
   simp [encode]
 
-def readHeader (free : SetContext) (code : Nat) : Option (SetOpenFormula free) := do
+noncomputable def readHeader (free : SetContext) (code : Nat) : Option (SetOpenFormula free) := do
   if field code 0 = free.length then
     SyntaxDecode.formula [] free (← decodeTree (field code 1))
   else none
@@ -62,7 +62,7 @@ def readHeader (free : SetContext) (code : Nat) : Option (SetOpenFormula free) :
     (proof : ProofCertificate axioms free formula) : readHeader free (encode codec proof) = some formula := by
   simp [readHeader]
 
-def formulaEqual {free : SetContext} (left right : SetOpenFormula free) : Bool :=
+noncomputable def formulaEqual {free : SetContext} (left right : SetOpenFormula free) : Bool :=
   match SyntaxDecode.formulaEq left right with
   | isTrue _ => true
   | isFalse _ => false
@@ -73,7 +73,7 @@ def formulaEqual {free : SetContext} (left right : SetOpenFormula free) : Bool :
   cases SyntaxDecode.formulaEq left right <;> simp_all
 
 /-- 所有六种核规则的非递归局部检查；子证明只读头部。 -/
-def localRun {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
+noncomputable def localRun {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     (code : Nat) : Option Bool := do
   let free := List.replicate (field code 0) SetSort.set
   let conclusion ← readHeader free code
@@ -104,7 +104,7 @@ def localRun {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDeco
     return formulaEqual (premise.substituteFree (SyntaxDecode.substitution args)) conclusion
   | _ => none
 
-def localCheck {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
+noncomputable def localCheck {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     (code : Nat) : Bool := (localRun decoder code).getD false
 
 /-- 编码始终保留原推导的完整局部连接。 -/

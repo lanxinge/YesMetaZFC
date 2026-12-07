@@ -10,8 +10,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_query_catalog_d.reply_l
     {ω e δ X Γ S ν A k d q n m η Y c R r τ C V D w a b pending z U₁ U₂ : M.Domain}
@@ -39,12 +39,12 @@ theorem Td_query_catalog_d.reply_l
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have request : Tg_query_request_d hZF ω τ k e A :=
     ⟨limit,hk,C,V,base,constants,(tt_constants_finite_l hZF hw he limit base constants).2,hAV⟩
-  obtain ⟨key,row,keyCode,entry,packet⟩ := table.get_l hZFC hδ hwδ hX hτδ request
-  obtain ⟨d',q',n',m',C',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,rowCode,codes,tail,
+  obtain_dep ⟨key,row,keyCode,entry,packet⟩ := table.get_l hZFC hδ hwδ hX hτδ request
+  obtain_dep ⟨d',q',n',m',C',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,rowCode,codes,tail,
     base',constants',_,pool,_,_,pq,bq,hq',_⟩ := packet
   have actual : Td_arity_d I k d q n m :=
     ⟨record.twice,record.labels_end,record.pending_end,record.height_end⟩
-  obtain ⟨ed,eq,en,em⟩ := actual.unique_l hZF arity
+  obtain_dep ⟨ed,eq,en,em⟩ := actual.unique_l hZF arity
   subst d' q' n' m'
   have ec := ZF.v_unique_l I hZF base base'
   subst C'
@@ -52,7 +52,7 @@ theorem Td_query_catalog_d.reply_l
   subst V'
   have ep := type.pool.unique_l hZF.1 I pool
   subst D'
-  exact ⟨request,Du,pn,pm,pp,pb,ph,⟨key,row,t,v,keyCode,entry,rowCode,codes,tail⟩,pq,bq,hq',
+  exact_pack ⟨request,Du,pn,pm,pp,pb,ph,⟨key,row,t,v,keyCode,entry,rowCode,codes,tail⟩,pq,bq,hq',
     low.demand_reply_members_l hZF hδ.1 rank model type record height tree alphabet chosen pair pq bq hq'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

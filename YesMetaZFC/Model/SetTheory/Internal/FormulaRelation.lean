@@ -10,9 +10,9 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def sr_pair_env_l {N : Structure} (x y : N.Domain) : Env N 2 :=
+noncomputable def sr_pair_env_l {N : Structure} (x y : N.Domain) : Env N 2 :=
   ⟨Fin.cases y (fun _ => x), fun _ => x⟩
 
 theorem smdl_formula_relation_l {c X R : M.Domain} (hm : Smdl_d I c X R)
@@ -22,7 +22,7 @@ theorem smdl_formula_relation_l {c X R : M.Domain} (hm : Smdl_d I c X R)
   let ψ : BinarySchema 2 := {
     code := closedₛ[rr_rel_closed_l kpair_convention_l φ hc _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) (Fin.cases .newest (fun _ => .bound 1)) }
   let ρ : Env M 2 := ⟨Fin.cases X (fun _ => R), fun _ => X⟩
-  obtain ⟨Q, hQ, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ X
+  obtain_dep ⟨Q, hQ, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ X
   refine ⟨Q, hQ, fun x y => ?_⟩
   apply (spec x.val y.val).trans
   apply (and_iff_right x.property).trans

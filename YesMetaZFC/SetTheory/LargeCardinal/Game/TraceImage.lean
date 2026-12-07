@@ -14,7 +14,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 
-def Tg_trace_image_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable def Tg_trace_image_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     (X R w C c e a b h Y S w' C' c' e' a' b' h' j z z' : M.Domain) : Prop :=
   (∀ n t κ u, Tg_trace_d I X R w C c e a n h t κ u →
     ∃ n' t' κ' u', M.PairMember I n n' j ∧ M.PairMember I t t' j ∧
@@ -30,7 +30,7 @@ def Tg_trace_image_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation 
         Tg_play_d I Y S C' c' b' H s'
 
 /-- 一份旧档案的新共同图同时解释三个事件坐标与保存短前缀。 -/
-def Tg_archive_trace_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+noncomputable def Tg_archive_trace_d {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     (X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z' : M.Domain) : Prop :=
   ∀ Z T A π L l φ U V Γ g,
     Ic_agree_d I Z T A π X R B σ L l φ U V Γ g → Rd_entry_d l κ R →
@@ -50,13 +50,13 @@ theorem Tg_trace_image_d.archive_l (hKP : M.Models KP)
     (copy : Ic_archive_image_d (kp_pair_l hKP) X R B σ Y S D τ j κ) :
     Tg_archive_trace_d (kp_pair_l hKP) X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z' := by
   intro Z T A π L l φ U V Γ g old low
-  obtain ⟨l',V',g',next,square⟩ := copy Z T A π L l φ U V Γ g old low
-  refine ⟨l',V',g',next,square,?_⟩
+  obtain_dep ⟨l',V',g',next,square⟩ := copy Z T A π L l φ U V Γ g old low
+  refine_pack ⟨l',V',g',next,square,?_⟩
   intro w₀ q₀ γ m view H hH keepH
-  obtain ⟨v,code,lower,n,t,k,u,index₀,it,ik,iu,trace,s,is,play⟩ := view
-  obtain ⟨n',t',k',u',in',it',ik',iu',index,keep⟩ := move.1 n t k u trace
-  obtain ⟨s',is',keep_play⟩ := move.2 s play
-  exact ⟨v,code,lower,n',t',k',u',index m index₀,(square (v 41) t t' it).mpr it',
+  obtain_dep ⟨v,code,lower,n,t,k,u,index₀,it,ik,iu,trace,s,is,play⟩ := view
+  obtain_dep ⟨n',t',k',u',in',it',ik',iu',index,keep⟩ := move.1 n t k u trace
+  obtain_dep ⟨s',is',keep_play⟩ := move.2 s play
+  exact_pack ⟨v,code,lower,n',t',k',u',index m index₀,(square (v 41) t t' it).mpr it',
     (square (v 15) k k' ik).mpr ik',(square (v 11) u u' iu).mpr iu',keep H hH keepH,
     s',(square (v 40) s s' is).mpr is',keep_play H hH keepH⟩
 
@@ -83,8 +83,8 @@ theorem Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M) (
     let ρ : Env M 3 := ⟨fun i => [x,y,R].get i,fun _ => x⟩
     exact (rd_entry_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
       (Formula.satisfies_orderedPairMem_iff I ρ (.bound 0) (.bound 1) (.bound 2))
-  obtain ⟨s,code,model,saved,numbers,roots,l,φ,V,Γ,g,same,view⟩ := views m r hr
-  obtain ⟨hi,qi,_,_,z₀,Z₀,α₀,source⟩ := links m r s hr code
+  obtain_dep ⟨s,code,model,saved,numbers,roots,l,φ,V,Γ,g,same,view⟩ := views m r hr
+  obtain_dep ⟨hi,qi,_,_,z₀,Z₀,α₀,source⟩ := links m r s hr code
   let ln : N.Domain := ⟨l,same.common.right_rank.1⟩
   let vn : N.Domain := ⟨V,same.common.right_rank.2.1⟩
   have rank := (rr_rank_native_l I mx.2.1 hX ln vn).mp same.common.right_rank
@@ -99,12 +99,12 @@ theorem Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M) (
     · exact (entry l κ.val).mpr
         (trans ⟨χ,bound.ordinal.1 0⟩ ((entry χ κ.val).mp below) ln ((entry l χ).mp lt))
     · exact eq.symm ▸ below
-  obtain ⟨l',V',g',next,_,carry⟩ := move s.X s.R s.A s.π s.L l φ s.U V Γ g same low
-  exact ⟨s,code,model,saved,numbers,roots,l',φ,V',Γ,g',next,
+  obtain_dep ⟨l',V',g',next,_,carry⟩ := move s.X s.R s.A s.π s.L l φ s.U V Γ g same low
+  exact_pack ⟨s,code,model,saved,numbers,roots,l',φ,V',Γ,g',next,
     carry s.w s.q γ m view h₁ member keep⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个旧事件的四个像自动产生；目标只需 KP，历史包含直接使用其原关系。 -/
 theorem Tg_context_d.trace_image_l
@@ -133,20 +133,20 @@ theorem Tg_context_d.trace_image_l
   refine ⟨?_,?_⟩
   · intro n t κ u trace
     have members := trace.elim fun m _ => m
-    obtain ⟨n',hn,in₀⟩ := map.1.1.2.2 n (members 5)
-    obtain ⟨t',ht,it⟩ := map.1.1.2.2 t (members 7)
-    obtain ⟨κ',hκ,iκ⟩ := map.1.1.2.2 κ (members 8)
-    obtain ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 9)
+    obtain_dep ⟨n',hn,in₀⟩ := map.1.1.2.2 n (members 5)
+    obtain_dep ⟨t',ht,it⟩ := map.1.1.2.2 t (members 7)
+    obtain_dep ⟨κ',hκ,iκ⟩ := map.1.1.2.2 κ (members 8)
+    obtain_dep ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 9)
     have moved := trace.map_l I hZF hΩ mx my map iw iC ic ie ia in₀ ih it iκ iu
     have index m (mn : Rd_entry_d m n z) : Rd_entry_d m n' z' := by
-      obtain ⟨p,_,mp⟩ := numbers'.injection.1.2.2 m (numbers.injection.1.input_mem_of_pairMember mn)
+      obtain_dep ⟨p,_,mp⟩ := numbers'.injection.1.2.2 m (numbers.injection.1.input_mem_of_pairMember mn)
       exact map.1.1.1.2 n p n' (digits m n p mn mp) in₀ ▸ mp
-    refine ⟨n',t',κ',u',in₀,it,iκ,iu,index,fun H hH keep => ?_⟩
+    refine_pack ⟨n',t',κ',u',in₀,it,iκ,iu,index,fun H hH keep => ?_⟩
     let h' : (rt_model_l D nc).Domain := ⟨⟨H,(my.2.2.2 H C' hH).1⟩,hH⟩
     exact moved.native_mono_l I my.2.1 hY.1 ω D fs.transitive nc J c e a h h'
       ⟨n',hn⟩ ⟨t',ht⟩ ⟨κ',hκ⟩ ⟨u',hu⟩ (fun x hx => keep x.val x.property hx)
   · intro s play
-    obtain ⟨s',_,is⟩ := map.1.1.2.2 s (play.elim fun m _ => m 4)
+    obtain_dep ⟨s',_,is⟩ := map.1.1.2.2 s (play.elim fun m _ => m 4)
     have moved := play.map_l I hZF hΩ mx my map iC ic ib ih is
     refine ⟨s',is,fun H hH keep => ?_⟩
     let h' : (rt_model_l D nc).Domain := ⟨⟨H,(my.2.2.2 H C' hH).1⟩,hH⟩

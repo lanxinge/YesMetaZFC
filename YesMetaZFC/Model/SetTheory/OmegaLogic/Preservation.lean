@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def ol_valid_body_m : Formula 1 3 := ol_valid_m (.bound 2) (.bound 1) .newest
+noncomputable def ol_valid_body_m : Formula 1 3 := ol_valid_m (.bound 2) (.bound 1) .newest
 
 theorem ol_valid_body_closed_l : ol_valid_body_m.FreeClosed := ol_valid_m_freeClosed _ _ _ rfl rfl rfl
 
@@ -29,12 +29,12 @@ private theorem ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat → M.
   obtain ⟨dE, ontoE⟩ := extension_countable_l Z (B := B) (R := R) (z := z) (G := G) d onto
   apply ol_generic_valid_l ZE dE ontoE
   intro P D w L H h c hc N J k kc β ord rank
-  obtain ⟨α, oa, eq⟩ := no_new_ordinals_l O Z g (g.proper b gb).1 j checks full inj ord
+  obtain_dep ⟨α, oa, eq⟩ := no_new_ordinals_l O Z g (g.proper b gb).1 j checks full inj ord
   subst β
-  obtain ⟨C, S, V, order, gen, iso⟩ := two_step_extension_over_l Z O g gb j checks L h
+  obtain_dep ⟨C, S, V, order, gen, iso⟩ := two_step_extension_over_l Z O g gb j checks L h
   let I := kp_pair_l (ZF.modelsKP (preserves_zf_l order Z gen))
   obtain ⟨p, hp⟩ := gen.inhabited
-  obtain ⟨i, ic, _, _⟩ := check_map_l order Z gen hp
+  obtain_dep ⟨i, ic, _, _⟩ := check_map_l order Z gen hp
   have transfer (φ : Formula 1 3) (x : M.Domain) :
       Formula.satisfies ⟨fun n => i ([x, α, ω].get n), fun _ => i x⟩ φ ↔
       Formula.satisfies ⟨fun n => k (j ([x, α, ω].get n)), fun _ => k (j x)⟩ φ :=
@@ -54,12 +54,12 @@ private theorem ol_valid_forces_countable_l (Z : M.Models ZF) (d : Nat → M.Dom
     {ω T a : M.Domain} (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a)
     {B R z : M.Domain} (O : Cond_order_d M B R z) {p} (hp : M.mem p B) (nz : p ≠ z) :
     Ol_force_d ol_valid_body_m B R z p ω T a := by
-  obtain ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, T, ω].get i)
+  obtain_dep ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, T, ω].get i)
   apply (ol_force_env_l Z ol_valid_body_m ol_valid_body_closed_l ρ hρ).mpr
   refine forces_countable_l O Z d onto ol_valid_body_m ol_valid_body_closed_l ρ
     (fun i => names (.bound i)) hp nz (fun G g gp η vals => ?_)
   let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
-  obtain ⟨j, checks, full, inj⟩ := check_map_l O Z g gp
+  obtain_dep ⟨j, checks, full, inj⟩ := check_map_l O Z g gp
   have validE := ol_valid_extension_countable_l Z d onto valid O g gp j checks full inj
   have eq (i : Fin 3) : η.bound i = j ([a, T, ω].get i) := qval_unique_l (vals i) (checks _ _ (hρ i))
   apply (ol_valid_sat_l J (extension_ext_l O Z g) η (.bound 2) (.bound 1) .newest).mpr
@@ -73,7 +73,7 @@ theorem ol_valid_forces_l (Z : M.Models ZF) {ω T a : M.Domain}
     {B R z : M.Domain} (O : Cond_order_d M B R z) {p} (hp : M.mem p B) (nz : p ≠ z) :
     Ol_force_d ol_valid_body_m B R z p ω T a := by
   let ρ : Env M 7 := ⟨fun i => [a, T, ω, p, z, R, B].get i, fun _ => p⟩
-  obtain ⟨N, ext, theory, η, transfer, d, onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
+  obtain_dep ⟨N, ext, theory, η, transfer, d, onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
   have ZN := (theory ZF).mpr Z
   let I := kp_pair_l (ZF.modelsKP Z)
   let J := kp_pair_l (ZF.modelsKP ZN)

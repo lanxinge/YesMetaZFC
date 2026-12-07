@@ -13,12 +13,12 @@ set_option autoImplicit false
 variable {Traw Thilbert : SetTheory}
 
 /-- 使用当前证明图的普通可证明性句子。 -/
-def provable (P : Delta1ProofPresentation Traw Thilbert)
+noncomputable def provable (P : Delta1ProofPresentation Traw Thilbert)
     (formula : SetSentence) : SetSentence :=
   P.graph.provability (IntrinsicQuotation.quote formula)
 
 /-- 对象一致性句子：不存在矛盾的证明码。 -/
-def consistency (P : Delta1ProofPresentation Traw Thilbert) : SetSentence :=
+noncomputable def consistency (P : Delta1ProofPresentation Traw Thilbert) : SetSentence :=
   ¬ₘ P.provable Formula.falsum
 
 theorem provable_sigma1 (P : Delta1ProofPresentation Traw Thilbert)

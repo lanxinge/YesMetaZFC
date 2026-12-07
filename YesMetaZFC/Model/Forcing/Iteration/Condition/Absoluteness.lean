@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 variable {c H T : M.Domain} (hM : Smdl_d I c H T)
   (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y) (hH : M.TransitiveSet H)
-local notation "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
+local_alias "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
 include hT hH
 
 theorem smem_row_append_l (α t p s q : (L).Domain) :

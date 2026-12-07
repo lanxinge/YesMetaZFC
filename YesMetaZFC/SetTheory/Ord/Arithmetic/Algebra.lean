@@ -11,11 +11,11 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- `right ↦ left + (middle + right)` 的类关系。 -/
-private def ordinalAdditionLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def ordinalAdditionLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalAddition 𝒞 (.bound 1) (.bound 3) Term.newest)
 /-- `right ↦ (left + middle) + right` 的类关系。 -/
-private def ordinalAdditionRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def ordinalAdditionRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalAddition 𝒞 (.bound 1) Term.newest (.bound 2))
 private theorem denote_ordinalAdditionLeftAssociated_iff
@@ -49,11 +49,11 @@ private theorem denote_ordinalAdditionRightAssociated_iff
     Term.eval_bound_four_push, Definitional.Term.eval_newest]
   rfl
 /-- `right ↦ left * (middle + right)` 的类关系。 -/
-private def ordinalMultiplicationAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def ordinalMultiplicationAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 3) Term.newest)
 /-- `right ↦ left * middle + left * right` 的类关系。 -/
-private def ordinalMultiplicationAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def ordinalMultiplicationAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 4)) <|
     .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
@@ -98,11 +98,11 @@ private theorem denote_ordinalMultiplicationAdditionRight_iff
     Term.eval_bound_four_push, Definitional.Term.eval_newest]
   rfl
 /-- `right ↦ left * (middle * right)` 的类关系。 -/
-private def ordinalMultiplicationLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def ordinalMultiplicationLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 3) Term.newest)
 /-- `right ↦ (left * middle) * right` 的类关系。 -/
-private def ordinalMultiplicationRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def ordinalMultiplicationRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) Term.newest (.bound 2))
 private theorem denote_ordinalMultiplicationLeftAssociated_iff

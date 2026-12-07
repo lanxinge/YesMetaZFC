@@ -17,7 +17,7 @@ universe u v w x
 namespace Context
 
 /-- 环境满足上下文中的每一个开放公式。 -/
-def Satisfied {σ : Signature.{u, v, w}}
+noncomputable def Satisfied {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (env : Env M [] free) (context : Context σ free) : Prop :=
   ∀ formula, formula ∈ context → Formula.satisfies env formula

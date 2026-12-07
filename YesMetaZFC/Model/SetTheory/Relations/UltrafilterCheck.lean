@@ -36,11 +36,11 @@ theorem rul0_iff_l {D B U : M.Domain} : Rul0_d D B U ↔ Rel_ultra_d D B U := by
         ∀ x, M.mem x C ↔ M.mem x D ∧ ¬ M.mem x A :=
       fun x => ⟨fun xc => ⟨bounds C CB x xc,(h x (bounds C CB x xc)).mp xc⟩,
         fun ⟨xd,na⟩ => (h x xd).mpr na⟩
-    refine ⟨⟨bounds,top,fun A AB => ?_,fun A C AB CB => ?_⟩,base,sub,fun A C AU CB => up A AU C CB,
+    refine_pack ⟨⟨bounds,top,fun A AB => ?_,fun A C AB CB => ?_⟩,base,sub,fun A C AU CB => up A AU C CB,
       fun A AU => (proper A AU).imp fun _ h => h.1,fun A C AB CB d => ?_⟩
-    · obtain ⟨C,CB,h⟩ := diff A AB
+    · obtain_dep ⟨C,CB,h⟩ := diff A AB
       exact ⟨C,CB,diffRead CB h⟩
-    · obtain ⟨E,EB,h⟩ := inter A AB C CB
+    · obtain_dep ⟨E,EB,h⟩ := inter A AB C CB
       exact ⟨E,EB,fun x => ⟨fun xe => (h x (bounds E EB x xe)).mp xe,
         fun xc => (h x (bounds A AB x xc.1)).mpr xc⟩⟩
     · rcases choose A AB with AU | ⟨C',CU,c⟩
@@ -49,12 +49,12 @@ theorem rul0_iff_l {D B U : M.Domain} : Rul0_d D B U ↔ Rel_ultra_d D B U := by
         exact .inr (up C' CU C CB (fun x xc => (d x).mpr ((h x).mp xc)))
   · intro U₀
     have fld := U₀.field
-    refine ⟨fld.bounds,fld.top,fun A AB => ?_,fun A AB C CB => (fld.inter A C AB CB).imp
+    refine_pack ⟨fld.bounds,fld.top,fun A AB => ?_,fun A AB C CB => (fld.inter A C AB CB).imp
       (fun _ h => ⟨h.1,fun x _ => h.2 x⟩),U₀.base,U₀.admissible,fun A AU C CB => U₀.upward A C AU CB,
       fun A AU => (U₀.proper A AU).imp fun _ h => ⟨h,trivial⟩,fun A AB => ?_⟩
-    · obtain ⟨C,CB,h⟩ := fld.diff A AB
+    · obtain_dep ⟨C,CB,h⟩ := fld.diff A AB
       exact ⟨C,CB,fun x hx => (h x).trans (and_iff_right hx)⟩
-    · obtain ⟨C,CB,h⟩ := fld.diff A AB
+    · obtain_dep ⟨C,CB,h⟩ := fld.diff A AB
       exact (U₀.decides A C AB CB h).elim Or.inl fun CU =>
         .inr ⟨C,CU,fun x hx => (h x).trans (and_iff_right hx)⟩
 
@@ -83,21 +83,21 @@ theorem rt_traces0_delta_l {n} (Y X D t R S : Term n) : (rt_traces0_m Y X D t R 
     (.forallMem _ (.existsMem _ (rt_trace0_delta_l ..)))
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theorem rt_trace0_iff_l {X D t R B A : M.Domain} (ft : Fn0_d D X t) :
     Rt_trace0_d X D t R B A ↔ Rt_trace_d I D t R B A := by
   constructor
   · rintro ⟨sub,read⟩ s
     refine ⟨fun sa => ⟨sub s sa,?_⟩,?_⟩
-    · obtain ⟨x,_,sx,xb⟩ := (read s (sub s sa)).mp sa
+    · obtain_dep ⟨x,_,sx,xb⟩ := (read s (sub s sa)).mp sa
       exact ⟨x,sx,xb⟩
     · rintro ⟨sd,x,sx,xb⟩
       exact (read s sd).mpr ⟨x,(ft.bound_l sx).2,sx,xb⟩
   · intro h
     refine ⟨fun s sa => ((h s).mp sa).1,fun s sd => ⟨?_,?_⟩⟩
     · intro sa
-      obtain ⟨_,x,sx,xb⟩ := (h s).mp sa
+      obtain_dep ⟨_,x,sx,xb⟩ := (h s).mp sa
       exact ⟨x,(ft.bound_l sx).2,sx,xb⟩
     · rintro ⟨x,_,sx,xb⟩
       exact (h s).mpr ⟨sd,x,sx,xb⟩
@@ -109,12 +109,12 @@ theorem rt_traces0_iff_l {Y X D t R S : M.Domain} (ft : Fn0_d D X t) :
   · intro h A
     refine ⟨fun a => (h.1 A a).imp fun _ h => ⟨h.1,(rt_trace0_iff_l Z ft).mp h.2⟩,?_⟩
     rintro ⟨B,b,trace⟩
-    obtain ⟨C,cs,hc⟩ := h.2 B b
+    obtain_dep ⟨C,cs,hc⟩ := h.2 B b
     have tr := (rt_trace0_iff_l Z ft).mp hc
     exact (Z.1.eq_of_same_members C A (fun x => (tr x).trans (trace x).symm)) ▸ cs
   · intro h
     refine ⟨fun A a => ((h A).mp a).imp fun _ t => ⟨t.1,(rt_trace0_iff_l Z ft).mpr t.2⟩,fun B b => ?_⟩
-    obtain ⟨A,trace⟩ := rt_trace_exists_l I Z D t R B
+    obtain_dep ⟨A,trace⟩ := rt_trace_exists_l I Z D t R B
     exact ⟨A,(h A).mpr ⟨B,b,trace⟩,(rt_trace0_iff_l Z ft).mpr trace⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -11,8 +11,8 @@ import YesMetaZFC.Logic.Arithmetic.Recursive.Sets
 namespace YesMetaZFC.SetTheory.Multiverse.GhSyntax
 open Logic FirstOrder Automation.SyntaxNatCoding
 open Arithmetic.PrimitiveRecursive Arithmetic.Recursive
-local notation "bp" => FirstOrder.NatPairing.pair
-local notation "sp" => Arithmetic.NatPairing.pair_l
+local_alias "bp" => FirstOrder.NatPairing.pair
+local_alias "sp" => Arithmetic.NatPairing.pair_l
 
 theorem pr_if_l {f g a b : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g)
     (ha : primitive_l a) (hb : primitive_l b) :
@@ -67,11 +67,11 @@ theorem rec_range_l {f : Nat → Nat} (pr : Rec_d f) (growth : ∀ i, i ≤ f i)
   exact (RecSet_d.of_rec_m mr).not_m.congr_m
     (fun n => (not_congr (miss_iff n)).trans Classical.not_not)
 
-private def search_step (z : Nat) :=
+private noncomputable def search_step (z : Nat) :=
   let i := fst_l (snd_l z)
   if bp (fst_l i) (snd_l i) = fst_l z then i else snd_l (snd_l z)
 
-private def unpack (n : Nat) := run_l (fun _ => 0) search_step n (n*n+n+n+1)
+private noncomputable def unpack (n : Nat) := run_l (fun _ => 0) search_step n (n*n+n+n+1)
 
 private theorem unpack_pr : primitive_l unpack := by
   have i := primitive_l.fst_m (primitive_l.right)
@@ -85,7 +85,7 @@ private theorem unpack_pair (a b : Nat) : unpack (bp a b) = sp a b := by
   let n := bp a b
   let d := sp a b
   have unique {i} (h : bp (fst_l i) (snd_l i) = n) : i = d := by
-    obtain ⟨l, r⟩ := FirstOrder.NatPairing.pair_eq_pair_iff.mp h
+    obtain_dep ⟨l, r⟩ := FirstOrder.NatPairing.pair_eq_pair_iff.mp h
     have eq : sp (fst_l i) (snd_l i) = sp a b := by rw [l, r]
     exact (Arithmetic.NatPairing.pair_unpair_l i).symm.trans eq
   have seek (k) (hk : d < k) : run_l (fun _ => 0) search_step n k = d := by
@@ -113,8 +113,8 @@ private theorem unpack_pair (a b : Nat) : unpack (bp a b) = sp a b := by
   · have := Nat.mul_le_mul hb hb; omega
   · have := Nat.mul_le_mul ha ha; omega
 
-def tag (n : Nat) := fst_l (unpack n)
-def rest (n : Nat) := snd_l (unpack n)
+noncomputable def tag (n : Nat) := fst_l (unpack n)
+noncomputable def rest (n : Nat) := snd_l (unpack n)
 @[simp] theorem tag_pair (a b : Nat) : tag (bp a b) = a := by simp only [tag, unpack_pair, fst_pair_l]
 @[simp] theorem rest_pair (a b : Nat) : rest (bp a b) = b := by simp only [rest, unpack_pair, snd_pair_l]
 theorem tag_pr : primitive_l tag := primitive_l.fst_m unpack_pr
@@ -123,7 +123,7 @@ theorem rest_pr : primitive_l rest := primitive_l.snd_m unpack_pr
 attribute [local irreducible] tag rest
 
 /-- 原子返回去掉排序的变量描述，联结词与量词返回子公式数码。 -/
-def left (n : Nat) : Nat :=
+noncomputable def left (n : Nat) : Nat :=
   let t := rest n
   if tag n = 2 then rest (tag (rest t - 1))
   else if tag n = 3 then rest (tag t)
@@ -131,7 +131,7 @@ def left (n : Nat) : Nat :=
   else if tag n = 9 then rest t
   else if tag n = 10 then rest t else tag t
 
-def right (n : Nat) : Nat :=
+noncomputable def right (n : Nat) : Nat :=
   let t := rest n
   if tag n = 2 then rest (tag (rest (rest t - 1) - 1))
   else if tag n = 3 then rest (rest t)

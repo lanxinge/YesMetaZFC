@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Boolean.Filter
 import YesMetaZFC.Model.Boolean.ChainFixedPoint
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # Tarski 滤子扩张定理
@@ -94,7 +95,7 @@ theorem tarski_extension_l {B : Type u} {𝔹 : BA_alg B}
         (exists_strict_extension_of_not_maximal_l G.val G.property.1 hMax))
       exact (Classical.choose_spec
         (exists_strict_extension_of_not_maximal_l G.val G.property.1 hMax)).2.1
-  obtain ⟨M, _, hFix, _⟩ := R.stage_max f hf
+  obtain_dep ⟨M, _, hFix, _⟩ := R.stage_max f hf
   have hMax : Maximal_l M.val :=
     Classical.byContradiction fun hNotMax => by
     let hStrict := exists_strict_extension_of_not_maximal_l M.val M.property.1 hNotMax

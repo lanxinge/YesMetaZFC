@@ -6,18 +6,18 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 配对表可以在选壳前一次选定。两个实际集合均属于原遗传片段。 -/
 theorem kq_pair_hmem_l {ω θ K : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hK : H_d I θ K) :
     ∃ L J, M.mem L K ∧ M.mem J K ∧ M.IsCartesianProduct I L ω ω ∧ M.IsSetFunctionFromTo I J L ω ∧
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
-  obtain ⟨L,J,prod,fn,table⟩ := kq_pair_table_l Z hw
+  obtain_dep ⟨L,J,prod,fn,table⟩ := kq_pair_table_l Z hw
   have wK := ZF.h_ordinal_l I Z lim hK wθ
   have lK := ZF.h_product_limit_l Z hw lim wθ hK wK wK prod
-  exact ⟨L,J,lK,kq_function_hmem_l Z hw lim wθ hK lK wK fn,prod,fn,table⟩
+  exact_pack ⟨L,J,lK,kq_function_hmem_l Z hw lim wθ hK lK wK fn,prod,fn,table⟩
 
 /-- 有限种子进入坍塌图以后，配对定义域和表的原像就是原集合。 -/
 theorem kq_pair_preimage_l {ω X c R Y d S j L J L' J' : M.Domain}

@@ -15,7 +15,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Relat
 universe x
 variable {parameters : SetContext}
 
-abbrev Candidate_m (parameters : SetContext) := OpenFormula ℒ (pureContext_m (SetSort.set :: parameters))
+noncomputable abbrev Candidate_m (parameters : SetContext) := OpenFormula ℒ (pureContext_m (SetSort.set :: parameters))
 
 noncomputable def body_m (P : Candidate_m parameters) :
     Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m parameters) :=
@@ -29,7 +29,7 @@ attribute [local irreducible] body_m PureDiagonalGraph.apply_m
 noncomputable def formula_m (P : Candidate_m parameters) : OpenFormula ℒ (pureContext_m parameters) :=
   specialize_m (free := parameters) (body_m P) (code_m (bound := [SetSort.set]) (free := parameters) (body_m P))
 
-def predicate_m (P : Candidate_m parameters) (φ : OpenFormula ℒ (pureContext_m parameters)) :
+noncomputable def predicate_m (P : Candidate_m parameters) (φ : OpenFormula ℒ (pureContext_m parameters)) :
     OpenFormula ℒ (pureContext_m parameters) :=
   instance_m P (code_m (bound := []) (free := parameters) φ)
 

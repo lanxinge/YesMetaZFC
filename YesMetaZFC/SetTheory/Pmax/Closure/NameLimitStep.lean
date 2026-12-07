@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Internal Descriptive LargeCardinal Ideal Mo
 universe u
 variable {M : Structure.{u}}
 
-private def co_limit_data_body_l : Formula 1 16 :=
+private noncomputable def co_limit_data_body_l : Formula 1 16 :=
   cl_limit_step_data_m (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)
     (.bound 15) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
@@ -18,17 +18,17 @@ private theorem co_limit_data_delta_l : co_limit_data_body_l.IsDelta0 :=
   cl_limit_step_data_delta_l (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)
     (.bound 15) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-private def co_limit_data_form_l : Kh_form_m 12 :=
+private noncomputable def co_limit_data_form_l : Kh_form_m 12 :=
   .existsE (.existsE (.existsE (.existsE (Kh_form_m.of_formula_l co_limit_data_body_l co_limit_data_closed_l))))
 
-private def co_limit_refl_slots_l : Fin 7 → Fin 12 := fun j => [1,2,3,4,0,0,10].get j
+private noncomputable def co_limit_refl_slots_l : Fin 7 → Fin 12 := fun j => [1,2,3,4,0,0,10].get j
 
-private def co_limit_step_form_l : Kh_form_m 11 :=
+private noncomputable def co_limit_step_form_l : Kh_form_m 11 :=
   .existsE (.conj (co_decision_rename_m co_name_stage_form_l co_limit_refl_slots_l) co_limit_data_form_l)
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 include Z in
 private theorem co_limit_step_truth_l {P : M.Domain → Prop} (A : M.Domain)
@@ -86,8 +86,8 @@ private theorem co_limit_step_truth_l {P : M.Domain → Prop} (A : M.Domain)
     co_limit_data_delta_l w all hq).trans read
 
 variable (CM : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l CM
-local notation "I₀" => kp_pair_l (ZF.modelsKP Z₀)
+local_alias "Z₀" => ZFC.models_zf_l CM
+local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 同一准备行对给定的内部可数子链取得真实严格下界。
     指定正集的后继滤子和每个根的末档案同时属于反射出的下界。 -/
@@ -124,22 +124,22 @@ theorem Co_prepared_q_d.name_limit_step_l
   have kΩ := co_critical_countable_l Z₀ hΩ Q.transitive Q.count hh.2.2.1 Q.k.property
   have aΩ := hΩ.1.transitive Q.k.val kΩ α aκ
   have aH := co_below_height_counted_l CM P₀ aκ
-  obtain ⟨r,tag,rE⟩ := ip
-  obtain ⟨j,jr,pj⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
+  obtain_dep ⟨r,tag,rE⟩ := ip
+  obtain_dep ⟨j,jr,pj⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
   have pH := ((eH.transitive_l rE).transitive_l jr).transitive_l pj
   have elem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z zw) zero
-  obtain ⟨wh,fh,gh⟩ := co_name_stage_index_l Z₀ hw lim wΩ hH index elem
+  obtain_dep ⟨wh,fh,gh⟩ := co_name_stage_index_l Z₀ hw lim wΩ hH index elem
   let v : Fin 11 → M.Domain := fun j => [ω,z,f,g,α,E,p,δ,S,t,w₀ 14].get j
   have own : ∀ j, Kh_counted_in_d Q.D ω (v j) :=
     Fin.cases wh (Fin.cases (wh.transitive_l zw) (Fin.cases fh (Fin.cases gh (Fin.cases aH (Fin.cases eH
       (Fin.cases pH (Fin.cases dH (Fin.cases sH (Fin.cases (wh.transitive_l tw) (Fin.cases jH (fun i => i.elim0)))))))))))
   have hc {x : M.Domain} (hx : Kh_counted_in_d Q.D ω x) : Hmem_d I₀ Ω x := by
-    obtain ⟨T,_,g,_,cover⟩ := hx
+    obtain_dep ⟨T,_,g,_,cover⟩ := hx
     exact (kc_cover_hmem_l Z₀ hΩ wΩ).mp ⟨T,g,cover⟩
   have trH := ZF.h_transitive_l I₀ Z₀ hH
   have tr : ∀ y, Hmem_d I₀ Ω y → ∀ z, M.mem z y → Hmem_d I₀ Ω z :=
     fun y hy z hz => (hH z).mp (trH y ((hH y).mpr hy) z hz)
-  obtain ⟨q,P,data⟩ := h.limit_step_data_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+  obtain_dep ⟨q,P,data⟩ := h.limit_step_data_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
     chain dom iy iL sy pos aΩ ⟨r,tag,rE⟩ prior
   have qp := co_condition_hc_l Z₀ hw lim wΩ hH P
   have slots := Rt_tuple_d.members_l P.code trH qp
@@ -150,7 +150,7 @@ theorem Co_prepared_q_d.name_limit_step_l
   have bit := (co_name_ground_label_l Z₀ hw lim wΩ hH baire sub).mpr ((codes q q).mp self)
   have sat := (co_limit_step_truth_l Z₀ A tr v (fun j => hc (own j))).mpr
     ⟨q,(hH _).mp qp,bit,P.D,d,P.J.val,j,P.a.val,b,P.k.val,tr _ d _ P.k.property,data⟩
-  obtain ⟨q',qq,isP,D,_,J₀,_,a',_,κ,_,tuple,height,high,archives,seed⟩ :=
+  obtain_dep ⟨q',qq,isP,D,_,J₀,_,a',_,κ,_,tuple,height,high,archives,seed⟩ :=
     (co_limit_step_truth_l Z₀ Q.A₀ (fun _ h _ m => h.transitive_l m) v own).mp
       ((elem 11 co_limit_step_form_l v own).mpr sat)
   have read := co_name_stage_label_l Z₀ hw lim wΩ hΩ hH baire sub zw index elem
@@ -163,17 +163,17 @@ theorem Co_prepared_q_d.name_limit_step_l
   have ht : Cl_upper_height_d P'.D ω κ := eD ▸ height
   have ek := cl_upper_height_unique_l Z₀ ht (cl_condition_height_l Z₀ P')
   subst D J₀ a' κ
-  refine ⟨q',P',qq,high,?_,?_⟩
+  refine_pack ⟨q',P',qq,high,?_,?_⟩
   · intro j r jr U
-    obtain ⟨r',_,jr',cnt,saved⟩ := archives j ((dom j).mpr ⟨r,jr⟩)
+    obtain_dep ⟨r',_,jr',cnt,saved⟩ := archives j ((dom j).mpr ⟨r,jr⟩)
     have eq := chain.2 j r' r jr' jr
     subst r'
     exact ⟨cl_saved_exact_strength_l Z₀ wf hw U P' cnt saved,saved⟩
-  · obtain ⟨s,sk,succ,w,wD,record,ideal,U,_,sU,SU,_,zf,kf⟩ := seed
-    obtain ⟨p',Root,_,_,ip',_⟩ := h.row i Y L iy iL
+  · obtain_dep ⟨s,sk,succ,w,wD,record,ideal,U,_,sU,SU,_,zf,kf⟩ := seed
+    obtain_dep ⟨p',Root,_,_,ip',_⟩ := h.row i Y L iy iL
     have eq := chain.2 i p' p ip' ⟨r,tag,rE⟩
     subst p'
-    obtain ⟨j,S',dj,SS',dS'⟩ := cl_limit_record_seed_image_l CM wf hw zero Root record succ sk sU SU zf kf
-    exact ⟨s,sk,succ,w,wD,record,ideal,U,j,S',sU,SU,zf,kf,dj,SS',dS'⟩
+    obtain_dep ⟨j,S',dj,SS',dS'⟩ := cl_limit_record_seed_image_l CM wf hw zero Root record succ sk sU SU zf kf
+    exact_pack ⟨s,sk,succ,w,wD,record,ideal,U,j,S',sU,SU,zf,kf,dj,SS',dS'⟩
 
 end YesMetaZFC.SetTheory.Pmax

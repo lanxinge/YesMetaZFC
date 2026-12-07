@@ -36,7 +36,7 @@ variable (M : Structure.{0,0,0,u} σ)
 local notation "𝒟" => num_l M
 local notation "ℱ" => (𝒟 → Prop) → Prop
 
-abbrev full_l := Z2.set_structure_l M (fun _ => True) ⟨⟨fun _ => False, trivial⟩⟩
+noncomputable abbrev full_l := Z2.set_structure_l M (fun _ => True) ⟨⟨fun _ => False, trivial⟩⟩
 
 /-- 每个构造步骤的数、集参数由公式的有限自由上下文给出。 -/
 inductive Gen_d (A : ℱ) : (𝒟 → Prop) → Prop where
@@ -50,20 +50,20 @@ variable {M}
 theorem nonempty_m (M : Structure.{0,0,0,u} σ) (A : (num_l M → Prop) → Prop) : Nonempty {P // Gen_d M A P} :=
   ⟨⟨fun _ => False, .section_m (Δ := []) .falsum rfl Env.empty (fun i => nomatch i)⟩⟩
 
-abbrev structure_l (M : Structure.{0,0,0,u} σ) (A : (num_l M → Prop) → Prop) :=
+noncomputable abbrev structure_l (M : Structure.{0,0,0,u} σ) (A : (num_l M → Prop) → Prop) :=
   Z2.set_structure_l M (Gen_d M A) (nonempty_m M A)
 
-def Collect_d (M : Structure.{0,0,0,u} σ) (C : (num_l M → Prop) → Prop) (hC : Nonempty {P // C P}) : Prop :=
+noncomputable def Collect_d (M : Structure.{0,0,0,u} σ) (C : (num_l M → Prop) → Prop) (hC : Nonempty {P // C P}) : Prop :=
   ∀ {Δ : SortContext τ} (φ : OpenFormula τ (N :: Δ)), arith_m φ → ∀ η : Env (Z2.set_structure_l M C hC) [] Δ,
     C (fun n => φ.satisfies (η.pushFree (show Z2.num_l (Z2.set_structure_l M C hC) from n)))
 
 theorem collect_of_model_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
     (h : Theory.Models (Z2.set_structure_l M C hC) theory_m) : Collect_d M C hC := by
   intro Δ φ hφ η
-  obtain ⟨Y, e⟩ := collect_m h φ hφ η
+  obtain_dep ⟨Y, e⟩ := collect_m h φ hφ η
   exact (funext (fun n => propext (e n))) ▸ Y.property
 
-private abbrev toFull_l {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} :=
+private noncomputable abbrev toFull_l {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} :=
   Z2.set_inclusion_l M (hC := hC) (D := fun _ => True) (hD := (full_l M).nonempty S) (fun _ _ => trivial)
 
 theorem reassign_iff_m {C D : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} {hD : Nonempty {P // D P}}

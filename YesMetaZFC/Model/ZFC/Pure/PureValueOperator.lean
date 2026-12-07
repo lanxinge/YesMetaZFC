@@ -16,8 +16,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 open PureSyntaxOperator (Kind tupleTerm tuple tag pair_mem_product product tag_natural)
 
@@ -52,10 +52,10 @@ theorem tuple_eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S
     (env : Env (E hℳ).model bound free) (kind : Kind) (length code result : Term S bound free s) :
     (tupleTerm kind length code result).eval env = tuple hℳ kind (length.eval env) (code.eval env) (result.eval env) := by cases kind <;> rfl
 
-def selected : RelationSymbol → Bool
+noncomputable def selected : RelationSymbol → Bool
   | .termValue | .termListValue => true
   | _ => false
-def replace : PredicateExpansion.Replacements S s := fun state symbol args =>
+noncomputable def replace : PredicateExpansion.Replacements S s := fun state symbol args =>
   match symbol,args with
   | .termValue,.cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
     membership_formula (tupleTerm .term empty_set_term code result) state
@@ -71,10 +71,10 @@ noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier �
   | symbol,args => (E hℳ).relation symbol args
 
 /-- 原子替换的语义先在抽象源结构中核验，避免把模型选择项展开进证明。 -/
-def sourceTuple (𝒩 : Structure.{0,0,0,x} S) (kind : Kind) (length code result : 𝒩.Carrier s) : 𝒩.Carrier s :=
+noncomputable def sourceTuple (𝒩 : Structure.{0,0,0,x} S) (kind : Kind) (length code result : 𝒩.Carrier s) : 𝒩.Carrier s :=
   (tupleTerm kind (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
     (templateEnv (.cons length (.cons code (.cons result .nil))) : Env 𝒩 [] [s,s,s])
-def sourceRelations (𝒩 : Structure.{0,0,0,x} S) (state : 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
+noncomputable def sourceRelations (𝒩 : Structure.{0,0,0,x} S) (state : 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
   match symbol,args with
   | .termValue,.cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
     𝒩.relInterp .membership (.cons (sourceTuple 𝒩 .term (𝒩.funcInterp .emptySet .nil) code result) (.cons state .nil))
@@ -122,7 +122,7 @@ theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortCont
   (source_replace_correct (E hℳ).model env state symbol args).trans
     (source_relations_actual hℳ (state.eval env) symbol (args.eval env))
 
-def condition (kind : Kind) : Formula S [] [s,s,s,s,s,s,s] :=
+noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s,s,s,s] :=
   let carrier := (.fvar (.there (.there (.there .here))))
   let interpretation := (.fvar (.there (.there (.there (.there .here)))))
   let symbols := (.fvar (.there (.there (.there (.there (.there .here))))))
@@ -169,12 +169,12 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
   · intro symbol hSelected args
     cases symbol <;> first | rfl | contradiction
 
-def branch (kind : Kind) : Formula S [] [s,s,s,s,s,s] :=
+noncomputable def branch (kind : Kind) : Formula S [] [s,s,s,s,s,s] :=
   .existsE s <| .existsE s <| .existsE s <|
   .conj (.equal (.fvar .here) (tupleTerm kind (.bvar (.there (.there .here))) (.bvar (.there .here)) (.bvar .here)))
     (PredicateExpansion.expand replace (.fvar (.there .here)) (applyTemplate (condition kind) (.cons (.bvar (.there (.there .here))) (.cons (.bvar (.there .here)) (.cons (.bvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil)))))))))
-def step : Formula S [] [s,s,s,s,s,s] := .disj (branch .term) (.disj (branch .termList) (branch .formula))
-def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation step
+noncomputable def step : Formula S [] [s,s,s,s,s,s] := .disj (branch .term) (.disj (branch .termList) (branch .formula))
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation step
 
 noncomputable def Step (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ) : Prop :=
   ∃ kind length code result, output = tuple hℳ kind length code result ∧ Condition hℳ state kind carrier interpretation symbols assignment length code result
@@ -214,7 +214,7 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (carrier interpretation symb
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) first output → PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) second output := by
   intro h
-  obtain ⟨kind,length,code,result,hEqual,h⟩ := (body_correct hℳ carrier interpretation symbols assignment first output).mp h
+  obtain_dep ⟨kind,length,code,result,hEqual,h⟩ := (body_correct hℳ carrier interpretation symbols assignment first output).mp h
   exact (body_correct hℳ carrier interpretation symbols assignment second output).mpr
     ⟨kind,length,code,result,hEqual,condition_mono hℳ hSubset kind carrier interpretation symbols assignment length code result h⟩
 
@@ -234,8 +234,8 @@ theorem term_set_bounded (hℳ : Theory.Models ℳ theory) (symbols code : Carri
       (((realizes hℳ).function .relatedTermSet (.cons symbols .nil) _).mpr rfl) code).mp h)
 
 /-- 原项列构造无论字段是否合法，都由所选总化编码返回内部自然数。 -/
-abbrev structural_nil_code_term {bound free : SortContext S} : Term S bound free s := structural_list_code_term []
-abbrev structural_cons_code_term {bound free : SortContext S} (head tail : Term S bound free s) : Term S bound free s :=
+noncomputable abbrev structural_nil_code_term {bound free : SortContext S} : Term S bound free s := structural_list_code_term []
+noncomputable abbrev structural_cons_code_term {bound free : SortContext S} (head tail : Term S bound free s) : Term S bound free s :=
   structural_raw_node_code_term .listCons (godel_pairing_term head tail)
 
 theorem nil_bounded (hℳ : Theory.Models ℳ theory) :
@@ -272,7 +272,7 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ
 
 theorem body_bounded (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ)
     (h : PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) state output) : membership ℳ output (ambient hℳ carrier) := by
-  obtain ⟨kind,length,code,result,rfl,hCondition⟩ := (body_correct hℳ carrier interpretation symbols assignment state output).mp h
+  obtain_dep ⟨kind,length,code,result,rfl,hCondition⟩ := (body_correct hℳ carrier interpretation symbols assignment state output).mp h
   have h := condition_bounded hℳ state kind carrier interpretation symbols assignment length code result hCondition
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 

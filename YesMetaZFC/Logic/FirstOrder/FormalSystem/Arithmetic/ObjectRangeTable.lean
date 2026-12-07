@@ -8,7 +8,7 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def range (start : Nat) : Nat → List Nat
+noncomputable def range (start : Nat) : Nat → List Nat
   | 0 => []
   | n + 1 => start :: range (start + 1) n
 
@@ -17,11 +17,11 @@ theorem range_ofFn (start n : Nat) : range start n = List.ofFn (fun i : Fin n =>
   | zero => rfl
   | succ n ih => simp [range, List.ofFn_succ, ih, Nat.add_comm, Nat.add_left_comm]
 
-def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
-def prepend {n : Nat} (heads : List Nat) (tail : Expr n) : Expr n :=
+noncomputable def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
+noncomputable def prepend {n : Nat} (heads : List Nat) (tail : Expr n) : Expr n :=
   heads.foldr (fun head rest => cons (.literal head) rest) tail
 
-def prefixValue (heads : List Nat) (tail : Nat) : Nat :=
+noncomputable def prefixValue (heads : List Nat) (tail : Nat) : Nat :=
   heads.foldr (fun head rest => ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value head rest) + 1) tail
 
 @[simp] theorem prefix_eval {n : Nat} (heads : List Nat) (tail : Expr n) (env : Fin n → Nat) :
@@ -50,21 +50,21 @@ structure Entry where
   start : Nat
   heads : List Nat
 
-def base : Rule where
+noncomputable def base : Rule where
   arity := 1
   head := .node (.literal 0) [.var 0, .literal 0, .list []]
 
-def step : Rule where
+noncomputable def step : Rule where
   arity := 3
   head := .node (.literal 0) [.var 0, .succ (.var 1), cons (.var 0) (.var 2)]
   premises := [.node (.literal 0) [.succ (.var 0), .var 1, .var 2]]
 
-def Entry.rule (entry : Entry) : Rule where
+noncomputable def Entry.rule (entry : Entry) : Rule where
   arity := 2
   head := .node (.literal 1) [.literal entry.tag, .var 0, prepend entry.heads (.var 1)]
   premises := [.node (.literal 0) [.literal entry.start, .var 0, .var 1]]
 
-def rules (program : List Entry) : List Rule := base :: step :: program.map Entry.rule
+noncomputable def rules (program : List Entry) : List Rule := base :: step :: program.map Entry.rule
 
 theorem heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules program) : rule.head.tag?.isSome := by
   rcases List.mem_cons.mp h with rfl | h
@@ -172,7 +172,7 @@ theorem table_reject (program : List Entry) (tag n output : Nat)
   apply hBad entry hEntry h.1.symm
   rw [← prefix_listValue, h.2.1, hGood, h.2.2]
 
-def condition (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules program) (IntrinsicQuotation.node 1 [tag, n, output])
 
 theorem condition_delta0 (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) :

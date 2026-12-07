@@ -8,7 +8,7 @@ universe u v
 variable {M : Structure.{u}}
 attribute [local implicit_reducible] Formula.existsMem
 
-private def fb_cert_m {n m} (φ : BinarySchema n) (e : Fin n → Term m)
+private noncomputable def fb_cert_m {n m} (φ : BinarySchema n) (e : Fin n → Term m)
     (B R z D s q W : Term m) : Formula 1 m :=
   Formula.existsMem W (Formula.existsMem W.weaken (Formula.existsMem W.weaken.weaken
     (.conj (.mem (.bound 2) (.bound 1)) (.conj (Formula.subset D.weaken.weaken.weaken (.bound 1))
@@ -39,7 +39,7 @@ private theorem fb_cert_closed_l {n m} (φ : BinarySchema n) (e : Fin n → Term
   simp -implicitDefEqProofs [fb_cert_m,Formula.existsMem,Definitional.Formula.FreeClosed,
     term,hB,hR,hz,hD,hq,hW]
 
-private def Fb_cert_d {n} (φ : BinarySchema n) (ρ : Env M n) (B R z D s q W : M.Domain) : Prop :=
+private noncomputable def Fb_cert_d {n} (φ : BinarySchema n) (ρ : Env M n) (B R z D s q W : M.Domain) : Prop :=
   ∃ w, M.mem w W ∧ ∃ S, M.mem S W ∧ ∃ F, M.mem F W ∧
     M.mem w S ∧ M.MemberSubset D S ∧ Fb_support_d M B S ∧ Fb_eq_table_d M B R z S F ∧
       Fb_code_d M B R z S F (fb_code_m φ.code.erase) ((ρ.push s).push w) q
@@ -81,9 +81,9 @@ private theorem fb_supp_union_l {Q X Y Z : M.Domain} (x : Supp_d M Q X) (y : Sup
     (z : M.IsUnionOfTwo Z X Y) : Supp_d M Q Z := by
   intro t ht p hp
   rcases (z t).mp ht with ht | ht
-  · obtain ⟨s,r,c,hs,hr⟩ := x t ht p hp
+  · obtain_dep ⟨s,r,c,hs,hr⟩ := x t ht p hp
     exact ⟨s,r,c,(z s).mpr (.inl hs),hr⟩
-  · obtain ⟨s,r,c,hs,hr⟩ := y t ht p hp
+  · obtain_dep ⟨s,r,c,hs,hr⟩ := y t ht p hp
     exact ⟨s,r,c,(z s).mpr (.inr hs),hr⟩
 
 private theorem fb_finite_support_l (kp : M.Models KP) {B t : M.Domain} (ht : Name_d M B t)
@@ -91,19 +91,19 @@ private theorem fb_finite_support_l (kp : M.Models KP) {B t : M.Domain} (ht : Na
     ∃ D, Supp_d M B D ∧ M.mem t D ∧ ∀ i, M.mem (a i) D := by
   induction n with
   | zero =>
-    obtain ⟨D,dt,supp⟩ := ht
+    obtain_dep ⟨D,dt,supp⟩ := ht
     exact ⟨D,supp,dt,fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain ⟨X,sX,tX,aX⟩ := ih (fun i => a i.succ) (fun i => hs i.succ)
-    obtain ⟨Y,aY,sY⟩ := hs 0
-    obtain ⟨D,u⟩ := KP.exists_unionOfTwo kp X Y
+    obtain_dep ⟨X,sX,tX,aX⟩ := ih (fun i => a i.succ) (fun i => hs i.succ)
+    obtain_dep ⟨Y,aY,sY⟩ := hs 0
+    obtain_dep ⟨D,u⟩ := KP.exists_unionOfTwo kp X Y
     exact ⟨D,fb_supp_union_l sX sY u,(u t).mpr (.inl tX),
       Fin.cases ((u (a 0)).mpr (.inr aY)) (fun i => (u (a i.succ)).mpr (.inl (aX i)))⟩
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
 variable (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.WellFounded M.mem)
 variable (like : Setlike_d.{u,v} M) (empty : ∃ s, Name_d M B s)
-local notation "E" => ext_structure_l (name_domain_l M wf like B empty) U
+local_alias "E" => ext_structure_l (name_domain_l M wf like B empty) U
 
 include kp sep in
 /-- 对输入名的支撑与条件集收集局部有界证书。泛型在每个实际输入的见证条件以下遇到
@@ -113,10 +113,10 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     (total : ∀ x, (E).mem x A → ∃ y, φ.toBinarySchema.denote η x y) :
     ∃ C : (E).Domain, ∀ x, (E).mem x A → ∃ y, (E).mem y C ∧ φ.toBinarySchema.denote η x y := by
   have read x := ext_iff_l M wf like B empty U x
-  obtain ⟨t,tA⟩ := (read A.val).mp A.property
+  obtain_dep ⟨t,tA⟩ := (read A.val).mp A.property
   have nt : Name_d M B t := tA.elim fun _ h => h.1.1
-  obtain ⟨a,ha⟩ := Classical.axiomOfChoice fun i : Fin n => (read (η.bound i).val).mp (η.bound i).property
-  obtain ⟨D,sD,tD,aD⟩ := fb_finite_support_l kp nt a (fun i => (ha i).elim fun _ h => h.1.1)
+  obtain_dep ⟨a,ha⟩ := Classical.axiomOfChoice fun i : Fin n => (read (η.bound i).val).mp (η.bound i).property
+  obtain_dep ⟨D,sD,tD,aD⟩ := fb_finite_support_l kp nt a (fun i => (ha i).elim fun _ h => h.1.1)
   let ρ : Env M n := ⟨a,fun _ => t⟩
   let η₀ : Env E n := ⟨η.bound,fun _ => A⟩
   let δ := (((ρ.push D).push B).push R).push z
@@ -135,36 +135,36 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l kp.1,fb_below_sat_l kp.1,fb_cert_sat_l kp.1]
     rfl
-  obtain ⟨P,hP⟩ := KP.kprod_exists_l kp D B
+  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp D B
   let χ : UnarySchema (n+4) := {code := .existsE ψ.code}
-  obtain ⟨L,cut⟩ := sep χ δ P
+  obtain_dep ⟨L,cut⟩ := sep χ δ P
   have eligible x : M.mem x L ↔ M.mem x P ∧ ∃ W, ψ.toBinarySchema.denote δ x W :=
     cut x
-  obtain ⟨C,covers⟩ := KP.collection_exists_d kp ψ δ L
+  obtain_dep ⟨C,covers⟩ := KP.collection_exists_d kp ψ δ L
     (fun x hx => ((eligible x).mp hx).2)
-  obtain ⟨W,uW⟩ := KP.exists_union kp C
+  obtain_dep ⟨W,uW⟩ := KP.exists_union kp C
   let σ : Delta0UnarySchema 1 := {code := closedₛ fb_support_m (.bound 1) .newest,delta0 := deltaₛ fb_support_delta_l ..}
-  obtain ⟨K,cutK⟩ := KP.separation_exists_d kp σ ⟨fun _ => B,fun _ => B⟩ W
+  obtain_dep ⟨K,cutK⟩ := KP.separation_exists_d kp σ ⟨fun _ => B,fun _ => B⟩ W
   have family S : M.mem S K ↔ M.mem S W ∧ Fb_support_d M B S :=
     (cutK S).trans (and_congr_right fun _ => readₛ fb_support_sat_l M kp.1 ..)
-  obtain ⟨J,uJ⟩ := KP.exists_union kp K
+  obtain_dep ⟨J,uJ⟩ := KP.exists_union kp K
   have sJ : Supp_d M B J := by
     intro s hs p hp
-    obtain ⟨S,kS,sS⟩ := (uJ s).mp hs
+    obtain_dep ⟨S,kS,sS⟩ := (uJ s).mp hs
     have supp := (fb_support_iff_l M).mp ((family S).mp kS).2
-    obtain ⟨w,b,c,hw,hb⟩ := supp s sS p hp
+    obtain_dep ⟨w,b,c,hw,hb⟩ := supp s sS p hp
     exact ⟨w,b,c,(uJ w).mpr ⟨S,kS,hw⟩,hb⟩
-  obtain ⟨b,hb⟩ := g.inhabited
-  obtain ⟨I,iI⟩ := KP.exists_singleton kp b
+  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨I,iI⟩ := KP.exists_singleton kp b
   obtain ⟨τ,pairs⟩ := KP.kprod_exists_l kp J I
   have nτ : Name_d M B τ := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) sJ (fun p hp => by
-    obtain ⟨w,jw,c,ic,tag⟩ := (pairs p).mp hp
+    obtain_dep ⟨w,jw,c,ic,tag⟩ := (pairs p).mp hp
     exact ⟨w,c,tag,jw,((iI c).mp ic).symm ▸ (g.proper b hb).1⟩)
-  obtain ⟨A',vA',_⟩ := val_exists_unique_l M wf like B U nτ
+  obtain_dep ⟨A',vA',_⟩ := val_exists_unique_l M wf like B U nτ
   let A₁ : (E).Domain := ⟨A',(read A').mpr ⟨τ,vA'⟩⟩
   refine ⟨A₁,?_⟩
   intro x hx
-  obtain ⟨s,_,sp,_,sx⟩ := (val_mem_l M tA).mp hx
+  obtain_dep ⟨s,_,sp,_,sx⟩ := (val_mem_l M tA).mp hx
   have sIn := (supp_entry_l M sD tD sp).1
   have truthEnv {w : M.Domain} {y : (E).Domain} (wy : Val_d M B U w y.val) :
       Val_env_d (fun t (x : (E).Domain) => Val_d M B U t x.val) ((ρ.push s).push w) ((η₀.push x).push y) := by
@@ -186,16 +186,16 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     cases v with
     | bound i => exact Fin.cases wS (Fin.cases (sub s sIn) (fun i => sub _ (aD i))) i
     | free _ => exact sub _ tD
-  obtain ⟨y,xy⟩ := total x hx
-  obtain ⟨w,wy⟩ := (read y.val).mp y.property
-  obtain ⟨S,wS,sS⟩ := wy.elim fun _ h => h.1.1
-  obtain ⟨T,uT⟩ := KP.exists_unionOfTwo kp D S
+  obtain_dep ⟨y,xy⟩ := total x hx
+  obtain_dep ⟨w,wy⟩ := (read y.val).mp y.property
+  obtain_dep ⟨S,wS,sS⟩ := wy.elim fun _ h => h.1.1
+  obtain_dep ⟨T,uT⟩ := KP.exists_unionOfTwo kp D S
   have sT := fb_supp_union_l sD sS uT
   have sub : M.MemberSubset D T := fun d hd => (uT d).mpr (.inl hd)
   have wT : M.mem w T := (uT w).mpr (.inr wS)
-  obtain ⟨F,f⟩ := fb_eq_table_exists_l M kp sep (R := R) (z := z) sT
+  obtain_dep ⟨F,f⟩ := fb_eq_table_exists_l M kp sep (R := R) (z := z) sT
   have ev := evaluate wT sub ((fb_support_iff_l M).mpr sT) f wy
-  obtain ⟨r,hr,force⟩ := ev.2.mpr ((readTruth y).mp xy)
+  obtain_dep ⟨r,hr,force⟩ := ev.2.mpr ((readTruth y).mp xy)
   let γ := (δ.push s).push C
   let ω : UnarySchema (n+6) := {
     code := closedₛ[by
@@ -206,28 +206,28 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     refine ⟨n+6,ω,γ,fun q => ?_⟩
     simp only [ω,schema_eval,Formula.satisfies_existsMem_iff,fb_cert_sat_l kp.1]
     rfl
-  obtain ⟨q,hq,Z,zC,hZ⟩ := generic_pick_sep_l sep g win hr (by
+  obtain_dep ⟨q,hq,Z,zC,hZ⟩ := generic_pick_sep_l sep g win hr (by
     intro p hp
     have pForce := ev.1.1 r p (g.proper r hr).1 hp force
     obtain ⟨W₁,h₁⟩ := KP.exists_pair kp w T
     obtain ⟨W₂,h₂⟩ := KP.exists_insert kp W₁ F
-    obtain ⟨Z,hz⟩ := KP.exists_insert kp W₂ p
-    obtain ⟨x,tag⟩ := (kpair_interpretation_l M kp.1 (KP.exists_pair kp)).total s p
+    obtain_dep ⟨Z,hz⟩ := KP.exists_insert kp W₂ p
+    obtain_dep ⟨x,tag⟩ := (kpair_interpretation_l M kp.1 (KP.exists_pair kp)).total s p
     have xP := (hP x).mpr ⟨s,sIn,p,hp.1,tag⟩
     have xL := (eligible x).mpr ⟨xP,Z,(sat x Z).mpr ⟨s,sIn,p,hp.1,p,(hz p).mpr (.inr rfl),tag,
       below_refl_l O hp.1 hp.2.1,w,(hz w).mpr (.inl ((h₂ w).mpr (.inl ((h₁ w).mpr (.inl rfl))))),
       T,(hz T).mpr (.inl ((h₂ T).mpr (.inl ((h₁ T).mpr (.inr rfl))))),
       F,(hz F).mpr (.inl ((h₂ F).mpr (.inr rfl))),wT,sub,(fb_support_iff_l M).mpr sT,f,pForce⟩⟩
-    obtain ⟨Z,zC,check⟩ := covers x xL
-    obtain ⟨s',_,p',_,q,_,tag',qp,cert⟩ := (sat x Z).mp check
+    obtain_dep ⟨Z,zC,check⟩ := covers x xL
+    obtain_dep ⟨s',_,p',_,q,_,tag',qp,cert⟩ := (sat x Z).mp check
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
     exact ⟨q,qp,Z,zC,cert⟩)
-  obtain ⟨w,_,S,sZ,F,_,wS,sub,hS,hF,h⟩ := hZ
+  obtain_dep ⟨w,_,S,sZ,F,_,wS,sub,hS,hF,h⟩ := hZ
   have sK := (family S).mpr ⟨(uW S).mpr ⟨Z,zC,sZ⟩,hS⟩
   have wJ := (uJ w).mpr ⟨S,sK,wS⟩
-  obtain ⟨v,wv,_⟩ := val_exists_unique_l M wf like B U ⟨S,wS,(fb_support_iff_l M).mp hS⟩
+  obtain_dep ⟨v,wv,_⟩ := val_exists_unique_l M wf like B U ⟨S,wS,(fb_support_iff_l M).mp hS⟩
   let y : (E).Domain := ⟨v,(read v).mpr ⟨w,wv⟩⟩
-  obtain ⟨c,tag⟩ := (kpair_interpretation_l M kp.1 (KP.exists_pair kp)).total w b
+  obtain_dep ⟨c,tag⟩ := (kpair_interpretation_l M kp.1 (KP.exists_pair kp)).total w b
   exact ⟨y,(val_mem_l M vA').mpr ⟨w,b,⟨c,tag,(pairs c).mpr ⟨w,wJ,b,(iI b).mpr rfl,tag⟩⟩,hb,wv⟩,
     (readTruth y).mpr ((evaluate wS sub hS hF wv).2.mp ⟨q,hq,h⟩)⟩
 

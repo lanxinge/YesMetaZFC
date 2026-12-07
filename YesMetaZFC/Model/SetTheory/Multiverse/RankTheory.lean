@@ -17,16 +17,16 @@ namespace YesMetaZFC.SetTheory.Multiverse.GhTruth
 open Definitional.Project Internal FirstOrderSemantics
 open Logic FirstOrder Automation.SyntaxNatCoding
 universe u v
-local notation "s" => SetSort.set
-local notation "enc" => formula_encode pure_symbols_l
+local_alias "s" => SetSort.set
+local_alias "enc" => formula_encode pure_symbols_l
 attribute [local implicit_reducible] SetTheory.signature
 attribute [local irreducible] GhSyntax.read_m
 
-private def proj_term_m {Γ Δ : SortContext ℒ} : FirstOrder.Term ℒ Γ Δ s → Term Γ.length
+private noncomputable def proj_term_m {Γ Δ : SortContext ℒ} : FirstOrder.Term ℒ Γ Δ s → Term Γ.length
   | .bvar i => .bound i.position
   | .fvar i => .free i.index
 
-def proj_m {Γ Δ : SortContext ℒ} : FirstOrder.Formula ℒ Γ Δ → Formula 1 Γ.length
+noncomputable def proj_m {Γ Δ : SortContext ℒ} : FirstOrder.Formula ℒ Γ Δ → Formula 1 Γ.length
   | .falsum => .falsum
   | .truth => .truth
   | .equal (sort := .set) t u => .extensionalEq (proj_term_m t) (proj_term_m u)
@@ -132,11 +132,11 @@ private theorem gh_rank_finite_l (B : Mv_bg_m.{u}) (a : B.model.Domain) (L : Lis
       Smem_d B.pair_l N.code N.carrier N.rel ∧
       ∀ φ ∈ L, φ.TrueIn (native_l N) ↔ φ.TrueIn (model_l B.model) := by
   let q (φ : FirstOrder.Sentence ℒ) : Lr_formula := ⟨0, proj_m φ, proj_closed_l φ rfl⟩
-  obtain ⟨α,X,V,_,ha,reflect⟩ := ZF.lr_finite_l B.pair_l B.zf (L.map q) a
-  obtain ⟨c,R,n,mem⟩ := smdl_membership_l B.pair_l B.zf ⟨a,ha⟩
+  obtain_dep ⟨α,X,V,_,ha,reflect⟩ := ZF.lr_finite_l B.pair_l B.zf (L.map q) a
+  obtain_dep ⟨c,R,n,mem⟩ := smdl_membership_l B.pair_l B.zf ⟨a,ha⟩
   let N : B.world_m := ⟨c,X,R,n⟩
   have E := smem_ext_l B.pair_l n mem (v_transitive_l B.pair_l V) B.zf.1
-  refine ⟨α,N,V,ha,⟨n,mem⟩,fun φ hφ => ?_⟩
+  refine_pack ⟨α,N,V,ha,⟨n,mem⟩,fun φ hφ => ?_⟩
   let ρ : SetTheory.Env B.model 0 := ⟨Fin.elim0, fun _ => a⟩
   let η : SetTheory.Env N.native_l 0 := ⟨Fin.elim0, fun _ => ⟨a,ha⟩⟩
   have link := lr_model_l B.pair_l n mem (v_transitive_l B.pair_l V) (proj_m φ) (proj_closed_l φ rfl)
@@ -166,12 +166,12 @@ theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   have standard d (hd : Std_d d) : RankPrefix_d I g B.omega (v 0) a A d := by
     obtain ⟨n, dn⟩ := hd
     let L := (List.range n).map f
-    obtain ⟨α,N,V,cover,mem,ref⟩ := gh_rank_finite_l B A L
-    obtain ⟨E,space,b,hb⟩ := senv_space_l I B.zf B.omega N.spec.2.1
-    refine ⟨α,N.carrier,N.code,N.rel,E,b,V,cover,mem,space,hb,?_⟩
+    obtain_dep ⟨α,N,V,cover,mem,ref⟩ := gh_rank_finite_l B A L
+    obtain_dep ⟨E,space,b,hb⟩ := senv_space_l I B.zf B.omega N.spec.2.1
+    refine_pack ⟨α,N.carrier,N.code,N.rel,E,b,V,cover,mem,space,hb,?_⟩
     intro i hi ia
     obtain ⟨k, ki⟩ := (num_members_l B.zf.1 dn).mp hi
-    obtain ⟨φ, eq, sat⟩ := (type k.val).mp ⟨i,ki,ia⟩
+    obtain_dep ⟨φ, eq, sat⟩ := (type k.val).mp ⟨i,ki,ia⟩
     have inL : φ ∈ L := by
       have read : f k.val = φ := by
         rw [← eq]
@@ -198,13 +198,13 @@ theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     rw [eg] at eq
     exact (UnarySchema.read_open F hF ρ d).trans eq
   have ns := gh_nonstandard_l K B.natural S
-  obtain ⟨d, dc, nd⟩ := std_overspill_l B.zf.1 B.natural ns (fun d h =>
+  obtain_dep ⟨d, dc, nd⟩ := std_overspill_l B.zf.1 B.natural ns (fun d h =>
     (sep d).mpr ⟨h.elim (fun k nk => num_mem_l B.zf.1 B.natural nk), (read d).mpr (standard d h)⟩)
-  obtain ⟨α,X,c,R,E,b,V,cover,mem,space,hb,truth⟩ := (read d).mp ((sep d).mp dc).2
+  obtain_dep ⟨α,X,c,R,E,b,V,cover,mem,space,hb,truth⟩ := (read d).mp ((sep d).mp dc).2
   let N : B.world_m := ⟨c,X,R,mem.1⟩
   have keep (φ : FirstOrder.Sentence ℒ) (h : φ.TrueIn (model_l B.model)) : φ.TrueIn (native_l N) := by
     have ini := ns_above_l K B.natural ((sep d).mp dc).1 nd ⟨_,num (enc φ)⟩
-    obtain ⟨x,nx,xa⟩ := (type (enc φ)).mpr ⟨φ,rfl,h⟩
+    obtain_dep ⟨x,nx,xa⟩ := (type (enc φ)).mpr ⟨φ,rfl,h⟩
     have ax := num_unique_l B.zf.1 nx (num (enc φ)) ▸ xa
     exact (truth_read_l (M := N) B.zf D B.natural space hb hb FirstOrder.Env.empty
       (fun j => nomatch j) (fun j => nomatch j) φ).mp (truth _ ini ax)
@@ -214,7 +214,7 @@ theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   have ext := smem_ext_l I mem.1 mem.2 (v_transitive_l I V) B.zf.1
   have Z' : N.native_l.Models ZFC := (models_iff (ℳ := native_l N) ext _).mp
     (fun φ hp => (same φ).mpr (model_models_l Z φ hp))
-  exact ⟨α,N,V,cover,mem,Z',same⟩
+  exact_pack ⟨α,N,V,cover,mem,Z',same⟩
 
 /-- 以非标准有限幂集为种子取内部可数初等壳，经坍塌得到原模型的传递副本。 -/
 theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_saturated_d (model_l B.model))
@@ -227,13 +227,13 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
   let I := B.pair_l
   let K := ZF.modelsKP B.zf
   have ns := gh_nonstandard_l K B.natural S
-  obtain ⟨⟨b,bw⟩,bn⟩ := omega_nonstd_l ns
+  obtain_dep ⟨⟨b,bw⟩,bn⟩ := omega_nonstd_l ns
   obtain ⟨A,pow⟩ := ZF.exists_powerSet B.zf b
   have finite : Finite_d I B.omega b := ⟨b,bw,ZF.exists_inclusionInjection B.zf I (fun _ h => h)⟩
   have small := ZF.finite_countable_l I B.zf B.natural (ZF.finite_power_l B.zf I B.natural finite pow)
-  obtain ⟨_,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
+  obtain_dep ⟨_,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
   have trans := v_transitive_l I rank
-  obtain ⟨Y,c,R,sub,seed,count,elem⟩ :=
+  obtain_dep ⟨Y,c,R,sub,seed,count,elem⟩ :=
     selem_hull_l I Z B.natural U.spec (trans A cover) small
   let N : B.world_m := ⟨c,Y,R,sub.target⟩
   have sm := smem_sub_l I mem sub
@@ -264,7 +264,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
     induction n generalizing x with
     | zero => exact fun y hy => nx y.val ((edge y _).mp hy)
     | succ n ih =>
-      obtain ⟨a,na,step⟩ := nx
+      obtain_dep ⟨a,na,step⟩ := nx
       let a' : N.native_l.Domain := ⟨a,inside na⟩
       refine ⟨a', ih na, fun y => ?_⟩
       have same : B.model.SameMembers y.val a ↔ N.native_l.SameMembers y a' := by
@@ -308,13 +308,13 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
     rw [dite_eq_left hy]
     exact Subtype.ext hi
   obtain ⟨w,hw⟩ := ZF.exists_omega (ZFC.models_zf_l NZ)
-  obtain ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
+  obtain_dep ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
     sys ⟨r,onto⟩ ⟨e,he⟩ th
-  obtain ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem
+  obtain_dep ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem
   let Q : B.world_m := ⟨d,X,T,sm'.1⟩
   have value (x : Q.native_l.Domain) :
       ∃ a : N.native_l.Domain, B.model.PairMember I x.val a.val g := by
-    obtain ⟨a,ha,p⟩ := hg.1.1.2.2 x.val x.property
+    obtain_dep ⟨a,ha,p⟩ := hg.1.1.2.2 x.val x.property
     exact ⟨⟨a,ha⟩,p⟩
   obtain ⟨q,hq⟩ := Classical.axiomOfChoice value
   have qi : Function.Injective q := by
@@ -323,7 +323,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
     exact Subtype.ext (hg.1.2 _ _ _ p (hq y))
   have qo : Function.Surjective q := by
     intro a
-    obtain ⟨x,hx,p⟩ := hg.2 a.val a.property
+    obtain_dep ⟨x,hx,p⟩ := hg.2 a.val a.property
     exact ⟨⟨x,hx⟩,Subtype.ext (hg.1.1.1.2 _ _ _ (hq ⟨x,hx⟩) p)⟩
   have qm (x y : Q.native_l.Domain) : Q.native_l.mem x y ↔ N.native_l.mem (q x) (q y) :=
     (smem_member_l I sm'.1 sm'.2 x y).trans
@@ -332,7 +332,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
   have QZ := gh_mem_models_l (M := N.native_l) (N := Q.native_l) p
     (fun x => ⟨q x,qi (hp (q x))⟩) (fun x y => by rw [qm,hp,hp]) NZ
   obtain ⟨i,hi⟩ := count
-  exact ⟨Q,QZ,ZF.exists_compositionInjection B.zf I hg.1 hi,tr,sm',
+  exact_pack ⟨Q,QZ,ZF.exists_compositionInjection B.zf I hg.1 hi,tr,sm',
     j ∘ q,hj.1.comp qi,hj.2.comp qo,fun x y => (qm x y).trans (hm _ _)⟩
 
 end YesMetaZFC.SetTheory.Multiverse.GhTruth

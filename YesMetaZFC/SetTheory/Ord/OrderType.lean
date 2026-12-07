@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Card.CantorBernstein
 import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Semantics
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 良序的序型
 本文件为集合编码良序建立 Mostowski 坍缩所需的对象语言谓词与纸面语义。最终得到的
@@ -20,19 +21,19 @@ structure IsSetCodedWellOrder {ℳ : Structure.{u}}
           ∀ value, ℳ.mem value subset →
             ℳ.SameMembers candidate value ∨
               ℳ.PairMember 𝕀 candidate value relation
-def IsPredecessorSet {ℳ : Structure.{u}}
+noncomputable def IsPredecessorSet {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (predecessors relation carrier current : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value predecessors ↔
     ℳ.mem value carrier ∧
       ℳ.PairMember 𝕀 value current relation
-def IsRelationInitialSegment {ℳ : Structure.{u}}
+noncomputable def IsRelationInitialSegment {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (segment relation carrier : ℳ.Domain) : Prop :=
   ℳ.MemberSubset segment carrier ∧
     ∀ current, ℳ.mem current segment →
       ∀ predecessor, ℳ.mem predecessor carrier →
         ℳ.PairMember 𝕀 predecessor current relation →
           ℳ.mem predecessor segment
-def IsWellOrderCollapseFunction {ℳ : Structure.{u}}
+noncomputable def IsWellOrderCollapseFunction {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (function relation carrier domain : ℳ.Domain) : Prop :=
   ℳ.IsSetFunction 𝕀 function ∧
     ℳ.IsDomainOf 𝕀 domain function ∧
@@ -44,7 +45,7 @@ def IsWellOrderCollapseFunction {ℳ : Structure.{u}}
                 ℳ.mem predecessor domain ∧
                   ℳ.PairMember 𝕀 predecessor current relation ∧
                     ℳ.PairMember 𝕀 predecessor member function
-def IsWellOrderCollapseValue {ℳ : Structure.{u}}
+noncomputable def IsWellOrderCollapseValue {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier current value : ℳ.Domain) : Prop :=
   ∃ predecessors function,
     ℳ.IsPredecessorSet 𝕀
@@ -56,25 +57,25 @@ end Structure
 namespace Definitional
 namespace Project
 namespace Formula
-def isSetCodedWellOrder (𝒞 : OrderedPairConvention)
+noncomputable def isSetCodedWellOrder (𝒞 : OrderedPairConvention)
     {depth : Nat} (relation carrier : Term depth) : Formula 1 depth :=
   .conj (isRelation 𝒞 relation) (isWellOrderRelation 𝒞 relation carrier)
 derive_free_closed isSetCodedWellOrder
-def isPredecessorSet (𝒞 : OrderedPairConvention)
+noncomputable def isPredecessorSet (𝒞 : OrderedPairConvention)
     {depth : Nat} (predecessors relation carrier current : Term depth) :
     Formula 1 depth :=
   .forallE <| .iff (.mem Term.newest predecessors.weaken) <|
     .conj (.mem Term.newest carrier.weaken) (orderedPairMem 𝒞 Term.newest current.weaken
         relation.weaken)
 derive_free_closed isPredecessorSet
-def isRelationInitialSegment (𝒞 : OrderedPairConvention)
+noncomputable def isRelationInitialSegment (𝒞 : OrderedPairConvention)
     {depth : Nat} (segment relation carrier : Term depth) :
     Formula 1 depth :=
   .conj (subset segment carrier) <|
     forallMem segment <| forallMem carrier.weaken <| .imp (orderedPairMem 𝒞 Term.newest (.bound 1)
         relation.weaken.weaken) (.mem Term.newest segment.weaken.weaken)
 derive_free_closed isRelationInitialSegment
-def isWellOrderCollapseFunction (𝒞 : OrderedPairConvention)
+noncomputable def isWellOrderCollapseFunction (𝒞 : OrderedPairConvention)
     {depth : Nat} (function relation carrier domain : Term depth) :
     Formula 1 depth :=
   .conj (isFunction 𝒞 function) <| .conj (isDomain 𝒞 domain function) <| .conj (isRelationInitialSegment 𝒞 domain relation carrier) <|
@@ -86,7 +87,7 @@ def isWellOrderCollapseFunction (𝒞 : OrderedPairConvention)
             orderedPairMem 𝒞 Term.newest (.bound 1)
               function.weaken.weaken.weaken.weaken
 derive_free_closed isWellOrderCollapseFunction
-def isWellOrderCollapseValue (𝒞 : OrderedPairConvention)
+noncomputable def isWellOrderCollapseValue (𝒞 : OrderedPairConvention)
     {depth : Nat} (relation carrier current value : Term depth) :
     Formula 1 depth :=
   .existsE <| .existsE <| .conj (isPredecessorSet 𝒞 (.bound 1)
@@ -228,23 +229,23 @@ theorem satisfies_isWellOrderCollapseValue_iff
 end Formula
 namespace BinarySchema
 /-- 用逆双射把序数隶属关系传输到目标载体。 -/
-def transportedOrdinalMembership (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def transportedOrdinalMembership (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) <| .conj (Formula.orderedPairMem 𝒞
       (.bound 2) (.bound 0) (.bound 4)) (.mem (.bound 1) (.bound 0))
-def wellOrderCollapseValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def wellOrderCollapseValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)
 end BinarySchema
 namespace UnarySchema
 /-- 从固定载体中分离当前点的全部严格前驱。 -/
-def wellOrderPredecessorMembership (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def wellOrderPredecessorMembership (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ Formula.orderedPairMem 𝒞
     Term.newest (.bound 2) (.bound 1)
 /-- 从良序载体中分离函数值落入固定子集的输入。 -/
-def wellOrderRangePreimageMembership (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def wellOrderRangePreimageMembership (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ Formula.existsMem (.bound 2) <|
     Formula.orderedPairMem 𝒞 (.bound 1) Term.newest (.bound 2)
 /-- 当前点的良序坍缩值存在且唯一。 -/
-def wellOrderCollapseValueExistsUnique (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def wellOrderCollapseValueExistsUnique (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ .conj (.existsE <| Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)) <|
     .forallE <| .forallE <| .imp (.conj (Formula.isWellOrderCollapseValue 𝒞 (.bound 3) (.bound 4) (.bound 2) (.bound 1)) (Formula.isWellOrderCollapseValue 𝒞
           (.bound 3) (.bound 4) (.bound 2) (.bound 0))) (Formula.extensionalEq (.bound 1) (.bound 0))
@@ -833,7 +834,7 @@ theorem exists_wellOrderCollapseFunction
 end ZF
 namespace Structure
 /-- `ordinal` 是集合编码良序的规范坍缩值域。 -/
-def IsWellOrderType {ℳ : Structure.{u}}
+noncomputable def IsWellOrderType {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier ordinal : ℳ.Domain) : Prop :=
   ∃ function,
     ℳ.IsWellOrderCollapseFunction 𝕀
@@ -844,7 +845,7 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- `ordinal` 是集合编码良序的规范坍缩值域。 -/
-def isWellOrderType (𝒞 : OrderedPairConvention)
+noncomputable def isWellOrderType (𝒞 : OrderedPairConvention)
     {depth : Nat} (relation carrier ordinal : Term depth) : Formula 1 depth :=
   .existsE <| .conj (isWellOrderCollapseFunction 𝒞 Term.newest
       relation.weaken carrier.weaken carrier.weaken) (isRange 𝒞 ordinal.weaken Term.newest)
@@ -1382,7 +1383,7 @@ theorem exists_wellOrderRealization_of_ordinalInjection
         hInverse.1.1.1.2 current
           rightOrdinal value hRightValue hCurrentValue
       simpa [hLeftEq, hRightEq] using hMember
-  exact ⟨carrier, relation, hCarrierSubset, hRelationOn,
+  exact_pack ⟨carrier, relation, hCarrierSubset, hRelationOn,
     hOrder, inverse, hCollapse, hInverseRange⟩
 end ZF
 end SetTheory

@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_projection_d / td_projection_m (ω U₁ U₂ Y F S x) in M using I, hZF, hZF.1 :=
   ⟪∃ q a b,
@@ -30,21 +30,21 @@ theorem td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b : M.Domain}
   have f₀ := fn0_function_l (ZF.modelsKP hZF) fx
   have f₁ := fn0_function_l (ZF.modelsKP hZF) fa
   have f₂ := fn0_function_l (ZF.modelsKP hZF) fb
-  obtain ⟨_,Z,q,_,_,fq,join⟩ := tg_join_exists_l I hZF f₀ f₁ f₂
+  obtain_dep ⟨_,Z,q,_,_,fq,join⟩ := tg_join_exists_l I hZF f₀ f₁ f₂
   have sub {r f l : M.Domain} (rest : M.IsRestrictionOf I r f l) : M.MemberSubset r f := by
     intro p hp
-    obtain ⟨i,z,pair⟩ := rest.1 p hp
-    obtain ⟨t,pair',ht⟩ := ((rest.2 i z).mp ⟨p,pair,hp⟩).2
+    obtain_dep ⟨i,z,pair⟩ := rest.1 p hp
+    obtain_dep ⟨t,pair',ht⟩ := ((rest.2 i z).mp ⟨p,pair,hp⟩).2
     exact kpair_unique_l M hZF.1 pair' pair ▸ ht
   have cofinal : Tg_cofinal_branch_d hZF ω Z S q := by
     refine ⟨fn0_of_function_l (ZF.modelsKP hZF) fq,?_⟩
     intro n hn
-    obtain ⟨l,s,u,v,nl,hl,rs,ru,rv,_,_,_,t,ht,joined⟩ := nodes n hn
-    exact ⟨l,t,nl,hl,ht,joined.1,
+    obtain_dep ⟨l,s,u,v,nl,hl,rs,ru,rv,_,_,_,t,ht,joined⟩ := nodes n hn
+    exact_pack ⟨l,t,nl,hl,ht,joined.1,
       Tg_join_d.subset_l joined join f₀.1 f₁.1 f₂.1
         (hw.transitive (ZF.modelsKP hZF) l hl) (sub rs) (sub ru) (sub rv)⟩
-  obtain ⟨typed,branch⟩ := cofinal.branch_l hZF hw space tree
-  exact ⟨q,a,b,fa,onto,fb,typed,branch,join⟩
+  obtain_dep ⟨typed,branch⟩ := cofinal.branch_l hZF hw space tree
+  exact_pack ⟨q,a,b,fa,onto,fb,typed,branch,join⟩
 
 /-! 给定共尾节点列及第一坐标满射时，直接得到 demanding projection。
 
@@ -57,8 +57,8 @@ theorem Td_projection_d.of_cofinal_branch_l
     (fb : Fn0_d ω U₂ b) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (join : Tg_join_d I ω x a b q) :
     Td_projection_d hZF ω U₁ U₂ Y F S x := by
-  obtain ⟨typed, branch⟩ := h.branch_l hZF hw space tree
-  exact ⟨q, a, b, fa, onto, fb, typed, branch, join⟩
+  obtain_dep ⟨typed, branch⟩ := h.branch_l hZF hw space tree
+  exact_pack ⟨q, a, b, fa, onto, fb, typed, branch, join⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -71,7 +71,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_counter_d.projection_l
     {ω X U₁ U₂ Y F S x V H L G J B W O e τ : M.Domain}
@@ -79,16 +79,16 @@ theorem Dg_counter_d.projection_l
     (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e) (onto : M.IsSetSurjectiveOnto I e ω U₁)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (win : Cg_win_d I true ω V H J B W τ) : Td_projection_d hZF ω U₁ U₂ Y F S x := by
-  obtain ⟨h,hf,_,legal,values⟩ := game.enumerated_play_l hZF hw ef win
-  obtain ⟨b,fb,_,nodes⟩ := game.weave_run_l hZF hw ef hf legal values
+  obtain_dep ⟨h,hf,_,legal,values⟩ := game.enumerated_play_l hZF hw ef win
+  obtain_dep ⟨b,fb,_,nodes⟩ := game.weave_run_l hZF hw ef hf legal values
   apply td_projection_of_nodes_l hZF hw fx ef onto fb space tree
   intro n hn
-  obtain ⟨l,_,_,s,a,b₀,succ,hl,_,_,rs,ra,rb,node⟩ := nodes n hn
-  exact ⟨l,s,a,b₀,succ.predecessor_mem,hl,rs,ra,rb,node⟩
+  obtain_dep ⟨l,_,_,s,a,b₀,succ,hl,_,_,rs,ra,rb,node⟩ := nodes n hn
+  exact_pack ⟨l,s,a,b₀,succ.predecessor_mem,hl,rs,ra,rb,node⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "hZ" => ZFC.models_zf_l hZFC
-local notation "K" => kp_pair_l (ZF.modelsKP hZ)
+local_alias "hZ" => ZFC.models_zf_l hZFC
+local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 7.3：不属于 demanding projection 时，原补树游戏的 I 有实际胜策。 -/
 theorem Dg_counter_d.first_wins_l
@@ -97,8 +97,8 @@ theorem Dg_counter_d.first_wins_l
     (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e) (onto : M.IsSetSurjectiveOnto K e ω U₁)
     (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : ∃ τ, Cg_win_d K false ω V H J B W τ := by
-  obtain ⟨o,_,ho⟩ := hw.1.1
-  obtain ⟨z,hz,_⟩ := ef.2.1 o ho
+  obtain_dep ⟨o,_,ho⟩ := hw.1.1
+  obtain_dep ⟨z,hz,_⟩ := ef.2.1 o ho
   rcases game.determined_l hZFC hw ((game.alphabet z).mpr (Or.inl hz)) with ⟨τ,win⟩ | won
   · exact (outside (game.projection_l hZ hw fx ef onto space tree win)).elim
   · exact won
@@ -115,33 +115,33 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_negative_game_l {ω : M.Domain} (hw : M.IsOmega ω) (X U₁ U₂ S : M.Domain) :
     ∃ F J B W, Fseq_space_d I ω X F ∧ M.IsFunctionSpace I B ω X ∧
       (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
       ∀ f, M.mem f W ↔ M.mem f B ∧ Dg_first_win_d hZF ω U₁ U₂ S f := by
-  obtain ⟨F,finite⟩ := ZF.fseq_space_exists_l I hZF hw X
-  obtain ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨F,finite⟩ := ZF.fseq_space_exists_l I hZF hw X
+  obtain_dep ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω X
   let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain ⟨J,js⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => ω,fun _ => ω⟩ ω
+  obtain_dep ⟨J,js⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => ω,fun _ => ω⟩ ω
   have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
     (js n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 ..)
-  obtain ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
-  exact ⟨F,J,B,W,finite,runs,turns,payoff⟩
+  obtain_dep ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
+  exact_pack ⟨F,J,B,W,finite,runs,turns,payoff⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "hZ" => ZFC.models_zf_l hZFC
-local notation "K" => kp_pair_l (ZF.modelsKP hZ)
+local_alias "hZ" => ZFC.models_zf_l hZFC
+local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 7.3 的完整参数谓词版本，满射由原环境提供并实际用于对弈。 -/
 theorem td_outside_first_win_l {ω X U₁ U₂ Y F S x e : M.Domain}
     (hw : M.IsOmega ω) (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e)
     (onto : M.IsSetSurjectiveOnto K e ω U₁) (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : Dg_first_win_d hZ ω U₁ U₂ S x := by
-  obtain ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
+  obtain_dep ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
   obtain ⟨τ,win⟩ := game.first_wins_l hZFC hw fx ef onto space tree outside
-  exact ⟨V,H,L,G,J,B,W,O,τ,game,win⟩
+  exact_pack ⟨V,H,L,G,J,B,W,O,τ,game,win⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -149,8 +149,8 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 7.4 所用的实际反策略：只需指定游戏和一个可选 U₁ 字母。 -/
 theorem Dg_counter_d.second_wins_l {ω U₁ U₂ x S V F L G J B W O z : M.Domain}
@@ -172,8 +172,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Dg_counter_d.second_control_l
     {ω U₁ U₂ x S V F L G J B W O z : M.Domain}
@@ -182,7 +182,7 @@ theorem Dg_counter_d.second_control_l
     (outside : ¬ Dg_first_win_d hZF ω U₁ U₂ S x) :
     ∃ τ e R, (∀ y, ¬ M.mem y e) ∧ Cg_control_d I true ω e V F L G J τ R := by
   obtain ⟨τ,win⟩ := game.second_wins_l hZFC hw hz outside
-  obtain ⟨e,R,empty,control⟩ := game.control_l hZF hw win
+  obtain_dep ⟨e,R,empty,control⟩ := game.control_l hZF hw win
   exact ⟨τ,e,R,empty,control⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -195,21 +195,21 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_projection_d.space_l {ω U V Y F Z G S x : M.Domain}
     (projection : Td_projection_d hZF ω U V Y F S x) (hw : M.IsOmega ω)
     (old : Fseq_space_d I ω Y F) (space : Fseq_space_d I ω Z G) (tree : Tree_d G S) :
     Td_projection_d hZF ω U V Z G S x := by
-  obtain ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
+  obtain_dep ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
   have cofinal : Tg_cofinal_branch_d hZF ω Y S q := by
     refine ⟨fq,?_⟩
     intro n hn
-    obtain ⟨m,sm,hm⟩ := hw.1.2 n hn
-    obtain ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) hm
+    obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
+    obtain_dep ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) hm
     have sub := (ds_restrict_iff_l I fs (fn0_function_l (ZF.modelsKP hZF) fq).1).mp rest
-    exact ⟨m,s,sm.predecessor_mem,hm,branch s ((old s).mpr ⟨m,hm,fs⟩) sub,⟨fs.1,fs.2.1⟩,sub⟩
-  obtain ⟨typed,branch⟩ := cofinal.branch_l hZF hw space tree
-  exact ⟨q,a,b,fa,onto,fb,typed,branch,join⟩
+    exact_pack ⟨m,s,sm.predecessor_mem,hm,branch s ((old s).mpr ⟨m,hm,fs⟩) sub,⟨fs.1,fs.2.1⟩,sub⟩
+  obtain_dep ⟨typed,branch⟩ := cofinal.branch_l hZF hw space tree
+  exact_pack ⟨q,a,b,fa,onto,fb,typed,branch,join⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

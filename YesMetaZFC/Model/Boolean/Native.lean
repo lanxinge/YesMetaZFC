@@ -31,7 +31,7 @@ theorem prop_join_iff (p q : Prop) : prop_algebra.join p q ↔ p ∨ q := by
 
 variable {σ : Signature.{u, v, w}} (ℳ : Structure.{u, v, w, x} σ)
 
-def native_map : Fn_map ℳ (BV_str.top_structure prop_algebra.toBA_alg (native_str ℳ)) where
+noncomputable def native_map : Fn_map ℳ (BV_str.top_structure prop_algebra.toBA_alg (native_str ℳ)) where
   map _ := id
   function_eq a ts := congrArg (ℳ.funcInterp a) (Values.map_id ts).symm
 

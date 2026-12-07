@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A : M.Domain}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
@@ -23,7 +23,7 @@ theorem Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A : M.Domain}
     (hP : Rt_source_d I Y S D u P) (hQ : Rt_source_d I Y S E v Q) (hA : M.mem A P) :
     ∃ B, M.mem B Q ∧ Pull_d E t A B := by
   have en := ext.native_l I source.2.1
-  obtain ⟨Z, hZ, trA⟩ := (hP A).mp hA
+  obtain_dep ⟨Z, hZ, trA⟩ := (hP A).mp hA
   let z : (smdl_structure_l I (R := S) source.2.1).Domain := ⟨Z, hZ⟩
   let ρ : Env (smdl_structure_l I (R := S) source.2.1) 2 := ⟨Fin.cases p (fun _ => z), fun _ => z⟩
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
@@ -32,13 +32,13 @@ theorem Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A : M.Domain}
       Rd_entry_d y.val Z S ∧ Rd_entry_d x y p := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, rd_entry0_sat_l en]; rfl
-  obtain ⟨H, hH, cut⟩ := sc_separate_raw_l I hZF hω hm theory source hq φ ρ e
-  obtain ⟨B, trB⟩ := rt_trace_exists_l I hZF E v S H
+  obtain_dep ⟨H, hH, cut⟩ := sc_separate_raw_l I hZF hω hm theory source hq φ ρ e
+  obtain_dep ⟨B, trB⟩ := rt_trace_exists_l I hZF E v S H
   refine ⟨B, (hQ B).mpr ⟨H, hH, trB⟩, fun s => ?_⟩
   by_cases hs : M.mem s E
-  · obtain ⟨r, hr, hsr⟩ := ft.2.1 s hs
-    obtain ⟨x, hx, hsx⟩ := fv.2.1 s hs
-    obtain ⟨y, hy, hry⟩ := fu.2.1 r hr
+  · obtain_dep ⟨r, hr, hsr⟩ := ft.2.1 s hs
+    obtain_dep ⟨x, hx, hsx⟩ := fv.2.1 s hs
+    obtain_dep ⟨y, hy, hry⟩ := fu.2.1 r hr
     let x' : (smdl_structure_l I (R := S) source.2.1).Domain := ⟨x, hx⟩
     let y' : (smdl_structure_l I (R := S) source.2.1).Domain := ⟨y, hy⟩
     have xy := (rf_val_native_l I source.2.1 en x' y' p).mp (comm s r x y hsr hsx hry)

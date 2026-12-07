@@ -14,15 +14,15 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def universeSpec : Formula S [] [s] := .equal (.fvar .here)
+noncomputable def universeSpec : Formula S [] [s] := .equal (.fvar .here)
   (Nonlogical.BasicSetTheory.union_term (Nonlogical.BasicSetTheory.range_term Nonlogical.BasicSetTheory.finite_hierarchy_term))
-def universeGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation universeSpec
-def hereditaryCondition : Formula S [] [s] := Nonlogical.BasicSetTheory.hereditarily_finite_condition (.fvar .here)
-def hereditaryGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation hereditaryCondition
+noncomputable def universeGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation universeSpec
+noncomputable def hereditaryCondition : Formula S [] [s] := Nonlogical.BasicSetTheory.hereditarily_finite_condition (.fvar .here)
+noncomputable def hereditaryGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation hereditaryCondition
 
 theorem universe_functional (hℳ : Theory.Models ℳ theory) :
     ∃ output : Carrier ℳ, universeGraph.satisfies (templateEnv (.cons output .nil)) ∧
@@ -35,18 +35,18 @@ theorem universe_functional (hℳ : Theory.Models ℳ theory) :
     openFormula_correct (PureSetStage.expansion hℳ) (PureSetStage.realizes hℳ) universeSpec (.cons candidate .nil)
   exact ⟨output,(hCorrect output).mpr rfl,fun other hOther => (hCorrect other).mp hOther⟩
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .finiteUniverse => universeGraph
   | symbol => PureSetStage.functionGraph symbol
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .finiteUniverse => true
   | symbol => PureSetStage.functionCovered symbol
-def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool
+noncomputable def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool
   | .isHereditarilyFinite => true
   | symbol => PureNaturalRelations.relationCovered symbol
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation symbol := match symbol with

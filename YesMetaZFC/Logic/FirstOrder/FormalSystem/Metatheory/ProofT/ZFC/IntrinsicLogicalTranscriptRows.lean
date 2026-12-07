@@ -40,12 +40,12 @@ structure SpecializationRow
   body : Formula σ [sort] free
   replacement : Term σ [] free sort
 
-def specialization_row_result
+noncomputable def specialization_row_result
     {σ : Signature} {sort : σ.SortSymbol} {free : SortContext σ}
     (row : SpecializationRow σ sort free) : Formula σ [] free :=
   Formula.instantiateTop row.replacement row.body
 
-def specialization_row_formula_code
+noncomputable def specialization_row_formula_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : SpecializationRow σ sort free) : SetOpenTerm [] :=
@@ -53,7 +53,7 @@ def specialization_row_formula_code
     (quote row.body : SetOpenTerm [])
     (quote (specialization_row_result row) : SetOpenTerm [])
 
-def specialization_row_certificate_code
+noncomputable def specialization_row_certificate_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : SpecializationRow σ sort free) : SetOpenTerm [] :=
@@ -209,7 +209,7 @@ structure ForallDistributionRow
   antecedent : Formula σ [sort] free
   consequent : Formula σ [sort] free
 
-def forall_distribution_row_formula_code
+noncomputable def forall_distribution_row_formula_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : ForallDistributionRow σ sort free) : SetOpenTerm [] :=
@@ -217,7 +217,7 @@ def forall_distribution_row_formula_code
     (quote row.antecedent : SetOpenTerm [])
     (quote row.consequent : SetOpenTerm [])
 
-def forall_distribution_row_certificate_code
+noncomputable def forall_distribution_row_certificate_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : ForallDistributionRow σ sort free) : SetOpenTerm [] :=
@@ -336,21 +336,21 @@ structure VacuousForallRow
     (σ : Signature) (sort : σ.SortSymbol) (free : SortContext σ) where
   body : Formula σ [] free
 
-def vacuous_forall_row_formula_code
+noncomputable def vacuous_forall_row_formula_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=
   intrinsic_vacuous_forall_axiom_code_term
     (quote row.body : SetOpenTerm [])
 
-def vacuous_forall_row_branch_code
+noncomputable def vacuous_forall_row_branch_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=
   vacuous_forall_certificate_code_term
     (quote row.body : SetOpenTerm [])
 
-def vacuous_forall_row_certificate_code
+noncomputable def vacuous_forall_row_certificate_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=

@@ -27,7 +27,7 @@ theorem ch_forcing_l (hZFC : M.Models ZFC) :
   obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
   obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF J ω
   obtain ⟨A, hA⟩ := ZF.exists_powerSet hZF ω
-  obtain ⟨B, R, hB, hR, O, hc⟩ := collapse_closed_l M hZFC hω κ A
+  obtain_dep ⟨B, R, hB, hR, O, hc⟩ := collapse_closed_l M hZFC hω κ A
   have hD := closed_distributive_l O hZF (ZFC.dc_l J hZFC hω) hω hc
   obtain ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
   have hoB := (hB o).mpr (coll_empty_l J ho)
@@ -37,7 +37,7 @@ theorem ch_forcing_l (hZFC : M.Models ZFC) :
   let hEZF := ZFC.models_zf_l hE
   let K := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hEZF))
   obtain ⟨b, hb⟩ := hU.inhabited
-  obtain ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have he' a y : E.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y := he a y
   have hωE : E.IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he' hZF
     (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d (ZF.modelsKP hEZF) T (e ω))
@@ -51,15 +51,15 @@ theorem ch_forcing_l (hZFC : M.Models ZFC) :
       obtain ⟨c, hc, rfl⟩ := (he' a y).mp hy
       exact (image_member_l e hi he').mpr ((hA a).mp ha c hc)
     · intro hX
-      obtain ⟨t, _, ht⟩ := value_name_l X
-      obtain ⟨w, hw, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 ω
-      obtain ⟨a, s, ha, has, hs⟩ := no_new_reals_l O hZF hU hD hb hw (hv ω w hw) ht hX
+      obtain_dep ⟨t, _, ht⟩ := value_name_l X
+      obtain_dep ⟨w, hw, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 ω
+      obtain_dep ⟨a, s, ha, has, hs⟩ := no_new_reals_l O hZF hU hD hb hw (hv ω w hw) ht hX
       exact (he' A X).mpr ⟨a, (hA a).mpr ha, qval_unique_l (hv a s has) hs⟩
   have hsmall α (hα : E.mem α (e κ)) : E.CardinalLessOrEqual K α (e ω) := by
     obtain ⟨a, ha, rfl⟩ := (he' κ α).mp hα
     obtain ⟨f, hf⟩ := (hκ.2 a (hκ.1.mem ha)).mp ha
     exact ⟨e f, image_injection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hEZF)) e hi he' hf⟩
-  obtain ⟨F, hF, hs⟩ := collapse_surjection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hEZF))
+  obtain_dep ⟨F, hF, hs⟩ := collapse_surjection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hEZF))
     O hZFC hU hω hb hB hR (hκ.not_cardinalLessOrEqual (ZF.modelsKP hZF))
     ⟨o, (hA o).mpr (fun x hx => False.elim (ho x hx))⟩ e hi he' hv
   have hCH := ZFC.continuum_bound_l K hE hωE hAE hκE hsmall (ZFC.surjection_bound_l K hE hF hs)
@@ -76,14 +76,14 @@ theorem ch_extension_l (hZFC : M.Models ZFC)
     ∃ B R U, Cond_order_d M B R B ∧ Generic_d M B R B U ∧
       (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models
         (ZFC_CH kpair_convention_l) := by
-  obtain ⟨B, R, O, ⟨p, hp, hn⟩, hCH⟩ := ch_forcing_l M hZFC
-  obtain ⟨U, hU, _⟩ := internal_generic_l O e he hp hn
-  exact ⟨B, R, U, O, hU, hCH U hU⟩
+  obtain_dep ⟨B, R, O, ⟨p, hp, hn⟩, hCH⟩ := ch_forcing_l M hZFC
+  obtain_dep ⟨U, hU, _⟩ := internal_generic_l O e he hp hn
+  exact_pack ⟨B, R, U, O, hU, hCH U hU⟩
 
 /-- 实际 ZFC＋CH 力迫模型：地模型来自原小图模型的可数初等子结构。 -/
 theorem ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_CH kpair_convention_l) := by
-  obtain ⟨M, hZFC, _, e, he⟩ := countable_ground_l
-  obtain ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
+  obtain_dep ⟨M, hZFC, _, e, he⟩ := countable_ground_l
+  obtain_dep ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
   exact ⟨extension_l M (ZFC.models_zf_l hZFC) B R B U, hCH⟩
 
 end YesMetaZFC.Model.Forcing.Internal

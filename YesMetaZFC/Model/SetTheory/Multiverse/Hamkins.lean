@@ -38,7 +38,7 @@ structure Mv_axioms_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop whe
 
 /-- Hamkins《The set-theoretic multiverse》第 9 节的反射原则：M 在 N 中的像
     恰是某个秩段，且这个像对整个 N 初等。 -/
-def Mv_reflection_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop :=
+noncomputable def Mv_reflection_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop :=
   ∀ M : B.world_m, C M.code → ∃ (N : B.world_m) (z : N.zfc_d B.omega)
     (θ X : N.native_l.Domain) (j : B.model.Domain), C N.code ∧ N.native_l.IsOrdinal θ ∧
     V_d (B.local_pair_l z) θ X ∧ Smap_d B.pair_l B.omega M.code N.code M.carrier N.carrier j ∧
@@ -46,7 +46,7 @@ def Mv_reflection_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop :=
       ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l x.val y.val j
 
 /-- 同节的 L 吸收原则：观察者满足 V=L，并把原世界读成一个可数传递集合。 -/
-def Mv_absorption_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop :=
+noncomputable def Mv_absorption_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop :=
   ∀ M : B.world_m, C M.code → ∃ (N : B.world_m) (z : N.zfc_d B.omega),
     C N.code ∧ N.native_l.SatisfiesSentence Axioms.vl_axiom ∧
     B.observes_d N M z (fun V K => K.countable_d V.omega ∧

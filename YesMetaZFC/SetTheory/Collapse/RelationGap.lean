@@ -18,13 +18,13 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
       ∀ a α β, M.PairMember I a α L → M.PairMember I a β H →
         M.mem α β ∧ ∀ b γ, M.mem b T → Rd_entry_d b a R → M.PairMember I b γ H → M.mem γ α := by
   classical
-  obtain ⟨z, hz, hzω⟩ := hω.1.1
-  obtain ⟨o, ho, hoω⟩ := hω.1.2 z hzω
+  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
   have ne : z ≠ o := fun e => hz z (e ▸ ho.predecessor_mem)
-  obtain ⟨D, hd⟩ := KP.exists_pair (ZF.modelsKP hZF) z o
+  obtain_dep ⟨D, hd⟩ := KP.exists_pair (ZF.modelsKP hZF) z o
   have tags i : M.mem i D ↔ i = z ∨ i = o := hd i
-  obtain ⟨E, he⟩ := ZF.exists_inclusionInjection hZF I (fun i hi => ((tags i).mp hi).elim (fun e => e ▸ hzω) (fun e => e ▸ hoω))
-  obtain ⟨X, hx⟩ := ZF.exists_cartesianProduct hZF I T D
+  obtain_dep ⟨E, he⟩ := ZF.exists_inclusionInjection hZF I (fun i hi => ((tags i).mp hi).elim (fun e => e ▸ hzω) (fun e => e ▸ hoω))
+  obtain_dep ⟨X, hx⟩ := ZF.exists_cartesianProduct hZF I T D
   have count := ZF.countable_product_l I hZF hω hc ⟨E, he⟩ hx
   let ρ : Env M 3 := ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push z).push o
   let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
@@ -37,7 +37,7 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
       ((i = o ∧ j = z ∧ Rd_entry_d a b R) ∨ (a = b ∧ i = z ∧ j = o)) := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, rd_entry_sat_l hZF.1]; rfl
-  obtain ⟨Q, _, eqn⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ X
+  obtain_dep ⟨Q, _, eqn⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ X
   have edge {p q a b i j} (pp : I.Codes p a i) (qq : I.Codes q b j) :
       Rd_entry_d p q Q ↔ M.mem p X ∧ M.mem q X ∧
         ((i = o ∧ j = z ∧ Rd_entry_d a b R) ∨ (a = b ∧ i = z ∧ j = o)) := by
@@ -54,27 +54,27 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     let ψ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
       (𝒞.code .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)))) }
     let η : Env M 1 := ⟨fun _ => Y, fun _ => Y⟩
-    obtain ⟨C, hc'⟩ := ZF.separation_exists_d hZF ψ η T
+    obtain_dep ⟨C, hc'⟩ := ZF.separation_exists_d hZF ψ η T
     have ec a : M.mem a C ↔ M.mem a T ∧ ∃ i p, I.Codes p a i ∧ M.mem p Y := by
       simpa only [ψ, schema_eval, Formula.satisfies_exists_iff,
         Formula.satisfies_conj_iff, I.satisfies_code_iff, Formula.satisfies_mem_iff] using! hc' a
-    obtain ⟨p, hpY⟩ := hn
-    obtain ⟨a, ha, i, _, pp⟩ := (hx p).mp (sub p hpY)
-    obtain ⟨a, haC, least⟩ := hw C (fun a h => ((ec a).mp h).1) ⟨a, (ec a).mpr ⟨ha, i, p, pp, hpY⟩⟩
-    obtain ⟨ha, i, p, pp, hpY⟩ := (ec a).mp haC
+    obtain_dep ⟨p, hpY⟩ := hn
+    obtain_dep ⟨a, ha, i, _, pp⟩ := (hx p).mp (sub p hpY)
+    obtain_dep ⟨a, haC, least⟩ := hw C (fun a h => ((ec a).mp h).1) ⟨a, (ec a).mpr ⟨ha, i, p, pp, hpY⟩⟩
+    obtain_dep ⟨ha, i, p, pp, hpY⟩ := (ec a).mp haC
     obtain ⟨p₀, pz⟩ := I.total a z
     by_cases h₀ : M.mem p₀ Y
     · refine ⟨p₀, h₀, fun q hq e => ?_⟩
-      obtain ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
+      obtain_dep ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
       rcases ((edge qq pz).mp e).2.2 with ⟨_, _, hba⟩ | ⟨_, _, hzo⟩
       · exact least b ((ec b).mpr ⟨hb, j, q, qq, hq⟩) hba
       · exact ne hzo
     · refine ⟨p, hpY, fun q hq e => ?_⟩
-      obtain ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
+      obtain_dep ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
       rcases ((edge qq pp).mp e).2.2 with ⟨_, hi, _⟩ | ⟨hba, hj, _⟩
       · exact h₀ (I.unique (hi ▸ pp) pz ▸ hpY)
       · exact h₀ (I.unique (hba ▸ hj ▸ qq) pz ▸ hq)
-  obtain ⟨κ, F, hk, hkω, hf, hr⟩ := wr_countable_l I hZF hω wf count
+  obtain_dep ⟨κ, F, hk, hkω, hf, hr⟩ := wr_countable_l I hZF hω wf count
   have below {p q α β} (hp : M.mem p X) (he : Rd_entry_d p q Q)
       (hpa : M.PairMember I p α F) (hqb : M.PairMember I q β F) : M.mem α β :=
     ((hr.2.2 q β hqb).2 α).mpr ⟨p, α, hp, he, hpa, Or.inl rfl⟩
@@ -86,27 +86,27 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     have ep a α : ψ.denote η a α ↔ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
       simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-    obtain ⟨H, hh, eh⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := T) (target := κ) (by
+    obtain_dep ⟨H, hh, eh⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := T) (target := κ) (by
       intro a ha
-      obtain ⟨p, pp⟩ := I.total a i
-      obtain ⟨α, _, hpa⟩ := hf.2.2 p (node ha hi pp)
+      obtain_dep ⟨p, pp⟩ := I.total a i
+      obtain_dep ⟨α, _, hpa⟩ := hf.2.2 p (node ha hi pp)
       exact ⟨α, (ep a α).mpr ⟨p, pp, hpa⟩⟩) (by
       intro a _ α β ha hb
-      obtain ⟨p, pp, hpa⟩ := (ep a α).mp ha
-      obtain ⟨q, qq, hqb⟩ := (ep a β).mp hb
+      obtain_dep ⟨p, pp, hpa⟩ := (ep a α).mp ha
+      obtain_dep ⟨q, qq, hqb⟩ := (ep a β).mp hb
       exact hf.1.2 p α β hpa (I.unique qq pp ▸ hqb))
       (fun a α _ h => (ep a α).mp h |>.elim fun _ h => hf.output_mem_of_pairMember h.2)
     exact ⟨H, hh, fun a α => (eh a α).trans (and_congr_right fun _ => ep a α)⟩
-  obtain ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
-  obtain ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))
-  refine ⟨κ, L, H, hk, hkω, hl, hh, fun a α β ha hb => ?_⟩
-  obtain ⟨_, p, pp, hpa⟩ := (el a α).mp ha
-  obtain ⟨_, q, qq, hqb⟩ := (eh a β).mp hb
+  obtain_dep ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
+  obtain_dep ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))
+  refine_pack ⟨κ, L, H, hk, hkω, hl, hh, fun a α β ha hb => ?_⟩
+  obtain_dep ⟨_, p, pp, hpa⟩ := (el a α).mp ha
+  obtain_dep ⟨_, q, qq, hqb⟩ := (eh a β).mp hb
   have px := hf.input_mem_of_pairMember hpa
   have qx := hf.input_mem_of_pairMember hqb
   refine ⟨below px ((edge pp qq).mpr ⟨px, qx, Or.inr ⟨rfl, rfl, rfl⟩⟩) hpa hqb, ?_⟩
   intro b γ _ hba hc
-  obtain ⟨_, r, rr, hrg⟩ := (eh b γ).mp hc
+  obtain_dep ⟨_, r, rr, hrg⟩ := (eh b γ).mp hc
   have rx := hf.input_mem_of_pairMember hrg
   exact below rx ((edge rr pp).mpr ⟨rx, px, Or.inl ⟨rfl, rfl, hba⟩⟩) hrg hpa
 

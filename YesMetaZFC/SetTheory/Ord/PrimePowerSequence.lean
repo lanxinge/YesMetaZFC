@@ -10,14 +10,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence(index)` 是 `prime ^ exponent` 的模型内部解析关系。 -/
-def IsPrimePowerAt
+noncomputable def IsPrimePowerAt
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω one prime sequence index exponent : ℳ.Domain) : Prop :=
   ∃ power,
     ℳ.PairMember 𝕀 index power sequence ∧
       ℳ.IsPrimePower 𝕀 ω one power prime exponent
 /-- `sequence` 是固定素数底数的有限素数幂序列。 -/
-def IsPrimePowerSequenceOfLength
+noncomputable def IsPrimePowerSequenceOfLength
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω one prime sequence length : ℳ.Domain) : Prop :=
   ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length ∧

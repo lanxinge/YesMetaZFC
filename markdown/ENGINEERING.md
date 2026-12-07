@@ -95,6 +95,7 @@
 | **理论集合包含关系** | `theory_inclusion`、`derive_theory_subset` | 沿理论的 `union`、`insert` 与别名结构自动生成包含证明。 |
 | **有限公理基的模型满足性** | `finite_basis_models [h₁, …]` | 将显式给出的闭句满足性证据与已验证子基组装为整个有限基的 `Theory.Models` 证明。 |
 | **受控定义约化** | `deep_rfl` | 使用 `Definitional` 专用白名单做受控展开，保持底层原子定义体的封装。 |
+| **长见证链解构** | `obtain_dep ⟨x, hx, rest⟩ := h` | 在命题目标中按模式投影合取、消去存在并一次引入字段。末尾名字接住剩余见证，分支及 `rfl` 等模式沿用原生 `obtain`。可单独导入 [ObtainDep](../YesMetaZFC/Tactic/ObtainDep.lean)。 |
 
 ---
 

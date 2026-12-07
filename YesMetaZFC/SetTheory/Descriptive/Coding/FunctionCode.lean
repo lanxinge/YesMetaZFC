@@ -16,14 +16,14 @@ set_predicate Nv_d / nv_m (E w a v) in M using I :=
 
 theorem nv_unique_l {ω T E w a v u} (he : M.IsSetFunctionFromTo I E T ω) (hw : M.IsSetFunction I w)
     (h : Nv_d I E w a v) (k : Nv_d I E w a u) : v = u := by
-  obtain ⟨i, hi, hv⟩ := h
-  obtain ⟨j, hj, hu⟩ := k
+  obtain_dep ⟨i, hi, hv⟩ := h
+  obtain_dep ⟨j, hj, hu⟩ := k
   exact hw.2 i v u hv (he.1.2 a j i hj hi ▸ hu)
 
 theorem nv_total_l {ω T E w a} (he : M.IsSetFunctionFromTo I E T ω)
     (hw : M.IsSetFunctionFromTo I w ω ω) (ha : M.mem a T) : ∃ v, M.mem v ω ∧ Nv_d I E w a v := by
-  obtain ⟨i, hi, hai⟩ := he.2.2 a ha
-  obtain ⟨v, hv, hiv⟩ := hw.2.2 i hi
+  obtain_dep ⟨i, hi, hai⟩ := he.2.2 a ha
+  obtain_dep ⟨v, hv, hiv⟩ := hw.2.2 i hi
   exact ⟨v, hv, i, hai, hiv⟩
 
 /-- 任意已编号的可数值图都能无选择地编码为实数。 -/
@@ -34,17 +34,17 @@ theorem nv_encode_l (hZF : M.Models ZF) {ω T E G z} (he : M.IsSetInjectionFromT
   have hd : M.IsSetBijectionFromTo I E T D :=
     ⟨⟨⟨he.1.1, he.1.2.1, fun a ha => (he.1.2.2 a ha).elim fun i h => ⟨i, (hD i).mpr ⟨a, h.2⟩, h.2⟩⟩, he.2⟩,
       fun i hi => ((hD i).mp hi).elim fun a h => ⟨a, he.1.input_mem_of_pairMember h, h⟩⟩
-  obtain ⟨K, hk, ek⟩ := ZF.exists_inverseBijectionWithPairs hZF I hd
-  obtain ⟨P, hp, ep⟩ := ZF.exists_compositionFunction hZF I hk.1.1 hg
-  obtain ⟨w, ew, hw⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hp hz
+  obtain_dep ⟨K, hk, ek⟩ := ZF.exists_inverseBijectionWithPairs hZF I hd
+  obtain_dep ⟨P, hp, ep⟩ := ZF.exists_compositionFunction hZF I hk.1.1 hg
+  obtain_dep ⟨w, ew, hw⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hp hz
   refine ⟨w, hw, fun a v ha => ⟨?_, ?_⟩⟩
   · rintro ⟨i, hai, hiv⟩
     have hi := (hD i).mpr ⟨a, hai⟩
     have hiv := ((ew.2 i v).mp hiv).2.elim And.right (fun h => (h.1 hi).elim)
-    obtain ⟨_, b, hib, hbv⟩ := (ep i v).mp hiv
+    obtain_dep ⟨_, b, hib, hbv⟩ := (ep i v).mp hiv
     exact he.2 b a i ((ek i b).mp hib) hai ▸ hbv
   · intro hav
-    obtain ⟨i, hiω, hai⟩ := he.1.2.2 a ha
+    obtain_dep ⟨i, hiω, hai⟩ := he.1.2.2 a ha
     have hi := (hD i).mpr ⟨a, hai⟩
     exact ⟨i, hai, (ew.2 i v).mpr ⟨hiω, Or.inl ⟨hi, (ep i v).mpr ⟨hi, a, (ek i a).mpr hai, hav⟩⟩⟩⟩
 

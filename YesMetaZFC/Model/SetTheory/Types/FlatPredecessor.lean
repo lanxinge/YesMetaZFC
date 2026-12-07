@@ -21,10 +21,10 @@ set_predicate Ft_prev_d / ft_prev_m (ω F n r f) in M using J :=
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X) (hW : V_d I μ Y)
   (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν) (hωY : M.mem ω Y)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 include hV hs hων in
 theorem ft_prev_source_l (F n r f : (N).Domain) {c R a : M.Domain}
     (hm : Smem_d K c X R) (ha : Sformula_d K ω a n.val F.val r.val)
@@ -41,19 +41,19 @@ theorem ft_prev_source_l (F n r f : (N).Domain) {c R a : M.Domain}
     exact eqc ▸ (ft_source_satisfaction_l I hZF hω hW hωY A S F n r f
       (eqA.symm ▸ hV) hs hων code.1 ha (eqA.symm ▸ hf)).mp truth
   · intro truth
-    obtain ⟨b, S, hb, hS, model⟩ := fp_model_rank_l I hZF hω hV hW hs hων
-    obtain ⟨eqb, eqS⟩ := smem_unique_l K hZF.1 model hm
+    obtain_dep ⟨b, S, hb, hS, model⟩ := fp_model_rank_l I hZF hω hV hW hs hων
+    obtain_dep ⟨eqb, eqS⟩ := smem_unique_l K hZF.1 model hm
     subst b S
     let η : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l I hZF hW hs.predecessor_mem⟩
     let A : (N).Domain := ⟨X, (ZF.v_successor_l I hZF hV hW hs X).mpr (fun _ h => h)⟩
     let c' : (N).Domain := ⟨c, hb⟩
     let R' : (N).Domain := ⟨R, hS⟩
-    exact ⟨η, A, c', R', (sv_max_rank_l I hZF hV hW hs hωY η).mpr rfl,
+    exact_pack ⟨η, A, c', R', (sv_max_rank_l I hZF hV hW hs hωY η).mpr rfl,
       (rt_fp_v_l I hZF hω hW hωY η A).mpr ((v_pairing_l I Q hZF).mp hV),
       (rt_fp_smem_l I hZF hω hW hωY c' A R').mpr hm,
       (ft_source_satisfaction_l I hZF hω hW hωY A R' F n r f hV hs hων hm.1 ha hf).mpr truth⟩
 
-def ft_prev_local_m {d} (Y ω F n r f : Term d) : Formula 1 d :=
+noncomputable def ft_prev_local_m {d} (Y ω F n r f : Term d) : Formula 1 d :=
   lr_rel_m (ft_prev_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) Y
     (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (fun _ => ω)))))
 

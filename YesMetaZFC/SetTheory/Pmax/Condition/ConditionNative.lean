@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- KP 给出实际基本运算，序数枚举给出已界定纤维的选择图。 -/
 private theorem co_condition_algebra_l {D c R : M.Domain} (src : Smem_d I c D R)
@@ -20,11 +20,11 @@ private theorem co_condition_algebra_l {D c R : M.Domain} (src : Smem_d I c D R)
   let E := smdl_structure_l I (R := R) src.1.2.1
   have close := il_kp_rudimentary_l Z src tr kD
   have op k a b (aD : M.mem a D) (bD : M.mem b D) : ∃ d, M.mem d D ∧ Rd_fun_d k a b a d := by
-    obtain ⟨d,hd⟩ := rd_fun_exists_l kp k a b a
+    obtain_dep ⟨d,hd⟩ := rd_fun_exists_l kp k a b a
     exact ⟨d,close k a b a aD bD aD d hd,hd⟩
   refine ⟨fun a b => op .pair a b,fun a aD => op .union a a aD aD,?_,?_,fun a b => op .fibers a b⟩
   · intro a b aD bD
-    obtain ⟨d,dD,pr⟩ := op .prod a b aD bD
+    obtain_dep ⟨d,dD,pr⟩ := op .prod a b aD bD
     exact ⟨d,dD,fun t => (pr t).trans ⟨fun ⟨x,y,xa,yb,tag⟩ => ⟨x,xa,y,yb,tag⟩,
       fun ⟨x,xa,y,yb,tag⟩ => ⟨x,y,xa,yb,tag⟩⟩⟩
   · intro A B R aD bD rD total
@@ -36,10 +36,10 @@ private theorem co_condition_algebra_l {D c R : M.Domain} (src : Smem_d I c D R)
       let ρ : Env E 3 := ⟨fun i => [x,y,f].get i,fun _ => x⟩
       exact (rd_entry0_sat_l kD.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
         ((smem_delta_image_l I src tr (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l Z.1 ..))
-    obtain ⟨ν,e,ord,bij⟩ := choice b
-    obtain ⟨f,fn,sub⟩ := co_ordinal_bounded_choice_l kD ord bij (R := r) (A := a) (by
+    obtain_dep ⟨ν,e,ord,bij⟩ := choice b
+    obtain_dep ⟨f,fn,sub⟩ := co_ordinal_bounded_choice_l kD ord bij (R := r) (A := a) (by
       intro x xa
-      obtain ⟨y,yB,xy⟩ := total x.val ((mem x a).mp xa)
+      obtain_dep ⟨y,yB,xy⟩ := total x.val ((mem x a).mp xa)
       let y₀ : E.Domain := ⟨y,tr B bD y yB⟩
       exact ⟨y₀,(mem y₀ b).mpr yB,(entry x y₀ r).mpr xy⟩)
     let ρ : Env E 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
@@ -77,8 +77,8 @@ theorem Co_pmax_condition_d.row_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_
   have lim₀ : M.IsLimitOrdinal P.k.val := (KP.limit0_sat_l kp (image_env_l (M := E) (N := M) Subtype.val ρ) .newest).mp
     ((smem_delta_image_l I P.src P.transitive (KP.limit0_delta_l _) ρ).mp
       ((KP.limit0_sat_l P.kpD ρ .newest).mpr lim))
-  obtain ⟨theory,uniform⟩ := co_condition_theory_l Z wf hw P.src P.transitive P.kpD P.omega P.height P.circle
-  obtain ⟨B,C,pow,_⟩ := P.circle.double_power
+  obtain_dep ⟨theory,uniform⟩ := co_condition_theory_l Z wf hw P.src P.transitive P.kpD P.omega P.height P.circle
+  obtain_dep ⟨B,C,pow,_⟩ := P.circle.double_power
   have mem (a b : E.Domain) := smem_member_l I P.src.1 P.src.2 a b
   have sub (a b : E.Domain) : E.MemberSubset a b ↔ M.MemberSubset a.val b.val := by
     refine ⟨fun h x xa => ?_,fun h x xa => (mem x b).mpr (h x.val ((mem x a).mp xa))⟩
@@ -94,7 +94,7 @@ theorem Co_pmax_condition_d.row_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_
     · rintro ⟨aD,ha⟩
       let a₀ : E.Domain := ⟨a,aD⟩
       exact (mem a₀ B).mp ((pow a₀).mpr ((sub a₀ P.k).mpr ha))
-  exact ⟨B.val,P.transitive,P.src,P.k.property,P.J.property,B.property,P.kpD,lim₀,P.bounded,theory,uniform,
+  exact_pack ⟨B.val,P.transitive,P.src,P.k.property,P.J.property,B.property,P.kpD,lim₀,P.bounded,theory,uniform,
     power,P.ideal,P.normal⟩
 
 /-- 直接在实际 Pmax 条件的传递载体内运行调度。条件的理想与临界点就是调度的原参数。 -/

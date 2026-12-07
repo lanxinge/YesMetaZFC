@@ -9,32 +9,32 @@ import YesMetaZFC.Logic.Arithmetic.Syntax
 namespace YesMetaZFC.Logic.Arithmetic.ACA0
 open FirstOrder
 set_option autoImplicit false
-local notation "σ" => Arithmetic.signature_m
-local notation "τ" => Z2.signature_m
-local notation "N" => Arithmetic.sort_m.num
+local_alias "σ" => Arithmetic.signature_m
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Arithmetic.sort_m.num
 
-abbrev Expr_m (P : SortContext σ) : Z2.sort_m → Type
+noncomputable abbrev Expr_m (P : SortContext σ) : Z2.sort_m → Type
   | .num => OpenTerm σ P N
   | .set => OpenFormula σ (N :: P)
 
-abbrev Params_m (Γ : SortContext τ) (P : SortContext σ) :=
+noncomputable abbrev Params_m (Γ : SortContext τ) (P : SortContext σ) :=
   {s : Z2.sort_m} → Variable Γ s → Expr_m P s
 
 namespace Params_m
 variable {Γ : SortContext τ} {P Q : SortContext σ}
 
-def rename_m (r : VariableRenaming P Q) : {s : Z2.sort_m} → Expr_m P s → Expr_m Q s
+noncomputable def rename_m (r : VariableRenaming P Q) : {s : Z2.sort_m} → Expr_m P s → Expr_m Q s
   | .num, t => t.rename (.map VariableRenaming.id r)
   | .set, φ => φ.renameFree (VariableRenaming.lift r)
 
-def wk_m (b : Params_m Γ P) : Params_m Γ (N :: P) :=
+noncomputable def wk_m (b : Params_m Γ P) : Params_m Γ (N :: P) :=
   fun v => rename_m (VariableRenaming.weaken N) (b v)
 
-def cons_m {s : Z2.sort_m} (e : Expr_m P s) (b : Params_m Γ P) : Params_m (s :: Γ) P
+noncomputable def cons_m {s : Z2.sort_m} (e : Expr_m P s) (b : Params_m Γ P) : Params_m (s :: Γ) P
   | _, .here => e
   | _, .there v => b v
 
-def lift_m (b : Params_m Γ P) : Params_m (.num :: Γ) (N :: P) :=
+noncomputable def lift_m (b : Params_m Γ P) : Params_m (.num :: Γ) (N :: P) :=
   cons_m (s := .num) (Term.fvar .here) (wk_m b)
 
 end Params_m
@@ -42,7 +42,7 @@ end Params_m
 open Params_m
 variable {Γ Δ : SortContext τ} {P : SortContext σ}
 
-def term_m (b : Params_m Γ P) (f : Params_m Δ P) :
+noncomputable def term_m (b : Params_m Γ P) (f : Params_m Δ P) :
     {s : Z2.sort_m} → Term τ Γ Δ s → Expr_m P s
   | _, .bvar v => b v
   | _, .fvar v => f v
@@ -52,11 +52,11 @@ def term_m (b : Params_m Γ P) (f : Params_m Δ P) :
   | _, .app func_m.mul (.cons t (.cons u .nil)) => mul_m (term_m b f t) (term_m b f u)
 
 /-- 集相等在数域上逐点比较两个定义公式。 -/
-def eq_m : {s : Z2.sort_m} → Expr_m P s → Expr_m P s → OpenFormula σ P
+noncomputable def eq_m : {s : Z2.sort_m} → Expr_m P s → Expr_m P s → OpenFormula σ P
   | .num, t, u => .equal t u
   | .set, φ, ψ => (Formula.iff φ ψ).forallFreeTop N
 
-def formula_m {Γ Δ : SortContext τ} {P : SortContext σ}
+noncomputable def formula_m {Γ Δ : SortContext τ} {P : SortContext σ}
     (b : Params_m Γ P) (f : Params_m Δ P) (φ : Formula τ Γ Δ)
     (h : arith_m φ) : OpenFormula σ P :=
   match φ, h with

@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 section
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 attribute [local simp] cr_tree_root_closed_l Formula.isRegularCardinal
 
 /-- 供可数反射使用的有限证书。每个槽保存原树、原偏序或原名字源的实际对象。 -/
@@ -38,7 +38,7 @@ set_predicate Cr_tree_total_d / cr_tree_total_fields_m (a:5) in M using Z, Z.1, 
   ⟪∀ x, fn0_sat_l(a[0] ,a[0] ,x) → tp_projection_sat_l(a[0] ,a[0] ,a[1] ,a[2] ,a[3] ,x) ∨
     tp_projection_sat_l(a[0] ,a[0] ,a[1] ,a[2] ,a[4] ,x)⟫
 
-def cr_tree_input_m : Formula 1 62 := cr_tree_input_fields_m Term.bound
+noncomputable def cr_tree_input_m : Formula 1 62 := cr_tree_input_fields_m Term.bound
 
 theorem cr_tree_input_m_freeClosed : cr_tree_input_m.FreeClosed :=
   cr_tree_input_fields_m_freeClosed _ (fun _ => rfl)
@@ -47,7 +47,7 @@ theorem cr_tree_input_sat_l (hc : (cr_tree_root_m true).FreeClosed) (ρ : Env M 
     Formula.satisfies ρ cr_tree_input_m ↔ Cr_tree_input_d Z ρ.bound :=
   cr_tree_input_shape_l Z hc ρ Term.bound
 
-def cr_tree_total_m : Formula 1 5 := cr_tree_total_fields_m Term.bound
+noncomputable def cr_tree_total_m : Formula 1 5 := cr_tree_total_fields_m Term.bound
 
 theorem cr_tree_total_m_freeClosed : cr_tree_total_m.FreeClosed :=
   cr_tree_total_fields_m_freeClosed _ (fun _ => rfl)
@@ -60,7 +60,7 @@ set_predicate Cr_tree_cover_d / cr_tree_cover_m (a:62) bound in M using Z :=
 
 end
 
-def cr_cover_args_l : Fin 5 → Fin 62 := fun i => [0,55,58,60,61].get i
+noncomputable def cr_cover_args_l : Fin 5 → Fin 62 := fun i => [0,55,58,60,61].get i
 
 /-- 有限证书在任意实际泛型商中给出同一对树的规范像覆盖。 -/
 theorem cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
@@ -79,7 +79,7 @@ theorem cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
       Tree_d (ρ.bound 58) (ρ.bound 60) ∧ Tree_d (ρ.bound 58) (ρ.bound 61) := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain ⟨hw,src,tr,cert,hwX,ha,empty,hs,above,reg,hered,sub,pV,qV,O,_,sh,gn,joint,base,proj,params,pos,neg⟩ :=
+  obtain_dep ⟨hw,src,tr,cert,hwX,ha,empty,hs,above,reg,hered,sub,pV,qV,O,_,sh,gn,joint,base,proj,params,pos,neg⟩ :=
     (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
   let link : Nr_link_d Z joint (ρ.bound 7) (ρ.bound 44) (ρ.bound 45) (ρ.bound 46) (ρ.bound 47) (ρ.bound 48)
       (ρ.bound 49) (ρ.bound 50) (ρ.bound 51) (ρ.bound 52) (ρ.bound 53) (ρ.bound 54) (ρ.bound 55) (ρ.bound 56)
@@ -96,8 +96,8 @@ theorem cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
   have O₀ : Cond_order_d N p q p := image_cond_order_reflect_l (ZF.modelsKP native) Z.1 Subtype.val ni nf O
   have name := name_empty_l N (KP.exists_pair (ZF.modelsKP native)) p σ
     (fun v h => empty v.val ((image_member_l Subtype.val ni nf).mpr h))
-  obtain ⟨b,gb⟩ := g.inhabited
-  obtain ⟨j,check,jf,ji⟩ := check_map_l O Z g gb
+  obtain_dep ⟨b,gb⟩ := g.inhabited
+  obtain_dep ⟨j,check,jf,ji⟩ := check_map_l O Z g gb
   have ground t := (gval_check_map_l O Z g gb j check t (j t)).mpr rfl
   have cover := cr_signed_extension_cover_l CM src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
     joint link params
@@ -114,17 +114,17 @@ theorem cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
       (.bound 49) (.bound 50) (.bound 51) (.bound 52) (.bound 53) (.bound 54) (.bound 56) (.bound 57) (.bound 58)
       (.bound 59) (.bound 61)).mpr neg))
     g j ground
-  exact ⟨O,j,ground,ji,jf,cover,hw,base.letters.product,base.sequences,pos.1,neg.1⟩
+  exact_pack ⟨O,j,ground,ji,jf,cover,hw,base.letters.product,base.sequences,pos.1,neg.1⟩
 
 private theorem cr_tree_cover_countable_l (CM : M.Models ZFC) (e : Nat → M.Domain) (onto : Function.Surjective e)
     (ρ : Env M 62) (data : Formula.satisfies ρ cr_tree_input_m) :
     Formula.satisfies ρ cr_tree_cover_m := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,⟨b,hb,ne⟩,_⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,⟨b,hb,ne⟩,_⟩ :=
     (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
-  obtain ⟨G,g,_⟩ := internal_generic_l O e onto hb ne
-  obtain ⟨_,j,_,ji,jf,cover,hw,pair,space,pos,neg⟩ := cr_tree_input_extension_l CM ρ data g
+  obtain_dep ⟨G,g,_⟩ := internal_generic_l O e onto hb ne
+  obtain_dep ⟨_,j,_,ji,jf,cover,hw,pair,space,pos,neg⟩ := cr_tree_input_extension_l CM ρ data g
   let ZW := preserves_zf_l O Z g
   have hw' := image_omega_l (hEN := ZW.1) j ji jf Z (internal_foundation_l O Z g) hw
     (fun D => KP.difference_exists_d (ZF.modelsKP ZW) D (j (ρ.bound 0)))
@@ -152,7 +152,7 @@ set_predicate Cr_cover_force_input_d / cr_cover_force_input_m (a:68) bound in M 
     check_sat_l(a[62] ,a[0] ,a[63]) ∧ check_sat_l(a[62] ,a[55] ,a[64]) ∧
     check_sat_l(a[62] ,a[58] ,a[65]) ∧ check_sat_l(a[62] ,a[60] ,a[66]) ∧ check_sat_l(a[62] ,a[61] ,a[67])⟫
 
-private def cr_cover_name_l (i : Fin 5) : Term 68 := .bound ⟨i.val + 63, by omega⟩
+private noncomputable def cr_cover_name_l (i : Fin 5) : Term 68 := .bound ⟨i.val + 63, by omega⟩
 
 /-- 原正条件迫使原树覆盖全部实数。反例若存在，可数初等反射后即由原构枝定理矛盾。 -/
 theorem cr_tree_cover_forces_l (CM : M.Models ZFC) (ρ : Env M 62) (data : Formula.satisfies ρ cr_tree_input_m)
@@ -174,17 +174,17 @@ theorem cr_tree_cover_forces_l (CM : M.Models ZFC) (ρ : Env M 62) (data : Formu
     apply (cr_cover_force_input_sat_l Z (cr_tree_root_closed_l true) ρ').mpr
     have h : Cr_tree_input_d Z (fun i : Fin 62 => ρ'.bound (i.castLE (by decide))) :=
       old.symm ▸ (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
-    exact ⟨h,hb,ne,names 0,names 1,names 2,names 3,names 4⟩
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,_⟩ := (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
+    exact_pack ⟨h,hb,ne,names 0,names 1,names 2,names 3,names 4⟩
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,_⟩ := (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
   have force := forces_of_countable_generics_l (Γ := ZFC) cr_tree_total_m cr_tree_total_m_freeClosed
     cr_cover_force_input_m cr_cover_force_input_m_freeClosed cr_cover_name_l
     (.bound 6) (.bound 7) (.bound 6) (.bound 62) (fun _ => rfl) rfl rfl rfl rfl
     (fun N ZN CN _ η O _ _ _ input G g gb ξ values => by
-      obtain ⟨d,_,_,c₀,c₁,c₂,c₃,c₄⟩ :=
+      obtain_dep ⟨d,_,_,c₀,c₁,c₂,c₃,c₄⟩ :=
         (cr_cover_force_input_sat_l ZN (cr_tree_root_closed_l true) η).mp input
       let η₀ : Env N 62 := ⟨fun i => η.bound (i.castLE (by decide)),η.free⟩
       have data₀ := (cr_tree_input_sat_l ZN (cr_tree_root_closed_l true) η₀).mpr d
-      obtain ⟨_,j,ground,_,_,cover,_⟩ := cr_tree_input_extension_l CN η₀ data₀ g
+      obtain_dep ⟨_,j,ground,_,_,cover,_⟩ := cr_tree_input_extension_l CN η₀ data₀ g
       have checks i : Check_d N (η.bound 62) (η₀.bound (cr_cover_args_l i)) ((cr_cover_name_l i).eval η) :=
         Fin.cases c₀ (Fin.cases c₁ (Fin.cases c₂ (Fin.cases c₃ (Fin.cases c₄ (fun i => Fin.elim0 i))))) i
       have eq i := (ground (η₀.bound (cr_cover_args_l i))).unique_l O ZN g
@@ -196,7 +196,7 @@ theorem cr_tree_cover_forces_l (CM : M.Models ZFC) (ρ : Env M 62) (data : Formu
   exact (forces_env_l Z.1 _ cr_tree_total_m_freeClosed _ _ rest _).mp force
 
 /-- 每个实际正条件都用原地面参数的检查名强迫覆盖。 -/
-def Cr_force_cover_d (P Q w Y F T S : M.Domain) : Prop :=
+noncomputable def Cr_force_cover_d (P Q w Y F T S : M.Domain) : Prop :=
   ∀ b, M.mem b P → b ≠ P → ∃ τ : Fin 5 → M.Domain,
     (∀ i, Check_d M b ([w,Y,F,T,S].get i) (τ i)) ∧
     Forces_d M P Q P cr_tree_total_m ⟨τ,fun _ => b⟩ b

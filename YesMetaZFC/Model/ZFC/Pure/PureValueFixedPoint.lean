@@ -16,8 +16,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) : Carrier ℳ :=
@@ -37,14 +37,14 @@ theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (carrier interp
   apply (body_correct hℳ carrier interpretation symbols assignment _ _).trans
   constructor
   · rintro ⟨other,l,c,r,hEqual,hCondition⟩
-    obtain ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
+    obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
     exact hCondition
   · intro h
-    exact ⟨kind,length,code,result,rfl,h⟩
+    exact_pack ⟨kind,length,code,result,rfl,h⟩
 
-def termQuerySource : Formula S [] [s,s,s] :=
+noncomputable def termQuerySource : Formula S [] [s,s,s] :=
   membership_formula (PureSyntaxOperator.tupleTerm .term empty_set_term (.fvar (.there .here)) (.fvar (.there (.there .here)))) (.fvar .here)
-def termQuery : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation termQuerySource
+noncomputable def termQuery : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation termQuerySource
 
 theorem term_query_correct (hℳ : Theory.Models ℳ theory) (candidate code result : Carrier ℳ) :
     termQuery.satisfies (templateEnv (.cons candidate (.cons code (.cons result .nil)))) ↔ membership ℳ (tuple hℳ .term (zero hℳ) code result) candidate := by
@@ -55,7 +55,7 @@ theorem term_query_correct (hℳ : Theory.Models ℳ theory) (candidate code res
   change membership ℳ (tuple hℳ .term ((E hℳ).function .emptySet .nil) code result) candidate ↔ _
   rw [zero_eq hℳ]
 
-def termGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort] :=
+noncomputable def termGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil))))))
     (applyTemplate termQuery (.cons (.bvar .here) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil))))
@@ -73,9 +73,9 @@ theorem term_graph_correct (hℳ : Theory.Models ℳ theory) (carrier interpreta
     · exact (applyTemplate_satisfies _ _ _).mpr (state_graph hℳ carrier interpretation symbols assignment)
     · exact (applyTemplate_satisfies _ _ _).mpr ((term_query_correct hℳ _ code result).mpr h)
 
-def listQuerySource : Formula S [] [s,s,s,s] :=
+noncomputable def listQuerySource : Formula S [] [s,s,s,s] :=
   membership_formula (PureSyntaxOperator.tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))) (.fvar .here)
-def listQuery : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation listQuerySource
+noncomputable def listQuery : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation listQuerySource
 
 theorem list_query_correct (hℳ : Theory.Models ℳ theory) (candidate length code result : Carrier ℳ) :
     listQuery.satisfies (templateEnv (.cons candidate (.cons length (.cons code (.cons result .nil))))) ↔ membership ℳ (tuple hℳ .termList length code result) candidate := by
@@ -85,7 +85,7 @@ theorem list_query_correct (hℳ : Theory.Models ℳ theory) (candidate length c
   rw [tuple_eval hℳ]
   rfl
 
-def listGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort] :=
+noncomputable def listGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil))))))
     (applyTemplate listQuery (.cons (.bvar .here) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))

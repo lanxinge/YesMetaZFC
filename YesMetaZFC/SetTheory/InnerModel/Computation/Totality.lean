@@ -14,25 +14,25 @@ theorem cp_cert_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n) :
   | var i => exact ⟨ρ.bound i, ρ.bound i, rfl⟩
   | zero => obtain ⟨E, he⟩ := KP.exists_empty hKP; exact ⟨E, E, he⟩
   | op k p q r ih jh kh =>
-    obtain ⟨a, A, ha⟩ := ih ρ
-    obtain ⟨b, B, hb⟩ := jh ρ
-    obtain ⟨c, C, hc⟩ := kh ρ
+    obtain_dep ⟨a, A, ha⟩ := ih ρ
+    obtain_dep ⟨b, B, hb⟩ := jh ρ
+    obtain_dep ⟨c, C, hc⟩ := kh ρ
     obtain ⟨y, hy⟩ := rd_fun_exists_l hKP k a b c
     obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [A, B, C, a, b, c]
-    exact ⟨y, T, a, (ht a (by simp)).2, b, (ht b (by simp)).2, c, (ht c (by simp)).2,
+    exact_pack ⟨y, T, a, (ht a (by simp)).2, b, (ht b (by simp)).2, c, (ht c (by simp)).2,
       cp_cert_mono_l p ρ (ht A (by simp)).1 ha, cp_cert_mono_l q ρ (ht B (by simp)).1 hb,
       cp_cert_mono_l r ρ (ht C (by simp)).1 hc, hy⟩
   | let1 p q ih jh =>
-    obtain ⟨a, A, ha⟩ := ih ρ
-    obtain ⟨y, B, hy⟩ := jh (ρ.push a)
+    obtain_dep ⟨a, A, ha⟩ := ih ρ
+    obtain_dep ⟨y, B, hy⟩ := jh (ρ.push a)
     obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [A, B, a]
-    exact ⟨y, T, a, (ht a (by simp)).2, cp_cert_mono_l p ρ (ht A (by simp)).1 ha,
+    exact_pack ⟨y, T, a, (ht a (by simp)).2, cp_cert_mono_l p ρ (ht A (by simp)).1 ha,
       cp_cert_mono_l q (ρ.push a) (ht B (by simp)).1 hy⟩
   | bunion p q ih jh =>
-    obtain ⟨X, A, hx⟩ := ih ρ
+    obtain_dep ⟨X, A, hx⟩ := ih ρ
     let φ := cp_graph_s q
     have total z : ∃ v, φ.schema.denote ρ z v := by
-      obtain ⟨v, T, hv⟩ := jh (ρ.push z)
+      obtain_dep ⟨v, T, hv⟩ := jh (ρ.push z)
       exact ⟨v, (φ.sat_l ρ z v).mpr ⟨T, (cp_matrix_sat_l hKP q ρ z v T).mpr hv⟩⟩
     obtain ⟨B, hb⟩ := KP.s1_collection_l hKP φ ρ X (fun z _ => total z)
     obtain ⟨R, hr⟩ := KP.s1_image_l hKP φ ρ X (fun z _ => total z)
@@ -41,26 +41,26 @@ theorem cp_cert_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n) :
     obtain ⟨V, hv⟩ := KP.exists_union hKP B
     obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [A, V, X, R]
     have body z (hz : M.mem z X) : ∃ v, M.mem v R ∧ Cp_cert_d q (ρ.push z) v T := by
-      obtain ⟨v, _, W, hwB, hw⟩ := hb z hz
+      obtain_dep ⟨v, _, W, hwB, hw⟩ := hb z hz
       exact ⟨v, (hr v).mpr ⟨z, hz, (φ.sat_l ρ z v).mpr ⟨W, hw⟩⟩,
         cp_cert_mono_l q (ρ.push z) (fun a ha => (ht V (by simp)).1 a ((hv a).mpr ⟨W, hwB, ha⟩))
           ((cp_matrix_sat_l hKP q ρ z v W).mp hw)⟩
     obtain ⟨y, hy⟩ := KP.exists_union hKP R
-    refine ⟨y, T, X, (ht X (by simp)).2, R, (ht R (by simp)).2,
+    refine_pack ⟨y, T, X, (ht X (by simp)).2, R, (ht R (by simp)).2,
       cp_cert_mono_l p ρ (ht A (by simp)).1 hx, body, fun v hvR => ?_, hy⟩
-    obtain ⟨z, hz, hvφ⟩ := (hr v).mp hvR
-    obtain ⟨w, _, hw⟩ := body z hz
+    obtain_dep ⟨z, hz, hvφ⟩ := (hr v).mp hvR
+    obtain_dep ⟨w, _, hw⟩ := body z hz
     have he := cp_eval_unique_l hKP.1 q (ρ.push z) (cp_cert_sound_l hKP.1 q _ hw) (cp_graph_sound_l hKP q ρ hvφ)
     exact ⟨z, hz, he ▸ hw⟩
 
 theorem cp_eval_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n) :
     ∃ y, Cp_eval_d p ρ y := by
-  obtain ⟨y, T, h⟩ := cp_cert_total_l hKP p ρ
+  obtain_dep ⟨y, T, h⟩ := cp_cert_total_l hKP p ρ
   exact ⟨y, cp_cert_sound_l hKP.1 p ρ h⟩
 
 theorem cp_cert_complete_l (hKP : M.Models KP) {n} {p : Cp_code n} {ρ : Env M n} {y : M.Domain}
     (hy : Cp_eval_d p ρ y) : ∃ T, Cp_cert_d p ρ y T := by
-  obtain ⟨z, T, hz⟩ := cp_cert_total_l hKP p ρ
+  obtain_dep ⟨z, T, hz⟩ := cp_cert_total_l hKP p ρ
   have he := cp_eval_unique_l hKP.1 p ρ hy (cp_cert_sound_l hKP.1 p ρ hz)
   exact ⟨T, he.symm ▸ hz⟩
 

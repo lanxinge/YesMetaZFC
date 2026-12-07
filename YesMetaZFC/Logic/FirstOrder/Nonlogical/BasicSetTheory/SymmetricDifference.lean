@@ -15,12 +15,12 @@ namespace BasicSetTheory
 
 open scoped Symbols
 
-def symmetric_difference_member_condition {bound free : SetContext}
+noncomputable def symmetric_difference_member_condition {bound free : SetContext}
     (left right element : SetTerm bound free) : SetFormula bound free :=
   ((element ∈ₘ left) ∧ₘ ¬ₘ (element ∈ₘ right)) ∨ₘ
     ((element ∈ₘ right) ∧ₘ ¬ₘ (element ∈ₘ left))
 
-def symmetric_difference_spec {bound free : SetContext}
+noncomputable def symmetric_difference_spec {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -31,7 +31,7 @@ def symmetric_difference_spec {bound free : SetContext}
         (right.weakenFree SetSort.set)
         element)
 
-def symmetric_difference_separation_exists {bound free : SetContext}
+noncomputable def symmetric_difference_separation_exists {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (symmetric_difference_spec
@@ -39,7 +39,7 @@ def symmetric_difference_separation_exists {bound free : SetContext}
     (right.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-def symmetric_difference_predicate {free : SetContext}
+noncomputable def symmetric_difference_predicate {free : SetContext}
     (left right : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -52,12 +52,12 @@ def symmetric_difference_predicate {free : SetContext}
         (right.weakenFree SetSort.set)
         element).abstractFreeTop
 
-def symmetric_difference_definition_instance {bound free : SetContext}
+noncomputable def symmetric_difference_definition_instance {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ≐ₘ sym_diffₘ(left, right)) ↔ₘ
     symmetric_difference_spec left right candidate
 
-def symmetric_difference_definition_axiom : SetSentence :=
+noncomputable def symmetric_difference_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set, SetSort.set]
   let left : SetOpenTerm free := .fvar (.there (.there .here))
   let right : SetOpenTerm free := .fvar (.there .here)
@@ -67,14 +67,14 @@ def symmetric_difference_definition_axiom : SetSentence :=
 
 /-! ## 理论组合与嵌入 -/
 
-def symmetric_difference_separation_theory : SetTheory :=
+noncomputable def symmetric_difference_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (left right : SetOpenTerm free),
       sentence =
         (symmetric_difference_predicate left right).separation_axiom) ∨
     power_set_bijection_theory sentence
 
-def symmetric_difference_theory : SetTheory :=
+noncomputable def symmetric_difference_theory : SetTheory :=
   Theory.insert symmetric_difference_definition_axiom
     symmetric_difference_separation_theory
 

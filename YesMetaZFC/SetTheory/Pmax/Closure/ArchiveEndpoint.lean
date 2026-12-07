@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 末腿的一端已经坍塌，另一端使用实际原始末行。图精确保留原档案的求值。 -/
 structure Cl_terminal_leg_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
@@ -31,7 +31,7 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
   let N := smdl_structure_l I (R := R) ne
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
-  obtain ⟨fn,atoms⟩ := cl_archive_arrow_l kp cert.1 ic src last dst leg
+  obtain_dep ⟨fn,atoms⟩ := cl_archive_arrow_l kp cert.1 ic src last dst leg
   have hfn := fn0_function_l kp fn
   let t : Formula 1 3 := rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
   have closed : t.FreeClosed := rd_entry0_m_freeClosed _ _ _ rfl rfl rfl
@@ -64,15 +64,15 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
     · rintro ⟨hy,a,ax,fxy⟩
       exact ⟨hy,a.val,(scope.iso.function.bound_l ax).1,ax,(sat hy a).mpr fxy⟩
   have names := cl_collapse_members_l Z ne scope.initial scope.iso xa
-  obtain ⟨g,gg,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := C)
+  obtain_dep ⟨g,gg,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := C)
     (fun x hx => by
-      obtain ⟨a,ax,ea⟩ := (names x).mp hx
-      obtain ⟨b,hb,ab⟩ := fn.2.1 a ax
+      obtain_dep ⟨a,ax,ea⟩ := (names x).mp hx
+      obtain_dep ⟨b,hb,ab⟩ := fn.2.1 a ax
       have bc := (carrier b.val).mpr ⟨b.property,hb⟩
       exact ⟨b.val,(read x b.val).mpr ⟨bc,a,ea,ab⟩⟩)
     (fun x _ y z hy hz => by
-      obtain ⟨_,a,ax,ay⟩ := (read x y).mp hy
-      obtain ⟨_,b,bx,bz⟩ := (read x z).mp hz
+      obtain_dep ⟨_,a,ax,ay⟩ := (read x y).mp hy
+      obtain_dep ⟨_,b,bx,bz⟩ := (read x z).mp hz
       have same : a = b := Subtype.ext ((scope.iso.bijection_l K).1.2 a.val b.val x ax bx)
       exact congrArg (fun t : N.Domain => t.val) (hfn.1.2 _ _ _ ay (same.symm ▸ bz)))
     (fun x y _ h => ((read x y).mp h).1)
@@ -88,8 +88,8 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
       exact ⟨(carrier y).mpr ⟨hy,hfn.output_mem_of_pairMember ay⟩,a,ax,ay⟩
   refine ⟨g,gg,row,?_⟩
   intro x u y v xy uv
-  obtain ⟨_,yw,a,ax,ay⟩ := (row x y).mp xy
-  obtain ⟨_,vw,b,bu,bv⟩ := (row u v).mp uv
+  obtain_dep ⟨_,yw,a,ax,ay⟩ := (row x y).mp xy
+  obtain_dep ⟨_,vw,b,bu,bv⟩ := (row u v).mp uv
   let y₀ : N.Domain := ⟨y,yw⟩
   let v₀ : N.Domain := ⟨v,vw⟩
   have ab := atoms a (fn.bound_l ay).1 b (fn.bound_l bv).1 y₀ (fn.bound_l ay).2 v₀ (fn.bound_l bv).2 ay bv
@@ -101,7 +101,7 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
   exact ⟨e₀.symm.trans (ab.1.trans e₁),rel.symm.trans ab.2⟩
 
 /-- 每个末行元素均由原表某个严格早期阶段的实际末腿取到。 -/
-def Cl_terminal_cover_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
+noncomputable def Cl_terminal_cover_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
     (w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain) (e C : M.Domain) : Prop :=
     ∀ y, M.mem y C →
       ∃ i c X S f : (smdl_structure_l I (R := R) ne).Domain,
@@ -124,18 +124,18 @@ theorem Cl_prefix_scope_d.terminal_cover_l {W R B D V e C : M.Domain} {ne : ∃ 
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   have ha := (cert.2.1 (w 10)).mpr (.inr fun _ => Iff.rfl)
-  obtain ⟨i,hi,f,a,leg,ab⟩ := cert.1.2.2.2.2.2.read_l kp ha lim last
+  obtain_dep ⟨i,hi,f,a,leg,ab⟩ := cert.1.2.2.2.2.2.read_l kp ha lim last
     ((co_member0_iff_l kp).mp dst).2.1 bX
   have ia := (cert.2.1 i).mpr (.inl hi)
-  obtain ⟨c,cb,ic⟩ := cert.1.1.2.1.2.1 i ia
-  obtain ⟨X,_,S,_,src,_⟩ := cert.1.2.1 i ia c cb ic
+  obtain_dep ⟨c,cb,ic⟩ := cert.1.1.2.1.2.1 i ia
+  obtain_dep ⟨X,_,S,_,src,_⟩ := cert.1.2.1 i ia c cb ic
   have f₀ := it_map0_iff_l.mpr leg
-  obtain ⟨d,A,T,cd,xa,st,tr,sm,read⟩ := scope.chart_read_l Z kp hi ic src
+  obtain_dep ⟨d,A,T,cd,xa,st,tr,sm,read⟩ := scope.chart_read_l Z kp hi ic src
   have aX := (cl_archive_arrow_l kp cert.1 ic src last dst f₀).1.bound_l ab |>.1
   have xd := scope.initial.2 X.val (scope.iso.function.bound_l xa).1 a.val a.property aX
-  obtain ⟨x,_,ax⟩ := scope.iso.function.2.1 a.val xd
-  obtain ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier ic src f₀ xa
-  exact ⟨i,c,X,S,f,hi,ic,src,f₀,d,A,T,g,x,cd,xa,st,tr,sm,gg,
+  obtain_dep ⟨x,_,ax⟩ := scope.iso.function.2.1 a.val xd
+  obtain_dep ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier ic src f₀ xa
+  exact_pack ⟨i,c,X,S,f,hi,ic,src,f₀,d,A,T,g,x,cd,xa,st,tr,sm,gg,
     (gg.read x y).mpr ⟨(read x).mpr ⟨a,aX,ax⟩,b.property,a,ax,ab⟩⟩
 
 /-- 一条已解码的早期箭头与两条真实末腿保持原档案的交换律。 -/
@@ -151,8 +151,8 @@ theorem Cl_prefix_scope_d.terminal_comp_l {W R B D V e A C Y g p q : M.Domain} {
     (left : Cl_terminal_leg_d Z ne e A C f₀ p) (right : Cl_terminal_leg_d Z ne e Y C f₁ q)
     {x y z : M.Domain} (xy : Rd_entry_d x y g) (yz : Rd_entry_d y z q) (xA : M.mem x A) :
     Rd_entry_d x z p := by
-  obtain ⟨a,_,ax⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso xa x).mp xA
-  obtain ⟨_,zw,b,by₀,bz⟩ := (right.read y z).mp yz
+  obtain_dep ⟨a,_,ax⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso xa x).mp xA
+  obtain_dep ⟨_,zw,b,by₀,bz⟩ := (right.read y z).mp yz
   have ab := (cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso ax by₀ fg).mpr xy
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
@@ -183,32 +183,32 @@ theorem Cl_prefix_scope_d.terminal_join_l {W R B D V e A C Y p q : M.Domain} {ne
         Cl_terminal_leg_d Z ne e E C f jₜ ∧ Rd_entry_d x a j₀ ∧ Rd_entry_d y b j₁ ∧
         Rd_entry_d a u jₜ ∧ Rd_entry_d b v jₜ ∧ (a = b ↔ u = v) ∧ (M.mem a b ↔ Rd_entry_d u v R) := by
   let N := smdl_structure_l I (R := R) ne
-  obtain ⟨k,hk,ik,jk⟩ : ∃ k, N.mem k (w 10) ∧ (i = k ∨ N.mem i k) ∧ (j = k ∨ N.mem j k) := by
+  obtain_dep ⟨k,hk,ik,jk⟩ : ∃ k, N.mem k (w 10) ∧ (i = k ∨ N.mem i k) ∧ (j = k ∨ N.mem j k) := by
     rcases ord.wellOrder.linear.compare i hi j hj with eq | h | h
     · exact ⟨j,hj,.inl (kp.1.eq_of_same_members i j eq),.inl rfl⟩
     · exact ⟨j,hj,.inr h,.inl rfl⟩
     · exact ⟨i,hi,.inl rfl,.inr h⟩
   have ka := (cert.2.1 k).mpr (.inl hk)
   have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
-  obtain ⟨cₖ,cb,kc⟩ := cert.1.1.2.1.2.1 k ka
-  obtain ⟨Xₖ,_,Sₖ,_,sm,_⟩ := cert.1.2.1 k ka cₖ cb kc
+  obtain_dep ⟨cₖ,cb,kc⟩ := cert.1.1.2.1.2.1 k ka
+  obtain_dep ⟨Xₖ,_,Sₖ,_,sm,_⟩ := cert.1.2.1 k ka cₖ cb kc
   obtain ⟨g₀,ig⟩ := cl_archive_leg_l kp cert.1 ka ik
   obtain ⟨g₁,jg⟩ := cl_archive_leg_l kp cert.1 ka jk
-  obtain ⟨f,kf⟩ := cl_archive_leg_l kp cert.1 ta (.inr hk)
-  obtain ⟨_,E,_,_,xe,_,_,_,_⟩ := scope.chart_read_l Z kp hk kc sm
-  obtain ⟨j₀,e₀,h₀,_⟩ := scope.arrow_read_l Z kp cert hi hk ic src kc sm ig xa xe
-  obtain ⟨j₁,e₁,h₁,_⟩ := scope.arrow_read_l Z kp cert hj hk jd dst kc sm jg yb xe
+  obtain_dep ⟨f,kf⟩ := cl_archive_leg_l kp cert.1 ta (.inr hk)
+  obtain_dep ⟨_,E,_,_,xe,_,_,_,_⟩ := scope.chart_read_l Z kp hk kc sm
+  obtain_dep ⟨j₀,e₀,h₀,_⟩ := scope.arrow_read_l Z kp cert hi hk ic src kc sm ig xa xe
+  obtain_dep ⟨j₁,e₁,h₁,_⟩ := scope.arrow_read_l Z kp cert hj hk jd dst kc sm jg yb xe
   obtain ⟨jₜ,term⟩ := scope.terminal_leg_l Z kp cert carrier kc sm kf xe
   have xA := left.fn.input_mem_of_pairMember xu
   have yY := right.fn.input_mem_of_pairMember yv
-  obtain ⟨a,aE,xa₀⟩ := h₀.2.2 x xA
-  obtain ⟨b,bE,yb₁⟩ := h₁.2.2 y yY
-  obtain ⟨u',_,au'⟩ := term.fn.2.2 a aE
-  obtain ⟨v',_,bv'⟩ := term.fn.2.2 b bE
+  obtain_dep ⟨a,aE,xa₀⟩ := h₀.2.2 x xA
+  obtain_dep ⟨b,bE,yb₁⟩ := h₁.2.2 y yY
+  obtain_dep ⟨u',_,au'⟩ := term.fn.2.2 a aE
+  obtain_dep ⟨v',_,bv'⟩ := term.fn.2.2 b bE
   have xu' := scope.terminal_comp_l Z kp cert ic src kc sm ig it kf xa e₀ left term xa₀ au' xA
   have yv' := scope.terminal_comp_l Z kp cert jd dst kc sm jg jt kf yb e₁ right term yb₁ bv' yY
   have au := left.fn.1.2 x u' u xu' xu ▸ au'
   have bv := right.fn.1.2 y v' v yv' yv ▸ bv'
-  exact ⟨k,cₖ,Xₖ,Sₖ,g₀,g₁,f,hk,kc,sm,ig,jg,kf,E,j₀,j₁,jₜ,a,b,xe,e₀,e₁,term,xa₀,yb₁,au,bv,term.atoms a b u v au bv⟩
+  exact_pack ⟨k,cₖ,Xₖ,Sₖ,g₀,g₁,f,hk,kc,sm,ig,jg,kf,E,j₀,j₁,jₜ,a,b,xe,e₀,e₁,term,xa₀,yb₁,au,bv,term.atoms a b u v au bv⟩
 
 end YesMetaZFC.SetTheory.Pmax

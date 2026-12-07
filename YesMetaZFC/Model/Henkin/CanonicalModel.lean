@@ -25,7 +25,7 @@ variable {T : Theory (HSignature σ)} {background : Background T}
 /-! ## 逐排序闭项商 -/
 
 /-- 同排序闭项等价，当且仅当其等词属于完成候选。 -/
-def Equivalent (result : Result background) {sort : σ.SortSymbol}
+noncomputable def Equivalent (result : Result background) {sort : σ.SortSymbol}
     (left right : OpenTerm (HSignature σ) [] sort) : Prop :=
   result.candidate (.equal left right)
 
@@ -50,7 +50,7 @@ theorem equivalent_trans (result : Result background)
   result.equal_mem_trans h₁ h₂
 
 /-- 完成候选等词在每个排序上诱导 setoid。 -/
-def term_setoid (result : Result background) (sort : σ.SortSymbol) :
+noncomputable def term_setoid (result : Result background) (sort : σ.SortSymbol) :
     Setoid (OpenTerm (HSignature σ) [] sort) where
   r := Equivalent result
   iseqv :=
@@ -59,11 +59,11 @@ def term_setoid (result : Result background) (sort : σ.SortSymbol) :
       fun h₁ h₂ => equivalent_trans result h₁ h₂⟩
 
 /-- 典范模型中指定排序的载体。 -/
-abbrev Carrier (result : Result background) (sort : σ.SortSymbol) :=
+noncomputable abbrev Carrier (result : Result background) (sort : σ.SortSymbol) :=
   Quotient (term_setoid result sort)
 
 /-- 闭项的典范等价类。 -/
-def classOf (result : Result background) {sort : σ.SortSymbol}
+noncomputable def classOf (result : Result background) {sort : σ.SortSymbol}
     (term : OpenTerm (HSignature σ) [] sort) : Carrier result sort :=
   Quotient.mk (term_setoid result sort) term
 
@@ -105,7 +105,7 @@ inductive Prefix (τ : Signature.{u, v, w})
 namespace Prefix
 
 /-- 用参数尾填满拉链。 -/
-def fill {τ : Signature.{u, v, w}} {bound free : SortContext τ} :
+noncomputable def fill {τ : Signature.{u, v, w}} {bound free : SortContext τ} :
     {whole rest : List τ.SortSymbol} →
       Prefix τ bound free whole rest →
       Arguments τ bound free rest → Arguments τ bound free whole
@@ -114,7 +114,7 @@ def fill {τ : Signature.{u, v, w}} {bound free : SortContext τ} :
       frame.fill (.cons head arguments)
 
 /-- 参数拉链穿过一个新 binder。 -/
-def weakenBound {τ : Signature.{u, v, w}}
+noncomputable def weakenBound {τ : Signature.{u, v, w}}
     {bound free : SortContext τ} {whole rest : List τ.SortSymbol}
     (introduced : τ.SortSymbol) :
     Prefix τ bound free whole rest →

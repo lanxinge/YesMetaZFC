@@ -1,6 +1,153 @@
-import YesMetaZFC.Model.SetTheory.Relations.NumericTaggedRule
+import YesMetaZFC.Model.SetTheory.Relations.NumericExistentialRule
 import YesMetaZFC.Model.SetTheory.Relations.NumericRows
 
+section _merged_0_NumericTaggedRule
+/-! # 把带标签的有限读数编到同一张实数表 -/
+namespace YesMetaZFC.SetTheory.Internal
+open Definitional.Project Descriptive InnerModel
+universe u
+variable {M : Structure.{u}}
+
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
+/-- 守卫使用原任务的坐标与参数。每次查读指定标签、键及保存读值的坐标。 -/
+structure Nr_tpl (n m r : Nat) where
+  guard : Formula 1 (n+m)
+  closed : guard.FreeClosed
+  bounded : guard.IsDelta0
+  tag : Fin r → Fin (n+m)
+  key : Fin r → Fin (n+m)
+  value : Fin r → Fin n
+
+private noncomputable def nr_coord_all_m {r d} (φ : Fin r → Formula 1 d) : List (Fin r) → Formula 1 d
+  | [] => .truth
+  | j :: js => .conj (φ j) (nr_coord_all_m φ js)
+
+private theorem nr_coord_all_delta_l {r d} {φ : Fin r → Formula 1 d}
+    (all : ∀ j, (φ j).IsDelta0) (js : List (Fin r)) : (nr_coord_all_m φ js).IsDelta0 := by
+  induction js with
+  | nil => exact .truth
+  | cons j _ ih => exact .conj (all j) ih
+
+private theorem nr_coord_all_closed_l {r d} {φ : Fin r → Formula 1 d}
+    (all : ∀ j, (φ j).FreeClosed) (js : List (Fin r)) : (nr_coord_all_m φ js).FreeClosed := by
+  induction js with
+  | nil => trivial
+  | cons j _ ih => exact ⟨all j,ih⟩
+
+private theorem nr_coord_all_sat_l {r d} (ρ : Env M d) (φ : Fin r → Formula 1 d) (js : List (Fin r)) :
+    Formula.satisfies ρ (nr_coord_all_m φ js) ↔ ∀ j ∈ js, Formula.satisfies ρ (φ j) := by
+  induction js with
+  | nil => simp only [nr_coord_all_m,Formula.satisfies_truth_iff,List.not_mem_nil,false_implies,implies_true]
+  | cons j js ih =>
+    rw [nr_coord_all_m,Formula.satisfies_conj_iff,ih]
+    exact ⟨fun ⟨h,hs⟩ i hi => (List.mem_cons.mp hi).elim (fun eq => eq.symm ▸ h) (hs i),
+      fun h => ⟨h j (.head _),fun i hi => h i (.tail _ hi)⟩⟩
+
+private noncomputable def nr_tpl_slot_m (n m r : Nat) : Fin (n+m) → Term ((r+n)+(m+2)) :=
+  Fin.addCases (fun i => .bound ((i.natAdd r).castAdd (m+2)))
+    (fun i => .bound ((i.succ.succ).natAdd (r+n)))
+
+private noncomputable def nr_tpl_coord_m {n m r} (g : Nr_tpl n m r) (j : Fin r) : Formula 1 ((r+n)+(m+2)) :=
+  let t := nr_tpl_slot_m n m r
+  nr_tag_coord_m (.bound ((0 : Fin (m+2)).natAdd (r+n))) (.bound ((1 : Fin (m+2)).natAdd (r+n)))
+    (t (g.tag j)) (t (g.key j)) (.bound ((j.castAdd n).castAdd (m+2)))
+
+/-- 为每次带标签读取添加一个数字坐标见证，并保留原守卫。 -/
+noncomputable def Nr_tpl.rule_m {n m r} (g : Nr_tpl n m r) (A k : M.Domain) (a : Fin m → M.Domain) : Af_rule M :=
+  let a' : Fin (m+2) → M.Domain := Fin.cases A (Fin.cases k a)
+  let t := nr_tpl_slot_m n m r
+  have tc i : (t i).freeSupport = [] := by
+    refine Fin.addCases (motive := fun j => (t j).freeSupport = []) ?_ ?_ i
+    · intro j
+      simp only [t,nr_tpl_slot_m,Fin.addCases_left]
+      rfl
+    · intro j
+      simp only [t,nr_tpl_slot_m,Fin.addCases_right]
+      rfl
+  { arity := r+n
+    parameters := m+2
+    carrier := A
+    args := a'
+    guard := .conj (g.guard.bind t) (nr_coord_all_m (nr_tpl_coord_m g) (List.finRange r))
+    closed := ⟨(Definitional.Formula.freeClosed_bind_iff_of_closed t tc g.guard).mpr g.closed,
+      nr_coord_all_closed_l (fun j => nr_tag_coord_m_freeClosed _ _ _ _ _
+        rfl rfl (tc (g.tag j)) (tc (g.key j)) rfl) _⟩
+    bounded := .conj (g.bounded.bind_l t) (nr_coord_all_delta_l (fun _ => nr_tag_coord_delta_l ..) _)
+    queries := (List.finRange r).map (fun j => (j.castAdd n,(g.value j).natAdd r)) }
+
+noncomputable def Nr_tpl.reject_d {n m r} (g : Nr_tpl n m r) (A k f : M.Domain) (a : Fin m → M.Domain) : Prop :=
+  ∃ v : Fin n → M.Domain, (∀ i, M.mem (v i) A) ∧
+    Formula.satisfies ⟨Fin.addCases v a,fun _ => A⟩ g.guard ∧
+    ∀ j, Nr_tag_value_d A k f (Fin.addCases v a (g.tag j)) (Fin.addCases v a (g.key j)) (v (g.value j))
+
+/-- 编译后的规则保留恰好同一组失败。新增坐标来自被读实数的实际定义域。 -/
+theorem Nr_tpl.rule_l (ext : Extensional M) {n m r} (g : Nr_tpl n m r)
+    {ω A k f : M.Domain} (ωA : M.MemberSubset ω A) (ff : Fn0_d ω ω f)
+    (a : Fin m → M.Domain) :
+    (g.rule_m A k a).reject_d f ↔ g.reject_d A k f a := by
+  let a' : Fin (m+2) → M.Domain := Fin.cases A (Fin.cases k a)
+  let t := nr_tpl_slot_m n m r
+  have guard (w : Fin (r+n) → M.Domain) :
+      let v : Fin n → M.Domain := fun i => w (i.natAdd r)
+      let e : Fin (n+m) → M.Domain := Fin.addCases v a
+      let η : Env M ((r+n)+(m+2)) := ⟨Fin.addCases w a',fun _ => A⟩
+      Formula.satisfies η (g.rule_m A k a).guard ↔
+        Formula.satisfies ⟨e,fun _ => A⟩ g.guard ∧
+          ∀ j, Nr_tag_coord_d A k (e (g.tag j)) (e (g.key j)) (w (j.castAdd n)) := by
+    dsimp only
+    let η : Env M ((r+n)+(m+2)) := ⟨Fin.addCases w a',fun _ => A⟩
+    let v : Fin n → M.Domain := fun i => w (i.natAdd r)
+    let e : Fin (n+m) → M.Domain := Fin.addCases v a
+    have slots : (fun j => (t j).eval η) = e := by
+      funext j
+      refine Fin.addCases (motive := fun j => (t j).eval η = e j) ?_ ?_ j
+      · intro i
+        simp only [t,nr_tpl_slot_m,e,η,Definitional.Term.eval,Fin.addCases_left]
+        rfl
+      · intro i
+        simp only [t,nr_tpl_slot_m,e,η,Definitional.Term.eval,Fin.addCases_right]
+        rfl
+    refine (Formula.satisfies_conj_iff ..).trans (and_congr ?_ ?_)
+    · exact (Formula.satisfies_bind_closed_l ⟨g.guard,g.closed⟩ η (.bound ((0 : Fin (m+2)).natAdd (r+n))) t).trans
+        (Formula.closed_env_l g.guard g.closed slots)
+    · refine (nr_coord_all_sat_l η (nr_tpl_coord_m g) (List.finRange r)).trans ?_
+      have read j := nr_tag_coord_sat_l ext η
+        (.bound ((0 : Fin (m+2)).natAdd (r+n))) (.bound ((1 : Fin (m+2)).natAdd (r+n)))
+        (t (g.tag j)) (t (g.key j)) (.bound ((j.castAdd n).castAdd (m+2)))
+      have checked j : Formula.satisfies η (nr_tpl_coord_m g j) ↔
+          Nr_tag_coord_d A k (e (g.tag j)) (e (g.key j)) (w (j.castAdd n)) := by
+        simpa only [nr_tpl_coord_m,Term.eval_bound,η,Fin.addCases_right,Fin.addCases_left,
+          congrFun slots] using! read j
+      exact ⟨fun h j => (checked j).mp (h j (List.mem_finRange j)),
+        fun h j _ => (checked j).mpr (h j)⟩
+  constructor
+  · rintro ⟨w,ww,h,reads⟩
+    have h := (guard w).mp h
+    refine ⟨fun i => w (i.natAdd r),fun i => ww (i.natAdd r),h.1,fun j => ?_⟩
+    exact ⟨w (j.castAdd n),h.2 j,reads _ (List.mem_map.mpr ⟨j,List.mem_finRange j,rfl⟩)⟩
+  · rintro ⟨v,vA,h,reads⟩
+    obtain_dep ⟨idx,hi⟩ := Classical.axiomOfChoice reads
+    let w : Fin (r+n) → M.Domain := Fin.addCases idx v
+    have legal : ∀ i, M.mem (w i) A := by
+      refine fun i => Fin.addCases (motive := fun j => M.mem (w j) A) ?_ ?_ i
+      · intro j
+        simpa only [w,Fin.addCases_left] using ωA (idx j) (ff.bound_l (hi j).2).1
+      · intro j
+        simpa only [w,Fin.addCases_right] using vA j
+    have hv : (fun i => w (i.natAdd r)) = v := funext fun i => Fin.addCases_right i
+    refine ⟨w,legal,(guard w).mpr ?_,?_⟩
+    · rw [hv]
+      refine ⟨h,fun j => ?_⟩
+      have eq : w (j.castAdd n) = idx j := Fin.addCases_left j
+      exact eq.symm ▸ (hi j).1
+    · intro p hp
+      obtain ⟨j,_,rfl⟩ := List.mem_map.mp hp
+      simpa only [w,Fin.addCases_left,Fin.addCases_right] using (hi j).2
+
+end YesMetaZFC.SetTheory.Internal
+end _merged_0_NumericTaggedRule
+
+section _merged_1_NumericGateRule
 /-! # 原子与联结词共用的真值标签规则 -/
 namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project Descriptive InnerModel
@@ -10,14 +157,14 @@ variable {M : Structure.{u}}
 inductive Nr_gate where
   | bot | top | copy | neg | bin (b : Nr_op)
 
-def Nr_gate.denote : Nr_gate → Prop → Prop → Prop
+noncomputable def Nr_gate.denote : Nr_gate → Prop → Prop → Prop
   | .bot, _, _ => False
   | .top, _, _ => True
   | .copy, p, _ => p
   | .neg, p, _ => ¬ p
   | .bin b, p, q => b.denote p q
 
-private def Nr_gate.form_m {d} (g : Nr_gate) (p q : Formula 1 d) : Formula 1 d :=
+private noncomputable def Nr_gate.form_m {d} (g : Nr_gate) (p q : Formula 1 d) : Formula 1 d :=
   match g with
   | .bot => .falsum
   | .top => .truth
@@ -50,11 +197,11 @@ private theorem Nr_gate.form_sat_l {d} (g : Nr_gate) (ρ : Env M d) (p q : Formu
   | neg => exact Formula.satisfies_neg_iff ..
   | bin b => exact b.form_sat_l ρ p q
 
-private def nr_gate_slots_m (m : Nat) : Fin (3+m) → Term (6+(4+m)) :=
+private noncomputable def nr_gate_slots_m (m : Nat) : Fin (3+m) → Term (6+(4+m)) :=
   Fin.addCases (fun i => .bound ⟨i.val,by omega⟩) (fun i => .bound ⟨10+i.val,by omega⟩)
 
 /-- 守卫确定三行，三次查读确定它们的真值。原子可以使用不同的输入行。 -/
-def nr_gate_tpl_m {m} (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :
+noncomputable def nr_gate_tpl_m {m} (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :
     Nr_tpl 6 (4+m) 3 :=
   let t := nr_gate_slots_m m
   have clean i : (t i).freeSupport = [] := by
@@ -77,12 +224,12 @@ def nr_gate_tpl_m {m} (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) 
     key := fun i => ⟨i.val,by omega⟩
     value := fun i => ⟨3+i.val,by omega⟩ }
 
-def nr_gate_rule_m {m} (A k one : M.Domain) (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain)
+noncomputable def nr_gate_rule_m {m} (A k one : M.Domain) (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain)
     (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) : Af_rule M :=
   (nr_gate_tpl_m g φ hc hd).rule_m A k
     (@Fin.addCases 4 m (fun _ => M.Domain) (@Fin.lastCases 3 (fun _ => M.Domain) one tags) a)
 
-abbrev Nr_gate_task_d {m} (A : M.Domain) (a : Fin m → M.Domain) (φ : Formula 1 (3+m))
+noncomputable abbrev Nr_gate_task_d {m} (A : M.Domain) (a : Fin m → M.Domain) (φ : Formula 1 (3+m))
     (u : Fin 3 → M.Domain) : Prop :=
   (∀ i, M.mem (u i) A) ∧ Formula.satisfies ⟨Fin.addCases u a,fun _ => A⟩ φ
 
@@ -142,11 +289,11 @@ theorem nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
       simp only [ht,hk,hv,Fin.addCases_right,Fin.addCases_left,a',Fin.lastCases_castSucc]
     constructor
     · rintro ⟨w,wA,h,hr⟩
-      obtain ⟨h,bad⟩ := (guard w).mp h
+      obtain_dep ⟨h,bad⟩ := (guard w).mp h
       exact ⟨_,_,⟨fun i => wA (i.castAdd 3),h⟩,fun i => (reads w i).mp (hr i),bad⟩
     · rintro ⟨u,v,⟨uA,h⟩,hr,bad⟩
       have vA i : M.mem (v i) A := by
-        obtain ⟨_,_,iv⟩ := hr i
+        obtain_dep ⟨_,_,iv⟩ := hr i
         exact ωA (v i) (ff.bound_l iv).2
       let w : Fin 6 → M.Domain := @Fin.addCases 3 3 (fun _ => M.Domain) u v
       refine ⟨w,?_,(guard w).mpr ?_,fun i => (reads w i).mpr ?_⟩
@@ -161,7 +308,7 @@ theorem nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
   refine not_congr ((t.rule_l ext ωA ff a').trans unpack) |>.trans ⟨?_,?_⟩
   · intro pass u hu
     have found i := nr_tag_value_exists_l pair ew ref ff (keys u hu i)
-    obtain ⟨v,hr⟩ := Classical.axiomOfChoice found
+    obtain_dep ⟨v,hr⟩ := Classical.axiomOfChoice found
     have bit i : (v i = one) ↔ Nr_tag_value_d A k f (tags i) (u i) one :=
       ⟨fun h => h ▸ hr i,fun h => nr_tag_value_unique_l ext ref ff (hr i) h⟩
     have ok : v 0 = one ↔ g.denote (v 1 = one) (v 2 = one) :=
@@ -174,3 +321,4 @@ theorem nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
     exact bad (by rw [bit 0,bit 1,bit 2]; exact pass u hu)
 
 end YesMetaZFC.SetTheory.Internal
+end _merged_1_NumericGateRule

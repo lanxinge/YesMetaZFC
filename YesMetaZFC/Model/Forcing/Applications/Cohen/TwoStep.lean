@@ -34,19 +34,19 @@ theorem cohen_step_l {κ : M.Domain} (hκ : Name_d M B κ) :
               (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l O hZFC hU))))) ω Q D Q ∧
             ∀ V, ∀ hV : Generic_d E Q D Q V, Cohen_result_d L (preserves_zfc_l O hZFC hU) hV ω K := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨A, T, t, hNames, _⟩ := cohen_names_l O hZF hκ
-  obtain ⟨hA, hT, ht⟩ := hNames.1
+  obtain_dep ⟨A, T, t, hNames, _⟩ := cohen_names_l O hZF hκ
+  obtain_dep ⟨hA, hT, ht⟩ := hNames.1
   have step b (hb : M.mem b B) (hz : b ≠ z) :
       ∃ W C S, Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C ∧ Name_pool_d M B A t W ∧
         (∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S) ∧
         ∃ P F, (∀ p, M.mem p P ↔ Below_d M B R z p b) ∧
           (∀ p x, Entry_d M p x F ↔ Below_d M B R z p b ∧ KPair_d M x p t) ∧
           Reg_embed_d M P R z C S C F := by
-    obtain ⟨W, C, S, h, L, hHull, hx⟩ :=
+    obtain_dep ⟨W, C, S, h, L, hHull, hx⟩ :=
       two_step_pointed_l O hZF hA hT ht hb hz (hNames.2.2.2.1 b hb hz) (hNames.2.2.2.2 b hb hz)
-    obtain ⟨P, F, hP, hF, he⟩ := two_step_embed_l O hZF h L hT hHull.right (hNames.2.2.2.2 b hb hz)
-    exact ⟨W, C, S, h, L, hHull, hx, P, F, hP, hF, he⟩
-  refine ⟨A, T, t, hNames, step, fun U hU => ?_⟩
+    obtain_dep ⟨P, F, hP, hF, he⟩ := two_step_embed_l O hZF h L hT hHull.right (hNames.2.2.2.2 b hb hz)
+    exact_pack ⟨W, C, S, h, L, hHull, hx, P, F, hP, hF, he⟩
+  refine_pack ⟨A, T, t, hNames, step, fun U hU => ?_⟩
   let E := extension_l M hZF B R z U
   have hE := preserves_zfc_l O hZFC hU
   let I := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hE)))
@@ -62,7 +62,7 @@ theorem cohen_step_l {κ : M.Domain} (hκ : Name_d M B κ) :
   have h := (forcing_truth_l O hZF hU _ (cohen_m_freeClosed _ _ _ rfl rfl rfl) _ _ hρ).mp
     ⟨p, hUp, hNames.2.2.1 p (hU.proper p hUp).1 (hU.proper p hUp).2⟩
   have h := (cohen_sat_l I hE.1 _ _ _ _).mp h
-  obtain ⟨ω, hω, L, _, hccc, hr⟩ := cohen_spec_forcing_l E hE h
-  exact ⟨K, Q, D, hK, hQ, hD, ω, hω, L, hccc, hr⟩
+  obtain_dep ⟨ω, hω, L, _, hccc, hr⟩ := cohen_spec_forcing_l E hE h
+  exact_pack ⟨K, Q, D, hK, hQ, hD, ω, hω, L, hccc, hr⟩
 
 end YesMetaZFC.Model.Forcing.Internal

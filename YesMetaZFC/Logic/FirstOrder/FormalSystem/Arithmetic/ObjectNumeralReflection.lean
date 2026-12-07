@@ -11,19 +11,19 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem Logic.FirstOrder.Nonlo
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def instanceCode {bound free : SetContext} (body : SetOpenFormula [.set])
+noncomputable def instanceCode {bound free : SetContext} (body : SetOpenFormula [.set])
     (named : SetTerm bound free) : SetTerm bound free :=
   ObjectCodeInstantiation.formula ProofT.IntrinsicQuotation.node (fun _ => named) body
 
 /-- 所有合法数码输出都具有该固定公式实例的内部证明。 -/
-def atNumber {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def atNumber {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (body : SetOpenFormula [.set]) (input : SetTerm bound free) : SetFormula bound free :=
   let named : SetTerm bound (.set :: free) := .fvar .here
   (((named ∈ₘ ωₘ) ∧ₘ ObjectNumeralSyntax.condition (input.weakenFree SetSort.set) named) ⟶ₘ
     (NaturalProofPresentation.graph graph).provability (instanceCode body named)).forallFreeTop SetSort.set
 
 /-- 以自然数为输入域的统一数码实例可证明性句子。 -/
-def onNaturals (graph : ProofT.Delta0ProofGraph) (body : SetOpenFormula [.set]) : SetSentence :=
+noncomputable def onNaturals (graph : ProofT.Delta0ProofGraph) (body : SetOpenFormula [.set]) : SetSentence :=
   (((.fvar .here : SetOpenTerm [.set]) ∈ₘ ωₘ) ⟶ₘ
     atNumber graph body (.fvar .here)).forallFreeTop SetSort.set
 

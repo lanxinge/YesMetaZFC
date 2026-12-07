@@ -21,10 +21,10 @@ theorem Ep_value_d.unique_l (hZF : M.Models ZF)
     (family : Em_source_d ω κ L X F)
     (system : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
     (he : Fn0_d C N e) (hx : Ep_value_d q e a f x) (hy : Ep_value_d q e a f y) : x = y := by
-  obtain ⟨E, fv, hEx⟩ := hx
-  obtain ⟨H, fw, hHy⟩ := hy
-  obtain ⟨_, n, hn, ha, _⟩ := fv.source_l hZF family system limit
-  obtain ⟨U, haU⟩ := family.total n a hn ha
+  obtain_dep ⟨E, fv, hEx⟩ := hx
+  obtain_dep ⟨H, fw, hHy⟩ := hy
+  obtain_dep ⟨_, n, hn, ha, _⟩ := fv.source_l hZF family system limit
+  obtain_dep ⟨U, haU⟩ := family.total n a hn ha
   have eq := (ep_repr_atoms_l hZF family system limit haU fv fw).1.mpr
     ((ep_repr_atoms_l hZF family system limit haU fv fv).1.mp rfl)
   exact (fn0_function_l (ZF.modelsKP hZF) he).1.2 H x y (eq ▸ hEx) hHy
@@ -45,10 +45,10 @@ theorem ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V 
         (∀ i, Rd_entry_d s (η.bound i).val (f i)) → Formula.satisfies η φ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨_, hz⟩ := h.codes
+  obtain_dep ⟨_, hz⟩ := h.codes
   have models := h.components
-  obtain ⟨o, _, hao⟩ := hz.2.1 a haJ
-  obtain ⟨m, D', U', G, r, H, Q, hn, ha', hD', haU', hG, md⟩ := models a o hao
+  obtain_dep ⟨o, _, hao⟩ := hz.2.1 a haJ
+  obtain_dep ⟨m, D', U', G, r, H, Q, hn, ha', hD', haU', hG, md⟩ := models a o hao
   have en := ha'.domain_eq_l hZF.1 ha
   subst m
   have eD := hZF.1.eq_of_same_members D' D (fun s => (hD' s).trans (hD s).symm)
@@ -56,15 +56,15 @@ theorem ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V 
   have eU := family.function a U' U haU' haU
   subst U'
   have ultra := family.at_l hZF.1 haU ha hD
-  obtain ⟨v, hv, vs⟩ := ep_stage_embedding_l hZF source.omega h.toEg_graph_d h.diagram limit
+  obtain_dep ⟨v, hv, vs⟩ := ep_stage_embedding_l hZF source.omega h.toEg_graph_d h.diagram limit
     (h.toEp_graph_d.elementary_l hZF source family coherent) model hao md.code
-  obtain ⟨t, ht, ts⟩ := smap_comp_l I hZF hv he
+  obtain_dep ⟨t, ht, ts⟩ := smap_comp_l I hZF hv he
   have read i : ∃ B, Rd_entry_d (f i) B r ∧ Rd_entry_d B (ρ.bound i).val t := by
-    obtain ⟨E, ⟨u, B, hu, hfB, huE⟩, hEx⟩ := values i
+    obtain_dep ⟨E, ⟨u, B, hu, hfB, huE⟩, hEx⟩ := values i
     have hBH := (ep_at_read_l hz hao md.code.1).mp (h.toEp_graph_d.at_l (limit.projection.bound_l huE).1 hu)
     exact ⟨B, md.map.member_l I hZF.1 ultra.base hBH hfB,
       (ts B (ρ.bound i).val).mpr ⟨hBH, E, (vs B E).mpr ⟨hBH, u, hu, huE⟩, hEx⟩⟩
-  obtain ⟨b, code⟩ := source.code
+  obtain_dep ⟨b, code⟩ := source.code
   have los := rs_formula_image_l hZF source.omega source.transitive code source.theory
     (source.uniform_l hZF hn hD) (source.space_mem_l hZF hn hD) ultra hG md target ht φ hφ f
     (fun i => (read i).elim fun _ h => md.map.projection.input_mem_of_pairMember h.1) ρ read
@@ -91,7 +91,7 @@ theorem ep_delta_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q 
       ∀ s, M.mem s B → ∀ η : Env M k, (∀ i, Rd_entry_d s (η.bound i) (f i)) → Formula.satisfies η φ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨y, hy⟩ := target.1.2.1
+  obtain_dep ⟨y, hy⟩ := target.1.2.1
   let θ : Env (smdl_structure_l I (R := S) target.1.2.1) k :=
     ⟨fun i => ⟨ρ.bound i, (values i).elim fun _ h => he.1.1.output_mem_of_pairMember h.2⟩, fun _ => ⟨y, hy⟩⟩
   have read : Formula.satisfies θ φ ↔ Formula.satisfies ρ φ :=
@@ -102,7 +102,7 @@ theorem ep_delta_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q 
   constructor
   · intro holds s hs η entries
     have inside i : M.mem (η.bound i) X := by
-      obtain ⟨E, rep, _⟩ := values i
+      obtain_dep ⟨E, rep, _⟩ := values i
       exact (rd_entry_transitive_l source.transitive (rep.source_l hZF family h limit).1 (entries i)).2
     let η' : Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) k :=
       ⟨fun i => ⟨η.bound i, inside i⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
@@ -125,19 +125,19 @@ theorem ep_value_constants_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T 
       ∃ f, M.mem f X ∧ Fn0_d D X f ∧ Rs_const_d D x f ∧ Ep_value_d q e a f y := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨_, hz⟩ := h.codes
-  obtain ⟨o, _, hao⟩ := hz.2.1 a haJ
-  obtain ⟨b, i, m, D', U, G, r, H, Q, code, hi, _, ha', hD', haU, hG, md, spec⟩ :=
+  obtain_dep ⟨_, hz⟩ := h.codes
+  obtain_dep ⟨o, _, hao⟩ := hz.2.1 a haJ
+  obtain_dep ⟨b, i, m, D', U, G, r, H, Q, code, hi, _, ha', hD', haU, hG, md, spec⟩ :=
     ep_constant_limit_l hZF source family h limit model (h.toEp_graph_d.elementary_l hZF source family coherent) hao
   have en := ha'.domain_eq_l hZF.1 ha
   subst m
   have eD := hZF.1.eq_of_same_members D' D fun s => (hD' s).trans (hD s).symm
   subst D'
-  obtain ⟨j, hj, js⟩ := smap_comp_l I hZF hi he
+  obtain_dep ⟨j, hj, js⟩ := smap_comp_l I hZF hi he
   refine ⟨b, j, code, hj, fun x y hxy => ?_⟩
-  obtain ⟨_, E, hxE, hEy⟩ := (js x y).mp hxy
-  obtain ⟨_, f, B, u, hf, hc, hfr, hu, huE⟩ := (spec x E).mp hxE
-  exact ⟨f, ((hG f).mp hf).1, ((hG f).mp hf).2, hc,
+  obtain_dep ⟨_, E, hxE, hEy⟩ := (js x y).mp hxy
+  obtain_dep ⟨_, f, B, u, hf, hc, hfr, hu, huE⟩ := (spec x E).mp hxE
+  exact_pack ⟨f, ((hG f).mp hf).1, ((hG f).mp hf).2, hc,
     E, ⟨u, B, hu, md.map.representative_l I (family.at_l hZF.1 haU ha hD).base hfr, huE⟩, hEy⟩
 
 /-- 任意源内自然数常值代表在传递实现中仍取原自然数。 -/
@@ -151,8 +151,8 @@ theorem ep_value_natural_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V 
     (haJ : M.mem a J) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D)
     (hm : M.mem m ω) (hf : Fn0_d D X f) (hc : Rs_const_d D m f) : Ep_value_d q e a f m := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
-  obtain ⟨g, _, hg, gc, value⟩ := constants m m
+  obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
+  obtain_dep ⟨g, _, hg, gc, value⟩ := constants m m
     (hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem m hm)
   have eq := hg.ext_l hZF.1 hf fun s hs => ⟨m, gc s hs, hc s hs⟩
   exact eq ▸ value

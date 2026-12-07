@@ -21,6 +21,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 自然数序列编码条件的五个直接组成部分。 -/
 structure NatSequenceConditionParts
     {T : SetTheory}
@@ -65,6 +66,7 @@ theorem nat_sequence_code_condition_parts
   trace_exists := by
     exact FirstOrder.Derives.conj_elim_right hCondition
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 证明序列编码条件的四个直接组成部分。 -/
 structure ProofSequenceConditionParts
     {T : SetTheory}
@@ -102,7 +104,7 @@ theorem proof_sequence_code_condition_parts
   trace_condition := by
     exact FirstOrder.Derives.conj_elim_right hCondition
 
-def nat_sequence_trace_context
+noncomputable def nat_sequence_trace_context
     {free : SetContext}
     (Γ : Context signature free)
     (sequence code : SetOpenTerm free) :
@@ -114,7 +116,7 @@ def nat_sequence_trace_context
         (.bvar .here)) ::
     FreshVariable.extendContext SetSort.set Γ
 
-def nat_sequence_trace_term
+noncomputable def nat_sequence_trace_term
     {free : SetContext} : SetOpenTerm (SetSort.set :: free) :=
   FreshVariable.newest (σ := signature) (free := free) SetSort.set
 
@@ -158,6 +160,7 @@ theorem term_two_weakenBound_substitute_newest
     _ = _ := congrArg (Term.weakenBound SetSort.set)
       (term_weakenBound_substitute_newest term)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 规范轨迹见证上下文中暴露的五个直接分量。 -/
 structure NatSequenceTraceParts
     {T : SetTheory}
@@ -480,12 +483,12 @@ theorem proof_sequence_code_row_condition_at
   simpa [proof_sequence_code_pointwise_condition] using! hValue
 
 /-- 逐行存在式打开后的规范行码项。 -/
-def proof_sequence_row_code_term
+noncomputable def proof_sequence_row_code_term
     {free : SetContext} : SetOpenTerm (SetSort.set :: free) :=
   FreshVariable.newest (σ := signature) (free := free) SetSort.set
 
 /-- 逐行存在式的规范见证上下文。 -/
-def proof_sequence_row_context
+noncomputable def proof_sequence_row_context
     {free : SetContext}
     (Γ : Context signature free)
     (sequence trace code index : SetOpenTerm free) :
@@ -570,12 +573,12 @@ theorem proof_sequence_code_row_elim
       sequence trace code index hBody)
 
 /-- 二维编码轨迹存在式打开后的规范轨迹项。 -/
-def proof_sequence_trace_term
+noncomputable def proof_sequence_trace_term
     {free : SetContext} : SetOpenTerm (SetSort.set :: free) :=
   FreshVariable.newest (σ := signature) (free := free) SetSort.set
 
 /-- 二维编码轨迹存在式的规范见证上下文。 -/
-def proof_sequence_trace_context
+noncomputable def proof_sequence_trace_context
     {free : SetContext}
     (Γ : Context signature free)
     (sequence code : SetOpenTerm free) :
@@ -588,6 +591,7 @@ def proof_sequence_trace_context
           (.bvar .here))) ::
     FreshVariable.extendContext SetSort.set Γ
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 规范二维轨迹见证携带的六个直接分量。 -/
 structure ProofSequenceTraceParts
     {T : SetTheory}

@@ -29,7 +29,7 @@ set_predicate Ex_local_fields_d / ex_local_m (ω κ L X F) in M satisfies ex_loc
 theorem ex_local_delta_l {d} (ω κ L X F : Term d) : (ex_local_m ω κ L X F).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (lr_rel_delta_l ..))))
 
-private def it_local_body_m : Formula 1 4 :=
+private noncomputable def it_local_body_m : Formula 1 4 :=
   ex_short_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
 derive_free_closed it_local_body_m
 

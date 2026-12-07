@@ -22,7 +22,7 @@ theorem flat_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generi
     (hf : Flat_d M B R z C x f) (hx : Qval_d M B R z U x a)
     (ha : Qval_d (extension_l M hZF B R z U) Q J Q H a v) : Curry_val_d M hZF B R z C U Q J H f v := by
   have hEN := preserves_zf_l O hZF hU
-  obtain ⟨t, ht, htN, _⟩ := two_step_curry_l M hZF h f
+  obtain_dep ⟨t, ht, htN, _⟩ := two_step_curry_l M hZF h f
   obtain ⟨d, htd⟩ := name_value_l (R := R) (z := z) (U := U) htN
   have hd := curry_second_name_l O hZF hU h (flat_name_l M hZF hf) ht hA htd
   obtain ⟨w, hdw⟩ := name_value_l (R := J) (z := Q) (U := H) hd

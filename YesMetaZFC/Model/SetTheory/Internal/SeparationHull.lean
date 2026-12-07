@@ -13,7 +13,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ssep_d (X R E F n r i f D A : M.Domain) : Prop := ∀ x, M.mem x A ↔ M.mem x D ∧
+noncomputable def Ssep_d (X R E F n r i f D A : M.Domain) : Prop := ∀ x, M.mem x A ↔ M.mem x D ∧
   ∃ g, Senv_update_d I f i x g ∧ Ssat_d I X R E F n r g
 
 /-- 传递隶属结构中的分离集读取是原关系方程的特例。 -/
@@ -27,7 +27,7 @@ theorem ssep_relation_l {c X R E F n r i f D A : M.Domain} (hX : M.TransitiveSet
     constructor
     · intro ha
       have hx := hX A hA x ha
-      obtain ⟨hd, hs⟩ := (h x hx).mp ((mem x A hx hA).mpr ha)
+      obtain_dep ⟨hd, hs⟩ := (h x hx).mp ((mem x A hx hA).mpr ha)
       exact ⟨(mem x D hx hD).mp hd, hs⟩
     · rintro ⟨hd, hs⟩
       have hx := hX D hD x hd
@@ -43,7 +43,7 @@ theorem ssep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
       x (hx : M.mem x D) : (∃ v, Senv_update_d I f i x v ∧ Ssat_d I X R E F n r v) →
         ∃ w, Senv_update_d I g i x w ∧ Ssat_d I X R E F n r w := by
     rintro ⟨v, hv, ht⟩
-    obtain ⟨w, hw, hwE⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi (hD x hx)
+    obtain_dep ⟨w, hw, hwE⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi (hD x hx)
     exact ⟨w, hw, (ssat_agree_l I hZF hF hb hE hr
       ((hE v).mpr (hv.function_l I ((hE f).mp hf) hi (hD x hx))) ((hE w).mpr hwE)
       (ha.update_l I hv hw)).mp ht⟩
@@ -57,7 +57,7 @@ theorem sfm_sep_test_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega ω)
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I s D f → M.PairMember I t A f →
       (Ssat_d I X R E G m k f ↔ Ssep_d I X R E F n r i f D A) := by
-  obtain ⟨m, G, k, build, read⟩ := sfm_sep_test_raw_l I hZF hω hF hr hi hs ht hsi hti
+  obtain_dep ⟨m, G, k, build, read⟩ := sfm_sep_test_raw_l I hZF hω hF hr hi hs ht hsi hti
   exact ⟨m, G, k, build, fun X R E c f D A hX hm hE hf hD hA =>
     (read X R E f D A hE hf hD hA).trans (ssep_relation_l I hX hm
       (((hE f).mp hf).output_mem_of_pairMember hD) (((hE f).mp hf).output_mem_of_pairMember hA))⟩
@@ -68,7 +68,7 @@ theorem sfm_sep_l (hZF : M.Models ZF) {ω n F r i s t b} (hω : M.IsOmega ω)
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I s D f → (Ssat_d I X R E G m k f ↔ ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A) := by
-  obtain ⟨m, G, k, build, read⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
+  obtain_dep ⟨m, G, k, build, read⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
   refine ⟨m, G, k, build, fun X R E c f D hX hm hE hf hD => ?_⟩
   exact (read X R E f D hE hf hD).trans (exists_congr fun A => and_congr_right fun hA =>
     ssep_relation_l I hX hm (((hE f).mp hf).output_mem_of_pairMember hD) hA)
@@ -92,7 +92,7 @@ theorem ssep_exists_l (hZF : M.Models ZF) (X R E F n r i f D : M.Domain) :
   let φ : UnarySchema 8 := {
     code := closedₛ .existsE (.conj (senv_update_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest)
       (ssat_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest)) }
-  obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ D
+  obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨A, fun x => (hA x).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     senv_update_sat_l I hZF.1, ssat_sat_l I hZF.1]
@@ -102,16 +102,16 @@ theorem ssep_exists_l (hZF : M.Models ZF) (X R E F n r i f D : M.Domain) :
 theorem sbound_above_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j ω) :
     ∃ s, M.mem s ω ∧ Sbound_d I F s ∧ M.mem i s ∧ M.mem j s := by
-  obtain ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
+  obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
   have upper {b i} (hb : M.mem b ω) (hi : M.mem i ω) : ∃ s, M.mem s ω ∧ M.mem i s ∧ M.MemberSubset b s := by
-    obtain ⟨v, hv, hvω⟩ := hω.1.2 i hi
+    obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 i hi
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare b hb i hi with he | hbi | hib
     · exact ⟨v, hvω, hv.predecessor_mem, fun x hx => (hv x).mpr (Or.inl ((he x).mp hx))⟩
     · exact ⟨v, hvω, hv.predecessor_mem, fun x hx => (hv x).mpr
         (Or.inl ((hω.members_areOrdinals (ZF.modelsKP hZF) i hi).transitive b hbi x hx))⟩
     · exact ⟨b, hb, hib, fun _ h => h⟩
-  obtain ⟨v, hv, hiv, hbv⟩ := upper hb hi
-  obtain ⟨s, hs, hjs, hvs⟩ := upper hv hj
+  obtain_dep ⟨v, hv, hiv, hbv⟩ := upper hb hi
+  obtain_dep ⟨s, hs, hjs, hvs⟩ := upper hv hj
   have hbs : M.MemberSubset b s := fun x hx => hvs x (hbv x hx)
   exact ⟨s, hs, fun r i j h => ⟨hbs i (hB r i j h).1, hbs j (hB r i j h).2⟩, hvs i hiv, hjs⟩
 
@@ -119,11 +119,11 @@ theorem sbound_above_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
 theorem sbound_fresh_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j ω) : ∃ b s t, Sbound_d I F b ∧ M.mem s ω ∧ M.mem t ω ∧
       s ≠ i ∧ t ≠ i ∧ s ≠ j ∧ t ≠ j ∧ s ≠ t ∧ ¬ M.mem s b ∧ ¬ M.mem t b := by
-  obtain ⟨s, hs, hB, his, hjs⟩ := sbound_above_l I hZF hω hF hi hj
-  obtain ⟨t, ht, htω⟩ := hω.1.2 s hs
+  obtain_dep ⟨s, hs, hB, his, hjs⟩ := sbound_above_l I hZF hω hF hi hj
+  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 s hs
   have hst : M.MemberSubset s t := fun x hx => (ht x).mpr (Or.inl hx)
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  exact ⟨s, s, t, hB, hs, htω, (fun he => ir i (he ▸ his)),
+  exact_pack ⟨s, s, t, hB, hs, htω, (fun he => ir i (he ▸ his)),
     (fun he => ir i (he ▸ hst i his)), (fun he => ir j (he ▸ hjs)), (fun he => ir j (he ▸ hst j hjs)),
     (fun he => ir t (he ▸ ht.predecessor_mem)),
     ir s, fun h => ir t (hst t h)⟩
@@ -136,18 +136,18 @@ theorem smap_separation_l (hZF : M.Models ZF) {ω c d X R Y S j E F n r i f D D'
     (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω)
     (hf : M.mem f E) (hD : M.PairMember I D D' j) : ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A := by
   have hDX := hj.1.1.input_mem_of_pairMember hD
-  obtain ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
-  obtain ⟨m, G, k, hG, code⟩ := sfm_sep_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
-  obtain ⟨f', hu, hfu⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs hDX
+  obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
+  obtain_dep ⟨m, G, k, hG, code⟩ := sfm_sep_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
+  obtain_dep ⟨f', hu, hfu⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs hDX
   have hf' := (hE f').mpr hfu
   have hsD := (hu.2 s D).mpr (Or.inl ⟨rfl, rfl⟩)
-  obtain ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 hfu
-  obtain ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
-  obtain ⟨B, hB⟩ := ssep_exists_l I hZF Y S K F n r i g D'
+  obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 hfu
+  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtain_dep ⟨B, hB⟩ := ssep_exists_l I hZF Y S K F n r i g D'
   have hBY := hPY B ((hP B).mpr fun x hx => ((hB x).mp hx).1)
   have truth := (code Y S K d g D' hY hn hK ((hK g).mpr hg) (hfg s hs D D' hsD hD)).mpr ⟨B, hBY, hB⟩
   have source := (hj.ssat_l I hZF.1 hm.1 hn.1 hG.program hG.root hE hK hf' ((hK g).mpr hg) hfg).mpr truth
-  obtain ⟨A, hAX, hA⟩ := (code X R E c f' D hX hm hE hf' hsD).mp source
+  obtain_dep ⟨A, hAX, hA⟩ := (code X R E c f' D hX hm hE hf' hsD).mp source
   exact ⟨A, hAX, (ssep_agree_l I hZF hF hb hr hi hE hf hf' (hu.agree_l I hsb) (hX D hDX)).mpr hA⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -174,18 +174,18 @@ theorem v_separation_hull_l (hZFC : M.Models ZFC) {ω δ Y A} (hω : M.IsOmega �
         M.mem f E → M.mem D B → ∃ C, M.mem C B ∧ Ssep_d I B S E F n r i f D C := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨a, ha⟩ := hδ.2.1
-  obtain ⟨c, R, hm, hR⟩ := smdl_membership_l I hZF ⟨a, ZF.v_ordinal_mem_l I hZF hY ha⟩
+  obtain_dep ⟨a, ha⟩ := hδ.2.1
+  obtain_dep ⟨c, R, hm, hR⟩ := smdl_membership_l I hZF ⟨a, ZF.v_ordinal_mem_l I hZF hY ha⟩
   have hYt := v_transitive_l I hY
-  obtain ⟨X, e, T, B, F, j, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hj⟩ :=
+  obtain_dep ⟨X, e, T, B, F, j, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hj⟩ :=
     selem_hull_collapse_l hZFC hω hYt ⟨hm, hR⟩ hA hc
-  refine ⟨B, c, R, d, S, j, hB, hb, ⟨hm, hR⟩, hs, hj, ?_, ?_⟩
+  refine_pack ⟨B, c, R, d, S, j, hB, hb, ⟨hm, hR⟩, hs, hj, ?_, ?_⟩
   · intro x hx
-    obtain ⟨b, hb, hf⟩ := hf.function.2.1 x (hAX x hx)
+    obtain_dep ⟨b, hb, hf⟩ := hf.function.2.1 x (hAX x hx)
     exact ⟨b, hb, (hp x b).mpr hf⟩
   · intro E F n r i f D hE hF hr hi hf hD
-    obtain ⟨D', hDY, hDD⟩ := hj.1.1.2.2 D hD
-    obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D'
+    obtain_dep ⟨D', hDY, hDD⟩ := hj.1.1.2.2 D hD
+    obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF D'
     exact smap_separation_l I hZF hω hB hYt hs ⟨hm, hR⟩ hj hP
       (hYt P (v_power_mem_l I hY hδ hDY hP)) hE hF hr hi hf hDD
 

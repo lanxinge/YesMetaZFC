@@ -8,7 +8,7 @@ open Definitional.Project InnerModel Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def il_archive_test_m {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) : Formula 1 n :=
+noncomputable def il_archive_test_m {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) : Formula 1 n :=
   il_param_archive_m (.bound ω) (.bound P) (.bound θ) (.bound A)
     (want.map (fun q => (q.1,.bound q.2)))
 
@@ -19,7 +19,7 @@ theorem il_archive_test_closed_l {n} (ω P θ A : Fin n) (want : List (Fin 22 ×
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hq
   rfl
 
-def il_ground_archive_m {n d} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
+noncomputable def il_ground_archive_m {n d} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
     (a : Fin n → Term d) (B R z : Term d) : Formula 1 d :=
   some_check_forces_m (il_archive_test_m ω P θ A want) a B R z
 
@@ -58,7 +58,7 @@ theorem il_ground_archive_generic_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let η : Env E n := ⟨e ∘ a,fun _ => e B⟩
   let K := kpair_interpretation_l E (ext_extensional_l W U) (val_pair_l kp wf (ground_setlike_l M) empty g)
   have nonempty : ∃ x, E.mem x (e (a ω)) := by
-    obtain ⟨o,_,ho⟩ := hw.1.1
+    obtain_dep ⟨o,_,ho⟩ := hw.1.1
     refine ⟨e o,?_⟩
     change (e o).val ∈ (e (a ω)).val
     rw [emap o,emap (a ω)]

@@ -24,7 +24,7 @@ theorem reg_embed_id_l (hZF : M.Models ZF) (O : Cond_order_d M P R z) :
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
-  obtain ⟨F, hGraph, hf⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ P
+  obtain_dep ⟨F, hGraph, hf⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ P
   have hF p x : Entry_d M p x F ↔ M.mem p P ∧ p ≠ z ∧ x = p := by
     refine (hf p x).trans ?_
     rw [hφ]
@@ -65,7 +65,7 @@ theorem reg_embed_comp_l (hZF : M.Models ZF) (L : Cond_order_d M T V v)
       Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
     rfl
   obtain ⟨A, hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) P T
-  obtain ⟨H, hGraph, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
+  obtain_dep ⟨H, hGraph, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
   have hH p x : Entry_d M p x H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G := by
     refine (hH' p x).trans ?_
     rw [hφ]
@@ -80,36 +80,36 @@ theorem reg_embed_comp_l (hZF : M.Models ZF) (L : Cond_order_d M T V v)
     obtain ⟨x, hqx⟩ := k.total q (h.domain p q hpq).2.2.1 (h.domain p q hpq).2.2.2
     exact ⟨x, (hH p x).mpr ⟨q, hpq, hqx⟩⟩
   · intro p x hpx
-    obtain ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     exact ⟨(h.domain p q hpq).1, (h.domain p q hpq).2.1, (k.domain q x hqx).2.2⟩
   · intro p x y hpx hpy
-    obtain ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain ⟨r, hpr, hry⟩ := (hH p y).mp hpy
+    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    obtain_dep ⟨r, hpr, hry⟩ := (hH p y).mp hpy
     have he := h.functional p q r hpq hpr
     subst r
     exact k.functional q x y hqx hry
   · intro p r x hpx hrx
-    obtain ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain ⟨s, hrs, hsx⟩ := (hH r x).mp hrx
+    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    obtain_dep ⟨s, hrs, hsx⟩ := (hH r x).mp hrx
     have he := k.injective q s x hqx hsx
     subst s
     exact h.injective p r q hpq hrs
   · intro p r x y hpx hry
-    obtain ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain ⟨s, hrs, hsy⟩ := (hH r y).mp hry
+    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
     exact (k.order q s x y hqx hsy).trans (h.order p r q s hpq hrs)
   · intro p r x y hpx hry
-    obtain ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain ⟨s, hrs, hsy⟩ := (hH r y).mp hry
+    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
     exact (k.compat q s x y hqx hsy).trans (h.compat p r q s hpq hrs)
   · intro x hx hxv
-    obtain ⟨q, hq, hqw, hqx⟩ := k.reduction x hx hxv
-    obtain ⟨p, hp, hpz, hpq⟩ := h.reduction q hq hqw
+    obtain_dep ⟨q, hq, hqw, hqx⟩ := k.reduction x hx hxv
+    obtain_dep ⟨p, hp, hpz, hpq⟩ := h.reduction q hq hqw
     refine ⟨p, hp, hpz, fun r y hry hrp => ?_⟩
-    obtain ⟨s, hrs, hsy⟩ := (hH r y).mp hry
-    obtain ⟨a, haq, has⟩ := hpq r s hrs hrp
+    obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
+    obtain_dep ⟨a, haq, has⟩ := hpq r s hrs hrp
     obtain ⟨c, hac⟩ := k.total a haq.1 haq.2.1
-    obtain ⟨d, hdx, hdc⟩ := hqx a c hac haq.2.2
+    obtain_dep ⟨d, hdx, hdc⟩ := hqx a c hac haq.2.2
     exact ⟨d, hdx, L.trans d c y hdx.1 (k.domain a c hac).2.2.1
       (k.domain s y hsy).2.2.1 hdc ((k.order a s c y hac hsy).mpr has)⟩
 

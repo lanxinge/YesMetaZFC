@@ -14,10 +14,10 @@ section Image
 variable {N : Structure.{u}} {E : Structure.{v}} (W : N.Models ZF) (Z : E.Models ZF)
 variable (j : N.Domain → E.Domain) (ji : Function.Injective j)
   (jf : ∀ a y, E.mem y (j a) ↔ ∃ x, N.mem x a ∧ j x = y)
-local notation "K" => ZF.modelsKP W
-local notation "L" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
-local notation "I'" => kp_pair_l L
+local_alias "K" => ZF.modelsKP W
+local_alias "L" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+local_alias "I'" => kp_pair_l L
 
 include ji jf in
 /-- 原根随规范像进入实际扩张。分离和统一化由原行运输。 -/
@@ -38,7 +38,7 @@ theorem cl_root_row_image_l {ω c X R κ J B : N.Domain}
   let b : X₀.Domain := ⟨J,row.ideal_mem⟩
   let a' : Y₀.Domain := ⟨j κ,mem.mpr row.kappa_mem⟩
   let b' : Y₀.Domain := ⟨j J,mem.mpr row.ideal_mem⟩
-  obtain ⟨f,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K L row.model.1
+  obtain_dep ⟨f,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K L row.model.1
   have fa : f a = a' := Subtype.ext (values a)
   have fb : f b = b' := Subtype.ext (values b)
   let ρ : Env X₀ 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
@@ -55,7 +55,7 @@ theorem cl_root_row_image_l {ω c X R κ J B : N.Domain}
         ((id_normal_sat_l row.kp.1 ρ (.bound 0) (.bound 1)).mpr row.normal))
     change Id_normal_d (f a) (f b) at h
     rwa [fa,fb] at h
-  refine ⟨image_transitive_l j jf row.transitive,src,a'.property,b'.property,mem.mpr row.power_mem,kp,lim,?_,
+  refine_pack ⟨image_transitive_l j jf row.transitive,src,a'.property,b'.property,mem.mpr row.power_mem,kp,lim,?_,
     image_sc_theory_l j ji jf W Z hw ow row.model.1 row.theory,
     image_sc_uniform_l j ji jf W Z hw ow row.model row.transitive row.kappa_mem row.uniform,?_,ideal,normal⟩
   · intro x xκ
@@ -73,8 +73,8 @@ end Image
 
 section Terminal
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 末临界像为 Ω 时，临界点列的极限闭点给出实际的固定点俱乐部。 -/
 private theorem cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω u : M.Domain}
@@ -83,24 +83,24 @@ private theorem cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω u :
     (h : Co_trans_history_d Z ω z c κ J α T Q G H) (Ωα : M.mem Ω α)
     (zu : It_map_d G z Ω u) (ku : Rd_entry_d κ Ω u) :
     ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i C → ∃ p, It_map_d G z i p ∧ Rd_entry_d κ i p := by
-  obtain ⟨F,inc,read,_,cont⟩ := co_history_geometry_l Z hw h.diagram h.linear zero h.first root h.rows h.steps h.limits
+  obtain_dep ⟨F,inc,read,_,cont⟩ := co_history_geometry_l Z hw h.diagram h.linear zero h.first root h.rows h.steps h.limits
   have last := (read Ω Ω).mpr ⟨Ωα,u,zu,ku⟩
   have inside := h.diagram.order.ordinal.transitive Ω Ωα
   have below {i a} (iΩ : M.mem i Ω) (ia : Rd_entry_d i a F) : M.mem a Ω :=
     inc.2 i (inside i iΩ) Ω Ωα iΩ a Ω ia last
-  obtain ⟨U,cut⟩ := ZF.exists_restriction Z I F Ω
+  obtain_dep ⟨U,cut⟩ := ZF.exists_restriction Z I F Ω
   have fn : Fn0_d Ω Ω U := by
     refine ⟨?_,?_,fun i _ a _ b _ ia ib => inc.1.1.2.1.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩
     · intro t ht
-      obtain ⟨a,b,ab⟩ := cut.1 t ht
+      obtain_dep ⟨a,b,ab⟩ := cut.1 t ht
       obtain ⟨aΩ,abF⟩ := (cut.2 a b).mp ⟨t,ab,ht⟩
       exact ⟨a,aΩ,b,below aΩ abF,ab⟩
     · intro i iΩ
-      obtain ⟨a,ia⟩ := (inc.1.1.2.2 i).mp (inside i iΩ)
+      obtain_dep ⟨a,ia⟩ := (inc.1.1.2.2 i).mp (inside i iΩ)
       exact ⟨a,below iΩ ia,(cut.2 i a).mpr ⟨iΩ,ia⟩⟩
-  obtain ⟨C,club,spec⟩ := oc_fn_club_l I Z hw wΩ reg fn
+  obtain_dep ⟨C,club,spec⟩ := oc_fn_club_l I Z hw wΩ reg fn
   refine ⟨C,club,fun i iC => ?_⟩
-  obtain ⟨iΩ,lim,closed⟩ := (spec i).mp iC
+  obtain_dep ⟨iΩ,lim,closed⟩ := (spec i).mp iC
   have hit := co_critical_fixed_of_closed_l Z inc cont (inside i iΩ) lim (fun k b ki kbF => by
     have kΩ := reg.isLimitOrdinal.1.transitive i iΩ k ki
     exact closed k b ki ((cut.2 k b).mpr ⟨kΩ,kbF⟩))
@@ -114,7 +114,7 @@ theorem cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J' : M
     (zu : It_map_d G z Ω u) (ku : Rd_entry_d κ Ω u) (ju : Rd_entry_d J J' u)
     (tip : Rd_entry_d Ω d Q) (tr : M.TransitiveSet Y) (sm : Smem_d I d Y S) :
     ∀ V, M.mem V J' → M.MemberSubset V Ω ∧ ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i V → ¬ M.mem i C := by
-  obtain ⟨C,club,critical⟩ := cl_terminal_critical_club_l Z hw wΩ reg zero root h Ωα zu ku
+  obtain_dep ⟨C,club,critical⟩ := cl_terminal_critical_club_l Z hw wΩ reg zero root h Ωα zu ku
   have lim := reg.isLimitOrdinal
   have inside := h.diagram.order.ordinal.transitive Ω Ωα
   have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zu h.first tip root.model.1 sm.1
@@ -127,26 +127,26 @@ theorem cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J' : M
   have sub : M.MemberSubset V Ω := fun i iv =>
     (mem ⟨i,tr V vY i iv⟩ ⟨Ω,kY⟩).mp
       (ideal.1.1 ⟨V,vY⟩ ((mem ⟨V,vY⟩ ⟨J',jY⟩).mpr vJ) ⟨i,tr V vY i iv⟩ ((mem ⟨i,tr V vY i iv⟩ ⟨V,vY⟩).mpr iv))
-  obtain ⟨γ,γΩ,g,U,γg,UV⟩ := h.limits Ω d Y S Ωα lim tip sm.1 V vY
-  obtain ⟨b,X₀,R₀,γb,_,src⟩ := h.rows γ (inside γ γΩ)
+  obtain_dep ⟨γ,γΩ,g,U,γg,UV⟩ := h.limits Ω d Y S Ωα lim tip sm.1 V vY
+  obtain_dep ⟨b,X₀,R₀,γb,_,src⟩ := h.rows γ (inside γ γΩ)
   have gm := h.diagram.elementary _ _ _ _ _ _ _ _ _ γg γb tip src.1 sm.1
   have uX := gm.1.1.input_mem_of_pairMember UV
-  obtain ⟨D,tail,read⟩ := cl_name_tail_club_l K lim club γΩ
+  obtain_dep ⟨D,tail,read⟩ := cl_name_tail_club_l K lim club γΩ
   refine ⟨sub,D,tail,fun β βV βD => ?_⟩
   obtain ⟨βC,γβ⟩ := (read β).mp βD
   have βΩ := club.1.1 β βC
-  obtain ⟨p,zp,kp⟩ := critical β βC
-  obtain ⟨c₁,X₁,R₁,βc,_,dst⟩ := h.rows β (inside β βΩ)
+  obtain_dep ⟨p,zp,kp⟩ := critical β βC
+  obtain_dep ⟨c₁,X₁,R₁,βc,_,dst⟩ := h.rows β (inside β βΩ)
   obtain ⟨v,γv⟩ := h.leg_l Z (inside β βΩ) (.inr γβ)
   obtain ⟨w,βw⟩ := h.leg_l Z Ωα (.inr βΩ)
   have vm := h.diagram.elementary _ _ _ _ _ _ _ _ _ γv γb βc src.1 dst.1
   have wm := h.diagram.elementary _ _ _ _ _ _ _ _ _ βw βc tip dst.1 sm.1
   have pm := h.diagram.elementary _ _ _ _ _ _ _ _ _ zp h.first βc root.model.1 dst.1
-  obtain ⟨A,aX,ua⟩ := vm.1.1.2.2 U uX
-  obtain ⟨V₀,_,aV⟩ := wm.1.1.2.2 A aX
+  obtain_dep ⟨A,aX,ua⟩ := vm.1.1.2.2 U uX
+  obtain_dep ⟨V₀,_,aV⟩ := wm.1.1.2.2 A aX
   have ev := gm.1.1.1.2 U V₀ V (h.diagram.comp _ _ _ _ _ _ γv βw γg _ _ _ ua aV) UV
-  obtain ⟨Jβ,jX,pJ⟩ := pm.1.1.2.2 J root.ideal_mem
-  obtain ⟨J₀,_,jw⟩ := wm.1.1.2.2 Jβ jX
+  obtain_dep ⟨Jβ,jX,pJ⟩ := pm.1.1.2.2 J root.ideal_mem
+  obtain_dep ⟨J₀,_,jw⟩ := wm.1.1.2.2 Jβ jX
   have ej := em.1.1.1.2 J J₀ J' (h.diagram.comp _ _ _ _ _ _ zp βw zu _ _ _ pJ jw) ju
   have av : Rd_entry_d A V w := ev ▸ aV
   have aJ := (Smap_d.member_l I Z hw dst sm wm av (ej ▸ jw)).mpr vJ
@@ -170,14 +170,14 @@ theorem Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
   have empty a (az : E.mem a (j z)) : False := by
-    obtain ⟨x,xz,_⟩ := (jf z a).mp az
+    obtain_dep ⟨x,xz,_⟩ := (jf z a).mp az
     exact zero x xz
   have wΩ' := (image_member_l j ji jf).mpr wΩ
   obtain ⟨_,row₀⟩ := P.row_l W wf hw
   have row := cl_root_row_image_l W Z j ji jf hw ow row₀
-  obtain ⟨_,_,_,_,d,S,_,last,h,tip,tr,sm,_,zu,_,ku,_,_,_⟩ := root.terminal
+  obtain_dep ⟨_,_,_,_,d,S,_,last,h,tip,tr,sm,_,zu,_,ku,_,_,_⟩ := root.terminal
   have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zu h.first tip row.model.1 sm.1
-  obtain ⟨κ,J,_,κu,ju,_,endRow⟩ := row.image_l Z ow tr sm em
+  obtain_dep ⟨κ,J,_,κu,ju,_,endRow⟩ := row.image_l Z ow tr sm em
   have eq := em.1.1.1.2 (j P.k.val) κ (j Ω) κu ku
   subst κ
   refine ⟨J,ju,cl_terminal_ideal_null_l Z ow wΩ' reg empty row h last.predecessor_mem zu ku ju tip tr sm,?_⟩
@@ -196,7 +196,7 @@ theorem Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
       ((smem_delta_image_l I sm tr (KP.limit0_delta_l .newest) ρ).mpr
         ((KP.limit0_sat_l K (image_env_l (M := D) (N := E) Subtype.val ρ) .newest).mpr endRow.limit))
   have bounded : Id_bounded_d k J₀ := fun i ik => (mem i J₀).mpr (endRow.bounded i.val ((mem i k).mp ik))
-  obtain ⟨B,comp⟩ := KP.difference_exists_d endRow.kp C₀ k
+  obtain_dep ⟨B,comp⟩ := KP.difference_exists_d endRow.kp C₀ k
   have bJ := cl_club_complement_ideal_l endRow.kp lim endRow.ideal.1 bounded endRow.normal cn comp
   have vB : D.MemberSubset V₀ B := fun i iv => (comp i).mpr
     ⟨(mem i k).mpr (sub _ ((mem i V₀).mp iv)),fun ic => disjoint _ ((mem i V₀).mp iv) ((mem i C₀).mp ic)⟩

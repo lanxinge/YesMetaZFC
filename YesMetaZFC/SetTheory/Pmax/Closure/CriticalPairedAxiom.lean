@@ -8,10 +8,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Relative Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
-local notation "N" => InnerModel.Relative.lr_model_l Z
-local notation "W" => InnerModel.Relative.lr_model_zf_l Z
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "N" => InnerModel.Relative.lr_model_l Z
+local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- (E4) 在同一个真实扩张中成立。右侧只需一个与给定集合不交的正集。 -/
 theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
@@ -31,13 +31,13 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
             E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) f P μ ∧ H_d (kp_pair_l (ZF.modelsKP ZE)) μ H ∧
             E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) g H μ ∧
             (∀ p, (N).mem p B → (G p ↔ Cl_end_certificate_d ZE (j w) (j k) (j z₀) (j p) μ A NS)) := by
-  obtain ⟨w,k,z₀,B,R,ew,ek,ez,inner,generic⟩ := co_pmax_generic_ideal_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
-  obtain ⟨w',k',z',B',R',ew',ek',ez',ow,_,inner',outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
+  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,inner,generic⟩ := co_pmax_generic_ideal_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+  obtain_dep ⟨w',k',z',B',R',ew',ek',ez',ow,_,inner',outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
   have eqw : w' = w := Subtype.ext (ew'.trans ew.symm)
   have eqk : k' = k := Subtype.ext (ek'.trans ek.symm)
   have eqz : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
   subst w' k' z'
-  obtain ⟨eB,eR⟩ := co_generic_poset_eq_l W inner inner'
+  obtain_dep ⟨eB,eR⟩ := co_generic_poset_eq_l W inner inner'
   subst B' R'
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ hx => Subtype.ext hx
@@ -46,12 +46,12 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   have zeroN y (hy : (N).mem y z₀) : False := zero (e y) (ez ▸ mem.mpr hy)
   have hω : M.IsOmega (e w) := by simpa only [e,ew] using hw
   have hκ : M.IsHartogsNumber I (e k) (e w) := by simpa only [e,ew,ek] using hΩ
-  obtain ⟨_,_,_,_,_,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  obtain_dep ⟨_,_,_,_,_,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
   have cover x (hx : Hmem_d I (e k) x) : ∃ a, e a = x := ((hc x).mp (show _ from ek ▸ hx)).imp fun _ h => h.1
-  refine ⟨w,k,z₀,B,R,ew,ek,ez,inner,fun G gen => ?_⟩
+  refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,inner,fun G gen => ?_⟩
   dsimp only
   let E := extension_l N W B R B G
-  obtain ⟨ZE,j,A,NS,ji,jf,gv,ωE,hκE,reg,ns,roots,values,_,trace,ν,hν,capture⟩ := generic G gen
+  obtain_dep ⟨ZE,j,A,NS,ji,jf,gv,ωE,hκE,reg,ns,roots,values,_,trace,ν,hν,capture⟩ := generic G gen
   let kN := ZF.modelsKP W
   let kE := ZF.modelsKP ZE
   let iE := kp_pair_l kE
@@ -60,20 +60,20 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     have wk : (N).mem w k := mem.mp (show M.mem w.val k.val by
       simpa only [ew,ek] using cl_omega_below_hartogs_l (ZF.modelsKP Z) hw hΩ)
     have wE := (image_member_l j ji jf).mpr wk
-    obtain ⟨p,gp⟩ := gen.inhabited
+    obtain_dep ⟨p,gp⟩ := gen.inhabited
     obtain ⟨S⟩ := (inner.carrier p).mp (gen.proper p gp).1
-    obtain ⟨T,Q,F,H,u,Y,root⟩ := roots p gp S
-    obtain ⟨_,_,_,_,_,_,_,_,_,_,trY,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
+    obtain_dep ⟨T,Q,F,H,u,Y,root⟩ := roots p gp S
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,trY,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
     have src := image_smem_l j ji jf kN kE S.src
     have map := cone.elementary _ _ _ _ _ zu root.history.first src.1
     have aΩ := (map.subset_l ZE ωE (image_transitive_l j jf S.transitive) trY src sm root.parameter ku).mp
       ((image_subset_iff_l j ji jf).mpr (cl_condition_parameter_subset_l W S))
-    obtain ⟨J,jJ,tr⟩ := trace p gp S T Q F H u Y root
-    obtain ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := cl_generic_ulam_l W ZE ji jf ow ωE wE S root jJ tr
-    obtain ⟨Pow,pow⟩ := ZF.exists_powerSet ZE (j k)
-    obtain ⟨μ,f,ord,fn⟩ := cl_canonical_powerset_l ZE ωE wE reg ns pow bp cp dis family pos sep (fun a => agree a U V)
-    obtain ⟨H,hH⟩ := ZF.h_exists_l iE ZE (ord.isCardinal ZE iE)
-    obtain ⟨g,hg⟩ := cl_hsmall_wellorder_l ZE ωE hκE ord pow fn hH
+    obtain_dep ⟨J,jJ,tr⟩ := trace p gp S T Q F H u Y root
+    obtain_dep ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := cl_generic_ulam_l W ZE ji jf ow ωE wE S root jJ tr
+    obtain_dep ⟨Pow,pow⟩ := ZF.exists_powerSet ZE (j k)
+    obtain_dep ⟨μ,f,ord,fn⟩ := cl_canonical_powerset_l ZE ωE wE reg ns pow bp cp dis family pos sep (fun a => agree a U V)
+    obtain_dep ⟨H,hH⟩ := ZF.h_exists_l iE ZE (ord.isCardinal ZE iE)
+    obtain_dep ⟨g,hg⟩ := cl_hsmall_wellorder_l ZE ωE hκE ord pow fn hH
     have eqμ : ν = μ := ZE.1.eq_of_same_members _ _ fun a =>
       ⟨fun ha => ((hν.2 a (hν.1.mem ha)).trans (ord.2 a (hν.1.mem ha)).symm).mp ha,
         fun ha => ((ord.2 a (ord.1.mem ha)).trans (hν.2 a (ord.1.mem ha)).symm).mp ha⟩
@@ -83,12 +83,12 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     have lim := ZF.infiniteCardinal_isLimitOrdinal ZE iE ωE (ZF.omega_cardinal_l iE ZE ωE)
       ⟨ord.isCardinal ZE iE,ZF.exists_inclusionInjection ZE iE (ord.1.transitive (j w) wμ)⟩
     have wfN : WellFounded (N).mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
-    refine ⟨ZE,j,A,NS,ji,jf,gv,aΩ,ns,agree,Pow,μ,f,H,g,pow,ord,fn,hH,hg,fun p pB => ?_⟩
+    refine_pack ⟨ZE,j,A,NS,ji,jf,gv,aΩ,ns,agree,Pow,μ,f,H,g,pow,ord,fn,hH,hg,fun p pB => ?_⟩
     obtain ⟨P⟩ := (inner.carrier p).mp pB
     exact cl_end_certificate_iff_l W ZE ji jf wfN ow zeroN ωE hκE lim kμ hH hg inner gen roots
       (fun x hx => by
-        obtain ⟨q,gq,Q,a,_,T,Q₀,F,H,u,Y,h,edge⟩ := capture x (eqμ.symm ▸ hx)
-        exact ⟨q,gq,Q,a.val,T,Q₀,F,H,u,Y,h,edge⟩) trace P
+        obtain_dep ⟨q,gq,Q,a,_,T,Q₀,F,H,u,Y,h,edge⟩ := capture x (eqμ.symm ▸ hx)
+        exact_pack ⟨q,gq,Q,a.val,T,Q₀,F,H,u,Y,h,edge⟩) trace P
   intro a b c as bs cs dis
   have lift {p q : (N).Domain} (P : Co_pmax_condition_d W w k z₀ p) (Q : Co_pmax_condition_d W w k z₀ q)
       (gq : G q) (pq : Co_pmax_lt_d W P Q)
@@ -97,29 +97,29 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       (hQ : Co_generic_root_d W ZE j G A Q T' D' F' H' u' Y')
       {X : (N).Domain} {x : E.Domain} (hx : Rd_entry_d (j X) x u) :
       ∃ X', (N).mem X' Q.D ∧ Rd_entry_d (j X') x u' := by
-    obtain ⟨t,arc⟩ := hP.archives q Q pq
-    obtain ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf ow hω ωE hκ zeroN cover P Q gq pq hP hQ arc
-    obtain ⟨y,xy,yx⟩ := (comp.2 _ _).mp hx
-    obtain ⟨X₀,X',edge,_,rfl⟩ := cl_image_entry_pull_l kE kN j ji jf xy
-    obtain ⟨D,tag,own,_,_⟩ := arc
+    obtain_dep ⟨t,arc⟩ := hP.archives q Q pq
+    obtain_dep ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf ow hω ωE hκ zeroN cover P Q gq pq hP hQ arc
+    obtain_dep ⟨y,xy,yx⟩ := (comp.2 _ _).mp hx
+    obtain_dep ⟨X₀,X',edge,_,rfl⟩ := cl_image_entry_pull_l kE kN j ji jf xy
+    obtain_dep ⟨D,tag,own,_,_⟩ := arc
     have qD : D = Q.D := congrFun (rt_tuple_inj_l tag Q.code) 0
     exact ⟨X',(rd_entry_transitive_l Q.transitive (qD ▸ own 14) edge).2,yx⟩
-  obtain ⟨p,U,gp,P,uP,T₀,D₀,F₀,H₀,u₀,Y₀,hP,ua₀⟩ := values a as
-  obtain ⟨q,V,gq,Q,vQ,T₁,D₁,F₁,H₁,u₁,Y₁,hQ,vb₁⟩ := values b bs.1
-  obtain ⟨r,C,gr,S,cS,T₂,D₂,F₂,H₂,u₂,Y₂,hS,cc₂⟩ := values c cs.1
-  obtain ⟨l,gl,L,pl,ql⟩ := hP.directed p q gp gq P Q
-  obtain ⟨T₃,D₃,F₃,H₃,u₃,Y₃,hL⟩ := roots l gl L
-  obtain ⟨s,gs,S',ls,rs⟩ := hL.directed l r gl gr L S
-  obtain ⟨T₄,D₄,F₄,H₄,u₄,Y₄,h⟩ := roots s gs S'
-  obtain ⟨U₁,_,ua₁⟩ := lift P L gl pl hP hL ua₀
-  obtain ⟨V₁,_,vb₃⟩ := lift Q L gl ql hQ hL vb₁
-  obtain ⟨U₂,uS,ua⟩ := lift L S' gs ls hL h ua₁
-  obtain ⟨V₂,vS,vb⟩ := lift L S' gs ls hL h vb₃
-  obtain ⟨C₂,cS',cc⟩ := lift S S' gs rs hS h cc₂
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := h.terminal
+  obtain_dep ⟨p,U,gp,P,uP,T₀,D₀,F₀,H₀,u₀,Y₀,hP,ua₀⟩ := values a as
+  obtain_dep ⟨q,V,gq,Q,vQ,T₁,D₁,F₁,H₁,u₁,Y₁,hQ,vb₁⟩ := values b bs.1
+  obtain_dep ⟨r,C,gr,S,cS,T₂,D₂,F₂,H₂,u₂,Y₂,hS,cc₂⟩ := values c cs.1
+  obtain_dep ⟨l,gl,L,pl,ql⟩ := hP.directed p q gp gq P Q
+  obtain_dep ⟨T₃,D₃,F₃,H₃,u₃,Y₃,hL⟩ := roots l gl L
+  obtain_dep ⟨s,gs,S',ls,rs⟩ := hL.directed l r gl gr L S
+  obtain_dep ⟨T₄,D₄,F₄,H₄,u₄,Y₄,h⟩ := roots s gs S'
+  obtain_dep ⟨U₁,_,ua₁⟩ := lift P L gl pl hP hL ua₀
+  obtain_dep ⟨V₁,_,vb₃⟩ := lift Q L gl ql hQ hL vb₁
+  obtain_dep ⟨U₂,uS,ua⟩ := lift L S' gs ls hL h ua₁
+  obtain_dep ⟨V₂,vS,vb⟩ := lift L S' gs ls hL h vb₃
+  obtain_dep ⟨C₂,cS',cc⟩ := lift S S' gs rs hS h cc₂
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := h.terminal
   have src := image_smem_l j ji jf kN kE S'.src
   have map := cone.elementary _ _ _ _ _ zu h.history.first src.1
-  obtain ⟨J,jJ,trJ⟩ := trace s gs S' T₄ D₄ F₄ H₄ u₄ Y₄ h
+  obtain_dep ⟨J,jJ,trJ⟩ := trace s gs S' T₄ D₄ F₄ H₄ u₄ Y₄ h
   have sub {X : (N).Domain} {x : E.Domain} (xx : Rd_entry_d (j X) x u₄) (hx : E.MemberSubset x (j k)) :
       M.MemberSubset X.val S'.k.val.val :=
     (image_subset_iff_l e ei ef).mpr ((image_subset_iff_l j ji jf).mp

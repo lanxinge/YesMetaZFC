@@ -9,7 +9,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.value_preimage_l {ω c X R d N W j a b s t y : M.Domain}
     (hw : M.IsOmega ω) (source : Smdl_d I c X R) (target : Smem_d I d N W)
@@ -34,10 +34,10 @@ theorem Smap_d.value_preimage_l {ω c X R d N W j a b s t y : M.Domain}
   have exists_value : Formula.satisfies η φ := ⟨yn,
     (rd_entry0_sat_l eb (η.push yn) (.bound 1) .newest (.bound 2)).mpr
       ((rf_val_native_l I target.1.2.1 eb bn yn tn).mp val)⟩
-  obtain ⟨x,hx⟩ := transfer.mpr exists_value
+  obtain_dep ⟨x,hx⟩ := transfer.mpr exists_value
   have read : Rf_val_d I X R a x.val s := (rf_val_native_l I source.2.1 ea an x sn).mpr
     ((rd_entry0_sat_l ea (ρ.push x) (.bound 1) .newest (.bound 2)).mp hx)
-  obtain ⟨y',_,image⟩ := map.1.1.2.2 x.val x.property
+  obtain_dep ⟨y',_,image⟩ := map.1.1.2.2 x.val x.property
   have moved := read.map_l I hZF hw source target.1 map ia image is
   have entry := (rf_val_mem_l I hZF.1 nt target tn.property).mp moved
   exact ⟨x.val,read,fn.2 b y' y entry value ▸ image⟩

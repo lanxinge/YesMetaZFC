@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同长原历史若在每个阶段读数相同，四张实际表相等。 -/
 theorem co_history_tables_eq_l {ω z c κ J α T T' Q Q' G G' H H' : M.Domain}
@@ -36,11 +36,11 @@ theorem co_history_tables_eq_l {ω z c κ J α T T' Q Q' G G' H H' : M.Domain}
       (read : ∀ i, M.mem i α → Co_history_stage_same_d i Q Q' G G' H H') {p f : M.Domain}
       (pf : Rd_entry_d p f G) : Rd_entry_d p f G' := by
     have pT := (u.diagram.map_domain p).mpr ⟨f,pf⟩
-    obtain ⟨i,j,tag⟩ := u.diagram.order.relation p pT
+    obtain_dep ⟨i,j,tag⟩ := u.diagram.order.relation p pT
     have ij : Rd_entry_d i j S := ⟨p,tag,pT⟩
     have h := (u.diagram.order.bound i j ij).2
     have jf := ((read j h).arrows i (u.diagram.order.forward i j ij) f).mp ⟨p,tag,pf⟩
-    obtain ⟨q,pair,qf⟩ := jf
+    obtain_dep ⟨q,pair,qf⟩ := jf
     exact kpair_unique_l M Z.1 pair tag ▸ qf
   have eG := a.diagram.map_function.1.eq_of_pairMember_iff Z.1 a'.diagram.map_function.1 (fun p f =>
     ⟨entry a (fun i hi => same i hi),entry a' (fun i hi =>
@@ -88,11 +88,11 @@ theorem co_history_unique_l
   subst l'
   have eα := Z.1.eq_of_same_members α α' fun i => (last i).trans (last' i).symm
   subst α'
-  obtain ⟨eT,eQ,eG,eH⟩ := co_history_tables_eq_l Z a a' (fun i hi => pre i hi hi)
+  obtain_dep ⟨eT,eQ,eG,eH⟩ := co_history_tables_eq_l Z a a' (fun i hi => pre i hi hi)
   have ed := a'.diagram.model_function.2 l d d' (((pre l last.predecessor_mem last.predecessor_mem).model d).mp ld) ld'
   have ej := a'.diagram.map_unique_l Z (((pre l last.predecessor_mem last.predecessor_mem).arrows z zl j).mp zj) zj'
   subst d'
-  obtain ⟨ee,ev⟩ := smdl_unique_l I end₀.1 end₁.1
-  exact ⟨rfl,rfl,eT,eQ,eG,eH,rfl,ee,ev,ej⟩
+  obtain_dep ⟨ee,ev⟩ := smdl_unique_l I end₀.1 end₁.1
+  exact_pack ⟨rfl,rfl,eT,eQ,eG,eH,rfl,ee,ev,ej⟩
 
 end YesMetaZFC.SetTheory.Pmax

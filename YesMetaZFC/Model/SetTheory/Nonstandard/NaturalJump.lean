@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention}
 
 /-- 从给定起点出发，依次走宿主自然数指定的次数。 -/
-def Ns_steps_d (a : M.Domain) : Nat → M.Domain → Prop
+noncomputable def Ns_steps_d (a : M.Domain) : Nat → M.Domain → Prop
   | 0, b => b = a
   | k + 1, b => ∃ c, Ns_steps_d a k c ∧ M.SuccessorOf b c
 
@@ -26,7 +26,7 @@ theorem ns_back_l (K : M.Models KP) {ω b : M.Domain} (hw : M.IsOmega ω)
   | succ k ih =>
     rcases omega_cases_l K hw hb with he | ⟨c, hc, hs⟩
     · exact (hn ⟨0, he⟩).elim
-    · obtain ⟨a, ha, hna, s, u⟩ := ih hc (fun h => hn ((std_succ_iff_l K.1 hs).mpr h))
+    · obtain_dep ⟨a, ha, hna, s, u⟩ := ih hc (fun h => hn ((std_succ_iff_l K.1 hs).mpr h))
       refine ⟨a, ha, hna, ⟨c, s, hs⟩, ?_⟩
       rintro x ⟨v, t, hv⟩
       have e := Structure.SuccessorOf.predecessor_eq K.1 (hw.members_areOrdinals K c hc) hs hv
@@ -42,14 +42,14 @@ theorem ns_steps_iff_l {a b d : M.Domain} (ha : M.IsOrdinal a)
     induction n generalizing e with
     | zero => exact Structure.IsOrdinal.of_no_members he
     | succ n ih =>
-      obtain ⟨v, hv, hs⟩ := he
+      obtain_dep ⟨v, hv, hs⟩ := he
       exact KP.successor_isOrdinal (ZF.modelsKP Z) (ih hv) hs
   have steps {n : Nat} {e y : M.Domain} (he : Num_d n e) :
       Ns_steps_d a n y ↔ M.IsOrdinalAddition I y a e := by
     induction n generalizing e y with
     | zero => exact (ZF.ordinalAddition_zero_iff Z I he).symm
     | succ n ih =>
-      obtain ⟨v, hv, hs⟩ := he
+      obtain_dep ⟨v, hv, hs⟩ := he
       rw [ZF.ordinalAddition_successor_iff Z I (ord hv) hs]
       exact exists_congr fun c => and_congr (ih (y := c) hv) Iff.rfl
   constructor
@@ -69,12 +69,12 @@ theorem ns_distance_l {ω a b : M.Domain} (hw : M.IsOmega ω) (hb : M.mem b ω) 
   · intro hab
     have ob := hw.members_areOrdinals (ZF.modelsKP Z) b hb
     rcases hab with rfl | lt
-    · obtain ⟨e, he, heω⟩ := hw.1.1
+    · obtain_dep ⟨e, he, heω⟩ := hw.1.1
       have hz : M.IsOrdinalAddition I a a e := (ZF.ordinalAddition_zero_iff Z I he).mpr rfl
       exact ⟨e, heω, hz, fun c hc => ZF.ordinalAddition_right_injective Z I ob
         hc.right_isOrdinal hz.right_isOrdinal hc hz⟩
     · have oa := ob.mem lt
-      obtain ⟨d, hd, huniq⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I oa ob lt
+      obtain_dep ⟨d, hd, huniq⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I oa ob lt
       have hdω : M.mem d ω := (ZF.ordinalAddition_right_eq_or_mem Z I oa hd.right_isOrdinal hd).elim
         (fun h => h.symm ▸ hb) (hw.transitive (ZF.modelsKP Z) b hb d)
       exact ⟨d, hdω, hd, huniq⟩

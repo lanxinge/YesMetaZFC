@@ -10,8 +10,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任一内部正则候选的原生遗传根，在原大壳中的像就是完整的 Hχ。
     因此它在同一背景里有 KP、全内部分离及标记以下的实际统一见证。 -/
@@ -29,10 +29,10 @@ theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
   have trK := ZF.h_transitive_l I Z hK
   have χN := hX.1
   have xN : M.mem X N := hX.elim fun _ ⟨hA,_⟩ => hA
-  obtain ⟨χ',χK,χj⟩ := map.1.1.2.2 χ χN
-  obtain ⟨Y,yK,xy⟩ := map.1.1.2.2 X xN
+  obtain_dep ⟨χ',χK,χj⟩ := map.1.1.2.2 χ χN
+  obtain_dep ⟨Y,yK,xy⟩ := map.1.1.2.2 X xN
   have κN := trN X (map.1.1.input_mem_of_pairMember xy) κ kX
-  obtain ⟨κ',_,κj⟩ := map.1.1.2.2 κ κN
+  obtain_dep ⟨κ',_,κj⟩ := map.1.1.2.2 κ κN
   let q : {a // M.mem a K} := ⟨χ',χK⟩
   let nK : Nonempty {a // M.mem a K} := ⟨q⟩
   let η : Env (rt_model_l K nK) 1 := ⟨fun _ => q,fun _ => q⟩
@@ -42,14 +42,14 @@ theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
     exact (smap_source_l I Z hw src.1 dst.1 map φ (Formula.isRegularCardinal_freeClosed _ _ rfl)
       ⟨fun _ => ⟨χ,χN⟩,fun _ => ⟨χ,χN⟩⟩ ⟨η.bound,η.free⟩ (fun _ => χj)).mp (reg χN)
   have regular := (mh_h_regular_absolute_l Z hw lim wθ hK nK q).mp rt
-  obtain ⟨μ,μθ,size⟩ := ZF.hmem_size_l I Z ((hK χ').mp χK)
+  obtain_dep ⟨μ,μθ,size⟩ := ZF.hmem_size_l I Z ((hK χ').mp χK)
   have χθ : M.mem χ' θ := by
     rcases regular.isCardinal.1.trichotomy Z.1 (lim.1.mem μθ) (KP.difference_exists_d kp)
       (KP.intersection_exists_d kp χ' μ) with same | below | above
     · exact (Z.1.eq_of_same_members χ' μ same).symm ▸ μθ
     · exact lim.1.transitive μ μθ χ' below
     · exact (ZF.cardinal_not_le_member_l I Z regular.isCardinal above size).elim
-  obtain ⟨_,_,native⟩ := mh_hereditary_image_l Z hw src dst map χj xy hX
+  obtain_dep ⟨_,_,native⟩ := mh_hereditary_image_l Z hw src dst map χj xy hX
   let ρ : Env (rt_model_l K nK) 2 := ⟨Fin.cases q (fun _ => ⟨Y,yK⟩),fun _ => q⟩
   have hY : H_d I χ' Y := (mh_h_absolute_l Z hw lim wθ hK nK ρ (.bound 0) (.bound 1) χθ).mp
     ((smem_formula_l I dst nK (h_m (.bound 0) (.bound 1)) ρ).mpr native)
@@ -57,10 +57,10 @@ theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
   have wχ' := (map.member_l I Z hw src dst ww χj).mp wχ
   have kχ' := (map.member_l I Z hw src dst κj χj).mp kχ
   have kY := (map.member_l I Z hw src dst κj xy).mp kX
-  obtain ⟨e',T',m',read⟩ := smdl_membership_l I Z ⟨κ',kY⟩
+  obtain_dep ⟨e',T',m',read⟩ := smdl_membership_l I Z ⟨κ',kY⟩
   let target : Smem_d I e' Y T' := ⟨m',read⟩
   have trY := ZF.h_transitive_l I Z hY
-  obtain ⟨f,sub,fread⟩ := map.transitive_restrict_l Z wf hw trN trK src dst xy trX trY root target
+  obtain_dep ⟨f,sub,fread⟩ := map.transitive_restrict_l Z wf hw trN trK src dst xy trX trY root target
   have point := (fread κ κ').mpr ⟨kX,κj⟩
   exact ⟨mh_collapse_kp_l CM hw regular.isLimitOrdinal wχ' hY target root trX sub,
     (mh_h_coded_theory_l CM hw regular.isLimitOrdinal wχ' hY target).pull_l I Z hw root.1 target.1 sub,
@@ -90,11 +90,11 @@ theorem mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X χ
     ⟨fun _ => X,fun _ => X⟩ ⟨fun _ => Y,fun _ => Y⟩ (fun _ => Xj)
   have trY : M.TransitiveSet Y := (Formula.satisfies_isTransitive_iff _ .newest).mp
     (tr.mp ((Formula.satisfies_isTransitive_iff _ .newest).mpr trX))
-  obtain ⟨e,U,model,mem⟩ := smdl_membership_l I₀ Z₀ ⟨κ',kY⟩
+  obtain_dep ⟨e,U,model,mem⟩ := smdl_membership_l I₀ Z₀ ⟨κ',kY⟩
   let target : Smem_d I₀ e Y U := ⟨model,mem⟩
-  obtain ⟨f,sub,read⟩ := map.transitive_restrict_l Z₀ wf hw bt nt src dst Xj trX trY root target
+  obtain_dep ⟨f,sub,read⟩ := map.transitive_restrict_l Z₀ wf hw bt nt src dst Xj trX trY root target
   have point := (read κ κ').mpr ⟨kX,κj⟩
-  exact ⟨mh_hereditary_image_l Z₀ hw src dst map χj Xj hX,trY,kY,e,U,f,target,sub,point,
+  exact_pack ⟨mh_hereditary_image_l Z₀ hw src dst map χj Xj hX,trY,kY,e,U,f,target,sub,point,
     sub.native_models_l Z₀ hw root.1 model kpX,th.map_l I₀ Z₀ hw root.1 model sub,
     il_uniform_image_l Z₀ hw root.1 model (rf_ext_mem_l I₀ Z₀.1 trX root) (rf_ext_mem_l I₀ Z₀.1 trY target) sub point un⟩
 

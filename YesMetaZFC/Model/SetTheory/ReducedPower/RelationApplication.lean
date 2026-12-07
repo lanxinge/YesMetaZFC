@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 坐标图由当前源中的恒等函数实现，故确实属于原代表族。 -/
 theorem rc_coordinate_l {ω c' Y S D t G : M.Domain}
@@ -21,7 +21,7 @@ theorem rc_coordinate_l {ω c' Y S D t G : M.Domain}
     (ft : Fn0_d D Y t) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
     (family : Rc_family_d I Y S D d.val t G) : M.mem t G := by
   have en := ext.native_l I source.2.1
-  obtain ⟨f, ff, diagonal⟩ := sc_identity_raw_l hZF hω source theory en d
+  obtain_dep ⟨f, ff, diagonal⟩ := sc_identity_raw_l hZF hω source theory en d
   apply (family t).mpr
   refine ⟨ft, f.val, (rf_fun_native_l I source.2.1 en d f).mpr ⟨d, ff⟩, ?_⟩
   intro s x y hsx
@@ -51,8 +51,8 @@ theorem rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v F 
   have ht := model.map.projection.input_mem_of_pairMember htA
   have hg := model.map.projection.input_mem_of_pairMember hgB
   have hk := model.map.projection.input_mem_of_pairMember hkK
-  obtain ⟨_, i, fi, gi⟩ := (family t).mp ht
-  obtain ⟨fk, k', fk', gk⟩ := (family k).mp hk
+  obtain_dep ⟨_, i, fi, gi⟩ := (family t).mp ht
+  obtain_dep ⟨fk, k', fk', gk⟩ := (family k).mp hk
   let ρ : Env (smdl_structure_l I (R := W) target.2.1) 3 :=
     ⟨Fin.cases ⟨a, hj.1.1.output_mem_of_pairMember hAa⟩
       (Fin.cases ⟨v, hj.1.1.output_mem_of_pairMember hBv⟩ (fun _ => ⟨F, hj.1.1.output_mem_of_pairMember hKF⟩)),

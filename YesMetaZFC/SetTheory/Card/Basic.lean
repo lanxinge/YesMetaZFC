@@ -12,28 +12,28 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `left` 与 `right` 等势。 -/
-def Equinumerous {ℳ : Structure.{u}}
+noncomputable def Equinumerous {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) : Prop :=
   ∃ function,
     ℳ.IsSetBijectionFromTo 𝕀 function left right
 /-- `left` 的基数不大于 `right` 的基数。 -/
-def CardinalLessOrEqual {ℳ : Structure.{u}}
+noncomputable def CardinalLessOrEqual {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) : Prop :=
   ∃ function,
     ℳ.IsSetInjectionFromTo 𝕀 function left right
 /-- `left` 的基数严格小于 `right` 的基数。 -/
-def CardinalLess {ℳ : Structure.{u}}
+noncomputable def CardinalLess {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (left right : ℳ.Domain) : Prop :=
   ℳ.CardinalLessOrEqual 𝕀 left right ∧
     ¬ ℳ.Equinumerous 𝕀 left right
 /-- `κ` 是初始序数，即不与任何更小序数等势。 -/
-def IsCardinal {ℳ : Structure.{u}}
+noncomputable def IsCardinal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal κ ∧
     ∀ α, ℳ.mem α κ →
       ¬ ℳ.Equinumerous 𝕀 α κ
 /-- `κ` 是集合 `set` 的基数。 -/
-def IsCardinalOf {ℳ : Structure.{u}}
+noncomputable def IsCardinalOf {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (κ set : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ℳ.Equinumerous 𝕀 κ set

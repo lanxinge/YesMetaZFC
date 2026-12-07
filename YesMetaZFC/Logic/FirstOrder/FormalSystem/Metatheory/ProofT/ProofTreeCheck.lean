@@ -13,24 +13,25 @@ set_option autoImplicit false
 
 theorem nodeChecked_sound {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     (code : Nat) (h : ObjectProofTree.nodeChecked (localCheck decoder) code = true) : HeaderProvable T code := by
-  obtain ⟨hLocal, shape, hShape, values, hCode, hChildren⟩ := (node_iff (localCheck decoder) code).mp h
+  obtain_dep ⟨hLocal, shape, hShape, values, hCode, hChildren⟩ := (node_iff (localCheck decoder) code).mp h
   apply localCheck_sound decoder code hLocal
   intro child hChild
   rw [hCode, payload_children shape hShape] at hChild
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hChild
+  have smaller : values i < code := by
+    rw [hCode]
+    exact payload_bound shape values i
   exact nodeChecked_sound decoder (values i) (hChildren i hi)
 termination_by code
-decreasing_by
-  rw [hCode]
-  exact payload_bound shape values i
+decreasing_by assumption
 
-def checked {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
+noncomputable def checked {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     (code : Nat) (formula : SetSentence) : Bool :=
   ObjectProofTree.checked (localCheck decoder) code (treeValue (SyntaxEncode.formula formula))
 
 theorem checked_sound {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     {code : Nat} {formula : SetSentence} (h : checked decoder code formula = true) : Derives T [] formula := by
-  obtain ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (root_iff _ _ _).mp h
+  obtain_dep ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (root_iff _ _ _).mp h
   have hFree : field code 0 = 0 := by simpa only [hCode, payload_free] using hZero
   have hValue : field code 1 = treeValue (SyntaxEncode.formula formula) := by
     simpa only [hCode, payload_formula] using hFormula.symm
@@ -47,7 +48,7 @@ private theorem node_intro_fields {T : SetTheory} {axioms : AxiomPresentation T}
       ObjectProofTree.nodeChecked test (field (encode codec proof) i.val) = true) :
     ObjectProofTree.nodeChecked test (encode codec proof) = true := by
   apply (node_iff _ _).mpr
-  exact ⟨hAccept proof, shape, hShape, _, hCode, hChildren⟩
+  exact_pack ⟨hAccept proof, shape, hShape, _, hCode, hChildren⟩
 
 theorem nodeChecked_encode_with {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (test : Nat → Bool)

@@ -5,7 +5,7 @@ namespace YesMetaZFC.Logic.FirstOrder.Formula
 universe u v w
 variable {σ : Signature.{u,v,w}}
 
-def quantifier_sorts_m (allow : σ.SortSymbol → Bool) {Γ Δ : SortContext σ} : Formula σ Γ Δ → Bool
+noncomputable def quantifier_sorts_m (allow : σ.SortSymbol → Bool) {Γ Δ : SortContext σ} : Formula σ Γ Δ → Bool
   | .falsum | .truth | .rel _ _ | .equal _ _ => true
   | .neg φ => quantifier_sorts_m allow φ
   | .conj φ ψ | .disj φ ψ | .imp φ ψ | .iff φ ψ => quantifier_sorts_m allow φ && quantifier_sorts_m allow ψ

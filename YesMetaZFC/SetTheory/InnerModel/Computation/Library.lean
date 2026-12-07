@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def cp_intersection_l : Cp_code 2 := setfn! (x, y) {
+noncomputable def cp_intersection_l : Cp_code 2 := setfn! (x, y) {
   set d = x - y;
   return x - d;
 }
@@ -30,7 +30,7 @@ theorem cp_intersection_sat_l (hKP : M.Models KP) (ρ : Env M 2) (y : M.Domain) 
   exact iff_congr Iff.rfl ⟨fun ⟨hx, hn⟩ => ⟨hx, Classical.byContradiction (fun hy => hn ⟨hx, hy⟩)⟩,
     fun ⟨hx, hy⟩ => ⟨hx, fun hn => hn.2 hy⟩⟩
 
-def cp_product_l : Cp_code 2 := setfn! (x, y) {
+noncomputable def cp_product_l : Cp_code 2 := setfn! (x, y) {
   return union_for (a : x) {
     return union_for (b : y) {
       set p = opair(a, b);

@@ -16,7 +16,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-def projectionGraph (coordinate : RelationCoordinate) : Formula ℒ [] [setSort, setSort] :=
+noncomputable def projectionGraph (coordinate : RelationCoordinate) : Formula ℒ [] [setSort, setSort] :=
   match coordinate with
   | .domain => PureRelationFunctions.graph .leftProjection
   | .range => PureRelationFunctions.graph .rightProjection
@@ -33,7 +33,7 @@ theorem member_iff_projection (coordinate : RelationCoordinate) (relation elemen
     · rintro ⟨other, pair, hCode, hPair⟩
       exact ⟨pair, hPair, (PureRelationFunctions.left_value hCode element).mpr rfl⟩
     · rintro ⟨pair, hPair, hProjection⟩
-      obtain ⟨left, right, hCode⟩ := hRelation pair hPair
+      obtain_dep ⟨left, right, hCode⟩ := hRelation pair hPair
       have hElement := (PureRelationFunctions.left_value hCode element).mp hProjection
       subst element
       exact ⟨right, pair, hCode, hPair⟩
@@ -42,7 +42,7 @@ theorem member_iff_projection (coordinate : RelationCoordinate) (relation elemen
     · rintro ⟨other, pair, hCode, hPair⟩
       exact ⟨pair, hPair, (PureRelationFunctions.right_value hCode element).mpr rfl⟩
     · rintro ⟨pair, hPair, hProjection⟩
-      obtain ⟨left, right, hCode⟩ := hRelation pair hPair
+      obtain_dep ⟨left, right, hCode⟩ := hRelation pair hPair
       have hElement := (PureRelationFunctions.right_value hCode element).mp hProjection
       subst element
       exact ⟨left, pair, hCode, hPair⟩
@@ -69,7 +69,7 @@ theorem coordinate_spec (coordinate : RelationCoordinate) (output relation union
     fun h element => (h element).trans (hCondition element).symm⟩
 
 /-- 原映射条件在纯语言中显式计算定义域和值域。自由槽顺序为函数、源集、目标集。 -/
-def mappingCondition : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def mappingCondition : Formula ℒ [] [setSort, setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
     .conj (applyTemplate (graph .domain) (.cons (.bvar (.there .here)) (.cons (.fvar .here) .nil))) <|
     .conj (applyTemplate (graph .range) (.cons (.bvar .here) (.cons (.fvar .here) .nil))) <|

@@ -28,10 +28,10 @@ theorem nr_program_words_l (ext : Extensional M) (sep : Sep0_schema_d M)
           (∀ p, M.mem p R ↔ M.mem p (X 1) ∧ Nr_tag_value_d A k f rt p one) ∧
           ∀ (e : Rt_env ω n) p, Rt_tuple_d (fun i => (e i).val) p →
             (Nr_tag_value_d A k f t p one ↔ nr_eval_d ω D R φ e) := by
-  obtain ⟨B,sub,pass⟩ := af_rules_forbidden_l ext sep hw ord words (nr_program_m ω A k one dt rt X φ t c)
+  obtain_dep ⟨B,sub,pass⟩ := af_rules_forbidden_l ext sep hw ord words (nr_program_m ω A k one dt rt X φ t c)
   refine ⟨B,sub,pass,fun f ff hf => ?_⟩
-  obtain ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (f := f) (dt := dt) (rt := rt) (one := one) ext sep ref grid
-  refine ⟨D,R,dw,hD,hR,fun e p ep => ?_⟩
+  obtain_dep ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (f := f) (dt := dt) (rt := rt) (one := one) ext sep ref grid
+  refine_pack ⟨D,R,dw,hD,hR,fun e p ep => ?_⟩
   have truth := nr_program_read_l ext pair ew ref ωA ff grid hd rows keys dtw rtw φ t c height tw
     ((pass f ff).mp hf) e ep
   exact truth.trans (Nr_formula.denote_congr_l (fun x xw => ⟨fun h => (hD x).mpr ⟨xw,h⟩,

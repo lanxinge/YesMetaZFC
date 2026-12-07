@@ -14,14 +14,14 @@ open Logic.FirstOrder Logic.FirstOrder.FormalSystem.ProofT.ZFC
 universe u
 
 /-- 只保留地模型内可构造的商元素，沿用地模型的隶属关系。 -/
-def rk_constructible : SetTheory.Structure.{u+1} :=
+noncomputable def rk_constructible : SetTheory.Structure.{u+1} :=
   InnerModel.l_model_l (ZF.models_kpi_l rk_ground_zf.{u})
 
 theorem rk_constructible_zfc : rk_constructible.{u}.Models SetTheory.ZFC :=
   InnerModel.l_model_zfc_l rk_ground_zf
 
 /-- 新的纯隶属语言 ZFC 模型。 -/
-def rk_zfc_model : Logic.FirstOrder.Structure.{0,0,0,u+1} ℒ :=
+noncomputable def rk_zfc_model : Logic.FirstOrder.Structure.{0,0,0,u+1} ℒ :=
   FirstOrderSemantics.model_l rk_constructible
 
 theorem rk_models_zfc : Theory.Models rk_zfc_model.{u} PureModel.theory :=

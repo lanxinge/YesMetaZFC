@@ -16,7 +16,7 @@ set_option maxRecDepth 4096
 attribute [local irreducible] ReducedNaturalProofPresentation.presentation
 
 /-- 对角化消费已证明的算术、序列、幂集及后继链码域能力。 -/
-def diagonalSupport : ObjectDiagonal.Support intrinsic_zfc_theory where
+noncomputable def diagonalSupport : ObjectDiagonal.Support intrinsic_zfc_theory where
   certificate := intrinsic_zfc_certificate_core
   core := intrinsic_zfc_core
   sequences := intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
@@ -48,7 +48,7 @@ theorem predicate_exists_body (formula : SetSentence) :
     ∃ (body : SetFormula [SetSort.set] []), presentation.predicate_of formula = .existsE .set body :=
   ⟨_, rfl⟩
 
-private def negativeComparison (G : Delta0ProofGraph) (D : Delta0CodeDomain)
+private noncomputable def negativeComparison (G : Delta0ProofGraph) (D : Delta0CodeDomain)
     {bound free : SetContext} (code : SetTerm bound free) : SetFormula bound free :=
   ¬ₘ G.comparison D code (IntrinsicQuotation.negation code)
 
@@ -62,7 +62,7 @@ private theorem negativeComparison_substituteMapped (G : Delta0ProofGraph) (D : 
     Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
     VariableSubstitution.liftBound]
 
-private def predicateTemplate (G : Delta0ProofGraph) (D : Delta0CodeDomain) : FormulaTemplate.Unary where
+private noncomputable def predicateTemplate (G : Delta0ProofGraph) (D : Delta0CodeDomain) : FormulaTemplate.Unary where
   body := negativeComparison G D (.fvar .here)
 
 private theorem predicateTemplate_apply (G : Delta0ProofGraph) (D : Delta0CodeDomain)

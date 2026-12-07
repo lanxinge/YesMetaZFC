@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_growth_d / td_growth_m (e c A n h κ B) in M using hZF, hZF.1, I :=
   ⟪(esp_eq(n, e) ∧ A ∈ B) ∨ (∃ j v ℓ k τ u,
@@ -30,7 +30,7 @@ set_predicate Td_continue_d / td_continue0_m (ω e a c δ n h ℓ κ k N U D u) 
 
 theorem td_continue0_closed_l : td_continue0_m.FreeClosed := td_continue0_m_freeClosed
 
-def td_continue_m {d} (ω e a c δ n h ℓ κ k N U D u : Term d) : Formula 1 d :=
+noncomputable def td_continue_m {d} (ω e a c δ n h ℓ κ k N U D u : Term d) : Formula 1 d :=
   td_continue0_m.bind (fun i => [ω,e,a,c,δ,n,h,ℓ,κ,k,N,U,D,u].get i)
 
 @[simp] theorem td_continue_m_freeClosed {d} (ω e a c δ n h ℓ κ k N U D u : Term d)
@@ -42,7 +42,7 @@ def td_continue_m {d} (ω e a c δ n h ℓ κ k N U D u : Term d) : Formula 1 d 
     (td_continue_m ω e a c δ n h ℓ κ k N U D u).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr td_continue0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hw,he,ha,hc,hd,hn,hh,hl,hκ,hk,hN,hU,hD,hu,fun i => Fin.elim0 i⟩
+  exact_pack ⟨hw,he,ha,hc,hd,hn,hh,hl,hκ,hk,hN,hU,hD,hu,fun i => Fin.elim0 i⟩
 
 theorem td_continue_sat_l {d} (ρ : Env M d) (ω e a c δ n h ℓ κ k N U D u : Term d) :
     Formula.satisfies ρ (td_continue_m ω e a c δ n h ℓ κ k N U D u) ↔ Td_continue_d hZF
@@ -62,7 +62,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_aux_slots_d / td_aux0_m (ω₀ e₀ a₀ b₀ c₀ δ₀ A₀ S₀ ν₀ E₀ P₀ Q₀ n h v) bound in M
     using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies td_aux0_fields_l :=
@@ -78,12 +78,12 @@ set_predicate Td_aux_slots_d / td_aux0_m (ω₀ e₀ a₀ b₀ c₀ δ₀ A₀ S
     (¬ (esp_eq(k, e₀)) ∧ td_continue_sat_l(ω₀ , e₀ , a₀ , c₀ , δ₀ ,
     n, h, ℓ, κ, k, N, U, Du, u)))⟫
 
-def Td_aux_fields_d (p : Fin 12 → M.Domain) (n h v : M.Domain) : Prop :=
+noncomputable def Td_aux_fields_d (p : Fin 12 → M.Domain) (n h v : M.Domain) : Prop :=
   Td_aux_slots_d hZF (p 0) (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) (p 7) (p 8) (p 9) (p 10) (p 11) n h v
 
 theorem td_aux0_closed_l : td_aux0_m.FreeClosed := td_aux0_m_freeClosed
 
-def td_aux_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) : Formula 1 d :=
+noncomputable def td_aux_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) : Formula 1 d :=
   td_aux0_m.bind (tg_move_args_l p n h v)
 
 @[simp] theorem td_aux_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
@@ -96,10 +96,10 @@ theorem td_aux_fields_sat_l {d} (ρ : Env M d) (p : Fin 12 → Term d) (n h v : 
       Td_aux_fields_d hZF (fun i => (p i).eval ρ) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
   exact (Formula.satisfies_bind ρ _ td_aux0_m).trans (td_aux0_fields_l hZF _)
 
-def Td_aux_d (p : Tg_params_d M.Domain) (n h v : M.Domain) : Prop :=
+noncomputable def Td_aux_d (p : Tg_params_d M.Domain) (n h v : M.Domain) : Prop :=
   Td_aux_fields_d hZF p.values_l n h v
 
-def td_aux_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : Formula 1 d :=
+noncomputable def td_aux_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : Formula 1 d :=
   td_aux_fields_m p.values_l n h v
 
 theorem td_aux_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (n h v : Term d) :
@@ -125,14 +125,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_reply_d (I : kpair_convention_l.Interpretation M)
+noncomputable def Td_reply_d (I : kpair_convention_l.Interpretation M)
     (ω q n m κ τ U E Dw u w b z pp pb ph : M.Domain) (σ : Fin 7 → M.Domain) : Prop :=
   M.MemberSubset w Dw ∧ ∃ v, Td_dcp_d I q n E u v ∧
     Ts_subtype_d ω q κ τ m U w b σ z v ∧ M.mem pp w ∧ M.mem pb w ∧ M.mem ph w
 
 section
 variable (h₀ : M.Models KP)
-local notation "I₀" => kp_pair_l h₀
+local_alias "I₀" => kp_pair_l h₀
 
 set_predicate Td_reply0_fields_d / td_reply0_fields_m (v:23) in M using h₀, h₀.1, I₀ :=
   ⟪v[10] ⊆ v[8] ∧ ∃ x, Td_dcp_d(v[1] ,v[2] ,v[7] ,v[9] ,x) ∧
@@ -141,12 +141,12 @@ set_predicate Td_reply0_fields_d / td_reply0_fields_m (v:23) in M using h₀, h�
 
 end
 
-def td_reply0_m : Formula 1 23 := td_reply0_fields_m Term.bound
+noncomputable def td_reply0_m : Formula 1 23 := td_reply0_fields_m Term.bound
 
 theorem td_reply0_closed_l : td_reply0_m.FreeClosed :=
   td_reply0_fields_m_freeClosed _ (fun _ => rfl)
 
-def td_reply_m {d} (ω q n m κ τ U E Dw u w b z pp pb ph : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
+noncomputable def td_reply_m {d} (ω q n m κ τ U E Dw u w b z pp pb ph : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
   td_reply0_m.bind (fun i => [ω,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,
     σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i)
 
@@ -158,7 +158,7 @@ def td_reply_m {d} (ω q n m κ τ U E Dw u w b z pp pb ph : Term d) (σ : Fin 7
     (hσ : ∀ i, (σ i).freeSupport = []) : (td_reply_m ω q n m κ τ U E Dw u w b z pp pb ph σ).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr td_reply0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hw,hq,hn,hm,hk,ht,hU,hE,hD,hu,hv,hb,hz,hp,hB,hH,
+  exact_pack ⟨hw,hq,hn,hm,hk,ht,hU,hE,hD,hu,hv,hb,hz,hp,hB,hH,
     hσ 0,hσ 1,hσ 2,hσ 3,hσ 4,hσ 5,hσ 6,fun i => Fin.elim0 i⟩
 
 theorem td_reply_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
@@ -180,7 +180,7 @@ theorem td_reply_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
   rfl
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_answer_slots_d / td_answer0_m (ω₀ e₀ a₀ b₀ c₀ δ₀ A₀ S₀ ν₀ E₀ P₀ Q₀ n h v) bound in M
     using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies td_answer0_fields_l :=
@@ -192,12 +192,12 @@ set_predicate Td_answer_slots_d / td_answer0_m (ω₀ e₀ a₀ b₀ c₀ δ₀ 
     tg_program_data_sat_l(P₀ , q, b, z, consₛ(s₀,consₛ(s₁,consₛ(s₂,consₛ(s₃,consₛ(s₄,consₛ(s₅,constₛ(1,s₆)))))))) ∧
     td_reply_sat_l(ω₀ , q, N, m, κ, τ, U, E, Dw, u, w, b, z, pp, pb, ph, consₛ(s₀,consₛ(s₁,consₛ(s₂,consₛ(s₃,consₛ(s₄,consₛ(s₅,constₛ(1,s₆))))))))⟫
 
-def Td_answer_fields_d (p : Fin 12 → M.Domain) (n h v : M.Domain) : Prop :=
+noncomputable def Td_answer_fields_d (p : Fin 12 → M.Domain) (n h v : M.Domain) : Prop :=
   Td_answer_slots_d hZF (p 0) (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) (p 7) (p 8) (p 9) (p 10) (p 11) n h v
 
 theorem td_answer0_closed_l : td_answer0_m.FreeClosed := td_answer0_m_freeClosed
 
-def td_answer_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) : Formula 1 d :=
+noncomputable def td_answer_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) : Formula 1 d :=
   td_answer0_m.bind (tg_move_args_l p n h v)
 
 @[simp] theorem td_answer_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
@@ -210,10 +210,10 @@ theorem td_answer_fields_sat_l {d} (ρ : Env M d) (p : Fin 12 → Term d) (n h v
       Td_answer_fields_d hZF (fun i => (p i).eval ρ) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
   exact (Formula.satisfies_bind ρ _ td_answer0_m).trans (td_answer0_fields_l hZF _)
 
-def Td_answer_d (p : Tg_params_d M.Domain) (n h v : M.Domain) : Prop :=
+noncomputable def Td_answer_d (p : Tg_params_d M.Domain) (n h v : M.Domain) : Prop :=
   Td_answer_fields_d hZF p.values_l n h v
 
-def td_answer_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : Formula 1 d :=
+noncomputable def td_answer_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : Formula 1 d :=
   td_answer_fields_m p.values_l n h v
 
 theorem td_answer_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (n h v : Term d) :
@@ -238,7 +238,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_generic_target_fields_d / td_generic_target_fields_m (p:12 ℓ s k N β a b v₀ w₀ κ C v u) in M
     using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
@@ -258,10 +258,10 @@ set_predicate Td_generic_target_fields_d / td_generic_target_fields_m (p:12 ℓ 
       Td_growth_d(p[1] , p[4] , p[6] , n, h, κ, C) →
       td_aux_fields_sat_l(p, n, h, v))⟫
 
-def Td_generic_target_d (p : Tg_params_d M.Domain) (ℓ s k N β a b v₀ w₀ κ C v u : M.Domain) : Prop :=
+noncomputable def Td_generic_target_d (p : Tg_params_d M.Domain) (ℓ s k N β a b v₀ w₀ κ C v u : M.Domain) : Prop :=
   Td_generic_target_fields_d hZF p.values_l ℓ s k N β a b v₀ w₀ κ C v u
 
-def td_generic_target_m {d} (p : Tg_params_d (Term d)) (ℓ s k N β a b v₀ w₀ κ C v u : Term d) : Formula 1 d :=
+noncomputable def td_generic_target_m {d} (p : Tg_params_d (Term d)) (ℓ s k N β a b v₀ w₀ κ C v u : Term d) : Formula 1 d :=
   td_generic_target_fields_m p.values_l ℓ s k N β a b v₀ w₀ κ C v u
 
 theorem td_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s k N β a b v₀ w₀ κ C v u : Term d) :
@@ -269,7 +269,7 @@ theorem td_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (�
   simpa only [td_generic_target_m, Td_generic_target_d, Tg_params_d.values_map_l] using
     (td_generic_target_fields_sat_l hZF ρ p.values_l ℓ s k N β a b v₀ w₀ κ C v u)
 
-def td_generic_target0_m : Formula 1 25 :=
+noncomputable def td_generic_target0_m : Formula 1 25 :=
   td_generic_target_fields_m (fun i => .bound (i.castAdd 13)) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) (.bound 23) (.bound 24)
 
 theorem td_generic_target0_closed_l : td_generic_target0_m.FreeClosed := by
@@ -284,10 +284,10 @@ set_predicate Td_dense_hit_fields_d / td_dense_hit_fields_m (p:12 ℓ s k N β a
   ⟪∃ κ C v u i, Td_generic_target_fields_d(p, ℓ, s, k, N, β, a, b, v₀, w₀, κ, C, v, u) ∧
     E ∈ i ∧ i ∈ p[0] ∧ esp_entry(i, v, q) ∧ ∀ j y, j ∈ i → esp_entry(j, y, q) → y ∈ C⟫
 
-def Td_dense_hit_d (p : Tg_params_d M.Domain) (ℓ s k N β a b v₀ w₀ E q : M.Domain) : Prop :=
+noncomputable def Td_dense_hit_d (p : Tg_params_d M.Domain) (ℓ s k N β a b v₀ w₀ E q : M.Domain) : Prop :=
   Td_dense_hit_fields_d hZF p.values_l ℓ s k N β a b v₀ w₀ E q
 
-def td_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s k N β a b v₀ w₀ E q : Term d) : Formula 1 d :=
+noncomputable def td_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s k N β a b v₀ w₀ E q : Term d) : Formula 1 d :=
   td_dense_hit_fields_m p.values_l ℓ s k N β a b v₀ w₀ E q
 
 theorem td_dense_hit_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s k N β a b v₀ w₀ E q : Term d) :
@@ -306,7 +306,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Td_step_fields_d / td_step_fields_m (p:12 i h v) in M
     using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
@@ -314,10 +314,10 @@ set_predicate Td_step_fields_d / td_step_fields_m (p:12 i h v) in M
     ((esp_eq(r, p[1]) ∧ td_aux_fields_sat_l(p, n, h, v)) ∨
      (esp_eq(r, p[2]) ∧ td_answer_fields_sat_l(p, n, h, v)) ∨ (esp_eq(r, p[3]) ∧ v ∈ p[6]))⟫
 
-def Td_step_d (p : Tg_params_d M.Domain) (i h v : M.Domain) : Prop :=
+noncomputable def Td_step_d (p : Tg_params_d M.Domain) (i h v : M.Domain) : Prop :=
   Td_step_fields_d hZF p.values_l i h v
 
-def td_step_m {d} (p : Tg_params_d (Term d)) (i h v : Term d) : Formula 1 d :=
+noncomputable def td_step_m {d} (p : Tg_params_d (Term d)) (i h v : Term d) : Formula 1 d :=
   td_step_fields_m p.values_l i h v
 
 theorem td_step_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (i h v : Term d) :
@@ -334,11 +334,11 @@ theorem td_step_read_l {p : Tg_params_d M.Domain} {i n r h v : M.Domain}
     (hn : M.mem n p.ω) (div : M.IsOrdinalDivision I i p.c n r) :
     Td_step_d hZF p i h v ↔
       (r = p.e ∧ Td_aux_d hZF p n h v) ∨ (r = p.a ∧ Td_answer_d hZF p n h v) ∨ (r = p.b ∧ M.mem v p.A) := by
-  obtain ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I hi hc nonzero
-  obtain ⟨en, er⟩ := unique n r div
+  obtain_dep ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I hi hc nonzero
+  obtain_dep ⟨en, er⟩ := unique n r div
   refine ⟨?_, fun h => ⟨n, r, hn, div, h⟩⟩
   rintro ⟨n', r', _, d', rule⟩
-  obtain ⟨en', er'⟩ := unique n' r' d'
+  obtain_dep ⟨en', er'⟩ := unique n' r' d'
   exact (en'.trans en.symm) ▸ (er'.trans er.symm) ▸ rule
 
 set_predicate Td_check_fields_d / td_check_fields_m (p:12 X f) in M
@@ -346,10 +346,10 @@ set_predicate Td_check_fields_d / td_check_fields_m (p:12 X f) in M
   ⟪(∀ v ∈ f, ⊥) ∨ ∃ i j h v, j ∈ p[0] ∧ ee_test_succ(j, i) ∧ Fn0_d(j, X, f) ∧
     er_frame_restrict(h, f, i) ∧ esp_entry(i, v, f) ∧ Td_step_fields_d(p, i, h, v)⟫
 
-def Td_check_d (p : Tg_params_d M.Domain) (X f : M.Domain) : Prop :=
+noncomputable def Td_check_d (p : Tg_params_d M.Domain) (X f : M.Domain) : Prop :=
   Td_check_fields_d hZF p.values_l X f
 
-def td_check_m {d} (p : Tg_params_d (Term d)) (X f : Term d) : Formula 1 d :=
+noncomputable def td_check_m {d} (p : Tg_params_d (Term d)) (X f : Term d) : Formula 1 d :=
   td_check_fields_m p.values_l X f
 
 theorem td_check_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X f : Term d) :
@@ -365,7 +365,7 @@ theorem td_check_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X f : Term
 theorem Td_check_d.end_l {p : Tg_params_d M.Domain} {X i h t a : M.Domain}
     (check : Td_check_d hZF p X t) (fn : Fn0_d i X h) (endt : Fseq_end_d I p.ω t h a) :
     Td_step_d hZF p i h a := by
-  obtain ⟨m, i', d⟩ := endt
+  obtain_dep ⟨m, i', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   subst i'
   rcases check with empty | ⟨k, j, h', a', _, succ, ft, rest, value, step⟩
@@ -382,18 +382,18 @@ theorem td_check_end_l {p : Tg_params_d M.Domain} {X i j h t a : M.Domain}
     (hj : M.mem j p.ω) (succ : M.SuccessorOf j i) (fn : Fn0_d j X t)
     (fh : Fn0_d i X h) (endt : Fseq_end_d I p.ω t h a) (step : Td_step_d hZF p i h a) :
     Td_check_d hZF p X t := by
-  obtain ⟨m, i', d⟩ := endt
+  obtain_dep ⟨m, i', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   subst i'
   exact Or.inr ⟨i, j, h, a, hj, succ, fn, d.prefix_restriction, d.last_value, step⟩
 
-def Td_histories_d (p : Tg_params_d M.Domain) (X F L : M.Domain) : Prop :=
+noncomputable def Td_histories_d (p : Tg_params_d M.Domain) (X F L : M.Domain) : Prop :=
   Fseq_space_d I p.ω X F ∧ ∀ f, M.mem f L ↔ M.mem f F ∧ Td_check_d hZF p X f
 
 /-- 全体历史与逐步合法集合均存在于原模型中；原公式只使用十二个固定参数。 -/
 theorem td_histories_l (p : Tg_params_d M.Domain) {X : M.Domain} (hω : M.IsOmega p.ω) :
     ∃ F L, Td_histories_d hZF p X F L := by
-  obtain ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hω X
+  obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hω X
   let ρ : Env M 13 := ⟨Fin.cases X (Fin.cases p.Q (Fin.cases p.P (Fin.cases p.E (Fin.cases p.ν
     (Fin.cases p.S (Fin.cases p.A (Fin.cases p.δ (Fin.cases p.c (Fin.cases p.b (Fin.cases p.a
       (Fin.cases p.e (fun _ => p.ω)))))))))))), fun _ => p.ω⟩
@@ -402,7 +402,7 @@ theorem td_histories_l (p : Tg_params_d M.Domain) {X : M.Domain} (hω : M.IsOmeg
   let φ : UnarySchema 13 := {
     code := closedₛ[by
       exact td_check_closed_l q _ _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl rfl] td_check_m q (.bound 1) .newest }
-  obtain ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtain_dep ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨F, L, space, fun f => (sep f).trans (and_congr Iff.rfl ?_)⟩
   apply (UnarySchema.read_open _ _ ρ f).trans
   exact td_check_sat_l hZF (ρ.push f) q (.bound 1) .newest

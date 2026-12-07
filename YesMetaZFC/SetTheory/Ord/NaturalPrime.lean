@@ -13,23 +13,23 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 输出 `left + input` 的直接关系模式。 -/
-private def naturalAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+private noncomputable def naturalAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Formula.isOrdinalAddition 𝒞 (.bound 0) (.bound 2) (.bound 1)
 /-- 输出 `input + left` 的直接关系模式。 -/
-private def naturalAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+private noncomputable def naturalAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Formula.isOrdinalAddition 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- 输出 `left * input` 的直接关系模式。 -/
-private def naturalMultiplicationLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+private noncomputable def naturalMultiplicationLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 2) (.bound 1)
 /-- 输出 `input * left` 的直接关系模式。 -/
-private def naturalMultiplicationRight (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+private noncomputable def naturalMultiplicationRight (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- `successor * input` 与 `predecessor * input + input` 的关系模式。 -/
-private def naturalMultiplicationSuccessorAdd (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def naturalMultiplicationSuccessorAdd (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 2)) (Formula.isOrdinalAddition 𝒞 (.bound 1) Term.newest (.bound 2))
 /-- 固定后继左因子的乘法关系模式。 -/
-private def naturalMultiplicationAtSuccessor (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def naturalMultiplicationAtSuccessor (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 3) (.bound 1)
 end BinarySchema
 namespace UnarySchema
@@ -37,14 +37,14 @@ namespace UnarySchema
 固定自然数因子 `factor` 与素数 `prime` 后，筛出所有非零乘数 `multiplier`，
 使 `prime ∣ factor * multiplier`。该模式供 Euclid 引理的最小乘数论证复用。
 -/
-private def natPrimeMultiplier (𝒞 : OrderedPairConvention) : UnarySchema 3 where
+private noncomputable def natPrimeMultiplier (𝒞 : OrderedPairConvention) : UnarySchema 3 where
   code := closedₛ .conj (.existsE <| .mem (.bound 0) (.bound 1)) (.existsE <| .conj (Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 3) (.bound 1)) (.conj
         (.mem (.bound 4) (.bound 2)) (.existsE <| .conj (.mem (.bound 0) (.bound 3)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 5) (.bound 0)))))
 /--
 固定自然数 `base` 与素数 `prime` 后，筛出所有指数 `exponent`，
 使 `prime ∣ base ^ exponent`。
 -/
-private def natPrimePowerExponent (𝒞 : OrderedPairConvention) : UnarySchema 3 where
+private noncomputable def natPrimePowerExponent (𝒞 : OrderedPairConvention) : UnarySchema 3 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalExponentiation 𝒞 (.bound 0) (.bound 4) (.bound 1)) (.conj (.mem (.bound 3) (.bound 2)) (.existsE <| .conj
         (.mem (.bound 0) (.bound 3)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 4) (.bound 0))))
 end UnarySchema

@@ -7,8 +7,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 一个真实扩张谓词给出地面的实际武丁输入。
     同一个超过偏序秩界的临界点适用于任意后续窗口。
@@ -39,17 +39,17 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   let ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   have tw := wd
-  obtain ⟨w,_,hw',wδ,rδ,_,_,_⟩ := tw
+  obtain_dep ⟨w,_,hw',wδ,rδ,_,_,_⟩ := tw
   have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
   subst w
-  obtain ⟨σ,_,σA⟩ := value_name_l A
+  obtain_dep ⟨σ,_,σA⟩ := value_name_l A
   let ρ : Env M 5 := ⟨fun i => [ω,Q,T,z,σ].get i,fun _ => ω⟩
   let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∃ u t p,
     ⌜kpair0_m⌝ₚ(⌜(.bound 0 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ,u) ∧
     ⌜kpair0_m⌝ₚ(u,t,p) ∧ p ∈ ⌜(.bound 2 : Term 6)⌝ₛ ∧
     ⌜name_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,t) ∧
     ⌜mem_force_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,p,t,⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
-  obtain ⟨C,cs⟩ := ZF.separation_exists_d Z φ ρ X
+  obtain_dep ⟨C,cs⟩ := ZF.separation_exists_d Z φ ρ X
   have read a : M.mem a C ↔ M.mem a X ∧ ∃ u t p, KPair_d M a ω u ∧ KPair_d M u t p ∧
       M.mem p Q ∧ Name_d M Q t ∧ Mem_force_d M Q T z p t σ := by
     rw [cs a]
@@ -60,19 +60,19 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
       Wd_budget_d C ω t p ↔ M.mem p Q ∧ Name_d M Q t ∧ Mem_force_d M Q T z p t σ := by
     constructor
     · rintro ⟨a,u,aC,au,utp⟩
-      obtain ⟨_,v,s,q,av,vsq,qQ,ns,mem⟩ := (read a).mp aC
+      obtain_dep ⟨_,v,s,q,av,vsq,qQ,ns,mem⟩ := (read a).mp aC
       have uv := (kpair_injective_l M au av).2
       subst v
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M utp vsq
       exact ⟨qQ,ns,mem⟩
     · rintro ⟨pQ,nt,mem⟩
-      obtain ⟨u,utp⟩ := (I).total t p
-      obtain ⟨a,au⟩ := (I).total ω u
+      obtain_dep ⟨u,utp⟩ := (I).total t p
+      obtain_dep ⟨a,au⟩ := (I).total ω u
       have uX := wd_pair_mem_l Z rank rδ.isLimitOrdinal tX pX utp
       have aX := wd_pair_mem_l Z rank rδ.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank wδ) uX au
       exact ⟨a,u,(read a).mpr ⟨aX,u,t,p,au,utp,pQ,nt,mem⟩,au,utp⟩
-  obtain ⟨f,fn,fc⟩ := ZF.exists_constantFunction Z I (source := δ) θδ
-  obtain ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
+  obtain_dep ⟨f,fn,fc⟩ := ZF.exists_constantFunction Z I (source := δ) θδ
+  obtain_dep ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
   have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
   subst w
   have eq := ZF.v_unique_l I Z rX' rank
@@ -80,31 +80,31 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   have hβ : β = θ := ((fc κ β).mp κβ).2
   subst β
   have θκ : M.mem θ κ := by
-    obtain ⟨L,R,V,N,S,B,j,k,_,_,_,_,_,_,_,strong,_⟩ := family κ κδ
+    obtain_dep ⟨L,R,V,N,S,B,j,k,_,_,_,_,_,_,_,strong,_⟩ := family κ κδ
     have ωκ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-    obtain ⟨n,_,nω⟩ := hw.1.1
+    obtain_dep ⟨n,_,nω⟩ := hw.1.1
     have nκ := strong.critical.ordinal.transitive ω ωκ n nω
     have nδ := rδ.isCardinal.1.transitive κ κδ n nκ
     exact closed n θ nκ ((fc n θ).mpr ⟨nδ,rfl⟩)
   have ne : ω ≠ a := by
-    obtain ⟨n,_,hn⟩ := hw.1.1
+    obtain_dep ⟨n,_,hn⟩ := hw.1.1
     exact fun h => ha n (h ▸ hn)
   have direct (t p : M.Domain) (tX : M.mem t X) (pX : M.mem p X) :
       Wd_budget_d D ω t p ↔ Wd_budget_d C ω t p := by
-    obtain ⟨v,tvp⟩ := (I).total t p
+    obtain_dep ⟨v,tvp⟩ := (I).total t p
     obtain ⟨u,uωv⟩ := (I).total ω v
     have uX := wd_pair_mem_l Z rank rδ.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank wδ)
       (wd_pair_mem_l Z rank rδ.isLimitOrdinal tX pX tvp) uωv
     have other : ¬ ∃ q, KPair_d M u a q := fun ⟨q,hq⟩ => ne (kpair_injective_l M uωv hq).1
     have tr := (tags u other).trans (and_iff_right uX)
     exact (wd_budget_code_l Z.1 uωv tvp D).trans (tr.trans (wd_budget_code_l Z.1 uωv tvp C).symm)
-  refine ⟨D,κ,sub,θκ,κδ,⟨σ,σA,fun t p tX pX => (direct t p tX pX).trans (code tX pX)⟩,fun ν νδ => ?_⟩
-  obtain ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,θL,rL,sL,rV,strong,_⟩ := family ν νδ
+  refine_pack ⟨D,κ,sub,θκ,κδ,⟨σ,σA,fun t p tX pX => (direct t p tX pX).trans (code tX pX)⟩,fun ν νδ => ?_⟩
+  obtain_dep ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,θL,rL,sL,rV,strong,_⟩ := family ν νδ
   have ωL := rL.isCardinal.1.transitive κ κL ω
     (ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical)
   have vsub := ZF.v_mono_l I Z rV rank (rδ.isCardinal.1.transitive.memberSubset Lδ)
   have qV := ZF.v_mono_l I Z r₀ rV (rL.isCardinal.1.transitive.memberSubset θL) Q q₀
-  refine ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,rL,sL,rV,strong,
+  refine_pack ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,rL,sL,rV,strong,
     fun Y rY => rank_name_cover_l CM hw ωL rL sL rV qV O g gb e ei ef ec rY,?_⟩
   intro t tV x tx
   have nt := qval_name_l tx

@@ -59,7 +59,7 @@ theorem row_limit_unique_l (hE : Extensional M) {k ω δ F H σ D V σ' D' V'}
 /-- 极限条件在任一阶段的实际限制属于该阶段；与限制见证的选择无关。 -/
 theorem row_lim_prefix_l (hE : Extensional M) {k ω σ F p α B a} (hp : Row_lim_d I k ω σ F p)
     (hB : Entry_d M α B F) (ha : M.IsRestrictionOf I a p α) : M.mem a B := by
-  obtain ⟨b, hb, hbp⟩ := hp.2.2 α B hB
+  obtain_dep ⟨b, hb, hbp⟩ := hp.2.2 α B hB
   exact (ha.eq hE hbp).symm ▸ hb
 
 end YesMetaZFC.Model.Forcing.Internal

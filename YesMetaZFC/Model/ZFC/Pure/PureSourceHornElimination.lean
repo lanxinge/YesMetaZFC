@@ -17,10 +17,10 @@ theorem rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (∀ i, mem 𝒩 (values i) (suc 𝒩 (exprValue 𝒩 values rule.head))) ∧
       (∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2)) ∧
       ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise) := by
-  obtain ⟨trace, hTrace, hRoot, hClosed⟩ := hg
-  obtain ⟨rule, hRule, hStep⟩ := (step_satisfies rules root trace).mp (hClosed root hRoot)
-  obtain ⟨values, hBounds, hHead, hGuards, hPremises⟩ := (rule_satisfies rule root trace).mp hStep
-  exact ⟨rule, hRule, values, (fun i => member_natural h𝒩 ((omega_closed h𝒩).2 root hr) (hBounds i)),
+  obtain_dep ⟨trace, hTrace, hRoot, hClosed⟩ := hg
+  obtain_dep ⟨rule, hRule, hStep⟩ := (step_satisfies rules root trace).mp (hClosed root hRoot)
+  obtain_dep ⟨values, hBounds, hHead, hGuards, hPremises⟩ := (rule_satisfies rule root trace).mp hStep
+  exact_pack ⟨rule, hRule, values, (fun i => member_natural h𝒩 ((omega_closed h𝒩).2 root hr) (hBounds i)),
     hHead, (fun i => hHead ▸ hBounds i), hGuards, fun premise hp => ⟨trace, hTrace, hPremises premise hp, hClosed⟩⟩
 
 theorem rule_cases (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -30,8 +30,8 @@ theorem rule_cases (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (∀ i, mem 𝒩 (values i) (w 𝒩)) ∧ root = exprValue 𝒩 values rule.head ∧
       (∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2)) ∧
       ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise) := by
-  obtain ⟨rule, hRule, values, hv, he, _, hg, hp⟩ := rule_cases_bounds h𝒩 rules hr hg
-  exact ⟨rule, hRule, values, hv, he, hg, hp⟩
+  obtain_dep ⟨rule, hRule, values, hv, he, _, hg, hp⟩ := rule_cases_bounds h𝒩 rules hr hg
+  exact_pack ⟨rule, hRule, values, hv, he, hg, hp⟩
 
 theorem node_head_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {n tag other : Nat} (values : Fin n → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))

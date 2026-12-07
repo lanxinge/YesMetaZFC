@@ -9,9 +9,9 @@ universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-def dvd_l (d n : num_l ℳ) : Prop := ∃ k, mul_l d k = n
+noncomputable def dvd_l (d n : num_l ℳ) : Prop := ∃ k, mul_l d k = n
 
-def common_l (n c : num_l ℳ) : Prop :=
+noncomputable def common_l (n c : num_l ℳ) : Prop :=
   lt_l (zero_l ℳ) c ∧ ∀ d, lt_l (zero_l ℳ) d → le_l d n → dvd_l d c
 
 theorem dvd_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)

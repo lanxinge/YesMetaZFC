@@ -16,7 +16,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原源保持其关系表示；只有目标工作源使用实际隶属关系。 -/
 private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
@@ -43,11 +43,11 @@ private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
   let ξ' : B.Domain := ⟨κ, map.1.1.output_mem_of_pairMember hξ⟩
   let ℓ' : B.Domain := ⟨L, map.1.1.output_mem_of_pairMember hℓ⟩
   let e' : B.Domain := ⟨F, map.1.1.output_mem_of_pairMember he⟩
-  obtain ⟨H₀, _, sh⟩ := (source.sequences_l hN).1 ℓ strong.2.2.1
-  obtain ⟨v, hv, hV⟩ := map.1.1.2.2 V.val V.property
-  obtain ⟨a, ha, hδ⟩ := map.1.1.2.2 δ.val δ.property
-  obtain ⟨k, hk, hK⟩ := map.1.1.2.2 K.val K.property
-  obtain ⟨b, hb, hH⟩ := map.1.1.2.2 H₀.val H₀.property
+  obtain_dep ⟨H₀, _, sh⟩ := (source.sequences_l hN).1 ℓ strong.2.2.1
+  obtain_dep ⟨v, hv, hV⟩ := map.1.1.2.2 V.val V.property
+  obtain_dep ⟨a, ha, hδ⟩ := map.1.1.2.2 δ.val δ.property
+  obtain_dep ⟨k, hk, hK⟩ := map.1.1.2.2 K.val K.property
+  obtain_dep ⟨b, hb, hH⟩ := map.1.1.2.2 H₀.val H₀.property
   let V' : B.Domain := ⟨v, hv⟩
   let δ' : B.Domain := ⟨a, ha⟩
   let K' : B.Domain := ⟨k, hk⟩
@@ -107,7 +107,7 @@ private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
         ⟨fun _ => δ, fun _ => δ⟩ ⟨fun _ => δ', fun _ => δ'⟩ (fun _ => hδ)
         ((KP.limit0_sat_l hN (⟨fun _ => δ, fun _ => δ⟩ : Env A 1) .newest).mpr height))
   have vt := relative.transitive_l work.transitive hv
-  obtain ⟨cv, Rv, mv⟩ := smdl_membership_l I hZF ⟨Ω, strength.1⟩
+  obtain_dep ⟨cv, Rv, mv⟩ := smdl_membership_l I hZF ⟨Ω, strength.1⟩
   have small : It_local_d I Ω v Rv κ L F :=
     (ex_local_sat_l I θ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) vt ⟨cv, mv⟩).mp moved.1
   have inaccessible := (ex_inaccessible_sat_l θ (.bound 6) (.bound 3) (.bound 4) vt).mp moved.2.1
@@ -138,8 +138,8 @@ theorem It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F : M.Domain}
     (hξ : Rd_entry_d ξ κ σ) (hℓ : Rd_entry_d ℓ L σ) (he : Rd_entry_d e F σ) :
     ∃ K, Ep_source_d I Ω κ K Y S ∧ It_local_d I Ω Y S κ L F ∧
       Ex_strength_d I Ω κ L Y F ∧ Sc_inaccessible_d Ω Y L := by
-  obtain ⟨N₀,T₀,model,w,z,numbers,truth⟩ := quality
-  obtain ⟨eqN,eqT⟩ := smdl_unique_l I model mx
+  obtain_dep ⟨N₀,T₀,model,w,z,numbers,truth⟩ := quality
+  obtain_dep ⟨eqN,eqT⟩ := smdl_unique_l I model mx
   subst N₀ T₀
   let A := smdl_structure_l I (R := T) mx.2.1
   let w₀ : A.Domain := ⟨w,numbers.member⟩
@@ -152,7 +152,7 @@ theorem It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F : M.Domain}
     funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i
   have native := (rr_truth_native_l I mx.2.1 it_native_quality0_m
     it_native_quality0_closed_l v).mp (coordinates.symm ▸ truth)
-  obtain ⟨δ,V,K,R,rank,height,source,loc,card,strong⟩ :=
+  obtain_dep ⟨δ,V,K,R,rank,height,source,loc,card,strong⟩ :=
     (it_native_quality_sat_l hN ⟨v,fun _ => v 0⟩ (.bound 3) (.bound 2) (.bound 1) .newest).mp native
   exact er_quality_copy_l hZF mx my map hN w₀ ξ₀ ℓ₀ e₀ V δ K R
     numbers source rank height loc strong card work hξ hℓ he

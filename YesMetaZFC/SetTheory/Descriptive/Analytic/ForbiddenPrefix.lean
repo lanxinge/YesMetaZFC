@@ -22,11 +22,11 @@ theorem af_edge_entry_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     Rd_entry_d t s R ↔ M.mem s T ∧ M.mem t T ∧ Tb_step_d ω X s t := by
   constructor
   · rintro ⟨p,c,hp⟩
-    obtain ⟨u,hu,v,hv,d,step⟩ := (row p).mp hp
+    obtain_dep ⟨u,hu,v,hv,d,step⟩ := (row p).mp hp
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
     exact ⟨hv,hu,step⟩
   · rintro ⟨hs,ht,step⟩
-    obtain ⟨p,c⟩ := pair t s
+    obtain_dep ⟨p,c⟩ := pair t s
     exact ⟨p,c,(row p).mpr ⟨t,ht,s,hs,c,step⟩⟩
 
 /-- 在旧词空间及其平方中分离实际树与实际单步延长关系。 -/
@@ -37,14 +37,14 @@ theorem af_tree_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ∀ p, M.mem p R ↔ Af_edge_pair_d ω X T p := by
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   let φ : Delta0UnarySchema 1 := {code := closedₛ af_avoid_m (.bound 1) .newest, delta0 := deltaₛ af_avoid_delta_l ..}
-  obtain ⟨T,hT⟩ := sep φ ρ L
+  obtain_dep ⟨T,hT⟩ := sep φ ρ L
   have tree s : M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s :=
     (hT s).trans (and_congr_right fun _ => readₛ af_avoid_sat_l (ρ.push s) (.bound 1) .newest)
   let σ : Env M 3 := ⟨fun i => [ω,X,T].get i,fun _ => T⟩
   let ψ : Delta0UnarySchema 3 := {
     code := closedₛ af_edge_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))) }
-  obtain ⟨R,hR⟩ := sep ψ σ P
+  obtain_dep ⟨R,hR⟩ := sep ψ σ P
   have row p : M.mem p R ↔ Af_edge_pair_d ω X T p := by
     refine (hR p).trans ((and_congr_right fun _ =>
       af_edge_pair_sat_l ext (σ.push p) (.bound 1) (.bound 2) (.bound 3) .newest).trans ?_)
@@ -88,12 +88,12 @@ theorem af_tree_image_l {N : Structure.{v}} (ext : Extensional M) (ext' : Extens
     constructor
     · intro hp
       obtain ⟨q,hq,rfl⟩ := (full R p).mp hp
-      obtain ⟨t,ht,s,hs,c,a⟩ := (edge q).mp hq
-      exact ⟨k t,mem.mpr ht,k s,mem.mpr hs,Model.Forcing.Internal.image_kpair_l k full c,(step s t).mp a⟩
+      obtain_dep ⟨t,ht,s,hs,c,a⟩ := (edge q).mp hq
+      exact_pack ⟨k t,mem.mpr ht,k s,mem.mpr hs,Model.Forcing.Internal.image_kpair_l k full c,(step s t).mp a⟩
     · rintro ⟨t,ht,s,hs,c,a⟩
       obtain ⟨u,hu,rfl⟩ := (full T t).mp ht
       obtain ⟨v,hv,rfl⟩ := (full T s).mp hs
-      obtain ⟨q,hq⟩ := pair u v
+      obtain_dep ⟨q,hq⟩ := pair u v
       exact (full R p).mpr ⟨q,(edge q).mpr ⟨u,hu,v,hv,hq,(step v u).mpr a⟩,
         kpair_unique_l N ext' (Model.Forcing.Internal.image_kpair_l k full hq) c⟩
 
@@ -119,7 +119,7 @@ theorem af_desc_iff_l (ext : Extensional M) (sep : Sep0_schema_d M)
     let φ : Delta0UnarySchema 4 := {
       code := closedₛ af_read_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
       delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (fn0_delta_l ..) (.atom _ _ _)))) }
-    obtain ⟨H,hH⟩ := sep φ ρ Q
+    obtain_dep ⟨H,hH⟩ := sep φ ρ Q
     have row p : M.mem p H ↔ Af_read_pair_d ω X L f p := by
       refine (hH p).trans ((and_congr_right fun _ =>
         af_read_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans ?_)
@@ -129,43 +129,43 @@ theorem af_desc_iff_l (ext : Extensional M) (sep : Sep0_schema_d M)
         M.mem n ω ∧ M.mem s L ∧ Fn0_d n X s ∧ M.MemberSubset s f := by
       constructor
       · rintro ⟨p,c,ph⟩
-        obtain ⟨i,iw,t,tL,d,ft,tf⟩ := (row p).mp ph
+        obtain_dep ⟨i,iw,t,tL,d,ft,tf⟩ := (row p).mp ph
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
         exact ⟨iw,tL,ft,tf⟩
       · rintro ⟨nw,sL,fs,sf⟩
-        obtain ⟨p,c⟩ := pair n s
+        obtain_dep ⟨p,c⟩ := pair n s
         exact ⟨p,c,(row p).mpr ⟨n,nw,s,sL,c,fs,sf⟩⟩
     refine ⟨H,⟨fun p hp => (words p).mp ((hH p).mp hp).1,?_,?_⟩,?_⟩
     · intro n nw
-      obtain ⟨s,fs,sf⟩ := aw_prefix_l ext sep ff (ord.transitive n nw)
+      obtain_dep ⟨s,fs,sf⟩ := aw_prefix_l ext sep ff (ord.transitive n nw)
       have sL := (space s).mpr ⟨n,nw,fs⟩
       exact ⟨s,sL,(read n s).mpr ⟨nw,sL,fs,sf⟩⟩
     · intro n _ s _ t _ ns nt
-      obtain ⟨_,_,fs,sf⟩ := (read n s).mp ns
-      obtain ⟨_,_,ft,tf⟩ := (read n t).mp nt
+      obtain_dep ⟨_,_,fs,sf⟩ := (read n s).mp ns
+      obtain_dep ⟨_,_,ft,tf⟩ := (read n t).mp nt
       exact ext.eq_of_same_members s t fun p =>
         ⟨aw_prefix_mono_l ext ff fs ft sf tf (fun _ h => h) p,
           aw_prefix_mono_l ext ff ft fs tf sf (fun _ h => h) p⟩
     · intro i j s t ij is jt
-      obtain ⟨iw,sL,fs,sf⟩ := (read i s).mp is
-      obtain ⟨jw,tL,ft,tf⟩ := (read j t).mp jt
+      obtain_dep ⟨iw,sL,fs,sf⟩ := (read i s).mp is
+      obtain_dep ⟨jw,tL,ft,tf⟩ := (read j t).mp jt
       have accept {w : M.Domain} (wL : M.mem w L) (wf : M.MemberSubset w f) : M.mem w T :=
         (tree w).mpr ⟨wL,fun b hb bw => avoid b hb (fun p hp => wf p (bw p hp))⟩
       exact (edges s t).mpr ⟨accept sL sf,accept tL tf,i,iw,j,jw,fs,ft,ij,
         aw_prefix_mono_l ext ff fs ft sf tf (fun x hx => (ij x).mpr (.inl hx))⟩
   · rintro ⟨H,path,down⟩
     have node i s (is : Rd_entry_d i s H) : M.mem s T := by
-      obtain ⟨j,ij,jw⟩ := hw.1.2 i (path.bound_l is).1
-      obtain ⟨t,_,jt⟩ := path.2.1 j jw
+      obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i (path.bound_l is).1
+      obtain_dep ⟨t,_,jt⟩ := path.2.1 j jw
       exact ((edges s t).mp (down i j s t ij is jt)).1
     have next i j s t (ij : M.SuccessorOf j i) (is : Rd_entry_d i s H) (jt : Rd_entry_d j t H) :=
       ((edges s t).mp (down i j s t ij is jt)).2.2
     have word t (ht : M.mem t L) := (space t).mp ht
-    obtain ⟨f,ff,read⟩ := aw_path_union_l ext sep hw ord letters word path next
+    obtain_dep ⟨f,ff,read⟩ := aw_path_union_l ext sep hw ord letters word path next
     refine ⟨f,ff,fun b hb bf => ?_⟩
-    obtain ⟨n,nw,fb⟩ := word b (forbidden b hb)
-    obtain ⟨t,tL,nt⟩ := path.2.1 n nw
-    obtain ⟨m,mw,ft⟩ := word t tL
+    obtain_dep ⟨n,nw,fb⟩ := word b (forbidden b hb)
+    obtain_dep ⟨t,tL,nt⟩ := path.2.1 n nw
+    obtain_dep ⟨m,mw,ft⟩ := word t tL
     have tf : M.MemberSubset t f := fun p hp => (read p).mpr ⟨n,t,nt,hp⟩
     have nm := (aw_path_length_l ext sep hw ord path next n t nt).1 m mw ft
     exact ((tree t).mp (node n t nt)).2 b hb (aw_prefix_mono_l ext ff fb ft bf tf nm)

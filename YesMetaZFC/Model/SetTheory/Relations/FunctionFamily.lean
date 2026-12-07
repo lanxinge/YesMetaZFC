@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem smdl_function_family_l {c X R D t : M.Domain} (model : Smdl_d I c X R) (ext : Wc_ext_d X R)
     (d : (smdl_structure_l I (R := R) model.2.1).Domain) (ft : Fn0_d D X t)
@@ -60,14 +60,14 @@ theorem smdl_function_family_l {c X R D t : M.Domain} (model : Smdl_d I c X R) (
       exact ⟨⟨B, hB⟩, ⟨f, hf⟩, (fn ⟨B, hB⟩ ⟨f, hf⟩).mp hfn, fun s x y hsx =>
         (h s (ft.bound_l hsx).1 x.val x.property y.val y.property hsx).trans (value ⟨B, hB⟩ ⟨f, hf⟩ s x y)⟩
     · rintro ⟨B, f, hfn, h⟩
-      exact ⟨B.val, B.property, f.val, f.property, (fn B f).mpr hfn,
+      exact_pack ⟨B.val, B.property, f.val, f.property, (fn B f).mpr hfn,
         fun s _ x hx y hy hsx => (h s ⟨x, hx⟩ ⟨y, hy⟩ hsx).trans (value B f s ⟨x, hx⟩ ⟨y, hy⟩).symm⟩
-  obtain ⟨A, space⟩ := ZF.exists_functionSpace hZF I D X
-  obtain ⟨G, gs⟩ := ZF.separation_exists_d hZF ψ ρ A
+  obtain_dep ⟨A, space⟩ := ZF.exists_functionSpace hZF I D X
+  obtain_dep ⟨G, gs⟩ := ZF.separation_exists_d hZF ψ ρ A
   have spec g := (gs g).trans (and_congr ((space g).trans
     ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩) (sat g))
   refine ⟨G, spec, fun B f hfn => ?_⟩
-  obtain ⟨g, fg, eval⟩ := smdl_function_l hZF model.2.1 en d B f hfn ft domain
+  obtain_dep ⟨g, fg, eval⟩ := smdl_function_l hZF model.2.1 en d B f hfn ft domain
   exact ⟨g, (spec g).mpr ⟨fg, B, f, hfn, eval⟩, eval⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -37,9 +37,9 @@ theorem il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have hd : 1 ≤ d := by omega
   have ρkeys p r (pw : M.mem p ω) (c : KPair_d M r ρ p) : M.mem r A :=
     keys 0 (Nat.zero_le _) ρ p r ρw (grid.start.symm ▸ pw) c
-  obtain ⟨_,_,rootPass,rootRead⟩ := il_bad_rules_l ext sep pair hw ord words ew ref ωA grid depth rows keys
+  obtain_dep ⟨_,_,rootPass,rootRead⟩ := il_bad_rules_l ext sep pair hw ord words ew ref ωA grid depth rows keys
     (tw dt (.head _)) (tw rt (.tail _ (.head _))) t l (fun s hs => tw s (.tail _ (.tail _ hs)))
-  obtain ⟨B,sub,pass⟩ := af_rules_forbidden_l ext sep hw ord words (program++ranks)
+  obtain_dep ⟨B,sub,pass⟩ := af_rules_forbidden_l ext sep hw ord words (program++ranks)
   refine ⟨B,sub,fun D R dw rw e p ep => ?_⟩
   have total := il_rank_total_l (D := D) (R := R) (E := I) (S := J) ext sep K.total ord zw dw iw prodω
   constructor
@@ -58,7 +58,7 @@ theorem il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain ⟨T,truth⟩ := nr_truth_table_l ext sep grid il_bad_query_m
     obtain ⟨c,hc⟩ := nr_trace_exists_l ext sep K.total ord zw grid il_bad_query_m truth
     let rankColumn : Nr_column M := ⟨ρ,ω,F⟩
-    obtain ⟨f,ff,dom,edge,store,extra,ok⟩ := nr_program_pack_l ext sep K.total ord zw ow ne ew ref ωA
+    obtain_dep ⟨f,ff,dom,edge,store,extra,ok⟩ := nr_program_pack_l ext sep K.total ord zw ow ne ew ref ωA
       prodA prodω grid hd rows keys il_bad_query_m t l T c depth tw [rankColumn]
       (fun b hb => (List.mem_singleton.mp hb).symm ▸ hF.1)
       (fun b hb => (List.mem_singleton.mp hb).symm ▸ ρkeys) distinct hc
@@ -66,17 +66,17 @@ theorem il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (extra rankColumn (.head _))).mpr hF.2
     have all := (pass f ff).mpr (fun r hr => (List.mem_append.mp hr).elim (ok r) (check r))
     have pX := (grid.rows_l 23 p).mpr ⟨e,ep,trivial⟩
-    exact ⟨f,ff,all,dom,edge,(nr_stores_root_l il_bad_query_m store p pX).mpr ((truth.read_l e ep).mpr h)⟩
+    exact_pack ⟨f,ff,all,dom,edge,(nr_stores_root_l il_bad_query_m store p pX).mpr ((truth.read_l e ep).mpr h)⟩
   · rintro ⟨f,ff,ok,dom,edge,root⟩
     have all := (pass f ff).mp ok
     have okRoot := (rootPass f ff).mpr (fun r hr => all r (List.mem_append_left _ hr))
-    obtain ⟨D',R',_,hD,hR,readRoot⟩ := rootRead f ff okRoot
+    obtain_dep ⟨D',R',_,hD,hR,readRoot⟩ := rootRead f ff okRoot
     have dEq : D' = D := ext.eq_of_same_members _ _ fun x =>
       (hD x).trans ⟨fun ⟨xw,h⟩ => (dom x xw).mp h,fun h => ⟨dw x h,(dom x (dw x h)).mpr h⟩⟩
     have rEq : R' = R := ext.eq_of_same_members _ _ fun p =>
       (hR p).trans ⟨fun ⟨pX,h⟩ => (edge p pX).mp h,fun h => ⟨rw p h,(edge p (rw p h)).mpr h⟩⟩
     subst D' R'
-    obtain ⟨F,ffr,rankRead⟩ := nr_function_column_l ext sep K.total ew ref ff ρkeys prodω
+    obtain_dep ⟨F,ffr,rankRead⟩ := nr_function_column_l ext sep K.total ew ref ff ρkeys prodω
     have checks := (il_rank_rules_l ext ωA (rows 1 hd) grid dw ff ffr ow dom edge
       (fun x hx a => (rankRead x hx a).symm)).mp (fun r hr => all r (List.mem_append_right _ hr))
     exact ⟨(readRoot e p ep).mp root,total.mpr ⟨F,ffr,checks⟩⟩

@@ -7,8 +7,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 小于片段共尾度的定义域允许实际选择一族见证。
     见证值域和选择图都落回同一个片段，参数可取任意片段元素。 -/
@@ -17,7 +17,7 @@ theorem mh_h_uniform_schema_l {ω θ ν K c S κ : M.Domain} (hw : M.IsOmega ω)
     (layer : H_d I θ K) (src : Smem_d I c K S) :
     Sc_uniform_schema_d (smdl_structure_l I (R := S) src.1.2.1)
       ⟨κ,ZF.h_ordinal_l I Z (cf.hasCofinalSequence.elim fun _ h => h.isLimitOrdinal) layer kθ⟩ := by
-  obtain ⟨_,cc⟩ := cf.hasCofinalSequence
+  obtain_dep ⟨_,cc⟩ := cf.hasCofinalSequence
   let L := smdl_structure_l I (R := S) src.1.2.1
   let tr := ZF.h_transitive_l I Z layer
   let ext := smem_ext_l I src.1 src.2 tr Z.1
@@ -34,16 +34,16 @@ theorem mh_h_uniform_schema_l {ω θ ν K c S κ : M.Domain} (hw : M.IsOmega ω)
   have small : M.MemberSubset A.val κ := fun x hx => by
     let y : L.Domain := ⟨x,tr A.val A.property x hx⟩
     exact (smem_member_l I src.1 src.2 y _).mp (sub y ((smem_member_l I src.1 src.2 y A).mpr hx))
-  obtain ⟨f,fn,readF⟩ := ZFC.uniformize_formula_l I CM ψ η (X := A.val) (Y := K) (by
+  obtain_dep ⟨f,fn,readF⟩ := ZFC.uniformize_formula_l I CM ψ η (X := A.val) (Y := K) (by
     intro x hx
     let a : L.Domain := ⟨x,tr A.val A.property x hx⟩
-    obtain ⟨b,hb⟩ := total a ((smem_member_l I src.1 src.2 a A).mpr hx)
+    obtain_dep ⟨b,hb⟩ := total a ((smem_member_l I src.1 src.2 a A).mpr hx)
     exact ⟨b.val,b.property,(read a b).mpr hb⟩)
   have aκ := ZF.exists_inclusionInjection Z I small
   have fK := mh_cofinal_function_l CM hw cf wθ kθ kν layer A.property aκ fn
-  obtain ⟨B,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtain_dep ⟨B,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
   have fb : M.IsSetFunctionFromTo I f A.val B := ⟨fn.1,fn.2.1,fun x hx => by
-    obtain ⟨y,_,xy⟩ := fn.2.2 x hx
+    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
     exact ⟨y,(ran y).mpr ⟨x,xy⟩,xy⟩⟩
   have bκ := ZF.ordinal_image_bound_l I Z (cc.1.1.mem kθ) aκ fb
     (fun y hy => ((ran y).mp hy).imp fun x xy => ⟨fn.input_mem_of_pairMember xy,xy⟩)

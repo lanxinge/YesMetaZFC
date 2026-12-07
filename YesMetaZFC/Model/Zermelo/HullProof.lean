@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Zermelo.Hull
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 在闭包范围内重放原 Hilbert 推导
 自由变量的实际成员证书随原推导传递；一般化、代入和加强均使用原核的构造子。
@@ -70,7 +71,7 @@ theorem sc_exists_free {b f s} (φ : FirstOrder.Formula ℒ b (s :: f)) (d : V.{
   exact nn_congr ⟨fun ⟨x, hx, p⟩ => ⟨x, hx, (sc_abstract φ d ρ x).mp p⟩,
     fun ⟨x, hx, p⟩ => ⟨x, hx, (sc_abstract φ d ρ x).mpr p⟩⟩
 
-abbrev Sc_free {b f} (d : V.{u}) (ρ : Env.{u} b f) : Prop :=
+noncomputable abbrev Sc_free {b f} (d : V.{u}) (ρ : Env.{u} b f) : Prop :=
   ∀ {s} (i : Variable f s), ρ.freeVal i ∈ d
 
 private theorem sc_tm_mem {f s} (t : OpenTerm ℒ f s) {d : V.{u}} {ρ : Env.{u} [] f}
@@ -136,7 +137,7 @@ theorem hl_replay {f} {φ : OpenFormula ℒ f}
   induction p with
   | logical_axiom p => exact sc_axiom p (hl_range d) ρ hρ
   | @theory_axiom f _ hp =>
-    obtain ⟨s, hs, e⟩ := hp
+    obtain_dep ⟨s, hs, e⟩ := hp
     cases e
     cases f with
     | nil => exact hl_z d h s hs ρ

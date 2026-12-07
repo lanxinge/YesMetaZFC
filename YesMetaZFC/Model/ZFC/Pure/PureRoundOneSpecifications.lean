@@ -36,8 +36,8 @@ theorem converse_spec (hℳ : Theory.Models ℳ theory) (output relation domain 
       original, hOriginal, ?_⟩
     exact (PureOmegaAndReverse.reverse_correct hℳ hOriginalCode element).mpr hCode
   · rintro ⟨_, original, hOriginal, hReverse⟩
-    obtain ⟨left, right, hCode⟩ := hRelation original hOriginal
-    exact ⟨right, left, (PureOmegaAndReverse.reverse_correct hℳ hCode element).mp hReverse,
+    obtain_dep ⟨left, right, hCode⟩ := hRelation original hOriginal
+    exact_pack ⟨right, left, (PureOmegaAndReverse.reverse_correct hℳ hCode element).mp hReverse,
       original, hCode, hOriginal⟩
 
 /-- 原复合规格中的母集与两投影；函数槽遵循 `second ∘ first`。 -/
@@ -58,15 +58,15 @@ theorem composition_spec (hℳ : Theory.Models ℳ theory) (output first second 
   apply iff_congr Iff.rfl
   constructor
   · rintro ⟨left, right, middle, hCode, hFirst, hSecond⟩
-    exact ⟨(hProduct element).mpr ⟨left, (hDomain left).mpr ⟨middle, hFirst⟩,
+    exact_pack ⟨(hProduct element).mpr ⟨left, (hDomain left).mpr ⟨middle, hFirst⟩,
       right, (hRange right).mpr ⟨middle, hSecond⟩, hCode⟩,
       left, right, (PureRelationFunctions.left_value hCode left).mpr rfl,
       (PureRelationFunctions.right_value hCode right).mpr rfl, middle, hFirst, hSecond⟩
   · rintro ⟨hElement, left, right, hLeft, hRight, middle, hFirst, hSecond⟩
-    obtain ⟨actualLeft, _, actualRight, _, hCode⟩ := (hProduct element).mp hElement
+    obtain_dep ⟨actualLeft, _, actualRight, _, hCode⟩ := (hProduct element).mp hElement
     obtain rfl := (PureRelationFunctions.left_value hCode left).mp hLeft
     obtain rfl := (PureRelationFunctions.right_value hCode right).mp hRight
-    exact ⟨left, right, middle, hCode, hFirst, hSecond⟩
+    exact_pack ⟨left, right, middle, hCode, hFirst, hSecond⟩
 
 /-- 隶属关系保留原规格的源集平方母集。 -/
 theorem membership_spec (hℳ : Theory.Models ℳ theory) (output source product : Carrier ℳ)
@@ -83,9 +83,9 @@ theorem membership_spec (hℳ : Theory.Models ℳ theory) (output source product
   · rintro ⟨left, right, hLeft, hRight, hCode, hMember⟩
     exact ⟨(hProduct element).mpr ⟨left, hLeft, right, hRight, hCode⟩, left, right, hCode, hMember⟩
   · rintro ⟨hElement, left, right, hCode, hMember⟩
-    obtain ⟨actualLeft, hLeft, actualRight, hRight, hActual⟩ := (hProduct element).mp hElement
+    obtain_dep ⟨actualLeft, hLeft, actualRight, hRight, hActual⟩ := (hProduct element).mp hElement
     obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective hCode hActual
-    exact ⟨left, right, hLeft, hRight, hActual, hMember⟩
+    exact_pack ⟨left, right, hLeft, hRight, hActual, hMember⟩
 
 /-- 原像集公理中任意目标集的母集限制由映射与子集条件推出。 -/
 theorem image_spec (hℳ : Theory.Models ℳ theory) (output function source target subset : Carrier ℳ)
@@ -96,8 +96,8 @@ theorem image_spec (hℳ : Theory.Models ℳ theory) (output function source tar
         ∃ input, membership ℳ input subset ∧ PureKuratowski.PairMember ℳ input element function := by
   rw [image_correct hℳ]
   have hBound (element : Carrier ℳ) (h : imageMember ℳ function subset element) : membership ℳ element target := by
-    obtain ⟨input, hInput, hPair⟩ := h
-    obtain ⟨value, hValue, hValuePair⟩ := hMapping.2.2 input (hSubset input hInput)
+    obtain_dep ⟨input, hInput, hPair⟩ := h
+    obtain_dep ⟨value, hValue, hValuePair⟩ := hMapping.2.2 input (hSubset input hInput)
     exact (hMapping.1.2 input value element hValuePair hPair) ▸ hValue
   exact ⟨fun h element => (h element).trans ⟨fun h => ⟨hBound element h, h⟩, And.right⟩,
     fun h element => (h element).trans ⟨And.right, fun h => ⟨hBound element h, h⟩⟩⟩

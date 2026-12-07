@@ -25,8 +25,8 @@ theorem kq_norm_step_delta_l {d} (ω L N F g j n r t : Term d) : (kq_norm_step_m
     (.conj (rd_entry0_delta_l ..) (.conj (kq_pair_word_delta_l ..) (rd_entry0_delta_l ..)))))))
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 theorem kq_pair_word_iff_l {ω L N n x y r : M.Domain}
     (prod : M.IsCartesianProduct I L ω ω) (digits : Npair_d I ω N) :
@@ -37,7 +37,7 @@ theorem kq_pair_word_iff_l {ω L N n x y r : M.Domain}
     refine ⟨fx,fy,fr,(fn0_function_l K fr).1.1,fun i d => ⟨?_,?_⟩⟩
     · intro id
       obtain ⟨in₀,dw⟩ := fr.bound_l id
-      obtain ⟨a,_,b,_,ia,ib,ab⟩ := (h i in₀ d dw).mp id
+      obtain_dep ⟨a,_,b,_,ia,ib,ab⟩ := (h i in₀ d dw).mp id
       exact ⟨a,b,ia,ib,(digit a b d).mp ab⟩
     · rintro ⟨a,b,ia,ib,ab⟩
       exact (h i (fx.bound_l ia).1 d (np_type_l I digits ab).2.2).mpr
@@ -45,7 +45,7 @@ theorem kq_pair_word_iff_l {ω L N n x y r : M.Domain}
   · rintro ⟨fx,fy,fr,h⟩
     refine ⟨fx,fy,fr,fun i _ d _ => (h.2 i d).trans ⟨?_,?_⟩⟩
     · rintro ⟨a,b,ia,ib,ab⟩
-      exact ⟨a,(fx.bound_l ia).2,b,(fy.bound_l ib).2,ia,ib,(digit a b d).mpr ab⟩
+      exact_pack ⟨a,(fx.bound_l ia).2,b,(fy.bound_l ib).2,ia,ib,(digit a b d).mpr ab⟩
     · rintro ⟨a,_,b,_,ia,ib,ab⟩
       exact ⟨a,b,ia,ib,(digit a b d).mp ab⟩
 
@@ -64,29 +64,29 @@ theorem kq_norm_step_graph_l {ω L N F g j : M.Domain}
       kq_norm_step_sat_l Z.1 (((ρ.push r).push t).push n) ..)
   have decode {n x y r} := kq_pair_word_iff_l Z (n := n) (x := x) (y := y) (r := r) prod digits
   have length {n r t} (nw : M.mem n ω) (h : Kq_norm_step_d ω L N F g j n r t) : Fn0_d n ω t := by
-    obtain ⟨x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := h
+    obtain_dep ⟨x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := h
     exact hj.length q t n qt nw (decode.mp hq).2.2.1
-  obtain ⟨h,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
+  obtain_dep ⟨h,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
     (fun r rF => by
-      obtain ⟨n,nw,fr⟩ := (space r).mp rF
-      obtain ⟨x,y,fx,fy,rp⟩ := rp_decode_l I Z digits fr
+      obtain_dep ⟨n,nw,fr⟩ := (space r).mp rF
+      obtain_dep ⟨x,y,fx,fy,rp⟩ := rp_decode_l I Z digits fr
       have xF := (space x).mpr ⟨n,nw,fx⟩
-      obtain ⟨b,bF,xb⟩ := hg.function.2.2 x xF
+      obtain_dep ⟨b,bF,xb⟩ := hg.function.2.2 x xF
       have fb := hg.length x b n xb nw (fn0_of_function_l K fx)
-      obtain ⟨q,fq,pair⟩ := rp_exists_l I Z digits (fn0_function_l K fb) fy
+      obtain_dep ⟨q,fq,pair⟩ := rp_exists_l I Z digits (fn0_function_l K fb) fy
       have qF := (space q).mpr ⟨n,nw,fq⟩
-      obtain ⟨t,_,qt⟩ := hj.function.2.2 q qF
+      obtain_dep ⟨t,_,qt⟩ := hj.function.2.2 q qF
       exact ⟨t,(sat r t).mpr ⟨n,nw,x,xF,y,(space y).mpr ⟨n,nw,fy⟩,b,bF,q,qF,
         decode.mpr ⟨fn0_of_function_l K fx,fn0_of_function_l K fy,fn0_of_function_l K fr,rp⟩,xb,
         decode.mpr ⟨fb,fn0_of_function_l K fy,fn0_of_function_l K fq,pair⟩,qt⟩⟩)
     (fun r _ t t' ht ht' => by
-      obtain ⟨n,_,x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := (sat r t).mp ht
-      obtain ⟨m,_,x',_,y',_,b',_,q',_,hr',xb',hq',qt'⟩ := (sat r t').mp ht'
-      obtain ⟨fx,fy,fr,rp⟩ := decode.mp hr
-      obtain ⟨fx',fy',fr',rp'⟩ := decode.mp hr'
+      obtain_dep ⟨n,_,x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := (sat r t).mp ht
+      obtain_dep ⟨m,_,x',_,y',_,b',_,q',_,hr',xb',hq',qt'⟩ := (sat r t').mp ht'
+      obtain_dep ⟨fx,fy,fr,rp⟩ := decode.mp hr
+      obtain_dep ⟨fx',fy',fr',rp'⟩ := decode.mp hr'
       have eq := (fn0_function_l K fr').2.1.eq Z.1 (fn0_function_l K fr).2.1
       subst m
-      obtain ⟨ex,ey⟩ := rp_injective_l I Z.1 digits (fn0_function_l K fx) (fn0_function_l K fy)
+      obtain_dep ⟨ex,ey⟩ := rp_injective_l I Z.1 digits (fn0_function_l K fx) (fn0_function_l K fy)
         (fn0_function_l K fx') (fn0_function_l K fy') rp rp'
       subst x' y'
       have eq := hg.function.1.2 x b b' xb xb'
@@ -95,23 +95,23 @@ theorem kq_norm_step_graph_l {ω L N F g j : M.Domain}
       subst q'
       exact hj.function.1.2 q t t' qt qt')
     (fun r t _ ht => by
-      obtain ⟨n,nw,h⟩ := (sat r t).mp ht
+      obtain_dep ⟨n,nw,h⟩ := (sat r t).mp ht
       exact (space t).mpr ⟨n,nw,fn0_function_l K (length nw h)⟩)
   have read r t n (rt : Rd_entry_d r t h) (_ : M.mem n ω) (fr : Fn0_d n ω r) :
       Kq_norm_step_d ω L N F g j n r t := by
-    obtain ⟨m,_,cert⟩ := (sat r t).mp ((graph r t).mp rt).2
+    obtain_dep ⟨m,_,cert⟩ := (sat r t).mp ((graph r t).mp rt).2
     have eq : m = n := by
-      obtain ⟨x,_,y,_,b,_,q,_,pair,_,_,_⟩ := cert
+      obtain_dep ⟨x,_,y,_,b,_,q,_,pair,_,_,_⟩ := cert
       exact (fn0_function_l K (decode.mp pair).2.2.1).2.1.eq Z.1 (fn0_function_l K fr).2.1
     exact eq ▸ cert
   refine ⟨h,⟨fn,fun r t n rt nw fr => length nw (read r t n rt nw fr),?_⟩,read⟩
   intro r t r' t' rt rt' inc
-  obtain ⟨n,nw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rt)
-  obtain ⟨m,mw,fr'⟩ := (space r').mp (fn.input_mem_of_pairMember rt')
-  obtain ⟨x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := read r t n rt nw (fn0_of_function_l K fr)
-  obtain ⟨x',_,y',_,b',_,q',_,hr',xb',hq',qt'⟩ := read r' t' m rt' mw (fn0_of_function_l K fr')
-  obtain ⟨fx,fy,_,rp⟩ := decode.mp hr
-  obtain ⟨fb,_,_,pair⟩ := decode.mp hq
+  obtain_dep ⟨n,nw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rt)
+  obtain_dep ⟨m,mw,fr'⟩ := (space r').mp (fn.input_mem_of_pairMember rt')
+  obtain_dep ⟨x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := read r t n rt nw (fn0_of_function_l K fr)
+  obtain_dep ⟨x',_,y',_,b',_,q',_,hr',xb',hq',qt'⟩ := read r' t' m rt' mw (fn0_of_function_l K fr')
+  obtain_dep ⟨fx,fy,_,rp⟩ := decode.mp hr
+  obtain_dep ⟨fb,_,_,pair⟩ := decode.mp hq
   have ⟨xs,ys⟩ := (rp_subset_l I digits (fn0_function_l K fx) (fn0_function_l K fy) rp (decode.mp hr').2.2.2).mp inc
   exact hj.mono q t q' t' qt qt' ((rp_subset_l I digits (fn0_function_l K fb) (fn0_function_l K fy)
     pair (decode.mp hq').2.2.2).mpr ⟨hg.mono x b x' b' xb xb' xs,ys⟩)
@@ -124,11 +124,11 @@ theorem kq_norm_step_eval_l {ω L N F g j h r x y b q t : M.Domain}
     (rp : Rp_d I N x y r) (pair : Rp_d I N b y q) (ev : Pf_eval_d g x b) (join : Pf_eval_d j q t) :
     Pf_eval_d h r t := by
   intro u v uv ur
-  obtain ⟨n,nw,fu⟩ := (space u).mp (hm.function.input_mem_of_pairMember uv)
-  obtain ⟨x',_,y',_,b',_,q',_,up,xb,qp,qt⟩ := read u v n uv nw (fn0_of_function_l K fu)
-  obtain ⟨fx,fy,_,rp'⟩ := (kq_pair_word_iff_l Z prod digits).mp up
-  obtain ⟨fb,_,_,pair'⟩ := (kq_pair_word_iff_l Z prod digits).mp qp
-  obtain ⟨xx,yy⟩ := (rp_subset_l I digits (fn0_function_l K fx) (fn0_function_l K fy) rp' rp).mp ur
+  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (hm.function.input_mem_of_pairMember uv)
+  obtain_dep ⟨x',_,y',_,b',_,q',_,up,xb,qp,qt⟩ := read u v n uv nw (fn0_of_function_l K fu)
+  obtain_dep ⟨fx,fy,_,rp'⟩ := (kq_pair_word_iff_l Z prod digits).mp up
+  obtain_dep ⟨fb,_,_,pair'⟩ := (kq_pair_word_iff_l Z prod digits).mp qp
+  obtain_dep ⟨xx,yy⟩ := (rp_subset_l I digits (fn0_function_l K fx) (fn0_function_l K fy) rp' rp).mp ur
   exact join q' v qt ((rp_subset_l I digits (fn0_function_l K fb) (fn0_function_l K fy) pair' pair).mpr
     ⟨ev x' b' xb xx,yy⟩)
 
@@ -141,7 +141,7 @@ theorem kq_norm_step_image_l {E : Structure.{v}} (ZE : E.Models ZF)
       ∀ r t n, Rd_entry_d r t (e h) → E.mem n (e ω) → Fn0_d n (e ω) r →
         Kq_norm_step_d (e ω) (e L) (e N) (e F) (e g) (e j) n r t := by
   refine ⟨pf_map_image_l Z ZE e ei ef hm,fun r t n rt nw fr => ?_⟩
-  obtain ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef hm.function.1.1 r t).mp rt
+  obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef hm.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
   let ρ : Env M 9 := ⟨fun i => [ω,L,N,F,g,j,n₀,r₀,t₀].get i,fun _ => ω⟩

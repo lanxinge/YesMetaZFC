@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Prep LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 规范名称在源内逐条读取，并在目标内仍命名原载体的全部名称值。 -/
 private theorem co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
@@ -73,12 +73,12 @@ theorem co_lcoll_woodin_bad_catalog_l
   have wδ := rδ.isCardinal.1.transitive κ κδ ω wκ
   have wη := rη.isCardinal.1.transitive δ δη ω wδ
   have κη := rη.isCardinal.1.transitive δ δη κ κδ
-  obtain ⟨O,b₁,e₁,b₁B,top₁⟩ := lcoll_on_order_l Z early
+  obtain_dep ⟨O,b₁,e₁,b₁B,top₁⟩ := lcoll_on_order_l Z early
   have beq : b₁ = b := Z.1.eq_of_same_members b₁ b
     (fun x => ⟨fun h => (e₁ x h).elim,fun h => (empty x h).elim⟩)
   have bB : M.mem b B := beq ▸ b₁B
   have bn : b ≠ B := fun e => KP.mem_irrefl_d K B (e ▸ bB)
-  obtain ⟨BX,RX⟩ := (lcoll_on_inacc_v_mem_l CM hw wη rη sη κη rank).2
+  obtain_dep ⟨BX,RX⟩ := (lcoll_on_inacc_v_mem_l CM hw wη rη sη κη rank).2
     δ δ B R δη (fun _ h => h) early
   have small := (lcoll_on_inacc_v_mem_l CM hw wδ rδ sδ κδ rankδ).1
     δ B R (fun _ h => h) early
@@ -97,13 +97,13 @@ theorem co_lcoll_woodin_bad_catalog_l
       (check_name_l M (check_range_l M Z) bB ck) (Fin.cases nμ.1 (fun _ => nα))))
   have X₀X := v_subset_mem_l I rank HX xH
   have μ₀X := co_ng_name_rank_l Z rank rη.isLimitOrdinal BX X₀X nμ₀
-  obtain ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
-  obtain ⟨C,CN,eC⟩ := map.1.1.2.2 B BX
-  obtain ⟨U,UN,eU⟩ := map.1.1.2.2 R RX
-  obtain ⟨h,hN,eh⟩ := map.1.1.2.2 μ₀ μ₀X
-  obtain ⟨H',HN,eH⟩ := map.1.1.2.2 H HX
-  obtain ⟨X',XN,eX⟩ := map.1.1.2.2 X₀ X₀X
-  obtain ⟨f,ef⟩ := Classical.axiomOfChoice (fun j => map.1.1.2.2 _ (bound j))
+  obtain_dep ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
+  obtain_dep ⟨C,CN,eC⟩ := map.1.1.2.2 B BX
+  obtain_dep ⟨U,UN,eU⟩ := map.1.1.2.2 R RX
+  obtain_dep ⟨h,hN,eh⟩ := map.1.1.2.2 μ₀ μ₀X
+  obtain_dep ⟨H',HN,eH⟩ := map.1.1.2.2 H HX
+  obtain_dep ⟨X',XN,eX⟩ := map.1.1.2.2 X₀ X₀X
+  obtain_dep ⟨f,ef⟩ := Classical.axiomOfChoice (fun j => map.1.1.2.2 _ (bound j))
   let nx : Nonempty {a // M.mem a X} := ⟨⟨B,BX⟩⟩
   let D := rt_model_l X nx
   let B₀ : D.Domain := ⟨B,BX⟩
@@ -193,7 +193,7 @@ theorem co_lcoll_woodin_bad_catalog_l
     exact (check_sat_l E ZN.1 ε' (.bound 0) (.bound 1) (.bound 2)).mp
       ((spred_source_l I Z hw strong.embedding nx ny φ (check_m_freeClosed _ _ _ rfl rfl rfl)
         ε ε' (Fin.cases eb (Fin.cases e (fun _ => (ef n).2)))).mp sat)
-  exact ⟨C₀,U₀,t,q,h₀,HE,XE,w',k',ξ,eC,eU,rfl,rfl,eh,fun j => (ef j).2,eH,eX,points,carrier,shell,move,
+  exact_pack ⟨C₀,U₀,t,q,h₀,HE,XE,w',k',ξ,eC,eU,rfl,rfl,eh,fun j => (ef j).2,eH,eX,points,carrier,shell,move,
     (forces_mem_l ZN.1 (.bound 0) (.bound 1) η q).mp dstMem,tC,top,targetNames,collapse,
     rfl,rfl,checked 1 w' ew cw,checked 2 k' ek ck⟩
 
@@ -223,7 +223,7 @@ theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
   let η := qenv_l (R := U) (z := C) (U := G) ZE ρ n
   have vals : ∀ i, Qval_d E C U C G (ξ.bound i) (η.bound i) :=
     fun i => qenv_val_l ZE ρ n (.bound i)
-  obtain ⟨Y,vY⟩ := name_value_l (R := U) (z := C) (U := G) shell.1
+  obtain_dep ⟨Y,vY⟩ := name_value_l (R := U) (z := C) (U := G) shell.1
   have T := preserves_zf_l O ZE g
   have tg := g.upward q t qg tC top
   have sat := (forcing_closed_truth_l ZE O g co_bad_catalog_s.code.erase
@@ -231,7 +231,7 @@ theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
   simp only [co_bad_catalog_s, schema_read] at sat
   have accurate := (co_bad_catalog_sat_l (kp_pair_l (ZF.modelsKP T)) T.1 η
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 0)).mp sat
-  exact ⟨η,Y,vals,vY,ng_value_l O ZE g carrier (vals 3),ng_value_l O ZE g shell vY,
+  exact_pack ⟨η,Y,vals,vY,ng_value_l O ZE g carrier (vals 3),ng_value_l O ZE g shell vY,
     (accurate Y).mp ((qval_mem_forcing_l O ZE g vY (vals 0)).mp ⟨q,qg,hit⟩)⟩
 
 /-- 在接受外层主条件的同一泛型中，目标内的小壳是坏壳，原行的指定成员同时命中所选迹。 -/
@@ -272,9 +272,9 @@ theorem co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transitive
   have qC : M.mem q.val C.val := hit.1
   have qg := g.upward p q.val pg qC pq.2.2
   have tg := g₀.upward q t qg tC top
-  obtain ⟨η,Y,vals,_,ambient,small,bad⟩ :=
+  obtain_dep ⟨η,Y,vals,_,ambient,small,bad⟩ :=
     co_woodin_bad_value_l ZE O₀ ξ names carrier shell cat hit tC top g₀ qg
-  obtain ⟨e,hv,he,hi⟩ := check_map_l O₀ ZE g₀ tg
+  obtain_dep ⟨e,hv,he,hi⟩ := check_map_l O₀ ZE g₀ tg
   have wEq := qval_unique_l (vals 1) (hv w (ξ.bound 1) cw)
   have kEq := qval_unique_l (vals 2) (hv k (ξ.bound 2) ck)
   have ca₀ : Check_d E t a c := (rt_check_iff_l ZM tr ny ZE).mp ca
@@ -283,11 +283,11 @@ theorem co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transitive
   have hit₀ : Mem_force_d E C U C r c τ :=
     (rt_mem_force_iff_l ZM tr ny ZE nc nτ).mp pτ
   have nτ₀ : Name_d E C τ := (rt_name_iff_l ZM tr ny ZE).mp nτ
-  obtain ⟨T,vT⟩ := name_value_l (R := U) (z := C) (U := G₀) nτ₀
+  obtain_dep ⟨T,vT⟩ := name_value_l (R := U) (z := C) (U := G₀) nτ₀
   have trace : F.mem (e a) T :=
     (qval_mem_forcing_l O₀ ZE g₀ (hv a c ca₀) vT).mp ⟨r,pg,hit₀⟩
   have member : F.mem T (η.bound 4) := (qval_mem_l O₀ ZE g₀ (vals 4)).mpr
     ⟨τ,t,(rt_entry_l tr ny ZM.1 τ t (ξ.bound 4)).mpr row,tg,vT⟩
-  exact ⟨η,Y,T,e,hi,he,hv,vals,ambient,small,wEq,kEq,wEq ▸ kEq ▸ bad,vT,trace,member⟩
+  exact_pack ⟨η,Y,T,e,hi,he,hv,vals,ambient,small,wEq,kEq,wEq ▸ kEq ▸ bad,vT,trace,member⟩
 
 end YesMetaZFC.SetTheory.Pmax

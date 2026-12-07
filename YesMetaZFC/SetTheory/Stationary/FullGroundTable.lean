@@ -13,9 +13,9 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Fg_code_d (A x f : M.Domain) : Prop := M.IsSetFunctionFromTo I f A A ∧
+noncomputable def Fg_code_d (A x f : M.Domain) : Prop := M.IsSetFunctionFromTo I f A A ∧
   ∀ z y, M.PairMember I z y f ↔ M.mem z A ∧ y = x
 
 theorem fg_table_exists_l {m V T A : M.Domain} (limit : M.IsLimitOrdinal m)
@@ -26,14 +26,14 @@ theorem fg_table_exists_l {m V T A : M.Domain} (limit : M.IsLimitOrdinal m)
   let φ := BinarySchema.constantFunctionValue kpair_convention_l
   have sat x f : φ.denote ρ x f ↔ Fg_code_d hZF A x f :=
     Formula.denote_constantFunctionValue_iff I hZF.1 ρ x f
-  obtain ⟨K,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨K,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := T) (target := V)
     (fun x hx => by
-      obtain ⟨f,fn,read⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
+      obtain_dep ⟨f,fn,read⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
       exact ⟨f,(sat x f).mpr ⟨fn,read⟩⟩)
     (fun x _ f g hf hg => by
-      obtain ⟨ff,ef⟩ := (sat x f).mp hf
-      obtain ⟨fg,eg⟩ := (sat x g).mp hg
+      obtain_dep ⟨ff,ef⟩ := (sat x f).mp hf
+      obtain_dep ⟨fg,eg⟩ := (sat x g).mp hg
       exact ff.1.1.eq_of_pairMember_iff hZF.1 fg.1.1 (fun z y => (ef z y).trans (eg z y).symm))
     (fun x f _ hf => v_relation_mem_l I rank limit (v_power_mem_l I rank limit hT power)
       (fn0_of_function_l (ZF.modelsKP hZF) ((sat x f).mp hf).1).1)
@@ -46,8 +46,8 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal m)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m V)
@@ -64,7 +64,7 @@ theorem fg_code_bounded_l {T A x f : M.Domain} (hT : M.mem T V)
   let r : Ft_rep_m I G := ⟨A,T,ft_power_union_l power,f,code.1.1,code.1.2.1,hA⟩
   have hAV := v_power_mem_l I rank limit hT power
   have fn := fn0_of_function_l (ZF.modelsKP Z) code.1
-  exact ⟨r,rfl,⟨v_relation_mem_l I rank limit hAV fn.1,
+  exact_pack ⟨r,rfl,⟨v_relation_mem_l I rank limit hAV fn.1,
     fn.mono_target_l (v_transitive_l I rank A hAV)⟩,r,
     (fun z hz => (code.2 z x).mpr ⟨hz,rfl⟩),rfl⟩
 
@@ -77,18 +77,18 @@ include hE inj full quot
 theorem fe_ground_image_map_l {T : M.Domain} (hT : M.mem T V) (trans : M.TransitiveSet T) :
     ∃ H, Fn0_d (e T) C H ∧ ∀ x, M.mem x T → ∀ B, Rd_entry_d (e x) B H →
       ∃ p, Ft_image_d Z order generic x p ∧ Fe_corresponds_d Z order generic e V q p B := by
-  obtain ⟨D,power⟩ := ZF.exists_powerSet Z T
-  obtain ⟨K,fn,read⟩ := fg_table_exists_l Z limit rank hT trans power
+  obtain_dep ⟨D,power⟩ := ZF.exists_powerSet Z T
+  obtain_dep ⟨K,fn,read⟩ := fg_table_exists_l Z limit rank hT trans power
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full T V K).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
   have fnA : Fn0_d (e T) A (e K) := fnE.retarget_l (fun {x} {y} xy => by
-    obtain ⟨z,f,zf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
-    obtain ⟨r,eq,bounded,_⟩ := fg_code_bounded_l hZFC hω limit rank carrier order generic hT power ((read z f).mp zf).2
+    obtain_dep ⟨z,f,zf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
+    obtain_dep ⟨r,eq,bounded,_⟩ := fg_code_bounded_l hZFC hω limit rank carrier order generic hT power ((read z f).mp zf).2
     exact (quot.representatives _).mpr ⟨r,bounded,congrArg e eq⟩)
-  obtain ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
+  obtain_dep ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
   refine ⟨H,comp.1,fun x hx B xB => ?_⟩
-  obtain ⟨f,_,xf⟩ := fn.2.2 x hx
-  obtain ⟨r,eq,bounded,image⟩ := fg_code_bounded_l hZFC hω limit rank carrier order generic hT power ((read x f).mp xf).2
+  obtain_dep ⟨f,_,xf⟩ := fn.2.2 x hx
+  obtain_dep ⟨r,eq,bounded,image⟩ := fg_code_bounded_l hZFC hω limit rank carrier order generic hT power ((read x f).mp xf).2
   have xfE := (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1 x f K).mp xf
-  exact ⟨_,image,r,bounded,rfl,eq.symm ▸ (comp.value_l fnA quot.function xfE).mp xB⟩
+  exact_pack ⟨_,image,r,bounded,rfl,eq.symm ▸ (comp.value_l fnA quot.function xfE).mp xB⟩
 
 end YesMetaZFC.SetTheory.Stationary

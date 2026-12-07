@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两端目标向量均按长度、树、实数图、标签图、恢复图排列。 -/
 theorem Tg_archive_step_d.image_l {ω d N W j p q : M.Domain}
@@ -28,7 +28,7 @@ theorem Tg_archive_step_d.image_l {ω d N W j p q : M.Domain}
     a 1 = b 1 ∧ M.SuccessorOf (b 0) (a 0) ∧
     (∀ i : Fin 3, M.MemberSubset (a ([2,3,4].get i)) (b ([2,3,4].get i))) ∧
     ∃ x, Rd_entry_d (a 0) x (b 4) ∧ ∀ r, M.mem r (b 4) ↔ M.mem r (a 4) ∨ KPair_d M r (a 0) x := by
-  obtain ⟨v',w',cv',cw',u,images,link⟩ := step
+  obtain_dep ⟨v',w',cv',cw',u,images,link⟩ := step
   have ev : v' = v := funext fun i => congrFun (cv'.inj_l I hZF.1 cv) i.succ.succ
   subst v'
   have ew : w' = w := funext fun i => congrFun (cw'.inj_l I hZF.1 cw) i.succ.succ
@@ -38,12 +38,12 @@ theorem Tg_archive_step_d.image_l {ω d N W j p q : M.Domain}
     Fin.cases (ia 1) (Fin.cases (ia 0) (Fin.cases (ia 2) (Fin.cases (ia 3)
       (Fin.cases (ia 4) (fun i => Fin.elim0 i)))))
   have moved i : Rd_entry_d (u i) (a' i) q := by
-    obtain ⟨y,_,hy⟩ := right.1.1.2.2 (u i) (edge.output_mem_of_pairMember (images i))
+    obtain_dep ⟨y,_,hy⟩ := right.1.1.2.2 (u i) (edge.output_mem_of_pairMember (images i))
     have eq := left.2 _ y (a' i) (square _ _ _ (images i) hy) (old i)
     exact eq ▸ hy
-  obtain ⟨name,succ,real,labels,x,entry,graph⟩ :=
+  obtain_dep ⟨name,succ,real,labels,x,entry,graph⟩ :=
     link.image_l hZF hw model target nt right a' b moved ib
   have recovery : M.MemberSubset (a 4) (b 4) := fun r hr => (graph r).mpr (Or.inl hr)
-  exact ⟨name,succ,Fin.cases real (Fin.cases labels (Fin.cases recovery (fun i => Fin.elim0 i))),x,entry,graph⟩
+  exact_pack ⟨name,succ,Fin.cases real (Fin.cases labels (Fin.cases recovery (fun i => Fin.elim0 i))),x,entry,graph⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

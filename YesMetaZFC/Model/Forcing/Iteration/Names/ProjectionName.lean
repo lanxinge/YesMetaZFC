@@ -27,11 +27,11 @@ theorem row_proj_exists_l (hZF : M.Models ZF) {β E S D V}
   let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
   let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
   have hφ r a : φ.denote ρ r a ↔ M.IsRestrictionOf I a r β := readₛ Formula.satisfies_isRestriction_iff I _ _ _ _
-  obtain ⟨f, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
+  obtain_dep ⟨f, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
     (fun r hr => (k.restrict r hr).elim fun a ha => ⟨a, (hφ r a).mpr ha.2⟩)
     (fun r _ a b ha hb => ((hφ r a).mp ha).eq hZF.1 ((hφ r b).mp hb)) (by
       intro r a hr ha
-      obtain ⟨b, hb, hbr⟩ := k.restrict r hr
+      obtain_dep ⟨b, hb, hbr⟩ := k.restrict r hr
       exact (((hφ r a).mp ha).eq hZF.1 hbr).symm ▸ hb)
   exact ⟨f, hf, fun r a => (he r a).trans (and_congr_right fun _ => hφ r a)⟩
 
@@ -52,16 +52,16 @@ theorem row_project_name_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E 
     Check_app_d M B R B b f τ σ ∧
     Mem_force_d M B R B p σ K' ∧ Rel_force_d M B R B F p τ σ := by
   obtain ⟨f, hf⟩ := row_proj_exists_l hZF k
-  obtain ⟨σ, c', d', F, hσ, hc', _, hF, hForce, hApp⟩ := check_apply_l h.order hZF h.base hf.1 hτ
+  obtain_dep ⟨σ, c', d', F, hσ, hc', _, hF, hForce, hApp⟩ := check_apply_l h.order hZF h.base hf.1 hτ
   obtain ⟨K', hK'⟩ := row_quot_exists_l hZF h.base α E N
   have hτc := row_quot_subset_l hZF h.order h.base hK (fun _ hr _ => hr) hc' (h.top p hτK.1) hτK
   have hrel := (hForce p ⟨hτK.1, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hτK.1)), h.top p hτK.1⟩ hτc).2
-  refine ⟨σ, K', f, F, hσ, hK', hf, hF, hApp, mem_force_dense_l h.order hτK.1 (fun q hq => ?_), hrel⟩
-  obtain ⟨r, hrq, s, a, v, hs, hsN, ha, has, hsv, hra, heq⟩ := row_quot_decide_l hK hτK q hq
-  obtain ⟨x, hx, hsx⟩ := hf.1.2.2 s hs
+  refine_pack ⟨σ, K', f, F, hσ, hK', hf, hF, hApp, mem_force_dense_l h.order hτK.1 (fun q hq => ?_), hrel⟩
+  obtain_dep ⟨r, hrq, s, a, v, hs, hsN, ha, has, hsv, hra, heq⟩ := row_quot_decide_l hK hτK q hq
+  obtain_dep ⟨x, hx, hsx⟩ := hf.1.2.2 s hs
   have hxs := ((hf.2 s x).mp hsx).2
   have hxN := selem_restriction_l hZF hω hχ hH hJ hSub hElem hβN hsN hxs
-  obtain ⟨u, hxu, hun, _⟩ := zf_check_l M hZF h.base x
+  obtain_dep ⟨u, hxu, hun, _⟩ := zf_check_l M hZF h.base x
   have hσu := hApp r s x v u ⟨hrq.1, hrq.2.1, h.top r hrq.1⟩ hsx hsv hxu heq
   have huK := mem_force_entry_l h.order hZF hrq.1 hun ha
     ((hK'.2 u a).mpr ⟨ha, x, hx, hxN, hxs.trans has hαβ, hxu⟩) hra.2.2

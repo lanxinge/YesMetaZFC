@@ -6,15 +6,15 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Relative Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
-local notation "N" => InnerModel.Relative.lr_model_l Z
-local notation "L" => InnerModel.Relative.lr_model_zf_l Z
-local notation "k" => ZF.modelsKP L
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+local_alias "N" => InnerModel.Relative.lr_model_l Z
+local_alias "L" => InnerModel.Relative.lr_model_zf_l Z
+local_alias "k" => ZF.modelsKP L
 
 /-- 原 Pmax 最大性的结论使用原泛型名字商、该商自己的两个 Hartogs 高度及非平稳理想。 -/
-def Co_pmax_max_d (ω Ω z B₀ : M.Domain) (A₀ : (N).Domain) (ψ : Co_matrix_m 2) : Prop :=
+noncomputable def Co_pmax_max_d (ω Ω z B₀ : M.Domain) (A₀ : (N).Domain) (ψ : Co_matrix_m 2) : Prop :=
   ∃ w h z₀ C S : (N).Domain, w.val = ω ∧ h.val = Ω ∧ z₀.val = z ∧ Co_pmax_poset_d L w h z₀ C S ∧
       ∀ G₀, Generic_d N C S C G₀ →
         let E := extension_l N L C S C G₀
@@ -44,10 +44,10 @@ theorem co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z : M.Do
     (names : ∀ i, Check_d M b ([ω,d.Q,d.F,d.Tpos].get i) (tn i))
     (forces : Forces_d M B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ⟨tn,fun _ => B⟩ b) :
     Co_pmax_max_d CM ω Ω z B₀ A₀ ψ := by
-  obtain ⟨w,h,z₀,C,S,ew,eh,ez,hwN,_,ord,outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
-  obtain ⟨w₁,h₁,z₁,C₁,S₁,ew₁,eh₁,ez₁,ord₁,ideal⟩ :=
+  obtain_dep ⟨w,h,z₀,C,S,ew,eh,ez,hwN,_,ord,outer⟩ := co_pmax_lr_l CM wf hw zero hΩ
+  obtain_dep ⟨w₁,h₁,z₁,C₁,S₁,ew₁,eh₁,ez₁,ord₁,ideal⟩ :=
     co_pmax_generic_ideal_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
-  obtain ⟨w₂,h₂,z₂,C₂,S₂,ew₂,eh₂,ez₂,ord₂,choice⟩ :=
+  obtain_dep ⟨w₂,h₂,z₂,C₂,S₂,ew₂,eh₂,ez₂,ord₂,choice⟩ :=
     co_pmax_zfc_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
   have e₁ : w₁ = w := Subtype.ext (ew₁.trans ew.symm)
   have f₁ : h₁ = h := Subtype.ext (eh₁.trans eh.symm)
@@ -59,7 +59,7 @@ theorem co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z : M.Do
   obtain ⟨eC₁,eS₁⟩ := co_generic_poset_eq_l L ord₁ ord
   obtain ⟨eC₂,eS₂⟩ := co_generic_poset_eq_l L ord₂ ord
   subst C₁ S₁ C₂ S₂
-  refine ⟨w,h,z₀,C,S,ew,eh,ez,ord,fun G₀ gen₀ => ?_⟩
+  refine_pack ⟨w,h,z₀,C,S,ew,eh,ez,ord,fun G₀ gen₀ => ?_⟩
   dsimp only
   let i : (N).Domain → M.Domain := Subtype.val
   have ii : Function.Injective i := fun _ _ h => Subtype.ext h
@@ -67,11 +67,11 @@ theorem co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z : M.Do
   have hw' : M.IsOmega (i w) := (show i w = ω from ew).symm ▸ hw
   have hΩ' : M.IsHartogsNumber I (i h) (i w) := (show i w = ω from ew).symm ▸ (show i h = Ω from eh).symm ▸ hΩ
   have zeroN y (hy : (N).mem y z₀) : False := zero (i y) (ez ▸ (image_member_l i ii im).mpr hy)
-  obtain ⟨_,_,_,_,_,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  obtain_dep ⟨_,_,_,_,_,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
   have cover y (hy : Hmem_d I (i h) y) : ∃ t, i t = y :=
     ((hc y).mp (show Hmem_d I Ω y from eh ▸ hy)).imp fun _ ht => ht.1
-  obtain ⟨ZE,j,a,NS,ji,jf,gv,ow,oh,_,ns,roots,_,_,trace,μ,hμ,pick⟩ := ideal G₀ gen₀
-  obtain ⟨CE,j₀,gv₀,_,_,r,br,reals⟩ := choice G₀ gen₀
+  obtain_dep ⟨ZE,j,a,NS,ji,jf,gv,ow,oh,_,ns,roots,_,_,trace,μ,hμ,pick⟩ := ideal G₀ gen₀
+  obtain_dep ⟨CE,j₀,gv₀,_,_,r,br,reals⟩ := choice G₀ gen₀
   have same : j₀ = j := funext fun y => (gv₀ y).unique_l ord.order L gen₀ (gv y)
   subst j₀
   have real x (hx : (extension_l N L C S C G₀).mem x (j A₀)) : Fn0_d (j w) (j w) x := by
@@ -79,8 +79,8 @@ theorem co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z : M.Do
     have yr : (N).mem y r := (image_member_l i ii im).mp (show M.mem (i y) (i r) from
       (show i r = B₀ from br).symm ▸ sub (i y) ((image_member_l i ii im).mpr hy))
     exact fn0_of_function_l (ZF.modelsKP ZE) ((reals.2 _).mp ((image_member_l j ji jf).mpr yr))
-  refine ⟨CE,j,NS,μ,gv,ow,oh,⟨r,br,reals⟩,ns,hμ,fun x hx => ?_⟩
-  obtain ⟨p,gp,P,x₀,_,T,Q,F,H,u,U,root,xx⟩ := pick x hx
+  refine_pack ⟨CE,j,NS,μ,gv,ow,oh,⟨r,br,reals⟩,ns,hμ,fun x hx => ?_⟩
+  obtain_dep ⟨p,gp,P,x₀,_,T,Q,F,H,u,U,root,xx⟩ := pick x hx
   have dense := cl_witness_dense_lr_l CM d wf hw hΩ zero ew eh ez ord outer P x₀.property ψ
     rank bV rV oβ pow size τβ prod pow' size' ρβ O hb tn names forces
   exact cl_witness_generic_l L ZE CM i ii im j ji jf wf hwN hw' ow hΩ' zeroN cover ord gen₀ gp P root xx

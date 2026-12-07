@@ -8,7 +8,7 @@ namespace YesMetaZFC.Model.Arithmetic.RCA0
 open Logic FirstOrder Logic.Arithmetic.RCA0
 set_option autoImplicit false
 
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
 /-- 数域与标准算术同构时，每个带参数数归纳实例都由自然数归纳给出。 -/
 theorem standard_induction_m {L : Structure.{0,0,0,0} τ} (e : Str_iso standard_m (Z2.reduct_m L)) :

@@ -13,7 +13,7 @@ inductive Axiom : Definitional.Project.Theory where
   | choice : Axiom Axioms.choice
 end ZFC
 /-- 带选择公理的 Zermelo--Fraenkel 集合论。 -/
-abbrev ZFC : Definitional.Project.Theory :=
+noncomputable abbrev ZFC : Definitional.Project.Theory :=
   ZFC.Axiom
 end SetTheory
 end YesMetaZFC

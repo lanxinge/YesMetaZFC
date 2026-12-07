@@ -27,26 +27,26 @@ theorem weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
     · exact .inl (H.1.eq_of_same_members a b e)
     · exact .inr ab
     · exact (KP.mem_irrefl_d H b (s b ba)).elim
-  obtain ⟨T,θ,F,tr,tT,oθ,fn,dec⟩ := kp_membership_rank_l K sep wf t
+  obtain_dep ⟨T,θ,F,tr,tT,oθ,fn,dec⟩ := kp_membership_rank_l K sep wf t
   have bound (s : M.Domain) (sT : M.mem s T) (β : M.Domain) (sβ : Rd_entry_d s β F)
       (y : V.Domain) (sy : Val_d M Q G s y) (oy : V.IsOrdinal y) : V.MemberSubset y (i β) := by
     induction s using wf.transGen.induction generalizing β y with
     | h s ih =>
       intro z zy
-      obtain ⟨r,p,rp,_,rz⟩ := (val_mem_l M sy).mp zy
+      obtain_dep ⟨r,p,rp,_,rz⟩ := (val_mem_l M sy).mp zy
       have rs := entry_descent_l M rp
-      obtain ⟨h,tag,hs⟩ := rp
-      obtain ⟨v,hv,rv⟩ := (kpair_union_l M tag r).mpr (Or.inl rfl)
+      obtain_dep ⟨h,tag,hs⟩ := rp
+      obtain_dep ⟨v,hv,rv⟩ := (kpair_union_l M tag r).mpr (Or.inl rfl)
       have rT := tr v (tr h (tr s sT h hs) v hv) r rv
-      obtain ⟨γ,γθ,rγ⟩ := fn.2.1 r rT
+      obtain_dep ⟨γ,γθ,rγ⟩ := fn.2.1 r rT
       have γβ : V.mem (i γ) (i β) := (image_member_l (N := V) i inj full).mpr (dec r s γ β rγ sβ rs)
       rcases subset (oy.mem zy) (old (oθ.mem γθ)) (ih r rs rT γ rγ z rz (oy.mem zy)) with eq | lt
       · exact eq.symm ▸ γβ
       · exact (old (oθ.mem (fn.bound_l sβ).2)).transitive (i γ) γβ z lt
-  obtain ⟨β,βθ,tβ⟩ := fn.2.1 t tT
+  obtain_dep ⟨β,βθ,tβ⟩ := fn.2.1 t tT
   rcases subset ord (old (oθ.mem βθ)) (bound t tT β tβ x val ord) with eq | lt
   · exact ⟨β,oθ.mem βθ,eq.symm⟩
-  · obtain ⟨α,αβ,eq⟩ := (full β x).mp lt
+  · obtain_dep ⟨α,αβ,eq⟩ := (full β x).mp lt
     exact ⟨α,(oθ.mem βθ).mem αβ,eq⟩
 
 /-- 在同一实际解释中，每个内部序数均为唯一旧序数的真值。 -/

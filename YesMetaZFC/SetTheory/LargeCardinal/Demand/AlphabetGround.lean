@@ -12,9 +12,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Td_pull_d (ω A F π S T : M.Domain) : Prop := ∀ q, M.mem q T ↔ M.mem q F ∧
+noncomputable def Td_pull_d (ω A F π S T : M.Domain) : Prop := ∀ q, M.mem q T ↔ M.mem q F ∧
   ∃ n s t a b, M.mem n ω ∧ Fn0_d n A s ∧ Rd_entry_d s t π ∧ Tg_node_d I n S t a b ∧ Tg_join_d I n s a b q
 
 set_predicate Td_pull_node_native_d / td_pull_node_m (ω A π S q) in M using hZF, hZF.1, I satisfies td_pull_node_read_l :=
@@ -31,7 +31,7 @@ theorem td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
 theorem td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
   let ρ : Env M 4 := ⟨fun i => [ω,A,π,S].get i,fun _ => ω⟩
   let φ : UnarySchema 4 := { code := closedₛ td_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  obtain ⟨T,read⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtain_dep ⟨T,read⟩ := ZF.separation_exists_d hZF φ ρ F
   exact ⟨T,fun q => (read q).trans (and_congr_right fun _ => readₛ td_pull_node_sat_l hZF ..)⟩
 
 theorem Td_pull_d.node_l {ω A Y F π S T n s a b : M.Domain} (pull : Td_pull_d hZF ω A F π S T)
@@ -41,7 +41,7 @@ theorem Td_pull_d.node_l {ω A Y F π S T n s a b : M.Domain} (pull : Td_pull_d 
       Fn0_d n A s ∧ ∃ t, Rd_entry_d s t π ∧ Tg_node_d I n S t a b := by
   constructor
   · rintro ⟨gs,ga,gb,q,hq,join⟩
-    obtain ⟨_,m,s',t,a',b',_,fs',point,node,join'⟩ := (pull q).mp hq
+    obtain_dep ⟨_,m,s',t,a',b',_,fs',point,node,join'⟩ := (pull q).mp hq
     have eq := join'.1.2.eq hZF.1 join.1.2
     subst m
     have same := join.coordinates_l hZF join' gs ga gb
@@ -55,10 +55,10 @@ theorem Td_pull_d.node_l {ω A Y F π S T n s a b : M.Domain} (pull : Td_pull_d 
     have fb : Fn0_d n V b := fn0_of_function_l (ZF.modelsKP hZF)
       ⟨node.2.2.1.1,node.2.2.1.2,fun i hi => ((node.2.2.1.2 i).mp hi).imp fun b hb => ⟨bounds.2 i b hb,hb⟩⟩
     have f := fn0_function_l (ZF.modelsKP hZF) fs
-    obtain ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hZF f
+    obtain_dep ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hZF f
       (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
     have fq := join.typed_l hZF fs fa fb pair triple
-    exact ⟨⟨f.1,f.2.1⟩,node.2.1,node.2.2.1,q,
+    exact_pack ⟨⟨f.1,f.2.1⟩,node.2.1,node.2.2.1,q,
       (pull q).mpr ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,n,s,t,a,b,hn,fs,point,node,join⟩,join⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -122,16 +122,16 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
   · rintro ⟨sub,read⟩ q
     constructor
     · intro hq
-      obtain ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩ := (read q (sub q hq)).mp hq
-      obtain ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
-      obtain ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
-      exact ⟨sub q hq,n,s,t,a,b,hn,fs,st,
+      obtain_dep ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩ := (read q (sub q hq)).mp hq
+      obtain_dep ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
+      obtain_dep ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
+      exact_pack ⟨sub q hq,n,s,t,a,b,hn,fs,st,
         ⟨⟨(fn0_function_l (ZF.modelsKP hZF) ft).1,(fn0_function_l (ZF.modelsKP hZF) ft).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fb).1,(fn0_function_l (ZF.modelsKP hZF) fb).2.1⟩,p,hp,join⟩,joined⟩
     · rintro ⟨hq,n,s,t,a,b,hn,fs,st,node,join⟩
-      obtain ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
-      obtain ⟨_,_,_,p,hp,joined⟩ := node
+      obtain_dep ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
+      obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
       exact (read q hq).mpr ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
         t,(realSpace t).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) ft⟩,
         a,(leftSpace a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fa⟩,
@@ -142,17 +142,17 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
     intro q hq
     constructor
     · intro hqT
-      obtain ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hqT
-      obtain ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
-      obtain ⟨_,_,_,p,hp,joined⟩ := node
-      exact ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
+      obtain_dep ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hqT
+      obtain_dep ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
+      obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
+      exact_pack ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
         t,(realSpace t).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) ft⟩,
         a,(leftSpace a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fa⟩,
         b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,
         (join_spec n t a b p).mpr ⟨ft,fa,fb,joined⟩, (join_spec n s a b q).mpr ⟨fs,fa,fb,join⟩⟩
     · rintro ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩
-      obtain ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
-      obtain ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
+      obtain_dep ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
+      obtain_dep ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
       exact (pull q).mpr ⟨hq,n,s,t,a,b,hn,fs,st,
         ⟨⟨(fn0_function_l (ZF.modelsKP hZF) ft).1,(fn0_function_l (ZF.modelsKP hZF) ft).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,
@@ -171,7 +171,7 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include hi he
 
 theorem Td_pull_d.image_l {ω A U V P Y F₀ F S T π : M.Domain}
@@ -205,7 +205,7 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include hi he hN
 
 /-- 节点所在的积字母域可大于实际出现的最小字母域。 -/
@@ -218,18 +218,18 @@ theorem Td_alphabet_d.ground_l {ω A U V U₀ V₀ P Y F S : M.Domain}
     constructor
     · rintro ⟨q,i,p,x,a,b,t,hq,ip,px,ab,eq⟩
       obtain ⟨q₀,hq₀,rfl⟩ := (he S q).mp hq
-      obtain ⟨_,_,fq⟩ := (space q₀).mp (tree.1 q₀ hq₀)
-      obtain ⟨i₀,p₀,ip₀,rfl,rfl⟩ := (image_entries_l e he fq.1.1 i p).mp ip
-      obtain ⟨x₀,_,t₀,ht₀,px₀⟩ := (triple p₀).mp (fq.output_mem_of_pairMember ip₀)
-      obtain ⟨a₀,_,b₀,_,ab₀⟩ := (pair t₀).mp ht₀
-      obtain ⟨ex,et⟩ := kpair_injective_l N (image_kpair_l e he px₀) px
-      obtain ⟨ea,eb⟩ := kpair_injective_l N (et ▸ image_kpair_l e he ab₀) ab
+      obtain_dep ⟨_,_,fq⟩ := (space q₀).mp (tree.1 q₀ hq₀)
+      obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := (image_entries_l e he fq.1.1 i p).mp ip
+      obtain_dep ⟨x₀,_,t₀,ht₀,px₀⟩ := (triple p₀).mp (fq.output_mem_of_pairMember ip₀)
+      obtain_dep ⟨a₀,_,b₀,_,ab₀⟩ := (pair t₀).mp ht₀
+      obtain_dep ⟨ex,et⟩ := kpair_injective_l N (image_kpair_l e he px₀) px
+      obtain_dep ⟨ea,eb⟩ := kpair_injective_l N (et ▸ image_kpair_l e he ab₀) ab
       refine ⟨if side then b₀ else a₀,⟨q₀,i₀,p₀,x₀,a₀,b₀,t₀,hq₀,ip₀,px₀,ab₀,rfl⟩,?_⟩
       cases side <;> simp only [Bool.false_eq_true,↓reduceIte] at eq ⊢
       · exact ea.trans eq.symm
       · exact eb.trans eq.symm
     · rintro ⟨a,⟨q,i,p,x,b,c,t,hq,ip,px,bc,eq⟩,rfl⟩
-      refine ⟨e q,e i,e p,e x,e b,e c,e t,(image_member_l e hi he).mpr hq,
+      refine_pack ⟨e q,e i,e p,e x,e b,e c,e t,(image_member_l e hi he).mpr hq,
         (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i p q).mp ip,
         image_kpair_l e he px,image_kpair_l e he bc,?_⟩
       cases side <;> exact congrArg e eq

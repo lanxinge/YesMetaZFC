@@ -26,17 +26,17 @@ theorem row_quot_lower_mono_l (hZF : M.Models ZF) {α B R b D V N σ τ p q K ν
   have hn {x t} (ht : Check_d M b x t) := check_name_l M (check_range_l M hZF) h.base ht
   have hνn := hn hν
   intro r a v c hc hcp w hw
-  obtain ⟨hr, _, ha, har, hrv, hca, hτv⟩ := hc
+  obtain_dep ⟨hr, _, ha, har, hrv, hca, hτv⟩ := hc
   have hwD := (k.splice q p c w hq hpq hcp.1 hcp.2.2 hw).1
   have hcw : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) c w α :=
     ⟨(k.rows c hcp.1).graph, row_splice_prefix_l (k.rows c hcp.1) hw⟩
   apply k.tail w r c a hwD hr hcw har hca.2.2
   intro d hdc
-  obtain ⟨e, hed, s, a', u, he⟩ := row_quot_decide_l hK hσK d (below_trans_l h.order hσK.1 hdc hcp)
+  obtain_dep ⟨e, hed, s, a', u, he⟩ := row_quot_decide_l hK hσK d (below_trans_l h.order hσK.1 hdc hcp)
   have hec := below_trans_l h.order hcp.1 hed hdc
   have hep := below_trans_l h.order hσK.1 hec hcp
   have he' := he
-  obtain ⟨hs, _, _, _, hsu, _, hσu⟩ := he'
+  obtain_dep ⟨hs, _, _, _, hsu, _, hσu⟩ := he'
   have hτv' := eq_force_lower_l h.order hZF hτ (hn hrv) c e hcp.1 hec hτv
   have hστ' := (rel_force_regular_l h.order hZF hνn hσ hτ).1 p e hσK.1 hep hστ
   have hforce := (rel_force_congr_l h.order hZF hνn hσ hτ (hn hsu) (hn hrv) hed.1 hed.2.1 hσu hτv').mp hστ'

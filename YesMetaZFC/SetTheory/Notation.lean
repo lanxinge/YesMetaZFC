@@ -35,7 +35,7 @@ set! ⟪#ᶠ[0] : #ᶠ[1] ⟶ #ᶠ[2]⟫
 -/
 namespace YesMetaZFC
 namespace SetTheory
-instance : Logic.FirstOrder.Surface.MembershipRelation signature where
+noncomputable instance : Logic.FirstOrder.Surface.MembershipRelation signature where
   mem := RelationSymbol.membership
 namespace SetTheoryClass
 scoped notation "𝒱" => Definitional.Project.DefinableClass.universal

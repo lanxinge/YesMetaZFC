@@ -16,13 +16,13 @@ attribute [local implicit_reducible] PureFunctionDefinitions.parameterSorts
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-def IsMapping (ℳ : Structure.{0, 0, 0, x} ℒ) (function source target : Carrier ℳ) : Prop :=
+noncomputable def IsMapping (ℳ : Structure.{0, 0, 0, x} ℒ) (function source target : Carrier ℳ) : Prop :=
   PureKuratowski.IsFunction ℳ function ∧
     (∀ input, membership ℳ input source ↔ ∃ output, PureKuratowski.PairMember ℳ input output function) ∧
       ∀ input, membership ℳ input source →
         ∃ output, membership ℳ output target ∧ PureKuratowski.PairMember ℳ input output function
 
-def isMappingGraph : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def isMappingGraph : Formula ℒ [] [setSort, setSort, setSort] :=
   .conj (isFunction (.fvar .here)) <|
     .conj
       (.forallE setSort <| .iff (mem (.bvar .here) (.fvar (.there .here))) <|
@@ -31,7 +31,7 @@ def isMappingGraph : Formula ℒ [] [setSort, setSort, setSort] :=
         .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there (.there .here))))
           (pairMember (.bvar (.there .here)) (.bvar .here) (.fvar .here)))
 
-def isMapping {bound free : SortContext ℒ} (function source target : PureTerm bound free) :
+noncomputable def isMapping {bound free : SortContext ℒ} (function source target : PureTerm bound free) :
     Formula ℒ bound free :=
   applyTemplate isMappingGraph (.cons function (.cons source (.cons target .nil)))
 
@@ -61,34 +61,34 @@ theorem mapping_spec (hℳ : Theory.Models ℳ theory) (function source target d
     refine ⟨hFunction, extensionality hℳ source domain (fun input =>
       (hSource input).trans (hDomain input).symm), ?_⟩
     intro output hOutput
-    obtain ⟨input, hPair⟩ := (hRange output).mp hOutput
-    obtain ⟨value, hValue, hGraph⟩ := hTarget input ((hSource input).mpr ⟨output, hPair⟩)
+    obtain_dep ⟨input, hPair⟩ := (hRange output).mp hOutput
+    obtain_dep ⟨value, hValue, hGraph⟩ := hTarget input ((hSource input).mpr ⟨output, hPair⟩)
     exact (hFunction.2 input value output hGraph hPair) ▸ hValue
   · rintro ⟨hFunction, rfl, hTarget⟩
     refine ⟨hFunction, hDomain, ?_⟩
     intro input hInput
-    obtain ⟨output, hPair⟩ := (hDomain input).mp hInput
+    obtain_dep ⟨output, hPair⟩ := (hDomain input).mp hInput
     exact ⟨output, hTarget output ((hRange output).mpr ⟨input, hPair⟩), hPair⟩
 
-def cartesianBody : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def cartesianBody : Formula ℒ [] [setSort, setSort, setSort] :=
   .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there .here))) <|
     .existsE setSort <| .conj (mem (.bvar .here) (.fvar (.there (.there .here))))
       (code (.fvar .here) (.bvar (.there .here)) (.bvar .here))
 
-def mappingCollectionBody : Formula ℒ [] [setSort, setSort, setSort] :=
+noncomputable def mappingCollectionBody : Formula ℒ [] [setSort, setSort, setSort] :=
   isMapping (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | cartesianProduct : Primitive .cartesianProduct
   | mappingCollection : Primitive .mappingCollection
 
-def body {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def body {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .cartesianProduct => cartesianBody
   | .mappingCollection => mappingCollectionBody
 
-def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
@@ -118,14 +118,14 @@ theorem exists_output (hℳ : Theory.Models ℳ theory)
     cases args with | cons left tail =>
     cases tail with | cons right tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) left right
     exact ⟨output, (cartesian_correct output left right).mpr hOutput⟩
   | mappingCollection =>
     cases args with | cons source tail =>
     cases tail with | cons target tail =>
     cases tail
-    obtain ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_functionSpace
+    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_functionSpace
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) source target
     exact ⟨output, (mappingCollection_correct output source target).mpr hOutput⟩
 
@@ -135,7 +135,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain ⟨output, hOutput⟩ := exists_output hℳ primitive args
+  obtain_dep ⟨output, hOutput⟩ := exists_output hℳ primitive args
   exact ⟨output, hOutput, fun other hOther =>
     PureFunctionDefinitions.comprehension_unique hℳ (body primitive) args other output hOther hOutput⟩
 
@@ -143,7 +143,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
 inductive RelationPrimitive : Nonlogical.BasicSetTheory.RelationSymbol → Type where
   | isMapping : RelationPrimitive .isMapping
 
-def relationGraph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : RelationPrimitive symbol) :
+noncomputable def relationGraph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : RelationPrimitive symbol) :
     Formula ℒ [] ((Nonlogical.BasicSetTheory.signature.relDomain symbol).map (fun _ => setSort)) :=
   match primitive with
   | .isMapping => isMappingGraph

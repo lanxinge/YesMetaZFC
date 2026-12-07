@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {c P R : M.Domain}
   (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c P R) (trans : M.TransitiveSet P)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
 theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
@@ -25,7 +25,7 @@ theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model
       Rd_entry_d j r F → Rt_tuple_d v r → (b = j ∨ M.mem b j) → Rd_entry_d (v a) E (v 3) := by
   have columns {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) :
       Rd_entry_d i (v 0) (v 23) ∧ Rd_entry_d i (v 3) (v 25) := by
-    obtain ⟨w,wr,code,ret,_⟩ := run.columns_l hZF.1 model trans ir
+    obtain_dep ⟨w,wr,code,ret,_⟩ := run.columns_l hZF.1 model trans ir
     exact rt_tuple_inj_l wr vr ▸ ⟨code,ret⟩
   let ρ : Env M 3 := ⟨fun k => [F,b,E].get k,fun _ => F⟩
   let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∀ r C σ,
@@ -43,9 +43,9 @@ theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model
     intro j ih
     apply (read j).mpr
     intro r C σ jr cC cσ above
-    obtain ⟨v,vr,_,_⟩ := run.columns_l hZF.1 model trans jr
+    obtain_dep ⟨v,vr,_,_⟩ := run.columns_l hZF.1 model trans jr
     have coord {k : Fin 26} {x : M.Domain} (cx : Rt_coord_d k r x) : v k = x := by
-      obtain ⟨w,wr,eq⟩ := cx
+      obtain_dep ⟨w,wr,eq⟩ := cx
       exact (congrFun (rt_tuple_inj_l vr wr) k).trans eq
     have eC := coord cC
     have eσ := coord cσ
@@ -54,13 +54,13 @@ theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model
       · have rr := (fn0_function_l (ZF.modelsKP hZF) run.function).1.2 j r r₀ jr (eq ▸ start)
         have ev := rt_tuple_inj_l vr (rr.symm ▸ tuple₀)
         exact ev.symm ▸ returned
-      · obtain ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
-        obtain ⟨s,_,is⟩ := run.function.2.1 i hi
-        obtain ⟨w,ws,_,_⟩ := run.columns_l hZF.1 model trans is
+      · obtain_dep ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
+        obtain_dep ⟨s,_,is⟩ := run.function.2.1 i hi
+        obtain_dep ⟨w,ws,_,_⟩ := run.columns_l hZF.1 model trans is
         have bi : b = i ∨ M.mem b i := ((succ b).mp bj).elim Or.inr (fun eq => Or.inl (hZF.1.eq_of_same_members b i eq))
         have old := (read i).mp (ih i succ.predecessor_mem)
           s (w a) (w 3) is ⟨w,ws,rfl⟩ ⟨w,ws,rfl⟩ bi
-        obtain ⟨f,edge,product,order,_⟩ := run.step_links_l hZF.1 model trans succ is jr ws vr
+        obtain_dep ⟨f,edge,product,order,_⟩ := run.step_links_l hZF.1 model trans succ is jr ws vr
         have keep := run.keep_l hZF.1 model trans succ is jr ws vr
         have hist := run.histories j r v jr vr
         have left := (run.queues i s w is ws).frame
@@ -72,7 +72,7 @@ theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model
         have square := hist.returns.comp_l hZF hist.diagram (fun _ h => h) edge oldReturn (columns jr vr).2
         have image : Rd_entry_d (w a) (v a) f := coordinate.elim (fun eq => eq.symm ▸ product)
           (fun eq => eq.symm ▸ order)
-        obtain ⟨Z,xZ,ZE⟩ := (square.2 (w a) E).mp old
+        obtain_dep ⟨Z,xZ,ZE⟩ := (square.2 (w a) E).mp old
         exact leg.1.1.1.2 _ _ _ xZ image ▸ ZE
     exact eC ▸ eσ ▸ value) j
   exact fun j r v jr vr above => (read j).mp (all j) r (v a) (v 3) jr ⟨v,vr,rfl⟩ ⟨v,vr,rfl⟩ above
@@ -96,7 +96,7 @@ structure Ab_return_order_d (F C U : M.Domain) : Prop where
 
 variable (hZF : M.Models ZF) {c P R : M.Domain}
   (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c P R) (trans : M.TransitiveSet P)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
 theorem Ab_run_d.return_order_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
@@ -104,9 +104,9 @@ theorem Ab_run_d.return_order_l {ω cY Y S : (smdl_structure_l I (R := R) model.
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) :
     ∃ C U : (smdl_structure_l I (R := R) model.1.2.1).Domain, Ab_return_order_d F C.val U.val := by
   let N := smdl_structure_l I (R := R) model.1.2.1
-  obtain ⟨o,empty,ho⟩ := hΩ.1.1
-  obtain ⟨r₀,_,start⟩ := run.function.2.1 o ho
-  obtain ⟨v₀,tuple,_⟩ := run.columns_l hZF.1 model trans start
+  obtain_dep ⟨o,empty,ho⟩ := hΩ.1.1
+  obtain_dep ⟨r₀,_,start⟩ := run.function.2.1 o ho
+  obtain_dep ⟨v₀,tuple,_⟩ := run.columns_l hZF.1 model trans start
   have data := (run.queues o r₀ v₀ start tuple).frame
   have returns := data.returns
   let A := smdl_structure_l I (R := v₀ 2) data.model.1.2.1
@@ -120,8 +120,8 @@ theorem Ab_run_d.return_order_l {ω cY Y S : (smdl_structure_l I (R := R) model.
   let n : A.Domain := ⟨v₀ 7,data.inside.2.2.2.2.1⟩
   let c₀ : A.Domain := ⟨v₀ 8,data.inside.2.2.2.2.2.1⟩
   let u₀ : A.Domain := ⟨v₀ 9,data.inside.2.2.2.2.2.2.1⟩
-  obtain ⟨_,_,product,_⟩ := (ab_kernel_read_l I data.model data.transitive hA w a p t n c₀ u₀).mp data.kernel
-  obtain ⟨e,elem,values⟩ := returns.project_l I hZF hΩ data.model.1 run.target.1
+  obtain_dep ⟨_,_,product,_⟩ := (ab_kernel_read_l I data.model data.transitive hA w a p t n c₀ u₀).mp data.kernel
+  obtain_dep ⟨e,elem,values⟩ := returns.project_l I hZF hΩ data.model.1 run.target.1
   have product' := fp_product_image_l hA hB e elem product
   have inj : Function.Injective (Subtype.val : B.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have order := image_cond_order_l (ZF.modelsKP hB) hZF.1 Subtype.val inj

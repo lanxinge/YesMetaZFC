@@ -5,8 +5,8 @@ import YesMetaZFC.Logic.Arithmetic.Pairing
 namespace YesMetaZFC.Logic.Arithmetic.ISigma1
 open FirstOrder
 set_option autoImplicit false
-local notation "σ" => Arithmetic.signature_m
-local notation "N" => Arithmetic.sort_m.num
+local_alias "σ" => Arithmetic.signature_m
+local_alias "N" => Arithmetic.sort_m.num
 variable {Γ Δ : SortContext σ}
 
 theorem pair_bounded_m (a b c : Term σ Γ Δ N) : Bounded_m (Pairing.graph_m a b c) :=

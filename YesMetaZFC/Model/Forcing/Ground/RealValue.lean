@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include trans native
 
 theorem real_values_background_l
@@ -35,11 +35,11 @@ theorem real_values_background_l
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   have mem {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b := image_member_l (M := N) (N := M) Subtype.val inj full
-  obtain ⟨b,hb⟩ := g.inhabited
-  obtain ⟨j,checks,jfull,ji⟩ := check_map_l O native g hb
+  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨j,checks,jfull,ji⟩ := check_map_l O native g hb
   have ground a := (gval_check_map_l O native g hb j checks a (j a)).mpr rfl
   refine ⟨j,ground,fun y real => ?_⟩
-  obtain ⟨τ,_,value⟩ := value_name_l y
+  obtain_dep ⟨τ,_,value⟩ := value_name_l y
   let ρ : Env M 7 := ⟨fun i => [X,B.val,T.val,B.val,b.val,τ.val,H].get i,fun _ => X⟩
   let edge : Formula 1 10 := lr_rel_m nentry0_m (.bound 3)
     (fun i => .bound (([4,5,6,7,8,2,1,0] : List (Fin 10)).get i))
@@ -61,7 +61,7 @@ theorem real_values_background_l
     simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     exact ⟨fun ⟨q,hq,hH,h⟩ => ⟨⟨q,hq⟩,hH,(decode a d ⟨q,hq⟩).mp h⟩,
       fun ⟨q,hq,h⟩ => ⟨q.val,q.property,hq,(decode a d q).mpr h⟩⟩
-  obtain ⟨x,rel,graph⟩ := ZF.exists_setRelationOn_of_denote hM I φ ρ ω.val
+  obtain_dep ⟨x,rel,graph⟩ := ZF.exists_setRelationOn_of_denote hM I φ ρ ω.val
   have fy := fn0_function_l (ZF.modelsKP hE) real
   have edges (a d : N.Domain) : Entry_d M a.val d.val x ↔ Entry_d E (j a) (j d) y := by
     apply (graph a.val d.val).trans
@@ -79,15 +79,15 @@ theorem real_values_background_l
       exact (edges a₀ d₀).mpr h
   have rows a (ha : M.mem a ω.val) : ∃ d, M.mem d ω.val ∧ Entry_d M a d x := by
     obtain ⟨a₀,ha₀,rfl⟩ := (full ω a).mp ha
-    obtain ⟨d,hd,ad⟩ := fy.2.2 (j a₀) ((image_member_l j ji jfull).mpr ha₀)
+    obtain_dep ⟨d,hd,ad⟩ := fy.2.2 (j a₀) ((image_member_l j ji jfull).mpr ha₀)
     obtain ⟨d₀,hd₀,rfl⟩ := (jfull ω d).mp hd
     exact ⟨d₀.val,mem.mpr hd₀,(edges a₀ d₀).mpr ad⟩
   have fx : M.IsSetFunctionFromTo I x ω.val ω.val := by
     refine ⟨⟨rel.1,?_⟩,fun a => ⟨fun ha => (rows a ha).elim (fun d h => ⟨d,h.2⟩),
       fun ⟨d,ad⟩ => ((graph a d).mp ad).1⟩,rows⟩
     intro a d f ad af
-    obtain ⟨a₀,d₀,ea,ed,old⟩ := (read a d).mp ad
-    obtain ⟨a₁,f₀,ea',ef,new⟩ := (read a f).mp af
+    obtain_dep ⟨a₀,d₀,ea,ed,old⟩ := (read a d).mp ad
+    obtain_dep ⟨a₁,f₀,ea',ef,new⟩ := (read a f).mp af
     have eq : a₁ = a₀ := Subtype.ext (ea'.trans ea.symm)
     subst a₁
     exact ed.symm.trans ((congrArg Subtype.val (ji (fy.1.2 (j a₀) (j d₀) (j f₀) old new))).trans ef)

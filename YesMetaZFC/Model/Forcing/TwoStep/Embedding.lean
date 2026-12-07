@@ -43,7 +43,7 @@ theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let ψ : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 1) (.bound 2) }
   have hψ p x : ψ.denote η p x ↔ KPair_d M x p t :=
     readₛ kpair_sat_l M hZF.1 ((η.push p).push x) _ _ _
-  obtain ⟨F, hFunction, hF'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
+  obtain_dep ⟨F, hFunction, hF'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
     (source := P) (target := C) (fun p _ => by
       obtain ⟨x, hx⟩ := I.total p t
       exact ⟨x, (hψ p x).mpr hx⟩)
@@ -57,13 +57,13 @@ theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     have hyC := mem hq hyq
     constructor
     · rintro ⟨v, hvx, hvy⟩
-      obtain ⟨r, a, hvr, _, hr, _⟩ := (h.conditions v).mp hvx.1
+      obtain_dep ⟨r, a, hvr, _, hr, _⟩ := (h.conditions v).mp hvx.1
       have hrp := ((two_step_le_l h hvx.1 hx hvr hxp).mp hvx.2.2).1
       have hrq := ((two_step_le_l h hvx.1 hyC hvr hyq).mp hvy).1
       exact ⟨r, ⟨(hP r).mpr hr, hr.2.1, hrp.2.2⟩, hrq.2.2⟩
     · rintro ⟨r, hrp, hrq⟩
       have hr := (hP r).mp hrp.1
-      obtain ⟨v, hvr, hvx⟩ := two_step_lift_l O hZF h L hT hx hxp ⟨hr.1, hr.2.1, hrp.2.2⟩
+      obtain_dep ⟨v, hvr, hvx⟩ := two_step_lift_l O hZF h L hT hx hxp ⟨hr.1, hr.2.1, hrp.2.2⟩
       have hm := ((two_step_mem_l h hvr).mp hvx.1).2.2
       have hs := ((two_step_mem_l h hxp).mp hx).1
       exact ⟨v, hvx, (two_step_le_l h hvx.1 hyC hvr hyq).mpr
@@ -92,7 +92,7 @@ theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     have hp := (hF p x).mp hpx
     exact cmp (mem hp.1 hp.2) hp.2 hqy
   · intro x hx _
-    obtain ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
+    obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
     refine ⟨p, (hP p).mpr hp, hp.2.1, fun q y hqy hqp => ?_⟩
     have hq := ((hF q y).mp hqy).1
     exact (cmp hx hxp hqy).mpr ⟨q, ⟨(hP q).mpr hq, hq.2.1, hqp⟩, O.refl q hq.1⟩

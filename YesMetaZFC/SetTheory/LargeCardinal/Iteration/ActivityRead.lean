@@ -22,8 +22,8 @@ set_predicate It_payload_d / it_payload_m (p κ L F) in M :=
 
 theorem It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
     (h : It_payload_d p κ L F) (g : It_payload_d p κ' L' F') : κ = κ' ∧ L = L' ∧ F = F' := by
-  obtain ⟨r, hp, hr⟩ := h
-  obtain ⟨s, gp, gs⟩ := g
+  obtain_dep ⟨r, hp, hr⟩ := h
+  obtain_dep ⟨s, gp, gs⟩ := g
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp gp
   exact ⟨rfl, kpair_injective_l M hr gs⟩
 
@@ -52,7 +52,7 @@ theorem It_active_d.local_mem_l (hZF : M.Models ZF) {ω c d b j p X R κ L F : M
     (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (payload : It_payload_d p κ L F) (h : It_active_d hZF ω c d b j p) :
     It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F := by
-  obtain ⟨κ₀, L₀, F₀, X₀, R₀, _, _, pay, mx, _, w, z, _, _, _, _, _, _, _, _, _, _, _, _, _, loc, numbers, _⟩ := h
+  obtain_dep ⟨κ₀, L₀, F₀, X₀, R₀, _, _, pay, mx, _, w, z, _, _, _, _, _, _, _, _, _, _, _, _, _, loc, numbers, _⟩ := h
   obtain ⟨rfl, rfl, rfl⟩ := pay.unique_l payload
   obtain ⟨rfl, rfl⟩ := smdl_unique_l (kp_pair_l (ZF.modelsKP hZF)) mx model.1
   obtain ⟨rfl, _⟩ := numbers.omega_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) hω trans model
@@ -69,7 +69,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem It_ultra_d.active_l {ω c X R d Y S κ K L F b j : M.Domain}
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
@@ -79,40 +79,40 @@ theorem It_ultra_d.active_l {ω c X R d Y S κ K L F b j : M.Domain}
     (ultra : It_ultra_d I ω κ L F d b j) :
     ∃ p, It_payload_d p κ L F ∧ It_active_d hZF ω c d b j p := by
   have actual := loc
-  obtain ⟨_, hκ, hL, hF, _⟩ := actual
-  obtain ⟨z, Γ, k, numbers, agreement, zs, _, ks⟩ := agree.raw_l hZF fs
+  obtain_dep ⟨_, hκ, hL, hF, _⟩ := actual
+  obtain_dep ⟨z, Γ, k, numbers, agreement, zs, _, ks⟩ := agree.raw_l hZF fs
     (source.omega.transitive (ZF.modelsKP hZF)) mx my source.transitive hκ source.cardinal_mem
-  obtain ⟨Y', S', N, W, J, O, Z, A, q, V, T, r, a, C, U, i, e,
+  obtain_dep ⟨Y', S', N, W, J, O, Z, A, q, V, T, r, a, C, U, i, e,
     my', target, system, limit, quotient, _, bij, he, _, constants, hj, comp⟩ := ultra
-  obtain ⟨eY, eS⟩ := smdl_unique_l I my'.1 my.1
+  obtain_dep ⟨eY, eS⟩ := smdl_unique_l I my'.1 my.1
   subst Y' S'
   have graph := system.toEp_graph_d.raw_l hZF fs mx theory source my hκ hL hF numbers zs agreement
     (fun x y h => ((ks x y).mp h).2) family coherent
   have fe := fn0_of_function_l (ZF.modelsKP hZF) bij.1.1
-  obtain ⟨r', cr⟩ := cp0_exists_l (ZF.modelsKP hZF) limit.projection fe
+  obtain_dep ⟨r', cr⟩ := cp0_exists_l (ZF.modelsKP hZF) limit.projection fe
   have rs u v : Rd_entry_d u v r' ↔ M.mem u A ∧ ∃ x, Rd_entry_d u x r ∧ Rd_entry_d x v e := by
     constructor
     · intro huv
       have hu := (cr.1.bound_l huv).1
-      obtain ⟨x, _, hux⟩ := limit.projection.2.1 u hu
+      obtain_dep ⟨x, _, hux⟩ := limit.projection.2.1 u hu
       exact ⟨hu, x, hux, (cr.value_l limit.projection fe hux).mp huv⟩
     · rintro ⟨_, x, hux, hxv⟩
       exact (cr.value_l limit.projection fe hux).mpr hxv
   have final := di_limit_iso_l (ZF.modelsKP hZF) limit bij cr.1 rs target.1.2.2
     (fun _ _ _ _ hx hy => he.relation_l I hZF source.omega quotient target.1 hx hy)
-  obtain ⟨s, hs⟩ := (I).total L F
-  obtain ⟨p, hp⟩ := (I).total κ s
+  obtain_dep ⟨s, hs⟩ := (I).total L F
+  obtain_dep ⟨p, hp⟩ := (I).total κ s
   have payload : It_payload_d p κ L F := ⟨s, hp, hs⟩
-  refine ⟨p, payload, κ, L, F, X, R, Y, S, payload, mx.1, my.1,
+  refine_pack ⟨p, payload, κ, L, F, X, R, Y, S, payload, mx.1, my.1,
     ω, z, Γ, k, L, J, O, Z, A, q, V, T, r', N, W, loc, numbers, agreement,
     ?_, graph, system.diagram, final, target.1, hj, ?_⟩
   · intro x
     exact ⟨fun hx => ⟨fs.transitive L hL x hx, (mx.2 x L).mpr ⟨fs.transitive L hL x hx, hL, hx⟩⟩,
       fun h => ((mx.2 x L).mp h.2).2.2⟩
   · intro x E hxE
-    obtain ⟨B, hxB, hBE⟩ := (comp.2 x E).mp hxE
-    obtain ⟨u, a, H, f, D, _, ff, fc, hf, pu, huB⟩ := constants x B hxB
-    exact ⟨a, D, f, ff.function_l source.transitive, fc, u, H, pu, hf,
+    obtain_dep ⟨B, hxB, hBE⟩ := (comp.2 x E).mp hxE
+    obtain_dep ⟨u, a, H, f, D, _, ff, fc, hf, pu, huB⟩ := constants x B hxB
+    exact_pack ⟨a, D, f, ff.function_l source.transitive, fc, u, H, pu, hf,
       (rs u E).mpr ⟨(limit.projection.bound_l huB).1, B, huB, hBE⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -126,25 +126,25 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原常值代表确实属于同一分量的源内函数族，无需另给测度族或幂集假设。 -/
 theorem Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j : M.Domain}
     (source : Ep_source_d I ω κ K Y S) (system : Ep_system_d I ω κ L Y S F J O Z A p V W)
     (limit : Di_limit_d A p V W r N T) (constants : Er_constants_d Y r j) : Ep_constants_d Y r j := by
   intro x E hxE
-  obtain ⟨a,D,f,ff,fc,u,B,pair,hf,huE⟩ := constants x E hxE
-  obtain ⟨c,C,Q,ha,component,model,hBC⟩ := ep_at_model_l hZF system.components
+  obtain_dep ⟨a,D,f,ff,fc,u,B,pair,hf,huE⟩ := constants x E hxE
+  obtain_dep ⟨c,C,Q,ha,component,model,hBC⟩ := ep_at_model_l hZF system.components
     (system.toEp_graph_d.at_l (limit.projection.bound_l huE).1 pair)
-  obtain ⟨n,D',U,G,q,C',Q',hn,_,space,_,functions,quotient⟩ := component
-  obtain ⟨eqC,eqQ⟩ := smdl_unique_l I quotient.code model
+  obtain_dep ⟨n,D',U,G,q,C',Q',hn,_,space,_,functions,quotient⟩ := component
+  obtain_dep ⟨eqC,eqQ⟩ := smdl_unique_l I quotient.code model
   subst C' Q'
-  obtain ⟨g,hgB⟩ := (quotient.map.range B).mp hBC
+  obtain_dep ⟨g,hgB⟩ := (quotient.map.range B).mp hBC
   have hfG := (((quotient.map.classes g B).mp hgB).2 f).mp hf
   have own := (functions f).mp hfG.1
   have eq := ff.domain_eq_l hZF.1 own.2
   subst D'
-  exact ⟨u,a,B,f,D,source.space_mem_l hZF hn space,source.function_l hZF own.1 own.2,fc,hf,pair,huE⟩
+  exact_pack ⟨u,a,B,f,D,source.space_mem_l hZF hn space,source.function_l hZF own.1 own.2,fc,hf,pair,huE⟩
 
 /-- 原后继只需其给定关系码；先读取同一系统及原常值嵌入，不预设后继良基。 -/
 theorem It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K' : M.Domain}
@@ -155,13 +155,13 @@ theorem It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K' : M.Domain}
       ∃ K₀ J O Z A q V W r N T, Ep_source_d I ω κ K₀ Y S ∧
         Ep_system_d I ω κ ℓ Y S F J O Z A q V W ∧ Di_limit_d A q V W r N T ∧
         Smdl_d I b N T ∧ Smap_d I ω d b Y N j ∧ Ep_constants_d Y r j := by
-  obtain ⟨κ₀,ℓ₀,F₀,X₀,R₀,Y₀,S₀,pay,mx₀,my₀,w,z,Γ,k,L,J,O,Z₁,A,q,V,W,r,N,T₀,
+  obtain_dep ⟨κ₀,ℓ₀,F₀,X₀,R₀,Y₀,S₀,pay,mx₀,my₀,w,z,Γ,k,L,J,O,Z₁,A,q,V,W,r,N,T₀,
     loc,numbers,agreement,length,graph,diagram,limit,model,embed,constants⟩ := active
-  obtain ⟨eqκ,eqℓ,eqF⟩ := pay.unique_l payload
+  obtain_dep ⟨eqκ,eqℓ,eqF⟩ := pay.unique_l payload
   subst κ₀ ℓ₀ F₀
-  obtain ⟨eqX,eqR⟩ := smdl_unique_l I mx₀ mx.1
+  obtain_dep ⟨eqX,eqR⟩ := smdl_unique_l I mx₀ mx.1
   subst X₀ R₀
-  obtain ⟨eqY,eqS⟩ := smdl_unique_l I my₀ my.1
+  obtain_dep ⟨eqY,eqS⟩ := smdl_unique_l I my₀ my.1
   subst Y₀ S₀
   obtain ⟨sameω,digits⟩ := numbers.omega_mem_l I (ZF.modelsKP hZF) owner.omega owner.transitive mx
   subst w
@@ -170,24 +170,24 @@ theorem It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K' : M.Domain}
   have identity := agreement.identity_l hZF mx my owner.transitive parent.transitive
   have agree := agreement.mem_l hZF (owner.read_source_l hZF) mx my parent.transitive zs
   have locality := loc
-  obtain ⟨hw,hκ,hℓ,hF,_⟩ := locality
+  obtain_dep ⟨hw,hκ,hℓ,hF,_⟩ := locality
   have eqL : L = ℓ := hZF.1.eq_of_same_members L ℓ (fun x => (length x).trans
     ⟨fun h => ((mx.2 x ℓ).mp h.2).2.2,fun hx =>
       ⟨owner.transitive ℓ hℓ x hx,(mx.2 x ℓ).mpr ⟨owner.transitive ℓ hℓ x hx,hℓ,hx⟩⟩⟩)
   subst L
-  obtain ⟨κ',hκY,point⟩ := agreement.injection.1.2.2 κ agreement.critical
+  obtain_dep ⟨κ',hκY,point⟩ := agreement.injection.1.2.2 κ agreement.critical
   have eq := identity κ κ' point
   subst κ'
   have ordinal := (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive ⟨c,mx⟩).1
   have data := loc
-  obtain ⟨_,_,_,_,pre⟩ := (it_local_mem_l I ⟨c,mx⟩).mp data
+  obtain_dep ⟨_,_,_,_,pre⟩ := (it_local_mem_l I ⟨c,mx⟩).mp data
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   obtain ⟨K₀,source⟩ := parent.rebase_l hκY (ordinal.transitive ω pre.1.2.2.1)
     (sc_ordinal_small_l hZF owner.omega parent.transitive my parent.theory hκY ordinal)
   have system := graph.mem_system_l hZF (owner.read_source_l hZF) mx my owner.theory source
     hκ hℓ hF numbers zs agreement identity loc diagram
   have values := Er_constants_d.mem_l hZF source system limit constants
-  exact ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩
+  exact_pack ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩
 
 /-- 只读取已有的三个实际呈示；恒等坍塌保留原目标与同一条常值嵌入。 -/
 theorem It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K' : M.Domain}
@@ -195,11 +195,11 @@ theorem It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K' : M.Domain}
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (mt : Smem_d I b Z T)
     (zt : M.TransitiveSet Z) (payload : It_payload_d p κ ℓ F) (active : It_active_d hZF ω c d b j p) :
     It_local_d I ω X R κ ℓ F ∧ Ea_agree_d ω κ X Y ∧ It_ultra_d I ω κ ℓ F d b j := by
-  obtain ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩ :=
+  obtain_dep ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩ :=
     active.system_l hZF owner parent mx my payload
-  obtain ⟨eqN,eqT⟩ := smdl_unique_l I model mt.1
+  obtain_dep ⟨eqN,eqT⟩ := smdl_unique_l I model mt.1
   subst N T₀
-  obtain ⟨e,emap,es⟩ := smap_identity_l I hZF (X := Z) (c := b) owner.omega
+  obtain_dep ⟨e,emap,es⟩ := smap_identity_l I hZF (X := Z) (c := b) owner.omega
   have bij : M.IsSetBijectionFromTo I e Z Z :=
     ⟨emap.1,fun x hx => ⟨x,hx,(es x x).mpr ⟨hx,rfl⟩⟩⟩
   have collapse : Wc_graph_d Z T e := by
@@ -217,7 +217,7 @@ theorem It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K' : M.Domain}
   have comp : It_comp_d j e j := ⟨embed.1.1.1.1,fun x y =>
     ⟨fun h => ⟨y,h,(es y y).mpr ⟨embed.1.1.output_mem_of_pairMember h,rfl⟩⟩,
       fun ⟨v,hxv,hvy⟩ => ((es v y).mp hvy).2 ▸ hxv⟩⟩
-  exact ⟨loc,agree,Y,S,Z,T,J,O,Z₁,A,q,V,W,r,b,Z,T,j,e,
+  exact_pack ⟨loc,agree,Y,S,Z,T,J,O,Z₁,A,q,V,W,r,b,Z,T,j,e,
     my,mt,system,limit,mt.1,collapse,bij,emap,embed,values,embed,comp⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

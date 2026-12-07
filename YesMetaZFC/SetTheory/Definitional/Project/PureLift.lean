@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory.Definitional.Project
 universe u
 
 /-- 只提高可用定义原子的层号；原公式仍逐字只有纯成员语言。 -/
-def pure_raise_m : {n : Nat} → Formula 0 n → Formula 1 n
+noncomputable def pure_raise_m : {n : Nat} → Formula 0 n → Formula 1 n
   | _, .truth => .truth
   | _, .falsum => .falsum
   | _, .mem x y => .mem x y

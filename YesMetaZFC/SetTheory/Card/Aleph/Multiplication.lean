@@ -13,7 +13,7 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- “当前无限基数对自乘封闭”的一参数分离模式。 -/
-private def infiniteCardinalSelfMultiplicationAt (𝒞 : Definitional.Project.OrderedPairConvention) :
+private noncomputable def infiniteCardinalSelfMultiplicationAt (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .imp (Definitional.Project.Formula.isInfiniteCardinal 𝒞 (.bound 1) (.bound 0)) (Definitional.Project.Formula.isCardinalMultiplication 𝒞
       (.bound 0) (.bound 0) (.bound 0))
@@ -179,7 +179,7 @@ theorem infiniteCardinal_selfMultiplication_of_orderType_not_above
       ⟨carrierToOrdinal, hCarrierToOrdinal⟩
   have hκCardinalOf : ℳ.IsCardinalOf 𝕀 κ κ :=
     ⟨hκ.1, Structure.Equinumerous.refl hZF 𝕀 κ⟩
-  exact ⟨κ, κ, carrier,
+  exact_pack ⟨κ, κ, carrier,
     hκCardinalOf, hκCardinalOf,
     hCarrier, ⟨hκ.1, hκCarrier⟩⟩
 /--

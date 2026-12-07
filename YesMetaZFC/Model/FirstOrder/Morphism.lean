@@ -15,7 +15,7 @@ namespace Env
 variable {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
 
 /-- 任意载体映射逐点作用于环境，不要求它是结构同态。 -/
-def map (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f} (ρ : Env ℳ b f) : Env 𝒩 b f where
+noncomputable def map (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f} (ρ : Env ℳ b f) : Env 𝒩 b f where
   boundVal i := e _ (ρ.boundVal i)
   freeVal i := e _ (ρ.freeVal i)
 
@@ -70,11 +70,11 @@ theorem arguments_eval_eq (e : Fn_map ℳ 𝒩) {b f} (ρ : Env ℳ b f) :
       rw [e.term_eval_eq, e.arguments_eval_eq]
 end
 
-def refl (ℳ : Structure.{u, v, w, x} σ) : Fn_map ℳ ℳ where
+noncomputable def refl (ℳ : Structure.{u, v, w, x} σ) : Fn_map ℳ ℳ where
   map _ := id
   function_eq a ts := congrArg (ℳ.funcInterp a) (Values.map_id ts).symm
 
-def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Fn_map 𝒩 𝒱) (e : Fn_map ℳ 𝒩) :
+noncomputable def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Fn_map 𝒩 𝒱) (e : Fn_map ℳ 𝒩) :
     Fn_map ℳ 𝒱 where
   map s a := g.map s (e.map s a)
   function_eq a ts := by rw [e.function_eq, g.function_eq, Values.map_comp]
@@ -90,12 +90,12 @@ structure Str_emb (ℳ : Structure.{u, v, w, x} σ) (𝒩 : Structure.{u, v, w, 
 namespace Str_emb
 variable {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
 
-def refl (ℳ : Structure.{u, v, w, x} σ) : Str_emb ℳ ℳ where
+noncomputable def refl (ℳ : Structure.{u, v, w, x} σ) : Str_emb ℳ ℳ where
   toFn_map := Fn_map.refl ℳ
   map_injective _ _ _ h := h
   relation_iff r ts := by change _ ↔ ℳ.relInterp r (ts.map (fun _ a => a)); rw [Values.map_id]
 
-def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱) (e : Str_emb ℳ 𝒩) :
+noncomputable def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱) (e : Str_emb ℳ 𝒩) :
     Str_emb ℳ 𝒱 where
   toFn_map := g.toFn_map.comp e.toFn_map
   map_injective s _ _ h := e.map_injective s (g.map_injective s h)
@@ -162,7 +162,7 @@ structure Str_iso (ℳ : Structure.{u, v, w, x} σ) (𝒩 : Structure.{u, v, w, 
 
 namespace Str_iso
 
-def refl (ℳ : Structure.{u, v, w, x} σ) : Str_iso ℳ ℳ where
+noncomputable def refl (ℳ : Structure.{u, v, w, x} σ) : Str_iso ℳ ℳ where
   toStr_emb := Str_emb.refl ℳ
   inverse _ := id
   left_inv _ _ := rfl

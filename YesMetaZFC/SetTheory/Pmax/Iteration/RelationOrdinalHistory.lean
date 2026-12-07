@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 这个公式比较的是实际模型码读出的内部序数。 -/
 set_predicate Il_root_cofinal_d / il_root_cofinal_m (γ Q G z N R i) in M using I, Z.1 :=
@@ -68,13 +68,13 @@ theorem il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R : M.Domain}
       have mq := d.elementary z k q c N R n X S zq zc nk src pre
       have kpX := mq.native_models_l Z hw src pre kp
       have pg := d.elementary k i g n X S b C T mg nk bi pre dst
-      obtain ⟨a,an,oa,t,at₀,xt⟩ := (sat k).mp (ih k ki) kγ q n X S zq nk pre x xX
+      obtain_dep ⟨a,an,oa,t,at₀,xt⟩ := (sat k).mp (ih k ki) kγ q n X S zq nk pre x xX
         ((il_ord_native_l Z pre kpX xX).mpr ox)
-      obtain ⟨u,uc,tu⟩ := pg.1.1.2.2 t (mq.1.1.output_mem_of_pairMember at₀)
+      obtain_dep ⟨u,uc,tu⟩ := pg.1.1.2.2 t (mq.1.1.output_mem_of_pairMember at₀)
       have ll := (pg.relation_l I Z hw pre dst xy tu).mp xt
       have ou := (il_ord_arrow_l Z hw pre dst pg kpX tu).mp
         ((il_ord_arrow_l Z hw src pre mq kp at₀).mp ((il_ord_native_l Z src kp an).mp oa))
-      refine ⟨a,an,oa,u,d.comp z k i q g f zq mg zf a t u at₀ tu,?_⟩
+      refine_pack ⟨a,an,oa,u,d.comp z k i q g f zq mg zf a t u at₀ tu,?_⟩
       exact lower.elim (fun e => e.symm ▸ ll) (fun yy =>
         ou.transitive ⟨y₀,pg.1.1.output_mem_of_pairMember xy⟩ ll ⟨y,hy⟩ yy)
     have oi := d.order.ordinal.mem hi
@@ -84,25 +84,25 @@ theorem il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R : M.Domain}
       have eb := d.model_function.2 z b c bi zc
       subst b
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I dst src
-      obtain ⟨a,oa,ya⟩ := KP.ordinal_successor_l kp oy
-      obtain ⟨a',_,aa⟩ := mf.1.1.2.2 a.val a.property
+      obtain_dep ⟨a,oa,ya⟩ := KP.ordinal_successor_l kp oy
+      obtain_dep ⟨a',_,aa⟩ := mf.1.1.2.2 a.val a.property
       have e := d.identity z f zf a.val a' aa
-      exact ⟨a.val,a.property,(il_ord_native_l Z src kp a.property).mpr oa,a',aa,e ▸ ya.predecessor_mem⟩
+      exact_pack ⟨a.val,a.property,(il_ord_native_l Z src kp a.property).mpr oa,a',aa,e ▸ ya.predecessor_mem⟩
     · have hk := d.order.ordinal.transitive i hi k ks.predecessor_mem
-      obtain ⟨n,X,S,kn,pre⟩ := d.model_l Z hk
-      obtain ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ hk
-      obtain ⟨l,ki⟩ := d.map_l Z (linear k i hi ks.predecessor_mem)
+      obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z hk
+      obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ hk
+      obtain_dep ⟨l,ki⟩ := d.map_l Z (linear k i hi ks.predecessor_mem)
       have mq := d.elementary z k q c N R n X S zq zc kn src pre
       have kpX := mq.native_models_l Z hw src pre kp
-      obtain ⟨ζ,ζX,kζ⟩ := mq.1.1.2.2 κ κN
-      obtain ⟨J',_,jJ⟩ := mq.1.1.2.2 J jN
-      obtain ⟨H,_,h⟩ := steps.2 i k hi ks
+      obtain_dep ⟨ζ,ζX,kζ⟩ := mq.1.1.2.2 κ κN
+      obtain_dep ⟨J',_,jJ⟩ := mq.1.1.2.2 J jN
+      obtain_dep ⟨H,_,h⟩ := steps.2 i k hi ks
       have a := h q ζ J' n X S b C T l zq kζ jJ kn pre bi dst ki
-      obtain ⟨a,a',oa,aa,lt⟩ := a.ordinal_cofinal_l Z hw pre dst ζX kpX hy oy
+      obtain_dep ⟨a,a',oa,aa,lt⟩ := a.ordinal_cofinal_l Z hw pre dst ζX kpX hy oy
       exact via ks.predecessor_mem kn pre ki zq a.property oa aa (.inr lt)
-    · obtain ⟨k,ki,g,x,kg,xy⟩ := limits i b C T hi lim bi dst y hy
-      obtain ⟨n,X,S,kn,pre⟩ := d.model_l Z (d.order.ordinal.transitive i hi k ki)
-      obtain ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ (d.order.ordinal.transitive i hi k ki)
+    · obtain_dep ⟨k,ki,g,x,kg,xy⟩ := limits i b C T hi lim bi dst y hy
+      obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z (d.order.ordinal.transitive i hi k ki)
+      obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ (d.order.ordinal.transitive i hi k ki)
       have mq := d.elementary z k q c N R n X S zq zc kn src pre
       have pg := d.elementary k i g n X S b C T kg kn bi pre dst
       have ox := (il_ord_arrow_l Z hw pre dst pg (mq.native_models_l Z hw src pre kp) xy).mpr oy

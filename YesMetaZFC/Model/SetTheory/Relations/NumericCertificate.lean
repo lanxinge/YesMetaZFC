@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 固定语法决定要携带哪些实际真值子集和数字证人图。 -/
-def Nr_trace (M : Structure.{u}) : {n : Nat} → Nr_formula n → Type u
+noncomputable def Nr_trace (M : Structure.{u}) : {n : Nat} → Nr_formula n → Type u
   | _, .bot | _, .dom _ | _, .edge _ _ => PUnit
   | _, .neg φ => M.Domain × Nr_trace M φ
   | _, .bin _ φ ψ => (M.Domain × Nr_trace M φ) × (M.Domain × Nr_trace M ψ)
@@ -17,7 +17,7 @@ def Nr_trace (M : Structure.{u}) : {n : Nat} → Nr_formula n → Type u
 
 /-- 检查只比较本行及直接子行的标签。存在节点的正行读取一个证人，
     任一已真的子行都要求父行取真。 -/
-def Nr_trace.check_d (ω D R : M.Domain) (X : Nat → M.Domain) :
+noncomputable def Nr_trace.check_d (ω D R : M.Domain) (X : Nat → M.Domain) :
     {n : Nat} → (φ : Nr_formula n) → M.Domain → Nr_trace M φ → Prop
   | n, .bot, T, _ => ∀ p, M.mem p (X n) → ¬ M.mem p T
   | n, .dom i, T, _ => ∀ (e : Rt_env ω n) p, Rt_tuple_d (fun j => (e j).val) p →
@@ -49,20 +49,20 @@ private theorem nr_ex_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     code := closedₛ nr_witness_edge_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (kpair0_delta_l ..) (.mem ..))))) }
-  obtain ⟨T,hT⟩ := sep φ ρ (Y n)
+  obtain_dep ⟨T,hT⟩ := sep φ ρ (Y n)
   have row r : M.mem r T ↔ Nr_witness_edge_d ω (X n) (X (n+1)) U r := by
     refine (hT r).trans ((and_congr_right fun _ =>
       nr_witness_edge_sat_l ext (ρ.push r) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans ?_)
     exact ⟨And.right,fun h => ⟨(grid.witness n r).mpr
       (h.elim fun p ⟨hp,x,hx,k,_⟩ => ⟨p,hp,x,hx,k⟩),h⟩⟩
-  obtain ⟨W,f,select⟩ := an_witness_l ext sep pair ord zw (grid.witness n) (R := T)
+  obtain_dep ⟨W,f,select⟩ := an_witness_l ext sep pair ord zw (grid.witness n) (R := T)
   refine ⟨W,f,fun p x px ⟨y,hy,q,c,hq⟩ r k => ?_⟩
   have hp := (f.bound_l px).1
-  obtain ⟨s,cs⟩ := pair p y
+  obtain_dep ⟨s,cs⟩ := pair p y
   have py : Rd_entry_d p y T :=
     ⟨s,cs,(row s).mpr ⟨p,hp,y,hy,cs,q,(grid.step n q).mpr ⟨y,hy,p,hp,c⟩,c,hq⟩⟩
-  obtain ⟨t,ct,ht⟩ := select p x px ⟨y,hy,py⟩
-  obtain ⟨p',_,x',_,d,q',_,cq,h⟩ := (row t).mp ht
+  obtain_dep ⟨t,ct,ht⟩ := select p x px ⟨y,hy,py⟩
+  obtain_dep ⟨p',_,x',_,d,q',_,cq,h⟩ := (row t).mp ht
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M ct d
   exact (kpair_unique_l M ext cq k) ▸ h
 
@@ -77,10 +77,10 @@ theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
   | dom i => exact h e p ep
   | edge i j => exact h e p ep
   | neg φ ih =>
-    obtain ⟨U,c⟩ := c
+    obtain_dep ⟨U,c⟩ := c
     exact (h.2 p ((grid.rows_l _ p).mpr ⟨e,ep,trivial⟩)).trans (not_congr (ih h.1 e ep))
   | bin b φ ψ ih jh =>
-    obtain ⟨⟨U,c⟩,⟨V,d⟩⟩ := c
+    obtain_dep ⟨⟨U,c⟩,⟨V,d⟩⟩ := c
     refine (h.2.2 p ((grid.rows_l _ p).mpr ⟨e,ep,trivial⟩)).trans ?_
     have hφ := ih h.1 e ep
     have hψ := jh h.2.1 e ep
@@ -90,7 +90,7 @@ theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     · exact imp_congr hφ hψ
     · exact iff_congr hφ hψ
   | ex φ ih =>
-    obtain ⟨⟨U,c⟩,W⟩ := c
+    obtain_dep ⟨⟨U,c⟩,W⟩ := c
     have hp := (grid.rows_l _ p).mpr ⟨e,ep,trivial⟩
     have read (x : {x : M.Domain // M.mem x ω}) {q : M.Domain} (k : KPair_d M q x.val p) :
         M.mem q U ↔ nr_eval_d ω D R φ (Fin.cases x e) := by
@@ -100,11 +100,11 @@ theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     refine Iff.trans ?_ (nr_eval_ex_l ω (fun x => M.mem x D) (fun x y => Rd_entry_d x y R) φ e).symm
     constructor
     · intro pt
-      obtain ⟨x,hx,px⟩ := h.2.1.2.1 p hp
-      obtain ⟨q,k⟩ := pair x p
+      obtain_dep ⟨x,hx,px⟩ := h.2.1.2.1 p hp
+      obtain_dep ⟨q,k⟩ := pair x p
       exact ⟨⟨x,hx⟩,(read ⟨x,hx⟩ k).mp ((h.2.2 p hp x hx q k).2 pt px)⟩
     · rintro ⟨x,hx⟩
-      obtain ⟨q,k⟩ := pair x.val p
+      obtain_dep ⟨q,k⟩ := pair x.val p
       exact (h.2.2 p hp x.val x.property q k).1 ((read x k).mpr hx)
 
 /-- 由实际真值分离和最小证人选择构造完整证书。 -/
@@ -117,23 +117,23 @@ theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
   induction φ generalizing T with
   | bot =>
     refine ⟨PUnit.unit,fun p hp pt => ?_⟩
-    obtain ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
+    obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
     exact (t.read_l e ep).mp pt
   | dom i => exact ⟨PUnit.unit,fun e _ ep => t.read_l e ep⟩
   | edge i j => exact ⟨PUnit.unit,fun e _ ep => t.read_l e ep⟩
   | neg φ ih =>
-    obtain ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
-    obtain ⟨c,hc⟩ := ih u
+    obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
+    obtain_dep ⟨c,hc⟩ := ih u
     refine ⟨(U,c),hc,fun p hp => ?_⟩
-    obtain ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
+    obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
     exact (t.read_l e ep).trans (not_congr (u.read_l e ep).symm)
   | bin b φ ψ ih jh =>
-    obtain ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
-    obtain ⟨V,v⟩ := nr_truth_table_l ext sep grid ψ
-    obtain ⟨c,hc⟩ := ih u
-    obtain ⟨d,hd⟩ := jh v
+    obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
+    obtain_dep ⟨V,v⟩ := nr_truth_table_l ext sep grid ψ
+    obtain_dep ⟨c,hc⟩ := ih u
+    obtain_dep ⟨d,hd⟩ := jh v
     refine ⟨((U,c),(V,d)),hc,hd,fun p hp => ?_⟩
-    obtain ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
+    obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
     have hφ := (u.read_l e ep).symm
     have hψ := (v.read_l e ep).symm
     refine (t.read_l e ep).trans ?_
@@ -143,11 +143,11 @@ theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · exact imp_congr hφ hψ
     · exact iff_congr hφ hψ
   | @ex n φ ih =>
-    obtain ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
-    obtain ⟨c,hc⟩ := ih u
-    obtain ⟨W,hw,choose⟩ := nr_ex_witness_l (U := U) ext sep pair ord zw grid n
+    obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
+    obtain_dep ⟨c,hc⟩ := ih u
+    obtain_dep ⟨W,hw,choose⟩ := nr_ex_witness_l (U := U) ext sep pair ord zw grid n
     refine ⟨((U,c),W),hc,hw,fun p hp x hx q k => ?_⟩
-    obtain ⟨e,ep,_⟩ := (grid.rows_l n p).mp hp
+    obtain_dep ⟨e,ep,_⟩ := (grid.rows_l n p).mp hp
     have child (y : {x : M.Domain // M.mem x ω}) {r : M.Domain} (c : KPair_d M r y.val p) :
         M.mem r U ↔ nr_eval_d ω D R φ (Fin.cases y e) := by
       let f : Rt_env ω (n+1) := Fin.cases y e
@@ -155,8 +155,8 @@ theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
       exact u.read_l f fr
     have parent := (t.read_l e ep).trans (nr_eval_ex_l ω (fun x => M.mem x D) (fun x y => Rd_entry_d x y R) φ e)
     refine ⟨fun qu => parent.mpr ⟨⟨x,hx⟩,(child ⟨x,hx⟩ k).mp qu⟩,fun pt px => ?_⟩
-    obtain ⟨y,hy⟩ := parent.mp pt
-    obtain ⟨r,c⟩ := pair y.val p
+    obtain_dep ⟨y,hy⟩ := parent.mp pt
+    obtain_dep ⟨r,c⟩ := pair y.val p
     exact choose p x px ⟨y.val,y.property,r,c,(child y c).mpr hy⟩ q k
 
 end YesMetaZFC.SetTheory.Internal

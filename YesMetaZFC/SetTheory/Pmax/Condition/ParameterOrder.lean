@@ -36,12 +36,12 @@ private theorem co_seed_append_l (K : M.Models KP) {U R a : M.Domain}
     ∃ V T, (∀ x, M.mem x V ↔ M.mem x U ∨ x = a) ∧ M.IsSetCodedWellOrder (kp_pair_l K) T V ∧
       Rw_bound_d V T ∧ ∀ x y, Rd_entry_d x y T ↔
         (M.mem x U ∧ M.mem y U ∧ Rd_entry_d x y R) ∨ (M.mem x U ∧ y = a ∧ ¬ M.mem y U) := by
-  obtain ⟨A,ha⟩ := KP.exists_pair K a a
-  obtain ⟨E,empty⟩ := KP.exists_empty K
-  obtain ⟨V,T,un,rel⟩ := rw_append_exists_l K U R A E
+  obtain_dep ⟨A,ha⟩ := KP.exists_pair K a a
+  obtain_dep ⟨E,empty⟩ := KP.exists_empty K
+  obtain_dep ⟨V,T,un,rel⟩ := rw_append_exists_l K U R A E
   have read x : M.mem x V ↔ M.mem x U ∨ x = a :=
     (un x).trans (or_congr_right ⟨fun h => ((ha x).mp h).elim id id,fun h => (ha x).mpr (.inl h)⟩)
-  refine ⟨V,T,read,rw_append_wellorder_l K wo (rw_singleton_order_l K ha empty) un rel,rel.bounded_l,fun x y =>
+  refine_pack ⟨V,T,read,rw_append_wellorder_l K wo (rw_singleton_order_l K ha empty) un rel,rel.bounded_l,fun x y =>
     (rel.entry_l K).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,yV,⟨xU,yn | xy⟩ | ⟨_,_,p,_,pE⟩⟩
     · exact .inr ⟨xU,((read y).mp yV).resolve_left yn,yn⟩
@@ -57,18 +57,18 @@ private theorem co_seed_append_l (K : M.Models KP) {U R a : M.Domain}
 theorem co_seed_order_l (K : M.Models KP) {κ a x S : M.Domain} (ord : M.IsOrdinal κ)
     (seed : Co_parameter_seed0_d κ a x S) :
     ∃ R, Co_seed_order0_d κ a x S R ∧ M.IsSetCodedWellOrder (kp_pair_l K) R S := by
-  obtain ⟨O,ho⟩ := rd_fun_exists_l K .mem κ κ κ
+  obtain_dep ⟨O,ho⟩ := rd_fun_exists_l K .mem κ κ κ
   have rel : Rw_rel_d M.mem κ O := fun p => (ho p).trans
     ⟨fun ⟨u,v,uκ,vκ,uv,tag⟩ => ⟨u,uκ,v,vκ,tag,uv⟩,
       fun ⟨u,uκ,v,vκ,tag,uv⟩ => ⟨u,v,uκ,vκ,uv,tag⟩⟩
   have base : M.IsSetCodedWellOrder (kp_pair_l K) O κ := rel.wellorder_l K ord.wellOrder.linear.irrefl
     ord.wellOrder.linear.trans (fun u hu v hv => (ord.wellOrder.linear.compare u hu v hv).imp_left (K.1.eq_of_same_members u v))
     (fun U inc ne => by
-      obtain ⟨u,hu,least⟩ := ord.wellOrder.least U inc ne
+      obtain_dep ⟨u,hu,least⟩ := ord.wellOrder.least U inc ne
       exact ⟨u,hu,fun v hv => (least v hv).imp_left (K.1.eq_of_same_members u v)⟩)
-  obtain ⟨A,F,readA,woA,_,edgeA⟩ := co_seed_append_l K (a := κ) base
-  obtain ⟨B,G,readB,woB,_,edgeB⟩ := co_seed_append_l K (a := a) woA
-  obtain ⟨C,R,readC,woC,bound,edgeC⟩ := co_seed_append_l K (a := x) woB
+  obtain_dep ⟨A,F,readA,woA,_,edgeA⟩ := co_seed_append_l K (a := κ) base
+  obtain_dep ⟨B,G,readB,woB,_,edgeB⟩ := co_seed_append_l K (a := a) woA
+  obtain_dep ⟨C,R,readC,woC,bound,edgeC⟩ := co_seed_append_l K (a := x) woB
   have intrA t : M.mem t A ↔ Co_seed_one0_d κ t := readA t
   have intrB t : M.mem t B ↔ Co_seed_two0_d κ a t := (readB t).trans (or_congr_left (intrA t))
   have e : C = S := K.1.eq_of_same_members C S fun t => by
@@ -106,15 +106,15 @@ theorem co_seed_order_l (K : M.Models KP) {κ a x S : M.Domain} (ord : M.IsOrdin
       · exact ⟨(readB u).mpr (.inl uA),(readB v).mpr (.inr ev),h⟩
     exact pre.trans ((or_congr ((readG u v).trans (or_congr_left (readF u v))) Iff.rfl).trans or_assoc)
   exact ⟨R,⟨fun p hp => by
-    obtain ⟨u,hu,v,hv,tag⟩ := bound p hp
+    obtain_dep ⟨u,hu,v,hv,tag⟩ := bound p hp
     exact ⟨u,hu,v,hv,tag⟩,fun u _ v _ => readR u v⟩,woC⟩
 
 theorem co_seed_order_unique_l (E : Extensional M) {κ a x S R T : M.Domain}
     (r : Co_seed_order0_d κ a x S R) (t : Co_seed_order0_d κ a x S T) : R = T := by
   have mono {R T} (r : Co_seed_order0_d κ a x S R) (t : Co_seed_order0_d κ a x S T) : M.MemberSubset R T := by
     intro p hp
-    obtain ⟨u,hu,v,hv,tag⟩ := r.1 p hp
-    obtain ⟨q,tag',hq⟩ := (t.2 u hu v hv).mpr ((r.2 u hu v hv).mp ⟨p,tag,hp⟩)
+    obtain_dep ⟨u,hu,v,hv,tag⟩ := r.1 p hp
+    obtain_dep ⟨q,tag',hq⟩ := (t.2 u hu v hv).mpr ((r.2 u hu v hv).mp ⟨p,tag,hp⟩)
     exact kpair_unique_l M E tag' tag ▸ hq
   exact E.eq_of_same_members R T fun p => ⟨mono r t p,mono t r p⟩
 
@@ -176,8 +176,8 @@ theorem co_seed_order_in_la_l (K : M.Models KPi) {κ a x S : M.Domain} (ord : M.
     (co_parameter_seed0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
       ((la_model_delta_l S K tr (co_parameter_seed0_delta_l ..) ρ).mpr
         ((co_parameter_seed0_sat_l kp.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr seed))
-  obtain ⟨R,rel,_⟩ := co_seed_order_l k o t
-  obtain ⟨s,tag⟩ := (kp_pair_l k).total A R
-  exact ⟨R.val,s.val,R.property,s.property,(co_seed_order_image_l e ei ef k.1 kp.1 t rel).2,image_kpair_l e ef tag⟩
+  obtain_dep ⟨R,rel,_⟩ := co_seed_order_l k o t
+  obtain_dep ⟨s,tag⟩ := (kp_pair_l k).total A R
+  exact_pack ⟨R.val,s.val,R.property,s.property,(co_seed_order_image_l e ei ef k.1 kp.1 t rel).2,image_kpair_l e ef tag⟩
 
 end YesMetaZFC.SetTheory.Pmax

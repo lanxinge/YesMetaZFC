@@ -37,7 +37,7 @@ set_predicate Il_succ_d / il_succ_m (ω c X R κ J H a₀ B₀ T₀ j₀) in M u
 end
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对象语言中的商证书恢复全部内部公式码的 Łoś 等式。 -/
 theorem il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j : M.Domain}
@@ -49,7 +49,7 @@ theorem il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j : M.Domain}
     (∀ x, Rd_entry_d x κ R → ∃ s, Rd_entry_d s x t) ∧
     FilterZF.Rel_ultra_d E A U ∧ (∀ V, M.mem V U ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x V) ∧
     Il_rel_ult_d Z ω E t U src k a F p B T j := by
-  obtain ⟨ft,bd,onto,source,ultra,trace,rep,model,map,rows⟩ := h
+  obtain_dep ⟨ft,bd,onto,source,ultra,trace,rep,model,map,rows⟩ := h
   let N := smdl_structure_l I (R := R) src.2.1
   let d : N.Domain := ⟨κ,k⟩
   have repr := (rc_family_native_l I src.2.1 kp.1 d ft).mp rep
@@ -58,7 +58,7 @@ theorem il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j : M.Domain}
       and_congr_right fun _ => (rc_graph_native_l I src.2.1 kp.1 ft fg f).symm)
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kp.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => eq z.val z.property))
-  exact ⟨ft,bd,onto,ultra,trace,⟨family,model,map,rows,fun _ K _ _ _ codes hk hs hv ev hz =>
+  exact_pack ⟨ft,bd,onto,ultra,trace,⟨family,model,map,rows,fun _ K _ _ _ codes hk hs hv ev hz =>
     rc_satisfies_l Z hw src ext th d unif ft bd (show Rt_source_d I X R E t A from source)
       ultra repr model (E := K) hk codes hs hv ev hz⟩⟩
 
@@ -77,14 +77,14 @@ theorem Il_rel_ult_d.archive_l {ω c X R κ H E t A U a F p B T j : M.Domain}
   have rep := (rc_family_native_l I src.2.1 kp.1 d ft).mpr fun g =>
     (h.family g).trans (and_congr_right fun fg => exists_congr fun _ => exists_congr fun f =>
       and_congr_right fun _ => rc_graph_native_l I src.2.1 kp.1 ft fg f)
-  exact ⟨ft,bd,onto,source,ultra,trace,rep,h.model,h.elementary,h.rows⟩
+  exact_pack ⟨ft,bd,onto,source,ultra,trace,rep,h.model,h.elementary,h.rows⟩
 
 /-- 归一化商的常值图与实际换码复合，精确给出输入箭头的初等性。 -/
 theorem Il_succ_d.arrow_l {ω c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     (h : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀) :
     Smdl_d I a₀ B₀ T₀ ∧ Smap_d I ω c a₀ X B₀ j₀ := by
-  obtain ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,pres,b,e,comp⟩ := h
-  obtain ⟨l,el,cl⟩ := it_comp_elementary_l Z power.2.2.2.2.2.2.2.2.1 e
+  obtain_dep ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,pres,b,e,comp⟩ := h
+  obtain_dep ⟨l,el,cl⟩ := it_comp_elementary_l Z power.2.2.2.2.2.2.2.2.1 e
   exact ⟨pres,It_comp_d.unique_l Z.1 cl comp ▸ el⟩
 
 end YesMetaZFC.SetTheory.Pmax

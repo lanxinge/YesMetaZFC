@@ -13,20 +13,20 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 inductive Operation where
   | addition | multiplication | exponentiation
 
-def specification (operation : Operation) : Formula S [] [s,s,s] :=
+noncomputable def specification (operation : Operation) : Formula S [] [s,s,s] :=
   match operation with
   | .addition => Nonlogical.BasicSetTheory.natural_addition_spec (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
   | .multiplication => Nonlogical.BasicSetTheory.natural_multiplication_spec (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
   | .exponentiation => Nonlogical.BasicSetTheory.natural_exponentiation_spec (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
 
-def length (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
+noncomputable def length (operation : Operation) (left right : Carrier ℳ) : Carrier ℳ :=
   match operation with
   | .addition | .multiplication => left
   | .exponentiation => right
@@ -44,7 +44,7 @@ noncomputable def step (hℳ : Theory.Models ℳ theory) (operation : Operation)
   | .exponentiation => (PureDifferenceStage.expansion hℳ).function .naturalMultiplication (.cons current (.cons left .nil))
 
 /-- 固定初值和后继步的有限迭代序列，域包含最后一个输出位置。 -/
-def Iteration (hℳ : Theory.Models ℳ theory) (length seed : Carrier ℳ)
+noncomputable def Iteration (hℳ : Theory.Models ℳ theory) (length seed : Carrier ℳ)
     (step : Carrier ℳ → Carrier ℳ) (sequence output : Carrier ℳ) : Prop :=
   PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ length) (omega hℳ) ∧
     value hℳ sequence (zero hℳ) = seed ∧
@@ -101,8 +101,8 @@ theorem specification_unique (hℳ : Theory.Models ℳ theory) (operation : Oper
       (templateEnv (.cons first (.cons left (.cons right .nil))) : Env (PureDifferenceStage.expansion hℳ).model [] [s,s,s]))
     (hSecond : (specification operation).satisfies
       (templateEnv (.cons second (.cons left (.cons right .nil))) : Env (PureDifferenceStage.expansion hℳ).model [] [s,s,s])) : first = second := by
-  obtain ⟨_, firstSequence, hFirstSequence⟩ := (specification_correct hℳ operation left right first).mp hFirst
-  obtain ⟨_, secondSequence, hSecondSequence⟩ := (specification_correct hℳ operation left right second).mp hSecond
+  obtain_dep ⟨_, firstSequence, hFirstSequence⟩ := (specification_correct hℳ operation left right first).mp hFirst
+  obtain_dep ⟨_, secondSequence, hSecondSequence⟩ := (specification_correct hℳ operation left right second).mp hSecond
   have hLength : membership ℳ (length operation left right) (omega hℳ) := by
     cases operation
     · exact hLeft

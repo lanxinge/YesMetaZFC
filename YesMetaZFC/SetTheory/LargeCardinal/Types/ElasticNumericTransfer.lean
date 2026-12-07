@@ -22,6 +22,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 四条查询是编译所得的实际数据，次序与定义 3.4、3.13 一致。 -/
 structure Ee_queries_d (M : Structure.{u}) where
   largest : M.Domain
@@ -29,12 +30,12 @@ structure Ee_queries_d (M : Structure.{u}) where
   inaccessible : M.Domain
   stretch : M.Domain
 
-def Ee_defined_d (q : Ee_queries_d M) (t : M.Domain) : Prop := M.mem q.largest t ∧ M.mem q.domain t
+noncomputable def Ee_defined_d (q : Ee_queries_d M) (t : M.Domain) : Prop := M.mem q.largest t ∧ M.mem q.domain t
 
-def Ee_elastic_d (q : Ee_queries_d M) (t : M.Domain) : Prop :=
+noncomputable def Ee_elastic_d (q : Ee_queries_d M) (t : M.Domain) : Prop :=
   Ee_defined_d q t ∧ M.mem q.inaccessible t ∧ M.mem q.stretch t
 
-def Ee_minus_d (I : kpair_convention_l.Interpretation M) (ω D : M.Domain) (q : Ee_queries_d M)
+noncomputable def Ee_minus_d (I : kpair_convention_l.Interpretation M) (ω D : M.Domain) (q : Ee_queries_d M)
     (t v : M.Domain) : Prop := Ee_defined_d q t ∧ Tm_minus_d I ω D t v
 
 set_predicate Ee_elastic_native_d / ee_elastic_m (g h i e t) in M satisfies ee_elastic_read_l :=
@@ -62,7 +63,7 @@ theorem ee_minus_exists_l (I : kpair_convention_l.Interpretation M) (hZF : M.Mod
     (ω D : M.Domain) (q : Ee_queries_d M) (t : M.Domain) :
     (∃ v, Ee_minus_d I ω D q t v) ↔ Ee_defined_d q t := by
   refine ⟨fun ⟨_, h, _⟩ => h, fun h => ?_⟩
-  obtain ⟨v, hv⟩ := tm_minus_exists_l I hZF ω D t
+  obtain_dep ⟨v, hv⟩ := tm_minus_exists_l I hZF ω D t
   exact ⟨v, h, hv⟩
 
 theorem Ee_minus_d.unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
@@ -70,10 +71,10 @@ theorem Ee_minus_d.unique_l (I : kpair_convention_l.Interpretation M) (hE : Exte
   h.2.unique_l I hE k.2
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 四个低程序证书及组成当前查询的实际名字列。 -/
-def Ee_numeric_d (ω κ n U : M.Domain) (q : Ee_queries_d M) : Prop := ∃ l v d e zg zh zi ze kw,
+noncomputable def Ee_numeric_d (ω κ n U : M.Domain) (q : Ee_queries_d M) : Prop := ∃ l v d e zg zh zi ze kw,
   Ee_largest_program_d hZF ω zg ∧ Tt_code_d n U zg q.largest (Fin.elim0 : Fin 0 → M.Domain) ∧
   Tg_guard_program_d I ω l zh ∧ Tg_guard_code_d n κ U l zh q.domain ∧
   Ee_inacc_program_d hZF ω zi ∧ KPair_d M kw ω ω ∧
@@ -90,6 +91,7 @@ structure Ee_domain_d (ω κ n U D g h : M.Domain) : Prop where
     Smem_d I c Y R → Tt_realized_d I ω c Y R n s δ U D t →
       (M.mem h t ↔ Fn0_d n A s ∧ M.mem δ A ∧ M.mem κ A)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 实际编译语言的证书：定义域、不可达性与伸展使用同一组原查询。 -/
 structure Ee_language_d (ω κ n B U D : M.Domain) (q : Ee_queries_d M)
     extends Ee_domain_d hZF ω κ n U D q.largest q.domain where
@@ -116,36 +118,36 @@ theorem Ee_numeric_d.language_l {ω κ n B U D : M.Domain} {q : Ee_queries_d M} 
     (pool : Tt_pool_d I ω n U D) (numeric : Ee_numeric_d hZF ω κ n U q)
     (he : M.mem q.stretch D) : Ee_language_d hZF ω κ n B U D q := by
   have original := numeric
-  obtain ⟨l, v, d, e, zg, zh, zi, ze, kw, pg, cg, ph, ch, pi, hw, ci, pe, ce⟩ := numeric
+  obtain_dep ⟨l, v, d, e, zg, zh, zi, ze, kw, pg, cg, ph, ch, pi, hw, ci, pe, ce⟩ := numeric
   have hn := pe.finite
-  obtain ⟨hwU, _⟩ := tt_constants_finite_l hZF hω hn hκ hB constants
-  obtain ⟨hg, greatest⟩ := pg.2 n U D q.largest pool cg
-  obtain ⟨hd, guard⟩ := ph.query_l hZF hω pool ch
-  obtain ⟨hi, inaccessible⟩ := pi.2 n U D kw q.inaccessible pool hwU hw ci
+  obtain_dep ⟨hwU, _⟩ := tt_constants_finite_l hZF hω hn hκ hB constants
+  obtain_dep ⟨hg, greatest⟩ := pg.2 n U D q.largest pool cg
+  obtain_dep ⟨hd, guard⟩ := ph.query_l hZF hω pool ch
+  obtain_dep ⟨hi, inaccessible⟩ := pi.2 n U D kw q.inaccessible pool hwU hw ci
   have stretch := pe.query_l hZF hω pool ce he
-  refine ⟨⟨hwU, pool, greatest, guard⟩, hκ, hB, constants, hg, hd, hi, he, inaccessible,
+  refine_pack ⟨⟨hwU, pool, greatest, guard⟩, hκ, hB, constants, hg, hd, hi, he, inaccessible,
     fun hZFC ν μ A Y X c R δ K S s t hA hY succ hX hδ hwδ hkδ source upper type => ?_, original⟩
   have hwY := type.constants ω hwU
   have hων : M.MemberSubset ω ν := by
     rcases (succ ω).mp (ZF.v_ordinal_height_l hZF hY (hω.isOrdinal (ZF.modelsKP hZF)) hwY) with lt | eq
     · exact (v_ordinal_l I hA).transitive ω lt
     · exact fun x hx => (eq x).mp hx
-  obtain ⟨z, _, hzω⟩ := hω.1.1
-  obtain ⟨c₀, R₀, lower⟩ := smdl_membership_l I hZF ⟨z, ZF.v_ordinal_mem_l I hZF hA (hων z hzω)⟩
+  obtain_dep ⟨z, _, hzω⟩ := hω.1.1
+  obtain_dep ⟨c₀, R₀, lower⟩ := smdl_membership_l I hZF ⟨z, ZF.v_ordinal_mem_l I hZF hA (hων z hzω)⟩
   have domain := guard ν μ A Y c R s δ t hA hY succ hων upper type
   have inacc := inaccessible c Y R s δ t upper type
   have top := (greatest μ Y c R s δ t hY upper type).mpr ⟨ν, succ⟩
   constructor
   · rintro ⟨⟨_, ht⟩, ii, ee⟩
     -- 守卫使原变量和全部常量下降；完整真值的唯一性识别公式中的 w 与 u⁻。
-    obtain ⟨tuple, point, critical⟩ := domain.mp ht
+    obtain_dep ⟨tuple, point, critical⟩ := domain.mp ht
     have hκν := ZF.v_ordinal_height_l hZF hA hκ.1 critical
     have sub := ZF.v_mono_l I hZF hB hA ((v_ordinal_l I hA).transitive κ hκν)
-    obtain ⟨c₁, R₁, w, model, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type upper tuple point
+    obtain_dep ⟨c₁, R₁, w, model, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type upper tuple point
       (fun x hx => ((constants x).mp hx).elim (sub x) (fun eq => eq.symm ▸ critical))
-    obtain ⟨ec, er⟩ := smem_unique_l I hZF.1 model lower
+    obtain_dep ⟨ec, er⟩ := smem_unique_l I hZF.1 model lower
     subst c₁ R₁
-    obtain ⟨B', U', D', w', hB', hc', hp', truth, all⟩ :=
+    obtain_dep ⟨B', U', D', w', hB', hc', hp', truth, all⟩ :=
       (stretch hZFC ν μ A Y X c₀ R₀ c R δ K S s t hA hY succ hX hδ hwδ hkδ source lower upper type tuple point).mp ee
     have eqB := ZF.v_unique_l I hZF hB' hB
     subst B'
@@ -154,9 +156,9 @@ theorem Ee_numeric_d.language_l {ω κ n B U D : M.Domain} {q : Ee_queries_d M} 
     have eqD := hp'.unique_l hZF.1 I pool
     subst D'
     have eqw := hZF.1.eq_of_same_members w' w (fun p => (truth p).trans (realized.truth p).symm)
-    exact ⟨inacc.mp ii, c₀, R₀, w, lower, minus, realized, eqw ▸ all⟩
+    exact_pack ⟨inacc.mp ii, c₀, R₀, w, lower, minus, realized, eqw ▸ all⟩
   · rintro ⟨ii, c₁, R₁, w, model, _, realized, all⟩
-    obtain ⟨ec, er⟩ := smem_unique_l I hZF.1 model lower
+    obtain_dep ⟨ec, er⟩ := smem_unique_l I hZF.1 model lower
     subst c₁ R₁
     refine ⟨⟨top, domain.mpr ⟨realized.tuple, realized.point, realized.constants κ ((constants κ).mpr (Or.inr rfl))⟩⟩,
       inacc.mpr ii, ?_⟩
@@ -166,17 +168,17 @@ theorem Ee_numeric_d.language_l {ω κ n B U D : M.Domain} {q : Ee_queries_d M} 
 /-- 一次构造整份语言；程序码、名字列及全部实现的读取使用同一组见证。 -/
 theorem ee_definition_l {ω κ n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) (hκ : M.IsLimitOrdinal κ) :
     ∃ B U D, ∃ q : Ee_queries_d M, Ee_language_d hZF ω κ n B U D q := by
-  obtain ⟨B, hB⟩ := ZF.v_exists_l I hZF hκ.1
-  obtain ⟨a, ha⟩ := KP.exists_pair (ZF.modelsKP hZF) κ κ
-  obtain ⟨U, hu⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B a
+  obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hκ.1
+  obtain_dep ⟨a, ha⟩ := KP.exists_pair (ZF.modelsKP hZF) κ κ
+  obtain_dep ⟨U, hu⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B a
   have constants x : M.mem x U ↔ M.mem x B ∨ x = κ := (hu x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun h => h.elim id id, Or.inl⟩))
-  obtain ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
-  obtain ⟨hwU, _⟩ := tt_constants_finite_l hZF hω hn hκ hB constants
-  obtain ⟨g, zg, pg, cg, _, _⟩ := ee_largest_query_l hZF hω pool
-  obtain ⟨h, l, zh, ph, ch, _, _⟩ := tt_guard_query_l hZF hω hn ((constants κ).mpr (Or.inr rfl)) pool
-  obtain ⟨i, zi, kw, pi, hw, ci, _, _⟩ := ee_inaccessible_query_l hZF hω pool hwU
-  obtain ⟨j, v, d, e, ze, pe, ce, hj, _⟩ := ee_query_build_l hZF hω hn hκ hB constants pool
+  obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
+  obtain_dep ⟨hwU, _⟩ := tt_constants_finite_l hZF hω hn hκ hB constants
+  obtain_dep ⟨g, zg, pg, cg, _, _⟩ := ee_largest_query_l hZF hω pool
+  obtain_dep ⟨h, l, zh, ph, ch, _, _⟩ := tt_guard_query_l hZF hω hn ((constants κ).mpr (Or.inr rfl)) pool
+  obtain_dep ⟨i, zi, kw, pi, hw, ci, _, _⟩ := ee_inaccessible_query_l hZF hω pool hwU
+  obtain_dep ⟨j, v, d, e, ze, pe, ce, hj, _⟩ := ee_query_build_l hZF hω hn hκ hB constants pool
   have numeric : Ee_numeric_d hZF ω κ n U ⟨g, h, i, j⟩ :=
     ⟨l, v, d, e, zg, zh, zi, ze, kw, pg, cg, ph, ch, pi, hw, ci, pe, ce⟩
   exact ⟨B, U, D, ⟨g, h, i, j⟩, numeric.language_l hZF hω hκ hB constants pool hj⟩
@@ -192,7 +194,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Et_stretch_raw_native_d / et_stretch_raw_m (ω κ L F X R t D v) in M using I, hZF, hZF.1 satisfies et_stretch_raw_read_l :=
   ⟪∃ b c Y S j w,
@@ -261,9 +263,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Ee_read_d (ω κ n U D : M.Domain) (q : Ee_queries_d M) : Prop :=
+noncomputable def Ee_read_d (ω κ n U D : M.Domain) (q : Ee_queries_d M) : Prop :=
   ∀ ν μ A Y X c R δ K S s t,
     V_d I ν A → V_d I μ Y → M.SuccessorOf μ ν → V_d I δ X → M.IsLimitOrdinal δ →
     M.mem ω δ → M.mem κ δ → Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X S → Smem_d I c Y R →
@@ -331,7 +333,7 @@ set_predicate Ee_largest_program0_d / ee_largest_program0_m (ω z) bound in M us
 
 theorem ee_largest_program0_closed_l : ee_largest_program0_m.FreeClosed := ee_largest_program0_m_freeClosed
 
-def ee_largest_program_m {d} (ω z : Term d) : Formula 1 d :=
+noncomputable def ee_largest_program_m {d} (ω z : Term d) : Formula 1 d :=
   ee_largest_program0_m.bind (Fin.cases ω (fun _ => z))
 
 @[simp] theorem ee_largest_program_closed_l {d} (ω z : Term d)
@@ -348,7 +350,7 @@ set_predicate Ee_inacc_program0_d / ee_inacc_program0_m (ω z) bound in M
 
 theorem ee_inacc_program0_closed_l : ee_inacc_program0_m.FreeClosed := ee_inacc_program0_m_freeClosed
 
-def ee_inacc_program_m {d} (ω z : Term d) : Formula 1 d :=
+noncomputable def ee_inacc_program_m {d} (ω z : Term d) : Formula 1 d :=
   ee_inacc_program0_m.bind (Fin.cases ω (fun _ => z))
 
 @[simp] theorem ee_inacc_program_closed_l {d} (ω z : Term d)
@@ -375,7 +377,7 @@ set_predicate Ee_stretch_read_native_d / ee_stretch_read_m (ω n v d₀ e z) in 
     (sc_sat_formula_l(ω,c',z,f) ↔ Ee_realized_native_d(ω,κ,δ,n,s,c,Z,S))⟫
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ee_largest_program_sat_l {d} (ρ : Env M d) (ω z : Term d) :
     Formula.satisfies ρ (ee_largest_program_m ω z) ↔ Ee_largest_program_d hZF (ω.eval ρ) (z.eval ρ) := by
@@ -430,7 +432,7 @@ set_predicate Ee_stretch_program0_d / ee_stretch_program0_m (ω n v d₀ e z) bo
 
 theorem ee_stretch_program0_closed_l : ee_stretch_program0_m.FreeClosed := ee_stretch_program0_m_freeClosed
 
-def ee_stretch_program_m {d} (ω n v d₀ e z : Term d) : Formula 1 d :=
+noncomputable def ee_stretch_program_m {d} (ω n v d₀ e z : Term d) : Formula 1 d :=
   ee_stretch_program0_m.bind (Fin.cases ω (Fin.cases n (Fin.cases v (Fin.cases d₀ (Fin.cases e (fun _ => z))))))
 
 @[simp] theorem ee_stretch_program_closed_l {d} (ω n v d₀ e z : Term d)
@@ -460,7 +462,7 @@ set_predicate Ee_numeric0_d / ee_numeric0_m (ω κ n U g h i j) bound in M
 
 theorem ee_numeric0_closed_l : ee_numeric0_m.FreeClosed := ee_numeric0_m_freeClosed
 
-def ee_numeric_m {d} (ω κ n U g h i j : Term d) : Formula 1 d := ee_numeric0_m.bind
+noncomputable def ee_numeric_m {d} (ω κ n U g h i j : Term d) : Formula 1 d := ee_numeric0_m.bind
   (Fin.cases ω (Fin.cases κ (Fin.cases n (Fin.cases U (Fin.cases g (Fin.cases h (Fin.cases i (fun _ => j))))))))
 
 @[simp] theorem ee_numeric_closed_l {d} (ω κ n U g h i j : Term d)
@@ -493,7 +495,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
   (nx : Nonempty {x // M.mem x X})
-local notation "N" => rt_model_l X nx
+local_alias "N" => rt_model_l X nx
 include hE hX
 
 theorem ee_stretch_code_source_l {d} (ρ : Env N d) (ω n κ v d₀ e z p : Term d)
@@ -501,7 +503,7 @@ theorem ee_stretch_code_source_l {d} (ρ : Env N d) (ω n κ v d₀ e z p : Term
     Ee_stretch_code_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (v.eval ρ).val
       (d₀.eval ρ).val (e.eval ρ).val (z.eval ρ).val (p.eval ρ).val := by
   simp only [ee_stretch_code_m, Formula.satisfies_exists_iff] at valid
-  obtain ⟨C, kw, kn, kk, matrix⟩ := valid
+  obtain_dep ⟨C, kw, kn, kk, matrix⟩ := valid
   have up := (rt_model_delta_l hX nx (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..)
     (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (.forallMem _ (rd_entry0_delta_l ..))
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))) _).mp matrix
@@ -514,7 +516,7 @@ theorem ee_stretch_code_reflect_l {d} (ρ : Env N d) (ω n κ v d₀ e z p : Ter
     (code : Ee_stretch_code_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (v.eval ρ).val
       (d₀.eval ρ).val (e.eval ρ).val (z.eval ρ).val (p.eval ρ).val) :
     Formula.satisfies ρ (ee_stretch_code_m ω n κ v d₀ e z p) := by
-  obtain ⟨C, kw, kn, kk, pair, hw, hn, hk, old, ew, en, ed, ek⟩ := code
+  obtain_dep ⟨C, kw, kn, kk, pair, hw, hn, hk, old, ew, en, ed, ek⟩ := code
   have hC := (pair.mem_l M hX (p.eval ρ).property).2
   let c₀ : (N).Domain := ⟨C, hC⟩
   let w₀ : (N).Domain := ⟨kw, (rd_entry_transitive_l hX hC ew).2⟩
@@ -527,7 +529,7 @@ theorem ee_stretch_code_reflect_l {d} (ρ : Env N d) (ω n κ v d₀ e z p : Ter
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))) _).mpr
   simp only [Formula.satisfies_conj_iff, kpair0_sat_l hE, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hE,
     @eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨pair, hw, hn, hk, old, ew, en, ed, ek⟩
+  exact_pack ⟨pair, hw, hn, hk, old, ew, en, ed, ek⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -543,7 +545,7 @@ variable {M : Structure.{u}}
 
 section
 variable (hKP : M.Models KP)
-local notation "J" => kp_pair_l hKP
+local_alias "J" => kp_pair_l hKP
 
 set_predicate Ee_successor_d / ee_successor_m (ω n U D g) in M using J, hKP.1, hKP :=
   ⟪∀ μ Y c R s δ t,
@@ -567,7 +569,7 @@ end
 
 theorem ee_domain_pack0_closed_l : ee_domain_pack0_m.FreeClosed := ee_domain_pack0_m_freeClosed
 
-def ee_domain_pack_m {d} (ω κ n U D g h : Term d) : Formula 1 d :=
+noncomputable def ee_domain_pack_m {d} (ω κ n U D g h : Term d) : Formula 1 d :=
   ee_domain_pack0_m.bind (fun i => [ω, κ, n, U, D, g, h].get i)
 
 @[simp] theorem ee_domain_pack_closed_l {d} (ω κ n U D g h : Term d)
@@ -576,7 +578,7 @@ def ee_domain_pack_m {d} (ω κ n U D g h : Term d) : Formula 1 d :=
     (ee_domain_pack_m ω κ n U D g h).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ee_domain_pack0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hw, hk, hn, hU, hD, hg, hh, fun i => Fin.elim0 i⟩
+  exact_pack ⟨hw, hk, hn, hU, hD, hg, hh, fun i => Fin.elim0 i⟩
 
 theorem ee_domain_pack_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω κ n U D g h : Term d) :
     Formula.satisfies ρ (ee_domain_pack_m ω κ n U D g h) ↔
@@ -600,7 +602,7 @@ set_predicate Ee_language0_d / ee_language0_m (ω κ n B U D g h i e) bound in M
 
 @[simp] theorem ee_language0_closed_l : ee_language0_m.FreeClosed := ee_language0_m_freeClosed
 
-def ee_language_m {d} (ω κ n B U D g h i e : Term d) : Formula 1 d :=
+noncomputable def ee_language_m {d} (ω κ n B U D g h i e : Term d) : Formula 1 d :=
   ee_language0_m.bind (fun j => [ω, κ, n, B, U, D, g, h, i, e].get j)
 
 @[simp] theorem ee_language_closed_l {d} (ω κ n B U D g h i e : Term d)
@@ -610,7 +612,7 @@ def ee_language_m {d} (ω κ n B U D g h i e : Term d) : Formula 1 d :=
     (ee_language_m ω κ n B U D g h i e).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ee_language0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hw, hk, hn, hB, hU, hD, hg, hh, hi, he, fun j => Fin.elim0 j⟩
+  exact_pack ⟨hw, hk, hn, hB, hU, hD, hg, hh, hi, he, fun j => Fin.elim0 j⟩
 
 theorem ee_language0_sat_l (hZFC : M.Models ZFC) (ρ : Env M 10) :
     Formula.satisfies ρ ee_language0_m ↔
@@ -626,9 +628,9 @@ theorem ee_language0_sat_l (hZFC : M.Models ZFC) (ρ : Env M 10) :
     sc_inaccessible_raw_sat_l, ee_read_sat_l hZF, ee_numeric_sat_l hZFC, Definitional.Term.eval_weaken]
   constructor
   · rintro ⟨a, b, c, d, f, j, k, l, v, r, numeric⟩
-    exact ⟨a, b, c, d, f, j, k, l, v, fun _ => r, numeric⟩
+    exact_pack ⟨a, b, c, d, f, j, k, l, v, fun _ => r, numeric⟩
   · intro q
-    exact ⟨q.toEe_domain_d, q.limit, q.rank, q.constants, q.largest_mem, q.domain_mem, q.inaccessible_mem,
+    exact_pack ⟨q.toEe_domain_d, q.limit, q.rank, q.constants, q.largest_mem, q.domain_mem, q.inaccessible_mem,
       q.stretch_mem, q.inaccessible, q.read hZFC, q.numeric⟩
 
 theorem ee_language_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω κ n B U D g h i e : Term d) :
@@ -640,9 +642,9 @@ theorem ee_language_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω κ n B U 
 
 section
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "hKP" => ZF.modelsKP hZF
-local notation "I" => kp_pair_l hKP
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "hKP" => ZF.modelsKP hZF
+local_alias "I" => kp_pair_l hKP
 
 set_predicate Ee_rebuild_seed_d / ee_rebuild_seed_m (ω κ n B U D g h i e) bound in M
     using hZFC, hZF, hKP, hZF.1, I :=
@@ -654,7 +656,7 @@ end
 
 @[simp] theorem ee_rebuild_seed_closed_l : ee_rebuild_seed_m.FreeClosed := ee_rebuild_seed_m_freeClosed
 
-def ee_rebuild_m : Formula 1 0 := Formula.forallClosure 10 (.imp ee_rebuild_seed_m ee_language0_m)
+noncomputable def ee_rebuild_m : Formula 1 0 := Formula.forallClosure 10 (.imp ee_rebuild_seed_m ee_language0_m)
 
 theorem ee_rebuild_closed_l : ee_rebuild_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨ee_rebuild_seed_closed_l, ee_language0_closed_l⟩
@@ -688,7 +690,7 @@ variable {M : Structure.{u}}
 section
 variable (hZFC : M.Models ZFC)
 
-def Ee_packet_d (hZF : M.Models ZF) (ω κ n r : M.Domain) : Prop :=
+noncomputable def Ee_packet_d (hZF : M.Models ZF) (ω κ n r : M.Domain) : Prop :=
   ∃ B U D g h i e p, Rd_quad_d r B U D p ∧ Rd_quad_d p g h i e ∧
     Ee_language_d hZF ω κ n B U D ⟨g, h, i, e⟩
 
@@ -707,31 +709,31 @@ end
 theorem sc_quad_l {X a b c d : M.Domain} (h : Sc_algebra_d X)
     (ha : M.mem a X) (hb : M.mem b X) (hc : M.mem c X) (hd : M.mem d X) :
     ∃ r, M.mem r X ∧ Rd_quad_d r a b c d := by
-  obtain ⟨p, hp, cp⟩ := h.kpair_l hc hd
-  obtain ⟨q, hq, cq⟩ := h.kpair_l hb hp
-  obtain ⟨r, hr, cr⟩ := h.kpair_l ha hq
-  exact ⟨r, hr, p, cp, q, cq, cr⟩
+  obtain_dep ⟨p, hp, cp⟩ := h.kpair_l hc hd
+  obtain_dep ⟨q, hq, cq⟩ := h.kpair_l hb hp
+  obtain_dep ⟨r, hr, cr⟩ := h.kpair_l ha hq
+  exact_pack ⟨r, hr, p, cp, q, cq, cr⟩
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ee_packet_exists_l {ω δ X κ n : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hwδ : M.mem ω δ) (hX : V_d I δ X) (hk : M.mem κ δ) (hκ : M.IsLimitOrdinal κ) (hn : M.mem n ω) :
     ∃ r, M.mem r X ∧ Ee_packet_d hZF ω κ n r := by
-  obtain ⟨B, U, D, q, language⟩ := ee_definition_l hZF hω hn hκ
+  obtain_dep ⟨B, U, D, q, language⟩ := ee_definition_l hZF hω hn hκ
   have algebra := sc_v_algebra_l hZFC hδ hX
   have trans := v_transitive_l I hX
   have hB := ZF.v_mem_l I hZF language.rank hX hk
   have hU := tt_constants_rank_l hZF hX hδ hk language.rank language.constants
   have hD := language.pool.rank_mem_l (ZF.modelsKP hZF) hω hX hδ (ZF.v_ordinal_mem_l I hZF hX hwδ) hn hU
-  obtain ⟨p, hp, cp⟩ := sc_quad_l algebra (trans D hD q.largest language.largest_mem)
+  obtain_dep ⟨p, hp, cp⟩ := sc_quad_l algebra (trans D hD q.largest language.largest_mem)
     (trans D hD q.domain language.domain_mem) (trans D hD q.inaccessible language.inaccessible_mem)
     (trans D hD q.stretch language.stretch_mem)
-  obtain ⟨r, hr, cr⟩ := sc_quad_l algebra hB hU hD hp
-  exact ⟨r, hr, B, U, D, q.largest, q.domain, q.inaccessible, q.stretch, p, cr, cp, language⟩
+  obtain_dep ⟨r, hr, cr⟩ := sc_quad_l algebra hB hU hD hp
+  exact_pack ⟨r, hr, B, U, D, q.largest, q.domain, q.inaccessible, q.stretch, p, cr, cp, language⟩
 
-def Ee_catalog_d (ω δ X P Γ : M.Domain) : Prop := M.IsCartesianProduct I P δ ω ∧ Fn0_d P X Γ ∧
+noncomputable def Ee_catalog_d (ω δ X P Γ : M.Domain) : Prop := M.IsCartesianProduct I P δ ω ∧ Fn0_d P X Γ ∧
   ∀ κ n x r, M.mem κ δ → M.mem n ω → M.IsLimitOrdinal κ → KPair_d M x κ n →
     Rd_entry_d x r Γ → Ee_packet_d hZF ω κ n r
 
@@ -740,8 +742,8 @@ theorem ee_catalog_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitO
     (hwδ : M.mem ω δ) (hX : V_d I δ X) :
     ∃ P Γ, Ee_catalog_d hZFC ω δ X P Γ ∧ M.MemberSubset Γ X := by
   classical
-  obtain ⟨P, product⟩ := ZF.exists_cartesianProduct hZF I δ ω
-  obtain ⟨e, he, heω⟩ := hω.1.1
+  obtain_dep ⟨P, product⟩ := ZF.exists_cartesianProduct hZF I δ ω
+  obtain_dep ⟨e, he, heω⟩ := hω.1.1
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push e
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ κ n,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ, κ, n) ∧
@@ -755,25 +757,25 @@ theorem ee_catalog_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitO
       Definitional.Term.eval_weaken]
     rfl
   have heX := v_transitive_l I hX ω (ZF.v_ordinal_mem_l I hZF hX hwδ) e heω
-  obtain ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := P) (Y := X) (fun x hx => by
-    obtain ⟨κ, hk, n, hn, code⟩ := (product x).mp hx
+  obtain_dep ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := P) (Y := X) (fun x hx => by
+    obtain_dep ⟨κ, hk, n, hn, code⟩ := (product x).mp hx
     by_cases limit : M.IsLimitOrdinal κ
-    · obtain ⟨r, hr, packet⟩ := ee_packet_exists_l hZFC hω hδ hwδ hX hk limit hn
+    · obtain_dep ⟨r, hr, packet⟩ := ee_packet_exists_l hZFC hω hδ hwδ hX hk limit hn
       exact ⟨r, hr, (sat x r).mpr ⟨κ, n, code, Or.inl ⟨limit, packet⟩⟩⟩
     · exact ⟨e, heX, (sat x e).mpr ⟨κ, n, code, Or.inr ⟨limit, rfl⟩⟩⟩)
   refine ⟨P, Γ, ⟨product, fn0_of_function_l (ZF.modelsKP hZF) fn, fun κ n x r _ _ limit code entry => ?_⟩, ?_⟩
-  · obtain ⟨κ', n', code', good⟩ := (sat x r).mp (all x r entry)
+  · obtain_dep ⟨κ', n', code', good⟩ := (sat x r).mp (all x r entry)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code' code
     exact good.elim And.right (fun h => (h.1 limit).elim)
   · intro p hp
-    obtain ⟨x, r, pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨x, r, pair⟩ := fn.1.1 p hp
     have entry := (show M.PairMember I x r Γ from ⟨p, pair, hp⟩)
-    obtain ⟨κ, hk, n, hn, key⟩ := (product x).mp (fn.input_mem_of_pairMember entry)
+    obtain_dep ⟨κ, hk, n, hn, key⟩ := (product x).mp (fn.input_mem_of_pairMember entry)
     have algebra := sc_v_algebra_l hZFC hδ hX
     have hnX := v_transitive_l I hX ω (ZF.v_ordinal_mem_l I hZF hX hwδ) n hn
-    obtain ⟨x', hx', key'⟩ := algebra.kpair_l (ZF.v_ordinal_mem_l I hZF hX hk) hnX
+    obtain_dep ⟨x', hx', key'⟩ := algebra.kpair_l (ZF.v_ordinal_mem_l I hZF hX hk) hnX
     have eq := kpair_unique_l M hZF.1 key' key
-    obtain ⟨p', hp', pair'⟩ := algebra.kpair_l (eq ▸ hx') (fn.output_mem_of_pairMember entry)
+    obtain_dep ⟨p', hp', pair'⟩ := algebra.kpair_l (eq ▸ hx') (fn.output_mem_of_pairMember entry)
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -787,7 +789,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.numeric_l
     {Ω b B R₀ c X R d Y S j k C₀ w₀ z₀ w z w' z' L l U V Γ t : M.Domain}
@@ -841,7 +843,7 @@ theorem Ic_common_d.numeric_l
   let nu : Nonempty {x : Xn.Domain // Xn.mem x Un} := ⟨⟨wn,hwU⟩⟩
   let nv : Nonempty {y : Yn.Domain // Yn.mem y Vn} := ⟨⟨wn',hwV⟩⟩
   -- 名字域也由同一共同图进入目标；有界名字公式识别其完整成员。
-  obtain ⟨A',hA',AA⟩ := common.injection.1.2.2 A.val ((common.carrier A.val).mpr ⟨A.property,hA⟩)
+  obtain_dep ⟨A',hA',AA⟩ := common.injection.1.2.2 A.val ((common.carrier A.val).mpr ⟨A.property,hA⟩)
   let An : Yn.Domain := ⟨A',hA'⟩
   have hAV : Yn.mem An Vn := (common.image A').mpr ⟨A.val,
     (common.carrier A.val).mpr ⟨A.property,hA⟩,AA⟩
@@ -885,7 +887,7 @@ theorem Ic_common_d.numeric_l
   have metaE := pe
   simp only [ee_stretch_program_m,Formula.satisfies_bind,ee_stretch_program0_m,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at metaE
-  obtain ⟨hn,hv,hd,he,hz,_⟩ := metaE
+  obtain_dep ⟨hn,hv,hd,he,hz,_⟩ := metaE
   have hn : Xn.mem (ρ.bound 2).val wn := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem (ρ.bound 2).val a) hω) hn
   have hv : Xn.mem v.val wn := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem v.val a) hω) hv
   have hd : Xn.mem d₀.val wn := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem d₀.val a) hω) hd
@@ -897,9 +899,9 @@ theorem Ic_common_d.numeric_l
   have ce₀ := ee_stretch_code_source_l hX.1 ct nc ε (.bound 9) (.bound 11) (.bound 10) (.bound 7)
     (.bound 6) (.bound 5) (.bound 1) (.bound 16) ce
   have hkw : Xn.mem kw.val Un := by
-    obtain ⟨_,F,_,_,_,_,cp,slots⟩ := ci₀
+    obtain_dep ⟨_,F,_,_,_,_,cp,slots⟩ := ci₀
     have hF := (cp.mem_l Xn ut (low 6)).2
-    obtain ⟨i,ni⟩ := num_exists_l hX 1
+    obtain_dep ⟨i,ni⟩ := num_exists_l hX 1
     exact (rd_entry_transitive_l ut hF (slots 1 i ni)).2
   have all : ∀ i, Xn.mem (ε.bound i).val Un :=
     Fin.cases hkw (Fin.cases (ut wn hwU _ hz) (Fin.cases (ut wn hwU _ hi)
@@ -908,11 +910,11 @@ theorem Ic_common_d.numeric_l
   let εU : Env (rt_model_l Un nu) 17 := ⟨fun i => ⟨(ε.bound i).val,all i⟩,fun _ => ⟨wn,hwU⟩⟩
   have values (i : Fin 9) : ∃ y : (rt_model_l D nd).Domain,
       Rd_entry_d (ε.bound (i.castAdd 8)).val.val y.val.val t := by
-    obtain ⟨y,hy,xy⟩ := common.injection.1.2.2 (ε.bound (i.castAdd 8)).val.val
+    obtain_dep ⟨y,hy,xy⟩ := common.injection.1.2.2 (ε.bound (i.castAdd 8)).val.val
       ((common.carrier _).mpr ⟨(ε.bound _).val.property,all _⟩)
     exact ⟨⟨⟨y,hy⟩,inside y ((common.image y).mpr
       ⟨_,(common.carrier _).mpr ⟨(ε.bound _).val.property,all _⟩,xy⟩)⟩,xy⟩
-  obtain ⟨v',images⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨v',images⟩ := Classical.axiomOfChoice values
   let υ := η.push (v' 8) |>.push (v' 7) |>.push (v' 6) |>.push (v' 5) |>.push (v' 4)
     |>.push (v' 3) |>.push (v' 2) |>.push (v' 1) |>.push (v' 0)
   have linked : ∀ i, Rd_entry_d (ε.bound i).val.val (υ.bound i).val.val t :=
@@ -948,13 +950,13 @@ theorem Ic_common_d.numeric_l
           have point : Rd_entry_d w (υ.bound (ix i)).val.val t :=
             Eq.mp (congrArg (fun x => Rd_entry_d x (υ.bound (ix i)).val.val t) eq₀) (linked (ix i))
           exact Or.inl ⟨eq₀,common.injection.1.1.2 w _ w' point digits.1⟩
-        · obtain ⟨a,_,ha⟩ := (source.image _).mp hi
+        · obtain_dep ⟨a,_,ha⟩ := (source.image _).mp hi
           exact Or.inr ⟨a,ha,(digits.2 a _).mpr ⟨_,ha,linked (ix i)⟩⟩)).mp truth
     exact (Formula.satisfies_bind υ f φ).mpr ((Formula.closed_env_l φ closed eqυ).mpr moved)
   have hω' : (η.bound 0).val = wn' := Subtype.ext hwη
   have hwD : Yn.mem wn' D := hω' ▸ (η.bound 0).property
   simp only [ee_numeric0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff]
-  refine ⟨v' 8,v' 7,v' 6,v' 5,v' 4,v' 3,v' 2,v' 1,v' 0,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  refine_pack ⟨v' 8,v' 7,v' 6,v' 5,v' 4,v' 3,v' 2,v' 1,v' 0,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · let ix : Fin 2 → Fin 17 := Fin.cases 9 (fun _ => 4)
     let f : Fin 2 → Term 17 := Fin.cases (.bound 9) (fun _ => .bound 4)
     exact move ee_largest_program0_m ee_largest_program0_closed_l ix f (Fin.cases rfl (fun _ => rfl))
@@ -1021,7 +1023,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Domain}
     (hω : M.IsOmega ω) (numbers : Rr_layer_d I ω B R w z) (rootExt : Rf_ext_d I B R)
@@ -1035,7 +1037,7 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
     (hA : M.mem A D) (names : Tn_names_d (η.bound 2).val (η.bound 3).val A)
     (valid : Formula.satisfies ρ ee_numeric0_m) : Formula.satisfies η ee_numeric0_m := by
   simp only [ee_numeric0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
-  obtain ⟨l, v, d, e, zg, zh, zi, ze, kw, pg, cg, ph, ch, pi, pair, ci, pe, ce⟩ := valid
+  obtain_dep ⟨l, v, d, e, zg, zh, zi, ze, kw, pg, cg, ph, ch, pi, pair, ci, pe, ce⟩ := valid
   let ε := ρ.push l |>.push v |>.push d |>.push e |>.push zg |>.push zh |>.push zi |>.push ze |>.push kw
   have metaG := pg
   simp only [ee_largest_program_m, Formula.satisfies_bind, ee_largest_program0_m,
@@ -1053,7 +1055,7 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
   have metaE := pe
   simp only [ee_stretch_program_m, Formula.satisfies_bind, ee_stretch_program0_m,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at metaE
-  obtain ⟨hn, hv, hd, he, hz, _⟩ := metaE
+  obtain_dep ⟨hn, hv, hd, he, hz, _⟩ := metaE
   have hn : M.mem (ρ.bound 2).val ω := hωρ ▸ hn
   have hv : M.mem v.val ω := hωρ ▸ hv
   have hd : M.mem d.val ω := hωρ ▸ hd
@@ -1071,9 +1073,9 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
   have hωD : M.mem ω D := hwη ▸ (η.bound 0).property
   have num a (ha : M.mem a ω) := dt ω hωD a ha
   have hkw : M.mem kw.val D := by
-    obtain ⟨_, F, _, _, _, _, cp, slots⟩ := ciM
+    obtain_dep ⟨_, F, _, _, _, _, cp, slots⟩ := ciM
     have hF := (cp.mem_l M dt ((same 6).symm ▸ (η.bound 6).property)).2
-    obtain ⟨i, ni⟩ := num_exists_l (ZF.modelsKP hZF) 1
+    obtain_dep ⟨i, ni⟩ := num_exists_l (ZF.modelsKP hZF) 1
     exact (rd_entry_transitive_l dt hF (slots 1 i ni)).2
   let l' : (rt_model_l D nd).Domain := ⟨l.val, num _ hl⟩
   let v' : (rt_model_l D nd).Domain := ⟨v.val, num _ hv⟩
@@ -1102,7 +1104,7 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
     exact (smap_numeric_peer_l hZF hω numbers rootExt xt yt mb mx my j k iC iD ct dt nc nd φ hc
       (Definitional.Env.substitute ε f) (Definitional.Env.substitute υ f) same' low).mp ((Formula.satisfies_bind ε f φ).mp truth)
   simp only [ee_numeric0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff]
-  refine ⟨l', v', d', e', zg', zh', zi', ze', kw', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨l', v', d', e', zg', zh', zi', ze', kw', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · let f : Fin 2 → Term 17 := Fin.cases (.bound 9) (fun _ => .bound 4)
     exact move ee_largest_program0_m ee_largest_program0_closed_l f (Fin.cases rfl (fun _ => rfl))
       (Fin.cases (Or.inl hωρ) (fun _ => Or.inr hg)) pg

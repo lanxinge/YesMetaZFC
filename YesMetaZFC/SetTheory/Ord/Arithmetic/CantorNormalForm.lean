@@ -10,16 +10,16 @@ namespace Definitional
 namespace Project
 namespace UnarySchema
 /-- 当前序数存在以固定 `ω` 为底的有限 Cantor 正规形。 -/
-private def cantorNormalFormExistence (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+private noncomputable def cantorNormalFormExistence (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ[Formula.isCantorNormalForm_freeClosed 𝒞 _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl]
     .existsE <| .existsE <| .existsE <| .existsE <| Formula.isCantorNormalForm 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) Term.newest
 /-- 当前指数的 `ω` 幂严格越过固定序数。 -/
-private def ordinalExponentiationStrictUpperBound (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+private noncomputable def ordinalExponentiationStrictUpperBound (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ[⟨Formula.isOrdinalExponentiation_freeClosed 𝒞 _ _ _ rfl rfl rfl, rfl, rfl⟩]
     .existsE <| .conj (Formula.isOrdinalExponentiation 𝒞
       Term.newest (.bound 2) (.bound 1)) (.mem (.bound 3) Term.newest)
 /-- 当前序数的任意两套同上界 Cantor 正规形完全相等。 -/
-private def cantorNormalFormBelowUniqueness (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+private noncomputable def cantorNormalFormBelowUniqueness (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ[⟨⟨Formula.isCantorNormalFormBelow_freeClosed 𝒞 _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl,
       Formula.isCantorNormalFormBelow_freeClosed 𝒞 _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl⟩,
       (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,

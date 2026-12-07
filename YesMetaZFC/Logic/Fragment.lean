@@ -28,52 +28,52 @@ structure Fragment where
   deriving Repr
 namespace Fragment
 /-- 只有隶属原子、没有函数符号和原生等词的纯集合论有限语言。 -/
-def pureSetTheory : Fragment where
+noncomputable def pureSetTheory : Fragment where
   equality := false
   functionSymbols := false
   infinitaryConnectives := false
   infinitaryQuantifierBlocks := false
   secondOrder := .none
 /-- 纯集合论的 `L_{κ,κ}` 扩展；底层原子语言仍然只有隶属。 -/
-def infinitaryPureSetTheory : Fragment where
+noncomputable def infinitaryPureSetTheory : Fragment where
   equality := false
   functionSymbols := false
   infinitaryConnectives := true
   infinitaryQuantifierBlocks := true
   secondOrder := .none
 /-- 当前 ATP/DAG 首要迁移目标：有限一阶等词逻辑。 -/
-def firstOrderEq : Fragment where
+noncomputable def firstOrderEq : Fragment where
   equality := true
   functionSymbols := true
   infinitaryConnectives := false
   infinitaryQuantifierBlocks := false
   secondOrder := .none
 /-- 后续 `L_{κ,κ}` 研究层的预留档位。 -/
-def infinitaryFirstOrder : Fragment where
+noncomputable def infinitaryFirstOrder : Fragment where
   equality := true
   functionSymbols := true
   infinitaryConnectives := true
   infinitaryQuantifierBlocks := true
   secondOrder := .none
 /-- 二阶 Henkin 语义，适合后续做自动化友好的 replay 规则。 -/
-def secondOrderHenkin : Fragment where
+noncomputable def secondOrderHenkin : Fragment where
   equality := true
   functionSymbols := true
   infinitaryConnectives := false
   infinitaryQuantifierBlocks := false
   secondOrder := .henkin
 /-- Full second-order semantics 进入系统，但默认不进入自动化搜索承诺。 -/
-def secondOrderFull : Fragment where
+noncomputable def secondOrderFull : Fragment where
   equality := true
   functionSymbols := true
   infinitaryConnectives := false
   infinitaryQuantifierBlocks := false
   secondOrder := .full
 /-- 二阶默认档位：Henkin，供证书 replay 和部分自动化优先消费。 -/
-def defaultSecondOrder : Fragment :=
+noncomputable def defaultSecondOrder : Fragment :=
   secondOrderHenkin
 /-- 片段到自动化承诺的公开策略。 -/
-def automationSupport (fragment : Fragment) : AutomationSupport :=
+noncomputable def automationSupport (fragment : Fragment) : AutomationSupport :=
   match fragment.secondOrder with
   | .full => .semanticOnly
   | .henkin => .partialAuto

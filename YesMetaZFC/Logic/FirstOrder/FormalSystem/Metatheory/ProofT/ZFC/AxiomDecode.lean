@@ -9,13 +9,13 @@ set_option autoImplicit false
 
 namespace ProjectDecode
 /-- schema 项只允许作用域内的束缚变量；自由变量不满足 schema 的闭性要求。 -/
-def term (depth : Nat) : Tree → Option (Project.Term depth)
+noncomputable def term (depth : Nat) : Tree → Option (Project.Term depth)
   | .node 0 [indexTree] => do
       let index ← scalar indexTree
       if h : index < depth then some (.bound ⟨index, h⟩) else none
   | _ => none
 
-def formula (depth : Nat) (tree : Tree) : Option (Project.Formula 1 depth) :=
+noncomputable def formula (depth : Nat) (tree : Tree) : Option (Project.Formula 1 depth) :=
       match tree with
       | .node 0 [] => some .falsum
       | .node 1 [] => some .truth
@@ -38,17 +38,17 @@ def formula (depth : Nat) (tree : Tree) : Option (Project.Formula 1 depth) :=
       | _ => none
 termination_by sizeOf tree
 
-def unarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.UnarySchema parameterCount) := do
+noncomputable def unarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.UnarySchema parameterCount) := do
   let body ← formula (parameterCount + 1) tree
   if h : body.FreeClosed then some ⟨closedₛ[h] body⟩ else none
 
-def binarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.BinarySchema parameterCount) := do
+noncomputable def binarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.BinarySchema parameterCount) := do
   let body ← formula (parameterCount + 2) tree
   if h : body.FreeClosed then some ⟨closedₛ[h] body⟩ else none
 end ProjectDecode
 
 /-- 标签 0–7 是固定公理，8 与 9 携带参数数目及 schema 体。 -/
-def zfc_base_axiom_decode : Tree → Option ZFCAxiomCertificate
+noncomputable def zfc_base_axiom_decode : Tree → Option ZFCAxiomCertificate
   | .node 0 [] => some .extensionality
   | .node 1 [] => some .emptySet
   | .node 2 [] => some .pairing
@@ -66,6 +66,6 @@ def zfc_base_axiom_decode : Tree → Option ZFCAxiomCertificate
   | _ => none
 
 /-- 完整支撑公理理论的可计算解码入口。 -/
-def intrinsic_zfc_axiom_decode : AxiomDecoder intrinsic_zfc_axiom_presentation :=
+noncomputable def intrinsic_zfc_axiom_decode : AxiomDecoder intrinsic_zfc_axiom_presentation :=
   AxiomDecoder.union zfc_base_axiom_decode intrinsic_proof_axiom_decode
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

@@ -15,8 +15,8 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureTransformStage.expansion hℳ
 
@@ -24,19 +24,19 @@ inductive Kind where
   | specialization | vacuousQuantifier | equalitySubstitution
   deriving DecidableEq
 
-def parameters : Kind → SortContext S
+noncomputable def parameters : Kind → SortContext S
   | .specialization | .vacuousQuantifier => [s,s]
   | .equalitySubstitution => [s,s,s,s]
-def constructor (kind : Kind) : Term S [] (parameters kind) s := match kind with
+noncomputable def constructor (kind : Kind) : Term S [] (parameters kind) s := match kind with
   | .specialization => specialization_axiom_code_term (.fvar .here) (.fvar (.there .here))
   | .vacuousQuantifier => vacuous_quantifier_axiom_code_term (.fvar .here) (.fvar (.there .here))
   | .equalitySubstitution => equality_substitution_axiom_code_term (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
-def condition : Kind → Formula S [] [s]
+noncomputable def condition : Kind → Formula S [] [s]
   | .specialization => specialization_axiom_condition (.fvar .here)
   | .vacuousQuantifier => vacuous_quantifier_axiom_condition (.fvar .here)
   | .equalitySubstitution => equality_substitution_axiom_condition (.fvar .here)
-def member (kind : Kind) : Formula ℒ [] [setSort] := openFormula PureTransformStage.interpretation (condition kind)
-def graph (kind : Kind) : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension (member kind)
+noncomputable def member (kind : Kind) : Formula ℒ [] [setSort] := openFormula PureTransformStage.interpretation (condition kind)
+noncomputable def graph (kind : Kind) : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension (member kind)
 
 theorem constructor_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind)
     (args : Values (E hℳ).model.Carrier (parameters kind)) :
@@ -56,17 +56,17 @@ theorem constructor_witness (𝒩 : Structure.{0,0,0,x} S) (kind : Kind) (code :
   case specialization =>
     change (∃ body replacement result, _ ∧ (_ ∧ code =
       (constructor .specialization).eval (templateEnv (.cons body (.cons result .nil)) : Env 𝒩 [] [s,s]))) at h
-    obtain ⟨body,_,result,_,_,rfl⟩ := h
+    obtain_dep ⟨body,_,result,_,_,rfl⟩ := h
     exact ⟨.cons body (.cons result .nil),rfl⟩
   case vacuousQuantifier =>
     change (∃ antecedent variableIndex body, _ ∧ (_ ∧ code =
       (constructor .vacuousQuantifier).eval (templateEnv (.cons antecedent (.cons body .nil)) : Env 𝒩 [] [s,s]))) at h
-    obtain ⟨antecedent,_,body,_,_,rfl⟩ := h
+    obtain_dep ⟨antecedent,_,body,_,_,rfl⟩ := h
     exact ⟨.cons antecedent (.cons body .nil),rfl⟩
   case equalitySubstitution =>
     change (∃ variableIndex replacement body result, _ ∧ code =
       (constructor .equalitySubstitution).eval (templateEnv (.cons variableIndex (.cons replacement (.cons body (.cons result .nil)))) : Env 𝒩 [] [s,s,s,s])) at h
-    obtain ⟨variableIndex,replacement,body,result,_,rfl⟩ := h
+    obtain_dep ⟨variableIndex,replacement,body,result,_,rfl⟩ := h
     exact ⟨.cons variableIndex (.cons replacement (.cons body (.cons result .nil))),rfl⟩
 
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)

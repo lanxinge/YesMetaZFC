@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_archive_d.finish_round_l
     {Ω c₀ X₀ R₀ c X R d Y S j k L l U V Γ g D t wr zr zx zy γ₀ D₀ C₀ C γ K z Da m i δ H : M.Domain}
@@ -84,16 +84,16 @@ theorem Td_archive_d.finish_round_l
         (ψ.bound 4).val (ψ.bound 1).val (ψ.bound 2).val zy (ψ.bound 20).val D₀ k := by
   intro Yn native J
   have hX := ZF.modelsKP (ZFC.models_zf_l ((root.map_l hZF hΩ mx left).native_l I hZF hΩ))
-  obtain ⟨b,pair,answer,keys⟩ := common.demand_answer_l hZF hΩ root mx my left right rootNumbers
+  obtain_dep ⟨b,pair,answer,keys⟩ := common.demand_answer_l hZF hΩ root mx my left right rootNumbers
     ρ round ι issued η reply links sourceNumbers targetNumbers below ft restrict pred points names cap
     target square omegaLow lettersLow
-  obtain ⟨h,n,m',Da',r,E,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,archive⟩ :=
+  obtain_dep ⟨h,n,m',Da',r,E,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,archive⟩ :=
     old.answer_l hZF (i := i) hΩ hm sequence my native mx hX left ρ round rootLow lettersRoot treeRoot
       depth chosen alphabetCode powerCount supportBelow sourceNumbers below
       small cofinal common square (Or.inr rfl) ι issued index b (η.bound 5) (η.bound 10) pair answer keys real
-  obtain ⟨y,t,ψ,hy,even,odd,digit,aux,value,head,successor,valid,increase,history⟩ :=
+  obtain_dep ⟨y,t,ψ,hy,even,odd,digit,aux,value,head,successor,valid,increase,history⟩ :=
     td_issued_next_l native ι issued ending hn fn position clock hx
-  obtain ⟨n',hn',idx⟩ := targetNumbers.injection.1.2.2 m' hm'
+  obtain_dep ⟨n',hn',idx⟩ := targetNumbers.injection.1.2.2 m' hm'
   have step : Yn.SuccessorOf ⟨n',hn'⟩ (ι.bound 19) :=
     targetNumbers.successor_l I hZF.1 native.1 (ι.bound 19) ⟨n',hn'⟩ index idx sm
   have eq := congrArg Subtype.val (step.eq native.1 successor)
@@ -110,7 +110,7 @@ theorem Td_archive_d.finish_round_l
       (ψ.bound 4).val (ψ.bound 1).val (ψ.bound 2).val zy (ψ.bound 20).val D₀ k :=
     (congrArg Subtype.val (head 4)).symm ▸ (congrArg Subtype.val (head 1)).symm ▸
       (congrArg Subtype.val (head 2)).symm ▸ kept
-  exact ⟨b,h,n,m',Da',r,E,pair,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,
+  exact_pack ⟨b,h,n,m',Da',r,E,pair,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,
     y,t,ψ,hy,even,odd,digit,aux,value,head,successor,valid,index',increase,bound,history,archive'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

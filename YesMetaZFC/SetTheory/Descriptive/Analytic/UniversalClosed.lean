@@ -24,27 +24,27 @@ theorem uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   classical
   let ρ : Env M 5 := ((((⟨fun _ => A, fun _ => A⟩ : Env M 1).push B).push J).push E).push z
   let φ : UnarySchema 5 := { code := closedₛ uc_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain_dep ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ B
   have hC q : M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q :=
     (hC' q).trans (and_congr_right fun _ => readₛ uc_sat_l I _ _ _ _ _ _ _)
-  obtain ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
+  obtain_dep ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun q hq => ((hC q).mp hq).1, U, hU, ⟨fun q hq => ((hU q).mp hq).1, ?_⟩⟩, hC⟩
   intro q hq
-  obtain ⟨hqB, hqC⟩ := (hU q).mp hq
-  obtain ⟨p, x, hpf, hxf, pair⟩ := rp_decode_l I hZF hJ ((hB.2 q).mp hqB)
-  obtain ⟨s, hs, hsx, bad⟩ : ∃ s, M.mem s A ∧ M.MemberSubset s x ∧ Nv_d I E p s z := by
+  obtain_dep ⟨hqB, hqC⟩ := (hU q).mp hq
+  obtain_dep ⟨p, x, hpf, hxf, pair⟩ := rp_decode_l I hZF hJ ((hB.2 q).mp hqB)
+  obtain_dep ⟨s, hs, hsx, bad⟩ : ∃ s, M.mem s A ∧ M.MemberSubset s x ∧ Nv_d I E p s z := by
     exact Classical.byContradiction (fun h => hqC ((hC q).mpr ⟨hqB, p, x, (hB.2 p).mpr hpf, (hB.2 x).mpr hxf,
       pair, fun s hs sub hb => h ⟨s, hs, sub, hb⟩⟩))
-  obtain ⟨n, t, u, hn, ht, hu, obs⟩ := no_and_l I hZF hB.1 hxf hpf
+  obtain_dep ⟨n, t, u, hn, ht, hu, obs⟩ := no_and_l I hZF hB.1 hxf hpf
     (no_sub_l I hZF hB.1 hA hxf hpf hs hsx) (no_nv_l I hZF hB.1 hxf hpf bad)
   have htf := ht.isSetFunctionFromTo hxf (hB.1.transitive (ZF.modelsKP hZF) n hn)
   have huf := hu.isSetFunctionFromTo hpf (hB.1.transitive (ZF.modelsKP hZF) n hn)
-  obtain ⟨r, hrf, rp⟩ := rp_exists_l I hZF hJ huf htf
+  obtain_dep ⟨r, hrf, rp⟩ := rp_exists_l I hZF hJ huf htf
   refine ⟨r, (hA r).mpr ⟨n, hn, hrf⟩, (rp_subset_l I hJ huf htf rp pair).mpr
     ⟨(ds_restrict_iff_l I huf hpf.1).mp hu, (ds_restrict_iff_l I htf hxf.1).mp ht⟩, fun q' hq' hrq => ?_⟩
   apply (hU q').mpr
   refine ⟨hq', fun hc => ?_⟩
-  obtain ⟨_, p', x', _, _, pair', val⟩ := (hC q').mp hc
+  obtain_dep ⟨_, p', x', _, _, pair', val⟩ := (hC q').mp hc
   have sub := (rp_subset_l I hJ huf htf rp pair').mp hrq
   have ob := obs x' p' sub.2 sub.1
   exact val s hs ob.1 ob.2
@@ -56,11 +56,11 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
     ∃ C, Cl_d A B C ∧ (∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q) ∧
       ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
   classical
-  obtain ⟨o, ho, hoω⟩ := hB.1.1.2 z hzω
+  obtain_dep ⟨o, ho, hoω⟩ := hB.1.1.2 z hzω
   have noz : o ≠ z := fun e => hz z (e ▸ ho.predecessor_mem)
-  obtain ⟨C, hc, ec⟩ := uc_closed_l I hZF hB hA hJ E z
+  obtain_dep ⟨C, hc, ec⟩ := uc_closed_l I hZF hB hA hJ E z
   refine ⟨C, hc, ec, fun K hk => ?_⟩
-  obtain ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
+  obtain_dep ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
   let ρ : Env M 3 := ((⟨fun _ => T, fun _ => T⟩ : Env M 1).push z).push o
   let φ : BinarySchema 3 := {
     code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))
@@ -68,7 +68,7 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
   have hp s v : φ.denote ρ s v ↔ (M.mem s T ∧ v = o) ∨ (¬ M.mem s T ∧ v = z) := by
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff]; rfl
-  obtain ⟨G, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := ω)
+  obtain_dep ⟨G, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := ω)
     (fun s _ => by
       by_cases hs : M.mem s T
       · exact ⟨o, (hp s o).mpr (Or.inl ⟨hs, rfl⟩)⟩
@@ -81,7 +81,7 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
       · exact (ht hu).elim
       · exact hv.trans hw.symm)
     (fun s v _ hv => ((hp s v).mp hv).elim (fun h => h.2.symm ▸ hoω) (fun h => h.2.symm ▸ hzω))
-  obtain ⟨p, hpf, ep⟩ := nv_encode_l I hZF he hg hzω
+  obtain_dep ⟨p, hpf, ep⟩ := nv_encode_l I hZF he hg hzω
   have zero s (hs : M.mem s A) : Nv_d I E p s z ↔ ¬ M.mem s T := by
     refine (ep s z hs).trans (((eg s z).trans (and_congr_right fun _ => hp s z)).trans ⟨?_, ?_⟩)
     · exact fun h => h.2.elim (fun h => (noz h.2.symm).elim) And.left
@@ -94,18 +94,18 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
       fun h s hs sub hz => (zero s hs).mp hz (h s hs sub)⟩
   refine (ec q).trans ⟨?_, ?_⟩
   · rintro ⟨_, p', x', hp', hx', pair', val⟩
-    obtain ⟨ep, ex⟩ := rp_injective_l I hZF.1 hJ ((hB.2 p').mp hp') ((hB.2 x').mp hx') hpf hxf pair' pair
+    obtain_dep ⟨ep, ex⟩ := rp_injective_l I hZF.1 hJ ((hB.2 p').mp hp') ((hB.2 x').mp hx') hpf hxf pair' pair
     subst p' x'
     exact (body x).mpr ⟨hx, value.mp val⟩
   · intro hxK
-    exact ⟨hq, p, x, (hB.2 p).mpr hpf, hx, pair, value.mpr ((body x).mp hxK).2⟩
+    exact_pack ⟨hq, p, x, (hB.2 p).mpr hpf, hx, pair, value.mpr ((body x).mp hxK).2⟩
 
 theorem universal_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
     ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
-  obtain ⟨E,he⟩ := ha
-  obtain ⟨z,hz,hzω⟩ := hB.1.1.1
-  obtain ⟨C,hc,_,all⟩ := universal_closed_data_l I hZF hB hA he hJ hz hzω
+  obtain_dep ⟨E,he⟩ := ha
+  obtain_dep ⟨z,hz,hzω⟩ := hB.1.1.1
+  obtain_dep ⟨C,hc,_,all⟩ := universal_closed_data_l I hZF hB hA he hJ hz hzω
   exact ⟨C,hc,all⟩
 
 end YesMetaZFC.SetTheory.Descriptive

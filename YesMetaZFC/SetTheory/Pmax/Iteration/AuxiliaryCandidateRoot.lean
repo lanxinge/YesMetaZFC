@@ -7,12 +7,12 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP (ZFC.models_zf_l CM)
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
+local_alias "I" => kp_pair_l K
 
 /-- 正则遗传截面在母背景中具有完整内部分离及各序数上的统一化。 -/
-def Il_section_theory_d (Z₀ : M.Models ZF) (ω : M.Domain) {d N S : M.Domain}
+noncomputable def Il_section_theory_d (Z₀ : M.Models ZF) (ω : M.Domain) {d N S : M.Domain}
     (src : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) d N S)
     (kp : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z₀)) (R := S) src.1.2.1).Models KP) : Prop :=
   let J := kp_pair_l (ZF.modelsKP Z₀)
@@ -38,11 +38,11 @@ theorem il_window_candidate_root_l {ω N d S : M.Domain}
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src trN
   have wfL : WellFounded L.mem := Subrelation.wf (fun h => (image_member_l e ei full).mpr h) (InvImage.wf e wf)
-  obtain ⟨_,reg,wχ,_,_,hw₀,_,_,oκ,_,_,_,_,hered,tr,kX,_,_,_,_⟩ := seed
+  obtain_dep ⟨_,reg,wχ,_,_,hw₀,_,_,oκ,_,_,_,_,hered,tr,kX,_,_,_,_⟩ := seed
   have hw' := il_aux_omega_image_l kp wfL Z.1 e ei full hw₀
   have eq : (s 0).val = ω := Z.1.eq_of_same_members _ _ fun x => ⟨hw'.2 ω hw.1 x,hw.2 _ hw'.1 x⟩
   let cut := image_smem_l e ei full kp K root
-  obtain ⟨kD,th,un⟩ := theory (s 0) χ (s 7) hw₀ wχ reg hered (image_transitive_l e full tr) cut
+  obtain_dep ⟨kD,th,un⟩ := theory (s 0) χ (s 7) hw₀ wχ reg hered (image_transitive_l e full tr) cut
   have ord := image_ordinal_l e ei full kp.1 (fun _ => KP.mem_minimal_exists_d K) oκ
   exact ⟨cut,kD,eq.symm ▸ th,eq.symm ▸ un _ ((image_member_l e ei full).mpr kX) ord⟩
 
@@ -63,15 +63,15 @@ theorem il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
       (smdl_structure_l I (R := (s 8).val) target.1.2.1).Models KP ∧
       Sc_theory_d I (s 0).val (s 7).val (s 8).val ∧ Sc_uniform_d I (s 0).val (s 7).val (s 8).val (s 5).val := by
   let L := smdl_structure_l I (R := S) dst.1.2.1
-  obtain ⟨_,_,_,_,_,wL,_,_,_,_,_,_,_,hH,_,_,_,_,sm,_⟩ := seed
+  obtain_dep ⟨_,_,_,_,_,wL,_,_,_,_,_,_,_,hH,_,_,_,_,sm,_⟩ := seed
   let ρ : Env L 2 := ⟨Fin.cases χ' (fun _ => s 7),fun _ => χ'⟩
   have native : Mh_hereditary_d Z dst χ'.val (s 7).val :=
     ⟨χ'.property,(s 7).property,(h_sat_l (kp_pair_l kn) kn.1 ρ (.bound 0) (.bound 1)).mpr hH⟩
   have xB : M.mem X B := old.elim fun _ ⟨h,_⟩ => h
-  obtain ⟨Y,_,xy⟩ := map.1.1.2.2 X xB
+  obtain_dep ⟨Y,_,xy⟩ := map.1.1.2.2 X xB
   have same := mh_hereditary_unique_l Z dst kn (mh_hereditary_image_l Z hw src dst map χj xy old) native
   subst Y
-  obtain ⟨_,_,_,c,U,f,model,arrow,point,kp,closed,uniform⟩ :=
+  obtain_dep ⟨_,_,_,c,U,f,model,arrow,point,kp,closed,uniform⟩ :=
     mh_candidate_root_image_l Z wf hw bt nt src dst map χj xy κj old trX kX root kc th un
   have full := smem_full_l I dst nt
   have inj : Function.Injective (fun x : L.Domain => x.val) := fun _ _ h => Subtype.ext h
@@ -81,6 +81,6 @@ theorem il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
     (InvImage.wf Subtype.val wf)
   have w := il_aux_omega_image_l kn wfL Z.1 Subtype.val inj full wL
   have eq : ω = (s 0).val := Z.1.eq_of_same_members _ _ fun x => ⟨hw.2 _ w.1 x,w.2 ω hw.1 x⟩
-  exact ⟨f,model,arrow,point,kp,eq ▸ closed,eq ▸ uniform⟩
+  exact_pack ⟨f,model,arrow,point,kp,eq ▸ closed,eq ▸ uniform⟩
 
 end YesMetaZFC.SetTheory.Pmax

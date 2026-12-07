@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.
 universe u
 variable {M : Structure.{u}}
 
-private def co_large_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 1 :=
+private noncomputable def co_large_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 1 :=
   co_close_params_m n (mb_class_branch_m T R H (fun i => .bound i.castSucc) (.bound (Fin.last n)))
 
 private theorem co_large_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
@@ -31,7 +31,7 @@ private theorem co_large_branch_valid_l {n} (T : UnarySchema n) (R H : BinarySch
     exact small 0
   have kθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ kσ)
     (fun lt => lim.1.transitive σ lt κ.val kσ)
-  obtain ⟨c,S,src⟩ := smdl_membership_l I Z ⟨κ.val,κ.property⟩
+  obtain_dep ⟨c,S,src⟩ := smdl_membership_l I Z ⟨κ.val,κ.property⟩
   let P := smdl_structure_l I (R := S) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have ext := smem_ext_l I src.1 src.2 tr Z.1
@@ -42,8 +42,8 @@ private theorem co_large_branch_valid_l {n} (T : UnarySchema n) (R H : BinarySch
   exact (smem_formula_l I src ny _ η).mpr sat
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个大壳泛型中的高度是原序数的检查值，树参数遍历全部迫后元素。 -/
 theorem co_large_slice_branch_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
@@ -66,7 +66,7 @@ theorem co_large_slice_branch_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
     let E := ext_structure_l (il_weak_names_l kp wf Q) G
     ∀ e : L.Domain → E.Domain, (∀ a, (e a).val = ground_map_l L wf a) → Mb_branch_schema_d E (e κ) := by
   intro L E e ev n A B C ρ
-  obtain ⟨_,cof⟩ := cf.hasCofinalSequence
+  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)

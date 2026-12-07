@@ -14,7 +14,7 @@ set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .finiteSubsetCollection => PureBoundedDefinitions.graph .finiteSubsetCollection
@@ -23,11 +23,11 @@ def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
   | .finiteSequenceSpace => PureFiniteSequenceSpace.graph
   | symbol => PureStageTwoBase.functionGraph symbol
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .finiteSubsetCollection | .powerSetBijection | .indexOrder | .finiteSequenceSpace => true
   | symbol => PureStageTwoBase.functionCovered symbol
 
-def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureNaturalRelations.interpretation.relation

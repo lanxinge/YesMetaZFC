@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theorem mh_product_model_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
@@ -25,18 +25,18 @@ private theorem mh_product_model_l {c X R : M.Domain} (src : Smem_d I c X R) (tr
     constructor
     · intro hx
       let y : L.Domain := ⟨x,tr p.val p.property x hx⟩
-      obtain ⟨u,hu,v,hv,uv⟩ := (h y).mp ((mem y p).mpr hx)
+      obtain_dep ⟨u,hu,v,hv,uv⟩ := (h y).mp ((mem y p).mpr hx)
       exact ⟨u.val,(mem u a).mp hu,v.val,(mem v b).mp hv,(code y u v).mp uv⟩
     · rintro ⟨u,hu,v,hv,xuv⟩
       let s : L.Domain := ⟨u,tr a.val a.property u hu⟩
       let t : L.Domain := ⟨v,tr b.val b.property v hv⟩
-      obtain ⟨y,yst⟩ := (kp_pair_l kp).total s t
+      obtain_dep ⟨y,yst⟩ := (kp_pair_l kp).total s t
       have eq := (I).unique ((code y s t).mp yst) xuv
       exact eq ▸ (mem y p).mp ((h y).mpr ⟨s,(mem s a).mpr hu,t,(mem t b).mpr hv,yst⟩)
   · intro h x
     constructor
     · intro hx
-      obtain ⟨u,hu,v,hv,uv⟩ := (h x.val).mp ((mem x p).mp hx)
+      obtain_dep ⟨u,hu,v,hv,uv⟩ := (h x.val).mp ((mem x p).mp hx)
       let s : L.Domain := ⟨u,tr a.val a.property u hu⟩
       let t : L.Domain := ⟨v,tr b.val b.property v hv⟩
       exact ⟨s,(mem s a).mpr hu,t,(mem t b).mpr hv,(code x s t).mpr uv⟩

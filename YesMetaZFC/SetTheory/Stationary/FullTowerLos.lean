@@ -11,14 +11,14 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω) (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
   (carrier : Ft_refines_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V P)
   (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (generic : Generic_d M P R P G)
-local notation "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
+local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 include hω hV carrier order generic
 
 /-- 覆盖全部外部有限参数纯公式；不限制复杂度，也不假设商良基。 -/
@@ -92,10 +92,10 @@ theorem ft_extensional_l : Extensional (N) := by
         (source_core_sat_l (Formula.extensionalEq (.bound 0) (.bound 1)) ρ).mpr same
       have holds := (ft_los_l hZFC hω hV carrier order generic φ (st_eq_closed_l _ _ rfl rfl) r ρ
         (fun _ => rfl) o).mp raw
-      obtain ⟨a, ha, cover, truth⟩ := holds
+      obtain_dep ⟨a, ha, cover, truth⟩ := holds
       apply Quotient.sound (s := ft_setoid_l hZF order generic)
       refine ⟨a, ha, cover 0, cover 1, fun z hz => ?_⟩
-      obtain ⟨w, hw, h⟩ := truth z hz
+      obtain_dep ⟨w, hw, h⟩ := truth z hz
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 原始全塔商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
@@ -110,7 +110,7 @@ theorem ft_models_zfc_l : (N).Models ZFC := by
   have ground : Definitional.Semantics.satisfies Semantics.interpretation
       (⟨Fin.elim0, fun _ => o⟩ : Env M 0) φ :=
     (source_core_sat_l sentence.formula _).mpr (hZFC.2 sentence hs (fun _ => o))
-  obtain ⟨a, ha⟩ := generic.inhabited
+  obtain_dep ⟨a, ha⟩ := generic.inhabited
   have holds : Ft_holds_d hZF φ r o :=
     ⟨a, ha, fun i => Fin.elim0 i, fun _ _ => ⟨Fin.elim0, fun i => Fin.elim0 i, ground⟩⟩
   exact (source_core_sat_l sentence.formula ρ).mp
@@ -125,20 +125,20 @@ theorem ft_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (images : ∀ i, Ft_image_d hZF order generic (ρ.bound i) (η.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
-  obtain ⟨r, hr⟩ := wt_collect_l (α := Ft_rep_m I G)
+  obtain_dep ⟨r, hr⟩ := wt_collect_l (α := Ft_rep_m I G)
     (P := fun i r => Ft_const_d I (ρ.bound i) r ∧ ft_class_l hZF order generic r = η.bound i) images
   obtain ⟨o⟩ := M.nonempty
   apply (ft_los_l hZFC hω hV carrier order generic φ hφ r η (fun i => (hr i).2.symm) o).trans
   constructor
   · rintro ⟨a, ha, cover, truth⟩
-    obtain ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
-    obtain ⟨z, hz⟩ := hs.2.2.1
-    obtain ⟨w, hw, ht⟩ := truth z hz
+    obtain_dep ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
+    obtain_dep ⟨z, hz⟩ := hs.2.2.1
+    obtain_dep ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).eval_unique_l I hZF.1 (hw i) ((hr i).1.eval_l hZF (cover i) hz)
     exact (pure_closed_env_l φ hφ same).mp ht
   · intro ht
-    obtain ⟨a, ha, cover⟩ := ft_common_reps_l hZF order generic r
+    obtain_dep ⟨a, ha, cover⟩ := ft_common_reps_l hZF order generic r
     exact ⟨a, ha, cover, fun z hz => ⟨ρ.bound,
       fun i => (hr i).1.eval_l hZF (cover i) hz,
       (pure_closed_env_l φ hφ (ρ := (⟨ρ.bound, fun _ => o⟩ : Env M n)) (η := ρ) rfl).mpr ht⟩⟩

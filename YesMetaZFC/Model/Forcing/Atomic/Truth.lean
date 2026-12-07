@@ -91,17 +91,17 @@ private theorem wit_truth_l (k : Bool) {s t} (hs : Name_d M B s)
   constructor
   · rintro ⟨p, hp, d, b, hd, hpb, he⟩
     have hb := hU.upward p b hp (name_entry_l M hH.1 hd).2 hpb
-    obtain ⟨hn, c, hc, hf, hg⟩ := hH
-    obtain ⟨a, ha, had, hav⟩ := hg H.root d b (hc ▸ hd)
+    obtain_dep ⟨hn, c, hc, hf, hg⟩ := hH
+    obtain_dep ⟨a, ha, had, hav⟩ := hg H.root d b (hc ▸ hd)
     have hr : Rep_d M B d (H.at_node a) := ⟨(name_entry_l M hn hd).1, c, had, hf, hg⟩
     exact (Forcing.val_mem_l U H _).mpr ⟨⟨a, ha⟩, hav.symm ▸ hb, (ih ⟨a, ha⟩ d hr).mp ⟨p, hp, he⟩⟩
   · intro h
-    obtain ⟨a, ha, he⟩ := (Forcing.val_mem_l U H _).mp h
-    obtain ⟨d, hd, hr⟩ := rep_child_l M hH a
-    obtain ⟨p, hp, he⟩ := (ih a d hr).mpr he
-    obtain ⟨q, hq, hqp, hqa⟩ := hU.directed p (H.val a H.root) hp ha
+    obtain_dep ⟨a, ha, he⟩ := (Forcing.val_mem_l U H _).mp h
+    obtain_dep ⟨d, hd, hr⟩ := rep_child_l M hH a
+    obtain_dep ⟨p, hp, he⟩ := (ih a d hr).mpr he
+    obtain_dep ⟨q, hq, hqp, hqa⟩ := hU.directed p (H.val a H.root) hp ha
     have hq' := hU.proper q hq
-    refine ⟨q, hq, d, H.val a H.root, hd, hqa, ?_⟩
+    refine_pack ⟨q, hq, d, H.val a H.root, hd, hqa, ?_⟩
     cases k
     · exact eq_force_lower_weak_l O kp sep hs hr.1 p q (hU.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ he
     · exact eq_force_lower_weak_l O kp sep hr.1 hs p q (hU.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ he
@@ -126,40 +126,40 @@ theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
       have match_to_mem (k : Bool) {s t} (hs : Name_d M B s)
           {p d b} (hp : U p) (hb : U b) (hd : Entry_d M d b s)
           (hm : Eq_match_d M k B R z p s t) : ∃ q, U q ∧ Wit_d M k B R z q d t := by
-        obtain ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
+        obtain_dep ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
         apply generic_pick_sep_l sep hU (wit_defined_l M kp.1 k B R z d t) hr
         intro q hq
         have hqp : Below_d M B R z q p := ⟨hq.1, hq.2.1,
           O.trans q r p hq.1 (hU.proper r hr).1 (hU.proper p hp).1 hq.2.2 hrp⟩
-        obtain ⟨v, e, c, hv, he, hvc, hvE⟩ := hm d b hd q hqp
+        obtain_dep ⟨v, e, c, hv, he, hvc, hvE⟩ := hm d b hd q hqp
           (O.trans q r b hq.1 (hU.proper r hr).1 (name_entry_l M hs hd).2 hq.2.2 hrb)
-        exact ⟨v, hv, e, c, he, hvc, hvE⟩
+        exact_pack ⟨v, hv, e, c, he, hvc, hvE⟩
       constructor
       · rintro ⟨p, hp, he⟩
-        obtain ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs.1 ht.1).mp he
+        obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs.1 ht.1).mp he
         apply SG_set.ext
         intro x
         constructor
         · intro hx
           obtain ⟨c, hc, rfl⟩ := (Forcing.val_mem_l U (G.at_node a) x).mp hx
-          obtain ⟨d, hd, hdG⟩ := rep_child_l M hs c
+          obtain_dep ⟨d, hd, hdG⟩ := rep_child_l M hs c
           exact (left c d hdG).mp (match_to_mem false hs.1 hp hc hd hl)
         · intro hx
           obtain ⟨c, hc, rfl⟩ := (Forcing.val_mem_l U H x).mp hx
-          obtain ⟨d, hd, hdH⟩ := rep_child_l M ht c
+          obtain_dep ⟨d, hd, hdH⟩ := rep_child_l M ht c
           exact (right c d hdH).mp (match_to_mem true ht.1 hp hc hd hr)
       · intro hv
         apply Classical.byContradiction
         intro hn
         have hp := (generic_decide_sep_l O kp.1 sep hU (eq_force_defined_l M kp.1 B R z s t)).elim
           (fun h => False.elim (hn h)) id
-        obtain ⟨p, hp, he⟩ := hp
-        obtain ⟨q, hq, hbad⟩ := generic_pick_sep_l sep hU (bad_defined_l M kp.1 B R z s t) hp
+        obtain_dep ⟨p, hp, he⟩ := hp
+        obtain_dep ⟨q, hq, hbad⟩ := generic_pick_sep_l sep hU (bad_defined_l M kp.1 B R z s t) hp
           (neq_bad_dense_l M kp sep hs.1 ht.1 he)
         have no_wit (k : Bool) {d t} (h : Neg_d M B R z (fun p => Wit_d M k B R z p d t) q)
             (hw : ∃ p, U p ∧ Wit_d M k B R z p d t) (hD : Name_d M B d) (hT : Name_d M B t) : False := by
-          obtain ⟨p, hp, e, b, he, hpb, heq⟩ := hw
-          obtain ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
+          obtain_dep ⟨p, hp, e, b, he, hpb, heq⟩ := hw
+          obtain_dep ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
           have hr' := hU.proper r hr
           apply h r ⟨hr'.1, hr'.2, hrq⟩
           refine ⟨e, b, he, O.trans r p b hr'.1 (hU.proper p hp).1
@@ -171,16 +171,16 @@ theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
               (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ heq
         rcases hbad with ⟨d, b, hd, hqb, hbad⟩ | ⟨d, b, hd, hqb, hbad⟩
         · have hb := hU.upward q b hq (name_entry_l M hs.1 hd).2 hqb
-          obtain ⟨hsN, c, hc, hf, hg⟩ := hs
-          obtain ⟨e, he, hed, heb⟩ := hg a d b (hc ▸ hd)
+          obtain_dep ⟨hsN, c, hc, hf, hg⟩ := hs
+          obtain_dep ⟨e, he, hed, heb⟩ := hg a d b (hc ▸ hd)
           have hdG : Rep_d M B d (G.at_node e) := ⟨(name_entry_l M hsN hd).1, c, hed, hf, hg⟩
           have hm := (Forcing.val_mem_l U (G.at_node a) _).mpr
             ⟨⟨e, he⟩, heb.symm ▸ hb, rfl⟩
           rw [hv] at hm
           exact no_wit false hbad ((left ⟨e, he⟩ d hdG).mpr hm) hdG.1 ht.1
         · have hb := hU.upward q b hq (name_entry_l M ht.1 hd).2 hqb
-          obtain ⟨htN, c, hc, hf, hg⟩ := ht
-          obtain ⟨e, he, hed, heb⟩ := hg H.root d b (hc ▸ hd)
+          obtain_dep ⟨htN, c, hc, hf, hg⟩ := ht
+          obtain_dep ⟨e, he, hed, heb⟩ := hg H.root d b (hc ▸ hd)
           have hdH : Rep_d M B d (H.at_node e) := ⟨(name_entry_l M htN hd).1, c, hed, hf, hg⟩
           have hm := (Forcing.val_mem_l U H _).mpr ⟨⟨e, he⟩, heb.symm ▸ hb, rfl⟩
           rw [← hv] at hm
@@ -196,11 +196,11 @@ theorem mem_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
   · rintro ⟨p, hp, _, h⟩
     apply hw.mp
     exact generic_pick_sep_l sep hU (wit_defined_l M kp.1 false B R z s t) hp
-      (fun q hq => by obtain ⟨r, a, b, hr, ha, hrb, he⟩ := h q hq; exact ⟨r, hr, a, b, ha, hrb, he⟩)
+      (fun q hq => by obtain_dep ⟨r, a, b, hr, ha, hrb, he⟩ := h q hq; exact_pack ⟨r, hr, a, b, ha, hrb, he⟩)
   · intro h
-    obtain ⟨p, hp, a, b, ha, hpb, he⟩ := hw.mpr h
+    obtain_dep ⟨p, hp, a, b, ha, hpb, he⟩ := hw.mpr h
     refine ⟨p, hp, (hU.proper p hp).1, fun q hq => ?_⟩
-    exact ⟨q, a, b, below_refl_l O hq.1 hq.2.1, ha,
+    exact_pack ⟨q, a, b, below_refl_l O hq.1 hq.2.1, ha,
       O.trans q p b hq.1 (hU.proper p hp).1 (name_entry_l M hH.1 ha).2 hq.2.2 hpb,
       eq_force_lower_weak_l O kp sep hG.1 (name_entry_l M hH.1 ha).1 p q (hU.proper p hp).1 hq he⟩
 

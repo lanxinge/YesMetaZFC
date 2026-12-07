@@ -6,23 +6,23 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
-private def cl_raw_value_m : Formula 1 6 :=
+private noncomputable def cl_raw_value_m : Formula 1 6 :=
   .conj (it_map0_m (.bound 0) (.bound 1) (.bound 2) (.bound 5))
     (rd_entry0_m (.bound 3) (.bound 4) (.bound 5))
 
 private theorem cl_raw_value_closed_l : cl_raw_value_m.FreeClosed :=
   ⟨it_map0_m_freeClosed _ _ _ _ rfl rfl rfl rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
 
-private def cl_raw_value_terms_l : Fin 6 → Term 13 :=
+private noncomputable def cl_raw_value_terms_l : Fin 6 → Term 13 :=
   fun i => [.bound 10,.bound 2,.bound 11,.newest,.bound 5,.bound 1].get i
 
-private def cl_tag_eval_l : BinarySchema 6 := {
+private noncomputable def cl_tag_eval_l : BinarySchema 6 := {
   code := closedₛ[by
     refine ⟨⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl,?_⟩
-    refine ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
+    refine_pack ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
       rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,?_⟩
     exact rr_rel_closed_l kpair_convention_l cl_raw_value_m cl_raw_value_closed_l _ _ _ rfl rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))))] .conj (.mem .newest (.bound 7)) <| .existsE <| .existsE <|
@@ -59,9 +59,9 @@ private theorem cl_tag_eval_sat_l {W R e C : M.Domain} (ne : ∃ x, M.mem x W)
     Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
   constructor
   · rintro ⟨hy,i,x,tag,k,kw,f,fw,a,aw,ki,ax,sat⟩
-    exact ⟨hy,i,x,tag,⟨k,kw⟩,⟨f,fw⟩,⟨a,aw⟩,ki,ax,(value i x ⟨k,kw⟩ ⟨f,fw⟩ ⟨a,aw⟩ hy).mp sat⟩
+    exact_pack ⟨hy,i,x,tag,⟨k,kw⟩,⟨f,fw⟩,⟨a,aw⟩,ki,ax,(value i x ⟨k,kw⟩ ⟨f,fw⟩ ⟨a,aw⟩ hy).mp sat⟩
   · rintro ⟨hy,i,x,tag,k,f,a,ki,ax,h⟩
-    exact ⟨hy,i,x,tag,k.val,k.property,f.val,f.property,a.val,a.property,ki,ax,(value i x k f a hy).mpr h⟩
+    exact_pack ⟨hy,i,x,tag,k.val,k.property,f.val,f.property,a.val,a.property,ki,ax,(value i x k f a hy).mpr h⟩
 
 /-- 末腿表中的每张实际函数都由相应原档案的末腿逐点给定。 -/
 structure Cl_terminal_table_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
@@ -85,23 +85,23 @@ theorem Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G H 
     ∃ F, Cl_terminal_table_d Z ne w e β N C F := by
   let L := smdl_structure_l I (R := R) ne
   have cw : M.MemberSubset C W := fun y hy => ((carrier y).mp hy).1
-  obtain ⟨A,s,L₀,tags⟩ := it_tags_l Z β N
+  obtain_dep ⟨A,s,L₀,tags⟩ := it_tags_l Z β N
   obtain ⟨C₀,Cn⟩ := hist.diagram.family_l Z
   have stage i (hi : M.mem i β) :
       ∃ j c X S f : L.Domain, L.mem j (w 10) ∧ Rd_entry_d j c (w 3) ∧ Co_member0_d c X S ∧
         It_map0_d (w 4) j (w 10) f ∧ Rd_entry_d j.val i e ∧
         ∃ d A T g, Rd_entry_d c.val d e ∧ Rd_entry_d X.val A e ∧ Rd_entry_d S.val T e ∧
           Rd_entry_d i d N ∧ M.TransitiveSet A ∧ Smem_d I d A T ∧ Cl_terminal_leg_d Z ne e A C f g := by
-    obtain ⟨d,id⟩ := (hist.diagram.model_domain i).mp hi
-    obtain ⟨j,c,jβ,jc,ji,cd⟩ := (pre.model i d).mp id
+    obtain_dep ⟨d,id⟩ := (hist.diagram.model_domain i).mp hi
+    obtain_dep ⟨j,c,jβ,jc,ji,cd⟩ := (pre.model i d).mp id
     have ja := (cert.2.1 j).mpr (.inl jβ)
     have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
-    obtain ⟨X,_,S,_,ch,_⟩ := cert.1.2.1 j ja c (cert.1.1.2.1.bound_l jc).2 jc
-    obtain ⟨f,jf⟩ := cl_archive_leg_l kp cert.1 ta (.inr jβ)
-    obtain ⟨d',A,T,cd',xa,st,tr,sm,_⟩ := scope.chart_read_l Z kp jβ jc ch
+    obtain_dep ⟨X,_,S,_,ch,_⟩ := cert.1.2.1 j ja c (cert.1.1.2.1.bound_l jc).2 jc
+    obtain_dep ⟨f,jf⟩ := cl_archive_leg_l kp cert.1 ta (.inr jβ)
+    obtain_dep ⟨d',A,T,cd',xa,st,tr,sm,_⟩ := scope.chart_read_l Z kp jβ jc ch
     have eq := (fn0_function_l K scope.iso.function).1.2 c.val d' d cd' cd
-    obtain ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier jc ch jf xa
-    exact ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,A,T,g,cd,xa,st,id,tr,eq ▸ sm,gg⟩
+    obtain_dep ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier jc ch jf xa
+    exact_pack ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,A,T,g,cd,xa,st,id,tr,eq ▸ sm,gg⟩
   let ρ : Env M 6 := ⟨fun i => [e,W,R,(w 4).val,(w 10).val,C].get i,fun _ => W⟩
   have sat u y := cl_tag_eval_sat_l Z (e := e) ne kp (w 4) (w 10) cw u y
   have value {i f : L.Domain} {j b Y T g : M.Domain}
@@ -111,25 +111,25 @@ theorem Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G H 
       cl_tag_eval_l.denote ρ u y ↔ Rd_entry_d x y g := by
     constructor
     · intro hy
-      obtain ⟨hy,k,v,tag',i',f',a,ki,av,if₀,fy⟩ := (sat u y).mp hy
-      obtain ⟨ei,ex⟩ := kpair_injective_l M tag' tag
+      obtain_dep ⟨hy,k,v,tag',i',f',a,ki,av,if₀,fy⟩ := (sat u y).mp hy
+      obtain_dep ⟨ei,ex⟩ := kpair_injective_l M tag' tag
       subst k v
       have eq : i' = i := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ ki ij)
       have fe := cl_archive_leg_unique_l kp cert.1 (eq ▸ if₀) leg
       exact (terminal.read x y).mpr ⟨(ep_at_read_l Cn jb src.1).mp (tags.at_l uA tag),cw y hy,a,av,fe ▸ fy⟩
     · intro hy
-      obtain ⟨_,yw,a,ax,ay⟩ := (terminal.read x y).mp hy
+      obtain_dep ⟨_,yw,a,ax,ay⟩ := (terminal.read x y).mp hy
       exact (sat u y).mpr ⟨terminal.fn.output_mem_of_pairMember hy,j,x,tag,i,f,a,ij,ax,leg,ay⟩
-  obtain ⟨r,_,rr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I cl_tag_eval_l ρ (source := A) (target := C)
+  obtain_dep ⟨r,_,rr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I cl_tag_eval_l ρ (source := A) (target := C)
     (fun u uA => by
-      obtain ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
-      obtain ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
+      obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
+      obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
       have xY := (ep_at_read_l Cn id sm.1.1).mp (tags.at_l uA tag)
-      obtain ⟨y,_,xy⟩ := term.fn.2.2 x xY
+      obtain_dep ⟨y,_,xy⟩ := term.fn.2.2 x xY
       exact ⟨y,(value jf ji id sm.1 term uA tag).mpr xy⟩)
     (fun u uA y y' h h' => by
-      obtain ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
-      obtain ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
+      obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
+      obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
       have spec y := value jf ji id sm.1 term (y := y) uA tag
       exact term.fn.1.2 x y y' ((spec y).mp h) ((spec y').mp h'))
     (fun u y _ h => ((sat u y).mp h).1)
@@ -138,19 +138,19 @@ theorem Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G H 
       (term : Cl_terminal_leg_d Z ne e Y C f g) (hi : M.mem i β) : It_project_d r i g := by
     refine ⟨term.fn.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain ⟨u,tag⟩ := (I).total i x
+      obtain_dep ⟨u,tag⟩ := (I).total i x
       have uA := (tags.nodes u).mpr ⟨i,x,hi,tag,(ep_at_read_l Cn id sm.1).mpr (term.fn.input_mem_of_pairMember xy)⟩
       exact ⟨u,tag,(rr u y).mpr ⟨uA,(value jf ji id sm term uA tag).mpr xy⟩⟩
     · rintro ⟨u,tag,uy⟩
-      obtain ⟨uA,hy⟩ := (rr u y).mp uy
+      obtain_dep ⟨uA,hy⟩ := (rr u y).mp uy
       exact (value jf ji id sm term uA tag).mp hy
-  obtain ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
-    obtain ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
+  obtain_dep ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
+    obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
     exact ⟨g,project jf ji id sm.1 term hi⟩)
   refine ⟨F,fn,dom,fun i g ig => ?_⟩
-  obtain ⟨hi,pg⟩ := (ff i g).mp ig
-  obtain ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,g',cd,xy,st,id,tr,sm,term⟩ := stage i hi
+  obtain_dep ⟨hi,pg⟩ := (ff i g).mp ig
+  obtain_dep ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,g',cd,xy,st,id,tr,sm,term⟩ := stage i hi
   have eq := (project jf ji id sm.1 term hi).unique_l Z.1 pg
-  exact ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,cd,xy,st,id,tr,sm,eq ▸ term⟩
+  exact_pack ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,cd,xy,st,id,tr,sm,eq ▸ term⟩
 
 end YesMetaZFC.SetTheory.Pmax

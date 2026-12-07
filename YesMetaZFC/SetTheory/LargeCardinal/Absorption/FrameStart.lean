@@ -11,8 +11,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -58,7 +58,7 @@ theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω
   have ambientEmpty a : ¬ M.mem a o.val := fun h => (full o a).mp h |>.elim fun b hb => empty b hb.1
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b :=
     image_member_l (M := N) (N := M) Subtype.val inj full
-  obtain ⟨P,U,o₀,C,T,product,empty₀,ho₀,_,stage,generic⟩ := fp_start_l hN hw fa
+  obtain_dep ⟨P,U,o₀,C,T,product,empty₀,ho₀,_,stage,generic⟩ := fp_start_l hN hw fa
   have eq : o₀ = o := hN.1.eq_of_same_members o₀ o (fun x => iff_of_false (empty₀ x) (empty x))
   subst o₀
   have ready d : Fp_ready_d I o.val o.val d := fun i _ hi _ => (ambientEmpty i hi).elim
@@ -68,25 +68,25 @@ theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω
     apply propext
     exact and_congr_right fun _ => ⟨fun _ => ready q.val,fun _ i _ hi _ => (empty i hi).elim⟩
   have generic₀ : Generic_d N C T C H₀ := predicate ▸ generic
-  obtain ⟨m,succ,hm⟩ := hw.1.2 o ho₀
-  obtain ⟨C₁,T₁,next⟩ := product.prefix_l hN hm
-  obtain ⟨d,hd,_⟩ := next.top_l hN hw hm fa
+  obtain_dep ⟨m,succ,hm⟩ := hw.1.2 o ho₀
+  obtain_dep ⟨C₁,T₁,next⟩ := product.prefix_l hN hm
+  obtain_dep ⟨d,hd,_⟩ := next.top_l hN hw hm fa
   have fd := (next.conditions d).mp hd
   have dP := (product.conditions d).mpr ⟨m,hm,fd⟩
   have dense : Dense_set_d N P U P P :=
     ⟨fun q hq => ⟨hq,fun eq => KP.mem_irrefl_d (ZF.modelsKP hN) P (eq ▸ hq)⟩,
       fun q hq nz => ⟨q,below_refl_l (product.order_l hN) hq nz,hq⟩⟩
   have wd := woodin
-  obtain ⟨ω₀,_,hw₀,above,_,strong,_,_⟩ := woodin
+  obtain_dep ⟨ω₀,_,hw₀,above,_,strong,_,_⟩ := woodin
   have eqω : ω₀ = ω := hN.1.eq_of_same_members ω₀ ω (fun i => ⟨hw₀.2 ω hw.1 i,hw.2 ω₀ hw₀.1 i⟩)
   have small : N.mem o δ := strong.1.1.transitive ω (eqω ▸ above) o ho₀
-  obtain ⟨p,s,z,emptyZ,absorb⟩ := ag_absorb_l hZFC hΩ certificate source xt count targetRank target embed
+  obtain_dep ⟨p,s,z,emptyZ,absorb⟩ := ag_absorb_l hZFC hΩ certificate source xt count targetRank target embed
     hw wd rank letters inh small
-  obtain ⟨Γ,accepted,map,read,genericQ,comparison⟩ := stage.zero_comparison_l hN hw empty p.small_space p.small_order generic₀
+  obtain_dep ⟨Γ,accepted,map,read,genericQ,comparison⟩ := stage.zero_comparison_l hN hw empty p.small_space p.small_order generic₀
   have same : (fun q : N.Domain => N.mem q p.Q) = (fun q => M.mem q.val p.Q.val) :=
     funext fun q => propext member.symm
   have smallQ : Generic_d N p.Q p.T p.Q (fun q => M.mem q.val p.Q.val) := same ▸ genericQ
-  exact ⟨P,U,C,T,m,d,product,stage,ho₀,Structure.IsSequenceOfLength.empty I ambientEmpty,succ,hm,fd,dense,dP,ready d.val,first,
+  exact_pack ⟨P,U,C,T,m,d,product,stage,ho₀,Structure.IsSequenceOfLength.empty I ambientEmpty,succ,hm,fd,dense,dP,ready d.val,first,
     generic₀,p,s,Γ,z,accepted,map,fun q => member.trans (read q).symm,smallQ,same ▸ comparison,emptyZ,
     fun x fx => absorb p.Q.val x (fun _ h => h) smallQ fx⟩
 
@@ -128,9 +128,9 @@ theorem ag_absorb_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega 
               Fn0_d (k (e ω)) (k B') y ∧ Fn_read_d Subtype.val k y x ∧
               ∀ g, M.IsSetRelation I g → (Fn_read_d Subtype.val k y g ↔ g = x) := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
-  obtain ⟨P,U,C,T,m,d,product,stage,ho,seq,succ,hm,fd,dense,hit,ready,_,generic,p,s,Γ,z,accepted,map,read,_,_,_,absorb⟩ :=
+  obtain_dep ⟨P,U,C,T,m,d,product,stage,ho,seq,succ,hm,fd,dense,hit,ready,_,generic,p,s,Γ,z,accepted,map,read,_,_,_,absorb⟩ :=
     ag_absorb_start_l hZFC hΩ certificate source xt count targetRank target embed hw empty woodin rank letters inh fa first
-  obtain ⟨f,_,returned⟩ := absorb x fx
+  obtain_dep ⟨f,_,returned⟩ := absorb x fx
   have move := returned.pending_l hZF hΩ source xt certificate native s hw inh fa product stage ho hm succ.predecessor_mem fd dense hit first
       (fun i _ hi _ => (empty i hi).elim) generic accepted map (fun _ h => h) read seq ready
   rcases move with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,returnMap,square,count',cert,move⟩
@@ -138,7 +138,7 @@ theorem ag_absorb_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega 
   rcases move with ⟨n,C',T',F',K,H',succ',hn,_,seq',_,_,_,_,stage',sub,members,generic',genericCode,_,move⟩
   rcases move with ⟨k,ki,ground,B',y,code,fn,read',unique⟩
   have ew : e ω = r.w 0 := Subtype.ext (r.map.1.1.1.2 _ _ _ (values ω) (r.images 0))
-  refine ⟨r.d,r.N,r.W,r.j,σ,r.target,cert,r.transitive,count',r.map,returnMap,square,
+  refine_pack ⟨r.d,r.N,r.W,r.j,σ,r.target,cert,r.transitive,count',r.map,returnMap,square,
     e,elem,values,(congrArg Subtype.val ew).trans r.omega,eo,e P,e U,n,C',T',F',H',
     ew.symm ▸ product',succ',ew.symm ▸ hn,seq',ew.symm ▸ stage',sub,members,generic',genericCode,k,ki,ground,B',y,ew.symm ▸ code,?_,read',unique⟩
   exact ew.symm ▸ fn
@@ -154,8 +154,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ab_frame_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -179,18 +179,18 @@ theorem ab_frame_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega �
     (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
   have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
     (fun i => ⟨hw₀.2 Ω hΩ.1 i,hΩ.2 ω.val hw₀.1 i⟩)
-  obtain ⟨o,empty,ho⟩ := hw.1.1
+  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨δ,first⟩ := (sequence.domain o).mp ho
   have wd := sequence.woodin o δ first
-  obtain ⟨ω₀,Z,hw',above,_,_,rank,_⟩ := wd
+  obtain_dep ⟨ω₀,Z,hw',above,_,_,rank,_⟩ := wd
   have ew := native.1.eq_of_same_members ω₀ ω (fun i => ⟨hw'.2 ω hw.1 i,hw.2 ω₀ hw'.1 i⟩)
   have letters := ZF.v_ordinal_mem_l J native rank (ew ▸ above)
-  obtain ⟨W,range⟩ := ZF.exists_range_of_setFunction native J sequence.function sequence.domain
+  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native J sequence.function sequence.domain
   have fa : N.IsSetFunctionFromTo J A ω W := ⟨sequence.function,sequence.domain,fun i hi => by
     obtain ⟨δ,edge⟩ := (sequence.domain i).mp hi
     exact ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
   have fx' : Fn0_d Ω ω.val x := by rw [eqω]; exact fx
-  obtain ⟨c',X',R',j,σ,model,cert,trans,count',emb,ret,square,e,elem,values,omega,eo,
+  obtain_dep ⟨c',X',R',j,σ,model,cert,trans,count',emb,ret,square,e,elem,values,omega,eo,
       P,U,n,C,T,F,H,product,succ,hn,seq,stage,_,members,_,generic,_,_,_,B',_,name,_,_,_⟩ :=
     ag_absorb_first_l hZFC hΩ certificate source xt count targetRank target embed hw empty
       (sequence.woodin o δ first) rank letters ⟨o,ho⟩ fa first fx'
@@ -212,7 +212,7 @@ theorem ab_frame_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega �
   have inj' : Function.Injective (Subtype.val : N'.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full' := smem_full_l I model trans
   have successor := image_successor_l (hEN := hZF.1) Subtype.val inj' full' native'.1 succ
-  obtain ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
-  exact ⟨o.val,r,v,j,ambientEmpty,tuple,frame,eo ▸ successor,rfl,emb,square,values A⟩
+  obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
+  exact_pack ⟨o.val,r,v,j,ambientEmpty,tuple,frame,eo ▸ successor,rfl,emb,square,values A⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

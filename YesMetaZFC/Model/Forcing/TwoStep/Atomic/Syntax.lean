@@ -11,13 +11,13 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def iter_eq_body_m : Formula 1 5 := eq_force_m (.bound 4) (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
+noncomputable def iter_eq_body_m : Formula 1 5 := eq_force_m (.bound 4) (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
 @[simp] theorem iter_eq_closed_l : iter_eq_body_m.FreeClosed := eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
 
-def iter_eq_env_l {M : SetTheory.Structure.{u}} (A T s u v : M.Domain) : Env M 5 :=
+noncomputable def iter_eq_env_l {M : SetTheory.Structure.{u}} (A T s u v : M.Domain) : Env M 5 :=
   ((((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push s).push u).push v
 
-def Iter_eq_d (M : SetTheory.Structure.{u}) (B R z A T p s u v : M.Domain) : Prop :=
+noncomputable def Iter_eq_d (M : SetTheory.Structure.{u}) (B R z A T p s u v : M.Domain) : Prop :=
   Forces_d M B R z iter_eq_body_m (iter_eq_env_l A T s u v) p
 
 variable {M : SetTheory.Structure.{u}} in

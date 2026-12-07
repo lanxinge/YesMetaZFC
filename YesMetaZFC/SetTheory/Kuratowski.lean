@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 模型内部的 Kuratowski 有序对
 
@@ -12,7 +13,7 @@ open Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Pair_d (p a b : M.Domain) : Prop := ∀ z, M.mem z p ↔ z = a ∨ z = b
+noncomputable def Pair_d (p a b : M.Domain) : Prop := ∀ z, M.mem z p ↔ z = a ∨ z = b
 
 theorem pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p a b : Term n) :
     Formula.satisfies ρ (Formula.isUnorderedPair p a b) ↔
@@ -25,14 +26,14 @@ theorem pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p a b : Term n) :
 set_predicate KPair_d / kpair_m (p a b) in M :=
   ⟪∃ s t, Formula.satisfies_isSingleton_iff(s, a) ∧ pair_sat_l(t, a, b) ∧ pair_sat_l(p, s, t)⟫
 
-def kpair_convention_l : OrderedPairConvention where
+noncomputable def kpair_convention_l : OrderedPairConvention where
   code := kpair_m
   freeClosed_code := kpair_m_freeClosed
 
 theorem kpair_unique_l (hE : Extensional M) {p q a b}
     (h : KPair_d M p a b) (k : KPair_d M q a b) : p = q := by
-  obtain ⟨s, t, hs, ht, hp⟩ := h
-  obtain ⟨v, w, hv, hw, hq⟩ := k
+  obtain_dep ⟨s, t, hs, ht, hp⟩ := h
+  obtain_dep ⟨v, w, hv, hw, hq⟩ := k
   have hs : s = v := hs.eq hE hv
   have ht : t = w := hE.eq_of_same_members _ _ (fun z => (ht z).trans (hw z).symm)
   subst v; subst w
@@ -40,7 +41,7 @@ theorem kpair_unique_l (hE : Extensional M) {p q a b}
 
 theorem kpair_union_l {p a b} (h : KPair_d M p a b) (z : M.Domain) :
     (∃ t, M.mem t p ∧ M.mem z t) ↔ z = a ∨ z = b := by
-  obtain ⟨s, t, hs, ht, hp⟩ := h
+  obtain_dep ⟨s, t, hs, ht, hp⟩ := h
   constructor
   · rintro ⟨v, hv, hz⟩
     rcases (hp v).mp hv with rfl | rfl
@@ -52,8 +53,8 @@ theorem kpair_union_l {p a b} (h : KPair_d M p a b) (z : M.Domain) :
 theorem kpair_injective_l {p a b c d}
     (h : KPair_d M p a b) (k : KPair_d M p c d) : a = c ∧ b = d := by
   have ha : a = c := by
-    obtain ⟨s, t, hs, ht, hp⟩ := h
-    obtain ⟨v, w, hv, _, hq⟩ := k
+    obtain_dep ⟨s, t, hs, ht, hp⟩ := h
+    obtain_dep ⟨v, w, hv, _, hq⟩ := k
     apply (hv a).mp
     rcases (hp v).mp ((hq v).mpr (Or.inl rfl)) with rfl | rfl
     · exact (hs a).mpr rfl
@@ -67,7 +68,7 @@ theorem kpair_injective_l {p a b c d}
   · exact hb
 
 /-- 只消费外延性与配对存在，给出已实现的编码解释。 -/
-def kpair_interpretation_l (hE : Extensional M)
+noncomputable def kpair_interpretation_l (hE : Extensional M)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) : kpair_convention_l.Interpretation M where
   Codes := KPair_d M
   realizes := kpair_sat_l M hE
@@ -75,14 +76,14 @@ def kpair_interpretation_l (hE : Extensional M)
     obtain ⟨s, hs⟩ := hP a a
     obtain ⟨t, ht⟩ := hP a b
     obtain ⟨p, hp⟩ := hP s t
-    exact ⟨p, s, t, fun z => (hs z).trans ⟨fun h => h.elim id id, Or.inl⟩, ht, hp⟩
+    exact_pack ⟨p, s, t, fun z => (hs z).trans ⟨fun h => h.elim id id, Or.inl⟩, ht, hp⟩
   unique := kpair_unique_l M hE
   injective := kpair_injective_l M
 
 /-- 传递集合中的 Kuratowski 有序对，其两个坐标也属于该集合。 -/
 theorem KPair_d.mem_l {p a b T : M.Domain} (h : KPair_d M p a b) (hT : M.TransitiveSet T) (hp : M.mem p T) :
     M.mem a T ∧ M.mem b T := by
-  obtain ⟨_, t, _, ht, hpair⟩ := h
+  obtain_dep ⟨_, t, _, ht, hpair⟩ := h
   have htT := hT p hp t ((hpair t).mpr (Or.inr rfl))
   exact ⟨hT t htT a ((ht a).mpr (Or.inl rfl)), hT t htT b ((ht b).mpr (Or.inr rfl))⟩
 
@@ -90,7 +91,7 @@ theorem KPair_d.mem_l {p a b T : M.Domain} (h : KPair_d M p a b) (hT : M.Transit
 theorem KPair_d.not_transitive_l (hirr : ∀ x, ¬ M.mem x x) {p a b : M.Domain}
     (h : KPair_d M p a b) : ¬ M.TransitiveSet p := by
   rintro hp
-  obtain ⟨s, t, hs, ht, pair⟩ := h
+  obtain_dep ⟨s, t, hs, ht, pair⟩ := h
   have ha := hp s ((pair s).mpr (Or.inl rfl)) a ((hs a).mpr rfl)
   rcases (pair a).mp ha with eq | eq
   · exact hirr a (eq.symm ▸ (hs a).mpr rfl)
@@ -99,7 +100,7 @@ theorem KPair_d.not_transitive_l (hirr : ∀ x, ¬ M.mem x x) {p a b : M.Domain}
 /-- 左坐标 a ∈ {a} ∈ (a,b) ∈ τ，严格下降由实际成员路径给出。 -/
 theorem kpair_descent_l {p a b t} (h : KPair_d M p a b) (hp : M.mem p t) :
     Relation.TransGen M.mem a t := by
-  obtain ⟨s, v, hs, _, hv⟩ := h
+  obtain_dep ⟨s, v, hs, _, hv⟩ := h
   exact .tail (.tail (.single ((hs a).mpr rfl)) ((hv s).mpr (Or.inl rfl))) hp
 
 end YesMetaZFC.SetTheory

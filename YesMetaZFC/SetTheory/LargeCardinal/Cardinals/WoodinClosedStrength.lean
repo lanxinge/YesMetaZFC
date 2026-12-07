@@ -45,11 +45,11 @@ private theorem wd_factor_rank_l (Z : M.Models ZF) {N Y k : M.Domain}
   have all b := (sat b).mp (check_ind_l M Z φ ρ (fun y ih => (sat y).mpr (by
     intro x α β xy ra rb
     have rY := rb
-    obtain ⟨V,rV,_,_⟩ := rY
-    obtain ⟨_,_,_,least⟩ := ra
+    obtain_dep ⟨V,rV,_,_⟩ := rY
+    obtain_dep ⟨_,_,_,least⟩ := ra
     apply least β V rV
     intro s sx
-    obtain ⟨t,_,st⟩ := fn.2.2 s (tr x (fn.input_mem_of_pairMember xy) s sx)
+    obtain_dep ⟨t,_,st⟩ := fn.2.2 s (tr x (fn.input_mem_of_pairMember xy) s sx)
     have ty := mem s x t y st xy sx
     obtain ⟨α',rα⟩ := ZF.rk_exists_l I Z s
     obtain ⟨β',rβ⟩ := ZF.rk_exists_l I Z t
@@ -65,13 +65,13 @@ private theorem wd_factor_rank_l (Z : M.Models ZF) {N Y k : M.Domain}
 theorem Wd_closed_strength_d.source {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ') :
     ∃ c, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R := by
-  obtain ⟨c, _, hc, _⟩ := h.models
+  obtain_dep ⟨c, _, hc, _⟩ := h.models
   exact ⟨c, hc⟩
 
 theorem Wd_closed_strength_d.target {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ') :
     ∃ d, Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N S := by
-  obtain ⟨_, d, _, hd, _⟩ := h.models
+  obtain_dep ⟨_, d, _, hd, _⟩ := h.models
   exact ⟨d, hd⟩
 
 /-- 对每个谓词固定临界点，再按强度界选同一实际强超幂及其闭性。 -/
@@ -85,18 +85,18 @@ theorem woodin_closed_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
         Wd_closed_strength_d hZF ω κ L X R A V N S B i κ' := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
-  obtain ⟨ω₀, _, hω₀, hωδ, hδ, sδ, _⟩ := hd
+  obtain_dep ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
+  obtain_dep ⟨ω₀, _, hω₀, hωδ, hδ, sδ, _⟩ := hd
   have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
   subst ω₀
   refine ⟨ω, X, hω, hX, fun A hA => ?_⟩
-  obtain ⟨κ, hκ, family⟩ := all A hA
+  obtain_dep ⟨κ, hκ, family⟩ := all A hA
   refine ⟨κ, hκ, fun ν hν => ?_⟩
-  obtain ⟨L, K, F, R, V, Y, j, hL, hκL, hνL, hωL, rL, sL, hV, _, source, strong⟩ := family ν hν
-  obtain ⟨J, O, Z, D, p, T, U, q, c, C, W, sys, lim, model, _, _, _, _, strength, exactStrength, _, card, loc,hYX⟩ := strong
-  obtain ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, emb, crit, bound, cover, _, kinj, kmem, _, _, _, _, agree, realizer, _⟩ :=
+  obtain_dep ⟨L, K, F, R, V, Y, j, hL, hκL, hνL, hωL, rL, sL, hV, _, source, strong⟩ := family ν hν
+  obtain_dep ⟨J, O, Z, D, p, T, U, q, c, C, W, sys, lim, model, _, _, _, _, strength, exactStrength, _, card, loc,hYX⟩ := strong
+  obtain_dep ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, emb, crit, bound, cover, _, kinj, kmem, _, _, _, _, agree, realizer, _⟩ :=
     strength
-  obtain ⟨u, e, hu, constants, collapse, bij, he, comp⟩ := realizer
+  obtain_dep ⟨u, e, hu, constants, collapse, bij, he, comp⟩ := realizer
   -- 将强性证书的同一商塌缩和求值图读作实际超幂。
   have ultra : It_ultra_d I ω κ L F b d i :=
     ⟨X, R, N, S, J, O, Z, D, p, T, U, q, c, C, W, u, e, hm, hn, sys, lim, model,
@@ -110,11 +110,11 @@ theorem woodin_closed_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
     (sc_v_cover_l hZF hX) (sc_regular_bound_l hZF rL hωL X)
     (sc_v_rank_size_l hZFC hω hδ.isLimitOrdinal hX card) rL.isLimitOrdinal loc exactStrength hm hn
   -- 不可达源的完整理论沿同一商塌缩图传输。
-  obtain ⟨a, Q, ha, zX⟩ := zc_inaccessible_l hZFC hω hωδ hδ sδ hX
+  obtain_dep ⟨a, Q, ha, zX⟩ := zc_inaccessible_l hZFC hω hωδ hδ sδ hX
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 ha hm
   have zN := zX.map_l hZF hω hn.1 hi
   have boundedN x (xN : M.mem x N) : M.mem x X := by
-    obtain ⟨y,yY,xy⟩ := kinj.1.2.2 x xN
+    obtain_dep ⟨y,yY,xy⟩ := kinj.1.2.2 x xN
     obtain ⟨α,ra⟩ := ZF.rk_exists_l I hZF x
     obtain ⟨β,rb⟩ := ZF.rk_exists_l I hZF y
     have βδ := (ZF.rk_mem_l I hZF rb hX).mp (hYX y yY)
@@ -123,7 +123,7 @@ theorem woodin_closed_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
     rcases ordinal_subset_cases_l (ZF.modelsKP hZF) ra.ordinal rb.ordinal sub with eq | lt
     · exact eq.symm ▸ βδ
     · exact hδ.isCardinal.1.transitive β βδ α lt
-  exact ⟨L, Q, V, N, S, B, i, κ', hL, hκL, hνL, rL, sL, hV,
+  exact_pack ⟨L, Q, V, N, S, B, i, κ', hL, hκL, hνL, rL, sL, hV,
     ⟨⟨a, d, hm, hn, hi, zX, zN⟩, hN, cover ω (ZF.v_ordinal_mem_l I hZF hV hωL),
       emb, crit, bound, cover, agree, closeN, boundedN⟩⟩
 

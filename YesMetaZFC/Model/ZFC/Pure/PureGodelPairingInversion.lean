@@ -13,7 +13,7 @@ set_option maxRecDepth 32768
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def Band (hℳ : Theory.Models ℳ theory) (shell output : Carrier ℳ) : Prop :=
+noncomputable def Band (hℳ : Theory.Models ℳ theory) (shell output : Carrier ℳ) : Prop :=
   Le (mul hℳ shell shell) output ∧
     membership ℳ output (mul hℳ (succ hℳ shell) (succ hℳ shell))
 

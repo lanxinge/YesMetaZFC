@@ -57,7 +57,7 @@ theorem cba_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
       (fun a b ha hb => anti a ha b hb)⟩,hz,bot,(fun a b ha hb => meet a ha b hb),
       (fun a b ha hb => imp a ha b hb),(fun a b c ha => neg a ha b c)⟩,sup⟩
   · intro h
-    exact ⟨h.order.refl,(fun a ha b hb c hc => h.order.trans a b c ha hb hc),
+    exact_pack ⟨h.order.refl,(fun a ha b hb c hc => h.order.trans a b c ha hb hc),
       (fun a ha b hb => h.order.antisymm a b ha hb),h.bot_mem,h.bot_le,
       (fun a ha b hb => h.meet a b ha hb),(fun a ha b hb => h.imp a b ha hb),
       (fun a ha b c => h.double_neg a b c ha),h.sup⟩

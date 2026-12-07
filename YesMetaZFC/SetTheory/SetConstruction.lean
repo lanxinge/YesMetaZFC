@@ -11,25 +11,25 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `singleton` 恰好只含有 `element`。 -/
-def IsSingletonOf (ℳ : Structure.{u}) (singleton element : ℳ.Domain) : Prop :=
+noncomputable def IsSingletonOf (ℳ : Structure.{u}) (singleton element : ℳ.Domain) : Prop :=
   ∀ member, ℳ.mem member singleton ↔ member = element
 /-- `union` 恰好是集合族 `family` 的并集。 -/
-def IsUnionOf (ℳ : Structure.{u}) (union family : ℳ.Domain) : Prop :=
+noncomputable def IsUnionOf (ℳ : Structure.{u}) (union family : ℳ.Domain) : Prop :=
   ∀ value, ℳ.mem value union ↔
     ∃ member, ℳ.mem member family ∧ ℳ.mem value member
 /-- `power` 恰好由 `set` 的全部子集组成。 -/
-def IsPowerSetOf (ℳ : Structure.{u}) (power set : ℳ.Domain) : Prop :=
+noncomputable def IsPowerSetOf (ℳ : Structure.{u}) (power set : ℳ.Domain) : Prop :=
   ∀ subset, ℳ.mem subset power ↔
     ∀ element, ℳ.mem element subset → ℳ.mem element set
 /-- `left` 与 `right` 没有公共成员。 -/
-def IsDisjoint (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
+noncomputable def IsDisjoint (ℳ : Structure.{u}) (left right : ℳ.Domain) : Prop :=
   ∀ value, ¬ (ℳ.mem value left ∧ ℳ.mem value right)
 /-- `union` 的成员恰好来自 `left` 或 `right`。 -/
-def IsUnionOfTwo (ℳ : Structure.{u}) (union left right : ℳ.Domain) : Prop :=
+noncomputable def IsUnionOfTwo (ℳ : Structure.{u}) (union left right : ℳ.Domain) : Prop :=
   ∀ value,
     ℳ.mem value union ↔ ℳ.mem value left ∨ ℳ.mem value right
 /-- `product` 恰好是 `left × right` 的有序对编码集合。 -/
-def IsCartesianProduct {ℳ : Structure.{u}}
+noncomputable def IsCartesianProduct {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (product left right : ℳ.Domain) : Prop :=
   ∀ pair,
     ℳ.mem pair product ↔
@@ -37,7 +37,7 @@ def IsCartesianProduct {ℳ : Structure.{u}}
         ∃ rightValue, ℳ.mem rightValue right ∧
           𝕀.Codes pair leftValue rightValue
 /-- `space` 恰好由所有从 `source` 到 `target` 的集合编码函数组成。 -/
-def IsFunctionSpace {ℳ : Structure.{u}}
+noncomputable def IsFunctionSpace {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (space source target : ℳ.Domain) : Prop :=
   ∀ function,
     ℳ.mem function space ↔
@@ -100,16 +100,16 @@ end IsUnionOfTwo
 end Structure
 namespace Definitional.Project.Formula
 /-- `left` 与 `right` 不相交。 -/
-def isDisjoint {depth : Nat} (left right : Term depth) : Formula 1 depth :=
+noncomputable def isDisjoint {depth : Nat} (left right : Term depth) : Formula 1 depth :=
   .forallE <|
     .neg <| .conj (.mem Term.newest left.weaken) (.mem Term.newest right.weaken)
 /-- `union` 的成员恰好来自 `left` 或 `right`。 -/
-def isUnionOfTwo {depth : Nat} (union left right : Term depth) : Formula 1 depth :=
+noncomputable def isUnionOfTwo {depth : Nat} (union left right : Term depth) : Formula 1 depth :=
   .forallE <|
     .iff (.mem Term.newest union.weaken) <|
       .disj (.mem Term.newest left.weaken) (.mem Term.newest right.weaken)
 /-- `product` 是 `left × right` 的有序对编码集合。 -/
-def isCartesianProduct (𝒞 : OrderedPairConvention)
+noncomputable def isCartesianProduct (𝒞 : OrderedPairConvention)
     {depth : Nat} (product left right : Term depth) : Formula 1 depth :=
   .forallE <|
     .iff (.mem Term.newest product.weaken) <|
@@ -118,7 +118,7 @@ def isCartesianProduct (𝒞 : OrderedPairConvention)
           𝒞.code (.bound 2) (.bound 1) Term.newest
 derive_free_closed isCartesianProduct
 /-- `space` 是从 `source` 到 `target` 的全部函数组成的集合。 -/
-def isFunctionSpace (𝒞 : OrderedPairConvention)
+noncomputable def isFunctionSpace (𝒞 : OrderedPairConvention)
     {depth : Nat} (space source target : Term depth) : Formula 1 depth :=
   .forallE <|
     .iff (.mem Term.newest space.weaken) <|

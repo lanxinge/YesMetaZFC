@@ -13,11 +13,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def selector : Formula S [] [s,s,s,s] :=
+noncomputable def selector : Formula S [] [s,s,s,s] :=
   let output : Term S [] [s,s,s,s] s := .fvar .here
   let input : Term S [] [s,s,s,s] s := .fvar (.there .here)
   let left : Term S [] [s,s,s,s] s := .fvar (.there (.there .here))
@@ -29,11 +29,11 @@ def selector : Formula S [] [s,s,s,s] :=
       (.conj (.equal (input.weakenFree s) (Nonlogical.BasicSetTheory.natural_addition_term (Nonlogical.BasicSetTheory.domain_term (left.weakenFree s)) index))
         (.equal (output.weakenFree s) (Nonlogical.BasicSetTheory.function_application_term (right.weakenFree s) index)))).existsFreeTop s)
 
-def Choice (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) : Prop :=
+noncomputable def Choice (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) : Prop :=
   (membership ℳ input (domain hℳ left) ∧ output = value hℳ left input) ∨
     ∃ index, membership ℳ index (domain hℳ right) ∧ input = add hℳ (domain hℳ left) index ∧ output = value hℳ right index
 
-def selectorPure : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation selector
+noncomputable def selectorPure : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation selector
 
 theorem selector_correct (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) :
     selectorPure.satisfies (templateEnv (.cons output (.cons input (.cons left (.cons right .nil))))) ↔ Choice hℳ left right input output := by
@@ -62,7 +62,7 @@ theorem choice_unique (hℳ : Theory.Models ℳ theory) {left right input first 
         ((omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hRight.2 j hj) (hInput.symm.trans hIndex)
       exact hFirst.trans ((congrArg (value hℳ right) hEqual).trans hSecond.symm)
 
-def Concats (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) : Prop :=
+noncomputable def Concats (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) : Prop :=
   Finite hℳ output ∧ domain hℳ output = add hℳ (domain hℳ left) (domain hℳ right) ∧
     (∀ input, membership ℳ input (domain hℳ left) → value hℳ output input = value hℳ left input) ∧
       ∀ input, membership ℳ input (domain hℳ right) → value hℳ output (add hℳ (domain hℳ left) input) = value hℳ right input
@@ -73,7 +73,7 @@ theorem exists_concatenation (hℳ : Theory.Models ℳ theory) {left right : Car
   let target := (E hℳ).function .binaryUnion (.cons (range hℳ left) (.cons (range hℳ right) .nil))
   have hTarget := (PureRelationSetOperations.binaryUnion_correct hℳ target (range hℳ left) (range hℳ right)).mp
     (((PureNaturalDifferenceStage.realizes hℳ).function .binaryUnion (.cons (range hℳ left) (.cons (range hℳ right) .nil)) target).mpr rfl)
-  obtain ⟨output,hMap,hValues⟩ := PureReplacement.mapping_exists hℳ selectorPure (.cons left (.cons right .nil)) length target
+  obtain_dep ⟨output,hMap,hValues⟩ := PureReplacement.mapping_exists hℳ selectorPure (.cons left (.cons right .nil)) length target
     (fun input hInput => by
       rcases (add_parts hℳ hLeft.2 hRight.2 input).mp hInput with hFirst | ⟨index,hIndex,hEqual⟩
       · exact ⟨value hℳ left input,(selector_correct hℳ left right input _).mpr (Or.inl ⟨hFirst,rfl⟩)⟩
@@ -105,12 +105,12 @@ theorem unique (hℳ : Theory.Models ℳ theory) {left right first second : Carr
   · exact (hFirst.2.2.1 input hFirstPart).trans (hSecond.2.2.1 input hFirstPart).symm
   · exact (hFirst.2.2.2 index hIndex).trans (hSecond.2.2.2 index hIndex).symm
 
-def guard : Formula S [] [s,s,s] := .conj (FormalSystem.finite_sequence_condition (.fvar (.there .here)))
+noncomputable def guard : Formula S [] [s,s,s] := .conj (FormalSystem.finite_sequence_condition (.fvar (.there .here)))
   (FormalSystem.finite_sequence_condition (.fvar (.there (.there .here))))
-def specification : Formula S [] [s,s,s] := FormalSystem.finite_sequence_concatenation_spec
+noncomputable def specification : Formula S [] [s,s,s] := FormalSystem.finite_sequence_concatenation_spec
   (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
-def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
-def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
+noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem specification_correct (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : Finite hℳ left) (hRight : Finite hℳ right) (output : Carrier ℳ) :
@@ -149,7 +149,7 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carr
 
 theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ} (hLeft : Finite hℳ left) (hRight : Finite hℳ right) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) := by
-  obtain ⟨output,hOutput⟩ := exists_concatenation hℳ hLeft hRight
+  obtain_dep ⟨output,hOutput⟩ := exists_concatenation hℳ hLeft hRight
   exact ⟨output,(body_correct hℳ left right output).mpr ⟨⟨hLeft,hRight⟩,hOutput⟩⟩
 
 theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :

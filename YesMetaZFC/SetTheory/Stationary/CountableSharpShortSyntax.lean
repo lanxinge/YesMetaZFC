@@ -33,8 +33,8 @@ theorem cr_sharp_club_sat_l (Z : M.Models ZF) {n} (ρ : Env M n) (ω A δ D : Te
     Definitional.Term.eval_weaken]
   constructor
   · rintro ⟨S,X,c,R,J,H,g,hw,wh,tc,re,ne,cl,src,task,club,en,inc,bp,ind⟩
-    exact ⟨H,g,S,X,c,R,J,hw,wh,tc,re,ne.imp fun _ hx => hx.1,cl,src,task,club,en,inc,bp,ind⟩
+    exact_pack ⟨H,g,S,X,c,R,J,hw,wh,tc,re,ne.imp fun _ hx => hx.1,cl,src,task,club,en,inc,bp,ind⟩
   · rintro ⟨H,g,S,X,c,R,J,hw,wh,tc,re,ne,cl,src,task,club,en,inc,bp,ind⟩
-    exact ⟨S,X,c,R,J,H,g,hw,wh,tc,re,ne.imp fun _ hx => ⟨hx,hx⟩,cl,src,task,club,en,inc,bp,ind⟩
+    exact_pack ⟨S,X,c,R,J,H,g,hw,wh,tc,re,ne.imp fun _ hx => ⟨hx,hx⟩,cl,src,task,club,en,inc,bp,ind⟩
 
 end YesMetaZFC.SetTheory.Stationary

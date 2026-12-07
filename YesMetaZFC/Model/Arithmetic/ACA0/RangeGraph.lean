@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.Arithmetic.ACA0.RangeGraph
 import YesMetaZFC.Model.Arithmetic.PA.PairingBounds
 import YesMetaZFC.Model.Arithmetic.RCA0.BoundedMinimum
 import YesMetaZFC.Model.Arithmetic.Z2.Pairing
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有界单射图在任意数域中的解释
 
@@ -14,25 +15,25 @@ open Logic.Arithmetic.Z2.Pairing (pair_m)
 open YesMetaZFC.Model.Arithmetic.RCA0
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Γ Δ Θ : SortContext τ}
-local notation "D" => Z2.num_l L
-local notation "M" => Z2.reduct_m L
-local notation "P₀" => Z2.zero_l L
-local notation "P₁" => Z2.succ_l (Z2.zero_l L)
-local notation "Pair" => Pairing.graph_l (ℳ := M)
+local_alias "D" => Z2.num_l L
+local_alias "M" => Z2.reduct_m L
+local_alias "P₀" => Z2.zero_l L
+local_alias "P₁" => Z2.succ_l (Z2.zero_l L)
+local_alias "Pair" => Pairing.graph_l (ℳ := M)
 
-def Read_d (φ : Matrix_m Δ) (η : Env L [] Δ) (i x : D) : Prop :=
+noncomputable def Read_d (φ : Matrix_m Δ) (η : Env L [] Δ) (i x : D) : Prop :=
   φ.satisfies ((η.pushFree i).pushFree x)
 
-def First_d (P : D → D → Prop) (i x : D) : Prop :=
+noncomputable def First_d (P : D → D → Prop) (i x : D) : Prop :=
   P i x ∧ ∀ y : D, Z2.lt_l y x → ¬ P i y
 
-def Hit_d (P : D → D → Prop) (t i : D) : Prop :=
+noncomputable def Hit_d (P : D → D → Prop) (t i : D) : Prop :=
   ∃ x : D, Pair i x t ∧ First_d (L := L) P i x
 
-def Output_d (P : D → D → Prop) (t y : D) : Prop :=
+noncomputable def Output_d (P : D → D → Prop) (t y : D) : Prop :=
   (∃ i : D, Hit_d (L := L) P t i ∧ Pair P₀ i y) ∨
     ((¬ ∃ i : D, Hit_d (L := L) P t i) ∧ Pair P₁ t y)
 
@@ -90,7 +91,7 @@ private theorem output_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_
     (e : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (t y : Term τ Γ Θ N) :
     (output_m φ r t y).satisfies ν ↔ Output_d (L := L) (Read_d φ η) (t.eval ν) (y.eval ν) := by
   have below {i : D} (h : Hit_d (L := L) (Read_d φ η) (t.eval ν) i) : Z2.lt_l i (Z2.succ_l (t.eval ν)) := by
-    obtain ⟨x, h, _⟩ := h
+    obtain_dep ⟨x, h, _⟩ := h
     exact (pair_lt_m hO h).1
   have read (i : D) := hit_sat_m hO φ r η (ν.pushBound i) (fun v => e v) (t.weakenBound N) (.bvar .here)
   simp only [output_m, Output_d, Formula.satisfies, Internal.ex_m, Z2.Pairing.graph_m, read, Term.eval_weakenBound]
@@ -107,21 +108,21 @@ theorem graph_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (φ : 
     Pair t y z ∧ Output_d (L := L) (Read_d φ η) t y) ↔ _
   refine ⟨fun ⟨t, _, y, _, h, e⟩ => ⟨t, y, h, e⟩, ?_⟩
   rintro ⟨t, y, h, e⟩
-  obtain ⟨ht, hy⟩ := pair_lt_m hO h
-  exact ⟨t, ht, y, hy, h, e⟩
+  obtain_dep ⟨ht, hy⟩ := pair_lt_m hO h
+  exact_pack ⟨t, ht, y, hy, h, e⟩
 
 variable {P : Z2.num_l L → Z2.num_l L → Prop}
 
 private theorem hit_index_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t i j : D}
     (a : Hit_d (L := L) P t i) (b : Hit_d (L := L) P t j) : i = j := by
-  obtain ⟨x, ha, _⟩ := a
-  obtain ⟨y, hb, _⟩ := b
+  obtain_dep ⟨x, ha, _⟩ := a
+  obtain_dep ⟨y, hb, _⟩ := b
   exact (PA.Pairing.injective_m hD i x j y ha hb).1
 
 private theorem hit_input_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t u i : D}
     (a : Hit_d (L := L) P t i) (b : Hit_d (L := L) P u i) : t = u := by
-  obtain ⟨x, ha, sa⟩ := a
-  obtain ⟨y, hb, sb⟩ := b
+  obtain_dep ⟨x, ha, sa⟩ := a
+  obtain_dep ⟨y, hb, sb⟩ := b
   have e := Internal.minimum_unique_m (L := L) hD sa.1 sb.1 sa.2 sb.2
   subst y
   exact Pairing.unique_m ha hb
@@ -131,10 +132,10 @@ private theorem distinct_tags_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_
 
 theorem output_total_m (t : D) : ∃ y : D, Output_d (L := L) P t y := by
   by_cases h : ∃ i : D, Hit_d (L := L) P t i
-  · obtain ⟨i, hi⟩ := h
-    obtain ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₀ i
+  · obtain_dep ⟨i, hi⟩ := h
+    obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₀ i
     exact ⟨y, .inl ⟨i, hi, hy⟩⟩
-  · obtain ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₁ t
+  · obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₁ t
     exact ⟨y, .inr ⟨h, hy⟩⟩
 
 theorem output_functional_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t y z : D}

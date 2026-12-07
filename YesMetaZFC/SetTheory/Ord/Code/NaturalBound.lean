@@ -16,12 +16,12 @@ theorem oc_pair_diagonal_lt_l (hZF : M.Models ZF) {ω i a b c d : M.Domain}
     (hw : M.IsOmega ω) (hi : M.mem i ω) (ha : M.mem a ω) (hb : M.mem b ω)
     (less : M.mem i a ∨ M.mem i b) (left : Oc_pair_d I i i c) (right : Oc_pair_d I a b d) :
     M.mem c d := by
-  obtain ⟨s,p,hp,pc⟩ := left
-  obtain ⟨t,q,hq,qd⟩ := right
+  obtain_dep ⟨s,p,hp,pc⟩ := left
+  obtain_dep ⟨t,q,hq,qd⟩ := right
   have ow := hw.isOrdinal (ZF.modelsKP hZF)
   obtain ⟨X,hX⟩ := ZF.exists_cartesianProduct hZF I ω ω
-  obtain ⟨R,hr,ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
-  obtain ⟨_,⟨F,hf,_⟩,_⟩ := ZF.wellOrderType_existsUnique hZF I ho
+  obtain_dep ⟨R,hr,ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
+  obtain_dep ⟨_,⟨F,hf,_⟩,_⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have px := (hX p).mpr ⟨i,hi,i,hi,hp⟩
   have qx := (hX q).mpr ⟨a,ha,b,hb,hq⟩
   have fp := oc_at_function_l I hZF ow hr hf px pc
@@ -38,13 +38,13 @@ theorem oc_pair_diagonal_lt_l (hZF : M.Models ZF) {ω i a b c d : M.Domain}
 theorem oc_pair_first_lt_l (Z : M.Models ZF) {ω a b c i j : M.Domain}
     (hw : M.IsOmega ω) (bw : M.mem b ω) (cw : M.mem c ω) (ac : M.mem a c)
     (left : Oc_pair_d I a b i) (right : Oc_pair_d I c b j) : M.mem i j := by
-  obtain ⟨s,p,hp,pi⟩ := left
-  obtain ⟨t,q,hq,qj⟩ := right
+  obtain_dep ⟨s,p,hp,pi⟩ := left
+  obtain_dep ⟨t,q,hq,qj⟩ := right
   have ow := hw.isOrdinal (ZF.modelsKP Z)
   have aw := ow.transitive c cw a ac
   obtain ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
-  obtain ⟨R,rel,wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ow prod
-  obtain ⟨δ,⟨F,fn,_⟩,_⟩ := ZF.wellOrderType_existsUnique Z I wo
+  obtain_dep ⟨R,rel,wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ow prod
+  obtain_dep ⟨δ,⟨F,fn,_⟩,_⟩ := ZF.wellOrderType_existsUnique Z I wo
   have pX := (prod p).mpr ⟨a,aw,b,bw,hp⟩
   have qX := (prod q).mpr ⟨c,cw,b,bw,hq⟩
   obtain ⟨m,hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw bw
@@ -79,7 +79,7 @@ theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
     · intro n hn ih m sm
       apply (sat m).mpr
       intro y hy z code
-      obtain ⟨m',sm',hm⟩ := hw.1.2 n hn
+      obtain_dep ⟨m',sm',hm⟩ := hw.1.2 n hn
       have hm : M.mem m ω := sm'.eq hZF.1 sm ▸ hm
       have on := hw.members_areOrdinals (ZF.modelsKP hZF) n hn
       obtain ⟨d,nd⟩ := oc_pair_exists_l I hZF on on

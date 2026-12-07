@@ -1,4 +1,4 @@
-import Lean
+import Lean.Elab.Tactic.Basic
 import YesMetaZFC.Tactic.FirstOrderDerives.TypedView
 import YesMetaZFC.Logic.FirstOrder.Derivation.Classical
 import YesMetaZFC.Logic.FirstOrder.Derivation.Equality

@@ -45,7 +45,7 @@ attribute [local implicit_reducible]
   IntrinsicAxiomCertificate.presentation_inductive_core_separation
 
 /-- 原解码器实际产出的闭句，不经过新的参数装配函数。 -/
-def actual (kind : Kind) (input : Tree) : Option SetSentence :=
+noncomputable def actual (kind : Kind) (input : Tree) : Option SetSentence :=
   let branch := Tree.node 0 [input]
   match kind with
   | .domain => (IntrinsicAxiomDecode.decode_relation_domain branch).map
@@ -201,7 +201,7 @@ theorem actual_eq_decode (kind : Kind) (input : Tree) :
     exact actual_encode kind parameters
 
 /-- 各族原有理论，保留其已经证明的公理呈现。 -/
-def theory : Kind → SetTheory
+noncomputable def theory : Kind → SetTheory
   | .domain => relation_domain_theory
   | .range => relation_range_theory
   | .cartesianProduct => cartesian_product_theory

@@ -15,7 +15,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def numeral (𝒩 : Structure.{0,0,0,x} signature) (number : Nat) : 𝒩.Carrier .set :=
+noncomputable def numeral (𝒩 : Structure.{0,0,0,x} signature) (number : Nat) : 𝒩.Carrier .set :=
   (numₘ(number) : SetTerm [] []).eval (Env.empty : Env 𝒩 [] [])
 
 theorem numeral_eval {bound free : SetContext} (env : Env 𝒩 bound free) (number : Nat) :
@@ -81,11 +81,11 @@ theorem pairing_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · exact (hSource.2.1 hLess).trans (hLower.trans (hTarget.2.1 hLess).symm)
   · exact (hSource.2.2 (Or.inr hGreater)).trans (hUpper.trans (hTarget.2.2 (Or.inr hGreater)).symm)
 
-def fieldsCode (𝒩 : Structure.{0,0,0,x} signature) : List (𝒩.Carrier .set) → 𝒩.Carrier .set
+noncomputable def fieldsCode (𝒩 : Structure.{0,0,0,x} signature) : List (𝒩.Carrier .set) → 𝒩.Carrier .set
   | [] => suc 𝒩 (pair 𝒩 (numeral 𝒩 0) (z 𝒩))
   | head :: tail => suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 head (fieldsCode 𝒩 tail)))
 
-def node (𝒩 : Structure.{0,0,0,x} signature) (tag : Nat) (fields : List (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
+noncomputable def node (𝒩 : Structure.{0,0,0,x} signature) (tag : Nat) (fields : List (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
   suc 𝒩 (pair 𝒩 (numeral 𝒩 tag) (fieldsCode 𝒩 fields))
 
 theorem fields_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

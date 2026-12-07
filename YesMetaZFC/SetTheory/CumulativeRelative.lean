@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Vr_d (Z α V : M.Domain) : Prop := ∃ B F, M.mem B Z ∧ M.mem F Z ∧ ∀ t, M.mem t Z → Vc_d α V B F t
+noncomputable def Vr_d (Z α V : M.Domain) : Prop := ∃ B F, M.mem B Z ∧ M.mem F Z ∧ ∀ t, M.mem t Z → Vc_d α V B F t
 
 theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
@@ -21,7 +21,7 @@ theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ht := v_transitive_l I hX
   have hVX := ZF.v_mem_l I hZF hV hX hα
-  obtain ⟨F, hf, step⟩ := hV
+  obtain_dep ⟨F, hf, step⟩ := hV
   have hV : V_d I α V := ⟨F, hf, step⟩
   have fn : M.IsSetFunctionFromTo I F α V := ⟨hf.1.2.1, hf.1.2.2, fun β hβ => by
     obtain ⟨W, hw⟩ := (hf.1.2.2 β).mp hβ
@@ -30,17 +30,17 @@ theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF V
   have hBX : M.mem B X := ht P (v_power_mem_l I hX hδ hVX hP) B
     ((hP B).mpr fun w hw => ((hb w).mp hw).elim fun _ hp => fn.output_mem_of_pairMember hp)
-  obtain ⟨Z, hZX, hαZ, hVZ⟩ := v_joint_bound_l I hX (ZF.v_ordinal_mem_l I hZF hX hα) hVX
+  obtain_dep ⟨Z, hZX, hαZ, hVZ⟩ := v_joint_bound_l I hX (ZF.v_ordinal_mem_l I hZF hX hα) hVX
   have hFX := v_relation_mem_l I hX hδ hZX (F := F) (fun p hp => by
-    obtain ⟨β, W, hpair⟩ := fn.1.1 p hp
+    obtain_dep ⟨β, W, hpair⟩ := fn.1.1 p hp
     exact ⟨β, hαZ β (fn.input_mem_of_pairMember ⟨p, hpair, hp⟩), W,
       hVZ W (fn.output_mem_of_pairMember ⟨p, hpair, hp⟩), hpair⟩)
   have fnB : Fn0_d α B F := fn0_of_function_l (ZF.modelsKP hZF) ⟨fn.1, fn.2.1, fun β hβ =>
     ((fn.2.1 β).mp hβ).imp fun W hw => ⟨(hb W).mpr ⟨β, hw⟩, hw⟩⟩
-  refine ⟨B, F, hBX, hFX, fun t => ⟨hf.1.1, fnB, ?_, ?_⟩,
+  refine_pack ⟨B, F, hBX, hFX, fun t => ⟨hf.1.1, fnB, ?_, ?_⟩,
     fun β W hw => hf.recursionValue_of_pairMember (fn.input_mem_of_pairMember hw) hw⟩
   · intro β hβ W _ hw
-    obtain ⟨G, hg, hs⟩ := hf.2 β hβ W hw
+    obtain_dep ⟨G, hg, hs⟩ := hf.2 β hβ W hw
     exact (hs t).trans ⟨fun ⟨γ, U, hu, ht⟩ => ⟨γ, ((hg.2 γ U).mp hu).1, U,
       (hb U).mpr ⟨γ, ((hg.2 γ U).mp hu).2⟩, ((hg.2 γ U).mp hu).2, ht⟩,
       fun ⟨γ, hγ, U, _, hu, ht⟩ => ⟨γ, U, (hg.2 γ U).mpr ⟨hγ, hu⟩, ht⟩⟩
@@ -60,11 +60,11 @@ theorem vr_compare_l (hZF : M.Models ZF) {Z η B F α V W : M.Domain} (hZ : M.Tr
       (prev : ∀ γ, M.mem γ β → ∀ H, Rd_entry_d γ H F → V_d I γ H) : V_d I β U := by
     obtain ⟨T, hT⟩ := ZF.v_exists_l I hZF hβ
     have eq : U = T := hZF.1.eq_of_same_members U T (fun x => ⟨fun hx => by
-      obtain ⟨γ, hγ, H, _, hγH, hxH⟩ := (step x (hZ U hUZ x hx)).mp hx
+      obtain_dep ⟨γ, hγ, H, _, hγH, hxH⟩ := (step x (hZ U hUZ x hx)).mp hx
       exact (ZF.v_unfold_l I hZF hT x).mpr ⟨γ, H, hγ, prev γ hγ H hγH, hxH⟩,
       fun hx => by
-        obtain ⟨γ, H, hγ, hH, hxH⟩ := (ZF.v_unfold_l I hZF hT x).mp hx
-        obtain ⟨H', hh, hγH'⟩ := fn.2.1 γ (hαη γ (sub γ hγ))
+        obtain_dep ⟨γ, H, hγ, hH, hxH⟩ := (ZF.v_unfold_l I hZF hT x).mp hx
+        obtain_dep ⟨H', hh, hγH'⟩ := fn.2.1 γ (hαη γ (sub γ hγ))
         have eq := ZF.v_unique_l I hZF hH (prev γ hγ H' hγH')
         exact (step x (hVZ x (ZF.v_mono_l I hZF hT hV sub x hx))).mpr ⟨γ, hγ, H', hh, hγH', eq ▸ hxH⟩⟩)
     exact eq.symm ▸ hT
@@ -90,7 +90,7 @@ theorem vr_compare_l (hZF : M.Models ZF) {Z η B F α V W : M.Domain} (hZ : M.Tr
 theorem vr_agree_l (hZF : M.Models ZF) {Z α V W : M.Domain} (hZ : M.TransitiveSet Z)
     (hWZ : M.mem W Z) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) α V) (hVZ : M.MemberSubset V Z)
     (hW : Vr_d Z α W) : W = V := by
-  obtain ⟨B, F, hBZ, _, cert⟩ := hW
+  obtain_dep ⟨B, F, hBZ, _, cert⟩ := hW
   have fn := (cert W hWZ).2.1
   exact vr_compare_l hZF hZ (hZ B hBZ) fn (fun _ h => h) hWZ hV hVZ
     (fun β hβ H hβH t ht => (cert t ht).2.2.1 β hβ H (fn.bound_l hβH).2 hβH)

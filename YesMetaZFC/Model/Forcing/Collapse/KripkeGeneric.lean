@@ -11,8 +11,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem kripke_generic_l {C S z a ω κ Q T : M.Domain} (O : Cond_order_d M C S z)
     (hw : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I C κ)
@@ -23,18 +23,18 @@ theorem kripke_generic_l {C S z a ω κ Q T : M.Domain} (O : Cond_order_d M C S 
       Miso_over_d (extension_l M hZF Q T Q (Pull_generic_d M Γ H)) (extension_l M hZF C S z H)
         (Gval_d M Q T Q (Pull_generic_d M Γ H)) (Gval_d M C S z H) := by
   have pos := generic.proper a ha
-  obtain ⟨b,V,w,f,hb,ab,checkV,checkW,name⟩ := collapse.name_l hZFC O pos.1 pos.2
-  obtain ⟨D,F,U,Γ,cone,_,sequences,sequenceOrder,_,map⟩ :=
+  obtain_dep ⟨b,V,w,f,hb,ab,checkV,checkW,name⟩ := collapse.name_l hZFC O pos.1 pos.2
+  obtain_dep ⟨D,F,U,Γ,cone,_,sequences,sequenceOrder,_,map⟩ :=
     kripke_map_l hZFC O hw hκ size name hb ab checkV checkW
   have eq : F = Q := hZF.1.eq_of_same_members F Q (fun p => (sequences p).trans (space p).symm)
   subst F
   have same p q : Entry_d M p q U ↔ Entry_d M p q T := (sequenceOrder p q).trans (order p q).symm
   have map' : Dmap_d Q T Q D S z Γ := by
-    refine ⟨map.total,map.domain,map.functional,?_,?_,map.dense⟩
+    refine_pack ⟨map.total,map.domain,map.functional,?_,?_,map.dense⟩
     · intro p q x y px qy pq
       exact map.mono p q x y px qy ((same p q).mpr pq)
     · intro p q x y px qy compat
-      obtain ⟨r,rp,rq⟩ := map.compat p q x y px qy compat
+      obtain_dep ⟨r,rp,rq⟩ := map.compat p q x y px qy compat
       exact ⟨r,⟨rp.1,rp.2.1,(same r p).mp rp.2.2⟩,(same r q).mp rq⟩
   have reg := map'.cone_regular_l O pos.1 cone
   have dense q (hq : Below_d M C S z q a) : ∃ p r, Entry_d M p r Γ ∧ Entry_d M r q S :=

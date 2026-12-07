@@ -119,10 +119,16 @@ elab_rules : command
     liftTermElabM (checkRule name)
     registerRule ((← getCurrNamespace) ++ id.getId) name
 
-/-- 一项在当前赋值中的取值；穿过量词时只需复合一次 eval_weaken。 -/
+/-- 一项在当前赋值中的取值；穿过量词时按需惰性复合，避免未用变量冗余弱化。 -/
 private structure Entry where
   term : Expr
   eqn : Expr
+  deriving Inhabited
+
+private structure ReadOut where
+  formula : Expr
+  prop : Expr
+  proof : Expr
   deriving Inhabited
 
 private structure Scope where
@@ -131,13 +137,56 @@ private structure Scope where
   env : Expr
   inputs : Array Expr
   vars : List (Name × Entry)
+  parent : Option (Expr × Expr × Scope)
+  cache : IO.Ref (Std.HashMap Name Entry)
   premises : IO.Ref (Array Expr)
   outer : LocalContext
   insts : LocalInstances
 
+private def weakenEntry (oldEnv x : Expr) (a : Entry) : TermElabM Entry := do
+  let t ← whnf (← inferType a.term)
+  if t.isAppOf ``Definitional.TermVector then
+    let term' ← mkAppM ``Definitional.TermVector.weaken #[a.term]
+    let eqn' ← if a.eqn.isAppOf ``Eq.refl then
+        mkAppM ``Definitional.TermVector.evalEnv_weaken #[a.term, oldEnv, x]
+      else
+        mkAppM ``sp_evalEnv_weaken_eq #[x, a.eqn]
+    return ⟨term', eqn'⟩
+  if t.isForall then
+    return ← withLocalDeclD `i t.bindingDomain! fun i => do
+      let v := (mkApp a.term i).headBeta
+      let bodyEqn := (mkApp a.eqn i).headBeta
+      let v' ← mkLambdaFVars #[i] (← mkAppM ``Definitional.Term.weaken #[v])
+      let h ← if bodyEqn.isAppOf ``Eq.refl then
+          mkAppM ``Definitional.Term.eval_weaken #[oldEnv, x, v]
+        else
+          mkAppM ``sp_eval_weaken_eq #[x, bodyEqn]
+      return ⟨v', ← mkLambdaFVars #[i] h⟩
+  let term' ← mkAppM ``Definitional.Term.weaken #[a.term]
+  let eqn' ← if a.eqn.isAppOf ``Eq.refl then
+      mkAppM ``Definitional.Term.eval_weaken #[oldEnv, x, a.term]
+    else
+      mkAppM ``sp_eval_weaken_eq #[x, a.eqn]
+  return ⟨term', eqn'⟩
+
+private partial def lookupVar? (s : Scope) (nm : Name) : TermElabM (Option Entry) := do
+  if let some (_, v) := s.vars.find? (·.1 == nm) then return some v
+  if let some v := (← s.cache.get)[nm]? then return some v
+  let some (oldEnv, x, parent) := s.parent | return none
+  let some a ← lookupVar? parent nm | return none
+  let a' ← weakenEntry oldEnv x a
+  s.cache.modify (·.insert nm a')
+  return some a'
+
 private def lookupVar (s : Scope) (id : Ident) : TermElabM Entry := do
-  let some (_, v) := s.vars.find? (·.1 == id.getId) | throwErrorAt id "未绑定的集合变量 {id}"
+  let some v ← lookupVar? s id.getId | throwErrorAt id "未绑定的集合变量 {id}"
   return v
+
+private partial def collectVarNames (s : Scope) : List Name :=
+  let own := s.vars.map Prod.fst
+  match s.parent with
+  | none => own
+  | some (_, _, p) => own ++ collectVarNames p
 
 private partial def readTerm (s : Scope) (stx : Syntax) : TermElabM Entry := do
   let cons (a b : Entry) := do
@@ -205,10 +254,12 @@ private partial def readTerm (s : Scope) (stx : Syntax) : TermElabM Entry := do
   | `(setTerm| ($t:setTerm)) => readTerm s t
   | _ => throwErrorAt stx "谓词声明中的项应为参数或量词变量"
 
-/-- 由定理的左右两端读取公式和语义。先抽象形式项的取值，再代入实参；
-即使实参重复或次序交换，得到的仍是同一定理的实例。 -/
+private partial def isReflEqn : Expr → Bool
+  | e => e.isAppOf ``Eq.refl || match e with | .lam _ _ b _ => isReflEqn b | _ => false
+
+/-- 由定理的左右两端读取公式和语义。只对实际经过弱化的实参生成同余改写，其余保持原式。 -/
 private def readRule (s : Scope) (name : Name) (args : Array Entry)
-    (byReduction := false) (params : Array Term := #[]) : TermElabM Expr := do
+    (byReduction := false) (params : Array Term := #[]) : TermElabM ReadOut := do
   let c ← mkConstWithFreshMVarLevels name
   let (xs, _, ty) ← forallMetaTelescope (← inferType c)
   let (env, φ, rhs) ← sides ty
@@ -256,51 +307,55 @@ private def readRule (s : Scope) (name : Name) (args : Array Entry)
         s.premises.set (hs.push h)
   let dom ← mkAppM ``Structure.Domain #[s.model]
   let rhs ← instantiateMVars rhs
-  let types ← ts.mapM fun x => do
-    let t ← whnf (← inferType x)
-    if t.isAppOf ``Definitional.TermVector then
-      return (`η, ← mkAppM ``Env #[s.model, t.appFn!.appArg!])
-    return (`v, ← if t.isForall then mkArrow t.bindingDomain! dom else pure dom)
-  let f ← withLocalDeclsDND types fun vs => mkLambdaFVars vs (readValues s.env ts vs rhs)
+  let mut changedTs : Array Expr := #[]
+  let mut changedTypes : Array (Name × Expr) := #[]
+  let mut changedEqns : Array Expr := #[]
+  let mut changedVals : Array Expr := #[]
+  for x in ts, a in args do
+    if !isReflEqn a.eqn then
+      changedTs := changedTs.push x
+      let xt ← whnf (← inferType x)
+      if xt.isAppOf ``Definitional.TermVector then
+        changedTypes := changedTypes.push (`η, ← mkAppM ``Env #[s.model, xt.appFn!.appArg!])
+      else
+        changedTypes := changedTypes.push (`v, ← if xt.isForall then mkArrow xt.bindingDomain! dom else pure dom)
+      let eTy ← inferType a.eqn
+      let (eqProof, rhsVal) ← if eTy.isForall then
+          let rhsBody := eTy.bindingBody!.appArg!
+          pure (← mkAppM ``funext #[a.eqn], Expr.lam eTy.bindingName! eTy.bindingDomain! rhsBody eTy.bindingInfo!)
+        else
+          pure (a.eqn, eTy.appArg!)
+      changedEqns := changedEqns.push eqProof
+      changedVals := changedVals.push rhsVal
   for t in ts, a in args do t.mvarId!.assign a.term
+  let φ ← instantiateMVars φ
   let ty ← instantiateMVars ty
   let h ← if byReduction then do
       -- 核心原子的等价两端定义相等，直接使用 Iff.rfl。
       let some (lhs, _) := ty.iff? | throwError "需要等价式"
       mkExpectedTypeHint (← mkAppOptM ``Iff.rfl #[some lhs]) ty
     else instantiateMVars (mkAppN c xs)
-  let mut eqn ← mkEqRefl f
-  for a in args do
-    let h ← if (← inferType a.eqn).isForall then mkAppM ``funext #[a.eqn] else pure a.eqn
-    eqn ← mkCongr eqn h
-  let h ← if eqn.isAppOf ``Eq.refl then pure h else mkAppM ``Iff.trans #[h, ← mkIffOfEq eqn]
-  mkAppM ``Sp_read.leaf #[h]
+  if changedEqns.isEmpty then
+    let (_, _, concreteProp) ← sides (← instantiateMVars ty)
+    return { formula := φ, prop := concreteProp, proof := h }
+  let fChanged ← withLocalDeclsDND changedTypes fun vs =>
+    mkLambdaFVars vs (readValues s.env changedTs vs rhs)
+  let mut eqn ← mkEqRefl fChanged
+  for eqProof in changedEqns do
+    eqn ← mkCongr eqn eqProof
+  let prop := (fChanged.beta changedVals).headBeta
+  let proof ← mkAppM ``Iff.trans #[h, ← mkIffOfEq eqn]
+  return { formula := φ, prop, proof }
 
 private def extend (s : Scope) (id : Name) (x : Expr) : TermElabM Scope := do
-  let vars ← s.vars.mapM fun (n, a) => do
-    let t ← whnf (← inferType a.term)
-    if t.isAppOf ``Definitional.TermVector then
-      let h ← mkAppM ``Definitional.TermVector.evalEnv_weaken #[a.term, s.env, x]
-      return (n, ⟨← mkAppM ``Definitional.TermVector.weaken #[a.term], ← mkEqTrans h a.eqn⟩)
-    if t.isForall then
-      return ← withLocalDeclD `i t.bindingDomain! fun i => do
-        let v := (mkApp a.term i).headBeta
-        let e ← mkAppM ``Definitional.Term.eval_weaken #[s.env, x, v]
-        let v' ← mkLambdaFVars #[i] (← mkAppM ``Definitional.Term.weaken #[v])
-        let h ← mkLambdaFVars #[i] (← mkEqTrans e ((mkApp a.eqn i).headBeta))
-        return (n, ⟨v', h⟩)
-    let eqn ← mkAppM ``Definitional.Term.eval_weaken #[s.env, x, a.term]
-    return (n, ⟨← mkAppM ``Definitional.Term.weaken #[a.term], ← mkEqTrans eqn a.eqn⟩)
   let h ← mkAppM ``Definitional.Term.eval_newest #[s.env, x]
   let some (_, v, _) := (← inferType h).eq? | throwError "栈顶取值定理类型错误"
-  return { s with env := ← mkAppM ``Env.push #[s.env, x], vars := (id, ⟨v.appArg!, h⟩) :: vars }
-
-private def parts (r : Expr) : MetaM (Expr × Expr) := do
-  let t ← inferType r
-  return (t.appFn!.appArg!, t.appArg!)
+  let env' ← mkAppM ``Env.push #[s.env, x]
+  let cache ← IO.mkRef {}
+  return { s with env := env', vars := [(id, ⟨v.appArg!, h⟩)], parent := some (s.env, x, s), cache }
 
 private def readApp (s : Scope) (id : Ident) (params : Array Term)
-    (args : Array (TSyntax `setTerm)) : TermElabM Expr := do
+    (args : Array (TSyntax `setTerm)) : TermElabM ReadOut := do
   let key := mkIdentFrom id (ruleKey id.getId)
   let n ← try realizeGlobalConstNoOverloadWithInfo key catch _ => do
     let name ← realizeGlobalConstNoOverloadWithInfo id
@@ -311,14 +366,27 @@ private def readApp (s : Scope) (id : Ident) (params : Array Term)
   readRule s n (← args.mapM fun t => readTerm s t) false params
 
 mutual
-private partial def readBody (s : Scope) (stx : Syntax) : TermElabM Expr := withRef stx do
+private partial def readBody (s : Scope) (stx : Syntax) : TermElabM ReadOut := withRef stx do
   let atom (n : Name) (ts : Array Syntax) := do readRule s n (← ts.mapM (readTerm s)) true
   let stageOne := s.stage == mkNatLit 1
-  let bin (n : Name) (l r : Syntax) := do mkAppM n #[← readBody s l, ← readBody s r]
+  let bin (fName : Name) (pFn : Expr → Expr → TermElabM Expr) (cName : Name) (l r : Syntax) : TermElabM ReadOut := do
+    let rl ← readBody s l
+    let rr ← readBody s r
+    return {
+      formula := ← mkAppM fName #[rl.formula, rr.formula]
+      prop := ← pFn rl.prop rr.prop
+      proof := ← mkAppOptM cName #[some s.model, some s.stage, none, some s.env,
+        some rl.formula, some rr.formula, some rl.prop, some rr.prop, some rl.proof, some rr.proof] }
   match ← liftMacroM (expandMacros stx) with
   | `(setFormula| if $b:term then $l:setFormula else $r:setFormula) => do
     let b ← Term.elabTermEnsuringType b (mkConst ``Bool)
-    mkAppM ``sp_if_l #[b, ← readBody s l, ← readBody s r]
+    let rl ← readBody s l
+    let rr ← readBody s r
+    return {
+      formula := ← mkAppM ``ite #[← mkAppM ``Eq #[b, mkConst ``Bool.true], rl.formula, rr.formula]
+      prop := ← mkAppM ``ite #[← mkAppM ``Eq #[b, mkConst ``Bool.true], rl.prop, rr.prop]
+      proof := ← mkAppOptM ``sp_if_sat_l #[some s.model, some s.stage, none, some s.env, some b,
+        some rl.formula, some rr.formula, some rl.prop, some rr.prop, some rl.proof, some rr.proof] }
   | `(setFormula| ($p:setFormula)) => readBody s p
   | `(setFormula| ⊥) => atom ``sp_falsum_sat_l #[]
   | `(setFormula| ⊤) => atom ``sp_truth_sat_l #[]
@@ -346,11 +414,17 @@ private partial def readBody (s : Scope) (stx : Syntax) : TermElabM Expr := with
   | `(setFormula| $a:setTerm ⊊ $b:setTerm) => readBody s (← `(setFormula| ($a:setTerm ⊆ $b:setTerm) ∧ ($a:setTerm ≠ $b:setTerm)))
   | `(setFormula| $id:ident($ts:setTerm,*)) => readApp s id #[] ts.getElems
   | `(setFormula| $id:ident[$ps:term,*]($ts:setTerm,*)) => readApp s id ps.getElems ts.getElems
-  | `(setFormula| ¬ $p:setFormula) => mkAppM ``Sp_read.neg #[← readBody s p]
-  | `(setFormula| $l:setFormula ∧ $r:setFormula) => bin ``Sp_read.conj l r
-  | `(setFormula| $l:setFormula ∨ $r:setFormula) => bin ``Sp_read.disj l r
-  | `(setFormula| $l:setFormula → $r:setFormula) => bin ``Sp_read.imp l r
-  | `(setFormula| $l:setFormula ↔ $r:setFormula) => bin ``Sp_read.iff l r
+  | `(setFormula| ¬ $p:setFormula) => do
+    let r ← readBody s p
+    return {
+      formula := ← mkAppM ``Definitional.Formula.neg #[r.formula]
+      prop := ← mkAppM ``Not #[r.prop]
+      proof := ← mkAppOptM ``sp_neg_sat_l #[some s.model, some s.stage, none, some s.env,
+        some r.formula, some r.prop, some r.proof] }
+  | `(setFormula| $l:setFormula ∧ $r:setFormula) => bin ``Definitional.Formula.conj (fun a b => mkAppM ``And #[a, b]) ``sp_conj_sat_l l r
+  | `(setFormula| $l:setFormula ∨ $r:setFormula) => bin ``Definitional.Formula.disj (fun a b => mkAppM ``Or #[a, b]) ``sp_disj_sat_l l r
+  | `(setFormula| $l:setFormula → $r:setFormula) => bin ``Definitional.Formula.imp (fun a b => mkArrow a b) ``sp_imp_sat_l l r
+  | `(setFormula| $l:setFormula ↔ $r:setFormula) => bin ``Definitional.Formula.iff (fun a b => mkAppM ``Iff #[a, b]) ``sp_iff_sat_l l r
   | `(setFormula| ∀ $xs:ident* , $p:setFormula) => readBinders s true xs.toList p
   | `(setFormula| ∃ $xs:ident* , $p:setFormula) => readBinders s false xs.toList p
   | `(setFormula| ∀ $x:ident ∈ $a:setTerm, $p:setFormula) => readBound s true x a p
@@ -364,53 +438,104 @@ private partial def readBody (s : Scope) (stx : Syntax) : TermElabM Expr := with
     let n ← Term.elabTermEnsuringType n (mkConst ``Nat)
     withLocalDeclD i.getId (mkApp (mkConst ``Fin) n) fun j => do
       let r ← readBody s p
-      let (φ, _) ← parts r
-      let body ← mkLambdaFVars #[j] φ
+      let body ← mkLambdaFVars #[j] r.formula
       let h ← mkAppM `YesMetaZFC.SetTheory.Internal.rb_conj_sat_l #[s.env, body]
-      let eqn ← mkAppM ``forall_congr' #[← mkLambdaFVars #[j] (← mkAppM ``sp_sound_l #[r])]
-      mkAppM ``Sp_read.leaf #[← mkAppM ``Iff.trans #[h, eqn]]
+      let eqn ← mkAppM ``forall_congr' #[← mkLambdaFVars #[j] r.proof]
+      let proof ← mkAppM ``Iff.trans #[h, eqn]
+      let prop ← mkForallFVars #[j] r.prop
+      return { formula := ← mkAppM `YesMetaZFC.SetTheory.Internal.rb_conj_m #[body], prop, proof }
   | `(setFormula| ⋁ˡ $i:ident ∈ $l:term, $p:setFormula) => do
     let list ← Term.elabTerm l none
     let lt ← whnf (← inferType list)
     unless lt.isAppOf ``List do throwErrorAt l "有限析取要求 List"
     withLocalDeclD i.getId lt.appArg! fun j => do
       let r ← readBody s p
-      mkAppM ``sp_any_l #[list, ← mkLambdaFVars #[j] r]
+      let φLam ← mkLambdaFVars #[j] r.formula
+      let pLam ← mkLambdaFVars #[j] r.prop
+      let hLam ← mkLambdaFVars #[j] r.proof
+      let proof ← mkAppOptM ``sp_any_sat_l #[none, some s.model, some s.stage, none, some s.env, some list, some φLam, some pLam, some hLam]
+      let some (_, rhs) := (← inferType proof).iff? | throwError "析取规则类型错误"
+      return { formula := ← mkAppM ``sp_any_m #[list, φLam], prop := rhs, proof }
   | _ => throwError "此记号尚无双向读法；可用 set_predicate_rule 登记其满足性定理"
 
-private partial def under (s : Scope) (all : Bool) (id : Ident)
-    (body : Scope → TermElabM (Expr × Option Expr)) : TermElabM Expr := do
-  withLocalDeclD id.getId (← mkAppM ``Structure.Domain #[s.model]) fun x => do
-    let (r, bounded) ← body (← extend s id.getId x)
-    let (φ, p) ← parts r
-    let f ← mkLambdaFVars #[x] p
-    let h ← mkLambdaFVars #[x] r
-    let result ← mkAppOptM (if all then ``Sp_read.all else ``Sp_read.ex)
-      #[some s.model, some s.stage, none, some s.env, some φ, some f, some h]
-    let prop ← if all then mkForallFVars #[x] p else mkAppM ``Exists #[f]
-    let (out, _) ← parts result
-    mkExpectedTypeHint result (← mkAppM ``Sp_read #[s.env, bounded.getD out, prop])
-
-private partial def readBinders (s : Scope) (all : Bool) (xs : List Ident) (p : Syntax) : TermElabM Expr := do
+private partial def readBinders (s : Scope) (all : Bool) (xs : List Ident) (p : Syntax) : TermElabM ReadOut := do
   match xs with
   | [] => readBody s p
-  | x :: rest => under s all x fun t => do return (← readBinders t all rest p, none)
+  | _ =>
+    let dom ← mkAppM ``Structure.Domain #[s.model]
+    let k := if xs.length >= 8 then 8
+             else if xs.length >= 6 then 6
+             else if xs.length >= 4 then 4
+             else if xs.length >= 3 then 3
+             else if xs.length >= 2 then 2
+             else 1
+    let chunk := xs.take k
+    let rest := xs.drop k
+    let decls := chunk.toArray.map fun x => (x.getId, dom)
+    withLocalDeclsDND decls fun vs => do
+      let mut sCur := s
+      for x in chunk, v in vs do
+        sCur ← extend sCur x.getId v
+      let r ← readBinders sCur all rest p
+      let mut outFormula := r.formula
+      let wrapCtor := if all then ``Definitional.Formula.forallE else ``Definitional.Formula.existsE
+      for _ in chunk do
+        outFormula ← mkAppM wrapCtor #[outFormula]
+      let mut outProp := r.prop
+      for v in vs.reverse do
+        outProp ← if all then mkForallFVars #[v] outProp
+                  else mkAppM ``Exists #[← mkLambdaFVars #[v] outProp]
+      let propLam ← mkLambdaFVars vs r.prop
+      let prfLam ← mkLambdaFVars vs r.proof
+      let thmNm := match all, k with
+        | true, 8 => ``sp_all8 | true, 6 => ``sp_all6 | true, 4 => ``sp_all4
+        | true, 3 => ``sp_all3 | true, 2 => ``sp_all2 | true, _ => ``sp_all1
+        | false, 8 => ``sp_ex8 | false, 6 => ``sp_ex6 | false, 4 => ``sp_ex4
+        | false, 3 => ``sp_ex3 | false, 2 => ``sp_ex2 | false, _ => ``sp_ex1
+      let fullPrf ← mkAppOptM thmNm #[some s.model, some s.stage, none, some s.env, some r.formula, some propLam, some prfLam]
+      return { formula := outFormula, prop := outProp, proof := fullPrf }
 
-private partial def readBound (s : Scope) (all : Bool) (x : Ident) (a p : Syntax) : TermElabM Expr := do
+private partial def readBound (s : Scope) (all : Bool) (x : Ident) (a p : Syntax) : TermElabM ReadOut := do
   -- 界在外层作用域求值，哪怕它与新变量同名。
   let bound ← readTerm s a
-  let outer ← mkFreshUserName `bound
-  under { s with vars := (outer, bound) :: s.vars } all x fun t => do
-    let guard ← readRule t ``sp_mem_sat_l
-      #[← lookupVar t x, ← lookupVar t (mkIdent outer)] true
-    let r ← readBody t p
-    let (φ, _) ← parts r
-    let out ← if s.stage == mkNatLit 1 then
-        pure (some (← mkAppM (if all then ``Formula.forallMem else ``Formula.existsMem) #[bound.term, φ]))
-      else pure none
-    return (← mkAppM (if all then ``Sp_read.imp else ``Sp_read.conj) #[guard, r], out)
+  let dom ← mkAppM ``Structure.Domain #[s.model]
+  if s.stage == mkNatLit 1 then
+    let some (_, _, bVal) := (← inferType bound.eqn).eq? | throwError "界项等式类型错误"
+    withLocalDeclD x.getId dom fun xv => do
+      let t ← extend s x.getId xv
+      let r ← readBody t p
+      let memProp ← mkAppM ``Structure.mem #[s.model, xv, bVal]
+      let propInner ← if all then mkArrow memProp r.prop else mkAppM ``And #[memProp, r.prop]
+      let prop ← if all then mkForallFVars #[xv] propInner else mkAppM ``Exists #[← mkLambdaFVars #[xv] propInner]
+      let qLam ← mkLambdaFVars #[xv] r.prop
+      let hLam ← mkLambdaFVars #[xv] r.proof
+      let thmNm := if all then ``sp_forallMem_sat_l else ``sp_existsMem_sat_l
+      let fullPrf ← mkAppOptM thmNm #[some s.model, none, some s.env, some bound.term, some bVal,
+        some r.formula, some qLam, some bound.eqn, some hLam]
+      let outFormula ← mkAppM (if all then ``Formula.forallMem else ``Formula.existsMem) #[bound.term, r.formula]
+      return { formula := outFormula, prop, proof := fullPrf }
+  else
+    let outer ← mkFreshUserName `bound
+    let sOuter : Scope := { s with vars := (outer, bound) :: s.vars, cache := ← IO.mkRef {} }
+    withLocalDeclD x.getId dom fun xv => do
+      let t ← extend sOuter x.getId xv
+      let guard ← readRule t ``sp_mem_sat_l
+        #[← lookupVar t x, ← lookupVar t (mkIdent outer)] true
+      let r ← readBody t p
+      let φInner ← mkAppM (if all then ``Definitional.Formula.imp else ``Definitional.Formula.conj) #[guard.formula, r.formula]
+      let propInner ← if all then mkArrow guard.prop r.prop else mkAppM ``And #[guard.prop, r.prop]
+      let prfInner ← mkAppOptM (if all then ``sp_imp_sat_l else ``sp_conj_sat_l)
+        #[some s.model, some s.stage, none, some t.env, some guard.formula, some r.formula,
+          some guard.prop, some r.prop, some guard.proof, some r.proof]
+      let rhsLam ← mkLambdaFVars #[xv] propInner
+      let prfLam ← mkLambdaFVars #[xv] prfInner
+      let prop ← if all then mkForallFVars #[xv] propInner else mkAppM ``Exists #[rhsLam]
+      let thmNm := if all then ``sp_all1 else ``sp_ex1
+      let fullPrf ← mkAppOptM thmNm #[some s.model, some s.stage, none, some s.env, some φInner, some rhsLam, some prfLam]
+      let outFormula ← mkAppM (if all then ``Definitional.Formula.forallE else ``Definitional.Formula.existsE) #[φInner]
+      return { formula := outFormula, prop, proof := fullPrf }
 
-private partial def readRow (s : Scope) (all : Bool) (id : Ident) (size : Expr) (p : Syntax) : TermElabM Expr := do
+private partial def readRow (s : Scope) (all : Bool) (id : Ident) (size : Expr) (p : Syntax) : TermElabM ReadOut := do
   unless s.stage == mkNatLit 1 do throwError "记录量词仅用于阶段 1"
   let idx := mkApp (mkConst ``Fin) size
   withLocalDeclD id.getId (← mkArrow idx (← mkAppM ``Structure.Domain #[s.model])) fun v => do
@@ -420,7 +545,9 @@ private partial def readRow (s : Scope) (all : Bool) (id : Ident) (size : Expr) 
       let eqn ← mkAppM `YesMetaZFC.SetTheory.Internal.rb_old_eval_l #[s.env, v, t]
       let some (_, lhs, _) := (← inferType eqn).eq? | throwError "需要旧项的取值等式"
       return (⟨lhs.appArg!, ← mkEqTrans eqn h⟩ : Entry)
-    let vars ← s.vars.mapM fun (n, a) => do
+    let names := (collectVarNames s).foldl (fun acc nm => if acc.contains nm then acc else acc.push nm) #[]
+    let vars ← names.toList.mapM fun n => do
+      let some a ← lookupVar? s n | throwError "未绑定的集合变量 {n}"
       let t ← whnf (← inferType a.term)
       if !t.isForall then return (n, ← old a.term a.eqn)
       withLocalDeclD `i t.bindingDomain! fun i => do
@@ -430,14 +557,18 @@ private partial def readRow (s : Scope) (all : Bool) (id : Ident) (size : Expr) 
       let eqn ← mkAppM ``sp_front_slot_l #[s.env, v, i]
       let some (_, lhs, _) := (← inferType eqn).eq? | throwError "需要坐标取值等式"
       return (⟨← mkLambdaFVars #[i] lhs.appArg!, ← mkLambdaFVars #[i] eqn⟩ : Entry)
-    let r ← readBody {s with env, vars := (id.getId, row) :: vars} p
-    let (φ, _) ← parts r
+    let cache ← IO.mkRef {}
+    let r ← readBody { s with env, vars := (id.getId, row) :: vars, parent := none, cache } p
     let lemmaName := if all then `YesMetaZFC.SetTheory.Internal.rb_forall_sat_l
                      else `YesMetaZFC.SetTheory.Internal.rb_exists_sat_l
-    let h ← mkAppOptM lemmaName #[some s.model, none, some size, some s.env, some φ]
-    let proof ← mkLambdaFVars #[v] (← mkAppM ``sp_sound_l #[r])
-    let eqn ← mkAppM (if all then ``forall_congr' else ``exists_congr) #[proof]
-    mkAppM ``Sp_read.leaf #[← mkAppM ``Iff.trans #[h,eqn]]
+    let h ← mkAppOptM lemmaName #[some s.model, none, some size, some s.env, some r.formula]
+    let prf ← mkLambdaFVars #[v] r.proof
+    let eqn ← mkAppM (if all then ``forall_congr' else ``exists_congr) #[prf]
+    let proof ← mkAppM ``Iff.trans #[h, eqn]
+    let prop ← if all then mkForallFVars #[v] r.prop else mkAppM ``Exists #[← mkLambdaFVars #[v] r.prop]
+    let some (lhsH, _) := (← inferType h).iff? | throwError "记录量词规则类型错误"
+    let outFormula := lhsH.appArg!
+    return { formula := outFormula, prop, proof }
 end
 
 /-- 保留作者列出的对象参数；结构、编码约定和解释只在实际用到的声明中出现。 -/
@@ -464,7 +595,8 @@ private def publish (name : Name) (sectionVars args : Array Expr) (body result :
     addDecl (.thmDecl { name, levelParams := us, type := ty, value := val })
   else
     let hints := ReducibilityHints.regular (getMaxHeight (← getEnv) val + 1)
-    addAndCompile (.defnDecl (mkDefinitionValEx name us ty val hints .safe [name]))
+    addDecl (.defnDecl (mkDefinitionValEx name us ty val hints .safe [name]))
+    modifyEnv fun env => addNoncomputable env name
   enableRealizationsForConst name
   return mkAppN (mkConst name (us.map Level.param)) used.reverse
 
@@ -553,11 +685,11 @@ private def declarePredicate (sectionVars : Array Expr) (sem syn sat : Name) (se
                    else mkEqRefl v
           return ((n, ⟨t, h⟩) : Name × Entry)
         let premises ← IO.mkRef #[]
-        let r ← readBody ⟨model, stage, env, dataArgs, vars, premises, outer, insts⟩ body
+        let cache ← IO.mkRef {}
+        let r ← readBody ⟨model, stage, env, dataArgs, vars, none, cache, premises, outer, insts⟩ body
         Term.synthesizeSyntheticMVarsNoPostponing
-        let (φ, p) ← parts r
-        let φ ← instantiateMVars φ
-        let p ← Core.betaReduce (← instantiateMVars p)
+        let φ ← instantiateMVars r.formula
+        let p ← Core.betaReduce (← instantiateMVars r.prop)
         let synArgs := if fixed then #[] else #[d] ++ ts
         let f ← publish syn sectionVars synArgs φ (← mkAppM ``Formula #[stage, d]) false explicitArgs
         let g ← withLocalDeclsDND (← binders domain none) fun vs => do
@@ -577,7 +709,7 @@ private def declarePredicate (sectionVars : Array Expr) (sem syn sat : Name) (se
         let values ← (ev.zip ids).mapM fun (v, stx) => do
           if isAssign stx then mkAppM ``Env.mk #[v, ← mkAppM ``Env.free #[env]] else pure v
         let object := mkAppN f synArgs
-        let proof ← instantiateMVars (← mkAppM ``sp_sound_l #[r])
+        let proof ← instantiateMVars r.proof
         let satisfaction ← if stage == mkNatLit 1 then mkAppM ``Formula.satisfies #[env, object]
           else do
             let some (lhs, _) := (← inferType proof).iff? | throwError "读法的可靠性证明须为等价"

@@ -18,12 +18,12 @@ universe u v w
 variable {σ : Signature.{u, v, w}}
 
 /-- 一个 Henkin 见证常量由其排序和自然数编号唯一确定。 -/
-abbrev WitnessRef (σ : Signature.{u, v, w}) := σ.SortSymbol × Nat
+noncomputable abbrev WitnessRef (σ : Signature.{u, v, w}) := σ.SortSymbol × Nat
 
 mutual
 
 /-- 项中见证常量的有限出现列表。 -/
-def Term.witnessSupport
+noncomputable def Term.witnessSupport
     {bound free : SortContext (HSignature σ)} :
     {sort : σ.SortSymbol} → Term (HSignature σ) bound free sort →
       List (WitnessRef σ)
@@ -36,7 +36,7 @@ def Term.witnessSupport
           (sort, index) :: Arguments.witnessSupport arguments
 
 /-- 参数列中见证常量的有限出现列表。 -/
-def Arguments.witnessSupport
+noncomputable def Arguments.witnessSupport
     {bound free : SortContext (HSignature σ)} :
     {sorts : List σ.SortSymbol} →
       Arguments (HSignature σ) bound free sorts → List (WitnessRef σ)
@@ -47,7 +47,7 @@ def Arguments.witnessSupport
 end
 
 /-- 公式中见证常量的有限出现列表。 -/
-def Formula.witnessSupport
+noncomputable def Formula.witnessSupport
     {bound free : SortContext (HSignature σ)} :
     Formula (HSignature σ) bound free → List (WitnessRef σ)
   | .falsum => []
@@ -111,7 +111,7 @@ theorem Formula.mem_witnessSupport_iff
       Term.mem_witnessSupport_iff, Arguments.mem_witnessSupport_iff]
 
 /-- 从有限支持中删除指定见证的全部出现。 -/
-def withoutWitness [DecidableEq σ.SortSymbol]
+noncomputable def withoutWitness [DecidableEq σ.SortSymbol]
     (witness : WitnessRef σ) (support : List (WitnessRef σ)) :
     List (WitnessRef σ) :=
   support.filter (· ≠ witness)
@@ -131,7 +131,7 @@ theorem withoutWitness_eq_self_of_not_mem [DecidableEq σ.SortSymbol]
     (List.filter_bne_eq_self_of_not_mem hNotMem)
 
 /-- 按给定次序从有限支持中删除一列见证。 -/
-def withoutWitnesses [DecidableEq σ.SortSymbol] :
+noncomputable def withoutWitnesses [DecidableEq σ.SortSymbol] :
     List (WitnessRef σ) → List (WitnessRef σ) → List (WitnessRef σ)
   | [], support => support
   | witness :: witnesses, support =>
@@ -320,7 +320,7 @@ theorem Formula.witnessSupport_fromSentence
         VariableRenaming.id VariableRenaming.empty sentence
 
 /-- 有限源上下文上的统一替换所保存的全部见证常量。 -/
-def VariableSubstitution.witnessSupport
+noncomputable def VariableSubstitution.witnessSupport
     {bound free : SortContext (HSignature σ)} :
     {source : SortContext (HSignature σ)} →
       VariableSubstitution (HSignature σ) source bound free →
@@ -376,7 +376,7 @@ variable {σ : Signature.{u, v, w}}
 namespace HilbertBaseAxiom
 
 /-- 基础 Hilbert 公理全部显式载荷中的有限见证支持。 -/
-def witnessSupport
+noncomputable def witnessSupport
     {free : SortContext (HSignature σ)}
     {formula : OpenFormula (HSignature σ) free} :
     HilbertBaseAxiom (HSignature σ) formula → List (WitnessRef σ)
@@ -459,7 +459,7 @@ namespace HilbertDerivation
 Hilbert 证明树的有限见证支持。叶节点结论计入支持；组合节点递归汇总子证明，
 统一 free 替换还额外扫描替换函数在有限源上下文上的全部项像。
 -/
-def witnessSupport
+noncomputable def witnessSupport
     {T : Theory (HSignature σ)}
     {free : SortContext (HSignature σ)}
     {formula : OpenFormula (HSignature σ) free}
@@ -558,7 +558,7 @@ theorem witnessSupport_eliminateSentenceWitness
       witnessSort witnessIndex hTheoryAvoids proof)
 
 /-- 按有限列表逐个消去闭句证明中的全部指定见证。 -/
-def eliminateSentenceWitnesses
+noncomputable def eliminateSentenceWitnesses
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (hTheoryAvoids :
@@ -604,7 +604,7 @@ theorem witnessSupport_eliminateSentenceWitnesses
       rfl
 
 /-- 直接按证明自身的有限支持消去全部见证。 -/
-def eliminateOwnWitnessSupport
+noncomputable def eliminateOwnWitnessSupport
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (hTheoryAvoids :

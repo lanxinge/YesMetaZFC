@@ -14,10 +14,10 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def Graph (kind : Nat) (mode depth parameter input output : 𝒩.Carrier .set) : Prop :=
+noncomputable def Graph (kind : Nat) (mode depth parameter input output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (node 𝒩 kind [mode, depth, parameter, input, output])
 
-def Lookup (table index output : 𝒩.Carrier .set) : Prop :=
+noncomputable def Lookup (table index output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (node 𝒩 0 [table, index, output])
 
 theorem graph_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (kind : Nat)
@@ -38,7 +38,7 @@ theorem satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     node_eval, List.map_cons, List.map_nil]
   rfl
 
-def variableCode (𝒩 : Structure.{0,0,0,x} signature) (free : Bool) (index : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable def variableCode (𝒩 : Structure.{0,0,0,x} signature) (free : Bool) (index : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 (if free then 1 else 0) [suc 𝒩 (pair 𝒩 index (fieldsCode 𝒩 []))]
 
 private theorem intro_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

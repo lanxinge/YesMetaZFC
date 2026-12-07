@@ -17,5 +17,5 @@ inductive Axiom : Definitional.Project.Theory where
   | separation {n : Nat} (φ : Definitional.Project.UnarySchema n) :
       Axiom (Axioms.Schema.separation φ)
 end Z
-abbrev Z : Definitional.Project.Theory := Z.Axiom
+noncomputable abbrev Z : Definitional.Project.Theory := Z.Axiom
 end YesMetaZFC.SetTheory

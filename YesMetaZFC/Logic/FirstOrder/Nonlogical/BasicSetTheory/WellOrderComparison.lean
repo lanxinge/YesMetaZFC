@@ -18,17 +18,17 @@ open scoped Symbols
 
 /-! ## 理论基座 -/
 
-def well_order_comparison_base_theory : SetTheory :=
+noncomputable def well_order_comparison_base_theory : SetTheory :=
   fun sentence =>
     order_operator_theory sentence ∨ binary_intersection_operator_theory sentence
 
 /-! ## 严格初始段 -/
 
-def strict_initial_segment_member_condition {bound free : SetContext}
+noncomputable def strict_initial_segment_member_condition {bound free : SetContext}
     (point relation element : SetTerm bound free) : SetFormula bound free :=
   ⟨element, point⟩ₘ ∈ₘ relation
 
-def strict_initial_segment_spec {bound free : SetContext}
+noncomputable def strict_initial_segment_spec {bound free : SetContext}
     (point relation carrier candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -38,7 +38,7 @@ def strict_initial_segment_spec {bound free : SetContext}
         (relation.weakenFree SetSort.set)
         element)
 
-def strict_initial_segment_exists {bound free : SetContext}
+noncomputable def strict_initial_segment_exists {bound free : SetContext}
     (point relation carrier : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (strict_initial_segment_spec
@@ -47,7 +47,7 @@ def strict_initial_segment_exists {bound free : SetContext}
     (carrier.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-def strict_initial_segment_predicate {free : SetContext}
+noncomputable def strict_initial_segment_predicate {free : SetContext}
     (point relation carrier : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -59,21 +59,21 @@ def strict_initial_segment_predicate {free : SetContext}
         (relation.weakenFree SetSort.set)
         element).abstractFreeTop
 
-def strict_initial_segment_separation_theory : SetTheory :=
+noncomputable def strict_initial_segment_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (point relation carrier : SetOpenTerm free),
       sentence =
         (strict_initial_segment_predicate point relation carrier).separation_axiom) ∨
     well_order_comparison_base_theory sentence
 
-def initial_segment_definition_instance {bound free : SetContext}
+noncomputable def initial_segment_definition_instance {bound free : SetContext}
     (point relation carrier candidate : SetTerm bound free) : SetFormula bound free :=
   (is_well_order_formula relation carrier ∧ₘ
       (point ∈ₘ carrier)) ⟶ₘ
     ((candidate ≐ₘ segₘ(point, relation, carrier)) ↔ₘ
       strict_initial_segment_spec point relation carrier candidate)
 
-def initial_segment_definition_axiom : SetSentence :=
+noncomputable def initial_segment_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (initial_segment_definition_instance
       (.fvar (.there (.there (.there .here))) :
@@ -87,16 +87,16 @@ def initial_segment_definition_axiom : SetSentence :=
 
 /-! ## 关系限制 -/
 
-abbrev relation_restriction_witness_term {bound free : SetContext}
+noncomputable abbrev relation_restriction_witness_term {bound free : SetContext}
     (relation subset : SetTerm bound free) : SetTerm bound free :=
   relation ∩ₘ (subset ×ₘ subset)
 
-def relation_restriction_definition_instance {bound free : SetContext}
+noncomputable def relation_restriction_definition_instance {bound free : SetContext}
     (relation subset : SetTerm bound free) : SetFormula bound free :=
   rel_restrictₘ(relation, subset) ≐ₘ
     relation_restriction_witness_term relation subset
 
-def relation_restriction_definition_axiom : SetSentence :=
+noncomputable def relation_restriction_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (relation_restriction_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
@@ -104,7 +104,7 @@ def relation_restriction_definition_axiom : SetSentence :=
 
 /-! ## 最大序同构规格 -/
 
-def corresponding_initial_segments_condition {bound free : SetContext}
+noncomputable def corresponding_initial_segments_condition {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier pair : SetTerm bound free) :
     SetFormula bound free :=
   is_order_isomorphic_formula
@@ -115,7 +115,7 @@ def corresponding_initial_segments_condition {bound free : SetContext}
       segₘ((pair)₁ₘ, targetRelation, targetCarrier)))
     (segₘ((pair)₁ₘ, targetRelation, targetCarrier))
 
-def maximal_order_isomorphism_spec {bound free : SetContext}
+noncomputable def maximal_order_isomorphism_spec {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier candidate :
       SetTerm bound free) : SetFormula bound free :=
   is_well_order_formula sourceRelation sourceCarrier ∧ₘ
@@ -133,11 +133,11 @@ def maximal_order_isomorphism_spec {bound free : SetContext}
 
 /-! ## 理论组合与嵌入 -/
 
-def initial_segment_operator_theory : SetTheory :=
+noncomputable def initial_segment_operator_theory : SetTheory :=
   Theory.insert initial_segment_definition_axiom
     strict_initial_segment_separation_theory
 
-def well_order_comparison_theory : SetTheory :=
+noncomputable def well_order_comparison_theory : SetTheory :=
   Theory.insert relation_restriction_definition_axiom
     initial_segment_operator_theory
 

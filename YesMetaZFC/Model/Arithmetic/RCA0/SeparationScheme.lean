@@ -10,8 +10,8 @@ namespace YesMetaZFC.Model.Arithmetic.RCA0
 open Logic FirstOrder Logic.Arithmetic.RCA0 Logic.Arithmetic.Recursive.Oracle
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 
 theorem separate_sat_m {ℳ : Structure.{0,0,0,u} τ} {Δ : SortContext τ} (φ ψ : OpenFormula τ (N :: Δ))
     (η : Env ℳ [] Δ) : (Separation.separate_m φ ψ).satisfies η ↔
@@ -31,15 +31,15 @@ theorem omega_separation_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) Se
   · intro h
     refine ⟨(omega_rca_iff_m hF).mp (fun θ hθ => h θ (.base hθ)), ?_⟩
     intro X hx P Q hP hQ disj
-    obtain ⟨φ, hp, eφ⟩ := ce_sigma_m hP
-    obtain ⟨ψ, hq, eψ⟩ := ce_sigma_m hQ
+    obtain_dep ⟨φ, hp, eφ⟩ := ce_sigma_m hP
+    obtain_dep ⟨ψ, hq, eψ⟩ := ce_sigma_m hQ
     let B : Z2.set_l (omega_l hF) := ⟨fun i => X i = true, (family_real_m X).mpr hx⟩
     let η := (Env.empty (M := omega_l hF)).pushFree B
     have ep := eφ (hC := family_nonempty_m hF) B (fun _ => Iff.rfl)
     have eq := eψ (hC := family_nonempty_m hF) B (fun _ => Iff.rfl)
     have rule := (Automation.ModelClosure.forall_close_iff _).mp (h _ (.separate φ ψ hp hq)) η
     obtain ⟨A, hA⟩ := (separate_sat_m _ _ _).mp rule (fun n a b => disj n ((ep n).mp a) ((eq n).mp b))
-    obtain ⟨D, hd, eD⟩ := A.property
+    obtain_dep ⟨D, hd, eD⟩ := A.property
     refine ⟨D, hd, fun n s => (eD n).mp ((hA n).1 ((ep n).mpr s)), fun n s => ?_⟩
     cases e : D n with
     | false => rfl
@@ -50,8 +50,8 @@ theorem omega_separation_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) Se
       intro η
       apply (separate_sat_m φ ψ η).mpr
       intro disj
-      obtain ⟨X, hx, cert⟩ := OracleEnv.prefix_parameters_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
-      obtain ⟨D, hd, yes, no⟩ := sep X hx _ _ (cert hp) (cert hq) disj
+      obtain_dep ⟨X, hx, cert⟩ := OracleEnv.prefix_parameters_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
+      obtain_dep ⟨D, hd, yes, no⟩ := sep X hx _ _ (cert hp) (cert hq) disj
       refine ⟨⟨fun i => D i = true, (family_real_m D).mpr hd⟩, fun n => ⟨yes n, fun s t => ?_⟩⟩
       change D n = true at t
       rw [no n s] at t

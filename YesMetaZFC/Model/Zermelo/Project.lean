@@ -12,13 +12,13 @@ namespace YesMetaZFC.Model.Zermelo
 open SetTheory SetTheory.Definitional
 universe u
 
-abbrev p_carrier : SetTheory.Structure.{u+1} where
+noncomputable abbrev p_carrier : SetTheory.Structure.{u+1} where
   Domain := V.{u}
   nonempty := ⟨V.empty⟩
   mem := V.mem
-abbrev PEnv := SetTheory.Env p_carrier.{u}
+noncomputable abbrev PEnv := SetTheory.Env p_carrier.{u}
 
-def value {s : Nat} : {n : Nat} → Project.Formula s n → PEnv.{u} n → Prop
+noncomputable def value {s : Nat} : {n : Nat} → Project.Formula s n → PEnv.{u} n → Prop
   | _, .falsum, _ => False
   | _, .truth, _ => True
   | _, .mem t t', ρ => V.mem (t.eval ρ) (t'.eval ρ)
@@ -33,7 +33,7 @@ def value {s : Nat} : {n : Nat} → Project.Formula s n → PEnv.{u} n → Prop
   | _, .existsE φ, ρ => ¬¬∃ x, value φ (ρ.push x)
 termination_by structural _ φ _ => φ
 
-instance value_st {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} n) : St (value φ ρ) := by
+noncomputable instance value_st {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} n) : St (value φ ρ) := by
   induction φ with
   | falsum => exact st_false
   | truth => exact st_true
@@ -45,7 +45,7 @@ instance value_st {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} n) : St (value
   | iff _ _ ih ik => letI := ih ρ; letI := ik ρ; exact st_iff
   | forallE _ ih => letI := fun x => ih (ρ.push x); exact st_all
 
-def PEnv_rel {n} (ρ τ : PEnv.{u} n) : Prop :=
+noncomputable def PEnv_rel {n} (ρ τ : PEnv.{u} n) : Prop :=
   ∀ t : Project.Term n, V.eq (t.eval ρ) (t.eval τ)
 
 theorem penv_refl {n} (ρ : PEnv.{u} n) : PEnv_rel ρ ρ := fun _ => V.eq_refl _

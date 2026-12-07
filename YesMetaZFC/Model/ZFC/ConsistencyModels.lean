@@ -62,7 +62,7 @@ theorem sg_models_con_m :
     Theory.Models sg_model.{u} (Theory.insert consistency_m theory) := by
   refine Theory.models_insert.mpr ⟨?_, sg_models_zfc⟩
   intro hb
-  obtain ⟨p, hp, _, hn⟩ := nonstandard_proof_m (M := sg_model.{u}) sg_models_zfc
+  obtain_dep ⟨p, hp, _, hn⟩ := nonstandard_proof_m (M := sg_model.{u}) sg_models_zfc
     (φ := .falsum) zfc_consistent hb
   obtain ⟨n, he⟩ := (PureStandardCut.std_acc_iff_m sg_models_zfc hp).mp (SG_set.mem_wf.apply p)
   exact hn n he
@@ -74,7 +74,7 @@ theorem exists_model_not_con_m :
   have B : Completeness.Henkin.Background (liftTheory theory) :=
     ⟨fun hf => zfc_consistent (Derives.lowerHenkin (sentence := .falsum) hf),
       fun hs => liftTheory_avoids hs⟩
-  obtain ⟨H, hH, hc⟩ := Completeness.Henkin.exists_countermodel_of_not_derives
+  obtain_dep ⟨H, hH, hc⟩ := Completeness.Henkin.exists_countermodel_of_not_derives
     B PureRosserSchedule.target (liftFormula consistency_m)
     (fun h => second_incompleteness_m zfc_consistent (Derives.lowerHenkin h))
   exact ⟨henkinReduct H, Theory.models_insert.mpr

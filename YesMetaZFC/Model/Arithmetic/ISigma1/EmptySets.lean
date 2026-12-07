@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.Arithmetic.ISigma1.Order
 import YesMetaZFC.Model.Arithmetic.RCA0.InternalOrder
 import YesMetaZFC.Model.Arithmetic.Z2.SetDomain
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 任意 IΣ₁ 数域的单元素集域扩张
 
@@ -11,21 +12,21 @@ namespace YesMetaZFC.Model.Arithmetic.ISigma1.EmptySets
 open Logic FirstOrder
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.sort_m.num
-local notation "N₂" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.sort_m.num
+local_alias "N₂" => Logic.Arithmetic.Z2.sort_m.num
 
-abbrev structure_l (M : Structure.{0,0,0,u} σ) :=
+noncomputable abbrev structure_l (M : Structure.{0,0,0,u} σ) :=
   Z2.set_structure_l M (fun X => ∀ n, ¬ X n) ⟨⟨fun _ => False, fun _ h => h⟩⟩
 
-abbrev ctx_m (Γ : SortContext τ) : SortContext σ := Γ.map (fun _ => N)
+noncomputable abbrev ctx_m (Γ : SortContext τ) : SortContext σ := Γ.map (fun _ => N)
 
-def var_m {Γ : SortContext τ} {s} : Variable Γ s → Variable (ctx_m Γ) N
+noncomputable def var_m {Γ : SortContext τ} {s} : Variable Γ s → Variable (ctx_m Γ) N
   | .here => .here
   | .there v => .there (var_m v)
 
-def term_m {Γ Δ : SortContext τ} : {s : Logic.Arithmetic.Z2.sort_m} → Term τ Γ Δ s → Term σ (ctx_m Γ) (ctx_m Δ) N
+noncomputable def term_m {Γ Δ : SortContext τ} : {s : Logic.Arithmetic.Z2.sort_m} → Term τ Γ Δ s → Term σ (ctx_m Γ) (ctx_m Δ) N
   | _, .bvar v => .bvar (var_m v)
   | _, .fvar v => .fvar (var_m v)
   | _, .app Logic.Arithmetic.func_m.zero .nil => Logic.Arithmetic.zero_m
@@ -34,9 +35,9 @@ def term_m {Γ Δ : SortContext τ} : {s : Logic.Arithmetic.Z2.sort_m} → Term 
   | _, .app Logic.Arithmetic.func_m.mul (.cons t (.cons s .nil)) => Logic.Arithmetic.mul_m (term_m t) (term_m s)
 
 variable {M : Structure.{0,0,0,u} σ} {Γ Δ : SortContext τ}
-local notation "L" => structure_l M
+local_alias "L" => structure_l M
 
-private def Match_d (η : Env L Γ Δ) (ν : Env M (ctx_m Γ) (ctx_m Δ)) : Prop :=
+private noncomputable def Match_d (η : Env L Γ Δ) (ν : Env M (ctx_m Γ) (ctx_m Δ)) : Prop :=
   (∀ v : Variable Γ N₂, ν.boundVal (var_m v) = η.boundVal v) ∧
   (∀ v : Variable Δ N₂, ν.freeVal (var_m v) = η.freeVal v)
 
@@ -57,7 +58,7 @@ private theorem term_eval_m {η : Env L Γ Δ} {ν : Env M (ctx_m Γ) (ctx_m Δ)
   | _, .app Logic.Arithmetic.func_m.add (.cons t (.cons s .nil)) => congr (congrArg (add_l (ℳ := M)) (term_eval_m h t)) (term_eval_m h s)
   | _, .app Logic.Arithmetic.func_m.mul (.cons t (.cons s .nil)) => congr (congrArg (mul_l (ℳ := M)) (term_eval_m h t)) (term_eval_m h s)
 
-private def Represents_d (M : Structure.{0,0,0,u} σ) (φ : Formula τ Γ Δ) (p : Formula σ (ctx_m Γ) (ctx_m Δ)) : Prop :=
+private noncomputable def Represents_d (M : Structure.{0,0,0,u} σ) (φ : Formula τ Γ Δ) (p : Formula σ (ctx_m Γ) (ctx_m Δ)) : Prop :=
   ∀ η ν, Match_d (M := M) η ν → (p.satisfies ν ↔ φ.satisfies η)
 
 private theorem bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bounded_m φ) :
@@ -79,25 +80,25 @@ private theorem bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bou
     · rw [Arithmetic.lt_sat_m, Z2.lt_sat_m, show (term_m t).eval ν = t.eval η from term_eval_m e t, show (term_m s).eval ν = s.eval η from term_eval_m e s]; rfl
   | mem t X => exact ⟨.falsum, .falsum, fun η _ _ => ⟨False.elim, (X.eval η).property (t.eval η)⟩⟩
   | neg _ ih =>
-    obtain ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨p, hp, ep⟩ := ih
     exact ⟨.neg p, .neg hp, fun η ν e => not_congr (ep η ν e)⟩
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
-    obtain ⟨p, hp, ep⟩ := ih
-    obtain ⟨q, hq, eq⟩ := jh
+    obtain_dep ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨q, hq, eq⟩ := jh
     first
     | exact ⟨.conj p q, .conj hp hq, fun η ν e => and_congr (ep η ν e) (eq η ν e)⟩
     | exact ⟨.disj p q, .disj hp hq, fun η ν e => or_congr (ep η ν e) (eq η ν e)⟩
     | exact ⟨.imp p q, .imp hp hq, fun η ν e => imp_congr (ep η ν e) (eq η ν e)⟩
     | exact ⟨.iff p q, .iff hp hq, fun η ν e => iff_congr (ep η ν e) (eq η ν e)⟩
   | all t _ ih =>
-    obtain ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.all_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩
     · exact Logic.Arithmetic.ISigma1.all_bounded_m _ hp
     · simp only [ISigma1.all_sat_m,
         RCA0.Internal.all_m, show (term_m t).eval ν = t.eval η from term_eval_m e t]
       exact forall_congr' (fun n => imp_congr Iff.rfl (ep _ _ (bound_m e n)))
   | ex t _ ih =>
-    obtain ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.ex_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩
     · exact Logic.Arithmetic.ISigma1.ex_bounded_m _ hp
     · simp only [ISigma1.ex_sat_m,
@@ -107,12 +108,12 @@ private theorem bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bou
 private theorem prefix_m {q : Bool} {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Prefix_m q φ) :
     ∃ p, Logic.Arithmetic.RCA0.Prefix_m q (Logic.Arithmetic.PA.Translation.formula_m p) ∧ Represents_d M φ p := by
   induction h with
-  | bounded h => obtain ⟨p, hp, e⟩ := bounded_m (M := M) h; exact ⟨p, .bounded hp, e⟩
+  | bounded h => obtain_dep ⟨p, hp, e⟩ := bounded_m (M := M) h; exact ⟨p, .bounded hp, e⟩
   | ex _ ih =>
-    obtain ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨p, hp, ep⟩ := ih
     exact ⟨.existsE N p, .ex hp, fun _ _ e => exists_congr (fun n => ep _ _ (bound_m e n))⟩
   | all _ ih =>
-    obtain ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨p, hp, ep⟩ := ih
     exact ⟨.forallE N p, .all hp, fun _ _ e => forall_congr' (fun n => ep _ _ (bound_m e n))⟩
 
 private theorem names_m {Δ : SortContext τ} (v : Assignment L Δ) :
@@ -120,7 +121,7 @@ private theorem names_m {Δ : SortContext τ} (v : Assignment L Δ) :
   induction Δ with
   | nil => exact ⟨Assignment.empty, fun i => nomatch i⟩
   | cons s Δ ih =>
-    obtain ⟨f, hf⟩ := ih (fun i => v (.there i))
+    obtain_dep ⟨f, hf⟩ := ih (fun i => v (.there i))
     cases s with
     | num =>
       refine ⟨Assignment.push (M := M) (show M.Carrier N from v .here) f, ?_⟩
@@ -135,8 +136,8 @@ theorem section_m {Δ : SortContext τ} {q : Bool} {φ : OpenFormula τ (N₂ ::
     ∃ (p : OpenFormula σ (N :: ctx_m Δ)) (ν : Env M [] (ctx_m Δ)),
       Logic.Arithmetic.RCA0.Prefix_m q (Logic.Arithmetic.PA.Translation.formula_m p) ∧
       ∀ n : num_l M, p.satisfies (ν.pushFree n) ↔ φ.satisfies (η.pushFree (show (L).Carrier N₂ from n)) := by
-  obtain ⟨p, hp, ep⟩ := prefix_m (M := M) h
-  obtain ⟨f, hf⟩ := names_m η.freeVal
+  obtain_dep ⟨p, hp, ep⟩ := prefix_m (M := M) h
+  obtain_dep ⟨f, hf⟩ := names_m η.freeVal
   refine ⟨p, ⟨Assignment.empty, f⟩, hp, fun n => ep _ _ ?_⟩
   constructor
   · intro i; cases i
@@ -154,7 +155,7 @@ theorem models_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
     intro η
     apply (Z2.induction_sat_m φ η).mpr
     intro step
-    obtain ⟨p, ν, hp, ep⟩ := section_m hφ η
+    obtain_dep ⟨p, ν, hp, ep⟩ := section_m hφ η
     exact Fragment.induct_m h p hp ν _ ep step.1 step.2
 
 end YesMetaZFC.Model.Arithmetic.ISigma1.EmptySets

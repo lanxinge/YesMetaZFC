@@ -69,16 +69,16 @@ end
     rw [← SyntaxSubstitution.shift_encode, ih, shift_closed]
 
 /-- 同一操作穿过若干 binder 后的上下文。 -/
-abbrev extend (base : SetContext) : Nat → SetContext
+noncomputable abbrev extend (base : SetContext) : Nat → SetContext
   | 0 => base
   | n + 1 => .set :: extend base n
 
-def boundLift {sb tb tf : SetContext} (bs : VariableSubstitution signature sb tb tf) :
+noncomputable def boundLift {sb tb tf : SetContext} (bs : VariableSubstitution signature sb tb tf) :
     (depth : Nat) → VariableSubstitution signature (extend sb depth) (extend tb depth) tf
   | 0 => bs
   | depth + 1 => by exact VariableSubstitution.liftBound (σ := signature) SetSort.set (boundLift bs depth)
 
-def freeLift {sf tb tf : SetContext} (fs : VariableSubstitution signature sf tb tf) :
+noncomputable def freeLift {sf tb tf : SetContext} (fs : VariableSubstitution signature sf tb tf) :
     (depth : Nat) → VariableSubstitution signature sf (extend tb depth) tf
   | 0 => fs
   | depth + 1 => VariableSubstitution.weakenBound SetSort.set (freeLift fs depth)

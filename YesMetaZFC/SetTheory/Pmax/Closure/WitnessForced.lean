@@ -6,10 +6,10 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Relative Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
-local notation "N" => InnerModel.Relative.lr_model_l Z
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+local_alias "N" => InnerModel.Relative.lr_model_l Z
 
 /-- 指定 W1 的互补树解释，使 W2 成立的非零力迫条件足以推出 §13 的泛型结论。
     偏序和关系的实际秩低于准备 Woodin 即可，名称幂集及其界由原预算导出。 -/
@@ -24,16 +24,16 @@ theorem co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ : (N).D
     (O : Cond_order_d M B R B)
     (force : Some_check_forces_d B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
       (fun i : Fin 4 => [ω,d.Q,d.F,d.Tpos].get i)) : Co_pmax_max_d CM ω Ω z B₀ A₀ ψ := by
-  obtain ⟨_,U,_,_,reg,_,hU,_⟩ := d.woodin
+  obtain_dep ⟨_,U,_,_,reg,_,hU,_⟩ := d.woodin
   have up := ZF.v_mono_l I Z rank hU (reg.isCardinal.1.transitive.memberSubset ξη)
   have bu := up B bV
   have ru := up R rV
-  obtain ⟨W,τ,Y,W',ρ,oβ,pow,size,τβ,prod,pow',size',ρβ⟩ := d.forcing_names_l CM hw hΛ hU bu
+  obtain_dep ⟨W,τ,Y,W',ρ,oβ,pow,size,τβ,prod,pow',size',ρβ⟩ := d.forcing_names_l CM hw hΛ hU bu
   let φ : Formula 1 4 := co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
   let a : Fin 4 → M.Domain := fun i => [ω,d.Q,d.F,d.Tpos].get i
   have closed : φ.FreeClosed := co_w2_m_freeClosed ψ _ _ _ _ rfl rfl rfl rfl
-  obtain ⟨q,qB,qn,b,p,bb,pB,qb,qp,t,names,tf⟩ := force
-  obtain ⟨ν,checks,_⟩ := check_env_l Z qB a
+  obtain_dep ⟨q,qB,qn,b,p,bb,pB,qb,qp,t,names,tf⟩ := force
+  obtain_dep ⟨ν,checks,_⟩ := check_env_l Z qB a
   let ρ₀ : Env M 4 := ⟨t,fun _ => B⟩
   let ρ₁ : Env M 4 := ⟨ν.bound,fun _ => B⟩
   have regular := forces_closed_regular_l O Z φ closed ρ₀ (fun i => check_name_l M (check_range_l M Z) bb (names i))

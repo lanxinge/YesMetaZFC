@@ -40,9 +40,9 @@ theorem cr_top_sat_l {n} (z : M.Models ZF) (ρ : Env M n) (ω δ P R σ r : Term
     (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
 
 variable (zC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l zC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
-local notation "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
+local_alias "Z" => ZFC.models_zf_l zC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 逐码比较只需要两个原乘积真值，不需要先生成完整任务域或第二份测度证书。 -/
 theorem cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r : M.Domain}
@@ -66,17 +66,17 @@ theorem cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r : M.Domain}
     (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (i ω))
   have fa' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (i η) (i ω) (i W) := image_function_l i ii ifull fa
   have p' := p.ground_image_l Z ZE i ii ifull hw hw' fa
-  obtain ⟨o',empty',ho'⟩ := hw.1.1
+  obtain_dep ⟨o',empty',ho'⟩ := hw.1.1
   have ho : M.mem o ω := (Z.1.eq_of_same_members o' o fun x => iff_of_false (empty' x) (empty x)) ▸ ho'
-  obtain ⟨one,succ,h₁⟩ := hw.1.2 o ho
-  obtain ⟨G,h,f,fi,fo,ff,fg,real⟩ :=
+  obtain_dep ⟨one,succ,h₁⟩ := hw.1.2 o ho
+  obtain_dep ⟨G,h,f,fi,fo,ff,fg,real⟩ :=
     cr_small_common_l zC hw ho empty h₁ succ fa row card size p O top g hb i ii ifull checks k
   let OP := p.order_l Z
   let OY := p'.order_l ZE
-  obtain ⟨a,ha⟩ := h.inhabited
-  obtain ⟨d,hd⟩ := k.inhabited
-  obtain ⟨l,lc,_,_⟩ := check_map_l OP Z h ha
-  obtain ⟨l',lc',_,_⟩ := check_map_l OY ZE k hd
+  obtain_dep ⟨a,ha⟩ := h.inhabited
+  obtain_dep ⟨d,hd⟩ := k.inhabited
+  obtain_dep ⟨l,lc,_,_⟩ := check_map_l OP Z h ha
+  obtain_dep ⟨l',lc',_,_⟩ := check_map_l OY ZE k hd
   have lg x := (gval_check_map_l OP Z h ha l lc x (l x)).mpr rfl
   have lg' x := (gval_check_map_l OY ZE k hd l' lc' x (l' x)).mpr rfl
   have eq x : f (l x) = l' (i x) := ((fg x (l x)).mp (lg x)).unique_l OY ZE k (lg' (i x))
@@ -85,10 +85,10 @@ theorem cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r : M.Domain}
 
 /-! ## 有限参数反射同时构造两步比较的实际滤子 -/
 
-private def cr_sign_d (s : Bool) (p : Prop) : Prop := if s then p else ¬ p
+private noncomputable def cr_sign_d (s : Bool) (p : Prop) : Prop := if s then p else ¬ p
 
-private def cr_checked_m : Fin 6 → Term 19 := fun i => Term.bound ([0,1,5,6,8,9].get i)
-private def cr_names_m : Fin 6 → Term 19 := fun i => Term.bound ⟨13 + i.val,by omega⟩
+private noncomputable def cr_checked_m : Fin 6 → Term 19 := fun i => Term.bound ([0,1,5,6,8,9].get i)
+private noncomputable def cr_names_m : Fin 6 → Term 19 := fun i => Term.bound ⟨13 + i.val,by omega⟩
 
 section
 variable (z : M.Models ZF) (s : Bool)
@@ -132,10 +132,10 @@ private theorem cr_small_input_sat_l (z : M.Models ZF) (s : Bool) (ρ : Env M 19
   rw [cr_small_input_read_l z s, Cr_small_input_fields_d]
   constructor
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p⟩
-    exact ⟨a,b,c,d,e,f,g,h,i,Fin.cases j (Fin.cases k (Fin.cases l (Fin.cases m
+    exact_pack ⟨a,b,c,d,e,f,g,h,i,Fin.cases j (Fin.cases k (Fin.cases l (Fin.cases m
       (Fin.cases n (Fin.cases o (fun j => Fin.elim0 j)))))),p⟩
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k⟩
-    exact ⟨a,b,c,d,e,f,g,h,i,j 0,j 1,j 2,j 3,j 4,j 5,k⟩
+    exact_pack ⟨a,b,c,d,e,f,g,h,i,j 0,j 1,j 2,j 3,j 4,j 5,k⟩
 
 private theorem cr_small_output_sat_l (z : M.Models ZF) (s : Bool) (ρ : Env M 6) :
     Formula.satisfies ρ (cr_small_output_m s) ↔
@@ -160,7 +160,7 @@ theorem cr_small_top_l {ω η P R W o κ Q T b σ δ r : M.Domain}
   let targets : Fin 6 → M.Domain := fun j => [ω,η,P,R,δ,r].get j
   have hbQ := (g.proper b hb).1
   have names j : ∃ t, Check_d M b (targets j) t := by
-    obtain ⟨t,ht,_,_⟩ := zf_check_l M Z hbQ (targets j)
+    obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M Z hbQ (targets j)
     exact ⟨t,ht⟩
   obtain ⟨τ,ck⟩ := Classical.axiomOfChoice names
   let ρ : Env M 19 := ⟨fun j => ([ω,η,W,o,κ,P,R,σ,δ,r,Q,T,b] ++ List.ofFn τ).get j,fun _ => b⟩
@@ -178,20 +178,20 @@ theorem cr_small_top_l {ω η P R W o κ Q T b σ δ r : M.Domain}
       cr_names_m (.bound 10) (.bound 11) (.bound 10) (.bound 12) (fun _ => rfl) rfl rfl rfl rfl
       (by
         intro N zN cN enum υ ON _ hbN _ context H h hbh Ξ values
-        obtain ⟨l,onto⟩ := enum
-        obtain ⟨hwN,fn,emptyN,rowN,cardN,sizeN,pN,nameN,topN,ch,truthN⟩ :=
+        obtain_dep ⟨l,onto⟩ := enum
+        obtain_dep ⟨hwN,fn,emptyN,rowN,cardN,sizeN,pN,nameN,topN,ch,truthN⟩ :=
           (cr_small_input_sat_l zN s υ).mp context
         let a := υ.bound
         let E := ext N zN (a 10) (a 11) (a 10) H
         let zE := preserves_zf_l ON zN h
-        obtain ⟨j,jc,jf,ji⟩ := check_map_l ON zN h hbh
+        obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l ON zN h hbh
         have hwE : E.IsOmega (j (a 0)) := image_omega_l (hEN := zE.1) j ji jf zN
           (internal_foundation_l ON zN h) hwN (fun t => KP.difference_exists_d (ZF.modelsKP zE) t (j (a 0)))
         have pE := pN.ground_image_l zN zE j ji jf hwN hwE fn
-        obtain ⟨l',onto'⟩ := extension_countable_l zN (B := a 10) (R := a 11) (z := a 10) (G := H) l onto
+        obtain_dep ⟨l',onto'⟩ := extension_countable_l zN (B := a 10) (R := a 11) (z := a 10) (G := H) l onto
         have pos := (image_member_l j ji jf).mpr (pN.empty_top_l zN hwN emptyN).1
         have ne : j (a 3) ≠ j (a 5) := fun eq => KP.mem_irrefl_d (ZF.modelsKP zE) _ (eq ▸ pos)
-        obtain ⟨K,k,_⟩ := internal_generic_l (pE.order_l zE) l' onto' pos ne
+        obtain_dep ⟨K,k,_⟩ := internal_generic_l (pE.order_l zE) l' onto' pos ne
         let ζ : Env E 6 := ⟨fun m => j ((cr_checked_m m).eval υ),fun _ => j (a 12)⟩
         have equal : ζ.bound = Ξ.bound := funext fun m => qval_unique_l (jc _ _ (ch m)) (values m)
         apply (Formula.closed_env_l _ (cr_small_output_closed_l s) equal).mp
@@ -206,7 +206,7 @@ theorem cr_small_top_l {ω η P R W o κ Q T b σ δ r : M.Domain}
       Z zC ρ O Hnames hbQ (g.proper b hb).2 raw
     let ξ : Env (ext M Z Q T Q S) 6 := ⟨fun j => i ((cr_checked_m j).eval ρ),fun _ => i b⟩
     have hvalues (j : Fin 6) : Qval_d M Q T Q S ((cr_names_m j).eval ρ) (ξ.bound j) := by
-      obtain ⟨l,lc,_,_⟩ := check_map_l O Z g hb
+      obtain_dep ⟨l,lc,_,_⟩ := check_map_l O Z g hb
       have eq := (gval_check_map_l O Z g hb l lc _ _).mp (ig ((cr_checked_m j).eval ρ))
       change Qval_d M Q T Q S ((cr_names_m j).eval ρ) (i ((cr_checked_m j).eval ρ))
       exact eq ▸ lc _ _ (facts j)

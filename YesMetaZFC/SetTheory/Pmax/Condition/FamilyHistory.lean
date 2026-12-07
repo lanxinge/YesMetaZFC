@@ -8,9 +8,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal LargeCardinal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 准备偏序的量词只遍历原条件域，坍塌后由同一个回嵌逐条读取序关系。 -/
 private theorem co_order_pull_l {ω D C c R a T j Q U Q' U' : M.Domain}
@@ -19,24 +19,25 @@ private theorem co_order_pull_l {ω D C c R a T j Q U Q' U' : M.Domain}
     (qq : Rd_entry_d Q Q' j) (rr : Rd_entry_d U U' j) (order : Cond_order_d M Q' U' Q') :
     Cond_order_d M Q U Q := by
   have point x (hx : M.mem x Q) : ∃ y, M.mem y Q' ∧ Rd_entry_d x y j := by
-    obtain ⟨y,_,xy⟩ := map.1.1.2.2 x (td Q (map.1.1.input_mem_of_pairMember qq) x hx)
+    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (td Q (map.1.1.input_mem_of_pairMember qq) x hx)
     exact ⟨y,(map.member_l I Z hw src dst xy qq).mp hx,xy⟩
   have edge {x y a b} (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) :
       Rd_entry_d x y U ↔ Rd_entry_d a b U' :=
     map.entry_l Z hw td tc src dst xa yb rr
   refine ⟨?_,?_,?_⟩
   · intro x hx
-    obtain ⟨a,ha,xa⟩ := point x hx
+    obtain_dep ⟨a,ha,xa⟩ := point x hx
     exact (edge xa xa).mpr (order.refl a ha)
   · intro x y z hx hy hz xy yz
-    obtain ⟨a,ha,xa⟩ := point x hx
-    obtain ⟨b,hb,yb⟩ := point y hy
-    obtain ⟨c,hc,zc⟩ := point z hz
+    obtain_dep ⟨a,ha,xa⟩ := point x hx
+    obtain_dep ⟨b,hb,yb⟩ := point y hy
+    obtain_dep ⟨c,hc,zc⟩ := point z hz
     exact (edge xa zc).mpr (order.trans a b c ha hb hc ((edge xa yb).mp xy) ((edge yb zc).mp yz))
   · intro x hx xQ
-    obtain ⟨a,ha,xa⟩ := point x hx
+    obtain_dep ⟨a,ha,xa⟩ := point x hx
     exact map.1.2 x Q Q' (order.zero a ha ((edge xa qq).mp xQ) ▸ xa) qq
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 实际原史、准备偏序和树限制图以同一个大小坍塌为索引。 -/
 structure Co_family_history_d (ω Ω χ C a θ K b W P Q F B μ η X R c κ J r z : M.Domain) where
   S : M.Domain
@@ -137,7 +138,7 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
       (s : Co_c1_seed_d CM ω Ω z c X κ J r h.ns C) (e e₀ : M.Domain),
       certify s e ∧ Rd_entry_d e₀ e h.shells.j ∧
       (∀ i, Rd_entry_d (h.v i) (s.v i) h.shells.j) ∧ (∀ x, M.mem x X → Rd_entry_d x x h.shells.j) := by
-  obtain ⟨wχ,Ωχ,q',t',p',pow,ns,ord,top,size,qC,tC,cut,concrete,px,pC,nS,nC,budget⟩ :=
+  obtain_dep ⟨wχ,Ωχ,q',t',p',pow,ns,ord,top,size,qC,tC,cut,concrete,px,pC,nS,nC,budget⟩ :=
     co_woodin_ma_hchi_data_l CM hw hΩ hη reg hC powη smallη
   have trC := ZF.h_transitive_l I Z hC
   have trK := ZF.h_transitive_l I Z hK
@@ -145,14 +146,14 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
   have cH := trH K kH C cK
   have wC := ZF.h_ordinal_l I Z reg.isLimitOrdinal hC wχ
   have ΩC := ZF.h_ordinal_l I Z reg.isLimitOrdinal hC Ωχ
-  obtain ⟨s,e,eC,ce⟩ := seed nS Ωχ px pC
-  obtain ⟨p₀,p₀v,p₀code⟩ := s.original
-  obtain ⟨u,uC,inj⟩ := s.count
-  obtain ⟨L,J₀,LC,JC,prod₀,fn,table⟩ := kq_pair_hmem_l Z hw reg.isLimitOrdinal wχ hC
+  obtain_dep ⟨s,e,eC,ce⟩ := seed nS Ωχ px pC
+  obtain_dep ⟨p₀,p₀v,p₀code⟩ := s.original
+  obtain_dep ⟨u,uC,inj⟩ := s.count
+  obtain_dep ⟨L,J₀,LC,JC,prod₀,fn,table⟩ := kq_pair_hmem_l Z hw reg.isLimitOrdinal wχ hC
   let hs : Fin 8 → M.Domain := fun i => [s.p,q',t',p',Ω,L,J₀,e].get i
   have memC : ∀ i, M.mem (hs i) C := Fin.cases s.inside (Fin.cases qC (Fin.cases tC
     (Fin.cases (trC q' qC p' top.1) (Fin.cases ΩC (Fin.cases LC (Fin.cases JC (Fin.cases eC fun i => Fin.elim0 i)))))))
-  obtain ⟨S,finite,read⟩ := ZF.finite_params_l I Z hw hs
+  obtain_dep ⟨S,finite,read⟩ := ZF.finite_params_l I Z hw hs
   have sub : M.MemberSubset S H := fun x hx => by
     obtain ⟨i,rfl⟩ := (read x).mp hx
     exact trH C cH _ (memC i)
@@ -161,23 +162,23 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
     trees pool repr inf μσ νσ smallB smallC
   have move {y} (hy : M.mem y S) (yc : M.mem y C) :
       ∃ x, Rd_entry_d x y h.j ∧ Rd_entry_d x y h.l := by
-    obtain ⟨x,_,xf⟩ := h.iso₀.function.2.1 y ((h.cut₀ y).mpr ⟨h.seed y hy,yc⟩)
-    obtain ⟨p,hp,mem⟩ := xf
+    obtain_dep ⟨x,_,xf⟩ := h.iso₀.function.2.1 y ((h.cut₀ y).mpr ⟨h.seed y hy,yc⟩)
+    obtain_dep ⟨p,hp,mem⟩ := xf
     exact ⟨x,(h.inv₀ y x).mpr ⟨p,hp,mem⟩,(h.inv₁ y x).mpr ⟨p,hp,h.extends_map p mem⟩⟩
   have mark (i : Fin 8) : M.mem (hs i) S := (read _).mpr ⟨i,rfl⟩
-  obtain ⟨a₀,aj,_⟩ := move (mark 0) s.inside
-  obtain ⟨q,qj,ql⟩ := move (mark 1) qC
-  obtain ⟨t,tj,tl⟩ := move (mark 2) tC
-  obtain ⟨p,pj,pl⟩ := move (mark 3) (memC 3)
-  obtain ⟨e₀,ej,_⟩ := move (mark 7) eC
+  obtain_dep ⟨a₀,aj,_⟩ := move (mark 0) s.inside
+  obtain_dep ⟨q,qj,ql⟩ := move (mark 1) qC
+  obtain_dep ⟨t,tj,tl⟩ := move (mark 2) tC
+  obtain_dep ⟨p,pj,pl⟩ := move (mark 3) (memC 3)
+  obtain_dep ⟨e₀,ej,_⟩ := move (mark 7) eC
   have tc := co_order_pull_l CM hw h.trD trC h.src₀ dst₀ h.map₀ qj tj ord
   have pq : M.mem p q := (h.map₀.member_l I Z hw h.src₀ dst₀ pj qj).mpr top.1
-  obtain ⟨v',code,images,cert',pins,eq,count,diag,line,steps,last,trlast,mLast,jLast,κj,Jj,rj,endMap,trace,_,fixed⟩ :=
+  obtain_dep ⟨v',code,images,cert',pins,eq,count,diag,line,steps,last,trlast,mLast,jLast,κj,Jj,rj,endMap,trace,_,fixed⟩ :=
     co_condition_history_collapse_l Z hw reg.isLimitOrdinal hC h.trD
       (h.map₀.1.1.input_mem_of_pairMember h.omega₀) h.src₀ dst₀ h.map₀ aj s.code s.cert s.omega s.root root.model.1 root.kp
       s.prod s.ops s.codes s.support s.pins uC inj (s.height.symm ▸ Ωχ) (s.height.symm ▸ px) pC (s.height.symm ▸ s.ns.symm ▸ nS)
   have big {x y} (xy : Rd_entry_d x y h.j) : Rd_entry_d x y h.l := by
-    obtain ⟨p,hp,mem⟩ := (h.inv₀ y x).mp xy
+    obtain_dep ⟨p,hp,mem⟩ := (h.inv₀ y x).mp xy
     exact (h.inv₁ y x).mpr ⟨p,hp,h.extends_map p mem⟩
   have wa : M.mem a₀ h.D := h.map₀.1.1.input_mem_of_pairMember aj
   have wq : M.mem q h.D := h.map₀.1.1.input_mem_of_pairMember qj
@@ -185,7 +186,7 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
   have κj' : Rd_entry_d (v' 18) Ω h.j := s.height ▸ images 18
   have ⟨lN,jN,_,_⟩ := h.tables L J₀ (mark 5) (mark 6) prod₀ fn
   have tall := h.height Ω Fω Jω Dₑ Tₑ hΩ te seqω cntω np ext no
-  obtain ⟨g,pg,_,gD,gN⟩ := co_preparation_generic_l Z hw (ZFC.dc_l I CM hw) reg.isLimitOrdinal hC
+  obtain_dep ⟨g,pg,_,gD,gN⟩ := co_preparation_generic_l Z hw (ZFC.dc_l I CM hw) reg.isLimitOrdinal hC
     dst₁ trK h.src₁ h.trN h.map₁ ((h.inv₁ C h.D).mpr h.cut_entry) h.src₀ h.trD
     h.kpD h.kpN h.count wq wt tc pq
   have pin i : M.mem (co_fixed_slots_l v' i) (v' 28) := by
@@ -200,7 +201,7 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
   have xS : M.mem X (s.v 28) := Rt_tuple_d.members_l (k := 2) p₀code s.support p₀v 0
   have steps' : Il_input_successors_d Z ω (v' 4) (v' 6) (v' 7) z κ J (v' 11) := by
     simpa only [s.zero,s.kappa,s.ideal] using steps
-  exact ⟨⟨S,h,q,t,p,q',t',p',pow,ns,ord,concrete,cut,size,px,pC,nS,budget,tc,pq,qj,tj,pj,ql,tl,pl,
+  exact_pack ⟨⟨S,h,q,t,p,q',t',p',pow,ns,ord,concrete,cut,size,px,pC,nS,budget,tc,pq,qj,tj,pj,ql,tl,pl,
     a₀,v',wa,Rt_tuple_d.members_l (k := 28) code h.trD wa,code,cert',(pins 0).trans s.omega,
     ⟨(pins 4).trans s.zero,(pins 6).trans s.kappa,(pins 7).trans s.ideal,(pins 5).trans s.root,(pins 8).trans s.param⟩,
     κj',big κj',s.ns ▸ images 19,p₀,p₀code,eq.symm ▸ p₀v,eq.symm ▸ s.support,count,pin,program,

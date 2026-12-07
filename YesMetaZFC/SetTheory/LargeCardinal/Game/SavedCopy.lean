@@ -21,7 +21,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_saved_d.common_l
     {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d
@@ -44,20 +44,20 @@ theorem Tg_saved_d.common_l
         Rr_truth_d I X R (sc_inaccessible_m (.bound 1) .newest) (Fin.cases L (fun _ : Fin 1 => w)) ∧
         Rr_truth_d I N S (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => l) ∧ Rd_entry_d V C' S := by
   have qf := tree.diagram.model_function
-  obtain ⟨c',qc',_,row⟩ := hist.row_l hZF ai
+  obtain_dep ⟨c',qc',_,row⟩ := hist.row_l hZF ai
   have eq := qf.2 i c' c qc' qi
   subst c'
   have sourceRow := row
-  obtain ⟨R',RA,_,a,K,_,mx',ma,_,sa,_,_,_,_,copy⟩ := row
+  obtain_dep ⟨R',RA,_,a,K,_,mx',ma,_,sa,_,_,_,_,copy⟩ := row
   have eq := (smdl_unique_l I mx' mx).2
   subst R'
-  obtain ⟨d',qd',_,own⟩ := hist.row_l hZF an
+  obtain_dep ⟨d',qd',_,own⟩ := hist.row_l hZF an
   have eq := qf.2 n d' d qd' qn
   subst d'
-  obtain ⟨S',RB,_,b,K',_,mn',mb,_,sb,_,_,_,_,next⟩ := own
+  obtain_dep ⟨S',RB,_,b,K',_,mn',mb,_,sb,_,_,_,_,next⟩ := own
   have eq := (smdl_unique_l I mn' mn).2
   subst S'
-  obtain ⟨l,φ,U₁,V,Γ,t,c',d',R',S',qi',qn',mx',mn',same⟩ :=
+  obtain_dep ⟨l,φ,U₁,V,Γ,t,c',d',R',S',qi',qn',mx',mn',same⟩ :=
     (hist.past i n X A π z Z α N B σ u Y β ai an hi).active_l (lf.2 i) active
   have eq := qf.2 i c' c qi' qi
   subst c'
@@ -71,15 +71,15 @@ theorem Tg_saved_d.common_l
   have hn := ZFC.models_zf_l ((root.map_l hZF tree.omega mn right).native_l I hZF tree.omega)
   have hnM := (hist.domain n).mpr (an.imp fun _ h => h.1)
   have on := hist.diagram.order.ordinal.mem hnM
-  obtain ⟨j,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) i
+  obtain_dep ⟨j,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) i
   have hjM := ordinal_down_l (ZF.modelsKP hZF)
     (KP.successor_isOrdinal (ZF.modelsKP hZF) (on.mem hi) succ) hist.diagram.order.ordinal
     (fun x hx => ((succ x).mp hx).elim (on.transitive i hi x)
       (fun eq => (hZF.1.eq_of_same_members x i eq).symm ▸ hi)) hnM
-  obtain ⟨pE,κE,FE,hpE,pay⟩ := (levels i L).mp active
-  obtain ⟨κq,Lq,Fq,_,supportImage,_,quality⟩ :=
+  obtain_dep ⟨pE,κE,FE,hpE,pay⟩ := (levels i L).mp active
+  obtain_dep ⟨κq,Lq,Fq,_,supportImage,_,quality⟩ :=
     hist.quality_l hZF ai hpE pay hjM succ (tree.steps i j hjM succ)
-  obtain ⟨_,_,_,_,_,_,card⟩ := quality
+  obtain_dep ⟨_,_,_,_,_,_,card⟩ := quality
   have support := sourceRow.inaccessible_l hZF mx nx saved.ext supportImage card
   let Xn := smdl_structure_l I (R := R) mx.2.1
   let Ln : Xn.Domain := ⟨L,same.common.left_rank.1⟩
@@ -114,7 +114,7 @@ theorem Tg_saved_d.common_l
     rcases bound.upper i l hi height with lower | eq
     · exact (v_ordinal_l (kp_pair_l (ZF.modelsKP hn)) rc).transitive χn lt ln lower
     · exact (show ln = χn from Subtype.ext eq).symm ▸ lt
-  exact ⟨a,RA,K,b,RB,K',l,φ,V,Γ,t,ma,sa,copy,mb,sb,next,same,support,limit',
+  exact_pack ⟨a,RA,K,b,RB,K',l,φ,V,Γ,t,ma,sa,copy,mb,sb,next,same,support,limit',
     ZF.v_mem_l (kp_pair_l (ZF.modelsKP hn)) hn rv rc hlt⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -128,8 +128,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_continue_raw_d.saved_copy_l
     {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d
@@ -208,42 +208,18 @@ theorem Tg_continue_raw_d.saved_copy_l
   let cn : Nn.Domain := ⟨C',current.member⟩
   let vn : Nn.Domain := ⟨V,same.common.right_rank.2.1⟩
   let wn : Nn.Domain := ⟨w',current.omega_mem⟩
-  obtain ⟨Xc,Kc,Rc,Lc,Fc,cN,dN,Nc,Tc,jc,κc,Uc,Dc,uc,
+  obtain_dep ⟨Xc,Kc,Rc,Lc,Fc,cN,dN,Nc,Tc,jc,κc,Uc,Dc,uc,
     rankc,sourcec,hLδ,hκL,hτL,hχL,locc,cardc,strongc,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,subtypec⟩ := raw
   let ψc : Env Nn 17 := ⟨fun j => [wn,(ν.bound 3).val,κc,(ν.bound 8).val,(ν.bound 9).val,Uc,
     (ν.bound 13).val,(ν.bound 14).val,(ν.bound 16).val,uc,(ν.bound 21).val,(ν.bound 22).val,
     (ν.bound 23).val,(ν.bound 24).val,(ν.bound 25).val,(ν.bound 26).val,(ν.bound 27).val].get j,fun _ => wn⟩
-  -- 前十六项仅记载源端既有坐标；直接取后续证书，避免逐项消去整个依赖尾部。
-  have stage := subtypec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  -- 依次读取原系统、代表池、目标环境和恢复记录，保持每段的依赖边界。
-  refine stage.elim fun Ls h => h.elim fun Js h => h.elim fun Os h =>
-    h.elim fun Zs h => h.elim fun Ds h => h.elim fun ps h =>
-    h.elim fun Vs h => h.elim fun Ws h => h.elim fun qs h =>
-    h.elim fun d₁ h => h.elim fun N₁ h => h.elim fun S₁ h =>
-    h.elim fun j₁ h => h.elim fun q₁ h => h.elim fun p₁ stage => ?_
-  have factory := stage.1
-  refine stage.2.elim fun target h => h.elim fun A₁ h => h.elim fun Q₁ h =>
-    h.elim fun B₁ h => h.elim fun e₁ h => h.elim fun D₁ h =>
-    h.elim fun Γ₁ h => h.elim fun t₁ stage => ?_
-  have pool₁ := stage.1
-  have domain₁ := stage.2.1
-  have ft₁ := stage.2.2.2.1
-  have present₁ := stage.2.2.2.2.1
-  refine stage.2.2.2.2.2.2.2.elim fun η₁ stage => ?_
-  have points₁ := stage.1
-  refine stage.2.2.elim fun ηP h => h.elim fun CP h => h.elim fun LP h =>
-    h.elim fun VP h => h.elim fun rP stage => ?_
-  have iwP := stage.1
-  have iηP := stage.2.1
-  have iCP := stage.2.2.1
-  refine stage.2.2.2.2.2.2.elim fun savedP h => h.elim fun nc₁ h =>
-    h.elim fun ρ₁ h => h.elim fun θ₁ stage => ?_
-  have round₁ := stage.2.1
-  have recordPoints := stage.2.2.1
-  have reflectedPoints := stage.2.2.2.1
-  have subtype₁ := stage.2.2.2.2.1
-  have prior₁ := stage.2.2.2.2.2.1
-  have compiled₁ := stage.2.2.2.2.2.2
+  obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,S₁,j₁,q₁,p₁,
+    factory,target,A₁,Q₁,B₁,e₁,D₁,Γ₁,t₁,
+    pool₁,domain₁,_,ft₁,present₁,_,_,η₁,
+    points₁,_,ηP,CP,LP,VP,rP,
+    iwP,iηP,iCP,_,_,_,savedP,nc₁,ρ₁,θ₁,
+    _,round₁,recordPoints,reflectedPoints,subtype₁,prior₁,compiled₁⟩ :=
+    subtypec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have images (j : Fin 17) : Rd_entry_d (ψc.bound j).val (θ₁.bound j).val.val t₁ :=
     Eq.mpr (congrArg (fun x => Rd_entry_d (ψc.bound j).val x.val t₁) (reflectedPoints j)) (points₁ j)
   have programEq : ∀ j : Fin 9,
@@ -273,7 +249,7 @@ theorem Tg_continue_raw_d.saved_copy_l
       (Fin.cases (newEq 4) (fun j => Fin.elim0 j))))
   have omegaOld : Rd_entry_d wn.val w k := hw ▸ oldLinks 0
   have above : Rd_entry_d χ Lc.val S := boundEq ▸ hχL
-  obtain ⟨W,hWA,_,rA,rB,_,iV⟩ := same.work
+  obtain_dep ⟨W,hWA,_,rA,rB,_,iV⟩ := same.work
   -- 这里只读取根图方程；不消去包含后续全部工厂证书的长合取。
   have rootGraph₁ : ∀ x E, Rd_entry_d x E q₁ ↔
       M.mem x X₀ ∧ ∃ y, Rd_entry_d x y p ∧ Rd_entry_d y E j₁ :=
@@ -282,7 +258,7 @@ theorem Tg_continue_raw_d.saved_copy_l
     (rootGraph₁ S₀ (ρ₁.bound 19).val.val).mpr
       ⟨left.1.1.input_mem_of_pairMember (name v code),v 19,name v code,recordPoints 19⟩
   -- 先指定最终见证，再在确定的两步复制命题中核验应用，避免重推完整结论类型。
-  refine ⟨Xc,Kc,jc,Lc,Fc,e₁,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,S₁,j₁,q₁,p₁,D₁,t₁,
+  refine_pack ⟨Xc,Kc,jc,Lc,Fc,e₁,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,S₁,j₁,q₁,p₁,D₁,t₁,
     (η₁.bound 0).val,ηP,CP,savedP.context,nc₁,ρ₁,θ₁,recordPoints,?_⟩
   exact factory.copy_history_l hZFC mx mn hN vn wn (ν.bound 1).val Lc Fc βc Xc Kc jc
     (ν.bound 2).val Rc A₁ Q₁ B₁ e₁ pool₁ domain₁ ft₁.1.1.1 present₁ nn sourcec rankc
@@ -311,8 +287,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_saved_d.prepare_l
     {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d
@@ -355,13 +331,13 @@ theorem Tg_saved_d.prepare_l
   intro ground hN
   -- 原档案已经保存根像及完整 γ 基底，此处直接读取其原生表达。
   have baseOld := basis.anchor_l I
-  obtain ⟨ic,aγ,Vγ,sγ,tγ,baseHeight,baseLayer,baseRank,baseLimit₀,baseOmega,fixed⟩ := basis
+  obtain_dep ⟨ic,aγ,Vγ,sγ,tγ,baseHeight,baseLayer,baseRank,baseLimit₀,baseOmega,fixed⟩ := basis
   have baseLimit : (smdl_structure_l I (R := R) mx.2.1).IsLimitOrdinal ⟨aγ,baseHeight.member⟩ :=
     (Formula.satisfies_isLimitOrdinal_iff ..).mp
       ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
         (fun _ : Fin 1 => ⟨aγ,baseHeight.member⟩)).mp baseLimit₀)
   -- 同一活动历史已经生产并识别共同层，主证明直接消费其支撑和所属。
-  obtain ⟨a,RA,K,b,RB,K',l,φ,V,Γ,t,ma,sa,copy,mb,sb,next,same,support,limit',inside⟩ :=
+  obtain_dep ⟨a,RA,K,b,RB,K',l,φ,V,Γ,t,ma,sa,copy,mb,sb,next,same,support,limit',inside⟩ :=
     saved.common_l hZF root hist tree levels ai an qi qn mx mn left right current nx hi active lf bound member
   have sourceGround := (root.map_l hZF tree.omega mx left).native_l I hZF tree.omega
   have hx := ZFC.models_zf_l sourceGround
@@ -392,7 +368,7 @@ theorem Tg_saved_d.prepare_l
   let χn : Nn.Domain := ⟨χ, bound.ordinal.1 0⟩
   have rv := (rr_rank_native_l I mn.2.1 (ZF.modelsKP hn) ln vn).mp same.common.right_rank
   have rc := (rr_rank_native_l I mn.2.1 (ZF.modelsKP hn) ηn cn).mp ((rr_rank_truth_l I).mpr current.rank)
-  obtain ⟨nc, ρ, code, round, hw, hk, _, _, hu⟩ := saved.read_l I hZF.1
+  obtain_dep ⟨nc, ρ, code, round, hw, hk, _, _, hu⟩ := saved.read_l I hZF.1
   have fsx := saved.context.finite_l mx.2.1 hx.1
   have parts := tg_round_parts_l (ZF.modelsKP hx) fsx nc ρ round
   let v : Fin 54 → M.Domain := fun j => (ρ.bound j).val.val
@@ -402,16 +378,16 @@ theorem Tg_saved_d.prepare_l
   have language : Formula.satisfies ε ee_language0_m := parts.language
   have elastic := parts.elastic
   have heightMember := parts.height
-  obtain ⟨_, _, nd, θ, points, hwθ, valid⟩ := same.common.language_native_l hZF tree.omega
+  obtain_dep ⟨_, _, nd, θ, points, hwθ, valid⟩ := same.common.language_native_l hZF tree.omega
     root.model mx mn (ZF.modelsKP hx) (ZF.modelsKP hn) left right root.ext numbers nx nn
     saved.context current ic id
     (fun x hx => (current.finite_l mn.2.1 hn.1).transitive vn inside
       ⟨x,(mn.2.2.2 x V hx).1⟩ hx) nc ε hw hk language
-  obtain ⟨D,k,carrier,fk,image,pred,graph⟩ := same.common.reverse_native_l hZF mx (ZF.modelsKP hx)
+  obtain_dep ⟨D,k,carrier,fk,image,pred,graph⟩ := same.common.reverse_native_l hZF mx (ZF.modelsKP hx)
   -- 逆图只使用原共同层；旧复制消费者另由实际交换方块恢复工作坐标。
   have square x x' y (xx : Rd_entry_d x x' σ) (pair : Rd_entry_d x y k) : Rd_entry_d y x' π := by
     have yx := (graph x y).mp pair
-    obtain ⟨y',_,yy⟩ := copy.1.1.2.2 y
+    obtain_dep ⟨y',_,yy⟩ := copy.1.1.2.2 y
       ((same.common.carrier y).mp (same.common.injection.1.input_mem_of_pairMember yx)).1
     exact next.1.1.1.2 x y' x' (same.points y y' x yy yx) xx ▸ yy
   have coords (j : Fin 10) : (ε.bound j).val.val = v ([16,15,24,14,13,12,6,5,4,3].get j) := by
@@ -419,7 +395,7 @@ theorem Tg_saved_d.prepare_l
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))) j
   -- 旧完整类型与四个原查询一起进入当前层，弹性事实沿完整前驱方程保持。
   have huΓ := (same.common.carrier (v 11)).mpr ⟨(ρ.bound 11).val.property, hu⟩
-  obtain ⟨a', ha', pair⟩ := same.common.injection.1.2.2 (v 11) huΓ
+  obtain_dep ⟨a', ha', pair⟩ := same.common.injection.1.2.2 (v 11) huΓ
   have haV := (same.common.image a').mpr ⟨v 11, huΓ, pair⟩
   let a₀ : Nn.Domain := ⟨a', ha'⟩
   let a : (rt_model_l (M := Nn) cn nd).Domain :=
@@ -442,7 +418,7 @@ theorem Tg_saved_d.prepare_l
   have omega : Xn.IsOmega (ρ.bound 16).val :=
     (show (ρ.bound 16).val = (⟨w, nx.member⟩ : Xn.Domain) from Subtype.ext hw).symm ▸
       nx.omega_l I (ZF.modelsKP hZF) sa.omega hx.1
-  obtain ⟨k₀, l₀, t₀, ik, il, it, hkV, hlV, htV, labels₁, first₁, last₁⟩ :=
+  obtain_dep ⟨k₀, l₀, t₀, ik, il, it, hkV, hlV, htV, labels₁, first₁, last₁⟩ :=
     same.common.labels_l hZF mx.2.1 mn.2.1 (ZF.modelsKP hx) hn.1
       (ρ.bound 16).val (ρ.bound 22).val (ρ.bound 23).val (ρ.bound 24).val (ρ.bound 41).val
       (θ.bound 0).val (θ.bound 2).val omega num first₀ last₀ labels₀ (points 0) (points 2)
@@ -460,7 +436,7 @@ theorem Tg_saved_d.prepare_l
   refine (view.read_l I hZF.1 code prior same copy.1.1 next.1
     nn.injection.1.1 index it (points 1) pair).elim fun trace rest => ?_
   refine rest.elim fun s_cur rest => ?_
-  obtain ⟨is_cur,play_cur⟩ := rest
+  obtain_dep ⟨is_cur,play_cur⟩ := rest
   let sn : Nn.Domain := ⟨s_cur,play_cur.elim fun m _ => m 4⟩
   let sc : (rt_model_l cn nd).Domain := ⟨sn,play_cur.member_l I⟩
   have current_graph : Tg_graph_d (kp_pair_l hN) k₀ sn := rr_native_graph_l I hZF.1 mx.2.1 mn.2.1
@@ -469,9 +445,9 @@ theorem Tg_saved_d.prepare_l
     (v_transitive_l (kp_pair_l hN) rv) same.common.carrier same.common.injection same.common.image same.common.pred
     (ρ.bound 22).val (ρ.bound 40).val k₀ sn ik is_cur short_graph
   -- 存档给出 γ≤旧回答域；同一原码及序数层的唯一性识别当前所用的高度。
-  obtain ⟨v₀,code₀,lower₀,_⟩ := view
+  obtain_dep ⟨v₀,code₀,lower₀,_⟩ := view
   have eqτ : v₀ 15 = v 15 := congrFun (code₀.inj_l I hZF.1 code) 17
-  obtain ⟨a₀,s₀,layer₀,lower₀⟩ :=
+  obtain_dep ⟨a₀,s₀,layer₀,lower₀⟩ :=
     Eq.mp (congrArg (fun τ => It_lower_d I γ₀ X R τ) eqτ) lower₀
   have eqγ := (layer₀.unique_l (ZF.modelsKP hZF) baseHeight saved.ext).1
   subst a₀
@@ -494,7 +470,7 @@ theorem Tg_saved_d.prepare_l
       (Fin.cases (hg _ hng _ last₀.predecessor_mem) (Fin.cases hng (fun j => Fin.elim0 j))))
   have small := tg_reply_base_scope_l (ZF.modelsKP hx) (nx.omega_l I (ZF.modelsKP hZF) sa.omega hx.1)
     fsx nc ε₀ rg baseLimit eqw (Eq.mp (congrArg (fun x => Xn.mem (ρ.bound 24).val x) eqw) num) low base₀
-  obtain ⟨ε₁, replyPoints, reply⟩ := same.common.anchor_peer_l hZF sa.omega root.model mx mn left right
+  obtain_dep ⟨ε₁, replyPoints, reply⟩ := same.common.anchor_peer_l hZF sa.omega root.model mx mn left right
     (left.extensional_l hZF sa.omega root.model mx root.ext)
     (right.extensional_l hZF sa.omega root.model mn root.ext) baseOld baseCurrent baseLayer
     (v_transitive_l (kp_pair_l (ZF.modelsKP hx)) ru) hgU ⟨C, saved.context.member⟩ cn
@@ -509,12 +485,12 @@ theorem Tg_saved_d.prepare_l
   have rh₀ : Nn.mem (ε₁.bound 6).val a.val :=
     (same.common.pred _ _ pair _).mpr ⟨_, heightMember, replyPoints 6⟩
   have re₀ (x : Nn.Domain) (hx₀ : Nn.mem x (ε₁.bound 1).val) : False := by
-    obtain ⟨y, hy, hyx⟩ := (same.common.pred _ _ (replyPoints 1) x.val).mp hx₀
+    obtain_dep ⟨y, hy, hyx⟩ := (same.common.pred _ _ (replyPoints 1) x.val).mp hx₀
     let y₀ : Xn.Domain := ⟨y, ((same.common.carrier y).mp (same.common.injection.1.input_mem_of_pairMember hyx)).1⟩
     exact empty y₀ hy
   -- 继续核读取同一个旧事件。
   let χ₀ : (rt_model_l (M := Nn) cn nd).Domain := ⟨χn,member⟩
-  obtain ⟨ν,seedν,resultν,oldEq,typeEq,arity,newEq,labelsSub,boundEq⟩ :=
+  obtain_dep ⟨ν,seedν,resultν,oldEq,typeEq,arity,newEq,labelsSub,boundEq⟩ :=
     current.continue_native_l hZF mn.2.1 hn nd ι issued hwι ne θ valid hwθ a (ζ.bound 0) χ₀
       (ζ.bound 1).val (ζ.bound 2).val elastic' labels₁ first₁ last₁ trace below
   have fsN := current.finite_l mn.2.1 hn.1
@@ -524,17 +500,17 @@ theorem Tg_saved_d.prepare_l
       (rt_model_ext_l hn.1 fsN.transitive nd) ι).mp issued).labels
   have short_domain : Nn.MemberSubset k₀ (ι.bound 26).val := by
     intro i hi
-    obtain ⟨x,_,p,pair,hp⟩ := labels₁.2.1 i hi
+    obtain_dep ⟨x,_,p,pair,hp⟩ := labels₁.2.1 i hi
     exact (current_labels.bound_l ⟨p,pair,labelsSub p hp⟩).1
   -- 完整前驱方程把同一个 γ 下界送到当前候选，供两步复制的临界点界使用。
   have anchorN := baseCurrent
-  obtain ⟨agN,VgN,sgN,tgN,heightN,layerN,rankN,fixedN⟩ := anchorN
+  obtain_dep ⟨agN,VgN,sgN,tgN,heightN,layerN,rankN,fixedN⟩ := anchorN
   have imageγ := (same.common.layer_image_l (ZF.modelsKP hZF) mx.2.1
     (right.extensional_l hZF sa.omega root.model mn root.ext) baseHeight heightN
     (v_transitive_l (kp_pair_l (ZF.modelsKP hx)) ru)
     (ZF.v_ordinal_mem_l (kp_pair_l (ZF.modelsKP hx)) hx ru baseBelow)).1
   have lowerN x (hx : Rd_entry_d x agN S) : Rd_entry_d x (ν.bound 1).val.val S := by
-    obtain ⟨y,hy,iy⟩ := (same.common.pred aγ agN imageγ x).mp hx
+    obtain_dep ⟨y,hy,iy⟩ := (same.common.pred aγ agN imageγ x).mp hx
     have h : Rd_entry_d x (θ.bound 1).val.val S :=
       (same.common.pred _ _ (points 1) x).mpr ⟨y,lower₀ y hy,iy⟩
     have eq : ν.bound 1 = θ.bound 1 := oldEq 1
@@ -542,13 +518,13 @@ theorem Tg_saved_d.prepare_l
       M.PairMember I x a.val.val S) eq) h
   have candidateLower : It_lower_d I γ₀ N S (ν.bound 1).val.val := ⟨agN,sgN,heightN,lowerN⟩
   -- τ+ω 的最小极限切片同时落在旧共同层内，并低于当前超过关系给出的较大极限。
-  obtain ⟨αc,βc,cutHeight,cutLayer,cutPoint,cutLimit,cutRank,least⟩ :=
+  obtain_dep ⟨αc,βc,cutHeight,cutLayer,cutPoint,cutLimit,cutRank,least⟩ :=
     same.common.limit_cut_l (ZF.modelsKP hZF) mx.2.1 mn.2.1 hx (ZF.modelsKP hn)
       wg Ln (ρ.bound 15).val (θ.bound 1).val
       (nx.omega_l I (ZF.modelsKP hZF) tree.omega hx.1) regularL hωL oldBelow (points 1)
   have facts := seedν
   simp only [tc_seed0_m] at facts
-  obtain ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
+  obtain_dep ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l (current.finite_l mn.2.1 hn.1).transitive nd
     (ZF.modelsKP hn) (ν.bound 8)).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)
   have lowerν : Nn.mem (θ.bound 1).val (ν.bound 8).val :=
@@ -561,8 +537,8 @@ theorem Tg_saved_d.prepare_l
     intro b hb _
     let b₀ : Xn.Domain := ⟨b,hb⟩
     let J := kp_pair_l (ZF.modelsKP hx)
-    obtain ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l sourceGround J b₀
-    obtain ⟨g,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hx J ord fn onto
+    obtain_dep ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l sourceGround J b₀
+    obtain_dep ⟨g,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hx J ord fn onto
     apply (rf_small_native_l I mx.2.1 b₀).mpr
     simp only [sc_small_m, Formula.satisfies_exists_iff]
     exact ⟨μ,g,(sc_index_sat_l (ZF.modelsKP hx) _ (.bound 1) (.bound 2) .newest).mpr
@@ -618,8 +594,8 @@ theorem Tg_saved_d.prepare_l
     exact h
   have omegaN : Rd_entry_d w' VgN S := (same.common.pred _ _ imageV _).mpr ⟨w,baseOmega,iw⟩
   have lettersN : Rd_entry_d (ι.bound 6).val.val VgN S := by
-    obtain ⟨x,hx,ix⟩ := alphabet
-    obtain ⟨y,_,iy⟩ := layerN.injection.1.2.2 x hx
+    obtain_dep ⟨x,hx,ix⟩ := alphabet
+    obtain_dep ⟨y,_,iy⟩ := layerN.injection.1.2.2 x hx
     have eq := right.1.1.1.2 x y (ι.bound 6).val.val (fixedN x y iy) ix
     exact (layerN.image _).mpr ⟨x,hx,eq ▸ iy⟩
   -- 原结果的同一工厂与恢复池交给完整两步复制，主证明只组合其结论。
@@ -640,7 +616,7 @@ theorem Tg_saved_d.prepare_l
     play_cur current_graph short_domain labelsSub
     (Fin.cases ((graph _ _).mpr is_cur)
       (Fin.cases ((graph _ _).mpr it) (fun j => Fin.elim0 j))) name
-  exact ⟨v, code, saved.control_l I hZF.1 code, l, φ, V, Γ, t, same, limit', inside,
+  exact_pack ⟨v, code, saved.control_l I hZF.1 code, l, φ, V, Γ, t, same, limit', inside,
     D, k, carrier, fk, image, pred, graph, square, nd, θ,
     fun j => (graph _ _).mpr (coords j ▸ points j), hwθ,
     (same.common.image _).mpr ⟨_, same.common.injection.1.input_mem_of_pairMember (points 1), points 1⟩,

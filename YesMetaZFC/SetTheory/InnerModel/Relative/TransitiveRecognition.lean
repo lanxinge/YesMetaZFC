@@ -52,9 +52,9 @@ theorem ja_local_equation_l {M : Structure.{u}} (hZF : M.Models ZF) {C α : M.Do
     have t₁ : Jh_step_d (M := M) Y₀.val T₀.val := @jh Y₀ T₀ t₀
     rw [eY] at t₁
     have eT : T₀.val = T := jh_step_unique_l kp t₁ t
-    exact ⟨a₀,ha,Y₀,T₀,y₀,t₀,eT.symm ▸ hx⟩
+    exact_pack ⟨a₀,ha,Y₀,T₀,y₀,t₀,eT.symm ▸ hx⟩
   · rintro ⟨a,ha,Y,T,y,t,hx⟩
-    exact ⟨a.val,ha,Y.val,@ja a Y y,T.val,@jh Y T t,hx⟩
+    exact_pack ⟨a.val,ha,Y.val,@ja a Y y,T.val,@jh Y T t,hx⟩
 
 /-- 在序数高度处截取的外部相对构造层恰是传递模型内部的整个相对构造类。 -/
 theorem ja_level_class_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Domain}
@@ -80,7 +80,7 @@ theorem ja_level_class_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Dom
       exact ⟨o,B,⟨Structure.IsOrdinal.of_no_members ho,hB⟩,
         (ja_zero_l S hC ho hB).symm ▸ hs⟩
     · have oa := rt_ordinal_l tr nc a (ord.mem ha)
-      obtain ⟨b,ob,sb⟩ := KP.ordinal_successor_l kq oa
+      obtain_dep ⟨b,ob,sb⟩ := KP.ordinal_successor_l kq oa
       obtain ⟨B,hB⟩ := ja_value_exists_l S hC b
       exact ⟨b,B,⟨ob,hB⟩,(ja_equation_l S hC hB x).mpr
         (Or.inr ⟨a,sb.predecessor_mem,U,u,V,v,hv⟩)⟩
@@ -108,7 +108,7 @@ theorem la_model_all_l {M : Structure.{u}} (hZF : M.Models ZF) {S : M.Domain} (t
     ⟨fun hy => ⟨⟨y,la_transitive_l S hM ts x.property hy⟩,hy,rfl⟩,
       fun ⟨z,hz,eq⟩ => eq ▸ hz⟩
   intro x
-  obtain ⟨a,V,⟨oa,hV⟩,xV⟩ := x.property
+  obtain_dep ⟨a,V,⟨oa,hV⟩,xV⟩ := x.property
   let a₀ : N.Domain := ⟨a,la_ordinal_l S hM ts oa⟩
   let σ : Env N 1 := ⟨fun _ => a₀,fun _ => a₀⟩
   let τ : Env M 1 := image_env_l e σ
@@ -173,7 +173,7 @@ theorem ja_transitive_recognition_l {M : Structure.{u}} (hZF : M.Models ZF) {C :
     fun x hx => ((read x).mp hx).2
   obtain ⟨Y,hy⟩ := ja_value_exists_l S.val (ZF.models_kpi_l hZF) α
   have ⟨sub,level⟩ := ja_level_class_l hZF tr nc z S ord read hy
-  exact ⟨α,Y,ord,read,hy,⟨fun eq x => (level x).mp (eq.symm ▸ x.property),
+  exact_pack ⟨α,Y,ord,read,hy,⟨fun eq x => (level x).mp (eq.symm ▸ x.property),
     fun con => hZF.1.eq_of_same_members _ _ fun x => ⟨sub x,fun hx => (level ⟨x,hx⟩).mpr (con ⟨x,hx⟩)⟩⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

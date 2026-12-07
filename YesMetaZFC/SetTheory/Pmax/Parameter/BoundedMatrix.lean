@@ -18,7 +18,7 @@ inductive Co_matrix_m : Nat → Type where
 
 variable {M : Structure.{u}}
 
-def Co_matrix_truth_d (J A : M.Domain) : {n : Nat} → Co_matrix_m n → (Fin n → M.Domain) → Prop
+noncomputable def Co_matrix_truth_d (J A : M.Domain) : {n : Nat} → Co_matrix_m n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .equal i j, v => v i = v j
   | _, .member i j, v => M.mem (v i) (v j)
@@ -28,7 +28,7 @@ def Co_matrix_truth_d (J A : M.Domain) : {n : Nat} → Co_matrix_m n → (Fin n 
   | _, .conj φ ψ, v => Co_matrix_truth_d J A φ v ∧ Co_matrix_truth_d J A ψ v
   | _, .existsMem i φ, v => ∃ x, M.mem x (v i) ∧ Co_matrix_truth_d J A φ (Fin.cases x v)
 
-def co_matrix_lower_m : {n d : Nat} → Co_matrix_m n → Term d → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def co_matrix_lower_m : {n d : Nat} → Co_matrix_m n → Term d → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _, _ => .falsum
   | _, _, .equal i k, _, _, v => Formula.extensionalEq (v i) (v k)
   | _, _, .member i k, _, _, v => .mem (v i) (v k)

@@ -7,15 +7,15 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Relative Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 private theorem co_projection_set_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T : N.Domain}
     (reals : Baire_d (kp_pair_l (ZF.modelsKP ZN)) ω B) :
     ∃ A, N.MemberSubset A B ∧
       ∀ x, N.mem x A ↔ Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) ω ω Q F T x := by
-  obtain ⟨A,sep⟩ := tp_payoff_l ZN ω ω Q F T B
+  obtain_dep ⟨A,sep⟩ := tp_payoff_l ZN ω ω Q F T B
   exact ⟨A,fun x hx => ((sep x).mp hx).1,fun x =>
     (sep x).trans (and_iff_right_of_imp fun h => (reals.2 x).mpr (h.elim fun _ p => p.2.2.1))⟩
 
@@ -50,13 +50,13 @@ theorem co_family_projection_image_l {ω Ω Λ A P τ : M.Domain}
   let Z' := preserves_zf_l O Z gen
   let K' := ZF.modelsKP Z'
   have wβ := oβ.transitive d.χ d.measure_lt ω d.omega_lt
-  obtain ⟨U',pool,count,family,compl⟩ := rq_forcing_family_l CM hw d.pair d.words d.count_measures d.pool
+  obtain_dep ⟨U',pool,count,family,compl⟩ := rq_forcing_family_l CM hw d.pair d.words d.count_measures d.pool
     (fun T tW => ⟨d.tree T tW,d.represent T tW⟩) pow size oβ wβ τβ O gen e gb ei ef ec μκ prod pow' size'
   have hw' := image_omega_l (hEN := Z'.1) e ei ef Z (internal_foundation_l O Z gen) hw
     (fun x => KP.difference_exists_d K' x (e ω))
-  obtain ⟨B',reals⟩ := baire_exists_l (kp_pair_l K') Z' hw'
-  obtain ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
-  obtain ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals
+  obtain_dep ⟨B',reals⟩ := baire_exists_l (kp_pair_l K') Z' hw'
+  obtain_dep ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
+  obtain_dep ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals
   have fin (x : M.Domain) : Fn0_d ω ω x ↔ Fn0_d (e ω) (e ω) (e x) := by
     let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => x),fun _ => x⟩
     exact (fn0_sat_l Z.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
@@ -68,7 +68,7 @@ theorem co_family_projection_image_l {ω Ω Λ A P τ : M.Domain}
     have fx := (fin x).mpr (fn0_of_function_l K' (h.elim fun _ h => h.2.2.1))
     exact tp_projection_reflect_l Z Z' e ei ef hw hw' (ZFC.dc_l I CM hw) d.pair d.words (d.tree T tW)
       (fn0_function_l K fx) h
-  exact ⟨B',A',E',U',reals,aB,eB,pool,count,fun T h => ⟨(family T h).1,fun x p =>
+  exact_pack ⟨B',A',E',U',reals,aB,eB,pool,count,fun T h => ⟨(family T h).1,fun x p =>
     ((family T h).2 x (fn0_of_function_l K' (p.elim fun _ h => h.2.2.1))).mp p⟩,
     fun x => ⟨aRead x,eRead x⟩,
     fun x hx => (aRead x).trans (compl d.Tpos d.Tneg d.pos d.neg d.complement x hx),

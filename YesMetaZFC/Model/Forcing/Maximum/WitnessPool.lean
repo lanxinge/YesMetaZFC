@@ -31,7 +31,7 @@ theorem witness_pool_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M 
     rfl
   obtain ⟨S₀, hS₀⟩ := ZF.collection_exists_d hZF ψ δ B (fun p _ => by
     by_cases h : ∃ v, Name_d M B v ∧ Forces_d M B R z φ.code.erase (ρ.push v) p
-    · obtain ⟨v, hv, hφ⟩ := h
+    · obtain_dep ⟨v, hv, hφ⟩ := h
       exact ⟨v, (hψ p v).mpr ⟨hv, fun _ _ _ => hφ⟩⟩
     · exact ⟨e, (hψ p e).mpr ⟨hen, fun v hv hφ => False.elim (h ⟨v, hv, hφ⟩)⟩⟩)
   let ρB : Env M 1 := ⟨fun _ => B, fun _ => B⟩
@@ -44,10 +44,10 @@ theorem witness_pool_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M 
   have hχ s p : χ.denote δ s p ↔ Forces_d M B R z φ.code.erase (ρ.push s) p := by
     simp only [schema_eval, χ, force_at_sat_l, args_cons_l, hδ]
     rfl
-  obtain ⟨A, hA, _, hAE⟩ := name_comp_l M hZF χ δ B S (fun s hs => ((hS s).mp hs).2)
+  obtain_dep ⟨A, hA, _, hAE⟩ := name_comp_l M hZF χ δ B S (fun s hs => ((hS s).mp hs).2)
   refine ⟨A, hA, fun s p hsp => (hχ s p).mp (((hAE s p).mp hsp).2.2), ?_⟩
   intro p hp v hv hφ
-  obtain ⟨s, hs, hw⟩ := hS₀ p hp
+  obtain_dep ⟨s, hs, hw⟩ := hS₀ p hp
   obtain ⟨hsN, hw⟩ := (hψ p s).mp hw
   exact ⟨s, (hAE s p).mpr ⟨(hS s).mpr ⟨hs, hsN⟩, hp, (hχ s p).mpr (hw v hv hφ)⟩⟩
 

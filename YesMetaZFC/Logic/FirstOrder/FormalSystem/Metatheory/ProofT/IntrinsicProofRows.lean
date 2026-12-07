@@ -53,7 +53,7 @@ theorem theory_weaken
 
 end IntrinsicProofRowSupport
 
-def intrinsic_proof_row_theory : SetTheory :=
+noncomputable def intrinsic_proof_row_theory : SetTheory :=
   Theory.union intrinsic_syntax_carrier_theory
     finite_sequence_support_theory
 

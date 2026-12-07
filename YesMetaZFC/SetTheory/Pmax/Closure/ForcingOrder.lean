@@ -8,9 +8,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 集合载体和关系分别精确读取原条件和原历史见证。 -/
 structure Co_pmax_poset_d (Z₀ : M.Models ZF) (ω Ω z B R : M.Domain) : Prop where
@@ -24,8 +24,8 @@ structure Co_pmax_poset_d (Z₀ : M.Models ZF) (ω Ω z B R : M.Domain) : Prop w
 theorem co_pmax_poset_l {ω Ω z : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) :
     ∃ B R, Co_pmax_poset_d Z ω Ω z B R := by
-  obtain ⟨B,R,carrier,rel,edges⟩ := co_pmax_relation_l Z wf hw hΩ (z := z)
-  refine ⟨B,R,carrier,rel,edges,⟨?_,?_,?_⟩⟩
+  obtain_dep ⟨B,R,carrier,rel,edges⟩ := co_pmax_relation_l Z wf hw hΩ (z := z)
+  refine_pack ⟨B,R,carrier,rel,edges,⟨?_,?_,?_⟩⟩
   · intro p pB
     obtain ⟨P⟩ := (carrier p).mp pB
     exact (edges p p P P).mpr (.inl rfl)
@@ -51,7 +51,7 @@ theorem Co_pmax_poset_d.closed_lr_l {ω Ω Λ m B₀ K₀ z B R : M.Domain}
   intro E chain
   have roots i p (ip : Rd_entry_d i p E) := (P.carrier p).mp (chain.1.output_mem_of_pairMember ip)
   have lower := chain_lower_l P.order Z hw chain
-  obtain ⟨q,Q,hq⟩ := cl_nonincreasing_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+  obtain_dep ⟨q,Q,hq⟩ := cl_nonincreasing_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
     chain.1.1 chain.1.2.1 roots (fun ij ip jq A C => (P.edges _ _ A C).mp (lower _ _ _ _ ij ip jq))
   have qb := (P.carrier q).mpr ⟨Q⟩
   refine ⟨q,qb,fun e => KP.mem_irrefl_d K B (e ▸ qb),fun i p ip => ?_⟩

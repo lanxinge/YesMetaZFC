@@ -56,7 +56,7 @@ theorem row_link_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
   have self p (hp : M.mem p B) : M.IsRestrictionOf I p p α :=
     ⟨(hrow p hp).graph, fun i s => ⟨fun hs => ⟨(hrow p hp).domain i s hs, hs⟩, And.right⟩⟩
   have eq p a (hp : M.mem p B) (ha : M.IsRestrictionOf I a p α) : a = p := ha.eq hE (self p hp)
-  refine ⟨hrow, fun _ hp => hp, fun _ _ _ _ => Iff.rfl, fun p hp => ⟨p, hp, self p hp⟩, ?_, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨hrow, fun _ hp => hp, fun _ _ _ _ => Iff.rfl, fun p hp => ⟨p, hp, self p hp⟩, ?_, ?_, ?_, ?_, ?_⟩
   · intro p a hp ha
     exact (eq p a hp ha) ▸ O.refl p hp
   · intro p q a b hp hq ha hb hpq
@@ -82,55 +82,55 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     (h : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D V E W) :
     Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R E W := by
-  refine ⟨h.rows, fun p hp => k.mem p (h.mem p hp), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨h.rows, fun p hp => k.mem p (h.mem p hp), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro p q hp hq
     exact (k.order p q (h.mem p hp) (h.mem q hq)).trans (h.order p q hp hq)
   · intro p hp
-    obtain ⟨b, hb, hbp⟩ := k.restrict p hp
-    obtain ⟨a, ha, hab⟩ := h.restrict b hb
+    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
+    obtain_dep ⟨a, ha, hab⟩ := h.restrict b hb
     exact ⟨a, ha, hab.comp_l hbp hαβ⟩
   · intro p a hp ha
-    obtain ⟨b, hb, hbp⟩ := k.restrict p hp
+    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
     have hab := hbp.trans ha hαβ
-    obtain ⟨a', ha', hab'⟩ := h.restrict b hb
+    obtain_dep ⟨a', ha', hab'⟩ := h.restrict b hb
     have he := hab.eq hZF.1 hab'
     subst a'
     exact L.trans p b a hp (k.mem b hb) (k.mem a (h.mem a ha')) (k.below p b hp hbp)
       ((k.order b a hb (h.mem a ha')).mpr (h.below b a hb hab))
   · intro p q a b hp hq ha hb hpq
-    obtain ⟨c, hc, hcp⟩ := k.restrict p hp
-    obtain ⟨d, hd, hdq⟩ := k.restrict q hq
+    obtain_dep ⟨c, hc, hcp⟩ := k.restrict p hp
+    obtain_dep ⟨d, hd, hdq⟩ := k.restrict q hq
     exact h.mono c d a b hc hd (hcp.trans ha hαβ) (hdq.trans hb hαβ) (k.mono p q c d hp hq hcp hdq hpq)
   · intro p a q r hp ha hq hqa hr
-    obtain ⟨b, hb, hbp⟩ := k.restrict p hp
-    obtain ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
-    obtain ⟨hdD, hdb, hdq⟩ := h.splice b a q d hb (hbp.trans ha hαβ) hq hqa hd
+    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
+    obtain_dep ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
+    obtain_dep ⟨hdD, hdb, hdq⟩ := h.splice b a q d hb (hbp.trans ha hαβ) hq hqa hd
     have hrd := row_splice_nested_l hZF.1 hαβ hbp.2 hd hr
-    obtain ⟨hrE, hrp, hrd⟩ := k.splice p b d r hp hbp hdD hdb hrd
+    obtain_dep ⟨hrE, hrp, hrd⟩ := k.splice p b d r hp hbp hdD hdb hrd
     exact ⟨hrE, hrp, L.trans r d q hrE (k.mem d hdD) (k.mem q (h.mem q hq)) hrd
       ((k.order d q hdD (h.mem q hq)).mpr hdq)⟩
   · intro p a q r u hp ha hq hqa hr hu hup huq
-    obtain ⟨b, hb, hbp⟩ := k.restrict p hp
-    obtain ⟨c, hc, hcu⟩ := k.restrict u hu
+    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
+    obtain_dep ⟨c, hc, hcu⟩ := k.restrict u hu
     have self : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q q β :=
       ⟨(k.rows q (h.mem q hq)).graph, fun i s =>
         ⟨fun hi => ⟨(k.rows q (h.mem q hq)).domain i s hi, hi⟩, And.right⟩⟩
     have hcb := k.mono u p c b hu hp hcu hbp hup
     have hcq := k.mono u q c q hu (k.mem q (h.mem q hq)) hcu self huq
-    obtain ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
-    obtain ⟨hdD, hdb, _⟩ := h.splice b a q d hb (hbp.trans ha hαβ) hq hqa hd
+    obtain_dep ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
+    obtain_dep ⟨hdD, hdb, _⟩ := h.splice b a q d hb (hbp.trans ha hαβ) hq hqa hd
     have hcd := h.splice_glb b a q d c hb (hbp.trans ha hαβ) hq hqa hd hc hcb hcq
     have hud := L.trans u c d hu (k.mem c hc) (k.mem d hdD) (k.below u c hu hcu)
       ((k.order c d hc hdD).mpr hcd)
     exact k.splice_glb p b d r u hp hbp hdD hdb (row_splice_nested_l hZF.1 hαβ hbp.2 hd hr) hu hup hud
   · intro p q a b hp hq ha hb hab hd
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-    obtain ⟨s, hs, hsp⟩ := k.restrict p hp
-    obtain ⟨t, ht, htq⟩ := k.restrict q hq
+    obtain_dep ⟨s, hs, hsp⟩ := k.restrict p hp
+    obtain_dep ⟨t, ht, htq⟩ := k.restrict q hq
     have has := hsp.trans ha hαβ
     have hbt := htq.trans hb hαβ
     have pre {u a} (hu : M.mem u D) (ha : M.IsRestrictionOf I a u α) : M.mem a B := by
-      obtain ⟨a', ha', hu'⟩ := h.restrict u hu
+      obtain_dep ⟨a', ha', hu'⟩ := h.restrict u hu
       exact (ha.eq hZF.1 hu').symm ▸ ha'
     have haB := pre hs has
     have trans x y z (hx : M.mem x B) (hy : M.mem y B) (hz : M.mem z B)
@@ -142,11 +142,11 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     -- 先将稠密比较投影到中间阶段，再在中间阶段闭合尾部序。
     have hst : Entry_d M s t V := h.tail s t a b hs ht has hbt hab (by
       intro c hc
-      obtain ⟨d, hdc, hdd⟩ := hd c hc
+      obtain_dep ⟨d, hdc, hdd⟩ := hd c hc
       have hda := trans d c a hdc.1 hc.1 haB hdc.2.2 hc.2.2
       refine ⟨d, hdc, fun u hu => ?_⟩
-      obtain ⟨huD, hus, _⟩ := h.splice s a d u hs has hdc.1 hda hu
-      obtain ⟨r, hr⟩ := row_splice_exists_l M hZF α d p
+      obtain_dep ⟨huD, hus, _⟩ := h.splice s a d u hs has hdc.1 hda hu
+      obtain_dep ⟨r, hr⟩ := row_splice_exists_l M hZF α d p
       have hru := row_splice_nested_l hZF.1 hαβ hsp.2 hu hr
       have hrt := k.splice p s u r hp hsp huD hus hru
       exact k.mono r q u t hrt.1 hq
@@ -154,23 +154,23 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     -- 任意中间前缀先加强其最早前缀；最大下界性质控制两次拼接。
     apply k.tail p q s t hp hq hsp htq hst
     intro v hv
-    obtain ⟨c, hc, hcv⟩ := h.restrict v hv.1
+    obtain_dep ⟨c, hc, hcv⟩ := h.restrict v hv.1
     have hca : Below_d M B R B c a := ⟨hc, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hc)),
       h.mono v s c a hv.1 hs hcv has hv.2.2⟩
-    obtain ⟨d, hdc, hdd⟩ := hd c hca
-    obtain ⟨w, hw⟩ := row_splice_exists_l M hZF α d v
-    obtain ⟨hwD, hwv, hwd⟩ := h.splice v c d w hv.1 hcv hdc.1 hdc.2.2 hw
+    obtain_dep ⟨d, hdc, hdd⟩ := hd c hca
+    obtain_dep ⟨w, hw⟩ := row_splice_exists_l M hZF α d v
+    obtain_dep ⟨hwD, hwv, hwd⟩ := h.splice v c d w hv.1 hcv hdc.1 hdc.2.2 hw
     have hws := (k.order w s hwD hs).mp (L.trans w v s (k.mem w hwD) (k.mem v hv.1) (k.mem s hs)
       ((k.order w v hwD hv.1).mpr hwv) ((k.order v s hv.1 hs).mpr hv.2.2))
     refine ⟨w, ⟨hwD, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hwD)), hwv⟩, fun r hr => ?_⟩
-    obtain ⟨u, hu⟩ := row_splice_exists_l M hZF α d s
+    obtain_dep ⟨u, hu⟩ := row_splice_exists_l M hZF α d s
     have hda := trans d c a hdc.1 hc haB hdc.2.2 hca.2.2
-    obtain ⟨huD, hus, _⟩ := h.splice s a d u hs has hdc.1 hda hu
+    obtain_dep ⟨huD, hus, _⟩ := h.splice s a d u hs has hdc.1 hda hu
     have hwu := h.splice_glb s a d u w hs has hdc.1 hda hu hwD hws hwd
-    obtain ⟨z, hz⟩ := row_splice_exists_l M hZF α d p
+    obtain_dep ⟨z, hz⟩ := row_splice_exists_l M hZF α d p
     have hz' := row_splice_nested_l hZF.1 hαβ hsp.2 hu hz
     have hzE := (k.splice p s u z hp hsp huD hus hz').1
-    obtain ⟨hrE, hrp, hrw⟩ := k.splice p s w r hp hsp hwD hws hr
+    obtain_dep ⟨hrE, hrp, hrw⟩ := k.splice p s w r hp hsp hwD hws hr
     have hru := L.trans r w u hrE (k.mem w hwD) (k.mem u huD) hrw ((k.order w u hwD huD).mpr hwu)
     exact L.trans r z q hrE hzE hq (k.splice_glb p s u z r hp hsp huD hus hz' hrE hrp hru) (hdd z hz)
 
@@ -180,7 +180,7 @@ theorem row_splice_glb_l {I : kpair_convention_l.Interpretation M} {α B R D V p
     (hp : M.mem p D) (ha : M.IsRestrictionOf I a p α) (hq : M.mem q B) (hqa : Entry_d M q a R)
     (hr : Row_splice_d M α q p r) (hu : M.mem u D) :
     Entry_d M u r V ↔ Entry_d M u p V ∧ Entry_d M u q V := by
-  obtain ⟨hrD, hrp, hrq⟩ := h.splice p a q r hp ha hq hqa hr
+  obtain_dep ⟨hrD, hrp, hrq⟩ := h.splice p a q r hp ha hq hqa hr
   exact ⟨fun hur => ⟨L.trans u r p hu hrD hp hur hrp,
     L.trans u r q hu hrD (h.mem q hq) hur hrq⟩,
     fun ⟨hup, huq⟩ => h.splice_glb p a q r u hp ha hq hqa hr hu hup huq⟩

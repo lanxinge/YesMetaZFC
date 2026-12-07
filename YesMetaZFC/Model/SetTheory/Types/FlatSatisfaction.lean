@@ -23,7 +23,7 @@ set_predicate Ft_arg_d / ft_arg_m (ω X R b T f p i j) in M using I, hE, k :=
     else if (k == 2) then ¬ (st_entry(i, p, T) ∨ st_entry(j, p, T))
     else ∃ x g q, x ∈ X ∧ senv_update_sat_l(f, i, x, g) ∧ fs_code_sat_l(ω, X, g, b, q) ∧ st_entry(j, q, T)⟫
 
-def Ft_node_d (ω X R b T c f p : M.Domain) : Prop :=
+noncomputable def Ft_node_d (ω X R b T c f p : M.Domain) : Prop :=
   ∃ k : Fin 4, ∃ i j, Sop_d I k.val c i j ∧ Ft_arg_d I k.val ω X R b T f p i j
 
 variable (k : Nat) in
@@ -70,7 +70,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-local notation "J" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "J" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 对严格较早行的一次语义归纳步，供存在性和正确性两处共用。 -/
 theorem ft_step_l {ω ν X R E F n b H T r c f p : M.Domain} (hω : M.IsOmega ω)
@@ -95,8 +95,8 @@ theorem ft_step_l {ω ν X R E F n b H T r c f p : M.Domain} (hω : M.IsOmega ω
       exact ⟨x, g, hx, update, (read j hj g q hg cq).mp truth⟩
     · rintro ⟨x, g, hx, update, truth⟩
       have hg := update.function_l J ((hE f).mp hf) hi hx
-      obtain ⟨q, _, cq⟩ := fp_finite_rank_l I hZF hω hV hων hg (hp.bound_l J).1
-      exact ⟨x, g, q, hx, update, cq, (read j hj g q ((hE g).mpr hg) cq).mpr truth⟩
+      obtain_dep ⟨q, _, cq⟩ := fp_finite_rank_l I hZF hω hV hων hg (hp.bound_l J).1
+      exact_pack ⟨x, g, q, hx, update, cq, (read j hj g q ((hE g).mpr hg) cq).mpr truth⟩
 
 /-- 任意满足四条平坦方程的实际表，都等于原内部满足关系。 -/
 theorem Ft_eval_d.correct_l {ω ν X R E F n b T r f p : M.Domain} (hω : M.IsOmega ω)
@@ -104,7 +104,7 @@ theorem Ft_eval_d.correct_l {ω ν X R E F n b T r f p : M.Domain} (hω : M.IsOm
     (hE : M.IsFunctionSpace J E ω X) (h : Ft_eval_d J ω X R b F n T)
     (hr : M.mem r n) (hf : M.mem f E) (hp : Fs_code_d J ω X f b p) :
     M.PairMember J r p T ↔ Ssat_d J X R E F n r f := by
-  obtain ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
+  obtain_dep ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
   let ρ : Env M 8 := ⟨Fin.cases T (Fin.cases b (Fin.cases n (Fin.cases F
     (Fin.cases E (Fin.cases R (Fin.cases X (fun _ => ω))))))), fun _ => X⟩
   let φ : UnarySchema 8 := { code := closedₛ .forallE (.forallE (.imp (.mem (.bound 1) (.bound 7)) (.imp
@@ -120,7 +120,7 @@ theorem Ft_eval_d.correct_l {ω ν X R E F n b T r f p : M.Domain} (hω : M.IsOm
   intro s hs ih
   apply (sat s).mpr
   intro g q hg cq
-  obtain ⟨c, hc⟩ := (hF.2.1.2.2 s).mp hs
+  obtain_dep ⟨c, hc⟩ := (hF.2.1.2.2 s).mp hs
   exact (h.2.2 s c g q hc ((hE g).mp hg) cq).trans
     (ft_step_l I hZF hω hV hων hF hE hH hc hg cq (fun t ht => (sat t).mp (ih t ht)))
 
@@ -129,7 +129,7 @@ theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
     (hV : V_d I ν X) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
     (hF : Sfm_d J ω n F) (hb : Sbound_d J F b) (hE : M.IsFunctionSpace J E ω X) :
     ∃ T, M.mem T Y ∧ Ft_eval_d J ω X R b F n T := by
-  obtain ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
+  obtain_dep ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
   let ρ : Env M 7 := ⟨Fin.cases b (Fin.cases n (Fin.cases F (Fin.cases E
     (Fin.cases R (Fin.cases X (fun _ => ω)))))), fun _ => X⟩
   let φ : BinarySchema 7 := { code := closedₛ .conj (.mem (.bound 1) (.bound 3)) (.existsE (.conj
@@ -140,12 +140,12 @@ theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
       ∃ f, M.mem f E ∧ Fs_code_d J ω X f b p ∧ Ssat_d J X R E F n r f := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, fs_code_sat_l J hZF.1, ssat_sat_l J hZF.1]; rfl
-  obtain ⟨T, hT, val⟩ := ZF.exists_setRelationOn_of_denote hZF J φ ρ X
+  obtain_dep ⟨T, hT, val⟩ := ZF.exists_setRelationOn_of_denote hZF J φ ρ X
   have read r p : M.PairMember J r p T ↔ M.mem r n ∧
       ∃ f, M.mem f E ∧ Fs_code_d J ω X f b p ∧ Ssat_d J X R E F n r f := by
     refine (val r p).trans ⟨fun h => (sat r p).mp h.2.2, ?_⟩
     intro h
-    obtain ⟨hr, f, hf, cp, ht⟩ := h
+    obtain_dep ⟨hr, f, hf, cp, ht⟩ := h
     have hrω := (hω.isOrdinal (ZF.modelsKP hZF)).transitive n hF.1 r hr
     exact ⟨ZF.v_ordinal_mem_l I hZF hV (hων r hrω), (cp.bound_l J).2, (sat r p).mpr ⟨hr, f, hf, cp, ht⟩⟩
   have truth r (hr : M.mem r n) f p (hf : M.mem f E) (cp : Fs_code_d J ω X f b p) :
@@ -157,7 +157,7 @@ theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
   refine ⟨T, (ZF.v_successor_l I hZF hV hW hs T).mpr (fp_relation_rank_l I hZF hω hV hων hT),
     hT.1, ?_, ?_⟩
   · intro r p hp
-    obtain ⟨hr, f, hf, cp, _⟩ := (read r p).mp hp
+    obtain_dep ⟨hr, f, hf, cp, _⟩ := (read r p).mp hp
     exact ⟨hr, f, (hE f).mp hf, cp⟩
   · intro r c f p hc hf cp
     have hr := (hF.2.1.2.2 r).mpr ⟨c, hc⟩
@@ -193,14 +193,14 @@ theorem sfm_node_components_l (hZF : M.Models ZF) {ω r c k p i j : M.Domain}
     (hc : I.Codes c k p) (hp : I.Codes p i j) : M.mem k ω ∧ M.mem i ω ∧ M.mem j ω := by
   have read {l a b} (hs : Sop_d I l c a b) : M.mem k ω ∧ M.mem i ω ∧ M.mem j ω := by
     have ij := sfm_node_naturals_l I hZF hω hr h hs
-    obtain ⟨q, o, ho, hq, ht⟩ := hs
+    obtain_dep ⟨q, o, ho, hq, ht⟩ := hs
     obtain ⟨rfl, rfl⟩ := I.injective hc ht
     obtain ⟨rfl, rfl⟩ := I.injective hp hq
     exact ⟨num_mem_l hZF.1 hω ho, ij⟩
   rcases h with ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ <;> exact read hs
 
 variable (hZF : M.Models ZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 theorem fp_program_rank_l {ω ν X n F : M.Domain} (hω : M.IsOmega ω)
     (hV : V_d I ν X) (hων : M.MemberSubset ω ν) (hF : Sfm_d K ω n F) : M.MemberSubset F X := by
@@ -208,12 +208,12 @@ theorem fp_program_rank_l {ω ν X n F : M.Domain} (hω : M.IsOmega ω)
   have pair {p x y} (h : (K).Codes p x y) (hx : M.mem x X) (hy : M.mem y X) :=
     ((fp_fixed_l hZF.1 hω).mp h).rank_mem_l I hZF hω hV hων hx hy
   intro p hp
-  obtain ⟨r, c, code⟩ := hF.2.1.2.1.1 p hp
+  obtain_dep ⟨r, c, code⟩ := hF.2.1.2.1.1 p hp
   have hc : M.PairMember K r c F := ⟨p, code, hp⟩
   have hr := hω.transitive (ZF.modelsKP hZF) n hF.1 r ((hF.2.1.2.2 r).mpr ⟨c, hc⟩)
   have op {k i j} (hs : Sop_d K k c i j) : M.mem c X := by
     have ij := sfm_node_naturals_l K hZF hω hr (hF.2.2 r c hc) hs
-    obtain ⟨a, o, ho, ca, cc⟩ := hs
+    obtain_dep ⟨a, o, ho, ca, cc⟩ := hs
     exact pair cc (natural o (num_mem_l hZF.1 hω ho)) (pair ca (natural i ij.1) (natural j ij.2))
   apply pair code (natural r hr)
   rcases hF.2.2 r c hc with ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ <;> exact op h
@@ -221,7 +221,7 @@ theorem fp_program_rank_l {ω ν X n F : M.Domain} (hω : M.IsOmega ω)
 /-- 包含 ω 的秩层已经容纳全部平坦程序，不要求该层为极限层。 -/
 theorem fp_program_mem_l {ω μ Y n F : M.Domain} (hω : M.IsOmega ω)
     (hW : V_d I μ Y) (hωY : M.mem ω Y) (hf : Sfm_d K ω n F) : M.mem F Y := by
-  obtain ⟨W, hw⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
+  obtain_dep ⟨W, hw⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
   exact v_subset_mem_l I hW
     (ZF.v_mem_l I hZF hw hW (ZF.v_ordinal_height_l hZF hW (hω.isOrdinal (ZF.modelsKP hZF)) hωY))
     (fp_program_rank_l I hZF hω hw (fun _ h => h) hf)
@@ -240,13 +240,13 @@ theorem rt_num_l {Y : M.Domain} (hY : M.TransitiveSet Y) (ny : Nonempty {y // M.
       exact ⟨y', (ih y').mpr hn, (rt_successor_l hY ny hE x y').mpr succ⟩
 
 variable {ω μ Y : M.Domain} (hω : M.IsOmega ω) (hW : V_d I μ Y) (hωY : M.mem ω Y)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 include hω hW
 
 theorem fp_sop_coordinates_l {c i j : M.Domain} {k : Nat} (hc : M.mem c Y) (h : Sop_d K k c i j) :
     M.mem i Y ∧ M.mem j Y := by
-  obtain ⟨a, o, _, ha, ht⟩ := h
+  obtain_dep ⟨a, o, _, ha, ht⟩ := h
   have oa := ((fp_fixed_l hZF.1 hω).mp ht).inverse_rank_l I hZF hω.1 hW hc
   exact ((fp_fixed_l hZF.1 hω).mp ha).inverse_rank_l I hZF hω.1 hW oa.2
 
@@ -274,9 +274,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω μ Y : M.Domain} (hω : M.IsOmega ω) (hW : V_d I μ Y) (hωY : M.mem ω Y)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
 theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
     (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
@@ -299,7 +299,7 @@ theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
   · exact not_congr (or_congr (entry i p T) (entry j p T))
   · constructor
     · rintro ⟨x, g, q, hx, update, code, truth⟩
-      exact ⟨x.val, g.val, q.val, hx, (rt_fp_update_l I hZF hω hW hωY f i x g).mp update,
+      exact_pack ⟨x.val, g.val, q.val, hx, (rt_fp_update_l I hZF hω hW hωY f i x g).mp update,
         (rt_fs_code_l I hZF hω hW hωY A g b q hV hων).mp code, (entry j q T).mp truth⟩
     · rintro ⟨x, g, q, hx, update, code, truth⟩
       have hg := update.function_l K hf hi hx
@@ -308,7 +308,7 @@ theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
       let x' : (N).Domain := ⟨x, trans A.val A.property x hx⟩
       let g' : (N).Domain := ⟨g, (ZF.v_successor_l I hZF hV hW hs g).mpr bound⟩
       let q' : (N).Domain := ⟨q, trans A.val A.property q (code.bound_l K).2⟩
-      exact ⟨x', g', q', hx, (rt_fp_update_l I hZF hω hW hωY f i x' g').mpr update,
+      exact_pack ⟨x', g', q', hx, (rt_fp_update_l I hZF hω hW hωY f i x' g').mpr update,
         (rt_fs_code_l I hZF hω hW hωY A g' b q' hV hων).mpr code, (entry j q' T).mpr truth⟩
 
 theorem rt_ft_node_l (A R b T c f p : (N).Domain) {ν r : M.Domain}
@@ -348,7 +348,7 @@ theorem rt_ft_eval_l (A R b F n T : (N).Domain) {ν : M.Domain}
       have rp := rt_fp_coordinates_l I hZF hω hW T.property hp
       let r' : (N).Domain := ⟨r, rp.1⟩
       let p' : (N).Domain := ⟨p, rp.2⟩
-      obtain ⟨hr, f, hf, cp⟩ := bound r' p' ((entry r' p' T).mpr hp)
+      obtain_dep ⟨hr, f, hf, cp⟩ := bound r' p' ((entry r' p' T).mpr hp)
       exact ⟨hr, f.val, (fn f).mp hf, (code f p').mp cp⟩
     · intro r c f p hc hf cp
       have rc := rt_fp_coordinates_l I hZF hω hW F.property hc
@@ -362,7 +362,7 @@ theorem rt_ft_eval_l (A R b F n T : (N).Domain) {ν : M.Domain}
   · rintro ⟨rel, bound, eval⟩
     refine ⟨(rt_fp_relation_l I hZF hω hW hωY T).mpr rel, ?_, ?_⟩
     · intro r p hp
-      obtain ⟨hr, f, hf, cp⟩ := bound r.val p.val ((entry r p T).mp hp)
+      obtain_dep ⟨hr, f, hf, cp⟩ := bound r.val p.val ((entry r p T).mp hp)
       let f' : (N).Domain := ⟨f, own f hf⟩
       exact ⟨hr, f', (fn f').mpr hf, (code f' p).mpr cp⟩
     · intro r c f p hc hf cp
@@ -389,9 +389,9 @@ set_predicate Ft_sat_d / ft_sat_m (ω X R F n r f) in M using I :=
     Ft_eval_d(ω, X, R, b, F, n, T) ∧ sft_entry(r, p, T)⟫
 
 variable (hZF : M.Models ZF) {ω μ Y : M.Domain} (hω : M.IsOmega ω) (hW : V_d I μ Y) (hωY : M.mem ω Y)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
-local notation "J" => fp_rank_interpretation_l I hZF hω hW hωY
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
+local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
 theorem ft_sat_source_l (A R F n r f : (N).Domain) {ν E : M.Domain}
     (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
@@ -406,13 +406,13 @@ theorem ft_sat_source_l (A R F n r f : (N).Domain) {ν E : M.Domain}
     have eval' := (rt_ft_eval_l I hZF hω hW hωY A R b F n T hV hs hων hF).mp eval
     exact (eval'.correct_l I hZF hω hV hων hF hE hr ((hE f.val).mpr hf) code').mp ((entry r p T).mp truth)
   · intro truth
-    obtain ⟨b, hb, bound⟩ := sbound_exists_l K hZF hω hF
-    obtain ⟨p, hp, code⟩ := fp_finite_rank_l I hZF hω hV hων hf hb
-    obtain ⟨T, ht, eval⟩ := ft_eval_rank_l I hZF hω hV hW hs hων hF bound hE
+    obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l K hZF hω hF
+    obtain_dep ⟨p, hp, code⟩ := fp_finite_rank_l I hZF hω hV hων hf hb
+    obtain_dep ⟨T, ht, eval⟩ := ft_eval_rank_l I hZF hω hV hW hs hων hF bound hE
     let b' : (N).Domain := ⟨b, trans ω hωY b hb⟩
     let p' : (N).Domain := ⟨p, trans A.val A.property p hp⟩
     let T' : (N).Domain := ⟨T, ht⟩
-    exact ⟨(rt_fp_function_from_l I hZF hω hW hωY f ⟨ω, hωY⟩ A).mpr hf, b', p', T',
+    exact_pack ⟨(rt_fp_function_from_l I hZF hω hW hωY f ⟨ω, hωY⟩ A).mpr hf, b', p', T',
       (rt_fs_code_l I hZF hω hW hωY A f b' p' hV hων).mpr code,
       (rt_ft_eval_l I hZF hω hW hωY A R b' F n T' hV hs hων hF).mpr eval,
       (entry r p' T').mpr ((eval.correct_l I hZF hω hV hων hF hE hr ((hE f.val).mpr hf) code).mpr truth)⟩
@@ -423,7 +423,7 @@ theorem ft_source_satisfaction_l (A R F n r f : (N).Domain) {ν c a : M.Domain}
     (hc : Smdl_d K c A.val R.val) (ha : Sformula_d K ω a n.val F.val r.val)
     (hf : M.IsSetFunctionFromTo K f.val ω A.val) :
     Ft_sat_d J ⟨ω, hωY⟩ A R F n r f ↔ Satisfies_d K ω c a f.val := by
-  obtain ⟨E, hE, _⟩ := senv_space_l K hZF ω hc.2.1
+  obtain_dep ⟨E, hE, _⟩ := senv_space_l K hZF ω hc.2.1
   exact (ft_sat_source_l I hZF hω hW hωY A R F n r f hV hs hων ha.2.1 ha.2.2 hE hf).trans
     (satisfies_decode_l K hZF.1 hc ha hE).symm
 

@@ -18,20 +18,20 @@ open Nonlogical.BasicSetTheory
 open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped Symbols
 
-private def weaken_set_two {bound free : SetContext}
+private noncomputable def weaken_set_two {bound free : SetContext}
     (term : SetTerm bound free) :
     SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound (SetSort.set :: free)
     SetSort.set SetSort.set
     (@Term.weakenFree signature bound free SetSort.set SetSort.set term)
 
-private def weaken_set_three {bound free : SetContext}
+private noncomputable def weaken_set_three {bound free : SetContext}
     (term : SetTerm bound free) :
     SetTerm bound ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound (SetSort.set :: SetSort.set :: free)
     SetSort.set SetSort.set (weaken_set_two term)
 
-private def weaken_set_four {bound free : SetContext}
+private noncomputable def weaken_set_four {bound free : SetContext}
     (term : SetTerm bound free) :
     SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
@@ -39,26 +39,26 @@ private def weaken_set_four {bound free : SetContext}
     (SetSort.set :: SetSort.set :: SetSort.set :: free)
     SetSort.set SetSort.set (weaken_set_three term)
 
-private def exists_set_two {bound free : SetContext}
+private noncomputable def exists_set_two {bound free : SetContext}
     (body : SetFormula bound ([SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
 
-private def exists_set_four {bound free : SetContext}
+private noncomputable def exists_set_four {bound free : SetContext}
     (body : SetFormula bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set |>.existsFreeTop SetSort.set
 
-private def forall_set_two {bound free : SetContext}
+private noncomputable def forall_set_two {bound free : SetContext}
     (body : SetFormula bound ([SetSort.set, SetSort.set] ++ free)) :
     SetFormula bound free :=
   body.forallFreeTop SetSort.set |>.forallFreeTop SetSort.set
 
 /-! ## 公式构造阶段 -/
 
-def formula_stage_zero_condition {bound free : SetContext}
+noncomputable def formula_stage_zero_condition {bound free : SetContext}
     (symbols formula : SetTerm bound free) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let formulaOne := formula.weakenFree SetSort.set
@@ -70,7 +70,7 @@ def formula_stage_zero_condition {bound free : SetContext}
           related_formula_predicate_condition symbolsOne depth formulaOne)))
       |>.existsFreeTop SetSort.set))
 
-def formula_stage_negation_condition {bound free : SetContext}
+noncomputable def formula_stage_negation_condition {bound free : SetContext}
     (symbols stage formula : SetTerm bound free) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let stageOne := stage.weakenFree SetSort.set
@@ -79,7 +79,7 @@ def formula_stage_negation_condition {bound free : SetContext}
   ((body ∈ₘ FormulaStageₘ(symbolsOne, stageOne)) ∧ₘ
     (formulaOne ≐ₘ neg_codeₘ(body))).existsFreeTop SetSort.set
 
-def formula_stage_implication_condition {bound free : SetContext}
+noncomputable def formula_stage_implication_condition {bound free : SetContext}
     (symbols stage formula : SetTerm bound free) : SetFormula bound free :=
   let symbolsTwo := weaken_set_two symbols
   let stageTwo := weaken_set_two stage
@@ -91,7 +91,7 @@ def formula_stage_implication_condition {bound free : SetContext}
     (right ∈ₘ FormulaStageₘ(symbolsTwo, stageTwo))) ∧ₘ
     (formulaTwo ≐ₘ imp_codeₘ(left, right)))
 
-def formula_stage_universal_condition {bound free : SetContext}
+noncomputable def formula_stage_universal_condition {bound free : SetContext}
     (symbols stage formula : SetTerm bound free) : SetFormula bound free :=
   let symbolsOne := symbols.weakenFree SetSort.set
   let stageOne := stage.weakenFree SetSort.set
@@ -100,7 +100,7 @@ def formula_stage_universal_condition {bound free : SetContext}
   ((body ∈ₘ FormulaStageₘ(symbolsOne, stageOne)) ∧ₘ
     (formulaOne ≐ₘ all_codeₘ(body))).existsFreeTop SetSort.set
 
-def formula_stage_successor_condition {bound free : SetContext}
+noncomputable def formula_stage_successor_condition {bound free : SetContext}
     (symbols stage formula : SetTerm bound free) : SetFormula bound free :=
   (formula ∈ₘ RelFormulaCodeₘ(symbols)) ∧ₘ
     ((formula ∈ₘ FormulaStageₘ(symbols, stage)) ∨ₘ
@@ -108,7 +108,7 @@ def formula_stage_successor_condition {bound free : SetContext}
         (formula_stage_implication_condition symbols stage formula ∨ₘ
           formula_stage_universal_condition symbols stage formula)))
 
-def formula_stage_set_definition_axiom : SetSentence :=
+noncomputable def formula_stage_set_definition_axiom : SetSentence :=
   let zeroAxiom : SetSentence :=
     Metatheory.Formula.forall_close
       (let symbols : SetOpenTerm [SetSort.set, SetSort.set] :=
@@ -133,7 +133,7 @@ def formula_stage_set_definition_axiom : SetSentence :=
 
 /-! ## 原子公式满足 -/
 
-def equality_atomic_satisfaction_condition {bound free : SetContext}
+noncomputable def equality_atomic_satisfaction_condition {bound free : SetContext}
     (carrier interpretation symbols assignment formula : SetTerm bound free) :
     SetFormula bound free :=
   let carrierFour := weaken_set_four carrier
@@ -158,7 +158,7 @@ def equality_atomic_satisfaction_condition {bound free : SetContext}
     (term_valueₘ(carrierFour, interpretationFour, symbolsFour,
       assignmentFour, right, rightValue) ∧ₘ (leftValue ≐ₘ rightValue)))
 
-def membership_atomic_satisfaction_condition {bound free : SetContext}
+noncomputable def membership_atomic_satisfaction_condition {bound free : SetContext}
     (carrier interpretation symbols assignment formula : SetTerm bound free) :
     SetFormula bound free :=
   let carrierFour := weaken_set_four carrier
@@ -183,7 +183,7 @@ def membership_atomic_satisfaction_condition {bound free : SetContext}
     (term_valueₘ(carrierFour, interpretationFour, symbolsFour,
       assignmentFour, right, rightValue) ∧ₘ (leftValue ∈ₘ rightValue)))
 
-def predicate_atomic_satisfaction_condition {bound free : SetContext}
+noncomputable def predicate_atomic_satisfaction_condition {bound free : SetContext}
     (carrier interpretation symbols assignment formula : SetTerm bound free) :
     SetFormula bound free :=
   let carrierFour := weaken_set_four carrier
@@ -210,7 +210,7 @@ def predicate_atomic_satisfaction_condition {bound free : SetContext}
       assignmentFour, arity, arguments, values)) ∧ₘ
     (values ∈ₘ (interpretationFour ·ₘ key)))
 
-def atomic_satisfaction_condition {bound free : SetContext}
+noncomputable def atomic_satisfaction_condition {bound free : SetContext}
     (carrier interpretation symbols assignment formula : SetTerm bound free) :
     SetFormula bound free :=
   ((structureₘ(carrier, interpretation, symbols) ∧ₘ
@@ -223,7 +223,7 @@ def atomic_satisfaction_condition {bound free : SetContext}
         predicate_atomic_satisfaction_condition
           carrier interpretation symbols assignment formula))
 
-def atomic_satisfaction_definition_axiom : SetSentence :=
+noncomputable def atomic_satisfaction_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let carrier : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
@@ -246,7 +246,7 @@ def atomic_satisfaction_definition_axiom : SetSentence :=
 
 /-! ## de Bruijn 赋值压栈 -/
 
-def assignment_update_condition {bound free : SetContext}
+noncomputable def assignment_update_condition {bound free : SetContext}
     (carrier assignment value updated : SetTerm bound free) :
     SetFormula bound free :=
   let assignmentOne := assignment.weakenFree SetSort.set
@@ -261,7 +261,7 @@ def assignment_update_condition {bound free : SetContext}
           (assignmentOne ·ₘ bound_var_codeₘ(index)))))
       |>.forallFreeTop SetSort.set))
 
-private def updated_satisfaction_witness_condition {bound free : SetContext}
+private noncomputable def updated_satisfaction_witness_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment body value :
       SetTerm bound free) : SetFormula bound free :=
   let stageOne := stage.weakenFree SetSort.set
@@ -276,7 +276,7 @@ private def updated_satisfaction_witness_condition {bound free : SetContext}
     satisfies_stageₘ(stageOne, carrierOne, interpretationOne, symbolsOne,
       updated, bodyOne)).existsFreeTop SetSort.set
 
-private def universal_body_satisfaction_condition {bound free : SetContext}
+private noncomputable def universal_body_satisfaction_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment body : SetTerm bound free) :
     SetFormula bound free :=
   let stageOne := stage.weakenFree SetSort.set
@@ -292,7 +292,7 @@ private def universal_body_satisfaction_condition {bound free : SetContext}
 
 /-! ## 分阶段满足关系 -/
 
-def negation_satisfaction_successor_condition {bound free : SetContext}
+noncomputable def negation_satisfaction_successor_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment formula :
       SetTerm bound free) : SetFormula bound free :=
   let stageOne := stage.weakenFree SetSort.set
@@ -307,7 +307,7 @@ def negation_satisfaction_successor_condition {bound free : SetContext}
     ¬ₘ satisfies_stageₘ(stageOne, carrierOne, interpretationOne, symbolsOne,
       assignmentOne, body)).existsFreeTop SetSort.set
 
-def implication_satisfaction_successor_condition {bound free : SetContext}
+noncomputable def implication_satisfaction_successor_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment formula :
       SetTerm bound free) : SetFormula bound free :=
   let stageTwo := weaken_set_two stage
@@ -327,7 +327,7 @@ def implication_satisfaction_successor_condition {bound free : SetContext}
       satisfies_stageₘ(stageTwo, carrierTwo, interpretationTwo, symbolsTwo,
         assignmentTwo, right)))
 
-def universal_satisfaction_successor_condition {bound free : SetContext}
+noncomputable def universal_satisfaction_successor_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment formula :
       SetTerm bound free) : SetFormula bound free :=
   let stageOne := stage.weakenFree SetSort.set
@@ -342,7 +342,7 @@ def universal_satisfaction_successor_condition {bound free : SetContext}
     universal_body_satisfaction_condition stageOne carrierOne interpretationOne
       symbolsOne assignmentOne body).existsFreeTop SetSort.set
 
-def formula_satisfaction_successor_condition {bound free : SetContext}
+noncomputable def formula_satisfaction_successor_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment formula :
       SetTerm bound free) : SetFormula bound free :=
   atomic_satisfiesₘ(carrier, interpretation, symbols, assignment, formula) ∨ₘ
@@ -353,7 +353,7 @@ def formula_satisfaction_successor_condition {bound free : SetContext}
         universal_satisfaction_successor_condition
           stage carrier interpretation symbols assignment formula))
 
-def formula_satisfaction_at_stage_condition {bound free : SetContext}
+noncomputable def formula_satisfaction_at_stage_condition {bound free : SetContext}
     (stage carrier interpretation symbols assignment formula :
       SetTerm bound free) : SetFormula bound free :=
   let stageOne := stage.weakenFree SetSort.set
@@ -375,7 +375,7 @@ def formula_satisfaction_at_stage_condition {bound free : SetContext}
       atomic_satisfiesₘ(carrier, interpretation, symbols, assignment, formula)) ∨ₘ
       successorCase)
 
-def formula_satisfaction_at_stage_definition_axiom : SetSentence :=
+noncomputable def formula_satisfaction_at_stage_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let stage : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set,
@@ -403,7 +403,7 @@ def formula_satisfaction_at_stage_definition_axiom : SetSentence :=
        formula_satisfaction_at_stage_condition
          stage carrier interpretation symbols assignment formula)
 
-def formula_satisfaction_condition {bound free : SetContext}
+noncomputable def formula_satisfaction_condition {bound free : SetContext}
     (carrier interpretation symbols assignment formula : SetTerm bound free) :
     SetFormula bound free :=
   let carrierOne := carrier.weakenFree SetSort.set
@@ -418,7 +418,7 @@ def formula_satisfaction_condition {bound free : SetContext}
       satisfies_stageₘ(stage, carrierOne, interpretationOne, symbolsOne,
         assignmentOne, formulaOne)).existsFreeTop SetSort.set)
 
-def formula_satisfaction_definition_axiom : SetSentence :=
+noncomputable def formula_satisfaction_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let carrier : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
@@ -441,7 +441,7 @@ def formula_satisfaction_definition_axiom : SetSentence :=
 
 /-! ## 真、模型与语义后承 -/
 
-def truth_condition {bound free : SetContext}
+noncomputable def truth_condition {bound free : SetContext}
     (carrier interpretation symbols formula : SetTerm bound free) :
     SetFormula bound free :=
   let carrierOne := carrier.weakenFree SetSort.set
@@ -455,7 +455,7 @@ def truth_condition {bound free : SetContext}
       satisfies_codeₘ(carrierOne, interpretationOne, symbolsOne,
         assignment, formulaOne)).forallFreeTop SetSort.set)
 
-def truth_definition_axiom : SetSentence :=
+noncomputable def truth_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let carrier : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
@@ -471,7 +471,7 @@ def truth_definition_axiom : SetSentence :=
      true_inₘ(carrier, interpretation, symbols, formula) ↔ₘ
        truth_condition carrier interpretation symbols formula)
 
-def model_condition {bound free : SetContext}
+noncomputable def model_condition {bound free : SetContext}
     (carrier interpretation symbols theory : SetTerm bound free) :
     SetFormula bound free :=
   let carrierOne := carrier.weakenFree SetSort.set
@@ -485,7 +485,7 @@ def model_condition {bound free : SetContext}
       true_inₘ(carrierOne, interpretationOne, symbolsOne, formula))
       |>.forallFreeTop SetSort.set)
 
-def model_definition_axiom : SetSentence :=
+noncomputable def model_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let carrier : SetOpenTerm
         [SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
@@ -501,7 +501,7 @@ def model_definition_axiom : SetSentence :=
      model_ofₘ(carrier, interpretation, symbols, theory) ↔ₘ
        model_condition carrier interpretation symbols theory)
 
-def logical_consequence_condition {bound free : SetContext}
+noncomputable def logical_consequence_condition {bound free : SetContext}
     (symbols theory conclusion : SetTerm bound free) : SetFormula bound free :=
   let symbolsTwo := weaken_set_two symbols
   let theoryTwo := weaken_set_two theory
@@ -518,7 +518,7 @@ def logical_consequence_condition {bound free : SetContext}
         (model_ofₘ(carrier, interpretation, symbolsTwo, theoryTwo) ⟶ₘ
           true_inₘ(carrier, interpretation, symbolsTwo, conclusionTwo)))
 
-def theorem_condition {bound free : SetContext}
+noncomputable def theorem_condition {bound free : SetContext}
     (symbols formula : SetTerm bound free) : SetFormula bound free :=
   let symbolsTwo := weaken_set_two symbols
   let formulaTwo := weaken_set_two formula
@@ -532,7 +532,7 @@ def theorem_condition {bound free : SetContext}
       (structureₘ(carrier, interpretation, symbolsTwo) ⟶ₘ
         true_inₘ(carrier, interpretation, symbolsTwo, formulaTwo))
 
-def semantic_truth_definition_axiom : SetSentence :=
+noncomputable def semantic_truth_definition_axiom : SetSentence :=
   let consequenceAxiom : SetSentence :=
     Metatheory.Formula.forall_close
       (let symbols : SetOpenTerm
@@ -554,24 +554,24 @@ def semantic_truth_definition_axiom : SetSentence :=
 
 /-! ## 理论组合 -/
 
-def formula_stage_semantics_theory : SetTheory :=
+noncomputable def formula_stage_semantics_theory : SetTheory :=
   Theory.insert formula_stage_set_definition_axiom semantic_interpretation_theory
 
-def atomic_satisfaction_semantics_theory : SetTheory :=
+noncomputable def atomic_satisfaction_semantics_theory : SetTheory :=
   Theory.insert atomic_satisfaction_definition_axiom formula_stage_semantics_theory
 
-def staged_satisfaction_semantics_theory : SetTheory :=
+noncomputable def staged_satisfaction_semantics_theory : SetTheory :=
   Theory.insert formula_satisfaction_at_stage_definition_axiom
     atomic_satisfaction_semantics_theory
 
-def formula_satisfaction_semantics_theory : SetTheory :=
+noncomputable def formula_satisfaction_semantics_theory : SetTheory :=
   Theory.insert formula_satisfaction_definition_axiom staged_satisfaction_semantics_theory
 
-def tarski_truth_model_theory : SetTheory :=
+noncomputable def tarski_truth_model_theory : SetTheory :=
   Theory.insert (truth_definition_axiom ∧ₘ model_definition_axiom)
     formula_satisfaction_semantics_theory
 
-def tarski_truth_theory : SetTheory :=
+noncomputable def tarski_truth_theory : SetTheory :=
   Theory.insert semantic_truth_definition_axiom tarski_truth_model_theory
 
 derive_theory_subset semantic_interpretation_theory ⊆ formula_stage_semantics_theory

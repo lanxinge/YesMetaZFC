@@ -34,7 +34,7 @@ theorem wd_rows_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
   refine ⟨G,fun p hp => ((read p).mp hp).1,fun n b hn => ?_⟩
   constructor
   · rintro ⟨p,q,hp,hpq,hqb⟩
-    obtain ⟨hpX,r,i,c,D,hpr,hic,edge,hc⟩ := (read p).mp hp
+    obtain_dep ⟨hpX,r,i,c,D,hpr,hic,edge,hc⟩ := (read p).mp hp
     have hr := (kpair_injective_l M hpq hpr).2
     subst r
     obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M hqb hic
@@ -48,7 +48,7 @@ theorem wd_rows_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
     exact ⟨p,q,(read p).mpr ⟨wd_pair_mem_l hZF rank limit ht (wd_pair_mem_l hZF rank limit hn hb hq) hp,
       q,n,b,D,hp,hq,edge,hD⟩,hp,hq⟩
 
-def wd_pure_m {n} (φ : Formula 1 n) : Formula 1 n :=
+noncomputable def wd_pure_m {n} (φ : Formula 1 n) : Formula 1 n :=
   spred_core_l (source_core_l φ)
 
 theorem wd_pure_closed_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) :
@@ -74,7 +74,7 @@ theorem wd_row_image_l (hZF : M.Models ZF) {ω X A N B i t n K K' E E' : M.Domai
     (trace : ∀ x, M.mem x E ↔ M.mem x K ∧ Wd_budget_d A t n x) :
     ∀ y, M.mem y E' ↔ M.mem y K' ∧ Wd_budget_d B t n y := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨_,_,_,_,hx,hy,j⟩ := emb
+  obtain_dep ⟨_,_,_,_,hx,hy,j⟩ := emb
   let nx : Nonempty {x // M.mem x X} := ⟨⟨t,j.1.1.input_mem_of_pairMember it⟩⟩
   let ny : Nonempty {x // M.mem x N} := ⟨⟨t,j.1.1.output_mem_of_pairMember it⟩⟩
   let φ : Formula 1 4 := .forallE (.iff (wd_pure_m (.mem .newest (.bound 1)))

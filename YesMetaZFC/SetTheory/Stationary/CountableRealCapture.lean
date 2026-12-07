@@ -9,8 +9,8 @@ open Definitional.Project InnerModel Internal LargeCardinal Descriptive
 open YesMetaZFC.Model.Forcing.Internal
 universe u v w
 variable {M : Structure.{u}} {E : Structure.{v}} (h : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l h
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l h
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 variable (ctx : Cr_context_d h ω m W P R a U K η L ρ G)
 
@@ -29,7 +29,7 @@ private theorem ct_read_graph_l (z : E.Models ZF) {F : Structure.{w}} (zF : F.Mo
     Fn0_d (j ω) (j ω) y ∧ Fn_read_d e j y x := by
   have prodF := image_product_l (hEN := zF.1) (hPN := KP.exists_pair (ZF.modelsKP zF)) j ui uf prod
   have edges a b : Rd_entry_d (e a) (e b) x ↔ Rd_entry_d (j a) (j b) y := by
-    obtain ⟨p,pair⟩ := (I).total a b
+    obtain_dep ⟨p,pair⟩ := (I).total a b
     have er : Rd_entry_d (e a) (e b) x ↔ E.mem (e p) x :=
       (ct_pair_mem_l z.1 (image_kpair_l e ef pair)).symm
     have tr : F.mem (j p) y ↔ Rd_entry_d (j a) (j b) y :=
@@ -38,7 +38,7 @@ private theorem ct_read_graph_l (z : E.Models ZF) {F : Structure.{w}} (zF : F.Mo
   refine ⟨⟨fun p hp => (prodF p).mp (yD p hp),?_,?_⟩,?_⟩
   · intro a ha
     obtain ⟨a,ha₀,rfl⟩ := (uf ω a).mp ha
-    obtain ⟨b,hb,ab⟩ := fx.2.1 (e a) ((image_member_l e ei ef).mpr ha₀)
+    obtain_dep ⟨b,hb,ab⟩ := fx.2.1 (e a) ((image_member_l e ei ef).mpr ha₀)
     obtain ⟨b,hb₀,rfl⟩ := (ef ω b).mp hb
     exact ⟨j b,(image_member_l j ui uf).mpr hb₀,(edges a b).mp ab⟩
   · intro i hi a ha b hb ia ib
@@ -74,35 +74,35 @@ private theorem ct_real_copy_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   let gT := ctx.low_generic_l h t
   have zS := preserves_zf_l OS Z gS
   have zT := preserves_zf_l OT Z gT
-  obtain ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
   have prodE := image_product_l (hEN := z.1) (hPN := KP.exists_pair (ZF.modelsKP z)) e ei ef prod
   have xD : E.MemberSubset x (e D) := fun p hp => by
-    obtain ⟨a,ha,b,hb,ab⟩ := fx.1 p hp
+    obtain_dep ⟨a,ha,b,hb,ab⟩ := fx.1 p hp
     exact (prodE p).mpr ⟨a,ha,b,hb,ab⟩
-  obtain ⟨l,v,_,base,fv,read⟩ := named
-  obtain ⟨p,hp⟩ := gS.inhabited
-  obtain ⟨k,kc,kf,ki⟩ := check_map_l OS Z gS hp
+  obtain_dep ⟨l,v,_,base,fv,read⟩ := named
+  obtain_dep ⟨p,hp⟩ := gS.inhabited
+  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l OS Z gS hp
   have eq : k = l := funext fun a => (gval_check_map_l OS Z gS hp k kc a (l a)).mp (base a)
   subst k
   have prodS := image_product_l (hEN := zS.1) (hPN := KP.exists_pair (ZF.modelsKP zS)) l ki kf prod
   have vD : S.MemberSubset v (l D) := fun p hp => by
-    obtain ⟨a,ha,b,hb,ab⟩ := fv.1 p hp
+    obtain_dep ⟨a,ha,b,hb,ab⟩ := fv.1 p hp
     exact (prodS p).mpr ⟨a,ha,b,hb,ab⟩
   have match₀ p : E.mem (e p) x ↔ S.mem (l p) v := by
     classical
     by_cases hp : M.mem p D
-    · obtain ⟨a,_,b,_,ab⟩ := (prod p).mp hp
+    · obtain_dep ⟨a,_,b,_,ab⟩ := (prod p).mp hp
       have er : E.mem (e p) x ↔ Rd_entry_d (e a) (e b) x := ct_pair_mem_l z.1 (image_kpair_l e ef ab)
       have sr : S.mem (l p) v ↔ Rd_entry_d (l a) (l b) v := ct_pair_mem_l zS.1 (image_kpair_l l kf ab)
       exact er.trans ((read.entry_l ei a b).trans sr.symm)
     · exact iff_of_false (fun hx => hp ((image_member_l e ei ef).mp (xD _ hx)))
         (fun hx => hp ((image_member_l l ki kf).mp (vD _ hx)))
   have old : Ct_subset_at_d Z e G s D x := ⟨xD,l,v,base,vD,match₀⟩
-  obtain ⟨_,u,y,ug,yD,trace⟩ := old.raise_l h ctx st
+  obtain_dep ⟨_,u,y,ug,yD,trace⟩ := old.raise_l h ctx st
   have equal : u = j := funext fun a => (ug a).unique_l OT Z gT (jg a)
   subst u
-  obtain ⟨q,hq⟩ := gT.inhabited
-  obtain ⟨u,uc,uf,ui⟩ := check_map_l OT Z gT hq
+  obtain_dep ⟨q,hq⟩ := gT.inhabited
+  obtain_dep ⟨u,uc,uf,ui⟩ := check_map_l OT Z gT hq
   have eq : u = j := funext fun a => (gval_check_map_l OT Z gT hq u uc a (j a)).mp (jg a)
   subst u
   exact ⟨y,ct_read_graph_l h z zT ei ef j ui uf prod fx yD trace⟩
@@ -117,8 +117,8 @@ private theorem cc_stage_after_l (n : M.Domain) (hn : M.mem n ω) (s t : Cr_stag
     · exact ⟨b,hb,fun x hx => (eq x).mp hx,fun _ h => h⟩
     · exact ⟨b,hb,(o.mem hb).transitive a lt,fun _ h => h⟩
     · exact ⟨a,ha,fun _ h => h,(o.mem ha).transitive b gt⟩
-  obtain ⟨i,hi,ni,si⟩ := max n s.index hn (ctx.heights.input_mem_of_pairMember s.edge)
-  obtain ⟨j,hj,ij,tj⟩ := max i t.index hi (ctx.heights.input_mem_of_pairMember t.edge)
+  obtain_dep ⟨i,hi,ni,si⟩ := max n s.index hn (ctx.heights.input_mem_of_pairMember s.edge)
+  obtain_dep ⟨j,hj,ij,tj⟩ := max i t.index hi (ctx.heights.input_mem_of_pairMember t.edge)
   exact ⟨j,hj,fun x hx => ij x (ni x hx),fun x hx => ij x (si x hx),tj⟩
 
 include ctx in
@@ -134,16 +134,16 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     ∃ q H l C R₀ b σ, Entry_d E q p V ∧ KPair_d E q (e l) H ∧
       Fp_stage_d Z ω η l C R₀ b ∧ Fn_value_d Z e C R₀ C ω σ (fun p => E.mem (e p) H) x := by
   classical
-  obtain ⟨n,C,R₀,b,D,H,hn,short,pow,pair,gH,t₀,low⟩ := (poset.conditions p).mp pS
-  obtain ⟨s₀,τ,sx⟩ := real
-  obtain ⟨v,hv,nv,sv,tv⟩ := cc_stage_after_l h ctx n hn s₀ t₀
+  obtain_dep ⟨n,C,R₀,b,D,H,hn,short,pow,pair,gH,t₀,low⟩ := (poset.conditions p).mp pS
+  obtain_dep ⟨s₀,τ,sx⟩ := real
+  obtain_dep ⟨v,hv,nv,sv,tv⟩ := cc_stage_after_l h ctx n hn s₀ t₀
   -- i 同时容纳旧前缀滤子与指定实数，k 是尾块的末坐标，l 是提供新泛型的更高塔。
-  obtain ⟨i,vi,hi⟩ := ctx.omega.1.2 v hv
-  obtain ⟨k,ik,hk⟩ := ctx.omega.1.2 i hi
-  obtain ⟨l,kl,hl⟩ := ctx.omega.1.2 k hk
-  obtain ⟨s,es⟩ := ctx.stage_l h i hi
-  obtain ⟨t,et⟩ := ctx.stage_l h l hl
-  obtain ⟨κ,_,letter⟩ := ctx.heights.2.2 k hk
+  obtain_dep ⟨i,vi,hi⟩ := ctx.omega.1.2 v hv
+  obtain_dep ⟨k,ik,hk⟩ := ctx.omega.1.2 i hi
+  obtain_dep ⟨l,kl,hl⟩ := ctx.omega.1.2 k hk
+  obtain_dep ⟨s,es⟩ := ctx.stage_l h i hi
+  obtain_dep ⟨t,et⟩ := ctx.stage_l h l hl
+  obtain_dep ⟨κ,_,letter⟩ := ctx.heights.2.2 k hk
   have step {a b : M.Domain} (ab : M.SuccessorOf b a) : M.mem a b := (ab a).mpr (Or.inr fun _ => Iff.rfl)
   let ow := ctx.omega.isOrdinal (ZF.modelsKP Z)
   have nl : M.MemberSubset n l := fun x hx =>
@@ -165,7 +165,7 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have kt := mono k t.index κ t.height (et.symm ▸ step kl) letter t.edge
   have uncountable (i δ : M.Domain) (edge : Rd_entry_d i δ η) :
       M.IsRegularCardinal I δ ∧ M.IsUncountableCardinal I ω δ := by
-    obtain ⟨w,_,hw,above,reg,_,_,_⟩ := ctx.woodin i δ edge
+    obtain_dep ⟨w,_,hw,above,reg,_,_,_⟩ := ctx.woodin i δ edge
     have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω ctx.omega.1 x,ctx.omega.2 w hw.1 x⟩)
     exact ⟨reg,reg.1,eq ▸ above⟩
   let Kκ := (uncountable k κ letter).2
@@ -175,14 +175,14 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have sizes := short.stage.bound_l Z ctx.omega hn (inf _ Ks.2)
     (fun j α hj eα => Ks.1.1.1.transitive.memberSubset
       (mono j s.index α s.height (es.symm ▸ ((vi j).mpr (Or.inl (nv j hj)))) eα s.edge))
-  obtain ⟨P₁,T₁,b₁,long⟩ := product.stage_l Z ctx.omega hl ctx.heights
+  obtain_dep ⟨P₁,T₁,b₁,long⟩ := product.stage_l Z ctx.omega hl ctx.heights
   have tailSize := long.stage.bound_l Z ctx.omega hl (inf _ Kκ) (fun j α hj eα => by
     rcases (kl j).mp hj with jκ | eq
     · exact Kκ.1.1.transitive.memberSubset (mono j k α κ jκ eα letter)
     · have je := Z.1.eq_of_same_members j k eq
       subst j
       exact (ctx.heights.1.2 k α κ eα letter).symm ▸ (fun x h => h : M.MemberSubset κ κ))
-  obtain ⟨B₁,U₁,space,OB₁,ord⟩ := fseq_collapse_order_l Z ctx.omega κ
+  obtain_dep ⟨B₁,U₁,space,OB₁,ord⟩ := fseq_collapse_order_l Z ctx.omega κ
   let gS := ctx.low_generic_l h s
   let OS := ct_order_l Z s.carrier s.order
   let gT := ctx.low_generic_l h t
@@ -191,24 +191,24 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   let W₂ := extension_l M Z t.conditions t.relation t.conditions (fun p => M.mem p t.conditions ∧ G p)
   let z₁ := preserves_zf_l OS Z gS
   let z₂ := preserves_zf_l OT Z gT
-  obtain ⟨top,topQ,topR⟩ := ct_top_l h ctx.omega Ks.1.isLimitOrdinal s.rank s.carrier s.order
+  obtain_dep ⟨top,topQ,topR⟩ := ct_top_l h ctx.omega Ks.1.isLimitOrdinal s.rank s.carrier s.order
   obtain ⟨q₀,gq₀⟩ := gS.inhabited
   have gtop := gS.upward q₀ top gq₀ topQ (topR q₀ (gS.proper q₀ gq₀).1)
-  obtain ⟨j,jc,jf,ji⟩ := check_map_l OS Z gS gtop
+  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l OS Z gS gtop
   have jg a := (gval_check_map_l OS Z gS gtop j jc a (j a)).mpr rfl
   obtain ⟨q₁,gq₁⟩ := gT.inhabited
-  obtain ⟨u,uc,uf,ui⟩ := check_map_l OT Z gT gq₁
+  obtain_dep ⟨u,uc,uf,ui⟩ := check_map_l OT Z gT gq₁
   have ug a := (gval_check_map_l OT Z gT gq₁ u uc a (u a)).mpr rfl
-  obtain ⟨o,oe,ho⟩ := ctx.omega.1.1
+  obtain_dep ⟨o,oe,ho⟩ := ctx.omega.1.1
   have oB : M.mem o B₁ := (space o).mpr ⟨o,ho,ds_empty_fun_l I oe⟩
   have qSize := (ct_low_size_l h ctx s).elim fun f hf =>
     (ZF.exists_inclusionInjection Z I (Kκ.1.1.transitive.memberSubset sk)).elim fun q hq =>
       ZF.exists_compositionInjection Z I hf hq
-  obtain ⟨Hs,K₀,readHs,subK₀,_,gK₀⟩ := ct_higher_generic_l h ctx kt (Kκ.1.1.transitive.memberSubset sk)
+  obtain_dep ⟨Hs,K₀,readHs,subK₀,_,gK₀⟩ := ct_higher_generic_l h ctx kt (Kκ.1.1.transitive.memberSubset sk)
     (inf _ Kκ) (ZF.fseq_bound_l I Z ctx.omega (inf _ Kκ)
       (ZF.exists_inclusionInjection Z I (fun (x : M.Domain) hx => hx)) space) OB₁ oB j ji jf jg u ui uf ug
-  obtain ⟨y,fy,readY⟩ := ct_real_copy_l h ctx z ei ef s₀s fx sx j jg
-  obtain ⟨_,j',Y,j'g,YB,old⟩ := low.raise_l h ctx t₀s
+  obtain_dep ⟨y,fy,readY⟩ := ct_real_copy_l h ctx z ei ef s₀s fx sx j jg
+  obtain_dep ⟨_,j',Y,j'g,YB,old⟩ := low.raise_l h ctx t₀s
   have eq : j' = j := funext fun a => (j'g a).unique_l OS Z gS (jg a)
   subst j'
   have YC : W₁.MemberSubset Y (j C) := by
@@ -220,11 +220,11 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     (fun D hD => (pow D).mpr (fun x hx => (hD.1 x hx).1))
   -- 先沿旧前缀分解较低扩张与坍塌的两步扩张，再把坍塌滤子搬入实际尾块。
   have same : (fun p => E.mem (e p) H) = (fun p => W₁.mem (j p) Y) := funext fun p => propext (old p)
-  obtain ⟨G',g',gOld,w,wi,wf,wg,ww,wκ,J,K₁,subK₁,OJ,orderJ,gK₁,v,vi,vf,vg⟩ :=
+  obtain_dep ⟨G',g',gOld,w,wi,wf,wg,ww,wκ,J,K₁,subK₁,OJ,orderJ,gK₁,v,vi,vf,vg⟩ :=
     ct_absorb_prefix_l h z₂ ctx.omega Kκ OS OB₁ (short.stage.order_l Z) topR qSize sk sizes space ord
       gS gtop j ji jf jc u ui uf readHs subK₀ gK₀ YC (same ▸ front)
   have keep p : G' p ↔ E.mem (e p) H := (gOld p).trans (old p).symm
-  obtain ⟨H₂,H₂C,H₂read⟩ := ct_subsets_lift_l Z z₂ OS gS j jg u ui uf readHs YC
+  obtain_dep ⟨H₂,H₂C,H₂read⟩ := ct_subsets_lift_l Z z₂ OS gS j jg u ui uf readHs YC
   have value₂ x : W₂.mem x H₂ ↔ ∃ p, G' p ∧ u p = x := by
     constructor
     · intro hx
@@ -232,10 +232,10 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       exact ⟨p,(gOld p).mpr ((H₂read p).mp hx),rfl⟩
     · rintro ⟨p,gp,rfl⟩
       exact (H₂read p).mpr ((gOld p).mp gp)
-  obtain ⟨H₁,subH₁,proj,gh,iso⟩ := ct_tail_absorb_l h z₂ ctx.omega hk hl kl letter ⟨ω,Kκ.2⟩
+  obtain_dep ⟨H₁,subH₁,proj,gh,iso⟩ := ct_tail_absorb_l h z₂ ctx.omega hk hl kl letter ⟨ω,Kκ.2⟩
     ctx.heights nl kn short.stage long.stage tailSize g' w wi wf wg ww wκ space u ui uf value₂ subK₁ OJ orderJ gK₁
   -- 把长滤子的同一份规范接受表送回上方背景。
-  obtain ⟨Ht',inter⟩ := KP.intersection_exists_d (ZF.modelsKP z) Ht (e t.conditions)
+  obtain_dep ⟨Ht',inter⟩ := KP.intersection_exists_d (ZF.modelsKP z) Ht (e t.conditions)
   have tHit x : E.mem x Ht' ↔ ∃ p, (M.mem p t.conditions ∧ G p) ∧ e p = x := by
     constructor
     · intro hx
@@ -243,7 +243,7 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       exact ⟨p,⟨(image_member_l e ei ef).mp ((inter _).mp hx).2,gp⟩,rfl⟩
     · rintro ⟨p,⟨pT,gp⟩,rfl⟩
       exact (inter _).mpr ⟨(hits _).mpr ⟨p,gp,rfl⟩,(image_member_l e ei ef).mpr pT⟩
-  obtain ⟨H',subH',readH'⟩ := ct_subsets_lift_l Z z OT gT u ug e ei ef tHit subH₁
+  obtain_dep ⟨H',subH',readH'⟩ := ct_subsets_lift_l Z z OT gT u ug e ei ef tHit subH₁
   have same' : (fun p => E.mem (e p) H') = (fun p => W₂.mem (u p) H₁) := funext fun p => propext (readH' p)
   let F := fun p => E.mem (e p) H'
   have gF : Generic_d M P₁ T₁ P₁ F := by
@@ -261,7 +261,7 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     constructor
     · intro hx
       obtain ⟨p,pC,rfl⟩ := (ef C x).mp (gH.proper x hx).1
-      obtain ⟨q,hq,qp⟩ := (proj p pC).mp ((keep p).mpr hx)
+      obtain_dep ⟨q,hq,qp⟩ := (proj p pC).mp ((keep p).mpr hx)
       have gq := (readH' q).mpr hq
       exact ⟨em.mpr pC,e q,gq,(ee q p T).mp ((product.order q p).mpr ⟨pB (gF.proper q gq).1,cB pC,qp⟩)⟩
     · rintro ⟨xC,q,gq,qx⟩
@@ -278,7 +278,7 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have hsub : E.MemberSubset H' (e B) := fun p hp => (image_subset_iff_l e ei ef).mpr (fun _ => pB) p (subH' p hp)
   have sub₁ : W₂.MemberSubset H₁ (u B) := fun p hp => (image_subset_iff_l u ui uf).mpr (fun _ => pB) p (subH₁ p hp)
   obtain ⟨D₁,pow₁⟩ := ZF.exists_powerSet Z P₁
-  obtain ⟨q,pair'⟩ := (kp_pair_l (ZF.modelsKP z)).total (e l) H'
+  obtain_dep ⟨q,pair'⟩ := (kp_pair_l (ZF.modelsKP z)).total (e l) H'
   have qS := (poset.conditions q).mpr ⟨l,P₁,T₁,b₁,D₁,H',hl,long,pow₁,pair',
     image_gset_l Z z.1 e ei ef gF hread,t,hsub,u,H₁,ug,sub₁,readH'⟩
   have edge := (poset.edges q p).mpr ⟨qS,pS,l,n,C,R₀,b,H',H,pair',pair,nl,short,proj'⟩
@@ -290,7 +290,7 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   let zV₁ := preserves_zf_l OJ z₀ gK₁
   let V₂ := extension_l M Z P₁ T₁ P₁ F
   let zV₂ := preserves_zf_l (long.stage.order_l Z) Z gF
-  obtain ⟨f,mf,fi,fo,fg⟩ := iso
+  obtain_dep ⟨f,mf,fi,fo,fg⟩ := iso
   have ff a x : V₂.mem x (f a) ↔ ∃ b, V₁.mem b a ∧ f b = x := by
     obtain ⟨q,rfl⟩ := fo x
     exact (mf q a).symm.trans ⟨fun h => ⟨q,h,rfl⟩,fun ⟨p,hp,eq⟩ => fi eq ▸ hp⟩
@@ -299,8 +299,8 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have out := fn0_of_function_l (ZF.modelsKP zV₂) (image_function_l f fi ff hfn)
   have r' := (readY.image_l (KP.exists_pair (ZF.modelsKP z₁)) zV₁.1 v vi vf).image_l
     (KP.exists_pair (ZF.modelsKP zV₁)) zV₂.1 f fi ff
-  obtain ⟨σ,_,σy⟩ := value_name_l (f (v y))
-  exact ⟨q,H',l,P₁,T₁,b₁,σ,edge,pair',long,f ∘ v ∘ j,f (v y),σy,
+  obtain_dep ⟨σ,_,σy⟩ := value_name_l (f (v y))
+  exact_pack ⟨q,H',l,P₁,T₁,b₁,σ,edge,pair',long,f ∘ v ∘ j,f (v y),σy,
     fun a => (fg a (v (j a))).mp (vg a),out,r'⟩
 
 private set_predicate Cc_real_hit_d / cc_real_hit_m (p x D A) in M :=
@@ -317,8 +317,8 @@ private theorem cc_real_table_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     ∃ t, E.mem t (e A) ∧ ∀ d, E.mem d (e D) → (E.mem d x ↔ ∃ p, E.mem p H ∧ Rd_entry_d d p t) := by
   let V := extension_l M Z C R C (fun p => E.mem (e p) H)
   have zV := preserves_zf_l O Z g
-  obtain ⟨q,hq⟩ := g.inhabited
-  obtain ⟨k,kc,kf,ki⟩ := check_map_l O Z g hq
+  obtain_dep ⟨q,hq⟩ := g.inhabited
+  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O Z g hq
   have kg a := (gval_check_map_l O Z g hq k kc a (k a)).mpr rfl
   have xx : E.MemberSubset x (e D) := fun d hd =>
     (image_product_l (hEN := z.1) (hPN := KP.exists_pair (ZF.modelsKP z)) e ei ef prod d).mpr (fx.1 d hd)
@@ -338,17 +338,17 @@ private theorem cc_real_table_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     subst j
     have yD : V.MemberSubset y (k D) := fun d hd =>
       (image_product_l (hEN := zV.1) (hPN := KP.exists_pair (ZF.modelsKP zV)) k ki kf prod d).mpr (fy.1 d hd)
-    obtain ⟨t,ht,law⟩ := (ct_subset_tables_l Z tables sub O g k kg).1 y yD
+    obtain_dep ⟨t,ht,law⟩ := (ct_subset_tables_l Z tables sub O g k kg).1 y yD
     refine ⟨e t,inE.mpr ((pow t).mpr ht),?_⟩
     intro d hd
     obtain ⟨p,hp,rfl⟩ := (ef D d).mp hd
-    obtain ⟨a,_,b,_,ab⟩ := (prod p).mp hp
+    obtain_dep ⟨a,_,b,_,ab⟩ := (prod p).mp hp
     exact (ct_pair_mem_l z.1 (image_kpair_l e ef ab)).trans ((read.entry_l ei a b).trans
       ((ct_pair_mem_l zV.1 (image_kpair_l k kf ab)).symm.trans
         ((law p).trans ((and_iff_right hp).trans (eq p t).symm))))
   · rintro ⟨t,ht,law⟩
     obtain ⟨T,_,rfl⟩ := (ef A t).mp ht
-    obtain ⟨y,yD,read⟩ := (ct_subset_tables_l Z tables sub O g k kg).2 T
+    obtain_dep ⟨y,yD,read⟩ := (ct_subset_tables_l Z tables sub O g k kg).2 T
     have trace p : E.mem (e p) x ↔ V.mem (k p) y := by
       refine ((read p).trans ⟨?_,?_⟩).symm
       · rintro ⟨hp,h⟩
@@ -356,9 +356,9 @@ private theorem cc_real_table_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       · intro hx
         have hp := xx _ hx
         exact ⟨inE.mp hp,(eq p T).mp ((law (e p) hp).mp hx)⟩
-    obtain ⟨fy,fread⟩ := ct_read_graph_l h z zV ei ef k ki kf prod fx yD trace
-    obtain ⟨σ,_,value⟩ := value_name_l y
-    exact ⟨σ,k,y,value,kg,fy,fread⟩
+    obtain_dep ⟨fy,fread⟩ := ct_read_graph_l h z zV ei ef k ki kf prod fx yD trace
+    obtain_dep ⟨σ,_,value⟩ := value_name_l y
+    exact_pack ⟨σ,k,y,value,kg,fy,fread⟩
 
 include ctx in
 /-- 共同泛型必接受一个实际包含指定低塔实数的前缀。 -/
@@ -373,9 +373,9 @@ theorem cc_capture_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       Fn_value_d Z e s.conditions s.relation s.conditions ω τ (fun p => M.mem p s.conditions ∧ G p) x) :
     ∃ q H n C R₀ b σ, g q ∧ KPair_d E q (e n) H ∧ M.mem n ω ∧
       Fp_stage_d Z ω η n C R₀ b ∧ Fn_value_d Z e C R₀ C ω σ (fun p => E.mem (e p) H) x := by
-  obtain ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
-  obtain ⟨J,tables⟩ := ZF.exists_cartesianProduct Z I D B
-  obtain ⟨A,pow⟩ := ZF.exists_powerSet Z J
+  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtain_dep ⟨J,tables⟩ := ZF.exists_cartesianProduct Z I D B
+  obtain_dep ⟨A,pow⟩ := ZF.exists_powerSet Z J
   let φ : UnarySchema 3 := { code := closedₛ cc_real_hit_m .newest (.bound 1) (.bound 2) (.bound 3) }
   let ρ : Env E 3 := ⟨fun i => [x,e D,e A].get i,fun _ => x⟩
   have sat p : φ.denote ρ p ↔ ∃ i H, KPair_d E p i H ∧ ∃ t, E.mem t (e A) ∧
@@ -389,7 +389,7 @@ theorem cc_capture_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       (stage : Fp_stage_d Z ω η n C R₀ b) : M.mem n ω ∧
       ((∃ σ, Fn_value_d Z e C R₀ C ω σ (fun p => E.mem (e p) H) x) ↔
         ∃ t, E.mem t (e A) ∧ ∀ d, E.mem d (e D) → (E.mem d x ↔ ∃ p, E.mem p H ∧ Rd_entry_d d p t)) := by
-    obtain ⟨n',C',R',b',D',H',hn,stage',power,pair',gH,_⟩ := (poset.conditions q).mp qS
+    obtain_dep ⟨n',C',R',b',D',H',hn,stage',power,pair',gH,_⟩ := (poset.conditions q).mp qS
     obtain ⟨he,rfl⟩ := kpair_injective_l E pair' pair
     have equal : n' = n := ei he
     subst n'
@@ -399,19 +399,19 @@ theorem cc_capture_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     exact ⟨hn,cc_real_table_l h z ei ef
       (fun p hp => (product.conditions p).mpr ⟨n,hn,(stage.stage.conditions p).mp hp⟩)
       (stage.stage.order_l Z) prod tables pow (fun p hp => (gH.proper p hp).1) gC fx⟩
-  obtain ⟨p,gp⟩ := gen.inhabited
-  obtain ⟨q,gq,qD⟩ := gen.meets p gp D₀ (by
+  obtain_dep ⟨p,gp⟩ := gen.inhabited
+  obtain_dep ⟨q,gq,qD⟩ := gen.meets p gp D₀ (by
     intro r hr
-    obtain ⟨q,H,n,C,R₀,b,σ,qr,pair,stage,named⟩ := cc_capture_step_l h ctx z ei ef hits inc product poset hr.1 fx real
+    obtain_dep ⟨q,H,n,C,R₀,b,σ,qr,pair,stage,named⟩ := cc_capture_step_l h ctx z ei ef hits inc product poset hr.1 fx real
     have qS := ((poset.edges q r).mp qr).1
     exact ⟨q,⟨qS,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) S (eq ▸ qS),qr⟩,
       (sep q).mpr ⟨qS,(sat q).mpr ⟨e n,H,pair,(table qS pair stage).2.mp ⟨σ,named⟩⟩⟩⟩)
-  obtain ⟨i,H,pair',found⟩ := (sat q).mp ((sep q).mp qD).2
+  obtain_dep ⟨i,H,pair',found⟩ := (sat q).mp ((sep q).mp qD).2
   have qS := (gen.proper q gq).1
-  obtain ⟨n,C,R₀,b,_,H',_,stage,_,pair,_,_⟩ := (poset.conditions q).mp qS
+  obtain_dep ⟨n,C,R₀,b,_,H',_,stage,_,pair,_,_⟩ := (poset.conditions q).mp qS
   obtain ⟨_,rfl⟩ := kpair_injective_l E pair' pair
-  obtain ⟨hn,read⟩ := table qS pair stage
+  obtain_dep ⟨hn,read⟩ := table qS pair stage
   obtain ⟨σ,named⟩ := read.mpr found
-  exact ⟨q,H,n,C,R₀,b,σ,gq,pair,hn,stage,named⟩
+  exact_pack ⟨q,H,n,C,R₀,b,σ,gq,pair,hn,stage,named⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 读取已经取定的三条查询；尤其适用于原 Q 表中的同一组码。 -/
 theorem Tg_low_d.demand_reply_members_l
@@ -30,7 +30,7 @@ theorem Tg_low_d.demand_reply_members_l
     M.mem pp w ∧ M.mem pb w ∧ M.mem ph w := by
   have fullPending : Td_pending_d I ω A k S pending :=
     ⟨tree,z,pair,(alphabet.1 z).mp chosen⟩
-  obtain ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF hδ
+  obtain_dep ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF hδ
   have bound : Tg_bound_d I δ S ν := ⟨v_ordinal_l I hZ,hδν,Z,hZ,hS⟩
   exact ⟨(pendingQuery.2 η Y c R r δ w S pending rank model type record.root record.pending).mpr fullPending,
     (boundQuery.2 η Y c R r δ w S ν rank model type record.root record.height).mpr bound,
@@ -56,7 +56,7 @@ theorem Tg_low_d.demand_reply_queries_l
   obtain ⟨pp,pendingQuery⟩ := tt_demand_pending_query_l hZF hw type.finite he hq type.pool hwV hAV hkV
   obtain ⟨pb,boundQuery⟩ := tt_bound_query_l hZF hw he hn hwV type.pool
   obtain ⟨ph,heightQuery⟩ := tt_height_query_l hZF hw hn type.pool
-  exact ⟨pp,pb,ph,pendingQuery,boundQuery,heightQuery,
+  exact_pack ⟨pp,pb,ph,pendingQuery,boundQuery,heightQuery,
     low.demand_reply_members_l hZF hδ rank model type record height tree alphabet chosen pair
       pendingQuery boundQuery heightQuery⟩
 

@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Check_step_d (b F x t : M.Domain) : Prop :=
+noncomputable def Check_step_d (b F x t : M.Domain) : Prop :=
   (∀ y, M.mem y x → ∃ s, Entry_d M y s F) ∧
   ∀ p, M.mem p t ↔ ∃ y s, M.mem y x ∧ Entry_d M y s F ∧ KPair_d M p s b
 
@@ -41,7 +41,7 @@ set_predicate Check_d / check_m (b x t) in M :=
 /-- 不先假定递归值唯一，就已能取得子对象的递归图证书。 -/
 theorem check_child_l {b x t} (h : Check_d M b x t) {y} (hy : M.mem y x) :
     ∃ s, Check_d M b y s := by
-  obtain ⟨F, hF, ht⟩ := h
+  obtain_dep ⟨F, hF, ht⟩ := h
   obtain ⟨s, hs⟩ := (hF.2 x t ht).1 y hy
   exact ⟨s, F, hF, hs⟩
 

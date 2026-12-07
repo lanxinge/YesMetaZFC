@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 传递行的精确参数。可数性来自所在阶段的构造，独立于这些可运输性质。 -/
 structure Co_row_d (ω c X R κ J P : M.Domain) : Prop where
@@ -34,9 +34,9 @@ theorem Co_row_d.image_l {ω c X R κ J P d Y S f : M.Domain}
     (hw : M.IsOmega ω) (src : Co_row_d Z ω c X R κ J P)
     (trans : M.TransitiveSet Y) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y f) :
     ∃ a B C, Rd_entry_d κ a f ∧ Rd_entry_d J B f ∧ Rd_entry_d P C f ∧ Co_row_d Z ω d Y S a B C := by
-  obtain ⟨a,aY,ka⟩ := map.1.1.2.2 κ src.kappa_mem
-  obtain ⟨B,BY,jb⟩ := map.1.1.2.2 J src.ideal_mem
-  obtain ⟨C,CY,pc⟩ := map.1.1.2.2 P src.power_mem
+  obtain_dep ⟨a,aY,ka⟩ := map.1.1.2.2 κ src.kappa_mem
+  obtain_dep ⟨B,BY,jb⟩ := map.1.1.2.2 J src.ideal_mem
+  obtain_dep ⟨C,CY,pc⟩ := map.1.1.2.2 P src.power_mem
   have kp := map.native_models_l Z hw src.model.1 dst.1 src.kp
   have bound : Id_bounded_d a B := by
     let φ : Formula 1 2 := id_bounded_m (.bound 0) (.bound 1)
@@ -55,7 +55,7 @@ theorem Co_row_d.image_l {ω c X R κ J P d Y S f : M.Domain}
     exact (id_normal_sat_l kp.1 η (.bound 0) (.bound 1)).mp
       ((smap_source_l I Z hw src.model.1 dst.1 map φ (id_normal_m_freeClosed _ _ rfl rfl)
         ρ η (Fin.cases ka (fun _ => jb))).mp ((id_normal_sat_l src.kp.1 ρ (.bound 0) (.bound 1)).mpr src.normal))
-  exact ⟨a,B,C,ka,jb,pc,trans,dst,aY,BY,CY,kp,
+  exact_pack ⟨a,B,C,ka,jb,pc,trans,dst,aY,BY,CY,kp,
     (map.limit_l Z hw src.transitive trans src.model dst ka).mp src.limit,bound,
     src.theory.map_l I Z hw src.model.1 dst.1 map,
     il_uniform_image_l Z hw src.model.1 dst.1 (rf_ext_mem_l I Z.1 src.transitive src.model)

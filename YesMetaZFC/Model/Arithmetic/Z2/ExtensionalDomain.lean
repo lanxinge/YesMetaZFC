@@ -9,22 +9,22 @@ namespace YesMetaZFC.Model.Arithmetic.Z2.ExtensionalDomain
 open Logic FirstOrder
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable (L : Structure.{0,0,0,u} τ)
 
-def Family_d (P : num_l L → Prop) : Prop := ∃ X : set_l L, ∀ n, mem_l n X ↔ P n
+noncomputable def Family_d (P : num_l L → Prop) : Prop := ∃ X : set_l L, ∀ n, mem_l n X ↔ P n
 
-def predicate_l (X : set_l L) : {P // Family_d L P} := ⟨fun n => mem_l n X, X, fun _ => Iff.rfl⟩
+noncomputable def predicate_l (X : set_l L) : {P // Family_d L P} := ⟨fun n => mem_l n X, X, fun _ => Iff.rfl⟩
 
 theorem inhabited_m : Nonempty {P // Family_d L P} := by
   obtain ⟨X⟩ := L.nonempty S
   exact ⟨predicate_l L X⟩
 
-abbrev structure_l := set_structure_l (reduct_m L) (Family_d L) (inhabited_m L)
+noncomputable abbrev structure_l := set_structure_l (reduct_m L) (Family_d L) (inhabited_m L)
 
-def embedding_l (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) : Str_emb L (structure_l L) where
+noncomputable def embedding_l (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) : Str_emb L (structure_l L) where
   map | .num, n => n | .set, X => predicate_l L X
   map_injective
     | .num => fun _ _ e => e
@@ -37,7 +37,7 @@ theorem surjective_m (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) :
     ∀ s, Function.Surjective ((embedding_l L h).map s)
   | .num => fun n => ⟨n, rfl⟩
   | .set => fun X => by
-    obtain ⟨Y, e⟩ := X.property
+    obtain_dep ⟨Y, e⟩ := X.property
     exact ⟨Y, Subtype.ext (funext (fun n => propext (e n)))⟩
 
 end YesMetaZFC.Model.Arithmetic.Z2.ExtensionalDomain

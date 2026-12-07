@@ -19,7 +19,7 @@ open scoped Symbols
 /-! ## 统一理论边界 -/
 
 /-- 关系平面定理所需的最小显式组合理论。 -/
-def relation_plane_theory : SetTheory :=
+noncomputable def relation_plane_theory : SetTheory :=
   Theory.union relation_range_operator_theory
     (Theory.union cartesian_product_operator_theory
       ordered_pair_reverse_operator_theory)

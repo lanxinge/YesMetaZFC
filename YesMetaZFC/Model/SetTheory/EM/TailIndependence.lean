@@ -8,7 +8,7 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private def ti_args_m {r n m k : Nat} (h : Fin r → Fin k) (v : Fin n → Fin k) :
+private noncomputable def ti_args_m {r n m k : Nat} (h : Fin r → Fin k) (v : Fin n → Fin k) :
     Fin (n+(r+m+1)+1) → Term (k+m+1+1) :=
   fun i => .bound (Fin.lastCases 0 (Fin.addCases (fun j => ((v j).castAdd m).castSucc.succ)
     (Fin.lastCases (Fin.last (k+m)).succ (Fin.addCases
@@ -171,18 +171,18 @@ theorem st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u : M.Domain}
       (iv : ∀ i j, i < j → M.mem (v i) (v j)) (cross : ∀ i j, M.mem (h i) (v j)) :
       ∃ y : N.Domain, M.mem y.val (v 0) ∧ value v hv y :=
     reg.elim (move a v ha hv ia iv hₐ cross) (move b v hb hv ib iv hb₀ cross)
-  obtain ⟨δ,hδ,bd⟩ := ti_head_bound_l h (fun i => HK _ (hh i)) ih ⟨a 0,HK _ (ha 0)⟩
-  obtain ⟨J,hJ,tail⟩ := nu_tail_l z ord hU nc cp hδ
-  obtain ⟨L,inter⟩ := KP.intersection_exists_d k H J
+  obtain_dep ⟨δ,hδ,bd⟩ := ti_head_bound_l h (fun i => HK _ (hh i)) ih ⟨a 0,HK _ (ha 0)⟩
+  obtain_dep ⟨J,hJ,tail⟩ := nu_tail_l z ord hU nc cp hδ
+  obtain_dep ⟨L,inter⟩ := KP.intersection_exists_d k H J
   have hL := FilterZF.inter_mem_d hU.1 hH hJ inter
   have LH x (hx : M.mem x L) := ((inter x).mp hx).1
   have above (v : Fin (n+1) → M.Domain) (hv : ∀ i, M.mem (v i) L) i j : M.mem (h i) (v j) := by
     have lt := ((tail _).mp ((inter _).mp (hv j)).2).2
     exact (bd i).elim (fun e => e.symm ▸ lt) (fun e => (ord.mem (HK _ (LH _ (hv j)))).transitive δ lt _ e)
-  obtain ⟨v,w,y,hv,hw',hy,iv,iw,vw,vval,wval⟩ :=
+  obtain_dep ⟨v,w,y,hv,hw',hy,iv,iw,vw,vval,wval⟩ :=
     st_separated_values_l z hw ord src tr sub hU nc cp nm hL φ cl pv px (by
       intro v hv iv
-      obtain ⟨y,hy,q⟩ := regAll v (fun i => LH _ (hv i)) iv (above v hv)
+      obtain_dep ⟨y,hy,q⟩ := regAll v (fun i => LH _ (hv i)) iv (above v hv)
       exact ⟨y.val,hy,q⟩)
   let join (v w : Fin (n+1) → M.Domain) : Fin (r+((n+1)+(n+1))) → M.Domain :=
     Fin.addCases h (Fin.addCases v w)
@@ -241,11 +241,11 @@ theorem ti_earlier_tuple_l (z : M.Models ZF) {κ H e β : M.Domain} (ord : M.IsO
     ∃ a : Fin (n+1) → M.Domain, (∀ k, M.mem (a k) H) ∧
       (∀ k, ∃ ξ, M.mem ξ β ∧ Rd_entry_d ξ (a k) e) ∧ (∀ k l, k < l → M.mem (a k) (a l)) ∧
       (∀ k l, M.mem (h k) (a l)) ∧ ∀ k l, M.mem (a k) (b l) := by
-  obtain ⟨δ,hδ,bd⟩ := ti_head_bound_l i hi oi lim.2.1
-  obtain ⟨s,hs,ds⟩ := lim.2.2 δ hδ
-  obtain ⟨f,fs,inβ,inc⟩ := em_tail_exists_l (fun x hx => lim.1.mem hx) lim.2.2 n hs
+  obtain_dep ⟨δ,hδ,bd⟩ := ti_head_bound_l i hi oi lim.2.1
+  obtain_dep ⟨s,hs,ds⟩ := lim.2.2 δ hδ
+  obtain_dep ⟨f,fs,inβ,inc⟩ := em_tail_exists_l (fun x hx => lim.1.mem hx) lim.2.2 n hs
   have fκ k := ord.transitive β hβ _ (inβ k)
-  obtain ⟨a,ha⟩ := wt_collect_l (fun k => enum.2.2 (f k) (fκ k))
+  obtain_dep ⟨a,ha⟩ := wt_collect_l (fun k => enum.2.2 (f k) (fκ k))
   have head k l : M.mem (i k) (f l) := by
     have df : M.mem δ (f l) := by
       by_cases e : l = 0
@@ -259,7 +259,7 @@ theorem ti_earlier_tuple_l (z : M.Models ZF) {κ H e β : M.Domain} (ord : M.IsO
     · exact (eq x).mp hx
     · exact (ord.mem (enum.input_mem_of_pairMember (eb l))).transitive β lt x hx
     · exact (nj l gt).elim
-  exact ⟨a,fun k => (ha k).1,fun k => ⟨f k,inβ k,(ha k).2⟩,
+  exact_pack ⟨a,fun k => (ha k).1,fun k => ⟨f k,inβ k,(ha k).2⟩,
     fun k l kl => step.2 _ (fκ k) _ (fκ l) (inc k l kl) _ _ (ha k).2 (ha l).2,
     fun k l => step.2 _ (enum.input_mem_of_pairMember (eh k)) _ (fκ l) (head k l) _ _ (eh k) (ha l).2,
     fun k l => step.2 _ (fκ k) _ (enum.input_mem_of_pairMember (eb l)) (before (inβ k) l) _ _ (ha k).2 (eb l)⟩

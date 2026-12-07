@@ -32,7 +32,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 语法递归使用的纯集合成员有界量词参数。 -/
-def syntax_set_levy_bound : Formula.LevyBound signature where
+noncomputable def syntax_set_levy_bound : Formula.LevyBound signature where
   sort := SetSort.set
   relation := RelationSymbol.membership
   domains := by rfl
@@ -61,7 +61,7 @@ inductive SyntaxCodeKind where
   | formula
   deriving DecidableEq, Repr
 
-def syntax_code_kind : SyntaxCodeKind → Nat
+noncomputable def syntax_code_kind : SyntaxCodeKind → Nat
   | .term => 0
   | .termList => 1
   | .formula => 2
@@ -75,7 +75,7 @@ inductive SyntaxTransformOperation where
   | swapBound
   deriving DecidableEq, Repr
 
-def syntax_transform_operation : SyntaxTransformOperation → Nat
+noncomputable def syntax_transform_operation : SyntaxTransformOperation → Nat
   | .substituteFree => 0
   | .closeFree => 1
   | .openBound => 2
@@ -83,18 +83,18 @@ def syntax_transform_operation : SyntaxTransformOperation → Nat
   | .abstractFreeTop => 4
   | .swapBound => 5
 
-abbrev syntax_code_kind_term {bound free : SetContext}
+noncomputable abbrev syntax_code_kind_term {bound free : SetContext}
     (kind : SyntaxCodeKind) : SetTerm bound free :=
   numₘ(syntax_code_kind kind)
 
-abbrev syntax_transform_operation_term {bound free : SetContext}
+noncomputable abbrev syntax_transform_operation_term {bound free : SetContext}
     (operation : SyntaxTransformOperation) : SetTerm bound free :=
   numₘ(syntax_transform_operation operation)
 
 /-! ## 上下文提升快路径 -/
 
 /-- 一次遍历前的规范四层自由上下文提升，供四元构造分支共享。 -/
-def term_weaken_free_four {bound free : SetContext}
+noncomputable def term_weaken_free_four {bound free : SetContext}
     (term : SetTerm bound free) :
     SetTerm bound
       ([SetSort.set, SetSort.set, SetSort.set, SetSort.set] ++ free) :=
@@ -110,7 +110,7 @@ def term_weaken_free_four {bound free : SetContext}
 
 /-! ## 变换边界 -/
 
-private def term_transform_scope_condition {bound free : SetContext}
+private noncomputable def term_transform_scope_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) :
     SetFormula bound free :=
@@ -151,7 +151,7 @@ private def term_transform_scope_condition {bound free : SetContext}
   substitute ∨ₘ
     (close ∨ₘ (openCase ∨ₘ ((weaken ∨ₘ swap) ∨ₘ abstractTop)))
 
-private def term_list_transform_scope_condition {bound free : SetContext}
+private noncomputable def term_list_transform_scope_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) :
     SetFormula bound free :=
@@ -202,7 +202,7 @@ private def term_list_transform_scope_condition {bound free : SetContext}
           (openCase ∨ₘ ((weaken ∨ₘ swap) ∨ₘ abstractTop)))))
     |>.existsFreeTop SetSort.set
 
-private def formula_transform_scope_condition {bound free : SetContext}
+private noncomputable def formula_transform_scope_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) :
     SetFormula bound free :=
@@ -244,7 +244,7 @@ private def formula_transform_scope_condition {bound free : SetContext}
     (close ∨ₘ (openCase ∨ₘ ((weaken ∨ₘ swap) ∨ₘ abstractTop)))
 
 /-- 统一语法变换关系的码域与 binder 深度条件，供结构正确性证明组合。 -/
-def syntax_transform_scope_condition {bound free : SetContext}
+noncomputable def syntax_transform_scope_condition {bound free : SetContext}
     (kind operation depth variableIndex replacement source target :
       SetTerm bound free) :
     SetFormula bound free :=
@@ -260,7 +260,7 @@ def syntax_transform_scope_condition {bound free : SetContext}
 
 /-! ## 项变换分支 -/
 
-private def free_variable_transform_condition {bound free : SetContext}
+private noncomputable def free_variable_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationOne := operation.weakenFree SetSort.set
@@ -311,7 +311,7 @@ private def free_variable_transform_condition {bound free : SetContext}
           (openCase ∨ₘ ((weaken ∨ₘ swap) ∨ₘ abstractTop))))))
     |>.existsFreeTop SetSort.set
 
-private def bound_variable_transform_condition {bound free : SetContext}
+private noncomputable def bound_variable_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) :
     SetFormula bound free :=
@@ -356,7 +356,7 @@ private def bound_variable_transform_condition {bound free : SetContext}
     (preserve ∨ₘ (openCase ∨ₘ (weaken ∨ₘ swap))))
     |>.existsFreeTop SetSort.set
 
-private def constant_transform_condition {bound free : SetContext}
+private noncomputable def constant_transform_condition {bound free : SetContext}
     (source target : SetTerm bound free) : SetFormula bound free :=
   let sourceOne := source.weakenFree SetSort.set
   let targetOne := target.weakenFree SetSort.set
@@ -366,7 +366,7 @@ private def constant_transform_condition {bound free : SetContext}
       (targetOne ≐ₘ sourceOne)))
     |>.existsFreeTop SetSort.set
 
-private def application_transform_condition {bound free : SetContext}
+private noncomputable def application_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationFour := term_weaken_free_four operation
@@ -399,7 +399,7 @@ private def application_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private def term_transform_shape_condition {bound free : SetContext}
+private noncomputable def term_transform_shape_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   free_variable_transform_condition
@@ -412,7 +412,7 @@ private def term_transform_shape_condition {bound free : SetContext}
 
 /-! ## 参数列变换分支 -/
 
-private def term_list_cons_transform_condition {bound free : SetContext}
+private noncomputable def term_list_cons_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationFour := term_weaken_free_four operation
@@ -448,7 +448,7 @@ private def term_list_cons_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private def term_list_transform_shape_condition {bound free : SetContext}
+private noncomputable def term_list_transform_shape_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   ((source ≐ₘ code_nilₘ) ∧ₘ (target ≐ₘ code_nilₘ)) ∨ₘ
@@ -458,7 +458,7 @@ private def term_list_transform_shape_condition {bound free : SetContext}
 /-! ## 公式变换分支 -/
 
 /-- 二元原子公式节点的统一变换条件。 -/
-def binary_formula_transform_condition {bound free : SetContext}
+noncomputable def binary_formula_transform_condition {bound free : SetContext}
     (tag : StructuralCodeTag)
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
@@ -498,7 +498,7 @@ def binary_formula_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 谓词公式节点的统一变换条件。 -/
-def predicate_formula_transform_condition {bound free : SetContext}
+noncomputable def predicate_formula_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationFour := term_weaken_free_four operation
@@ -534,7 +534,7 @@ def predicate_formula_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 否定公式节点的统一变换条件。 -/
-def negation_formula_transform_condition {bound free : SetContext}
+noncomputable def negation_formula_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationTwo := term_weaken_free_two operation
@@ -556,7 +556,7 @@ def negation_formula_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 蕴含公式节点的统一变换条件。 -/
-def implication_formula_transform_condition {bound free : SetContext}
+noncomputable def implication_formula_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationFour := term_weaken_free_four operation
@@ -593,7 +593,7 @@ def implication_formula_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 全称公式节点的统一变换条件。 -/
-def universal_formula_transform_condition {bound free : SetContext}
+noncomputable def universal_formula_transform_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   let operationTwo := term_weaken_free_two operation
@@ -629,7 +629,7 @@ def universal_formula_transform_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 公式六种结构节点的统一变换析取。 -/
-def formula_transform_shape_condition {bound free : SetContext}
+noncomputable def formula_transform_shape_condition {bound free : SetContext}
     (operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   binary_formula_transform_condition .equality
@@ -648,7 +648,7 @@ def formula_transform_shape_condition {bound free : SetContext}
 /-! ## 统一变换递归方程 -/
 
 /-- 统一语法变换关系的构造形状递归条件，供各语法构造子的正确性证明组合。 -/
-def syntax_transform_shape_condition {bound free : SetContext}
+noncomputable def syntax_transform_shape_condition {bound free : SetContext}
     (kind operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   ((kind ≐ₘ syntax_code_kind_term .term) ∧ₘ
@@ -661,7 +661,7 @@ def syntax_transform_shape_condition {bound free : SetContext}
       formula_transform_shape_condition
         operation depth variableIndex replacement source target))
 
-def syntax_transform_condition {bound free : SetContext}
+noncomputable def syntax_transform_condition {bound free : SetContext}
     (kind operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   (((((kind ∈ₘ ωₘ) ∧ₘ (operation ∈ₘ ωₘ)) ∧ₘ
@@ -673,7 +673,7 @@ def syntax_transform_condition {bound free : SetContext}
     syntax_transform_shape_condition
       kind operation depth variableIndex replacement source target
 
-def syntax_transform_definition_instance {bound free : SetContext}
+noncomputable def syntax_transform_definition_instance {bound free : SetContext}
     (kind operation depth variableIndex replacement source target :
       SetTerm bound free) : SetFormula bound free :=
   syntax_transformₘ(
@@ -683,7 +683,7 @@ def syntax_transform_definition_instance {bound free : SetContext}
 
 /-! ## 自由变量出现递归方程 -/
 
-private def term_free_variable_occurs_condition {bound free : SetContext}
+private noncomputable def term_free_variable_occurs_condition {bound free : SetContext}
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -712,7 +712,7 @@ private def term_free_variable_occurs_condition {bound free : SetContext}
       |>.existsFreeTop SetSort.set
   variableLeaf ∨ₘ application
 
-private def term_list_free_variable_occurs_condition
+private noncomputable def term_list_free_variable_occurs_condition
     {bound free : SetContext}
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
   let variableTwo := term_weaken_free_two variableIndex
@@ -728,7 +728,7 @@ private def term_list_free_variable_occurs_condition
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private def binary_formula_free_variable_occurs_condition
+private noncomputable def binary_formula_free_variable_occurs_condition
     {bound free : SetContext}
     (tag : StructuralCodeTag)
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
@@ -745,7 +745,7 @@ private def binary_formula_free_variable_occurs_condition
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private def predicate_formula_free_variable_occurs_condition
+private noncomputable def predicate_formula_free_variable_occurs_condition
     {bound free : SetContext}
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
   let variableThree := term_weaken_free_three variableIndex
@@ -766,7 +766,7 @@ private def predicate_formula_free_variable_occurs_condition
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private def unary_formula_free_variable_occurs_condition
+private noncomputable def unary_formula_free_variable_occurs_condition
     {bound free : SetContext}
     (tag : StructuralCodeTag)
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
@@ -778,7 +778,7 @@ private def unary_formula_free_variable_occurs_condition
       syntax_code_kind_term .formula, variableOne, body))
     |>.existsFreeTop SetSort.set
 
-private def implication_free_variable_occurs_condition
+private noncomputable def implication_free_variable_occurs_condition
     {bound free : SetContext}
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
   let variableTwo := term_weaken_free_two variableIndex
@@ -794,7 +794,7 @@ private def implication_free_variable_occurs_condition
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-private def formula_free_variable_occurs_condition
+private noncomputable def formula_free_variable_occurs_condition
     {bound free : SetContext}
     (variableIndex code : SetTerm bound free) : SetFormula bound free :=
   binary_formula_free_variable_occurs_condition
@@ -810,7 +810,7 @@ private def formula_free_variable_occurs_condition
       unary_formula_free_variable_occurs_condition
         .universal variableIndex code))))
 
-def free_variable_occurs_condition {bound free : SetContext}
+noncomputable def free_variable_occurs_condition {bound free : SetContext}
     (kind variableIndex code : SetTerm bound free) : SetFormula bound free :=
   (((kind ∈ₘ ωₘ) ∧ₘ (variableIndex ∈ₘ ωₘ)) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (((kind ≐ₘ syntax_code_kind_term .term) ∧ₘ
@@ -820,7 +820,7 @@ def free_variable_occurs_condition {bound free : SetContext}
     ((kind ≐ₘ syntax_code_kind_term .formula) ∧ₘ
       formula_free_variable_occurs_condition variableIndex code)))
 
-def free_variable_occurs_definition_instance {bound free : SetContext}
+noncomputable def free_variable_occurs_definition_instance {bound free : SetContext}
     (kind variableIndex code : SetTerm bound free) : SetFormula bound free :=
   free_var_occursₘ(kind, variableIndex, code) ↔ₘ
     free_variable_occurs_condition kind variableIndex code
@@ -891,7 +891,7 @@ def free_variable_occurs_definition_instance {bound free : SetContext}
 
 /-! ## 面向逻辑层的规范入口 -/
 
-def formula_free_substitution_condition {bound free : SetContext}
+noncomputable def formula_free_substitution_condition {bound free : SetContext}
     (variableIndex replacement source target : SetTerm bound free) :
     SetFormula bound free :=
   syntax_transformₘ(
@@ -899,7 +899,7 @@ def formula_free_substitution_condition {bound free : SetContext}
     syntax_transform_operation_term .substituteFree,
     numₘ(0), variableIndex, replacement, source, target)
 
-def formula_close_free_condition {bound free : SetContext}
+noncomputable def formula_close_free_condition {bound free : SetContext}
     (variableIndex source target : SetTerm bound free) :
     SetFormula bound free :=
   syntax_transformₘ(
@@ -907,7 +907,7 @@ def formula_close_free_condition {bound free : SetContext}
     syntax_transform_operation_term .closeFree,
     numₘ(0), variableIndex, numₘ(0), source, target)
 
-def formula_open_bound_condition {bound free : SetContext}
+noncomputable def formula_open_bound_condition {bound free : SetContext}
     (replacement source target : SetTerm bound free) :
     SetFormula bound free :=
   syntax_transformₘ(
@@ -932,7 +932,7 @@ def formula_open_bound_condition {bound free : SetContext}
         (target.substituteMapped boundSubstitution freeSubstitution) := by
   simp [formula_open_bound_condition, Formula.substituteMapped, Arguments.substituteMapped]
 
-def formula_weaken_bound_condition {bound free : SetContext}
+noncomputable def formula_weaken_bound_condition {bound free : SetContext}
     (depth cutoff source target : SetTerm bound free) :
     SetFormula bound free :=
   syntax_transformₘ(
@@ -940,7 +940,7 @@ def formula_weaken_bound_condition {bound free : SetContext}
     syntax_transform_operation_term .weakenBound,
     depth, cutoff, numₘ(0), source, target)
 
-def formula_swap_bound_condition {bound free : SetContext}
+noncomputable def formula_swap_bound_condition {bound free : SetContext}
     (depth cutoff source target : SetTerm bound free) :
     SetFormula bound free :=
   syntax_transformₘ(
@@ -983,21 +983,21 @@ def formula_swap_bound_condition {bound free : SetContext}
     Arguments.substituteMapped]
 
 /-- 把 free 上下文顶部变量抽象为当前最外层 binder。 -/
-def formula_abstract_free_top_condition {bound free : SetContext}
+noncomputable def formula_abstract_free_top_condition {bound free : SetContext}
     (source target : SetTerm bound free) : SetFormula bound free :=
   syntax_transformₘ(
     syntax_code_kind_term .formula,
     syntax_transform_operation_term .abstractFreeTop,
     numₘ(0), numₘ(0), numₘ(0), source, target)
 
-def formula_free_variable_occurs {bound free : SetContext}
+noncomputable def formula_free_variable_occurs {bound free : SetContext}
     (variableIndex formula : SetTerm bound free) : SetFormula bound free :=
   free_var_occursₘ(
     syntax_code_kind_term .formula, variableIndex, formula)
 
 /-! ## 定义公理与理论 -/
 
-def syntax_transform_definition_axiom : SetSentence :=
+noncomputable def syntax_transform_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (syntax_transform_definition_instance
       (.fvar (.there (.there (.there (.there (.there (.there .here)))))) :
@@ -1029,7 +1029,7 @@ def syntax_transform_definition_axiom : SetSentence :=
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set,
             SetSort.set, SetSort.set, SetSort.set]))
 
-def free_variable_occurs_definition_axiom : SetSentence :=
+noncomputable def free_variable_occurs_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (free_variable_occurs_definition_instance
       (.fvar (.there (.there .here)) :
@@ -1039,7 +1039,7 @@ def free_variable_occurs_definition_axiom : SetSentence :=
       (.fvar .here :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
-def expression_encoding_theory : SetTheory :=
+noncomputable def expression_encoding_theory : SetTheory :=
   Theory.union membership_irreflexive_theory
     (Theory.union
       (Theory.insert free_variable_occurs_definition_axiom

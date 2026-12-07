@@ -72,7 +72,7 @@ theorem sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
         fun ⟨x, hx, p⟩ => ⟨x, hx, (e x).mpr p⟩⟩
 
 /-- 首个自由变量限定见证，第二个自由变量限定关系正文。 -/
-def sc_witness {b f} (φ : FirstOrder.Formula ℒ b f) : FirstOrder.Formula ℒ b (.set :: .set :: f) := by
+noncomputable def sc_witness {b f} (φ : FirstOrder.Formula ℒ b f) : FirstOrder.Formula ℒ b (.set :: .set :: f) := by
   let z := (gl_form φ).weakenFree SetSort.set
   cases φ with
   | existsE s p =>
@@ -83,7 +83,7 @@ def sc_witness {b f} (φ : FirstOrder.Formula ℒ b f) : FirstOrder.Formula ℒ 
   | _ => exact z
 
 /-- 五个范围参数依次为 E、J、I、W、R；前件读取 I，结论读取 J。 -/
-def sc_input {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f) :
+noncomputable def sc_input {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f) :
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f) := by
   let z := ((((gl_form φ).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   cases φ with
@@ -150,7 +150,7 @@ theorem sc_input_up {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f) (r i j
   | _ => exact k.mp
 
 /-- 容器在 E 中，容器的输入全称量词使用 J。 -/
-def sc_result {b f} (φ : FirstOrder.Formula ℒ b f) :
+noncomputable def sc_result {b f} (φ : FirstOrder.Formula ℒ b f) :
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f) := by
   let z := ((((gl_form φ).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   cases φ with
@@ -161,7 +161,7 @@ def sc_result {b f} (φ : FirstOrder.Formula ℒ b f) :
   | _ => exact z
 
 /-- 输入集合来自 I；其成员从 I 收集，结论可以在另一个输入范围 J 上使用。 -/
-def sc_core {b f} (φ : FirstOrder.Formula ℒ b f) :
+noncomputable def sc_core {b f} (φ : FirstOrder.Formula ℒ b f) :
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f) := by
   let z := ((((gl_form φ).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   cases φ with
@@ -180,12 +180,12 @@ def sc_core {b f} (φ : FirstOrder.Formula ℒ b f) :
   | _ => exact z
 
 /-- 原收集核心的实际语法像，没有改写模式正文。 -/
-def sc_collection {n} (φ : Project.BinarySchema n) :
+noncomputable def sc_collection {n} (φ : Project.BinarySchema n) :
     FirstOrder.Formula ℒ (Project.fo_bound_context n) [.set, .set, .set, .set, .set] :=
   sc_core (Project.fo_formula (Axioms.Schema.collectionCore φ) (Axioms.Schema.collection_core_closed φ))
 
 /-- 保留全部候选的实际集合；正文解释与候选范围相互独立。 -/
-def sc_collect {n} (φ : Project.BinarySchema n) (r i w : V.{u})
+noncomputable def sc_collect {n} (φ : Project.BinarySchema n) (r i w : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) : V.{u} :=
   V.sep w (fun y => ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y))
@@ -225,7 +225,7 @@ theorem sc_collect_mono {n} (φ : Project.BinarySchema n) (r i w i' w' : V.{u})
     st_use k.2 (fun ⟨x, hx, ha, hr⟩ => nn_in ⟨x, hi x hx, ha, hr⟩)⟩
 
 /-- 扩大结论输入范围所需的精确条件：真正满足 x∈a 的新输入仍在旧输入范围内。 -/
-abbrev Sc_cover (i j : V.{u}) : Prop := ∀ a, a ∈ i → ∀ x, x ∈ j → x ∈ a → x ∈ i
+noncomputable abbrev Sc_cover (i j : V.{u}) : Prop := ∀ a, a ∈ i → ∀ x, x ∈ j → x ∈ a → x ∈ i
 
 set_option maxHeartbeats 500000 in
 /-- 不要求 I⊆W 或 J⊆W；成员 guard 提供前后输入范围之间的实际交接。 -/
@@ -258,7 +258,7 @@ theorem sc_collection_valid {n} (φ : Project.BinarySchema n) (r i j w e : V.{u}
         ((e₂ x y).mpr k)⟩)
 
 /-- 模式参数的闭合量词使用 E；输入集合 a 的量词由 sc_core 单独分配。 -/
-def sc_prefix : Nat → {b f : SortContext ℒ} → FirstOrder.Formula ℒ b f →
+noncomputable def sc_prefix : Nat → {b f : SortContext ℒ} → FirstOrder.Formula ℒ b f →
     FirstOrder.Formula ℒ b (.set :: .set :: .set :: .set :: .set :: f)
   | 0, _, _, φ => sc_core φ
   | n+1, _, _, φ => by

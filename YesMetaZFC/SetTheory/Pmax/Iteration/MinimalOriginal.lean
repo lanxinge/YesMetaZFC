@@ -5,9 +5,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 在具有外部枚举的良基母背景中，满足局部闭性的大根没有合格坏史候选。
     最小候选所指定的非零条件生成辅助泛型，整个提升和首次坏行分析在同一解释扩张中进行。 -/
@@ -30,16 +30,16 @@ theorem il_no_original_bad_l {ω N c R : M.Domain}
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf j wf)
-  obtain ⟨γ₀,χ₀,η₀,min⟩ := il_min_original_exists_l kp weak.sep bad
+  obtain_dep ⟨γ₀,χ₀,η₀,min⟩ := il_min_original_exists_l kp weak.sep bad
   let a : Fin 4 → L.Domain := Fin.cases γ₀ (Fin.cases χ₀ (Fin.cases η₀ (fun _ => J)))
-  obtain ⟨s,seed,_⟩ := min.1
+  obtain_dep ⟨s,seed,_⟩ := min.1
   have cert := seed
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,root,_⟩ := cert
-  obtain ⟨_,kpD,th,un⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed root
-  obtain ⟨v,G,g,f,CF,h,hs,vals,_,_,history⟩ := il_aux_original_realize_l kp CM weak.sep weak.power weak.enum
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,root,_⟩ := cert
+  obtain_dep ⟨_,kpD,th,un⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed root
+  obtain_dep ⟨v,G,g,f,CF,h,hs,vals,_,_,history⟩ := il_aux_original_realize_l kp CM weak.sep weak.power weak.enum
     wfL wf j ji jf enumerate onto seed root kpD th un min.1
-  obtain ⟨p,pg⟩ := g.inhabited
-  obtain ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l K (ZF.separates_l Z) wf (g.proper p pg).1 pg
+  obtain_dep ⟨p,pg⟩ := g.inhabited
+  obtain_dep ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l K (ZF.separates_l Z) wf (g.proper p pg).1 pg
   have eq : e ∘ j = f := funext fun x => Subtype.ext ((ev (j x)).trans (vals x).symm)
   have wfF := ext_wf_l (il_weak_names_l K wf (j (v 6))) G
   rw [← eq] at history

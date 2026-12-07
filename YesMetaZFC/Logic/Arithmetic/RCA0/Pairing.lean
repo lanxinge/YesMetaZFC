@@ -5,8 +5,8 @@ import YesMetaZFC.Logic.Arithmetic.Z2.Pairing
 namespace YesMetaZFC.Logic.Arithmetic.RCA0
 open FirstOrder Z2.Pairing
 set_option autoImplicit false
-local notation "τ" => Z2.signature_m
-local notation "N" => Z2.sort_m.num
+local_alias "τ" => Z2.signature_m
+local_alias "N" => Z2.sort_m.num
 variable {Γ Δ : SortContext τ}
 
 theorem pair_bound_m (x y z : Term τ Γ Δ N) : Bounded_m (pair_m x y z) := by

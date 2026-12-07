@@ -11,23 +11,23 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `κ` 是相对于 `ω` 的无限基数。 -/
-def IsInfiniteCardinal {ℳ : Structure.{u}}
+noncomputable def IsInfiniteCardinal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω κ : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 κ ∧
     ℳ.CardinalLessOrEqual 𝕀 ω κ
 /-- `set` 与 `ω` 等势，即 `set` 是可数无限集。 -/
-def IsCountablyInfinite {ℳ : Structure.{u}}
+noncomputable def IsCountablyInfinite {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω set : ℳ.Domain) : Prop :=
   ℳ.Equinumerous 𝕀 set ω
 /-- `set` 的基数不超过 `ω`。 -/
-def IsAtMostCountable {ℳ : Structure.{u}}
+noncomputable def IsAtMostCountable {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω set : ℳ.Domain) : Prop :=
   ℳ.CardinalLessOrEqual 𝕀 set ω
 /--
 `successor` 是严格大于 `predecessor` 的最小基数。
 这里使用初始序数的隶属次序表达“严格大于”和最小性。
 -/
-def IsCardinalSuccessor {ℳ : Structure.{u}}
+noncomputable def IsCardinalSuccessor {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (successor predecessor : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 successor ∧
     ℳ.mem predecessor successor ∧
@@ -37,17 +37,17 @@ def IsCardinalSuccessor {ℳ : Structure.{u}}
             successor = candidate ∨
               ℳ.mem successor candidate
 /-- 基数后继在非序数输入上的空集总化。 -/
-def IsAlephSuccessorOperation {ℳ : Structure.{u}}
+noncomputable def IsAlephSuccessorOperation {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (previous output : ℳ.Domain) : Prop := (ℳ.IsOrdinal previous ∧
       ℳ.IsCardinalSuccessor 𝕀 output previous) ∨ (¬ ℳ.IsOrdinal previous ∧
       ∀ value, ¬ ℳ.mem value output)
 /-- 以 `ω` 为首项、后继处取基数后继、极限处取并的 Aleph 递归步。 -/
-def IsAlephStep {ℳ : Structure.{u}}
+noncomputable def IsAlephStep {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω sequence output : ℳ.Domain) : Prop :=
   ℳ.IsZeroSuccessorLimitStep 𝕀 (fun initial => initial = ω) (ℳ.IsAlephSuccessorOperation 𝕀)
     sequence output
 /-- `aleph` 是以 `ω` 为首项的 Aleph 枚举在 `index` 处的递归值。 -/
-def IsAlephNumber {ℳ : Structure.{u}}
+noncomputable def IsAlephNumber {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω index aleph : ℳ.Domain) : Prop :=
   ℳ.IsRecursionValue 𝕀 (ℳ.IsAlephStep 𝕀 ω) index aleph
 end Structure

@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel Relative Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 实数域缩小后，正存在句及反例的统一回收足以保持所有原模板的真值。 -/
 private theorem kq_truth_restrict_l {A A' B C : M.Domain}
@@ -28,14 +28,14 @@ private theorem kq_truth_restrict_l {A A' B C : M.Domain}
     · rintro ⟨y,yC,truth⟩
       exact ⟨y,sub y yC,(ih (Fin.cases y v) (Fin.cases yC vC)).mp truth⟩
     · intro yes
-      obtain ⟨y,yC,truth⟩ := witness φ v vC yes
+      obtain_dep ⟨y,yC,truth⟩ := witness φ v vC yes
       exact ⟨y,yC,(ih (Fin.cases y v) (Fin.cases yC vC)).mpr truth⟩
   | forallR φ ih =>
     constructor
     · intro yes y yB
       apply Classical.byContradiction
       intro no
-      obtain ⟨z,zC,bad⟩ := witness (.neg φ) v vC ⟨y,yB,no⟩
+      obtain_dep ⟨z,zC,bad⟩ := witness (.neg φ) v vC ⟨y,yB,no⟩
       exact bad ((ih (Fin.cases z v) (Fin.cases zC vC)).mp (yes z zC))
     · intro yes y yC
       exact (ih (Fin.cases y v) (Fin.cases yC vC)).mpr (yes y (sub y yC))
@@ -70,7 +70,7 @@ theorem kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J : M.Domain}
   have recover {m : Nat} (ψ : Rt_form_m (m+1)) (w : Fin m → M.Domain) (wC : ∀ i, M.mem (w i) C')
       (yes : Rt_truth_d A B (.existsR ψ) w) : ∃ y, M.mem y C' ∧ Rt_truth_d A B ψ (Fin.cases y w) := by
     obtain ⟨child⟩ := charts (m+1) ψ
-    obtain ⟨y,yY,yB,truth⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
+    obtain_dep ⟨y,yY,yB,truth⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
       wX lX jX cc prod fn table realsX child w (fun i => into (w i) (wC i)) (fun i => sub (w i) (wC i)) yes
     exact ⟨y,(realsY y yY).mpr (fn0_of_function_l kp ((ba.2 y).mp yB)),truth⟩
   let e₀ : N.Domain → M.Domain := Subtype.val

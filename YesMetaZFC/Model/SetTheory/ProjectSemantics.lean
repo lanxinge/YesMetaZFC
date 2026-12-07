@@ -11,17 +11,17 @@ open Logic.FirstOrder
 set_option autoImplicit false
 universe x
 
-abbrev Carrier (ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ) := ℳ.Carrier SetSort.set
+noncomputable abbrev Carrier (ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ) := ℳ.Carrier SetSort.set
 
 /-- 类型化纯语言模型的隶属结构。 -/
-def reduct (ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ) : SetTheory.Structure.{x} where
+noncomputable def reduct (ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ) : SetTheory.Structure.{x} where
   Domain := Carrier ℳ
   nonempty := ℳ.nonempty SetSort.set
   mem left right := ℳ.relInterp RelationSymbol.membership (.cons left (.cons right .nil))
 
 attribute [local implicit_reducible] reduct
 
-def projectEnv {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
+noncomputable def projectEnv {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
     (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) [])
     (free : FreeVarId → Carrier ℳ) : SetTheory.Env (reduct ℳ) depth where
   bound entry := env.boundVal (fo_bound_variable entry)

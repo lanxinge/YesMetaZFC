@@ -24,15 +24,15 @@ structure BridgeSpec (σ : Signature.{u, v, w}) where
 
 namespace BridgeSpec
 
-def firstOrderEq (σ : Signature.{u, v, w}) : BridgeSpec σ where
+noncomputable def firstOrderEq (σ : Signature.{u, v, w}) : BridgeSpec σ where
   fragment := Fragment.firstOrderEq
   support := Fragment.automationSupport Fragment.firstOrderEq
 
-def secondOrderHenkin (σ : Signature.{u, v, w}) : BridgeSpec σ where
+noncomputable def secondOrderHenkin (σ : Signature.{u, v, w}) : BridgeSpec σ where
   fragment := Fragment.defaultSecondOrder
   support := Fragment.automationSupport Fragment.defaultSecondOrder
 
-def secondOrderFullSemanticOnly
+noncomputable def secondOrderFullSemanticOnly
     (σ : Signature.{u, v, w}) : BridgeSpec σ where
   fragment := Fragment.secondOrderFull
   support := Fragment.automationSupport Fragment.secondOrderFull
@@ -49,7 +49,7 @@ structure TermView {σ : Signature.{u, v, w}}
 
 namespace TermView
 
-def bvar {σ : Signature.{u, v, w}}
+noncomputable def bvar {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (entry : Variable bound sort) : TermView M bound free sort where
@@ -57,7 +57,7 @@ def bvar {σ : Signature.{u, v, w}}
   value := fun env => env.boundVal entry
   sound := fun _ => rfl
 
-def fvar {σ : Signature.{u, v, w}}
+noncomputable def fvar {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (entry : Variable free sort) : TermView M bound free sort where
@@ -77,14 +77,14 @@ structure ArgsView {σ : Signature.{u, v, w}}
 
 namespace ArgsView
 
-def nil {σ : Signature.{u, v, w}}
+noncomputable def nil {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} : ArgsView M bound free [] where
   deep := .nil
   values := fun _ => .nil
   sound := fun _ => rfl
 
-def cons {σ : Signature.{u, v, w}}
+noncomputable def cons {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
@@ -102,7 +102,7 @@ end ArgsView
 
 namespace TermView
 
-def app {σ : Signature.{u, v, w}}
+noncomputable def app {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (function : σ.FuncSymbol)
     (arguments : ArgsView M bound free (σ.funcDomain function)) :
@@ -126,21 +126,21 @@ structure FormulaView {σ : Signature.{u, v, w}}
 
 namespace FormulaView
 
-def falsum {σ : Signature.{u, v, w}}
+noncomputable def falsum {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} : FormulaView M bound free where
   deep := .falsum
   prop := fun _ => False
   sound := fun _ => Iff.rfl
 
-def truth {σ : Signature.{u, v, w}}
+noncomputable def truth {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} : FormulaView M bound free where
   deep := .truth
   prop := fun _ => True
   sound := fun _ => Iff.rfl
 
-def rel {σ : Signature.{u, v, w}}
+noncomputable def rel {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (relation : σ.RelSymbol)
     (arguments : ArgsView M bound free (σ.relDomain relation)) :
@@ -152,7 +152,7 @@ def rel {σ : Signature.{u, v, w}}
     rw [arguments.sound env]
     rfl
 
-def equal {σ : Signature.{u, v, w}}
+noncomputable def equal {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (left right : TermView M bound free sort) :
@@ -164,7 +164,7 @@ def equal {σ : Signature.{u, v, w}}
     rw [left.sound env, right.sound env]
     rfl
 
-def neg {σ : Signature.{u, v, w}}
+noncomputable def neg {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (body : FormulaView M bound free) :
     FormulaView M bound free where
@@ -172,7 +172,7 @@ def neg {σ : Signature.{u, v, w}}
   prop := fun env => ¬ body.prop env
   sound := fun env => not_congr (body.sound env)
 
-def conj {σ : Signature.{u, v, w}}
+noncomputable def conj {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : FormulaView M bound free) : FormulaView M bound free where
@@ -180,7 +180,7 @@ def conj {σ : Signature.{u, v, w}}
   prop := fun env => left.prop env ∧ right.prop env
   sound := fun env => and_congr (left.sound env) (right.sound env)
 
-def disj {σ : Signature.{u, v, w}}
+noncomputable def disj {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : FormulaView M bound free) : FormulaView M bound free where
@@ -188,7 +188,7 @@ def disj {σ : Signature.{u, v, w}}
   prop := fun env => left.prop env ∨ right.prop env
   sound := fun env => or_congr (left.sound env) (right.sound env)
 
-def imp {σ : Signature.{u, v, w}}
+noncomputable def imp {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : FormulaView M bound free) : FormulaView M bound free where
@@ -196,7 +196,7 @@ def imp {σ : Signature.{u, v, w}}
   prop := fun env => left.prop env → right.prop env
   sound := fun env => imp_congr (left.sound env) (right.sound env)
 
-def iff {σ : Signature.{u, v, w}}
+noncomputable def iff {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (left right : FormulaView M bound free) : FormulaView M bound free where
@@ -204,7 +204,7 @@ def iff {σ : Signature.{u, v, w}}
   prop := fun env => left.prop env ↔ right.prop env
   sound := fun env => iff_congr (left.sound env) (right.sound env)
 
-def forallE {σ : Signature.{u, v, w}}
+noncomputable def forallE {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (sort : σ.SortSymbol)
     (body : FormulaView M (sort :: bound) free) :
@@ -215,7 +215,7 @@ def forallE {σ : Signature.{u, v, w}}
     intro env
     exact forall_congr' (fun value => body.sound (env.pushBound value))
 
-def existsE {σ : Signature.{u, v, w}}
+noncomputable def existsE {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (sort : σ.SortSymbol)
     (body : FormulaView M (sort :: bound) free) :
@@ -240,12 +240,12 @@ structure BridgeResult {σ : Signature.{u, v, w}}
 
 namespace BridgeResult
 
-def deep {σ : Signature.{u, v, w}}
+noncomputable def deep {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (result : BridgeResult M free) : OpenFormula σ free :=
   result.formula.deep
 
-def prop {σ : Signature.{u, v, w}}
+noncomputable def prop {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (result : BridgeResult M free) : Env M [] free → Prop :=
   result.formula.prop

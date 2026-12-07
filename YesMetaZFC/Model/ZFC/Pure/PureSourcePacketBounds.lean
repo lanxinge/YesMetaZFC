@@ -102,7 +102,7 @@ theorem affine_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       apply (affineBounds_satisfies _ _).mpr
       intro digit hd output ho hg
       have hFields : ∀ v, v ∈ [digit, tail, output] → mem 𝒩 v (w 𝒩) := by simp [hd, ht, ho]
-      obtain ⟨rule, hRule, values, hv, hHead, _, hPremises⟩ :=
+      obtain_dep ⟨rule, hRule, values, hv, hHead, _, hPremises⟩ :=
         rule_cases h𝒩 ObjectPacket.rules (node_natural h𝒩 0 hFields) hg
       simp only [ObjectPacket.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
       rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl

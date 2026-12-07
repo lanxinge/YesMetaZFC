@@ -12,12 +12,12 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 固定左坐标后，把右坐标映到相应有序对编码。 -/
-def orderedPairWithLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def orderedPairWithLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ 𝒞.code (.bound 0) (.bound 2) (.bound 1)
 end BinarySchema
 namespace Formula
 /-- `row` 恰好由固定左坐标与右集合各元素组成的有序对编码构成。 -/
-def isCartesianRow (𝒞 : OrderedPairConvention)
+noncomputable def isCartesianRow (𝒞 : OrderedPairConvention)
     {depth : Nat} (row left right : Term depth) : Formula 1 depth :=
   .forallE <| .iff (.mem Term.newest row.weaken) <|
     Formula.existsMem right.weaken <|
@@ -49,7 +49,7 @@ theorem satisfies_isCartesianRow_iff
 end Formula
 namespace BinarySchema
 /-- 固定右集合后，把每个左坐标映到其笛卡尔积行。 -/
-def cartesianRow (𝒞 : OrderedPairConvention) : BinarySchema 1 where
+noncomputable def cartesianRow (𝒞 : OrderedPairConvention) : BinarySchema 1 where
   code := closedₛ Definitional.Project.Formula.isCartesianRow 𝒞 (.bound 0) (.bound 1) (.bound 2)
 end BinarySchema
 namespace Formula

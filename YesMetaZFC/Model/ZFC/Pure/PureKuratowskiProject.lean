@@ -12,13 +12,13 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 set_option autoImplicit false
 universe x
 
-def code {depth : Nat} (output left right : Project.Term depth) : Project.Formula 1 depth :=
+noncomputable def code {depth : Nat} (output left right : Project.Term depth) : Project.Formula 1 depth :=
   .existsE <| .existsE <|
     .conj (Project.Formula.isSingleton (.bound 1) left.weaken.weaken)
       (.conj (Project.Formula.isUnorderedPair (.bound 0) left.weaken.weaken right.weaken.weaken)
         (Project.Formula.isUnorderedPair output.weaken.weaken (.bound 1) (.bound 0)))
 
-def convention : Project.OrderedPairConvention where
+noncomputable def convention : Project.OrderedPairConvention where
   code := code
   freeClosed_code := by
     intro depth output left right hOutput hLeft hRight
@@ -44,7 +44,7 @@ theorem code_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models �
   rfl
 
 /-- 编码实现的四个字段均为已有纯 ZFC 定理，不引入新的模型合同。 -/
-def interpretation {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
+noncomputable def interpretation {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
     convention.Interpretation (Project.FirstOrderSemantics.reduct ℳ) where
   Codes := PureKuratowski.Code ℳ
   realizes := code_correct hℳ

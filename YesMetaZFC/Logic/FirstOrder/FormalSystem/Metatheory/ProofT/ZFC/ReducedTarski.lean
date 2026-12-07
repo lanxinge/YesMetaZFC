@@ -15,10 +15,10 @@ set_option autoImplicit false
 universe x
 
 /-- 用当前 quotation 将候选一元公式应用于闭句的编码。 -/
-def predicate_m (P : FormulaTemplate.Unary) (φ : SetSentence) : SetSentence :=
+noncomputable def predicate_m (P : FormulaTemplate.Unary) (φ : SetSentence) : SetSentence :=
   P (IntrinsicQuotation.quote φ)
 
-def liarSentence_m (P : FormulaTemplate.Unary) : SetSentence :=
+noncomputable def liarSentence_m (P : FormulaTemplate.Unary) : SetSentence :=
   ObjectTarski.liarSentence_m intrinsic_zfc_core.code_domain P
 
 theorem liar_fixed_point_m (P : FormulaTemplate.Unary) :

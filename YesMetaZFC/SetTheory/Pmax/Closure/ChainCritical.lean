@@ -7,8 +7,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal FilterZF Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 variable (hKP : M.Models KP) in
 private set_predicate Cl_ord_height_d / cl_ord_height_m (D θ) in M using hKP :=
@@ -22,7 +22,7 @@ include Z in
 private theorem cl_row_heights_l (F : M.Domain) :
     ∃ H, ∀ θ, M.mem θ H ↔ ∃ i D, Rd_entry_d i D F ∧
       ∀ x, M.mem x θ ↔ M.mem x D ∧ M.IsOrdinal x := by
-  obtain ⟨R,range⟩ := rd_fun_exists_l K .range F F F
+  obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
   let φ : Delta0BinarySchema 0 := {code := closedₛ cl_ord_height_m (.bound 1) .newest,delta0 := deltaₛ cl_ord_height_delta_l ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => F⟩
   let ψ := S1_binary.of_delta0 φ
@@ -41,13 +41,13 @@ private theorem cl_row_heights_l (F : M.Domain) :
       (fun x => ((sat D s).mp hs x).trans ((sat D t).mp ht x).symm))
   refine ⟨H,fun θ => (hH θ).trans ⟨?_,?_⟩⟩
   · rintro ⟨D,dR,ht⟩
-    obtain ⟨i,iD⟩ := (range D).mp dR
+    obtain_dep ⟨i,iD⟩ := (range D).mp dR
     exact ⟨i,D,iD,(sat D θ).mp ht⟩
   · rintro ⟨i,D,iD,ht⟩
     exact ⟨D,(range D).mpr ⟨i,iD⟩,(sat D θ).mpr ht⟩
 
 /-- 每份原历史给出的规范函数及其在工作行中的实际支配见证。 -/
-def Cl_chain_cuts_d (κ F : M.Domain) : Prop :=
+noncomputable def Cl_chain_cuts_d (κ F : M.Domain) : Prop :=
   ∀ i D, Rd_entry_d i D F →
     ∃ j E θ p g, Rd_entry_d j E F ∧
       (∀ x, M.mem x θ ↔ M.mem x D ∧ M.IsOrdinal x) ∧ Cl_canonical_cut_d Z E κ θ p g ∧
@@ -77,15 +77,15 @@ theorem cl_critical_initial_chain_l {α F X κ U : M.Domain}
   have sub {i E} (iE : Rd_entry_d i E F) : M.MemberSubset E X :=
     fun x xE => (union x).mpr ⟨i,(dom i).mpr ⟨E,iE⟩,E,iE,xE⟩
   have cover := cl_kp_cover_chain_l Z oa ne fn dom union nested (fun i E iE => by
-    obtain ⟨c,R,tr,src,k,sep,_⟩ := model i E iE
-    exact ⟨c,R,tr,src,k,sep⟩)
+    obtain_dep ⟨c,R,tr,src,k,sep,_⟩ := model i E iE
+    exact_pack ⟨c,R,tr,src,k,sep⟩)
   have large {i E C} (iE : Rd_entry_d i E F) (cE : M.mem C E) (club : Oc_club_d κ C) : M.mem C U := by
-    obtain ⟨c,R,tr,src,KD,_,k,J,eq,lim,base,bounded,norm,avoid⟩ := model i E iE
+    obtain_dep ⟨c,R,tr,src,KD,_,k,J,eq,lim,base,bounded,norm,avoid⟩ := model i E iE
     have u : Sf_ultra_d X k.val U := eq.symm ▸ ultra
     exact cl_ultra_row_club_l Z src tr KD lim base bounded norm (sub iE) u avoid cE (eq.symm ▸ club)
   obtain ⟨i,iα⟩ := ne
-  obtain ⟨E,iE⟩ := (dom i).mp iα
-  obtain ⟨c,R,tr,src,KD,_,k,J,eq,lim,base,bounded,norm,avoid⟩ := model i E iE
+  obtain_dep ⟨E,iE⟩ := (dom i).mp iα
+  obtain_dep ⟨c,R,tr,src,KD,_,k,J,eq,lim,base,bounded,norm,avoid⟩ := model i E iE
   let L := smdl_structure_l I (R := R) src.1.2.1
   let e : L.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -94,30 +94,30 @@ theorem cl_critical_initial_chain_l {α F X κ U : M.Domain}
   have kX := sub iE κ (eq ▸ k.property)
   have ol := (cl_inside_ordinal_l Z src tr KD k).mp lim.1
   have oκ : M.IsOrdinal κ := eq ▸ ol
-  obtain ⟨z,zk⟩ := lim.2.1
+  obtain_dep ⟨z,zk⟩ := lim.2.1
   have tail n (nk : M.mem n κ) : ∃ C, M.mem C U ∧ ∀ ξ, M.mem ξ C → M.mem n ξ := by
     have nk' : M.mem n k.val := eq.symm ▸ nk
     let n₀ : L.Domain := ⟨n,tr k.val k.property n nk'⟩
-    obtain ⟨C,cClub,read⟩ := oc_tail_club_l KD lim ((mem n₀ k).mpr nk')
+    obtain_dep ⟨C,cClub,read⟩ := oc_tail_club_l KD lim ((mem n₀ k).mpr nk')
     have out := (oc_club_transfer_l e ei full k C).mpr cClub
     refine ⟨C.val,large iE C.property (eq ▸ out),fun ξ h => ?_⟩
     let ξ₀ : L.Domain := ⟨ξ,tr C.val C.property ξ h⟩
     exact (mem n₀ ξ₀).mp (((read ξ₀).mp ((mem ξ₀ C).mpr h)).2)
-  obtain ⟨W,heights⟩ := cl_row_heights_l Z F
+  obtain_dep ⟨W,heights⟩ := cl_row_heights_l Z F
   have each θ (hθ : M.mem θ W) : ∃ p g, Cl_canonical_cut_d Z X κ θ p g := by
-    obtain ⟨i,D,iD,ht⟩ := (heights θ).mp hθ
-    obtain ⟨j,E,t,p,g,jE,r,cut,_⟩ := cuts i D iD
+    obtain_dep ⟨i,D,iD,ht⟩ := (heights θ).mp hθ
+    obtain_dep ⟨j,E,t,p,g,jE,r,cut,_⟩ := cuts i D iD
     have eq := Z.1.eq_of_same_members t θ (fun x => (r x).trans (ht x).symm)
     exact ⟨p,g,eq ▸ cut.mono_l Z (sub jE)⟩
   have cofinal h (hX : M.mem h X) (hf : Fn0_d κ κ h) :
       ∃ θ p g, M.mem θ W ∧ Cl_canonical_cut_d Z X κ θ p g ∧ Cl_dominates_d U h g := by
-    obtain ⟨i,_,D,iD,hD⟩ := (union h).mp hX
-    obtain ⟨j,E,θ,p,g,jE,ht,cut,dom⟩ := cuts i D iD
-    obtain ⟨C,cE,cClub,lt⟩ := dom h hD hf
-    exact ⟨θ,p,g,(heights θ).mpr ⟨i,D,iD,ht⟩,cut.mono_l Z (sub jE),C,large jE cE cClub,lt⟩
-  obtain ⟨R,G,c,P,C,T,h,b,D,Θ,J,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩ :=
+    obtain_dep ⟨i,_,D,iD,hD⟩ := (union h).mp hX
+    obtain_dep ⟨j,E,θ,p,g,jE,ht,cut,dom⟩ := cuts i D iD
+    obtain_dep ⟨C,cE,cClub,lt⟩ := dom h hD hf
+    exact_pack ⟨θ,p,g,(heights θ).mpr ⟨i,D,iD,ht⟩,cut.mono_l Z (sub jE),C,large jE cE cClub,lt⟩
+  obtain_dep ⟨R,G,c,P,C,T,h,b,D,Θ,J,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩ :=
     cl_critical_initial_l Z cover ultra inSource normal tail oκ kX ⟨z.val,eq ▸ (mem z k).mp zk⟩ each cofinal
-  exact ⟨W,R,G,c,P,C,T,h,b,D,Θ,J,heights,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩
+  exact_pack ⟨W,R,G,c,P,C,T,h,b,D,Θ,J,heights,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩
 
 /-- 指定一行的正集后直接构造共同正规超滤子，并得到该原商的整个临界初段。 -/
 theorem cl_critical_initial_seed_chain_l {ω α F H X κ p : M.Domain}
@@ -147,16 +147,16 @@ theorem cl_critical_initial_seed_chain_l {ω α F H X κ p : M.Domain}
       (∀ x, M.mem x B ↔ M.mem x C ∧ Rd_entry_d x b T) ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d B T Θ e := by
   have ideals j E V (jE : Rd_entry_d j E F) (jV : Rd_entry_d j V H) : Cl_ideal_row_d (ZF.modelsKP Z) κ E V := by
-    obtain ⟨c,R,tr,src,KD,_,k,v,eq,ev,_,id,_,norm⟩ := model j E V jE jV
-    exact ⟨c,R,tr,src,KD,k,v,eq,ev,id,norm⟩
-  obtain ⟨_,U,_,pU,sub,ultra,norm,avoid⟩ :=
+    obtain_dep ⟨c,R,tr,src,KD,_,k,v,eq,ev,_,id,_,norm⟩ := model j E V jE jV
+    exact_pack ⟨c,R,tr,src,KD,k,v,eq,ev,id,norm⟩
+  obtain_dep ⟨_,U,_,pU,sub,ultra,norm,avoid⟩ :=
     cl_chain_seed_ultra_l (ZF.modelsKP Z) (ZF.separates_l Z) hw count oa fn dom ig gd union nested ideals compatible iD iJ pD pos
-  obtain ⟨W,R,G,c,P,C,T,h,b,B,Θ,e,ht,rel,pool,raw,hb,hc,below,sup,ord,iso⟩ :=
+  obtain_dep ⟨W,R,G,c,P,C,T,h,b,B,Θ,e,ht,rel,pool,raw,hb,hc,below,sup,ord,iso⟩ :=
     cl_critical_initial_chain_l Z oa ⟨i,(dom i).mpr ⟨D,iD⟩⟩ fn dom union nested (fun j E jE => by
-      obtain ⟨V,jV⟩ := (gd j).mp ((dom j).mpr ⟨E,jE⟩)
-      obtain ⟨c,R,tr,src,KD,sep,k,v,eq,ev,lim,id,bounded,norm⟩ := model j E V jE jV
-      exact ⟨c,R,tr,src,KD,sep,k,v,eq,lim,id.1,bounded,norm,fun A av => avoid j V A jV (ev ▸ av)⟩)
+      obtain_dep ⟨V,jV⟩ := (gd j).mp ((dom j).mpr ⟨E,jE⟩)
+      obtain_dep ⟨c,R,tr,src,KD,sep,k,v,eq,ev,lim,id,bounded,norm⟩ := model j E V jE jV
+      exact_pack ⟨c,R,tr,src,KD,sep,k,v,eq,lim,id.1,bounded,norm,fun A av => avoid j V A jV (ev ▸ av)⟩)
       cuts ultra sub norm
-  exact ⟨U,W,R,G,c,P,C,T,h,b,B,Θ,e,pU,sub,ultra,norm,avoid,ht,rel,pool,raw,hb,hc,below,sup,ord,iso⟩
+  exact_pack ⟨U,W,R,G,c,P,C,T,h,b,B,Θ,e,pU,sub,ultra,norm,avoid,ht,rel,pool,raw,hb,hc,below,sup,ord,iso⟩
 
 end YesMetaZFC.SetTheory.Pmax

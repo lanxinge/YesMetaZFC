@@ -6,9 +6,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Relative Descriptive LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 全称步在同一准备族选取子公式的否定及其存在量词。原全称树经交叉排斥
     识别为存在反例树的补，因此绑定变量遍历扩张的整个实际实数域。 -/
@@ -34,10 +34,10 @@ theorem co_family_template_forall_l {ω Ω Λ A T S U V W τ : M.Domain} {n : Na
   let E := extension_l M Z B R B G
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,lift⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,lift⟩ :=
     co_family_projection_image_l CM d hw oβ pow size τβ O gen e gb ei ef ec μβ vp wp wsize
-  obtain ⟨P,Q,pW,qW,cp,np⟩ := d.templates (n+1) (.neg φ)
-  obtain ⟨L,H,lW,hW,cl,ex⟩ := d.templates n (.existsR (.neg φ))
+  obtain_dep ⟨P,Q,pW,qW,cp,np⟩ := d.templates (n+1) (.neg φ)
+  obtain_dep ⟨L,H,lW,hW,cl,ex⟩ := d.templates n (.existsR (.neg φ))
   dsimp only
   intro C ba v vC
   have quant := co_family_template_exists_l CM d hw oβ lW pW ex np

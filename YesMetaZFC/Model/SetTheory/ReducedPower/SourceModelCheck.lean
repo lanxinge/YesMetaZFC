@@ -16,21 +16,21 @@ theorem smdl0_delta_l {n} (c X R : Term n) : (smdl0_m c X R).IsDelta0 :=
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))))
 
 variable (kp : M.Models KP)
-local notation "I" => kp_pair_l kp
+local_alias "I" => kp_pair_l kp
 
 theorem smdl0_iff_l {c X R : M.Domain} : Smdl0_d c X R ↔ Smdl_d I c X R := by
   constructor
   · rintro ⟨code,ne,rule⟩
     refine ⟨code,ne.imp (fun _ h => h.1),fun p hp => ?_,?_⟩
-    · obtain ⟨x,_,y,_,p₀⟩ := rule p hp
+    · obtain_dep ⟨x,_,y,_,p₀⟩ := rule p hp
       exact ⟨x,y,p₀⟩
     · rintro x y ⟨p,p₀,hp⟩
-      obtain ⟨a,ha,b,hb,p₁⟩ := rule p hp
+      obtain_dep ⟨a,ha,b,hb,p₁⟩ := rule p hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M p₀ p₁
       exact ⟨ha,hb⟩
   · rintro ⟨code,ne,rel,ty⟩
     refine ⟨code,ne.imp (fun _ h => ⟨h,trivial⟩),fun p hp => ?_⟩
-    obtain ⟨x,y,p₀⟩ := rel p hp
+    obtain_dep ⟨x,y,p₀⟩ := rel p hp
     have h := ty x y ⟨p,p₀,hp⟩
     exact ⟨x,h.1,y,h.2,p₀⟩
 
@@ -60,19 +60,19 @@ theorem rp_map0_iff_l {D Q U G p C : M.Domain} : Rp_map0_d D Q U G p C ↔ Rp_ma
   constructor
   · rintro ⟨fs,fn,ran,classes⟩
     have cls {f B} (h : Rd_entry_d f B p) : Rp_class_d Q U G f B := by
-      obtain ⟨fG,BC⟩ := fn.bound_l h
-      obtain ⟨sub,read⟩ := classes f fG B BC h
+      obtain_dep ⟨fG,BC⟩ := fn.bound_l h
+      obtain_dep ⟨sub,read⟩ := classes f fG B BC h
       exact fun g => ⟨fun hg => ⟨sub g hg,(read g (sub g hg)).mp hg⟩,
         fun ⟨hg,e⟩ => (read g hg).mpr e⟩
     refine ⟨fs,fn0_function_l kp fn,fun B => ⟨fun h => (ran B h).imp fun _ h => h.2,
       fun ⟨_,h⟩ => (fn.bound_l h).2⟩,fun f B => ⟨fun h => ⟨(fn.bound_l h).1,cls h⟩,?_⟩⟩
     rintro ⟨fG,BC⟩
-    obtain ⟨E,_,fE⟩ := fn.2.1 f fG
+    obtain_dep ⟨E,_,fE⟩ := fn.2.1 f fG
     have e := kp.1.eq_of_same_members B E (fun g => (BC g).trans ((cls fE g).symm))
     exact e.symm ▸ fE
   · intro h
     refine ⟨h.functions,fn0_of_function_l kp h.projection,fun B BC => ?_,fun f _ B _ fB => ?_⟩
-    · obtain ⟨f,hf⟩ := (h.range B).mp BC
+    · obtain_dep ⟨f,hf⟩ := (h.range B).mp BC
       exact ⟨f,h.projection.input_mem_of_pairMember hf,hf⟩
     · have read := ((h.classes f B).mp fB).2
       exact ⟨fun g hg => ((read g).mp hg).1,fun g hg => (read g).trans (and_iff_right hg)⟩

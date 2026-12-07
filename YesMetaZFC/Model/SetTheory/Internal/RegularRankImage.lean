@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem _root_.YesMetaZFC.SetTheory.Rr_d.image_l {ω c d X R Y S j A A' E E' η η' F F' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
@@ -22,12 +22,12 @@ theorem _root_.YesMetaZFC.SetTheory.Rr_d.image_l {ω c d X R Y S j A A' E E' η 
     M.IsSetFunction I F' ∧ M.IsDomainOf I A' F' ∧
       (∀ a δ, Rd_entry_d a δ F' → M.IsLimitOrdinal δ ∧ Sc_regular_d Y δ ∧ M.mem η' δ) ∧
       ∀ a b δ ε, Rd_entry_d a b E' → Rd_entry_d a δ F' → Rd_entry_d b ε F' → M.mem δ ε := by
-  obtain ⟨B, hB, coords⟩ := algebra.envelope_l (hj.1.1.input_mem_of_pairMember ff)
+  obtain_dep ⟨B, hB, coords⟩ := algebra.envelope_l (hj.1.1.input_mem_of_pairMember ff)
   have fn : Fn0_d A B F := fn0_of_function_l (ZF.modelsKP hZF)
     ⟨rank.function, rank.domain, fun a ha => by
       obtain ⟨δ, hd⟩ := (rank.domain a).mp ha
       exact ⟨δ, (coords a δ hd).2, hd⟩⟩
-  obtain ⟨B', _, bb⟩ := hj.1.1.2.2 B hB
+  obtain_dep ⟨B', _, bb⟩ := hj.1.1.2.2 B hB
   have fn' := (hj.function_l hZF hω hX hY hm hn aa bb ff).mp fn
   -- 极限性和下界由同一个有界全称句子保持。
   let φ : Formula 1 4 := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 3)

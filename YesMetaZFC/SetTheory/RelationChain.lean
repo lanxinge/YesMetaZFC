@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 可定义传递关系的内部 ω 链
 
@@ -36,7 +37,7 @@ theorem rel_chain_of_l (ext : Extensional M) (sep : Sep_schema_d M) {n} (φ : Bi
       exact ⟨C, fun j => (hC j).trans (and_congr_right fun _ => hψ j)⟩
     · exact fun e he i _ _ hi _ _ => (he i hi).elim
     · intro k hk ih j hj i x y hij hx hy
-      obtain ⟨z, hzP, hz⟩ := hQ.2.2 k hk
+      obtain_dep ⟨z, hzP, hz⟩ := hQ.2.2 k hk
       rcases (hj i).mp hij with hik | hik
       · exact ht x z y (hQ.output_mem_of_pairMember hx) hzP (hQ.output_mem_of_pairMember hy)
           (ih i x z hik hx hz) (hs k j z y hj hz hy)

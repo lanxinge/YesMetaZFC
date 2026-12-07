@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def lr_env_l {d} (ρ : Env M d) : {k : Nat} → (Fin k → M.Domain) → Env M (d+k)
+noncomputable def lr_env_l {d} (ρ : Env M d) : {k : Nat} → (Fin k → M.Domain) → Env M (d+k)
   | 0, _ => ρ
   | k+1, v => (lr_env_l ρ (fun i : Fin k => v i.succ)).push (v 0)
 
@@ -32,7 +32,7 @@ theorem lr_env_free_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) : (lr_env_l 
   | zero => rfl
   | succ k ih => exact ih (fun i => v i.succ)
 
-def lr_shift_l {d} (k : Nat) (x : Term d) : Term (d+k) := x.rename (fun i => ⟨i.val+k, by omega⟩)
+noncomputable def lr_shift_l {d} (k : Nat) (x : Term d) : Term (d+k) := x.rename (fun i => ⟨i.val+k, by omega⟩)
 
 @[simp] theorem lr_shift_closed_l {d} (k : Nat) (x : Term d) : (lr_shift_l k x).freeSupport = x.freeSupport :=
   Definitional.Term.freeSupport_rename _ _
@@ -43,7 +43,7 @@ theorem lr_shift_sat_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (x : Term d
   | bound i => exact lr_env_shift_l ρ v i
   | free i => exact congrFun (lr_env_free_l ρ v) i
 
-def lr_all_m : (k : Nat) → {d : Nat} → Term d → Formula 1 (d+k) → Formula 1 d
+noncomputable def lr_all_m : (k : Nat) → {d : Nat} → Term d → Formula 1 (d+k) → Formula 1 d
   | 0, _, _, φ => φ
   | k+1, _, X, φ => lr_all_m k X (Formula.forallMem (lr_shift_l k X) φ)
 

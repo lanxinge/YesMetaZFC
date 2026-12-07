@@ -18,7 +18,7 @@ open Nonlogical.BasicSetTheory
 
 set_option autoImplicit false
 
-def finite_sequence_support_theory : SetTheory :=
+noncomputable def finite_sequence_support_theory : SetTheory :=
   Theory.union membership_irreflexive_theory <|
     Theory.union empty_set_symbol_theory <|
       Theory.union successor_operator_theory <|

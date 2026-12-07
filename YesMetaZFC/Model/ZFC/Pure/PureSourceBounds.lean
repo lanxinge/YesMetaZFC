@@ -16,7 +16,7 @@ attribute [local implicit_reducible] Expansion.model
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-abbrev powerset (𝒩 : Structure.{0,0,0,x} signature) (source : 𝒩.Carrier .set) :=
+noncomputable abbrev powerset (𝒩 : Structure.{0,0,0,x} signature) (source : 𝒩.Carrier .set) :=
   𝒩.funcInterp .powerSet (.cons source .nil)
 
 theorem power_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

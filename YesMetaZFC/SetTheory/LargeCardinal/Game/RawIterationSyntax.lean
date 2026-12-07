@@ -38,11 +38,11 @@ theorem tg_raw_critical_sat_l (I : kpair_convention_l.Interpretation M) (hE : Ex
   simp (disch := assumption) only [tg_raw_critical_read_l (I := I), Tg_raw_critical_native_d]
   constructor
   · intro h i q κ L F entry payload
-    obtain ⟨v,node,model,root,slice,lower⟩ := h (fun j => [i,q,κ,L,F].get j) ⟨entry,payload⟩
-    exact ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,node,model,root,slice,lower⟩
+    obtain_dep ⟨v,node,model,root,slice,lower⟩ := h (fun j => [i,q,κ,L,F].get j) ⟨entry,payload⟩
+    exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,node,model,root,slice,lower⟩
   · intro h v hp
-    obtain ⟨c,X,R,C,q,γ,V,t,node,model,root,slice,lower⟩ := h (v 0) (v 1) (v 2) (v 3) (v 4) hp.1 hp.2
-    exact ⟨(fun i => [c,X,R,C,q,γ,V,t].get i),node,model,root,slice,lower⟩
+    obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,root,slice,lower⟩ := h (v 0) (v 1) (v 2) (v 3) (v 4) hp.1 hp.2
+    exact_pack ⟨(fun i => [c,X,R,C,q,γ,V,t].get i),node,model,root,slice,lower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

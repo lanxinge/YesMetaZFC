@@ -22,12 +22,12 @@ set_predicate Td_node_program_d / td_node_program0_m (ω e l i j z) bound in M
 
 theorem td_node_program0_closed_l : td_node_program0_m.FreeClosed := td_node_program0_m_freeClosed
 
-def Td_node_code_d (n i j z p s k : M.Domain) : Prop :=
+noncomputable def Td_node_code_d (n i j z p s k : M.Domain) : Prop :=
   ∃ C a b, KPair_d M p z C ∧ KPair_d M a s s ∧ KPair_d M b k k ∧
     (∀ x, M.mem x n → Rd_entry_d x x C) ∧ Rd_entry_d i a C ∧ Rd_entry_d j b C
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 编译原两组程序，其全部自由参数均为原生自然数。 -/
 theorem td_node_program_l {ω e l b : M.Domain} (hw : M.IsOmega ω)
@@ -39,8 +39,8 @@ theorem td_node_program_l {ω e l b : M.Domain} (hw : M.IsOmega ω)
     ⌜(Descriptive.gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
   let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ¬ ⌜(Descriptive.gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  obtain ⟨O,hO⟩ := ZF.separation_exists_d hZF ψ ρ l
-  obtain ⟨E,hE⟩ := ZF.separation_exists_d hZF φ ρ l
+  obtain_dep ⟨O,hO⟩ := ZF.separation_exists_d hZF ψ ρ l
+  obtain_dep ⟨E,hE⟩ := ZF.separation_exists_d hZF φ ρ l
   have od x : ψ.denote ρ x ↔ x ≠ e ∧ ¬ Descriptive.Gm_even_d I ω x := by
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Descriptive.gm_even_sat_l I hZF.1]
@@ -51,8 +51,8 @@ theorem td_node_program_l {ω e l b : M.Domain} (hw : M.IsOmega ω)
     rfl
   have odd x := (hO x).trans (and_congr_right fun _ => od x)
   have even x := (hE x).trans (and_congr_right fun _ => ev x)
-  obtain ⟨a,m,G,u,form,read⟩ := td_node_build_l hZF (A := O) (B := E) hw hl hb he lb σ hs
-  obtain ⟨z,code⟩ := sc_num_exists_l I hZF hw form
+  obtain_dep ⟨a,m,G,u,form,read⟩ := td_node_build_l hZF (A := O) (B := E) hw hl hb he lb σ hs
+  obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hw form
   refine ⟨z,sc_num_natural_l I hZF hw code,fun c X R f S s k model trans fn root real len => ?_⟩
   have groups g h : (Td_group_d I O l f g ∧ Td_group_d I E l f h) ↔ Td_groups_d I ω e l f g h := by
     have part (A y : M.Domain) (P : M.Domain → Prop)
@@ -80,23 +80,23 @@ theorem Td_node_program_d.query_l {ω e l i j z n U D p s k : M.Domain}
     (program : Td_node_program_d I ω e l i j z)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D)
     (code : Td_node_code_d n i j z p s k) : Td_node_query_d I ω e n l U D s k p := by
-  obtain ⟨C,a,b,pair,sa,kb,original,si,kj⟩ := code
-  obtain ⟨N,F,names,seq,prod⟩ := pool
-  obtain ⟨z',hz,C',hC,cp⟩ := (prod p).mp hp
-  obtain ⟨ez,eC⟩ := kpair_injective_l M cp pair
+  obtain_dep ⟨C,a,b,pair,sa,kb,original,si,kj⟩ := code
+  obtain_dep ⟨N,F,names,seq,prod⟩ := pool
+  obtain_dep ⟨z',hz,C',hC,cp⟩ := (prod p).mp hp
+  obtain_dep ⟨ez,eC⟩ := kpair_injective_l M cp pair
   subst z' C'
-  obtain ⟨t,ht,column⟩ := (seq C).mp hC
+  obtain_dep ⟨t,ht,column⟩ := (seq C).mp hC
   refine ⟨hp,fun c X R r δ T S model trans type root => ?_⟩
   have ord := hw.members_areOrdinals (ZF.modelsKP hZF) n type.finite
-  obtain ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF ord type.tuple type.point type.constants names
+  obtain_dep ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF ord type.tuple type.point type.constants names
     (fn0_of_function_l (ZF.modelsKP hZF) column)
-  obtain ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
+  obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value x y v (xy : Rd_entry_d x y C) (yv : Tn_value_d n r δ y v) : Rd_entry_d x v f :=
     (fill.2 x v).mpr ⟨hw.transitive (ZF.modelsKP hZF) t ht x (column.input_mem_of_pairMember xy),
       Or.inl ⟨column.input_mem_of_pairMember xy,(assign.2 x v).mpr ⟨y,xy,yv⟩⟩⟩
   have same x v (hx : M.mem x n) : Rd_entry_d x v r ↔ Rd_entry_d x v f := by
     refine ⟨fun xv => value x x v (original x hx) (Or.inl xv),fun xv => ?_⟩
-    obtain ⟨y,_,xy⟩ := type.tuple.2.1 x hx
+    obtain_dep ⟨y,_,xy⟩ := type.tuple.2.1 x hx
     exact ff.1.2 x y v (value x x y (original x hx) (Or.inl xy)) xv ▸ xy
   have groups g h : Td_groups_d I ω e l f g h ↔ Td_groups_d I ω e l r g h := by
     unfold Td_groups_d
@@ -118,20 +118,20 @@ theorem td_node_query_program_l {ω e n l U D s k : M.Domain} (hw : M.IsOmega ω
     (pool : Tt_pool_d I ω n U D) (hs : M.mem s U) (hk : M.mem k U) :
     ∃ i j z p, M.mem i ω ∧ M.mem j ω ∧ Td_node_program_d I ω e l i j z ∧
       Td_node_code_d n i j z p s k ∧ Td_node_query_d I ω e n l U D s k p := by
-  obtain ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hw hn 2
+  obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hw hn 2
   have ln := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive l hl
-  obtain ⟨z,program⟩ := td_node_program_l hZF hw (hw.transitive (ZF.modelsKP hZF) n hn l hl)
+  obtain_dep ⟨z,program⟩ := td_node_program_l hZF hw (hw.transitive (ZF.modelsKP hZF) n hn l hl)
     hb he (fun x hx => nb x (ln x hx)) σ bound
-  obtain ⟨N,F,names,seq,prod⟩ := pool
-  obtain ⟨a,sa⟩ := (I).total s s
-  obtain ⟨d,kd⟩ := (I).total k k
-  obtain ⟨C,column,original,params⟩ := columns U N names (Fin.cases a (fun _ => d))
+  obtain_dep ⟨N,F,names,seq,prod⟩ := pool
+  obtain_dep ⟨a,sa⟩ := (I).total s s
+  obtain_dep ⟨d,kd⟩ := (I).total k k
+  obtain_dep ⟨C,column,original,params⟩ := columns U N names (Fin.cases a (fun _ => d))
     (Fin.cases ((names a).mpr (Or.inr (Or.inr ⟨s,hs,sa⟩)))
       (fun _ => (names d).mpr (Or.inr (Or.inr ⟨k,hk,kd⟩))))
-  obtain ⟨p,pair⟩ := (I).total z C
+  obtain_dep ⟨p,pair⟩ := (I).total z C
   have hp := (prod p).mpr ⟨z,program.1,C,(seq C).mpr ⟨b,hb,column⟩,pair⟩
   have code : Td_node_code_d n (σ 0) (σ 1) z p s k := ⟨C,a,d,pair,sa,kd,original,params 0,params 1⟩
-  exact ⟨σ 0,σ 1,z,p,hw.transitive (ZF.modelsKP hZF) b hb _ (bound 0),
+  exact_pack ⟨σ 0,σ 1,z,p,hw.transitive (ZF.modelsKP hZF) b hb _ (bound 0),
     hw.transitive (ZF.modelsKP hZF) b hb _ (bound 1),program,code,
     program.query_l hZF hw hl he ⟨N,F,names,seq,prod⟩ hp code⟩
 

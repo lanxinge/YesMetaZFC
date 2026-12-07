@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.control_card_l {ω X R μ K η C : M.Domain}
     (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
@@ -20,7 +20,7 @@ theorem Tg_context_d.control_card_l {ω X R μ K η C : M.Domain}
   have rules := valid.2.2.1
   simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have omega := (Formula.satisfies_isOmega_iff ..).mp rules.1
-  obtain ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ..).mp rules.2.2.2.2.2.1
+  obtain_dep ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ..).mp rules.2.2.2.2.2.1
   have ew := ext.eq_of_same_members w (ρ.bound 0)
     (fun x => ⟨omega'.2 (ρ.bound 0) omega.1 x, omega.2 w omega'.1 x⟩)
   have card : Formula.satisfies ρ (sc_inaccessible_m (.bound 0) (.bound 5)) := by

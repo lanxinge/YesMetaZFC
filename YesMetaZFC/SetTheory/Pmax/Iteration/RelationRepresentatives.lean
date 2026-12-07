@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel
 universe u v w
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 section Image
 variable {L : Structure.{v}} {K : Structure.{w}} (e : L.Domain → K.Domain) (ei : Function.Injective e)
@@ -40,7 +40,7 @@ private theorem il_union_image_l (l : L.Models KP) (k : K.Models KP) (a b : L.Do
 end Image
 
 /-- 源模型自己拥有的全部函数码及其实际坐标图。 -/
-def Il_rel_family_d {c X R E t κ : M.Domain} (src : Smdl_d I c X R) (k : M.mem κ X) (G : M.Domain) : Prop :=
+noncomputable def Il_rel_family_d {c X R E t κ : M.Domain} (src : Smdl_d I c X R) (k : M.mem κ X) (G : M.Domain) : Prop :=
   let L := smdl_structure_l I (R := R) src.2.1
   ∀ g, M.mem g G ↔ Fn0_d E X g ∧
     ∃ B f : L.Domain, Fn0_d (⟨κ,k⟩ : L.Domain) B f ∧ Rc_graph_d I X R t f.val g
@@ -73,10 +73,10 @@ theorem il_cut_trace_l {B : M.Domain}
   intro A
   constructor
   · intro h
-    obtain ⟨Q,qN,trace⟩ := (source A).mp h
+    obtain_dep ⟨Q,qN,trace⟩ := (source A).mp h
     let a : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1).Domain := ⟨Q,qN⟩
     let k : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1).Domain := ⟨κ,sub.subset κ κD⟩
-    obtain ⟨F,inter⟩ := KP.intersection_exists_d kpN a k
+    obtain_dep ⟨F,inter⟩ := KP.intersection_exists_d kpN a k
     have fk : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1).MemberSubset F k := fun x h => ((inter x).mp h).2
     have fD : M.mem F.val D := (cut F.val).mpr (budget.2.2.2.2.1 k ((cut κ).mp κD) F fk)
     refine ⟨F.val,fD,fun x => (trace x).trans (and_congr_right fun xe => ?_)⟩
@@ -118,7 +118,7 @@ theorem il_cut_representatives_l (big : Fn0_d E N t) :
   have full := il_cut_map_full_l Z sub mN cut tr
   let k : L.Domain := ⟨κ,κD⟩
   let h : K.Domain := ⟨m,mN⟩
-  obtain ⟨small,cd⟩ := il_cut_coordinates_l Z sub mN κD cut tr coords rows big
+  obtain_dep ⟨small,cd⟩ := il_cut_coordinates_l Z sub mN κD cut tr coords rows big
   have smallDom s x (sx : Rd_entry_d s x t) : Rd_entry_d x κ S := by
     obtain ⟨se,rfl⟩ := (rows s x).mp sx
     exact cd _ se
@@ -129,17 +129,17 @@ theorem il_cut_representatives_l (big : Fn0_d E N t) :
     (kpD.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun x => eq x.val x.property))
   have extK : Rf_ext_d I N R := fun a ha b hb eq => congrArg (fun x : K.Domain => x.val)
     (kpN.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun x => eq x.val x.property))
-  obtain ⟨F,fs,_⟩ := smdl_function_family_l Z sub.target extL k small smallDom
-  obtain ⟨G,gs,_⟩ := smdl_function_family_l Z sub.source extK (e k) big bigDom
+  obtain_dep ⟨F,fs,_⟩ := smdl_function_family_l Z sub.target extL k small smallDom
+  obtain_dep ⟨G,gs,_⟩ := smdl_function_family_l Z sub.source extK (e k) big bigDom
   have specF : Il_rel_family_d (E := E) (t := t) Z sub.target κD F := fun g => (fs g).trans
     (and_congr_right fun fn => exists_congr fun B => exists_congr fun f => and_congr_right fun _ =>
       (rc_graph_native_l I sub.target.2.1 kpD.1 small fn f).symm)
   have specG : Il_rel_family_d (E := E) (t := t) Z sub.source (sub.subset κ κD) G := fun g => (gs g).trans
     (and_congr_right fun fn => exists_congr fun B => exists_congr fun f => and_congr_right fun _ =>
       (rc_graph_native_l I sub.source.2.1 kpN.1 big fn f).symm)
-  refine ⟨F,G,specF,specG,?_,?_⟩
+  refine_pack ⟨F,G,specF,specG,?_,?_⟩
   · intro g hg
-    obtain ⟨fd,B,f,ff,dec⟩ := (specF g).mp hg
+    obtain_dep ⟨fd,B,f,ff,dec⟩ := (specF g).mp hg
     have gn := fd.mono_target_l sub.subset
     have fgn := (il_fn_image_l e ei full kpD.1 kpN.1 k B f).mp ff
     refine (specG g).mpr ⟨gn,e B,e f,fgn,
@@ -155,21 +155,21 @@ theorem il_cut_representatives_l (big : Fn0_d E N t) :
       exact ((rc_graph_native_l I sub.target.2.1 kpD.1 small fd f).mp dec s x₀ y₀ sx).trans
         (xx ▸ yy ▸ (il_entry_image_l e ei full kpD.1 kpN.1 x₀ y₀ f))
     · exact iff_of_false (fun h => yD (fd.bound_l h).2) (fun h => by
-        obtain ⟨z,_,ez⟩ := (full B y).mp (fgn.bound_l h).2
+        obtain_dep ⟨z,_,ez⟩ := (full B y).mp (fgn.bound_l h).2
         exact yD (congrArg (fun x : K.Domain => x.val) ez ▸ z.property))
   · dsimp only
     intro g f gg hf ff dec
     have gn := ((specG g).mp gg).1
     let f₀ : L.Domain := ⟨f.val,hf⟩
     have ef : e f₀ = f := Subtype.ext rfl
-    obtain ⟨B,ub⟩ := KP.exists_union kpD f₀
-    obtain ⟨C,uc⟩ := KP.exists_union kpD B
+    obtain_dep ⟨B,ub⟩ := KP.exists_union kpD f₀
+    obtain_dep ⟨C,uc⟩ := KP.exists_union kpD B
     have eb := (il_union_image_l e ei full kpD kpN f₀ B).mp ub
     have ec := (il_union_image_l e ei full kpD kpN B C).mp uc
     have base : Fn0_d (e k) h (e f₀) := ef.symm ▸ ff
     have ff' : Fn0_d (e k) (e C) (e f₀) := base.retarget_l (fun x y xy => by
-      obtain ⟨p,hp,pf⟩ := xy
-      obtain ⟨_,q,_,pair,pp⟩ := hp
+      obtain_dep ⟨p,hp,pf⟩ := xy
+      obtain_dep ⟨_,q,_,pair,pp⟩ := hp
       exact (ec y).mpr ⟨q,(eb q).mpr ⟨p,pf,(pp q).mpr (.inr rfl)⟩,(pair y).mpr (.inr rfl)⟩)
     have ff₀ := (il_fn_image_l e ei full kpD.1 kpN.1 k C f₀).mpr ff'
     have bigChart := (rc_graph_native_l I sub.source.2.1 kpN.1 big gn f).mp dec

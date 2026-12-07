@@ -15,19 +15,19 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-abbrev mem (𝒩 : Structure.{0,0,0,x} S) (left right : 𝒩.Carrier s) :=
+noncomputable abbrev mem (𝒩 : Structure.{0,0,0,x} S) (left right : 𝒩.Carrier s) :=
   𝒩.relInterp .membership (.cons left (.cons right .nil))
-abbrev z (𝒩 : Structure.{0,0,0,x} S) := 𝒩.funcInterp .emptySet .nil
-abbrev w (𝒩 : Structure.{0,0,0,x} S) := 𝒩.funcInterp .omega .nil
-abbrev suc (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .successor (.cons a .nil)
-abbrev sum (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalAddition (.cons a (.cons b .nil))
-abbrev product (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalMultiplication (.cons a (.cons b .nil))
-abbrev power (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalExponentiation (.cons a (.cons b .nil))
-abbrev pair (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .godelPairing (.cons a (.cons b .nil))
+noncomputable abbrev z (𝒩 : Structure.{0,0,0,x} S) := 𝒩.funcInterp .emptySet .nil
+noncomputable abbrev w (𝒩 : Structure.{0,0,0,x} S) := 𝒩.funcInterp .omega .nil
+noncomputable abbrev suc (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .successor (.cons a .nil)
+noncomputable abbrev sum (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalAddition (.cons a (.cons b .nil))
+noncomputable abbrev product (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalMultiplication (.cons a (.cons b .nil))
+noncomputable abbrev power (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalExponentiation (.cons a (.cons b .nil))
+noncomputable abbrev pair (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .godelPairing (.cons a (.cons b .nil))
 
 theorem addition_upper_correct (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
     (natural_addition_upper_bound_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies

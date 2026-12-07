@@ -133,7 +133,7 @@ theorem extensionality_instance_derives
     Context.substituteFree, FreshVariable.extendContext] using hInstanceInContext
 
 /-- 以一个规范 fresh 元素描述集合的通用成员规格。 -/
-def membership_specification {bound free : SetContext}
+noncomputable def membership_specification {bound free : SetContext}
     (candidate : SetTerm bound free)
     (condition : SetFormula bound (SetSort.set :: free)) :
     SetFormula bound free :=

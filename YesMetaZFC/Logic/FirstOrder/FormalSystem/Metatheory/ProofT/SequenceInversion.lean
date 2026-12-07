@@ -26,13 +26,13 @@ set_option autoImplicit false
 /-! ## 宿主侧规范有限图 -/
 
 /-- 自然数列表对应的标准有限图。 -/
-def nat_sequence_graph_term {bound free : SetContext}
+noncomputable def nat_sequence_graph_term {bound free : SetContext}
     (tokens : List Nat) : SetTerm bound free :=
   standard_sequence_from 0 <|
     tokens.map fun token => numₘ(token)
 
 /-- 二维自然数列表对应的标准有限图。 -/
-def proof_sequence_graph_term {bound free : SetContext}
+noncomputable def proof_sequence_graph_term {bound free : SetContext}
     (rows : List (List Nat)) : SetTerm bound free :=
   standard_sequence_from 0 <|
     rows.map fun row => nat_sequence_graph_term row

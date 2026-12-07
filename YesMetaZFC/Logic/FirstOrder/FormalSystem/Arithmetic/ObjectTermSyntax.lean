@@ -14,52 +14,52 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
-def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
-def rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
+noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
+noncomputable def cons {n : Nat} (head tail : Expr n) : Expr n := .succ (.pair (.literal 1) (.pair head tail))
+noncomputable def rawNode {n : Nat} (tag : Nat) (fields : Expr n) : Expr n := .succ (.pair (.literal tag) fields)
 
-def variableRule (isFree : Bool) : Rule where
+noncomputable def variableRule (isFree : Bool) : Rule where
   arity := 3
   head := node 0 [.var 0, .var 1, node (if isFree then 1 else 0) [rawNodeVar]]
   guards := [(.var 2, .var (if isFree then 1 else 0))]
 where rawNodeVar : Expr 3 := .node (.var 2) []
 
-def applicationRule (symbol : FunctionSymbol) : Rule where
+noncomputable def applicationRule (symbol : FunctionSymbol) : Rule where
   arity := 3
   head := node 0 [.var 0, .var 1, rawNode 2 (cons (node symbol.ctorIdx []) (.var 2))]
   premises := [node 1 [.var 0, .var 1, .literal (signature.funcDomain symbol).length, .var 2]]
 
-def nilRule : Rule where
+noncomputable def nilRule : Rule where
   arity := 2
   head := node 1 [.var 0, .var 1, .literal 0, .list []]
 
-def consRule : Rule where
+noncomputable def consRule : Rule where
   arity := 5
   head := node 1 [.var 0, .var 1, .succ (.var 2), cons (.var 3) (.var 4)]
   premises := [node 0 [.var 0, .var 1, .var 3] , node 1 [.var 0, .var 1, .var 2, .var 4]]
 
-def parameterNilRule : Rule where
+noncomputable def parameterNilRule : Rule where
   arity := 1
   head := node 2 [.var 0, .literal 0, node 0 []]
 
-def parameterConsRule : Rule where
+noncomputable def parameterConsRule : Rule where
   arity := 4
   head := node 2 [.var 0, .succ (.var 1), node 0 [.var 2, .var 3]]
   premises := [node 0 [.literal 0, .var 0, .var 2] , node 2 [.var 0, .var 1, .var 3]]
 
-def envelopeRule : Rule where
+noncomputable def envelopeRule : Rule where
   arity := 3
   head := node 3 [.var 0, node 0 [.node (.var 1) [] , .var 2]]
   premises := [node 2 [.var 1, .var 0, .var 2]]
 
-def termRules : List Rule := [variableRule false, variableRule true] ++
+noncomputable def termRules : List Rule := [variableRule false, variableRule true] ++
   SyntaxDecode.functionSymbols.toList.map applicationRule
-def argumentRules : List Rule := [nilRule, consRule]
-def parameterRules : List Rule := [parameterNilRule, parameterConsRule, envelopeRule]
-def rules : List Rule := termRules ++ argumentRules ++ parameterRules
+noncomputable def argumentRules : List Rule := [nilRule, consRule]
+noncomputable def parameterRules : List Rule := [parameterNilRule, parameterConsRule, envelopeRule]
+noncomputable def rules : List Rule := termRules ++ argumentRules ++ parameterRules
 
-theorem symbol_mem (symbol : FunctionSymbol) : symbol ∈ SyntaxDecode.functionSymbols.toList := by
-  cases symbol <;> simp [SyntaxDecode.functionSymbols]
+theorem symbol_mem (symbol : FunctionSymbol) : symbol ∈ SyntaxDecode.functionSymbols.toList :=
+  Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.function_roundtrip symbol))
 
 theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome := by
   simp only [rules, termRules, argumentRules, parameterRules, List.mem_append,
@@ -97,10 +97,10 @@ theorem rulesFor_two : rulesFor rules 2 = [parameterNilRule, parameterConsRule] 
 
 theorem rulesFor_three : rulesFor rules 3 = [envelopeRule] := rfl
 
-def termCondition {bound free : SetContext} (boundCount freeCount input : SetTerm bound free) :
+noncomputable def termCondition {bound free : SetContext} (boundCount freeCount input : SetTerm bound free) :
     SetFormula bound free := ObjectHorn.condition rules (IntrinsicQuotation.node 0 [boundCount, freeCount, input])
 
-def parameterCondition {bound free : SetContext} (count input : SetTerm bound free) :
+noncomputable def parameterCondition {bound free : SetContext} (count input : SetTerm bound free) :
     SetFormula bound free := ObjectHorn.condition rules (IntrinsicQuotation.node 3 [count, input])
 
 theorem term_delta0 {bound free : SetContext} (boundCount freeCount input : SetTerm bound free) :

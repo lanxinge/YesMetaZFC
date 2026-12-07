@@ -17,9 +17,9 @@ theorem l_finite_bound_l (hM : M.Models KPi) {n} (e : Fin n → M.Domain) (he : 
     obtain ⟨U, hu⟩ := jh_value_exists_l hM a
     exact ⟨a, U, ⟨Structure.IsOrdinal.of_no_members ha, hu⟩, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain ⟨a, U, ha, hU⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
+    obtain_dep ⟨a, U, ha, hU⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
     obtain ⟨S, hs⟩ := KP.exists_insert hKP U (e 0)
-    obtain ⟨b, V, hb, hv⟩ := l_bound_l hM (X := S) (fun x hx => ((hs x).mp hx).elim
+    obtain_dep ⟨b, V, hb, hv⟩ := l_bound_l hM (X := S) (fun x hx => ((hs x).mp hx).elim
       (fun hx => ⟨a, U, ha, hx⟩) (fun hx => hx.symm ▸ he 0))
     exact ⟨b, V, hb, Fin.cases (hv _ ((hs _).mpr (Or.inr rfl)))
       (fun i => hv _ ((hs _).mpr (Or.inl (hU i))))⟩
@@ -28,11 +28,11 @@ theorem l_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n) (ρ : 
     (hρ : ∀ i, L_d (ρ.bound i)) {X : M.Domain} (hX : L_d X) :
     ∃ Y, L_d Y ∧ ∀ x, M.mem x Y ↔ M.mem x X ∧ φ.toUnarySchema.denote ρ x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (ρ.push X).bound (Fin.cases hX hρ)
-  obtain ⟨s, ho, hs⟩ := KP.ordinal_successor_l hKP ha.1
+  obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (ρ.push X).bound (Fin.cases hX hρ)
+  obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l hKP ha.1
   obtain ⟨C, hc⟩ := jh_value_exists_l hM s
   have hstep := jh_step_spec_l hM (jh_successor_l hM ha.1 hs ha.2 hc)
-  obtain ⟨Y, hy, hY⟩ := rd_separation_l hKP hstep.1 (jh_value_transitive_l hM hc)
+  obtain_dep ⟨Y, hy, hY⟩ := rd_separation_l hKP hstep.1 (jh_value_transitive_l hM hc)
     hstep.2.2 (jh_value_transitive_l hM ha.2) φ ρ (fun i => hU i.succ) (hU 0)
   exact ⟨Y, ⟨s, C, ⟨ho, hc⟩, hy⟩, hY⟩
 
@@ -47,9 +47,9 @@ theorem l_ordinal_l (hM : M.Models KPi) {a : M.Domain} (ha : M.IsOrdinal a) : L_
   intro b ih
   apply (hφ b).mpr
   intro hb
-  obtain ⟨c, U, hc, hU⟩ := l_bound_l hM (fun x hx => (hφ x).mp (ih x hx) (hb.mem hx))
+  obtain_dep ⟨c, U, hc, hU⟩ := l_bound_l hM (fun x hx => (hφ x).mp (ih x hx) (hb.mem hx))
   let ψ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
-  obtain ⟨D, hd, hD'⟩ := l_separation_l hM ψ (jh_env_l a) (fun i => Fin.elim0 i) (l_layer_l hM hc)
+  obtain_dep ⟨D, hd, hD'⟩ := l_separation_l hM ψ (jh_env_l a) (fun i => Fin.elim0 i) (l_layer_l hM hc)
   have hD x : M.mem x D ↔ M.mem x U ∧ M.IsOrdinal x :=
     (hD' x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have ht : M.TransitiveSet D := fun x hx y hy => (hD y).mpr

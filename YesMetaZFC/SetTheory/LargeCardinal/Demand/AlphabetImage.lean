@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.demand_alphabet_l {ω c X R d Y S j : M.Domain}
     (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
@@ -81,9 +81,9 @@ theorem Smap_d.demand_alphabet_unique_l
     (target : Td_alphabet_d (w 0) A B) :
     (w 1 = A) ∧ (w 2 = B) ∧
       (smdl_structure_l I (R := S) my.2.1).mem (w 3) A := by
-  obtain ⟨transported, _, chosen'⟩ := Smap_d.demand_alphabet_l hZF hw mx my map
+  obtain_dep ⟨transported, _, chosen'⟩ := Smap_d.demand_alphabet_l hZF hw mx my map
     ext v w points alphabet disjoint chosen
-  obtain ⟨eqA, eqB⟩ := Td_alphabet_d.ext_l targetExt transported target
+  obtain_dep ⟨eqA, eqB⟩ := Td_alphabet_d.ext_l targetExt transported target
   exact ⟨eqA, eqB, eqA ▸ chosen'⟩
 
 /-! 初等图的总性实际产生目标四点，并保留其图成员性与不交性。

@@ -11,13 +11,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Er_maps_d (ω N T κ z k k' π σ : M.Domain) : Prop :=
+noncomputable def Er_maps_d (ω N T κ z k k' π σ : M.Domain) : Prop :=
   ∀ n m d a a' A A', M.mem n ω → Rd_entry_d n m z → Er_space_d I N T κ m d →
     M.mem a N → (∀ x, M.mem x N → Rd_entry_d x a T → Rd_entry_d x d T) →
     Rd_entry_d a A k → Rd_entry_d a a' σ → Rd_entry_d A A' π → Rd_entry_d a' A' k'
 
 variable (hZF : M.Models ZF)
-local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ea_maps_d.raw_l {ω κ N T N' X Y c Γ Γ' z k k' π σ : M.Domain}
     (h : Ea_maps_d ω κ X π σ) (fs : Fs_read_d ω N) (mx : Smem_d Kp c N T) (hκ : M.mem κ N)
@@ -63,14 +63,14 @@ theorem Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ �
   have ep' := py.native_l Kp parent'.2.1
   let x₀ : (smdl_structure_l Kp (R := T) mx.2.1).Domain := ⟨x, hx⟩
   let x₁ : (smdl_structure_l Kp (R := T') my.2.1).Domain := ⟨x', map.1.1.output_mem_of_pairMember hxx⟩
-  obtain ⟨a, singleton⟩ := single
+  obtain_dep ⟨a, singleton⟩ := single
   have sub y (hy : M.mem y N) (hya : Rd_entry_d y a.val T) : Rd_entry_d y d T := by
     have eq : y = x := congrArg Subtype.val (((singleton ⟨y, hy⟩).mp hya).elim id id)
     exact eq.symm ▸ hxd
-  obtain ⟨_, _, front, _⟩ := agree.powers n m d hn hnm space
-  obtain ⟨B, hB, haB⟩ := agree.injection.1.2.2 a.val (front a.val a.property sub)
-  obtain ⟨a', ha', haa⟩ := map.1.1.2.2 a.val a.property
-  obtain ⟨B', hB', hBB⟩ := copy.1.1.2.2 B hB
+  obtain_dep ⟨_, _, front, _⟩ := agree.powers n m d hn hnm space
+  obtain_dep ⟨B, hB, haB⟩ := agree.injection.1.2.2 a.val (front a.val a.property sub)
+  obtain_dep ⟨a', ha', haa⟩ := map.1.1.2.2 a.val a.property
+  obtain_dep ⟨B', hB', hBB⟩ := copy.1.1.2.2 B hB
   have haB' := maps n m d a.val a' B B' hn hnm space a.property sub haB haa hBB
   let a₁ : (smdl_structure_l Kp (R := T') my.2.1).Domain := ⟨a', ha'⟩
   let ρ : Env (smdl_structure_l Kp (R := T) mx.2.1) 2 := ⟨Fin.cases a (fun _ => x₀), fun _ => a⟩
@@ -86,7 +86,7 @@ theorem Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ �
     intro y
     constructor
     · intro hy
-      obtain ⟨s, hsa, hsy⟩ := (agree.predecessors a.val B haB y.val).mp hy
+      obtain_dep ⟨s, hsa, hsy⟩ := (agree.predecessors a.val B haB y.val).mp hy
       have hs := agree.domain s (agree.injection.1.input_mem_of_pairMember hsy)
       have eq : s = x := congrArg Subtype.val (((singleton ⟨s, hs⟩).mp hsa).elim id id)
       exact Or.inl (Subtype.ext (agree.injection.1.1.2 x y.val A (eq ▸ hsy) hxA))
@@ -100,7 +100,7 @@ theorem Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ �
   have singleB' : Pair_d (smdl_structure_l Kp (R := S) parent'.2.1) B₁ A₁ A₁ :=
     (pair0_sat_l ep' ..).mp ((smap_source_l Kp hZF hω parent parent' copy (pair0_m .newest (.bound 1) (.bound 1))
       (by simp -implicitDefEqProofs) ρ₀ η₀ (Fin.cases hBB (fun _ => hAA))).mp ((pair0_sat_l ep ..).mpr singleB))
-  obtain ⟨s, hsa, hsA⟩ := (agree'.predecessors a' B' haB' A').mp ((singleB' A₁).mpr (Or.inl rfl))
+  obtain_dep ⟨s, hsa, hsA⟩ := (agree'.predecessors a' B' haB' A').mp ((singleB' A₁).mpr (Or.inl rfl))
   have hs := agree'.domain s (agree'.injection.1.input_mem_of_pairMember hsA)
   have eq : s = x' := congrArg Subtype.val (((singleton' ⟨s, hs⟩).mp hsa).elim id id)
   exact eq ▸ hsA

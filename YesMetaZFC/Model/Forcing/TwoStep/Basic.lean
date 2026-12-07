@@ -13,11 +13,11 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-private def entry_body_m : Formula 1 3 := entry_m (.bound 1) (.bound 0) (.bound 2)
+private noncomputable def entry_body_m : Formula 1 3 := entry_m (.bound 1) (.bound 0) (.bound 2)
 @[simp] private theorem rel_closed_l : entry_body_m.FreeClosed := entry_m_freeClosed _ _ _ rfl rfl rfl
 
 /-- 关系公式的变量代入统一在原 AST 上完成，供二步序与被迫使的序公理共用。 -/
-def rel_at_m {n} (s t T : Term n) : Formula 1 n :=
+noncomputable def rel_at_m {n} (s t T : Term n) : Formula 1 n :=
   entry_body_m.bind (Fin.cases t (Fin.cases s (fun _ => T)))
 @[simp] theorem rel_at_closed_l {n} (s t T : Term n)
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) (hT : T.freeSupport = []) : (rel_at_m s t T).FreeClosed :=
@@ -29,7 +29,7 @@ theorem rel_at_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
   simp only [rel_at_m, Formula.satisfies_bind, entry_body_m, entry_sat_l M hE]
   rfl
 
-def Preord_d (M : SetTheory.Structure.{u}) (A T : M.Domain) : Prop :=
+noncomputable def Preord_d (M : SetTheory.Structure.{u}) (A T : M.Domain) : Prop :=
   (∀ s, M.mem s A → Entry_d M s s T) ∧
   ∀ s t v, M.mem s A → M.mem t A → M.mem v A → Entry_d M s t T → Entry_d M t v T → Entry_d M s v T
 
@@ -70,7 +70,7 @@ theorem preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T : 
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
-  obtain ⟨D, _, hD⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ Q
+  obtain_dep ⟨D, _, hD⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ Q
   have hd p q : Entry_d M p q D ↔ M.mem p Q ∧ M.mem q Q ∧ Entry_d M p q T :=
     (hD p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l M hZF.1 _ _ _ _)
   have hc p q (hp : M.mem p Q) (hq : M.mem q Q) : Entry_d M p q T ↔ Entry_d M p q D :=
@@ -84,12 +84,12 @@ theorem preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T : 
 
 variable (M : SetTheory.Structure.{u})
 
-def rel_env_l (T s t : M.Domain) : Env M 3 :=
+noncomputable def rel_env_l (T s t : M.Domain) : Env M 3 :=
   ((⟨fun _ => T, fun _ => T⟩ : Env M 1).push s).push t
 
-def ord_env_l (A T : M.Domain) : Env M 2 := (⟨fun _ => T, fun _ => T⟩ : Env M 1).push A
+noncomputable def ord_env_l (A T : M.Domain) : Env M 2 := (⟨fun _ => T, fun _ => T⟩ : Env M 1).push A
 
-def Rel_force_d (B R z T p s t : M.Domain) : Prop := Forces_d M B R z entry_body_m (rel_env_l M T s t) p
+noncomputable def Rel_force_d (B R z T p s t : M.Domain) : Prop := Forces_d M B R z entry_body_m (rel_env_l M T s t) p
 
 attribute [local simp] rel_closed_l in
 set_predicate Rel_force_check_d / rel_force_m (B R z T p s t) in M
@@ -197,8 +197,8 @@ theorem rel_force_below_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
     (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) (hT : Qval_d M B R z U T D)
     (h : Entry_d (extension_l M hZF B R z U) x y D) :
     ∃ q, U q ∧ Below_d M B R z q p ∧ Rel_force_d M B R z T q s t := by
-  obtain ⟨r, hr, h⟩ := (rel_force_truth_l O hZF hU hs ht hT).mpr h
-  obtain ⟨q, hq, hqp, hqr⟩ := hU.directed p r hp hr
+  obtain_dep ⟨r, hr, h⟩ := (rel_force_truth_l O hZF hU hs ht hT).mpr h
+  obtain_dep ⟨q, hq, hqp, hqr⟩ := hU.directed p r hp hr
   have hq' := hU.proper q hq
   exact ⟨q, hq, ⟨hq'.1, hq'.2, hqp⟩,
     (rel_force_regular_l O hZF (qval_name_l hT) (qval_name_l hs) (qval_name_l ht)).1 r q

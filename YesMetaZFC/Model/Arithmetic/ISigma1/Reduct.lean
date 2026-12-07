@@ -7,8 +7,8 @@ namespace YesMetaZFC.Model.Arithmetic
 open Logic FirstOrder
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
 
 namespace ISigma1

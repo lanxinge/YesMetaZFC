@@ -11,13 +11,13 @@ open Definitional.Project InnerModel Internal LargeCardinal Descriptive Model.Fo
 universe u v s
 variable {M : Structure.{u}} {N : Structure.{v}} {E : Structure.{s}}
 variable (CM : M.Models ZFC) (W : N.Models ZF) (ZE : E.Models ZF)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "L" => ZF.modelsKP W
-local notation "D₀" => ZF.modelsKP ZE
-local notation "I" => kp_pair_l K
-local notation "J" => kp_pair_l L
-local notation "I₀" => kp_pair_l D₀
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "L" => ZF.modelsKP W
+local_alias "D₀" => ZF.modelsKP ZE
+local_alias "I" => kp_pair_l K
+local_alias "J" => kp_pair_l L
+local_alias "I₀" => kp_pair_l D₀
 
 /-- 对原条件及原加强逐点刻画的两个集合偏序具有同一载体和关系。 -/
 theorem co_generic_poset_eq_l {ω Ω z B R B' R' : N.Domain}
@@ -31,14 +31,14 @@ theorem co_generic_poset_eq_l {ω Ω z B R B' R' : N.Domain}
     exact (F.edges b a B₀ A).trans (G.edges b a B₀ A).symm
   refine ⟨rfl,W.1.eq_of_same_members _ _ fun x => ⟨?_,?_⟩⟩
   · intro hx
-    obtain ⟨a,b,tag⟩ := F.relation.1 x hx
-    obtain ⟨aB,bB⟩ := F.relation.2 a b ⟨x,tag,hx⟩
-    obtain ⟨y,tag',hy⟩ := (entries a b aB bB).mp ⟨x,tag,hx⟩
+    obtain_dep ⟨a,b,tag⟩ := F.relation.1 x hx
+    obtain_dep ⟨aB,bB⟩ := F.relation.2 a b ⟨x,tag,hx⟩
+    obtain_dep ⟨y,tag',hy⟩ := (entries a b aB bB).mp ⟨x,tag,hx⟩
     exact kpair_unique_l N W.1 tag' tag ▸ hy
   · intro hx
-    obtain ⟨a,b,tag⟩ := G.relation.1 x hx
-    obtain ⟨aB,bB⟩ := G.relation.2 a b ⟨x,tag,hx⟩
-    obtain ⟨y,tag',hy⟩ := (entries a b aB bB).mpr ⟨x,tag,hx⟩
+    obtain_dep ⟨a,b,tag⟩ := G.relation.1 x hx
+    obtain_dep ⟨aB,bB⟩ := G.relation.2 a b ⟨x,tag,hx⟩
+    obtain_dep ⟨y,tag',hy⟩ := (entries a b aB bB).mpr ⟨x,tag,hx⟩
     exact kpair_unique_l N W.1 tag' tag ▸ hy
 
 /-- 两次加强只有在同一条件码时高度相等，否则严格增加。 -/
@@ -91,13 +91,13 @@ theorem co_generic_history_union_l
         ∃ v, Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v := by
   have ewf : WellFounded N.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
   have zero' a (ha : M.mem a (e z)) : False := by
-    obtain ⟨b,bz,_⟩ := (ef z a).mp ha
+    obtain_dep ⟨b,bz,_⟩ := (ef z a).mp ha
     exact zero b bz
   have qualify q := co_condition_absolute_l W e ei ef CM (p := q) wf hw hw' hΩ' cover zero
   obtain ⟨P'⟩ := (qualify p).mp ⟨P⟩
-  obtain ⟨_,pc,_,pk,pU,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
-  obtain ⟨_,root⟩ := P.row_l W ewf hw
-  obtain ⟨_,root'⟩ := P'.row_l Z wf hw'
+  obtain_dep ⟨_,pc,_,pk,pU,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
+  obtain_dep ⟨_,root⟩ := P.row_l W ewf hw
+  obtain_dep ⟨_,root'⟩ := P'.row_l Z wf hw'
   have member {a b : N.Domain} : E.mem (j a) (j b) ↔ N.mem a b := image_member_l j ji jf
   have entry := image_entry_iff_l j ji jf (KP.exists_pair L) ZE.1
   have height {q} (Q : Co_pmax_condition_d W ω Ω z q) : N.mem Q.k.val Ω :=
@@ -107,16 +107,16 @@ theorem co_generic_history_union_l
         N.mem α S.k.val ∧ Co_pmax_lt_d W Q S := by
     have ok := hΩ.1.mem (height Q)
     have oa := hΩ.1.mem aΩ
-    obtain ⟨b,bΩ,ab,kb⟩ : ∃ b, N.mem b Ω ∧ (α = b ∨ N.mem α b) ∧ (Q.k.val = b ∨ N.mem Q.k.val b) := by
+    obtain_dep ⟨b,bΩ,ab,kb⟩ : ∃ b, N.mem b Ω ∧ (α = b ∨ N.mem α b) ∧ (Q.k.val = b ∨ N.mem Q.k.val b) := by
       rcases oa.trichotomy W.1 ok (KP.difference_exists_d L) (KP.intersection_exists_d L α Q.k.val) with eq | lt | gt
       · exact ⟨Q.k.val,height Q,.inl (W.1.eq_of_same_members _ _ eq),.inl rfl⟩
       · exact ⟨Q.k.val,height Q,.inr lt,.inl rfl⟩
       · exact ⟨α,aΩ,.inl rfl,.inr gt⟩
-    obtain ⟨r,gr,rq,S,bs⟩ := high b bΩ q gq
+    obtain_dep ⟨r,gr,rq,S,bs⟩ := high b bΩ q gq
     have os := hΩ.1.mem (height S)
     have as : N.mem α S.k.val := ab.elim (fun h => h.symm ▸ bs) (os.transitive b bs α)
     have ks : N.mem Q.k.val S.k.val := kb.elim (fun h => h.symm ▸ bs) (os.transitive b bs Q.k.val)
-    refine ⟨r,gr,rq,S,as,((ord.edges q r Q S).mp rq).resolve_left ?_⟩
+    refine_pack ⟨r,gr,rq,S,as,((ord.edges q r Q S).mp rq).resolve_left ?_⟩
     intro eq
     subst r
     have d : Q.D = S.D := congrFun (rt_tuple_inj_l Q.code S.code) 0
@@ -129,7 +129,7 @@ theorem co_generic_history_union_l
   have arch {q} (Q : Co_pmax_condition_d W ω Ω z q) (pq : Co_pmax_lt_d W P Q) :
       ∃ v, Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v := by
     obtain ⟨Q'⟩ := (qualify q).mp ⟨Q⟩
-    obtain ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw' zero' P' Q'
+    obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw' zero' P' Q'
       ((co_strength_absolute_l W CM e ei ef wf hw hw' zero P Q P' Q').mp pq)
     exact (cl_chain_archive_pull_l K L e ei ef
       (show Cl_chain_archive_d (e ω) (e z) (e P.c) (e P.k.val) (e P.J.val) (e P.a.val) (e q) v from
@@ -138,7 +138,7 @@ theorem co_generic_history_union_l
   let φ : UnarySchema 2 := {
     code := closedₛ .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
       (.neg (Formula.extensionalEq .newest (.bound 1))) }
-  obtain ⟨A,read⟩ := ZF.separation_exists_d ZE φ ρ X
+  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d ZE φ ρ X
   have aRead n : E.mem n A ↔ E.mem n X ∧ Rd_entry_d n (j p) (j R) ∧ n ≠ j p :=
     (read n).trans (and_congr_right fun _ => by
       apply (UnarySchema.read_open _ _ ρ n).trans
@@ -147,7 +147,7 @@ theorem co_generic_history_union_l
         ((Formula.satisfies_neg_iff ..).trans (not_congr (Formula.satisfies_extensionalEq_iff_eq ZE.1 ..))))
   have decode n (hn : E.mem n A) :
       ∃ q, j q = n ∧ G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, Co_pmax_lt_d W P Q := by
-    obtain ⟨hx,rp,ne⟩ := (aRead n).mp hn
+    obtain_dep ⟨hx,rp,ne⟩ := (aRead n).mp hn
     obtain ⟨q,hq,rfl⟩ := (hX n).mp hx
     obtain ⟨Q⟩ := (ord.carrier q).mp (generic.proper q hq).1
     have lt := ((ord.edges p q P Q).mp ((entry q p R).mpr rp)).resolve_left
@@ -162,35 +162,35 @@ theorem co_generic_history_union_l
   let certified n (v : Fin 19 → E.Domain) :=
     Cl_chain_archive_d (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j P.a.val) n v
   have supply n (hn : E.mem n A) : ∃ v, certified n v := by
-    obtain ⟨q,rfl,_,Q,pq⟩ := decode n hn
-    obtain ⟨v,av⟩ := arch Q pq
+    obtain_dep ⟨q,rfl,_,Q,pq⟩ := decode n hn
+    obtain_dep ⟨v,av⟩ := arch Q pq
     exact ⟨fun k => j (v k),(cl_chain_archive_image_l D₀ L j ji jf).mp av⟩
   have unique (k : Fin 19) (hk : k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 10)
       (n : E.Domain) (hn : E.mem n A) {v w} (av : certified n v) (aw : certified n w) : v k = w k := by
-    obtain ⟨q,rfl,_,Q,_⟩ := decode n hn
+    obtain_dep ⟨q,rfl,_,Q,_⟩ := decode n hn
     obtain ⟨Q'⟩ := (qualify q).mp ⟨Q⟩
-    obtain ⟨a,aa,ea⟩ := cl_chain_archive_pull_l D₀ L j ji jf av
-    obtain ⟨b,bb,eb⟩ := cl_chain_archive_pull_l D₀ L j ji jf aw
+    obtain_dep ⟨a,aa,ea⟩ := cl_chain_archive_pull_l D₀ L j ji jf av
+    obtain_dep ⟨b,bb,eb⟩ := cl_chain_archive_pull_l D₀ L j ji jf aw
     have eq := ei (cl_chain_archive_column_unique_l Z wf hw' zero' P' Q' root'
       (archiveM aa) (archiveM bb) k hk)
     exact (ea k).symm.trans ((congrArg j eq).trans (eb k))
-  obtain ⟨Q₀,qf,qd,qr⟩ := cl_chain_archive_collect_l ZE 3 supply (unique 3 (.inl rfl))
-  obtain ⟨F₀,ff,fd,fr⟩ := cl_chain_archive_collect_l ZE 4 supply (unique 4 (.inr (.inl rfl)))
-  obtain ⟨H₀,hf,hd,hr⟩ := cl_chain_archive_collect_l ZE 5 supply (unique 5 (.inr (.inr (.inl rfl))))
-  obtain ⟨C₀,cf,cd,cr⟩ := cl_chain_archive_collect_l ZE 10 supply (unique 10 (.inr (.inr (.inr rfl))))
-  obtain ⟨C,readC⟩ := ZF.exists_range_of_setFunction ZE I₀ cf cd
+  obtain_dep ⟨Q₀,qf,qd,qr⟩ := cl_chain_archive_collect_l ZE 3 supply (unique 3 (.inl rfl))
+  obtain_dep ⟨F₀,ff,fd,fr⟩ := cl_chain_archive_collect_l ZE 4 supply (unique 4 (.inr (.inl rfl)))
+  obtain_dep ⟨H₀,hf,hd,hr⟩ := cl_chain_archive_collect_l ZE 5 supply (unique 5 (.inr (.inr (.inl rfl))))
+  obtain_dep ⟨C₀,cf,cd,cr⟩ := cl_chain_archive_collect_l ZE 10 supply (unique 10 (.inr (.inr (.inr rfl))))
+  obtain_dep ⟨C,readC⟩ := ZF.exists_range_of_setFunction ZE I₀ cf cd
   have marks k : E.mem k C ↔ ∃ q, G q ∧ ∃ U : Co_pmax_condition_d W ω Ω z q,
       Co_pmax_lt_d W P U ∧ j U.k.val = k := by
     constructor
     · intro hk
-      obtain ⟨n,nk⟩ := (readC k).mp hk
-      obtain ⟨ha,v,av,eq⟩ := (cr n k).mp nk
-      obtain ⟨q,rfl,gq,U,lt⟩ := decode n ha
-      obtain ⟨a,aa,ea⟩ := cl_chain_archive_pull_l D₀ L j ji jf av
+      obtain_dep ⟨n,nk⟩ := (readC k).mp hk
+      obtain_dep ⟨ha,v,av,eq⟩ := (cr n k).mp nk
+      obtain_dep ⟨q,rfl,gq,U,lt⟩ := decode n ha
+      obtain_dep ⟨a,aa,ea⟩ := cl_chain_archive_pull_l D₀ L j ji jf av
       have ⟨_,a10,_⟩ := cl_chain_archive_read_l W hw P U root aa
       exact ⟨q,gq,U,lt,(congrArg j a10).symm.trans ((ea 10).trans eq)⟩
     · rintro ⟨q,gq,U,lt,rfl⟩
-      obtain ⟨v,av⟩ := arch U lt
+      obtain_dep ⟨v,av⟩ := arch U lt
       have ⟨_,v10,_⟩ := cl_chain_archive_read_l W hw P U root av
       exact (readC _).mpr ⟨j q,(cr _ _).mpr
         ⟨inA gq U lt,_,(cl_chain_archive_image_l D₀ L j ji jf).mp av,congrArg j v10⟩⟩
@@ -201,7 +201,7 @@ theorem co_generic_history_union_l
         (j q) (j (v 1)) (j (v 2)) (j (v 3)) (j (v 4)) (j (v 5)) := by
     have ha := inA hq Q pq
     have moved := (cl_chain_archive_image_l D₀ L j ji jf).mp av
-    obtain ⟨_,_,_,_,history,last,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P Q root av
+    obtain_dep ⟨_,_,_,_,history,last,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P Q root av
     refine ⟨(qr _ _).mpr ⟨ha,_,moved,rfl⟩,(fr _ _).mpr ⟨ha,_,moved,rfl⟩,
       (hr _ _).mpr ⟨ha,_,moved,rfl⟩,?_,
       co_trans_history_image_l W ZE j ji jf hw ow P.src P.kpD.1 history⟩
@@ -214,35 +214,35 @@ theorem co_generic_history_union_l
       Cl_prefix_row_d ZE (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j Ω) Q₀ F₀ H₀ n α T Q F H ∧
       E.SuccessorOf α k ∧ E.mem i k ∧ It_map_d F (j z) k f ∧ Rd_entry_d (j P.k.val) k f := by
     obtain ⟨t,ht,rfl⟩ := (jf Ω i).mp hi
-    obtain ⟨q,gq,_,Q,iq,pq⟩ := above gp P t ht
-    obtain ⟨v,av⟩ := arch Q pq
-    obtain ⟨_,_,_,_,_,last,_,_,_,zf,kf,_⟩ := cl_chain_archive_read_l W hw P Q root av
-    exact ⟨j Q.k.val,j q,j (v 1),j (v 2),j (v 3),j (v 4),j (v 5),j (v 14),row gq Q pq av,
+    obtain_dep ⟨q,gq,_,Q,iq,pq⟩ := above gp P t ht
+    obtain_dep ⟨v,av⟩ := arch Q pq
+    obtain_dep ⟨_,_,_,_,_,last,_,_,_,zf,kf,_⟩ := cl_chain_archive_read_l W hw P Q root av
+    exact_pack ⟨j Q.k.val,j q,j (v 1),j (v 2),j (v 3),j (v 4),j (v 5),j (v 14),row gq Q pq av,
       image_successor_l (hEN := ZE.1) j ji jf W.1 last,member.mpr iq,
       (co_history_leg_iff_l W ZE j ji jf).mp zf,(entry P.k.val Q.k.val (v 14)).mp kf⟩
   have rows n (hn : E.mem n A) : ∃ α T Q F H,
       Cl_prefix_row_d ZE (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j Ω) Q₀ F₀ H₀ n α T Q F H := by
-    obtain ⟨q,rfl,gq,Q,pq⟩ := decode n hn
-    obtain ⟨v,av⟩ := arch Q pq
-    exact ⟨_,_,_,_,_,row gq Q pq av⟩
+    obtain_dep ⟨q,rfl,gq,Q,pq⟩ := decode n hn
+    obtain_dep ⟨v,av⟩ := arch Q pq
+    exact_pack ⟨_,_,_,_,_,row gq Q pq av⟩
   have choose {n α T Q F H} (s : Cl_prefix_row_d ZE (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val)
       (j Ω) Q₀ F₀ H₀ n α T Q F H) :
       ∃ q, G q ∧ ∃ U : Co_pmax_condition_d W ω Ω z q, Co_pmax_lt_d W P U ∧
       ∃ v, Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v ∧
         α = j (v 1) ∧ Q = j (v 3) ∧ F = j (v 4) ∧ H = j (v 5) := by
-    obtain ⟨q,rfl,gq,U,pq⟩ := decode n ((qd n).mpr ⟨Q,s.row⟩)
-    obtain ⟨v,av⟩ := arch U pq
+    obtain_dep ⟨q,rfl,gq,U,pq⟩ := decode n ((qd n).mpr ⟨Q,s.row⟩)
+    obtain_dep ⟨v,av⟩ := arch U pq
     have t := row gq U pq av
     have eQ := qf.2 (j q) Q (j (v 3)) s.row t.row
     have len := ZE.1.eq_of_same_members α (j (v 1)) fun i =>
       (s.history.diagram.model_domain i).trans (eQ.symm ▸ t.history.diagram.model_domain i).symm
-    exact ⟨q,gq,U,pq,v,av,len,eQ,ff.2 _ _ _ s.map t.map,hf.2 _ _ _ s.filter t.filter⟩
+    exact_pack ⟨q,gq,U,pq,v,av,len,eQ,ff.2 _ _ _ s.map t.map,hf.2 _ _ _ s.filter t.filter⟩
   have common {q r} (gq : G q) (gr : G r) (Q : Co_pmax_condition_d W ω Ω z q)
       (R' : Co_pmax_condition_d W ω Ω z r) :
       ∃ t, G t ∧ ∃ S : Co_pmax_condition_d W ω Ω z t, Co_pmax_lt_d W Q S ∧ Co_pmax_lt_d W R' S := by
-    obtain ⟨u,gu,uq,ur⟩ := generic.directed q r gq gr
+    obtain_dep ⟨u,gu,uq,ur⟩ := generic.directed q r gq gr
     obtain ⟨U⟩ := (ord.carrier u).mp (generic.proper u gu).1
-    obtain ⟨t,gt,tu,S,us,_⟩ := above gu U U.k.val (height U)
+    obtain_dep ⟨t,gt,tu,S,us,_⟩ := above gu U U.k.val (height U)
     have os := hΩ.1.mem (height S)
     have lt {a} (ga : G a) (A' : Co_pmax_condition_d W ω Ω z a) (ua : Entry_d N u a R) :
         Co_pmax_lt_d W A' S := by
@@ -265,12 +265,12 @@ theorem co_generic_history_union_l
       (s : Cl_prefix_row_d ZE (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j Ω) Q₀ F₀ H₀ n α T Q F H)
       (t : Cl_prefix_row_d ZE (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j Ω) Q₀ F₀ H₀ m β V Q' F' H') :
       ∀ i, E.mem i α → E.mem i β → Co_history_stage_same_d i Q Q' F F' H H' := by
-    obtain ⟨q,gq,A,pq,v,av,rfl,rfl,rfl,rfl⟩ := choose s
-    obtain ⟨r,gr,B',pr,w,aw,rfl,rfl,rfl,rfl⟩ := choose t
+    obtain_dep ⟨q,gq,A,pq,v,av,rfl,rfl,rfl,rfl⟩ := choose s
+    obtain_dep ⟨r,gr,B',pr,w,aw,rfl,rfl,rfl,rfl⟩ := choose t
     intro i hi hj
     obtain ⟨i,iv,rfl⟩ := (jf (v 1) i).mp hi
     have iw := member.mp hj
-    obtain ⟨b,_,S,qs,rs⟩ := common gq gr A B'
+    obtain_dep ⟨b,_,S,qs,rs⟩ := common gq gr A B'
     obtain ⟨A'⟩ := (qualify q).mp ⟨A⟩
     obtain ⟨B''⟩ := (qualify r).mp ⟨B'⟩
     obtain ⟨S'⟩ := (qualify b).mp ⟨S⟩
@@ -278,46 +278,46 @@ theorem co_generic_history_union_l
     have pr' := move P B' P' B'' pr
     have qs' := move A S A' S' qs
     have rs' := move B' S B'' S' rs
-    obtain ⟨u,au,_⟩ := cl_strength_archive_l CM wf hw' zero' P' S'
+    obtain_dep ⟨u,au,_⟩ := cl_strength_archive_l CM wf hw' zero' P' S'
       (co_pmax_lt_trans_l CM wf hw' zero' P' A' S' pq' qs')
     have a := cl_chain_archive_prefix_l CM wf hw' zero' P' A' S' root' pq' qs' (archiveM av) au (e i)
       ((image_member_l e ei ef).mpr iv)
     have b := cl_chain_archive_prefix_l CM wf hw' zero' P' B'' S' root' pr' rs' (archiveM aw) au (e i)
       ((image_member_l e ei ef).mpr iw)
-    obtain ⟨_,_,_,_,vHist,_⟩ := cl_chain_archive_read_l W hw P A root av
-    obtain ⟨_,_,_,_,wHist,_⟩ := cl_chain_archive_read_l W hw P B' root aw
+    obtain_dep ⟨_,_,_,_,vHist,_⟩ := cl_chain_archive_read_l W hw P A root av
+    obtain_dep ⟨_,_,_,_,wHist,_⟩ := cl_chain_archive_read_l W hw P B' root aw
     have old := (co_history_stage_image_l W Z e ei ef (i := i) vHist wHist).mpr
       ⟨fun x => (a.model x).trans (b.model x).symm,fun k ki f => (a.arrows k ki f).trans (b.arrows k ki f).symm,
         fun x => (a.filter x).trans (b.filter x).symm⟩
     exact (co_history_stage_image_l W ZE j ji jf vHist wHist).mp old
   have zΩ : E.mem (j z) (j Ω) := by
-    obtain ⟨n,hn,nn⟩ := hw.1.1
+    obtain_dep ⟨n,hn,nn⟩ := hw.1.1
     have ez := W.1.eq_of_same_members n z fun t => iff_of_false (hn t) (zero t)
-    obtain ⟨g,id⟩ := ZF.exists_identityBijection W J ω
+    obtain_dep ⟨g,id⟩ := ZF.exists_identityBijection W J ω
     exact member.mpr (hΩ.1.transitive ω ((hΩ.2 ω (hw.isOrdinal L)).mpr ⟨g,id.1⟩) z (ez ▸ nn))
-  obtain ⟨T,Q,F,H,hist,keep,_⟩ := cl_history_prefix_union_l ZE oΩ zΩ qf ff hf qd fd hd rows
+  obtain_dep ⟨T,Q,F,H,hist,keep,_⟩ := cl_history_prefix_union_l ZE oΩ zΩ qf ff hf qd fd hd rows
     (fun i hi => by
-      obtain ⟨k,n,α,T,Q,F,H,_,s,last,ik,_,_⟩ := cofinal i hi
-      exact ⟨n,α,T,Q,F,H,s,(last i).mpr (.inl ik)⟩) agree
-  refine ⟨T,Q,F,H,hist,?_,?_,?_,⟨C,?_,?_,marks⟩,?_,?_,?_,fun _ => arch⟩
+      obtain_dep ⟨k,n,α,T,Q,F,H,_,s,last,ik,_,_⟩ := cofinal i hi
+      exact_pack ⟨n,α,T,Q,F,H,s,(last i).mpr (.inl ik)⟩) agree
+  refine_pack ⟨T,Q,F,H,hist,?_,?_,?_,⟨C,?_,?_,marks⟩,?_,?_,?_,fun _ => arch⟩
   · intro i hi
-    obtain ⟨k,n,α,T,Q,F',H',f,s,last,ik,zf,kf⟩ := cofinal i hi
+    obtain_dep ⟨k,n,α,T,Q,F',H',f,s,last,ik,zf,kf⟩ := cofinal i hi
     have ka := last.predecessor_mem
-    exact ⟨k,s.bounded k ka,ik,f,
+    exact_pack ⟨k,s.bounded k ka,ik,f,
       ((keep s k ka).arrows _ (s.history.diagram.order.forward _ _ (s.history.diagram.map_bound_l ZE zf)) f).mp zf,kf⟩
   · intro i k f u a x ik zu ka xa
     have ⟨iΩ,kΩ⟩ := hist.diagram.order.bound i k (hist.diagram.map_bound_l ZE ik)
     obtain ⟨s,sΩ,rfl⟩ := (jf Ω i).mp iΩ
     obtain ⟨t,tΩ,rfl⟩ := (jf Ω k).mp kΩ
-    obtain ⟨r,gr,_,C,th,pr⟩ := above gp P t tΩ
-    obtain ⟨v,av⟩ := arch C pr
-    obtain ⟨_,_,_,_,old,last,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P C root av
+    obtain_dep ⟨r,gr,_,C,th,pr⟩ := above gp P t tΩ
+    obtain_dep ⟨v,av⟩ := arch C pr
+    obtain_dep ⟨_,_,_,_,old,last,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P C root av
     have tα := (last t).mpr (.inl th)
     have st : s = t ∨ N.mem s t :=
       (hist.diagram.order.forward _ _ (hist.diagram.map_bound_l ZE ik)).imp (fun h => ji h) member.mp
     have sα := st.elim (fun h => h.symm ▸ tα) (old.diagram.order.ordinal.transitive t tα s)
-    obtain ⟨g,sg⟩ := old.leg_l W tα st
-    obtain ⟨h,zh⟩ := old.root_leg_l W zero sα
+    obtain_dep ⟨g,sg⟩ := old.leg_l W tα st
+    obtain_dep ⟨h,zh⟩ := old.root_leg_l W zero sα
     have lr := row gr C pr av
     have jg := (co_history_leg_iff_l W ZE j ji jf).mp sg
     have jh := (co_history_leg_iff_l W ZE j ji jf).mp zh
@@ -325,15 +325,15 @@ theorem co_generic_history_union_l
       (((keep lr (j t) (member.mpr tα)).arrows (j s) (st.imp (congrArg j) member.mpr) (j g)).mp jg)
     have zs := lr.history.diagram.order.forward _ _ (lr.history.diagram.map_bound_l ZE jh)
     have uEq := hist.diagram.map_unique_l ZE zu (((keep lr (j s) (member.mpr sα)).arrows (j z) zs (j h)).mp jh)
-    obtain ⟨d,X,R,sd,m⟩ := old.diagram.model_l W sα
+    obtain_dep ⟨d,X,R,sd,m⟩ := old.diagram.model_l W sα
     have em := old.diagram.elementary z s h P.c P.D P.R d X R zh old.first sd P.src.1 m
-    obtain ⟨a₀,_,ha⟩ := em.1.1.2.2 P.k.val P.k.property
+    obtain_dep ⟨a₀,_,ha⟩ := em.1.1.2.2 P.k.val P.k.property
     have aEq : a = j a₀ := (image_smap_l j ji jf W ZE hw ow P.src.1 m em).1.1.1.2 _ _ _
       (uEq ▸ ka) ((entry P.k.val a₀ h).mp ha)
     obtain ⟨x₀,x₀a,rfl⟩ := (jf a₀ x).mp (aEq ▸ xa)
     obtain ⟨C'⟩ := (qualify r).mp ⟨C⟩
-    obtain ⟨_,_,_,_,ov,_⟩ := cl_chain_archive_read_l Z hw' P' C' root' (archiveM av)
-    obtain ⟨Fcrit,_,jr,fix⟩ := co_history_regular_l Z hw' ov.diagram ov.linear zero' ov.first root'
+    obtain_dep ⟨_,_,_,_,ov,_⟩ := cl_chain_archive_read_l Z hw' P' C' root' (archiveM av)
+    obtain_dep ⟨Fcrit,_,jr,fix⟩ := co_history_regular_l Z hw' ov.diagram ov.linear zero' ov.first root'
       ov.rows ov.steps ov.limits
     have js : Rd_entry_d (e s) (e a₀) Fcrit :=
       (jr _ _).mpr ⟨(image_member_l e ei ef).mpr sα,e h,(co_history_leg_iff_l W Z e ei ef).mp zh,
@@ -343,18 +343,18 @@ theorem co_generic_history_union_l
     exact fEq.symm ▸ (entry x₀ x₀ g).mp ((image_entry_iff_l e ei ef (KP.exists_pair L) Z.1 x₀ x₀ g).mpr xx)
   · exact fun _ gq U lt _ av i hi => keep (row gq U lt av) i hi
   · intro k hk
-    obtain ⟨q,_,U,_,rfl⟩ := (marks k).mp hk
+    obtain_dep ⟨q,_,U,_,rfl⟩ := (marks k).mp hk
     exact member.mpr (height U)
   · intro i iΩ
     obtain ⟨t,ht,rfl⟩ := (jf Ω i).mp iΩ
-    obtain ⟨q,gq,_,U,hi,lt⟩ := above gp P t ht
+    obtain_dep ⟨q,gq,_,U,hi,lt⟩ := above gp P t ht
     exact ⟨j U.k.val,(marks _).mpr ⟨q,gq,U,lt,rfl⟩,member.mpr hi⟩
   · intro α hα
-    obtain ⟨q,gq,_,U,h,lt⟩ := above gp P α hα
+    obtain_dep ⟨q,gq,_,U,h,lt⟩ := above gp P α hα
     exact ⟨q,gq,U,lt,h⟩
   · intro q gq U lt
-    obtain ⟨v,av⟩ := arch U lt
-    obtain ⟨_,_,_,_,_,last,_,_,_,zf,kf,af⟩ := cl_chain_archive_read_l W hw P U root av
+    obtain_dep ⟨v,av⟩ := arch U lt
+    obtain_dep ⟨_,_,_,_,_,last,_,_,_,zf,kf,af⟩ := cl_chain_archive_read_l W hw P U root av
     have r := row gq U lt av
     have zf' := (co_history_leg_iff_l W ZE j ji jf).mp zf
     have ks := member.mpr last.predecessor_mem
@@ -400,15 +400,15 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   dsimp only
   let W₀ := InnerModel.Relative.lr_model_zf_l Z
   let N₀ := InnerModel.Relative.lr_model_l Z
-  obtain ⟨w,k,z₀,B,R,ew,ek,ez,pos,outer,extend⟩ :=
+  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,pos,outer,extend⟩ :=
     co_pmax_extension_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
-  obtain ⟨w',k',z',B',R',ew',ek',ez',pos',_,dense⟩ :=
+  obtain_dep ⟨w',k',z',B',R',ew',ek',ez',pos',_,dense⟩ :=
     co_pmax_dense_height_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
   have w'Eq : w' = w := Subtype.ext (ew'.trans ew.symm)
   have k'Eq : k' = k := Subtype.ext (ek'.trans ek.symm)
   have z'Eq : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
   subst w' k' z'
-  obtain ⟨bEq,rEq⟩ := co_generic_poset_eq_l W₀ pos pos'
+  obtain_dep ⟨bEq,rEq⟩ := co_generic_poset_eq_l W₀ pos pos'
   subst B' R'
   let e : N₀.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -416,17 +416,17 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   change e w = ω at ew
   change e k = Ω at ek
   change e z₀ = z at ez
-  obtain ⟨u,v,eu,ev,ow₀,ok₀,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  obtain_dep ⟨u,v,eu,ev,ow₀,ok₀,hc⟩ := lr_hc_agreement_l Z hw hΩ
   have uEq : u = w := Subtype.ext (eu.trans ew.symm)
   have vEq : v = k := Subtype.ext (ev.trans ek.symm)
   subst u v
   have old x (hx : Hmem_d I (e k) x) : ∃ a, e a = x :=
     ((hc x).mp (ek ▸ hx)).imp fun _ h => h.1
   have empty a (ha : N₀.mem a z₀) : False := zero (e a) (ez ▸ (image_member_l e ei ef).mpr ha)
-  refine ⟨w,k,z₀,B,R,ew,ek,ez,pos,outer,?_⟩
+  refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,pos,outer,?_⟩
   intro G generic
-  obtain ⟨ZE₀,j,X,ji,jf,⟨b,gb,check⟩,hX,_,ow,ok,reg,_,_⟩ := extend G generic
-  obtain ⟨A,readA⟩ := co_generic_parameter_union_l W₀ ZE₀ j ji jf pos generic hX
+  obtain_dep ⟨ZE₀,j,X,ji,jf,⟨b,gb,check⟩,hX,_,ow,ok,reg,_,_⟩ := extend G generic
+  obtain_dep ⟨A,readA⟩ := co_generic_parameter_union_l W₀ ZE₀ j ji jf pos generic hX
   have lift {q} (Q : Co_pmax_condition_d W₀ w k z₀ q) :=
     (co_condition_absolute_l W₀ e ei ef CM (p := q) wf ow₀ (ew.symm ▸ hw)
       (ew.symm ▸ ek.symm ▸ hΩ) old empty).mp (show Nonempty _ from ⟨Q⟩)
@@ -446,8 +446,8 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       ∀ x, N₀.mem x Q.k.val → (N₀.mem x Q.a.val ↔ N₀.mem x V.a.val) := by
     obtain ⟨Q'⟩ := lift Q
     obtain ⟨V'⟩ := lift V
-    obtain ⟨_,_,_,qk,_,qa⟩ := co_condition_coords_image_l W₀ CM e ei ef Q Q'
-    obtain ⟨_,_,_,_,_,va⟩ := co_condition_coords_image_l W₀ CM e ei ef V V'
+    obtain_dep ⟨_,_,_,qk,_,qa⟩ := co_condition_coords_image_l W₀ CM e ei ef Q Q'
+    obtain_dep ⟨_,_,_,_,_,va⟩ := co_condition_coords_image_l W₀ CM e ei ef V V'
     have lt' := (co_strength_absolute_l W₀ CM e ei ef wf ow₀ (ew.symm ▸ hw) empty Q V Q' V').mp lt
     intro x hx
     have eq := cl_strength_parameter_trace_l CM wf (ew.symm ▸ hw)
@@ -455,18 +455,18 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     exact memM.symm.trans ((qa.symm ▸ va.symm ▸ eq).trans memM)
   have subA : (extension_l N₀ W₀ B R B G).MemberSubset A (j k) := by
     intro x hx
-    obtain ⟨q,_,Q,hx⟩ := (readA x).mp hx
+    obtain_dep ⟨q,_,Q,hx⟩ := (readA x).mp hx
     exact reg.isCardinal.1.transitive _ (memE.mpr (height Q)) x (subE Q x hx)
   let E₀ := extension_l N₀ W₀ B R B G
   have roots : ∀ p, G p → ∀ P : Co_pmax_condition_d W₀ w k z₀ p,
       ∃ T Q F H u Y, Co_generic_root_d W₀ ZE₀ j G A P T Q F H u Y := by
     intro p gp P
-    obtain ⟨T,Q,F,H,hist,fixed,fix,keep,markers,cofinal,marker,common,archives⟩ :=
+    obtain_dep ⟨T,Q,F,H,hist,fixed,fix,keep,markers,cofinal,marker,common,archives⟩ :=
       co_generic_history_union_l CM W₀ ZE₀ e ei ef j ji jf wf ow₀
       (ew.symm ▸ hw) ow ok₀ (ew.symm ▸ ek.symm ▸ hΩ) reg.isCardinal.1 empty old pos P generic gp
       (fun α hα q gq => by
-        obtain ⟨D,read,_,meet⟩ := dense α hα
-        obtain ⟨r,gr,rq,hr⟩ := meet G generic q gq
+        obtain_dep ⟨D,read,_,meet⟩ := dense α hα
+        obtain_dep ⟨r,gr,rq,hr⟩ := meet G generic q gq
         exact ⟨r,gr,rq,(read r).mp hr⟩) hX
     have wf₀ : WellFounded N₀.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
     let I₁ := kp_pair_l (ZF.modelsKP W₀)
@@ -475,48 +475,48 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     have ranks := co_local_ranks_l P.kpD (Co_zf_core_d.separates_l P.circle.core) wfP
     let src := image_smem_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src
     have kp₀ := image_smdl_models_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src.1 P.kpD
-    obtain ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src.1
+    obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) P.src.1
     have rank' := co_local_ranks_image_l f onto rel P.kpD.1 kp₀.1 ranks
     have zeroE a (ha : (extension_l N₀ W₀ B R B G).mem a (j z₀)) : False := by
-      obtain ⟨t,ht,_⟩ := (jf z₀ a).mp ha
+      obtain_dep ⟨t,ht,_⟩ := (jf z₀ a).mp ha
       exact empty t ht
     have kE := image_ordinal_l j ji jf W₀.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP ZE₀))
       (cl_condition_height_l W₀ P).2.2.1
-    obtain ⟨u,Y,terminal⟩ := co_generic_terminal_l ZE₀ ow ok reg zeroE src
+    obtain_dep ⟨u,Y,terminal⟩ := co_generic_terminal_l ZE₀ ow ok reg zeroE src
       (image_transitive_l j jf P.transitive) ((image_member_l j ji jf).mpr P.k.property)
       kE kp₀ rank' hist fixed fix
-    obtain ⟨a,ua,aΩ,aTrace⟩ := terminal.parameter_trace_l ZE₀ ow src
+    obtain_dep ⟨a,ua,aΩ,aTrace⟩ := terminal.parameter_trace_l ZE₀ ow src
       (image_transitive_l j jf P.transitive) (memE.mpr P.a.property) (subE P) hist
     have same : a = A := ZE₀.1.eq_of_same_members _ _ fun x => by
       constructor
       · intro hx
         obtain ⟨y,yΩ,rfl⟩ := (jf k x).mp (aΩ x hx)
-        obtain ⟨q,gq,U,lt,yk⟩ := cofinal y yΩ
-        obtain ⟨f,zf,kf,af⟩ := marker q gq U lt
+        obtain_dep ⟨q,gq,U,lt,yk⟩ := cofinal y yΩ
+        obtain_dep ⟨f,zf,kf,af⟩ := marker q gq U lt
         exact (readA _).mpr ⟨q,gq,U,(aTrace _ f _ _ zf kf af _ (memE.mpr yk)).mp hx⟩
       · intro hx
-        obtain ⟨q,gq,U,xU⟩ := (readA x).mp hx
+        obtain_dep ⟨q,gq,U,xU⟩ := (readA x).mp hx
         obtain ⟨y,yU,rfl⟩ := (jf U.a.val x).mp xU
-        obtain ⟨r,gr,V,pr,qr⟩ := common p q gp gq P U
+        obtain_dep ⟨r,gr,V,pr,qr⟩ := common p q gp gq P U
         have yV := (trace U V qr y (sub U y yU)).mp yU
-        obtain ⟨f,zf,kf,af⟩ := marker r gr V pr
+        obtain_dep ⟨f,zf,kf,af⟩ := marker r gr V pr
         exact (aTrace _ f _ _ zf kf af _ (memE.mpr (sub V y yV))).mpr (memE.mpr yV)
-    exact ⟨T,Q,F,H,u,Y,hist,terminal,same ▸ ua,archives,keep,markers,common⟩
-  refine ⟨ZE₀,j,X,ji,jf,fun a => (gval_check_map_l pos.order W₀ generic gb j check a (j a)).mpr rfl,
+    exact_pack ⟨T,Q,F,H,u,Y,hist,terminal,same ▸ ua,archives,keep,markers,common⟩
+  refine_pack ⟨ZE₀,j,X,ji,jf,fun a => (gval_check_map_l pos.order W₀ generic gb j check a (j a)).mpr rfl,
     hX,ow,ok,reg,A,subA,readA,?_,roots,?_⟩
   · intro p q P Q gq pq T₀ Q₀ F₀ H₀ u₀ Y₀ T₁ Q₁ F₁ H₁ u₁ Y₁ hp hq v av
     exact co_generic_root_compare_l W₀ ZE₀ CM e ei ef j ji jf wf ow₀ (ew.symm ▸ hw) ow
       (ew.symm ▸ ek.symm ▸ hΩ) empty old P Q gq pq hp hq av
   intro p gp P T₀ Q₀ F₀ H₀ u₀ Y₀ T₁ Q₁ F₁ H₁ u₁ Y₁ hp hq
-  obtain ⟨q,gq,Q,pq,_⟩ := hp.directed p p gp gp P P
-  obtain ⟨v,av⟩ := hp.archives q Q pq
-  obtain ⟨T₂,Q₂,F₂,H₂,u₂,Y₂,hr⟩ := roots q gq Q
+  obtain_dep ⟨q,gq,Q,pq,_⟩ := hp.directed p p gp gp P P
+  obtain_dep ⟨v,av⟩ := hp.archives q Q pq
+  obtain_dep ⟨T₂,Q₂,F₂,H₂,u₂,Y₂,hr⟩ := roots q gq Q
   have compare {T Q' F H u Y : E₀.Domain} (h : Co_generic_root_d W₀ ZE₀ j G A P T Q' F H u Y) :=
     co_generic_root_compare_l W₀ ZE₀ CM e ei ef j ji jf wf ow₀ (ew.symm ▸ hw) ow
       (ew.symm ▸ ek.symm ▸ hΩ) empty old P Q gq pq h hr av
   have ⟨_,x₀,_,g₀,_⟩ := compare hp
   have ⟨_,x₁,_,g₁,_⟩ := compare hq
-  obtain ⟨_,_,_,_,d,S,C,_,_,_,_,_,cone,_,root,_⟩ := hr.terminal
+  obtain_dep ⟨_,_,_,_,d,S,C,_,_,_,_,_,cone,_,root,_⟩ := hr.terminal
   let src := image_smem_l j ji jf (ZF.modelsKP W₀) (ZF.modelsKP ZE₀) Q.src
   have f := cone.elementary _ _ _ _ _ root hr.history.first src.1
   exact ⟨f.1.1.1.2 _ _ _ g₀ g₁,f.1.1.1.2 _ _ _ x₀ x₁⟩

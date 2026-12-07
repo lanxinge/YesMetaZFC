@@ -18,7 +18,7 @@ private theorem nr_pair_bound_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
   have trP := power_tr tr hP
   refine ⟨B,power_tr trP hB,fun a ha => (hB a).mpr (trP a ((hP a).mpr (tr a ha))),?_⟩
   intro x y p hx hy h
-  obtain ⟨s,t,hs,ht,hp⟩ := h
+  obtain_dep ⟨s,t,hs,ht,hp⟩ := h
   have sP := (hP s).mpr fun z hz => ((hs z).mp hz).symm ▸ hx
   have tP := (hP t).mpr fun z hz => ((ht z).mp hz).elim (fun eq => eq.symm ▸ hx) (fun eq => eq.symm ▸ hy)
   exact (hB p).mpr fun z hz => ((hp z).mp hz).elim (fun eq => eq.symm ▸ sP) (fun eq => eq.symm ▸ tP)
@@ -29,11 +29,11 @@ set_predicate Nr_pair_cover_d / nr_pair_cover_m (X Y) in M using ext :=
 
 /-- 每一层容纳前一层及其全部有序对，底层容纳原数字域。
     深度由要检查的固定语法决定。 -/
-def Nr_pair_tower_d (ω : M.Domain) : Nat → M.Domain → Prop
+noncomputable def Nr_pair_tower_d (ω : M.Domain) : Nat → M.Domain → Prop
   | 0, A => M.MemberSubset ω A
   | n+1, A => ∃ X, Nr_pair_tower_d ω n X ∧ Nr_pair_cover_d X A
 
-def nr_pair_tower_m {d} (n : Nat) (ω A : Term d) : Formula 1 d :=
+noncomputable def nr_pair_tower_m {d} (n : Nat) (ω A : Term d) : Formula 1 d :=
   match n with
   | 0 => Formula.subset ω A
   | k+1 => .existsE (.conj (nr_pair_tower_m k ω.weaken .newest) (nr_pair_cover_m .newest A.weaken))
@@ -69,9 +69,9 @@ theorem nr_pair_tower_exists_l (kp : M.Models KP) (power : ∀ A, ∃ P, M.IsPow
     intro a ha b hb
     exact (hB b).mpr (((hB a).mp ha).elim (fun h => .inl (trA a h b hb)) (fun h => .inr (trω a h b hb)))
   | succ n ih =>
-    obtain ⟨C,tr,inc,tower⟩ := ih
-    obtain ⟨B,tr',sub,cover⟩ := nr_pair_bound_l power tr
-    exact ⟨B,tr',fun a ha => sub a (inc a ha),C,tower,sub,fun x hx y hy p h => cover x y p hx hy h⟩
+    obtain_dep ⟨C,tr,inc,tower⟩ := ih
+    obtain_dep ⟨B,tr',sub,cover⟩ := nr_pair_bound_l power tr
+    exact_pack ⟨B,tr',fun a ha => sub a (inc a ha),C,tower,sub,fun x hx y hy p h => cover x y p hx hy h⟩
 
 /-- 前 d 层覆盖所有实际赋值；再两层覆盖证人矩形和逐节点的键。
     证明适用于任何通过同一公式检验的锚。 -/
@@ -89,7 +89,7 @@ theorem Nr_grid_d.key_bound_l {A ω : M.Domain} {X Y : Nat → M.Domain} (g : Nr
       subst n
       exact g.start.symm ▸ levels
     | succ j ih =>
-      obtain ⟨D,low,sub,pair⟩ := levels
+      obtain_dep ⟨D,low,sub,pair⟩ := levels
       have ⟨wD,xD⟩ := ih low
       refine ⟨fun x hx => sub x (wD x hx),fun n hn => ?_⟩
       by_cases h : n ≤ j
@@ -97,15 +97,15 @@ theorem Nr_grid_d.key_bound_l {A ω : M.Domain} {X Y : Nat → M.Domain} (g : Nr
       · have eq : n = j+1 := by omega
         subst n
         intro p hp
-        obtain ⟨t,ht,q,hq,c⟩ := (g.step j p).mp hp
+        obtain_dep ⟨t,ht,q,hq,c⟩ := (g.step j p).mp hp
         exact pair t (wD t ht) q (xD j (Nat.le_refl j) q hq) p c
-  obtain ⟨D,⟨C,low,cD,pairD⟩,dA,pairA⟩ := h
+  obtain_dep ⟨D,⟨C,low,cD,pairD⟩,dA,pairA⟩ := h
   have ⟨wC,xC⟩ := inside low
   have wD t (ht : M.mem t ω) := cD t (wC t ht)
   refine ⟨fun t ht => dA t (wD t ht),fun n hn => ?_⟩
   have xD p (hp : M.mem p (X n)) := cD p (xC n hn p hp)
   have yD p (hp : M.mem p (Y n)) : M.mem p D := by
-    obtain ⟨x,hx,t,ht,c⟩ := (g.witness n p).mp hp
+    obtain_dep ⟨x,hx,t,ht,c⟩ := (g.witness n p).mp hp
     exact pairD x (xC n hn x hx) t (wC t ht) p c
   exact ⟨fun p hp => dA p (xD p hp),fun p hp => dA p (yD p hp),
     fun t p r ht hp c => pairA t (wD t ht) p (hp.elim (xD p) (yD p)) r c⟩

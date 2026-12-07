@@ -56,10 +56,10 @@ theorem finite_union_bound_l (hZF : M.Models ZF) {ω δ σ D} (hω : M.IsOmega �
   classical
   by_cases he : ∃ i, M.mem i D
   · have hDδ : M.MemberSubset D δ := fun i hi => by
-      obtain ⟨α, hα, hiα⟩ := (hσ i).mp (hd i hi)
+      obtain_dep ⟨α, hα, hiα⟩ := (hσ i).mp (hd i hi)
       exact hδ.transitive α hα i hiα
-    obtain ⟨m, hm, hmax⟩ := finite_max_l I hZF hω hδ hD hDδ he
-    obtain ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
+    obtain_dep ⟨m, hm, hmax⟩ := finite_max_l I hZF hω hδ hD hDδ he
+    obtain_dep ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
     exact ⟨α, hα, fun i hi => (hmax i hi).elim
       (fun him => (hδ.mem hα).transitive m hmα i him) (fun he => he ▸ hmα)⟩
   · obtain ⟨α, hα⟩ := hne

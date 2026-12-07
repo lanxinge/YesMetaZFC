@@ -21,7 +21,7 @@ theorem Smap_assign_d.update_l {ω j f g i x y f' g'} (h : Smap_assign_d I ω j 
   · exact (hg.2 k b).mpr (Or.inl ⟨hki, hj.2 x b y (hax ▸ hb) hxy⟩)
   · exact (hg.2 k b).mpr (Or.inr ⟨hne, h k hk a b ha hb⟩)
 
-def Smap_row_d (ω X R E Y S K F n j r : M.Domain) : Prop := ∀ f g,
+noncomputable def Smap_row_d (ω X R E Y S K F n j r : M.Domain) : Prop := ∀ f g,
   M.mem f E → M.mem g K → Smap_assign_d I ω j f g →
     (Ssat_d I X R E F n r f ↔ Ssat_d I Y S K F n r g)
 
@@ -43,8 +43,8 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
       (M.PairMember I a b R ↔ M.PairMember I x y S))
     (hE : M.IsFunctionSpace I E ω X) (hK : M.IsFunctionSpace I K ω Y)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : Smap_row_d I ω X R E Y S K F n j r := by
-  obtain ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
-  obtain ⟨J, hJ⟩ := seval_exists_l I hZF Y S K F hF.2.1.1
+  obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
+  obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF Y S K F hF.2.1.1
   let ρ : Env M 10 := ⟨Fin.cases j (Fin.cases n (Fin.cases F (Fin.cases K (Fin.cases S
     (Fin.cases Y (Fin.cases E (Fin.cases R (Fin.cases X (fun _ => ω))))))))), fun _ => ω⟩
   let φ : UnarySchema 10 := {
@@ -57,18 +57,18 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
   intro f g hf hg hfg
   have point i (hi : M.mem i ω) : ∃ x y,
       M.PairMember I i x f ∧ M.PairMember I x y j ∧ M.PairMember I i y g := by
-    obtain ⟨x, hx, hix⟩ := ((hE f).mp hf).2.2 i hi
-    obtain ⟨y, _, hxy⟩ := hj.1.1.2.2 x hx
+    obtain_dep ⟨x, hx, hix⟩ := ((hE f).mp hf).2.2 i hi
+    obtain_dep ⟨y, _, hxy⟩ := hj.1.1.2.2 x hx
     exact ⟨x, y, hix, hxy, hfg i hi x y hix hxy⟩
-  obtain ⟨o, ho⟩ := (hF.2.1.2.2 r).mp hr
+  obtain_dep ⟨o, ho⟩ := (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r o ho with ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩ |
     ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩
-  · obtain ⟨x, x', hax, hxx, hax'⟩ := point a ha
-    obtain ⟨y, y', hby, hyy, hby'⟩ := point b hb
+  · obtain_dep ⟨x, x', hax, hxx, hax'⟩ := point a ha
+    obtain_dep ⟨y, y', hby, hyy, hby'⟩ := point b hb
     exact (ssat_rel_l I hZF hF hH ho hs hE hf hax hby).trans
       ((hm x y x' y' hxx hyy).trans (ssat_rel_l I hZF hF hJ ho hs hK hg hax' hby').symm)
-  · obtain ⟨x, x', hax, hxx, hax'⟩ := point a ha
-    obtain ⟨y, y', hby, hyy, hby'⟩ := point b hb
+  · obtain_dep ⟨x, x', hax, hxx, hax'⟩ := point a ha
+    obtain_dep ⟨y, y', hby, hyy, hby'⟩ := point b hb
     have he : x = y ↔ x' = y' := ⟨fun h => hj.1.1.1.2 y x' y' (h ▸ hxx) hyy,
       fun h => hj.1.2 x y y' (h ▸ hxx) hyy⟩
     exact (ssat_eq_l I hZF hF hH ho hs hE hf hax hby).trans
@@ -79,14 +79,14 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
   · rw [ssat_exists_l I hZF hF hH ho hs hf, ssat_exists_l I hZF hF hJ ho hs hg]
     constructor
     · rintro ⟨x, f', hx, hu, ht⟩
-      obtain ⟨y, hy, hxy⟩ := hj.1.1.2.2 x hx
-      obtain ⟨g', hv, hgv⟩ := senv_update_exists_l I hZF ((hK g).mp hg) ha hy
+      obtain_dep ⟨y, hy, hxy⟩ := hj.1.1.2.2 x hx
+      obtain_dep ⟨g', hv, hgv⟩ := senv_update_exists_l I hZF ((hK g).mp hg) ha hy
       exact ⟨y, g', hy, hv, ((sat b).mp (ih b hb) f' g'
         ((hE f').mpr (hu.function_l I ((hE f).mp hf) ha hx)) ((hK g').mpr hgv)
         (hfg.update_l I hj.1.1.1 hxy hu hv)).mp ht⟩
     · rintro ⟨y, g', hy, hv, ht⟩
-      obtain ⟨x, hx, hxy⟩ := hj.2 y hy
-      obtain ⟨f', hu, hfu⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ha hx
+      obtain_dep ⟨x, hx, hxy⟩ := hj.2 y hy
+      obtain_dep ⟨f', hu, hfu⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ha hx
       exact ⟨x, f', hx, hu, ((sat b).mp (ih b hb) f' g' ((hE f').mpr hfu)
         ((hK g').mpr (hv.function_l I ((hK g).mp hg) ha hy))
         (hfg.update_l I hj.1.1.1 hxy hu hv)).mpr ht⟩
@@ -96,11 +96,11 @@ theorem smap_of_iso_l (hZF : M.Models ZF) {ω c d X R Y S j} (hω : M.IsOmega ω
     (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (hj : M.IsSetBijectionFromTo I j X Y)
     (hm : ∀ a b x y, M.PairMember I a x j → M.PairMember I b y j →
       (M.PairMember I a b R ↔ M.PairMember I x y S)) : Smap_d I ω c d X Y j := by
-  obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
   refine ⟨hj.1, C, hC, fun a f g ha hf hg hfg => ?_⟩
-  obtain ⟨n, F, r, hr⟩ := (hC a).mp ha
+  obtain_dep ⟨n, F, r, hr⟩ := (hC a).mp ha
   exact (satisfies_decode_l I hZF.1 hX hr hE).trans
     ((smap_row_l I hZF hj hm hE hK hr.2.1 hr.2.2 f g ((hE f).mpr hf) ((hK g).mpr hg) hfg).trans
       (satisfies_decode_l I hZF.1 hY hr hK).symm)
@@ -109,11 +109,11 @@ theorem smap_of_iso_l (hZF : M.Models ZF) {ω c d X R Y S j} (hω : M.IsOmega ω
 theorem Smap_d.target_sub_l (hE : Extensional M) {ω c d e X Y R N S j}
     (h : Smap_d I ω e d X N j) (hs : Ssub_d I c d Y R N S) (he : Selem_d I ω c d) :
     Smap_d I ω e c X Y j := by
-  obtain ⟨hj, C, hC, hh⟩ := h
+  obtain_dep ⟨hj, C, hC, hh⟩ := h
   refine ⟨⟨hj.1.mono_target_l I hs.subset, hj.2⟩, C, hC, fun a f g ha hf hg hfg => ?_⟩
   have hgN : M.IsSetFunctionFromTo I g ω N := ⟨hg.1, hg.2.1, fun i hi => by
-    obtain ⟨x, hx, hix⟩ := hf.2.2 i hi
-    obtain ⟨y, hy, hxy⟩ := hj.1.2.2 x hx
+    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
+    obtain_dep ⟨y, hy, hxy⟩ := hj.1.2.2 x hx
     exact ⟨y, hy, hfg i hi x y hix hxy⟩⟩
   exact (hh a f g ha hf hgN hfg).trans ((selem_decode_l I hE hs hC).mp he a g ha hgN).symm
 
@@ -121,12 +121,12 @@ theorem Smap_d.target_sub_l (hE : Extensional M) {ω c d e X Y R N S j}
 theorem Smap_d.models_l (hZF : M.Models ZF) {ω c d X R Y S j T}
     (h : Smap_d I ω c d X Y j) (hc : Smdl_d I c X R) (hd : Smdl_d I d Y S)
     (ht : Smodels_d I ω d T) : Smodels_d I ω c T := by
-  obtain ⟨Z, Q, K, C, hm, hK, hC, hTC, hT⟩ := ht
+  obtain_dep ⟨Z, Q, K, C, hm, hK, hC, hTC, hT⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hd hm
-  obtain ⟨hj, A, hA, hh⟩ := h
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  refine ⟨X, R, E, C, hc, hE, hC, hTC, fun a ha f hf => ?_⟩
-  obtain ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1 ((hE f).mp hf)
+  obtain_dep ⟨hj, A, hA, hh⟩ := h
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  refine_pack ⟨X, R, E, C, hc, hE, hC, hTC, fun a ha f hf => ?_⟩
+  obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1 ((hE f).mp hf)
   exact (hh a f g ((hA a).mpr ((hC a).mp (hTC a ha))) ((hE f).mp hf) hg hfg).mpr
     (hT a ha g ((hK g).mpr hg))
 

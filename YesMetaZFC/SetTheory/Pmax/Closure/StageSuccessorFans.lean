@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (K : M.Models KP)
-local notation "I" => kp_pair_l K
+local_alias "I" => kp_pair_l K
 
 private set_predicate Cl_last_leg_d / cl_last_leg_m (G k e t f) in M using (Extensional M) :=
   ⟪∃ g, It_map_d(G,t,k,g) ∧ It_comp_d(g,e,f)⟫
@@ -46,32 +46,32 @@ theorem cl_successor_fans_kp_l
       ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
     simp only [φ,schema_eval,cl_last_fan_row_sat_l K,Cl_last_fan_row_d]
     rfl
-  obtain ⟨C,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (fun i iw => by
-    obtain ⟨Q,iq⟩ := (qd i).mp iw
-    obtain ⟨G,ig⟩ := (gd i).mp iw
-    obtain ⟨c,Y,R,iy,kc,src⟩ := atLast i Q iq
-    obtain ⟨A,ia⟩ := (nd i).mp iw
-    obtain ⟨d,V,dst⟩ := target i A ia
+  obtain_dep ⟨C,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (fun i iw => by
+    obtain_dep ⟨Q,iq⟩ := (qd i).mp iw
+    obtain_dep ⟨G,ig⟩ := (gd i).mp iw
+    obtain_dep ⟨c,Y,R,iy,kc,src⟩ := atLast i Q iq
+    obtain_dep ⟨A,ia⟩ := (nd i).mp iw
+    obtain_dep ⟨d,V,dst⟩ := target i A ia
     obtain ⟨f,if₀⟩ := (sd i).mp iw
-    obtain ⟨P,fan,legs⟩ := cl_last_fan_kp_l K (diag i Q G iq ig) toLast kc src.1 dst.1
+    obtain_dep ⟨P,fan,legs⟩ := cl_last_fan_kp_l K (diag i Q G iq ig) toLast kc src.1 dst.1
       (tail i Y A f c R d V iy ia if₀ src dst)
     let v : Fin 4 → M.Domain := fun k => [d,A,V,P].get k
-    obtain ⟨r,tag⟩ := rt_tuple_exists_l K v
+    obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
     exact ⟨r,(sat i r).mpr ⟨Q,G,f,v,iq,ig,ia,if₀,tag,dst,fan,legs⟩⟩)
   have cf := fn0_function_l K fn
   refine ⟨C,cf.1,cf.2.1,fun i Q G r Y f iq ig ir iy if₀ => ?_⟩
-  obtain ⟨Q₀,G₀,f₀,v,iq₀,ig₀,iY,if₁,tag,sm,fan,legs⟩ := (sat i r).mp (read i r ir)
+  obtain_dep ⟨Q₀,G₀,f₀,v,iq₀,ig₀,iY,if₁,tag,sm,fan,legs⟩ := (sat i r).mp (read i r ir)
   have eq := nf.2 i (v 1) Y iY iy
   have eqQ := qs.2 i Q₀ Q iq₀ iq
   have eqG := gs.2 i G₀ G ig₀ ig
   have eqf := sf.2 i f₀ f if₁ if₀
-  exact ⟨v,tag,eq,eq ▸ sm,eq ▸ eqQ ▸ eqG ▸ fan,eqG ▸ eqf ▸ legs⟩
+  exact_pack ⟨v,tag,eq,eq ▸ sm,eq ▸ eqQ ▸ eqG ▸ fan,eqG ▸ eqf ▸ legs⟩
 
 section Background
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "L" => ZF.modelsKP Z
-local notation "J" => kp_pair_l L
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "L" => ZF.modelsKP Z
+local_alias "J" => kp_pair_l L
 
 theorem Cl_stage_columns_d.successor_fans_l
     {ω Ω z α T Qs Gs H As L₀ E k N β b F' N' J' X' S : M.Domain}
@@ -89,13 +89,13 @@ theorem Cl_stage_columns_d.successor_fans_l
           ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
   have uniform : Sc_uniform_schema_d M ω := by
     intro n φ ρ A _ total
-    obtain ⟨U,C,fn,read⟩ := ZFC.collect_choice_l J CM φ ρ A total
+    obtain_dep ⟨U,C,fn,read⟩ := ZFC.collect_choice_l J CM φ ρ A total
     exact ⟨C,U,fn0_of_function_l L fn,read⟩
   apply cl_successor_fans_kp_l L uniform h.models.1 h.models.2 h.arrows.1 h.arrows.2 h.diagram toLast new.models.1 new.models.2
     ?_ atLast sf sd tail
   intro i A ia
   obtain ⟨J₀,iJ⟩ := (new.ideals.2 i).mp ((new.models.2 i).mpr ⟨A,ia⟩)
-  obtain ⟨d,V,_,row,_⟩ := new.theory i A J₀ ia iJ
+  obtain_dep ⟨d,V,_,row,_⟩ := new.theory i A J₀ ia iJ
   exact ⟨d,V,row.model⟩
 
 end Background

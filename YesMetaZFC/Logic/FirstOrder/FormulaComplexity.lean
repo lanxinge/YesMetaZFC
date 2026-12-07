@@ -15,7 +15,7 @@ namespace Formula
 universe u v w
 
 /-- 一阶公式构造树的高度。 -/
-def complexity {σ : Signature.{u, v, w}}
+noncomputable def complexity {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} : Formula σ bound free → Nat
   | .falsum => 1
   | .truth => 1

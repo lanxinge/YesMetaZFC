@@ -35,7 +35,7 @@ structure Rule (T : SetTheory) where
 
 namespace Rule
 
-def checked {T : SetTheory} (rule : Rule T) (root : Nat) : Bool :=
+noncomputable def checked {T : SetTheory} (rule : Rule T) (root : Nat) : Bool :=
   (environments root rule.arity).any fun values =>
     (root == rule.head.eval values) &&
       rule.queries.all (fun query => query.1.checked (query.2.eval values))
@@ -46,7 +46,7 @@ theorem checked_iff {T : SetTheory} (rule : Rule T) (root : Nat) :
       ∀ query, query ∈ rule.queries → query.1.checked (query.2.eval values) = true := by
   simp [checked, List.any_eq_true, mem_environments, List.all_eq_true]
 
-def matrix {T : SetTheory} (rule : Rule T) {bound free : SetContext}
+noncomputable def matrix {T : SetTheory} (rule : Rule T) {bound free : SetContext}
     (env : Fin rule.arity → SetTerm bound free) (root : SetTerm bound free) : SetFormula bound free :=
   (root ≐ₘ rule.head.term env) ∧ₘ allOf (rule.queries.map (fun query => query.1.condition (query.2.term env)))
 
@@ -72,7 +72,7 @@ def matrix {T : SetTheory} (rule : Rule T) {bound free : SetContext}
     (congrArg (fun term => root.substituteMapped bs fs ≐ₘ term)
       (rule.head.term_substituteMapped env bs fs))) (hQueries rule.queries)
 
-def template {T : SetTheory} (rule : Rule T) : FormulaTemplate.Unary where
+noncomputable def template {T : SetTheory} (rule : Rule T) : FormulaTemplate.Unary where
   body := quantify rule.arity (Sₘ(.fvar .here))
     (rule.matrix (fun i => .bvar (project_bound_variable i)) (.fvar .here))
 
@@ -90,7 +90,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (rule : Rule T) (root : Nat) (h : rule.checked root = true) :
     Derives T [] (rule.template (numₘ(root) : Code)) := by
-  obtain ⟨values, hBound, hHead, hQueries⟩ := (rule.checked_iff root).mp h
+  obtain_dep ⟨values, hBound, hHead, hQueries⟩ := (rule.checked_iff root).mp h
   have hMatrix : Derives T [] (rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
     apply FirstOrder.Derives.conj_intro
     · rw [hHead]
@@ -123,7 +123,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T)
         have hTrue := (rule.checked_iff root).mpr ⟨values, hBound, hHead, hQueries⟩
         rw [h] at hTrue
         cases hTrue
-      obtain ⟨query, hQuery, hFalse⟩ := hFailure
+      obtain_dep ⟨query, hQuery, hFalse⟩ := hFailure
       have hMember := allOf_elim (FirstOrder.Derives.conj_elim_right hBody)
         (List.mem_map.mpr ⟨query, hQuery, rfl⟩)
       have hNeg := transport_negative query.1.condition
@@ -143,10 +143,10 @@ theorem negative {T : SetTheory} (C : CertificateCore T)
 end Rule
 
 /-- 有限模式表的总检查；所有分支共享同一个一元对象公式。 -/
-def checked {T : SetTheory} (rules : List (Rule T)) (root : Nat) : Bool :=
+noncomputable def checked {T : SetTheory} (rules : List (Rule T)) (root : Nat) : Bool :=
   rules.any (fun rule => rule.checked root)
 
-def template {T : SetTheory} (rules : List (Rule T)) : FormulaTemplate.Unary where
+noncomputable def template {T : SetTheory} (rules : List (Rule T)) : FormulaTemplate.Unary where
   body := anyOf (rules.map (fun rule => rule.template.body))
 
 @[simp] theorem template_apply {T : SetTheory} (rules : List (Rule T)) {bound free : SetContext}
@@ -154,7 +154,7 @@ def template {T : SetTheory} (rules : List (Rule T)) : FormulaTemplate.Unary whe
   simp [template, FormulaTemplate.apply_one, FormulaTemplate.instantiate, Function.comp_def]
 
 /-- 有限存在连接保留普通推导的正负表示。 -/
-def localTest {T : SetTheory} (C : CertificateCore T)
+noncomputable def localTest {T : SetTheory} (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ) (rules : List (Rule T)) :
     ObjectCheckedTrace.LocalTest T where
   condition := template rules
@@ -165,7 +165,7 @@ def localTest {T : SetTheory} (C : CertificateCore T)
     exact rule.delta0
   checked := checked rules
   positive root h := by
-    obtain ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
+    obtain_dep ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
     rw [template_apply]
     exact anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩) (rule.positive C hSuccessor root h)
   negative root h := by

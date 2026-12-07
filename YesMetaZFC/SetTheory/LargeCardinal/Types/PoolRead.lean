@@ -12,9 +12,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP) {ω X : M.Domain} (source : Fs_read_d ω X)
   (nx : Nonempty {x // M.mem x X})
-local notation "N" => rt_model_l X nx
-local notation "I" => kp_pair_l hKP
-local notation "J" => rt_pair_l (Fs_read_d.transitive source) nx (And.left hKP) (Fs_read_d.pair source)
+local_alias "N" => rt_model_l X nx
+local_alias "I" => kp_pair_l hKP
+local_alias "J" => rt_pair_l (Fs_read_d.transitive source) nx (And.left hKP) (Fs_read_d.pair source)
 include source
 
 theorem Fs_read_d.fseq_read_l (w A E : (N).Domain) (hw : w.val = ω) :
@@ -25,7 +25,7 @@ theorem Fs_read_d.fseq_read_l (w A E : (N).Domain) (hw : w.val = ω) :
   · intro seq f
     constructor
     · intro hf
-      obtain ⟨n, hn, ff⟩ := (seq ⟨f, source.transitive E.val E.property f hf⟩).mp hf
+      obtain_dep ⟨n, hn, ff⟩ := (seq ⟨f, source.transitive E.val E.property f hf⟩).mp hf
       exact ⟨n.val, hw ▸ hn, (fn _ n).mp ff⟩
     · rintro ⟨n, hn, ff⟩
       let n₀ : (N).Domain := ⟨n, source.transitive ω source.omega_mem n hn⟩
@@ -72,17 +72,17 @@ theorem Ep_source_d.pool_rank_l (hZF : M.Models ZF) {ω κ K Z R α V n U D : M.
       M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) D ω E := by
   let P := kp_pair_l (ZF.modelsKP hZF)
   have ht := rank.transitive_l source.transitive hV
-  obtain ⟨c, S, model⟩ := smdl_membership_l P hZF ⟨ω, hw⟩
+  obtain_dep ⟨c, S, model⟩ := smdl_membership_l P hZF ⟨ω, hw⟩
   have theory := source.rank_theory_l hZF hV rank hα model
-  obtain ⟨A, hA, names⟩ := tn_names_source_l hZF source.omega ht model theory hn hU
-  obtain ⟨E, hE, seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hw hA
-  obtain ⟨D₀, hD₀, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) ht model).product ω E hw hE
-  obtain ⟨A', E', names', seq', product'⟩ := pool
+  obtain_dep ⟨A, hA, names⟩ := tn_names_source_l hZF source.omega ht model theory hn hU
+  obtain_dep ⟨E, hE, seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hw hA
+  obtain_dep ⟨D₀, hD₀, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) ht model).product ω E hw hE
+  obtain_dep ⟨A', E', names', seq', product'⟩ := pool
   have eqA := hZF.1.eq_of_same_members A' A (fun x => (names' x).trans (names x).symm)
   subst A'
   have eqE := hZF.1.eq_of_same_members E' E (fun f => (seq' f).trans (seq f).symm)
   subst E'
   have eqD := hZF.1.eq_of_same_members D₀ D (fun p => (product p).trans (product' p).symm)
-  exact ⟨eqD ▸ hD₀, A, E, hA, hE, names, seq, product'⟩
+  exact_pack ⟨eqD ▸ hD₀, A, E, hA, hE, names, seq, product'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

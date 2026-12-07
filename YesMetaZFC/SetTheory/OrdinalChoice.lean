@@ -24,11 +24,11 @@ theorem ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
   have sat s x : ψ.denote ρ s x ↔ φ.denote ρ s x ∧ ∀ y, M.mem y x → ¬ φ.denote ρ s y := by
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_rename, eq]; rfl
-  obtain ⟨f, hf, spec⟩ := exists_setFunctionFromTo_of_denote hZF (kp_pair_l (modelsKP hZF)) ψ ρ
+  obtain_dep ⟨f, hf, spec⟩ := exists_setFunctionFromTo_of_denote hZF (kp_pair_l (modelsKP hZF)) ψ ρ
     (source := D) (target := κ) (fun s hs => by
       obtain ⟨x, hx⟩ := total s hs
       let θ : UnarySchema (n + 1) := { code := φ.code }
-      obtain ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
+      obtain_dep ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
       exact ⟨y, (sat s y).mpr ⟨hy, least⟩⟩)
     (fun s hs x y hx hy => by
       obtain ⟨hx, leastx⟩ := (sat s x).mp hx

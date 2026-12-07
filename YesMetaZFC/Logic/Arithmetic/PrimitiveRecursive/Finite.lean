@@ -1,12 +1,13 @@
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Closure
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有界验证使用的原始递归运算 -/
 namespace YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive
 open NatPairing
 set_option autoImplicit false
 
-abbrev fst_l (x : Nat) := (unpair_l x).1
-abbrev snd_l (x : Nat) := (unpair_l x).2
+noncomputable abbrev fst_l (x : Nat) := (unpair_l x).1
+noncomputable abbrev snd_l (x : Nat) := (unpair_l x).2
 
 @[simp] theorem fst_pair_l (a b : Nat) : fst_l (pair_l a b) = a :=
   congrArg Prod.fst (unpair_pair_l a b)
@@ -92,7 +93,7 @@ theorem pow_two_m (hf : primitive_l f) : primitive_l (fun x => 2 ^ f x) := by
 end primitive_l
 
 /-- 从第一个元素起嵌套配对。读取时只由验证器检查用到的前缀。 -/
-def pack_l (f : Nat → Nat) : Nat → Nat
+noncomputable def pack_l (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n+1 => pair_l (f 0) (pack_l (fun j => f (j+1)) n)
 
@@ -101,11 +102,11 @@ theorem pack_congr_m {f g : Nat → Nat} {n : Nat} (h : ∀ i < n, f i = g i) : 
   | zero => rfl
   | succ n ih => rw [pack_l,pack_l,h 0 (Nat.zero_lt_succ _),ih (fun i hi => h _ (Nat.succ_lt_succ hi))]
 
-private def drop_l (a : Nat) : Nat → Nat
+private noncomputable def drop_l (a : Nat) : Nat → Nat
   | 0 => a
   | n+1 => snd_l (drop_l a n)
 
-def entry_l (a n : Nat) : Nat := fst_l (drop_l a n)
+noncomputable def entry_l (a n : Nat) : Nat := fst_l (drop_l a n)
 
 private theorem drop_pair_l (a t n : Nat) : drop_l (pair_l a t) (n+1) = drop_l t n := by
   induction n with
@@ -129,13 +130,13 @@ theorem pack_witness_m {P : Nat → Nat → Prop} (n : Nat)
     induction k with
     | zero => exact ⟨fun _ => 0, fun _ hj => (Nat.not_lt_zero _ hj).elim⟩
     | succ k ih =>
-      obtain ⟨f, hf⟩ := ih (fun j hj => hk j (Nat.lt_trans hj (Nat.lt_succ_self _)))
-      obtain ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
+      obtain_dep ⟨f, hf⟩ := ih (fun j hj => hk j (Nat.lt_trans hj (Nat.lt_succ_self _)))
+      obtain_dep ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
       refine ⟨fun j => if j=k then a else f j, fun j hj => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
       · simpa only [ite_eq_right (Nat.ne_of_lt hj)] using hf j hj
       · simpa using ha
-  obtain ⟨f, hf⟩ := e n h
+  obtain_dep ⟨f, hf⟩ := e n h
   exact ⟨pack_l f n, fun j hj => by rw [entry_pack_l f hj]; exact hf j hj⟩
 
 theorem primitive_l.entry_m {f g : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g) :
@@ -207,7 +208,7 @@ theorem primitive_l.bit_m {a i : Nat → Nat} (ha : primitive_l a) (hi : primiti
     primitive_l (fun x => (run_l id g (a x) (i x))%2))
 
 /-- 有界全称验证。乘积等于 1 当且仅当每一项都接受。 -/
-def all_l (F : Nat → Nat) (a : Nat) : Nat → Nat
+noncomputable def all_l (F : Nat → Nat) (a : Nat) : Nat → Nat
   | 0 => 1
   | n+1 => all_l F a n * F (pair_l a n)
 

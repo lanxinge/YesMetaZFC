@@ -14,13 +14,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tm_table_d (ω B : M.Domain) : Prop := M.IsSetRelationOn I B ω ∧
+noncomputable def Tm_table_d (ω B : M.Domain) : Prop := M.IsSetRelationOn I B ω ∧
   ∀ z w, M.PairMember I z w B ↔ Tm_code_d I ω z w
 
 theorem tm_table_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) : ∃ B, Tm_table_d I ω B := by
   let φ : BinarySchema 1 := { code := closedₛ tm_code_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain ⟨B, hB, val⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
+  obtain_dep ⟨B, hB, val⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
   have read z w : φ.denote ρ z w ↔ Tm_code_d I ω z w := readₛ tm_code_sat_l I hZF.1 ..
   refine ⟨B, hB, fun z w => (val z w).trans ⟨fun h => (read z w).mp h.2.2, ?_⟩⟩
   intro h
@@ -41,12 +41,12 @@ theorem tm_link0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω B p q : Term d
     rd_entry0_sat_l hKP.1, Definitional.Term.eval_weaken]
   constructor
   · rintro ⟨z, _, w, _, _, _, e, _, cp, cq, code⟩
-    exact ⟨z, e, w, cp, cq, (hB.2 z w).mp code⟩
+    exact_pack ⟨z, e, w, cp, cq, (hB.2 z w).mp code⟩
   · rintro ⟨z, e, w, cp, cq, code⟩
     have entry := (hB.2 z w).mpr code
     have zw := hB.1.2 z w entry
-    obtain ⟨a, ha, he⟩ := (kpair_union_l M cp e).mpr (Or.inr rfl)
-    exact ⟨z, zw.1, w, zw.2, a, ha, e, he, cp, cq, entry⟩
+    obtain_dep ⟨a, ha, he⟩ := (kpair_union_l M cp e).mpr (Or.inr rfl)
+    exact_pack ⟨z, zw.1, w, zw.2, a, ha, e, he, cp, cq, entry⟩
 
 variable (hKP : M.Models KP) in
 set_predicate Tm_cut0_formula_d / tm_cut0_m (ω B D t u) in M using hKP satisfies tm_cut0_formula_l :=
@@ -82,7 +82,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 整张限制代码矩阵属于源，并被逐点固定；类型逆像和子类型闭包共同使用它。 -/
 theorem Smap_d.type_table_l {ω θ X R c Y S d j B : M.Domain}
@@ -91,7 +91,7 @@ theorem Smap_d.type_table_l {ω θ X R c Y S d j B : M.Domain}
     (hj : Smap_d I ω c d X Y j) (table : Tm_table_d I ω B) : Rd_entry_d B B j := by
   have trans := v_transitive_l I hX
   have hBX : M.mem B X := v_relation_mem_l I hX hθ hωX (fun p hp => by
-    obtain ⟨z, w, code⟩ := table.1.1 p hp
+    obtain_dep ⟨z, w, code⟩ := table.1.1 p hp
     have zw := table.1.2 z w ⟨p, code, hp⟩
     exact ⟨z, zw.1, w, zw.2, code⟩)
   exact hj.fixed_relation_l hZF hω trans hY hm hn (hj.omega_l I hZF hω trans hY hm hn hωX)
@@ -103,7 +103,7 @@ theorem Smap_d.type_minus_l {ω θ X R c Y S d j D t u D' t' u' : M.Domain}
     (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (hD : Rd_entry_d D D' j) (ht : Rd_entry_d t t' j) (hu : Rd_entry_d u u' j) :
     Tm_minus_d I ω D t u ↔ Tm_minus_d I ω D' t' u' := by
-  obtain ⟨B, table⟩ := tm_table_exists_l I hZF hω
+  obtain_dep ⟨B, table⟩ := tm_table_exists_l I hZF hω
   have trans := v_transitive_l I hX
   have hωj := hj.omega_l I hZF hω trans hY hm hn hωX
   have hBj := hj.type_table_l hZF hω hX hθ hωX hY hm hn table
@@ -128,7 +128,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Ts_up_d (I : kpair_convention_l.Interpretation M) (ω b v z N E D u : M.Domain) : Prop :=
+noncomputable def Ts_up_d (I : kpair_convention_l.Interpretation M) (ω b v z N E D u : M.Domain) : Prop :=
   ∀ C, M.mem C E → Fn0_d b N C →
     (∃ e, M.mem e N ∧ KPair_d M e ω ω ∧ Rd_entry_d v e C) →
     ∀ p, M.mem p D → ∀ r, M.mem r D → KPair_d M p z C → Tm_query_d I ω p r → M.mem r u → M.mem p u
@@ -155,7 +155,7 @@ theorem ts_up0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω b v z B N E D u 
     Definitional.Term.eval_newest]
 
 variable (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ts_program_d.closure_l {ω n b a z ν μ X Y c R d S s δ U N E D u : M.Domain}
     (hω : M.IsOmega ω) {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
@@ -167,9 +167,9 @@ theorem Ts_program_d.closure_l {ω n b a z ν μ X Y c R d S s δ U N E D u : M.
   intro C _ column ⟨e, _, codeω, edgeω⟩ p hp r _ pair tm hr
   have fc := fn0_function_l (ZF.modelsKP hZF) column
   have hz := sc_num_natural_l Q hZF hω prog.code
-  obtain ⟨t, assign, ft⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite)
+  obtain_dep ⟨t, assign, ft⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite)
     tuple point constants names column
-  obtain ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) ft) point
+  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) ft) point
   have restrict := tm.sat_l hZF hω lower upper (v_transitive_l Q hY)
     (sr_top_power_l (ZF.v_successor_l Q hZF hX hY hs)) pair hz prog.length fc.2.1 assign fill
     (fn0_of_function_l (ZF.modelsKP hZF) ff)
@@ -195,7 +195,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.subtype_up_l {ω θ X R c Y S d j b v z N E D u N' E' D' u' : M.Domain}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
@@ -203,7 +203,7 @@ theorem Smap_d.subtype_up_l {ω θ X R c Y S d j b v z N E D u N' E' D' u' : M.D
     (hj : Smap_d I ω c d X Y j) (hb : M.mem b ω) (hv : M.mem v ω) (hz : M.mem z ω)
     (hN : Rd_entry_d N N' j) (hE : Rd_entry_d E E' j) (hD : Rd_entry_d D D' j) (hu : Rd_entry_d u u' j) :
     Ts_up_d I ω b v z N E D u ↔ Ts_up_d I ω b v z N' E' D' u' := by
-  obtain ⟨B, table⟩ := tm_table_exists_l I hZF hω
+  obtain_dep ⟨B, table⟩ := tm_table_exists_l I hZF hω
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hY hm hn hωX
   have hωj := hj.omega_l I hZF hω trans hY hm hn hωX
@@ -234,7 +234,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w' : M.Domain}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
@@ -249,8 +249,8 @@ theorem Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w' : M
     (omega : ∃ e, KPair_d M e ω ω ∧ Rd_entry_d (σ 6) e C) : M.mem q w' → M.mem q u' := by
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hZ hm hn hωX
-  obtain ⟨U', _, hU⟩ := hj.1.1.2.2 U hUX
-  obtain ⟨N, E, N', E', names, _, _, hN, hE, _, sequences, product⟩ :=
+  obtain_dep ⟨U', _, hU⟩ := hj.1.1.2.2 U hUX
+  obtain_dep ⟨N, E, N', E', names, _, _, hN, hE, _, sequences, product⟩ :=
     hj.type_frame_l hZF hω hX hθ hωX hZ hm hn prog.finite (fixed n prog.finite) hUX hU hD type.pool
   have closed := prog.closure_l hZF hω hA hY hs lower upper type tuple point constants names (E := E)
   have image := (hj.subtype_up_l hZF hω hX hθ hωX hZ hm hn prog.length
@@ -259,16 +259,16 @@ theorem Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w' : M
   have pred := (hj.type_minus_l hZF hω hX hθ hωX hZ hm hn hD hu hw).mp minus
   have sub := (hj.subset_l hZF hω trans hZ hm hn hu hD).mp (fun p hp => ((type.truth p).mp hp).1)
   intro hq
-  obtain ⟨hqD, r, code, hr⟩ := (pred q).mp hq
+  obtain_dep ⟨hqD, r, code, hr⟩ := (pred q).mp hq
   have hqZ := hZ D' (hj.1.1.output_mem_of_pairMember hD) q hqD
   have hCZ := (pair.mem_l M hZ hqZ).2
-  obtain ⟨z₀, _, C₀, hCE, pair₀⟩ := (product q hqZ).mp hqD
-  obtain ⟨ez, eC⟩ := (I).injective pair₀ pair
+  obtain_dep ⟨z₀, _, C₀, hCE, pair₀⟩ := (product q hqZ).mp hqD
+  obtain_dep ⟨ez, eC⟩ := (I).injective pair₀ pair
   subst z₀ C₀
-  obtain ⟨b₀, _, col⟩ := (sequences C hCZ).mp hCE
+  obtain_dep ⟨b₀, _, col⟩ := (sequences C hCZ).mp hCE
   have eqb := col.domain_eq_l hZF.1 column
   subst b₀
-  obtain ⟨e, codeω, edgeω⟩ := omega
+  obtain_dep ⟨e, codeω, edgeω⟩ := omega
   exact image C hCE col ⟨e, (col.bound_l edgeω).2, codeω, edgeω⟩ q hqD r (sub r hr) pair code hr
 
 end YesMetaZFC.SetTheory.Internal

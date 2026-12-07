@@ -24,7 +24,7 @@ theorem mh_branch_delta_l {n} (ω Q T x q : Term n) : (mh_branch_m ω Q T x q).I
     (.forallMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.atom _ _ _))))))
 
 /-- 除实际分支的存在量词外，余下的投影公式是有界的。 -/
-def mh_projection_m {n} (ω Q T x : Term n) : Formula 1 n :=
+noncomputable def mh_projection_m {n} (ω Q T x : Term n) : Formula 1 n :=
   .existsE (mh_branch_m ω.weaken Q.weaken T.weaken x.weaken .newest)
 
 theorem mh_projection_closed_l {n} (ω Q T x : Term n) (hw : ω.freeSupport = [])
@@ -33,7 +33,7 @@ theorem mh_projection_closed_l {n} (ω Q T x : Term n) (hw : ω.freeSupport = []
   simp -implicitDefEqProofs [mh_projection_m, Definitional.Formula.FreeClosed, hw, hq, ht, hx]
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 有界检查精确读取原投影的同一条分支。 -/
 theorem mh_branch_iff_l {ω Q F T x q : M.Domain} (hw : M.IsOmega ω) (space : Fseq_space_d I ω Q F) :
@@ -44,25 +44,25 @@ theorem mh_branch_iff_l {ω Q F T x q : M.Domain} (hw : M.IsOmega ω) (space : F
   · rintro ⟨fq,fx,left,pre⟩
     let f := fn0_function_l kp fq
     have branch : Branch_d F T q := (tree_branch_l I Z hw space f).mpr fun n hn => by
-      obtain ⟨s,st,fs,sq⟩ := pre n hn
+      obtain_dep ⟨s,st,fs,sq⟩ := pre n hn
       exact ⟨s,st,(ds_restrict_iff_l I (fn0_function_l kp fs) f.1).mpr sq⟩
     have push {i a} (ia : Rd_entry_d i a x) : ∃ p b, Rd_entry_d i p q ∧ KPair_d M p a b := by
-      obtain ⟨p,_,ip,_,_,b,_,pair⟩ := left i (fx.bound_l ia).1 a (fx.bound_l ia).2 ia
+      obtain_dep ⟨p,_,ip,_,_,b,_,pair⟩ := left i (fx.bound_l ia).1 a (fx.bound_l ia).2 ia
       exact ⟨p,b,ip,pair⟩
     refine ⟨f,branch,fn0_function_l kp fx,fun i a => ⟨push,?_⟩⟩
     rintro ⟨p,b,ip,pair⟩
-    obtain ⟨a',_,ia'⟩ := fx.2.1 i (fq.bound_l ip).1
-    obtain ⟨p',b',ip',pair'⟩ := push ia'
+    obtain_dep ⟨a',_,ia'⟩ := fx.2.1 i (fq.bound_l ip).1
+    obtain_dep ⟨p',b',ip',pair'⟩ := push ia'
     have eq := f.1.2 i p' p ip' ip
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
   · rintro ⟨fq,branch,left⟩
     refine ⟨fn0_of_function_l kp fq,fn0_of_function_l kp left.1,?_,?_⟩
     · intro i _ a _ ia
-      obtain ⟨p,b,ip,pair⟩ := (left.2 i a).mp ia
-      obtain ⟨s,sp,bs⟩ := (kpair_union_l M pair b).mpr (.inr rfl)
-      exact ⟨p,fq.output_mem_of_pairMember ip,ip,s,sp,b,bs,pair⟩
+      obtain_dep ⟨p,b,ip,pair⟩ := (left.2 i a).mp ia
+      obtain_dep ⟨s,sp,bs⟩ := (kpair_union_l M pair b).mpr (.inr rfl)
+      exact_pack ⟨p,fq.output_mem_of_pairMember ip,ip,s,sp,b,bs,pair⟩
     · intro n hn
-      obtain ⟨s,st,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
+      obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
       have fs := rs.isSetFunctionFromTo fq (hw.transitive kp n hn)
       exact ⟨s,st,fn0_of_function_l kp fs,(ds_restrict_iff_l I fs fq.1).mp rs⟩
 
@@ -79,13 +79,13 @@ theorem Mh_branch_d.hmem_l {ω θ K Q T x q : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (rank : H_d I θ K) (tK : M.mem T K)
     (h : Mh_branch_d ω Q T x q) : M.mem q K := by
   let kp := ZF.modelsKP Z
-  obtain ⟨C,μ,tc,μθ,size⟩ := (rank T).mp tK
+  obtain_dep ⟨C,μ,tc,μθ,size⟩ := (rank T).mp tK
   apply (rank q).mpr (ZF.hmem_of_subset_l I Z lim tc.1 ?_ μθ size)
   intro p hp
-  obtain ⟨i,iw,a,_,pa⟩ := h.1.1 p hp
-  obtain ⟨n,succ,nw⟩ := hw.1.2 i iw
-  obtain ⟨s,st,fs,sub⟩ := h.2.2.2 n nw
-  obtain ⟨b,_,r,rb,rs⟩ := fs.2.1 i succ.predecessor_mem
+  obtain_dep ⟨i,iw,a,_,pa⟩ := h.1.1 p hp
+  obtain_dep ⟨n,succ,nw⟩ := hw.1.2 i iw
+  obtain_dep ⟨s,st,fs,sub⟩ := h.2.2.2 n nw
+  obtain_dep ⟨b,_,r,rb,rs⟩ := fs.2.1 i succ.predecessor_mem
   have eq := (fn0_function_l kp h.1).1.2 i b a ⟨r,rb,sub r rs⟩ ⟨p,pa,hp⟩
   have rp := kpair_unique_l M Z.1 (eq ▸ rb) pa
   exact tc.1 s (tc.1 T tc.2.1 s st) p (rp ▸ rs)

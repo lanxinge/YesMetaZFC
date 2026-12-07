@@ -37,21 +37,21 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
   let k := Q.kpD
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I Q.src Q.transitive
-  obtain ⟨b,params⟩ := Q.name_run_parameter_l CM view
+  obtain_dep ⟨b,params⟩ := Q.name_run_parameter_l CM view
   have wp : M.mem ω Q.D := Eq.mp (congrArg (fun t => M.mem t Q.D) Q.omega_eq) Q.w.property
   have finish {i p : W.Domain} (ip : Rd_entry_d i p C) (R : Co_pmax_condition_d Z ω Ω z p.val) :
       Co_strength_history_d Z ω z R.c R.k.val R.J.val R.a.val Q.D Q.J.val b.val ∧
       Cl_saved_archive_d Q.D ω z Q.k.val b.val Q.J.val p.val ∧
       ∃ x, Co_parameter_witness_d k Q.w Q.k b x := by
-    obtain ⟨_,_,_,H,d,Y,S,_,j,α,T,N,G,J,b',_,_,len,h,tip,tr,sm,_,_,_,_,zj,kj,aj,pb,⟨_,jJ,trace⟩,_⟩ :=
+    obtain_dep ⟨_,_,_,H,d,Y,S,_,j,α,T,N,G,J,b',_,_,len,h,tip,tr,sm,_,_,_,_,zj,kj,aj,pb,⟨_,jJ,trace⟩,_⟩ :=
       Q.name_run_native_endpoint_l CM wf hw zero hΩ ew ez ez run cs es columns prod sched stat view ip R
     have eb : b' = b.val := Z.1.eq_of_same_members _ _ fun y => (pb y).trans (params y).symm
     have src : Smem_d I d.val Y.val S.val := image_smem_l e ei full k K sm
     have ab : Rd_entry_d R.a.val b.val j.val := eb ▸ aj
     refine ⟨⟨α.val,T.val,N.val,G.val,H.val,Q.k.val,d.val,Y.val,S.val,j.val,J.val,len,h.diagram,
       h.linear,h.first,h.steps,h.limits,tip,tr,src,zj,j.property,Y.property,ab,jJ,trace⟩,?_,?_⟩
-    · obtain ⟨_,root⟩ := R.row_l Z wf hw
-      obtain ⟨B,bD,eval⟩ := co_history_eval_archive_l Z hw h.diagram h.linear zero h.first root h.rows h.steps
+    · obtain_dep ⟨_,root⟩ := R.row_l Z wf hw
+      obtain_dep ⟨B,bD,eval⟩ := co_history_eval_archive_l Z hw h.diagram h.linear zero h.first root h.rows h.steps
         h.limits h.filter_index Q.transitive Q.src k N.property G.property H.property
       have rD := Rt_tuple_d.members_l R.code Q.transitive p.property 0
       have cD := (rd_entry_transitive_l Q.transitive N.property h.first).2
@@ -76,7 +76,7 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
       exact ⟨v,fun i => (values i).property,⟨check,ez,rfl,rfl,kj,R.D,R.R,R.code,
         (co_member0_iff_l K).mpr ⟨R.transitive,R.src⟩,cl_condition_height_l Z R⟩,rfl⟩
     · have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zj h.first tip R.src.1 src.1
-      obtain ⟨x,xp⟩ := R.parameter
+      obtain_dep ⟨x,xp⟩ := R.parameter
       have wR : M.mem ω R.D := Eq.mp (congrArg (fun t => M.mem t R.D) R.omega_eq) R.w.property
       have eω : (⟨ω,wR⟩ : W[R.src,R.R].Domain) = R.w := Subtype.ext R.omega_eq.symm
       have eκ : (⟨R.k.val,em.1.1.input_mem_of_pairMember kj⟩ : W[R.src,R.R].Domain) = R.k := Subtype.ext rfl
@@ -84,7 +84,7 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
       have par : Co_parameter_witness_d R.kpD ⟨ω,wR⟩
           ⟨R.k.val,em.1.1.input_mem_of_pairMember kj⟩ ⟨R.a.val,em.1.1.input_mem_of_pairMember ab⟩ x := by
         rwa [eω,eκ,eα]
-      obtain ⟨xD,up⟩ := co_parameter_stage_l Z hw wR x.property R.transitive tr Q.transitive R.src src Q.src
+      obtain_dep ⟨xD,up⟩ := co_parameter_stage_l Z hw wR x.property R.transitive tr Q.transitive R.src src Q.src
         R.kpD k em kj ab Y.property par
       let w : W.Domain := ⟨ω,wp⟩
       have ew' : w = Q.w := Subtype.ext Q.omega_eq.symm
@@ -92,18 +92,18 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
       have out : Co_parameter_witness_d k w Q.k b ⟨x.val,xD⟩ := up height
       exact ⟨⟨x.val,xD⟩,ew' ▸ out⟩
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
-  obtain ⟨i,ik⟩ := lim.2.1
-  obtain ⟨p,ip⟩ := (cs.2.2 i).mp ik
+  obtain_dep ⟨i,ik⟩ := lim.2.1
+  obtain_dep ⟨p,ip⟩ := (cs.2.2 i).mp ik
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   obtain ⟨R⟩ := view.roots i.val p.val ((rd i p C).mp ip)
-  obtain ⟨_,_,witness⟩ := finish ip R
-  obtain ⟨q,code⟩ := Q.code
-  obtain ⟨q',new⟩ := rt_tuple_exists_l K (fun i : Fin 3 => [Q.D,Q.J.val,b.val].get i)
+  obtain_dep ⟨_,_,witness⟩ := finish ip R
+  obtain_dep ⟨q,code⟩ := Q.code
+  obtain_dep ⟨q',new⟩ := rt_tuple_exists_l K (fun i : Fin 3 => [Q.D,Q.J.val,b.val].get i)
   let P : Co_pmax_condition_d Z ω Ω z q' :=
     { Q.condition_l CM (p := q) code with a := b, parameter := witness, code := new }
-  refine ⟨q',P,rfl,rfl,rfl,params,fun i p ip R => ?_⟩
-  obtain ⟨i₀,p₀,ip₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full ip
-  obtain ⟨hist,saved,_⟩ := finish ip₀ R
+  refine_pack ⟨q',P,rfl,rfl,rfl,params,fun i p ip R => ?_⟩
+  obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full ip
+  obtain_dep ⟨hist,saved,_⟩ := finish ip₀ R
   exact ⟨⟨view.counted i₀.val p₀.val ip,hist⟩,saved⟩
 
 end YesMetaZFC.SetTheory.Pmax

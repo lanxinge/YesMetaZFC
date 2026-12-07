@@ -24,12 +24,12 @@ theorem row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ
   have hpq' : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α :=
     ⟨(h.rows p hp).graph, row_append_prefix_l hα (h.rows p hp) hpq⟩
   intro r a v c hc hcp w hw
-  obtain ⟨hr, hrN, ha, hpre, hrv, hca, heq⟩ := hc
-  obtain ⟨x, hx, a', u, hxa, har⟩ := (k.conditions r).mp hr
+  obtain_dep ⟨hr, hrN, ha, hpre, hrv, hca, heq⟩ := hc
+  obtain_dep ⟨x, hx, a', u, hxa, har⟩ := (k.conditions r).mp hr
   have ha' := ((two_step_mem_l hStep hxa).mp hx).2.1.1
   have hea := hpre.eq hZF.1 ⟨(h.rows a' ha').graph, row_append_prefix_l hα (h.rows a' ha') har⟩
   subst a'
-  obtain ⟨w', hw'⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t c s
+  obtain_dep ⟨w', hw'⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t c s
   have hew := row_splice_unique_l M hZF.1 hw (row_append_splice_l hZF.1 hα (h.rows p hp) hpq hw')
   subst w'
   have hwD := (hLink.splice q p c w hq hpq' hcp.1 hcp.2.2 hw).1
@@ -38,8 +38,8 @@ theorem row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ
   exact row_below_name_ground_l hZF h hStep k hwD hcp.1 hw' hr hrN ha har hca.2.2 hrv heq hl'
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 相邻后继的完整内部迭代引理；统一量化全部商名称和主前缀。 -/
 theorem row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J}
@@ -56,7 +56,7 @@ theorem row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w
     (hPr : Pr_name_d M B R B e A T w' X J) (hwN : M.mem w' N) (hJN : M.mem J N) :
     Row_pil_d I α B R e D V N := by
   intro τ p L' hQ hτ hτQ hm
-  obtain ⟨s, q, _, hpq, hq, hpre, hqm, hle⟩ := row_step_proper_name_l hZFC hω hχ hωχ hH hRel
+  obtain_dep ⟨s, q, _, hpq, hq, hpre, hqm, hle⟩ := row_step_proper_name_l hZFC hω hχ hωχ hH hRel
     hSub hElem hLift hF hG hFN hGN hα hαN hiB hiR htN hCN hDN h hStep hPool k L hPr hwN hJN hQ hτ hτQ hm
   exact ⟨q, hq, hpre, hqm, row_quot_lower_step_l hZF h hStep k hLink hm.1 hq hpq hle⟩
 

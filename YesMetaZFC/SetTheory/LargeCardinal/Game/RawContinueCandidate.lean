@@ -16,7 +16,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 目标共同层的配对闭包来自同一满图，不要求另外给出目标极限高度。 -/
 theorem Ic_common_d.pair_native_l
@@ -37,19 +37,19 @@ theorem Ic_common_d.pair_native_l
     ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest)
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => L₀)).mp h.limit)
   intro a b ha hb
-  obtain ⟨x,hx,xa⟩ := (h.image a.val).mp ha
-  obtain ⟨y,hy,yb⟩ := (h.image b.val).mp hb
+  obtain_dep ⟨x,hx,xa⟩ := (h.image a.val).mp ha
+  obtain_dep ⟨y,hy,yb⟩ := (h.image b.val).mp hb
   let x₀ : N.Domain := ⟨x,((h.carrier x).mp hx).1⟩
   let y₀ : N.Domain := ⟨y,((h.carrier y).mp hy).1⟩
-  obtain ⟨p,hp,pair⟩ := sc_v_pair_l hX limit rank x₀ y₀
+  obtain_dep ⟨p,hp,pair⟩ := sc_v_pair_l hX limit rank x₀ y₀
     ((h.carrier x).mp hx).2 ((h.carrier y).mp hy).2
   have hpΓ := (h.carrier p.val).mpr ⟨p.property,hp⟩
-  obtain ⟨q,hq,pq⟩ := h.injection.1.2.2 p.val hpΓ
+  obtain_dep ⟨q,hq,pq⟩ := h.injection.1.2.2 p.val hpΓ
   refine ⟨⟨q,hq⟩,(h.image q).mpr ⟨p.val,hpΓ,pq⟩,fun z => ?_⟩
   change Rd_entry_d z.val q S ↔ z = a ∨ z = b
   constructor
   · intro hz
-    obtain ⟨r,hr,rz⟩ := (h.pred p.val q pq z.val).mp hz
+    obtain_dep ⟨r,hr,rz⟩ := (h.pred p.val q pq z.val).mp hz
     let r₀ : N.Domain := ⟨r,(mx.2.2.2 r p.val hr).1⟩
     rcases (pair r₀).mp hr with eq | eq
     · have eq : r = x := congrArg Subtype.val eq
@@ -112,7 +112,7 @@ private theorem Ic_common_d.elastic_native_l
   have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
   have source : Formula.satisfies ρU φ := by
     simp only [tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at valid
-    obtain ⟨v,drop,elastic⟩ := valid
+    obtain_dep ⟨v,drop,elastic⟩ := valid
     have drop := (td_dcp_source_l hX.1 (KP.exists_pair hX) fs.transitive nc fs.pair
       (ρ.push v) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mp drop
     have elastic := (ee_elastic_absolute_l fs.transitive nc (ρ.push v)
@@ -128,7 +128,7 @@ private theorem Ic_common_d.elastic_native_l
   have target := (rr_native_slice_l I mx.2.1 my.2.1 U₀ V₀ nu nv h.carrier h.injection h.image h.pred
     φ closed ρU θV points).mp source
   simp only [φ,tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at target ⊢
-  obtain ⟨v,drop,elastic⟩ := target
+  obtain_dep ⟨v,drop,elastic⟩ := target
   have drop := (td_dcp_source_l hY.1 (KP.exists_pair hY) vt nv vp
     (θV.push v) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mp drop
   have elastic := (ee_elastic_absolute_l vt nv (θV.push v)
@@ -167,10 +167,10 @@ theorem Ic_common_d.candidate_native_l
   let P := smdl_structure_l I (R := S) my.2.1
   let U₀ : N.Domain := ⟨U,common.left_rank.2.1⟩
   let w₀ : N.Domain := ⟨w,source.member⟩
-  obtain ⟨language,elastic⟩ := (tg_candidate_parts_l ρ).mp valid
+  obtain_dep ⟨language,elastic⟩ := (tg_candidate_parts_l ρ).mp valid
   let ε := Env.reindex ρ (fun i : Fin 10 => i.succ.succ)
   have language : Formula.satisfies ε ee_language0_m := language
-  obtain ⟨hn,low,nd,χ,images,hχ,moved⟩ := common.language_native_l hZF hΩ mb mx my hX hY
+  obtain_dep ⟨hn,low,nd,χ,images,hχ,moved⟩ := common.language_native_l hZF hΩ mb mx my hX hY
     left right ext root source target cx cy iC iD inside nc ε hw hk language
   have fs := cx.finite_l mx.2.1 hX.1
   have omega : N.IsOmega w₀ := source.omega_l I (ZF.modelsKP hZF) hΩ hX.1
@@ -181,20 +181,20 @@ theorem Ic_common_d.candidate_native_l
   have hwU : N.mem w₀ U₀ := Eq.mp (congrArg (fun a : N.Domain => N.mem a U₀) hw₀) (low 0)
   have drop := elastic
   simp only [tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at drop
-  obtain ⟨v,dcp,_⟩ := drop
+  obtain_dep ⟨v,dcp,_⟩ := drop
   have dcp := (td_dcp_source_l hX.1 (KP.exists_pair hX) fs.transitive nc fs.pair
     (ρ.push v) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mp dcp
-  obtain ⟨m,sm,hm⟩ := omega.1.2 (ρ.bound 4).val hn
+  obtain_dep ⟨m,sm,hm⟩ := omega.1.2 (ρ.bound 4).val hn
   have eqm : m = (ρ.bound 1).val := hX.1.eq_of_same_members m (ρ.bound 1).val
     (fun a => (sm a).trans (dcp.1 a).symm)
   have hmU : N.mem (ρ.bound 1).val U₀ := ut w₀ hwU _ (eqm ▸ hm)
   have values (a : N.Domain) (ha : N.mem a U₀) :
       ∃ b : (rt_model_l (M := P) ⟨C',cy.member⟩ nd).Domain, Rd_entry_d a.val b.val.val t := by
     have haΓ := (common.carrier a.val).mpr ⟨a.property,ha⟩
-    obtain ⟨b,hb,ab⟩ := common.injection.1.2.2 a.val haΓ
+    obtain_dep ⟨b,hb,ab⟩ := common.injection.1.2.2 a.val haΓ
     exact ⟨⟨⟨b,hb⟩,inside b ((common.image b).mpr ⟨a.val,haΓ,ab⟩)⟩,ab⟩
-  obtain ⟨u',iu⟩ := values (ρ.bound 0).val hu
-  obtain ⟨m',im⟩ := values (ρ.bound 1).val hmU
+  obtain_dep ⟨u',iu⟩ := values (ρ.bound 0).val hu
+  obtain_dep ⟨m',im⟩ := values (ρ.bound 1).val hmU
   let θ := χ.push m' |>.push u'
   have points : ∀ i, Rd_entry_d (ρ.bound i).val.val (θ.bound i).val.val t :=
     Fin.cases iu (Fin.cases im images)
@@ -215,7 +215,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tg_rigid_native_l {ω η C γ Z : M.Domain}
     (rankC : V_d I η C) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
@@ -235,10 +235,10 @@ theorem tg_rigid_native_l {ω η C γ Z : M.Domain}
       M.mem (ψ.bound 6).val (χ.bound 6).val) ∧ M.mem (ψ.bound 8).val (ρ.bound 13).val := by
   have data := seed
   simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at data
-  obtain ⟨_, _, _, _, _, oldRank, oldConstants, _, exceeds, _⟩ := data
+  obtain_dep ⟨_, _, _, _, _, oldRank, oldConstants, _, exceeds, _⟩ := data
   have language := ((tg_candidate_parts_l χ).mp candidate).1
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at language
-  obtain ⟨_, limit, newRank, constants, _⟩ := language
+  obtain_dep ⟨_, limit, newRank, constants, _⟩ := language
   have rank₀ := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ (.bound 8) (.bound 10)).mp oldRank
   have rank₁ := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc χ (.bound 3) (.bound 5)).mp newRank
   have eqτ := congrArg Subtype.val τχ
@@ -255,7 +255,7 @@ theorem tg_rigid_native_l {ω η C γ Z : M.Domain}
   have hτ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
   have hτη := ZF.v_ordinal_height_l hZF rankC hτ.1 (χ.bound 3).property
-  obtain ⟨B, rB⟩ := ZF.v_exists_l I hZF hτ.1
+  obtain_dep ⟨B, rB⟩ := ZF.v_exists_l I hZF hτ.1
   have hBC := ZF.v_mem_l I hZF rB rankC hτη
   have eq := vr_agree_l hZF fs.transitive (χ.bound 5).property rB (fs.transitive B hBC) rank₁
   have full : V_d I (χ.bound 3).val (χ.bound 5).val := by rw [eq]; exact rB
@@ -281,7 +281,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.continue_candidate_l
     {Ω c₀ X₀ R₀ w₀ wcut z₀ C₀ γ₀ D₀ B₀ A₀ A c N R w z η C p d P S w' z' η' C' q
@@ -358,18 +358,18 @@ theorem Ic_common_d.continue_candidate_l
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => Ln)).mp common.limit)
   have tau : Nn.mem (ρ.bound 8).val Un := KP.v_ordinal_subset_l hN rankU _ high
   have hwN : (ρ.bound 0).val = wn := Subtype.ext hw
-  obtain ⟨finiteCurrent,_,_,typeLow⟩ := tc_current_scope_l ground omega rankC fs nc ρ hwN rankU limit tau seed
+  obtain_dep ⟨finiteCurrent,_,_,typeLow⟩ := tc_current_scope_l ground omega rankC fs nc ρ hwN rankU limit tau seed
   have rankG := (rr_rank_native_l I mn.2.1 hN aq Vq).mp sourceSlice.rank
   have limitG : Nn.IsLimitOrdinal aq := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => aq)).mp sourceSlice.limit)
   have wi : (ι.bound 0).val = wn := (congrArg Subtype.val (links 0)).symm.trans hwN
   have aD := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
-  obtain ⟨a,_,ia⟩ := sourceSlice.injection.1.2.2 A₀ aD
+  obtain_dep ⟨a,_,ia⟩ := sourceSlice.injection.1.2.2 A₀ aD
   have ea := left.1.1.1.2 A₀ a (ι.bound 6).val.val (sourceSlice.root A₀ a ia) alphabet
   have letters : Rd_entry_d (ι.bound 6).val.val Vγ R :=
     ea ▸ (sourceSlice.image a).mpr ⟨A₀,aD,ia⟩
-  obtain ⟨ψ,χ,queries,coords,node,low,play,valid,same⟩ :=
+  obtain_dep ⟨ψ,χ,queries,coords,node,low,play,valid,same⟩ :=
     tg_issued_query_scope_l hN omega fs nc ι rankG limitG wi omegaSlice letters issued
   have chi0 : (χ.bound 0).val = (ρ.bound 13).val := congrArg Subtype.val ((same 0).trans (links 3).symm)
   have chi3 : (χ.bound 3).val = (ρ.bound 8).val := congrArg Subtype.val ((same 3).trans (links 1).symm)
@@ -385,7 +385,7 @@ theorem Ic_common_d.continue_candidate_l
     rules.2.1 ⟨x,fs.transitive _ (ι.bound 1).property x hx⟩ hx
   have eqe : ι.bound 1 = ε₀.bound 1 := Subtype.ext (ground.1.eq_of_same_members _ _
     (fun x => ⟨fun hx => (he x hx).elim,fun hx => (empty x hx).elim⟩))
-  obtain ⟨scope,max⟩ := tg_rigid_native_l ground rankC fs nc (context.kernel_l mn.2.1 nc)
+  obtain_dep ⟨scope,max⟩ := tg_rigid_native_l ground rankC fs nc (context.kernel_l mn.2.1 nc)
     ρ χ ψ ε₀ rankG (fun x hx => lower x.val hx) ⟨low 4,low 5,low 6⟩
     ((same 2).trans (links 0).symm) ((same 3).trans (links 1).symm)
     ((same 0).trans (links 3).symm) ((same 1).trans (links 2).symm)
@@ -394,15 +394,15 @@ theorem Ic_common_d.continue_candidate_l
     ωε nε hi hh seed valid queries reply
   have qm : Nn.mem (ψ.bound 8).val (ι.bound 25).val :=
     Eq.mp (congrArg (fun a => Nn.mem (ψ.bound 8).val a) (congrArg Subtype.val (links 3))) max
-  obtain ⟨_,ε,points,ew,truth⟩ := common.candidate_native_l hZF hΩ root.model mn mp hN hP left right root.ext
+  obtain_dep ⟨_,ε,points,ew,truth⟩ := common.candidate_native_l hZF hΩ root.model mn mp hN hP left right root.ext
     rootNumbers numbers targetNumbers context target sourceSlice.context targetSlice.context inside nc χ chiw
     (chi3.symm ▸ tau) (chi0.symm ▸ typeLow) valid
   have images i : Rd_entry_d (ι.bound ([25,28,0,24,27,29,30,31,32,33,34,35].get i)).val.val
       (ε.bound i).val.val g := congrArg (fun x => x.val.val) (same i) ▸ points i
   -- 反转同一共同图，再反向使用已经证明的完整根查询回读。
-  obtain ⟨_,back,_,_,_,_,inverse⟩ := common.reverse_native_l hZF mn hN
+  obtain_dep ⟨_,back,_,_,_,_,inverse⟩ := common.reverse_native_l hZF mn hN
   have inverseSquare := sourceSlice.inverse_square_l I hZF.1 roots common.injection inverse
-  obtain ⟨ζ,backPoints,queryTruth⟩ := targetSlice.back_l hZF sourceSlice inverseSquare hΩ root.model mp mn
+  obtain_dep ⟨ζ,backPoints,queryTruth⟩ := targetSlice.back_l hZF sourceSlice inverseSquare hΩ root.model mp mn
     right left fs'.transitive fs.transitive nd nc tg_query_row0_m tg_query_row0_closed_l ψ low queries
   have queryImages i : Rd_entry_d (ψ.bound i).val.val (ζ.bound i).val.val g :=
     (inverse _ _).mp (backPoints i)
@@ -425,13 +425,13 @@ theorem Ic_common_d.continue_candidate_l
       Eq.mp (congrArg (fun a => Nn.mem (ψ.bound i).val a) (congrArg Subtype.val (same 6))) h,queryImages i⟩
   have emptyQuery : ∀ x : Pn.Domain, ¬ Pn.mem x (ζ.bound 1).val := by
     intro x hx
-    obtain ⟨y,hy,iy⟩ := (common.pred _ _ (queryImages 1) x.val).mp hx
+    obtain_dep ⟨y,hy,iy⟩ := (common.pred _ _ (queryImages 1) x.val).mp hx
     let yn : Nn.Domain := ⟨y,((common.carrier y).mp (common.injection.1.input_mem_of_pairMember iy)).1⟩
     exact he yn (Eq.mp (congrArg (fun a => Nn.mem yn a) (congrArg Subtype.val (coords 1))) hy)
   have play₀ : Tg_play_d I N R C (ι.bound 4).val.val (ι.bound 3).val.val (ι.bound 20).val.val (ψ.bound 5).val.val :=
     (tg_play_native_l I mn.2.1 ground.1 ⟨C,context.member⟩ fs.transitive nc
       (rt_pair_l fs.transitive nc ground.1 fs.pair) (ι.bound 4) (ι.bound 3) (ι.bound 20) (ψ.bound 5)).mpr play
-  exact ⟨ψ,ε,ζ,queries,coords,play₀,low 5,low 6,truth,queryTruth,images,queryImages,ew,qw,targetFinite,qnode,qmax,
+  exact_pack ⟨ψ,ε,ζ,queries,coords,play₀,low 5,low 6,truth,queryTruth,images,queryImages,ew,qw,targetFinite,qnode,qmax,
     ⟨carry 4 scope.1,carry 5 scope.2.1,carry 6 scope.2.2⟩,emptyQuery⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

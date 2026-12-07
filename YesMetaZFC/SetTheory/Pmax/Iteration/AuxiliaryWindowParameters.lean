@@ -1,4 +1,5 @@
-import YesMetaZFC.SetTheory.Pmax.Iteration.AuxiliaryBadWindow
+import YesMetaZFC.SetTheory.Pmax.Iteration.AuxiliaryArchiveGround
+import YesMetaZFC.SetTheory.Pmax.Iteration.RelationArchiveWindow
 import YesMetaZFC.SetTheory.Pmax.Iteration.SuccessorBudget
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryGroundImage
 import YesMetaZFC.SetTheory.HereditaryWeak
@@ -6,6 +7,72 @@ import YesMetaZFC.SetTheory.InnerModel.Order.Relation
 import YesMetaZFC.Model.SetTheory.Reflection.SourceTransfer
 import YesMetaZFC.Model.Forcing.Names.Enumeration
 
+section _merged_0_AuxiliaryBadWindow
+/-! # 原地面公式和同一辅助扩张中的实际坏窗口 -/
+namespace YesMetaZFC.SetTheory.Pmax
+open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
+universe u v
+variable {M N : Structure.{u}}
+
+/-- 十个原值依次为 ω、指令域、公式码、阶段域、零、临界参数、理想、末阶段、
+    窗口的根值、根模型码。 -/
+noncomputable def il_window_fixed_m : List (Fin 22 × Fin 10) :=
+  il_archive_window_slots_m 0 1 2 3 4 5 6 7 8 9
+
+private noncomputable def Il_aux_window_result_d {F : Structure.{v}} (Z : F.Models ZF) (b : Fin 10 → F.Domain)
+    (P : F.Domain) (good ground : Prop) : Prop :=
+  let I := kp_pair_l (ZF.modelsKP Z)
+  ∀ (X R : F.Domain) (src : Smdl_d I (b 9) X R),
+    F.mem (b 5) X → F.mem (b 6) X → (smdl_structure_l I (R := R) src.2.1).Models KP →
+    Sc_theory_d I (b 0) X R → Sc_uniform_d I (b 0) X R (b 5) →
+    F.IsCartesianProduct I (b 1) (b 0) P → Scode_d I (b 0) (b 2) →
+    let bad : Prop := Il_bad_window_d Z (b 0) (b 3) (b 4) (b 5) (b 6) (b 7) (b 8) (b 9)
+    (good ↔ bad) ∧ (bad → ground)
+
+/-- 一个符合预算公式的非零条件被真实泛型接受，当且仅当在该扩张中
+    同一个固定根码、长度和根窗口存在实际坏历史。 -/
+theorem il_aux_bad_window_l (kp : M.Models KP) (zc : N.Models ZFC)
+    (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
+    (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) H ν A ∧
+      M.IsSetSurjectiveOnto (kp_pair_l kp) H ν A)
+    (wf : WellFounded M.mem) (wn : WellFounded N.mem) (j : M.Domain → N.Domain)
+    (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
+    (a : Fin 10 → M.Domain) (hw : M.IsOmega (a 0)) (s : Fin 8 → M.Domain) (frame : Il_ground_frame_d 0 a s)
+    {G : N.Domain → Prop} (g : Generic_d N (j (s 6)) (j (s 7)) (j (s 6)) G) :
+    let kn := ZF.modelsKP (ZFC.models_zf_l zc)
+    let F := ext_structure_l (il_weak_names_l kn wn (j (s 6))) G
+    ∃ (f : M.Domain → F.Domain) (zfc : F.Models ZFC),
+      (∀ x, (f x).val = ground_map_l N wn (j x)) ∧ Function.Injective f ∧
+      (∀ x y, F.mem y (f x) ↔ ∃ t, M.mem t x ∧ f t = y) ∧
+      Il_aux_window_result_d (ZFC.models_zf_l zfc) (f ∘ a) (f (s 1))
+        (∃ q, G (j q) ∧ Check_forces_at_d (s 6) (s 7) (s 6) q
+          (il_frame_test_m 0 il_window_fixed_m) (il_frame_values_m a s))
+        (Formula.satisfies ⟨a,fun _ => a 0⟩ (il_bad_ground_m 0 il_window_fixed_m .bound)) := by
+  obtain_dep ⟨f,zfc,V,U,W,E,S,e,D,T,k,fmap,fi,full,ωF,prod,lim,rV,aV,_,νμ,lim',rU,μθ,lim'',rW,_,
+    ew,ord,dw,ref,eq,_⟩ := il_aux_ground_budget_l kp zc sep power enum wf wn j ji jf 0 il_window_fixed_m a hw s frame g
+  refine_pack ⟨f,zfc,fmap,fi,full,?_⟩
+  intro X R src κX JX kX th un ops codes
+  let F := ext_structure_l (il_weak_names_l (ZF.modelsKP (ZFC.models_zf_l zc)) wn (j (s 6))) G
+  let b := f ∘ a
+  let wanted := il_archive_window_slots_m (b 0) (b 1) (b 2) (b 3) (b 4) (b 5) (b 6) (b 7) (b 8) (b 9)
+  have fixed q (hq : q ∈ wanted) : F.mem q.2 (f (s 0)) := by
+    change q ∈ il_window_fixed_m.map (fun p => (p.1,f (a p.2))) at hq
+    obtain ⟨p,_,rfl⟩ := List.mem_map.mp hq
+    exact (image_member_l f fi full).mpr (frame.2.2.2 p.2)
+  have exact_window : Il_param_archive_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zfc)))
+      (b 0) (f (s 1)) (f (s 4)) (f (s 0)) wanted ↔
+      Il_bad_window_d (ZFC.models_zf_l zfc) (b 0) (b 3) (b 4) (b 5) (b 6) (b 7) (b 8) (b 9) := by
+    exact il_bad_window_archive_iff_l zfc ωF src κX JX kX th un prod ops codes
+      lim rV aV νμ lim' rU μθ lim'' rW ew ord dw ref fixed
+  have compare := eq.trans exact_window
+  refine ⟨compare,fun bad => ?_⟩
+  obtain_dep ⟨q,_,hq⟩ := compare.mpr bad
+  exact (il_bad_ground_sat_l kp ⟨a,fun _ => a 0⟩ 0 il_window_fixed_m .bound).mpr ⟨s,frame,q,hq⟩
+
+end YesMetaZFC.SetTheory.Pmax
+end _merged_0_AuxiliaryBadWindow
+
+section _merged_1_AuxiliaryWindowParameters
 /-! # 由原三元组及理想核验坏档案的固定槽位 -/
 namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Model.Forcing Model.Forcing.Internal
@@ -13,7 +80,7 @@ universe u v
 variable {M : Structure.{u}}
 
 variable (kp : M.Models KP)
-local notation "I" => kp_pair_l kp
+local_alias "I" => kp_pair_l kp
 
 /-- KP 中直接构造非空实际集合的隶属关系码。 -/
 theorem il_smem_exists_l {H : M.Domain} (nonempty : ∃ x, M.mem x H) :
@@ -22,12 +89,12 @@ theorem il_smem_exists_l {H : M.Domain} (nonempty : ∃ x, M.mem x H) :
   let φ : Delta0BinarySchema 0 := {
     code := .mem 1 0
     delta0 := .mem .. }
-  obtain ⟨R,r⟩ := rw_rel_exists_l kp φ ρ H
+  obtain_dep ⟨R,r⟩ := rw_rel_exists_l kp φ ρ H
   have rel x y : Rd_entry_d x y R ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y := r.entry_l kp
-  obtain ⟨c,pair⟩ := (I).total H R
+  obtain_dep ⟨c,pair⟩ := (I).total H R
   refine ⟨c,R,⟨pair,nonempty,?_,fun x y h => ⟨((rel x y).mp h).1,((rel x y).mp h).2.1⟩⟩,rel⟩
   intro p hp
-  obtain ⟨x,_,y,_,pair,_⟩ := (r p).mp hp
+  obtain_dep ⟨x,_,y,_,pair,_⟩ := (r p).mp hp
   exact ⟨x,y,pair⟩
 
 omit kp in
@@ -36,7 +103,7 @@ theorem il_ideal_union_l {κ J : M.Domain} (base : Id_base_d κ J) (points : Id_
   intro x
   constructor
   · intro hx
-    obtain ⟨A,aJ,read⟩ := points x hx
+    obtain_dep ⟨A,aJ,read⟩ := points x hx
     exact ⟨A,aJ,(read x).mpr rfl⟩
   · rintro ⟨A,aJ,hx⟩
     exact base.1 A aJ x hx
@@ -66,21 +133,21 @@ theorem il_window_seed_exists_l (sep : Sep_schema_d M)
   have lim := rχ.isLimitOrdinal
   have kh := kp_h_ordinal_l kp sep lim hH kχ
   have eh := kp_h_ordinal_l kp sep lim hH eχ
-  obtain ⟨c,R,root⟩ := il_smem_exists_l kp ⟨κ,kh⟩
-  obtain ⟨P,hP⟩ := KP.kprod_exists_l kp ω ω
-  obtain ⟨L,hL⟩ := KP.kprod_exists_l kp ω P
-  obtain ⟨C,hC⟩ := scode_exists_of_l I kp sep power (KP.kprod_exists_l kp) hw
-  obtain ⟨α,_,aγ⟩ := KP.ordinal_successor_l kp oγ
-  obtain ⟨z,zero,_⟩ := hw.1.1
+  obtain_dep ⟨c,R,root⟩ := il_smem_exists_l kp ⟨κ,kh⟩
+  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω ω
+  obtain_dep ⟨L,hL⟩ := KP.kprod_exists_l kp ω P
+  obtain_dep ⟨C,hC⟩ := scode_exists_of_l I kp sep power (KP.kprod_exists_l kp) hw
+  obtain_dep ⟨α,_,aγ⟩ := KP.ordinal_successor_l kp oγ
+  obtain_dep ⟨z,zero,_⟩ := hw.1.1
   let v : Fin 10 → M.Domain := fun i => [ω,L,C,α,z,κ,P,H,R,c].get i
-  exact ⟨v,oγ,rχ,wχ,kχ,eχ,hw,zero,aγ,lim.1.mem kχ,il_ideal_union_l base points,hP,hL,hC,
+  exact_pack ⟨v,oγ,rχ,wχ,kχ,eχ,hw,zero,aγ,lim.1.mem kχ,il_ideal_union_l base points,hP,hL,hC,
     hH,kp_h_transitive_l kp sep hH,kh,jh,eh,root,budget⟩
 
 /-- 同一原三元组及理想所确定的语法资料和遗传根码逐槽相等。 -/
 theorem il_window_seed_unique_l {γ χ η J : M.Domain} {v w : Fin 10 → M.Domain}
     (h : Il_window_seed_d kp γ χ η J v) (g : Il_window_seed_d kp γ χ η J w) : v = w := by
-  obtain ⟨_,_,_,_,_,ov,zv,av,_,kv,pv,lv,cv,hv,_,_,_,_,rv,_⟩ := h
-  obtain ⟨_,_,_,_,_,ow,zw,aw,_,kw,pw,lw,cw,hw,_,_,_,_,rw,_⟩ := g
+  obtain_dep ⟨_,_,_,_,_,ov,zv,av,_,kv,pv,lv,cv,hv,_,_,_,_,rv,_⟩ := h
+  obtain_dep ⟨_,_,_,_,_,ow,zw,aw,_,kw,pw,lw,cw,hw,_,_,_,_,rw,_⟩ := g
   have e₀ : v 0 = w 0 := kp.1.eq_of_same_members _ _ fun t => ⟨ov.2 _ ow.1 t,ow.2 _ ov.1 t⟩
   have e₄ : v 4 = w 4 := kp.1.eq_of_same_members _ _ fun t => iff_of_false (zv t) (zw t)
   have e₃ : v 3 = w 3 := Structure.SuccessorOf.eq kp.1 av aw
@@ -102,11 +169,11 @@ theorem il_window_seed_shrink_l {γ χ η J δ ζ : M.Domain} {s : Fin 10 → M.
     (seed : Il_window_seed_d kp γ χ η J s) (short : δ = γ ∨ M.mem δ γ)
     (low : ζ = η ∨ M.mem ζ η) :
     ∃ t, Il_window_seed_d kp δ χ ζ J t ∧ ∀ i, i ≠ 3 → t i = s i := by
-  obtain ⟨og,rc,wc,kc,ec,hw,hz,_,ok,un,prod,ops,codes,hh,tr,kh,jh,eh,sr,bd⟩ := seed
+  obtain_dep ⟨og,rc,wc,kc,ec,hw,hz,_,ok,un,prod,ops,codes,hh,tr,kh,jh,eh,sr,bd⟩ := seed
   have od : M.IsOrdinal δ := short.elim (fun eq => eq.symm ▸ og) og.mem
   have lc : M.mem ζ χ := low.elim (fun eq => eq.symm ▸ ec) (rc.1.1.transitive η ec ζ)
   have lh : M.mem ζ (s 7) := low.elim (fun eq => eq.symm ▸ eh) (tr η eh ζ)
-  obtain ⟨α,_,succ⟩ := KP.ordinal_successor_l kp od
+  obtain_dep ⟨α,_,succ⟩ := KP.ordinal_successor_l kp od
   let t (i : Fin 10) : M.Domain := if i = 3 then α else s i
   refine ⟨t,?_,fun i hi => ite_eq_right hi⟩
   simpa [Il_window_seed_d,t] using
@@ -131,30 +198,30 @@ theorem il_window_seed_image_l {N : Structure.{v}} (Z : N.Models ZF)
     N.SuccessorOf (f (s 3)) (f γ) ∧ (∀ x, ¬ N.mem x (f (s 4))) ∧
     Smem_d K (f (s 9)) (f (s 7)) (f (s 8)) ∧ N.TransitiveSet (f (s 7)) ∧
     N.mem (f (s 5)) (f (s 7)) ∧ N.mem (f J) (f (s 7)) ∧ N.mem (f η) (f (s 7)) := by
-  obtain ⟨_,_,_,_,_,hw,hz,hα,_,_,prod,ops,codes,_,tr,kh,jh,eh,root,_⟩ := seed
+  obtain_dep ⟨_,_,_,_,_,hw,hz,hα,_,_,prod,ops,codes,_,tr,kh,jh,eh,root,_⟩ := seed
   let kn := ZF.modelsKP Z
   have hw' := il_aux_omega_image_l kp wf Z.1 f fi full hw
   have product {P A B : M.Domain} (h : M.IsCartesianProduct I P A B) :
       N.IsCartesianProduct (kp_pair_l kn) (f P) (f A) (f B) :=
     image_product_l (hEN := Z.1) (hPN := KP.exists_pair kn) f fi full h
   have empty x (hx : N.mem x (f (s 4))) : False := by
-    obtain ⟨y,hy,_⟩ := (full (s 4) x).mp hx
+    obtain_dep ⟨y,hy,_⟩ := (full (s 4) x).mp hx
     exact hz y hy
   have member {a b : M.Domain} (h : M.mem a b) := (image_member_l f fi full).mpr h
-  exact ⟨hw',product prod,product ops,image_scode_kp_l kp Z f fi full power hw hw' codes,
+  exact_pack ⟨hw',product prod,product ops,image_scode_kp_l kp Z f fi full power hw hw' codes,
     image_successor_l (hEN := Z.1) f fi full kp.1 hα,empty,
     image_smem_l f fi full kp kn root,image_transitive_l f full tr,member kh,member jh,member eh⟩
 
 /-- 原档案中的十个实参由同一个规范种子读出。 -/
-def il_window_args_m {A : Type v} (γ η J : A) (v : Fin 10 → A) : Fin 10 → A :=
+noncomputable def il_window_args_m {A : Type v} (γ η J : A) (v : Fin 10 → A) : Fin 10 → A :=
   fun i => [v 0,v 1,v 2,v 3,v 4,v 5,J,γ,η,v 9].get i
 
-private def il_seed_coord_m {d} (i : Fin 10) : Term (d+10) :=
+private noncomputable def il_seed_coord_m {d} (i : Fin 10) : Term (d+10) :=
   .bound ⟨i.val,by omega⟩
 
 /-- 四个原参数的一阶坏历史候选式。
     根载体、语法资料、阶段图索引和辅助力迫都由原条件核验。 -/
-def il_bad_original_m {d} (γ χ η J : Term d) : Formula 1 d :=
+noncomputable def il_bad_original_m {d} (γ χ η J : Term d) : Formula 1 d :=
   let v := il_seed_coord_m (d := d)
   let g := rt_lift_m 10 γ
   let x := rt_lift_m 10 χ
@@ -178,7 +245,7 @@ theorem il_bad_original_m_freeClosed {d} (γ χ η J : Term d)
       (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
 
 /-- 使用本行实际遗传根及规范资料的坏历史地面见证。 -/
-def Il_original_bad_d (γ χ η J : M.Domain) : Prop :=
+noncomputable def Il_original_bad_d (γ χ η J : M.Domain) : Prop :=
   ∃ v : Fin 10 → M.Domain, Il_window_seed_d kp γ χ η J v ∧
     let a := il_window_args_m γ η J v
     ∃ s : Fin 8 → M.Domain, Il_ground_frame_d 0 a s ∧
@@ -204,7 +271,7 @@ theorem il_bad_original_sat_l {d} (ρ : Env M d) (γ χ η J : Term d) :
           (Fin.cases (value 9) (fun j => Fin.elim0 j)))))))))) i
   simp only [Formula.satisfies_conj_iff,il_window_seed_sat_l kp,il_bad_ground_sat_l kp,rt_lift_eval_l,value,arguments]
 
-private def Il_original_window_result_d {F : Structure.{v}} (Z : F.Models ZF) (w : Fin 10 → F.Domain)
+private noncomputable def Il_original_window_result_d {F : Structure.{v}} (Z : F.Models ZF) (w : Fin 10 → F.Domain)
     (γ η J : F.Domain) (good ground old : Prop) : Prop :=
   let K := kp_pair_l (ZF.modelsKP Z)
   let bad := Il_bad_window_d Z (w 0) (w 3) (w 4) (w 5) J γ η (w 9)
@@ -240,18 +307,18 @@ theorem il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
         (Il_bad_window_d (ZFC.models_zf_l zc) (j (s 0)) (j (s 3)) (j (s 4)) (j (s 5)) (j J) (j γ) (j η) (j (s 9))) := by
   let a := il_window_args_m γ η J s
   have hw : M.IsOmega (a 0) := by
-    obtain ⟨_,_,_,_,_,h,_⟩ := seed
+    obtain_dep ⟨_,_,_,_,_,h,_⟩ := seed
     exact h
-  obtain ⟨f,zfc,fmap,fi,full,read⟩ := il_aux_bad_window_l kp zc sep power enum wf wn j ji jf a hw v frame g
+  obtain_dep ⟨f,zfc,fmap,fi,full,read⟩ := il_aux_bad_window_l kp zc sep power enum wf wn j ji jf a hw v frame g
   let Z₀ := ZFC.models_zf_l zc
   let Z := ZFC.models_zf_l zfc
   let kn := ZF.modelsKP Z
   let F := ext_structure_l (il_weak_names_l (ZF.modelsKP Z₀) wn (j (v 6))) G
-  obtain ⟨wF,_,ops,code,_,_,root,_,kh,jh,_⟩ := il_window_seed_image_l kp Z power wf f fi full seed
-  obtain ⟨q,gq⟩ := g.inhabited
-  obtain ⟨k,kval,ki,kfull⟩ := il_weak_ground_image_l (ZF.modelsKP Z₀) (ZF.separates_l Z₀) wn (g.proper q gq).1 gq
+  obtain_dep ⟨wF,_,ops,code,_,_,root,_,kh,jh,_⟩ := il_window_seed_image_l kp Z power wf f fi full seed
+  obtain_dep ⟨q,gq⟩ := g.inhabited
+  obtain_dep ⟨k,kval,ki,kfull⟩ := il_weak_ground_image_l (ZF.modelsKP Z₀) (ZF.separates_l Z₀) wn (g.proper q gq).1 gq
   have commute : k ∘ j = f := funext fun x => Subtype.ext ((kval (j x)).trans (fmap x).symm)
-  obtain ⟨wN,_,_,_,_,_,_,trN,kN,_,_⟩ := il_window_seed_image_l kp Z₀ power wf j ji jf seed
+  obtain_dep ⟨wN,_,_,_,_,_,_,trN,kN,_,_⟩ := il_window_seed_image_l kp Z₀ power wf j ji jf seed
   have wK : F.IsOmega (k (j (s 0))) := by
     change F.IsOmega ((k ∘ j) (s 0))
     rw [commute]
@@ -267,16 +334,16 @@ theorem il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
   rw [commute] at kf' thK unK
   have kpF := kf' root.1.2.1
   have same : f (s 6) = f (v 1) := congrArg f (kp.1.eq_of_same_members (s 6) (v 1) fun p => by
-    obtain ⟨_,_,_,_,_,_,_,_,_,_,prod,_,_,_,_,_,_,_,_⟩ := seed
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,prod,_,_,_,_,_,_,_,_⟩ := seed
     exact (prod p).trans (frame.1.2.1 p).symm)
   have ops' := same ▸ ops
-  refine ⟨f,zfc,fmap,fi,full,root,kpF,thK,unK,?_⟩
+  refine_pack ⟨f,zfc,fmap,fi,full,root,kpF,thK,unK,?_⟩
   have compare := read (f (s 7)) (f (s 8)) root.1 kh jh kpF thK unK ops' code
   have ground : Il_bad_window_d Z (f (s 0)) (f (s 3)) (f (s 4)) (f (s 5)) (f J) (f γ) (f η) (f (s 9)) →
       Il_original_bad_d kp γ χ η J := by
     intro bad
-    obtain ⟨q,_,hq⟩ := compare.1.mpr bad
-    exact ⟨s,seed,v,frame,q,hq⟩
+    obtain_dep ⟨q,_,hq⟩ := compare.1.mpr bad
+    exact_pack ⟨s,seed,v,frame,q,hq⟩
   refine ⟨compare.1,ground,fun bad => ground ?_⟩
   have moved := il_bad_window_image_l Z₀ Z k ki kfull wN wK rootN.1 kH.1 bad
   change Il_bad_window_d Z ((k ∘ j) (s 0)) ((k ∘ j) (s 3)) ((k ∘ j) (s 4)) ((k ∘ j) (s 5))
@@ -306,20 +373,20 @@ theorem il_aux_original_realize_l {N : Structure.{u}} (zc : N.Models ZFC)
         (∀ x, (f x).val = ground_map_l N wn (j x)) ∧ Function.Injective f ∧
         (∀ x y, F.mem y (f x) ↔ ∃ a, M.mem a x ∧ f a = y) ∧
         Il_bad_window_d (ZFC.models_zf_l zfc) (f (s 0)) (f (s 3)) (f (s 4)) (f (s 5)) (f J) (f γ) (f η) (f (s 9)) := by
-  obtain ⟨s₀,h₀,v,frame,q,hq⟩ := bad
+  obtain_dep ⟨s₀,h₀,v,frame,q,hq⟩ := bad
   have same := il_window_seed_unique_l kp h₀ seed
   subst s₀
-  obtain ⟨_,order,_⟩ := il_aux_collapse_order_l kp frame.1
+  obtain_dep ⟨_,order,_⟩ := il_aux_collapse_order_l kp frame.1
   let kn := ZF.modelsKP (ZFC.models_zf_l zc)
   have ord := image_cond_order_l kp kn.1 j ji jf order
-  obtain ⟨G,g,gq⟩ := internal_generic_l ord h onto ((image_member_l j ji jf).mpr hq.1) (ji.ne hq.2.1)
-  obtain ⟨f,zfc,fmap,fi,full,_,_,_,_,read,_,_⟩ :=
+  obtain_dep ⟨G,g,gq⟩ := internal_generic_l ord h onto ((image_member_l j ji jf).mpr hq.1) (ji.ne hq.2.1)
+  obtain_dep ⟨f,zfc,fmap,fi,full,_,_,_,_,read,_,_⟩ :=
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   have empty : ∃ t, Name_d N (j (v 6)) t := by
-    obtain ⟨z,hz⟩ := KP.exists_empty kn
+    obtain_dep ⟨z,hz⟩ := KP.exists_empty kn
     exact ⟨z,name_empty_l N (KP.exists_pair kn) (j (v 6)) z hz⟩
-  obtain ⟨r,hr⟩ := val_enumerated_l wn (ground_setlike_l N) (j (v 6)) empty G h onto
-  exact ⟨v,G,g,f,zfc,r,hr,fmap,fi,full,read.mp ⟨q,gq,hq⟩⟩
+  obtain_dep ⟨r,hr⟩ := val_enumerated_l wn (ground_setlike_l N) (j (v 6)) empty G h onto
+  exact_pack ⟨v,G,g,f,zfc,r,hr,fmap,fi,full,read.mp ⟨q,gq,hq⟩⟩
 
 /-- 可枚举母背景中的实际坏史反推出四参数地面见证。
     辅助预算从原集合值产生，实际滤子由空有限条件启动。 -/
@@ -340,20 +407,21 @@ theorem il_aux_original_recover_l {N : Structure.{u}} (zc : N.Models ZFC)
       (j J) (j γ) (j η) (j (s 9))) : Il_original_bad_d kp γ χ η J := by
   let a := il_window_args_m γ η J s
   have hw : M.IsOmega (a 0) := by
-    obtain ⟨_,_,_,_,_,w,_⟩ := seed
+    obtain_dep ⟨_,_,_,_,_,w,_⟩ := seed
     exact w
-  obtain ⟨v,frame⟩ := il_ground_frame_exists_l kp sep power rank 0 a hw
-  obtain ⟨space,order,_⟩ := il_aux_collapse_order_l kp frame.1
-  obtain ⟨q,empty,qω⟩ := hw.1.1
+  obtain_dep ⟨v,frame⟩ := il_ground_frame_exists_l kp sep power rank 0 a hw
+  obtain_dep ⟨space,order,_⟩ := il_aux_collapse_order_l kp frame.1
+  obtain_dep ⟨q,empty,qω⟩ := hw.1.1
   have seq := Structure.IsSequenceOfLength.empty I empty
   have fq : M.IsSetFunctionFromTo I q q (v 5) := ⟨seq.2.1,seq.2.2,fun x hx => (empty x hx).elim⟩
   have qB := (space q).mpr ⟨q,qω,fq⟩
   have nq : q ≠ v 6 := fun eq => KP.mem_irrefl_d kp (v 6) (eq ▸ qB)
   let kn := ZF.modelsKP (ZFC.models_zf_l zc)
   have ord := image_cond_order_l kp kn.1 j ji jf order
-  obtain ⟨G,g,_⟩ := internal_generic_l ord h onto ((image_member_l j ji jf).mpr qB) (ji.ne nq)
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,recover⟩ :=
+  obtain_dep ⟨G,g,_⟩ := internal_generic_l ord h onto ((image_member_l j ji jf).mpr qB) (ji.ne nq)
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,recover⟩ :=
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   exact recover bad
 
 end YesMetaZFC.SetTheory.Pmax
+end _merged_1_AuxiliaryWindowParameters

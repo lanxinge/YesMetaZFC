@@ -1,4 +1,3 @@
-import Lean
 import YesMetaZFC.SetTheory.InnerModel.Computation.Boolean
 
 /-! # 集合程序的 C 风格前端

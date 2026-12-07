@@ -19,7 +19,7 @@ set_predicate Top_d / top_m (A T t) in M :=
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 
-def top_env_l (A T t : M.Domain) : Env M 3 := (ord_env_l M A T).push t
+noncomputable def top_env_l (A T t : M.Domain) : Env M 3 := (ord_env_l M A T).push t
 
 include O hZF
 
@@ -57,7 +57,7 @@ theorem two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT : Name_d M B T)
   obtain ⟨x, hx⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total b t
   have hxC := (two_step_mem_l h hx).mpr ⟨ht, below_refl_l O h.base hb, (top (below_refl_l O h.base hb)).1⟩
   refine ⟨x, hx, hxC, fun y hy => ?_⟩
-  obtain ⟨p, s, hyps, hs, hp, hm⟩ := (h.conditions y).mp hy
+  obtain_dep ⟨p, s, hyps, hs, hp, hm⟩ := (h.conditions y).mp hy
   exact (two_step_le_l h hy hxC hyps hx).mpr ⟨hp, (top hp).2 s ⟨W, hs, h.closed⟩ hm⟩
 
 /-- 名称库由条件集名称与顶名称唯一确定，并对混合闭合；后继同时给出实际最大条件。 -/
@@ -68,7 +68,7 @@ theorem two_step_pointed_l {t} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Nam
     ∃ W C S, Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C ∧ Name_pool_d M B A t W ∧
       ∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S := by
   obtain ⟨W, hW⟩ := name_pool_exists_l M hZF hA ht
-  obtain ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
-  exact ⟨W, C, S, h, L, hW, two_step_top_l O hZF h hT hW.right hz hf⟩
+  obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
+  exact_pack ⟨W, C, S, h, L, hW, two_step_top_l O hZF h hT hW.right hz hf⟩
 
 end YesMetaZFC.Model.Forcing.Internal

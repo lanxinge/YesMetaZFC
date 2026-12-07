@@ -18,7 +18,7 @@ universe u v w
 mutual
 
   /-- 将无变量项直接嵌入任意 bound/free 上下文。 -/
-  def Term.embedClosed {σ : Signature.{u, v, w}}
+  noncomputable def Term.embedClosed {σ : Signature.{u, v, w}}
       {sort : σ.SortSymbol} :
       (targetBound targetFree : SortContext σ) →
         Term σ [] [] sort → Term σ targetBound targetFree sort
@@ -28,7 +28,7 @@ mutual
         .app function (Arguments.embedClosed targetBound targetFree arguments)
 
   /-- 将无变量参数列直接嵌入任意 bound/free 上下文。 -/
-  def Arguments.embedClosed {σ : Signature.{u, v, w}}
+  noncomputable def Arguments.embedClosed {σ : Signature.{u, v, w}}
       {sorts : List σ.SortSymbol} :
       (targetBound targetFree : SortContext σ) →
         Arguments σ [] [] sorts → Arguments σ targetBound targetFree sorts

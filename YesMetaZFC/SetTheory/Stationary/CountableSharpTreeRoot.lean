@@ -9,7 +9,7 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u
 
 /-- 根参数依次为保留名字、自然数、比较高度和查询值。负侧是同一实码判定的否定。 -/
-def cr_tree_root_m (s : Bool) : Formula 1 4 :=
+noncomputable def cr_tree_root_m (s : Bool) : Formula 1 4 :=
   let φ : Formula 1 4 := cr_real_query_m (.bound 1) (.bound 2) (.bound 3)
   if s then φ else .neg φ
 
@@ -24,8 +24,8 @@ theorem cr_tree_root_sat_l {M : Structure.{u}} (Z : M.Models ZF) (s : Bool) (ρ 
     Formula.satisfies_neg_iff,cr_real_query_sat_l Z] <;> rfl
 
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 根所接受的原查询名字在实际壳商中的像正是分支的第一坐标。
     因此同一个实码在两侧分别给出地面 sharp 的成员性和非成员性。 -/
@@ -49,19 +49,19 @@ theorem cr_good_shell_root_l {ω χ α₀ X D Y B F κ V c R A α x : M.Domain}
           else ¬ ∃ y, Rc_read_d I ω x y ∧ M.mem y D := by
   dsimp only
   intro ZN w a q t r τ b p H wω ww aa qV tV O coded hb hp nr named s force
-  obtain ⟨ZL,j,w',a',ji,jf,jg,gw,ga,truth⟩ :=
+  obtain_dep ⟨ZL,j,w',a',ji,jf,jg,gw,ga,truth⟩ :=
     cr_good_shell_extension_l CM hw ba sharp good elem count wy χy ay tr iso acc src rank kk
       ZN w a q t wω ww aa qV tV O coded
   have g := ((src.generic_code_l I Z.1 tr (ZF.modelsKP ZN) q t q H).mp coded).2
-  obtain ⟨k,y,τy,ground,fn,read⟩ := named
-  obtain ⟨k₀,checks,kf,_⟩ := check_map_l O ZN g hb
+  obtain_dep ⟨k,y,τy,ground,fn,read⟩ := named
+  obtain_dep ⟨k₀,checks,kf,_⟩ := check_map_l O ZN g hb
   have eq : k₀ = k := funext fun u => (gval_check_map_l O ZN g hb k₀ checks u (k u)).mp (ground u)
   subst k₀
   have ew := (ground w).unique_l O ZN g gw
   have ea := (ground a).unique_l O ZN g ga
   have value := read.image_eq_l (ZF.modelsKP Z) (ZF.modelsKP ZL) j ji jf (smem_full_l I src tr)
     (fun u => jg u _ (ground u)) fn (fn0_function_l (ZF.modelsKP Z) real).1.1
-  obtain ⟨z,rz⟩ := name_value_l (R := t) (z := q) (U := fun v => M.mem v.val H) nr
+  obtain_dep ⟨z,rz⟩ := name_value_l (R := t) (z := q) (U := fun v => M.mem v.val H) nr
   have sat := (qs_truth_l ZN O g (cr_tree_root_closed_l s) (ω := w) (a := a) hb k ground rz τy).mp
     ⟨p,hp,force⟩
   have read := (cr_tree_root_sat_l ZL s ⟨fun i => [z,k w,k a,y].get i,fun _ => z⟩).mp sat

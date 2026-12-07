@@ -22,7 +22,7 @@ inductive Pattern where
   | pairing (left right : Pattern)
   deriving Repr
 
-def Pattern.eval (pattern : Pattern) (first second : Nat) : Nat :=
+noncomputable def Pattern.eval (pattern : Pattern) (first second : Nat) : Nat :=
   match pattern with
   | .literal value => value
   | .first => first
@@ -30,7 +30,7 @@ def Pattern.eval (pattern : Pattern) (first second : Nat) : Nat :=
   | .successor body => body.eval first second + 1
   | .pairing left right => godel_pair_value (left.eval first second) (right.eval first second)
 
-def Pattern.term {bound free : SetContext} (pattern : Pattern)
+noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
     (first second : SetTerm bound free) : SetTerm bound free :=
   match pattern with
   | .literal value => numₘ(value)
@@ -74,14 +74,14 @@ theorem Pattern.evaluate {T : SetTheory} (C : CertificateCore T)
         (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ ihLeft ihRight)
         (C.pair_value _ _)
 
-def inner {bound free : SetContext} (pattern : Pattern)
+noncomputable def inner {bound free : SetContext} (pattern : Pattern)
     (raw first : SetTerm bound free) : SetFormula bound free :=
   Formula.LevyBound.boundedExists set_levy_bound (Sₘ(raw))
     (.equal (raw.weakenBound SetSort.set)
       (pattern.term (first.weakenBound SetSort.set) (.bvar .here)))
 
 /-- 输入码本身界定两个见证；模式是固定的有限表达式。 -/
-def graph {bound free : SetContext} (pattern : Pattern)
+noncomputable def graph {bound free : SetContext} (pattern : Pattern)
     (raw : SetTerm bound free) : SetFormula bound free :=
   Formula.LevyBound.boundedExists set_levy_bound (Sₘ(raw))
     (inner pattern (raw.weakenBound SetSort.set) (.bvar .here))
@@ -171,7 +171,7 @@ theorem transport_neg {T : SetTheory} (pattern : Pattern) {left right : Code}
   exact h
 
 /-- 单孔模式由调用方指定作用域；另一个孔固定为零。 -/
-def unaryGraph {bound free : SetContext} (pattern : Pattern)
+noncomputable def unaryGraph {bound free : SetContext} (pattern : Pattern)
     (scope raw : SetTerm bound free) : SetFormula bound free :=
   Formula.LevyBound.boundedExists set_levy_bound scope
     (.equal (raw.weakenBound SetSort.set)
@@ -243,11 +243,11 @@ theorem unary_transport_neg {T : SetTheory} (pattern : Pattern) (scope : Code) {
   rw [Formula.instantiateTop_neg, unaryGraph_instantiateTop pattern scope right] at h
   exact h
 
-def listPattern : List Pattern → Pattern
+noncomputable def listPattern : List Pattern → Pattern
   | [] => .successor (.pairing (.literal 0) (.literal 0))
   | head :: tail => .successor (.pairing (.literal 1) (.pairing head (listPattern tail)))
 
-def nodePattern (tag : Pattern) (fields : List Pattern) : Pattern :=
+noncomputable def nodePattern (tag : Pattern) (fields : List Pattern) : Pattern :=
   .successor (.pairing tag (listPattern fields))
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.CodePattern

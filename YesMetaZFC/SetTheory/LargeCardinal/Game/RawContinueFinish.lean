@@ -15,7 +15,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 固定运输结果直接完成根几何、三查询、档案列及实际回答。 -/
 theorem Tg_raw_reply_transport_d.continue_finish_l
@@ -160,7 +160,7 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
   have hZ := ZF.modelsKP targetZF
   let Zn := smdl_structure_l I (R := R₂) mt.2.1
   have omegaOwner := numbersP.omega_l I (ZF.modelsKP hZF) tree.omega hP.1
-  obtain ⟨η₂,C₂,iw,iη,iC,current,ne',ι₂,replyEnv,points,issued₂,eqω,ordinal₂,bound₂,belowδ,member₂,
+  obtain_dep ⟨η₂,C₂,iw,iη,iC,current,ne',ι₂,replyEnv,points,issued₂,eqω,ordinal₂,bound₂,belowδ,member₂,
     regular₂,replyValues,reflected,sameReply,label,domain,type,finiteL,finiteN,pointBase,belowτ,key,
     Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queryRow⟩ := transport.input_l hZF tree.omega
       mn mp mt hN ownerZF targetZF request.context saved₂.context embed₂ nc nd ι ρ₂ issued round₂
@@ -176,7 +176,7 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
   have rootContext := (rootComp.2 C₀ C₂).mpr ⟨C,slice.context,iC⟩
   have targetName := (rootComp.2 S₀ _).mpr ⟨v 7,request.name,currentPoints 7⟩
   have targetAlphabet := (rootComp.2 A₀ _).mpr ⟨v 6,request.alphabet,currentPoints 6⟩
-  obtain ⟨γ₂,Vγ₂,tγ₂,ig₂,iV₂,comp₂,slice₂,highγ₂,roots₂⟩ := sliceP.continue_step_l hZF second mp mt hP hZ
+  obtain_dep ⟨γ₂,Vγ₂,tγ₂,ig₂,iV₂,comp₂,slice₂,highγ₂,roots₂⟩ := sliceP.continue_step_l hZF second mp mt hP hZ
     (ρ₂.bound 21).val Kκ rankKκ κL lower₂ roots₁ inverse (fun x hx y E xy => lowSquare₂ x y E hx xy)
     rootMapP.1.1.1 right.1.1 (fun x hx => ((cut.carrier x).mp hx).1) rootComp rootContext
   have ownerω : Rd_entry_d wp w₂ gc := hw₂ ▸ transport.omega
@@ -187,7 +187,7 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
   have lowerFinal x (hx : Rd_entry_d x γ₂ R₂) : Rd_entry_d x (ι₂.bound 24).val.val R₂ :=
     ordκ.transitive ⟨γ₂,slice₂.rank.1⟩ (bound₂ γ₂ highγ₂) ⟨x,(mt.2.2.2 x γ₂ hx).1⟩ hx
   have h₀ := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF tree.omega))
-  obtain ⟨AZ,fA,alphabetRange,alphabetBij,alphabetRest⟩ :=
+  obtain_dep ⟨AZ,fA,alphabetRange,alphabetBij,alphabetRest⟩ :=
     cut.alphabet_l hZF h₀ slice₂ rootMapZ.1.1.1 targetAlphabet
   -- 三个实际表项沿新根方块回到这次重启回答，再沿同一第二池返回。
   let queryEnv : Env (rt_model_l Cz ne') 12 :=
@@ -255,24 +255,24 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
   have lowK := (KP.v_compare_l hP rankGp rankKκ (fun x hx => lower₂ x.val hx)).1
   have shortBack : Rd_entry_d (ρ₂.bound 40).val.val s₀.val kback :=
     (inverse _ _).mpr shortPoint
-  obtain ⟨sZ,_,shortEdge⟩ := embed₂.1.1.2.2 s₀.val s₀.property
+  obtain_dep ⟨sZ,_,shortEdge⟩ := embed₂.1.1.2.2 s₀.val s₀.property
   have shortImage : Rd_entry_d (ρ₂.bound 40).val.val sZ gc :=
     (lowSquare₂ (ρ₂.bound 40).val s₀.val sZ (lowK _ shortLow) shortBack).mpr shortEdge
   have shortPlay := queryPlay.map_l I hZF tree.omega mn mt embed₂ iC (points 4) (points 3) (points 20) shortEdge
   -- 原轮号和原前缀只沿实际 parent 边搬运，当前模型并非第二施加的所属模型。
   have digits := (request.numbers.omega_map_l I hZF tree.omega mn mt embed₂ sourceZc.ext certificateZ.ext numbers₂).2
   have indexPoint : Rd_entry_d k (ι₂.bound 19).val.val z₂ := by
-    obtain ⟨n',_,nn'⟩ := numbers₂.injection.1.2.2 k request.finite
+    obtain_dep ⟨n',_,nn'⟩ := numbers₂.injection.1.2.2 k request.finite
     have ni := digits k (v 19) n' request.index nn'
     exact embed₂.1.1.1.2 (v 19) n' _ ni (currentPoints 19) ▸ nn'
-  obtain ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mt.2.1 hZ.1 wz
+  obtain_dep ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mt.2.1 hZ.1 wz
     (ι₂.bound 19).val numbers₂ ((numbers₂.image _).mpr ⟨k,request.finite,indexPoint⟩)
   have indexEq := numbers₂.injection.2 k' k (ι₂.bound 19).val.val index.point indexPoint
   subst k'
   have letters x (hx : M.mem x A) : ∃ y, M.mem y N ∧ Rd_entry_d x y q := by
     have ha := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
     have hd := cut.down_l hZF h₀ A₀ x ha ((cut.letters x).mp hx).2
-    obtain ⟨y,hy,xy⟩ := slice.injection.1.2.2 x hd
+    obtain_dep ⟨y,hy,xy⟩ := slice.injection.1.2.2 x hd
     exact ⟨y,hy,slice.root x y xy⟩
   have play := prior.map_l hZF tree.omega mn mt embed₂ sourceZc.ext certificateZ.ext request.numbers numbers₂
     letters (tree.omega.transitive (ZF.modelsKP hZF) k request.finite) rootMapZ.1.1.1
@@ -288,9 +288,9 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
   -- 第二条原边的 parent 是原 n，owner 是第一次新结点 m；支撑恰追加新保存的 L₂。
   have parentNode := extension₁.2.2.1 n c qn
   have parentRoot := (extension₁.2.2.2.1 o n q hm.predecessor_mem).mpr request.origin
-  obtain ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂⟩ :=
+  obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂⟩ :=
     extend₂ θ m T₁ Q₁ G₁ E₁ n o tree₁ extension₁.1 node₁ parentNode parentRoot
-  obtain ⟨Λ₂,lf₂,levels₂,entries₂⟩ := tree₁.levels_extend_l hZF extension₁.1 lf₁ levels₁
+  obtain_dep ⟨Λ₂,lf₂,levels₂,entries₂⟩ := tree₁.levels_extend_l hZF extension₁.1 lf₁ levels₁
     tree₂ extension₂ move₂ payload₂
   have critical (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E) :
       Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q₂ G₂ E₂ :=
@@ -316,7 +316,7 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
     mp saved₂ ⟨zp,numbersP⟩ base₂ cofinal₂ second roots₂
     (fun i => (ρ₂.bound i).val.val) code₂ label domain type ⟨sZ,shortImage,shortPlay⟩
     γ₂ Vγ₂ tγ₂ slice₂ omegaSlice₂ lowerFinal H request.sequence oldViews oldLinks
-  exact ⟨θ₂,T₂,Q₂,G₂,E₂,Λ₂,d₂,Z,R₂,j₂,q₂,p₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,
+  exact_pack ⟨θ₂,T₂,Q₂,G₂,E₂,Λ₂,d₂,Z,R₂,j₂,q₂,p₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,
     lf₂,levels₂,entries₂,rowLink,oldLinks,mt,certificateZ,embed₂,rootMapZ,rootComp,critical,
     l,Vc,Γc,gc,second,roots₂,w₂,η₂,C₂,z₂,iw,iη,iC,numbers₂,current,ne',ι₂,currentPoints,issued₂,eqω,
     index,targetName,targetAlphabet,bound₂,member₂,play,oldViews,γ₂,Vγ₂,tγ₂,slice₂,omegaSlice₂,lowerFinal,

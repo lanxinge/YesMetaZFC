@@ -18,7 +18,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private def standard_exponentiation_trace_elements
+private noncomputable def standard_exponentiation_trace_elements
     {free : SetContext} (base exponent : Nat) :
     List (SetOpenTerm free) :=
   (List.range (exponent + 1)).map (fun index => numₘ(base ^ index))
@@ -51,7 +51,7 @@ private theorem standard_exponentiation_trace_step
     Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
     Term.instantiateTop_weakenBound, Term.instantiateTop_bvar_here] using! h
 
-private def standard_exponentiation_trace_step_formula
+private noncomputable def standard_exponentiation_trace_step_formula
     (base exponent : Nat) : SetSentence :=
   let point : SetOpenTerm [SetSort.set] := .fvar .here
   let trace : SetOpenTerm [] :=

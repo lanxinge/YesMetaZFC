@@ -13,7 +13,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention}
 theorem cardinal_rep_l (I : 𝒞.Interpretation M) (CM : M.Models ZFC) (A : M.Domain) :
     ∃ κ, M.IsCardinalOf I κ A := by
   let Z := ZFC.models_zf_l CM
-  obtain ⟨ν,g,o,fg,onto⟩ := ZFC.ordinal_enum_l CM I A
+  obtain_dep ⟨ν,g,o,fg,onto⟩ := ZFC.ordinal_enum_l CM I A
   obtain ⟨e,ie⟩ := ZFC.surjection_bound_l I CM fg onto
   obtain ⟨V,range⟩ := ZF.exists_range_of_setFunction Z I ie.1.1 ie.1.2.1
   have sub : M.MemberSubset V ν := fun x hx =>
@@ -22,8 +22,8 @@ theorem cardinal_rep_l (I : 𝒞.Interpretation M) (CM : M.Models ZFC) (A : M.Do
     ⟨⟨⟨ie.1.1,ie.1.2.1,fun x hx => (ie.1.2.2 x hx).imp
       fun y hy => ⟨(range y).mpr ⟨x,hy.2⟩,hy.2⟩⟩,ie.2⟩,
       fun y hy => ((range y).mp hy).imp fun x xy => ⟨ie.1.input_mem_of_pairMember xy,xy⟩⟩
-  obtain ⟨_,β,_,well,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I o sub
-  obtain ⟨κ,card,_⟩ := ZF.ordinalCardinal_existsUnique Z I (type.isOrdinal Z I well)
+  obtain_dep ⟨_,β,_,well,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I o sub
+  obtain_dep ⟨κ,card,_⟩ := ZF.ordinalCardinal_existsUnique Z I (type.isOrdinal Z I well)
   have h : M.Equinumerous I A V := ⟨e,bij⟩
   exact ⟨κ,card.1,card.2.trans Z I ((h.trans Z I (type.equinumerous Z I well)).symm Z I)⟩
 

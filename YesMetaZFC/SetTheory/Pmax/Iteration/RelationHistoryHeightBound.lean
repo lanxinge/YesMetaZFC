@@ -7,8 +7,8 @@ universe u
 variable {M : Structure.{u}}
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 通过检查的实际档案排除下降后，由同一禁止词空间取得共同秩。 -/
 theorem il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
@@ -32,25 +32,25 @@ theorem il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t : M
   have space u : M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u :=
     (words u).trans (exists_congr fun _ => and_congr_right fun _ =>
       ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
-  obtain ⟨J,codeJ,addr,_,read⟩ := il_height_program_l Z hw zw ow ne space ew ref ωA iw rank prodA
+  obtain_dep ⟨J,codeJ,addr,_,read⟩ := il_height_program_l Z hw zw ow ne space ew ref ωA iw rank prodA
     grid depth rows keys fixed b distinct tagω spec
   have no f g (ff : Fn0_d ω ω f) (ok : Af_avoid_d B f) (gg : Fn0_d ω ω g) :
       ¬ (∀ i j a b, M.SuccessorOf j i → Rd_entry_d i b g → Rd_entry_d j a g →
         ∃ k, Ab_address0_d (X 1) J a b k ∧ Rd_entry_d k one f) := by
-    obtain ⟨w,hist,agree,bits⟩ := read f ff ok
+    obtain_dep ⟨w,hist,agree,bits⟩ := read f ff ok
     have wf := valid w hist agree
     intro desc
     exact wf_no_desc_l Z hw wf gg (fun i j b a ij ib ja =>
       (bits a b (gg.bound_l ja).2 (gg.bound_l ib).2).mpr (desc i j a b ij ib ja))
-  obtain ⟨U,δ,F,hF,small⟩ := ab_rank_exists_l Z hw dc words grid.square_l codeJ
+  obtain_dep ⟨U,δ,F,hF,small⟩ := ab_rank_exists_l Z hw dc words grid.square_l codeJ
     (fun u hu => ((spec u).mp hu).1) no
-  exact ⟨J,U,δ,F,codeJ,addr,hF,small⟩
+  exact_pack ⟨J,U,δ,F,codeJ,addr,hF,small⟩
 
 section Source
 variable (ZC : M.Models ZFC)
-local notation "Z'" => ZFC.models_zf_l ZC
-local notation "K'" => ZF.modelsKP (ZFC.models_zf_l ZC)
-local notation "I'" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
+local_alias "Z'" => ZFC.models_zf_l ZC
+local_alias "K'" => ZF.modelsKP (ZFC.models_zf_l ZC)
+local_alias "I'" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 实际末行的任意序数初段进入同一个固定根程序的数字档案。标签图直接描述背景的真实成员关系。 -/
 theorem il_height_archived_l {ω L C P α T Q G z c X R κ J H i d Y S β ν μ θ V U₀ V₁ A E S₀ k I₀ J₀ h : M.Domain}
@@ -76,17 +76,17 @@ theorem il_height_archived_l {ω L C P α T Q G z c X R κ J H i d Y S β ν μ 
       Il_archive_data_d ω P I₀ J₀ E S₀ D R' H' il_height_query_m fixed e ∧
       Wc_iso_d D R' B F ∧ Cp0_d E D B H' F k ∧ Rd_entry_d (e 20).val O F ∧
       Fn0_d β ω f ∧ ∀ a b u v, Rd_entry_d a u f → Rd_entry_d b v f → (Rd_entry_d u v O ↔ M.mem a b) := by
-  obtain ⟨E',N,p,d',Y',S',π,v,row,cols,vr,same,_,edges⟩ := il_height_cols_rank_l ZC
+  obtain_dep ⟨E',N,p,d',Y',S',π,v,row,cols,vr,same,_,edges⟩ := il_height_cols_rank_l ZC
     hw diag lin zα empty root src κX JX kx th un steps limits sizeα sizeX prod ops codes end' last dst.1
     lim rank wV lV cV aV rV νμ lim₀ rank₀ μθ lim₁ rank₁
   have wo := same (1,ω) (by simp [il_height_slots_m])
   have fixSlots q (hq : q ∈ fixed) : Rd_entry_d q.2.val (v q.1) k := by
-    obtain ⟨a,ha,qa⟩ := fix q hq
+    obtain_dep ⟨a,ha,qa⟩ := fix q hq
     exact (same (q.1,a) ha).symm ▸ qa
-  obtain ⟨_,_,B,D,R',F,H',e,_,iso,data,cp,slot⟩ :=
+  obtain_dep ⟨_,_,B,D,R',F,H',e,_,iso,data,cp,slot⟩ :=
     il_height_code_l ZC hw lim₁ rank₁ aw ew ref ord prod pA ωA wo vr cols fixed fixSlots
-  obtain ⟨f,ff,spec⟩ := edges.transport_l K' Z' hw tr dst row.new_model row.elem oβ sub
-  exact ⟨B,D,R',F,H',v 20,f,e,data,iso,cp,slot,ff,spec⟩
+  obtain_dep ⟨f,ff,spec⟩ := edges.transport_l K' Z' hw tr dst row.new_model row.elem oβ sub
+  exact_pack ⟨B,D,R',F,H',v 20,f,e,data,iso,cp,slot,ff,spec⟩
 
 end Source
 

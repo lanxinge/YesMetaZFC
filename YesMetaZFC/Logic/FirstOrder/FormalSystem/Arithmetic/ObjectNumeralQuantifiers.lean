@@ -16,17 +16,17 @@ theorem map_prepend {α : Type u} {β : Type v} (f : α → β) (first : α) (re
       ObjectCodeInstantiation.prepend (f first) (fun i => f (rest i)) := by
   funext i; cases i <;> rfl
 
-def signed {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def signed {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (truth : SetFormula bound free) (code : SetTerm bound free) : SetFormula bound free :=
   (truth ⟶ₘ (NaturalProofPresentation.graph graph).provability code) ∧ₘ
     ((¬ₘ truth) ⟶ₘ (NaturalProofPresentation.graph graph).provability (ProofT.IntrinsicQuotation.node 4 [code]))
 
-def forallNumeral {bound free : SetContext} (input : SetTerm bound free)
+noncomputable def forallNumeral {bound free : SetContext} (input : SetTerm bound free)
     (body : SetFormula bound (.set :: free)) : SetFormula bound free :=
   ((((.fvar .here : SetTerm bound (.set :: free)) ∈ₘ ωₘ) ∧ₘ
     ObjectNumeralSyntax.condition (input.weakenFree SetSort.set) (.fvar .here)) ⟶ₘ body).forallFreeTop SetSort.set
 
-def forallNatural {bound free : SetContext}
+noncomputable def forallNatural {bound free : SetContext}
     (body : SetFormula bound (.set :: free)) : SetFormula bound free :=
   (((.fvar .here : SetTerm bound (.set :: free)) ∈ₘ ωₘ) ⟶ₘ body).forallFreeTop SetSort.set
 

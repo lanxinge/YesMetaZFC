@@ -10,9 +10,9 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
 variable {B R b : M.Domain} {G : M.Domain → Prop}
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
-local notation "E" => extension_l M Z B R B G
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "E" => extension_l M Z B R B G
 
 /-- 一次提升完整可数池，使任意使用该池的实际地面树都保有其表示。
     互补树、字母表和节点取原地面的规范名称像。 -/
@@ -55,45 +55,45 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   have hw' := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
     (fun T => KP.difference_exists_d ke T (e ω))
   have ewords {X F : M.Domain} (w : Fseq_space_d I ω X F) := image_fseq_l Z ZE e ei ef hw hw' w
-  obtain ⟨o,_,ow⟩ := hw.1.1
+  obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain ⟨k,size⟩ : M.CardinalLessOrEqual I B μ := by
-    obtain ⟨l,li⟩ := sm_power_condition_bound_l Z names power ⟨o,ow⟩
-    obtain ⟨s,si⟩ := bound
+    obtain_dep ⟨l,li⟩ := sm_power_condition_bound_l Z names power ⟨o,ow⟩
+    obtain_dep ⟨s,si⟩ := bound
     exact ZF.exists_compositionInjection Z I li si
   have oκ' := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z gen) oκ
   have card := small_cardinal_l O CM gen hw (budget.cardinal.1.transitive κ budget.above ω wκ)
     (budget.cardinal.1.transitive κ budget.above μ hμ) ⟨k,size⟩ hb e ei ef ec budget.cardinal
-  obtain ⟨U,pow,le⟩ := sm_power_bound_l CM O gen hb ei ef ec names power
-  obtain ⟨f,fi⟩ := le
-  obtain ⟨g,gi⟩ := bound
+  obtain_dep ⟨U,pow,le⟩ := sm_power_bound_l CM O gen hb ei ef ec names power
+  obtain_dep ⟨f,fi⟩ := le
+  obtain_dep ⟨g,gi⟩ := bound
   have newSize := ZF.exists_compositionInjection ZE K fi (einj gi)
-  obtain ⟨D,F,V_t,π,lift,bij,graph,meas⟩ := rq_force_pool_l CM O gen hb ei ef ec hw hμ size pool chart
-  obtain ⟨A,J',charts,align⟩ := rq_reindex_charts_l Z ZE e ei ef CE hw hw' chart lift bij graph
-  obtain ⟨L',i',words',index',number⟩ := rq_reindex_words_l Z ZE e ei ef hw hw' words index bij
-  obtain ⟨inv,ib,_⟩ := ZF.exists_inverseBijectionWithPairs ZE K bij
-  obtain ⟨h,hi⟩ := small
+  obtain_dep ⟨D,F,V_t,π,lift,bij,graph,meas⟩ := rq_force_pool_l CM O gen hb ei ef ec hw hμ size pool chart
+  obtain_dep ⟨A,J',charts,align⟩ := rq_reindex_charts_l Z ZE e ei ef CE hw hw' chart lift bij graph
+  obtain_dep ⟨L',i',words',index',number⟩ := rq_reindex_words_l Z ZE e ei ef hw hw' words index bij
+  obtain_dep ⟨inv,ib,_⟩ := ZF.exists_inverseBijectionWithPairs ZE K bij
+  obtain_dep ⟨h,hi⟩ := small
   have sc := ZF.exists_compositionInjection ZE K ib.1 (einj hi)
   -- 同一对配对词域经字母双射重编，故原规模界仍严格低于保持的 θ。
-  obtain ⟨A₀,H₀,β,pr,ws,βθ,βle⟩ := budget.words
+  obtain_dep ⟨A₀,H₀,β,pr,ws,βθ,βle⟩ := budget.words
   obtain ⟨A₁,pr'⟩ := ZF.exists_cartesianProduct ZE K V_t (e P)
-  obtain ⟨rP,idP⟩ := ZF.exists_identityBijection ZE K (e P)
-  obtain ⟨u,ui⟩ := ZF.exists_cartesianProductInjection ZE K pr' (epair pr) ib.1 idP.1
-  obtain ⟨v,vi⟩ := ZF.exists_cartesianProductInjection ZE K (epair pr) pr' bij.1 idP.1
-  obtain ⟨c,cb⟩ := ZF.equinumerous_of_cardinalLessOrEqual ZE K ⟨u,ui⟩ ⟨v,vi⟩
+  obtain_dep ⟨rP,idP⟩ := ZF.exists_identityBijection ZE K (e P)
+  obtain_dep ⟨u,ui⟩ := ZF.exists_cartesianProductInjection ZE K pr' (epair pr) ib.1 idP.1
+  obtain_dep ⟨v,vi⟩ := ZF.exists_cartesianProductInjection ZE K (epair pr) pr' bij.1 idP.1
+  obtain_dep ⟨c,cb⟩ := ZF.equinumerous_of_cardinalLessOrEqual ZE K ⟨u,ui⟩ ⟨v,vi⟩
   obtain ⟨H₁,ws'⟩ := ZF.fseq_space_exists_l K ZE hw' A₁
-  obtain ⟨d,db,_,_⟩ := ZF.fseq_recode_l K ZE hw' ws' (ewords ws) cb
-  obtain ⟨j,jf⟩ := βle
+  obtain_dep ⟨d,db,_,_⟩ := ZF.fseq_recode_l K ZE hw' ws' (ewords ws) cb
+  obtain_dep ⟨j,jf⟩ := βle
   have size' : ¬ XE.CardinalLessOrEqual K (e θ) H₁ := by
     rintro ⟨a,af⟩
-    obtain ⟨t,td⟩ := ZF.exists_compositionInjection ZE K af db.1
+    obtain_dep ⟨t,td⟩ := ZF.exists_compositionInjection ZE K af db.1
     exact ZF.cardinal_not_le_member_l K ZE card (mem.mpr βθ) (ZF.exists_compositionInjection ZE K td (einj jf))
   have label V a (h : Rq_label_bound_d J' V a) : XE.mem a (e Λ) := by
-    obtain ⟨d,X,A,δ,q,vd,cd,ad⟩ := h
-    obtain ⟨u,_,uv⟩ := bij.2 V ((fn0_function_l ke charts.function).input_mem_of_pairMember vd)
+    obtain_dep ⟨d,X,A,δ,q,vd,cd,ad⟩ := h
+    obtain_dep ⟨u,_,uv⟩ := bij.2 V ((fn0_function_l ke charts.function).input_mem_of_pairMember vd)
     obtain ⟨U,u_t,rfl⟩ := (ef U_t u).mp (bij.1.1.input_mem_of_pairMember uv)
-    obtain ⟨c,_,uc⟩ := chart.function.2.1 U u_t
-    obtain ⟨n,X₀,A₀,δ₀,q₀,_,cc,_,_,_⟩ := chart.row U c uc
-    obtain ⟨d',A',r,vd',cd',_,_,_,_,_⟩ := align.read U c X₀ A₀ δ₀ q₀ V uc cc uv
+    obtain_dep ⟨c,_,uc⟩ := chart.function.2.1 U u_t
+    obtain_dep ⟨n,X₀,A₀,δ₀,q₀,_,cc,_,_,_⟩ := chart.row U c uc
+    obtain_dep ⟨d',A',r,vd',cd',_,_,_,_,_⟩ := align.read U c X₀ A₀ δ₀ q₀ V uc cc uv
     have eq := (fn0_function_l ke charts.function).1.2 V d' d vd' vd
     subst d'
     have eq := (cd.unique_l cd').2.2.1
@@ -103,17 +103,17 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   refine ⟨V_t,meas,sc,?_⟩
   intro Q Y T D₀ suite support tree nodes truth
   -- 原互补性给共同投影尝试树一个可运输的地面秩。
-  obtain ⟨T',tr',nd,proj⟩ := rq_complement_tree_l Z hw pair space
+  obtain_dep ⟨T',tr',nd,proj⟩ := rq_complement_tree_l Z hw pair space
     (P := P) (Q := Q) (T := T) (U_t := U_t) (e := i) (θ := θ) (J := J)
   have eq := Z.1.eq_of_same_members T' D₀ fun p => (nd p).trans (nodes p).symm
   subst T'
   have disj x (tx : Tp_projection_d I ω ω Q Y T x) : ¬ Tp_projection_d I ω ω H R₀ D₀ x := by
     have fx := fn0_of_function_l kp (tx.elim fun _ h => h.2.2.1)
     intro rx
-    obtain ⟨f,ff,check⟩ := (proj x fx).mp rx
+    obtain_dep ⟨f,ff,check⟩ := (proj x fx).mp rx
     exact check.not_measured_l Z CM hw words index.1 ff (pool.countably_complete_l wκ) chart ((truth x fx).mp tx)
   have disjoint := tp_disjoint_image_l Z ZE e ei ef hw hw' (ZFC.dc_l I CM hw) suite pair support space tree tr' disj
-  obtain ⟨_,_,branch⟩ := rq_complement_image_l Z ZE e ei ef hw hw' words index.1 chart charts align number pair space nodes
+  obtain_dep ⟨_,_,branch⟩ := rq_complement_image_l Z ZE e ei ef hw hw' words index.1 chart charts align number pair space nodes
   intro x fx
   have exact' := (branch x fx).trans (rq_checks_exact_l ZE CE hw' sc pow newSize oκ' (mem.mpr hμ) (mem.mpr wκ)
     meas pr' ws' card.1 size' charts words' index' (mem.mpr (budget.alphabet κ budget.above)) label)

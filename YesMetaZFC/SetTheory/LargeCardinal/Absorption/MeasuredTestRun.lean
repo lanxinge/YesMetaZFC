@@ -19,7 +19,7 @@ private set_predicate Ab_measured_exists_d / ab_measured_exists_m (ω cV V W cU 
   ⟪∃ q, Formula.satisfies_bind_closed_l[⟨ab_measured_next_m,ab_measured_next_m_freeClosed⟩]
     (q,rowₛ[q,ω,cV,V,W,cU,U,κ,μ,j,p,x])⟫
 
-def ab_measured_queries_l : List Lr_formula :=
+noncomputable def ab_measured_queries_l : List Lr_formula :=
   [⟨12,ab_measured_next_m,ab_measured_next_m_freeClosed⟩,
    ⟨11,ab_measured_exists_m,ab_measured_exists_m_freeClosed⟩]
 
@@ -27,8 +27,8 @@ set_predicate Ab_measured_low_d / ab_measured_low_m (F π i r) in M :=
   ⟪∃ p q s, esp_entry(i,p,F) ∧ esp_entry(q,p,π) ∧ eb_pair(q,r,s)⟫
 
 variable (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在反坍塌的像内反射整个成对后继。先取壳内见证，再将同一见证的
 矩阵送回背景，得到原机器边与其高层复制。 -/
@@ -62,11 +62,11 @@ theorem ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU
             subst l
             exact ⟨x,test.real_fixed_l Z hw hω px fx⟩)) k
         simpa only [η,Fin.cases_succ,Fin.addCases_right] using h
-    obtain ⟨y,hy⟩ := h k
+    obtain_dep ⟨y,hy⟩ := h k
     exact ⟨⟨y,test.map.1.1.input_mem_of_pairMember hy⟩,hy⟩
-  obtain ⟨b,bs⟩ := Classical.axiomOfChoice images
+  obtain_dep ⟨b,bs⟩ := Classical.axiomOfChoice images
   let ρ : Env N 11 := ⟨b,fun _ => ⟨ω,hω⟩⟩
-  obtain ⟨q,next,step⟩ := old.step_l hZFC hw mv rankV regκ mt rankU regU measure succ fx
+  obtain_dep ⟨q,next,step⟩ := old.step_l hZFC hw mv rankV regκ mt rankU regU measure succ fx
   have existsNext : Formula.satisfies η ab_measured_exists_m := by
     apply (Formula.satisfies_exists_iff η _).mpr
     refine ⟨q,(Formula.satisfies_bind (env := η.push q) _ _).mpr ?_⟩
@@ -75,8 +75,8 @@ theorem ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU
       ((ab_measured_next_sat_l Z (ρ := η.push q)).mpr ⟨next,step⟩)
   have pulled := (test.formula_l Z hw ab_measured_exists_m ab_measured_exists_m_freeClosed
     (by simp [ab_measured_queries_l]) ρ η bs).mpr existsNext
-  obtain ⟨q',next'⟩ := (Formula.satisfies_exists_iff ρ _).mp pulled
-  obtain ⟨q,_,qq⟩ := test.map.1.1.2.2 q'.val q'.property
+  obtain_dep ⟨q',next'⟩ := (Formula.satisfies_exists_iff ρ _).mp pulled
+  obtain_dep ⟨q,_,qq⟩ := test.map.1.1.2.2 q'.val q'.property
   have im (i : Fin 12) : Rd_entry_d ((ρ.push q').bound i).val ((η.push q).bound i) π :=
     Fin.cases qq bs i
   have body : Formula.satisfies (ρ.push q') ab_measured_next_m := by
@@ -125,19 +125,19 @@ theorem ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU 
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       KP.succ0_sat_l Z.1,rd_entry0_sat_l Z.1,ab_measured_step_sat_l Z]
     rfl
-  obtain ⟨D,F,fn,first,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC A φ ρ hw ho ((row o p).mpr ⟨hp,root⟩) (by
+  obtain_dep ⟨D,F,fn,first,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC A φ ρ hw ho ((row o p).mpr ⟨hp,root⟩) (by
     intro i j r hi ij old
-    obtain ⟨j',sc,hj⟩ := hw.1.2 i hi
+    obtain_dep ⟨j',sc,hj⟩ := hw.1.2 i hi
     have eq := sc.eq Z.1 ij
     subst j'
-    obtain ⟨x,hx,jx⟩ := enum.2.2 j hj
-    obtain ⟨hr,a,_,before⟩ := (row i r).mp old
-    obtain ⟨s,hs,next,step⟩ := ab_measured_hull_step_l hZFC test hw hω mv rankV regκ mt rankU regU measure
+    obtain_dep ⟨x,hx,jx⟩ := enum.2.2 j hj
+    obtain_dep ⟨hr,a,_,before⟩ := (row i r).mp old
+    obtain_dep ⟨s,hs,next,step⟩ := ab_measured_hull_step_l hZFC test hw hω mv rankV regκ mt rankU regU measure
       params hj ((space x).mp hx).1 ((space x).mp hx).2 ij hr before
     exact ⟨s,(row j s).mpr ⟨hs,x,jx,next⟩,(move i r s).mpr ⟨j,x,ij,jx,step⟩⟩)
-  refine ⟨D,F,fn,first,fun i r ir => (row i r).mp (rows i r ir),?_⟩
+  refine_pack ⟨D,F,fn,first,fun i r ir => (row i r).mp (rows i r ir),?_⟩
   intro i j r s x ij ir js jx
-  obtain ⟨j',x',ij',jx',step⟩ := (move i r s).mp (steps i j r s ij ir js)
+  obtain_dep ⟨j',x',ij',jx',step⟩ := (move i r s).mp (steps i j r s ij ir js)
   have eq := ij'.eq Z.1 ij
   subst j'
   exact enum.1.2 j x' x jx' jx ▸ step
@@ -166,20 +166,20 @@ theorem ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U
   have pre {p q r s : M.Domain} (qp : Rd_entry_d q p π) (ps : KPair_d M p r s) :=
     test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target qp ps
   have total i (hi : M.mem i ω) : ∃ r, ψ.denote ρ i r := by
-    obtain ⟨p,_,ip⟩ := fn.2.2 i hi
-    obtain ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
-    obtain ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
+    obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
+    obtain_dep ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
+    obtain_dep ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
     exact ⟨a,(sat i a).mpr ⟨p,q,b,ip,qp,ab⟩⟩
   have unique i (_ : M.mem i ω) r s (hr : ψ.denote ρ i r) (hs : ψ.denote ρ i s) : r = s := by
-    obtain ⟨p,q,a,ip,qp,qa⟩ := (sat i r).mp hr
-    obtain ⟨p',q',b,ip',qp',qb⟩ := (sat i s).mp hs
+    obtain_dep ⟨p,q,a,ip,qp,qa⟩ := (sat i r).mp hr
+    obtain_dep ⟨p',q',b,ip',qp',qb⟩ := (sat i s).mp hs
     have ep := fn.1.2 i p p' ip ip'
     subst p'
     have eq := test.map.1.2 q q' p qp qp'
     subst q'
     exact (kpair_injective_l M qa qb).1
-  obtain ⟨H,fnH,hs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ total unique (fun i r _ hr => by
-    obtain ⟨p,q,_,_,qp,pair⟩ := (sat i r).mp hr
+  obtain_dep ⟨H,fnH,hs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ total unique (fun i r _ hr => by
+    obtain_dep ⟨p,q,_,_,qp,pair⟩ := (sat i r).mp hr
     exact (pair.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1)
   have read i r := (hs i r).trans (and_congr_right fun _ => sat i r)
   let N := smdl_structure_l I (R := R₀) test.model.1.2.1
@@ -190,9 +190,9 @@ theorem ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U
     (space x).mp (enum.output_mem_of_pairMember ix)
   have row i r x (ir : Rd_entry_d i r H) (ix : Rd_entry_d i x E) :
       Ab_relative_d P ω C.val Y.val S.val i x r := by
-    obtain ⟨hi,p,q,s,ip,qp,pair⟩ := (read i r).mp ir
-    obtain ⟨_,a,ia,t,u,pu,v,vr,_⟩ := rows i p ip
-    obtain ⟨r',s',_,_,rs,rt,_⟩ := pre qp pu
+    obtain_dep ⟨hi,p,q,s,ip,qp,pair⟩ := (read i r).mp ir
+    obtain_dep ⟨_,a,ia,t,u,pu,v,vr,_⟩ := rows i p ip
+    obtain_dep ⟨r',s',_,_,rs,rt,_⟩ := pre qp pu
     have rr : r' = r := (kpair_injective_l M rs pair).1
     subst r'
     have ex := enum.1.2 i a x ia ix
@@ -209,11 +209,11 @@ theorem ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U
         ((ab_record_sat_l Z η _ _ _ _ _ _ _).mpr ⟨v,vr⟩))
   have move i j r s x (ij : M.SuccessorOf j i) (ir : Rd_entry_d i r H) (js : Rd_entry_d j s H)
       (jx : Rd_entry_d j x E) : Ab_relative_step_d P ω r s x := by
-    obtain ⟨_,p,q,a,ip,qp,pair⟩ := (read i r).mp ir
-    obtain ⟨_,p',q',b,jp',qp',pair'⟩ := (read j s).mp js
-    obtain ⟨t,A,u,B,e,K,_,pp,pp',v,v',_,_,vr,vr',step,_⟩ := steps i j p p' x ij ip jp' jx
-    obtain ⟨r',_,_,_,rs,rt,_⟩ := pre qp pp
-    obtain ⟨s',_,_,_,st,su,_⟩ := pre qp' pp'
+    obtain_dep ⟨_,p,q,a,ip,qp,pair⟩ := (read i r).mp ir
+    obtain_dep ⟨_,p',q',b,jp',qp',pair'⟩ := (read j s).mp js
+    obtain_dep ⟨t,A,u,B,e,K,_,pp,pp',v,v',_,_,vr,vr',step,_⟩ := steps i j p p' x ij ip jp' jx
+    obtain_dep ⟨r',_,_,_,rs,rt,_⟩ := pre qp pp
+    obtain_dep ⟨s',_,_,_,st,su,_⟩ := pre qp' pp'
     have er := (kpair_injective_l M rs pair).1
     have es := (kpair_injective_l M st pair').1
     subst r' s'
@@ -231,7 +231,7 @@ theorem ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U
       test.transitive,test.count,test.map,test.seed,test.fixed,test.params⟩
   exact ⟨H,ab_relative_finish_l hZFC base hw hω rank target cC yV sW space enum onto fnH
     (fun i r ir => by
-      obtain ⟨x,_,ix⟩ := enum.2.2 i (fnH.input_mem_of_pairMember ir)
+      obtain_dep ⟨x,_,ix⟩ := enum.2.2 i (fnH.input_mem_of_pairMember ir)
       exact ⟨x,ix,row i r x ir ix⟩) move,read⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

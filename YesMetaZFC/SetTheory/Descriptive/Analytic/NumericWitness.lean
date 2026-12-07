@@ -35,7 +35,7 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       obtain ⟨D,hD⟩ := sep φ ρ ω
       have r i : M.mem i D ↔ M.mem i ω ∧ Rd_entry_d a i R :=
         (hD i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l ext (ρ.push i) (.bound 1) .newest (.bound 2))
-      obtain ⟨i,hi,min⟩ := ord.wellOrder.least D (fun j hj => ((r j).mp hj).1) (h.imp fun j h => (r j).mpr h)
+      obtain_dep ⟨i,hi,min⟩ := ord.wellOrder.least D (fun j hj => ((r j).mp hj).1) (h.imp fun j h => (r j).mpr h)
       obtain ⟨iw,ai⟩ := (r i).mp hi
       refine ⟨i,iw,.inl ⟨ai,fun j ji aj => ?_⟩⟩
       have jw := ord.transitive i iw j ji
@@ -54,13 +54,13 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     exact ⟨And.right,fun h => ⟨(product p).mpr
       (h.elim fun a ⟨aX,i,iw,c,_⟩ => ⟨a,aX,i,iw,c⟩),h⟩⟩
   have read a i (h : Rd_entry_d a i G) : An_pick_d ω R z a i := by
-    obtain ⟨p,c,hp⟩ := h
-    obtain ⟨b,_,j,_,d,pick⟩ := (row p).mp hp
+    obtain_dep ⟨p,c,hp⟩ := h
+    obtain_dep ⟨b,_,j,_,d,pick⟩ := (row p).mp hp
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
     exact pick
   refine ⟨G,⟨fun p hp => (product p).mp ((hG p).mp hp).1,?_,?_⟩,?_⟩
   · intro a aX
-    obtain ⟨i,iw,h⟩ := total a
+    obtain_dep ⟨i,iw,h⟩ := total a
     obtain ⟨p,c⟩ := pair a i
     exact ⟨i,iw,p,c,(row p).mpr ⟨a,aX,i,iw,c,h⟩⟩
   · intro a _ i iw j jw ai aj

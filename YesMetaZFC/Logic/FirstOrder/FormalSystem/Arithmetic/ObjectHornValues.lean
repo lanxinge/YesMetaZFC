@@ -7,11 +7,11 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding ProofCode
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def listValue : List Nat → Nat
+noncomputable def listValue : List Nat → Nat
   | [] => godel_pair_value 0 0 + 1
   | head :: tail => godel_pair_value 1 (godel_pair_value head (listValue tail)) + 1
 
-def nodeValue (tag : Nat) (fields : List Nat) : Nat := godel_pair_value tag (listValue fields) + 1
+noncomputable def nodeValue (tag : Nat) (fields : List Nat) : Nat := godel_pair_value tag (listValue fields) + 1
 
 @[simp] theorem Expr.list_term {n : Nat} {bound free : SetContext}
     (fields : List (Expr n)) (env : Fin n → SetTerm bound free) :
@@ -262,7 +262,7 @@ theorem treeValue_node_two {input : NatPacket.Tree} {tag left right : Nat}
         | nil => exact ⟨a, b, rfl, (List.cons.inj hFields).1, (List.cons.inj (List.cons.inj hFields).2).1⟩
         | cons _ _ => simp at hFields
 
-def Expr.tag? {n : Nat} : Expr n → Option Nat
+noncomputable def Expr.tag? {n : Nat} : Expr n → Option Nat
   | .succ (.pair (.literal tag) _) => some tag
   | _ => none
 
@@ -281,7 +281,7 @@ theorem Expr.tag_of_eval {n : Nat} (expr : Expr n) (env : Fin n → Nat)
         have hTag := (godel_pair_value_eq_iff.mp (Nat.add_right_cancel hEq)).1
         exact congrArg some hTag.symm
 
-def rulesFor (rules : List Rule) (tag : Nat) : List Rule :=
+noncomputable def rulesFor (rules : List Rule) (tag : Nat) : List Rule :=
   rules.filter (fun rule => rule.head.tag? == some tag)
 
 theorem matching_rule {rules : List Rule} (hTagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome)

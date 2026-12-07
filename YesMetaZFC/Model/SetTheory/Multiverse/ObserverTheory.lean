@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project Internal FirstOrderSemantics Model.SmallGraph Surface GhTruth
 open Logic FirstOrder Automation.SyntaxNatCoding
 universe u
-local notation "enc" => formula_encode pure_symbols_l
+local_alias "enc" => formula_encode pure_symbols_l
 variable {H : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation H) (E : Extensional H)
 
 variable (φ : FirstOrder.Sentence ℒ) in
@@ -65,7 +65,7 @@ theorem gh_sg_observer_finite_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have h₁ := (mv_finite_witness_sat_l (gh_sg_m hw).pair_l (gh_sg_m hw).zf.1 φ ρ (.bound 1) .newest).mpr h
   have h₂ := (point (mv_finite_witness_m φ (.bound 1) .newest)
       (mv_finite_witness_m_freeClosed φ _ _ rfl rfl) ρ.free τ.free).mp h₁
-  obtain ⟨K,hK,_,hφ⟩ := (mv_finite_witness_read_l V q φ).mp
+  obtain_dep ⟨K,hK,_,hφ⟩ := (mv_finite_witness_read_l V q φ).mp
     ((mv_finite_witness_sat_l V.pair_l V.zf.1 φ τ (.bound 1) .newest).mp h₂)
   exact ⟨K,hK,(gh_finite_conj_l L).mp hφ⟩
 
@@ -84,8 +84,8 @@ theorem gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬
   classical
   let I := V.pair_l
   let KP₀ := ZF.modelsKP V.zf
-  obtain ⟨v,hv⟩ := Classical.axiomOfChoice (num_exists_l KP₀)
-  obtain ⟨g,hg⟩ := decode_exists_l V Z hv
+  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (num_exists_l KP₀)
+  obtain_dep ⟨g,hg⟩ := decode_exists_l V Z hv
   let f (n : Nat) := GhSyntax.read_m [] [] [] VariableRenaming.id (n+1) n
   have num (K : V.world_m) {F b} (s : V.model.IsFunctionSpace I F V.omega K.carrier) (h : V.model.mem b F)
       (φ : FirstOrder.Sentence ℒ) :
@@ -93,14 +93,14 @@ theorem gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬
     truth_read_l (M := K) V.zf hg V.natural s h h FirstOrder.Env.empty
       (fun j => nomatch j) (fun j => nomatch j) φ
   have standard d (hd : Std_d d) : Mv_family_prefix_d I g V.omega (v 0) p a d := by
-    obtain ⟨n,dn⟩ := hd
+    obtain_dep ⟨n,dn⟩ := hd
     let L := ((List.range n).map f).filter (fun φ => decide (φ.TrueIn (model_l M)))
     have all φ (h : φ ∈ L) : φ.TrueIn (model_l M) := of_decide_eq_true (List.mem_filter.mp h).2
-    obtain ⟨K,hK,h⟩ := finite L all
-    obtain ⟨F,s,b,hb⟩ := senv_space_l I V.zf V.omega K.spec.2.1
-    refine ⟨K.code,K.carrier,K.rel,F,b,K.spec,hK,s,hb,fun i hi ia => ?_⟩
-    obtain ⟨k,ki⟩ := (num_members_l V.zf.1 dn).mp hi
-    obtain ⟨φ,e,m⟩ := (t k.val).mp ⟨i,ki,ia⟩
+    obtain_dep ⟨K,hK,h⟩ := finite L all
+    obtain_dep ⟨F,s,b,hb⟩ := senv_space_l I V.zf V.omega K.spec.2.1
+    refine_pack ⟨K.code,K.carrier,K.rel,F,b,K.spec,hK,s,hb,fun i hi ia => ?_⟩
+    obtain_dep ⟨k,ki⟩ := (num_members_l V.zf.1 dn).mp hi
+    obtain_dep ⟨φ,e,m⟩ := (t k.val).mp ⟨i,ki,ia⟩
     have eq : f k.val = φ := by
       rw [← e]
       exact (GhSyntax.read_encode_l VariableRenaming.id φ (Nat.lt_succ_self _)).trans (GhSyntax.rename_id_l φ)
@@ -124,13 +124,13 @@ theorem gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬
     have r := mv_family_prefix_sat_l I V.zf.1 (ρ.push d) s (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
     rw [e] at r
     exact (UnarySchema.read_open F cl ρ d).trans r
-  obtain ⟨S,hS⟩ := ZF.separation_exists_d V.zf ψ ρ V.omega
-  obtain ⟨d,hd,nd⟩ := std_overspill_l V.zf.1 V.natural ns (fun i h =>
+  obtain_dep ⟨S,hS⟩ := ZF.separation_exists_d V.zf ψ ρ V.omega
+  obtain_dep ⟨d,hd,nd⟩ := std_overspill_l V.zf.1 V.natural ns (fun i h =>
     (hS i).mpr ⟨h.elim (fun n hn => num_mem_l V.zf.1 V.natural hn),(read i).mpr (standard i h)⟩)
-  obtain ⟨c,X,R,F,b,k,hK,s,hb,r⟩ := (read d).mp ((hS d).mp hd).2
+  obtain_dep ⟨c,X,R,F,b,k,hK,s,hb,r⟩ := (read d).mp ((hS d).mp hd).2
   let K : V.world_m := ⟨c,X,R,k⟩
   have keep (φ : FirstOrder.Sentence ℒ) (h : φ.TrueIn (model_l M)) : φ.TrueIn (native_l K) := by
-    obtain ⟨i,ni,ia⟩ := (t (enc φ)).mpr ⟨φ,rfl,h⟩
+    obtain_dep ⟨i,ni,ia⟩ := (t (enc φ)).mpr ⟨φ,rfl,h⟩
     have i' := ns_above_l KP₀ V.natural ((hS d).mp hd).1 nd ⟨enc φ,hv (enc φ)⟩
     exact (num K s hb φ).mp (r _ i' (num_unique_l V.zf.1 ni (hv (enc φ)) ▸ ia))
   exact ⟨K,hK,fun φ => ⟨fun h => Classical.byContradiction fun e => (keep (.neg φ) e) h,keep φ⟩⟩

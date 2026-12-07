@@ -24,7 +24,7 @@ set_option autoImplicit false
 /-! ## 外部有限条件 -/
 
 /-- 标准有限图的成员条件。 -/
-def standard_sequence_member_condition {free : SetContext} (start : Nat) :
+noncomputable def standard_sequence_member_condition {free : SetContext} (start : Nat) :
     List (SetOpenTerm free) → SetOpenTerm free → SetOpenFormula free :=
   fun elements member =>
     match elements with
@@ -34,7 +34,7 @@ def standard_sequence_member_condition {free : SetContext} (start : Nat) :
           standard_sequence_member_condition (start + 1) rest member
 
 /-- 标准有限图的坐标成员条件。 -/
-def standard_sequence_pair_member_condition {free : SetContext} (start : Nat) :
+noncomputable def standard_sequence_pair_member_condition {free : SetContext} (start : Nat) :
     List (SetOpenTerm free) → SetOpenTerm free → SetOpenTerm free →
       SetOpenFormula free :=
   fun elements index value =>

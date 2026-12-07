@@ -15,7 +15,7 @@ set_option autoImplicit false
 attribute [local irreducible] ReducedAxioms.basis
 
 /-- 已构造的一元 Δ₀ 节点条件及其全自然数正负普通推导。 -/
-def nodeTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
+noncomputable def nodeTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
   ObjectProofNode.localTest intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
@@ -44,18 +44,18 @@ private theorem node_accept {free : SetContext} {formula : SetOpenFormula free}
   exact (ReducedAxiomNumber.checked_iff _ _).mpr ⟨certificate, rfl, rfl⟩
 
 /-- 等价公理基上的完整对象证明关系；不再接收待构造的 LocalTest 参数。 -/
-def reduced : Delta1ProofPresentation intrinsic_zfc_theory ReducedAxioms.theory :=
+noncomputable def reduced : Delta1ProofPresentation intrinsic_zfc_theory ReducedAxioms.theory :=
   ObjectProofNode.ofNodeTest ReducedProofTree.codec intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity nodeTest node_sound node_accept
 
 /-- 最终对象证明关系表示原支撑理论的普通 Hilbert 推导。 -/
-def presentation : Delta1ProofPresentation intrinsic_zfc_theory intrinsic_zfc_theory :=
+noncomputable def presentation : Delta1ProofPresentation intrinsic_zfc_theory intrinsic_zfc_theory :=
   ReducedAxioms.liftProofPresentation reduced
 
 /-- 完整图实际消费的行测试，供任意原模型中的轨迹对应使用。 -/
-def rowTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
+noncomputable def rowTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
   ObjectProofRow.localTest intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power

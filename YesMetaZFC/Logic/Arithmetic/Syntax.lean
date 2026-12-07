@@ -12,19 +12,19 @@ set_option autoImplicit false
 
 variable {Γ Δ Θ Ξ : SortContext signature_m}
 
-def zero_m : Term signature_m Γ Δ .num := Term.app (σ := signature_m) .zero .nil
+noncomputable def zero_m : Term signature_m Γ Δ .num := Term.app (σ := signature_m) .zero .nil
 
-def succ_m (t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable def succ_m (t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   Term.app (σ := signature_m) .succ (.cons t .nil)
 
-def add_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable def add_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   Term.app (σ := signature_m) .add (.cons s (.cons t .nil))
 
-def mul_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
+noncomputable def mul_m (s t : Term signature_m Γ Δ .num) : Term signature_m Γ Δ .num :=
   Term.app (σ := signature_m) .mul (.cons s (.cons t .nil))
 
 /-- 外部自然数对应的有限一元数码项。 -/
-def numeral_m : Nat → Term signature_m Γ Δ .num
+noncomputable def numeral_m : Nat → Term signature_m Γ Δ .num
   | 0 => zero_m
   | n + 1 => succ_m (numeral_m n)
 

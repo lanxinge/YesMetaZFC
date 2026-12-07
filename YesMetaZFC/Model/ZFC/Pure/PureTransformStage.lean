@@ -20,7 +20,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 namespace PureSyntaxTransform
-def localInterpretation : Interpretation S ℒ where
+noncomputable def localInterpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := PureSyntaxStage.interpretation.function
   relation symbol := match symbol with
@@ -63,7 +63,7 @@ theorem local_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6
   exact h.symm
 end PureSyntaxTransform
 namespace PureFreeVariableOccurs
-def localInterpretation : Interpretation S ℒ where
+noncomputable def localInterpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := PureSyntaxStage.interpretation.function
   relation symbol := match symbol with
@@ -102,17 +102,17 @@ theorem local_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier �
   exact h.symm
 end PureFreeVariableOccurs
 namespace PureTransformStage
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
-def interpretation : Interpretation S ℒ where
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := PureLogicalSchemaStage.interpretation.function
   relation symbol := match symbol with
     | .syntaxTransform => PureSyntaxTransform.graph
     | .freeVariableOccurs => PureFreeVariableOccurs.graph
     | symbol => PureLogicalSchemaStage.interpretation.relation symbol
-def functionCovered := PureLogicalSchemaStage.functionCovered
-def relationCovered : RelationSymbol → Bool
+noncomputable def functionCovered := PureLogicalSchemaStage.functionCovered
+noncomputable def relationCovered : RelationSymbol → Bool
   | .syntaxTransform | .freeVariableOccurs => true
   | symbol => PureLogicalSchemaStage.relationCovered symbol
 
@@ -142,7 +142,7 @@ theorem syntax_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortCont
   exact transfer_regraph _ _ _ _ (PureSyntaxStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
 
 theorem prior_function_graph (symbol : FunctionSymbol) : interpretation.function symbol = PureLogicalSchemaStage.interpretation.function symbol := rfl
-def syntaxTransform_covered : RelationSymbol → Bool
+noncomputable def syntaxTransform_covered : RelationSymbol → Bool
   | .syntaxTransform => true
   | symbol => PureSyntaxStage.relationCovered symbol
 
@@ -165,7 +165,7 @@ theorem syntaxTransform_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a
 
 theorem syntaxTransform_dependencies : formulaCovered functionCovered relationCovered PureSyntaxTransform.condition = true := rfl
 
-def freeVariableOccurs_covered : RelationSymbol → Bool
+noncomputable def freeVariableOccurs_covered : RelationSymbol → Bool
   | .freeVariableOccurs => true
   | symbol => PureSyntaxStage.relationCovered symbol
 

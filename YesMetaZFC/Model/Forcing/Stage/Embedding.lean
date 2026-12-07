@@ -11,7 +11,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Red_d (R Q S w F x p : M.Domain) : Prop :=
+noncomputable def Red_d (R Q S w F x p : M.Domain) : Prop :=
   ∀ q y, Entry_d M q y F → Entry_d M q p R → Cmp_d M Q S w x y
 
 /-- 名称传输所需的局部约减映射；约减只要求在像条件以下存在。 -/
@@ -38,11 +38,11 @@ structure Reg_embed_d (P R z Q S w F : M.Domain) : Prop where
     Red_d M R Q S w F x p
 
 /-- 完全嵌入的遗忘映射只删除单射性和顺序反射证书。 -/
-instance {P R z Q S w F : M.Domain} : Coe (Reg_embed_d M P R z Q S w F) (Reg_map_d M P R z Q S w F) where
+noncomputable instance {P R z Q S w F : M.Domain} : Coe (Reg_embed_d M P R z Q S w F) (Reg_map_d M P R z Q S w F) where
   coe h := ⟨h.total,h.domain,(fun p q x y hp hq => (h.order p q x y hp hq).mpr),
     (fun p q x y hp hq => (h.compat p q x y hp hq).mp),(fun x hx nz _ _ _ _ => h.reduction x hx nz)⟩
 
-def Max_antichain_d (P R z D : M.Domain) : Prop :=
+noncomputable def Max_antichain_d (P R z D : M.Domain) : Prop :=
   Antichain_d M P R z D ∧ ∀ p, M.mem p P → p ≠ z → ∃ q, M.mem q D ∧ Cmp_d M P R z p q
 
 variable {M} {P R z Q S w F : M.Domain}
@@ -76,20 +76,20 @@ theorem reg_embed_max_l (hZF : M.Models ZF) (L : Cond_order_d M Q S w)
     exact ⟨And.right, fun hp => ⟨hp.elim fun p hp => (h.domain p x hp.2).2.2.1, hp⟩⟩
   refine ⟨E, image, ⟨?_, ?_⟩, ?_⟩
   · intro x hx
-    obtain ⟨p, _, hp⟩ := (image x).mp hx
+    obtain_dep ⟨p, _, hp⟩ := (image x).mp hx
     exact (h.domain p x hp).2.2
   · intro x y hx hy hxy
-    obtain ⟨p, hpD, hpx⟩ := (image x).mp hx
-    obtain ⟨q, hqD, hqy⟩ := (image y).mp hy
+    obtain_dep ⟨p, hpD, hpx⟩ := (image x).mp hx
+    obtain_dep ⟨q, hqD, hqy⟩ := (image y).mp hy
     have he := hD.1.2 p q hpD hqD ((h.compat p q x y hpx hqy).mp hxy)
     subst q
     exact h.functional p x y hpx hqy
   · intro x hx hxw
-    obtain ⟨p, hp, hpz, hr⟩ := h.reduction x hx hxw
-    obtain ⟨q, hqD, r, hrp, hrq⟩ := hD.2 p hp hpz
+    obtain_dep ⟨p, hp, hpz, hr⟩ := h.reduction x hx hxw
+    obtain_dep ⟨q, hqD, r, hrp, hrq⟩ := hD.2 p hp hpz
     obtain ⟨v, hrv⟩ := h.total r hrp.1 hrp.2.1
     obtain ⟨y, hqy⟩ := h.total q (hD.1.1 q hqD).1 (hD.1.1 q hqD).2
-    obtain ⟨s, hsx, hsv⟩ := hr r v hrv hrp.2.2
+    obtain_dep ⟨s, hsx, hsv⟩ := hr r v hrv hrp.2.2
     have hvy := (h.order r q v y hrv hqy).mpr hrq
     exact ⟨y, (image y).mpr ⟨q, hqD, hqy⟩, s, hsx,
       L.trans s v y hsx.1 (h.domain r v hrv).2.2.1 (h.domain q y hqy).2.2.1 hsv hvy⟩

@@ -9,7 +9,7 @@ variable {M : Structure.{u}}
 
 section Fields
 variable (K : M.Models KP)
-local notation "I" => kp_pair_l K
+local_alias "I" => kp_pair_l K
 
 /-- 阶段码精确读取公共高度与参数，档案恢复的载体也是原模型列在该阶段的载体。 -/
 set_predicate Cl_stage_package_d / cl_stage_package_m (ω z E Qs H As t v:6) in M using K,K.1,I :=
@@ -28,7 +28,7 @@ set_predicate Cl_stage_packages_d / cl_stage_packages_m (ω z E α Qs H As S) in
 end Fields
 
 variable (K : M.Models KP)
-local notation "I" => kp_pair_l K
+local_alias "I" => kp_pair_l K
 
 /-- 内部前段检查保存完整初等图、共同箭头及临界点以下的逐点恒等式。 -/
 set_predicate Cl_stage_run_native_d / cl_stage_run_m (ω Ω z E α T Qs Gs H As L S) in M using K,K.1,I :=
@@ -58,9 +58,9 @@ set_predicate Cl_stage_run_native_d / cl_stage_run_m (ω Ω z E α T Qs Gs H As 
 
 section Construction
 variable (CM : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l CM
-local notation "K₀" => ZF.modelsKP Z₀
-local notation "I₀" => kp_pair_l K₀
+local_alias "Z₀" => ZFC.models_zf_l CM
+local_alias "K₀" => ZF.modelsKP Z₀
+local_alias "I₀" => kp_pair_l K₀
 
 /-- 一次收集所有已出现阶段的实际档案、模型、理想和载体并。 -/
 theorem Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E : M.Domain}
@@ -73,10 +73,10 @@ theorem Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E : M.Domain}
   let ρ : Env M 6 := ⟨fun i => [ω,z,E,Qs,H,As].get i,fun _ => z⟩
   have sat t r : φ.denote ρ t r ↔ Cl_stage_package_entry_d K₀ ω z E Qs H As t r :=
     readₛ cl_stage_package_entry_sat_l K₀ ..
-  obtain ⟨_,S,fn,read⟩ := ZFC.collect_choice_l I₀ CM φ ρ α (fun t ht => by
-    obtain ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
+  obtain_dep ⟨_,S,fn,read⟩ := ZFC.collect_choice_l I₀ CM φ ρ α (fun t ht => by
+    obtain_dep ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
     let v : Fin 6 → M.Domain := fun i => [δ,a,F,N,J,X].get i
-    obtain ⟨r,tag⟩ := rt_tuple_exists_l K₀ v
+    obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K₀ v
     exact ⟨r,(sat t r).mpr ⟨v,tag,tk,ta,(cl_countable_rows_iff_l CM wf hw roots).mpr rows,charts⟩⟩)
   exact ⟨S,fn.1,fn.2.1,fun t r tr => (sat t r).mp (read t r tr)⟩
 
@@ -86,20 +86,20 @@ theorem cl_stage_run_native_read_l {ω Ω z E α T Qs Gs H As L S : M.Domain}
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p))
     (native : Cl_stage_run_native_d K₀ ω Ω z E α T Qs Gs H As L S) :
     Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E := by
-  obtain ⟨qf,qd,gf,gd,af,ad,diag,⟨_,sd,packages⟩,common,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := native
-  refine ⟨⟨⟨qf,qd⟩,⟨gf,gd⟩,⟨af,ad⟩,diag,?_,common,carrier,move,fix,param⟩,lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩
+  obtain_dep ⟨qf,qd,gf,gd,af,ad,diag,⟨_,sd,packages⟩,common,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := native
+  refine_pack ⟨⟨⟨qf,qd⟩,⟨gf,gd⟩,⟨af,ad⟩,diag,?_,common,carrier,move,fix,param⟩,lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩
   intro t ht
-  obtain ⟨r,tr⟩ := (sd t).mp ht
-  obtain ⟨v,_,tk,ta,table,charts⟩ := packages t r tr
-  exact ⟨v 0,v 1,v 2,v 3,v 4,v 5,(cl_countable_rows_iff_l CM wf hw roots).mp table,tk,ta,charts⟩
+  obtain_dep ⟨r,tr⟩ := (sd t).mp ht
+  obtain_dep ⟨v,_,tk,ta,table,charts⟩ := packages t r tr
+  exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,(cl_countable_rows_iff_l CM wf hw roots).mp table,tk,ta,charts⟩
 
 theorem Cl_stage_run_d.native_l {ω Ω z E α T Qs Gs H As L : M.Domain}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p)) :
     ∃ S, Cl_stage_run_native_d K₀ ω Ω z E α T Qs Gs H As L S := by
-  obtain ⟨S,cert⟩ := h.toCl_stage_columns_d.packages_l CM wf hw roots
-  exact ⟨S,h.models.1,h.models.2,h.arrows.1,h.arrows.2,h.parameters.1,h.parameters.2,h.diagram,cert,h.common,h.carrier,
+  obtain_dep ⟨S,cert⟩ := h.toCl_stage_columns_d.packages_l CM wf hw roots
+  exact_pack ⟨S,h.models.1,h.models.2,h.arrows.1,h.arrows.2,h.parameters.1,h.parameters.2,h.diagram,cert,h.common,h.carrier,
     h.move,h.fix,h.parameter,h.linear,h.heights.1,h.heights.2,h.common_keys.1,h.common_keys.2,h.diagonal,h.small,h.strict⟩
 
 /-- 已得到的末阶段行表与内部阶段码指向同一组载体和模型码。 -/
@@ -109,7 +109,7 @@ theorem Cl_stage_run_d.package_l {ω Ω z E α T Qs Gs H As L t δ a F N J X : M
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p))
     (tk : Rd_entry_d t δ H) (ta : Rd_entry_d t a As) (p : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) :
     Cl_stage_package_d K₀ ω z E Qs H As t (fun j : Fin 6 => [δ,a,F,N,J,X].get j) := by
-  obtain ⟨k,b,F',N',J',X',old,hk,hb,chart⟩ := h.stage t ((h.heights.2 t).mpr ⟨δ,tk⟩)
+  obtain_dep ⟨k,b,F',N',J',X',old,hk,hb,chart⟩ := h.stage t ((h.heights.2 t).mpr ⟨δ,tk⟩)
   have eq := h.heights.1.2 t k δ hk tk
   have eq' := h.parameters.1.2 t b a hb ta
   subst k b

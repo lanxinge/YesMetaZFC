@@ -18,16 +18,16 @@ inductive Row (α : Type u) where
   | arguments (bound free count input : α)
   | formula (bound free input : α)
 
-def Row.tag {α : Type u} : Row α → Nat
+noncomputable def Row.tag {α : Type u} : Row α → Nat
   | .term .. => 0
   | .arguments .. => 1
   | .formula .. => 4
-def Row.fields {α : Type u} : Row α → List α
+noncomputable def Row.fields {α : Type u} : Row α → List α
   | .term b f input | .formula b f input => [b, f, input]
   | .arguments b f count input => [b, f, count, input]
-def Row.input {α : Type u} : Row α → α
+noncomputable def Row.input {α : Type u} : Row α → α
   | .term _ _ input | .arguments _ _ _ input | .formula _ _ input => input
-def Row.map {α : Type u} {β : Type v} (f : α → β) : Row α → Row β
+noncomputable def Row.map {α : Type u} {β : Type v} (f : α → β) : Row α → Row β
   | .term b c input => .term (f b) (f c) (f input)
   | .arguments b c count input => .arguments (f b) (f c) (f count) (f input)
   | .formula b c input => .formula (f b) (f c) (f input)
@@ -44,13 +44,13 @@ theorem Row.input_mem {α : Type u} (row : Row α) : row.input ∈ row.fields :=
   | arguments => exact .tail _ (.tail _ (.tail _ (.head _)))
   | formula => exact .tail _ (.tail _ (.head _))
 
-def Row.expr {n : Nat} (row : Row (Expr n)) : Expr n := .node (.literal row.tag) row.fields
+noncomputable def Row.expr {n : Nat} (row : Row (Expr n)) : Expr n := .node (.literal row.tag) row.fields
 
 /-- 每个递归输入都出现在头输入最外层后继的内部，因此严格小于头输入。 -/
-def Below {n : Nat} (child parent : Expr n) : Prop :=
+noncomputable def Below {n : Nat} (child parent : Expr n) : Prop :=
   ∃ index body, child = .var index ∧ parent = .succ body ∧ index ∈ body.variables
 
-def Ranked (rule : Rule) : Prop :=
+noncomputable def Ranked (rule : Rule) : Prop :=
   ∃ head : Row (Expr rule.arity), head.expr = rule.head ∧
     ∀ premise ∈ rule.premises, ∃ child : Row (Expr rule.arity),
       child.expr = premise ∧ Below child.input head.input
@@ -65,33 +65,33 @@ theorem ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Rank
   · exact ⟨.term _ _ _, rfl, fun _ hp => False.elim (List.not_mem_nil hp)⟩
   · refine ⟨.term _ _ _, rfl, ?_⟩
     intro premise hp; obtain rfl := List.mem_singleton.mp hp
-    exact ⟨.arguments _ _ _ _, rfl, _, _, rfl, rfl, by
+    exact_pack ⟨.arguments _ _ _ _, rfl, _, _, rfl, rfl, by
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
   · exact ⟨.arguments _ _ _ _, rfl, fun _ hp => False.elim (List.not_mem_nil hp)⟩
   · refine ⟨.arguments _ _ _ _, rfl, ?_⟩
     intro premise hp; rcases List.mem_cons.mp hp with rfl | hp
-    · exact ⟨.term _ _ _, rfl, _, _, rfl, rfl, by
+    · exact_pack ⟨.term _ _ _, rfl, _, _, rfl, rfl, by
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
     · obtain rfl := List.mem_singleton.mp hp
-      exact ⟨.arguments _ _ _ _, rfl, _, _, rfl, rfl, by
+      exact_pack ⟨.arguments _ _ _ _, rfl, _, _, rfl, rfl, by
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
   · exact ⟨.formula _ _ _, rfl, fun _ hp => False.elim (List.not_mem_nil hp)⟩
   · exact ⟨.formula _ _ _, rfl, fun _ hp => False.elim (List.not_mem_nil hp)⟩
   · refine ⟨.formula _ _ _, rfl, ?_⟩
     intro premise hp; obtain rfl := List.mem_singleton.mp hp
-    exact ⟨.arguments _ _ _ _, rfl, _, _, rfl, rfl, by
+    exact_pack ⟨.arguments _ _ _ _, rfl, _, _, rfl, rfl, by
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
   · refine ⟨.formula _ _ _, rfl, ?_⟩
     intro premise hp; rcases List.mem_cons.mp hp with rfl | hp
-    · exact ⟨.term _ _ _, rfl, _, _, rfl, rfl, by
+    · exact_pack ⟨.term _ _ _, rfl, _, _, rfl, rfl, by
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
     · obtain rfl := List.mem_singleton.mp hp
-      exact ⟨.term _ _ _, rfl, _, _, rfl, rfl, by
+      exact_pack ⟨.term _ _ _, rfl, _, _, rfl, rfl, by
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
   all_goals refine ⟨.formula _ _ _, rfl, ?_⟩
@@ -120,7 +120,7 @@ theorem head_variables (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules
   have hCases : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hCases with rfl | rfl | rfl <;> decide
 
-def atInput {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def atInput {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (input : SetTerm bound free) : SetFormula bound free :=
   let lifted := ((input.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
   let b : SetTerm bound (.set :: .set :: .set :: free) := .fvar (.there (.there .here))

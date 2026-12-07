@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Sets
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 递归集的特征函数
 
@@ -9,7 +10,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-private def Next_d (p : Nat → Bool) (j i : Nat) : Prop := j = i+1 ∧ p i = false
+private noncomputable def Next_d (p : Nat → Bool) (j i : Nat) : Prop := j = i+1 ∧ p i = false
 
 private theorem acc_m (p : Nat → Bool) (i n : Nat) (h : p (i+n) = true) : Acc (Next_d p) i := by
   induction n generalizing i with
@@ -23,17 +24,17 @@ private theorem acc_m (p : Nat → Bool) (i n : Nat) (h : p (i+n) = true) : Acc 
     apply ih
     simpa only [Nat.succ_add, Nat.add_succ] using h
 
-local instance (p : Nat → Bool) : WellFoundedRelation {i // Acc (Next_d p) i} where
+noncomputable local instance (p : Nat → Bool) : WellFoundedRelation {i // Acc (Next_d p) i} where
   rel := InvImage (Next_d p) Subtype.val
   wf := ⟨fun i => InvImage.accessible Subtype.val i.property⟩
 
-private def seek_l (p : Nat → Bool) (i : {i // Acc (Next_d p) i}) : {j // p j = true} :=
+private noncomputable def seek_l (p : Nat → Bool) (i : {i // Acc (Next_d p) i}) : {j // p j = true} :=
   if h : p i.val then ⟨i.val, h⟩ else
     seek_l p ⟨i.val+1, i.property.inv ⟨rfl, Bool.eq_false_iff.mpr h⟩⟩
 termination_by i
 decreasing_by exact ⟨rfl, Bool.eq_false_iff.mpr h⟩
 
-private def witness_l (p : Nat → Bool) (h : ∃ j, p j = true) : {j // p j = true} :=
+private noncomputable def witness_l (p : Nat → Bool) (h : ∃ j, p j = true) : {j // p j = true} :=
   seek_l p ⟨0, by obtain ⟨n, hn⟩ := h; exact acc_m p 0 n (by simpa using hn)⟩
 
 /-- 同一特征函数在图可枚举意义下可计算，恰当且仅当该集合正反均可枚举。 -/
@@ -71,8 +72,8 @@ theorem decide_cert_m {P : Nat → Prop} (p q : Nat → Nat)
 
 theorem RecSet_d.characteristic_m {P : Nat → Prop} (hp : RecSet_d P) :
     ∃ f : Nat → Bool, Rec_d (fun i => (f i).toNat) ∧ ∀ i, P i ↔ f i = true := by
-  obtain ⟨p, _, ep⟩ := hp.1
-  obtain ⟨q, _, eq⟩ := hp.2
+  obtain_dep ⟨p, _, ep⟩ := hp.1
+  obtain_dep ⟨q, _, eq⟩ := hp.2
   obtain ⟨f, e⟩ := decide_cert_m p q ep eq
   exact ⟨f, (RecSet_d.char_iff_m e).mp hp, e⟩
 

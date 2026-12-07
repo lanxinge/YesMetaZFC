@@ -27,8 +27,8 @@ theorem source_nat_satisfaction_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmeg
     (ρ : Env (smdl_structure_l I (R := R) hM.2.1) d) : ∃ z E f,
       M.mem z ω ∧ M.IsFunctionSpace I E ω X ∧ M.mem f E ∧
         (Sc_sat_d I ω c z f ↔ Formula.satisfies ρ φ) := by
-  obtain ⟨a, E, f, ⟨n, F, k, ha⟩, hE, hf, hs⟩ := source_satisfaction_l I hZF hω hM φ hφ ρ
+  obtain_dep ⟨a, E, f, ⟨n, F, k, ha⟩, hE, hf, hs⟩ := source_satisfaction_l I hZF hω hM φ hφ ρ
   obtain ⟨z, hz⟩ := sc_num_exists_l I hZF hω ha
-  exact ⟨z, E, f, sc_num_natural_l I hZF hω hz, hE, hf, (sc_sat_decode_l I hZF hω hz).trans hs⟩
+  exact_pack ⟨z, E, f, sc_num_natural_l I hZF hω hz, hE, hf, (sc_sat_decode_l I hZF hω hz).trans hs⟩
 
 end YesMetaZFC.SetTheory.Internal

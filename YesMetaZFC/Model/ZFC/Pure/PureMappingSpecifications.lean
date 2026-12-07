@@ -27,9 +27,9 @@ theorem mapping_ext (hℳ : Theory.Models ℳ theory)
           PureKuratowski.PairMember ℳ input value right) :
       ∀ pair, membership ℳ pair left → membership ℳ pair right := by
     intro pair hPair
-    obtain ⟨input, output, hCode⟩ := hLeft.1.1 pair hPair
+    obtain_dep ⟨input, output, hCode⟩ := hLeft.1.1 pair hPair
     have hMember : PureKuratowski.PairMember ℳ input output left := ⟨pair, hCode, hPair⟩
-    obtain ⟨value, hValueLeft, other, hOtherCode, hOther⟩ :=
+    obtain_dep ⟨value, hValueLeft, other, hOtherCode, hOther⟩ :=
       hCommon input ((hLeft.2.1 input).mpr ⟨output, hMember⟩)
     have hEqual := hLeft.1.2 input output value hMember hValueLeft
     subst value
@@ -37,7 +37,7 @@ theorem mapping_ext (hℳ : Theory.Models ℳ theory)
   exact extensionality hℳ first second (fun pair =>
     ⟨hSubset hFirst hValues pair,
       hSubset hSecond (fun input hInput => by
-        obtain ⟨value, hFirstValue, hSecondValue⟩ := hValues input hInput
+        obtain_dep ⟨value, hFirstValue, hSecondValue⟩ := hValues input hInput
         exact ⟨value, hSecondValue, hFirstValue⟩) pair⟩)
 
 /-- 坐标落在同一母集内时，其 Kuratowski 编码属于母集的二重幂集。 -/
@@ -48,7 +48,7 @@ theorem code_mem_double_power (ambient power doublePower pair left right : Carri
       ∀ element, membership ℳ element subset → membership ℳ element power)
     (hLeft : membership ℳ left ambient) (hRight : membership ℳ right ambient)
     (hCode : PureKuratowski.Code ℳ pair left right) : membership ℳ pair doublePower := by
-  obtain ⟨single, unordered, hSingle, hUnordered, hPair⟩ := hCode
+  obtain_dep ⟨single, unordered, hSingle, hUnordered, hPair⟩ := hCode
   apply (hDoublePower pair).mpr
   intro member hMember
   rcases (hPair member).mp hMember with rfl | rfl
@@ -93,10 +93,10 @@ theorem mapping_subset_product (function source target product : Carrier ℳ)
     (hMapping : IsMapping ℳ function source target) :
     ∀ pair, membership ℳ pair function → membership ℳ pair product := by
   intro pair hPair
-  obtain ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
+  obtain_dep ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
   have hMember : PureKuratowski.PairMember ℳ input output function := ⟨pair, hCode, hPair⟩
   have hInput := (hMapping.2.1 input).mpr ⟨output, hMember⟩
-  obtain ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
+  obtain_dep ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
   have hOutput : membership ℳ output target := (hMapping.1.2 input value output hGraph hMember) ▸ hValue
   exact ((cartesian_correct product source target).mp hProduct pair).mpr
     ⟨input, hInput, output, hOutput, hCode⟩

@@ -13,13 +13,13 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-abbrev Entry := Nat × Tree
+noncomputable abbrev Entry := Nat × Tree
 
-def branch {bound free : SetContext} (entry : Entry)
+noncomputable def branch {bound free : SetContext} (entry : Entry)
     (input output : SetTerm bound free) : SetFormula bound free :=
   (input ≐ₘ numₘ(entry.1)) ∧ₘ (FixedAxiomTable.row_term (IntrinsicQuotation.tree entry.2) ≐ₘ output)
 
-def condition {bound free : SetContext} (entries : List Entry)
+noncomputable def condition {bound free : SetContext} (entries : List Entry)
     (input output : SetTerm bound free) : SetFormula bound free :=
   anyOf (entries.map (fun entry => branch entry input output))
 
@@ -38,7 +38,7 @@ def condition {bound free : SetContext} (entries : List Entry)
           (congrArg (fun term => term ≐ₘ output.substituteMapped bs fs)
             (Term.embedClosed_substituteMapped (IntrinsicQuotation.tree entry.2) bs fs)))) ih
 
-def template (entries : List Entry) : FormulaTemplate.Binary where
+noncomputable def template (entries : List Entry) : FormulaTemplate.Binary where
   body := condition entries (.fvar .here) (.fvar (.there .here))
 
 @[simp] theorem template_apply (entries : List Entry) {bound free : SetContext}

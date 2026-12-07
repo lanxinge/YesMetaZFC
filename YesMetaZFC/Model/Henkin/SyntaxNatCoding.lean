@@ -17,11 +17,11 @@ structure SymbolCoding (σ : Signature.{0, 0, 0}) where
   function : NatCoding σ.FuncSymbol
   relation : NatCoding σ.RelSymbol
 
-private abbrev pair := NatPairing.pair
+private noncomputable abbrev pair := NatPairing.pair
 variable (coding : SymbolCoding σ)
 
 /-- Henkin 见证以排序和自然数序号编码，与原函数分支区分。 -/
-def henkin_function_encode : HenkinFunc σ → Nat
+noncomputable def henkin_function_encode : HenkinFunc σ → Nat
   | .base function => pair 0 (coding.function.encode function)
   | .witness sort index => pair 1 (pair (coding.sort.encode sort) index)
 
@@ -38,7 +38,7 @@ theorem henkin_function_encode_injective :
       coding.sort.injective.eq_iff] at hCode ⊢
     exact hCode
 
-def SymbolCoding.henkin : SymbolCoding (HSignature σ) where
+noncomputable def SymbolCoding.henkin : SymbolCoding (HSignature σ) where
   sort := coding.sort
   function := ⟨henkin_function_encode coding, henkin_function_encode_injective coding⟩
   relation := coding.relation
@@ -63,7 +63,7 @@ private theorem variable_index_injective {S : Type}
 
 mutual
 
-def term_encode (coding : SymbolCoding σ)
+noncomputable def term_encode (coding : SymbolCoding σ)
     {bound free : SortContext σ}
     {sort : σ.SortSymbol}
     (term : Term σ bound free sort) : Nat :=
@@ -78,7 +78,7 @@ def term_encode (coding : SymbolCoding σ)
           (pair (coding.function.encode function)
             (arguments_encode coding arguments)))
 
-def arguments_encode (coding : SymbolCoding σ)
+noncomputable def arguments_encode (coding : SymbolCoding σ)
     {bound free : SortContext σ}
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ bound free sorts) : Nat :=
@@ -216,7 +216,7 @@ private theorem equality_formula_eq_of_codes
   cases term_encode_eq_core coding left₂ right₂ hRight
   rfl
 
-def formula_encode (coding : SymbolCoding σ)
+noncomputable def formula_encode (coding : SymbolCoding σ)
     {bound free : SortContext σ} :
     Formula σ bound free → Nat
   | .falsum => pair 0 0
@@ -267,7 +267,7 @@ theorem formula_encode_injective
     rfl
 
 
-def formula_coding :
+noncomputable def formula_coding :
     NatCoding (Sentence σ) where
   encode := formula_encode coding
   injective := formula_encode_injective coding

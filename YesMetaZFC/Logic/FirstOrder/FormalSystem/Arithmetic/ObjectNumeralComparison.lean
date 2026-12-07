@@ -10,7 +10,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def unequalAt {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def unequalAt {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (left right : SetTerm bound free) : SetFormula bound free :=
   let first : SetTerm bound (.set :: .set :: free) := .fvar (.there .here)
   let second : SetTerm bound (.set :: .set :: free) := .fvar .here
@@ -21,7 +21,7 @@ def unequalAt {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
       (NaturalProofPresentation.graph graph).provability (ProofT.IntrinsicQuotation.node 4
         [ProofT.IntrinsicQuotation.node 3 [first, second]])).forallFreeTop SetSort.set |>.forallFreeTop SetSort.set
 
-def unequalAll {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def unequalAll {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (left : SetTerm bound free) : SetFormula bound free :=
   (((.fvar .here : SetTerm bound (.set :: free)) ∈ₘ ωₘ) ⟶ₘ
     unequalAt graph (left.weakenFree SetSort.set) (.fvar .here)).forallFreeTop SetSort.set

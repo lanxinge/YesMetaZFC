@@ -46,15 +46,15 @@ section
 variable (Z : M.Models ZF) (ZN : N.Models ZF)
   (e : M.Domain → N.Domain) (ei : Function.Injective e)
   (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
-local notation "J" => kp_pair_l (ZF.modelsKP ZN)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 include Z ZN ei ef
 
 omit ZN ei ef in
 theorem Rc_read_d.unique_l {ω b x y : M.Domain} (h : Rc_read_d I ω b x)
     (g : Rc_read_d I ω b y) : x = y := by
-  obtain ⟨_,o,D,R,T,f,_,empty,read,iso,ox⟩ := h
-  obtain ⟨_,o',D',R',T',f',_,empty',read',iso',oy⟩ := g
+  obtain_dep ⟨_,o,D,R,T,f,_,empty,read,iso,ox⟩ := h
+  obtain_dep ⟨_,o',D',R',T',f',_,empty',read',iso',oy⟩ := g
   obtain ⟨rfl,rfl⟩ := read.unique_l Z read'
   have oe : o' = o := Z.1.eq_of_same_members _ _ (fun z => iff_of_false (empty' z) (empty z))
   subst o'
@@ -68,16 +68,16 @@ theorem rc_read_binary_l {ω b x : M.Domain} (h : Rc_read_d I ω b x) : Fn0_d ω
 /-- 已实际存在的解码沿满成员像逐点保持。 -/
 theorem Rc_read_d.image_l {ω b x : M.Domain} (hw : M.IsOrdinal ω) (h : Rc_read_d I ω b x) :
     Rc_read_d J (e ω) (e b) (e x) := by
-  obtain ⟨binary,o,D,R,T,f,ow,empty,read,iso,ox⟩ := h
+  obtain_dep ⟨binary,o,D,R,T,f,ow,empty,read,iso,ox⟩ := h
   let ρ : Env M 4 := ⟨fun i => [D,R,T,f].get i,fun _ => D⟩
   have move : Wc_iso_d (e D) (e R) (e T) (e f) :=
     (wc_iso_sat_l ZN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
       ((delta0_image_l e ei ef (wc_iso_delta_l ..) ρ).mp
         ((wc_iso_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
-  refine ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mp binary,e o,e D,e R,e T,e f,
+  refine_pack ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mp binary,e o,e D,e R,e T,e f,
     (image_member_l e ei ef).mpr ow,fun y hy => ?_,
     read.image_l Z ZN e ei ef hw,move,?_⟩
-  · obtain ⟨a,ha,_⟩ := (ef o y).mp hy
+  · obtain_dep ⟨a,ha,_⟩ := (ef o y).mp hy
     exact empty a ha
   · exact (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZN.1 _ _ _).mp ox
 
@@ -86,8 +86,8 @@ theorem Rc_read_d.image_l {ω b x : M.Domain} (hw : M.IsOrdinal ω) (h : Rc_read
 theorem rc_read_pull_l {ω b : M.Domain} (hw : M.IsOmega ω) {x : N.Domain}
     (h : Rc_read_d J (e ω) (e b) x) :
     ∃ y, Rc_read_d I ω b y ∧ e y = x := by
-  obtain ⟨binary,o',D',R',T',f',ow',empty',read',iso',ox'⟩ := h
-  obtain ⟨D,R,read⟩ := wo_decode_l Z hw b
+  obtain_dep ⟨binary,o',D',R',T',f',ow',empty',read',iso',ox'⟩ := h
+  obtain_dep ⟨D,R,read⟩ := wo_decode_l Z hw b
   have moved := read.image_l Z ZN e ei ef (hw.isOrdinal (ZF.modelsKP Z))
   obtain ⟨rfl,rfl⟩ := moved.unique_l ZN read'
   have wf := image_wf_reflect_l e ef (iso'.well_founded_l (ZF.modelsKP ZN))
@@ -96,11 +96,11 @@ theorem rc_read_pull_l {ω b : M.Domain} (hw : M.IsOmega ω) {x : N.Domain}
     (wc_ext_sat_l Z.1 ρ (.bound 0) (.bound 1)).mp
       ((delta0_image_l e ei ef (wc_ext_delta_l ..) ρ).mpr
         ((wc_ext_sat_l ZN.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mpr (iso'.extensional_l ZN.1)))
-  obtain ⟨T,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP Z) (ZF.separates_l Z) wf ext
+  obtain_dep ⟨T,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP Z) (ZF.separates_l Z) wf ext
   obtain ⟨o,ow,rfl⟩ := (ef ω o').mp ow'
   have empty y (hy : M.mem y o) : False := empty' (e y) ((image_member_l e ei ef).mpr hy)
   have oD := (image_member_l e ei ef).mp (iso'.function.bound_l ox').1
-  obtain ⟨y,_,oy⟩ := iso.function.2.1 o oD
+  obtain_dep ⟨y,_,oy⟩ := iso.function.2.1 o oD
   have h : Rc_read_d I ω b y :=
     ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mpr binary,o,D,R,T,f,ow,empty,read,iso,oy⟩
   have h' : Rc_read_d J (e ω) (e b) x :=
@@ -111,14 +111,14 @@ end
 
 section
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 将指定根编到零。其余编号取原单射的后继，因此零与其余编号分离。 -/
 private theorem rc_number_l {ω T x o : M.Domain} (hw : M.IsOmega ω) (ow : M.mem o ω)
     (empty : ∀ y, ¬ M.mem y o) (xT : M.mem x T) (small : M.CardinalLessOrEqual I T ω) :
     ∃ f, M.IsSetInjectionFromTo I f T ω ∧ Rd_entry_d x o f := by
   classical
-  obtain ⟨g,inj⟩ := small
+  obtain_dep ⟨g,inj⟩ := small
   let ρ : Env M 3 := ⟨fun i => [x,o,g].get i,fun _ => o⟩
   let φ : BinarySchema 3 := {
     code := closedₛ .disj
@@ -134,15 +134,15 @@ private theorem rc_number_l {ω T x o : M.Domain} (hw : M.IsOmega ω) (ow : M.me
   have bound {a b} (h : φ.denote ρ a b) : M.mem b ω := by
     rcases (read a b).mp h with ⟨_,rfl⟩ | ⟨_,v,gv,succ⟩
     · exact ow
-    · obtain ⟨v',head,hw'⟩ := hw.1.2 v (inj.1.output_mem_of_pairMember gv)
+    · obtain_dep ⟨v',head,hw'⟩ := hw.1.2 v (inj.1.output_mem_of_pairMember gv)
       exact Structure.SuccessorOf.eq Z.1 head succ ▸ hw'
-  obtain ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := T) (target := ω)
+  obtain_dep ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := T) (target := ω)
     (by
       intro a ha
       by_cases eq : a = x
       · exact ⟨o,(read a o).mpr (.inl ⟨eq,rfl⟩)⟩
-      · obtain ⟨v,vw,gv⟩ := inj.1.2.2 a ha
-        obtain ⟨b,succ,_⟩ := hw.1.2 v vw
+      · obtain_dep ⟨v,vw,gv⟩ := inj.1.2.2 a ha
+        obtain_dep ⟨b,succ,_⟩ := hw.1.2 v vw
         exact ⟨b,(read a b).mpr (.inr ⟨eq,v,gv,succ⟩)⟩)
     (by
       intro a _ b c hb hc
@@ -175,21 +175,21 @@ theorem rc_read_on_l {ω T x : M.Domain} (hw : M.IsOmega ω)
     (tr : M.TransitiveSet T) (xT : M.mem x T) (small : M.CardinalLessOrEqual I T ω) :
     ∃ b o D R g, Bc_binary_d ω b ∧ M.mem o ω ∧ (∀ y, ¬ M.mem y o) ∧
       Wo_read_d I ω b D R ∧ Wc_iso_d D R T g ∧ Rd_entry_d o x g := by
-  obtain ⟨o,empty,ow⟩ := hw.1.1
-  obtain ⟨f,number,xo⟩ := rc_number_l Z hw ow empty xT small
-  obtain ⟨D,range⟩ := ZF.exists_range_of_setFunction Z I number.1.1 number.1.2.1
+  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+  obtain_dep ⟨f,number,xo⟩ := rc_number_l Z hw ow empty xT small
+  obtain_dep ⟨D,range⟩ := ZF.exists_range_of_setFunction Z I number.1.1 number.1.2.1
   have fD : M.IsSetBijectionFromTo I f T D := by
     refine ⟨⟨⟨number.1.1,number.1.2.1,?_⟩,number.2⟩,?_⟩
     · intro x hx
-      obtain ⟨n,_,xn⟩ := number.1.2.2 x hx
+      obtain_dep ⟨n,_,xn⟩ := number.1.2.2 x hx
       exact ⟨n,(range n).mpr ⟨x,xn⟩,xn⟩
     · intro n hn
-      obtain ⟨y,yn⟩ := (range n).mp hn
+      obtain_dep ⟨y,yn⟩ := (range n).mp hn
       exact ⟨y,number.1.input_mem_of_pairMember yn,yn⟩
   have dw n (hn : M.mem n D) : M.mem n ω := by
-    obtain ⟨y,yn⟩ := (range n).mp hn
+    obtain_dep ⟨y,yn⟩ := (range n).mp hn
     exact number.1.output_mem_of_pairMember yn
-  obtain ⟨g,inv,reads⟩ := ZF.exists_inverseBijectionWithPairs Z I fD
+  obtain_dep ⟨g,inv,reads⟩ := ZF.exists_inverseBijectionWithPairs Z I fD
   let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
   let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ a b,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,a,⌜(.bound 2 : Term 3)⌝ₛ) ∧
@@ -198,29 +198,29 @@ theorem rc_read_on_l {ω T x : M.Domain} (hw : M.IsOmega ω)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
+  obtain_dep ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
   have member i j a b (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) :
       Rd_entry_d i j R ↔ M.mem a b := by
     refine (edge i j).trans ⟨?_,fun h => ⟨inv.1.1.input_mem_of_pairMember ia,
       inv.1.1.input_mem_of_pairMember jb,(sat i j).mpr ⟨a,b,ia,jb,h⟩⟩⟩
     rintro ⟨_,_,h⟩
-    obtain ⟨u,v,iu,jv,uv⟩ := (sat i j).mp h
+    obtain_dep ⟨u,v,iu,jv,uv⟩ := (sat i j).mp h
     exact (inv.1.1.1.2 _ _ _ iu ia) ▸ (inv.1.1.1.2 _ _ _ jv jb) ▸ uv
   have irrefl i (hi : M.mem i D) (ii : Rd_entry_d i i R) : False := by
-    obtain ⟨y,_,iy⟩ := inv.1.1.2.2 i hi
+    obtain_dep ⟨y,_,iy⟩ := inv.1.1.2.2 i hi
     exact KP.mem_irrefl_d (ZF.modelsKP Z) y ((member i i y y iy iy).mp ii)
-  obtain ⟨b,binary,read⟩ := wo_encode_l Z hw dw rel irrefl
+  obtain_dep ⟨b,binary,read⟩ := wo_encode_l Z hw dw rel irrefl
   have iso : Wc_iso_d D R T g :=
     ⟨tr,fn0_of_function_l (ZF.modelsKP Z) inv.1.1,inv.2,
       fun i _ j _ a _ => inv.1.2 i j a,fun i _ j _ a _ b _ => member i j a b⟩
-  exact ⟨b,o,D,R,g,binary,ow,empty,read,iso,(reads o x).mpr xo⟩
+  exact_pack ⟨b,o,D,R,g,binary,ow,empty,read,iso,(reads o x).mpr xo⟩
 
 /-- 任意实际可数传递集合中的点都获得一个可读的实码。 -/
 theorem rc_read_exists_l {ω T x : M.Domain} (hw : M.IsOmega ω)
     (tr : M.TransitiveSet T) (xT : M.mem x T) (small : M.CardinalLessOrEqual I T ω) :
     ∃ b, Rc_read_d I ω b x := by
-  obtain ⟨b,o,D,R,g,binary,ow,empty,read,iso,ox⟩ := rc_read_on_l Z hw tr xT small
-  exact ⟨b,binary,o,D,R,T,g,ow,empty,read,iso,ox⟩
+  obtain_dep ⟨b,o,D,R,g,binary,ow,empty,read,iso,ox⟩ := rc_read_on_l Z hw tr xT small
+  exact_pack ⟨b,binary,o,D,R,T,g,ow,empty,read,iso,ox⟩
 
 end
 end YesMetaZFC.SetTheory.Descriptive

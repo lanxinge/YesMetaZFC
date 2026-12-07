@@ -31,13 +31,13 @@ set_predicate Row_cl_stage_d / row_cl_stage_m (ω F G β) in M using I :=
 
 
 variable (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 下降链沿原阶段限制投影，输出逐项限制方程和实际下降性。 -/
 theorem row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (hf : Chain_d I D V D ω f) :
     ∃ g, Chain_d I B R B ω g ∧ ∀ i a, Entry_d M i a g ↔ ∃ r, Entry_d M i r f ∧ M.IsRestrictionOf I a r α := by
-  obtain ⟨P, hP⟩ := row_proj_exists_l hZF k
-  obtain ⟨g, hg, hGraph⟩ := ZF.exists_compositionFunction hZF I hf.1 hP.1
+  obtain_dep ⟨P, hP⟩ := row_proj_exists_l hZF k
+  obtain_dep ⟨g, hg, hGraph⟩ := ZF.exists_compositionFunction hZF I hf.1 hP.1
   have edge i a : Entry_d M i a g ↔ ∃ r, Entry_d M i r f ∧ M.IsRestrictionOf I a r α := by
     change (M.PairMember I i a g ↔ _)
     rw [hGraph i a]
@@ -46,8 +46,8 @@ theorem row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (hf 
         (hP.2 r a).mpr ⟨hf.1.output_mem_of_pairMember hir, hra⟩⟩⟩
   refine ⟨g, ⟨hg, fun i a hia he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hg.output_mem_of_pairMember hia),
     fun i j a b hij hia hjb => ?_⟩, edge⟩
-  obtain ⟨r, hir, har⟩ := (edge i a).mp hia
-  obtain ⟨s, hjs, hbs⟩ := (edge j b).mp hjb
+  obtain_dep ⟨r, hir, har⟩ := (edge i a).mp hia
+  obtain_dep ⟨s, hjs, hbs⟩ := (edge j b).mp hjb
   exact k.mono s r b a (hf.1.output_mem_of_pairMember hjs) (hf.1.output_mem_of_pairMember hir)
     hbs har (hf.2.2 i j r s hij hir hjs)
 
@@ -63,9 +63,9 @@ theorem row_cl_project_l {ω α β B R C S D V f p} (hαβ : M.MemberSubset α �
     (k : Row_link_d I β C S D V) (h₁ : Row_cl_d I ω α B R C S)
     (hf : Chain_d I D V D ω f) (hp : M.mem p B) (hpf : Row_chain_lower_d I α R f p) :
     ∃ a, M.mem a C ∧ M.IsRestrictionOf I p a α ∧ Row_chain_lower_d I β S f a := by
-  obtain ⟨g, hg, he⟩ := row_chain_project_l hZF k hf
-  obtain ⟨a, ha, hpa, hag⟩ := h₁ g p hg hp (fun i r b hir hbr => by
-    obtain ⟨s, his, hrs⟩ := (he i r).mp hir
+  obtain_dep ⟨g, hg, he⟩ := row_chain_project_l hZF k hf
+  obtain_dep ⟨a, ha, hpa, hag⟩ := h₁ g p hg hp (fun i r b hir hbr => by
+    obtain_dep ⟨s, his, hrs⟩ := (he i r).mp hir
     exact hpf i s b his (hbr.comp_l hrs hαβ))
   exact ⟨a, ha, hpa, fun i r b hir hbr => hag i b ((he i b).mpr ⟨r, hir, hbr⟩)⟩
 
@@ -74,8 +74,8 @@ theorem row_cl_comp_l {ω α β B R C S D V} (hαβ : M.MemberSubset α β)
     (k : Row_link_d I β C S D V) (h₁ : Row_cl_d I ω α B R C S) (h₂ : Row_cl_d I ω β C S D V) :
     Row_cl_d I ω α B R D V := by
   intro f p hf hp hpf
-  obtain ⟨a, ha, hpa, hpf'⟩ := row_cl_project_l hZF hαβ k h₁ hf hp hpf
-  obtain ⟨q, hq, haq, hqf⟩ := h₂ f a hf ha hpf'
+  obtain_dep ⟨a, ha, hpa, hpf'⟩ := row_cl_project_l hZF hαβ k h₁ hf hp hpf
+  obtain_dep ⟨q, hq, haq, hqf⟩ := h₂ f a hf ha hpf'
   exact ⟨q, hq, hpa.comp_l haq hαβ, hqf⟩
 
 omit hZF in
@@ -87,7 +87,7 @@ theorem row_cl_next_l (hZFC : M.Models ZFC) {ω α B R b A T t D V w}
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b) :
     Row_cl_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω α B R D V := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain ⟨W, C, S, hW, hs, hk⟩ := hNext
+  obtain_dep ⟨W, C, S, hW, hs, hk⟩ := hNext
   have hA : Name_d M B A := ⟨W, hs.root, hs.closed⟩
   have hwN := check_name_l M (check_range_l M hZF) h.base hw
   have hn : ∀ a : Term 3, Name_d M B

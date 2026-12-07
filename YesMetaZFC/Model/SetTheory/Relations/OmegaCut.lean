@@ -86,8 +86,8 @@ theorem rr_graph_delta_l {N R Γ C W t : M.Domain} (nx : ∃ x, M.mem x N) (ny :
     (ρ : Env (smdl_structure_l I (R := R) nx) n) (η : Env (smdl_structure_l I (R := W) ny) n)
     (params : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val t) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨x, hx⟩ := ng
-  obtain ⟨y, _, hxy⟩ := ft.1.2.2 x hx
+  obtain_dep ⟨x, hx⟩ := ng
+  obtain_dep ⟨y, _, hxy⟩ := ft.1.2.2 x hx
   let A : Structure := {
     Domain := {p : M.Domain × M.Domain // M.PairMember I p.1 p.2 t}
     nonempty := ⟨⟨(x, y), hxy⟩⟩
@@ -108,7 +108,7 @@ theorem rr_graph_delta_l {N R Γ C W t : M.Domain} (nx : ∃ x, M.mem x N) (ny :
       (smdl_structure_l I (R := R) nx).mem v (f a) ↔ ∃ b, A.mem b a ∧ f b = v := by
     constructor
     · intro h
-      obtain ⟨w, _, hvw⟩ := ft.1.2.2 v.val
+      obtain_dep ⟨w, _, hvw⟩ := ft.1.2.2 v.val
         (down a.val.1 v.val (ft.1.input_mem_of_pairMember a.property) v.property h)
       exact ⟨⟨(v.val, w), hvw⟩, h, Subtype.ext rfl⟩
     · rintro ⟨b, h, eq⟩
@@ -211,20 +211,20 @@ theorem rr_native_pair_l {N R P S Γ t : M.Domain}
   let N₀ := smdl_structure_l I (R := R) nx
   constructor
   · intro x hx y hy
-    obtain ⟨a,_,ia⟩ := (image x.val).mp hx
-    obtain ⟨b,_,ib⟩ := (pred a x.val ia y.val).mp hy
+    obtain_dep ⟨a,_,ia⟩ := (image x.val).mp hx
+    obtain_dep ⟨b,_,ib⟩ := (pred a x.val ia y.val).mp hy
     exact (image y.val).mpr ⟨b,ft.1.input_mem_of_pairMember ib,ib⟩
   · intro x y hx hy
-    obtain ⟨a,ha,ia⟩ := (image x.val).mp hx
-    obtain ⟨b,hb,ib⟩ := (image y.val).mp hy
+    obtain_dep ⟨a,ha,ia⟩ := (image x.val).mp hx
+    obtain_dep ⟨b,hb,ib⟩ := (image y.val).mp hy
     let a₀ : N₀.Domain := ⟨a,((carrier a).mp ha).1⟩
     let b₀ : N₀.Domain := ⟨b,((carrier b).mp hb).1⟩
-    obtain ⟨p,hp,pairp⟩ := pair a₀ b₀ ((carrier a).mp ha).2 ((carrier b).mp hb).2
-    obtain ⟨q,hq,ip⟩ := ft.1.2.2 p.val ((carrier p.val).mpr ⟨p.property,hp⟩)
+    obtain_dep ⟨p,hp,pairp⟩ := pair a₀ b₀ ((carrier a).mp ha).2 ((carrier b).mp hb).2
+    obtain_dep ⟨q,hq,ip⟩ := ft.1.2.2 p.val ((carrier p.val).mpr ⟨p.property,hp⟩)
     refine ⟨⟨q,hq⟩,(image q).mpr ⟨p.val,ft.1.input_mem_of_pairMember ip,ip⟩,fun z => ?_⟩
     constructor
     · intro hz
-      obtain ⟨v,hv,iv⟩ := (pred p.val q ip z.val).mp hz
+      obtain_dep ⟨v,hv,iv⟩ := (pred p.val q ip z.val).mp hz
       let v₀ : N₀.Domain := ⟨v,((carrier v).mp (ft.1.input_mem_of_pairMember iv)).1⟩
       rcases (pairp v₀).mp hv with eq | eq
       · have eq : v = a := congrArg Subtype.val eq
@@ -247,7 +247,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 /-- 有界外部序列先成为所属模型的函数，再由同一收集界回到目标秩层。 -/
 theorem Sc_bounded_omega_closed_d.capture_l {ω N R z f : M.Domain}
@@ -264,14 +264,14 @@ theorem Sc_bounded_omega_closed_d.capture_l {ω N R z f : M.Domain}
       Fn0_d w B F ∧ Rc_graph_d I N R z F.val f := by
   let P := smdl_structure_l I (R := R) nx
   have en := ext.native_l I nx
-  obtain ⟨g, fg, graph⟩ := closed.at_l I hKP hω ext numbers U.val f U.property ff values
+  obtain_dep ⟨g, fg, graph⟩ := closed.at_l I hKP hω ext numbers U.val f U.property ff values
   let F : P.Domain := ⟨g, fg.mem_l I⟩
-  obtain ⟨B, fb⟩ := (rf_fun_native_l I nx en w F).mp fg
+  obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I nx en w F).mp fg
   have fu : Fn0_d w U F := fb.retarget_l (fun x y hxy => by
-    obtain ⟨n, _, hnx⟩ := (numbers.image x.val).mp (fb.bound_l hxy).1
+    obtain_dep ⟨n, _, hnx⟩ := (numbers.image x.val).mp (fb.bound_l hxy).1
     exact values n y.val ((graph n x.val y.val hnx).mpr ((rf_val_native_l I nx en x y F).mpr hxy)))
-  obtain ⟨hf, B', hb, fn⟩ := bound.function_l J rank limit hw fu
-  exact ⟨F, B', hf, hb, fn, graph⟩
+  obtain_dep ⟨hf, B', hb, fn⟩ := bound.function_l J rank limit hw fu
+  exact_pack ⟨F, B', hf, hb, fn, graph⟩
 
 theorem Sc_bounded_omega_closed_d.cut_l {ω N R D S z : M.Domain}
     (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N)
@@ -296,7 +296,7 @@ theorem Sc_bounded_omega_closed_d.cut_l {ω N R D S z : M.Domain}
   let l : E.Domain → Q.Domain := fun x => ⟨x.val.val, own x.val x.property⟩
   refine ⟨w.val, z, cut, fun f ff => ?_⟩
   have wide := ff.mono_target_l (fun x hx => ((carrier x).mp hx).1)
-  obtain ⟨F, B', hf, hb, fn, graph⟩ := closed.capture_l hKP hω nx J ext w δ U numbers rank limit bound hw wide
+  obtain_dep ⟨F, B', hf, hb, fn, graph⟩ := closed.capture_l hKP hω nx J ext w δ U numbers rank limit bound hw wide
     (fun n x hnx => ((carrier x).mp (ff.bound_l hnx).2).2)
   let g := F.val
   let a : E.Domain := ⟨w, hw⟩
@@ -338,7 +338,7 @@ theorem Sc_bounded_omega_closed_d.cut_l {ω N R D S z : M.Domain}
 
 section Image
 variable (hZF : M.Models ZF)
-local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一完整前驱图把秩层中的可数函数实现为新高模型中的函数；其对象仍属于新共同层。 -/
 theorem Sc_bounded_omega_closed_d.image_l
@@ -371,25 +371,25 @@ theorem Sc_bounded_omega_closed_d.image_l
     (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))) }
   have read n x : φ.denote ρ n x ↔ ∃ y, Rd_entry_d n y f ∧ Rd_entry_d x y k := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := ω) (target := D)
+  obtain_dep ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := ω) (target := D)
     (fun n hn => by
-      obtain ⟨y, _, hny⟩ := ff.2.1 n hn
-      obtain ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
+      obtain_dep ⟨y, _, hny⟩ := ff.2.1 n hn
+      obtain_dep ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
       exact ⟨x, (read n x).mpr ⟨y, hny, hxy⟩⟩)
     (fun n hn x y hx hy => by
-      obtain ⟨a, hna, hxa⟩ := (read n x).mp hx
-      obtain ⟨b, hnb, hyb⟩ := (read n y).mp hy
+      obtain_dep ⟨a, hna, hxa⟩ := (read n x).mp hx
+      obtain_dep ⟨b, hnb, hyb⟩ := (read n y).mp hy
       have same := ff.2.2 n hn a (ff.bound_l hna).2 b (ff.bound_l hnb).2 hna hnb
       exact fk.2 x y a hxa (same.symm ▸ hyb))
     (fun n x _ hx => ((read n x).mp hx).elim fun y hy => fk.1.input_mem_of_pairMember hy.2)
   have fg' := fn0_of_function_l (ZF.modelsKP hZF) fg
   have values n x (hnx : Rd_entry_d n x g) := (read n x).mp ((graph n x).mp hnx).2
-  obtain ⟨F, B, hf, hb, fn, original⟩ := closed.capture_l (ZF.modelsKP hZF) hω nx J ext w δ U numbers rank limit bound hw
+  obtain_dep ⟨F, B, hf, hb, fn, original⟩ := closed.capture_l (ZF.modelsKP hZF) hω nx J ext w δ U numbers rank limit bound hw
     (fg'.mono_target_l (fun x hx => ((carrier x).mp hx).1))
     (fun n x hnx => ((carrier x).mp (fg'.bound_l hnx).2).2)
   have owned (x : P.Domain) (hx : P.mem x U) : M.mem x.val D := (carrier x.val).mpr ⟨x.property, hx⟩
-  obtain ⟨F', hF', hFF⟩ := fk.1.2.2 F.val (owned F hf)
-  obtain ⟨B', hB', hBB⟩ := fk.1.2.2 B.val (owned B hb)
+  obtain_dep ⟨F', hF', hFF⟩ := fk.1.2.2 F.val (owned F hf)
+  obtain_dep ⟨B', hB', hBB⟩ := fk.1.2.2 B.val (owned B hb)
   let a : Q.Domain := ⟨w', fk.1.output_mem_of_pairMember hw'⟩
   let b : Q.Domain := ⟨B', hB'⟩
   let t : Q.Domain := ⟨F', hF'⟩
@@ -398,10 +398,10 @@ theorem Sc_bounded_omega_closed_d.image_l
   have ft := (rf_fun_native_l Kp ny et a t).mpr ⟨b, lift.1⟩
   refine ⟨F', (full F').mpr ⟨F.val, owned F hf, hFF⟩, ft, ?_⟩
   intro n x y hnx
-  obtain ⟨m, hnm, hmx⟩ := (numeric n x).mp hnx
+  obtain_dep ⟨m, hnm, hmx⟩ := (numeric n x).mp hnx
   have hn := numbers.injection.1.input_mem_of_pairMember hnm
-  obtain ⟨v, hv, hnv⟩ := fg'.2.1 n hn
-  obtain ⟨E, hnE, hvE⟩ := values n v hnv
+  obtain_dep ⟨v, hv, hnv⟩ := fg'.2.1 n hn
+  obtain_dep ⟨E, hnE, hvE⟩ := values n v hnv
   let m₀ : P.Domain := ⟨m, numbers.injection.1.output_mem_of_pairMember hnm⟩
   let v₀ : P.Domain := ⟨v, ((carrier v).mp hv).1⟩
   let x₀ : Q.Domain := ⟨x, fk.1.output_mem_of_pairMember hmx⟩

@@ -13,7 +13,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- Cantor--Bernstein 构造中对 `reverse ∘ forward` 封闭的候选集合。 -/
-def IsCantorBernsteinClosed {ℳ : Structure.{u}}
+noncomputable def IsCantorBernsteinClosed {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (forward reverse source target closed : ℳ.Domain) : Prop :=
   (∀ input, ℳ.mem input source → (¬ ∃ output, ℳ.mem output target ∧
       ℳ.PairMember 𝕀 output input reverse) →
@@ -24,7 +24,7 @@ def IsCantorBernsteinClosed {ℳ : Structure.{u}}
     ℳ.PairMember 𝕀 middle output reverse →
     ℳ.mem output closed
 /-- Cantor--Bernstein 分片函数在一个输入输出对上的纸面关系。 -/
-def IsCantorBernsteinValue {ℳ : Structure.{u}}
+noncomputable def IsCantorBernsteinValue {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (forward reverse closed input output : ℳ.Domain) : Prop :=
   (ℳ.mem input closed ∧
     ℳ.PairMember 𝕀 input output forward) ∨ (¬ ℳ.mem input closed ∧
@@ -34,7 +34,7 @@ namespace Definitional
 namespace Project
 namespace Formula
 /-- Cantor--Bernstein 闭集谓词的对象语言公式。 -/
-def isCantorBernsteinClosed (𝒞 : OrderedPairConvention)
+noncomputable def isCantorBernsteinClosed (𝒞 : OrderedPairConvention)
     {depth : Nat} (forward reverse source target closed : Term depth) :
     Formula 1 depth :=
   .conj (Formula.forallMem source <|
@@ -74,13 +74,13 @@ theorem satisfies_isCantorBernsteinClosed_iff
 end Formula
 namespace UnarySchema
 /-- 从源集分离出最小 Cantor--Bernstein 闭集的模式。 -/
-def cantorBernsteinClosure (𝒞 : OrderedPairConvention) : UnarySchema 4 where
+noncomputable def cantorBernsteinClosure (𝒞 : OrderedPairConvention) : UnarySchema 4 where
   code := closedₛ .forallE <|
     .imp (Formula.isCantorBernsteinClosed 𝒞 (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 0)) (.mem (.bound 1) (.bound 0))
 end UnarySchema
 namespace BinarySchema
 /-- 生成 Cantor--Bernstein 分片函数图成员的模式。 -/
-def cantorBernsteinGraph (𝒞 : OrderedPairConvention) : BinarySchema 3 where
+noncomputable def cantorBernsteinGraph (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ .existsE <| .conj (.disj (.conj (.mem (.bound 2) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3))) (.conj
         (.neg (.mem (.bound 2) (.bound 5))) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 4)))) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 end BinarySchema

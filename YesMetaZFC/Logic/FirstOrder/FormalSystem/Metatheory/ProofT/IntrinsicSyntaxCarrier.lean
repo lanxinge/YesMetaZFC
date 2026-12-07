@@ -25,7 +25,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 相关公式承载所需的最小理论：子集、空集定义以及结构语义核心。 -/
-def intrinsic_syntax_carrier_theory : SetTheory :=
+noncomputable def intrinsic_syntax_carrier_theory : SetTheory :=
   Theory.union (Theory.union subset_theory empty_set_symbol_theory)
     semantic_interpretation_theory
 

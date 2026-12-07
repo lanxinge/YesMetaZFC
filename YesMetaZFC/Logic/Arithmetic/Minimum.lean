@@ -10,7 +10,7 @@ open FirstOrder
 set_option autoImplicit false
 universe u v w
 
-def candidate_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
+noncomputable def candidate_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
     (φ : OpenFormula σ (s :: Δ)) (R : OpenFormula σ (s :: s :: Δ)) :
     OpenFormula σ (s :: Δ) :=
   .conj φ ((Formula.imp R (.neg (φ.renameFree

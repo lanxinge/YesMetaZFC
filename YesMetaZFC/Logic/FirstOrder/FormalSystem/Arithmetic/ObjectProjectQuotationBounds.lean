@@ -1,6 +1,55 @@
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeBounds
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProjectQuotationDerives
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeMonotone
 
+section _merged_0_ObjectCodeMonotone
+/-! # 结构配对与固定长度列表的单调性 -/
+namespace YesMetaZFC.Automation.ObjectCodeBounds
+open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofCode
+open ObjectHorn
+set_option autoImplicit false
+
+theorem pair_mono {a b c d : Nat} (ha : a ≤ c) (hb : b ≤ d) :
+    godel_pair_value a b ≤ godel_pair_value c d := by
+  by_cases hShell : max a b < max c d
+  · exact Nat.le_trans (Nat.le_of_lt (godel_pair_value_lt_max_succ_square a b))
+      (Nat.le_trans (Nat.pow_le_pow_left hShell 2) (max_square_le_godel_pair_value c d))
+  · have hEq : max a b = max c d := by omega
+    by_cases hLeft : a < b
+    · by_cases hRight : c < d
+      · have hSame : b = d := by omega
+        subst d
+        simp only [godel_pair_value, hLeft, hRight, ite_true]
+        omega
+      · have hSame : b = c := by omega
+        subst c
+        simp only [godel_pair_value, hLeft, hRight, ite_true, ite_false]
+        omega
+    · by_cases hRight : c < d
+      · omega
+      · have hSame : a = c := by omega
+        subst c
+        simp only [godel_pair_value, hLeft, hRight, ite_false]
+        omega
+
+inductive CoordinateLe : List Nat → List Nat → Prop where
+  | nil : CoordinateLe [] []
+  | cons {a b : Nat} {as bs : List Nat} (head : a ≤ b) (tail : CoordinateLe as bs) :
+      CoordinateLe (a :: as) (b :: bs)
+
+theorem list_mono {left right : List Nat} (h : CoordinateLe left right) :
+    listValue left ≤ listValue right := by
+  induction h with
+  | nil => exact Nat.le_refl _
+  | cons hHead _ ih => exact Nat.add_le_add_right (pair_mono (Nat.le_refl 1) (pair_mono hHead ih)) 1
+
+theorem node_mono (tag : Nat) {left right : List Nat} (h : CoordinateLe left right) :
+    nodeValue tag left ≤ nodeValue tag right :=
+  Nat.add_le_add_right (pair_mono (Nat.le_refl tag) (list_mono h)) 1
+
+end YesMetaZFC.Automation.ObjectCodeBounds
+end _merged_0_ObjectCodeMonotone
+
+section _merged_1_ObjectProjectQuotationBounds
 /-! # quotation 转换的输入中间码可由最终输出界定 -/
 namespace YesMetaZFC.Automation.ObjectProjectQuotation
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation ProofCode
@@ -44,16 +93,17 @@ theorem run_le (input : Tree) : ∀ output, run input = some output → treeValu
   case case3 | case4 | case12 => intro output h; cases h; exact atom_le _ _
   case case5 body ih | case10 body ih | case11 body ih =>
     intro output h
-    obtain ⟨decoded, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨decoded, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
     cases hOut
     exact node_mono _ (.cons (ih decoded hBody) .nil)
   case case6 left right ihLeft ihRight | case7 left right ihLeft ihRight
      | case8 left right ihLeft ihRight | case9 left right ihLeft ihRight =>
     intro output h
-    obtain ⟨a, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨b, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨a, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨b, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRest
     cases hOut
     exact node_mono _ (.cons (ihLeft a hLeft) (.cons (ihRight b hRight) .nil))
   case case13 => intro output h; cases h
 
 end YesMetaZFC.Automation.ObjectProjectQuotation
+end _merged_1_ObjectProjectQuotationBounds

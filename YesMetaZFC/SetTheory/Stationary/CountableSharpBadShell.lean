@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 两种符号都要求查询值属于全部实参数的任务域。 -/
-def cr_query_m (s : Bool) : Formula 1 3 :=
+noncomputable def cr_query_m (s : Bool) : Formula 1 3 :=
   .existsE (.existsE (.conj
     (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
     (.conj (cr_tasks_m (.bound 2) (.bound 1) .newest) (.conj (.mem (.bound 4) .newest)
@@ -33,7 +33,7 @@ theorem cr_query_sat_l (Z : M.Models ZF) (s : Bool) (ρ : Env M 3) :
     Formula.satisfies_conj_iff,baire_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1,cr_tasks_sat_l Z,
     Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,cr_sharp_sat_l Z] <;> rfl
 
-def cr_query_force_m (s : Bool) : Formula 1 7 :=
+noncomputable def cr_query_force_m (s : Bool) : Formula 1 7 :=
   .existsE (.existsE (.conj (check_m (.bound 6) (.bound 4) (.bound 1))
     (.conj (check_m (.bound 6) (.bound 5) .newest)
       (force_at_m (cr_query_m s) (fun i => ([.bound 1,.newest,.bound 7] : List (Term 9)).get i)
@@ -76,8 +76,8 @@ theorem cr_query_accepted_l (Z : M.Models ZF) {Q T b p w α τ : M.Domain}
   dsimp only
   intro r rv
   let arg : Env M 7 := ⟨fun i => [Q,T,w,α,b,τ,p].get i,fun _ => b⟩
-  obtain ⟨u,v,cu,cv,f⟩ := (cr_query_force_read_l Z.1 s arg).mp force
-  obtain ⟨e,check,_,_⟩ := check_map_l O Z g gb
+  obtain_dep ⟨u,v,cu,cv,f⟩ := (cr_query_force_read_l Z.1 s arg).mp force
+  obtain_dep ⟨e,check,_,_⟩ := check_map_l O Z g gb
   let L := extension_l M Z Q T Q G
   let ZL := preserves_zf_l O Z g
   let ρ : Env M 3 := ⟨fun i => [u,v,τ].get i,fun _ => u⟩
@@ -89,8 +89,8 @@ theorem cr_query_accepted_l (Z : M.Models ZF) {Q T b p w α τ : M.Domain}
     | free _ => exact check w u cu
   change Forces_d M Q T Q (cr_query_m s) ρ p at f
   have sat := (forcing_truth_l O Z g (cr_query_m s) (cr_query_closed_l s) ρ η env).mp ⟨p,gp,f⟩
-  obtain ⟨A,J,ba,tasks,rJ,h⟩ := (cr_query_sat_l ZL s η).mp sat
-  exact ⟨e w,e α,A,J,⟨b,u,gb,cu,check w u cu⟩,⟨b,v,gb,cv,check α v cv⟩,ba,tasks,rJ,h⟩
+  obtain_dep ⟨A,J,ba,tasks,rJ,h⟩ := (cr_query_sat_l ZL s η).mp sat
+  exact_pack ⟨e w,e α,A,J,⟨b,u,gb,cu,check w u cu⟩,⟨b,v,gb,cv,check α v cv⟩,ba,tasks,rJ,h⟩
 
 set_predicate_rule cr_bad_order := cond_order_sat_l
 set_predicate_rule cr_bad_generic := gset_sat_l
@@ -138,11 +138,11 @@ set_predicate Cr_bad_shell_d / cr_bad_shell_m (ω χ α W D X) in M using I, (Ex
 /-- R1a 中的坏壳族是原幂集上的实际分离。 -/
 theorem cr_bad_shell_set_l (Z : M.Models ZF) (ω χ α W D : M.Domain) :
     ∃ A, ∀ X, M.mem X A ↔ Cr_bad_shell_d I ω χ α W D X := by
-  obtain ⟨P,power⟩ := ZF.exists_powerSet Z W
+  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z W
   let ρ : Env M 5 := ⟨fun i => [D,W,α,χ,ω].get i,fun _ => W⟩
   let φ : UnarySchema 5 := {
     code := closedₛ cr_bad_shell_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ P
+  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ P
   have law X : φ.denote ρ X ↔ Cr_bad_shell_d I ω χ α W D X :=
     readₛ cr_bad_shell_sat_l I Z.1 (ρ.push X) ..
   refine ⟨A,fun X => (sep X).trans ((and_congr_right fun _ => law X).trans ?_)⟩
@@ -182,7 +182,7 @@ theorem ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A : M.Dom
   let ref := Ct_carrier_d.refines_l J carrier
   let ZN := ZFC.models_zf_l (ft_models_zfc_l CM hw rank ref order g)
   let K := kp_pair_l (ZF.modelsKP ZN)
-  obtain ⟨s,B,F,_,tr,iso,be,_,_,fixed,select⟩ :=
+  obtain_dep ⟨s,B,F,_,tr,iso,be,_,_,fixed,select⟩ :=
     ct_seed_collapse_l CM hw woodin rank carrier order g i ii ifull ic π pi pf copies xV xt
   obtain ⟨A₀,aimage⟩ := ft_image_total_l Z order g A
   have sA := (select A (g.proper A ga).1 un A₀ aimage).mpr ga
@@ -202,16 +202,16 @@ theorem ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A : M.Dom
   have np := (ft_project_elementary_l CM hw rank ref order g ψ cl ρ η images).mpr gp
   have sb : Cr_bad_shell_d K ω₀ χ₀ α₀ X₀ D₀ s :=
     (cr_bad_shell_sat_l K ZN.1 (η.push s) ..).mp ((Formula.satisfies_forallMem_iff η _ _).mp np s sA)
-  obtain ⟨_,_,_,_,_,B',F',w,k,β,U,⟨tr',iso'⟩,ww,kk,αβ,vr,witness⟩ := sb
+  obtain_dep ⟨_,_,_,_,_,B',F',w,k,β,U,⟨tr',iso'⟩,ww,kk,αβ,vr,witness⟩ := sb
   obtain ⟨rfl,rfl⟩ := mc_map_unique_l (ZF.models_kpi_l ZN) iso.toMc_map_d iso'.toMc_map_d tr tr'
   have points (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
-    obtain ⟨_,_,_,_,stat⟩ := ref.valid a (g.proper a ha).1
+    obtain_dep ⟨_,_,_,_,stat⟩ := ref.valid a (g.proper a ha).1
     exact stat.2.2.1
   have same {u : M.Domain} {v r : N.Domain} (hv : Ft_image_d Z order g u v)
       (hr : Rd_entry_d (M := N) v r F) (uX : M.mem u X) : π r = i u := by
-    obtain ⟨q,⟨p,hp,pq⟩,read⟩ := fixed u uX
+    obtain_dep ⟨q,⟨p,hp,pq⟩,read⟩ := fixed u uX
     have eq := (ft_image_eq_l Z order g points hv hp).mpr rfl
     exact ((fn0_function_l (ZF.modelsKP ZN) iso.function).1.2 v r q hr (eq.symm ▸ pq)) ▸ read
-  exact ⟨B,w,k,β,U,be,same wi ww params.1,same ki kk params.2.1,same ai αβ params.2.2,vr,witness⟩
+  exact_pack ⟨B,w,k,β,U,be,same wi ww params.1,same ki kk params.2.1,same ai αβ params.2.2,vr,witness⟩
 
 end YesMetaZFC.SetTheory.Stationary

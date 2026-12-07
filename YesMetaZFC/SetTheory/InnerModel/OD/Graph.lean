@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def od_unique_s {n} (φ : BinarySchema n) : BinarySchema n where
+noncomputable def od_unique_s {n} (φ : BinarySchema n) : BinarySchema n where
   code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj φ.code.erase (.forallE (.imp
     (binary_pred_m φ (fun i => .bound ⟨i.val+3, by omega⟩) (.bound 2) .newest)
     (Formula.extensionalEq .newest (.bound 1))))
@@ -31,7 +31,7 @@ set_predicate Od_graph_d / od_graph_m (e:assign[n] V F) in M using I, φ :=
     (he : ∀ i, (e i).freeSupport = []) (hV : V.freeSupport = []) (hF : F.freeSupport = []) :
     (od_graph_m φ e V F).FreeClosed := od_graph_m_freeClosed φ e V F he hV hF
 
-def od_graph_s {n} (φ : BinarySchema n) : UnarySchema (n+1) := {
+noncomputable def od_graph_s {n} (φ : BinarySchema n) : UnarySchema (n+1) := {
   code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest)
     (od_graph_m φ (fun i => .bound ⟨i.val+3, by omega⟩) .newest (.bound 1))) }
 
@@ -48,10 +48,10 @@ theorem od_graph_exists_l (hZF : M.Models ZF) (I : kpair_convention_l.Interpreta
     {A x : M.Domain} (hx : ∀ y, φ.denote ρ A y ↔ y = x) :
     ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
   obtain ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) A x
-  obtain ⟨a, V, hv, hp⟩ := ZF.v_cover_l I hZF P
+  obtain_dep ⟨a, V, hv, hp⟩ := ZF.v_cover_l I hZF P
   have ht := v_transitive_l I hv
   let ψ := od_unique_s φ
-  obtain ⟨F, hf, hF⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ V
+  obtain_dep ⟨F, hf, hF⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ V
   have graph : Od_graph_d I ψ ρ V F := ⟨hf.1, hF⟩
   have hOD : Od_d F := by
     apply od_of_unique_l hZF (od_graph_s ψ) (ρ.push a) (Fin.cases (v_ordinal_l I hv) hρ)

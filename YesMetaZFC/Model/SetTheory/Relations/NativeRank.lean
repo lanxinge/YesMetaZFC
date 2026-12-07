@@ -36,12 +36,12 @@ theorem rr_native_rank_value_l {N R Γ C W H t A B : M.Domain}
   let v : C₀.Domain := ⟨B, ft.1.output_mem_of_pairMember hVB⟩
   have domain (x : N₀.Domain) (hx : N₀.mem x U) := (carrier x.val).mpr ⟨x.property, hx⟩
   have down E P (hEH : M.PairMember I E H W) (hPE : M.PairMember I P E W) : M.PairMember I P H W := by
-    obtain ⟨x, _, hxE⟩ := (image E).mp hEH
-    obtain ⟨y, _, hyP⟩ := (pred x E hxE P).mp hPE
+    obtain_dep ⟨x, _, hxE⟩ := (image E).mp hEH
+    obtain_dep ⟨y, _, hyP⟩ := (pred x E hxE P).mp hPE
     exact (image P).mpr ⟨y, ft.1.input_mem_of_pairMember hyP, hyP⟩
-  obtain ⟨⟨D, hD⟩, ⟨F, hF⟩, cert⟩ := rank
-  obtain ⟨b₀, hb₀, hDb⟩ := ft.1.2.2 D.val (domain D hD)
-  obtain ⟨f₀, hf₀, hFf⟩ := ft.1.2.2 F.val (domain F hF)
+  obtain_dep ⟨⟨D, hD⟩, ⟨F, hF⟩, cert⟩ := rank
+  obtain_dep ⟨b₀, hb₀, hDb⟩ := ft.1.2.2 D.val (domain D hD)
+  obtain_dep ⟨f₀, hf₀, hFf⟩ := ft.1.2.2 F.val (domain F hF)
   let b : C₀.Domain := ⟨b₀, hb₀⟩
   let f : C₀.Domain := ⟨f₀, hf₀⟩
   let η : Env C₀ 2 := ⟨Fin.cases v (fun _ => a), fun _ => a⟩
@@ -61,7 +61,7 @@ theorem rr_native_rank_value_l {N R Γ C W H t A B : M.Domain}
   simp only [v_sigma_m, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff]
   refine ⟨b, f, fun z => ?_⟩
   by_cases hz : M.PairMember I z.val H W
-  · obtain ⟨x, hx, hxz⟩ := (image z.val).mp hz
+  · obtain_dep ⟨x, hx, hxz⟩ := (image z.val).mp hz
     exact read ⟨x, ((carrier x).mp hx).1⟩ ((carrier x).mp hx).2 z hxz
   · have outside (β P : C₀.Domain) (hP : M.PairMember I P.val H W) : Vc_step_d β b f P z := by
       refine iff_of_false (fun h => hz (down P.val z.val hP h)) ?_
@@ -84,7 +84,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_native_rank_l {N R Γ C W H t A B : M.Domain}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
@@ -115,23 +115,23 @@ theorem rr_native_rank_l {N R Γ C W H t A B : M.Domain}
     ((vr_sat_l hN trans _ _ (.bound 1) .newest).mpr rank)
   refine ⟨rank', ?_, ?_⟩
   · intro E P hE hP hEB sub
-    obtain ⟨x, hx, hxE⟩ := (full E).mp hEB
+    obtain_dep ⟨x, hx, hxE⟩ := (full E).mp hEB
     have hEH := (image E).mpr ⟨x.val, ft.1.input_mem_of_pairMember hxE, hxE⟩
-    obtain ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
+    obtain_dep ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
     let z' : N₀.Domain := ⟨z, ((carrier z).mp hz).1⟩
     have subset : N₀.MemberSubset z' x := by
       intro y hy
-      obtain ⟨Q, hQ, hyQ⟩ := ft.1.2.2 y.val (domain y (trans z' ((carrier z).mp hz).2 y hy))
-      obtain ⟨u, hux, huQ⟩ := (pred x.val E hxE Q).mp (sub Q hQ ((pred z P hzP Q).mpr ⟨y.val, hy, hyQ⟩))
+      obtain_dep ⟨Q, hQ, hyQ⟩ := ft.1.2.2 y.val (domain y (trans z' ((carrier z).mp hz).2 y hy))
+      obtain_dep ⟨u, hux, huQ⟩ := (pred x.val E hxE Q).mp (sub Q hQ ((pred z P hzP Q).mpr ⟨y.val, hy, hyQ⟩))
       have eq := ft.2 u y.val Q huQ hyQ
       subst u
       exact hux
     exact (full P).mpr ⟨z', rank.subset_mem_l trans hV hx ((carrier z).mp hz).2 subset, hzP⟩
   · intro E hE hEB
-    obtain ⟨x, hx, hxE⟩ := (full E).mp hEB
-    obtain ⟨μ, f, hμ, hf, index⟩ := small.mono_l ((rank.transitive_l trans hV) x hx)
-    obtain ⟨m₀, hm₀, hμm⟩ := ft.1.2.2 μ.val (domain μ hμ)
-    obtain ⟨f₀, hf₀, hff⟩ := ft.1.2.2 f.val (domain f hf)
+    obtain_dep ⟨x, hx, hxE⟩ := (full E).mp hEB
+    obtain_dep ⟨μ, f, hμ, hf, index⟩ := small.mono_l ((rank.transitive_l trans hV) x hx)
+    obtain_dep ⟨m₀, hm₀, hμm⟩ := ft.1.2.2 μ.val (domain μ hμ)
+    obtain_dep ⟨f₀, hf₀, hff⟩ := ft.1.2.2 f.val (domain f hf)
     let m : C₀.Domain := ⟨m₀, hm₀⟩
     let g : C₀.Domain := ⟨f₀, hf₀⟩
     let η : Env C₀ 1 := ⟨fun _ => ⟨E, hE⟩, fun _ => ⟨E, hE⟩⟩

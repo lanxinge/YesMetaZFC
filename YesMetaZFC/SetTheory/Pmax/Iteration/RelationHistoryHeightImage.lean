@@ -20,10 +20,10 @@ theorem il_height_rules_image_l (e : N.Domain → M.Domain)
 section Image
 variable (W : N.Models ZF) (Z : M.Models ZF) (e : N.Domain → M.Domain) (inj : Function.Injective e)
     (full : ∀ a x, M.mem x (e a) ↔ ∃ y, N.mem y a ∧ e y = x)
-local notation "K" => ZF.modelsKP W
-local notation "K'" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP W)
-local notation "I'" => kp_pair_l (ZF.modelsKP Z)
+local_alias "K" => ZF.modelsKP W
+local_alias "K'" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP W)
+local_alias "I'" => kp_pair_l (ZF.modelsKP Z)
 include W Z inj full
 
 theorem il_height_iso_image_l {D R B F : N.Domain} (iso : Wc_iso_d D R B F) :
@@ -55,7 +55,7 @@ private theorem il_height_address_match_l {ω P J A k t : N.Domain} {J' : M.Doma
   constructor
   · rintro ⟨p,pP,tag,h⟩
     obtain ⟨q,qP,rfl⟩ := (full P p).mp pP
-    obtain ⟨r,code⟩ := (I).total a b
+    obtain_dep ⟨r,code⟩ := (I).total a b
     have eq := kpair_unique_l M Z.1 (image_kpair_l e full code) tag
     exact ⟨q,qP,inj eq ▸ code,(coord q).mpr h⟩
   · rintro ⟨p,pP,tag,h⟩
@@ -99,7 +99,7 @@ theorem il_height_rank_l
       (e ∘ w) q.1 = q.2 := by
     change q ∈ (il_height_slots_m ω L₀ C α z κ J₁ i c).map (fun p => (p.1,e p.2)) at hq
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
-    obtain ⟨j,js,jp⟩ := fix p hp
+    obtain_dep ⟨j,js,jp⟩ := fix p hp
     exact congrArg e (agree (p.1,j) js p.2 jp)
   have wf := outer.fixed_wf_l Z ow root kx prod ops codes match' bound iterable
   have mem {x y : N.Domain} := image_member_l e inj full (a := x) (b := y)
@@ -109,8 +109,8 @@ theorem il_height_rank_l
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (full U x).mp hx
     exact mem.mpr (small y hy)
-  obtain ⟨x,hx⟩ := neU
-  obtain ⟨y,hy,min⟩ := wf (e U) sub ⟨e x,mem.mpr hx⟩
+  obtain_dep ⟨x,hx⟩ := neU
+  obtain_dep ⟨y,hy,min⟩ := wf (e U) sub ⟨e x,mem.mpr hx⟩
   obtain ⟨a,ha,rfl⟩ := (full U y).mp hy
   exact ⟨a,ha,fun t ht ta => min (e t) (mem.mpr ht) ((entry t a (w 20)).mp ta)⟩
 
@@ -162,20 +162,20 @@ theorem il_height_outer_archive_l
       M.mem r (e A) := by
     obtain ⟨a,aω,rfl⟩ := (full ω t).mp tω
     obtain ⟨b,bX,rfl⟩ := (full (X n) p).mp pX
-    obtain ⟨q,c⟩ := (I).total a b
+    obtain_dep ⟨q,c⟩ := (I).total a b
     exact (kpair_unique_l M Z.1 (image_kpair_l e full c) tag) ▸ mem.mpr (keys n nd a b q aω bX c)
-  obtain ⟨J',_,addr',pack,_⟩ := il_height_program_l Z ow (mem.mpr zw) (mem.mpr onew) (inj.ne ne) space
+  obtain_dep ⟨J',_,addr',pack,_⟩ := il_height_program_l Z ow (mem.mpr zw) (mem.mpr onew) (inj.ne ne) space
     (sub ew) (il_height_iso_image_l W Z e inj full ref) (sub ωA) (sub iw) (il_height_iso_image_l W Z e inj full rank)
     (image_product_l (hEM := W.1) (hPM := KP.exists_pair K) (hEN := Z.1) (hPN := KP.exists_pair K') e inj full prodA)
     (grid.image_l W.1 Z.1 (KP.exists_pair K) (KP.exists_pair K') e inj full) depth (fun n nd => sub (rows n nd))
     keys' (fixed.map (il_fixed_image_m e full)) (b.image_m e) dist' tags spec'
-  obtain ⟨g,gg,ok,bits⟩ := pack D R H B' f O η data iso cp slot
+  obtain_dep ⟨g,gg,ok,bits⟩ := pack D R H B' f O η data iso cp slot
   have code' := image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e inj full code
   refine (ab.image_l W Z e inj full).bounds_l Z ow wf words' code' gg ok ord num ?_
   intro x y a b yx ya xb
   have aw := (num.bound_l ya).2
   have bw := (num.bound_l xb).2
-  obtain ⟨i,ai,ig⟩ := (bits a b aw bw).mp ((read y x a b ya xb).mpr yx)
+  obtain_dep ⟨i,ai,ig⟩ := (bits a b aw bw).mp ((read y x a b ya xb).mpr yx)
   exact ⟨i,(il_height_address_match_l W Z e inj full addr addr' aw bw (gg.bound_l ig).1).mp ai,ig⟩
 
 end Image

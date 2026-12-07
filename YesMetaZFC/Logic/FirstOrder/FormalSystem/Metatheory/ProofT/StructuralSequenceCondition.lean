@@ -22,19 +22,19 @@ set_option autoImplicit false
 
 /-! ## 直接递推条件 -/
 
-def object_sequence_code_step_condition {bound free : SetContext}
+noncomputable def object_sequence_code_step_condition {bound free : SetContext}
     (_sequence trace index element : SetTerm bound free) : SetFormula bound free :=
   (element ∈ₘ ωₘ) ∧ₘ
     ((trace ·ₘ Sₘ(index)) ≐ₘ
       Sₘ(godel_pairₘ(trace ·ₘ index, element)))
 
-def object_sequence_code_row_condition {bound free : SetContext}
+noncomputable def object_sequence_code_row_condition {bound free : SetContext}
     (sequence trace code index : SetTerm bound free) : SetFormula bound free :=
   (sequence ·ₘ index ∈ₘ Sₘ(code)) ∧ₘ
     object_sequence_code_step_condition
       sequence trace index (sequence ·ₘ index)
 
-def object_sequence_code_pointwise_condition {bound free : SetContext}
+noncomputable def object_sequence_code_pointwise_condition {bound free : SetContext}
     (sequence trace code : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -47,7 +47,7 @@ def object_sequence_code_pointwise_condition {bound free : SetContext}
     (object_sequence_code_row_condition
       sequenceOne traceOne codeOne (.bvar .here))
 
-def object_sequence_code_trace_body {bound free : SetContext}
+noncomputable def object_sequence_code_trace_body {bound free : SetContext}
     (sequence code trace : SetTerm bound free) : SetFormula bound free :=
   ((domₘ(trace) ≐ₘ Sₘ(domₘ(sequence))) ∧ₘ
       sequence_trace_code_bound trace code) ∧ₘ
@@ -56,7 +56,7 @@ def object_sequence_code_trace_body {bound free : SetContext}
         (code ≐ₘ
           godel_pairₘ(trace ·ₘ domₘ(sequence), domₘ(sequence))))
 
-def object_sequence_code_trace_condition {bound free : SetContext}
+noncomputable def object_sequence_code_trace_condition {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
     sequence.weakenBound SetSort.set
@@ -68,14 +68,14 @@ def object_sequence_code_trace_condition {bound free : SetContext}
       sequenceOne codeOne (.bvar .here))
 
 /-- 任意对象自然数承载集合上的直接有限序列编码条件。 -/
-def object_sequence_code_condition {bound free : SetContext}
+noncomputable def object_sequence_code_condition {bound free : SetContext}
     (source sequence code : SetTerm bound free) : SetFormula bound free :=
   ((((sequence ∈ₘ seq_spaceₘ(source)) ∧ₘ
       (code ∈ₘ ωₘ)) ∧ₘ sequence_domain_code_bound sequence code) ∧ₘ
     object_sequence_code_trace_condition sequence code)
 
 /-- 结构化公式码的直接有限序列编码条件。 -/
-def structural_proof_sequence_code_condition {bound free : SetContext}
+noncomputable def structural_proof_sequence_code_condition {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=
   object_sequence_code_condition syntax_formula_code_set_term sequence code
 

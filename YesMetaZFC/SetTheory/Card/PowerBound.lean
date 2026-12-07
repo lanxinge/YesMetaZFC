@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
 import YesMetaZFC.SetTheory.Card.Properties.Basic
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 强极限基数以下的实际幂集大小界 -/
 namespace YesMetaZFC.SetTheory.ZF
@@ -16,7 +17,7 @@ theorem ordinal_small_bound_l (hZF : M.Models ZF) {X κ : M.Domain} (hκ : M.IsO
   have bij : M.IsSetBijectionFromTo I F X S := ⟨⟨⟨hf.1.1, hf.1.2.1, fun x hx =>
     (hf.1.2.2 x hx).imp fun y hy => ⟨(hs y).mpr ⟨x, hy.2⟩, hy.2⟩⟩, hf.2⟩,
       fun y hy => ((hs y).mp hy).imp fun x hx => ⟨hf.1.input_mem_of_pairMember hx, hx⟩⟩
-  obtain ⟨R, μ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ sub
+  obtain_dep ⟨R, μ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ sub
   have hm := ht.isOrdinal hZF I ho
   have eq := (show M.Equinumerous I X S from ⟨F, bij⟩).trans hZF I (ht.equinumerous hZF I ho)
   rcases hm.trichotomy hZF.1 hκ (KP.difference_exists_d (modelsKP hZF))
@@ -55,8 +56,8 @@ theorem power_injection_l (hZF : M.Models ZF) {X Y P Q F : M.Domain}
         (d : ∀ y, M.mem y C ↔ ∃ x, M.mem x D ∧ M.PairMember I x y F)
         (e : ∀ y, M.mem y C ↔ ∃ x, M.mem x E ∧ M.PairMember I x y F) : M.MemberSubset D E := by
       intro x hx
-      obtain ⟨y, _, hxy⟩ := hf.1.2.2 x (hD x hx)
-      obtain ⟨z, hz, hzy⟩ := (e y).mp ((d y).mpr ⟨x, hx, hxy⟩)
+      obtain_dep ⟨y, _, hxy⟩ := hf.1.2.2 x (hD x hx)
+      obtain_dep ⟨z, hz, hzy⟩ := (e y).mp ((d y).mpr ⟨x, hx, hxy⟩)
       exact hf.2 z x y hzy hxy ▸ hz
     exact hZF.1.eq_of_same_members A B fun x => ⟨sub A B ((hP A).mp ha) ((sat A C).mp hA) ((sat B C).mp hB) x,
       sub B A ((hP B).mp hb) ((sat B C).mp hB) ((sat A C).mp hA) x⟩
@@ -65,7 +66,7 @@ theorem strong_power_bound_l (hZF : M.Models ZF) {κ X μ P : M.Domain}
     (hκ : M.IsStrongLimitCardinal I κ) (hμ : M.mem μ κ) (hX : M.CardinalLessOrEqual I X μ)
     (hP : M.IsPowerSetOf P X) : ∃ ν, M.mem ν κ ∧ M.CardinalLessOrEqual I P ν := by
   obtain ⟨Q, hQ⟩ := exists_powerSet hZF μ
-  obtain ⟨ν, hν, g, hg⟩ := ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 μ hμ Q hQ)
+  obtain_dep ⟨ν, hν, g, hg⟩ := ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 μ hμ Q hQ)
   obtain ⟨f, hf⟩ := hX
   obtain ⟨k, hk⟩ := power_injection_l I hZF hP hQ hf
   exact ⟨ν, hν, exists_compositionInjection hZF I hk hg⟩

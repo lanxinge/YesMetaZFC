@@ -33,7 +33,7 @@ theorem models_agree {Traw Thilbert : SetTheory}
     exact ⟨fun h => False.elim (hProof.semantically_entails ℳ hℳ h),
       fun h => False.elim (hProof.semantically_entails 𝒩 h𝒩 h)⟩
 
-def template (graph : Delta0ProofGraph) : FormulaTemplate.Binary where
+noncomputable def template (graph : Delta0ProofGraph) : FormulaTemplate.Binary where
   body := ((.fvar .here : SetOpenTerm [.set,.set]) ∈ₘ ωₘ) ∧ₘ
     graph.condition (.fvar .here) (.fvar (.there .here))
 
@@ -45,7 +45,7 @@ theorem template_apply (graph : Delta0ProofGraph) {bound free : SetContext}
       (.fvar .here) (.fvar (.there .here)) VariableSubstitution.empty
       (VariableSubstitution.cons code (VariableSubstitution.cons conclusion VariableSubstitution.empty)))
 
-def graph (original : Delta0ProofGraph) : Delta0ProofGraph where
+noncomputable def graph (original : Delta0ProofGraph) : Delta0ProofGraph where
   condition := template original
   delta0 code conclusion := by
     rw [template_apply]
@@ -65,7 +65,7 @@ theorem comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeDoma
     exact .conj_left .membership
 
 /-- 由原自然数定理填入 guard，保留原完整证明表示的全部标准实例。 -/
-def presentation {Traw Thilbert : SetTheory}
+noncomputable def presentation {Traw Thilbert : SetTheory}
     (original : Delta1ProofPresentation Traw Thilbert)
     (hNumeral : ∀ number : Nat,
       Derives Traw [] ((numₘ(number) : SetTerm [] []) ∈ₘ ωₘ)) :

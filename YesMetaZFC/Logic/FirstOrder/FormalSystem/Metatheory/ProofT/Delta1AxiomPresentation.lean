@@ -10,6 +10,7 @@ open Nonlogical.BasicSetTheory QuineEncoding
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Delta1AxiomPresentation (Trepresent Taxes : SetTheory) where
   condition : FormulaTemplate.Binary
   delta0 : ∀ {bound free : SetContext} (packet output : SetTerm bound free),
@@ -25,7 +26,7 @@ structure Delta1AxiomPresentation (Trepresent Taxes : SetTheory) where
 namespace Delta1AxiomPresentation
 
 /-- 两个具体公理表示以同一证书域上的析取合并，包含全部接受与拒绝分支。 -/
-def union {Trepresent T U : SetTheory}
+noncomputable def union {Trepresent T U : SetTheory}
     (left : Delta1AxiomPresentation Trepresent T) (right : Delta1AxiomPresentation Trepresent U) :
     Delta1AxiomPresentation Trepresent (Theory.union T U) where
   condition := ⟨.disj left.condition.body right.condition.body⟩

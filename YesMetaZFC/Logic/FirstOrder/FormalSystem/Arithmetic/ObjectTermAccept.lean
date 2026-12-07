@@ -6,11 +6,11 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotation ObjectHorn
 set_option autoImplicit false
 
-def termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
-def argumentRow (bound free count : Nat) (input : List Tree) : Nat :=
+noncomputable def termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
+noncomputable def argumentRow (bound free count : Nat) (input : List Tree) : Nat :=
   nodeValue 1 [bound, free, count, listValue (input.map treeValue)]
-def parameterRow (free count : Nat) (input : Tree) : Nat := nodeValue 2 [free, count, treeValue input]
-def envelopeRow (count : Nat) (input : Tree) : Nat := nodeValue 3 [count, treeValue input]
+noncomputable def parameterRow (free count : Nat) (input : Tree) : Nat := nodeValue 2 [free, count, treeValue input]
+noncomputable def envelopeRow (count : Nat) (input : Tree) : Nat := nodeValue 3 [count, treeValue input]
 
 theorem variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :

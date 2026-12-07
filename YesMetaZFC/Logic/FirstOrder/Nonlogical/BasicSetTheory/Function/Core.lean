@@ -18,7 +18,7 @@ open scoped Symbols
 /-! ## 等价关系 -/
 
 /-- 关系在其定义域上自反。 -/
-def relation_reflexive_on_domain_condition {bound free : SetContext}
+noncomputable def relation_reflexive_on_domain_condition {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let x : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((x ∈ₘ domₘ(relation.weakenFree SetSort.set)) ⟶ₘ
@@ -26,7 +26,7 @@ def relation_reflexive_on_domain_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 关系在其定义域上对称。 -/
-def relation_symmetric_on_domain_condition {bound free : SetContext}
+noncomputable def relation_symmetric_on_domain_condition {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let x : SetTerm bound (SetSort.set :: free) := .fvar .here
   let y : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
@@ -38,7 +38,7 @@ def relation_symmetric_on_domain_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 关系在其定义域上传递。 -/
-def relation_transitive_on_domain_condition {bound free : SetContext}
+noncomputable def relation_transitive_on_domain_condition {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   let x : SetTerm bound (SetSort.set :: free) := .fvar .here
   let y : SetTerm bound (SetSort.set :: SetSort.set :: free) := .fvar .here
@@ -57,7 +57,7 @@ def relation_transitive_on_domain_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 等价关系由关系性、同一载体、非空、自反、对称与传递组成。 -/
-def is_equivalence_relation_condition {bound free : SetContext}
+noncomputable def is_equivalence_relation_condition {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   is_relation_formula relation ∧ₘ
     ((domₘ(relation) ≐ₘ ranₘ(relation)) ∧ₘ
@@ -66,12 +66,12 @@ def is_equivalence_relation_condition {bound free : SetContext}
           (relation_symmetric_on_domain_condition relation ∧ₘ
             relation_transitive_on_domain_condition relation))))
 
-def is_equivalence_relation_definition_instance {bound free : SetContext}
+noncomputable def is_equivalence_relation_definition_instance {bound free : SetContext}
     (relation : SetTerm bound free) : SetFormula bound free :=
   is_equivalence_relation_formula relation ↔ₘ
     is_equivalence_relation_condition relation
 
-def is_equivalence_relation_definition_axiom : SetSentence :=
+noncomputable def is_equivalence_relation_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_equivalence_relation_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
@@ -79,14 +79,14 @@ def is_equivalence_relation_definition_axiom : SetSentence :=
 /-! ## 函数与映射 -/
 
 /-- 固定输入与两个候选值后的单值条件。 -/
-def function_single_valued_at_values {bound free : SetContext}
+noncomputable def function_single_valued_at_values {bound free : SetContext}
     (function input left right : SetTerm bound free) :
     SetFormula bound free :=
   ((⟨input, left⟩ₘ ∈ₘ function) ∧ₘ
     (⟨input, right⟩ₘ ∈ₘ function)) ⟶ₘ (left ≐ₘ right)
 
 /-- 固定输入后，对两个候选值量化的单值条件。 -/
-def function_single_valued_at_left {bound free : SetContext}
+noncomputable def function_single_valued_at_left {bound free : SetContext}
     (function input left : SetTerm bound free) : SetFormula bound free :=
   let right : SetTerm bound (SetSort.set :: free) := .fvar .here
   (function_single_valued_at_values
@@ -96,7 +96,7 @@ def function_single_valued_at_left {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 固定输入后，对两个候选值量化的单值条件。 -/
-def function_single_valued_at_input {bound free : SetContext}
+noncomputable def function_single_valued_at_input {bound free : SetContext}
     (function input : SetTerm bound free) : SetFormula bound free :=
   let left : SetTerm bound (SetSort.set :: free) := .fvar .here
   (function_single_valued_at_left
@@ -105,7 +105,7 @@ def function_single_valued_at_input {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 一个关系是单值的。 -/
-def function_single_valued_condition {bound free : SetContext}
+noncomputable def function_single_valued_condition {bound free : SetContext}
     (function : SetTerm bound free) : SetFormula bound free :=
   let input : SetTerm bound (SetSort.set :: free) := .fvar .here
   (function_single_valued_at_input
@@ -167,31 +167,31 @@ def function_single_valued_condition {bound free : SetContext}
   constructor <;> rfl
 
 /-- 集合编码函数是单值关系。 -/
-def is_function_condition {bound free : SetContext}
+noncomputable def is_function_condition {bound free : SetContext}
     (function : SetTerm bound free) : SetFormula bound free :=
   is_relation_formula function ∧ₘ function_single_valued_condition function
 
-def is_function_definition_instance {bound free : SetContext}
+noncomputable def is_function_definition_instance {bound free : SetContext}
     (function : SetTerm bound free) : SetFormula bound free :=
   is_function_formula function ↔ₘ is_function_condition function
 
-def is_function_definition_axiom : SetSentence :=
+noncomputable def is_function_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_function_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
 /-- `function` 是从 `source` 映入 `target` 的映射。 -/
-def is_mapping_condition {bound free : SetContext}
+noncomputable def is_mapping_condition {bound free : SetContext}
     (function source target : SetTerm bound free) : SetFormula bound free :=
   is_function_formula function ∧ₘ
     ((source ≐ₘ domₘ(function)) ∧ₘ (ranₘ(function) ⊆ₘ target))
 
-def is_mapping_definition_instance {bound free : SetContext}
+noncomputable def is_mapping_definition_instance {bound free : SetContext}
     (function source target : SetTerm bound free) : SetFormula bound free :=
   is_mapping_formula function source target ↔ₘ
     is_mapping_condition function source target
 
-def is_mapping_definition_axiom : SetSentence :=
+noncomputable def is_mapping_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_mapping_definition_instance
       (.fvar (.there (.there .here)) :
@@ -204,13 +204,13 @@ def is_mapping_definition_axiom : SetSentence :=
 /-! ## 函数求值 -/
 
 /-- 求值函数符号只在函数及定义域成员 guard 下服从图合同。 -/
-def function_application_definition_instance {bound free : SetContext}
+noncomputable def function_application_definition_instance {bound free : SetContext}
     (function argument value : SetTerm bound free) : SetFormula bound free :=
   (is_function_formula function ∧ₘ (argument ∈ₘ domₘ(function))) ⟶ₘ
     ((value ≐ₘ (function ·ₘ argument)) ↔ₘ
       (⟨argument, value⟩ₘ ∈ₘ function))
 
-def function_application_definition_axiom : SetSentence :=
+noncomputable def function_application_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (function_application_definition_instance
       (.fvar (.there (.there .here)) :
@@ -221,14 +221,14 @@ def function_application_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
 /-- 函数图成员的规范投影条件。 -/
-def function_graph_member_condition {bound free : SetContext}
+noncomputable def function_graph_member_condition {bound free : SetContext}
     (function member : SetTerm bound free) : SetFormula bound free :=
   is_ordered_pair_formula member ∧ₘ
     (((member)₀ₘ ∈ₘ domₘ(function)) ∧ₘ
       ((member)₁ₘ ≐ₘ (function ·ₘ (member)₀ₘ)))
 
 /-- 两个函数具有同一定义域且逐点相等。 -/
-def function_extensional_agreement {bound free : SetContext}
+noncomputable def function_extensional_agreement {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   let input : SetTerm bound (SetSort.set :: free) := .fvar .here
   (domₘ(left) ≐ₘ domₘ(right)) ∧ₘ
@@ -239,17 +239,17 @@ def function_extensional_agreement {bound free : SetContext}
 
 /-! ## 理论边界 -/
 
-def equivalence_relation_theory : SetTheory :=
+noncomputable def equivalence_relation_theory : SetTheory :=
   Theory.insert is_equivalence_relation_definition_axiom
     relation_composition_operator_theory
 
-def function_predicate_theory : SetTheory :=
+noncomputable def function_predicate_theory : SetTheory :=
   Theory.insert is_function_definition_axiom equivalence_relation_theory
 
-def mapping_predicate_theory : SetTheory :=
+noncomputable def mapping_predicate_theory : SetTheory :=
   Theory.insert is_mapping_definition_axiom function_predicate_theory
 
-def function_application_theory : SetTheory :=
+noncomputable def function_application_theory : SetTheory :=
   Theory.insert function_application_definition_axiom mapping_predicate_theory
 
 derive_theory_subset relation_composition_operator_theory ⊆ equivalence_relation_theory

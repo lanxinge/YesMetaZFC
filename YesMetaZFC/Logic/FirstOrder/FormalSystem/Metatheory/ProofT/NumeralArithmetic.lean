@@ -23,7 +23,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 闭句推导的显式上下文别名，避免空列表导致 free 上下文无法推断。 -/
-private abbrev closed_derives (T : SetTheory) (formula : SetSentence) :=
+private noncomputable abbrev closed_derives (T : SetTheory) (formula : SetSentence) :=
   Derives T ([] : Context signature []) formula
 
 /--

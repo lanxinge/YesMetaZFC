@@ -6,13 +6,13 @@ open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private def cl_saved_slot_m {d} (i : Fin 19) : Term (d+19) :=
+private noncomputable def cl_saved_slot_m {d} (i : Fin 19) : Term (d+19) :=
   .bound (i.castAdd d |>.cast (Nat.add_comm _ _))
 
 private theorem cl_saved_slot_eval_l {d} (ρ : Env M d) (v : Fin 19 → M.Domain) (i : Fin 19) :
     (cl_saved_slot_m i).eval (rt_push_d ρ 19 v) = v i := rt_push_new_l ρ v i
 
-private def cl_saved_with_m {d} (D ω z κ a J p : Term d) (test : Formula 1 (d+19)) : Formula 1 d :=
+private noncomputable def cl_saved_with_m {d} (D ω z κ a J p : Term d) (test : Formula 1 (d+19)) : Formula 1 d :=
   rt_bexists_m 19 D (.conj
     (cl_record0_m (rt_lift_m 19 ω) (rt_lift_m 19 z) (rt_lift_m 19 κ) (rt_lift_m 19 a)
       (rt_lift_m 19 p) cl_saved_slot_m)
@@ -56,7 +56,7 @@ private theorem cl_saved_with_sat_l (K : M.Models KP) {d} (ρ : Env M d)
   exact (Formula.satisfies_conj_iff ..).trans (and_congr (check.trans (cl_record0_iff_l K))
     ((Formula.satisfies_conj_iff ..).trans (and_congr target Iff.rfl)))
 
-private def cl_limit_counted_m {d} (D ω p : Term d) : Formula 1 d :=
+private noncomputable def cl_limit_counted_m {d} (D ω p : Term d) : Formula 1 d :=
   .existsMem D (.existsMem D.weaken (kc_cover_m ω.weaken.weaken (.bound 1) .newest p.weaken.weaken))
 
 private theorem cl_limit_counted_delta_l {d} (D ω p : Term d) :
@@ -75,7 +75,7 @@ private theorem cl_limit_counted_sat_l (ext : Extensional M) {d} (ρ : Env M d) 
     Definitional.Term.eval_weaken,Definitional.Term.eval_newest,Term.eval_bound_one_push,Term.eval_bound_zero_push]
   rfl
 
-private def cl_limit_archive_table_m {d} (D ω z κ a J E : Term d) : Formula 1 d :=
+private noncomputable def cl_limit_archive_table_m {d} (D ω z κ a J E : Term d) : Formula 1 d :=
   .forallMem ω (.existsMem D.weaken (.conj (rd_entry0_m (.bound 1) .newest E.weaken.weaken)
     (.conj (cl_limit_counted_m D.weaken.weaken ω.weaken.weaken .newest)
       (cl_saved_with_m D.weaken.weaken ω.weaken.weaken z.weaken.weaken κ.weaken.weaken
@@ -106,7 +106,7 @@ private theorem cl_limit_archive_table_sat_l (K : M.Models KP) {d} (ρ : Env M d
     Formula.satisfies_truth_iff,Definitional.Term.eval_weaken,Definitional.Term.eval_newest,
     Term.eval_bound_one_push,Term.eval_bound_zero_push,and_true,Cl_saved_archive_d]
 
-private def cl_limit_seed_m {d} (D ω z κ a J p δ A j : Term d) : Formula 1 d :=
+private noncomputable def cl_limit_seed_m {d} (D ω z κ a J p δ A j : Term d) : Formula 1 d :=
   .existsMem κ (.conj (KP.succ0_m .newest δ.weaken)
     (cl_saved_with_m D.weaken ω.weaken z.weaken κ.weaken a.weaken J.weaken p.weaken
       (.existsMem (rt_lift_m 19 D.weaken) (.conj
@@ -135,7 +135,7 @@ private theorem cl_limit_seed_closed_l {d} (D ω z κ a J p δ A j : Term d)
   have zz := cl_lift_closed_l 19 (t := z.weaken) (by simpa using hz)
   have dd := cl_lift_closed_l 19 (t := δ.weaken) (by simpa using hδ)
   have jj := cl_lift_closed_l 19 (t := j.weaken) (by simpa using hj)
-  refine ⟨⟨rfl,by simpa using hd⟩,
+  refine_pack ⟨⟨rfl,by simpa using hd⟩,
     rd_entry0_m_freeClosed _ _ _ (by simpa using cl_lift_closed_l 19 (t := (.newest : Term (d+1))) rfl)
       rfl rfl,⟨by simpa using cl_lift_closed_l 19 (t := A.weaken) (by simpa using hA),rfl⟩,
     ⟨by simpa using jj,by simpa using hd⟩,
@@ -156,7 +156,7 @@ private theorem cl_limit_seed_sat_l (K : M.Models KP) {d} (ρ : Env M d) (D ω z
     Definitional.Term.eval_weaken,Definitional.Term.eval_newest,rt_lift_eval_l,cl_saved_slot_eval_l]
 
 /-- 条件码、目标高度、全族已有末档案和指定后继滤子均可用同一个有界公式检查。 -/
-def cl_limit_step_data_m {d} (ω z ξ E p δ A j q D J a κ : Term d) : Formula 1 d :=
+noncomputable def cl_limit_step_data_m {d} (ω z ξ E p δ A j q D J a κ : Term d) : Formula 1 d :=
   .conj (rt_tuple0_m (fun i : Fin 3 => [D,J,a].get i) q)
     (.conj (cl_upper_height_m D ω κ) (.conj (.mem ξ κ)
       (.conj (cl_limit_archive_table_m D ω z κ a J E) (cl_limit_seed_m D ω z κ a J p δ A j))))
@@ -178,7 +178,7 @@ theorem cl_limit_step_data_closed_l {d} (ω z ξ E p δ A j q D J a κ : Term d)
     cl_limit_seed_closed_l _ _ _ _ _ _ _ _ _ _ hD hω hz hκ ha hJ hp hδ hA hj⟩
 
 /-- 有界证书读取原三元组和每个根的内部可数档案，且指定档案的第一个滤子包含种子。 -/
-def Cl_limit_step_data_d (ω z ξ E p δ A j q D J a κ : M.Domain) : Prop :=
+noncomputable def Cl_limit_step_data_d (ω z ξ E p δ A j q D J a κ : M.Domain) : Prop :=
   Rt_tuple_d (fun i : Fin 3 => [D,J,a].get i) q ∧ Cl_upper_height_d D ω κ ∧ M.mem ξ κ ∧
   (∀ i, M.mem i ω → ∃ r, M.mem r D ∧ Rd_entry_d i r E ∧ Kh_counted_in_d D ω r ∧
     Cl_saved_archive_d D ω z κ a J r) ∧

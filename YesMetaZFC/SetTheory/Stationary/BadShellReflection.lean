@@ -12,8 +12,8 @@ namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z₀" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 -- 所有任务沿同一个强目标和同一个临界点作坏壳反证。
 theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
@@ -28,34 +28,34 @@ theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega �
         ∀ Z, Bh_elem_d I ω U Z → M.CardinalLessOrEqual I Z ω → M.mem κ Z → M.mem E Z →
           Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
   classical
-  obtain ⟨κ,γ,A₀,hκ,_,hγ,ak,family⟩ := bh_woodin_budget_l hZFC hω hd rank ha fn tasks
-  obtain ⟨L,R,W,N,S,B₀,i,κ',_,hκL,hγL,regular,rankW,strong,budget⟩ := family κ hκ
-  obtain ⟨_,_,_,_,regularδ,_,_,_⟩ := hd
+  obtain_dep ⟨κ,γ,A₀,hκ,_,hγ,ak,family⟩ := bh_woodin_budget_l hZFC hω hd rank ha fn tasks
+  obtain_dep ⟨L,R,W,N,S,B₀,i,κ',_,hκL,hγL,regular,rankW,strong,budget⟩ := family κ hκ
+  obtain_dep ⟨_,_,_,_,regularδ,_,_,_⟩ := hd
   have limit := regularδ.isLimitOrdinal
   have limitL := regular.isLimitOrdinal
   have measurable := strong.measurable_l Z₀ hω rank limit hκL
-  obtain ⟨K,rankK⟩ := ZF.v_exists_l I Z₀ strong.critical.ordinal
-  obtain ⟨U,power⟩ := ZF.exists_powerSet Z₀ K
-  refine ⟨κ,K,U,hκ,measurable,rankK,ak K rankK,power,?_⟩
+  obtain_dep ⟨K,rankK⟩ := ZF.v_exists_l I Z₀ strong.critical.ordinal
+  obtain_dep ⟨U,power⟩ := ZF.exists_powerSet Z₀ K
+  refine_pack ⟨κ,K,U,hκ,measurable,rankK,ak K rankK,power,?_⟩
   intro n D hD
-  obtain ⟨E,inter⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) D K
+  obtain_dep ⟨E,inter⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) D K
   have subE : M.MemberSubset E K := fun x hx => ((inter x).mp hx).1
   have vt := v_transitive_l I rank
   have hwκ := ed_critical_omega_l I Z₀ hω strong.embedding vt strong.transitive strong.critical
   have hwL := limitL.1.transitive κ hκL ω hwκ
-  obtain ⟨C,T,_,_,bad,space,_,_⟩ := bh_strong_window_l Z₀ hω strong rankW limitL hκL hwL rankK power subE
+  obtain_dep ⟨C,T,_,_,bad,space,_,_⟩ := bh_strong_window_l Z₀ hω strong rankW limitL hκL hwL rankK power subE
   have notStationary : ¬ Fs_stationary_d I ω U T C := by
     intro stationary
-    obtain ⟨_,_,_,_,map,_,_⟩ := strong.models
+    obtain_dep ⟨_,_,_,_,map,_,_⟩ := strong.models
     have hKV := ZF.v_mem_l I Z₀ rankK rank hκ
     have hUV := v_power_mem_l I rank limit hKV power
     have hEV := v_subset_mem_l I rank hKV subE
-    obtain ⟨K',_,ik⟩ := map.1.1.2.2 K hKV
-    obtain ⟨U',_,iu⟩ := map.1.1.2.2 U hUV
-    obtain ⟨E',_,ie⟩ := map.1.1.2.2 E hEV
-    obtain ⟨P,rankP⟩ := ZF.v_exists_l I Z₀ (limit.1.mem hγ)
+    obtain_dep ⟨K',_,ik⟩ := map.1.1.2.2 K hKV
+    obtain_dep ⟨U',_,iu⟩ := map.1.1.2.2 U hUV
+    obtain_dep ⟨E',_,ie⟩ := map.1.1.2.2 E hEV
+    obtain_dep ⟨P,rankP⟩ := ZF.v_exists_l I Z₀ (limit.1.mem hγ)
     have coverK := strong.image_cover_l Z₀ hω rank limit rankW rankK ik
-    obtain ⟨b,c,_,hbE,hb,hc,ca,cb⟩ := budget n D hD K U E C T P K' E' rankK power inter bad
+    obtain_dep ⟨b,c,_,hbE,hb,hc,ca,cb⟩ := budget n D hD K U E C T P K' E' rankK power inter bad
       ⟨stationary,fun z hz => ((bad z).mp hz).2.1⟩ rankP ik ie coverK
     have into : M.MemberSubset P V := vt P (ZF.v_mem_l I Z₀ rankP rank hγ)
     have bV : Ct_cond_d I ω V b := ⟨⟨into b hb.1.1,hb.1.2⟩,hb.2⟩
@@ -63,7 +63,7 @@ theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega �
     exact bh_stationary_incompatible_l hZFC hω rank limit strong rankW limitL hκL rankK power iu
       subE ie bad stationary hbE bV ⟨c,cV,ca,cb⟩
   -- 非平稳性给实际函数图；先造一个常值图，使空坏壳族也使用同一判据。
-  obtain ⟨F₀,fn₀,_⟩ := ZF.exists_constantFunction Z₀ I (source := T) ((power K).mpr (fun _ h => h))
+  obtain_dep ⟨F₀,fn₀,_⟩ := ZF.exists_constantFunction Z₀ I (source := T) ((power K).mpr (fun _ h => h))
   have avoiding : ∃ F, M.IsSetFunctionFromTo I F T U ∧ ∀ Z, M.mem Z C → ¬ Fs_closed_d I ω F Z := by
     apply Classical.byContradiction
     intro no
@@ -71,10 +71,10 @@ theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega �
       apply Classical.byContradiction
       intro none
       exact no ⟨F,fn,fun Z hz closed => none ⟨Z,hz,closed⟩⟩
-    obtain ⟨Z,hZ,_⟩ := all F₀ fn₀
+    obtain_dep ⟨Z,hZ,_⟩ := all F₀ fn₀
     exact notStationary ⟨space,fun Z hz => ((bad Z).mp hz).1.subset_l I,⟨Z,hZ⟩,all⟩
-  obtain ⟨F,fn,avoid⟩ := avoiding
-  refine ⟨E,C,T,F,inter,bad,space,fn,avoid,?_⟩
+  obtain_dep ⟨F,fn,avoid⟩ := avoiding
+  refine_pack ⟨E,C,T,F,inter,bad,space,fn,avoid,?_⟩
   intro Z elem small hk he closed
   apply Classical.byContradiction
   intro no
@@ -90,15 +90,15 @@ theorem bh_woodin_reflect_l {ω δ V D a : M.Domain} (hω : M.IsOmega ω)
       (∀ Z, M.mem Z C → ¬ Fs_closed_d I ω F Z) ∧
       ∀ Z, Bh_elem_d I ω U Z → M.CardinalLessOrEqual I Z ω → M.mem κ Z → M.mem E Z →
         Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
-  obtain ⟨J,hJ⟩ := KP.exists_singleton (ZF.modelsKP Z₀) D
-  obtain ⟨A,fn,read⟩ := ZF.exists_constantFunction Z₀ I (source := ω) ((hJ D).mpr rfl)
-  obtain ⟨κ,K,U,hκ,measurable,rankK,ak,power,reflect⟩ :=
+  obtain_dep ⟨J,hJ⟩ := KP.exists_singleton (ZF.modelsKP Z₀) D
+  obtain_dep ⟨A,fn,read⟩ := ZF.exists_constantFunction Z₀ I (source := ω) ((hJ D).mpr rfl)
+  obtain_dep ⟨κ,K,U,hκ,measurable,rankK,ak,power,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn (fun n E edge => by
       have eq := ((read n E).mp edge).2
       subst E
       exact predense)
-  obtain ⟨n,_,hn⟩ := hω.1.1
-  obtain ⟨E,C,T,F,inter,bad,space,club,avoid,extension⟩ := reflect n D ((read n D).mpr ⟨hn,rfl⟩)
-  exact ⟨κ,K,U,E,C,T,F,hκ,measurable,rankK,ak,power,inter,bad,space,club,avoid,extension⟩
+  obtain_dep ⟨n,_,hn⟩ := hω.1.1
+  obtain_dep ⟨E,C,T,F,inter,bad,space,club,avoid,extension⟩ := reflect n D ((read n D).mpr ⟨hn,rfl⟩)
+  exact_pack ⟨κ,K,U,E,C,T,F,hκ,measurable,rankK,ak,power,inter,bad,space,club,avoid,extension⟩
 
 end YesMetaZFC.SetTheory.Stationary

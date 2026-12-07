@@ -13,7 +13,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `two` 是某个序数一的后继。 -/
-def IsOrdinalTwo (ℳ : Structure.{u}) (two : ℳ.Domain) : Prop :=
+noncomputable def IsOrdinalTwo (ℳ : Structure.{u}) (two : ℳ.Domain) : Prop :=
   ∃ one, ℳ.IsOrdinalOne one ∧ ℳ.SuccessorOf two one
 namespace IsOrdinalTwo
 /-- 序数二确实是序数。 -/
@@ -44,13 +44,13 @@ namespace Definitional
 namespace Project
 namespace UnarySchema
 /-- 在当前自然数处，`one + n` 的每个值都是 `n` 的后继。 -/
-private def ordinalAdditionOneSuccessor (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+private noncomputable def ordinalAdditionOneSuccessor (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ .forallE <| .imp (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 2) (.bound 1)) (Formula.isSuccessor Term.newest (.bound 1))
 /--
 在当前自然数处，`two * n` 的值仍属于 `ω`，并且不小于 `n`。
 -/
-private def ordinalMultiplicationTwoBounded (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+private noncomputable def ordinalMultiplicationTwoBounded (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 2) (.bound 1)) <|
     .conj (.mem Term.newest (.bound 3)) <|
@@ -520,7 +520,7 @@ theorem exists_ordinalAddition_noncommutative
     ordinalAddition_not_commutative_at_omega
       hZF 𝕀 hω hOne
       hOnePlusOmega hωPlusOne
-  exact ⟨ω, one, onePlusOmega, omegaPlusOne,
+  exact_pack ⟨ω, one, onePlusOmega, omegaPlusOne,
     hω, hOne, hOnePlusOmega, hωPlusOne,
     hNoncommutative.1, hNoncommutative.2⟩
 /-- ZF 模型中实际存在一个见证乘法不交换的 `two` 与 `ω` 实例。 -/
@@ -558,7 +558,7 @@ theorem exists_ordinalMultiplication_noncommutative
     ordinalMultiplication_not_commutative_at_omega
       hZF 𝕀 hω hTwo
       hTwoTimesOmega hωTimesTwo hωPlusOmega
-  exact ⟨ω, two, twoTimesOmega, omegaTimesTwo,
+  exact_pack ⟨ω, two, twoTimesOmega, omegaTimesTwo,
     omegaPlusOmega, hω, hTwo,
     hTwoTimesOmega, hωTimesTwo, hωPlusOmega,
     hNoncommutative.1, hNoncommutative.2.1,

@@ -103,7 +103,7 @@ theorem pairing_definition_instance_derives
 end ArithmeticEvaluationSupport
 
 /-- 新内在算术求值层的联合理论。 -/
-def intrinsic_arithmetic_evaluation_theory : SetTheory :=
+noncomputable def intrinsic_arithmetic_evaluation_theory : SetTheory :=
   Theory.union formal_language_encoding_theory
     finite_sequence_support_theory
 

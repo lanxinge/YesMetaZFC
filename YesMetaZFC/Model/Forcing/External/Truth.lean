@@ -12,22 +12,22 @@ open Boolean Boolean.BV_graph SmallGraph
 universe u v
 variable {B : Type v} (𝔹 : CB_alg B)
 
-def mem_dense_l (G H : BV_graph.{u, v} B) : Pos_l 𝔹.toBA_alg → Prop :=
+noncomputable def mem_dense_l (G H : BV_graph.{u, v} B) : Pos_l 𝔹.toBA_alg → Prop :=
   sup_dense_l 𝔹 (fun c : H.Child H.root => 𝔹.meet (H.val c H.root) (bv_eq 𝔹 G (H.at_node c)))
 
-def eq_dense_l (G H : BV_graph.{u, v} B) : Pos_l 𝔹.toBA_alg → Prop :=
+noncomputable def eq_dense_l (G H : BV_graph.{u, v} B) : Pos_l 𝔹.toBA_alg → Prop :=
   sup_dense_l 𝔹 (fun c : G.Child G.root =>
     𝔹.neg (𝔹.imp (G.val c G.root) (bv_mem 𝔹 (G.at_node c) H)))
 
 /-- 只要求遇到给定两幅图所有节点的四类明确稠密集。 -/
-def Name_generic_l (U : Filter_l 𝔹.toBA_alg) (G H : BV_graph.{u, v} B) : Prop :=
+noncomputable def Name_generic_l (U : Filter_l 𝔹.toBA_alg) (G H : BV_graph.{u, v} B) : Prop :=
   ∀ a b,
     BF_meets_l U (mem_dense_l 𝔹 (G.at_node a) (H.at_node b)) ∧
     BF_meets_l U (mem_dense_l 𝔹 (H.at_node b) (G.at_node a)) ∧
     BF_meets_l U (eq_dense_l 𝔹 (G.at_node a) (H.at_node b)) ∧
     BF_meets_l U (eq_dense_l 𝔹 (H.at_node b) (G.at_node a))
 
-def name_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain)
+noncomputable def name_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain)
     (p : Pos_l 𝔹.toBA_alg) : Prop :=
   mem_dense_l 𝔹 (G.at_node a) (H.at_node b) p ∧
   mem_dense_l 𝔹 (H.at_node b) (G.at_node a) p ∧
@@ -50,7 +50,7 @@ theorem name_dense_lower_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domai
 theorem name_generic_of_meets_l (U : Filter_l 𝔹.toBA_alg) (G H : BV_graph.{u, v} B)
     (h : ∀ a b, BF_meets_l U (name_dense_l 𝔹 G H a b)) : Name_generic_l 𝔹 U G H := by
   intro a b
-  obtain ⟨p, hp, h₁, h₂, h₃, h₄⟩ := h a b
+  obtain_dep ⟨p, hp, h₁, h₂, h₃, h₄⟩ := h a b
   exact ⟨⟨p, hp, h₁⟩, ⟨p, hp, h₂⟩, ⟨p, hp, h₃⟩, ⟨p, hp, h₄⟩⟩
 
 /-- 节点已有可数枚举时，从任意非零条件得到所需的真实泛型滤子。 -/
@@ -58,7 +58,7 @@ theorem name_generic_countable_l (G H : BV_graph.{u, v} B)
     (g : Nat → G.Domain) (hg : ∀ a, ∃ n, g n = a)
     (f : Nat → H.Domain) (hf : ∀ b, ∃ n, f n = b) (p : Pos_l 𝔹.toBA_alg) :
     ∃ U : Filter_l 𝔹.toBA_alg, U.Maximal_l ∧ U.mem p.1 ∧ Name_generic_l 𝔹 U G H := by
-  obtain ⟨U, hU, hp, hu⟩ := generic_ultrafilter_grid_l 𝔹.toBA_alg
+  obtain_dep ⟨U, hU, hp, hu⟩ := generic_ultrafilter_grid_l 𝔹.toBA_alg
     (fun i j => name_dense_l 𝔹 G H (g i) (f j))
     (fun i j => name_dense_dense_l 𝔹 G H (g i) (f j))
     (fun i j => name_dense_lower_l 𝔹 G H (g i) (f j)) p

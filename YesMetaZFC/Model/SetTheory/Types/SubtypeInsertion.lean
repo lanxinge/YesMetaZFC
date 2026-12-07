@@ -11,8 +11,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     (hω : M.IsOmega ω) (hn : M.SuccessorOf n l) (hm : M.SuccessorOf m n)
@@ -55,7 +55,7 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     by_cases hl : i = l
     · simp [hl, f]
     · by_cases hn : i = n <;> simp [f, hl, hn, ne.symm]
-  obtain ⟨π, fp, entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := m) (target := m)
+  obtain_dep ⟨π, fp, entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := m) (target := m)
     (fun i _ => ⟨f i, (sat i (f i)).mpr rfl⟩)
     (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
     (fun i j hi hj => ((sat i j).mp hj).symm ▸ fm i hi)
@@ -64,15 +64,15 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     (inv i).symm.trans ((congrArg f (((pe i y).mp hi).2.symm.trans ((pe j y).mp hj).2)).trans (inv j))⟩,
     fun y hy => ⟨f y, fm y hy, (pe (f y) y).mpr ⟨fm y hy, (inv y).symm⟩⟩⟩
   have fr : M.IsSetFunctionFromTo I r n A := ⟨old.1, old.2, fun i hi => by
-    obtain ⟨y, hy⟩ := (old.2 i).mp hi
+    obtain_dep ⟨y, hy⟩ := (old.2 i).mp hi
     refine ⟨y, ?_, hy⟩
     rcases (hn i).mp hi with hi | eq
     · exact (type.tuple.bound_l ((kept i y hi).mp hy)).2
     · exact (old.1.2 l y β (hZF.1.eq_of_same_members i l eq ▸ hy) last).symm ▸ (type.tuple.bound_l moved).2⟩
-  obtain ⟨t, ft, tk, tx⟩ := tt_column_append_l hZF on hm fr (type.tuple.bound_l inserted).2
-  obtain ⟨a, fill, fa⟩ := senv_fill_exists_l I hZF ft type.point
-  obtain ⟨g, fg, recode⟩ := fn_recode_l I K hZF fa
-  obtain ⟨h, fh, graph⟩ := fn_recode_l I K hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple)
+  obtain_dep ⟨t, ft, tk, tx⟩ := tt_column_append_l hZF on hm fr (type.tuple.bound_l inserted).2
+  obtain_dep ⟨a, fill, fa⟩ := senv_fill_exists_l I hZF ft type.point
+  obtain_dep ⟨g, fg, recode⟩ := fn_recode_l I K hZF fa
+  obtain_dep ⟨h, fh, graph⟩ := fn_recode_l I K hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple)
   have atT i y (hi : M.mem i m) : Rd_entry_d i y t ↔ M.PairMember K i y g := by
     rw [recode i y]
     exact ⟨fun hx => (fill.2 i y).mpr ⟨hω.transitive (ZF.modelsKP hZF) m type.finite i hi, Or.inl ⟨hi, hx⟩⟩,
@@ -92,12 +92,12 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     · subst i
       have eq := (fn0_function_l (ZF.modelsKP hZF) type.tuple).1.2 n y β hy moved
       simpa [f, ne.symm] using (eq.symm ▸ (orig l β hn.predecessor_mem).mp last)
-  refine ⟨A, c, R, s, g, h, π, hA, model, type, fg, fh, graph, orig, bij, fun i hi y _ => ?_⟩
+  refine_pack ⟨A, c, R, s, g, h, π, hA, model, type, fg, fh, graph, orig, bij, fun i hi y _ => ?_⟩
   constructor
   · intro hy
     exact ⟨f i, fm i hi, (pe i (f i)).mpr ⟨hi, rfl⟩, matchValue i y hi ((graph i y).mp hy)⟩
   · rintro ⟨j, _, ij, jy⟩
-    obtain ⟨x, _, ix⟩ := type.tuple.2.1 i hi
+    obtain_dep ⟨x, _, ix⟩ := type.tuple.2.1 i hi
     have eq := fg.1.2 (f i) y x (((pe i j).mp ij).2 ▸ jy) (matchValue i x hi ix)
     exact (graph i y).mpr (eq.symm ▸ ix)
 

@@ -37,7 +37,7 @@ theorem cl_name_cover0_iff_l {ω z D c κ J a B V U X b : M.Domain} :
   · rintro ⟨xD,bD,sub,fam,read⟩
     refine ⟨xD,bD,sub,fam,?_⟩
     intro s sB v h
-    obtain ⟨C,h⟩ := h
+    obtain_dep ⟨C,h⟩ := h
     exact read s sB C v h
   · rintro ⟨xD,bD,sub,fam,read⟩
     exact ⟨xD,bD,sub,fam,fun s sB C v h => read s sB v ⟨C,h⟩⟩
@@ -68,7 +68,7 @@ theorem cl_name_pick0_iff_l (Z : M.Models ZF) {ω Ω z B V U p : M.Domain}
     have eκ := cl_upper_height_unique_l Z height (cl_condition_height_l Z P)
     exact ⟨X,b,ec ▸ eκ ▸ cert⟩
   · rintro ⟨X,b,cert⟩
-    exact ⟨P.D,P.c,P.R,P.k.val,P.J.val,P.a.val,X,b,P.code,
+    exact_pack ⟨P.D,P.c,P.R,P.k.val,P.J.val,P.a.val,X,b,P.code,
       (co_member0_iff_l K).mpr ⟨P.transitive,P.src⟩,cl_condition_height_l Z P,cert⟩
 
 end YesMetaZFC.SetTheory.Pmax

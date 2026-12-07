@@ -14,7 +14,7 @@ namespace Structure
 沿定义域双射和值域双射输送一个函数图。
 `domainMap` 正向从源定义域映到目标定义域，`baseMap` 正向从源值域映到目标值域。
 -/
-def IsFunctionTransport {ℳ : Structure.{u}}
+noncomputable def IsFunctionTransport {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (domainMap baseMap targetDomain targetBase input output : ℳ.Domain) :
     Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 output targetDomain targetBase ∧
@@ -28,7 +28,7 @@ def IsFunctionTransport {ℳ : Structure.{u}}
 /--
 沿定义域单射扩张函数，并在单射像之外取固定默认值。
 -/
-def IsFunctionExtension {ℳ : Structure.{u}}
+noncomputable def IsFunctionExtension {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (domainMap baseMap defaultValue targetDomain targetBase
       input output : ℳ.Domain) : Prop :=
   ℳ.IsSetFunctionFromTo 𝕀 output targetDomain targetBase ∧
@@ -45,12 +45,12 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 给定输入函数后，输送函数在单个目标输入上的值关系。 -/
-def transportedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
+noncomputable def transportedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 5)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 6))
 /-- 把一个函数图整体输送到目标定义域和值域。 -/
-def functionTransportValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable def functionTransportValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
   code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 4) (.bound 5)) <|
     .forallE <| .forallE <|
       .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
@@ -59,14 +59,14 @@ def functionTransportValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
             .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 6)) <|
             .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 7))
 /-- 定义域单射扩张后的单点值关系。 -/
-def extendedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
+noncomputable def extendedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
   code := closedₛ .disj (.existsE <| .existsE <|
       .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 5)) <|
       .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 6))) <|
     .conj (.neg <| .existsE <|
         Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 4)) (Formula.extensionalEq (.bound 0) (.bound 5))
 /-- 把一个函数整体扩张到更大的定义域。 -/
-def functionExtensionValue (𝒞 : OrderedPairConvention) : BinarySchema 5 where
+noncomputable def functionExtensionValue (𝒞 : OrderedPairConvention) : BinarySchema 5 where
   code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 5) (.bound 6)) <|
     .forallE <| .forallE <| .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
       .conj (.mem (.bound 1) (.bound 7)) <|
@@ -149,7 +149,7 @@ theorem denote_functionExtensionValue_iff
 end Formula
 namespace UnarySchema
 /-- 固定源集和目标集后筛选集合编码函数图。 -/
-def functionFromTo (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def functionFromTo (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 1) (.bound 2)
 end UnarySchema
 namespace Formula

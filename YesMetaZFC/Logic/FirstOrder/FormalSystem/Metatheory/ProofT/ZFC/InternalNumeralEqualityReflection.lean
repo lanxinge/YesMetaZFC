@@ -81,13 +81,13 @@ theorem unequal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       intro left hl hProperty
       apply (unequalAll_satisfies _ _).mpr
       intro right hr first second hf hs hFirst hSecond hne
-      obtain ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hf).mp hFirst
+      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hf).mp hFirst
       rcases PureSourceNumeralSyntax.cases_graph h𝒩 hr hs hSecond with hZero | hSucc
       · rw [hZero.1] at hSecond hne
         exact nonzero_code h𝒩 ((omega_closed h𝒩).2 left hl)
           (PureSourceNumeralSyntax.next_natural h𝒩 hp) hs
           (PureSourceNumeralSyntax.successor h𝒩 hl hp hPrevious) hSecond hne
-      · obtain ⟨predecessor, other, hPred, ho, hRight, rfl, hOther⟩ := hSucc
+      · obtain_dep ⟨predecessor, other, hPred, ho, hRight, rfl, hOther⟩ := hSucc
         have hDifferent : left ≠ predecessor := by
           intro heq
           apply hne

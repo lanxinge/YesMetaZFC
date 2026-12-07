@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace VariableRenaming
 
-def weakenAt {S : Type u} (prefixContext : List S) {rest : List S} {introduced : S} :
+noncomputable def weakenAt {S : Type u} (prefixContext : List S) {rest : List S} {introduced : S} :
     VariableRenaming (prefixContext ++ rest)
       (prefixContext ++ introduced :: rest) :=
   match prefixContext with
@@ -27,7 +27,7 @@ def weakenAt {S : Type u} (prefixContext : List S) {rest : List S} {introduced :
       | .here => .here
       | .there previous => .there (weakenAt tail previous)
 
-def swapAt {S : Type u} (prefixContext : List S) {rest : List S}
+noncomputable def swapAt {S : Type u} (prefixContext : List S) {rest : List S}
     {first second : S} :
     VariableRenaming (prefixContext ++ first :: second :: rest)
       (prefixContext ++ second :: first :: rest) :=
@@ -89,7 +89,7 @@ end VariableRenaming
 
 namespace Term
 
-def weakenBoundAt {σ : Signature.{u, v, w}}
+noncomputable def weakenBoundAt {σ : Signature.{u, v, w}}
     {rest free : SortContext σ}
     {introduced sort : σ.SortSymbol}
     (prefixContext : SortContext σ)
@@ -98,7 +98,7 @@ def weakenBoundAt {σ : Signature.{u, v, w}}
   term.renameMapped (VariableRenaming.weakenAt prefixContext)
     VariableRenaming.id
 
-def swapBoundAt {σ : Signature.{u, v, w}}
+noncomputable def swapBoundAt {σ : Signature.{u, v, w}}
     {rest free : SortContext σ}
     {first second sort : σ.SortSymbol}
     (prefixContext : SortContext σ)
@@ -111,7 +111,7 @@ end Term
 
 namespace Arguments
 
-def weakenBoundAt {σ : Signature.{u, v, w}}
+noncomputable def weakenBoundAt {σ : Signature.{u, v, w}}
     {rest free : SortContext σ} {introduced : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
     (prefixContext : SortContext σ)
@@ -120,7 +120,7 @@ def weakenBoundAt {σ : Signature.{u, v, w}}
   arguments.renameMapped (VariableRenaming.weakenAt prefixContext)
     VariableRenaming.id
 
-def swapBoundAt {σ : Signature.{u, v, w}}
+noncomputable def swapBoundAt {σ : Signature.{u, v, w}}
     {rest free : SortContext σ} {first second : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
     (prefixContext : SortContext σ)
@@ -133,7 +133,7 @@ end Arguments
 
 namespace Formula
 
-def weakenBoundAt {σ : Signature.{u, v, w}}
+noncomputable def weakenBoundAt {σ : Signature.{u, v, w}}
     {rest free : SortContext σ} {introduced : σ.SortSymbol}
     (prefixContext : SortContext σ)
     (formula : Formula σ (prefixContext ++ rest) free) :
@@ -141,7 +141,7 @@ def weakenBoundAt {σ : Signature.{u, v, w}}
   formula.renameMapped (VariableRenaming.weakenAt prefixContext)
     VariableRenaming.id
 
-def swapBoundAt {σ : Signature.{u, v, w}}
+noncomputable def swapBoundAt {σ : Signature.{u, v, w}}
     {rest free : SortContext σ} {first second : σ.SortSymbol}
     (prefixContext : SortContext σ)
     (formula : Formula σ (prefixContext ++ first :: second :: rest) free) :
@@ -193,20 +193,20 @@ def swapBoundAt {σ : Signature.{u, v, w}}
 
 end Formula
 
-def Term.swapBoundTop {σ : Signature.{u, v, w}}
+noncomputable def Term.swapBoundTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second sort : σ.SortSymbol}
     (term : Term σ (first :: second :: bound) free sort) :
     Term σ (second :: first :: bound) free sort :=
   term.renameMapped VariableRenaming.swapTop VariableRenaming.id
 
-def Arguments.swapBoundTop {σ : Signature.{u, v, w}}
+noncomputable def Arguments.swapBoundTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ (first :: second :: bound) free sorts) :
     Arguments σ (second :: first :: bound) free sorts :=
   arguments.renameMapped VariableRenaming.swapTop VariableRenaming.id
 
-def Formula.swapBoundTop {σ : Signature.{u, v, w}}
+noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol}
     (formula : Formula σ (first :: second :: bound) free) :
     Formula σ (second :: first :: bound) free :=

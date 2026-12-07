@@ -16,7 +16,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
+noncomputable def boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
     (count : Nat) → (Fin count → 𝒩.Carrier .set) → Env 𝒩 (project_bound_context count) free
   | 0, _ => env
   | count + 1, values => (boundEnv env count (fun i => values i.succ)).pushBound (values 0)
@@ -85,7 +85,7 @@ theorem quantify_satisfies {free : SetContext} (env : Env 𝒩 [] free)
   | nil => simp [anyOf, Formula.satisfies]
   | cons head tail ih => simp [anyOf, Formula.satisfies, ih]
 
-def exprValue {n : Nat} (𝒩 : Structure.{0,0,0,x} signature) (values : Fin n → 𝒩.Carrier .set) : Expr n → 𝒩.Carrier .set
+noncomputable def exprValue {n : Nat} (𝒩 : Structure.{0,0,0,x} signature) (values : Fin n → 𝒩.Carrier .set) : Expr n → 𝒩.Carrier .set
   | .literal number => (finite_numeral_term number : SetTerm [] []).eval (Env.empty : Env 𝒩 [] [])
   | .var i => values i
   | .succ body => 𝒩.funcInterp .successor (.cons (exprValue 𝒩 values body) .nil)

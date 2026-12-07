@@ -11,8 +11,8 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω) (above : M.mem ω m)
   (regular : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m)
@@ -21,8 +21,8 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V P)
   (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (generic : Generic_d M P R P G)
-local notation "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
-local notation "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
+local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
+local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
 variable {e : M.Domain → E.Domain} {A q C L U f : E.Domain}
   (quot : Fe_quotient_d (ZFC.models_zf_l hZFC) (G := G) e V A q C L) (iso : Wc_iso_d C L U f)
   {jV : (ft_structure_l (ZFC.models_zf_l hZFC) order generic).Domain}
@@ -35,10 +35,10 @@ theorem fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (del
     (ρ : Env (N) n) (η : Env E n)
     (related : ∀ i, Fe_collapse_d Z order generic e V q f (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain ⟨w, hw⟩ := ft_image_total_l Z order generic ω
+  obtain_dep ⟨w, hw⟩ := ft_image_total_l Z order generic ω
   have hwV := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) hw image).mpr
     (ZF.v_ordinal_mem_l I Z rank above)
-  obtain ⟨x, hx, _⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hwV
+  obtain_dep ⟨x, hx, _⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hwV
   let nV : Nonempty {p // (N).mem p jV} := ⟨⟨w, hwV⟩⟩
   let nU : Nonempty {x // E.mem x U} := ⟨⟨x, hx⟩⟩
   let ρ' : Env (rt_model_l (M := N) jV nV) n :=

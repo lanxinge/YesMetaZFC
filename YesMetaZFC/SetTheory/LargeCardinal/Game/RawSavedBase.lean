@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_raw_saved_base_d (X₀ R₀ γ₀ D₀ C₀ X R w C U q p : M.Domain) : Prop :=
+noncomputable def Tg_raw_saved_base_d (X₀ R₀ γ₀ D₀ C₀ X R w C U q p : M.Domain) : Prop :=
   ∃ γ V t, Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ V t ∧ Rd_entry_d w V R ∧
     ∀ v : Fin 54 → M.Domain, Tg_saved_code_d X R w U q v →
       ∀ x, Rd_entry_d x γ R → Rd_entry_d x (v 15) R
@@ -24,7 +24,7 @@ theorem Tg_raw_saved_base_d.of_code_l (hE : Extensional M)
     (code : Tg_saved_code_d X R w U q v)
     (bound : ∀ x, Rd_entry_d x γ R → Rd_entry_d x (v 15) R) :
     Tg_raw_saved_base_d I X₀ R₀ γ₀ D₀ C₀ X R w C U q p := by
-  refine ⟨γ,V,t,slice,omega,?_⟩
+  refine_pack ⟨γ,V,t,slice,omega,?_⟩
   intro a ca x hx
   have eq : v 15 = a 15 := congrFun (code.inj_l I hE ca) 17
   exact eq ▸ bound x hx

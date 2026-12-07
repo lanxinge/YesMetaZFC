@@ -27,7 +27,7 @@ theorem ja_singleton_ob_l (z : M.Models ZF) {ω x B S : M.Domain} (hw : M.IsOmeg
   have ⟨seed,base⟩ := tc_real_oa_l z false hw (fun y hy => (single y).mp hy ▸ real) tc
     (fun y hy => (single y).mp hy ▸ oa_bracket_l.mpr xB)
   intro t
-  obtain ⟨a,Y,⟨oa,lev⟩,ht⟩ := all t
+  obtain_dep ⟨a,Y,⟨oa,lev⟩,ht⟩ := all t
   exact oa_bracket_l.mp (ja_oa_l z false oa seed base lev t ht)
 
 /-- 真实传递层重新读取原单点实数和原传递种子，内部不需要构造完整实数空间。 -/
@@ -69,16 +69,16 @@ theorem ja_ob_pick_l (z : M.Models ZF) {B : M.Domain} {n} (φ : UnarySchema n) (
     ∃ x, φ.denote ρ x ∧ ∀ y, Ja_ob_pick_d (kp_pair_l (ZF.modelsKP z)) φ ρ B y ↔ y = x := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtain ⟨t,tB,ht⟩ := yes
-  obtain ⟨r,hr⟩ := (ob_code_l I z).mp tB
+  obtain_dep ⟨t,tB,ht⟩ := yes
+  obtain_dep ⟨r,hr⟩ := (ob_code_l I z).mp tB
   have ord {r t} (h : Ob_eval_d I r B t) : M.IsOrdinal r := h.elim fun _ g => od_eval_ordinal_l I z g.1
   let p (i : Fin n) : Term (n+1+1) := .bound ⟨i.val+2,by omega⟩
   let ψ : UnarySchema (n+1) := {
     code := closedₛ[ja_ob_search_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl] ja_ob_search_m φ p (.bound 1) .newest }
   have sat r : ψ.denote (ρ.push B) r ↔ Ja_ob_search_d I φ ρ B r :=
     readₛ ja_ob_search_sat_l I φ z.1 ((ρ.push B).push r) p (.bound 1) .newest
-  obtain ⟨q,oq,hq,hmin⟩ := ZF.ordinal_min_l z ψ (ρ.push B) (ord hr) ((sat r).mpr ⟨t,hr,ht⟩)
-  obtain ⟨x,qx,hx⟩ := (sat q).mp hq
+  obtain_dep ⟨q,oq,hq,hmin⟩ := ZF.ordinal_min_l z ψ (ρ.push B) (ord hr) ((sat r).mpr ⟨t,hr,ht⟩)
+  obtain_dep ⟨x,qx,hx⟩ := (sat q).mp hq
   refine ⟨x,hx,fun y => ⟨?_,fun e => e.symm ▸ ⟨hx,q,qx,fun s sq hs => hmin s sq ((sat s).mpr hs)⟩⟩⟩
   rintro ⟨hy,s,sy,sm⟩
   rcases (ord sy).trichotomy z.1 oq (KP.difference_exists_d kp) (KP.intersection_exists_d kp s q) with eq | sq | qs
@@ -107,14 +107,14 @@ theorem ja_ob_zfc_l (z : M.Models ZF) (B : M.Domain) (all : ∀ x, Ob_d B x) : M
     have sat x : ψ.denote ρ x ↔ ∃ a, M.mem a A ∧ Ja_ob_pick_d I φ ⟨fun _ => a,f⟩ B x := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,ja_ob_pick_sat_l I φ z.1]
       rfl
-    obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP z) A
-    obtain ⟨C,hC⟩ := ZF.separation_exists_d z ψ ρ U
+    obtain_dep ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP z) A
+    obtain_dep ⟨C,hC⟩ := ZF.separation_exists_d z ψ ρ U
     refine ⟨C,fun a ha => ?_⟩
-    obtain ⟨x,xa,pick⟩ := ja_ob_pick_l z (B := B) φ ⟨fun _ => a,f⟩
+    obtain_dep ⟨x,xa,pick⟩ := ja_ob_pick_l z (B := B) φ ⟨fun _ => a,f⟩
       ((hA.1 a ha).elim fun t ht => ⟨t,all t,ht⟩)
     refine ⟨x,⟨(hC x).mpr ⟨(hU x).mpr ⟨a,ha,xa⟩,(sat x).mpr ⟨a,ha,(pick x).mpr rfl⟩⟩,xa⟩,?_⟩
     intro y hy
-    obtain ⟨b,hb,py⟩ := (sat y).mp ((hC y).mp hy.1).2
+    obtain_dep ⟨b,hb,py⟩ := (sat y).mp ((hC y).mp hy.1).2
     by_cases e : a = b
     · exact (pick y).mp (e.symm ▸ py)
     · exact (hA.2 a ha b hb e ⟨y,hy.2,py.1⟩).elim

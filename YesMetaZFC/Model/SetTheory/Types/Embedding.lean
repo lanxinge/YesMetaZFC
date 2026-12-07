@@ -38,7 +38,7 @@ theorem tt_query_decode_l (hKP : M.Models KP) {ω c n s δ p z b e r f : M.Domai
     Tt_query_d I ω c n s δ p ↔ Sc_sat_d I ω c z f := by
   refine ⟨?_, fun h => ⟨z, b, e, r, f, hp, hz, hb, he, hr, hf, h⟩⟩
   rintro ⟨z', b', e', r', f', hp', _, _, he', hr', hf', truth⟩
-  obtain ⟨ez, ee⟩ := I.injective hp' hp
+  obtain_dep ⟨ez, ee⟩ := I.injective hp' hp
   subst z' e'
   have eb := he'.eq hKP.1 he
   subst b'
@@ -46,20 +46,20 @@ theorem tt_query_decode_l (hKP : M.Models KP) {ω c n s δ p z b e r f : M.Domai
   subst r'
   exact senv_fill_unique_l I hKP.1 hf' hf ▸ truth
 
-def Tt_pool_d (ω n U D : M.Domain) : Prop := ∃ N E,
+noncomputable def Tt_pool_d (ω n U D : M.Domain) : Prop := ∃ N E,
   Tn_names_d n U N ∧ Fseq_space_d I ω N E ∧ M.IsCartesianProduct I D ω E
 
 theorem tt_pool_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) (n U : M.Domain) :
     ∃ D, Tt_pool_d I ω n U D := by
-  obtain ⟨N, names⟩ := tn_names_exists_l hZF n U
-  obtain ⟨E, seq⟩ := ZF.fseq_space_exists_l I hZF hω N
-  obtain ⟨D, prod⟩ := ZF.exists_cartesianProduct hZF I ω E
-  exact ⟨D, N, E, names, seq, prod⟩
+  obtain_dep ⟨N, names⟩ := tn_names_exists_l hZF n U
+  obtain_dep ⟨E, seq⟩ := ZF.fseq_space_exists_l I hZF hω N
+  obtain_dep ⟨D, prod⟩ := ZF.exists_cartesianProduct hZF I ω E
+  exact_pack ⟨D, N, E, names, seq, prod⟩
 
 theorem Tt_pool_d.mono_l {ω n U V D E : M.Domain} (hD : Tt_pool_d I ω n U D)
     (hE : Tt_pool_d I ω n V E) (hUV : M.MemberSubset U V) : M.MemberSubset D E := by
-  obtain ⟨N, S, names, seq, prod⟩ := hD
-  obtain ⟨N', S', names', seq', prod'⟩ := hE
+  obtain_dep ⟨N, S, names, seq, prod⟩ := hD
+  obtain_dep ⟨N', S', names', seq', prod'⟩ := hE
   have sub : M.MemberSubset N N' := by
     intro a ha
     apply (names' a).mpr
@@ -68,8 +68,8 @@ theorem Tt_pool_d.mono_l {ω n U V D E : M.Domain} (hD : Tt_pool_d I ω n U D)
     · exact Or.inr (Or.inl ha)
     · exact Or.inr (Or.inr ⟨x, hUV x hx, hp⟩)
   intro p hp
-  obtain ⟨z, hz, e, he, code⟩ := (prod p).mp hp
-  obtain ⟨b, hb, fn⟩ := (seq e).mp he
+  obtain_dep ⟨z, hz, e, he, code⟩ := (prod p).mp hp
+  obtain_dep ⟨b, hb, fn⟩ := (seq e).mp he
   exact (prod' p).mpr ⟨z, hz, e, (seq' e).mpr ⟨b, hb, fn.1, fn.2.1,
     fun i hi => (fn.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩, code⟩
 
@@ -91,11 +91,11 @@ theorem tt_truth_exists_l (hZF : M.Models ZF) (ω c n s δ D : M.Domain) :
     ∃ t, Tt_truth_d I ω c n s δ D t ∧ M.IsSetRelation I t := by
   let φ : UnarySchema 5 := { code := closedₛ tt_query_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨Fin.cases δ (Fin.cases s (Fin.cases n (Fin.cases c (fun _ => ω)))), fun _ => ω⟩
-  obtain ⟨t, sep⟩ := ZF.separation_exists_d hZF φ ρ D
+  obtain_dep ⟨t, sep⟩ := ZF.separation_exists_d hZF φ ρ D
   have truth : Tt_truth_d I ω c n s δ D t := fun p => (sep p).trans
     (and_congr_right fun _ => readₛ tt_query_sat_l I (ZF.modelsKP hZF) ..)
   refine ⟨t, truth, fun p hp => ?_⟩
-  obtain ⟨z, _, e, _, _, code, _⟩ := ((truth p).mp hp).2
+  obtain_dep ⟨z, _, e, _, _, code, _⟩ := ((truth p).mp hp).2
   exact ⟨z, e, code⟩
 
 theorem Tt_truth_d.project_l {ω c n s δ D E t u : M.Domain}
@@ -108,8 +108,8 @@ theorem Tt_truth_d.project_l {ω c n s δ D E t u : M.Domain}
 /-- 任意内部有限实现元组、指定常量和参数域都产生实际类型。 -/
 theorem tt_type_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) (c n s δ U : M.Domain) :
     ∃ D t, Tt_pool_d I ω n U D ∧ Tt_truth_d I ω c n s δ D t ∧ M.IsSetRelation I t := by
-  obtain ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
-  obtain ⟨t, truth, rel⟩ := tt_truth_exists_l I hZF ω c n s δ D
+  obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
+  obtain_dep ⟨t, truth, rel⟩ := tt_truth_exists_l I hZF ω c n s δ D
   exact ⟨D, t, pool, truth, rel⟩
 
 /-- 每个合法查询的中间赋值均可自动构造；类型成员等价于该实际赋值的真值。 -/
@@ -121,13 +121,13 @@ theorem Tt_pool_d.realize_l (hZF : M.Models ZF) {ω c n s δ U Z D p : M.Domain}
       Tn_assign_d n s δ e r ∧ Senv_fill_d I ω δ b r f ∧ Fn0_d ω Z f ∧
         (Tt_query_d I ω c n s δ p ↔ Sc_sat_d I ω c z f) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨N, E, names, seq, prod⟩ := pool
-  obtain ⟨z, hz, e, he, code⟩ := (prod p).mp hp
-  obtain ⟨b, hb, fn⟩ := (seq e).mp he
-  obtain ⟨r, hr, fnr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
+  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
+  obtain_dep ⟨z, hz, e, he, code⟩ := (prod p).mp hp
+  obtain_dep ⟨b, hb, fn⟩ := (seq e).mp he
+  obtain_dep ⟨r, hr, fnr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     hs hδ hU names (fn0_of_function_l (ZF.modelsKP hZF) fn)
-  obtain ⟨f, hf, fnf⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fnr) hδ
-  exact ⟨z, b, e, r, f, code, hz, hb, fn.2.1, hr, hf, fn0_of_function_l (ZF.modelsKP hZF) fnf,
+  obtain_dep ⟨f, hf, fnf⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fnr) hδ
+  exact_pack ⟨z, b, e, r, f, code, hz, hb, fn.2.1, hr, hf, fn0_of_function_l (ZF.modelsKP hZF) fnf,
     tt_query_decode_l I (ZF.modelsKP hZF) code hz hb fn.2.1 hr hf⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -141,13 +141,13 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tt_column_append_l {f l m N x : M.Domain} (hl : M.IsOrdinal l) (hs : M.SuccessorOf m l)
     (hf : M.IsSetFunctionFromTo I f l N) (hx : M.mem x N) :
     ∃ g, M.IsSetFunctionFromTo I g m N ∧
       (∀ i y, M.mem i l → (Rd_entry_d i y g ↔ Rd_entry_d i y f)) ∧ Rd_entry_d l x g := by
-  obtain ⟨g, hg, graph⟩ := Structure.IsSequenceOfLength.exists_append (ZF.modelsKP hZF) I ⟨hl, hf.1, hf.2.1⟩
+  obtain_dep ⟨g, hg, graph⟩ := Structure.IsSequenceOfLength.exists_append (ZF.modelsKP hZF) I ⟨hl, hf.1, hf.2.1⟩
     (KP.successor_isOrdinal (ZF.modelsKP hZF) hl hs) hs
   have bound i y (h : Rd_entry_d i y g) : M.mem y N :=
     ((graph i y).mp h).elim (fun h => hf.output_mem_of_pairMember h) (fun h => h.2.symm ▸ hx)
@@ -163,27 +163,27 @@ theorem tt_column_build_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n �
           ∀ i, Rd_entry_d (σ i) (a i) C := by
   induction k with
   | zero =>
-    refine ⟨n, Fin.elim0, hn, fun _ h => h, fun i => Fin.elim0 i,
+    refine_pack ⟨n, Fin.elim0, hn, fun _ h => h, fun i => Fin.elim0 i,
       fun _ h => Or.inl h, fun U N names a ha => ?_⟩
     let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
     let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
     have sat i x : φ.denote ρ i x ↔ x = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-    obtain ⟨C, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
+    obtain_dep ⟨C, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
       (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
       (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
       (fun i x hi hx => ((sat i x).mp hx).symm ▸ (names i).mpr (Or.inl hi))
     exact ⟨C, fn, fun i hi => (graph i i).mpr ⟨hi, (sat i i).mpr rfl⟩, fun i => Fin.elim0 i⟩
   | succ k ih =>
-    obtain ⟨b, σ, hb, nb, bound, cover, build⟩ := ih
-    obtain ⟨d, hd, hdω⟩ := hω.1.2 b hb
-    refine ⟨d, Fin.cases b σ, hdω, fun i hi => (hd i).mpr (Or.inl (nb i hi)),
+    obtain_dep ⟨b, σ, hb, nb, bound, cover, build⟩ := ih
+    obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 b hb
+    refine_pack ⟨d, Fin.cases b σ, hdω, fun i hi => (hd i).mpr (Or.inl (nb i hi)),
       Fin.cases hd.predecessor_mem (fun i => (hd (σ i)).mpr (Or.inl (bound i))), ?_, fun U N names a ha => ?_⟩
     · intro i hi
       rcases (hd i).mp hi with hi | hi
       · exact (cover i hi).elim Or.inl (fun ⟨j, hj⟩ => Or.inr ⟨j.succ, hj⟩)
       · exact Or.inr ⟨0, hZF.1.eq_of_same_members i b hi⟩
-    obtain ⟨C, fn, old, values⟩ := build U N names (fun i => a i.succ) (fun i => ha i.succ)
-    obtain ⟨C', fn', kept, last⟩ := tt_column_append_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) b hb) hd fn (ha 0)
+    obtain_dep ⟨C, fn, old, values⟩ := build U N names (fun i => a i.succ) (fun i => ha i.succ)
+    obtain_dep ⟨C', fn', kept, last⟩ := tt_column_append_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) b hb) hd fn (ha 0)
     exact ⟨C', fn',
       fun i hi => (kept i i (nb i hi)).mpr (old i hi),
       Fin.cases last (fun i => (kept (σ i) (a i.succ) (bound i)).mpr (values i))⟩
@@ -247,17 +247,17 @@ theorem td_column_exists_l (hZF : M.Models ZF) {n m U N P b E : M.Domain}
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, td_name_sat_l hZF.1]
     rfl
-  obtain ⟨F, ff, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨F, ff, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun i hi => by
-      obtain ⟨a, _, ha⟩ := fn.2.2 i hi
-      obtain ⟨x, hx⟩ := td_name_exists_l n m a
+      obtain_dep ⟨a, _, ha⟩ := fn.2.2 i hi
+      obtain_dep ⟨x, hx⟩ := td_name_exists_l n m a
       exact ⟨x, (read i x).mpr ⟨a, ha, hx⟩⟩)
     (fun i _ x y hx hy => by
-      obtain ⟨a, ha, hx⟩ := (read i x).mp hx
-      obtain ⟨a', ha', hy⟩ := (read i y).mp hy
+      obtain_dep ⟨a, ha, hx⟩ := (read i x).mp hx
+      obtain_dep ⟨a', ha', hy⟩ := (read i y).mp hy
       exact hx.unique_l (fn.1.2 i a' a ha' ha ▸ hy))
     (fun i x _ hx => by
-      obtain ⟨a, ha, hx⟩ := (read i x).mp hx
+      obtain_dep ⟨a, ha, hx⟩ := (read i x).mp hx
       exact (newNames x).mpr (hx.name_l sub ((names a).mp (fn.output_mem_of_pairMember ha))))
   exact ⟨F, ⟨ff.1.1, fun i x => (graph i x).trans ((and_congr_right fun _ => read i x).trans
     ⟨And.right, fun h => ⟨h.elim (fun _ h => fn.input_mem_of_pairMember h.1), h⟩⟩)⟩, ff⟩
@@ -273,9 +273,9 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_guard_code_d (n κ U l z p : M.Domain) : Prop := ∃ b k C N,
+noncomputable def Tg_guard_code_d (n κ U l z p : M.Domain) : Prop := ∃ b k C N,
   M.SuccessorOf b n ∧ M.SuccessorOf l b ∧ Tn_names_d n U N ∧ Fn0_d l N C ∧
     KPair_d M k κ κ ∧ KPair_d M p z C ∧ (∀ i, M.mem i b → Rd_entry_d i i C) ∧ Rd_entry_d b k C
 
@@ -284,9 +284,9 @@ theorem tg_column_l {ω n κ U N : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n 
       M.SuccessorOf b n ∧ M.SuccessorOf l b ∧ M.mem l ω ∧ (I).Codes k κ κ ∧
       M.IsSetFunctionFromTo I e l N ∧
         ∀ i a, Rd_entry_d i a e ↔ (M.mem i b ∧ a = i) ∨ (i = b ∧ a = k) := by
-  obtain ⟨b, hb, hbω⟩ := hω.1.2 n hn
-  obtain ⟨l, hl, hlω⟩ := hω.1.2 b hbω
-  obtain ⟨k, hk⟩ := (I).total κ κ
+  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 n hn
+  obtain_dep ⟨l, hl, hlω⟩ := hω.1.2 b hbω
+  obtain_dep ⟨k, hk⟩ := (I).total κ κ
   have small i (hi : M.mem i b) : M.mem i N := by
     apply (names i).mpr
     rcases (hb i).mp hi with hi | hi
@@ -299,7 +299,7 @@ theorem tg_column_l {ω n κ U N : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n 
   have read i a : φ.denote ρ i a ↔ (M.mem i b ∧ a = i) ∨ (i = b ∧ a = k) := by
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  obtain ⟨e, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := l) (target := N) (by
+  obtain_dep ⟨e, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := l) (target := N) (by
     intro i hi
     rcases (hl i).mp hi with hi | hi
     · exact ⟨i, (read i i).mpr (Or.inl ⟨hi, rfl⟩)⟩
@@ -315,7 +315,7 @@ theorem tg_column_l {ω n κ U N : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n 
         rcases (read i a).mp ha with ⟨hi, ha⟩ | ⟨_, ha⟩
         · exact ha.symm ▸ small i hi
         · exact ha.symm ▸ large)
-  refine ⟨b, l, k, e, hb, hl, hlω, hk, fn, fun i a => (graph i a).trans ?_⟩
+  refine_pack ⟨b, l, k, e, hb, hl, hlω, hk, fn, fun i a => (graph i a).trans ?_⟩
   exact ⟨fun h => (read i a).mp h.2, fun h => ⟨h.elim
     (fun h => (hl i).mpr (Or.inl h.1)) (fun h => h.1.symm ▸ hl.predecessor_mem), (read i a).mpr h⟩⟩
 
@@ -345,7 +345,7 @@ theorem tg_column_values_l {ω n b l k κ e Y X s δ a f : M.Domain}
   · rintro ⟨small, hδ, hκ⟩ i y hi he
     rcases (hl i).mp hi with hi | hi
     · rcases (hb i).mp hi with hi | hi
-      · obtain ⟨x, hx, hix⟩ := small.2.1 i hi
+      · obtain_dep ⟨x, hx, hix⟩ := small.2.1 i hi
         exact fn.1.2 i y x he (old i x hix) ▸ hx
       · have eq := hZF.1.eq_of_same_members i n hi
         subst i
@@ -368,15 +368,15 @@ variable {M : Structure.{u}}
 
 section
 variable (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 theorem Tn_names_d.rank_mem_l {ω θ X n U N : M.Domain} (hω : M.IsOmega ω)
     (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X) (hn : M.mem n ω)
     (hU : M.mem U X) (hN : Tn_names_d n U N) : M.mem N X := by
-  obtain ⟨m, hm, hmω⟩ := hω.1.2 n hn
-  obtain ⟨P, hPX, hP⟩ := KP.v_product_exists_l hKP hX hθ hU hU
+  obtain_dep ⟨m, hm, hmω⟩ := hω.1.2 n hn
+  obtain_dep ⟨P, hPX, hP⟩ := KP.v_product_exists_l hKP hX hθ hU hU
   have hmX := v_transitive_l I hX ω hωX m hmω
-  obtain ⟨B, hBX, hmB, hPB⟩ := v_joint_bound_l I hX hmX hPX
+  obtain_dep ⟨B, hBX, hmB, hPB⟩ := v_joint_bound_l I hX hmX hPX
   apply v_subset_mem_l I hX hBX
   intro a ha
   rcases (hN a).mp ha with ha | ha | ⟨x, hx, code⟩
@@ -387,32 +387,32 @@ theorem Tn_names_d.rank_mem_l {ω θ X n U N : M.Domain} (hω : M.IsOmega ω)
 theorem Tt_pool_d.rank_mem_l {ω θ X n U D : M.Domain} (hω : M.IsOmega ω)
     (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X) (hn : M.mem n ω)
     (hU : M.mem U X) (pool : Tt_pool_d I ω n U D) : M.mem D X := by
-  obtain ⟨N, E, names, seq, prod⟩ := pool
+  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
   have hN := names.rank_mem_l hKP hω hX hθ hωX hn hU
-  obtain ⟨Y,hY,wy,ny⟩ := v_joint_bound_l I hX hωX hN
+  obtain_dep ⟨Y,hY,wy,ny⟩ := v_joint_bound_l I hX hωX hN
   have hE : M.mem E X := v_relations_mem_l I hX hθ hY (fun f hf p hp => by
-    obtain ⟨n,hn,fn⟩ := (seq f).mp hf
-    obtain ⟨a,b,pair⟩ := fn.1.1 p hp
+    obtain_dep ⟨n,hn,fn⟩ := (seq f).mp hf
+    obtain_dep ⟨a,b,pair⟩ := fn.1.1 p hp
     exact ⟨a,wy a (hω.transitive hKP n hn a (fn.input_mem_of_pairMember ⟨p,pair,hp⟩)),
       b,ny b (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
-  obtain ⟨Z,hZ,wz,ez⟩ := v_joint_bound_l I hX hωX hE
+  obtain_dep ⟨Z,hZ,wz,ez⟩ := v_joint_bound_l I hX hωX hE
   exact v_relation_mem_l I hX hθ hZ (fun p hp =>
     (prod p).mp hp |>.elim fun a ha => ha.2.elim fun b hb => ⟨a,wz a ha.1,b,ez b hb.1,hb.2⟩)
 
 end
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- κ 型的常量域恰为 Vκ∪{κ}，并实际属于任意更高的极限秩层。 -/
 theorem tt_constants_exists_l {θ X κ : M.Domain} (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ)
     (hκ : M.mem κ θ) : ∃ B U, V_d I κ B ∧ M.mem U X ∧ ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ := by
-  obtain ⟨B, hB⟩ := ZF.v_exists_l I hZF (hθ.1.mem hκ)
-  obtain ⟨a, ha⟩ := KP.exists_pair (ZF.modelsKP hZF) κ κ
-  obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B a
+  obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF (hθ.1.mem hκ)
+  obtain_dep ⟨a, ha⟩ := KP.exists_pair (ZF.modelsKP hZF) κ κ
+  obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B a
   have spec x : M.mem x U ↔ M.mem x B ∨ x = κ := (hU x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun hh => hh.elim id id, Or.inl⟩))
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   have hPX := v_power_mem_l I hX hθ (ZF.v_mem_l I hZF hB hX hκ) hP
   refine ⟨B, U, hB, v_subset_mem_l I hX hPX (fun x hx => (hP x).mpr ?_), spec⟩
   rcases (spec x).mp hx with hx | rfl
@@ -450,12 +450,12 @@ theorem tn_names0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (n U N : Term d) 
     rintro (hi | rfl | ⟨x, hx, pair⟩)
     · exact vars a hi
     · exact point
-    · obtain ⟨b, hb, code⟩ := constants x hx
+    · obtain_dep ⟨b, hb, code⟩ := constants x hx
       exact kpair_unique_l M hKP.1 code pair ▸ hb
   · intro names
     refine ⟨fun a => (names a).mp, fun a ha => (names a).mpr (Or.inl ha),
       (names (n.eval ρ)).mpr (Or.inr (Or.inl rfl)), fun x hx => ?_⟩
-    obtain ⟨a, pair⟩ := (kp_pair_l hKP).total x x
+    obtain_dep ⟨a, pair⟩ := (kp_pair_l hKP).total x x
     exact ⟨a, (names a).mpr (Or.inr (Or.inr ⟨x, hx, pair⟩)), pair⟩
 
 variable (hKP : M.Models KP) in
@@ -498,7 +498,7 @@ theorem tt_pool0_rank_l (hZF : M.Models ZF) {d δ} (ρ : Env M d) (ω X n U D : 
   · rintro ⟨N, E, names, seq, prod⟩
     have hN := names.rank_mem_l (ZF.modelsKP hZF) hω hX hδ hωX hn hU
     have hE := ZF.v_fseq_mem_l I hZF hX hδ hω hωX hN seq
-    exact ⟨N, hN, E, hE, names, (spaces N E E seq hE).mpr rfl, prod⟩
+    exact_pack ⟨N, hN, E, hE, names, (spaces N E E seq hE).mpr rfl, prod⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -530,7 +530,7 @@ theorem tt_constants0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ B U : Te
 theorem tt_constants_rank_l (hZF : M.Models ZF) {δ Z κ B U : M.Domain}
     (hZ : V_d (kp_pair_l (ZF.modelsKP hZF)) δ Z) (hδ : M.IsLimitOrdinal δ) (hκ : M.mem κ δ)
     (hB : V_d (kp_pair_l (ZF.modelsKP hZF)) κ B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ) : M.mem U Z := by
-  obtain ⟨B', U', hB', hU', spec⟩ := tt_constants_exists_l hZF hZ hδ hκ
+  obtain_dep ⟨B', U', hB', hU', spec⟩ := tt_constants_exists_l hZF hZ hδ hκ
   have eqB := ZF.v_unique_l _ hZF hB' hB
   subst B'
   exact hZF.1.eq_of_same_members U' U (fun x => (spec x).trans (constants x).symm) ▸ hU'
@@ -562,7 +562,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原模板的自然数程序先于任何常量和名字列取定。 -/
 structure Tt_program_d (ω z : M.Domain) {d : Nat} (φ : Formula 1 d) : Prop where
@@ -575,32 +575,32 @@ structure Tt_program_d (ω z : M.Domain) {d : Nat} (φ : Formula 1 d) : Prop whe
 theorem tt_program_l {ω : M.Domain} (hω : M.IsOmega ω) {d : Nat}
     (φ : Formula 1 d) (hc : φ.FreeClosed) : ∃ z, ∃ v : Fin d → M.Domain,
       (∀ i, Num_d i.val (v i)) ∧ Tt_program_d hZF ω z φ := by
-  obtain ⟨a, m, F, k, v, form, nums, compile⟩ := source_compile_l I hZF hω φ hc
-  obtain ⟨z, code⟩ := sc_num_exists_l I hZF hω form
+  obtain_dep ⟨a, m, F, k, v, form, nums, compile⟩ := source_compile_l I hZF hω φ hc
+  obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
   refine ⟨z, v, nums, sc_num_natural_l I hZF hω code, fun c Z R f model ρ fn values => ?_⟩
-  obtain ⟨E, space⟩ := ZF.exists_functionSpace hZF I ω Z
+  obtain_dep ⟨E, space⟩ := ZF.exists_functionSpace hZF I ω Z
   exact (sc_sat_decode_l I hZF hω code).trans ((satisfies_decode_l I hZF.1 model form space).trans
     (compile Z R model.2.1 E space f ((space f).mpr fn) ρ (fun i => values i (v i) (nums i))))
 
 /-- 自然数程序与实际名字列组成原查询；证书不包含语义假设。 -/
-def Tt_code_d {d : Nat} (n U z p : M.Domain) (a : Fin d → M.Domain) : Prop :=
+noncomputable def Tt_code_d {d : Nat} (n U z p : M.Domain) (a : Fin d → M.Domain) : Prop :=
   ∃ N C b, Tn_names_d n U N ∧ Num_d d b ∧ Fn0_d b N C ∧ KPair_d M p z C ∧
     ∀ i x, Num_d i.val x → Rd_entry_d x (a i) C
 
 theorem tt_code_l {ω n U D z : M.Domain} (hω : M.IsOmega ω) (pool : Tt_pool_d I ω n U D)
     (hz : M.mem z ω) {d : Nat} (v a : Fin d → M.Domain) (hv : ∀ i, Num_d i.val (v i))
     (names : ∀ i, Tn_name_d n U (a i)) : ∃ p, M.mem p D ∧ Tt_code_d n U z p a := by
-  obtain ⟨N, E, hN, hE, hD⟩ := pool
-  obtain ⟨b, hb⟩ := num_exists_l (ZF.modelsKP hZF) d
-  obtain ⟨B, hB⟩ := ZF.exists_functionSpace hZF I b N
+  obtain_dep ⟨N, E, hN, hE, hD⟩ := pool
+  obtain_dep ⟨b, hb⟩ := num_exists_l (ZF.modelsKP hZF) d
+  obtain_dep ⟨B, hB⟩ := ZF.exists_functionSpace hZF I b N
   have injective : Function.Injective v := fun i j eq =>
     Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (eq.symm ▸ hv j))
-  obtain ⟨e, heB, params⟩ := senv_params_l I hZF hB ⟨n, (hN n).mpr (Or.inr (Or.inl rfl))⟩ v a injective
+  obtain_dep ⟨e, heB, params⟩ := senv_params_l I hZF hB ⟨n, (hN n).mpr (Or.inr (Or.inl rfl))⟩ v a injective
     (fun i => num_lt_l hZF.1 (hv i) hb i.isLt) (fun i => (hN (a i)).mpr (names i))
   have he := (hB e).mp heB
-  obtain ⟨p, hp⟩ := (I).total z e
+  obtain_dep ⟨p, hp⟩ := (I).total z e
   have hbω := num_mem_l hZF.1 hω hb
-  exact ⟨p, (hD p).mpr ⟨z, hz, e, (hE e).mpr ⟨b, hbω, he⟩, hp⟩,
+  exact_pack ⟨p, (hD p).mpr ⟨z, hz, e, (hE e).mpr ⟨b, hbω, he⟩, hp⟩,
     N, e, b, hN, hb, fn0_of_function_l (ZF.modelsKP hZF) he, hp,
     fun i x hx => (num_unique_l hZF.1 (hv i) hx) ▸ params i⟩
 
@@ -612,17 +612,17 @@ theorem Tt_code_d.read_l {ω n U D z p : M.Domain} (hω : M.IsOmega ω) (hzω : 
         (∀ i, Tn_value_d n s δ (a i) (ρ.bound i).val) →
         ∃ f, M.IsSetFunctionFromTo I f ω Z ∧ (∀ i x, Num_d i.val x → Rd_entry_d x (ρ.bound i).val f) ∧
           (M.mem p t ↔ Sc_sat_d I ω c z f) := by
-  obtain ⟨N, e, b, hN, hb, fn, hp, params⟩ := code
-  obtain ⟨N', E, hN', hE, hD⟩ := pool
+  obtain_dep ⟨N, e, b, hN, hb, fn, hp, params⟩ := code
+  obtain_dep ⟨N', E, hN', hE, hD⟩ := pool
   have eq := hZF.1.eq_of_same_members N' N (fun x => (hN' x).trans (hN x).symm)
   subst N'
   have he := fn0_function_l (ZF.modelsKP hZF) fn
   have hbω := num_mem_l hZF.1 hω hb
   have hpD := (hD p).mpr ⟨z, hzω, e, (hE e).mpr ⟨b, hbω, he⟩, hp⟩
   refine ⟨hpD, fun c Z R s δ t h ρ values => ?_⟩
-  obtain ⟨r, hr, fnr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n h.finite)
+  obtain_dep ⟨r, hr, fnr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n h.finite)
     h.tuple h.point h.constants hN (fn0_of_function_l (ZF.modelsKP hZF) he)
-  obtain ⟨f, hf, fnf⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fnr) h.point
+  obtain_dep ⟨f, hf, fnf⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fnr) h.point
   have match_params i x (hx : Num_d i.val x) : Rd_entry_d x (ρ.bound i).val f :=
     (hf.2 x (ρ.bound i).val).mpr ⟨num_mem_l hZF.1 hω hx, Or.inl
       ⟨num_lt_l hZF.1 hx hb i.isLt, (hr.2 x (ρ.bound i).val).mpr ⟨a i, params i x hx, values i⟩⟩⟩
@@ -635,9 +635,9 @@ theorem Tt_program_d.query_l {ω n U D z p : M.Domain} (hω : M.IsOmega ω)
       ∀ c Z R s δ t (h : Tt_realized_d I ω c Z R n s δ U D t)
         (ρ : Env (smdl_structure_l I (R := R) h.model.2.1) d),
         (∀ i, Tn_value_d n s δ (a i) (ρ.bound i).val) → (M.mem p t ↔ Formula.satisfies ρ φ) := by
-  obtain ⟨hp, read⟩ := code.read_l hZF hω program.natural pool
+  obtain_dep ⟨hp, read⟩ := code.read_l hZF hω program.natural pool
   refine ⟨hp, fun c Z R s δ t h ρ values => ?_⟩
-  obtain ⟨f, fn, params, truth⟩ := read c Z R s δ t h ρ values
+  obtain_dep ⟨f, fn, params, truth⟩ := read c Z R s δ t h ρ values
   exact truth.trans (program.read c Z R f h.model ρ fn params)
 
 /-- 查询在任何类型及实现出现之前固定；同一程序和实际名字列供全部模型读取。 -/
@@ -647,8 +647,8 @@ theorem tt_fixed_query_l {ω n U D : M.Domain} (hω : M.IsOmega ω) (pool : Tt_p
       ∀ c Z R s δ t (h : Tt_realized_d I ω c Z R n s δ U D t)
         (ρ : Env (smdl_structure_l I (R := R) h.model.2.1) d),
         (∀ i, Tn_value_d n s δ (a i) (ρ.bound i).val) → (M.mem p t ↔ Formula.satisfies ρ φ) := by
-  obtain ⟨z, v, nums, program⟩ := tt_program_l hZF hω φ hφ
-  obtain ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.natural v a nums names
+  obtain_dep ⟨z, v, nums, program⟩ := tt_program_l hZF hω φ hφ
+  obtain_dep ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.natural v a nums names
   exact ⟨p, hp, (program.query_l hZF hω pool code).2⟩
 
 theorem tt_source_l {ω c Z R n s δ U D t : M.Domain}
@@ -657,7 +657,7 @@ theorem tt_source_l {ω c Z R n s δ U D t : M.Domain}
     (ρ : Env (smdl_structure_l I (R := R) h.model.2.1) d) (a : Fin d → M.Domain)
     (names : ∀ i, Tn_name_d n U (a i)) (values : ∀ i, Tn_value_d n s δ (a i) (ρ.bound i).val) :
     ∃ p, M.mem p D ∧ (M.mem p t ↔ Formula.satisfies ρ φ) := by
-  obtain ⟨p, hp, read⟩ := tt_fixed_query_l hZF hω h.pool φ hφ a names
+  obtain_dep ⟨p, hp, read⟩ := tt_fixed_query_l hZF hω h.pool φ hφ a names
   exact ⟨p, hp, read c Z R s δ t h ρ values⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -686,7 +686,7 @@ set_predicate Tt_realized0_formula_d / tt_realized0_m (x0 x1 x2 x3 x4 x5 x6 x7 x
 theorem tt_realized0_closed_l : tt_realized0_m.FreeClosed := by
   simp -implicitDefEqProofs [tt_realized0_m, Definitional.Formula.FreeClosed]
 
-def tt_realized_m {d} (ω c X R n s δ U D t : Term d) : Formula 1 d :=
+noncomputable def tt_realized_m {d} (ω c X R n s δ U D t : Term d) : Formula 1 d :=
   tt_realized0_m.bind (fun i => [ω, c, X, R, n, s, δ, U, D, t].get i)
 
 @[simp] theorem tt_realized_closed_l {d} (ω c X R n s δ U D t : Term d)
@@ -696,7 +696,7 @@ def tt_realized_m {d} (ω c X R n s δ U D t : Term d) : Formula 1 d :=
     (tt_realized_m ω c X R n s δ U D t).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tt_realized0_closed_l
   simp only [Fin.forall_fin_succ]
-  exact ⟨hw, hc, hX, hR, hn, hs, hδ, hU, hD, ht, fun i => Fin.elim0 i⟩
+  exact_pack ⟨hw, hc, hX, hR, hn, hs, hδ, hU, hD, ht, fun i => Fin.elim0 i⟩
 
 theorem tt_realized_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω c X R n s δ U D t : Term d) :
     Formula.satisfies ρ (tt_realized_m ω c X R n s δ U D t) ↔
@@ -719,15 +719,15 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tn_names_source_l {ω c X R n U : M.Domain} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (model : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hn : M.mem n X) (hU : M.mem U X) : ∃ N, M.mem N X ∧ Tn_names_d n U N := by
-  obtain ⟨m, hm, succ⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).insert_l hn hn
-  obtain ⟨P, hP, prod⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).product U U hU hU
-  obtain ⟨B, hB, pair⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair m P hm hP
-  obtain ⟨D, hD, un⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).union B hB
+  obtain_dep ⟨m, hm, succ⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).insert_l hn hn
+  obtain_dep ⟨P, hP, prod⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).product U U hU hU
+  obtain_dep ⟨B, hB, pair⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair m P hm hP
+  obtain_dep ⟨D, hD, un⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).union B hB
   have cover a (name : Tn_name_d n U a) : M.mem a D := by
     apply (un a).mpr
     rcases name with hi | rfl | ⟨x, hx, cp⟩
@@ -736,7 +736,7 @@ theorem tn_names_source_l {ω c X R n U : M.Domain} (hω : M.IsOmega ω)
     · exact ⟨P, (pair P).mpr (Or.inr rfl), (prod a).mpr ⟨x, hx, x, hx, cp⟩⟩
   let φ : UnarySchema 2 := { code := closedₛ tn_name_m (.bound 1) (.bound 2) .newest }
   let ρ : Env M 2 := ⟨Fin.cases n (fun _ => U), fun _ => n⟩
-  obtain ⟨N, hN, sep⟩ := sc_separate_source_l I hZF hω hX model theory φ (by
+  obtain_dep ⟨N, hN, sep⟩ := sc_separate_source_l I hZF hω hX model theory φ (by
     simp only [schema_read, φ]
     exact tn_name_delta_l ..)
     ρ (Fin.cases hn (fun _ => hU)) hD
@@ -755,7 +755,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 名字、有限列空间与查询乘积的像由同一映射同时读取。 -/
 theorem Smap_d.type_frame_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
@@ -771,11 +771,11 @@ theorem Smap_d.type_frame_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
       (∀ p, M.mem p Y → (M.mem p D' ↔ ∃ z, M.mem z ω ∧ ∃ e, M.mem e T' ∧ KPair_d M p z e)) := by
   have ht := v_transitive_l I hX
   have hωj := hj.omega_l I hZF hω ht hY hm hn hωX
-  obtain ⟨N, T, names, seq, prod⟩ := pool
+  obtain_dep ⟨N, T, names, seq, prod⟩ := pool
   have hNX := names.rank_mem_l (ZF.modelsKP hZF) hω hX hθ hωX hnω hUX
   have hTX := ZF.v_fseq_mem_l I hZF hX hθ hω hωX hNX seq
-  obtain ⟨N', _, hN⟩ := hj.1.1.2.2 N hNX
-  obtain ⟨T', _, hT⟩ := hj.1.1.2.2 T hTX
+  obtain_dep ⟨N', _, hN⟩ := hj.1.1.2.2 N hNX
+  obtain_dep ⟨T', _, hT⟩ := hj.1.1.2.2 T hTX
   -- 名字域中的新常量由 j(U) 决定，变量名仍是同一个内部 n。
   let φ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (tn_name_m (.bound 3) (.bound 2) .newest)
   have tr := hj.forall_delta_l hZF hω ht hY hm hn φ (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
@@ -804,7 +804,7 @@ theorem Smap_d.type_frame_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
   simp only [χ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have prod' : ∀ p, M.mem p Y → (M.mem p D' ↔ ∃ z, M.mem z ω ∧ ∃ e, M.mem e T' ∧ KPair_d M p z e) :=
     tr.mp (fun p _ => prod p)
-  exact ⟨N, T, N', T', names, seq, prod, hN, hT, names', seq', prod'⟩
+  exact_pack ⟨N, T, N', T', names, seq, prod, hN, hT, names', seq', prod'⟩
 
 theorem Smap_d.type_pool_cover_l {ω θ X R Y S c d j n U U' D D' V E : M.Domain}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
@@ -813,16 +813,16 @@ theorem Smap_d.type_pool_cover_l {ω θ X R Y S c d j n U U' D D' V E : M.Domain
     (hUX : M.mem U X) (hU : Rd_entry_d U U' j) (hD : Rd_entry_d D D' j)
     (pool : Tt_pool_d I ω n U D) (pool' : Tt_pool_d I ω n V E)
     (hVU : M.MemberSubset V U') (hEY : M.MemberSubset E Y) : M.MemberSubset E D' := by
-  obtain ⟨N, T, N', T', _, _, _, _, _, names', seq', prod'⟩ :=
+  obtain_dep ⟨N, T, N', T', _, _, _, _, _, names', seq', prod'⟩ :=
     hj.type_frame_l hZF hω hX hθ hωX hY hm hn hnω hnj hUX hU hD pool
-  obtain ⟨N₀, T₀, names₀, seq₀, prod₀⟩ := pool'
+  obtain_dep ⟨N₀, T₀, names₀, seq₀, prod₀⟩ := pool'
   intro p hp
   have hpY := hEY p hp
-  obtain ⟨z, hz, e, he, code⟩ := (prod₀ p).mp hp
+  obtain_dep ⟨z, hz, e, he, code⟩ := (prod₀ p).mp hp
   have heY := (code.mem_l M hY hpY).2
-  obtain ⟨b, hb, fn⟩ := (seq₀ e).mp he
+  obtain_dep ⟨b, hb, fn⟩ := (seq₀ e).mp he
   have name_image a i (hia : Rd_entry_d i a e) : M.mem a N' := by
-    obtain ⟨q, hq, hqe⟩ := hia
+    obtain_dep ⟨q, hq, hqe⟩ := hia
     have haY := (hq.mem_l M hY (hY e heY q hqe)).2
     apply (names' a haY).mpr
     rcases (names₀ a).mp (fn.output_mem_of_pairMember ⟨q, hq, hqe⟩) with ha | ha | ⟨x, hx, pair⟩
@@ -843,8 +843,8 @@ theorem Smap_d.type_constants_cover_l {ω θ X R Y S c d j κ κ' B U U' L V : M
   classical
   have ht := v_transitive_l I hX
   have hBX := ZF.v_mem_l I hZF hB hX hκ
-  obtain ⟨B', hB'Y, hBB⟩ := hj.1.1.2.2 B hBX
-  obtain ⟨P, F, hP, hF, cert, _⟩ := vr_source_l hZF hX hθ hκ hB
+  obtain_dep ⟨B', hB'Y, hBB⟩ := hj.1.1.2.2 B hBX
+  obtain_dep ⟨P, F, hP, hF, cert, _⟩ := vr_source_l hZF hX hθ hκ hB
   have rank : Vr_d Y κ' B' := (hj.hierarchy_l hZF hω ht hY hm hn hκj hBB).mp
     ⟨P, F, hP, hF, fun t _ => cert t⟩
   have hκ' := hj.ordinal_l hZF hω ht hY hm hn hκj (hθ.1.mem hκ)
@@ -855,7 +855,7 @@ theorem Smap_d.type_constants_cover_l {ω θ X R Y S c d j κ κ' B U U' L V : M
     · exact hY κ' hκ'Y L (Structure.IsOrdinal.mem_of_properSubset hZF.1 (v_ordinal_l I hV) hκ'
         ⟨bound, fun hh => eq (hZF.1.eq_of_same_members L κ' hh)⟩ (KP.difference_exists_d (ZF.modelsKP hZF) L κ'))
   have hierarchy := (sc_hierarchy_iff_l hZF hω ht hY hm hn hj).mp (sc_v_hierarchy_l hZF hθ hX)
-  obtain ⟨W, hWY, hW⟩ := hierarchy L hLY (v_ordinal_l I hV)
+  obtain_dep ⟨W, hWY, hW⟩ := hierarchy L hLY (v_ordinal_l I hV)
   have eq := vr_agree_l hZF hY hWY hV cover hW
   subst W
   have sub := (rank.compare_l hZF hY hB'Y hWY hW bound).1

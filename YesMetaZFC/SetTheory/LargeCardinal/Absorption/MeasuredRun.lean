@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 高层行同时记录原低层返回图的精确限制、秩段的像和测度参数的像。 -/
 set_predicate Nm_high_row_d / nm_high_row_m (ω e U V F κ μ i A) in M using Z,I,Z.1 :=
@@ -25,14 +25,14 @@ private theorem nm_leg_unique_l {X Y s f g h : M.Domain}
     (fcomp : It_comp_d s f h) (gcomp : It_comp_d s g h) : f = g := by
   have move {f g} (fb : ∀ x y, Rd_entry_d x y f → M.mem x Y)
       (fcomp : It_comp_d s f h) (gcomp : It_comp_d s g h) x y (xy : Rd_entry_d x y f) : Rd_entry_d x y g := by
-    obtain ⟨a,_,ax⟩ := bij.2 x (fb x y xy)
-    obtain ⟨b,ab,by₀⟩ := (gcomp.2 a y).mp ((fcomp.2 a y).mpr ⟨x,ax,xy⟩)
+    obtain_dep ⟨a,_,ax⟩ := bij.2 x (fb x y xy)
+    obtain_dep ⟨b,ab,by₀⟩ := (gcomp.2 a y).mp ((fcomp.2 a y).mpr ⟨x,ax,xy⟩)
     exact bij.1.1.1.2 a b x ab ax ▸ by₀
   exact fg.eq_of_pairMember_iff Z.1 gg (fun x y => ⟨move fb fcomp gcomp x y,move gb gcomp fcomp x y⟩)
 
 variable (hZFC : M.Models ZFC)
-local notation "Z₀" => ZFC.models_zf_l hZFC
-local notation "J" => kp_pair_l (ZF.modelsKP Z₀)
+local_alias "Z₀" => ZFC.models_zf_l hZFC
+local_alias "J" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 在原树已经选出的返回枝上，内部自然数递归的每一个高层返回像均有
 实际传递实现。活动步直接施加同一扩展器，填充步保持原高层实现。 -/
@@ -71,26 +71,26 @@ theorem nm_branch_ranges_l
   have order := tree.diagram.order
   have a₀ := tree.root o ho
   have hX₀ := top.1.1.input_mem_of_pairMember xV
-  obtain ⟨_,eid,_⟩ := smap_identity_l J Z₀ (X := X) (c := a) hw
+  obtain_dep ⟨_,eid,_⟩ := smap_identity_l J Z₀ (X := X) (c := a) hw
   obtain ⟨_,owner₀⟩ := (tree.sources o a a₀).image_mem_l Z₀ mx.1 mx xt eid
   have wP := pt X hX₀ ω owner₀.omega_mem
   have wU := top.1.1.output_mem_of_pairMember (top.omega_l J Z₀ hw pt ut mp mt wP)
-  obtain ⟨_,S,full⟩ := ic_regular_model_l hZFC hw
+  obtain_dep ⟨_,S,full⟩ := ic_regular_model_l hZFC hw
     (ZF.v_ordinal_height_l Z₀ rankU (hw.isOrdinal kp) wU) regU rankU
-  obtain ⟨_,mt'⟩ := full.source.code
-  obtain ⟨_,eS⟩ := smem_unique_l J Z₀.1 mt' mt
+  obtain_dep ⟨_,mt'⟩ := full.source.code
+  obtain_dep ⟨_,eS⟩ := smem_unique_l J Z₀.1 mt' mt
   subst S
   have vRank := (top.hierarchy_l Z₀ hw pt ut mp mt kκ xV).mp rank
   let K : (smdl_structure_l J (R := S₀) mt.1.2.1).Domain := ⟨κ,top.1.1.output_mem_of_pairMember kκ⟩
   let M₀ : (smdl_structure_l J (R := S₀) mt.1.2.1).Domain := ⟨μ,top.1.1.output_mem_of_pairMember uμ⟩
   have targetMeasure : Nm_measure_d K M₀ :=
     (nm_measure_map_l Z₀ hw pt ut mp mt top (k' := K) (u' := M₀) kκ uμ).mp measure
-  obtain ⟨F,ff,fd,fs,rows⟩ := cone.collapse_returns_l Z₀ hw tree.diagram branch.subset ret cf cd table
+  obtain_dep ⟨F,ff,fd,fs,rows⟩ := cone.collapse_returns_l Z₀ hw tree.diagram branch.subset ret cf cd table
   obtain ⟨H₀,h₀⟩ := ZF.exists_range_of_setFunction Z₀ J top.1.1.1 top.1.1.2.1
-  obtain ⟨H,hH,steps⟩ := nm_range_table_l Z₀ (B := B) (T := T) (E := E) (C := C) (F := F) (U := U) (H₀ := H₀) hw
+  obtain_dep ⟨H,hH,steps⟩ := nm_range_table_l Z₀ (B := B) (T := T) (E := E) (C := C) (F := F) (U := U) (H₀ := H₀) hw
   have bo := (cone.domain o).mpr ⟨j,oj⟩
   have rootImage A (oa : Rd_entry_d o A H) : A = H₀ := by
-    obtain ⟨_,_,read⟩ := steps o A oa
+    obtain_dep ⟨_,_,read⟩ := steps o A oa
     apply Z₀.1.eq_of_same_members
     intro y
     refine (read y).trans ⟨?_,?_⟩
@@ -100,11 +100,11 @@ theorem nm_branch_ranges_l
       · exact (no bo).elim
       · exact hy
     · intro hy
-      obtain ⟨x,xy⟩ := (h₀ y).mp hy
+      obtain_dep ⟨x,xy⟩ := (h₀ y).mp hy
       exact ⟨top.1.1.output_mem_of_pairMember xy,Or.inr (Or.inr ⟨ho,hy⟩)⟩
-  refine ⟨F,H,ff,fd,fs,rows,hH,fun A oa => (rootImage A oa).symm ▸ h₀,?_,?_⟩
+  refine_pack ⟨F,H,ff,fd,fs,rows,hH,fun A oa => (rootImage A oa).symm ▸ h₀,?_,?_⟩
   · intro i A ia outside
-    obtain ⟨_,_,spec⟩ := steps i A ia
+    obtain_dep ⟨_,_,spec⟩ := steps i A ia
     exact Z₀.1.eq_of_same_members A U (fun y => (spec y).trans
       ⟨And.left,fun hy => ⟨hy,Or.inr (Or.inl outside)⟩⟩)
   let ρ : Env M 10 := ⟨fun i => [B,H,ω,e,U,V,F,κ,μ,T].get i,fun _ => ω⟩
@@ -124,16 +124,16 @@ theorem nm_branch_ranges_l
   apply (sat i).mpr
   intro bi D iD
   have iw := branch.subset i bi
-  obtain ⟨q,iq⟩ := (fd i).mp bi
+  obtain_dep ⟨q,iq⟩ := (fd i).mp bi
   obtain ⟨n,in₀⟩ := (cone.domain i).mp bi
-  obtain ⟨s,is⟩ := (cd i).mp iw
-  obtain ⟨L,rest,read⟩ := steps i D iD
+  obtain_dep ⟨s,is⟩ := (cd i).mp iw
+  obtain_dep ⟨L,rest,read⟩ := steps i D iD
   rcases omega_cases_eq_l kp hw ho iw with oi | ⟨ξ,_,succ⟩
   · subst i
     have nj := cone.function.2 o n j in₀ oj
     subst n
-    obtain ⟨Y,b,S,iso,my,es,eq₀,g,eg,jg,qg⟩ := rows o q s j a X R iq is oj a₀ mx.1
-    obtain ⟨id,fi,ids⟩ := fn0_identity_l kp X
+    obtain_dep ⟨Y,b,S,iso,my,es,eq₀,g,eg,jg,qg⟩ := rows o q s j a X R iq is oj a₀ mx.1
+    obtain_dep ⟨id,fi,ids⟩ := fn0_identity_l kp X
     have wid : Wc_iso_d X R X id := ⟨xt,fi,fun x hx => ⟨x,hx,(ids x x).mpr ⟨hx,rfl⟩⟩,
       fun x _ y _ z _ xz yz => ((ids x z).mp xz).2.trans ((ids y z).mp yz).2.symm,
       fun x hx y hy z _ w _ xz yw => by
@@ -159,11 +159,11 @@ theorem nm_branch_ranges_l
     · subst m
       exact hH.2.1.2 o A H₀ ma iD ▸ hy
     · exact (ho m mo).elim
-  · obtain ⟨m,c,b,b',f,p,pred,oc,pc,nc,edge,ep,moves⟩ := tree.steps ξ i iw succ
+  · obtain_dep ⟨m,c,b,b',f,p,pred,oc,pc,nc,edge,ep,moves⟩ := tree.steps ξ i iw succ
     have mi := (pred.2 m).mpr (Or.inr (order.refl m ((hw.isOrdinal kp).transitive i iw m pred.1)))
     have bm := branch.down m i mi bi
-    obtain ⟨A,mA⟩ := (hH.2.2 m).mp (branch.subset m bm)
-    obtain ⟨⟨r,Y,l,P₀,R₁,τ,k,u,mr,dr,mp,pt,top,hA,kκ,uμ,yV,cut⟩,mono⟩ :=
+    obtain_dep ⟨A,mA⟩ := (hH.2.2 m).mp (branch.subset m bm)
+    obtain_dep ⟨⟨r,Y,l,P₀,R₁,τ,k,u,mr,dr,mp,pt,top,hA,kκ,uμ,yV,cut⟩,mono⟩ :=
       (sat m).mp (ih m pred.1) bm A mA
     have advance (incl : M.MemberSubset A D) : Nm_range_order_d T H i D := by
       intro v P hvi vh y hy
@@ -171,22 +171,22 @@ theorem nm_branch_ranges_l
       · subst v
         exact hH.2.1.2 i P D vh iD ▸ hy
       · exact incl y (mono v P vm vh y hy)
-    obtain ⟨z,mz⟩ := (cone.domain m).mp bm
+    obtain_dep ⟨z,mz⟩ := (cone.domain m).mp bm
     obtain ⟨t,mt₀⟩ := (cd m).mp (branch.subset m bm)
-    obtain ⟨Y₁,T₁,my⟩ := tree.diagram.models m b pc
-    obtain ⟨N₁,S₁,mn⟩ := tree.diagram.models i b' nc
-    obtain ⟨Y₂,b₀,W₁,cy,my',et,er,g,eg,zg,tg⟩ := rows m r t z b Y₁ T₁ mr mt₀ mz pc my
-    obtain ⟨N₂,b₁,W₂,cn,mn',es,eq,g',eg',ng',sg'⟩ := rows i q s n b' N₁ S₁ iq is in₀ nc mn
+    obtain_dep ⟨Y₁,T₁,my⟩ := tree.diagram.models m b pc
+    obtain_dep ⟨N₁,S₁,mn⟩ := tree.diagram.models i b' nc
+    obtain_dep ⟨Y₂,b₀,W₁,cy,my',et,er,g,eg,zg,tg⟩ := rows m r t z b Y₁ T₁ mr mt₀ mz pc my
+    obtain_dep ⟨N₂,b₁,W₂,cn,mn',es,eq,g',eg',ng',sg'⟩ := rows i q s n b' N₁ S₁ iq is in₀ nc mn
     have eY := dr.eq Z₀.1 er.1.1.2.1
     subst Y₂
     have zn := cone.toIt_embedding_d.comp_l Z₀ tree.diagram branch.subset edge mz in₀
     have fg : It_comp_d f g' g := by
       refine ⟨zg.1,fun x y => (zg.2 x y).trans ⟨?_,?_⟩⟩
       · rintro ⟨a,xa,ay⟩
-        obtain ⟨w,xw,wa⟩ := (zn.2 x a).mp xa
+        obtain_dep ⟨w,xw,wa⟩ := (zn.2 x a).mp xa
         exact ⟨w,xw,(ng'.2 w y).mpr ⟨a,wa,ay⟩⟩
       · rintro ⟨w,xw,wy⟩
-        obtain ⟨a,wa,ay⟩ := (ng'.2 w y).mp wy
+        obtain_dep ⟨a,wa,ay⟩ := (ng'.2 w y).mp wy
         exact ⟨a,(zn.2 x a).mpr ⟨w,xw,wa⟩,ay⟩
     have mL := (rest.2 m A).mpr ⟨pred.1,mA⟩
     have lf : M.IsSetFunction J L := ⟨rest.1,fun x a b xa xb =>
@@ -205,7 +205,7 @@ theorem nm_branch_ranges_l
       have fm := tree.diagram.elementary ξ i f c Y₁ T₁ c Y₁ T₁ edge pc nc my mn
       have gg : g = g' := eg.1.1.1.1.eq_of_pairMember_iff Z₀.1 eg'.1.1.1.1
         (fun x y => (fg.2 x y).trans ⟨fun ⟨z,xz,zy⟩ => (identity x z xz).symm ▸ zy,fun xy => by
-          obtain ⟨z,_,xz⟩ := fm.1.1.2.2 x (eg'.1.1.input_mem_of_pairMember xy)
+          obtain_dep ⟨z,_,xz⟩ := fm.1.1.2.2 x (eg'.1.1.input_mem_of_pairMember xy)
           exact ⟨z,xz,identity x z xz ▸ xy⟩⟩)
       subst g'
       have rq := nm_leg_unique_l Z₀ (cy.bijection_l kp) er.1.1.1.1 eq.1.1.1.1
@@ -213,17 +213,17 @@ theorem nm_branch_ranges_l
       subst q
       have da : D = A := Z₀.1.eq_of_same_members D A (fun y => (readStep y).trans
         ⟨fun ⟨_,h⟩ => h.elim And.right (fun h => by
-          obtain ⟨_,_,_,_,_,_,_,_,_,⟨_,hp,_⟩,_⟩ := h
-          obtain ⟨s,_,_,_,hp⟩ := hp
+          obtain_dep ⟨_,_,_,_,_,_,_,_,_,⟨_,hp,_⟩,_⟩ := h
+          obtain_dep ⟨s,_,_,_,hp⟩ := hp
           exact (empty s ((hp s).mpr (Or.inl rfl))).elim),
           fun hy => by
-            obtain ⟨x,xy⟩ := (hA y).mp hy
+            obtain_dep ⟨x,xy⟩ := (hA y).mp hy
             exact ⟨top.1.1.output_mem_of_pairMember xy,Or.inl ⟨empty,hy⟩⟩⟩)
       subst D
       exact ⟨⟨r,Y,l,P₀,R₁,τ,k,u,iq,dr,mp,pt,top,hA,kκ,uμ,yV,cut⟩,advance (fun _ h => h)⟩
     · obtain ⟨s₀,xs⟩ := (cd ξ).mp ((tree.diagram.model_domain ξ).mpr ⟨c,oc⟩)
-      obtain ⟨X₁,R₂,mx₁⟩ := tree.diagram.models ξ c oc
-      obtain ⟨X₂,c',R₃,cx,mx',ex⟩ := table ξ s₀ c X₁ R₂ xs oc mx₁
+      obtain_dep ⟨X₁,R₂,mx₁⟩ := tree.diagram.models ξ c oc
+      obtain_dep ⟨X₂,c',R₃,cx,mx',ex⟩ := table ξ s₀ c X₁ R₂ xs oc mx₁
       obtain ⟨j₀,hj₀⟩ := tree.diagram.map_l Z₀ (order.root_l Z₀ ho ξ ((tree.diagram.model_domain ξ).mpr ⟨c,oc⟩))
       have zj := tree.diagram.elementary o ξ j₀ a X R c X₁ R₂ hj₀ a₀ oc mx.1 mx₁
       have owner := root.map_l Z₀ hw mx₁ zj
@@ -233,7 +233,7 @@ theorem nm_branch_ranges_l
       have hm := (nm_measure_map_l Z₀ hw pt ut mp mt top (k := k₁) (u := u₁)
         (k' := K) (u' := M₀) kκ uμ).mpr targetMeasure
       have vr := (top.hierarchy_l Z₀ hw pt ut mp mt kκ yV).mpr vRank
-      obtain ⟨κ₁,L₁,f₁,κ₂,L₂,f₂,j₂,p₂,h,pay,kk,ll,ff₀,_,_,ky,⟨_,high⟩,eh,back,_,l₂,P₂,R₂',j₃,τ₂,
+      obtain_dep ⟨κ₁,L₁,f₁,κ₂,L₂,f₂,j₂,p₂,h,pay,kk,ll,ff₀,_,_,ky,⟨_,high⟩,eh,back,_,l₂,P₂,R₂',j₃,τ₂,
         model,trans,up,rt,comm,own,lowcut,cut',Nv,_,image,k₂,u₂,_,_,krt,urt,_,_⟩ :=
         active.measured_collapse_l hZFC (tree.sources ξ c oc) (tree.sources m b pc) mx₁ my mn mx' my' mn'
           cx cy cn ex et es (ZF.modelsKP (ZFC.models_zf_l (owner.native_l J Z₀ hw))) power mv vt eg' er
@@ -241,7 +241,7 @@ theorem nm_branch_ranges_l
       have hq := nm_leg_unique_l Z₀ (cn.bijection_l kp) eh.1.1.1.1 eq.1.1.1.1
         (fun _ _ => eh.1.1.input_mem_of_pairMember) (fun _ _ => eq.1.1.input_mem_of_pairMember) back sg'
       subst h
-      obtain ⟨K₁,_,κK⟩ := er.1.1.2.2 κ₂ ky
+      obtain_dep ⟨K₁,_,κK⟩ := er.1.1.2.2 κ₂ ky
       have kk' := ((cut.2 κ₂ K₁).mp κK).2
       have values y := nm_active_value_read_l Z₀ (ω := ω) (U := U) (A := A)
         cf ex.1.1.1 ff er.1.1.1 pay xs kk ll mr κK iq (y := y)
@@ -251,16 +251,16 @@ theorem nm_branch_ranges_l
         refine (readStep y).trans ⟨?_,?_⟩
         · rintro ⟨_,h⟩
           have v := h.elim (fun ⟨empty,_⟩ => by
-            obtain ⟨_,hp,_⟩ := pay
-            obtain ⟨s,_,_,_,hs⟩ := hp
+            obtain_dep ⟨_,hp,_⟩ := pay
+            obtain_dep ⟨s,_,_,_,hs⟩ := hp
             exact (empty s ((hs s).mpr (Or.inl rfl))).elim) (values y).mp
           exact (image y).mpr ((seeded y).mpr v)
         · rintro ⟨x,xy⟩
           exact ⟨rt.1.1.output_mem_of_pairMember xy,
             Or.inr ((values y).mpr ((seeded y).mp ((image y).mp ⟨x,xy⟩)))⟩
       have incl y (hy : M.mem y A) : M.mem y D := by
-        obtain ⟨x,xy⟩ := (hA y).mp hy
-        obtain ⟨z,_,zy⟩ := (comm.2 x y).mp xy
+        obtain_dep ⟨x,xy⟩ := (hA y).mp hy
+        obtain_dep ⟨z,_,zy⟩ := (comm.2 x y).mp xy
         exact (out y).mpr ⟨z,zy⟩
       exact ⟨⟨q,N₂,l₂,P₂,R₂',τ₂,k₂.val,u₂.val,iq,eq.1.1.2.1,model,trans,rt,out,krt,urt,Nv,cut'⟩,advance incl⟩
 

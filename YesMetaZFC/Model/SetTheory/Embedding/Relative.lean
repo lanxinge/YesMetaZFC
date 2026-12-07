@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两个完整低层经同一原关系根交换原公式；三个高模型均使用自己的关系。 -/
 theorem smap_peer_l {ω b B R x X S y Y T π σ C₀ C D H K f g : M.Domain}
@@ -57,11 +57,11 @@ theorem smap_numeric_peer_l {ω b B R w z x X S y Y T π σ C₀ C D : M.Domain}
     rcases low i with eq | hi
     · have eq' := (same i).symm.trans eq
       exact ⟨w, eq.symm ▸ jn.1, eq'.symm ▸ kn.1⟩
-    · obtain ⟨a, _, hna⟩ := numbers.injection.1.2.2 (ρ.bound i).val hi
+    · obtain_dep ⟨a, _, hna⟩ := numbers.injection.1.2.2 (ρ.bound i).val hi
       exact ⟨a, jn.2 _ _ hna, (same i) ▸ kn.2 _ _ hna⟩
-  obtain ⟨v, images⟩ := Classical.axiomOfChoice values
-  obtain ⟨f, left, cf⟩ := rr_layer_mem_l I hZF mx xt (j.1.1.output_mem_of_pairMember iC) ct
-  obtain ⟨g, right, dg⟩ := rr_layer_mem_l I hZF my yt (k.1.1.output_mem_of_pairMember iD) dt
+  obtain_dep ⟨v, images⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨f, left, cf⟩ := rr_layer_mem_l I hZF mx xt (j.1.1.output_mem_of_pairMember iC) ct
+  obtain_dep ⟨g, right, dg⟩ := rr_layer_mem_l I hZF my yt (k.1.1.output_mem_of_pairMember iD) dt
   exact smap_peer_l hZF hω mb mx.1 my.1 j k left right iC iD nc nd φ hc ρ η v
     (fun i => (ρ.bound i).val) (fun i => (η.bound i).val)
     (fun i => (images i).1) (fun i => (images i).2)
@@ -81,24 +81,24 @@ theorem Smap_d.layer_map_l {ω b B R u U S π C V H K f g : M.Domain}
   have read x y : φ.denote ρ x y ↔ ∃ a b, Rd_entry_d x a f ∧ Rd_entry_d a b π ∧ Rd_entry_d y b g := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   have unique x y z (hy : φ.denote ρ x y) (hz : φ.denote ρ x z) : y = z := by
-    obtain ⟨a, b, ha, hab, hb⟩ := (read x y).mp hy
-    obtain ⟨a', b', ha', hab', hb'⟩ := (read x z).mp hz
+    obtain_dep ⟨a, b, ha, hab, hb⟩ := (read x y).mp hy
+    obtain_dep ⟨a', b', ha', hab', hb'⟩ := (read x z).mp hz
     have ea := left.injection.1.1.2 x a a' ha ha'
     have eb := hj.1.1.1.2 a b b' hab (ea.symm ▸ hab')
     exact right.injection.2 y z b hb (eb.symm ▸ hb')
-  obtain ⟨t, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := V) (by
+  obtain_dep ⟨t, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := V) (by
     intro x hx
-    obtain ⟨a, ha, hxa⟩ := left.injection.1.2.2 x hx
-    obtain ⟨b, _, hab⟩ := hj.1.1.2.2 a ha
+    obtain_dep ⟨a, ha, hxa⟩ := left.injection.1.2.2 x hx
+    obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a ha
     have hb := (hj.relation_l I hZF hω mb mu hab hHK).mp ((left.image a).mpr ⟨x, hx, hxa⟩)
-    obtain ⟨y, _, hyb⟩ := (right.image b).mp hb
+    obtain_dep ⟨y, _, hyb⟩ := (right.image b).mp hb
     exact ⟨y, (read x y).mpr ⟨a, b, hxa, hab, hyb⟩⟩)
     (fun x _ y z => unique x y z) (fun x y _ hy =>
       ((read x y).mp hy).elim fun a ha => ha.elim fun b hb => right.injection.1.input_mem_of_pairMember hb.2.2)
   refine ⟨t, ⟨fn, ?_⟩, fun x y => (spec x y).trans (and_congr Iff.rfl (read x y))⟩
   intro x y z hx hy
-  obtain ⟨a, b, ha, hab, hb⟩ := (read x z).mp ((spec x z).mp hx).2
-  obtain ⟨a', b', ha', hab', hb'⟩ := (read y z).mp ((spec y z).mp hy).2
+  obtain_dep ⟨a, b, ha, hab, hb⟩ := (read x z).mp ((spec x z).mp hx).2
+  obtain_dep ⟨a', b', ha', hab', hb'⟩ := (read y z).mp ((spec y z).mp hy).2
   have eb := right.injection.1.1.2 z b b' hb hb'
   have ea := hj.1.2 a a' b hab (eb.symm ▸ hab')
   exact left.injection.2 x y a ha (ea.symm ▸ ha')
@@ -115,13 +115,13 @@ theorem Smap_d.relative_image_l {ω b B R u U S π C V H K f g : M.Domain}
   have values (i : Fin n) : ∃ t : (smdl_structure_l I (R := R) mb.2.1).Domain ×
       (smdl_structure_l I (R := S) mu.2.1).Domain × (rt_model_l V nv).Domain,
       Rd_entry_d (ρ.bound i).val t.1.val f ∧ Rd_entry_d t.1.val t.2.1.val π ∧ Rd_entry_d t.2.2.val t.2.1.val g := by
-    obtain ⟨x, hx, hix⟩ := left.injection.1.2.2 (ρ.bound i).val (ρ.bound i).property
-    obtain ⟨y, hy, hxy⟩ := hj.1.1.2.2 x hx
+    obtain_dep ⟨x, hx, hix⟩ := left.injection.1.2.2 (ρ.bound i).val (ρ.bound i).property
+    obtain_dep ⟨y, hy, hxy⟩ := hj.1.1.2.2 x hx
     have inK : Rd_entry_d y K S := (hj.relation_l I hZF hω mb mu hxy hHK).mp
       ((left.image x).mpr ⟨(ρ.bound i).val, (ρ.bound i).property, hix⟩)
-    obtain ⟨z, hz, hzy⟩ := (right.image y).mp inK
+    obtain_dep ⟨z, hz, hzy⟩ := (right.image y).mp inK
     exact ⟨(⟨x, hx⟩, ⟨y, hy⟩, ⟨z, hz⟩), hix, hxy, hzy⟩
-  obtain ⟨v, hv⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice values
   have inhabited := nv
   obtain ⟨z⟩ := inhabited
   let η : Env (rt_model_l V nv) n := ⟨fun i => (v i).2.2, fun _ => z⟩

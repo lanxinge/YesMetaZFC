@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在传递 KP 源内分离，返回的集合按背景成员关系逐点读取。 -/
 theorem il_delta_separate_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
@@ -16,7 +16,7 @@ theorem il_delta_separate_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.
   let L := smdl_structure_l I (R := R) src.1.2.1
   let a : L.Domain := ⟨A,aX⟩
   let ξ : Env L n := ⟨fun i => ⟨ρ.bound i,params i⟩,fun _ => a⟩
-  obtain ⟨B,sep⟩ := KP.separation_exists_d kp φ ξ a
+  obtain_dep ⟨B,sep⟩ := KP.separation_exists_d kp φ ξ a
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
   have read (x : L.Domain) : φ.toUnarySchema.denote ξ x ↔ φ.toUnarySchema.denote ρ x.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
@@ -25,7 +25,7 @@ theorem il_delta_separate_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.
   refine ⟨B.val,B.property,fun x => ⟨?_,?_⟩⟩
   · intro h
     let y : L.Domain := ⟨x,tr B.val B.property x h⟩
-    obtain ⟨u,v⟩ := (sep y).mp ((mem y B).mpr h)
+    obtain_dep ⟨u,v⟩ := (sep y).mp ((mem y B).mpr h)
     exact ⟨(mem y a).mp u,(read y).mp v⟩
   · rintro ⟨h,v⟩
     let y : L.Domain := ⟨x,tr A aX x h⟩
@@ -46,11 +46,11 @@ theorem il_delta_collect_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.T
     exact (smem_delta_image_l I src tr φ.delta0 ((ξ.push x).push y)).trans
       (Formula.closed_env_l φ.code.erase φ.toBinarySchema.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
   obtain ⟨B,collect⟩ := KP.collection_exists_d kp φ ξ a (fun x hx => by
-    obtain ⟨y,hy,h⟩ := total x.val ((mem x a).mp hx)
+    obtain_dep ⟨y,hy,h⟩ := total x.val ((mem x a).mp hx)
     exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mpr h⟩)
   refine ⟨B.val,B.property,fun x hx => ?_⟩
   let x₀ : L.Domain := ⟨x,tr A aX x hx⟩
-  obtain ⟨y,hy,h⟩ := collect x₀ ((mem x₀ a).mpr hx)
+  obtain_dep ⟨y,hy,h⟩ := collect x₀ ((mem x₀ a).mpr hx)
   exact ⟨y.val,(mem y B).mp hy,(read x₀ y).mp h⟩
 
 /-- 源的任一实际 rudimentary 运算可在 KP 中先构造，再用 Δ₀ 绝对性读回。 -/
@@ -63,7 +63,7 @@ theorem il_rudimentary_of_kp_l (K : M.Models KP) {c X R : M.Domain}
   let a₀ : L.Domain := ⟨a,ha⟩
   let b₀ : L.Domain := ⟨b,hb⟩
   let c₀ : L.Domain := ⟨c,hc⟩
-  obtain ⟨p,hp⟩ := rd_fun_exists_l kp k a₀ b₀ c₀
+  obtain_dep ⟨p,hp⟩ := rd_fun_exists_l kp k a₀ b₀ c₀
   let ρ : Env L 4 := ⟨fun i => [a₀,b₀,c₀,p].get i,fun _ => p⟩
   let a' : Term 4 := .bound 0
   let b' : Term 4 := .bound 1

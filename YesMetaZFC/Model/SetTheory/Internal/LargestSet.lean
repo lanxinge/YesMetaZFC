@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sr_top_d (Y X : M.Domain) : Prop := M.mem X Y ∧ ∀ a, M.mem a Y → M.MemberSubset a X
+noncomputable def Sr_top_d (Y X : M.Domain) : Prop := M.mem X Y ∧ ∀ a, M.mem a Y → M.MemberSubset a X
 
 theorem Sr_top_d.unique_l (hE : Extensional M) {Y X Z : M.Domain} (h : Sr_top_d Y X) (k : Sr_top_d Y Z) : X = Z :=
   hE.eq_of_same_members X Z (fun x => ⟨k.2 X h.1 x, h.2 Z k.1 x⟩)
@@ -29,27 +29,27 @@ set_predicate Sr_top_code_d / sr_top_code_m (b G w) in M using I :=
 
 theorem Sr_top_code_d.extend_l {ω m G l H z b w : M.Domain}
     (h : Sr_top_code_d I b G w) (e : Sbuild_d I ω m G l H z) : Sr_top_code_d I b H w := by
-  obtain ⟨i, j, a, d, f, t, u, v, hi, hj, ha, hd, hf, ht, hu, hv, hw⟩ := h
-  exact ⟨i, j, a, d, f, t, u, v, hi, hj, ha.extend_l I e, hd.extend_l I e, hf.extend_l I e,
+  obtain_dep ⟨i, j, a, d, f, t, u, v, hi, hj, ha, hd, hf, ht, hu, hv, hw⟩ := h
+  exact_pack ⟨i, j, a, d, f, t, u, v, hi, hj, ha.extend_l I e, hd.extend_l I e, hf.extend_l I e,
     ht.extend_l I e, hu.extend_l I e, hv.extend_l I e, hw.extend_l I e⟩
 
 theorem sr_top_build_l (hZF : M.Models ZF) {ω b m G : M.Domain} (hω : M.IsOmega ω)
     (hb : M.mem b ω) (hG : Sfm_d I ω m G) : ∃ l H w, Sbuild_d I ω m G l H w ∧ Sr_top_code_d I b H w := by
-  obtain ⟨i, hi, hiω⟩ := hω.1.2 b hb
-  obtain ⟨j, hj, hjω⟩ := hω.1.2 i hiω
-  obtain ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hjω hiω
-  obtain ⟨m₂, G₂, h₂, a₂⟩ := sr_rel_add_l I hZF hω h₁.program hjω hb
-  obtain ⟨m₃, G₃, h₃, a₃⟩ := sr_nor_add_l I hZF hω h₂.program (h₂.span m h₁.root) (h₂.span m h₁.root)
-  obtain ⟨m₄, G₄, h₄, a₄⟩ := sr_nor_add_l I hZF hω h₃.program h₃.root (h₃.span m₁ h₂.root)
-  obtain ⟨m₅, G₅, h₅, a₅⟩ := sr_ex_add_l I hZF hω h₄.program hjω h₄.root
-  obtain ⟨m₆, G₆, h₆, a₆⟩ := sr_ex_add_l I hZF hω h₅.program hiω h₅.root
-  obtain ⟨l, H, h₇, a₇⟩ := sr_nor_add_l I hZF hω h₆.program h₆.root h₆.root
+  obtain_dep ⟨i, hi, hiω⟩ := hω.1.2 b hb
+  obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hiω
+  obtain_dep ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hjω hiω
+  obtain_dep ⟨m₂, G₂, h₂, a₂⟩ := sr_rel_add_l I hZF hω h₁.program hjω hb
+  obtain_dep ⟨m₃, G₃, h₃, a₃⟩ := sr_nor_add_l I hZF hω h₂.program (h₂.span m h₁.root) (h₂.span m h₁.root)
+  obtain_dep ⟨m₄, G₄, h₄, a₄⟩ := sr_nor_add_l I hZF hω h₃.program h₃.root (h₃.span m₁ h₂.root)
+  obtain_dep ⟨m₅, G₅, h₅, a₅⟩ := sr_ex_add_l I hZF hω h₄.program hjω h₄.root
+  obtain_dep ⟨m₆, G₆, h₆, a₆⟩ := sr_ex_add_l I hZF hω h₅.program hiω h₅.root
+  obtain_dep ⟨l, H, h₇, a₇⟩ := sr_nor_add_l I hZF hω h₆.program h₆.root h₆.root
   have e₆ := h₆.comp I h₇
   have e₅ := h₅.comp I e₆
   have e₄ := h₄.comp I e₅
   have e₃ := h₃.comp I e₄
   have e₂ := h₂.comp I e₃
-  exact ⟨l, H, m₆, h₁.comp I e₂, i, j, m, m₁, m₂, m₃, m₄, m₅, hi, hj,
+  exact_pack ⟨l, H, m₆, h₁.comp I e₂, i, j, m, m₁, m₂, m₃, m₄, m₅, hi, hj,
     a₁.extend_l I e₂, a₂.extend_l I e₃, a₃.extend_l I e₄, a₄.extend_l I e₅,
     a₅.extend_l I e₆, a₆.extend_l I h₇, a₇⟩
 
@@ -69,15 +69,15 @@ theorem Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X : M.
     (hω : M.IsOmega ω) (hG : Sfm_d I ω m G) (h : Sr_top_code_d I b G w)
     (hm : Smem_d I c Y S) (hY : M.TransitiveSet Y) (hD : M.IsFunctionSpace I D ω Y)
     (hg : M.mem g D) (hx : M.PairMember I b X g) : Ssat_d I Y S D G m w g ↔ Sr_top_d Y X := by
-  obtain ⟨i, j, a, d, e, t, u, v, hi, hj, ha, hd, he, ht, hu, hv, hw⟩ := h
-  obtain ⟨ca, hca, opa⟩ := ha
-  obtain ⟨cd, hcd, opd⟩ := hd
-  obtain ⟨ce, hce, ope⟩ := he
-  obtain ⟨ct, hct, opt⟩ := ht
-  obtain ⟨cu, hcu, opu⟩ := hu
-  obtain ⟨cv, hcv, opv⟩ := hv
-  obtain ⟨cw, hcw, opw⟩ := hw
-  obtain ⟨V, hV⟩ := seval_exists_l I hZF Y S D G hG.2.1.1
+  obtain_dep ⟨i, j, a, d, e, t, u, v, hi, hj, ha, hd, he, ht, hu, hv, hw⟩ := h
+  obtain_dep ⟨ca, hca, opa⟩ := ha
+  obtain_dep ⟨cd, hcd, opd⟩ := hd
+  obtain_dep ⟨ce, hce, ope⟩ := he
+  obtain_dep ⟨ct, hct, opt⟩ := ht
+  obtain_dep ⟨cu, hcu, opu⟩ := hu
+  obtain_dep ⟨cv, hcv, opv⟩ := hv
+  obtain_dep ⟨cw, hcw, opw⟩ := hw
+  obtain_dep ⟨V, hV⟩ := seval_exists_l I hZF Y S D G hG.2.1.1
   have refs := (hG.2.2 a ca hca).refs_l I (ZF.modelsKP hZF) opa
   have hjOrd := hω.members_areOrdinals (ZF.modelsKP hZF) j refs.1
   have hbj := hjOrd.transitive i hj.predecessor_mem b hi.predecessor_mem
@@ -104,11 +104,11 @@ theorem Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X : M.
     constructor
     · rintro ⟨A, g', hA, ui, truth⟩
       have hg' := (hD g').mpr (ui.function_l I fn refs.2 hA)
-      obtain ⟨B, g'', hB, uj, truth⟩ := (ssat_exists_l I hZF hG hV hcu opu hg').mp truth
+      obtain_dep ⟨B, g'', hB, uj, truth⟩ := (ssat_exists_l I hZF hG hV hcu opu hg').mp truth
       exact ⟨A, B, hA, hB, (body A g' B g'' hA hB ui uj).mp truth⟩
     · rintro ⟨A, B, hA, hB, hBA, hBX⟩
-      obtain ⟨g', ui, fg⟩ := senv_update_exists_l I hZF fn refs.2 hA
-      obtain ⟨g'', uj, _⟩ := senv_update_exists_l I hZF fg refs.1 hB
+      obtain_dep ⟨g', ui, fg⟩ := senv_update_exists_l I hZF fn refs.2 hA
+      obtain_dep ⟨g'', uj, _⟩ := senv_update_exists_l I hZF fg refs.1 hB
       exact ⟨A, g', hA, ui, (ssat_exists_l I hZF hG hV hcu opu ((hD g').mpr fg)).mpr
         ⟨B, g'', hB, uj, (body A g' B g'' hA hB ui uj).mpr ⟨hBA, hBX⟩⟩⟩
   rw [ssat_nor_l I hZF hG hV hcw opw hg, or_self, bad]

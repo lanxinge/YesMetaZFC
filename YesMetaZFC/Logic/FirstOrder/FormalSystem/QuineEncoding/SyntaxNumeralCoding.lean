@@ -24,7 +24,7 @@ set_option autoImplicit false
 /-! ## 宿主结构码 -/
 
 /-- 有限 numeral 的直接 Quine 结构码。 -/
-def syntax_numeral_code : Nat → Code
+noncomputable def syntax_numeral_code : Nat → Code
   | 0 => const_codeₘ(numₘ(FunctionSymbol.emptySet.ctorIdx))
   | number + 1 =>
       app_codeₘ(
@@ -48,7 +48,7 @@ theorem syntax_numeral_code_eq_quote_term (number : Nat) :
 
 /-! ## 对象侧递归定义 -/
 
-def syntax_numeral_code_condition {bound free : SetContext}
+noncomputable def syntax_numeral_code_condition {bound free : SetContext}
     (number candidate : SetTerm bound free) : SetFormula bound free :=
   let numberOne := number.weakenFree SetSort.set
   let candidateOne := candidate.weakenFree SetSort.set
@@ -66,18 +66,18 @@ def syntax_numeral_code_condition {bound free : SetContext}
               syntax_numeral_code_term predecessor,
               code_nilₘ)))).existsFreeTop SetSort.set)
 
-def syntax_numeral_code_definition_instance {bound free : SetContext}
+noncomputable def syntax_numeral_code_definition_instance {bound free : SetContext}
     (number candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ≐ₘ syntax_num_codeₘ(number)) ↔ₘ
     syntax_numeral_code_condition number candidate
 
-def syntax_numeral_code_definition_axiom : SetSentence :=
+noncomputable def syntax_numeral_code_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (syntax_numeral_code_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
 
-def syntax_numeral_coding_theory : SetTheory :=
+noncomputable def syntax_numeral_coding_theory : SetTheory :=
   Theory.insert syntax_numeral_code_definition_axiom
     formal_language_encoding_theory
 

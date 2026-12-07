@@ -12,15 +12,15 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
 
-abbrev pureContext_m (parameters : SetContext) := parameters.map PureCompletedStage.interpretation.sort
+noncomputable abbrev pureContext_m (parameters : SetContext) := parameters.map PureCompletedStage.interpretation.sort
 
 /-- 纯参数列的变量回到对应源槽位；只递归变量，不遍历公式。 -/
-def sourceVariable_m : {parameters : SetContext} → {s : _root_.YesMetaZFC.SetTheory.SetSort} →
+noncomputable def sourceVariable_m : {parameters : SetContext} → {s : _root_.YesMetaZFC.SetTheory.SetSort} →
     Variable (pureContext_m parameters) s → Variable parameters SetSort.set
   | .set :: _, _, .here => .here
   | _ :: _, _, .there v => .there (sourceVariable_m v)
 
-def embed_m {parameters : SetContext} (φ : OpenFormula ℒ (pureContext_m parameters)) :
+noncomputable def embed_m {parameters : SetContext} (φ : OpenFormula ℒ (pureContext_m parameters)) :
     SetOpenFormula parameters :=
   formula PureSentenceTransfer.inclusion_m (fun {s} (v : Variable [] s) => nomatch v)
     (fun v => .fvar (sourceVariable_m v)) φ
@@ -37,7 +37,7 @@ noncomputable def sourceEnv_m {ℳ : Structure.{0,0,0,x} ℒ}
     (fun {s} (v : Variable [] s) => nomatch v)
     (fun v => .fvar (mapVariable PureCompletedStage.interpretation v))
 
-def reductEnv_m {𝒩 : Structure.{0,0,0,x} signature} {parameters : SetContext}
+noncomputable def reductEnv_m {𝒩 : Structure.{0,0,0,x} signature} {parameters : SetContext}
     (env : Env 𝒩 [] parameters) : Env (PureProjectEmbedding.reduct 𝒩) [] (pureContext_m parameters) :=
   sourceEnv (PureSentenceTransfer.reductExpansion_m 𝒩) env
     (fun {s} (v : Variable [] s) => nomatch v) (fun v => .fvar (sourceVariable_m v))

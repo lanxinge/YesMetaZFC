@@ -21,18 +21,18 @@ theorem ch_compatible_initial_l (hZFC : M.Models ZFC) {ω δ V W a b t H c R B :
       Ssub_d I c d H R X S ∧ Selem_d I ω c d ∧ M.MemberSubset B X ∧ M.CardinalLessOrEqual I X ω ∧
       M.mem a X ∧ M.mem b X ∧ M.mem x a ∧ Ch_hit_d a X x ∧ M.mem y b ∧ Ch_hit_d b X y := by
   have Z := ZFC.models_zf_l hZFC
-  obtain ⟨p,hp,_,pa,pb⟩ := ct_common_refine_l I Z hω limit rank ha hb ht ta tb
-  obtain ⟨_,U,K,union,stationary⟩ := hp.1
+  obtain_dep ⟨p,hp,_,pa,pb⟩ := ct_common_refine_l I Z hω limit rank ha hb ht ta tb
+  obtain_dep ⟨_,U,K,union,stationary⟩ := hp.1
   have hU := ft_support_rank_l I Z rank hp.1.1 union
   have UH : M.MemberSubset U H := fun x hx => hVH x ((v_transitive_l I rank) U hU x hx)
-  obtain ⟨X,d,S,sx,ex,bx,count,z,hz,trace⟩ := ch_stationary_initial_l I hZFC hω model hBH smallB UH ⟨stationary,hp.2⟩
-  obtain ⟨_,A,_,ua,_⟩ := ha.1
-  obtain ⟨_,D,_,ub,_⟩ := hb.1
+  obtain_dep ⟨X,d,S,sx,ex,bx,count,z,hz,trace⟩ := ch_stationary_initial_l I hZFC hω model hBH smallB UH ⟨stationary,hp.2⟩
+  obtain_dep ⟨_,A,_,ua,_⟩ := ha.1
+  obtain_dep ⟨_,D,_,ub,_⟩ := hb.1
   have readA := ft_le_read_l Z.1 union ua pa
   have readB := ft_le_read_l Z.1 union ub pb
-  obtain ⟨x,hx,capA⟩ := readA.2 z hz
-  obtain ⟨y,hy,capB⟩ := readB.2 z hz
-  exact ⟨X,d,S,x,y,sx,ex,bx,count,bx a haB,bx b hbB,hx,
+  obtain_dep ⟨x,hx,capA⟩ := readA.2 z hz
+  obtain_dep ⟨y,hy,capB⟩ := readB.2 z hz
+  exact_pack ⟨X,d,S,x,y,sx,ex,bx,count,bx a haB,bx b hbB,hx,
     ch_hit_of_trace_l ua (trace.comp_l readA.1 capA),hy,
     ch_hit_of_trace_l ub (trace.comp_l readB.1 capB)⟩
 

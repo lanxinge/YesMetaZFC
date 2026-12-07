@@ -1,4 +1,4 @@
-import Lean
+import Lean.Elab.Tactic.Basic
 import YesMetaZFC.Model.ZFC.FiniteAxiomModels
 
 /-! # 有限公理基的模型装配

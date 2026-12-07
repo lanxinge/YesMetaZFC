@@ -14,7 +14,7 @@ namespace BA_alg
 variable {B : Type u} (𝔹 : BA_alg B)
 
 /-- 下上切割闭包。 -/
-def cut_l (S : B → Prop) (a : B) : Prop :=
+noncomputable def cut_l (S : B → Prop) (a : B) : Prop :=
   ∀ b, (∀ c, S c → 𝔹.le c b) → 𝔹.le a b
 
 theorem subset_cut_l {S : B → Prop} {a : B} (h : S a) : 𝔹.cut_l S a :=
@@ -43,27 +43,27 @@ theorem lower_l {a b : B} (h : 𝔹.le a b) (k : I.mem b) : I.mem a :=
 theorem bot_mem_l : I.mem 𝔹.bot := I.closed _ (fun b _ => 𝔹.bot_le b)
 
 /-- 切割同时是理想；完备化并非把所有理想误称为布尔代数。 -/
-def ideal_l : Ideal_l 𝔹 where
+noncomputable def ideal_l : Ideal_l 𝔹 where
   mem := I.mem
   bot_mem := I.bot_mem_l
   downward h k := I.lower_l k h
   join_mem := fun h k => I.closed _ (fun c hc =>
     (𝔹.join_le_iff _ _ c).mpr ⟨hc _ h, hc _ k⟩)
 
-def principal_l (a : B) : 𝔹.Cut_l where
+noncomputable def principal_l (a : B) : 𝔹.Cut_l where
   mem b := 𝔹.le b a
   closed _ h := h a (fun _ k => k)
 
-def closure_l (S : B → Prop) : 𝔹.Cut_l where
+noncomputable def closure_l (S : B → Prop) : 𝔹.Cut_l where
   mem := 𝔹.cut_l S
   closed _ h b hb := h b (fun _ k => k b hb)
 
-def meet_l : 𝔹.Cut_l where
+noncomputable def meet_l : 𝔹.Cut_l where
   mem a := I.mem a ∧ J.mem a
   closed a h := ⟨I.closed a (𝔹.cut_mono_l (fun _ k => k.1) a h),
     J.closed a (𝔹.cut_mono_l (fun _ k => k.2) a h)⟩
 
-def imp_l : 𝔹.Cut_l where
+noncomputable def imp_l : 𝔹.Cut_l where
   mem a := ∀ b, I.mem b → J.mem (𝔹.meet a b)
   closed a h b hb := J.closed _ (fun c hc =>
     (𝔹.le_imp_iff a b c).mp (h (𝔹.imp b c) (fun d hd =>
@@ -98,7 +98,7 @@ theorem double_neg_l :
     rwa [𝔹.meet_comm] at h₁
 
 /-- 完备布尔代数的实际运算与全部律。 -/
-def algebra_l : CB_alg 𝔹.Cut_l where
+noncomputable def algebra_l : CB_alg 𝔹.Cut_l where
   le I J := ∀ a, I.mem a → J.mem a
   bot := principal_l 𝔹.bot
   le_refl _ _ := id

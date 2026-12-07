@@ -28,7 +28,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
   intro e emap full S
   let r (x y : {x : E.Domain // E.mem x (e C)}) := Rd_entry_d x.val y.val S
   have empty : ∃ t, Name_d M B t := by
-    obtain ⟨z,hz⟩ := KP.exists_empty kp
+    obtain_dep ⟨z,hz⟩ := KP.exists_empty kp
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have ext := ext_extensional_l Q U
   have pair := val_pair_l kp wf (ground_setlike_l M) empty g
@@ -41,9 +41,9 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
     image_ordinal_l e ei full kp.1 (ext_foundation_l Q U) h
   have ωE := il_aux_omega_image_l kp wf ext e ei full hw
   have insert (a p : E.Domain) : ∃ A, ∀ x, E.mem x A ↔ E.mem x a ∨ x = p := by
-    obtain ⟨s,hs⟩ := pair p p
-    obtain ⟨w,hw⟩ := pair a s
-    obtain ⟨A,hA⟩ := union w
+    obtain_dep ⟨s,hs⟩ := pair p p
+    obtain_dep ⟨w,hw⟩ := pair a s
+    obtain_dep ⟨A,hA⟩ := union w
     refine ⟨A,fun x => (hA x).trans ⟨?_,?_⟩⟩
     · rintro ⟨y,hy,hx⟩
       rcases (hw y).mp hy with rfl | rfl
@@ -56,16 +56,16 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
   · intro bad
     have notrel : ¬ Wf_rel_d (e C) S := by
       intro well
-      obtain ⟨α,F,_,rank,down⟩ := il_weak_rank_l kp sep power enum wf O g gb e emap full well
+      obtain_dep ⟨α,F,_,rank,down⟩ := il_weak_rank_l kp sep power enum wf O g gb e emap full well
       have acc (a : E.Domain) : ∀ x : {x : E.Domain // E.mem x (e C)}, Rd_entry_d x.val a F → Acc r x := by
         induction a using (ext_wf_l Q U).induction with
         | h a ih =>
           intro x xa
           refine .intro x fun y yx => ?_
-          obtain ⟨b,_,yb⟩ := rank.2.1 y.val y.property
+          obtain_dep ⟨b,_,yb⟩ := rank.2.1 y.val y.property
           exact ih b (down b a y.val x.val yb xa yx) y yb
       exact bad ⟨fun x => by
-        obtain ⟨a,_,xa⟩ := rank.2.1 x.val x.property
+        obtain_dep ⟨a,_,xa⟩ := rank.2.1 x.val x.property
         exact acc a x xa⟩
     have badSet : ∃ Y, E.MemberSubset Y (e C) ∧ (∃ a, E.mem a Y) ∧
         ∀ x, E.mem x Y → ∃ y, E.mem y Y ∧ Rd_entry_d y x S := by
@@ -79,8 +79,8 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
       apply no
       refine ⟨Y,sub,ne,fun x hx => ?_⟩
       exact Classical.byContradiction (fun h => none ⟨x,hx,fun y hy edge => h ⟨y,hy,edge⟩⟩)
-    obtain ⟨Y,sub,⟨a,ha⟩,down⟩ := badSet
-    obtain ⟨ν,L,on,fn,onto⟩ := enum C
+    obtain_dep ⟨Y,sub,⟨a,ha⟩,down⟩ := badSet
+    obtain_dep ⟨ν,L,on,fn,onto⟩ := enum C
     let η : Env M 3 := ⟨fun i => [ν,C,L].get i,fun _ => ν⟩
     have fnE : Fn0_d (e ν) (e C) (e L) := (fn0_sat_l ext (image_env_l e η) ..).mp
       ((delta0_image_l e ei full (fn0_delta_l (.bound (0 : Fin 3)) (.bound 1) (.bound 2)) η).mp
@@ -88,9 +88,9 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have entry i j R := image_entry_iff_l e ei full (KP.exists_pair kp) ext i j R
     have ontoE x (hx : E.mem x (e C)) : ∃ i, E.mem i (e ν) ∧ Rd_entry_d i x (e L) := by
       obtain ⟨y,hy,rfl⟩ := (full C x).mp hx
-      obtain ⟨i,hi,iy⟩ := onto y hy
+      obtain_dep ⟨i,hi,iy⟩ := onto y hy
       exact ⟨e i,mem.mpr hi,(entry i y L).mp iy⟩
-    obtain ⟨z,zero,zw⟩ := hw.1.1
+    obtain_dep ⟨z,zero,zw⟩ := hw.1.1
     have oz : ∀ x, ¬ E.mem x (e z) := fun x h => ((full z x).mp h).elim fun a ha => zero a ha.1
     have pred x (hx : E.mem x (e ω)) : x = e z ∨ ∃ i, E.mem i (e ω) ∧ E.SuccessorOf x i := by
       obtain ⟨n,nw,rfl⟩ := (full ω x).mp hx
@@ -98,12 +98,12 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
       · exact .inl (congrArg e (kp.1.eq_of_same_members n z (fun x => iff_of_false (o x) (zero x))))
       · exact .inr ⟨e i,mem.mpr iw,image_successor_l (hEN := ext) e ei full kp.1 s⟩
     let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := .mem ..}
-    obtain ⟨W,hW⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ω⟩ ω
+    obtain_dep ⟨W,hW⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ω⟩ ω
     have ord i j : Rd_entry_d i j (e W) ↔ E.mem i (e ω) ∧ E.mem j (e ω) ∧ E.mem i j := by
       constructor
       · intro h
-        obtain ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full (fun p hp => by
-          obtain ⟨x,_,y,_,c,_⟩ := (hW p).mp hp
+        obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full (fun p hp => by
+          obtain_dep ⟨x,_,y,_,c,_⟩ := (hW p).mp hp
           exact ⟨x,y,c⟩) i j).mp h
         have h := (hW.entry_l kp).mp xy
         exact ⟨mem.mpr h.1,mem.mpr h.2.1,mem.mpr h.2.2⟩
@@ -111,24 +111,24 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
         obtain ⟨x,xw,rfl⟩ := (full ω i).mp iw
         obtain ⟨y,yw,rfl⟩ := (full ω j).mp jw
         exact (entry x y W).mp ((hW.entry_l kp).mpr ⟨xw,yw,mem.mp ij⟩)
-    obtain ⟨P,hP⟩ := KP.kprod_exists_l kp ω C
+    obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω C
     have prod := image_product_l (hEM := kp.1) (hPM := KP.exists_pair kp) (hEN := ext) (hPN := pair) e ei full hP
-    obtain ⟨P',H,eq,pow⟩ := il_weak_ground_power_l kp sep power wf O g gb P
+    obtain_dep ⟨P',H,eq,pow⟩ := il_weak_ground_power_l kp sep power wf O g gb P
     have same : P' = e P := Subtype.ext (eq.trans (emap P).symm)
-    obtain ⟨f,ff,next⟩ := wf_least_descent_l ext sepE pair union insert (ordinal (hw.isOrdinal kp)) oz pred ord
+    obtain_dep ⟨f,ff,next⟩ := wf_least_descent_l ext sepE pair union insert (ordinal (hw.isOrdinal kp)) oz pred ord
       (ordinal on) fnE ontoE prod (same ▸ pow) sub ha down
     exact ⟨f,ff.mono_target_l sub,next⟩
   · rintro ⟨f,ff,next⟩ h
     have well : Wf_rel_d (e C) S := by
       intro A low ne
-      obtain ⟨x,xA⟩ := ne
+      obtain_dep ⟨x,xA⟩ := ne
       have min (x : {x : E.Domain // E.mem x (e C)}) (hx : E.mem x.val A) :
           ∃ a, E.mem a A ∧ ∀ y, E.mem y A → ¬ Rd_entry_d y a S := by
         induction x using h.induction with
         | h x ih =>
           classical
           by_cases t : ∃ y, E.mem y A ∧ Rd_entry_d y x.val S
-          · obtain ⟨y,hy,edge⟩ := t
+          · obtain_dep ⟨y,hy,edge⟩ := t
             exact ih ⟨y,low y hy⟩ edge hy
           · exact ⟨x.val,hx,fun y hy edge => t ⟨y,hy,edge⟩⟩
       exact min ⟨x,low x xA⟩ xA
@@ -185,12 +185,12 @@ theorem il_aux_descent_absolute_l {F : Structure.{v}} (extF : Extensional F)
       induction x using well.induction with
       | h x ih =>
         intro i iw ix
-        obtain ⟨j,jis,jw⟩ := ωF.1.2 i iw
-        obtain ⟨z,zC,jz⟩ := fn.2.1 j jw
+        obtain_dep ⟨j,jis,jw⟩ := ωF.1.2 i iw
+        obtain_dep ⟨z,zC,jz⟩ := fn.2.1 j jw
         obtain ⟨y,yC,rfl⟩ := (kf (e C) z).mp zC
         exact ih ⟨y,yC⟩ ((entry y x.val S).mpr (down i j (k x.val) (k y) jis ix jz)) j jw jz
-    obtain ⟨i,_,iw⟩ := ωF.1.1
-    obtain ⟨z,zC,iz⟩ := fn.2.1 i iw
+    obtain_dep ⟨i,_,iw⟩ := ωF.1.1
+    obtain_dep ⟨z,zC,iz⟩ := fn.2.1 i iw
     obtain ⟨x,xC,rfl⟩ := (kf (e C) z).mp zC
     exact none ⟨x,xC⟩ i iw iz
 

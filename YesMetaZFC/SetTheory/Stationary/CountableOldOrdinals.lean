@@ -7,8 +7,8 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (h : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l h
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l h
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 用泛型中的较大支撑同时覆盖 α 和 ω，再将支撑的可数性限制到 α。 -/
 theorem ct_old_ordinal_count_l {ω δ V Q R α : M.Domain} (hw : M.IsOmega ω) (hω : M.mem ω δ)
@@ -24,8 +24,8 @@ theorem ct_old_ordinal_count_l {ω δ V Q R α : M.Domain} (hw : M.IsOmega ω) (
       (e α) (e ω) := by
   have av := ZF.v_ordinal_mem_l I Z rank hα
   have wv := ZF.v_ordinal_mem_l I Z rank hω
-  obtain ⟨Y,yV,ay,wy⟩ := v_joint_bound_l I rank av wv
-  obtain ⟨A,X,gA,union,cover⟩ := ct_generic_support_l h hw lim rank carrier order gen yV
+  obtain_dep ⟨Y,yV,ay,wy⟩ := v_joint_bound_l I rank av wv
+  obtain_dep ⟨A,X,gA,union,cover⟩ := ct_generic_support_l h hw lim rank carrier order gen yV
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)

@@ -44,11 +44,11 @@ theorem value_truth_l (hZF : M.Models ZF) {U : M.Domain → Prop} (hU : Generic_
   · rintro ⟨p, hp, a, s, ha, hs, hmem⟩
     exact ⟨e a, image_kpair_l e he ha, (qval_mem_forcing_l O hZF hU (hv a s hs) hf).mp ⟨p, hp, hmem⟩⟩
   · rintro ⟨v, hvp, hvF⟩
-    obtain ⟨a, ha⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total x y
+    obtain_dep ⟨a, ha⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total x y
     have hve : v = e a := kpair_unique_l E (extension_ext_l O hZF hU) hvp (image_kpair_l e he ha)
-    obtain ⟨s, hs, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
-    obtain ⟨p, hp, hmem⟩ := (qval_mem_forcing_l O hZF hU (hv a s hs) hf).mpr (hve ▸ hvF)
-    exact ⟨p, hp, a, s, ha, hs, hmem⟩
+    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
+    obtain_dep ⟨p, hp, hmem⟩ := (qval_mem_forcing_l O hZF hU (hv a s hs) hf).mpr (hve ▸ hvF)
+    exact_pack ⟨p, hp, a, s, ha, hs, hmem⟩
 
 /-- 在实际良基弱源上，从规范有序对名直接读取真实求值图的条目。 -/
 theorem value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -70,12 +70,12 @@ theorem value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact ⟨i a,image_kpair_l (N := SmallGraph.sg_structure) i full c,
       (val_mem_forcing_l O kp sep g (eval check) val).mp ⟨p,hp,forces⟩⟩
   · rintro ⟨a,c,h⟩
-    obtain ⟨d,dc⟩ := (kp_pair_l kp).total x y
+    obtain_dep ⟨d,dc⟩ := (kp_pair_l kp).total x y
     have eq := kpair_unique_l SmallGraph.sg_structure SmallGraph.sg_extensional c
       (image_kpair_l (N := SmallGraph.sg_structure) i full dc)
-    obtain ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
-    obtain ⟨p,hp,hp'⟩ := (val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)
-    exact ⟨p,hp,d,s,dc,check,hp'⟩
+    obtain_dep ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
+    obtain_dep ⟨p,hp,hp'⟩ := (val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)
+    exact_pack ⟨p,hp,d,s,dc,check,hp'⟩
 
 /-- 排除碰撞的一个条件下，每个旧值的可能原像集合在地模型内可数。 -/
 theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
@@ -94,9 +94,9 @@ theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
   have hφ y q : φ.denote ρ y q ↔ Below_d M B R z q p ∧ Value_d M B R z b f q y x := by
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
-  obtain ⟨g, hg, hgp⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := B) (by
+  obtain_dep ⟨g, hg, hgp⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := B) (by
     intro y hy
-    obtain ⟨_, q, hq, hv⟩ := (hD y).mp hy
+    obtain_dep ⟨_, q, hq, hv⟩ := (hD y).mp hy
     exact ⟨q, hq.1, (hφ y q).mpr ⟨hq, hv⟩⟩)
   have hgq {y q} (h : M.PairMember I y q g) := (hφ y q).mp (hgp y q h)
   have hu {y v q r} (hy : M.PairMember I y q g) (hv : M.PairMember I v r g)
@@ -104,36 +104,36 @@ theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
     classical
     apply Classical.byContradiction
     intro hyv
-    obtain ⟨w, hwq, hwr⟩ := hqr
+    obtain_dep ⟨w, hwq, hwr⟩ := hqr
     have hqp := (hgq hy).1
     have hrp := (hgq hv).1
     apply hn w (below_trans_l O hp hwq hqp)
-    exact ⟨x, y, v, hx, ((hD y).mp (hg.input_mem_of_pairMember hy)).1,
+    exact_pack ⟨x, y, v, hx, ((hD y).mp (hg.input_mem_of_pairMember hy)).1,
       ((hD v).mp (hg.input_mem_of_pairMember hv)).1, hyv,
       value_lower_l O b f y x q w hqp.1 hwq (hgq hy).2,
       value_lower_l O b f v x r w hrp.1 ⟨hwq.1, hwq.2.1, hwr⟩ (hgq hv).2⟩
-  obtain ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hg.1 hg.2.1
+  obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hg.1 hg.2.1
   have hanti : Antichain_d M B R z A := by
     refine ⟨fun q hq => ?_, fun q r hq hr hqr => ?_⟩
-    · obtain ⟨y, hy⟩ := (hA q).mp hq
+    · obtain_dep ⟨y, hy⟩ := (hA q).mp hq
       exact ⟨(hgq hy).1.1, (hgq hy).1.2.1⟩
-    · obtain ⟨y, hy⟩ := (hA q).mp hq
-      obtain ⟨v, hv⟩ := (hA r).mp hr
+    · obtain_dep ⟨y, hy⟩ := (hA q).mp hq
+      obtain_dep ⟨v, hv⟩ := (hA r).mp hr
       exact hg.1.2 y q r hy (hu hy hv hqr ▸ hv)
   have hginj : M.IsSetInjectionFromTo I g D A := by
     refine ⟨⟨hg.1, hg.2.1, fun y hy => ?_⟩, fun y v q hy hv => ?_⟩
-    · obtain ⟨q, _, hyq⟩ := hg.2.2 y hy
+    · obtain_dep ⟨q, _, hyq⟩ := hg.2.2 y hy
       exact ⟨q, (hA q).mpr ⟨y, hyq⟩, hyq⟩
     · have hq := (hgq hy).1
       exact hu hy hv ⟨q, below_refl_l O hq.1 hq.2.1, O.refl q hq.1⟩
-  obtain ⟨F, hF⟩ := hc A hanti
+  obtain_dep ⟨F, hF⟩ := hc A hanti
   exact ZF.exists_compositionInjection hZF I hginj hF
 
 variable (hZFC : M.Models ZFC) {U : M.Domain → Prop} (hU : Generic_d M B R z U)
-local notation "E" => extension_l M (ZFC.models_zf_l hZFC) B R z U
-local notation "J" => kpair_interpretation_l E (extension_ext_l O (ZFC.models_zf_l hZFC) hU)
+local_alias "E" => extension_l M (ZFC.models_zf_l hZFC) B R z U
+local_alias "J" => kpair_interpretation_l E (extension_ext_l O (ZFC.models_zf_l hZFC) hU)
   (internal_pair_l O (ZFC.models_zf_l hZFC) hU)
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))
 include hZFC hU
 
 /-- 反链大小有界时，旧集合的新小子集有实际地模型覆盖；界允许超过内部 ω。 -/
@@ -146,8 +146,8 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
     (hT : (E).MemberSubset T (e X)) (ht : (E).CardinalLessOrEqual J T (e A)) :
     ∃ Y, M.MemberSubset Y X ∧ M.CardinalLessOrEqual I Y W ∧ (E).MemberSubset T (e Y) := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨F, hf⟩ := ht
-  obtain ⟨f, _, hF⟩ := value_name_l F
+  obtain_dep ⟨F, hf⟩ := ht
+  obtain_dep ⟨f, _, hF⟩ := value_name_l F
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push A).push X
   let ν : UnarySchema 7 := {
     code := closedₛ collision_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -158,7 +158,7 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
     exact hyv (hi (hf.2 (e y) (e v) (e x)
       ((value_truth_l O hZF hU hb e he hv hF y x).mp ⟨p, hp, hxy⟩)
       ((value_truth_l O hZF hU hb e he hv hF v x).mp ⟨p, hp, hxv⟩)))
-  obtain ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
+  obtain_dep ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
   let δ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push p
   let φ : BinarySchema 6 := {
     code := closedₛ .existsE (.conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
@@ -173,7 +173,7 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, binary_pred_sat_l]
     rfl
-  obtain ⟨Y, hY'⟩ := ZF.separation_exists_d hZF ψ (δ.push A) X
+  obtain_dep ⟨Y, hY'⟩ := ZF.separation_exists_d hZF ψ (δ.push A) X
   have hY y : M.mem y Y ↔ M.mem y X ∧ ∃ x, M.mem x A ∧ φ.denote δ x y :=
     (hY' y).trans (and_congr_right fun _ => hψ y)
   have hbound : M.CardinalLessOrEqual I Y W := by
@@ -183,16 +183,16 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
         rw [hD y, hφ x y]
         exact ⟨fun h => ⟨((hY y).mp h.1).1, h.2⟩,
           fun h => ⟨(hY y).mpr ⟨h.1, x, hx, (hφ x y).mpr h.2⟩, h.2⟩⟩
-      obtain ⟨g, hg⟩ := ccc_fiber_l O hZFC hc (hU.proper p hp).1 hx hn hd
-      obtain ⟨k, hk⟩ := hμκ
+      obtain_dep ⟨g, hg⟩ := ccc_fiber_l O hZFC hc (hU.proper p hp).1 hx hn hd
+      obtain_dep ⟨k, hk⟩ := hμκ
       exact ZF.exists_compositionInjection hZF I hg hk
     · exact fun y hy => ((hY y).mp hy).2
   refine ⟨Y, fun y hy => ((hY y).mp hy).1, hbound, fun y hy => ?_⟩
   obtain ⟨x, hx, rfl⟩ := (he X y).mp (hT y hy)
-  obtain ⟨v, hvA, hxv⟩ := hf.1.2.2 (e x) hy
+  obtain_dep ⟨v, hvA, hxv⟩ := hf.1.2.2 (e x) hy
   obtain ⟨a, ha, rfl⟩ := (he A v).mp hvA
-  obtain ⟨q, hq, hqv⟩ := (value_truth_l O hZF hU hb e he hv hF x a).mpr hxv
-  obtain ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+  obtain_dep ⟨q, hq, hqv⟩ := (value_truth_l O hZF hU hb e he hv hF x a).mpr hxv
+  obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
   have hr' := hU.proper r hr
   exact (he Y (e x)).mpr ⟨x, (hY x).mpr ⟨hx, a, ha, (hφ a x).mpr ⟨r, ⟨hr'.1, hr'.2, hrp⟩,
     value_lower_l O b f x a q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hqv⟩⟩, rfl⟩
@@ -206,11 +206,11 @@ theorem ccc_injection_bound_l {ω κ X Y W b}
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     {F} (hf : (E).IsSetInjectionFromTo J F (e Y) (e X)) : M.CardinalLessOrEqual I Y W := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨A, _, hA, hYA⟩ := ccc_set_cover_l O hZFC hU hc hb hωκ hX hW e hi he hv
+  obtain_dep ⟨A, _, hA, hYA⟩ := ccc_set_cover_l O hZFC hU hc hb hωκ hX hW e hi he hv
     (show (E).MemberSubset (e Y) (e Y) from fun _ h => h) ⟨F, hf⟩
-  obtain ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset Y A from
+  obtain_dep ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset Y A from
     fun y hy => (image_member_l e hi he).mp (hYA (e y) ((image_member_l e hi he).mpr hy)))
-  obtain ⟨K, hK⟩ := hA
+  obtain_dep ⟨K, hK⟩ := hA
   exact ZF.exists_compositionInjection hZF I hG hK
 
 /-- 可数链条件反射到任意旧无限基数的基数上界。 -/
@@ -221,11 +221,11 @@ theorem ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc : Ccc_d M I 
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     (h : (E).CardinalLessOrEqual J (e Y) (e κ)) : M.CardinalLessOrEqual I Y κ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I κ κ
-  obtain ⟨F, hF⟩ := h
+  obtain_dep ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I κ κ
+  obtain_dep ⟨F, hF⟩ := h
   obtain ⟨i, hiκ⟩ := ZF.exists_identityBijection hZF I κ
-  obtain ⟨g, hg⟩ := ccc_injection_bound_l O hZFC hU hc hb hκ.2 ⟨i, hiκ.1⟩ hW e hi he hv hF
-  obtain ⟨k, hk⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
+  obtain_dep ⟨g, hg⟩ := ccc_injection_bound_l O hZFC hU hc hb hκ.2 ⟨i, hiκ.1⟩ hW e hi he hv hF
+  obtain_dep ⟨k, hk⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hκ.1, Structure.Equinumerous.refl hZF I κ⟩ hW
     (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hκ)
   exact ZF.exists_compositionInjection hZF I hg hk
@@ -242,20 +242,20 @@ theorem ccc_infinite_cardinal_l {ω κ b} (hω : M.IsOmega ω) (hc : Ccc_d M I �
   have hωE := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
     (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
   have hωc := ZF.omega_cardinal_l J hE hωE
-  obtain ⟨g, hg⟩ := hκ.2
+  obtain_dep ⟨g, hg⟩ := hκ.2
   have hgE := image_injection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hg
   refine ⟨⟨image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ.1.1, ?_⟩, ⟨e g, hgE⟩⟩
   intro β hβ hβκ
   obtain ⟨α, hακ, rfl⟩ := (he κ β).mp hβ
-  obtain ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I (hκ.1.1.mem hακ)
-  obtain ⟨f, hf⟩ := hβκ.symm hE J
-  obtain ⟨j, hj⟩ := hμ.2.symm hZF I
+  obtain_dep ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I (hκ.1.1.mem hακ)
+  obtain_dep ⟨f, hf⟩ := hβκ.symm hE J
+  obtain_dep ⟨j, hj⟩ := hμ.2.symm hZF I
   have hjE := image_injection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hj.1
   have hκμE := ZF.exists_compositionInjection hE J hf.1 hjE
   classical
   by_cases hωμ : M.CardinalLessOrEqual I ω μ
-  · obtain ⟨r, hr⟩ := ccc_cardinal_reflect_l O hZFC hU hω hc ⟨hμ.1, hωμ⟩ hb e hi he hv hκμE
-    obtain ⟨s, hs⟩ := hμ.2
+  · obtain_dep ⟨r, hr⟩ := ccc_cardinal_reflect_l O hZFC hU hω hc ⟨hμ.1, hωμ⟩ hb e hi he hv hκμE
+    obtain_dep ⟨s, hs⟩ := hμ.2
     have hκα := ZF.exists_compositionInjection hZF I hr hs.1
     have hακ' := ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive α hακ)
     exact hκ.1.2 α hακ (ZF.equinumerous_of_cardinalLessOrEqual hZF I hακ' hκα)
@@ -266,7 +266,7 @@ theorem ccc_infinite_cardinal_l {ω κ b} (hω : M.IsOmega ω) (hc : Ccc_d M I �
         exact False.elim (hωμ (heq.symm ▸ ZF.exists_inclusionInjection hZF I (fun _ h => h)))
       · exact hμω
       · exact False.elim (hωμ (ZF.exists_inclusionInjection hZF I (hμ.1.1.transitive ω hωμ')))
-    obtain ⟨r, hr⟩ := hκμE
+    obtain_dep ⟨r, hr⟩ := hκμE
     have hωμE := ZF.exists_compositionInjection hE J hgE hr
     have hμωE := (image_member_l e hi he).mpr hμω
     have hμω' := ZF.exists_inclusionInjection hE J ((hωE.isOrdinal (ZF.modelsKP hE)).transitive (e μ) hμωE)

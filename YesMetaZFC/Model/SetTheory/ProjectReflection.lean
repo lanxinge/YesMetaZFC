@@ -17,8 +17,8 @@ theorem countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensional M
         ∃ e : Nat → (reduct A.structure_m).Domain, Function.Surjective e := by
   obtain ⟨d⟩ := M.nonempty
   let f (k : Nat) : M.Domain := if h : k < n then a ⟨k, h⟩ else d
-  obtain ⟨A, hA, ha, e, he⟩ := SetTheory.countable_elementary_l (model_l M) f
-  refine ⟨A, hA, ?_, ?_, e, he⟩
+  obtain_dep ⟨A, hA, ha, e, he⟩ := SetTheory.countable_elementary_l (model_l M) f
+  refine_pack ⟨A, hA, ?_, ?_, e, he⟩
   · intro i
     simpa only [f, dite_eq_left i.isLt] using ha i.val
   · exact submodel_extensional_l A hA hE
@@ -29,10 +29,10 @@ theorem countable_env_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n} (
       ∃ η : SetTheory.Env N n,
         (∀ φ : Project.Formula 1 n, φ.FreeClosed → (Project.Formula.satisfies ρ φ ↔ Project.Formula.satisfies η φ)) ∧
         ∃ e : Nat → N.Domain, Function.Surjective e := by
-  obtain ⟨A, hA, ha, hN, e, he⟩ := countable_parameters_l M hE ρ.bound
+  obtain_dep ⟨A, hA, ha, hN, e, he⟩ := countable_parameters_l M hE ρ.bound
   let N := reduct A.structure_m
   let η : SetTheory.Env N n := ⟨fun i => ⟨ρ.bound i, ha i⟩, fun _ => e 0⟩
-  refine ⟨N, hN, fun T => submodel_models_l A hA hE T, η, ?_, e, he⟩
+  refine_pack ⟨N, hN, fun T => submodel_models_l A hA hE T, η, ?_, e, he⟩
   intro φ hφ
   have tr := submodel_formula_l A hA hE hN φ hφ η
   have hs := formula_correct (ℳ := model_l M) hE φ hφ (native_env_l (ℳ := model_l M) ρ) ρ.free
@@ -51,7 +51,7 @@ theorem countable_consequence_l {Γ : SetTheory.Theory} {n} (φ ψ : Project.For
         Project.Formula.satisfies η ψ)
     {M : SetTheory.Structure.{u}} (hM : M.Models Γ) (ρ : SetTheory.Env M n)
     (h : Project.Formula.satisfies ρ φ) : Project.Formula.satisfies ρ ψ := by
-  obtain ⟨N, _, hTheory, η, tr, e, he⟩ := countable_env_l M hM.1 ρ
+  obtain_dep ⟨N, _, hTheory, η, tr, e, he⟩ := countable_env_l M hM.1 ρ
   exact (tr ψ hψ).mpr (valid N ((hTheory Γ).mpr hM) e he η ((tr φ hφ).mp h))
 
 end YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics

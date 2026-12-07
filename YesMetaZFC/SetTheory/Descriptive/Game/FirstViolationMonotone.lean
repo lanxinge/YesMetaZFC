@@ -9,7 +9,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : Fseq_space_d I ω A F)
     (hf : M.IsSetFunction I f) (zero : ∀ p, M.mem p F → (∀ x, ¬ M.mem x p) → M.mem p L)
@@ -25,21 +25,21 @@ theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : 
       Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1, Formula.satisfies_subset_iff,
       Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]
     rfl
-  obtain ⟨p₀, hp₀, pf₀, fail₀⟩ := bad
-  obtain ⟨n₀, hn₀, fn₀⟩ := (space p₀).mp hp₀
-  obtain ⟨n, _, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) n₀ hn₀)
+  obtain_dep ⟨p₀, hp₀, pf₀, fail₀⟩ := bad
+  obtain_dep ⟨n₀, hn₀, fn₀⟩ := (space p₀).mp hp₀
+  obtain_dep ⟨n, _, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) n₀ hn₀)
     ((sat n₀).mpr ⟨hn₀, p₀, hp₀, fn0_of_function_l (ZF.modelsKP hZF) fn₀, pf₀, fail₀⟩)
-  obtain ⟨hn, p, hp, fn, pf, fail⟩ := (sat n).mp hn
+  obtain_dep ⟨hn, p, hp, fn, pf, fail⟩ := (sat n).mp hn
   have nonempty : ∃ x, M.mem x n := by
     apply Classical.byContradiction
     intro no
     apply fail (zero p hp ?_)
     intro x hx
-    obtain ⟨i, hi, _, _, _⟩ := fn.1 x hx
+    obtain_dep ⟨i, hi, _, _, _⟩ := fn.1 x hx
     exact no ⟨i, hi⟩
-  obtain ⟨i, _, next⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn nonempty
-  refine ⟨i, p, hp, pf, n, hn, fn, next, fail, fun q hq qp pq => ?_⟩
-  obtain ⟨m, hm, fq⟩ := (space q).mp hq
+  obtain_dep ⟨i, _, next⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn nonempty
+  refine_pack ⟨i, p, hp, pf, n, hn, fn, next, fail, fun q hq qp pq => ?_⟩
+  obtain_dep ⟨m, hm, fq⟩ := (space q).mp hq
   have qf : M.MemberSubset q f := fun x hx => pf x (qp x hx)
   have rp := (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) fn) hf).mpr pf
   have rq := (ds_restrict_iff_l I fq hf).mpr qf
@@ -64,7 +64,7 @@ namespace YesMetaZFC.SetTheory.Descriptive
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Cg_payoff_d.mono_l {ω A F L L' J B W W' f : M.Domain}
     (left : Cg_payoff_d (M := M) ω A F L J B W) (right : Cg_payoff_d (M := M) ω A F L' J B W')
@@ -76,15 +76,15 @@ theorem Cg_payoff_d.mono_l {ω A F L L' J B W W' f : M.Domain}
   intro win
   apply Classical.byContradiction
   intro no
-  obtain ⟨p,i,hp,pf,hi,first⟩ := (right.read_l hf).mp no
+  obtain_dep ⟨p,i,hp,pf,hi,first⟩ := (right.read_l hf).mp no
   have bad : ¬ M.mem p L := by
-    obtain ⟨_,_,_,_,bad,_⟩ := first
+    obtain_dep ⟨_,_,_,_,bad,_⟩ := first
     exact fun h => bad (sub p h)
-  obtain ⟨k,q,hq,qf,old⟩ := cg_first_exists_l hZF hw space ff zero ⟨p,hp,pf,bad⟩
+  obtain_dep ⟨k,q,hq,qf,old⟩ := cg_first_exists_l hZF hw space ff zero ⟨p,hp,pf,bad⟩
   have turn : ¬ M.mem k J := fun hk => ((left.read_l hf).mpr ⟨q,k,hq,qf,hk,old⟩) win
   have old' : Cg_first_d ω A F L' k q := by
-    obtain ⟨j,hj,fq,succ,bad,before⟩ := old
-    exact ⟨j,hj,fq,succ,(fun h => bad (unchanged k j q hj fq succ turn h)),
+    obtain_dep ⟨j,hj,fq,succ,bad,before⟩ := old
+    exact_pack ⟨j,hj,fq,succ,(fun h => bad (unchanged k j q hj fq succ turn h)),
       fun s hs sq qs => sub s (before s hs sq qs)⟩
   exact turn ((cg_first_unique_l (ZF.modelsKP hZF) (hw.isOrdinal (ZF.modelsKP hZF)) ff
     hp hq pf qf first old').2 ▸ hi)

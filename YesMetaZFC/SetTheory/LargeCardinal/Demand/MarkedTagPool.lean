@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 set_predicate Td_tag_index_d / td_tag_index_m (n L A k s t) in M :=
   ⟪kpair0_sat_l(k,s,t) ∧ Fn0_d(n,L,s) ∧ Fn0_d(n,A,t)⟫
@@ -33,9 +33,9 @@ theorem Td_measure_pool_d.source_l {ω χ o L A J B γ S F U₀ Uₚ n s U : M.D
     (fs : Fn0_d n A s) (src : Td_tag_source_d o F U₀ n s U) :
     ∃ X, M.IsFunctionSpace I X n B ∧ FilterZF.Maximal_d (ℳ := M) X U ∧ Ed_complete_d χ X U := by
   rcases src with ⟨rfl,rfl⟩ | entry
-  · obtain ⟨X,hX,ultra,complete⟩ := pool.zero
+  · obtain_dep ⟨X,hX,ultra,complete⟩ := pool.zero
     exact ⟨X,hX,ultra,complete χ⟩
-  · obtain ⟨l,X,_,_,_,fl,hX,ultra,complete,_,_⟩ := pool.measures s U entry
+  · obtain_dep ⟨l,X,_,_,_,fl,hX,ultra,complete,_,_⟩ := pool.measures s U entry
     have eq := (fn0_function_l (ZF.modelsKP Z) fl).2.1.eq Z.1 (fn0_function_l (ZF.modelsKP Z) fs).2.1
     exact ⟨X,eq ▸ hX,ultra,complete⟩
 
@@ -49,17 +49,17 @@ theorem Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k V :
       FilterZF.Maximal_d (ℳ := M) X U ∧ FilterZF.Maximal_d (ℳ := M) Y V ∧
       Ed_complete_d χ X U ∧ Ed_complete_d χ Y V := by
   let kp := ZF.modelsKP Z
-  obtain ⟨n,s,t,X,Y,U,f,index,hX,hY,src,map,push⟩ := r
+  obtain_dep ⟨n,s,t,X,Y,U,f,index,hX,hY,src,map,push⟩ := r
   have word₀ : M.IsFunctionSpace I X n B := fun x => (hX x).trans
     ⟨fn0_function_l kp,fn0_of_function_l kp⟩
   have word₁ : M.IsFunctionSpace I Y n P := fun x => (hY x).trans
     ⟨fn0_function_l kp,fn0_of_function_l kp⟩
-  obtain ⟨X₀,word,ultra,complete⟩ := pool.source_l Z index.2.1 src
+  obtain_dep ⟨X₀,word,ultra,complete⟩ := pool.source_l Z index.2.1 src
   have e := Z.1.eq_of_same_members X₀ X fun x => (word x).trans (word₀ x).symm
   subst X₀
-  obtain ⟨V',push',ultra'⟩ := ed_push_measure_l Z ultra map.2
+  obtain_dep ⟨V',push',ultra'⟩ := ed_push_measure_l Z ultra map.2
   have eq := Z.1.eq_of_same_members V' V fun x => (push' x).trans (push x).symm
-  exact ⟨n,s,t,X,Y,U,f,index,word₀,word₁,src,map,push,ultra,eq ▸ ultra',
+  exact_pack ⟨n,s,t,X,Y,U,f,index,word₀,word₁,src,map,push,ultra,eq ▸ ultra',
     complete,ed_push_complete_l Z ultra.1 map.2 push complete⟩
 
 /-- 所有合法标记与同长标签组成实际可数索引集。零维使用原主超滤，
@@ -72,8 +72,8 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
     (pool : Td_measure_pool_d Z ω χ o L' L J B γ S F U₀ Uₚ) :
     ∃ K G U_t, Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t := by
   let kp := ZF.modelsKP Z
-  obtain ⟨U,words⟩ := ZF.fseq_space_exists_l I Z hw A
-  obtain ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I T U
+  obtain_dep ⟨U,words⟩ := ZF.fseq_space_exists_l I Z hw A
+  obtain_dep ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I T U
   have qsmall := ZF.countable_product_l I Z hw small (ZF.countable_fseq_l I Z hw tag words) prod
   let ρ : Env M 4 := ⟨fun i => [T,A,L,ω].get i,fun _ => ω⟩
   let ψ : UnarySchema 4 := {code := closedₛ Formula.existsMem (.bound 4) (.existsMem (.bound 2) (.existsE
@@ -83,51 +83,51 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
       td_tag_index_sat_l Z.1]
     constructor
     · rintro ⟨n,nw,s,sT,t,h⟩
-      exact ⟨n,s,t,nw,sT,h⟩
+      exact_pack ⟨n,s,t,nw,sT,h⟩
     · rintro ⟨n,s,t,nw,sT,h⟩
-      exact ⟨n,nw,s,sT,t,h⟩
-  obtain ⟨K,sep⟩ := ZF.separation_exists_d Z ψ ρ Q
+      exact_pack ⟨n,nw,s,sT,t,h⟩
+  obtain_dep ⟨K,sep⟩ := ZF.separation_exists_d Z ψ ρ Q
   have domain k : M.mem k K ↔ ∃ n s t, M.mem n ω ∧ M.mem s T ∧ Td_tag_index_d n L A k s t := by
     refine (sep k).trans ⟨fun h => (sat k).mp h.2,?_⟩
     rintro ⟨n,s,t,nw,sT,h⟩
     exact ⟨(prod k).mpr ⟨s,sT,t,(words t).mpr ⟨n,nw,fn0_function_l kp h.2.2⟩,h.1⟩,
       (sat k).mpr ⟨n,s,t,nw,sT,h⟩⟩
-  obtain ⟨e,ei⟩ := ZF.exists_inclusionInjection Z I (source := K) (target := Q) (fun k hk => ((sep k).mp hk).1)
-  obtain ⟨j,ji⟩ := qsmall
-  obtain ⟨l,ksmall⟩ := ZF.exists_compositionInjection Z I ei ji
+  obtain_dep ⟨e,ei⟩ := ZF.exists_inclusionInjection Z I (source := K) (target := Q) (fun k hk => ((sep k).mp hk).1)
+  obtain_dep ⟨j,ji⟩ := qsmall
+  obtain_dep ⟨l,ksmall⟩ := ZF.exists_compositionInjection Z I ei ji
   let η : Env M 7 := ⟨fun i => [U₀,F,P,B,A,L,o].get i,fun _ => o⟩
   let φ : BinarySchema 7 := {code := closedₛ (td_tag_push_row_m (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   have read k V : φ.denote η k V ↔ Td_tag_push_row_d o L A B P F U₀ k V := readₛ td_tag_push_row_sat_l Z.1 ..
-  obtain ⟨C',G,fn,graph⟩ := ZFC.collect_choice_l I CM φ η K (by
+  obtain_dep ⟨C',G,fn,graph⟩ := ZFC.collect_choice_l I CM φ η K (by
     intro k hk
-    obtain ⟨n,s,t,nw,sT,index⟩ := (domain k).mp hk
+    obtain_dep ⟨n,s,t,nw,sT,index⟩ := (domain k).mp hk
     have source : ∃ U, Td_tag_source_d o F U₀ n s U := by
       classical
       by_cases eq : n = o
       · exact ⟨U₀,.inl ⟨eq,rfl⟩⟩
-      · obtain ⟨R,_,sR⟩ := fib.function.2.2 s sT
-        obtain ⟨l,_,_,fl,_,hit⟩ := fib.section_at s R sR
+      · obtain_dep ⟨R,_,sR⟩ := fib.function.2.2 s sT
+        obtain_dep ⟨l,_,_,fl,_,hit⟩ := fib.section_at s R sR
         have e := (fn0_function_l kp fl).2.1.eq Z.1 (fn0_function_l kp index.2.1).2.1
         subst l
         rcases hit with ⟨e,_⟩ | ⟨U,sU,_⟩
         · exact (eq e).elim
         · exact ⟨U,.inr sU⟩
-    obtain ⟨U,src⟩ := source
-    obtain ⟨X,hX,ultra,_⟩ := pool.source_l Z index.2.1 src
-    obtain ⟨Y,hY⟩ := ZF.exists_functionSpace Z I n P
-    obtain ⟨f,map⟩ := td_tag_map_l Z pair index.2.2 hX hY
-    obtain ⟨V,push,_⟩ := ed_push_measure_l Z ultra map.2
+    obtain_dep ⟨U,src⟩ := source
+    obtain_dep ⟨X,hX,ultra,_⟩ := pool.source_l Z index.2.1 src
+    obtain_dep ⟨Y,hY⟩ := ZF.exists_functionSpace Z I n P
+    obtain_dep ⟨f,map⟩ := td_tag_map_l Z pair index.2.2 hX hY
+    obtain_dep ⟨V,push,_⟩ := ed_push_measure_l Z ultra map.2
     exact ⟨V,(read k V).mpr ⟨n,s,t,X,Y,U,f,index,
       fun x => (hX x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun x => (hY x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,src,map,push⟩⟩)
-  obtain ⟨U_t,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtain_dep ⟨U_t,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
   have f : M.IsSetFunctionFromTo I G K U_t :=
     ⟨fn.1,fn.2.1,fun k hk => (fn.2.2 k hk).imp fun V h => ⟨(range V).mpr ⟨k,h.2⟩,h.2⟩⟩
   have sur : M.IsSetSurjectiveOnto I G K U_t := fun V hV =>
     ((range V).mp hV).imp fun k h => ⟨f.input_mem_of_pairMember h,h⟩
-  obtain ⟨j',ji'⟩ := ZFC.surjection_bound_l I CM f sur
-  exact ⟨K,G,U_t,domain,f,range,ZF.exists_compositionInjection Z I ji' ksmall,
+  obtain_dep ⟨j',ji'⟩ := ZFC.surjection_bound_l I CM f sur
+  exact_pack ⟨K,G,U_t,domain,f,range,ZF.exists_compositionInjection Z I ji' ksmall,
     fun k V h => (read k V).mp (graph k V h)⟩
 
 /-- 池中每个元素都是在其真实有限维数上的实际超滤子，并继承原完备界。 -/
@@ -138,13 +138,13 @@ theorem Td_tag_measure_pool_d.members_l
     ∃ n Y, M.mem n ω ∧ M.IsFunctionSpace I Y n P ∧
       FilterZF.Maximal_d (ℳ := M) Y V ∧ Ed_complete_d χ Y V := by
   let kp := ZF.modelsKP Z
-  obtain ⟨k,kV⟩ := (tab.range V).mp hV
-  obtain ⟨m,r,v,mw,_,j⟩ := (tab.domain k).mp (tab.function.input_mem_of_pairMember kV)
-  obtain ⟨n,s,t,X,Y,U,f,i,_,y,_,_,_,_,ultra,_,complete⟩ := (tab.row k V kV).measure_l Z old
+  obtain_dep ⟨k,kV⟩ := (tab.range V).mp hV
+  obtain_dep ⟨m,r,v,mw,_,j⟩ := (tab.domain k).mp (tab.function.input_mem_of_pairMember kV)
+  obtain_dep ⟨n,s,t,X,Y,U,f,i,_,y,_,_,_,_,ultra,_,complete⟩ := (tab.row k V kV).measure_l Z old
   have eq := (kpair_injective_l M i.1 j.1).1
   subst r
   have e := (fn0_function_l kp i.2.1).2.1.eq Z.1 (fn0_function_l kp j.2.1).2.1
-  exact ⟨n,Y,e.symm ▸ mw,y,ultra,complete⟩
+  exact_pack ⟨n,Y,e.symm ▸ mw,y,ultra,complete⟩
 
 private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U V X Y : M.Domain}
     (pool : Td_measure_pool_d Z ω χ o L A J B γ S F U₀ Uₚ)
@@ -164,26 +164,26 @@ private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U
       intro p
       refine iff_of_false ?_ (empty p)
       intro hp
-      obtain ⟨i,b,pr⟩ := ((words x).mp hx).1.1 p hp
+      obtain_dep ⟨i,b,pr⟩ := ((words x).mp hx).1.1 p hp
       exact empty i (((words x).mp hx).input_mem_of_pairMember ⟨p,pr,hp⟩)
     intro D dx
     let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
     let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
-    obtain ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ Y
+    obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ Y
     have law a : M.mem a E ↔ M.mem a Y ∧ ∃ b, M.mem b D ∧ M.MemberSubset b a := by
       apply (sep a).trans
       simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
       rfl
     refine ⟨E,law,⟨?_,?_⟩⟩
     · intro dU
-      obtain ⟨b,bD⟩ := u.2.1 D dU
+      obtain_dep ⟨b,bD⟩ := u.2.1 D dU
       have oD := only b (dx b bD) ▸ bD
       have whole := Z.1.eq_of_same_members E Y fun a =>
         (law a).trans ⟨And.left, fun ay => ⟨ay,o,oD,fun x hx => (empty x hx).elim⟩⟩
       exact whole.symm ▸ v.1.2.1
     · intro eV
-      obtain ⟨a,aE⟩ := v.2.1 E eV
-      obtain ⟨_,b,bD,_⟩ := (law a).mp aE
+      obtain_dep ⟨a,aE⟩ := v.2.1 E eV
+      obtain_dep ⟨_,b,bD,_⟩ := (law a).mp aE
       have whole := Z.1.eq_of_same_members D X fun x =>
         ⟨dx x,fun xX => (only b (dx b bD)).trans (only x xX).symm ▸ bD⟩
       exact whole.symm ▸ u.1.2.1
@@ -192,7 +192,7 @@ private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U
       subst m
       refine eq (Z.1.eq_of_same_members n o (fun i => iff_of_false ?_ (empty i)))
       intro ni
-      obtain ⟨a,_,ia⟩ := fs.2.1 i ni
+      obtain_dep ⟨a,_,ia⟩ := fs.2.1 i ni
       exact empty i (ft.bound_l (ia.elim fun p h => ⟨p,h.1,sub p h.2⟩)).1
     exact pool.project s t U V (src.resolve_left fun h => eq h.1) (dst.resolve_left fun h => mo h.1)
       sub n m X Y fs ft words later
@@ -210,10 +210,10 @@ theorem Td_tag_measure_pool_d.project_l
         (∀ y, M.mem y E ↔ M.mem y Y ∧ ∃ r, M.mem r D ∧ M.MemberSubset r y) ∧
         (M.mem D V ↔ M.mem E W) := by
   let kp := ZF.modelsKP Z
-  obtain ⟨n',s',a',D,X,U,f,i',d,x,src,tag,push,u,_,_,_⟩ := (tab.row k V kV).measure_l Z pool
-  obtain ⟨m',t',b',E,Y,U',g,j',e,y,dst,tag',push',v,_,_,_⟩ := (tab.row l W lW).measure_l Z pool
-  obtain ⟨es,ea⟩ := kpair_injective_l M i'.1 i.1
-  obtain ⟨et,eb⟩ := kpair_injective_l M j'.1 j.1
+  obtain_dep ⟨n',s',a',D,X,U,f,i',d,x,src,tag,push,u,_,_,_⟩ := (tab.row k V kV).measure_l Z pool
+  obtain_dep ⟨m',t',b',E,Y,U',g,j',e,y,dst,tag',push',v,_,_,_⟩ := (tab.row l W lW).measure_l Z pool
+  obtain_dep ⟨es,ea⟩ := kpair_injective_l M i'.1 i.1
+  obtain_dep ⟨et,eb⟩ := kpair_injective_l M j'.1 j.1
   subst s' a' t' b'
   have en := (fn0_function_l kp i'.2.1).2.1.eq Z.1 (fn0_function_l kp i.2.1).2.1
   have em := (fn0_function_l kp j'.2.1).2.1.eq Z.1 (fn0_function_l kp j.2.1).2.1

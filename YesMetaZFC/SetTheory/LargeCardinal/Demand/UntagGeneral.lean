@@ -18,8 +18,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
   (j : M.Domain → N.Domain) (inj : Function.Injective j)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "J" => kp_pair_l (ZF.modelsKP hN)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
 theorem Td_retag_d.image_l {ω A S U V e o T U' V' : M.Domain}
@@ -28,27 +28,27 @@ theorem Td_retag_d.image_l {ω A S U V e o T U' V' : M.Domain}
   have member {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have tag {a b c d} (h : Td_tag_d a b c d) : Td_tag_d (j a) (j b) (j c) (j d) := by
-    obtain ⟨x,y,z,t,u,v,w,ct,tv,uy,vz,dw,wy⟩ := h
-    exact ⟨j x,j y,j z,j t,j u,j v,j w,image_kpair_l j full ct,image_kpair_l j full tv,
+    obtain_dep ⟨x,y,z,t,u,v,w,ct,tv,uy,vz,dw,wy⟩ := h
+    exact_pack ⟨j x,j y,j z,j t,j u,j v,j w,image_kpair_l j full ct,image_kpair_l j full tv,
       image_kpair_l j full uy,image_kpair_l j full vz,image_kpair_l j full dw,image_kpair_l j full wy⟩
   have row {b U C : M.Domain} (line : ∀ z, M.mem z C ↔ ∃ a, M.mem a U ∧ KPair_d M z b a) :
       ∀ z, N.mem z (j C) ↔ ∃ a, N.mem a (j U) ∧ KPair_d N z (j b) a := by
     intro z
     constructor
     · intro hz
-      obtain ⟨c,hc,eq⟩ := (full C z).mp hz
-      obtain ⟨a,ha,ca⟩ := (line c).mp hc
+      obtain_dep ⟨c,hc,eq⟩ := (full C z).mp hz
+      obtain_dep ⟨a,ha,ca⟩ := (line c).mp hc
       exact ⟨j a,member.mpr ha,eq ▸ image_kpair_l j full ca⟩
     · rintro ⟨a,ha,pair⟩
-      obtain ⟨a₀,ha₀,eq⟩ := (full U a).mp ha
+      obtain_dep ⟨a₀,ha₀,eq⟩ := (full U a).mp ha
       subst a
-      obtain ⟨c,ca⟩ := (I).total b a₀
+      obtain_dep ⟨c,ca⟩ := (I).total b a₀
       exact (full C z).mpr ⟨c,(line c).mpr ⟨a₀,ha₀,ca⟩,(J).unique (image_kpair_l j full ca) pair⟩
   have bij : N.IsSetBijectionFromTo J (j r.f) (j r.Y') (j r.Y) := by
     refine ⟨image_injection_l j inj full r.map.1,?_⟩
     intro y hy
-    obtain ⟨y₀,hy₀,eq⟩ := (full r.Y y).mp hy
-    obtain ⟨x,hx,xy⟩ := r.map.2 y₀ hy₀
+    obtain_dep ⟨y₀,hy₀,eq⟩ := (full r.Y y).mp hy
+    obtain_dep ⟨x,hx,xy⟩ := r.map.2 y₀ hy₀
     exact ⟨j x,member.mpr hx,eq ▸ (entry x y₀ r.f).mp xy⟩
   refine ⟨⟨j r.P,j r.Y,j r.F,j r.P',j r.Y',j r.F',j r.f,
     image_product_l j inj full r.pair,image_product_l j inj full r.triple,
@@ -59,13 +59,13 @@ theorem Td_retag_d.image_l {ω A S U V e o T U' V' : M.Domain}
   intro x y
   constructor
   · intro xy
-    obtain ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l j full r.map.1.1.1.1 x y).mp xy
+    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l j full r.map.1.1.1.1 x y).mp xy
     have data := (r.decode a b).mp ab
     exact ⟨member.mpr data.1,tag data.2⟩
   · rintro ⟨hx,xy⟩
-    obtain ⟨a,ha,eq⟩ := (full r.Y' x).mp hx
+    obtain_dep ⟨a,ha,eq⟩ := (full r.Y' x).mp hx
     subst x
-    obtain ⟨b,_,ab⟩ := r.map.1.1.2.2 a ha
+    obtain_dep ⟨b,_,ab⟩ := r.map.1.1.2.2 a ha
     have eq := (td_tag_unique_l hN.1 (tag ((r.decode a b).mp ab).2) xy).mp rfl
     exact eq ▸ (entry a b r.f).mp ab
 
@@ -80,7 +80,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_retag_d.native_map_l {Ω c d X R Y S j : M.Domain}
     (hw : M.IsOmega Ω) (source : Smdl_d I c X R) (target : Smdl_d I d Y S)
@@ -129,17 +129,17 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 合成图在实际三字母积内时，原实数的每个取值都在其第一因子内。 -/
 theorem Td_projection_d.input_l {ω X A U V P Y F S x : M.Domain}
     (projection : Td_projection_d hZF ω U V Y F S x)
     (triple : M.IsCartesianProduct I Y A P) (fx : Fn0_d ω X x) : Fn0_d ω A x := by
-  obtain ⟨q,a,b,_,_,_,fq,_,join⟩ := projection
+  obtain_dep ⟨q,a,b,_,_,_,fq,_,join⟩ := projection
   apply fx.retarget_l
   intro i y iy
-  obtain ⟨y',u,v,t,z,iy',_,_,_,zy,iz⟩ := join.2 i (fx.bound_l iy).1
-  obtain ⟨r,hr,s,_,zr⟩ := (triple z).mp (fq.bound_l iz).2
+  obtain_dep ⟨y',u,v,t,z,iy',_,_,_,zy,iz⟩ := join.2 i (fx.bound_l iy).1
+  obtain_dep ⟨r,hr,s,_,zr⟩ := (triple z).mp (fq.bound_l iz).2
   have eq := ((I).injective zy zr).1
   exact (fn0_function_l (ZF.modelsKP hZF) fx).1.2 i r y (eq ▸ iy') iy ▸ hr
 
@@ -149,20 +149,20 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel Descriptive LargeCardinal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_retag_d.projection_l {ω A S U V e o T U' V' X x : M.Domain}
     (r : Td_retag_d hZF ω A S U V e o T U' V') (hw : M.IsOmega ω)
     (fx : Fn0_d ω X x) (projection : Td_projection_d hZF ω U' V' r.Y' r.F' T x) :
     Td_projection_d hZF ω U V r.Y r.F S x := by
   have input := projection.input_l hZF r.triple' fx
-  obtain ⟨q,c,d,fc,onto,fd,fq,branch,joined⟩ := projection
-  obtain ⟨a,fa,left,cover⟩ := tag_graph_decode_l hZF r.left fc
-  obtain ⟨b,fb,right,_⟩ := tag_graph_decode_l hZF r.right fd
-  obtain ⟨_,_,t,_,_,_,join⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) input)
+  obtain_dep ⟨q,c,d,fc,onto,fd,fq,branch,joined⟩ := projection
+  obtain_dep ⟨a,fa,left,cover⟩ := tag_graph_decode_l hZF r.left fc
+  obtain_dep ⟨b,fb,right,_⟩ := tag_graph_decode_l hZF r.right fd
+  obtain_dep ⟨_,_,t,_,_,_,join⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) input)
     (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
   have recode := td_tag_join_l hZF r.map.1.1 r.decode input fa fb fq left right join joined
-  exact ⟨t,a,b,fa,cover onto,fb,join.typed_l hZF input fa fb r.pair r.triple,
+  exact_pack ⟨t,a,b,fa,cover onto,fb,join.typed_l hZF input fa fb r.pair r.triple,
     (r.branch_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) recode).mp branch,join⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -176,7 +176,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_fixed_gp_d.untag_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_m M} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -190,13 +190,13 @@ theorem Td_fixed_gp_d.untag_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_
   let v : Fin 10 → (smdl_structure_l I (R := R) source.1.2.1).Domain :=
     fun i => [ω,A,S,U,V,e,o,T,U',V'].get i
   have frame : Td_retag_d native (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) := frame
-  obtain ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,branches⟩ := good
-  refine ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,?_⟩
+  obtain_dep ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,branches⟩ := good
+  refine_pack ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,?_⟩
   intro b wf
-  obtain ⟨d,N,W,P,j,S',Y,F,U₀,V₀,target,nt,cone,leg,image,space,closed,letters,projection,_,fixedA,pointA,low⟩ := branches b wf
+  obtain_dep ⟨d,N,W,P,j,S',Y,F,U₀,V₀,target,nt,cone,leg,image,space,closed,letters,projection,_,fixedA,pointA,low⟩ := branches b wf
   have map := cone.elementary z j c X R leg (tree.root z empty) source.1
   have native' := map.native_models_l hZF hΩ source.1 target.1 native
-  obtain ⟨images,points⟩ := Classical.axiomOfChoice (fun i : Fin 10 => map.1.1.2.2 (v i).val (v i).property)
+  obtain_dep ⟨images,points⟩ := Classical.axiomOfChoice (fun i : Fin 10 => map.1.1.2.2 (v i).val (v i).property)
   let w : Fin 10 → (smdl_structure_l I (R := W) target.1.2.1).Domain := fun i => ⟨images i,(points i).1⟩
   have iw i : Rd_entry_d (v i).val (w i).val j := (points i).2
   have omega := map.omega_l I hZF hΩ trans nt source target (eqω ▸ ω.property)
@@ -223,7 +223,7 @@ theorem Td_fixed_gp_d.untag_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_
   have tagged' := Td_alphabet_d.ground_l native' hZF Subtype.val inj full tagged' r.space' (r.tree_l native') r.pair' r.triple'
   obtain ⟨r'⟩ := r.image_l native' hZF Subtype.val inj full targetω (eq0.symm ▸ hΩ)
   have eqT : (w 7).val = S' := map.1.1.1.2 _ _ _ (iw 7) image
-  obtain ⟨eqU,eqV⟩ := (eqT ▸ tagged').ext_l hZF.1 letters
+  obtain_dep ⟨eqU,eqV⟩ := (eqT ▸ tagged').ext_l hZF.1 letters
   change (w 8).val = U₀ at eqU
   change (w 9).val = V₀ at eqV
   have sp : Fseq_space_d I Ω r'.Y' r'.F' := by simpa only [eq0] using! r'.space'
@@ -232,7 +232,7 @@ theorem Td_fixed_gp_d.untag_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_
     have p := projection.space_l hZF hΩ space sp tr
     simpa only [eq0,eqT,eqU,eqV] using p
   have p := r'.projection_l hZF (eq0.symm ▸ hΩ) (by simpa only [eq0] using ff) copied
-  exact ⟨d,N,W,P,j,(w 2).val,r'.Y,r'.F,(w 3).val,(w 4).val,
+  exact_pack ⟨d,N,W,P,j,(w 2).val,r'.Y,r'.F,(w 3).val,(w 4).val,
     target,nt,cone,leg,iw 2,by simpa only [eq0] using! r'.space,r'.source,alphabet',
     by simpa only [eq0] using p,map,fixedA,pointA,low⟩
 

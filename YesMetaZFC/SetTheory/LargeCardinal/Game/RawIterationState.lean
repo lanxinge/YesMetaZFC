@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 -- X,R,w,z,η,C,m,n,T,Q,G,E,Λ,D,χ,c,q,r,k,f。
 structure Tg_raw_iteration_d (ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A : M.Domain)
@@ -29,7 +29,7 @@ structure Tg_raw_iteration_d (ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A : 
   critical : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o (v 9) (v 10) (v 11)
 
 /-- 元组码只打包同一份二十项头部与四十六项请求。 -/
-def Tg_raw_iteration_code_d (ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s : M.Domain) : Prop :=
+noncomputable def Tg_raw_iteration_code_d (ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s : M.Domain) : Prop :=
   ∃ v : Fin 66 → M.Domain, Rt_tuple_d v s ∧
     Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A
       (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 20 i))
@@ -40,7 +40,7 @@ theorem Tg_raw_iteration_d.pack_l
     ∃ s, Rt_tuple_d (Fin.addCases (m := 20) (n := 46) (motive := fun _ => M.Domain) v a) s ∧
       Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s := by
   let q : Fin 66 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v a
-  obtain ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
+  obtain_dep ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
   exact ⟨s,code,q,code,by simpa only [q,Fin.addCases_left,Fin.addCases_right] using h⟩
 
 /-- 同一状态码的任何完整解码都恢复这份实际状态。 -/
@@ -49,7 +49,7 @@ theorem Tg_raw_iteration_code_d.read_l
     (h : Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s) (code : Rt_tuple_d v s) :
     Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A
       (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 20 i)) := by
-  obtain ⟨w,cw,state⟩ := h
+  obtain_dep ⟨w,cw,state⟩ := h
   exact (rt_tuple_inj_l cw code) ▸ state
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -43,9 +43,9 @@ theorem row_repr_unique_l (hE : Extensional M) {α t C S D V D' V'}
 /-- 给定具体迭代名称后，整个后继偏序是唯一的模型内对象。 -/
 theorem row_next_unique_l (hE : Extensional M) {α B R e A T t D V D' V'}
     (h : Row_next_d M α B R e A T t D V) (h' : Row_next_d M α B R e A T t D' V') : D = D' ∧ V = V' := by
-  obtain ⟨W, C, S, hW, hS, h⟩ := h
-  obtain ⟨W', C', S', hW', hS', h'⟩ := h'
-  obtain ⟨hw, hc, hs⟩ := two_step_pool_unique_l hE hW hW' hS hS'
+  obtain_dep ⟨W, C, S, hW, hS, h⟩ := h
+  obtain_dep ⟨W', C', S', hW', hS', h'⟩ := h'
+  obtain_dep ⟨hw, hc, hs⟩ := two_step_pool_unique_l hE hW hW' hS hS'
   subst W'
   subst C'
   subst S'

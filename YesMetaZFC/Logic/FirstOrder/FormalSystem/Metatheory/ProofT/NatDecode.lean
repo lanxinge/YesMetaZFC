@@ -14,20 +14,20 @@ open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 namespace NatDecode
 
-abbrev Result {T : SetTheory} (axioms : AxiomPresentation T) (free : SetContext) :=
+noncomputable abbrev Result {T : SetTheory} (axioms : AxiomPresentation T) (free : SetContext) :=
   (formula : SetOpenFormula free) × ProofCertificate axioms free formula
 
-def pack {T : SetTheory} {axioms : AxiomPresentation T}
+noncomputable def pack {T : SetTheory} {axioms : AxiomPresentation T}
     {free : SetContext} {formula : SetOpenFormula free}
     (certificate : ProofCertificate axioms free formula) : Result axioms free := ⟨formula, certificate⟩
 
-def castProof {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContext}
+noncomputable def castProof {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContext}
     {left right : SetOpenFormula free} (h : left = right)
     (certificate : ProofCertificate axioms free left) : ProofCertificate axioms free right :=
   h ▸ certificate
 
 /-- MP 只有在前提公式与蕴涵左端完全相等时通过。 -/
-def modusPonens {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContext}
+noncomputable def modusPonens {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContext}
     (premise implication : Result axioms free) : Option (Result axioms free) :=
   match implication with
   | ⟨.imp antecedent _, certificate⟩ =>
@@ -37,7 +37,7 @@ def modusPonens {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContex
   | _ => none
 
 /-- 规则标签依次为逻辑公理、理论公理、MP、全称一般化、free strengthening、统一替换。 -/
-def tree {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
+noncomputable def tree {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
     (free : SetContext) (input : Tree) : Option (Result axioms free) :=
       match input with
       | .node 0 [axiomTree] => do
@@ -67,14 +67,14 @@ def tree {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDeco
 termination_by sizeOf input
 
 /-- 自然数正向解码：格式、语法、公理及每条推导规则都检查成功才返回闭证书。 -/
-def decode {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
+noncomputable def decode {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
     (code : Nat) : Option (ClosedProofCertificate axioms) := do
   let input ← NatPacket.decode code
   let ⟨conclusion, proof⟩ ← tree decodeAxiom [] input
   return ⟨conclusion, proof⟩
 
 /-- 可计算的自然数证明检查器。 -/
-def check {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
+noncomputable def check {T : SetTheory} {axioms : AxiomPresentation T} (decodeAxiom : AxiomDecoder axioms)
     (code : Nat) (formula : SetSentence) : Bool :=
   match decode decodeAxiom code with
   | none => false

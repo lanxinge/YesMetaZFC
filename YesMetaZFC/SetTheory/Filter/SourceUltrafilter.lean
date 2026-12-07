@@ -36,7 +36,7 @@ theorem sf_ultra_sat_l {d} (ρ : Env M d) (X D U : Term d) :
 theorem Maximal_d.source_l (hKP : M.Models KP) {D U : M.Domain}
     (power : ∃ P, M.IsPowerSetOf P D)
     (h : Maximal_d (ℳ := M) D U) (X : M.Domain) : Sf_ultra_d X D U := by
-  obtain ⟨P, hp⟩ := power
+  obtain_dep ⟨P, hp⟩ := power
   exact ⟨h.1.base_l, h.2.1, fun A B ha _ hb hab => h.1.2.2.1 A B ha hab hb,
     fun _ _ _ ha _ hc => maximal_decides_d hKP hp h ha hc⟩
 
@@ -56,12 +56,12 @@ theorem Sf_ultra_d.transfer_l {X Y D U : M.Domain} (h : Sf_ultra_d X D U)
 theorem Sf_ultra_d.restrict_l (hKP : M.Models KP) {X D P U : M.Domain} (h : Sf_ultra_d X D U)
     (hp : M.MemberSubset P X) (field : Field_d D P) :
     ∃ V, Rel_ultra_d D P V ∧ ∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U := by
-  obtain ⟨V, hv⟩ := KP.intersection_exists_d hKP P U
+  obtain_dep ⟨V, hv⟩ := KP.intersection_exists_d hKP P U
   have top := (hv D).mpr ⟨field.top, h.base.top⟩
   have meet A B (ha : M.mem A V) (hb : M.mem B V) :
       ∃ C, M.mem C V ∧ M.MemberSubset C A ∧ M.MemberSubset C B := by
-    obtain ⟨C, hc, spec⟩ := field.inter A B ((hv A).mp ha).1 ((hv B).mp hb).1
-    obtain ⟨W, hw, wa, wb⟩ := h.base.meet A B ((hv A).mp ha).2 ((hv B).mp hb).2
+    obtain_dep ⟨C, hc, spec⟩ := field.inter A B ((hv A).mp ha).1 ((hv B).mp hb).1
+    obtain_dep ⟨W, hw, wa, wb⟩ := h.base.meet A B ((hv A).mp ha).2 ((hv B).mp hb).2
     exact ⟨C, (hv C).mpr ⟨hc, h.upward W C hw (hp C hc) (field.bounds C hc)
       (fun x hx => (spec x).mpr ⟨wa x hx, wb x hx⟩)⟩,
       fun x hx => ((spec x).mp hx).1, fun x hx => ((spec x).mp hx).2⟩

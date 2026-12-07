@@ -11,8 +11,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
     (control : Formula.satisfies (ι.reindex (fun i : Fin 19 => i.castAdd 28))
@@ -33,7 +33,7 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
   have aux := state.auxiliary
   simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l I hZF.1,td_aux_fields_sat_l hZF] at aux
-  obtain ⟨h,_,aux⟩ := aux
+  obtain_dep ⟨h,_,aux⟩ := aux
   simp only [td_reset_control_m, td_reset_control_fields_m, Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_exists_iff,td_aux_fields_sat_l hZF,td_move_sat_l hZF.1,
     td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,Formula.satisfies_mem_iff,
@@ -53,8 +53,8 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))) i
-  obtain ⟨v,valid⟩ := (rb_exists_sat_l (n := 43) η td_reset_body0_m).mp fixed
-  obtain ⟨seed,body⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  obtain_dep ⟨v,valid⟩ := (rb_exists_sat_l (n := 43) η td_reset_body0_m).mp fixed
+  obtain_dep ⟨seed,body⟩ := (Formula.satisfies_conj_iff ..).mp valid
   let ξ : Env M 43 := ⟨v,ι.free⟩
   have seed : Formula.satisfies ξ td_seed0_m := by
     apply (Formula.closed_env_l td_seed0_m td_seed0_closed_l (ρ := _) (η := ξ) ?_).mp
@@ -65,8 +65,8 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
   simp only [Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
     Formula.satisfies_exists_iff,td_move_sat_l hZF.1,tg_ee_data_sat_l hZF.1,
     tg_program_data_sat_l hZF.1,Definitional.Term.eval_weaken] at body
-  obtain ⟨hw,he,hδ,hS,hν,_,_,hc,_,_,_,hU₁,hU₂,hz₀,hA,⟨ℓ,move⟩,ee,program⟩ := body
-  obtain ⟨_,ek,eκ,eu⟩ := move.unique_l state.payload.1
+  obtain_dep ⟨hw,he,hδ,hS,hν,_,_,hc,_,_,_,hU₁,hU₂,hz₀,hA,⟨ℓ,move⟩,ee,program⟩ := body
+  obtain_dep ⟨_,ek,eκ,eu⟩ := move.unique_l state.payload.1
   have facts := seed
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at facts
   have add := (Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..).mp facts.2.2.2.2.2.1
@@ -77,7 +77,7 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
   have arity : Td_arity_d I (ι.bound 23) (ι.bound 26) (ι.bound 27) (ι.bound 28) (ι.bound 29) :=
     state.payload.2.2.2.1
   have ord : M.IsOrdinal (ι.bound 23) := arity.1.elim (fun _ h => h.1.1.1)
-  obtain ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique hZF I (ι.bound 23) ord
+  obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique hZF I (ι.bound 23) ord
   have ed : ξ.bound 7 = ι.bound 26 :=
     (unique _ ((show ξ.bound 6 = ι.bound 23 from ek) ▸ add)).trans (unique _ arity.1).symm
   have eq : ξ.bound 8 = ι.bound 27 := (ed ▸ sq).eq hZF.1 arity.2.1
@@ -93,14 +93,14 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
       ⟨ξ.bound 32,ξ.bound 33,ξ.bound 34,ξ.bound 35⟩ :=
     (show ξ.bound 5 = ι.bound 24 from eκ) ▸ eq ▸ ee
   have payload := state.payload.2.2.2.2.2.2.2.2.2
-  obtain ⟨_,eU,eE,_⟩ := ee.unique_l hZF.1 ef payload.1
+  obtain_dep ⟨_,eU,eE,_⟩ := ee.unique_l hZF.1 ef payload.1
   have program : Tg_program_data_d (ι.bound 10) (ι.bound 27) (ξ.bound 21) (ξ.bound 23)
       (Fin.cases (ξ.bound 36) (Fin.cases (ξ.bound 37) (Fin.cases (ξ.bound 38)
         (Fin.cases (ξ.bound 39) (Fin.cases (ξ.bound 40) (Fin.cases (ξ.bound 41)
           (fun _ : Fin 1 => ξ.bound 42))))))) := eq ▸ program
-  obtain ⟨eb,ez,es⟩ := program.unique_l hZF.1 pf payload.2
-  obtain ⟨ρ,same,round⟩ := td_seed_native_l hZFC ξ seed
-  refine ⟨ξ,seed,hc,Fin.cases hw (Fin.cases he (Fin.cases hδ (Fin.cases hS
+  obtain_dep ⟨eb,ez,es⟩ := program.unique_l hZF.1 pf payload.2
+  obtain_dep ⟨ρ,same,round⟩ := td_seed_native_l hZFC ξ seed
+  refine_pack ⟨ξ,seed,hc,Fin.cases hw (Fin.cases he (Fin.cases hδ (Fin.cases hS
     (Fin.cases hν (Fin.cases hA (fun i => Fin.elim0 i)))))),?_,ρ,same,round,
       (same 28).trans hU₁,(same 29).trans hU₂,(same 30).trans hz₀⟩
   exact Fin.cases hw (Fin.cases ek (Fin.cases eκ (Fin.cases eq (Fin.cases en (Fin.cases eu

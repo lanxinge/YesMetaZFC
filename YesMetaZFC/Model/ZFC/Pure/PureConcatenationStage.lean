@@ -11,22 +11,22 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .naturalOrderType => PureNaturalOrderType.graph
   | .naturalSubsetType => PureNaturalSubsetType.graph
   | .finiteSequenceConcatenation => PureSequenceConcatenation.graph
   | symbol => PureNaturalDifferenceStage.functionGraph symbol
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .naturalOrderType | .naturalSubsetType | .finiteSequenceConcatenation => true
   | symbol => PureNaturalDifferenceStage.functionCovered symbol
-def relationCovered := PureNaturalDifferenceStage.relationCovered
-def interpretation : Interpretation S ℒ where
+noncomputable def relationCovered := PureNaturalDifferenceStage.relationCovered
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureNaturalDifferenceStage.interpretation.relation

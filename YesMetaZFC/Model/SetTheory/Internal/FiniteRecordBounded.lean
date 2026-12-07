@@ -7,7 +7,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
+noncomputable def rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
   t.rename (fun i => ⟨n+i.val,by omega⟩)
 
 @[simp] theorem rt_lift_eval_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) (t : Term d) :
@@ -17,7 +17,7 @@ def rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
   | free i => exact congrFun (rt_push_free_l ρ v) i
 
 /-- 和原有限元组量词采用同一个坐标次序，各坐标都限制在外围给定的集合。 -/
-def rt_bexists_m {d} : (n : Nat) → Term d → Formula 1 (d+n) → Formula 1 d
+noncomputable def rt_bexists_m {d} : (n : Nat) → Term d → Formula 1 (d+n) → Formula 1 d
   | 0, _, φ => φ
   | n+1, U, φ => rt_bexists_m n U (Formula.existsMem (rt_lift_m n U) φ)
 
@@ -50,7 +50,7 @@ theorem rt_bexists_sat_l {d n} (ρ : Env M d) (U : Term d) (φ : Formula 1 (d+n)
       exact ⟨fun i => v i.succ,fun i => b i.succ,v 0,b 0,h⟩
 
 /-- 右嵌套的尾坐标总在当前配对的两层成员界内。 -/
-def rt_tuple0_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term d → Formula 1 d
+noncomputable def rt_tuple0_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term d → Formula 1 d
   | 0, v, p => Formula.extensionalEq p (v 0)
   | n+1, v, p => Formula.existsMem p (Formula.existsMem .newest
       (.conj (kpair0_m p.weaken.weaken (v 0).weaken.weaken .newest)
@@ -80,7 +80,7 @@ theorem rt_tuple0_sat_l (hE : Extensional M) {d n} (ρ : Env M d) (v : Fin (n+1)
       kpair0_sat_l hE,ih,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
     refine ⟨fun ⟨w,_,q,_,pair,t⟩ => ⟨q,pair,t⟩,?_⟩
     rintro ⟨q,pair,t⟩
-    obtain ⟨w,wp,qw⟩ := (kpair_union_l M pair q).mpr (.inr rfl)
-    exact ⟨w,wp,q,qw,pair,t⟩
+    obtain_dep ⟨w,wp,qw⟩ := (kpair_union_l M pair q).mpr (.inr rfl)
+    exact_pack ⟨w,wp,q,qw,pair,t⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Table
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 带可变参数递归调用的计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive
@@ -16,7 +17,7 @@ inductive Prog where
 namespace Prog
 
 /-- 零表示表中缺少返回值，正数用后继编码实际返回值。 -/
-def eval (r : Nat → Nat) (e : Nat) : Prog → Nat
+noncomputable def eval (r : Nat → Nat) (e : Nat) : Prog → Nat
   | .base f _ => f e + 1
   | .call p => let v := eval r e p; if v = 0 then 0 else r (v-1)
   | .bind p q => let v := eval r e p; if v = 0 then 0 else eval r (pair_l (v-1) e) q
@@ -68,7 +69,7 @@ theorem eval_support (p : Prog) (r : Nat → Nat) (e : Nat) (h : p.eval r e ≠ 
   | call p ih =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
     have hv : r (p.eval r e-1) ≠ 0 := by simpa [eval,hz] using h
-    obtain ⟨l,hl,hs⟩ := ih e hz
+    obtain_dep ⟨l,hl,hs⟩ := ih e hz
     refine ⟨(p.eval r e-1)::l,fun j hj => ?_,fun s he => ?_⟩
     · rcases List.mem_cons.mp hj with rfl | hj
       · exact hv
@@ -77,33 +78,33 @@ theorem eval_support (p : Prog) (r : Nat → Nat) (e : Nat) (h : p.eval r e ≠ 
       simp [eval,ep,hz,he _ List.mem_cons_self]
   | bind p q hp hq =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
-    obtain ⟨l,hl,al⟩ := hp e hz
-    obtain ⟨m,hm,am⟩ := hq (pair_l (p.eval r e-1) e) (by simpa [eval,hz] using h)
+    obtain_dep ⟨l,hl,al⟩ := hp e hz
+    obtain_dep ⟨m,hm,am⟩ := hq (pair_l (p.eval r e-1) e) (by simpa [eval,hz] using h)
     refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
     have p_eq := al s (fun j hj => he j (List.mem_append_left _ hj))
     simp [eval,p_eq,hz,am s (fun j hj => he j (List.mem_append_right _ hj))]
   | bin f hf p q hp hq =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
     have hw : q.eval r e ≠ 0 := fun z => h (by simp [eval,z,hz])
-    obtain ⟨l,hl,al⟩ := hp e hz
-    obtain ⟨m,hm,am⟩ := hq e hw
+    obtain_dep ⟨l,hl,al⟩ := hp e hz
+    obtain_dep ⟨m,hm,am⟩ := hq e hw
     refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
     simp [eval,hz,hw,al s (fun j hj => he j (List.mem_append_left _ hj)),
       am s (fun j hj => he j (List.mem_append_right _ hj))]
   | branch p q t hp hq ht =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
-    obtain ⟨l,hl,al⟩ := hp e hz
+    obtain_dep ⟨l,hl,al⟩ := hp e hz
     by_cases v : p.eval r e = 1
-    · obtain ⟨m,hm,am⟩ := ht e (by simpa [eval,hz,v] using h)
+    · obtain_dep ⟨m,hm,am⟩ := ht e (by simpa [eval,hz,v] using h)
       refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
       simp [eval,al s (fun j hj => he j (List.mem_append_left _ hj)),v,
         am s (fun j hj => he j (List.mem_append_right _ hj))]
-    · obtain ⟨m,hm,am⟩ := hq e (by simpa [eval,hz,v] using h)
+    · obtain_dep ⟨m,hm,am⟩ := hq e (by simpa [eval,hz,v] using h)
       refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
       simp [eval,al s (fun j hj => he j (List.mem_append_left _ hj)),hz,v,
         am s (fun j hj => he j (List.mem_append_right _ hj))]
 
-def run_l (p : Prog) : Nat → Nat → Nat
+noncomputable def run_l (p : Prog) : Nat → Nat → Nat
   | 0, _ => 1
   | k+1, x => p.eval (run_l p k) (pair_l x 0)
 
@@ -112,11 +113,11 @@ private theorem run_pos (p : Prog) (k x : Nat) : p.run_l k x ≠ 0 := by
   | zero => exact Nat.one_ne_zero
   | succ k h => exact eval_pos p _ h _
 
-private def lookup (b t j : Nat) := if j < b then entry_l t j else 0
-private def step (p : Prog) (z : Nat) :=
+private noncomputable def lookup (b t j : Nat) := if j < b then entry_l t j else 0
+private noncomputable def step (p : Prog) (z : Nat) :=
   p.eval (lookup (fst_l z) (fst_l (snd_l z))) (pair_l (snd_l (snd_l z)) 0)
 
-private def table (p : Prog) (b k : Nat) := rounds_l (step p) 1 b b k
+private noncomputable def table (p : Prog) (b k : Nat) := rounds_l (step p) 1 b b k
 
 private theorem table_rec (p : Prog) {b k : Nat → Nat} (hb : Rec_d b) (hk : Rec_d k) :
     Rec_d (fun x => table p (b x) (k x)) := by
@@ -146,7 +147,7 @@ private theorem table_sound (p : Prog) (b k x : Nat) (h : lookup b (table p b k)
   | succ k ih =>
     have hx := mem h
     rw [table_next p b k x hx] at h ⊢
-    obtain ⟨l,hl,he⟩ := eval_support p _ _ h
+    obtain_dep ⟨l,hl,he⟩ := eval_support p _ _ h
     exact (he (run_l p k) (fun j hj => (ih j (hl j hj)).symm)).symm
 
 private theorem table_complete (p : Prog) (k x : Nat) :
@@ -157,17 +158,17 @@ private theorem table_complete (p : Prog) (k x : Nat) :
     have hx : x < c := by omega
     simp [lookup,hx,table,rounds_l,entry_pack_l _ hx,run_l]
   | succ k ih =>
-    obtain ⟨l,_,he⟩ := eval_support p (run_l p k) (pair_l x 0) (run_pos p (k+1) x)
+    obtain_dep ⟨l,_,he⟩ := eval_support p (run_l p k) (pair_l x 0) (run_pos p (k+1) x)
     have many (l : List Nat) : ∃ b, ∀ c ≥ b, ∀ j ∈ l, lookup c (table p c k) j = run_l p k j := by
       induction l with
       | nil => exact ⟨0,by simp⟩
       | cons j l it =>
-        obtain ⟨a,ha⟩ := ih j
-        obtain ⟨b,hb⟩ := it
+        obtain_dep ⟨a,ha⟩ := ih j
+        obtain_dep ⟨b,hb⟩ := it
         refine ⟨max a b,fun c h => ?_⟩
         exact List.forall_mem_cons.mpr ⟨ha c (Nat.le_trans (Nat.le_max_left _ _) h),
           hb c (Nat.le_trans (Nat.le_max_right _ _) h)⟩
-    obtain ⟨b,hb⟩ := many l
+    obtain_dep ⟨b,hb⟩ := many l
     refine ⟨max b (x+1),fun c h => ?_⟩
     have hx : x < c := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_trans (Nat.le_max_right _ _) h)
     rw [table_next p c k x hx]
@@ -196,12 +197,12 @@ theorem rec_m (p : Prog) : Rec_d (fun z => p.run_l (fst_l z) (snd_l z)) := by
   · rintro ⟨b,hn,hv⟩
     exact (table_sound p b _ _ hn).symm.trans hv
   · intro e
-    obtain ⟨b,hb⟩ := table_complete p (fst_l (fst_l z)) (snd_l (fst_l z))
+    obtain_dep ⟨b,hb⟩ := table_complete p (fst_l (fst_l z)) (snd_l (fst_l z))
     rw [← e]
     exact ⟨b,(hb b (Nat.le_refl _)).symm ▸ run_pos p _ _,hb b (Nat.le_refl _)⟩
 
 /-- 在子调用均已返回时，逐项读出自然数结果。 -/
-def value (r : Nat → Nat) (e : Nat) : Prog → Nat
+noncomputable def value (r : Nat → Nat) (e : Nat) : Prog → Nat
   | .base f _ => f e
   | .call p => r (value r e p)
   | .bind p q => value r (pair_l (value r e p) e) q
@@ -213,7 +214,7 @@ private theorem total_eval (p : Prog) (r : Nat → Nat) (e : Nat) :
   induction p generalizing e <;> simp_all [eval,value]
   split <;> rfl
 
-def compute (p : Prog) (k x : Nat) : Nat := p.run_l k x-1
+noncomputable def compute (p : Prog) (k x : Nat) : Nat := p.run_l k x-1
 
 @[simp] theorem compute_zero (p : Prog) (x : Nat) : p.compute 0 x = 0 := rfl
 
@@ -230,17 +231,17 @@ theorem compute_rec (p : Prog) {k x : Nat → Nat} (hk : Rec_d k) (hx : Rec_d x)
     Rec_d (fun j => p.compute (k j) (x j)) := by
   simpa only [compute,fst_pair_l,snd_pair_l] using (p.rec_m.comp_m (hk.pair_m hx)).sub_m (.const_m 1)
 
-def lit (n : Nat) : Prog := .base (fun _ => n) (.const_m n)
-def var (i : Nat) : Prog := .base (fun e => entry_l e i) (Rec_d.id_m.entry_m (.const_m i))
-def app (p : Prog) (f : Nat → Nat) (h : Rec_d f) : Prog := .bin (fun x => f (fst_l x)) (h.comp_m (.prim_m .left)) p (lit 0)
-def pair (p q : Prog) : Prog := .bin (fun x => pair_l (fst_l x) (snd_l x)) (by simp only [pair_unpair_l]; exact Rec_d.id_m) p q
-def left (p : Prog) : Prog := p.app fst_l (.prim_m .left)
-def right (p : Prog) : Prog := p.app snd_l (.prim_m .right)
-def add (p q : Prog) : Prog := .bin (fun x => fst_l x + snd_l x) (.prim_m (primitive_l.add_m .left .right)) p q
-def sub (p q : Prog) : Prog := .bin (fun x => fst_l x - snd_l x) (.prim_m (primitive_l.sub_m .left .right)) p q
-def eq (p q : Prog) : Prog := .bin (fun x => if fst_l x = snd_l x then 1 else 0) (.prim_m (primitive_l.eq_test_m .left .right)) p q
-def lt (p q : Prog) : Prog := .bin (fun x => if fst_l x < snd_l x then 1 else 0) (.prim_m (primitive_l.lt_test_m .left .right)) p q
-def field (p q : Prog) : Prog := .bin (fun x => entry_l (fst_l x) (snd_l x)) (.prim_m (primitive_l.entry_m .left .right)) p q
+noncomputable def lit (n : Nat) : Prog := .base (fun _ => n) (.const_m n)
+noncomputable def var (i : Nat) : Prog := .base (fun e => entry_l e i) (Rec_d.id_m.entry_m (.const_m i))
+noncomputable def app (p : Prog) (f : Nat → Nat) (h : Rec_d f) : Prog := .bin (fun x => f (fst_l x)) (h.comp_m (.prim_m .left)) p (lit 0)
+noncomputable def pair (p q : Prog) : Prog := .bin (fun x => pair_l (fst_l x) (snd_l x)) (by simp only [pair_unpair_l]; exact Rec_d.id_m) p q
+noncomputable def left (p : Prog) : Prog := p.app fst_l (.prim_m .left)
+noncomputable def right (p : Prog) : Prog := p.app snd_l (.prim_m .right)
+noncomputable def add (p q : Prog) : Prog := .bin (fun x => fst_l x + snd_l x) (.prim_m (primitive_l.add_m .left .right)) p q
+noncomputable def sub (p q : Prog) : Prog := .bin (fun x => fst_l x - snd_l x) (.prim_m (primitive_l.sub_m .left .right)) p q
+noncomputable def eq (p q : Prog) : Prog := .bin (fun x => if fst_l x = snd_l x then 1 else 0) (.prim_m (primitive_l.eq_test_m .left .right)) p q
+noncomputable def lt (p q : Prog) : Prog := .bin (fun x => if fst_l x < snd_l x then 1 else 0) (.prim_m (primitive_l.lt_test_m .left .right)) p q
+noncomputable def field (p q : Prog) : Prog := .bin (fun x => entry_l (fst_l x) (snd_l x)) (.prim_m (primitive_l.entry_m .left .right)) p q
 
 @[simp] theorem value_lit (r : Nat → Nat) (e n : Nat) : (lit n).value r e = n := rfl
 @[simp] theorem value_var (r : Nat → Nat) (e i : Nat) : (var i).value r e = entry_l e i := rfl
@@ -263,7 +264,7 @@ def field (p q : Prog) : Prog := .bin (fun x => entry_l (fst_l x) (snd_l x)) (.p
 @[simp] theorem value_field (r : Nat → Nat) (e : Nat) (p q : Prog) :
     (p.field q).value r e = entry_l (p.value r e) (q.value r e) := by simp [field,value]
 
-def switch (p : Prog) (l : List Prog) : Prog :=
+noncomputable def switch (p : Prog) (l : List Prog) : Prog :=
   match l with
   | [] => lit 0
   | q::l => .branch (p.eq (lit 0)) q (switch (p.sub (lit 1)) l)

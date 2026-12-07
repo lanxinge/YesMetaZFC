@@ -6,12 +6,12 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
   (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-local notation "N" => cr_structure_l hZFC h
-local notation "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
+local_alias "N" => cr_structure_l hZFC h
+local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 即使地面集合 B 本身达到 m，只要 B 的成员在 Vₘ，扩张即可分离 j∞(B) 的完整迹。 -/
 theorem cr_rank_trace_l (hE : E.Models ZF)
@@ -34,18 +34,18 @@ theorem cr_rank_trace_l (hE : E.Models ZF)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,fn0_sat_l hE.1,rd_entry0_sat_l hE.1]
     rfl
-  obtain ⟨T,hT⟩ := ZF.separation_exists_d hE φ σ D
+  obtain_dep ⟨T,hT⟩ := ZF.separation_exists_d hE φ σ D
   refine ⟨T,fun x hx => ((hT x).mp hx).1,fun x => ⟨?_,?_⟩⟩
   · intro hx
-    obtain ⟨f,a,c,y,hf,ha,fn,fc,yc,yx⟩ := (read x).mp ((hT x).mp hx).2
+    obtain_dep ⟨f,a,c,y,hf,ha,fn,fc,yc,yx⟩ := (read x).mp ((hT x).mp hx).2
     obtain ⟨r,hr,rfl⟩ := (quot.representatives f).mp hf
     obtain ⟨d,_,rfl⟩ := (full W a).mp ha
     have fn' := (fe_fn_image_l Z.1 hE.1 e inj full d B r.graph).mpr fn
     have eq := fn'.domain_eq_l Z.1 hr.2
     have fnB := fn0_function_l (ZF.modelsKP Z) (eq ▸ fn' : Fn0_d r.condition B r.graph)
-    obtain ⟨v,iv,hv⟩ := ft_representative_member_l Z h.order h.generic r fnB
-    obtain ⟨p,px⟩ := (rel.right x).mp (lo.function.bound_l yx).2
-    obtain ⟨y',⟨c',yc',pc'⟩,y'x⟩ := px
+    obtain_dep ⟨v,iv,hv⟩ := ft_representative_member_l Z h.order h.generic r fnB
+    obtain_dep ⟨p,px⟩ := (rel.right x).mp (lo.function.bound_l yx).2
+    obtain_dep ⟨y',⟨c',yc',pc'⟩,y'x⟩ := px
     have ey := lo.injective y (lo.function.bound_l yx).1 y' (lo.function.bound_l y'x).1 x
       (lo.function.bound_l yx).2 yx y'x
     have relr : Fe_corresponds_d Z h.order h.generic e W q (ft_class_l Z h.order h.generic r) c :=
@@ -56,16 +56,16 @@ theorem cr_rank_trace_l (hE : E.Models ZF)
     exact ⟨p,(cr_to_high_member_l Z h.order h.generic ω η p t).mp (ep ▸ ev ▸ hv),
       y',⟨c',yc',pc'⟩,y'x⟩
   · rintro ⟨p,pt,px⟩
-    obtain ⟨r,er,fn⟩ := ft_image_representative_l Z h.order h.generic it
+    obtain_dep ⟨r,er,fn⟩ := ft_image_representative_l Z h.order h.generic it
       ((cr_to_high_member_l Z h.order h.generic ω η p t).mpr pt)
     have hr : M.mem r.condition W := ((h.carrier r.condition).mp (h.generic.proper _ r.generic).1).1
     have fnW := Structure.IsSetFunctionFromTo.mono_target_l I fn sub
-    obtain ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank hr
-    obtain ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
+    obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank hr
+    obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
     have hr' : Fe_bounded_d Z W r := ⟨graph,fn0_of_function_l (ZF.modelsKP Z) fnW⟩
     have allowed := (quot.representatives _).mpr ⟨r,hr',rfl⟩
-    obtain ⟨c,_,fc⟩ := quot.function.2.1 (e r.graph) allowed
-    obtain ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
+    obtain_dep ⟨c,_,fc⟩ := quot.function.2.1 (e r.graph) allowed
+    obtain_dep ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
     have relr : Fe_corresponds_d Z h.order h.generic e W q ((k) p) c := ⟨r,hr',er,fc⟩
     have eq := (relr.equality_l Z h.order h.generic quot pc').mp rfl
     exact (hT x).mpr ⟨(lo.function.bound_l yx).2,(read x).mpr ⟨e r.graph,e r.condition,c,y,allowed,

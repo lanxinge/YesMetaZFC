@@ -11,11 +11,11 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0.Tree
 open Logic FirstOrder Logic.Arithmetic.ACA0.Tree
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {𝒩 : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
-local notation "D" => Z2.num_l 𝒩
-local notation "M" => Z2.reduct_m 𝒩
+local_alias "D" => Z2.num_l 𝒩
+local_alias "M" => Z2.reduct_m 𝒩
 
 theorem walk_sat_m (E : Step_m Δ) (R : Assignment 𝒩 Δ → D → D → D → Prop)
     (hE : ∀ {A} (η : Env 𝒩 A Δ) (i a d : Num_m A Δ),
@@ -26,22 +26,22 @@ theorem walk_sat_m (E : Step_m Δ) (R : Assignment 𝒩 Δ → D → D → D →
     Z2.Beta.graph_sat_m, Z2.lt_sat_m, hE, exists_eq_left, Term.eval_weakenBound]
   rfl
 
-def root_l (𝒩 : Structure.{0,0,0,u} τ) : Z2.num_l 𝒩 := Z2.succ_l (Z2.zero_l 𝒩)
-def left_l (a : D) : D := add_l (ℳ := M) a a
-def right_l (a : D) : D := Z2.succ_l (left_l a)
+noncomputable def root_l (𝒩 : Structure.{0,0,0,u} τ) : Z2.num_l 𝒩 := Z2.succ_l (Z2.zero_l 𝒩)
+noncomputable def left_l (a : D) : D := add_l (ℳ := M) a a
+noncomputable def right_l (a : D) : D := Z2.succ_l (left_l a)
 
-def Edge_d (T : Z2.set_l 𝒩) (a d : D) : Prop := Z2.mem_l d T ∧ (d = left_l a ∨ d = right_l a)
+noncomputable def Edge_d (T : Z2.set_l 𝒩) (a d : D) : Prop := Z2.mem_l d T ∧ (d = left_l a ∨ d = right_l a)
 
-def Inf_d (T : Z2.set_l 𝒩) (a : D) : Prop :=
+noncomputable def Inf_d (T : Z2.set_l 𝒩) (a : D) : Prop :=
   Z2.mem_l a T ∧ ∀ n, ∃ y, PA.Walk.walk_l (ℳ := M) (fun _ => Edge_d T) a n y
 
-def Choose_d (T : Z2.set_l 𝒩) (_ a d : D) : Prop :=
+noncomputable def Choose_d (T : Z2.set_l 𝒩) (_ a d : D) : Prop :=
   Z2.mem_l d T ∧ ((Inf_d T (left_l a) ∧ d = left_l a) ∨ (¬ Inf_d T (left_l a) ∧ d = right_l a))
 
-def BitStep_d (T B : Z2.set_l 𝒩) (i a d : D) : Prop :=
+noncomputable def BitStep_d (T B : Z2.set_l 𝒩) (i a d : D) : Prop :=
   Z2.mem_l d T ∧ ((¬ Z2.mem_l i B ∧ d = left_l a) ∨ (Z2.mem_l i B ∧ d = right_l a))
 
-def Path_d (T B : Z2.set_l 𝒩) : Prop :=
+noncomputable def Path_d (T B : Z2.set_l 𝒩) : Prop :=
   Z2.mem_l (root_l 𝒩) T ∧ ∀ n, ∃ y, PA.Walk.walk_l (ℳ := M) (BitStep_d T B) (root_l 𝒩) n y
 
 theorem infinite_sat_m (T : Variable Δ S) (η : Env 𝒩 Γ Δ) (x : Num_m Γ Δ) :

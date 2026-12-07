@@ -9,7 +9,7 @@ universe u
 inductive Nr_op where
   | conj | disj | imp | iff
 
-def Nr_op.denote : Nr_op → Prop → Prop → Prop
+noncomputable def Nr_op.denote : Nr_op → Prop → Prop → Prop
   | .conj, p, q => p ∧ q
   | .disj, p, q => p ∨ q
   | .imp, p, q => p → q
@@ -24,10 +24,10 @@ inductive Nr_formula : Nat → Type where
   | bin {n} (b : Nr_op) (φ ψ : Nr_formula n) : Nr_formula n
   | ex {n} (φ : Nr_formula (n + 1)) : Nr_formula n
 
-def Nr_formula.all {n} (φ : Nr_formula (n + 1)) : Nr_formula n :=
+noncomputable def Nr_formula.all {n} (φ : Nr_formula (n + 1)) : Nr_formula n :=
   .neg (.ex (.neg φ))
 
-def Nr_formula.denote {V : Type u} (W D : V → Prop) (R : V → V → Prop) :
+noncomputable def Nr_formula.denote {V : Type u} (W D : V → Prop) (R : V → V → Prop) :
     {n : Nat} → Nr_formula n → (Fin n → V) → Prop
   | _, .bot, _ => False
   | _, .dom i, e => D (e i)
@@ -59,7 +59,7 @@ theorem Nr_formula.denote_congr_l {V : Type u} {W D D' : V → Prop} {R R' : V �
   | ex φ ih =>
     exact exists_congr fun x => and_congr_right fun hx => ih (Fin.cases x e) (Fin.cases hx he)
 
-private def nr_index_m {n} (t : Term n) (hc : t.freeSupport = []) : Fin n :=
+private noncomputable def nr_index_m {n} (t : Term n) (hc : t.freeSupport = []) : Fin n :=
   match t with
   | .bound i => i
   | .free _ => False.elim (by simp at hc)
@@ -72,7 +72,7 @@ private theorem nr_index_eval_l {M : Structure.{u}} {n} (e : Fin n → M.Domain)
   | free _ => simp at hc
 
 /-- 原成员原子成为一次边查询。外延等号及子集展开为对数字载体的前驱比较。 -/
-def nr_compile_m : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Nr_formula n
+noncomputable def nr_compile_m : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Nr_formula n
   | _, .falsum, _ => .bot
   | _, .truth, _ => .neg .bot
   | _, .mem a b, hc => .edge (nr_index_m a hc.1) (nr_index_m b hc.2)

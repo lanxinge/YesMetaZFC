@@ -12,13 +12,14 @@ open Definitional.Project Internal Model.Forcing.Internal
 universe u
 variable {H : Structure.{u}} {I : kpair_convention_l.Interpretation H}
 
-def Mv_set_extension_d (M N : Mv_code_m I) (B R z : M.native_l.Domain) (G : H.Domain) : Prop :=
+noncomputable def Mv_set_extension_d (M N : Mv_code_m I) (B R z : M.native_l.Domain) (G : H.Domain) : Prop :=
   let U := fun p : M.native_l.Domain => H.mem p.val G
   Generic_d M.native_l B R z U ∧ (∀ p, H.mem p G → H.mem p M.carrier) ∧
     ∃ q, Mv_quotient_d N q (fun t : {t // Name_d M.native_l B t} => t.val.val)
       (Name_eq_d M.native_l B R z U)
       (fun s t => ∃ p, U p ∧ Mem_force_d M.native_l B R z p s.val t.val)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 偏序的条件类和关系类都可带地模型参数定义；以下约定较小表示较强。 -/
 structure Mv_poset_m (M : Mv_code_m I) (ω : H.Domain) where
   carrier : H.Domain
@@ -33,7 +34,7 @@ structure Mv_poset_m (M : Mv_code_m I) (ω : H.Domain) where
 namespace Mv_poset_m
 variable {M : Mv_code_m I} {ω : H.Domain} (P : Mv_poset_m M ω)
 
-def generic_d (G : H.Domain) : Prop :=
+noncomputable def generic_d (G : H.Domain) : Prop :=
   H.MemberSubset G P.carrier ∧ (∃ p, H.mem p G) ∧
   (∀ p q, H.mem p G → H.PairMember I p q P.order → H.mem q G) ∧
   (∀ p q, H.mem p G → H.mem q G → ∃ r, H.mem r G ∧
@@ -43,12 +44,12 @@ def generic_d (G : H.Domain) : Prop :=
     ∃ q, H.mem q G ∧ H.mem q D
 
 /-- 遗传支撑中每个名字的条目都是「更低名字，条件」的有序对。 -/
-def support_d (S : M.native_l.Domain) : Prop :=
+noncomputable def support_d (S : M.native_l.Domain) : Prop :=
   ∀ t, M.native_l.mem t S → ∀ e, M.native_l.mem e t →
     ∃ s p : M.native_l.Domain, KPair_d M.native_l e s p ∧
       M.native_l.mem s S ∧ H.mem p.val P.carrier
 
-def name_d (t : M.native_l.Domain) : Prop :=
+noncomputable def name_d (t : M.native_l.Domain) : Prop :=
   ∃ S, M.native_l.mem t S ∧ P.support_d S
 
 /-- j 是地模型的规范副本，v 是全部地名字的值图。局部递归图属于目标世界，
@@ -73,11 +74,11 @@ structure valuation_d (G : H.Domain) (N : Mv_code_m I) (j v : H.Domain) : Prop w
       ∃ t, M.native_l.mem t S ∧ H.PairMember I t.val a.val j ∧ H.PairMember I t.val x.val v) ∧
     ∀ e, N.native_l.mem e f → ∃ a x, KPair_d N.native_l e a x
 
-def extension_d (G : H.Domain) (N : Mv_code_m I) : Prop :=
+noncomputable def extension_d (G : H.Domain) (N : Mv_code_m I) : Prop :=
   ∃ j v, P.valuation_d G N j v
 
 /-- 在当前背景中，每个泛型都有名字求值，且它的每个扩张呈现都满足 ZFC。 -/
-def preserves_d : Prop := ∀ G, P.generic_d G →
+noncomputable def preserves_d : Prop := ∀ G, P.generic_d G →
   (∃ N, P.extension_d G N) ∧ ∀ N, P.extension_d G N → N.zfc_d ω
 
 end Mv_poset_m

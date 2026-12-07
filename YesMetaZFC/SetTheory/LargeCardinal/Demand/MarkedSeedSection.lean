@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 第 n 个定义域来自长度 n＋1 的真实前缀。 -/
 set_predicate Td_seed_domain_d / td_seed_domain_m (Y J s n B) in M using Z.1 :=
@@ -49,7 +49,7 @@ theorem Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l : M.Domai
     ∃ C K T, M.IsPowerSetOf C P ∧ M.mem C W ∧ M.mem K W ∧ M.mem T W ∧
       Td_seed_section_d Z μ.Y J s l Y C K γ T := by
   let kp := ZF.modelsKP Z
-  obtain ⟨C,pc⟩ := ZF.exists_powerSet Z P
+  obtain_dep ⟨C,pc⟩ := ZF.exists_powerSet Z P
   have wW := ZF.v_ordinal_mem_l I Z rank wη
   have pW := v_power_mem_l I rank lim wW power
   have cW := v_power_mem_l I rank lim pW pc
@@ -58,21 +58,21 @@ theorem Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l : M.Domai
   let ρ : Env M 3 := ⟨fun i => [s,J,μ.Y].get i,fun _ => s⟩
   let φ : BinarySchema 3 := {code := closedₛ td_seed_domain_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat n B : φ.denote ρ n B ↔ Td_seed_domain_d μ.Y J s n B := readₛ td_seed_domain_sat_l Z ..
-  obtain ⟨K,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := l) (target := C)
+  obtain_dep ⟨K,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := l) (target := C)
     (fun n hn => by
-      obtain ⟨k,ns,kw⟩ := hw.1.2 n (hw.transitive kp l lw n hn)
+      obtain_dep ⟨k,ns,kw⟩ := hw.1.2 n (hw.transitive kp l lw n hn)
       have kl : M.MemberSubset k l := fun x hx => ((ns x).mp hx).elim
         (fun xn => ol.transitive n hn x xn) (fun eq => (Z.1.eq_of_same_members x n eq).symm ▸ hn)
-      obtain ⟨r,rs⟩ := ZF.exists_restriction Z I s k
+      obtain_dep ⟨r,rs⟩ := ZF.exists_restriction Z I s k
       have fr := rs.isSetFunctionFromTo fs kl
       have sub := (ds_restrict_iff_l I fr fs.1).mp rs
       have rt := mark.tree.2 s sT r ((mark.words r).mpr ⟨k,kw,fr⟩) sub
-      obtain ⟨u,_,ru⟩ := seeds.function.2.2 r ((seeds.domain r).mpr ⟨rt,n,k,ns,fn0_of_function_l kp fr⟩)
-      obtain ⟨_,_,B,f,_,_,pair,_⟩ := seeds.read r u ru
+      obtain_dep ⟨u,_,ru⟩ := seeds.function.2.2 r ((seeds.domain r).mpr ⟨rt,n,k,ns,fn0_of_function_l kp fr⟩)
+      obtain_dep ⟨_,_,B,f,_,_,pair,_⟩ := seeds.read r u ru
       exact ⟨B,(sat n B).mpr ⟨k,r,u,f,ns,fn0_of_function_l kp fr,sub,ru,pair⟩⟩)
     (fun n _ B B' hb hb' => by
-      obtain ⟨k,r,u,f,ns,fr,rs,ru,pair⟩ := (sat n B).mp hb
-      obtain ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := (sat n B').mp hb'
+      obtain_dep ⟨k,r,u,f,ns,fr,rs,ru,pair⟩ := (sat n B).mp hb
+      obtain_dep ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := (sat n B').mp hb'
       obtain rfl := ns.eq Z.1 ns'
       have rr := ((ds_restrict_iff_l I (fn0_function_l kp fr) fs.1).mpr rs).eq Z.1
         ((ds_restrict_iff_l I (fn0_function_l kp fr') fs.1).mpr rs')
@@ -80,24 +80,24 @@ theorem Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l : M.Domai
       obtain rfl := seeds.function.1.2 r u u' ru ru'
       exact (kpair_injective_l M pair pair').1)
     (fun n B _ hb => by
-      obtain ⟨k,r,u,f,ns,fr,rs,ru,pair⟩ := (sat n B).mp hb
-      obtain ⟨_,_,B',f',_,_,pair',fiber⟩ := seeds.read r u ru
+      obtain_dep ⟨k,r,u,f,ns,fr,rs,ru,pair⟩ := (sat n B).mp hb
+      obtain_dep ⟨_,_,B',f',_,_,pair',fiber⟩ := seeds.read r u ru
       have eq := (kpair_injective_l M pair pair').1
       exact (pc B).mpr (fun x hx => by
-        obtain ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
+        obtain_dep ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
         exact code.1.output_mem_of_pairMember hx'))
-  obtain ⟨X,px⟩ := ZF.exists_cartesianProduct Z I l C
+  obtain_dep ⟨X,px⟩ := ZF.exists_cartesianProduct Z I l C
   have xW := ZF.v_product_mem_l I Z rank lim lW cW px
   have kW := v_subset_mem_l I rank xW (fun x hx => by
-    obtain ⟨n,B,nb⟩ := fn.1.1 x hx
+    obtain_dep ⟨n,B,nb⟩ := fn.1.1 x hx
     exact (px x).mpr ⟨n,fn.input_mem_of_pairMember ⟨x,nb,hx⟩,B,fn.output_mem_of_pairMember ⟨x,nb,hx⟩,nb⟩)
   let ξ : Env M 5 := ⟨fun i => [γ,K,C,Y,l].get i,fun _ => γ⟩
   let χ : UnarySchema 5 := {code := closedₛ (td_seed_test_m (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
   have read a : χ.denote ξ a ↔ Td_seed_test_d l Y C K γ a := readₛ td_seed_test_sat_l Z ..
-  obtain ⟨T,sep⟩ := ZF.separation_exists_d Z χ ξ H
+  obtain_dep ⟨T,sep⟩ := ZF.separation_exists_d Z χ ξ H
   have tW := v_subset_mem_l I rank letters.words_mem (fun x hx => ((sep x).mp hx).1)
-  refine ⟨C,K,T,pc,cW,kW,tW,fn,fun n B => (rows n B).trans (and_congr_right fun _ => sat n B),?_⟩
+  refine_pack ⟨C,K,T,pc,cW,kW,tW,fn,fun n B => (rows n B).trans (and_congr_right fun _ => sat n B),?_⟩
   intro a
   refine ((sep a).trans (and_congr_right fun _ => read a)).trans ⟨And.right,fun h => ?_⟩
   exact ⟨(letters.words a).mpr ⟨l,lw,fn0_function_l kp h.1⟩,h⟩
@@ -138,11 +138,11 @@ theorem Td_seed_section_d.domains_fixed_l
     (pc : M.IsPowerSetOf C P) (power : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ) :
     Rd_entry_d K K g ∧ M.IsSetFunctionFromTo I K l C' := by
   have nat := map.natural_l Z source.omega source.transitive tr src dst source.omega_mem
-  obtain ⟨K',_,kk⟩ := map.1.1.2.2 K kW
+  obtain_dep ⟨K',_,kk⟩ := map.1.1.2.2 K kW
   have old := fn0_of_function_l (ZF.modelsKP Z) sec.domains
   have new := (map.function_l Z source.omega source.transitive tr src dst (nat l lw) cc kk).mp old
   have eq := old.ext_l Z.1 new fun n hn => by
-    obtain ⟨B,bC,nB⟩ := sec.domains.2.2 n hn
+    obtain_dep ⟨B,bC,nB⟩ := sec.domains.2.2 n hn
     have bW := (rd_entry_transitive_l source.transitive kW nB).2
     have fix := ec_real_family_fixed_l Z source closed src dst tr map power size bW
       (fun r hr => (power r).mp ((pc B).mp bC r hr))
@@ -185,51 +185,51 @@ theorem Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     have rf := fn0_function_l kp fr
     exact ds_prefix_mono_l I rf fs.1 ((ds_restrict_iff_l I rf fh).mpr rh)
       ((ds_restrict_iff_l I fs fh).mpr sh) kl
-  obtain ⟨_,_,oz,rr⟩ := hist.row_l Z root
-  obtain ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
-  obtain ⟨_,_,jz,rr₁⟩ := hist.row_l Z last
-  obtain ⟨_,_,S₁,_,_,_,_,_,m₁,_,model₁,_,_,_,_⟩ := rr₁
+  obtain_dep ⟨_,_,oz,rr⟩ := hist.row_l Z root
+  obtain_dep ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
+  obtain_dep ⟨_,_,jz,rr₁⟩ := hist.row_l Z last
+  obtain_dep ⟨_,_,S₁,_,_,_,_,_,m₁,_,model₁,_,_,_,_⟩ := rr₁
   have tr₁ := model₁.source.transitive
   have map := d.elementary o j g z W S₀ z₁ W₁ S₁ hg oz jz mW.1 m₁.1
-  obtain ⟨β,_,γβ⟩ := map.1.1.2.2 γ γW
-  obtain ⟨P',_,PP'⟩ := map.1.1.2.2 P₁ pW
-  obtain ⟨R',_,RR'⟩ := map.1.1.2.2 R rW
-  obtain ⟨r,ri⟩ := card.2.symm Z I
+  obtain_dep ⟨β,_,γβ⟩ := map.1.1.2.2 γ γW
+  obtain_dep ⟨P',_,PP'⟩ := map.1.1.2.2 P₁ pW
+  obtain_dep ⟨R',_,RR'⟩ := map.1.1.2.2 R rW
+  obtain_dep ⟨r,ri⟩ := card.2.symm Z I
   have size : M.CardinalLessOrEqual I P τ := ⟨r,ri.1⟩
-  obtain ⟨KK,fc⟩ := sec.domains_fixed_l Z model.source closed₀ mW m₁ tr₁ map lw kW PP' p₁ power size
+  obtain_dep ⟨KK,fc⟩ := sec.domains_fixed_l Z model.source closed₀ mW m₁ tr₁ map lw kW PP' p₁ power size
   have ll := map.natural_l Z hw model.source.transitive tr₁ mW m₁ model.source.omega_mem l lw
   refine ⟨R',RR',(sec.image_l Z hw model.source.transitive tr₁ mW m₁ map ll YY₁ PP' KK γβ RR' a aW).mpr ?_⟩
   have norm {n y : M.Domain} (hn : M.mem n l) (ny : Rd_entry_d n y a) :
       ∃ A₀, Rd_entry_d n A₀ K ∧ Fn0_d A₀ β y := by
     have coord := ((seq.coordinate n y).mp ny).2
-    obtain ⟨k,r,w,A₀,b,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,rh,rw,pair,fiber,nu,ui,ig,by₀,
+    obtain_dep ⟨k,r,w,A₀,b,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,rh,rw,pair,fiber,nu,ui,ig,by₀,
       here,iz,hj₀,γβ₀,b₀V,a₀V,f₀V,fn⟩ :=
       coord.capture_l Z CM (nw hn) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
     have nA := (sec.domain n A₀).mpr ⟨hn,k,r,w,b,ns,fr,front hn ns fr rh,rw,pair⟩
-    obtain ⟨_,_,_,r₀⟩ := hist.row_l Z here
-    obtain ⟨_,_,R₀,_,_,_,_,_,m₀,_,model₀,_,_,_,_⟩ := r₀
+    obtain_dep ⟨_,_,_,r₀⟩ := hist.row_l Z here
+    obtain_dep ⟨_,_,R₀,_,_,_,_,_,m₀,_,model₀,_,_,_,_⟩ := r₀
     have tr := model₀.source.transitive
     have step := d.elementary i j g₀ z₀ V₀ R₀ z₁ W₁ S₁ ig iz jz m₀.1 m₁.1
     have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
     have closed := (hist.continuum_l Z CM tree empty root closed₀ power card i X₀ A₂ π₀ z₀ V₀ α₀ iw here).1
     have keys x (hx : M.mem x A₀) : M.MemberSubset x ω := by
-      obtain ⟨h,_,_,he⟩ := (fiber.1 x).mp hx
+      obtain_dep ⟨h,_,_,he⟩ := (fiber.1 x).mp hx
       exact (power x).mp (code.1.output_mem_of_pairMember he)
     have AA := ec_real_family_fixed_l Z model₀.source closed m₀ m₁ tr₁ step power size a₀V keys
-    obtain ⟨β₁,_,β₀β₁⟩ := step.1.1.2.2 β₀ b₀V
+    obtain_dep ⟨β₁,_,β₀β₁⟩ := step.1.1.2.2 β₀ b₀V
     have eβ := map.1.1.1.2 γ β₁ β (d.comp o i j j₀ g₀ g hj₀ ig hg γ β₀ β₁ γβ₀ β₀β₁) γβ
     exact ⟨A₀,nA,(step.function_l Z hw tr tr₁ m₀ m₁ AA (eβ ▸ β₀β₁) by₀).mp fn⟩
   refine ⟨seq.function,?_,?_⟩
   · intro n hn A₀ _ y _ nA ny
-    obtain ⟨A₂,nB,fn⟩ := norm hn ny
+    obtain_dep ⟨A₂,nB,fn⟩ := norm hn ny
     exact fc.1.2 n A₂ A₀ nB nA ▸ fn
   intro n hn m hm nm A₀ _ x _ y _ mA nx my r hr ξ _ rξ
   have co₀ := ((seq.coordinate n x).mp nx).2
   have co₁ := ((seq.coordinate m y).mp my).2
-  obtain ⟨k₀,s₀,w₀,D₀,f₀,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,s₀h,s₀w,wp,F₀,nu,ui,ig,fx,
+  obtain_dep ⟨k₀,s₀,w₀,D₀,f₀,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,s₀h,s₀w,wp,F₀,nu,ui,ig,fx,
     here,iz,_,_,b₀V,d₀V,f₀V,fn₀⟩ :=
     co₀.capture_l Z CM (nw hn) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
-  obtain ⟨k₁,s₁,w₁,D₁,f₁,v,p₁',k,g₁,X₂,A₃,π₂,z₂,V₂,α₂,j₁,β₂,ms,ft,s₁h,s₁w,wq,F₁,mv,vk,kg,fy,
+  obtain_dep ⟨k₁,s₁,w₁,D₁,f₁,v,p₁',k,g₁,X₂,A₃,π₂,z₂,V₂,α₂,j₁,β₂,ms,ft,s₁h,s₁w,wq,F₁,mv,vk,kg,fy,
     there,kz,_,_,b₂V,d₁V,f₁V,fn₁⟩ :=
     co₁.capture_l Z CM (nw hm) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
   have s₁s := front hm ms ft s₁h
@@ -247,35 +247,35 @@ theorem Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     exact ds_prefix_mono_l I fs₀ fs₁.1
       ((ds_restrict_iff_l I fs₀ fh).mpr s₀h) ((ds_restrict_iff_l I fs₁ fh).mpr s₁h) ksub
   have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
-  obtain ⟨lt,ik⟩ := cut.edges n m u v p₀ p₁' i k nm (push s₀h nu) (push s₁h mv) ui vk
+  obtain_dep ⟨lt,ik⟩ := cut.edges n m u v p₀ p₁' i k nm (push s₀h nu) (push s₁h mv) ui vk
   obtain ⟨g₂,ikg⟩ := d.map_l Z ik
-  obtain ⟨_,_,_,row₀⟩ := hist.row_l Z here
-  obtain ⟨_,_,R₀,_,_,_,_,_,m₀,_,model₀,_,_,_,_⟩ := row₀
-  obtain ⟨_,_,_,row₂⟩ := hist.row_l Z there
-  obtain ⟨_,_,R₂,_,_,_,_,_,m₂,_,model₂,_,_,_,_⟩ := row₂
+  obtain_dep ⟨_,_,_,row₀⟩ := hist.row_l Z here
+  obtain_dep ⟨_,_,R₀,_,_,_,_,_,m₀,_,model₀,_,_,_,_⟩ := row₀
+  obtain_dep ⟨_,_,_,row₂⟩ := hist.row_l Z there
+  obtain_dep ⟨_,_,R₂,_,_,_,_,_,m₂,_,model₂,_,_,_,_⟩ := row₂
   have tr₂ := model₂.source.transitive
   have step := d.elementary i k g₂ z₀ V₀ R₀ z₂ V₂ R₂ ikg iz kz m₀.1 m₂.1
   have closed := (hist.continuum_l Z CM tree empty root closed₀ power card i X₀ A₂ π₀ z₀ V₀ α₀ iw here).1
-  obtain ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := F₀.transport_l Z CM dsc bad p work empty code cut F₁
+  obtain_dep ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := F₀.transport_l Z CM dsc bad p work empty code cut F₁
     sub s₁h nu mv ui vk lt ikg m₀ m₂ tr₂ step model₀.source closed power size f₀V b₀V fn₀
   have step₁ := d.elementary k j g₁ z₂ V₂ R₂ z₁ W₁ S₁ kg kz jz m₂.1 m₁.1
-  obtain ⟨x',_,bx⟩ := step₁.1.1.2.2 b bV
+  obtain_dep ⟨x',_,bx⟩ := step₁.1.1.2.2 b bV
   have endMap := d.elementary i j g₀ z₀ V₀ R₀ z₁ W₁ S₁ ig iz jz m₀.1 m₁.1
   have xe := endMap.1.1.1.2 f₀ x' x (d.comp i k j g₂ g₁ g₀ ikg kg ig f₀ b x' fb bx) fx
   have bx' := xe ▸ bx
-  obtain ⟨ξ₀,ξ₀β₂,rξ₀⟩ := fn₁.2.1 r rD
-  obtain ⟨η,rη,lt⟩ := drop r ξ₀ rξ₀
-  obtain ⟨h,_,_,he⟩ := (F₁.1 r).mp rD
+  obtain_dep ⟨ξ₀,ξ₀β₂,rξ₀⟩ := fn₁.2.1 r rD
+  obtain_dep ⟨η,rη,lt⟩ := drop r ξ₀ rξ₀
+  obtain_dep ⟨h,_,_,he⟩ := (F₁.1 r).mp rD
   have rr := ec_subset_omega_fixed_l Z hw tr₂ tr₁ m₂ m₁ step₁ model₂.source.omega_mem
     (tr₂ D₁ d₁V r rD) ((power r).mp (code.1.output_mem_of_pairMember he))
-  obtain ⟨ξ',_,ii⟩ := step₁.1.1.2.2 ξ₀ (tr₂ β₂ b₂V ξ₀ ξ₀β₂)
-  obtain ⟨η',_,jj⟩ := step₁.1.1.2.2 η (tr₂ β' bβ η (fn.bound_l rη).2)
+  obtain_dep ⟨ξ',_,ii⟩ := step₁.1.1.2.2 ξ₀ (tr₂ β₂ b₂V ξ₀ ξ₀β₂)
+  obtain_dep ⟨η',_,jj⟩ := step₁.1.1.2.2 η (tr₂ β' bβ η (fn.bound_l rη).2)
   have ry := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr ii fy).mp rξ₀
-  obtain ⟨_,mD',fn'⟩ := norm hm my
+  obtain_dep ⟨_,mD',fn'⟩ := norm hm my
   have de := fc.1.2 m _ D₁ mD' mD
   have ye := (fn0_function_l kp (de ▸ fn')).1.2 r ξ' ξ ry rξ
   have rx := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr jj bx').mp rη
-  obtain ⟨_,nD,fn'⟩ := norm hn nx
+  obtain_dep ⟨_,nD,fn'⟩ := norm hn nx
   exact ⟨η',(fn'.bound_l rx).2,rx,ye ▸ (Smap_d.member_l I Z hw m₂ m₁ step₁ ii jj).mp lt⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

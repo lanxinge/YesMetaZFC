@@ -10,7 +10,7 @@ import YesMetaZFC.SetTheory.Axioms.ZF
 namespace YesMetaZFC.SetTheory
 open Definitional.Project
 
-def Axioms.vl_axiom : Sentence :=
+noncomputable def Axioms.vl_axiom : Sentence :=
   Sentence.forallClosure (InnerModel.l_m (.newest : Term 1)) (InnerModel.l_m_freeClosed _ rfl)
 
 namespace KPL
@@ -19,7 +19,7 @@ inductive Axiom : Definitional.Project.Theory where
   | constructible : Axiom Axioms.vl_axiom
 end KPL
 
-abbrev KPL : Definitional.Project.Theory := KPL.Axiom
+noncomputable abbrev KPL : Definitional.Project.Theory := KPL.Axiom
 
 namespace ZFL
 inductive Axiom : Definitional.Project.Theory where
@@ -27,7 +27,7 @@ inductive Axiom : Definitional.Project.Theory where
   | constructible : Axiom Axioms.vl_axiom
 end ZFL
 
-abbrev ZFL : Definitional.Project.Theory := ZFL.Axiom
+noncomputable abbrev ZFL : Definitional.Project.Theory := ZFL.Axiom
 
 theorem KPL.constructibility_d : Definitional.Project.Derives KPL Axioms.vl_axiom := by
   have h := Logic.FirstOrder.Derives.theory_axiom

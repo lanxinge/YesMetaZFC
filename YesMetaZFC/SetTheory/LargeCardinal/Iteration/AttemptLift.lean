@@ -33,7 +33,7 @@ theorem Ja_node_d.lift_l (hZF : M.Models ZF) {ω T Q G U G₀ U₀ A S o q k P �
     Ja_lift_d (kp_pair_l (ZF.modelsKP hZF)) T G₀ U₀ k π P := by
   refine ⟨node.function, node.domain, fun i p hp => ⟨?_, values i p hp⟩⟩
   have hi := (tree.order.bound i k ((node.domain i).mp ⟨p, hp⟩)).1
-  obtain ⟨c, X, R, hc, mx⟩ := tree.model_l hZF hi
+  obtain_dep ⟨c, X, R, hc, mx⟩ := tree.model_l hZF hi
   obtain ⟨e, he⟩ := (en.domain i).mp hi
   have fn := (node.rows i p c X R e hp hc mx.1 he).1
   exact fun r hr => (fn.1 r hr).elim fun x hx => hx.2.elim fun y hy => ⟨x, y, hy.2⟩

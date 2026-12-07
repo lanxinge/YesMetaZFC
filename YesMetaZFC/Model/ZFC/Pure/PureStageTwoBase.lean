@@ -11,18 +11,18 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature PureFunctionDefinitions.parameterSorts
 universe x
 
-def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
+noncomputable def functionGraph (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match symbol with
   | .minimum => PureOrderExtrema.graph .minimum
   | .maximum => PureOrderExtrema.graph .maximum
   | symbol => PureStageBase.functionGraph symbol
 
-def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
+noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol → Bool
   | .minimum | .maximum => true
   | symbol => PureStageBase.functionCovered symbol
 
-def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := functionGraph
   relation := PureRoundOneRelations.interpretation.relation

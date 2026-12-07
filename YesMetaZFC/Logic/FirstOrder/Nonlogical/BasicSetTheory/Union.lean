@@ -17,7 +17,7 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- `element` 属于 `source` 的某个成员。 -/
-def union_witness_condition {bound free : SetContext}
+noncomputable def union_witness_condition {bound free : SetContext}
     (source element : SetTerm bound free) : SetFormula bound free :=
   let witness : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((witness ∈ₘ source.weakenFree SetSort.set) ∧ₘ
@@ -25,7 +25,7 @@ def union_witness_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- `union` 恰好由 `source` 的所有成员的成员组成。 -/
-def union_spec {bound free : SetContext}
+noncomputable def union_spec {bound free : SetContext}
     (source union : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification union
@@ -33,46 +33,46 @@ def union_spec {bound free : SetContext}
       (source.weakenFree SetSort.set) element)
 
 /-- 对固定集合断言其并集存在。 -/
-def union_exists {bound free : SetContext}
+noncomputable def union_exists {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let union : SetTerm bound (SetSort.set :: free) := .fvar .here
   (union_spec (source.weakenFree SetSort.set) union)
     |>.existsFreeTop SetSort.set
 
 /-- 并集存在公理。 -/
-def union_axiom : SetSentence :=
+noncomputable def union_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (union_exists
       (FreshVariable.newest
         (σ := signature) (free := []) SetSort.set))
 
 /-- 只在外延理论上加入并集存在公理。 -/
-def union_theory : SetTheory :=
+noncomputable def union_theory : SetTheory :=
   Theory.insert union_axiom extensionality_theory
 
 /-- 一元并集函数符号的开放定义实例。 -/
-def union_definition_instance {bound free : SetContext}
+noncomputable def union_definition_instance {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   union_spec source (⋃ₘ source)
 
 /-- 一元并集函数符号的定义公理。 -/
-def union_definition_axiom : SetSentence :=
+noncomputable def union_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (union_definition_instance
       (FreshVariable.newest
         (σ := signature) (free := []) SetSort.set))
 
 /-- 在并集存在理论上加入一元并集函数符号定义。 -/
-def union_operator_theory : SetTheory :=
+noncomputable def union_operator_theory : SetTheory :=
   Theory.insert union_definition_axiom union_theory
 
 /-- `element` 属于 `left` 或 `right`。 -/
-def binary_union_member_condition {bound free : SetContext}
+noncomputable def binary_union_member_condition {bound free : SetContext}
     (left right element : SetTerm bound free) : SetFormula bound free :=
   (element ∈ₘ left) ∨ₘ (element ∈ₘ right)
 
 /-- `candidate` 是 `left` 与 `right` 的二元并。 -/
-def binary_union_spec {bound free : SetContext}
+noncomputable def binary_union_spec {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
@@ -123,16 +123,16 @@ def binary_union_spec {bound free : SetContext}
     (VariableRenaming.weaken introduced) left right union
 
 /-- 配对与一元并函数符号理论的合并。 -/
-def binary_union_base_theory : SetTheory :=
+noncomputable def binary_union_base_theory : SetTheory :=
   Theory.union pairing_operator_theory union_operator_theory
 
 /-- 二元并函数符号的开放定义实例。 -/
-def binary_union_definition_instance {bound free : SetContext}
+noncomputable def binary_union_definition_instance {bound free : SetContext}
     (left right : SetTerm bound free) : SetFormula bound free :=
   (left ∪ₘ right) ≐ₘ (⋃ₘ {left, right}ₘ)
 
 /-- 二元并函数符号的定义公理。 -/
-def binary_union_definition_axiom : SetSentence :=
+noncomputable def binary_union_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (binary_union_definition_instance
       (.fvar (.there .here) :
@@ -141,7 +141,7 @@ def binary_union_definition_axiom : SetSentence :=
         SetOpenTerm [SetSort.set, SetSort.set]))
 
 /-- 在配对与一元并函数符号理论上加入二元并函数符号。 -/
-def binary_union_operator_theory : SetTheory :=
+noncomputable def binary_union_operator_theory : SetTheory :=
   Theory.insert
     binary_union_definition_axiom
     binary_union_base_theory

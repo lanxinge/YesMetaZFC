@@ -8,6 +8,7 @@
 namespace YesMetaZFC.Model
 universe u v w x y z
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 已实例化规则的任意指标族；零输入规则允许生成常元。 -/
 structure RuleFamily_l {S : Type u} (C : S → Type v) (I : Type w) where
   Arity : I → Type x
@@ -21,7 +22,7 @@ variable {S : Type u} {C : S → Type v} {I : Type w}
 variable (F : RuleFamily_l.{u, v, w, x} C I)
 
 /-- 将任意多排序运算族实例化为规则；指标不要求可数，元数不要求有限。 -/
-def of_operations_l (J : I → Type x) (s : (i : I) → J i → S) (t : I → S)
+noncomputable def of_operations_l (J : I → Type x) (s : (i : I) → J i → S) (t : I → S)
     (f : (i : I) → ((j : J i) → C (s i j)) → C (t i)) :
     RuleFamily_l C (Σ i, (j : J i) → C (s i j)) where
   Arity i := J i.1
@@ -30,7 +31,7 @@ def of_operations_l (J : I → Type x) (s : (i : I) → J i → S) (t : I → S)
   target i := t i.1
   value i := f i.1 i.2
 
-def Closed_l (A : ∀ s, C s → Prop) : Prop :=
+noncomputable def Closed_l (A : ∀ s, C s → Prop) : Prop :=
   ∀ i, (∀ j, A (F.sort i j) (F.arg i j)) → A (F.target i) (F.value i)
 
 /-- 实际最小闭包；递归前提仅出现在正位置。 -/
@@ -61,7 +62,7 @@ theorem idempotent_l (A : ∀ s, C s → Prop) {s a} :
   F.closure_iff_l (F.closed_l A)
 
 /-- 重编号或选取任意子族，不需要给指标选择逆函数。 -/
-def reindex_l {J : Type y} (g : J → I) : RuleFamily_l C J where
+noncomputable def reindex_l {J : Type y} (g : J → I) : RuleFamily_l C J where
   Arity j := F.Arity (g j)
   sort j := F.sort (g j)
   arg j := F.arg (g j)
@@ -82,7 +83,7 @@ theorem reindex_iff_l {J : Type y} (g : J → I) (hg : Function.Surjective g)
   exact Closure_l.rule j h
 
 /-- 合并两个规则族；只提升输入指标，不提升模型载体。 -/
-def sum_l {J : Type y} (G : RuleFamily_l.{u, v, y, z} C J) : RuleFamily_l C (I ⊕ J) where
+noncomputable def sum_l {J : Type y} (G : RuleFamily_l.{u, v, y, z} C J) : RuleFamily_l C (I ⊕ J) where
   Arity
     | .inl i => ULift.{z} (F.Arity i)
     | .inr i => ULift.{x} (G.Arity i)
@@ -111,7 +112,7 @@ theorem sum_closed_iff_l {J : Type y} (G : RuleFamily_l.{u, v, y, z} C J)
     · exact hG i (fun j => h ⟨j⟩)
 
 /-- 合并任意指标族的规则，允许每个分量具有不同的规则指标类型。 -/
-def union_l {K : Type y} {J : K → Type w}
+noncomputable def union_l {K : Type y} {J : K → Type w}
     (G : (k : K) → RuleFamily_l.{u, v, w, x} C (J k)) :
     RuleFamily_l C (Sigma J) where
   Arity i := (G i.1).Arity i.2

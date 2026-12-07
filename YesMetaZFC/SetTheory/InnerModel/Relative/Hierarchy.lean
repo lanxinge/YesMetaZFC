@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def ja_core_s : S1_binary 1 where
+noncomputable def ja_core_s : S1_binary 1 where
   matrix := {
     code := closedₛ jh_op_s.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ jh_op_s.matrix.delta0.bind_l _ }
@@ -24,7 +24,7 @@ theorem ja_core_sat_l (ρ : Env M 1) (F Y : M.Domain) :
   apply congrArg (Definitional.ClosedFormula.denote (M := M) jh_op_s.matrix.code)
   exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
 
-def ja_join_s : S1_binary 1 := S1_binary.of_delta0 {
+noncomputable def ja_join_s : S1_binary 1 := S1_binary.of_delta0 {
   code := closedₛ .conj (Formula.forallMem .newest (.disj (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))
     (.conj (Formula.forallMem (.bound 2) (.mem .newest (.bound 1)))
       (Formula.forallMem (.bound 1) (.mem .newest (.bound 1))))
@@ -40,8 +40,8 @@ theorem ja_join_sat_l (ρ : Env M 1) (X Y : M.Domain) :
   exact ⟨fun ⟨h, hs, hx⟩ t => ⟨h t, fun ht => ht.elim (hs t) (hx t)⟩,
     fun h => ⟨fun t => (h t).mp, (fun t ht => (h t).mpr (Or.inl ht)), fun t ht => (h t).mpr (Or.inr ht)⟩⟩
 
-def ja_op_s : S1_binary 1 := ja_core_s.comp ja_join_s
-def ja_env_l (S : M.Domain) : Env M 1 := ⟨fun _ => S, fun _ => S⟩
+noncomputable def ja_op_s : S1_binary 1 := ja_core_s.comp ja_join_s
+noncomputable def ja_env_l (S : M.Domain) : Env M 1 := ⟨fun _ => S, fun _ => S⟩
 
 theorem ja_op_sat_l (hKP : M.Models KP) (ρ : Env M 1) (F Y : M.Domain) :
     ja_op_s.schema.denote ρ F Y ↔ ∃ Z, jh_op_s.schema.denote ⟨Fin.elim0, ρ.free⟩ F Z ∧
@@ -51,17 +51,17 @@ theorem ja_op_sat_l (hKP : M.Models KP) (ρ : Env M 1) (F Y : M.Domain) :
 theorem ja_op_total_l (hM : M.Models KPi) (ρ : Env M 1) (F : M.Domain) :
     ∃ Y, ja_op_s.schema.denote ρ F Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain ⟨Z, hz⟩ := jh_op_total_l hM ⟨Fin.elim0, ρ.free⟩ F
-  obtain ⟨P, hp⟩ := KP.exists_pair hKP (ρ.bound 0) Z
-  obtain ⟨Y, hy⟩ := KP.exists_union hKP P
+  obtain_dep ⟨Z, hz⟩ := jh_op_total_l hM ⟨Fin.elim0, ρ.free⟩ F
+  obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP (ρ.bound 0) Z
+  obtain_dep ⟨Y, hy⟩ := KP.exists_union hKP P
   refine ⟨Y, (ja_op_sat_l hKP ρ F Y).mpr ⟨Z, hz, fun t => (hy t).trans ?_⟩⟩
   exact ⟨fun ⟨a, ha, ht⟩ => ((hp a).mp ha).elim (fun h => Or.inl (h ▸ ht)) (fun h => Or.inr (h ▸ ht)),
     fun h => h.elim (fun h => ⟨_, (hp _).mpr (Or.inl rfl), h⟩) (fun h => ⟨_, (hp _).mpr (Or.inr rfl), h⟩)⟩
 
 theorem ja_op_unique_l (hM : M.Models KPi) (ρ : Env M 1) (F Y Z : M.Domain)
     (hy : ja_op_s.schema.denote ρ F Y) (hz : ja_op_s.schema.denote ρ F Z) : Y = Z := by
-  obtain ⟨U, hu, hY⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Y).mp hy
-  obtain ⟨V, hv, hZ⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Z).mp hz
+  obtain_dep ⟨U, hu, hY⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Y).mp hy
+  obtain_dep ⟨V, hv, hZ⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Z).mp hz
   have h := jh_op_unique_l hM _ F U V hu hv; subst V
   exact (KPi.models_iff_l.mp hM).1.1.eq_of_same_members Y Z (fun t => (hY t).trans (hZ t).symm)
 
@@ -76,9 +76,9 @@ variable {M : Structure.{u}} (S : M.Domain)
 set_predicate Ja_value_d / ja_value_m (S a Y) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ja_op_s).schema] (constₛ(1,S), a, Y, S)⟫
 
-def Ja_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Ja_value_d S a Y
+noncomputable def Ja_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Ja_value_d S a Y
 theorem ja_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ Y, Ja_value_d S a Y := by
-  obtain ⟨Y, hY⟩ := rc_value_exists_l hM ja_op_s (ja_env_l S) (ja_op_total_l hM _) (ja_op_unique_l hM _) a
+  obtain_dep ⟨Y, hY⟩ := rc_value_exists_l hM ja_op_s (ja_env_l S) (ja_op_total_l hM _) (ja_op_unique_l hM _) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr hY⟩
 
 theorem ja_value_unique_l (hM : M.Models KPi) {a X Y : M.Domain}
@@ -91,17 +91,17 @@ theorem ja_equation_l (hM : M.Models KPi) {a Y} (h : Ja_value_d S a Y) (t : M.Do
     M.mem t Y ↔ M.mem t S ∨ ∃ b, M.mem b a ∧ ∃ X, Ja_value_d S b X ∧
       ∃ Z, Jh_step_d X Z ∧ M.mem t Z := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain ⟨F, _, hf, he⟩ := rc_value_equation_l hM ja_op_s (ja_env_l S) (ja_op_unique_l hM _)
+  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM ja_op_s (ja_env_l S) (ja_op_unique_l hM _)
     ((rc_value_sat_l hKP.1 ..).mp h)
-  obtain ⟨Z, hz, hY⟩ := (ja_op_sat_l hKP _ F Y).mp hf
-  obtain ⟨R, P, hr, hp, hZ⟩ := (jh_op_sat_l hM _ F Z).mp hz
+  obtain_dep ⟨Z, hz, hY⟩ := (ja_op_sat_l hKP _ F Y).mp hf
+  obtain_dep ⟨R, P, hr, hp, hZ⟩ := (jh_op_sat_l hM _ F Z).mp hz
   apply (hY t).trans; apply or_congr_right
   rw [hZ t]
   constructor
   · rintro ⟨W, hw, ht⟩
-    obtain ⟨X, hx, hs⟩ := (hp W).mp hw
-    obtain ⟨b, hb⟩ := (hr X).mp hx
-    exact ⟨b, ((he b X).mp hb).1, X, (rc_value_sat_l hKP.1 ..).mpr ((he b X).mp hb).2, W, hs, ht⟩
+    obtain_dep ⟨X, hx, hs⟩ := (hp W).mp hw
+    obtain_dep ⟨b, hb⟩ := (hr X).mp hx
+    exact_pack ⟨b, ((he b X).mp hb).1, X, (rc_value_sat_l hKP.1 ..).mpr ((he b X).mp hb).2, W, hs, ht⟩
   · rintro ⟨b, hb, X, hx, W, hw, ht⟩
     exact ⟨W, (hp W).mpr ⟨X, (hr X).mpr ⟨b, (he b X).mpr
       ⟨hb, (rc_value_sat_l hKP.1 ..).mp hx⟩⟩, hw⟩, ht⟩
@@ -119,7 +119,7 @@ theorem ja_mono_l (hM : M.Models KPi) {a b X Y} (hab : M.MemberSubset a b)
 
 theorem ja_mem_l (hM : M.Models KPi) {a b X Y} (hab : M.mem a b)
     (hx : Ja_value_d S a X) (hy : Ja_value_d S b Y) : M.mem X Y := by
-  obtain ⟨Z, hz⟩ := jh_step_exists_l hM X
+  obtain_dep ⟨Z, hz⟩ := jh_step_exists_l hM X
   exact (ja_equation_l S hM hy X).mpr (Or.inr ⟨a, hab, X, hx, Z, hz, (jh_step_spec_l hM hz).2.2⟩)
 
 theorem ja_transitive_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {a Y}
@@ -145,7 +145,7 @@ theorem ja_zero_l (hM : M.Models KPi) {a Y} (ha : ∀ b, ¬ M.mem b a) (hy : Ja_
 theorem ja_successor_l (hM : M.Models KPi) {a s A B} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf s a) (hA : Ja_value_d S a A) (hB : Ja_value_d S s B) : Jh_step_d A B := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain ⟨C, hc⟩ := jh_step_exists_l hM A
+  obtain_dep ⟨C, hc⟩ := jh_step_exists_l hM A
   have he : B = C := by
     apply hKP.1.eq_of_same_members; intro t
     constructor
@@ -167,11 +167,11 @@ theorem ja_limit_l (hM : M.Models KPi) {a Y} (ha : M.IsLimitOrdinal a) (hy : Ja_
   constructor
   · intro ht
     rcases (ja_equation_l S hM hy t).mp ht with ht | ⟨b, hb, X, hx, Z, hz, ht⟩
-    · obtain ⟨b, hb⟩ := ha.2.1
-      obtain ⟨X, hx⟩ := ja_value_exists_l S hM b
+    · obtain_dep ⟨b, hb⟩ := ha.2.1
+      obtain_dep ⟨X, hx⟩ := ja_value_exists_l S hM b
       exact ⟨b, hb, X, hx, ja_seed_l S hM hx t ht⟩
-    · obtain ⟨c, hc, hbc⟩ := ha.2.2 b hb
-      obtain ⟨V, hv⟩ := ja_value_exists_l S hM c
+    · obtain_dep ⟨c, hc, hbc⟩ := ha.2.2 b hb
+      obtain_dep ⟨V, hv⟩ := ja_value_exists_l S hM c
       exact ⟨c, hc, V, hv, (ja_equation_l S hM hv t).mpr (Or.inr ⟨b, hbc, X, hx, Z, hz, ht⟩)⟩
   · rintro ⟨b, hb, X, hx, ht⟩
     exact ja_mono_l S hM (ha.1.transitive b hb) hx hy t ht

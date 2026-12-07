@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Ideal Prep Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿真实初段限制取得成员满嵌入。它逐点同步地面检查名与全部初段名称，
     并在同一个嵌入上保留 κ 上的平稳性。 -/
@@ -29,15 +29,15 @@ theorem co_lcoll_factor_over_l {ω κ δ γ B R C S : M.Domain} (hw : M.IsOmega 
         ∀ t X Y, Qval_d M B R B U t X → Qval_d M C S C G t Y → j X = Y := by
   let F := extension_l M Z C S C G
   let O := (lcoll_on_order_l Z early).1
-  obtain ⟨BT,RT,J,Jread,tail⟩ := lcoll_tail_exists_l Z ω κ δ γ
-  obtain ⟨U,gu,b,bu,a,ai,af,av,OT,Vt,gt,_,close,_,_,p,pg,d,dv,df,di,
+  obtain_dep ⟨BT,RT,J,Jread,tail⟩ := lcoll_tail_exists_l Z ω κ δ γ
+  obtain_dep ⟨U,gu,b,bu,a,ai,af,av,OT,Vt,gt,_,close,_,_,p,pg,d,dv,df,di,
     t,tg,k,kv,kf,ki,φ,mem,inj,onto,ground,agree⟩ := lcoll_factor_agree_l CM hw sub Jread whole early tail g
   let E := extension_l M Z B R B U
   let CE := preserves_zfc_l O CM gu
   let ZE := ZFC.models_zf_l CE
   let Tm := extension_l E ZE (a BT) (a RT) (a BT) Vt
   let ZT := ZFC.models_zf_l (preserves_zfc_l OT CE gt)
-  obtain ⟨inv,right⟩ := Classical.axiomOfChoice onto
+  obtain_dep ⟨inv,right⟩ := Classical.axiomOfChoice onto
   have left x : inv (φ x) = x := inj (right (φ x))
   have inv_inj : Function.Injective inv := fun x y eq => (right x).symm.trans ((congrArg φ eq).trans (right y))
   have inv_onto : Function.Surjective inv := fun x => ⟨φ x,left x⟩
@@ -50,13 +50,13 @@ theorem co_lcoll_factor_over_l {ω κ δ γ B R C S : M.Domain} (hw : M.IsOmega 
     exact ((ent (φ y) (k x)).symm.trans (kf x (φ y))).trans
       (exists_congr fun z => and_congr_right fun _ =>
         ⟨fun h => congrArg inv h,fun h => (right (k z)).symm.trans ((congrArg φ h).trans (right (φ y)))⟩)
-  obtain ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
+  obtain_dep ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
     (lcoll_on_closed_l CM hw early).1 gu bu a ai af av
   have kept X : Oc_stationary_d (a κ) X ↔ Oc_stationary_d (d κ) (j X) := by
     have r := (closed_stationary_l OT CE gt wE kE close tg k ki kf kv X).symm.trans
       (prep_iso_stationary_l inv ent inv_onto (κ := k (a κ)) (S := k X)).symm
     exact jc κ ▸ r
-  refine ⟨U,gu,b,p,a,d,j,bu,pg,agree,av,dv,ai,af,di,df,inv_inj.comp ki,jf,jc,kept,?_⟩
+  refine_pack ⟨U,gu,b,p,a,d,j,bu,pg,agree,av,dv,ai,af,di,df,inv_inj.comp ki,jf,jc,kept,?_⟩
   intro s X Y vX vY
   have eq := lcoll_factor_name_l CM sub whole early g gu agree pg d dv bu a ai af av ZT φ mem inj onto
     k ki kf ground (qval_name_l vX) vY vX

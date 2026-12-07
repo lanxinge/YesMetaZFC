@@ -30,7 +30,7 @@ theorem allNatural_satisfies {free : SetContext} (env : Env 𝒩 [] free) (count
   change (¬ ∃ values, (∀ i, mem 𝒩 (values i) (w 𝒩)) ∧ ¬ body.satisfies (boundEnv env count values)) ↔ _
   simp only [not_exists, not_and, Classical.not_not]
 
-def RankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule)
+noncomputable def RankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule)
     (plan : Plan) (phase : Nat) (input : 𝒩.Carrier .set) : Prop :=
   ∀ tag ∈ plan.tags, plan.phase tag = phase → ∀ values : Fin (plan.width tag) → 𝒩.Carrier .set,
     (∀ i, mem 𝒩 (values i) (w 𝒩)) → values (plan.slot tag) = input →
@@ -88,7 +88,7 @@ theorem ranked_frame_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (∀ i, mem 𝒩 (fields i) (w 𝒩)) ∧
       exprValue 𝒩 values expr = node 𝒩 (frame expr).1 (List.ofFn fields) ∧
       exprValue 𝒩 values (rankExpr plan expr) = fields (plan.slot (frame expr).1) := by
-  obtain ⟨terms, he⟩ := list_values_of_length (frame expr).2 hw.2.1
+  obtain_dep ⟨terms, he⟩ := list_values_of_length (frame expr).2 hw.2.1
   refine ⟨fun i => exprValue 𝒩 values (terms i), fun i => PureSourceHorn.expr_natural h𝒩 hv _, ?_, ?_⟩
   · calc
       exprValue 𝒩 values expr = exprValue 𝒩 values (.node (.literal (frame expr).1) (frame expr).2) := congrArg _ hw.2.2
@@ -99,7 +99,7 @@ theorem ranked_frame_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     rw [← he]
     simp only [List.getElem?_ofFn, Fin.isLt, dite_eq_left, Option.getD_some]
 
-def RankedDecrease (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (plan : Plan) : Prop :=
+noncomputable def RankedDecrease (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (plan : Plan) : Prop :=
   ∀ rule ∈ rules, ∀ values : Fin rule.arity → 𝒩.Carrier .set,
     (∀ i, mem 𝒩 (values i) (w 𝒩)) →
     (∀ i, mem 𝒩 (values i) (suc 𝒩 (exprValue 𝒩 values rule.head))) →
@@ -136,13 +136,13 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           intro tag ht hPhase fields hf hInput hGraph
           have hFields : ∀ v ∈ List.ofFn fields, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hf i
-          obtain ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hPremises⟩ :=
+          obtain_dep ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hPremises⟩ :=
             rule_cases_bounds h𝒩 rules (node_natural h𝒩 tag hFields) hGraph
           have hShape := hShapes rule hRule
-          obtain ⟨head, hh, hValue, hRank⟩ := ranked_frame_values h𝒩 plan values hv rule.head hShape.1
+          obtain_dep ⟨head, hh, hValue, hRank⟩ := ranked_frame_values h𝒩 plan values hv rule.head hShape.1
           have hHeadFields : ∀ v ∈ List.ofFn head, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hh i
-          obtain ⟨hTag, hList⟩ := PureSourceCodingInversion.node_injective h𝒩 hFields hHeadFields (hHead.trans hValue)
+          obtain_dep ⟨hTag, hList⟩ := PureSourceCodingInversion.node_injective h𝒩 hFields hHeadFields (hHead.trans hValue)
           subst tag
           have hRankInput : exprValue 𝒩 values (rankExpr plan rule.head) = input := by
             rw [hRank]
@@ -154,7 +154,7 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           rw [hHead]
           apply horn_rule_bounded_values h𝒩 rules rule hRule values hv hBounds hGuards
           intro premise hp
-          obtain ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
+          obtain_dep ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
           rw [hChild]
           have hGraphChild := hChild ▸ hPremises premise hp
           rcases hDecrease rule hRule values hv hBounds hGuards hPremises premise hp with hPhaseLess | ⟨hPhaseEq, hLess⟩
@@ -165,8 +165,8 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
               (frame premise).1 (hShape.2 premise hp).1 (hPhaseEq.trans hPhase) child hc rfl hGraphChild
       intro input hi
       exact (rankedAt_satisfies rules plan phase input).mp (hAll input hi)
-  obtain ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
-  obtain ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
+  obtain_dep ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
+  obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
   rw [he.trans hValue] at hg ⊢
   exact hPhases (plan.phase (frame rule.head).1) _ (hf (plan.slot (frame rule.head).1))
     (frame rule.head).1 (hShapes rule hRule).1.1 rfl fields hf rfl hg

@@ -33,13 +33,13 @@ theorem Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_c
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I P.src P.transitive
   have pull {G : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e G)) := cl_image_entry_pull_l K P.kpD e ei full ab
-  obtain ⟨q',P',eD,eK,eJ,ea⟩ := h.condition_l CM wω zz wf hw chain dom roots
-  refine ⟨q',P',eD,eK,eJ,ea,?_⟩
+  obtain_dep ⟨q',P',eD,eK,eJ,ea⟩ := h.condition_l CM wω zz wf hw chain dom roots
+  refine_pack ⟨q',P',eD,eK,eJ,ea,?_⟩
   intro i p ip Q₀
   have iw := (dom i).mpr ⟨p,ip⟩
-  obtain ⟨Y,L,v,iY,iL,record,own,vY,vL,history,_⟩ := h.history_parameter_l CM wω zz wf hw chain iw ip Q₀
-  obtain ⟨j,Y₀,jY,rfl,rfl⟩ := pull iY
-  obtain ⟨j',L₀,jL,ej,rfl⟩ := pull iL
+  obtain_dep ⟨Y,L,v,iY,iL,record,own,vY,vL,history,_⟩ := h.history_parameter_l CM wω zz wf hw chain iw ip Q₀
+  obtain_dep ⟨j,Y₀,jY,rfl,rfl⟩ := pull iY
+  obtain_dep ⟨j',L₀,jL,ej,rfl⟩ := pull iL
   have trace := h.ideal_trace_l CM wω zz wf hw roots tape prod sched pos jY (ei ej ▸ jL)
   let ρ : Env W 3 := ⟨fun i => [L₀,Y₀,P.J].get i,fun _ => L₀⟩
   let φ := co_ns_trace0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
@@ -54,9 +54,9 @@ theorem Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_c
     · simpa only [v',ite_eq_left eq] using P.J.property
     · simpa only [v',ite_eq_right eq] using own j
   have trace' : Co_ns_trace0_d (v 15) (v 12) P.J.val := vL.symm ▸ vY.symm ▸ target
-  obtain ⟨⟨eval,len,init,tip,model,map,ideal,param,_⟩,hz,hd,ha,crit,X,R,code,src,k⟩ := record
+  obtain_dep ⟨⟨eval,len,init,tip,model,map,ideal,param,_⟩,hz,hd,ha,crit,X,R,code,src,k⟩ := record
   have checked : Cl_limit_record_d ω z P.k.val b.val p v' := by
-    refine ⟨⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩,?_,?_,?_,?_,X,R,?_,?_,?_⟩
+    refine_pack ⟨⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩,?_,?_,?_,?_,X,R,?_,?_,?_⟩
     · simpa [v'] using eval
     · simpa [v'] using len
     · simpa [v'] using init
@@ -85,16 +85,16 @@ theorem cl_descending_lower_bound_code_l {ω Ω z E : M.Domain}
       ∀ q (P : Co_pmax_condition_d Z ω Ω z q), M.mem b P.D →
         ∃ q', ∃ P' : Co_pmax_condition_d Z ω Ω z q', P'.D = P.D ∧ P'.J.val = P.J.val ∧
           ∀ i p, Rd_entry_d i p E → ∀ Q : Co_pmax_condition_d Z ω Ω z p, Co_pmax_lt_d Z Q P' := by
-  obtain ⟨b,bin,inside⟩ := cl_descending_native_run_l CM wf hw zero hΩ chain dom step
+  obtain_dep ⟨b,bin,inside⟩ := cl_descending_native_run_l CM wf hw zero hΩ chain dom step
   have roots := cl_chain_condition_roots_l CM hw dom step
   refine ⟨b,bin,fun q P bP => ?_⟩
-  obtain ⟨count,z₀,E₀,A₀,_,S,F,_,_,_,_,_,_,_,_,zz,eqE,prod,_,fn,pos,tape,_⟩ := inside q P bP
+  obtain_dep ⟨count,z₀,E₀,A₀,_,S,F,_,_,_,_,_,_,_,_,zz,eqE,prod,_,fn,pos,tape,_⟩ := inside q P bP
   have ef : M.IsSetFunction I E₀.val := eqE.symm ▸ chain
   have ed : M.IsDomainOf I ω E₀.val := eqE.symm ▸ dom
   have er i p (ip : Rd_entry_d i p E₀.val) := roots i p (eqE ▸ ip)
-  obtain ⟨T,Q,G,H,As,L,U,C,D,B,a,A,N,J,V,h⟩ :=
+  obtain_dep ⟨T,Q,G,H,As,L,U,C,D,B,a,A,N,J,V,h⟩ :=
     P.tape_terminal_l CM P.omega_eq zz wf hw zero hΩ ef er tape
-  obtain ⟨q',P',eD,_,eJ,_,lower⟩ := h.lower_bound_l CM P.omega_eq zz wf hw ef ed er
+  obtain_dep ⟨q',P',eD,_,eJ,_,lower⟩ := h.lower_bound_l CM P.omega_eq zz wf hw ef ed er
     (fun i p ip => count i p (eqE ▸ ip)) tape prod (fn0_function_l P.kpD fn).2.1 pos
   exact ⟨q',P',eD,eJ,fun i p ip Q => (lower i p (eqE.symm ▸ ip) Q).1⟩
 

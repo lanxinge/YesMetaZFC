@@ -67,12 +67,12 @@ theorem cl_trace_step_image_l (K : M.Models KP) (k : E.Models KP)
     ((delta0_image_l e ei ef (cl_trace_step_delta_l ..) ρ).trans (cl_trace_step_sat_l K (image_env_l e ρ) ..))
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
-local notation "N" => InnerModel.Relative.lr_model_l Z
-local notation "L" => InnerModel.Relative.lr_model_zf_l Z
-local notation "k" => ZF.modelsKP L
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
+local_alias "N" => InnerModel.Relative.lr_model_l Z
+local_alias "L" => InnerModel.Relative.lr_model_zf_l Z
+local_alias "k" => ZF.modelsKP L
 
 /-- 从原小偏序的力迫句得到原 L(ℝ) 内的稠密集。分离只用原偏序、实数集与根参数。 -/
 theorem cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z : M.Domain}
@@ -100,32 +100,32 @@ theorem cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z : M.Domain}
   have rd := image_entry_iff_l i ii im (KP.exists_pair k) Z.1
   have outer' : Co_pmax_poset_d Z (i w) (i h) (i z₀) (i B₀) (i R₀) := outer
   obtain ⟨P'⟩ := (outer'.carrier (i p)).mp (mem.mpr ((inner.carrier p).mpr ⟨P⟩))
-  obtain ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM i ii im P P'
+  obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM i ii im P P'
   let η : Env N 9 := ⟨fun j => [w,z₀,P.c,P.k.val,P.J.val,P.a.val,B₀,A₀,x].get j,fun _ => p⟩
   let φ : UnarySchema 9 := {
     code := closedₛ[cl_witness_pick_m_freeClosed ψ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl] cl_witness_pick_m ψ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) .newest (.bound 9) }
-  obtain ⟨D,read⟩ := ZF.separation_exists_d L φ η B₀
+  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d L φ η B₀
   have cut q := (read q).trans (and_congr_right fun _ => readₛ cl_witness_pick_sat_l k ψ (η.push q)
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 9))
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨S'⟩ := (outer'.carrier (i r)).mp (mem.mpr rp.1)
   have pr := (outer'.edges (i p) (i r) P' S').mp ((rd r p R₀).mp rp.2.2)
-  obtain ⟨q,Q,rq,pq,t,B₁,arc,bQ,trace,mark,all⟩ :=
+  obtain_dep ⟨q,Q,rq,pq,t,B₁,arc,bQ,trace,mark,all⟩ :=
     cl_witness_dense_l CM d wf hw hΩ zero P' S' pr (pD ▸ mem.mpr xP) ψ
       rank bV rV oβ pow size τβ prod pow' size' ρβ O hb tn names forces
   obtain ⟨q₀,qB,rfl⟩ := (im B₀ q).mp ((outer'.carrier q).mpr ⟨Q⟩)
   obtain ⟨Q₀⟩ := (inner.carrier q₀).mp qB
-  obtain ⟨qD,qc,_,qk,qJ,qa⟩ := co_condition_coords_image_l L CM i ii im Q₀ Q
+  obtain_dep ⟨qD,qc,_,qk,qJ,qa⟩ := co_condition_coords_image_l L CM i ii im Q₀ Q
   have qr := (rd q₀ r R₀).mpr ((outer'.edges (i r) (i q₀) S' Q).mpr (.inr rq))
   have ne : p ≠ q₀ := by
     rintro rfl
     exact (Co_pmax_lt_d.irrefl_l Z P') ((cl_strength_code_iff_l Z P' P' Q P').mp pq)
   have arc' : Cl_chain_archive_d (i w) (i z₀) (i P.c) (i P.k.val) (i P.J.val) (i P.a.val) (i q₀) t := by
     simpa only [pc,pk,pJ,pa] using arc
-  obtain ⟨t₀,ht,et⟩ := cl_chain_archive_pull_l K k i ii im arc'
-  obtain ⟨D₀,tag,inside,cert,shape⟩ := ht
-  obtain ⟨_,row⟩ := P'.row_l Z wf hw
+  obtain_dep ⟨t₀,ht,et⟩ := cl_chain_archive_pull_l K k i ii im arc'
+  obtain_dep ⟨D₀,tag,inside,cert,shape⟩ := ht
+  obtain_dep ⟨_,row⟩ := P'.row_l Z wf hw
   have ⟨_,tk,ta,tJ,_⟩ := cl_chain_archive_read_l Z hw P' Q row arc
   have eκ : i (t₀ 10) = i Q₀.k.val := (et 10).trans (tk.trans qk.symm)
   have ea : i (t₀ 17) = i Q₀.a.val := (et 17).trans (ta.trans qa.symm)
@@ -146,7 +146,7 @@ theorem cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z : M.Domain}
     obtain ⟨U'⟩ := (outer'.carrier (i s)).mp (mem.mpr sb)
     have arc₀ : Cl_chain_archive_d w z₀ Q₀.c (t₀ 10) (t₀ 18) (t₀ 17) s u := ⟨U,hu⟩
     have up := (cl_chain_archive_image_l K k i ii im).mp arc₀
-    obtain ⟨A₂,sub,edge,tr⟩ := all U' (by simpa only [qc,eκ,eJ,ea,qk,qJ,qa] using up)
+    obtain_dep ⟨A₂,sub,edge,tr⟩ := all U' (by simpa only [qc,eκ,eJ,ea,qk,qJ,qa] using up)
     exact (cl_trace_step_image_l K k i ii im).mpr ⟨A₂,sub,edge,cl_parameter_trace_iff_l.mpr tr⟩
   exact ⟨q₀,⟨qB,fun eq => KP.mem_irrefl_d k B₀ (eq ▸ qB),qr⟩,ne,(cut q₀).mpr
     ⟨qB,Q₀.D,Q₀.c,Q₀.R,t₀,⟨tag,inside,cert,shape⟩,(co_member0_iff_l k).mpr ⟨Q₀.transitive,Q₀.src⟩,

@@ -24,11 +24,11 @@ theorem rr_trace_transport_l {T Γ Y S k D i t a A B : M.Domain}
   apply iff_congr Iff.rfl
   apply and_congr_right
   intro hs
-  obtain ⟨x, _, hsx⟩ := ft.2.2 s hs
+  obtain_dep ⟨x, _, hsx⟩ := ft.2.2 s hs
   have atoms : M.PairMember I s a T ↔ M.PairMember I x A S := by
     refine ⟨fun h => (pred a A ha x).mpr ⟨s, h, ((rt.2 s x).mp hsx).2⟩, ?_⟩
     rintro h
-    obtain ⟨r, hr, hrx⟩ := (pred a A ha x).mp h
+    obtain_dep ⟨r, hr, hrx⟩ := (pred a A ha x).mp h
     exact fk.2 r s x hrx ((rt.2 s x).mp hsx).2 ▸ hr
   have left : (∃ y, M.PairMember I s y i ∧ M.PairMember I y a T) ↔ M.PairMember I s a T :=
     ⟨fun ⟨y, hsy, hy⟩ => ((id s y).mp hsy).2.symm ▸ hy,
@@ -71,7 +71,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
@@ -98,7 +98,7 @@ theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
   let N₀ := smdl_structure_l I (R := T) nx
   let ρ : Env M 2 := ⟨Fin.cases d.val (fun _ => T), fun _ => N⟩
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
+  obtain_dep ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
   have dc x : M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T :=
     (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have inside x (hx : M.mem x D) : M.mem x Γ :=
@@ -106,7 +106,7 @@ theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
   let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let η : Env M 0 := ⟨Fin.elim0, fun _ => N⟩
   have identity x y : ψ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain ⟨t₀, ft₀, ts₀⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
+  obtain_dep ⟨t₀, ft₀, ts₀⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
     (source := D) (target := N) (fun x _ => ⟨x, (identity x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((identity x y).mp hy).symm.trans ((identity x z).mp hz))
     (fun x y hx hy => (identity x y).mp hy ▸ ((dc x).mp hx).1)
@@ -117,40 +117,40 @@ theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
   have onto₀ x (hxN : M.mem x N) (hx : Rd_entry_d x d.val T) : ∃ s, M.mem s D ∧ Rd_entry_d s x t₀ := by
     have hxD := (dc x).mpr ⟨hxN, hx⟩
     exact ⟨x, hxD, (id x x).mpr ⟨hxD, rfl⟩⟩
-  obtain ⟨t, rt⟩ := ZF.exists_restriction hZF I k D
+  obtain_dep ⟨t, rt⟩ := ZF.exists_restriction hZF I k D
   have ft := rt.isSetFunctionFromTo fk.1 inside
-  obtain ⟨b, hb, hdb⟩ := fk.1.2.2 d.val ((carrier d.val).mpr ⟨d.property, hdU⟩)
+  obtain_dep ⟨b, hb, hdb⟩ := fk.1.2.2 d.val ((carrier d.val).mpr ⟨d.property, hdU⟩)
   have hbH := (image b).mpr ⟨d.val, (carrier d.val).mpr ⟨d.property, hdU⟩, hdb⟩
   have dom s x (hsx : Rd_entry_d s x t) : Rd_entry_d x b S :=
     (pred d.val b hdb x).mpr ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
   have onto x (hx : Rd_entry_d x b S) : ∃ s, M.mem s D ∧ Rd_entry_d s x t := by
-    obtain ⟨s, hs, hsx⟩ := (pred d.val b hdb x).mp hx
+    obtain_dep ⟨s, hs, hsx⟩ := (pred d.val b hdb x).mp hx
     have hsD := (dc s).mpr ⟨((carrier s).mp (fk.1.input_mem_of_pairMember hsx)).1, hs⟩
     exact ⟨s, hsD, (rt.2 s x).mpr ⟨hsD, hsx⟩⟩
   have traces a a' (ha : Rd_entry_d a a' k) A : Rt_trace_d I D t₀ T a A ↔ Rt_trace_d I D t S a' A :=
     rr_trace_transport_l I fk pred ft id rt ha
-  obtain ⟨P, source⟩ := rt_source_exists_l I hZF N T D t₀
+  obtain_dep ⟨P, source⟩ := rt_source_exists_l I hZF N T D t₀
   have target : Rt_source_d I Y S D t P := by
     intro A
     constructor
     · intro hA
-      obtain ⟨B, hB, trace⟩ := (source A).mp hA
-      obtain ⟨a, cut⟩ := KP.intersection_exists_d hN d (⟨B, hB⟩ : N₀.Domain)
+      obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA
+      obtain_dep ⟨a, cut⟩ := KP.intersection_exists_d hN d (⟨B, hB⟩ : N₀.Domain)
       have haU := ownerClosed d.val a.val d.property a.property hdU
         (fun x hx hxa => ((cut ⟨x, hx⟩).mp hxa).1)
-      obtain ⟨a', ha', haa⟩ := fk.1.2.2 a.val ((carrier a.val).mpr ⟨a.property, haU⟩)
+      obtain_dep ⟨a', ha', haa⟩ := fk.1.2.2 a.val ((carrier a.val).mpr ⟨a.property, haU⟩)
       refine ⟨a', ha', (traces a.val a' haa A).mp (fun s => (trace s).trans ?_)⟩
       exact and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
         ((cut ⟨x, ft₀.output_mem_of_pairMember hsx⟩).trans (and_iff_right (dom₀ s x hsx))).symm
     · rintro ⟨B, hB, trace⟩
-      obtain ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω mx theory model hq true hb hB
-      obtain ⟨a, ha, haa⟩ := (image a').mp (closed b a' hb ha' hbH
+      obtain_dep ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω mx theory model hq true hb hB
+      obtain_dep ⟨a, ha, haa⟩ := (image a').mp (closed b a' hb ha' hbH
         (fun x hx hxa => ((cut x hx).mp hxa).1))
       refine (source A).mpr ⟨a, ((carrier a).mp ha).1, (traces a a' haa A).mpr (fun s => (trace s).trans ?_)⟩
       exact and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
         ((cut x (ft.output_mem_of_pairMember hsx)).trans (and_iff_right (dom s x hsx))).symm
-  obtain ⟨V, spec⟩ := rt_measure_exists_l I hZF N T D t₀ u.val
+  obtain_dep ⟨V, spec⟩ := rt_measure_exists_l I hZF N T D t₀ u.val
   have ultra := rt_ultra_l I hZF nx hN d u ft₀ dom₀ onto₀ power source measure spec
-  exact ⟨D, t₀, t, b, P, V, dc, ft₀, id, rt, ft, hdb, hbH, dom, onto, source, target, ultra, spec⟩
+  exact_pack ⟨D, t₀, t, b, P, V, dc, ft₀, id, rt, ft, hdb, hbH, dom, onto, source, target, ultra, spec⟩
 
 end YesMetaZFC.SetTheory.Internal

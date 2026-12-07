@@ -45,9 +45,9 @@ variable {M : Structure.{u}}
 
 section
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "hKP" => ZF.modelsKP hZF
-local notation "I" => kp_pair_l hKP
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "hKP" => ZF.modelsKP hZF
+local_alias "I" => kp_pair_l hKP
 
 set_predicate Tg_tables_d / tg_tables_m (ω e δ E P Q) in M using hZFC, hZF, hKP, hZF.1, I :=
   ⟪((∀ κ ∈ δ, ∀ n ∈ ω, ∀ B U D g h i z,
@@ -94,28 +94,28 @@ theorem Tg_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X 
   · intro κ hk n hn B U D g h i z limit row
     exact setup.elastic.elim fun _ table => table.read_l hZFC hk hn limit row
   · intro n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ row
-    obtain ⟨H, _, table, _⟩ := setup.programs
-    obtain ⟨a, prog⟩ := table.read_l hZFC row
+    obtain_dep ⟨H, _, table, _⟩ := setup.programs
+    obtain_dep ⟨a, prog⟩ := table.read_l hZFC row
     refine ⟨a, Eq.mp ?_ prog⟩
     congr 1
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   · intro n hn
-    obtain ⟨H, _, table, _⟩ := setup.programs
-    obtain ⟨b, z, σ, _, row, _⟩ := table.get_l hZFC hn
+    obtain_dep ⟨H, _, table, _⟩ := setup.programs
+    obtain_dep ⟨b, z, σ, _, row, _⟩ := table.get_l hZFC hn
     have eq : Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
         (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6)))))) = σ := by
       funext i
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-    exact ⟨b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6, eq.symm ▸ row⟩
+    exact_pack ⟨b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6, eq.symm ▸ row⟩
   · intro κ hk k s t B U D r m b h q request row
-    obtain ⟨l, n, hl, hn, lang, max, node, base⟩ := setup.queries.read_l hZFC hk request row
-    exact ⟨l, n, hl, hn, lang, max, node, ((tg_query_row_sat_l I (ZF.modelsKP hZF) _).mp base).1⟩
+    obtain_dep ⟨l, n, hl, hn, lang, max, node, base⟩ := setup.queries.read_l hZFC hk request row
+    exact_pack ⟨l, n, hl, hn, lang, max, node, ((tg_query_row_sat_l I (ZF.modelsKP hZF) _).mp base).1⟩
 
 /-- 记录依次保存十二个原参数、走法全集及五个控制集合。 -/
-def tg_control_params_d {α : Type u} (v : Fin 19 → α) : Tg_params_d α :=
+noncomputable def tg_control_params_d {α : Type u} (v : Fin 19 → α) : Tg_params_d α :=
   ⟨v 0, v 1, v 2, v 3, v 4, v 5, v 6, v 7, v 8, v 9, v 10, v 11⟩
 
 structure Tg_rules_d (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (X F L J : M.Domain) : Prop where
@@ -146,7 +146,7 @@ set_predicate Tg_rules_fields_d / tg_rules_fields_m (p:12 X F L J) in M
 
 end
 
-def tg_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
+noncomputable def tg_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
   tg_rules_fields_m p.values_l X F L J
 
 @[simp] theorem tg_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)

@@ -43,7 +43,7 @@ theorem tg_numbers_mem_l (hZF : M.Models ZF)
   have actual := fs_omega_relative_l hZF trans nx (ZFC.models_zf_l ground) w localω
   have eq : w.val = Ω := hZF.1.eq_of_same_members w.val Ω
     (fun x => ⟨actual.2 Ω hΩ.1 x,hΩ.2 w.val actual.1 x⟩)
-  obtain ⟨z,layer,_⟩ := rr_layer_mem_l I hZF source trans w.property
+  obtain_dep ⟨z,layer,_⟩ := rr_layer_mem_l I hZF source trans w.property
     (actual.transitive (ZF.modelsKP hZF))
   exact ⟨eq,z,Eq.mp (congrArg (fun a => Rr_layer_d I a X R w.val z) eq) layer⟩
 
@@ -61,7 +61,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 只规范整个良基根；非良基根仍保留它的真实关系。 -/
-def Zc_normal_d (I : kpair_convention_l.Interpretation M) (c X R : M.Domain) : Prop :=
+noncomputable def Zc_normal_d (I : kpair_convention_l.Interpretation M) (c X R : M.Domain) : Prop :=
   Wf_rel_d X R → Smem_d I c X R ∧ M.TransitiveSet X
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -70,7 +70,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意实际 ZFC 根自动选择所需呈示，两支都有完整可见的集合图实例。 -/
 theorem Zc_model_d.normalize_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
@@ -84,25 +84,25 @@ theorem Zc_model_d.normalize_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
           ∀ x y, Rd_entry_d x y τ ↔ M.mem x X ∧ x = y)) := by
   classical
   by_cases well : Wf_rel_d X R
-  · obtain ⟨N,τ,inv,d,S,trans,collapse,bij,model,map,back,inverse,reverse⟩ :=
+  · obtain_dep ⟨N,τ,inv,d,S,trans,collapse,bij,model,map,back,inverse,reverse⟩ :=
       wc_smaps_l hZF hw source.model well source.ext
     have target := source.map_l hZF hw model.1 map
-    exact ⟨d,N,S,τ,inv,target,fun _ => ⟨model,trans⟩,bij,map,back,inverse,reverse,
+    exact_pack ⟨d,N,S,τ,inv,target,fun _ => ⟨model,trans⟩,bij,map,back,inverse,reverse,
       Or.inl ⟨well,collapse,model,trans⟩⟩
-  · obtain ⟨τ,map,identity⟩ := smap_identity_l I hZF (c := c) (X := X) hw
+  · obtain_dep ⟨τ,map,identity⟩ := smap_identity_l I hZF (c := c) (X := X) hw
     have bij : M.IsSetBijectionFromTo I τ X X :=
       ⟨map.1,fun y hy => ⟨y,hy,(identity y y).mpr ⟨hy,rfl⟩⟩⟩
     have inverse x y : Rd_entry_d y x τ ↔ Rd_entry_d x y τ := by
       constructor
       · intro h
-        obtain ⟨hy,eq⟩ := (identity y x).mp h
+        obtain_dep ⟨hy,eq⟩ := (identity y x).mp h
         subst x
         exact (identity y y).mpr ⟨hy,rfl⟩
       · intro h
-        obtain ⟨hx,eq⟩ := (identity x y).mp h
+        obtain_dep ⟨hx,eq⟩ := (identity x y).mp h
         subst y
         exact (identity x x).mpr ⟨hx,rfl⟩
-    exact ⟨c,X,R,τ,τ,source,fun h => (well h).elim,bij,map,bij,inverse,map,
+    exact_pack ⟨c,X,R,τ,τ,source,fun h => (well h).elim,bij,map,bij,inverse,map,
       Or.inr ⟨well,rfl,rfl,rfl,identity⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -117,12 +117,12 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 相对幂集历史的每个成员都进入对应背景层；不主张反向包含。 -/
 private theorem tg_vr_upper_l {Z α V U : M.Domain} (trans : M.TransitiveSet Z)
     (member : M.mem V Z) (relative : Vr_d Z α V) (rank : V_d I α U) : M.MemberSubset V U := by
-  obtain ⟨B,F,hB,_,cert⟩ := relative
+  obtain_dep ⟨B,F,hB,_,cert⟩ := relative
   have ordinal := (cert V member).1
   have fn := (cert V member).2.1
   have step β W (ord : M.IsOrdinal β) (hW : M.mem W Z)
@@ -131,8 +131,8 @@ private theorem tg_vr_upper_l {Z α V U : M.Domain} (trans : M.TransitiveSet Z)
         ∀ K, V_d I δ K → M.MemberSubset H K) :
       ∀ K, V_d I β K → M.MemberSubset W K := by
     intro K hK x hx
-    obtain ⟨δ,hδ,H,_,point,sub⟩ := (read x (trans W hW x hx)).mp hx
-    obtain ⟨Q,hQ⟩ := ZF.v_exists_l I hZF (ord.mem hδ)
+    obtain_dep ⟨δ,hδ,H,_,point,sub⟩ := (read x (trans W hW x hx)).mp hx
+    obtain_dep ⟨Q,hQ⟩ := ZF.v_exists_l I hZF (ord.mem hδ)
     exact (ZF.v_unfold_l I hZF hK x).mpr
       ⟨δ,Q,hδ,hQ,fun y hy => prev δ hδ H point Q hQ y (sub y hy)⟩
   let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F),fun _ => α⟩
@@ -173,7 +173,7 @@ theorem Tg_root_cut_d.canonical_l {c X R w γ B a D A : M.Domain}
     A = a ∧ M.IsOrdinal γ ∧ ∃ ρ, Rk_d I a ρ ∧ M.mem ρ γ := by
   have relative := (rr_rank_mem_l I (ZF.modelsKP hZF) source trans cut.rank.1 cut.rank.2.1).mp cut.rank
   have ordinal := relative.ordinal_l cut.rank.2.1
-  obtain ⟨U,rank⟩ := ZF.v_exists_l I hZF ordinal
+  obtain_dep ⟨U,rank⟩ := ZF.v_exists_l I hZF ordinal
   have haU := tg_vr_upper_l hZF trans cut.rank.2.1 relative rank a ((source.2 a B).mp cut.alphabet).2.2
   obtain ⟨ρ,rk⟩ := ZF.rk_exists_l I hZF a
   exact ⟨cut.letters_eq_l (ZF.modelsKP hZF) source trans,ordinal,ρ,rk,(ZF.rk_mem_l I hZF rk rank).mp haU⟩
@@ -190,7 +190,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从实际源秩直接回收 γ₀ 的全部成员，并限制同一切片图。 -/
 theorem Tg_root_slice_d.mem_layer_l
@@ -216,14 +216,14 @@ theorem Tg_root_slice_d.mem_layer_l
       ⟨y,hyX⟩ ((source.2 y x).mpr ⟨hyX,member x hx,hy⟩))).2.2
   have inside x (hx : M.mem x γ₀) : M.mem x D₀ := (carrier x).mpr
     ⟨member x hx,KP.v_ordinal_subset_l hN native ⟨x,member x hx⟩ (point x hx)⟩
-  obtain ⟨s,rest⟩ := ZF.exists_restriction hZF I t γ₀
+  obtain_dep ⟨s,rest⟩ := ZF.exists_restriction hZF I t γ₀
   refine ⟨s,⟨baseTrans,slice.rank.1,
     ⟨rest.isSetFunctionFromTo slice.injection.1 inside,fun x y z hx hy =>
       slice.injection.2 x y z ((rest.2 x z).mp hx).2 ((rest.2 y z).mp hy).2⟩,?_,?_⟩,rest⟩
   · intro y
     constructor
     · intro hy
-      obtain ⟨a,_,ha,ay⟩ := (slice.endpoint.2.2 y).mp hy
+      obtain_dep ⟨a,_,ha,ay⟩ := (slice.endpoint.2.2 y).mp hy
       have haγ := ((source.2 a γ₀).mp ha).2.2
       exact ⟨a,haγ,(rest.2 a y).mpr ⟨haγ,ay⟩⟩
     · rintro ⟨a,ha,ay⟩
@@ -232,7 +232,7 @@ theorem Tg_root_slice_d.mem_layer_l
     obtain ⟨hxγ,xz⟩ := (rest.2 x z).mp hx
     constructor
     · intro hy
-      obtain ⟨a,ax,ay⟩ := (slice.predecessors x z xz y).mp hy
+      obtain_dep ⟨a,ax,ay⟩ := (slice.predecessors x z xz y).mp hy
       have ha := ((source.2 a x).mp ax).2.2
       exact ⟨a,ha,(rest.2 a y).mpr ⟨baseTrans x hxγ a ha,ay⟩⟩
     · rintro ⟨a,ha,ay⟩
@@ -250,9 +250,9 @@ theorem Tg_raw_critical_d.mem_l
     (carrier : ∀ x, M.mem x D₀ ↔ M.mem x X₀ ∧ Rd_entry_d x B₀ R₀) :
     It_critical_bound_d I γ₀ Q E := by
   intro i p κ L F entry payload
-  obtain ⟨d,X,R,C,q,γ,V,t,node,model,_,slice,lower⟩ := h i p κ L F entry payload
-  obtain ⟨s,layer,_⟩ := slice.mem_layer_l hZF source trans hN rank carrier
-  exact ⟨d,X,R,node,model,γ,s,layer,lower⟩
+  obtain_dep ⟨d,X,R,C,q,γ,V,t,node,model,_,slice,lower⟩ := h i p κ L F entry payload
+  obtain_dep ⟨s,layer,_⟩ := slice.mem_layer_l hZF source trans hN rank carrier
+  exact_pack ⟨d,X,R,node,model,γ,s,layer,lower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -261,7 +261,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一切片图解释原载体的实际成员；不另选低层图。 -/
 theorem Tg_root_slice_d.mem_carrier_l
@@ -298,7 +298,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意良基枝的原档案直接产生固定性所需的共尾锚点。 -/
 theorem Tg_raw_iteration_run_d.root_fixed_l
@@ -312,35 +312,35 @@ theorem Tg_raw_iteration_run_d.root_fixed_l
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P) :
     ∀ j, Rd_entry_d o j P → ∀ x, M.mem x D₀ → Rd_entry_d x x j := by
-  obtain ⟨_,_,cofinal,_⟩ := h.wf_tail_l hZF u wf
-  obtain ⟨e,_,he⟩ := u.tree.omega.1.1
-  obtain ⟨s,_,hs⟩ := h.recursion.1.2.1 e he
-  obtain ⟨v,code,state⟩ := (h.rows e s hs).1
+  obtain_dep ⟨_,_,cofinal,_⟩ := h.wf_tail_l hZF u wf
+  obtain_dep ⟨e,_,he⟩ := u.tree.omega.1.1
+  obtain_dep ⟨s,_,hs⟩ := h.recursion.1.2.1 e he
+  obtain_dep ⟨v,code,state⟩ := (h.rows e s hs).1
   have root : Rd_entry_d o c (U 1) := by
-    obtain ⟨p,pair,hp⟩ := state.root_node
+    obtain_dep ⟨p,pair,hp⟩ := state.root_node
     exact ⟨p,pair,(u.columns 1 p).mpr ⟨v,e,s,hs,code,hp⟩⟩
   apply cone.fixed_l hZF u.tree.omega u.tree.diagram wf.1 root source.1 target nt
   intro i hi
-  obtain ⟨k,hk,ik,m,p,t,entry,pair⟩ := cofinal i (wf.1.subset i hi)
-  obtain ⟨q,qp,hq⟩ := entry
-  obtain ⟨v,n,s,hs,code,hq⟩ := (u.columns 5 q).mp hq
-  obtain ⟨row,tuple,_⟩ := (h.read_l hZF v hs code).request.views m p ⟨q,qp,hq⟩
+  obtain_dep ⟨k,hk,ik,m,p,t,entry,pair⟩ := cofinal i (wf.1.subset i hi)
+  obtain_dep ⟨q,qp,hq⟩ := entry
+  obtain_dep ⟨v,n,s,hs,code,hq⟩ := (u.columns 5 q).mp hq
+  obtain_dep ⟨row,tuple,_⟩ := (h.read_l hZF v hs code).request.views m p ⟨q,qp,hq⟩
   have index : row.i = k := by
-    obtain ⟨t',pair',_⟩ := tuple
+    obtain_dep ⟨t',pair',_⟩ := tuple
     exact (kpair_injective_l M pair' pair).1
   have entry : Rd_entry_d m p (U 5) :=
     ⟨q,qp,(u.columns 5 q).mpr ⟨v,n,s,hs,code,hq⟩⟩
-  obtain ⟨node,model,_,_,_,⟨γ,V,t,slice,_,_⟩,_,edge,_⟩ := h.archive_read_l hZF u row entry tuple
+  obtain_dep ⟨node,model,_,_,_,⟨γ,V,t,slice,_,_⟩,_,edge,_⟩ := h.archive_read_l hZF u row entry tuple
   have map := u.tree.diagram.elementary o row.i row.p c X₀ R₀ row.c row.X row.R edge root node source.1 model
   have layer := slice.mem_carrier_l hZF cut source trans hN
-  refine ⟨row.i,row.p,row.c,row.X,row.R,index.symm ▸ hk,
+  refine_pack ⟨row.i,row.p,row.c,row.X,row.R,index.symm ▸ hk,
     index.symm ▸ wf.1.forward_l u.tree.diagram.order hi hk ik,edge,node,model,
     layer.transitive,?_,?_⟩
   · intro x hx
-    obtain ⟨y,_,xy⟩ := layer.injection.1.2.2 x hx
+    obtain_dep ⟨y,_,xy⟩ := layer.injection.1.2.2 x hx
     exact ⟨y,slice.root x y xy⟩
   · intro x y hx xy z
-    obtain ⟨y',_,xy'⟩ := layer.injection.1.2.2 x hx
+    obtain_dep ⟨y',_,xy'⟩ := layer.injection.1.2.2 x hx
     have same := map.1.1.1.2 x y' y (slice.root x y' xy') xy
     apply (layer.predecessors x y (same ▸ xy') z).trans
     apply exists_congr
@@ -348,7 +348,7 @@ theorem Tg_raw_iteration_run_d.root_fixed_l
     apply and_congr_right
     intro ax
     refine ⟨slice.root a z,fun az => ?_⟩
-    obtain ⟨z',_,az'⟩ := layer.injection.1.2.2 a (layer.transitive x hx a ax)
+    obtain_dep ⟨z',_,az'⟩ := layer.injection.1.2.2 a (layer.transitive x hx a ax)
     exact map.1.1.1.2 a z' z (slice.root a z' az') az ▸ az'
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -362,7 +362,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_raw_iteration_run_d.wf_mem_projection_l
     {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b z Y₀ F₀ : M.Domain}
@@ -380,7 +380,7 @@ theorem Tg_raw_iteration_run_d.wf_mem_projection_l
       It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P ∧ Rd_entry_d o j P ∧
       Smap_d I ω c d X₀ N j ∧ Rd_entry_d Y₀ Y' j ∧ Rd_entry_d F₀ F' j ∧ Rd_entry_d S₀ S' j ∧
       Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ Tg_projection_d hZF ω Y' F' S' f := by
-  obtain ⟨d,N,W,P,j,Y',F',S',f',target,nt,ready,cone,leg,map,iY,iF,iS,finite,tree,comp,proj⟩ :=
+  obtain_dep ⟨d,N,W,P,j,Y',F',S',f',target,nt,ready,cone,leg,map,iY,iF,iS,finite,tree,comp,proj⟩ :=
     h.wf_projection_l hZF u root cut numbers space closed input played wf
   have hN := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF u.tree.omega))
   have fixed := h.root_fixed_l hZF u cut source trans hN wf target nt cone j leg
@@ -394,7 +394,7 @@ theorem Tg_raw_iteration_run_d.wf_mem_projection_l
     · rintro ⟨x,ix,xy⟩
       exact map.1.1.1.2 x x y (fixed x (low x (input.bound_l ix).2)) xy ▸ ix
   have eq := comp.unique_l hZF.1 self
-  exact ⟨d,N,W,P,j,Y',F',S',target,nt,ready,cone,leg,map,iY,iF,iS,finite,tree,eq ▸ proj⟩
+  exact_pack ⟨d,N,W,P,j,Y',F',S',target,nt,ready,cone,leg,map,iY,iF,iS,finite,tree,eq ▸ proj⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -407,20 +407,20 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tg_ill_projection_l {ω o c X R A Y F S f : M.Domain}
     (hw : M.IsOmega ω) (model : Smdl_d I c X R) (ill : ¬ Wf_rel_d X R)
     (empty : ∀ x, ¬ M.mem x o) : Tg_gp_d hZF ω o c A Y F S f := by
   obtain ⟨ρ,rank⟩ := ZF.rk_exists_l I hZF A
   obtain ⟨γ,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) ρ
-  obtain ⟨e,_,he⟩ := hw.1.1
-  obtain ⟨T,Q,G,E,_,tree,_,padding,_⟩ := it_padding_core_l hZF hw model
+  obtain_dep ⟨e,_,he⟩ := hw.1.1
+  obtain_dep ⟨T,Q,G,E,_,tree,_,padding,_⟩ := it_padding_core_l hZF hw model
     (hw.isOrdinal (ZF.modelsKP hZF)) ⟨e,he⟩
-  refine ⟨ρ,γ,rank,succ.predecessor_mem,KP.successor_isOrdinal (ZF.modelsKP hZF) rank.ordinal succ,
+  refine_pack ⟨ρ,γ,rank,succ.predecessor_mem,KP.successor_isOrdinal (ZF.modelsKP hZF) rank.ordinal succ,
     T,Q,G,E,tree,?_,?_⟩
   · intro i p κ L F entry payload
-    obtain ⟨_,⟨u,_,_,_,pair⟩,_⟩ := payload
+    obtain_dep ⟨_,⟨u,_,_,_,pair⟩,_⟩ := payload
     exact (padding i p entry u ((pair u).mpr (Or.inl rfl))).elim
   · intro b wf
     exact (ill (wf.root_wf_l hZF hw tree.diagram empty (tree.root o empty) model)).elim
@@ -431,15 +431,15 @@ theorem tg_ill_strategy_l {ω c X R : M.Domain}
     (A Y F S : M.Domain) : ∃ o J σ, (∀ x, ¬ M.mem x o) ∧ Fseq_space_d I ω A J ∧
       Gm_strategy_d I false ω A J σ ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → Tg_gp_d hZF ω o c A Y F S f := by
-  obtain ⟨o,empty,_⟩ := hw.1.1
-  obtain ⟨J,space⟩ := ZF.fseq_space_exists_l I hZF hw A
+  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  obtain_dep ⟨J,space⟩ := ZF.fseq_space_exists_l I hZF hw A
   have produce a (ha : M.mem a A) : ∃ σ, Fn0_d J A σ ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → Tg_gp_d hZF ω o c A Y F S f := by
-    obtain ⟨σ,fn,_⟩ := ZF.exists_constantFunction hZF I (source := J) ha
+    obtain_dep ⟨σ,fn,_⟩ := ZF.exists_constantFunction hZF I (source := J) ha
     exact ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,
       fun _ _ _ => tg_ill_projection_l hZF hw model ill empty⟩
-  obtain ⟨σ,strategy,property⟩ := gm_ii_strategy_l hZF hw space produce
-  exact ⟨o,J,σ,empty,space,strategy,property⟩
+  obtain_dep ⟨σ,strategy,property⟩ := gm_ii_strategy_l hZF hw space produce
+  exact_pack ⟨o,J,σ,empty,space,strategy,property⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -452,7 +452,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_raw_iteration_run_d.mem_shifted_l
     {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H z Y₀ F₀ : M.Domain}
@@ -467,11 +467,11 @@ theorem Tg_raw_iteration_run_d.mem_shifted_l
     (played : ∀ n s q, Rd_entry_d n s H → Rt_coord_d (19 : Fin 66) s q → M.IsRestrictionOf I q f n) :
     Tg_mem_shifted_d hZF ω o c γ₀ Y₀ F₀ S₀ f := by
   have hN := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF u.tree.omega))
-  refine ⟨U 0,U 1,U 2,U 3,u.tree.toIt_tree_core_d,u.critical.mem_l hZF source trans hN cut.rank cut.carrier,?_⟩
+  refine_pack ⟨U 0,U 1,U 2,U 3,u.tree.toIt_tree_core_d,u.critical.mem_l hZF source trans hN cut.rank cut.carrier,?_⟩
   intro b wf
-  obtain ⟨d,N,W,P,j,Y',F',S',target,_,ready,cone,leg,_,iY,iF,iS,space,tree,proj⟩ :=
+  obtain_dep ⟨d,N,W,P,j,Y',F',S',target,_,ready,cone,leg,_,iY,iF,iS,space,tree,proj⟩ :=
     h.wf_mem_projection_l hZF u root cut source trans numbers space closed input played wf
-  exact ⟨d,N,W,P,j,Y',F',S',target,ready,cone,leg,iY,iF,iS,space,tree,proj⟩
+  exact_pack ⟨d,N,W,P,j,Y',F',S',target,ready,cone,leg,iY,iF,iS,space,tree,proj⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -484,8 +484,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tg_control_mem_strategy_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
@@ -517,16 +517,16 @@ theorem tg_control_mem_strategy_l
     have values : (fun i => (η.bound i).val) = Fin.cases p.S.val (fun _ : Fin 1 => T.val) :=
       funext (Fin.cases rfl (fun _ => rfl))
     exact values ▸ moved
-  obtain ⟨η,C,r,u,o,m,T₀,Q,J₀,q,A₀,F₀,J₁,D₀,t₀,k₀,f₀,Dₛ,_,_,_,empty,cut,_,_,finites,
+  obtain_dep ⟨η,C,r,u,o,m,T₀,Q,J₀,q,A₀,F₀,J₁,D₀,t₀,k₀,f₀,Dₛ,_,_,_,empty,cut,_,_,finites,
     _,_,_,_,_,s,tuple,code⟩ := tg_control_iteration_start_l hZF hΩ certificate numbers control
-  obtain ⟨Xs,Ds,K,choice⟩ := code.choice_l hZFC certificate cut
+  obtain_dep ⟨Xs,Ds,K,choice⟩ := code.choice_l hZFC certificate cut
   have zero : Rt_coord_d (18 : Fin 66) s o := ⟨_,tuple,by rfl⟩
-  obtain ⟨σ₀,strategy,runs⟩ := choice.turn_strategy_l hZF zero empty finites
-  obtain ⟨letters,ordinal,ρ,rank,lower⟩ := cut.canonical_l hZF source trans
-  refine ⟨o,J₁,σ₀,empty,letters ▸ finites,letters ▸ strategy,fun f input follows => ?_⟩
+  obtain_dep ⟨σ₀,strategy,runs⟩ := choice.turn_strategy_l hZF zero empty finites
+  obtain_dep ⟨letters,ordinal,ρ,rank,lower⟩ := cut.canonical_l hZF source trans
+  refine_pack ⟨o,J₁,σ₀,empty,letters ▸ finites,letters ▸ strategy,fun f input follows => ?_⟩
   have input : Fn0_d Ω A₀ f := letters.symm ▸ input
-  obtain ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
-  exact ⟨ρ,u 24,rank,lower,ordinal,
+  obtain_dep ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
+  exact_pack ⟨ρ,u 24,rank,lower,ordinal,
     run.mem_shifted_l hZF tree certificate cut source trans numbers finite truth input played⟩
 
 /-- 规范呈示的任意根均有策略；良基性只用于选择已经实现的两种构造。 -/
@@ -547,11 +547,11 @@ theorem tg_control_normal_strategy_l
         Tg_gp_d hZF Ω o c Aext Y.val T.val p.S.val f := by
   classical
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨Aext,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
+  obtain_dep ⟨Aext,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
   have letters x : M.mem x Aext ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
     (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   by_cases well : Wf_rel_d X R
-  · obtain ⟨source,trans⟩ := normal well
+  · obtain_dep ⟨source,trans⟩ := normal well
     have eq : Aext = p.A.val := hZF.1.eq_of_same_members Aext p.A.val fun x => (letters x).trans
       ⟨fun hx => ((source.2 x p.A.val).mp hx.2).2.2,
         fun hx => ⟨trans p.A.val p.A.property x hx,
@@ -564,14 +564,14 @@ theorem tg_control_normal_strategy_l
     simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at facts
     have rules : Tg_rules_d native p A F L D :=
       (tg_rules_sat_l native ν (tg_control_params_d Term.bound) (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp facts.2.2.1
-    obtain ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω rules.omega
-    obtain ⟨o,J,σ₀,empty,finite,strategy,runs⟩ :=
+    obtain_dep ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω rules.omega
+    obtain_dep ⟨o,J,σ₀,empty,finite,strategy,runs⟩ :=
       tg_control_mem_strategy_l hZFC hΩ certificate source trans numbers control space closed
-    refine ⟨Aext,o,J,σ₀,letters,?_⟩
+    refine_pack ⟨Aext,o,J,σ₀,letters,?_⟩
     exact eq.symm ▸ ⟨empty,finite,strategy,runs⟩
-  · obtain ⟨o,J,σ₀,empty,finite,strategy,runs⟩ :=
+  · obtain_dep ⟨o,J,σ₀,empty,finite,strategy,runs⟩ :=
       tg_ill_strategy_l hZF hΩ certificate.model well Aext Y.val T.val p.S.val
-    exact ⟨Aext,o,J,σ₀,letters,empty,finite,strategy,runs⟩
+    exact_pack ⟨Aext,o,J,σ₀,letters,empty,finite,strategy,runs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -587,8 +587,8 @@ universe u
 variable {M : Structure.{u}}
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_game_d.mem_shifted_strategy_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
@@ -609,7 +609,7 @@ theorem Tg_game_d.mem_shifted_strategy_l
       ∀ f, Fn0_d Ω p.A.val f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c p.A.val Y.val T.val p.S.val f := by
   have ground := certificate.native_l I hZF hΩ
-  obtain ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
+  obtain_dep ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
   exact tg_control_mem_strategy_l hZFC hΩ certificate source trans numbers control space closed
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -627,8 +627,8 @@ variable {M : Structure.{u}}
 
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定原辅助游戏和实际传递隶属根即生成策略；数字图和空树根均已自动生产。 -/
 theorem Tg_game_d.mem_strategy_l
@@ -648,7 +648,7 @@ theorem Tg_game_d.mem_strategy_l
       Gm_strategy_d I false Ω p.A.val J σ₀ ∧
       ∀ f, Fn0_d Ω p.A.val f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c p.A.val Y.val T.val p.S.val f := by
-  obtain ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω game.setup.omega
+  obtain_dep ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω game.setup.omega
   exact game.mem_shifted_strategy_l hZFC hΩ certificate source trans numbers woodin win space closed
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -662,8 +662,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_game_d.normalize_strategy_l
     {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
@@ -693,15 +693,15 @@ theorem Tg_game_d.normalize_strategy_l
         p.E.val,p.P.val,p.Q.val,A.val,F.val,L.val,G.val,D.val,σ.val,H].get i) (v i) τ) ∧
       (∀ x, ¬ M.mem x o) ∧ Fseq_space_d I Ω Anew J ∧ Gm_strategy_d I false Ω Anew J σ₀ ∧
       ∀ f, Fn0_d Ω Anew f → Gm_follows_d I false Ω σ₀ f → Tg_gp_d hZF Ω o d Anew Y' T' S' f := by
-  obtain ⟨d,N,V,τ,inv,cert,normal,bij,map,back,inverse,reverse,cases⟩ := certificate.normalize_l hZF hΩ
-  obtain ⟨e,elementary,points⟩ := map.project_l I hZF hΩ certificate.model cert.model
+  obtain_dep ⟨d,N,V,τ,inv,cert,normal,bij,map,back,inverse,reverse,cases⟩ := certificate.normalize_l hZF hΩ
+  obtain_dep ⟨e,elementary,points⟩ := map.project_l I hZF hΩ certificate.model cert.model
   let source := smdl_structure_l I (R := R) certificate.model.2.1
   let dest := smdl_structure_l I (R := V) cert.model.2.1
   have ground := certificate.native_l I hZF hΩ
   have ground' := cert.native_l I hZF hΩ
   let Kp := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ground))
   let Kp' := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ground'))
-  obtain ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
+  obtain_dep ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
   let ρ : Env source 19 := ⟨fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H].get i,fun _ => p.ω⟩
   let q := p.map_l e
@@ -726,23 +726,23 @@ theorem Tg_game_d.normalize_strategy_l
   have closed' : Tree_d (M := dest) (e T) q.S := (tree_sat_l (image_env_l e ζ) (.bound 1) .newest).mp
     ((elementary (tree_m (.bound 1) .newest) (by simp -implicitDefEqProofs) ζ).mp
       ((tree_sat_l ζ (.bound 1) .newest).mpr closed))
-  obtain ⟨Anew,o,J,σ₀,targetLetters,empty,finite,strategy,runs⟩ :=
+  obtain_dep ⟨Anew,o,J,σ₀,targetLetters,empty,finite,strategy,runs⟩ :=
     tg_control_normal_strategy_l hZFC hΩ cert normal control' finite' closed'
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨Aold,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
+  obtain_dep ⟨Aold,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
   have letters x : M.mem x Aold ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
     (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain ⟨b,rest⟩ := ZF.exists_restriction hZF I τ Aold
+  obtain_dep ⟨b,rest⟩ := ZF.exists_restriction hZF I τ Aold
   have bf := rest.isSetFunctionFromTo bij.1.1 (fun x hx => ((letters x).mp hx).1)
   have image x y (xy : Rd_entry_d x y b) : M.mem y Anew := by
-    obtain ⟨hx,xy⟩ := (rest.2 x y).mp xy
+    obtain_dep ⟨hx,xy⟩ := (rest.2 x y).mp xy
     exact (targetLetters y).mpr ⟨map.1.1.output_mem_of_pairMember xy,
       (map.relation_l I hZF hΩ certificate.model cert.model xy (points p.A)).mp ((letters x).mp hx).2⟩
   have fn := fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) bf).retarget_l image)
   have lettersBij : M.IsSetBijectionFromTo I b Aold Anew := by
     refine ⟨⟨fn,fun x y z hx hy => bij.1.2 x y z ((rest.2 x z).mp hx).2 ((rest.2 y z).mp hy).2⟩,?_⟩
     intro y hy
-    obtain ⟨x,hx,xy⟩ := bij.2 y ((targetLetters y).mp hy).1
+    obtain_dep ⟨x,hx,xy⟩ := bij.2 y ((targetLetters y).mp hy).1
     have hxA := (map.relation_l I hZF hΩ certificate.model cert.model xy (points p.A)).mpr
       ((targetLetters y).mp hy).2
     have ha := (letters x).mpr ⟨hx,hxA⟩
@@ -750,7 +750,7 @@ theorem Tg_game_d.normalize_strategy_l
   have truth : Rr_truth_d I N V tg_control0_m (fun i => (e (ρ.bound i)).val) :=
     (rr_truth_native_l I cert.model.2.1 tg_control0_m tg_control0_closed_l
       (image_env_l e ρ).bound).mpr moved
-  refine ⟨N,τ,inv,d,V,Aold,q.A.val,Anew,(e Y).val,(e T).val,q.S.val,b,H.val,
+  refine_pack ⟨N,τ,inv,d,V,Aold,q.A.val,Anew,(e Y).val,(e T).val,q.S.val,b,H.val,
     (fun i => (e (ρ.bound i)).val),o,J,σ₀,cert,normal,bij,map,back,inverse,reverse,cases,
     letters,targetLetters,lettersBij,rest,points p.A,points Y,points T,points p.S,H.property,truth,?_,
     empty,finite,strategy,runs⟩
@@ -769,8 +769,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_game_d.normal_strategy_l
     {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
@@ -790,7 +790,7 @@ theorem Tg_game_d.normal_strategy_l
       ∀ f, Fn0_d Ω Aext f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c Aext Y.val T.val p.S.val f := by
   have ground := certificate.native_l I hZF hΩ
-  obtain ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
+  obtain_dep ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
   exact tg_control_normal_strategy_l hZFC hΩ certificate normal control space closed
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -850,9 +850,9 @@ theorem Tg_game_d.normal_strategy_wf_projection_l
               Rd_entry_d p.S.val S' j ∧
               Fseq_space_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) Ω Y' F' ∧
               Tree_d F' S' ∧ Tg_projection_d (ZFC.models_zf_l hZFC) Ω Y' F' S' f := by
-  obtain ⟨Aext, o, J, σ₀, domain, empty, space', strategy, follows⟩ :=
+  obtain_dep ⟨Aext, o, J, σ₀, domain, empty, space', strategy, follows⟩ :=
     Tg_game_d.normal_strategy_l hZFC hΩ certificate normal game woodin win space closed
-  refine ⟨Aext, o, J, σ₀, domain, empty, space', strategy, ?_⟩
+  refine_pack ⟨Aext, o, J, σ₀, domain, empty, space', strategy, ?_⟩
   intro f input played
   exact Tg_gp_d.wf_projection_l (ZFC.models_zf_l hZFC) (follows f input played)
 

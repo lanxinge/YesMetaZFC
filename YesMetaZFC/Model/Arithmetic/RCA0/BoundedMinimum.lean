@@ -10,11 +10,11 @@ namespace YesMetaZFC.Model.Arithmetic.RCA0.Internal
 open Logic FirstOrder Logic.Arithmetic.RCA0
 set_option autoImplicit false
 universe u
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Δ : SortContext τ}
-local notation "M" => Z2.reduct_m L
-local notation "D" => Z2.num_l L
+local_alias "M" => Z2.reduct_m L
+local_alias "D" => Z2.num_l L
 
 theorem minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFormula τ (N :: Δ)) (hp : Bounded_m φ)
     (η : Env L [] Δ) (hit : ∃ x : D, φ.satisfies (η.pushFree x)) :
@@ -36,7 +36,7 @@ theorem minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFormul
     · exact hn y lt
   have all := induct_m h p (.all _ (.neg hp.abstract_m.weaken_m)) η no ep
     (fun y hy => (no_lt_zero_m hO y hy).elim) step
-  obtain ⟨x, hx⟩ := hit
+  obtain_dep ⟨x, hx⟩ := hit
   exact all (Z2.succ_l x) x ((PA.lt_succ_m hO).mpr (PA.le_refl_m (Fragment.robinson_m hO) x)) hx
 
 /-- 同一谓词的两个最小见证相等，唯一性只用数域的内部线序。 -/

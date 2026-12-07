@@ -105,7 +105,7 @@ theorem overspill_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   have cof : Cof_d lt_l Numeral.Std_d (fun a => φ.satisfies (ρ.pushFree a)) := by
     rintro _ ⟨k, rfl⟩
     exact ⟨Numeral.value_l (k+1), ⟨k+1, rfl⟩, (Numeral.lt_m h k (k+1)).mpr (Nat.lt_succ_self k), hs _⟩
-  obtain ⟨a, ha, _, hp⟩ := (std_spill_iff_m h ⟨b, nb⟩ φ ρ).mp cof b nb
+  obtain_dep ⟨a, ha, _, hp⟩ := (std_spill_iff_m h ⟨b, nb⟩ φ ρ).mp cof b nb
   exact ⟨a, fun k e => ha ⟨k, e⟩, hp⟩
 
 end YesMetaZFC.Model.Arithmetic.PA

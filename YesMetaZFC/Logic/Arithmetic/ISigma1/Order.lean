@@ -5,9 +5,9 @@ import YesMetaZFC.Logic.Arithmetic.Order
 namespace YesMetaZFC.Logic.Arithmetic.ISigma1
 open FirstOrder PA.Translation
 set_option autoImplicit false
-local notation "σ" => Arithmetic.signature_m
-local notation "N" => Arithmetic.sort_m.num
-local notation "N₂" => Z2.sort_m.num
+local_alias "σ" => Arithmetic.signature_m
+local_alias "N" => Arithmetic.sort_m.num
+local_alias "N₂" => Z2.sort_m.num
 variable {Γ Δ : SortContext σ}
 
 private theorem term_wk_m (t : Term σ Γ Δ N) : term_m (t.weakenFree N) = (term_m t).weakenFree N₂ := by
@@ -25,10 +25,10 @@ theorem le_image_m (s t : Term σ Γ Δ N) : formula_m (Arithmetic.le_m s t) = Z
 theorem lt_image_m (s t : Term σ Γ Δ N) : formula_m (Arithmetic.lt_m s t) = Z2.lt_m (term_m s) (term_m t) :=
   le_image_m (Arithmetic.succ_m s) t
 
-def all_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
+noncomputable def all_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
   .forallE N (.imp (Arithmetic.lt_m (.bvar .here) (t.weakenBound N)) φ)
 
-def ex_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
+noncomputable def ex_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
   .existsE N (.conj (Arithmetic.lt_m (.bvar .here) (t.weakenBound N)) φ)
 
 theorem all_image_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) :

@@ -12,7 +12,7 @@ open Boolean SmallGraph SetTheory
 universe u
 variable {B : Type u}
 
-def order_set_l (r : B → B → Prop) (c : B → WF_graph.{u}) : SG_set.{u} := SG_set.mk (WF_graph.root_sum
+noncomputable def order_set_l (r : B → B → Prop) (c : B → WF_graph.{u}) : SG_set.{u} := SG_set.mk (WF_graph.root_sum
   (fun p : {p : B × B // r p.1 p.2} => kpair_graph_l (c p.1.1) (c p.1.2)))
 
 attribute [local implicit_reducible] sg_model Definitional.Project.FirstOrderSemantics.reduct

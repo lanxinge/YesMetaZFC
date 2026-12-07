@@ -41,17 +41,17 @@ structure EqualitySubstitutionRow
   right : Term σ [] free sort
   body : Formula σ [sort] free
 
-def equality_substitution_row_left_result
+noncomputable def equality_substitution_row_left_result
     {σ : Signature} {sort : σ.SortSymbol} {free : SortContext σ}
     (row : EqualitySubstitutionRow σ sort free) : Formula σ [] free :=
   Formula.instantiateTop row.left row.body
 
-def equality_substitution_row_right_result
+noncomputable def equality_substitution_row_right_result
     {σ : Signature} {sort : σ.SortSymbol} {free : SortContext σ}
     (row : EqualitySubstitutionRow σ sort free) : Formula σ [] free :=
   Formula.instantiateTop row.right row.body
 
-def equality_substitution_row_formula_code
+noncomputable def equality_substitution_row_formula_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=
@@ -61,7 +61,7 @@ def equality_substitution_row_formula_code
     (quote (equality_substitution_row_left_result row) : SetOpenTerm [])
     (quote (equality_substitution_row_right_result row) : SetOpenTerm [])
 
-def equality_substitution_row_branch_code
+noncomputable def equality_substitution_row_branch_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=
@@ -72,7 +72,7 @@ def equality_substitution_row_branch_code
     (quote (equality_substitution_row_left_result row) : SetOpenTerm [])
     (quote (equality_substitution_row_right_result row) : SetOpenTerm [])
 
-def equality_substitution_row_certificate_code
+noncomputable def equality_substitution_row_certificate_code
     {σ : Signature} [QuotationNumbering σ]
     {sort : σ.SortSymbol} {free : SortContext σ}
     (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=

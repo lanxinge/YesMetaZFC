@@ -18,19 +18,19 @@ theorem wkl_omits_jump_m (X : Nat → Bool) :
     ∃ F, Scott_d F ∧ countable_d F ∧ F X ∧ ¬Family_d F (Jump.jump_d X) := by
   by_cases existsJ : ∃ J : Nat → Bool, ∀ i, Jump.jump_d X i ↔ J i=true
   · obtain ⟨J, eJ⟩ := existsJ
-    obtain ⟨F, hS, count, hx, upper⟩ := bounded_scott_m eJ
+    obtain_dep ⟨F, hS, count, hx, upper⟩ := bounded_scott_m eJ
     refine ⟨F, hS, count, hx, ?_⟩
     rintro ⟨K, hk, eK⟩
     have same : K=J := funext (fun i => Bool.eq_iff_iff.mpr ((eK i).symm.trans (eJ i)))
     exact omits_bound_m hS upper (same ▸ hk)
-  · obtain ⟨F, hS, count, cover⟩ := countable_cover_m (fun _ => X)
+  · obtain_dep ⟨F, hS, count, cover⟩ := countable_cover_m (fun _ => X)
     exact ⟨F, hS, count, cover 0, fun ⟨J, _, e⟩ => existsJ ⟨J, e⟩⟩
 
 theorem wkl_not_aca_m (X : Nat → Bool) : ∃ (F : (Nat → Bool) → Prop) (hF : ∃ Y, F Y), countable_d F ∧ F X ∧
     Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ∧
     ¬Theory.Models (omega_l hF) Logic.Arithmetic.ACA0.theory_m := by
-  obtain ⟨F, hS, count, hx, miss⟩ := wkl_omits_jump_m X
-  refine ⟨F, hS.inhabited_m, count, hx, (omega_wkl_iff_m _).mpr hS, fun h => ?_⟩
+  obtain_dep ⟨F, hS, count, hx, miss⟩ := wkl_omits_jump_m X
+  refine_pack ⟨F, hS.inhabited_m, count, hx, (omega_wkl_iff_m _).mpr hS, fun h => ?_⟩
   exact miss (((ACA0.omega_aca_iff_jump_m _).mp h).2 X hx)
 
 /-- 可数的初始实数族可整体保留，同时使新模型不满足 ACA₀。 -/
@@ -40,9 +40,9 @@ theorem countable_strict_extension_m {F : (Nat → Bool) → Prop} (hc : countab
   obtain ⟨e, he⟩ := hc
   let R (k : Nat) := (e k).val
   let Z (i : Nat) := R (Logic.Arithmetic.PrimitiveRecursive.fst_l i) (Logic.Arithmetic.PrimitiveRecursive.snd_l i)
-  obtain ⟨G, hG, count, hz, hw, bad⟩ := wkl_not_aca_m Z
+  obtain_dep ⟨G, hG, count, hz, hw, bad⟩ := wkl_not_aca_m Z
   have ideal := ((omega_wkl_iff_m hG).mp hw).toIdeal_d
-  refine ⟨G, hG, count, fun X hx => ?_, hw, bad⟩
+  refine_pack ⟨G, hG, count, fun X hx => ?_, hw, bad⟩
   obtain ⟨k, ek⟩ := he ⟨X,hx⟩
   have same : R k = X := congrArg Subtype.val ek
   exact same ▸ ideal.down_m Z (R k) hz (Prim.row_m R k).rec_m
@@ -52,7 +52,7 @@ theorem range_independent_m :
     (¬Derives Logic.Arithmetic.WKL0.theory_m [] (.neg Logic.Arithmetic.ACA0.Range.range_m)) := by
   constructor
   · intro p
-    obtain ⟨_, _, _, _, hw, bad⟩ := wkl_not_aca_m (fun _ => false)
+    obtain_dep ⟨_, _, _, _, hw, bad⟩ := wkl_not_aca_m (fun _ => false)
     apply bad
     exact ACA0.Range.models_iff_m.mp (Theory.models_insert.mpr
       ⟨p.sound hw Env.empty (by intro θ hθ; cases hθ), fun θ hθ => hw θ (.inr hθ)⟩)

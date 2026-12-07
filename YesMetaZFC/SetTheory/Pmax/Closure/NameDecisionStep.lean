@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 把使用同一谓词的有限公式放入公共参数列。 -/
-def co_decision_rename_m : {n m : Nat} → Kh_form_m n → (Fin n → Fin m) → Kh_form_m m
+noncomputable def co_decision_rename_m : {n m : Nat} → Kh_form_m n → (Fin n → Fin m) → Kh_form_m m
   | _, _, .falsum, _ => .falsum
   | _, _, .equal i j, t => .equal (t i) (t j)
   | _, _, .member i j, t => .member (t i) (t j)
@@ -29,9 +29,9 @@ theorem co_decision_rename_sat_l (A : M.Domain) (P : M.Domain → Prop)
       (ih _ _).trans (by rw [show (fun i => Fin.cases a v (Fin.cases 0 (fun k => (t k).succ) i)) =
         Fin.cases a (fun k => v (t k)) from funext (Fin.cases rfl (fun _ => rfl))])
 
-private def co_name_height_slots_l : Fin 3 → Term 7 := fun j => [Term.bound 3,Term.bound 2,Term.bound 1].get j
+private noncomputable def co_name_height_slots_l : Fin 3 → Term 7 := fun j => [Term.bound 3,Term.bound 2,Term.bound 1].get j
 
-private def co_name_height_body_l : Formula 1 7 :=
+private noncomputable def co_name_height_body_l : Formula 1 7 :=
   .conj (rt_tuple0_m co_name_height_slots_l (.bound 6))
     (.conj (cl_upper_height_m (.bound 3) (.bound 4) .newest) (.mem (.bound 5) .newest))
 
@@ -39,12 +39,12 @@ private theorem co_name_height_closed_l : co_name_height_body_l.FreeClosed :=
   ⟨rt_tuple0_closed_l _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))) rfl,
     cl_upper_height_m_freeClosed _ _ _ rfl rfl rfl,rfl,rfl⟩
 
-private def co_name_height_form_l : Kh_form_m 3 :=
+private noncomputable def co_name_height_form_l : Kh_form_m 3 :=
   .existsE (.existsE (.existsE (.existsE (Kh_form_m.of_formula_l co_name_height_body_l co_name_height_closed_l))))
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 include Z in
 private theorem co_name_height_sat_l {P : M.Domain → Prop} (A ω α q : M.Domain)
@@ -75,19 +75,19 @@ private theorem co_name_height_sat_l {P : M.Domain → Prop} (A ω α q : M.Doma
     exists_congr fun a => and_congr_right fun b =>
     exists_congr fun δ => and_congr_right fun k => read D J a δ d j b k
 
-private def co_name_step_ord_slots_l : Fin 7 → Fin 9 := fun j => [1,2,3,4,0,5,8].get j
-private def co_name_step_yes_slots_l : Fin 7 → Fin 9 := fun j => [1,2,3,4,0,6,7].get j
-private def co_name_step_no_slots_l : Fin 7 → Fin 9 := fun j => [1,2,3,4,0,6,2].get j
-private def co_name_step_high_slots_l : Fin 3 → Fin 9 := fun j => [1,6,0].get j
+private noncomputable def co_name_step_ord_slots_l : Fin 7 → Fin 9 := fun j => [1,2,3,4,0,5,8].get j
+private noncomputable def co_name_step_yes_slots_l : Fin 7 → Fin 9 := fun j => [1,2,3,4,0,6,7].get j
+private noncomputable def co_name_step_no_slots_l : Fin 7 → Fin 9 := fun j => [1,2,3,4,0,6,2].get j
+private noncomputable def co_name_step_high_slots_l : Fin 3 → Fin 9 := fun j => [1,6,0].get j
 
-private def co_name_step_body_l : Kh_form_m 9 :=
+private noncomputable def co_name_step_body_l : Kh_form_m 9 :=
   .conj (.neg (.equal 0 5))
     (.conj (co_decision_rename_m co_name_stage_form_l co_name_step_ord_slots_l)
       (.conj (.neg (.conj (.neg (co_decision_rename_m co_name_stage_form_l co_name_step_yes_slots_l))
         (.neg (co_decision_rename_m co_name_stage_form_l co_name_step_no_slots_l))))
         (co_decision_rename_m co_name_height_form_l co_name_step_high_slots_l)))
 
-private def co_name_step_form_l : Kh_form_m 8 := .existsE co_name_step_body_l
+private noncomputable def co_name_step_form_l : Kh_form_m 8 := .existsE co_name_step_body_l
 
 include Z in
 private theorem co_name_step_sat_l {P : M.Domain → Prop} (tr : ∀ x, P x → ∀ y, M.mem y x → P y)
@@ -153,12 +153,12 @@ theorem co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q : M.Domain
     (carrier : ∀ r, Rd_entry_d r p R → Nonempty (Co_pmax_condition_d Z ω Ω z r)) :
     ∃ r, Kh_counted_in_d X ω r ∧ r ≠ p ∧ Rd_entry_d r p R ∧
       (Rd_entry_d r α V ∨ Rd_entry_d r α W) ∧ ∃ D : Co_pmax_condition_d Z ω Ω z r, M.mem α D.k.val := by
-  obtain ⟨wh,fh,gh⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  obtain_dep ⟨wh,fh,gh⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
   have tr : M.TransitiveSet H := ZF.h_transitive_l I Z hH
   have trH : ∀ x, Hmem_d I Ω x → ∀ y, M.mem y x → Hmem_d I Ω y :=
     fun x hx y hy => (hH y).mp (tr x ((hH x).mpr hx) y hy)
   have hc {x : M.Domain} (h : Kh_counted_in_d X ω x) : Hmem_d I Ω x := by
-    obtain ⟨T,_,a,_,cover⟩ := h
+    obtain_dep ⟨T,_,a,_,cover⟩ := h
     exact (kc_cover_hmem_l Z hΩ wΩ).mp ⟨T,a,cover⟩
   have label {b c t : M.Domain} (h : ∃ r, M.mem r A ∧ Co_name_label_d H ω z f g r b c t) :
       Co_name_stage_bit_d (Hmem_d I Ω) A ω z f g b c t :=
@@ -180,7 +180,7 @@ theorem co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q : M.Domain
       ⟨q,(hH q).mp qH,ne,label ((codes q p).2.2.mp qp),
         dec.imp (fun h => label ((codes q α).1.mp h)) (fun h => label ((codes q α).2.1.mp h)),
         C.D,D,C.J.val,J,C.a.val,a,C.k.val,k,C.code,cl_condition_height_l Z C,high⟩
-  obtain ⟨r,rh,nr,rp,rd,D₀,_,J₀,_,a₀,_,δ,_,code,height,above⟩ :=
+  obtain_dep ⟨r,rh,nr,rp,rd,D₀,_,J₀,_,a₀,_,δ,_,code,height,above⟩ :=
     (co_name_step_sat_l Z (fun _ h _ m => h.transitive_l m) A' ω z f g p α o i wh zv fh gh pp hα ov iv).mp
       ((elem 8 co_name_step_form_l v own).mpr sat)
   have read := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem
@@ -188,7 +188,7 @@ theorem co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q : M.Domain
   obtain ⟨P⟩ := carrier r rp'
   have same : D₀ = P.D := congrFun (rt_tuple_inj_l code P.code) 0
   have δk := cl_upper_height_unique_l Z (same ▸ height) (cl_condition_height_l Z P)
-  exact ⟨r,rh,nr,rp',rd.imp (fun b => (codes r α).1.mpr ((read r α o rh hα ow).mp b))
+  exact_pack ⟨r,rh,nr,rp',rd.imp (fun b => (codes r α).1.mpr ((read r α o rh hα ow).mp b))
     (fun b => (codes r α).2.1.mpr ((read r α z rh hα zw).mp b)),P,δk ▸ above⟩
 
 end YesMetaZFC.SetTheory.Pmax

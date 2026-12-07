@@ -5,8 +5,8 @@ import YesMetaZFC.Logic.Arithmetic.PA.Interpretation
 namespace YesMetaZFC.Logic.Arithmetic.ACA0
 open FirstOrder
 set_option autoImplicit false
-local notation "σ" => Arithmetic.signature_m
-local notation "τ" => Z2.signature_m
+local_alias "σ" => Arithmetic.signature_m
+local_alias "τ" => Z2.signature_m
 
 theorem induction_derives_m {T : Theory τ} (hT : Theory.Extends T theory_m)
     {Δ : SortContext τ} {Γ : Context τ Δ} (φ : OpenFormula τ (.num :: Δ))

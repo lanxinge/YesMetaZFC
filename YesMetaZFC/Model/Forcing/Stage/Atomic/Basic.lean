@@ -20,20 +20,20 @@ theorem nmap_mem_push_l {x y s t p q} (hx : Name_d M P x) (hy : Name_d M P y)
   have name {a b} (hab : Nmap_d M F a b) : Name_d M Q b :=
     nmap_name_l M hZF (fun c d hcd => (h.domain c d hcd).2.2.1) hab
   refine ⟨(h.domain p q hpq).2.2.1, fun r hr => ?_⟩
-  obtain ⟨p₀, hp₀, hred⟩ := reg_reduce_below_l O L h hr.1 hr.2.1 hpq hr.2.2
-  obtain ⟨p₁, a, b, hp₁, hab, hp₁b, he⟩ := hm.2 p₀ hp₀
+  obtain_dep ⟨p₀, hp₀, hred⟩ := reg_reduce_below_l O L h hr.1 hr.2.1 hpq hr.2.2
+  obtain_dep ⟨p₁, a, b, hp₁, hab, hp₁b, he⟩ := hm.2 p₀ hp₀
   obtain ⟨a', haa⟩ := nmap_exists_l M hZF F a
   have hb := (name_entry_l M hy hab).2
   have hbz : b ≠ z := fun hz => hp₁.2.1 (O.zero p₁ hp₁.1 (hz ▸ hp₁b))
   obtain ⟨b', hbb⟩ := h.total b hb hbz
   obtain ⟨q₁, hp₁q⟩ := h.total p₁ hp₁.1 hp₁.2.1
-  obtain ⟨v, hv, hvq⟩ := hred p₁ q₁ hp₁q hp₁.2.2
+  obtain_dep ⟨v, hv, hvq⟩ := hred p₁ q₁ hp₁q hp₁.2.2
   have ha'b := (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht a' b').mpr
     ⟨a, b, hab, haa, hbb⟩
   have hvb := L.trans v q₁ b' hv.1 (h.domain p₁ q₁ hp₁q).2.2.1 (h.domain b b' hbb).2.2.1
     hvq (h.mono p₁ b q₁ b' hp₁q hbb hp₁b)
   have he' := nmap_eq_push_l O L hZF h hx (name_entry_l M hy hab).1 hs haa hp₁q he
-  exact ⟨v, a', b', hv, ha'b, hvb, eq_force_lower_l L hZF (name hs) (name haa) q₁ v
+  exact_pack ⟨v, a', b', hv, ha'b, hvb, eq_force_lower_l L hZF (name hs) (name haa) q₁ v
     (h.domain p₁ q₁ hp₁q).2.2.1 ⟨hv.1, hv.2.1, hvq⟩ he'⟩
 
 theorem nmap_mem_pull_l {x y s t p q} (hx : Name_d M P x) (hy : Name_d M P y)
@@ -41,14 +41,14 @@ theorem nmap_mem_pull_l {x y s t p q} (hx : Name_d M P x) (hy : Name_d M P y)
     (hr : Red_d M R Q S w F q p) (hm : Mem_force_d M Q S w q s t) : Mem_force_d M P R z p x y := by
   refine ⟨hp, fun r hrp => ?_⟩
   obtain ⟨v, hrv⟩ := h.total r hrp.1 hrp.2.1
-  obtain ⟨a, ha, hav⟩ := hr r v hrv hrp.2.2
-  obtain ⟨b, c, d, hb, hcd, hbd, he⟩ := hm.2 a ha
-  obtain ⟨c₀, d₀, hc₀d, hc₀c, hd₀d⟩ :=
+  obtain_dep ⟨a, ha, hav⟩ := hr r v hrv hrp.2.2
+  obtain_dep ⟨b, c, d, hb, hcd, hbd, he⟩ := hm.2 a ha
+  obtain_dep ⟨c₀, d₀, hc₀d, hc₀c, hd₀d⟩ :=
     (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht c d).mp hcd
   have hbv := L.trans b a v hb.1 ha.1 (h.domain r v hrv).2.2.1 hb.2.2 hav
-  obtain ⟨p₀, hp₀, hred₀⟩ := reg_reduce_below_l O L h hb.1 hb.2.1 hrv hbv
-  obtain ⟨p₁, hp₁, hp₁d, hred₁⟩ := red_refine_l O L h hb.1 hp₀.1 hp₀.2.1 hred₀ hd₀d hbd
-  exact ⟨p₁, c₀, d₀, below_trans_l O hrp.1 hp₁ hp₀, hc₀d, hp₁d,
+  obtain_dep ⟨p₀, hp₀, hred₀⟩ := reg_reduce_below_l O L h hb.1 hb.2.1 hrv hbv
+  obtain_dep ⟨p₁, hp₁, hp₁d, hred₁⟩ := red_refine_l O L h hb.1 hp₀.1 hp₀.2.1 hred₀ hd₀d hbd
+  exact_pack ⟨p₁, c₀, d₀, below_trans_l O hrp.1 hp₁ hp₀, hc₀d, hp₁d,
     nmap_eq_pull_l O L hZF h hx (name_entry_l M hy hc₀d).1 hs hc₀c hp₁.1 hred₁ he⟩
 
 theorem nmap_mem_force_l {x y s t p q} (hx : Name_d M P x) (hy : Name_d M P y)
@@ -64,7 +64,7 @@ private theorem neg_transfer_l {A D : M.Domain → Prop}
     {p q} (hpq : Entry_d M p q F) : Neg_d M P R z A p ↔ Neg_d M Q S w D q := by
   constructor
   · intro hn v hv hd
-    obtain ⟨r, hr, hred⟩ := reg_reduce_below_l O L h hv.1 hv.2.1 hpq hv.2.2
+    obtain_dep ⟨r, hr, hred⟩ := reg_reduce_below_l O L h hv.1 hv.2.1 hpq hv.2.2
     exact hn r hr (down r v hr.1 hred hd)
   · intro hn r hr ha
     obtain ⟨v, hrv⟩ := h.total r hr.1 hr.2.1

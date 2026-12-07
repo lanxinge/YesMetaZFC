@@ -19,54 +19,54 @@ open scoped Symbols
 
 /-! ## 无穷公理与归纳集 -/
 
-def infinity_condition {bound free : SetContext}
+noncomputable def infinity_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   (∅ₘ ∈ₘ set) ∧ₘ
     ((element ∈ₘ set.weakenFree SetSort.set ⟶ₘ
       (Sₘ(element) ∈ₘ set.weakenFree SetSort.set)).forallFreeTop SetSort.set)
 
-def infinity_axiom : SetSentence :=
+noncomputable def infinity_axiom : SetSentence :=
   let free := [SetSort.set]
   let set : SetOpenTerm free := .fvar .here
   (infinity_condition set).existsFreeTop SetSort.set
 
-def is_inductive_set_condition {bound free : SetContext}
+noncomputable def is_inductive_set_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   infinity_condition set
 
-def is_inductive_set_definition_instance {bound free : SetContext}
+noncomputable def is_inductive_set_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   is_inductive_set_formula set ↔ₘ is_inductive_set_condition set
 
-def is_inductive_set_definition_axiom : SetSentence :=
+noncomputable def is_inductive_set_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_inductive_set_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
 /-! ## 归纳核 -/
 
-def inductive_core_member_condition {bound free : SetContext}
+noncomputable def inductive_core_member_condition {bound free : SetContext}
     (source element : SetTerm bound free) : SetFormula bound free :=
   let inductiveSet : SetTerm bound (SetSort.set :: free) := .fvar .here
   (element ∈ₘ source) ∧ₘ
     ((is_inductive_set_formula inductiveSet ⟶ₘ
       (element.weakenFree SetSort.set ∈ₘ inductiveSet)).forallFreeTop SetSort.set)
 
-def inductive_core_spec {bound free : SetContext}
+noncomputable def inductive_core_spec {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
     (inductive_core_member_condition
       (source.weakenFree SetSort.set) element)
 
-def inductive_core_separation_exists {bound free : SetContext}
+noncomputable def inductive_core_separation_exists {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (inductive_core_spec
     (source.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
-def inductive_core_predicate {free : SetContext}
+noncomputable def inductive_core_predicate {free : SetContext}
     (source : SetOpenTerm free) : SetPredicate free where
   body :=
     let element : SetOpenTerm (SetSort.set :: free) :=
@@ -75,13 +75,13 @@ def inductive_core_predicate {free : SetContext}
     (inductive_core_member_condition
       (source.weakenFree SetSort.set) element).abstractFreeTop
 
-def inductive_core_definition_instance {bound free : SetContext}
+noncomputable def inductive_core_definition_instance {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   is_inductive_set_formula source ⟶ₘ
     ((candidate ≐ₘ coreₘ(source)) ↔ₘ
       inductive_core_spec source candidate)
 
-def inductive_core_definition_axiom : SetSentence :=
+noncomputable def inductive_core_definition_axiom : SetSentence :=
   let free := [SetSort.set, SetSort.set]
   let source : SetOpenTerm free := .fvar (.there .here)
   let candidate : SetOpenTerm free := .fvar .here
@@ -90,66 +90,66 @@ def inductive_core_definition_axiom : SetSentence :=
 
 /-! ## 常元 `ω` -/
 
-def least_inductive_member_condition {bound free : SetContext}
+noncomputable def least_inductive_member_condition {bound free : SetContext}
     (element : SetTerm bound free) : SetFormula bound free :=
   let inductiveSet : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((is_inductive_set_formula inductiveSet ⟶ₘ
       (element.weakenFree SetSort.set ∈ₘ inductiveSet)).forallFreeTop SetSort.set)
 
-def least_inductive_spec {bound free : SetContext}
+noncomputable def least_inductive_spec {bound free : SetContext}
     (candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
     (least_inductive_member_condition element)
 
-def omega_spec {bound free : SetContext}
+noncomputable def omega_spec {bound free : SetContext}
     (candidate : SetTerm bound free) : SetFormula bound free :=
   is_inductive_set_formula candidate ∧ₘ
     (coreₘ(candidate) ≐ₘ candidate)
 
-def omega_definition_instance {bound free : SetContext}
+noncomputable def omega_definition_instance {bound free : SetContext}
     (candidate : SetTerm bound free) : SetFormula bound free :=
   (candidate ≐ₘ ωₘ) ↔ₘ omega_spec candidate
 
-def omega_definition_axiom : SetSentence :=
+noncomputable def omega_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (omega_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
 /-! ## 理论组合 -/
 
-def infinity_axiom_theory : SetTheory :=
+noncomputable def infinity_axiom_theory : SetTheory :=
   Theory.insert infinity_axiom basic_finite_theory
 
-def inductive_set_theory : SetTheory :=
+noncomputable def inductive_set_theory : SetTheory :=
   Theory.insert is_inductive_set_definition_axiom infinity_axiom_theory
 
-def inductive_core_separation_theory : SetTheory :=
+noncomputable def inductive_core_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (source : SetOpenTerm free),
       sentence = (inductive_core_predicate source).separation_axiom) ∨
     inductive_set_theory sentence
 
-def inductive_core_theory : SetTheory :=
+noncomputable def inductive_core_theory : SetTheory :=
   Theory.insert inductive_core_definition_axiom
     inductive_core_separation_theory
 
-def inductive_core_base_theory : SetTheory :=
+noncomputable def inductive_core_base_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext) (source : SetOpenTerm free),
       sentence = (inductive_core_predicate source).separation_axiom) ∨
     Theory.insert is_inductive_set_definition_axiom
       (Theory.insert infinity_axiom extensionality_theory) sentence
 
-def omega_base_theory : SetTheory :=
+noncomputable def omega_base_theory : SetTheory :=
   Theory.insert inductive_core_definition_axiom
     (Theory.insert is_inductive_set_definition_axiom
       (Theory.insert infinity_axiom extensionality_theory))
 
-def omega_operator_theory : SetTheory :=
+noncomputable def omega_operator_theory : SetTheory :=
   Theory.insert omega_definition_axiom omega_base_theory
 
-def infinity_theory : SetTheory :=
+noncomputable def infinity_theory : SetTheory :=
   Theory.insert omega_definition_axiom inductive_core_theory
 
 /-! ## `ω` 的定义实例与有限 numeral -/

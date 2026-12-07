@@ -23,8 +23,8 @@ theorem Tg_prefix_d.event_l {X R k A z p f : M.Domain} (nx : ∃ x, M.mem x X)
     {i x : M.Domain} (value : Rd_entry_d i x f) :
     ∃ n y : (rt_model_l C nc).Domain, M.PairMember I i n.val.val z ∧
       M.PairMember I x y.val.val p ∧ Tg_event_d J c n b h y := by
-  obtain ⟨fn,s,play,graph⟩ := prior
-  obtain ⟨n,y,hin,hxy,val⟩ := (graph i x (fn.bound_l value).1 (fn.bound_l value).2).mp value
+  obtain_dep ⟨fn,s,play,graph⟩ := prior
+  obtain_dep ⟨n,y,hin,hxy,val⟩ := (graph i x (fn.bound_l value).1 (fn.bound_l value).2).mp value
   let N := smdl_structure_l I (R := R) nx
   let sn : N.Domain := ⟨s,(val.bounds_l I).2.2⟩
   let nn : N.Domain := ⟨n,(val.bounds_l I).1⟩
@@ -39,7 +39,7 @@ theorem Tg_prefix_d.event_l {X R k A z p f : M.Domain} (nx : ∃ x, M.mem x X)
     ((rt_entry_l ct nc ext np yp sp).mpr native)⟩
 
 variable (hZF : M.Models ZF)
-local notation "K" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_prefix_d.append_l {Ω X R k m A z p f g y₀ : M.Domain} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l K (R := R) nx))
@@ -65,12 +65,12 @@ theorem Tg_prefix_d.append_l {Ω X R k m A z p f g y₀ : M.Domain} (nx : ∃ x,
   have e₃ : ε.bound 3 = θ.bound 3 := head 3
   have sub : M.MemberSubset f g := by
     intro q hq
-    obtain ⟨i,hi,x,hx,pair⟩ := left.1.1 q hq
+    obtain_dep ⟨i,hi,x,hx,pair⟩ := left.1.1 q hq
     have value : Rd_entry_d i x f := ⟨q,pair,hq⟩
-    obtain ⟨x',_,value'⟩ := right.1.2.1 i ((succ i).mpr (Or.inl hi))
-    obtain ⟨n,u,hin,hxu,old⟩ := left.event_l K nx ext C ct nc J
+    obtain_dep ⟨x',_,value'⟩ := right.1.2.1 i ((succ i).mpr (Or.inl hi))
+    obtain_dep ⟨n,u,hin,hxu,old⟩ := left.event_l K nx ext C ct nc J
       (θ.bound 4) (θ.bound 3) (θ.bound 20) value
-    obtain ⟨n',u',hin',hx'u',new⟩ := right.event_l K nx ext C ct nc J
+    obtain_dep ⟨n',u',hin',hx'u',new⟩ := right.event_l K nx ext C ct nc J
       (ε.bound 4) (ε.bound 3) (ε.bound 20) value'
     have eqn : n' = n := Subtype.ext (Subtype.ext (numbers.2 i n'.val.val n.val.val hin' hin))
     subst n'
@@ -80,10 +80,10 @@ theorem Tg_prefix_d.append_l {Ω X R k m A z p f g y₀ : M.Domain} (nx : ∃ x,
     have eq := congrArg (fun a => a.val.val)
       (tg_control_event_unique_l J ep _ state.control state.history old new)
     have same := root x x' u'.val.val (eq ▸ hxu) hx'u'
-    obtain ⟨r,pr,hr⟩ := (show Rd_entry_d i x g from same.symm ▸ value')
+    obtain_dep ⟨r,pr,hr⟩ := (show Rd_entry_d i x g from same.symm ▸ value')
     exact (kpair_unique_l M hZF.1 pr pair) ▸ hr
-  obtain ⟨x,_,value⟩ := right.1.2.1 k succ.predecessor_mem
-  obtain ⟨n,u,hkn,hxu,actual⟩ := right.event_l K nx ext C ct nc J
+  obtain_dep ⟨x,_,value⟩ := right.1.2.1 k succ.predecessor_mem
+  obtain_dep ⟨n,u,hkn,hxu,actual⟩ := right.event_l K nx ext C ct nc J
     (ε.bound 4) (ε.bound 3) (ε.bound 20) value
   have eqn : n = θ.bound 19 := Subtype.ext (Subtype.ext (numbers.2 k n.val.val (θ.bound 19).val.val hkn point))
   subst n
@@ -92,7 +92,7 @@ theorem Tg_prefix_d.append_l {Ω X R k m A z p f g y₀ : M.Domain} (nx : ∃ x,
   have eq := congrArg (fun a => a.val.val)
     (tg_control_event_unique_l J ep _ state.control state.history actual event)
   have last : Rd_entry_d k y₀ g := (root x y₀ y.val.val (eq ▸ hxu) played) ▸ value
-  obtain ⟨m',next,hm'⟩ := hΩ.1.2 k hk
+  obtain_dep ⟨m',next,hm'⟩ := hΩ.1.2 k hk
   have hm : M.mem m Ω := next.eq hZF.1 succ ▸ hm'
   have ff := fn0_function_l (ZF.modelsKP hZF) left.1
   have fg := fn0_function_l (ZF.modelsKP hZF) right.1

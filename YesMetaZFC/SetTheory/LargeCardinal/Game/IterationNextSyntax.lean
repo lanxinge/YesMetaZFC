@@ -34,9 +34,9 @@ theorem tg_archive_step_sat_l (I : kpair_convention_l.Interpretation M) (hE : Ex
   unfold Tg_archive_step_d
   constructor
   · rintro ⟨v,w,a,cv,cw,points,link⟩
-    exact ⟨v,w,cv,cw,a,points,link⟩
+    exact_pack ⟨v,w,cv,cw,a,points,link⟩
   · rintro ⟨v,w,cv,cw,a,points,link⟩
-    exact ⟨v,w,a,cv,cw,points,link⟩
+    exact_pack ⟨v,w,a,cv,cw,points,link⟩
 
 section
 variable (I : kpair_convention_l.Interpretation M)
@@ -93,14 +93,14 @@ private theorem tg_parent_old_sat_l (I : kpair_convention_l.Interpretation M) (h
   simp (disch := assumption) only [tg_parent_old_read_l (I := I), Tg_parent_old_native_d]
   constructor
   · rintro ⟨u,hl,point,entry,code,eq,step⟩
-    refine ⟨u 13,u 14,Tg_archive_row_d.from_values_d (fun i => u (i.castAdd 2)),hl,point,entry,?_,eq,step⟩
+    refine_pack ⟨u 13,u 14,Tg_archive_row_d.from_values_d (fun i => u (i.castAdd 2)),hl,point,entry,?_,eq,step⟩
     exact Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (u 14)) (Tg_archive_row_d.values_from_l _)) code
   · rintro ⟨l,r,s,hl,point,entry,code,eq,step⟩
     let u : Fin 15 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) s.values_d (fun i => [l,r].get i)
     have coords : (fun i : Fin 13 => u (i.castAdd 2)) = s.values_d :=
       funext (fun i => Fin.addCases_left (m := 13) (n := 2) (motive := fun _ => M.Domain)
         (left := s.values_d) (right := fun i : Fin 2 => [l,r].get i) i)
-    refine ⟨u,hl,point,entry,?_,eq,?_⟩
+    refine_pack ⟨u,hl,point,entry,?_,eq,?_⟩
     · exact Eq.mpr (congrArg (fun v => Rt_tuple_d v r) coords) code
     · have row : Tg_archive_row_d.from_values_d (fun i => u (i.castAdd 2)) = s :=
         (congrArg Tg_archive_row_d.from_values_d coords).trans (Tg_archive_row_d.from_values_l s)
@@ -137,7 +137,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private set_predicate Tg_iteration_tail_native_d / tg_iteration_tail_m (ω x v:29 w:29 a:46 k G) in M using hZF, hZF.1, I satisfies tg_iteration_tail_read_l :=
   ⟪∃ u : 15, fseq_end_sat_l(ω, w[28] , v[28] , u[14]) ∧
@@ -163,7 +163,7 @@ private theorem tg_iteration_tail_sat_l {d} (ρ : Env M d) (ω x : Term d) (v w 
   rw [tg_iteration_tail_read_l hZF]
   constructor
   · rintro ⟨u,ends,even,index,code,parent,entries⟩
-    refine ⟨u 14,ends,even,Tg_archive_row_d.from_values_d (fun i => u (i.castAdd 2)),u 13,index,?_,parent,entries⟩
+    refine_pack ⟨u 14,ends,even,Tg_archive_row_d.from_values_d (fun i => u (i.castAdd 2)),u 13,index,?_,parent,entries⟩
     exact Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (u 13)) (Tg_archive_row_d.values_from_l _)) code
   · rintro ⟨y,ends,even,s,r,index,code,parent,entries⟩
     let u : Fin 15 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) s.values_d (fun i => [r,y].get i)
@@ -171,7 +171,7 @@ private theorem tg_iteration_tail_sat_l {d} (ρ : Env M d) (ω x : Term d) (v w 
       funext (fun i => Fin.addCases_left (m := 13) (n := 2) (motive := fun _ => M.Domain)
         (left := s.values_d) (right := fun i : Fin 2 => [r,y].get i) i)
     have row := (congrArg Tg_archive_row_d.from_values_d coords).trans (Tg_archive_row_d.from_values_l s)
-    exact ⟨u,ends,even,index,Eq.mpr (congrArg (fun v => Rt_tuple_d v r) coords) code,row.symm ▸ parent,entries⟩
+    exact_pack ⟨u,ends,even,index,Eq.mpr (congrArg (fun v => Rt_tuple_d v r) coords) code,row.symm ▸ parent,entries⟩
 
 set_predicate Tg_iteration_next_native_d / tg_iteration_next_m (ω c x v:29 w:29 a:46 b:46) in M using hZF, hZF.1, I satisfies tg_iteration_next_read_l :=
   ⟪∃ e : 6,
@@ -199,7 +199,7 @@ theorem tg_iteration_next_sat_l {d} (ρ : Env M d) (ω c x : Term d)
   rw [tg_iteration_next_read_l hZF]
   constructor
   · rintro ⟨e,⟨tree,first,second,edge⟩,points,⟨strict,hh,hq,hg,succ⟩,tail⟩
-    exact ⟨e 0,e 1,e 2,e 3,e 4,e 5,tree,first,second,edge,points,strict,hh,hq,hg,succ,tail⟩
+    exact_pack ⟨e 0,e 1,e 2,e 3,e 4,e 5,tree,first,second,edge,points,strict,hh,hq,hg,succ,tail⟩
   · rintro ⟨k,T,Q,G,E,j,tree,first,second,edge,points,strict,hh,hq,hg,succ,tail⟩
     exact ⟨(fun i => [k,T,Q,G,E,j].get i),⟨tree,first,second,edge⟩,points,⟨strict,hh,hq,hg,succ⟩,tail⟩
 

@@ -9,7 +9,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-private def wins_d (v w : Nat → Nat) (extra n : Nat) : Prop :=
+private noncomputable def wins_d (v w : Nat → Nat) (extra n : Nat) : Prop :=
   ∃ s, v (pair_l n s) = 1 ∧ ∀ t < s + extra, w (pair_l n t) ≠ 1
 
 private theorem wins_ce_m {X : Nat → Bool} {v w : Nat → Nat} (hv : Prim X v) (hw : Prim X w) (extra : Nat) :
@@ -25,9 +25,9 @@ private theorem wins_ce_m {X : Nat → Bool} {v w : Nat → Nat} (hv : Prim X v)
 theorem reduction_m {X : Nat → Bool} {P Q : Nat → Prop} (hp : Ce_d X P) (hq : Ce_d X Q) :
     ∃ A B : Nat → Prop, Ce_d X A ∧ Ce_d X B ∧ (∀ n, A n → ¬B n) ∧
       (∀ n, A n → P n) ∧ (∀ n, B n → Q n) ∧ ∀ n, P n ∨ Q n → A n ∨ B n := by
-  obtain ⟨v, hv, ep⟩ := hp
-  obtain ⟨w, hw, eq⟩ := hq
-  refine ⟨wins_d v w 0, wins_d w v 1, wins_ce_m hv hw _, wins_ce_m hw hv _, ?_,
+  obtain_dep ⟨v, hv, ep⟩ := hp
+  obtain_dep ⟨w, hw, eq⟩ := hq
+  refine_pack ⟨wins_d v w 0, wins_d w v 1, wins_ce_m hv hw _, wins_ce_m hw hv _, ?_,
     fun n ⟨s, hs, _⟩ => (ep n).mpr ⟨s, hs⟩, fun n ⟨s, hs, _⟩ => (eq n).mpr ⟨s, hs⟩, ?_⟩
   · rintro n ⟨s, vs, noW⟩ ⟨t, wt, noV⟩
     rcases Nat.lt_or_ge t s with h | h
@@ -42,7 +42,7 @@ theorem reduction_m {X : Nat → Bool} {P Q : Nat → Prop} (hp : Ce_d X P) (hq 
     induction s using Nat.strongRecOn with
     | ind s ih =>
       by_cases before : ∃ t < s, v (pair_l n t)=1 ∨ w (pair_l n t)=1
-      · obtain ⟨t, ht, e⟩ := before; exact ih t ht e
+      · obtain_dep ⟨t, ht, e⟩ := before; exact ih t ht e
       · by_cases yes : v (pair_l n s)=1
         · exact .inl ⟨s, yes, fun t ht wt => before ⟨t, by omega, .inr wt⟩⟩
         · refine .inr ⟨s, hs.resolve_left yes, fun t ht vt => ?_⟩
@@ -57,8 +57,8 @@ theorem inseparable_m (X : Nat → Bool) :
   let Q (z : Nat) := Jump.jump_d X (pair_l (snd_l z) z)
   have hp : Ce_d X P := (Jump.ce_m X).pre_m (.pure (.pair .left primitive_l.id_m))
   have hq : Ce_d X Q := (Jump.ce_m X).pre_m (.pure (.pair .right primitive_l.id_m))
-  obtain ⟨A, B, ha, hb, disj, subA, subB, cover⟩ := reduction_m hp hq
-  refine ⟨A, B, ha, hb, disj, fun Y red yes no => ?_⟩
+  obtain_dep ⟨A, B, ha, hb, disj, subA, subB, cover⟩ := reduction_m hp hq
+  refine_pack ⟨A, B, ha, hb, disj, fun Y red yes no => ?_⟩
   have z : Ce_d X (fun i => Y i=false) := (red.fiber_m 0).congr_m (fun i => by cases e : Y i <;> simp [bit_l, e])
   have o : Ce_d X (fun i => Y i=true) := (red.fiber_m 1).congr_m (fun i => by simp [bit_l])
   obtain ⟨p, ep⟩ := Jump.complete_m z

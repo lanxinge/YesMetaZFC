@@ -6,7 +6,7 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-def Af_rule.image_m (j : M.Domain → N.Domain) (r : Af_rule M) : Af_rule N where
+noncomputable def Af_rule.image_m (j : M.Domain → N.Domain) (r : Af_rule M) : Af_rule N where
   arity := r.arity
   parameters := r.parameters
   carrier := j r.carrier
@@ -57,7 +57,7 @@ theorem af_forbidden_spec_image_l (ext : Extensional M) (ent : Extensional N)
   constructor
   · intro hs
     obtain ⟨w,hw,rfl⟩ := (full B s).mp hs
-    obtain ⟨h,r,hr,bad⟩ := (spec w).mp hw
+    obtain_dep ⟨h,r,hr,bad⟩ := (spec w).mp hw
     exact ⟨mem.mpr h,r.image_m j,List.mem_map.mpr ⟨r,hr,rfl⟩,(r.reject_image_l ext ent j inj full w).mp bad⟩
   · rintro ⟨hs,r,hr,bad⟩
     obtain ⟨w,hw,rfl⟩ := (full L s).mp hs

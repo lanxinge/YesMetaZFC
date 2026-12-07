@@ -14,22 +14,22 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
-def Name_eq_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
+noncomputable def Name_eq_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
     (s t : {s // Name_d M B s}) : Prop := ∃ p, U p ∧ Eq_force_d M B R z p s.1 t.1
 
-def Name_quot_l (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop) : Type u :=
+noncomputable def Name_quot_l (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop) : Type u :=
   Quot (Name_eq_d M B R z U)
 
-def Qval_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
+noncomputable def Qval_d (M : SetTheory.Structure.{u}) (B R z : M.Domain) (U : M.Domain → Prop)
     (t : M.Domain) (x : Name_quot_l M B R z U) : Prop :=
   ∃ ht : Name_d M B t, Quot.mk _ ⟨t, ht⟩ = x
 
 /-- 关系在商类上的像；替换定理保证任意代表元都计算同一个隶属真值。 -/
-def qmem_l (x y : Name_quot_l M B R z U) : Prop :=
+noncomputable def qmem_l (x y : Name_quot_l M B R z U) : Prop :=
   ∃ s t, Qval_d M B R z U s x ∧ Qval_d M B R z U t y ∧
     ∃ p, U p ∧ Mem_force_d M B R z p s t
 
-instance name_quot_membership_l : Membership (Name_quot_l M B R z U) (Name_quot_l M B R z U) where
+noncomputable instance name_quot_membership_l : Membership (Name_quot_l M B R z U) (Name_quot_l M B R z U) where
   mem y x := qmem_l x y
 
 theorem qval_unique_l {t x y} (h : Qval_d M B R z U t x) (k : Qval_d M B R z U t y) : x = y := by
@@ -50,14 +50,14 @@ theorem value_name_l (x : Name_quot_l M B R z U) : ∃ t, Name_d M B t ∧ Qval_
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 include O hZF hU
 
-def name_setoid_l : Setoid {s // Name_d M B s} where
+noncomputable def name_setoid_l : Setoid {s // Name_d M B s} where
   r := Name_eq_d M B R z U
   iseqv := {
     refl := fun s => hU.inhabited.elim fun p hp => ⟨p, hp, eq_force_refl_l O hZF (hU.proper p hp).1 s.2⟩
     symm := fun {s t} h => h.elim fun p hp => ⟨p, hp.1, eq_force_symm_l hZF s.2 t.2 hp.2⟩
     trans := by
       rintro s t v ⟨p, hp, h⟩ ⟨q, hq, k⟩
-      obtain ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+      obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
       have hr' := hU.proper r hr
       exact ⟨r, hr, eq_force_trans_l O hZF s.2 t.2 v.2
         (eq_force_lower_l O hZF s.2 t.2 p r h.1 ⟨hr'.1, hr'.2, hrp⟩ h)
@@ -77,10 +77,10 @@ private theorem mem_quot_congr_l {s t a b : {s // Name_d M B s}}
       (k : Name_eq_d M B R z U t b) :
       (∃ p, U p ∧ Mem_force_d M B R z p s.1 t.1) → ∃ p, U p ∧ Mem_force_d M B R z p a.1 b.1 := by
     rintro ⟨p, hp, hm⟩
-    obtain ⟨q, hq, hs⟩ := h
-    obtain ⟨r, hr, ht⟩ := k
-    obtain ⟨v, hv, hvp, hvq⟩ := hU.directed p q hp hq
-    obtain ⟨w, hw, hwv, hwr⟩ := hU.directed v r hv hr
+    obtain_dep ⟨q, hq, hs⟩ := h
+    obtain_dep ⟨r, hr, ht⟩ := k
+    obtain_dep ⟨v, hv, hvp, hvq⟩ := hU.directed p q hp hq
+    obtain_dep ⟨w, hw, hwv, hwr⟩ := hU.directed v r hv hr
     have hw' := hU.proper w hw
     have hwp := O.trans w v p hw'.1 (hU.proper v hv).1 hm.1 hwv hvp
     have hwq := O.trans w v q hw'.1 (hU.proper v hv).1 hs.1 hwv hvq
@@ -105,14 +105,14 @@ theorem qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
     ∃ s b, Entry_d M s b t ∧ U b ∧ Qval_d M B R z U s y := by
   constructor
   · intro h
-    obtain ⟨a, ha, hay⟩ := value_name_l y
-    obtain ⟨p, hp, hm⟩ := (qval_mem_forcing_l O hZF hU hay ht).mpr h
-    obtain ⟨q, hq, s, b, hs, hqb, he⟩ := generic_pick_l hZF hU
+    obtain_dep ⟨a, ha, hay⟩ := value_name_l y
+    obtain_dep ⟨p, hp, hm⟩ := (qval_mem_forcing_l O hZF hU hay ht).mpr h
+    obtain_dep ⟨q, hq, s, b, hs, hqb, he⟩ := generic_pick_l hZF hU
       (wit_defined_l M hZF.1 false B R z a t) hp (fun q hq => by
-        obtain ⟨r, s, b, hr, hs, hrb, he⟩ := hm.2 q hq
-        exact ⟨r, hr, s, b, hs, hrb, he⟩)
+        obtain_dep ⟨r, s, b, hr, hs, hrb, he⟩ := hm.2 q hq
+        exact_pack ⟨r, hr, s, b, hs, hrb, he⟩)
     have hsN := (name_entry_l M (qval_name_l ht) hs).1
-    obtain ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hsN
+    obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hsN
     have hey := (qval_eq_l O hZF hU hay hv).mp ⟨q, hq, he⟩
     exact ⟨s, b, hs, hU.upward q b hq (name_entry_l M (qval_name_l ht) hs).2 hqb, hey.symm ▸ hv⟩
   · rintro ⟨s, b, hs, hb, hsv⟩
@@ -122,10 +122,10 @@ theorem qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
 
 omit O hU in
 theorem zf_name_exists_l : ∃ t, Name_d M B t := by
-  obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
   exact ⟨e, name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he⟩
 
-abbrev extension_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF)
+noncomputable abbrev extension_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF)
     (B R z : M.Domain) (U : M.Domain → Prop) : SetTheory.Structure.{u} where
   Domain := Name_quot_l M B R z U
   nonempty := (zf_name_exists_l (B := B) hZF).elim fun t ht => ⟨Quot.mk _ ⟨t, ht⟩⟩
@@ -137,7 +137,7 @@ private theorem qwit_mem_l (k : Bool) {s t x y}
   constructor
   · rintro ⟨p, hp, a, b, ha, hpb, he⟩
     have haN := (name_entry_l M (qval_name_l ht) ha).1
-    obtain ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) haN
+    obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) haN
     have heq : x = v := by
       apply (qval_eq_l O hZF hU hs hv).mp
       refine ⟨p, hp, ?_⟩
@@ -147,11 +147,11 @@ private theorem qwit_mem_l (k : Bool) {s t x y}
     exact (qval_mem_l O hZF hU ht).mpr ⟨a, b, ha,
       hU.upward p b hp (name_entry_l M (qval_name_l ht) ha).2 hpb, heq.symm ▸ hv⟩
   · intro h
-    obtain ⟨p, hp, hm⟩ := (qval_mem_forcing_l O hZF hU hs ht).mpr h
+    obtain_dep ⟨p, hp, hm⟩ := (qval_mem_forcing_l O hZF hU hs ht).mpr h
     apply generic_pick_l hZF hU (wit_defined_l M hZF.1 k B R z s t) hp
     intro q hq
-    obtain ⟨r, a, b, hr, ha, hrb, he⟩ := hm.2 q hq
-    refine ⟨r, hr, a, b, ha, hrb, ?_⟩
+    obtain_dep ⟨r, a, b, hr, ha, hrb, he⟩ := hm.2 q hq
+    refine_pack ⟨r, hr, a, b, ha, hrb, ?_⟩
     cases k
     · exact he
     · exact eq_force_symm_l hZF (qval_name_l hs) (name_entry_l M (qval_name_l ht) ha).1 he
@@ -160,20 +160,20 @@ private theorem qwit_mem_l (k : Bool) {s t x y}
 theorem extension_ext_l : Extensional (extension_l M hZF B R z U) where
   eq_of_same_members := by
     intro x y hxy
-    obtain ⟨s, hs, hsx⟩ := value_name_l x
-    obtain ⟨t, ht, hty⟩ := value_name_l y
+    obtain_dep ⟨s, hs, hsx⟩ := value_name_l x
+    obtain_dep ⟨t, ht, hty⟩ := value_name_l y
     apply (qval_eq_l O hZF hU hsx hty).mp
     apply Classical.byContradiction
     intro hn
-    obtain ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU (eq_force_defined_l M hZF.1 B R z s t)).elim
+    obtain_dep ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU (eq_force_defined_l M hZF.1 B R z s t)).elim
       (fun h => False.elim (hn h)) id
-    obtain ⟨q, hq, hbad⟩ := generic_pick_l hZF hU (bad_defined_l M hZF.1 B R z s t) hp
+    obtain_dep ⟨q, hq, hbad⟩ := generic_pick_l hZF hU (bad_defined_l M hZF.1 B R z s t) hp
       (neq_bad_dense_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht hn)
     have no_wit (k : Bool) {d t} (hD : Name_d M B d) (hT : Name_d M B t)
         (hn : Neg_d M B R z (fun p => Wit_d M k B R z p d t) q)
         (hw : ∃ p, U p ∧ Wit_d M k B R z p d t) : False := by
-      obtain ⟨p, hp, a, b, ha, hpb, he⟩ := hw
-      obtain ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
+      obtain_dep ⟨p, hp, a, b, ha, hpb, he⟩ := hw
+      obtain_dep ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
       have hr' := hU.proper r hr
       apply hn r ⟨hr'.1, hr'.2, hrq⟩
       refine ⟨a, b, ha, O.trans r p b hr'.1 (hU.proper p hp).1
@@ -185,12 +185,12 @@ theorem extension_ext_l : Extensional (extension_l M hZF B R z U) where
           (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ he
     rcases hbad with ⟨d, b, hd, hqb, hn⟩ | ⟨d, b, hd, hqb, hn⟩
     · have hdN := (name_entry_l M hs hd).1
-      obtain ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hdN
+      obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hdN
       have hm := (qval_mem_l O hZF hU hsx).mpr
         ⟨d, b, hd, hU.upward q b hq (name_entry_l M hs hd).2 hqb, hv⟩
       exact no_wit false hdN ht hn ((qwit_mem_l O hZF hU false hv hty).mpr ((hxy v).mp hm))
     · have hdN := (name_entry_l M ht hd).1
-      obtain ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hdN
+      obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hdN
       have hm := (qval_mem_l O hZF hU hty).mpr
         ⟨d, b, hd, hU.upward q b hq (name_entry_l M ht hd).2 hqb, hv⟩
       exact no_wit true hdN hs hn ((qwit_mem_l O hZF hU true hv hsx).mpr ((hxy v).mpr hm))
@@ -209,7 +209,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-private def member_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
+private noncomputable def member_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
   code := closedₛ Formula.forallMem .newest (pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) .newest)
 
 private theorem member_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
@@ -230,7 +230,7 @@ theorem entry_ind_l (hI : Mem_ind_d M) {n} (φ : UnarySchema n) (ρ : Env M n)
     simp only [member_schema_l]
   have hall := hI ψ ρ (fun t ih => (he t).mpr (by
     refine ⟨h t (fun s b ⟨p, hp, hpt⟩ => ?_), ?_, ?_⟩
-    · obtain ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
+    · obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
       exact ((he p).mp (ih p hpt)).2.2 a hap s hsa
     · exact fun a ha => ((he a).mp (ih a ha)).1
     · exact fun a ha b hb => ((he a).mp (ih a ha)).2.1 b hb))
@@ -250,7 +250,7 @@ theorem entry_min_l (hZF : M.Models ZF) {D : M.Domain} (hn : ∃ t, M.mem t D) :
   have hall := entry_ind_l (ZF.mem_ind_l M hZF
     (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))) φ ρ
     (fun t ih => (he t).mpr (fun ht => h ⟨t, ht, fun s b hs => (he s).mp (ih s b hs)⟩))
-  obtain ⟨t, ht⟩ := hn
+  obtain_dep ⟨t, ht⟩ := hn
   exact (he t).mp (hall t) ht
 
 set_predicate Min_name_d[M] / min_name_m (B R z p a t) in M :=
@@ -267,9 +267,9 @@ theorem internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
     (hn : ∃ x, (extension_l M hZF B R z U).mem x X) :
     ∃ x, (extension_l M hZF B R z U).mem x X ∧
       ∀ y, (extension_l M hZF B R z U).mem y X → ¬ (extension_l M hZF B R z U).mem y x := by
-  obtain ⟨t, ⟨S, htS, hS⟩, ht⟩ := value_name_l X
-  obtain ⟨x, hx⟩ := hn
-  obtain ⟨s, b, hs, hb, _⟩ := (qval_mem_l O hZF hU ht).mp hx
+  obtain_dep ⟨t, ⟨S, htS, hS⟩, ht⟩ := value_name_l X
+  obtain_dep ⟨x, hx⟩ := hn
+  obtain_dep ⟨s, b, hs, hb, _⟩ := (qval_mem_l O hZF hU ht).mp hx
   let δ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push t
   let φ : UnarySchema 4 := {
     code := closedₛ .existsE (min_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2)) }
@@ -277,31 +277,31 @@ theorem internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
     refine ⟨4, φ, δ, fun p => ?_⟩
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, min_name_sat_l hZF.1]
     rfl
-  obtain ⟨p, hp, a, ha, ham, hmin⟩ := generic_pick_l hZF hU hd hb (by
+  obtain_dep ⟨p, hp, a, ha, ham, hmin⟩ := generic_pick_l hZF hU hd hb (by
     intro q hq
     let ρ := δ.push q
     let ψ : UnarySchema 5 := {
       code := closedₛ .existsE (.conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2))
         (mem_force_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1) (.bound 3))) }
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ ρ S
+    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ ρ S
     have hd a : M.mem a D ↔ M.mem a S ∧ ∃ r, Below_d M B R z r q ∧ Mem_force_d M B R z r a t := by
       rw [hD a]
       simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         below_sat_l M hZF.1, mem_force_sat_l M hZF.1]
       rfl
-    obtain ⟨a, ha, hmin⟩ := entry_min_l hZF ⟨s, (hd s).mpr
+    obtain_dep ⟨a, ha, hmin⟩ := entry_min_l hZF ⟨s, (hd s).mpr
       ⟨(supp_entry_l M hS htS hs).1, q, below_refl_l O hq.1 hq.2.1,
         mem_force_entry_l O hZF hq.1 ⟨S, (supp_entry_l M hS htS hs).1, hS⟩
           (hU.proper b hb).1 hs hq.2.2⟩⟩
-    obtain ⟨haS, r, hr, ham⟩ := (hd a).mp ha
-    refine ⟨r, hr, a, ⟨S, haS, hS⟩, ham, fun c d hcd v hv hm => ?_⟩
+    obtain_dep ⟨haS, r, hr, ham⟩ := (hd a).mp ha
+    refine_pack ⟨r, hr, a, ⟨S, haS, hS⟩, ham, fun c d hcd v hv hm => ?_⟩
     exact hmin c d hcd ((hd c).mpr ⟨(supp_entry_l M hS haS hcd).1,
       v, below_trans_l O hq.1 hv hr, hm⟩))
-  obtain ⟨A, hA⟩ := name_value_l (R := R) (z := z) (U := U) ha
+  obtain_dep ⟨A, hA⟩ := name_value_l (R := R) (z := z) (U := U) ha
   refine ⟨A, (qval_mem_forcing_l O hZF hU hA ht).mp ⟨p, hp, ham⟩, fun y hy hya => ?_⟩
-  obtain ⟨c, d, hcd, _, hcy⟩ := (qval_mem_l O hZF hU hA).mp hya
-  obtain ⟨q, hq, hqt⟩ := (qval_mem_forcing_l O hZF hU hcy ht).mpr hy
-  obtain ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+  obtain_dep ⟨c, d, hcd, _, hcy⟩ := (qval_mem_l O hZF hU hA).mp hya
+  obtain_dep ⟨q, hq, hqt⟩ := (qval_mem_forcing_l O hZF hU hcy ht).mpr hy
+  obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
   have hr' := hU.proper r hr
   exact hmin c d hcd r ⟨hr'.1, hr'.2, hrp⟩ ⟨hr'.1,
     fun v hv => hqt.2 v (below_trans_l O hqt.1 hv ⟨hr'.1, hr'.2, hrq⟩)⟩
@@ -314,7 +314,7 @@ open SetTheory
 universe u v w k l
 
 /-- 带指定参数关系的成员同构；双向对应使取逆和合成保留同一地模型。 -/
-def Miso_over_d {A : Sort k} (M : Structure.{u}) (N : Structure.{v})
+noncomputable def Miso_over_d {A : Sort k} (M : Structure.{u}) (N : Structure.{v})
     (l : A → M.Domain → Prop) (r : A → N.Domain → Prop) : Prop :=
   ∃ f : M.Domain → N.Domain, (∀ a b, M.mem a b ↔ N.mem (f a) (f b)) ∧
     Function.Injective f ∧ Function.Surjective f ∧ ∀ x a, l x a ↔ r x (f a)
@@ -322,8 +322,8 @@ def Miso_over_d {A : Sort k} (M : Structure.{u}) (N : Structure.{v})
 theorem Miso_over_d.symm_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}}
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop}
     (h : Miso_over_d M N l r) : Miso_over_d N M r l := by
-  obtain ⟨f,mem,inj,onto,over⟩ := h
-  obtain ⟨g,right⟩ := Classical.axiomOfChoice onto
+  obtain_dep ⟨f,mem,inj,onto,over⟩ := h
+  obtain_dep ⟨g,right⟩ := Classical.axiomOfChoice onto
   have left a : g (f a) = a := inj (right (f a))
   refine ⟨g,fun a b => ?_,fun a b eq => (right a).symm.trans ((congrArg f eq).trans (right b)),
     fun a => ⟨f a,left a⟩,fun x a => ?_⟩
@@ -333,8 +333,8 @@ theorem Miso_over_d.symm_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}}
 theorem Miso_over_d.trans_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}} {K : Structure.{w}}
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop} {s : A → K.Domain → Prop}
     (h : Miso_over_d M N l r) (k : Miso_over_d N K r s) : Miso_over_d M K l s := by
-  obtain ⟨f,hf,fi,fs,fr⟩ := h
-  obtain ⟨g,hg,gi,gs,gr⟩ := k
+  obtain_dep ⟨f,hf,fi,fs,fr⟩ := h
+  obtain_dep ⟨g,hg,gi,gs,gr⟩ := k
   exact ⟨g ∘ f,fun a b => (hf a b).trans (hg (f a) (f b)),gi.comp fi,gs.comp fs,
     fun x a => (fr x a).trans (gr x (f a))⟩
 
@@ -343,7 +343,7 @@ theorem Miso_over_d.comp_l {A : Sort k} {D : Sort l} {M : Structure.{u}} {N : St
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop}
     (h : Miso_over_d M N l r) (j : D → A) :
     Miso_over_d M N (fun x => l (j x)) (fun x => r (j x)) := by
-  obtain ⟨f,mem,inj,onto,over⟩ := h
+  obtain_dep ⟨f,mem,inj,onto,over⟩ := h
   exact ⟨f,mem,inj,onto,fun x => over (j x)⟩
 
 end YesMetaZFC.Model.Forcing.Internal

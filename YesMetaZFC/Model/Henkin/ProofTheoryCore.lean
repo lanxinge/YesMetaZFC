@@ -17,7 +17,7 @@ universe u v w
 namespace Theory
 
 /-- 有限闭句列表诱导的理论。列表顺序和重复成员不影响成员关系。 -/
-def ofList {σ : Signature.{u, v, w}} (sentences : List (Sentence σ)) : Theory σ :=
+noncomputable def ofList {σ : Signature.{u, v, w}} (sentences : List (Sentence σ)) : Theory σ :=
   fun sentence => sentence ∈ sentences
 
 @[simp]
@@ -48,7 +48,7 @@ structure FiniteProvableSupport {σ : Signature.{u, v, w}}
 namespace HilbertDerivation
 
 /-- 沿 Hilbert 推导递归提取有限理论支持，不经过 raw/check/checked 层。 -/
-def finiteSupport {σ : Signature.{u, v, w}}
+noncomputable def finiteSupport {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {formula : OpenFormula σ free} :
     HilbertDerivation T free formula → FiniteProvableSupport T formula
   | .logical_axiom hAxiom =>
@@ -144,7 +144,7 @@ theorem finiteTheorySupport {σ : Signature.{u, v, w}}
   }⟩
 
 /-- 有限闭句候选理论相对背景理论的一致性。 -/
-def FinitelyConsistent {σ : Signature.{u, v, w}}
+noncomputable def FinitelyConsistent {σ : Signature.{u, v, w}}
     (T Δ : Theory σ) : Prop :=
   ∀ Γ : Context σ [],
     (∀ sentence, sentence ∈ Γ → Δ sentence) →

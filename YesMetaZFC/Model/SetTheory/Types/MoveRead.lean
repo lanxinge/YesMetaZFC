@@ -29,30 +29,30 @@ include hZF in
 theorem li_type_exists_l {ω e γ U D ν : M.Domain} (hω : M.IsOmega ω)
     (hU : V_d I γ U) (hν : M.IsOrdinal ν) (hγν : M.mem γ ν) :
     ∃ t, Li_type_d I ω e U D ν t := by
-  obtain ⟨η, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
+  obtain_dep ⟨η, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
   have hη := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hν).1.2 _ _ (hω.isOrdinal (ZF.modelsKP hZF)) sum
-  obtain ⟨z, hz, hzω⟩ := hω.1.1
+  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   have hνη := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) sum).mpr
     (Or.inr ⟨z, hzω, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩)
-  obtain ⟨X, hX⟩ := ZF.v_exists_l I hZF hη
+  obtain_dep ⟨X, hX⟩ := ZF.v_exists_l I hZF hη
   have point := ZF.v_ordinal_mem_l I hZF hX hνη
-  obtain ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨ν, point⟩
-  obtain ⟨t, truth, _⟩ := tt_truth_exists_l I hZF ω c e e ν D
-  exact ⟨t, η, X, c, R, sum, hX, model, point,
+  obtain_dep ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨ν, point⟩
+  obtain_dep ⟨t, truth, _⟩ := tt_truth_exists_l I hZF ω c e e ν D
+  exact_pack ⟨t, η, X, c, R, sum, hX, model, point,
     ZF.v_mono_l I hZF hU hX (hη.transitive γ (hη.transitive ν hνη γ hγν)), truth⟩
 
 include hZF in
 /-- 每个固定高度的完整类型唯一，包含全部内部公式码。 -/
 theorem Li_type_d.unique_l {ω e U D ν t u : M.Domain} (hω : M.IsOmega ω)
     (h : Li_type_d I ω e U D ν t) (k : Li_type_d I ω e U D ν u) : t = u := by
-  obtain ⟨η, X, c, R, sum, hX, model, _, _, truth⟩ := h
-  obtain ⟨θ, Y, d, S, sum', hY, model', _, _, truth'⟩ := k
-  obtain ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
+  obtain_dep ⟨η, X, c, R, sum, hX, model, _, _, truth⟩ := h
+  obtain_dep ⟨θ, Y, d, S, sum', hY, model', _, _, truth'⟩ := k
+  obtain_dep ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
   have eqη := (unique η sum).trans (unique θ sum').symm
   subst θ
   have eqX := ZF.v_unique_l I hZF hX hY
   subst Y
-  obtain ⟨eqc, eqR⟩ := smem_unique_l I hZF.1 model' model
+  obtain_dep ⟨eqc, eqR⟩ := smem_unique_l I hZF.1 model' model
   subst d S
   exact hZF.1.eq_of_same_members t u (fun p => (truth p).trans (truth' p).symm)
 
@@ -61,10 +61,10 @@ theorem Li_type_d.realized_l {ω e U D ν t : M.Domain} (he : ∀ x, ¬ M.mem x 
     (pool : Tt_pool_d I ω e U D) (h : Li_type_d I ω e U D ν t) :
     ∃ η X c R, M.IsOrdinalAddition I η ν ω ∧ V_d I η X ∧ Smem_d I c X R ∧
       Tt_realized_d I ω c X R e e ν U D t := by
-  obtain ⟨η, X, c, R, sum, hX, model, point, constants, truth⟩ := h
+  obtain_dep ⟨η, X, c, R, sum, hX, model, point, constants, truth⟩ := h
   have tuple : Fn0_d e X e := ⟨fun p hp => (he p hp).elim,
     fun i hi => (he i hi).elim, fun i hi => (he i hi).elim⟩
-  exact ⟨η, X, c, R, sum, hX, model, model.1, heω, tuple, point, constants, pool, truth⟩
+  exact_pack ⟨η, X, c, R, sum, hX, model, model.1, heω, tuple, point, constants, pool, truth⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -79,13 +79,13 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 原公式的纸面赋值 (δ,a₀,…,aₖ₋₁)，不选择任何载体基点。 -/
-def Tt_realized_d.point_env_l {ω c X R n s δ U D t : M.Domain}
+noncomputable def Tt_realized_d.point_env_l {ω c X R n s δ U D t : M.Domain}
     (h : Tt_realized_d I ω c X R n s δ U D t) {k : Nat} (a : Fin k → M.Domain)
     (ha : ∀ i, M.mem (a i) U) : Env (smdl_structure_l I (R := R) h.model.2.1) (k+1) :=
   ⟨Fin.cases ⟨δ, h.point⟩ (fun i => ⟨a i, h.constants (a i) (ha i)⟩), fun _ => ⟨δ, h.point⟩⟩
 
 variable (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 包括重复参数和任意参数顺序；两边可位于不同秩层、具有不同指定点。 -/
 theorem Tt_realized_d.point_congr_l {ω n U D t c X R s δ d Y S r ε : M.Domain}
@@ -93,14 +93,14 @@ theorem Tt_realized_d.point_congr_l {ω n U D t c X R s δ d Y S r ε : M.Domain
     (g : Tt_realized_d Q ω d Y S n r ε U D t) {k : Nat}
     (φ : Formula 1 (k+1)) (hφ : φ.FreeClosed) (a : Fin k → M.Domain) (ha : ∀ i, M.mem (a i) U) :
     Formula.satisfies (h.point_env_l Q a ha) φ ↔ Formula.satisfies (g.point_env_l Q a ha) φ := by
-  obtain ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => (Q).total (a i) (a i))
+  obtain_dep ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => (Q).total (a i) (a i))
   let v : Fin (k+1) → M.Domain := Fin.cases n b
   have names : ∀ i, Tn_name_d n U (v i) :=
     Fin.cases (Or.inr (Or.inl rfl)) (fun i => Or.inr (Or.inr ⟨a i, ha i, hb i⟩))
   have values {c X R s δ} (h : Tt_realized_d Q ω c X R n s δ U D t) :
       ∀ i, Tn_value_d n s δ (v i) ((h.point_env_l Q a ha).bound i).val :=
     Fin.cases (Or.inr (Or.inl ⟨rfl, rfl⟩)) (fun i => Or.inr (Or.inr (hb i)))
-  obtain ⟨p, _, read⟩ := tt_fixed_query_l hZF hω h.pool φ hφ v names
+  obtain_dep ⟨p, _, read⟩ := tt_fixed_query_l hZF hω h.pool φ hφ v names
   exact (read c X R s δ t h (h.point_env_l _ a ha) (values h)).symm.trans
     (read d Y S r ε t g (g.point_env_l _ a ha) (values g))
 
@@ -124,7 +124,7 @@ set_predicate Tm_type_formula_d / tm_type_m (ω C κ k n Z E δ e ν t) in M :=
     tm_assign0_read_l(ω, Z, A, e, ν, E, n, h) ∧ tf_lower_type_read_l(ω, C, κ, n, A, h, δ, t)⟫
 
 /-- 第零坐标为移动高度，其余十个坐标为共同参数。 -/
-def tm_type_f : Formula 1 11 := tm_type_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+noncomputable def tm_type_f : Formula 1 11 := tm_type_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest (.bound 10)
 
 theorem tm_type_closed_l : tm_type_f.FreeClosed := by
@@ -132,13 +132,13 @@ theorem tm_type_closed_l : tm_type_f.FreeClosed := by
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hη : M.IsLimitOrdinal η) (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
-local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
-local notation "T" => v_transitive_l Q hY
-local notation "ny" => Nonempty.intro (Subtype.mk ω hωY)
-local notation "N" => rt_model_l Y ny
-local notation "J" => rt_pair_l T ny (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hη hY)
-local notation "L" => fp_rank_interpretation_l Q hZF hω hY hωY
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
+local_alias "T" => v_transitive_l Q hY
+local_alias "ny" => Nonempty.intro (Subtype.mk ω hωY)
+local_alias "N" => rt_model_l Y ny
+local_alias "J" => rt_pair_l T ny (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hη hY)
+local_alias "L" => fp_rank_interpretation_l Q hZF hω hY hωY
 
 include hω hη hY in
 theorem tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D c R s : M.Domain}
@@ -157,7 +157,7 @@ theorem tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D c 
     (Fin.cases n (Fin.cases Z (Fin.cases E (Fin.cases δ (Fin.cases e (fun _ => t)))))))))), fun _ => ν⟩
   have ext := rt_model_ext_l hZF.1 T ny
   have add (b : (N).Domain) : (N).IsOrdinalAddition J b ν k ↔ b.val = β := by
-    obtain ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν.val (hω.members_areOrdinals (ZF.modelsKP hZF) k.val hk)
+    obtain_dep ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν.val (hω.members_areOrdinals (ZF.modelsKP hZF) k.val hk)
     exact (rt_oa_l hZF hη hY ny ν k b hν).trans
       ⟨fun hb => (unique b.val hb).trans (unique β sum).symm, fun eq => eq.symm ▸ sum⟩
   have layer (b V : (N).Domain) (eq : b.val = β) : V_d L b V ↔ V.val = A :=
@@ -188,11 +188,11 @@ theorem tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D c 
   · intro truth
     let b : (N).Domain := ⟨β, ZF.v_ordinal_mem_l Q hZF hY hβ⟩
     let V : (N).Domain := ⟨A, ZF.v_mem_l Q hZF hA hY hβ⟩
-    obtain ⟨h, flat, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
+    obtain_dep ⟨h, flat, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
     have hhY := v_subset_mem_l Q hY V.property
       (fp_function_rank_l Q hZF hω hA hων (fun i hi => ZF.v_ordinal_mem_l Q hZF hA (hων i (hω.transitive (ZF.modelsKP hZF) _ hn i hi))) flat)
     let h' : (N).Domain := ⟨h, hhY⟩
-    exact ⟨b, V, h', (add b).mpr rfl, (layer b V rfl).mpr rfl, (fn h' n V).mpr flat,
+    exact_pack ⟨b, V, h', (add b).mpr rfl, (layer b V rfl).mpr rfl, (fn h' n V).mpr flat,
       (mat b V h').mpr ((tm_assign_iff_l hZF names assign tuple flat).mpr agree), (query b V h' rfl agree).mpr truth⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -202,12 +202,12 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 
-def tm_params_l {α : Type u} (ω C κ k n Z E δ e t : α) : Fin 10 → α :=
+noncomputable def tm_params_l {α : Type u} (ω C κ k n Z E δ e t : α) : Fin 10 → α :=
   Fin.cases ω (Fin.cases C (Fin.cases κ (Fin.cases k (Fin.cases n
     (Fin.cases Z (Fin.cases E (Fin.cases δ (Fin.cases e (fun _ => t)))))))))
 
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全部低参数只出现一次；指定高度 ν 是唯一随实现移动的坐标。 -/
 theorem Tt_realized_d.move_read_l {ω e ν W F u c X R η C κ k n Z E δ t ξ β A B U D d S s : M.Domain}

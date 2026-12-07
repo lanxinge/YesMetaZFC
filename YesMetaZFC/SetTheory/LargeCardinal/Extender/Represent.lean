@@ -24,25 +24,25 @@ theorem ee_represent_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z
     (hfX : M.mem f X) (hf : Fn0_d H X f) (hx : Ee_value_d j a f x) :
     ∃ E u, M.mem E C ∧ Rd_entry_d u E q ∧ Ee_node_d j u x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨b, t, hbJ, m, l, _, hl, ht, hb, hba⟩ := ep_support_cover_l hZF source.omega system hn ha
+  obtain_dep ⟨b, t, hbJ, m, l, _, hl, ht, hb, hba⟩ := ep_support_cover_l hZF source.omega system hn ha
   have eq := hba.1.domain_eq_l hZF.1 ha
   subst m
   obtain ⟨_, hZ⟩ := system.codes
   have models := system.components
-  obtain ⟨c, _, hbc⟩ := hZ.2.1 b hbJ
+  obtain_dep ⟨c, _, hbc⟩ := hZ.2.1 b hbJ
   have md := models b c hbc
-  obtain ⟨l', E, U, G, r, Q, S₀, _, hb', hE, hbU, hG, model⟩ := md
+  obtain_dep ⟨l', E, U, G, r, Q, S₀, _, hb', hE, hbU, hG, model⟩ := md
   have eq := hb'.domain_eq_l hZF.1 hb
   subst l'
-  obtain ⟨s, hsX, hs, ss⟩ := source.projection_l hZF hn hl ht hH hE
+  obtain_dep ⟨s, hsX, hs, ss⟩ := source.projection_l hZF hn hl ht hH hE
   obtain ⟨c₀, hX⟩ := source.code
-  obtain ⟨g, hg, comp⟩ := sc_compose_l hZF source.omega source.transitive hX source.theory
+  obtain_dep ⟨g, hg, comp⟩ := sc_compose_l hZF source.omega source.transitive hX source.theory
     (source.space_mem_l hZF hl hE) (source.space_mem_l hZF hn hH) hsX hfX hs hf
   have pull := ep_pull_of_comp_l hH hE hs hf ss comp
-  obtain ⟨Q', S', e, code, he, _, any, _⟩ := ee_component_l hZF source hV hδ h hY hc hL hS hSY hF (models b c hbc)
+  obtain_dep ⟨Q', S', e, code, he, _, any, _⟩ := ee_component_l hZF source hV hδ h hY hc hL hS hSY hF (models b c hbc)
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I model.code code
-  obtain ⟨D₀, hD₀, hgD₀⟩ := model.map.projection.2.2 g ((hG g).mpr ⟨hg.1, comp.1⟩)
-  obtain ⟨y, _, hD₀y⟩ := he.1.2.2 D₀ hD₀
+  obtain_dep ⟨D₀, hD₀, hgD₀⟩ := model.map.projection.2.2 g ((hG g).mpr ⟨hg.1, comp.1⟩)
+  obtain_dep ⟨y, _, hD₀y⟩ := he.1.2.2 D₀ hD₀
   have ultra := (es_measures_l hZF source.omega hV hδ h hY hc hL hS hSY hF).at_l hZF.1 hbU hb' hE
   have hgD := model.map.representative_l I ultra.1.base_l hgD₀
   have value := any D₀ y g hD₀y hgD
@@ -51,7 +51,7 @@ theorem ee_represent_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z
     (hSY b ((hS b).mpr ⟨l, hl, fn0_function_l (ZF.modelsKP hZF) hb⟩)) hb hba hfX pull hx value
   obtain ⟨u, hu⟩ := I.total b D₀
   have huD := (system.nodes u).mpr ⟨b, D₀, hu, c, Q, S₀, hbc, model.code.1, hD₀⟩
-  obtain ⟨E₀, hE₀, huE₀⟩ := limit.projection.2.1 u huD
-  exact ⟨E₀, u, hE₀, huE₀, b, D₀, g, hu, hgD, eq.symm ▸ value⟩
+  obtain_dep ⟨E₀, hE₀, huE₀⟩ := limit.projection.2.1 u huD
+  exact_pack ⟨E₀, u, hE₀, huE₀, b, D₀, g, hu, hgD, eq.symm ▸ value⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.Syntax
 import YesMetaZFC.Model.Values
+import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 内在排序的一阶 Tarski 语义
@@ -21,6 +22,7 @@ namespace FirstOrder
 
 universe u v w x y
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 多排序 Tarski 结构；每个排序直接解释为一个宿主类型。 -/
 structure Structure (σ : Signature.{u, v, w}) where
   Carrier : σ.SortSymbol → Type (max u x)
@@ -31,19 +33,19 @@ structure Structure (σ : Signature.{u, v, w}) where
     Values Carrier (σ.relDomain relation) → Prop
 
 /-- 对一个排序上下文中的全部变量赋值。 -/
-abbrev Assignment {σ : Signature.{u, v, w}}
+noncomputable abbrev Assignment {σ : Signature.{u, v, w}}
     (M : Structure.{u, v, w, x} σ) (context : SortContext σ) :=
   {sort : σ.SortSymbol} → Variable context sort → M.Carrier sort
 
 namespace Assignment
 
 /-- 空上下文的唯一赋值。 -/
-def empty {σ : Signature.{u, v, w}}
+noncomputable def empty {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} : Assignment M [] :=
   fun entry => nomatch entry
 
 /-- 在上下文头部加入一个值。 -/
-def push {σ : Signature.{u, v, w}}
+noncomputable def push {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {context : SortContext σ} {sort : σ.SortSymbol}
     (value : M.Carrier sort) (assignment : Assignment M context) :
@@ -95,13 +97,13 @@ namespace Env
     exact hFree entry
 
 /-- 空 bound/free 上下文的唯一环境。 -/
-def empty {σ : Signature.{u, v, w}}
+noncomputable def empty {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} : Env M [] [] where
   boundVal := Assignment.empty
   freeVal := Assignment.empty
 
 /-- 在 bound 上下文头部压入一个值。 -/
-def pushBound {σ : Signature.{u, v, w}}
+noncomputable def pushBound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier sort) :
@@ -138,7 +140,7 @@ end Env
 mutual
 
 /-- 内在排序项的解释；返回类型就是该项的语义排序。 -/
-def Term.eval {σ : Signature.{u, v, w}}
+noncomputable def Term.eval {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free) :
     {sort : σ.SortSymbol} → Term σ bound free sort → M.Carrier sort
@@ -148,7 +150,7 @@ def Term.eval {σ : Signature.{u, v, w}}
       M.funcInterp function (Arguments.eval env arguments)
 
 /-- 异质参数列的逐项解释。 -/
-def Arguments.eval {σ : Signature.{u, v, w}}
+noncomputable def Arguments.eval {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free) :
     {sorts : List σ.SortSymbol} →
@@ -162,7 +164,7 @@ end
 namespace Formula
 
 /-- 内在排序公式的满足关系。 -/
-def satisfies {σ : Signature.{u, v, w}}
+noncomputable def satisfies {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free) :
     Formula σ bound free → Prop
@@ -241,7 +243,7 @@ theorem satisfies_disjunctionList_iff {σ : Signature.{u, v, w}}
             cases hSat with
             | inl hHead => exact ⟨formula, List.mem_cons_self, hHead⟩
             | inr hRest =>
-                obtain ⟨member, hMem, hSat⟩ := ih.mp hRest
+                obtain_dep ⟨member, hMem, hSat⟩ := ih.mp hRest
                 exact ⟨member, List.mem_cons_of_mem formula hMem, hSat⟩
           · rintro ⟨member, hMem, hSat⟩
             cases hMem with

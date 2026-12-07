@@ -19,8 +19,8 @@ theorem Rk_d.ordinal {x α} (h : Rk_d I x α) : M.IsOrdinal α :=
   h.elim fun _ h => v_ordinal_l I h.1
 
 theorem rk_unique_l (hE : Extensional M) {x α β} (h : Rk_d I x α) (k : Rk_d I x β) : α = β := by
-  obtain ⟨V, hV, hxV, h⟩ := h
-  obtain ⟨W, hW, hxW, k⟩ := k
+  obtain_dep ⟨V, hV, hxV, h⟩ := h
+  obtain_dep ⟨W, hW, hxW, k⟩ := k
   exact hE.eq_of_same_members α β (fun y => ⟨h β W hW hxW y, k α V hV hxV y⟩)
 
 namespace ZF
@@ -30,10 +30,10 @@ theorem rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := 
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   let φ : UnarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   have hφ y : φ.denote ρ y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-  obtain ⟨γ, S, V, hV, ⟨y, hy⟩, hS, hMin⟩ := v_min_exists_l I hZF φ ρ ⟨x, (hφ x).mpr rfl⟩
+  obtain_dep ⟨γ, S, V, hV, ⟨y, hy⟩, hS, hMin⟩ := v_min_exists_l I hZF φ ρ ⟨x, (hφ x).mpr rfl⟩
   have hyx := (hφ y).mp ((hS y).mp hy).2
   subst y
-  obtain ⟨α, W, hαγ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp ((hS x).mp hy).1
+  obtain_dep ⟨α, W, hαγ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp ((hS x).mp hy).1
   refine ⟨α, W, hW, hxW, fun β U hU hxU => ?_⟩
   obtain ⟨δ, hδ⟩ := KP.exists_successor (modelsKP hZF) β
   obtain ⟨Z, hZ⟩ := v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hU) hδ)
@@ -45,10 +45,10 @@ theorem rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := 
 /-- 层级成员资格恰好是秩严格小于层级指标。 -/
 theorem rk_mem_l (hZF : M.Models ZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I β V) :
     M.mem x V ↔ M.mem α β := by
-  obtain ⟨W, hW, hxW, hMin⟩ := hx
+  obtain_dep ⟨W, hW, hxW, hMin⟩ := hx
   constructor
   · intro hx
-    obtain ⟨γ, U, hγβ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
+    obtain_dep ⟨γ, U, hγβ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
     have hαγ := hMin γ U hU hxU
     by_cases he : M.SameMembers α γ
     · exact (hZF.1.eq_of_same_members α γ he).symm ▸ hγβ
@@ -59,7 +59,7 @@ theorem rk_mem_l (hZF : M.Models ZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I 
 
 theorem rk_member_l (hZF : M.Models ZF) {x y α β} (hx : Rk_d I x α) (hy : Rk_d I y β)
     (hxy : M.mem x y) : M.mem α β := by
-  obtain ⟨V, hV, hyV, _⟩ := hy
+  obtain_dep ⟨V, hV, hyV, _⟩ := hy
   exact (rk_mem_l I hZF hx hV).mp (hyV x hxy)
 
 end ZF

@@ -25,9 +25,9 @@ theorem row_cohen_unique_l (hZF : M.Models ZF) {α B R e κ D V D' V'}
     (h : Row_cohen_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R e κ D V)
     (h' : Row_cohen_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R e κ D' V') :
     D = D' ∧ V = V' := by
-  obtain ⟨A, T, t, hN, hD⟩ := h
-  obtain ⟨A', T', t', hN', hD'⟩ := h'
-  obtain ⟨ha, hr, ht⟩ := cohen_names_unique_l O hZF hκ hN hN'
+  obtain_dep ⟨A, T, t, hN, hD⟩ := h
+  obtain_dep ⟨A', T', t', hN', hD'⟩ := h'
+  obtain_dep ⟨ha, hr, ht⟩ := cohen_names_unique_l O hZF hκ hN hN'
   subst A'
   subst T'
   subst t'
@@ -44,10 +44,10 @@ theorem row_cohen_successor_l (hZF : M.Models ZF)
         ∀ {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) k ω, M.IsOmega ω →
           (∀ p, M.mem p B → Row_supp_d I k ω p) → ∀ q, M.mem q D → Row_supp_d I k ω q := by
   have nz {p} (hp : M.mem p B) : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
-  obtain ⟨A, T, t, hNames, _⟩ := cohen_names_l h.order hZF hκ
-  obtain ⟨D, V, G, hStage, hNext, hReg, hId, hRestr, hSupp⟩ :=
+  obtain_dep ⟨A, T, t, hNames, _⟩ := cohen_names_l h.order hZF hκ
+  obtain_dep ⟨D, V, G, hStage, hNext, hReg, hId, hRestr, hSupp⟩ :=
     row_successor_l hZF h hβ hNames.1.1 hNames.1.2.1 hNames.1.2.2
       (hNames.2.2.2.1 e h.base (nz h.base)) (hNames.2.2.2.2 e h.base (nz h.base))
-  exact ⟨D, V, G, hStage, ⟨A, T, t, hNames, hNext⟩, hReg, hId, hRestr, hSupp⟩
+  exact_pack ⟨D, V, G, hStage, ⟨A, T, t, hNames, hNext⟩, hReg, hId, hRestr, hSupp⟩
 
 end YesMetaZFC.Model.Forcing.Internal

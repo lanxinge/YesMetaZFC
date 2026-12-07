@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 共尾度比较
 本层用序数良序给模型内部满射选择最小原像，并构造非递减共尾序列的首次越过函数。
@@ -11,22 +12,22 @@ namespace Definitional
 namespace Project
 namespace UnarySchema
 /-- 从序数源集中筛出固定函数值的全部原像。 -/
-def functionPreimageMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def functionPreimageMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ Formula.orderedPairMem 𝒞
     Term.newest (.bound 1) (.bound 2)
 /-- 从序列长度中筛出其值严格超过固定序数的全部索引。 -/
-def sequenceIndexAboveMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
+noncomputable def sequenceIndexAboveMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 3)) (.mem (.bound 2) (.bound 0))
 end UnarySchema
 namespace BinarySchema
 /-- 以序数良序选择固定函数值的最小原像。 -/
-def leastPreimageValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def leastPreimageValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .conj (.mem (.bound 0) (.bound 2)) <| .conj (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 3)) <|
     Formula.forallMem (.bound 0) <| .neg <|
       Formula.orderedPairMem 𝒞
         Term.newest (.bound 2) (.bound 4)
 /-- 选择共尾序列中首个严格超过输入序数的索引。 -/
-def firstIndexAboveValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+noncomputable def firstIndexAboveValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .conj (.mem (.bound 0) (.bound 2)) <| .conj (.existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4))
       (.mem (.bound 2) (.bound 0))) <|
     Formula.forallMem (.bound 0) <| .neg <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (.mem (.bound 3) (.bound 0))
@@ -116,7 +117,7 @@ theorem exists_rightInverseInjection_of_surjection_from_ordinal
   suffices ∃ inverse, ℳ.IsSetFunctionFromTo 𝕀 inverse target source ∧
       ∀ input output, ℳ.PairMember 𝕀 input output inverse ↔
         ℳ.mem input target ∧ (BinarySchema.leastPreimageValue 𝒞).denote env input output by
-    obtain ⟨inverse, fn, entries⟩ := this
+    obtain_dep ⟨inverse, fn, entries⟩ := this
     have section' input output (edge : ℳ.PairMember 𝕀 input output inverse) :
         ℳ.PairMember 𝕀 output input function :=
       ((Formula.denote_leastPreimageValue_iff 𝕀 env input output).mp ((entries input output).mp edge).2).2.1

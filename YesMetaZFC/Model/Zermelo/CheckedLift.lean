@@ -15,15 +15,15 @@ open ProofT ProofT.ZFC QuineEncoding
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-private def cp_ax_ok : ZFCAxiomCertificate → Bool
+private noncomputable def cp_ax_ok : ZFCAxiomCertificate → Bool
   | .choice => false
   | _ => true
 
 /-- 原 Project ZF 在现有检查器签名中的逐句像。 -/
-private def cp_source : Nonlogical.BasicSetTheory.SetTheory :=
+private noncomputable def cp_source : Nonlogical.BasicSetTheory.SetTheory :=
   fun φ => ∃ s, SetTheory.ZF s ∧ project_sentence s = φ
 
-private def cp_source_axioms : AxiomPresentation cp_source where
+private noncomputable def cp_source_axioms : AxiomPresentation cp_source where
   Certificate := {c : ZFCAxiomCertificate // cp_ax_ok c = true}
   sentence c := project_sentence c.val.sentence
   sound := by
@@ -53,11 +53,11 @@ private def cp_source_axioms : AxiomPresentation cp_source where
     | separation φ => exact ⟨⟨.separation φ, rfl⟩, rfl⟩
     | collection φ => exact ⟨⟨.collection φ, rfl⟩, rfl⟩
 
-private def cp_source_decoder : AxiomDecoder cp_source_axioms := fun t => do
+private noncomputable def cp_source_decoder : AxiomDecoder cp_source_axioms := fun t => do
   let c ← zfc_base_axiom_decode t
   if h : cp_ax_ok c = true then some ⟨c, h⟩ else none
 
-private def cp_source_codec : AxiomCodec cp_source_decoder where
+private noncomputable def cp_source_codec : AxiomCodec cp_source_decoder where
   encode c := zfc_base_axiom_encode c.val
   roundtrip c := by
     rcases c with ⟨c, h⟩
@@ -66,23 +66,23 @@ private def cp_source_codec : AxiomCodec cp_source_decoder where
     simp [h]
 
 /-- 子集符号的定义随源公式一起进入检查，不能把它当作未解释的新关系。 -/
-def cp_theory : Nonlogical.BasicSetTheory.SetTheory :=
+noncomputable def cp_theory : Nonlogical.BasicSetTheory.SetTheory :=
   Theory.insert Nonlogical.BasicSetTheory.subset_definition_axiom cp_source
 
-def cp_axioms : AxiomPresentation cp_theory :=
+noncomputable def cp_axioms : AxiomPresentation cp_theory :=
   AxiomPresentation.insert Nonlogical.BasicSetTheory.subset_definition_axiom cp_source_axioms
 
-def cp_decoder : AxiomDecoder cp_axioms :=
+noncomputable def cp_decoder : AxiomDecoder cp_axioms :=
   AxiomDecoder.insert Nonlogical.BasicSetTheory.subset_definition_axiom cp_source_decoder
 
-def cp_codec : AxiomCodec cp_decoder :=
+noncomputable def cp_codec : AxiomCodec cp_decoder :=
   AxiomCodec.insert Nonlogical.BasicSetTheory.subset_definition_axiom cp_source_codec
 
-def cp_checked (s : Project.Sentence) (p : Nat) : Bool :=
+noncomputable def cp_checked (s : Project.Sentence) (p : Nat) : Bool :=
   ProofTreeCode.checked cp_decoder p (project_sentence s)
 
 /-- 捕获全部实际通过检查的标准证明码，不增加任何理论公理。 -/
-def cp_proofs (s : Project.Sentence) : V.{u} := cp_set (cp_checked s)
+noncomputable def cp_proofs (s : Project.Sentence) : V.{u} := cp_set (cp_checked s)
 
 theorem cp_proofs_sound (s : Project.Sentence) (p : Nat) (h : V.nat.{u} p ∈ cp_proofs s) :
     Derives cp_theory [] (project_sentence s) :=
@@ -90,7 +90,7 @@ theorem cp_proofs_sound (s : Project.Sentence) (p : Nat) (h : V.nat.{u} p ∈ cp
 
 theorem cp_proofs_complete (s : Project.Sentence) (h : Derives cp_theory [] (project_sentence s)) :
     ∃ p, V.nat.{u} p ∈ cp_proofs s := by
-  obtain ⟨p, hp⟩ := ProofTreeCode.checked_complete cp_codec h
+  obtain_dep ⟨p, hp⟩ := ProofTreeCode.checked_complete cp_codec h
   exact ⟨p, (cp_set_mem (cp_checked s) p).mpr hp⟩
 
 /-- 高层重新运行同一检查定义，得到旧捕获集的升层像。 -/
@@ -98,7 +98,7 @@ theorem cp_proofs_lift (s : Project.Sentence) :
     V.eq (gl_lift (cp_proofs.{u} s)) (cp_proofs s) := cp_set_lift (cp_checked s)
 
 /-- 原模式的一项实际参数由标准证明检查器给出。 -/
-def cp_params {n} (s : Project.Sentence) (ρ : Env.{u} (Project.fo_bound_context n) []) :
+noncomputable def cp_params {n} (s : Project.Sentence) (ρ : Env.{u} (Project.fo_bound_context n) []) :
     Env.{u} (Project.fo_bound_context (n+1)) [] := ρ.pushBound (cp_proofs s)
 
 /-- 高层重新捕获证明集以后，原关系正文的真值仍与低层对应。 -/

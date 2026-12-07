@@ -11,8 +11,8 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0.Tree
 open Logic FirstOrder Logic.Arithmetic.BinaryWord
 set_option autoImplicit false
 variable {C : (Nat → Prop) → Prop} {hC : Nonempty {X // C X}}
-local notation "𝒩" => Z2.set_structure_l standard_m C hC
-local notation "M" => Z2.reduct_m 𝒩
+local_alias "𝒩" => Z2.set_structure_l standard_m C hC
+local_alias "M" => Z2.reduct_m 𝒩
 
 private theorem word_walk_m (E : Nat → Nat → Nat → Prop) (f : Nat → Bool) (n : Nat)
     (h : ∀ i < n, E i (word_l f i) (word_l f (i+1))) :
@@ -48,7 +48,7 @@ theorem omega_inf_m (T : Z2.set_l 𝒩) : Inf_d T (root_l 𝒩) ↔
         exact ht.1
       | succ n ih =>
         obtain ⟨(a : Nat), ha, he⟩ := PA.Walk.last_m (n := n) hPA h
-        obtain ⟨f, hf, hT⟩ := ih _ ha
+        obtain_dep ⟨f, hf, hT⟩ := ih _ ha
         obtain ⟨b, hb⟩ : ∃ b : Bool, a+a+b.toNat = y := by
           rcases he.2 with e | e
           · exact ⟨false, e.symm⟩
@@ -62,13 +62,13 @@ theorem omega_inf_m (T : Z2.set_l 𝒩) : Inf_d T (root_l 𝒩) ↔
         · rw [same k (by omega)]; exact hT _ (by omega)
         · rw [last]; exact he.1
     intro n
-    obtain ⟨y, hy⟩ := ht.2 n
-    obtain ⟨f, _, hf⟩ := decode n y hy
+    obtain_dep ⟨y, hy⟩ := ht.2 n
+    obtain_dep ⟨f, _, hf⟩ := decode n y hy
     exact ⟨f, hf⟩
   · intro h
-    obtain ⟨f, hf⟩ := h 0
+    obtain_dep ⟨f, hf⟩ := h 0
     refine ⟨hf 0 (Nat.le_refl _), fun n => ?_⟩
-    obtain ⟨g, hg⟩ := h n
+    obtain_dep ⟨g, hg⟩ := h n
     exact ⟨word_l g n, word_walk_m _ g n (fun i hi => word_edge_m T g i (hg (i+1) hi))⟩
 
 theorem omega_path_m (T B : Z2.set_l 𝒩) (f : Nat → Bool) (hf : ∀ i, B.val i ↔ f i = true) :
@@ -84,7 +84,7 @@ theorem omega_path_m (T B : Z2.set_l 𝒩) (f : Nat → Bool) (hf : ∀ i, B.val
         exact ⟨e.symm, e ▸ hp.1⟩
       | succ n ih =>
         obtain ⟨(a : Nat), ha, hd⟩ := PA.Walk.last_m (n := n) hPA h
-        obtain ⟨ea, _⟩ := ih _ ha
+        obtain_dep ⟨ea, _⟩ := ih _ ha
         refine ⟨?_, hd.1⟩
         rcases hd.2 with ⟨nb, e⟩ | ⟨b, e⟩
         · have hb : f n = false := Bool.eq_false_iff.mpr (fun h => nb ((hf n).mpr h))
@@ -93,7 +93,7 @@ theorem omega_path_m (T B : Z2.set_l 𝒩) (f : Nat → Bool) (hf : ∀ i, B.val
         · change y = a+a+1 at e
           simpa only [word_l, ea, (hf n).mp b, Bool.toNat_true] using e.symm
     intro n
-    obtain ⟨y, hy⟩ := hp.2 n
+    obtain_dep ⟨y, hy⟩ := hp.2 n
     obtain ⟨rfl, ht⟩ := read n y hy
     exact ht
   · intro h

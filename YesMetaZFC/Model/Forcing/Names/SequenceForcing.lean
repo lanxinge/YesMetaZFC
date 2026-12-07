@@ -32,13 +32,13 @@ theorem nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
   have hφ i q : φ.denote ρ i q ↔ Nseq_pair_d M B b f i q := readₛ nseq_pair_sat_l M hZF.1 _ _ _ _ _ _
   obtain ⟨T, hT⟩ := ZF.exists_functionalImage hZF φ ρ n (by
     intro i hi
-    obtain ⟨s, _, his⟩ := hf.2.2 i hi
-    obtain ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
-    obtain ⟨q, hq⟩ := nkpair_l M hZF B c s
+    obtain_dep ⟨s, _, his⟩ := hf.2.2 i hi
+    obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
+    obtain_dep ⟨q, hq⟩ := nkpair_l M hZF B c s
     exact ⟨q, (hφ i q).mpr ⟨s, c, his, hc, hq⟩⟩) (by
     intro i q r hq hr
-    obtain ⟨s, c, his, hc, hq⟩ := (hφ i q).mp hq
-    obtain ⟨v, d, hiv, hd, hr⟩ := (hφ i r).mp hr
+    obtain_dep ⟨s, c, his, hc, hq⟩ := (hφ i q).mp hq
+    obtain_dep ⟨v, d, hiv, hd, hr⟩ := (hφ i r).mp hr
     have hvs := hf.1.2 i s v his hiv
     have hcd := check_unique_l M hZF.1 (check_ind_l M hZF) b i c d hc hd
     subst v d
@@ -48,25 +48,25 @@ theorem nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
     constructor
     · exact fun ⟨i, _, hi⟩ => ⟨i, (hφ i q).mp hi⟩
     · rintro ⟨i, hi⟩
-      obtain ⟨s, c, his, hc, hq⟩ := hi
+      obtain_dep ⟨s, c, his, hc, hq⟩ := hi
       exact ⟨i, hf.input_mem_of_pairMember his, (hφ i q).mpr ⟨s, c, his, hc, hq⟩⟩
   have hn q (hq : M.mem q T) : Name_d M B q := by
-    obtain ⟨i, s, c, his, hc, hq⟩ := (ht q).mp hq
+    obtain_dep ⟨i, s, c, his, hc, hq⟩ := (ht q).mp hq
     exact nkpair_name_l M hZF (check_name_l M (check_range_l M hZF) hb hc) (hs i s his) hq
-  obtain ⟨t, htn⟩ := ng_name_exists_l M hZF B T
+  obtain_dep ⟨t, htn⟩ := ng_name_exists_l M hZF B T
   refine ⟨t, htn.1, fun q p => (htn.2 q p).trans ?_⟩
   exact ⟨fun h => ⟨h.2.2, (ht q).mp h.1⟩, fun h => ⟨(ht q).mpr h.2, hn q ((ht q).mpr h.2), h.1⟩⟩
 
 theorem nseq_unique_l (hE : Extensional M) {B b f s t}
     (hs : Nseq_d M B b f s) (ht : Nseq_d M B b f t) : s = t := by
   have rel {t} (ht : Name_d M B t) : ∀ p, M.mem p t → ∃ a b, KPair_d M p a b := by
-    obtain ⟨S, ht, hS⟩ := ht
+    obtain_dep ⟨S, ht, hS⟩ := ht
     exact fun p hp => (hS t ht p hp).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
   exact entry_ext_l M hE (rel hs.1) (rel ht.1) (fun q p => (hs.2 q p).trans (ht.2 q p).symm)
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-local notation "E" => extension_l M hZF B R z U
+local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 /-- 装配名称的泛型值恰为逐坐标求值后的函数图。 -/
@@ -79,26 +79,26 @@ theorem nseq_value_l {b f t} {v : (E).Domain} (hb : M.mem b B) (ht : Nseq_d M B 
     rw [qval_mem_l O hZF hU hv]
     constructor
     · rintro ⟨q, r, hqr, _, hqp⟩
-      obtain ⟨_, i, s, c, his, hc, hq⟩ := (ht.2 q r).mp hqr
-      obtain ⟨ys, hy⟩ := name_value_l (R := R) (z := z) (U := U)
+      obtain_dep ⟨_, i, s, c, his, hc, hq⟩ := (ht.2 q r).mp hqr
+      obtain_dep ⟨ys, hy⟩ := name_value_l (R := R) (z := z) (U := U)
         (nkpair_components_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hb (name_entry_l M ht.1 hqr).1 hq).2
-      exact ⟨i, s, ys, his, hy, nkpair_val_l O hZF hU hq (he i c hc) hy hqp⟩
+      exact_pack ⟨i, s, ys, his, hy, nkpair_val_l O hZF hU hq (he i c hc) hy hqp⟩
     · rintro ⟨i, s, y, his, hy, hp⟩
-      obtain ⟨r, hr⟩ := hU.inhabited
-      obtain ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
-      obtain ⟨q, hq⟩ := nkpair_l M hZF B c s
+      obtain_dep ⟨r, hr⟩ := hU.inhabited
+      obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
+      obtain_dep ⟨q, hq⟩ := nkpair_l M hZF B c s
       have hqr := (ht.2 q r).mpr ⟨(hU.proper r hr).1, i, s, c, his, hc, hq⟩
-      obtain ⟨p', hp'⟩ := name_value_l (R := R) (z := z) (U := U) (name_entry_l M ht.1 hqr).1
+      obtain_dep ⟨p', hp'⟩ := name_value_l (R := R) (z := z) (U := U) (name_entry_l M ht.1 hqr).1
       have hEq := kpair_unique_l E (extension_ext_l O hZF hU) (nkpair_val_l O hZF hU hq (he i c hc) hy hp') hp
       exact ⟨q, r, hqr, hr, hEq ▸ hp'⟩
   refine ⟨fun p hp => (members p).mp hp |>.elim fun i h => h.elim fun _ h => h.elim fun y h => ⟨e i, y, h.2.2⟩, fun x y => ?_⟩
   constructor
   · rintro ⟨p, hp, hpv⟩
-    obtain ⟨i, s, y', his, hy, hp'⟩ := (members p).mp hpv
-    obtain ⟨hx, heq⟩ := kpair_injective_l E hp' hp
+    obtain_dep ⟨i, s, y', his, hy, hp'⟩ := (members p).mp hpv
+    obtain_dep ⟨hx, heq⟩ := kpair_injective_l E hp' hp
     exact ⟨i, s, his, hx, heq ▸ hy⟩
   · rintro ⟨i, s, his, rfl, hy⟩
-    obtain ⟨p, hp⟩ := (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e i) y
+    obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e i) y
     exact ⟨p, hp, (members p).mpr ⟨i, s, y, his, hy, hp⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -140,8 +140,8 @@ theorem nseq_entry_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f t
       ((raw M hZF.1 ρ).mpr ⟨hb, hp, ht, hic, his⟩)
   · exact (force_entry_l hZF.1 (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M 3)
       p (.bound 1) .newest (.bound 2)).mp hh
-  · obtain ⟨hb', hp', ht', hc', his'⟩ := (raw N hN.1 η).mp ha
-    obtain ⟨j, hv, _, _⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
+  · obtain_dep ⟨hb', hp', ht', hc', his'⟩ := (raw N hN.1 η).mp ha
+    obtain_dep ⟨j, hv, _, _⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
     have hci := qval_unique_l (hv _ _ hc') (hξ 1)
     exact (entry_sat_l _ (extension_ext_l L hN hU) ξ (.bound 1) .newest (.bound 2)).mpr
       (((nseq_value_l L hN hU hb' ht' (hξ 2) j hv).2 _ _).mpr ⟨_, _, his', hci, hξ 0⟩)

@@ -11,33 +11,33 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-private def kh_an_tree_m : Formula 1 5 := tree_m (.bound 2) .newest
-private def kh_an_real_m : Formula 1 6 := fn0_m (.bound 2) (.bound 2) .newest
+private noncomputable def kh_an_tree_m : Formula 1 5 := tree_m (.bound 2) .newest
+private noncomputable def kh_an_real_m : Formula 1 6 := fn0_m (.bound 2) (.bound 2) .newest
 
-private def kh_an_branch_m : Formula 1 8 :=
+private noncomputable def kh_an_branch_m : Formula 1 8 :=
   .conj (kq_pair_word_m (.bound 4) (.bound 6) (.bound 7) (.bound 4) (.bound 2) (.bound 1) .newest)
     (branch_m (.bound 5) (.bound 3) .newest)
 
-private def kh_an_exists_m : Kh_form_m 6 :=
+private noncomputable def kh_an_exists_m : Kh_form_m 6 :=
   .existsE (.existsE (Kh_form_m.of_formula_l kh_an_branch_m (by decide)))
 
-private def kh_an_agree_m : Kh_form_m 5 :=
+private noncomputable def kh_an_agree_m : Kh_form_m 5 :=
   let p : Kh_form_m 6 := .holds 0
   let q := kh_an_exists_m
   .neg (.existsE (.conj (Kh_form_m.of_formula_l kh_an_real_m (by decide))
     (.neg (.conj (.neg (.conj p (.neg q))) (.neg (.conj q (.neg p)))))))
 
 /-- 参数依次为内部 ω、有限词空间、自然数积及其配对双射。 -/
-def kh_analytic_m : Kh_form_m 4 :=
+noncomputable def kh_analytic_m : Kh_form_m 4 :=
   .existsE (.conj (Kh_form_m.of_formula_l kh_an_tree_m (by decide)) kh_an_agree_m)
 
 private theorem kh_an_branch_delta_l : kh_an_branch_m.IsDelta0 :=
   .conj (kq_pair_word_delta_l ..) (.forallMem _ (.imp (.atom ..) (.mem ..)))
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 原解析正规形中的树、两份实参数和配对实数都在实际 HC 中。
     解释该句只用全体实数、实际有限词及配对表。 -/
@@ -49,24 +49,24 @@ theorem kh_analytic_truth_l {ω Ω F L J B A : M.Domain} (hw : M.IsOmega ω)
     (∀ i, Kh_counted_d ω (v i)) ∧
       (Kh_truth_d A (Kh_counted_d ω) kh_analytic_m v ↔ An_d I ω F B J A) := by
   classical
-  obtain ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
   have ow := hw.isOrdinal K
   have wΩ := (hΩ.2 ω ow).mpr ⟨id,ii.1⟩
-  obtain ⟨j,jj⟩ := ZF.exists_inclusionInjection Z I (hΩ.1.transitive.memberSubset wΩ)
+  obtain_dep ⟨j,jj⟩ := ZF.exists_inclusionInjection Z I (hΩ.1.transitive.memberSubset wΩ)
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨hΩ.isCardinal Z I,⟨j,jj⟩⟩
-  obtain ⟨H,hH⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
+  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
   have wH := ZF.h_ordinal_l I Z lim hH wΩ
   have lH := ZF.h_product_limit_l Z hw lim wΩ hH wH wH prod
   have jH : M.mem J H := by
-    obtain ⟨L',prod',bij⟩ := digits
+    obtain_dep ⟨L',prod',bij⟩ := digits
     have lEq := Z.1.eq_of_same_members L' L fun p => (prod' p).trans (prod p).symm
     subst L'
     exact kq_function_hmem_l Z hw lim wΩ hH lH wH bij.1.1
-  obtain ⟨V,rV⟩ := ZF.v_exists_l I Z ow
+  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z ow
   have oV (n : M.Domain) (hn : M.mem n ω) := ZF.v_ordinal_mem_l I Z rV hn
   have fV : M.MemberSubset F V := fun s hs => by
-    obtain ⟨n,nw,fn⟩ := (words s).mp hs
+    obtain_dep ⟨n,nw,fn⟩ := (words s).mp hs
     exact (ZF.v_finite_function_of_mem_l Z hw (hw.isLimitOrdinal K) rV (oV n nw) nw
       (fn.mono_target_l I oV)).elim fun _ h => h.2.2
   have fH := (hH F).mpr (ZF.hmem_of_subset_l I Z lim (v_transitive_l I rV) fV wΩ
@@ -106,9 +106,9 @@ theorem kh_analytic_truth_l {ω Ω F L J B A : M.Domain} (hw : M.IsOmega ω)
         ∃ y q, M.mem y B ∧ M.mem q B ∧ Rp_d I J x y q ∧ Branch_d F T q := by
     constructor
     · rintro ⟨y,hy,q,hq,h⟩
-      obtain ⟨e,b⟩ := (readQ T x y q hT (real fx) hy hq).mp h
-      obtain ⟨_,fy,fq,r⟩ := pair.mp e
-      exact ⟨y,q,(ba.2 y).mpr (fn0_function_l K fy),(ba.2 q).mpr (fn0_function_l K fq),r,b⟩
+      obtain_dep ⟨e,b⟩ := (readQ T x y q hT (real fx) hy hq).mp h
+      obtain_dep ⟨_,fy,fq,r⟩ := pair.mp e
+      exact_pack ⟨y,q,(ba.2 y).mpr (fn0_function_l K fy),(ba.2 q).mpr (fn0_function_l K fq),r,b⟩
     · rintro ⟨y,q,yB,qB,r,b⟩
       have fy := fn0_of_function_l K ((ba.2 y).mp yB)
       have fq := fn0_of_function_l K ((ba.2 q).mp qB)
@@ -133,12 +133,12 @@ theorem kh_analytic_truth_l {ω Ω F L J B A : M.Domain} (hw : M.IsOmega ω)
   change (∃ T, P T ∧ _ ∧ _) ↔ ∃ T, Atree_d I F B J T A
   constructor
   · rintro ⟨T,hT,t₁,t₂⟩
-    obtain ⟨C,body⟩ := tree_body_exists_l K F B T
+    obtain_dep ⟨C,body⟩ := tree_body_exists_l K F B T
     refine ⟨T,(readT T hT).mp t₁,C,body,fun x => ⟨?_,?_⟩⟩
     · intro xA
       have xb := sub x xA
-      obtain ⟨y,q,yb,qb,r,b⟩ := ((read T hT).mp t₂ x xb).mp xA
-      exact ⟨xb,y,q,yb,qb,r,(body q).mpr ⟨qb,b⟩⟩
+      obtain_dep ⟨y,q,yb,qb,r,b⟩ := ((read T hT).mp t₂ x xb).mp xA
+      exact_pack ⟨xb,y,q,yb,qb,r,(body q).mpr ⟨qb,b⟩⟩
     · rintro ⟨xb,y,q,yb,qb,r,qC⟩
       exact ((read T hT).mp t₂ x xb).mpr ⟨y,q,yb,qb,r,((body q).mp qC).2⟩
   · rintro ⟨T,t,C,body,proj⟩

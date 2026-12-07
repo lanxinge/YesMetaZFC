@@ -10,11 +10,11 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {κ V P : M.Domain} (limit : M.IsLimitOrdinal κ)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) κ V) (power : M.IsPowerSetOf P V)
   (np : Nonempty {x // M.mem x P})
-local notation "N" => rt_model_l P np
+local_alias "N" => rt_model_l P np
 include limit rank power
 
 theorem fj_cardinal_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ).val = κ) :
@@ -60,7 +60,7 @@ theorem fj_regular_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ
   have subκ := ZF.v_ordinal_subset_l I hZF rank
   have graphs {μ f} (sub : M.MemberSubset μ κ) (cf : M.IsCofinalOrdinalSequence I f μ κ) :
       M.mem f P ∧ ∃ A, M.mem A P ∧ M.IsRangeOf I A f := by
-    obtain ⟨A, rangeA, _⟩ := cf.2.2.1.2.2
+    obtain_dep ⟨A, rangeA, _⟩ := cf.2.2.1.2.2
     exact ⟨fj_graph_power_l hZF limit rank power (fun x hx => subκ x (sub x hx)) subκ cf.isSetFunctionFromTo,
       A, (power A).mpr (fun x hx => subκ x ((cf.range_isCofinalSubset hZF.1 rangeA).2.1 x hx)), rangeA⟩
   simp only [Formula.isRegularCardinal, Formula.isCofinality, Formula.satisfies_conj_iff,
@@ -77,13 +77,13 @@ theorem fj_regular_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ
     · exact .inl (hZF.1.eq_of_same_members κ μ eq)
     · exact .inr lt
     · have subμ := limit.1.transitive μ gt
-      obtain ⟨hg, range⟩ := graphs subμ cg
+      obtain_dep ⟨hg, range⟩ := graphs subμ cg
       rcases minimal ⟨μ, (power μ).mpr (fun x hx => subκ x (subμ x hx))⟩ ⟨⟨g, hg⟩, cg, range⟩ with eq | lt
       · exact .inl (hk.symm.trans (congrArg Subtype.val eq))
       · exact .inr (hk ▸ lt)
   · intro regular
-    obtain ⟨f, cf⟩ := regular.2.1
-    obtain ⟨hf, range⟩ := graphs (fun _ h => h) cf
+    obtain_dep ⟨f, cf⟩ := regular.2.1
+    obtain_dep ⟨hf, range⟩ := graphs (fun _ h => h) cf
     refine ⟨regular.1, ⟨⟨f, hf⟩, cf, range⟩, ?_⟩
     rintro μ ⟨g, cg, _⟩
     exact (regular.2.2 μ.val ⟨g.val, cg⟩).imp (fun eq => Subtype.ext (hk.trans eq))
@@ -111,12 +111,12 @@ theorem fj_strong_limit_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.ev
     have haq : (N).mem ⟨a, haP⟩ (kt.eval ρ) := by
       change M.mem a (kt.eval ρ).val
       exact hk.symm ▸ ha
-    obtain ⟨⟨f, hf⟩, no⟩ := small ⟨a, haP⟩ haq ⟨Q, hQP⟩ hQ
+    obtain_dep ⟨⟨f, hf⟩, no⟩ := small ⟨a, haP⟩ haq ⟨Q, hQP⟩ hQ
     refine ⟨⟨f.val, hf⟩, fun ⟨g, hg⟩ => ?_⟩
     exact no ⟨⟨g, fj_graph_power_l hZF limit rank power ((power Q).mp hQP) subκ hg.1.1⟩, hg⟩
   · intro strong
     refine ⟨strong.1, fun a ha Q hQ => ?_⟩
-    obtain ⟨⟨f, hf⟩, no⟩ := strong.2 a.val (hk ▸ ha) Q.val hQ
+    obtain_dep ⟨⟨f, hf⟩, no⟩ := strong.2 a.val (hk ▸ ha) Q.val hQ
     exact ⟨⟨⟨f, fj_graph_power_l hZF limit rank power ((power Q.val).mp Q.property) subκ hf.1⟩, hf⟩,
       fun ⟨g, hg⟩ => no ⟨g.val, hg⟩⟩
 

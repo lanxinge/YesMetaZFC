@@ -10,7 +10,7 @@ open Zermelo Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-def rk_structure : SetTheory.Structure.{u+1} where
+noncomputable def rk_structure : SetTheory.Structure.{u+1} where
   Domain := {x : V.{u} // rk_domain x}
   nonempty := ⟨⟨V.empty, rk_domain_empty⟩⟩
   mem x y := x.val ∈ y.val

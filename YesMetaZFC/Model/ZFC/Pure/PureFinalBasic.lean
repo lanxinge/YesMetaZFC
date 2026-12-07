@@ -14,11 +14,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-abbrev Mem (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :=
+noncomputable abbrev Mem (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :=
   𝒩.relInterp .membership (.cons a (.cons b .nil))
 noncomputable abbrev F (hℳ : Theory.Models ℳ theory) := (E hℳ).function
 

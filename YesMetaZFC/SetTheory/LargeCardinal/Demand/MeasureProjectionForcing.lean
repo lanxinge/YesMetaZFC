@@ -7,9 +7,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 任一可数测度表示都有固定的地面互补树。沿实际规范地面像保持同一对树。 -/
 theorem rq_bounded_complement_l {ω P Q F T U W τ κ : M.Domain}
@@ -35,14 +35,14 @@ theorem rq_bounded_complement_l {ω P Q F T U W τ κ : M.Domain}
                 Td_measured_projection_d (e ω) (e P) (e Q) (e T) U' x) ∧
               (Tp_projection_d J (e ω) (e ω) (e Q') (e H) (e S) x ↔
                 ¬ Tp_projection_d J (e ω) (e ω) (e Q) (e F) (e T) x) := by
-  obtain ⟨L,i,θ,C,J,Λ,Q',H,seq,index,budget,chart,_,pair',words',complements⟩ :=
+  obtain_dep ⟨L,i,θ,C,J,Λ,Q',H,seq,index,budget,chart,_,pair',words',complements⟩ :=
     rq_measured_complements_l Z CM hw small pow size oκ τκ wκ pool
-  obtain ⟨S,tree',nodes,neg⟩ := complements Q T
-  refine ⟨Λ,Q',H,S,pair',words',tree',fun x hx => (neg x hx).trans (not_congr (truth x hx).symm),?_⟩
+  obtain_dep ⟨S,tree',nodes,neg⟩ := complements Q T
+  refine_pack ⟨Λ,Q',H,S,pair',words',tree',fun x hx => (neg x hx).trans (not_congr (truth x hx).symm),?_⟩
   intro B R V W' μ b O G gen
   dsimp only
   intro e gb ei ef ec μκ vp wp wsize
-  obtain ⟨U',pool',_,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ vp wp wsize seq index small pool
+  obtain_dep ⟨U',pool',_,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ vp wp wsize seq index small pool
     chart budget pair' words'
   exact ⟨U',pool',all pair words tree nodes truth⟩
 
@@ -76,14 +76,14 @@ theorem rq_forcing_exists_l {ω P Q F T U J P₀ Q₀ F₀ T₀ U₀ W τ κ : M
   let E := extension_l M Z B R B G
   let ZE := preserves_zf_l O Z gen
   let KE := ZF.modelsKP ZE
-  obtain ⟨C,D,L,f,H,S,U',letters,words',pull,tree',small',pool',truth'⟩ :=
+  obtain_dep ⟨C,D,L,f,H,S,U',letters,words',pull,tree',small',pool',truth'⟩ :=
     rq_real_projection_l Z CM hw pair digits words tree small pool truth
-  obtain ⟨Λ₀,V₀,H₀,S₀,p₀,w₀,t₀,neg₀,force₀⟩ :=
+  obtain_dep ⟨Λ₀,V₀,H₀,S₀,p₀,w₀,t₀,neg₀,force₀⟩ :=
     rq_bounded_complement_l CM hw pair₀ words₀ tree₀ small₀ pow size oκ wκ τκ pool₀ truth₀
-  obtain ⟨Λ,V₁,H₁,S₁,p₁,w₁,t₁,neg₁,force₁⟩ :=
+  obtain_dep ⟨Λ,V₁,H₁,S₁,p₁,w₁,t₁,neg₁,force₁⟩ :=
     rq_bounded_complement_l CM hw letters.new words' tree' small' pow size oκ wκ τκ pool' truth'
-  obtain ⟨_,_,exact₀⟩ := force₀ O gen e gb ei ef ec μκ vp wp wsize
-  obtain ⟨_,_,exact₁⟩ := force₁ O gen e gb ei ef ec μκ vp wp wsize
+  obtain_dep ⟨_,_,exact₀⟩ := force₀ O gen e gb ei ef ec μκ vp wp wsize
+  obtain_dep ⟨_,_,exact₁⟩ := force₁ O gen e gb ei ef ec μκ vp wp wsize
   have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
     (fun x => KP.difference_exists_d KE x (e ω))
   have agree := rq_projection_equal_image_l Z ZE e ei ef hw wE (ZFC.dc_l I CM hw)

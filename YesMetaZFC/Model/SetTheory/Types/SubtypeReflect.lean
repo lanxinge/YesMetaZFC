@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
   (nx : Nonempty {x // M.mem x X})
-local notation "N" => rt_model_l X nx
+local_alias "N" => rt_model_l X nx
 include hKP hX
 
 theorem ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
@@ -21,7 +21,7 @@ theorem ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (q.eval ρ).val := by
   simp only [ts_query_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_forallMem_iff] at h
-  obtain ⟨constants, A, C, v₀, v₁, v₂, v₃, v₄, v₅, v₆, names, fn, old, slots, values, pair⟩ := h
+  obtain_dep ⟨constants, A, C, v₀, v₁, v₂, v₃, v₄, v₅, v₆, names, fn, old, slots, values, pair⟩ := h
   have Δ {k} (η : Env N k) (φ : Formula 1 k) (hd : φ.IsDelta0) (h : Formula.satisfies η φ) :=
     (rt_model_delta_l hX nx hd η).mp h
   have names := Δ _ _ (tn_names0_delta_l ..) names
@@ -33,7 +33,7 @@ theorem ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (
   have entry {k} (η : Env N k) (a c F : Term k) (h : Formula.satisfies η (rd_entry0_m a c F)) :
       Rd_entry_d (a.eval η).val (c.eval η).val (F.eval η).val := by
     simpa only [rd_entry0_sat_l hKP.1, @eval_image_env_l N M Subtype.val] using Δ η _ (rd_entry0_delta_l ..) h
-  obtain ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
+  obtain_dep ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
   have h₀ := entry _ _ _ _ h₀
   have h₁ := entry _ _ _ _ h₁
   have h₂ := entry _ _ _ _ h₂
@@ -43,7 +43,7 @@ theorem ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (
   have h₆ := entry _ _ _ _ h₆
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at h₀ h₁ h₂ h₃ h₄ h₅ h₆
   simp only [Definitional.Term.eval_weaken] at old
-  refine ⟨constants, A.val, C.val, _, names, fn, ?_,
+  refine_pack ⟨constants, A.val, C.val, _, names, fn, ?_,
     Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃ (Fin.cases h₄
       (Fin.cases h₅ (Fin.cases h₆ (fun i => Fin.elim0 i))))))), values, pair⟩
   intro i hi
@@ -57,7 +57,7 @@ theorem ts_subtype_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z u : Term d)
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (u.eval ρ).val := by
   simp only [ts_subtype_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff] at h
-  obtain ⟨ht, sub, q, query, mem⟩ := h
+  obtain_dep ⟨ht, sub, q, query, mem⟩ := h
   have subset := (rt_model_delta_l hX nx (φ := Formula.subset n m) (.atom ..) ρ).mp sub
   have sub : M.MemberSubset (n.eval ρ).val (m.eval ρ).val := by
     simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using (Formula.satisfies_subset_iff _ n m).mp subset
@@ -78,7 +78,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
   (nx : Nonempty {x // M.mem x X})
-local notation "N" => rt_model_l X nx
+local_alias "N" => rt_model_l X nx
 include hKP hX
 
 theorem ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
@@ -87,7 +87,7 @@ theorem ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) 
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (q.eval ρ).val) :
     Formula.satisfies ρ (ts_query_m ω n κ τ m U w b z q σ) := by
   have constants := query.1
-  obtain ⟨C, ⟨fn, old, v, _, slots, values⟩, code⟩ := query.column_l hKP.1 names
+  obtain_dep ⟨C, ⟨fn, old, v, _, slots, values⟩, code⟩ := query.column_l hKP.1 names
   have hC := (code.mem_l M hX (q.eval ρ).property).2
   have hv i := (rd_entry_transitive_l hX hC (slots i)).2
   let a₀ : (N).Domain := ⟨A, hA⟩
@@ -103,7 +103,7 @@ theorem ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) 
     simpa only [@eval_image_env_l N M Subtype.val] using h
   simp only [ts_query_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_forallMem_iff]
-  refine ⟨constants, a₀, c₀, v₀ 0, v₀ 1, v₀ 2, v₀ 3, v₀ 4, v₀ 5, v₀ 6, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨constants, a₀, c₀, v₀ 0, v₀ 1, v₀ 2, v₀ 3, v₀ 4, v₀ 5, v₀ 6, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · apply Δ _ _ (tn_names0_delta_l ..)
     apply (tn_names0_sat_l hKP ..).mpr
     simpa only [@eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using names
@@ -114,7 +114,7 @@ theorem ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) 
     apply entry
     simp only [Definitional.Term.eval_weaken] at hi
     simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using old i.val hi
-  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> apply entry <;>
+  · refine_pack ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> apply entry <;>
       simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     · exact slots 0
     · exact slots 1
@@ -136,7 +136,7 @@ theorem ts_subtype_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z u : Term d
     (subtype : Ts_subtype_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val (m.eval ρ).val
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (u.eval ρ).val) :
     Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ) := by
-  obtain ⟨bound, sub, q, query, hq⟩ := subtype
+  obtain_dep ⟨bound, sub, q, query, hq⟩ := subtype
   simp only [ts_subtype_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   have subset : Formula.satisfies ρ (Formula.subset n m) := by

@@ -70,7 +70,7 @@ theorem ordinal_of_transitive_l (hKP : M.Models KP) {A : M.Domain} (hA : M.Trans
   refine ⟨hA, ⟨⟨fun a _ => mem_irrefl_d hKP a,
     fun a _ b _ c hc hab hbc => (ho c hc).transitive b hbc a hab, cmp⟩, ?_⟩⟩
   intro B hB hn
-  obtain ⟨a, ha, hm⟩ := mem_minimal_exists_d hKP hn
+  obtain_dep ⟨a, ha, hm⟩ := mem_minimal_exists_d hKP hn
   exact ⟨a, ha, fun b hb => (cmp a (hB a ha) b (hB b hb)).elim Or.inl
     (fun h => h.elim Or.inr (fun h => (hm b hb h).elim))⟩
 
@@ -90,9 +90,9 @@ theorem n0_in_inductive_l (hM : M.Models KPi) {I x : M.Domain} (hI : M.IsInducti
   apply (hφ a).mpr
   intro ha
   rcases ha.2.1 with he | ⟨b, hb, hs⟩
-  · obtain ⟨e, he', heI⟩ := hI.1
+  · obtain_dep ⟨e, he', heI⟩ := hI.1
     exact (hKP.1.eq_of_same_members e a (fun t => iff_of_false (he' t) (he t))) ▸ heI
-  · obtain ⟨s, hs', hsI⟩ := hI.2 b ((hφ b).mp (ih b hb) (ha.mem_l hb))
+  · obtain_dep ⟨s, hs', hsI⟩ := hI.2 b ((hφ b).mp (ih b hb) (ha.mem_l hb))
     exact (Structure.SuccessorOf.eq hKP.1 hs' hs) ▸ hsI
 
 theorem exists_omega_l (hM : M.Models KPi) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.mem x ω ↔ KP.N0_d x := by
@@ -106,10 +106,10 @@ theorem exists_omega_l (hM : M.Models KPi) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.m
     simp only [schema_read, φ, KP.n0_sat_l hKP.1]
     exact ⟨And.right, fun h => ⟨n0_in_inductive_l hM hI h, h⟩⟩
   refine ⟨ω, ⟨⟨?_, ?_⟩, fun J hJ x hx => n0_in_inductive_l hM hJ ((hω x).mp hx)⟩, hω⟩
-  · obtain ⟨e, he, _⟩ := hI.1
+  · obtain_dep ⟨e, he, _⟩ := hI.1
     exact ⟨e, he, (hω e).mpr (KP.n0_empty_l he)⟩
   · intro x hx
-    obtain ⟨s, hs, _⟩ := hI.2 x (n0_in_inductive_l hM hI ((hω x).mp hx))
+    obtain_dep ⟨s, hs, _⟩ := hI.2 x (n0_in_inductive_l hM hI ((hω x).mp hx))
     exact ⟨s, hs, (hω s).mpr (KP.n0_succ_l hKP.1 ((hω x).mp hx) hs)⟩
 
 theorem n0_ordinal_l (hM : M.Models KPi) {x : M.Domain} (hx : KP.N0_d x) : M.IsOrdinal x := by

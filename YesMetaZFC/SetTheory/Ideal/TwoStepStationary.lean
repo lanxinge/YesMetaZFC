@@ -10,8 +10,8 @@ namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 用同一个二步滤子的实际两阶段分解逐项保持旧序数和平稳性。
     检查名的值经分解同构逐点对应，尾项只需要被迫 c.c.c.。 -/
@@ -31,7 +31,7 @@ theorem oc_two_step_preservation_l {ω κ B R z b A T W C S : M.Domain}
   let E := extension_l M Z C S C V
   let G := First_generic_d M B R V
   let N := extension_l M Z B R z G
-  obtain ⟨g₀,bg,Q,D,J,hQ,hD,hJ,K,g₁,j,jv,jf,ji,f,mem,fi,fo,over⟩ :=
+  obtain_dep ⟨g₀,bg,Q,D,J,hQ,hD,hJ,K,g₁,j,jv,jf,ji,f,mem,fi,fo,over⟩ :=
     two_step_factors_over_l O Z step L nT pre g
   let H := Second_generic_d M Z B R z G V Q D
   have cn := preserves_zfc_l O CM g₀
@@ -48,18 +48,18 @@ theorem oc_two_step_preservation_l {ω κ B R z b A T W C S : M.Domain}
   let φ := ccc_exists_m (.bound (0 : Fin 2)) (.bound 1)
   have cccD := (forcing_closed_truth_l Z O g₀ φ (ccc_exists_m_freeClosed _ _ rfl rfl)
     (ord_env_l M A T) (ord_env_l N Q D) (Fin.cases hQ (fun _ => hD))).mp ⟨b,bg,ccc⟩
-  obtain ⟨w,wo,cd⟩ := (ccc_exists_sat_l In cn.1 (ord_env_l N Q D) (.bound 0) (.bound 1)).mp cccD
+  obtain_dep ⟨w,wo,cd⟩ := (ccc_exists_sat_l In cn.1 (ord_env_l N Q D) (.bound 0) (.bound 1)).mp cccD
   have eq : w = j ω := cn.1.eq_of_same_members _ _ (fun x => ⟨wo.2 _ wN.1 x,wN.2 _ wo.1 x⟩)
   have cj : Ccc_d N In (j ω) Q J Q := by
     intro A aA
     apply (eq ▸ cd) A
     refine ⟨aA.1,fun x y hx hy cmp => aA.2 x y hx hy ?_⟩
-    obtain ⟨p,px,py⟩ := cmp
+    obtain_dep ⟨p,px,py⟩ := cmp
     exact ⟨p,⟨px.1,px.2.1,(hJ p x).mpr ⟨px.1,(aA.1 x hx).1,px.2.2⟩⟩,
       (hJ p y).mpr ⟨px.1,(aA.1 y hy).1,py⟩⟩
   have pr := ccc_proper_l K cn wN cj
-  obtain ⟨r,rg⟩ := g₁.inhabited
-  obtain ⟨k,kv,kf,ki⟩ := check_map_l K zn g₁ rg
+  obtain_dep ⟨r,rg⟩ := g₁.inhabited
+  obtain_dep ⟨k,kv,kf,ki⟩ := check_map_l K zn g₁ rg
   have wF := image_omega_l (hEN := cf.1) k ki kf zn (internal_foundation_l K zn g₁) wN
     (fun A => KP.difference_exists_d (ZF.modelsKP zf) A (k (j ω)))
   have κF := proper_omega_one_l K cn g₁ wN pr rg k ki kf kv κN

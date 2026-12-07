@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.FirstOrder.Elementary
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 子结构与内部见证判据
 
@@ -21,7 +22,7 @@ structure Substructure_m (ℳ : Structure.{u, v, w, x} σ) where
 namespace Substructure_m
 
 /-- 子类型与限制解释组成实际结构，不从存在性证书选取数据。 -/
-@[implicit_reducible] def structure_m (A : Substructure_m ℳ) : Structure.{u, v, w, x} σ where
+@[implicit_reducible] noncomputable def structure_m (A : Substructure_m ℳ) : Structure.{u, v, w, x} σ where
   Carrier s := {a // A.carrier s a}
   nonempty s := by
     obtain ⟨a, ha⟩ := A.nonempty s
@@ -29,18 +30,18 @@ namespace Substructure_m
   funcInterp r ts := ⟨ℳ.funcInterp r (ts.map (fun _ a => a.val)), A.closed r ts⟩
   relInterp r ts := ℳ.relInterp r (ts.map (fun _ a => a.val))
 
-def incl_m (A : Substructure_m ℳ) : Str_emb A.structure_m ℳ where
+noncomputable def incl_m (A : Substructure_m ℳ) : Str_emb A.structure_m ℳ where
   map _ a := a.val
   function_eq _ _ := rfl
   map_injective _ _ _ h := Subtype.ext h
   relation_iff _ _ := Iff.rfl
 
 /-- 环境的全部自由及绑定参数都在子结构中。 -/
-def Params_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f) : Prop :=
+noncomputable def Params_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f) : Prop :=
   (∀ {s} (i : Variable b s), A.carrier s (ρ.boundVal i)) ∧
   (∀ {s} (i : Variable f s), A.carrier s (ρ.freeVal i))
 
-def restrict_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f) (h : A.Params_m ρ) :
+noncomputable def restrict_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f) (h : A.Params_m ρ) :
     Env A.structure_m b f where
   boundVal i := ⟨ρ.boundVal i, h.1 i⟩
   freeVal i := ⟨ρ.freeVal i, h.2 i⟩
@@ -59,10 +60,10 @@ theorem term_mem_m (A : Substructure_m ℳ) {b f s} (ρ : Env ℳ b f)
   rw [A.map_restrict_m] at k
   exact k ▸ (t.eval (A.restrict_m ρ h)).property
 
-def Elementary_m (A : Substructure_m ℳ) : Prop := A.incl_m.Elementary_m
+noncomputable def Elementary_m (A : Substructure_m ℳ) : Prop := A.incl_m.Elementary_m
 
 /-- 带子结构参数的存在公式若在原模型成立，则在该子集中有原模型见证。 -/
-def WitnessClosed_m (A : Substructure_m ℳ) : Prop :=
+noncomputable def WitnessClosed_m (A : Substructure_m ℳ) : Prop :=
   ∀ {b f s} (φ : Formula σ (s :: b) f) (ρ : Env ℳ b f), A.Params_m ρ →
     (∃ a, Formula.satisfies (ρ.pushBound a) φ) →
       ∃ a, A.carrier s a ∧ Formula.satisfies (ρ.pushBound a) φ
@@ -79,7 +80,7 @@ theorem tarski_vaught_m (A : Substructure_m ℳ) : A.Elementary_m ↔ A.WitnessC
   · intro h
     apply A.incl_m.elementary_of_witness_m
     intro b f s φ ρ hφ
-    obtain ⟨a, ha, hφ⟩ := h φ (ρ.map A.incl_m.map) (A.params_map_m ρ) hφ
+    obtain_dep ⟨a, ha, hφ⟩ := h φ (ρ.map A.incl_m.map) (A.params_map_m ρ) hφ
     exact ⟨⟨a, ha⟩, hφ⟩
 
 theorem models_iff_m (A : Substructure_m ℳ) (h : A.Elementary_m) (T : Theory σ) :
@@ -87,7 +88,7 @@ theorem models_iff_m (A : Substructure_m ℳ) (h : A.Elementary_m) (T : Theory �
   A.incl_m.elementary_models_iff_m h T
 
 /-- 嵌套子结构的实际包含映射；只消耗逐点包含证明。 -/
-def inclusion_m (A B : Substructure_m ℳ) (h : ∀ s a, A.carrier s a → B.carrier s a) :
+noncomputable def inclusion_m (A B : Substructure_m ℳ) (h : ∀ s a, A.carrier s a → B.carrier s a) :
     Str_emb A.structure_m B.structure_m where
   map s a := ⟨a.val, h s a.val a.property⟩
   function_eq r ts := by

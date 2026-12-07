@@ -35,17 +35,17 @@ theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols depth 
   apply (body_correct hℳ symbols _ _).trans
   constructor
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
-    obtain ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
+    obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
     exact hCondition
   · intro hCondition
-    exact ⟨kind,depth,length,code,rfl,hCondition⟩
+    exact_pack ⟨kind,depth,length,code,rfl,hCondition⟩
 
-def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) .nil)))
     (applyTemplate (query2 kind) (.cons (.bvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) .nil))))
 
-def graph3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
+noncomputable def graph3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
   .existsE setSort <| .conj
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) .nil)))
     (applyTemplate query3 (.cons (.bvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil)))))

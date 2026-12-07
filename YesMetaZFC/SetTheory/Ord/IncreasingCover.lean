@@ -34,22 +34,22 @@ theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
   have all : ∀ n, M.mem n ω → φ.denote ρ n := by
     apply hw.induction (fun n => φ.denote ρ n) (ZF.separation_exists_d hZF φ ρ ω)
     · intro z empty
-      obtain ⟨o,_,ho⟩ := hw.1.1
-      obtain ⟨Y,_,oy⟩ := stages.2.1 o ho
+      obtain_dep ⟨o,_,ho⟩ := hw.1.1
+      obtain_dep ⟨Y,_,oy⟩ := stages.2.1 o ho
       exact (sat z).mpr ⟨o,ho,Y,oy,fun i _ hi => (empty i hi).elim⟩
     · intro n hn ih t succ
-      obtain ⟨m,hm,Y,my,bound⟩ := (sat n).mp ih
+      obtain_dep ⟨m,hm,Y,my,bound⟩ := (sat n).mp ih
       classical
       by_cases active : M.mem n k
-      · obtain ⟨x,hx,nx⟩ := seq.2.1 n active
-        obtain ⟨q,hq,T,qt,xt⟩ := cover x hx
+      · obtain_dep ⟨x,hx,nx⟩ := seq.2.1 n active
+        obtain_dep ⟨q,hq,T,qt,xt⟩ := cover x hx
         have upper : ∃ a, M.mem a ω ∧ M.MemberSubset m a ∧ M.MemberSubset q a := by
           rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare m hm q hq with eq | mq | qm
           · exact ⟨q,hq,fun v hv => (eq v).mp hv,fun _ h => h⟩
           · exact ⟨q,hq,(hw.members_areOrdinals (ZF.modelsKP hZF) q hq).transitive m mq,fun _ h => h⟩
           · exact ⟨m,hm,fun _ h => h,(hw.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive q qm⟩
-        obtain ⟨a,ha,ma,qa⟩ := upper
-        obtain ⟨U,_,au⟩ := stages.2.1 a ha
+        obtain_dep ⟨a,ha,ma,qa⟩ := upper
+        obtain_dep ⟨U,_,au⟩ := stages.2.1 a ha
         have yu := mono m a Y U hm ha ma my au
         have tu := mono q a T U hq ha qa qt au
         refine (sat t).mpr ⟨a,ha,U,au,fun i v hi iv => ?_⟩

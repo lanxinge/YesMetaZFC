@@ -12,24 +12,24 @@ open Definitional.Project Internal FirstOrderSemantics
 open Logic FirstOrder Automation.SyntaxNatCoding
 open Arithmetic.PrimitiveRecursive Arithmetic.Recursive
 universe u
-local notation "s" => SetSort.set
-local notation "enc" => formula_encode pure_symbols_l
-local notation "bp" => FirstOrder.NatPairing.pair
+local_alias "s" => SetSort.set
+local_alias "enc" => formula_encode pure_symbols_l
+local_alias "bp" => FirstOrder.NatPairing.pair
 set_option backward.isDefEq.respectTransparency false
 attribute [local implicit_reducible] SetTheory.signature
 attribute [local irreducible] GhSyntax.read_m gh_words_l
 variable {M : SetTheory.Structure.{u}}
 
-def Mv_trace_d (a : M.Domain) (n : Nat) : Prop := ∃ x, Num_d n x ∧ M.mem x a
+noncomputable def Mv_trace_d (a : M.Domain) (n : Nat) : Prop := ∃ x, Num_d n x ∧ M.mem x a
 
-def Mv_ssy_d (M : SetTheory.Structure.{u}) (P : Nat → Prop) : Prop :=
+noncomputable def Mv_ssy_d (M : SetTheory.Structure.{u}) (P : Nat → Prop) : Prop :=
   ∃ a : M.Domain, ∀ n, Mv_trace_d a n ↔ P n
 
-def Mv_type_d {Δ : SortContext ℒ} (η : FirstOrder.Env (model_l M) [] Δ) (n : Nat) : Prop :=
+noncomputable def Mv_type_d {Δ : SortContext ℒ} (η : FirstOrder.Env (model_l M) [] Δ) (n : Nat) : Prop :=
   ∃ φ : OpenFormula ℒ Δ, enc φ = n ∧ φ.satisfies η
 
 /-- 用长度恰为 n 的下降链在 ω 中指定标准数 n。 -/
-private def bit_m {Δ : SortContext ℒ} (a w : Variable Δ s) (n : Nat) : OpenFormula ℒ Δ :=
+private noncomputable def bit_m {Δ : SortContext ℒ} (a w : Variable Δ s) (n : Nat) : OpenFormula ℒ Δ :=
   .existsE s (.conj (gh_mem_m (.bvar .here) (.fvar w))
     (.conj (gh_mem_m (.bvar .here) (.fvar a)) (.conj (.neg (gh_chain_m (n+1))) (gh_chain_m n))))
 
@@ -43,17 +43,17 @@ private theorem bit_sat_l (K : M.Models KP) {Δ : SortContext ℒ}
   constructor
   · rintro ⟨x, xw, xa, no, yes⟩
     by_cases std : Std_d x
-    · obtain ⟨j, jx⟩ := std
+    · obtain_dep ⟨j, jx⟩ := std
       have lo := (gh_desc_num_l K n jx).mp yes
       have hi : ¬ n+1 ≤ j := fun h => no ((gh_desc_num_l K (n+1) jx).mpr h)
       exact ⟨x, (show j = n by omega) ▸ jx, xa⟩
-    · obtain ⟨y, ny⟩ := num_exists_l K n
+    · obtain_dep ⟨y, ny⟩ := num_exists_l K n
       exact (no ⟨y, ns_above_l K hw xw std ⟨n,ny⟩, (gh_desc_num_l K n ny).mpr (Nat.le_refl _)⟩).elim
   · rintro ⟨x, nx, xa⟩
     exact ⟨x, num_mem_l K.1 hw nx, xa, fun h => Nat.not_succ_le_self n ((gh_desc_num_l K _ nx).mp h),
       (gh_desc_num_l K n nx).mpr (Nat.le_refl _)⟩
 
-private def bi_l (t x y : Nat) := bp t (bp x y)
+private noncomputable def bi_l (t x y : Nat) := bp t (bp x y)
 
 private theorem bi_rec_l (t : Nat) {f g : Nat → Nat} (hf : Rec_d f) (hg : Rec_d g) :
     Rec_d (fun n => bi_l t (f n) (g n)) := GhSyntax.rec_pair_l (.const_m _) (GhSyntax.rec_pair_l hf hg)
@@ -104,12 +104,12 @@ theorem gh_trace_finite_l (K : M.Models KP) (l : List Nat) :
     ∃ a : M.Domain, ∀ n, Mv_trace_d a n ↔ n ∈ l := by
   induction l with
   | nil =>
-    obtain ⟨a, empty⟩ := KP.exists_empty K
+    obtain_dep ⟨a, empty⟩ := KP.exists_empty K
     exact ⟨a, fun n => ⟨fun ⟨x, _, hx⟩ => (empty x hx).elim, fun h => nomatch h⟩⟩
   | cons j l ih =>
-    obtain ⟨b, tr⟩ := ih
-    obtain ⟨y, jy⟩ := num_exists_l K j
-    obtain ⟨a, ins⟩ := KP.exists_insert K b y
+    obtain_dep ⟨b, tr⟩ := ih
+    obtain_dep ⟨y, jy⟩ := num_exists_l K j
+    obtain_dep ⟨a, ins⟩ := KP.exists_insert K b y
     refine ⟨a, fun n => ⟨?_, ?_⟩⟩
     · rintro ⟨x, nx, xa⟩
       rcases (ins x).mp xa with xb | eq
@@ -118,7 +118,7 @@ theorem gh_trace_finite_l (K : M.Models KP) (l : List Nat) :
     · intro h
       rcases List.mem_cons.mp h with rfl | h
       · exact ⟨y,jy,(ins y).mpr (.inr rfl)⟩
-      · obtain ⟨x,nx,xb⟩ := (tr n).mpr h
+      · obtain_dep ⟨x,nx,xb⟩ := (tr n).mpr h
         exact ⟨x,nx,(ins x).mpr (.inl xb)⟩
 
 /-- 固定有限参数的完整型由模型中的一个集合编码。 -/
@@ -168,15 +168,15 @@ theorem gh_type_ssy_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
   have finite (l : List (OpenFormula ℒ (s :: s :: Δ))) (h : ∀ φ ∈ l, p φ) :
       ∃ a, ∀ φ ∈ l, φ.satisfies (ξ.pushFree a) := by
     obtain ⟨L, rfl⟩ := list_preimage_l f l h
-    obtain ⟨a, tr⟩ := gh_trace_finite_l K (L.filter (fun n => decide (Mv_type_d η n)))
+    obtain_dep ⟨a, tr⟩ := gh_trace_finite_l K (L.filter (fun n => decide (Mv_type_d η n)))
     refine ⟨a, fun φ hφ => ?_⟩
     obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hφ
     exact (read n a).mpr ((tr n).trans ⟨fun h => of_decide_eq_true (List.mem_filter.mp h).2,
       fun h => List.mem_filter.mpr ⟨hn,decide_eq_true h⟩⟩)
-  obtain ⟨a, all⟩ := S (s :: Δ) ξ p r finite
+  obtain_dep ⟨a, all⟩ := S (s :: Δ) ξ p r finite
   exact ⟨a, fun n => (read n a).mp (all (f n) ⟨n,rfl⟩)⟩
 
-private def insert_m {Δ : SortContext ℒ} : VariableRenaming (s :: Δ) (s :: s :: s :: Δ)
+private noncomputable def insert_m {Δ : SortContext ℒ} : VariableRenaming (s :: Δ) (s :: s :: s :: Δ)
   | _, .here => .here
   | _, .there i => .there (.there (.there i))
 
@@ -189,7 +189,7 @@ theorem gh_ssy_realize_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
       ∃ x, ∀ φ ∈ l, φ.satisfies (η.pushFree x)) :
     ∃ x, ∀ φ, p φ → φ.satisfies (η.pushFree x) := by
   classical
-  obtain ⟨a, tr⟩ := P
+  obtain_dep ⟨a, tr⟩ := P
   let ξ := (η.pushFree (sort := s) w).pushFree (sort := s) a
   let d (n : Nat) := GhSyntax.read_m [] (s :: Δ) (s :: s :: s :: Δ) insert_m (n+1) n
   let f (n : Nat) := FirstOrder.Formula.imp (bit_m (.there .here) (.there (.there .here)) n) (d n)
@@ -239,7 +239,7 @@ theorem gh_ssy_realize_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
     have he := (read (φ n) x).mpr (fun _ => hx _ (List.mem_map_of_mem (List.mem_filter.mpr ⟨hn,decide_eq_true tn⟩)))
     rw [eq] at he
     exact he b
-  obtain ⟨x, all⟩ := S (s :: s :: Δ) ξ q r fin
+  obtain_dep ⟨x, all⟩ := S (s :: s :: Δ) ξ q r fin
   exact ⟨x, fun φ h => (read φ x).mp (all _ ⟨enc φ, rfl⟩) ((tr _).mpr ⟨φ, rfl, h⟩)⟩
 
 end YesMetaZFC.SetTheory.Multiverse

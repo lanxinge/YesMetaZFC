@@ -12,7 +12,7 @@ namespace Structure
 给定初值条件与后继运算的零、后继、极限三分支递归步。
 极限步固定取此前序列值域的并。
 -/
-def IsZeroSuccessorLimitStep {ℳ : Structure.{u}}
+noncomputable def IsZeroSuccessorLimitStep {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (initialCondition : ℳ.Domain → Prop)
     (successorOperation : ℳ.Domain → ℳ.Domain → Prop) (sequence output : ℳ.Domain) : Prop := (ℳ.IsZeroLengthSequence 𝕀 sequence ∧
       initialCondition output) ∨ (∃ previous,

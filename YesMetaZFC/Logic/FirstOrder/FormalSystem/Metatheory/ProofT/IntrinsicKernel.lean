@@ -21,7 +21,7 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 
 /-- 新内在证明内核的统一对象理论。 -/
-def intrinsic_proof_theory : SetTheory :=
+noncomputable def intrinsic_proof_theory : SetTheory :=
   Theory.union intrinsic_arithmetic_evaluation_theory
     intrinsic_proof_row_theory
 

@@ -12,7 +12,7 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `divisor` 是 `number` 的模型内部自然数因子。 -/
-def IsNaturalDivisor
+noncomputable def IsNaturalDivisor
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω divisor number : ℳ.Domain) : Prop :=
   ℳ.mem divisor ω ∧

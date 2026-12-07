@@ -23,11 +23,11 @@ theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.ar
   Acceptance.of_rule rule hRule values
     (fun i => rule.head.variable_le values (head_variables rule hRule i)) hGuards hPremises
 
-def termRow (mode depth parameter : Nat) (input : Tree) (output : Nat) : Nat :=
+noncomputable def termRow (mode depth parameter : Nat) (input : Tree) (output : Nat) : Nat :=
   nodeValue 1 [mode, depth, parameter, treeValue input, output]
-def argumentRow (mode depth parameter : Nat) (input : List Tree) (output : Nat) : Nat :=
+noncomputable def argumentRow (mode depth parameter : Nat) (input : List Tree) (output : Nat) : Nat :=
   nodeValue 2 [mode, depth, parameter, listValue (input.map treeValue), output]
-def formulaRow (mode depth parameter : Nat) (input : Tree) (output : Nat) : Nat :=
+noncomputable def formulaRow (mode depth parameter : Nat) (input : Tree) (output : Nat) : Nat :=
   nodeValue 3 [mode, depth, parameter, treeValue input, output]
 
 theorem lookup_accept (table index output : Nat) (h : SyntaxTransform.lookup table index = some output) :
@@ -181,7 +181,7 @@ theorem term_accept (mode depth parameter : Nat) : (input : Tree) → (output : 
     split at h
     · exact bound_accept _ _ _ _ _ h
     · exact free_accept _ _ _ _ _ h
-    · obtain ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
+    · obtain_dep ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact application_accept 1 _ _ _ _ _ _ (by simp [rules]) (arguments_accept _ _ _ _ out hArgs)
     · cases h
@@ -202,8 +202,8 @@ theorem arguments_accept (mode depth parameter : Nat) : (input : List Tree) → 
     · cases h
   | first :: rest, output, h => by
     simp only [SyntaxTransform.arguments] at h
-    obtain ⟨firstOut, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨restOut, hRest, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    obtain_dep ⟨firstOut, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨restOut, hRest, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
     cases hOut
     apply accept_rule consArguments (by simp [rules])
       (fun i : Fin 7 => [mode, depth, parameter, treeValue first, listValue (rest.map treeValue), firstOut, restOut][i])
@@ -267,41 +267,41 @@ theorem formula_accept (mode depth parameter : Nat) : (input : Tree) → (output
       · cases h
         exact constant_accept 1 _ _ _ (by simp [rules]) ‹mode < 4›
       · cases h
-    · obtain ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
+    · obtain_dep ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact application_accept 3 _ _ _ _ _ _ (by simp [rules]) (arguments_accept _ _ _ _ out hArgs)
-    · obtain ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    · obtain_dep ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+      obtain_dep ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
       cases hOut
       exact binary_accept 3 1 _ _ _ _ _ leftOut rightOut (by simp [rules])
         (term_accept _ _ _ _ leftOut hLeft) (term_accept _ _ _ _ rightOut hRight)
-    · obtain ⟨out, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
+    · obtain_dep ⟨out, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact unary_accept 4 false _ _ _ _ out (by simp [rules]) (formula_accept _ _ _ _ out hBody)
-    · obtain ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    · obtain_dep ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+      obtain_dep ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
       cases hOut
       exact binary_accept 5 3 _ _ _ _ _ leftOut rightOut (by simp [rules])
         (formula_accept _ _ _ _ leftOut hLeft) (formula_accept _ _ _ _ rightOut hRight)
-    · obtain ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    · obtain_dep ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+      obtain_dep ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
       cases hOut
       exact binary_accept 6 3 _ _ _ _ _ leftOut rightOut (by simp [rules])
         (formula_accept _ _ _ _ leftOut hLeft) (formula_accept _ _ _ _ rightOut hRight)
-    · obtain ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    · obtain_dep ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+      obtain_dep ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
       cases hOut
       exact binary_accept 7 3 _ _ _ _ _ leftOut rightOut (by simp [rules])
         (formula_accept _ _ _ _ leftOut hLeft) (formula_accept _ _ _ _ rightOut hRight)
-    · obtain ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    · obtain_dep ⟨leftOut, hLeft, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+      obtain_dep ⟨rightOut, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
       cases hOut
       exact binary_accept 8 3 _ _ _ _ _ leftOut rightOut (by simp [rules])
         (formula_accept _ _ _ _ leftOut hLeft) (formula_accept _ _ _ _ rightOut hRight)
-    · obtain ⟨out, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
+    · obtain_dep ⟨out, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact unary_accept 9 true _ _ _ _ out (by simp [rules]) (formula_accept _ _ _ _ out hBody)
-    · obtain ⟨out, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
+    · obtain_dep ⟨out, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact unary_accept 10 true _ _ _ _ out (by simp [rules]) (formula_accept _ _ _ _ out hBody)
     · cases h

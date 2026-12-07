@@ -6,7 +6,7 @@ namespace YesMetaZFC.Model.Arithmetic
 open Logic FirstOrder
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
+local_alias "σ" => Logic.Arithmetic.signature_m
 
 namespace Fragment
 open Logic.Arithmetic.Fragment

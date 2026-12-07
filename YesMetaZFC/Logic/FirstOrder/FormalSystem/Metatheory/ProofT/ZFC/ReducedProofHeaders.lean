@@ -25,7 +25,7 @@ theorem payload_value (shape : ObjectProofTree.Shape) (values : Fin (shape.extra
     exprValue 𝒩 values (ObjectProofTree.payload shape) = node 𝒩 shape.tag (List.ofFn values) := by
   simp [ObjectProofTree.payload, expr_node, List.map_ofFn, Function.comp_def, exprValue]
 
-def Header (code conclusion : 𝒩.Carrier .set) : Prop :=
+noncomputable def Header (code conclusion : 𝒩.Carrier .set) : Prop :=
   ∃ tag : Nat, ∃ tail : List (𝒩.Carrier .set),
     (∀ value ∈ tail, mem 𝒩 value (w 𝒩)) ∧ code = node 𝒩 tag (z 𝒩 :: conclusion :: tail)
 
@@ -39,11 +39,11 @@ theorem root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       mem 𝒩 conclusion (suc 𝒩 code) := by
   have hHorn : (ObjectHorn.step ObjectProofTree.rules).body.satisfies
       (templateEnv (.cons (node 𝒩 1 [code, conclusion]) (.cons trace .nil))) := hRow.1
-  obtain ⟨rule, hRule, hStep⟩ := (step_satisfies _ _ _).mp hHorn
-  obtain ⟨shape, hShape, hBranch⟩ := List.mem_flatMap.mp hRule
+  obtain_dep ⟨rule, hRule, hStep⟩ := (step_satisfies _ _ _).mp hHorn
+  obtain_dep ⟨shape, hShape, hBranch⟩ := List.mem_flatMap.mp hRule
   rcases List.mem_cons.mp hBranch with hFalse | hTrue
   · subst rule
-    obtain ⟨values, hBound, hHead, _, _⟩ := (rule_satisfies _ _ _).mp hStep
+    obtain_dep ⟨values, hBound, hHead, _, _⟩ := (rule_satisfies _ _ _).mp hStep
     have hNatural i := member_natural h𝒩 ((omega_closed h𝒩).2 _ (node_natural h𝒩 1 (by simp [hCode, hConclusion]))) (hBound i)
     have hPayload := expr_natural h𝒩 hNatural (ObjectProofTree.payload shape)
     have hHead' : node 𝒩 1 [code, conclusion] =
@@ -58,7 +58,7 @@ theorem root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exact False.elim (Nat.zero_ne_one hTag.symm)
   · have hTrue' := List.mem_singleton.mp hTrue
     subst rule
-    obtain ⟨values, hBound, hHead, hGuards, hPremises⟩ := (rule_satisfies _ _ _).mp hStep
+    obtain_dep ⟨values, hBound, hHead, hGuards, hPremises⟩ := (rule_satisfies _ _ _).mp hStep
     have hNatural i := member_natural h𝒩 ((omega_closed h𝒩).2 _ (node_natural h𝒩 1 (by simp [hCode, hConclusion]))) (hBound i)
     have hPayload := expr_natural h𝒩 hNatural (ObjectProofTree.payload shape)
     have hHead' : node 𝒩 1 [code, conclusion] =

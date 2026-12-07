@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Internal Model.SmallGraph Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 包含传递地面与接受集的背景模型能求出全部地面名字的实际值。
     名字域由地面相对化公式分离，递归图逐点读回外部弱扩张。 -/
@@ -41,11 +41,11 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
       (⟨fun i => [Q,t].get i,fun _ => t⟩ : Env L 2) (η.push t.val) (.bound 1)
       (fun i => .bound (([2,0] : List (Fin 3)).get i)) rfl
       (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))).trans (name_sat_l L kN.1 _ _ _)
-  obtain ⟨S,spec⟩ := ZF.separation_exists_d Z φ η N
+  obtain_dep ⟨S,spec⟩ := ZF.separation_exists_d Z φ η N
   have inside s (hs : M.mem s S) : M.mem s N := ((spec s).mp hs).1
   have names (s : L.Domain) : M.mem s.val S ↔ Name_d L Q s :=
     (spec s.val).trans ((and_iff_right s.property).trans (sat s))
-  obtain ⟨P,D,F,edges,ev⟩ := nv_eval_exists_l Z H S
+  obtain_dep ⟨P,D,F,edges,ev⟩ := nv_eval_exists_l Z H S
   have pair := image_entry_iff_l (fun s : L.Domain => s.val)
     (fun _ _ h => Subtype.ext h) (smem_full_l I ground trans) (KP.exists_pair kN) Z.1
   have compare (t : L.Domain) (acc : Acc (Relation.TransGen L.mem) t) :
@@ -58,54 +58,54 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
       rw [ground_map_full_l, Model.Forcing.Internal.val_mem_l L tx]
       constructor
       · rintro ⟨v,hv,rfl⟩
-        obtain ⟨s,hs,st,sv⟩ := ((ev.graph_l.2 _ _ ty).2.2 v).mp hv
+        obtain_dep ⟨s,hs,st,sv⟩ := ((ev.graph_l.2 _ _ ty).2.2 v).mp hv
         let a : L.Domain := ⟨s,inside s hs⟩
-        obtain ⟨_,_,p,hp,ent⟩ := (edges.read s t.val).mp st
+        obtain_dep ⟨_,_,p,hp,ent⟩ := (edges.read s t.val).mp st
         have pN : M.mem p N := by
-          obtain ⟨r,pr,rt⟩ := ent
-          obtain ⟨_,b,_,hb,hr⟩ := pr
+          obtain_dep ⟨r,pr,rt⟩ := ent
+          obtain_dep ⟨_,b,_,hb,hr⟩ := pr
           exact trans b (trans r (trans t.val t.property r rt) b ((hr b).mpr (Or.inr rfl))) p
             ((hb p).mpr (Or.inr rfl))
         let b : L.Domain := ⟨p,pN⟩
         have ab : Entry_d L a b t := (pair a b t).mpr ent
-        obtain ⟨w,aw,_⟩ := val_exists_unique_l L wL (ground_setlike_l L) Q G ((names a).mp hs)
+        obtain_dep ⟨w,aw,_⟩ := val_exists_unique_l L wL (ground_setlike_l L) Q G ((names a).mp hs)
         exact ⟨a,b,ab,hp,(ih a (entry_descent_l L ab) sv aw).symm ▸ aw⟩
       · rintro ⟨a,b,ab,hb,az⟩
         have ht := (ev.function.bound_l ty).1
         have ha := (names a).mpr (name_entry_l L ((names t).mp ht) ab).1
-        obtain ⟨v,_,av⟩ := ev.function.2.1 a.val ha
+        obtain_dep ⟨v,_,av⟩ := ev.function.2.1 a.val ha
         have e := (edges.read a.val t.val).mpr ⟨ha,ht,b.val,hb,(pair a b t).mp ab⟩
         exact ⟨v,((ev.graph_l.2 _ _ ty).2.2 v).mpr ⟨a.val,ha,e,av⟩,ih a (entry_descent_l L ab) av az⟩
   have empty : ∃ t, Name_d L Q t := by
-    obtain ⟨t,ht⟩ := KP.exists_empty kN
+    obtain_dep ⟨t,ht⟩ := KP.exists_empty kN
     exact ⟨t,name_empty_l L (KP.exists_pair kN) Q t ht⟩
   have read := ext_iff_l L wL (ground_setlike_l L) Q empty G
   have hall (x : E.Domain) : ∃ y, M.mem y D ∧ ground_map_l M wf y = x.val := by
-    obtain ⟨t,tx⟩ := (read x.val).mp x.property
+    obtain_dep ⟨t,tx⟩ := (read x.val).mp x.property
     have ht := (names t).mpr (tx.elim fun _ h => h.1.1)
-    obtain ⟨y,hy,ty⟩ := ev.function.2.1 t.val ht
+    obtain_dep ⟨y,hy,ty⟩ := ev.function.2.1 t.val ht
     exact ⟨y,hy,compare t (wL.apply t).transGen ty tx⟩
-  obtain ⟨j,spec⟩ := Classical.axiomOfChoice hall
+  obtain_dep ⟨j,spec⟩ := Classical.axiomOfChoice hall
   have val (x : E.Domain) : x.val = ground_map_l M wf (j x) := (spec x).2.symm
   have inject : Function.Injective j := fun a b h => Subtype.ext ((val a).trans ((congrArg (ground_map_l M wf) h).trans (val b).symm))
   have onto y : M.mem y D ↔ ∃ x, j x = y := by
     constructor
     · intro hy
-      obtain ⟨s,hs,sy⟩ := ev.onto y hy
+      obtain_dep ⟨s,hs,sy⟩ := ev.onto y hy
       let t : L.Domain := ⟨s,inside s hs⟩
-      obtain ⟨x,tx,_⟩ := val_exists_unique_l L wL (ground_setlike_l L) Q G ((names t).mp hs)
+      obtain_dep ⟨x,tx,_⟩ := val_exists_unique_l L wL (ground_setlike_l L) Q G ((names t).mp hs)
       let v : E.Domain := ⟨x,(read x).mpr ⟨t,tx⟩⟩
       exact ⟨v,ground_map_injective_l M wf Z.1 ((val v).symm.trans (compare t (wL.apply t).transGen sy tx).symm)⟩
     · rintro ⟨x,rfl⟩
       exact (spec x).1
   obtain ⟨x⟩ := E.nonempty
-  obtain ⟨c₀,R₀,model,rel⟩ := smdl_membership_l I Z (X := D) ⟨j x,(spec x).1⟩
+  obtain_dep ⟨c₀,R₀,model,rel⟩ := smdl_membership_l I Z (X := D) ⟨j x,(spec x).1⟩
   have size ν (on : M.IsOrdinal ν) (h : M.CardinalLessOrEqual I N ν) : M.CardinalLessOrEqual I D ν := by
-    obtain ⟨i,inj⟩ := ZF.exists_inclusionInjection Z I inside
-    obtain ⟨g,gg⟩ := h
+    obtain_dep ⟨i,inj⟩ := ZF.exists_inclusionInjection Z I inside
+    obtain_dep ⟨g,gg⟩ := h
     exact ZF.ordinal_image_bound_l I Z on (ZF.exists_compositionInjection Z I inj gg)
       (fn0_function_l (ZF.modelsKP Z) ev.function) ev.onto
-  refine ⟨D,c₀,R₀,j,ev.transitive,inject,?_,onto,val,⟨model,rel⟩,size⟩
+  refine_pack ⟨D,c₀,R₀,j,ev.transitive,inject,?_,onto,val,⟨model,rel⟩,size⟩
   intro x y
   constructor
   · intro hy
@@ -116,7 +116,7 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
       exact (ground_map_full_l M wf _ _).mpr ⟨j z,hy,rfl⟩,rfl⟩
   · rintro ⟨z,hz,rfl⟩
     have h : ground_map_l M wf (j z) ∈ ground_map_l M wf (j x) := (val z) ▸ (val x) ▸ hz
-    obtain ⟨a,ha,e⟩ := (ground_map_full_l M wf _ _).mp h
+    obtain_dep ⟨a,ha,e⟩ := (ground_map_full_l M wf _ _).mp h
     exact ground_map_injective_l M wf Z.1 e ▸ ha
 
 end YesMetaZFC.SetTheory.Ideal

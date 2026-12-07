@@ -41,7 +41,7 @@ theorem force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     let J := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hK)))
     apply (Formula.satisfies_imp_iff _ _ _).mpr
     intro hh
-    obtain ⟨hL, hP, hwN, hCN, huN, huA⟩ := (by
+    obtain_dep ⟨hL, hP, hwN, hCN, huN, huA⟩ := (by
       simpa only [φ, Formula.satisfies_conj_iff] using hh)
     have hL := (hsub_sat_l J hK.1 _ (.bound 3) (.bound 2) (.bound 1) .newest).mp
       ((Formula.satisfies_bind η eH hsub_body_m).mp hL)
@@ -55,12 +55,12 @@ theorem force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     change Hsub_d J (η.bound 5) (η.bound 4) (η.bound 3) (η.bound 7) at hL
     change K.IsOmega (η.bound 2) at hω'
     change Pr_base_d J (η.bound 2) (η.bound 9) (η.bound 8) (η.bound 9) (η.bound 1) (η.bound 0) at hP
-    obtain ⟨hω, hχ, hωχ, hH, hn, c, J', d, S, hM, hSub, hElem⟩ := hL
+    obtain_dep ⟨hω, hχ, hωχ, hH, hn, c, J', d, S, hM, hSub, hElem⟩ := hL
     have heω : η.bound 2 = η.bound 5 := hK.1.eq_of_same_members _ _
       (fun x => ⟨hω'.2 _ hω.1 x, hω.2 _ hω'.1 x⟩)
     have hP' : Pr_base_d J (η.bound 5) (η.bound 9) (η.bound 8) (η.bound 9) (η.bound 1) (η.bound 0) := heω ▸ hP
     have hwN' : K.mem (η.bound 5) (η.bound 7) := heω ▸ hwN
-    obtain ⟨s, hs, hm⟩ := pr_base_master_l hK hω hχ hωχ hH hM hSub hElem hwN' hCN hn hP' huN huA
+    obtain_dep ⟨s, hs, hm⟩ := pr_base_master_l hK hω hχ hωχ hH hM hSub hElem hwN' hCN hn hP' huN huA
       (fun he => KP.mem_irrefl_d (ZF.modelsKP (ZFC.models_zf_l hK)) _ (he ▸ huA))
     apply (Formula.satisfies_bind η eQ mstr_lower_exists_m).mpr
     apply (Formula.satisfies_exists_iff _ _).mpr

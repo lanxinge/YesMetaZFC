@@ -14,7 +14,7 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (H : M.Domain → N.Domain → Prop)
 
 /-- 实际相关对象对组成共同结构，成员关系由左投影读取。 -/
-def pc_span_l (left : ∀ x, ∃ y, H x y) : Structure.{max u v} where
+noncomputable def pc_span_l (left : ∀ x, ∃ y, H x y) : Structure.{max u v} where
   Domain := {p : M.Domain × N.Domain // H p.1 p.2}
   nonempty := by
     obtain ⟨x⟩ := M.nonempty

@@ -7,9 +7,9 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (z : M.Models ZF) (z' : N.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-def Cr_prefix_images_d (i : M.Domain → N.Domain) (ω η P R o : M.Domain)
+noncomputable def Cr_prefix_images_d (i : M.Domain → N.Domain) (ω η P R o : M.Domain)
     (G : M.Domain → Prop) (K : N.Domain → Prop)
     (f : (extension_l M z P R P G).Domain → (extension_l N z' (i P) (i R) (i P) K).Domain) : Prop :=
   ∀ n C S b, M.mem n ω → n ≠ o → Fp_stage_d z ω η n C S b →
@@ -35,17 +35,17 @@ private theorem rp_positive_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
       ∃ j : M.Domain → X.Domain, (∀ a, Gval_d M C S C H a (j a)) ∧
         ∃ τ a, Qval_d M C S C H τ a ∧ Qval_d M P R P G τ x ∧ Fn0_d (j ω) (j ω) a := by
   classical
-  obtain ⟨n,C,S,b,hn,stage,k,kg,τ,a,vτ,vx,fn⟩ := real
+  obtain_dep ⟨n,C,S,b,hn,stage,k,kg,τ,a,vτ,vx,fn⟩ := real
   by_cases e : n = o
   · subst n
-    obtain ⟨D,T,d,later⟩ := p.stage_l z hw h₁ fa
-    obtain ⟨σ,ns,vs⟩ := Fp_prefix_d.name_extend_l z hw hn h₁ fa p stage.stage later.stage
+    obtain_dep ⟨D,T,d,later⟩ := p.stage_l z hw h₁ fa
+    obtain_dep ⟨σ,ns,vs⟩ := Fp_prefix_d.name_extend_l z hw hn h₁ fa p stage.stage later.stage
       (fun i hi => (ho i hi).elim) g (qval_name_l vτ) vx
-    obtain ⟨h,l,li,lf,lv,lg⟩ := later.stage.extension_l z p hw h₁ fa g
-    obtain ⟨a',va'⟩ := name_value_l (R := T) (z := D) (U := fun p => M.mem p D ∧ G p) ns
-    obtain ⟨q,hq⟩ := h.inhabited
+    obtain_dep ⟨h,l,li,lf,lv,lg⟩ := later.stage.extension_l z p hw h₁ fa g
+    obtain_dep ⟨a',va'⟩ := name_value_l (R := T) (z := D) (U := fun p => M.mem p D ∧ G p) ns
+    obtain_dep ⟨q,hq⟩ := h.inhabited
     let OD := later.stage.order_l z
-    obtain ⟨j,jc,_,_⟩ := check_map_l OD z h hq
+    obtain_dep ⟨j,jc,_,_⟩ := check_map_l OD z h hq
     have jg s := (gval_check_map_l OD z h hq j jc s (j s)).mpr rfl
     have fx := Rp_value_d.function_l z hw fa p g (l ∘ j) (fun s => lg s _ (jg s))
       ⟨o,C,S,b,hn,stage,k,kg,τ,a,vτ,vx,fn⟩
@@ -57,8 +57,8 @@ private theorem rp_positive_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
     have moved := (fn0_sat_l zP.1 (image_env_l l ρ) (.bound 1) (.bound 1) .newest).mpr fx'
     have fn' := (fn0_sat_l zD.1 ρ (.bound 1) (.bound 1) .newest).mp
       ((delta0_image_l l li lf (fn0_delta_l (.bound 1 : Term 2) (.bound 1) .newest) ρ).mpr moved)
-    exact ⟨one,D,T,d,h₁,ne,later,j,jg,σ,a',va',vs,fn'⟩
-  · exact ⟨n,C,S,b,hn,e,stage,k,kg,τ,a,vτ,vx,fn⟩
+    exact_pack ⟨one,D,T,d,h₁,ne,later,j,jg,σ,a',va',vs,fn'⟩
+  · exact_pack ⟨n,C,S,b,hn,e,stage,k,kg,τ,a,vτ,vx,fn⟩
 
 /-- 每个有限前缀都在同一全扩张图中按原名字取值时，实数并逐点得到精确对应。 -/
 theorem cr_prefix_reals_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
@@ -94,17 +94,17 @@ theorem cr_prefix_reals_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
     let E := extension_l M z C S C H
     let F := extension_l N z' (i C) (i S) (i C) L
     have s' := s.ground_image_l z z' i ii ifull hw hiω fa hn
-    obtain ⟨gE,_,_,_,_,_⟩ := s.stage.extension_l z p hw hn fa g
-    obtain ⟨gF,_,_,_,_,_⟩ := s'.stage.extension_l z' p' hiω ((image_member_l i ii ifull).mpr hn) fn k
+    obtain_dep ⟨gE,_,_,_,_,_⟩ := s.stage.extension_l z p hw hn fa g
+    obtain_dep ⟨gF,_,_,_,_,_⟩ := s'.stage.extension_l z' p' hiω ((image_member_l i ii ifull).mpr hn) fn k
     let OE := s.stage.order_l z
     let OF := s'.stage.order_l z'
     let zE := preserves_zf_l OE z gE
     let zF := preserves_zf_l OF z' gF
-    obtain ⟨j,ji,jo,jf,jw,values⟩ := matchPrefix n C S b hn ne s
-    obtain ⟨pE,hpE⟩ := gE.inhabited
-    obtain ⟨pF,hpF⟩ := gF.inhabited
-    obtain ⟨jp,hp,_,_⟩ := check_map_l OE z gE hpE
-    obtain ⟨jq,hq,_,_⟩ := check_map_l OF z' gF hpF
+    obtain_dep ⟨j,ji,jo,jf,jw,values⟩ := matchPrefix n C S b hn ne s
+    obtain_dep ⟨pE,hpE⟩ := gE.inhabited
+    obtain_dep ⟨pF,hpF⟩ := gF.inhabited
+    obtain_dep ⟨jp,hp,_,_⟩ := check_map_l OE z gE hpE
+    obtain_dep ⟨jq,hq,_,_⟩ := check_map_l OF z' gF hpF
     have jpg a := (gval_check_map_l OE z gE hpE jp hp a (jp a)).mpr rfl
     have jqg a := (gval_check_map_l OF z' gF hpF jq hq a (jq a)).mpr rfl
     have omega : j (jp ω) = jq (i ω) := (jw _ (jpg ω)).unique_l OF z' gF (jqg (i ω))
@@ -117,39 +117,39 @@ theorem cr_prefix_reals_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
     constructor
     · rintro ⟨s,sg,τ,a,ta,tu,ha⟩
       have eq := (sg ω).unique_l OE z gE (jpg ω)
-      obtain ⟨σ,sa,su⟩ := (values a u).mp ⟨τ,ta,tu⟩
-      exact ⟨jq,jqg,σ,j a,sa,su,(real a).mp (eq ▸ ha)⟩
+      obtain_dep ⟨σ,sa,su⟩ := (values a u).mp ⟨τ,ta,tu⟩
+      exact_pack ⟨jq,jqg,σ,j a,sa,su,(real a).mp (eq ▸ ha)⟩
     · rintro ⟨s,sg,τ,a,ta,tu,ha⟩
       obtain ⟨b,rfl⟩ := jo a
       have eq := (sg (i ω)).unique_l OF z' gF (jqg (i ω))
-      obtain ⟨σ,sa,su⟩ := (values b u).mpr ⟨τ,ta,tu⟩
-      exact ⟨jp,jpg,σ,b,sa,su,(real b).mpr (eq ▸ ha)⟩
+      obtain_dep ⟨σ,sa,su⟩ := (values b u).mpr ⟨τ,ta,tu⟩
+      exact_pack ⟨jp,jpg,σ,b,sa,su,(real b).mpr (eq ▸ ha)⟩
   intro y
   obtain ⟨x,rfl⟩ := onto y
   constructor
   · intro real
     have empty' y (hy : N.mem y (i o)) : False := by
-      obtain ⟨x,hx,_⟩ := (ifull o y).mp hy
+      obtain_dep ⟨x,hx,_⟩ := (ifull o y).mp hy
       exact empty x hx
-    obtain ⟨n',C',S',b',hn',ne',stage',tail⟩ := rp_positive_l z' hiω empty'
+    obtain_dep ⟨n',C',S',b',hn',ne',stage',tail⟩ := rp_positive_l z' hiω empty'
       ((image_member_l i ii ifull).mpr h₁) (fun eq => ne (ii eq)) fn p' k real
     obtain ⟨n,hn,rfl⟩ := (ifull ω n').mp hn'
-    obtain ⟨C,S,b,stage⟩ := p.stage_l z hw hn fa
-    obtain ⟨eC,eS,eb⟩ := (stage.ground_image_l z z' i ii ifull hw hiω fa hn).unique_l z' stage'
+    obtain_dep ⟨C,S,b,stage⟩ := p.stage_l z hw hn fa
+    obtain_dep ⟨eC,eS,eb⟩ := (stage.ground_image_l z z' i ii ifull hw hiω fa hn).unique_l z' stage'
     subst C' S' b'
     exact ⟨x,⟨n,C,S,b,hn,stage,(stageMove n hn (fun eq => ne' (congrArg i eq)) C S b stage x).mpr tail⟩,rfl⟩
   · rintro ⟨x',real,eq⟩
     have e : x' = x := fi eq
     subst x'
-    obtain ⟨n,C,S,b,hn,ne',stage,tail⟩ := rp_positive_l z hw empty h₁ ne fa p g real
-    exact ⟨i n,i C,i S,i b,(image_member_l i ii ifull).mpr hn,
+    obtain_dep ⟨n,C,S,b,hn,ne',stage,tail⟩ := rp_positive_l z hw empty h₁ ne fa p g real
+    exact_pack ⟨i n,i C,i S,i b,(image_member_l i ii ifull).mpr hn,
       stage.ground_image_l z z' i ii ifull hw hiω fa hn,(stageMove n hn ne' C S b stage x).mp tail⟩
 
 /-! ## SH8 与 SH9 的实际联合扩张 -/
 variable (zC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l zC
-local notation "J" => kp_pair_l (ZF.modelsKP Z)
-local notation "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
+local_alias "Z" => ZFC.models_zf_l zC
+local_alias "J" => kp_pair_l (ZF.modelsKP Z)
+local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 对给定小泛型和其后的全乘积泛型，构造地面的全乘积泛型及逐前缀相同的实数并。 -/
 theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
@@ -180,9 +180,9 @@ theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
   let OP := p.order_l Z
   have hw' := image_omega_l (hEN := ZE.1) i ii ifull Z (internal_foundation_l O Z g) hw
     (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (i ω))
-  obtain ⟨A,B,joint,OA⟩ := product_order_l Z O OP
-  obtain ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := joint.step_prefix_l Z hw fa O top p OA g hb i ii ifull checks k
-  obtain ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fp_first_coherent_l zC hw ho empty h₁ succ fa row card size
+  obtain_dep ⟨A,B,joint,OA⟩ := product_order_l Z O OP
+  obtain_dep ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := joint.step_prefix_l Z hw fa O top p OA g hb i ii ifull checks k
+  obtain_dep ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fp_first_coherent_l zC hw ho empty h₁ succ fa row card size
     O (g.proper b hb).1 top p joint OA gen
   have full a y : Y.mem y (f (j a)) ↔ ∃ x, (ext M Z P R P G).mem x a ∧ f (j x) = y := by
     obtain ⟨u,rfl⟩ := (fo.comp jo) y
@@ -190,11 +190,11 @@ theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
       ⟨fun r => ⟨u,r,rfl⟩,fun ⟨v,hv,eq⟩ => ((fi.comp ji) eq) ▸ hv⟩
   have coherent : Cr_prefix_images_d Z ZE i ω η P R o G K (f ∘ j) := by
     intro n C T v hn ne stage
-    obtain ⟨D,V,ps,OD,hC,hD,e,em,ei,eo,eg,ev⟩ := prefix₀ n C T v hn ne stage
-    obtain ⟨l,lm,li,lo,lg,lv⟩ := prefix' n C T D V hn stage.stage ps OD
+    obtain_dep ⟨D,V,ps,OD,hC,hD,e,em,ei,eo,eg,ev⟩ := prefix₀ n C T v hn ne stage
+    obtain_dep ⟨l,lm,li,lo,lg,lv⟩ := prefix' n C T D V hn stage.stage ps OD
     have inc := li.comp ei
     have onto := lo.comp eo
-    refine ⟨l ∘ e,inc,onto,?_,fun a h => (lg ω _).mp ((eg ω _).mp h),?_⟩
+    refine_pack ⟨l ∘ e,inc,onto,?_,fun a h => (lg ω _).mp ((eg ω _).mp h),?_⟩
     · intro a y
       obtain ⟨x,rfl⟩ := onto y
       exact ((lm (e x) (e a)).symm.trans (em x a).symm).trans
@@ -202,7 +202,7 @@ theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
     · intro a u
       exact (ev a u).trans (lv (e a) (j u))
   have ne : one ≠ o := fun eq => empty o (eq ▸ succ.predecessor_mem)
-  exact ⟨G,h,f ∘ j,fi.comp ji,fo.comp jo,full,fun a x => (jg a x).trans (fg a (j x)),
+  exact_pack ⟨G,h,f ∘ j,fi.comp ji,fo.comp jo,full,fun a x => (jg a x).trans (fg a (j x)),
     cr_prefix_reals_l Z ZE hw empty h₁ ne fa p i ii ifull hw' h k (f ∘ j) (fi.comp ji) (fo.comp jo) coherent⟩
 
 end YesMetaZFC.SetTheory.Stationary

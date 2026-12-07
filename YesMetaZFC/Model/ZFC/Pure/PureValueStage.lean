@@ -17,11 +17,11 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def interpretation : Interpretation S ℒ where
+noncomputable def interpretation : Interpretation S ℒ where
   sort := fun _ => setSort
   function := PureRelatedStage.interpretation.function
   relation symbol := match symbol with
@@ -67,7 +67,7 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) w
     all_goals
       exact (PureValueOperator.realizes hℳ).relation _ args
 
-def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
+noncomputable def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
     (family : 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
   match symbol,args with
   | .termValue,.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))) =>
@@ -113,7 +113,7 @@ theorem condition_satisfaction (hℳ : Theory.Models ℳ theory) (kind : Kind)
   apply (parameters_preserved (E hℳ).model (state hℳ) kind carrier interpretation symbols assignment length code result).trans
   exact PredicateExpansion.evaluate_congr _ _ (source_relations_actual hℳ _) env (condition kind)
 
-def termValueDefinition : Formula S [] [s,s,s,s,s,s] :=
+noncomputable def termValueDefinition : Formula S [] [s,s,s,s,s,s] :=
   .iff (.rel .termValue (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil))))))) (term_value_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))))
 theorem termValue_definition (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment code result : Carrier ℳ) :
     termValueDefinition.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil)))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s]) := by
@@ -124,7 +124,7 @@ theorem termValue_definition (hℳ : Theory.Models ℳ theory) (carrier interpre
   rw [zero_eq hℳ]
   exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
 
-def termListValueDefinition : Formula S [] [s,s,s,s,s,s,s] :=
+noncomputable def termListValueDefinition : Formula S [] [s,s,s,s,s,s,s] :=
   .iff (.rel .termListValue (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))))) (term_list_value_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here))))))))
 theorem termListValue_definition (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
     termListValueDefinition.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) := by
@@ -133,7 +133,7 @@ theorem termListValue_definition (hℳ : Theory.Models ℳ theory) (carrier inte
   rw [← condition_satisfaction hℳ]
   rfl
 
-def relationCovered : RelationSymbol → Bool
+noncomputable def relationCovered : RelationSymbol → Bool
   | .termValue | .termListValue => true
   | symbol => PureRelatedStage.relationCovered symbol
 theorem dependencies_covered (kind : Kind) : formulaCovered PureRelatedStage.functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl

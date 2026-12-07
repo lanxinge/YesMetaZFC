@@ -21,7 +21,7 @@ inductive Rt_form_m : Nat → Type where
 
 variable {M : Structure.{u}}
 
-def Rt_truth_d (A B : M.Domain) : {n : Nat} → Rt_form_m n → (Fin n → M.Domain) → Prop
+noncomputable def Rt_truth_d (A B : M.Domain) : {n : Nat} → Rt_form_m n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .equal i j, v => v i = v j
   | _, .member i j, v => M.mem (v i) (v j)
@@ -33,7 +33,7 @@ def Rt_truth_d (A B : M.Domain) : {n : Nat} → Rt_form_m n → (Fin n → M.Dom
   | _, .forallR φ, v => ∀ x, M.mem x B → Rt_truth_d A B φ (Fin.cases x v)
 
 /-- 两个背景词在进入绑定槽时同时弱化，实参数沿原顺序移位。 -/
-def rt_lower_m : {n d : Nat} → Rt_form_m n → Term d → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def rt_lower_m : {n d : Nat} → Rt_form_m n → Term d → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _, _ => .falsum
   | _, _, .equal i j, _, _, v => Formula.extensionalEq (v i) (v j)
   | _, _, .member i j, _, _, v => .mem (v i) (v j)
@@ -115,11 +115,11 @@ theorem rt_truth_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensio
       (rt_lower_sat_l hN φ (image_env_l e ρ) (.bound 0) (.bound 1) τ))
 
 /-- 固定集合谓词与实数域占前两槽，其余槽只保存输入的实数。 -/
-def rt_arguments_l {X : Type v} {n : Nat} (a b : X) (v : Fin n → X) : Fin (n+2) → X :=
+noncomputable def rt_arguments_l {X : Type v} {n : Nat} (a b : X) (v : Fin n → X) : Fin (n+2) → X :=
   Fin.cases a (Fin.cases b v)
 
 variable (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 一个模板只编译一次。编号、真假判定及新的量词赋值由原内部编译器产生。 -/
 theorem rt_form_code_l {ω X c R A B : M.Domain} (hw : M.IsOmega ω) (src : Smem_d I c X R)
@@ -132,9 +132,9 @@ theorem rt_form_code_l {ω X c R A B : M.Domain} (hw : M.IsOmega ω) (src : Smem
   let τ (i : Fin d) : Term (d+2) := .bound i.succ.succ
   let ψ := rt_lower_m φ (.bound (0 : Fin (d+2))) (.bound (1 : Fin (d+2))) τ
   have hc : ψ.FreeClosed := rt_lower_closed_l φ _ _ τ rfl rfl (fun _ => rfl)
-  obtain ⟨a,n,F,k,w,code,wn,read⟩ := source_compile_l I z hw ψ hc
-  obtain ⟨E,space⟩ := ZF.exists_functionSpace z I ω X
-  refine ⟨a,n,F,k,code,fun v f vX fn args => ?_⟩
+  obtain_dep ⟨a,n,F,k,w,code,wn,read⟩ := source_compile_l I z hw ψ hc
+  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace z I ω X
+  refine_pack ⟨a,n,F,k,code,fun v f vX fn args => ?_⟩
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ξ : Env N (d+2) := ⟨rt_arguments_l ⟨A,aX⟩ ⟨B,bX⟩ (fun i => ⟨v i,vX i⟩),fun _ => ⟨A,aX⟩⟩
   have vals i : (ξ.bound i).val = rt_arguments_l A B v i :=

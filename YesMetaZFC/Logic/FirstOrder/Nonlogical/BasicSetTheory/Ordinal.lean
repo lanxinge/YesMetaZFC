@@ -17,7 +17,7 @@ open scoped Symbols
 
 /-! ## 良序比较映射 -/
 
-def well_order_comparison_map_definition_instance {bound free : SetContext}
+noncomputable def well_order_comparison_map_definition_instance {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier candidate :
       SetTerm bound free) : SetFormula bound free :=
   (is_well_order_formula sourceRelation sourceCarrier ∧ₘ
@@ -28,7 +28,7 @@ def well_order_comparison_map_definition_instance {bound free : SetContext}
         sourceRelation sourceCarrier targetRelation targetCarrier candidate ∧ₘ
         (sourceCarrier ≐ₘ domₘ(candidate))))
 
-def well_order_comparison_map_definition_axiom : SetSentence :=
+noncomputable def well_order_comparison_map_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (well_order_comparison_map_definition_instance
       (.fvar (.there (.there (.there (.there .here)))) :
@@ -44,37 +44,37 @@ def well_order_comparison_map_definition_axiom : SetSentence :=
 
 /-! ## 序数与自然数谓词 -/
 
-def is_ordinal_condition {bound free : SetContext}
+noncomputable def is_ordinal_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   is_transitive_set_formula set ∧ₘ
     is_well_order_formula (εₘ(set)) set
 
-def is_ordinal_definition_instance {bound free : SetContext}
+noncomputable def is_ordinal_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   is_ordinal_formula set ↔ₘ is_ordinal_condition set
 
-def is_ordinal_definition_axiom : SetSentence :=
+noncomputable def is_ordinal_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_ordinal_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
-def is_natural_number_condition {bound free : SetContext}
+noncomputable def is_natural_number_condition {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   is_transitive_set_formula set ∧ₘ
     is_natural_discrete_linear_order_formula (εₘ(set)) set
 
-def is_natural_number_definition_instance {bound free : SetContext}
+noncomputable def is_natural_number_definition_instance {bound free : SetContext}
     (set : SetTerm bound free) : SetFormula bound free :=
   is_natural_number_formula set ↔ₘ is_natural_number_condition set
 
-def is_natural_number_definition_axiom : SetSentence :=
+noncomputable def is_natural_number_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (is_natural_number_definition_instance
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
 /-! ## 成员序极值 -/
 
-def ordinal_membership_minimum_spec {bound free : SetContext}
+noncomputable def ordinal_membership_minimum_spec {bound free : SetContext}
     (subset candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   let subset' := subset.weakenFree SetSort.set
@@ -83,14 +83,14 @@ def ordinal_membership_minimum_spec {bound free : SetContext}
       ((element ∈ₘ subset') ⟶ₘ (candidate' ∈ₘ Sₘ(element))))
     |>.forallFreeTop SetSort.set
 
-def ordinal_membership_minimum_definition_instance {bound free : SetContext}
+noncomputable def ordinal_membership_minimum_definition_instance {bound free : SetContext}
     (ordinal subset candidate : SetTerm bound free) : SetFormula bound free :=
   (is_ordinal_formula ordinal ∧ₘ
       ((subset ⊆ₘ ordinal) ∧ₘ (¬ₘ (subset ≐ₘ ∅ₘ)))) ⟶ₘ
     ((candidate ≐ₘ minεₘ(ordinal, subset)) ↔ₘ
       ordinal_membership_minimum_spec subset candidate)
 
-def ordinal_membership_minimum_definition_axiom : SetSentence :=
+noncomputable def ordinal_membership_minimum_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (ordinal_membership_minimum_definition_instance
       (.fvar (.there (.there .here)) :
@@ -100,7 +100,7 @@ def ordinal_membership_minimum_definition_axiom : SetSentence :=
       (.fvar .here :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
 
-def natural_membership_maximum_spec {bound free : SetContext}
+noncomputable def natural_membership_maximum_spec {bound free : SetContext}
     (subset candidate : SetTerm bound free) : SetFormula bound free :=
   let element : SetTerm bound (SetSort.set :: free) := .fvar .here
   let subset' := subset.weakenFree SetSort.set
@@ -109,14 +109,14 @@ def natural_membership_maximum_spec {bound free : SetContext}
       ((element ∈ₘ subset') ⟶ₘ (element ∈ₘ Sₘ(candidate'))))
     |>.forallFreeTop SetSort.set
 
-def natural_membership_maximum_definition_instance {bound free : SetContext}
+noncomputable def natural_membership_maximum_definition_instance {bound free : SetContext}
     (natural subset candidate : SetTerm bound free) : SetFormula bound free :=
   (is_natural_number_formula natural ∧ₘ
       ((subset ⊆ₘ natural) ∧ₘ (¬ₘ (subset ≐ₘ ∅ₘ)))) ⟶ₘ
     ((candidate ≐ₘ maxεₘ(natural, subset)) ↔ₘ
       natural_membership_maximum_spec subset candidate)
 
-def natural_membership_maximum_definition_axiom : SetSentence :=
+noncomputable def natural_membership_maximum_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (natural_membership_maximum_definition_instance
       (.fvar (.there (.there .here)) :
@@ -128,23 +128,23 @@ def natural_membership_maximum_definition_axiom : SetSentence :=
 
 /-! ## 理论组合与嵌入 -/
 
-def well_order_comparison_map_theory : SetTheory :=
+noncomputable def well_order_comparison_map_theory : SetTheory :=
   Theory.insert well_order_comparison_map_definition_axiom
     well_order_comparison_theory
 
-def ordinal_predicate_theory : SetTheory :=
+noncomputable def ordinal_predicate_theory : SetTheory :=
   Theory.insert is_ordinal_definition_axiom
     well_order_comparison_map_theory
 
-def natural_number_predicate_theory : SetTheory :=
+noncomputable def natural_number_predicate_theory : SetTheory :=
   Theory.insert is_natural_number_definition_axiom
     ordinal_predicate_theory
 
-def ordinal_membership_minimum_theory : SetTheory :=
+noncomputable def ordinal_membership_minimum_theory : SetTheory :=
   Theory.insert ordinal_membership_minimum_definition_axiom
     natural_number_predicate_theory
 
-def ordinal_natural_theory : SetTheory :=
+noncomputable def ordinal_natural_theory : SetTheory :=
   Theory.insert natural_membership_maximum_definition_axiom
     ordinal_membership_minimum_theory
 

@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在原成员关系下，从已知初段上升有限层。每一层包含前一层的全部成员。 -/
-def Cl_support_d (W R H : M.Domain) : Nat → M.Domain → Prop
+noncomputable def Cl_support_d (W R H : M.Domain) : Nat → M.Domain → Prop
   | 0, x => M.mem x H
   | n+1, x => M.mem x W ∧ ∀ y, M.mem y W → Rd_entry_d y x R → Cl_support_d W R H n y
 
@@ -24,8 +24,8 @@ theorem cl_support_mono_l {W R H : M.Domain} (init : Cl_initial_d H W R)
   | step _ ih => exact cl_support_step_l init ih
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 private set_predicate Cl_next0_d / cl_next0_m (W R D x) in M using (Extensional M) :=
   ⟪∀ y ∈ W, rd_entry0_sat_l(y,x,R) → y ∈ D⟫
@@ -37,12 +37,12 @@ theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf
   induction n with
   | zero => exact ⟨H,fun _ => Iff.rfl,init,wf⟩
   | succ n ih =>
-    obtain ⟨D,d,initial,well⟩ := ih
+    obtain_dep ⟨D,d,initial,well⟩ := ih
     let φ : Delta0UnarySchema 3 := {
       code := closedₛ cl_next0_m (.bound 1) (.bound 2) (.bound 3) .newest
       delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)) }
     let ρ : Env M 3 := ⟨fun i => [W,R,D].get i,fun _ => W⟩
-    obtain ⟨E,cut⟩ := KP.separation_exists_d K φ ρ W
+    obtain_dep ⟨E,cut⟩ := KP.separation_exists_d K φ ρ W
     have sat x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y W → Rd_entry_d y x R → M.mem y D :=
       readₛ cl_next0_sat_l Z.1 ..
     have e x : M.mem x E ↔ M.mem x W ∧ ∀ y, M.mem y W → Rd_entry_d y x R → M.mem y D :=
@@ -54,12 +54,12 @@ theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf
     refine ⟨E,fun x => (e x).trans (and_congr_right fun _ =>
       ⟨fun h y yw yx => (d y).mp (h y yw yx),fun h y yw yx => (d y).mpr (h y yw yx)⟩),down,?_⟩
     intro U uE ne
-    obtain ⟨A,cap⟩ := KP.intersection_exists_d K U D
+    obtain_dep ⟨A,cap⟩ := KP.intersection_exists_d K U D
     by_cases hA : ∃ y, M.mem y A
-    · obtain ⟨y,ya,min⟩ := well A (fun x xa => ((cap x).mp xa).2) hA
-      obtain ⟨yu,yd⟩ := (cap y).mp ya
+    · obtain_dep ⟨y,ya,min⟩ := well A (fun x xa => ((cap x).mp xa).2) hA
+      obtain_dep ⟨yu,yd⟩ := (cap y).mp ya
       exact ⟨y,yu,fun x xu xy => min x ((cap x).mpr ⟨xu,initial.2 y yd x (down.1 x (uE x xu)) xy⟩) xy⟩
-    · obtain ⟨y,yu⟩ := ne
+    · obtain_dep ⟨y,yu⟩ := ne
       exact ⟨y,yu,fun x xu xy =>
         hA ⟨x,(cap x).mpr ⟨xu,((e y).mp (uE y yu)).2 x (down.1 x (uE x xu)) xy⟩⟩⟩
 
@@ -72,7 +72,7 @@ theorem cl_wf_rel_of_well_l {B R : M.Domain}
     induction x using well.induction with
     | h x ih =>
       by_cases h : ∃ y, M.mem y U ∧ Rd_entry_d y x.val R
-      · obtain ⟨y,yu,yx⟩ := h
+      · obtain_dep ⟨y,yu,yx⟩ := h
         exact ih ⟨y,sub y yu⟩ yx yu
       · exact ⟨x.val,hx,fun y yu yx => h ⟨y,yu,yx⟩⟩
   exact get ⟨a,sub a au⟩ au
@@ -84,12 +84,12 @@ theorem cl_support_collapse_l {W R H B : M.Domain} (ne : ∃ x, M.mem x W)
     (wh : Wf_rel_d H R) (wb : Wf_rel_d B R) (n : Nat) :
     ∃ A D Y e, M.IsUnionOfTwo A H B ∧ Cl_initial_d A W R ∧
       (∀ x, M.mem x D ↔ Cl_support_d W R A n x) ∧ Cl_initial_d D W R ∧ Wc_iso_d D R Y e := by
-  obtain ⟨P,pp⟩ := KP.exists_pair K H B
-  obtain ⟨A,un⟩ := KP.exists_union K P
+  obtain_dep ⟨P,pp⟩ := KP.exists_pair K H B
+  obtain_dep ⟨A,un⟩ := KP.exists_union K P
   have a x : M.mem x A ↔ M.mem x H ∨ M.mem x B := by
     constructor
     · rintro hx
-      obtain ⟨y,yp,xy⟩ := (un x).mp hx
+      obtain_dep ⟨y,yp,xy⟩ := (un x).mp hx
       rcases (pp y).mp yp with rfl | rfl
       · exact .inl xy
       · exact .inr xy
@@ -103,15 +103,15 @@ theorem cl_support_collapse_l {W R H B : M.Domain} (ne : ∃ x, M.mem x W)
     rcases (a x).mp xa with xh | xb
     · exact ⟨H,xh,⟨fun y yh => (a y).mpr (.inl yh),fun z zh y ya yz => hc.2 z zh y (asub y ya) yz⟩,wh⟩
     · exact ⟨B,xb,⟨fun y yb => (a y).mpr (.inr yb),fun z zb y ya yz => hb.2 z zb y (asub y ya) yz⟩,wb⟩
-  obtain ⟨D,read,down,dw⟩ := cl_support_set_l Z adop aw n
+  obtain_dep ⟨D,read,down,dw⟩ := cl_support_set_l Z adop aw n
   have ex : Wc_ext_d D R := by
     intro x xd y yd eq
     let S := smdl_structure_l I (R := R) ne
     exact congrArg Subtype.val (ext.eq_of_same_members (⟨x,down.1 x xd⟩ : S.Domain) ⟨y,down.1 y yd⟩ fun t =>
       ⟨fun tx => (eq t.val (down.2 x xd t.val t.property tx)).mp tx,
        fun ty => (eq t.val (down.2 y yd t.val t.property ty)).mpr ty⟩)
-  obtain ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) dw ex
-  exact ⟨A,D,Y,e,a,adop,read,down,iso⟩
+  obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) dw ex
+  exact_pack ⟨A,D,Y,e,a,adop,read,down,iso⟩
 
 /-- 有序对的两个坐标在同一成员界内时，编码只需在该界上升两层。 -/
 theorem cl_support_pair_l {W R H : M.Domain} (ne : ∃ x, M.mem x W)

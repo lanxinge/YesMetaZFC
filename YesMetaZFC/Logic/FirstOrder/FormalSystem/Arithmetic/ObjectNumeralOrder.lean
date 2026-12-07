@@ -7,9 +7,9 @@ open ObjectNumeralReflection
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def body : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ (.fvar (.there .here))
+noncomputable def body : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ (.fvar (.there .here))
 
-def atPair {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def atPair {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (left right : SetTerm bound free) : SetFormula bound free :=
   let values := ObjectCodeInstantiation.prepend
     (.fvar (.there .here) : SetTerm bound (.set :: .set :: free)) (fun _ => .fvar .here)
@@ -19,7 +19,7 @@ def atPair {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
   forallNumeral left (forallNumeral (right.weakenFree SetSort.set)
     (signed graph truth code))
 
-def atRight {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
+noncomputable def atRight {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (right : SetTerm bound free) : SetFormula bound free :=
   forallNatural (atPair graph (.fvar .here) (right.weakenFree SetSort.set))
 

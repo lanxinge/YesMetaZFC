@@ -20,7 +20,7 @@ theorem od_min_exists_l (hZF : M.Models ZF) {x : M.Domain} (hx : Od_d x) : ∃ q
   let φ : UnarySchema 1 := { code := closedₛ od_eval_m (𝒞 := 𝒞) .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have sat q : φ.denote ρ q ↔ Od_eval_d I q x := readₛ od_eval_sat_l I hZF.1 _ _ _
-  obtain ⟨q, _, hq, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF ha) ((sat a).mpr ha)
+  obtain_dep ⟨q, _, hq, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF ha) ((sat a).mpr ha)
   exact ⟨q, (sat q).mp hq, fun r hr he => hm r hr ((sat r).mpr he)⟩
 
 theorem od_min_unique_l (hZF : M.Models ZF) {q r x}
@@ -40,7 +40,7 @@ set_predicate Od_pick_d / od_pick_m (A x) in M using I :=
 /-- 一个集合只要含有 OD 元素，就有规范选择值。 -/
 theorem od_pick_exists_l (hZF : M.Models ZF) {A : M.Domain} (hn : ∃ x, M.mem x A ∧ Od_d x) :
     ∃ x, Od_pick_d I A x := by
-  obtain ⟨x, hx, hOD⟩ := hn
+  obtain_dep ⟨x, hx, hOD⟩ := hn
   obtain ⟨q, hq⟩ := (od_code_range_l I hZF).mp hOD
   let φ : UnarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 1)
@@ -49,14 +49,14 @@ theorem od_pick_exists_l (hZF : M.Models ZF) {A : M.Domain} (hn : ∃ x, M.mem x
   have sat r : φ.denote ρ r ↔ ∃ y, M.mem y A ∧ Od_eval_d I r y := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, od_eval_sat_l I hZF.1]
     rfl
-  obtain ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF hq) ((sat q).mpr ⟨x, hx, hq⟩)
-  obtain ⟨y, hy, he⟩ := (sat r).mp hr
+  obtain_dep ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF hq) ((sat q).mpr ⟨x, hx, hq⟩)
+  obtain_dep ⟨y, hy, he⟩ := (sat r).mp hr
   exact ⟨y, hy, r, he, fun s hs z hz hh => hm s hs ((sat s).mpr ⟨z, hz, hh⟩)⟩
 
 theorem od_pick_unique_l (hZF : M.Models ZF) {A x y}
     (h : Od_pick_d I A x) (g : Od_pick_d I A y) : x = y := by
-  obtain ⟨hx, q, hq, hmin⟩ := h
-  obtain ⟨hy, r, hr, hmin'⟩ := g
+  obtain_dep ⟨hx, q, hq, hmin⟩ := h
+  obtain_dep ⟨hy, r, hr, hmin'⟩ := g
   rcases (od_eval_ordinal_l I hZF hq).trichotomy hZF.1 (od_eval_ordinal_l I hZF hr)
     (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) q r) with he | hqr | hrq
   · have eq := hZF.1.eq_of_same_members q r he; subst r

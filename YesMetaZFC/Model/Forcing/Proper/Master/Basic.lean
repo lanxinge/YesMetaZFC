@@ -17,7 +17,7 @@ theorem mstr_trace_l {N X Y q} (hX : M.MemberSubset B X)
     (hY : ∀ x, M.mem x Y ↔ M.mem x N ∧ M.mem x X) (hm : Mstr_d M B R z N q) :
     Mstr_d M B R z Y q := by
   refine ⟨hm.1, hm.2.1, fun D hD hd r hr => ?_⟩
-  obtain ⟨s, hsD, hsN, hc⟩ := hm.2.2 D ((hY D).mp hD).1 hd r hr
+  obtain_dep ⟨s, hsD, hsN, hc⟩ := hm.2.2 D ((hY D).mp hD).1 hd r hr
   exact ⟨s, hsD, (hY s).mpr ⟨hsN, hX s (hd.1 s hsD).1⟩, hc⟩
 
 /-- 接受主条件的任意泛型都在 N 内遇到 N 的每个实际稠密集。 -/
@@ -33,10 +33,10 @@ theorem mstr_generic_l (hZF : M.Models ZF) {N q U}
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
     rfl
-  obtain ⟨p, hp, s, hsD, hsN, hps⟩ := generic_pick_l hZF hU ⟨3, φ, ρ, hφ⟩ hq (by
+  obtain_dep ⟨p, hp, s, hsD, hsN, hps⟩ := generic_pick_l hZF hU ⟨3, φ, ρ, hφ⟩ hq (by
     intro r hr
-    obtain ⟨s, hsD, hsN, p, hpr, hps⟩ := hm.2.2 D hD hd r hr
-    exact ⟨p, hpr, s, hsD, hsN, hps⟩)
+    obtain_dep ⟨s, hsD, hsN, p, hpr, hps⟩ := hm.2.2 D hD hd r hr
+    exact_pack ⟨p, hpr, s, hsD, hsN, hps⟩)
   exact ⟨s, hsN, hsD, hU.upward p s hp (hd.1 s hsD).1 hps⟩
 
 end YesMetaZFC.Model.Forcing.Internal

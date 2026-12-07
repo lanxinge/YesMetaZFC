@@ -22,7 +22,7 @@ theorem pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
   obtain ⟨p, hp⟩ := ha
   obtain ⟨q, hq⟩ := hb
   obtain ⟨r, hr⟩ := hc
-  obtain ⟨d, _, _, hd⟩ := pc_apply_exists_l hM k hp hq hr hx
+  obtain_dep ⟨d, _, _, hd⟩ := pc_apply_exists_l hM k hp hq hr hx
   exact ⟨d, hd⟩
 
 theorem pc_rd_iter_l (hM : M.Models KPi) {U a Y : M.Domain}
@@ -38,7 +38,7 @@ theorem pc_rd_iter_l (hM : M.Models KPi) {U a Y : M.Domain}
   intro b ih
   apply (hψ b).mpr
   intro V hv x hx
-  obtain ⟨H, hs, hh⟩ := rd_iter_equation_l hM hv
+  obtain_dep ⟨H, hs, hh⟩ := rd_iter_equation_l hM hv
   have hc t (ht : M.mem t H) : Pc_coded_d t := ((hh t).mp ht).elim (hu t)
     (fun ⟨d, hd, W, hw, ht⟩ => (hψ d).mp (ih d hd) W hw t ht)
   exact ((hs x).mp hx).elim (hc x) (fun ⟨k, a, b, c, ha, hb, hd, h⟩ => pc_closed_l hM k (hc a ha) (hc b hb) (hc c hd) h)
@@ -57,12 +57,12 @@ theorem pc_jh_cover_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsOrdinal a) 
   intro b ih
   apply (hψ b).mpr
   intro hb V hv x hx
-  obtain ⟨d, hd, A, hA, Z, ⟨S, hs, ω, _, hz⟩, hx⟩ := (jh_value_equation_l hM hv x).mp hx
+  obtain_dep ⟨d, hd, A, hA, Z, ⟨S, hs, ω, _, hz⟩, hx⟩ := (jh_value_equation_l hM hv x).mp hx
   have cover : ∀ t, M.mem t S → Pc_coded_d t := by
     intro t ht
     rcases (hs t).mp ht with ht | he
     · exact (hψ d).mp (ih d hd) (hb.mem hd) A hA t ht
-    · obtain ⟨c, _, _, hc⟩ := pc_leaf_exists_l hM (hb.mem hd) hA
+    · obtain_dep ⟨c, _, _, hc⟩ := pc_leaf_exists_l hM (hb.mem hd) hA
       exact (hKP.1.eq_of_same_members t A he).symm ▸ (show Pc_coded_d A from ⟨c, hc⟩)
   exact pc_rd_iter_l hM cover hz x hx
 
@@ -80,7 +80,7 @@ theorem pc_eval_in_l_l (hM : M.Models KPi) {c x : M.Domain} (hx : Pc_eval_d c x)
   apply (hψ n).mpr
   rintro c x ⟨T, F, hf, hx⟩
   have child {d y} (hy : Pc_read_d F n d y) : L_d y := by
-    obtain ⟨m, hm, hy⟩ := hy
+    obtain_dep ⟨m, hm, hy⟩ := hy
     exact (hψ m).mp (ih m hm) d y ⟨T, F, hf, hy⟩
   rcases (hf.at_l hx).2.2.2.2 with ⟨a, _, _, ha, W, _, hw⟩ | ⟨k, a, _, b, _, d, _, u, _, v, _, w, _, _, ha, hb, hd, hx⟩
   · exact l_layer_l hM ⟨ha, (pc_jh_value_l a x).mp ⟨W, hw⟩⟩

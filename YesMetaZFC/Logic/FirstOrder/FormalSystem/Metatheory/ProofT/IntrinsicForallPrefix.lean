@@ -23,7 +23,7 @@ set_option autoImplicit false
 
 /-! ## 轨迹局部条件 -/
 
-def forall_prefix_formula_code_condition {bound free : SetContext}
+noncomputable def forall_prefix_formula_code_condition {bound free : SetContext}
     (depth formulaCode : SetTerm bound free) : SetFormula bound free :=
   (formulaCode ∈ₘ ωₘ ∧ₘ
       (formulaCode ∈ₘ syntax_formula_code_set_term)) ∧ₘ
@@ -46,7 +46,7 @@ theorem forall_prefix_formula_code_condition_delta0
       RelationSymbol.isFormulaCodeAt
       𝒂ₘ(depth, formulaCode))
 
-def forall_prefix_step_condition {bound free : SetContext}
+noncomputable def forall_prefix_step_condition {bound free : SetContext}
     (trace index : SetTerm bound free) : SetFormula bound free :=
   (trace ·ₘ index) ≐ₘ all_codeₘ(trace ·ₘ Sₘ(index))
 
@@ -89,7 +89,7 @@ theorem forall_prefix_step_condition_delta0
     (trace ·ₘ index)
     (all_codeₘ(trace ·ₘ Sₘ(index)))
 
-def forall_prefix_trace_body {bound free : SetContext}
+noncomputable def forall_prefix_trace_body {bound free : SetContext}
     (binderCount core code trace : SetTerm (SetSort.set :: bound) free) :
     SetFormula (SetSort.set :: bound) free :=
   let index : SetTerm (SetSort.set :: SetSort.set :: bound) free :=
@@ -174,7 +174,7 @@ theorem forall_prefix_trace_body_delta0
           (domₘ(trace)) (Sₘ(binderCount))))
       hRight
 
-def forall_prefix_code_condition {bound free : SetContext}
+noncomputable def forall_prefix_code_condition {bound free : SetContext}
     (binderCount core code : SetTerm bound free) : SetFormula bound free :=
   let binderCountOne := binderCount.weakenBound SetSort.set
   let coreOne := core.weakenBound SetSort.set

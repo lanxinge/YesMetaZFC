@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate It_strength_native_d / it_strength_m (ω κ L X F) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies it_strength_fields_read_l :=
   ⟪∃ K H, Fseq_space_d(ω,κ,K) ∧ Fseq_space_d(ω,L,H) ∧ Ex_strength0_fields_d(ω,κ,L,X,F,K,H)⟫
@@ -34,12 +34,12 @@ theorem it_strength_sat_l {d} (η : Env M d) (ω κ L X F : Term d) (hω : M.IsO
   · rintro ⟨K, H, sk, sl, valid⟩
     exact (read K H sk sl).mp valid
   · intro strength
-    obtain ⟨K, sk⟩ := ZF.fseq_space_exists_l I hZF hω (κ.eval η)
-    obtain ⟨H, sl⟩ := ZF.fseq_space_exists_l I hZF hω (L.eval η)
+    obtain_dep ⟨K, sk⟩ := ZF.fseq_space_exists_l I hZF hω (κ.eval η)
+    obtain_dep ⟨H, sl⟩ := ZF.fseq_space_exists_l I hZF hω (L.eval η)
     exact ⟨K, H, sk, sl, (read K H sk sl).mpr strength⟩
 
 /-- 所属模型的不可达性通过同一原关系读取，避免从节点条件推断传递性。 -/
-def it_inaccessible_m {d} (ω X R κ : Term d) : Formula 1 d :=
+noncomputable def it_inaccessible_m {d} (ω X R κ : Term d) : Formula 1 d :=
   rr_truth_m (𝒞 := kpair_convention_l) (sc_inaccessible_m (.bound 1) (.newest : Term 2)) X R
     (Fin.cases κ (fun _ => ω))
 
@@ -92,25 +92,25 @@ theorem it_pnice_sat_l {d} (η : Env M d) (ω c α T Q G E L : Term d) :
   · rintro ⟨tree, fn, levels, exactness, increasing⟩
     refine ⟨tree, fn, levels, ?_, increasing⟩
     intro i p κ ρ F hp pay
-    obtain ⟨a, X, R, ha, mx, trans, strength, card⟩ := exactness i p κ ρ F hp pay
+    obtain_dep ⟨a, X, R, ha, mx, trans, strength, card⟩ := exactness i p κ ρ F hp pay
     have strong := it_strength_sat_l hZF ((((((((η.push i).push p).push κ).push ρ).push F).push a).push X).push R)
         ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4) (.bound 1) (.bound 3)
         (by simpa only [Definitional.Term.eval_weaken] using tree.omega)
     have inaccessible := it_inaccessible_sat_l I ((((((((η.push i).push p).push κ).push ρ).push F).push a).push X).push R)
         ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1) .newest (.bound 4) mx
     simp only [Definitional.Term.eval_weaken, Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push] at strong inaccessible
-    exact ⟨a, X, R, ha, mx, trans, strong.mp strength, inaccessible.mp card⟩
+    exact_pack ⟨a, X, R, ha, mx, trans, strong.mp strength, inaccessible.mp card⟩
   · intro nice
     refine ⟨nice.tree, nice.function, nice.levels, ?_, nice.increasing⟩
     intro i p κ ρ F hp pay
-    obtain ⟨a, X, R, ha, mx, trans, strength, card⟩ := nice.exactness i p κ ρ F hp pay
+    obtain_dep ⟨a, X, R, ha, mx, trans, strength, card⟩ := nice.exactness i p κ ρ F hp pay
     have strong := it_strength_sat_l hZF ((((((((η.push i).push p).push κ).push ρ).push F).push a).push X).push R)
         ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4) (.bound 1) (.bound 3)
         (by simpa only [Definitional.Term.eval_weaken] using nice.tree.omega)
     have inaccessible := it_inaccessible_sat_l I ((((((((η.push i).push p).push κ).push ρ).push F).push a).push X).push R)
         ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1) .newest (.bound 4) mx
     simp only [Definitional.Term.eval_weaken, Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push] at strong inaccessible
-    exact ⟨a, X, R, ha, mx, trans, strong.mpr strength, inaccessible.mpr card⟩
+    exact_pack ⟨a, X, R, ha, mx, trans, strong.mpr strength, inaccessible.mpr card⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -119,9 +119,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Ic_quality_d (ω κ L F u U : M.Domain) : Prop := ∃ R,
+noncomputable def Ic_quality_d (ω κ L F u U : M.Domain) : Prop := ∃ R,
   M.IsOmega ω ∧ M.TransitiveSet U ∧ Smem_d I u U R ∧ It_local_d I ω U R κ L F ∧
     Ex_strength_d I ω κ L U F ∧ Sc_inaccessible_d ω U L
 
@@ -145,8 +145,8 @@ theorem ic_quality_sat_l {d} (η : Env M d) (ω κ L F u U : Term d) :
   simp only [Definitional.Term.eval_weaken] at strong inaccessible
   constructor
   · rintro ⟨hw, ht, code, loc, strength, card⟩
-    exact ⟨hw, ht, code, loc, (strong hw).mp strength, (inaccessible ht).mp card⟩
+    exact_pack ⟨hw, ht, code, loc, (strong hw).mp strength, (inaccessible ht).mp card⟩
   · rintro ⟨hw, ht, code, loc, strength, card⟩
-    exact ⟨hw, ht, code, loc, (strong hw).mpr strength, (inaccessible ht).mpr card⟩
+    exact_pack ⟨hw, ht, code, loc, (strong hw).mpr strength, (inaccessible ht).mpr card⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -45,7 +45,7 @@ theorem logical_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     have h := hQueries original hOriginal
     cases hKind : original.1 <;> simpa [hKind] using! h
 
-def logicalCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion packet : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable def logicalCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion packet : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 0 [z 𝒩, conclusion, packet]
 
 theorem of_logical_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -57,7 +57,7 @@ theorem of_logical_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     values_natural (fields := [z 𝒩, conclusion, packet]) (by simp [(omega_closed h𝒩).1, hc, hp])
   have hLocal : Holds ReducedProofPresentation.nodeTest.condition (logicalCode 𝒩 conclusion packet) := by
     apply (node_local_satisfies _).mpr
-    refine ⟨ObjectProofNode.logicalShape, (by simp [ObjectProofNode.shapes]), values, ?_, ?_, ?_⟩
+    refine_pack ⟨ObjectProofNode.logicalShape, (by simp [ObjectProofNode.shapes]), values, ?_, ?_, ?_⟩
     · intro i
       have h := expr_bound h𝒩 hValues ObjectProofNode.logicalShape.head
         ((by decide +kernel : ∀ i : Fin 3, i ∈ ObjectProofNode.logicalShape.head.variables) i)

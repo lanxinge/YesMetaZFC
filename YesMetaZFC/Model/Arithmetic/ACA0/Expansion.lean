@@ -10,8 +10,8 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0
 open Logic FirstOrder Logic.Arithmetic.ACA0
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
 theorem models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) :
     Theory.Models (expansion_l ℳ) theory_m := by
@@ -27,7 +27,7 @@ theorem models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logic.A
     rw [Formula.TrueIn, Logic.Arithmetic.Z2.set_induction_m, Formula.satisfies_forallFreeTop]
     intro X
     apply (Z2.induction_sat_m _ _).mpr
-    obtain ⟨P, θ, η, hθ⟩ := X.property
+    obtain_dep ⟨P, θ, η, hθ⟩ := X.property
     intro h
     exact induct_m hPA θ η X.val (fun n => (hθ n).symm) h.1 h.2
   | comprehension φ h =>

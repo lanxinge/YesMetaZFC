@@ -38,7 +38,7 @@ theorem tc_within_l (sep : Sep_schema_d M) {x V : M.Domain}
 
 theorem ZF.tc_exists_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) (x : M.Domain) : ∃ T, Tc_d (M := M) x T := by
-  obtain ⟨_, V, hV, hxV⟩ := v_cover_l I hZF x
+  obtain_dep ⟨_, V, hV, hxV⟩ := v_cover_l I hZF x
   exact tc_within_l (ZF.separates_l hZF) (v_transitive_l I hV) hxV
 
 end YesMetaZFC.SetTheory

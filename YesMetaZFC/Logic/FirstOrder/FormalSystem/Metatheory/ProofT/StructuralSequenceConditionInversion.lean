@@ -22,6 +22,7 @@ set_option autoImplicit false
 
 /-! ## 条件分解 -/
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 直接结构码条件的四个数学组成部分。 -/
 structure ObjectSequenceConditionParts
     {T : SetTheory}
@@ -74,7 +75,7 @@ theorem structural_proof_sequence_code_condition_parts
 /-! ## 轨迹见证 -/
 
 /-- 结构码轨迹存在式的规范见证上下文。 -/
-def object_sequence_code_trace_context
+noncomputable def object_sequence_code_trace_context
     {free : SetContext}
     (Γ : Context signature free)
     (sequence code : SetOpenTerm free) :
@@ -88,10 +89,11 @@ def object_sequence_code_trace_context
     FreshVariable.extendContext SetSort.set Γ
 
 /-- 结构码轨迹存在式的规范见证项。 -/
-def object_sequence_code_trace_term
+noncomputable def object_sequence_code_trace_term
     {free : SetContext} : SetOpenTerm (SetSort.set :: free) :=
   FreshVariable.newest (σ := signature) (free := free) SetSort.set
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 规范轨迹见证携带的全部直接数学分量。 -/
 structure ObjectSequenceTraceParts
     {T : SetTheory}

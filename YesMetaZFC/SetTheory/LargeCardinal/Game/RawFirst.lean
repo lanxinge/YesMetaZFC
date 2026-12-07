@@ -15,8 +15,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_raw_request_d.reset_l
     {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k D r q c₀ n m T Q G E Λ d o f x : M.Domain}
@@ -60,23 +60,20 @@ theorem Tg_raw_request_d.reset_l
       (∀ i a, M.PairMember I i a D' ↔ M.PairMember I i a D ∨ i = k ∧ a = rr) ∧
       Tg_prefix_d I k' A P R₂ C₂ (b 4) (b 3) (b 20) z₂ q₂ f' ∧ Fseq_end_d I ω f' f y := by
   have reset := request.reset_checked_l hZFC root cut tree hm qn mn qr lf levels empty prior
-  refine match reset with
-  | ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
-      θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,rest⟩ => ?_
-  refine match rest with
-  | ⟨θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
+  obtain_dep ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
+      θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,
+      θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
       function,levels₂,entries,rowLink,_,target,certificate,embed,rootMap,composition,critical,
-      l,Vc,Dc,t,_,_,rest⟩ => ?_
-  refine match rest with
-  | ⟨w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,
+      l,Vc,Dc,t,_,_,
+      w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,
       γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
-      _,_,_,_,_,_,_,_,answered⟩ => ?_
+      _,_,_,_,_,_,_,_,answered⟩ := reset
   have native := ZFC.models_zf_l (certificate.native_l I hZF tree.omega)
-  obtain ⟨k',D',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
+  obtain_dep ⟨k',D',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
     answered.input_l hZF current target.2.1 native nd ι₂ τ u
       ⟨m,d,N,R,w,η,C,L,W,r₁,q₁⟩ ⟨o,θ,Q₂,G₂,Λ₂⟩ index hw rootMap.1.2
       carrier letters restriction play input
-  refine ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
+  refine_pack ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
     θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,
     θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
     function,levels₂,entries,rowLink,certificate,embed,rootMap,composition,critical,
@@ -100,8 +97,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_raw_request_d.first_l
     {ω S₀ Xᵣ Rᵣ wr γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k H r q c₀ n m T Q G E Λ c o : M.Domain}
@@ -198,65 +195,38 @@ theorem Tg_raw_request_d.first_l
   intro right ground hN Nn Cn
   have native := ZFC.models_zf_l ground
   let wn : Nn.Domain := ⟨w,request.context.omega_mem⟩
-  obtain ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,prepared⟩ := request.prepare_l hZFC root tree qn mn qr ne
-  obtain ⟨mx,saved,name,baseOld,_,left,zx,_,vs,code,hwold,prepared⟩ := prepared
-  obtain ⟨l₀,V₀,Γ₀,gold,oldCommon,oldSquare,_,Δ,b,_,back,_,_,inverse,prepared⟩ := prepared
-  refine prepared.elim fun nc prepared => prepared.elim fun ι prepared => ?_
-  obtain ⟨eq,issued,prepared⟩ := prepared
-  refine prepared.elim fun ν prepared => ?_
-  obtain ⟨seed,result,arity,boundEq,newEq,oldLinks,prepared⟩ := prepared
-  refine prepared.elim fun ε₀ prepared => ?_
-  obtain ⟨reply,replyω,replyN,replyLt,replyMem,replyEmpty,prepared⟩ := prepared
-  refine prepared.elim fun s h => h.elim fun t h => h.elim fun a prepared => ?_
-  obtain ⟨play,short,size,labels,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,_,β,_,_,_,_,_,_,raw⟩ := prepared
+  obtain_dep ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,
+    mx,saved,name,baseOld,_,left,zx,_,vs,code,hwold,
+    l₀,V₀,Γ₀,gold,oldCommon,oldSquare,_,Δ,b,_,back,_,_,inverse,
+    nc,ι,eq,issued,ν,seed,result,arity,boundEq,newEq,oldLinks,
+    ε₀,reply,replyω,replyN,replyLt,replyMem,replyEmpty,
+    s,t,a,play,short,size,labels,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,_,β,_,_,_,_,_,_,raw⟩ :=
+    request.prepare_l hZFC root tree qn mn qr ne
   have hwι : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have hwν : (ν.bound 0).val = wn := Subtype.ext ((congrArg (fun x => x.val.val) (newEq 0)).trans hwι)
   have links : ∀ i : Fin 4, ν.bound ([0,8,9,13].get i) = ι.bound ([0,24,28,25].get i) :=
     Fin.cases (newEq 0) (Fin.cases (newEq 2) (Fin.cases (newEq 3) (Fin.cases (newEq 4) (fun i => Fin.elim0 i))))
-  obtain ⟨γp,Vγp,tp,parentSlice,_,_⟩ := baseOld
-  obtain ⟨Xc,Kc,Rc,L,F,cN,dN,Nc,Tc,jN,κc,Uc,Dc,uc,
+  obtain_dep ⟨γp,Vγp,tp,parentSlice,_,_⟩ := baseOld
+  obtain_dep ⟨Xc,Kc,Rc,L,F,cN,dN,Nc,Tc,jN,κc,Uc,Dc,uc,
     rankX,source,hLδ,hκL,hτL,hχL,loc,card,strong,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,subtypec⟩ := raw
   let src : Env Nn 17 := ⟨fun i => [wn,(ν.bound 3).val,κc,(ν.bound 8).val,(ν.bound 9).val,Uc,
     (ν.bound 13).val,(ν.bound 14).val,(ν.bound 16).val,uc,(ν.bound 21).val,(ν.bound 22).val,
     (ν.bound 23).val,(ν.bound 24).val,(ν.bound 25).val,(ν.bound 26).val,(ν.bound 27).val].get i,fun _ => wn⟩
-  have stage := subtypec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  refine stage.elim fun Ls h => h.elim fun Js h => h.elim fun Os h => h.elim fun Zs h =>
-    h.elim fun Ds h => h.elim fun ps h => h.elim fun Vs h => h.elim fun Ws h => h.elim fun qs h =>
-    h.elim fun d h => h.elim fun P h => h.elim fun S h => h.elim fun j h => h.elim fun q' h =>
-    h.elim fun p stage => ?_
-  have factory := stage.1
-  refine stage.2.elim fun mp₀ h => h.elim fun Ac h => h.elim fun Qc h => h.elim fun Bc h =>
-    h.elim fun ec h => h.elim fun Dp h => h.elim fun Γp h => h.elim fun ts stage => ?_
-  have collapse := stage.1
-  have domain := stage.2.1
-  have pool := stage.2.2.2.1
-  have present := stage.2.2.2.2.1
-  refine stage.2.2.2.2.2.2.2.elim fun native17 stage => ?_
-  have nativePoints := stage.1
-  refine stage.2.2.elim fun η' h => h.elim fun C' h => h.elim fun L' h => h.elim fun U' h =>
-    h.elim fun r' stage => ?_
-  have iw := stage.1
-  have iη := stage.2.1
-  have iC := stage.2.2.1
-  refine stage.2.2.2.2.2.2.elim fun saved' h => h.elim fun nd h => h.elim fun ρ h => h.elim fun σ stage => ?_
-  have code' := stage.1
-  have round := stage.2.1
-  have recordPoints := stage.2.2.1
-  have reflected := stage.2.2.2.1
-  have subtype := stage.2.2.2.2.1
-  have prior := stage.2.2.2.2.2.1
-  have program := stage.2.2.2.2.2.2
+  obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d,P,S,j,q',p,
+    factory,mp₀,Ac,Qc,Bc,ec,Dp,Γp,ts,
+    collapse,domain,_,pool,present,_,_,native17,
+    nativePoints,_,η',C',L',U',r',
+    iw,iη,iC,_,_,_,saved',nd,ρ,σ,
+    code',round,recordPoints,reflected,subtype,prior,program⟩ := subtypec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have omegaOld : Rd_entry_d w row.w b := hwold ▸ oldLinks 0
-  have advanced :=
+  obtain_dep ⟨mp,target,embed,rootMap,_,rootComp,_,θ,T₁,Q₁,G₁,E₁,Λ₁,next,extension,node,edge,move,rootEdge,
+    lf₁,levels₁,entries,critical,
+    U,rankU,readU,small,l,V,Γ,g,common,restrict,endpoint,layer,Bp,fullPool,z',numbers,
+    pointω,Pκ,rankK,lowSquare,bκ,κ',pointκ,edgeκ,boundκ,ordκ,γ',Vγ',tγ',iγ,iVγ,_,slice',_,omegaSlice',_,roots⟩ :=
     factory.continue_step_l hZF mx mn hN ⟨V₀,oldCommon.right_rank.2.1⟩ wn (ν.bound 1).val L F β Xc Kc jN
       Ac Qc Bc ec collapse domain pool.1.1.1 present root tree hm link.2.1 qn qr link.2.2.1 request.origin
       lf levels slice omegaSlice lower hκL oldSquare inverse (fun x hx => ((cut.carrier x).mp hx).1)
       omegaOld iw parentSlice.context iC
-  refine advanced.elim fun mp advanced => ?_
-  obtain ⟨target,embed,rootMap,_,rootComp,_,θ,T₁,Q₁,G₁,E₁,Λ₁,next,extension,node,edge,move,rootEdge,
-    lf₁,levels₁,entries,critical,advanced⟩ := advanced
-  obtain ⟨U,rankU,readU,small,l,V,Γ,g,common,restrict,endpoint,layer,Bp,fullPool,z',numbers,
-    pointω,Pκ,rankK,lowSquare,bκ,κ',pointκ,edgeκ,boundκ,ordκ,γ',Vγ',tγ',iγ,iVγ,_,slice',_,omegaSlice',_,roots⟩ := advanced
   let Pn := smdl_structure_l I (R := S) mp.2.1
   let Cp : Pn.Domain := ⟨C',saved'.context.member⟩
   have targetZF := ZFC.models_zf_l (target.native_l I hZF tree.omega)
@@ -267,7 +237,7 @@ theorem Tg_raw_request_d.first_l
   have limitC : Pn.IsLimitOrdinal ⟨η',saved'.context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => (⟨η',saved'.context.height⟩ : Pn.Domain))).mp saved'.context.limit)
-  obtain ⟨oldBound,regularP⟩ := tg_round_control_l hP rankC limitC fp nd ρ round
+  obtain_dep ⟨oldBound,regularP⟩ := tg_round_control_l hP rankC limitC fp nd ρ round
   have eqκ : κ' = (ρ.bound 15).val.val := by
     have e := back.1.1.2 (ν.bound 1).val.val bκ (vs 15) pointκ (oldLinks 2)
     exact embed.1.1.1.2 (vs 15) κ' _ (e ▸ edgeκ) (recordPoints 15)
@@ -295,11 +265,11 @@ theorem Tg_raw_request_d.first_l
   have highχ : Rd_entry_d χ L.val R := boundEq ▸ hχL
   have highτ : Rd_entry_d (ι.bound 24).val.val L.val R :=
     Eq.mp (congrArg (fun x => Rd_entry_d x.val.val L.val R) (newEq 2)) hτL
-  obtain ⟨Xr,Rr,wroot,Kroot,zroot,mroot,_,rootNumbers⟩ := (tree.sources o c₀ qr).objects
-  obtain ⟨eX,eR⟩ := smdl_unique_l I mroot root.model
+  obtain_dep ⟨Xr,Rr,wroot,Kroot,zroot,mroot,_,rootNumbers⟩ := (tree.sources o c₀ qr).objects
+  obtain_dep ⟨eX,eR⟩ := smdl_unique_l I mroot root.model
   subst Xr Rr
   have alphabet : Rd_entry_d A₀ (ι.bound 6).val.val q := (eq 6).symm ▸ request.alphabet
-  obtain ⟨ψ,ε,ζ,queries,coords,queryPlay,lowShort,lowLabels,candidate,targetQueries,candidatePoints,queryPoints,
+  obtain_dep ⟨ψ,ε,ζ,queries,coords,queryPlay,lowShort,lowLabels,candidate,targetQueries,candidatePoints,queryPoints,
     candidateω,queryω,finite,nodeQuery,maxQuery,scopeQuery,emptyQuery⟩ :=
     common.continue_candidate_l hZF tree.omega root mn mp right rootMap rootNumbers request.numbers numbers
       request.context saved'.context cut slice slice' roots
@@ -336,26 +306,26 @@ theorem Tg_raw_request_d.first_l
     (rootComp.2 S₀ _).mpr ⟨vs 19,name vs code,recordPoints 19⟩
   have facts := seed
   simp only [tc_seed0_m] at facts
-  obtain ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
+  obtain_dep ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l fs.transitive nc hN (ν.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)
   have before : Nn.mem (ν.bound 1).val (ν.bound 8).val := ((Formula.satisfies_conj_iff ..).mp exceedsν).1
   have targetLower x (hx : Rd_entry_d x γ' S) : Rd_entry_d x (ε.bound 3).val.val S := by
-    obtain ⟨y,hy,yx⟩ := (common.pred γ γ' iγ x).mp hx
+    obtain_dep ⟨y,hy,yx⟩ := (common.pred γ γ' iγ x).mp hx
     have h := limitν.1.transitive (ν.bound 1).val before ⟨y,(mn.2.2.2 y γ hy).1⟩ (lower y hy)
     have h' : Rd_entry_d y (ι.bound 24).val.val R :=
       Eq.mp (congrArg (fun x => Rd_entry_d y x.val.val R) (newEq 2)) h
     exact (common.pred _ _ (candidatePoints 3) x).mpr ⟨y,h',yx⟩
-  refine ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,mx,saved,name,vs,code,?_⟩
-  refine ⟨nc,ι,ν,eq,issued,seed,result,arity,boundEq,newEq,?_⟩
-  refine ⟨s,t,a,play,short,size,labels,b,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,?_⟩
-  refine ⟨L,U,rankU,small,cofinal,highχ,highτ,?_⟩
-  refine ⟨θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j,q',p,next,extension,node,edge,move,rootEdge,lf₁,levels₁,entries,?_⟩
-  refine ⟨mp,target,embed,rootMap,rootComp,critical,?_⟩
-  refine ⟨l,V,Γ,g,common,roots,Bp,ts,fullPool,restrict,endpoint,layer,Pκ,rankK,lowSquare,?_⟩
-  refine ⟨(native17.bound 0).val,η',C',L',U',r',z',iw,iη,iC,numbers,pointω,saved',?_⟩
-  refine ⟨nd,ρ,σ,code',round,recordPoints,oldTree,subtype,prior,program,points5,programs,bound,inside,?_⟩
-  exact ⟨γ',Vγ',tγ',iγ,iVγ,slice',omegaSlice',ψ,ε,ζ,queries,coords,queryPlay,lowShort,lowLabels,candidate,targetQueries,
+  refine_pack ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,mx,saved,name,vs,code,?_⟩
+  refine_pack ⟨nc,ι,ν,eq,issued,seed,result,arity,boundEq,newEq,?_⟩
+  refine_pack ⟨s,t,a,play,short,size,labels,b,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,?_⟩
+  refine_pack ⟨L,U,rankU,small,cofinal,highχ,highτ,?_⟩
+  refine_pack ⟨θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j,q',p,next,extension,node,edge,move,rootEdge,lf₁,levels₁,entries,?_⟩
+  refine_pack ⟨mp,target,embed,rootMap,rootComp,critical,?_⟩
+  refine_pack ⟨l,V,Γ,g,common,roots,Bp,ts,fullPool,restrict,endpoint,layer,Pκ,rankK,lowSquare,?_⟩
+  refine_pack ⟨(native17.bound 0).val,η',C',L',U',r',z',iw,iη,iC,numbers,pointω,saved',?_⟩
+  refine_pack ⟨nd,ρ,σ,code',round,recordPoints,oldTree,subtype,prior,program,points5,programs,bound,inside,?_⟩
+  exact_pack ⟨γ',Vγ',tγ',iγ,iVγ,slice',omegaSlice',ψ,ε,ζ,queries,coords,queryPlay,lowShort,lowLabels,candidate,targetQueries,
     candidatePoints,queryPoints,candidateω,queryω,finite,nodeQuery,maxQuery,scopeQuery,emptyQuery,targetLower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

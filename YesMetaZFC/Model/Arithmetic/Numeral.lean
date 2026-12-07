@@ -12,12 +12,12 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-def value_l : Nat → num_l ℳ
+noncomputable def value_l : Nat → num_l ℳ
   | 0 => zero_l ℳ
   | n + 1 => succ_l (value_l n)
 
 /-- 标准初段由外部自然数索引的数码组成。 -/
-def Std_d (a : num_l ℳ) : Prop := ∃ k, a = value_l k
+noncomputable def Std_d (a : num_l ℳ) : Prop := ∃ k, a = value_l k
 
 theorem eval_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ) (n : Nat) :
     (numeral_m n).eval η = value_l n := by

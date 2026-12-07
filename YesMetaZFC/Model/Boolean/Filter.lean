@@ -9,12 +9,14 @@ import YesMetaZFC.Model.Boolean.Algebra
 namespace YesMetaZFC.Model.Boolean
 universe u
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Filter_l {B : Type u} (𝔹 : BA_alg B) where
   mem : B → Prop
   top_mem : mem 𝔹.top
   upward : ∀ {a b}, mem a → 𝔹.le a b → mem b
   meet_mem : ∀ {a b}, mem a → mem b → mem (𝔹.meet a b)
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Ideal_l {B : Type u} (𝔹 : BA_alg B) where
   mem : B → Prop
   bot_mem : mem 𝔹.bot
@@ -24,9 +26,9 @@ structure Ideal_l {B : Type u} (𝔹 : BA_alg B) where
 namespace Filter_l
 variable {B : Type u} {𝔹 : BA_alg B}
 
-def Proper_l (F : Filter_l 𝔹) : Prop := ¬ F.mem 𝔹.bot
-def Extends_l (F G : Filter_l 𝔹) : Prop := ∀ a, F.mem a → G.mem a
-def Maximal_l (F : Filter_l 𝔹) : Prop :=
+noncomputable def Proper_l (F : Filter_l 𝔹) : Prop := ¬ F.mem 𝔹.bot
+noncomputable def Extends_l (F G : Filter_l 𝔹) : Prop := ∀ a, F.mem a → G.mem a
+noncomputable def Maximal_l (F : Filter_l 𝔹) : Prop :=
   F.Proper_l ∧ ∀ G, F.Extends_l G → G.Proper_l → G.Extends_l F
 
 theorem ext_l {F G : Filter_l 𝔹} (h : ∀ a, F.mem a ↔ G.mem a) : F = G := by
@@ -34,7 +36,7 @@ theorem ext_l {F G : Filter_l 𝔹} (h : ∀ a, F.mem a ↔ G.mem a) : F = G := 
   congr
   exact funext (fun a => propext (h a))
 
-def principal_l (a : B) : Filter_l 𝔹 where
+noncomputable def principal_l (a : B) : Filter_l 𝔹 where
   mem b := 𝔹.le a b
   top_mem := 𝔹.le_top a
   upward h k := 𝔹.le_trans h k
@@ -45,7 +47,7 @@ theorem principal_proper_l (a : B) :
   ⟨fun h k => h (k ▸ 𝔹.le_refl _), fun h k => h (𝔹.le_antisymm k (𝔹.bot_le _))⟩
 
 /-- 所有包含生成集的滤子的交；不要求生成集可枚举。 -/
-def generated_l (S : B → Prop) : Filter_l 𝔹 where
+noncomputable def generated_l (S : B → Prop) : Filter_l 𝔹 where
   mem a := ∀ F : Filter_l 𝔹, (∀ b, S b → F.mem b) → F.mem a
   top_mem F _ := F.top_mem
   upward h k F hF := F.upward (h F hF) k
@@ -58,7 +60,7 @@ theorem generated_le_l {S : B → Prop} (F : Filter_l 𝔹)
     (h : ∀ a, S a → F.mem a) : (generated_l S).Extends_l F := fun _ k => k F h
 
 /-- 添入一个元素后的显式滤子；用于不依赖选择的极大性论证。 -/
-def adjoin_l (F : Filter_l 𝔹) (a : B) : Filter_l 𝔹 where
+noncomputable def adjoin_l (F : Filter_l 𝔹) (a : B) : Filter_l 𝔹 where
   mem b := ∃ c, F.mem c ∧ 𝔹.le (𝔹.meet c a) b
   top_mem := ⟨𝔹.top, F.top_mem, 𝔹.le_top _⟩
   upward := fun ⟨c, hc, h⟩ k => ⟨c, hc, 𝔹.le_trans h k⟩
@@ -104,7 +106,7 @@ theorem maximal_iff_l (F : Filter_l 𝔹) :
     · exact h₂
     · exact False.elim (G.not_neg_l h₁ ha (hG _ h₂))
 
-def dual_l (F : Filter_l 𝔹) : Ideal_l 𝔹 where
+noncomputable def dual_l (F : Filter_l 𝔹) : Ideal_l 𝔹 where
   mem a := F.mem (𝔹.neg a)
   bot_mem := F.top_mem
   downward h k := F.upward h (𝔹.neg_antitone k)
@@ -117,11 +119,11 @@ end Filter_l
 namespace Ideal_l
 variable {B : Type u} {𝔹 : BA_alg B}
 
-def Proper_l (I : Ideal_l 𝔹) : Prop := ¬ I.mem 𝔹.top
-def Prime_l (I : Ideal_l 𝔹) : Prop :=
+noncomputable def Proper_l (I : Ideal_l 𝔹) : Prop := ¬ I.mem 𝔹.top
+noncomputable def Prime_l (I : Ideal_l 𝔹) : Prop :=
   I.Proper_l ∧ ∀ a b, I.mem (𝔹.meet a b) → I.mem a ∨ I.mem b
 
-def dual_l (I : Ideal_l 𝔹) : Filter_l 𝔹 where
+noncomputable def dual_l (I : Ideal_l 𝔹) : Filter_l 𝔹 where
   mem a := I.mem (𝔹.neg a)
   top_mem := by
     change I.mem (𝔹.neg (𝔹.neg 𝔹.bot))

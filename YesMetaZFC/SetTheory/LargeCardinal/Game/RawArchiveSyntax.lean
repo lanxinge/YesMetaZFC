@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_raw_archive_row_d.from_values_d {α : Type u} (v : Fin 11 → α) : Tg_raw_archive_row_d α :=
+noncomputable def Tg_raw_archive_row_d.from_values_d {α : Type u} (v : Fin 11 → α) : Tg_raw_archive_row_d α :=
   ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,v 8,v 9,v 10⟩
 
 @[simp] theorem Tg_raw_archive_row_d.values_from_l {α : Type u} (v : Fin 11 → α) :
@@ -35,7 +35,7 @@ set_predicate existing Tg_raw_saved_view_d / tg_raw_saved_view0_m (X R w U q g N
 
 theorem tg_raw_saved_view0_closed_l : tg_raw_saved_view0_m.FreeClosed := tg_raw_saved_view0_m_freeClosed
 
-def tg_raw_saved_view_m {d} (r : Fin 17 → Term d) : Formula 1 d := tg_raw_saved_view0_m.bind r
+noncomputable def tg_raw_saved_view_m {d} (r : Fin 17 → Term d) : Formula 1 d := tg_raw_saved_view0_m.bind r
 
 @[simp] theorem tg_raw_saved_view_closed_l {d} (r : Fin 17 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_saved_view_m r).FreeClosed :=

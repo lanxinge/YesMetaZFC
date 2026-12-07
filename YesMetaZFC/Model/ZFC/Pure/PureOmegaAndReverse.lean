@@ -16,7 +16,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature PureF
 universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
-def omegaBody : Project.Formula 1 1 := Project.Formula.isOmega (.bound 0)
+noncomputable def omegaBody : Project.Formula 1 1 := Project.Formula.isOmega (.bound 0)
 
 theorem omegaBody_closed : omegaBody.FreeClosed := by
   simp [omegaBody, Project.Formula.isOmega, Project.Formula.isInductive, Project.Formula.isEmpty,
@@ -24,7 +24,7 @@ theorem omegaBody_closed : omegaBody.FreeClosed := by
     Project.Formula.subset, _root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed,
     _root_.YesMetaZFC.SetTheory.Definitional.Term.newest]
 
-def omegaGraph : Formula ℒ [] [setSort] := PureProjectTemplate.toPure omegaBody omegaBody_closed
+noncomputable def omegaGraph : Formula ℒ [] [setSort] := PureProjectTemplate.toPure omegaBody omegaBody_closed
 
 theorem omega_correct (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
     omegaGraph.satisfies (templateEnv (.cons output .nil)) ↔
@@ -43,13 +43,13 @@ theorem omega_membership_spec (hℳ : Theory.Models ℳ theory) (output : Carrie
     exact ⟨fun hMember inductiveSet hInductive => hOmega.2 inductiveSet hInductive element hMember,
       fun hMember => hMember output hOmega.1⟩
   · intro hSpec
-    obtain ⟨omega, hOmega⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_omega (project_modelsZF hℳ)
+    obtain_dep ⟨omega, hOmega⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_omega (project_modelsZF hℳ)
     have hEq : output = omega := extensionality hℳ output omega (fun element =>
       (hSpec element).trans ⟨fun h => h omega hOmega.1,
         fun h inductiveSet hInductive => hOmega.2 inductiveSet hInductive element h⟩)
     exact hEq ▸ hOmega
 
-def reverseBody : Formula ℒ [] [setSort, setSort] :=
+noncomputable def reverseBody : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
     .conj (code (.fvar (.there .here)) (.bvar (.there .here)) (.bvar .here))
       (code (.fvar .here) (.bvar .here) (.bvar (.there .here)))
@@ -61,7 +61,7 @@ theorem reverseBody_correct (output input : Carrier ℳ) :
   rfl
 
 /-- 原反转定义没有有序对 guard；总投影的任意输入值都必须进入反转结果。 -/
-def reverseGraph : Formula ℒ [] [setSort, setSort] :=
+noncomputable def reverseGraph : Formula ℒ [] [setSort, setSort] :=
   .existsE setSort <| .existsE setSort <|
     .conj (applyTemplate (PureRelationFunctions.graph .leftProjection)
       (.cons (.bvar (.there .here)) (.cons (.fvar (.there .here)) .nil))) <|
@@ -97,7 +97,7 @@ inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | omega : Primitive .omega
   | orderedPairReverse : Primitive .orderedPairReverse
 
-def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol) :
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   match primitive with
   | .omega => omegaGraph
@@ -111,7 +111,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
   cases primitive with
   | omega =>
     cases args
-    obtain ⟨omega, hOmega⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_omega (project_modelsZF hℳ)
+    obtain_dep ⟨omega, hOmega⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_omega (project_modelsZF hℳ)
     refine ⟨omega, (omega_correct hℳ omega).mpr hOmega, ?_⟩
     intro other hOther
     have hOtherOmega := (omega_correct hℳ other).mp hOther
@@ -120,12 +120,12 @@ theorem functional (hℳ : Theory.Models ℳ theory)
   | orderedPairReverse =>
     cases args with | cons input tail =>
     cases tail
-    obtain ⟨left, hLeft, hLeftUnique⟩ := PureRelationFunctions.functional hℳ .leftProjection (.cons input .nil)
-    obtain ⟨right, hRight, hRightUnique⟩ := PureRelationFunctions.functional hℳ .rightProjection (.cons input .nil)
-    obtain ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ right left
+    obtain_dep ⟨left, hLeft, hLeftUnique⟩ := PureRelationFunctions.functional hℳ .leftProjection (.cons input .nil)
+    obtain_dep ⟨right, hRight, hRightUnique⟩ := PureRelationFunctions.functional hℳ .rightProjection (.cons input .nil)
+    obtain_dep ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ right left
     refine ⟨output, (reverse_graph_correct output input).mpr ⟨left, right, hLeft, hRight, hOutput⟩, ?_⟩
     intro other hOther
-    obtain ⟨otherLeft, otherRight, hOtherLeft, hOtherRight, hOtherCode⟩ := (reverse_graph_correct other input).mp hOther
+    obtain_dep ⟨otherLeft, otherRight, hOtherLeft, hOtherRight, hOtherCode⟩ := (reverse_graph_correct other input).mp hOther
     have hLeftEq := hLeftUnique otherLeft hOtherLeft
     have hRightEq := hRightUnique otherRight hOtherRight
     subst otherLeft; subst otherRight

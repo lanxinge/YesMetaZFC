@@ -82,7 +82,7 @@ theorem rule_intro_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2))
     (hPremises : ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise)) :
     Witness (ObjectHorn.step rules) (exprValue 𝒩 values rule.head) := by
-  obtain ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 _ (horn_monotone rules)
+  obtain_dep ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 _ (horn_monotone rules)
     (rule.premises.map (exprValue 𝒩 values)) (by
       intro root hRoot
       obtain ⟨premise, hp, rfl⟩ := List.mem_map.mp hRoot
@@ -91,7 +91,7 @@ theorem rule_intro_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ⟨rule, hRule, (rule_satisfies rule _ trace).mpr ⟨values,
       hBounds, rfl, hGuards,
       (fun premise hp => hMembers _ (List.mem_map.mpr ⟨premise, hp, rfl⟩))⟩⟩
-  obtain ⟨extended, hBound, _, hRoot, hExtended⟩ := insert h𝒩 _ (horn_monotone rules)
+  obtain_dep ⟨extended, hBound, _, hRoot, hExtended⟩ := insert h𝒩 _ (horn_monotone rules)
     hTrace (expr_natural h𝒩 hValues rule.head) hClosed hRow
   exact ⟨extended, hBound, hRoot, hExtended⟩
 

@@ -14,11 +14,11 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 策略的定义域恰为该玩家负责的全部内部有限历史。 -/
-def Gm_turns_d (I : kpair_convention_l.Interpretation M) (b : Bool)
+noncomputable def Gm_turns_d (I : kpair_convention_l.Interpretation M) (b : Bool)
     (ω A F O : M.Domain) : Prop :=
   ∀ s, M.mem s O ↔ M.mem s F ∧ ∃ n, M.mem n ω ∧ Fn0_d n A s ∧ Gm_turn_d I b ω n
 
-def Gm_strategy_d (I : kpair_convention_l.Interpretation M) (b : Bool)
+noncomputable def Gm_strategy_d (I : kpair_convention_l.Interpretation M) (b : Bool)
     (ω A F σ : M.Domain) : Prop := ∃ O, Gm_turns_d I b ω A F O ∧ Fn0_d O A σ
 
 /-- 分离只读取有限历史的实际长度和回合，不涉及任何收益性质。 -/
@@ -71,7 +71,7 @@ theorem Gm_turns_d.empty_l (hZF : M.Models ZF) {ω A F e : M.Domain}
   rintro ⟨_,n,_,fn,odd⟩
   have hn : ∀ i, ¬ M.mem i n := by
     intro i hi
-    obtain ⟨a,ha,_⟩ := fn.2.1 i hi
+    obtain_dep ⟨a,ha,_⟩ := fn.2.1 i hi
     exact empty a ha
   exact (odd (gm_even_zero_l (kp_pair_l (ZF.modelsKP hZF)) hZF hw hn)).elim
 
@@ -80,12 +80,12 @@ theorem gm_ii_empty_l (hZF : M.Models ZF) {ω A F : M.Domain}
     (hw : M.IsOmega ω) (empty : ∀ a, ¬ M.mem a A) :
     ∃ σ, Gm_strategy_d (kp_pair_l (ZF.modelsKP hZF)) false ω A F σ ∧
       ∀ f, ¬ Fn0_d ω A f := by
-  obtain ⟨e,he,heω⟩ := hw.1.1
+  obtain_dep ⟨e,he,heω⟩ := hw.1.1
   have fn : Fn0_d e A e := ⟨fun p hp => (he p hp).elim,
     fun s hs => (he s hs).elim,fun s hs => (he s hs).elim⟩
   refine ⟨e,⟨e,Gm_turns_d.empty_l hZF hw empty he,fn⟩,?_⟩
   intro f input
-  obtain ⟨a,ha,_⟩ := input.2.1 e heω
+  obtain_dep ⟨a,ha,_⟩ := input.2.1 e heω
   exact empty a ha
 
 /-- 实际非空总策略构造自动给出任意字母表上的 II 策略，空集分支无需备用字母。 -/
@@ -98,12 +98,12 @@ theorem gm_ii_strategy_l (hZF : M.Models ZF) {ω A F : M.Domain} {P : M.Domain �
   classical
   by_cases inhabited : ∃ a, M.mem a A
   · obtain ⟨a,ha⟩ := inhabited
-    obtain ⟨σ,full,property⟩ := produce a ha
+    obtain_dep ⟨σ,full,property⟩ := produce a ha
     obtain ⟨O,turns⟩ := gm_turns_l hZF false ω A F
-    obtain ⟨τ,fn,cut⟩ := turns.restrict_l (ZF.modelsKP hZF) full
+    obtain_dep ⟨τ,fn,cut⟩ := turns.restrict_l (ZF.modelsKP hZF) full
     exact ⟨τ,⟨O,turns,fn⟩,fun f input follows => property f input
       ((turns.follows_l (ZF.modelsKP hZF) hw space input cut).mp follows)⟩
-  · obtain ⟨σ,strategy,none⟩ := gm_ii_empty_l (F := F) hZF hw (fun a ha => inhabited ⟨a,ha⟩)
+  · obtain_dep ⟨σ,strategy,none⟩ := gm_ii_empty_l (F := F) hZF hw (fun a ha => inhabited ⟨a,ha⟩)
     exact ⟨σ,strategy,fun f input _ => (none f input).elim⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -146,7 +146,7 @@ theorem Gm_strategy_d.totalize_l
     simp [ρ]
   have total h (hh : M.mem h F) : ∃ v, φ.denote ρ h v := by
     by_cases ho : M.mem h O
-    · obtain ⟨v, hv, hσ⟩ := (part.2.1 h ho)
+    · obtain_dep ⟨v, hv, hσ⟩ := (part.2.1 h ho)
       exact ⟨v, (sat h v).mpr (Or.inl ⟨ho, hσ⟩)⟩
     · exact ⟨a, (sat h a).mpr (Or.inr ⟨ho, rfl⟩)⟩
   have unique h (hh : M.mem h F) v w (hv : φ.denote ρ h v)
@@ -158,7 +158,7 @@ theorem Gm_strategy_d.totalize_l
     · rcases (sat h w).mp hw with ⟨hp, _⟩ | ⟨_, rfl⟩
       · exact (hn hp).elim
       · rfl
-  obtain ⟨τ, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨τ, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun h hh => total h hh)
     (fun h hh v w hv hw => unique h hh v w hv hw)
     (by
@@ -197,8 +197,8 @@ theorem Gm_strategy_d.to_cg_win_l
       Gm_follows_d (kp_pair_l (ZF.modelsKP hZF)) false ω σ f → ¬ P f)
     (ha : M.mem a A) :
     ∃ τ, Cg_win_d (kp_pair_l (ZF.modelsKP hZF)) false ω A F J B W τ := by
-  obtain ⟨O, turnsO, part⟩ := strategy
-  obtain ⟨τ, full, spec⟩ := Gm_strategy_d.totalize_l hZF part ha
+  obtain_dep ⟨O, turnsO, part⟩ := strategy
+  obtain_dep ⟨τ, full, spec⟩ := Gm_strategy_d.totalize_l hZF part ha
   refine ⟨τ, full, ?_⟩
   intro f hf follows
   have input := fn0_of_function_l (ZF.modelsKP hZF) ((functions f).mp hf)

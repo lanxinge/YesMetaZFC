@@ -7,9 +7,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal Ideal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 从同一份运行的实际高度图取值域，并由已存储的极限证书证明闭性。 -/
 theorem cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L : M.Domain}
@@ -25,7 +25,7 @@ theorem cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L :
   have hf := fn0_function_l kp hh
   have ord : M.IsOrdinalValuedSequence I₀ H Ω :=
     ⟨⟨lim.1,hf.1,hf.2.1⟩,fun i _ a ia => lim.1.mem (hh.bound_l ia).2⟩
-  obtain ⟨C,range⟩ := rd_fun_exists_l kp .range H H H
+  obtain_dep ⟨C,range⟩ := rd_fun_exists_l kp .range H H H
   have cofinal : M.IsCofinalOrdinalSequence I₀ H Ω Ω := by
     refine ⟨lim,⟨ord,fun i _ j _ ij a b ia jb => strict i j a b ij ia jb⟩,
       ⟨lim.1,ord,C,range,fun x => (sup x).trans ?_⟩,fun i _ a ia => (hh.bound_l ia).2⟩
@@ -33,22 +33,22 @@ theorem cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L :
       fun ⟨a,ac,xa⟩ => ((range a).mp ac).imp fun i ia => ⟨a,ia,xa⟩⟩
   refine co_critical_club_kp_l kp cofinal ⟨ord,?_⟩
   intro i iΩ a ⟨il,ia⟩
-  obtain ⟨r,ir⟩ := (run.1.2.2 i).mp iΩ
-  obtain ⟨_,s,_,v,u,w,slots,state,_,cont,_⟩ := cl_tape_next_read_l kp run ir
+  obtain_dep ⟨r,ir⟩ := (run.1.2.2 i).mp iΩ
+  obtain_dep ⟨_,s,_,v,u,w,slots,state,_,cont,_⟩ := cl_tape_next_read_l kp run ir
   have old := (pre i r s v u w ir slots).heights
   have eq := hf.1.2 i (w 0) a ((old i (w 0) state.1.predecessor_mem).mpr state.2.2.1.1) ia
   subst a
   obtain ⟨V,cut₀⟩ := res0_exists_l kp H i Ω
   have cut := res0_restriction_l kp hh cut₀
-  obtain ⟨B,range⟩ := rd_fun_exists_l kp .range V V V
+  obtain_dep ⟨B,range⟩ := rd_fun_exists_l kp .range V V V
   refine ⟨V,B,cut,range,fun x => (cont il x).trans ?_⟩
   constructor
   · rintro ⟨j,ji,b,jb,xb⟩
     have jv := (state.1 j).mpr (.inl ji)
     exact ⟨b,(range b).mpr ⟨j,(cut.2 j b).mpr ⟨ji,(old j b jv).mpr jb⟩⟩,xb⟩
   · rintro ⟨b,bB,xb⟩
-    obtain ⟨j,jb⟩ := (range b).mp bB
-    obtain ⟨ji,jh⟩ := (cut.2 j b).mp jb
+    obtain_dep ⟨j,jb⟩ := (range b).mp bB
+    obtain_dep ⟨ji,jh⟩ := (cut.2 j b).mp jb
     have jv := (state.1 j).mpr (.inl ji)
     exact ⟨j,ji,b,(old j b jv).mp jh,xb⟩
 
@@ -95,20 +95,20 @@ theorem cl_scheduled_endpoint_l {ω Ω z E P S : M.Domain}
     ∃ F T Q G H As L a F' N J X R D C,
       Cl_scheduled_endpoint_d CM ω Ω z E P S F T Q G H As L a F' N J X R D C := by
   have lim := co_hartogs_omega_limit_l K hw hΩ
-  obtain ⟨F,run⟩ := cl_scheduled_tape_l CM (S := S) wf hw zero hΩ lim ef ed step disjoint
+  obtain_dep ⟨F,run⟩ := cl_scheduled_tape_l CM (S := S) wf hw zero hΩ lim ef ed step disjoint
   have roots := cl_chain_condition_roots_l CM hw ed step
-  obtain ⟨W,frames,project⟩ := cl_tape_frames_l CM wf hw roots run
-  obtain ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw lim.1
+  obtain_dep ⟨W,frames,project⟩ := cl_tape_frames_l CM wf hw roots run
+  obtain_dep ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw lim.1
   have pre i r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain)
       (ir : Rd_entry_d i r F) (slot : Cl_tape_slots_d r s v u w) :
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
     have row := project i r s v u w ir slot
-    obtain ⟨_,_,tag,_,_⟩ := slot
+    obtain_dep ⟨_,_,tag,_,_⟩ := slot
     exact keep i s row v tag
-  obtain ⟨R,table⟩ := base.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inl rfl) base.linear
+  obtain_dep ⟨R,table⟩ := base.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inl rfl) base.linear
     base.heights.1 base.heights.2 base.small base.strict ef
-  obtain ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := Ω) (C := R)
-  obtain ⟨β,a,F',N,J,X,core,_,_,eq,sup,_,params,cones,move,_,cover⟩ :=
+  obtain_dep ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := Ω) (C := R)
+  obtain_dep ⟨β,a,F',N,J,X,core,_,_,eq,sup,_,params,cones,move,_,cover⟩ :=
     base.toCl_stage_columns_d.simultaneous_limit_l CM wf hw zero hΩ lim base.linear
       base.heights.1 base.heights.2 base.common_keys.1 base.small base.strict ef table legs
   have eβ := eq rfl
@@ -116,24 +116,24 @@ theorem cl_scheduled_endpoint_l {ω Ω z E P S : M.Domain}
   have hh : Fn0_d Ω Ω H := fn0_of_function_l K ⟨base.heights.1,base.heights.2,fun i hi => by
     obtain ⟨δ,iδ⟩ := (base.heights.2 i).mp hi
     exact ⟨δ,base.small i δ iδ,iδ⟩⟩
-  obtain ⟨C,range,club⟩ := cl_tape_critical_club_l K lim run hh base.strict sup pre
-  refine ⟨F,T,Q,G,H,As,L,a,F',N,J,X,R,D,C,⟨prod,sd,stationary,run,base,core,
+  obtain_dep ⟨C,range,club⟩ := cl_tape_critical_club_l K lim run hh base.strict sup pre
+  refine_pack ⟨F,T,Q,G,H,As,L,a,F',N,J,X,R,D,C,⟨prod,sd,stationary,run,base,core,
     range,club,params,⟨table.function,table.domain⟩,?_,⟨legs.function,legs.domain⟩,?_,cover⟩⟩
   · intro l r q g Y lr lq lg ly
-    obtain ⟨v,tag,eq,src,cone,_⟩ := cones l r q g Y lr lq lg ly
+    obtain_dep ⟨v,tag,eq,src,cone,_⟩ := cones l r q g Y lr lq lg ly
     exact ⟨v,tag,eq,src,cone⟩
   · intro i r s j v u w ir slots ij
     have kept := pre i r s v u w ir slots
-    obtain ⟨rows,ik,ia,en,onto,charts⟩ := base.tape_stage_l CM wf hw roots run ir slots kept
-    obtain ⟨jf,jk,ja,fix,ideals,_,read⟩ := move i j ij (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) rows ik ia charts
-    refine ⟨rows,ik,ia,en,onto,kept,jf,jk,ja,fix,ideals,charts,?_⟩
+    obtain_dep ⟨rows,ik,ia,en,onto,charts⟩ := base.tape_stage_l CM wf hw roots run ir slots kept
+    obtain_dep ⟨jf,jk,ja,fix,ideals,_,read⟩ := move i j ij (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) rows ik ia charts
+    refine_pack ⟨rows,ik,ia,en,onto,kept,jf,jk,ja,fix,ideals,charts,?_⟩
     intro l Y B q g r c f ly lb lq lg lr tag fi
-    obtain ⟨yb,q',g',r',f',d,V,c',lq',lg',lr',tag',fi',_,_,_,_,_,restriction⟩ := read l Y B ly lb
+    obtain_dep ⟨yb,q',g',r',f',d,V,c',lq',lg',lr',tag',fi',_,_,_,_,_,restriction⟩ := read l Y B ly lb
     have er := table.function.2 l r' r lr' lr
     subst r'
     have ec := rt_tuple_inj_l tag' tag
     subst c'
-    obtain ⟨v,vt,_,_,cone,_⟩ := cones l r q g B lr lq lg lb
+    obtain_dep ⟨v,vt,_,_,cone,_⟩ := cones l r q g B lr lq lg lb
     have ev := rt_tuple_inj_l vt tag
     subst v
     have ef := cone.function.2 i f' f fi' fi

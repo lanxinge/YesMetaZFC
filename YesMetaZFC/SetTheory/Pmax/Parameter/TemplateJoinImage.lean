@@ -9,20 +9,20 @@ universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (Z : M.Models ZF) (ZE : E.Models ZF)
 variable (e : M.Domain → E.Domain) (ei : Function.Injective e)
 variable (ef : ∀ a y, E.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-local notation "K" => ZF.modelsKP Z
-local notation "H" => ZF.modelsKP ZE
-local notation "I" => kp_pair_l K
-local notation "I'" => kp_pair_l H
+local_alias "K" => ZF.modelsKP Z
+local_alias "H" => ZF.modelsKP ZE
+local_alias "I" => kp_pair_l K
+local_alias "I'" => kp_pair_l H
 
 include Z ZE ei ef in
 /-- 原自然数配对双射的实际像仍是全双射。 -/
 theorem kq_digits_image_l {ω N : M.Domain} (digits : Npair_d I ω N) :
     Npair_d I' (e ω) (e N) := by
-  obtain ⟨L,prod,bij⟩ := digits
+  obtain_dep ⟨L,prod,bij⟩ := digits
   refine ⟨e L,image_product_l (hEN := ZE.1) (hPN := KP.exists_pair H) e ei ef prod,
     image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair H) e ei ef bij.1,fun b bw => ?_⟩
   obtain ⟨a,aw,rfl⟩ := (ef ω b).mp bw
-  obtain ⟨p,pL,pa⟩ := bij.2 a aw
+  obtain_dep ⟨p,pL,pa⟩ := bij.2 a aw
   exact ⟨e p,(image_member_l e ei ef).mpr pL,(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 p a N).mp pa⟩
 
 include Z ZE ei ef in
@@ -38,7 +38,7 @@ theorem kq_pair_table_image_l {ω L J : M.Domain} (hw : M.IsOmega ω)
   constructor
   · rintro ⟨p,pL,ab,pk⟩
     obtain ⟨p₀,pL₀,rfl⟩ := (ef L p).mp pL
-    obtain ⟨a₀,aw,b₀,bw,pab⟩ := (prod p₀).mp pL₀
+    obtain_dep ⟨a₀,aw,b₀,bw,pab⟩ := (prod p₀).mp pL₀
     obtain ⟨k₀,_,rfl⟩ := (ef ω k).mp (funE.output_mem_of_pairMember pk)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E ab (image_kpair_l e ef pab)
     exact ⟨em.mpr aw,em.mpr bw,oc_pair_image_l Z ZE e ei ef
@@ -49,7 +49,7 @@ theorem kq_pair_table_image_l {ω L J : M.Domain} (hw : M.IsOmega ω)
     have ow := hw.isOrdinal K
     obtain ⟨k₀,hk⟩ := oc_pair_exists_l I Z (ow.mem aw₀) (ow.mem bw₀)
     obtain rfl := oc_pair_unique_l I' ZE ab (oc_pair_image_l Z ZE e ei ef hk)
-    obtain ⟨p,pL,pab,pk⟩ := (tab a₀ b₀ k₀).mpr ⟨aw₀,bw₀,hk⟩
+    obtain_dep ⟨p,pL,pab,pk⟩ := (tab a₀ b₀ k₀).mpr ⟨aw₀,bw₀,hk⟩
     exact ⟨e p,em.mpr pL,image_kpair_l e ef pab,(entry p k₀ J).mp pk⟩
 
 include Z ZE ei ef in
@@ -59,7 +59,7 @@ theorem kq_join_graph_image_l {ω L J N o F g : M.Domain} (map : Pf_map_d I ω F
     Pf_map_d I' (e ω) (e F) (e g) ∧ ∀ u v n, Rd_entry_d u v (e g) → E.mem n (e ω) → Fn0_d n (e ω) u →
       Kq_join_prefix_d (e ω) (e L) (e J) (e N) (e o) n u v := by
   refine ⟨pf_map_image_l Z ZE e ei ef map,fun u v n uv nw fu => ?_⟩
-  obtain ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
+  obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read u₀ v₀ n₀ uv₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω u₀).mpr fu)
   let ρ : Env M 8 := ⟨fun i => [ω,L,J,N,o,n₀,u₀,v₀].get i,fun _ => o⟩

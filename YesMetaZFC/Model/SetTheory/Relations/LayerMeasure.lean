@@ -20,12 +20,12 @@ theorem Rr_layer_d.trace_l {Γ Y S H k D A a t : M.Domain}
   intro s
   constructor
   · intro hs
-    obtain ⟨x, _, hsx⟩ := layer.injection.1.2.2 s
+    obtain_dep ⟨x, _, hsx⟩ := layer.injection.1.2.2 s
       (layer.transitive A (layer.injection.1.input_mem_of_pairMember ha) s hs)
     exact ⟨sub s hs, x, (ht.2 s x).mpr ⟨sub s hs, hsx⟩,
       (layer.predecessors A a ha x).mpr ⟨s, hs, hsx⟩⟩
   · rintro ⟨_, x, hsx, hxa⟩
-    obtain ⟨r, hr, hrx⟩ := (layer.predecessors A a ha x).mp hxa
+    obtain_dep ⟨r, hr, hrx⟩ := (layer.predecessors A a ha x).mp hxa
     exact layer.injection.2 r s x hrx ((ht.2 s x).mp hsx).2 ▸ hr
 
 /-- 原关系中的实际测度给出共同低层上的相对超滤。 -/
@@ -48,12 +48,12 @@ theorem Rr_layer_d.measure_l (hZF : M.Models ZF)
     (fun s x hsx => (layer.predecessors D d.val hDd x).mpr
       ⟨s, ((ht.2 s x).mp hsx).1, ((ht.2 s x).mp hsx).2⟩)
     (fun x _ hx => by
-      obtain ⟨s, hs, hsx⟩ := (layer.predecessors D d.val hDd x).mp hx
+      obtain_dep ⟨s, hs, hsx⟩ := (layer.predecessors D d.val hDd x).mp hx
       exact ⟨s, hs, (ht.2 s x).mpr ⟨hs, hsx⟩⟩) power hP measure spec
   have measurable A (hA : M.mem A Γ) (sub : M.MemberSubset A D) : M.mem A P := by
-    obtain ⟨a, ha, hAa⟩ := layer.injection.1.2.2 A hA
+    obtain_dep ⟨a, ha, hAa⟩ := layer.injection.1.2.2 A hA
     exact (hP A).mpr ⟨a, ha, layer.trace_l I hAa ht sub⟩
-  exact ⟨t, P, U, ht, hP, ultra, ⟨ultra.base, ultra.proper,
+  exact_pack ⟨t, P, U, ht, hP, ultra, ⟨ultra.base, ultra.proper,
     fun A B ha hb sub hab => ultra.upward A B ha (measurable B hb sub) hab,
     fun A B ha sub hb hc => ultra.decides A B (measurable A ha sub)
       (measurable B hb (fun x hx => ((hc x).mp hx).1)) hc⟩, spec⟩
@@ -76,12 +76,12 @@ theorem Rr_layer_d.measure_capture_l (hE : Extensional M) {Γ Y S H k D t U : M.
   intro A
   constructor
   · intro hA
-    obtain ⟨b, hb, hbu, trace⟩ := (spec A).mp hA
-    obtain ⟨B, _, hBb, sub⟩ := recover ⟨b, hb⟩ hbu
+    obtain_dep ⟨b, hb, hbu, trace⟩ := (spec A).mp hA
+    obtain_dep ⟨B, _, hBb, sub⟩ := recover ⟨b, hb⟩ hbu
     have eq := hE.eq_of_same_members A B (fun s => (trace s).trans (layer.trace_l I hBb ht sub s).symm)
     exact ⟨⟨b, hb⟩, eq.symm ▸ hBb, hbu⟩
   · rintro ⟨b, hAb, hbu⟩
-    obtain ⟨B, _, hBb, sub⟩ := recover b hbu
+    obtain_dep ⟨B, _, hBb, sub⟩ := recover b hbu
     have eq := layer.injection.2 B A b.val hBb hAb
     subst B
     exact (spec A).mpr ⟨b.val, b.property, hbu, layer.trace_l I hAb ht sub⟩

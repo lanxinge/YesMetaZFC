@@ -12,13 +12,13 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureSyntaxStage.expansion hℳ
 open PureSyntaxOperator (pair pair_injective pair_mem_product)
 
-def term {bound free : SortContext S} : List (Term S bound free s) → Term S bound free s
+noncomputable def term {bound free : SortContext S} : List (Term S bound free s) → Term S bound free s
   | [] => empty_set_term
   | head :: tail => ordered_pair_term head (term tail)
 

@@ -22,7 +22,7 @@ inductive Primitive : Nonlogical.BasicSetTheory.RelationSymbol → Type where
   | isCountablyInfinite : Primitive .isCountablyInfinite
   | omegaPairLess : Primitive .omegaPairLess
 
-def condition {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol) :
+noncomputable def condition {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol) :
     Formula Nonlogical.BasicSetTheory.signature [] (Nonlogical.BasicSetTheory.signature.relDomain symbol) :=
   match primitive with
   | .isNaturalNumber => Nonlogical.BasicSetTheory.is_natural_number_condition (.fvar .here)
@@ -32,7 +32,7 @@ def condition {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : P
   | .isCountablyInfinite => Nonlogical.BasicSetTheory.is_countably_infinite_condition (.fvar .here)
   | .omegaPairLess => Nonlogical.BasicSetTheory.omega_pair_less_condition (.fvar .here) (.fvar (.there .here))
 
-def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool
+noncomputable def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool
   | .isNaturalNumber
   | .isInfinite
   | .isCountable
@@ -45,51 +45,51 @@ theorem dependencies_covered {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
     formulaCovered PureStageTwoBase.functionCovered relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
-private def stage1 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+private noncomputable def stage1 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := PureStageTwoBase.functionGraph
   relation symbol := match symbol with
     | .isNaturalNumber => openFormula PureStageTwoBase.interpretation (condition .isNaturalNumber)
     | symbol => PureStageTwoBase.interpretation.relation symbol
 
-private def stage2 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+private noncomputable def stage2 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := PureStageTwoBase.functionGraph
   relation symbol := match symbol with
     | .isInfinite => openFormula stage1 (condition .isInfinite)
     | symbol => stage1.relation symbol
 
-private def stage3 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+private noncomputable def stage3 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := PureStageTwoBase.functionGraph
   relation symbol := match symbol with
     | .isCountable => openFormula stage2 (condition .isCountable)
     | symbol => stage2.relation symbol
 
-private def stage4 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+private noncomputable def stage4 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := PureStageTwoBase.functionGraph
   relation symbol := match symbol with
     | .isUncountable => openFormula stage3 (condition .isUncountable)
     | symbol => stage3.relation symbol
 
-private def stage5 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+private noncomputable def stage5 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := PureStageTwoBase.functionGraph
   relation symbol := match symbol with
     | .isCountablyInfinite => openFormula stage4 (condition .isCountablyInfinite)
     | symbol => stage4.relation symbol
 
-private def stage6 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
+private noncomputable def stage6 : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := PureStageTwoBase.functionGraph
   relation symbol := match symbol with
     | .omegaPairLess => openFormula stage5 (condition .omegaPairLess)
     | symbol => stage5.relation symbol
 
-def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ := stage6
+noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ := stage6
 
-def graph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (_ : Primitive symbol) :
+noncomputable def graph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (_ : Primitive symbol) :
     Formula ℒ [] ((Nonlogical.BasicSetTheory.signature.relDomain symbol).map (fun _ => setSort)) :=
   interpretation.relation symbol
 

@@ -17,15 +17,15 @@ theorem fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G : M.Domain} (hω : M
     (hG : M.IsSetFunctionFromTo I G S X) :
     ∃ a, M.mem a A ∧ Fs_closed_d I ω F a ∧ Fs_closed_d I ω G a := by
   classical
-  obtain ⟨o, ho, hoω⟩ := hω.1.1
+  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
   have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
     ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
       (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩
   have hoS := (hA.1 o).mpr ⟨o, hoω, empty X⟩
-  obtain ⟨c₀, hc₀, _⟩ := hF.2.2 o hoS
+  obtain_dep ⟨c₀, hc₀, _⟩ := hF.2.2 o hoS
   by_cases two : ∃ c₁, M.mem c₁ X ∧ c₁ ≠ c₀
-  · obtain ⟨c₁, hc₁, ne⟩ := two
-    obtain ⟨V, hV, fine⟩ := fs_fine_l I hZF hω hA hc₁
+  · obtain_dep ⟨c₁, hc₁, ne⟩ := two
+    obtain_dep ⟨V, hV, fine⟩ := fs_fine_l I hZF hω hA hc₁
     obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I S X
     let ρ : Env M 3 := ⟨Fin.cases c₀ (Fin.cases G (fun _ => F)), fun _ => X⟩
     let φ : BinarySchema 3 := {
@@ -36,7 +36,7 @@ theorem fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G : M.Domain} (hω : M
       simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff]
       rfl
-    obtain ⟨L, hL, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+    obtain_dep ⟨L, hL, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
       (source := X) (target := E) (by
         intro x _
         by_cases eq : x = c₀
@@ -51,8 +51,8 @@ theorem fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G : M.Domain} (hω : M
         · rfl)
       (fun x H _ hH => ((sat x H).mp hH).elim
         (fun h => h.2.symm ▸ (hE F).mpr hF) (fun h => h.2.symm ▸ (hE G).mpr hG))
-    obtain ⟨W, hW, read⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hc₀
-    obtain ⟨a, ha, closed⟩ := hV.2.2.2 W hW
+    obtain_dep ⟨W, hW, read⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hc₀
+    obtain_dep ⟨a, ha, closed⟩ := hV.2.2.2 W hW
     have hc₀a : M.mem c₀ a := closed o o c₀ hoω (empty a)
       ((read o c₀).mpr ⟨hoS, Or.inl ⟨ho, rfl⟩⟩)
     have hc₁a := ((fine a).mp ha).2
@@ -62,7 +62,7 @@ theorem fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G : M.Domain} (hω : M
       fs_mux_closed_l I hZF hω hA.1 read (hV.2.1 a ha) hc₀a left closed,
       fs_mux_closed_l I hZF hω hA.1 read (hV.2.1 a ha) hc₁a right closed⟩
   · have one x (hx : M.mem x X) : x = c₀ := Classical.byContradiction (fun ne => two ⟨x, hx, ne⟩)
-    obtain ⟨a, ha, hca⟩ := (Fs_stationary_d.union_l I hZF hω hA c₀).mp hc₀
+    obtain_dep ⟨a, ha, hca⟩ := (Fs_stationary_d.union_l I hZF hω hA c₀).mp hc₀
     exact ⟨a, ha,
       fun _ _ x _ _ edge => (one x (hF.output_mem_of_pairMember edge)).symm ▸ hca,
       fun _ _ x _ _ edge => (one x (hG.output_mem_of_pairMember edge)).symm ▸ hca⟩
@@ -76,8 +76,8 @@ private theorem fs_avoider_l (hZF : M.Models ZF) {ω X S B u : M.Domain}
   intro none
   have meets F (hF : M.IsSetFunctionFromTo I F S X) : ∃ a, M.mem a B ∧ Fs_closed_d I ω F a :=
     Classical.byContradiction (fun bad => none ⟨F, hF, fun a ha closed => bad ⟨a, ha, closed⟩⟩)
-  obtain ⟨F, hF, _⟩ := ZF.exists_constantFunction hZF I (source := S) hu
-  obtain ⟨a, ha, _⟩ := meets F hF
+  obtain_dep ⟨F, hF, _⟩ := ZF.exists_constantFunction hZF I (source := S) hu
+  obtain_dep ⟨a, ha, _⟩ := meets F hF
   exact no ⟨space, members, ⟨a, ha⟩, meets⟩
 
 /-- 实际二分中至少一半全平稳；没有把二择性列为额外假设。 -/
@@ -95,9 +95,9 @@ theorem fs_partition_l (hZF : M.Models ZF) {ω X S A B C : M.Domain} (hω : M.Is
     · apply Or.inr
       apply Classical.byContradiction
       intro hC
-      obtain ⟨F, hF, avoidB⟩ := fs_avoider_l I hZF hA.1 bmem hu hB
-      obtain ⟨G, hG, avoidC⟩ := fs_avoider_l I hZF hA.1 cmem hu hC
-      obtain ⟨a, ha, closedF, closedG⟩ := fs_joint_closed_l I hZF hω hA hF hG
+      obtain_dep ⟨F, hF, avoidB⟩ := fs_avoider_l I hZF hA.1 bmem hu hB
+      obtain_dep ⟨G, hG, avoidC⟩ := fs_avoider_l I hZF hA.1 cmem hu hC
+      obtain_dep ⟨a, ha, closedF, closedG⟩ := fs_joint_closed_l I hZF hω hA hF hG
       by_cases haB : M.mem a B
       · exact avoidB a haB closedF
       · exact avoidC a ((diff a).mpr ⟨ha, haB⟩) closedG

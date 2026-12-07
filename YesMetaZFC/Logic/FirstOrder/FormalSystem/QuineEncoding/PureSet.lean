@@ -11,7 +11,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding
 
 open Nonlogical.BasicSetTheory
 
-instance pure_set_quotation_numbering : QuotationNumbering ℒ where
+noncomputable instance pure_set_quotation_numbering : QuotationNumbering ℒ where
   objectSort := SetTheory.SetSort.set
   sort_eq_object := by
     intro sort
@@ -53,13 +53,13 @@ theorem pure_set_relation_number :
         SetTheory.RelationSymbol.membership = 0 :=
   rfl
 
-abbrev pure_code := Code
+noncomputable abbrev pure_code := Code
 
-abbrev pure_quote_term {bound free : SortContext ℒ}
+noncomputable abbrev pure_quote_term {bound free : SortContext ℒ}
     {sort : SetTheory.SetSort} (term : Term ℒ bound free sort) : pure_code :=
   quote_term term
 
-abbrev pure_quote {bound free : SortContext ℒ}
+noncomputable abbrev pure_quote {bound free : SortContext ℒ}
     (formula : Formula ℒ bound free) : pure_code :=
   quote formula
 

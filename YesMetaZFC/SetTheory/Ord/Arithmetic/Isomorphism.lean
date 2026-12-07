@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 namespace YesMetaZFC
 namespace SetTheory
 universe u v
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 两个严格关系之间的显式序同构。 -/
 structure StrictOrderIsomorphism
     {Source : Type u} {Target : Type v} (sourceRelation : Source → Source → Prop) (targetRelation : Target → Target → Prop) where
@@ -20,14 +21,14 @@ structure StrictOrderIsomorphism
         targetRelation (toFun first) (toFun second)
 namespace Structure
 /-- 序数的成员所成的载体类型。 -/
-abbrev OrdinalSegment (ℳ : Structure.{u}) (α : ℳ.Domain) :=
+noncomputable abbrev OrdinalSegment (ℳ : Structure.{u}) (α : ℳ.Domain) :=
   { value : ℳ.Domain // ℳ.mem value α }
 /-- 序数成员类型上的严格隶属序。 -/
-def OrdinalMembershipRelation (ℳ : Structure.{u})
+noncomputable def OrdinalMembershipRelation (ℳ : Structure.{u})
     {α : ℳ.Domain} (first second : ℳ.OrdinalSegment α) : Prop :=
   ℳ.mem first.1 second.1
 /-- 两个序数成员序的不交序和关系。 -/
-def OrdinalSumRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first second :
+noncomputable def OrdinalSumRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first second :
       Sum (ℳ.OrdinalSegment left) (ℳ.OrdinalSegment right)) : Prop :=
   match first, second with
   | .inl first, .inl second => ℳ.mem first.1 second.1
@@ -35,7 +36,7 @@ def OrdinalSumRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first se
   | .inr _, .inl _ => False
   | .inr first, .inr second => ℳ.mem first.1 second.1
 /-- 两个序数成员序的第二坐标优先右字典序。 -/
-def OrdinalRightLexicographicRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first second :
+noncomputable def OrdinalRightLexicographicRelation (ℳ : Structure.{u}) (left right : ℳ.Domain) (first second :
       ℳ.OrdinalSegment left × ℳ.OrdinalSegment right) : Prop :=
   ℳ.mem first.2.1 second.2.1 ∨ (first.2.1 = second.2.1 ∧
       ℳ.mem first.1.1 second.1.1)

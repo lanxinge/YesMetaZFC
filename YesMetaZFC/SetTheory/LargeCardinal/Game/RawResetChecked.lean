@@ -15,8 +15,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 空标签分支完成原回答、三个查询、根几何及全部旧档案的同步核验。 -/
 theorem Tg_raw_request_d.reset_checked_l
@@ -95,24 +95,25 @@ theorem Tg_raw_request_d.reset_checked_l
   have ground := sourceZc.native_l I hZF tree.omega
   have native := ZFC.models_zf_l ground
   have hN := ZF.modelsKP native
-  obtain ⟨nc,ι,eq,issued,factory⟩ := request.reset_factory_l hZFC root tree hm qn mn qr empty
-  obtain ⟨_,_,ρ,_,_,round,links,eκ,_,lengthZero,shortZero,labelZero,graphZero,treeEq,_,growth,rest⟩ := factory
-  obtain ⟨L,W,r₁,saved,code,cofinal,above,rest⟩ := rest
-  obtain ⟨X,K,R₁,F,c₁,d₁,Y,S,j₁,κ₁,U₁,D₁,u₁,data,rest⟩ := rest
-  obtain ⟨V,Γ,k₁,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,P,R₂,j₂,q₂,p₂,rankV,carrier,idGraph,_,cert,rest⟩ := rest
-  obtain ⟨_,_,_,_,payload,_,rest⟩ := rest
-  obtain ⟨θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,next,extension,node,pad,identity,noMove,root₁,same,rest⟩ := rest
-  obtain ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ := rest
+  obtain_dep ⟨nc,ι,eq,issued,
+    _,_,ρ,_,_,round,links,eκ,_,lengthZero,shortZero,labelZero,graphZero,treeEq,_,growth,
+    L,W,r₁,saved,code,cofinal,above,
+    X,K,R₁,F,c₁,d₁,Y,S,j₁,κ₁,U₁,D₁,u₁,data,
+    V,Γ,k₁,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,P,R₂,j₂,q₂,p₂,rankV,carrier,idGraph,_,cert,
+    _,_,_,_,payload,_,
+    θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,next,extension,node,pad,identity,noMove,root₁,same,
+    θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ :=
+    request.reset_factory_l hZFC root tree hm qn mn qr empty
   have hw : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have empty' : ι.bound 23 = ι.bound 1 := Subtype.ext (Subtype.ext
     ((eq 23).trans (empty.trans (eq 1).symm)))
   -- 一次解包同时固定共同图、完整池、目标上下文和两份实际原记录。
-  refine match data.raw_reset_reply_l hZF tree.omega root mn native request.context nc ι ρ issued round hw links
-      empty' growth L W X K R₁ F c₁ d₁ Y S j₁ κ₁ U₁ D₁ u₁ V rankV carrier idGraph cert with
-  | ⟨l,Vc,Dc,t,common,Pκ,rankP,high,square,_,Bp,t₀,_,_,pool,restrict,_,_,predPool,
+  obtain_dep ⟨l,Vc,Dc,t,common,Pκ,rankP,high,square,_,Bp,t₀,_,_,pool,restrict,_,_,predPool,
       mp,target,embed,rootMap,rootGraph,w₂,η₂,C₂,z₂,iw,iη,iC,numbers,pointω,current,nd,ι₂,ε₂,
       points,issued₂,eqω,ordinal,boundκ,_,member,_,_,reply,sameReply,label,domain,type,
-      finiteL,finiteNp,pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queries⟩ => ?_
+      finiteL,finiteNp,pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queries⟩ :=
+    data.raw_reset_reply_l hZF tree.omega root mn native request.context nc ι ρ issued round hw links
+      empty' growth L W X K R₁ F c₁ d₁ Y S j₁ κ₁ U₁ D₁ u₁ V rankV carrier idGraph cert
   let Pn := smdl_structure_l I (R := R₂) mp.2.1
   let Cp : Pn.Domain := ⟨C₂,current.member⟩
   have targetZF := ZFC.models_zf_l (target.native_l I hZF tree.omega)
@@ -120,10 +121,10 @@ theorem Tg_raw_request_d.reset_checked_l
   have fs := request.context.finite_l mn.2.1 hN.1
   have fp := current.finite_l mp.2.1 hP.1
   have h₀ := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF tree.omega))
-  obtain ⟨γ,Vγ,tγ,slice,omegaSlice,lower⟩ := request.slice
+  obtain_dep ⟨γ,Vγ,tγ,slice,omegaSlice,lower⟩ := request.slice
   have below x (hx : Rd_entry_d x γ R) : Rd_entry_d x (ρ.bound 21).val.val R :=
     Eq.mpr (congrArg (fun y => Rd_entry_d x y R) (eκ.trans (eq 24))) (lower x hx)
-  obtain ⟨γ₂,Vγ₂,tγ₂,_,iVγ,_,slice₂,_,lower₂,roots,a₂,B,fA,iA,_,range,bij,restriction⟩ :=
+  obtain_dep ⟨γ₂,Vγ₂,tγ₂,_,iVγ,_,slice₂,_,lower₂,roots,a₂,B,fA,iA,_,range,bij,restriction⟩ :=
     Tg_root_slice_d.reset_l hZF cut h₀ slice common mn mp hN hP (ρ.bound 21).val Pκ rankP high
       (fun x hx y => square x y hx) below right.1.1 rootMap.1.1.1 rootGraph iC boundκ ordinal request.alphabet
   have rootComp : It_comp_d q j₂ q₂ := ⟨rootMap.1.1.1.1,fun x y => (rootGraph x y).trans
@@ -196,17 +197,17 @@ theorem Tg_raw_request_d.reset_checked_l
   -- 原轮号由两份实际数字图保持，故档案索引没有重新选择。
   have digits := (request.numbers.omega_map_l I hZF tree.omega mn mp embed sourceZc.ext target.ext numbers).2
   have indexPoint : Rd_entry_d k (ι₂.bound 19).val.val z₂ := by
-    obtain ⟨n',_,nn'⟩ := numbers.injection.1.2.2 k request.finite
+    obtain_dep ⟨n',_,nn'⟩ := numbers.injection.1.2.2 k request.finite
     have ni := digits k (v 19) n' request.index nn'
     exact embed.1.1.1.2 (v 19) n' _ ni (oldPoints 19) ▸ nn'
-  obtain ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mp.2.1 hP.1 wn
+  obtain_dep ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mp.2.1 hP.1 wn
     (ι₂.bound 19).val numbers ((numbers.image _).mpr ⟨k,request.finite,indexPoint⟩)
   have indexEq := numbers.injection.2 k' k (ι₂.bound 19).val.val index.point indexPoint
   have index : Tg_round_index_d I ω z₂ mp.2.1 wn (ι₂.bound 19).val k := indexEq ▸ index
   have letters x (hx : M.mem x A) : ∃ y, M.mem y N ∧ Rd_entry_d x y q := by
     have ha := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
     have hd := cut.down_l hZF h₀ A₀ x ha ((cut.letters x).mp hx).2
-    obtain ⟨y,hy,xy⟩ := slice.injection.1.2.2 x hd
+    obtain_dep ⟨y,hy,xy⟩ := slice.injection.1.2.2 x hd
     exact ⟨y,hy,slice.root x y xy⟩
   have play := prior.map_l hZF tree.omega mn mp embed sourceZc.ext target.ext request.numbers numbers
     letters (tree.omega.transitive (ZF.modelsKP hZF) k request.finite) rootMap.1.1.1
@@ -219,7 +220,7 @@ theorem Tg_raw_request_d.reset_checked_l
     (fun x hx y => square x y hx) rootComp trace (ι₂.bound 20).property (fun _ _ hx => hx)
   -- 恒等填充不改变支撑；真实活动只追加本轮保存的 L。
   have levels₁ := extension.levels_pad_l noMove levels
-  obtain ⟨Λ₂,lf₂,levels₂,entries⟩ := next.levels_extend_l hZF succ lf levels₁ tree₂ extension₂ move₂ payload
+  obtain_dep ⟨Λ₂,lf₂,levels₂,entries⟩ := next.levels_extend_l hZF succ lf levels₁ tree₂ extension₂ move₂ payload
   let frame : Tg_raw_archive_frame_d M.Domain := ⟨o,θ,Q₂,G₂,Λ₂⟩
   let row : Tg_raw_archive_row_d M.Domain := ⟨m,d,N,R,w,η,C,L.val,W.val,r₁,q₁⟩
   have rowLink : row.link_d frame := ⟨succ.predecessor_mem,extension₂.2.2.1 m d node,
@@ -284,7 +285,7 @@ theorem Tg_raw_request_d.reset_checked_l
     mn saved ⟨z,request.numbers⟩ sourceBase cofinal common savedRoots
     (fun i => (ρ.bound i).val.val) code label domain type
     ⟨_,shortPoint,shortPlay⟩ γ₂ Vγ₂ tγ₂ slice₂ omegaSlice₂ lower₂ D request.sequence oldViews oldLinks
-  exact ⟨L.val,W.val,r₁,saved,(fun i => (ρ.bound i).val.val),code,
+  exact_pack ⟨L.val,W.val,r₁,saved,(fun i => (ρ.bound i).val.val),code,
     (links 1).trans (eq 1),treeEq.trans (eq 7),
     lengthZero.trans (eq 1),shortZero.trans (eq 1),labelZero.trans (eq 1),graphZero.trans (eq 1),above,
     θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,next,extension,node,pad,identity,root₁,same,sourceName,

@@ -10,16 +10,16 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}} (zC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l zC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l zC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 只替换序数标签的范围，仍使用同一实常元标签与弱 Skolem 字母。 -/
 theorem bl_alphabet_l (z : M.Models ZF) (α B o p : M.Domain) (ne : o ≠ p) :
     ∃ A, Ep_alphabet_d α B A o p := by
   let J := kp_pair_l (ZF.modelsKP z)
-  obtain ⟨C,hC⟩ := ZF.exists_cartesianRow z J o B
-  obtain ⟨D,hD⟩ := ZF.exists_cartesianRow z J p α
-  obtain ⟨A,hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP z) C D
+  obtain_dep ⟨C,hC⟩ := ZF.exists_cartesianRow z J o B
+  obtain_dep ⟨D,hD⟩ := ZF.exists_cartesianRow z J p α
+  obtain_dep ⟨A,hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP z) C D
   exact ⟨A,ne,fun x => (hA x).trans (or_congr (hC x) (hD x))⟩
 
 set_predicate Bl_uses_d / bl_uses_m (p w a) in M :=
@@ -56,16 +56,16 @@ theorem bl_place_exists_l {ω κ α H e S : M.Domain}
     (eH : M.IsSetFunctionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ) :
     ∃ f, M.IsSetFunctionFromTo I f S H ∧ Bl_place_d Z H f := by
   let k := ZF.modelsKP Z
-  obtain ⟨R,β,read,order,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oa sub
+  obtain_dep ⟨R,β,read,order,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oa sub
   have ob := type.isOrdinal Z I order
-  obtain ⟨g,cl,onto⟩ := type
+  obtain_dep ⟨g,cl,onto⟩ := type
   have gf : M.IsSetFunctionFromTo I g S β :=
     ⟨cl.1,cl.2.1,fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(onto y).mpr ⟨x,h⟩,h⟩⟩
   have gj : M.IsSetBijectionFromTo I g S β :=
     ⟨⟨gf,cl.isSetInjective Z I order⟩,fun y hy => ((onto y).mp hy).imp fun x hx =>
       ⟨gf.input_mem_of_pairMember hx,hx⟩⟩
-  obtain ⟨j,bj⟩ := ZF.exists_inverseBijection Z I gj
-  obtain ⟨i,ii⟩ := cnt
+  obtain_dep ⟨j,bj⟩ := ZF.exists_inverseBijection Z I gj
+  obtain_dep ⟨i,ii⟩ := cnt
   have small : M.CardinalLessOrEqual I β ω := ZF.exists_compositionInjection Z I bj.1 ii
   have βκ : M.mem β κ := by
     rcases Structure.IsOrdinal.trichotomy Z.1 ob oκ (KP.difference_exists_d k)
@@ -74,14 +74,14 @@ theorem bl_place_exists_l {ω κ α H e S : M.Domain}
       exact (card.2 ω wκ (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_inclusionInjection Z I (oκ.transitive ω wκ)) h)).elim
     · exact lt
-    · obtain ⟨l,hl⟩ := ZF.exists_inclusionInjection Z I (ob.transitive κ gt)
-      obtain ⟨q,hq⟩ := small
+    · obtain_dep ⟨l,hl⟩ := ZF.exists_inclusionInjection Z I (ob.transitive κ gt)
+      obtain_dep ⟨q,hq⟩ := small
       exact (card.2 ω wκ (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_inclusionInjection Z I (oκ.transitive ω wκ)) (ZF.exists_compositionInjection Z I hl hq))).elim
-  obtain ⟨f,ff,comp⟩ := ZF.exists_compositionFunction Z I (gf.mono_target_l I (oκ.transitive β βκ)) eH
+  obtain_dep ⟨f,ff,comp⟩ := ZF.exists_compositionFunction Z I (gf.mono_target_l I (oκ.transitive β βκ)) eH
   refine ⟨f,ff,⟨S,ff⟩,fun a b x y ab ax by' => ?_⟩
-  obtain ⟨_,i,ai,ix⟩ := (comp a x).mp ax
-  obtain ⟨_,j,bj,jy⟩ := (comp b y).mp by'
+  obtain_dep ⟨_,i,ai,ix⟩ := (comp a x).mp ax
+  obtain_dep ⟨_,j,bj,jy⟩ := (comp b y).mp by'
   have ij := (cl.relation_iff_mem Z I order ai bj).mp
     ((read a b).mpr ⟨gf.input_mem_of_pairMember ai,gf.input_mem_of_pairMember bj,ab⟩)
   exact inc.2 i (eH.input_mem_of_pairMember ix) j (eH.input_mem_of_pairMember jy) ij x y ix jy
@@ -100,25 +100,25 @@ private theorem bl_uses_countable_l {ω A p w n S : M.Domain} (hw : M.IsOmega ω
       rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     rfl
   let ψ : UnarySchema 2 := {code := .existsE φ.code}
-  obtain ⟨D,hD⟩ := ZF.separation_exists_d Z ψ σ n
+  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z ψ σ n
   have atD i : M.mem i D ↔ M.mem i n ∧ ∃ x, φ.denote σ i x := hD i
-  obtain ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ σ (source := D) (target := S)
+  obtain_dep ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ σ (source := D) (target := S)
     (fun i hi => ((atD i).mp hi).2) (by
       intro i _ x y hx hy
-      obtain ⟨a,ia,ap⟩ := (sat i x).mp hx
-      obtain ⟨b,ib,bp⟩ := (sat i y).mp hy
+      obtain_dep ⟨a,ia,ap⟩ := (sat i x).mp hx
+      obtain_dep ⟨b,ib,bp⟩ := (sat i y).mp hy
       obtain rfl := word.1.2 i a b ia ib
       exact (kpair_injective_l M ap bp).2)
     (fun i x _ ix => by
-      obtain ⟨a,ia,ax⟩ := (sat i x).mp ix
+      obtain_dep ⟨a,ia,ax⟩ := (sat i x).mp ix
       exact (support x).mpr ⟨i,a,ia,ax⟩)
   have onto x (hx : M.mem x S) : ∃ i, M.mem i D ∧ Rd_entry_d i x f := by
-    obtain ⟨i,a,ia,ap⟩ := (support x).mp hx
+    obtain_dep ⟨i,a,ia,ap⟩ := (support x).mp hx
     have s := (sat i x).mpr ⟨a,ia,ap⟩
     have iD := (atD i).mpr ⟨word.input_mem_of_pairMember ia,x,s⟩
     exact ⟨i,iD,(read i x).mpr ⟨iD,s⟩⟩
-  obtain ⟨g,gg⟩ := ZFC.surjection_bound_l I zC ff onto
-  obtain ⟨q,qq⟩ := ZF.exists_inclusionInjection Z I (fun i hi =>
+  obtain_dep ⟨g,gg⟩ := ZFC.surjection_bound_l I zC ff onto
+  obtain_dep ⟨q,qq⟩ := ZF.exists_inclusionInjection Z I (fun i hi =>
     hw.transitive (ZF.modelsKP Z) n hn i ((atD i).mp hi).1)
   exact ZF.exists_compositionInjection Z I gg qq
 
@@ -131,15 +131,15 @@ theorem bl_eval_exists_l (z : M.Models ZF) {ω α B A o p c X u C S T D K H f Q 
     (cover : Bl_covers_d p w f) :
     ∃ x, M.mem x X ∧ Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w f x := by
   let J := kp_pair_l (ZF.modelsKP z)
-  obtain ⟨s,sf,inst⟩ := Ep_inst_d.exists_l z abc subB word (ff.mono_target_l J subH)
+  obtain_dep ⟨s,sf,inst⟩ := Ep_inst_d.exists_l z abc subB word (ff.mono_target_l J subH)
     (fun i a j ia aj => by
-      obtain ⟨x,jx⟩ := cover j ⟨i,a,ia,aj⟩
+      obtain_dep ⟨x,jx⟩ := cover j ⟨i,a,ia,aj⟩
       exact ff.input_mem_of_pairMember jx)
-  obtain ⟨a,pair⟩ := J.total l s
+  obtain_dep ⟨a,pair⟩ := J.total l s
   have ha := (weak.domain a).mpr ⟨l,lT,s,(weak.params s).mpr ⟨n,hn,sf⟩,pair⟩
-  obtain ⟨x,hx,ax⟩ := weak.graph.2.2 a ha
-  obtain ⟨_,q,i,l',s',li,ps,v⟩ := (weak.spec a x).mp ax
-  exact ⟨x,hx,s,a,sf.1.1,inst,pair,q,i,l',s',li,ps,v⟩
+  obtain_dep ⟨x,hx,ax⟩ := weak.graph.2.2 a ha
+  obtain_dep ⟨_,q,i,l',s',li,ps,v⟩ := (weak.spec a x).mp ax
+  exact_pack ⟨x,hx,s,a,sf.1.1,inst,pair,q,i,l',s',li,ps,v⟩
 
 /-- 在任意实际序数长度上构造项域、成员比较表及其严格下降的实际秩图。 -/
 theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
@@ -153,13 +153,13 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
       M.IsOrdinal β ∧ Fn0_d F β k ∧
       ∀ a b x y, Rd_entry_d a b R → Rd_entry_d a x k → Rd_entry_d b y k → M.mem x y := by
   let kp := ZF.modelsKP Z
-  obtain ⟨A,abc⟩ := bl_alphabet_l Z α B₀ o p ne
-  obtain ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw A
-  obtain ⟨F,terms⟩ := ZF.exists_cartesianProduct Z I T W
+  obtain_dep ⟨A,abc⟩ := bl_alphabet_l Z α B₀ o p ne
+  obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw A
+  obtain_dep ⟨F,terms⟩ := ZF.exists_cartesianProduct Z I T W
   let ξ : Env M 7 := ⟨fun i => [ω,c,X,B,o,p,H].get i,fun _ => ω⟩
   let φ : BinarySchema 7 := {code := closedₛ (bl_edge_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest)}
-  obtain ⟨R,_,raw⟩ := ZF.exists_setRelationOn_of_denote Z I φ ξ F
+  obtain_dep ⟨R,_,raw⟩ := ZF.exists_setRelationOn_of_denote Z I φ ξ F
   have edge a b : Rd_entry_d a b R ↔ M.mem a F ∧ M.mem b F ∧ Bl_edge_d Z ω c X B o p H a b :=
     (raw a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ bl_edge_sat_l Z ..)
   have wf : Wf_rel_d F R := by
@@ -173,39 +173,39 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
     let β : Env M 3 := ⟨fun i => [h,p,ω].get i,fun _ => p⟩
     let θ : UnarySchema 3 := {
       code := closedₛ[(Formula.existsMem_freeClosed _ _).mpr ⟨rfl,bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩] Formula.existsMem (.bound 3) (bl_seen_m (.bound 2) (.bound 3) .newest (.bound 1)) }
-    obtain ⟨U,hU⟩ := ZF.separation_exists_d Z θ β α
+    obtain_dep ⟨U,hU⟩ := ZF.separation_exists_d Z θ β α
     have support a : M.mem a U ↔ M.mem a α ∧ ∃ i, M.mem i ω ∧ ψ.denote ρ i a := by
       refine (hU a).trans (and_congr_right fun _ => ?_)
       apply (UnarySchema.read_open _ _ β a).trans
       exact (Formula.satisfies_existsMem_iff _ _ _).trans (exists_congr fun i =>
         and_congr_right fun _ => (bl_seen_sat_l Z.1 ((β.push a).push i) ..).trans (uses i a).symm)
     have useα {n w a} (fn : M.IsSetFunctionFromTo I w n A) (ha : Bl_uses_d p w a) : M.mem a α := by
-      obtain ⟨i,b,ib,ba⟩ := ha
+      obtain_dep ⟨i,b,ib,ba⟩ := ha
       rcases (abc.read b).mp (fn.output_mem_of_pairMember ib) with ⟨v,vB,bv⟩ | ⟨v,vα,bv⟩
       · exact (ne (kpair_injective_l M bv ba).1).elim
       · exact (kpair_injective_l M bv ba).2 ▸ vα
     have cnt : M.CardinalLessOrEqual I U ω := by
       apply ZFC.countable_cover_l I zC hw ψ ρ (ZF.exists_inclusionInjection Z I (fun _ h => h))
       · intro i hi L hL
-        obtain ⟨t,tF,it⟩ := hh.2.1 i hi
-        obtain ⟨l,_,w,hw',tw⟩ := (terms t).mp tF
-        obtain ⟨n,hn,fn⟩ := (words w).mp hw'
+        obtain_dep ⟨t,tF,it⟩ := hh.2.1 i hi
+        obtain_dep ⟨l,_,w,hw',tw⟩ := (terms t).mp tF
+        obtain_dep ⟨n,hn,fn⟩ := (words w).mp hw'
         refine bl_uses_countable_l zC hw (p := p) fn hn (fun a => (hL a).trans ⟨?_,?_⟩)
         · rintro ⟨_,hai⟩
-          obtain ⟨v,k,s,iv,vs,us⟩ := (uses i a).mp hai
+          obtain_dep ⟨v,k,s,iv,vs,us⟩ := (uses i a).mp hai
           obtain rfl := (fn0_function_l kp hh).1.2 i v t iv it
-          obtain ⟨_,eq⟩ := kpair_injective_l M vs tw
+          obtain_dep ⟨_,eq⟩ := kpair_injective_l M vs tw
           exact eq ▸ us
         · intro ha
           have read := (uses i a).mpr ⟨t,l,w,it,tw,ha⟩
           exact ⟨(support a).mpr ⟨useα fn ha,i,hi,read⟩,read⟩
       · exact fun a ha => ((support a).mp ha).2
-    obtain ⟨f,ff,place⟩ := bl_place_exists_l zC card.1 wκ card oa (fun a ha => ((support a).mp ha).1) cnt eH inc
+    obtain_dep ⟨f,ff,place⟩ := bl_place_exists_l zC card.1 wκ card oa (fun a ha => ((support a).mp ha).1) cnt eH inc
     have cover {i t l w} (it : Rd_entry_d i t h) (tw : KPair_d M t l w) : Bl_covers_d p w f := by
-      obtain ⟨l',_,w',hw',tw'⟩ := (terms t).mp (hh.bound_l it).2
-      obtain ⟨el,ew⟩ := kpair_injective_l M tw' tw
+      obtain_dep ⟨l',_,w',hw',tw'⟩ := (terms t).mp (hh.bound_l it).2
+      obtain_dep ⟨el,ew⟩ := kpair_injective_l M tw' tw
       subst l' w'
-      obtain ⟨_,_,fn⟩ := (words w).mp hw'
+      obtain_dep ⟨_,_,fn⟩ := (words w).mp hw'
       intro a ha
       exact (ff.2.2 a ((support a).mpr ⟨useα fn ha,i,(hh.bound_l it).1,(uses i a).mpr ⟨t,l,w,it,tw,ha⟩⟩)).imp
         fun x hx => hx.2
@@ -220,52 +220,52 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
         kpair0_sat_l Z.1,ep_eval_sat_l I Z.1]
       rfl
     obtain ⟨F₀,rF₀⟩ := ZF.exists_range_of_setFunction Z I (fn0_function_l kp hh).1 (fn0_function_l kp hh).2.1
-    obtain ⟨g,gg,rg⟩ := ZF.exists_setFunctionFromTo_of_denote Z I χ γ (source := F₀) (target := X)
+    obtain_dep ⟨g,gg,rg⟩ := ZF.exists_setFunctionFromTo_of_denote Z I χ γ (source := F₀) (target := X)
       (by
         intro t ht
-        obtain ⟨i,it⟩ := (rF₀ t).mp ht
-        obtain ⟨l,hl,w,hw',tw⟩ := (terms t).mp (hh.bound_l it).2
-        obtain ⟨n,hn,fn⟩ := (words w).mp hw'
-        obtain ⟨x,_,ev⟩ := bl_eval_exists_l Z abc subB weak hl fn hn ff subH (cover it tw)
+        obtain_dep ⟨i,it⟩ := (rF₀ t).mp ht
+        obtain_dep ⟨l,hl,w,hw',tw⟩ := (terms t).mp (hh.bound_l it).2
+        obtain_dep ⟨n,hn,fn⟩ := (words w).mp hw'
+        obtain_dep ⟨x,_,ev⟩ := bl_eval_exists_l Z abc subB weak hl fn hn ff subH (cover it tw)
         exact ⟨x,(eval t x).mpr ⟨l,w,tw,ev⟩⟩)
       (by
         intro t _ x y hx hy
-        obtain ⟨l,w,tw,hx⟩ := (eval t x).mp hx
-        obtain ⟨l',w',tw',hy⟩ := (eval t y).mp hy
+        obtain_dep ⟨l,w,tw,hx⟩ := (eval t x).mp hx
+        obtain_dep ⟨l',w',tw',hy⟩ := (eval t y).mp hy
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M tw' tw
         exact Ep_eval_d.unique_l Z hx hy)
       (by
         intro t _ ht ev
-        obtain ⟨i,it⟩ := (rF₀ t).mp ht
-        obtain ⟨l,hl,w,hw',tw⟩ := (terms t).mp (hh.bound_l it).2
-        obtain ⟨n,hn,fn⟩ := (words w).mp hw'
-        obtain ⟨x,hx,vx⟩ := bl_eval_exists_l Z abc subB weak hl fn hn ff subH (cover it tw)
-        obtain ⟨l',w',tw',vy⟩ := (eval t _).mp ev
+        obtain_dep ⟨i,it⟩ := (rF₀ t).mp ht
+        obtain_dep ⟨l,hl,w,hw',tw⟩ := (terms t).mp (hh.bound_l it).2
+        obtain_dep ⟨n,hn,fn⟩ := (words w).mp hw'
+        obtain_dep ⟨x,hx,vx⟩ := bl_eval_exists_l Z abc subB weak hl fn hn ff subH (cover it tw)
+        obtain_dep ⟨l',w',tw',vy⟩ := (eval t _).mp ev
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M tw' tw
         exact Ep_eval_d.unique_l Z vx vy ▸ hx)
     have hf₀ : M.IsSetFunctionFromTo I h ω F₀ :=
       ⟨(fn0_function_l kp hh).1,(fn0_function_l kp hh).2.1,fun i hi =>
         (hh.2.1 i hi).imp fun t ht => ⟨(rF₀ t).mpr ⟨i,ht.2⟩,ht.2⟩⟩
-    obtain ⟨q,qf,qread⟩ := ZF.exists_compositionFunction Z I hf₀ gg
-    obtain ⟨P,wp,readP⟩ := wf_membership_l Z X
+    obtain_dep ⟨q,qf,qread⟩ := ZF.exists_compositionFunction Z I hf₀ gg
+    obtain_dep ⟨P,wp,readP⟩ := wf_membership_l Z X
     apply wf_no_desc_l Z hw wp (fn0_of_function_l kp qf)
     intro i j x y ij ix jy
-    obtain ⟨_,a,ia,ax⟩ := (qread i x).mp ix
-    obtain ⟨_,b,jb,by'⟩ := (qread j y).mp jy
-    obtain ⟨l,w,k,v,bw,av,br⟩ := ((edge b a).mp (desc i j a b ij ia jb)).2.2
-    obtain ⟨l',w',bw',hy⟩ := (eval b y).mp ((rg b y).mp by').2
-    obtain ⟨k',v',av',hx⟩ := (eval a x).mp ((rg a x).mp ax).2
+    obtain_dep ⟨_,a,ia,ax⟩ := (qread i x).mp ix
+    obtain_dep ⟨_,b,jb,by'⟩ := (qread j y).mp jy
+    obtain_dep ⟨l,w,k,v,bw,av,br⟩ := ((edge b a).mp (desc i j a b ij ia jb)).2.2
+    obtain_dep ⟨l',w',bw',hy⟩ := (eval b y).mp ((rg b y).mp by').2
+    obtain_dep ⟨k',v',av',hx⟩ := (eval a x).mp ((rg a x).mp ax).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M bw' bw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M av' av
     exact (readP y x).mpr ⟨qf.output_mem_of_pairMember jy,qf.output_mem_of_pairMember ix,
       br f place (cover jb bw) (cover ia av) y x hy hx⟩
-  obtain ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l (ZF.modelsKP Z) (ZF.separates_l Z) wf
-  obtain ⟨β,v,ob,vf,_,read⟩ := ZF.rk_image_l I Z tr
-  obtain ⟨g,gf,values⟩ := ZF.exists_compositionFunction Z I (fn0_function_l kp kf) vf
-  refine ⟨A,W,F,R,β,g,abc,words,terms,edge,ob,fn0_of_function_l kp gf,?_⟩
+  obtain_dep ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l (ZF.modelsKP Z) (ZF.separates_l Z) wf
+  obtain_dep ⟨β,v,ob,vf,_,read⟩ := ZF.rk_image_l I Z tr
+  obtain_dep ⟨g,gf,values⟩ := ZF.exists_compositionFunction Z I (fn0_function_l kp kf) vf
+  refine_pack ⟨A,W,F,R,β,g,abc,words,terms,edge,ob,fn0_of_function_l kp gf,?_⟩
   intro a b x y ab ax by'
-  obtain ⟨aF,u,au,ux⟩ := (values a x).mp ax
-  obtain ⟨_,v,bv,vy⟩ := (values b y).mp by'
+  obtain_dep ⟨aF,u,au,ux⟩ := (values a x).mp ax
+  obtain_dep ⟨_,v,bv,vy⟩ := (values b y).mp by'
   exact ZF.rk_member_l I Z ((read u x).mp ux).2 ((read v y).mp vy).2
     (((kr.2 b v bv).2.2 u).mpr ⟨a,aF,ab,au⟩)
 

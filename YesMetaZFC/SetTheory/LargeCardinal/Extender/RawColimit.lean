@@ -14,8 +14,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
     (hω : M.IsOmega ω) (ex : Rf_ext_d Kp X R) (mx : Smdl_d Kp c X R)
@@ -69,58 +69,58 @@ theorem It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
             ∃ D' F g E, (∀ s, M.mem s D' ↔ M.mem s N ∧ Rd_entry_d s d.val T) ∧ Fn0_d D' Γ F ∧
               (∀ s v : (smdl_structure_l Kp (R := T) nx).Domain, Rd_entry_d s.val v.val F ↔ Rd_entry_d s v f') ∧
               Cp0_d D' Γ Y F k g ∧ Ep_repr_d r α g E ∧ Rd_entry_d E H₀ U' := by
-  obtain ⟨L, J, O, Z, A, p, V, W, length, h, diagram⟩ :=
+  obtain_dep ⟨L, J, O, Z, A, p, V, W, length, h, diagram⟩ :=
     loc.code_system_l hZFC hω ex mx theory collection model hq nx hN U w ξ ℓ f
       numbers finite powers products carrier ownerClosed fk image pred closed small hξ
   have elementary := h.elementary_l hZF hω
-  obtain ⟨Q, table⟩ := h.codes
+  obtain_dep ⟨Q, table⟩ := h.codes
   -- 空支撑只指定常值嵌入的入口；整个系统仍包含全部内部有限支撑。
-  obtain ⟨a, empty, haω⟩ := hω.1.1
+  obtain_dep ⟨a, empty, haω⟩ := hω.1.1
   have fa : Fn0_d a L a := ⟨fun x hx => (empty x hx).elim, fun x hx => (empty x hx).elim,
     fun x hx => (empty x hx).elim⟩
   have inj i j x (hi : Rd_entry_d i x a) (_ : Rd_entry_d j x a) : i = j :=
     hi.elim fun p hp => (empty p hp.2).elim
   have ha := (h.indices a).mpr ⟨a, haω, fa, inj⟩
-  obtain ⟨o₀, _, hao⟩ := table.2.1 a ha
-  obtain ⟨C₀, W₀, i₀, D, m₀, hi₀, constants⟩ :=
+  obtain_dep ⟨o₀, _, hao⟩ := table.2.1 a ha
+  obtain_dep ⟨C₀, W₀, i₀, D, m₀, hi₀, constants⟩ :=
     (h.components a o₀ hao).constant_l hZF hω ex mx theory collection model hq nx hN U w ξ ℓ f
       numbers finite powers carrier ownerClosed fk image pred closed small hξ length loc
   obtain ⟨B₀, hB₀⟩ := m₀.2.1
-  obtain ⟨u, pair⟩ := (Kp).total a B₀
+  obtain_dep ⟨u, pair⟩ := (Kp).total a B₀
   have hu := (h.nodes u).mpr ⟨a, B₀, pair, o₀, C₀, W₀, hao, m₀.1, hB₀⟩
-  obtain ⟨o, r, C, U', limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
-  obtain ⟨v, hv, values⟩ := h.stage_l hZF hω diagram limit mc hao m₀
-  obtain ⟨i, hi, square⟩ := smap_comp_l Kp hZF hi₀ hv
-  obtain ⟨q', hq', composition⟩ := smap_comp_l Kp hZF hq hi
+  obtain_dep ⟨o, r, C, U', limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
+  obtain_dep ⟨v, hv, values⟩ := h.stage_l hZF hω diagram limit mc hao m₀
+  obtain_dep ⟨i, hi, square⟩ := smap_comp_l Kp hZF hi₀ hv
+  obtain_dep ⟨q', hq', composition⟩ := smap_comp_l Kp hZF hq hi
   have representatives x E (hxE : Rd_entry_d x E i) : ∃ B g u,
       Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g ∧ KPair_d M u a B ∧ Rd_entry_d u E r := by
-    obtain ⟨_, B, hxB, hBE⟩ := (square x E).mp hxE
-    obtain ⟨_, _, g, fg, hg, constant⟩ := (constants x B).mp hxB
-    obtain ⟨_, u, pair, huE⟩ := (values B E).mp hBE
-    exact ⟨B, g, u, fg, hg, constant, pair, huE⟩
+    obtain_dep ⟨_, B, hxB, hBE⟩ := (square x E).mp hxE
+    obtain_dep ⟨_, _, g, fg, hg, constant⟩ := (constants x B).mp hxB
+    obtain_dep ⟨_, u, pair, huE⟩ := (values B E).mp hBE
+    exact_pack ⟨B, g, u, fg, hg, constant, pair, huE⟩
   have constants : Er_constants_d Y r i := by
     intro x E hxE
-    obtain ⟨B, g, u, fg, hg, constant, pair, huE⟩ := representatives x E hxE
-    exact ⟨a, D, g, fg, constant, u, B, pair, hg, huE⟩
+    obtain_dep ⟨B, g, u, fg, hg, constant, pair, huE⟩ := representatives x E hxE
+    exact_pack ⟨a, D, g, fg, constant, u, B, pair, hg, huE⟩
   have ext : Rf_ext_d Kp C U' := hq'.extensional_l hZF hω mx mc ex
   have currentExt : Rf_ext_d Kp Y S := hq.extensional_l hZF hω mx model ex
   have current := theory.map_l Kp hZF hω mx model hq
   have collect := collection.map_l Kp hZF hω mx mc
     (ex.native_l Kp mx.2.1) (ext.native_l Kp mc.2.1) hq'
-  refine ⟨L, J, O, Z, A, p, V, W, r, o, C, U', i, q', length, h, diagram, limit, mc,
+  refine_pack ⟨L, J, O, Z, A, p, V, W, r, o, C, U', i, q', length, h, diagram, limit, mc,
     theory.map_l Kp hZF hω mx mc hq', collect, elementary, hi, hq', constants, (fun certificate => certificate.map_l hZF hω mc hq'), composition,
     a, D, empty, representatives, ?_, ?_⟩
   · intro β b H₀ E hβb hbH edge boundProducts
-    obtain ⟨B, g, u, fg, hg, constant, pair, huH⟩ := representatives b H₀ hbH
+    obtain_dep ⟨B, g, u, fg, hg, constant, pair, huH⟩ := representatives b H₀ hbH
     exact h.bounded_l hZF hω model currentExt current nx hN U w ξ ℓ f β numbers finite powers carrier ownerClosed
       fk image pred closed hξ length boundProducts diagram limit hβb
       fg constant ⟨u, B, pair, hg, huH⟩ edge loc
   · intro β b H₀ hβb hbH α m α' d f' hα code fa space hf fn
-    obtain ⟨D', F, g, E, dc, fF, graph, comp, value, bound⟩ := h.bounded_value_l hZF hω model currentExt current
+    obtain_dep ⟨D', F, g, E, dc, fF, graph, comp, value, bound⟩ := h.bounded_value_l hZF hω model currentExt current
       nx hN U w ξ ℓ f β numbers finite powers carrier ownerClosed fk image pred closed hξ length limit hβb
       m α' d f' hα code fa space hf fn loc
-    obtain ⟨B, g₀, u, fg₀, hg₀, constant, pair, huH⟩ := representatives b H₀ hbH
-    exact ⟨D', F, g, E, dc, fF, graph, comp, value,
+    obtain_dep ⟨B, g₀, u, fg₀, hg₀, constant, pair, huH⟩ := representatives b H₀ hbH
+    exact_pack ⟨D', F, g, E, dc, fF, graph, comp, value,
       h.bound_mem_l hZF hω mx theory model hq nx hN U w ξ ℓ f numbers finite powers carrier ownerClosed
         fk image pred closed hξ length diagram limit (fk.1.output_mem_of_pairMember hβb)
         fg₀ constant ⟨u, B, pair, hg₀, huH⟩ bound value loc⟩

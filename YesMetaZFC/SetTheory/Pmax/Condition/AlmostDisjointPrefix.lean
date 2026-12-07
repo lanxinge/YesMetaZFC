@@ -18,8 +18,8 @@ theorem co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G : M.Domain}
   have step {i y} (iy : Rd_entry_d i y G) : (M.mem i ω ∧ Rd_entry_d i y B) ∨
       (¬ M.mem i ω ∧ ∃ R F, M.IsRestrictionOf I R G i ∧ M.IsRangeOf I F R ∧ Co_ad_next0_d ω F y) := by
     have iα := (fn.bound_l iy).1
-    obtain ⟨R,cut,hr⟩ := rc_ord_prefix_steps_l K co_ad_step_s _ single ord values i iα y iy
-    obtain ⟨j,F,_,_,f,r,mode⟩ := (co_ad_step_sat_l kp ..).mp hr
+    obtain_dep ⟨R,cut,hr⟩ := rc_ord_prefix_steps_l K co_ad_step_s _ single ord values i iα y iy
+    obtain_dep ⟨j,F,_,_,f,r,mode⟩ := (co_ad_step_sat_l kp ..).mp hr
     have eq := (cut.isDomainOf df (ord.transitive i iα)).eq kp.1 (fn0_function_l kp f).2.1
     subst j
     exact mode.imp id fun ⟨ni,h⟩ => ⟨ni,R,F,cut,r,(co_ad_next_sat_l ω F y).mp h.1⟩
@@ -30,7 +30,7 @@ theorem co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G : M.Domain}
       rcases step iy with ⟨_,ib⟩ | ⟨no,_⟩
       · exact base.2 i j y z ib jb (fun e => KP.mem_irrefl_d kp j (e ▸ ij))
       · exact (no iw).elim
-    · obtain ⟨b,bw,bound⟩ := next.2.2 y ((ran y).mpr ⟨i,(cut.2 i y).mpr ⟨ij,iy⟩⟩)
+    · obtain_dep ⟨b,bw,bound⟩ := next.2.2 y ((ran y).mpr ⟨i,(cut.2 i y).mpr ⟨ij,iy⟩⟩)
       exact ⟨b,bw,fun m my mz => bound m mz my⟩
   refine ⟨?_,?_⟩
   · intro i y iy
@@ -41,7 +41,7 @@ theorem co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G : M.Domain}
     rcases ord.wellOrder.linear.compare i (fn.bound_l iy).1 j (fn.bound_l jz).1 with eq | ij | ji
     · exact (ne (kp.1.eq_of_same_members i j eq)).elim
     · exact intersect iy jz ij
-    · obtain ⟨b,bw,h⟩ := intersect jz iy ji
+    · obtain_dep ⟨b,bw,h⟩ := intersect jz iy ji
       exact ⟨b,bw,fun m my mz => h m mz my⟩
 
 /-- 用自然数无界性把按指标的几乎不交性变为实际单射，并认证实际值域。 -/
@@ -52,8 +52,8 @@ theorem co_ad_rows_range_l (K : M.Models KP) {ω G F : M.Domain} (hw : M.IsOmega
   · intro i j y iy jy
     apply Classical.byContradiction
     intro ne
-    obtain ⟨b,bw,h⟩ := rows.2 i j y y iy jy ne
-    obtain ⟨m,my,bm⟩ := (rows.1 i y iy).2 b bw
+    obtain_dep ⟨b,bw,h⟩ := rows.2 i j y y iy jy ne
+    obtain_dep ⟨m,my,bm⟩ := (rows.1 i y iy).2 b bw
     have mb := h m my my
     exact KP.mem_irrefl_d K b (((hw.isOrdinal K).mem bw).transitive m mb b bm)
   · refine ⟨fun y yF => ?_,fun y yF z zF ne => ?_⟩

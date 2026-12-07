@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal FilterZF
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 工作行的原 Hartogs 高度严格高于自然数。避开该行理想的共同滤子因此含自然数以上的尾集。 -/
 theorem cl_work_omega_tail_l {ω δ X U d W T J Q : M.Domain}
@@ -25,7 +25,7 @@ theorem cl_work_omega_tail_l {ω δ X U d W T J Q : M.Domain}
   let φ : BinarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 1)}
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   have read x y : φ.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain ⟨f,fW,ff,hf⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
+  obtain_dep ⟨f,fW,ff,hf⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
     simp only [schema_read, φ]
     exact .atom ..)
     ρ (fun _ => ωW) ωW ωW (fun x hx => ⟨x,hx,(read x x).mpr rfl⟩)
@@ -34,7 +34,7 @@ theorem cl_work_omega_tail_l {ω δ X U d W T J Q : M.Domain}
   have ok : L.mem o k := (height.2 o (nw.isOrdinal work.kp)).mpr
     ⟨⟨f,fW⟩,(co_injection_inside_l Z work.model work.transitive work.kp ωW ωW fW).mpr fi⟩
   have lim := co_hartogs_omega_limit_l work.kp nw height
-  obtain ⟨H,hH,ht⟩ := oc_tail_club_l work.kp lim ok
+  obtain_dep ⟨H,hH,ht⟩ := oc_tail_club_l work.kp lim ok
   have out := (oc_club_transfer_l Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I work.model work.transitive) k H).mpr hH
   have bounded : Id_bounded_d k j := fun a ak => (mem a j).mpr (work.bounded a.val ((mem a k).mp ak))
@@ -56,13 +56,13 @@ theorem cl_constant_predecessor_l {ω δ X U R a e f g : M.Domain}
     (gf : Fn0_d δ X g) (gc : ∀ i, M.mem i δ → Rd_entry_d i a g)
     (below : Rp_rel_d I X U R f g) :
     ∃ y, M.mem y a ∧ ∃ B, M.mem B U ∧ ∀ i, M.mem i B → Rd_entry_d i y f := by
-  obtain ⟨A,aU,lt⟩ := below
-  obtain ⟨H,hU,large⟩ := tail
-  obtain ⟨D,dU,dA,dH⟩ := base.meet A H aU hU
+  obtain_dep ⟨A,aU,lt⟩ := below
+  obtain_dep ⟨H,hU,large⟩ := tail
+  obtain_dep ⟨D,dU,dA,dH⟩ := base.meet A H aU hU
   have ωX : M.mem ω X := by
-    obtain ⟨W,_,_,_,_,sub,own,work⟩ := cover [δ] (by simpa using δX)
+    obtain_dep ⟨W,_,_,_,_,sub,own,work⟩ := cover [δ] (by simpa using δX)
     exact sub ω (work.transitive δ (own δ (by simp)) ω ωδ)
-  obtain ⟨W,c,T,J,Q,sub,own,work⟩ := cover [ω,a,e,f,D]
+  obtain_dep ⟨W,c,T,J,Q,sub,own,work⟩ := cover [ω,a,e,f,D]
     (by simpa using ⟨ωX,aX,eX,fX,inSource D dU⟩)
   let φ : BinarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 2)
@@ -73,26 +73,26 @@ theorem cl_constant_predecessor_l {ω δ X U R a e f g : M.Domain}
     rfl
   have get i (id : M.mem i D) : ∃ y, M.mem y a ∧ Rd_entry_d i y f := by
     have iδ := base.bounds D dU i id
-    obtain ⟨y,_,x,_,iy,ix,yx⟩ := lt i (dA i id)
+    obtain_dep ⟨y,_,x,_,iy,ix,yx⟩ := lt i (dA i id)
     have eq := (fn0_function_l K gf).1.2 i x a ix (gc i iδ)
     exact ⟨y,eq ▸ ((cl_mem_graph_l K rel).mp yx).2.2,iy⟩
-  obtain ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
+  obtain_dep ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ
     (Fin.cases (own a (by simp)) (Fin.cases (own f (by simp)) (Fin.cases (own e (by simp)) (fun i => i.elim0))))
     (own D (by simp)) (own ω (by simp)) (fun i id => by
-      obtain ⟨y,ya,iy⟩ := get i id
-      obtain ⟨n,nω,yn⟩ := count.1.2.2 y ya
+      obtain_dep ⟨y,ya,iy⟩ := get i id
+      obtain_dep ⟨n,nω,yn⟩ := count.1.2.2 y ya
       exact ⟨n,nω,(sat i n).mpr ⟨y,ya,iy,yn⟩⟩)
   have rδ := rf.mono_target_l (ord.transitive ω ωδ)
-  obtain ⟨n,_,B,bU,_,hit⟩ := norm D r dU (sub r rW) rδ
+  obtain_dep ⟨n,_,B,bU,_,hit⟩ := norm D r dU (sub r rW) rδ
     (fun i n ir => (ord.mem (base.bounds D dU i (rf.bound_l ir).1)).transitive ω
       (large i (dH i (rf.bound_l ir).1)) n (rf.bound_l ir).2)
-  obtain ⟨i,ib⟩ := proper B bU
-  obtain ⟨y,ya,_,yn⟩ := (sat i n).mp (read i n (hit i ib))
+  obtain_dep ⟨i,ib⟩ := proper B bU
+  obtain_dep ⟨y,ya,_,yn⟩ := (sat i n).mp (read i n (hit i ib))
   refine ⟨y,ya,B,bU,fun j jb => ?_⟩
-  obtain ⟨x,_,jx,xn⟩ := (sat j n).mp (read j n (hit j jb))
+  obtain_dep ⟨x,_,jx,xn⟩ := (sat j n).mp (read j n (hit j jb))
   exact count.2 x y n xn yn ▸ jx
 
 /-- 整个旧可数传递域是其常值类的实际坍塌像。坍塌图逐点读回原常值代表。 -/
@@ -112,7 +112,7 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
         ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f := by
   let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let η : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
-  obtain ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
+  obtain_dep ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
   have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
     (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have fn {f x} (fx : Rd_entry_d f x P) := model.map.functions f (model.map.projection.input_mem_of_pairMember fx)
@@ -122,10 +122,10 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
       Rd_entry_d x z T ↔ M.mem y v := by
     constructor
     · intro xz
-      obtain ⟨A,aU,s⟩ := (model.relation f h x z fx hz).mp xz
-      obtain ⟨i,ia⟩ := proper A aU
+      obtain_dep ⟨A,aU,s⟩ := (model.relation f h x z fx hz).mp xz
+      obtain_dep ⟨i,ia⟩ := proper A aU
       have id := base.bounds A aU i ia
-      obtain ⟨y',_,v',_,iy,iv,h⟩ := s i ia
+      obtain_dep ⟨y',_,v',_,iy,iv,h⟩ := s i ia
       have ey := (fn0_function_l K (fn fx)).1.2 i y' y iy (cf i id)
       have ev := (fn0_function_l K (fn hz)).1.2 i v' v iv (ch i id)
       exact ey ▸ ev ▸ ((cl_mem_graph_l K rel).mp h).2.2
@@ -135,7 +135,7 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
           (cl_mem_graph_l K rel).mpr ⟨((fn fx).bound_l (cf i id)).2,((fn hz).bound_l (ch i id)).2,yv⟩⟩⟩
   have choose y (ya : M.mem y a) : ∃ f x, M.mem x D ∧ Rd_entry_d f x P ∧
       ∀ i, M.mem i δ → Rd_entry_d i y f := by
-    obtain ⟨f,x,_,_,fx,h⟩ := cl_common_constant_class_l Z hw cover aX δX ya pool model.map
+    obtain_dep ⟨f,x,_,_,fx,h⟩ := cl_common_constant_class_l Z hw cover aX δX ya pool model.map
     have cf i (id : M.mem i δ) := (h i y).mpr ⟨id,rfl⟩
     exact ⟨f,x,(below x).mpr ⟨model.map.projection.output_mem_of_pairMember fx,(hit fx gb cf ca).mpr ya⟩,fx,cf⟩
   let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
@@ -147,32 +147,32 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
     rfl
   have same {x z y v} (hx : φ.denote ρ x y) (hy : φ.denote ρ z v) :
       (x = z → y = v) ∧ (y = v → x = z) := by
-    obtain ⟨f,fx,cf⟩ := (sat x y).mp hx
-    obtain ⟨h,hz,ch⟩ := (sat z v).mp hy
+    obtain_dep ⟨f,fx,cf⟩ := (sat x y).mp hx
+    obtain_dep ⟨h,hz,ch⟩ := (sat z v).mp hy
     have ker := rp_kernel_l I Z.1 base model.map fx hz
     constructor
     · intro eq
-      obtain ⟨A,aU,agree⟩ := ker.mp eq
-      obtain ⟨i,ia⟩ := proper A aU
-      obtain ⟨t,_,it,it'⟩ := agree i ia
+      obtain_dep ⟨A,aU,agree⟩ := ker.mp eq
+      obtain_dep ⟨i,ia⟩ := proper A aU
+      obtain_dep ⟨t,_,it,it'⟩ := agree i ia
       have id := base.bounds A aU i ia
       exact ((fn0_function_l K (fn fx)).1.2 i y t (cf i id) it).trans
         ((fn0_function_l K (fn hz)).1.2 i t v it' (ch i id))
     · intro eq
       exact ker.mpr ⟨δ,base.top,fun i id => ⟨y,((fn fx).bound_l (cf i id)).2,cf i id,eq.symm ▸ ch i id⟩⟩
-  obtain ⟨F,fF,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := a)
+  obtain_dep ⟨F,fF,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := a)
     (fun x xd => by
-      obtain ⟨f,fx⟩ := (model.map.range x).mp ((below x).mp xd).1
-      obtain ⟨y,ya,B,bu,fy⟩ := cl_constant_predecessor_l Z hw cover base proper inSource norm tail ord ωδ rel δX aX eX
+      obtain_dep ⟨f,fx⟩ := (model.map.range x).mp ((below x).mp xd).1
+      obtain_dep ⟨y,ya,B,bu,fy⟩ := cl_constant_predecessor_l Z hw cover base proper inSource norm tail ord ωδ rel δX aX eX
         count ((pool f).mp (model.map.projection.input_mem_of_pairMember fx)).1 (fn gb) ca
         ((model.relation f g x b fx gb).mp ((below x).mp xd).2)
-      obtain ⟨q,z,_,qz,cy⟩ := choose y ya
+      obtain_dep ⟨q,z,_,qz,cy⟩ := choose y ya
       have eq := (rp_kernel_l I Z.1 base model.map fx qz).mpr ⟨B,bu,fun i ib =>
         ⟨y,((fn fx).bound_l (fy i ib)).2,fy i ib,cy i (base.bounds B bu i ib)⟩⟩
       exact ⟨y,(sat x y).mpr ⟨q,eq.symm ▸ qz,cy⟩⟩)
     (fun _ _ _ _ h h' => (same h h').1 rfl)
     (fun x y xd h => by
-      obtain ⟨f,fx,cf⟩ := (sat x y).mp h
+      obtain_dep ⟨f,fx,cf⟩ := (sat x y).mp h
       exact (hit fx gb cf ca).mp ((below x).mp xd).2)
   have read x y : Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y a ∧
       ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f := by
@@ -180,13 +180,13 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
       fun ⟨xd,_,h⟩ => (tab x y).mpr ⟨xd,(sat x y).mpr h⟩⟩
   refine ⟨D,F,below,⟨tr,fn0_of_function_l K fF,?_,?_,?_⟩,read⟩
   · intro y ya
-    obtain ⟨f,x,xd,fx,cf⟩ := choose y ya
+    obtain_dep ⟨f,x,xd,fx,cf⟩ := choose y ya
     exact ⟨x,xd,(read x y).mpr ⟨xd,ya,f,fx,cf⟩⟩
   · intro x _ z _ y _ xy zy
     exact (same ((tab x y).mp xy).2 ((tab z y).mp zy).2).2 rfl
   · intro x _ z _ y _ v _ xy zv
-    obtain ⟨_,_,f,fx,cf⟩ := (read x y).mp xy
-    obtain ⟨_,_,h,hz,ch⟩ := (read z v).mp zv
+    obtain_dep ⟨_,_,f,fx,cf⟩ := (read x y).mp xy
+    obtain_dep ⟨_,_,h,hz,ch⟩ := (read z v).mp zv
     exact hit fx hz cf ch
 
 end YesMetaZFC.SetTheory.Pmax

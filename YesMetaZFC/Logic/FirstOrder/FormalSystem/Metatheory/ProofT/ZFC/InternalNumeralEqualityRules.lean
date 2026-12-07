@@ -15,10 +15,10 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def equalityBody : SetOpenFormula [.set,.set] := (.fvar .here) ≐ₘ (.fvar (.there .here))
-def reverseEqualityBody : SetOpenFormula [.set,.set] := (.fvar (.there .here)) ≐ₘ (.fvar .here)
-def successorEqualityBody : SetOpenFormula [.set,.set] := Sₘ(.fvar .here) ≐ₘ Sₘ(.fvar (.there .here))
-def firstNaturalBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ ωₘ
+noncomputable def equalityBody : SetOpenFormula [.set,.set] := (.fvar .here) ≐ₘ (.fvar (.there .here))
+noncomputable def reverseEqualityBody : SetOpenFormula [.set,.set] := (.fvar (.there .here)) ≐ₘ (.fvar .here)
+noncomputable def successorEqualityBody : SetOpenFormula [.set,.set] := Sₘ(.fvar .here) ≐ₘ Sₘ(.fvar (.there .here))
+noncomputable def firstNaturalBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ ωₘ
 
 theorem pair_numeralValues {left right first second : 𝒩.Carrier .set}
     (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))

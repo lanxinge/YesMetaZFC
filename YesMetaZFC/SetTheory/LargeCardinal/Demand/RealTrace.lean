@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_play_d (J : kpair_convention_l.Interpretation M) (c a h s : M.Domain) : Prop :=
+noncomputable def Td_play_d (J : kpair_convention_l.Interpretation M) (c a h s : M.Domain) : Prop :=
   ∃ b, M.SuccessorOf b a ∧ ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x
 
 section
@@ -33,10 +33,10 @@ theorem td_play0_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extension
 
 theorem Td_play_d.mono_l {J : kpair_convention_l.Interpretation M} {c a h h' s : M.Domain}
     (play : Td_play_d J c a h s) (sub : M.MemberSubset h h') : Td_play_d J c a h' s := by
-  obtain ⟨b,next,events⟩ := play
+  obtain_dep ⟨b,next,events⟩ := play
   exact ⟨b,next,fun i x ix => (events i x ix).mono_l J sub⟩
 
-def Td_play_at_d (I : kpair_convention_l.Interpretation M) (X R c a h s : M.Domain) : Prop :=
+noncomputable def Td_play_at_d (I : kpair_convention_l.Interpretation M) (X R c a h s : M.Domain) : Prop :=
   Rr_truth_d I X R td_play0_m (fun i => [c,a,h,s].get i)
 
 variable (I : kpair_convention_l.Interpretation M) in
@@ -89,7 +89,7 @@ theorem Td_play_at_d.image_l (I : kpair_convention_l.Interpretation M) (hZF : M.
     (play : Td_play_at_d I X R c a h s)
     (points : ∀ i : Fin 3, M.PairMember I ([c,a,h].get i) ([c',a',h'].get i) j) :
     ∃ t, M.PairMember I s t j ∧ Td_play_at_d I Y S c' a' h' t := by
-  obtain ⟨t,_,st⟩ := map.1.1.2.2 s (play.1 3)
+  obtain_dep ⟨t,_,st⟩ := map.1.1.2.2 s (play.1 3)
   exact ⟨t,st,Rr_truth_d.map_l I hZF hΩ mx my map td_play0_closed_l play
     (Fin.cases (points 0) (Fin.cases (points 1) (Fin.cases (points 2) (Fin.cases st (fun i => Fin.elim0 i)))))⟩
 

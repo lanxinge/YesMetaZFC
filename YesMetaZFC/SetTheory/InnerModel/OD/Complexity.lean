@@ -42,15 +42,15 @@ theorem od_rank_sound_l (hZF : M.Models ZF) {a X q x : M.Domain}
 theorem od_rank_complete_l (hZF : M.Models ZF) {x : M.Domain} (h : Od_d x) :
     ∃ a X q, V_d (kp_pair_l (ZF.modelsKP hZF)) a X ∧ Od_rank_d X q x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨q, hq⟩ := (od_code_range_l I hZF).mp h
-  obtain ⟨A, hA⟩ := KP.exists_pair (ZF.modelsKP hZF) q x
+  obtain_dep ⟨q, hq⟩ := (od_code_range_l I hZF).mp h
+  obtain_dep ⟨A, hA⟩ := KP.exists_pair (ZF.modelsKP hZF) q x
   let φ := od_eval_s kpair_convention_l
-  obtain ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
+  obtain_dep ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
   have ht := v_transitive_l I hX
   have hqX := ht A hAX q ((hA q).mpr (Or.inl rfl))
   have hxX := ht A hAX x ((hA x).mpr (Or.inr rfl))
-  obtain ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨x, hxX⟩
-  refine ⟨a, X, q, hX, od_eval_ordinal_l I hZF hq, hqX, hxX, fun y hy => ?_⟩
+  obtain_dep ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨x, hxX⟩
+  refine_pack ⟨a, X, q, hX, od_eval_ordinal_l I hZF hq, hqX, hxX, fun y hy => ?_⟩
   exact (lr_truth_reflect_l I hM hR ht φ hr hqX hy).trans
     ((od_eval_denote_l I hZF.1 ⟨fun _ => q, fun _ => q⟩ y).trans
       ⟨fun hy => od_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩)
@@ -73,8 +73,8 @@ theorem od_sigma_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (x : Term d) :
   · rintro ⟨a, q, X, B, F, h⟩
     exact od_rank_sound_l hZF (vc_sound_l (ZF.modelsKP hZF) (fun t => (h t).1)) (h (x.eval ρ)).2
   · intro h
-    obtain ⟨a, X, q, hX, hr⟩ := od_rank_complete_l hZF h
-    obtain ⟨B, F, hc⟩ := vc_complete_l (ZF.modelsKP hZF) hX
-    exact ⟨a, q, X, B, F, fun t => ⟨hc t, hr⟩⟩
+    obtain_dep ⟨a, X, q, hX, hr⟩ := od_rank_complete_l hZF h
+    obtain_dep ⟨B, F, hc⟩ := vc_complete_l (ZF.modelsKP hZF) hX
+    exact_pack ⟨a, q, X, B, F, fun t => ⟨hc t, hr⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -15,18 +15,18 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def Family (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) : Prop :=
+noncomputable def Family (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) : Prop :=
   Finite hℳ family ∧ ∀ index, membership ℳ index (domain hℳ family) → Finite hℳ (value hℳ family index)
 
 theorem empty_finite (hℳ : Theory.Models ℳ theory) : Finite hℳ (zero hℳ) := by
   have hSequence := _root_.YesMetaZFC.SetTheory.Structure.IsSequenceOfLength.empty (PureKuratowskiProject.interpretation hℳ) (zero_spec hℳ)
   exact ⟨hSequence.2.1,(sequence_domain hℳ hSequence).symm ▸ zero_mem hℳ⟩
 
-def finiteValuesWithin : Formula S [] [s,s,s] :=
+noncomputable def finiteValuesWithin : Formula S [] [s,s,s] :=
   let index : Term S [] [s,s,s] s := .fvar .here
   let accumulator : Term S [] [s,s,s] s := .fvar (.there .here)
   let length : Term S [] [s,s,s] s := .fvar (.there (.there .here))
@@ -77,25 +77,25 @@ theorem accumulator_unique (hℳ : Theory.Models ℳ theory) {family first secon
   have hIn := hFirst.2.1 ▸ hIndex
   exact hValues index (input_mem_omega hℳ hFamily.2 hIn) hIn
 
-def Flattens (hℳ : Theory.Models ℳ theory) (family output : Carrier ℳ) : Prop :=
+noncomputable def Flattens (hℳ : Theory.Models ℳ theory) (family output : Carrier ℳ) : Prop :=
   Finite hℳ output ∧ ∃ accumulator, Accumulates hℳ family accumulator ∧ output = value hℳ accumulator (domain hℳ family)
 
 theorem exists_flattening (hℳ : Theory.Models ℳ theory) {family : Carrier ℳ} (hFamily : Family hℳ family) :
     ∃ output, Flattens hℳ family output := by
-  obtain ⟨accumulator,hAccumulator⟩ := accumulator_exists hℳ hFamily.1
+  obtain_dep ⟨accumulator,hAccumulator⟩ := accumulator_exists hℳ hFamily.1
   exact ⟨value hℳ accumulator (domain hℳ family),accumulator_finite_values hℳ hFamily hAccumulator _
     ((succ_spec hℳ (domain hℳ family) (domain hℳ family)).mpr (Or.inr rfl)),accumulator,hAccumulator,rfl⟩
 
 theorem unique (hℳ : Theory.Models ℳ theory) {family first second : Carrier ℳ} (hFamily : Finite hℳ family)
     (hFirst : Flattens hℳ family first) (hSecond : Flattens hℳ family second) : first = second := by
-  obtain ⟨_,f,hF,hFirst⟩ := hFirst
-  obtain ⟨_,g,hG,hSecond⟩ := hSecond
+  obtain_dep ⟨_,f,hF,hFirst⟩ := hFirst
+  obtain_dep ⟨_,g,hG,hSecond⟩ := hSecond
   rw [hFirst,hSecond,accumulator_unique hℳ hFamily hF hG]
 
-def guard : Formula S [] [s,s] := FormalSystem.finite_sequence_family_condition (.fvar (.there .here))
-def specification : Formula S [] [s,s] := FormalSystem.finite_sequence_flatten_spec (.fvar (.there .here)) (.fvar .here)
-def body : Formula ℒ [] [setSort,setSort] := openFormula PureConcatenationStage.interpretation (.conj guard specification)
-def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
+noncomputable def guard : Formula S [] [s,s] := FormalSystem.finite_sequence_family_condition (.fvar (.there .here))
+noncomputable def specification : Formula S [] [s,s] := FormalSystem.finite_sequence_flatten_spec (.fvar (.there .here)) (.fvar .here)
+noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureConcatenationStage.interpretation (.conj guard specification)
+noncomputable def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem family_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S} (env : Env (C hℳ).model bound free)
     (family : Term S bound free s) :
@@ -123,7 +123,7 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) (family output :
   · rintro ⟨hFinite,accumulator,hAcc,hDomain,hZero,hSteps⟩
     exact ⟨hFinite,accumulator,⟨hAcc,hDomain,hZero,fun index hIndex => (hSteps index).1 hIndex⟩,(hSteps (zero hℳ)).2⟩
   · rintro ⟨hFinite,accumulator,⟨hAcc,hDomain,hZero,hSteps⟩,hOutput⟩
-    exact ⟨hFinite,accumulator,hAcc,hDomain,hZero,fun index => ⟨hSteps index,hOutput⟩⟩
+    exact_pack ⟨hFinite,accumulator,hAcc,hDomain,hZero,fun index => ⟨hSteps index,hOutput⟩⟩
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (family output : Carrier ℳ) :
     body.satisfies (templateEnv (.cons output (.cons family .nil))) ↔ Family hℳ family ∧ Flattens hℳ family output := by
@@ -132,7 +132,7 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (family output : Carrier 
 
 theorem exists_body (hℳ : Theory.Models ℳ theory) {family : Carrier ℳ} (hFamily : Family hℳ family) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons family .nil))) := by
-  obtain ⟨output,hOutput⟩ := exists_flattening hℳ hFamily
+  obtain_dep ⟨output,hOutput⟩ := exists_flattening hℳ hFamily
   exact ⟨output,(body_correct hℳ family output).mpr ⟨hFamily,hOutput⟩⟩
 
 theorem functional (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) :

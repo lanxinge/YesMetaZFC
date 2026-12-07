@@ -18,23 +18,23 @@ structure Kappa where
 
 namespace Kappa
 
-def unrestricted : Kappa.{i} where
+noncomputable def unrestricted : Kappa.{i} where
   Small := fun _ => True
 
 end Kappa
 
 /-- 按排序分族的变量上下文。 -/
-abbrev Context (σ : Signature.{u, v, w}) := σ.SortSymbol → Type i
+noncomputable abbrev Context (σ : Signature.{u, v, w}) := σ.SortSymbol → Type i
 
-abbrev BoundContext := Context
-abbrev FreeContext := Context
+noncomputable abbrev BoundContext := Context
+noncomputable abbrev FreeContext := Context
 
 namespace Context
 
-def empty {σ : Signature.{u, v, w}} : Context σ := fun _ => Empty
+noncomputable def empty {σ : Signature.{u, v, w}} : Context σ := fun _ => Empty
 
 /-- 由一个带排序的小索引族扩展上下文。 -/
-def extend {σ : Signature.{u, v, w}} (Γ : Context σ)
+noncomputable def extend {σ : Signature.{u, v, w}} (Γ : Context σ)
     {I : Type i} (sortOf : I → σ.SortSymbol) : Context σ :=
   fun sort => Sum (Γ sort) {index : I // sortOf index = sort}
 
@@ -42,8 +42,8 @@ end Context
 
 namespace BoundContext
 
-abbrev empty := @Context.empty
-abbrev extend := @Context.extend
+noncomputable abbrev empty := @Context.empty
+noncomputable abbrev extend := @Context.extend
 
 end BoundContext
 
@@ -112,7 +112,7 @@ structure Env {σ : Signature.{u, v, w}}
 namespace Env
 
 /-- 把一个带排序的小索引族压入 bound 环境。 -/
-def pushBlock {σ : Signature.{u, v, w}}
+noncomputable def pushBlock {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {bound free : Context.{u, v, w, i} σ}
     (env : Env M bound free) {I : Type i}
@@ -132,7 +132,7 @@ end Env
 
 mutual
 
-def Term.eval {σ : Signature.{u, v, w}}
+noncomputable def Term.eval {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {bound free : Context.{u, v, w, i} σ} (env : Env M bound free) :
     {sort : σ.SortSymbol} → Term σ bound free sort → M.Carrier sort
@@ -141,7 +141,7 @@ def Term.eval {σ : Signature.{u, v, w}}
   | _, .app function arguments =>
       M.funcInterp function (Arguments.eval env arguments)
 
-def Arguments.eval {σ : Signature.{u, v, w}}
+noncomputable def Arguments.eval {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {bound free : Context.{u, v, w, i} σ} (env : Env M bound free) :
     {sorts : List σ.SortSymbol} → Arguments σ bound free sorts →
@@ -155,7 +155,7 @@ end
 namespace Formula
 
 /-- `L_{κ,κ}` 的类型化 Tarski 满足关系。 -/
-def satisfies {κ : Kappa.{i}} {σ : Signature.{u, v, w}}
+noncomputable def satisfies {κ : Kappa.{i}} {σ : Signature.{u, v, w}}
     {M : FirstOrder.Structure.{u, v, w, x} σ}
     {bound free : Context.{u, v, w, i} σ} (env : Env M bound free) :
     Formula κ σ bound free → Prop

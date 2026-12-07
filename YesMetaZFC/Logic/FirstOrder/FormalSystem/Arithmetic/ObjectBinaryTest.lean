@@ -11,6 +11,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding IntrinsicQu
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Test (T : SetTheory) where
   condition : FormulaTemplate.Binary
   delta0 : Formula.IsDelta0 set_levy_bound condition.body
@@ -18,13 +19,13 @@ structure Test (T : SetTheory) where
   positive : ∀ left right, checked left right = true → Derives T [] (condition (numₘ(left)) (numₘ(right) : Code))
   negative : ∀ left right, checked left right = false → Derives T [] (¬ₘ condition (numₘ(left)) (numₘ(right) : Code))
 
-def checked {T : SetTheory} (test : Test T) (root : Nat) : Bool :=
+noncomputable def checked {T : SetTheory} (test : Test T) (root : Nat) : Bool :=
   decide (root = nodeValue 0 [field root 0, field root 1]) && test.checked (field root 0) (field root 1)
 
 @[simp] theorem checked_pair {T : SetTheory} (test : Test T) (left right : Nat) :
     checked test (nodeValue 0 [left, right]) = test.checked left right := by simp [checked]
 
-def matrix {T : SetTheory} (test : Test T) {bound free : SetContext}
+noncomputable def matrix {T : SetTheory} (test : Test T) {bound free : SetContext}
     (root left right : SetTerm bound free) : SetFormula bound free :=
   (root ≐ₘ IntrinsicQuotation.node 0 [left, right]) ∧ₘ test.condition left right
 
@@ -34,7 +35,7 @@ def matrix {T : SetTheory} (test : Test T) {bound free : SetContext}
       (root.substituteMapped bs fs) (left.substituteMapped bs fs) (right.substituteMapped bs fs) := by
   simp [matrix, Formula.substituteMapped]
 
-def template {T : SetTheory} (test : Test T) : FormulaTemplate.Unary where
+noncomputable def template {T : SetTheory} (test : Test T) : FormulaTemplate.Unary where
   body := quantify 2 (Sₘ(.fvar .here))
     (matrix test (.fvar .here) (.bvar (project_bound_variable (0 : Fin 2))) (.bvar (project_bound_variable (1 : Fin 2))))
 
@@ -42,7 +43,7 @@ private theorem positive {T : SetTheory} (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (test : Test T) (root : Nat) (h : checked test root = true) :
     Derives T [] (template test (numₘ(root) : Code)) := by
-  obtain ⟨hShape, hTest⟩ := Bool.and_eq_true_iff.mp h
+  obtain_dep ⟨hShape, hTest⟩ := Bool.and_eq_true_iff.mp h
   have hShape := of_decide_eq_true hShape
   let values : Fin 2 → Nat := fun i => field root i.val
   have hMatrix : Derives T [] (matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by
@@ -87,7 +88,7 @@ private theorem negative {T : SetTheory} (C : CertificateCore T) (test : Test T)
   · intro values _
     simpa [Term.substituteMapped, VariableSubstitution.cons, numeralSubstitution, project_bound_index, project_bound_variable, Variable.index] using hMatrix values
 
-def localTest {T : SetTheory} (C : CertificateCore T)
+noncomputable def localTest {T : SetTheory} (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ) (test : Test T) : ObjectCheckedTrace.LocalTest T where
   condition := template test
   delta0 := quantify_delta0 _ _ _ (.conj (.equal _ _) (test.condition.instantiate_delta0 test.delta0 _))

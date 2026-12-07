@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 相对原始递归计算的有限 oracle 读取
 
@@ -9,18 +10,18 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle.Finite
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-def Match_d (X : Nat → Bool) (w : Nat) : Prop :=
+noncomputable def Match_d (X : Nat → Bool) (w : Nat) : Prop :=
   ∀ i < fst_l w, entry_l (snd_l w) i = bit_l X i
 
 theorem match_pack_m (X : Nat → Bool) (k : Nat) : Match_d X (pair_l k (pack_l (bit_l X) k)) := by
   simp only [Match_d, fst_pair_l, snd_pair_l]
   exact fun i hi => entry_pack_l _ hi
 
-def Answer_d (X : Nat → Bool) (v : Nat → Nat) (y : Nat) : Prop :=
+noncomputable def Answer_d (X : Nat → Bool) (v : Nat → Nat) (y : Nat) : Prop :=
   (∀ w, Match_d X w → v w = 0 ∨ v w = y+1) ∧
   ∃ k, ∀ w, k ≤ fst_l w → Match_d X w → v w = y+1
 
-private def bind_l (n : Nat) (f : Nat → Nat) : Nat := if n=0 then 0 else f (n-1)
+private noncomputable def bind_l (n : Nat) (f : Nat → Nat) : Nat := if n=0 then 0 else f (n-1)
 
 private theorem bind_prim_m {u : Nat → Nat} {v : Nat → Nat → Nat} (hu : primitive_l u)
     (hv : primitive_l (fun z => v z (u z-1))) : primitive_l (fun z => bind_l (u z) (v z)) := by
@@ -66,21 +67,21 @@ theorem approx_m {X : Nat → Bool} {f : Nat → Nat} (hf : Prim X f) :
     · exact Or.inr (hit w h hw)
     · exact Or.inl (by simp [read, h])
   | @pair f g _ _ ih jh =>
-    obtain ⟨p, hp, ep⟩ := ih
-    obtain ⟨q, hq, eq⟩ := jh
+    obtain_dep ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨q, hq, eq⟩ := jh
     let v (z : Nat) := bind_l (p z) (fun a => bind_l (q z) (fun b => pair_l a b+1))
     have hv : primitive_l v := bind_prim_m hp (bind_prim_m hq (hp.pred_m.pair hq.pred_m).next_m)
     exact ⟨v, hv, fun x => bind_answer_m (ep x) (bind_answer_m (eq x) (pure_answer_m X _))⟩
   | @comp f g _ _ ih jh =>
-    obtain ⟨p, hp, ep⟩ := ih
-    obtain ⟨q, hq, eq⟩ := jh
+    obtain_dep ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨q, hq, eq⟩ := jh
     let v (z : Nat) := bind_l (q z) (fun i => p (pair_l (fst_l z) i))
     have hv : primitive_l v := bind_prim_m hq (hp.comp (.pair .left hq.pred_m))
     refine ⟨v, hv, fun x => ?_⟩
     simpa only [v, fst_pair_l] using bind_answer_m (eq x) (ep (g x))
   | @prec f g _ _ ih jh =>
-    obtain ⟨p, hp, ep⟩ := ih
-    obtain ⟨q, hq, eq⟩ := jh
+    obtain_dep ⟨p, hp, ep⟩ := ih
+    obtain_dep ⟨q, hq, eq⟩ := jh
     let step (z : Nat) := bind_l (snd_l (snd_l z)) (fun v =>
       q (pair_l (fst_l (fst_l z)) (pair_l (snd_l (fst_l z)) (pair_l (fst_l (snd_l z)) v))))
     have last := primitive_l.snd_m primitive_l.right

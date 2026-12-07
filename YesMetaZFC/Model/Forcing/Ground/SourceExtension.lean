@@ -16,8 +16,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (trans : M.TransitiveSet X)
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 include trans
 
 theorem Smem_d.extension_source_l {B T z : (N).Domain} (O : Cond_order_d N B T z)
@@ -46,8 +46,8 @@ theorem Smem_d.extension_source_l {B T z : (N).Domain} (O : Cond_order_d N B T z
   have source' := image_smem_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source
   have trans' := image_transitive_l j jf trans
   have native' := image_smdl_models_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source.1 native
-  obtain ⟨F,members,filter⟩ := generic.value_set_l hZF O' j ground
-  obtain ⟨e,_,onto,fixed,mem⟩ := image_smdl_iso_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source.1
+  obtain_dep ⟨F,members,filter⟩ := generic.value_set_l hZF O' j ground
+  obtain_dep ⟨e,_,onto,fixed,mem⟩ := image_smdl_iso_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source.1
   have elem : Pe_d e := fun φ _ ρ => formula_image_l e onto mem φ ρ
   have trace p : E.mem (e p).val F ↔ H p.val := by
     rw [fixed]
@@ -57,7 +57,7 @@ theorem Smem_d.extension_source_l {B T z : (N).Domain} (O : Cond_order_d N B T z
     simpa only [fixed] using filter X
   have target := ((source'.generic_code_l (kp_pair_l (ZF.modelsKP hE)) hE.1 trans' (ZF.modelsKP native') (e B) (e T) (e z) F).mp code).2
   have g := generic.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf
-  refine ⟨source',trans',native',F,filter X,e,fixed,onto,elem,trace,target,fun ω τ x named => ?_⟩
+  refine_pack ⟨source',trans',native',F,filter X,e,fixed,onto,elem,trace,target,fun ω τ x named => ?_⟩
   exact named.iso_l native native' e onto mem O g target (fun p hp => (trace p).mpr hp) fixed
 
 end YesMetaZFC.Model.Forcing.Internal

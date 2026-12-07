@@ -12,7 +12,7 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 原纯语言的逐公式初等性；内部初等图和原生初等嵌入均实际实现此关系。 -/
-def Pe_d (j : M.Domain → N.Domain) : Prop := ∀ {n} (φ : Formula 1 n), φ.FreeClosed →
+noncomputable def Pe_d (j : M.Domain → N.Domain) : Prop := ∀ {n} (φ : Formula 1 n), φ.FreeClosed →
   ∀ ρ : Env M n, Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ
 
 theorem Pe_d.injective_l {j : M.Domain → N.Domain} (hM : Extensional M) (hN : Extensional N)

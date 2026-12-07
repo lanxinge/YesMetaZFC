@@ -11,7 +11,7 @@ set_option autoImplicit false
 variable {σ τ : Signature.{0, 0, 0}} {S : Theory σ} {T : Theory τ}
 
 /-- 每个目标理论模型都允许一个源理论模型；只用于一致性传输。 -/
-def Expands (S : Theory σ) (T : Theory τ) : Prop :=
+noncomputable def Expands (S : Theory σ) (T : Theory τ) : Prop :=
   ∀ ℳ : Structure.{0, 0, 0, 0} τ, Theory.Models ℳ T →
     ∃ 𝒩 : Structure.{0, 0, 0, 0} σ, Theory.Models 𝒩 S
 
@@ -21,7 +21,7 @@ structure Reduction (S : Theory σ) (T : Theory τ) where
   models : ∀ ℳ, Theory.Models ℳ S → Theory.Models (model ℳ) T
 
 /-- 指定闭句在约化前后真值一致。 -/
-def Reduction.Agrees (reduction : Reduction S T) (source : Sentence σ) (target : Sentence τ) : Prop :=
+noncomputable def Reduction.Agrees (reduction : Reduction S T) (source : Sentence σ) (target : Sentence τ) : Prop :=
   ∀ ℳ, Theory.Models ℳ S → (target.TrueIn (reduction.model ℳ) ↔ source.TrueIn ℳ)
 
 theorem consistent_of_expands [DecidableEq τ.SortSymbol]

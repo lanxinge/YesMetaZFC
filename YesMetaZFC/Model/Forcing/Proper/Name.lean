@@ -21,10 +21,10 @@ set_predicate Pr_name_body_formula_d / pr_name_body_m (x0 x1 x2 x3 x4) bound in 
   simp only [pr_name_body_m, Definitional.Formula.FreeClosed]
   exact ⟨Formula.isOmega_freeClosed _ rfl, pr_base_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
 
-def pr_name_env_l {M : SetTheory.Structure.{u}} (A T w X C : M.Domain) : Env M 5 :=
+noncomputable def pr_name_env_l {M : SetTheory.Structure.{u}} (A T w X C : M.Domain) : Env M 5 :=
   (((ord_env_l M A T).push w).push X).push C
 
-def Pr_name_d (M : SetTheory.Structure.{u}) (B R z b A T w X C : M.Domain) : Prop :=
+noncomputable def Pr_name_d (M : SetTheory.Structure.{u}) (B R z b A T w X C : M.Domain) : Prop :=
   Name_d M B A ∧ Name_d M B T ∧ Name_d M B w ∧ Name_d M B X ∧ Name_d M B C ∧
     Forces_d M B R z pr_name_body_m (pr_name_env_l A T w X C) b
 
@@ -71,8 +71,8 @@ theorem pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
     apply (Formula.satisfies_imp_iff _ _ _).mpr
     intro hp
-    obtain ⟨ω, hω, hProper⟩ := (proper_exists_sat_l I hN.1 η .newest (.bound 1)).mp hp
-    obtain ⟨X, C, hC⟩ := pr_base_exists_l I hN hProper
+    obtain_dep ⟨ω, hω, hProper⟩ := (proper_exists_sat_l I hN.1 η .newest (.bound 1)).mp hp
+    obtain_dep ⟨X, C, hC⟩ := pr_base_exists_l I hN hProper
     simp only [ψ, Formula.satisfies_exists_iff]
     refine ⟨ω, X, C, ?_⟩
     exact (Formula.satisfies_conj_iff _ _ _).mpr ⟨(Formula.satisfies_isOmega_iff _ _).mpr hω,
@@ -87,16 +87,16 @@ theorem pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T
   have hEx := forces_mp_l hZF.1 (forces_regular_l O hZF _ ρ hρ).1 (forces_regular_l O hZF ψ ρ hρ) hb hz hImp h
   let θ : UnarySchema 2 := {
     code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE (.existsE pr_name_body_m) }
-  obtain ⟨w, hw, _, hwF⟩ := maximum_l O hZFC θ ρ (fun i => hρ (.bound i))
+  obtain_dep ⟨w, hw, _, hwF⟩ := maximum_l O hZFC θ ρ (fun i => hρ (.bound i))
   have hwEx := (hwF b hb hz).mp hEx
   let θ' : UnarySchema 3 := {
     code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE pr_name_body_m }
-  obtain ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (Fin.cases hw (fun i => hρ (.bound i)))
+  obtain_dep ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (Fin.cases hw (fun i => hρ (.bound i)))
   have hXEx := (hXF b hb hz).mp hwEx
   let θ'' : UnarySchema 4 := { code := closedₛ[pr_name_body_closed_l] pr_name_body_m }
-  obtain ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X)
+  obtain_dep ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X)
     (Fin.cases hX (Fin.cases hw (fun i => hρ (.bound i))))
-  exact ⟨w, X, C, hA, hT, hw, hX, hC, (hCF b hb hz).mp hXEx⟩
+  exact_pack ⟨w, X, C, hA, hT, hw, hX, hC, (hCF b hb hz).mp hXEx⟩
 
 /-- club 名称证书在任意接受原条件的泛型中成为实际的 proper club 见证。 -/
 theorem pr_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {U}
@@ -126,7 +126,7 @@ theorem pr_name_lower_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b q A T 
     cases t with
     | free _ => exact h.2.1
     | bound i => exact Fin.cases h.2.2.2.2.1 (Fin.cases h.2.2.2.1 (Fin.cases h.2.2.1 (Fin.cases h.1 (fun _ => h.2.1)))) i
-  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
+  exact_pack ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
     (forces_regular_l O hZF pr_name_body_m _ hn).1 b q hb hq h.2.2.2.2.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal

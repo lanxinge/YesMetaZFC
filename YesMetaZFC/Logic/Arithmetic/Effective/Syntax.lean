@@ -6,9 +6,9 @@ namespace YesMetaZFC.Logic.Arithmetic.Effective
 open FirstOrder NatPairing
 open PrimitiveRecursive (fst_l snd_l fst_pair_l snd_pair_l)
 set_option autoImplicit false
-local notation "s" => sort_m.num
+local_alias "s" => sort_m.num
 
-abbrev sig_m {F : Type} (d : F → List sort_m) : Signature where
+noncomputable abbrev sig_m {F : Type} (d : F → List sort_m) : Signature where
   SortSymbol := sort_m
   FuncSymbol := F
   RelSymbol := Empty
@@ -21,12 +21,12 @@ structure Symbols (F : Type) where
   read : Nat → Option F
   roundtrip : ∀ f, read (code f) = some f
 
-def arith_m : Symbols func_m where
+noncomputable def arith_m : Symbols func_m where
   code | .zero => 0 | .succ => 1 | .add => 2 | .mul => 3
   read | 0 => some .zero | 1 => some .succ | 2 => some .add | 3 => some .mul | _+4 => none
   roundtrip f := by cases f <;> rfl
 
-def const_m (k : Nat) : Symbols (func_m ⊕ Fin k) where
+noncomputable def const_m (k : Nat) : Symbols (func_m ⊕ Fin k) where
   code | .inl f => arith_m.code f | .inr i => i.val + 4
   read
     | 0 => some (.inl .zero) | 1 => some (.inl .succ) | 2 => some (.inl .add) | 3 => some (.inl .mul)
@@ -36,13 +36,13 @@ def const_m (k : Nat) : Symbols (func_m ⊕ Fin k) where
     · cases f <;> rfl
     · simp [i.isLt]
 
-def const_dom_m {K : Type} : func_m ⊕ K → List sort_m
+noncomputable def const_dom_m {K : Type} : func_m ⊕ K → List sort_m
   | .inl f => signature_m.funcDomain f
   | .inr _ => []
 
-def node_l (i p : Nat) : Nat := pair_l i p + 1
-def tag_l (n : Nat) : Nat := fst_l (n-1)
-def data_l (n : Nat) : Nat := snd_l (n-1)
+noncomputable def node_l (i p : Nat) : Nat := pair_l i p + 1
+noncomputable def tag_l (n : Nat) : Nat := fst_l (n-1)
+noncomputable def data_l (n : Nat) : Nat := snd_l (n-1)
 
 @[simp] theorem node_pos (i p : Nat) : node_l i p ≠ 0 := Nat.succ_ne_zero _
 @[simp] theorem tag_node (i p : Nat) : tag_l (node_l i p) = i := by simp [tag_l,node_l]
@@ -55,14 +55,14 @@ theorem right_lt (a b : Nat) : b < node_l a b := Nat.lt_succ_of_le (pair_le a b)
 theorem field_lt (i a b : Nat) : a < node_l i (pair_l a b) ∧ b < node_l i (pair_l a b) :=
   ⟨Nat.lt_of_le_of_lt (pair_le a b).1 (right_lt _ _),Nat.lt_of_le_of_lt (pair_le a b).2 (right_lt _ _)⟩
 
-abbrev ctx (n : Nat) := List.replicate n s
+noncomputable abbrev ctx (n : Nat) := List.replicate n s
 
 theorem ctx_length (Δ : List sort_m) : ctx Δ.length = Δ := by
   induction Δ with
   | nil => rfl
   | cons a Δ ih => cases a; exact congrArg (List.cons s) ih
 
-def var_read : (Δ : List sort_m) → Nat → Option (Variable Δ s)
+noncomputable def var_read : (Δ : List sort_m) → Nat → Option (Variable Δ s)
   | [] , _ => none
   | .num::_, 0 => some .here
   | .num::Δ, i+1 => (var_read Δ i).map Variable.there
@@ -79,13 +79,13 @@ def var_read : (Δ : List sort_m) → Nat → Option (Variable Δ s)
 variable {F : Type} {d : F → List sort_m} (C : Symbols F)
 
 mutual
-def tm_code {Γ Δ : List sort_m} : {a : sort_m} → Term (sig_m d) Γ Δ a → Nat
+noncomputable def tm_code {Γ Δ : List sort_m} : {a : sort_m} → Term (sig_m d) Γ Δ a → Nat
   | _, .bvar v => node_l 0 v.index
   | _, .fvar v => node_l 1 v.index
   | _, .app f ts => node_l 2 (pair_l (C.code f) (args_code ts))
 termination_by structural _ t => t
 
-def args_code {Γ Δ : List sort_m} : {Θ : List sort_m} → Arguments (sig_m d) Γ Δ Θ → Nat
+noncomputable def args_code {Γ Δ : List sort_m} : {Θ : List sort_m} → Arguments (sig_m d) Γ Δ Θ → Nat
   | _, .nil => 0
   | _, .cons t ts => node_l (tm_code t) (args_code ts)
 termination_by structural _ ts => ts
@@ -93,7 +93,7 @@ end
 
 -- 语法子项的码小于父项码，因此每次递归都可以用剩余步数读码。
 mutual
-def tm_read (Γ Δ : List sort_m) : Nat → Nat → Option (Term (sig_m d) Γ Δ s)
+noncomputable def tm_read (Γ Δ : List sort_m) : Nat → Nat → Option (Term (sig_m d) Γ Δ s)
   | 0, _ => none
   | k+1, n => if n = 0 then none else
     match tag_l n with
@@ -105,7 +105,7 @@ def tm_read (Γ Δ : List sort_m) : Nat → Nat → Option (Term (sig_m d) Γ Δ
       return .app f ts
     | _+3 => none
 
-def args_read (Γ Δ : List sort_m) : (Θ : List sort_m) → Nat → Nat → Option (Arguments (sig_m d) Γ Δ Θ)
+noncomputable def args_read (Γ Δ : List sort_m) : (Θ : List sort_m) → Nat → Nat → Option (Arguments (sig_m d) Γ Δ Θ)
   | _, 0, _ => none
   | [] , _+1, n => if n = 0 then some .nil else none
   | .num::Θ, k+1, n => if n = 0 then none else do
@@ -145,7 +145,7 @@ theorem tm_roundtrip {Γ Δ : List sort_m} (t : Term (sig_m d) Γ Δ s) {k : Nat
 theorem args_roundtrip {Γ Δ Θ : List sort_m} (ts : Arguments (sig_m d) Γ Δ Θ) {k : Nat}
     (h : args_code C ts < k) : args_read C Γ Δ Θ k (args_code C ts) = some ts := (syntax_roundtrip C k).2 ts h
 
-def fm_code {Γ Δ : List sort_m} : Formula (sig_m d) Γ Δ → Nat
+noncomputable def fm_code {Γ Δ : List sort_m} : Formula (sig_m d) Γ Δ → Nat
   | .falsum => node_l 0 0
   | .truth => node_l 1 0
   | .rel r _ => nomatch r
@@ -158,7 +158,7 @@ def fm_code {Γ Δ : List sort_m} : Formula (sig_m d) Γ Δ → Nat
   | .forallE _ p => node_l 8 (fm_code p)
   | .existsE _ p => node_l 9 (fm_code p)
 
-def fm_read (Γ Δ : List sort_m) : Nat → Nat → Option (Formula (sig_m d) Γ Δ)
+noncomputable def fm_read (Γ Δ : List sort_m) : Nat → Nat → Option (Formula (sig_m d) Γ Δ)
   | 0, _ => none
   | k+1, n =>
     let p := data_l n
@@ -209,9 +209,9 @@ theorem fm_inj {Γ Δ : List sort_m} {p q : Formula (sig_m d) Γ Δ} (e : fm_cod
   rw [fm_roundtrip C q (Nat.lt_succ_self _)] at hp
   exact (Option.some.inj hp).symm
 
-def tm_at (Γ Δ : List sort_m) (n : Nat) : Option (Term (sig_m d) Γ Δ s) := tm_read C Γ Δ (n+1) n
-def args_at (Γ Δ Θ : List sort_m) (n : Nat) : Option (Arguments (sig_m d) Γ Δ Θ) := args_read C Γ Δ Θ (n+1) n
-def fm_at (Γ Δ : List sort_m) (n : Nat) : Option (Formula (sig_m d) Γ Δ) := fm_read C Γ Δ (n+1) n
+noncomputable def tm_at (Γ Δ : List sort_m) (n : Nat) : Option (Term (sig_m d) Γ Δ s) := tm_read C Γ Δ (n+1) n
+noncomputable def args_at (Γ Δ Θ : List sort_m) (n : Nat) : Option (Arguments (sig_m d) Γ Δ Θ) := args_read C Γ Δ Θ (n+1) n
+noncomputable def fm_at (Γ Δ : List sort_m) (n : Nat) : Option (Formula (sig_m d) Γ Δ) := fm_read C Γ Δ (n+1) n
 
 @[simp] theorem tm_at_code {Γ Δ : List sort_m} (t : Term (sig_m d) Γ Δ s) :
     tm_at C Γ Δ (tm_code C t) = some t := tm_roundtrip C t (Nat.lt_succ_self _)
@@ -223,7 +223,7 @@ def fm_at (Γ Δ : List sort_m) (n : Nat) : Option (Formula (sig_m d) Γ Δ) := 
     fm_at C Γ Δ (fm_code C p) = some p := fm_roundtrip C p (Nat.lt_succ_self _)
 
 /-- 闭句按自然数编号，未解出的号码读取为假句。 -/
-def sentence_l (n : Nat) : Sentence (sig_m d) := (fm_at C [] [] n).getD .falsum
+noncomputable def sentence_l (n : Nat) : Sentence (sig_m d) := (fm_at C [] [] n).getD .falsum
 
 @[simp] theorem sentence_code (p : Sentence (sig_m d)) : sentence_l C (fm_code C p) = p := by
   simp [sentence_l]

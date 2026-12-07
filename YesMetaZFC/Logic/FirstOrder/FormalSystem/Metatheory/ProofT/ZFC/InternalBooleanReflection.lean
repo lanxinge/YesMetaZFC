@@ -57,14 +57,14 @@ theorem negation_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 inductive BooleanConnective where
   | conj | disj | imp | iff
 
-def BooleanConnective.apply (operation : BooleanConnective) (left right : SetOpenFormula free) : SetOpenFormula free :=
+noncomputable def BooleanConnective.apply (operation : BooleanConnective) (left right : SetOpenFormula free) : SetOpenFormula free :=
   match operation with
   | .conj => .conj left right
   | .disj => .disj left right
   | .imp => .imp left right
   | .iff => .iff left right
 
-def BooleanConnective.value (operation : BooleanConnective) (left right : Bool) : Bool :=
+noncomputable def BooleanConnective.value (operation : BooleanConnective) (left right : Bool) : Bool :=
   match operation with
   | .conj => left && right
   | .disj => left || right
@@ -107,8 +107,8 @@ theorem boolean_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (operation : BooleanConnective) {left right : SetOpenFormula free}
     (hl : FormulaReflects env values left) (hr : FormulaReflects env values right) :
     FormulaReflects env values (operation.apply left right) := by
-  obtain ⟨first, hFirst, hp⟩ := reflection_choice hl
-  obtain ⟨second, hSecond, hq⟩ := reflection_choice hr
+  obtain_dep ⟨first, hFirst, hp⟩ := reflection_choice hl
+  obtain_dep ⟨second, hSecond, hq⟩ := reflection_choice hr
   apply reflects_of_signed (operation.value first second)
     (boolean_signed_satisfies operation first second left right env hFirst hSecond)
   exact values_modus_ponens (values := values) h𝒩 _ _ hv hq

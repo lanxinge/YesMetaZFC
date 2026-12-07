@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private set_predicate Rq_pool_row_d / rq_pool_row_m (ω P θ U c) in M using Z, Z.1 :=
   ⟪∃ n ∈ ω, ∃ X G δ q, Rd_quad_d(c,X,G,δ,q) ∧ Rq_words_d(n,P,X) ∧
@@ -25,14 +25,14 @@ theorem rq_pool_quotients_l (CM : M.Models ZFC) {ω P θ U_t : M.Domain}
   let ρ : Env M 3 := ⟨fun i => [θ,P,ω].get i,fun _ => ω⟩
   let φ : BinarySchema 3 := {code := closedₛ rq_pool_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat U c : φ.denote ρ U c ↔ Rq_pool_row_d ω P θ U c := readₛ rq_pool_row_sat_l Z ..
-  obtain ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
-    obtain ⟨n,X,nw,xx,u,cc⟩ := pool U u_t
-    obtain ⟨G,δ,q,h⟩ := rq_ordinal_quotient_l Z hw (ZFC.dc_l I CM hw) oθ ne u cc
-    obtain ⟨c,code⟩ := rd_quad_exists_l kp X G δ q
+  obtain_dep ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
+    obtain_dep ⟨n,X,nw,xx,u,cc⟩ := pool U u_t
+    obtain_dep ⟨G,δ,q,h⟩ := rq_ordinal_quotient_l Z hw (ZFC.dc_l I CM hw) oθ ne u cc
+    obtain_dep ⟨c,code⟩ := rd_quad_exists_l kp X G δ q
     exact ⟨c,(sat U c).mpr ⟨n,nw,X,G,δ,q,code,xx,u,(rq_ordinal_spec_l Z).mpr h⟩⟩)
   refine ⟨C,J,fn0_of_function_l kp fn,fun U c uc => ?_⟩
-  obtain ⟨n,nw,X,G,δ,q,code,xx,u,h⟩ := (sat U c).mp (graph U c uc)
-  exact ⟨n,X,G,δ,q,nw,code,xx,u,(rq_ordinal_spec_l Z).mp h⟩
+  obtain_dep ⟨n,nw,X,G,δ,q,code,xx,u,h⟩ := (sat U c).mp (graph U c uc)
+  exact_pack ⟨n,X,G,δ,q,nw,code,xx,u,(rq_ordinal_spec_l Z).mp h⟩
 
 /-- 候选的集中截面有实际成员，故商表的原支撑维数就是候选指定的维数。 -/
 theorem Rq_pool_quotients_d.at_section_l {ω P θ U_t C J Q T x t n U : M.Domain}
@@ -42,16 +42,16 @@ theorem Rq_pool_quotients_d.at_section_l {ω P θ U_t C J Q T x t n U : M.Domain
     ∃ c X G δ q, Rd_entry_d U c J ∧ Rd_quad_d c X G δ q ∧ Rq_words_d n P X ∧
       FilterZF.Maximal_d (ℳ := M) X U ∧ Rq_ordinal_quotient_d Z X θ U G δ q := by
   let kp := ZF.modelsKP Z
-  obtain ⟨c,_,uc⟩ := charts.function.2.1 U u_t
-  obtain ⟨i,X,G,δ,q,_,code,xx,u,h⟩ := charts.row U c uc
-  obtain ⟨E,V,Y,a,nV,ev,yy,fa,ax,read⟩ := sec
+  obtain_dep ⟨c,_,uc⟩ := charts.function.2.1 U u_t
+  obtain_dep ⟨i,X,G,δ,q,_,code,xx,u,h⟩ := charts.row U c uc
+  obtain_dep ⟨E,V,Y,a,nV,ev,yy,fa,ax,read⟩ := sec
   have e := fn n V U nV nU
   subst V
-  obtain ⟨v,ve⟩ := u.2.1 E ev
+  obtain_dep ⟨v,ve⟩ := u.2.1 E ev
   have e := (fn0_function_l kp ((xx v).mp (u.1.1 E ev v ve))).2.1.eq Z.1
     (fn0_function_l kp ((yy v).mp ((read v).mp ve).1)).2.1
   subst i
-  exact ⟨c,X,G,δ,q,uc,code,xx,u,h⟩
+  exact_pack ⟨c,X,G,δ,q,uc,code,xx,u,h⟩
 
 theorem Rq_pool_quotients_d.at_l {ω P θ U_t C J Q T x t n U : M.Domain}
     (charts : Rq_pool_quotients_d Z ω P θ U_t C J) (u_t : M.mem U U_t)
@@ -86,33 +86,33 @@ theorem rq_common_labels_l (CM : M.Models ZFC)
   let ρ : Env M 3 := ⟨fun i => [A,J,U_t].get i,fun _ => ω⟩
   let φ : BinarySchema 3 := {code := closedₛ rq_common_label_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat t a : φ.denote ρ t a ↔ Rq_common_label_row_d U_t J A t a := readₛ rq_common_label_row_sat_l Z.1 ..
-  obtain ⟨S,B,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
-    obtain ⟨tk,p,pt⟩ := (dom t).mp ht
-    obtain ⟨tl,cand⟩ := (nodes t).mp tk
-    obtain ⟨l,lw,tf⟩ := (words t).mp tl
-    obtain ⟨i,u,pr⟩ := tf.1.1 p pt
+  obtain_dep ⟨S,B,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
+    obtain_dep ⟨tk,p,pt⟩ := (dom t).mp ht
+    obtain_dep ⟨tl,cand⟩ := (nodes t).mp tk
+    obtain_dep ⟨l,lw,tf⟩ := (words t).mp tl
+    obtain_dep ⟨i,u,pr⟩ := tf.1.1 p pt
     have il := tf.input_mem_of_pairMember ⟨p,pr,pt⟩
-    obtain ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z lw ⟨i,il⟩
-    obtain ⟨U,u_t,nU⟩ := tf.2.2 n s.predecessor_mem
-    obtain ⟨f,_,af⟩ := reps.function.2.1 t ht
+    obtain_dep ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z lw ⟨i,il⟩
+    obtain_dep ⟨U,u_t,nU⟩ := tf.2.2 n s.predecessor_mem
+    obtain_dep ⟨f,_,af⟩ := reps.function.2.1 t ht
     have ft := fn0_of_function_l kp tf
-    obtain ⟨Y,yy,ff⟩ := reps.words t f n l af ft s
-    obtain ⟨c,X,G,δ,q,uc,code,xx,_,h⟩ := charts.at_l Z u_t cand nU tf.1.2
+    obtain_dep ⟨Y,yy,ff⟩ := reps.words t f n l af ft s
+    obtain_dep ⟨c,X,G,δ,q,uc,code,xx,_,h⟩ := charts.at_l Z u_t cand nU tf.1.2
     have eq := Z.1.eq_of_same_members Y X fun v => (yy v).trans (xx v).symm
     have fG := (h.space f).mpr (fn0_function_l kp (eq ▸ ff))
-    obtain ⟨a,_,fa⟩ := h.function.2.2 f fG
+    obtain_dep ⟨a,_,fa⟩ := h.function.2.2 f fG
     exact ⟨a,(sat t a).mpr ⟨n,l,U,f,ft,s,nU,af,(rq_label_value_l Z charts.function uc code).mpr fa⟩⟩)
   have read {t a n l U} (ta : Rd_entry_d t a B) (ft : Fn0_d l U_t t)
       (s : M.SuccessorOf l n) (nU : Rd_entry_d n U t) :
       ∃ c X G δ q f, Rd_entry_d U c J ∧ Rd_quad_d c X G δ q ∧ Rq_words_d n P X ∧
         FilterZF.Maximal_d (ℳ := M) X U ∧ Rq_ordinal_quotient_d Z X θ U G δ q ∧
         Rd_entry_d t f A ∧ Rd_entry_d f a q := by
-    obtain ⟨i,j,W,f,ft',s',iw,tf,fa⟩ := (sat t a).mp (law t a ta)
+    obtain_dep ⟨i,j,W,f,ft',s',iw,tf,fa⟩ := (sat t a).mp (law t a ta)
     let g := fn0_function_l kp ft
     have e := (fn0_function_l kp ft').2.1.eq Z.1 g.2.1
     subst j
-    obtain ⟨tl,cand⟩ := (nodes t).mp ((dom t).mp (fn.input_mem_of_pairMember ta)).1
-    obtain ⟨l',lw,h⟩ := (words t).mp tl
+    obtain_dep ⟨tl,cand⟩ := (nodes t).mp ((dom t).mp (fn.input_mem_of_pairMember ta)).1
+    obtain_dep ⟨l',lw,h⟩ := (words t).mp tl
     have e := h.2.1.eq Z.1 g.2.1
     subst l'
     have nw := hw.transitive kp l lw n s.predecessor_mem
@@ -120,16 +120,16 @@ theorem rq_common_labels_l (CM : M.Models ZFC)
     subst i
     have e := g.1.2 n W U iw nU
     subst W
-    obtain ⟨c,X,G,δ,q,uc,code,xx,u,h⟩ := charts.at_l Z (g.output_mem_of_pairMember nU) cand nU g.1.2
-    exact ⟨c,X,G,δ,q,f,uc,code,xx,u,h,tf,(rq_label_value_l Z charts.function uc code).mp fa⟩
+    obtain_dep ⟨c,X,G,δ,q,uc,code,xx,u,h⟩ := charts.at_l Z (g.output_mem_of_pairMember nU) cand nU g.1.2
+    exact_pack ⟨c,X,G,δ,q,f,uc,code,xx,u,h,tf,(rq_label_value_l Z charts.function uc code).mp fa⟩
   refine ⟨S,B,fn0_of_function_l kp fn,fun t a n l U ta ft s nU => ?_,?_⟩
-  · obtain ⟨c,X,G,δ,q,_,uc,code,_,_,h,_,fa⟩ := read ta ft s nU
-    exact ⟨c,X,G,δ,q,uc,code,h.function.output_mem_of_pairMember fa⟩
+  · obtain_dep ⟨c,X,G,δ,q,_,uc,code,_,_,h,_,fa⟩ := read ta ft s nU
+    exact_pack ⟨c,X,G,δ,q,uc,code,h.function.output_mem_of_pairMember fa⟩
   · intro t t' a b n m l k U W ta tb ft ft' s s' nU mW tt nm
-    obtain ⟨c,X,G,δ,q,f,uc,code,xx,u,h,tf,fa⟩ := read ta ft s nU
-    obtain ⟨d,Y,H,γ,r,g,wd,code',yy,v,h',tg,gb⟩ := read tb ft' s' mW
-    obtain ⟨tl,cand⟩ := (nodes t').mp ((dom t').mp (fn.input_mem_of_pairMember tb)).1
-    obtain ⟨k',kw,kf⟩ := (words t').mp tl
+    obtain_dep ⟨c,X,G,δ,q,f,uc,code,xx,u,h,tf,fa⟩ := read ta ft s nU
+    obtain_dep ⟨d,Y,H,γ,r,g,wd,code',yy,v,h',tg,gb⟩ := read tb ft' s' mW
+    obtain_dep ⟨tl,cand⟩ := (nodes t').mp ((dom t').mp (fn.input_mem_of_pairMember tb)).1
+    obtain_dep ⟨k',kw,kf⟩ := (words t').mp tl
     have e := kf.2.1.eq Z.1 (fn0_function_l kp ft').2.1
     subst k'
     have mw := hw.transitive kp k kw m s'.predecessor_mem
@@ -154,14 +154,14 @@ theorem rq_bad_candidate_labels_l (CM : M.Models ZFC)
         Rq_candidate_d ω P Q T x t ∧ ∃ v, M.mem v t) ∧
       Rq_common_labels_d U_t θ K₀ J S A := by
   let kp := ZF.modelsKP Z
-  obtain ⟨L,K,B,E,G,K₀,F,D,words,tree,nodes,_,_,bad,common⟩ :=
+  obtain_dep ⟨L,K,B,E,G,K₀,F,D,words,tree,nodes,_,_,bad,common⟩ :=
     rq_bad_candidate_data_l Z CM hw small power size oκ τκ pool no
   have filter U (u_t : M.mem U U_t) : ∃ n X, Rq_words_d n P X ∧
       FilterZF.IsFilter_d (ℳ := M) X U ∧ FilterZF.Proper_d (ℳ := M) U := by
-    obtain ⟨n,X,_,xx,u,_⟩ := pool U u_t
+    obtain_dep ⟨n,X,_,xx,u,_⟩ := pool U u_t
     exact ⟨n,X,xx,u.1,u.2.1⟩
-  obtain ⟨V,A,reps⟩ := rq_common_reps_l Z CM hw words tree nodes common bad filter pair space oθ bound
-  obtain ⟨S,B,labels⟩ := rq_common_labels_l Z CM hw words nodes common.domain charts reps
+  obtain_dep ⟨V,A,reps⟩ := rq_common_reps_l Z CM hw words tree nodes common bad filter pair space oθ bound
+  obtain_dep ⟨S,B,labels⟩ := rq_common_labels_l Z CM hw words nodes common.domain charts reps
   have len t : M.mem t L ↔ ∃ m, M.mem m ω ∧ Fn0_d m U_t t := by
     refine (words t).trans (exists_congr fun m => and_congr_right fun _ => ?_)
     exact ⟨fn0_of_function_l kp,fn0_function_l kp⟩

@@ -57,7 +57,7 @@ theorem host_cofinal_sequence_l {hZF0 : M.Models ZF}
   refine ⟨s, smem, ?_⟩
   intro i hi
   obtain ⟨D, hD⟩ := ZF.exists_range_of_setFunction hZF0 I ff.1 ff.2.1
-  obtain ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF0.1 hD).2.2 i).mp hi
+  obtain_dep ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF0.1 hD).2.2 i).mp hi
   obtain ⟨n, hnk⟩ := (hD k).mp hk
   have hnω := ff.input_mem_of_pairMember hnk
   obtain ⟨m, hmn⟩ := standard_num_eq_internal_l
@@ -94,7 +94,7 @@ theorem It_branch_d.host_successor_sequence_l
       (∀ k, M.mem (s k) B ∧ ∃ n, Num_d k n ∧ Rd_entry_d n (s k) F) ∧
       (∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x F → Rd_entry_d j y F →
         It_pred_d T x y) := by
-  obtain ⟨F, hF, _, hpred, _⟩ := branch.successor_sequence_l hZF hw order hz
+  obtain_dep ⟨F, hF, _, hpred, _⟩ := branch.successor_sequence_l hZF hw order hz
   let fn := fn0_function_l (ZF.modelsKP hZF) hF
   let s : Nat → M.Domain := fun k =>
     ext_eval_l fn (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k)
@@ -219,7 +219,7 @@ theorem host_cofinal_stage_enum_l {M : Structure} {hZF0 : M.Models ZF}
     ∃ s : Nat → {i : M.Domain // M.mem i α},
       ∀ i : {i : M.Domain // M.mem i α}, ∃ k,
         i.1 = (s k).1 ∨ M.mem i.1 (s k).1 := by
-  obtain ⟨s, hs, cofinal⟩ := @host_cofinal_sequence_l M hZF0 ω α F hω cf wf
+  obtain_dep ⟨s, hs, cofinal⟩ := @host_cofinal_sequence_l M hZF0 ω α F hω cf wf
   refine ⟨fun k => ⟨s k, hs k⟩, ?_⟩
   intro i
   exact cofinal i.1 i.2

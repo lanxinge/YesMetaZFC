@@ -50,9 +50,9 @@ theorem Fs_stationary_d.union_l (hZF : M.Models ZF) {ω X S A : M.Domain} (hω :
   intro x
   constructor
   · intro hx
-    obtain ⟨F, hF, graph⟩ := ZF.exists_constantFunction hZF I (source := S) hx
-    obtain ⟨a, ha, closed⟩ := h.2.2.2 F hF
-    obtain ⟨o, ho, hoω⟩ := hω.1.1
+    obtain_dep ⟨F, hF, graph⟩ := ZF.exists_constantFunction hZF I (source := S) hx
+    obtain_dep ⟨a, ha, closed⟩ := h.2.2.2 F hF
+    obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
     have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
       ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
         (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩

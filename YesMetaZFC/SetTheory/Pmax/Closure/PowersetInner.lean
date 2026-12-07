@@ -5,8 +5,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Relative Ideal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 theorem cl_la_member_full_l {S : M.Domain} (tr : M.TransitiveSet S)
     (a : (la_model_l S (ZF.models_kpi_l Z)).Domain) (x : M.Domain) :
@@ -22,10 +22,10 @@ theorem cl_la_nested_l {S T x : M.Domain} (tr : M.TransitiveSet S) (tL : La_d S 
   have native : N.Models KPi := ZF.models_kpi_l (la_model_zf_l S Z tr)
   have ei : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have full := cl_la_member_full_l Z tr
-  obtain ⟨α,Y,layer,xy⟩ := xL
+  obtain_dep ⟨α,Y,layer,xy⟩ := xL
   let a : N.Domain := ⟨α,la_ordinal_l S K₀ tr layer.1⟩
   let t : N.Domain := ⟨T,tL⟩
-  obtain ⟨V,val⟩ := ja_value_exists_l (M := N) t native a
+  obtain_dep ⟨V,val⟩ := ja_value_exists_l (M := N) t native a
   have outer := ja_value_image_l (M := N) (N := M) Subtype.val ei full val
   have eq : V.val = Y := ja_value_unique_l T K₀ outer layer.2
   have vL : La_d S Y := eq ▸ V.property
@@ -45,7 +45,7 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
   have full := cl_la_member_full_l Z seed.1
   let p : N.Domain := ⟨P,la_transitive_l S K₀ seed.1 (la_seed_l S K₀) seed.2.1⟩
   let Ω₀ : N.Domain := ⟨Ω,la_ordinal_l S K₀ seed.1 hΩ.1⟩
-  obtain ⟨z,zero⟩ := KP.exists_empty K
+  obtain_dep ⟨z,zero⟩ := KP.exists_empty K
   let z₀ : N.Domain := ⟨z,la_ordinal_l S K₀ seed.1 (Structure.IsOrdinal.of_no_members zero)⟩
   let σ : Env N 1 := ⟨fun _ => Ω₀,fun _ => Ω₀⟩
   have ord : N.IsOrdinal Ω₀ := (KP.ord0_sat_l k σ .newest).mp
@@ -55,7 +55,7 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
   let φ : BinarySchema 2 := {code := closedₛ cl_hvalue_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have spec b x : φ.denote ρ b x ↔ Cl_hvalue_d Ω₀ z₀ b x := readₛ cl_hvalue_sat_l k ((ρ.push b).push x) ..
   let ψ : UnarySchema 2 := {code := .existsE φ.code}
-  obtain ⟨D,sep⟩ := ZF.separation_exists_d W ψ ρ p
+  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d W ψ ρ p
   have rd b : N.mem b D ↔ N.mem b p ∧ ∃ x, Cl_hvalue_d Ω₀ z₀ b x :=
     (sep b).trans (and_congr_right fun _ => exists_congr (spec b))
   obtain ⟨H₀,rh⟩ := ZF.exists_functionalImageOn W φ ρ D
@@ -67,20 +67,20 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
     constructor
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (full H₀ x).mp hx
-      obtain ⟨b,bd,ba⟩ := (rh a).mp ha
-      obtain ⟨L,ν,F,E,R,r,V,f,_,code,iso,ra⟩ :=
+      obtain_dep ⟨b,bd,ba⟩ := (rh a).mp ha
+      obtain_dep ⟨L,ν,F,E,R,r,V,f,_,code,iso,ra⟩ :=
         cl_hvalue_image_l Z k e ei full ((spec b a).mp ba)
-      obtain ⟨g,gg⟩ := ZF.exists_inverseBijection Z I (iso.bijection_l K)
-      obtain ⟨h,hh⟩ := ZF.exists_inclusionInjection Z I code.1
+      obtain_dep ⟨g,gg⟩ := ZF.exists_inverseBijection Z I (iso.bijection_l K)
+      obtain_dep ⟨h,hh⟩ := ZF.exists_inclusionInjection Z I code.1
       exact (layer _).mpr (ZF.hmem_of_transitive_l I Z iso.transitive (iso.function.bound_l ra).2 Ωμ
         (ZF.exists_compositionInjection Z I gg.1 hh))
     · intro hx
-      obtain ⟨V,ν,tc,νμ,⟨a,aa⟩⟩ := (layer x).mp hx
-      obtain ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
-      obtain ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,read,iso,rx,tx⟩ := cl_hsmall_encode_l Z hw hΩ zero
+      obtain_dep ⟨V,ν,tc,νμ,⟨a,aa⟩⟩ := (layer x).mp hx
+      obtain_dep ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
+      obtain_dep ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,read,iso,rx,tx⟩ := cl_hsmall_encode_l Z hw hΩ zero
         ⟨V,tc,ZF.exists_compositionInjection Z I aa bb⟩
       obtain ⟨b,bp,rfl⟩ := (full p B).mp ((pow B).mpr bΩ)
-      obtain ⟨y,ey,hy,_⟩ := cl_hsmall_decode_l Z k e ei full (ZF.separates_l W) (z := z₀) (B := b) ord sq read iso rx tx
+      obtain_dep ⟨y,ey,hy,_⟩ := cl_hsmall_decode_l Z k e ei full (ZF.separates_l W) (z := z₀) (B := b) ord sq read iso rx tx
       exact (full H₀ x).mpr ⟨y,(rh y).mpr ⟨b,(rd b).mpr ⟨bp,y,hy⟩,(spec b y).mpr hy⟩,ey⟩
   refine ⟨hEq ▸ H₀.property,?_⟩
   let ξ : Env N 2 := ⟨Fin.cases p (fun _ => Ω₀),fun _ => Ω₀⟩
@@ -101,14 +101,14 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
     · rintro ⟨T,_,cl,dis⟩
       exact (ns (e b)).mpr ⟨BΩ,T,cl,dis⟩
     · intro h
-      obtain ⟨_,T,cl,dis⟩ := (ns (e b)).mp h
+      obtain_dep ⟨_,T,cl,dis⟩ := (ns (e b)).mp h
       exact ⟨T,(pow T).mpr cl.1.1,cl,dis⟩
   obtain ⟨NS₀,rn⟩ := KP.separation_exists_d k χ ξ p
   have ne : e NS₀ = NS := Z.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro hx
       obtain ⟨b,bn,rfl⟩ := (full NS₀ x).mp hx
-      obtain ⟨bp,h⟩ := (rn b).mp bn
+      obtain_dep ⟨bp,h⟩ := (rn b).mp bn
       exact (actual bp).mp h
     · intro hx
       obtain ⟨b,bp,rfl⟩ := (full p x).mp ((pow x).mpr ((ns x).mp hx).1)
@@ -129,7 +129,7 @@ theorem cl_lpowerset_real_seed_l {ω Ω μ P S H B T : M.Domain}
   have full := cl_la_member_full_l Z seed.1
   let w : N.Domain := ⟨ω,la_ordinal_l S K₀ seed.1 (hw.isOrdinal K)⟩
   have ow : N.IsOmega w := la_omega_l S Z seed.1 hw
-  obtain ⟨b,bb⟩ := baire_exists_l (kp_pair_l k) W ow
+  obtain_dep ⟨b,bb⟩ := baire_exists_l (kp_pair_l k) W ow
   have real (a : N.Domain) : Fn0_d w w a ↔ Fn0_d ω ω (e a) := by
     let ρ : Env N 2 := ⟨Fin.cases w (fun _ => a),fun _ => w⟩
     exact (fn0_sat_l k.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
@@ -142,7 +142,7 @@ theorem cl_lpowerset_real_seed_l {ω Ω μ P S H B T : M.Domain}
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨hμ.isCardinal Z I,ZF.exists_inclusionInjection Z I (hμ.1.transitive ω wμ)⟩
   have wH := ZF.h_ordinal_l I Z lim layer wμ
-  obtain ⟨L,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtain_dep ⟨L,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
   have lH := ZF.h_product_limit_l Z hw lim wμ layer wH wH prod
   have same : e b = B := Z.1.eq_of_same_members _ _ fun x => by
     constructor
@@ -154,8 +154,8 @@ theorem cl_lpowerset_real_seed_l {ω Ω μ P S H B T : M.Domain}
       have xH := ZF.h_subsets_l I Z lim layer lH x (fun p hp => (prod p).mpr (fn.1 p hp))
       let a : N.Domain := ⟨x,la_transitive_l S K₀ seed.1 hL xH⟩
       exact (full b x).mpr ⟨a,(bb.2 a).mpr (fn0_function_l k ((real a).mpr fn)),rfl⟩
-  obtain ⟨s,ts⟩ := ZF.tc_exists_l (kp_pair_l k) W b
-  obtain ⟨j,idw⟩ := ZF.exists_identityBijection W (kp_pair_l k) w
+  obtain_dep ⟨s,ts⟩ := ZF.tc_exists_l (kp_pair_l k) W b
+  obtain_dep ⟨j,idw⟩ := ZF.exists_identityBijection W (kp_pair_l k) w
   have nonempty : ∃ r, N.mem r b := ⟨j,(bb.2 j).mpr idw.1.1⟩
   have shape := (rf_seed0_iff_l k (ow.transitive k) (fun x hx => fn0_of_function_l k ((bb.2 x).mp hx)) nonempty).mpr ts
   let ρ : Env N 3 := ⟨fun i => [w,b,s].get i,fun _ => b⟩

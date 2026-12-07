@@ -19,7 +19,7 @@ theorem smdl_cut_formula_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry
     (ρ : Env (K[Z,sub]) n) (η : Env (L[Z,sub]) d) (T : Term d) (a : Fin n → Term d)
     (ht : T.eval η = ⟨H,hm⟩) (hs : ∀ i, (a i).eval η = ⟨(ρ.bound i).val,sub.subset _ (ρ.bound i).property⟩) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η (lr_rel_m φ T a) := by
-  obtain ⟨x,hx⟩ := sub.target.2.1
+  obtain_dep ⟨x,hx⟩ := sub.target.2.1
   let nc : Nonempty {x : (L[Z,sub]).Domain // (L[Z,sub]).mem x ⟨H,hm⟩} :=
     ⟨⟨⟨x,sub.subset x hx⟩,(cut x).mp hx⟩⟩
   let e (x : (K[Z,sub]).Domain) : (rt_model_l (⟨H,hm⟩ : (L[Z,sub]).Domain) nc).Domain := by
@@ -75,31 +75,31 @@ theorem Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V : M.Domain}
   let ρ : Env M 1 := ⟨fun _ => π,fun _ => π⟩
   let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
   have read x y : ψ.denote ρ x y ↔ Rd_entry_d x y π := readₛ rd_entry0_sat_l Z.1 ..
-  obtain ⟨j,fn,jread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (source := X) (target := Y)
+  obtain_dep ⟨j,fn,jread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (source := X) (target := Y)
     (fun x hx => by
-      obtain ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
+      obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
       exact ⟨y,(read x y).mpr xy⟩)
     (fun x _ y z hy hz => map.1.1.1.2 x y z ((read x y).mp hy) ((read x z).mp hz))
     (fun x y hx hy => (cy y).mpr ((map.relation_l I Z hw left.source right.source ((read x y).mp hy) hj).mp ((cx x).mp hx)))
   have graph x y := (jread x y).trans (and_congr Iff.rfl (read x y))
   have inj : M.IsSetInjectionFromTo I j X Y := ⟨fn,fun x y z xz yz =>
     map.1.2 x y z ((graph x z).mp xz).2 ((graph y z).mp yz).2⟩
-  obtain ⟨C,codes⟩ := scode_exists_l I Z hw
-  obtain ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
-  obtain ⟨D,space'⟩ := ZF.exists_functionSpace Z I ω Y
+  obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
+  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
+  obtain_dep ⟨D,space'⟩ := ZF.exists_functionSpace Z I ω Y
   refine ⟨j,⟨inj,C,codes,fun a f g ha hf hg assign => ?_⟩,graph⟩
-  obtain ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
+  obtain_dep ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
   have form : Sformula_d I ω a n F r := ⟨code,program,hr⟩
   rw [satisfies_decode_l I Z.1 left.target form space,satisfies_decode_l I Z.1 right.target form space']
-  obtain ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l Z wf hw program hr
+  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l Z wf hw program hr
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val f := by
-    obtain ⟨x,hx,vx⟩ := hf.2.2 (v i) (vw i)
+    obtain_dep ⟨x,hx,vx⟩ := hf.2.2 (v i) (vw i)
     exact ⟨⟨x,hx⟩,vx⟩
-  obtain ⟨x,hx⟩ := Classical.axiomOfChoice vals
+  obtain_dep ⟨x,hx⟩ := Classical.axiomOfChoice vals
   have vals' i : ∃ y : {x // M.mem x Y}, Rd_entry_d (x i).val y.val j := by
-    obtain ⟨y,hy,xy⟩ := fn.2.2 (x i).val (x i).property
+    obtain_dep ⟨y,hy,xy⟩ := fn.2.2 (x i).val (x i).property
     exact ⟨⟨y,hy⟩,xy⟩
-  obtain ⟨y,hy⟩ := Classical.axiomOfChoice vals'
+  obtain_dep ⟨y,hy⟩ := Classical.axiomOfChoice vals'
   obtain ⟨x₀,hx₀⟩ := left.target.2.1
   obtain ⟨y₀,hy₀⟩ := right.target.2.1
   let α : Env (smdl_structure_l I (R := T) left.target.2.1) m := ⟨x,fun _ => ⟨x₀,hx₀⟩⟩

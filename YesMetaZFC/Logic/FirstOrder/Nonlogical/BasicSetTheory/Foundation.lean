@@ -18,12 +18,12 @@ open scoped Symbols
 
 /-! ## 成员反自反基础 -/
 
-def membership_irreflexive_axiom : SetSentence :=
+noncomputable def membership_irreflexive_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (let element : SetOpenTerm [SetSort.set] := .fvar .here
      ¬ₘ (element ∈ₘ element))
 
-def membership_irreflexive_theory : SetTheory :=
+noncomputable def membership_irreflexive_theory : SetTheory :=
   Theory.singleton membership_irreflexive_axiom
 
 theorem membership_irreflexive_instance_derives
@@ -51,7 +51,7 @@ theorem membership_irreflexive_instance_derives
 
 namespace SetPredicate
 
-def epsilon_minimal_core {free : SetContext}
+noncomputable def epsilon_minimal_core {free : SetContext}
     (predicate : SetPredicate free) : SetOpenFormula free :=
   let candidate := predicate.atNewest
   let member : SetOpenTerm (SetSort.set :: SetSort.set :: free) := .fvar .here
@@ -65,7 +65,7 @@ def epsilon_minimal_core {free : SetContext}
   (candidate.existsFreeTop SetSort.set) ⟶ₘ
     (witness.existsFreeTop SetSort.set)
 
-def epsilon_minimal_axiom {free : SetContext}
+noncomputable def epsilon_minimal_axiom {free : SetContext}
     (predicate : SetPredicate free) : SetSentence :=
   Metatheory.Formula.forall_close predicate.epsilon_minimal_core
 
@@ -73,12 +73,12 @@ end SetPredicate
 
 /-! ## 理论组合与嵌入 -/
 
-def epsilon_minimal_schema : SetTheory :=
+noncomputable def epsilon_minimal_schema : SetTheory :=
   fun formula =>
     ∃ (free : SetContext) (predicate : SetPredicate free),
       formula = predicate.epsilon_minimal_axiom
 
-def foundation_theory : SetTheory :=
+noncomputable def foundation_theory : SetTheory :=
   fun formula =>
     ordinal_natural_theory formula ∨ epsilon_minimal_schema formula
 

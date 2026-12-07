@@ -5,18 +5,18 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped FormalSystem.Symbols
 set_option autoImplicit false
 mutual
-def Term.free_index_occurs {σ : Signature} {bound free : SortContext σ}
+noncomputable def Term.free_index_occurs {σ : Signature} {bound free : SortContext σ}
     {sort : σ.SortSymbol} (index : Nat) : Term σ bound free sort → Prop
   | .bvar _ => False
   | .fvar entry => entry.index = index
   | .app _ arguments => Arguments.free_index_occurs index arguments
-def Arguments.free_index_occurs {σ : Signature} {bound free : SortContext σ}
+noncomputable def Arguments.free_index_occurs {σ : Signature} {bound free : SortContext σ}
     {sorts : List σ.SortSymbol} (index : Nat) : Arguments σ bound free sorts → Prop
   | .nil => False
   | .cons head tail =>
       Term.free_index_occurs index head ∨
         Arguments.free_index_occurs index tail
-def Formula.free_index_occurs {σ : Signature} {bound free : SortContext σ}
+noncomputable def Formula.free_index_occurs {σ : Signature} {bound free : SortContext σ}
     (index : Nat) : Formula σ bound free → Prop
   | .falsum => False
   | .truth => False
@@ -514,7 +514,7 @@ private theorem formula_quote_code_mem_expression_encoding
       (quote formula : SetOpenTerm [])
       (quote_formula_code_at formula))
 /-- 将宿主语法中的出现性沿三个 Hilbert 基础构造运输。 -/
-private abbrev QuotedOccurs {σ : Signature} [QuotationNumbering σ]
+private noncomputable abbrev QuotedOccurs {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} (index : Nat) (formula : Formula σ bound free) :=
   ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
     free_var_occursₘ(syntax_code_kind_term .formula, numₘ(index), quote formula)

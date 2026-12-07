@@ -12,8 +12,8 @@ namespace YesMetaZFC.Model.Arithmetic.ACA0.Generated
 open Logic FirstOrder Logic.Arithmetic.ACA0
 set_option autoImplicit false
 universe u
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "S" => Logic.Arithmetic.Z2.sort_m.set
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {M : Structure.{0,0,0,u} σ} {A C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
 
 theorem models_of_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_m) (inc : ∀ P, A P → C P) :
@@ -49,7 +49,7 @@ theorem models_iff_m (M : Structure.{0,0,0,u} σ) (A : (num_l M → Prop) → Pr
   ⟨fun h => ⟨Gen_d M A, nonempty_m M A, fun _ hp => .seed hp, h⟩, fun ⟨_, _, inc, host⟩ => models_of_m host inc⟩
 
 /-- 全谓词集族的额外真值证明在标准模型中只构成一个子类型包装。 -/
-private def full_iso_l : Str_iso (full_l standard_m) Z2.standard_m where
+private noncomputable def full_iso_l : Str_iso (full_l standard_m) Z2.standard_m where
   map | .num, n => n | .set, P => P.val
   inverse | .num, n => n | .set, P => ⟨P, trivial⟩
   map_injective | .num => fun _ _ h => h | .set => fun _ _ h => Subtype.ext h
@@ -70,12 +70,12 @@ theorem definable_in_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_
     (hp : Def_d M P) : C P := by
   let L := Z2.set_structure_l M C hC
   let e : Str_iso M (Z2.reduct_m L) := Z2.set_reduct_iso_l M
-  obtain ⟨Δ, φ, η, ep⟩ := hp
+  obtain_dep ⟨Δ, φ, η, ep⟩ := hp
   have hd : Def_d (Z2.reduct_m L) P := by
     refine ⟨Δ, φ, η.map e.map, fun n => (ep n).trans ?_⟩
     apply (e.toStr_emb.formula_iff e.surjective φ (η.pushFree n)).trans
     exact Iff.of_eq (congrArg (fun ρ => φ.satisfies ρ) (Env.map_pushFree e.map η n))
-  obtain ⟨Y, hy, _⟩ := ACA0.least_m host (show Z2.set_l (expansion_l (Z2.reduct_m L)) from ⟨P, hd⟩)
+  obtain_dep ⟨Y, hy, _⟩ := ACA0.least_m host (show Z2.set_l (expansion_l (Z2.reduct_m L)) from ⟨P, hd⟩)
   have same : Y.val = P := funext (fun n => propext (hy n))
   exact same ▸ Y.property
 

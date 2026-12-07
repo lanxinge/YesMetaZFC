@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem nu_small_member_l {κ U X μ e : M.Domain}
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (complete : Ed_complete_d κ κ U)
@@ -22,19 +22,19 @@ theorem nu_small_member_l {κ U X μ e : M.Domain}
   constructor
   · rintro ⟨A, hA, member⟩
     have values ξ (hξ : M.mem ξ A) : ∃ x, Rd_entry_d ξ x f.graph ∧ M.mem x X := by
-      obtain ⟨x, y, hx, hy, hxy⟩ := member ξ hξ
+      obtain_dep ⟨x, y, hx, hy, hxy⟩ := member ξ hξ
       exact ⟨x, hx, c.function.2 ξ y X hy (constant ξ (hU.1.1 A hA ξ hξ)) ▸ hxy⟩
     obtain ⟨ξ, hξ⟩ := hU.2.1 A hA
-    obtain ⟨a, _, ha⟩ := values ξ hξ
-    obtain ⟨R, range⟩ := ZF.exists_range_of_setFunction hZF I f.function f.domain
+    obtain_dep ⟨a, _, ha⟩ := values ξ hξ
+    obtain_dep ⟨R, range⟩ := ZF.exists_range_of_setFunction hZF I f.function f.domain
     have fn : M.IsSetFunctionFromTo I f.graph κ R :=
       ⟨f.function, f.domain, fun ξ hξ => (f.total_l I hξ).imp fun x hx => ⟨(range x).mpr ⟨ξ, hx⟩, hx⟩⟩
-    obtain ⟨g, cut⟩ := mh_cut_exists_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fn) ha
-    obtain ⟨x, B, hx, hB, fiber, _⟩ := nm_small_fiber_l hZF hU complete hμ small cut.1
-    obtain ⟨d, hd⟩ := nu_const_exists_l I hZF (κ := κ) x
-    obtain ⟨C, hC, ca, cb⟩ := hU.1.2.2.2 A B hA hB
-    refine ⟨x, hx, d, hd, C, hC, fun ζ hζ => ?_⟩
-    obtain ⟨y, fy, hy⟩ := values ζ (ca ζ hζ)
+    obtain_dep ⟨g, cut⟩ := mh_cut_exists_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fn) ha
+    obtain_dep ⟨x, B, hx, hB, fiber, _⟩ := nm_small_fiber_l hZF hU complete hμ small cut.1
+    obtain_dep ⟨d, hd⟩ := nu_const_exists_l I hZF (κ := κ) x
+    obtain_dep ⟨C, hC, ca, cb⟩ := hU.1.2.2.2 A B hA hB
+    refine_pack ⟨x, hx, d, hd, C, hC, fun ζ hζ => ?_⟩
+    obtain_dep ⟨y, fy, hy⟩ := values ζ (ca ζ hζ)
     have gy := cut.2.1 ζ (hU.1.1 C hC ζ hζ) y hy fy
     have gx := ((fiber ζ).mp (cb ζ hζ)).2
     exact ⟨y, x, fy, hd ζ (hU.1.1 C hC ζ hζ),
@@ -66,11 +66,11 @@ theorem nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x : M.Domain}
   have measurable : Measurable_d I κ :=
     ⟨ed_cardinal_l I hZF hκ hU hn complete, ω, U, hω, hωκ, hU, hn, complete⟩
   have regular := measurable.regular_l I hZF
-  obtain ⟨α, W, hα, hW, hxW⟩ := (ZF.v_limit_mem_l I hZF rank regular.isLimitOrdinal.2.2 x).mp hx
-  obtain ⟨μ, hμ, e, he⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular
+  obtain_dep ⟨α, W, hα, hW, hxW⟩ := (ZF.v_limit_mem_l I hZF rank regular.isLimitOrdinal.2.2 x).mp hx
+  obtain_dep ⟨μ, hμ, e, he⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular
     (measurable.strong_limit_l I hZFC) hα hW
-  obtain ⟨i, hi⟩ := ZF.exists_inclusionInjection hZF I ((v_transitive_l I hW) x hxW)
-  obtain ⟨j, hj⟩ := ZF.exists_compositionInjection hZF I hi he
+  obtain_dep ⟨i, hi⟩ := ZF.exists_inclusionInjection hZF I ((v_transitive_l I hW) x hxW)
+  obtain_dep ⟨j, hj⟩ := ZF.exists_compositionInjection hZF I hi he
   exact nu_small_pred_l hZF hU complete hμ hj image
 
 end YesMetaZFC.SetTheory.LargeCardinal

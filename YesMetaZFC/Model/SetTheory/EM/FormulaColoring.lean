@@ -25,8 +25,8 @@ set_predicate Mc_task_d / mc_task_m (j a n p) in M using I :=
 
 theorem Mc_task_d.unique_l {j a n p b m q} (h : Mc_task_d I j a n p)
     (g : Mc_task_d I j b m q) : a = b ∧ n = m ∧ p = q := by
-  obtain ⟨t, ht, hj⟩ := h
-  obtain ⟨v, hv, hg⟩ := g
+  obtain_dep ⟨t, ht, hj⟩ := h
+  obtain_dep ⟨v, hv, hg⟩ := g
   obtain ⟨rfl, rfl⟩ := I.injective hj hg
   obtain ⟨rfl, rfl⟩ := I.injective ht hv
   exact ⟨rfl, rfl, rfl⟩
@@ -60,7 +60,7 @@ theorem mc_color_exists_l (hZF : M.Models ZF) (ω κ c X B u S j : M.Domain) :
   let φ : UnarySchema 7 := {
     code := closedₛ mc_at_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ S
+  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ S
   exact ⟨D, fun s => (hD s).trans (and_congr_right fun _ => readₛ mc_at_sat_l I hZF.1 ..)⟩
 
 theorem Mc_color_d.unique_l (hE : Extensional M) {ω κ c X B u S j D E}
@@ -80,8 +80,8 @@ theorem mc_join_unique_l (hZF : M.Models ZF) {n m k X s p q r}
     rcases (ZF.ordinalAddition_mem_iff hZF I hm hk).mp (hq.input_mem_of_pairMember hix) with hi | ⟨j, hj, hij⟩
     · exact ((hsr.2 i x).mp ((hsq.2 i x).mpr ⟨hi, hix⟩)).2
     · have hjx := (hpq.2 j x).mpr ⟨hj, i, hij, hix⟩
-      obtain ⟨_, l, hlj, hlx⟩ := (hpr.2 j x).mp hjx
-      obtain ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
+      obtain_dep ⟨_, l, hlj, hlx⟩ := (hpr.2 j x).mp hjx
+      obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
       exact ((unique l hlj).trans (unique i hij).symm) ▸ hlx
   exact hq.1.1.eq_of_pairMember_iff hZF.1 hr.1.1
     (fun i x => ⟨sub hq hsq hsr hpq hpr i x, sub hr hsr hsq hpr hpq i x⟩)
@@ -98,7 +98,7 @@ theorem mc_truth_decode_l (hZF : M.Models ZF) {ω c X B u n a p s m k q f}
     have he := hp'.2.1.eq hZF.1 hp.2.1
     subst m'
     have hmo := hω.members_areOrdinals (ZF.modelsKP hZF) m hm
-    obtain ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n hmo
+    obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n hmo
     have he := (unique k' hadd').trans (unique k hadd).symm
     subst k'
     have he := mc_join_unique_l I hZF hmo hadd hq' hq hs' hs ht' ht
@@ -113,11 +113,11 @@ theorem mc_truth_env_l (hZF : M.Models ZF) {ω κ c X B u n m p s}
     (hn : M.mem n ω) (hm : M.mem m ω) (hs : M.IsSetFunctionFromTo I s n κ)
     (hp : M.IsSetFunctionFromTo I p m B) : ∃ f, M.IsSetFunctionFromTo I f ω X ∧
       ∀ a, Mc_truth_d I ω c X B u n a p s ↔ Satisfies_d I ω c a f := by
-  obtain ⟨k, q, hk, hadd, hq, hsq, hpq⟩ :=
+  obtain_dep ⟨k, q, hk, hadd, hq, hsq, hpq⟩ :=
     ZF.fseq_join_l I hZF hω hn hm
       ⟨hs.1, hs.2.1, fun i hi => (hs.2.2 i hi).imp fun x hx => ⟨hκ x hx.1, hx.2⟩⟩
       ⟨hp.1, hp.2.1, fun i hi => (hp.2.2 i hi).imp fun x hx => ⟨hB x hx.1, hx.2⟩⟩
-  obtain ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hq hu
+  obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hq hu
   exact ⟨f, hff, fun _ => mc_truth_decode_l I hZF hω hm hp hk hadd hq hsq hpq hf⟩
 
 /-- 齐化消费者使用的全部载体及两张实际函数图，采用同一个内部 Kuratowski 编码。 -/
@@ -140,36 +140,36 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全公式池与任意内部有限参数池直接生成族；只用 ZF 的唯一值收集。 -/
 theorem mc_family_exists_l {ω : M.Domain} (hω : M.IsOmega ω) (κ c X B u : M.Domain) :
     ∃ C Q S P T J A F, Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F := by
-  obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain ⟨Q, hQ⟩ := ZF.fseq_space_exists_l I hZF hω B
-  obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF S
-  obtain ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I C ω
-  obtain ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I T Q
+  obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
+  obtain_dep ⟨Q, hQ⟩ := ZF.fseq_space_exists_l I hZF hω B
+  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF S
+  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I C ω
+  obtain_dep ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I T Q
   have task j (hj : M.mem j J) : ∃ a n p,
       M.mem a C ∧ M.mem n ω ∧ M.mem p Q ∧ Mc_task_d I j a n p := by
-    obtain ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
-    obtain ⟨a, ha, n, hn, ht⟩ := (hT t).mp ht
-    exact ⟨a, n, p, ha, hn, hp, t, ht, hj⟩
+    obtain_dep ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
+    obtain_dep ⟨a, ha, n, hn, ht⟩ := (hT t).mp ht
+    exact_pack ⟨a, n, p, ha, hn, hp, t, ht, hj⟩
   let φ : BinarySchema 0 := { code := closedₛ mc_arity_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
   have read j n : φ.denote ε j n ↔ Mc_arity_d I j n := readₛ mc_arity_sat_l I ..
-  obtain ⟨A, hA, eA⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ε (source := J) (target := ω)
+  obtain_dep ⟨A, hA, eA⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ε (source := J) (target := ω)
     (fun j hj => by
-      obtain ⟨a, n, p, _, _, _, ht⟩ := task j hj
+      obtain_dep ⟨a, n, p, _, _, _, ht⟩ := task j hj
       exact ⟨n, (read j n).mpr ⟨a, p, ht⟩⟩)
     (fun j _ n m hn hm => by
-      obtain ⟨a, p, hp⟩ := (read j n).mp hn
-      obtain ⟨b, q, hq⟩ := (read j m).mp hm
+      obtain_dep ⟨a, p, hp⟩ := (read j n).mp hn
+      obtain_dep ⟨b, q, hq⟩ := (read j m).mp hm
       exact (hp.unique_l I hq).2.1)
     (fun j n hj hn => by
-      obtain ⟨a, p, hp⟩ := (read j n).mp hn
-      obtain ⟨b, m, q, _, hm, _, hq⟩ := task j hj
+      obtain_dep ⟨a, p, hp⟩ := (read j n).mp hn
+      obtain_dep ⟨b, m, q, _, hm, _, hq⟩ := task j hj
       exact (hp.unique_l I hq).2.1.symm ▸ hm)
   let ρ : Env M 7 := ⟨Fin.cases S (Fin.cases u (Fin.cases B (Fin.cases X
     (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
@@ -177,11 +177,11 @@ theorem mc_family_exists_l {ω : M.Domain} (hω : M.IsOmega ω) (κ c X B u : M.
     code := closedₛ mc_color_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat j D : ψ.denote ρ j D ↔ Mc_color_d I ω κ c X B u S j D := readₛ mc_color_sat_l I hZF.1 ..
-  obtain ⟨F, hF, eF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := J) (target := P)
+  obtain_dep ⟨F, hF, eF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := J) (target := P)
     (fun j _ => (mc_color_exists_l I hZF ω κ c X B u S j).imp fun D hD => (sat j D).mpr hD)
     (fun j _ D E hd he => ((sat j D).mp hd).unique_l I hZF.1 ((sat j E).mp he))
     (fun j D _ hD => (hP D).mpr (fun s hs => (((sat j D).mp hD s).mp hs).1))
-  exact ⟨C, Q, S, P, T, J, A, F, hC, hQ, hS, hP, hT, hJ,
+  exact_pack ⟨C, Q, S, P, T, J, A, F, hC, hQ, hS, hP, hT, hJ,
     fn0_of_function_l (ZF.modelsKP hZF) hA, fn0_of_function_l (ZF.modelsKP hZF) hF,
     fun j n => (eA j n).trans (and_congr_right fun _ => read j n),
     fun j D => (eF j D).trans (and_congr_right fun _ => sat j D)⟩
@@ -191,8 +191,8 @@ theorem Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
     (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (ha : M.mem a C) (hn : M.mem n ω) (hp : M.mem p Q) :
     ∃ j, M.mem j J ∧ Mc_task_d I j a n p ∧ Rd_entry_d j n A := by
-  obtain ⟨t, ht⟩ := (I).total a n
-  obtain ⟨j, hj⟩ := (I).total t p
+  obtain_dep ⟨t, ht⟩ := (I).total a n
+  obtain_dep ⟨j, hj⟩ := (I).total t p
   have hd := (h.domain j).mpr ⟨t, (h.labels t).mpr ⟨a, ha, n, hn, ht⟩, p, hp, hj⟩
   exact ⟨j, hd, ⟨t, ht, hj⟩, (h.arity_spec j n).mpr ⟨hd, a, p, t, ht, hj⟩⟩
 
@@ -200,8 +200,8 @@ theorem Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
 theorem Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
     (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (hj : M.mem j J) (ht : Mc_task_d I j a n p) : M.mem a C ∧ M.mem n ω ∧ M.mem p Q := by
-  obtain ⟨t, htT, q, hq, hjq⟩ := (h.domain j).mp hj
-  obtain ⟨b, hb, m, hm, htm⟩ := (h.labels t).mp htT
+  obtain_dep ⟨t, htT, q, hq, hjq⟩ := (h.domain j).mp hj
+  obtain_dep ⟨b, hb, m, hm, htm⟩ := (h.labels t).mp htT
   obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I ⟨t, htm, hjq⟩
   exact ⟨hb, hm, hq⟩
 
@@ -210,7 +210,7 @@ theorem Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
     (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (ht : Mc_task_d I j a n p) (hjD : Rd_entry_d j D F) (hs : M.IsSetFunctionFromTo I s n κ) :
     M.mem s D ↔ Mc_truth_d I ω c X B u n a p s := by
-  obtain ⟨hj, color⟩ := (h.color_spec j D).mp hjD
+  obtain_dep ⟨hj, color⟩ := (h.color_spec j D).mp hjD
   have hn := (h.task_l hZF hj ht).2.1
   rw [color s]
   constructor
@@ -218,15 +218,15 @@ theorem Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
     obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I hq
     exact truth
   · intro truth
-    exact ⟨(h.tuples s).mpr ⟨n, hn, hs⟩, a, n, p, ht, hs, truth⟩
+    exact_pack ⟨(h.tuples s).mpr ⟨n, hn, hs⟩, a, n, p, ht, hs, truth⟩
 
 /-- 全任务族的大小界由实际单射复合给出；不需要 κ 正则或强极限。 -/
 theorem Mc_family_d.bound_l {ω κ c X B u C Q S P T J A F μ}
     (hω : M.IsOmega ω) (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (hμ : M.IsInfiniteCardinal I ω μ) (hB : M.CardinalLessOrEqual I B μ) :
     M.CardinalLessOrEqual I J μ := by
-  obtain ⟨f, hf⟩ := scode_countable_l I hZF hω h.codes
-  obtain ⟨g, hg⟩ := hμ.2
+  obtain_dep ⟨f, hf⟩ := scode_countable_l I hZF hω h.codes
+  obtain_dep ⟨g, hg⟩ := hμ.2
   have hC := ZF.exists_compositionInjection hZF I hf hg
   have hT := ZF.infinite_product_l I hZF hω hμ hC hμ.2 h.labels
   exact ZF.infinite_product_l I hZF hω hμ hT (ZF.fseq_bound_l I hZF hω hμ hB h.params) h.domain

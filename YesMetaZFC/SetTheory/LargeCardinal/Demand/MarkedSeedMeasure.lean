@@ -6,7 +6,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 structure Td_seed_measure_d (l Y Y' D D' g a R U V : M.Domain) : Prop where
   words : M.IsFunctionSpace I D l Y
@@ -30,11 +30,11 @@ theorem Td_seed_section_d.measure_l
     ∃ D D' U, M.mem D W ∧ Td_seed_measure_d Z l Y Y' D D' g a R U V := by
   let kp := ZF.modelsKP Z
   have tw := v_transitive_l I rank
-  obtain ⟨D,space⟩ := ZF.exists_functionSpace Z I l Y
+  obtain_dep ⟨D,space⟩ := ZF.exists_functionSpace Z I l Y
   have dW := v_subset_mem_l I rank letters.words_mem (fun x hx => (letters.words x).mpr ⟨l,lw,(space x).mp hx⟩)
-  obtain ⟨P,power⟩ := ZF.exists_powerSet Z D
+  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z D
   have pW := v_power_mem_l I rank lim dW power
-  obtain ⟨D',_,DD'⟩ := map.1.1.2.2 D dW
+  obtain_dep ⟨D',_,DD'⟩ := map.1.1.2.2 D dW
   have ll := map.natural_l Z hw tw tr src dst wW l lw
   let φ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (fn0_m (.bound 3) (.bound 2) .newest)
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases Y (fun _ => l)),fun _ => D⟩
@@ -46,11 +46,11 @@ theorem Td_seed_section_d.measure_l
   have words : ∀ x, M.mem x V → (M.mem x D' ↔ Fn0_d l Y' x) :=
     transfer.mp (fun x _ => (space x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
   have ad := (words a aV).mpr fn
-  obtain ⟨o,empty⟩ := KP.exists_empty kp
+  obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
   have emb : Spred_emb_d I ω W o V o g := ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
-  obtain ⟨U,u,ultra⟩ := ed_ultrafilter_l I Z hw emb tw tr power pW DD' ad
+  obtain_dep ⟨U,u,ultra⟩ := ed_ultrafilter_l I Z hw emb tw tr power pW DD' ad
   have small : M.MemberSubset R D := fun x hx => (space x).mpr (fn0_function_l kp ((sec.members x).mp hx).1)
-  exact ⟨D,D',U,dW,space,DD',words,ad,u,ultra,(ed_filter_member_l I map.1.1.1 u small rR).mpr aR⟩
+  exact_pack ⟨D,D',U,dW,space,DD',words,ad,u,ultra,(ed_filter_member_l I map.1.1.1 u small rR).mpr aR⟩
 
 /-- 派生测度的完备界来自同一根腿逐点固定的序数段。 -/
 theorem Td_seed_measure_d.complete_l {ω l Y Y' D D' g a R U V η W c d R₀ R₁ κ : M.Domain}
@@ -59,7 +59,7 @@ theorem Td_seed_measure_d.complete_l {ω l Y Y' D D' g a R U V η W c d R₀ R�
     (src : Smem_d I c W R₀) (dst : Smem_d I d V R₁) (tr : M.TransitiveSet V)
     (map : Smap_d I ω c d W V g) (ord : M.IsOrdinal κ)
     (fixed : ∀ x, M.mem x κ → Rd_entry_d x x g) : Ed_complete_d κ D U := by
-  obtain ⟨b,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtain_dep ⟨b,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
   have emb : Spred_emb_d I ω W b V b g :=
     ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   exact ed_complete_fixed_l I Z hw emb tr rank lim ord fixed measure.image measure.seed measure.decisions
@@ -90,29 +90,29 @@ theorem Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   have hw := tree.omega
   have γW := ZF.v_ordinal_mem_l I Z rank γη
-  obtain ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,ms,fs,mv,vj,last,jz,hg,YY₁,aW,seq⟩ :=
+  obtain_dep ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,ms,fs,mv,vj,last,jz,hg,YY₁,aW,seq⟩ :=
     seeds.sequence_l Z CM letters bad p work empty code power card closed₀ γW bound tree hist root cut fh sh sw
   have mark : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T := p.time ▸ p.tree
   have sT := ((seeds.domain s).mp (seeds.function.input_mem_of_pairMember sw)).1
-  obtain ⟨l',l'w,fs'⟩ := (mark.words s).mp (mark.tree.1 s sT)
+  obtain_dep ⟨l',l'w,fs'⟩ := (mark.words s).mp (mark.tree.1 s sT)
   have fs₀ := fn0_function_l kp fs
   have lw := (fs₀.2.1.eq Z.1 fs'.2.1).symm ▸ l'w
-  obtain ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := seeds.section_l Z letters mark hw code power rank lim wη sT lw fs₀
-  obtain ⟨R',RR',aR⟩ := sec.concentrates_l Z CM seeds letters dsc bad p work empty code power card closed₀ γW
+  obtain_dep ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := seeds.section_l Z letters mark hw code power rank lim wη sT lw fs₀
+  obtain_dep ⟨R',RR',aR⟩ := sec.concentrates_l Z CM seeds letters dsc bad p work empty code power card closed₀ γW
     bound tree hist root cut fh fs₀ sh lw last hg YY₁ aW seq pc pW kW rW
-  obtain ⟨_,_,oz,rr⟩ := hist.row_l Z root
-  obtain ⟨_,_,R₀,_,_,_,_,_,mW,_,work₀,_,_,_,_⟩ := rr
-  obtain ⟨_,_,_,rr₁⟩ := hist.row_l Z last
-  obtain ⟨_,_,R₁,_,_,_,_,_,m₁,_,work₁,_,_,_,_⟩ := rr₁
+  obtain_dep ⟨_,_,oz,rr⟩ := hist.row_l Z root
+  obtain_dep ⟨_,_,R₀,_,_,_,_,_,mW,_,work₀,_,_,_,_⟩ := rr
+  obtain_dep ⟨_,_,_,rr₁⟩ := hist.row_l Z last
+  obtain_dep ⟨_,_,R₁,_,_,_,_,_,m₁,_,work₁,_,_,_,_⟩ := rr₁
   have map := hist.diagram.elementary o j g z W R₀ z₁ W₁ R₁ hg oz jz mW.1 m₁.1
-  obtain ⟨D₀,D₁,U,dW,measure⟩ := sec.measure_l Z letters hw lw rank lim mW m₁ work₁.source.transitive map
+  obtain_dep ⟨D₀,D₁,U,dW,measure⟩ := sec.measure_l Z letters hw lw rank lim mW m₁ work₁.source.transitive map
     work₀.source.omega_mem YY₁ aW seq.function RR' aR
   have jw := (hist.diagram.model_domain j).mpr ⟨z₁,jz⟩
   have fixed := (hist.continuum_l Z CM tree empty root closed₀ power card j X₁ A₁ π₁ z₁ W₁ α₁ jw last).2 o g hg
   have fix x (xχ : M.mem x χ) :=
     fixed x (succ.1.mem xχ) ((succ.2 x (succ.1.mem xχ)).mp xχ)
   have complete := measure.complete_l Z hw rank lim mW m₁ work₁.source.transitive map succ.1 fix
-  exact ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,P₁,K,R,D₀,D₁,U,ms,fs,mv,vj,last,jz,hg,YY₁,aW,dW,rW,
+  exact_pack ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,P₁,K,R,D₀,D₁,U,ms,fs,mv,vj,last,jz,hg,YY₁,aW,dW,rW,
     seq,sec,measure,complete⟩
 
 /-- 投影律直接读取两个真实种子。地面子集按图限制取逆像，
@@ -136,7 +136,7 @@ theorem Td_seed_measure_d.project_l
   have sx := v_transitive_l I rank
   let τ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
-  obtain ⟨B,sep⟩ := ZF.separation_exists_d Z ψ τ H
+  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z ψ τ H
   have law x : M.mem x B ↔ M.mem x H ∧ ∃ r, M.mem r A ∧ M.MemberSubset r x := by
     apply (sep x).trans
     simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
@@ -146,11 +146,11 @@ theorem Td_seed_measure_d.project_l
     fun x hx => (law x).trans ⟨And.right,fun h => ⟨hx,h⟩⟩
   have AX := v_subset_mem_l I rank dX aD
   have BX := v_subset_mem_l I rank hX bH
-  obtain ⟨A₀,A₀V,AA₀⟩ := firstMap.1.1.2.2 A AX
-  obtain ⟨A₁,A₁V,A₀A₁⟩ := edge.1.1.2.2 A₀ A₀V
+  obtain_dep ⟨A₀,A₀V,AA₀⟩ := firstMap.1.1.2.2 A AX
+  obtain_dep ⟨A₁,A₁V,A₀A₁⟩ := edge.1.1.2.2 A₀ A₀V
   have AA₁ := triangle A A₀ A₁ AA₀ A₀A₁
-  obtain ⟨B₁,_,BB₁⟩ := endMap.1.1.2.2 B BX
-  obtain ⟨Y₂,_,Y₀Y₂⟩ := edge.1.1.2.2 Y₀ (firstMap.1.1.output_mem_of_pairMember lY₀)
+  obtain_dep ⟨B₁,_,BB₁⟩ := endMap.1.1.2.2 B BX
+  obtain_dep ⟨Y₂,_,Y₀Y₂⟩ := edge.1.1.2.2 Y₀ (firstMap.1.1.output_mem_of_pairMember lY₀)
   have Y₂eq := endMap.1.1.1.2 Y Y₂ Y₁ (triangle Y Y₀ Y₂ lY₀ Y₀Y₂) lY
   have YY : Rd_entry_d Y₀ Y₁ g := Y₂eq ▸ Y₀Y₂
   have ff := (edge.function_l Z hw sV st m₀ mt (edge.natural_l Z hw sV st m₀ mt wV l lw)
@@ -171,9 +171,9 @@ theorem Td_seed_measure_d.project_l
     refine ⟨fun ha => bs.mpr ⟨a',ha,(ds_restrict_iff_l I (fn0_function_l kp ff)
       (fn0_function_l kp ((late.image_words b (st H' (endMap.1.1.output_mem_of_pairMember late.image) b late.seed)).mp late.seed)).1).mp restrict⟩,?_⟩
     intro hb
-    obtain ⟨r,ra,rb⟩ := bs.mp hb
+    obtain_dep ⟨r,ra,rb⟩ := bs.mp hb
     have rV := st A₁ A₁V r ra
-    obtain ⟨D₁,_,D'D₁⟩ := edge.1.1.2.2 D' (firstMap.1.1.output_mem_of_pairMember first.image)
+    obtain_dep ⟨D₁,_,D'D₁⟩ := edge.1.1.2.2 D' (firstMap.1.1.output_mem_of_pairMember first.image)
     have DD₁ := triangle D D' D₁ first.image D'D₁
     have prop : ∀ r, M.mem r V₁ → (M.mem r D₁ ↔ Fn0_d l Y₁ r) := by
       let ψ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (fn0_m (.bound 3) (.bound 2) .newest)

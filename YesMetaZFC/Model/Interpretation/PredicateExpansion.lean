@@ -11,10 +11,10 @@ set_option autoImplicit false
 universe x
 variable {σ : Signature.{0,0,0}}
 
-abbrev Relations (M : Structure.{0,0,0,x} σ) :=
+noncomputable abbrev Relations (M : Structure.{0,0,0,x} σ) :=
   (symbol : σ.RelSymbol) → Values M.Carrier (σ.relDomain symbol) → Prop
 
-def evaluate {M : Structure.{0,0,0,x} σ} (relations : Relations M)
+noncomputable def evaluate {M : Structure.{0,0,0,x} σ} (relations : Relations M)
     {bound free : SortContext σ} (env : Env M bound free) : Formula σ bound free → Prop
   | .falsum => False
   | .truth => True
@@ -28,13 +28,13 @@ def evaluate {M : Structure.{0,0,0,x} σ} (relations : Relations M)
   | .forallE sort body => ∀ value : M.Carrier sort, evaluate relations (env.pushBound value) body
   | .existsE sort body => ∃ value : M.Carrier sort, evaluate relations (env.pushBound value) body
 
-def withRelations (M : Structure.{0,0,0,x} σ) (relations : Relations M) : Structure.{0,0,0,x} σ where
+noncomputable def withRelations (M : Structure.{0,0,0,x} σ) (relations : Relations M) : Structure.{0,0,0,x} σ where
   Carrier := M.Carrier
   nonempty := M.nonempty
   funcInterp := M.funcInterp
   relInterp := relations
 
-def withEnv {M : Structure.{0,0,0,x} σ} (relations : Relations M)
+noncomputable def withEnv {M : Structure.{0,0,0,x} σ} (relations : Relations M)
     {bound free : SortContext σ} (env : Env M bound free) : Env (withRelations M relations) bound free where
   boundVal := env.boundVal
   freeVal := env.freeVal
@@ -108,11 +108,11 @@ theorem evaluate_applyTemplate {M : Structure.{0,0,0,x} σ} (relations : Relatio
   rw [with_templateEnv]
   exact evaluate_correct relations (RelationalTranslation.templateEnv (args.eval env)) body
 
-abbrev Replacements (σ : Signature.{0,0,0}) (parameterSort : σ.SortSymbol) :=
+noncomputable abbrev Replacements (σ : Signature.{0,0,0}) (parameterSort : σ.SortSymbol) :=
   {bound free : SortContext σ} → Term σ bound free parameterSort →
     (symbol : σ.RelSymbol) → Arguments σ bound free (σ.relDomain symbol) → Formula σ bound free
 
-def expand {parameterSort : σ.SortSymbol} (replace : Replacements σ parameterSort)
+noncomputable def expand {parameterSort : σ.SortSymbol} (replace : Replacements σ parameterSort)
     {bound free : SortContext σ} (parameter : Term σ bound free parameterSort) :
     Formula σ bound free → Formula σ bound free
   | .falsum => .falsum
@@ -151,14 +151,14 @@ theorem expand_correct {M : Structure.{0,0,0,x} σ} {parameterSort : σ.SortSymb
     apply exists_congr; intro value
     simpa only [Term.eval_weakenBound] using ih (env.pushBound value) (parameter.weakenBound sort)
 
-def independent (selected : σ.RelSymbol → Bool) {bound free : SortContext σ} : Formula σ bound free → Bool
+noncomputable def independent (selected : σ.RelSymbol → Bool) {bound free : SortContext σ} : Formula σ bound free → Bool
   | .falsum | .truth | .equal _ _ => true
   | .rel symbol _ => !selected symbol
   | .neg body | .forallE _ body | .existsE _ body => independent selected body
   | .conj left right | .disj left right | .imp left right | .iff left right =>
     independent selected left && independent selected right
 
-def positive (selected : σ.RelSymbol → Bool) {bound free : SortContext σ} : Formula σ bound free → Bool
+noncomputable def positive (selected : σ.RelSymbol → Bool) {bound free : SortContext σ} : Formula σ bound free → Bool
   | .falsum | .truth | .rel _ _ | .equal _ _ => true
   | .neg body => independent selected body
   | .conj left right | .disj left right => positive selected left && positive selected right

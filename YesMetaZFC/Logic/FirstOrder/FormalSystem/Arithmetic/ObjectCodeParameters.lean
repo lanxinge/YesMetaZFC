@@ -9,7 +9,7 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem Logic.FirstOrder.Nonlo
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def terms : (free : SetContext) → Nat → SetOpenTerm free
+noncomputable def terms : (free : SetContext) → Nat → SetOpenTerm free
   | .nil, _ => numₘ(ObjectNumeralSyntax.zeroCode)
   | .set :: free, index => ObjectCodeInstantiation.prepend (.fvar .here)
       (fun i => (terms free i).weakenFree SetSort.set) index

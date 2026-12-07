@@ -28,7 +28,7 @@ set_predicate Tg_prefix_d / tg_prefix_m (k A X R C c b h z p f) in M using I :=
 end
 
 variable (hZF : M.Models ZF)
-local notation "K" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "K" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.prefix_l {X R w η C Ω z k p A B t : M.Domain}
     (context : Tg_context_d K w X R η C) (nx : ∃ x, M.mem x X)
@@ -44,21 +44,21 @@ theorem Tg_context_d.prefix_l {X R w η C Ω z k p A B t : M.Domain}
   have fs := context.finite_l nx ext
   let J := rt_pair_l fs.transitive nc ext fs.pair
   have ep := rt_model_ext_l ext fs.transitive nc
-  obtain ⟨h,s,_,_,_,_,_,_,_,_,_,endh,digits,_⟩ := tg_issued_query_l J ep θ issued
+  obtain_dep ⟨h,s,_,_,_,_,_,_,_,_,_,endh,digits,_⟩ := tg_issued_query_l J ep θ issued
   have play : Tg_play_d K X R C (θ.bound 4).val.val (θ.bound 3).val.val (θ.bound 20).val.val s.val.val :=
     (tg_play_native_l K nx ext ⟨C,context.member⟩ fs.transitive nc J
       (θ.bound 4) (θ.bound 3) (θ.bound 20) s).mpr
       (fun i x hi => ((digits.2 i x (digits.1.bound_l hi).1).mp hi).end_l endh)
   have fn := (rt_fn_l fs.transitive nc ext (θ.bound 19) (θ.bound 6) s).mp digits.1
-  obtain ⟨f,ff,graph⟩ := numbers.function_pull_alphabet_l hZF ext
+  obtain_dep ⟨f,ff,graph⟩ := numbers.function_pull_alphabet_l hZF ext
     (θ.bound 19).val (θ.bound 6).val s.val point fn carrier letters
   refine ⟨f,ff,s.val.val,play,?_⟩
   intro i x hi hx
   constructor
   · intro hix
-    obtain ⟨n,_,hin⟩ := numbers.injection.1.2.2 i
+    obtain_dep ⟨n,_,hin⟩ := numbers.injection.1.2.2 i
       (numbers.transitive k (numbers.injection.1.input_mem_of_pairMember point) i hi)
-    obtain ⟨y,_,hxy⟩ := letters.1.1.2.2 x hx
+    obtain_dep ⟨y,_,hxy⟩ := letters.1.1.2.2 x hx
     exact ⟨n,y,hin,((rest.2 x y).mp hxy).2,(graph i n x y hin hxy).mp hix⟩
   · rintro ⟨n,y,hin,hxy,val⟩
     exact (graph i n x y hin ((rest.2 x y).mpr ⟨hx,hxy⟩)).mpr val
@@ -74,7 +74,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k A f : M.Domain}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
@@ -88,23 +88,23 @@ theorem Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k
     (ib : M.PairMember I b b' j) (ih : M.PairMember I h h' j)
     (prior : Tg_prefix_d I k A X R C a b h z q f) :
     Tg_prefix_d I k A Y S C' a' b' h' z' q' f := by
-  obtain ⟨fn,s,play,graph⟩ := prior
-  obtain ⟨s',_,iss⟩ := map.1.1.2.2 s (play.elim fun members _ => members 4)
+  obtain_dep ⟨fn,s,play,graph⟩ := prior
+  obtain_dep ⟨s',_,iss⟩ := map.1.1.2.2 s (play.elim fun members _ => members 4)
   have next := play.map_l I hZF hΩ mx my map iC ia ib ih iss
   have numbers := (source.omega_map_l I hZF hΩ mx my map ext ext' target).2
   refine ⟨fn,s',next,?_⟩
   intro i x hi hx
   constructor
   · intro value
-    obtain ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
-    obtain ⟨n',_,hin'⟩ := target.injection.1.2.2 i (hk i hi)
-    obtain ⟨y',_,iyy⟩ := map.1.1.2.2 y (val.bounds_l I).2.1
+    obtain_dep ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
+    obtain_dep ⟨n',_,hin'⟩ := target.injection.1.2.2 i (hk i hi)
+    obtain_dep ⟨y',_,iyy⟩ := map.1.1.2.2 y (val.bounds_l I).2.1
     exact ⟨n',y',hin',comp x y y' hxy iyy,
       val.map_l I hZF hΩ mx my map (numbers i n n' hin hin') iyy iss⟩
   · rintro ⟨n',y',hin',hxy',val⟩
-    obtain ⟨n,_,hin⟩ := source.injection.1.2.2 i (hk i hi)
-    obtain ⟨y,hy,hxy⟩ := letters x hx
-    obtain ⟨v,_,iyv⟩ := map.1.1.2.2 y hy
+    obtain_dep ⟨n,_,hin⟩ := source.injection.1.2.2 i (hk i hi)
+    obtain_dep ⟨y,hy,hxy⟩ := letters x hx
+    obtain_dep ⟨v,_,iyv⟩ := map.1.1.2.2 y hy
     have same := function.2 x v y' (comp x y v hxy iyv) hxy'
     have iyy : M.PairMember I y y' j := same ▸ iyv
     exact (graph i x hi hx).mpr ⟨n,y,hin,hxy,
@@ -158,7 +158,7 @@ structure Tg_root_slice_d (I : kpair_convention_l.Interpretation M)
   root : ∀ x y, Rd_entry_d x y t → Rd_entry_d x y q
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 根内已有的秩对象实际生成成员载体，字母载体保留原初始化给出的那一份。 -/
 theorem tg_root_cut_l {c X R w γ B a A : M.Domain}
@@ -168,8 +168,8 @@ theorem tg_root_cut_l {c X R w γ B a A : M.Domain}
     (letters : ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a R) :
     ∃ D, Tg_root_cut_d I c X R w γ B a D A := by
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases B (fun _ => R),fun _ => X⟩ X
-  exact ⟨D,model,rank,limit,omega,alphabet,
+  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases B (fun _ => R),fun _ => X⟩ X
+  exact_pack ⟨D,model,rank,limit,omega,alphabet,
     fun x => (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..),letters⟩
 
 /-- 原切片的向下闭包只读取给定秩证书及原生 KP。 -/
@@ -191,7 +191,7 @@ theorem Tg_root_cut_d.identity_l {c X R w γ B a D A C q : M.Domain}
     (hN : (smdl_structure_l I (R := R) cut.model.2.1).Models KP)
     (function : M.IsSetFunction I q) (fixed : ∀ x, M.mem x X → Rd_entry_d x x q)
     (member : M.mem C X) : ∃ t, Tg_root_slice_d I X R γ D C X R C q γ B t := by
-  obtain ⟨t,rest⟩ := ZF.exists_restriction hZF I q D
+  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I q D
   have graph x y : Rd_entry_d x y t ↔ M.mem x D ∧ y = x := (rest.2 x y).trans
     ⟨fun ⟨hx,hxy⟩ => ⟨hx,function.2 x y x hxy (fixed x ((cut.carrier x).mp hx).1)⟩,
       fun ⟨hx,eq⟩ => ⟨hx,eq.symm ▸ fixed x ((cut.carrier x).mp hx).1⟩⟩
@@ -200,7 +200,7 @@ theorem Tg_root_cut_d.identity_l {c X R w γ B a D A C q : M.Domain}
       fun ⟨y,hxy⟩ => ((graph x y).mp hxy).1⟩,
       fun x hx => ⟨x,((cut.carrier x).mp hx).1,(graph x x).mpr ⟨hx,rfl⟩⟩⟩
   have down := cut.down_l hZF hN
-  refine ⟨t,fixed C member,cut.rank,cut.limit,⟨fn,?_⟩,?_,?_,?_,fun x y hxy => ((rest.2 x y).mp hxy).2⟩
+  refine_pack ⟨t,fixed C member,cut.rank,cut.limit,⟨fn,?_⟩,?_,?_,?_,fun x y hxy => ((rest.2 x y).mp hxy).2⟩
   · intro x y z hx hy
     exact ((graph x z).mp hx).2.symm.trans ((graph y z).mp hy).2
   · intro y
@@ -211,7 +211,7 @@ theorem Tg_root_cut_d.identity_l {c X R w γ B a D A C q : M.Domain}
     · rintro ⟨x,hx,hxy⟩
       exact ((graph x y).mp hxy).2.symm ▸ ((cut.carrier x).mp hx).2
   · intro x y hxy z
-    obtain ⟨hx,eq⟩ := (graph x y).mp hxy
+    obtain_dep ⟨hx,eq⟩ := (graph x y).mp hxy
     subst y
     exact ⟨fun hz => ⟨z,hz,(graph z z).mpr ⟨down x z hx hz,rfl⟩⟩,
       fun ⟨a,ha,haz⟩ => ((graph a z).mp haz).2.symm ▸ ha⟩
@@ -236,26 +236,26 @@ theorem Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q
     ∃ E f, (∀ y, M.mem y E ↔ M.mem y X ∧ Rd_entry_d y b R) ∧
       M.IsSetBijectionFromTo I f A E ∧ M.IsRestrictionOf I f q A := by
   have ha := (cut.carrier a).mpr ⟨(cut.model.2.2.2 a B₀ cut.alphabet).1,cut.alphabet⟩
-  obtain ⟨b',_,hab⟩ := slice.injection.1.2.2 a ha
+  obtain_dep ⟨b',_,hab⟩ := slice.injection.1.2.2 a ha
   have eq := function.2 a b' b (slice.root a b' hab) image
   subst b'
   have low x (hx : M.mem x A) := cut.down_l hZF hN a x ha ((cut.letters x).mp hx).2
   have graph x y (hx : M.mem x A) : Rd_entry_d x y q ↔ Rd_entry_d x y t := by
     constructor
     · intro hxy
-      obtain ⟨y',_,hxy'⟩ := slice.injection.1.2.2 x (low x hx)
+      obtain_dep ⟨y',_,hxy'⟩ := slice.injection.1.2.2 x (low x hx)
       exact function.2 x y' y (slice.root x y' hxy') hxy ▸ hxy'
     · exact slice.root x y
   let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => R),fun _ => X⟩ X
+  obtain_dep ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => R),fun _ => X⟩ X
   have carrier y : M.mem y E ↔ M.mem y X ∧ Rd_entry_d y b R :=
     (es y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain ⟨f,rest⟩ := ZF.exists_restriction hZF I q A
+  obtain_dep ⟨f,rest⟩ := ZF.exists_restriction hZF I q A
   have restrict : M.IsRestrictionOf I f t A :=
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩
   have fn := restrict.isSetFunctionFromTo slice.injection.1 low
   have target x y (hxy : Rd_entry_d x y f) : M.mem y E := by
-    obtain ⟨hx,hxy⟩ := (restrict.2 x y).mp hxy
+    obtain_dep ⟨hx,hxy⟩ := (restrict.2 x y).mp hxy
     exact (carrier y).mpr ⟨fn.output_mem_of_pairMember ((restrict.2 x y).mpr ⟨hx,hxy⟩),
       (slice.predecessors a b hab y).mpr ⟨x,((cut.letters x).mp hx).2,hxy⟩⟩
   have ff := fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) fn).retarget_l target)
@@ -263,7 +263,7 @@ theorem Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q
   · intro x y z hx hy
     exact slice.injection.2 x y z ((restrict.2 x z).mp hx).2 ((restrict.2 y z).mp hy).2
   · intro y hy
-    obtain ⟨x,hxa,hxy⟩ := (slice.predecessors a b hab y).mp ((carrier y).mp hy).2
+    obtain_dep ⟨x,hxa,hxy⟩ := (slice.predecessors a b hab y).mp ((carrier y).mp hy).2
     have hx := (cut.letters x).mpr ⟨((cut.carrier x).mp (slice.injection.1.input_mem_of_pairMember hxy)).1,hxa⟩
     exact ⟨x,hx,(rest.2 x y).mpr ⟨hx,slice.root x y hxy⟩⟩
 
@@ -280,7 +280,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_raw_critical_d (X₀ R₀ γ₀ D₀ C₀ o Q G E : M.Domain) : Prop :=
+noncomputable def Tg_raw_critical_d (X₀ R₀ γ₀ D₀ C₀ o Q G E : M.Domain) : Prop :=
   ∀ i p κ L F, Rd_entry_d i p E → It_payload_d p κ L F →
     ∃ c X R C q γ V t, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧ It_map_d G o i q ∧
       Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C q γ V t ∧
@@ -310,10 +310,10 @@ theorem It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
     have eq := function.2 ξ a p event entry
     subst a
     have same := (payload.unique_l pay).1
-    exact ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,same ▸ lower⟩
-  · obtain ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
+    exact_pack ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,same ▸ lower⟩
+  · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i a μ ν H ((extension.2.2.2.2.2 i a eq).mp event) pay
-    exact ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
+    exact_pack ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
       (extension.2.2.2.1 o i q (domain i c node)).mpr origin,slice,lower⟩
 
 /-- 实际恒等操作没有扩展器 payload，故只保持已有原根下界。 -/
@@ -328,11 +328,11 @@ theorem It_extension_d.raw_critical_pad_l
   intro i p κ L F event pay
   by_cases eq : i = ξ
   · subst i
-    obtain ⟨r,⟨a,b,_,_,pair⟩,_⟩ := pay
+    obtain_dep ⟨r,⟨a,b,_,_,pair⟩,_⟩ := pay
     exact (empty p event a ((pair a).mpr (Or.inl rfl))).elim
-  · obtain ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
+  · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i p κ L F ((extension.2.2.2.2.2 i p eq).mp event) pay
-    exact ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
+    exact_pack ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
       (extension.2.2.2.1 o i q (domain i c node)).mpr origin,slice,lower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

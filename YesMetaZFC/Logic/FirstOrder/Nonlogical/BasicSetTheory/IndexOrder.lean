@@ -17,7 +17,7 @@ open scoped Symbols
 
 /-! ## 最小差异点 -/
 
-def minimum_difference_spec {bound free : SetContext}
+noncomputable def minimum_difference_spec {bound free : SetContext}
     (sourceRelation sourceCarrier firstFunction secondFunction candidate :
       SetTerm bound free) : SetFormula bound free :=
   let earlier : SetTerm (SetSort.set :: bound) free := .bvar .here
@@ -32,7 +32,7 @@ def minimum_difference_spec {bound free : SetContext}
         ((firstFunction' ·ₘ earlier) ≐ₘ (secondFunction' ·ₘ earlier))).forallE
         SetSort.set)
 
-def minimum_difference_definition_instance {bound free : SetContext}
+noncomputable def minimum_difference_definition_instance {bound free : SetContext}
     (sourceRelation sourceCarrier target
       firstFunction secondFunction candidate : SetTerm bound free) :
     SetFormula bound free :=
@@ -44,7 +44,7 @@ def minimum_difference_definition_instance {bound free : SetContext}
       minimum_difference_spec sourceRelation sourceCarrier
         firstFunction secondFunction candidate)
 
-def minimum_difference_definition_axiom : SetSentence :=
+noncomputable def minimum_difference_definition_axiom : SetSentence :=
   let free :=
     [SetSort.set, SetSort.set, SetSort.set,
       SetSort.set, SetSort.set, SetSort.set]
@@ -66,7 +66,7 @@ def minimum_difference_definition_axiom : SetSentence :=
 
 /-! ## 指数序 -/
 
-def index_order_member_condition {bound free : SetContext}
+noncomputable def index_order_member_condition {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation functionPair :
       SetTerm bound free) : SetFormula bound free :=
   let point : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -101,7 +101,7 @@ def index_order_member_condition {bound free : SetContext}
             targetRelation.weakenFree SetSort.set)))
   point_body.existsFreeTop SetSort.set
 
-def index_order_spec {bound free : SetContext}
+noncomputable def index_order_spec {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier candidate :
       SetTerm bound free) : SetFormula bound free :=
   let functionPair : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -116,7 +116,7 @@ def index_order_spec {bound free : SetContext}
         (targetRelation.weakenFree SetSort.set)
         functionPair)
 
-def index_order_separation_exists {bound free : SetContext}
+noncomputable def index_order_separation_exists {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier :
       SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -127,7 +127,7 @@ def index_order_separation_exists {bound free : SetContext}
     (targetCarrier.weakenFree SetSort.set)
     candidate).existsFreeTop SetSort.set
 
-def index_order_predicate {free : SetContext}
+noncomputable def index_order_predicate {free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier :
       SetOpenTerm free) : SetPredicate free where
   body :=
@@ -144,7 +144,7 @@ def index_order_predicate {free : SetContext}
         (targetRelation.weakenFree SetSort.set)
         functionPair).abstractFreeTop
 
-def index_order_definition_instance {bound free : SetContext}
+noncomputable def index_order_definition_instance {bound free : SetContext}
     (sourceRelation sourceCarrier targetRelation targetCarrier candidate :
       SetTerm bound free) : SetFormula bound free :=
   (is_well_order_formula sourceRelation sourceCarrier ∧ₘ
@@ -155,7 +155,7 @@ def index_order_definition_instance {bound free : SetContext}
       index_order_spec sourceRelation sourceCarrier
         targetRelation targetCarrier candidate)
 
-def index_order_definition_axiom : SetSentence :=
+noncomputable def index_order_definition_axiom : SetSentence :=
   let free :=
     [SetSort.set, SetSort.set, SetSort.set,
       SetSort.set, SetSort.set]
@@ -174,10 +174,10 @@ def index_order_definition_axiom : SetSentence :=
 
 /-! ## 理论组合与嵌入 -/
 
-def minimum_difference_theory : SetTheory :=
+noncomputable def minimum_difference_theory : SetTheory :=
   Theory.insert minimum_difference_definition_axiom order_operator_theory
 
-def index_order_separation_theory : SetTheory :=
+noncomputable def index_order_separation_theory : SetTheory :=
   fun sentence =>
     (∃ (free : SetContext)
       (sourceRelation sourceCarrier targetRelation targetCarrier :
@@ -187,7 +187,7 @@ def index_order_separation_theory : SetTheory :=
           targetRelation targetCarrier).separation_axiom) ∨
     minimum_difference_theory sentence
 
-def index_order_theory : SetTheory :=
+noncomputable def index_order_theory : SetTheory :=
   Theory.insert index_order_definition_axiom index_order_separation_theory
 
 derive_theory_subset order_operator_theory ⊆ minimum_difference_theory

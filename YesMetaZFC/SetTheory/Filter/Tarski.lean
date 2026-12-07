@@ -13,7 +13,7 @@ open Model.Boolean
 universe u
 
 /-- 谓词幂集的布尔运算均为逐点逻辑运算。 -/
-def powerset_l (A : Type u) : BA_alg (A → Prop) where
+noncomputable def powerset_l (A : Type u) : BA_alg (A → Prop) where
   le s t := ∀ x, s x → t x
   bot := fun _ => False
   le_refl _ _ := id
@@ -27,7 +27,7 @@ def powerset_l (A : Type u) : BA_alg (A → Prop) where
   le_imp_iff _ _ _ := ⟨fun h x ⟨hx, hy⟩ => h x hx hy, fun h x hx hy => h x ⟨hx, hy⟩⟩
   double_neg _ := funext (fun _ => propext Classical.not_not)
 
-def boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A) where
+noncomputable def boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A) where
   mem := F.sets
   top_mem := F.upward F.univ_mem (fun _ _ h => h)
   upward h k := F.upward h (fun {x} hx => k x hx)
@@ -35,7 +35,7 @@ def boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A) where
     intro s t hs ht
     exact F.inter_mem hs ht
 
-def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A where
+noncomputable def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A where
   sets := F.mem
   univ_mem := F.upward F.top_mem (fun _ _ => True.intro)
   upward := by
@@ -51,7 +51,7 @@ theorem tarski_filter_extension_l {A : Type u} (F : Filter A) (hF : Proper F) :
   have hp : (boolean_l F).Proper_l := by
     change ¬ F.sets emptySet
     exact hF
-  obtain ⟨U, hU, h⟩ := Filter_l.tarski_extension_l (boolean_l F) hp
+  obtain_dep ⟨U, hU, h⟩ := Filter_l.tarski_extension_l (boolean_l F) hp
   refine ⟨set_l U, ⟨?_, ?_⟩, ?_⟩
   · exact hU.1
   · intro G hG hP

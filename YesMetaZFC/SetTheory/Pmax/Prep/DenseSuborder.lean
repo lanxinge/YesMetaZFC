@@ -28,7 +28,7 @@ structure Dense_embed_d (P R z Q S w F : M.Domain) : Prop where
   dense : ∀ q, M.mem q Q → q ≠ w → ∃ p y, M.mem p P ∧ p ≠ z ∧ Entry_d M p y F ∧ Below_d M Q S w y q
 
 /-- 源泛型滤子沿嵌入像向上封闭为目标泛型滤子。 -/
-def Push_generic_d (F Q S : M.Domain) (G : M.Domain → Prop) (q : M.Domain) : Prop :=
+noncomputable def Push_generic_d (F Q S : M.Domain) (G : M.Domain → Prop) (q : M.Domain) : Prop :=
   M.mem q Q ∧ ∃ p y, G p ∧ Entry_d M p y F ∧ Entry_d M y q S
 
 section GenericTransfer
@@ -47,17 +47,17 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
       refine ⟨hqQ, fun hqw => ?_⟩
       have hne := (h.embed.domain p y hpy).2.2.2
       exact hne (L.zero y (h.embed.domain p y hpy).2.2.1 (hqw ▸ hyq))
-    · obtain ⟨p, hpG⟩ := hG.inhabited
-      obtain ⟨hpP, hpz⟩ := hG.proper p hpG
-      obtain ⟨y, hpy⟩ := h.embed.total p hpP hpz
+    · obtain_dep ⟨p, hpG⟩ := hG.inhabited
+      obtain_dep ⟨hpP, hpz⟩ := hG.proper p hpG
+      obtain_dep ⟨y, hpy⟩ := h.embed.total p hpP hpz
       have hy := h.embed.domain p y hpy
-      exact ⟨y, hy.2.2.1, p, y, hpG, hpy, L.refl y hy.2.2.1⟩
+      exact_pack ⟨y, hy.2.2.1, p, y, hpG, hpy, L.refl y hy.2.2.1⟩
     · rintro q r ⟨hqQ, p, y, hpG, hpy, hyq⟩ hrQ hqr
-      exact ⟨hrQ, p, y, hpG, hpy, L.trans y q r (h.embed.domain p y hpy).2.2.1 hqQ hrQ hyq hqr⟩
+      exact_pack ⟨hrQ, p, y, hpG, hpy, L.trans y q r (h.embed.domain p y hpy).2.2.1 hqQ hrQ hyq hqr⟩
     · rintro q₁ q₂ ⟨hq₁, p₁, y₁, hp₁, hpy₁, hyq₁⟩ ⟨hq₂, p₂, y₂, hp₂, hpy₂, hyq₂⟩
-      obtain ⟨r, hrG, hrp₁, hrp₂⟩ := hG.directed p₁ p₂ hp₁ hp₂
-      obtain ⟨hrP, hrz⟩ := hG.proper r hrG
-      obtain ⟨y, hry⟩ := h.embed.total r hrP hrz
+      obtain_dep ⟨r, hrG, hrp₁, hrp₂⟩ := hG.directed p₁ p₂ hp₁ hp₂
+      obtain_dep ⟨hrP, hrz⟩ := hG.proper r hrG
+      obtain_dep ⟨y, hry⟩ := h.embed.total r hrP hrz
       have hy := h.embed.domain r y hry
       exact ⟨y, ⟨hy.2.2.1, r, y, hrG, hry, L.refl y hy.2.2.1⟩,
         L.trans y y₁ q₁ hy.2.2.1 (h.embed.domain p₁ y₁ hpy₁).2.2.1 hq₁
@@ -78,18 +78,18 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
           Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
           entry_sat_l M hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest]
         rfl
-      obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ P
+      obtain_dep ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ P
       have specE a : M.mem a E ↔ M.mem a P ∧ a ≠ z ∧
           ∃ b c, Entry_d M a b F ∧ M.mem c D ∧ M.mem c Q ∧ c ≠ w ∧ Entry_d M b c S :=
         (hE a).trans (and_congr_right fun _ => hφ a)
       have denseE : Dense_d M P R z (fun a => M.mem a E) p := by
         intro r hr
-        obtain ⟨u, hru⟩ := h.embed.total r hr.1 hr.2.1
+        obtain_dep ⟨u, hru⟩ := h.embed.total r hr.1 hr.2.1
         have hu := h.embed.domain r u hru
-        obtain ⟨c, hc, hcD⟩ := hd u ⟨hu.2.2.1, hu.2.2.2, L.trans u y q hu.2.2.1
+        obtain_dep ⟨c, hc, hcD⟩ := hd u ⟨hu.2.2.1, hu.2.2.2, L.trans u y q hu.2.2.1
           (h.embed.domain p y hpy).2.2.1 hqQ ((h.embed.order r p u y hru hpy).mpr hr.2.2) hyq⟩
-        obtain ⟨a, v, haP, haz, hav, hvc⟩ := h.dense c hc.1 hc.2.1
-        obtain ⟨b, hba, hbr⟩ := (h.embed.compat a r v u hav hru).mp
+        obtain_dep ⟨a, v, haP, haz, hav, hvc⟩ := h.dense c hc.1 hc.2.1
+        obtain_dep ⟨b, hba, hbr⟩ := (h.embed.compat a r v u hav hru).mp
           ⟨v, ⟨(h.embed.domain a v hav).2.2.1, (h.embed.domain a v hav).2.2.2,
               L.refl v (h.embed.domain a v hav).2.2.1⟩,
             L.trans v c u (h.embed.domain a v hav).2.2.1 hc.1 hu.2.2.1 hvc.2.2 hc.2.2⟩
@@ -99,8 +99,8 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
           ⟨hba.1, hba.2.1, w₀, c, hbw₀, hcD, hc.1, hc.2.1,
             L.trans w₀ v c hw₀.2.2.1 (h.embed.domain a v hav).2.2.1 hc.1
               ((h.embed.order b a w₀ v hbw₀ hav).mpr hba.2.2) hvc.2.2⟩⟩
-      obtain ⟨a, haG, haE⟩ := hG.meets p hpG E denseE
-      obtain ⟨_, _, b, c, hab, hcD, hcQ, _, hbc⟩ := (specE a).mp haE
+      obtain_dep ⟨a, haG, haE⟩ := hG.meets p hpG E denseE
+      obtain_dep ⟨_, _, b, c, hab, hcD, hcQ, _, hbc⟩ := (specE a).mp haE
       exact ⟨c, ⟨hcQ, a, b, haG, hab, hbc⟩, hcD⟩
   refine ⟨hV, fun p => ⟨?_, ?_⟩⟩
   · rintro ⟨q, hpq, _, r, y, hrG, hry, hyq⟩
@@ -109,9 +109,9 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
     exact hG.upward r p hrG (h.embed.domain p q hpq).1 (hxy.mp hyq)
   · intro hpG
     have hp := hG.proper p hpG
-    obtain ⟨q, hpq⟩ := h.embed.total p hp.1 hp.2
+    obtain_dep ⟨q, hpq⟩ := h.embed.total p hp.1 hp.2
     have hq := h.embed.domain p q hpq
-    exact ⟨q, hpq, hq.2.2.1, p, q, hpG, hpq, L.refl q hq.2.2.1⟩
+    exact_pack ⟨q, hpq, hq.2.2.1, p, q, hpG, hpq, L.refl q hq.2.2.1⟩
 
 /-- 若目标滤子 `V` 泛型，则从回拉 `Pull_generic_d` 推回后恰为原滤子 `V`。 -/
 theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
@@ -139,18 +139,18 @@ theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
         Formula.satisfies_extensionalEq_iff_eq hZF.1, entry_sat_l M hZF.1,
         Definitional.Term.eval_newest]
       rfl
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η Q
+    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η Q
     have specD y : M.mem y D ↔ M.mem y Q ∧
         ∃ p, M.mem p P ∧ p ≠ z ∧ Entry_d M p y F ∧ Entry_d M y q S :=
       (hD y).trans (and_congr_right fun _ => hψ y)
     have denseD : Dense_d M Q S w (fun y => M.mem y D) q := by
       intro r hr
-      obtain ⟨p, y, hpP, hpz, hpy, hyr⟩ := h.dense r hr.1 hr.2.1
+      obtain_dep ⟨p, y, hpP, hpz, hpy, hyr⟩ := h.dense r hr.1 hr.2.1
       exact ⟨y, hyr, (specD y).mpr
         ⟨hyr.1, p, hpP, hpz, hpy, L.trans y r q hyr.1 hr.1 hq.1 hyr.2.2 hr.2.2⟩⟩
-    obtain ⟨y, hyV, hyD⟩ := hV.meets q hqV D denseD
-    obtain ⟨_, p, _, _, hpy, hyq⟩ := (specD y).mp hyD
-    exact ⟨hq.1, p, y, ⟨y, hpy, hyV⟩, hpy, hyq⟩
+    obtain_dep ⟨y, hyV, hyD⟩ := hV.meets q hqV D denseD
+    obtain_dep ⟨_, p, _, _, hpy, hyq⟩ := (specD y).mp hyD
+    exact_pack ⟨hq.1, p, y, ⟨y, hpy, hyV⟩, hpy, hyq⟩
 
 /-- 稠密嵌入下，任意目标名称都可经由复合搬运等价地回拉为源名称。 -/
 theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
@@ -176,25 +176,25 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
       Definitional.Term.eval_newest]
     rfl
   obtain ⟨U₀, hU₀⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) Q P
-  obtain ⟨K, _, hK'⟩ := ZF.exists_setRelationOn_of_denote hZF I φK' ρK' U₀
+  obtain_dep ⟨K, _, hK'⟩ := ZF.exists_setRelationOn_of_denote hZF I φK' ρK' U₀
   have hK b p : Entry_d M b p K ↔
       M.mem b Q ∧ b ≠ w ∧ M.mem p P ∧ p ≠ z ∧
       ∃ y, Entry_d M p y F ∧ Below_d M Q S w y b := by
     refine (hK' b p).trans ?_
     rw [hφK]
     exact ⟨fun hh => hh.2.2, fun hh => ⟨(hU₀ b).mpr (Or.inl hh.1), (hU₀ p).mpr (Or.inr hh.2.2.1), hh⟩⟩
-  obtain ⟨s, hs⟩ := nmap_exists_l M hZF K t
+  obtain_dep ⟨s, hs⟩ := nmap_exists_l M hZF K t
   have hsN : Name_d M P s := nmap_name_l M hZF (fun b p hbp => ((hK b p).mp hbp).2.2.1) hs
-  obtain ⟨u, hu⟩ := nmap_exists_l M hZF F s
+  obtain_dep ⟨u, hu⟩ := nmap_exists_l M hZF F s
   have huN : Name_d M Q u := nmap_name_l M hZF (fun p y hpy => (h.embed.domain p y hpy).2.2.1) hu
-  obtain ⟨X, htX, huX, hX⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
+  obtain_dep ⟨X, htX, huX, hX⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) ht huN
   let ρG : Env M 3 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push F |>.push K
   let φG : BinarySchema 4 := {
     code := closedₛ .conj (name_m (.bound 5) .newest)
       (.existsE (.conj (nmap_m (.bound 4) (.bound 1) .newest)
         (nmap_m (.bound 5) .newest (.bound 2)))) }
-  obtain ⟨G, hG⟩ := rel_separation_l hZF φG ρG Q X
+  obtain_dep ⟨G, hG⟩ := rel_separation_l hZF φG ρG Q X
   have specG q u' t' : Rel_d M G q u' t' ↔
       M.mem q Q ∧ M.mem u' X ∧ M.mem t' X ∧ Name_d M Q t' ∧
       ∃ s', Nmap_d M K t' s' ∧ Nmap_d M F s' u' := by
@@ -202,29 +202,29 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
       name_sat_l M hZF.1, nmap_sat_l M hZF.1] using! hG q u' t'
   have hBisim : Bisim_d M Q S w G := by
     intro q u' t' hRel
-    obtain ⟨hqQ, hu'X, ht'X, ht'N, s', hs', hu'⟩ := (specG q u' t').mp hRel
+    obtain_dep ⟨hqQ, hu'X, ht'X, ht'N, s', hs', hu'⟩ := (specG q u' t').mp hRel
     refine ⟨?_, ?_⟩
     · intro u₁ y₁ hu₁ r hr hrS
-      obtain ⟨v, p, hvs', hvu₁, hpy₁⟩ :=
+      obtain_dep ⟨v, p, hvs', hvu₁, hpy₁⟩ :=
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hu' u₁ y₁).mp hu₁
-      obtain ⟨a, b, hab, hav, hbp⟩ :=
+      obtain_dep ⟨a, b, hab, hav, hbp⟩ :=
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hs' v p).mp hvs'
-      obtain ⟨hbQ, _, _, _, y', hpy', hy'b⟩ := (hK b p).mp hbp
+      obtain_dep ⟨hbQ, _, _, _, y', hpy', hy'b⟩ := (hK b p).mp hbp
       have heq := h.embed.functional p y' y₁ hpy' hpy₁
       subst y'
       have hy₁ := h.embed.domain p y₁ hpy₁
       have hr' := L.trans r y₁ b hr.1 hy₁.2.2.1 hbQ hrS hy'b.2.2
-      exact ⟨r, a, b, below_refl_l L hr.1 hr.2.1, hab, hr',
+      exact_pack ⟨r, a, b, below_refl_l L hr.1 hr.2.1, hab, hr',
         (specG r u₁ a).mpr ⟨hr.1, (supp_entry_l M hX hu'X hu₁).1, (supp_entry_l M hX ht'X hab).1,
           (name_entry_l M ht'N hab).1, v, hav, hvu₁⟩⟩
     · intro a b hab r hr hrS
       have haN := (name_entry_l M ht'N hab).1
       have hbQ := (name_entry_l M ht'N hab).2
       have hbw : b ≠ w := fun he => hr.2.1 (L.zero r hr.1 (he ▸ hrS))
-      obtain ⟨p, y, hpP, hpz, hpy, hyr⟩ := h.dense r hr.1 hr.2.1
+      obtain_dep ⟨p, y, hpP, hpz, hpy, hyr⟩ := h.dense r hr.1 hr.2.1
       have hyb : Below_d M Q S w y b := ⟨hyr.1, hyr.2.1, L.trans y r b hyr.1 hr.1 hbQ hyr.2.2 hrS⟩
       have hbp : Entry_d M b p K := (hK b p).mpr ⟨hbQ, hbw, hpP, hpz, y, hpy, hyb⟩
-      obtain ⟨v, hav⟩ := nmap_exists_l M hZF K a
+      obtain_dep ⟨v, hav⟩ := nmap_exists_l M hZF K a
       have hvs' : Entry_d M v p s' :=
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hs' v p).mpr
           ⟨a, b, hab, hav, hbp⟩
@@ -232,10 +232,10 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
       have hu₁y : Entry_d M u₁ y u' :=
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hu' u₁ y).mpr
           ⟨v, p, hvs', hvu₁, hpy⟩
-      exact ⟨y, u₁, y, hyr, hu₁y, L.refl y hyr.1,
+      exact_pack ⟨y, u₁, y, hyr, hu₁y, L.refl y hyr.1,
         (specG y u₁ a).mpr ⟨hyr.1, (supp_entry_l M hX hu'X hu₁y).1, (supp_entry_l M hX ht'X hab).1,
           haN, v, hav, hvu₁⟩⟩
-  refine ⟨s, u, hsN, hu, huN, fun q hq => ⟨hq, G, hBisim, ?_⟩⟩
+  refine_pack ⟨s, u, hsN, hu, huN, fun q hq => ⟨hq, G, hBisim, ?_⟩⟩
   exact (specG q u t).mpr ⟨hq, huX, htX, ht, s, hs, hu⟩
 
 /-- 任意单值关系图保持规范名称递归：若 `F(b_G) = b_V`，则 `Check b_G a t` 被搬运为 `Check b_V a u`。 -/
@@ -261,25 +261,25 @@ theorem nmap_check_l (hZF : M.Models ZF) {F bG bV a t u}
     rfl
   have hall := hI φ ρ (fun x ih => (hφ x).mpr (by
     intro s v hs hv
-    obtain ⟨w, hw⟩ := nmap_exists_l M hZF F s
+    obtain_dep ⟨w, hw⟩ := nmap_exists_l M hZF F s
     suffices w = v from this ▸ hw
     apply hZF.1.eq_of_same_members
     intro p
     constructor
     · intro hp
-      obtain ⟨c, b, c', b', hcb, hcc', hbb', hkp⟩ := (nmap_mem_l M hZF.1 hI hw p).mp hp
-      obtain ⟨hbbG, y, hy, hc⟩ := (check_entry_l M hZF.1 hI hP hs c b).mp hcb
+      obtain_dep ⟨c, b, c', b', hcb, hcc', hbb', hkp⟩ := (nmap_mem_l M hZF.1 hI hw p).mp hp
+      obtain_dep ⟨hbbG, y, hy, hc⟩ := (check_entry_l M hZF.1 hI hP hs c b).mp hcb
       subst b
       have hb' := hf bG b' bV hbb' hb
       subst b'
-      obtain ⟨c₀, hc₀, _, _⟩ := zf_check_l M hZF hbV0 y
+      obtain_dep ⟨c₀, hc₀, _, _⟩ := zf_check_l M hZF hbV0 y
       have hnm := (hφ y).mp (ih y hy) c c₀ hc hc₀
       have heq := nmap_unique_l M hZF.1 hI F c c' c₀ hcc' hnm
       subst c'
       exact (check_mem_l M hZF.1 hI hv p).mpr ⟨y, c₀, hy, hc₀, hkp⟩
     · intro hp
-      obtain ⟨y, c₀, hy, hc₀, hkp⟩ := (check_mem_l M hZF.1 hI hv p).mp hp
-      obtain ⟨c, hc, _, _⟩ := zf_check_l M hZF hbG0 y
+      obtain_dep ⟨y, c₀, hy, hc₀, hkp⟩ := (check_mem_l M hZF.1 hI hv p).mp hp
+      obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hbG0 y
       have hnm := (hφ y).mp (ih y hy) c c₀ hc hc₀
       have hcb := (check_entry_l M hZF.1 hI hP hs c bG).mpr ⟨rfl, y, hy, hc⟩
       exact (nmap_mem_l M hZF.1 hI hw p).mpr ⟨c, bG, c₀, bV, hcb, hnm, hb, hkp⟩))
@@ -304,24 +304,24 @@ theorem dense_extension_iso_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S
   intro G E N
   have inh := h.embed.pull_inhabited_l O hZF hV
   have hG := reg_generic_l O L hZF h.embed hV inh
-  obtain ⟨e, heval, hemem, heinj⟩ := stage_extension_l O L hZF h.embed hV inh
-  refine ⟨e, heval, fun x y => ?_, heinj, ?_, ?_⟩
+  obtain_dep ⟨e, heval, hemem, heinj⟩ := stage_extension_l O L hZF h.embed hV inh
+  refine_pack ⟨e, heval, fun x y => ?_, heinj, ?_, ?_⟩
   · constructor
     · intro hxy
       exact (hemem y (e x)).mpr ⟨x, hxy, rfl⟩
     · intro hexy
-      obtain ⟨c, hcy, hecx⟩ := (hemem y (e x)).mp hexy
+      obtain_dep ⟨c, hcy, hecx⟩ := (hemem y (e x)).mp hexy
       exact heinj hecx ▸ hcy
   · intro y
-    obtain ⟨t, htN, ht⟩ := value_name_l y
-    obtain ⟨s, u, hsN, hsu, huN, hEq⟩ := dense_name_pull_l O L hZF h htN
-    obtain ⟨a, ha⟩ := name_value_l (R := R) (z := z) (U := G) hsN
+    obtain_dep ⟨t, htN, ht⟩ := value_name_l y
+    obtain_dep ⟨s, u, hsN, hsu, huN, hEq⟩ := dense_name_pull_l O L hZF h htN
+    obtain_dep ⟨a, ha⟩ := name_value_l (R := R) (z := z) (U := G) hsN
     have hea : Qval_d M Q S w V u (e a) := heval a s u ha hsu
-    obtain ⟨q, hqV⟩ := hV.inhabited
+    obtain_dep ⟨q, hqV⟩ := hV.inhabited
     exact ⟨a, (qval_eq_l L hZF hV hea ht).mp ⟨q, hqV, hEq q (hV.proper q hqV).1⟩⟩
   · intro bG bV hbG hbV hbb eG eV hvG hvV a
-    obtain ⟨s, hs, _, _⟩ := zf_check_l M hZF (hG.proper bG hbG).1 a
-    obtain ⟨t, ht, _, _⟩ := zf_check_l M hZF (hV.proper bV hbV).1 a
+    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF (hG.proper bG hbG).1 a
+    obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF (hV.proper bV hbV).1 a
     exact qval_unique_l (heval (eG a) s t (hvG a s hs)
       (nmap_check_l hZF h.embed.functional hbb hs ht)) (hvV a t ht)
 
@@ -345,10 +345,10 @@ private theorem dense_suborder_proper_aux_l
   let hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair hKP)
   intro X hPX
-  obtain ⟨X_B, C_B, hBase⟩ := pr_base_exists_l I hZF hPr
+  obtain_dep ⟨X_B, C_B, hBase⟩ := pr_base_exists_l I hZF hPr
   -- 将 P ∩-子集 D 映到 B 中对应的向上扩展稠密集 D*
-  obtain ⟨PowP, hPowP⟩ := ZF.exists_powerSet hZF P
-  obtain ⟨PowB, hPowB⟩ := ZF.exists_powerSet hZF B
+  obtain_dep ⟨PowP, hPowP⟩ := ZF.exists_powerSet hZF P
+  obtain_dep ⟨PowB, hPowB⟩ := ZF.exists_powerSet hZF B
   let ρΦ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push z).push F).push R
   let φΦ : BinarySchema 4 := {
     code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
@@ -363,7 +363,7 @@ private theorem dense_suborder_proper_aux_l
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
       entry_sat_l M hZF.1, Definitional.Term.eval_newest]
     rfl
-  obtain ⟨Φ, hΦFn, hΦ⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φΦ ρΦ
+  obtain_dep ⟨Φ, hΦFn, hΦ⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φΦ ρΦ
     (source := PowP) (target := PowB)
     (fun D _ => by
       let ψ : UnarySchema 5 := {
@@ -371,7 +371,7 @@ private theorem dense_suborder_proper_aux_l
           (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
             (.conj (entry_m (.bound 1) .newest (.bound 5))
               (entry_m (.bound 2) .newest (.bound 4)))))) }
-      obtain ⟨D', hD'⟩ := ZF.separation_exists_d hZF ψ (ρΦ.push D) B
+      obtain_dep ⟨D', hD'⟩ := ZF.separation_exists_d hZF ψ (ρΦ.push D) B
       exact ⟨D', (hφΦ D D').mpr fun s => (hD' s).trans (and_congr_right fun _ => by
         simp only [schema_read, ψ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
           Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
@@ -391,9 +391,9 @@ private theorem dense_suborder_proper_aux_l
   obtain ⟨A₇, hA₇⟩ := KP.exists_insert hKP A₆ F
   obtain ⟨A₈, hA₈⟩ := KP.exists_insert hKP A₇ Φ
   obtain ⟨A₉, hA₉⟩ := KP.exists_insert hKP A₈ C_B
-  obtain ⟨A, hA⟩ := KP.exists_insert hKP A₉ X
-  obtain ⟨U, hU⟩ := KP.exists_pair hKP A X
-  obtain ⟨χ, H, hχ, hωχ, hH, hUH⟩ := ZFC.h_cover_l I hZFC hω U
+  obtain_dep ⟨A, hA⟩ := KP.exists_insert hKP A₉ X
+  obtain_dep ⟨U, hU⟩ := KP.exists_pair hKP A X
+  obtain_dep ⟨χ, H, hχ, hωχ, hH, hUH⟩ := ZFC.h_cover_l I hZFC hω U
   have hHtr := ZF.h_transitive_l I hZF hH
   have hAH : M.mem A H := hHtr U hUH A ((hU A).mpr (Or.inl rfl))
   have hXH : M.mem X H := hHtr U hUH X ((hU X).mpr (Or.inr rfl))
@@ -415,14 +415,14 @@ private theorem dense_suborder_proper_aux_l
       x = ω ∨ x = P ∨ x = R₀ ∨ x = B ∨ x = R ∨ x = z ∨ x = F ∨ x = Φ ∨ x = C_B ∨ x = X := by
     simp only [hA, hA₉, hA₈, hA₇, hA₆, hA₅, hA₄, hA₃, hA₂, hA₁, iff_false_intro (he₀ x), false_or, or_assoc]
   have hωH : M.mem ω H := hA_sub ω ((hA_mem ω).mpr (Or.inl rfl))
-  obtain ⟨c, T, hModel, hMem⟩ := smdl_membership_l I hZF ⟨ω, hωH⟩
-  obtain ⟨u, C_sk, S_sk, T_sk, D_sk, K_sk, hSsk⟩ := ssk_exists_l I hZFC hω c hModel.2.1
-  obtain ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
+  obtain_dep ⟨c, T, hModel, hMem⟩ := smdl_membership_l I hZF ⟨ω, hωH⟩
+  obtain_dep ⟨u, C_sk, S_sk, T_sk, D_sk, K_sk, hSsk⟩ := ssk_exists_l I hZFC hω c hModel.2.1
+  obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hSsk.codes) ⟨id, hid.1⟩ hSsk.labels
-  obtain ⟨C, hC, hTrace⟩ := ZFC.fc_trace_club_l I hZFC hω hSsk.params hSsk.domain
+  obtain_dep ⟨C, hC, hTrace⟩ := ZFC.fc_trace_club_l I hZFC hω hSsk.params hSsk.domain
     hSsk.graph ht hA_sub hAc hX_sub
   refine ⟨C, hC, fun Y hY p hpY hpP hpz => ?_⟩
-  obtain ⟨N, hn, hNc, heq⟩ := (hTrace Y).mp hY
+  obtain_dep ⟨N, hn, hNc, heq⟩ := (hTrace Y).mp hY
   have hAN : M.MemberSubset A N := fun x hx => hn.1 x hx
   have hωN : M.mem ω N := hAN ω ((hA_mem ω).mpr (Or.inl rfl))
   have hPN : M.mem P N := hAN P ((hA_mem P).mpr (Or.inr (Or.inl rfl)))
@@ -431,15 +431,15 @@ private theorem dense_suborder_proper_aux_l
   have hFN : M.mem F N := hAN F ((hA_mem F).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))
   have hΦN : M.mem Φ N := hAN Φ ((hA_mem Φ).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))))
   have hCN : M.mem C_B N := hAN C_B ((hA_mem C_B).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))))
-  obtain ⟨d, S', hSubN, hElem⟩ := selem_of_skolem_l I hZF hω hModel hSsk.codes hn.2.2.1
+  obtain_dep ⟨d, S', hSubN, hElem⟩ := selem_of_skolem_l I hZF hω hModel hSsk.codes hn.2.2.1
     (hSsk.point_mem_l I hZF hω hModel hn.2.2.2.1) (hSsk.closed_l I hn.2.2.1 hn.2.2.2.1)
   have hpB := hSub p hpP
   -- 整理不等条件，确保直接消费 pr_base_master_l
   have hpz' : p ≠ z := (hDense.embed.domain p p ((hF p p).mpr ⟨hpP, rfl⟩)).2.2.2
   have hpN : M.mem p N := ((heq p).mp hpY).1
-  obtain ⟨q, hqp, hqm⟩ := pr_base_master_l hZFC hω hχ hωχ hH ⟨hModel, hMem⟩ hSubN hElem
+  obtain_dep ⟨q, hqp, hqm⟩ := pr_base_master_l hZFC hω hχ hωχ hH ⟨hModel, hMem⟩ hSubN hElem
     hωN hCN hNc hBase hpN hpB hpz'
-  obtain ⟨r, y, hrP, _, hry, hyq⟩ := hDense.dense q hqm.1 hqm.2.1
+  obtain_dep ⟨r, y, hrP, _, hry, hyq⟩ := hDense.dense q hqm.1 hqm.2.1
   have hyF : y = r := ((hF r y).mp hry).2
   subst y
   have hrpB : Entry_d M r p R := O.trans r q p (hSub r hrP) hqm.1 hpB hyq.2.2 hqp.2.2
@@ -447,7 +447,7 @@ private theorem dense_suborder_proper_aux_l
   refine ⟨r, ⟨hrP, hrr₀, (hR₀ r p).mpr ⟨hrP, hpP, hrpB⟩⟩, hrP, hrr₀, fun D hDY hDen u hu => ?_⟩
   have hDN : M.mem D N := ((heq D).mp hDY).1
   have hDPow : M.mem D PowP := (hPowP D).mpr fun a ha => (hDen.1 a ha).1
-  obtain ⟨D', _, hΦD'⟩ := hΦFn.2.2 D hDPow
+  obtain_dep ⟨D', _, hΦD'⟩ := hΦFn.2.2 D hDPow
   have hD'N : M.mem D' N := selem_entry_value_l I hMem hHtr hZF hω hSubN hElem hΦN hDN
     (fun a b c => hΦFn.1.2 a b c) hΦD'
   have hD'spec s : M.mem s D' ↔ M.mem s B ∧ s ≠ z ∧
@@ -455,11 +455,11 @@ private theorem dense_suborder_proper_aux_l
     (hφΦ D D').mp ((hΦ D D').mp hΦD').2 s
   have hDen' : Dense_set_d M B R z D' := by
     refine ⟨fun s hs => ⟨((hD'spec s).mp hs).1, ((hD'spec s).mp hs).2.1⟩, fun a haB haz => ?_⟩
-    obtain ⟨a₀, v, ha₀P, ha₀z, ha₀v, hva⟩ := hDense.dense a haB haz
+    obtain_dep ⟨a₀, v, ha₀P, ha₀z, ha₀v, hva⟩ := hDense.dense a haB haz
     have hv : v = a₀ := ((hF a₀ v).mp ha₀v).2
     subst v
     have ha₀nz : a₀ ≠ P := fun he => KP.mem_irrefl_d hKP P (he ▸ ha₀P)
-    obtain ⟨d, hd, hdD⟩ := hDen.2 a₀ ha₀P ha₀nz
+    obtain_dep ⟨d, hd, hdD⟩ := hDen.2 a₀ ha₀P ha₀nz
     have hdB := hSub d hd.1
     have hdz : d ≠ z := (hDense.embed.domain d d ((hF d d).mpr ⟨hd.1, rfl⟩)).2.2.2
     have hdR : Entry_d M d a₀ R := ((hR₀ d a₀).mp hd.2.2).2.2
@@ -470,7 +470,7 @@ private theorem dense_suborder_proper_aux_l
     have hur : Entry_d M u r R := ((hR₀ u r).mp hu.2.2).2.2
     have huz : u ≠ z := (hDense.embed.domain u u ((hF u u).mpr ⟨huP, rfl⟩)).2.2.2
     exact ⟨hSub u huP, huz, O.trans u r q (hSub u huP) (hSub r hrP) hqm.1 hur hyq.2.2⟩
-  obtain ⟨s, hsD', hsN, v, hvu, hvs⟩ := hqm.2.2 D' hD'N hDen' u huB
+  obtain_dep ⟨s, hsD', hsN, v, hvu, hvs⟩ := hqm.2.2 D' hD'N hDen' u huB
   let hMSrcExt := smem_ext_l I hSubN.source hMem hHtr hZF.1
   let ρW : Env (smdl_structure_l I (R := T) hSubN.source.2.1) 4 :=
     (((⟨fun _ => ⟨F, hSubN.subset F hFN⟩, fun _ => ⟨F, hSubN.subset F hFN⟩⟩ :
@@ -490,18 +490,18 @@ private theorem dense_suborder_proper_aux_l
     exact and_congr (smem_member_l I hSubN.source hMem d' ⟨D, hSubN.subset D hDN⟩)
       (and_congr (smem_entry_l I hSubN.source hMem hHtr d' y' ⟨F, hSubN.subset F hFN⟩)
         (smem_entry_l I hSubN.source hMem hHtr ⟨s, hSubN.subset s hsN⟩ y' ⟨R, hSubN.subset R hRN⟩))
-  obtain ⟨_, _, d₀, y₀, hd₀D, hd₀y, hsy⟩ := (hD'spec s).mp hsD'
+  obtain_dep ⟨_, _, d₀, y₀, hd₀D, hd₀y, hsy⟩ := (hD'spec s).mp hsD'
   have hd₀H : M.mem d₀ H := hHtr D (hSubN.subset D hDN) d₀ hd₀D
   have hy₀H : M.mem y₀ H := hHtr B (hSubN.subset B hBN) y₀ (hDense.embed.domain d₀ y₀ hd₀y).2.2.1
-  obtain ⟨d', y', hd'y'⟩ := selem_binary_witness_l I hZF hω hSubN hElem φW ρW ηW
+  obtain_dep ⟨d', y', hd'y'⟩ := selem_binary_witness_l I hZF hω hSubN hElem φW ρW ηW
     (fun i => match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl)
     ⟨⟨d₀, hd₀H⟩, ⟨y₀, hy₀H⟩, (hφW ⟨d₀, hd₀H⟩ ⟨y₀, hy₀H⟩).mpr ⟨hd₀D, hd₀y, hsy⟩⟩
-  obtain ⟨hd'D, hd'yF, hsyR⟩ := (hφW ⟨d'.val, hSubN.subset d'.val d'.property⟩
+  obtain_dep ⟨hd'D, hd'yF, hsyR⟩ := (hφW ⟨d'.val, hSubN.subset d'.val d'.property⟩
     ⟨y'.val, hSubN.subset y'.val y'.property⟩).mp hd'y'
   have heqy' : y'.val = d'.val := ((hF d'.val y'.val).mp hd'yF).2
   have hd'P := (hDen.1 d'.val hd'D).1
   have hd'Y : M.mem d'.val Y := (heq d'.val).mpr ⟨d'.property, hPX d'.val hd'P⟩
-  obtain ⟨t, y₁, htP, htP', hty₁, hy₁v⟩ := hDense.dense v hvu.1 hvu.2.1
+  obtain_dep ⟨t, y₁, htP, htP', hty₁, hy₁v⟩ := hDense.dense v hvu.1 hvu.2.1
   have hy₁t : y₁ = t := ((hF t y₁).mp hty₁).2
   subst y₁
   have htB := hSub t htP
@@ -510,7 +510,7 @@ private theorem dense_suborder_proper_aux_l
     have hts : Entry_d M t s R := O.trans t v s htB hvu.1 ((hD'spec s).mp hsD').1 htv hvs
     exact O.trans t s d'.val htB ((hD'spec s).mp hsD').1 (hSub d'.val hd'P) hts (heqy' ▸ hsyR)
   have htuB : Entry_d M t u R := O.trans t v u htB hvu.1 (hSub u hu.1) hy₁v.2.2 hvu.2.2
-  exact ⟨d'.val, hd'D, hd'Y, t, ⟨htP, htP', (hR₀ t u).mpr ⟨htP, hu.1, htuB⟩⟩,
+  exact_pack ⟨d'.val, hd'D, hd'Y, t, ⟨htP, htP', (hR₀ t u).mpr ⟨htP, hu.1, htuB⟩⟩,
     (hR₀ t d'.val).mpr ⟨htP, hd'P, htdB⟩⟩
 
 /-- 稠密子集继承原偏序与 `Ccc_d`；若在 ZFC 中且原偏序 `Proper_d`，亦继承 `Proper_d`。 -/
@@ -527,7 +527,7 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
   let ρR : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   let φR : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
-  obtain ⟨R₀, hGraph, hR₀'⟩ := ZF.exists_setRelationOn_of_denote hZF I φR ρR P
+  obtain_dep ⟨R₀, hGraph, hR₀'⟩ := ZF.exists_setRelationOn_of_denote hZF I φR ρR P
   have hR₀ p q : Entry_d M p q R₀ ↔ M.mem p P ∧ M.mem q P ∧ Entry_d M p q R := by
     refine (hR₀' p q).trans ?_
     simp only [schema_eval, φR, entry_sat_l M hZF.1]
@@ -538,7 +538,7 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
     fun p hp hpp => False.elim (KP.mem_irrefl_d hKP P ((hR₀ p P).mp hpp).2.1)⟩
   let ρF : Env M 0 := ⟨Fin.elim0, fun _ => P⟩
   let φF : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  obtain ⟨F, hGraphF, hF'⟩ := ZF.exists_setRelationOn_of_denote hZF I φF ρF P
+  obtain_dep ⟨F, hGraphF, hF'⟩ := ZF.exists_setRelationOn_of_denote hZF I φF ρF P
   have hF p q : Entry_d M p q F ↔ M.mem p P ∧ q = p := by
     refine (hF' p q).trans ?_
     have heq : φF.denote ρF p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
@@ -554,33 +554,33 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
       functional := fun p x y hx hy => ((hF p x).mp hx).2.trans ((hF p y).mp hy).2.symm
       injective := fun p q x hp hq => ((hF p x).mp hp).2.symm.trans ((hF q x).mp hq).2
       order := fun p q x y hp hq => by
-        obtain ⟨hpP, hxp⟩ := (hF p x).mp hp
-        obtain ⟨hqP, hyq⟩ := (hF q y).mp hq
+        obtain_dep ⟨hpP, hxp⟩ := (hF p x).mp hp
+        obtain_dep ⟨hqP, hyq⟩ := (hF q y).mp hq
         subst x; subst y
         exact ⟨fun hB => (hR₀ p q).mpr ⟨hpP, hqP, hB⟩, fun h0 => ((hR₀ p q).mp h0).2.2⟩
       compat := fun p q x y hp hq => by
-        obtain ⟨hpP, hxp⟩ := (hF p x).mp hp
-        obtain ⟨hqP, hyq⟩ := (hF q y).mp hq
+        obtain_dep ⟨hpP, hxp⟩ := (hF p x).mp hp
+        obtain_dep ⟨hqP, hyq⟩ := (hF q y).mp hq
         subst x; subst y
         constructor
         · rintro ⟨r, hr, hry⟩
-          obtain ⟨t, htP, htr⟩ := hDense r hr.1 hr.2.1
+          obtain_dep ⟨t, htP, htr⟩ := hDense r hr.1 hr.2.1
           exact ⟨t, ⟨htP, hpz htP, (hR₀ t p).mpr ⟨htP, hpP, O.trans t r p (hSub t htP) hr.1 (hSub p hpP) htr.2.2 hr.2.2⟩⟩,
             (hR₀ t q).mpr ⟨htP, hqP, O.trans t r q (hSub t htP) hr.1 (hSub q hqP) htr.2.2 hry⟩⟩
         · rintro ⟨t, ht, htq⟩
           have htB := hSub t ht.1
           exact ⟨t, ⟨htB, hnz ht.1, ((hR₀ t p).mp ht.2.2).2.2⟩, ((hR₀ t q).mp htq).2.2⟩
       reduction := fun q hq hqz => by
-        obtain ⟨p, hpP, hpq⟩ := hDense q hq hqz
+        obtain_dep ⟨p, hpP, hpq⟩ := hDense q hq hqz
         refine ⟨p, hpP, hpz hpP, fun r y hry hrp => ?_⟩
-        obtain ⟨hrP, hyr⟩ := (hF r y).mp hry
+        obtain_dep ⟨hrP, hyr⟩ := (hF r y).mp hry
         subst y
         have hrB := hSub r hrP
         exact ⟨r, ⟨hrB, hnz hrP, O.trans r p q hrB (hSub p hpP) hq ((hR₀ r p).mp hrp).2.2 hpq.2.2⟩,
           O.refl r hrB⟩ }, fun q hq hqz => by
-      obtain ⟨p, hpP, hpq⟩ := hDense q hq hqz
+      obtain_dep ⟨p, hpP, hpq⟩ := hDense q hq hqz
       exact ⟨p, p, hpP, hpz hpP, (hF p p).mpr ⟨hpP, rfl⟩, hpq⟩⟩
-  refine ⟨R₀, F, hGraph.1, hR₀, hF, O₀, hEmbed, fun {𝒞} I' μ hc A hA => ?_⟩
+  refine_pack ⟨R₀, F, hGraph.1, hR₀, hF, O₀, hEmbed, fun {𝒞} I' μ hc A hA => ?_⟩
   apply hc A
   refine ⟨fun p hp => ⟨hSub p (hA.1 p hp).1, hnz (hA.1 p hp).1⟩, fun p q hp hq hcmp => ?_⟩
   have hpp : Entry_d M p p F := (hF p p).mpr ⟨(hA.1 p hp).1, rfl⟩
@@ -609,10 +609,10 @@ theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
   have hφ p y : φ.denote ρ p y ↔ Entry_d M p y F := readₛ entry_sat_l M hZF.1 _ _ _ _
-  obtain ⟨D, hD⟩ := ZF.exists_functionalImage hZF φ ρ A
+  obtain_dep ⟨D, hD⟩ := ZF.exists_functionalImage hZF φ ρ A
     (fun p hp => let ⟨y, hy⟩ := h.total p (hA.1 p hp).1 (hA.1 p hp).2; ⟨y, (hφ p y).mpr hy⟩)
     (fun p y₁ y₂ h₁ h₂ => h.functional p y₁ y₂ ((hφ p y₁).mp h₁) ((hφ p y₂).mp h₂))
-  obtain ⟨G, hGFn, hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨G, hGFn, hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun p hp => let ⟨y, hy⟩ := h.total p (hA.1 p hp).1 (hA.1 p hp).2; ⟨y, (hφ p y).mpr hy⟩)
     (fun p _ y₁ y₂ h₁ h₂ => h.functional p y₁ y₂ ((hφ p y₁).mp h₁) ((hφ p y₂).mp h₂))
     (fun p y hp hy => (hD y).mpr ⟨p, hp, hy⟩)
@@ -622,15 +622,15 @@ theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
   have hDA : Antichain_d M Q S w D := by
     refine ⟨?_, ?_⟩
     · intro y hy
-      obtain ⟨p, _, hp⟩ := (hD y).mp hy
+      obtain_dep ⟨p, _, hp⟩ := (hD y).mp hy
       exact (h.domain p y ((hφ p y).mp hp)).2.2
     · intro y₁ y₂ hy₁ hy₂ hcmp
-      obtain ⟨p₁, hp₁, hpy₁⟩ := (hD y₁).mp hy₁
-      obtain ⟨p₂, hp₂, hpy₂⟩ := (hD y₂).mp hy₂
+      obtain_dep ⟨p₁, hp₁, hpy₁⟩ := (hD y₁).mp hy₁
+      obtain_dep ⟨p₂, hp₂, hpy₂⟩ := (hD y₂).mp hy₂
       have hp := hA.2 p₁ p₂ hp₁ hp₂ ((h.compat p₁ p₂ y₁ y₂ ((hφ p₁ y₁).mp hpy₁) ((hφ p₂ y₂).mp hpy₂)).mp hcmp)
       subst p₂
       exact h.functional p₁ y₁ y₂ ((hφ p₁ y₁).mp hpy₁) ((hφ p₁ y₂).mp hpy₂)
-  obtain ⟨H, hH⟩ := hc D hDA
+  obtain_dep ⟨H, hH⟩ := hc D hDA
   exact ZF.exists_compositionInjection hZF I hInj hH
 
 end SuborderTransfer

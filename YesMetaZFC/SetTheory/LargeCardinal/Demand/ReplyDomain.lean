@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_arity_source_l {ω C : M.Domain} (hw : M.IsOmega ω)
     (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
@@ -27,7 +27,7 @@ theorem td_arity_source_l {ω C : M.Domain} (hw : M.IsOmega ω)
   have sm := (rt_successor_l fs.transitive nc hZF.1 m n).mp arity.2.2.2
   have hd := ZF.ordinalAddition_mem_omega hZF I hw hk hk add
   have successor {a b : M.Domain} (ha : M.mem a ω) (step : M.SuccessorOf b a) : M.mem b ω := by
-    obtain ⟨b',sb,hb⟩ := hw.1.2 a ha
+    obtain_dep ⟨b',sb,hb⟩ := hw.1.2 a ha
     exact sb.eq hZF.1 step ▸ hb
   have hq := successor hd sq
   have hn := successor hq sn
@@ -65,7 +65,7 @@ structure Td_query_formulas_d (ω e k q n m s A U Du Dw pn pm pp pb ph : M.Domai
     tg_height_query0_m
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 读取同一合法键的原 Q 行，实际生成 q/n/m 的有限性及两个不同元数的池。 -/
 theorem td_control_query_read_l {ω η C : M.Domain} (hω : M.IsOmega ω)
@@ -101,7 +101,7 @@ theorem td_control_query_read_l {ω η C : M.Domain} (hω : M.IsOmega ω)
   simp only [Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,td_query_packet_m,
     td_arity_sat_l J ext,rd_quad_sat_l ext,rd_entry0_sat_l ext,rd_triple0_sat_l ext,
     Definitional.Term.eval_weaken] at packet
-  obtain ⟨x,c,keyCode,entry,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,v,
+  obtain_dep ⟨x,c,keyCode,entry,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,v,
     arity,row,codes,tail,base,constants,poolu,poolw,node,largest,pending,bound,height,_⟩ := packet
   let ρ : Env N 39 := control.push (key.bound 1) |>.push (key.bound 2) |>.push (key.bound 3)
     |>.push x |>.push c |>.push d |>.push q |>.push n |>.push m |>.push B |>.push U
@@ -111,16 +111,16 @@ theorem td_control_query_read_l {ω η C : M.Domain} (hω : M.IsOmega ω)
   have hk : M.mem (key.bound 2).val ω := hw ▸ congrArg Subtype.val sameω ▸ req.2.1
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (key.bound 1)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp req.1)
-  obtain ⟨actualArity,hd,hq,hn,hm⟩ := td_arity_source_l hZF hω fs nc (key.bound 2) d q n m hk arity
+  obtain_dep ⟨actualArity,hd,hq,hn,hm⟩ := td_arity_source_l hZF hω fs nc (key.bound 2) d q n m hk arity
   have relative : Vr_d C (key.bound 1).val B.val :=
     (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp base
   have actualRank := relative.absolute_l (ZF.modelsKP hZF) fs.transitive B.property
     (fun A D hA sub => v_subset_mem_l I rank hA sub)
   have actualConstants := (tt_constants0_sat_l hZF.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l _ _ _) _).mp constants)
-  obtain ⟨Au,Eu,_,_,nu,su,pu⟩ :=
+  obtain_dep ⟨Au,Eu,_,_,nu,su,pu⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 20) (.bound 12) (.bound 9) (.bound 8) hw).mp poolu
-  obtain ⟨Aw,Ew,_,_,nw,sw,pw⟩ :=
+  obtain_dep ⟨Aw,Ew,_,_,nw,sw,pw⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 20) (.bound 11) (.bound 9) (.bound 7) hw).mp poolw
   have read {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
       (η : Env N n) (u : Fin n → N.Domain)
@@ -155,7 +155,7 @@ theorem td_control_query_read_l {ω η C : M.Domain} (hω : M.IsOmega ω)
       funext i
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))) i
-  exact ⟨d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,⟨x,c,t,v,keyCode,entry,row,codes,tail⟩,
+  exact_pack ⟨d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,⟨x,c,t,v,keyCode,entry,row,codes,tail⟩,
     actualArity,hd,hq,hn,hm,limit,actualRank,actualConstants,
     ⟨Au,Eu,nu,su,pu⟩,⟨Aw,Ew,nw,sw,pw⟩,formulas⟩
 

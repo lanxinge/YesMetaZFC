@@ -13,7 +13,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Source_d (X D B : M.Domain) : Prop := ∀ A, M.mem A B ↔ M.mem A X ∧ M.MemberSubset A D
+noncomputable def Source_d (X D B : M.Domain) : Prop := ∀ A, M.mem A B ↔ M.mem A X ∧ M.MemberSubset A D
 
 set_predicate source_native_d / source_m (X D B) in M satisfies source_native_sat_l :=
   ⟪B ⊆ X ∧ ∀ x3 ∈ X, x3 ∈ B ↔ x3 ⊆ D⟫
@@ -57,13 +57,13 @@ theorem source_function_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M
   have hSX := hc .pair D D D hD hD hD S hS
   obtain ⟨f, hf⟩ := rd_fun_exists_l hKP .prod D S D
   have value {d x} (hx : Rd_entry_d d x f) : x = D := by
-    obtain ⟨p, hp, hpf⟩ := hx
-    obtain ⟨a, b, _, hb, hab⟩ := (hf p).mp hpf
+    obtain_dep ⟨p, hp, hpf⟩ := hx
+    obtain_dep ⟨a, b, _, hb, hab⟩ := (hf p).mp hpf
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hab
     exact ((hS x).mp hb).elim id id
   refine ⟨f, hc .prod D S D hD hSX hD f hf, ⟨?_, ?_, fun d _ x _ y _ hx hy => (value hx).trans (value hy).symm⟩⟩
   · intro p hp
-    obtain ⟨d, x, hd, hx, hp⟩ := (hf p).mp hp
+    obtain_dep ⟨d, x, hd, hx, hp⟩ := (hf p).mp hp
     exact ⟨d, hd, x, (((hS x).mp hx).elim id id).symm ▸ hD, hp⟩
   · intro d hd
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total d D

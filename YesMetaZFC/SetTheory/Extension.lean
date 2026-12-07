@@ -11,10 +11,10 @@ namespace SetTheory
 universe u
 namespace Theory
 /-- 逐字包含的公理子理论关系。 -/
-def Subtheory (weak strong : Theory) : Prop :=
+noncomputable def Subtheory (weak strong : Theory) : Prop :=
   ∀ sentence, weak sentence → strong sentence
 /-- 强理论能证明弱理论的每一条公理。 -/
-def Extends (strong weak : Theory) : Prop :=
+noncomputable def Extends (strong weak : Theory) : Prop :=
   ∀ sentence, weak sentence → SemanticallyEntails.{u} strong sentence
 namespace Subtheory
 /-- 公理逐字包含蕴含语义扩张。 -/

@@ -38,7 +38,7 @@ theorem bc_read_image_l (hM : M.Models ZF) (hN : N.Models ZF) {ω b r : M.Domain
     (hw : M.IsOrdinal ω) : Bc_read_d (kp_pair_l (ZF.modelsKP hM)) ω b r ↔
       Bc_read_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e b) (e r) := by
   obtain ⟨X,product⟩ := ZF.exists_cartesianProduct hM (kp_pair_l (ZF.modelsKP hM)) ω ω
-  obtain ⟨η,F,square⟩ := oc_square_exists_l hM hw product
+  obtain_dep ⟨η,F,square⟩ := oc_square_exists_l hM hw product
   have target := (oc_square_image_l e ei ef (ZF.modelsKP hM) (ZF.modelsKP hN)).mp square
   exact (bc_graph_read_l hM square).symm.trans
     ((bc_graph_image_l e ei ef hM.1 hN.1).trans (bc_graph_read_l hN target))

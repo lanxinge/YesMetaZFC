@@ -24,7 +24,7 @@ theorem ip_exists_l (hZF : M.Models ZF) (B f K : M.Domain) : ∃ L, Ip_d I B f K
   let ρ : Env M 2 := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push K
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
-  obtain ⟨L, hL⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain_dep ⟨L, hL⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨L, fun x => ?_⟩
   simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff] using! hL x
@@ -42,10 +42,10 @@ theorem ip_compl_l {B f K L U V} (hf : M.IsSetFunctionFromTo I f B B)
   intro x
   constructor
   · intro hx
-    obtain ⟨hxB, y, hxy, hy⟩ := (hL x).mp hx
+    obtain_dep ⟨hxB, y, hxy, hy⟩ := (hL x).mp hx
     exact ⟨hxB, fun hxU => ((h y).mp hy).2 ((ip_mem_l I hf hK hxy).mp hxU)⟩
   · rintro ⟨hx, hn⟩
-    obtain ⟨y, hy, hxy⟩ := hf.2.2 x hx
+    obtain_dep ⟨y, hy, hxy⟩ := hf.2.2 x hx
     exact (ip_mem_l I hf hL hxy).mpr ((h y).mpr ⟨hy, fun h => hn ((ip_mem_l I hf hK hxy).mpr h)⟩)
 
 end YesMetaZFC.SetTheory.Descriptive

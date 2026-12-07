@@ -17,8 +17,8 @@ universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
-local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 
 section
 variable {M : YesMetaZFC.SetTheory.Structure} (k : Bool)
@@ -61,7 +61,7 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
       (⟨fun i => [B,t].get i,fun _ => t⟩ : Env N 2) (η.push t.val) (.bound 1)
       (fun i => .bound (([2,0] : List (Fin 3)).get i)) rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))).trans
       (name_sat_l N native.1 _ _ _)
-  obtain ⟨A,sep⟩ := ZF.separation_exists_d hM ν η X
+  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d hM ν η X
   have inside : M.MemberSubset A X := fun t ht => ((sep t).mp ht).1
   have names (t : (N).Domain) : M.mem t.val A ↔ Name_d N B t :=
     (sep t.val).trans ((and_iff_right t.property).trans (nameSat t))
@@ -83,8 +83,8 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
     simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     exact ⟨fun ⟨p,hp,hH,h⟩ => ⟨⟨p,hp⟩,hH,(atom ⟨p,hp⟩).mp ((decode ⟨p,hp⟩).mp h)⟩,
       fun ⟨p,hp,h⟩ => ⟨p.val,p.property,hp,(decode p).mpr ((atom p).mpr h)⟩⟩
-  obtain ⟨E,_,eqs⟩ := ZF.exists_setRelationOn_of_denote hM I (φ true) ρ A
-  obtain ⟨V,_,mems⟩ := ZF.exists_setRelationOn_of_denote hM I (φ false) ρ A
+  obtain_dep ⟨E,_,eqs⟩ := ZF.exists_setRelationOn_of_denote hM I (φ true) ρ A
+  obtain_dep ⟨V,_,mems⟩ := ZF.exists_setRelationOn_of_denote hM I (φ false) ρ A
   have eqRead (s t : (N).Domain) {x y} (sx : Qval_d N B T z G s x) (ty : Qval_d N B T z G t y) :
       Rd_entry_d s.val t.val E ↔ x = y :=
     (eqs s.val t.val).trans ((and_iff_right ((names s).mpr (qval_name_l sx))).trans
@@ -97,21 +97,21 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
     name_value_l ((names ⟨s,inside s hs⟩).mp hs)
   have equiv : Qt_equiv_d A E := by
     refine ⟨fun s hs => ?_,fun s t st => ?_,fun s t v st tv => ?_⟩
-    · obtain ⟨x,sx⟩ := val s hs
+    · obtain_dep ⟨x,sx⟩ := val s hs
       exact (eqRead _ _ sx sx).mpr rfl
     · have hs := ((eqs s t).mp st).1
       have ht := ((eqs s t).mp st).2.1
-      obtain ⟨x,sx⟩ := val s hs
-      obtain ⟨y,ty⟩ := val t ht
+      obtain_dep ⟨x,sx⟩ := val s hs
+      obtain_dep ⟨y,ty⟩ := val t ht
       exact (eqRead _ _ ty sx).mpr ((eqRead _ _ sx ty).mp st).symm
     · have hs := ((eqs s t).mp st).1
       have ht := ((eqs s t).mp st).2.1
       have hv := ((eqs t v).mp tv).2.1
-      obtain ⟨x,sx⟩ := val s hs
-      obtain ⟨y,ty⟩ := val t ht
-      obtain ⟨w,vw⟩ := val v hv
+      obtain_dep ⟨x,sx⟩ := val s hs
+      obtain_dep ⟨y,ty⟩ := val t ht
+      obtain_dep ⟨w,vw⟩ := val v hv
       exact (eqRead _ _ sx vw).mpr (((eqRead _ _ sx ty).mp st).trans ((eqRead _ _ ty vw).mp tv))
-  obtain ⟨q,C,quotient⟩ := qt_map_exists_l hM A E
+  obtain_dep ⟨q,C,quotient⟩ := qt_map_exists_l hM A E
   have kernel (s t : (N).Domain) {x y a b} (sx : Qval_d N B T z G s x) (ty : Qval_d N B T z G t y)
       (sa : Rd_entry_d s.val a q) (tb : Rd_entry_d t.val b q) : a = b ↔ x = y :=
     (quotient.kernel_l hM.1 equiv sa tb).trans (eqRead s t sx ty)
@@ -123,16 +123,16 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
   have sat a b : ψ.denote δ a b ↔ ∃ s t, Rd_entry_d s a q ∧ Rd_entry_d t b q ∧ Rd_entry_d s t V := by
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hM.1]
     rfl
-  obtain ⟨S,_,edges⟩ := ZF.exists_setRelationOn_of_denote hM I ψ δ C
-  refine ⟨A,q,C,S,inside,names,quotient.function,fun a ha => (quotient.range a).mp ha,
+  obtain_dep ⟨S,_,edges⟩ := ZF.exists_setRelationOn_of_denote hM I ψ δ C
+  refine_pack ⟨A,q,C,S,inside,names,quotient.function,fun a ha => (quotient.range a).mp ha,
     fun a b ab => ⟨((edges a b).mp ab).1,((edges a b).mp ab).2.1⟩,
     fun s t x y a b => kernel s t,?_⟩
   intro s t x y a b sx ty sa tb
   constructor
   · intro ab
-    obtain ⟨u,v,ua,vb,uv⟩ := (sat a b).mp ((edges a b).mp ab).2.2
-    obtain ⟨w,uw⟩ := val u (quotient.function.bound_l ua).1
-    obtain ⟨z',vz⟩ := val v (quotient.function.bound_l vb).1
+    obtain_dep ⟨u,v,ua,vb,uv⟩ := (sat a b).mp ((edges a b).mp ab).2.2
+    obtain_dep ⟨w,uw⟩ := val u (quotient.function.bound_l ua).1
+    obtain_dep ⟨z',vz⟩ := val v (quotient.function.bound_l vb).1
     have ex : w = x := (kernel _ _ uw sx ua sa).mp rfl
     have ey : z' = y := (kernel _ _ vz ty vb tb).mp rfl
     exact ex ▸ ey ▸ (memRead _ _ uw vz).mp uv
@@ -169,22 +169,22 @@ theorem bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mode
   let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
   have sat t : φ.denote ρ t ↔ ∃ b, M.mem b D ∧ Rd_entry_d t b q := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hM.1]; rfl
-  obtain ⟨U,sep⟩ := ZF.separation_exists_d hM φ ρ A
+  obtain_dep ⟨U,sep⟩ := ZF.separation_exists_d hM φ ρ A
   have pre t : M.mem t U ↔ M.mem t A ∧ ∃ b, M.mem b D ∧ Rd_entry_d t b q :=
     (sep t).trans (and_congr_right fun _ => sat t)
-  obtain ⟨t,ta⟩ := onto a (sub a ha)
-  obtain ⟨t,ht,minimal⟩ := entry_min_l hM ⟨t,(pre t).mpr ⟨(fn.bound_l ta).1,a,ha,ta⟩⟩
-  obtain ⟨htA,a,ha,ta⟩ := (pre t).mp ht
+  obtain_dep ⟨t,ta⟩ := onto a (sub a ha)
+  obtain_dep ⟨t,ht,minimal⟩ := entry_min_l hM ⟨t,(pre t).mpr ⟨(fn.bound_l ta).1,a,ha,ta⟩⟩
+  obtain_dep ⟨htA,a,ha,ta⟩ := (pre t).mp ht
   let t₀ : N.Domain := ⟨t,inside t htA⟩
-  obtain ⟨x,tx⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := t₀) ((names t₀).mp htA)
+  obtain_dep ⟨x,tx⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := t₀) ((names t₀).mp htA)
   refine ⟨a,ha,fun b hb ba => ?_⟩
-  obtain ⟨s,sb⟩ := onto b (sub b hb)
+  obtain_dep ⟨s,sb⟩ := onto b (sub b hb)
   let s₀ : N.Domain := ⟨s,inside s (fn.bound_l sb).1⟩
-  obtain ⟨y,sy⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sb).1)
+  obtain_dep ⟨y,sy⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sb).1)
   have yx := Iff.mp (member s₀ t₀ y x b a sy tx sb ta) ba
-  obtain ⟨u,p,up,_,uy⟩ := (@qval_mem_l N B T z G order native g t₀ x y tx).mp yx
+  obtain_dep ⟨u,p,up,_,uy⟩ := (@qval_mem_l N B T z G order native g t₀ x y tx).mp yx
   have hu := (names u).mpr (qval_name_l uy)
-  obtain ⟨d,_,ud⟩ := fn.2.1 u.val hu
+  obtain_dep ⟨d,_,ud⟩ := fn.2.1 u.val hu
   have eq : d = b := (kernel u s₀ y y d b uy sy ud sb).mpr rfl
   exact minimal u.val p.val ((image_entry_iff_l (M := N) (N := M) Subtype.val ni nf
     (KP.exists_pair (ZF.modelsKP native)) hM.1 u p t₀).mp up)
@@ -197,17 +197,17 @@ theorem bg_quot_ext_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mod
   rcases code with ⟨inside,names,fn,onto,_,kernel,member⟩
   have g := ((source.generic_code_l (kp_pair_l (ZF.modelsKP hM)) hM.1 trans (ZF.modelsKP native) B T z H).mp generic).2
   intro a ha b hb same
-  obtain ⟨s,sa⟩ := onto a ha
-  obtain ⟨t,tb⟩ := onto b hb
+  obtain_dep ⟨s,sa⟩ := onto a ha
+  obtain_dep ⟨t,tb⟩ := onto b hb
   let s₀ : N.Domain := ⟨s,inside s (fn.bound_l sa).1⟩
   let t₀ : N.Domain := ⟨t,inside t (fn.bound_l tb).1⟩
-  obtain ⟨x,sx⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sa).1)
-  obtain ⟨y,ty⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := t₀) ((names t₀).mp (fn.bound_l tb).1)
+  obtain_dep ⟨x,sx⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sa).1)
+  obtain_dep ⟨y,ty⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := t₀) ((names t₀).mp (fn.bound_l tb).1)
   apply (kernel s₀ t₀ x y a b sx ty sa tb).mpr
   apply (extension_ext_l order native g).eq_of_same_members
   intro w
-  obtain ⟨u,nu,uw⟩ := value_name_l w
-  obtain ⟨d,hd,ud⟩ := fn.2.1 u.val ((names u).mpr nu)
+  obtain_dep ⟨u,nu,uw⟩ := value_name_l w
+  obtain_dep ⟨d,hd,ud⟩ := fn.2.1 u.val ((names u).mpr nu)
   exact (member u s₀ w x d a uw sx ud sa).symm.trans
     ((same d hd).trans (member u t₀ w y d b uw ty ud tb))
 
@@ -224,38 +224,38 @@ theorem bg_quot_collapse_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (Z
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1
   let G : N.Domain → Prop := fun p => M.mem p.val H
   let E := extension_l N native B T z G
-  obtain ⟨Y,F,transY,graph,bij,rel⟩ := wc_iso_l (ZF.modelsKP hM) (ZF.separates_l hM)
+  obtain_dep ⟨Y,F,transY,graph,bij,rel⟩ := wc_iso_l (ZF.modelsKP hM) (ZF.separates_l hM)
     (bg_quot_wf_l hM source trans native order generic code) (bg_quot_ext_l hM source trans native order generic code)
   rcases code with ⟨inside,names,fn,onto,_,kernel,member⟩
   have hall (x : E.Domain) : ∃ y, ∃ t a, Qval_d N B T z G t x ∧ Rd_entry_d t.val a q ∧ Rd_entry_d a y F := by
-    obtain ⟨t,nt,tx⟩ := value_name_l x
-    obtain ⟨a,ha,ta⟩ := fn.2.1 t.val ((names t).mpr nt)
-    obtain ⟨y,_,ay⟩ := bij.1.1.2.2 a ha
-    exact ⟨y,t,a,tx,ta,ay⟩
-  obtain ⟨e,values⟩ := Classical.axiomOfChoice hall
+    obtain_dep ⟨t,nt,tx⟩ := value_name_l x
+    obtain_dep ⟨a,ha,ta⟩ := fn.2.1 t.val ((names t).mpr nt)
+    obtain_dep ⟨y,_,ay⟩ := bij.1.1.2.2 a ha
+    exact_pack ⟨y,t,a,tx,ta,ay⟩
+  obtain_dep ⟨e,values⟩ := Classical.axiomOfChoice hall
   have keep t x a (tx : Qval_d N B T z G t x) (ta : Rd_entry_d t.val a q) : Rd_entry_d a (e x) F := by
-    obtain ⟨s,b,sx,sb,be⟩ := values x
+    obtain_dep ⟨s,b,sx,sb,be⟩ := values x
     exact (kernel s t x x b a sx tx sb ta).mpr rfl ▸ be
   have inj : Function.Injective e := by
     intro x y eq
-    obtain ⟨s,a,sx,sa,ax⟩ := values x
-    obtain ⟨t,b,ty,tb,by'⟩ := values y
+    obtain_dep ⟨s,a,sx,sa,ax⟩ := values x
+    obtain_dep ⟨t,b,ty,tb,by'⟩ := values y
     exact (kernel s t x y a b sx ty sa tb).mp (bij.1.2 a b (e y) (eq ▸ ax) by')
   have range x : M.mem (e x) Y := by
-    obtain ⟨t,a,tx,ta,ax⟩ := values x
+    obtain_dep ⟨t,a,tx,ta,ax⟩ := values x
     exact bij.1.1.output_mem_of_pairMember ax
-  refine ⟨Y,F,transY,graph,bij,e,inj,range,?_,keep⟩
+  refine_pack ⟨Y,F,transY,graph,bij,e,inj,range,?_,keep⟩
   intro x y
-  obtain ⟨t,a,tx,ta,ax⟩ := values x
+  obtain_dep ⟨t,a,tx,ta,ax⟩ := values x
   constructor
   · intro hy
-    obtain ⟨b,hb,ba,by'⟩ := ((graph.2 a (e x) ax).2.2 y).mp hy
-    obtain ⟨s,sb⟩ := onto b hb
+    obtain_dep ⟨b,hb,ba,by'⟩ := ((graph.2 a (e x) ax).2.2 y).mp hy
+    obtain_dep ⟨s,sb⟩ := onto b hb
     let s₀ : N.Domain := ⟨s,inside s (fn.bound_l sb).1⟩
-    obtain ⟨w,sw⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sb).1)
+    obtain_dep ⟨w,sw⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sb).1)
     exact ⟨w,(member s₀ t w x b a sw tx sb ta).mp ba,bij.1.1.1.2 b (e w) y (keep s₀ w b sw sb) by'⟩
   · rintro ⟨w,wx,rfl⟩
-    obtain ⟨s,b,sw,sb,bw⟩ := values w
+    obtain_dep ⟨s,b,sw,sb,bw⟩ := values w
     exact (rel b a (e w) (e x) bw ax).mp ((member s t w x b a sw tx sb ta).mpr wx)
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -271,7 +271,7 @@ universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hM)
+local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include trans
 
 theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domain} {H : M.Domain}
@@ -288,10 +288,10 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
   let G : N.Domain → Prop := fun p => M.mem p.val H
   let E := extension_l N native B T z G
   have g := ((source.generic_code_l I hM.1 trans (ZF.modelsKP native) B T z H).mp generic).2
-  obtain ⟨A,q,C,S,code⟩ := bg_quotient_l hM source trans native O generic
-  obtain ⟨Y,F,ht,_,bij,e,ei,range,ef,keep⟩ := bg_quot_collapse_l hM source trans native O generic code
-  obtain ⟨b,hb⟩ := g.inhabited
-  obtain ⟨j,checks,jf,_⟩ := check_map_l O native g hb
+  obtain_dep ⟨A,q,C,S,code⟩ := bg_quotient_l hM source trans native O generic
+  obtain_dep ⟨Y,F,ht,_,bij,e,ei,range,ef,keep⟩ := bg_quot_collapse_l hM source trans native O generic code
+  obtain_dep ⟨b,hb⟩ := g.inhabited
+  obtain_dep ⟨j,checks,jf,_⟩ := check_map_l O native g hb
   have ground a := (gval_check_map_l O native g hb j checks a (j a)).mpr rfl
   let cm : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
   have cc : cm.FreeClosed := by simp -implicitDefEqProofs [cm]
@@ -314,13 +314,13 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
     exact ⟨fun ⟨τ,hτ,check,d,td,dy⟩ => ⟨⟨τ,hτ⟩,(decode ⟨τ,hτ⟩).mp check,d,td,dy⟩,
       fun ⟨τ,check,d,td,dy⟩ => ⟨τ.val,τ.property,(decode τ).mpr check,d,td,dy⟩⟩
   have graphValue (a : N.Domain) {y : M.Domain} (h : φ.denote ρ a.val y) : y = e (j a) := by
-    obtain ⟨τ,check,d,td,dy⟩ := (sat a y).mp h
+    obtain_dep ⟨τ,check,d,td,dy⟩ := (sat a y).mp h
     exact bij.1.1.1.2 d y (e (j a)) dy (keep τ (j a) d (checks a τ check) td)
   have total (a : N.Domain) : φ.denote ρ a.val (e (j a)) := by
-    obtain ⟨τ,check,name,_⟩ := zf_check_l N native (g.proper b hb).1 a
-    obtain ⟨d,_,td⟩ := code.function.2.1 τ.val ((code.names τ).mpr name)
+    obtain_dep ⟨τ,check,name,_⟩ := zf_check_l N native (g.proper b hb).1 a
+    obtain_dep ⟨d,_,td⟩ := code.function.2.1 τ.val ((code.names τ).mpr name)
     exact (sat a _).mpr ⟨τ,check,d,td,keep τ (j a) d (checks a τ check) td⟩
-  obtain ⟨f,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (source := X) (target := Y)
+  obtain_dep ⟨f,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (source := X) (target := Y)
     (fun a ha => ⟨e (j ⟨a,ha⟩),total ⟨a,ha⟩⟩)
     (fun a ha y w hy hw => (graphValue ⟨a,ha⟩ hy).trans (graphValue ⟨a,ha⟩ hw).symm)
     (fun a ha hx h => (graphValue ⟨a,hx⟩ h).symm ▸ range (j ⟨a,hx⟩))
@@ -334,7 +334,7 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
     rw [eq,ef (j a₀) w]
     constructor
     · rintro ⟨v,hv,ev⟩
-      obtain ⟨d,da,jd⟩ := (jf a₀ v).mp hv
+      obtain_dep ⟨d,da,jd⟩ := (jf a₀ v).mp hv
       exact ⟨d.val,((source.2 d.val a).mp da).2.2,(graph d w).mpr (ev.symm.trans (congrArg e jd).symm)⟩
     · rintro ⟨d,da,dw⟩
       let d₀ : N.Domain := ⟨d,trans a a₀.property d da⟩
@@ -356,16 +356,16 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
     · rintro ⟨d,da,dw⟩
       exact ((ps d).mp (ih d da) w dw).symm ▸ da
     · intro wa
-      obtain ⟨v,_,wv⟩ := fn.2.2 w (trans a (fn.input_mem_of_pairMember ay) w wa)
+      obtain_dep ⟨v,_,wv⟩ := fn.2.2 w (trans a (fn.input_mem_of_pairMember ay) w wa)
       exact ⟨w,wa,(ps w).mp (ih w wa) v wv ▸ wv⟩))
   have commute (a : N.Domain) : e (j a) = a.val := (ps a.val).mp (fixed a.val) _ ((graph a _).mpr rfl)
-  refine ⟨Y,e,ht,range,ei,ef,fun a x value => ?_,?_⟩
+  refine_pack ⟨Y,e,ht,range,ei,ef,fun a x value => ?_,?_⟩
   · exact congrArg e (value.unique_l O native g (ground a)) |>.trans (commute a)
   · intro y hy
-    obtain ⟨a,ha,ay⟩ := bij.2 y hy
+    obtain_dep ⟨a,ha,ay⟩ := bij.2 y hy
     obtain ⟨τ,τa⟩ := code.onto a ha
     let t : N.Domain := ⟨τ,code.inside τ (code.function.bound_l τa).1⟩
-    obtain ⟨x,tx⟩ := name_value_l (R := T) (z := z) (U := G) ((code.names t).mp (code.function.bound_l τa).1)
+    obtain_dep ⟨x,tx⟩ := name_value_l (R := T) (z := z) (U := G) ((code.names t).mp (code.function.bound_l τa).1)
     exact ⟨x,bij.1.1.1.2 a (e x) y (keep t x a tx τa) ay⟩
 
 end YesMetaZFC.Model.Forcing.Internal

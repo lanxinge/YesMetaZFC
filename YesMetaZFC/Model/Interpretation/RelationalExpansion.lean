@@ -13,7 +13,7 @@ universe x
 variable {σ τ : Signature.{0, 0, 0}}
 
 /-- 函数图对任意对象参数都有且仅有一个输出。 -/
-def Functional (I : Interpretation σ τ) (M : Structure.{0, 0, 0, x} τ) : Prop :=
+noncomputable def Functional (I : Interpretation σ τ) (M : Structure.{0, 0, 0, x} τ) : Prop :=
   ∀ symbol (args : Values (fun sort => M.Carrier (I.sort sort)) (σ.funcDomain symbol)),
     ∃ output, (I.function symbol).satisfies (templateEnv (.cons output (mapValues I args))) ∧
       ∀ other, (I.function symbol).satisfies (templateEnv (.cons other (mapValues I args))) → other = output
@@ -36,7 +36,7 @@ theorem expansion_realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x
   relation _ _ := Iff.rfl
 
 /-- 理论逐句翻译后的像，不把模型实现条件混入源理论。 -/
-def theory (I : Interpretation σ τ) (T : Theory σ) : Theory τ :=
+noncomputable def theory (I : Interpretation σ τ) (T : Theory σ) : Theory τ :=
   fun target => ∃ source, T source ∧ target = sentence I source
 
 /-- 全部翻译公理为真当且仅当源扩张满足原理论。 -/

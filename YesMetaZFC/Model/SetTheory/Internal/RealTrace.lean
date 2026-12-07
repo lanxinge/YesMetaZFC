@@ -41,7 +41,7 @@ theorem smem_fn0_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M
     ((smem_delta_image_l I model trans (fn0_delta_l ..) ρ).trans
       (fn0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)))
 
-def Rb_reals_d (P ω B : M.Domain) : Prop :=
+noncomputable def Rb_reals_d (P ω B : M.Domain) : Prop :=
   ∀ x, M.mem x B ↔ M.mem x P ∧ Fn0_d ω ω x
 
 theorem rb_reals_l (hZF : M.Models ZF) (P ω : M.Domain) : ∃ B, Rb_reals_d P ω B := by

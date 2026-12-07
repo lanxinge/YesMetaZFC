@@ -16,23 +16,23 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 
 /-! ## 有限序列与顺序合并 -/
 
-def finite_sequence_condition {bound free : SetContext}
+noncomputable def finite_sequence_condition {bound free : SetContext}
     (sequence : SetTerm bound free) : SetFormula bound free :=
   is_function_formula sequence ∧ₘ domₘ(sequence) ∈ₘ ωₘ
 
-def finite_sequence_concatenation_left_condition {bound free : SetContext}
+noncomputable def finite_sequence_concatenation_left_condition {bound free : SetContext}
     (left candidate index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(left)) ⟶ₘ
     ((index ∈ₘ domₘ(candidate)) ∧ₘ
       ((candidate ·ₘ index) ≐ₘ (left ·ₘ index)))
 
-def finite_sequence_concatenation_right_condition {bound free : SetContext}
+noncomputable def finite_sequence_concatenation_right_condition {bound free : SetContext}
     (left right candidate index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(right)) ⟶ₘ
     (((domₘ(left) +ₘ index) ∈ₘ domₘ(candidate)) ∧ₘ
       ((candidate ·ₘ (domₘ(left) +ₘ index)) ≐ₘ (right ·ₘ index)))
 
-def finite_sequence_concatenation_spec {bound free : SetContext}
+noncomputable def finite_sequence_concatenation_spec {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   let leftDeep : SetTerm bound (SetSort.set :: free) := left.weakenFree SetSort.set
   let rightDeep : SetTerm bound (SetSort.set :: free) := right.weakenFree SetSort.set
@@ -46,14 +46,14 @@ def finite_sequence_concatenation_spec {bound free : SetContext}
         (finite_sequence_concatenation_right_condition
           leftDeep rightDeep candidateDeep index).forallFreeTop SetSort.set))
 
-def finite_sequence_concatenation_definition_instance
+noncomputable def finite_sequence_concatenation_definition_instance
     {bound free : SetContext}
     (left right candidate : SetTerm bound free) : SetFormula bound free :=
   (finite_sequence_condition left ∧ₘ finite_sequence_condition right) ⟶ₘ
     ((candidate ≐ₘ (left ⌢ₘ right)) ↔ₘ
       finite_sequence_concatenation_spec left right candidate)
 
-def finite_sequence_concatenation_definition_axiom : SetSentence :=
+noncomputable def finite_sequence_concatenation_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (finite_sequence_concatenation_definition_instance
       (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
@@ -62,38 +62,38 @@ def finite_sequence_concatenation_definition_axiom : SetSentence :=
 
 /-! ## 非空有限序列空间 -/
 
-def nonempty_finite_sequence_member_condition {bound free : SetContext}
+noncomputable def nonempty_finite_sequence_member_condition {bound free : SetContext}
     (source : SetTerm bound free)
     (sequence : SetTerm bound (SetSort.set :: free)) :
     SetFormula bound (SetSort.set :: free) :=
   (sequence ∈ₘ seq_spaceₘ(source.weakenFree SetSort.set)) ∧ₘ
     (numₘ(0) ∈ₘ domₘ(sequence))
 
-def nonempty_finite_sequence_space_spec {bound free : SetContext}
+noncomputable def nonempty_finite_sequence_space_spec {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   let sequence : SetTerm bound (SetSort.set :: free) := .fvar .here
   membership_specification candidate
     (nonempty_finite_sequence_member_condition source sequence)
 
-def nonempty_finite_sequence_space_separation_exists {bound free : SetContext}
+noncomputable def nonempty_finite_sequence_space_separation_exists {bound free : SetContext}
     (source : SetTerm bound free) : SetFormula bound free :=
   let candidate : SetTerm bound (SetSort.set :: free) := .fvar .here
   (nonempty_finite_sequence_space_spec
       (source.weakenFree SetSort.set) candidate).existsFreeTop SetSort.set
 
-def nonempty_finite_sequence_space_separation_axiom : SetSentence :=
+noncomputable def nonempty_finite_sequence_space_separation_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (nonempty_finite_sequence_space_separation_exists
       (.fvar .here : SetOpenTerm [SetSort.set]))
 
-def nonempty_finite_sequence_space_definition_instance
+noncomputable def nonempty_finite_sequence_space_definition_instance
     {bound free : SetContext}
     (source candidate : SetTerm bound free) : SetFormula bound free :=
   (source ≠ₘ ∅ₘ) ⟶ₘ
     ((candidate ≐ₘ seq₊_spaceₘ(source)) ↔ₘ
       nonempty_finite_sequence_space_spec source candidate)
 
-def nonempty_finite_sequence_space_definition_axiom : SetSentence :=
+noncomputable def nonempty_finite_sequence_space_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (nonempty_finite_sequence_space_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
@@ -101,7 +101,7 @@ def nonempty_finite_sequence_space_definition_axiom : SetSentence :=
 
 /-! ## 有限序列族的有限折叠 -/
 
-def finite_sequence_family_condition {bound free : SetContext}
+noncomputable def finite_sequence_family_condition {bound free : SetContext}
     (family : SetTerm bound free) : SetFormula bound free :=
   let familyDeep : SetTerm bound (SetSort.set :: free) := family.weakenFree SetSort.set
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
@@ -109,13 +109,13 @@ def finite_sequence_family_condition {bound free : SetContext}
     ((index ∈ₘ domₘ(familyDeep)) ⟶ₘ
       finite_sequence_condition (familyDeep ·ₘ index)).forallFreeTop SetSort.set
 
-def finite_sequence_flatten_step_condition {bound free : SetContext}
+noncomputable def finite_sequence_flatten_step_condition {bound free : SetContext}
     (family accumulator index : SetTerm bound free) : SetFormula bound free :=
   (index ∈ₘ domₘ(family)) ⟶ₘ
     ((accumulator ·ₘ Sₘ(index)) ≐ₘ
       ((accumulator ·ₘ index) ⌢ₘ (family ·ₘ index)))
 
-def finite_sequence_flatten_spec {bound free : SetContext}
+noncomputable def finite_sequence_flatten_spec {bound free : SetContext}
     (family result : SetTerm bound free) : SetFormula bound free :=
   let familyOne : SetTerm bound (SetSort.set :: free) := family.weakenFree SetSort.set
   let resultOne : SetTerm bound (SetSort.set :: free) := result.weakenFree SetSort.set
@@ -138,12 +138,12 @@ def finite_sequence_flatten_spec {bound free : SetContext}
         (((accumulator ·ₘ numₘ(0)) ≐ₘ ∅ₘ) ∧ₘ stepClosed))
   finite_sequence_condition result ∧ₘ accumulatorSpec.existsFreeTop SetSort.set
 
-def finite_sequence_flatten_definition_instance {bound free : SetContext}
+noncomputable def finite_sequence_flatten_definition_instance {bound free : SetContext}
     (family result : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_family_condition family ⟶ₘ
     ((result ≐ₘ flattenₘ(family)) ↔ₘ finite_sequence_flatten_spec family result)
 
-def finite_sequence_flatten_definition_axiom : SetSentence :=
+noncomputable def finite_sequence_flatten_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close
     (finite_sequence_flatten_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
@@ -151,22 +151,22 @@ def finite_sequence_flatten_definition_axiom : SetSentence :=
 
 /-! ## 理论组合 -/
 
-def finite_sequence_concatenation_theory : SetTheory :=
+noncomputable def finite_sequence_concatenation_theory : SetTheory :=
   Theory.insert finite_sequence_concatenation_definition_axiom hereditarily_finite_theory
 
-def nonempty_finite_sequence_space_separation_theory : SetTheory :=
+noncomputable def nonempty_finite_sequence_space_separation_theory : SetTheory :=
   Theory.insert nonempty_finite_sequence_space_separation_axiom
     finite_sequence_concatenation_theory
 
-def nonempty_finite_sequence_space_theory : SetTheory :=
+noncomputable def nonempty_finite_sequence_space_theory : SetTheory :=
   Theory.insert nonempty_finite_sequence_space_definition_axiom
     nonempty_finite_sequence_space_separation_theory
 
-def finite_sequence_flatten_theory : SetTheory :=
+noncomputable def finite_sequence_flatten_theory : SetTheory :=
   Theory.insert finite_sequence_flatten_definition_axiom
     nonempty_finite_sequence_space_theory
 
-def finite_sequence_formal_system_theory : SetTheory :=
+noncomputable def finite_sequence_formal_system_theory : SetTheory :=
   finite_sequence_flatten_theory
 
 /-! ## 理论嵌入 -/

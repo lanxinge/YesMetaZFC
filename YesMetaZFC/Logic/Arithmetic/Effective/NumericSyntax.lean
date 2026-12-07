@@ -1,13 +1,14 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.Syntax
 import YesMetaZFC.Logic.Arithmetic.Recursive.Call
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 算术语法读码的数值计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Effective
 open FirstOrder NatPairing PrimitiveRecursive Recursive
 set_option autoImplicit false
-local notation "s" => sort_m.num
+local_alias "s" => sort_m.num
 
-def opt_l {α : Type} (f : α → Nat) : Option α → Nat
+noncomputable def opt_l {α : Type} (f : α → Nat) : Option α → Nat
   | none => 0
   | some a => f a+1
 
@@ -16,14 +17,14 @@ end YesMetaZFC.Logic.Arithmetic.Effective
 namespace YesMetaZFC.Logic.Arithmetic.Recursive.Prog
 open NatPairing PrimitiveRecursive Effective
 
-def node (t u : Prog) : Prog := (t.pair u).add (lit 1)
-def tag (t : Prog) : Prog := (t.sub (lit 1)).left
-def data (t : Prog) : Prog := (t.sub (lit 1)).right
-def someP (t : Prog) : Prog := t.add (lit 1)
-def guardP (t p : Prog) : Prog := .branch t p (lit 0)
+noncomputable def node (t u : Prog) : Prog := (t.pair u).add (lit 1)
+noncomputable def tag (t : Prog) : Prog := (t.sub (lit 1)).left
+noncomputable def data (t : Prog) : Prog := (t.sub (lit 1)).right
+noncomputable def someP (t : Prog) : Prog := t.add (lit 1)
+noncomputable def guardP (t p : Prog) : Prog := .branch t p (lit 0)
 
-def opt1 (p : Prog) (f : Prog → Prog) : Prog := p.guardP (someP (f (p.sub (lit 1))))
-def opt2 (p q : Prog) (f : Prog → Prog → Prog) : Prog :=
+noncomputable def opt1 (p : Prog) (f : Prog → Prog) : Prog := p.guardP (someP (f (p.sub (lit 1))))
+noncomputable def opt2 (p q : Prog) (f : Prog → Prog → Prog) : Prog :=
   p.guardP (q.opt1 (fun t => f (p.sub (lit 1)) t))
 
 @[simp] theorem node_val (q : Nat → Nat) (e : Nat) (a b : Prog) :
@@ -43,13 +44,13 @@ end YesMetaZFC.Logic.Arithmetic.Recursive.Prog
 
 namespace YesMetaZFC.Logic.Arithmetic.Effective
 open FirstOrder NatPairing PrimitiveRecursive Recursive
-local notation "s" => sort_m.num
+local_alias "s" => sort_m.num
 
-private def sym_val {F : Type} (C : Symbols F) (d : F → List sort_m) (i : Nat) : Nat :=
+private noncomputable def sym_val {F : Type} (C : Symbols F) (d : F → List sort_m) (i : Nat) : Nat :=
   opt_l (fun f => pair_l (C.code f) (d f).length) (C.read i)
 
 /-- 函数符号表只需提供符号码和元数的递归读码。 -/
-def SymbolRec {F : Type} (C : Symbols F) (d : F → List sort_m) : Prop := Rec_d (sym_val C d)
+noncomputable def SymbolRec {F : Type} (C : Symbols F) (d : F → List sort_m) : Prop := Rec_d (sym_val C d)
 
 theorem arith_symbol_m : SymbolRec arith_m signature_m.funcDomain := by
   let f (x : Nat) := if x=0 then pair_l 0 0+1 else if x=1 then pair_l 1 1+1 else
@@ -81,16 +82,16 @@ theorem const_symbol_m (k : Nat) : SymbolRec (const_m k) const_dom_m := by
   change Rec_d (sym_val (const_m k) const_dom_m)
   rwa [← e]
 
-def state_l (m b f a n : Nat) : Nat := pair_l m (pair_l b (pair_l f (pair_l a n)))
+noncomputable def state_l (m b f a n : Nat) : Nat := pair_l m (pair_l b (pair_l f (pair_l a n)))
 
-def state_p (m b f a n : Prog) : Prog := m.pair (b.pair (f.pair (a.pair n)))
+noncomputable def state_p (m b f a n : Prog) : Prog := m.pair (b.pair (f.pair (a.pair n)))
 
 @[simp] theorem state_val (r : Nat → Nat) (e : Nat) (m b f a n : Prog) :
     (state_p m b f a n).value r e = state_l (m.value r e) (b.value r e) (f.value r e)
       (a.value r e) (n.value r e) := by simp [state_p,state_l]
 
 open Prog in
-private def decode_p {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d) : Prog :=
+private noncomputable def decode_p {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d) : Prog :=
   let x := var 0
   let m := x.left
   let b := x.right.left
@@ -118,7 +119,7 @@ private def decode_p {F : Type} {C : Symbols F} {d : F → List sort_m} (h : Sym
     unary 8 (fm (b.add (lit 1)) p),unary 9 (fm (b.add (lit 1)) p)])
   switch m [term,args,form]
 
-def decode_l {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d) (k z : Nat) :=
+noncomputable def decode_l {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d) (k z : Nat) :=
   (decode_p h).compute k z
 
 theorem decode_rec {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d)
@@ -151,7 +152,7 @@ theorem decode_eq_m {F : Type} {C : Symbols F} {d : F → List sort_m} (h : Symb
   induction k with
   | zero => exact ⟨fun _ _ _ => rfl,fun _ _ _ _ => rfl,fun _ _ _ => rfl⟩
   | succ k ih =>
-    obtain ⟨ht,ha,hf⟩ := ih
+    obtain_dep ⟨ht,ha,hf⟩ := ih
     simp only [state_l] at ht ha hf
     have step (z : Nat) : decode_l h (k+1) z = (decode_p h).value (decode_l h k) (pair_l z 0) :=
       Prog.compute_step _ _ _

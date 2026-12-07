@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Bp_initial_d (e α L : M.Domain) : Prop :=
+noncomputable def Bp_initial_d (e α L : M.Domain) : Prop :=
   ∀ x, M.mem x L ↔ ∃ i, M.mem i α ∧ M.PairMember I i x e
 
 /-- 任意序数初段的真实值域及其指定长度递增双射。 -/
@@ -26,11 +26,11 @@ theorem bp_initial_exists_l (hZF : M.Models ZF) {κ H e α : M.Domain}
     ⟨fun ⟨i, hi⟩ => ⟨i, (restrict.2 i x).mp hi⟩,
       fun ⟨i, hi⟩ => ⟨i, (restrict.2 i x).mpr hi⟩⟩
   have fL : M.IsSetFunctionFromTo I f α L := ⟨ff.1, ff.2.1, fun i hi => by
-    obtain ⟨x, _, hx⟩ := ff.2.2 i hi
+    obtain_dep ⟨x, _, hx⟩ := ff.2.2 i hi
     exact ⟨x, (range x).mpr ⟨i, hx⟩, hx⟩⟩
-  refine ⟨L, f, image, ?_, restrict, ⟨⟨fL, ?_⟩, ?_⟩, ?_⟩
+  refine_pack ⟨L, f, image, ?_, restrict, ⟨⟨fL, ?_⟩, ?_⟩, ?_⟩
   · intro x hx
-    obtain ⟨i, _, hix⟩ := (image x).mp hx
+    obtain_dep ⟨i, _, hix⟩ := (image x).mp hx
     exact he.output_mem_of_pairMember hix
   · intro i j x hi hj
     have hie := ((restrict.2 i x).mp hi).2
@@ -55,7 +55,7 @@ theorem Bp_initial_d.mono_l {e α β L N : M.Domain}
     (h : Bp_initial_d I e α L) (g : Bp_initial_d I e β N) (sub : M.MemberSubset α β) :
     M.MemberSubset L N := by
   intro x hx
-  obtain ⟨i, hi, hix⟩ := (h x).mp hx
+  obtain_dep ⟨i, hi, hix⟩ := (h x).mp hx
   exact (g x).mpr ⟨i, sub i hi, hix⟩
 
 theorem Bp_initial_d.unique_l (hE : Extensional M) {e α L N : M.Domain}

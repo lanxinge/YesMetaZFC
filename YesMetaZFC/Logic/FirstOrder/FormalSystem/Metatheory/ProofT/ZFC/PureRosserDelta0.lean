@@ -21,7 +21,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedRosse
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def levyBound : Formula.LevyBound ℒ where
+noncomputable def levyBound : Formula.LevyBound ℒ where
   sort := setSort
   relation := .membership
   domains := rfl
@@ -33,13 +33,13 @@ theorem closed_decided (formula : Sentence ℒ) (hDelta : Formula.IsDelta0 levyB
 
 /-- 当前纯固定点的最外层存在量词没有闭界项，故不能直接分类为 Δ₀。 -/
 theorem sentence_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.sentence := by
-  obtain ⟨body, hBody⟩ := ReducedRosser.sentence_exists_body
+  obtain_dep ⟨body, hBody⟩ := ReducedRosser.sentence_exists_body
   unfold PureRosser.sentence PureRosser.translate
   rw [hBody]
   exact FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
 
 theorem comparison_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.comparison := by
-  obtain ⟨body, hBody⟩ := ReducedRosser.predicate_exists_body ReducedRosser.sentence
+  obtain_dep ⟨body, hBody⟩ := ReducedRosser.predicate_exists_body ReducedRosser.sentence
   unfold PureRosser.comparison PureRosser.translate
   rw [hBody]
   exact FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
@@ -60,7 +60,7 @@ theorem no_closed_delta0_equivalent
         (Derives.assumption List.mem_cons_self)) hFalse.context_weaken_cons
 
 /-- 纯 ∈ 矩阵：¬∃ p∈ω，p∈positive 且 ∀q∈p，q∉negative。 -/
-def matrix {bound free : SortContext ℒ}
+noncomputable def matrix {bound free : SortContext ℒ}
     (omega positive negative : Term ℒ bound free setSort) : Formula ℒ bound free :=
   .neg (levyBound.boundedExists omega
     (.conj (levyBound.membership (.bvar .here) (positive.weakenBound setSort))
@@ -83,7 +83,7 @@ theorem matrix_satisfies {bound free : SortContext ℒ} (env : Env ℳ bound fre
   rfl
 
 /-- 固定结论的原完整证明图之实际纯翻译；本定义未声称 Δ₀。 -/
-def proofCondition (formula : SetSentence) : Formula ℒ [] [setSort] :=
+noncomputable def proofCondition (formula : SetSentence) : Formula ℒ [] [setSort] :=
   openFormula PureCompletedStage.interpretation
     (ReducedProofPresentation.presentation.graph.condition (.fvar .here : SetOpenTerm [.set])
       ((IntrinsicQuotation.quote formula).weakenFree Nonlogical.BasicSetTheory.SetSort.set))
@@ -105,7 +105,7 @@ theorem proofCondition_correct (hℳ : Theory.Models ℳ theory) (formula : SetS
       (.fvar .here) ((IntrinsicQuotation.quote formula).weakenFree Nonlogical.BasicSetTheory.SetSort.set)
 
 /-- 输出集合恰好收集给定母集中的实际证明码；两个自由槽为输出、母集。 -/
-def proofSetGraph (formula : SetSentence) : Formula ℒ [] [setSort,setSort] :=
+noncomputable def proofSetGraph (formula : SetSentence) : Formula ℒ [] [setSort,setSort] :=
   .forallE setSort (.iff (levyBound.membership (.bvar .here) (.fvar .here))
     (.conj (levyBound.membership (.bvar .here) (.fvar (.there .here)))
       (applyTemplate (proofCondition formula) (.cons (.bvar .here) .nil))))
@@ -120,7 +120,7 @@ theorem proofSetGraph_correct (hℳ : Theory.Models ℳ theory) (formula : SetSe
   rfl
 
 /-- 三个参数为内部 ω、该句子的证明码集、其否定的证明码集；定义正文不计入 Δ₀ 矩阵。 -/
-def parameters (formula : SetSentence) : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def parameters (formula : SetSentence) : Formula ℒ [] [setSort,setSort,setSort] :=
   .conj (applyTemplate (PureCompletedStage.interpretation.function .omega) (.cons (.fvar .here) .nil))
     (.conj (applyTemplate (proofSetGraph formula)
       (.cons (.fvar (.there .here)) (.cons (.fvar .here) .nil)))
@@ -145,8 +145,8 @@ theorem parameters_exists (hℳ : Theory.Models ℳ theory) (formula : SetSenten
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))) :
         Env ℳ [] [setSort,setSort,setSort]) := by
   let omega := PureFinalArithmetic.w (E hℳ).model
-  obtain ⟨positive, hPositive⟩ := PureSeparation.exists_subset hℳ (proofCondition formula) .nil omega
-  obtain ⟨negative, hNegative⟩ := PureSeparation.exists_subset hℳ (proofCondition (.neg formula)) .nil omega
+  obtain_dep ⟨positive, hPositive⟩ := PureSeparation.exists_subset hℳ (proofCondition formula) .nil omega
+  obtain_dep ⟨negative, hNegative⟩ := PureSeparation.exists_subset hℳ (proofCondition (.neg formula)) .nil omega
   refine ⟨omega, positive, negative, (parameters_correct hℳ formula omega positive negative).mpr ⟨rfl, ?_, ?_⟩⟩
   · intro code
     exact (hPositive code).trans (and_congr Iff.rfl (proofCondition_correct hℳ formula code))
@@ -161,8 +161,8 @@ theorem parameters_unique (hℳ : Theory.Models ℳ theory) (formula : SetSenten
     (hSecond : (parameters formula).satisfies
       (templateEnv (.cons otherOmega (.cons otherPositive (.cons otherNegative .nil))))) :
     omega = otherOmega ∧ positive = otherPositive ∧ negative = otherNegative := by
-  obtain ⟨hOmega, hPositive, hNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hFirst
-  obtain ⟨hOtherOmega, hOtherPositive, hOtherNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hSecond
+  obtain_dep ⟨hOmega, hPositive, hNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hFirst
+  obtain_dep ⟨hOtherOmega, hOtherPositive, hOtherNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hSecond
   have hSame := hOmega.trans hOtherOmega.symm
   cases hSame
   exact ⟨rfl, extensionality hℳ _ _ (fun code => (hPositive code).trans (hOtherPositive code).symm),
@@ -208,11 +208,11 @@ theorem sentence_iff_matrix (hℳ : Theory.Models ℳ theory) (omega positive ne
   exact (PureRosser.fixed_point_truth hℳ).trans
     ((not_congr hComparison).trans (matrix_correct hℳ ReducedRosser.sentence _ _ _ hParameters).symm)
 
-def matrixBody : Formula ℒ [] [setSort,setSort,setSort] :=
+noncomputable def matrixBody : Formula ℒ [] [setSort,setSort,setSort] :=
   matrix (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
 /-- 参数定义和存在量词显式保留在矩阵外；整个闭句未分类为 Δ₀。 -/
-def representation (formula : SetSentence) : Sentence ℒ :=
+noncomputable def representation (formula : SetSentence) : Sentence ℒ :=
   existsBlock [setSort,setSort,setSort]
     (.conj (applyTemplate (parameters formula)
       (witnesses (τ := ℒ) (bound := []) (free := []) [setSort,setSort,setSort]))
@@ -244,7 +244,7 @@ theorem representation_correct (hℳ : Theory.Models ℳ theory) :
   rw [representation_satisfies]
   constructor
   · intro hSentence
-    obtain ⟨omega, positive, negative, hParameters⟩ := parameters_exists hℳ ReducedRosser.sentence
+    obtain_dep ⟨omega, positive, negative, hParameters⟩ := parameters_exists hℳ ReducedRosser.sentence
     exact ⟨omega, positive, negative, hParameters,
       (sentence_iff_matrix hℳ omega positive negative hParameters).mp hSentence⟩
   · rintro ⟨omega, positive, negative, hParameters, hMatrix⟩

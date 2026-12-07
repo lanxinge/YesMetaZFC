@@ -17,15 +17,15 @@ theorem fs_fine_l (hZF : M.Models ZF) {ω X S A x : M.Domain} (hω : M.IsOmega �
   obtain ⟨T, ht⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => x, fun _ => X⟩ A
   have fiber a : M.mem a T ↔ M.mem a A ∧ M.mem x a :=
     (ht a).trans (and_congr_right fun _ => Iff.rfl)
-  obtain ⟨a, ha, hxa⟩ := (Fs_stationary_d.union_l I hZF hω hA x).mp hx
+  obtain_dep ⟨a, ha, hxa⟩ := (Fs_stationary_d.union_l I hZF hω hA x).mp hx
   refine ⟨T, ⟨hA.1, fun a ha => hA.2.1 a ((fiber a).mp ha).1,
     ⟨a, (fiber a).mpr ⟨ha, hxa⟩⟩, ?_⟩, fiber⟩
   intro F hF
   obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I S X
-  obtain ⟨L, hL, constant⟩ := ZF.exists_constantFunction hZF I (source := X) ((hE F).mpr hF)
-  obtain ⟨G, hG, graph⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hx
-  obtain ⟨b, hb, closed⟩ := hA.2.2.2 G hG
-  obtain ⟨o, ho, hoω⟩ := hω.1.1
+  obtain_dep ⟨L, hL, constant⟩ := ZF.exists_constantFunction hZF I (source := X) ((hE F).mpr hF)
+  obtain_dep ⟨G, hG, graph⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hx
+  obtain_dep ⟨b, hb, closed⟩ := hA.2.2.2 G hG
+  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
   have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
     ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
       (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩

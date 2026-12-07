@@ -1,3 +1,4 @@
+import Lean.Elab.Command
 /-!
 # 通用逻辑签名
 这一层只描述对象语言的符号表，不携带任何章节语义。
@@ -25,3 +26,16 @@ def relArity (σ : Signature) (r : σ.RelSymbol) : Nat := (σ.relDomain r).lengt
 end Signature
 end Logic
 end YesMetaZFC
+
+namespace YesMetaZFC.LocalAlias
+open Lean
+
+initialize localAliasExt : ScopedEnvExtension (Name × Syntax) (Name × Syntax) (Std.HashMap Name Syntax) ←
+  registerScopedEnvExtension {
+    mkInitial := pure {}
+    ofOLeanEntry := fun _ e => pure e
+    toOLeanEntry := id
+    addEntry := fun m (k, v) => m.insert k v
+  }
+
+end YesMetaZFC.LocalAlias

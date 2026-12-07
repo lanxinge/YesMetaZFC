@@ -50,8 +50,8 @@ private theorem co_range_value_congr_l {W Θ z B G H i y : M.Domain}
 end
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 include Z in
 /-- 两份用同一根和末载体验证的前缀在其公共阶段逐项相同。 -/
@@ -111,7 +111,7 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
     simp only [χ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,KP.ord0_sat_l kp,co_range_prefix_sat_l kp]
     rfl
-  obtain ⟨P,prod⟩ := rd_fun_exists_l kp .prod α W W
+  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod α W W
   have pE := il_kp_rudimentary_l Z srcE trE kE .prod α W W αE wE wE P prod
   have mem := smem_member_l I srcE.1 srcE.2
   have collectAll : ∀ i, χ.denote ξ i := ZF.mem_ind_l M Z I χ ξ (fun i ih => (sat i).mpr (by
@@ -120,12 +120,12 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
     obtain ⟨U,collect⟩ := KP.collection_exists_d kE ψ ρ a (by
       intro j hj
       have ji := (mem j a).mp hj
-      obtain ⟨g,gE,h⟩ := (sat j.val).mp (ih j.val ji) (oi.mem ji)
+      obtain_dep ⟨g,gE,h⟩ := (sat j.val).mp (ih j.val ji) (oi.mem ji)
         (fun x xj => iα x (oi.transitive j.val ji x xj)) j.property
       exact ⟨⟨g,gE⟩,(native j ⟨g,gE⟩).mpr h⟩)
     have gathered j (ji : M.mem j i) : ∃ g, M.mem g U.val ∧ Co_range_prefix_d W Θ z B j g := by
       let j₀ : N.Domain := ⟨j,trE i iE j ji⟩
-      obtain ⟨g,gu,h⟩ := collect j₀ ((mem j₀ a).mpr ji)
+      obtain_dep ⟨g,gu,h⟩ := collect j₀ ((mem j₀ a).mpr ji)
       exact ⟨g.val,(mem g U).mp gu,(native j₀ g).mp h⟩
     let δ : Delta0UnarySchema 6 := {
       code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
@@ -140,7 +140,7 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
       simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l Z.1,co_range_prefix_sat_l kp,co_range_value_sat_l kp]
       rfl
-    obtain ⟨F,fE,cut⟩ := il_delta_separate_l Z srcE trE kE δ η
+    obtain_dep ⟨F,fE,cut⟩ := il_delta_separate_l Z srcE trE kE δ η
       (Fin.cases iE (Fin.cases wE (Fin.cases θE (Fin.cases zE (Fin.cases bE
         (Fin.cases U.property (fun n => Fin.elim0 n))))))) pE
     have val {j g y} (ji : M.mem j i) (yW : M.mem y W) (h : Co_range_prefix_d W Θ z B j g) :
@@ -150,27 +150,27 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
     have agrees j (ji : M.mem j i) y (yW : M.mem y W) : Rd_entry_d j y F ↔ Rd_entry_d j y H := by
       constructor
       · rintro ⟨p,hp,pF⟩
-        obtain ⟨j',j'i,y',y'W,hp',g,_,h,hv⟩ := (read p).mp ((cut p).mp pF).2
+        obtain_dep ⟨j',j'i,y',y'W,hp',g,_,h,hv⟩ := (read p).mp ((cut p).mp pF).2
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp' hp
         exact (val ji yW h).mp hv
       · intro jy
-        obtain ⟨g,gU,h⟩ := gathered j ji
-        obtain ⟨p,hp⟩ := (I).total j y
+        obtain_dep ⟨g,gU,h⟩ := gathered j ji
+        obtain_dep ⟨p,hp⟩ := (I).total j y
         exact ⟨p,hp,(cut p).mpr ⟨(prod p).mpr ⟨j,y,iα j ji,yW,hp⟩,
           (read p).mpr ⟨j,ji,y,yW,hp,g,gU,h,(val ji yW h).mpr jy⟩⟩⟩
     refine ⟨F,fE,fun p pF => ?_,fun j ji y yW => ?_⟩
-    · obtain ⟨j,ji,y,yW,hp,_⟩ := (read p).mp ((cut p).mp pF).2
+    · obtain_dep ⟨j,ji,y,yW,hp,_⟩ := (read p).mp ((cut p).mp pF).2
       exact ⟨j,ji,y,yW,hp⟩
     · exact (agrees j ji y yW).trans ((whole.2 j (iα j ji) y yW).trans
         (co_range_value_congr_l sub yW (fun t tj => agrees t (oi.transitive j ji t tj))).symm)))
-  obtain ⟨F,fE,h⟩ := (sat α).mp (collectAll α) ord (fun _ x => x) αE
+  obtain_dep ⟨F,fE,h⟩ := (sat α).mp (collectAll α) ord (fun _ x => x) αE
   have agrees := co_range_prefix_agree_l Z sub ord (fun _ x => x) h whole
   have eq : F = H := Z.1.eq_of_same_members F H fun p => ⟨fun pF => by
-    obtain ⟨j,jα,y,yW,jy⟩ := h.1 p pF
-    obtain ⟨q,qjy,qH⟩ := (agrees j jα y yW).mp ⟨p,jy,pF⟩
+    obtain_dep ⟨j,jα,y,yW,jy⟩ := h.1 p pF
+    obtain_dep ⟨q,qjy,qH⟩ := (agrees j jα y yW).mp ⟨p,jy,pF⟩
     exact kpair_unique_l M Z.1 qjy jy ▸ qH,fun pH => by
-    obtain ⟨j,jα,y,yW,jy⟩ := whole.1 p pH
-    obtain ⟨q,qjy,qF⟩ := (agrees j jα y yW).mpr ⟨p,jy,pH⟩
+    obtain_dep ⟨j,jα,y,yW,jy⟩ := whole.1 p pH
+    obtain_dep ⟨q,qjy,qF⟩ := (agrees j jα y yW).mpr ⟨p,jy,pH⟩
     exact kpair_unique_l M Z.1 qjy jy ▸ qF⟩
   exact eq ▸ fE
 
@@ -199,10 +199,10 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     · have e := Z.1.eq_of_same_members i l eq
       exact diag.map_l Z (e.symm ▸ diag.order.refl l lα)
   have inLast {i f x y} (iα : M.mem i α) (hf : It_map_d G i l f) (hy : Rd_entry_d x y f) : M.mem y W := by
-    obtain ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
+    obtain_dep ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
     exact (diag.elementary i l f d D S b W V hf id lb sd last.1).1.1.output_mem_of_pairMember hy
-  obtain ⟨B,rb⟩ := rd_fun_exists_l kp .range j j j
-  obtain ⟨U,prod⟩ := rd_fun_exists_l kp .prod α W W
+  obtain_dep ⟨B,rb⟩ := rd_fun_exists_l kp .range j j j
+  obtain_dep ⟨U,prod⟩ := rd_fun_exists_l kp .prod α W W
   let ρ : Env M 4 := ⟨fun q => [α,W,G,l].get q,fun _ => l⟩
   let φ : UnarySchema 4 := {
     code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
@@ -214,69 +214,69 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l Z.1,it_map_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
-  obtain ⟨A,cut⟩ := ZF.separation_exists_d Z φ ρ U
+  obtain_dep ⟨A,cut⟩ := ZF.separation_exists_d Z φ ρ U
   have read i y : Rd_entry_d i y A ↔ M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
     constructor
     · rintro ⟨p,hp,pA⟩
-      obtain ⟨i',i'α,y',_,code,hit⟩ := (sat p).mp ((cut p).mp pA).2
+      obtain_dep ⟨i',i'α,y',_,code,hit⟩ := (sat p).mp ((cut p).mp pA).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code hp
       exact ⟨i'α,hit⟩
     · rintro ⟨iα,f,x,hf,xy⟩
-      obtain ⟨p,hp⟩ := (I).total i y
+      obtain_dep ⟨p,hp⟩ := (I).total i y
       have yW := inLast iα hf xy
       exact ⟨p,hp,(cut p).mpr ⟨(prod p).mpr ⟨i,y,iα,yW,hp⟩,(sat p).mpr ⟨i,iα,y,yW,hp,f,x,hf,xy⟩⟩⟩
   have atTail {i f} (hf : It_map_d G i l f) y : Rd_entry_d i y A ↔ ∃ x, Rd_entry_d x y f := by
     constructor
     · intro h
-      obtain ⟨_,g,x,hg,xy⟩ := (read i y).mp h
+      obtain_dep ⟨_,g,x,hg,xy⟩ := (read i y).mp h
       exact ⟨x,(diag.map_unique_l Z hg hf) ▸ xy⟩
     · rintro ⟨x,xy⟩
       exact (read i y).mpr ⟨(diag.order.bound i l (diag.map_bound_l Z hf)).1,f,x,hf,xy⟩
   have base y : Rd_entry_d z y A ↔ M.mem y B := (atTail zj y).trans (rb y).symm
   have limit {i} (iα : M.mem i α) (lim : M.IsLimitOrdinal i) y :
       Rd_entry_d i y A ↔ ∃ t, M.mem t i ∧ Rd_entry_d t y A := by
-    obtain ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
-    obtain ⟨f,hf⟩ := tailOf iα
+    obtain_dep ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
+    obtain_dep ⟨f,hf⟩ := tailOf iα
     exact (atTail hf y).trans ((co_strength_limit_image_l Z diag linear limits iα lim id sd lb last.1 hf y).trans
       (exists_congr fun t => and_congr_right fun ti =>
         (and_iff_right (oα.transitive i iα t ti)).symm.trans (read t y).symm))
-  obtain ⟨F,inc,trace,fix⟩ := co_history_regular_l Z hw diag linear zero zc root stage steps limits
+  obtain_dep ⟨F,inc,trace,fix⟩ := co_history_regular_l Z hw diag linear zero zc root stage steps limits
   have Θord := inc.1.2 l lα Θ ((trace l Θ).mpr ⟨lα,j,zj,κΘ⟩)
   have successor {i t} (iα : M.mem i α) (si : M.SuccessorOf i t) y :
       Rd_entry_d i y A ↔ ∃ u, M.mem u Θ ∧ (∀ x, M.mem x Θ → (M.mem x u ↔ Rd_entry_d t x A)) ∧
         ∃ f, M.mem f W ∧ Rd_entry_d t f A ∧ (∃ B, M.mem B W ∧ Fn0_d Θ B f) ∧ Rd_entry_d u y f := by
     have ti := si.predecessor_mem
     have tα := oα.transitive i iα t ti
-    obtain ⟨d,D,S,td,trD,sd⟩ := stage t tα
-    obtain ⟨a,Y,T',ia,trY,sy⟩ := stage i iα
-    obtain ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα tα
-    obtain ⟨u,J',P',κu,jJ,pP,row⟩ := root.image_l Z hw trD sd
+    obtain_dep ⟨d,D,S,td,trD,sd⟩ := stage t tα
+    obtain_dep ⟨a,Y,T',ia,trY,sy⟩ := stage i iα
+    obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα tα
+    obtain_dep ⟨u,J',P',κu,jJ,pP,row⟩ := root.image_l Z hw trD sd
       (diag.elementary z t p c X R d D S zp zc td root.model.1 sd.1)
-    obtain ⟨g,tg⟩ := diag.map_l Z (linear t i iα ti)
-    obtain ⟨r,tr⟩ := tailOf tα
-    obtain ⟨s,is⟩ := tailOf iα
+    obtain_dep ⟨g,tg⟩ := diag.map_l Z (linear t i iα ti)
+    obtain_dep ⟨r,tr⟩ := tailOf tα
+    obtain_dep ⟨s,is⟩ := tailOf iα
     have tm := diag.elementary t l r d D S b W V tr td lb sd.1 last.1
     have sm := diag.elementary i l s a Y T' b W V is ia lb sy.1 last.1
     have gm := diag.elementary t i g d D S a Y T' tg td ia sd.1 sy.1
     have comp : It_comp_d g s r := ⟨tm.1.1.1.1,fun x y => ⟨fun xy => by
-      obtain ⟨v,vY,xv⟩ := gm.1.1.2.2 x (tm.1.1.input_mem_of_pairMember xy)
-      obtain ⟨w,_,vw⟩ := sm.1.1.2.2 v vY
+      obtain_dep ⟨v,vY,xv⟩ := gm.1.1.2.2 x (tm.1.1.input_mem_of_pairMember xy)
+      obtain_dep ⟨w,_,vw⟩ := sm.1.1.2.2 v vY
       exact ⟨v,xv,(tm.1.1.1.2 x w y (diag.comp t i l g s r tg is tr x v w xv vw) xy) ▸ vw⟩,
       fun ⟨v,xv,vy⟩ => diag.comp t i l g s r tg is tr x v y xv vy⟩⟩
     have ut := (trace t u).mpr ⟨tα,p,zp,κu⟩
-    obtain ⟨U,_,step⟩ := steps.2 i t iα si
+    obtain_dep ⟨U,_,step⟩ := steps.2 i t iα si
     have cert := step p u J' d D S a Y T' g zp κu jJ td sd.1 ia sy.1 tg
-    obtain ⟨v,vY,uv⟩ := gm.1.1.2.2 u row.kappa_mem
-    obtain ⟨q,zq⟩ := il_root_map_l Z diag linear zero zα iα
+    obtain_dep ⟨v,vY,uv⟩ := gm.1.1.2.2 u row.kappa_mem
+    obtain_dep ⟨q,zq⟩ := il_root_map_l Z diag linear zero zα iα
     have vi := (trace i v).mpr ⟨iα,q,zq,diag.comp z t i p g q zp tg zq κ u v κu uv⟩
-    obtain ⟨v',uv',lt,_,_,_⟩ := co_succ_seed_l Z hw trD sd row.kp row.kappa_mem row.power_mem row.ideal_mem
+    obtain_dep ⟨v',uv',lt,_,_,_⟩ := co_succ_seed_l Z hw trD sd row.kp row.kappa_mem row.power_mem row.ideal_mem
       row.limit row.theory row.power row.bounded row.ideal row.normal trY sy cert
     have us := fix i l s v u is vi ((gm.1.1.1.2 u v' v uv' uv) ▸ lt)
-    obtain ⟨w,_,uw⟩ := tm.1.1.2.2 u row.kappa_mem
+    obtain_dep ⟨w,_,uw⟩ := tm.1.1.2.2 u row.kappa_mem
     have uΘ : Rd_entry_d u Θ r := (jm.1.1.1.2 κ w Θ (diag.comp z t l p r j zp tr zj κ u w κu uw) κΘ) ▸ uw
-    obtain ⟨C,rC⟩ := rd_fun_exists_l kp .range r r r
-    obtain ⟨V',sV⟩ := rd_fun_exists_l kp .range s s s
-    obtain ⟨ltΘ,initial,eval⟩ := co_strength_image_next_l Z hw row trY sy cert trW last sm us comp uΘ
+    obtain_dep ⟨C,rC⟩ := rd_fun_exists_l kp .range r r r
+    obtain_dep ⟨V',sV⟩ := rd_fun_exists_l kp .range s s s
+    obtain_dep ⟨ltΘ,initial,eval⟩ := co_strength_image_next_l Z hw row trY sy cert trW last sm us comp uΘ
       (fun x xu => fix t l r u x tr ut xu) rC sV
     have initial' x (xΘ : M.mem x Θ) : M.mem x u ↔ Rd_entry_d t x A :=
       (initial x).trans (((and_iff_left xΘ).trans (rC x)).trans (atTail tr x).symm)
@@ -293,7 +293,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
       exact funVal.mpr (eq ▸ ev)⟩
   have whole : Co_range_prefix_d W Θ z B α A := by
     refine ⟨fun p pa => ?_,fun i iα y _ => ⟨?_,?_⟩⟩
-    · obtain ⟨i,iα,y,yW,hp,_⟩ := (sat p).mp ((cut p).mp pa).2
+    · obtain_dep ⟨i,iα,y,yW,hp,_⟩ := (sat p).mp ((cut p).mp pa).2
       exact ⟨i,iα,y,yW,hp⟩
     · intro iy
       rcases (oα.mem iα).classify Z.1 with empty | ⟨t,_,si⟩ | lim
@@ -313,7 +313,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     · exact (co_critical_index_l Z inc ((trace l Θ).mpr ⟨lα,j,zj,κΘ⟩) gt).elim
   let N := smdl_structure_l I (R := L) srcE.1.2.1
   let l₀ : N.Domain := ⟨l,lE⟩
-  obtain ⟨s,hs⟩ := KP.exists_insert kE l₀ l₀
+  obtain_dep ⟨s,hs⟩ := KP.exists_insert kE l₀ l₀
   have mem := smem_member_l I srcE.1 srcE.2
   have ah : M.SuccessorOf s.val l := by
     intro x
@@ -350,19 +350,19 @@ theorem co_strength_range_table_row_l {ω α T Q G i l a Y S b W V f A e E L : M
     code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 2 := ⟨Fin.cases i (fun _ => A),fun _ => A⟩
-  obtain ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
+  obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
     (Fin.cases iE (Fin.cases aE (fun n => Fin.elim0 n))) wE
   have range : M.IsRangeOf I C f := by
     intro y
     have eq : φ.toUnarySchema.denote ρ y ↔ Rd_entry_d i y A := readₛ rd_entry0_sat_l Z.1 ..
     constructor
     · intro yC
-      obtain ⟨_,g,x,ig,xy⟩ := (read i y).mp (eq.mp ((cut y).mp yC).2)
+      obtain_dep ⟨_,g,x,ig,xy⟩ := (read i y).mp (eq.mp ((cut y).mp yC).2)
       exact ⟨x,(diag.map_unique_l Z ig is) ▸ xy⟩
     · rintro ⟨x,xy⟩
       exact (cut y).mpr ⟨tail.1.1.output_mem_of_pairMember xy,eq.mpr ((read i y).mpr
         ⟨(diag.order.bound i l (diag.map_bound_l Z is)).1,f,x,is,xy⟩)⟩
-  obtain ⟨yE,fE,_⟩ := co_strength_range_collapse_l Z hw trY row last tail trE srcE kE
+  obtain_dep ⟨yE,fE,_⟩ := co_strength_range_collapse_l Z hw trY row last tail trE srcE kE
     (Co_zf_core_d.separates_l core) cE range
   exact ⟨yE,fE⟩
 
@@ -384,13 +384,13 @@ theorem co_strength_history_data_inside_l {ω α T Q G z c X R κ J P H l b W V 
       (∀ i a Y S f, Rd_entry_d i a Q → M.TransitiveSet Y → Smem_d I a Y S →
         It_map_d G i l f → M.mem Y E ∧ M.mem f E) ∧
       ∀ i k U, M.mem i α → M.SuccessorOf i k → Rd_entry_d i U H → M.mem U E := by
-  obtain ⟨αE,A,aE,read⟩ := co_strength_range_history_l Z hw diag hα linear zero zc root
+  obtain_dep ⟨αE,A,aE,read⟩ := co_strength_range_history_l Z hw diag hα linear zero zc root
     stage steps limits lb trW last zj κΘ trE srcE kE wE jE
   have recover i a Y S f (ia : Rd_entry_d i a Q) (tr : M.TransitiveSet Y) (row : Smem_d I a Y S)
       (is : It_map_d G i l f) : M.mem Y E ∧ M.mem f E := by
     have iα := (diag.order.bound i l (diag.map_bound_l Z is)).1
     exact co_strength_range_table_row_l Z hw diag ia tr row lb last is trE srcE kE core (trE α αE i iα) wE aE read
-  refine ⟨αE,A,aE,read,recover,fun i k U iα sk iu => ?_⟩
+  refine_pack ⟨αE,A,aE,read,recover,fun i k U iα sk iu => ?_⟩
   have kα := diag.order.ordinal.transitive i iα k sk.predecessor_mem
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩
   have ik : Rd_entry_d i l T := by
@@ -398,13 +398,13 @@ theorem co_strength_history_data_inside_l {ω α T Q G z c X R κ J P H l b W V 
     · exact linear i l hα.predecessor_mem il
     · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem
   have ki := linear k i iα sk.predecessor_mem
-  obtain ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα kα
-  obtain ⟨r,kr⟩ := diag.map_l Z (diag.order.trans k i l ki ik)
-  obtain ⟨a,Y,S,ka,trY,row⟩ := stage k kα
-  obtain ⟨u,_,P',κu,_,pP,params⟩ := root.image_l Z hw trY row
+  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα kα
+  obtain_dep ⟨r,kr⟩ := diag.map_l Z (diag.order.trans k i l ki ik)
+  obtain_dep ⟨a,Y,S,ka,trY,row⟩ := stage k kα
+  obtain_dep ⟨u,_,P',κu,_,pP,params⟩ := root.image_l Z hw trY row
     (diag.elementary z k p c X R a Y S zp zc ka root.model.1 row.1)
-  obtain ⟨yE,rE⟩ := recover k a Y S r ka trY row kr
-  obtain ⟨U',iu',uE⟩ := co_history_filter_inside_l Z hw diag linear zero zc root stage steps limits
+  obtain_dep ⟨yE,rE⟩ := recover k a Y S r ka trY row kr
+  obtain_dep ⟨U',iu',uE⟩ := co_history_filter_inside_l Z hw diag linear zero zc root stage steps limits
     sk zp kr ki ik κu pP lb last.1 trE srcE kE wE rE
     (trE Y yE u params.kappa_mem) (trE Y yE P' params.power_mem)
   exact (steps.1.2 i U' U iu' iu) ▸ uE

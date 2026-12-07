@@ -1,5 +1,58 @@
-import YesMetaZFC.Model.SetTheory.Multiverse.TruthSyntax
+import YesMetaZFC.Model.SetTheory.Multiverse.EffectiveCodes
+import YesMetaZFC.SetTheory.Descriptive.Coding.SequenceCons
+import YesMetaZFC.Model.SetTheory.Internal.Theory
 
+section _merged_0_TruthSyntax
+/-! # 原一阶 Gödel 码的局部满足关系
+
+每行 (n,S) 给出数码 n 在哪些绑定变量赋值下为真，自由参数列 f 固定。
+子公式的行只需同属一张模型内部的表。对标准公式，结构归纳确定每一行的含义；
+这样无需假定观察者对自己宇宙有真谓词，也不要求其 ω 标准。
+-/
+
+namespace YesMetaZFC.SetTheory.Multiverse.GhTruth
+open Definitional.Project Internal Descriptive
+universe u
+variable {H : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation H)
+set_predicate_rule edge := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule eqv := Formula.satisfies_extensionalEq_iff_eq
+set_predicate_rule num := num_sat_l
+
+/-- 四列依次读取标签、左操作数、右操作数和原配对右分量。 -/
+set_predicate Var_d / var_m (g:4 f b t x) in H using I :=
+  ⟪∃ k i, edge(t,k,g[0]) ∧ edge(t,i,g[3]) ∧
+    ((num[0](k) ∧ edge(i,x,b)) ∨ (num[1](k) ∧ edge(i,x,f)))⟫
+
+variable (k : Nat) in
+set_predicate Test_d / test_m (g:4 X R E z f l r A B b) in H using I, k :=
+  ⟪if (k == 0) then ¬ eqv(b,b) else if (k == 1) then eqv(b,b)
+    else if (k == 2) then (∃ x y, Var_d(g,f,b,l,x) ∧ Var_d(g,f,b,r,y) ∧ edge(x,y,R))
+    else if (k == 3) then (∃ x, Var_d(g,f,b,l,x) ∧ Var_d(g,f,b,r,x))
+    else if (k == 4) then ¬ b ∈ A
+    else if (k == 5) then (b ∈ A ∧ b ∈ B) else if (k == 6) then (b ∈ A ∨ b ∈ B)
+    else if (k == 7) then (b ∈ A → b ∈ B) else if (k == 8) then (b ∈ A ↔ b ∈ B)
+    else if (k == 9) then (∀ x ∈ X, ∀ a ∈ E, cons_sat_l(z,x,b,a) → a ∈ A)
+    else ∃ x ∈ X, ∃ a ∈ E, cons_sat_l(z,x,b,a) ∧ a ∈ A⟫
+
+variable (k : Nat) in
+set_predicate Line_d / line_m (g:4 X R E z f Q n S) in H using I, k :=
+  ⟪∃ o l r A B, edge(n,o,g[0]) ∧ num(o) ∧ edge(n,l,g[1]) ∧ edge(n,r,g[2]) ∧
+    (if (k < 4) then eqv(n,n) else (edge(l,A,Q) ∧ edge(r,B,Q))) ∧
+    ∀ b ∈ E, b ∈ S ↔ test_sat_l(g,X,R,E,z,f,l,r,A,B,b)⟫
+
+set_predicate Table_d / table_m (g:4 X R E z f Q) in H using I :=
+  ⟪∀ n S, edge(n,S,Q) → ⋁ˡ k ∈ List.range 11, line_sat_l[k](g,X,R,E,z,f,Q,n,S)⟫
+
+set_predicate Row_d / row_m (g:4 X R E z f n S) in H using I :=
+  ⟪∃ Q, Table_d(g,X,R,E,z,f,Q) ∧ edge(n,S,Q)⟫
+
+set_predicate True_d / true_m (g:4 X R E z f n b) in H using I :=
+  ⟪∃ S, Row_d(g,X,R,E,z,f,n,S) ∧ b ∈ S⟫
+
+end YesMetaZFC.SetTheory.Multiverse.GhTruth
+end _merged_0_TruthSyntax
+
+section _merged_1_TruthTable
 /-! # 满足表的行规则
 
 子表合并后可以添入一个父行。任意合格表中的标准行也满足同一个局部规则。
@@ -10,7 +63,7 @@ open Definitional.Project Internal
 universe u
 variable {H : Structure.{u}} {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation H}
 
-def column_l (j : Fin 4) : Nat → Nat :=
+noncomputable def column_l (j : Fin 4) : Nat → Nat :=
   [GhSyntax.tag, GhSyntax.left, GhSyntax.right, GhSyntax.rest].get j
 
 attribute [local irreducible] GhSyntax.tag GhSyntax.left GhSyntax.right GhSyntax.rest
@@ -28,8 +81,8 @@ variable {g : Fin 4 → H.Domain} {X R E z f : H.Domain}
 
 private theorem line_weaken_l {k Q Q' n S} (h : H.MemberSubset Q Q')
     (line : Line_d I k g X R E z f Q n S) : Line_d I k g X R E z f Q' n S := by
-  obtain ⟨o, a, b, A, B, ho, tag, ha, hb, sub, read⟩ := line
-  refine ⟨o, a, b, A, B, ho, tag, ha, hb, ?_, read⟩
+  obtain_dep ⟨o, a, b, A, B, ho, tag, ha, hb, sub, read⟩ := line
+  refine_pack ⟨o, a, b, A, B, ho, tag, ha, hb, ?_, read⟩
   by_cases e : k < 4
   · simp [e]
   · simp only [e, decide_false, Bool.false_eq_true, ite_false] at sub ⊢
@@ -45,32 +98,32 @@ private theorem row_insert_l (Z : H.Models ZF) {k l r S A B n : H.Domain} {i : N
   have base : ∃ Q, Table_d I g X R E z f Q ∧
       (i < 4 ∨ H.PairMember I l A Q ∧ H.PairMember I r B Q) := by
     rcases children with small | ⟨⟨L, Lt, Lr⟩, ⟨P, Pt, Pr⟩⟩
-    · obtain ⟨Q, empty⟩ := KP.exists_empty K
+    · obtain_dep ⟨Q, empty⟩ := KP.exists_empty K
       exact ⟨Q, fun _ _ ⟨p, _, hp⟩ => (empty p hp).elim, Or.inl small⟩
-    · obtain ⟨Q, union⟩ := KP.exists_unionOfTwo K L P
+    · obtain_dep ⟨Q, union⟩ := KP.exists_unionOfTwo K L P
       have LQ : H.MemberSubset L Q := fun p h => (union p).mpr (.inl h)
       have PQ : H.MemberSubset P Q := fun p h => (union p).mpr (.inr h)
       refine ⟨Q, ?_, Or.inr ⟨Lr.imp fun p h => ⟨h.1, LQ p h.2⟩, Pr.imp fun p h => ⟨h.1, PQ p h.2⟩⟩⟩
       rintro a b ⟨p, hp, mem⟩
       rcases (union p).mp mem with h | h
-      · obtain ⟨j, hj, line⟩ := Lt a b ⟨p, hp, h⟩
+      · obtain_dep ⟨j, hj, line⟩ := Lt a b ⟨p, hp, h⟩
         exact ⟨j, hj, line_weaken_l LQ line⟩
-      · obtain ⟨j, hj, line⟩ := Pt a b ⟨p, hp, h⟩
+      · obtain_dep ⟨j, hj, line⟩ := Pt a b ⟨p, hp, h⟩
         exact ⟨j, hj, line_weaken_l PQ line⟩
-  obtain ⟨Q, Qt, children⟩ := base
-  obtain ⟨p, hp⟩ := I.total n S
-  obtain ⟨D, sing⟩ := KP.exists_singleton K p
-  obtain ⟨U, union⟩ := KP.exists_unionOfTwo K Q D
+  obtain_dep ⟨Q, Qt, children⟩ := base
+  obtain_dep ⟨p, hp⟩ := I.total n S
+  obtain_dep ⟨D, sing⟩ := KP.exists_singleton K p
+  obtain_dep ⟨U, union⟩ := KP.exists_unionOfTwo K Q D
   have QU : H.MemberSubset Q U := fun q h => (union q).mpr (.inl h)
   refine ⟨U, ?_, ⟨p, hp, (union p).mpr (.inr ((sing p).mpr rfl))⟩⟩
   rintro a b ⟨q, hq, mem⟩
   rcases (union q).mp mem with h | h
-  · obtain ⟨j, hj, line⟩ := Qt a b ⟨q, hq, h⟩
+  · obtain_dep ⟨j, hj, line⟩ := Qt a b ⟨q, hq, h⟩
     exact ⟨j, hj, line_weaken_l QU line⟩
   · have eq := (sing q).mp h
     subst q
     obtain ⟨rfl, rfl⟩ := I.injective hq hp
-    refine ⟨i, List.mem_range.mpr hi, k, l, r, A, B, ht, hk, hl, hr, ?_, read⟩
+    refine_pack ⟨i, List.mem_range.mpr hi, k, l, r, A, B, ht, hk, hl, hr, ?_, read⟩
     by_cases small : i < 4
     · simp [small]
     · have ⟨a, b⟩ := children.resolve_left small
@@ -86,7 +139,7 @@ theorem row_step_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} {S : H
         Test_d I k g X R E z f (v (GhSyntax.left n)) (v (GhSyntax.right n)) A B b) := by
   constructor
   · rintro ⟨Q, table, row⟩
-    obtain ⟨j, _, o, l, r, A, B, ho, hnum, hl, hr, child, read⟩ := table _ _ row
+    obtain_dep ⟨j, _, o, l, r, A, B, ho, hnum, hl, hr, child, read⟩ := table _ _ row
     have ot := (D.read_l 0 n o).mp ho
     change o = v (GhSyntax.tag n) at ot
     rw [tag] at ot
@@ -118,7 +171,7 @@ theorem test_separation_l (Z : H.Models ZF) (k : Nat) (l r A B : H.Domain) :
     apply test_m_freeClosed
     all_goals first | rfl | intro j; rfl
   let φ : UnarySchema 13 := { code := closedₛ[hF] F }
-  obtain ⟨S, sep⟩ := ZF.separation_exists_d Z φ ρ E
+  obtain_dep ⟨S, sep⟩ := ZF.separation_exists_d Z φ ρ E
   refine ⟨S, fun b hb => (sep b).trans ((and_iff_right hb).trans ?_)⟩
   have test := test_sat_l I k Z.1 (ρ.push b) a
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) .newest
@@ -134,8 +187,9 @@ theorem row_exists_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} (tag
     {A B : H.Domain} (child : k < 4 ∨ Row_d I g X R E z f (v (GhSyntax.left n)) A ∧
       Row_d I g X R E z f (v (GhSyntax.right n)) B) :
     ∃ S, Row_d I g X R E z f (v n) S := by
-  obtain ⟨S, read⟩ := test_separation_l (I := I) (g := g) (X := X) (R := R) (E := E) (z := z) (f := f) Z k
+  obtain_dep ⟨S, read⟩ := test_separation_l (I := I) (g := g) (X := X) (R := R) (E := E) (z := z) (f := f) Z k
     (v (GhSyntax.left n)) (v (GhSyntax.right n)) A B
   exact ⟨S, (row_step_l Z D tag hk).mpr ⟨A, B, child, read⟩⟩
 
 end YesMetaZFC.SetTheory.Multiverse.GhTruth
+end _merged_1_TruthTable

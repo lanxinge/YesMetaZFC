@@ -10,14 +10,14 @@ open Logic.Arithmetic.PrimitiveRecursive (code_m eval_l complete_m primitive_l)
 set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
-local notation "N" => Numeral.value_l (ℳ := A)
+local_alias "N" => Numeral.value_l (ℳ := A)
 
 /-- 取固定标准模数的余数，商仍可在整个模型数域内。 -/
-def rem_d (a : num_l A) (i r : Nat) : Prop :=
+noncomputable def rem_d (a : num_l A) (i r : Nat) : Prop :=
   ∃ q, Division.graph_l a (N (2^(i+1))) q (N r)
 
 /-- 余数位于标准模数的上半区时，第 i 位为 1。 -/
-def bit_d (a : num_l A) (i : Nat) : Prop := ∃ r, rem_d a i r ∧ 2^i ≤ r
+noncomputable def bit_d (a : num_l A) (i : Nat) : Prop := ∃ r, rem_d a i r ∧ 2^i ≤ r
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
@@ -25,19 +25,19 @@ include h
 theorem rem_exists_m (a : num_l A) (i : Nat) : ∃ r, rem_d a i r := by
   have hd : N (2^(i+1)) ≠ zero_l A := fun e =>
     Nat.ne_of_gt (Nat.pow_pos (by decide : 0 < 2)) (Numeral.injective_m (PA.q_models_m h) (n := 0) e)
-  obtain ⟨q,r,hr⟩ := Division.exists_m h a (N (2^(i+1))) hd
-  obtain ⟨j,e⟩ := (Numeral.lt_value_m h _).mp hr.2
+  obtain_dep ⟨q,r,hr⟩ := Division.exists_m h a (N (2^(i+1))) hd
+  obtain_dep ⟨j,e⟩ := (Numeral.lt_value_m h _).mp hr.2
   exact ⟨j.val,q,e ▸ hr⟩
 
 theorem rem_unique_m {a : num_l A} {i r s : Nat} (hr : rem_d a i r) (hs : rem_d a i s) : r = s := by
-  obtain ⟨_, hr⟩ := hr
-  obtain ⟨_, hs⟩ := hs
+  obtain_dep ⟨_, hr⟩ := hr
+  obtain_dep ⟨_, hs⟩ := hs
   exact Numeral.injective_m (PA.q_models_m h) (Division.unique_m h hr hs).2
 
 theorem not_bit_m (a : num_l A) (i : Nat) : ¬ bit_d a i ↔ ∃ r, rem_d a i r ∧ r < 2^i := by
   constructor
   · intro n
-    obtain ⟨r,hr⟩ := rem_exists_m h a i
+    obtain_dep ⟨r,hr⟩ := rem_exists_m h a i
     exact ⟨r,hr,Nat.lt_of_not_ge (fun e => n ⟨r,hr,e⟩)⟩
   · rintro ⟨r,hr,lo⟩ ⟨s,hs,hi⟩
     exact Nat.not_le_of_gt lo ((rem_unique_m h hs hr) ▸ hi)
@@ -57,7 +57,7 @@ theorem numeral_bit_m (a i : Nat) : bit_d (N a) i ↔ a.testBit i = true := by
   · intro b
     exact ⟨_,num_rem_m h a i,Nat.ge_two_pow_of_testBit b⟩
 
-def bit_m (c : code_m) {Γ Δ : SortContext signature_m}
+noncomputable def bit_m (c : code_m) {Γ Δ : SortContext signature_m}
     (i a : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
   .existsE .num (.conj
     (Logic.Arithmetic.PrimitiveRecursive.graph_m c (i.weakenBound sort_m.num) (.bvar .here))
@@ -67,7 +67,7 @@ def bit_m (c : code_m) {Γ Δ : SortContext signature_m}
         (((a.weakenBound sort_m.num).weakenBound sort_m.num).weakenBound sort_m.num)
         (add_m p p) (.bvar (.there .here)) (.bvar .here)) (le_m p (.bvar .here))))))
 
-def read_l (c : code_m) (x a : num_l A) : Prop :=
+noncomputable def read_l (c : code_m) (x a : num_l A) : Prop :=
   StdTrace.read_d (bit_m c (.fvar .here) (.fvar (.there .here))) x a
 
 omit h in
@@ -95,10 +95,10 @@ theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
   constructor
   · rintro ⟨p,rfl,q,r,hr,hl⟩
     rw [d] at hr
-    obtain ⟨j,e⟩ := (Numeral.lt_value_m h _).mp hr.2
+    obtain_dep ⟨j,e⟩ := (Numeral.lt_value_m h _).mp hr.2
     exact ⟨j.val,⟨q,e ▸ hr⟩,(le j.val).mp (e ▸ hl)⟩
   · rintro ⟨r,⟨q,hr⟩,hl⟩
-    exact ⟨_,rfl,q,N r,d.symm ▸ hr,(le r).mpr hl⟩
+    exact_pack ⟨_,rfl,q,N r,d.symm ▸ hr,(le r).mpr hl⟩
 
 theorem read_numeral_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i) (a : num_l A) (i : Nat) :
     read_l c (N i) a ↔ bit_d a i :=
@@ -112,7 +112,7 @@ theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
   induction n with
   | zero => exact ⟨0, by decide, fun i hi => (Nat.not_lt_zero i hi).elim⟩
   | succ n ih =>
-    obtain ⟨a,ha,hs⟩ := ih
+    obtain_dep ⟨a,ha,hs⟩ := ih
     have f : a.testBit n = false := Nat.testBit_lt_two_pow ha
     by_cases pn : P n
     · refine ⟨2^n+a, by rw [Nat.pow_succ, Nat.mul_two]; omega, fun i hi => ?_⟩
@@ -131,14 +131,14 @@ theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
 theorem std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :
     ∃ a : num_l A, ∀ i : Nat, bit_d a i ↔ φ.satisfies (ρ.pushFree (N i)) := by
-  obtain ⟨c, hc⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)
+  obtain_dep ⟨c, hc⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)
   let β : OpenFormula signature_m [.num,.num] := bit_m c (.fvar .here) (.fvar (.there .here))
   have read (a : num_l A) (i : Nat) : StdTrace.read_d β (N i) a ↔ bit_d a i :=
     bit_sat_m h c (congrFun hc) _ _ _ i rfl
   have finite (P : Nat → Prop) (n : Nat) : ∃ a, ∀ i < n, StdTrace.read_d β (N i) a ↔ P i := by
-    obtain ⟨a,_,ha⟩ := pack_bits_m P n
+    obtain_dep ⟨a,_,ha⟩ := pack_bits_m P n
     exact ⟨N a, fun i hi => (read _ i).trans ((numeral_bit_m h a i).trans (ha i hi))⟩
-  obtain ⟨a,ha⟩ := StdTrace.code_m h non β finite φ ρ
+  obtain_dep ⟨a,ha⟩ := StdTrace.code_m h non β finite φ ρ
   exact ⟨a, fun i => (read a i).symm.trans (ha i)⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.StdBit

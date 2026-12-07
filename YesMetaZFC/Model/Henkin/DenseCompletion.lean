@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Henkin.Construction
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 同时满足可数稠密要求的 Henkin 完成 -/
 namespace YesMetaZFC.Logic.FirstOrder.Completeness.Henkin
@@ -52,13 +53,13 @@ theorem exists_dense_result_m {D : Type x} (s : Schedule σ) (side : Nat → D �
     witnessed := ?_
   }, fun n => (next n (Γ n)).2.val, ?_⟩
   · intro φ
-    obtain ⟨n, _, e⟩ := s.cofinal φ 0
+    obtain_dep ⟨n, _, e⟩ := s.cofinal φ 0
     have h : C (s.sentence n) ∨ C (.neg (s.sentence n)) :=
       (next n (Γ n)).1.decision.imp (fun hm => ⟨n + 1, hm⟩) (fun hm => ⟨n + 1, hm⟩)
     exact (congrArg (fun ψ => C ψ ∨ C (.neg ψ)) e).mp h
   · intro t φ h
     obtain ⟨n, hn⟩ := h
-    obtain ⟨m, hm, e⟩ := s.cofinal (.existsE t φ) n
+    obtain_dep ⟨m, hm, e⟩ := s.cofinal (.existsE t φ) n
     have hi : s.sentence m ∈ (Γ m).sentences := e.symm ▸ monotone hm hn
     obtain ⟨j, hj⟩ := (next m (Γ m)).1.witness t φ e hi
     exact ⟨j, m + 1, hj⟩

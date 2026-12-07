@@ -51,10 +51,10 @@ theorem field_sat_l {n} (ρ : Env ℳ n) (D B : Term n) :
 theorem field_power_l (hKP : ℳ.Models KP) {D B} (hB : ℳ.IsPowerSetOf B D) : Field_d D B := by
   refine ⟨fun A hA => (hB A).mp hA, (hB D).mpr (fun _ h => h), ?_, ?_⟩
   · intro A _
-    obtain ⟨C, hC⟩ := KP.difference_exists_d hKP A D
+    obtain_dep ⟨C, hC⟩ := KP.difference_exists_d hKP A D
     exact ⟨C, (hB C).mpr (fun x hx => ((hC x).mp hx).1), hC⟩
   · intro A C hA _
-    obtain ⟨E, hE⟩ := KP.intersection_exists_d hKP A C
+    obtain_dep ⟨E, hE⟩ := KP.intersection_exists_d hKP A C
     exact ⟨E, (hB E).mpr (fun x hx => (hB A).mp hA x ((hE x).mp hx).1), hE⟩
 
 structure Rel_ultra_d (D B U : ℳ.Domain) : Prop where
@@ -91,7 +91,7 @@ theorem Rel_ultra_d.full_l (hKP : ℳ.Models KP) {D B U} (h : Rel_ultra_d (ℳ :
 
 theorem maximal_relative_l (hKP : ℳ.Models KP) {D B U} (h : Maximal_d (ℳ := ℳ) D U)
     (hB : ℳ.IsPowerSetOf B D) : Rel_ultra_d D B U := by
-  refine ⟨field_power_l hKP hB, h.1.base_l, fun A hA => (hB A).mpr (h.1.1 A hA), ?_, h.2.1, ?_⟩
+  refine_pack ⟨field_power_l hKP hB, h.1.base_l, fun A hA => (hB A).mpr (h.1.1 A hA), ?_, h.2.1, ?_⟩
   · exact fun A C hA hC hAC => h.1.2.2.1 A C hA hAC ((hB C).mp hC)
   · exact fun A C hA _ hC => maximal_decides_d hKP hB h ((hB A).mp hA) hC
 
@@ -99,8 +99,8 @@ theorem Rel_ultra_d.complement_l {D B U A C} (h : Rel_ultra_d (ℳ := ℳ) D B U
     (hA : ℳ.mem A B) (hC : ℳ.mem C B) (hc : ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ ℳ.mem x A) :
     ℳ.mem C U ↔ ¬ ℳ.mem A U := by
   have disjoint (ha : ℳ.mem A U) (hb : ℳ.mem C U) : False := by
-    obtain ⟨E, hE, hEA, hEC⟩ := h.base.meet A C ha hb
-    obtain ⟨x, hx⟩ := h.proper E hE
+    obtain_dep ⟨E, hE, hEA, hEC⟩ := h.base.meet A C ha hb
+    obtain_dep ⟨x, hx⟩ := h.proper E hE
     exact ((hc x).mp (hEC x hx)).2 (hEA x hx)
   exact ⟨fun hC hA => disjoint hA hC, fun hn => (h.decides A C hA hC hc).elim (fun ha => (hn ha).elim) id⟩
 
@@ -109,14 +109,14 @@ theorem Rel_ultra_d.nor_l {D P U A B C} (h : Rel_ultra_d (ℳ := ℳ) D P U)
     (ha : ℳ.mem A P) (hb : ℳ.mem B P) (hc : ℳ.mem C P)
     (hs : ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ (ℳ.mem x A ∨ ℳ.mem x B)) :
     ℳ.mem C U ↔ ¬ (ℳ.mem A U ∨ ℳ.mem B U) := by
-  obtain ⟨A', ha', hA⟩ := h.field.diff A ha
-  obtain ⟨B', hb', hB⟩ := h.field.diff B hb
+  obtain_dep ⟨A', ha', hA⟩ := h.field.diff A ha
+  obtain_dep ⟨B', hb', hB⟩ := h.field.diff B hb
   have inter : ℳ.mem C U ↔ ℳ.mem A' U ∧ ℳ.mem B' U := by
     refine ⟨fun hC => ⟨h.upward C A' hC ha' ?_, h.upward C B' hC hb' ?_⟩, ?_⟩
     · exact fun x hx => (hA x).mpr ⟨((hs x).mp hx).1, fun ha => ((hs x).mp hx).2 (Or.inl ha)⟩
     · exact fun x hx => (hB x).mpr ⟨((hs x).mp hx).1, fun hb => ((hs x).mp hx).2 (Or.inr hb)⟩
     · rintro ⟨hA', hB'⟩
-      obtain ⟨W, hW, hwA, hwB⟩ := h.base.meet A' B' hA' hB'
+      obtain_dep ⟨W, hW, hwA, hwB⟩ := h.base.meet A' B' hA' hB'
       exact h.upward W C hW hc (fun x hx => (hs x).mpr
         ⟨((hA x).mp (hwA x hx)).1, fun h => h.elim ((hA x).mp (hwA x hx)).2 ((hB x).mp (hwB x hx)).2⟩)
   exact inter.trans ((and_congr (h.complement_l ha ha' hA) (h.complement_l hb hb' hB)).trans

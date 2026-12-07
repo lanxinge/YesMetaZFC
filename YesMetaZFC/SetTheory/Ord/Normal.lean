@@ -9,14 +9,14 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `sequence` 是长度为 `length` 的序数值序列。 -/
-def IsOrdinalValuedSequence {ℳ : Structure.{u}}
+noncomputable def IsOrdinalValuedSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsSequenceOfLength 𝕀 sequence length ∧
     ∀ index, ℳ.mem index length →
       ∀ value, ℳ.PairMember 𝕀 index value sequence →
         ℳ.IsOrdinal value
 /-- `sequence` 是不下降序数序列。 -/
-def IsNondecreasingOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def IsNondecreasingOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
     ∀ left, ℳ.mem left length →
@@ -26,7 +26,7 @@ def IsNondecreasingOrdinalSequence {ℳ : Structure.{u}}
           ℳ.PairMember 𝕀 right rightValue sequence →
             leftValue = rightValue ∨ ℳ.mem leftValue rightValue
 /-- `sequence` 是严格递增序数序列。 -/
-def IsIncreasingOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def IsIncreasingOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
     ∀ left, ℳ.mem left length →
@@ -36,7 +36,7 @@ def IsIncreasingOrdinalSequence {ℳ : Structure.{u}}
           ℳ.PairMember 𝕀 right rightValue sequence →
             ℳ.mem leftValue rightValue
 /-- `limit` 是序数值序列全部值的上确界。 -/
-def IsOrdinalSequenceLimit {ℳ : Structure.{u}}
+noncomputable def IsOrdinalSequenceLimit {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (limit sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal limit ∧
     ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
@@ -44,12 +44,12 @@ def IsOrdinalSequenceLimit {ℳ : Structure.{u}}
         ℳ.IsRangeOf 𝕀 range sequence ∧
           ℳ.IsUnionOf limit range
 /-- `limit` 是不下降序数序列的极限。 -/
-def IsLimitOfNondecreasingOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def IsLimitOfNondecreasingOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (limit sequence length : ℳ.Domain) : Prop :=
   ℳ.IsNondecreasingOrdinalSequence 𝕀 sequence length ∧
     ℳ.IsOrdinalSequenceLimit 𝕀 limit sequence length
 /-- 序列在定义域内的每个非零极限位置都等于此前值域的并。 -/
-def IsContinuousOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def IsContinuousOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinalValuedSequence 𝕀 sequence length ∧
     ∀ index, ℳ.mem index length →
@@ -61,32 +61,32 @@ def IsContinuousOrdinalSequence {ℳ : Structure.{u}}
             ℳ.IsRangeOf 𝕀 range restriction ∧
               ℳ.IsUnionOf value range
 /-- `sequence` 是严格递增且连续的序数序列。 -/
-def IsNormalOrdinalSequence {ℳ : Structure.{u}}
+noncomputable def IsNormalOrdinalSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsIncreasingOrdinalSequence 𝕀 sequence length ∧
     ℳ.IsContinuousOrdinalSequence 𝕀 sequence length
 /-- `function` 是序数类上的全定义、单值且序数值类函数。 -/
-def IsOrdinalClassFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable def IsOrdinalClassFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ℳ.IsClassFunctionOnOrdinals function ∧
     ∀ α value,
       ℳ.IsOrdinal α → function α value →
         ℳ.IsOrdinal value
 /-- `function` 在序数类上严格递增。 -/
-def IsIncreasingOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable def IsIncreasingOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ∀ left right,
     ℳ.IsOrdinal left → ℳ.IsOrdinal right → ℳ.mem left right →
       ∀ leftValue rightValue,
         function left leftValue → function right rightValue →
           ℳ.mem leftValue rightValue
 /-- `function` 在每个非零极限序数处等于此前值集合的并。 -/
-def IsContinuousOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable def IsContinuousOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ∀ α value,
     ℳ.IsLimitOrdinal α ∧ function α value →
       ∃ range, (∀ member, ℳ.mem member range ↔
           ∃ input, ℳ.mem input α ∧ function input member) ∧
         ℳ.IsUnionOf value range
 /-- `function` 是序数类上的正规函数。 -/
-def IsNormalOrdinalFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable def IsNormalOrdinalFunction (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ℳ.IsOrdinalClassFunction function ∧
     ℳ.IsIncreasingOnOrdinals function ∧
       ℳ.IsContinuousOnOrdinals function

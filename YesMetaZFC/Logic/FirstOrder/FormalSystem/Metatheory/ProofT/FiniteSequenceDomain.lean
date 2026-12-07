@@ -20,23 +20,23 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 从 `start` 开始的有限图的标准定义域候选。 -/
-def finite_sequence_graph_domain_term {bound free : SetContext}
+noncomputable def finite_sequence_graph_domain_term {bound free : SetContext}
     (start : Nat) (elements : List (SetTerm bound free)) : SetTerm bound free :=
   numₘ(start + elements.length)
 
 /-- 有限图定义域等于其标准 numeral 的对象条件。 -/
-def finite_sequence_graph_domain_condition {bound free : SetContext}
+noncomputable def finite_sequence_graph_domain_condition {bound free : SetContext}
     (start : Nat) (elements : List (SetTerm bound free))
     (graph : SetTerm bound free) : SetFormula bound free :=
   domₘ(graph) ≐ₘ finite_sequence_graph_domain_term start elements
 
 /-- 有限图在给定坐标取给定值的对象条件。 -/
-def finite_sequence_graph_value_condition {bound free : SetContext}
+noncomputable def finite_sequence_graph_value_condition {bound free : SetContext}
     (graph index value : SetTerm bound free) : SetFormula bound free :=
   ⟨index, value⟩ₘ ∈ₘ graph
 
 /-- 有限图的定义域合同。 -/
-def finite_sequence_graph_domain_spec {bound free : SetContext}
+noncomputable def finite_sequence_graph_domain_spec {bound free : SetContext}
     (start : Nat) (elements : List (SetTerm bound free))
     (graph : SetTerm bound free) : SetFormula bound free :=
   finite_sequence_condition graph ∧ₘ

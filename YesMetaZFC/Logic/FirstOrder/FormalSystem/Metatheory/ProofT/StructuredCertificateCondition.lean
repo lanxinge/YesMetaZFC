@@ -35,7 +35,7 @@ set_option autoImplicit false
 /-! ## 内在参数与上下文提升 -/
 
 /-- 对一个对象项提供逻辑公理分支条件。 -/
-abbrev LogicalCondition := FormulaTemplate.Quaternary
+noncomputable abbrev LogicalCondition := FormulaTemplate.Quaternary
 
 /-- 对象证书 verifier 的最小内在签名。 -/
 structure ObjectVerifier where
@@ -49,7 +49,7 @@ structure CheckedVerifier extends ObjectVerifier where
 namespace CheckedVerifier
 
 /-- 忽略逻辑分支后的基础 verifier 视图。 -/
-def as_object (verifier : CheckedVerifier) : ObjectVerifier where
+noncomputable def as_object (verifier : CheckedVerifier) : ObjectVerifier where
   formula_condition := verifier.formula_condition
   condition := verifier.condition
 
@@ -58,37 +58,37 @@ end CheckedVerifier
 /-! ## 证书标签与载荷边界 -/
 
 /-- 逻辑公理证书标签。 -/
-def logical_certificate_code {bound free : SetContext}
+noncomputable def logical_certificate_code {bound free : SetContext}
     (certificate : SetTerm bound free) : SetTerm bound free :=
   godel_pairₘ(numₘ(0), certificate)
 
 /-- 理论公理证书标签。 -/
-def theory_certificate_code {bound free : SetContext}
+noncomputable def theory_certificate_code {bound free : SetContext}
     (certificate : SetTerm bound free) : SetTerm bound free :=
   godel_pairₘ(numₘ(1), certificate)
 
 /-- MP 证书标签。 -/
-def modus_ponens_certificate_code {bound free : SetContext}
+noncomputable def modus_ponens_certificate_code {bound free : SetContext}
     (implicationIndex premiseIndex : SetTerm bound free) :
     SetTerm bound free :=
   godel_pairₘ(numₘ(2),
     godel_pairₘ(implicationIndex, premiseIndex))
 
 /-- 全称一般化证书标签；载荷依次记录前行索引与抽象后的量词体码。 -/
-def forall_generalization_certificate_code {bound free : SetContext}
+noncomputable def forall_generalization_certificate_code {bound free : SetContext}
     (premiseIndex bodyCode : SetTerm bound free) :
     SetTerm bound free :=
   godel_pairₘ(numₘ(3),
     godel_pairₘ(premiseIndex, bodyCode))
 
 /-- 证书载荷相对当前行证书码的有限界。 -/
-def certificate_payload_bound {bound free : SetContext}
+noncomputable def certificate_payload_bound {bound free : SetContext}
     (certificates index payload : SetTerm bound free) :
     SetFormula bound free :=
   payload ∈ₘ Sₘ(certificates ·ₘ index)
 
 /-- 总证明码坐标相对总码的有限界。 -/
-def proof_code_component_bound {bound free : SetContext}
+noncomputable def proof_code_component_bound {bound free : SetContext}
     (proofCode component : SetTerm bound free) :
     SetFormula bound free :=
   component ∈ₘ Sₘ(proofCode)
@@ -164,7 +164,7 @@ theorem components_unique
 /-! ## 逐行证书条件 -/
 
 /-- MP 分支的内在条件；两个索引由连续的 free binder 直接承载。 -/
-def modus_ponens_line_condition {bound free : SetContext}
+noncomputable def modus_ponens_line_condition {bound free : SetContext}
     (sequence certificates index : SetTerm bound free) :
     SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -199,7 +199,7 @@ def modus_ponens_line_condition {bound free : SetContext}
     index innerWitness
 
 /-- 理论公理分支的内在条件。 -/
-def theory_certificate_line_condition
+noncomputable def theory_certificate_line_condition
     (verifier : ObjectVerifier)
     {bound free : SetContext}
     (sequence certificates index : SetTerm bound free) :
@@ -224,7 +224,7 @@ def theory_certificate_line_condition
 全称一般化分支。前行必须严格早于当前行；量词体由前行公式执行一次
 `abstractFreeTop` 得到，当前行则恰为该体的全称闭包。
 -/
-def forall_generalization_line_condition {bound free : SetContext}
+noncomputable def forall_generalization_line_condition {bound free : SetContext}
     (sequence certificates index : SetTerm bound free) :
     SetFormula bound free :=
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -257,7 +257,7 @@ def forall_generalization_line_condition {bound free : SetContext}
     index bodyWitness
 
 /-- 逻辑、理论、MP 和全称一般化四个分支的内在析取结构。 -/
-def line_condition_with_logical
+noncomputable def line_condition_with_logical
     (verifier : ObjectVerifier)
     {bound free : SetContext}
     (sequence certificates index : SetTerm bound free)
@@ -319,7 +319,7 @@ def line_condition_with_logical
 /-! ## 证明序列与总证明码条件 -/
 
 /-- 证明序列在每个定义域索引处满足公式条件和证书分支条件。 -/
-def sequence_condition
+noncomputable def sequence_condition
     (verifier : ObjectVerifier)
     {bound free : SetContext}
     (sequence certificates : SetTerm bound free)
@@ -348,7 +348,7 @@ def sequence_condition
 四个外层有界存在量词依次绑定证明序列、证书序列、公式码和证书码；
 序列内部轨迹由 `SequenceCondition` 自身闭合，不再把轨迹编号暴露到公共接口。
 -/
-def code_condition_body
+noncomputable def code_condition_body
     (verifier : ObjectVerifier)
     {bound free : SetContext}
     (proofCode conclusion sequence certificates formulaCode certificateCode :
@@ -408,7 +408,7 @@ theorem code_condition_body_substituteMapped
     Formula.LevyBound.membership, VariableSubstitution.liftBound, Term.substituteMapped_weakenBound]
 
 /-- 总证明码四层见证的依赖有界闭包计划。 -/
-def code_condition_plan
+noncomputable def code_condition_plan
     {bound free : SetContext}
     (proofCode : SetTerm bound free) :
     BoundedWitnessPlan free bound
@@ -430,7 +430,7 @@ def code_condition_plan
           (.nil _))))
 
 /-- 总证明码模板在四层 bound 上下文中的矩阵。 -/
-def code_condition_template_body
+noncomputable def code_condition_template_body
     (verifier : ObjectVerifier)
     (logicalCondition : LogicalCondition) :
     SetFormula
@@ -486,14 +486,14 @@ def code_condition_template_body
     sequence certificates formulaCode certificateCode logicalCondition
 
 /-- 总证明码模板的原始四层计划。 -/
-def code_condition_template_plan :
+noncomputable def code_condition_template_plan :
     BoundedWitnessPlan
       [SetSort.set, SetSort.set]
       []
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set] :=
   code_condition_plan (.fvar .here)
 
-def code_condition
+noncomputable def code_condition
     (verifier : ObjectVerifier)
     (logicalCondition : LogicalCondition) : FormulaTemplate.Binary where
   body := bounded_witness_closure code_condition_template_plan
@@ -764,7 +764,7 @@ theorem code_condition_intro
 namespace CheckedVerifier
 
 /-- checked verifier 的逐行条件。 -/
-def line_condition
+noncomputable def line_condition
     (verifier : CheckedVerifier)
     {bound free : SetContext}
     (sequence certificates index : SetTerm bound free) :
@@ -792,7 +792,7 @@ def line_condition
       boundSubstitution freeSubstitution
 
 /-- checked verifier 的证明序列条件。 -/
-def sequence_condition
+noncomputable def sequence_condition
     (verifier : CheckedVerifier)
     {bound free : SetContext}
     (sequence certificates : SetTerm bound free) :
@@ -801,7 +801,7 @@ def sequence_condition
     verifier.as_object sequence certificates verifier.logical_condition
 
 /-- checked verifier 的总证明码条件。 -/
-def code_condition
+noncomputable def code_condition
     (verifier : CheckedVerifier)
     : FormulaTemplate.Binary :=
   StructuredCertificateCondition.code_condition

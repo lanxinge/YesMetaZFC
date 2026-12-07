@@ -4,15 +4,15 @@ import YesMetaZFC.Logic.Arithmetic.Effective.Transform
 namespace YesMetaZFC.Logic.Arithmetic.Effective
 open FirstOrder NatPairing PrimitiveRecursive Recursive Prog
 set_option autoImplicit false
-local notation "s" => sort_m.num
+local_alias "s" => sort_m.num
 variable {F : Type} {d : F → List sort_m} {C : Symbols F} (h : SymbolRec C d)
-local notation "σ" => sig_m d
+local_alias "σ" => sig_m d
 
-def parse_p (q b f a n : Prog) : Prog :=
+noncomputable def parse_p (q b f a n : Prog) : Prog :=
   .bin (fun z => decode_l h (fst_l z+1) (snd_l z))
     (decode_rec h ((Rec_d.prim_m .left).add_m (.const_m 1)) (.prim_m .right)) n (state_p q b f a n)
 
-private def change_p (m a n : Prog) : Prog :=
+private noncomputable def change_p (m a n : Prog) : Prog :=
   (m.pair (a.pair n)).app _ (trans_rec (.prim_m .left) (Rec_d.prim_m (primitive_l.fst_m .right))
     (.prim_m (primitive_l.snd_m .right)))
 
@@ -25,15 +25,15 @@ private def change_p (m a n : Prog) : Prog :=
     (change_p m a n).value r e = trans_at (m.value r e) (a.value r e) (n.value r e) := by
   simp [change_p]
 
-private def bi (i : Nat) (p q : Prog) : Prog := node (lit i) (p.pair q)
-private def imp (p q : Prog) : Prog := bi 6 p q
-private def bot : Prog := node (lit 0) (lit 0)
-private def neg (p : Prog) : Prog := node (lit 3) p
-private def close_p (i : Nat) (p : Prog) : Prog := node (lit i) (change_p (lit 2) (lit 0) p)
-private def inst_p (p t : Prog) : Prog := change_p (lit 3) t p
-private def weak_p (p : Prog) : Prog := change_p (lit 1) (lit 0) p
+private noncomputable def bi (i : Nat) (p q : Prog) : Prog := node (lit i) (p.pair q)
+private noncomputable def imp (p q : Prog) : Prog := bi 6 p q
+private noncomputable def bot : Prog := node (lit 0) (lit 0)
+private noncomputable def neg (p : Prog) : Prog := node (lit 3) p
+private noncomputable def close_p (i : Nat) (p : Prog) : Prog := node (lit i) (change_p (lit 2) (lit 0) p)
+private noncomputable def inst_p (p t : Prog) : Prog := change_p (lit 3) t p
+private noncomputable def weak_p (p : Prog) : Prog := change_p (lit 1) (lit 0) p
 
-private def logical_p : Prog :=
+private noncomputable def logical_p : Prog :=
   let x := var 0
   let f := x.left
   let n := x.right
@@ -78,7 +78,7 @@ private def logical_p : Prog :=
       imp (bi 2 t r) (imp (inst_p q t) (inst_p q r)))),
     (t p).opt1 (fun p => bi 2 p p)]) (lit 0)
 
-def logic_l (f n : Nat) : Nat := (logical_p h).compute 1 (pair_l f n)
+noncomputable def logic_l (f n : Nat) : Nat := (logical_p h).compute 1 (pair_l f n)
 
 theorem logic_rec {f n : Nat → Nat} (hf : Rec_d f) (hn : Rec_d n) :
     Rec_d (fun z => logic_l h (f z) (n z)) := (logical_p h).compute_rec (.const_m 1) (hf.pair_m hn)
@@ -139,7 +139,7 @@ theorem logic_eq_m (Δ : List sort_m) (n : Nat) :
     | j+27 => simp [logical_p,logical_at,Prog.value,zn,et,opt_l]
 
 /-- 标签沿用 `proof_read`，依次检查逻辑公理、理论公理、分离、全称化、加强和代入。 -/
-private def proof_p {ax : Nat → Nat} (ha : Rec_d ax) : Prog :=
+private noncomputable def proof_p {ax : Nat → Nat} (ha : Rec_d ax) : Prog :=
   let x := var 0
   let a := x.left
   let f := x.right.left
@@ -161,7 +161,7 @@ private def proof_p {ax : Nat → Nat} (ha : Rec_d ax) : Prog :=
     (parse_p h (lit 1) c f p.left p.right.left).opt2 (read p.left p.right.right)
       (fun ts φ => change_p (lit 4) ts φ)]) c
 
-def proof_l {ax : Nat → Nat} (ha : Rec_d ax) (a f k n : Nat) : Nat :=
+noncomputable def proof_l {ax : Nat → Nat} (ha : Rec_d ax) (a f k n : Nat) : Nat :=
   (proof_p h ha).compute k (pair_l a (pair_l f n))
 
 theorem proof_rec {ax a f k n : Nat → Nat} (ha : Rec_d ax) (hm : Rec_d a) (hf : Rec_d f)
@@ -211,7 +211,7 @@ theorem proof_eq_m {T : Theory σ} (ax : Axioms T) {f : Nat → Nat} (hf : Rec_d
           cases proof_read C ax Δ k (snd_l (data_l n)) with
           | none => simp [opt_l]
           | some y =>
-            obtain ⟨x,hx⟩ := x
+            obtain_dep ⟨x,hx⟩ := x
             match y with
             | ⟨.imp p q,hy⟩ => by_cases e : fm_code C x = fm_code C p <;> simp [opt_l,fm_code,align,e,Ne.symm]
             | ⟨.falsum,_⟩ | ⟨.truth,_⟩ | ⟨.equal _ _,_⟩ => simp [opt_l,fm_code]

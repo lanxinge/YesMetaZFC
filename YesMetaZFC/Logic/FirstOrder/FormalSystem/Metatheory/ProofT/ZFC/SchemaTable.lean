@@ -9,7 +9,7 @@ open _root_.YesMetaZFC.Automation ObjectHorn ObjectRangeTable
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def entry : SchemaRename.Site → Entry
+noncomputable def entry : SchemaRename.Site → Entry
   | .separation => ⟨0, 3, [0]⟩
   | .collectionPremise => ⟨1, 3, [0, 1]⟩
   | .collectionImage => ⟨2, 4, [0, 1]⟩
@@ -17,10 +17,10 @@ def entry : SchemaRename.Site → Entry
   | .replacementSecond => ⟨4, 3, [0, 2]⟩
   | .replacementImage => ⟨5, 4, [1, 0]⟩
 
-def sites : List SchemaRename.Site :=
+noncomputable def sites : List SchemaRename.Site :=
   [.separation, .collectionPremise, .collectionImage, .replacementFirst, .replacementSecond, .replacementImage]
 
-def program : List Entry := sites.map entry
+noncomputable def program : List Entry := sites.map entry
 
 theorem entry_mem (site : SchemaRename.Site) : entry site ∈ program := by
   cases site <;> simp [program, sites]
@@ -34,7 +34,7 @@ theorem table_eq (site : SchemaRename.Site) (n : Nat) :
     (entry site).heads ++ range (entry site).start n = site.table n := by
   cases site <;> simp [entry, range_ofFn, SchemaRename.Site.table]
 
-def condition {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
   ObjectRangeTable.condition program tag n output
 
 theorem condition_delta0 {bound free : SetContext} (tag n output : SetTerm bound free) :
@@ -49,7 +49,7 @@ theorem condition_delta0 {bound free : SetContext} (tag n output : SetTerm bound
     structural_list_code_term, structural_raw_node_code_term, structural_code_tag,
     Term.substituteMapped, Arguments.substituteMapped]
 
-def template : FormulaTemplate.Ternary where
+noncomputable def template : FormulaTemplate.Ternary where
   body := condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
 theorem template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _ _
@@ -59,7 +59,7 @@ theorem positive (site : SchemaRename.Site) (n : Nat) :
       (numₘ(listValue (site.table n)) : Code)) := by
   have h := ObjectRangeTable.table_accept program (entry site) (entry_mem site) n
   rw [table_eq] at h
-  obtain ⟨rows, hRoot, hRows⟩ := h
+  obtain_dep ⟨rows, hRoot, hRows⟩ := h
   exact ObjectHorn.transport (rules program) (FirstOrder.Derives.eq_symm
     (node_evaluate intrinsic_zfc_certificate_core 1 [(entry site).tag, n, listValue (site.table n)]))
     (ObjectHorn.positive intrinsic_zfc_certificate_core

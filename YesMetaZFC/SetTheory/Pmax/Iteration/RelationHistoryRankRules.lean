@@ -18,7 +18,7 @@ private set_predicate Il_rank_not_down_d / il_rank_not_down_m (ω S one v:8) in 
     Formula.satisfies_extensionalEq_iff_eq(v[3] ,one) ∧ Formula.satisfies_extensionalEq_iff_eq(v[4] ,one) ∧
     Formula.satisfies_extensionalEq_iff_eq(v[5] ,one) ∧ ¬ rd_entry0_sat_l(v[6] ,v[7] ,S)⟫
 
-private def il_rank_range_tpl_m : Nr_tpl 3 5 2 where
+private noncomputable def il_rank_range_tpl_m : Nr_tpl 3 5 2 where
   guard := il_rank_out_m (.bound 3) (.bound 4) (.bound 7) (.bound 0) (.bound 1) (.bound 2)
   closed := il_rank_out_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
   bounded := .conj (.mem ..) (.conj (.atom ..) (.neg (.mem ..)))
@@ -26,7 +26,7 @@ private def il_rank_range_tpl_m : Nr_tpl 3 5 2 where
   key := fun _ => 0
   value := Fin.succ
 
-private def il_rank_edge_tpl_m : Nr_tpl 8 6 5 where
+private noncomputable def il_rank_edge_tpl_m : Nr_tpl 8 6 5 where
   guard := il_rank_not_down_m (.bound 8) (.bound 9) (.bound 13) (fun i => .bound (i.castAdd 6))
   closed := il_rank_not_down_m_freeClosed _ _ _ _ rfl rfl rfl (fun _ => rfl)
   bounded := .conj (.mem ..) (.conj (.mem ..) (.conj (kpair0_delta_l ..)
@@ -35,7 +35,7 @@ private def il_rank_edge_tpl_m : Nr_tpl 8 6 5 where
   key := fun i => ([0,1,2,0,1] : List (Fin 14)).get i
   value := fun i => ([3,4,5,6,7] : List (Fin 8)).get i
 
-def il_rank_rules_m (ω A k E S dt rt t one : M.Domain) : List (Af_rule M) :=
+noncomputable def il_rank_rules_m (ω A k E S dt rt t one : M.Domain) : List (Af_rule M) :=
   [il_rank_range_tpl_m.rule_m A k (fun i => [ω,E,dt,t,one].get i),
     il_rank_edge_tpl_m.rule_m A k (fun i => [ω,S,dt,rt,t,one].get i)]
 
@@ -86,7 +86,7 @@ theorem il_rank_rules_l (ext : Extensional M)
     · intro x y a b xD yD xy xa yb
       apply Classical.byContradiction
       intro ab
-      obtain ⟨p,c,hp⟩ := xy
+      obtain_dep ⟨p,c,hp⟩ := xy
       have xw := dw x xD
       have yw := dw y yD
       have pX := cell x y p xw yw c
@@ -102,7 +102,7 @@ theorem il_rank_rules_l (ext : Extensional M)
     · subst r
       apply (not_congr r₀).mpr
       rintro ⟨w,_,h,c⟩
-      obtain ⟨xw,yes,no⟩ := (range_guard w).mp h
+      obtain_dep ⟨xw,yes,no⟩ := (range_guard w).mp h
       have dx : Nr_tag_value_d A k f dt (w 0) (w 1) := c 0
       have a : Nr_tag_value_d A k f t (w 0) (w 2) := c 1
       exact no (ok.1 (w 0) (w 2) ((dom _ xw).mp (yes ▸ dx)) ((col _ xw _).mp a))
@@ -110,7 +110,7 @@ theorem il_rank_rules_l (ext : Extensional M)
       subst r
       apply (not_congr r₁).mpr
       rintro ⟨w,_,h,c⟩
-      obtain ⟨xw,yw,p,yes₁,yes₂,yes₃,no⟩ := (edge_guard w).mp h
+      obtain_dep ⟨xw,yw,p,yes₁,yes₂,yes₃,no⟩ := (edge_guard w).mp h
       have dx : Nr_tag_value_d A k f dt (w 0) (w 3) := c 0
       have dy : Nr_tag_value_d A k f dt (w 1) (w 4) := c 1
       have r : Nr_tag_value_d A k f rt (w 2) (w 5) := c 2

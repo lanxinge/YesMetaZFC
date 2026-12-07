@@ -30,7 +30,7 @@ open IntrinsicSchemaCertificate
 
 set_option autoImplicit false
 
-def formula_condition_template : FormulaTemplate.Unary where
+noncomputable def formula_condition_template : FormulaTemplate.Unary where
   body := formula_payload_condition
     (.fvar .here : SetOpenTerm [SetSort.set])
 
@@ -41,7 +41,7 @@ theorem formula_condition_template_delta0 :
     formula_payload_condition_delta0
       (.fvar .here : SetOpenTerm [SetSort.set])
 
-def checked_verifier_for
+noncomputable def checked_verifier_for
     (branches : List (BoundedBinaryBranch schema_free)) : CheckedVerifier :=
   IntrinsicCertificateTable.checked_verifier
     fixed_table branches
@@ -119,7 +119,7 @@ theorem checked_verifier_for_logical_condition_body_delta0
     logical_condition_template.body
   exact logical_condition_template_delta0
 
-def delta0_checked_verifier_for
+noncomputable def delta0_checked_verifier_for
     (branches : List (BoundedBinaryBranch schema_free)) :
     Delta0CheckedVerifier where
   toCheckedVerifier := checked_verifier_for branches
@@ -130,7 +130,7 @@ def delta0_checked_verifier_for
   logical_condition_delta0 :=
     checked_verifier_for_logical_condition_body_delta0 branches
 
-def checked_verifier : CheckedVerifier :=
+noncomputable def checked_verifier : CheckedVerifier :=
   checked_verifier_for schema_branches
 
 theorem checked_verifier_formula_condition_body_delta0 :
@@ -148,10 +148,10 @@ theorem checked_verifier_logical_condition_body_delta0 :
       checked_verifier.logical_condition.body :=
   checked_verifier_for_logical_condition_body_delta0 schema_branches
 
-def delta0_checked_verifier : Delta0CheckedVerifier :=
+noncomputable def delta0_checked_verifier : Delta0CheckedVerifier :=
   delta0_checked_verifier_for schema_branches
 
-def replacement_checked_verifier : CheckedVerifier :=
+noncomputable def replacement_checked_verifier : CheckedVerifier :=
   checked_verifier_for replacement_schema_branches
 
 theorem replacement_checked_verifier_formula_condition_body_delta0 :
@@ -171,7 +171,7 @@ theorem replacement_checked_verifier_logical_condition_body_delta0 :
   checked_verifier_for_logical_condition_body_delta0
     replacement_schema_branches
 
-def replacement_delta0_checked_verifier : Delta0CheckedVerifier :=
+noncomputable def replacement_delta0_checked_verifier : Delta0CheckedVerifier :=
   delta0_checked_verifier_for replacement_schema_branches
 
 end IntrinsicVerifier

@@ -16,7 +16,7 @@ include kp ext wf wn ei full
 theorem weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u}}
     (val : Val_d M B (G ∘ e) t x) : Val_d N (e B) G (e t) x := by
   have lift {t : M.Domain} (h : Name_d M B t) : Name_d N (e B) (e t) := by
-    obtain ⟨S,tS,hS⟩ := h
+    obtain_dep ⟨S,tS,hS⟩ := h
     exact ⟨e S,(full S (e t)).mpr ⟨t,tS,rfl⟩,(image_supp_l kp ext e ei full).mp hS⟩
   have step (t : M.Domain) (acc : Acc (Relation.TransGen M.mem) t) :
       ∀ x : SG_set.{u}, Val_d M B (G ∘ e) t x → Val_d N (e B) G (e t) x := by
@@ -24,24 +24,24 @@ theorem weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u
     | intro t _ ih =>
       intro x tx
       have nt : Name_d M B t := tx.elim fun _ h => h.1.1
-      obtain ⟨y,ty,_⟩ := val_exists_unique_l N wn (ground_setlike_l N) (e B) G (lift nt)
+      obtain_dep ⟨y,ty,_⟩ := val_exists_unique_l N wn (ground_setlike_l N) (e B) G (lift nt)
       have entry s p := image_entry_iff_l e ei full (KP.exists_pair kp) ext s p t
       have eq : y = x := by
         apply SG_set.ext
         intro z
         constructor
         · intro hz
-          obtain ⟨s,p,sp,hp,sz⟩ := (val_mem_l N ty).mp hz
+          obtain_dep ⟨s,p,sp,hp,sz⟩ := (val_mem_l N ty).mp hz
           have rows q (hq : M.mem q t) : ∃ s p, KPair_d M q s p := by
-            obtain ⟨S,tS,hS⟩ := nt
-            obtain ⟨s,p,c,_,_⟩ := hS t tS q hq
+            obtain_dep ⟨S,tS,hS⟩ := nt
+            obtain_dep ⟨s,p,c,_,_⟩ := hS t tS q hq
             exact ⟨s,p,c⟩
-          obtain ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e full rows s p).mp sp
-          obtain ⟨w,sw,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ e) (name_entry_l M nt hsp).1
+          obtain_dep ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e full rows s p).mp sp
+          obtain_dep ⟨w,sw,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ e) (name_entry_l M nt hsp).1
           have a := ih s (entry_descent_l M hsp) w sw
           exact val_unique_l a sz ▸ (val_mem_l M tx).mpr ⟨s,p,hsp,hp,sw⟩
         · intro hz
-          obtain ⟨s,p,sp,hp,sz⟩ := (val_mem_l M tx).mp hz
+          obtain_dep ⟨s,p,sp,hp,sz⟩ := (val_mem_l M tx).mp hz
           exact (val_mem_l N ty).mpr ⟨e s,e p,(entry s p).mp sp,hp,ih s (entry_descent_l M sp) z sz⟩
       exact eq ▸ ty
   exact step t (wf.apply t).transGen x val

@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 复制已经选定的填充边；原图及恒等后继均不重新选择。 -/
 theorem Ic_history_d.copy_pad_l
@@ -30,8 +30,8 @@ theorem Ic_history_d.copy_pad_l
         Ic_at_d H₁ m N B σ u U β ∧ Ic_bound_d I H₁ Q₁ N R σ m χ := by
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have inactive ρ (hρ : Rd_entry_d n ρ L) : False := by
-    obtain ⟨p,κ,F,hp,_⟩ := (levels n ρ).mp hρ
-    obtain ⟨k,hk,sk⟩ := (tree.move_domain n).mp ⟨p,hp⟩
+    obtain_dep ⟨p,κ,F,hp,_⟩ := (levels n ρ).mp hρ
+    obtain_dep ⟨k,hk,sk⟩ := (tree.move_domain n).mp ⟨p,hp⟩
     exact ir m (sk.eq hZF.1 hm ▸ hk)
   have lv := extension.levels_pad_l empty levels
   have order i j (hj : M.mem j m) : Rd_entry_d i j T₁ ↔ Rd_entry_d i j T :=
@@ -41,11 +41,11 @@ theorem Ic_history_d.copy_pad_l
     (fun i j f hj => (extension.2.2.2.1 i j f hj).mp)
     (fun i p hi => (extension.2.2.2.2.2 i p (fun eq => ir n (eq ▸ hi))).mp)
     (fun _ _ _ => Iff.rfl)
-  obtain ⟨l,H₁,S₁,Qw₁,Gw₁,sl,history,hh,hq,hg,rows⟩ :=
+  obtain_dep ⟨l,H₁,S₁,Qw₁,Gw₁,sl,history,hh,hq,hg,rows⟩ :=
     prior.pad_extend_l hZF next lv hm extension.1.predecessor_mem inactive
   have eq := sl.eq hZF.1 extension.1
   subst l
-  exact ⟨H₁,S₁,Qw₁,Gw₁,lv,history,hh,hq,hg,fun N R B σ u U β χ row bound =>
+  exact_pack ⟨H₁,S₁,Qw₁,Gw₁,lv,history,hh,hq,hg,fun N R B σ u U β χ row bound =>
     rows N R B σ u U β χ row (hist.bound_extend_l hZF tree next extension hm.predecessor_mem bound)⟩
 
 theorem Ic_history_d.original_pad_l
@@ -64,11 +64,11 @@ theorem Ic_history_d.original_pad_l
       M.MemberSubset H H₁ ∧ M.MemberSubset Qw Qw₁ ∧ M.MemberSubset Gw Gw₁ ∧
       ∀ N R B σ u U β χ, Ic_at_d H n N B σ u U β → Ic_bound_d I H Q N R σ n χ →
         Ic_at_d H₁ m N B σ u U β ∧ Ic_bound_d I H₁ Q₁ N R σ m χ := by
-  obtain ⟨θ,T₁,Q₁,G₁,E₁,d,j,succ,next,extension,old,node,edge,identity,keep,empty⟩ :=
+  obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,d,j,succ,next,extension,old,node,edge,identity,keep,empty⟩ :=
     it_pad_l hZF tree hm
-  obtain ⟨H₁,S₁,Qw₁,Gw₁,lv,history,hh,hq,hg,rows⟩ :=
+  obtain_dep ⟨H₁,S₁,Qw₁,Gw₁,lv,history,hh,hq,hg,rows⟩ :=
     hist.copy_pad_l hZF tree hm levels next extension empty
-  exact ⟨θ,T₁,Q₁,G₁,E₁,d,j,H₁,S₁,Qw₁,Gw₁,succ,next,extension,old,node,edge,identity,
+  exact_pack ⟨θ,T₁,Q₁,G₁,E₁,d,j,H₁,S₁,Qw₁,Gw₁,succ,next,extension,old,node,edge,identity,
     empty,lv,history,hh,hq,hg,rows⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

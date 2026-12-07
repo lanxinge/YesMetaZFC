@@ -14,15 +14,15 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem it_countable_cover_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
     (tree : It_tree_d hZF ω c₀ ω T Q G E) (mx : Smdl_d I c₀ X₀ R₀) (cx : M.CardinalLessOrEqual I X₀ ω) :
     ∃ Z ι, M.IsSetInjectionFromTo I ι Z ω ∧
       ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z := by
   have count := it_countable_l hZF tree (fun _ h => h) mx cx
-  obtain ⟨D, fq⟩ := tree.diagram.family_l hZF
+  obtain_dep ⟨D, fq⟩ := tree.diagram.family_l hZF
   let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair_m (.bound 1) (.bound 2) .newest))) }
   let ρ : Env M 1 := ⟨fun _ => Q, fun _ => Q⟩
@@ -30,28 +30,28 @@ theorem it_countable_cover_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1]; rfl
   obtain ⟨U, us⟩ := ZF.exists_functionalImage hZF φ ρ ω (fun i hi => by
-    obtain ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
+    obtain_dep ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
     exact ⟨X, (sat i X).mpr ⟨c, R, hc, mx.1⟩⟩) (fun i X Y hx hy => by
-    obtain ⟨c, R, hc, mx⟩ := (sat i X).mp hx
-    obtain ⟨d, S, hd, my⟩ := (sat i Y).mp hy
+    obtain_dep ⟨c, R, hc, mx⟩ := (sat i X).mp hx
+    obtain_dep ⟨d, S, hd, my⟩ := (sat i Y).mp hy
     exact (kpair_injective_l M mx ((tree.diagram.model_function.2 i d c hd hc) ▸ my)).1)
-  obtain ⟨Z, hz⟩ := KP.exists_union (ZF.modelsKP hZF) U
+  obtain_dep ⟨Z, hz⟩ := KP.exists_union (ZF.modelsKP hZF) U
   have sub i c X R (hc : Rd_entry_d i c Q) (hp : KPair_d M c X R) : M.MemberSubset X Z :=
     fun x hx => (hz x).mpr ⟨X, (us X).mpr ⟨i, (tree.diagram.model_domain i).mpr ⟨c, hc⟩, (sat i X).mpr ⟨c, R, hc, hp⟩⟩, hx⟩
   let ψ : BinarySchema 1 := { code := closedₛ ep_at_m (.bound 2) (.bound 1) .newest }
   have psat i x : ψ.denote ρ i x ↔ Ep_at_d Q i x := readₛ ep_at_sat_l hZF.1 ..
-  obtain ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
+  obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
   obtain ⟨ι, hι⟩ := ZFC.countable_cover_l I hZFC tree.omega ψ ρ ⟨id, hid.1⟩ (X := Z) (by
     intro i hi B bs
-    obtain ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
+    obtain_dep ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
     have eq : B = X := hZF.1.eq_of_same_members B X (fun x => (bs x).trans
       ⟨fun h => (ep_at_read_l fq hc mx.1).mp ((psat i x).mp h.2),
         fun hx => ⟨sub i c X R hc mx.1 x hx, (psat i x).mpr ((ep_at_read_l fq hc mx.1).mpr hx)⟩⟩)
     exact eq.symm ▸ count i c X R hc mx.1) (by
     intro x hx
-    obtain ⟨X, hX, hxX⟩ := (hz x).mp hx
-    obtain ⟨i, hi, hs⟩ := (us X).mp hX
-    obtain ⟨c, R, hc, hp⟩ := (sat i X).mp hs
+    obtain_dep ⟨X, hX, hxX⟩ := (hz x).mp hx
+    obtain_dep ⟨i, hi, hs⟩ := (us X).mp hX
+    obtain_dep ⟨c, R, hc, hp⟩ := (sat i X).mp hs
     exact ⟨i, hi, (psat i x).mpr ⟨c, X, R, hc, hp, hxX⟩⟩)
   exact ⟨Z, ι, hι, sub⟩
 
@@ -66,7 +66,7 @@ theorem It_tree_d.ja_enum_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
     (mx : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c₀ X₀ R₀)
     (cx : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X₀ ω) :
     ∃ E', Ja_enum_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω ω Q E' := by
-  obtain ⟨Z, ι, count, cover⟩ := it_countable_cover_l hZFC tree mx cx
+  obtain_dep ⟨Z, ι, count, cover⟩ := it_countable_cover_l hZFC tree mx cx
   exact YesMetaZFC.SetTheory.LargeCardinal.ja_enum_l
     (ZFC.models_zf_l hZFC) tree.omega tree.diagram count cover
 
@@ -87,17 +87,17 @@ theorem It_cone_d.owner_row_countable_l
       Rd_entry_d i c Q ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF0)) c X R ∧
       Fn0_d ω X e ∧ ∀ z, M.mem z X → ∃ n, M.mem n ω ∧ Rd_entry_d n z e := by
   intro y hy
-  obtain ⟨i, f, x, hf, hxy⟩ := cone.owner_mem_l transitive hA y hy
+  obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.owner_mem_l transitive hA y hy
   have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
   have hiα : M.mem i α := inside i hiB
-  obtain ⟨e, he⟩ := (en.domain i).mp hiα
-  obtain ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hiα
-  obtain ⟨fe, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
-  exact ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩
+  obtain_dep ⟨e, he⟩ := (en.domain i).mp hiα
+  obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hiα
+  obtain_dep ⟨fe, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
+  exact_pack ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩
 
 /-! owner 代表的三坐标关系：阶段码、阶段行码和行内 ω 坐标。
 它把阶段行的覆盖见证压缩成正好可由 `Bk_owner_code` 枚举的外部代码。 -/
-def It_owner_code_d {M : Structure} (P Ec Q y i e n : M.Domain) : Prop :=
+noncomputable def It_owner_code_d {M : Structure} (P Ec Q y i e n : M.Domain) : Prop :=
   ∃ f x c X R, Rd_entry_d i f P ∧ Rd_entry_d x y f ∧ Rd_entry_d i e Ec ∧
     Rd_entry_d i c Q ∧ KPair_d M c X R ∧ Rd_entry_d n x e
 
@@ -110,13 +110,13 @@ theorem It_cone_d.owner_code_l
     (transitive : M.TransitiveSet N) (hA : M.mem A N) :
     ∀ y, M.mem y A → ∃ i e n, M.mem i α ∧ M.mem n ω ∧ It_owner_code_d P Ec Q y i e n := by
   intro y hy
-  obtain ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ :=
+  obtain_dep ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ :=
     cone.owner_row_countable_l hZF0 diagram inside en transitive hA y hy
   have hiα : M.mem i α := inside i ((cone.domain i).mpr ⟨f, hf⟩)
   have stage := cone.elementary i f c X R hf hc mx
   have hxX := stage.1.1.input_mem_of_pairMember hxy
-  obtain ⟨n, hn, hnx⟩ := row x hxX
-  exact ⟨i, e, n, hiα, hn, f, x, c, X, R, hf, hxy, he, hc, mx.1, hnx⟩
+  obtain_dep ⟨n, hn, hnx⟩ := row x hxX
+  exact_pack ⟨i, e, n, hiα, hn, f, x, c, X, R, hf, hxy, he, hc, mx.1, hnx⟩
 
 theorem It_cone_d.owner_code_cover_l
     (hZF0 : M.Models ZF) {ω α T Q G B d N W P A Ec : M.Domain}
@@ -128,7 +128,7 @@ theorem It_cone_d.owner_code_cover_l
     ∀ y, M.mem y A → ∃ c : Bk_owner_code M.Domain,
       It_owner_code_d P Ec Q y c.1.1 c.1.2 c.2 := by
   intro y hy
-  obtain ⟨i, e, n, _, _, code⟩ := cone.owner_code_l hZF0 diagram inside en transitive hA y hy
+  obtain_dep ⟨i, e, n, _, _, code⟩ := cone.owner_code_l hZF0 diagram inside en transitive hA y hy
   exact ⟨((i, e), n), code⟩
 
 /-! 若所选嵌入的源端已经给出一个可数的传递对象，则其像对象的代表图
@@ -146,7 +146,7 @@ theorem Smap_d.countable_fixed_mem_l
     (hι : M.mem ι X)
     (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF0)) ι A ω) :
     M.mem A Y := by
-  obtain ⟨hAA, _, _⟩ := map.countable_fixed_l hZF0 hω hX hY hm hn hωX hA hAt hι inj
+  obtain_dep ⟨hAA, _, _⟩ := map.countable_fixed_l hZF0 hω hX hY hm hn hωX hA hAt hι inj
   exact map.1.1.output_mem_of_pairMember hAA
 
 /-! 把 owner 沿分支前端实际运输到更高节点。
@@ -170,30 +170,30 @@ theorem It_cone_d.owner_code_front_l
       k < m ∧ It_front_d α B i (enum m) ∧ M.mem i B ∧ M.mem n ω ∧
         It_owner_code_d P Ec Q y (enum m) e n := by
   intro y hy k
-  obtain ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ :=
+  obtain_dep ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ :=
     cone.owner_row_countable_l hZF0 diagram inside en transitive hA y hy
   have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
   have hiα : M.mem i α := inside i hiB
-  obtain ⟨m, hm, hfront⟩ :=
+  obtain_dep ⟨m, hm, hfront⟩ :=
     branch.external_front_code_l enum slot replete i hiα k
   have hjB : M.mem (enum m) B := hfront.2.1
   have hij : Rd_entry_d i (enum m) T :=
     branch.forward_l diagram.order hiB hjB hfront.2.2
-  obtain ⟨g, hmap⟩ := diagram.map_l hZF0 hij
-  obtain ⟨v, hv⟩ := (cone.domain (enum m)).mp hjB
+  obtain_dep ⟨g, hmap⟩ := diagram.map_l hZF0 hij
+  obtain_dep ⟨v, hv⟩ := (cone.domain (enum m)).mp hjB
   have comp := It_embedding_d.comp_l hZF0 diagram branch.subset
     cone.toIt_embedding_d hmap hf hv
-  obtain ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
+  obtain_dep ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
   have hjα : M.mem (enum m) α := enum_sub m
-  obtain ⟨c', X', R', hc', mx'⟩ := diagram.model_l hZF0 hjα
-  obtain ⟨e', he'⟩ := (en.domain (enum m)).mp hjα
-  obtain ⟨_, row'⟩ := en.row_countable_l
+  obtain_dep ⟨c', X', R', hc', mx'⟩ := diagram.model_l hZF0 hjα
+  obtain_dep ⟨e', he'⟩ := (en.domain (enum m)).mp hjα
+  obtain_dep ⟨_, row'⟩ := en.row_countable_l
     (kp_pair_l (ZF.modelsKP hZF0)) he' hc' mx'.1
   have stage' := cone.elementary (enum m) v c' X' R' hv hc' mx'
   have hzX : M.mem z X' := stage'.1.1.input_mem_of_pairMember hzy
-  obtain ⟨n, hn, hzn⟩ := row' z hzX
-  refine ⟨m, i, e', n, hm, hfront, hiB, hn, ?_⟩
-  exact ⟨v, z, c', X', R', hv, hzy, he', hc', mx'.1, hzn⟩
+  obtain_dep ⟨n, hn, hzn⟩ := row' z hzX
+  refine_pack ⟨m, i, e', n, hm, hfront, hiB, hn, ?_⟩
+  exact_pack ⟨v, z, c', X', R', hv, hzy, he', hc', mx'.1, hzn⟩
 
 /-! 固定一个 branch front 后的 owner transport 核心。
 
@@ -211,19 +211,19 @@ theorem It_cone_d.owner_code_transport_l
   have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
   have hij : Rd_entry_d i j T :=
     branch.forward_l diagram.order hiB hfront.2.1 hfront.2.2
-  obtain ⟨g, hmap⟩ := diagram.map_l hZF0 hij
-  obtain ⟨v, hv⟩ := (cone.domain j).mp hfront.2.1
+  obtain_dep ⟨g, hmap⟩ := diagram.map_l hZF0 hij
+  obtain_dep ⟨v, hv⟩ := (cone.domain j).mp hfront.2.1
   have comp := It_embedding_d.comp_l hZF0 diagram branch.subset
     cone.toIt_embedding_d hmap hf hv
-  obtain ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
+  obtain_dep ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
   have hjα : M.mem j α := branch.subset j hfront.2.1
-  obtain ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hjα
-  obtain ⟨e, he⟩ := (en.domain j).mp hjα
-  obtain ⟨_, row⟩ := en.row_countable_l
+  obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hjα
+  obtain_dep ⟨e, he⟩ := (en.domain j).mp hjα
+  obtain_dep ⟨_, row⟩ := en.row_countable_l
     (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
   have stage := cone.elementary j v c X R hv hc mx
   have hzX : M.mem z X := stage.1.1.input_mem_of_pairMember hzy
-  obtain ⟨n, hn, hzn⟩ := row z hzX
+  obtain_dep ⟨n, hn, hzn⟩ := row z hzX
   exact ⟨e, n, hn, ⟨v, z, c, X, R, hv, hzy, he, hc, mx.1, hzn⟩⟩
 
 /-! 将上一接口专门化到显式可数的阶段枚举。 -/
@@ -341,13 +341,13 @@ theorem Ja_enum_d.row_transport_l
       (∀ n y, Rd_entry_d n y g ↔ M.mem n ω ∧
         ∃ x, Rd_entry_d n x e ∧ Rd_entry_d x y f) ∧
       ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
-  obtain ⟨g, hg, graph⟩ := ZF.exists_compositionFunction hZF0
+  obtain_dep ⟨g, hg, graph⟩ := ZF.exists_compositionFunction hZF0
     (kp_pair_l (ZF.modelsKP hZF0)) (fn0_function_l (ZF.modelsKP hZF0) row) map
   have fn : Fn0_d ω A g := fn0_of_function_l (ZF.modelsKP hZF0) hg
   have cover : ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
     intro y hy
-    obtain ⟨x, hx, hxy⟩ := onto y hy
-    obtain ⟨n, hn, hnx⟩ := row_cover x hx
+    obtain_dep ⟨x, hx, hxy⟩ := onto y hy
+    obtain_dep ⟨n, hn, hnx⟩ := row_cover x hx
     exact ⟨n, hn, (graph n y).mpr ⟨hn, x, hnx, hxy⟩⟩
   exact ⟨g, fn, graph, cover⟩
 

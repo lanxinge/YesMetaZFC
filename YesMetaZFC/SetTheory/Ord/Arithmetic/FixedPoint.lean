@@ -12,20 +12,20 @@ variable {ℳ : Structure.{u}}
 variable {𝒞 : Definitional.Project.OrderedPairConvention}
 namespace Structure
 /-- 只在序数输入上使用原函数，域外统一取空集。 -/
-def IsOrdinalTotalization (function : ℳ.Domain → ℳ.Domain → Prop) (input output : ℳ.Domain) : Prop := (ℳ.IsOrdinal input ∧ function input output) ∨
+noncomputable def IsOrdinalTotalization (function : ℳ.Domain → ℳ.Domain → Prop) (input output : ℳ.Domain) : Prop := (ℳ.IsOrdinal input ∧ function input output) ∨
     (¬ ℳ.IsOrdinal input ∧ ∀ value, ¬ ℳ.mem value output)
 /-- 从零序数开始迭代序数类函数，极限步取此前值域的并。 -/
-def IsOrdinalIterationStep (𝕀 : 𝒞.Interpretation ℳ) (function : ℳ.Domain → ℳ.Domain → Prop) (sequence output : ℳ.Domain) : Prop :=
+noncomputable def IsOrdinalIterationStep (𝕀 : 𝒞.Interpretation ℳ) (function : ℳ.Domain → ℳ.Domain → Prop) (sequence output : ℳ.Domain) : Prop :=
   ℳ.IsZeroSuccessorLimitStep 𝕀 (fun initial => ∀ value, ¬ ℳ.mem value initial) (ℳ.IsOrdinalTotalization function) sequence output
 /-- `value` 是从零序数开始迭代 `function` 在 `α` 处的值。 -/
-def IsOrdinalIteration (𝕀 : 𝒞.Interpretation ℳ) (function : ℳ.Domain → ℳ.Domain → Prop) (α value : ℳ.Domain) : Prop :=
+noncomputable def IsOrdinalIteration (𝕀 : 𝒞.Interpretation ℳ) (function : ℳ.Domain → ℳ.Domain → Prop) (α value : ℳ.Domain) : Prop :=
   ℳ.IsRecursionValue 𝕀 (ℳ.IsOrdinalIterationStep 𝕀 function) α value
 /-- `α` 是以 `ω` 为底的序数幂不动点。 -/
-def IsEpsilonNumber (𝕀 : 𝒞.Interpretation ℳ) (ω α : ℳ.Domain) : Prop :=
+noncomputable def IsEpsilonNumber (𝕀 : 𝒞.Interpretation ℳ) (ω α : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal α ∧
     ℳ.IsOrdinalExponentiation 𝕀 α ω α
 /-- `epsilon` 是最小的以 `ω` 为底的序数幂不动点。 -/
-def IsEpsilonZero (𝕀 : 𝒞.Interpretation ℳ) (ω epsilon : ℳ.Domain) : Prop :=
+noncomputable def IsEpsilonZero (𝕀 : 𝒞.Interpretation ℳ) (ω epsilon : ℳ.Domain) : Prop :=
   ℳ.IsEpsilonNumber 𝕀 ω epsilon ∧
     ∀ candidate,
       ℳ.IsEpsilonNumber 𝕀 ω candidate →
@@ -35,7 +35,7 @@ namespace Definitional
 namespace Project
 namespace BinarySchema
 /-- 从零序数开始反复应用给定二元 schema 的递归算子。 -/
-def ordinalIterationOperator (𝒞 : OrderedPairConvention)
+noncomputable def ordinalIterationOperator (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (function : BinarySchema parameterCount) :
     BinarySchema parameterCount where
   code := closedₛ
@@ -46,27 +46,27 @@ def ordinalIterationOperator (𝒞 : OrderedPairConvention)
                 Term.newest (.bound 1)) (.conj (.neg <| Formula.isOrdinal Term.newest) (Formula.isEmpty (.bound 1)))) (Formula.isLimitLengthSequenceWithUnion 𝒞
           (.bound 1) (.bound 0))
 /-- 由超限递归得到的序数函数迭代关系。 -/
-def ordinalIteration (𝒞 : OrderedPairConvention)
+noncomputable def ordinalIteration (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (function : BinarySchema parameterCount) :
     BinarySchema parameterCount :=
   transfiniteRecursion 𝒞 (ordinalIterationOperator 𝒞 function)
 end BinarySchema
 namespace Formula
 /-- `value` 是从零序数开始迭代 `function` 在 `α` 处的值。 -/
-def isOrdinalIteration (𝒞 : OrderedPairConvention)
+noncomputable def isOrdinalIteration (𝒞 : OrderedPairConvention)
     {parameterCount depth : Nat} (function : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
     (α value : Term depth) : Formula 1 depth :=
   related (function.ordinalIteration 𝒞)
     parameters α value
 /-- `α` 是以 `ω` 为底的序数幂不动点。 -/
-def isEpsilonNumber (𝒞 : OrderedPairConvention)
+noncomputable def isEpsilonNumber (𝒞 : OrderedPairConvention)
     {depth : Nat} (ω α : Term depth) :
     Formula 1 depth :=
   .conj (isOrdinal α) <|
     isOrdinalExponentiation 𝒞 α ω α
 derive_free_closed isEpsilonNumber
 /-- `epsilon` 是最小的以 `ω` 为底的序数幂不动点。 -/
-def isEpsilonZero (𝒞 : OrderedPairConvention)
+noncomputable def isEpsilonZero (𝒞 : OrderedPairConvention)
     {depth : Nat} (ω epsilon : Term depth) :
     Formula 1 depth :=
   .conj (isEpsilonNumber 𝒞 ω epsilon) <|
@@ -75,7 +75,7 @@ def isEpsilonZero (𝒞 : OrderedPairConvention)
 end Formula
 namespace UnarySchema
 /-- 给定 `ω` 后，分离其中的序数幂不动点。 -/
-def epsilonNumber (𝒞 : OrderedPairConvention) : UnarySchema 1 where
+noncomputable def epsilonNumber (𝒞 : OrderedPairConvention) : UnarySchema 1 where
   code := closedₛ
     Formula.isEpsilonNumber 𝒞 (.bound 1) (.bound 0)
 end UnarySchema

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.FiniteRange
 import YesMetaZFC.Model.Arithmetic.PA.LinearOrder
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # PA 中可定义内部有限函数的值域界
 
@@ -25,7 +26,7 @@ theorem bound_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   · exact fun _ => ⟨zero_l ℳ, fun i _ hi _ =>
       False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)⟩
   · intro n hn hN
-    obtain ⟨a, _, ha⟩ := hH n hN
+    obtain_dep ⟨a, _, ha⟩ := hH n hN
     obtain ⟨b, hb⟩ := hn (le_trans_m (PA.qf_models_m hPA) (le_succ_m (PA.q_models_m hPA) n) hN)
     refine ⟨succ_l (add_l b a), ?_⟩
     intro i c hi hc

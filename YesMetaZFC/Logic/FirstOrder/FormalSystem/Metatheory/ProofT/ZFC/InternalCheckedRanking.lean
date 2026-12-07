@@ -30,7 +30,7 @@ theorem checked_step_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [PureSourceCheckedConstruction.step_satisfies, PureSourceCheckedConstruction.step_satisfies]
   exact and_congr (PureSourceHorn.step_agrees h𝒩 rules hr trace) (hAgreement root hr)
 
-def CheckedRankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+noncomputable def CheckedRankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
     (plan : Plan) (phase : Nat) (input : 𝒩.Carrier .set) : Prop :=
   ∀ tag ∈ plan.tags, plan.phase tag = phase → ∀ values : Fin (plan.width tag) → 𝒩.Carrier .set,
     (∀ i, mem 𝒩 (values i) (w 𝒩)) → values (plan.slot tag) = input →
@@ -100,10 +100,10 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           intro tag ht hPhase fields hf hInput hGraph
           have hFields : ∀ v ∈ List.ofFn fields, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hf i
-          obtain ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hLocal, hPremises⟩ :=
+          obtain_dep ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hLocal, hPremises⟩ :=
             PureSourceCheckedConstruction.rule_cases_bounds h𝒩 rules localCondition (node_natural h𝒩 tag hFields) hGraph
           have hShape := hShapes rule hRule
-          obtain ⟨head, hh, hValue, hRank⟩ := ranked_frame_values h𝒩 plan values hv rule.head hShape.1
+          obtain_dep ⟨head, hh, hValue, hRank⟩ := ranked_frame_values h𝒩 plan values hv rule.head hShape.1
           have hHeadFields : ∀ v ∈ List.ofFn head, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hh i
           obtain ⟨hTag, hList⟩ := PureSourceCodingInversion.node_injective h𝒩 hFields hHeadFields (hHead.trans hValue)
@@ -118,7 +118,7 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           rw [hHead]
           apply checked_rule_bounded_values h𝒩 rules localCondition hPositive rule hRule values hv hBounds hGuards hLocal
           intro premise hp
-          obtain ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
+          obtain_dep ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
           rw [hChild]
           have hGraphChild := hChild ▸ hPremises premise hp
           rcases ((hValid rule hRule).2 premise hp).2 with hPhaseLess | ⟨hPhaseEq, hBelow⟩
@@ -130,8 +130,8 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
               (frame premise).1 (hShape.2 premise hp).1 (hPhaseEq.trans hPhase) child hc rfl hGraphChild
       intro input hi
       exact (checkedRankedAt_satisfies rules localCondition plan phase input).mp (hAll input hi)
-  obtain ⟨rule, hRule, values, hv, he, _, _, _, _⟩ := PureSourceCheckedConstruction.rule_cases_bounds h𝒩 rules localCondition hr hg
-  obtain ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
+  obtain_dep ⟨rule, hRule, values, hv, he, _, _, _, _⟩ := PureSourceCheckedConstruction.rule_cases_bounds h𝒩 rules localCondition hr hg
+  obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
   rw [he.trans hValue] at hg ⊢
   exact hPhases (plan.phase (frame rule.head).1) _ (hf (plan.slot (frame rule.head).1))
     (frame rule.head).1 (hShapes rule hRule).1.1 rfl fields hf rfl hg

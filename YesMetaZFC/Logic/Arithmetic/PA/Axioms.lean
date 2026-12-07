@@ -10,12 +10,12 @@ open FirstOrder
 set_option autoImplicit false
 
 /-- 只把首个自由变量替为其后继，其他参数不动。 -/
-def next_m {Δ : SortContext signature_m} :
+noncomputable def next_m {Δ : SortContext signature_m} :
     VariableSubstitution signature_m (.num :: Δ) [] (.num :: Δ) :=
   VariableSubstitution.cons (succ_m (.fvar .here))
     (VariableSubstitution.of_renaming (VariableRenaming.weaken sort_m.num))
 
-def induction_m {Δ : SortContext signature_m}
+noncomputable def induction_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) : Formula signature_m [] Δ :=
   .imp (.conj (φ.instantiateFreeTop zero_m)
     ((Formula.imp φ (φ.substituteFree next_m)).forallFreeTop sort_m.num))
@@ -26,7 +26,7 @@ inductive axiom_m : Sentence signature_m → Prop where
   | induction {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) :
       axiom_m (Metatheory.Formula.forall_close (induction_m φ))
 
-def theory_m : Theory signature_m := axiom_m
+noncomputable def theory_m : Theory signature_m := axiom_m
 
 theorem extends_q_m : Theory.Extends theory_m Q.theory_m := axiom_m.robinson
 

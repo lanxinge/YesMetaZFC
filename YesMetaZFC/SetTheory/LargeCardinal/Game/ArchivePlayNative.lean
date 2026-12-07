@@ -24,9 +24,9 @@ theorem Tg_request_state_d.play_value_l (hKP : M.Models KP)
     (actual : Rd_entry_d i y f) : M.PairMember I y x p := by
   let nx : ∃ a, M.mem a X := ⟨w,request.context.omega_mem⟩
   have en := ext.native_l I nx
-  obtain ⟨nc,ρ,eq,issued,_⟩ := request.read_l I hKP en
-  obtain ⟨fn,t,played,graph⟩ := prior
-  obtain ⟨n',x',point',image,val⟩ := (graph i y (fn.bound_l actual).1 (fn.bound_l actual).2).mp actual
+  obtain_dep ⟨nc,ρ,eq,issued,_⟩ := request.read_l I hKP en
+  obtain_dep ⟨fn,t,played,graph⟩ := prior
+  obtain_dep ⟨n',x',point',image,val⟩ := (graph i y (fn.bound_l actual).1 (fn.bound_l actual).2).mp actual
   have same : n' = n := request.numbers.injection.1.1.2 i n' n point' point
   subst n'
   have fs := request.context.finite_l nx en
@@ -37,7 +37,7 @@ theorem Tg_request_state_d.play_value_l (hKP : M.Models KP)
   exact same.symm ▸ image
 
 variable (hZF : M.Models ZF)
-local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一实际档案视图自动供应短图事件；当前前缀的取值按真实根图识别。 -/
 theorem Tg_iteration_d.archive_value_l
@@ -51,18 +51,18 @@ theorem Tg_iteration_d.archive_value_l
       Rd_entry_d (w 40) s g ∧ Tg_play_d Kp (v 0) (v 1) (v 5) (a 4) (a 3) (a 20) s ∧
       ∀ i n x y, Rd_entry_d i n (v 3) → Rf_val_d Kp (v 0) (v 1) n x s →
         Rd_entry_d i y (v 28) → Rd_entry_d y x (v 16) := by
-  obtain ⟨c',node,_,copy⟩ := state.history.row_l hZF state.row
+  obtain_dep ⟨c',node,_,copy⟩ := state.history.row_l hZF state.row
   have eq := state.tree.diagram.model_function.2 (v 7) c' (v 15) node state.node
   subst c'
-  obtain ⟨X',R',_,_,_,model,source,_⟩ := (copy.source_l hZF).objects
-  obtain ⟨eqX,eqR⟩ := smdl_unique_l Kp model state.model
+  obtain_dep ⟨X',R',_,_,_,model,source,_⟩ := (copy.source_l hZF).objects
+  obtain_dep ⟨eqX,eqR⟩ := smdl_unique_l Kp model state.model
   subst X' R'
-  obtain ⟨old,pack,_,_,_,_,l,φ,V,Γ,g,common,view⟩ := state.request.views m r entry
+  obtain_dep ⟨old,pack,_,_,_,_,l,φ,V,Γ,g,common,view⟩ := state.request.views m r entry
   have eq := Tg_archive_row_d.eq_l (rt_tuple_inj_l pack tuple)
   subst old
-  obtain ⟨w',pack,_,_,_,_,_,_,_,_,_,_,s,image,play⟩ := view
+  obtain_dep ⟨w',pack,_,_,_,_,_,_,_,_,_,_,s,image,play⟩ := view
   have eq : w' 40 = w 40 := congrFun (pack.inj_l Kp hZF.1 code) 42
-  exact ⟨l,φ,V,Γ,g,s,common,eq ▸ image,play,
+  exact_pack ⟨l,φ,V,Γ,g,s,common,eq ▸ image,play,
     fun _ _ _ _ point value actual => state.request.play_value_l Kp (ZF.modelsKP hZF)
       source.ext state.play play point value actual⟩
 

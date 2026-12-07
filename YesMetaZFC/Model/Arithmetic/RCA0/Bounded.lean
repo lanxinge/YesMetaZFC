@@ -7,10 +7,10 @@ import YesMetaZFC.Model.Arithmetic.Z2.Order
 namespace YesMetaZFC.Model.Arithmetic.RCA0
 open Logic FirstOrder Logic.Arithmetic.RCA0
 set_option autoImplicit false
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
-local notation "N" => Logic.Arithmetic.Z2.sort_m.num
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortContext τ}
-local notation "𝒩" => Z2.set_structure_l standard_m C hC
+local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 
 theorem le_nat_m (a b : Nat) : Z2.le_l (ℳ := 𝒩) a b ↔ a ≤ b :=
   ⟨fun ⟨_, hk⟩ => Nat.le.intro hk, Nat.le.dest⟩

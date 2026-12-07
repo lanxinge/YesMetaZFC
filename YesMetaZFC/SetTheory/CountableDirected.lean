@@ -20,7 +20,7 @@ theorem cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega ω)
   have hZF := models_zf_l hZFC
   obtain ⟨a, ha⟩ := hn
   obtain ⟨G, hG⟩ := hA
-  obtain ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) ha
+  obtain_dep ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) ha
   let ρ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
   let φ : UnarySchema 3 := {
     code := closedₛ .conj (Formula.subset (.bound 1) .newest) (.forallE
@@ -30,20 +30,20 @@ theorem cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega ω)
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain ⟨F, hF, _, hf⟩ := indexed_choice_l I hZFC φ ρ hω ha (by
+  obtain_dep ⟨F, hF, _, hf⟩ := indexed_choice_l I hZFC φ ρ hω ha (by
     intro i x hi hx
-    obtain ⟨b, hb, hib⟩ := hg.2.2 i hi
-    obtain ⟨c, hc, hxc, hbc⟩ := hd x b hx hb
+    obtain_dep ⟨b, hb, hib⟩ := hg.2.2 i hi
+    obtain_dep ⟨c, hc, hxc, hbc⟩ := hd x b hx hb
     exact ⟨c, hc, (hφ i x c).mpr ⟨hxc, fun b' hib' => hg.1.2 i b' b hib' hib ▸ hbc⟩⟩)
   refine ⟨F, hF, ZF.cc_increasing_of_successor_l I hZF hω hF
     (fun i j x y hij hix hjy => ((hφ i x y).mp (hf i j x y hij hix hjy)).1), fun x => ?_⟩
   constructor
   · intro hx
-    obtain ⟨b, hb, hxb⟩ := (hU x).mp hx
-    obtain ⟨i, hi, hbi⟩ := hG.1.2.2 b hb
-    obtain ⟨j, hij, hj⟩ := hω.1.2 i hi
-    obtain ⟨c, _, hic⟩ := hF.2.2 i hi
-    obtain ⟨d, _, hjd⟩ := hF.2.2 j hj
+    obtain_dep ⟨b, hb, hxb⟩ := (hU x).mp hx
+    obtain_dep ⟨i, hi, hbi⟩ := hG.1.2.2 b hb
+    obtain_dep ⟨j, hij, hj⟩ := hω.1.2 i hi
+    obtain_dep ⟨c, _, hic⟩ := hF.2.2 i hi
+    obtain_dep ⟨d, _, hjd⟩ := hF.2.2 j hj
     exact ⟨j, d, hjd, ((hφ i c d).mp (hf i j c d hij hic hjd)).2 b (hgr b i hbi) x hxb⟩
   · rintro ⟨i, b, hib, hxb⟩
     exact (hU x).mpr ⟨b, hF.output_mem_of_pairMember hib, hxb⟩
@@ -53,7 +53,7 @@ theorem cc_club_directed_l (hZFC : M.Models ZFC) {ω X C A U} (hω : M.IsOmega �
     (hn : ∃ a, M.mem a A)
     (hd : ∀ a b, M.mem a A → M.mem b A → ∃ c, M.mem c A ∧ M.MemberSubset a c ∧ M.MemberSubset b c)
     (hU : M.IsUnionOf U A) : M.mem U C := by
-  obtain ⟨F, hF, hm, hu⟩ := cc_directed_chain_l I hZFC hω hA hn hd hU
+  obtain_dep ⟨F, hF, hm, hu⟩ := cc_directed_chain_l I hZFC hω hA hn hd hU
   exact hC.closed F U (hF.mono_target_l I hAC) hm hu
 
 end YesMetaZFC.SetTheory.ZFC

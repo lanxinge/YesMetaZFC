@@ -17,13 +17,13 @@ set_predicate All_eq_d / all_eq_m (B R z s t) in M :=
   ⟪∀ p, p ∈ B → ¬ Formula.satisfies_extensionalEq_iff_eq(p, z) → eq_force_sat_l(B, R, z, p, s, t)⟫
 
 
-def norm_pred_s : UnarySchema 4 := {
+noncomputable def norm_pred_s : UnarySchema 4 := {
   code := closedₛ .conj (name_m (.bound 4) .newest) (all_eq_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)) }
 
-def norm_env_l (B R z t : M.Domain) : Env M 4 :=
+noncomputable def norm_env_l (B R z t : M.Domain) : Env M 4 :=
   ⟨(fun i => match i.val with | 0 => t | 1 => z | 2 => R | _ => B), fun _ => B⟩
 
-def norm_args_l {n} (B R z t : Term n) (i : Fin 4) : Term n :=
+noncomputable def norm_args_l {n} (B R z t : Term n) (i : Fin 4) : Term n :=
   match i.val with | 0 => t | 1 => z | 2 => R | _ => B
 
 @[simp] private theorem norm_args_closed_l {n} (B R z t : Term n) (i : Fin 4)
@@ -73,29 +73,29 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 theorem norm_name_l (hZF : M.Models ZF) {t q} (ht : Name_d M B t)
     (h : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q) :
     Name_d M B q ∧ All_eq_d M B R z q t := by
-  obtain ⟨α, S, ⟨_, _, hn, hS, _⟩, hU⟩ := h
+  obtain_dep ⟨α, S, ⟨_, _, hn, hS, _⟩, hU⟩ := h
   have names s (hs : M.mem s S) : Name_d M B s ∧ All_eq_d M B R z s t :=
     (norm_pred_sat_l M hZF.1 (norm_env_l M B R z t) s).mp (((hS s).mp hs).2)
   have hq : Name_d M B q := (name_unfold_l M (name_ops_l M hZF) B q).mpr (by
     intro v hv
-    obtain ⟨s, hs, hvs⟩ := (hU v).mp hv
+    obtain_dep ⟨s, hs, hvs⟩ := (hU v).mp hv
     exact (name_unfold_l M (name_ops_l M hZF) B s).mp (names s hs).1 v hvs)
   refine ⟨hq, fun p hp hz => (eq_force_unfold_l M hZF hq ht).mpr ⟨hp, ?_, ?_⟩⟩
   · intro a b hab
-    obtain ⟨s, hs, hab⟩ := (entry_union_l M hU a b).mp hab
+    obtain_dep ⟨s, hs, hab⟩ := (entry_union_l M hU a b).mp hab
     exact ((eq_force_unfold_l M hZF (names s hs).1 ht).mp ((names s hs).2 p hp hz)).2.1 a b hab
-  · obtain ⟨s, hs⟩ := hn
+  · obtain_dep ⟨s, hs⟩ := hn
     intro a b hab r hr hrb
-    obtain ⟨v, d, c, hv, hdc, hvc, he⟩ :=
+    obtain_dep ⟨v, d, c, hv, hdc, hvc, he⟩ :=
       ((eq_force_unfold_l M hZF (names s hs).1 ht).mp ((names s hs).2 p hp hz)).2.2 a b hab r hr hrb
-    exact ⟨v, d, c, hv, (entry_union_l M hU d c).mpr ⟨s, hs, hdc⟩, hvc, he⟩
+    exact_pack ⟨v, d, c, hv, (entry_union_l M hU d c).mpr ⟨s, hs, hdc⟩, hvc, he⟩
 
 theorem norm_name_unique_l (hZF : M.Models ZF) {t q r}
     (hq : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q)
     (hr : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t r) : q = r := by
-  obtain ⟨α, S, hS, hq⟩ := hq
-  obtain ⟨β, T, hT, hr⟩ := hr
-  obtain ⟨_, he⟩ := ZF.v_min_unique_l _ hZF hS hT
+  obtain_dep ⟨α, S, hS, hq⟩ := hq
+  obtain_dep ⟨β, T, hT, hr⟩ := hr
+  obtain_dep ⟨_, he⟩ := ZF.v_min_unique_l _ hZF hS hT
   subst T
   exact hq.eq hZF.1 hr
 
@@ -118,11 +118,11 @@ theorem norm_name_exists_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {t} (h
       Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z q q ∧
       Name_d M B q ∧ All_eq_d M B R z q t := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨α, S, hS⟩ := ZF.v_min_exists_l I hZF norm_pred_s (norm_env_l M B R z t)
+  obtain_dep ⟨α, S, hS⟩ := ZF.v_min_exists_l I hZF norm_pred_s (norm_env_l M B R z t)
     ⟨t, (norm_pred_sat_l M hZF.1 _ t).mpr ⟨ht, fun p hp _ => eq_force_refl_l O hZF hp ht⟩⟩
-  obtain ⟨q, hq⟩ := KP.exists_union (ZF.modelsKP hZF) S
+  obtain_dep ⟨q, hq⟩ := KP.exists_union (ZF.modelsKP hZF) S
   have hn : Norm_name_d M I B R z t q := ⟨α, S, hS, hq⟩
-  obtain ⟨hqN, he⟩ := norm_name_l hZF ht hn
+  obtain_dep ⟨hqN, he⟩ := norm_name_l hZF ht hn
   exact ⟨q, hn, (norm_name_class_l O hZF hqN ht he q).mpr hn, hqN, he⟩
 
 theorem norm_name_congr_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t q r}

@@ -9,13 +9,13 @@ namespace SetTheory
 universe u
 namespace Structure
 /-- `κ` 是弱不可达基数。 -/
-def IsWeaklyInaccessibleCardinal {ℳ : Structure.{u}}
+noncomputable def IsWeaklyInaccessibleCardinal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω κ : ℳ.Domain) : Prop :=
   ℳ.IsUncountableCardinal 𝕀 ω κ ∧
     ℳ.IsRegularCardinal 𝕀 κ ∧
       ℳ.IsLimitCardinal 𝕀 κ
 /-- `κ` 是强不可达基数。 -/
-def IsStronglyInaccessibleCardinal {ℳ : Structure.{u}}
+noncomputable def IsStronglyInaccessibleCardinal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω κ : ℳ.Domain) : Prop :=
   ℳ.IsUncountableCardinal 𝕀 ω κ ∧
     ℳ.IsRegularCardinal 𝕀 κ ∧

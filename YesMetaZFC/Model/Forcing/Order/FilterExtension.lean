@@ -34,7 +34,7 @@ theorem Gset_d.extension_generic_l {B R z : N.Domain} {D H : M.Domain}
   have directed p q (hp : G p) (hq : G q) : ∃ r, G r ∧ Entry_d E r p (e R) ∧ Entry_d E r q (e R) := by
     obtain ⟨a,ha,rfl⟩ := hp
     obtain ⟨b,hb,rfl⟩ := hq
-    obtain ⟨r,hr,ra,rb⟩ := filter.directed (k a) (k b) ha hb
+    obtain_dep ⟨r,hr,ra,rb⟩ := filter.directed (k a) (k b) ha hb
     obtain ⟨s,_,rfl⟩ := (kf B r).mp (filter.proper r hr).1
     exact ⟨e s,⟨s,hr,rfl⟩,(ee s a R).mp ((ke s a R).mpr ra),(ee s b R).mp ((ke s b R).mpr rb)⟩
   refine ⟨proper,?_,?_,directed,?_⟩
@@ -45,11 +45,11 @@ theorem Gset_d.extension_generic_l {B R z : N.Domain} {D H : M.Domain}
     obtain ⟨b,hb,rfl⟩ := (ef B q).mp hq
     exact ⟨b,filter.upward (k a) (k b) ha (km.mpr hb) ((ke a b R).mp ((ee a b R).mpr pq)),rfl⟩
   · intro p hp C dense
-    obtain ⟨D,global,read⟩ := dense_globalize_l hE order (proper p hp).1 dense
-    obtain ⟨q,hq,qD⟩ := hits D global
+    obtain_dep ⟨D,global,read⟩ := dense_globalize_l hE order (proper p hp).1 dense
+    obtain_dep ⟨q,hq,qD⟩ := hits D global
     have qG : G (e q) := ⟨q,hq,rfl⟩
     rcases ((read (e q)).mp qD).2.2 with no | hit
-    · obtain ⟨r,hr,rq,rp⟩ := directed (e q) p qG hp
+    · obtain_dep ⟨r,hr,rq,rp⟩ := directed (e q) p qG hp
       exact (no ⟨r,⟨(proper r hr).1,(proper r hr).2,rq⟩,rp⟩).elim
     · exact ⟨e q,qG,hit.2⟩
 

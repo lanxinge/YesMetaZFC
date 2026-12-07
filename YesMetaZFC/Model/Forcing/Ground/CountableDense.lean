@@ -31,10 +31,10 @@ theorem gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
   have aD : M.mem A D := (family A).mpr
     ⟨fun q => (positive q).mp, fun q hq h => ⟨q,below_refl_l O hq h,(positive q).mpr ⟨hq,h⟩⟩⟩
   obtain ⟨i, hi⟩ := count
-  obtain ⟨d, hd, retract⟩ := ZF.injection_retract_l J ZN hi (fun _ h => h) (em.mpr aD)
+  obtain_dep ⟨d, hd, retract⟩ := ZF.injection_retract_l J ZN hi (fun _ h => h) (em.mpr aD)
   have onto : N.IsSetSurjectiveOnto J d (e ω) (e D) := by
     intro x hx
-    obtain ⟨n, hn, xn⟩ := hi.1.2.2 x hx
+    obtain_dep ⟨n, hn, xn⟩ := hi.1.2.2 x hx
     exact ⟨n,hn,retract x n xn⟩
   have pos x : N.mem x (e A) ↔ N.mem x (e Q) ∧ x ≠ e z := by
     constructor
@@ -48,17 +48,17 @@ theorem gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
   have pre : Preord_d N (e A) (e T) :=
     ⟨fun x hx => L.refl x ((pos x).mp hx).1,
       fun x y z hx hy hz => L.trans x y z ((pos x).mp hx).1 ((pos y).mp hy).1 ((pos z).mp hz).1⟩
-  obtain ⟨R, edge, order, _, _⟩ := preord_order_l ZN pre
+  obtain_dep ⟨R, edge, order, _, _⟩ := preord_order_l ZN pre
   have dense E (hE : N.mem E (e D)) : Dense_set_d N (e A) R (e A) E := by
     obtain ⟨F,hF,rfl⟩ := (full D E).mp hE
     have ground := image_global_dense_kp_l ZN.1 e inj full K ((family F).mp hF)
     refine ⟨fun q hq => ⟨(pos q).mpr (ground.1 q hq),?_⟩,fun q hq _ => ?_⟩
     · exact fun eq => KP.mem_irrefl_d Kₙ (e A) (eq ▸ (pos q).mpr (ground.1 q hq))
-    · obtain ⟨r,hr,rE⟩ := ground.2 q ((pos q).mp hq).1 ((pos q).mp hq).2
+    · obtain_dep ⟨r,hr,rE⟩ := ground.2 q ((pos q).mp hq).1 ((pos q).mp hq).2
       have rA := (pos r).mpr ⟨hr.1,hr.2.1⟩
       exact ⟨r,⟨rA,fun eq => KP.mem_irrefl_d Kₙ (e A) (eq ▸ rA),
         (edge r q).mpr ⟨rA,hq,hr.2.2⟩⟩,rE⟩
-  obtain ⟨H, pH, hH⟩ := countable_filter_l ZN order hw dc dense hd onto (em.mpr ((positive p).mpr ⟨hp,nz⟩))
+  obtain_dep ⟨H, pH, hH⟩ := countable_filter_l ZN order hw dc dense hd onto (em.mpr ((positive p).mpr ⟨hp,nz⟩))
   have proper q (hq : N.mem q H) := (pos q).mp (hH.proper q hq).1
   have g : Gset_d (e Q) (e T) (e z) (e D) H := by
     refine ⟨proper,hH.inhabited,?_,?_,fun q hq E hE _ => hH.meets q hq E hE
@@ -68,7 +68,7 @@ theorem gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
       have rA := (pos r).mpr ⟨hr,ne⟩
       exact hH.upward q r hq rA ((edge q r).mpr ⟨(hH.proper q hq).1,rA,qr⟩)
     · intro q r hq hr
-      obtain ⟨s,hs,sq,sr⟩ := hH.directed q r hq hr
+      obtain_dep ⟨s,hs,sq,sr⟩ := hH.directed q r hq hr
       exact ⟨s,hs,((edge s q).mp sq).2.2,((edge s r).mp sr).2.2⟩
   exact ⟨H,pH,fun q hq => (proper q hq).1,
     g.ground_global_kp_l ZN.1 e inj full K O (fun E hE => em.mpr ((family E).mpr hE))⟩

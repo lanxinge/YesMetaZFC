@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SmallGraph.Sets
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 无穷集合的实际小图
 
@@ -9,13 +10,13 @@ import YesMetaZFC.Model.SmallGraph.Sets
 namespace YesMetaZFC.Model.SmallGraph
 universe u
 
-def omega_edge : Option (List PUnit.{u+1}) → Option (List PUnit.{u+1}) → Prop
+noncomputable def omega_edge : Option (List PUnit.{u+1}) → Option (List PUnit.{u+1}) → Prop
   | some a, some b => a.length < b.length
   | some _, none => True
   | none, _ => False
 
 /-- ω 的有根小图；良基性直接由列表长度的自然数良基性证明。 -/
-def omega_graph : WF_graph.{u} where
+noncomputable def omega_graph : WF_graph.{u} where
   Domain := Option (List PUnit.{u+1})
   nonempty := ⟨none⟩
   mem := omega_edge
@@ -41,8 +42,8 @@ def omega_graph : WF_graph.{u} where
 
 namespace SG_set
 
-def omega : SG_set.{u} := mk omega_graph
-def omega_piece (a : List PUnit.{u+1}) : SG_set.{u} := mk (omega_graph.at_node (some a))
+noncomputable def omega : SG_set.{u} := mk omega_graph
+noncomputable def omega_piece (a : List PUnit.{u+1}) : SG_set.{u} := mk (omega_graph.at_node (some a))
 
 /-- 有限节点的成员恰好是更短的节点所表示的集合。 -/
 theorem omega_piece_mem (a : List PUnit.{u+1}) (z : SG_set.{u}) :
@@ -72,7 +73,7 @@ theorem omega_piece_step (a : List PUnit.{u+1}) (z : SG_set.{u}) :
     · exact Or.inl ((omega_piece_mem a z).mpr ⟨b, h, hz⟩)
     · exact Or.inr (hz.trans (omega_piece_congr (by simp only [List.length_cons] at hb; omega)))
   · rintro (h | h)
-    · obtain ⟨b, hb, hz⟩ := (omega_piece_mem a z).mp h
+    · obtain_dep ⟨b, hb, hz⟩ := (omega_piece_mem a z).mp h
       exact ⟨b, by simp only [List.length_cons]; omega, hz⟩
     · exact ⟨a, by simp, h⟩
 
@@ -84,10 +85,10 @@ theorem infinity :
   constructor
   · refine ⟨omega_piece [], ?_, (mem_mk omega_graph _).mpr ⟨some [], trivial, rfl⟩⟩
     intro z hz
-    obtain ⟨b, hb, _⟩ := (omega_piece_mem [] z).mp hz
+    obtain_dep ⟨b, hb, _⟩ := (omega_piece_mem [] z).mp hz
     exact Nat.not_lt_zero _ hb
   · intro x hx
-    obtain ⟨a, ha, hx⟩ := (mem_mk omega_graph x).mp hx
+    obtain_dep ⟨a, ha, hx⟩ := (mem_mk omega_graph x).mp hx
     cases a with
     | none => exact ha.elim
     | some a =>

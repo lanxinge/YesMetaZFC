@@ -10,7 +10,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Nr_link_d.sound_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
     de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An q' : M.Domain}
@@ -30,20 +30,20 @@ theorem Nr_link_d.sound_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg
       Fn_bg_d B P' V' P' ω.val ω.val G x ∧
       ∀ i z, Entry_d M i z C → ∃ z', Rd_entry_d z z' π ∧ Rd_entry_d z' z j := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
-  obtain ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' branch'
-  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,_⟩ :=
+  obtain_dep ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' branch'
+  obtain_dep ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,_⟩ :=
     jt_model_l hZF hw source trans native P V O sh gn joint params fq branch
   obtain ⟨qe₀,qf₀⟩ := link.projections.compatible_l hZF cols se pg gf
   have eqe := qe₀.unique_l I hZF.1 qe
   subst e₀
   have eqf := qf₀.unique_l I hZF.1 qf
   subst f₀
-  obtain ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,code,_⟩ :=
+  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,code,_⟩ :=
     nr_value_l hZF source trans native.1 ω P V hw collapse O fe ff fx fu fv fw accepted run
-  refine ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,collapse,code,?_⟩
+  refine_pack ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,collapse,code,?_⟩
   intro i z iz
-  obtain ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
+  obtain_dep ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
   exact ⟨z',zz,(collapse.inverse_entries z z').mpr zz⟩
 
 end YesMetaZFC.Model.Forcing.Internal

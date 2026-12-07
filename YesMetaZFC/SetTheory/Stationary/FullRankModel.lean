@@ -31,18 +31,18 @@ theorem ft_rank_data_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpret
     Formula.satisfies_isStrongLimitCardinal_iff I hE, v_sat_l I hE]
 
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m V)
   (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V P)
   (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (generic : Generic_d M P R P G)
-local notation "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
-local notation "NZFC" => ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic
-local notation "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
-local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
+local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
+local_alias "NZFC" => ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic
+local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
+local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
 include hω rank carrier order generic
 
 theorem ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.IsRegularCardinal I ν)
@@ -67,12 +67,12 @@ theorem ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCardina
     (hB : Ft_image_d Z order generic V B) :
     V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
-  obtain ⟨w, hw⟩ := ft_image_total_l Z order generic ω
-  obtain ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ :=
+  obtain_dep ⟨w, hw⟩ := ft_image_total_l Z order generic ω
+  obtain_dep ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ :=
     ft_inacc_data_l hZFC hω rank carrier order generic above regular strong rank hw hk hB
   have hWB := ZF.v_ordinal_mem_l NI NZ targetRank targetAbove
   let nb : Nonempty {x // (N).mem x B} := ⟨⟨w, hWB⟩⟩
-  obtain ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
+  obtain_dep ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
   exact ⟨targetRank, v_transitive_l NI targetRank, nb, theory.membership_l NI NZ targetOmega model nb⟩
 
 theorem ft_rank_model_l (measurable : Measurable_d I m)
@@ -82,7 +82,7 @@ theorem ft_rank_model_l (measurable : Measurable_d I m)
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   have regular := measurable.regular_l I Z
   have strong := measurable.strong_limit_l I hZFC
-  obtain ⟨_,w,_,hw,above,_,_,_⟩ := measurable
+  obtain_dep ⟨_,w,_,hw,above,_,_,_⟩ := measurable
   have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
   exact ft_inacc_rank_model_l hZFC hω rank carrier order generic (eq ▸ above) regular strong hk hB
 
@@ -92,8 +92,8 @@ theorem ft_rank_model_exists_l (above : M.mem ω m) (regular : M.IsRegularCardin
     ∃ k B : (N).Domain, Ft_image_d Z order generic m k ∧ Ft_image_d Z order generic V B ∧
       V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
-  obtain ⟨k, hk⟩ := ft_image_total_l Z order generic m
-  obtain ⟨B, hB⟩ := ft_image_total_l Z order generic V
+  obtain_dep ⟨k, hk⟩ := ft_image_total_l Z order generic m
+  obtain_dep ⟨B, hB⟩ := ft_image_total_l Z order generic V
   exact ⟨k, B, hk, hB, ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hB⟩
 
 end YesMetaZFC.SetTheory.Stationary

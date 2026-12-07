@@ -20,8 +20,8 @@ variable {M : Structure.{u}}
 theorem ed_countable_l {ω κ D U : M.Domain} (hωκ : M.mem ω κ)
     (hp : FilterZF.Proper_d (ℳ := M) U) (hc : Ed_complete_d κ D U) : FilterZF.Cc_d ω D U := by
   intro F hF
-  obtain ⟨E, hEU, he⟩ := hc ω hωκ F hF
-  obtain ⟨v, hv⟩ := hp E hEU
+  obtain_dep ⟨E, hEU, he⟩ := hc ω hωκ F hF
+  obtain_dep ⟨v, hv⟩ := hp E hEU
   exact ⟨v, ((he v).mp hv).1, fun n B hn hnB => ((he v).mp hv).2 n hn B (hF.bound_l hnB).2 hnB⟩
 
 set_predicate Ew_down_d / ew_down_m (R a n v) in M :=
@@ -56,7 +56,7 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
   let ρ := ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push V).push R
   let φ : BinarySchema 3 := {
     code := closedₛ rp_rel_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨P, _, hp⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ G
+  obtain_dep ⟨P, _, hp⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ G
   have hP f g : Rd_entry_d f g P ↔ M.mem f G ∧ M.mem g G ∧ Rp_rel_d I X V R f g :=
     (hp f g).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rp_rel_sat_l I hZF.1 _ _ _ _ _ _)
   have fnq := fn0_of_function_l (ZF.modelsKP hZF) h.map.projection
@@ -74,24 +74,24 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, ew_down_sat_l hZF.1]; rfl
   have trace n : ∃ B, ψ.denote η n B := by
     let χ : UnarySchema 3 := { code := closedₛ ew_down_m (.bound 3) (.bound 2) (.bound 1) .newest }
-    obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases n (Fin.cases a (fun _ => R)), fun _ => D⟩ D
+    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases n (Fin.cases a (fun _ => R)), fun _ => D⟩ D
     exact ⟨B, (sat n B).mpr fun v => (hB v).trans (and_congr_right fun _ => readₛ ew_down_sat_l hZF.1 _ _ _ _ _)⟩
   have member n B (hn : M.mem n ω) (hB : ψ.denote η n B) : M.mem B U := by
-    obtain ⟨m, hm, hmω⟩ := hω.1.2 n hn
-    obtain ⟨f, _, hnf⟩ := ha.2.1 n hn
-    obtain ⟨g, _, hmg⟩ := ha.2.1 m hmω
-    obtain ⟨E, hEV, he⟩ := ((hP g f).mp (hd n m f g hm hnf hmg)).2.2
+    obtain_dep ⟨m, hm, hmω⟩ := hω.1.2 n hn
+    obtain_dep ⟨f, _, hnf⟩ := ha.2.1 n hn
+    obtain_dep ⟨g, _, hmg⟩ := ha.2.1 m hmω
+    obtain_dep ⟨E, hEV, he⟩ := ((hP g f).mp (hd n m f g hm hnf hmg)).2.2
     apply hU.2.2.1 E B (hVU E hEV) _ (fun v hv => ((sat n B).mp hB v |>.mp hv).1)
     intro v hv
-    obtain ⟨y, _, x, _, hvy, hvx, hr⟩ := he v hv
+    obtain_dep ⟨y, _, x, _, hvy, hvx, hr⟩ := he v hv
     exact ((sat n B).mp hB v).mpr ⟨hU.1 E (hVU E hEV) v hv,
       m, f, g, x, y, hm, hnf, hmg, hvx, hvy, hr⟩
-  obtain ⟨H, hH, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := ω) (target := U)
+  obtain_dep ⟨H, hH, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := ω) (target := U)
     (fun n _ => trace n) (fun n _ B E hB hE => hZF.1.eq_of_same_members B E
       fun v => ((sat n B).mp hB v).trans ((sat n E).mp hE v).symm) member
-  obtain ⟨v, hvD, meet⟩ := hc H (fn0_of_function_l (ZF.modelsKP hZF) hH)
+  obtain_dep ⟨v, hvD, meet⟩ := hc H (fn0_of_function_l (ZF.modelsKP hZF) hH)
   have down n (hn : M.mem n ω) : Ew_down_d R a n v := by
-    obtain ⟨B, _, hnB⟩ := hH.2.2 n hn
+    obtain_dep ⟨B, _, hnB⟩ := hH.2.2 n hn
     exact ((sat n B).mp ((spec n B).mp hnB).2 v |>.mp (meet n B hn hnB)).2
   let δ : Env M 2 := (⟨fun _ => a, fun _ => a⟩ : Env M 1).push v
   let χ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
@@ -99,21 +99,21 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
   have val n x : χ.denote δ n x ↔ ∃ f, Rd_entry_d n f a ∧ Rd_entry_d v x f := by
     simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1]; rfl
-  obtain ⟨b, hb, hb'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ω) (target := X)
+  obtain_dep ⟨b, hb, hb'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ω) (target := X)
     (fun n hn => by
-      obtain ⟨f, hfG, hnf⟩ := ha.2.1 n hn
-      obtain ⟨x, _, hvx⟩ := (h.map.functions f hfG).2.1 v hvD
+      obtain_dep ⟨f, hfG, hnf⟩ := ha.2.1 n hn
+      obtain_dep ⟨x, _, hvx⟩ := (h.map.functions f hfG).2.1 v hvD
       exact ⟨x, (val n x).mpr ⟨f, hnf, hvx⟩⟩)
     (fun n _ x y hx hy => by
-      obtain ⟨f, hnf, hvx⟩ := (val n x).mp hx
-      obtain ⟨g, hng, hvy⟩ := (val n y).mp hy
+      obtain_dep ⟨f, hnf, hvx⟩ := (val n x).mp hx
+      obtain_dep ⟨g, hng, hvy⟩ := (val n y).mp hy
       have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 n g f hng hnf
       exact (fn0_function_l (ZF.modelsKP hZF) (h.map.functions f (ha.bound_l hnf).2)).1.2 v x y hvx (e ▸ hvy))
     (fun n x _ hx => ((val n x).mp hx).elim fun f hh => (h.map.functions f (ha.bound_l hh.1).2 |>.bound_l hh.2).2)
   apply wf_no_desc_l hZF hω hw (fn0_of_function_l (ZF.modelsKP hZF) hb)
   intro n m x y hnm hnx hmy
-  obtain ⟨f, hnf, hvx⟩ := (val n x).mp ((hb' n x).mp hnx).2
-  obtain ⟨g, hmg, hvy⟩ := (val m y).mp ((hb' m y).mp hmy).2
+  obtain_dep ⟨f, hnf, hvx⟩ := (val n x).mp ((hb' n x).mp hnx).2
+  obtain_dep ⟨g, hmg, hvy⟩ := (val m y).mp ((hb' m y).mp hmy).2
   exact (ew_down_value_l hZF.1 ha h.map.functions hnm hnf hmg hvx hvy).mp (down n (ha.bound_l hnf).1)
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -140,44 +140,44 @@ theorem woodin_components_l (hZF : M.Models ZF) {δ} (hd : Woodin_d I δ) :
         Es_coherent_d I ω κ L F ∧
         ∀ H f, Ef_levels_d ω κ H → Es_fiber_d I ω L F H f →
           ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
-  obtain ⟨ω, X, hω, hωδ, hr, _, hV, hd⟩ := hd
-  obtain ⟨D, hD⟩ := hr.2.1
+  obtain_dep ⟨ω, X, hω, hωδ, hr, _, hV, hd⟩ := hd
+  obtain_dep ⟨D, hD⟩ := hr.2.1
   refine ⟨ω, X, hω, hV, fun A hA => ?_⟩
-  obtain ⟨κ, hκ, hk⟩ := hd A hA
-  obtain ⟨N₀, B₀, j₀, W₀, k₀, h₀⟩ := hk ω hωδ
+  obtain_dep ⟨κ, hκ, hk⟩ := hd A hA
+  obtain_dep ⟨N₀, B₀, j₀, W₀, k₀, h₀⟩ := hk ω hωδ
   have hc₀ := h₀.2.2.2.2.2.2.1
   have hωκ := ed_critical_omega_l I hZF hω h₀.2.2.2.2.2.1 (v_transitive_l I hV) h₀.1 hc₀
   refine ⟨κ, hκ, hc₀.ordinal, hωκ, fun L hL hωL => ?_⟩
-  obtain ⟨R, hRX, hR⟩ := v_relation_cover_l I hV hD.1 (ZF.v_ordinal_mem_l I hZF hV hL)
-  obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF R
+  obtain_dep ⟨R, hRX, hR⟩ := v_relation_cover_l I hV hD.1 (ZF.v_ordinal_mem_l I hZF hV hL)
+  obtain_dep ⟨Q, hQ⟩ := ZF.exists_powerSet hZF R
   have bound {n a} (hn : M.MemberSubset n L) (ha : Fn0_d n L a) : M.mem a R :=
     hR a fun p hp => (ha.1 p hp).elim fun i hi => hi.2.elim fun b hb => ⟨i, hn i hi.1, b, hb⟩
-  obtain ⟨ν, N, B, j, W, k, hw, hLν, hLk, hQN⟩ := wd_cover_embedding_l I hZF hV hD.1 hk hL
+  obtain_dep ⟨ν, N, B, j, W, k, hw, hLν, hLk, hQN⟩ := wd_cover_embedding_l I hZF hV hD.1 hk hL
     (v_power_mem_l I hV hD.1 hRX hQ)
-  obtain ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hw
-  obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω L
+  obtain_dep ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hw
+  obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω L
   have hSN : M.mem S N := hN Q hQN S ((hQ S).mpr fun a ha => by
-    obtain ⟨n, hn, hna⟩ := (hS a).mp ha
+    obtain_dep ⟨n, hn, hna⟩ := (hS a).mp ha
     exact bound (fun i hi => hωL i (hω.transitive (ZF.modelsKP hZF) n hn i hi)) (fn0_of_function_l (ZF.modelsKP hZF) hna))
-  obtain ⟨G, hG⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) ω L
+  obtain_dep ⟨G, hG⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) ω L
   have hGN : M.mem G N := hN Q hQN G ((hQ G).mpr fun f hf =>
     bound hωL (fn0_of_function_l (ZF.modelsKP hZF) ((hG f).mp hf)))
-  obtain ⟨F, hF⟩ := es_family_exists_l I hZF hω hS j κ
-  refine ⟨ν, N, B, j, W, k, S, F, ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩, hLν, hLk, hS, hSN, hF,
+  obtain_dep ⟨F, hF⟩ := es_family_exists_l I hZF hω hS j κ
+  refine_pack ⟨ν, N, B, j, W, k, S, F, ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩, hLν, hLk, hS, hSN, hF,
     ?_,
     es_coherent_l I hZF hω hV hD.1 hj hN hc (hc.ordinal_image.transitive L hLk) (hN S hSN) hF,
     fun _ _ hH hf => ef_common_fiber_l I hZF hω hV hD.1 hj hN hc
       (hc.ordinal_image.transitive L hLk) hG hGN hH ((es_fiber_iff_l I (ZF.modelsKP hZF) hS hF hH).mp hf)⟩
   intro a U ha
-  obtain ⟨n, D, hn, hD, hd, hu, hc⟩ := es_family_ultra_l I hZF hω hV hD.1 hj hN hc
+  obtain_dep ⟨n, D, hn, hD, hd, hu, hc⟩ := es_family_ultra_l I hZF hω hV hD.1 hj hN hc
     (hc.ordinal_image.transitive L hLk) hS (hN S hSN) hF ha
-  refine ⟨n, D, hn, hD, hd, hu, hc, fun Q R hQ => ?_⟩
-  obtain ⟨B, hB⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) D Q
-  obtain ⟨x, hx⟩ := hQ
-  obtain ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF (kp_pair_l (ZF.modelsKP hZF)) (source := D) hx
-  obtain ⟨G, c, p, C, T, hG, hm⟩ := rp_family_model_l I hZF hu.1.base_l ((hB f).mpr hf)
+  refine_pack ⟨n, D, hn, hD, hd, hu, hc, fun Q R hQ => ?_⟩
+  obtain_dep ⟨B, hB⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) D Q
+  obtain_dep ⟨x, hx⟩ := hQ
+  obtain_dep ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF (kp_pair_l (ZF.modelsKP hZF)) (source := D) hx
+  obtain_dep ⟨G, c, p, C, T, hG, hm⟩ := rp_family_model_l I hZF hu.1.base_l ((hB f).mpr hf)
     (fn0_of_function_l (ZF.modelsKP hZF) hf) R
-  exact ⟨c, G, p, C, T, fun g => (hG g).trans ⟨And.right,
+  exact_pack ⟨c, G, p, C, T, fun g => (hG g).trans ⟨And.right,
     fun hg => ⟨(hB g).mpr (fn0_function_l (ZF.modelsKP hZF) hg), hg⟩⟩, hm⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -206,16 +206,16 @@ theorem woodin_wf_components_l (hM : M.Models ZFDC) {δ : M.Domain}
             (∀ f, M.mem f G ↔ Fn0_d D Q f) ∧ Rp_model_d I D Q U R c G q C T ∧ Wf_rel_d C T := by
   let hZF := ZFDC.models_zf_l hM
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨ω, X, hω, hX, components⟩ := woodin_components_l I hZF hd
+  obtain_dep ⟨ω, X, hω, hX, components⟩ := woodin_components_l I hZF hd
   refine ⟨ω, X, hω, hX, fun A hA => ?_⟩
-  obtain ⟨κ, hκ, _, hωκ, family⟩ := components A hA
+  obtain_dep ⟨κ, hκ, _, hωκ, family⟩ := components A hA
   refine ⟨κ, hκ, fun L hL hωL => ?_⟩
-  obtain ⟨ν, N, B, j, W, k, S, F, hw, _, hLk, hS, _, hF, component, coherent, fiber⟩ := family L hL hωL
-  refine ⟨ν, N, B, j, W, k, S, F, hw, hLk, hS, hF, coherent, fiber, fun a U ha => ?_⟩
-  obtain ⟨n, D, hn, hD, hu, hU, hc, models⟩ := component a U ha
-  refine ⟨n, D, hn, hD, hu, hU, hc, fun Q R hQ hR => ?_⟩
-  obtain ⟨c, G, q, C, T, hG, hm⟩ := models Q R hQ
-  exact ⟨c, G, q, C, T, hG, hm, rp_wf_l hZF hω (ZFDC.dc_l hM hω) hU.1
+  obtain_dep ⟨ν, N, B, j, W, k, S, F, hw, _, hLk, hS, _, hF, component, coherent, fiber⟩ := family L hL hωL
+  refine_pack ⟨ν, N, B, j, W, k, S, F, hw, hLk, hS, hF, coherent, fiber, fun a U ha => ?_⟩
+  obtain_dep ⟨n, D, hn, hD, hu, hU, hc, models⟩ := component a U ha
+  refine_pack ⟨n, D, hn, hD, hu, hU, hc, fun Q R hQ hR => ?_⟩
+  obtain_dep ⟨c, G, q, C, T, hG, hm⟩ := models Q R hQ
+  exact_pack ⟨c, G, q, C, T, hG, hm, rp_wf_l hZF hω (ZFDC.dc_l hM hω) hU.1
     (ed_countable_l hωκ hU.2.1 hc) (fun _ => id) hR hm⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -239,22 +239,22 @@ theorem woodin_short_l (hZF : M.Models ZF) {δ : M.Domain}
         Fseq_space_d I ω κ K ∧ Es_family_d I j κ L S F ∧ Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F ∧
         Ex_operator_d K S F E ∧ Ex_derived_d j S E := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  have hδ : M.IsLimitOrdinal δ := by obtain ⟨_, _, _, _, hr, _⟩ := hd; exact hr.isLimitOrdinal
-  obtain ⟨ω, V, hω, hV, all⟩ := woodin_components_l I hZF hd
+  have hδ : M.IsLimitOrdinal δ := by obtain_dep ⟨_, _, _, _, hr, _⟩ := hd; exact hr.isLimitOrdinal
+  obtain_dep ⟨ω, V, hω, hV, all⟩ := woodin_components_l I hZF hd
   refine ⟨ω, V, hω, hV, fun A hA => ?_⟩
-  obtain ⟨κ, hκ, hκo, hωκ, family⟩ := all A hA
+  obtain_dep ⟨κ, hκ, hκo, hωκ, family⟩ := all A hA
   refine ⟨κ, hκ, fun L hL hκL => ?_⟩
   have hLo := hδ.1.mem hL
   have hωL : M.MemberSubset ω L := fun x hx => hLo.transitive κ hκL x (hκo.transitive ω hωκ x hx)
-  obtain ⟨ν, N, B, j, W, k, S, F, hw, hLν, hLk, hS, hSN, hF, _, _, complete⟩ := family L hL hωL
+  obtain_dep ⟨ν, N, B, j, W, k, S, F, hw, hLν, hLk, hS, hSN, hF, _, _, complete⟩ := family L hL hωL
   have hj := hw.2.2.2.2.2.1
   have hc := hw.2.2.2.2.2.2.1
   have hsub := hc.ordinal_image.transitive L hLk
   have hpre := es_pre_l hZF hω hV hδ hj hw.1 hc hLo hκL hsub hS (hw.1 S hSN) hF
   have short : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F := ⟨hpre, fun H f hH hf => (complete H f hH hf).imp fun _ hh => hh.2⟩
-  obtain ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain ⟨E, he⟩ := ex_operator_exists_l hZF K S F
-  exact ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he,
+  obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
+  obtain_dep ⟨E, he⟩ := ex_operator_exists_l hZF K S F
+  exact_pack ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he,
     ex_derived_l hZF hω hV hδ hj hw.1 hc hsub hS (hw.1 S hSN) hF hK he⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

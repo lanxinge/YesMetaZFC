@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Finite
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 用原始递归证书表示可枚举关系和可计算函数 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive
@@ -6,35 +7,35 @@ open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
 /-- 接受条件通过原始递归检查。证书号本身可作无界搜索。 -/
-def Ce_d (P : Nat → Prop) : Prop :=
+noncomputable def Ce_d (P : Nat → Prop) : Prop :=
   ∃ v : Nat → Nat, primitive_l v ∧ ∀ x, P x ↔ ∃ t, v (pair_l x t) = 1
 
 /-- 函数图可枚举。输入和输出采用宿主的自然数配对。 -/
-def Rec_d (f : Nat → Nat) : Prop := Ce_d (fun x => f (fst_l x) = snd_l x)
+noncomputable def Rec_d (f : Nat → Nat) : Prop := Ce_d (fun x => f (fst_l x) = snd_l x)
 
 /-- 无界搜索只运行一个原始递归检查器，任意接受编号的首分量即输出。 -/
-def Search_d (f : Nat → Nat) : Prop :=
+noncomputable def Search_d (f : Nat → Nat) : Prop :=
   ∃ c : code_m, ∀ x y, f x = y ↔ ∃ t, eval_l c (pair_l x t) = 1 ∧ fst_l t = y
 
 namespace Ce_d
 variable {P Q : Nat → Prop}
 
 theorem congr_m (h : Ce_d P) (e : ∀ x, P x ↔ Q x) : Ce_d Q := by
-  obtain ⟨v, hv, s⟩ := h
+  obtain_dep ⟨v, hv, s⟩ := h
   exact ⟨v, hv, fun x => (e x).symm.trans (s x)⟩
 
 theorem prim_m {v : Nat → Nat} (h : primitive_l v) (e : ∀ x, P x ↔ v x = 1) : Ce_d P :=
   ⟨fun x => v (fst_l x), .comp h .left, fun x => (e x).trans (by simp)⟩
 
 theorem pre_m (h : Ce_d P) {f : Nat → Nat} (hf : primitive_l f) : Ce_d (fun x => P (f x)) := by
-  obtain ⟨v, hv, s⟩ := h
+  obtain_dep ⟨v, hv, s⟩ := h
   refine ⟨fun x => v (pair_l (f (fst_l x)) (snd_l x)), .comp hv (.pair (.comp hf .left) .right), ?_⟩
   intro x
   simpa only [fst_pair_l, snd_pair_l] using s (f x)
 
 theorem and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
-  obtain ⟨v, hv, s⟩ := hP
-  obtain ⟨w, hw, t⟩ := hQ
+  obtain_dep ⟨v, hv, s⟩ := hP
+  obtain_dep ⟨w, hw, t⟩ := hQ
   refine ⟨fun x => v (pair_l (fst_l x) (fst_l (snd_l x))) * w (pair_l (fst_l x) (snd_l (snd_l x))),
     primitive_l.mul_m (.comp hv (.pair .left (primitive_l.fst_m .right)))
       (.comp hw (.pair .left (primitive_l.snd_m .right))), ?_⟩
@@ -44,7 +45,7 @@ theorem and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
     fun ⟨c, ha, hb⟩ => ⟨⟨fst_l c, ha⟩, ⟨snd_l c, hb⟩⟩⟩
 
 theorem ex_m (h : Ce_d P) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
-  obtain ⟨v, hv, s⟩ := h
+  obtain_dep ⟨v, hv, s⟩ := h
   refine ⟨fun x => v (pair_l (pair_l (fst_l x) (fst_l (snd_l x))) (snd_l (snd_l x))),
     .comp hv (.pair (.pair .left (primitive_l.fst_m .right)) (primitive_l.snd_m .right)), ?_⟩
   intro x
@@ -55,7 +56,7 @@ theorem ex_m (h : Ce_d P) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
 /-- 各个实例的证书按索引打包，原始递归地逐项检查。 -/
 theorem all_m (h : Ce_d P) {b : Nat → Nat} (hb : primitive_l b) :
     Ce_d (fun x => ∀ j < b x, P (pair_l x j)) := by
-  obtain ⟨v, hv, s⟩ := h
+  obtain_dep ⟨v, hv, s⟩ := h
   let check (z : Nat) := v (pair_l (pair_l (fst_l (fst_l z)) (snd_l z))
     (entry_l (snd_l (fst_l z)) (snd_l z)))
   have hc : primitive_l check := .comp hv (.pair (.pair (primitive_l.fst_m .left) .right)

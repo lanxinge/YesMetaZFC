@@ -10,23 +10,23 @@ open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private def co_short_cols_l {α : Type u} (a : Fin 7 → α) (b : Fin 16 → α) : Fin 17 → α :=
+private noncomputable def co_short_cols_l {α : Type u} (a : Fin 7 → α) (b : Fin 16 → α) : Fin 17 → α :=
   fun i => [a 0,a 1,a 2,b 0,b 1,b 2,b 3,a 3,a 4,a 5,b 4,b 5,b 6,b 7,b 8,b 9,a 6].get i
 
-private def co_short_slot_l (i : Fin 16) : Term (8+16) := .bound ⟨i.val,by omega⟩
+private noncomputable def co_short_slot_l (i : Fin 16) : Term (8+16) := .bound ⟨i.val,by omega⟩
 
-private def co_short_extra_l (i : Fin 6) : Term (8+16) := co_short_slot_l (Fin.natAdd 10 i)
+private noncomputable def co_short_extra_l (i : Fin 6) : Term (8+16) := co_short_slot_l (Fin.natAdd 10 i)
 
-private def co_short_base_l (i : Fin 7) : Term (8+16) := rt_lift_m 16 (.bound i.succ)
+private noncomputable def co_short_base_l (i : Fin 7) : Term (8+16) := rt_lift_m 16 (.bound i.succ)
 
-private def co_short_hc_body_l : Formula 1 8 :=
+private noncomputable def co_short_hc_body_l : Formula 1 8 :=
   rt_bexists_m 16 .newest (co_short_check_m (co_short_cols_l co_short_base_l co_short_slot_l) co_short_extra_l)
 
 private theorem co_short_hc_closed_l : co_short_hc_body_l.FreeClosed :=
   rt_bexists_closed_l _ _ rfl (co_short_check_m_freeClosed _ _ (by decide) (by decide))
 
 /-- 参数依次为 ω、程序字母域、原语法码域、零、根理想高度、根理想、根成员图码。 -/
-def co_iterable_hc_m : Kh_form_m 7 :=
+noncomputable def co_iterable_hc_m : Kh_form_m 7 :=
   .neg (.existsE (Kh_form_m.of_formula_l co_short_hc_body_l co_short_hc_closed_l))
 
 private theorem co_short_hc_body_sat_l (k : M.Models KP) (a : Fin 7 → M.Domain) (B : M.Domain) :
@@ -53,9 +53,9 @@ private theorem co_short_hc_body_sat_l (k : M.Models KP) (a : Fin 7 → M.Domain
     (fun j => u (Fin.natAdd 10 j)) from funext fun j => rhs _]
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 若根的实际语法和有界见证统一化可用，则否定一个 HC 句子恰排除全长坏历史。
     向前使用档案的下降图，向后使用首次坏行的可数缩窗。 -/
@@ -70,17 +70,17 @@ theorem co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A : M.Domain}
     (∀ i, Kh_counted_d ω (v i)) ∧
       (Kh_truth_d A (Kh_counted_d ω) co_iterable_hc_m v ↔ Co_iterable_d Z ω Ω z c κ J) := by
   classical
-  obtain ⟨g,id⟩ := ZF.exists_identityBijection Z I ω
+  obtain_dep ⟨g,id⟩ := ZF.exists_identityBijection Z I ω
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨g,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,g,id.1⟩ hΩ
   let lim := reg.isLimitOrdinal
-  obtain ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
+  obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
   have wH := ZF.h_ordinal_l I Z lim hH wΩ
-  obtain ⟨LH,CH⟩ := co_iter_syntax_hc_l CM hw reg wΩ hH pair ops codes
+  obtain_dep ⟨LH,CH⟩ := co_iter_syntax_hc_l CM hw reg wΩ hH pair ops codes
   have xH := (hH X).mpr (ZF.hmem_of_subset_l I Z lim tr (fun _ h => h) wΩ count)
   have rH := ZFC.h_relation_l CM hw reg wΩ hH xH xH (R := R) (fun t ht => by
-    obtain ⟨x,y,xy⟩ := src.1.2.2.1 t ht
-    obtain ⟨hx,hy,_⟩ := (src.2 x y).mp ⟨t,xy,ht⟩
+    obtain_dep ⟨x,y,xy⟩ := src.1.2.2.1 t ht
+    obtain_dep ⟨hx,hy,_⟩ := (src.2 x y).mp ⟨t,xy,ht⟩
     exact ⟨x,hx,y,hy,xy⟩)
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH src.1.1 xH rH
   have zH := ZF.h_transitive_l I Z hH ω wH z (hw.1.1.elim fun a ⟨ha,aw⟩ =>
@@ -108,23 +108,23 @@ theorem co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A : M.Domain}
     apply Classical.byContradiction
     intro no
     have bad := (co_short_bad_iff_l CM wf hw zero hΩ).mpr no
-    obtain ⟨α,T,Q,G,H₀,i,b,B,R,f,a,_,arc,small₁,small₂⟩ :=
+    obtain_dep ⟨α,T,Q,G,H₀,i,b,B,R,f,a,_,arc,small₁,small₂⟩ :=
       co_short_archive_hc_l CM hw hΩ hH zero src.1 tr count κX jX kx th un pair ops codes LH CH bad
     let u : Fin (10+6) → M.Domain :=
       Fin.addCases (motive := fun _ => M.Domain) (fun j : Fin 10 => [α,T,Q,G,H₀,i,b,B,R,f].get j) a
     have uH : ∀ j, M.mem (u j) H := Fin.addCases (motive := fun j => M.mem (u j) H)
       (fun j => by simpa [u] using small₁ j) (fun j => by simpa [u] using small₂ j)
-    obtain ⟨U,fin,entries⟩ := ZF.finite_params_l I Z hw u
+    obtain_dep ⟨U,fin,entries⟩ := ZF.finite_params_l I Z hw u
     have uMem := (small U).mpr (ZFC.h_small_closed_l I CM hw reg wΩ hH (fun x hx => by
       obtain ⟨j,rfl⟩ := (entries x).mp hx
       exact uH j) wΩ (ZF.finite_countable_l I Z hw fin))
     have extra : (fun j => u (Fin.natAdd 10 j)) = a := funext fun j => Fin.addCases_right ..
     exact h ⟨U,uMem,(read U uMem).mpr ⟨u,fun j => (entries _).mpr ⟨j,rfl⟩,extra.symm ▸ arc⟩⟩
   · rintro it ⟨U,uH,truth⟩
-    obtain ⟨u,inside,chk⟩ := (read U uH).mp truth
-    obtain ⟨hist,_,root,last,mdl,desc⟩ := chk
+    obtain_dep ⟨u,inside,chk⟩ := (read U uH).mp truth
+    obtain_dep ⟨hist,_,root,last,mdl,desc⟩ := chk
     have sm := (smdl0_iff_l K).mp mdl
-    obtain ⟨diag,line,steps,limits⟩ := Il_history0_d.read_l Z hw root src.1 kx pair ops codes hist
+    obtain_dep ⟨diag,line,steps,limits⟩ := Il_history0_d.read_l Z hw root src.1 kx pair ops codes hist
     have aΩ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hH diag.order.ordinal
       ((small _).mp (down U uH _ (inside 0)))
     have bound j (jα : M.mem j (u 0)) : j = Ω ∨ M.mem j Ω :=

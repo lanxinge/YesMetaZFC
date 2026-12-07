@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_saved_high_d (Y R ω V q γ : M.Domain) : Prop :=
+noncomputable def Tg_saved_high_d (Y R ω V q γ : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d Y R ω V q v ∧ M.MemberSubset γ (v 15)
 
 set_predicate existing Tg_saved_high_d / tg_saved_high0_m (Y R ω V q γ) bound in M :=
@@ -19,7 +19,7 @@ set_predicate existing Tg_saved_high_d / tg_saved_high0_m (Y R ω V q γ) bound 
 
 theorem tg_saved_high0_closed_l : tg_saved_high0_m.FreeClosed := tg_saved_high0_m_freeClosed
 
-def tg_saved_high_m {d} (Y R ω V q γ : Term d) : Formula 1 d :=
+noncomputable def tg_saved_high_m {d} (Y R ω V q γ : Term d) : Formula 1 d :=
   tg_saved_high0_m.bind (fun i => [Y,R,ω,V,q,γ].get i)
 
 @[simp] theorem tg_saved_high_closed_l {d} (Y R ω V q γ : Term d)
@@ -45,7 +45,7 @@ theorem tg_past_roots_empty_l {ω H G o Cᵣ γ Z : M.Domain} (empty : ∀ x, ¬
 theorem Tg_past_roots_d.extend_l {ω H G G' o Cᵣ γ Z : M.Domain} (roots : Tg_past_roots_d I ω H G o Cᵣ γ Z)
     (keep : ∀ i π, It_map_d G o i π → It_map_d G' o i π) : Tg_past_roots_d I ω H G' o Cᵣ γ Z := by
   intro m i Y R μ K η C L V q row
-  obtain ⟨⟨π, edge, image, anchor⟩, high⟩ := roots m i Y R μ K η C L V q row
+  obtain_dep ⟨⟨π, edge, image, anchor⟩, high⟩ := roots m i Y R μ K η C L V q row
   exact ⟨⟨π, keep i π edge, image, anchor⟩, high⟩
 
 variable (hZF : M.Models ZF)
@@ -59,12 +59,12 @@ theorem Tg_past_roots_d.push_l {ω n H n' H' X b G o Cᵣ γ Z i Y R μ K η C L
     (edge : It_map_d G o i π) (image : Rd_entry_d Cᵣ C π) (anchor : Tg_anchor_d I γ Z Y R π)
     (high : Tg_saved_high_d Y R ω V q γ) : Tg_past_roots_d I ω H' G o Cᵣ γ Z := by
   intro m i₀ Y₀ R₀ μ₀ K₀ η₀ C₀ L₀ V₀ q₀ row
-  obtain ⟨r, hr, cell⟩ := row
+  obtain_dep ⟨r, hr, cell⟩ := row
   rcases (succ m).mp ((updated.sequence.2.2 m).mpr ⟨r, hr⟩) with lt | eq
   · exact roots m i₀ Y₀ R₀ μ₀ K₀ η₀ C₀ L₀ V₀ q₀ ⟨r, (entries m r lt).mp hr, cell⟩
   · have eq := hZF.1.eq_of_same_members m n eq
     subst m
-    obtain ⟨s, hs, cell'⟩ := newest
+    obtain_dep ⟨s, hs, cell'⟩ := newest
     have eq := updated.sequence.2.1.2 n r s hr hs
     subst s
     have eq := rt_tuple_inj_l cell cell'

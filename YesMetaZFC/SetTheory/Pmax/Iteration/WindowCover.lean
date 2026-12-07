@@ -20,9 +20,9 @@ set_predicate Il_window_covers_d / il_window_covers_m () in M using k, k.1 :=
     ∃ χ D P, il_window_cover_sat_l(w,κ,η,J,χ,D,P)⟫
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l kp
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l kp
 
 /-- 在整个实际大壳中构造一个遗传根，同时为其与大壳的共同后继准备幂集和函数封闭。 -/
 theorem il_window_cover_large_l {ω θ K c R κ η J : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
@@ -34,11 +34,11 @@ theorem il_window_cover_large_l {ω θ K c R κ η J : M.Domain} (hw : M.IsOmega
   let L := smdl_structure_l I (R := R) src.1.2.1
   have tr := ZF.h_transitive_l I Z hK
   have wK := ZF.h_ordinal_l I Z lim hK wθ
-  obtain ⟨P,pow⟩ := ZF.exists_powerSet Z κ
+  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z κ
   have pK := mh_power_hmem_l Z lim strong hK κK pow
   let a : Fin 4 → M.Domain := Fin.cases κ (Fin.cases η (Fin.cases J (fun _ => P)))
   have aK : ∀ i, M.mem (a i) K := Fin.cases κK (Fin.cases ηK (Fin.cases JK (fun _ => pK)))
-  obtain ⟨χ,D,χθ,reg,wχ,dK,hD,memD,below⟩ := mh_regular_cover_l CM hw lim wθ strong hK src a aK
+  obtain_dep ⟨χ,D,χθ,reg,wχ,dK,hD,memD,below⟩ := mh_regular_cover_l CM hw lim wθ strong hK src a aK
   have kχ := below 0 oκ
   have ηχ := below 1 oη
   have χK := ZF.h_ordinal_l I Z lim hK χθ
@@ -61,7 +61,7 @@ theorem il_window_cover_large_l {ω θ K c R κ η J : M.Domain} (hw : M.IsOmega
   have nativeH := (h_sat_l (kp_pair_l kL) kL.1 ⟨ζ.bound,ζ.free⟩ (.bound 0) (.bound 1)).mp
     ((smem_formula_l I src nK _ ζ).mp ((mh_h_absolute_l Z hw lim wθ hK nK ζ (.bound 0) (.bound 1) χθ).mpr hD))
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
-  exact ⟨x,d,⟨P,pK⟩,nativeReg,(mem w x).mpr wχ,(mem ⟨κ,κK⟩ x).mpr kχ,(mem ⟨η,ηK⟩ x).mpr ηχ,
+  exact_pack ⟨x,d,⟨P,pK⟩,nativeReg,(mem w x).mpr wχ,(mem ⟨κ,κK⟩ x).mpr kχ,(mem ⟨η,ηK⟩ x).mpr ηχ,
     nativeH,(mem ⟨J,JK⟩ d).mpr (memD 2),(mem ⟨η,ηK⟩ d).mpr (memD 1),budget⟩
 
 end YesMetaZFC.SetTheory.Pmax

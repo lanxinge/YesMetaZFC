@@ -8,8 +8,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 在较晚原始极限行中搬运较早行的真实档案。沿共同临界初段及 HC 坍塌恢复
     普通历史的严格前段，并在原始末行上恢复其全部初等末腿。 -/
@@ -47,7 +47,7 @@ theorem cl_limit_archive_history_l
   let N := smdl_structure_l I (R := R) dst.2.1
   let g := map.1.1
   obtain ⟨w,img⟩ := Classical.axiomOfChoice (fun n => by
-    obtain ⟨x,xX,edge⟩ := g.2.2 (v n) (own n)
+    obtain_dep ⟨x,xX,edge⟩ := g.2.2 (v n) (own n)
     exact (show ∃ u : N.Domain, Rd_entry_d (v n) u.val f from ⟨⟨x,xX⟩,edge⟩))
   let u : Fin 19 → L.Domain := fun n => ⟨v n,own n⟩
   let ρ : Env L 19 := ⟨u,fun _ => u 0⟩
@@ -67,10 +67,10 @@ theorem cl_limit_archive_history_l
   have wy : (w 12).val = y := g.1.2 _ _ _ (img 12) vy
   have ωδ := (smem_member_l I work.model.1 work.model.2 (⟨ω,ωW⟩ : L.Domain) ⟨δ,work.kappa_mem⟩).mp
     (cl_omega_below_hartogs_l work.kp nw height)
-  obtain ⟨ω',_,wo⟩ := g.2.2 ω ωW
+  obtain_dep ⟨ω',_,wo⟩ := g.2.2 ω ωW
   have ow : Rd_entry_d ω o.val f :=
     ((crit.bijection_l K).1.2 ω' o.val ω (ordNames ω ω' ωδ wo) oe) ▸ wo
-  obtain ⟨z₀,empty,z₀ω⟩ := hw.1.1
+  obtain_dep ⟨z₀,empty,z₀ω⟩ := hw.1.1
   have zω := (Z.1.eq_of_same_members z₀ z (fun x => iff_of_false (empty x) (zero x))) ▸ z₀ω
   have zd : M.mem z δ := work.limit.1.transitive ω ωδ z zω
   have vz : v 6 = z := cert.2.1
@@ -98,22 +98,22 @@ theorem cl_limit_archive_history_l
         ((co_history_counted0_sat_l work.kp.1 ρ₂ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr nativeCount))
   have cb x : M.mem x B ↔ M.mem x X ∧ Rd_entry_d x (w 10).val R :=
     (below x).trans (and_congr_right fun _ => wm.symm ▸ Iff.rfl)
-  obtain ⟨D,Y,σ,scope⟩ := cl_prefix_scope_l Z dst.2.1 w kp o core check counted initial (crit.well_founded_l K)
+  obtain_dep ⟨D,Y,σ,scope⟩ := cl_prefix_scope_l Z dst.2.1 w kp o core check counted initial (crit.well_founded_l K)
     (fun x => ⟨fun h => (cb x.val).mpr ⟨x.property,h⟩,fun h => ((cb x.val).mp h).2⟩)
-  obtain ⟨_,βe,_,blim,_,_⟩ := scope.length_read_l Z kp check rlim initial crit cb
-  obtain ⟨_,keepCrit⟩ := cl_collapse_section_l Z dst.2.1 scope.initial scope.iso initial crit (w 10) scope.height_mem cb
+  obtain_dep ⟨_,βe,_,blim,_,_⟩ := scope.length_read_l Z kp check rlim initial crit cb
+  obtain_dep ⟨_,keepCrit⟩ := cl_collapse_section_l Z dst.2.1 scope.initial scope.iso initial crit (w 10) scope.height_mem cb
   have rootCoords : v 7 = root.k.val ∧ v 8 = root.J.val ∧ v 9 = root.c ∧ v 16 = root.a.val := by
-    obtain ⟨_,_,_,_,_,A,S,code,chart,ht⟩ := cert
+    obtain_dep ⟨_,_,_,_,_,A,S,code,chart,ht⟩ := cert
     have eq := rt_tuple_inj_l code root.code
     have eqA : A = root.D := congrFun eq 0
-    obtain ⟨_,mem⟩ := (co_member0_iff_l K).mp chart
+    obtain_dep ⟨_,mem⟩ := (co_member0_iff_l K).mp chart
     exact ⟨cl_upper_height_unique_l Z (eqA ▸ ht) (cl_condition_height_l Z root),
       congrFun eq 1,(smem_unique_l I Z.1 (eqA ▸ mem) root.src).1,congrFun eq 2⟩
-  obtain ⟨κr,Jr,cr,ar⟩ := rootCoords
+  obtain_dep ⟨κr,Jr,cr,ar⟩ := rootCoords
   have cW : M.mem root.c W := cr ▸ own 9
-  obtain ⟨aW,rW⟩ := root.src.1.1.mem_l M work.transitive cW
-  obtain ⟨A,aX,aA⟩ := g.2.2 root.D aW
-  obtain ⟨R',rX,rR⟩ := g.2.2 root.R rW
+  obtain_dep ⟨aW,rW⟩ := root.src.1.1.mem_l M work.transitive cW
+  obtain_dep ⟨A,aX,aA⟩ := g.2.2 root.D aW
+  obtain_dep ⟨R',rX,rR⟩ := g.2.2 root.R rW
   let A' : N.Domain := ⟨A,aX⟩
   let R₀ : N.Domain := ⟨R',rX⟩
   let ρ₃ : Env L 3 := ⟨fun i => [u 9,⟨root.D,aW⟩,⟨root.R,rW⟩].get i,fun _ => u 9⟩
@@ -127,14 +127,14 @@ theorem cl_limit_archive_history_l
       ρ₃ η₃ (Fin.cases (img 9) (Fin.cases aA (Fin.cases rR (fun i => i.elim0))))).mp
       ((smem_delta_image_l I work.model work.transitive (co_member0_delta_l ..) ρ₃).mpr
         (chartRead.mpr srcChart)))
-  obtain ⟨g₀,gW,ig⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
-  obtain ⟨C₀,E₀,ic,cut,rootIso,rootValues⟩ := cl_limit_counted_section_l Z hw work.model work.transitive dst map work.kp kp
+  obtain_dep ⟨g₀,gW,ig⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
+  obtain_dep ⟨C₀,E₀,ic,cut,rootIso,rootValues⟩ := cl_limit_counted_section_l Z hw work.model work.transitive dst map work.kp kp
     aA ow root.transitive gW ig initial crit oe
     (fun n x hn nx => ordNames n x (work.limit.1.transitive ω ωδ n hn) nx)
   have first : Rd_entry_d (w 6) (w 9) (w 3) := check.2.2.1
   have aD := (scope.chart (w 6) (w 9) A' R₀ start first chart').2.1
   obtain ⟨aσ,keep⟩ := cl_collapse_section_l Z dst.2.1 scope.initial scope.iso ic rootIso A' aD cut
-  obtain ⟨d₀,Y₀,S₀,dσ,aσ',_,_,sm,_⟩ := scope.chart_read_l Z kp start first chart'
+  obtain_dep ⟨d₀,Y₀,S₀,dσ,aσ',_,_,sm,_⟩ := scope.chart_read_l Z kp start first chart'
   have eq := (fn0_function_l K scope.iso.function).1.2 A'.val Y₀ root.D aσ' aσ
   have dc := (smem_unique_l I Z.1 (eq ▸ sm) root.src).1
   have kσ := keep _ _ ((rootValues (w 7).val root.k.val).mpr ⟨root.k.property,κr ▸ img 7⟩)
@@ -150,11 +150,11 @@ theorem cl_limit_archive_history_l
       ρ₄ η₄ (Fin.cases (img 7) (Fin.cases (img 10) (Fin.cases (img 14) (fun i => i.elim0))))).mp
       ((smem_delta_image_l I work.model work.transitive (rd_entry0_delta_l ..) ρ₄).mpr
         (readHeight.mpr (vδ.symm ▸ (show Rd_entry_d (v 7) δ (v 14) from cert.2.2.2.2.1)))))
-  obtain ⟨_,basis⟩ := root.row_l Z wf hw
+  obtain_dep ⟨_,basis⟩ := root.row_l Z wf hw
   have zσ := keepCrit _ _ zE
-  obtain ⟨T₀,N₀,G₀,H₀,hist,pre⟩ := scope.prefix_l Z kp check hw basis start βe zσ kσ Jσ (dc ▸ dσ)
-  obtain ⟨d',S',F,cut,cone,table⟩ :=
+  obtain_dep ⟨T₀,N₀,G₀,H₀,hist,pre⟩ := scope.prefix_l Z kp check hw basis start βe zσ kσ Jσ (dc ▸ dσ)
+  obtain_dep ⟨d',S',F,cut,cone,table⟩ :=
     scope.terminal_cone_l Z kp check hw βe blim rlim hist pre (wy.symm ▸ carrier)
-  exact ⟨w,D,Y,σ,T₀,N₀,G₀,H₀,d',S',F,img,check,blim,hist,scope,zσ,kσ,Jσ,aσ,stepHeight,pre,cut,cone,table⟩
+  exact_pack ⟨w,D,Y,σ,T₀,N₀,G₀,H₀,d',S',F,img,check,blim,hist,scope,zσ,kσ,Jσ,aσ,stepHeight,pre,cut,cone,table⟩
 
 end YesMetaZFC.SetTheory.Pmax

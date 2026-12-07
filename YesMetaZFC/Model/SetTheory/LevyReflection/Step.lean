@@ -12,11 +12,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-abbrev Lr_family := List (Σ n, UnarySchema n)
+noncomputable abbrev Lr_family := List (Σ n, UnarySchema n)
 
-def Lr_step_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∀ q ∈ Φ, Lr_bound_d q.2 X Y
+noncomputable def Lr_step_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∀ q ∈ Φ, Lr_bound_d q.2 X Y
 
-def lr_step_m {d} (Φ : Lr_family) (X Y : Term d) : Formula 1 d :=
+noncomputable def lr_step_m {d} (Φ : Lr_family) (X Y : Term d) : Formula 1 d :=
   match Φ with
   | [] => .truth
   | q :: Φ => .conj (lr_bound_m q.2 X Y) (lr_step_m Φ X Y)
@@ -55,7 +55,7 @@ theorem ZF.lr_step_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
       (fun he => he ▸ hY.mono_l (fun _ h => h) (fun x hx => (hW x).mpr (Or.inl hx)))
       (fun hr => (hZ r hr).mono_l (fun _ h => h) (fun x hx => (hW x).mpr (Or.inr hx)))⟩
 
-def lr_cover_s (Φ : Lr_family) : UnarySchema 1 := {
+noncomputable def lr_cover_s (Φ : Lr_family) : UnarySchema 1 := {
   code := closedₛ .conj (.mem (.bound 1) .newest) (lr_step_m Φ (.bound 1) .newest) }
 
 theorem lr_cover_sat_l (Φ : Lr_family) (ρ : Env M 1) (Y : M.Domain) :
@@ -63,10 +63,10 @@ theorem lr_cover_sat_l (Φ : Lr_family) (ρ : Env M 1) (Y : M.Domain) :
   simp only [lr_cover_s, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, lr_step_sat_l]
   rfl
 
-def Lr_next_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∃ α S,
+noncomputable def Lr_next_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∃ α S,
   V_min_d I (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ α S ∧ V_d I α Y
 
-def lr_next_m {d} (Φ : Lr_family) (X Y : Term d) : Formula 1 d :=
+noncomputable def lr_next_m {d} (Φ : Lr_family) (X Y : Term d) : Formula 1 d :=
   .existsE (.existsE (.conj
     (v_min_m 𝒞 (lr_cover_s Φ) (fun _ => X.weaken.weaken) (.bound 1) .newest)
     (v_m 𝒞 (.bound 1) Y.weaken.weaken)))
@@ -96,21 +96,21 @@ theorem ZF.lr_next_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
   obtain ⟨Z, hZ⟩ := KP.exists_insert (modelsKP hZF) W X
   have hz := (lr_cover_sat_l Φ (⟨fun _ => X, fun _ => X⟩ : Env M 1) Z).mpr
     ⟨(hZ X).mpr (Or.inr rfl), hw.mono_l (fun _ h => h) (fun x hx => (hZ x).mpr (Or.inl hx))⟩
-  obtain ⟨α, S, hs⟩ := v_min_exists_l I hZF (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ ⟨Z, hz⟩
-  obtain ⟨V, hV, hr⟩ := hs
+  obtain_dep ⟨α, S, hs⟩ := v_min_exists_l I hZF (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ ⟨Z, hz⟩
+  obtain_dep ⟨V, hV, hr⟩ := hs
   exact ⟨V, α, S, ⟨V, hV, hr⟩, hV⟩
 
 theorem Lr_next_d.unique_l (hZF : M.Models ZF) {Φ X Y Z}
     (h : Lr_next_d I Φ X Y) (k : Lr_next_d I Φ X Z) : Y = Z := by
-  obtain ⟨α, S, hs, hy⟩ := h
-  obtain ⟨β, T, ht, hz⟩ := k
+  obtain_dep ⟨α, S, hs, hy⟩ := h
+  obtain_dep ⟨β, T, ht, hz⟩ := k
   obtain ⟨rfl, _⟩ := ZF.v_min_unique_l I hZF hs ht
   exact ZF.v_unique_l I hZF hy hz
 
 theorem Lr_next_d.cover_l (hZF : M.Models ZF) {Φ X Y} (h : Lr_next_d I Φ X Y) :
     (∃ α, V_d I α Y) ∧ M.mem X Y ∧ Lr_step_d Φ X Y := by
-  obtain ⟨α, S, hs, hy⟩ := h
-  obtain ⟨V, hv, ⟨Z, hz⟩, hS, _⟩ := hs
+  obtain_dep ⟨α, S, hs, hy⟩ := h
+  obtain_dep ⟨V, hv, ⟨Z, hz⟩, hS, _⟩ := hs
   have he := ZF.v_unique_l I hZF hv hy
   subst V
   obtain ⟨hzY, hZ⟩ := (hS Z).mp hz

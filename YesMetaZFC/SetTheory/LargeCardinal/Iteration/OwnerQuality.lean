@@ -18,7 +18,7 @@ set_predicate It_native_quality_d / it_native_quality_m (ω κ L F) in M using h
   ⟪∃ δ X K R, v_sigma_sat_l(δ,X) ∧ Formula.satisfies_isLimitOrdinal_iff(δ) ∧
     ep_source_sat_l(ω,κ,K,X,R) ∧ Ex_quality_fields_d(ω,κ,L,X,F)⟫
 
-def it_native_quality0_m : Formula 1 4 :=
+noncomputable def it_native_quality0_m : Formula 1 4 :=
   it_native_quality_m (.bound 3) (.bound 2) (.bound 1) .newest
 theorem it_native_quality0_closed_l : it_native_quality0_m.FreeClosed := by
   simp -implicitDefEqProofs [it_native_quality0_m]
@@ -47,7 +47,7 @@ theorem it_native_quality_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L 
       L.weaken.weaken.weaken.weaken Term.newest.weaken.weaken F.weaken.weaken.weaken.weaken
       (by simpa only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest] using source)
 
-def It_owner_d (I : kpair_convention_l.Interpretation M) (Ω c κ L F : M.Domain) : Prop :=
+noncomputable def It_owner_d (I : kpair_convention_l.Interpretation M) (Ω c κ L F : M.Domain) : Prop :=
   ∃ X R, Smdl_d I c X R ∧ ∃ w z, Rr_layer_d I Ω X R w z ∧
     Rr_truth_d I X R it_native_quality0_m (Fin.cases F (Fin.cases L (Fin.cases κ (fun _ => w))))
 
@@ -93,7 +93,7 @@ theorem it_owner_l {Ω c X R z : M.Domain} (model : Smdl_d I c X R)
         (η := ⟨ρ.bound,fun _ => ρ.bound 0⟩) rfl).mp proof)
   have eq : (fun i => (ρ.bound i).val) = Fin.cases F.val (Fin.cases L.val (Fin.cases κ.val (fun _ => w.val))) := by
     funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i
-  exact ⟨X,R,model,w.val,z,numbers,eq ▸ raw⟩
+  exact_pack ⟨X,R,model,w.val,z,numbers,eq ▸ raw⟩
 
 set_predicate It_owned_d / it_owned_m (Ω Q E) in M using I :=
   ⟪∀ i p κ L F, esp_entry(i, p, E) → It_payload_d(p, κ, L, F) →
@@ -107,7 +107,7 @@ theorem It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E' : M.Domain}
   intro i p κ L F hp payload
   by_cases eq : i = ξ
   · exact eq ▸ last p κ L F (eq ▸ hp) payload
-  · obtain ⟨c,hc,quality⟩ := old i p κ L F ((extension.2.2.2.2.2 i p eq).mp hp) payload
+  · obtain_dep ⟨c,hc,quality⟩ := old i p κ L F ((extension.2.2.2.2.2 i p eq).mp hp) payload
     exact ⟨c,extension.2.2.1 i c hc,quality⟩
 
 theorem It_extension_d.owned_pad_l {Ω α ξ k T Q G E β U Q' G' E' : M.Domain}

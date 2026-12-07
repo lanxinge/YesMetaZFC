@@ -13,7 +13,7 @@ universe x
 variable {σ τ : Signature.{0,0,0}}
 
 /-- 某组参数上的完整函数规格；不加入 guard，也不改变原正文。 -/
-abbrev FunctionSpecification {I : Interpretation σ τ} {ℳ : Structure.{0,0,0,x} τ}
+noncomputable abbrev FunctionSpecification {I : Interpretation σ τ} {ℳ : Structure.{0,0,0,x} τ}
     (E : Expansion I ℳ) (symbol : σ.FuncSymbol)
     (spec : Formula σ [] (σ.funcCodomain symbol :: σ.funcDomain symbol))
     (args : Values E.model.Carrier (σ.funcDomain symbol))

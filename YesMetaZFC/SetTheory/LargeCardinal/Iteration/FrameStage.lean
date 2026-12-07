@@ -33,12 +33,12 @@ theorem It_frames_d.first_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
   have stages k : M.mem k S ↔ ∃ s m, Rd_entry_d k s f ∧ Rt_coord_d (idx 6) s m ∧ M.mem y m :=
     (ss k).trans ((and_congr_right fun _ => sat k).trans ⟨And.right,fun ⟨s,m,hs,rest⟩ =>
       ⟨(h.function.bound_l hs).1,s,m,hs,rest⟩⟩)
-  obtain ⟨s₁,_,h₁⟩ := h.function.2.1 y hy
-  obtain ⟨v₁,p₁,frame⟩ := h.rows y s₁ h₁
-  obtain ⟨j,hj,least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+  obtain_dep ⟨s₁,_,h₁⟩ := h.function.2.1 y hy
+  obtain_dep ⟨v₁,p₁,frame⟩ := h.rows y s₁ h₁
+  obtain_dep ⟨j,hj,least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨y,(stages y).mpr ⟨s₁,v₁ (idx 6),h₁,⟨v₁,p₁,rfl⟩,frame.span⟩⟩
-  obtain ⟨t,m,ht,coord,hym⟩ := (stages j).mp hj
-  obtain ⟨w,pt,_⟩ := h.rows j t ht
+  obtain_dep ⟨t,m,ht,coord,hym⟩ := (stages j).mp hj
+  obtain_dep ⟨w,pt,_⟩ := h.rows j t ht
   have hyw : M.mem y (w (idx 6)) := (coord.read_l w pt).symm ▸ hym
   have nonempty : ∃ x, M.mem x j := by
     apply Classical.byContradiction
@@ -48,10 +48,10 @@ theorem It_frames_d.first_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
     have eq := (fn0_function_l (ZF.modelsKP hZF) h.function).1.2 e t s₀ ht first
     subst t
     exact outside (congrFun (rt_tuple_inj_l pt code₀) (idx 6) ▸ hyw)
-  obtain ⟨i,hi,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.function.bound_l ht).1 nonempty
-  obtain ⟨s,_,hs⟩ := h.function.2.1 i hi
-  obtain ⟨v,ps,_⟩ := h.rows i s hs
-  exact ⟨i,j,s,t,v,w,succ,hs,ps,ht,pt,fun hyv =>
+  obtain_dep ⟨i,hi,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.function.bound_l ht).1 nonempty
+  obtain_dep ⟨s,_,hs⟩ := h.function.2.1 i hi
+  obtain_dep ⟨v,ps,_⟩ := h.rows i s hs
+  exact_pack ⟨i,j,s,t,v,w,succ,hs,ps,ht,pt,fun hyv =>
     least i ((stages i).mpr ⟨s,v (idx 6),hs,⟨v,ps,rfl⟩,hyv⟩) succ.predecessor_mem,hyw⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

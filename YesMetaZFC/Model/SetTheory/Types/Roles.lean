@@ -16,7 +16,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Tr_tag_d (i p : M.Domain) : Prop := ∃ x, KPair_d M p i x
+noncomputable def Tr_tag_d (i p : M.Domain) : Prop := ∃ x, KPair_d M p i x
 
 set_predicate Tr_tag_check_d / tr_tag_m (i p) in M satisfies tr_tag_read_l :=
   ⟪∃ a ∈ p, ∃ x ∈ a, kpair0_sat_l(p, i, x)⟫
@@ -29,16 +29,16 @@ theorem tr_tag_sat_l (hE : Extensional M) {d} (ρ : Env M d) (i p : Term d) :
     Formula.satisfies ρ (tr_tag_m i p) ↔ Tr_tag_d (i.eval ρ) (p.eval ρ) := by
   simp (disch := assumption) only [tr_tag_read_l (M := M), Tr_tag_check_d]
   exact ⟨fun ⟨_, _, x, _, h⟩ => ⟨x, h⟩, fun ⟨x, h⟩ => by
-    obtain ⟨a, ha, hx⟩ := (kpair_union_l M h x).mpr (Or.inr rfl)
+    obtain_dep ⟨a, ha, hx⟩ := (kpair_union_l M h x).mpr (Or.inr rfl)
     exact ⟨a, ha, x, hx, h⟩⟩
 
 theorem Tr_tag_d.unique_l {i j p : M.Domain} (h : Tr_tag_d i p) (g : Tr_tag_d j p) : i = j := by
-  obtain ⟨x, hx⟩ := h
-  obtain ⟨y, hy⟩ := g
+  obtain_dep ⟨x, hx⟩ := h
+  obtain_dep ⟨y, hy⟩ := g
   exact (kpair_injective_l M hx hy).1
 
-def Tr_zero_d (p : M.Domain) : Prop := ∃ i, (∀ x, ¬ M.mem x i) ∧ Tr_tag_d i p
-def Tr_step_d (p q : M.Domain) : Prop := ∃ i j, Tr_tag_d i p ∧ Tr_tag_d j q ∧ M.SuccessorOf j i
+noncomputable def Tr_zero_d (p : M.Domain) : Prop := ∃ i, (∀ x, ¬ M.mem x i) ∧ Tr_tag_d i p
+noncomputable def Tr_step_d (p q : M.Domain) : Prop := ∃ i j, Tr_tag_d i p ∧ Tr_tag_d j q ∧ M.SuccessorOf j i
 
 set_predicate Tr_zero_check_d / tr_zero_m (p) in M satisfies tr_zero_read_l :=
   ⟪∃ a ∈ p, ∃ i ∈ a, (∀ x ∈ i, ⊥) ∧ tr_tag_sat_l(i, p)⟫
@@ -59,7 +59,7 @@ theorem tr_zero_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Term d) :
     Formula.satisfies ρ (tr_zero_m p) ↔ Tr_zero_d (p.eval ρ) := by
   simp (disch := assumption) only [tr_zero_read_l (M := M), Tr_zero_check_d]
   exact ⟨fun ⟨_, _, i, _, hi, hp⟩ => ⟨i, hi, hp⟩, fun ⟨i, hi, x, hp⟩ => by
-    obtain ⟨a, ha, hx⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
+    obtain_dep ⟨a, ha, hx⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
     exact ⟨a, ha, i, hx, hi, x, hp⟩⟩
 
 theorem tr_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p q : Term d) :
@@ -67,8 +67,8 @@ theorem tr_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p q : Term d) :
   simp (disch := assumption) only [tr_step_read_l (M := M), Tr_step_check_d]
   exact ⟨fun ⟨_, _, i, _, _, _, j, _, hp, hq, hs⟩ => ⟨i, j, hp, hq, hs⟩,
     fun ⟨i, j, ⟨x, hp⟩, ⟨y, hq⟩, hs⟩ => by
-      obtain ⟨a, ha, hi⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
-      obtain ⟨b, hb, hj⟩ := (kpair_union_l M hq j).mpr (Or.inl rfl)
+      obtain_dep ⟨a, ha, hi⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
+      obtain_dep ⟨b, hb, hj⟩ := (kpair_union_l M hq j).mpr (Or.inl rfl)
       exact ⟨a, ha, i, hi, b, hb, j, hj, ⟨x, hp⟩, ⟨y, hq⟩, hs⟩⟩
 
 theorem tr_zero_iff_l (hE : Extensional M) {e p} (he : ∀ x, ¬ M.mem x e) :
@@ -84,7 +84,7 @@ theorem tr_step_iff_l (hE : Extensional M) {i j p q} (hp : Tr_tag_d i p) (hs : M
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Tr_roles_d (k f : M.Domain) : Prop := ∀ i j p,
+noncomputable def Tr_roles_d (k f : M.Domain) : Prop := ∀ i j p,
   M.mem i k → M.SuccessorOf j i → M.PairMember I j p f → Tr_tag_d i p
 
 set_predicate Tr_roles_check_d / tr_roles_m (k f) in M using I satisfies tr_roles_read_l :=
@@ -136,7 +136,7 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
       Smem_d I c X R → M.TransitiveSet X → M.IsSetFunctionFromTo I f ω X →
         (Satisfies_d I ω c a f ↔ Tr_roles_d I k f) := by
   -- 内部自然数的零／后继分类用于选择固定语法模板，不枚举外部自然数。
-  obtain ⟨Ω, hΩ, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
+  obtain_dep ⟨Ω, hΩ, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have eq := hZF.1.eq_of_same_members Ω ω (fun x => ⟨hΩ.2 ω hω.1 x, hω.2 Ω hΩ.1 x⟩)
   subst Ω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
@@ -152,17 +152,17 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
       have heω := num_mem_l hZF.1 hω (show Num_d 0 e from he)
       have empty : Sfm_d I ω e e := ⟨heω, Structure.IsSequenceOfLength.empty I he,
         fun _ _ h => h.elim fun p hp => (he p hp.2).elim⟩
-      obtain ⟨m, G, add, read⟩ := sfm_eq_l I hZF hω empty heω heω
+      obtain_dep ⟨m, G, add, read⟩ := sfm_eq_l I hZF hω empty heω heω
       refine (sat e).mpr ⟨m, G, e, add.program, add.root, fun c X R E f _ _ hE hf => ?_⟩
-      obtain ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 e heω
+      obtain_dep ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 e heω
       exact (read X R E f x x hE hf hx hx).trans
         ⟨fun _ i _ _ hi => (he i hi).elim, fun _ => rfl⟩
     · intro n hn ih l hl
-      obtain ⟨m, G, u, hG, hu, all⟩ := (sat n).mp ih
+      obtain_dep ⟨m, G, u, hG, hu, all⟩ := (sat n).mp ih
       have hlω : M.mem l ω := by
-        obtain ⟨l', hl', mem⟩ := hω.1.2 n hn
+        obtain_dep ⟨l', hl', mem⟩ := hω.1.2 n hn
         exact (hl'.eq hZF.1 hl) ▸ mem
-      obtain ⟨b, hb, hbω⟩ := hω.1.2 l hlω
+      obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 l hlω
       -- 已有前缀固定第 n 项的标签；新检查只需读取相邻两个坐标。
       have test : ∃ ψ : Formula 1 2, ψ.FreeClosed ∧ ψ.IsDelta0 ∧ ∀ f p q,
           Tr_roles_d I n f → M.PairMember I n p f →
@@ -173,15 +173,15 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
         · exact ⟨tr_step_m (.bound 1) .newest, tr_step_m_freeClosed _ _ rfl rfl, tr_step_delta_l _ _,
             fun f p q roles hp => (tr_step_sat_l hZF.1 _ _ _).trans
               (tr_step_iff_l hZF.1 (roles j n p hj succ hp) succ)⟩
-      obtain ⟨ψ, closed, delta, test⟩ := test
-      obtain ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l ψ)
+      obtain_dep ⟨ψ, closed, delta, test⟩ := test
+      obtain_dep ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l ψ)
         (source_core_closed_l ψ closed) (Fin.cases l (fun _ => n)) hbω
         (Fin.cases hb.predecessor_mem (fun _ => (hb n).mpr (Or.inl hl.predecessor_mem))) hG
-      obtain ⟨m₂, G₂, w, conj, both⟩ := sfm_and_l I hZF hω add.program (add.span u hu) add.root
+      obtain_dep ⟨m₂, G₂, w, conj, both⟩ := sfm_and_l I hZF hω add.program (add.span u hu) add.root
       refine (sat l).mpr ⟨m₂, G₂, w, conj.program, conj.root, fun c X R E f model trans hE hf => ?_⟩
       have fn := (hE f).mp hf
-      obtain ⟨p, hpX, hp⟩ := fn.2.2 n hn
-      obtain ⟨q, hqX, hq⟩ := fn.2.2 l hlω
+      obtain_dep ⟨p, hpX, hp⟩ := fn.2.2 n hn
+      obtain_dep ⟨q, hqX, hq⟩ := fn.2.2 l hlω
       let η : Env (smdl_structure_l I (R := R) model.1.2.1) 2 :=
         ⟨Fin.cases ⟨q, hqX⟩ (fun _ => ⟨p, hpX⟩), fun _ => ⟨q, hqX⟩⟩
       have atom := (compile X R model.1.2.1 E hE f hf η (Fin.cases hq (fun _ => hp))).trans
@@ -195,11 +195,11 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
       have old := (add.sat_l I hZF hG hu X R E f).symm.trans (all c X R E f model trans hE hf)
       exact (both X R E f hf).trans ((and_congr old atom).trans
         ((and_congr_right fun prev => test f p q prev hp).trans (tr_roles_last_l I hZF.1 hl fn.1 hq).symm))
-  obtain ⟨m, G, u, hG, hu, all⟩ := (sat k).mp built
-  obtain ⟨a, ha⟩ := I.total G u
+  obtain_dep ⟨m, G, u, hG, hu, all⟩ := (sat k).mp built
+  obtain_dep ⟨a, ha⟩ := I.total G u
   have form : Sformula_d I ω a m G u := ⟨ha, hG, hu⟩
-  refine ⟨a, m, G, u, form, fun c X R f model trans fn => ?_⟩
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  refine_pack ⟨a, m, G, u, form, fun c X R f model trans fn => ?_⟩
+  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
   exact (satisfies_decode_l I hZF.1 model.1 form hE).trans (all c X R E f model trans hE ((hE f).mpr fn))
 
 end YesMetaZFC.SetTheory.Internal
@@ -213,25 +213,25 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tt_roles_query_l {ω n k U D : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
     (hk : M.mem k n) (pool : Tt_pool_d I ω n U D) : ∃ p, M.mem p D ∧
       ∀ c X R s δ t, Smem_d I c X R → M.TransitiveSet X →
         Tt_realized_d I ω c X R n s δ U D t → (M.mem p t ↔ Tr_roles_d I k s) := by
   -- 恒等名字列把原元组直接作为参数，不向常量池加入内部标签列。
-  obtain ⟨N, E, names, seq, prod⟩ := pool
+  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
   let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
   have sat i j : φ.denote ρ i j ↔ j = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain ⟨e, fn, column⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
+  obtain_dep ⟨e, fn, column⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
     (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
     (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
     (fun i j hi hj => ((sat i j).mp hj).symm ▸ (names i).mpr (Or.inl hi))
   have col i j : M.PairMember I i j e ↔ M.mem i n ∧ j = i := (column i j).trans (and_congr Iff.rfl (sat i j))
-  obtain ⟨a, m, G, u, form, guard⟩ := tr_roles_build_l I hZF hω (hω.transitive (ZF.modelsKP hZF) n hn k hk)
-  obtain ⟨z, code⟩ := sc_num_exists_l I hZF hω form
-  obtain ⟨p, hp⟩ := (I).total z e
+  obtain_dep ⟨a, m, G, u, form, guard⟩ := tr_roles_build_l I hZF hω (hω.transitive (ZF.modelsKP hZF) n hn k hk)
+  obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
+  obtain_dep ⟨p, hp⟩ := (I).total z e
   have hz := sc_num_natural_l I hZF hω code
   have hpD := (prod p).mpr ⟨z, hz, e, (seq e).mpr ⟨n, hn, fn⟩, hp⟩
   refine ⟨p, hpD, fun c X R s δ t model trans type => ?_⟩
@@ -242,11 +242,11 @@ theorem tt_roles_query_l {ω n k U D : M.Domain} (hω : M.IsOmega ω) (hn : M.me
     · intro hx
       exact ⟨i, (col i i).mpr ⟨tuple.input_mem_of_pairMember hx, rfl⟩, Or.inl hx⟩
     · rintro ⟨j, hj, value⟩
-      obtain ⟨hi, eq⟩ := (col i j).mp hj
+      obtain_dep ⟨hi, eq⟩ := (col i j).mp hj
       subst j
-      obtain ⟨y, _, hy⟩ := tuple.2.2 i hi
+      obtain_dep ⟨y, _, hy⟩ := tuple.2.2 i hi
       exact (tn_value_unique_l (ZF.modelsKP hZF) ord type.tuple value (Or.inl hy)).symm ▸ hy
-  obtain ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF tuple type.point
+  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF tuple type.point
   -- k<n 保证所有被检查的 i+1 仍在原元组中，补齐赋值不改变查询。
   have bound {i j} (hi : M.mem i k) (hs : M.SuccessorOf j i) : M.mem j n := by
     apply ordinal_down_l (ZF.modelsKP hZF) (KP.successor_isOrdinal (ZF.modelsKP hZF) ((ord.mem hk).mem hi) hs) ord ?_ hk

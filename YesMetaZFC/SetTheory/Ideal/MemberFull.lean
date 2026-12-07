@@ -30,7 +30,7 @@ theorem il_normal_reflect_l (hL : Extensional L) (hK : Extensional K) (e : L.Dom
     obtain ⟨a,ha,rfl⟩ := (full A x).mp hx
     obtain ⟨b,_,rfl⟩ := (full κ y).mp (fn'.bound_l xy).2
     exact mem.mpr (reg a b ha ((edge a b g).mpr xy))
-  obtain ⟨β,T,βκ,tP,fiber⟩ := normal _ _ ((pos A).mp aP) fn' regress
+  obtain_dep ⟨β,T,βκ,tP,fiber⟩ := normal _ _ ((pos A).mp aP) fn' regress
   obtain ⟨b,hb,rfl⟩ := (full κ β).mp βκ
   obtain ⟨C,rfl⟩ := cover T tP.1
   exact ⟨b,C,hb,(pos C).mpr tP,fun ξ => mem.symm.trans
@@ -80,22 +80,22 @@ theorem il_ideal_image_l (e : L.Domain → K.Domain) (ei : Function.Injective e)
     · intro A B aJ bJ
       obtain ⟨a,ha,rfl⟩ := (full J A).mp aJ
       obtain ⟨b,hb,rfl⟩ := (full J B).mp bJ
-      obtain ⟨c,hc,hu⟩ := join a b ha hb
+      obtain_dep ⟨c,hc,hu⟩ := join a b ha hb
       exact ⟨e c,mem.mpr hc,(union a b c).mpr hu⟩
     · intro x xκ
       obtain ⟨a,ha,rfl⟩ := (full κ x).mp xκ
-      obtain ⟨s,h,hx⟩ := points a ha
+      obtain_dep ⟨s,h,hx⟩ := points a ha
       exact ⟨e s,mem.mpr h,(singleton s a).mpr hx⟩
   · rintro ⟨⟨⟨bounded,⟨O,he,oJ⟩,down,join⟩,proper⟩,points⟩
     obtain ⟨o,hO,rfl⟩ := (full J O).mp oJ
     refine ⟨⟨⟨fun a aJ => sub.mp (bounded (e a) (mem.mpr aJ)),⟨o,(empty o).mp he,hO⟩,
       fun a b aJ ba => mem.mp (down (e a) (e b) (mem.mpr aJ) (sub.mpr ba)),?_⟩,fun h => proper (mem.mpr h)⟩,?_⟩
     · intro a b ha hb
-      obtain ⟨c,hc,hu⟩ := join (e a) (e b) (mem.mpr ha) (mem.mpr hb)
+      obtain_dep ⟨c,hc,hu⟩ := join (e a) (e b) (mem.mpr ha) (mem.mpr hb)
       obtain ⟨v,hv,rfl⟩ := (full J c).mp hc
       exact ⟨v,hv,(union a b v).mp hu⟩
     · intro x xκ
-      obtain ⟨s,h,hs⟩ := points (e x) (mem.mpr xκ)
+      obtain_dep ⟨s,h,hs⟩ := points (e x) (mem.mpr xκ)
       obtain ⟨v,hv,rfl⟩ := (full J s).mp h
       exact ⟨v,hv,(singleton v x).mp hs⟩
 

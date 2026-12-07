@@ -11,9 +11,9 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Qs_word_d (φ : Formula 1 4) (X Q T σ ω a₀ Y de df a b c d l r dx dh q : M.Domain) : Prop :=
+noncomputable def Qs_word_d (φ : Formula 1 4) (X Q T σ ω a₀ Y de df a b c d l r dx dh q : M.Domain) : Prop :=
   ∃ n x h t z s u v w e f, M.mem n ω ∧ Fn0_d n Y q ∧ Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w ∧
     Fseq_recode_d I de s e ∧ Fseq_recode_d I df s f ∧ Qs_at_d φ X Q T σ ω a₀ n e f v w
 
@@ -63,22 +63,22 @@ theorem qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     code := closedₛ[by simp -implicitDefEqProofs [hc]] qs_word_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
       (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) .newest }
   have sat q : ψ.denote ρ q ↔ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q := readₛ qs_word_sat_l hZF hc ..
-  obtain ⟨S',sep⟩ := ZF.separation_exists_d hZF ψ ρ S
+  obtain_dep ⟨S',sep⟩ := ZF.separation_exists_d hZF ψ ρ S
   have nodes q : M.mem q S' ↔ M.mem q S ∧ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q :=
     (sep q).trans (and_congr_right fun _ => sat q)
   refine ⟨S',⟨⟨fun q hq => base.tree.1 q ((nodes q).mp hq).1,?_⟩,nodes⟩⟩
   intro q hq q' hq' sub
-  obtain ⟨old,m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,se,sf,check⟩ := (nodes q).mp hq
+  obtain_dep ⟨old,m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,se,sf,check⟩ := (nodes q).mp hq
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
-  obtain ⟨n,hn,fq'⟩ := (base.sequences q').mp hq'
-  obtain ⟨x',h',t',z',s',u',v',w',cols'⟩ := base.letters.columns_l hZF fq'
-  obtain ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF base.letters fq'
-  obtain ⟨_,ss,_,vv,ww⟩ := cols'.mono_l hZF cols sub
-  obtain ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF base.enumeration fs'
-  obtain ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF base.conditions fs'
+  obtain_dep ⟨n,hn,fq'⟩ := (base.sequences q').mp hq'
+  obtain_dep ⟨x',h',t',z',s',u',v',w',cols'⟩ := base.letters.columns_l hZF fq'
+  obtain_dep ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF base.letters fq'
+  obtain_dep ⟨_,ss,_,vv,ww⟩ := cols'.mono_l hZF cols sub
+  obtain_dep ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF base.enumeration fs'
+  obtain_dep ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF base.conditions fs'
   have bound : M.MemberSubset n m := by
     intro i hi
-    obtain ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
+    obtain_dep ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
   exact (nodes q').mpr ⟨base.tree.2 q old q' hq' sub,n,x',h',t',z',s',u',v',w',e',f',hn,
     fn0_of_function_l (ZF.modelsKP hZF) fq',cols',se',sf',

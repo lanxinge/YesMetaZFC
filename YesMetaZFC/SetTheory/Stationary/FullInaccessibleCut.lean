@@ -7,8 +7,8 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (C : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l C
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 完整外层坍塌传输内层的秩历史和不可达性，并在扩张中读回绝对判断。 -/
 theorem fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
@@ -48,11 +48,11 @@ theorem fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   have incW := (sc_inaccessible_sat_l ZN.1 trW (sc_v_pair_l (ZF.modelsKP ZN) limitW rW) nW ρ (.bound 2) (.bound 1)).mpr inc
   have incU := (sc_inaccessible_sat_l ZE.1 tU (sc_v_pair_l (ZF.modelsKP ZE) limit rU) nU η (.bound 2) (.bound 1)).mp
     ((move _ (sc_inaccessible_m_freeClosed _ _ rfl rfl)).mp incW)
-  obtain ⟨D,F,hD,hF,read,_⟩ := vr_source_l ZN rW limitW κδ rX
+  obtain_dep ⟨D,F,hD,hF,read,_⟩ := vr_source_l ZN rW limitW κδ rX
   have low := (vr_sat_l (ZF.modelsKP ZN) trW nW ρ (.bound 1) .newest).mpr ⟨D,F,hD,hF,fun t _ => read t⟩
   have dest := (vr_sat_l (ZF.modelsKP ZE) tU nU η (.bound 1) .newest).mp
     ((move _ (v_sigma_m_freeClosed _ _ rfl rfl)).mp low)
-  obtain ⟨a,b,c⟩ := sc_v_inaccessible_up_l (ZF.modelsKP ZE) limit rU incU
+  obtain_dep ⟨a,b,c⟩ := sc_v_inaccessible_up_l (ZF.modelsKP ZE) limit rU incU
   exact ⟨a,b,c,dest.absolute_l (ZF.modelsKP ZE) tU (cX.target_l Z order g iso) (fun _ _ => v_subset_mem_l K rU)⟩
 
 end YesMetaZFC.SetTheory.Stationary

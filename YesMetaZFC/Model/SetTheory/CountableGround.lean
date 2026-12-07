@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory
 theorem countable_ground_l : ∃ M : SetTheory.Structure.{1}, M.Models ZFC ∧
     _root_.WellFounded M.mem ∧ ∃ e : Nat → M.Domain, Function.Surjective e := by
   obtain ⟨a⟩ := (Model.SmallGraph.sg_model.{0}).nonempty .set
-  obtain ⟨A, hA, _, e, he⟩ := countable_elementary_l Model.SmallGraph.sg_model.{0} (fun _ => a)
+  obtain_dep ⟨A, hA, _, e, he⟩ := countable_elementary_l Model.SmallGraph.sg_model.{0} (fun _ => a)
   let M := Definitional.Project.FirstOrderSemantics.reduct A.structure_m
   have hM := Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureModel.project_models
     ((A.models_iff_m hA _).mpr Model.SmallGraph.sg_models_zfc)

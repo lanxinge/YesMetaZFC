@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ic_common_d.demand_view_l
     {Ω b B R₀ c X R d Y S j k w₀ z₀ z w' z' L l U V Γ t : M.Domain}
@@ -43,7 +43,7 @@ theorem Ic_common_d.demand_view_l
   have omega := (td_round_native_l hX ρ round).1
   have parts := (td_round0_sat_l ρ).mp round |>.2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at parts
-  obtain ⟨_,_,_,_,_,_,language,type,elastic,_,record,_⟩ := parts
+  obtain_dep ⟨_,_,_,_,_,_,language,type,elastic,_,record,_⟩ := parts
   have type := (tt_realized_sat_l (kp_pair_l hX) hX ..).mp type
   have elastic := (ee_elastic_sat_l ..).mp elastic
   have record := (td_record_sat_l (kp_pair_l hX) hX.1 ..).mp record
@@ -58,7 +58,7 @@ theorem Ic_common_d.demand_view_l
   let Un : Xn.Domain := ⟨U,common.left_rank.2.1⟩
   have rank := (rr_rank_native_l I mx.2.1 hX (⟨L,common.left_rank.1⟩ : Xn.Domain) Un).mp common.left_rank
   have hk : Xn.mem (ρ.bound 0) Un := KP.v_ordinal_subset_l hX rank _ below
-  obtain ⟨low,θ,points,hw,language'⟩ :=
+  obtain_dep ⟨low,θ,points,hw,language'⟩ :=
     common.language_model_l hZF hΩ mb mx my zx hZY left right ext root source target a rfl hk valid
   -- 原类型是同一完整查询池的子集，故也属于共同秩层。
   have typeLow : Xn.mem (ρ.bound 4) Un :=
@@ -82,10 +82,10 @@ theorem Ic_common_d.demand_view_l
         (Fin.cases (v_transitive_l (kp_pair_l hX) rank _ (low 0) _ hq)
           (Fin.cases (v_transitive_l (kp_pair_l hX) rank _ (low 0) _ hn) (fun i => Fin.elim0 i)))))
   have values i : ∃ y : Yn.Domain, Rd_entry_d (ρ.bound (ix i)).val y.val t := by
-    obtain ⟨y,hy,xy⟩ := common.injection.1.2.2 (ρ.bound (ix i)).val
+    obtain_dep ⟨y,hy,xy⟩ := common.injection.1.2.2 (ρ.bound (ix i)).val
       ((common.carrier _).mpr ⟨(ρ.bound _).property,bound i⟩)
     exact ⟨⟨y,hy⟩,xy⟩
-  obtain ⟨v,images⟩ := Classical.axiomOfChoice values
+  obtain_dep ⟨v,images⟩ := Classical.axiomOfChoice values
   have mem (i : Fin 10) (h : Xn.mem (a.bound i) (ρ.bound 4)) :
       Yn.mem (θ.bound i) (v 0) := (common.pred _ _ (images 0) _).mpr ⟨_,h,points i⟩
   have elastic' : Ee_elastic_d ⟨θ.bound 6,θ.bound 7,θ.bound 8,θ.bound 9⟩ (v 0) :=
@@ -106,10 +106,10 @@ theorem Ic_common_d.demand_view_l
     (left.extensional_l hZF hΩ mb mx ext) (right.extensional_l hZF hΩ mb my ext) root source target
     (td_arity_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
     (by simp -implicitDefEqProofs) α β (fun i => by
-      obtain ⟨n,_,hn⟩ := (source.image _).mp (finite i)
+      obtain_dep ⟨n,_,hn⟩ := (source.image _).mp (finite i)
       exact Or.inr ⟨n,hn,(digits.2 n _).mpr ⟨_,hn,links i⟩⟩)).mp
         ((td_arity_sat_l (kp_pair_l hX) hX.1 α (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr arity)
-  refine ⟨θ,v 0,v 1,v 2,v 3,v 4,language',hw,elastic',
+  refine_pack ⟨θ,v 0,v 1,v 2,v 3,v 4,language',hw,elastic',
     (td_arity_sat_l (kp_pair_l hY) hY.1 β (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp moved,?_⟩
   exact Fin.cases (points 0) (Fin.cases (points 1) (Fin.cases (points 2) (Fin.cases (points 3)
     (Fin.cases (points 4) (Fin.cases (points 5) (Fin.cases (points 6) (Fin.cases (points 7)

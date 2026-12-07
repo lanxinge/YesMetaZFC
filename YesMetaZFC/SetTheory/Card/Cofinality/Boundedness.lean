@@ -15,12 +15,12 @@ namespace Definitional
 namespace Project
 namespace UnarySchema
 /-- 从目标序数中筛出给定集合的全部非严格上界。 -/
-private def ordinalUpperBoundCandidate : UnarySchema 1 where
+private noncomputable def ordinalUpperBoundCandidate : UnarySchema 1 where
   code := closedₛ Formula.isOrdinalUpperBound (.bound 1) Term.newest
 end UnarySchema
 namespace BinarySchema
 /-- 为模型内部集合族的每个成员选择目标序数中的最小上界。 -/
-private def leastFamilyBoundValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
+private noncomputable def leastFamilyBoundValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .conj (.mem (.bound 0) (.bound 2)) <| .conj (.existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 4))
       (Formula.isOrdinalUpperBound (.bound 0) (.bound 1))) <|
     Formula.forallMem (.bound 0) <| .neg <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 5)) (Formula.isOrdinalUpperBound
@@ -81,7 +81,7 @@ end Definitional
 open Definitional.Project
 namespace Structure
 /-- `set` 是序数 `α` 的有界子集。 -/
-def IsBoundedSubsetOfOrdinal (ℳ : Structure.{u}) (set α : ℳ.Domain) : Prop :=
+noncomputable def IsBoundedSubsetOfOrdinal (ℳ : Structure.{u}) (set α : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal α ∧
     ℳ.MemberSubset set α ∧
       ∃ bound, ℳ.mem bound α ∧

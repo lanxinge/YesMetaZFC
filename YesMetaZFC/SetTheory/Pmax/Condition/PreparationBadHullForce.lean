@@ -6,16 +6,16 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal Prep Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-def co_bad_proj_m : Formula 1 5 :=
+noncomputable def co_bad_proj_m : Formula 1 5 :=
   co_bad_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
 
 @[simp] theorem co_bad_proj_closed_l : co_bad_proj_m.FreeClosed :=
   co_bad_projection_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
 
-def co_bad_proj_env_l {N : Structure.{u}} (c H D f T : N.Domain) : Env N 5 :=
+noncomputable def co_bad_proj_env_l {N : Structure.{u}} (c H D f T : N.Domain) : Env N 5 :=
   ⟨Fin.cases c (Fin.cases H (Fin.cases D (Fin.cases f (fun _ => T)))),fun _ => c⟩
 
 private theorem co_force_below_l {B R p : M.Domain} (O : Cond_order_d M B R B)
@@ -26,8 +26,8 @@ private theorem co_force_below_l {B R p : M.Domain} (O : Cond_order_d M B R B)
     (names : ∀ t : Term n, Name_d M B (t.eval ρ))
     (sat : Formula.satisfies ξ φ) :
     ∃ r, G r ∧ Below_d M B R B r p ∧ Forces_d M B R B φ ρ r := by
-  obtain ⟨q,qg,qf⟩ := (forcing_closed_truth_l Z O g φ closed ρ ξ val).mpr sat
-  obtain ⟨r,rg,rq,rp⟩ := g.directed q p qg pg
+  obtain_dep ⟨q,qg,qf⟩ := (forcing_closed_truth_l Z O g φ closed ρ ξ val).mpr sat
+  obtain_dep ⟨r,rg,rq,rp⟩ := g.directed q p qg pg
   have hr := g.proper r rg
   exact ⟨r,rg,⟨hr.1,hr.2,rp⟩,(forces_regular_l O Z φ ρ names).1
     q r (g.proper q qg).1 ⟨hr.1,hr.2,rq⟩ qf⟩
@@ -58,7 +58,7 @@ private theorem co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr proj
   have val : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) :=
     Fin.cases ck (Fin.cases vH (Fin.cases vD (Fin.cases vf (fun _ => vT))))
-  obtain ⟨q,qg,qp,pf⟩ := co_force_below_l CM O g pg co_bad_proj_m closed ρ ξ val names sat
+  obtain_dep ⟨q,qg,qp,pf⟩ := co_force_below_l CM O g pg co_bad_proj_m closed ρ ξ val names sat
   let φ : Formula 1 2 := oc_stationary_m (.bound 0) (.bound 1)
   have closedS : φ.FreeClosed := oc_stationary_m_freeClosed _ _ rfl rfl
   let ρS : Env M 2 := ⟨Fin.cases c (fun _ => σ),fun _ => c⟩
@@ -68,7 +68,7 @@ private theorem co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
     cases a with
     | free _ => exact qval_name_l ck
     | bound i => exact Fin.cases (qval_name_l ck) (fun _ => qval_name_l vT) i
-  obtain ⟨r,rg,rq,sf⟩ := co_force_below_l CM O g qg φ closedS ρS ξS (Fin.cases ck (fun _ => vT))
+  obtain_dep ⟨r,rg,rq,sf⟩ := co_force_below_l CM O g qg φ closedS ρS ξS (Fin.cases ck (fun _ => vT))
     namesS ((oc_stationary_sat_l ξS (.bound 0) (.bound 1)).mpr proj.2.1)
   refine ⟨r,rg,below_trans_l O (g.proper p pg).1 rq qp,
     (forces_regular_l O Z co_bad_proj_m ρ names).1 q r (g.proper q qg).1 rq pf,?_⟩
@@ -83,13 +83,13 @@ set_predicate Co_bad_row_d / co_bad_row_m (ω κ X) in M using J, (Extensional M
 
 end
 
-def co_bad_row_body_m : Formula 1 3 :=
+noncomputable def co_bad_row_body_m : Formula 1 3 :=
   co_bad_row_m (.bound 0) (.bound 1) (.bound 2)
 
 @[simp] theorem co_bad_row_closed_l : co_bad_row_body_m.FreeClosed :=
   co_bad_row_m_freeClosed _ _ _ rfl rfl rfl
 
-def co_bad_row_env_l {N : Structure.{u}} (w k X : N.Domain) : Env N 3 :=
+noncomputable def co_bad_row_env_l {N : Structure.{u}} (w k X : N.Domain) : Env N 3 :=
   ⟨Fin.cases w (Fin.cases k (fun _ => X)),fun _ => w⟩
 
 section
@@ -126,10 +126,10 @@ private theorem co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A
     (data : Co_bad_proj_input_d I ω κ δ θ γ V Vγ B R C S b w k A p)
     {G : M.Domain → Prop} (g : Generic_d M C S C G) (pg : G p) :
     Co_bad_proj_ground_d κ V Vγ B R C S b w k A p := by
-  obtain ⟨hw,hκ,κδ,δθ,θγ,rθ,sθ,rγ,sγ,vθ,vγ,early,middle,empty,cw,ck,nA,pB,bad⟩ := data
+  obtain_dep ⟨hw,hκ,κδ,δθ,θγ,rθ,sθ,rγ,sγ,vθ,vγ,early,middle,empty,cw,ck,nA,pB,bad⟩ := data
   let O := (lcoll_on_order_l Z early).1
   let OC := (lcoll_on_order_l Z middle).1
-  obtain ⟨U,gu,bδ,pγ,a,d,j,bδU,emptyδ,pγG,agree,av,dv,_,_,_,_,_,_,values,hull⟩ :=
+  obtain_dep ⟨U,gu,bδ,pγ,a,d,j,bδU,emptyδ,pγG,agree,av,dv,_,_,_,_,_,_,values,hull⟩ :=
     co_lcoll_bad_hull_factor_l CM hw hκ κδ δθ θγ rγ sγ vγ rθ sθ vθ early middle g
   let E := extension_l M Z B R B U
   have top_eq {z} (hz : ∀ x, ¬ M.mem x z) : z = b :=
@@ -137,7 +137,7 @@ private theorem co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A
   have bδeq := top_eq emptyδ
   have pu := (agree p pB).mpr pg
   have av' := bδeq ▸ av
-  obtain ⟨X,vX⟩ := name_value_l (R := R) (z := B) (U := U) nA
+  obtain_dep ⟨X,vX⟩ := name_value_l (R := R) (z := B) (U := U) nA
   let ξ := co_bad_row_env_l (N := E) (a ω) (a κ) X
   have read : ∀ i, Qval_d M B R B U ((co_bad_row_env_l w k A).bound i) (ξ.bound i) :=
     Fin.cases (av' ω w cw) (Fin.cases (av' κ k ck) (fun _ => vX))
@@ -149,22 +149,22 @@ private theorem co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A
     (co_bad_row_env_l w k A) ξ read).mp ⟨p,pu,bad₀⟩
   let ZE := preserves_zf_l O Z gu
   let IE := kp_pair_l (ZF.modelsKP ZE)
-  obtain ⟨sub,neg⟩ := (co_bad_row_sat_l IE ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp sat
-  obtain ⟨H,D,_,_,⟨w',k',μ,s,cw',ck',nμ,vH,vD,μV,sV,recipe,cert⟩,f,T,proj,nT⟩ :=
+  obtain_dep ⟨sub,neg⟩ := (co_bad_row_sat_l IE ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp sat
+  obtain_dep ⟨H,D,_,_,⟨w',k',μ,s,cw',ck',nμ,vH,vD,μV,sV,recipe,cert⟩,f,T,proj,nT⟩ :=
     hull X A vX sub neg
   have weq := check_unique_l M Z.1 (check_ind_l M Z) b ω w' w (bδeq ▸ cw') cw
   have keq := check_unique_l M Z.1 (check_ind_l M Z) b κ k' k (bδeq ▸ ck') ck
-  obtain ⟨bγ,σ,ebγ,_,bg,nice,σV,vσ⟩ := nT
+  obtain_dep ⟨bγ,σ,ebγ,_,bg,nice,σV,vσ⟩ := nT
   have bg' := top_eq ebγ ▸ bg
   have dc := check_map_change_l OC Z g pγG bg' d dv κ k ck
   have bsub := (lcoll_on_sub_l (ZF.modelsKP Z)
     (rγ.isCardinal.1.transitive.memberSubset (rγ.isCardinal.1.transitive θ θγ δ δθ)) early middle).2.2.2.2
   have eval t Y (v : Qval_d M B R B U t Y) : Qval_d M C S C G t (j Y) := by
-    obtain ⟨Y',v'⟩ := name_value_l (R := S) (z := C) (U := G) (bsub t (qval_name_l v))
+    obtain_dep ⟨Y',v'⟩ := name_value_l (R := S) (z := C) (U := G) (bsub t (qval_name_l v))
     exact (values t Y Y' v v').symm ▸ v'
-  obtain ⟨ν,nν,vf⟩ := value_name_l f
-  obtain ⟨r,_,rp,pr,stat⟩ := co_bad_proj_force_l CM OC g pg dc (eval μ H vH) (eval s D vD) vf vσ proj
-  refine ⟨μ,s,ν,σ,r,nμ,qval_name_l vD,μV,sV,weq ▸ keq ▸ recipe,nν,σV,top_eq ebγ ▸ nice,rp,?_,?_,?_⟩
+  obtain_dep ⟨ν,nν,vf⟩ := value_name_l f
+  obtain_dep ⟨r,_,rp,pr,stat⟩ := co_bad_proj_force_l CM OC g pg dc (eval μ H vH) (eval s D vD) vf vσ proj
+  refine_pack ⟨μ,s,ν,σ,r,nμ,qval_name_l vD,μV,sV,weq ▸ keq ▸ recipe,nν,σV,top_eq ebγ ▸ nice,rp,?_,?_,?_⟩
   · rw [bδeq,weq,keq] at cert
     let ρc : Env M 5 := ⟨Surface.sp_cons s (Surface.sp_cons w (Surface.sp_cons k
       (Surface.sp_cons μ (fun _ => A)))),fun _ => μ⟩

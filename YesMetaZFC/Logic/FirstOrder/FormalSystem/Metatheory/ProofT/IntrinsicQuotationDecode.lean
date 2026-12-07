@@ -11,7 +11,7 @@ open _root_.YesMetaZFC.Automation.ObjectHorn
 set_option autoImplicit false
 
 mutual
-def decodeTree (number : Nat) : Option Tree :=
+noncomputable def decodeTree (number : Nat) : Option Tree :=
   match number with
   | 0 => none
   | n + 1 => do
@@ -20,7 +20,7 @@ def decodeTree (number : Nat) : Option Tree :=
 termination_by number
 decreasing_by exact Nat.lt_succ_of_le (godel_unpair_value_right_le _)
 
-def decodeForest (number : Nat) : Option (List Tree) :=
+noncomputable def decodeForest (number : Nat) : Option (List Tree) :=
   match number with
   | 0 => none
   | n + 1 =>
@@ -72,7 +72,7 @@ theorem treeValue_of_decode {number : Nat} {input : Tree} (h : decodeTree number
   | zero => rw [hNumber, decodeTree.eq_def] at h; cases h
   | succ n =>
     rw [hNumber, decodeTree.eq_def] at h
-    obtain ⟨fields, hFields, hInput⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨fields, hFields, hInput⟩ := Option.bind_eq_some_iff.mp h
     cases hInput
     rw [treeValue_node, nodeValue, listValue_of_decode hFields, godel_unpair_value_spec]
 termination_by number
@@ -98,8 +98,8 @@ theorem listValue_of_decode {number : Nat} {input : List Tree} (h : decodeForest
       · cases h
     · split at h
       · rename_i hTag
-        obtain ⟨first, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-        obtain ⟨rest, hTailDecode, hInput⟩ := Option.bind_eq_some_iff.mp hRemaining
+        obtain_dep ⟨first, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+        obtain_dep ⟨rest, hTailDecode, hInput⟩ := Option.bind_eq_some_iff.mp hRemaining
         cases hInput
         rw [List.map_cons, listValue, treeValue_of_decode hFirst, listValue_of_decode hTailDecode,
           godel_unpair_value_spec, ← hTag, godel_unpair_value_spec]

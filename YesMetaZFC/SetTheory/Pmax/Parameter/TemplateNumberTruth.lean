@@ -7,8 +7,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Descriptive LargeCardinal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 数字编号可重复表示同一对象。等号由全部前驱的精确比较解释，
     所以满射保持公式真值只需边图精确。 -/
@@ -30,8 +30,8 @@ private theorem kq_relation_cover_l {D R U : M.Domain}
     rw [Formula.satisfies_mem_iff]
     exact edge (w i) (w j)
   | atom s _ t =>
-    obtain ⟨i,hi⟩ := rt_term_l (t 0) (closed 0)
-    obtain ⟨j,hj⟩ := rt_term_l (t 1) (closed 1)
+    obtain_dep ⟨i,hi⟩ := rt_term_l (t 0) (closed 0)
+    obtain_dep ⟨j,hj⟩ := rt_term_l (t 1) (closed 1)
     cases s with
     | extensionalEq =>
       rw [Formula.satisfies_atom_extensionalEq_iff]
@@ -101,14 +101,14 @@ theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
   have onto x (hx : E.mem x (e c.V)) :
       ∃ a, E.mem a (e c.B) ∧ Rd_entry_d a x (e c.H) := by
     obtain ⟨y,hy,rfl⟩ := (ef c.V x).mp hx
-    obtain ⟨a,ha,h⟩ := c.decode.2 y hy
+    obtain_dep ⟨a,ha,h⟩ := c.decode.2 y hy
     exact ⟨e a,member.mpr ha,(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 a y c.H).mp h⟩
   have oldD a (ha : E.mem a (e c.B)) : E.mem a (e c.D) := by
     obtain ⟨x,hx,rfl⟩ := (ef c.B a).mp ha
     exact member.mpr ((c.cover x).mpr (.inl hx))
   have entry {i x} (h : E.mem x (r i)) : E.mem x (e c.V) := by
-    obtain ⟨k,b,p⟩ := (fn0_function_l KE (fr i)).1.1 x h
-    obtain ⟨kw,bw⟩ := (fr i).bound_l ⟨x,p,h⟩
+    obtain_dep ⟨k,b,p⟩ := (fn0_function_l KE (fr i)).1.1 x h
+    obtain_dep ⟨kw,bw⟩ := (fr i).bound_l ⟨x,p,h⟩
     obtain ⟨k₀,kω,rfl⟩ := (ef ω k).mp kw
     obtain ⟨b₀,bω,rfl⟩ := (ef ω b).mp bw
     obtain ⟨x₀,p₀⟩ := (I).total k₀ b₀
@@ -119,16 +119,16 @@ theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
       (ZF.v_ordinal_mem_l I Z c.rank kω) (ZF.v_ordinal_mem_l I Z c.rank bω) p₀)
   have outside i : ¬ E.mem (r i) (e c.V) := by
     intro h
-    obtain ⟨x,hx,eq⟩ := (ef c.V (r i)).mp h
+    obtain_dep ⟨x,hx,eq⟩ := (ef c.V (r i)).mp h
     exact (rc_real_rank_l Z hw c.rank ((rq_fn_image_l Z ZE e ei ef ω ω x).mpr (eq.symm ▸ fr i))).2 hx
-  obtain ⟨F,_,ls⟩ := ZF.finite_params_l J ZE hw' r
-  obtain ⟨U,hu⟩ := KP.exists_unionOfTwo KE (e c.V) F
+  obtain_dep ⟨F,_,ls⟩ := ZF.finite_params_l J ZE hw' r
+  obtain_dep ⟨U,hu⟩ := KP.exists_unionOfTwo KE (e c.V) F
   have vals x : E.mem x U ↔ E.mem x (e c.V) ∨ ∃ i, r i = x := (hu x).trans (or_congr_right (ls x))
   have inV {y x : E.Domain} (hy : E.mem y U) (h : E.mem x y) : E.mem x (e c.V) :=
     ((vals y).mp hy).elim (fun h' => cv y h' x h) (fun ⟨i,eq⟩ => entry (i := i) (eq.symm ▸ h))
   have older : E.MemberSubset (e c.V) U := fun x hx => (vals x).mpr (.inl hx)
   have tr : E.TransitiveSet U := fun x hx y hy => older y (inV hx hy)
-  obtain ⟨o,_,ow⟩ := hw.1.1
+  obtain_dep ⟨o,_,ow⟩ := hw.1.1
   let o' : {x : E.Domain // E.mem x U} :=
     ⟨e o,older _ (member.mpr (ZF.v_ordinal_mem_l I Z c.rank ow))⟩
   let hn : Nonempty {x : E.Domain // E.mem x U} := ⟨o'⟩
@@ -142,14 +142,14 @@ theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
   have total (a : {x : E.Domain // E.mem x (e c.D)}) :
       ∃ x : (rt_model_l U hn).Domain, dec a.val x.val := by
     rcases contain a.val a.property with aB | ⟨i,ai⟩
-    · obtain ⟨x,xV,h⟩ := fH.2.2 a.val aB
+    · obtain_dep ⟨x,xV,h⟩ := fH.2.2 a.val aB
       exact ⟨⟨x,older x xV⟩,.inl h⟩
     · exact ⟨⟨r i,(vals _).mpr (.inr ⟨i,rfl⟩)⟩,.inr ⟨i,ai.symm,rfl⟩⟩
-  obtain ⟨f,df⟩ := Classical.axiomOfChoice total
+  obtain_dep ⟨f,df⟩ := Classical.axiomOfChoice total
   have surj : Function.Surjective f := by
     intro x
     rcases (vals x.val).mp x.property with xV | ⟨i,xi⟩
-    · obtain ⟨a,aB,ax⟩ := onto x.val xV
+    · obtain_dep ⟨a,aB,ax⟩ := onto x.val xV
       exact ⟨⟨a,oldD a aB⟩,Subtype.ext (unique (df ⟨a,oldD a aB⟩) (.inl ax))⟩
     · exact ⟨⟨e (c.tag i),tagD i⟩,Subtype.ext (unique (df ⟨e (c.tag i),tagD i⟩)
         (.inr ⟨i,rfl,xi.symm⟩))⟩

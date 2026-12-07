@@ -1,4 +1,5 @@
-import Lean
+import Lean.Elab.Command
+import Lean.Elab.Tactic.Simp
 import YesMetaZFC.SetTheory.Definitional.Language
 
 /-!
@@ -15,6 +16,34 @@ open SetTheory Definitional
 /-- 模式的开放读法，用于同时展开一元、二元模式和已检查的开放输入。 -/
 register_simp_attr schema_eval
 register_simp_attr schema_read
+
+def dfc_weaken : (k : Nat) → {d : Nat} → Definitional.Term d → Definitional.Term (d + k)
+  | 0, _, t => t
+  | k + 1, _, t => (dfc_weaken k t).weaken
+
+theorem dfc_weaken_closed_l (k : Nat) {d : Nat} {t : Definitional.Term d} (h : t.freeSupport = []) :
+    (dfc_weaken k t).freeSupport = [] := by
+  induction k with
+  | zero => exact h
+  | succ k ih => exact (Definitional.Term.freeSupport_weaken (dfc_weaken k t)).trans ih
+
+def dfc_tv_weaken : (k : Nat) → {c d : Nat} → Definitional.TermVector c d → Definitional.TermVector c (d + k)
+  | 0, _, _, tv => tv
+  | k + 1, _, _, tv => (dfc_tv_weaken k tv).weaken
+
+theorem dfc_tv_weaken_closed_l (k : Nat) {c d : Nat} {tv : Definitional.TermVector c d} (h : tv.FreeClosed) :
+    (dfc_tv_weaken k tv).FreeClosed := by
+  induction k with
+  | zero => exact h
+  | succ k ih => exact (Definitional.TermVector.freeClosed_weaken (dfc_tv_weaken k tv)).mpr ih
+
+theorem dfc_ofFn_closed_l {c d : Nat} {terms : Fin c → Definitional.Term d}
+    (h : ∀ i, (terms i).freeSupport = []) : (Definitional.TermVector.ofFn terms).FreeClosed :=
+  (Definitional.TermVector.ofFn_freeClosed terms).mpr h
+
+theorem dfc_singleton_closed_l {d : Nat} {t : Definitional.Term d}
+    (h : t.freeSupport = []) : (Definitional.TermVector.singleton t).FreeClosed :=
+  (Definitional.TermVector.singleton_freeClosed t).mpr h
 
 private def namedFormula (t : Expr) := t.isAppOfArity ``Definitional.Formula 4 &&
   t.getAppArgs[1]!.isConstOf ``Var_scope.named
@@ -36,6 +65,204 @@ private def closedPremise? (arg : Expr) : MetaM (Option Expr) := do
     return some (← mkAppM ``Definitional.Formula.FreeClosed #[arg])
   return none
 
+private partial def peelWeaken (t : Expr) : (Nat × Expr) :=
+  let t := t.consumeMData
+  if t.isAppOfArity ``Definitional.Term.weaken 2 then
+    let (k, base) := peelWeaken t.appArg!
+    (k + 1, base)
+  else (0, t)
+
+private partial def peelTVWeaken (tv : Expr) : (Nat × Expr) :=
+  let tv := tv.consumeMData
+  if tv.isAppOfArity ``Definitional.TermVector.weaken 3 then
+    let (k, base) := peelTVWeaken tv.appArg!
+    (k + 1, base)
+  else (0, tv)
+
+private def isProjectWrapper (nm : Name) : Bool :=
+  nm == `YesMetaZFC.SetTheory.Definitional.Project.Formula.forallMem ||
+  nm == `YesMetaZFC.SetTheory.Definitional.Project.Formula.existsMem ||
+  nm == `YesMetaZFC.SetTheory.Definitional.Project.Formula.subset ||
+  nm == `YesMetaZFC.SetTheory.Definitional.Project.Formula.extensionalEq ||
+  nm == `YesMetaZFC.SetTheory.Definitional.Project.Formula.extensionalNe ||
+  nm == `YesMetaZFC.SetTheory.Definitional.Project.Formula.properSubset
+
+private partial def proveTermClosed (hyps : Std.HashMap Expr Expr)
+    (cache : IO.Ref (Std.HashMap Expr Expr)) (t : Expr) : MetaM (Option Expr) := do
+  let t := t.consumeMData
+  if let some h := (← cache.get)[t]? then return some h
+  let res ← do
+    if let some h := hyps[t]? then pure (some h)
+    else
+      let (k, base) := peelWeaken t
+      if k > 0 then
+        let some hBase ← proveTermClosed hyps cache base | return none
+        let baseTy ← whnf (← inferType base)
+        let d := baseTy.appArg!
+        pure (some (mkApp4 (mkConst ``dfc_weaken_closed_l) (mkNatLit k) d base hBase))
+      else if t.isAppOfArity ``Definitional.Term.bound 2 then
+        pure (some (mkApp2 (mkConst ``Definitional.Term.freeSupport_bound) t.appFn!.appArg! t.appArg!))
+      else if t.isAppOfArity ``Definitional.Term.newest 1 then
+        pure (some (mkApp (mkConst ``Definitional.Term.freeSupport_newest) t.appArg!))
+      else if t.isApp then
+        let fn := t.appFn!
+        if let some hFn := hyps[fn]? then
+          pure (some (mkApp hFn t.appArg!))
+        else pure none
+      else pure none
+  if let some r := res then
+    cache.modify (·.insert t r)
+  return res
+
+private partial def proveTVClosed (hyps : Std.HashMap Expr Expr)
+    (tCache : IO.Ref (Std.HashMap Expr Expr))
+    (tvCache : IO.Ref (Std.HashMap Expr Expr)) (tv : Expr) : MetaM (Option Expr) := do
+  let tv := tv.consumeMData
+  if let some h := (← tvCache.get)[tv]? then return some h
+  let res ← do
+    if let some h := hyps[tv]? then pure (some h)
+    else
+      let (k, base) := peelTVWeaken tv
+      if k > 0 then
+        let some hBase ← proveTVClosed hyps tCache tvCache base | return none
+        let bTy ← whnf (← inferType base)
+        let c := bTy.appFn!.appArg!
+        let d := bTy.appArg!
+        pure (some (mkApp5 (mkConst ``dfc_tv_weaken_closed_l) (mkNatLit k) c d base hBase))
+      else if tv.isAppOfArity ``Definitional.TermVector.empty 1 then
+        pure (some (mkApp (mkConst ``Definitional.TermVector.empty_freeClosed) tv.appArg!))
+      else if tv.isAppOfArity ``Definitional.TermVector.singleton 2 then
+        let some ht ← proveTermClosed hyps tCache tv.appArg! | return none
+        pure (some (mkApp3 (mkConst ``dfc_singleton_closed_l) tv.appFn!.appArg! tv.appArg! ht))
+      else if tv.isAppOf `YesMetaZFC.SetTheory.Definitional.Project.Formula.pairArguments then
+        let args := tv.getAppArgs
+        if args.size == 3 then
+          let some hl ← proveTermClosed hyps tCache args[1]! | return none
+          let some hr ← proveTermClosed hyps tCache args[2]! | return none
+          let pairThm := Lean.mkConst `YesMetaZFC.SetTheory.Definitional.Project.Formula.pairArguments_freeClosed
+          pure (some (mkApp5 pairThm args[0]! args[1]! args[2]! hl hr))
+        else pure none
+      else pure none
+  if let some r := res then
+    tvCache.modify (·.insert tv r)
+  return res
+
+private partial def proveFormulaClosed (env : Environment) (hyps : Std.HashMap Expr Expr)
+    (tCache tvCache fCache : IO.Ref (Std.HashMap Expr Expr)) (f : Expr) : MetaM (Option Expr) := do
+  let f := f.consumeMData
+  if let some h := (← fCache.get)[f]? then return some h
+  let res : Option Expr ← do
+    if let some h := hyps[f]? then pure (some h)
+    else if f.isAppOf ``Definitional.Formula.falsum || f.isAppOf ``Definitional.Formula.truth then
+      pure (some (mkConst ``True.intro))
+    else if f.isAppOf ``Definitional.Formula.neg ||
+            f.isAppOf ``Definitional.Formula.forallE ||
+            f.isAppOf ``Definitional.Formula.existsE then
+      proveFormulaClosed env hyps tCache tvCache fCache f.appArg!
+    else if f.isAppOf ``Definitional.Formula.conj ||
+            f.isAppOf ``Definitional.Formula.disj ||
+            f.isAppOf ``Definitional.Formula.imp ||
+            f.isAppOf ``Definitional.Formula.iff then
+      let l := f.appFn!.appArg!
+      let r := f.appArg!
+      let some hl ← proveFormulaClosed env hyps tCache tvCache fCache l | return none
+      let some hr ← proveFormulaClosed env hyps tCache tvCache fCache r | return none
+      let pl ← mkAppM ``Definitional.Formula.FreeClosed #[l]
+      let pr ← mkAppM ``Definitional.Formula.FreeClosed #[r]
+      pure (some (mkApp4 (mkConst ``And.intro) pl pr hl hr))
+    else if f.isAppOf ``Definitional.Formula.mem then
+      let l := f.appFn!.appArg!
+      let r := f.appArg!
+      let some hl ← proveTermClosed hyps tCache l | return none
+      let some hr ← proveTermClosed hyps tCache r | return none
+      pure (some (← mkAppM ``And.intro #[hl, hr]))
+    else if f.isAppOf ``Definitional.Formula.atom then
+      proveTVClosed hyps tCache tvCache f.appArg!
+    else if let .const fn lvls := f.getAppFn then
+      let thmNm := fn.appendAfter "_freeClosed"
+      if env.contains thmNm then
+        let fArgs := f.getAppArgs
+        let c := Lean.mkConst thmNm lvls
+        let (xs, _, concl) ← forallMetaTelescope (← inferType c)
+        if fArgs.size <= xs.size && concl.isAppOf ``Definitional.Formula.FreeClosed then
+          let mut ok := true
+          for i in [0:fArgs.size] do
+            if !(← isDefEq xs[i]! fArgs[i]!) then ok := false
+          if ok then
+            for i in [fArgs.size:xs.size] do
+              let pTy ← instantiateMVars (← inferType xs[i]!)
+              if let some (_, lhs, _) := pTy.eq? then
+                if lhs.isAppOf ``Definitional.Term.freeSupport then
+                  if let some hp ← proveTermClosed hyps tCache lhs.appArg! then
+                    xs[i]!.mvarId!.assign hp
+                  else ok := false
+                else ok := false
+              else if pTy.isAppOf ``Definitional.TermVector.FreeClosed then
+                if let some hp ← proveTVClosed hyps tCache tvCache pTy.appArg! then
+                  xs[i]!.mvarId!.assign hp
+                else ok := false
+              else if pTy.isAppOf ``Definitional.Formula.FreeClosed then
+                if let some hp ← proveFormulaClosed env hyps tCache tvCache fCache pTy.appArg! then
+                  xs[i]!.mvarId!.assign hp
+                else ok := false
+              else ok := false
+            if ok then pure (some (← instantiateMVars (mkAppN c xs)))
+            else pure none
+          else pure none
+        else if isProjectWrapper fn then
+          if let some uf ← unfoldDefinition? f then
+            proveFormulaClosed env hyps tCache tvCache fCache uf
+          else pure none
+        else pure none
+      else if isProjectWrapper fn then
+        if let some uf ← unfoldDefinition? f then
+          proveFormulaClosed env hyps tCache tvCache fCache uf
+        else pure none
+      else pure none
+    else pure none
+  if let some r := res then
+    fCache.modify (·.insert f r)
+  return res
+
+private def tryProveFreeClosedDirect (source : Name) (type : Expr) : TermElabM (Option Expr) := do
+  let env ← getEnv
+  let some (.defnInfo defn) := env.find? source | return none
+  try
+    forallTelescope type fun xs _ => do
+      let mut hyps : Std.HashMap Expr Expr := {}
+      let mut termArgs : Array Expr := #[]
+      for x in xs do
+        let tx ← inferType x
+        if let some (_, lhs, _) := tx.eq? then
+          if lhs.isAppOf ``Definitional.Term.freeSupport then
+            hyps := hyps.insert lhs.appArg! x
+        else if tx.isAppOf ``Definitional.Formula.FreeClosed || tx.isAppOf ``TermVector.FreeClosed then
+          hyps := hyps.insert tx.appArg! x
+        else if tx.isForall && !tx.bindingBody!.hasLooseBVars then
+          if let some (_, lhs, _) := tx.bindingBody!.eq? then
+            if lhs.isAppOf ``Definitional.Term.freeSupport && lhs.appArg!.isApp && lhs.appArg!.appArg! == .bvar 0 then
+              hyps := hyps.insert lhs.appArg!.appFn! x
+            else
+              termArgs := termArgs.push x
+          else
+            termArgs := termArgs.push x
+        else
+          termArgs := termArgs.push x
+      let body := defn.value.beta termArgs
+      let tCache ← IO.mkRef {}
+      let tvCache ← IO.mkRef {}
+      let fCache ← IO.mkRef {}
+      let some prf ← proveFormulaClosed env hyps tCache tvCache fCache body | return none
+      let fullPrf ← mkLambdaFVars xs prf
+      synthesizeSyntheticMVarsNoPostponing
+      let fullPrf ← instantiateMVars fullPrf
+      if fullPrf.hasSorry || fullPrf.hasMVar || !(← isDefEq (← inferType fullPrf) type) then
+        return none
+      check fullPrf
+      return some fullPrf
+  catch _ =>
+    return none
+
 /-- 为公式构造 `f` 生成并注册 `f_freeClosed`；不支持的构造必须显式给出合同。 -/
 syntax (name := deriveFreeClosed) "derive_free_closed " ident : command
 
@@ -55,11 +282,14 @@ elab_rules : command
             if let some premise ← closedPremise? arg then
               type ← mkArrow premise type
           mkForallFVars args type
-        let proof ← elabTermEnsuringType (← `(by
-          intros
-          simp -implicitDefEqProofs [$id:term, Definitional.Formula.FreeClosed, *])) type
-        synthesizeSyntheticMVarsNoPostponing
-        let proof ← instantiateMVars proof
+        let proof ← match ← tryProveFreeClosedDirect source type with
+          | some p => pure p
+          | none =>
+            let p ← elabTermEnsuringType (← `(by
+              intros
+              simp -implicitDefEqProofs [$id:term, Definitional.Formula.FreeClosed, *])) type
+            synthesizeSyntheticMVarsNoPostponing
+            instantiateMVars p
         if proof.hasSorry || proof.hasMVar then
           throwError "闭合性合同未完成内核证明"
         addDecl (.thmDecl {

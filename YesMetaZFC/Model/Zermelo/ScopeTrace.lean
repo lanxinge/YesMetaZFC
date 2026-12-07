@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Axioms.ZF
 import YesMetaZFC.SetTheory.Definitional.Project.Derivation
-import Lean
+import Lean.Elab.Term
+import Lean.Data.Json
 
 /-! # 原 ZF 证明的范围分析输入
 只展开已经存在的证明项；提取出的原核证明仍由 Lean 重新检查。

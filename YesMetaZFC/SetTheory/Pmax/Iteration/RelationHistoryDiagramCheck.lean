@@ -21,15 +21,15 @@ theorem il_linear0_iff_l (hE : Extensional M) {α T : M.Domain} : Il_linear0_d �
   · rintro ⟨ord,pairs,linear⟩
     have bounds i j : Rd_entry_d i j T → M.mem i α ∧ M.mem j α := by
       rintro ⟨p,pair,h⟩
-      obtain ⟨i',iα,j',jα,pair'⟩ := pairs p h
-      obtain ⟨ei,ej⟩ := kpair_injective_l M pair' pair
+      obtain_dep ⟨i',iα,j',jα,pair'⟩ := pairs p h
+      obtain_dep ⟨ei,ej⟩ := kpair_injective_l M pair' pair
       exact ⟨ei ▸ iα,ej ▸ jα⟩
     have forward i j (h : Rd_entry_d i j T) := let b := bounds i j h; (linear i b.1 j b.2).mp h
     have edge {i j : M.Domain} (jα : M.mem j α) (ij : M.mem i j) :=
       (linear i (ord.transitive j jα i ij) j jα).mpr (.inr ij)
     have refl i (iα : M.mem i α) := (linear i iα i iα).mpr (.inl rfl)
     refine ⟨⟨ord,fun p pT => ?_,bounds,refl,?_,forward,?_,?_,?_⟩,fun _ _ => edge⟩
-    · obtain ⟨i,_,j,_,h⟩ := pairs p pT
+    · obtain_dep ⟨i,_,j,_,h⟩ := pairs p pT
       exact ⟨i,j,h⟩
     · intro i j k ij jk
       rcases forward i j ij with rfl | h
@@ -65,7 +65,7 @@ theorem il_linear0_iff_l (hE : Extensional M) {α T : M.Domain} : Il_linear0_d �
   · rintro ⟨order,linear⟩
     refine ⟨order.ordinal,?_,fun i iα j jα => ⟨order.forward i j,?_⟩⟩
     · intro p pT
-      obtain ⟨i,j,ij⟩ := order.relation p pT
+      obtain_dep ⟨i,j,ij⟩ := order.relation p pT
       have h := order.bound i j ⟨p,ij,pT⟩
       exact ⟨i,h.1,j,h.2,ij⟩
     · rintro (rfl | ij)
@@ -102,8 +102,8 @@ theorem il_history_diagram0_delta_l {n} (S ω L C α T Q G W A : Term n) :
   .conj (il_history_core0_delta_l ..) (il_history_arrows0_delta_l ..)
 
 variable (Z : M.Models ZF)
-local notation "kp" => ZF.modelsKP Z
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "kp" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原表的有界校验和实际初等图一起读出线性整图。 -/
 theorem Il_history_core0_d.read_l {S ω α T Q G : M.Domain}
@@ -112,19 +112,19 @@ theorem Il_history_core0_d.read_l {S ω α T Q G : M.Domain}
       Smdl_d I c X R → Smdl_d I d Y V → Smap_d I ω c d X Y f) :
     It_diagram_d I ω α T Q G ∧ (∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T) := by
   have js {i j f : M.Domain} (h : It_map_d G i j f) : M.mem f S := by
-    obtain ⟨r,_,rf⟩ := h
+    obtain_dep ⟨r,_,rf⟩ := h
     exact (rd_entry_transitive_l tr gS rf).2
-  obtain ⟨tree,q,g,models,ids,comp⟩ := core
-  obtain ⟨order,lin⟩ := (il_linear0_iff_l Z.1).mp tree
+  obtain_dep ⟨tree,q,g,models,ids,comp⟩ := core
+  obtain_dep ⟨order,lin⟩ := (il_linear0_iff_l Z.1).mp tree
   let qf := fn0_function_l kp q
   let gf := fn0_function_l kp g
   have ht {i j f : M.Domain} (m : It_map_d G i j f) : Rd_entry_d i j T := by
-    obtain ⟨r,pair,rf⟩ := m
+    obtain_dep ⟨r,pair,rf⟩ := m
     exact ⟨r,pair,(gf.2.1 r).mpr ⟨f,rf⟩⟩
   refine ⟨⟨order,qf.1,qf.2.1,?_,gf.1,gf.2.1,arrows,?_,?_⟩,lin⟩
   · intro i c ic
     have h := q.bound_l ic
-    obtain ⟨X,_,R,_,m⟩ := models i h.1 c h.2 ic
+    obtain_dep ⟨X,_,R,_,m⟩ := models i h.1 c h.2 ic
     exact ⟨X,R,(smdl0_iff_l kp).mp m⟩
   · intro i f m x y xy
     have iα := (order.bound i i (ht m)).1
@@ -144,12 +144,12 @@ theorem il_history_core0_archive_l {S ω α T Q G : M.Domain}
   have target {B F : M.Domain} (hF : M.mem F S) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I B F) :
       Fn0_d B S F := fn0_of_function_l kp ⟨fn,dom,fun a ha =>
         ((dom a).mp ha).imp fun _ h => ⟨(rd_entry_transitive_l tr hF h).2,h⟩⟩
-  refine ⟨(il_linear0_iff_l Z.1).mpr ⟨diag.order,lin⟩,target qS diag.model_function diag.model_domain,
+  refine_pack ⟨(il_linear0_iff_l Z.1).mpr ⟨diag.order,lin⟩,target qS diag.model_function diag.model_domain,
     target gS diag.map_function diag.map_domain,?_,?_,?_⟩
   · intro i _ c cS ic
-    obtain ⟨X,R,m⟩ := diag.models i c ic
-    obtain ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
-    obtain ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
+    obtain_dep ⟨X,R,m⟩ := diag.models i c ic
+    obtain_dep ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
+    obtain_dep ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
     exact ⟨X,tr p (tr c cS p pc) X xp,R,tr q (tr c cS q qc) R rq,(smdl0_iff_l kp).mpr m⟩
   · exact fun i _ f _ m x _ y _ xy => diag.identity i f (it_map0_iff_l.mp m) x y xy
   · exact fun i _ j _ k _ f _ g _ h _ ij jk ik x _ y _ z _ xy yz =>
@@ -166,7 +166,7 @@ theorem il_history_diagram0_iff_l {S ω L C P α T Q G W A : M.Domain}
   · rintro ⟨core,arrows⟩
     have qf := fn0_function_l kp core.2.1
     have gf := fn0_function_l kp core.2.2.1
-    obtain ⟨d,lin⟩ := Il_history_core0_d.read_l Z tr gS core (arrows.read_l Z hw prod ops codes qf.1 gf.1 gf.2.1)
+    obtain_dep ⟨d,lin⟩ := Il_history_core0_d.read_l Z tr gS core (arrows.read_l Z hw prod ops codes qf.1 gf.1 gf.2.1)
     exact ⟨d,lin,arrows⟩
   · rintro ⟨d,lin,arrows⟩
     exact ⟨il_history_core0_archive_l Z tr qS gS d lin,arrows⟩

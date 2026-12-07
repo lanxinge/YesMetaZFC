@@ -14,9 +14,9 @@ open scoped Symbols
 set_option autoImplicit false
 
 mutual
-def treeValue : Tree → Nat
+noncomputable def treeValue : Tree → Nat
   | .node tag children => godel_pair_value tag (forestValue children) + 1
-def forestValue : List Tree → Nat
+noncomputable def forestValue : List Tree → Nat
   | [] => godel_pair_value 0 0 + 1
   | head :: tail => godel_pair_value 1 (godel_pair_value (treeValue head) (forestValue tail)) + 1
 end
@@ -62,7 +62,7 @@ end
 theorem treeValue_injective : Function.Injective treeValue := fun _ _ h => treeValue_eq _ _ h
 
 /-- 该数值只用于求值证明；对象 quotation 本身仍保留紧凑的结构项。 -/
-def value {bound free : SetContext} (formula : SetFormula bound free) : Nat :=
+noncomputable def value {bound free : SetContext} (formula : SetFormula bound free) : Nat :=
   treeValue (SyntaxEncode.formula formula)
 
 theorem value_injective {bound free : SetContext} : Function.Injective (@value bound free) := by

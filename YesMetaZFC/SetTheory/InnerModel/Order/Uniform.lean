@@ -11,17 +11,17 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Js_lt_d (x y : M.Domain) : Prop := ∃ a U R,
+noncomputable def Js_lt_d (x y : M.Domain) : Prop := ∃ a U R,
   M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem x U ∧ M.mem y U ∧ Rd_entry_d x y R
 
-def Js_lt_cert_d (ρ : Env M 0) (T x y : M.Domain) : Prop :=
+noncomputable def Js_lt_cert_d (ρ : Env M 0) (T x y : M.Domain) : Prop :=
   ∃ a, M.mem a T ∧ ∃ p, M.mem p T ∧ ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧
     M.IsOrdinal a ∧ KPair_d M p U R ∧
     (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T ∧
     M.mem x U ∧ M.mem y U ∧ Rd_entry_d x y R
 
 /-- 无参数的同一 Σ₁ 二元公式，用于背景和每个非空 J 层。 -/
-def js_less_s : S1_binary 0 where
+noncomputable def js_less_s : S1_binary 0 where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
@@ -39,16 +39,16 @@ theorem js_less_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x y T : M.Domain) :
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l ρ, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
 
 theorem Js_lt_cert_d.sound_l {ρ : Env M 0} {T x y : M.Domain} (h : Js_lt_cert_d ρ T x y) : Js_lt_d x y := by
-  obtain ⟨a, _, p, _, U, _, R, _, ha, hp, hm, hx, hy, hxy⟩ := h
-  exact ⟨a, U, R, ha, ⟨p, (js_state_env_l ρ a p).mp ((S1_binary.sat_l _ ρ a p).mpr ⟨T, hm⟩), hp⟩, hx, hy, hxy⟩
+  obtain_dep ⟨a, _, p, _, U, _, R, _, ha, hp, hm, hx, hy, hxy⟩ := h
+  exact_pack ⟨a, U, R, ha, ⟨p, (js_state_env_l ρ a p).mp ((S1_binary.sat_l _ ρ a p).mpr ⟨T, hm⟩), hp⟩, hx, hy, hxy⟩
 
 theorem js_less_witness_l (hKP : M.Models KP) {ρ : Env M 0} {a p U R x y T : M.Domain}
     (ha : M.IsOrdinal a) (hp : KPair_d M p U R) (hx : M.mem x U) (hy : M.mem y U) (hxy : Rd_entry_d x y R)
     (h : (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T) : Js_lt_cert_d ρ T x y := by
-  obtain ⟨A, F, hf, haA, hap⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp h
+  obtain_dep ⟨A, F, hf, haA, hap⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp h
   have hpT := (hf.function.bound_l hap).2
   have bounds := po_pair_bound_l hf.trans hpT hp
-  exact ⟨a, hf.trans A hf.domain a haA, p, hpT, U, bounds.1, R, bounds.2, ha, hp, h, hx, hy, hxy⟩
+  exact_pack ⟨a, hf.trans A hf.domain a haA, p, hpT, U, bounds.1, R, bounds.2, ha, hp, h, hx, hy, hxy⟩
 
 theorem js_less_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x y : M.Domain) :
     js_less_s.schema.denote ρ x y ↔ Js_lt_d x y := by
@@ -56,7 +56,7 @@ theorem js_less_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x y : M.Domain) :
   constructor
   · exact fun ⟨_, h⟩ => h.sound_l
   · rintro ⟨a, U, R, ha, ⟨p, hp, hpUR⟩, hx, hy, hxy⟩
-    obtain ⟨T, hm⟩ := (S1_binary.sat_l _ ρ a p).mp ((js_state_env_l ρ a p).mpr hp)
+    obtain_dep ⟨T, hm⟩ := (S1_binary.sat_l _ ρ a p).mp ((js_state_env_l ρ a p).mpr hp)
     exact ⟨T, js_less_witness_l hKP ha hpUR hx hy hxy hm⟩
 
 theorem js_less_at_l (hM : M.Models KPi) {a U R x y : M.Domain} (ha : M.IsOrdinal a)
@@ -70,7 +70,7 @@ theorem js_less_at_l (hM : M.Models KPi) {a U R x y : M.Domain} (ha : M.IsOrdina
 /-- 任意微层都是全局序的初段，而不只是其上的比较结果一致。 -/
 theorem js_less_initial_l (hM : M.Models KPi) {a U R x y : M.Domain} (ha : M.IsOrdinal a)
     (h : Js_value_d a U R) (hy : M.mem y U) (hxy : Js_lt_d x y) : M.mem x U := by
-  obtain ⟨b, V, S, hb, hv, hxV, _, hxy⟩ := hxy
+  obtain_dep ⟨b, V, S, hb, hv, hxV, _, hxy⟩ := hxy
   exact (js_comparable_l hM ha hb h hv).elim
     (fun he => ((he.2 x y hy).mp hxy).1) (fun he => he.1 x hxV)
 
@@ -94,10 +94,10 @@ theorem js_less_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) 
   constructor
   · exact fun ⟨_, h⟩ => h.sound_l
   · intro hxy
-    obtain ⟨a, U, R, ha, hu, hUC, hx, hy⟩ := js_access_pair_l hM (cover x.val x.property) (cover y.val y.property)
+    obtain_dep ⟨a, U, R, ha, hu, hUC, hx, hy⟩ := js_access_pair_l hM (cover x.val x.property) (cover y.val y.property)
     have entry := (js_less_at_l hM ha hu hx hy).mp hxy
-    obtain ⟨p, hp, hpUR⟩ := hu
-    obtain ⟨T, hTC, _, _, ht⟩ := js_state_in_l hM hC hc η ha hp hpUR hUC
+    obtain_dep ⟨p, hp, hpUR⟩ := hu
+    obtain_dep ⟨T, hTC, _, _, ht⟩ := js_state_in_l hM hC hc η ha hp hpUR hUC
     exact ⟨⟨T, hTC⟩, js_less_witness_l hKP ha hpUR hx hy entry ht⟩
 
 /-- 统一局部定义：原 Jₐ 无需可容许性，也不要求背景的 ω 或序数外部标准。 -/
@@ -109,7 +109,7 @@ theorem jh_local_sigma1_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal
 
 theorem jh_order_initial_l (hM : M.Models KPi) {a C x y : M.Domain} (ha : M.IsOrdinal a)
     (h : Jh_value_d a C) (hy : M.mem y C) (hxy : Js_lt_d x y) : M.mem x C := by
-  obtain ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha h
+  obtain_dep ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha h
   exact js_less_initial_l hM hb hr hy hxy
 
 /-- 良序与局部定义合并；空的 J₀ 也有空良序，非空层再给出其结构内的解释。 -/
@@ -118,7 +118,7 @@ theorem jh_local_wellorder_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdi
       (∀ x y, M.mem x C → M.mem y C → (Js_lt_d x y ↔ Rd_entry_d x y R)) ∧
       ∀ hn : Nonempty {x : M.Domain // M.mem x C}, ∀ ρ : Env (rt_model_l C hn) 0,
         ∀ x y : (rt_model_l C hn).Domain, js_less_s.schema.denote ρ x y ↔ Rd_entry_d x.val y.val R := by
-  obtain ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha h
+  obtain_dep ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha h
   exact ⟨R, (js_coherence_l hM hb hr).2.1, fun _ _ hx hy => js_less_at_l hM hb hr hx hy,
     fun hn ρ x y => (jh_local_sigma1_l hM ha h hn ρ x y).trans (js_less_at_l hM hb hr x.property y.property)⟩
 

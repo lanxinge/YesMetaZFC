@@ -5,7 +5,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theorem Td_game_d.iteration_start_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
@@ -34,7 +34,7 @@ theorem Td_game_d.iteration_start_l
       Td_state_d hZF (fun i => [Ω,c,o,X,R,(ι.bound 24).val,D₀,p.e.val,p.A.val,p.S.val].get i)
         (fun i => [X,R,c,q,z,o,m,T,Q,G₀,o,o,o,p.e.val,p.e.val,(ι.bound 24).val,V,t,Λ].get i)
         (fun i => (ι.bound i).val) := by
-  obtain ⟨H,ι,head,issued,control,_,_,_,_,o,m,T,Q,G₀,q,A₀,D₀,V,t,
+  obtain_dep ⟨H,ι,head,issued,control,_,_,_,_,o,m,T,Q,G₀,q,A₀,D₀,V,t,
     empty,ho,succ,tree,node,edge,_,lettersRoot,treeRoot,cut,slice,wLow,aLow,height,bound,
     nums,sequence,index,archive,links,count,code⟩ :=
     game.raw_start_l hZF hΩ certificate numbers woodin win treeS alphabet chosen separated powerCount coding
@@ -45,9 +45,9 @@ theorem Td_game_d.iteration_start_l
     (head 0).symm ▸ (head 6).symm ▸ (head 7).symm ▸ treeS
   have static : Formula.satisfies η td_static0_m := (td_static0_sat_l hN η).mpr
     ⟨control,treeS',(head 7).symm ▸ separated,a,(head 7).symm ▸ (alphabet.1 a).mp chosen⟩
-  obtain ⟨Λ,lf,levels⟩ := it_levels_l hZF tree.move_function
-  refine ⟨H,ι,head,o,m,T,Q,G₀,q,A₀,D₀,V,t,Λ,empty,cut,?_⟩
-  exact ⟨ho,succ,tree,certificate.model,node,node,edge,
+  obtain_dep ⟨Λ,lf,levels⟩ := it_levels_l hZF tree.move_function
+  refine_pack ⟨H,ι,head,o,m,T,Q,G₀,q,A₀,D₀,V,t,Λ,empty,cut,?_⟩
+  exact_pack ⟨ho,succ,tree,certificate.model,node,node,edge,
     (rr_truth_native_l I certificate.model.2.1 td_issued0_m td_issued0_closed_l ι.bound).mpr
       ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
         (ρ := ι) (η := ⟨ι.bound,fun _ => ι.bound 0⟩) rfl).mp issued),
@@ -69,15 +69,15 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theorem td_target_bounds_l {N : Structure.{u}} (hN : N.Models KP)
     (ψ : Env N 47) (issued : Formula.satisfies ψ td_issued0_m) {γ l : N.Domain}
     (low : N.mem γ l) (bound : N.mem l (ψ.bound 24)) :
     N.mem l (ψ.bound 5) ∧ ∀ x, N.mem x γ → N.mem x (ψ.bound 24) := by
   have state := (td_issued_sat_l (kp_pair_l hN) hN.1 ψ).mp issued
-  obtain ⟨_,_,_,_,regular,_⟩ := td_issued_woodin_l hN ψ issued
+  obtain_dep ⟨_,_,_,_,regular,_⟩ := td_issued_woodin_l hN ψ issued
   have ordinal := state.payload.2.2.2.2.2.2.2.2.1.1
   exact ⟨regular.isCardinal.1.transitive _ state.payload.2.2.1 _ bound,
     fun x hx => ordinal.transitive l bound x
@@ -103,13 +103,13 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
     (rr_truth_native_l I h.model.2.1 td_static0_m td_static0_closed_l
       (fun i => ι.bound (i.castAdd 28))).mp h.static
   let χ : N.Domain := ⟨v 13,(h.model.2.2.2 _ _ h.height).1⟩
-  obtain ⟨xN,hxN,ix⟩ := map.1.1.2.2 x input.1
+  obtain_dep ⟨xN,hxN,ix⟩ := map.1.1.2.2 x input.1
   let z : N.Domain := ⟨xN,hxN⟩
   have hz : N.mem z (ι.bound 6) :=
     (map.relation_l I hZF h.tree.omega root.model h.model ix h.letters_root).mp input.2
   have finite {θ : M.Domain} (succ : M.SuccessorOf θ (v 6)) : M.mem θ (g 0) := by
-    obtain ⟨m,sm,hm⟩ := h.tree.omega.1.2 (v 5) h.finite
-    obtain ⟨n,sn,hn⟩ := h.tree.omega.1.2 (v 6) (sm.eq hZF.1 h.successor ▸ hm)
+    obtain_dep ⟨m,sm,hm⟩ := h.tree.omega.1.2 (v 5) h.finite
+    obtain_dep ⟨n,sn,hn⟩ := h.tree.omega.1.2 (v 6) (sm.eq hZF.1 h.successor ▸ hm)
     exact sn.eq hZF.1 succ ▸ hn
   have transport {c Y S J : M.Domain} (my : Smdl_d I c Y S)
       (embed : Smap_d I (g 0) (v 2) c (v 0) Y J)
@@ -120,27 +120,27 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
     h.static.map_l I hZF h.tree.omega h.model my embed td_static0_closed_l
       (fun i => (congrArg Subtype.val (head i)).symm ▸ points (i.castAdd 28))
   by_cases reset : a 23 = a 1
-  · obtain ⟨control,treeS,separated,z₁,letter⟩ := (td_static0_sat_l hN _).mp static
-    obtain ⟨U₁,U₂,alphabet⟩ := td_alphabet_exists_l native (ι.bound 7)
+  · obtain_dep ⟨control,treeS,separated,z₁,letter⟩ := (td_static0_sat_l hN _).mp static
+    obtain_dep ⟨U₁,U₂,alphabet⟩ := td_alphabet_exists_l native (ι.bound 7)
     have chosen := (alphabet.1 z₁).mpr letter
-    obtain ⟨θ,T₁,Q₁,G₁,E₁,j,θ₂,T₂,Q₂,G₂,E₂,c₂,P,R₂,j₂,q₂,p₂,
+    obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,j,θ₂,T₂,Q₂,G₂,E₂,c₂,P,R₂,j₂,q₂,p₂,
       succ,mid,first,node,pad,identity,next,owned,second,node₂,edge₂,move₂,root₂,_,critical,rest⟩ :=
       td_raw_reset_l hZFC root h.tree h.owned h.successor h.root_node h.node h.model h.origin ι issued
         h.letters_root h.tree_root control (Subtype.ext reset) hN
         (χn := χ) treeS alphabet chosen h.height separated h.numbers h.archive h.links h.bound
         rootNumbers h.slice h.below h.omega_low h.letters_low h.coding h.power h.round h.sequence h.index
-    obtain ⟨mp,target,embed,rootMap,roots,C,γ,V,t,l,zp,slice,low,copy,ι',ε,points,issued',_,_,_,_,nums,wLow,aLow,reply⟩ := rest
-    obtain ⟨b,y,b₀,H,t',ψ,m',Da',r,row,zb,hy,even,odd,pair,ending,digit,aux,value,head,valid,
+    obtain_dep ⟨mp,target,embed,rootMap,roots,C,γ,V,t,l,zp,slice,low,copy,ι',ε,points,issued',_,_,_,_,nums,wLow,aLow,reply⟩ := rest
+    obtain_dep ⟨b,y,b₀,H,t',ψ,m',Da',r,row,zb,hy,even,odd,pair,ending,digit,aux,value,head,valid,
       lettersRoot,treeRoot,hm',sm,seq,append,tuple,ri,rc,rX,rR,rq,zero,_,_,index,increase,bound,history,
       archive,links,rank,count,code⟩ := reply z hz
     have nativeP := ZFC.models_zf_l (target.native_l I hZF h.tree.omega)
     have hP := ZF.modelsKP nativeP
     have bounds := td_target_bounds_l hP ψ valid (γ := ⟨γ,slice.rank.1⟩)
       (l := ⟨l,(mp.2.2.2 _ _ bound).1⟩) low bound
-    obtain ⟨Λ,lf,levels⟩ := it_levels_l hZF next.move_function
+    obtain_dep ⟨Λ,lf,levels⟩ := it_levels_l hZF next.move_function
     let w : Fin 19 → M.Domain := fun i => [P,R₂,c₂,q₂,zp,θ,θ₂,T₂,Q₂,G₂,E₂,Da',m',l,C,γ,V,t,Λ].get i
     refine ⟨w,(fun i => (ψ.bound i).val),?_,?_⟩
-    · exact ⟨finite succ,second.1,next,mp,node₂,second.2.2.1 _ _ (first.2.2.1 _ _ h.root_node),root₂,
+    · exact_pack ⟨finite succ,second.1,next,mp,node₂,second.2.2.1 _ _ (first.2.2.1 _ _ h.root_node),root₂,
         (rr_truth_native_l I mp.2.1 td_issued0_m td_issued0_closed_l ψ.bound).mpr
           ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
             (ρ := ψ) (η := ⟨ψ.bound,fun _ => ψ.bound 0⟩) rfl).mp valid),
@@ -149,10 +149,10 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
         (congrArg Subtype.val (head 0)).symm ▸ wLow,(congrArg Subtype.val (head 6)).symm ▸ aLow,
         lettersRoot,treeRoot,hm',seq,index,bound,bounds.1,archive,links,count,code,lf,levels,
         h.clear.step_l hZF h.links h.tree h.successor mid first second tuple ri append,critical h.critical,owned⟩
-    · refine ⟨(by rw [td_copy_frame_values_l v,td_copy_frame_values_l w]; exact copy),
+    · refine_pack ⟨(by rw [td_copy_frame_values_l v,td_copy_frame_values_l w]; exact copy),
         v 5,T₁,Q₁,G₁,E₁,j₂,mid,first,second,edge₂,sm,?_,row,r,ri,tuple,
         ⟨j,pad,Or.inl ⟨rfl,zero⟩⟩,append⟩
-      refine ⟨fun i => (ι'.bound i).val,points,fun i => congrArg Subtype.val (head i),
+      refine_pack ⟨fun i => (ι'.bound i).val,points,fun i => congrArg Subtype.val (head i),
         H.val,t'.val,y.val,b.val,(roots.2 _ _).mpr ⟨xN,ix,zb⟩,?_⟩
       let η : Env (smdl_structure_l I (R := R₂) mp.2.1) 11 :=
         ⟨td_digit_values_d ι'.bound ψ.bound H t' y b,ψ.free⟩
@@ -163,23 +163,23 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
       have vals := td_digit_values_map_l Subtype.val ι'.bound ψ.bound H t' y b
       change Rr_truth_d I P R₂ td_digit0_m (fun i => (td_digit_values_d ι'.bound ψ.bound H t' y b i).val) at raw
       exact Eq.mp (congrArg (Rr_truth_d I P R₂ td_digit0_m) vals) raw
-  · obtain ⟨old,selected,parent,parentRoot,ξ,κP,θ,T₁,Q₁,G₁,E₁,cP,P,S,jP,qP,pP,
+  · obtain_dep ⟨old,selected,parent,parentRoot,ξ,κP,θ,T₁,Q₁,G₁,E₁,cP,P,S,jP,qP,pP,
       θ₂,T₂,Q₂,G₂,E₂,cH,H,RH,J,qH,pH,mid,first,node,oddEdge,_,_,next,owned,second,node₂,edge₂,_,root₂,_,critical,rest⟩ :=
       td_raw_continue_l hZFC root rootNumbers h.tree h.owned h.successor h.root_node h.node h.origin h.model ι issued
         (fun eq => reset (congrArg Subtype.val eq)) h.numbers h.slice h.omega_low h.letters_low
         h.letters_root h.tree_root h.round h.sequence h.index χ h.height h.archive h.bound h.links h.power h.coding
-    obtain ⟨mh,target,embed,rootMap,roots,C,γ,V,t,l,zh,m',Da',r,row,slice,low,hm',sm,seq,append,tuple,
+    obtain_dep ⟨mh,target,embed,rootMap,roots,C,γ,V,t,l,zh,m',Da',r,row,slice,low,hm',sm,seq,append,tuple,
       ri,rc,rX,rR,rq,depth,table,growth,links,copy,ι',points,issued',nums,wLow,aLow,reply⟩ := rest
-    obtain ⟨b,y,h₁,t',ψ,zb,hy,ending,even,odd,digit,aux,value,head,valid,index,lettersRoot,treeRoot,
+    obtain_dep ⟨b,y,h₁,t',ψ,zb,hy,ending,even,odd,digit,aux,value,head,valid,index,lettersRoot,treeRoot,
       increase,bound,history,archive,rank,count,code⟩ := reply z hz
     have nativeH := ZFC.models_zf_l (target.native_l I hZF h.tree.omega)
     have hH := ZF.modelsKP nativeH
     have bounds := td_target_bounds_l hH ψ valid (γ := ⟨γ,slice.rank.1⟩)
       (l := ⟨l,(mh.2.2.2 _ _ bound).1⟩) low bound
-    obtain ⟨Λ,lf,levels⟩ := it_levels_l hZF next.move_function
+    obtain_dep ⟨Λ,lf,levels⟩ := it_levels_l hZF next.move_function
     let w : Fin 19 → M.Domain := fun i => [H,RH,cH,qH,zh,θ,θ₂,T₂,Q₂,G₂,E₂,Da',m',l,C,γ,V,t,Λ].get i
     refine ⟨w,(fun i => (ψ.bound i).val),?_,?_⟩
-    · exact ⟨finite first.1,second.1,next,mh,node₂,second.2.2.1 _ _ (first.2.2.1 _ _ h.root_node),root₂,
+    · exact_pack ⟨finite first.1,second.1,next,mh,node₂,second.2.2.1 _ _ (first.2.2.1 _ _ h.root_node),root₂,
         (rr_truth_native_l I mh.2.1 td_issued0_m td_issued0_closed_l ψ.bound).mpr
           ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
             (ρ := ψ) (η := ⟨ψ.bound,fun _ => ψ.bound 0⟩) rfl).mp valid),
@@ -188,11 +188,11 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
         (congrArg Subtype.val (head 0)).symm ▸ wLow,(congrArg Subtype.val (head 6)).symm ▸ aLow,
         lettersRoot,treeRoot,hm',seq,index,bound,bounds.1,archive,links,count,code,lf,levels,
         h.clear.step_l hZF h.links h.tree h.successor mid first second tuple ri append,critical h.critical,owned⟩
-    · obtain ⟨r₀,k,hk,entry,pack⟩ := selected
-      refine ⟨(by rw [td_copy_frame_values_l v,td_copy_frame_values_l w]; exact copy),
+    · obtain_dep ⟨r₀,k,hk,entry,pack⟩ := selected
+      refine_pack ⟨(by rw [td_copy_frame_values_l v,td_copy_frame_values_l w]; exact copy),
         old.i,T₁,Q₁,G₁,E₁,J,mid,first,second,edge₂,sm,?_,row,r,ri,tuple,
         ⟨jP,oddEdge,Or.inr ⟨k,r₀,old,hk,entry,pack,rfl,depth,table,rX ▸ rR ▸ growth⟩⟩,append⟩
-      refine ⟨fun i => (ι'.bound i).val,points,fun i => congrArg Subtype.val (head i),
+      refine_pack ⟨fun i => (ι'.bound i).val,points,fun i => congrArg Subtype.val (head i),
         h₁.val,t'.val,y.val,b.val,(roots.2 _ _).mpr ⟨xN,ix,zb⟩,?_⟩
       let η : Env (smdl_structure_l I (R := RH) mh.2.1) 11 :=
         ⟨td_digit_values_d ι'.bound ψ.bound h₁ t' y b,ψ.free⟩

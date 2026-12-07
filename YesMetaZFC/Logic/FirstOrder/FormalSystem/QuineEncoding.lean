@@ -57,12 +57,12 @@ theorem object_eq_sort {σ : Signature.{u, v, w}}
 
 end QuotationNumbering
 
-abbrev Code := SetTerm [] []
+noncomputable abbrev Code := SetTerm [] []
 
 mutual
 
 /-- 内在项的直接结构码。 -/
-def quote_term {σ : Signature.{u, v, w}} [QuotationNumbering σ]
+noncomputable def quote_term {σ : Signature.{u, v, w}} [QuotationNumbering σ]
     {bound free : SortContext σ} {sort : σ.SortSymbol} :
     Term σ bound free sort → Code
   | .bvar entry => bound_var_codeₘ(numₘ(entry.index))
@@ -78,7 +78,7 @@ def quote_term {σ : Signature.{u, v, w}} [QuotationNumbering σ]
             quote_arguments arguments)
 
 /-- 内在异质参数列的 Quine 列表码。 -/
-def quote_arguments {σ : Signature.{u, v, w}} [QuotationNumbering σ]
+noncomputable def quote_arguments {σ : Signature.{u, v, w}} [QuotationNumbering σ]
     {bound free : SortContext σ} {sorts : List σ.SortSymbol} :
     Arguments σ bound free sorts → Code
   | .nil => code_nilₘ
@@ -117,7 +117,7 @@ mutual
 
 end
 
-def quote_membership_arguments
+noncomputable def quote_membership_arguments
     {σ : Signature.{u, v, w}} [numbering : QuotationNumbering σ]
     {bound free : SortContext σ} (relation : σ.RelSymbol)
     (arguments : Arguments σ bound free (σ.relDomain relation))
@@ -130,7 +130,7 @@ def quote_membership_arguments
       mem_codeₘ(quote_term left, quote_term right)
 
 /-- 内在关系原子的直接结构码。 -/
-def quote_relation {σ : Signature.{u, v, w}}
+noncomputable def quote_relation {σ : Signature.{u, v, w}}
     [numbering : QuotationNumbering σ]
     {bound free : SortContext σ} (relation : σ.RelSymbol)
     (arguments : Arguments σ bound free (σ.relDomain relation)) : Code :=
@@ -202,7 +202,7 @@ theorem quote_relation_predicate_eq
     rfl
 
 /-- Hilbert 核公式的直接结构码。 -/
-def quote_hilbert {σ : Signature.{u, v, w}} [QuotationNumbering σ]
+noncomputable def quote_hilbert {σ : Signature.{u, v, w}} [QuotationNumbering σ]
     {bound free : SortContext σ} : Formula σ bound free → Code
   | .falsum =>
       neg_codeₘ(all_codeₘ(eq_codeₘ(
@@ -237,7 +237,7 @@ def quote_hilbert {σ : Signature.{u, v, w}} [QuotationNumbering σ]
       Formula.hilbert_conj, Formula.hilbert_iff, quote_hilbert, quote_term, Variable.index]
 
 /-- 公共公式先 Hilbert 化，再直接生成结构码。 -/
-def quote {σ : Signature.{u, v, w}}
+noncomputable def quote {σ : Signature.{u, v, w}}
     [numbering : QuotationNumbering σ]
     {bound free : SortContext σ} (formula : Formula σ bound free) : Code :=
   quote_hilbert (Formula.hilbertize numbering.objectSort formula)

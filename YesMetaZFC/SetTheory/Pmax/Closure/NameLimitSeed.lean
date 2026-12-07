@@ -6,10 +6,10 @@ open Definitional.Project InnerModel Internal Descriptive LargeCardinal Ideal
 universe u
 variable {M : Structure.{u}}
 
-private def cl_prefix_seed_slot_m (i : Fin 19) : Term (8+19) :=
+private noncomputable def cl_prefix_seed_slot_m (i : Fin 19) : Term (8+19) :=
   .bound (i.castAdd 8 |>.cast (Nat.add_comm _ _))
 
-private def cl_prefix_seed_body_l : Formula 1 8 :=
+private noncomputable def cl_prefix_seed_body_l : Formula 1 8 :=
   rt_bexists_m 19 (.bound 1)
     (.conj (cl_record0_m (rt_lift_m 19 (.bound 2)) (rt_lift_m 19 (.bound 3)) (rt_lift_m 19 (.bound 4))
       (rt_lift_m 19 (.bound 5)) (rt_lift_m 19 (.bound 6)) cl_prefix_seed_slot_m)
@@ -22,7 +22,7 @@ private theorem cl_prefix_seed_closed_l : cl_prefix_seed_body_l.FreeClosed :=
 private theorem cl_prefix_seed_delta_l : cl_prefix_seed_body_l.IsDelta0 :=
   rt_bexists_delta_l _ (.conj (cl_record0_delta_l ..) (rd_entry0_delta_l ..))
 
-private def cl_prefix_seed_form_l : Kh_form_m 6 :=
+private noncomputable def cl_prefix_seed_form_l : Kh_form_m 6 :=
   .existsE (.existsE (Kh_form_m.of_formula_l cl_prefix_seed_body_l cl_prefix_seed_closed_l))
 
 private theorem cl_prefix_seed_truth_l (k : M.Models KP) {P : M.Domain → Prop} (A : M.Domain)
@@ -49,9 +49,9 @@ private theorem cl_prefix_seed_truth_l (k : M.Models KP) {P : M.Domain → Prop}
     rfl
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 旧根中的正集沿实际原根腿送到极限行。C3 找到同一个像及其行内可数证书。 -/
 theorem Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V i p Y L B : M.Domain}
@@ -67,31 +67,31 @@ theorem Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V
     ∃ S, Kh_counted_in_d Q.D ω S ∧ M.mem S Y ∧ Id_pos_d δ L S ∧
       ∃ w : Fin 19 → M.Domain, Cl_limit_record_d ω z δ a p w ∧ w 12 = Y ∧ w 15 = L ∧
         Rd_entry_d B S (w 14) ∧ Kh_counted_in_d Q.D ω (w 14) := by
-  obtain ⟨p',_,r,w,ip',ir,wr,record,wy,wl⟩ := rows.row i Y L iy il
+  obtain_dep ⟨p',_,r,w,ip',ir,wr,record,wy,wl⟩ := rows.row i Y L iy il
   have eq := ef.2 i p' p ip' ip
   subst p'
-  obtain ⟨_,root⟩ := P.row_l Z wf hw
-  obtain ⟨hist,_,tip,tr,src,leg,kk,_,jj,_⟩ := cl_limit_record_read_l Z hw P root record
+  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
+  obtain_dep ⟨hist,_,tip,tr,src,leg,kk,_,jj,_⟩ := cl_limit_record_read_l Z hw P root record
   have map := hist.diagram.elementary z δ (w 14) P.c P.D P.R (w 11) (w 12) (w 13) leg hist.first tip P.src.1 src.1
-  obtain ⟨S,sW,bS⟩ := map.1.1.2.2 B bD
+  obtain_dep ⟨S,sW,bS⟩ := map.1.1.2.2 B bD
   have pos : Id_pos_d δ (w 15) S := ⟨
     (map.subset_l Z hw P.transitive tr P.src src bS kk).mp positive.1,
     fun sj => positive.2 ((map.member_l I Z hw P.src src bS jj).mpr sj)⟩
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have limΩ := co_hartogs_omega_limit_l K hw hΩ
-  obtain ⟨o,o0,ow⟩ := hw.1.1
+  obtain_dep ⟨o,o0,ow⟩ := hw.1.1
   have oz := Z.1.eq_of_same_members o z fun y => iff_of_false (o0 y) (zero y)
   subst o
   have elem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z ow) zero
-  obtain ⟨q,code⟩ := Q.code
+  obtain_dep ⟨q,code⟩ := Q.code
   let R := Q.condition_l CM (p := q) code
   have wk := (smem_member_l I Q.src.1 Q.src.2 Q.w Q.k).mp (cl_omega_below_hartogs_l Q.kpD Q.omega Q.height)
   have wκ : M.mem ω Q.k.val := Eq.mp (congrArg (fun t => M.mem t Q.k.val) Q.omega_eq) wk
   have ωH := co_below_height_counted_l CM R wκ
-  obtain ⟨t,tag,te⟩ := ip
-  obtain ⟨j,jt,pj⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
+  obtain_dep ⟨t,tag,te⟩ := ip
+  obtain_dep ⟨j,jt,pj⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
   have pH := ((eH.transitive_l te).transitive_l jt).transitive_l pj
-  obtain ⟨U,uD,g,gD,cov⟩ := pH
+  obtain_dep ⟨U,uD,g,gD,cov⟩ := pH
   have pD := Rt_tuple_d.members_l P.code cov.1 cov.2.1 0
   have bh : Kh_counted_in_d Q.D ω B := ⟨U,uD,g,gD,cov.1,cov.1 P.D pD B bD,cov.2.2⟩
   let v : Fin 6 → M.Domain := fun j => [ω,z,δ,a,p,B].get j
@@ -99,7 +99,7 @@ theorem Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V
     Fin.cases ωH (Fin.cases (ωH.transitive_l ow) (Fin.cases δH (Fin.cases aH
       (Fin.cases ⟨U,uD,g,gD,cov⟩ (Fin.cases bh (fun i => i.elim0))))))
   have hc {a} (ha : Kh_counted_in_d Q.D ω a) : Hmem_d I Ω a := by
-    obtain ⟨T,_,f,_,cover⟩ := ha
+    obtain_dep ⟨T,_,f,_,cover⟩ := ha
     exact (kc_cover_hmem_l Z hΩ wΩ).mp ⟨T,f,cover⟩
   have trH := ZF.h_transitive_l I Z hH
   have tr₀ : ∀ a, Hmem_d I Ω a → ∀ b, M.mem b a → Hmem_d I Ω b :=
@@ -109,13 +109,13 @@ theorem Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V
   have sH := tr₀ V vH S (rows.transitive (w 12) (inside 12) S sW)
   have ambient := (cl_prefix_seed_truth_l K A tr₀ v (fun j => hc (own j))).mpr
     ⟨V,vH,S,sH,w,inside,record,bS⟩
-  obtain ⟨T,tH,S',s',w',own',record',bS'⟩ :=
+  obtain_dep ⟨T,tH,S',s',w',own',record',bS'⟩ :=
     (cl_prefix_seed_truth_l K Q.A₀ (fun _ h _ m => h.transitive_l m) v own).mp
       ((elem 6 cl_prefix_seed_form_l v own).mpr ambient)
-  obtain ⟨_,_,_,_,_,_,_,_,legEq,_⟩ := cl_limit_record_eq_l Z wf hw zero P root record' record
+  obtain_dep ⟨_,_,_,_,_,_,_,_,legEq,_⟩ := cl_limit_record_eq_l Z wf hw zero P root record' record
   have same := map.1.1.1.2 B S' S (legEq ▸ bS') bS
   subst S'
-  exact ⟨S,s',wy ▸ sW,wl ▸ pos,w,record,wy,wl,bS,legEq ▸ tH.transitive_l (own' 14)⟩
+  exact_pack ⟨S,s',wy ▸ sW,wl ▸ pos,w,record,wy,wl,bS,legEq ▸ tH.transitive_l (own' 14)⟩
 
 /-- 原准备行从指定旧根中的正集完成整个极限步。
     对初段每个旧根都保存末档案，且到期旧正集在实际末腿下的像包含共同高度。 -/
@@ -142,25 +142,25 @@ theorem Co_prepared_q_d.name_prefix_step_l
         Co_pmax_lt_d Z T U ∧ Cl_saved_archive_d U.D ω z U.k.val U.a.val U.J.val r) ∧
       ∃ w : Fin 19 → M.Domain, (∀ j, M.mem (w j) U.D) ∧ Cl_limit_record_d ω z U.k.val U.a.val p w ∧
         w 18 = U.J.val ∧ ∃ S', Rd_entry_d S₀ S' (w 14) ∧ M.mem δ S' := by
-  obtain ⟨E,δ,a,F,N,J,V,eH,ef,ed,zp,lim,δκ,δH,aH,rows,archives,hu,_,later⟩ :=
+  obtain_dep ⟨E,δ,a,F,N,J,V,eH,ef,ed,zp,lim,δκ,δH,aH,rows,archives,hu,_,later⟩ :=
     Q.name_prefix_rows_l CM wf hw zero hΩ hH ord limβ βκ ip cH cf cd desc
   have zw' := (ed z).mpr ⟨p,zp⟩
-  obtain ⟨Y,zy⟩ := (rows.models.2 z).mp zw'
-  obtain ⟨L,zl⟩ := (rows.ideals.2 z).mp zw'
-  obtain ⟨S,sH,sy,spos,v,prior,_,_,sS,jH⟩ :=
+  obtain_dep ⟨Y,zy⟩ := (rows.models.2 z).mp zw'
+  obtain_dep ⟨L,zl⟩ := (rows.ideals.2 z).mp zw'
+  obtain_dep ⟨S,sH,sy,spos,v,prior,_,_,sS,jH⟩ :=
     Q.name_limit_seed_l CM wf hw zero hΩ hH rows archives ef zp zy zl P sD pos eH δH aH
-  obtain ⟨q,U,qH,high,lower,s,_,_,w,own,record,ideal,_,j,S',_,_,legδ,_,tail,SS',δS'⟩ :=
+  obtain_dep ⟨q,U,qH,high,lower,s,_,_,w,own,record,ideal,_,j,S',_,_,legδ,_,tail,SS',δS'⟩ :=
     Q.name_limit_step_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc sub hH zw tw index ord codes
       rows ef ed zy zl sy spos zp βκ eH δH sH prior jH
-  refine ⟨δ,q,U,qH,lim,δκ,high,hu,?_,w,own,record,ideal,S',?_,δS'⟩
+  refine_pack ⟨δ,q,U,qH,lim,δκ,high,hu,?_,w,own,record,ideal,S',?_,δS'⟩
   · intro j r jr T
-    obtain ⟨k,b,kb,V,tv⟩ := later j r jr T
+    obtain_dep ⟨k,b,kb,V,tv⟩ := later j r jr T
     have lt := co_pmax_lt_trans_l CM wf hw zero T V U tv (lower k b kb V).1
-    obtain ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw zero T U lt
-    obtain ⟨_,root⟩ := T.row_l Z wf hw
+    obtain_dep ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw zero T U lt
+    obtain_dep ⟨_,root⟩ := T.row_l Z wf hw
     exact ⟨lt,v,cl_chain_archive_limit_record_l Z hw T U root archive⟩
-  · obtain ⟨_,root⟩ := P.row_l Z wf hw
-    obtain ⟨h,_,_,_,_,leg,_,_,_,_⟩ := cl_limit_record_read_l Z hw P root record
+  · obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
+    obtain_dep ⟨h,_,_,_,_,leg,_,_,_,_⟩ := cl_limit_record_read_l Z hw P root record
     exact h.diagram.comp z δ U.k.val (v 14) j (w 14) legδ tail leg S₀ S S' sS SS'
 
 end YesMetaZFC.SetTheory.Pmax

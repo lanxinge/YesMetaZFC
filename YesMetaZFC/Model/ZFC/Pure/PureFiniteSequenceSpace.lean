@@ -14,14 +14,14 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model Project.FirstOrderSemantics.reduct
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-def condition : Nonlogical.BasicSetTheory.SetFormula [] [s,s] :=
+noncomputable def condition : Nonlogical.BasicSetTheory.SetFormula [] [s,s] :=
   Nonlogical.BasicSetTheory.finite_sequence_member_condition (.fvar (.there .here)) (.fvar .here)
 
-def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalRelations.interpretation condition
-def graph : Formula ℒ [] [setSort,setSort] := PureFunctionDefinitions.comprehension body
+noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalRelations.interpretation condition
+noncomputable def graph : Formula ℒ [] [setSort,setSort] := PureFunctionDefinitions.comprehension body
 
 theorem dependencies_covered :
     formulaCovered PureStageTwoBase.functionCovered PureNaturalRelations.relationCovered condition = true := rfl
@@ -50,10 +50,10 @@ theorem mapping_bounded (hℳ : Theory.Models ℳ theory) (sequence length sourc
       (templateEnv (.cons product (.cons ((PureStageTwoSemantics.expansion hℳ).function .omega .nil) (.cons source .nil))))) :
     ∀ pair, membership ℳ pair sequence → membership ℳ pair product := by
   intro pair hPair
-  obtain ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
+  obtain_dep ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
   have hMember : PureKuratowski.PairMember ℳ input output sequence := ⟨pair, hCode, hPair⟩
   have hInput := (hMapping.2.1 input).mpr ⟨output, hMember⟩
-  obtain ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
+  obtain_dep ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
   have hOutput : membership ℳ output source := (hMapping.1.2 input value output hGraph hMember) ▸ hValue
   have hOmegaInput : membership ℳ input ((PureStageTwoSemantics.expansion hℳ).function .omega .nil) :=
     (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hInput
@@ -75,13 +75,13 @@ theorem functional (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
   let omega := (PureStageTwoSemantics.expansion hℳ).function .omega .nil
-  obtain ⟨product, hProduct, _⟩ := PureMappingDefinitions.functional hℳ .cartesianProduct (.cons omega (.cons source .nil))
+  obtain_dep ⟨product, hProduct, _⟩ := PureMappingDefinitions.functional hℳ .cartesianProduct (.cons omega (.cons source .nil))
   obtain ⟨power, hPower⟩ := PureModel.power hℳ product
   apply PureSeparation.bounded_functional hℳ body (.cons source .nil) power
   intro sequence hSequence
   have hCondition := (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
     (PureStageTwoSemantics.realizes hℳ) condition (.cons sequence (.cons source .nil))).mp hSequence
-  obtain ⟨length, hLength, hMapping⟩ := (condition_correct hℳ sequence source).mp hCondition
+  obtain_dep ⟨length, hLength, hMapping⟩ := (condition_correct hℳ sequence source).mp hCondition
   exact (hPower sequence).mpr (mapping_bounded hℳ sequence length source product hLength hMapping hProduct)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFiniteSequenceSpace

@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal Ideal LargeCardinal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 初段像等于原末腿的序数像时，规范序型恰为原阶段的序数高度。
     实际坍塌图由原末腿反向限制而成。 -/
@@ -25,7 +25,7 @@ private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
     (cut x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l K ..)
   have trans : M.TransitiveSet θ := fun x xθ y yx =>
     (height y).mpr ⟨trY x ((height x).mp xθ).1 y yx,((height x).mp xθ).2.mem yx⟩
-  obtain ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
+  obtain_dep ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
   have ord {x y} (xy : Rd_entry_d x y f) : M.IsOrdinal x ↔ M.IsOrdinal y := by
     have q := smap_delta_l I Z hw trY trW row last map (n := 1) (KP.ord0_m (.bound 0))
       (by simp -implicitDefEqProofs) (KP.ord0_delta_l ..)
@@ -36,16 +36,16 @@ private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : ψ.toBinarySchema.denote η y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
-  obtain ⟨r,rf,read⟩ := co_bounded_graph_l K ψ η (A := A) (B := θ) (fun y yA => by
+  obtain_dep ⟨r,rf,read⟩ := co_bounded_graph_l K ψ η (A := A) (B := θ) (fun y yA => by
     obtain ⟨yβ,v⟩ := slice.carrier_l.mp yA
-    obtain ⟨x,xy⟩ := (align y yβ).mp v
+    obtain_dep ⟨x,xy⟩ := (align y yβ).mp v
     exact ⟨x,(height x).mpr ⟨map.1.1.input_mem_of_pairMember xy,(ord xy).mpr ((βW y).mp yβ).2⟩,(sat y x).mpr xy⟩)
     (fun y _ x t xy ty => map.1.2 x t y ((sat y x).mp xy) ((sat y t).mp ty))
   have rev {x y} (yx : Rd_entry_d y x r) : Rd_entry_d x y f := (sat y x).mp ((read y x).mp yx).2
   have iso : Wc_iso_d A R θ r := by
     refine ⟨trans,rf,?_,?_,?_⟩
     · intro x xθ
-      obtain ⟨y,yW,xy⟩ := map.1.1.2.2 x ((height x).mp xθ).1
+      obtain_dep ⟨y,yW,xy⟩ := map.1.1.2.2 x ((height x).mp xθ).1
       have yβ := (βW y).mpr ⟨yW,(ord xy).mp ((height x).mp xθ).2⟩
       have yA := slice.carrier_l.mpr ⟨yβ,(align y yβ).mpr ⟨x,xy⟩⟩
       exact ⟨y,yA,(read y x).mpr ⟨yA,(sat y x).mpr xy⟩⟩
@@ -54,7 +54,7 @@ private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
     · intro y yA v vA x _ u _ yx vu
       exact (cl_mem_graph_l K slice.2.2.1).trans ((and_iff_right yA).trans
         ((and_iff_right vA).trans (Smap_d.member_l I Z hw row last map (rev yx) (rev vu)).symm))
-  exact ⟨θ,height,A,R,r,slice.1,slice.2.1,slice.2.2.1,iso⟩
+  exact_pack ⟨θ,height,A,R,r,slice.1,slice.2.1,slice.2.2.1,iso⟩
 
 /-- 原迭代与满射的共同 club 上，同时得到临界索引固定及规范序型的精确值。 -/
 theorem cl_history_common_club_inside_l
@@ -85,17 +85,17 @@ theorem cl_history_common_club_inside_l
         ∃ θ, (∀ x, M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x) ∧ Cl_otp_d i β p θ := by
   dsimp only
   intro sep choice hw' wκ height
-  obtain ⟨D,df,read,_,fix⟩ := cl_history_critical_inside_l Z hw zero root a hα zj κl trE srcE kE zE κE gE lE
-  obtain ⟨C,cE,club,agree⟩ := cl_history_filtration_club_inside_l Z hw zero root a hα lim lb trW last zj κl
+  obtain_dep ⟨D,df,read,_,fix⟩ := cl_history_critical_inside_l Z hw zero root a hα zj κl trE srcE kE zE κE gE lE
+  obtain_dep ⟨C,cE,club,agree⟩ := cl_history_filtration_club_inside_l Z hw zero root a hα lim lb trW last zj κl
     trE srcE kE wE jE ωE lE pE own count βW pf onto sep choice hw' wκ height D df
   have oβ : M.IsOrdinal β := KP.ordinal_of_transitive_l K
     (fun y yβ x xy => (βW x).mpr ⟨trW y ((βW y).mp yβ).1 x xy,((βW y).mp yβ).2.mem xy⟩)
     (fun y yβ => ((βW y).mp yβ).2)
   refine ⟨C,cE,club,fun i hi => ?_⟩
   have il := club.1.1 i hi
-  obtain ⟨li,closed,align⟩ := agree i hi
+  obtain_dep ⟨li,closed,align⟩ := agree i hi
   refine ⟨((read i i).mp (fix i il li closed)).2,align,fun d Y S id trY row => ?_⟩
-  obtain ⟨f,it⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
+  obtain_dep ⟨f,it⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
   refine cl_aligned_slice_type_l Z hw trY trW row last
     (a.diagram.elementary i l f d Y S b W V it id lb row.1 last.1) oβ βW (fun y yβ => ?_)
   exact (align y yβ).trans ⟨fun ⟨g,x,ig,xy⟩ => ⟨x,a.diagram.map_unique_l Z ig it ▸ xy⟩,

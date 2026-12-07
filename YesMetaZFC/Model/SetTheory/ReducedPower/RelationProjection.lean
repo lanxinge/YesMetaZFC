@@ -15,8 +15,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rc_representatives_l {ω c Y S D t U o G p C T v : M.Domain}
     (source : Smdl_d I c Y S) (ext : Rf_ext_d I Y S)
@@ -39,17 +39,17 @@ theorem rc_representatives_l {ω c Y S D t U o G p C T v : M.Domain}
       ∃ B, Rc_graph_d I Y S t f g ∧ Rd_entry_d g B p ∧ Rd_entry_d i B v := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, rf_fun_sat_l I,
       Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff, rc_graph_sat_l I hZF.1, rd_entry0_sat_l hZF.1]; rfl
-  obtain ⟨a, ha, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
-    obtain ⟨B, hB, hiB⟩ := hv.2.2 i hi
-    obtain ⟨g, gp⟩ := (model.map.range B).mp hB
+  obtain_dep ⟨a, ha, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
+    obtain_dep ⟨B, hB, hiB⟩ := hv.2.2 i hi
+    obtain_dep ⟨g, gp⟩ := (model.map.range B).mp hB
     have hg := model.map.projection.input_mem_of_pairMember gp
-    obtain ⟨fg, Q, f, ff, decode⟩ := (hG g).mp hg
+    obtain_dep ⟨fg, Q, f, ff, decode⟩ := (hG g).mp hg
     exact ⟨f.val, f.property, (read i f.val).mpr ⟨(rf_fun_native_l I source.2.1 en d f).mpr ⟨Q, ff⟩,
       g, hg, B, (rc_graph_native_l I source.2.1 en ft fg f).mpr decode, gp, hiB⟩⟩)
   refine ⟨a, ha, fun i hi => ?_⟩
-  obtain ⟨f, _, hif⟩ := ha.2.2 i hi
-  obtain ⟨ff, g, _, B, graph, gp, hiB⟩ := (read i f).mp (select i f hif)
-  exact ⟨f, g, B, hif, ff, graph, gp, hiB⟩
+  obtain_dep ⟨f, _, hif⟩ := ha.2.2 i hi
+  obtain_dep ⟨ff, g, _, B, graph, gp, hiB⟩ := (read i f).mp (select i f hif)
+  exact_pack ⟨f, g, B, hif, ff, graph, gp, hiB⟩
 
 theorem rc_pull_assignment_l {ω c X R c' Y S q a : M.Domain}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
@@ -65,12 +65,12 @@ theorem rc_pull_assignment_l {ω c X R c' Y S q a : M.Domain}
   have read i g : φ.denote ρ i g ↔ ∃ f, M.mem f Y ∧ Rd_entry_d i f a ∧ Rf_pull_d hZF Y S e.val p.val f g := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rf_pull_sat_l hZF]; rfl
-  obtain ⟨b, hb, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
-    obtain ⟨f, hf, hif⟩ := ha.2.2 i hi
-    obtain ⟨g, hg⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp (repr i f hi hif)
+  obtain_dep ⟨b, hb, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
+    obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
+    obtain_dep ⟨g, hg⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp (repr i f hi hif)
     exact ⟨g, hg.1.mem_l I, (read i g).mpr ⟨f, hf, hif, hg⟩⟩)
   refine ⟨b, hb, fun i f g _ hif hig => ?_⟩
-  obtain ⟨f', _, hif', pull⟩ := (read i g).mp (select i g hig)
+  obtain_dep ⟨f', _, hif', pull⟩ := (read i g).mp (select i g hig)
   exact ha.1.2 i f' f hif' hif ▸ pull
 
 end YesMetaZFC.SetTheory.Internal
@@ -84,7 +84,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Rc_graph_d.pull_l {Y S D E u v t p d f g f' g' : M.Domain}
     (h : Rc_graph_d I Y S u f g) (fu : Fn0_d D Y u) (fv : Fn0_d E Y v) (ft : Fn0_d E D t)
@@ -92,8 +92,8 @@ theorem Rc_graph_d.pull_l {Y S D E u v t p d f g f' g' : M.Domain}
     (fg : Fn0_d D Y g) (pull : Rf_pull_d hZF Y S d p f f') (comp : Cp0_d E D Y t g g') :
     Rc_graph_d I Y S v f' g' := by
   intro s x z hsx
-  obtain ⟨r, _, hsr⟩ := ft.2.1 s (fv.bound_l hsx).1
-  obtain ⟨y, _, hry⟩ := fu.2.1 r (ft.bound_l hsr).2
+  obtain_dep ⟨r, _, hsr⟩ := ft.2.1 s (fv.bound_l hsx).1
+  obtain_dep ⟨y, _, hry⟩ := fu.2.1 r (ft.bound_l hsr).2
   by_cases hz : M.mem z Y
   · exact (comp.value_l ft fg hsr).trans ((h r y z hry).trans (pull.2 x y z hz (comm s r x y hsr hsx hry)).symm)
   · exact iff_of_false (fun h => hz (comp.1.bound_l h).2) (fun h => hz (h.bounds_l I).2.1)
@@ -121,15 +121,15 @@ theorem rc_pullback_family_l {ω c X R c' Y S q D E u v t F G : M.Domain}
     code := closedₛ .conj (.mem .newest (.bound 2)) (cp0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
   have read f g : φ.denote ρ f g ↔ M.mem g G ∧ Cp0_d E D Y t f g := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]; rfl
-  obtain ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
+  obtain_dep ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
     (fun f hf => by
-      obtain ⟨ff, B, a, fa, decode⟩ := (hF f).mp hf
+      obtain_dep ⟨ff, B, a, fa, decode⟩ := (hF f).mp hf
       have af := (rf_fun_native_l I model.2.1 en d a).mpr ⟨B, fa⟩
       have ga := (rc_graph_native_l I model.2.1 en fu ff a).mpr decode
-      obtain ⟨b, pull⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp af
-      obtain ⟨g, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ft ff
+      obtain_dep ⟨b, pull⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp af
+      obtain_dep ⟨g, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ft ff
       let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, pull.1.mem_l I⟩
-      obtain ⟨C, fb⟩ := (rf_fun_native_l I model.2.1 en e b').mp pull.1
+      obtain_dep ⟨C, fb⟩ := (rf_fun_native_l I model.2.1 en e b').mp pull.1
       have gb := ga.pull_l hZF fu fv ft comm ff pull comp
       exact ⟨g, (read f g).mpr ⟨(hG g).mpr ⟨comp.1, C, b', fb,
         (rc_graph_native_l I model.2.1 en fv comp.1 b').mp gb⟩, comp⟩⟩)
@@ -148,8 +148,8 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁ : M.Domain}
     (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (hm : Smdl_d I c X R)
@@ -177,42 +177,42 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
       Smap_d I ω o₀ o₁ C₀ C₁ j ∧ Rp_lift_d I K p₀ p₁ j := by
   have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω hm source ex
   have current := theory.map_l I hZF hω hm source hq
-  obtain ⟨K, hK, liftK⟩ := rc_pullback_family_l hZF hω ex hm theory source hq d e p fp fu fv ht.1 comm hG₀ hG₁
+  obtain_dep ⟨K, hK, liftK⟩ := rc_pullback_family_l hZF hω ex hm theory source hq d e p fp fu fv ht.1 comm hG₀ hG₁
   have kernel f g f' g' (hf : Rd_entry_d f f' K) (hg : Rd_entry_d g g' K) :
       Rp_eq_d Y U f g ↔ Rp_eq_d Y V f' g' := by
-    obtain ⟨ff, _, F, _, fd⟩ := (hG₀ f).mp (hK.input_mem_of_pairMember hf)
-    obtain ⟨fg, _, G, _, gd⟩ := (hG₀ g).mp (hK.input_mem_of_pairMember hg)
+    obtain_dep ⟨ff, _, F, _, fd⟩ := (hG₀ f).mp (hK.input_mem_of_pairMember hf)
+    obtain_dep ⟨fg, _, G, _, gd⟩ := (hG₀ g).mp (hK.input_mem_of_pairMember hg)
     have cf := ((liftK f f').mp hf).2.2
     have cg := ((liftK g g').mp hg).2.2
-    obtain ⟨A, hA, atom⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G fu du hP fd gd true
+    obtain_dep ⟨A, hA, atom⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G fu du hP fd gd true
     have trace s : M.mem s A ↔ M.mem s D ∧ ∃ x, M.mem x Y ∧ Rd_entry_d s x f ∧ Rd_entry_d s x g :=
       (atom s).trans (and_congr_right fun _ =>
         ⟨fun ⟨x, hx, y, _, hfx, hgy, eq⟩ => ⟨x, hx, hfx, eq.symm ▸ hgy⟩,
           fun ⟨x, hx, hfx, hgx⟩ => ⟨x, hx, x, hx, hfx, hgx, rfl⟩⟩)
-    obtain ⟨B, hB, pull, measure⟩ := ht.2 A hA
+    obtain_dep ⟨B, hB, pull, measure⟩ := ht.2 A hA
     have trace' s : M.mem s B ↔ M.mem s E ∧ ∃ x, M.mem x Y ∧ Rd_entry_d s x f' ∧ Rd_entry_d s x g' := by
       apply (pull s).trans
       refine ⟨fun ⟨hs, r, hr, hsr⟩ => ?_, fun ⟨hs, x, hx, hsx, hsy⟩ => ?_⟩
-      · obtain ⟨_, x, hx, hrx, hry⟩ := (trace r).mp hr
+      · obtain_dep ⟨_, x, hx, hrx, hry⟩ := (trace r).mp hr
         exact ⟨hs, x, hx, (cf.value_l ht.1 ff hsr).mpr hrx, (cg.value_l ht.1 fg hsr).mpr hry⟩
-      · obtain ⟨r, hr, hsr⟩ := ht.1.2.1 s hs
+      · obtain_dep ⟨r, hr, hsr⟩ := ht.1.2.1 s hs
         exact ⟨hs, r, (trace r).mpr ⟨hr, x, hx, (cf.value_l ht.1 ff hsr).mp hsx, (cg.value_l ht.1 fg hsr).mp hsy⟩, hsr⟩
     exact (rp_eq_member_l hU hA trace).symm.trans (measure.symm.trans (rp_eq_member_l hV hB trace'))
-  obtain ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU.base hV.base model₀.map model₁.map hK kernel
-  obtain ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtain ⟨L, hL⟩ := ZF.exists_functionSpace hZF I ω Y
-  refine ⟨K, j, hK, liftK, ⟨hj, Z, hZ, fun z w₀ w₁ hz hw₀ hw₁ hw => ?_⟩, lift⟩
-  obtain ⟨a, ha, eval₀⟩ := rc_representatives_l hZFC source ext d fu hG₀ model₀ hw₀
+  obtain_dep ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU.base hV.base model₀.map model₁.map hK kernel
+  obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
+  obtain_dep ⟨L, hL⟩ := ZF.exists_functionSpace hZF I ω Y
+  refine_pack ⟨K, j, hK, liftK, ⟨hj, Z, hZ, fun z w₀ w₁ hz hw₀ hw₁ hw => ?_⟩, lift⟩
+  obtain_dep ⟨a, ha, eval₀⟩ := rc_representatives_l hZFC source ext d fu hG₀ model₀ hw₀
   have repr := eval₀.repr_l I ha.1
-  obtain ⟨b, hb, pull⟩ := rc_pull_assignment_l hZFC hω hm theory source hq ext d e p fp ha repr
+  obtain_dep ⟨b, hb, pull⟩ := rc_pull_assignment_l hZFC hω hm theory source hq ext d e p fp ha repr
   have eval₁ : Rc_eval_d I ω e.val Y S v p₁ b w₁ := by
     intro i hi
-    obtain ⟨F, g, B, hiF, ff, graph, gp, hiB⟩ := eval₀ i hi
-    obtain ⟨H, _, hiH⟩ := hb.2.2 i hi
-    obtain ⟨g', hg', hgg⟩ := hK.2.2 g (model₀.map.projection.input_mem_of_pairMember gp)
-    obtain ⟨C, _, gp'⟩ := model₁.map.projection.2.2 g' hg'
+    obtain_dep ⟨F, g, B, hiF, ff, graph, gp, hiB⟩ := eval₀ i hi
+    obtain_dep ⟨H, _, hiH⟩ := hb.2.2 i hi
+    obtain_dep ⟨g', hg', hgg⟩ := hK.2.2 g (model₀.map.projection.input_mem_of_pairMember gp)
+    obtain_dep ⟨C, _, gp'⟩ := model₁.map.projection.2.2 g' hg'
     have code := pull i F H hi hiF hiH
-    exact ⟨H, g', C, hiH, code.1,
+    exact_pack ⟨H, g', C, hiH, code.1,
       graph.pull_l hZF fu fv ht.1 comm (model₀.map.functions g (hK.input_mem_of_pairMember hgg))
         code ((liftK g g').mp hgg).2.2, gp', hw i hi B C hiB (lift g g' B C hgg gp gp')⟩
   have point s r x y (hsr : Rd_entry_d s r t) (hsx : Rd_entry_d s x v) (hry : Rd_entry_d r y u) f :
@@ -220,27 +220,27 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
     have xy := comm s r x y hsr hsx hry
     constructor
     · intro h i hi
-      obtain ⟨F, z, hiF, _, val, hiz⟩ := h i hi
-      obtain ⟨G, _, hiG⟩ := hb.2.2 i hi
+      obtain_dep ⟨F, z, hiF, _, val, hiz⟩ := h i hi
+      obtain_dep ⟨G, _, hiG⟩ := hb.2.2 i hi
       have code := pull i F G hi hiF hiG
-      exact ⟨G, z, hiG, code.1, (code.2 x y z (val.bounds_l I).2.1 xy).mpr val, hiz⟩
+      exact_pack ⟨G, z, hiG, code.1, (code.2 x y z (val.bounds_l I).2.1 xy).mpr val, hiz⟩
     · intro h i hi
-      obtain ⟨G, z, hiG, _, val, hiz⟩ := h i hi
-      obtain ⟨F, _, hiF⟩ := ha.2.2 i hi
-      exact ⟨F, z, hiF, repr i F hi hiF,
+      obtain_dep ⟨G, z, hiG, _, val, hiz⟩ := h i hi
+      obtain_dep ⟨F, _, hiF⟩ := ha.2.2 i hi
+      exact_pack ⟨F, z, hiF, repr i F hi hiF,
         ((pull i F G hi hiF hiG).2 x y z (val.bounds_l I).2.1 xy).mp val, hiz⟩
-  obtain ⟨n, F, r, code⟩ := (hZ z).mp hz
-  obtain ⟨A, hA, trace⟩ := rc_full_trace_l hZF hω source ext current d.property fu du hP hL code ((hL a).mpr ha) repr
-  obtain ⟨B, hB, preimage, measure⟩ := ht.2 A hA
+  obtain_dep ⟨n, F, r, code⟩ := (hZ z).mp hz
+  obtain_dep ⟨A, hA, trace⟩ := rc_full_trace_l hZF hω source ext current d.property fu du hP hL code ((hL a).mpr ha) repr
+  obtain_dep ⟨B, hB, preimage, measure⟩ := ht.2 A hA
   have trace' s x (hsx : Rd_entry_d s x v) : M.mem s B ↔
       ∃ f, M.mem f L ∧ Pe_assign_d I ω e.val Y S b f x ∧ Satisfies_d I ω c' z f := by
     have hs := (fv.bound_l hsx).1
-    obtain ⟨r, hr, hsr⟩ := ht.1.2.1 s hs
-    obtain ⟨y, _, hry⟩ := fu.2.1 r hr
+    obtain_dep ⟨r, hr, hsr⟩ := ht.1.2.1 s hs
+    obtain_dep ⟨y, _, hry⟩ := fu.2.1 r hr
     apply (preimage s).trans
     refine ⟨fun ⟨_, r', hr', hsr'⟩ => ?_, fun ⟨f, hf, val, truth⟩ => ?_⟩
     · have eq := (fn0_function_l (ZF.modelsKP hZF) ht.1).1.2 s r' r hsr' hsr
-      obtain ⟨f, hf, val, truth⟩ := (trace r y hry).mp (eq ▸ hr')
+      obtain_dep ⟨f, hf, val, truth⟩ := (trace r y hry).mp (eq ▸ hr')
       exact ⟨f, hf, (point s r x y hsr hsx hry f).mp val, truth⟩
     · exact ⟨hs, r, (trace r y hry).mpr ⟨f, hf, (point s r x y hsr hsx hry f).mpr val, truth⟩, hsr⟩
   have truth {D P U A t : M.Domain} (hU : Rel_ultra_d D P U) (hA : M.mem A P) (ft : Fn0_d D Y t)
@@ -249,7 +249,7 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
     refine ⟨fun h => ⟨A, h, fun s x hs hsx => (read s x hsx).mp hs⟩, fun ⟨B, hB, holds⟩ => ?_⟩
     apply hU.upward B A hB hA
     intro s hs
-    obtain ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds B hB s hs)
+    obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds B hB s hs)
     exact (read s x hsx).mpr (holds s x hs hsx)
   have los₀ := rc_satisfies_l hZF hω source ext current d uniform₀ fu du hP hU hG₀ model₀ hL hZ ((hL a).mpr ha) hw₀ eval₀ hz
   have los₁ := rc_satisfies_l hZF hω source ext current e uniform₁ fv dv hQ hV hG₁ model₁ hL hZ ((hL b).mpr hb) hw₁ eval₁ hz

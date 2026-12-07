@@ -29,7 +29,7 @@ theorem ep_branch_reflection_l (hZF : M.Models ZF)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d C Y j)
     (onto : ∀ y, M.mem y Y → ∃ x, Rd_entry_d x y j) : Sc_branch_d ω Y := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨Q, U, Z', S', e, W', _, _, qs, us, system, lim, _, rel⟩ :=
+  obtain_dep ⟨Q, U, Z', S', e, W', _, _, qs, us, system, lim, _, rel⟩ :=
     ep_formula_system_l hZF source hm (family.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) h limit model elementary hn.1 hj sb_bad_m sb_bad_closed_l
   have sourceRel u v (hu : M.mem u X) (hv : M.mem v X) : Rd_entry_d u v Q ↔ Sb_bad_d ω X u v :=
     (qs ⟨u, hu⟩ ⟨v, hv⟩).trans (sb_bad_sat_l hZF source.omega source.transitive source.omega_mem hm _)
@@ -51,17 +51,17 @@ theorem Ep_successor_d.branch_l (hZFC : M.Models ZFC) {ω κ K L X R F N S : M.D
     (hωL : M.MemberSubset ω L) (next : Ep_successor_d (ZFC.models_zf_l hZFC) ω κ L X R F N S) : Sc_branch_d ω N := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e, h, limit, model, target, ht, _, bij, he⟩ := next
+  obtain_dep ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e, h, limit, model, target, ht, _, bij, he⟩ := next
   obtain ⟨B, hB⟩ := model.2.1
   obtain ⟨u, hu⟩ := (limit.range B).mp hB
-  obtain ⟨a, ha, _⟩ := h.projection.2.1 u (limit.projection.bound_l hu).1
+  obtain_dep ⟨a, ha, _⟩ := h.projection.2.1 u (limit.projection.bound_l hu).1
   obtain ⟨_, hz⟩ := h.codes
-  obtain ⟨o, _, hao⟩ := hz.2.1 a ha
+  obtain_dep ⟨o, _, hao⟩ := hz.2.1 a ha
   have fs := family.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X
   have cs := coherent.source_l I X
-  obtain ⟨b, i, _, _, _, _, _, _, _, hm, hi, _⟩ := ep_constant_limit_l hZF source fs h limit model
+  obtain_dep ⟨b, i, _, _, _, _, _, _, _, hm, hi, _⟩ := ep_constant_limit_l hZF source fs h limit model
     (h.toEp_graph_d.elementary_l hZF source fs cs) hao
-  obtain ⟨j, hj, _⟩ := smap_comp_l I hZF hi he
+  obtain_dep ⟨j, hj, _⟩ := smap_comp_l I hZF hi he
   have hωN := hj.1.1.output_mem_of_pairMember (hj.omega_l I hZF source.omega source.transitive ht hm target source.omega_mem)
   have algebra := (sc_algebra_iff_l I hZF source.omega source.transitive ht hm target hj).mp (source.algebra_l (ZF.modelsKP hZF))
   exact ep_branch_reflection_l hZF (ZFC.dc_l I hZFC source.omega) source branches hm family coherent complete hωL
@@ -80,11 +80,11 @@ theorem Ex_short_d.node_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
       Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω ω K' N S ∧ Sc_branch_d ω N ∧
       Sc_hierarchy_d N ∧ Sc_power_d N ∧ Sc_cover_d N ∧ Sh_source_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) ω N := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨J, O, Z, A, p, T, V, q, c, C, W, h, limit, model, _, _, collapse⟩ := ex.limit_l hZFC source
-  obtain ⟨_, b, i, N, e, _, d, S, j, hm, _, _, ht, wc, bij, hn, he, _, _, _, hj, _, K', target⟩ := collapse
+  obtain_dep ⟨J, O, Z, A, p, T, V, q, c, C, W, h, limit, model, _, _, collapse⟩ := ex.limit_l hZFC source
+  obtain_dep ⟨_, b, i, N, e, _, d, S, j, hm, _, _, ht, wc, bij, hn, he, _, _, _, hj, _, K', target⟩ := collapse
   have next : Ep_successor_d hZF ω κ L X R F N S := ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e, h, limit, model, hn, ht, wc, bij, he⟩
   have hωL : M.MemberSubset ω L := fun x hx => ex.length.transitive κ ex.above x (ex.critical.1.transitive ω ex.uncountable x hx)
-  exact ⟨N, S, b, d, j, K', next, hm, hn, hj, target,
+  exact_pack ⟨N, S, b, d, j, K', next, hm, hn, hj, target,
     next.branch_l hZFC source branches ex.measures ex.coherent ex.countable hωL,
     (sc_hierarchy_iff_l hZF source.omega source.transitive ht hm hn hj).mp hierarchy,
     (sc_power_iff_l hZF source.omega source.transitive ht hm hn hj).mp power,

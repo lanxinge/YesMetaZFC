@@ -22,15 +22,15 @@ theorem cl_hc_ranks_l (K : M.Models KP) (sep : Sep_schema_d M)
     (wf : WellFounded M.mem) {ω κ : M.Domain} (hw : M.IsOmega ω)
     (height : M.IsHartogsNumber (kp_pair_l K) κ ω) : Cl_hc_ranks_d ω κ := by
   intro A tr h
-  obtain ⟨θ,F,ord,fn,onto,dec⟩ := kp_set_membership_rank_l K sep wf A
-  obtain ⟨f,hf⟩ := h
+  obtain_dep ⟨θ,F,ord,fn,onto,dec⟩ := kp_set_membership_rank_l K sep wf A
+  obtain_dep ⟨f,hf⟩ := h
   have count := co_relation_image_bound_l K (R := F) (hw.isOrdinal K)
     ⟨f,(co_inj0_iff_l K).mp hf⟩ onto (fun x y z hx hy hz xy xz => fn.2.2 x hx y hy z hz xy xz)
   exact ⟨θ,(height.2 θ ord).mpr count,F,fn,fun x _ y _ xy ξ _ η _ hx hy => dec x y ξ η hx hy (.single xy)⟩
 
 variable (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 秩取值落在已解码的临界初段时，按该初段归纳得到整个内部传递域的实际坍塌。 -/
 theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
@@ -47,7 +47,7 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
   let N := smdl_structure_l I (R := T) ne
   let ρ : Env M 2 := ⟨Fin.cases A.val (fun _ => T),fun _ => W⟩
   let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
-  obtain ⟨D,cut⟩ := KP.separation_exists_d K φ ρ W
+  obtain_dep ⟨D,cut⟩ := KP.separation_exists_d K φ ρ W
   have d x : M.mem x D ↔ M.mem x W ∧ Rd_entry_d x A.val T :=
     (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   let x₀ (x : {x // M.mem x D}) : N.Domain := ⟨x.val,((d x.val).mp x.property).1⟩
@@ -64,12 +64,12 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
       | intro t _ ih =>
         intro x xt
         refine .intro x fun y yx => ?_
-        obtain ⟨s,sθ,ys⟩ := rank.1.2.1 (x₀ y) (xa y)
+        obtain_dep ⟨s,sθ,ys⟩ := rank.1.2.1 (x₀ y) (xa y)
         have tθ := (rank.1.bound_l xt).2
         have st := rank.2 (x₀ y) (xa y) (x₀ x) (xa x) yx s sθ _ tθ ys xt
         exact ih ⟨s.val,drop s sθ⟩ st y ys
     refine ⟨fun x => ?_⟩
-    obtain ⟨t,tθ,xt⟩ := rank.1.2.1 (x₀ x) (xa x)
+    obtain_dep ⟨t,tθ,xt⟩ := rank.1.2.1 (x₀ x) (xa x)
     exact access ⟨t.val,drop t tθ⟩ (wf.apply ⟨t.val,drop t tθ⟩) x xt
   have well : Wf_rel_d D T := by
     intro U sub
@@ -79,7 +79,7 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
       induction x using good.induction with
       | h x ih =>
         by_cases h : ∃ y, M.mem y U ∧ Rd_entry_d y x.val T
-        · obtain ⟨y,hy,yx⟩ := h
+        · obtain_dep ⟨y,hy,yx⟩ := h
           exact ih ⟨y,sub y hy⟩ yx hy
         · exact ⟨x.val,hx,fun y hy yx => h ⟨y,hy,yx⟩⟩
     exact pick ⟨x,sub x hx⟩ hx
@@ -90,8 +90,8 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
     exact congrArg Subtype.val (ext.eq_of_same_members a b fun t =>
       ⟨fun ta => (eq t.val (down.2 x xd t.val t.property ta)).mp ta,
         fun tb => (eq t.val (down.2 y yd t.val t.property tb)).mpr tb⟩)
-  obtain ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) well extend
-  exact ⟨D,Y,e,d,down,iso⟩
+  obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) well extend
+  exact_pack ⟨D,Y,e,d,down,iso⟩
 
 /-- 共同商的一个原始行保留内部有界秩，因而其全部内部可数传递域可以解码。 -/
 theorem cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B : M.Domain}
@@ -117,7 +117,7 @@ theorem cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B : M.Domain}
   let L := smdl_structure_l I (R := S) src.1.2.1
   let N := smdl_structure_l I (R := T) ne
   have kp' := cl_common_models_l Z hw cover src tr yX dX u rel pool model row ne kp
-  obtain ⟨g,s,gg,gY,gs,gc⟩ := cl_common_constant_class_l Z hw cover yX dX ωY pool model.map
+  obtain_dep ⟨g,s,gg,gY,gs,gc⟩ := cl_common_constant_class_l Z hw cover yX dX ωY pool model.map
   let w : N.Domain := ⟨s,(row s).mpr ⟨g,gg,gY,gs⟩⟩
   let ρ : Env L 2 := ⟨Fin.cases ⟨ω,ωY⟩ (fun _ => ⟨δ,δY⟩),fun _ => ⟨ω,ωY⟩⟩
   let η : Env N 2 := ⟨Fin.cases w (fun _ => ⟨b,bW⟩),fun _ => w⟩
@@ -138,7 +138,7 @@ theorem cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B : M.Domain}
   refine ⟨kp',w,⟨g,gg,gs,gc⟩,(Formula.satisfies_isOmega_iff η (.bound 0)).mp
     ((move (Formula.isOmega (.bound 0)) (Formula.isOmega_freeClosed _ rfl)).mp
       ((Formula.satisfies_isOmega_iff ρ (.bound 0)).mpr nw)),fun A trA small => ?_⟩
-  obtain ⟨θ,th,F,h⟩ := after A trA small
+  obtain_dep ⟨θ,th,F,h⟩ := after A trA small
   exact cl_hc_rank_collapse_l Z ne below initial well kp'.1 A θ F trA th h
 
 end YesMetaZFC.SetTheory.Pmax
@@ -147,9 +147,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 引理 4.1 在实际同时后继的每个原始行成立。源内第一不可数序数由原条件末腿给出。 -/
 theorem Cl_limit_row_table_d.successor_hc_l {ω Ω z δ a E F N J X U R G c P C T D k b B i Y W : M.Domain}
@@ -167,14 +167,14 @@ theorem Cl_limit_row_table_d.successor_hc_l {ω Ω z δ a E F N J X U R G c P C 
       ∀ A : N'.Domain, N'.TransitiveSet A → (∃ f, Co_inj0_d A w f) →
         ∃ D Y e, (∀ x, M.mem x D ↔ M.mem x W ∧ Rd_entry_d x A.val T) ∧ Cl_initial_d D W T ∧ Wc_iso_d D T Y e := by
   have iω := (h.models.2 i).mpr ⟨Y,iy⟩
-  obtain ⟨L,il⟩ := (h.ideals.2 i).mp iω
-  obtain ⟨j,s,jω⟩ := hw.1.2 i iω
-  obtain ⟨V,jv⟩ := (h.models.2 j).mp jω
-  obtain ⟨J',jj⟩ := (h.ideals.2 j).mp jω
+  obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iω
+  obtain_dep ⟨j,s,jω⟩ := hw.1.2 i iω
+  obtain_dep ⟨V,jv⟩ := (h.models.2 j).mp jω
+  obtain_dep ⟨J',jj⟩ := (h.ideals.2 j).mp jω
   have yX := (h.union Y).mpr ⟨j,jω,V,jv,(h.link s.predecessor_mem iy il jv jj).1⟩
-  obtain ⟨d,R₀,Q,work,sep,ωY,nw,height⟩ := h.theory i Y L iy il
+  obtain_dep ⟨d,R₀,Q,work,sep,ωY,nw,height⟩ := h.theory i Y L iy il
   have dX := (h.union δ).mpr ⟨i,iω,Y,iy,work.kappa_mem⟩
-  obtain ⟨kb,bW,initial,below⟩ := raw.critical i W iw
+  obtain_dep ⟨kb,bW,initial,below⟩ := raw.critical i W iw
   exact cl_common_hc_l Z wf hw (cl_work_cover_chain_l CM hw h) work.model work.transitive yX dX work.kp
     sep ωY work.kappa_mem nw height u rel pool model (raw.read i Y W iy iw).2 kb raw.critical_const bW initial below well
 

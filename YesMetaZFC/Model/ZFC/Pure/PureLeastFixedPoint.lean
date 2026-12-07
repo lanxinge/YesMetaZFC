@@ -14,29 +14,29 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ} {parameters : SortContext ℒ}
 
-def Holds (body : Formula ℒ [] (setSort :: setSort :: parameters))
+noncomputable def Holds (body : Formula ℒ [] (setSort :: setSort :: parameters))
     (args : Values ℳ.Carrier parameters) (state element : Carrier ℳ) : Prop :=
   body.satisfies (templateEnv (.cons element (.cons state args)))
 
-def Closed (body : Formula ℒ [] (setSort :: setSort :: parameters))
+noncomputable def Closed (body : Formula ℒ [] (setSort :: setSort :: parameters))
     (args : Values ℳ.Carrier parameters) (state : Carrier ℳ) : Prop :=
   ∀ element, Holds body args state element → membership ℳ element state
 
-def closed (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable def closed (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Formula ℒ [] (setSort :: parameters) :=
   (Formula.imp body (PureRelationDefinitions.mem (.fvar .here) (.fvar (.there .here)))).forallFreeTop setSort
 
-private def skipElement : VariableRenaming (setSort :: parameters) (setSort :: setSort :: parameters) :=
+private noncomputable def skipElement : VariableRenaming (setSort :: parameters) (setSort :: setSort :: parameters) :=
   fun entry => match entry with
   | .here => .here
   | .there previous => .there (.there previous)
 
-def member (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable def member (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Formula ℒ [] (setSort :: parameters) :=
   (Formula.imp ((closed body).renameFree skipElement)
     (PureRelationDefinitions.mem (.fvar (.there .here)) (.fvar .here))).forallFreeTop setSort
 
-def graph (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
+noncomputable def graph (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Formula ℒ [] (setSort :: parameters) := PureFunctionDefinitions.comprehension (member body)
 
 theorem closed_correct (body : Formula ℒ [] (setSort :: setSort :: parameters))

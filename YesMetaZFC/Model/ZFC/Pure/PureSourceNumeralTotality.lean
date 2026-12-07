@@ -56,25 +56,25 @@ theorem exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       exact ⟨numeral 𝒩 ObjectNumeralSyntax.zeroCode, numeral_natural h𝒩 _, zero h𝒩,
         fun _ hOther hGraph => (zero_iff h𝒩 hOther).mp hGraph⟩) (by
       intro number hNumber hProperty
-      obtain ⟨output, hOutput, hGraph, hUnique⟩ := (uniqueOutput_satisfies _ _).mp hProperty
+      obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := (uniqueOutput_satisfies _ _).mp hProperty
       apply (uniqueOutput_satisfies _ _).mpr
       refine ⟨next 𝒩 output, next_natural h𝒩 hOutput, successor h𝒩 hNumber hOutput hGraph, ?_⟩
       intro other hOther hGraphOther
-      obtain ⟨previous, hp, hPrevious, hEqual⟩ := (successor_iff h𝒩 hNumber hOther).mp hGraphOther
+      obtain_dep ⟨previous, hp, hPrevious, hEqual⟩ := (successor_iff h𝒩 hNumber hOther).mp hGraphOther
       exact hEqual.trans (congrArg (next 𝒩) (hUnique previous hp hPrevious)))
   exact (uniqueOutput_satisfies _ _).mp (hAll input hInput)
 
 theorem total (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output := by
-  obtain ⟨output, hOutput, hGraph, _⟩ := exists_unique h𝒩 hInput
+  obtain_dep ⟨output, hOutput, hGraph, _⟩ := exists_unique h𝒩 hInput
   exact ⟨output, hOutput, hGraph⟩
 
 theorem functional (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input first second : 𝒩.Carrier .set}
     (hInput : mem 𝒩 input (w 𝒩)) (hFirst : mem 𝒩 first (w 𝒩)) (hSecond : mem 𝒩 second (w 𝒩))
     (hGraphFirst : Graph 𝒩 input first) (hGraphSecond : Graph 𝒩 input second) : first = second := by
-  obtain ⟨_, _, _, hUnique⟩ := exists_unique h𝒩 hInput
+  obtain_dep ⟨_, _, _, hUnique⟩ := exists_unique h𝒩 hInput
   exact (hUnique first hFirst hGraphFirst).trans (hUnique second hSecond hGraphSecond).symm
 
 theorem standard_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number : Nat)

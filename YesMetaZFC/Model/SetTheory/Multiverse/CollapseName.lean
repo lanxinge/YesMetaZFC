@@ -34,19 +34,19 @@ theorem mv_collapse_name_l (Z : M.Models ZF) {w b : M.Domain} (hw : M.IsOmega w)
     (hB p).trans (and_congr (hP p) (readₛ mv_collapse_cond_sat_l I Z.1 ..))
   have bB := (cond b).mpr ⟨fun t ht => (hb t ht).elim,mv_collapse_empty_l K hw hb⟩
   have cell t (ht : M.mem t X) p (s : M.IsSingletonOf p t) : M.mem p B := by
-    obtain ⟨i,hi,a,_,it⟩ := (hX t).mp ht
+    obtain_dep ⟨i,hi,a,_,it⟩ := (hX t).mp ht
     exact (cond p).mpr ⟨fun c hc => ((s c).mp hc).symm ▸ ht,(mv_collapse_cell_l K hw hi it s).1⟩
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
   let φ : BinarySchema 1 := {code := closedₛ mv_collapse_row_m (.bound 2) (.bound 1) .newest}
   have read t z : φ.denote ρ t z ↔ Mv_collapse_row_d (M := M) b t z :=
     readₛ mv_collapse_row_sat_l Z.1 ..
   obtain ⟨τ,ht⟩ := ZF.exists_functionalImage Z φ ρ X (fun t _ => by
-    obtain ⟨s,cs,_,_⟩ := zf_check_l M Z bB t
+    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z bB t
     obtain ⟨p,sp⟩ := KP.exists_singleton K t
     obtain ⟨z,sz⟩ := I.total s p
     exact ⟨z,(read t z).mpr ⟨s,p,cs,sp,sz⟩⟩) (fun t z z' h h' => by
-    obtain ⟨s,p,cs,sp,sz⟩ := (read t z).mp h
-    obtain ⟨s',p',cs',sp',sz'⟩ := (read t z').mp h'
+    obtain_dep ⟨s,p,cs,sp,sz⟩ := (read t z).mp h
+    obtain_dep ⟨s',p',cs',sp',sz'⟩ := (read t z').mp h'
     have hs := check_unique_l M Z.1 (check_ind_l M Z) b t s s' cs cs'
     have hp := sp.eq Z.1 sp'
     exact I.unique sz (hs.symm ▸ hp.symm ▸ sz'))
@@ -56,15 +56,15 @@ theorem mv_collapse_name_l (Z : M.Models ZF) {w b : M.Domain} (hw : M.IsOmega w)
   have name : Name_d M B τ := by
     apply (name_unfold_l M (name_ops_l M Z) B τ).mpr
     intro z hz
-    obtain ⟨t,tx,s,p,cs,sp,sz⟩ := (row z).mp hz
+    obtain_dep ⟨t,tx,s,p,cs,sp,sz⟩ := (row z).mp hz
     exact ⟨s,p,sz,cell t tx p sp,check_name_l M (check_range_l M Z) bB cs⟩
-  refine ⟨B,τ,bB,name,fun p hp => ((cond p).mp hp).2,fun s p => ?_⟩
+  refine_pack ⟨B,τ,bB,name,fun p hp => ((cond p).mp hp).2,fun s p => ?_⟩
   constructor
   · rintro ⟨z,sz,hz⟩
-    obtain ⟨t,tx,s',p',cs,sp,sz'⟩ := (row z).mp hz
+    obtain_dep ⟨t,tx,s',p',cs,sp,sz'⟩ := (row z).mp hz
     obtain ⟨rfl,rfl⟩ := I.injective sz sz'
-    obtain ⟨i,hi,a,ha,it⟩ := (hX t).mp tx
-    exact ⟨i,a,t,hi,ha,it,cs,sp⟩
+    obtain_dep ⟨i,hi,a,ha,it⟩ := (hX t).mp tx
+    exact_pack ⟨i,a,t,hi,ha,it,cs,sp⟩
   · rintro ⟨i,a,t,hi,ha,it,cs,sp⟩
     obtain ⟨z,sz⟩ := I.total s p
     exact ⟨z,sz,(row z).mpr ⟨t,(hX t).mpr ⟨i,hi,a,ha,it⟩,s,p,cs,sp,sz⟩⟩

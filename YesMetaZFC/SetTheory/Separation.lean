@@ -40,12 +40,12 @@ theorem separation_sat_iff_d {ℳ : Structure.{u}}
 end Axioms.Schema
 
 /-- 任意原公式在已有集合上的分离模式。 -/
-def Sep_schema_d (ℳ : Structure.{u}) : Prop :=
+noncomputable def Sep_schema_d (ℳ : Structure.{u}) : Prop :=
   ∀ {n} (φ : Definitional.Project.UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
     ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ φ.denote ρ x
 
 /-- 仅有界原公式的分离模式，可以在尚未验证完整 KP 的结构中使用。 -/
-def Sep0_schema_d (ℳ : Structure.{u}) : Prop :=
+noncomputable def Sep0_schema_d (ℳ : Structure.{u}) : Prop :=
   ∀ {n} (φ : Definitional.Project.Delta0UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
     ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ φ.toUnarySchema.denote ρ x
 
@@ -90,7 +90,7 @@ theorem separation_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
   exact (Axioms.Schema.separation_sat_iff_d
       env schema.toUnarySchema).mp hCore source
 /-- 固定右参数后，从给定集合中分离出不属于右参数的元素。 -/
-def differenceSchema : Definitional.Project.Delta0UnarySchema 1 where
+noncomputable def differenceSchema : Definitional.Project.Delta0UnarySchema 1 where
   code := .neg (.mem 0 1)
   delta0 := .neg (.mem _ _)
 /-- KP 中任意两个集合都有差集。 -/
@@ -109,7 +109,7 @@ theorem difference_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     Definitional.Semantics.satisfies, Definitional.Term.eval, Env.push, env] using!
       hDifference value
 /-- 固定右参数后，从给定集合中分离出同时属于右参数的元素。 -/
-def intersectionSchema : Definitional.Project.Delta0UnarySchema 1 where
+noncomputable def intersectionSchema : Definitional.Project.Delta0UnarySchema 1 where
   code := .mem 0 1
   delta0 := .mem _ _
 /-- KP 中任意两个集合都有交集。 -/

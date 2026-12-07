@@ -14,7 +14,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 variable {c X R : M.Domain} (hM : Smdl_d I c X R)
   (hR : ∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
   (hX : M.TransitiveSet X)
-local notation "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
+local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR hX
 
 private theorem lr_subset_decode_l (a b : (L).Domain) : M.MemberSubset a.val b.val ↔ (L).MemberSubset a b := by

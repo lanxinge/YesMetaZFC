@@ -11,18 +11,18 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 variable {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   (hω : M.IsOmega ω)
   (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
   (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V P)
   (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
   (generic : Generic_d M P R P G)
-local notation "N" => ft_structure_l Z order generic
-local notation "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω hV (Ft_carrier_d.refines_l _ carrier) order generic)
+local_alias "N" => ft_structure_l Z order generic
+local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω hV (Ft_carrier_d.refines_l _ carrier) order generic)
 
-def Ft_ordinal_d (β : M.Domain) (q : (N).Domain) : Prop := M.IsOrdinal β ∧
+noncomputable def Ft_ordinal_d (β : M.Domain) (q : (N).Domain) : Prop := M.IsOrdinal β ∧
   ∃ s : Ft_rep_m I G, Ft_seed_d I β s ∧ Fo_type_d (M := N) (ft_class_l Z order generic s) q
 
 include hω hV carrier order generic
@@ -33,9 +33,9 @@ theorem ft_ordinal_rep_l {A Y β : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
     t.condition = A ∧
     (∀ z α, M.PairMember I z α t.graph ↔ M.mem z A ∧ Fo_trace_d β z α) ∧
     Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic t) := by
-  obtain ⟨_, f, _, fn, graph⟩ := fo_trace_function_l Z hβ A
+  obtain_dep ⟨_, f, _, fn, graph⟩ := fo_trace_function_l Z hβ A
   let t : Ft_rep_m I G := ⟨A, Y, hY, f, fn.1, fn.2.1, hA⟩
-  obtain ⟨s, hs, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
+  obtain_dep ⟨s, hs, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   have belowS : Ft_le_d (M := M) A s.condition := by rw [hs]; exact ft_le_refl_l hY
   let r : Fin 2 → Ft_rep_m I G := Fin.cases s (fun _ => t)
   let η : Env (N) 2 := ⟨fun i => ft_class_l Z order generic (r i), fun _ => ft_class_l Z order generic t⟩
@@ -43,8 +43,8 @@ theorem ft_ordinal_rep_l {A Y β : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   have hφ : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
   have holds : Ft_holds_d Z (source_core_l φ) r β := by
     refine ⟨A, hA, Fin.cases belowS (fun _ => ft_le_refl_l hY), fun z hz => ?_⟩
-    obtain ⟨α, _, hza⟩ := fn.2.2 z hz
-    obtain ⟨X, cap, type⟩ := ((graph z α).mp hza).2
+    obtain_dep ⟨α, _, hza⟩ := fn.2.2 z hz
+    obtain_dep ⟨X, cap, type⟩ := ((graph z α).mp hza).2
     let w : Fin 2 → M.Domain := Fin.cases X (fun _ => α)
     refine ⟨w, Fin.cases ((seed.eval_l I Z.1 belowS hz X).mpr cap)
       (fun _ => (t.eval_at_l I Z.1 hz).mpr hza), ?_⟩
@@ -53,14 +53,14 @@ theorem ft_ordinal_rep_l {A Y β : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   have native := (source_core_sat_l φ η).mp
     ((ft_los_l hZFC hω hV (Ft_carrier_d.refines_l _ carrier) order generic (source_core_l φ) (source_core_closed_l φ hφ)
       r η (fun _ => rfl) β).mpr holds)
-  exact ⟨t, rfl, graph, hβ, s, seed, (fo_type_sat_l NZ.1 η (.bound 0) (.bound 1)).mp native⟩
+  exact_pack ⟨t, rfl, graph, hβ, s, seed, (fo_type_sat_l NZ.1 η (.bound 0) (.bound 1)).mp native⟩
 
 /-- 任意给定的真实序型图都表示同一低序数副本，规范表可直接调用。 -/
 theorem ft_ordinal_trace_l {β : M.Domain} {t : Ft_rep_m I G} (hβ : M.IsOrdinal β)
     (sub : M.MemberSubset β t.support)
     (graph : ∀ z α, M.PairMember I z α t.graph ↔ M.mem z t.condition ∧ Fo_trace_d β z α) :
     Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic t) := by
-  obtain ⟨u, hu, read, copy⟩ := ft_ordinal_rep_l hZFC hω hV carrier order generic t.generic t.union hβ sub
+  obtain_dep ⟨u, hu, read, copy⟩ := ft_ordinal_rep_l hZFC hω hV carrier order generic t.generic t.union hβ sub
   have below : Ft_le_d (M := M) t.condition u.condition := by rw [hu]; exact ft_le_refl_l t.union
   have eq : Ft_eq_d I t u := by
     refine ⟨t.condition, t.generic, ft_le_refl_l t.union, below, fun z hz => ?_⟩
@@ -74,16 +74,16 @@ theorem ft_ordinal_trace_l {β : M.Domain} {t : Ft_rep_m I G} (hβ : M.IsOrdinal
 /-- 每个严格低于塔高的序数都有实际副本。 -/
 theorem ft_ordinal_total_l (hδ : M.IsLimitOrdinal δ) {β : M.Domain} (hβ : M.mem β δ) :
     ∃ q : (N).Domain, Ft_ordinal_d hZFC order generic β q := by
-  obtain ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic
+  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic
     (ZF.v_ordinal_mem_l I Z hV hβ)
-  obtain ⟨t, _, _, copy⟩ := ft_ordinal_rep_l hZFC hω hV carrier order generic hA hY (hδ.1.mem hβ) sub
+  obtain_dep ⟨t, _, _, copy⟩ := ft_ordinal_rep_l hZFC hω hV carrier order generic hA hY (hδ.1.mem hβ) sub
   exact ⟨ft_class_l Z order generic t, copy⟩
 
 /-- 同一地面序数的所有支撑与所有实际坍塌给出同一个商对象。 -/
 theorem ft_ordinal_unique_l {β : M.Domain} {q r : (N).Domain}
     (h : Ft_ordinal_d hZFC order generic β q) (k : Ft_ordinal_d hZFC order generic β r) : q = r := by
-  obtain ⟨_, s, seedS, typeS⟩ := h
-  obtain ⟨_, t, seedT, typeT⟩ := k
+  obtain_dep ⟨_, s, seedS, typeS⟩ := h
+  obtain_dep ⟨_, t, seedT, typeT⟩ := k
   have eq : ft_class_l Z order generic s = ft_class_l Z order generic t := NZ.1.eq_of_same_members _ _
     (fun p => (ft_seed_exact_l hZFC hω hV carrier order generic seedS p).trans
       (ft_seed_exact_l hZFC hω hV carrier order generic seedT p).symm)
@@ -95,37 +95,37 @@ theorem ft_ordinal_value_l {α β : M.Domain} {s : Ft_rep_m I G} {q F p r : (N).
     (iso : Mc_iso_d (M := N) (ft_class_l Z order generic s) q F)
     (hα : M.mem α β) (image : Ft_image_d Z order generic α p) (edge : Rd_entry_d (M := N) p r F) :
     Ft_ordinal_d hZFC order generic α r := by
-  obtain ⟨t, _, _, seedT⟩ := ft_seed_rep_l I Z s.generic s.union
+  obtain_dep ⟨t, _, _, seedT⟩ := ft_seed_rep_l I Z s.generic s.union
     (fun x hx => seed.1 x (hβ.transitive α hα x hx))
   have cut (v : (N).Domain) : (N).mem v (ft_class_l Z order generic t) ↔
       (N).mem v (ft_class_l Z order generic s) ∧ (N).mem v p := by
     constructor
     · intro hv
-      obtain ⟨γ, hγ, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seedT v).mp hv
+      obtain_dep ⟨γ, hγ, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seedT v).mp hv
       exact ⟨(ft_seed_exact_l hZFC hω hV carrier order generic seed v).mpr
         ⟨γ, hβ.transitive α hα γ hγ, jγ⟩, (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jγ image).mpr hγ⟩
     · rintro ⟨hv, vp⟩
-      obtain ⟨γ, _, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed v).mp hv
+      obtain_dep ⟨γ, _, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed v).mp hv
       exact (ft_seed_exact_l hZFC hω hV carrier order generic seedT v).mpr
         ⟨γ, (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jγ image).mp vp, jγ⟩
-  obtain ⟨f, hf⟩ := fo_iso_predecessors_l NZ iso ordinal.transitive edge cut
-  exact ⟨hβ.mem hα, t, seedT, ordinal.mem (iso.function.bound_l edge).2, f, hf⟩
+  obtain_dep ⟨f, hf⟩ := fo_iso_predecessors_l NZ iso ordinal.transitive edge cut
+  exact_pack ⟨hβ.mem hα, t, seedT, ordinal.mem (iso.function.bound_l edge).2, f, hf⟩
 
 /-- 副本的全部前驱恰为严格较小地面序数的副本，没有额外前驱。 -/
 theorem ft_ordinal_pred_l {β : M.Domain} {q : (N).Domain}
     (copy : Ft_ordinal_d hZFC order generic β q) (r : (N).Domain) :
     (N).mem r q ↔ ∃ α, M.mem α β ∧ Ft_ordinal_d hZFC order generic α r := by
-  obtain ⟨hβ, s, seed, ordinal, F, iso⟩ := copy
+  obtain_dep ⟨hβ, s, seed, ordinal, F, iso⟩ := copy
   constructor
   · intro hr
-    obtain ⟨p, edge⟩ := iso.onto r hr
-    obtain ⟨α, hα, image⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mp
+    obtain_dep ⟨p, edge⟩ := iso.onto r hr
+    obtain_dep ⟨α, hα, image⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mp
       (iso.function.bound_l edge).1
     exact ⟨α, hα, ft_ordinal_value_l hZFC hω hV carrier order generic hβ seed ordinal iso hα image edge⟩
   · rintro ⟨α, hα, copyα⟩
-    obtain ⟨p, image⟩ := ft_image_total_l Z order generic α
+    obtain_dep ⟨p, image⟩ := ft_image_total_l Z order generic α
     have hp := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mpr ⟨α, hα, image⟩
-    obtain ⟨v, hv, edge⟩ := iso.function.2.1 p hp
+    obtain_dep ⟨v, hv, edge⟩ := iso.function.2.1 p hp
     have copyV := ft_ordinal_value_l hZFC hω hV carrier order generic hβ seed ordinal iso hα image edge
     exact ft_ordinal_unique_l hZFC hω hV carrier order generic copyV copyα ▸ hv
 
@@ -145,7 +145,7 @@ theorem ft_ordinal_member_l {α β : M.Domain} {p q : (N).Domain}
     (N).mem p q ↔ M.mem α β := by
   constructor
   · intro hpq
-    obtain ⟨γ, hγ, hc⟩ := (ft_ordinal_pred_l hZFC hω hV carrier order generic hb p).mp hpq
+    obtain_dep ⟨γ, hγ, hc⟩ := (ft_ordinal_pred_l hZFC hω hV carrier order generic hb p).mp hpq
     exact (ft_ordinal_injective_l hZFC hω hV carrier order generic hc ha) ▸ hγ
   · exact fun h => (ft_ordinal_pred_l hZFC hω hV carrier order generic hb p).mpr ⟨α, h, ha⟩
 

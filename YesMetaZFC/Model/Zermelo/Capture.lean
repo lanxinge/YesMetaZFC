@@ -49,7 +49,7 @@ theorem cp_nat_lift (n : Nat) : V.eq (gl_lift (V.nat.{u} n)) (V.nat n) := by
   | succ n ih => exact V.eq_trans (cp_lift_succ (V.nat n)) (V.succ_eq ih)
 
 /-- 数据由检查器的实际输出决定，不由公式的语义真假决定。 -/
-def cp_set (f : Nat → Bool) : V.{u} :=
+noncomputable def cp_set (f : Nat → Bool) : V.{u} :=
   .sup (ULift {n : Nat // f n = true}) (fun i => V.nat i.down.val)
 
 /-- 对每个标准输入，捕获集的成员判定精确等于原检查器。 -/

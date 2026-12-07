@@ -52,41 +52,41 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     · intro e he
       have eq := ze e he
       subst e
-      obtain ⟨d,od,dz⟩ := KP.ordinal_successor_l K (Structure.IsOrdinal.of_no_members hz)
-      obtain ⟨H,seq,read⟩ := (Structure.IsSequenceOfLength.empty I hz).exists_append K I od dz (value := a)
+      obtain_dep ⟨d,od,dz⟩ := KP.ordinal_successor_l K (Structure.IsOrdinal.of_no_members hz)
+      obtain_dep ⟨H,seq,read⟩ := (Structure.IsSequenceOfLength.empty I hz).exists_append K I od dz (value := a)
       have atz := (read z a).mpr (.inr ⟨rfl,rfl⟩)
       have only i x (ix : Rd_entry_d i x H) : i = z ∧ x = a :=
         ((read i x).mp ix).resolve_left fun ⟨p,_,hp⟩ => hz p hp
       have typed : M.IsSetFunctionFromTo I H d X :=
         ⟨seq.2.1,seq.2.2,fun i hi => by
-          obtain ⟨x,ix⟩ := (seq.2.2 i).mp hi
+          obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
           exact ⟨x,(only i x ix).2.symm ▸ ha,ix⟩⟩
       apply (stage z).mpr
-      refine ⟨d,H,dz,od,fn0_of_function_l K typed,atz,?_⟩
+      refine_pack ⟨d,H,dz,od,fn0_of_function_l K typed,atz,?_⟩
       intro i _ j _ ji x _ y _ ix jy
       have iz := (only i x ix).1
       have jz := (only j y jy).1
       subst i j
       exact (hz z ji.predecessor_mem).elim
     · intro n _ ih m mn
-      obtain ⟨d,H,dn,od,ff,atz,step⟩ := (stage n).mp ih
+      obtain_dep ⟨d,H,dn,od,ff,atz,step⟩ := (stage n).mp ih
       have eq := Structure.SuccessorOf.eq K.1 dn mn
       subst d
-      obtain ⟨v,vX,nv⟩ := ff.2.1 n mn.predecessor_mem
-      obtain ⟨w,wX,vw⟩ := fn.2.1 v vX
-      obtain ⟨s,os,sm⟩ := KP.ordinal_successor_l K od
+      obtain_dep ⟨v,vX,nv⟩ := ff.2.1 n mn.predecessor_mem
+      obtain_dep ⟨w,wX,vw⟩ := fn.2.1 v vX
+      obtain_dep ⟨s,os,sm⟩ := KP.ordinal_successor_l K od
       have hf := fn0_function_l K ff
-      obtain ⟨G,seq,read⟩ := (show M.IsSequenceOfLength I H m from ⟨od,hf.1,hf.2.1⟩).exists_append K I os sm
+      obtain_dep ⟨G,seq,read⟩ := (show M.IsSequenceOfLength I H m from ⟨od,hf.1,hf.2.1⟩).exists_append K I os sm
         (value := w)
       have typed : M.IsSetFunctionFromTo I G s X :=
         ⟨seq.2.1,seq.2.2,fun i hi => by
-          obtain ⟨x,ix⟩ := (seq.2.2 i).mp hi
+          obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
           refine ⟨x,?_,ix⟩
           rcases (read i x).mp ix with old | ⟨_,rfl⟩
           · exact hf.output_mem_of_pairMember old
           · exact wX⟩
       apply (stage m).mpr
-      refine ⟨s,G,sm,os,fn0_of_function_l K typed,(read z a).mpr (.inl atz),?_⟩
+      refine_pack ⟨s,G,sm,os,fn0_of_function_l K typed,(read z a).mpr (.inl atz),?_⟩
       intro i _ j _ ji x xX y yX ix jy
       rcases (read j y).mp jy with old | ⟨ej,ey⟩
       · have jm := hf.input_mem_of_pairMember old
@@ -110,14 +110,14 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     · rintro ⟨W,h⟩
       simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1] at h
-      obtain ⟨d,_,H,_,r,nd,nv⟩ := h
+      obtain_dep ⟨d,_,H,_,r,nd,nv⟩ := h
       exact ⟨d,H,r,nd,nv⟩
     · rintro ⟨d,H,r,nd,nv⟩
-      obtain ⟨W,h⟩ := kp_finite_cover_l K [d,H]
+      obtain_dep ⟨W,h⟩ := kp_finite_cover_l K [d,H]
       refine ⟨W,?_⟩
       simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1]
-      exact ⟨d,(h d (by simp)).2,H,(h H (by simp)).2,r,nd,nv⟩
+      exact_pack ⟨d,(h d (by simp)).2,H,(h H (by simp)).2,r,nd,nv⟩
   let χ : UnarySchema 4 := {
     code := closedₛ .forallE <| .forallE <|
       .imp (ki_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 2) (.bound 1)) <|
@@ -135,37 +135,37 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       subst e
       apply (agree z).mpr
       intro v w hv hw'
-      obtain ⟨d,H,r,_,zv⟩ := (value z v).mp hv
-      obtain ⟨d',H',r',_,zw⟩ := (value z w).mp hw'
+      obtain_dep ⟨d,H,r,_,zv⟩ := (value z v).mp hv
+      obtain_dep ⟨d',H',r',_,zw⟩ := (value z w).mp hw'
       exact ((fn0_function_l K r.2.1).1.2 z v a zv r.2.2.1).trans
         ((fn0_function_l K r'.2.1).1.2 z w a zw r'.2.2.1).symm
     · intro n _ ih m mn
       apply (agree m).mpr
       intro v w hv hw'
-      obtain ⟨d,H,r,md,mv⟩ := (value m v).mp hv
-      obtain ⟨d',H',r',md',mw⟩ := (value m w).mp hw'
+      obtain_dep ⟨d,H,r,md,mv⟩ := (value m v).mp hv
+      obtain_dep ⟨d',H',r',md',mw⟩ := (value m w).mp hw'
       have nd := r.1.transitive m md n mn.predecessor_mem
       have nd' := r'.1.transitive m md' n mn.predecessor_mem
-      obtain ⟨x,xX,nx⟩ := r.2.1.2.1 n nd
-      obtain ⟨y,yX,ny⟩ := r'.2.1.2.1 n nd'
+      obtain_dep ⟨x,xX,nx⟩ := r.2.1.2.1 n nd
+      obtain_dep ⟨y,yX,ny⟩ := r'.2.1.2.1 n nd'
       have e := (agree n).mp ih x y ((value n x).mpr ⟨d,H,r,nd,nx⟩) ((value n y).mpr ⟨d',H',r',nd',ny⟩)
       exact (fn0_function_l K fn).1.2 x v w
         (r.2.2.2 n nd m md mn x xX v (r.2.1.bound_l mv).2 nx mv)
         (e.symm ▸ r'.2.2.2 n nd' m md' mn y yX w (r'.2.1.bound_l mw).2 ny mw)
-  obtain ⟨H,hH,read⟩ := s1_function_l K ψ ρ ω X (fun n hn => by
-    obtain ⟨d,G,dn,r⟩ := stages n hn
-    obtain ⟨v,_,nv⟩ := r.2.1.2.1 n dn.predecessor_mem
+  obtain_dep ⟨H,hH,read⟩ := s1_function_l K ψ ρ ω X (fun n hn => by
+    obtain_dep ⟨d,G,dn,r⟩ := stages n hn
+    obtain_dep ⟨v,_,nv⟩ := r.2.1.2.1 n dn.predecessor_mem
     exact ⟨v,(value n v).mpr ⟨d,G,r,dn.predecessor_mem,nv⟩⟩) unique (fun n _ v hv => by
-      obtain ⟨d,G,r,_,nv⟩ := (value n v).mp hv
+      obtain_dep ⟨d,G,r,_,nv⟩ := (value n v).mp hv
       exact (r.2.1.bound_l nv).2)
-  obtain ⟨e,he,ew⟩ := hw.1.1
+  obtain_dep ⟨e,he,ew⟩ := hw.1.1
   have zw := ze e he ▸ ew
-  obtain ⟨d,G,dz,r⟩ := stages z zw
+  obtain_dep ⟨d,G,dz,r⟩ := stages z zw
   refine ⟨H,hH,(read z a).mpr ⟨zw,(value z a).mpr ⟨d,G,r,dz.predecessor_mem,r.2.2.1⟩⟩,?_⟩
   intro i j x y ji ix jy
-  obtain ⟨d,G,r,jd,jy'⟩ := (value j y).mp ((read j y).mp jy).2
+  obtain_dep ⟨d,G,r,jd,jy'⟩ := (value j y).mp ((read j y).mp jy).2
   have id := r.1.transitive j jd i ji.predecessor_mem
-  obtain ⟨v,vX,iv⟩ := r.2.1.2.1 i id
+  obtain_dep ⟨v,vX,iv⟩ := r.2.1.2.1 i id
   have eq := unique i ((read i x).mp ix).1 v x ((value i v).mpr ⟨d,G,r,id,iv⟩) ((read i x).mp ix).2
   exact eq ▸ r.2.2.2 i id j jd ji v vX y (r.2.1.bound_l jy').2 iv jy'
 

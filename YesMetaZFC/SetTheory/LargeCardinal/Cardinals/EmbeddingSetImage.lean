@@ -13,33 +13,33 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theorem er_program_l {ω κ K X R Y S c d j n F : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hF : Sfm_d I ω n F) : Rd_entry_d F F j := by
-  obtain ⟨hFX, b, L, hL, program⟩ := source.program_l hZF hF
-  obtain ⟨F', _, hFF⟩ := hj.1.1.2.2 F hFX
-  obtain ⟨L', _, hLL⟩ := hj.1.1.2.2 L hL
+  obtain_dep ⟨hFX, b, L, hL, program⟩ := source.program_l hZF hF
+  obtain_dep ⟨F', _, hFF⟩ := hj.1.1.2.2 F hFX
+  obtain_dep ⟨L', _, hLL⟩ := hj.1.1.2.2 L hL
   have nat := hj.natural_l hZF source.omega source.transitive hY hm hn source.omega_mem
   have fn := (hj.function_l hZF source.omega source.transitive hY hm hn (nat n hF.1) hLL hFF).mp program.2.2.1
   have fixed k a i r (hs : Sop_d I k a i r) (hi : M.mem i ω) (hr : M.mem r ω)
       (ha : M.mem a X) : Rd_entry_d a a j := by
-    obtain ⟨a', _, haa⟩ := hj.1.1.2.2 a ha
+    obtain_dep ⟨a', _, haa⟩ := hj.1.1.2.2 a ha
     have tr := smap_delta_l I hZF source.omega source.transitive hY hm hn hj (n := 3)
       (sop0_m k (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (sop0_delta_l ..)
       ⟨Fin.cases r (Fin.cases i (fun _ => a)), fun _ => a⟩
       ⟨Fin.cases r (Fin.cases i (fun _ => a')), fun _ => a'⟩ (Fin.cases (nat r hr) (Fin.cases (nat i hi) (fun _ => haa)))
-    obtain ⟨u, o, ho, hu, ha'⟩ := (sop0_sat_l (ZF.modelsKP hZF) ..).mp (tr.mp ((sop0_sat_l (ZF.modelsKP hZF) ..).mpr hs))
-    obtain ⟨v, p, hp, hv, hap⟩ := hs
+    obtain_dep ⟨u, o, ho, hu, ha'⟩ := (sop0_sat_l (ZF.modelsKP hZF) ..).mp (tr.mp ((sop0_sat_l (ZF.modelsKP hZF) ..).mpr hs))
+    obtain_dep ⟨v, p, hp, hv, hap⟩ := hs
     have eq := num_unique_l hZF.1 ho hp
     subst p
     have eq := kpair_unique_l M hZF.1 hu hv
     subst v
     exact kpair_unique_l M hZF.1 ha' hap ▸ haa
   have eq := fn.ext_l hZF.1 program.2.2.1 (fun r hr => by
-    obtain ⟨a, ha, hra⟩ := program.2.2.1.2.1 r hr
+    obtain_dep ⟨a, ha, hra⟩ := program.2.2.1.2.1 r hr
     have hrω := source.omega.transitive (ZF.modelsKP hZF) n hF.1 r hr
     have keep : Rd_entry_d a a j := by
       have haX := source.transitive L hL a ha
@@ -60,12 +60,12 @@ theorem ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain}
   have read {a A Q} (model : Smem_d I a A Q) p : M.mem p Q ↔
       ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧ KPair_d M p x y ∧ M.mem x y := by
     refine ⟨fun hp => ?_, fun ⟨x, hx, y, hy, hp, hxy⟩ => ?_⟩
-    · obtain ⟨x, y, hp'⟩ := model.1.2.2.1 p hp
-      obtain ⟨hx, hy, hxy⟩ := (model.2 x y).mp ⟨p, hp', hp⟩
-      exact ⟨x, hx, y, hy, hp', hxy⟩
-    · obtain ⟨q, hq, hqQ⟩ := (model.2 x y).mpr ⟨hx, hy, hxy⟩
+    · obtain_dep ⟨x, y, hp'⟩ := model.1.2.2.1 p hp
+      obtain_dep ⟨hx, hy, hxy⟩ := (model.2 x y).mp ⟨p, hp', hp⟩
+      exact_pack ⟨x, hx, y, hy, hp', hxy⟩
+    · obtain_dep ⟨q, hq, hqQ⟩ := (model.2 x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 hq hp ▸ hqQ
-  obtain ⟨Q', hQ', hQQ⟩ := hj.1.1.2.2 Q (source.membership_relation_l hZF (hj.1.1.input_mem_of_pairMember hAB) ha)
+  obtain_dep ⟨Q', hQ', hQQ⟩ := hj.1.1.2.2 Q (source.membership_relation_l hZF (hj.1.1.input_mem_of_pairMember hAB) ha)
   have hT := target.membership_relation_l hZF (hj.1.1.output_mem_of_pairMember hAB) hb
   let φ : Formula 1 3 := .iff (.mem .newest (.bound 1)) (Formula.existsMem (.bound 2)
     (Formula.existsMem (.bound 3) (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.mem (.bound 1) .newest))))
@@ -93,18 +93,18 @@ theorem ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F : M.Domain}
       (∀ r, M.mem r n → ∀ f, Fv_at_d C' H' r f ↔ Ssat_d I B T D F n r f) := by
   have hA := hj.1.1.input_mem_of_pairMember hAB
   have hQ := hj.1.1.input_mem_of_pairMember hQT
-  obtain ⟨E, hE, space⟩ := source.finite_space_l hZF hA hbo
-  obtain ⟨D, _, hED⟩ := hj.1.1.2.2 E hE
+  obtain_dep ⟨E, hE, space⟩ := source.finite_space_l hZF hA hbo
+  obtain_dep ⟨D, _, hED⟩ := hj.1.1.2.2 E hE
   have space' : M.IsFunctionSpace I D b B := fun g =>
     (ep_space_map_l hZF source target hm hn hj hAB hbo
       (fun f => (space f).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩) hED g).trans
       ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩
-  obtain ⟨_, _, L, hL, old⟩ := source.program_l hZF hF
+  obtain_dep ⟨_, _, L, hL, old⟩ := source.program_l hZF hF
   have program := fb_program_of_l (ZF.modelsKP hZF) hF hbo bound old.2.2.1
-  obtain ⟨C, H, hC, hH, table⟩ := source.finite_evaluation_l hZF hA hQ hE program space
-  obtain ⟨L', _, hLL⟩ := hj.1.1.2.2 L hL
-  obtain ⟨C', _, hCC⟩ := hj.1.1.2.2 C hC
-  obtain ⟨H', _, hHH⟩ := hj.1.1.2.2 H hH
+  obtain_dep ⟨C, H, hC, hH, table⟩ := source.finite_evaluation_l hZF hA hQ hE program space
+  obtain_dep ⟨L', _, hLL⟩ := hj.1.1.2.2 L hL
+  obtain_dep ⟨C', _, hCC⟩ := hj.1.1.2.2 C hC
+  obtain_dep ⟨H', _, hHH⟩ := hj.1.1.2.2 H hH
   have nat := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   have hFF := er_program_l hZF source target.transitive hm hn hj hF
   have pr := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj (n := 5)
@@ -123,7 +123,7 @@ theorem ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F : M.Domain}
     (Fin.cases hHH (Fin.cases hCC (Fin.cases hFF (Fin.cases hLL (Fin.cases (nat n hF.1)
       (Fin.cases hED (Fin.cases hQT (Fin.cases hAB (fun _ => nat b hbo)))))))))
   have table' := (fv_eval_sat_l (ZF.modelsKP hZF) ..).mp (ev.mp ((fv_eval_sat_l (ZF.modelsKP hZF) ..).mpr table))
-  exact ⟨E, D, C, H, C', H', space, space', hED, hCC, hHH,
+  exact_pack ⟨E, D, C, H, C', H', space, space', hED, hCC, hHH,
     fun r hr f => table.truth_l hZF source.omega program space hr (f := f),
     fun r hr f => table'.truth_l hZF target.omega program' space' hr (f := f)⟩
 
@@ -134,7 +134,7 @@ private theorem er_truth_l {ω κ K X R μ K' Y S c d j A Q B T b n F r f g : M.
     (hF : Sfm_d I ω n F) (hbo : M.mem b ω) (bound : Sbound_d I F b) (hr : M.mem r n)
     (hfg : Rd_entry_d f g j) : ∃ E D, M.IsFunctionSpace I E b A ∧ M.IsFunctionSpace I D b B ∧
       (Ssat_d I A Q E F n r f ↔ Ssat_d I B T D F n r g) := by
-  obtain ⟨E, D, C, H, C', H', space, space', _, hCC, hHH, left, right⟩ :=
+  obtain_dep ⟨E, D, C, H, C', H', space, space', _, hCC, hHH, left, right⟩ :=
     ep_set_tables_l hZF source target hm hn hj hAB hQT hF hbo bound
   have nat := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   have value := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj (n := 4)
@@ -153,35 +153,35 @@ theorem ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain
     (hAB : Rd_entry_d A B j) (hQT : Rd_entry_d Q T j) :
     ∃ p, M.IsRestrictionOf I p j A ∧ Smap_d I ω a b A B p := by
   have hA := hj.1.1.input_mem_of_pairMember hAB
-  obtain ⟨p, res⟩ := ZF.exists_restriction hZF I j A
+  obtain_dep ⟨p, res⟩ := ZF.exists_restriction hZF I j A
   have fn := fn0_of_function_l (ZF.modelsKP hZF) (res.isSetFunctionFromTo hj.1.1 (source.transitive A hA))
   have into x y (hxy : Rd_entry_d x y p) : M.mem y B :=
     ((hn.2 y B).mp ((hj.relation_l I hZF source.omega hm.1 hn.1 ((res.2 x y).mp hxy).2 hAB).mp
       ((hm.2 x A).mpr ⟨source.transitive A hA x (fn.bound_l hxy).1, hA, (fn.bound_l hxy).1⟩))).2.2
-  obtain ⟨C, codes⟩ := scode_exists_l I hZF source.omega
-  refine ⟨p, res, ⟨fn0_function_l (ZF.modelsKP hZF) (fn.retarget_l into),
+  obtain_dep ⟨C, codes⟩ := scode_exists_l I hZF source.omega
+  refine_pack ⟨p, res, ⟨fn0_function_l (ZF.modelsKP hZF) (fn.retarget_l into),
     fun x y z hx hy => hj.1.2 x y z ((res.2 x z).mp hx).2 ((res.2 y z).mp hy).2⟩, C, codes, ?_⟩
   intro v f g hv hf hg assign
-  obtain ⟨n, F, r, code⟩ := (codes v).mp hv
-  obtain ⟨l, hl, bound⟩ := sbound_exists_l I hZF source.omega code.2.1
+  obtain_dep ⟨n, F, r, code⟩ := (codes v).mp hv
+  obtain_dep ⟨l, hl, bound⟩ := sbound_exists_l I hZF source.omega code.2.1
   have sub := source.omega.transitive (ZF.modelsKP hZF) l hl
-  obtain ⟨s, fs⟩ := ZF.exists_restriction hZF I f l
-  obtain ⟨t, gt⟩ := ZF.exists_restriction hZF I g l
+  obtain_dep ⟨s, fs⟩ := ZF.exists_restriction hZF I f l
+  obtain_dep ⟨t, gt⟩ := ZF.exists_restriction hZF I g l
   have sf := fn0_of_function_l (ZF.modelsKP hZF) (fs.isSetFunctionFromTo hf sub)
   have tf := fn0_of_function_l (ZF.modelsKP hZF) (gt.isSetFunctionFromTo hg sub)
   have hs := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union source.omega_mem
     (source.transitive A hA) hl sf
-  obtain ⟨t', _, hst⟩ := hj.1.1.2.2 s hs
+  obtain_dep ⟨t', _, hst⟩ := hj.1.1.2.2 s hs
   have nat := hj.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem
   have image := (hj.function_l hZF source.omega source.transitive target.transitive hm hn (nat l hl) hAB hst).mp sf
   have eq := image.ext_l hZF.1 tf (fun i hi => by
-    obtain ⟨x, hx, hix⟩ := sf.2.1 i hi
-    obtain ⟨y, _, hxy⟩ := (fn.retarget_l into).2.1 x hx
+    obtain_dep ⟨x, hx, hix⟩ := sf.2.1 i hi
+    obtain_dep ⟨y, _, hxy⟩ := (fn.retarget_l into).2.1 x hx
     exact ⟨y, (hj.entry_l hZF source.omega source.transitive target.transitive hm hn (nat i (sub i hi))
       ((res.2 x y).mp hxy).2 hst).mp hix,
       (gt.2 i y).mpr ⟨hi, assign i (sub i hi) x y ((fs.2 i x).mp hix).2 hxy⟩⟩)
   have hst := eq ▸ hst
-  obtain ⟨E, D, hE, hD, truth⟩ := er_truth_l hZF source target hm hn hj hAB hQT code.2.1 hl bound code.2.2 hst
+  obtain_dep ⟨E, D, hE, hD, truth⟩ := er_truth_l hZF source target hm hn hj hAB hQT code.2.1 hl bound code.2.2 hst
   obtain ⟨E₀, hE₀⟩ := ZF.exists_functionSpace hZF I ω A
   obtain ⟨D₀, hD₀⟩ := ZF.exists_functionSpace hZF I ω B
   have left := ssat_spaces_l I hZF (R := Q) code.2.1 bound hE₀ hE sub (fun _ h => h) code.2.2
@@ -202,14 +202,14 @@ theorem ep_set_map_pull_l {ω κ K V R μ K' W S c d j a A P a' A' P' b B Q b' B
     (hA : Rd_entry_d A A' j) (hP : Rd_entry_d P P' j)
     (hB : Rd_entry_d B B' j) (hQ : Rd_entry_d Q Q' j) (hf : Rd_entry_d f g j)
     (hg : Smap_d I ω a' b' A' B' g) : Smap_d I ω a b A B f := by
-  obtain ⟨p, rp, hp⟩ := ep_set_restriction_l hZF source target mv mw hj ma ma' hA hP
-  obtain ⟨q, rq, hq⟩ := ep_set_restriction_l hZF source target mv mw hj mb mb' hB hQ
+  obtain_dep ⟨p, rp, hp⟩ := ep_set_restriction_l hZF source target mv mw hj ma ma' hA hP
+  obtain_dep ⟨q, rq, hq⟩ := ep_set_restriction_l hZF source target mv mw hj mb mb' hB hQ
   have fn := (hj.function_l hZF source.omega source.transitive target.transitive mv mw hA hB hf).mpr
     (fn0_of_function_l (ZF.modelsKP hZF) hg.1.1)
-  obtain ⟨s, hs, comp⟩ := smap_comp_l I hZF hp hg
+  obtain_dep ⟨s, hs, comp⟩ := smap_comp_l I hZF hp hg
   apply smap_factor_l I hZF hs hq (fn0_function_l (ZF.modelsKP hZF) fn)
   intro x y z hxy hyz
-  obtain ⟨x', _, hxx⟩ := hp.1.1.2.2 x (fn.bound_l hxy).1
+  obtain_dep ⟨x', _, hxx⟩ := hp.1.1.2.2 x (fn.bound_l hxy).1
   exact (comp x z).mpr ⟨(fn.bound_l hxy).1, x', hxx,
     (hj.entry_l hZF source.omega source.transitive target.transitive mv mw
       ((rp.2 x x').mp hxx).2 ((rq.2 y z).mp hyz).2 hf).mp hxy⟩
@@ -225,7 +225,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ep_set_model_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
     (hω : M.IsOmega ω) (zt : M.TransitiveSet Z) (ut : M.TransitiveSet U)
@@ -233,8 +233,8 @@ theorem ep_set_model_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
     (ma : Smdl_d I a A P) (hab : Rd_entry_d a b j)
     (hAB : Rd_entry_d A B j) (hPQ : Rd_entry_d P Q j) : Smdl_d I b B Q := by
   have pair := (hj.kpair_l hZF hω zt ut mz mu hab hAB hPQ).mp ma.1
-  obtain ⟨x, hx⟩ := ma.2.1
-  obtain ⟨y, _, hxy⟩ := hj.1.1.2.2 x (zt A (hj.1.1.input_mem_of_pairMember hAB) x hx)
+  obtain_dep ⟨x, hx⟩ := ma.2.1
+  obtain_dep ⟨y, _, hxy⟩ := hj.1.1.2.2 x (zt A (hj.1.1.input_mem_of_pairMember hAB) x hx)
   have hy := (hj.member_l I hZF hω mz mu hxy hAB).mp hx
   let φ : Formula 1 2 := Formula.forallMem .newest (Formula.existsMem (.bound 2)
     (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)))
@@ -243,16 +243,16 @@ theorem ep_set_model_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
     ⟨Fin.cases P (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q (fun _ => B), fun _ => B⟩ (Fin.cases hPQ (fun _ => hAB))
   simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have shape := tr.mp (fun p hp => by
-    obtain ⟨x, y, pair⟩ := ma.2.2.1 p hp
+    obtain_dep ⟨x, y, pair⟩ := ma.2.2.1 p hp
     have bounds := ma.2.2.2 x y ⟨p, pair, hp⟩
     exact ⟨x, bounds.1, y, bounds.2, pair⟩)
   refine ⟨pair, ⟨y, hy⟩, ⟨?_, ?_⟩⟩
   · intro p hp
-    obtain ⟨x, _, y, _, pair⟩ := shape p hp
+    obtain_dep ⟨x, _, y, _, pair⟩ := shape p hp
     exact ⟨x, y, pair⟩
   · intro x y hxy
-    obtain ⟨p, pair, hp⟩ := hxy
-    obtain ⟨x', hx, y', hy, pair'⟩ := shape p hp
+    obtain_dep ⟨p, pair, hp⟩ := hxy
+    obtain_dep ⟨x', hx, y', hy, pair'⟩ := shape p hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨hx, hy⟩
 
@@ -268,10 +268,10 @@ theorem ep_set_iso_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
       (∀ x y, Rd_entry_d x y f ↔ M.mem x A ∧ Rd_entry_d x y j) ∧
       ∀ y x, Rd_entry_d y x g ↔ Rd_entry_d x y f := by
   have mb := ep_set_model_image_l hZF hω zt ut mz mu hj ma hab hAB hPQ
-  obtain ⟨f, res⟩ := ZF.exists_restriction hZF I j A
+  obtain_dep ⟨f, res⟩ := ZF.exists_restriction hZF I j A
   have base := res.isSetFunctionFromTo hj.1.1 (zt A (hj.1.1.input_mem_of_pairMember hAB))
   have fn : M.IsSetFunctionFromTo I f A B := ⟨base.1, base.2.1, fun x hx => by
-    obtain ⟨y, _, hxy⟩ := base.2.2 x hx
+    obtain_dep ⟨y, _, hxy⟩ := base.2.2 x hx
     exact ⟨y, (hj.member_l I hZF hω mz mu ((res.2 x y).mp hxy).2 hAB).mp hx, hxy⟩⟩
   have bij : M.IsSetBijectionFromTo I f A B := ⟨⟨fn, fun x y v hx hy =>
     hj.1.2 x y v ((res.2 x v).mp hx).2 ((res.2 y v).mp hy).2⟩,
@@ -279,9 +279,9 @@ theorem ep_set_iso_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
   have atom x y v w (hx : Rd_entry_d x v f) (hy : Rd_entry_d y w f) : Rd_entry_d x y P ↔ Rd_entry_d v w Q :=
     hj.entry_l hZF hω zt ut mz mu ((res.2 x v).mp hx).2 ((res.2 y w).mp hy).2 hPQ
   have forward := smap_of_iso_l I hZF hω ma mb bij atom
-  obtain ⟨g, back, gs⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtain_dep ⟨g, back, gs⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
   have inverse := smap_of_iso_l I hZF hω mb ma back (fun v w x y hx hy =>
     (atom x y v w ((gs v x).mp hx) ((gs w y).mp hy)).symm)
-  exact ⟨f, g, mb, bij, forward, inverse, res.2, gs⟩
+  exact_pack ⟨f, g, mb, bij, forward, inverse, res.2, gs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

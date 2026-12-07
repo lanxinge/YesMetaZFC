@@ -10,8 +10,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 /-- 任意完整代表商满足同一 Łoś 归纳。旧测度商和真实泛型商共用地面的见证函数。 -/
 theorem nu_los_representatives_l {κ : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d κ U)
     {Q : Structure.{u}} (q : Nu_rep_m I κ → Q.Domain) (onto : Function.Surjective q)
@@ -67,7 +67,7 @@ theorem nu_los_representatives_l {κ : M.Domain} {U : M.Domain → Prop} (hU : N
       exact (ih hφ (Fin.cases s r) (ρ.push (q s)) (Fin.cases rfl values)).mpr (h s)
 
 variable {κ U : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-local notation "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
+local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
 include hU
 
 theorem nu_los_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
@@ -92,10 +92,10 @@ theorem nu_extensional_l : Extensional (N) := by
         (source_core_sat_l (Formula.extensionalEq (.bound 0) (.bound 1)) ρ).mpr same
       have holds := (nu_los_l hZFC hU φ (st_eq_closed_l _ _ rfl rfl) r ρ
         (fun _ => rfl) o).mp raw
-      obtain ⟨a, ha, truth⟩ := holds
+      obtain_dep ⟨a, ha, truth⟩ := holds
       apply Quotient.sound (s := nu_setoid_l I hU.1)
       refine ⟨a, ha, fun z hz => ?_⟩
-      obtain ⟨w, hw, h⟩ := truth z hz
+      obtain_dep ⟨w, hw, h⟩ := truth z hz
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 普通超幂原始商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
@@ -124,14 +124,14 @@ theorem nu_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (images : ∀ i, Nu_image_d I hU.1 (ρ.bound i) (η.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
-  obtain ⟨r, hr⟩ := wt_collect_l (α := Nu_rep_m I κ)
+  obtain_dep ⟨r, hr⟩ := wt_collect_l (α := Nu_rep_m I κ)
     (P := fun i r => Nu_const_d I (ρ.bound i) r ∧ nu_class_l I hU.1 r = η.bound i) images
   obtain ⟨o⟩ := M.nonempty
   apply (nu_los_l hZFC hU φ hφ r η (fun i => (hr i).2.symm) o).trans
   constructor
   · rintro ⟨a, ha, truth⟩
-    obtain ⟨z, hz⟩ := hU.2.1 a ha
-    obtain ⟨w, hw, ht⟩ := truth z hz
+    obtain_dep ⟨z, hz⟩ := hU.2.1 a ha
+    obtain_dep ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).function.2 z (w i) (ρ.bound i) (hw i) ((hr i).1 z (hU.1.1 a ha z hz))
     exact (pure_closed_env_l φ hφ same).mp ht

@@ -17,8 +17,8 @@ open Definitional.Project InnerModel
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (C : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l C
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal δ) (rank : V_d I δ V) (wv : M.mem ω V)
@@ -39,17 +39,17 @@ theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
           Miso_over_d (extension_l M Z P R P G)
             (extension_l E (preserves_zf_l O Z h) D S D K)
             (Gval_d M P R P G) (fun x => Gval_d E D S D K (j x)) := by
-  obtain ⟨D,family⟩ := dense_family_l Z Q T w
+  obtain_dep ⟨D,family⟩ := dense_family_l Z Q T w
   obtain ⟨Q₀,power⟩ := ZF.exists_powerSet Z Q
   have dv := v_subset_mem_l I rank (v_power_mem_l I rank lim qv power) (B := D)
     (fun E hE => (power E).mpr (fun p hp => (((family E).mp hE).1 p hp).1))
-  obtain ⟨Y,yv,dy,wy⟩ := v_joint_bound_l I rank dv wv
-  obtain ⟨X,xv,yx,kx⟩ := v_joint_bound_l I rank yv kv
+  obtain_dep ⟨Y,yv,dy,wy⟩ := v_joint_bound_l I rank dv wv
+  obtain_dep ⟨X,xv,yx,kx⟩ := v_joint_bound_l I rank yv kv
   have dx : M.MemberSubset D X := fun x hx => yx x (dy x hx)
   have wx : M.MemberSubset ω X := fun x hx => yx x (wy x hx)
-  obtain ⟨S,A,_,stat⟩ := cs_all_exists_l I C hw X
-  obtain ⟨a,stationary,fine⟩ := fs_countable_fine_l Z hw stat.1 wx kx small
-  obtain ⟨B,pow⟩ := ZF.exists_powerSet Z X
+  obtain_dep ⟨S,A,_,stat⟩ := cs_all_exists_l I C hw X
+  obtain_dep ⟨a,stationary,fine⟩ := fs_countable_fine_l Z hw stat.1 wx kx small
+  obtain_dep ⟨B,pow⟩ := ZF.exists_powerSet Z X
   have av := v_subset_mem_l I rank (v_power_mem_l I rank lim xv pow)
     (fun x (hx : M.mem x a) => (pow x).mpr (stationary.2.1 x hx))
   have union := stationary.union_l I Z hw
@@ -62,26 +62,26 @@ theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
   let N := extension_l M Z P R P G
   let ZN := preserves_zf_l L Z g
   let J := kp_pair_l (ZF.modelsKP ZN)
-  obtain ⟨e,check,full,inj⟩ := check_map_l L Z g ga
+  obtain_dep ⟨e,check,full,inj⟩ := check_map_l L Z g ga
   have ground x := (gval_check_map_l L Z g ga e check x (e x)).mpr rfl
   have hwN := image_omega_l (hEN := ZN.1) e inj full Z (internal_foundation_l L Z g) hw
     (fun Y => KP.difference_exists_d (ZF.modelsKP ZN) Y (e ω))
-  obtain ⟨i,hi⟩ := ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
+  obtain_dep ⟨i,hi⟩ := ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
     (fun x hx => stat.2 x ((fine x).mp hx).1) e inj full ground
   obtain ⟨k,hk⟩ := ZF.exists_inclusionInjection ZN J (source := e D) (target := e X) (by
     intro y hy
     obtain ⟨x,hx,rfl⟩ := (full D y).mp hy
     exact (full X _).mpr ⟨x,dx x hx,rfl⟩)
-  obtain ⟨Y,pY,bound,small⟩ := gg_countable_dense_l (ZF.modelsKP Z) ZN e inj full O family hwN
+  obtain_dep ⟨Y,pY,bound,small⟩ := gg_countable_dense_l (ZF.modelsKP Z) ZN e inj full O family hwN
     (ZFC.dc_l J (preserves_zfc_l L C g) hwN) (ZF.exists_compositionInjection ZN J hk hi) hp nz
   -- 对实际小泛型取商，再由真值引理从其名字读回起始条件 p。
-  obtain ⟨τ,_,value⟩ := value_name_l Y
-  obtain ⟨b,_,_,_,_,_,_,_,_,_,gb,data,_⟩ :=
+  obtain_dep ⟨τ,_,value⟩ := value_name_l Y
+  obtain_dep ⟨b,_,_,_,_,_,_,_,_,_,gb,data,_⟩ :=
     gn_value_complete_l Z L O g ga value e inj full check small bound
-  obtain ⟨H,h,read,_,_,_,_,_,_,_,_,_,_,_,c,hc,j,_,_,jc,D',_,_,_,_,_,_,_,_,
+  obtain_dep ⟨H,h,read,_,_,_,_,_,_,_,_,_,_,_,c,hc,j,_,_,jc,D',_,_,_,_,_,_,_,_,
       _,_,_,_,_,_,_,_,_,J',_,_,_,_,O',g',_,_,_,_,_,_,_,iso⟩ := data.quotient_l Z g gb
-  obtain ⟨n,cn,_,_⟩ := zf_check_l M Z (g.proper a ga).1 p
+  obtain_dep ⟨n,cn,_,_⟩ := zf_check_l M Z (g.proper a ga).1 p
   have pH := (read p).mpr ⟨n,cn,(qval_mem_forcing_l L Z g (check p n cn) value).mpr pY⟩
-  exact ⟨H,h,pH,c,hc,j,jc,D',J',_,O',g',iso⟩
+  exact_pack ⟨H,h,pH,c,hc,j,jc,D',J',_,O',g',iso⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -15,15 +15,15 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 
-def Envs {bound free : SetContext} (env : Env 𝒩 bound free)
+noncomputable def Envs {bound free : SetContext} (env : Env 𝒩 bound free)
     (other : Env (canonical h𝒩) bound free) : Prop :=
   (∀ entry : Variable bound .set, mem 𝒩 (env.boundVal entry) (w 𝒩) ∧ env.boundVal entry = other.boundVal entry) ∧
   (∀ entry : Variable free .set, mem 𝒩 (env.freeVal entry) (w 𝒩) ∧ env.freeVal entry = other.freeVal entry)
 
-def Natural {bound free : SetContext} (term : SetTerm bound free) : Prop :=
+noncomputable def Natural {bound free : SetContext} (term : SetTerm bound free) : Prop :=
   ∀ env other, Envs h𝒩 env other → mem 𝒩 (term.eval env) (w 𝒩) ∧ term.eval env = term.eval other
 
-def Stable {bound free : SetContext} (formula : SetFormula bound free) : Prop :=
+noncomputable def Stable {bound free : SetContext} (formula : SetFormula bound free) : Prop :=
   ∀ env other, Envs h𝒩 env other → (formula.satisfies env ↔ formula.satisfies other)
 
 variable {h𝒩} {bound free : SetContext}
@@ -41,14 +41,14 @@ theorem numeral (number : Nat) : Natural h𝒩 (numₘ(number) : SetTerm bound f
 
 theorem successor {term : SetTerm bound free} (h : Natural h𝒩 term) : Natural h𝒩 (Sₘ(term)) := by
   intro env other hEnv
-  obtain ⟨hNat, hEq⟩ := h env other hEnv
+  obtain_dep ⟨hNat, hEq⟩ := h env other hEnv
   exact ⟨(omega_closed h𝒩).2 _ hNat, (successor_agrees h𝒩 _).trans (congrArg (suc (canonical h𝒩)) hEq)⟩
 
 theorem pairing {left right : SetTerm bound free} (hLeft : Natural h𝒩 left) (hRight : Natural h𝒩 right) :
     Natural h𝒩 (godel_pairₘ(left, right)) := by
   intro env other hEnv
-  obtain ⟨hl, el⟩ := hLeft env other hEnv
-  obtain ⟨hr, er⟩ := hRight env other hEnv
+  obtain_dep ⟨hl, el⟩ := hLeft env other hEnv
+  obtain_dep ⟨hr, er⟩ := hRight env other hEnv
   refine ⟨(PureSourceCoding.pairing_spec h𝒩 hl hr).1, ?_⟩
   change pair 𝒩 _ _ = pair (canonical h𝒩) _ _
   rw [PureSourceCoding.pairing_agrees h𝒩 hl hr, el, er]
@@ -56,8 +56,8 @@ theorem pairing {left right : SetTerm bound free} (hLeft : Natural h𝒩 left) (
 theorem exponentiation {left right : SetTerm bound free} (hLeft : Natural h𝒩 left) (hRight : Natural h𝒩 right) :
     Natural h𝒩 (left ^ₘ right) := by
   intro env other hEnv
-  obtain ⟨hl, el⟩ := hLeft env other hEnv
-  obtain ⟨hr, er⟩ := hRight env other hEnv
+  obtain_dep ⟨hl, el⟩ := hLeft env other hEnv
+  obtain_dep ⟨hr, er⟩ := hRight env other hEnv
   refine ⟨(PureSourceArithmetic.specification h𝒩 .exponentiation hl hr).1, ?_⟩
   change power 𝒩 _ _ = power (canonical h𝒩) _ _
   rw [PureSourceArithmetic.exponentiation_agrees h𝒩 hl hr, el, er]

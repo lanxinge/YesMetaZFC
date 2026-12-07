@@ -23,8 +23,8 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
   Automation.RelationalTranslation.Expansion.model reduct
 universe u
-local notation "σ₀" => Logic.Arithmetic.signature_m
-local notation "τ" => Nonlogical.BasicSetTheory.signature
+local_alias "σ₀" => Logic.Arithmetic.signature_m
+local_alias "τ" => Nonlogical.BasicSetTheory.signature
 variable {M : Structure.{0,0,0,u} ℒ}
 
 /-- 在原模型内部取真正的 ω 到 ω 的函数；全部内部输入遵守算术程序图。 -/
@@ -70,10 +70,10 @@ theorem program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
     rw [e] at t
     have e' := t.trans (graph_sat_m c η (.fvar (.there .here)) (.fvar .here))
     exact (spec a.val b.val).trans ⟨fun p => e'.mp p.2, fun p => ⟨b.property, e'.mpr p⟩⟩
-  obtain ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote Z I P ρ
+  obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote Z I P ρ
     (source := w N) (target := w N) (by
       intro x hx
-      obtain ⟨y, hy, _⟩ := exists_unique_m PA c ⟨x, hx⟩
+      obtain_dep ⟨y, hy, _⟩ := exists_unique_m PA c ⟨x, hx⟩
       exact ⟨y.val, (read ⟨x, hx⟩ y).mpr hy⟩) (by
       intro x hx y q hy hq
       let b : omega_l N := ⟨y, ((spec x y).mp hy).1⟩
@@ -98,16 +98,16 @@ theorem program_type_realize_m (h : Theory.Models M PureModel.theory) (p : code_
   let K := ZF.modelsKP Z
   let A := reduct_m (PureZFCModels.models h)
   have ω : R.IsOmega (w N) := (PureFinalArithmetic.omega_final h).symm ▸ PureNaturalInduction.omega_project h
-  obtain ⟨G, gf, ge⟩ := program_graph_m h p
+  obtain_dep ⟨G, gf, ge⟩ := program_graph_m h p
   have edge (k : Nat) : R.PairMember I (numeral N k) (numeral N (eval_l p k)) G := by
     have e := (ge (Arithmetic.Numeral.value_l (ℳ := A) k)
       (Arithmetic.Numeral.value_l (ℳ := A) (eval_l p k))).mpr (numeral_m (pure_models_pa_m h) p k)
     simpa only [numeral_val_m] using e
-  obtain ⟨f, hf, all⟩ := ct_realize_std_l I K (ZF.separates_l Z) ω nonstandard (by
+  obtain_dep ⟨f, hf, all⟩ := ct_realize_std_l I K (ZF.separates_l Z) ω nonstandard (by
     rintro d ⟨n, hn⟩
-    obtain ⟨f, hf, ht⟩ := finite n
+    obtain_dep ⟨f, hf, ht⟩ := finite n
     refine ⟨f, hf, fun i hi a e => ?_⟩
-    obtain ⟨k, hk⟩ := (num_members_l K.1 hn).mp hi
+    obtain_dep ⟨k, hk⟩ := (num_members_l K.1 hn).mp hi
     have q := (PureStandardCut.std_num_iff_m h k.val).mp hk
     have v := gf.1.2 i a (numeral N (eval_l p k.val)) e (q.symm ▸ edge k.val)
     exact v.symm ▸ ht k.val k.isLt)

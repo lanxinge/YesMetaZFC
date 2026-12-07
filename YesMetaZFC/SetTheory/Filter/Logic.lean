@@ -69,7 +69,7 @@ theorem iff_iff_l (hU : U.IsUltrafilter) (p q : I → Prop) :
       (U.imp_iff_l hU q p)).trans iff_def.symm))
 
 /-- 指定点上的主超滤；点由调用者给定，不从非空性选择。 -/
-def point_l (i : I) : Filter I := principal (fun j => j = i)
+noncomputable def point_l (i : I) : Filter I := principal (fun j => j = i)
 
 theorem point_mem_l (i : I) (p : I → Prop) : (point_l i).sets p ↔ p i :=
   ⟨fun h => h rfl, fun h _ hi => hi ▸ h⟩

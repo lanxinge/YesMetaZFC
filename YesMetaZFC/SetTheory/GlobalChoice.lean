@@ -43,10 +43,10 @@ theorem gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
   obtain ⟨U, hU⟩ := KP.exists_union (modelsKP hZF) A
   obtain ⟨C, hC⟩ := separation_exists_d hZF ψ ρ U
   refine ⟨C, fun a ha => ?_⟩
-  obtain ⟨x, hx, hm⟩ := hw.2.2.2.1 a (hA.1 a ha)
+  obtain_dep ⟨x, hx, hm⟩ := hw.2.2.2.1 a (hA.1 a ha)
   refine ⟨x, ⟨(hC x).mpr ⟨(hU x).mpr ⟨a, ha, hx⟩, (sat x).mpr ⟨a, ha, hx, hm⟩⟩, hx⟩, ?_⟩
   intro y hy
-  obtain ⟨b, hb, hyb, hmin⟩ := (sat y).mp ((hC y).mp hy.1).2
+  obtain_dep ⟨b, hb, hyb, hmin⟩ := (sat y).mp ((hC y).mp hy.1).2
   have eq : a = b := by
     apply Classical.byContradiction
     exact fun hn => hA.2 a ha b hb hn ⟨y, hy.2, hyb⟩

@@ -17,6 +17,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Tg_raw_archive_row_d (α : Type u) where
   i : α
   c : α
@@ -30,7 +31,7 @@ structure Tg_raw_archive_row_d (α : Type u) where
   q : α
   p : α
 
-def Tg_raw_archive_row_d.values_d {α : Type u} (s : Tg_raw_archive_row_d α) : Fin 11 → α :=
+noncomputable def Tg_raw_archive_row_d.values_d {α : Type u} (s : Tg_raw_archive_row_d α) : Fin 11 → α :=
   fun i => [s.i,s.c,s.X,s.R,s.w,s.η,s.C,s.L,s.U,s.q,s.p].get i
 
 theorem Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.values_d = b.values_d) : a = b := by
@@ -45,6 +46,7 @@ theorem Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.v
 theorem Tg_raw_archive_row_d.tuple_l (hKP : M.Models KP) (s : Tg_raw_archive_row_d M.Domain) :
     ∃ r, Rt_tuple_d s.values_d r := rt_tuple_exists_l hKP s.values_d
 
+set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Tg_raw_archive_frame_d (α : Type u) where
   o : α
   n : α
@@ -52,23 +54,23 @@ structure Tg_raw_archive_frame_d (α : Type u) where
   G : α
   L : α
 
-def Tg_raw_archive_row_d.link_d (f : Tg_raw_archive_frame_d M.Domain) (s : Tg_raw_archive_row_d M.Domain) : Prop :=
+noncomputable def Tg_raw_archive_row_d.link_d (f : Tg_raw_archive_frame_d M.Domain) (s : Tg_raw_archive_row_d M.Domain) : Prop :=
   M.mem s.i f.n ∧ Rd_entry_d s.i s.c f.Q ∧ It_map_d f.G f.o s.i s.p ∧ Rd_entry_d s.i s.L f.L
 
 variable (I : kpair_convention_l.Interpretation M)
 
-def Tg_raw_archive_links_d (f : Tg_raw_archive_frame_d M.Domain) (D : M.Domain) : Prop :=
+noncomputable def Tg_raw_archive_links_d (f : Tg_raw_archive_frame_d M.Domain) (D : M.Domain) : Prop :=
   ∀ m r, ∀ s : Tg_raw_archive_row_d M.Domain, M.PairMember I m r D → Rt_tuple_d s.values_d r → s.link_d f
 
 /-- 保存短图与三个事件坐标使用同一个原共同图；低层根约束不混入事件核心。 -/
-def Tg_raw_saved_view_d (X R w U q g N S w' C c e a b z m h : M.Domain) : Prop :=
+noncomputable def Tg_raw_saved_view_d (X R w U q g N S w' C c e a b z m h : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d X R w U q v ∧
     ∃ n t κ u, M.PairMember I m n z ∧ M.PairMember I (v 41) t g ∧
       M.PairMember I (v 15) κ g ∧ M.PairMember I (v 11) u g ∧
       Tg_trace_d I N S w' C c e a n h t κ u ∧
       ∃ s, M.PairMember I (v 40) s g ∧ Tg_play_d I N S C c b h s
 
-def Tg_raw_archive_entry_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r : M.Domain) : Prop :=
+noncomputable def Tg_raw_archive_entry_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r : M.Domain) : Prop :=
   ∃ s : Tg_raw_archive_row_d M.Domain, Rt_tuple_d s.values_d r ∧
     Smdl_d I s.c s.X s.R ∧ Tg_saved_d I s.w s.X s.R s.η s.C s.L s.U s.q ∧
     (∃ z₀, Rr_layer_d I Ω s.X s.R s.w z₀) ∧
@@ -79,7 +81,7 @@ def Tg_raw_archive_entry_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a
       (Rd_entry_d l χ S ∨ l = χ) ∧ Tg_root_square_d D₀ s.p p g ∧
       Tg_raw_saved_view_d I s.X s.R s.w s.U s.q g N S w C c e a b z m h
 
-def Tg_raw_archive_views_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h : M.Domain) : Prop :=
+noncomputable def Tg_raw_archive_views_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h : M.Domain) : Prop :=
   ∀ m r, M.PairMember I m r D → Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r
 
 /-- 空原档案是根初态的真实列实例。 -/
@@ -105,7 +107,7 @@ theorem Tg_raw_archive_entry_d.read_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S �
     ∃ l V Γ g, Ic_common_d I row.X row.R N S row.L l row.U V Γ g ∧
       (Rd_entry_d l χ S ∨ l = χ) ∧ Tg_root_square_d D₀ row.p p g ∧
       Tg_raw_saved_view_d I row.X row.R row.w row.U row.q g N S w C c e a b z m h := by
-  obtain ⟨s,code,rest⟩ := entry
+  obtain_dep ⟨s,code,rest⟩ := entry
   have eq := Tg_raw_archive_row_d.eq_l (rt_tuple_inj_l code tuple)
   exact eq ▸ rest
 
@@ -137,7 +139,7 @@ theorem Tg_raw_archive_links_d.extend_l {f f' : Tg_raw_archive_frame_d M.Domain}
     (maps : ∀ i p, M.mem i f.n → It_map_d f.G f.o i p → It_map_d f'.G f'.o i p)
     (levels : ∀ i L, Rd_entry_d i L f.L → Rd_entry_d i L f'.L) : Tg_raw_archive_links_d I f' D := by
   intro m r s hr code
-  obtain ⟨hi,node,root,level⟩ := old m r s hr code
+  obtain_dep ⟨hi,node,root,level⟩ := old m r s hr code
   exact ⟨grow s.i hi,models _ _ node,maps _ _ hi root,levels _ _ level⟩
 
 /-- 读取已选同一张图时，只用该图的函数性识别原事件坐标。 -/
@@ -149,7 +151,7 @@ theorem Tg_raw_saved_view_d.read_l (hE : Extensional M)
     (it : M.PairMember I (v 41) t g) (iκ : M.PairMember I (v 15) κ g) (iu : M.PairMember I (v 11) u g) :
     Tg_trace_d I N S w' C c e a n h t κ u ∧
       ∃ s, M.PairMember I (v 40) s g ∧ Tg_play_d I N S C c b h s := by
-  obtain ⟨p,cp,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,s,is,play⟩ := view
+  obtain_dep ⟨p,cp,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,s,is,play⟩ := view
   have eq := cp.inj_l I hE code
   have pt : p 41 = v 41 := congrFun eq 43
   have pκ : p 15 = v 15 := congrFun eq 17
@@ -162,7 +164,7 @@ theorem Tg_raw_saved_view_d.read_l (hE : Extensional M)
     s,ps ▸ is,play⟩
 
 variable (hZF : M.Models ZF)
-local notation "J" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原边搬运事件，复合图读取保存坐标，二者使用同一实际像。 -/
 private theorem tg_raw_view_image_l
@@ -172,10 +174,10 @@ private theorem tg_raw_view_image_l
     (square : ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j))
     (member : Rd_entry_d H C' T) (keep : ∀ x, M.mem x Y → Rd_entry_d x h' T → Rd_entry_d x H T) :
     Tg_raw_saved_view_d J X R w U q g' Y T wy C' c' e' a' b' z' m H := by
-  obtain ⟨v,code,n,t,κ,u,index,it,iκ,iu,trace,s,is,play⟩ := view
-  obtain ⟨n',t',κ',u',in',it',iκ',iu',index',carry⟩ := move.1 n t κ u trace
-  obtain ⟨s',is',carry_play⟩ := move.2 s play
-  exact ⟨v,code,n',t',κ',u',index' m index,(square (v 41) t t' it).mpr it',
+  obtain_dep ⟨v,code,n,t,κ,u,index,it,iκ,iu,trace,s,is,play⟩ := view
+  obtain_dep ⟨n',t',κ',u',in',it',iκ',iu',index',carry⟩ := move.1 n t κ u trace
+  obtain_dep ⟨s',is',carry_play⟩ := move.2 s play
+  exact_pack ⟨v,code,n',t',κ',u',index' m index,(square (v 41) t t' it).mpr it',
     (square (v 15) κ κ' iκ).mpr iκ',(square (v 11) u u' iu).mpr iu',carry H member keep,
     s',(square (v 40) s s' is).mpr is',carry_play H member keep⟩
 
@@ -198,16 +200,16 @@ theorem Tg_raw_archive_views_d.step_l
     Tg_raw_archive_views_d J Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p' D P S ν w' C' c' e' a' b' z' H := by
   intro m r entry
   have stored := old m r entry
-  obtain ⟨row,code,_⟩ := stored
-  obtain ⟨model,saved,numbers,name,base,cofinal,l,W,Δ,g,common,upper,roots,view⟩ :=
+  obtain_dep ⟨row,code,_⟩ := stored
+  obtain_dep ⟨model,saved,numbers,name,base,cofinal,l,W,Δ,g,common,upper,roots,view⟩ :=
     Tg_raw_archive_entry_d.read_l J (old m r entry) code
   have low : Rd_entry_d l κ.val R := upper.elim
     (fun h => (v_ordinal_l (kp_pair_l hN) rank).transitive
       ⟨χ,(mn.2.2.2 χ κ.val bound).1⟩ bound ⟨l,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain ⟨l',W',g',next,below',graph⟩ := step.native_archive_step_l hZF mn mp hN ext κ K rank below square
+  obtain_dep ⟨l',W',g',next,below',graph⟩ := step.native_archive_step_l hZF mn mp hN ext κ K rank below square
     row.X row.R row.L l row.U W Δ g common low
-  exact ⟨row,code,model,saved,numbers,name,base,cofinal,l',W',Δ,g',next,Or.inl below',
+  exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',W',Δ,g',next,Or.inl below',
     roots.comp_l (common.graph_comp_l hZF next graph) root,
     tg_raw_view_image_l hZF view move graph member keep⟩
 
@@ -239,15 +241,15 @@ theorem Tg_raw_archive_views_d.advance_l
   have ordinal := limit.1.mem (show N₀.mem ⟨κ,(mn.2.2.2 κ μ below).1⟩ ⟨μ,first.left_rank.1⟩ from below)
   intro m r entry
   have stored := old m r entry
-  obtain ⟨row,code,_⟩ := stored
-  obtain ⟨model,saved,numbers,name,base,cofinal,l₀,B,D₀,g,common,upper,roots,view⟩ :=
+  obtain_dep ⟨row,code,_⟩ := stored
+  obtain_dep ⟨model,saved,numbers,name,base,cofinal,l₀,B,D₀,g,common,upper,roots,view⟩ :=
     Tg_raw_archive_entry_d.read_l J (old m r entry) code
   have low : Rd_entry_d l₀ κ R := upper.elim
     (fun h => ordinal.transitive ⟨χ,(mn.2.2.2 χ κ bound).1⟩ bound ⟨l₀,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain ⟨l',B',g',next,below',graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP ext
+  obtain_dep ⟨l',B',g',next,below',graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP ext
     κ₀ K rank point below above inverse square row.X row.R row.L l₀ row.U B D₀ g common low
-  exact ⟨row,code,model,saved,numbers,name,base,cofinal,l',B',D₀,g',next,Or.inl below',
+  exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',B',D₀,g',next,Or.inl below',
     roots.comp_l (common.graph_comp_l hZF next graph) root,
     tg_raw_view_image_l hZF view move graph member keep⟩
 

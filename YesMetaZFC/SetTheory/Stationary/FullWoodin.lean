@@ -15,8 +15,8 @@ open Definitional.Project InnerModel Internal LargeCardinal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (ZC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l ZC
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "Z" => ZFC.models_zf_l ZC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
     (hw : M.IsOmega ω) (woodin : Woodin_d I δ) (rank : V_d I δ V)
@@ -41,7 +41,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   subst w
   let O := ft_order_l Z carrier order
   let E := extension_l M Z P R P G
-  obtain ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
+  obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
     fe_extension_model_l ZC hw rank carrier order g above regular strong cofinal O
   have hE := preserves_zf_l O Z g
   have height := fe_p_height_cofinal_l ZC hw rank carrier order g hE e inj full quot iso above regular strong cofinal
@@ -52,8 +52,8 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   have traces D (hD : M.mem D V) : ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y :=
     fe_inacc_bounded_generic_l ZC hw rank carrier order g hE e inj full quot iso above regular strong hD
   have subsets μ (μδ : M.mem μ δ) y (hy : E.MemberSubset y (e μ)) : E.mem y U := by
-    obtain ⟨D,K,dV,kV,read⟩ := ft_bounded_decisions_l ZC hw woodin rank carrier order g μδ e ground y
-    obtain ⟨H,hU,hH⟩ := traces K kV
+    obtain_dep ⟨D,K,dV,kV,read⟩ := ft_bounded_decisions_l ZC hw woodin rank carrier order g μδ e ground y
+    obtain_dep ⟨H,hU,hH⟩ := traces K kV
     let N := rt_model_l U nU
     let ZN := ZFC.models_zf_l model
     let m : N.Domain := ⟨e μ,cover _ ((full V _).mpr ⟨μ,ZF.v_ordinal_mem_l I Z rank μδ,rfl⟩)⟩
@@ -64,7 +64,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
     have sat x : φ.denote ρ x ↔ ∃ p, N.mem p h ∧ Rd_entry_d x p l := by
       simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ZN.1]
       rfl
-    obtain ⟨s,sep⟩ := ZF.separation_exists_d ZN φ ρ m
+    obtain_dep ⟨s,sep⟩ := ZF.separation_exists_d ZN φ ρ m
     have inside x (hx : E.mem x (e μ)) : E.mem x U := iso.transitive (e μ) m.property x hx
     have entry := YesMetaZFC.SetTheory.Internal.rt_entry_l iso.transitive nU hE.1
     have old := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
@@ -74,7 +74,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
       have mat : (∃ p : N.Domain, N.mem p h ∧ Rd_entry_d t p l) ↔ ∃ a, M.mem a K ∧ G a ∧ Rd_entry_d n a D := by
         constructor
         · rintro ⟨p,hp,np⟩
-          obtain ⟨a,ak,ga,eq⟩ := (hH p.val).mp hp
+          obtain_dep ⟨a,ak,ga,eq⟩ := (hH p.val).mp hp
           exact ⟨a,ak,ga,(old n a D).mpr (eq.symm ▸ (entry _ _ _).mp np)⟩
         · rintro ⟨a,ak,ga,na⟩
           have ah := (hH (e a)).mpr ⟨a,ak,ga,rfl⟩
@@ -83,7 +83,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
       exact (sat t).trans (mat.trans (read n hn).symm)
     have eq := hE.1.eq_of_same_members s.val y (fun x => ⟨fun hx => by
       let t : N.Domain := ⟨x,iso.transitive s.val s.property x hx⟩
-      obtain ⟨hm,hs⟩ := (sep t).mp hx
+      obtain_dep ⟨hm,hs⟩ := (sep t).mp hx
       exact (equation x hm).mp hs,fun hx => by
         have hm := hy x hx
         exact (sep ⟨x,inside x hm⟩).mpr ⟨hm,(equation x hm).mpr hx⟩⟩)
@@ -100,12 +100,12 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
     refine ⟨KP.ordinal_of_transitive_l (ZF.modelsKP hE) trans (fun x hx => ((height x).mpr hx).2),
       ⟨e α,(full δ _).mpr ⟨α,αδ,rfl⟩⟩,fun x hx => ?_⟩
     obtain ⟨a,aδ,rfl⟩ := (full δ x).mp hx
-    obtain ⟨b,bδ,ab⟩ := lim.2.2 a aδ
+    obtain_dep ⟨b,bδ,ab⟩ := lim.2.2 a aδ
     exact ⟨e b,(full δ _).mpr ⟨b,bδ,rfl⟩,(full b _).mpr ⟨a,ab,rfl⟩⟩
   have rU := rt_rank_of_ordinal_subsets_l hE iso.transitive nU model δE height (by
     intro a y ha oa sub
     obtain ⟨μ,μδ,rfl⟩ := (full δ a).mp ((height a).mp ⟨ha,oa⟩)
     exact subsets μ μδ y sub)
-  exact ⟨e,inj,full,ground,U,iso.transitive,cover,δE,rU,height,nU,model,traces,subsets,A,q,C,L,f,quot,iso⟩
+  exact_pack ⟨e,inj,full,ground,U,iso.transitive,cover,δE,rU,height,nU,model,traces,subsets,A,q,C,L,f,quot,iso⟩
 
 end YesMetaZFC.SetTheory.Stationary

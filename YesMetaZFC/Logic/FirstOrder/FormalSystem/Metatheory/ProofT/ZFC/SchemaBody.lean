@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomEncode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaTerm
+import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 模式正文的完整递归识别
 
@@ -35,8 +36,8 @@ theorem decode_spec (depth : Nat) (input : Tree) :
     exact ⟨by simp only [Formula.FreeClosed] , rfl⟩
   case case3 | case4 | case12 =>
     intro result h
-    obtain ⟨left, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨right, hRight, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨left, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨right, hRight, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     obtain ⟨hLeftClosed, rfl⟩ := term_decode_spec hLeft
     obtain ⟨hRightClosed, rfl⟩ := term_decode_spec hRight
@@ -46,7 +47,7 @@ theorem decode_spec (depth : Nat) (input : Tree) :
     · simp [ProjectEncode.formula, Project.Formula.extensionalEq, Project.Formula.subset]
   case case5 depth body ih | case10 depth body ih | case11 depth body ih =>
     intro result h
-    obtain ⟨decoded, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨decoded, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
     cases hResult
     obtain ⟨hClosed, rfl⟩ := ih _ hBody
     exact ⟨by simpa only [Formula.FreeClosed] using hClosed, rfl⟩
@@ -55,8 +56,8 @@ theorem decode_spec (depth : Nat) (input : Tree) :
      | case8 depth left right ihLeft ihRight
      | case9 depth left right ihLeft ihRight =>
     intro result h
-    obtain ⟨decodedLeft, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨decodedRight, hRight, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨decodedLeft, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨decodedRight, hRight, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     obtain ⟨hLeftClosed, rfl⟩ := ihLeft _ hLeft
     obtain ⟨hRightClosed, rfl⟩ := ihRight _ hRight
@@ -72,7 +73,7 @@ theorem decode_eq_some_iff (depth : Nat) (input : Tree) (result : Project.Formul
     exact ProjectEncode.formula_roundtrip result hClosed
 
 /-- 识别实际解码器的成功；没有外部深度或长度截断。 -/
-def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.formula depth input).isSome
+noncomputable def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.formula depth input).isSome
 
 theorem check_eq_true_iff (depth : Nat) (input : Tree) :
     check depth input = true ↔
@@ -112,7 +113,7 @@ theorem binarySchema_isSome (parameterCount : Nat) (input : Tree) :
       simp only [bind, Option.bind_some, dite_eq_left (decode_spec _ _ _ h).1, Option.isSome_some]
 
 /-- 直接恢复当前类型安全内核的 AST，闭性证明来自实际解码结果。 -/
-def intrinsic (depth : Nat) (input : Tree) :
+noncomputable def intrinsic (depth : Nat) (input : Tree) :
     Option (SetFormula (QuineEncoding.project_bound_context depth) []) :=
   match h : ProjectDecode.formula depth input with
   | none => none

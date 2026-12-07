@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.Division
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 任意 PA 模型的带余除法
 
@@ -13,7 +14,7 @@ universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-def graph_l (n d q r : num_l ℳ) : Prop := add_l (mul_l q d) r = n ∧ lt_l r d
+noncomputable def graph_l (n d q r : num_l ℳ) : Prop := add_l (mul_l q d) r = n ∧ lt_l r d
 
 theorem graph_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     (n d q r : Term signature_m Γ Δ .num) :
@@ -46,7 +47,7 @@ theorem exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   · refine ⟨zero_l ℳ, zero_l ℳ, ?_, hd₁⟩
     exact (Q.add_zero_m hQ _).trans (zero_mul_m (PA.qf_models_m hPA) d)
   · intro n hn
-    obtain ⟨q, r, h, hr⟩ := hn
+    obtain_dep ⟨q, r, h, hr⟩ := hn
     rcases le_cases_m (PA.qf_models_m hPA) hr with hr | hr
     · refine ⟨succ_l q, zero_l ℳ, ?_, hd₁⟩
       calc
@@ -95,7 +96,7 @@ theorem divisor_ne_zero_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 theorem exists_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     (n d : num_l ℳ) (hd : d ≠ zero_l ℳ) :
     ∃ q r, graph_l n d q r ∧ ∀ a b, graph_l n d a b → a = q ∧ b = r := by
-  obtain ⟨q, r, h⟩ := exists_m hPA n d hd
+  obtain_dep ⟨q, r, h⟩ := exists_m hPA n d hd
   exact ⟨q, r, h, fun a b h₁ => unique_m hPA h₁ h⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Division

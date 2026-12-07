@@ -13,7 +13,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem sc_compose_raw_l {ω c' Y S : M.Domain}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (theory : Sc_theory_d I ω Y S)
@@ -23,7 +23,7 @@ theorem sc_compose_raw_l {ω c' Y S : M.Domain}
     ∃ g : (smdl_structure_l I (R := S) model.2.1).Domain, Cp0_d A B C t f g := by
   let N := smdl_structure_l I (R := S) model.2.1
   let ρ : Env N 0 := ⟨Fin.elim0, fun _ => A⟩
-  obtain ⟨P, prod⟩ := (theory.algebra model.2.1 ρ).1.2.2.1 A C
+  obtain_dep ⟨P, prod⟩ := (theory.algebra model.2.1 ρ).1.2.2.1 A C
   change Formula.satisfies (((ρ.push A).push C).push P) (ri_image_m .prod (.bound 2) (.bound 1) .newest) at prod
   simp only [ri_image_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, ri_value_sat_l en, ri_guard_sat_l en,
@@ -38,34 +38,34 @@ theorem sc_compose_raw_l {ω c' Y S : M.Domain}
       ∃ y, N.mem y B ∧ Rd_entry_d x y t ∧ Rd_entry_d y z f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l en, rd_entry0_sat_l en]; rfl
-  obtain ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
-  obtain ⟨g₀, hg, sep⟩ := sc_separate_raw_l I hZF hω model theory model identity φ η P
+  obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
+  obtain_dep ⟨g₀, hg, sep⟩ := sc_separate_raw_l I hZF hω model theory model identity φ η P
   let g : N.Domain := ⟨g₀, hg⟩
   have graph x z : Rd_entry_d x z g ↔ N.mem x A ∧ N.mem z C ∧
       ∃ y, N.mem y B ∧ Rd_entry_d x y t ∧ Rd_entry_d y z f := by
     constructor
     · rintro ⟨p, pair, hp⟩
-      obtain ⟨u, hu, v, hv, pv, point⟩ := (read p).mp ((sep p).mp hp).2
+      obtain_dep ⟨u, hu, v, hv, pv, point⟩ := (read p).mp ((sep p).mp hp).2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l N pv pair
       exact ⟨hu, hv, point⟩
     · rintro ⟨hx, hz, point⟩
-      obtain ⟨p, hp, pair⟩ := prod.2 x hx z hz trivial
+      obtain_dep ⟨p, hp, pair⟩ := prod.2 x hx z hz trivial
       exact ⟨p, pair, (sep p).mpr ⟨hp, (read p).mpr ⟨x, hx, z, hz, pair, point⟩⟩⟩
   have point x (hx : N.mem x A) : ∃ y, N.mem y B ∧ ∃ z, N.mem z C ∧
       Rd_entry_d x y t ∧ Rd_entry_d y z f ∧ Rd_entry_d x z g := by
-    obtain ⟨y, hy, hxy⟩ := ft.2.1 x hx
-    obtain ⟨z, hz, hyz⟩ := ff.2.1 y hy
-    exact ⟨y, hy, z, hz, hxy, hyz, (graph x z).mpr ⟨hx, hz, y, hy, hxy, hyz⟩⟩
+    obtain_dep ⟨y, hy, hxy⟩ := ft.2.1 x hx
+    obtain_dep ⟨z, hz, hyz⟩ := ff.2.1 y hy
+    exact_pack ⟨y, hy, z, hz, hxy, hyz, (graph x z).mpr ⟨hx, hz, y, hy, hxy, hyz⟩⟩
   refine ⟨g, ⟨?_, ?_, ?_⟩, point⟩
   · intro p hp
-    obtain ⟨x, hx, z, hz, pair, _⟩ := (read p).mp ((sep p).mp hp).2
+    obtain_dep ⟨x, hx, z, hz, pair, _⟩ := (read p).mp ((sep p).mp hp).2
     exact ⟨x, hx, z, hz, pair⟩
   · intro x hx
-    obtain ⟨_, _, z, hz, _, _, hxz⟩ := point x hx
+    obtain_dep ⟨_, _, z, hz, _, _, hxz⟩ := point x hx
     exact ⟨z, hz, hxz⟩
   · intro x hx y hy z hz hxy hxz
-    obtain ⟨u, hu, hxu, huy⟩ := ((graph x y).mp hxy).2.2
-    obtain ⟨v, hv, hxv, hvz⟩ := ((graph x z).mp hxz).2.2
+    obtain_dep ⟨u, hu, hxu, huy⟩ := ((graph x y).mp hxy).2.2
+    obtain_dep ⟨v, hv, hxv, hvz⟩ := ((graph x z).mp hxz).2.2
     have eq := ft.2.2 x hx u hu v hv hxu hxv
     exact ff.2.2 u hu y hy z hz huy (eq.symm ▸ hvz)
 
@@ -81,8 +81,8 @@ theorem rf_pull_exists_l {ω c X R c' Y S q f : M.Domain}
     (ft : Fn0_d A B t) (ff : Rf_fun_d I Y S B.val f) : ∃ g, Rf_pull_d hZF Y S A.val t.val f g := by
   have en := ext.native_l I model.2.1
   let F : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨f, ff.mem_l I⟩
-  obtain ⟨C, fn⟩ := (rf_fun_native_l I model.2.1 en B F).mp ff
-  obtain ⟨g, comp⟩ := sc_compose_raw_l hZF hω model (theory.map_l I hZF hω hm model hq) en A B C t F ft fn
+  obtain_dep ⟨C, fn⟩ := (rf_fun_native_l I model.2.1 en B F).mp ff
+  obtain_dep ⟨g, comp⟩ := sc_compose_raw_l hZF hω model (theory.map_l I hZF hω hm model hq) en A B C t F ft fn
   refine ⟨g.val, (rf_fun_native_l I model.2.1 en A g).mpr ⟨C, comp.1⟩, fun x y z hz ht => ?_⟩
   let a : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨x, (ht.bounds_l I).1⟩
   let b : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨y, (ht.bounds_l I).2.1⟩

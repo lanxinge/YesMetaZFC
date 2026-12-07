@@ -9,7 +9,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def co_fixed_core_m : Formula 1 0 :=
+private noncomputable def co_fixed_core_m : Formula 1 0 :=
   .conj Axioms.extensionality.formula (.conj Axioms.emptySet.formula
     (.conj Axioms.pairing.formula (.conj Axioms.union.formula
       (.conj Axioms.infinity.formula Axioms.foundation.formula))))
@@ -41,21 +41,21 @@ private theorem co_fixed_core_l (ext : Extensional M) (ρ : Env M 0) (sep : Sep_
       refine (Formula.satisfies_forallClosure_iff g (Axioms.Schema.separationCore φ)).mpr fun v => ?_
       exact (Axioms.Schema.separation_sat_iff_d ⟨v,g⟩ φ).mpr (sep φ ⟨v,g⟩)
   · intro h
-    exact ⟨h.2 _ .extensionality,h.2 _ .emptySet,h.2 _ .pairing,h.2 _ .union,h.2 _ .infinity,h.2 _ .foundation⟩
+    exact_pack ⟨h.2 _ .extensionality,h.2 _ .emptySet,h.2 _ .pairing,h.2 _ .union,h.2 _ .infinity,h.2 _ .foundation⟩
 
 variable (J : kpair_convention_l.Interpretation M) in
 private set_predicate Co_circle_fixed_d / co_circle_fixed_m (κ) in M using J :=
   ⟪(∀ A, ∃ ν f, Formula.satisfies_isOrdinal_iff(ν) ∧ Formula.satisfies_isBijectionFromTo_iff(f,ν,A)) ∧
     ∃ P Q, Formula.satisfies_isPowerSet_iff(P,κ) ∧ Formula.satisfies_isPowerSet_iff(Q,P)⟫
 
-def co_circle_axioms_m : Formula 1 1 :=
+noncomputable def co_circle_axioms_m : Formula 1 1 :=
   .conj (co_fixed_core_m.rename Fin.elim0) (co_circle_fixed_m .newest)
 
 @[local simp] theorem co_circle_axioms_closed_l : co_circle_axioms_m.FreeClosed :=
   ⟨(Definitional.Formula.freeClosed_rename _ _).mpr co_fixed_core_closed_l,co_circle_fixed_m_freeClosed _ rfl⟩
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一传递模型的固定公理、全分离、选择、双幂集及类树分支均用背景集合检验。 -/
 set_predicate Co_circle_code_d / co_circle_code_m (ω X R κ) in M using Z, I, Z.1 :=
@@ -101,7 +101,7 @@ theorem co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
   have branch := mb_branch_code_iff_l Z wf hw src tr kX
   constructor
   · rintro ⟨base,hs,hb⟩
-    obtain ⟨b,choice,power⟩ := sat.mp base
+    obtain_dep ⟨b,choice,power⟩ := sat.mp base
     exact ⟨(co_fixed_core_l ext ρ (sep.mp hs)).mp b,choice,power,branch.mp hb⟩
   · intro h
     have hs : Sep_schema_d L := Co_zf_core_d.separates_l h.core
@@ -122,7 +122,7 @@ theorem co_circle_code_kp_l {ω c X R κ : M.Domain} (hw : M.IsOmega ω)
   have pair a b (aX : M.mem a X) (bX : M.mem b X) : ∃ p, M.mem p X ∧ Pair_d M p a b := by
     let a₀ : L.Domain := ⟨a,aX⟩
     let b₀ : L.Domain := ⟨b,bX⟩
-    obtain ⟨p,pair⟩ := (Axioms.satisfies_pairing_iff ρ.free).mp (core.2 _ .pairing ρ.free) a₀ b₀
+    obtain_dep ⟨p,pair⟩ := (Axioms.satisfies_pairing_iff ρ.free).mp (core.2 _ .pairing ρ.free) a₀ b₀
     refine ⟨p.val,p.property,fun x => ⟨fun xp => ?_,fun h => ?_⟩⟩
     · let x₀ : L.Domain := ⟨x,tr p.val p.property x xp⟩
       exact ((pair x₀).mp ((mem x₀ p).mpr xp)).elim (fun h => .inl (congrArg Subtype.val (ext.eq_of_same_members _ _ h)))
@@ -132,10 +132,10 @@ theorem co_circle_code_kp_l {ω c X R κ : M.Domain} (hw : M.IsOmega ω)
       · exact (mem b₀ p).mp ((pair b₀).mpr (.inr (fun _ => Iff.rfl)))
   have union a (aX : M.mem a X) : ∃ p, M.mem p X ∧ M.IsUnionOf p a := by
     let a₀ : L.Domain := ⟨a,aX⟩
-    obtain ⟨p,union⟩ := (Axioms.satisfies_union_iff ρ.free).mp (core.2 _ .union ρ.free) a₀
+    obtain_dep ⟨p,union⟩ := (Axioms.satisfies_union_iff ρ.free).mp (core.2 _ .union ρ.free) a₀
     refine ⟨p.val,p.property,fun x => ⟨fun xp => ?_,fun ⟨y,ya,xy⟩ => ?_⟩⟩
     · let x₀ : L.Domain := ⟨x,tr p.val p.property x xp⟩
-      obtain ⟨y,ya,xy⟩ := (union x₀).mp ((mem x₀ p).mpr xp)
+      obtain_dep ⟨y,ya,xy⟩ := (union x₀).mp ((mem x₀ p).mpr xp)
       exact ⟨y.val,(mem y a₀).mp ya,(mem x₀ y).mp xy⟩
     · let y₀ : L.Domain := ⟨y,tr a aX y ya⟩
       let x₀ : L.Domain := ⟨x,tr y y₀.property x xy⟩
@@ -182,7 +182,7 @@ theorem co_native_models_image_l {𝒯 : Theory} (ext : Extensional N) (h : M.Mo
 private theorem co_branch_image_l (ext : Extensional M) (ext' : Extensional N)
     {κ : M.Domain} (branch : Mb_branch_schema_d M κ) : Mb_branch_schema_d N (f κ) := by
   intro n T R H η
-  obtain ⟨g,eg⟩ := Classical.axiomOfChoice onto
+  obtain_dep ⟨g,eg⟩ := Classical.axiomOfChoice onto
   let ρ : Env M n := ⟨fun i => g (η.bound i),fun i => g (η.free i)⟩
   let φ := mb_class_branch_m T R H (fun i => .bound i.succ) (.bound (0 : Fin (n + 1)))
   have source : Formula.satisfies (ρ.push κ) φ :=
@@ -201,7 +201,7 @@ theorem co_circle_image_l (p : M.Models KP) (q : N.Models KP)
   let ρ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
   have old := (co_circle_fixed_sat_l (kp_pair_l p) p.1 ρ .newest).mpr ⟨h.choice,h.double_power⟩
   have new := (formula_image_l f onto rel (co_circle_fixed_m .newest) ρ).mp old
-  obtain ⟨choice,pow⟩ := (co_circle_fixed_sat_l (kp_pair_l q) q.1 (image_env_l f ρ) .newest).mp new
+  obtain_dep ⟨choice,pow⟩ := (co_circle_fixed_sat_l (kp_pair_l q) q.1 (image_env_l f ρ) .newest).mp new
   exact ⟨co_native_models_image_l f onto rel q.1 h.core,choice,pow,co_branch_image_l f onto rel p.1 q.1 h.branch⟩
 
 end

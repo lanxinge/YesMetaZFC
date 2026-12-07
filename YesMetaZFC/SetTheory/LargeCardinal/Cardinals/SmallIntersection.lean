@@ -35,12 +35,12 @@ theorem nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F : M.Doma
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
   have single := (fn0_function_l (ZF.modelsKP hZF) family).1.2
-  obtain ⟨G, hG, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
+  obtain_dep ⟨G, hG, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := μ) (target := U) (by
       intro ξ _
       by_cases hx : ∃ a, Rd_entry_d a ξ e
       · obtain ⟨a, ha⟩ := hx
-        obtain ⟨A, _, hA⟩ := family.2.1 a (index.1.input_mem_of_pairMember ha)
+        obtain_dep ⟨A, _, hA⟩ := family.2.1 a (index.1.input_mem_of_pairMember ha)
         exact ⟨A, (sat ξ A).mpr (.inl ⟨a, ha, hA⟩)⟩
       · exact ⟨κ, (sat ξ κ).mpr (.inr ⟨hx, rfl⟩)⟩)
     (by
@@ -58,13 +58,13 @@ theorem nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F : M.Doma
       rcases (sat ξ A).mp ha with ⟨a, _, hA⟩ | ⟨_, rfl⟩
       · exact (family.bound_l hA).2
       · exact hκU)
-  obtain ⟨H, hHU, intersection⟩ := complete μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
+  obtain_dep ⟨H, hHU, intersection⟩ := complete μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
   refine ⟨H, hHU, fun x => (intersection x).trans ?_⟩
   apply and_congr_right
   intro hxκ
   constructor
   · intro hx a A ha
-    obtain ⟨ξ, hξ, he⟩ := index.1.2.2 a (family.bound_l ha).1
+    obtain_dep ⟨ξ, hξ, he⟩ := index.1.2.2 a (family.bound_l ha).1
     have hξA : Rd_entry_d ξ A G := (read ξ A).mpr ⟨hξ, (sat ξ A).mpr (.inl ⟨a, he, ha⟩)⟩
     exact hx ξ hξ A (family.bound_l ha).2 hξA
   · intro hx ξ hξ A _ hξA

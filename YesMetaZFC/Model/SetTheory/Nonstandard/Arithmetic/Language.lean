@@ -6,17 +6,17 @@ namespace YesMetaZFC.Model.SetTheory.OmegaArithmetic
 open Logic FirstOrder
 set_option autoImplicit false
 
-local notation "σ₀" => Logic.Arithmetic.signature_m
-local notation "τ" => Nonlogical.BasicSetTheory.signature
+local_alias "σ₀" => Logic.Arithmetic.signature_m
+local_alias "τ" => Nonlogical.BasicSetTheory.signature
 
-abbrev ctx_m (Γ : SortContext σ₀) : SortContext τ := Γ.map (fun _ => .set)
+noncomputable abbrev ctx_m (Γ : SortContext σ₀) : SortContext τ := Γ.map (fun _ => .set)
 
-def var_m {Γ : SortContext σ₀} {s : Logic.Arithmetic.sort_m} :
+noncomputable def var_m {Γ : SortContext σ₀} {s : Logic.Arithmetic.sort_m} :
     Variable Γ s → Variable (ctx_m Γ) .set
   | .here => .here
   | .there v => .there (var_m v)
 
-def app_m {Γ Δ : SortContext σ₀} (f : Logic.Arithmetic.func_m) :
+noncomputable def app_m {Γ Δ : SortContext σ₀} (f : Logic.Arithmetic.func_m) :
     Arguments τ (ctx_m Γ) (ctx_m Δ) (ctx_m ((σ₀).funcDomain f)) →
       Term τ (ctx_m Γ) (ctx_m Δ) .set :=
   match f with
@@ -26,23 +26,23 @@ def app_m {Γ Δ : SortContext σ₀} (f : Logic.Arithmetic.func_m) :
   | .mul => Term.app (σ := τ) .naturalMultiplication
 
 mutual
-def term_m {Γ Δ : SortContext σ₀} : {s : Logic.Arithmetic.sort_m} →
+noncomputable def term_m {Γ Δ : SortContext σ₀} : {s : Logic.Arithmetic.sort_m} →
     Term σ₀ Γ Δ s → Term τ (ctx_m Γ) (ctx_m Δ) .set
   | _, .bvar v => .bvar (var_m v)
   | _, .fvar v => .fvar (var_m v)
   | _, .app f a => app_m f (args_m a)
 
-def args_m {Γ Δ : SortContext σ₀} : {Θ : SortContext σ₀} →
+noncomputable def args_m {Γ Δ : SortContext σ₀} : {Θ : SortContext σ₀} →
     Arguments σ₀ Γ Δ Θ → Arguments τ (ctx_m Γ) (ctx_m Δ) (ctx_m Θ)
   | _, .nil => .nil
   | _, .cons t a => .cons (term_m t) (args_m a)
 end
 
-def omega_guard_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ .set) : Formula τ Γ Δ :=
+noncomputable def omega_guard_m {Γ Δ : SortContext τ} (t : Term τ Γ Δ .set) : Formula τ Γ Δ :=
   .rel .membership (.cons t (.cons (Term.app (σ := τ) .omega .nil) .nil))
 
 /-- 数量词只遍历模型的内部 ω，公式的其余逻辑结构逐层保留。 -/
-def form_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Formula τ (ctx_m Γ) (ctx_m Δ)
+noncomputable def form_m {Γ Δ : SortContext σ₀} : Formula σ₀ Γ Δ → Formula τ (ctx_m Γ) (ctx_m Δ)
   | .falsum => .falsum
   | .truth => .truth
   | .rel r _ => nomatch r

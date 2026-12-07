@@ -61,8 +61,8 @@ theorem wc_iso_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A R B F : Term n) 
 
 theorem wc_iso_exists_l (kp : M.Models KP) (sep : Sep_schema_d M) {A R : M.Domain}
     (hw : Wf_rel_d A R) (he : Wc_ext_d A R) : ∃ B F, Wc_iso_d A R B F := by
-  obtain ⟨B, F, ht, _, hf, hm⟩ := wc_iso_l kp sep hw he
-  exact ⟨B, F, ht, fn0_of_function_l kp hf.1.1, hf.2,
+  obtain_dep ⟨B, F, ht, _, hf, hm⟩ := wc_iso_l kp sep hw he
+  exact_pack ⟨B, F, ht, fn0_of_function_l kp hf.1.1, hf.2,
     fun a _ b _ x _ => hf.1.2 a b x, fun a _ b _ x _ y _ => hm a b x y⟩
 
 theorem Wc_iso_d.bijection_l (hKP : M.Models KP) {A R B F : M.Domain} (h : Wc_iso_d A R B F) :
@@ -78,7 +78,7 @@ theorem Wc_iso_d.graph_l {A R B F : M.Domain} (h : Wc_iso_d A R B F) : Wc_graph_
   refine ⟨haA, fun b hb _ => (h.function.2.1 b hb).imp fun y hy => hy.2, fun y => ⟨?_, ?_⟩⟩
   · intro hy
     have hyB := h.transitive x hxB y hy
-    obtain ⟨b, hb, hby⟩ := h.onto y hyB
+    obtain_dep ⟨b, hb, hby⟩ := h.onto y hyB
     exact ⟨b, hb, (h.member b hb a haA y hyB x hxB hby ha).mpr hy, hby⟩
   · rintro ⟨b, hb, hba, hby⟩
     exact (h.member b hb a haA y (h.function.bound_l hby).2 x hxB hby ha).mp hba
@@ -87,14 +87,14 @@ theorem Wc_iso_d.graph_l {A R B F : M.Domain} (h : Wc_iso_d A R B F) : Wc_graph_
 theorem Wc_iso_d.extensional_l (hE : Extensional M) {A R B F : M.Domain} (h : Wc_iso_d A R B F) :
     Wc_ext_d A R := by
   intro a ha b hb same
-  obtain ⟨x, hx, hax⟩ := h.function.2.1 a ha
-  obtain ⟨y, hy, hby⟩ := h.function.2.1 b hb
+  obtain_dep ⟨x, hx, hax⟩ := h.function.2.1 a ha
+  obtain_dep ⟨y, hy, hby⟩ := h.function.2.1 b hb
   have sub {a b x y} (ha : M.mem a A) (hb : M.mem b A) (hx : M.mem x B) (hy : M.mem y B)
       (hax : Rd_entry_d a x F) (hby : Rd_entry_d b y F)
       (same : ∀ z, M.mem z A → (Rd_entry_d z a R ↔ Rd_entry_d z b R)) : M.MemberSubset x y := by
     intro v hv
     have hvB := h.transitive x hx v hv
-    obtain ⟨z, hz, hzv⟩ := h.onto v hvB
+    obtain_dep ⟨z, hz, hzv⟩ := h.onto v hvB
     exact (h.member z hz b hb v hvB y hy hzv hby).mp ((same z hz).mp
       ((h.member z hz a ha v hvB x hx hzv hax).mpr hv))
   have eq : x = y := hE.eq_of_same_members x y (fun v =>
@@ -111,14 +111,14 @@ theorem Wc_iso_d.well_founded_l (hKP : M.Models KP) {A R B F : M.Domain} (h : Wc
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : φ.toUnarySchema.denote ρ x ↔ ∃ a, M.mem a Y ∧ Rd_entry_d a x F := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]; rfl
-  obtain ⟨Z, spec⟩ := KP.separation_exists_d hKP φ ρ B
+  obtain_dep ⟨Z, spec⟩ := KP.separation_exists_d hKP φ ρ B
   have read x : M.mem x Z ↔ M.mem x B ∧ ∃ a, M.mem a Y ∧ Rd_entry_d a x F :=
     (spec x).trans (and_congr_right fun _ => sat x)
-  obtain ⟨x, hx, hax⟩ := h.function.2.1 a (hs a ha)
-  obtain ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
-  obtain ⟨hyB, b, hb, hby⟩ := (read y).mp hy
+  obtain_dep ⟨x, hx, hax⟩ := h.function.2.1 a (hs a ha)
+  obtain_dep ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
+  obtain_dep ⟨hyB, b, hb, hby⟩ := (read y).mp hy
   refine ⟨b, hb, fun c hc hcb => ?_⟩
-  obtain ⟨v, hv, hcv⟩ := h.function.2.1 c (hs c hc)
+  obtain_dep ⟨v, hv, hcv⟩ := h.function.2.1 c (hs c hc)
   exact minimal v ((read v).mpr ⟨hv, c, hc, hcv⟩)
     ((h.member c (hs c hc) b (hs b hb) v hv y hyB hcv hby).mp hcb)
 
@@ -128,8 +128,8 @@ theorem Wc_iso_d.unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
   have hw := h.well_founded_l (ZF.modelsKP hZF)
   have sub {B C F G} (h : Wc_iso_d A R B F) (g : Wc_iso_d A R C G) : M.MemberSubset B C := by
     intro x hx
-    obtain ⟨a, ha, hax⟩ := h.onto x hx
-    obtain ⟨y, hy, hay⟩ := g.function.2.1 a ha
+    obtain_dep ⟨a, ha, hax⟩ := h.onto x hx
+    obtain_dep ⟨y, hy, hay⟩ := g.function.2.1 a ha
     exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)
 
@@ -138,8 +138,8 @@ theorem Wc_iso_d.graph_unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
     (h : Wc_iso_d A R B F) (g : Wc_iso_d A R C G) : F = G := by
   apply h.function.ext_l hZF.1 g.function
   intro a ha
-  obtain ⟨x, _, hax⟩ := h.function.2.1 a ha
-  obtain ⟨y, _, hay⟩ := g.function.2.1 a ha
+  obtain_dep ⟨x, _, hax⟩ := h.function.2.1 a ha
+  obtain_dep ⟨y, _, hay⟩ := g.function.2.1 a ha
   exact ⟨x, hax, (wc_value_unique_l hZF.1 (ZF.separates_l hZF) (h.well_founded_l (ZF.modelsKP hZF))
     ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hay⟩
 

@@ -1,4 +1,6 @@
-import Lean
+import Lean.Elab.Command
+import Lean.Elab.Tactic.Basic
+import Lean.Meta.Tactic.Delta
 import YesMetaZFC.Logic.Theory.Basic
 
 /-!

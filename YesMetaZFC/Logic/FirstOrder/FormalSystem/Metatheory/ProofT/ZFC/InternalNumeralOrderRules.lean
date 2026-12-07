@@ -12,9 +12,9 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-abbrev orderBody := ObjectNumeralOrder.body
-def successorOrderBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ Sₘ(.fvar (.there .here))
-def orderCode (𝒩 : Structure.{0,0,0,x} signature) (first second : 𝒩.Carrier .set) :=
+noncomputable abbrev orderBody := ObjectNumeralOrder.body
+noncomputable def successorOrderBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ Sₘ(.fvar (.there .here))
+noncomputable def orderCode (𝒩 : Structure.{0,0,0,x} signature) (first second : 𝒩.Carrier .set) :=
   formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) orderBody
 
 theorem successor_symbol (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :

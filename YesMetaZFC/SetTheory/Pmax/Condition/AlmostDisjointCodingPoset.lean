@@ -34,7 +34,7 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
     (hw : M.IsOmega ω) (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) :
     ∃ P R, Co_code_poset_d K ω κ B Y Z P R := by
   let I := kp_pair_l K
-  obtain ⟨W,pr⟩ := KP.kprod_exists_l K V V
+  obtain_dep ⟨W,pr⟩ := KP.kprod_exists_l K V V
   let φ : UnarySchema 4 := {
     code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
@@ -44,11 +44,11 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,co_code_cond_sat_l K]
     rfl
-  obtain ⟨P,hP⟩ := sep φ ρ W
+  obtain_dep ⟨P,hP⟩ := sep φ ρ W
   have point p : M.mem p P ↔ ∃ s F, KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F := by
     refine (hP p).trans ⟨?_,?_⟩
     · intro h
-      obtain ⟨s,_,F,_,tag,c⟩ := (sat p).mp h.2
+      obtain_dep ⟨s,_,F,_,tag,c⟩ := (sat p).mp h.2
       exact ⟨s,F,tag,c⟩
     · rintro ⟨s,F,tag,c⟩
       have sV := (pow s).mpr (fun a as => wκ a (c.1 a as))
@@ -68,34 +68,34 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,co_code_extend_sat_l (hE := K.1)]
     rfl
-  obtain ⟨R,hR⟩ := rw_rel_exists_l K ψ τ P
+  obtain_dep ⟨R,hR⟩ := rw_rel_exists_l K ψ τ P
   have edge {p q s F t H} (hp : M.mem p P) (hq : M.mem q P)
       (tag : KPair_d M p s F) (tag' : KPair_d M q t H) :
       Rd_entry_d p q R ↔ Co_code_extend_d Y Z t H s F := by
     refine (hR.entry_l K).trans ⟨?_,?_⟩
     · rintro ⟨_,_,h⟩
-      obtain ⟨s',_,F',_,t',_,H',_,a,b,ext⟩ := (rel p q).mp h
+      obtain_dep ⟨s',_,F',_,t',_,H',_,a,b,ext⟩ := (rel p q).mp h
       obtain ⟨rfl,rfl⟩ := I.injective tag a
       obtain ⟨rfl,rfl⟩ := I.injective tag' b
       exact ext
     · intro h
-      obtain ⟨s',F',a,c⟩ := (point p).mp hp
-      obtain ⟨t',H',b,d⟩ := (point q).mp hq
+      obtain_dep ⟨s',F',a,c⟩ := (point p).mp hp
+      obtain_dep ⟨t',H',b,d⟩ := (point q).mp hq
       obtain ⟨rfl,rfl⟩ := I.injective tag a
       obtain ⟨rfl,rfl⟩ := I.injective tag' b
       exact ⟨hp,hq,(rel p q).mpr ⟨s,(pow s).mpr (fun n ns => wκ n (c.1 n ns)),F,
         (pow F).mpr (fun i iF => (c.2.2.1 i iF).1),t,(pow t).mpr (fun n nt => wκ n (d.1 n nt)),
         H,(pow H).mpr (fun i iH => (d.2.2.1 i iH).1),tag,tag',h⟩⟩
-  refine ⟨P,R,point,@edge,⟨?_,?_,?_⟩,?_⟩
+  refine_pack ⟨P,R,point,@edge,⟨?_,?_,?_⟩,?_⟩
   · intro p hp
-    obtain ⟨s,F,tag,_⟩ := (point p).mp hp
+    obtain_dep ⟨s,F,tag,_⟩ := (point p).mp hp
     exact (edge hp hp tag tag).mpr ⟨fun _ h => h,fun _ h => h,fun _ h no => (no h).elim⟩
   · intro p q r hp hq hr pq qr
-    obtain ⟨s,F,a,_⟩ := (point p).mp hp
-    obtain ⟨t,H,b,_⟩ := (point q).mp hq
-    obtain ⟨u,J,c,_⟩ := (point r).mp hr
-    obtain ⟨ts,HF,h⟩ := (edge hp hq a b).mp pq
-    obtain ⟨ut,JH,g⟩ := (edge hq hr b c).mp qr
+    obtain_dep ⟨s,F,a,_⟩ := (point p).mp hp
+    obtain_dep ⟨t,H,b,_⟩ := (point q).mp hq
+    obtain_dep ⟨u,J,c,_⟩ := (point r).mp hr
+    obtain_dep ⟨ts,HF,h⟩ := (edge hp hq a b).mp pq
+    obtain_dep ⟨ut,JH,g⟩ := (edge hq hr b c).mp qr
     refine (edge hp hr a c).mpr ⟨fun i hi => ts i (ut i hi),fun i hi => HF i (JH i hi),?_⟩
     intro m ms nu i iJ z zY iz
     classical
@@ -104,8 +104,8 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
     · exact h m ms mt i (JH i iJ) z zY iz
   · intro p _ pP
     exact (KP.mem_irrefl_d K P ((hR.entry_l K).mp pP).2.1).elim
-  · obtain ⟨s,s0⟩ := KP.exists_empty K
-    obtain ⟨p,tag⟩ := I.total s s
+  · obtain_dep ⟨s,s0⟩ := KP.exists_empty K
+    obtain_dep ⟨p,tag⟩ := I.total s s
     have f := kp_finite_empty_l K hw s0
     exact ⟨p,(point p).mpr ⟨s,s,tag,fun n ns => (s0 n ns).elim,f,fun i hi => (s0 i hi).elim,f⟩⟩
 

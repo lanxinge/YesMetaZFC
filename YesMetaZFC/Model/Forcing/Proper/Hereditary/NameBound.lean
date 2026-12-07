@@ -11,8 +11,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 variable {ω χ H : M.Domain} (hω : M.IsOmega ω)
   (hχ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1
     (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ) (hωχ : M.mem ω χ)
@@ -21,10 +21,10 @@ include hω hχ hωχ hH
 
 /-- 遗传小名称族及遗传小条件集上的任意加权子图仍遗传小。 -/
 theorem h_name_bound_l {B A t} (hA : M.mem A H) (hB : M.mem B H) (ht : Name_bound_d M B A t) : M.mem t H := by
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I A B
+  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I A B
   apply ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hA hB hP) t
   intro p hp
-  obtain ⟨a, b, hp, ha, hb⟩ := ht p hp
+  obtain_dep ⟨a, b, hp, ha, hb⟩ := ht p hp
   exact (hP p).mpr ⟨a, ha, b, hb, hp⟩
 
 end YesMetaZFC.Model.Forcing.Internal

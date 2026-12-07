@@ -13,18 +13,18 @@ open Boolean
 universe u v
 variable {B : Type u}
 
-def BF_meets_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (D : Pos_l 𝔹 → Prop) : Prop :=
+noncomputable def BF_meets_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (D : Pos_l 𝔹 → Prop) : Prop :=
   ∃ p, U.mem p.1 ∧ D p
 
 /-- 非零条件滤子的布尔向上闭包，构造不选取任何条件。 -/
-def boolean_filter_l (𝔹 : BA_alg B) (G : PO_filter (positive_order_l 𝔹).toPO_pre) :
+noncomputable def boolean_filter_l (𝔹 : BA_alg B) (G : PO_filter (positive_order_l 𝔹).toPO_pre) :
     Filter_l 𝔹 where
   mem b := ∃ p, G.mem p ∧ 𝔹.le p.1 b
   top_mem := G.inhabited.elim fun p h => ⟨p, h, 𝔹.le_top _⟩
   upward := fun ⟨p, h, k⟩ l => ⟨p, h, 𝔹.le_trans k l⟩
   meet_mem := by
     rintro a b ⟨p, hp, h⟩ ⟨q, hq, k⟩
-    obtain ⟨r, hr, rp, rq⟩ := G.directed hp hq
+    obtain_dep ⟨r, hr, rp, rq⟩ := G.directed hp hq
     exact ⟨r, hr, 𝔹.le_meet (𝔹.le_trans rp h) (𝔹.le_trans rq k)⟩
 
 theorem boolean_filter_proper_l (𝔹 : BA_alg B)
@@ -36,15 +36,15 @@ theorem generic_ultrafilter_countable_l (𝔹 : BA_alg B)
     (D : Nat → Pos_l 𝔹 → Prop) (h : ∀ n, (positive_order_l 𝔹).toPO_pre.Dense_l (D n))
     (p : Pos_l 𝔹) : ∃ U : Filter_l 𝔹,
       U.Maximal_l ∧ U.mem p.1 ∧ ∀ n, BF_meets_l U (D n) := by
-  obtain ⟨G, hp, hG⟩ := generic_countable_l (positive_order_l 𝔹).toPO_pre D h p
-  obtain ⟨U, hU, k⟩ := (boolean_filter_l 𝔹 G).tarski_extension_l
+  obtain_dep ⟨G, hp, hG⟩ := generic_countable_l (positive_order_l 𝔹).toPO_pre D h p
+  obtain_dep ⟨U, hU, k⟩ := (boolean_filter_l 𝔹 G).tarski_extension_l
     (boolean_filter_proper_l 𝔹 G)
   refine ⟨U, hU, k _ ⟨p, hp, 𝔹.le_refl _⟩, fun n => ?_⟩
-  obtain ⟨q, hq, hd⟩ := hG n
+  obtain_dep ⟨q, hq, hd⟩ := hG n
   exact ⟨q, k _ ⟨q, hq, 𝔹.le_refl _⟩, hd⟩
 
 /-- 条件要么否定整族析取，要么已经蕴含其中一项。 -/
-def sup_dense_l (𝔹 : CB_alg B) {ι : Sort v} (f : ι → B) (p : Pos_l 𝔹.toBA_alg) : Prop :=
+noncomputable def sup_dense_l (𝔹 : CB_alg B) {ι : Sort v} (f : ι → B) (p : Pos_l 𝔹.toBA_alg) : Prop :=
   𝔹.le p.1 (𝔹.neg (𝔹.iSup f)) ∨ ∃ i, 𝔹.le p.1 (f i)
 
 theorem sup_dense_lower_l (𝔹 : CB_alg B) {ι : Sort v} (f : ι → B) :
@@ -72,7 +72,7 @@ theorem sup_mem_iff_l (𝔹 : CB_alg B) (U : Filter_l 𝔹.toBA_alg) (h : U.Prop
     U.mem (𝔹.iSup f) ↔ ∃ i, U.mem (f i) := by
   constructor
   · intro ha
-    obtain ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
+    obtain_dep ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
     · exact False.elim (U.not_neg_l h ha (U.upward hp hd))
     · exact ⟨i, U.upward hp hi⟩
   · rintro ⟨i, hi⟩
@@ -83,7 +83,7 @@ theorem inf_mem_iff_l (𝔹 : CB_alg B) (U : Filter_l 𝔹.toBA_alg) (h : U.Prop
     {ι : Sort v} (f : ι → B) (k : BF_meets_l U (sup_dense_l 𝔹 (fun i => 𝔹.neg (f i)))) :
     U.mem (𝔹.iInf f) ↔ ∀ i, U.mem (f i) := by
   refine ⟨fun ha i => U.upward ha (𝔹.iInf_le f i), fun ha => ?_⟩
-  obtain ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
+  obtain_dep ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
   · apply U.upward hp ((𝔹.le_iInf_iff f _).mpr fun i => ?_)
     have hn := 𝔹.neg_antitone (𝔹.le_iSup (fun j => 𝔹.neg (f j)) i)
     rw [𝔹.neg_neg] at hn
@@ -127,9 +127,9 @@ theorem generic_ultrafilter_grid_l (𝔹 : BA_alg B) (D : Nat → Nat → Pos_l 
   have he n : R.Dense_l (E n) := R.dense_bounded_l _
     (fun i => R.dense_bounded_l (D i) (h i) (k i) n)
     (fun i {_ _} h₁ h₂ j hj => k i j h₁ (h₂ j hj)) n
-  obtain ⟨U, hU, hp, hu⟩ := generic_ultrafilter_countable_l 𝔹 E he p
+  obtain_dep ⟨U, hU, hp, hu⟩ := generic_ultrafilter_countable_l 𝔹 E he p
   refine ⟨U, hU, hp, fun i j => ?_⟩
-  obtain ⟨q, hq, hd⟩ := hu (max i j)
+  obtain_dep ⟨q, hq, hd⟩ := hu (max i j)
   exact ⟨q, hq, hd i (Nat.le_max_left _ _) j (Nat.le_max_right _ _)⟩
 
 end YesMetaZFC.Model.Forcing

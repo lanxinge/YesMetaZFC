@@ -34,7 +34,7 @@ variable {M : Structure.{u}}
 -- ω,e,j,k,h,m,l,n,U,D,s,qn,qm,r,δ,S,α,a,b,pending,z,U₁,U₂,B,ν,u。
 section
 variable (h₀ : M.Models ZF)
-local notation "I₀" => kp_pair_l (ZF.modelsKP h₀)
+local_alias "I₀" => kp_pair_l (ZF.modelsKP h₀)
 
 set_predicate Td_recover_seed0_fields_d / td_recover_seed0_fields_m (v:26) in M using h₀, h₀.1, (ZF.modelsKP h₀), I₀ :=
   ⟪Formula.satisfies_isEmpty_iff(v[1]) ∧ Formula.satisfies_isSuccessor_iff(v[3] ,v[2]) ∧
@@ -51,7 +51,7 @@ set_predicate Td_recover_seed0_fields_d / td_recover_seed0_fields_m (v:26) in M 
 
 end
 
-def td_recover_seed0_m : Formula 1 26 := td_recover_seed0_fields_m Term.bound
+noncomputable def td_recover_seed0_m : Formula 1 26 := td_recover_seed0_fields_m Term.bound
 
 variable (hKP : M.Models KP) in
 set_predicate Td_recovered_d / td_recovered_m (ω e j k m l n U D s r δ S α a b z U₁ U₂ ν u A c H r' a' b' z' π)
@@ -70,7 +70,7 @@ set_predicate Td_recovered_d / td_recovered_m (ω e j k m l n U D s r δ S α a 
 -- 八个实际见证依次为 A,c,H,r′,a′,b′,z′,π；原二十六项不变。
 section
 variable (h₀ : M.Models KP)
-local notation "I₀" => kp_pair_l h₀
+local_alias "I₀" => kp_pair_l h₀
 
 set_predicate Td_recover_result0_fields_d / td_recover_result0_fields_m (v:26) in M using h₀, h₀.1, I₀ :=
   ⟪∃ A c H r' a' b' z' π,
@@ -79,7 +79,7 @@ set_predicate Td_recover_result0_fields_d / td_recover_result0_fields_m (v:26) i
 
 end
 
-def td_recover_result0_m : Formula 1 26 := td_recover_result0_fields_m Term.bound
+noncomputable def td_recover_result0_m : Formula 1 26 := td_recover_result0_fields_m Term.bound
 
 theorem td_recover_seed0_closed_l : td_recover_seed0_m.FreeClosed :=
   td_recover_seed0_fields_m_freeClosed _ (fun _ => rfl)
@@ -87,7 +87,7 @@ theorem td_recover_seed0_closed_l : td_recover_seed0_m.FreeClosed :=
 theorem td_recover_result0_closed_l : td_recover_result0_m.FreeClosed :=
   td_recover_result0_fields_m_freeClosed _ (fun _ => rfl)
 
-def td_recover_m : Formula 1 0 := Formula.forallClosure 26 (.imp td_recover_seed0_m td_recover_result0_m)
+noncomputable def td_recover_m : Formula 1 0 := Formula.forallClosure 26 (.imp td_recover_seed0_m td_recover_result0_m)
 
 theorem td_recover_closed_l : td_recover_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨td_recover_seed0_closed_l,td_recover_result0_closed_l⟩
@@ -128,7 +128,7 @@ variable {M : Structure.{u}}
 -- ω,κ,τ,i,m,l,n,U,D,V,P,W,a,b,δ,w,u,v,g,h。
 section
 variable (h₀ : M.Models ZF)
-local notation "I₀" => kp_pair_l (ZF.modelsKP h₀)
+local_alias "I₀" => kp_pair_l (ZF.modelsKP h₀)
 
 set_predicate Td_rigid_seed0_fields_d / td_rigid_seed0_fields_m (v:20) in M using h₀, h₀.1, (ZF.modelsKP h₀), I₀ :=
   ⟪Formula.satisfies_isOmega_iff(v[0]) ∧ v[3] ∈ v[4] ∧
@@ -140,12 +140,12 @@ set_predicate Td_rigid_seed0_fields_d / td_rigid_seed0_fields_m (v:20) in M usin
 
 end
 
-def td_rigid_seed0_m : Formula 1 20 := td_rigid_seed0_fields_m Term.bound
+noncomputable def td_rigid_seed0_m : Formula 1 20 := td_rigid_seed0_fields_m Term.bound
 
 theorem td_rigid_seed0_closed_l : td_rigid_seed0_m.FreeClosed :=
   td_rigid_seed0_fields_m_freeClosed _ (fun _ => rfl)
 
-def td_rigid_m : Formula 1 0 := Formula.forallClosure 20
+noncomputable def td_rigid_m : Formula 1 0 := Formula.forallClosure 20
   (.imp td_rigid_seed0_m (.mem (.bound 13) (.bound 16)))
 
 theorem td_rigid_closed_l : td_rigid_m.FreeClosed :=
@@ -177,8 +177,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一原元组的标签位置保持不变；低点与所有载体所属均由实际证书读取。 -/
 theorem Tg_low_d.demand_elastic_l
@@ -199,10 +199,10 @@ theorem Tg_low_d.demand_elastic_l
       (∀ i x, M.mem i q → (Rd_entry_d i x r' ↔ Rd_entry_d i x r)) ∧
       (∀ x, Rd_entry_d n x r' ↔ Rd_entry_d q x r) := by
   have woodin := hd
-  obtain ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
+  obtain_dep ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
   have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hw₀.2 ω hw.1 x,hw.2 ω₀ hw₀.1 x⟩)
   subst ω₀
-  obtain ⟨hδν,Z,rank,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
+  obtain_dep ⟨hδν,Z,rank,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
   have oν := v_ordinal_l I rank
   have hwν := oν.transitive δ hδν ω hwδ
   have above : M.MemberSubset ω ν := oν.transitive ω hwν
@@ -213,10 +213,10 @@ theorem Tg_low_d.demand_elastic_l
     (fun eq => eq.symm ▸ hdω) (hw.transitive (ZF.modelsKP hZF) d hdω k)
   have heq := (hw.members_areOrdinals (ZF.modelsKP hZF) q hq).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨d,sq.predecessor_mem⟩ empty
-  obtain ⟨ν₁,oν₁,first⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν
-  obtain ⟨ν₂,oν₂,second⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν₁
+  obtain_dep ⟨ν₁,oν₁,first⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν
+  obtain_dep ⟨ν₂,oν₂,second⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν₁
   have hνν₂ := oν₂.transitive ν₁ second.predecessor_mem ν first.predecessor_mem
-  obtain ⟨ω',_,Z₂,ν₃,W,_,_,c',R',hw',_,rank₂,third,rank₃,_,model,all⟩ :=
+  obtain_dep ⟨ω',_,Z₂,ν₃,W,_,_,c',R',hw',_,rank₂,third,rank₃,_,model,all⟩ :=
     woodin_elastic_l hZFC hd oν₂ (oν₂.transitive ν hνν₂ δ hδν)
   have eqω := hZF.1.eq_of_same_members ω' ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 ω' hw'.1 x⟩)
   subst ω'
@@ -227,7 +227,7 @@ theorem Tg_low_d.demand_elastic_l
   have fn := fn0_function_l (ZF.modelsKP hZF) type.tuple
   have fr₀ := cut.isSetFunctionFromTo fn (fun i hi => (sn i).mpr (Or.inl hi))
   have small : M.IsSetFunctionFromTo I r₀ q Z₂ := ⟨fr₀.1,fr₀.2.1,fun i hi => by
-    obtain ⟨x,_,ix⟩ := fr₀.2.2 i hi
+    obtain_dep ⟨x,_,ix⟩ := fr₀.2.2 i hi
     have old := ((cut.2 i x).mp ix).2
     refine ⟨x,sub x ?_,ix⟩
     by_cases ie : i = e
@@ -245,19 +245,19 @@ theorem Tg_low_d.demand_elastic_l
       exact (groups.2 x).trans
         ⟨fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mpr point⟩,
           fun ⟨i,hi,ne,par,point⟩ => ⟨i,hi,ne,par,(same i x hi).mp point⟩⟩
-  obtain ⟨pending,hp,pair⟩ := alphabet.pending_pair_two_l hZF rank hS above hk chosen first second rank₂
-  obtain ⟨l,m,r',record,kept⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq
+  obtain_dep ⟨pending,hp,pair⟩ := alphabet.pending_pair_two_l hZF rank hS above hk chosen first second rank₂
+  obtain_dep ⟨l,m,r',record,kept⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq
     (fn0_of_function_l (ZF.modelsKP hZF) small) ((same e S heq).mpr root) groups₀ hp
     (ZF.v_ordinal_mem_l I hZF rank₂ hνν₂)
   have el := record.pending_end.eq hZF.1 sn
   subst l
   -- 调用的是完整元组的弹性工厂，返回的 upper w 本身满足 Ee_elastic。
-  obtain ⟨τ,_,_,B,V,D,queries,_,w,high,hτ,_,_,language,_,full,_,elastic⟩ :=
+  obtain_dep ⟨τ,_,_,B,V,D,queries,_,w,high,hτ,_,_,language,_,full,_,elastic⟩ :=
     all m r' record.finite record.tuple χ hχ
   have record' : Td_record_d I ω e k W S a b pending ν d q n m r' :=
     ⟨record.twice,record.labels_end,record.pending_end,record.height_end,record.finite,full.tuple,
       record.root_before,record.root,record.pending,record.height,record.groups,record.values⟩
-  refine ⟨ν₁,ν₂,ν₃,W,c',R',τ,B,V,D,m,r',w,pending,queries,first,second,third,rank₃,model,
+  refine_pack ⟨ν₁,ν₂,ν₃,W,c',R',τ,B,V,D,m,r',w,pending,queries,first,second,third,rank₃,model,
     high,hτ,language,full,elastic,pair,record',fun i x hi => (kept i x hi).trans (same i x hi),fun x => ⟨?_,?_⟩⟩
   · intro hx
     exact ((fn0_function_l (ZF.modelsKP hZF) full.tuple).1.2 n x ν hx record'.height).symm ▸ last
@@ -276,8 +276,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_low_d.demand_renew_l
     {ω e δ S ν κ k d₀ q n α A c R r B U E P u v b₀ a₀ z₀ χ s a b U₁ U₂ z : M.Domain}
@@ -301,12 +301,12 @@ theorem Tg_low_d.demand_renew_l
       Tx_exceeds_d hZF ω δ κ q U E v τ m V D w ∧
       Ee_one_step_d hZF ω κ δ q v τ m w b₀ σ z₀ := by
   have woodin := hd
-  obtain ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
+  obtain_dep ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
   have ew := hZF.1.eq_of_same_members ω₀ ω (fun i => ⟨hw₀.2 ω hw.1 i,hw.2 ω₀ hw₀.1 i⟩)
   subst ω₀
   have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
-  obtain ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
-  obtain ⟨γ,W,F,μ,hγ,hW,hwW,hδW,hSW,pool,pair⟩ :=
+  obtain_dep ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
+  obtain_dep ⟨γ,W,F,μ,hγ,hW,hwW,hδW,hSW,pool,pair⟩ :=
     low.band_l hZF hw empty heω regular.isLimitOrdinal.1 hwδ
   have labels := node.aux_labels_rank_l hZF hW hSW
   have values i x (hi : M.mem i q) (point : Rd_entry_d i x r) : M.mem x W ∧ x ≠ ν := by
@@ -316,34 +316,34 @@ theorem Tg_low_d.demand_renew_l
       exact ⟨hSW,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) ν
         (ZF.v_ordinal_height_l hZF hZ pair.1 (eq ▸ hS))⟩
     · rcases (groups.cover_l x).mpr ⟨i,hi,eq,point⟩ with ha | hb
-      · obtain ⟨j,y,cp⟩ := node.2.1.1.1 x ha
+      · obtain_dep ⟨j,y,cp⟩ := node.2.1.1.1 x ha
         exact ⟨labels.1 x ha,fun eq => cp.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF))
           (eq.symm ▸ pair.1.transitive)⟩
-      · obtain ⟨j,y,cp⟩ := node.2.2.1.1.1 x hb
+      · obtain_dep ⟨j,y,cp⟩ := node.2.2.1.1.1 x hb
         exact ⟨labels.2 x hb,fun eq => cp.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF))
           (eq.symm ▸ pair.1.transitive)⟩
-  obtain ⟨α',A',c'',R',s',highsucc,hA',upper,pretype,kept⟩ := pair.raise_prefix_l hZF hw empty heω
+  obtain_dep ⟨α',A',c'',R',s',highsucc,hA',upper,pretype,kept⟩ := pair.raise_prefix_l hZF hw empty heω
     regular.isLimitOrdinal hwδ hγ hW hδW pool hκδ language.rank language.constants language.pool
     sn height rank model type drop last values
-  obtain ⟨ξ,hξ,χξ,κξ⟩ : ∃ ξ, M.mem ξ δ ∧ (χ = ξ ∨ M.mem χ ξ) ∧ (κ = ξ ∨ M.mem κ ξ) := by
+  obtain_dep ⟨ξ,hξ,χξ,κξ⟩ : ∃ ξ, M.mem ξ δ ∧ (χ = ξ ∨ M.mem χ ξ) ∧ (κ = ξ ∨ M.mem κ ξ) := by
     rcases regular.isLimitOrdinal.1.wellOrder.linear.compare χ hχ κ hκδ with eq | lt | gt
     · exact ⟨κ,hκδ,Or.inl (hZF.1.eq_of_same_members χ κ eq),Or.inl rfl⟩
     · exact ⟨κ,hκδ,Or.inr lt,Or.inl rfl⟩
     · exact ⟨χ,hχ,Or.inl rfl,Or.inr gt⟩
-  obtain ⟨ν₁,ν₂,η,Y,c',H,τ,C,V,D,m,r',w,pending,queries,s₁,s₂,s₃,hY,lower,above,hτδ,
+  obtain_dep ⟨ν₁,ν₂,η,Y,c',H,τ,C,V,D,m,r',w,pending,queries,s₁,s₂,s₃,hY,lower,above,hτδ,
     target,full,el,cp,record,original,_⟩ :=
     low.demand_elastic_l hZFC hw empty hd hξ type root last add sq sn groups node alphabet chosen
   have hχτ := χξ.elim (fun eq => eq.symm ▸ above) (target.limit.1.transitive ξ above χ)
   have hκτ := κξ.elim (fun eq => eq.symm ▸ above) (target.limit.1.transitive ξ above κ)
-  obtain ⟨one,so,ho⟩ := hw.1.2 e heω
-  obtain ⟨two,st,ht⟩ := hw.1.2 one ho
-  obtain ⟨three,sr,hr⟩ := hw.1.2 two ht
+  obtain_dep ⟨one,so,ho⟩ := hw.1.2 e heω
+  obtain_dep ⟨two,st,ht⟩ := hw.1.2 one ho
+  obtain_dep ⟨three,sr,hr⟩ := hw.1.2 two ht
   have zero : M.IsOrdinalAddition I ν ν e := (ZF.ordinalAddition_zero_iff hZF I empty).mpr rfl
   have add₁ := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mpr ⟨ν,zero,s₁⟩
   have add₂ := (ZF.ordinalAddition_successor_iff hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) one ho) st).mpr ⟨ν₁,add₁,s₂⟩
   have add₃ := (ZF.ordinalAddition_successor_iff hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) two ht) sr).mpr ⟨ν₂,add₂,s₃⟩
   have below := pair.finite_gap_l hZF hw empty heω hW hwW pool hr add₃
-  obtain ⟨η',oη',sη⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hY)
+  obtain_dep ⟨η',oη',sη⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hY)
   have gap : M.mem η' α' := ordinal_down_l (ZF.modelsKP hZF) oη' (v_ordinal_l I hA') (b := μ)
     (fun x hx => ((sη x).mp hx).elim (pair.2.1.transitive η below x)
       (fun eq => (hZF.1.eq_of_same_members x η eq).symm ▸ below)) highsucc.predecessor_mem
@@ -353,7 +353,7 @@ theorem Tg_low_d.demand_renew_l
     (fun i x hi => (kept i x hi).trans (original i x hi).symm)
   have exceeds : Tx_exceeds_d hZF ω δ κ q U E v τ m V D w :=
     ⟨hκτ,included,α',A',c'',R',s',hA',upper,pretype,η,η',sη,gap,witness⟩
-  exact ⟨τ,C,V,D,w,η,Y,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,⟨ν₁,ν₂,s₁,s₂,s₃⟩,
+  exact_pack ⟨τ,C,V,D,w,η,Y,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,⟨ν₁,ν₂,s₁,s₂,s₃⟩,
     hY,lower,target,full,el,cp,record,original,exceeds,
     ee_one_step_l hZFC hw prog language target.limit hτδ target.rank target.constants elastic exceeds⟩
 
@@ -368,8 +368,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_low_d.demand_step_l
     {ω e δ S ν κ k d₀ q n α A c R r B U E P u v b₀ a₀ z₀ χ s a b U₁ U₂ z A₀ : M.Domain}
@@ -401,11 +401,11 @@ theorem Tg_low_d.demand_step_l
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d E E' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω q U' E' ∧
       Td_reply_d I ω q n m κ' τ U' E' D u' w b₀ z₀ pp pb ph σ := by
-  obtain ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,level,hZ,lower,
+  obtain_dep ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,level,hZ,lower,
     target,full,el,cp,record,kept,_,step⟩ := low.demand_renew_l hZFC hw empty hd hκδ
       add sq sn height rank model type language drop elastic root last groups node alphabet chosen prog hχ
   have woodin := hd
-  obtain ⟨_,_,_,_,regular,_⟩ := woodin
+  obtain_dep ⟨_,_,_,_,regular,_⟩ := woodin
   have hq := hw.transitive (ZF.modelsKP hZF) n type.finite q sn.predecessor_mem
   have hdω := hw.transitive (ZF.modelsKP hZF) q hq d₀ sq.predecessor_mem
   have ok : M.IsOrdinal k := add.elim (fun _ h => h.1.1.1)
@@ -418,13 +418,13 @@ theorem Tg_low_d.demand_step_l
   have request : Tg_query_request_d hZF ω τ k e A₀ :=
     ⟨target.limit,hk,C,V,target.rank,target.constants,
       (tt_constants_finite_l hZF hw heω target.limit target.rank target.constants).2,hAV⟩
-  obtain ⟨pp,pb,ph,pq,bq,hq',hp,hb,hh⟩ := low.demand_reply_queries_l hZF hw regular.isLimitOrdinal.1
+  obtain_dep ⟨pp,pb,ph,pq,bq,hq',hp,hb,hh⟩ := low.demand_reply_queries_l hZF hw regular.isLimitOrdinal.1
     hZ lower full record level tree alphabet chosen cp finite.1 hAV finite.2
-  obtain ⟨X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',v',hX,source,hLδ,hκL,hτL,_,loc,inacc,
+  obtain_dep ⟨X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',v',hX,source,hLδ,hκL,hτL,_,loc,inacc,
     strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,drop',subtype⟩ :=
     step.dcp_image_l hZF hw regular.isLimitOrdinal prog language rank model type sn drop
       target.limit record.finite hχ
-  exact ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
+  exact_pack ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
     hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,kept,hAV,request,pq,bq,hq',hX,source,hLδ,hκL,hτL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,
     ⟨fun x hx => ((full.truth x).mp hx).1,v',drop',subtype,hp,hb,hh⟩⟩
@@ -465,10 +465,10 @@ end
     hτ,hD,hw,hb,hz,hp,hB,hH,hσ]
 
 variable (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 /-- 固定同一次 demanding 回答的支撑、超幂和三个类型像；源 q/n 与回答 m 分别保存。 -/
-def Td_image_at_d (ω κ δ q n m U E u τ D w b z pp pb ph : M.Domain)
+noncomputable def Td_image_at_d (ω κ δ q n m U E u τ D w b z pp pb ph : M.Domain)
     (σ : Fin 7 → M.Domain) (L W X K R F c d Y T j κ' U' E' u' : M.Domain) : Prop :=
   V_d I δ X ∧ Ep_source_d I ω κ K X R ∧ M.mem L δ ∧ M.mem κ L ∧ M.mem τ L ∧
   V_d I L W ∧ M.mem D W ∧
@@ -494,12 +494,12 @@ theorem td_image_sat_l {d} (ρ : Env M d) (ω κ δ q n m U E u τ D w b z pp pb
   rw [td_image_read_l hKP]
   constructor
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',core,queryRank,pool,reply⟩
-    obtain ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩ := core
-    exact ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
+    obtain_dep ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩ := core
+    exact_pack ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
       loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu,pool,reply⟩
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
       loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu,pool,reply⟩
-    exact ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',
+    exact_pack ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',
       ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩,
       queryRank,pool,reply⟩
 
@@ -521,9 +521,9 @@ variable {M : Structure.{u}}
 -- 32–35 是原弹性四查询，36–42 是同一 subtype 程序的七个槽。
 section
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "hKP" => ZF.modelsKP hZF
-local notation "I" => kp_pair_l hKP
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "hKP" => ZF.modelsKP hZF
+local_alias "I" => kp_pair_l hKP
 
 set_predicate Td_seed_native_d / td_seed_m (p:43) in M using hZFC, hZF, hKP, hZF.1, I :=
   ⟪Formula.satisfies_isOmega_iff(p[0]) ∧ Formula.satisfies_isEmpty_iff(p[1]) ∧
@@ -563,10 +563,10 @@ set_predicate Td_round_native_d / td_round_m (p:43 v:19) in M using hZFC, hZF, h
 
 end
 
-def td_seed0_m : Formula 1 43 := td_seed_m Term.bound
-def td_witness0_m : Formula 1 62 := td_round_m
+noncomputable def td_seed0_m : Formula 1 43 := td_seed_m Term.bound
+noncomputable def td_witness0_m : Formula 1 62 := td_round_m
   (fun i => .bound ⟨19+i.val,by omega⟩) (fun i => .bound ⟨i.val,by omega⟩)
-def td_successor0_m : Formula 1 43 := rt_exists_m 19 td_witness0_m
+noncomputable def td_successor0_m : Formula 1 43 := rt_exists_m 19 td_witness0_m
 theorem td_seed0_closed_l : td_seed0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_seed0_m,td_seed_m,Definitional.Formula.FreeClosed]
 theorem td_witness0_closed_l : td_witness0_m.FreeClosed := by
@@ -580,7 +580,7 @@ set_predicate Td_round_record_fields_d / td_round_record_fields_m (v:62) in M
   ⟪Formula.satisfies_bind_closed_l[⟨td_seed0_m,td_seed0_closed_l⟩] (v[19] ,selectₛ(v, Fin.natAdd 19)) ∧
     Formula.satisfies_bind_closed_l[⟨td_witness0_m,td_witness0_closed_l⟩] (v[19] ,v)⟫
 
-def td_round0_m : Formula 1 62 := td_round_record_fields_m Term.bound
+noncomputable def td_round0_m : Formula 1 62 := td_round_record_fields_m Term.bound
 
 /-- 十九个新见证保留整行，原输入沿已有坐标读取。 -/
 theorem td_round0_sat_l {M : Structure} (ρ : Env M 62) :
@@ -591,7 +591,7 @@ theorem td_round0_sat_l {M : Structure} (ρ : Env M 62) :
 @[simp] theorem td_round0_closed_l : td_round0_m.FreeClosed :=
   td_round_record_fields_m_freeClosed _ (fun _ => rfl)
 
-def td_renewal_m : Formula 1 0 := Formula.forallClosure 43 (.imp td_seed0_m td_successor0_m)
+noncomputable def td_renewal_m : Formula 1 0 := Formula.forallClosure 43 (.imp td_seed0_m td_successor0_m)
 theorem td_renewal_closed_l : td_renewal_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨td_seed0_closed_l,td_successor0_closed_l⟩
 
@@ -621,22 +621,22 @@ theorem td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     v_sat_l I hZF.1,smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),ee_language_sat_l hZFC,
     td_dcp_sat_l I hZF.1,ee_elastic_sat_l,rd_entry0_sat_l hZF.1,td_groups_sat_l I hZF.1,
     tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,ts_program_sat_l hZF] at seed
-  obtain ⟨hw,empty,hd,low,hκδ,add,sq,sn,height,rank,model,type,language,drop,elastic,root,last,
+  obtain_dep ⟨hw,empty,hd,low,hκδ,add,sq,sn,height,rank,model,type,language,drop,elastic,root,last,
     groups,node,tree,hA,alphabet,chosen,prog,hχ,_⟩ := seed
-  obtain ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
+  obtain_dep ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
     hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,kept,hAV,request,pq,bq,hq,hX,source,hLδ,hκL,hτL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,reply⟩ :=
     low.demand_step_l hZFC hw empty hd hκδ add sq sn height rank model type language drop elastic
       root last groups node tree hA alphabet chosen prog hχ
   have limitL := inacc.limit_l (ZF.modelsKP hZF) source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair
-  obtain ⟨W,rankW⟩ := ZF.v_exists_l I hZF limitL.1
+  obtain_dep ⟨W,rankW⟩ := ZF.v_exists_l I hZF limitL.1
   have hwL := ordinal_down_l (ZF.modelsKP hZF) (hw.isOrdinal (ZF.modelsKP hZF)) limitL.1 source.below hκL
   have hVW := tt_constants_rank_l hZF rankW limitL hτL target.rank target.constants
   have hDW := target.pool.rank_mem_l (ZF.modelsKP hZF) hw rankW limitL
     (ZF.v_ordinal_mem_l I hZF rankW hwL) full.finite hVW
   have slots i := hw.transitive (ZF.modelsKP hZF) _ prog.length _ (prog.slots i)
   have seen := reply
-  obtain ⟨_,_,_,_,hp,hb,hh⟩ := seen
+  obtain_dep ⟨_,_,_,_,hp,hb,hh⟩ := seen
   let v : Fin 19 → M.Domain := fun i =>
     [τ,C,V,D,w,η,Z,c',H,m,r',pending,queries.largest,queries.domain,queries.inaccessible,queries.stretch,pp,pb,ph].get i
   apply (rt_exists_sat_l (n := 19) (⟨p,ε⟩ : Env M 43) td_witness0_m).mpr
@@ -649,7 +649,7 @@ theorem td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     tg_query_request_sat_l hZF,td_pending_query_sat_l I (ZF.modelsKP hZF),tg_bound_query_sat_l I (ZF.modelsKP hZF),
     tg_height_query_sat_l I (ZF.modelsKP hZF),td_image_sat_l (ZF.modelsKP hZF),
     Definitional.Term.eval_weaken]
-  refine ⟨hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,(fun i hi x => kept i x hi),hAV,request,pq,bq,hq,
+  refine_pack ⟨hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,(fun i hi x => kept i x hi),hAV,request,pq,bq,hq,
     hp,hb,hh,prog.length,prog.natural,slots 0,slots 1,slots 2,slots 3,slots 4,slots 5,slots 6,
     X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',hX,source,hLδ,hκL,hτL,⟨W,rankW,hDW⟩,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,?_⟩
@@ -673,7 +673,7 @@ variable {M : Structure.{u}}
 
 section
 variable (h₀ : M.Models KP)
-local notation "I₀" => kp_pair_l h₀
+local_alias "I₀" => kp_pair_l h₀
 
 set_predicate Td_reply_compare0_fields_d / td_reply_compare0_fields_m (v:62) in M using h₀, h₀.1, I₀ :=
   ⟪∀ pp pb ph,
@@ -684,12 +684,12 @@ set_predicate Td_reply_compare0_fields_d / td_reply_compare0_fields_m (v:62) in 
 
 end
 
-def td_reply_compare0_m : Formula 1 62 := td_reply_compare0_fields_m Term.bound
+noncomputable def td_reply_compare0_m : Formula 1 62 := td_reply_compare0_fields_m Term.bound
 
 theorem td_reply_compare0_closed_l : td_reply_compare0_m.FreeClosed :=
   td_reply_compare0_fields_m_freeClosed _ (fun _ => rfl)
 
-def td_reply_compare_m : Formula 1 0 := Formula.forallClosure 62 (.imp td_round0_m td_reply_compare0_m)
+noncomputable def td_reply_compare_m : Formula 1 0 := Formula.forallClosure 62 (.imp td_round0_m td_reply_compare0_m)
 theorem td_reply_compare_closed_l : td_reply_compare_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨td_round0_closed_l,td_reply_compare0_closed_l⟩
 
@@ -705,7 +705,7 @@ theorem td_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain
     v_sigma_sat_l (ZF.modelsKP hZF),smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),
     td_record_sat_l I hZF.1,tg_query_request_sat_l hZF,td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF)] at data
-  obtain ⟨_,_,_,_,rank,model,_,real,_,_,record,_,_,_,pq₀,bq₀,hq₀,hp,hb,hh,_⟩ := data
+  obtain_dep ⟨_,_,_,_,rank,model,_,real,_,_,record,_,_,_,pq₀,bq₀,hq₀,hp,hb,hh,_⟩ := data
   simp only [td_reply_compare0_m, td_reply_compare0_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF),
@@ -745,12 +745,12 @@ set_predicate Td_kernel_native_d / td_kernel_m () bound in M :=
 
 theorem td_kernel_closed_l : td_kernel_m.FreeClosed := td_kernel_m_freeClosed
 
-def Td_kernel_d (N : Structure.{u}) : Prop := ∀ ρ : Env N 0, Formula.satisfies ρ td_kernel_m
+noncomputable def Td_kernel_d (N : Structure.{u}) : Prop := ∀ ρ : Env N 0, Formula.satisfies ρ td_kernel_m
 
 theorem td_kernel_true_l (hZFC : M.Models ZFC) (z : M.Domain) :
     Formula.satisfies (⟨Fin.elim0,fun _ => z⟩ : Env M 0) td_kernel_m := by
   simp only [td_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename]
-  exact ⟨td_renewal_true_l hZFC (fun _ => z),tc_transfer_true_l hZFC (fun _ => z),
+  exact_pack ⟨td_renewal_true_l hZFC (fun _ => z),tc_transfer_true_l hZFC (fun _ => z),
     ee_rebuild_true_l hZFC (fun _ => z),tc_realize_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     td_rigid_true_l (ZFC.models_zf_l hZFC) (fun _ => z),td_recover_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     td_reply_compare_true_l (ZFC.models_zf_l hZFC) (fun _ => z),eo_kernel_true_l hZFC (fun _ => z)⟩
@@ -802,7 +802,7 @@ theorem kernel_l (nx : ∃ x, M.mem x X)
 
 theorem kernel_mem_l (trans : M.TransitiveSet X) (model : ∃ c, Smem_d I c X R)
     (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) : Td_kernel_d (rt_model_l C nc) := by
-  obtain ⟨c,code⟩ := model
+  obtain_dep ⟨c,code⟩ := model
   have valid := ((rr_truth_mem_l I trans code td_context_m td_context_delta_l (fun _ => C)).mp h.kernel).2
   intro ρ
   exact (sc_relative_sat_l ct nc td_kernel_m td_kernel_closed_l ρ
@@ -814,7 +814,7 @@ theorem of_mem_l (hKP : M.Models KP) {c : M.Domain} (trans : M.TransitiveSet X) 
     (finite : Fs_read_d ω C)
     (kernel : Formula.satisfies ((⟨Fin.elim0,fun _ => ω⟩ : Env M 0).push C) td_context_m) :
     Td_context_d I ω X R η C := by
-  obtain ⟨rank,limit,finite⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
+  obtain_dep ⟨rank,limit,finite⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
   refine ⟨rank,limit,finite,?_⟩
   exact (rr_truth_mem_l I trans model td_context_m td_context_delta_l (fun _ => C)).mpr
     ⟨fun _ => hC,(Formula.closed_env_l td_context_m td_context_closed_l
@@ -823,15 +823,15 @@ theorem of_mem_l (hKP : M.Models KP) {c : M.Domain} (trans : M.TransitiveSet X) 
 end Td_context_d
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Td_context_d.map_l {Ω ω ω' X R c Y S d j η C : M.Domain}
     (h : Td_context_d I ω X R η C) (hΩ : M.IsOmega Ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (hj : Smap_d I Ω c d X Y j) (hw : Rd_entry_d ω ω' j) :
     ∃ η' C', Rd_entry_d η η' j ∧ Rd_entry_d C C' j ∧ Td_context_d I ω' Y S η' C' := by
-  obtain ⟨η',_,hη⟩ := hj.1.1.2.2 η h.height
-  obtain ⟨C',_,hC⟩ := hj.1.1.2.2 C h.member
-  exact ⟨η',C',hη,hC,h.rank.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hη)),
+  obtain_dep ⟨η',_,hη⟩ := hj.1.1.2.2 η h.height
+  obtain_dep ⟨C',_,hC⟩ := hj.1.1.2.2 C h.member
+  exact_pack ⟨η',C',hη,hC,h.rank.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hη)),
     h.limit.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (fun _ => hη),
     h.finite.map_l I hZF hΩ mx my hj (by simp -implicitDefEqProofs) (Fin.cases hC (fun _ => hw)),
     h.kernel.map_l I hZF hΩ mx my hj td_context_closed_l (fun _ => hC)⟩
@@ -845,9 +845,9 @@ theorem td_context_l (hZFC : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) (
       Td_context_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R η C ∧
       Fs_read_d ω C ∧ M.mem A C ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val C := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨θ,X,R,c,K,η,C,regular,rank,model,source,hη,hC,relative,limit,finite,hA,reflect⟩ :=
+  obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,hη,hC,relative,limit,finite,hA,reflect⟩ :=
     ir_context_l hZFC hw A (⟨0,td_kernel_m,td_kernel_closed_l⟩ :: Φ)
-  exact ⟨θ,X,R,c,K,η,C,regular,rank,model,source,
+  exact_pack ⟨θ,X,R,c,K,η,C,regular,rank,model,source,
     Td_context_d.of_mem_l (ZF.modelsKP hZF) source.source.transitive model hη hC relative limit finite
       ((reflect ⟨0,td_kernel_m,td_kernel_closed_l⟩ (List.mem_cons_self ..)
         (⟨Fin.elim0,fun _ => ω⟩ : Env M 0) (fun i => Fin.elim0 i)).mp (td_kernel_true_l hZFC ω)),
@@ -873,7 +873,7 @@ theorem Td_kernel_d.renew_l (kernel : Td_kernel_d M) (ρ : Env M 43)
   have valid := ((td_kernel_sat_l ε).mp (kernel ε)).1 ε
   have result := (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp td_seed0_m td_successor0_m)).mp valid ρ.bound) seed
-  obtain ⟨v,truth⟩ := (rt_exists_sat_l (n := 19) ρ td_witness0_m).mp result
+  obtain_dep ⟨v,truth⟩ := (rt_exists_sat_l (n := 19) ρ td_witness0_m).mp result
   let η := rt_push_d ρ 19 v
   refine ⟨η,rt_push_old_l ρ v,?_⟩
   apply (td_round0_sat_l η).mpr
@@ -913,16 +913,16 @@ theorem td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formula.s
         (ρ.bound 0) (ρ.bound 3) (ρ.bound 4) (ρ.bound 40) (ρ.bound 42)
         (ρ.bound 16) (ρ.bound 17) (ρ.bound 18) (fun i => ρ.bound ⟨55+i.val,by omega⟩)
         L W X K R F c d Y T j κ' U' E' u' := by
-  obtain ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
+  obtain_dep ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp seed.1
   have woodin := (woodin_sat_l (kp_pair_l hKP) hKP.1 ..).mp seed.2.2.1
-  obtain ⟨_,_,_,_,regular,_⟩ := woodin
+  obtain_dep ⟨_,_,_,_,regular,_⟩ := woodin
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at answer
-  obtain ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := answer
+  obtain_dep ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := answer
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
   have limit := (Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1
-  obtain ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hκ,hτ,⟨W,rankW,hDW⟩,rest⟩ :=
+  obtain_dep ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hκ,hτ,⟨W,rankW,hDW⟩,rest⟩ :=
     (td_image_sat_l hKP ..).mp image
   have slots : (fun i : Fin 7 => ρ.bound ⟨19 + (Fin.natAdd 36 i).val, by omega⟩) =
       (fun i => ρ.bound ⟨55+i.val,by omega⟩) := by
@@ -930,7 +930,7 @@ theorem td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formula.s
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
   simp only [Term.eval_bound] at rest
-  refine ⟨omega,regular.isLimitOrdinal,limit,growth,above,L,W,X,K,R,F,c,d,Y,T,j,κ',U',E',u',
+  refine_pack ⟨omega,regular.isLimitOrdinal,limit,growth,above,L,W,X,K,R,F,c,d,Y,T,j,κ',U',E',u',
     rank,source,hL,hκ,hτ,rankW,hDW,?_⟩
   rw [← slots]
   exact rest
@@ -944,12 +944,12 @@ theorem td_round_native_scope_l (hZF : M.Models ZF) {α B : M.Domain}
       M.mem (ρ.bound 40) (ρ.bound 19) ∧ M.mem (ρ.bound 42) (ρ.bound 19) ∧
       ∀ i : Fin 7, M.mem (ρ.bound ⟨55+i.val,by omega⟩) (ρ.bound 19) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
+  obtain_dep ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain ⟨hw,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
+  obtain_dep ⟨hw,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp hw
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
-  obtain ⟨domain,hκ,base,constants,_⟩ := language
+  obtain_dep ⟨domain,hκ,base,constants,_⟩ := language
   have hκ := (Formula.satisfies_isLimitOrdinal_iff ..).mp hκ
   have base := (v_sigma_sat_l (ZF.modelsKP hZF) ..).mp base
   have constants := (tt_constants0_sat_l hZF.1 ..).mp constants
@@ -965,9 +965,9 @@ theorem td_round_native_scope_l (hZF : M.Models ZF) {α B : M.Domain}
   have hE := pool.rank_mem_l (ZF.modelsKP hZF) omega rank limit hwB hq hU
   have hu := v_subset_mem_l I rank hP (fun x hx => ((type.truth x).mp hx).1)
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at answer
-  obtain ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
+  obtain_dep ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
   have reply := (tt_realized_sat_l I (ZF.modelsKP hZF) ..).mp reply
-  exact ⟨hU,hE,hu,hq,reply.finite,hb,hz,Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂
+  exact_pack ⟨hU,hE,hu,hq,reply.finite,hb,hz,Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂
     (Fin.cases h₃ (Fin.cases h₄ (Fin.cases h₅ (Fin.cases h₆ (fun i => Fin.elim0 i)))))))⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -981,7 +981,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem td_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
     (rankC : V_d I η C) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
@@ -992,16 +992,16 @@ theorem td_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
       M.mem (ρ.bound 27).val ω ∧ M.mem (ρ.bound 28).val ω ∧ M.mem (ρ.bound 9).val ω ∧
       M.mem (ρ.bound 40).val ω ∧ M.mem (ρ.bound 42).val ω ∧
       ∀ i : Fin 7, M.mem (ρ.bound ⟨55+i.val,by omega⟩).val ω := by
-  obtain ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
+  obtain_dep ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain ⟨_,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
+  obtain_dep ⟨_,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,
     Formula.satisfies_conj_iff] at language
-  obtain ⟨domain,hκ,base,constants,_⟩ := language
+  obtain_dep ⟨domain,hκ,base,constants,_⟩ := language
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 24)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp hκ)
   have hκα := ZF.v_ordinal_height_l hZF rank hκ.1 member
-  obtain ⟨A,rA⟩ := ZF.v_exists_l I hZF hκ.1
+  obtain_dep ⟨A,rA⟩ := ZF.v_exists_l I hZF hκ.1
   have hA := ZF.v_mem_l I hZF rA rankC
     (ZF.v_ordinal_height_l hZF rankC hκ.1 (ρ.bound 24).property)
   have base : Vr_d C (ρ.bound 24).val (ρ.bound 34).val :=
@@ -1015,16 +1015,16 @@ theorem td_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
     (hω.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
   simp only [tt_realized_m,Formula.satisfies_bind,tt_realized0_m,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at realized
-  obtain ⟨_,hn,_,_,_,pool,truth⟩ := realized
+  obtain_dep ⟨_,hn,_,_,_,pool,truth⟩ := realized
   have hn : M.mem (ρ.bound 28).val ω := hw ▸ hn
-  obtain ⟨A₀,E,_,_,names,seq,product⟩ :=
+  obtain_dep ⟨A₀,E,_,_,names,seq,product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp pool
   have actual : Tt_pool_d I ω (ρ.bound 28).val (ρ.bound 35).val (ρ.bound 37).val :=
     ⟨A₀,E,names,seq,product⟩
   have hP := actual.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hn hU
   simp only [ee_domain_pack_m,Formula.satisfies_bind,ee_domain_pack0_m,
     Formula.satisfies_conj_iff] at domain
-  obtain ⟨A₁,E₁,_,_,names₁,seq₁,product₁⟩ :=
+  obtain_dep ⟨A₁,E₁,_,_,names₁,seq₁,product₁⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp domain.2.1
   have small : Tt_pool_d I ω (ρ.bound 27).val (ρ.bound 35).val (ρ.bound 36).val :=
     ⟨A₁,E₁,names₁,seq₁,product₁⟩
@@ -1038,9 +1038,9 @@ theorem td_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
     ((truth ⟨x,fs.transitive _ (ρ.bound 38).property x hx⟩).mp hx).1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at answer
-  obtain ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
+  obtain_dep ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
   simp only [tt_realized_m,Formula.satisfies_bind,tt_realized0_m,Formula.satisfies_conj_iff] at reply
-  exact ⟨hU,hE,v_subset_mem_l I rank hP sub,hq,hn,hw ▸ reply.2.1,hw ▸ hb,hw ▸ hz,
+  exact_pack ⟨hU,hE,v_subset_mem_l I rank hP sub,hq,hn,hw ▸ reply.2.1,hw ▸ hb,hw ▸ hz,
     Fin.cases (hw ▸ h₀) (Fin.cases (hw ▸ h₁) (Fin.cases (hw ▸ h₂) (Fin.cases (hw ▸ h₃)
       (Fin.cases (hw ▸ h₄) (Fin.cases (hw ▸ h₅) (Fin.cases (hw ▸ h₆)
         (fun i => Fin.elim0 i)))))))⟩

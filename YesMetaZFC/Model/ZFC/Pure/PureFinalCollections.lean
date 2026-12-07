@@ -10,13 +10,13 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-abbrev prod (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .cartesianProduct (.cons a (.cons b .nil))
-abbrev power (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .powerSet (.cons a .nil)
-abbrev binUnion (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .binaryUnion (.cons a (.cons b .nil))
-abbrev opair (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .orderedPair (.cons a (.cons b .nil))
+noncomputable abbrev prod (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .cartesianProduct (.cons a (.cons b .nil))
+noncomputable abbrev power (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .powerSet (.cons a .nil)
+noncomputable abbrev binUnion (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .binaryUnion (.cons a (.cons b .nil))
+noncomputable abbrev opair (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .orderedPair (.cons a (.cons b .nil))
 
 theorem cartesian_graph (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
     (PureMappingDefinitions.graph .cartesianProduct).satisfies

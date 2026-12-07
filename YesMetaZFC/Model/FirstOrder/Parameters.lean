@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.FirstOrder.SubstitutionSemantics
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有限自由参数的合并与重命名 -/
 namespace YesMetaZFC.Logic.FirstOrder.Env
@@ -12,11 +13,11 @@ theorem merge_m {P : SortContext σ} (η : Env M [] P) (ν : Env M [] Q) :
       (∀ {s} (v : Variable P s), a.freeVal (i v) = η.freeVal v) ∧
       (∀ {s} (v : Variable Q s), a.freeVal (j v) = ν.freeVal v) := by
   induction P with
-  | nil => exact ⟨Q, ν, VariableRenaming.empty, VariableRenaming.id, (fun v => nomatch v), fun _ => rfl⟩
+  | nil => exact_pack ⟨Q, ν, VariableRenaming.empty, VariableRenaming.id, (fun v => nomatch v), fun _ => rfl⟩
   | cons s P ih =>
     let η' : Env M [] P := ⟨η.boundVal, fun v => η.freeVal (.there v)⟩
-    obtain ⟨R, a, i, j, hi, hj⟩ := ih η'
-    refine ⟨s :: R, a.pushFree (η.freeVal .here), VariableRenaming.lift i, fun v => .there (j v), ?_, fun v => hj v⟩
+    obtain_dep ⟨R, a, i, j, hi, hj⟩ := ih η'
+    refine_pack ⟨s :: R, a.pushFree (η.freeVal .here), VariableRenaming.lift i, fun v => .there (j v), ?_, fun v => hj v⟩
     intro t v; cases v with | here => rfl | there v => exact hi v
 
 variable (r : VariableRenaming P Q) (η : Env M [] P) (ν : Env M [] Q)

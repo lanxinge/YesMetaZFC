@@ -7,8 +7,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}} (Z : M.Models ZF) (ZN : N.Models ZF)
 variable (e : M.Domain → N.Domain) (ei : Function.Injective e)
 variable (ef : ∀ a x, N.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
-local notation "J" => kp_pair_l (ZF.modelsKP ZN)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include ei ef in
 /-- 两份地面正投影相同时，交叉正负树的地面秩把同一性保持到有覆盖的外模型。

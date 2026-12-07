@@ -14,7 +14,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_saved_view_d (I : kpair_convention_l.Interpretation M)
+noncomputable def Tg_saved_view_d (I : kpair_convention_l.Interpretation M)
     (X R w U q γ g N S w' C c e a b z m h : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d X R w U q v ∧
     It_lower_d I γ X R (v 15) ∧
@@ -37,7 +37,7 @@ theorem Tg_saved_view_d.read_l (hE : Extensional M)
     (it : M.PairMember I (v 41) t s) (iκ : M.PairMember I (v 15) κ s) (iu : M.PairMember I (v 11) u s) :
     Tg_trace_d I N S w' C c e a n h t κ u ∧
       ∃ x, M.PairMember I (v 40) x s ∧ Tg_play_d I N S C c b h x := by
-  obtain ⟨p,cp,_,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,x,ix,play⟩ := view
+  obtain_dep ⟨p,cp,_,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,x,ix,play⟩ := view
   have eq := cp.inj_l I hE code
   have et : p 41 = v 41 := congrFun eq 43
   have eκ : p 15 = v 15 := congrFun eq 17
@@ -48,7 +48,7 @@ theorem Tg_saved_view_d.read_l (hE : Extensional M)
     exact (rd_entry_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
       (Formula.satisfies_orderedPairMem_iff I ρ (.bound 0) (.bound 1) (.bound 2))
   have same x y y' (xy : M.PairMember I x y g) (xy' : M.PairMember I x y' s) : y = y' := by
-    obtain ⟨x',_,xx'⟩ := left.2.2 x
+    obtain_dep ⟨x',_,xx'⟩ := left.2.2 x
       ((old.common.carrier x).mp (old.common.injection.1.input_mem_of_pairMember xy)).1
     exact right.2 y y' x'
       ((entry y x' σ).mp (old.points x x' y ((entry x x' π).mpr xx') ((entry x y g).mpr xy)))
@@ -59,7 +59,7 @@ theorem Tg_saved_view_d.read_l (hE : Extensional M)
   have eu := same (v 11) u₀ u (eu ▸ iu₀) iu
   have source := (old.common.carrier (v 40)).mp
     (old.common.injection.1.input_mem_of_pairMember (es ▸ ix))
-  obtain ⟨x',_,ix'⟩ := now.common.injection.1.2.2 (v 40) ((now.common.carrier (v 40)).mpr source)
+  obtain_dep ⟨x',_,ix'⟩ := now.common.injection.1.2.2 (v 40) ((now.common.carrier (v 40)).mpr source)
   have ex := same (v 40) x x' (es ▸ ix) ix'
   exact ⟨en ▸ et ▸ eκ ▸ eu ▸ trace,x',ix',ex ▸ play⟩
 

@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def lr_queries_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Lr_family
+noncomputable def lr_queries_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Lr_family
   | _, .falsum, _ | _, .truth, _ | _, .mem _ _, _ | _, .atom _ _ _, _ => []
   | _, .neg φ, h => lr_queries_l φ (by simpa only [Definitional.Formula.FreeClosed] using h)
   | _, .conj φ ψ, h | _, .disj φ ψ, h | _, .imp φ ψ, h | _, .iff φ ψ, h => by
@@ -24,7 +24,7 @@ def lr_queries_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Lr_fam
     have hh : φ.FreeClosed := by simpa only [Definitional.Formula.FreeClosed] using h
     exact ⟨_, ({ code := closedₛ[hh] φ } : UnarySchema _).neg⟩ :: lr_queries_l φ hh
 
-def lr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
+noncomputable def lr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _ => .falsum
   | _, _, .truth, _, _ => .truth
   | _, _, .mem s t, _, e => .mem (s.bind e) (t.bind e)
@@ -38,7 +38,7 @@ def lr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) →
   | _, _, .forallE φ, X, e => Formula.forallMem X (lr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
 /-- 限定量词的模型真值。赋值直接取模型元素，两个核心原子沿用背景模型的解释。 -/
-def Lr_env_d (X : M.Domain) (free : Nat → M.Domain) : {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
+noncomputable def Lr_env_d (X : M.Domain) (free : Nat → M.Domain) : {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
   | _, .falsum, _ => False
   | _, .truth, _ => True
   | _, .mem s t, v => M.mem (s.eval ⟨v, free⟩) (t.eval ⟨v, free⟩)
@@ -150,8 +150,8 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
     rw [lr_rel_m, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff, hT]
     constructor
     · intro hx
-      obtain ⟨x, hx⟩ := hx
-      obtain ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
+      obtain_dep ⟨x, hx⟩ := hx
+      obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
       exact ⟨y, hyX, (tr y hyX).mp ((UnarySchema.read_open φ hφ ρ y).mp hy)⟩
     · exact fun ⟨x, hxX, hx⟩ => ⟨x, (tr x hxX).mpr hx⟩
   case forallE φ ih =>
@@ -167,10 +167,10 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
     refine ⟨fun hx x hxX => (tr x hxX).mp (hx x), fun hx x => ?_⟩
     apply Classical.byContradiction
     intro hn
-    obtain ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (read x).mpr hn⟩
+    obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (read x).mpr hn⟩
     exact (read y).mp hy ((tr y hyX).mpr (hx y hyX))
 
-def Lr_reflect_d {n} (φ : Formula 1 n) (X : M.Domain) : Prop := ∀ ρ : Env M n,
+noncomputable def Lr_reflect_d {n} (φ : Formula 1 n) (X : M.Domain) : Prop := ∀ ρ : Env M n,
   (∀ i, M.mem (ρ.bound i) X) → (Formula.satisfies ρ φ ↔
     Formula.satisfies (ρ.push X) (lr_rel_m φ .newest (fun i => .bound i.succ)))
 

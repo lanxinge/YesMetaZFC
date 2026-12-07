@@ -12,7 +12,7 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
-def Fe_stage_d (V A q Q B : E.Domain) : Prop := ∀ x, E.mem x B ↔
+noncomputable def Fe_stage_d (V A q Q B : E.Domain) : Prop := ∀ x, E.mem x B ↔
   ∃ f, E.mem f A ∧ Rd_entry_d f x q ∧ ∃ a, E.mem a Q ∧ Fn0_d a V f
 
 set_predicate fe_stage_native_d / fe_stage_m (V A q Q B) in M satisfies fe_stage_native_sat_l :=
@@ -46,7 +46,7 @@ theorem Fe_stage_d.subset_l {V A q Q B C : E.Domain} (h : Fe_stage_d V A q Q B) 
 theorem Fe_stage_d.mono_l {V A q Q Q' B B' : E.Domain}
     (h : Fe_stage_d V A q Q B) (h' : Fe_stage_d V A q Q' B') (sub : E.MemberSubset Q Q') : E.MemberSubset B B' := by
   intro x hx
-  obtain ⟨f,hf,edge,a,ha,fn⟩ := (h x).mp hx
+  obtain_dep ⟨f,hf,edge,a,ha,fn⟩ := (h x).mp hx
   exact (h' x).mpr ⟨f,hf,edge,a,sub a ha,fn⟩
 
 theorem fe_stage_read_l (hZF : M.Models ZF) (hE : Extensional E)
@@ -58,7 +58,7 @@ theorem fe_stage_read_l (hZF : M.Models ZF) (hE : Extensional E)
       Fe_bounded_d hZF V r ∧ M.mem r.condition Q ∧ Rd_entry_d (e r.graph) x q := by
   constructor
   · intro hx
-    obtain ⟨f,hf,edge,a,ha,fn⟩ := (stage x).mp hx
+    obtain_dep ⟨f,hf,edge,a,ha,fn⟩ := (stage x).mp hx
     obtain ⟨r,bounded,rfl⟩ := (quot.representatives f).mp hf
     have same := fn.domain_eq_l hE ((fe_fn_image_l hZF.1 hE e inj full r.condition V r.graph).mp bounded.2)
     exact ⟨r,bounded,(image_member_l e inj full).mp (same ▸ ha),edge⟩

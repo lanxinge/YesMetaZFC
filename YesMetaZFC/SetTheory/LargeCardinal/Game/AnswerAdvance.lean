@@ -31,7 +31,7 @@ theorem tg_answer_build_l (p : Tg_params_d M.Domain)
     Formula.satisfies_isSuccessor_iff, tg_ee_data_sat_l hE, Formula.satisfies_mem_iff,
     tg_query_request_m, tg_query_data_sat_l hE, tg_program_data_sat_l hE, tg_reply_m,
     Formula.satisfies_bind, Definitional.Term.eval_weaken]
-  refine ⟨a, ℓ, t, κ, u, τ, w, k, l, N, B, U, D, e.largest, e.domain, e.inaccessible, e.stretch,
+  refine_pack ⟨a, ℓ, t, κ, u, τ, w, k, l, N, B, U, D, e.largest, e.domain, e.inaccessible, e.stretch,
     C, V, W, r, m, q, f, j, b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6,
     event, move, pair, fn, next, last, elastic, below, ?_, query, program, ?_⟩
   · apply (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l (ρ := _) (η := _) ?_).mp request
@@ -77,7 +77,7 @@ theorem tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issu
       M.IsOrdinalDivision I j (ρ.bound 4) (ρ.bound 19) (ρ.bound 3) ∧
       Tg_event_d I (ρ.bound 4) (ρ.bound 19) (ρ.bound 2) t v := by
   have issued := (tg_issued_sat_l I hE ρ).mp valid
-  obtain ⟨v, pair⟩ := I.total τ w
+  obtain_dep ⟨v, pair⟩ := I.total τ w
   have pair : KPair_d M v τ w := (kpair_sat_l M hE
     (⟨fun i => [v, τ, w].get i, fun _ => v⟩ : Env M 3) (.bound 0) (.bound 1) (.bound 2)).mp
       ((I.satisfies_code_iff ..).mpr pair)
@@ -101,8 +101,8 @@ theorem tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issu
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (fun a => Fin.elim0 a))))))))))))))) i)
-  obtain ⟨t, j, result⟩ := checked
-  exact ⟨v, t, j, pair, answer, result⟩
+  obtain_dep ⟨t, j, result⟩ := checked
+  exact_pack ⟨v, t, j, pair, answer, result⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -160,7 +160,7 @@ theorem tg_answer_advance_l {ω C : M.Domain} (fs : Fs_read_d ω C)
   have ext := rt_model_ext_l hKP.1 fs.transitive nc
   have state := (tg_issued_sat_l J ext θ).mp issued
   let χ : Env (rt_model_l C nc) 19 := ⟨fun i => θ.bound (i.castAdd 27), fun _ => θ.bound 0⟩
-  obtain ⟨v, t, q, pair, _, endt, hq, _, fn, position, clock, event⟩ :=
+  obtain_dep ⟨v, t, q, pair, _, endt, hq, _, fn, position, clock, event⟩ :=
     tg_issued_answer_l J ext θ issued below request query reply
   have pair' := (kpair0_sat_l hKP.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (kpair0_delta_l (.bound 0) (.bound 1) (.bound 2))
@@ -169,10 +169,10 @@ theorem tg_answer_advance_l {ω C : M.Domain} (fs : Fs_read_d ω C)
   have next := tg_position_build_l J ext 2 χ (θ.bound 19) t q state.control state.round hq fn position clock
   have trace : Tg_round_event_d J (θ.bound 4) (θ.bound 1) (θ.bound 2) (θ.bound 19) t (θ.bound 23) v :=
     ⟨⟨θ.bound 21, θ.bound 22, θ.bound 24, θ.bound 25, state.event.end_l endt, state.move⟩, event⟩
-  refine ⟨v, t, q, pair', next, (fseq_end_sat_l J ext ..).mpr endt, trace, ?_⟩
+  refine_pack ⟨v, t, q, pair', next, (fseq_end_sat_l J ext ..).mpr endt, trace, ?_⟩
   dsimp only
   intro x hx
-  obtain ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux⟩ :=
+  obtain_dep ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux⟩ :=
     tg_position_next_l J ext _ next x hx
   have digit' := (fseq_end_sat_l J ext ..).mp digit
   have aux' := (fseq_end_sat_l J ext ..).mp aux
@@ -186,12 +186,12 @@ theorem tg_answer_advance_l {ω C : M.Domain} (fs : Fs_read_d ω C)
   have succ' : (rt_model_l C nc).SuccessorOf (ε.bound 19) (θ.bound 19) := num.symm ▸ succ
   have proper : (θ.bound 20).val ≠ (ε.bound 20).val := by
     intro eq
-    obtain ⟨_, m, d⟩ := endt
-    obtain ⟨r, pair, hr⟩ := d.last_value
+    obtain_dep ⟨_, m, d⟩ := endt
+    obtain_dep ⟨r, pair, hr⟩ := d.last_value
     have eq : ε.bound 20 = θ.bound 20 := Subtype.ext eq.symm
     exact KP.mem_irrefl_d hKP m.val
       ((d.prefix_sequence.2.2.2 m).mpr ⟨v, r, pair, eq ▸ keep r hr⟩)
-  exact ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
+  exact_pack ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
     tg_issued_growth_l J ext θ ε issued issued' same succ' keep',
     (fun s hs => keep' ⟨s, fs.transitive _ (θ.bound 20).property s hs⟩ hs), proper,
     trace.mono_l J keep⟩

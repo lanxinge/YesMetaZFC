@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 常值方程随完整初等图搬运，覆盖目标定义域的全部新成员。 -/
 theorem rf_constant_image_l {ω c d X R Y S π D D' x x' f f' : M.Domain}
@@ -42,13 +42,13 @@ theorem Rc_copy_d.constant_l {ω c a X R Y S π D E d e t u x x' g g' : M.Domain
     (onto : ∀ v, Rd_entry_d v d R → ∃ s, Rd_entry_d s v t)
     (domain : ∀ s v, Rd_entry_d s v u → Rd_entry_d v e S)
     (copy : Rc_copy_d I X R d t Y S u π g g') (constant : Rs_const_d D x g) : Rs_const_d E x' g' := by
-  obtain ⟨f, f', _, graph, hff, graph'⟩ := copy
+  obtain_dep ⟨f, f', _, graph, hff, graph'⟩ := copy
   have values v (_ : M.mem v X) (hv : Rd_entry_d v d R) : Rf_val_d I X R v x f := by
-    obtain ⟨s, hsv⟩ := onto v hv
+    obtain_dep ⟨s, hsv⟩ := onto v hv
     exact (graph s v x hsv).mp (constant s (ft.bound_l hsv).1)
   have next := rf_constant_image_l hZF hω mx my map ext hd hx hff values
   intro s hs
-  obtain ⟨v, hv, hsv⟩ := fu.2.1 s hs
+  obtain_dep ⟨v, hv, hsv⟩ := fu.2.1 s hs
   exact (graph' s v x' hsv).mpr (next v hv (domain s v hsv))
 
 theorem rs_constant_image_l {ω c d X R Y S π D D' x x' f f' : M.Domain}

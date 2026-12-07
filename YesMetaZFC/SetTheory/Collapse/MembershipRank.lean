@@ -17,7 +17,7 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
   · induction a using wf.induction generalizing b with
     | h a ih =>
       intro hb
-      obtain ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
+      obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
       let φ : UnarySchema 1 := {
         code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
           (Formula.existsMem (.bound 1) (rk_in_closure_m (.bound 1) .newest)) }
@@ -69,7 +69,7 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
   have rel x y : Rd_entry_d x y R ↔ M.mem x T ∧ M.mem y T ∧ Relation.TransGen M.mem x y := by
     constructor
     · rintro ⟨q,tag,hq⟩
-      obtain ⟨x',xT,y',yT,p,ne,r⟩ := (read q).mp ((cut q).mp hq).2
+      obtain_dep ⟨x',xT,y',yT,p,ne,r⟩ := (read q).mp ((cut q).mp hq).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag p
       exact ⟨xT,yT,((rk_closure_path_l K sep wf y x).mp r).resolve_left ne⟩
     · rintro ⟨xT,yT,h⟩
@@ -84,11 +84,11 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
       induction x using wf.transGen.induction with
       | h x ih =>
         by_cases h : ∃ y, M.mem y A ∧ Rd_entry_d y x R
-        · obtain ⟨y,hy,yx⟩ := h
+        · obtain_dep ⟨y,hy,yx⟩ := h
           exact ih y ((rel y x).mp yx).2.2 hy
         · exact ⟨x,hx,fun a ha hax => h ⟨a,ha,hax⟩⟩
     exact minimal x hx
-  obtain ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
+  obtain_dep ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
   have dec {a b ξ η} (aξ : Rd_entry_d a ξ F) (bη : Rd_entry_d b η F)
       (ab : Relation.TransGen M.mem a b) : M.mem ξ η :=
     ((graph.2 b η bη).2.2 ξ).mpr ⟨a,(fn.bound_l aξ).1,
@@ -99,13 +99,13 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
       have lower y (yβ : M.mem y β) := ((graph.2 x β xβ).2.2 y).mp yβ
       apply KP.ordinal_of_transitive_l K
       · intro y yβ z zy
-        obtain ⟨a,_,ax,ay⟩ := lower y yβ
-        obtain ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
+        obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
+        obtain_dep ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
         exact dec bz xβ (((rel b a).mp ba).2.2.trans ((rel a x).mp ax).2.2)
       · intro y yβ
-        obtain ⟨a,_,ax,ay⟩ := lower y yβ
+        obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
         exact ih a ((rel a x).mp ax).2.2 y ay
-  exact ⟨θ,F,KP.ordinal_of_transitive_l K trans (fun β h =>
+  exact_pack ⟨θ,F,KP.ordinal_of_transitive_l K trans (fun β h =>
     ((range β).mp h).elim fun x xβ => ord x β xβ),fn,fun β h => by
       obtain ⟨x,xβ⟩ := (range β).mp h
       exact ⟨x,(fn.bound_l xβ).1,xβ⟩,fun _ _ _ _ => dec⟩
@@ -115,8 +115,8 @@ theorem kp_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
     (wf : _root_.WellFounded M.mem) (a : M.Domain) :
     ∃ T θ F, M.TransitiveSet T ∧ M.mem a T ∧ M.IsOrdinal θ ∧ Fn0_d T θ F ∧
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
-  obtain ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
-  obtain ⟨θ,F,ord,fn,_,dec⟩ := kp_set_membership_rank_l K sep wf T
-  exact ⟨T,θ,F,tr,aT,ord,fn,dec⟩
+  obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
+  obtain_dep ⟨θ,F,ord,fn,_,dec⟩ := kp_set_membership_rank_l K sep wf T
+  exact_pack ⟨T,θ,F,tr,aT,ord,fn,dec⟩
 
 end YesMetaZFC.SetTheory

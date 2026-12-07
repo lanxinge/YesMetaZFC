@@ -14,19 +14,19 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expansion.model PureFunctionDefinitions.parameterSorts
 universe x
-abbrev s := Nonlogical.BasicSetTheory.SetSort.set
-abbrev S := Nonlogical.BasicSetTheory.signature
+noncomputable abbrev s := Nonlogical.BasicSetTheory.SetSort.set
+noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 
-abbrev value (ℳ : Structure.{0,0,0,x} S) (function input : Obj ℳ) : Obj ℳ :=
+noncomputable abbrev value (ℳ : Structure.{0,0,0,x} S) (function input : Obj ℳ) : Obj ℳ :=
   ℳ.funcInterp .application (.cons function (.cons input .nil))
 
-def MinimumDifference (ℳ : Structure.{0,0,0,x} S)
+noncomputable def MinimumDifference (ℳ : Structure.{0,0,0,x} S)
     (relation carrier first second output : Obj ℳ) : Prop :=
   Mem ℳ output carrier ∧ value ℳ first output ≠ value ℳ second output ∧
     ∀ earlier, Mem ℳ earlier carrier ∧ Edge ℳ relation earlier output →
       value ℳ first earlier = value ℳ second earlier
 
-def specification : Formula S [] [s,s,s,s,s] :=
+noncomputable def specification : Formula S [] [s,s,s,s,s] :=
   Nonlogical.BasicSetTheory.minimum_difference_spec
     (.fvar (.there .here)) (.fvar (.there (.there .here)))
     (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here)))))
@@ -46,13 +46,13 @@ theorem specification_eval {ℳ : Structure.{0,0,0,x} S} {bound free : SortConte
     Nonlogical.BasicSetTheory.ordered_pair_term, Term.eval, Arguments.eval, Term.eval_weakenBound]
   rfl
 
-def linearCondition : Formula S [] [s,s,s,s,s] :=
+noncomputable def linearCondition : Formula S [] [s,s,s,s,s] :=
   Nonlogical.BasicSetTheory.is_linear_order_formula (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
-def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort] :=
+noncomputable def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort] :=
   openFormula PureSequenceStage.interpretation (.conj linearCondition specification)
 
-def graph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort] :=
+noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
 theorem dependencies_covered : formulaCovered PureSequenceStage.functionCovered
@@ -161,7 +161,7 @@ theorem difference_exists {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models 
       · exact False.elim (hExists ⟨input, hInput, hEqual⟩)
     exact ⟨_, application_member hℳ hFirst hInput, hEqual.symm ▸ application_member hℳ hSecond hInput⟩
 
-def differenceCondition : Formula S [] [s,s,s] :=
+noncomputable def differenceCondition : Formula S [] [s,s,s] :=
   .neg (.equal
     (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here))
     (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here)))
@@ -171,7 +171,7 @@ theorem difference_set_exists {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mod
     (carrier first second : Carrier ℳ) :
     ∃ subset, ∀ input, membership ℳ input subset ↔ membership ℳ input carrier ∧
       value (PureSequenceStage.expansion hℳ).model first input ≠ value (PureSequenceStage.expansion hℳ).model second input := by
-  obtain ⟨subset, hSubset⟩ := PureSeparation.exists_subset hℳ
+  obtain_dep ⟨subset, hSubset⟩ := PureSeparation.exists_subset hℳ
     (openFormula PureSequenceStage.interpretation differenceCondition) (.cons first (.cons second .nil)) carrier
   refine ⟨subset, fun input => (hSubset input).trans (and_congr Iff.rfl ?_)⟩
   exact openFormula_correct (PureSequenceStage.expansion hℳ) (PureSequenceStage.realizes hℳ)
@@ -186,9 +186,9 @@ theorem exists_of_guard {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
     (hNe : first ≠ second) :
     ∃ output, MinimumDifference (PureSequenceStage.expansion hℳ).model relation carrier first second output := by
   classical
-  obtain ⟨input, hInput, hDifferent⟩ := difference_exists hℳ
+  obtain_dep ⟨input, hInput, hDifferent⟩ := difference_exists hℳ
     ((mapping_correct hℳ first carrier target).mp hFirst) ((mapping_correct hℳ second carrier target).mp hSecond) hNe
-  obtain ⟨subset, hSubset⟩ := difference_set_exists hℳ carrier first second
+  obtain_dep ⟨subset, hSubset⟩ := difference_set_exists hℳ carrier first second
   have hNonempty : subset ≠ (PureSequenceStage.expansion hℳ).function .emptySet .nil := by
     intro hEmpty
     have hGraph := ((PureSequenceStage.realizes hℳ).function .emptySet .nil _).mpr rfl
@@ -231,7 +231,7 @@ theorem agrees {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
     graph.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil)))))) ↔
       specification.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil))))) :
         Env (PureSequenceStage.expansion hℳ).model [] [s,s,s,s,s]) := by
-  obtain ⟨witness, hWitness⟩ := exists_of_guard hℳ hOrder hFirst hSecond hNe
+  obtain_dep ⟨witness, hWitness⟩ := exists_of_guard hℳ hOrder hFirst hSecond hNe
   have hLinear := ((PureSequenceStage.round_one_definition_correct hℳ .isWellOrder
     (.cons relation (.cons carrier .nil))).mp hOrder).1
   exact (PureRelationFunctions.totalized_agrees body (.cons relation (.cons carrier (.cons first (.cons second .nil))))

@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem rr_realize_product_l {Γ Y S k D A P : M.Domain}
     (hΓ : M.TransitiveSet Γ) (ny : ∃ y, M.mem y Y) (ext : Rf_ext_d I Y S)
@@ -37,7 +37,7 @@ theorem rr_realize_product_l {Γ Y S k D A P : M.Domain}
   intro z
   refine ⟨moved.1 z, ?_⟩
   rintro ⟨x, hx, y, hy, pair⟩
-  obtain ⟨w, hw, code⟩ := moved.2 x hx y hy
+  obtain_dep ⟨w, hw, code⟩ := moved.2 x hx y hy
   exact kpair_unique_l _ en code pair ▸ hw
 
 theorem rr_capture_function_l {Y S H Γ k D A P : M.Domain}
@@ -49,9 +49,9 @@ theorem rr_capture_function_l {Y S H Γ k D A P : M.Domain}
     (hD : Rd_entry_d D d.val k) (hA : Rd_entry_d A a.val k)
     (hP : M.mem P Γ) (product : M.IsCartesianProduct I P D A) (fn : Fn0_d d a f) :
     ∃ F, M.mem F Γ ∧ Rd_entry_d F f.val k ∧ Fn0_d D A F := by
-  obtain ⟨p, hp, hPp⟩ := fk.1.2.2 P hP
+  obtain_dep ⟨p, hp, hPp⟩ := fk.1.2.2 P hP
   have prod := rr_realize_product_l hZF hΓ ny ext fk pred d a ⟨p, hp⟩ hD hA hPp product
-  obtain ⟨F, hF, hFf, _⟩ := rr_capture_l I closed hΓ fk image pred hPp f.property
+  obtain_dep ⟨F, hF, hFf, _⟩ := rr_capture_l I closed hΓ fk image pred hPp f.property
     (fun z hz hzf => (prod ⟨z, hz⟩).mpr (fn.1 ⟨z, hz⟩ hzf))
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨F, hF⟩⟩
   have transfer := rr_realize_delta_l I hΓ nx ny fk pred (fn0_m (.bound 2) (.bound 1) .newest)
@@ -74,11 +74,11 @@ theorem Rr_layer_d.function_space_l {Γ Y S H k D A E P : M.Domain}
   intro f
   constructor
   · intro hf
-    obtain ⟨F, hF, hFf⟩ := (layer.predecessors E e.val hE f.val).mp hf
+    obtain_dep ⟨F, hF, hFf⟩ := (layer.predecessors E e.val hE f.val).mp hf
     exact (rr_realize_function_l I hZF.1 layer.transitive ⟨H, layer.member⟩ ext
       layer.injection layer.predecessors a d f hA hD hFf ((space F).mp hF)).1
   · intro hf
-    obtain ⟨F, _, hFf, fn⟩ := rr_capture_function_l hZF ⟨H, layer.member⟩ ext closed
+    obtain_dep ⟨F, _, hFf, fn⟩ := rr_capture_function_l hZF ⟨H, layer.member⟩ ext closed
       layer.transitive layer.injection layer.image layer.predecessors d a f hD hA hP product hf
     exact (layer.predecessors E e.val hE f.val).mpr ⟨F, (space F).mpr fn, hFf⟩
 

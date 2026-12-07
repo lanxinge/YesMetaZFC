@@ -30,12 +30,12 @@ private theorem mh_replace_sat_l (ext : Extensional M) {n} (ρ : Env M n) (φ : 
   exact imp_congr ⟨fun h x y z hy hz => h x y z ⟨hy,hz⟩,fun h x y z p => h x y z p.1 p.2⟩ Iff.rfl
 
 /-- 原替换公理的所有 Σ₁ 实例，包含未处处定义的单值关系。 -/
-def Mh_sigma1_replacement_d (N : Structure) : Prop :=
+noncomputable def Mh_sigma1_replacement_d (N : Structure) : Prop :=
   ∀ {n} (φ : BinarySchema n), Formula.IsSigma1 φ.code.erase → N.SatisfiesSentence (Axioms.Schema.replacement φ)
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 先分离出定义域，再收集输出并在收集界内取精确像集。 -/
 theorem mh_h_sigma1_replacement_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
@@ -53,15 +53,15 @@ theorem mh_h_sigma1_replacement_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
   intro unique a
   let dom : UnarySchema n := {code := .existsE φ.code}
   have read x : dom.denote ρ x ↔ ∃ y, φ.denote ρ x y := Iff.rfl
-  obtain ⟨D,dd⟩ := mh_h_separation_l CM lim hK src dom ρ a
-  obtain ⟨B,bb⟩ := mh_h_sigma1_collection_l CM hw lim wθ hK src φ sigma ρ D
+  obtain_dep ⟨D,dd⟩ := mh_h_separation_l CM lim hK src dom ρ a
+  obtain_dep ⟨B,bb⟩ := mh_h_sigma1_collection_l CM hw lim wθ hK src φ sigma ρ D
     (fun x h => (read x).mp ((dd x).mp h).2)
-  obtain ⟨E,ee⟩ := mh_h_separation_l CM lim hK src φ.imageMembership (ρ.push a) B
+  obtain_dep ⟨E,ee⟩ := mh_h_separation_l CM lim hK src φ.imageMembership (ρ.push a) B
   refine ⟨E,fun y => (ee y).trans ?_⟩
   have sat := Formula.satisfies_imageMembership_iff ρ φ a y
   refine ⟨fun h => sat.mp h.2,fun h => ⟨?_,sat.mpr h⟩⟩
-  obtain ⟨x,xa,xy⟩ := h
-  obtain ⟨v,vB,xv⟩ := bb x ((dd x).mpr ⟨xa,(read x).mpr ⟨y,xy⟩⟩)
+  obtain_dep ⟨x,xa,xy⟩ := h
+  obtain_dep ⟨v,vB,xv⟩ := bb x ((dd x).mpr ⟨xa,(read x).mpr ⟨y,xy⟩⟩)
   exact unique x v y xv xy ▸ vB
 
 /-- 同一原生替换实例逐句送过坍塌。 -/

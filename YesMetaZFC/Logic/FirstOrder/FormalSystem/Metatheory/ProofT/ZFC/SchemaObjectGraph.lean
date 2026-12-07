@@ -14,42 +14,42 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n :=
+noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n :=
   .node (.literal tag) fields
 
-def boundVar {n : Nat} (index : Expr n) : Expr n := node 0 [.node index []]
+noncomputable def boundVar {n : Nat} (index : Expr n) : Expr n := node 0 [.node index []]
 
 namespace Body
-def termRule : Rule where
+noncomputable def termRule : Rule where
   arity := 2
   head := node 0 [.var 0, boundVar (.var 1)]
   guards := [(.var 1, .var 0)]
 
-def constantRule (tag : Nat) : Rule where
+noncomputable def constantRule (tag : Nat) : Rule where
   arity := 1
   head := node 1 [.var 0, node tag []]
 
-def atomRule (tag : Nat) : Rule where
+noncomputable def atomRule (tag : Nat) : Rule where
   arity := 3
   head := node 1 [.var 0, node tag [.var 1, .var 2]]
   premises := [node 0 [.var 0, .var 1] , node 0 [.var 0, .var 2]]
 
-def unaryRule (tag : Nat) (binder : Bool) : Rule where
+noncomputable def unaryRule (tag : Nat) (binder : Bool) : Rule where
   arity := 2
   head := node 1 [.var 0, node tag [.var 1]]
   premises := [node 1 [if binder then .succ (.var 0) else .var 0, .var 1]]
 
-def binaryRule (tag : Nat) : Rule where
+noncomputable def binaryRule (tag : Nat) : Rule where
   arity := 3
   head := node 1 [.var 0, node tag [.var 1, .var 2]]
   premises := [node 1 [.var 0, .var 1] , node 1 [.var 0, .var 2]]
 
-def rules : List Rule :=
+noncomputable def rules : List Rule :=
   [termRule, constantRule 0, constantRule 1, atomRule 2, atomRule 3,
     unaryRule 4 false, binaryRule 5, binaryRule 6, binaryRule 7, binaryRule 8,
     unaryRule 9 true, unaryRule 10 true, atomRule 11]
 
-def condition {bound free : SetContext} (depth input : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (depth input : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 1 [depth, input])
 
 theorem condition_delta0 {bound free : SetContext} (depth input : SetTerm bound free) :
@@ -58,71 +58,71 @@ theorem condition_delta0 {bound free : SetContext} (depth input : SetTerm bound 
 end Body
 
 namespace Rename
-def lookupZero : Rule where
+noncomputable def lookupZero : Rule where
   arity := 2
   head := node 0 [.succ (.pair (.literal 1) (.pair (.var 0) (.var 1))), .literal 0, .var 0]
 
-def lookupSucc : Rule where
+noncomputable def lookupSucc : Rule where
   arity := 4
   head := node 0 [.succ (.pair (.literal 1) (.pair (.var 0) (.var 1))), .succ (.var 2), .var 3]
   premises := [node 0 [.var 1, .var 2, .var 3]]
 
-def indexBase : Rule where
+noncomputable def indexBase : Rule where
   arity := 3
   head := node 1 [.var 0, .literal 0, .var 1, .var 2]
   premises := [node 0 [.var 0, .var 1, .var 2]]
 
-def indexZero : Rule where
+noncomputable def indexZero : Rule where
   arity := 2
   head := node 1 [.var 0, .succ (.var 1), .literal 0, .literal 0]
 
-def indexSucc : Rule where
+noncomputable def indexSucc : Rule where
   arity := 4
   head := node 1 [.var 0, .succ (.var 1), .succ (.var 2), .succ (.var 3)]
   premises := [node 1 [.var 0, .var 1, .var 2, .var 3]]
 
-def termRule : Rule where
+noncomputable def termRule : Rule where
   arity := 4
   head := node 3 [.var 0, .var 1, boundVar (.var 2), boundVar (.var 3)]
   premises := [node 1 [.var 0, .var 1, .var 2, .var 3]]
 
-def constantRule (tag : Nat) : Rule where
+noncomputable def constantRule (tag : Nat) : Rule where
   arity := 2
   head := node 2 [.var 0, .var 1, node tag [] , node tag []]
 
-def unaryRule (tag : Nat) (binder : Bool) : Rule where
+noncomputable def unaryRule (tag : Nat) (binder : Bool) : Rule where
   arity := 4
   head := node 2 [.var 0, .var 1, node tag [.var 2] , node tag [.var 3]]
   premises := [node 2 [.var 0, if binder then .succ (.var 1) else .var 1, .var 2, .var 3]]
 
-def binaryRule (tag premiseTag : Nat) : Rule where
+noncomputable def binaryRule (tag premiseTag : Nat) : Rule where
   arity := 6
   head := node 2 [.var 0, .var 1, node tag [.var 2, .var 3] , node tag [.var 4, .var 5]]
   premises := [node premiseTag [.var 0, .var 1, .var 2, .var 4] ,
     node premiseTag [.var 0, .var 1, .var 3, .var 5]]
 
-def validNil : Rule where
+noncomputable def validNil : Rule where
   arity := 1
   head := node 4 [.var 0, .list []]
 
-def validCons : Rule where
+noncomputable def validCons : Rule where
   arity := 3
   head := node 4 [.var 0, .succ (.pair (.literal 1) (.pair (.var 1) (.var 2)))]
   guards := [(.var 1, .var 0)]
   premises := [node 4 [.var 0, .var 2]]
 
-def runRule : Rule where
+noncomputable def runRule : Rule where
   arity := 4
   head := node 5 [.var 0, .var 1, .var 2, .var 3]
   premises := [node 4 [.var 0, .var 1] , node 2 [.var 1, .literal 0, .var 2, .var 3]]
 
-def rules : List Rule :=
+noncomputable def rules : List Rule :=
   [lookupZero, lookupSucc, indexBase, indexZero, indexSucc, termRule,
     constantRule 0, constantRule 1, binaryRule 2 3, binaryRule 3 3, unaryRule 4 false,
     binaryRule 5 2, binaryRule 6 2, binaryRule 7 2, binaryRule 8 2,
     unaryRule 9 true, unaryRule 10 true, binaryRule 11 3, validNil, validCons, runRule]
 
-def condition {bound free : SetContext} (target table input output : SetTerm bound free) :
+noncomputable def condition {bound free : SetContext} (target table input output : SetTerm bound free) :
     SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 5 [target, table, input, output])
 

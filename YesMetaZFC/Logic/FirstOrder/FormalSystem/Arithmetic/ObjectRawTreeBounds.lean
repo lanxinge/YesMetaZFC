@@ -13,9 +13,9 @@ open ObjectHorn ObjectCodeBounds ObjectArithmeticTerm
 set_option autoImplicit false
 
 mutual
-def cost : Tree → Nat
+noncomputable def cost : Tree → Nat
   | .node _ children => forestCost children + 1
-def forestCost : List Tree → Nat
+noncomputable def forestCost : List Tree → Nat
   | [] => 0
   | head :: tail => cost head + forestCost tail + 1
 end
@@ -88,7 +88,7 @@ theorem forest_bound (base : Nat) (hBase : 2 ≤ base) (input : List Tree)
 termination_by sizeOf input
 end
 
-def tokens (input : List Nat) (tail : Nat) : Nat := input.foldr ObjectPacket.token tail
+noncomputable def tokens (input : List Nat) (tail : Nat) : Nat := input.foldr ObjectPacket.token tail
 
 @[simp] theorem tokens_nil (tail : Nat) : tokens [] tail = tail := rfl
 @[simp] theorem tokens_cons (head : Nat) (rest : List Nat) (tail : Nat) :

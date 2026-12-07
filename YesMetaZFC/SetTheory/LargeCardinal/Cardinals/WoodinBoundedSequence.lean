@@ -30,28 +30,28 @@ theorem wd_bounded_sequence_l (Z : M.Models ZF) {ω a Λ : M.Domain}
     let ψ : UnarySchema 1 := { code := .mem 1 0 }
     obtain ⟨S,hS⟩ := ZF.separation_exists_d Z ψ (ρ.push x) X
     have cut y : M.mem y S ↔ M.mem y X ∧ M.mem x y := hS y
-    obtain ⟨y,hy,hxy,wy⟩ := cof x ((read x).mp hx).1
-    obtain ⟨z,hz,least⟩ := hΛ.wellOrder.least S (fun t ht => ((read t).mp ((cut t).mp ht).1).1)
+    obtain_dep ⟨y,hy,hxy,wy⟩ := cof x ((read x).mp hx).1
+    obtain_dep ⟨z,hz,least⟩ := hΛ.wellOrder.least S (fun t ht => ((read t).mp ((cut t).mp ht).1).1)
       ⟨y,(cut y).mpr ⟨(read y).mpr ⟨hy,wy⟩,hxy⟩⟩
     have ⟨zX,xz⟩ := (cut z).mp hz
     refine ⟨z,(sat x z).mpr ⟨xz,zX,fun t tX xt => ?_⟩⟩
     rcases least t ((cut t).mpr ⟨tX,xt⟩) with e | zt
     · exact fun b hb => (e b).mp hb
     · exact (hΛ.mem ((read t).mp tX).1).transitive.memberSubset zt
-  obtain ⟨f,hf,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ξ total (by
+  obtain_dep ⟨f,hf,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ξ total (by
     intro x _ y z hy hz
-    obtain ⟨xy,yX,l⟩ := (sat x y).mp hy
-    obtain ⟨xz,zX,r⟩ := (sat x z).mp hz
+    obtain_dep ⟨xy,yX,l⟩ := (sat x y).mp hy
+    obtain_dep ⟨xz,zX,r⟩ := (sat x z).mp hz
     exact Z.1.eq_of_same_members y z (fun t => ⟨l z zX xz t,r y yX xy t⟩))
     (fun x y _ h => ((sat x y).mp h).2.1)
-  obtain ⟨κ,hκ,aκ,wκ⟩ := cof a ha
-  obtain ⟨A,fn,start,step⟩ := ZFC.iterate_l I Z hw hf ((read κ).mpr ⟨hκ,wκ⟩)
-  obtain ⟨o,ho,_⟩ := hw.1.1
+  obtain_dep ⟨κ,hκ,aκ,wκ⟩ := cof a ha
+  obtain_dep ⟨A,fn,start,step⟩ := ZFC.iterate_l I Z hw hf ((read κ).mpr ⟨hκ,wκ⟩)
+  obtain_dep ⟨o,ho,_⟩ := hw.1.1
   have val i y (e : M.PairMember I i y A) := (read y).mp (fn.output_mem_of_pairMember e)
   let rel : BinarySchema 0 := { code := .mem 1 0 }
   have inc := ZF.rel_chain_l I Z rel ρ hw fn
     (fun x y z _ _ hz xy yz => (hΛ.mem ((read z).mp hz).1).transitive y yz x xy)
     (fun i j x y s ix jy => ((sat x y).mp ((graph x y).mp (step i j x y s ix jy)).2).1)
-  exact ⟨A,o,κ,⟨fn.1,fn.2.1,fun i y e => (val i y e).2,inc⟩,ho,start o ho,aκ,fun i y e => (val i y e).1⟩
+  exact_pack ⟨A,o,κ,⟨fn.1,fn.2.1,fun i y e => (val i y e).2,inc⟩,ho,start o ho,aκ,fun i y e => (val i y e).1⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

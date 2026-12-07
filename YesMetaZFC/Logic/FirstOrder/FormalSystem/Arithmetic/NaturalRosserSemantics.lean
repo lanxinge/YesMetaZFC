@@ -14,9 +14,9 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-abbrev mem (𝒩 : Structure.{0,0,0,x} signature) (a b : 𝒩.Carrier .set) :=
+noncomputable abbrev mem (𝒩 : Structure.{0,0,0,x} signature) (a b : 𝒩.Carrier .set) :=
   𝒩.relInterp .membership (.cons a (.cons b .nil))
-abbrev omega (𝒩 : Structure.{0,0,0,x} signature) := 𝒩.funcInterp .omega .nil
+noncomputable abbrev omega (𝒩 : Structure.{0,0,0,x} signature) := 𝒩.funcInterp .omega .nil
 
 theorem unary_satisfies (template : FormulaTemplate.Unary)
     {bound free : SetContext} (env : Env 𝒩 bound free) (term : SetTerm bound free) :

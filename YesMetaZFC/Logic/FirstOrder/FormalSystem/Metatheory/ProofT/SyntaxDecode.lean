@@ -15,7 +15,7 @@ open Nonlogical.BasicSetTheory NatPacket
 open QuineEncoding.SyntaxCoding
 set_option autoImplicit false
 
-def functionSymbols : Array FunctionSymbol := #[
+noncomputable def functionSymbols : Array FunctionSymbol := #[
   .emptySet,
   .powerSet,
   .unorderedPair,
@@ -93,7 +93,7 @@ def functionSymbols : Array FunctionSymbol := #[
   .completeAxiomCodeSet,
   .syntaxNumeralCode]
 
-def relationSymbols : Array RelationSymbol := #[
+noncomputable def relationSymbols : Array RelationSymbol := #[
   .membership,
   .subset,
   .properSubset,
@@ -151,15 +151,15 @@ def relationSymbols : Array RelationSymbol := #[
   .termListValue]
 
 /-- 自由上下文用叶子的数值记录其长度；唯一排序由语言固定。 -/
-def context (tree : Tree) : Option SetContext :=
+noncomputable def context (tree : Tree) : Option SetContext :=
   (scalar tree).map (fun count => List.replicate count SetSort.set)
 
-def decodeVariable : (context : SetContext) → Nat → Option (Variable context SetSort.set)
+noncomputable def decodeVariable : (context : SetContext) → Nat → Option (Variable context SetSort.set)
   | [] , _ => none
   | .set :: _, 0 => some .here
   | .set :: tail, index + 1 => (decodeVariable tail index).map Variable.there
 
-def application {bound free : SetContext} (symbol : FunctionSymbol)
+noncomputable def application {bound free : SetContext} (symbol : FunctionSymbol)
     (arguments : Arguments signature bound free (signature.funcDomain symbol)) :
     SetTerm bound free :=
   Eq.mp (congrArg (Term signature bound free)
@@ -168,7 +168,7 @@ def application {bound free : SetContext} (symbol : FunctionSymbol)
 
 mutual
 
-def term (bound free : SetContext) (tree : Tree) : Option (SetTerm bound free) :=
+noncomputable def term (bound free : SetContext) (tree : Tree) : Option (SetTerm bound free) :=
       match tree with
       | .node 0 [index] => do return .bvar (← decodeVariable bound (← scalar index))
       | .node 1 [index] => do return .fvar (← decodeVariable free (← scalar index))
@@ -180,7 +180,7 @@ def term (bound free : SetContext) (tree : Tree) : Option (SetTerm bound free) :
 
 termination_by sizeOf tree
 
-def argumentsList (bound free : SetContext) (sorts : SetContext) (trees : List Tree) :
+noncomputable def argumentsList (bound free : SetContext) (sorts : SetContext) (trees : List Tree) :
     Option (Arguments signature bound free sorts) :=
   match sorts, trees with
   | [] , [] => some .nil
@@ -194,13 +194,13 @@ termination_by sizeOf trees
 end
 
 /-- 参数列长度严格匹配源上下文。 -/
-def arguments (bound free sorts : SetContext) : Tree →
+noncomputable def arguments (bound free sorts : SetContext) : Tree →
     Option (Arguments signature bound free sorts)
   | .node 0 children => argumentsList bound free sorts children
   | _ => none
 
 /-- 沿有限语法树直接递归，无额外燃料参数。 -/
-def formula (bound free : SetContext) (tree : Tree) : Option (SetFormula bound free) :=
+noncomputable def formula (bound free : SetContext) (tree : Tree) : Option (SetFormula bound free) :=
       match tree with
       | .node 0 [] => some .falsum
       | .node 1 [] => some .truth
@@ -225,14 +225,14 @@ def formula (bound free : SetContext) (tree : Tree) : Option (SetFormula bound f
 termination_by sizeOf tree
 
 /-- 用已证明单射的结构码提供内在公式的可计算相等判定。 -/
-def formulaEq {bound free : SetContext} (left right : SetFormula bound free) :
+noncomputable def formulaEq {bound free : SetContext} (left right : SetFormula bound free) :
     Decidable (left = right) :=
   if h : formula_code left = formula_code right then
     isTrue (formula_code_injective h)
   else isFalse (fun hEq => h (congrArg formula_code hEq))
 
 /-- 异质参数列直接组成统一 free 替换，替换范围由类型保证。 -/
-def substitution {bound free : SetContext} : {sorts : SetContext} →
+noncomputable def substitution {bound free : SetContext} : {sorts : SetContext} →
     Arguments signature bound free sorts → VariableSubstitution signature sorts bound free
   | [] , .nil => VariableSubstitution.empty
   | _ :: _, .cons head tail => VariableSubstitution.cons head (substitution tail)

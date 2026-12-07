@@ -17,7 +17,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 structure Csurj_d (B R z i X Y : M.Domain) : Prop where
   blocks : ∀ p, M.mem p B → M.IsSetFunction I p
@@ -64,7 +64,7 @@ theorem Csurj_d.value_l {B R z i X Y : M.Domain} (h : Csurj_d hZF B R z i X Y)
     have sat p : φ.denote ρ p ↔ ∃ s y, Entry_d M i s p ∧ Entry_d M x y s := by
       simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
     exact generic_pick_l hZF generic ⟨2,φ,ρ,sat⟩ hb (fun p hp => h.input x hx p hp.1 hp.2.1)
-  obtain ⟨f,fn,graph⟩ := generic_coordinate_l hZF O generic hb
+  obtain_dep ⟨f,fn,graph⟩ := generic_coordinate_l hZF O generic hb
     (fun p hp => h.blocks p (generic.proper p hp).1) (fun p hp => h.rows p (generic.proper p hp).1)
     (fun p hp => h.function p (generic.proper p hp).1) h.order input j inj full checks
   refine ⟨f,fn,fun y hy => ?_⟩
@@ -74,15 +74,15 @@ theorem Csurj_d.value_l {B R z i X Y : M.Domain} (h : Csurj_d hZF B R z i X Y)
   let ρ : Env M 2 := ⟨fun k => [i,a].get k,fun _ => a⟩
   have sat p : φ.denote ρ p ↔ ∃ s x, Entry_d M i s p ∧ Entry_d M x a s := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
-  obtain ⟨p,hp,s,x,is,xa⟩ := generic_pick_l hZF generic ⟨2,φ,ρ,sat⟩ hb
+  obtain_dep ⟨p,hp,s,x,is,xa⟩ := generic_pick_l hZF generic ⟨2,φ,ρ,sat⟩ hb
     (fun p hp => h.output a ha p hp.1 hp.2.1)
   exact ⟨j x,(image_member_l j inj full).mpr ((h.function p (generic.proper p hp).1 s is).2 x a xa).1,
     (graph (j x) (j a)).mpr ⟨p,hp,s,x,a,is,xa,rfl,rfl⟩⟩
 
 theorem Csurj_d.collapse_l {B R z i X Y a : M.Domain} (h : Csurj_d hZF B R z i X Y)
     (O : Cond_order_d M B R z) (ha : M.mem a B) (nz : a ≠ z) : Collapses_d B R z a X Y := by
-  obtain ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
-  obtain ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
+  obtain_dep ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
+  obtain_dep ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   let α : Formula 1 9 := .conj (csurj_m (.bound 0) (.bound 1) (.bound 2) (.bound 8) (.bound 3) (.bound 4))
     (.conj (check_m (.bound 5) (.bound 3) (.bound 6)) (check_m (.bound 5) (.bound 4) (.bound 7)))
@@ -96,9 +96,9 @@ theorem Csurj_d.collapse_l {B R z i X Y a : M.Domain} (h : Csurj_d hZF B R z i X
   have names : ∀ k, Name_d M B ((e k).eval ρ) := Fin.cases nT (fun _ => nw)
   have force := forces_of_generics_l φ coll_surj_s.code.closed α hα e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
-      obtain ⟨h,checkT,checkW⟩ := (raw N hN η).mp hraw
-      obtain ⟨j,checks,full,inj⟩ := check_map_l L hN generic accepted
-      obtain ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
+      obtain_dep ⟨h,checkT,checkW⟩ := (raw N hN η).mp hraw
+      obtain_dep ⟨j,checks,full,inj⟩ := check_map_l L hN generic accepted
+      obtain_dep ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
       have eqW := qval_unique_l (checks _ _ checkW) (values 1)
       apply (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr
@@ -110,7 +110,7 @@ theorem Csurj_d.collapse_l {B R z i X Y a : M.Domain} (h : Csurj_d hZF B R z i X
   let σ : Env M 2 := ⟨Fin.cases T (fun _ => w),fun _ => w⟩
   have force' := (forces_env_l (B := B) (R := R) (z := z) hZF.1 φ coll_surj_s.code.closed
     ⟨fun k => (e k).eval ρ,ρ.free⟩ σ (Fin.cases rfl (fun _ => rfl)) a).mp force
-  exact ⟨a,T,w,ha,O.refl a ha,hT,hw,force'⟩
+  exact_pack ⟨a,T,w,ha,O.refl a ha,hT,hw,force'⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -123,73 +123,73 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem Fp_prefix_d.bound_l {ω A n C S κ : M.Domain} (stage : Fp_prefix_d hZF ω A n C S)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hκ : M.IsInfiniteCardinal I ω κ)
     (bound : ∀ i α, M.mem i n → Entry_d M i α A → M.MemberSubset α κ) :
     M.CardinalLessOrEqual I C κ := by
-  obtain ⟨V,rows⟩ := ZF.fseq_space_exists_l I hZF hw κ
-  obtain ⟨W,blocks⟩ := ZF.fseq_space_exists_l I hZF hw V
+  obtain_dep ⟨V,rows⟩ := ZF.fseq_space_exists_l I hZF hw κ
+  obtain_dep ⟨W,blocks⟩ := ZF.fseq_space_exists_l I hZF hw V
   have sub : M.MemberSubset C W := by
     intro p hp
     have fp := (stage.conditions p).mp hp
     refine (blocks p).mpr ⟨n,hn,fp.function,fp.domain,?_⟩
     intro i hi
-    obtain ⟨s,is⟩ := (fp.domain i).mp hi
-    obtain ⟨α,m,ia,hm,fs⟩ := fp.coordinates i s is
+    obtain_dep ⟨s,is⟩ := (fp.domain i).mp hi
+    obtain_dep ⟨α,m,ia,hm,fs⟩ := fp.coordinates i s is
     refine ⟨s,(rows s).mpr ⟨m,hm,fs.1,fs.2.1,?_⟩,is⟩
     intro j hj
-    obtain ⟨x,hx,jx⟩ := fs.2.2 j hj
+    obtain_dep ⟨x,hx,jx⟩ := fs.2.2 j hj
     exact ⟨x,bound i α hi ia x hx,jx⟩
   have id := ZF.exists_inclusionInjection hZF I (fun (x : M.Domain) (hx : M.mem x κ) => hx)
-  obtain ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I sub
-  obtain ⟨g,hg⟩ := ZF.fseq_bound_l I hZF hw hκ (ZF.fseq_bound_l I hZF hw hκ id rows) blocks
+  obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I sub
+  obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I hZF hw hκ (ZF.fseq_bound_l I hZF hw hκ id rows) blocks
   exact ZF.exists_compositionInjection hZF I hf hg
 
 theorem Fp_prefix_d.last_certificate_l {ω A n m C S κ : M.Domain} (stage : Fp_prefix_d hZF ω A m C S)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
     (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A) (inh : ∃ x, M.mem x κ) :
     Csurj_d hZF C S C n ω κ := by
-  obtain ⟨B,R,space,_,order⟩ := fseq_collapse_order_l hZF hw κ
+  obtain_dep ⟨B,R,space,_,order⟩ := fseq_collapse_order_l hZF hw κ
   have row p (hp : M.mem p C) s (ns : Entry_d M n s p) : M.mem s B := by
-    obtain ⟨α,k,na,hk,fs⟩ := ((stage.conditions p).mp hp).coordinates n s ns
+    obtain_dep ⟨α,k,na,hk,fs⟩ := ((stage.conditions p).mp hp).coordinates n s ns
     have eq := fa.2 n α κ na alphabet
     subst α
     exact (space s).mpr ⟨k,hk,fs⟩
   have extend p (hp : M.mem p C) s (ns : Entry_d M n s p) t (ht : M.mem t B)
       (st : M.MemberSubset s t) : ∃ q, Below_d M C S C q p ∧ Entry_d M n t q := by
     have fp := (stage.conditions p).mp hp
-    obtain ⟨q,s',fq,_,end₀⟩ := fp.split_l hZF hw hn hm succ fa alphabet space
+    obtain_dep ⟨q,s',fq,_,end₀⟩ := fp.split_l hZF hw hn hm succ fa alphabet space
     have ns' := (end₀.entries_l I hZF.1 fq.domain n s').mpr (Or.inr ⟨rfl,rfl⟩)
     have eq := fp.function.2 n s' s ns' ns
     subst s'
-    obtain ⟨r,fr,end₁⟩ := fq.snoc_l hZF hw hn succ alphabet ((space t).mp ht)
+    obtain_dep ⟨r,fr,end₁⟩ := fq.snoc_l hZF hw hn succ alphabet ((space t).mp ht)
     have hr := (stage.conditions r).mpr fr
     refine ⟨r,⟨hr,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hr),
       (stage.order r p).mpr ⟨hr,hp,?_⟩⟩,?_⟩
     · exact (fp_snoc_order_l hZF fq.domain fq.domain end₁ end₀).mpr ⟨Fp_le_d.refl_l I q,st⟩
     · exact (end₁.entries_l I hZF.1 fq.domain n t).mpr (Or.inr ⟨rfl,rfl⟩)
-  refine ⟨fun p hp => ((stage.conditions p).mp hp).function,
+  refine_pack ⟨fun p hp => ((stage.conditions p).mp hp).function,
     fun p hp => (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem,?_,?_,?_,?_⟩
   · intro p hp s ns
-    obtain ⟨k,hk,fs⟩ := (space s).mp (row p hp s ns)
+    obtain_dep ⟨k,hk,fs⟩ := (space s).mp (row p hp s ns)
     exact ⟨fs.1,fun a x ax => ⟨hw.transitive (ZF.modelsKP hZF) k hk a (fs.input_mem_of_pairMember ax),
       fs.output_mem_of_pairMember ax⟩⟩
   · intro p q pq s t ns nt
-    obtain ⟨r,nr,tr⟩ := ((stage.order p q).mp pq).2.2 n t nt
+    obtain_dep ⟨r,nr,tr⟩ := ((stage.order p q).mp pq).2.2 n t nt
     have eq := ((stage.conditions p).mp ((stage.order p q).mp pq).1).function.2 n r s nr ns
     exact eq ▸ tr
   · intro a ha p hp _
-    obtain ⟨s,ns⟩ := (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem
-    obtain ⟨t,ts,x,ax⟩ := fseq_input_extend_l hZF hw space order inh ha (row p hp s ns)
-    obtain ⟨q,qp,nt⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
-    exact ⟨q,qp,t,x,nt,ax⟩
+    obtain_dep ⟨s,ns⟩ := (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem
+    obtain_dep ⟨t,ts,x,ax⟩ := fseq_input_extend_l hZF hw space order inh ha (row p hp s ns)
+    obtain_dep ⟨q,qp,nt⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
+    exact_pack ⟨q,qp,t,x,nt,ax⟩
   · intro x hx p hp _
-    obtain ⟨s,ns⟩ := (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem
-    obtain ⟨t,ts,a,ax⟩ := fseq_output_extend_l hZF hw space order hx (row p hp s ns)
-    obtain ⟨q,qp,nt⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
-    exact ⟨q,qp,t,a,nt,ax⟩
+    obtain_dep ⟨s,ns⟩ := (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem
+    obtain_dep ⟨t,ts,a,ax⟩ := fseq_output_extend_l hZF hw space order hx (row p hp s ns)
+    obtain_dep ⟨q,qp,nt⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
+    exact_pack ⟨q,qp,t,a,nt,ax⟩
 
 theorem Fp_prefix_d.collapses_l {ω A n m C S κ a : M.Domain} (stage : Fp_prefix_d hZF ω A m C S)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
@@ -209,8 +209,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 theorem Fp_prefix_d.comparison_l {ω A n m C S κ Q T : M.Domain}
     (stage : Fp_prefix_d hZF ω A m C S)
@@ -229,11 +229,11 @@ theorem Fp_prefix_d.comparison_l {ω A n m C S κ Q T : M.Domain}
   have infinite : M.IsInfiniteCardinal I ω κ :=
     ⟨hκ.1,ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive ω hκ.2)⟩
   have size := stage.bound_l hZF hw hm infinite bound
-  obtain ⟨a,ha⟩ := generic.inhabited
+  obtain_dep ⟨a,ha⟩ := generic.inhabited
   have pos := generic.proper a ha
   have collapse := stage.collapses_l hZF hw hn hm succ fa alphabet ⟨ω,hκ.2⟩ pos.1
-  obtain ⟨Γ,map,pulled,iso⟩ := kripke_generic_l hZFC O hw hκ size space L order generic ha collapse
-  exact ⟨a,Γ,ha,map,pulled,iso⟩
+  obtain_dep ⟨Γ,map,pulled,iso⟩ := kripke_generic_l hZFC O hw hκ size space L order generic ha collapse
+  exact_pack ⟨a,Γ,ha,map,pulled,iso⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -246,13 +246,13 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {N : Structure.{u}} {M : Structure.{v}} (hN : N.Models ZFC) (hM : M.Models ZF)
-local notation "hZF" => ZFC.models_zf_l hN
-local notation "I" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hZF))
-local notation "J" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
+local_alias "hZF" => ZFC.models_zf_l hN
+local_alias "I" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hZF))
+local_alias "J" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
 variable (k : N.Domain → M.Domain) (ki : Function.Injective k)
   (kf : ∀ a y, M.mem y (k a) ↔ ∃ x, N.mem x a ∧ k x = y)
 variable {ω A n m C S κ Q T : N.Domain} {F : M.Domain}
-local notation "H" => (fun q : N.Domain => N.mem q C ∧ Fp_ready_d J (k m) F (k q))
+local_alias "H" => (fun q : N.Domain => N.mem q C ∧ Fp_ready_d J (k m) F (k q))
 include ki kf
 
 theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
@@ -267,7 +267,7 @@ theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
       Generic_d N Q T Q (fun p => M.mem (k p) K) ∧
       Miso_over_d (extension_l N hZF Q T Q (fun p => M.mem (k p) K)) (extension_l N hZF C S C H)
         (Gval_d N Q T Q (fun p => M.mem (k p) K)) (Gval_d N C S C H) := by
-  obtain ⟨a,Γ,ha,reg,small,iso⟩ := stage.comparison_l hN hw hn hm succ fa alphabet hκ bound space L order generic
+  obtain_dep ⟨a,Γ,ha,reg,small,iso⟩ := stage.comparison_l hN hw hn hm succ fa alphabet hκ bound space L order generic
   let ρ : Env M 3 := ⟨fun i => [k Γ,k m,F].get i,fun _ => F⟩
   let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
     (entry_m (.bound 1) .newest (.bound 2))
@@ -276,14 +276,14 @@ theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       entry_sat_l M hM.1,fp_ready_sat_l J]
     rfl
-  obtain ⟨K,members⟩ := ZF.separation_exists_d hM φ ρ (k Q)
+  obtain_dep ⟨K,members⟩ := ZF.separation_exists_d hM φ ρ (k Q)
   have read p : M.mem (k p) K ↔ Pull_generic_d N Γ H p := by
     apply ((members (k p)).trans (and_congr_right fun _ => sat (k p))).trans
     constructor
     · rintro ⟨_,q,⟨v,pair,vg⟩,ready⟩
-      obtain ⟨w,wg,eq⟩ := (kf Γ v).mp vg
+      obtain_dep ⟨w,wg,eq⟩ := (kf Γ v).mp vg
       have pair' := eq.symm ▸ pair
-      obtain ⟨a,b,ab,ap,bq⟩ := image_kpair_pull_l (ZF.modelsKP hZF) hM.1 k ki kf pair'
+      obtain_dep ⟨a,b,ab,ap,bq⟩ := image_kpair_pull_l (ZF.modelsKP hZF) hM.1 k ki kf pair'
       have eq := ki ap
       subst a
       have pb : Entry_d N p b Γ := ⟨w,ab,wg⟩
@@ -294,6 +294,6 @@ theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
   have same : Pull_generic_d N Γ H = (fun p => M.mem (k p) K) := by
     funext p
     exact propext (read p).symm
-  exact ⟨a,Γ,K,ha,reg,fun p hp => ((members p).mp hp).1,read,same ▸ small,same ▸ iso⟩
+  exact_pack ⟨a,Γ,K,ha,reg,fun p hp => ((members p).mp hp).1,read,same ▸ small,same ▸ iso⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -33,15 +33,15 @@ theorem indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (ρ 
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, pred_sat_l M, henv]
     rfl
-  obtain ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ ρ (X := D) (Y := X) (by
+  obtain_dep ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ ρ (X := D) (Y := X) (by
     intro p hp
-    obtain ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
-    obtain ⟨y, hy, hxy⟩ := ht i x hi hx
+    obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
+    obtain_dep ⟨y, hy, hxy⟩ := ht i x hi hx
     exact ⟨y, hy, (hψ p y).mpr ⟨i, x, hp, hxy⟩⟩)
-  obtain ⟨F, hF, hz, hs⟩ := ZF.indexed_iteration_l I hZF hω hD hK ha
+  obtain_dep ⟨F, hF, hz, hs⟩ := ZF.indexed_iteration_l I hZF hω hD hK ha
   refine ⟨F, hF, hz, fun i j x y hij hix hjy => ?_⟩
-  obtain ⟨p, hp, hpy⟩ := hs i j x y hij hix hjy
-  obtain ⟨i', x', hp', hxy⟩ := (hψ p y).mp (hk p y hpy)
+  obtain_dep ⟨p, hp, hpy⟩ := hs i j x y hij hix hjy
+  obtain_dep ⟨i', x', hp', hxy⟩ := (hψ p y).mp (hk p y hpy)
   obtain ⟨rfl, rfl⟩ := I.injective hp hp'
   exact hxy
 

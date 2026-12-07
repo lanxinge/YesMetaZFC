@@ -15,11 +15,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def rt_push_d {d} (ρ : Env M d) : (n : Nat) → (Fin n → M.Domain) → Env M (d+n)
+noncomputable def rt_push_d {d} (ρ : Env M d) : (n : Nat) → (Fin n → M.Domain) → Env M (d+n)
   | 0, _ => ρ
   | n+1, v => (rt_push_d ρ n (fun i => v i.succ)).push (v 0)
 
-def rt_exists_m {d} : (n : Nat) → Formula 1 (d+n) → Formula 1 d
+noncomputable def rt_exists_m {d} : (n : Nat) → Formula 1 (d+n) → Formula 1 d
   | 0, φ => φ
   | n+1, φ => rt_exists_m n (.existsE φ)
 
@@ -71,7 +71,7 @@ theorem rt_push_free_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) :
   | zero => rfl
   | succ n ih => exact ih (fun i => v i.succ)
 
-def rt_tuple_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term d → Formula 1 d
+noncomputable def rt_tuple_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term d → Formula 1 d
   | 0, v, p => Formula.extensionalEq p (v 0)
   | n+1, v, p => .existsE (.conj (kpair0_m p.weaken (v 0).weaken .newest)
       (rt_tuple_m (n := n) (fun i => (v i.succ).weaken) .newest))
@@ -98,7 +98,7 @@ theorem Rt_tuple_d.members_l {C p : M.Domain} {k : Nat} {v : Fin (k+1) → M.Dom
   induction k generalizing p with
   | zero => exact Fin.cases (tuple ▸ hp) (fun i => Fin.elim0 i)
   | succ k ih =>
-    obtain ⟨q, pair, tail⟩ := tuple
+    obtain_dep ⟨q, pair, tail⟩ := tuple
     have mem := pair.mem_l M trans hp
     exact Fin.cases mem.1 (ih tail mem.2)
 
@@ -121,7 +121,7 @@ theorem rt_tuple_source_l (hE : Extensional M) {C : M.Domain} (trans : M.Transit
       let q' : (rt_model_l C nc).Domain := ⟨q, (hp.mem_l M trans p.property).2⟩
       exact ⟨q', (pair ..).mpr hp, (ih (fun i => v i.succ) q').mpr tail⟩
 
-def rt_record_m {d n} (φ : Formula 1 (n+1)) (p : Term d) : Formula 1 d :=
+noncomputable def rt_record_m {d n} (φ : Formula 1 (n+1)) (p : Term d) : Formula 1 d :=
   let t : Fin (n+1) → Term (d+(n+1)) := fun i => .bound ⟨i.val, by omega⟩
   let q := p.rename (fun i => ⟨n+1+i.val, by omega⟩)
   rt_exists_m (n+1) (.conj (rt_tuple_m t q) (φ.bind t))
@@ -162,10 +162,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def rb_exists_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d :=
+noncomputable def rb_exists_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d :=
   rt_exists_m n (φ.rename (fun i => ⟨i.val,by omega⟩))
 
-def rb_forall_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d := .neg (rb_exists_m (.neg φ))
+noncomputable def rb_forall_m {d n} (φ : Formula 1 (n+d)) : Formula 1 d := .neg (rb_exists_m (.neg φ))
 
 @[simp] theorem rb_exists_closed_l {d n} (φ : Formula 1 (n+d)) :
     (rb_exists_m φ).FreeClosed ↔ φ.FreeClosed := by
@@ -201,7 +201,7 @@ theorem rb_forall_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+d)) :
     (t.rename (Fin.natAdd n)).eval (⟨Fin.addCases v ρ.bound,ρ.free⟩ : Env M (n+d)) = t.eval ρ := by
   cases t <;> simp [Definitional.Term.rename,Definitional.Term.bind,Definitional.Term.eval]
 
-def rb_conj_m {d} : {n : Nat} → (Fin n → Formula 1 d) → Formula 1 d
+noncomputable def rb_conj_m {d} : {n : Nat} → (Fin n → Formula 1 d) → Formula 1 d
   | 0, _ => .truth
   | n+1, φ => .conj (φ 0) (rb_conj_m (n := n) (fun i => φ i.succ))
 
@@ -229,10 +229,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Rt_coord_d {n} (a : Fin (n+1)) (r x : M.Domain) : Prop :=
+noncomputable def Rt_coord_d {n} (a : Fin (n+1)) (r x : M.Domain) : Prop :=
   ∃ v : Fin (n+1) → M.Domain, Rt_tuple_d v r ∧ v a = x
 
-def rt_coord0_m {n} (a : Fin (n+1)) : Formula 1 2 := rt_exists_m (n+1) (.conj
+noncomputable def rt_coord0_m {n} (a : Fin (n+1)) : Formula 1 2 := rt_exists_m (n+1) (.conj
   (rt_tuple_m (fun i : Fin (n+1) => .bound ⟨i.val, by omega⟩) (.bound ⟨n+1, by omega⟩))
   (Formula.extensionalEq (.bound ⟨a.val, by omega⟩) (.bound ⟨n+2, by omega⟩)))
 
@@ -251,7 +251,7 @@ theorem rt_coord0_sat_l (hE : Extensional M) {n} (a : Fin (n+1)) (ρ : Env M 2) 
     show (rt_push_d ρ (n+1) v).bound ⟨n+2, by omega⟩ = ρ.bound 1 from rt_push_old_l ρ v 1,
     new a, show (fun i : Fin (n+1) => (rt_push_d ρ (n+1) v).bound ⟨i.val, by omega⟩) = v from funext new]
 
-def rt_coord_m {d n} (a : Fin (n+1)) (r x : Term d) : Formula 1 d :=
+noncomputable def rt_coord_m {d n} (a : Fin (n+1)) (r x : Term d) : Formula 1 d :=
   (rt_coord0_m a).bind (Fin.cases r (fun _ => x))
 
 @[simp] theorem rt_coord_closed_l {d n} (a : Fin (n+1)) (r x : Term d)
@@ -274,19 +274,19 @@ theorem rt_coordinate_l (hZF : M.Models ZF) {A D F N : M.Domain} {k : Nat} (a : 
   have sat i x : φ.denote ρ i x ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d a r x := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rt_coord_sat_l hZF.1]; rfl
-  obtain ⟨G, gf, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := N) (by
+  obtain_dep ⟨G, gf, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := N) (by
     intro i hi
-    obtain ⟨r, _, hr⟩ := fn.2.1 i hi
-    obtain ⟨v, code⟩ := rows i r hr
+    obtain_dep ⟨r, _, hr⟩ := fn.2.1 i hi
+    obtain_dep ⟨v, code⟩ := rows i r hr
     exact ⟨v a, (sat i (v a)).mpr ⟨r, hr, v, code, rfl⟩⟩) (by
     intro i _ x y hx hy
-    obtain ⟨r, hr, v, code, eq⟩ := (sat i x).mp hx
-    obtain ⟨s, hs, w, pack, eq'⟩ := (sat i y).mp hy
+    obtain_dep ⟨r, hr, v, code, eq⟩ := (sat i x).mp hx
+    obtain_dep ⟨s, hs, w, pack, eq'⟩ := (sat i y).mp hy
     have rs := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i s r hs hr
     subst s
     exact eq.symm.trans ((congrFun (rt_tuple_inj_l code pack) a).trans eq')) (by
     intro i x _ hx
-    obtain ⟨r, hr, v, code, eq⟩ := (sat i x).mp hx
+    obtain_dep ⟨r, hr, v, code, eq⟩ := (sat i x).mp hx
     exact eq ▸ bound i r v hr code)
   refine ⟨G, fn0_of_function_l (ZF.modelsKP hZF) gf, fun i x => (gs i x).trans ?_⟩
   exact (and_congr_right fun _ => sat i x).trans ⟨And.right, fun h =>
@@ -305,12 +305,12 @@ variable {M : Structure.{u}}
 
 theorem Rt_coord_d.read_l {n} {a : Fin (n+1)} {r x : M.Domain}
     (h : Rt_coord_d a r x) (v : Fin (n+1) → M.Domain) (code : Rt_tuple_d v r) : v a = x := by
-  obtain ⟨w,pack,eq⟩ := h
+  obtain_dep ⟨w,pack,eq⟩ := h
   exact (congrFun (rt_tuple_inj_l code pack) a).trans eq
 
 theorem Rt_coord_d.unique_l {n} {a : Fin (n+1)} {r x y : M.Domain}
     (h : Rt_coord_d a r x) (g : Rt_coord_d a r y) : x = y := by
-  obtain ⟨v,code,eq⟩ := h
+  obtain_dep ⟨v,code,eq⟩ := h
   exact eq.symm.trans (g.read_l v code)
 
 end YesMetaZFC.SetTheory.Internal
@@ -335,10 +335,10 @@ set_predicate Rt_record_in0_formula_d / rt_record_in0_m (e:assign[2]) bound in M
 
 end
 
-def rt_record_in_m {d n} (φ : Formula 1 (n+1)) (C r : Term d) : Formula 1 d :=
+noncomputable def rt_record_in_m {d n} (φ : Formula 1 (n+1)) (C r : Term d) : Formula 1 d :=
   (rt_record_in0_m φ).bind (Fin.cases C (fun _ => r))
 
-def Rt_record_in_d {n} (φ : Formula 1 (n+1)) (C r : M.Domain) : Prop :=
+noncomputable def Rt_record_in_d {n} (φ : Formula 1 (n+1)) (C r : M.Domain) : Prop :=
   Rt_record_in0_formula_d φ (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)
 
 theorem rt_record_in0_closed_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) :
@@ -382,7 +382,7 @@ theorem rt_record_in_read_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) 
     have valid := (sc_relative_sat_l trans nc (rt_record_m φ .newest)
       (rt_record_closed_l _ _ closed rfl) ρ _ (.bound 0) (fun i => .bound i.succ) rfl (fun _ => rfl)).mp
       ((Formula.satisfies_conj_iff ..).mp h).2
-    obtain ⟨v, tuple, valid⟩ := (rt_record_sat_l (rt_model_ext_l hE trans nc) ρ φ .newest closed).mp valid
+    obtain_dep ⟨v, tuple, valid⟩ := (rt_record_sat_l (rt_model_ext_l hE trans nc) ρ φ .newest closed).mp valid
     exact ⟨hr, v, (rt_tuple_source_l hE trans nc v a).mp tuple,
       (Formula.closed_env_l φ closed (ρ := ⟨v, ρ.free⟩) (η := ⟨v, fun _ => v 0⟩) rfl).mp valid⟩
   · rintro ⟨hr, v, tuple, valid⟩
@@ -406,12 +406,12 @@ theorem rt_record_in_save_l {n C} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed
     induction k with
     | zero => exact ⟨(v 0).val, (v 0).property, rfl⟩
     | succ k ih =>
-      obtain ⟨r, hr, tail⟩ := ih (fun i => v i.succ)
+      obtain_dep ⟨r, hr, tail⟩ := ih (fun i => v i.succ)
       let r₀ : (rt_model_l C nc).Domain := ⟨r, hr⟩
-      obtain ⟨q, code⟩ := (rt_pair_l trans nc hE pair).total (v 0) r₀
+      obtain_dep ⟨q, code⟩ := (rt_pair_l trans nc hE pair).total (v 0) r₀
       exact ⟨q.val, q.property, (rt_tuple_source_l hE trans nc v q).mp ⟨r₀, code,
         (rt_tuple_source_l hE trans nc (fun i => v i.succ) r₀).mpr tail⟩⟩
-  obtain ⟨r, hr, code⟩ := tuple ρ.bound
+  obtain_dep ⟨r, hr, code⟩ := tuple ρ.bound
   exact ⟨r, (rt_record_in_read_l hE φ closed trans nc).mpr
     ⟨hr, ρ.bound, code, (Formula.closed_env_l φ closed
       (ρ := ρ) (η := ⟨ρ.bound, fun _ => ρ.bound 0⟩) rfl).mp valid⟩, code⟩

@@ -14,17 +14,17 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theorem oc_pair_natural_l (hZF : M.Models ZF) {ω a b c} (hω : M.IsOmega ω)
     (ha : M.mem a ω) (hb : M.mem b ω) (h : Oc_pair_d I a b c) : M.mem c ω := by
-  obtain ⟨t, p, hp, hc⟩ := h
+  obtain_dep ⟨t, p, hp, hc⟩ := h
   obtain ⟨X, hX⟩ := ZF.exists_cartesianProduct hZF I ω ω
-  obtain ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I (hω.isOrdinal (ZF.modelsKP hZF)) hX
+  obtain_dep ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I (hω.isOrdinal (ZF.modelsKP hZF)) hX
   have hpX := (hX p).mpr ⟨a, ha, b, hb, hp⟩
   have hv := oc_at_value_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) hr hpX hc
-  obtain ⟨P, hP, he⟩ := hv.predecessorSet_equinumerous hZF I ho
-  obtain ⟨x, y, m, s, W, _, hx, hy, hm, hs, hW, hPW⟩ :=
+  obtain_dep ⟨P, hP, he⟩ := hv.predecessorSet_equinumerous hZF I ho
+  obtain_dep ⟨x, y, m, s, W, _, hx, hy, hm, hs, hW, hPW⟩ :=
     hr.predecessorSet_boundedByMaximumSquare hZF (hω.isOrdinal (ZF.modelsKP hZF)) hpX hP
-  obtain ⟨s', hs', hsω⟩ := hω.1.2 m (hm.mem hx hy)
+  obtain_dep ⟨s', hs', hsω⟩ := hω.1.2 m (hm.mem hx hy)
   have eq := Structure.SuccessorOf.eq hZF.1 hs hs'; subst s'
-  obtain ⟨n, hn, J, hJ⟩ := ZF.cartesianSquare_bounded_in_omega hZF I hω hsω hW
+  obtain_dep ⟨n, hn, J, hJ⟩ := ZF.cartesianSquare_bounded_in_omega hZF I hω hsω hW
   obtain ⟨F, hF⟩ := he.symm hZF I
   obtain ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I hPW
   obtain ⟨H, hH⟩ := ZF.exists_compositionInjection hZF I hF.1 hG

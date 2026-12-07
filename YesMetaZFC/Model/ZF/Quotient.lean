@@ -11,15 +11,15 @@ namespace YesMetaZFC.Model.RankModel
 open Zermelo SetTheory SetTheory.Definitional Project
 universe u
 
-def rk_setoid : Setoid rk_structure.{u}.Domain where
+noncomputable def rk_setoid : Setoid rk_structure.{u}.Domain where
   r a b := V.eq a.val b.val
   iseqv := ⟨fun a => V.eq_refl a.val, V.eq_symm, V.eq_trans⟩
 
-abbrev rk_class (a : rk_structure.{u}.Domain) : Quotient rk_setoid.{u} :=
+noncomputable abbrev rk_class (a : rk_structure.{u}.Domain) : Quotient rk_setoid.{u} :=
   Quotient.mk rk_setoid a
 
 /-- 从树代表的隶属关系直接定义商上的 ZF 地模型。 -/
-def rk_ground : SetTheory.Structure.{u+1} where
+noncomputable def rk_ground : SetTheory.Structure.{u+1} where
   Domain := Quotient rk_setoid.{u}
   nonempty := ⟨rk_class ⟨V.empty, rk_domain_empty⟩⟩
   mem := Quotient.lift₂ (fun a b : rk_structure.{u}.Domain => a.val ∈ b.val)

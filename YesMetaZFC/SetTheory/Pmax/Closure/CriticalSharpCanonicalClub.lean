@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 
 section Syntax
 variable (z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP z)
+local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 同一个序数同时是后一不可分辨元和原双射初段的实际序型。 -/
 set_predicate Cl_e1_agree_d / cl_e1_agree_m (i C γ π) in M using z, (ZF.modelsKP z) :=
@@ -35,9 +35,9 @@ set_predicate Cl_e1_input_d / cl_e1_input_m (ω Ω κ c X B e H R j K₀ ℓ θ 
 end Syntax
 
 variable (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP (ZFC.models_zf_l CM)
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
+local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 每个实际正规 NS 泛型都包含一块原函数逐点同值的正集。 -/
 theorem Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π J Q RQ : M.Domain} {U : M.Domain → Prop}
@@ -46,25 +46,25 @@ theorem Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C �
     (order : ∀ a b, Entry_d M a b RQ ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
     (gen : Generic_d M Q RQ Q U) :
     ∃ _hU : Nu_filter_d Ω U, ∃ A, U A ∧ ∀ i, M.mem i A → Cl_e1_agree_d i C γ π := by
-  obtain ⟨hw,oΩ,ho,wΩ,Ωκ,src,smallB,win,jb,normal,small,club,Cread,sum,ll,ℓκ,θℓ,succ,θγ,πb⟩ := in₀
+  obtain_dep ⟨hw,oΩ,ho,wΩ,Ωκ,src,smallB,win,jb,normal,small,club,Cread,sum,ll,ℓκ,θℓ,succ,θγ,πb⟩ := in₀
   have hΩ : M.IsHartogsNumber I Ω ω := ⟨oΩ,ho⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   have oκ := normal.1.1.1.1
   have oγ := normal.1.1.2 θ (jb.1.1.input_mem_of_pairMember θγ) γ θγ
   have standard := (std_omega_acc_iff_l K hw).mp (wf.apply ω)
-  obtain ⟨hU,s,f,g,native,diag,fr,gr,_,os,seed,_,of,og,G,gt,grange,gm⟩ :=
+  obtain_dep ⟨hU,s,f,g,native,diag,fr,gr,_,os,seed,_,of,og,G,gt,grange,gm⟩ :=
     cl_ns_raw_functions_l CM hw hΩ reg wΩ club oγ πb ns pos order gen
   have pair : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f := by
-    obtain ⟨V,Vread,pair⟩ := win ℓ ℓκ ll
-    obtain ⟨b,P,h,θb,pr,hb,hm⟩ := pair θ θℓ γ θγ
-    exact ⟨X,c,R,e,H,V,b,P,h,src,θb,Vread,pr,hb,hm,
+    obtain_dep ⟨V,Vread,pair⟩ := win ℓ ℓκ ll
+    obtain_dep ⟨b,P,h,θb,pr,hb,hm⟩ := pair θ θℓ γ θγ
+    exact_pack ⟨X,c,R,e,H,V,b,P,h,src,θb,Vread,pr,hb,hm,
       cl_ns_em_window_l CM hU hw reg wΩ oκ Ωκ jb normal (fun i a hi => small i hi a) Cread diag fr win src smallB standard
         sum ℓκ θℓ succ ⟨os,seed⟩ ns pos order gen⟩
-  obtain ⟨_,ft,frange,fm⟩ := cl_ns_em_cut_l CM hU standard ℓκ pair
+  obtain_dep ⟨_,ft,frange,fm⟩ := cl_ns_em_cut_l CM hU standard ℓκ pair
   have eq := cl_cut_eq_l (ZFC.models_zf_l native).1 wf of.transitive og.transitive frange grange ft
     (fun x hx => (gt x hx).imp fun _ h => h.2) fm gm
-  obtain ⟨A,hA,agree⟩ := (cl_ns_rep_eq_l CM hU f g).mpr eq
+  obtain_dep ⟨A,hA,agree⟩ := (cl_ns_rep_eq_l CM hU f g).mpr eq
   exact ⟨hU,A,hA,fun i hi => (agree i hi).imp fun a ha => ⟨((fr i a).mp ha.1).2,((gr i a).mp ha.2).2⟩⟩
 
 /-- 先在实际可数的反例背景中用正条件纳入差集，然后由原始商中的同值推出交点矛盾。 -/
@@ -77,19 +77,19 @@ private theorem Cl_e1_input_d.countable_club_l {ω Ω κ c X B e H R j K₀ ℓ 
   have sat i : φ.denote ρ i ↔ ¬ Cl_e1_agree_d i C γ π := by
     apply (UnarySchema.read_open _ _ ρ i).trans
     exact (Formula.satisfies_neg_iff (ρ.push i) _).trans (not_congr (cl_e1_agree_sat_l Z (ρ.push i) ..))
-  obtain ⟨D,ds⟩ := ZF.separation_exists_d Z φ ρ Ω
+  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d Z φ ρ Ω
   have df i := (ds i).trans (and_congr_right fun _ => sat i)
-  obtain ⟨J,ns⟩ := ns_ideal_exists_l Z Ω
+  obtain_dep ⟨J,ns⟩ := ns_ideal_exists_l Z Ω
   by_cases dj : M.mem D J
-  · obtain ⟨_,E,ec,dis⟩ := (ns D).mp dj
+  · obtain_dep ⟨_,E,ec,dis⟩ := (ns D).mp dj
     exact ⟨E,ec,fun i hi => Classical.byContradiction (fun no => dis i ((df i).mpr ⟨ec.1.1 i hi,no⟩) hi)⟩
-  · obtain ⟨Q,pos⟩ := id_pos_carrier_exists_l Z Ω J
-    obtain ⟨RQ,order,porder,_⟩ := id_quotient_order_l K Q
+  · obtain_dep ⟨Q,pos⟩ := id_pos_carrier_exists_l Z Ω J
+    obtain_dep ⟨RQ,order,porder,_⟩ := id_quotient_order_l K Q
     have dq := (pos D).mpr ⟨fun i hi => ((df i).mp hi).1,dj⟩
-    obtain ⟨U,gen,du⟩ := internal_generic_l porder u onto dq (fun eq => KP.mem_irrefl_d K Q (eq ▸ dq))
-    obtain ⟨hU,A,au,agree⟩ := Cl_e1_input_d.generic_agree_l CM in₀ wf ns pos order gen
-    obtain ⟨D',du',dD,dA⟩ := hU.directed D A du au
-    obtain ⟨i,hi⟩ := hU.proper D' du'
+    obtain_dep ⟨U,gen,du⟩ := internal_generic_l porder u onto dq (fun eq => KP.mem_irrefl_d K Q (eq ▸ dq))
+    obtain_dep ⟨hU,A,au,agree⟩ := Cl_e1_input_d.generic_agree_l CM in₀ wf ns pos order gen
+    obtain_dep ⟨D',du',dD,dA⟩ := hU.directed D A du au
+    obtain_dep ⟨i,hi⟩ := hU.proper D' du'
     exact (((df i).mp (dD i hi)).2 (agree i (dA i hi))).elim
 
 /-- 可数反射只用于取得假定差集之上的泛型。回到原地面时保持原 π、原俱乐部和两个原函数。 -/
@@ -97,7 +97,7 @@ theorem Cl_e1_input_d.club_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π : M.Dom
     (in₀ : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π) (wf : WellFounded M.mem) :
     Cl_e1_club_d Ω C γ π := by
   let a : Fin 16 → M.Domain := fun i => [ω,Ω,κ,c,X,B,e,H,R,j,K₀,ℓ,θ,γ,C,π].get i
-  obtain ⟨F,elem,all,ext,u,onto⟩ := countable_parameters_l M CM.1 a
+  obtain_dep ⟨F,elem,all,ext,u,onto⟩ := countable_parameters_l M CM.1 a
   let N := reduct F.structure_m
   let CN := (submodel_models_l F elem CM.1 ZFC).mpr CM
   let ZN := ZFC.models_zf_l CN
@@ -127,13 +127,13 @@ theorem cl_real_canonical_club_l {ω Ω x B S κ : M.Domain} (wf : WellFounded M
       Cl_e1_club_d Ω C γ π ∧
       ∀ a, M.mem a K₀ → ∃ Y, Ja_value_d S a Y ∧ (∀ y, M.mem y a ↔ M.mem y Y ∧ M.IsOrdinal y) ∧
         ∃ ny : Nonempty {y // M.mem y Y}, (rt_model_l Y ny).Models ZFC := by
-  obtain ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X,long,sharp,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,sum,ll,θℓ,_,ℓη,_,_,win,small,_,⟨C,club,Cread⟩,levels⟩ :=
+  obtain_dep ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X,long,sharp,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,sum,ll,θℓ,_,ℓη,_,_,win,small,_,⟨C,club,Cread⟩,levels⟩ :=
     cl_real_next_l CM hw (wf.apply ω) hΩ real single tc meas
-  obtain ⟨c,R,e,H,_,src,_,size,win⟩ := win
+  obtain_dep ⟨c,R,e,H,_,src,_,size,win⟩ := win
   have data : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π :=
     ⟨hw,hΩ.1,hΩ.2,cl_omega_below_hartogs_l K hw hΩ,jb.1.1.input_mem_of_pairMember ΩΩ,src,size,win,jb,normal,
       (fun i hi a => small i a hi),club,Cread,sum,ll,jb.1.1.input_mem_of_pairMember ℓη,θℓ,succ,θγ,πb⟩
-  exact ⟨Δ,K₀,j,θ,γ,π,C,long,sharp,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,club,Cread,
+  exact_pack ⟨Δ,K₀,j,θ,γ,π,C,long,sharp,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,club,Cread,
     Cl_e1_input_d.club_l CM data wf,levels⟩
 
 end YesMetaZFC.SetTheory.Pmax

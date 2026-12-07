@@ -15,7 +15,7 @@ namespace Structure
 `family` 是长度严格小于 `κ` 的基数指标族，其并为 `κ`，且每个成员的基数严格小于
 `κ`。
 -/
-def IsSmallCardinalityUnionFamily {ℳ : Structure.{u}}
+noncomputable def IsSmallCardinalityUnionFamily {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (family length κ : ℳ.Domain) : Prop :=
   ℳ.IsCardinal 𝕀 length ∧
     ℳ.mem length κ ∧
@@ -53,7 +53,7 @@ theorem iff_exists_smallCardinalityUnionFamily
       ⟨family, hFamily⟩
     rcases hFamily.isLimit.2.2 with
       ⟨range, hRange, hUnion⟩
-    refine ⟨cf, family, hCofinality.isCardinal,
+    refine_pack ⟨cf, family, hCofinality.isCardinal,
       hCfκ, hFamily.isIncreasing.1.1,
       range, hRange, hUnion, ?_⟩
     intro index hIndex set hIndexSet

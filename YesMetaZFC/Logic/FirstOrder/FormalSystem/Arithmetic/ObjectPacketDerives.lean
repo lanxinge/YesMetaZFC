@@ -8,7 +8,7 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def template : FormulaTemplate.Binary where
+noncomputable def template : FormulaTemplate.Binary where
   body := condition (.fvar .here) (.fvar (.there .here))
 
 theorem template_apply {bound free : SetContext} (packet treeCode : SetTerm bound free) :
@@ -74,7 +74,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
     Derives T [] (condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
   have hCode := NatPacket.encode_of_decode h
-  obtain ⟨rows, hRoot, hRows⟩ := hCode ▸ packet_accept input
+  obtain_dep ⟨rows, hRoot, hRows⟩ := hCode ▸ packet_accept input
   exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
     (node_evaluate C 5 [packet, treeValue input]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)

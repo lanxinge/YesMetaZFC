@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.FiniteOracle
 import YesMetaZFC.Logic.Arithmetic.Recursive.OraclePredicates
 import YesMetaZFC.Logic.Arithmetic.Recursive.Universal
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 相对图灵跳跃的可枚举完备性与严格性
 
@@ -11,7 +12,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle.Jump
 open NatPairing PrimitiveRecursive Finite
 set_option autoImplicit false
 
-def jump_d (X : Nat → Bool) (z : Nat) : Prop :=
+noncomputable def jump_d (X : Nat → Bool) (z : Nat) : Prop :=
   ∃ w t k, Match_d X w ∧ Universal.sim_l k (fst_l z) (pair_l w (pair_l (snd_l z) t)) = 2
 
 private theorem match_ce_m {X Y : Nat → Bool} (red : Rec_d X (bit_l Y)) : Ce_d X (Match_d Y) := by
@@ -43,8 +44,8 @@ theorem ce_m (X : Nat → Bool) : Ce_d X (jump_d X) := relative_ce_m (Prim.bit (
 /-- 归约只把一个固定的普通程序编号与原输入配对。 -/
 theorem complete_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
     ∃ e, ∀ n, P n ↔ jump_d X (pair_l e n) := by
-  obtain ⟨v, hv, ev⟩ := h
-  obtain ⟨p, hp, ep⟩ := approx_m hv
+  obtain_dep ⟨v, hv, ev⟩ := h
+  obtain_dep ⟨p, hp, ep⟩ := approx_m hv
   obtain ⟨c, hc⟩ := PrimitiveRecursive.complete_m (hp.eq_test_m (primitive_l.const_m 2))
   refine ⟨Universal.index_l c, fun n => ?_⟩
   simp only [jump_d, fst_pair_l, snd_pair_l]

@@ -15,12 +15,12 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω μ K₀ Z R₀ η C : M.Domain} (nc : Nonempty {x // M.mem x C}) {s}
   (ρ : Env (rt_model_l C nc) s)
   (o κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s)
-local notation "v" => (fun (t : Term s) => Subtype.val (Definitional.Term.eval ρ t))
+local_alias "v" => (fun (t : Term s) => Subtype.val (Definitional.Term.eval ρ t))
 
 theorem ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z R₀) (power : Sc_power_d Z)
     (hC : M.mem C Z) (rankC : Vr_d Z η C) (fs : Fs_read_d ω C)
@@ -44,7 +44,7 @@ theorem ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ
   have entry (a b f : Term s) (h : Formula.satisfies ρ (rd_entry0_m a b f)) : Rd_entry_d (v a) (v b) (v f) := by
     simpa only [rd_entry0_sat_l hZF.1, @eval_image_env_l N M Subtype.val] using Δ _ (rd_entry0_delta_l ..) h
   simp only [ti_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain ⟨rank, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
+  obtain_dep ⟨rank, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
   have rank := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp rank
   have mx := smem c X R mx
   have my := smem d Y T my
@@ -53,7 +53,7 @@ theorem ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ
   have trans := full.transitive_l owner.transitive hXZ
   have quality := Δ _ (ex_quality_delta_l ..) quality
   simp only [ex_quality_m, Formula.satisfies_conj_iff] at quality
-  obtain ⟨loc, card, strong⟩ := quality
+  obtain_dep ⟨loc, card, strong⟩ := quality
   have loc := (ex_local_sat_l I (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val] using trans)
     (by simpa only [@eval_image_env_l N M Subtype.val] using (show ∃ a, Smem_d I a (v X) (v R) from ⟨_, mx⟩))).mp loc
@@ -62,14 +62,14 @@ theorem ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ
   simp only [@eval_image_env_l N M Subtype.val, hw] at loc card
   have ord := (loc.ordinals_l (ZF.modelsKP hZF) trans ⟨_, mx⟩).1
   have localCopy := loc
-  obtain ⟨hωX, hκX, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
+  obtain_dep ⟨hωX, hκX, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have below : M.MemberSubset ω (v κ) := ord.transitive ω pre.1.2.2.1
   obtain ⟨K₁, source⟩ := owner.rank_l hZF hXZ full hδ regular hωX mx hκX ord below
   have strong := (ex_strength_sat_l (ZF.modelsKP hZF) (K₀ := K₁) (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val, hw] using source)).mp strong
   simp only [@eval_image_env_l N M Subtype.val, hw] at strong
-  obtain ⟨P, hP, subsets⟩ := power.rank_l owner.transitive hXZ full hδ K₁ source.finite.mem_l
+  obtain_dep ⟨P, hP, subsets⟩ := power.rank_l owner.transitive hXZ full hδ K₁ source.finite.mem_l
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
     (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP subsets)
   have actual := it_ultra_read_l hZFC fs nc ρ o κ L F c d j hw source mx family (loc.coherent_l hZF (source.read_source_l hZF) source.code) ultra
@@ -80,7 +80,7 @@ theorem ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ
     have bound := (Formula.satisfies_subset_iff ..).mp (Δ _ (.atom ..) bound)
     simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using bound
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
-  exact ⟨hXZ, full, K₁, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit,
+  exact_pack ⟨hXZ, full, K₁, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit,
     entry U U' j hU, entry D D' j hD, entry u u' j hu⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -95,8 +95,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 实际极限秩层中的武丁判断给出所属模型的正则性；两类游戏共用此读取。 -/
 theorem ti_woodin_regular_l (hKP : M.Models KP) {w η C : M.Domain}
@@ -107,7 +107,7 @@ theorem ti_woodin_regular_l (hKP : M.Models KP) {w η C : M.Domain}
     M.IsRegularCardinal (kp_pair_l hKP) (δ.eval ρ).val := by
   let J := rt_pair_l fs.transitive nc hKP.1 fs.pair
   have ext := rt_model_ext_l hKP.1 fs.transitive nc
-  obtain ⟨a, _, _, below, regular, strong, _⟩ :=
+  obtain_dep ⟨a, _, _, below, regular, strong, _⟩ :=
     (woodin_sat_l J ext ρ δ).mp valid
   let θ : Env (rt_model_l C nc) 2 := ⟨Fin.cases (δ.eval ρ) (fun _ => a), fun _ => a⟩
   have card : Formula.satisfies θ (sc_inaccessible_m (.bound 1) .newest) := by
@@ -148,10 +148,10 @@ theorem ti_image_absolute_l {ω η C : M.Domain}
   have entry (a b f : Term s) (h : Formula.satisfies ρ (rd_entry0_m a b f)) : Rd_entry_d (v a) (v b) (v f) := by
     simpa only [rd_entry0_sat_l hZF.1, @eval_image_env_l N M Subtype.val] using Δ _ (rd_entry0_delta_l ..) h
   simp only [ti_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain ⟨relative, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
+  obtain_dep ⟨relative, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
   have relative := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp relative
   have hδη := ZF.v_ordinal_height_l hZF rankC regular.isCardinal.1 (δ.eval ρ).property
-  obtain ⟨A, rankA⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
+  obtain_dep ⟨A, rankA⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
   have hAC := ZF.v_mem_l I hZF rankA rankC hδη
   have eq := vr_agree_l hZF fs.transitive (X.eval ρ).property rankA (fs.transitive A hAC) relative
   have rank : V_d I (v δ) (v X) := by
@@ -163,7 +163,7 @@ theorem ti_image_absolute_l {ω η C : M.Domain}
   have trans := v_transitive_l I rank
   have quality := Δ _ (ex_quality_delta_l ..) quality
   simp only [ex_quality_m, Formula.satisfies_conj_iff] at quality
-  obtain ⟨loc, card, strong⟩ := quality
+  obtain_dep ⟨loc, card, strong⟩ := quality
   have loc := (ex_local_sat_l I (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val] using trans)
     (by simpa only [@eval_image_env_l N M Subtype.val] using (show ∃ a, Smem_d I a (v X) (v R) from ⟨_, mx⟩))).mp loc
@@ -172,7 +172,7 @@ theorem ti_image_absolute_l {ω η C : M.Domain}
   simp only [@eval_image_env_l N M Subtype.val, hw] at loc card
   have ord := (loc.ordinals_l (ZF.modelsKP hZF) trans ⟨_, mx⟩).1
   have localCopy := loc
-  obtain ⟨hωX, _, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
+  obtain_dep ⟨hωX, _, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have below : M.MemberSubset ω (v κ) := ord.transitive ω pre.1.2.2.1
   obtain ⟨K₁, seq⟩ := ZF.fseq_space_exists_l I hZF hω (v κ)
@@ -184,7 +184,7 @@ theorem ti_image_absolute_l {ω η C : M.Domain}
   have strong := (ex_strength_sat_l (ZF.modelsKP hZF) (K₀ := K₁) (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val, hw] using source)).mp strong
   simp only [@eval_image_env_l N M Subtype.val, hw] at strong
-  obtain ⟨P, power⟩ := ZF.exists_powerSet hZF K₁
+  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF K₁
   have hP := v_power_mem_l I rank regular.isLimitOrdinal source.finite.mem_l power
   have subsets : FilterZF.Source_d (v X) K₁ P := fun A => (power A).trans
     ⟨fun sub => ⟨v_subset_mem_l I rank source.finite.mem_l sub, sub⟩, And.right⟩
@@ -199,7 +199,7 @@ theorem ti_image_absolute_l {ω η C : M.Domain}
     simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using
       (Formula.satisfies_subset_iff ..).mp (Δ _ (.atom ..) bound)
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
-  exact ⟨rank, K₁, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit,
+  exact_pack ⟨rank, K₁, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit,
     entry U U' j hU, entry D D' j hD, entry u u' j hu⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -213,8 +213,8 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem tc_image_absolute_l {ω η C : M.Domain}
     (hω : M.IsOmega ω) (rankC : V_d I η C) (fs : Fs_read_d ω C)
@@ -226,18 +226,18 @@ theorem tc_image_absolute_l {ω η C : M.Domain}
       (tc_image_m o κ δ n U D u τ m w b z χ σ) := by
   simp only [tc_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at valid
-  obtain ⟨X, K', R, L, F, c, d, Y, T, j, κ', U', D', u', core, high, pool, subtype⟩ := valid
+  obtain_dep ⟨X, K', R, L, F, c, d, Y, T, j, κ', U', D', u', core, high, pool, subtype⟩ := valid
   let ε := ρ.push X |>.push K' |>.push R |>.push L |>.push F |>.push c |>.push d |>.push Y
     |>.push T |>.push j |>.push κ' |>.push U' |>.push D' |>.push u'
   let a (t : Term s) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
   let t (i : Fin 14) : Term (s + 14) := .bound ⟨i.val, by omega⟩
-  obtain ⟨rank, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩ :=
+  obtain_dep ⟨rank, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩ :=
     ti_image_absolute_l hZFC hω rankC fs nc ε (a o) (a κ) (a δ) (a τ) (a U) (a D) (a u)
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using regular) core
   simp only [ε, a, Definitional.Term.eval_weaken] at rank source hLδ hκL hτL loc card strong mx my ultra crit bound limit hU hD hu
-  obtain ⟨A, E, _, _, names, seq, product⟩ :=
+  obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ε (a o) (a n) (t 2) (t 1)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)).mp pool
   simp only [ε, a, Definitional.Term.eval_weaken] at names seq product
@@ -246,7 +246,7 @@ theorem tc_image_absolute_l {ω η C : M.Domain}
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at high
   apply (tc_image_sat_l (ZF.modelsKP hZF) _ o κ δ n U D u τ m w b z χ σ).mpr
   simp only [@eval_image_env_l (rt_model_l C nc) M Subtype.val, hw]
-  exact ⟨X.val, K₀, R.val, L.val, F.val, c.val, d.val, Y.val, T.val, j.val, κ'.val, U'.val, D'.val, u'.val,
+  exact_pack ⟨X.val, K₀, R.val, L.val, F.val, c.val, d.val, Y.val, T.val, j.val, κ'.val, U'.val, D'.val, u'.val,
     ⟨rank, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩,
     high, ⟨A, E, names, seq, product⟩, subtype⟩
 

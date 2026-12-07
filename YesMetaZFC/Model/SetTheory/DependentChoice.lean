@@ -11,13 +11,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Dc_chain_d (ω X R a g : M.Domain) : Prop :=
+noncomputable def Dc_chain_d (ω X R a g : M.Domain) : Prop :=
   M.IsSetFunctionFromTo I g ω X ∧
     (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e a g) ∧
     ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x g → M.PairMember I j y g →
       M.PairMember I x y R
 
-def Dc_d (ω : M.Domain) : Prop := ∀ X R a, M.mem a X →
+noncomputable def Dc_d (ω : M.Domain) : Prop := ∀ X R a, M.mem a X →
   (∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.PairMember I x y R) →
     ∃ g, Dc_chain_d I ω X R a g
 

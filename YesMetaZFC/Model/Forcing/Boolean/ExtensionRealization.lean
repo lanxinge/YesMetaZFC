@@ -25,9 +25,9 @@ theorem Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Models Z
           (∀ a b, a ∈ b ↔ N.mem (f a) (f b)) ∧ Function.Injective f ∧ Function.Surjective f ∧
           (∀ x a, Gval_d M B R z U x a ↔ e x = f a) ∧
           ∀ y, ∃ t a, Name_d M B t ∧ Qval_d M B R z U t a ∧ f a = y := by
-  obtain ⟨f,mem,inj,onto,over⟩ := iso.symm_l
+  obtain_dep ⟨f,mem,inj,onto,over⟩ := iso.symm_l
   obtain ⟨b,hb⟩ := generic.inhabited
-  obtain ⟨i,checks,full,ii⟩ := check_map_l O hZF generic hb
+  obtain_dep ⟨i,checks,full,ii⟩ := check_map_l O hZF generic hb
   let e := f ∘ i
   have covers a y : N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y := by
     obtain ⟨v,rfl⟩ := onto y
@@ -47,11 +47,11 @@ theorem Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Models Z
     apply (mem a G).symm.trans
     apply (gname_value_l hZF O generic name value i checks a).trans
     exact exists_congr fun p => and_congr_right fun _ => inj.eq_iff.symm
-  exact ⟨e,inj.comp ii,covers,fixed,𝒟,power,f G,filter,
+  exact_pack ⟨e,inj.comp ii,covers,fixed,𝒟,power,f G,filter,
     image_gset_l hZF hN e (inj.comp ii) covers generic filter,f,mem,inj,onto,ground,
     fun y => by
       obtain ⟨a,eq⟩ := onto y
-      obtain ⟨t,nt,ta⟩ := value_name_l a
+      obtain_dep ⟨t,nt,ta⟩ := value_name_l a
       exact ⟨t,a,nt,ta,eq⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

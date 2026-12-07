@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.
 variable {c X R : M.Domain} (hM : Smdl_d I c X R)
   (hR : ∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
   (hX : M.TransitiveSet X)
-local notation "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
+local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR
 
 include hX in
@@ -75,12 +75,12 @@ theorem selem_entry_witness_l (hZF : M.Models ZF) {ω d N S F p} (hω : M.IsOmeg
   have hφ (s : A.Domain) : φ.denote ρ s ↔ Entry_d M s.val p F := by
     simp only [schema_read, φ, entry_sat_l A (smem_ext_l I hS.source hR hX hZF.1)]
     exact smem_entry_l I hS.source hR hX s ⟨p, hS.subset p hp⟩ ⟨F, hS.subset F hF⟩
-  obtain ⟨s, hs⟩ := he
+  obtain_dep ⟨s, hs⟩ := he
   have hsX : M.mem s X := by
-    obtain ⟨r, hr, hrF⟩ := hs
-    obtain ⟨t, htr, hst⟩ := (kpair_union_l M hr s).mpr (Or.inl rfl)
+    obtain_dep ⟨r, hr, hrF⟩ := hs
+    obtain_dep ⟨t, htr, hst⟩ := (kpair_union_l M hr s).mpr (Or.inl rfl)
     exact hX t (hX r (hX F (hS.subset F hF) r hrF) t htr) s hst
-  obtain ⟨t, ht⟩ := selem_witness_l I hZF hω hS h φ ρ η (Fin.cases rfl (fun _ => rfl))
+  obtain_dep ⟨t, ht⟩ := selem_witness_l I hZF hω hS h φ ρ η (Fin.cases rfl (fun _ => rfl))
     ⟨⟨s, hsX⟩, (hφ ⟨s, hsX⟩).mpr hs⟩
   exact ⟨t.val, t.property, (hφ ⟨t.val, hS.subset t.val t.property⟩).mp ht⟩
 
@@ -99,10 +99,10 @@ theorem selem_entry_value_l (hZF : M.Models ZF) {ω d N S F p q} (hω : M.IsOmeg
     simp only [schema_read, φ, entry_sat_l A (smem_ext_l I hS.source hR hX hZF.1)]
     exact smem_entry_l I hS.source hR hX ⟨p, hS.subset p hp⟩ s ⟨F, hS.subset F hF⟩
   have hqX : M.mem q X := by
-    obtain ⟨r, hr, hrF⟩ := hpq
-    obtain ⟨t, htr, hqt⟩ := (kpair_union_l M hr q).mpr (Or.inr rfl)
+    obtain_dep ⟨r, hr, hrF⟩ := hpq
+    obtain_dep ⟨t, htr, hqt⟩ := (kpair_union_l M hr q).mpr (Or.inr rfl)
     exact hX t (hX r (hX F (hS.subset F hF) r hrF) t htr) q hqt
-  obtain ⟨s, hs⟩ := selem_witness_l I hZF hω hS h φ ρ η (Fin.cases rfl (fun _ => rfl))
+  obtain_dep ⟨s, hs⟩ := selem_witness_l I hZF hω hS h φ ρ η (Fin.cases rfl (fun _ => rfl))
     ⟨⟨q, hqX⟩, (hφ _).mpr hpq⟩
   exact (hf p s.val q ((hφ _).mp hs) hpq) ▸ s.property
 

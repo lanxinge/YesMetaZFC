@@ -6,7 +6,7 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket Intri
 open ObjectHorn
 set_option autoImplicit false
 
-def row (input : Tree) (output : Nat) : Nat := nodeValue 0 [treeValue input, output]
+noncomputable def row (input : Tree) (output : Nat) : Nat := nodeValue 0 [treeValue input, output]
 
 theorem constant_accept (tag : Nat) (hRule : constantRule tag ∈ rules) :
     Acceptance rules (row (.node tag []) (treeValue (.node tag []))) := by
@@ -61,14 +61,14 @@ theorem run_accept (input : Tree) : ∀ output, run input = some output →
     exact atom_accept _ _ (by simp [rules])
   case case5 body ih | case10 body ih | case11 body ih =>
     intro output h
-    obtain ⟨decoded, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨decoded, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
     cases hOut
     exact unary_accept _ _ _ (by simp [rules]) (ih decoded hBody)
   case case6 left right ihLeft ihRight | case7 left right ihLeft ihRight
      | case8 left right ihLeft ihRight | case9 left right ihLeft ihRight =>
     intro output h
-    obtain ⟨a, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨b, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨a, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨b, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRest
     cases hOut
     exact binary_accept _ _ _ _ _ (by simp [rules]) (ihLeft a hLeft) (ihRight b hRight)
   case case13 => intro output h; cases h

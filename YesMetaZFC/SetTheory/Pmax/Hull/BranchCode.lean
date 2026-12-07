@@ -6,8 +6,8 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 图的每一项都来自同一个内部程序和同一份参数赋值，图在载体外的值不参与检验。 -/
 set_predicate Mb_def_rel_d / mb_def_rel_m (ω X R U) in M using I, Z.1 :=
@@ -60,27 +60,27 @@ theorem mb_branch_typed_iff_l {ω X R κ E : M.Domain}
   have cut (U : M.Domain) (d : Mb_def_rel_d Z ω X R U) :
       ∃ V, M.MemberSubset V E ∧ Mb_def_rel_d Z ω X R V ∧
         ∀ x, M.mem x X → ∀ y, M.mem y X → (Rd_entry_d x y V ↔ Rd_entry_d x y U) := by
-    obtain ⟨V,read⟩ := KP.intersection_exists_d K U E
+    obtain_dep ⟨V,read⟩ := KP.intersection_exists_d K U E
     have eq x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y V ↔ Rd_entry_d x y U :=
       ⟨fun ⟨p,hp,pv⟩ => ⟨p,hp,((read p).mp pv).1⟩,
         fun ⟨p,hp,pu⟩ => ⟨p,hp,(read p).mpr ⟨pu,(prod p).mpr ⟨x,hx,y,hy,hp⟩⟩⟩⟩
-    obtain ⟨A,F,n,r,i,j,f,space,p,rn,iw,jw,fa,spec⟩ := d
+    obtain_dep ⟨A,F,n,r,i,j,f,space,p,rn,iw,jw,fa,spec⟩ := d
     exact ⟨V,fun a ha => ((read a).mp ha).2,⟨A,F,n,r,i,j,f,space,p,rn,iw,jw,fa,
       fun x hx y hy => (eq x hx y hy).trans (spec x hx y hy)⟩,eq⟩
-  obtain ⟨T',tE,dt',et⟩ := cut T dt
-  obtain ⟨S',sE,ds',es⟩ := cut S ds
-  obtain ⟨H',hE,dh',eh⟩ := cut H dh
+  obtain_dep ⟨T',tE,dt',et⟩ := cut T dt
+  obtain_dep ⟨S',sE,ds',es⟩ := cut S ds
+  obtain_dep ⟨H',hE,dh',eh⟩ := cut H dh
   have comp x (hx : M.mem x X) y (hy : M.mem y X) : Mb_rel_comp_d S' x y ↔ Mb_rel_comp_d S x y :=
     or_congr Iff.rfl (or_congr (es x hx y hy) (es y hy x hx))
   have count : Mb_rel_levels_d X κ T' S' H' := by
     refine ⟨fun x hx hT => ?_,fun x hx y hy i ik tx ty ix iy cs => ?_⟩
-    · obtain ⟨i,ik,ix⟩ := levels.1 x hx ((et x hx x hx).mp hT)
+    · obtain_dep ⟨i,ik,ix⟩ := levels.1 x hx ((et x hx x hx).mp hT)
       exact ⟨i,ik,(eh x hx i (kX i ik)).mpr ix⟩
     · exact levels.2 x hx y hy i ik ((et x hx x hx).mp tx) ((et y hy y hy).mp ty)
         ((eh x hx i (kX i ik)).mp ix) ((eh y hy i (kX i ik)).mp iy) ((comp x hx y hy).mp cs)
-  obtain ⟨B,bX,hB⟩ := h T' S' H' tE sE hE dt' ds' dh' count
+  obtain_dep ⟨B,bX,hB⟩ := h T' S' H' tE sE hE dt' ds' dh' count
   refine ⟨B,bX,fun x xb => ?_,fun x xb y yb => ?_,fun x hx xt all => ?_⟩
-  · obtain ⟨hx,xt⟩ := hB.1 x xb
+  · obtain_dep ⟨hx,xt⟩ := hB.1 x xb
     exact ⟨hx,(et x hx x hx).mp xt⟩
   · exact (comp x (hB.1 x xb).1 y (hB.1 y yb).1).mp (hB.2.1 x xb y yb)
   · exact hB.2.2 x hx ((et x hx x hx).mpr xt)
@@ -90,14 +90,14 @@ theorem mb_branch_typed_iff_l {ω X R κ E : M.Domain}
 theorem mb_def_rel_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
     {m} (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.2.1) m) :
     ∃ U, Mb_def_rel_d Z ω X R U ∧ ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
-  obtain ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
-  obtain ⟨F,n,r,i,j,f,p,hr,hi,hj,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
+  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
+  obtain_dep ⟨F,n,r,i,j,f,p,hr,hi,hj,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
   let η : Env M 9 := ⟨fun k => [X,R,E,F,n,r,i,j,f].get k,fun _ => X⟩
   let φ : BinarySchema 9 := {
     code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest }
   have sat x y : φ.denote η x y ↔ Sbin_d I X R E F n r i j f x y := readₛ sbin_sat_l I Z.1 ..
-  obtain ⟨U,_,u⟩ := ZF.exists_setRelationOn_of_denote Z I φ η X
+  obtain_dep ⟨U,_,u⟩ := ZF.exists_setRelationOn_of_denote Z I φ η X
   have edge x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y U ↔ Sbin_d I X R E F n r i j f x y :=
     (u x y).trans ⟨fun h => (sat x y).mp h.2.2,fun h => ⟨hx,hy,(sat x y).mpr h⟩⟩
   exact ⟨U,⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,edge⟩,fun x y =>
@@ -107,8 +107,8 @@ private theorem mb_def_rel_read_l (wf : WellFounded M.mem) {ω c X R U : M.Domai
     (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (u : Mb_def_rel_d Z ω X R U) :
     ∃ (m : Nat) (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) m),
       ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
-  obtain ⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,spec⟩ := u
-  obtain ⟨m,ψ,ρ,read⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space p hr hi hj hf
+  obtain_dep ⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,spec⟩ := u
+  obtain_dep ⟨m,ψ,ρ,read⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space p hr hi hj hf
   exact ⟨m,ψ,ρ,fun x y => (spec x.val x.property y.val y.property).trans (read x y)⟩
 
 /-- 用同一成员码比较图的高度检查及极大链检查与原生模式。 -/
@@ -131,14 +131,14 @@ private theorem mb_rel_read_l {c X R κ T S H : M.Domain} (src : Smem_d I c X R)
   · constructor
     · rintro ⟨hit,single⟩
       refine ⟨fun x hx => ?_,fun x y i ik hx hy xi yi xy => ?_⟩
-      · obtain ⟨i,ik,xi⟩ := hit x.val x.property ((node x).mpr hx)
+      · obtain_dep ⟨i,ik,xi⟩ := hit x.val x.property ((node x).mpr hx)
         let i₀ : L.Domain := ⟨i,tr κ kX i ik⟩
         exact ⟨i₀,(mem i₀ k).mpr ik,(height x i₀).mp xi⟩
       · exact (eq x y).mp (single x.val x.property y.val y.property i.val ((mem i k).mp ik)
           ((node x).mpr hx) ((node y).mpr hy) ((height x i).mpr xi) ((height y i).mpr yi) ((comp x y).mpr xy))
     · rintro ⟨hit,single⟩
       refine ⟨fun x xX hx => ?_,fun x xX y yX i ik hx hy xi yi xy => ?_⟩
-      · obtain ⟨i,ik,xi⟩ := hit ⟨x,xX⟩ ((node ⟨x,xX⟩).mp hx)
+      · obtain_dep ⟨i,ik,xi⟩ := hit ⟨x,xX⟩ ((node ⟨x,xX⟩).mp hx)
         exact ⟨i.val,(mem i k).mp ik,(height ⟨x,xX⟩ i).mpr xi⟩
       · let x₀ : L.Domain := ⟨x,xX⟩
         let y₀ : L.Domain := ⟨y,yX⟩
@@ -172,20 +172,20 @@ theorem mb_branch_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
   · intro test m t s h ρ levels
     let t₂ : BinarySchema m := {
       code := t.code.reindex Fin.succ }
-    obtain ⟨T,dt,nt⟩ := mb_def_rel_l Z hw src.1 t₂ ρ
-    obtain ⟨S,ds,ns⟩ := mb_def_rel_l Z hw src.1 s ρ
-    obtain ⟨H,dh,nh⟩ := mb_def_rel_l Z hw src.1 h ρ
+    obtain_dep ⟨T,dt,nt⟩ := mb_def_rel_l Z hw src.1 t₂ ρ
+    obtain_dep ⟨S,ds,ns⟩ := mb_def_rel_l Z hw src.1 s ρ
+    obtain_dep ⟨H,dh,nh⟩ := mb_def_rel_l Z hw src.1 h ρ
     have node (x : L.Domain) : Rd_entry_d x.val x.val T ↔ t.denote ρ x := by
       rw [nt, BinarySchema.denote_iff, UnarySchema.denote_iff]
       simp only [t₂, Definitional.ClosedFormula.erase_reindex]
       exact Formula.satisfies_rename ((ρ.push x).push x) Fin.succ t.code.erase
-    obtain ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t s h ρ node ns nh
-    obtain ⟨B,bX,hB⟩ := test T S H dt ds dh (read.mpr levels)
+    obtain_dep ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t s h ρ node ns nh
+    obtain_dep ⟨B,bX,hB⟩ := test T S H dt ds dh (read.mpr levels)
     exact ⟨⟨B,bX⟩,(chain ⟨B,bX⟩).mp hB⟩
   · intro branch T S H dt ds dh levels
-    obtain ⟨a,t,ρ,nt⟩ := mb_def_rel_read_l Z wf hw src tr dt
-    obtain ⟨b,s,η,ns⟩ := mb_def_rel_read_l Z wf hw src tr ds
-    obtain ⟨d,h,ζ,nh⟩ := mb_def_rel_read_l Z wf hw src tr dh
+    obtain_dep ⟨a,t,ρ,nt⟩ := mb_def_rel_read_l Z wf hw src tr dt
+    obtain_dep ⟨b,s,η,ns⟩ := mb_def_rel_read_l Z wf hw src tr ds
+    obtain_dep ⟨d,h,ζ,nh⟩ := mb_def_rel_read_l Z wf hw src tr dh
     let ξ : Env L (a+b+d) := ⟨Fin.addCases (Fin.addCases ρ.bound η.bound) ζ.bound,ρ.free⟩
     let e₀ (i : Fin a) := (i.castAdd b).castAdd d
     let e₁ (i : Fin b) := (i.natAdd a).castAdd d
@@ -223,8 +223,8 @@ theorem mb_branch_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
       exact funext (Fin.cases rfl (Fin.cases rfl fun i => by
         change ξ.bound (e₂ i) = ζ.bound i
         simp only [ξ,e₂,Fin.addCases_right]))
-    obtain ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t₀ s₀ h₀ ξ node rel height
-    obtain ⟨B,hB⟩ := branch t₀ s₀ h₀ ξ (read.mp levels)
+    obtain_dep ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t₀ s₀ h₀ ξ node rel height
+    obtain_dep ⟨B,hB⟩ := branch t₀ s₀ h₀ ξ (read.mp levels)
     exact ⟨B.val,B.property,(chain B).mpr hB⟩
 
 end YesMetaZFC.SetTheory.Pmax

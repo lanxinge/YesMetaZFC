@@ -17,7 +17,7 @@ namespace BinarySchema
 /--
 在坐标 `index` 处，选择由共尾序列给出的初段尚未被函数族使用的最小 `κ` 成员。
 -/
-private def leastUnusedDiagonalValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
+private noncomputable def leastUnusedDiagonalValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
   code := closedₛ .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) <|
     .conj (.mem (.bound 1) (.bound 5)) <|

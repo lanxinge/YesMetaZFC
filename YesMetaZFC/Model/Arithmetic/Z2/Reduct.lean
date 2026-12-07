@@ -10,17 +10,17 @@ namespace YesMetaZFC.Model.Arithmetic.Z2
 open Logic FirstOrder Logic.Arithmetic.PA.Translation
 set_option autoImplicit false
 universe u
-local notation "σ₀" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "σ₀" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
-abbrev carrier_l (ℳ : Structure.{0, 0, 0, u} τ) (_ : Logic.Arithmetic.sort_m) := num_l ℳ
+noncomputable abbrev carrier_l (ℳ : Structure.{0, 0, 0, u} τ) (_ : Logic.Arithmetic.sort_m) := num_l ℳ
 
-def values_m {ℳ : Structure.{0, 0, 0, u} τ} {Γ : SortContext σ₀} :
+noncomputable def values_m {ℳ : Structure.{0, 0, 0, u} τ} {Γ : SortContext σ₀} :
     Values (carrier_l ℳ) Γ → Values ℳ.Carrier (context_m Γ)
   | .nil => .nil
   | .cons n a => .cons n (values_m a)
 
-abbrev reduct_m (ℳ : Structure.{0, 0, 0, u} τ) : Structure.{0, 0, 0, u} σ₀ where
+noncomputable abbrev reduct_m (ℳ : Structure.{0, 0, 0, u} τ) : Structure.{0, 0, 0, u} σ₀ where
   Carrier := carrier_l ℳ
   nonempty _ := ℳ.nonempty Logic.Arithmetic.Z2.sort_m.num
   funcInterp
@@ -32,7 +32,7 @@ abbrev reduct_m (ℳ : Structure.{0, 0, 0, u} τ) : Structure.{0, 0, 0, u} σ₀
 
 variable {ℳ : Structure.{0, 0, 0, u} τ}
 
-def environment_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (context_m Δ)) :
+noncomputable def environment_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (context_m Δ)) :
     Env (reduct_m ℳ) Γ Δ where
   boundVal v := η.boundVal (variable_m v)
   freeVal v := η.freeVal (variable_m v)

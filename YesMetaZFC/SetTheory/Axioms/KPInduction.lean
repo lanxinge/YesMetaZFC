@@ -11,11 +11,11 @@ open Definitional.Project
 
 namespace Axioms.Schema
 
-def mi_core_m {n} (φ : UnarySchema n) : Formula 1 n :=
+noncomputable def mi_core_m {n} (φ : UnarySchema n) : Formula 1 n :=
   .imp (.forallE (.imp (Formula.forallMem .newest (φ.code.erase.rename BoundEmbedding.unaryUnderOne)) φ.code.erase))
     (.forallE φ.code.erase)
 
-def mi_axiom {n} (φ : UnarySchema n) : Sentence :=
+noncomputable def mi_axiom {n} (φ : UnarySchema n) : Sentence :=
   Sentence.forallClosure (mi_core_m φ) (by
     simp -implicitDefEqProofs [mi_core_m, Definitional.Formula.FreeClosed])
 
@@ -27,6 +27,6 @@ inductive Axiom : Definitional.Project.Theory where
   | induction {n} (φ : UnarySchema n) : Axiom (Axioms.Schema.mi_axiom φ)
 end KPi
 
-abbrev KPi : Definitional.Project.Theory := KPi.Axiom
+noncomputable abbrev KPi : Definitional.Project.Theory := KPi.Axiom
 
 end YesMetaZFC.SetTheory

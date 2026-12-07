@@ -42,7 +42,7 @@ theorem ol_rank_codes_l (hZF : M.Models ZF) {ω α X c R E T : M.Domain}
     exact fun a ha => ⟨(hC a).mp (hsub a ha), ht a ha⟩
   · intro hT
     obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
-    exact ⟨X, R, E, C, hX.1, hE, hC, fun a ha => (hC a).mpr (hT a ha).1,
+    exact_pack ⟨X, R, E, C, hX.1, hE, hC, fun a ha => (hC a).mpr (hT a ha).1,
       fun a ha => (hT a ha).2⟩
 
 theorem ol_sentence_codes_l (hZF : M.Models ZF) {ω α X c R E a : M.Domain}

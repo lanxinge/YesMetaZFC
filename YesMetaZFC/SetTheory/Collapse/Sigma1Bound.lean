@@ -27,19 +27,19 @@ theorem s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y : M.Domain}
   obtain ⟨Q, hQ⟩ := KP.exists_insert hKP S Y
   have hq := ZF.infinite_insert_l I hZF hω hκ (ZF.infinite_insert_l I hZF hω hκ ha hS) hQ
   obtain ⟨P, hP⟩ := KP.exists_insert hKP Q T
-  obtain ⟨α, U, hU, hpU⟩ := ZF.v_cover_l I hZF P
+  obtain_dep ⟨α, U, hU, hpU⟩ := ZF.v_cover_l I hZF P
   have htU := v_transitive_l I hU
   have hQU : M.MemberSubset Q U := fun x hx => htU P hpU x ((hP x).mpr (Or.inl hx))
   have hAQ : M.mem A Q := (hQ A).mpr (Or.inl ((hS A).mpr (Or.inr rfl)))
   have hYQ : M.mem Y Q := (hQ Y).mpr (Or.inr rfl)
   have hTU : M.mem T U := htU P hpU T ((hP T).mpr (Or.inr rfl))
-  obtain ⟨X, hs, hQX, hXκ⟩ := Internal.s1_hull_l I hZFC hω hκ ⟨A, hQU A hAQ⟩ hQU hq
-  obtain ⟨B, F, htB, hf, he⟩ := mc_collapse_l hM (hs.extensional_l hKP.1 htU)
+  obtain_dep ⟨X, hs, hQX, hXκ⟩ := Internal.s1_hull_l I hZFC hω hκ ⟨A, hQU A hAQ⟩ hQU hq
+  obtain_dep ⟨B, F, htB, hf, he⟩ := mc_collapse_l hM (hs.extensional_l hKP.1 htU)
   have hAX : M.MemberSubset A X := fun x hx => hQX x ((hQ x).mpr (Or.inl ((hS x).mpr (Or.inl hx))))
-  obtain ⟨a, haB, hAa⟩ := hf.function.2.1 A (hQX A hAQ)
+  obtain_dep ⟨a, haB, hAa⟩ := hf.function.2.1 A (hQX A hAQ)
   have eq := mc_fixed_subset_l hM hA hAX (fun _ h => h) ((he A a).mp hAa).2
   subst a
-  obtain ⟨Z, hZB, hYZ⟩ := hf.function.2.1 Y (hQX Y hYQ)
+  obtain_dep ⟨Z, hZB, hYZ⟩ := hf.function.2.1 Y (hQX Y hYQ)
   have hnB := hf.nonempty_l hs.nonempty
   let ξ : Env (rt_model_l X hs.nonempty) 2 :=
     ⟨Fin.cases ⟨Y, hQX Y hYQ⟩ (fun _ => ⟨A, hQX A hAQ⟩), fun _ => ⟨A, hQX A hAQ⟩⟩

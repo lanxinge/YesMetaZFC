@@ -46,7 +46,7 @@ end Space
 
 section Agreement
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两个真实传递源的共同对象直接构成完整前驱图及全部有限幂子集对应。 -/
 theorem Ea_agree_d.raw_l {ω c X R d Y S κ : M.Domain}
@@ -57,13 +57,13 @@ theorem Ea_agree_d.raw_l {ω c X R d Y S κ : M.Domain}
       (∀ n m, Rd_entry_d n m z ↔ M.mem n ω ∧ n = m) ∧
       (∀ x, M.mem x Γ ↔ M.mem x X ∧ M.mem x Y) ∧
       ∀ x y, Rd_entry_d x y k ↔ M.mem x Γ ∧ x = y := by
-  obtain ⟨z, numbers, zs⟩ := rr_layer_mem_l I hZF mx fs.transitive fs.omega_mem hω
+  obtain_dep ⟨z, numbers, zs⟩ := rr_layer_mem_l I hZF mx fs.transitive fs.omega_mem hω
   obtain ⟨Γ, gs⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) X Y
-  obtain ⟨k, fk, ks⟩ := fn0_identity_l (ZF.modelsKP hZF) Γ
+  obtain_dep ⟨k, fk, ks⟩ := fn0_identity_l (ZF.modelsKP hZF) Γ
   have inj : M.IsSetInjectionFromTo I k Γ Y :=
     ⟨fn0_function_l (ZF.modelsKP hZF) (fk.mono_target_l (fun x hx => ((gs x).mp hx).2)),
       fun x y v hx hy => ((ks x v).mp hx).2.trans ((ks y v).mp hy).2.symm⟩
-  refine ⟨z, Γ, k, numbers, ⟨fun x hx => ((gs x).mp hx).1, ?_, inj, ?_,
+  refine_pack ⟨z, Γ, k, numbers, ⟨fun x hx => ((gs x).mp hx).1, ?_, inj, ?_,
     (gs κ).mpr ⟨hκ, hκ'⟩, ?_⟩, zs, gs, ks⟩
   · intro x y hx hyx hyR
     exact (gs y).mpr ⟨hyx, hy x ((gs x).mp hx).2 y ((mx.2 y x).mp hyR).2.2⟩
@@ -82,7 +82,7 @@ theorem Ea_agree_d.raw_l {ω c X R d Y S κ : M.Domain}
       exact (my.2 s x).mpr ⟨hy x hxy s hsx, hxy, hsx⟩
   · intro n m D hn hnm space
     obtain ⟨_, rfl⟩ := (zs n m).mp hnm
-    obtain ⟨hD, ds⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
+    obtain_dep ⟨hD, ds⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
     have hD' := (agree n D D hn ds (fun _ h => h)).mp hD
     refine ⟨D, (ks D D).mpr ⟨(gs D).mpr ⟨hD, hD'⟩, rfl⟩, ?_, ?_⟩
     · intro A hA sub
@@ -98,7 +98,7 @@ end Agreement
 
 section Component
 variable (hKP : M.Models KP)
-local notation "I" => kp_pair_l hKP
+local_alias "I" => kp_pair_l hKP
 
 /-- 实际商分量沿共同恒等图展开后，保留原代表族、原测度和原结构码。 -/
 theorem Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k : M.Domain}
@@ -110,23 +110,23 @@ theorem Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k : M.Domain}
     (identity : ∀ x y, Rd_entry_d x y k → x = y)
     (family : Em_source_d ω κ L Y F) (component : Ep_component_d I ω κ L Y S F a o) :
     Er_code_d I ω L X R κ F z Y S k a o := by
-  obtain ⟨n, D, U, G, p, C, W, hn, fa, space, value, functions, quotient⟩ := component
+  obtain_dep ⟨n, D, U, G, p, C, W, hn, fa, space, value, functions, quotient⟩ := component
   have hnx := fs.transitive ω fs.omega_mem n hn
   have ha := (rd_entry_transitive_l fs.transitive hF value).1
   have hu := (rd_entry_transitive_l fs.transitive hF value).2
-  obtain ⟨D', hd', ds'⟩ := fs.spaces κ n hκ hn
+  obtain_dep ⟨D', hd', ds'⟩ := fs.spaces κ n hκ hn
   have eq := hKP.1.eq_of_same_members D' D (fun s => (ds' s).trans (space s).symm)
   have hd : M.mem D X := eq ▸ hd'
-  obtain ⟨D', hDD, _, _⟩ := agree.powers n n D hn ((zs n n).mpr ⟨hn, rfl⟩)
+  obtain_dep ⟨D', hDD, _, _⟩ := agree.powers n n D hn ((zs n n).mpr ⟨hn, rfl⟩)
     ((er_space_mem_l I hKP.1 fs mx hκ hn).mpr ⟨hd, space⟩)
   have hDD : Rd_entry_d D D k := (identity D D' hDD).symm ▸ hDD
   have hdY := agree.injection.1.output_mem_of_pairMember hDD
   have points x (hx : M.mem x D) : Rd_entry_d x x k := by
     have hxΓ := agree.downward D x (agree.injection.1.input_mem_of_pairMember hDD)
       (fs.transitive D hd x hx) ((mx.2 x D).mpr ⟨fs.transitive D hd x hx, hd, hx⟩)
-    obtain ⟨y, _, hxy⟩ := agree.injection.1.2.2 x hxΓ
+    obtain_dep ⟨y, _, hxy⟩ := agree.injection.1.2.2 x hxΓ
     exact (identity x y hxy).symm ▸ hxy
-  obtain ⟨i, fi, is⟩ := fn0_identity_l hKP D
+  obtain_dep ⟨i, fi, is⟩ := fn0_identity_l hKP D
   have fiX := fi.mono_target_l (fs.transitive D hd)
   have fiY := fi.mono_target_l (hy D hdY)
   have di : M.IsRestrictionOf I i k D := ⟨(fn0_function_l hKP fi).1.1,
@@ -141,7 +141,7 @@ theorem Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k : M.Domain}
     intro g
     constructor
     · intro hg
-      obtain ⟨hgY, fg⟩ := (functions g).mp hg
+      obtain_dep ⟨hgY, fg⟩ := (functions g).mp hg
       exact ⟨fg, g, (rf_fun_mem_l I hKP.1 hy my hdY).mpr
         (sc_function_domain_l algebra hgY fg), decode is hgY⟩
     · rintro ⟨fg, f, ff, graph⟩
@@ -159,7 +159,7 @@ theorem Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k : M.Domain}
         (mx.2 s B).mpr ⟨fs.transitive B hb s hs, hb, hs⟩⟩
     · rintro ⟨_, x, hsx, hxb⟩
       exact ((is s x).mp hsx).2 ▸ ((mx.2 x B).mp hxb).2.2
-  refine ⟨n, n, a, D, U, D, i, i, D, U, G, p, C, W, hn, fa,
+  refine_pack ⟨n, n, a, D, U, D, i, i, D, U, G, p, C, W, hn, fa,
     (zs n n).mpr ⟨hn, rfl⟩, (rf_fun_mem_l I hKP.1 fs.transitive mx hnx).mpr ⟨ha, L, hL, fa⟩,
     ?_, (er_space_mem_l I hKP.1 fs mx hκ hn).mpr ⟨hd, space⟩,
     (rf_val_mem_l I hKP.1 fs.transitive mx hF).mpr value, ?_, fiX, is, di,
@@ -192,7 +192,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Er_agree_d.identity_l {ω c X R d Y S κ z Γ k : M.Domain}
     (a : Er_agree_d I ω X R κ z Γ Y S k) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
@@ -216,12 +216,12 @@ theorem Er_agree_d.identity_l {ω c X R d Y S κ z Γ k : M.Domain}
     · intro vx
       have rel := (mx.2 v x).mpr ⟨xt x hxx v vx,hxx,vx⟩
       have hv := a.downward x v hx (xt x hxx v vx) rel
-      obtain ⟨u,_,hvu⟩ := a.injection.1.2.2 v hv
+      obtain_dep ⟨u,_,hvu⟩ := a.injection.1.2.2 v hv
       have eq := (sat v).mp (ih v vx) hv u hvu
       subst u
       exact ((my.2 v y).mp ((a.predecessors x y hxy v).mpr ⟨v,rel,hvu⟩)).2.2
     · intro vy
-      obtain ⟨u,ux,uv⟩ := (a.predecessors x y hxy v).mp
+      obtain_dep ⟨u,ux,uv⟩ := (a.predecessors x y hxy v).mp
         ((my.2 v y).mpr ⟨yt y hyy v vy,hyy,vy⟩)
       have ux := ((mx.2 u x).mp ux).2.2
       exact (sat u).mp (ih u ux) (a.injection.1.input_mem_of_pairMember uv) v uv ▸ ux) x
@@ -234,10 +234,10 @@ theorem Er_agree_d.mem_l {ω c X R d Y S κ z Γ k : M.Domain}
   have identity := a.identity_l hZF mx my fs.transitive yt
   have hκ := a.domain κ a.critical
   intro n D A hn space sub
-  obtain ⟨D₀,hD₀,ds⟩ := fs.spaces κ n hκ hn
+  obtain_dep ⟨D₀,hD₀,ds⟩ := fs.spaces κ n hκ hn
   have eq := hZF.1.eq_of_same_members D₀ D (fun f => (ds f).trans (space f).symm)
   have hD := eq ▸ hD₀
-  obtain ⟨E,hDE,left,right⟩ := a.powers n n D hn ((zs n n).mpr ⟨hn,rfl⟩)
+  obtain_dep ⟨E,hDE,left,right⟩ := a.powers n n D hn ((zs n n).mpr ⟨hn,rfl⟩)
     ((er_space_mem_l I hZF.1 fs mx hκ hn).mpr ⟨hD,space⟩)
   have eq := identity D E hDE
   subst E
@@ -246,10 +246,10 @@ theorem Er_agree_d.mem_l {ω c X R d Y S κ z Γ k : M.Domain}
   · intro hA
     have ha := left A hA (fun x hx hxa =>
       (mx.2 x D).mpr ⟨hx,hD,sub x ((mx.2 x A).mp hxa).2.2⟩)
-    obtain ⟨B,hB,hAB⟩ := a.injection.1.2.2 A ha
+    obtain_dep ⟨B,hB,hAB⟩ := a.injection.1.2.2 A ha
     exact (identity A B hAB).symm ▸ hB
   · intro hA
-    obtain ⟨B,hBA⟩ := right A hA (fun x hx hxa =>
+    obtain_dep ⟨B,hBA⟩ := right A hA (fun x hx hxa =>
       (my.2 x D).mpr ⟨hx,hDY,sub x ((my.2 x A).mp hxa).2.2⟩)
     exact identity B A hBA ▸ a.domain B (a.injection.1.input_mem_of_pairMember hBA)
 

@@ -13,13 +13,13 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def queryTest : ObjectProofNode.Kind → ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
+noncomputable def queryTest : ObjectProofNode.Kind → ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
   ObjectProofNode.queryTest intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest
 
-def Holds (condition : FormulaTemplate.Unary) (value : 𝒩.Carrier .set) : Prop :=
+noncomputable def Holds (condition : FormulaTemplate.Unary) (value : 𝒩.Carrier .set) : Prop :=
   condition.body.satisfies (templateEnv (.cons value .nil))
 
 theorem syntax_satisfies (row : 𝒩.Carrier .set) :
@@ -41,7 +41,7 @@ theorem node_local_satisfies (row : 𝒩.Carrier .set) :
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest row
 
-def quoteValue (𝒩 : Structure.{0,0,0,x} signature) (formula : SetSentence) : 𝒩.Carrier .set :=
+noncomputable def quoteValue (𝒩 : Structure.{0,0,0,x} signature) (formula : SetSentence) : 𝒩.Carrier .set :=
   (IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])
 
 theorem quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
@@ -81,7 +81,7 @@ theorem header_projection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hHeader : Header code conclusion) :
     Holds (queryTest .projection).condition (node 𝒩 2 [code, z 𝒩, z 𝒩]) ∧
       Holds (queryTest .projection).condition (node 𝒩 2 [code, numeral 𝒩 1, conclusion]) := by
-  obtain ⟨tag, tail, hTail, rfl⟩ := hHeader
+  obtain_dep ⟨tag, tail, hTail, rfl⟩ := hHeader
   have hFields : ∀ value ∈ z 𝒩 :: conclusion :: tail, mem 𝒩 value (w 𝒩) := by
     intro value hv
     rcases List.mem_cons.mp hv with rfl | hv
@@ -93,10 +93,10 @@ theorem header_projection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     projection_of_witness (field_node h𝒩 tag _ hFields 1 (by simp))⟩
 
 /-- MP 节点的结论参数允许任意内部公式码。 -/
-def mpCodeOf (𝒩 : Structure.{0,0,0,x} signature) (premise implication conclusion : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
+noncomputable def mpCodeOf (𝒩 : Structure.{0,0,0,x} signature) (premise implication conclusion : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 2 [z 𝒩, conclusion, premise, implication]
 
-def mpCode (𝒩 : Structure.{0,0,0,x} signature) (premise implication : 𝒩.Carrier .set)
+noncomputable def mpCode (𝒩 : Structure.{0,0,0,x} signature) (premise implication : 𝒩.Carrier .set)
     (conclusion : SetSentence) : 𝒩.Carrier .set :=
   mpCodeOf 𝒩 premise implication (quoteValue 𝒩 conclusion)
 
@@ -151,7 +151,7 @@ theorem mp_local_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hpQueries := header_projection h𝒩 (hφ) hPremise
   have hiQueries := header_projection h𝒩 (node_natural h𝒩 7 (by simp [hφ, hψ])) hImplication
   apply (node_local_satisfies _).mpr
-  refine ⟨ObjectProofNode.mpShape, (by simp [ObjectProofNode.shapes]), values, hBound, hHead, ?_⟩
+  refine_pack ⟨ObjectProofNode.mpShape, (by simp [ObjectProofNode.shapes]), values, hBound, hHead, ?_⟩
   intro query hQuery
   simp only [ObjectProofNode.mpShape, List.mem_cons, List.not_mem_nil, or_false] at hQuery
   rcases hQuery with rfl | rfl | rfl | rfl | rfl | rfl

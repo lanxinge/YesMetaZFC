@@ -12,7 +12,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def FormulaGraph (bound free input : 𝒩.Carrier .set) : Prop :=
+noncomputable def FormulaGraph (bound free input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectFormulaSyntax.rules) (node 𝒩 4 [bound, free, input])
 
 theorem syntax_support : Supports ObjectFormulaSyntax.rules := fun _ h => List.mem_append_left _ h
@@ -40,7 +40,7 @@ theorem relation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     apply List.mem_append_left
     apply List.mem_append_right
     apply List.mem_map.mpr
-    exact ⟨symbol, (by cases symbol <;> simp [SyntaxDecode.relationSymbols]), rfl⟩
+    exact ⟨symbol, ObjectFormulaSyntax.relation_mem symbol, rfl⟩
   have h := rule_intro h𝒩 ObjectFormulaSyntax.rules (ObjectFormulaSyntax.relationRule symbol) hRule
     (fun i : Fin 3 => [bound, free, fieldsCode 𝒩 fields][i])
     (values_natural (fields := [bound, free, fieldsCode 𝒩 fields])

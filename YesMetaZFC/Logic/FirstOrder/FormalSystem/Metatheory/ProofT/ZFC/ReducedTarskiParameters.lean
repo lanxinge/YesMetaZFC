@@ -13,11 +13,11 @@ set_option autoImplicit false
 universe x
 variable {parameters : SetContext}
 
-def predicate_m (P : ObjectDiagonal.ParameterFormula_m parameters)
+noncomputable def predicate_m (P : ObjectDiagonal.ParameterFormula_m parameters)
     (φ : SetOpenFormula parameters) : SetOpenFormula parameters :=
   P.instantiateFreeTop (ObjectParameterDiagonal.quote_m φ)
 
-def liarFormula_m (P : ObjectDiagonal.ParameterFormula_m parameters) : SetOpenFormula parameters :=
+noncomputable def liarFormula_m (P : ObjectDiagonal.ParameterFormula_m parameters) : SetOpenFormula parameters :=
   ObjectTarski.Parameters.liarFormula_m intrinsic_zfc_core.code_domain P
 
 theorem liar_fixed_point_m (P : ObjectDiagonal.ParameterFormula_m parameters) :

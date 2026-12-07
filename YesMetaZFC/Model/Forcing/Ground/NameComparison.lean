@@ -16,10 +16,10 @@ theorem image_supp_l (ZM : M.Models KP) (ZN : Extensional N)
   · intro h t ht p hp
     obtain ⟨t,ts,rfl⟩ := (ef S t).mp ht
     obtain ⟨p,pt,rfl⟩ := (ef t p).mp hp
-    obtain ⟨a,b,pair,ha,hb⟩ := h t ts p pt
+    obtain_dep ⟨a,b,pair,ha,hb⟩ := h t ts p pt
     exact ⟨e a,e b,image_kpair_l e ef pair,(image_member_l e ei ef).mpr ha,(image_member_l e ei ef).mpr hb⟩
   · intro h t ht p hp
-    obtain ⟨a,b,pair,ha,hb⟩ := h (e t) ((image_member_l e ei ef).mpr ht)
+    obtain_dep ⟨a,b,pair,ha,hb⟩ := h (e t) ((image_member_l e ei ef).mpr ht)
       (e p) ((image_member_l e ei ef).mpr hp)
     obtain ⟨a,as,rfl⟩ := (ef S a).mp ha
     obtain ⟨b,bq,rfl⟩ := (ef Q b).mp hb
@@ -54,18 +54,18 @@ theorem image_qval_agree_l {D : Structure.{w}} (hD : Extensional D)
       rw [jf,kf]
       constructor
       · rintro ⟨u,ux,rfl⟩
-        obtain ⟨s,p,sp,gp,su⟩ := (qval_mem_l O ZM g tx).mp ux
+        obtain_dep ⟨s,p,sp,gp,su⟩ := (qval_mem_l O ZM g tx).mp ux
         have es := (entry s p).mp sp
         obtain ⟨w,sw⟩ := name_value_l (R := e R) (z := e z) (U := H)
           (name_entry_l N (qval_name_l ty) es).1
         exact ⟨w,(qval_mem_l O' ZN h ty).mpr ⟨e s,e p,es,(same p).mp gp,sw⟩,(sub sp u w su sw).symm⟩
       · rintro ⟨w,wy,rfl⟩
-        obtain ⟨s,p,sp,hp,sw⟩ := (qval_mem_l O' ZN h ty).mp wy
+        obtain_dep ⟨s,p,sp,hp,sw⟩ := (qval_mem_l O' ZN h ty).mp wy
         have graph q (hq : M.mem q t) : ∃ s p, KPair_d M q s p := by
-          obtain ⟨S,tS,hS⟩ := qval_name_l tx
-          obtain ⟨s,p,pair,_,_⟩ := hS t tS q hq
+          obtain_dep ⟨S,tS,hS⟩ := qval_name_l tx
+          obtain_dep ⟨s,p,pair,_,_⟩ := hS t tS q hq
           exact ⟨s,p,pair⟩
-        obtain ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e ef graph s p).mp sp
+        obtain_dep ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e ef graph s p).mp sp
         obtain ⟨u,su⟩ := name_value_l (R := R) (z := z) (U := G) (name_entry_l M (qval_name_l tx) hsp).1
         exact ⟨u,(qval_mem_l O ZM g tx).mpr ⟨s,p,hsp,(same p).mpr hp,su⟩,sub hsp u w su sw⟩
   exact step t acc.transGen

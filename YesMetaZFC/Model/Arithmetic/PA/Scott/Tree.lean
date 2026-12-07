@@ -6,7 +6,7 @@ open Logic.Arithmetic.NatPairing (pair_l)
 open Logic.Arithmetic.PrimitiveRecursive (fst_l snd_l fst_pair_l snd_pair_l pack_l entry_l entry_pack_l)
 set_option autoImplicit false
 
-def path_l (r : Nat → Bool) (n : Nat) : List Bool := List.ofFn (fun i : Fin n => r i)
+noncomputable def path_l (r : Nat → Bool) (n : Nat) : List Bool := List.ofFn (fun i : Fin n => r i)
 
 @[simp] theorem path_length (r : Nat → Bool) (n : Nat) : (path_l r n).length = n := by simp [path_l]
 
@@ -19,10 +19,10 @@ theorem path_take (r : Nat → Bool) {k n : Nat} (h : k ≤ n) : (path_l r n).ta
   · intro i _ _; simp [List.getElem_take]
 
 /-- 首字段记录长度，后字段记录从左到右的位序列。 -/
-def bits_code_l (l : List Bool) : Nat :=
+noncomputable def bits_code_l (l : List Bool) : Nat :=
   pair_l l.length (pack_l (fun i => if l[i]?.getD false then 1 else 0) l.length)
 
-def bits_read_l (n : Nat) : List Bool :=
+noncomputable def bits_read_l (n : Nat) : List Bool :=
   path_l (fun i => decide (entry_l (snd_l n) i = 1)) (fst_l n)
 
 @[simp] theorem bits_roundtrip_m (l : List Bool) : bits_read_l (bits_code_l l) = l := by

@@ -45,7 +45,7 @@ inductive StructuralCodeTag where
   deriving DecidableEq, Repr
 
 /-- 结构标签的标准自然数编号。 -/
-def structural_code_tag : StructuralCodeTag → Nat
+noncomputable def structural_code_tag : StructuralCodeTag → Nat
   | .listNil => 0
   | .listCons => 1
   | .freeVariable => 2
@@ -60,13 +60,13 @@ def structural_code_tag : StructuralCodeTag → Nat
   | .universal => 11
 
 /-- 一个带标签的原始结构节点。 -/
-abbrev structural_raw_node_code_term {bound free : SetContext}
+noncomputable abbrev structural_raw_node_code_term {bound free : SetContext}
     (tag : StructuralCodeTag) (payload : SetTerm bound free) :
     SetTerm bound free :=
   Sₘ(godel_pairₘ(numₘ(structural_code_tag tag), payload))
 
 /-- Quine 参数列编码。 -/
-def structural_list_code_term {bound free : SetContext} :
+noncomputable def structural_list_code_term {bound free : SetContext} :
     List (SetTerm bound free) → SetTerm bound free
   | [] => structural_raw_node_code_term .listNil ∅ₘ
   | head :: tail =>
@@ -74,7 +74,7 @@ def structural_list_code_term {bound free : SetContext} :
         (godel_pairₘ(head, structural_list_code_term tail))
 
 /-- 语法节点的字段由同一 Quine 参数列编码承载。 -/
-abbrev structural_node_code_term {bound free : SetContext}
+noncomputable abbrev structural_node_code_term {bound free : SetContext}
     (tag : StructuralCodeTag) (fields : List (SetTerm bound free)) :
     SetTerm bound free :=
   structural_raw_node_code_term tag (structural_list_code_term fields)
@@ -135,43 +135,43 @@ abbrev structural_node_code_term {bound free : SetContext}
           field.substituteMapped boundSubstitution freeSubstitution) := by
   simp [structural_node_code_term]
 
-abbrev free_variable_code_term {bound free : SetContext}
+noncomputable abbrev free_variable_code_term {bound free : SetContext}
     (index : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .freeVariable [index]
 
-abbrev bound_variable_code_term {bound free : SetContext}
+noncomputable abbrev bound_variable_code_term {bound free : SetContext}
     (index : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .boundVariable [index]
 
-abbrev constant_code_term {bound free : SetContext}
+noncomputable abbrev constant_code_term {bound free : SetContext}
     (symbol : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .constant [symbol]
 
-abbrev application_code_term {bound free : SetContext}
+noncomputable abbrev application_code_term {bound free : SetContext}
     (arity symbol arguments : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .application [arity, symbol, arguments]
 
-abbrev equality_formula_code_term {bound free : SetContext}
+noncomputable abbrev equality_formula_code_term {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .equality [left, right]
 
-abbrev membership_formula_code_term {bound free : SetContext}
+noncomputable abbrev membership_formula_code_term {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .membership [left, right]
 
-abbrev predicate_formula_code_term {bound free : SetContext}
+noncomputable abbrev predicate_formula_code_term {bound free : SetContext}
     (arity symbol arguments : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .predicate [arity, symbol, arguments]
 
-abbrev negation_formula_code_term {bound free : SetContext}
+noncomputable abbrev negation_formula_code_term {bound free : SetContext}
     (body : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .negation [body]
 
-abbrev implication_formula_code_term {bound free : SetContext}
+noncomputable abbrev implication_formula_code_term {bound free : SetContext}
     (left right : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .implication [left, right]
 
-abbrev universal_formula_code_term {bound free : SetContext}
+noncomputable abbrev universal_formula_code_term {bound free : SetContext}
     (body : SetTerm bound free) : SetTerm bound free :=
   structural_node_code_term .universal [body]
 
@@ -212,20 +212,20 @@ open scoped Symbols
 它只作为公式码的对象载体；每个元素的精确结构合法性仍由
 `formula_code_atₘ` 检查，不把承载集合本身当作语法正确性的替代品。
 -/
-abbrev syntax_formula_code_set_term {bound free : SetContext} :
+noncomputable abbrev syntax_formula_code_set_term {bound free : SetContext} :
     SetTerm bound free :=
   Term.embedClosed bound free
     (related_formula_set_term related_nonlogical_symbol_set_term)
 
 /-- 当前结构语法核的项码承载集合。 -/
-abbrev syntax_term_code_set_term {bound free : SetContext} :
+noncomputable abbrev syntax_term_code_set_term {bound free : SetContext} :
     SetTerm bound free :=
   Term.embedClosed bound free
     (related_term_set_term related_nonlogical_symbol_set_term)
 
 /-! ## 上下文提升快路径 -/
 
-def term_weaken_free_two {bound free : SetContext}
+noncomputable def term_weaken_free_two {bound free : SetContext}
     (term : SetTerm bound free) :
     SetTerm bound ([SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
@@ -233,7 +233,7 @@ def term_weaken_free_two {bound free : SetContext}
     (@Term.weakenFree signature bound free
       SetSort.set SetSort.set term)
 
-def term_weaken_free_three {bound free : SetContext}
+noncomputable def term_weaken_free_three {bound free : SetContext}
     (term : SetTerm bound free) :
     SetTerm bound ([SetSort.set, SetSort.set, SetSort.set] ++ free) :=
   @Term.weakenFree signature bound
@@ -245,14 +245,14 @@ def term_weaken_free_three {bound free : SetContext}
 
 /-! ## 项码递归方程 -/
 
-def term_code_free_variable_condition {bound free : SetContext}
+noncomputable def term_code_free_variable_condition {bound free : SetContext}
     (code : SetTerm bound free) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
   let index : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((index ∈ₘ ωₘ) ∧ₘ (codeOne ≐ₘ free_var_codeₘ(index)))
     |>.existsFreeTop SetSort.set
 
-def term_code_bound_variable_condition {bound free : SetContext}
+noncomputable def term_code_bound_variable_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
@@ -260,14 +260,14 @@ def term_code_bound_variable_condition {bound free : SetContext}
   ((index ∈ₘ depthOne) ∧ₘ (codeOne ≐ₘ bound_var_codeₘ(index)))
     |>.existsFreeTop SetSort.set
 
-def term_code_constant_condition {bound free : SetContext}
+noncomputable def term_code_constant_condition {bound free : SetContext}
     (code : SetTerm bound free) : SetFormula bound free :=
   let codeOne := code.weakenFree SetSort.set
   let symbol : SetTerm bound (SetSort.set :: free) := .fvar .here
   ((symbol ∈ₘ ωₘ) ∧ₘ (codeOne ≐ₘ const_codeₘ(symbol)))
     |>.existsFreeTop SetSort.set
 
-def term_code_application_condition {bound free : SetContext}
+noncomputable def term_code_application_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthThree := term_weaken_free_three depth
   let codeThree := term_weaken_free_three code
@@ -287,7 +287,7 @@ def term_code_application_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 在给定 de Bruijn 深度下的项码一步条件。 -/
-def term_code_at_condition {bound free : SetContext}
+noncomputable def term_code_at_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   ((depth ∈ₘ ωₘ) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (term_code_free_variable_condition code ∨ₘ
@@ -296,13 +296,13 @@ def term_code_at_condition {bound free : SetContext}
           term_code_application_condition depth code)))
 
 /-- 项码递归定义实例。 -/
-def term_code_at_definition_instance {bound free : SetContext}
+noncomputable def term_code_at_definition_instance {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   term_code_atₘ(depth, code) ↔ₘ term_code_at_condition depth code
 
 /-! ## 参数列码递归方程 -/
 
-def term_list_code_cons_condition {bound free : SetContext}
+noncomputable def term_list_code_cons_condition {bound free : SetContext}
     (depth length code : SetTerm bound free) : SetFormula bound free :=
   let depthThree := term_weaken_free_three depth
   let lengthThree := term_weaken_free_three length
@@ -326,21 +326,21 @@ def term_list_code_cons_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 在给定深度和长度下的参数列码一步条件。 -/
-def term_list_code_at_condition {bound free : SetContext}
+noncomputable def term_list_code_at_condition {bound free : SetContext}
     (depth length code : SetTerm bound free) : SetFormula bound free :=
   (((depth ∈ₘ ωₘ) ∧ₘ (length ∈ₘ ωₘ)) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (((length ≐ₘ numₘ(0)) ∧ₘ (code ≐ₘ code_nilₘ)) ∨ₘ
       term_list_code_cons_condition depth length code)
 
 /-- 参数列码递归定义实例。 -/
-def term_list_code_at_definition_instance {bound free : SetContext}
+noncomputable def term_list_code_at_definition_instance {bound free : SetContext}
     (depth length code : SetTerm bound free) : SetFormula bound free :=
   term_list_code_atₘ(depth, length, code) ↔ₘ
     term_list_code_at_condition depth length code
 
 /-! ## 公式码递归方程 -/
 
-def formula_code_binary_atomic_condition {bound free : SetContext}
+noncomputable def formula_code_binary_atomic_condition {bound free : SetContext}
     (tag : StructuralCodeTag) (depth code : SetTerm bound free) :
     SetFormula bound free :=
   let depthTwo := term_weaken_free_two depth
@@ -356,7 +356,7 @@ def formula_code_binary_atomic_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-def formula_code_predicate_condition {bound free : SetContext}
+noncomputable def formula_code_predicate_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthThree := term_weaken_free_three depth
   let codeThree := term_weaken_free_three code
@@ -375,7 +375,7 @@ def formula_code_predicate_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-def formula_code_negation_condition {bound free : SetContext}
+noncomputable def formula_code_negation_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
@@ -384,7 +384,7 @@ def formula_code_negation_condition {bound free : SetContext}
     (codeOne ≐ₘ neg_codeₘ(body)))
     |>.existsFreeTop SetSort.set
 
-def formula_code_implication_condition {bound free : SetContext}
+noncomputable def formula_code_implication_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthTwo := term_weaken_free_two depth
   let codeTwo := term_weaken_free_two code
@@ -397,7 +397,7 @@ def formula_code_implication_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
     |>.existsFreeTop SetSort.set
 
-def formula_code_universal_condition {bound free : SetContext}
+noncomputable def formula_code_universal_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   let depthOne := depth.weakenFree SetSort.set
   let codeOne := code.weakenFree SetSort.set
@@ -407,7 +407,7 @@ def formula_code_universal_condition {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 在给定 de Bruijn 深度下的公式码一步条件。 -/
-def formula_code_at_condition {bound free : SetContext}
+noncomputable def formula_code_at_condition {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   ((depth ∈ₘ ωₘ) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
     (formula_code_binary_atomic_condition .equality depth code ∨ₘ
@@ -418,7 +418,7 @@ def formula_code_at_condition {bound free : SetContext}
               formula_code_universal_condition depth code)))))
 
 /-- 公式码递归定义实例。 -/
-def formula_code_at_definition_instance {bound free : SetContext}
+noncomputable def formula_code_at_definition_instance {bound free : SetContext}
     (depth code : SetTerm bound free) : SetFormula bound free :=
   formula_code_atₘ(depth, code) ↔ₘ
     formula_code_at_condition depth code
@@ -480,7 +480,7 @@ def formula_code_at_definition_instance {bound free : SetContext}
 
 /-! ## 递归定义公理与理论 -/
 
-def structural_syntax_definition_axiom : SetSentence :=
+noncomputable def structural_syntax_definition_axiom : SetSentence :=
   let termPart := Metatheory.Formula.forall_close
     (term_code_at_definition_instance
       (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
@@ -500,7 +500,7 @@ def structural_syntax_definition_axiom : SetSentence :=
   (termPart ∧ₘ listPart) ∧ₘ formulaPart
 
 /-- 新形式语言编码理论只增加三条互递归结构方程。 -/
-def formal_language_encoding_theory : SetTheory :=
+noncomputable def formal_language_encoding_theory : SetTheory :=
   Theory.insert structural_syntax_definition_axiom
     (Theory.union successor_operator_theory natural_addition_bound_theory)
 

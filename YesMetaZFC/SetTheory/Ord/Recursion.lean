@@ -13,29 +13,29 @@ universe u
 namespace Structure
 /-- `sequence` 是定义域恰为序数 `length` 的集合编码函数。 -/
 
-def IsSequenceOfLength {ℳ : Structure.{u}}
+noncomputable def IsSequenceOfLength {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal length ∧
     ℳ.IsSetFunction 𝕀 sequence ∧
       ℳ.IsDomainOf 𝕀 length sequence
 /-- `sequence` 是长度为 `length`、取值于 `target` 的集合编码函数。 -/
 
-def IsSequenceIn {ℳ : Structure.{u}}
+noncomputable def IsSequenceIn {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence length target : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal length ∧
     ℳ.IsSetFunctionFromTo 𝕀 sequence length target
 /-- `sequence` 取值于 `target`，且长度严格小于序数 `bound`。 -/
-def IsSequenceInBelow {ℳ : Structure.{u}}
+noncomputable def IsSequenceInBelow {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence bound target : ℳ.Domain) : Prop :=
   ℳ.IsOrdinal bound ∧
     ∃ length, ℳ.mem length bound ∧
       ℳ.IsSequenceIn 𝕀 sequence length target
 /-- `sequence` 是某个序数长度的集合编码函数。 -/
-def IsTransfiniteSequence {ℳ : Structure.{u}}
+noncomputable def IsTransfiniteSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (sequence : ℳ.Domain) : Prop :=
   ∃ length, ℳ.IsSequenceOfLength 𝕀 sequence length
 /-- `sequence` 在每个位置都由其此前限制经 `operator` 给出。 -/
-def ObeysRecursion {ℳ : Structure.{u}}
+noncomputable def ObeysRecursion {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (sequence length : ℳ.Domain) : Prop :=
   ∀ index, ℳ.mem index length →
     ∀ value, ℳ.PairMember 𝕀 index value sequence →
@@ -44,19 +44,19 @@ def ObeysRecursion {ℳ : Structure.{u}}
           operator restriction value
 /-- `sequence` 是长度为 `length`、服从 `operator` 的递归序列。 -/
 
-def IsRecursiveSequence {ℳ : Structure.{u}}
+noncomputable def IsRecursiveSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (sequence length : ℳ.Domain) : Prop :=
   ℳ.IsSequenceOfLength 𝕀 sequence length ∧
     ℳ.ObeysRecursion 𝕀 operator sequence length
 /-- `sequence` 是长度为 `length`、取值于 `target` 的递归序列。 -/
 
-def IsRecursiveSequenceIn {ℳ : Structure.{u}}
+noncomputable def IsRecursiveSequenceIn {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop)
     (sequence length target : ℳ.Domain) : Prop :=
   ℳ.IsSequenceIn 𝕀 sequence length target ∧
     ℳ.ObeysRecursion 𝕀 operator sequence length
 /-- `value` 是由 `target` 值递归序列产生且仍属于 `target` 的递归值。 -/
-def IsRecursionValueIn {ℳ : Structure.{u}}
+noncomputable def IsRecursionValueIn {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (α value target : ℳ.Domain) : Prop :=
   ∃ sequence,
     ℳ.IsRecursiveSequenceIn 𝕀
@@ -64,33 +64,33 @@ def IsRecursionValueIn {ℳ : Structure.{u}}
       operator sequence value ∧
         ℳ.mem value target
 /-- `value` 是在 `α` 处由超限递归算子给出的值。 -/
-def IsRecursionValue {ℳ : Structure.{u}}
+noncomputable def IsRecursionValue {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (α value : ℳ.Domain) : Prop :=
   ∃ sequence,
     ℳ.IsRecursiveSequence 𝕀 operator sequence α ∧
       operator sequence value
 /-- `operator` 在所有超限序列上全定义且单值。 -/
-def IsClassFunctionOnTransfiniteSequences {ℳ : Structure.{u}}
+noncomputable def IsClassFunctionOnTransfiniteSequences {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ∀ sequence, ℳ.IsTransfiniteSequence 𝕀 sequence →
     ∃ value, operator sequence value ∧
       ∀ other, operator sequence other → other = value
 /-- `operator` 在所有长度小于 `bound` 的 `target` 值序列上全定义且单值。 -/
-def IsClassFunctionOnSequencesInBelow {ℳ : Structure.{u}}
+noncomputable def IsClassFunctionOnSequencesInBelow {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (bound target : ℳ.Domain) : Prop :=
   ∀ sequence,
     ℳ.IsSequenceInBelow 𝕀 sequence bound target →
       ∃ value, operator sequence value ∧
         ∀ other, operator sequence other → other = value
 /-- `operator` 把长度小于 `bound` 的 `target` 值序列仍映入 `target`。 -/
-def MapsSequencesInBelowInto {ℳ : Structure.{u}}
+noncomputable def MapsSequencesInBelowInto {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (operator : ℳ.Domain → ℳ.Domain → Prop) (bound target : ℳ.Domain) : Prop :=
   ∀ sequence value,
     ℳ.IsSequenceInBelow 𝕀 sequence bound target →
       operator sequence value →
         ℳ.mem value target
 /-- `function` 在所有序数上全定义且单值。 -/
-def IsClassFunctionOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
+noncomputable def IsClassFunctionOnOrdinals (ℳ : Structure.{u}) (function : ℳ.Domain → ℳ.Domain → Prop) : Prop :=
   ∀ α, ℳ.IsOrdinal α →
     ∃ value, function α value ∧
       ∀ other, function α other → other = value

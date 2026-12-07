@@ -1,5 +1,3 @@
-import Lean
-
 /-!
 # 自然数证书的有限数据包
 
@@ -18,24 +16,24 @@ inductive Tree where
   deriving Repr
 
 /-- 可执行的树节点计数，用作解析燃料。 -/
-def Tree.weight : Tree → Nat
+noncomputable def Tree.weight : Tree → Nat
   | .node _ children => 1 + (children.map Tree.weight).sum
 termination_by tree => sizeOf tree
 
-def leaf (value : Nat) : Tree := .node value []
+noncomputable def leaf (value : Nat) : Tree := .node value []
 
-def scalar : Tree → Option Nat
+noncomputable def scalar : Tree → Option Nat
   | .node value [] => some value
   | _ => none
 
-def readBytes (code : Nat) (acc : List Nat) : Option (List Nat) :=
+noncomputable def readBytes (code : Nat) (acc : List Nat) : Option (List Nat) :=
   if h : code < 2 then
     if code == 1 then some acc.reverse else none
   else readBytes (code / 256) (code % 256 :: acc)
 termination_by code
 decreasing_by exact Nat.div_lt_self (by omega) (by decide)
 
-def readTokens : List Nat → Nat → Nat → List Nat → Option (List Nat)
+noncomputable def readTokens : List Nat → Nat → Nat → List Nat → Option (List Nat)
   | [], value, scale, acc =>
       if scale == 1 && value == 0 then some acc.reverse else none
   | byte :: rest, value, scale, acc =>
@@ -46,14 +44,14 @@ def readTokens : List Nat → Nat → Nat → List Nat → Option (List Nat)
 
 mutual
 
-def readTree : Nat → List Nat → Option (Tree × List Nat)
+noncomputable def readTree : Nat → List Nat → Option (Tree × List Nat)
   | 0, _ => none
   | fuel + 1, tag :: count :: rest => do
       let (children, tail) ← readForest fuel count rest
       return (.node tag children, tail)
   | _, _ => none
 
-def readForest : Nat → Nat → List Nat → Option (List Tree × List Nat)
+noncomputable def readForest : Nat → Nat → List Nat → Option (List Tree × List Nat)
   | _, 0, rest => some ([], rest)
   | 0, _ + 1, _ => none
   | fuel + 1, count + 1, rest => do
@@ -64,7 +62,7 @@ def readForest : Nat → Nat → List Nat → Option (List Tree × List Nat)
 end
 
 /-- 完整消费一个自然数数据包；非法格式返回 `none`。 -/
-def decode (code : Nat) : Option Tree := do
+noncomputable def decode (code : Nat) : Option Tree := do
   let bytes ← readBytes code []
   let tokens ← readTokens bytes 0 1 []
   match tokens with
@@ -73,7 +71,7 @@ def decode (code : Nat) : Option Tree := do
       if tail.isEmpty then some tree else none
   | _ => none
 
-def varint (value : Nat) : List Nat :=
+noncomputable def varint (value : Nat) : List Nat :=
   if h : value < 128 then [value]
   else (value % 128 + 128) :: varint (value / 128)
 termination_by value
@@ -92,7 +90,7 @@ private theorem list_sizeOf_lt_of_mem {α : Type u} [SizeOf α] {a : α} {as : L
       exact Nat.lt_trans ih (Nat.lt_add_of_pos_left
         (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 0) (Nat.le_add_right 1 _)))
 
-def treeTokens : Tree → List Nat
+noncomputable def treeTokens : Tree → List Nat
   | .node tag children =>
       tag :: children.length :: children.flatMap treeTokens
 termination_by tree => sizeOf tree
@@ -102,7 +100,7 @@ decreasing_by
   exact Nat.lt_of_lt_of_le (list_sizeOf_lt_of_mem (by assumption)) (Nat.le_add_left ..)
 
 /-- 数据树的传输编码；完整往返定理见 `NatPacketRoundtrip.decode_encode`。 -/
-def encode (tree : Tree) : Nat :=
+noncomputable def encode (tree : Tree) : Nat :=
   let bytes := (1 :: treeTokens tree).flatMap varint
   bytes.foldr (fun byte rest => byte + 256 * rest) 1
 

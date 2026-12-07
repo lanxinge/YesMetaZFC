@@ -32,7 +32,7 @@ theorem fj_inter_absolute_l {P : M.Domain} (trans : M.TransitiveSet P)
   · exact fun h x => h x.val
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 极限秩层对实际有序对封闭；故低坐标关系图属于其幂集。 -/
 theorem fj_graph_power_l {κ V P D B f : M.Domain} (limit : M.IsLimitOrdinal κ)
@@ -41,12 +41,12 @@ theorem fj_graph_power_l {κ V P D B f : M.Domain} (limit : M.IsLimitOrdinal κ)
   have pair := sc_v_pair_l (ZF.modelsKP hZF) limit rank
   apply (power f).mpr
   intro p hp
-  obtain ⟨a, b, code⟩ := fn.1.1 p hp
+  obtain_dep ⟨a, b, code⟩ := fn.1.1 p hp
   have ha := subD a (fn.input_mem_of_pairMember ⟨p, code, hp⟩)
   have hb := subB b (fn.output_mem_of_pairMember ⟨p, code, hp⟩)
-  obtain ⟨s, hs, ps⟩ := pair a a ha ha
-  obtain ⟨t, ht, pt⟩ := pair a b ha hb
-  obtain ⟨q, hq, pq⟩ := pair s t hs ht
+  obtain_dep ⟨s, hs, ps⟩ := pair a a ha ha
+  obtain_dep ⟨t, ht, pt⟩ := pair a b ha hb
+  obtain_dep ⟨q, hq, pq⟩ := pair s t hs ht
   have cq : KPair_d M q a b := ⟨s, t, fun z => (ps z).trans ⟨fun h => h.elim id id, Or.inl⟩, pt, pq⟩
   exact kpair_unique_l M hZF.1 cq code ▸ hq
 
@@ -68,13 +68,13 @@ theorem fj_point_absolute_l {κ V P : M.Domain} (limit : M.IsLimitOrdinal κ)
     Definitional.Term.eval_newest, hk, hv]
   constructor
   · rintro ⟨subZ, t, q, ht, hta, hq, f, hf⟩
-    exact ⟨subZ, t.val, q.val, ht, hta, hq, f.val, hf⟩
+    exact_pack ⟨subZ, t.val, q.val, ht, hta, hq, f.val, hf⟩
   · rintro ⟨subZ, t, q, ht, hta, hq, f, hf⟩
     have subκ := ZF.v_ordinal_subset_l I hZF rank
     have subt : M.MemberSubset t V := fun x hx => subZ x ((ht x).mp hx).1
     have subq : M.MemberSubset q V := fun x hx => subκ x ((hq x).mp hx).2
     have hfP := fj_graph_power_l hZF limit rank power subq subκ hf.1.1
-    exact ⟨subZ, ⟨t, (power t).mpr subt⟩, ⟨q, (power q).mpr subq⟩,
+    exact_pack ⟨subZ, ⟨t, (power t).mpr subt⟩, ⟨q, (power q).mpr subq⟩,
       ht, hta, hq, ⟨f, hfP⟩, hf⟩
 
 /-- 全部实际内部有限列都在 Vκ 中，故原闭性公式的量词无遗漏。 -/
@@ -98,7 +98,7 @@ theorem fj_closed_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω) (limit 
   rw [hw]
   constructor
   · intro closed n s x hn fn edge
-    obtain ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn (fn.mono_target_l I subZ)
+    obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn (fn.mono_target_l I subZ)
     have hnP := into n (vt ω omegaV n hn)
     have hxP := (rd_entry_transitive_l trans (ft.eval ρ).property edge).2
     exact closed ⟨n, hnP⟩ ⟨s, into s hsV⟩ ⟨x, hxP⟩ hn fn edge

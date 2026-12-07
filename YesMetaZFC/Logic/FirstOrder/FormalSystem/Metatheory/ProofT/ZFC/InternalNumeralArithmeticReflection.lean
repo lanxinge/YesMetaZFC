@@ -14,8 +14,8 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-def naturalBody : SetOpenFormula [.set] := (.fvar .here) ∈ₘ ωₘ
-def successorNaturalBody : SetOpenFormula [.set] := Sₘ(.fvar .here) ∈ₘ ωₘ
+noncomputable def naturalBody : SetOpenFormula [.set] := (.fvar .here) ∈ₘ ωₘ
+noncomputable def successorNaturalBody : SetOpenFormula [.set] := Sₘ(.fvar .here) ∈ₘ ωₘ
 
 theorem natural_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => numeral 𝒩 ObjectNumeralSyntax.zeroCode) naturalBody) := by

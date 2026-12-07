@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal Ideal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从任何一行的初等腿把共同源幂集、真理想和全内部见证统一化送到极限。
     小极限经比较图换到大行的精确截面，两个临界参数的像因此是同一个实际值。 -/
@@ -41,11 +41,11 @@ theorem il_pair_limit_budget_l
         Id_ideal_d (M := smdl_structure_l I (R := S) sub.source.2.1) ⟨κ',sub.subset κ' k'⟩ ⟨J',sub.subset J' j'⟩ := by
   have fu := cp.elementary i u c₀ X₀ R₀ iu ic x₀
   have fv := cq.elementary i v d₀ Y₀ S₀ iv id y₀
-  obtain ⟨l,fl,ls⟩ := smap_comp_l I Z fu iso
-  obtain ⟨a₀,_,ka⟩ := fu.1.1.2.2 κ₀ k₀
-  obtain ⟨κ',_,kk⟩ := fv.1.1.2.2 κ k
-  obtain ⟨H',_,hh⟩ := fv.1.1.2.2 H h
-  obtain ⟨J',_,jj⟩ := fv.1.1.2.2 J j
+  obtain_dep ⟨l,fl,ls⟩ := smap_comp_l I Z fu iso
+  obtain_dep ⟨a₀,_,ka⟩ := fu.1.1.2.2 κ₀ k₀
+  obtain_dep ⟨κ',_,kk⟩ := fv.1.1.2.2 κ k
+  obtain_dep ⟨H',_,hh⟩ := fv.1.1.2.2 H h
+  obtain_dep ⟨J',_,jj⟩ := fv.1.1.2.2 J j
   have aκ := (vals a₀ κ').mpr ⟨i,u,v,g,κ₀,κ,iu,iv,ig,ka,same,kk⟩
   have kl := (ls κ₀ κ').mpr ⟨k₀,a₀,ka,aκ⟩
   have exX : Rf_ext_d I X₀ R₀ := fun a ha b hb same => congrArg Subtype.val
@@ -56,7 +56,7 @@ theorem il_pair_limit_budget_l
     ⟨a,fv.1.1.input_mem_of_pairMember am⟩ ⟨H,h⟩ kk am hh budget
   have js := il_native_ideal_image_l Z hw y₀ sub.source fv kk jj ideal
   have jD := (cut J').mpr ((fv.relation_l I Z hw y₀ sub.source jj am).mp ja)
-  exact ⟨l,κ',H',J',fl,kl,kk,hh,jj,thX.map_l I Z hw x₀ sub.target fl,thY.map_l I Z hw y₀ sub.source fv,
+  exact_pack ⟨l,κ',H',J',fl,kl,kk,hh,jj,thX.map_l I Z hw x₀ sub.target fl,thY.map_l I Z hw y₀ sub.source fv,
     il_uniform_image_l Z hw x₀ sub.target exX (fl.extensional_l Z hw x₀ sub.target exX) fl kl unX,
     il_uniform_image_l Z hw y₀ sub.source exY (fv.extensional_l Z hw y₀ sub.source exY) fv kk unY,
     fl.native_models_l Z hw x₀ sub.target kpX,fv.native_models_l Z hw y₀ sub.source kpY,

@@ -26,7 +26,7 @@ set_predicate Er_seed_d / er_seed_m (ω L N T ξ F z X R k q a E) in M using I :
     esp_entry(t, B, p) ∧ jf_pair(v, a, B) ∧ esp_entry(v, E, q)⟫
 
 /-- 同一对原关系极限上的复制；常值方块也适用于原先给定的实际活动边。 -/
-def Er_limit_d (hZF : M.Models ZF)
+noncomputable def Er_limit_d (hZF : M.Models ZF)
     (ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ q q' h h' o C U o' C' U' : M.Domain) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF)
   ∃ τ i i', Smap_d I ω o o' C C' τ ∧ Smap_d I ω h o X C i ∧ Smap_d I ω h' o' Y C' i' ∧

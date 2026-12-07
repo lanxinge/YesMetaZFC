@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.Ord.Basic
 import YesMetaZFC.SetTheory.Definitional.Project.Ord.Syntax
 import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # KP 序数的有界语法核
 
@@ -30,7 +31,7 @@ theorem ord0_iff_l (hKP : M.Models KP) {a : M.Domain} : Ord0_d a ↔ M.IsOrdinal
     refine ⟨ht, ⟨⟨fun b _ => mem_irrefl_d hKP b,
       fun b _ c _ d hd hbc hcd => hm d hd c hcd b hbc, cmp⟩, ?_⟩⟩
     intro B hB hn
-    obtain ⟨b, hb, hmin⟩ := mem_minimal_exists_d hKP hn
+    obtain_dep ⟨b, hb, hmin⟩ := mem_minimal_exists_d hKP hn
     exact ⟨b, hb, fun c hc => (cmp b (hB b hb) c (hB c hc)).elim Or.inl
       (fun h => h.elim Or.inr (fun h => (hmin c hc h).elim))⟩
   · intro h

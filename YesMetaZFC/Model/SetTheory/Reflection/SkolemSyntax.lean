@@ -70,7 +70,7 @@ theorem ssk_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X u C S T D K : 
     fun h => ⟨h.point, h.codes, h.params, h.labels, h.domain, h.graph, h.select⟩⟩
 
 /-- 对全部内部公式及有限参数列的存在见证封闭；列外参数按既定基点解释。 -/
-def Ssk_closed_d (ω c X u C N : M.Domain) : Prop :=
+noncomputable def Ssk_closed_d (ω c X u C N : M.Domain) : Prop :=
   ∀ a i n s, M.mem a C → M.mem i ω → M.mem n ω → M.IsSetFunctionFromTo I s n N →
     (∃ x, M.mem x X ∧ Ssk_wit_d I ω c X u a i s x) → ∃ x, M.mem x N ∧ Ssk_wit_d I ω c X u a i s x
 

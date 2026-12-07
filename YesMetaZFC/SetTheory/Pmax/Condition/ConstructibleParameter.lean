@@ -21,16 +21,16 @@ theorem co_parameter_seed0_delta_l {n} (κ a x S : Term n) :
 
 theorem co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
     ∃ S, Co_parameter_seed0_d κ a x S := by
-  obtain ⟨p,hp⟩ := KP.exists_pair kp κ a
-  obtain ⟨q,hq⟩ := KP.exists_pair kp x x
-  obtain ⟨r,hr⟩ := KP.exists_pair kp p q
-  obtain ⟨D,hD⟩ := KP.exists_union kp r
-  obtain ⟨e,he⟩ := KP.exists_pair kp κ D
-  obtain ⟨S,hS⟩ := KP.exists_union kp e
+  obtain_dep ⟨p,hp⟩ := KP.exists_pair kp κ a
+  obtain_dep ⟨q,hq⟩ := KP.exists_pair kp x x
+  obtain_dep ⟨r,hr⟩ := KP.exists_pair kp p q
+  obtain_dep ⟨D,hD⟩ := KP.exists_union kp r
+  obtain_dep ⟨e,he⟩ := KP.exists_pair kp κ D
+  obtain_dep ⟨S,hS⟩ := KP.exists_union kp e
   have readD y : M.mem y D ↔ y = κ ∨ y = a ∨ y = x := by
     constructor
     · rintro hy
-      obtain ⟨z,hz,yz⟩ := (hD y).mp hy
+      obtain_dep ⟨z,hz,yz⟩ := (hD y).mp hy
       rcases (hr z).mp hz with rfl | rfl
       · exact ((hp y).mp yz).elim Or.inl (fun h => Or.inr (Or.inl h))
       · exact Or.inr (Or.inr (or_self_iff.mp ((hq y).mp yz)))
@@ -39,10 +39,10 @@ theorem co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
       · exact (hD _).mpr ⟨p,(hr p).mpr (Or.inl rfl),(hp _).mpr (Or.inr rfl)⟩
       · exact (hD _).mpr ⟨q,(hr q).mpr (Or.inr rfl),(hq _).mpr (Or.inl rfl)⟩
   have inclD y (hy : M.mem y D) := (hS y).mpr ⟨D,(he D).mpr (Or.inr rfl),hy⟩
-  refine ⟨S,inclD κ ((readD κ).mpr (Or.inl rfl)),inclD a ((readD a).mpr (Or.inr (Or.inl rfl))),
+  refine_pack ⟨S,inclD κ ((readD κ).mpr (Or.inl rfl)),inclD a ((readD a).mpr (Or.inr (Or.inl rfl))),
     inclD x ((readD x).mpr (Or.inr (Or.inr rfl))),fun y hy => (hS y).mpr ⟨κ,(he κ).mpr (Or.inl rfl),hy⟩,?_⟩
   intro y hy
-  obtain ⟨z,hz,yz⟩ := (hS y).mp hy
+  obtain_dep ⟨z,hz,yz⟩ := (hS y).mp hy
   exact ((he z).mp hz).elim (fun eq => Or.inl (eq ▸ yz)) (fun eq => Or.inr ((readD y).mp (eq ▸ yz)))
 
 variable (kp : M.Models KP) in
@@ -63,7 +63,7 @@ theorem co_constructible_omega_image_l (kp : M.Models KP) (kn : N.Models KP)
   refine ⟨height.1,fun α oα => ⟨?_,?_⟩⟩
   · intro hα
     obtain ⟨a,ha,rfl⟩ := (ef κ α).mp hα
-    obtain ⟨f,⟨β,Y,⟨ob,layer⟩,fY⟩,inj⟩ := (h.2 a (h.1.mem ha)).mp ha
+    obtain_dep ⟨f,⟨β,Y,⟨ob,layer⟩,fY⟩,inj⟩ := (h.2 a (h.1.mem ha)).mp ha
     exact ⟨e f,⟨e β,e Y,⟨image_ordinal_l e ei ef kp.1 (fun _ => KP.mem_minimal_exists_d kn) ob,
       ja_value_image_l e ei ef layer⟩,(image_member_l e ei ef).mpr fY⟩,image_injection_l e ei ef inj⟩
   · rintro ⟨f,_,inj⟩
@@ -85,7 +85,7 @@ theorem co_parameter_witness_image_l (kp : M.Models KP) (kn : N.Models KP)
     intro y hy
     obtain ⟨b,hb,rfl⟩ := (ef s y).mp hy
     exact (ef t (e b)).mpr ⟨b,hs b hb,rfl⟩
-  obtain ⟨ak,xw,S,seed,ord⟩ := h
+  obtain_dep ⟨ak,xw,S,seed,ord⟩ := h
   let ρ : Env M 4 := ⟨fun i => [κ,a,x,S].get i,fun _ => S⟩
   let φ := co_parameter_seed0_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have seed' := (co_parameter_seed0_sat_l kn.1 (image_env_l e ρ) ..).mp
@@ -94,7 +94,7 @@ theorem co_parameter_witness_image_l (kp : M.Models KP) (kn : N.Models KP)
   exact ⟨subset ak,subset xw,e S,seed',co_constructible_omega_image_l kp kn e ei ef ord height⟩
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原条件的同一实数见证，经原史末箭头和实际传递包含进入准备模型。
     中间模型只需由原箭头得到 KP，无需准备模型对整个末模型初等。 -/

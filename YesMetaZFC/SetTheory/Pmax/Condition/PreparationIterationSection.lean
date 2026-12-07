@@ -24,7 +24,7 @@ theorem co_section_valid_l (s : Sentence)
   have kL := (co_large_native_theory_l F CF hw wθ lim strong layer nH).1
   refine (Structure.satisfiesSentence_iff L _).mpr fun f => (co_section_sentence_sat_l kL s ⟨Fin.elim0,f⟩).mpr ?_
   intro w χ D given
-  obtain ⟨ow,wχ,rχ,hD⟩ := given
+  obtain_dep ⟨ow,wχ,rχ,hD⟩ := given
   let ρ : Env L 1 := ⟨fun _ => χ,fun _ => χ⟩
   let η : Env L 2 := ⟨Fin.cases χ (fun _ => D),fun _ => χ⟩
   have reg := (mh_h_regular_absolute_l Z hw lim wθ layer nH χ).mp
@@ -36,7 +36,7 @@ theorem co_section_valid_l (s : Sentence)
   have wχ' : F.mem ω χ.val := ww ▸ wχ
   have wD := ZF.h_ordinal_l I Z reg.isLimitOrdinal hD' wχ'
   let nd : Nonempty {x // F.mem x D.val} := ⟨⟨ω,wD⟩⟩
-  obtain ⟨c,R,model,read⟩ := smdl_membership_l I Z ⟨ω,wD⟩
+  obtain_dep ⟨c,R,model,read⟩ := smdl_membership_l I Z ⟨ω,wD⟩
   let src : Smem_d I c D.val R := ⟨model,read⟩
   let ξ : Env (rt_model_l D.val nd) 0 := ⟨Fin.elim0,fun _ => ⟨ω,wD⟩⟩
   have sat := (smem_formula_l I src nd s.formula ξ).mpr
@@ -61,7 +61,7 @@ theorem co_large_algebra_valid_l : Co_large_sentence_d.{u} ⟨sc_algebra_m,sc_al
   intro F CF w θ H hw wθ lim _ layer nH
   let Z := ZFC.models_zf_l CF
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain ⟨c,R,src⟩ := smdl_membership_l I Z (nH.elim fun x => ⟨x.val,x.property⟩)
+  obtain_dep ⟨c,R,src⟩ := smdl_membership_l I Z (nH.elim fun x => ⟨x.val,x.property⟩)
   refine (Structure.satisfiesSentence_iff _ _).mpr fun g => ?_
   let ρ : Env (rt_model_l H nH) 0 := ⟨Fin.elim0,g⟩
   exact (smem_formula_l I src nH sc_algebra_m ρ).mpr

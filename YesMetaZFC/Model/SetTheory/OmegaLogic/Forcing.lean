@@ -12,9 +12,9 @@ namespace YesMetaZFC.SetTheory.OmegaLogic
 open Definitional.Project Model.Forcing.Internal
 universe u
 
-def ol_rank_body_m : Formula 1 3 := ol_rank_m kpair_convention_l (.bound 2) (.bound 1) .newest
+noncomputable def ol_rank_body_m : Formula 1 3 := ol_rank_m kpair_convention_l (.bound 2) (.bound 1) .newest
 
-def ol_sentence_body_m : Formula 1 3 := ol_sentence_m kpair_convention_l (.bound 2) (.bound 1) .newest
+noncomputable def ol_sentence_body_m : Formula 1 3 := ol_sentence_m kpair_convention_l (.bound 2) (.bound 1) .newest
 
 theorem ol_rank_body_closed_l : ol_rank_body_m.FreeClosed := ol_rank_m_freeClosed _ _ _ _ rfl rfl rfl
 
@@ -71,7 +71,7 @@ theorem ol_force_env_l (hZF : M.Models ZF) {B R z p ω α a : M.Domain}
     exact (forces_env_l hZF.1 φ hc _ ρ (Fin.cases (eq a t _ ht (hρ 0))
       (Fin.cases (eq α s _ hs (hρ 1)) (Fin.cases (eq ω w _ hw (hρ 2)) (fun i => i.elim0)))) p).mp h
   · intro h
-    refine ⟨ρ.bound 2, ρ.bound 1, ρ.bound 0, hρ 2, hρ 1, hρ 0, ?_⟩
+    refine_pack ⟨ρ.bound 2, ρ.bound 1, ρ.bound 0, hρ 2, hρ 1, hρ 0, ?_⟩
     exact (forces_env_l hZF.1 φ hc ρ _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))) p).mp h
 
@@ -86,16 +86,16 @@ theorem ol_force_truth_l {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.
   let η : Env (extension_l M hZF B R z G) 3 := ⟨fun i => j ([a, α, ω].get i), fun _ => j a⟩
   constructor
   · rintro ⟨p, hp, h⟩
-    obtain ⟨ρ, hρ, _⟩ := check_env_l hZF (hG.proper p hp).1 (fun i => [a, α, ω].get i)
+    obtain_dep ⟨ρ, hρ, _⟩ := check_env_l hZF (hG.proper p hp).1 (fun i => [a, α, ω].get i)
     have read := check_map_change_l O hZF hG hb hp j hj
     exact (forcing_closed_truth_l hZF O hG φ hc ρ η (fun i => read _ _ (hρ i))).mp
       ⟨p, hp, (ol_force_env_l hZF φ hc ρ hρ).mp h⟩
   · intro h
-    obtain ⟨ρ, hρ, hn⟩ := check_env_l hZF (hG.proper b hb).1 (fun i => [a, α, ω].get i)
-    obtain ⟨p, hp, hφ⟩ := (forcing_closed_truth_l hZF O hG φ hc ρ η (fun i => hj _ _ (hρ i))).mpr h
-    obtain ⟨q, hq, hqp, hqb⟩ := hG.directed p b hp hb
+    obtain_dep ⟨ρ, hρ, hn⟩ := check_env_l hZF (hG.proper b hb).1 (fun i => [a, α, ω].get i)
+    obtain_dep ⟨p, hp, hφ⟩ := (forcing_closed_truth_l hZF O hG φ hc ρ η (fun i => hj _ _ (hρ i))).mpr h
+    obtain_dep ⟨q, hq, hqp, hqb⟩ := hG.directed p b hp hb
     have hq' := hG.proper q hq
-    obtain ⟨τ, hτ, _⟩ := check_env_l hZF hq'.1 (fun i => [a, α, ω].get i)
+    obtain_dep ⟨τ, hτ, _⟩ := check_env_l hZF hq'.1 (fun i => [a, α, ω].get i)
     have v := (forces_regular_l O hZF φ ρ hn).1 p q (hG.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ hφ
     have hτφ := (check_forces_bases_l O hZF φ hc _ ρ τ (hG.proper b hb).1 hq'.1 hρ hτ
       ⟨hq'.1, hq'.2, hqb⟩ (O.refl q hq'.1)).mp v

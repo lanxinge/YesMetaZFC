@@ -1,5 +1,69 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalArithmeticZero
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalArithmeticRules
 
+section _merged_0_InternalArithmeticZero
+/-! # 加乘幂求值的零参数证明 -/
+namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
+open Nonlogical.BasicSetTheory PureFinalArithmetic PureSourceCoding PureSourceInstantiation PureSourceInfinity
+open ReducedProofCodeSemantics InternalNumeralProof
+open _root_.YesMetaZFC.Automation
+open scoped Nonlogical.BasicSetTheory.Symbols
+set_option autoImplicit false
+attribute [local irreducible] ReducedProofPresentation.presentation ReducedProofCodeSemantics.ProvableCode
+universe x
+variable {𝒩 : Structure.{0,0,0,x} signature}
+
+noncomputable def seedCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first : 𝒩.Carrier .set) :=
+  term 𝒩 (fun _ => first) (seedTerm operation)
+
+theorem zero_term_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+    node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode :=
+  tree_numeral h𝒩 (SyntaxEncode.term (numₘ(0) : SetOpenTerm []))
+
+theorem seed_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+    {left first : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩))
+    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) :
+    mem 𝒩 (seedCode 𝒩 operation first) (w 𝒩) ∧
+      PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.seed 𝒩 operation left) (seedCode 𝒩 operation first) := by
+  cases operation with
+  | addition => exact ⟨hf, hFirst⟩
+  | multiplication =>
+    change mem 𝒩 (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []]) (w 𝒩) ∧
+      PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []])
+    rw [zero_term_code h𝒩]
+    exact ⟨numeral_natural h𝒩 _, PureSourceNumeralSyntax.zero h𝒩⟩
+  | exponentiation =>
+    have hCode : seedCode 𝒩 .exponentiation first =
+        PureSourceNumeralSyntax.next 𝒩 (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by
+      change node 𝒩 2 [(node 𝒩 FunctionSymbol.successor.ctorIdx []),
+        (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []])] = _
+      rw [zero_term_code h𝒩, successor_symbol h𝒩]; rfl
+    rw [hCode]
+    exact ⟨PureSourceNumeralSyntax.next_natural h𝒩 (numeral_natural h𝒩 _),
+      PureSourceNumeralSyntax.successor h𝒩 (omega_closed h𝒩).1 (numeral_natural h𝒩 _) (PureSourceNumeralSyntax.zero h𝒩)⟩
+
+theorem evaluation_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+    {left first second result : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩))
+    (hf : mem 𝒩 first (w 𝒩)) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
+    (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) second)
+    (ho : mem 𝒩 result (w 𝒩)) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left (z 𝒩)) result) :
+    ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first second result) := by
+  have h := of_natural_derives h𝒩 _ (zero_evaluation_derives operation) hl hf hFirst
+  have hShape : formula 𝒩 (fun _ => first) (zeroEvaluationBody operation) =
+      evaluationCode 𝒩 (operationTerm operation) first
+        (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []]) (seedCode 𝒩 operation first) := by
+    cases operation <;> rfl
+  rw [hShape, zero_term_code h𝒩] at h
+  obtain ⟨hn, hg⟩ := seed_numeral h𝒩 operation hf hFirst
+  have hSeedNat := (PureSourceArithmetic.specification h𝒩 operation hl (omega_closed h𝒩).1).1
+  rw [PureSourceArithmetic.at_zero h𝒩 operation hl] at hSeedNat hResult
+  have hOutput := PureSourceNumeralSyntax.functional h𝒩 hSeedNat hn ho hg hResult
+  rw [(PureSourceNumeralSyntax.zero_iff h𝒩 hs).mp hSecond, ← hOutput]
+  exact h
+
+end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
+end _merged_0_InternalArithmeticZero
+
+section _merged_1_InternalArithmeticEvaluation
 /-! # 全部内部自然数的加、乘、幂数码求值
 
 加法的后继步使用数码等式；乘法使用加法求值；幂使用乘法求值。
@@ -16,17 +80,17 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 /-- 三个合法数码参数的求值证明接口；结果数码可以非标准。 -/
-def ArithmeticEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
+noncomputable def ArithmeticEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
   ∀ left right first second result, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
     mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
     mem 𝒩 second (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 right second →
     mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left right) result →
       ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first second result)
 
-def stepCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first previous result : 𝒩.Carrier .set) :=
+noncomputable def stepCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first previous result : 𝒩.Carrier .set) :=
   formula 𝒩 (ObjectCodeInstantiation.prepend result (evaluationValues first previous previous)) (stepEvaluationBody operation)
 
-def ArithmeticStepEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
+noncomputable def ArithmeticStepEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) : Prop :=
   ∀ left current first previous result, mem 𝒩 left (w 𝒩) → mem 𝒩 current (w 𝒩) →
     mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
     mem 𝒩 previous (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 current previous →
@@ -105,3 +169,4 @@ theorem arithmetic_evaluation_derives (operation : ArithmeticOperation) : Derive
   exact arithmetic_evaluation h𝒩 operation left right first second result hl hr hf hFirst hs hSecond ho hResult
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
+end _merged_1_InternalArithmeticEvaluation

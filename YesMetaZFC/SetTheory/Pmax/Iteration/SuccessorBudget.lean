@@ -16,7 +16,7 @@ set_predicate Il_budget_d / il_budget_m (κ D P) in M :=
      ∀ f, fn0_sat_l(κ, D, f) → f ∈ D⟫
 
 variable (Z : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两个实际源的共同幂集和闭性在大模型中成为一个原生真值。 -/
 theorem il_budget_source_l {κ D P N d S : M.Domain}
@@ -47,7 +47,7 @@ theorem il_budget_source_l {κ D P N d S : M.Domain}
       ((smem_delta_image_l I dst trN (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) η).trans
         (fn0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)))
   change Il_budget_d (M := L) k d₀ p
-  exact ⟨trans,(mem k d₀).mpr κD,(mem p d₀).mpr pD,native,
+  exact_pack ⟨trans,(mem k d₀).mpr κD,(mem p d₀).mpr pD,native,
     fun Q hQ A hA => (mem A d₀).mpr (subs _ ((mem Q d₀).mp hQ) _ A.property ((sub A Q).mp hA)),
     fun f h => (mem f d₀).mpr (closed _ f.property (fn0_function_l (ZF.modelsKP Z) ((fn f).mp h)))⟩
 

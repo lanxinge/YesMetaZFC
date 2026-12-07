@@ -9,7 +9,7 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 set_option autoImplicit false
 namespace ProjectEncode
 
-def term {depth : Nat} : Project.Term depth → Tree
+noncomputable def term {depth : Nat} : Project.Term depth → Tree
   | .bound entry => .node 0 [leaf entry.val]
   | .free id => .node 1 [leaf id]
 
@@ -34,7 +34,7 @@ theorem pairArguments_eta {depth : Nat} (args : TermVector 2 depth) :
     rfl
   exact ext _ _ h
 
-def formula {depth : Nat} : Project.Formula 1 depth → Tree
+noncomputable def formula {depth : Nat} : Project.Formula 1 depth → Tree
   | .falsum => leaf 0
   | .truth => leaf 1
   | .mem left right => .node 2 [term left, term right]
@@ -131,7 +131,7 @@ def formula {depth : Nat} : Project.Formula 1 depth → Tree
   rw [dite_eq_left schema.code.closed, ClosedFormula.of_open_erase]
 end ProjectEncode
 
-def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
+noncomputable def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
   | .extensionality => leaf 0
   | .emptySet => leaf 1
   | .pairing => leaf 2
@@ -163,11 +163,11 @@ def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
       rw [ProjectEncode.binary_roundtrip]
       rfl
 
-def zfc_base_axiom_codec :
+noncomputable def zfc_base_axiom_codec :
     AxiomCodec (presentation := intrinsic_zfc_base_axiom_presentation) zfc_base_axiom_decode where
   encode := zfc_base_axiom_encode
   roundtrip := zfc_base_axiom_roundtrip
 
-def intrinsic_zfc_axiom_codec : AxiomCodec intrinsic_zfc_axiom_decode :=
+noncomputable def intrinsic_zfc_axiom_codec : AxiomCodec intrinsic_zfc_axiom_decode :=
   AxiomCodec.union zfc_base_axiom_codec intrinsic_proof_axiom_codec
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

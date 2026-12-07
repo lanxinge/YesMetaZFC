@@ -34,10 +34,10 @@ theorem internal_generic_l (O : Cond_order_d M B R z) (e : Nat → M.Domain) (he
   have hd n : Q.Dense_l (D n) := by
     intro q
     by_cases h : ∃ r, Below_d M B R z r q.1 ∧ M.mem r (e n)
-    · obtain ⟨r, hr, hD⟩ := h
+    · obtain_dep ⟨r, hr, hD⟩ := h
       exact ⟨⟨r, hr.1, hr.2.1⟩, hr.2.2, Or.inl hD⟩
     · exact ⟨q, Q.le_refl q, Or.inr (fun r hr hD => h ⟨r, hr, hD⟩)⟩
-  obtain ⟨G, hGp, hG⟩ := generic_countable_l Q D hd (⟨p, hp, hn⟩ : P)
+  obtain_dep ⟨G, hGp, hG⟩ := generic_countable_l Q D hd (⟨p, hp, hn⟩ : P)
   let U q := ∃ r : P, G.mem r ∧ r.1 = q
   have hproper q (hq : U q) : M.mem q B ∧ q ≠ z := by
     obtain ⟨r, _, rfl⟩ := hq
@@ -49,15 +49,15 @@ theorem internal_generic_l (O : Cond_order_d M B R z) (e : Nat → M.Domain) (he
     have hrz : r ≠ z := fun heq => s.2.2 (O.zero s.1 s.2.1 (heq ▸ hsr))
     exact ⟨⟨r, hr, hrz⟩, G.upward hs hsr, rfl⟩
   · rintro q r ⟨s, hs, rfl⟩ ⟨t, ht, rfl⟩
-    obtain ⟨v, hv, hvs, hvt⟩ := G.directed hs ht
+    obtain_dep ⟨v, hv, hvs, hvt⟩ := G.directed hs ht
     exact ⟨v.1, ⟨v, hv, rfl⟩, hvs, hvt⟩
   · rintro q ⟨s, hs, rfl⟩ A hA
     obtain ⟨n, rfl⟩ := he A
-    obtain ⟨t, ht, hD⟩ := hG n
+    obtain_dep ⟨t, ht, hD⟩ := hG n
     rcases hD with hD | hD
     · exact ⟨t.1, ⟨t, ht, rfl⟩, hD⟩
-    · obtain ⟨r, _, hrs, hrt⟩ := G.directed hs ht
-      obtain ⟨v, hv, hve⟩ := hA r.1 ⟨r.2.1, r.2.2, hrs⟩
+    · obtain_dep ⟨r, _, hrs, hrt⟩ := G.directed hs ht
+      obtain_dep ⟨v, hv, hve⟩ := hA r.1 ⟨r.2.1, r.2.2, hrs⟩
       exact False.elim (hD v ⟨hv.1, hv.2.1, O.trans v r.1 t.1 hv.1 r.2.1 t.2.1 hv.2.2 hrt⟩ hve)
 
 end YesMetaZFC.Model.Forcing.Internal

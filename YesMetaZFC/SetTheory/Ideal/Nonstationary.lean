@@ -28,11 +28,11 @@ section PureZF
 
 theorem oc_club_filter_exists_l (hZF : M.Models ZF) (κ : M.Domain) :
     ∃ F, Oc_club_filter_d κ F := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   let φ : UnarySchema 1 := {
     code := closedₛ .existsE (.conj (oc_club_m (.bound 2) .newest) (Formula.subset .newest (.bound 1))) }
   let ρ : Env M 1 := (⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ
-  obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF φ ρ P
+  obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨F, fun A => (hF A).trans (and_congr (hP A) ?_)⟩
   simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     oc_club_sat_l, Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
@@ -46,7 +46,7 @@ theorem ns_ideal_of_power_l (sep : Sep_schema_d M) {κ P : M.Domain}
     code := closedₛ .existsE (.conj (oc_club_m (.bound 2) .newest)
       (Formula.forallMem (.bound 1) (.neg (.mem .newest (.bound 1))))) }
   let ρ : Env M 1 := (⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ
-  obtain ⟨J, hJ⟩ := sep φ ρ P
+  obtain_dep ⟨J, hJ⟩ := sep φ ρ P
   refine ⟨J, fun A => (hJ A).trans (and_congr (hP A) ?_)⟩
   simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     oc_club_sat_l, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
@@ -55,7 +55,7 @@ theorem ns_ideal_of_power_l (sep : Sep_schema_d M) {κ P : M.Domain}
   rfl
 
 theorem ns_ideal_exists_l (hZF : M.Models ZF) (κ : M.Domain) : ∃ J, Ns_ideal_d κ J := by
-  obtain ⟨P,hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet hZF κ
   exact ns_ideal_of_power_l (ZF.separates_l hZF) hP
 
 /-- 非平稳理想正是闭无界滤子的对偶理想。 -/
@@ -63,10 +63,10 @@ theorem ns_dual_l (hZF : M.Models ZF) {κ F J : M.Domain}
     (hF : Oc_club_filter_d κ F) (hJ : Ns_ideal_d κ J) : Id_dual_d κ F J := by
   intro A
   refine (hJ A).trans ⟨fun ⟨hA, C, hC, hav⟩ => ?_, fun ⟨hA, B, hBF, hB⟩ => ?_⟩
-  · obtain ⟨B, hB⟩ := KP.difference_exists_d (ZF.modelsKP hZF) A κ
+  · obtain_dep ⟨B, hB⟩ := KP.difference_exists_d (ZF.modelsKP hZF) A κ
     exact ⟨hA, B, (hF B).mpr ⟨fun x hx => ((hB x).mp hx).1, C, hC,
       fun x hxC => (hB x).mpr ⟨hC.1.1 x hxC, fun hxA => hav x hxA hxC⟩⟩, hB⟩
-  · obtain ⟨_, C, hC, hCB⟩ := (hF B).mp hBF
+  · obtain_dep ⟨_, C, hC, hCB⟩ := (hF B).mp hBF
     exact ⟨hA, C, hC, fun x hxA hxC => ((hB x).mp (hCB x hxC)).2 hxA⟩
 
 theorem ns_pos_iff_stationary_l {κ J : M.Domain} (hJ : Ns_ideal_d κ J) (S : M.Domain) :
@@ -78,40 +78,40 @@ theorem ns_pos_iff_stationary_l {κ J : M.Domain} (hJ : Ns_ideal_d κ J) (S : M.
     exact (hJ S).mpr ⟨hS, C, hC, fun α hα hαC => hne ⟨α, hα, hαC⟩⟩
   · rintro ⟨hS, hst⟩
     refine ⟨hS, fun hSJ => ?_⟩
-    obtain ⟨_, C, hC, hav⟩ := (hJ S).mp hSJ
-    obtain ⟨α, hαS, hαC⟩ := hst C hC
+    obtain_dep ⟨_, C, hC, hav⟩ := (hJ S).mp hSJ
+    obtain_dep ⟨α, hαS, hαC⟩ := hst C hC
     exact hav α hαS hαC
 
 theorem ns_is_ideal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω κ J : M.Domain} (hω : M.IsOmega ω)
     (hωκ : M.mem ω κ) (hκ : M.IsRegularCardinal I κ) (hJ : Ns_ideal_d κ J) :
     Id_ideal_d κ J := by
-  obtain ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtain_dep ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
   refine ⟨⟨fun A hA => ((hJ A).mp hA).1, ⟨o, ho, (hJ o).mpr ?_⟩,
       fun A B hA hBA => (hJ B).mpr ?_, fun A B hA hB => ?_⟩, ?_⟩
   · exact ⟨fun x hx => (ho x hx).elim, κ, oc_self_club_l hκ.isLimitOrdinal,
       fun α hα _ => ho α hα⟩
-  · obtain ⟨hAκ, C, hC, hav⟩ := (hJ A).mp hA
+  · obtain_dep ⟨hAκ, C, hC, hav⟩ := (hJ A).mp hA
     exact ⟨fun x hx => hAκ x (hBA x hx), C, hC, fun α hα => hav α (hBA α hα)⟩
-  · obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A B
-    obtain ⟨hAκ, C₀, hC₀, hav₀⟩ := (hJ A).mp hA
-    obtain ⟨hBκ, C₁, hC₁, hav₁⟩ := (hJ B).mp hB
-    obtain ⟨C, hC, hCC⟩ := oc_inter_club_l I hZF hω hωκ hκ hC₀ hC₁
+  · obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A B
+    obtain_dep ⟨hAκ, C₀, hC₀, hav₀⟩ := (hJ A).mp hA
+    obtain_dep ⟨hBκ, C₁, hC₁, hav₁⟩ := (hJ B).mp hB
+    obtain_dep ⟨C, hC, hCC⟩ := oc_inter_club_l I hZF hω hωκ hκ hC₀ hC₁
     refine ⟨U, (hJ U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hAκ x) (hBκ x), C, hC,
       fun α hα hαC => ?_⟩, hU⟩
     rcases (hU α).mp hα with hαA | hαB
     · exact hav₀ α hαA ((hCC α).mp hαC).1
     · exact hav₁ α hαB ((hCC α).mp hαC).2
   · intro hκJ
-    obtain ⟨_, C, hC, hav⟩ := (hJ κ).mp hκJ
-    obtain ⟨α, hακ, hαC⟩ := (oc_stationary_self_l hκ.isLimitOrdinal).2 C hC
+    obtain_dep ⟨_, C, hC, hav⟩ := (hJ κ).mp hκJ
+    obtain_dep ⟨α, hακ, hαC⟩ := (oc_stationary_self_l hκ.isLimitOrdinal).2 C hC
     exact hav α hακ hαC
 
 theorem ns_nonprincipal_l (hKP : M.Models KP) {κ J : M.Domain}
     (hκ : M.IsLimitOrdinal κ) (hJ : Ns_ideal_d κ J) : Id_nonprincipal_d κ J := by
   intro x hxκ
-  obtain ⟨s, hs⟩ := KP.exists_singleton hKP x
-  obtain ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hxκ
+  obtain_dep ⟨s, hs⟩ := KP.exists_singleton hKP x
+  obtain_dep ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hxκ
   refine ⟨s, (hJ s).mpr ⟨fun y hy => (hs y).mp hy ▸ hxκ, C, hC, fun α hαs hαC => ?_⟩, hs⟩
   have h1 := ((hs α).mp hαs).symm ▸ hαC
   exact KP.mem_irrefl_d hKP x ((spec x).mp h1).2
@@ -119,7 +119,7 @@ theorem ns_nonprincipal_l (hKP : M.Models KP) {κ J : M.Domain}
 theorem ns_bounded_l (hKP : M.Models KP) {κ J : M.Domain}
     (hκ : M.IsLimitOrdinal κ) (hJ : Ns_ideal_d κ J) : Id_bounded_d κ J := by
   intro α hακ
-  obtain ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hακ
+  obtain_dep ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hακ
   refine (hJ α).mpr ⟨hκ.1.transitive α hακ, C, hC, fun β hβα hβC => ?_⟩
   have hαβ := ((spec β).mp hβC).2
   exact KP.mem_irrefl_d hKP α ((hκ.1.mem hακ).transitive β hβα α hαβ)
@@ -136,7 +136,7 @@ theorem ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
   have hKP := ZF.modelsKP hZF
   let J₀ := kp_pair_l hKP
   intro δ F hδκ hF
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ).push F
   let φ : BinarySchema 2 := {
     code := closedₛ .conj (oc_club_m (.bound 3) .newest) (.existsE
@@ -149,19 +149,19 @@ theorem ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
       Term.eval_bound_two_push, Term.eval_bound_three_push]
     rfl
-  obtain ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := δ) (Y := P) (fun i hi => by
-    obtain ⟨A, hAJ, hiA⟩ := hF.2.1 i hi
-    obtain ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
+  obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := δ) (Y := P) (fun i hi => by
+    obtain_dep ⟨A, hAJ, hiA⟩ := hF.2.1 i hi
+    obtain_dep ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
     exact ⟨C, (hP C).mpr hC.1.1, (hφ i C).mpr ⟨hC, A, hiA, hav⟩⟩)
   have hG0 : Fn0_d δ P G := fn0_of_function_l hKP hG
-  obtain ⟨C, hC, specC⟩ := oc_small_inter_club_l I hZF hω hωκ hκ hδκ hG0 (fun i Ci hi => by
+  obtain_dep ⟨C, hC, specC⟩ := oc_small_inter_club_l I hZF hω hωκ hκ hδκ hG0 (fun i Ci hi => by
     have ⟨_, hCi⟩ := hG0.bound_l hi
     exact ((hφ i Ci).mp (hGsat i Ci hi)).1)
   let ψ : UnarySchema 2 := {
     code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest)))) }
   let ρψ : Env M 2 := ((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push δ).push F
-  obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ ρψ κ
+  obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ ρψ κ
   have specB x : M.mem x B ↔ M.mem x κ ∧ ∃ i A, M.mem i δ ∧ Rd_entry_d i A F ∧ M.mem x A := by
     refine (hB x).trans (and_congr_right fun _ => ?_)
     simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -170,8 +170,8 @@ theorem ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
       Term.eval_bound_four_push]
     rfl
   refine ⟨B, (hJ B).mpr ⟨fun x hx => ((specB x).mp hx).1, C, hC, fun x hxB hxC => ?_⟩, specB⟩
-  obtain ⟨_, i, A, hiδ, hiA, hxA⟩ := (specB x).mp hxB
-  obtain ⟨Ci, _, hiCi⟩ := hG0.2.1 i hiδ
+  obtain_dep ⟨_, i, A, hiδ, hiA, hxA⟩ := (specB x).mp hxB
+  obtain_dep ⟨Ci, _, hiCi⟩ := hG0.2.1 i hiδ
   have ⟨_, A', hiA', hav⟩ := (hφ i Ci).mp (hGsat i Ci hiCi)
   have hAA' : A = A' := hF.2.2 i hiδ A (hF.bound_l hiA).2 A' (hF.bound_l hiA').2 hiA hiA'
   exact hav x (hAA' ▸ hxA) (((specC x).mp hxC).2 i Ci hiCi)
@@ -184,7 +184,7 @@ theorem ns_diag_union_mem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
   let J₀ := kp_pair_l hKP
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ).push F
   let φ : BinarySchema 2 := {
     code := closedₛ .conj (oc_club_m (.bound 3) .newest) (.existsE
@@ -197,17 +197,17 @@ theorem ns_diag_union_mem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
       Term.eval_bound_two_push, Term.eval_bound_three_push]
     rfl
-  obtain ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun ξ hξ => by
-    obtain ⟨A, hAJ, hξA⟩ := hF.2.1 ξ hξ
-    obtain ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
+  obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun ξ hξ => by
+    obtain_dep ⟨A, hAJ, hξA⟩ := hF.2.1 ξ hξ
+    obtain_dep ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
     exact ⟨C, (hP C).mpr hC.1.1, (hφ ξ C).mpr ⟨hC, A, hξA, hav⟩⟩)
   have hG0 : Fn0_d κ P G := fn0_of_function_l hKP hG
-  obtain ⟨C, hC, specC⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0 (fun ξ Cξ hξ =>
+  obtain_dep ⟨C, hC, specC⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0 (fun ξ Cξ hξ =>
     ((hφ ξ Cξ).mp (hGsat ξ Cξ hξ)).1)
   refine (hJ D).mpr ⟨fun α hα => ((hD α).mp hα).1, C, hC, fun α hαD hαC => ?_⟩
-  obtain ⟨hακ, ξ, A, hξα, hξA, hαA⟩ := (hD α).mp hαD
+  obtain_dep ⟨hακ, ξ, A, hξα, hξA, hαA⟩ := (hD α).mp hαD
   have hξκ := hκ.isCardinal.1.transitive α hακ ξ hξα
-  obtain ⟨Cξ, _, hξCξ⟩ := hG0.2.1 ξ hξκ
+  obtain_dep ⟨Cξ, _, hξCξ⟩ := hG0.2.1 ξ hξκ
   have ⟨_, A', hξA', hav⟩ := (hφ ξ Cξ).mp (hGsat ξ Cξ hξCξ)
   have hAA' : A = A' := hF.2.2 ξ hξκ A (hF.bound_l hξA).2 A' (hF.bound_l hξA').2 hξA hξA'
   exact hav α (hAA' ▸ hαA) (((specC α).mp hαC).2 ξ Cξ hξα hξCξ)
@@ -224,7 +224,7 @@ theorem ns_normal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
   intro S r hS hr hreg
   apply Classical.byContradiction
   intro hno
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   let ρ : Env M 3 := (((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ).push S).push r
   let φ : BinarySchema 3 := {
     code := closedₛ .conj (oc_club_m (.bound 4) .newest)
@@ -238,9 +238,9 @@ theorem ns_normal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
       Term.eval_bound_four_push]
     rfl
-  obtain ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun β hβκ => by
+  obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun β hβκ => by
     let ψ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-    obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ
+    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ
       (((⟨Fin.elim0, fun _ => r⟩ : Env M 0).push r).push β) S
     have specB α : M.mem α B ↔ M.mem α S ∧ Rd_entry_d α β r := by
       refine (hB α).trans (and_congr_right fun _ => ?_)
@@ -250,17 +250,17 @@ theorem ns_normal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     have hBκ : M.MemberSubset B κ := fun α hα => hS.1 α ((specB α).mp hα).1
     have hBJ : M.mem B J := Classical.byContradiction fun hnB => hno ⟨β, B, hβκ,
       ⟨hBκ, hnB⟩, specB⟩
-    obtain ⟨_, C, hC, hav⟩ := (hJ B).mp hBJ
+    obtain_dep ⟨_, C, hC, hav⟩ := (hJ B).mp hBJ
     exact ⟨C, (hP C).mpr hC.1.1, (hφ β C).mpr ⟨hC, fun α hαS hαβ => hav α ((specB α).mpr ⟨hαS, hαβ⟩)⟩⟩)
   have hG0 : Fn0_d κ P G := fn0_of_function_l hKP hG
-  obtain ⟨D, hD, specD⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0 (fun β Cβ hβ =>
+  obtain_dep ⟨D, hD, specD⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0 (fun β Cβ hβ =>
     ((hφ β Cβ).mp (hGsat β Cβ hβ)).1)
-  obtain ⟨α, hαS, hαD⟩ := ((ns_pos_iff_stationary_l hJ S).mp hS).2 D hD
-  obtain ⟨β, _, hαβ⟩ := hr.2.1 α hαS
+  obtain_dep ⟨α, hαS, hαD⟩ := ((ns_pos_iff_stationary_l hJ S).mp hS).2 D hD
+  obtain_dep ⟨β, _, hαβ⟩ := hr.2.1 α hαS
   have hβα := hreg α β hαS hαβ
   have hακ := hS.1 α hαS
   have hβκ := hκ.isCardinal.1.transitive α hακ β hβα
-  obtain ⟨Cβ, _, hβCβ⟩ := hG0.2.1 β hβκ
+  obtain_dep ⟨Cβ, _, hβCβ⟩ := hG0.2.1 β hβκ
   have ⟨_, hav⟩ := (hφ β Cβ).mp (hGsat β Cβ hβCβ)
   exact hav α hαS hαβ (((specD α).mp hαD).2 β Cβ hβα hβCβ)
 
@@ -279,8 +279,8 @@ theorem ns_omega_one_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
   have hωInf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I hZF hω, ZF.exists_inclusionInjection hZF I (fun _ h => h)⟩
   have hκReg := ZFC.hartogs_regular_l I hZFC hω hωInf hκ
-  obtain ⟨J, hJ⟩ := ns_ideal_exists_l hZF κ
-  exact ⟨ω, κ, J, hω, hκ, hωκ, hκReg, hJ, ns_is_ideal_l I hZF hω hωκ hκReg hJ,
+  obtain_dep ⟨J, hJ⟩ := ns_ideal_exists_l hZF κ
+  exact_pack ⟨ω, κ, J, hω, hκ, hωκ, hκReg, hJ, ns_is_ideal_l I hZF hω hωκ hκReg hJ,
     ns_nonprincipal_l hKP hκReg.isLimitOrdinal hJ, ns_bounded_l hKP hκReg.isLimitOrdinal hJ,
     ns_complete_l I hZFC hω hωκ hκReg hJ, ns_normal_l I hZFC hω hωκ hκReg hJ⟩
 

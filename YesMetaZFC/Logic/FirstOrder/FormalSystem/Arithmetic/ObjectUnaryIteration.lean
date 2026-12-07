@@ -8,11 +8,11 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-def value (tag : Nat) : Nat → Nat → Nat
+noncomputable def value (tag : Nat) : Nat → Nat → Nat
   | 0, input => input
   | count + 1, input => nodeValue tag [value tag count input]
 
-def tree (tag : Nat) : Nat → Tree → Tree
+noncomputable def tree (tag : Nat) : Nat → Tree → Tree
   | 0, input => input
   | count + 1, input => .node tag [tree tag count input]
 
@@ -24,20 +24,20 @@ theorem tree_succ_right (tag count : Nat) (input : Tree) :
     tree tag count (.node tag [input]) = tree tag (count + 1) input := by
   induction count <;> simp_all [tree]
 
-def base : Rule where
+noncomputable def base : Rule where
   arity := 2
   head := .node (.literal 0) [.var 0, .literal 0, .var 1, .var 1]
   guards := []
   premises := []
 
-def step : Rule where
+noncomputable def step : Rule where
   arity := 4
   head := .node (.literal 0) [.var 0, .succ (.var 1), .var 2, .node (.var 0) [.var 3]]
   guards := []
   premises := [.node (.literal 0) [.var 0, .var 1, .var 2, .var 3]]
 
-def rules : List Rule := [base, step]
-def row (tag count input output : Nat) : Nat := nodeValue 0 [tag, count, input, output]
+noncomputable def rules : List Rule := [base, step]
+noncomputable def row (tag count input output : Nat) : Nat := nodeValue 0 [tag, count, input, output]
 
 private theorem head_variables (rule : Rule) (h : rule ∈ rules) :
     ∀ i, i ∈ rule.head.variables := by
@@ -94,7 +94,7 @@ theorem reject (tag count input output : Nat) (hBad : value tag count input ≠ 
       apply hBad
       rw [h.1, h.2.1, h.2.2.1, h.2.2.2, value, hGood]
 
-def condition {bound free : SetContext} (tag count input output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def condition {bound free : SetContext} (tag count input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [tag, count, input, output])
 
 theorem condition_delta0 {bound free : SetContext} (tag count input output : SetTerm bound free) :
@@ -105,7 +105,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (tag count input output : Nat) (h : value tag count input = output) :
     Derives T [] (condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) := by
-  obtain ⟨rows, hRoot, hRows⟩ := h ▸ accept tag count input
+  obtain_dep ⟨rows, hRoot, hRows⟩ := h ▸ accept tag count input
   exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
     (node_evaluate C 0 [tag, count, input, output]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)

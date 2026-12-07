@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def ft_local_m {d} (Y ω X R F n r f : Term d) : Formula 1 d :=
+noncomputable def ft_local_m {d} (Y ω X R F n r f : Term d) : Formula 1 d :=
   lr_rel_m (ft_sat_m (𝒞 := FlatPairing.convention) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7))
     Y (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (Fin.cases R (Fin.cases X (fun _ => ω)))))))
 

@@ -5,9 +5,9 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l CM
-local notation "K" => ZF.modelsKP Z
-local notation "I" => kp_pair_l K
+local_alias "Z" => ZFC.models_zf_l CM
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 新阶段的真实入腿。图 `C` 存各列目标及其全部初等入腿，图 `D` 存共同入腿。 -/
 structure Cl_stage_incoming_d (ω Ω z α Qs Gs H As E β b F' N' J' X' C D : M.Domain) : Prop where
@@ -48,21 +48,21 @@ theorem Cl_stage_columns_d.append_l
           Rt_tuple_d v r ∧ Rd_entry_d i (v 1) N' ∧ Smem_d I (v 0) (v 1) (v 2) ∧
           (∀ t c, Rd_entry_d t c Q' ↔ Rd_entry_d t c Q ∨ t = α ∧ c = v 0) ∧
           (∀ t s f, It_map_d G' t s f ↔ It_finish_d α G (v 3) u t s f) := by
-  obtain ⟨o,_,ow⟩ := hw.1.1
-  obtain ⟨Q,oq⟩ := (h.models.2 o).mp ow
-  obtain ⟨G,og⟩ := (h.arrows.2 o).mp ow
+  obtain_dep ⟨o,_,ow⟩ := hw.1.1
+  obtain_dep ⟨Q,oq⟩ := (h.models.2 o).mp ow
+  obtain_dep ⟨G,og⟩ := (h.arrows.2 o).mp ow
   have ord := (h.diagram o Q G oq og).order
   have no := KP.mem_irrefl_d K α
   obtain ⟨η,hη⟩ := KP.exists_successor K α
   have oh := KP.successor_isOrdinal K ord.ordinal hη
   have idx t : M.mem t η ↔ M.mem t α ∨ t = α := (hη t).trans <|
     or_congr Iff.rfl ⟨Z.1.eq_of_same_members t α,fun e => e ▸ fun _ => Iff.rfl⟩
-  obtain ⟨U,order,ur,_⟩ := it_linear_order_l K oh
+  obtain_dep ⟨U,order,ur,_⟩ := it_linear_order_l K oh
   have lin' t s (hs : M.mem s η) (ts : M.mem t s) := (ur t s).mpr ⟨oh.transitive s hs t ts,hs,Or.inr ts⟩
   have us t s : Rd_entry_d t s U ↔ Rd_entry_d t s T ∨ s = α ∧ (t = α ∨ M.mem t α) := by
     constructor
     · intro ts
-      obtain ⟨ht,hs,rel⟩ := (ur t s).mp ts
+      obtain_dep ⟨ht,hs,rel⟩ := (ur t s).mp ts
       rcases (idx s).mp hs with hs | rfl
       · exact Or.inl (rel.elim (fun e => e.symm ▸ ord.refl s hs) (lin t s hs))
       · exact Or.inr ⟨rfl,((idx t).mp ht).elim Or.inr Or.inl⟩
@@ -71,13 +71,13 @@ theorem Cl_stage_columns_d.append_l
         exact (ur t s).mpr ⟨(idx t).mpr (.inl p.1),(idx s).mpr (.inl p.2),ord.forward t s ts⟩
       · subst s
         exact (ur t α).mpr ⟨(idx t).mpr (ht.elim Or.inr Or.inl),hη.predecessor_mem,ht⟩
-  obtain ⟨H',hf,hr⟩ := Structure.IsSequenceOfLength.exists_append (value := β) K I ⟨ord.ordinal,hh,hd⟩ oh hη
-  obtain ⟨As',af,ar⟩ := Structure.IsSequenceOfLength.exists_append (value := b) K I
+  obtain_dep ⟨H',hf,hr⟩ := Structure.IsSequenceOfLength.exists_append (value := β) K I ⟨ord.ordinal,hh,hd⟩ oh hη
+  obtain_dep ⟨As',af,ar⟩ := Structure.IsSequenceOfLength.exists_append (value := b) K I
     ⟨ord.ordinal,h.parameters.1,h.parameters.2⟩ oh hη
-  obtain ⟨e,he,er⟩ := smap_identity_l I Z (X := X') (c := X') hw
-  obtain ⟨L',lf',ld',lr⟩ := it_finish_maps_l Z ord lf ld (fun _ ht => ht)
+  obtain_dep ⟨e,he,er⟩ := smap_identity_l I Z (X := X') (c := X') hw
+  obtain_dep ⟨L',lf',ld',lr⟩ := it_finish_maps_l Z ord lf ld (fun _ ht => ht)
     inlet.common.1 inlet.common.2 (e := e) us order.relation
-  obtain ⟨A,B,af₀,bf₀,cols⟩ := cl_append_column_tables_l CM hw h hη order us new.toCl_row_core_d
+  obtain_dep ⟨A,B,af₀,bf₀,cols⟩ := cl_append_column_tables_l CM hw h hη order us new.toCl_row_core_d
     inlet.columns.2 inlet.fans
   have pull {Q₀ Q₁ d t c : M.Domain} (qr : ∀ t c, Rd_entry_d t c Q₁ ↔ Rd_entry_d t c Q₀ ∨ t = α ∧ c = d)
       (ht : M.mem t α) (tc : Rd_entry_d t c Q₁) : Rd_entry_d t c Q₀ :=
@@ -95,28 +95,28 @@ theorem Cl_stage_columns_d.append_l
     exact h.stage t ht
   have here i Y (iy : Rd_entry_d i Y N') : M.mem Y X' := by
     have iw := (new.models.2 i).mpr ⟨Y,iy⟩
-    obtain ⟨l,s,lw⟩ := hw.1.2 i iw
-    obtain ⟨W,lW⟩ := (new.models.2 l).mp lw
-    obtain ⟨L,iL⟩ := (new.ideals.2 i).mp iw
-    obtain ⟨V,lV⟩ := (new.ideals.2 l).mp lw
+    obtain_dep ⟨l,s,lw⟩ := hw.1.2 i iw
+    obtain_dep ⟨W,lW⟩ := (new.models.2 l).mp lw
+    obtain_dep ⟨L,iL⟩ := (new.ideals.2 i).mp iw
+    obtain_dep ⟨V,lV⟩ := (new.ideals.2 l).mp lw
     exact (new.union Y).mpr ⟨l,lw,W,lW,(new.link s.predecessor_mem iy iL lW lV).1⟩
   have stages t (ht : M.mem t η) : ∃ δ a F N J X, Cl_limit_row_table_d CM ω Ω z δ a E F N J X ∧
       Rd_entry_d t δ H' ∧ Rd_entry_d t a As' ∧ ∀ i Q', Rd_entry_d i Q' A →
         ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d t c Q' ∧ Smem_d I c Y R := by
     rcases (idx t).mp ht with ht | eq
-    · obtain ⟨δ,a,F,N,J,X,old,tδ,ta,stage⟩ := h.stage t ht
-      refine ⟨δ,a,F,N,J,X,old,(hr t δ).mpr (.inl tδ),(ar t a).mpr (.inl ta),?_⟩
+    · obtain_dep ⟨δ,a,F,N,J,X,old,tδ,ta,stage⟩ := h.stage t ht
+      refine_pack ⟨δ,a,F,N,J,X,old,(hr t δ).mpr (.inl tδ),(ar t a).mpr (.inl ta),?_⟩
       intro i Q' iq'
-      obtain ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
-      obtain ⟨Q,_,_,_,_,iq,_,_,_,_,_,_,_,qr,_,_⟩ := cols i Q' G' iq' ig'
-      obtain ⟨c,Y,R,iy,tc,src⟩ := stage i Q iq
-      exact ⟨c,Y,R,iy,(qr t c).mpr (.inl tc),src⟩
+      obtain_dep ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
+      obtain_dep ⟨Q,_,_,_,_,iq,_,_,_,_,_,_,_,qr,_,_⟩ := cols i Q' G' iq' ig'
+      obtain_dep ⟨c,Y,R,iy,tc,src⟩ := stage i Q iq
+      exact_pack ⟨c,Y,R,iy,(qr t c).mpr (.inl tc),src⟩
     · subst t
-      refine ⟨β,b,F',N',J',X',new,(hr α β).mpr (.inr ⟨rfl,rfl⟩),(ar α b).mpr (.inr ⟨rfl,rfl⟩),?_⟩
+      refine_pack ⟨β,b,F',N',J',X',new,(hr α β).mpr (.inr ⟨rfl,rfl⟩),(ar α b).mpr (.inr ⟨rfl,rfl⟩),?_⟩
       intro i Q' iq'
-      obtain ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
-      obtain ⟨_,_,_,_,v,_,_,_,_,iy,src,_,_,qr,_,_⟩ := cols i Q' G' iq' ig'
-      exact ⟨v 0,v 1,v 2,iy,(qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩),src⟩
+      obtain_dep ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
+      obtain_dep ⟨_,_,_,_,v,_,_,_,_,iy,src,_,_,qr,_,_⟩ := cols i Q' G' iq' ig'
+      exact_pack ⟨v 0,v 1,v 2,iy,(qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩),src⟩
   have last_row {i Q' Q G d Y R c W S : M.Domain} (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
       (src : Smem_d I d Y R) (qr : ∀ t c, Rd_entry_d t c Q' ↔ Rd_entry_d t c Q ∨ t = α ∧ c = d)
       (ac : Rd_entry_d α c Q') (sm : Smdl_d I c W S) : W = Y := by
@@ -127,9 +127,9 @@ theorem Cl_stage_columns_d.append_l
       (iy : Rd_entry_d i Y N') (fan : It_embedding_d I ω α Q G (v 0) Y (v 2) P) (ev : v 3 = P)
       (tj : Rd_entry_d t j D) (tf : Rd_entry_d t f P) (tc : Rd_entry_d t c Q) (sm : Smdl_d I c X R) :
       Rd_entry_d X Y j ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Rd_entry_d x y j := by
-    obtain ⟨δ,a,F,N,J,W,old,tδ,ta,stage⟩ := terminal t j tj
-    obtain ⟨_,ix,_,_,_,_,_⟩ := h.stage_row_l CM old stage iq tc sm
-    obtain ⟨xy,Q₀,G₀,r₀,f₀,c₀,R₀,w,iq₀,ig₀,ir₀,tag₀,tf₀,tc₀,sm₀,vals⟩ :=
+    obtain_dep ⟨δ,a,F,N,J,W,old,tδ,ta,stage⟩ := terminal t j tj
+    obtain_dep ⟨_,ix,_,_,_,_,_⟩ := h.stage_row_l CM old stage iq tc sm
+    obtain_dep ⟨xy,Q₀,G₀,r₀,f₀,c₀,R₀,w,iq₀,ig₀,ir₀,tag₀,tf₀,tc₀,sm₀,vals⟩ :=
       (inlet.transport t j δ a F N J W tj old tδ ta stage).2.2.2 i X Y ix iy
     have rr := inlet.columns.1.2 i r₀ r ir₀ ir
     subst r₀
@@ -138,7 +138,7 @@ theorem Cl_stage_columns_d.append_l
     exact ⟨xy,ff ▸ vals⟩
   have bound {G₁ t s f : M.Domain} (gd : M.IsDomainOf I U G₁) (edge : It_map_d G₁ t s f) :
       M.mem t η ∧ M.mem s η := by
-    obtain ⟨r,tr,rf⟩ := edge
+    obtain_dep ⟨r,tr,rf⟩ := edge
     exact order.bound t s ⟨r,tr,(gd r).mpr ⟨f,rf⟩⟩
   have cutoff {G₀ G₁ P u t f : M.Domain} (gd : M.IsDomainOf I T G₀) (ht : M.mem t α)
       (gs : ∀ t s f, It_map_d G₁ t s f ↔ It_finish_d α G₀ P u t s f)
@@ -161,8 +161,8 @@ theorem Cl_stage_columns_d.append_l
       Smdl_d I c X R → Smdl_d I d Y S →
       (∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Rd_entry_d x y j) ∧
       (∀ x y, Rd_entry_d x y g ↔ M.mem x Y ∧ Rd_entry_d x y j) from by
-      obtain ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,src,em,d,qr,gs,er₀⟩ := cols i Q' G' iq' ig'
-      obtain ⟨P,V,k,w,p,lp,lv,lk,pack,ly,sm,ep,d',pr,vs,er₁⟩ := cols l A' B' lq' lg'
+      obtain_dep ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,src,em,d,qr,gs,er₀⟩ := cols i Q' G' iq' ig'
+      obtain_dep ⟨P,V,k,w,p,lp,lv,lk,pack,ly,sm,ep,d',pr,vs,er₁⟩ := cols l A' B' lq' lg'
       have d₀ := h.diagram i Q G iq ig
       have d₁ := h.diagram l P V lp lv
       have ht := (bound d.map_domain tf).1
@@ -170,12 +170,12 @@ theorem Cl_stage_columns_d.append_l
       · have tf₀ := older gs hs tf
         have tg₀ := older vs hs tg
         have ht₀ := (ord.bound t s (d₀.map_bound_l Z tf₀)).1
-        obtain ⟨j,tj,read⟩ := h.common i l Q G P V iq ig lp lv t s f g tf₀ tg₀
+        obtain_dep ⟨j,tj,read⟩ := h.common i l Q G P V iq ig lp lv t s f g tf₀ tg₀
         exact ⟨j,(lr t s j).mpr (.inl tj),fun c X R a Y S tc td sx sy => read c X R a Y S
           (pull qr ht₀ tc) (pull pr ht₀ td) sx sy⟩
       · subst s
         rcases (idx t).mp ht with ht₀ | ht₀
-        · obtain ⟨j,tj⟩ := (inlet.common.2 t).mp ht₀
+        · obtain_dep ⟨j,tj⟩ := (inlet.common.2 t).mp ht₀
           refine ⟨j,(lr t α j).mpr (.inr ⟨rfl,.inr tj⟩),fun c X R a Y S tc td sx sy => ?_⟩
           exact ⟨(incoming iq ig ir tag iy em rfl tj (cutoff d₀.map_domain ht₀ gs tf) (pull qr ht₀ tc) sx).2,
             (incoming lp lv lk pack ly ep rfl tj (cutoff d₁.map_domain ht₀ vs tg) (pull pr ht₀ td) sy).2⟩
@@ -196,18 +196,18 @@ theorem Cl_stage_columns_d.append_l
   have next_carrier i Q' t s j c X R d Y S (iq' : Rd_entry_d i Q' A) (tj : It_map_d L' t s j)
       (tc : Rd_entry_d t c Q') (sd : Rd_entry_d s d Q') (sx : Smdl_d I c X R) (sy : Smdl_d I d Y S) :
       Rd_entry_d X Y j := by
-    obtain ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
-    obtain ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,em,_,qr,_,_⟩ := cols i Q' G' iq' ig'
+    obtain_dep ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
+    obtain_dep ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,em,_,qr,_,_⟩ := cols i Q' G' iq' ig'
     have d₀ := h.diagram i Q G iq ig
     rcases (lr t s j).mp tj with tj₀ | ⟨rfl,⟨rfl,rfl⟩ | tj₀⟩
-    · obtain ⟨k,kr,kj⟩ := tj₀
+    · obtain_dep ⟨k,kr,kj⟩ := tj₀
       have b := ord.bound t s ⟨k,kr,(ld k).mpr ⟨j,kj⟩⟩
       exact h.carrier i Q t s j c X R d Y S iq ⟨k,kr,kj⟩ (pull qr b.1 tc) (pull qr b.2 sd) sx sy
     · have ex := last_row iq ig sm qr tc sx
       have ey := last_row iq ig sm qr sd sy
       exact ex.symm ▸ ey.symm ▸ (er (v 1) (v 1)).mpr ⟨here i (v 1) iy,rfl⟩
     · have ht := (inlet.common.2 t).mpr ⟨j,tj₀⟩
-      obtain ⟨f,tf⟩ := (em.domain t).mp ht
+      obtain_dep ⟨f,tf⟩ := (em.domain t).mp ht
       have eq := last_row iq ig sm qr sd sy
       exact eq.symm ▸ (incoming iq ig ir tag iy em rfl tj₀ tf (pull qr ht tc) sx).1
   have old_heights {t k : M.Domain} (ht : M.mem t α) (tk : Rd_entry_d t k H') : Rd_entry_d t k H :=
@@ -223,8 +223,8 @@ theorem Cl_stage_columns_d.append_l
       (∀ k, Rd_entry_d t k H' → ∀ x, M.mem x k → Rd_entry_d x x f) ∧
       (∀ a d, Rd_entry_d t a As' → Rd_entry_d s d As' → Rd_entry_d a d f) := by
     have iw := (bf₀.2 i).mpr ⟨G',ig'⟩
-    obtain ⟨Q',iq'⟩ := (af₀.2 i).mp iw
-    obtain ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,em,d,qr,gs,er₀⟩ := cols i Q' G' iq' ig'
+    obtain_dep ⟨Q',iq'⟩ := (af₀.2 i).mp iw
+    obtain_dep ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,em,d,qr,gs,er₀⟩ := cols i Q' G' iq' ig'
     have d₀ := h.diagram i Q G iq ig
     rcases (idx s).mp (bound d.map_domain edge).2 with hs | rfl
     · have edge₀ := older gs hs edge
@@ -233,13 +233,13 @@ theorem Cl_stage_columns_d.append_l
         fun k tk => h.fix i G t s f k ig edge₀ (old_heights ht tk),
         fun a b ta sb => h.parameter i G t s f a b ig edge₀ (old_param ht ta) (old_param hs sb)⟩
     · rcases (idx t).mp (bound d.map_domain edge).1 with ht | rfl
-      · obtain ⟨j,tj⟩ := (inlet.common.2 t).mp ht
-        obtain ⟨δ,a,F,N,J,X,old,tδ,ta,stage⟩ := terminal t j tj
-        obtain ⟨c,Y,R,iY,tc,src⟩ := stage i Q iq
-        obtain ⟨U,iU⟩ := (old.ideals.2 i).mp iw
-        obtain ⟨_,_,_,row,_⟩ := old.theory i Y U iY iU
+      · obtain_dep ⟨j,tj⟩ := (inlet.common.2 t).mp ht
+        obtain_dep ⟨δ,a,F,N,J,X,old,tδ,ta,stage⟩ := terminal t j tj
+        obtain_dep ⟨c,Y,R,iY,tc,src⟩ := stage i Q iq
+        obtain_dep ⟨U,iU⟩ := (old.ideals.2 i).mp iw
+        obtain_dep ⟨_,_,_,row,_⟩ := old.theory i Y U iY iU
         have val := (incoming iq ig ir tag iy em rfl tj (cutoff d₀.map_domain ht gs edge) tc src.1).2
-        obtain ⟨move,par,fix,_⟩ := inlet.transport t j δ a F N J X tj old tδ ta stage
+        obtain_dep ⟨move,par,fix,_⟩ := inlet.transport t j δ a F N J X tj old tδ ta stage
         have aY := (old.toCl_row_core_d.parameter_l CM wf hw iY iU).1
         exact ⟨fun k m tk am => hh.2 t δ k tδ (old_heights ht tk) ▸ (last_height am).symm ▸
             (val δ β).mpr ⟨row.kappa_mem,move⟩,
@@ -248,8 +248,8 @@ theorem Cl_stage_columns_d.append_l
           fun p q tp aq => h.parameters.1.2 t a p ta (old_param ht tp) ▸ (last_param aq).symm ▸
             (val a b).mpr ⟨aY,par⟩⟩
       · have fu := diag d₀.map_domain em.domain gs edge
-        obtain ⟨U,iU⟩ := (new.ideals.2 i).mp iw
-        obtain ⟨_,_,_,row,_⟩ := new.theory i (v 1) U iy iU
+        obtain_dep ⟨U,iU⟩ := (new.ideals.2 i).mp iw
+        obtain_dep ⟨_,_,_,row,_⟩ := new.theory i (v 1) U iy iU
         have bY := (new.toCl_row_core_d.parameter_l CM wf hw iy iU).1
         exact ⟨fun k m tk am => (last_height tk).symm ▸ (last_height am).symm ▸ fu.symm ▸
             (er₀ β β).mpr ⟨row.kappa_mem,rfl⟩,
@@ -258,14 +258,14 @@ theorem Cl_stage_columns_d.append_l
           fun a d ta ad => (last_param ta).symm ▸ (last_param ad).symm ▸ fu.symm ▸ (er₀ b b).mpr ⟨bY,rfl⟩⟩
   have history : Cl_stage_columns_d CM ω Ω z η U A B H' As' L' E :=
     ⟨af₀,bf₀,⟨af.2.1,af.2.2⟩,fun i Q' G' iq ig => by
-      obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,d,_,_,_⟩ := cols i Q' G' iq ig
+      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,d,_,_,_⟩ := cols i Q' G' iq ig
       exact d,stages,next_common,next_carrier,
       fun i G t s f k m ig tf => (next_values i G t s f ig tf).1 k m,
       fun i G t s f k ig tf => (next_values i G t s f ig tf).2.1 k,
       fun i G t s f a b ig tf => (next_values i G t s f ig tf).2.2 a b⟩
-  refine ⟨η,U,A,B,H',As',L',e,hη,history,lin',hf.2.1,hf.2.2,lf',ld',us,hr,ar,lr,er,?_⟩
+  refine_pack ⟨η,U,A,B,H',As',L',e,hη,history,lin',hf.2.1,hf.2.2,lf',ld',us,hr,ar,lr,er,?_⟩
   intro i Q' G' iq ig
-  obtain ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,_,_,qr,gs,_⟩ := cols i Q' G' iq ig
-  exact ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,qr,gs⟩
+  obtain_dep ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,_,_,qr,gs,_⟩ := cols i Q' G' iq ig
+  exact_pack ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,qr,gs⟩
 
 end YesMetaZFC.SetTheory.Pmax

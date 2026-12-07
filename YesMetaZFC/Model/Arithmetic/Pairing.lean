@@ -11,7 +11,7 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-def graph_l (m n p : num_l ℳ) : Prop :=
+noncomputable def graph_l (m n p : num_l ℳ) : Prop :=
   (lt_l m n ∧ add_l (mul_l n n) m = p) ∨
     (¬lt_l m n ∧ add_l (add_l (mul_l m m) m) n = p)
 

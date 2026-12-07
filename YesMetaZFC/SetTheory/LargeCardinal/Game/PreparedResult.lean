@@ -19,7 +19,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
     (old : Tg_saved_d I w Y S η C L V r) {v : Fin 54 → M.Domain}
@@ -47,15 +47,15 @@ theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
       ∀ i : Fin 5, θ.bound ([0,1,2,5,9].get i) = ψ.bound ([16,24,15,13,11].get i) := by
   let N := smdl_structure_l I (R := T) my.2.1
   have hN := ZF.modelsKP ground
-  obtain ⟨_, χ₀, code₀, _, hw₀, _⟩ := old.read_l I hZF.1
+  obtain_dep ⟨_, χ₀, code₀, _, hw₀, _⟩ := old.read_l I hZF.1
   have same := code.inj_l I hZF.1 code₀
   have hw : v 16 = w := (show v 16 = (χ₀.bound 16).val.val from congrFun same 18).trans hw₀
   have iw : Rd_entry_d w (ρ.bound 0).val j := hw ▸ points 0
-  obtain ⟨η', C', iη, iC, current⟩ := old.context.map_l hZF hΩ mx my map iw
+  obtain_dep ⟨η', C', iη, iC, current⟩ := old.context.map_l hZF hΩ mx my map iw
   let D : N.Domain := ⟨C', current.member⟩
   have fs : Fs_read_d (ρ.bound 0) D := current.finite_l my.2.1 ground.1
   let nc : Nonempty {x : N.Domain // N.mem x D} := ⟨⟨ρ.bound 0, fs.omega_mem⟩⟩
-  obtain ⟨r', χ, ir, images, record, tuple, truth⟩ :=
+  obtain_dep ⟨r', χ, ir, images, record, tuple, truth⟩ :=
     map.record_image_l I hZF hΩ mx my ground.1 D iC fs.transitive nc
       tg_saved_record0_m tg_saved_record0_closed_l old.record ((tg_saved_code_read_l I hZF.1).mp code).2
   let ψ : Env (rt_model_l D nc) 54 := χ.reindex (fun i => i.succ.succ)
@@ -66,14 +66,14 @@ theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
     Subtype.ext (map.1.1.1.2 _ _ _ (points i) (image _))
   have ew : (χ.bound 0).val = ρ.bound 0 := Subtype.ext (map.1.1.1.2 _ _ _ (images 0) iw)
   let V' := (χ.bound 1).val.val
-  obtain ⟨L', _, iL⟩ := map.1.1.2.2 L (old.limit.elim fun mem _ => mem 0)
+  obtain_dep ⟨L', _, iL⟩ := map.1.1.2.2 L (old.limit.elim fun mem _ => mem 0)
   have limit := old.limit.map_l I hZF hΩ mx my map (by simp -implicitDefEqProofs) (fun _ => iL)
   have rank : Rr_truth_d I Z T (v_sigma_m (.bound 1) .newest) (Fin.cases V' (fun _ => L')) :=
     old.rank.map_l I hZF hΩ mx my map (by simp -implicitDefEqProofs)
     (Fin.cases (images 1) (fun _ => iL))
   have member := (map.relation_l I hZF hΩ mx my (images 1) iC).mp old.member
   have ext := map.extensional_l hZF hΩ mx my old.ext
-  obtain ⟨a, ha, b, hb, _⟩ := (rf_tuple_native_l I my.2.1 ground.1 (fun i => (χ.bound i).val) r').mp tuple
+  obtain_dep ⟨a, ha, b, hb, _⟩ := (rf_tuple_native_l I my.2.1 ground.1 (fun i => (χ.bound i).val) r').mp tuple
   have head : ∃ s, Rf_tuple_d I Z T (Fin.cases (ρ.bound 0).val (Fin.cases V' (fun _ : Fin 1 => s))) r'.val := by
     let v' : Fin 3 → N.Domain := Fin.cases (χ.bound 0).val (Fin.cases (χ.bound 1).val (fun _ => b))
     have out := (rf_tuple_native_l I my.2.1 ground.1 v' r').mpr ⟨a, ha, b, hb, rfl⟩
@@ -92,15 +92,15 @@ theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
   have subtype := (ts_subtype_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots).mp valid
   have facts := subtype
-  obtain ⟨_, _, _, query, _⟩ := facts
-  obtain ⟨hv, hm, hn, hτ, hκ, hω⟩ := query.constants
+  obtain_dep ⟨_, _, _, query, _⟩ := facts
+  obtain_dep ⟨hv, hm, hn, hτ, hκ, hω⟩ := query.constants
   have hU : N.mem (ρ.bound 5) D := by rw [show ρ.bound 5 = (ψ.bound 13).val from links 3]; exact (ψ.bound 13).property
   have hu : N.mem (ρ.bound 9) D := by rw [show ρ.bound 9 = (ψ.bound 11).val from links 4]; exact (ψ.bound 11).property
   have low i (hi : N.mem (ρ.bound i) (ρ.bound 5)) := fs.transitive _ hU _ hi
   have prog i := fs.transitive _ fs.omega_mem _ (program i)
   have members : ∀ i, N.mem (ρ.bound i) D := by
     simp only [Fin.forall_fin_succ]
-    exact ⟨low 0 hω, low 1 hn, low 2 hκ, low 3 hτ, low 4 hm, hU, low 6 hv,
+    exact_pack ⟨low 0 hω, low 1 hn, low 2 hκ, low 3 hτ, low 4 hm, hU, low 6 hv,
       prog 0, prog 1, hu, prog 2, prog 3, prog 4, prog 5, prog 6, prog 7, prog 8, fun i => Fin.elim0 i⟩
   let θ : Env (rt_model_l D nc) 17 := ⟨fun i => ⟨ρ.bound i, members i⟩, fun _ => ⟨ρ.bound 0, members 0⟩⟩
   let η₀ : N.Domain := ⟨η', current.height⟩
@@ -109,7 +109,7 @@ theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
   have limitC : N.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
       (fun _ : Fin 1 => η₀)).mp current.limit)
-  obtain ⟨A, names⟩ := tn_names_exists_l ground (ρ.bound 1) (ρ.bound 5)
+  obtain_dep ⟨A, names⟩ := tn_names_exists_l ground (ρ.bound 1) (ρ.bound 5)
   have hA := names.rank_mem_l (ZF.modelsKP ground) omega rankC limitC fs.omega_mem arity hU
   have values : (fun i => ((slots i).eval θ).val) = (fun i => (slots i).eval ρ) := by
     funext i
@@ -118,7 +118,7 @@ theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
   have reflected : Formula.satisfies θ tg_subtype0_m :=
     ts_subtype_reflect_l hN fs.transitive nc θ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots hA names (values.symm ▸ subtype)
-  exact ⟨η', C', L', V', r'.val, iw, iη, iC, iL, images 1, ir, saved, nc, ψ, θ, code', round, image,
+  exact_pack ⟨η', C', L', V', r'.val, iw, iη, iC, iL, images 1, ir, saved, nc, ψ, θ, code', round, image,
     fun _ => rfl, reflected, fun i => Subtype.ext (links i)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -135,9 +135,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Er_subtype_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable def Er_subtype_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (U₀ w ξ ℓ e β X' K' jN U u : (smdl_structure_l I (R := S₀) nx).Domain)
     (ρ : Env (smdl_structure_l I (R := S₀) nx) 17)
@@ -223,15 +223,15 @@ theorem Er_rank_cut_d.subtype_l
     (links : ∀ i : Fin 5, Rd_entry_d ([w,ρ.bound 1,ξ,U,u].get i).val (v₀ ([16,24,15,13,11].get i)) k) :
     Er_subtype_d hZF ω c X R c' Y S q Γ k N S₀ z c₁ nx hN U₀ w ξ ℓ e β X' K' jN U u ρ
       wₚ ηₚ Cₚ Lₚ Vₚ rₚ v₀ := by
-  obtain ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', p₀, data⟩ := data
+  obtain_dep ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', p₀, data⟩ := data
   have saved := data
-  obtain ⟨finite, _, carrier, hβU, _, transβ, _, _, _, _, _, _, _, _, _, embed, rootMap, _, agreement, _, _, certificate, rootGraph,
+  obtain_dep ⟨finite, _, carrier, hβU, _, transβ, _, _, _, _, _, _, _, _, _, embed, rootMap, _, agreement, _, _, certificate, rootGraph,
     _, _, _, _, _, _, _, _, _, _, _, _, rest⟩ := data
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rest⟩ := rest
-  obtain ⟨_cD, _RD, _cut, _, _, _, _, _, _, _zD, _, _, _, rest⟩ := rest
-  obtain ⟨w₀, w₁, _z₀, z₁, hww₀, _hww₁, omegaEdge, _oldNumbers, newNumbers, oldGraph, _newGraph, numeric,
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rest⟩ := rest
+  obtain_dep ⟨_cD, _RD, _cut, _, _, _, _, _, _, _zD, _, _, _, rest⟩ := rest
+  obtain_dep ⟨w₀, w₁, _z₀, z₁, hww₀, _hww₁, omegaEdge, _oldNumbers, newNumbers, oldGraph, _newGraph, numeric,
     _sequences, _countableImage, _application, _representations, _closed, _collapse, _functions, _codes, _, _build⟩ := rest
-  obtain ⟨hwβ,iω,inatural,next,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
+  obtain_dep ⟨hwβ,iω,inatural,next,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     A₁,Q₁,Y₁,e₁,D₁,Γ₁,t,owned,domain₁,carrier₁,ft,_,_,_,present,
     pred,commute,η,images,result⟩ :=
     saved.subtype_native_l hZF hω root nx hN ground source mx my ultra ρ hw hn hU hu hA names iU iu program valid
@@ -262,7 +262,7 @@ theorem Er_rank_cut_d.subtype_l
     (pred w.val (η.bound 0).val wp _).mpr ⟨_, hi, images i⟩
   have resumed := old.subtype_image_l hZF code hω parent next embed targetZF η omega (lift_nat 1 hn)
     (fun i => lift_nat _ (program i)) coupled result
-  obtain ⟨η₁, C₁, L₁, V₁, r₁, iw₁, iη, iC, iL, iV, ir, restored, nc, ψ, θ,
+  obtain_dep ⟨η₁, C₁, L₁, V₁, r₁, iw₁, iη, iC, iL, iV, ir, restored, nc, ψ, θ,
     row, round, archiveImages, same, subtype', links'⟩ := resumed
   let indices : Fin 11 → Fin 17 := fun i => [0,1,7,8,10,11,12,13,14,15,16].get i
   have low : ∀ i : Fin 11, ρ.bound (indices i) = w ∨ N₀.mem (ρ.bound (indices i)) w :=
@@ -282,9 +282,9 @@ theorem Er_rank_cut_d.subtype_l
     · have image := (congrArg Subtype.val eq) ▸ images (indices i)
       exact Or.inl ⟨src.trans (congrArg Subtype.val eq),
         dst.trans ((ft.1.1.2 _ _ _ image wp).trans eq₁)⟩
-    · obtain ⟨a, _, hax⟩ := (numbers.image (ρ.bound (indices i)).val).mp hi
+    · obtain_dep ⟨a, _, hax⟩ := (numbers.image (ρ.bound (indices i)).val).mp hi
       have hxβ := transβ w hwβ _ hi
-      obtain ⟨b, _, hxb⟩ := agreement.injection.1.2.2 (ρ.bound (indices i)).val
+      obtain_dep ⟨b, _, hxb⟩ := agreement.injection.1.2.2 (ρ.bound (indices i)).val
         ((carrier _).mpr ⟨(ρ.bound (indices i)).property, finite.transitive β hβU _ hxβ⟩)
       have hab := (oldGraph a b).mpr ⟨_, hax, hxb⟩
       have hby := carry (ρ.bound (indices i)) (indices i) b hxβ (natural _ hi) hxb
@@ -296,7 +296,7 @@ theorem Er_rank_cut_d.subtype_l
     root.ext (fromRoot.extensional_l hZF hω root.model owner root.ext) (certificate root).ext
     rootNumbers numbers newNumbers D ⟨C₁, restored.context.member⟩ transD fs.transitive nd nc
     rootCurrent targetRoot ts_numeric0_m ts_numeric0_closed_l π (θ.reindex indices) values).mp compiled
-  exact ⟨hw, hn, hwβ, hξ, hU, hu, iω, inatural, iξ, iU, iu, program,
+  exact_pack ⟨hw, hn, hwβ, hξ, hU, hu, iω, inatural, iξ, iU, iu, program,
     parent, old, code, links,
     L, J, O, Z, A, p, T, V, r, o, C, W, j, q', p₀, saved, next,
     A₁, Q₁, Y₁, e₁, D₁, Γ₁, t, owned, domain₁, carrier₁, ft, present, pred, commute, η, images, result,
@@ -319,7 +319,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同一次继续选择的全部原生扩展器、查询池及固定后继证书。 -/
-def Tg_continue_raw_d (hZF : M.Models ZF) (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
+noncomputable def Tg_continue_raw_d (hZF : M.Models ZF) (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S₀) nx).Models KP)
     (U₀ w β : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S₀) nx).Domain)
     (p : Fin 29 → (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S₀) nx).Domain)
@@ -346,8 +346,8 @@ def Tg_continue_raw_d (hZF : M.Models ZF) (ω c X R c' Y S q Γ k N S₀ z c₁ 
       wₚ ηₚ Cₚ Lₚ Vₚ rₚ v
 
 variable (hZFC : M.Models ZFC)
-local notation "hZF" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "hZF" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Tg_context_d.raw_continue_l {ω c₁ N S₀ : M.Domain}
     (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
@@ -385,20 +385,20 @@ theorem Tg_context_d.raw_continue_l {ω c₁ N S₀ : M.Domain}
   have fs : Fs_read_d (M := N₀) w C := context.finite_l nx hN.1
   have nw := numbers.omega_l I (ZF.modelsKP hZF) hω hN.1
   have rankC : V_d J η C := (rr_rank_native_l I nx hN η C).mp ((rr_rank_truth_l I).mpr context.rank)
-  obtain ⟨arity, sourceU, sourceD, sourceType, program, A₀, scopeA, names₀⟩ :=
+  obtain_dep ⟨arity, sourceU, sourceD, sourceType, program, A₀, scopeA, names₀⟩ :=
     tc_seed_scope_l (ZFC.models_zf_l ground) nw rankC fs nc ρ hw rankB ha hκ seed
   simp only [tc_result0_m] at valid
-  obtain ⟨chosen, finite, currentPool⟩ := valid
+  obtain_dep ⟨chosen, finite, currentPool⟩ := valid
   have full := tc_image_absolute_l ground nw rankC fs nc ρ
     (.bound 0) _ (.bound 2) _ _ _ _ _ _ _ _ _ _ _ hw regular chosen
   have full := (tc_image_sat_l hN _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mp full
   simp only [@eval_image_env_l (rt_model_l (M := N₀) C nc) N₀ Subtype.val, Term.eval_bound] at full
   change (ρ.bound 0).val = w at hw
   simp only [hw] at full
-  obtain ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
+  obtain_dep ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
     ⟨rank, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩,
     high, pool, subtype⟩ := full
-  obtain ⟨A, E, _, _, names, seq, product⟩ :=
+  obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l hN nc ρ (.bound 0) (.bound 9) (.bound 11) (.bound 12) hw).mp currentPool
   have finite : N₀.mem (p 9) w := hw ▸ (Formula.satisfies_mem_iff ..).mp finite
   have hαL := ordinal_down_l hN ha.1 (loc.ordinals_l hN source.transitive source.code).2 above hτL
@@ -455,7 +455,7 @@ theorem Tg_context_d.raw_continue_l {ω c₁ N S₀ : M.Domain}
     source mx my ultra ε rfl arity hκ sourceU sourceType scopeA names₀ crit.image hU hu
     programs π compiled coordinates valid
     model prior code oldLinks
-  exact ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
+  exact_pack ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
     rank, source, hLδ, hκL, hτL, high, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu,
     pool, subtype, finite, ⟨A, E, names, seq, product⟩,
     arity, sourceU, sourceD, sourceType, program, ⟨A₀, scopeA, names₀⟩, target⟩
@@ -471,9 +471,9 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_prepared_d
+noncomputable def Tg_prepared_d
     (ω T E m QT GT c₀ X₀ R₀ N S B σ d q C₀ S₀ w' η' C' zn χ γ₀ Bγ
       i c X R w η C L U r p A π o n Q G Λ H : M.Domain)
     (mn : Smdl_d I d N S) (hN : (smdl_structure_l I (R := S) mn.2.1).Models KP)

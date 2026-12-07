@@ -68,11 +68,11 @@ theorem nr_edge_delta_l {n} (X Q T b τ i y p : Term n) : (nr_edge_m X Q T b τ 
     (Fin.cases hQ (Fin.cases hT (Fin.cases hQ (Fin.cases hb (Fin.cases hτ
       (Fin.cases hi (Fin.cases hy (Fin.cases hp (fun k => Fin.elim0 k)))))))))
 
-def Nr_base_d {M : Structure.{u}} (X Q T ω b τ p : M.Domain) : Prop :=
+noncomputable def Nr_base_d {M : Structure.{u}} (X Q T ω b τ p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,Q,T,ω,b,τ,p].get i,fun _ => X⟩ : Env M 7)
     (nr_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6))
 
-def Nr_edge_d {M : Structure.{u}} (X Q T b τ i y p : M.Domain) : Prop :=
+noncomputable def Nr_edge_d {M : Structure.{u}} (X Q T b τ i y p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun j => [X,Q,T,b,τ,i,y,p].get j,fun _ => X⟩ : Env M 8)
     (nr_edge_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
 
@@ -92,7 +92,7 @@ theorem nr_edge_sat_l {M : Structure.{u}} {n} (ρ : Env M n) (X Q T b τ i y p :
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) {c X R : M.Domain}
   (source : Smem_d I c X R) (trans : M.TransitiveSet X)
 include trans
-local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
+local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 
 theorem nr_base_read_l (hN : Extensional N) (Q T ω b τ p : (N).Domain) :
     Nr_base_d X Q.val T.val ω.val b.val τ.val p.val ↔ ∃ t, Check_d N b ω t ∧ Fn_name_d N Q T Q p t t τ := by
@@ -115,7 +115,7 @@ theorem nr_edge_strengthen_l (native : (N).Models ZF) (Q T b τ i y p r : (N).Do
     (hp : (N).mem p Q) (below : Below_d N Q T Q r p)
     (edge : Nr_edge_d X Q.val T.val b.val τ.val i.val y.val p.val) :
     Nr_edge_d X Q.val T.val b.val τ.val i.val y.val r.val := by
-  obtain ⟨s,t,cs,ct,force⟩ := (nr_edge_read_l I source trans native.1 Q T b τ i y p).mp edge
+  obtain_dep ⟨s,t,cs,ct,force⟩ := (nr_edge_read_l I source trans native.1 Q T b τ i y p).mp edge
   exact (nr_edge_read_l I source trans native.1 Q T b τ i y r).mpr ⟨s,t,cs,ct,
     (rel_force_regular_l O native name (check_name_l N (check_range_l N native) hb cs)
       (check_name_l N (check_range_l N native) hb ct)).1 p r hp below force⟩
@@ -187,7 +187,7 @@ theorem Nr_at_d.prefix_l {ω X Q T n m e f x u v w e' f' x' u' v' w' : M.Domain}
       (move vv ia) (move ww ib) (move ee aq) (move ee bτ)⟩
 
 variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 四个所需位置均有内部自然数界，每项数字检查都在同一有限节点实际发生。 -/
 theorem nr_branch_l {ω X Q T e f x u v w : M.Domain} (hw : M.IsOmega ω)
@@ -197,28 +197,28 @@ theorem nr_branch_l {ω X Q T e f x u v w : M.Domain} (hw : M.IsOmega ω)
     Nr_at_d ω X Q T ω e f x u v w := by
   have upper a b c d (ha : M.mem a ω) (hb : M.mem b ω) (hc : M.mem c ω) (hd : M.mem d ω) :
       ∃ n, M.mem n ω ∧ M.mem a n ∧ M.mem b n ∧ M.mem c n ∧ M.mem d n := by
-    obtain ⟨k,hk,ak,bk⟩ := at_upper_l hZF hw ha hb
-    obtain ⟨l,hl,cl,dl⟩ := at_upper_l hZF hw hc hd
-    obtain ⟨n,hn,kn,ln⟩ := at_upper_l hZF hw hk hl
+    obtain_dep ⟨k,hk,ak,bk⟩ := at_upper_l hZF hw ha hb
+    obtain_dep ⟨l,hl,cl,dl⟩ := at_upper_l hZF hw hc hd
+    obtain_dep ⟨n,hn,kn,ln⟩ := at_upper_l hZF hw hk hl
     have nt := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive
-    exact ⟨n,hn,nt k kn a ak,nt k kn b bk,nt l ln c cl,nt l ln d dl⟩
+    exact_pack ⟨n,hn,nt k kn a ak,nt k kn b bk,nt l ln c cl,nt l ln d dl⟩
   constructor
   · intro i j a b hi hj ia jb
-    obtain ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
-    obtain ⟨_,_,_,_,_,_,check,_,_,_,_,cv,_⟩ := prefixes n hn
+    obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
+    obtain_dep ⟨_,_,_,_,_,_,check,_,_,_,_,cv,_⟩ := prefixes n hn
     exact check.base_index i j a b hin hjn ((cv.2 i a).mpr ⟨hin,ia⟩) ((cv.2 j b).mpr ⟨hjn,jb⟩)
   · intro i j a b hi hj ia jb
-    obtain ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
-    obtain ⟨_,_,_,_,_,_,check,_,_,_,_,_,cw⟩ := prefixes n hn
+    obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
+    obtain_dep ⟨_,_,_,_,_,_,check,_,_,_,_,_,cw⟩ := prefixes n hn
     exact check.name_index i j a b hin hjn ((cw.2 i a).mpr ⟨hin,ia⟩) ((cw.2 j b).mpr ⟨hjn,jb⟩)
   · intro o a b p q τ ho ha hb empty oa ob aq bτ op
-    obtain ⟨n,hn,on,an,bn,_⟩ := upper o a b o ho ha hb ho
-    obtain ⟨_,_,_,_,_,_,check,ce,cf,_,_,cv,cw⟩ := prefixes n hn
+    obtain_dep ⟨n,hn,on,an,bn,_⟩ := upper o a b o ho ha hb ho
+    obtain_dep ⟨_,_,_,_,_,_,check,ce,cf,_,_,cv,cw⟩ := prefixes n hn
     exact check.root o a b p q τ on an bn empty ((cv.2 o a).mpr ⟨on,oa⟩) ((cw.2 o b).mpr ⟨on,ob⟩)
       ((ce.2 a q).mpr ⟨an,aq⟩) ((ce.2 b τ).mpr ⟨bn,bτ⟩) ((cf.2 o p).mpr ⟨on,op⟩)
   · intro i k a b y p q τ hi hk ha hb iy ik kp ia ib aq bτ
-    obtain ⟨n,hn,hin,hkn,an,bn⟩ := upper i k a b hi hk ha hb
-    obtain ⟨_,_,_,_,_,_,check,ce,cf,cx,cu,cv,cw⟩ := prefixes n hn
+    obtain_dep ⟨n,hn,hin,hkn,an,bn⟩ := upper i k a b hi hk ha hb
+    obtain_dep ⟨_,_,_,_,_,_,check,ce,cf,cx,cu,cv,cw⟩ := prefixes n hn
     exact check.digits i k a b y p q τ hin hkn an bn ((cx.2 i y).mpr ⟨hin,iy⟩) ((cu.2 i k).mpr ⟨hin,ik⟩)
       ((cf.2 k p).mpr ⟨hkn,kp⟩) ((cv.2 i a).mpr ⟨hin,ia⟩) ((cw.2 i b).mpr ⟨hin,ib⟩)
       ((ce.2 a q).mpr ⟨an,aq⟩) ((ce.2 b τ).mpr ⟨bn,bτ⟩)
@@ -235,7 +235,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Inn
 universe u
 variable {M : Structure.{u}}
 
-def Qs_force_d (φ : Formula 1 4) (Q T r ω a τ b p : M.Domain) : Prop := ∃ s t,
+noncomputable def Qs_force_d (φ : Formula 1 4) (Q T r ω a τ b p : M.Domain) : Prop := ∃ s t,
   Check_d M b ω s ∧ Check_d M b a t ∧
     Forces_d M Q T Q φ (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p
 
@@ -291,7 +291,7 @@ theorem Qs_force_d.image_l {N : Structure} (hM : Extensional M) (hN : Extensiona
     (e : M.Domain → N.Domain) (elem : Pe_d e) {φ : Formula 1 4} (hc : φ.FreeClosed)
     {Q T r ω a τ b p : M.Domain} (force : Qs_force_d φ Q T r ω a τ b p) :
     Qs_force_d φ (e Q) (e T) (e r) (e ω) (e a) (e τ) (e b) (e p) := by
-  obtain ⟨s,t,cs,ct,forced⟩ := force
+  obtain_dep ⟨s,t,cs,ct,forced⟩ := force
   refine ⟨e s,e t,(em_check_l hM hN e elem).mp cs,(em_check_l hM hN e elem).mp ct,?_⟩
   have moved := (em_forces_l e elem _ (hc)
     (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) Q T Q p).mp forced
@@ -301,7 +301,7 @@ theorem Qs_force_d.image_l {N : Structure} (hM : Extensional M) (hN : Extensiona
 theorem Qs_force_d.strengthen_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b p q : M.Domain}
     (h : Qs_force_d φ Q T r ω a τ b p) (hb : M.mem b Q) (hr : Name_d M Q r) (hτ : Name_d M Q τ)
     (hp : M.mem p Q) (below : Below_d M Q T Q q p) : Qs_force_d φ Q T r ω a τ b q := by
-  obtain ⟨s,t,cs,ct,force⟩ := h
+  obtain_dep ⟨s,t,cs,ct,force⟩ := h
   let ρ : Env M 4 := ⟨fun i => [r,s,t,τ].get i,fun _ => r⟩
   have names : ∀ i, Name_d M Q (ρ.bound i) := Fin.cases hr
     (Fin.cases (check_name_l M (check_range_l M hZF) hb cs)
@@ -310,14 +310,14 @@ theorem Qs_force_d.strengthen_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a 
 
 variable {G : M.Domain → Prop} (generic : Generic_d M Q T Q G)
 include generic
-local notation "E" => extension_l M hZF Q T Q G
+local_alias "E" => extension_l M hZF Q T Q G
 
 theorem qs_truth_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b : M.Domain} (hb : G b)
     (j : M.Domain → (E).Domain) (ground : ∀ z, Gval_d M Q T Q G z (j z))
     {Z x : (E).Domain} (value : Qval_d M Q T Q G r Z) (query : Qval_d M Q T Q G τ x) :
     (∃ p, G p ∧ Qs_force_d φ Q T r ω a τ b p) ↔
       Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
-  obtain ⟨j₀,checks,_,_⟩ := check_map_l O hZF generic hb
+  obtain_dep ⟨j₀,checks,_,_⟩ := check_map_l O hZF generic hb
   have eq : j₀ = j := funext fun z => (gval_check_map_l O hZF generic hb j₀ checks z (j z)).mp (ground z)
   subst j₀
   have read s t (cs : Check_d M b ω s) (ct : Check_d M b a t) :
@@ -331,10 +331,10 @@ theorem qs_truth_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b : M.Doma
   · rintro ⟨p,hp,s,t,cs,ct,force⟩
     exact (read s t cs ct).mp ⟨p,hp,force⟩
   · intro truth
-    obtain ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
-    obtain ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
-    obtain ⟨p,hp,force⟩ := (read s t cs ct).mpr truth
-    exact ⟨p,hp,s,t,cs,ct,force⟩
+    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
+    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
+    obtain_dep ⟨p,hp,force⟩ := (read s t cs ct).mpr truth
+    exact_pack ⟨p,hp,s,t,cs,ct,force⟩
 
 /-- 同一最小坏代码对任意原查询产生一侧被原泛型接受的真实力迫条件。 -/
 theorem qs_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b : M.Domain} (hb : G b)
@@ -361,7 +361,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 
-def qs_force0_m (φ : Formula 1 4) : Formula 1 8 :=
+noncomputable def qs_force0_m (φ : Formula 1 4) : Formula 1 8 :=
   qs_force_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
 theorem qs_force0_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_force0_m φ).FreeClosed :=
@@ -394,7 +394,7 @@ theorem qs_check_delta_l {n} (φ : Formula 1 4) (X Q T r ω a b τ p : Term n) :
     (Fin.cases hQ (Fin.cases hT (Fin.cases hr (Fin.cases hw (Fin.cases ha
       (Fin.cases hτ (Fin.cases hb (Fin.cases hp (fun i => Fin.elim0 i)))))))))
 
-def Qs_check_d {M : Structure.{u}} (φ : Formula 1 4) (X Q T r ω a b τ p : M.Domain) : Prop :=
+noncomputable def Qs_check_d {M : Structure.{u}} (φ : Formula 1 4) (X Q T r ω a b τ p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,Q,T,r,ω,a,b,τ,p].get i,fun _ => X⟩ : Env M 9)
     (qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
 
@@ -427,7 +427,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-def Qs_at_d (φ : Formula 1 4) (X Q T r ω a n e f v w : M.Domain) : Prop :=
+noncomputable def Qs_at_d (φ : Formula 1 4) (X Q T r ω a n e f v w : M.Domain) : Prop :=
   ∀ o i j p b τ, M.mem o n → M.mem i n → M.mem j n → (∀ y, ¬ M.mem y o) →
     Rd_entry_d o i v → Rd_entry_d o j w → Rd_entry_d i b e → Rd_entry_d j τ e → Rd_entry_d o p f →
       Qs_check_d φ X Q T r ω a b τ p
@@ -476,12 +476,12 @@ theorem qs_branch_l (hZF : M.Models ZF) {φ : Formula 1 4} {X Q T r ω a e f v w
       M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) v' v n ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) w' w n) :
     Qs_at_d φ X Q T r ω a ω e f v w := by
   intro o i j p b τ ho hi hj empty oi oj ib jτ op
-  obtain ⟨k,hk,ok,ik⟩ := at_upper_l hZF hw ho hi
-  obtain ⟨n,hn,kn,jn⟩ := at_upper_l hZF hw hk hj
+  obtain_dep ⟨k,hk,ok,ik⟩ := at_upper_l hZF hw ho hi
+  obtain_dep ⟨n,hn,kn,jn⟩ := at_upper_l hZF hw hk hj
   have nt := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive
   have on := nt k kn o ok
   have hin := nt k kn i ik
-  obtain ⟨_,_,_,_,check,ce,cf,cv,cw⟩ := prefixes n hn
+  obtain_dep ⟨_,_,_,_,check,ce,cf,cv,cw⟩ := prefixes n hn
   exact check o i j p b τ on hin jn empty ((cv.2 o i).mpr ⟨on,oi⟩) ((cw.2 o j).mpr ⟨on,oj⟩)
     ((ce.2 i b).mpr ⟨hin,ib⟩) ((ce.2 j τ).mpr ⟨jn,jτ⟩) ((cf.2 o p).mpr ⟨on,op⟩)
 

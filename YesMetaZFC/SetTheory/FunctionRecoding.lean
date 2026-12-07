@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 实际函数图更换有序对约定
 
@@ -18,7 +19,7 @@ theorem fn_recode_l (hZF : M.Models ZF) {A B F : M.Domain}
   have read x y : φ.denote ρ x y ↔ M.PairMember I x y F := by
     simp only [schema_eval, φ]
     exact Formula.satisfies_orderedPairMem_iff I ..
-  obtain ⟨G, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φ ρ
+  obtain_dep ⟨G, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φ ρ
     (fun x hx => (h.2.2 x hx).imp fun y hy => (read x y).mpr hy.2)
     (fun x _ y z hy hz => h.1.2 x y z ((read x y).mp hy) ((read x z).mp hz))
     (fun x y _ hy => h.output_mem_of_pairMember ((read x y).mp hy))

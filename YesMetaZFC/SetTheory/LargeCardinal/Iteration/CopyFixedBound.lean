@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两侧真实传递呈示中的共同层图及端点具有相同背景对象。 -/
 theorem Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d : M.Domain}
@@ -45,7 +45,7 @@ theorem Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d : M.Domain}
       (mx.2 x L).mpr ⟨xt L h.left_rank.1 x hx,h.left_rank.1,hx⟩,
       (fixed x x).mpr ⟨hxU,rfl⟩⟩)).2.2
   · intro hx
-    obtain ⟨a,_,ha,ax⟩ := (h.endpoint.2.2 x).mp
+    obtain_dep ⟨a,_,ha,ax⟩ := (h.endpoint.2.2 x).mp
       ((my.2 x l).mpr ⟨yt l h.right_rank.1 x hx,h.right_rank.1,hx⟩)
     exact ((fixed a x).mp ax).2.symm ▸ ((mx.2 a L).mp ha).2.2
 
@@ -56,8 +56,8 @@ theorem It_pnice_d.active_prefix_l {ω c T Q G E L n ρ : M.Domain}
       ∃ X R, Smem_d I a X R ∧ M.TransitiveSet X := by
   let normal a := ∃ X R, Smem_d I a X R ∧ M.TransitiveSet X
   have normalized i μ a (hi : Rd_entry_d i μ L) (ha : Rd_entry_d i a Q) : normal a := by
-    obtain ⟨p,κ,F,hp,pay⟩ := (nice.levels i μ).mp hi
-    obtain ⟨b,X,R,hb,model,trans,_,_⟩ := nice.exactness i p κ μ F hp pay
+    obtain_dep ⟨p,κ,F,hp,pay⟩ := (nice.levels i μ).mp hi
+    obtain_dep ⟨b,X,R,hb,model,trans,_,_⟩ := nice.exactness i p κ μ F hp pay
     exact nice.tree.diagram.model_function.2 i b a hb ha ▸ ⟨X,R,model,trans⟩
   let η : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
   let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ i a,
@@ -78,14 +78,14 @@ theorem It_pnice_d.active_prefix_l {ω c T Q G E L n ρ : M.Domain}
       intro i a hi ha
       exact hi.elim (fun eq => Or.inr (eq ▸ ha)) (fun hi => (empty i hi).elim)
     · intro j hj ih k succ
-      obtain ⟨k',step,hk'⟩ := nice.tree.omega.1.2 j hj
+      obtain_dep ⟨k',step,hk'⟩ := nice.tree.omega.1.2 j hj
       have hk : M.mem k ω := step.eq hZF.1 succ ▸ hk'
       have keep a (ha : Rd_entry_d j a Q) : normal a ∨ Rd_entry_d k a Q := by
         classical
         by_cases act : ∃ μ, Rd_entry_d j μ L
         · obtain ⟨μ,hμ⟩ := act
           exact Or.inl (normalized j μ a hμ ha)
-        · obtain ⟨_,b,_,d,_,p,_,hb,_,hd,_,hp,move⟩ := nice.tree.steps j k hk succ
+        · obtain_dep ⟨_,b,_,d,_,p,_,hb,_,hd,_,hp,move⟩ := nice.tree.steps j k hk succ
           rcases move with ⟨_,_,eq,_⟩ | ⟨κ,μ,F,_,_,_,_,pay,_⟩
           · have eq' := nice.tree.diagram.model_function.2 j b a hb ha
             exact Or.inr (eq' ▸ eq ▸ hd)
@@ -111,7 +111,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 真实活动行自动提供历史最大界及严格支撑比较，不把比较另作假设。 -/
 theorem Ic_history_d.fixed_bound_l
@@ -123,13 +123,13 @@ theorem Ic_history_d.fixed_bound_l
     ∃ χ, Ic_bound_d I H Q N R σ n χ ∧ Rd_entry_d χ ρ R := by
   have hw := nice.tree.omega
   have qf := nice.tree.diagram.model_function
-  obtain ⟨p,κ,F,hp,pay⟩ := (nice.levels n ρ).mp active
-  obtain ⟨c',N',R',qc',model,trans,strong,card⟩ := nice.exactness n p κ ρ F hp pay
+  obtain_dep ⟨p,κ,F,hp,pay⟩ := (nice.levels n ρ).mp active
+  obtain_dep ⟨c',N',R',qc',model,trans,strong,card⟩ := nice.exactness n p κ ρ F hp pay
   have eq := qf.2 n c' c qc' qc
   subst c'
-  obtain ⟨eqN,eqR⟩ := smdl_unique_l I model.1 mn
+  obtain_dep ⟨eqN,eqR⟩ := smdl_unique_l I model.1 mn
   subst N' R'
-  obtain ⟨ωN,ρN,card⟩ := card
+  obtain_dep ⟨ωN,ρN,card⟩ := card
   have ωρ : M.mem ω ρ := ((Formula.satisfies_conj_iff ..).mp card).1
   have ord : M.IsOrdinal ρ := strong.2.2.2.2.1
   obtain ⟨χ,bound⟩ := hist.height_bound_l hZF top hw hn qf qc mn
@@ -140,17 +140,17 @@ theorem Ic_history_d.fixed_bound_l
   rcases bound.origin with empty | ⟨i,hi,height⟩
   · exact ord.empty_mem_of_nonempty (ZF.modelsKP hZF) ⟨ω,ωρ⟩ (fun x hx =>
       empty x (trans χ χN x hx) ((model.2 x χ).mpr ⟨trans χ χN x hx,χN,hx⟩))
-  · obtain ⟨_,X,A,π,z,Z,α,B',u',U',β',d,e,S,μ,φ,V,W,D,t,ai,an,qi,qn,mx,mn',common⟩ := height
+  · obtain_dep ⟨_,X,A,π,z,Z,α,B',u',U',β',d,e,S,μ,φ,V,W,D,t,ai,an,qi,qn,mx,mn',common⟩ := height
     have eq := qf.2 n e c qn qc
     subst e
-    obtain ⟨X',S',old,xt⟩ := nice.active_prefix_l hZF hn active i d (Or.inr hi) qi
-    obtain ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
+    obtain_dep ⟨X',S',old,xt⟩ := nice.active_prefix_l hZF hn active i d (Or.inr hi) qi
+    obtain_dep ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
     subst X' S'
     have endpoint : μ = χ := common.common.mem_endpoint_l hZF old model xt trans
-    obtain ⟨d',qd',_,row⟩ := hist.row_l hZF ai
+    obtain_dep ⟨d',qd',_,row⟩ := hist.row_l hZF ai
     have eq := qf.2 i d' d qd' qi
     subst d'
-    obtain ⟨S',SA,_,a,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
+    obtain_dep ⟨S',SA,_,a,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
     have eq := (smdl_unique_l I mx' mx).2
     subst S'
     rcases hist.past i n X A π z Z α N B' σ u' U' β' ai an hi with
@@ -171,8 +171,8 @@ theorem Ic_history_d.fixed_bound_l
       subst S'
       have eq := (smdl_unique_l I mn'' mn).2
       subst R'
-      obtain ⟨_,_,_,own⟩ := hist.row_l hZF an
-      obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,copy⟩ := own
+      obtain_dep ⟨_,_,_,own⟩ := hist.row_l hZF an
+      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,copy⟩ := own
       have equal := (common.height_unique_l hZF same hw mx ma map copy.1).1
       have χν : χ = ν := endpoint.symm.trans equal
       exact χν.symm ▸ nice.increasing k n ν ρ hν active kn

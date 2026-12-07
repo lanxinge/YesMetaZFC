@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在内部集合 A 上，外部谓词有带有限对象参数的一阶定义。 -/
-def Pred_def_on_d (A : M.Domain) (P : M.Domain → Prop) : Prop :=
+noncomputable def Pred_def_on_d (A : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∃ n, ∃ φ : UnarySchema n, ∃ ρ : Env M n,
     ∀ x, M.mem x A → (φ.denote ρ x ↔ P x)
 
@@ -32,7 +32,7 @@ theorem pred_def_on_iff_trace_l (sep : Sep_schema_d M) {A : M.Domain} {P : M.Dom
     exact (h x).trans ⟨And.right, fun hp => ⟨hx, hp⟩⟩
 
 /-- 在内部定义域 A 上，外部函数的逐点等式有一阶定义。 -/
-def Fn_def_on_d (A : M.Domain) (f : {x // M.mem x A} → M.Domain) : Prop :=
+noncomputable def Fn_def_on_d (A : M.Domain) (f : {x // M.mem x A} → M.Domain) : Prop :=
   ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
     ∀ x (hx : M.mem x A) y, (φ.denote ρ x y ↔ y = f ⟨x, hx⟩)
 
@@ -46,9 +46,9 @@ theorem fn_def_on_iff_graph_l (Z : M.Models ZF)
     have total x (hx : M.mem x A) : ∃ y, φ.denote ρ x y := ⟨f ⟨x, hx⟩, (h x hx (f ⟨x, hx⟩)).mpr rfl⟩
     obtain ⟨B, hB⟩ := ZF.collection_exists_d Z φ ρ A total
     have image x (hx : M.mem x A) : M.mem (f ⟨x, hx⟩) B := by
-      obtain ⟨y, hy, hy'⟩ := hB x hx
+      obtain_dep ⟨y, hy, hy'⟩ := hB x hx
       exact ((h x hx y).mp hy') ▸ hy
-    obtain ⟨F, hF, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
+    obtain_dep ⟨F, hF, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
       (fun x hx y z hy hz => ((h x hx y).mp hy).trans ((h x hx z).mp hz).symm)
       (fun x y hx hy => ((h x hx y).mp hy).symm ▸ image x hx)
     exact ⟨B, F, hF, fun x y => (read x y).trans
@@ -76,7 +76,7 @@ theorem enumerated_no_pred_trace_l (K : M.Models KP) {ω : M.Domain} (hω : M.Is
   have diag : M.mem x (e n) ↔ ¬ M.mem x (e n) := by
     constructor
     · intro h
-      obtain ⟨k, kx, no⟩ := ((hB x).mp h).2
+      obtain_dep ⟨k, kx, no⟩ := ((hB x).mp h).2
       exact num_injective_l K kx nx ▸ no
     · exact fun no => (hB x).mpr ⟨xω, n, nx, no⟩
   have no : ¬ M.mem x (e n) := fun h => diag.mp h h
@@ -86,10 +86,10 @@ theorem enumerated_no_pred_trace_l (K : M.Models KP) {ω : M.Domain} (hω : M.Is
 theorem zfc_no_pred_trace_l :
     ∃ M : Structure.{1}, M.Models ZFC ∧ ∃ ω, M.IsOmega ω ∧ ∃ P : M.Domain → Prop,
       ¬ (∃ B, ∀ x, M.mem x B ↔ M.mem x ω ∧ P x) ∧ ¬ Pred_def_on_d ω P := by
-  obtain ⟨M, Z, _, e, onto⟩ := countable_ground_l
+  obtain_dep ⟨M, Z, _, e, onto⟩ := countable_ground_l
   have ZF₀ := ZFC.models_zf_l Z
   obtain ⟨ω, hω⟩ := ZF.exists_omega ZF₀
   obtain ⟨P, no⟩ := enumerated_no_pred_trace_l (ZF.modelsKP ZF₀) hω e onto
-  exact ⟨M, Z, ω, hω, P, no, fun h => no ((pred_def_on_iff_trace_l (ZF.separates_l ZF₀)).mp h)⟩
+  exact_pack ⟨M, Z, ω, hω, P, no, fun h => no ((pred_def_on_iff_trace_l (ZF.separates_l ZF₀)).mp h)⟩
 
 end YesMetaZFC.SetTheory

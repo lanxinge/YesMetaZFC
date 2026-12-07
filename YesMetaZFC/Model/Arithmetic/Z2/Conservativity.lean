@@ -10,10 +10,10 @@ namespace YesMetaZFC.Model.Arithmetic.Z2.NumberExtension
 open Logic FirstOrder
 open Logic.Arithmetic.PA.Translation renaming formula_m → image_m
 set_option autoImplicit false
-local notation "σ" => Logic.Arithmetic.signature_m
-local notation "τ" => Logic.Arithmetic.Z2.signature_m
+local_alias "σ" => Logic.Arithmetic.signature_m
+local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
-def extend_m (V : Theory τ) (T : Theory σ) : Theory τ :=
+noncomputable def extend_m (V : Theory τ) (T : Theory σ) : Theory τ :=
   Theory.union V (fun ψ => ∃ φ, T φ ∧ image_m φ = ψ)
 
 variable {U : Theory σ} {V : Theory τ}
@@ -38,7 +38,7 @@ theorem relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ} {�
     have hd : Derives (Theory.union U T) [] (Metatheory.Formula.forall_close ψ) := by
       apply FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule Arithmetic.Completeness.coding_m)
       intro M hM
-      obtain ⟨C, hC, base⟩ := expand M (fun θ hθ => hM θ (Or.inl hθ))
+      obtain_dep ⟨C, hC, base⟩ := expand M (fun θ hθ => hM θ (Or.inl hθ))
       have hv : Theory.Models (set_structure_l M C hC) (extend_m V T) := by
         rintro χ (hχ | ⟨θ, hθ, rfl⟩)
         · exact base χ hχ

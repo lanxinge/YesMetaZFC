@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxEncode
+import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 当前内核项解码的反向规范性 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxDecode
@@ -73,16 +74,16 @@ theorem term_encode_of_decode (bound free : SetContext) (input : Tree) (result :
   fun_cases term bound free input
   case case1 indexTree | case2 indexTree =>
     rw [term.eq_def] at h
-    obtain ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨entry, hEntry, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨entry, hEntry, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [(scalar_eq_some indexTree index).mp hIndex]
     simp [variable_index hEntry]
   case case3 symbolTree trees =>
     rw [term.eq_def] at h
-    obtain ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
-    obtain ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [application_encode, function_index hSymbol,
       arguments_encode_of_decode bound free _ trees args hArgs, (scalar_eq_some symbolTree index).mp hIndex]
@@ -102,8 +103,8 @@ theorem arguments_encode_of_decode (bound free sorts : SetContext) (input : List
     cases input with
     | nil => cases h
     | cons head tail =>
-      obtain ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨terms, hTerms, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+      obtain_dep ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
+      obtain_dep ⟨terms, hTerms, hResult⟩ := Option.bind_eq_some_iff.mp hRest
       cases hResult
       simp only [SyntaxEncode.argumentsList]
       rw [term_encode_of_decode bound free head headTerm hHead,
@@ -128,30 +129,30 @@ theorem formula_encode_of_decode (bound free : SetContext) (input : Tree) (resul
     rfl
   case case3 symbolTree trees =>
     rw [formula.eq_def] at h
-    obtain ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
-    obtain ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [relation_index hSymbol, arguments_encode_of_decode bound free _ trees args hArgs,
       (scalar_eq_some symbolTree index).mp hIndex]
   case case4 left right =>
     rw [formula.eq_def] at h
-    obtain ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [term_encode_of_decode bound free left a hA, term_encode_of_decode bound free right b hB]
   case case5 body | case10 body | case11 body =>
     rw [formula.eq_def] at h
-    obtain ⟨a, hA, hResult⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨a, hA, hResult⟩ := Option.bind_eq_some_iff.mp h
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [formula_encode_of_decode _ free body a hA]
   case case6 left right | case7 left right | case8 left right | case9 left right =>
     rw [formula.eq_def] at h
-    obtain ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [formula_encode_of_decode bound free left a hA, formula_encode_of_decode bound free right b hB]

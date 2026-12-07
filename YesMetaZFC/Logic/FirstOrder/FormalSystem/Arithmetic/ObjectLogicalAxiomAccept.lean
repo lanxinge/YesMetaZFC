@@ -27,7 +27,7 @@ theorem accept_shape (shape : Shape) (hShape : shape ∈ shapes) (values : Fin s
     (fun i => shape.head.variable_le values (head_variables shape hShape i)), rfl, hQueries⟩
 
 /-- 命题公理的参数列统一满足完整公式语法查询。 -/
-private def formulaValues {free : SetContext} {count : Nat}
+private noncomputable def formulaValues {free : SetContext} {count : Nat}
     (formulas : Fin count → SetOpenFormula free) : Fin (count + 1) → Nat :=
   Fin.cases free.length (fun i => treeValue (SyntaxEncode.formula (formulas i)))
 

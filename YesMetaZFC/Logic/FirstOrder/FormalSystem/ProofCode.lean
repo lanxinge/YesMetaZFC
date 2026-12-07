@@ -1,4 +1,3 @@
-import Lean
 /-!
 # Hilbert 证明序列的可计算编码
 本模块只保留证明序列的外部自然数编码，不定义对象层的理论成员证明谓词。Gödel 配对值严格
@@ -19,7 +18,7 @@ namespace ProofCode
 
 /-! ## Gödel 配对 -/
 /-- 对象语言 Gödel 配对函数在标准自然数上的可计算值。 -/
-def godel_pair_value (left right : Nat) :
+noncomputable def godel_pair_value (left right : Nat) :
     Nat :=
   if left < right then
     right ^ 2 + left
@@ -164,7 +163,7 @@ Gödel 反配对的一步。
 坐标严格按配对值的平方壳层顺序推进：先枚举
 `(0,k), …, (k-1,k)`，再枚举 `(k,0), …, (k,k)`。
 -/
-def godel_unpair_next : Nat × Nat → Nat × Nat
+noncomputable def godel_unpair_next : Nat × Nat → Nat × Nat
   | (left, right) =>
       if left < right then
         if left + 1 < right then
@@ -179,7 +178,7 @@ def godel_unpair_next : Nat × Nat → Nat × Nat
 规范 Gödel 反配对的可计算实现。
 从 `(0,0)` 出发逐步遍历平方壳层，因此不使用经典选择，也不依赖平方根。
 -/
-def godel_unpair_value : Nat → Nat × Nat
+noncomputable def godel_unpair_value : Nat → Nat × Nat
   | 0 => (0, 0)
   | code + 1 =>
       godel_unpair_next (godel_unpair_value code)
@@ -283,7 +282,7 @@ theorem godel_unpair_value_right_le (code : Nat) : (godel_unpair_value code).2 �
     _ = code := godel_unpair_value_spec code
 /-! ## 自然数有限序列折叠 -/
 /-- 数值序列编码的一步。 -/
-def nat_sequence_code_step (accumulator item : Nat) :
+noncomputable def nat_sequence_code_step (accumulator item : Nat) :
     Nat :=
   Nat.succ (godel_pair_value accumulator item)
 /-- 每次序列折叠都严格增大当前累积代码。 -/
@@ -296,11 +295,11 @@ theorem item_lt_nat_sequence_code_step (accumulator item : Nat) :
     item < nat_sequence_code_step accumulator item := by
   exact Nat.lt_succ_of_le (right_le_godel_pair_value accumulator item)
 /-- 从给定初值开始，按原顺序折叠自然数有限序列。 -/
-def nat_sequence_code_from (seed : Nat) (sequence : List Nat) :
+noncomputable def nat_sequence_code_from (seed : Nat) (sequence : List Nat) :
     Nat :=
   sequence.foldl nat_sequence_code_step seed
 /-- 自然数有限序列的规范证明码值。 -/
-def nat_sequence_code_value (sequence : List Nat) :
+noncomputable def nat_sequence_code_value (sequence : List Nat) :
     Nat :=
   nat_sequence_code_from 0 sequence
 /-- 从任意初值开始折叠后，最终代码不小于初值。 -/
@@ -364,7 +363,7 @@ theorem mem_lt_nat_sequence_code_value
     item < nat_sequence_code_value sequence := by
   exact mem_lt_nat_sequence_code_from (seed := 0) hItem
 /-- 为单射证明使用的逆序递归视图。 -/
-private def nat_sequence_reverse_code_from (seed : Nat) :
+private noncomputable def nat_sequence_reverse_code_from (seed : Nat) :
     List Nat → Nat
   | [] => seed
   | item :: rest =>
@@ -411,14 +410,14 @@ theorem nat_sequence_code_value_append_singleton (sequence : List Nat) (item : N
 从给定初值开始的规范前缀编码轨迹。
 轨迹第 `i` 项是源序列前 `i` 项的折叠值，因此轨迹总比源序列多一个位置。
 -/
-def nat_sequence_code_trace_from (seed : Nat) :
+noncomputable def nat_sequence_code_trace_from (seed : Nat) :
     List Nat → List Nat
   | [] => [seed]
   | item :: rest =>
       seed ::
         nat_sequence_code_trace_from (nat_sequence_code_step seed item) rest
 /-- 从初值 `0` 开始的规范自然数序列编码轨迹。 -/
-def nat_sequence_code_trace (sequence : List Nat) :
+noncomputable def nat_sequence_code_trace (sequence : List Nat) :
     List Nat :=
   nat_sequence_code_trace_from 0 sequence
 /-- 原递归轨迹与通用列表扫描相同，后续结构性质复用扫描代数。 -/
@@ -612,7 +611,7 @@ theorem nat_sequence_code_value_injective :
 非零代码先去掉外层后继，再反配对为旧累积值与末项；旧累积值严格小于当前代码，
 故该定义按代码良基递归终止。结果按末项追加恢复原来的正向折叠顺序。
 -/
-def nat_sequence_decode :
+noncomputable def nat_sequence_decode :
     Nat → List Nat
   | 0 => []
   | code + 1 =>
@@ -658,7 +657,7 @@ inductive NatSequenceCodeFrom :
         NatSequenceCodeFrom (nat_sequence_code_step seed item) rest code) :
       NatSequenceCodeFrom seed (item :: rest) code
 /-- 以 `0` 为初值的规范自然数序列编码关系。 -/
-abbrev NatSequenceCode (sequence : List Nat) (code : Nat) :
+noncomputable abbrev NatSequenceCode (sequence : List Nat) (code : Nat) :
     Prop :=
   NatSequenceCodeFrom 0 sequence code
 /-- 递归图恰好表示可计算的左折叠函数。 -/
@@ -722,11 +721,11 @@ theorem natseq_code_injective
   exact hLeft.symm.trans hRight
 /-! ## 证明序列折叠 -/
 /-- 从给定初值开始逐行编码证明序列。 -/
-def proof_sequence_code_from (seed : Nat) (sequence : List (List Nat)) :
+noncomputable def proof_sequence_code_from (seed : Nat) (sequence : List (List Nat)) :
     Nat :=
   nat_sequence_code_from seed (sequence.map nat_sequence_code_value)
 /-- 逐行编码后再编码整条有限证明序列。 -/
-def proof_sequence_code_value (sequence : List (List Nat)) :
+noncomputable def proof_sequence_code_value (sequence : List (List Nat)) :
     Nat :=
   proof_sequence_code_from 0 sequence
 
@@ -755,11 +754,11 @@ theorem proof_sequence_code_value_append_singleton
 每一行先取一维规范代码，再复用自然数序列的前缀折叠轨迹；因此该定义与
 `proof_sequence_code_step_condition` 的两级见证结构逐步对应。
 -/
-def proof_sequence_code_trace_from (seed : Nat) (sequence : List (List Nat)) :
+noncomputable def proof_sequence_code_trace_from (seed : Nat) (sequence : List (List Nat)) :
     List Nat :=
   nat_sequence_code_trace_from seed (sequence.map nat_sequence_code_value)
 /-- 初值为零的规范二维证明序列编码轨迹。 -/
-def proof_sequence_code_trace (sequence : List (List Nat)) :
+noncomputable def proof_sequence_code_trace (sequence : List (List Nat)) :
     List Nat :=
   proof_sequence_code_trace_from 0 sequence
 /-- 二维规范轨迹的长度恰为证明序列长度加一。 -/
@@ -925,7 +924,7 @@ theorem proof_sequence_code_value_injective :
 先把外层代码解为逐行自然数代码，再逐项复用一维解码。该定义与证明码的两层折叠
 结构完全一致，可作为任意对象层证明序列见证的 canonical 比较目标。
 -/
-def proof_sequence_decode (code : Nat) :
+noncomputable def proof_sequence_decode (code : Nat) :
     List (List Nat) := (nat_sequence_decode code).map
     nat_sequence_decode
 /-- 规范二维解码再编码恢复原证明码。 -/
@@ -961,7 +960,7 @@ inductive HilbertLineCertificateCode where
   deriving DecidableEq
 
 /-- 证明行证书标签的自然数编码。 -/
-def HilbertLineCertificateCode.value :
+noncomputable def HilbertLineCertificateCode.value :
     HilbertLineCertificateCode → Nat
   | .logical certificateCode =>
       godel_pair_value 0 certificateCode
@@ -972,7 +971,7 @@ def HilbertLineCertificateCode.value :
         (godel_pair_value implicationIndex premiseIndex)
 
 /-- 从自然数恢复行证书标签及其自然数载荷。 -/
-def HilbertLineCertificateCode.decode (code : Nat) :
+noncomputable def HilbertLineCertificateCode.decode (code : Nat) :
     Option HilbertLineCertificateCode :=
   let pair := godel_unpair_value code
   if pair.1 = 0 then
@@ -1009,7 +1008,7 @@ inductive ProofSequenceCodeFrom :
           rest code) :
       ProofSequenceCodeFrom seed (row :: rest) code
 /-- 以 `0` 为初值的规范二维证明序列编码关系。 -/
-abbrev ProofSequenceCode (sequence : List (List Nat)) (code : Nat) :
+noncomputable abbrev ProofSequenceCode (sequence : List (List Nat)) (code : Nat) :
     Prop :=
   ProofSequenceCodeFrom 0 sequence code
 /-- 二维递归图恰好表示逐行编码后的可计算左折叠。 -/

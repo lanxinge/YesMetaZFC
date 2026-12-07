@@ -15,7 +15,7 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 同一共同入腿在旧行表上的定义域与逐列理想运输。 -/
-def Cl_native_limit_move_d {M : Structure.{u}} (k : M.Models KP)
+noncomputable def Cl_native_limit_move_d {M : Structure.{u}} (k : M.Models KP)
     (ω z E Qs H As J' V D : M.Domain) : Prop :=
   ∀ t j δ a F N J X, Rd_entry_d t j D → Cl_countable_rows_native_d k ω z δ a E F N J X →
     Rd_entry_d t δ H → Rd_entry_d t a As →
@@ -76,47 +76,47 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
   have pull {F : W.Domain} {x y : M.Domain} (xy : Rd_entry_d x y (e F)) :=
     cl_image_entry_pull_l K k e ei full xy
   have fnImage {A B f : W.Domain} (fn : Fn0_d A B f) := image_fn0_weak_l k K.1 e ei full fn
-  obtain ⟨T,Qs,Gs,H,As,L,U,C,run,lim',_,h,keep,ctab,ambient,count⟩ :=
+  obtain_dep ⟨T,Qs,Gs,H,As,L,U,C,run,lim',_,h,keep,ctab,ambient,count⟩ :=
     P.tape_limit_cones_l CM wω zz wf hw zero hΩ chain roots lim scale tape
-  obtain ⟨B,tr,cB⟩ := cl_branch_transitive_cover_l k limκ P.circle.branch C
-  obtain ⟨D,legs⟩ := cl_limit_legs_collect_l k sep scale.inside uniform tr cB
+  obtain_dep ⟨B,tr,cB⟩ := cl_branch_transitive_cover_l k limκ P.circle.branch C
+  obtain_dep ⟨D,legs⟩ := cl_limit_legs_collect_l k sep scale.inside uniform tr cB
   have legImage := cl_limit_legs_image_l K k e ei full legs
-  obtain ⟨β₁,b₁,F₁,N₁,J₁,V₁,core,ob,_,_,sup,higher,params,fans,moves,comp,cover⟩ :=
+  obtain_dep ⟨β₁,b₁,F₁,N₁,J₁,V₁,core,ob,_,_,sup,higher,params,fans,moves,comp,cover⟩ :=
     h.toCl_stage_columns_d.simultaneous_limit_l CM wf nw zz₀ hΩ₀ lim' h.linear
       h.heights.1 h.heights.2 h.common_keys.1 h.small h.strict chain ambient legImage
-  obtain ⟨V,range⟩ := cl_limit_leg_range_l k (D := D)
+  obtain_dep ⟨V,range⟩ := cl_limit_leg_range_l k (D := D)
   have eV : e V = V₁ := Z.1.eq_of_same_members _ _ fun y => by
     constructor
     · intro hy
       obtain ⟨y,hy₀,rfl⟩ := (full V y).mp hy
-      obtain ⟨t,j,x,tj,xy⟩ := (range y).mp hy₀
+      obtain_dep ⟨t,j,x,tj,xy⟩ := (range y).mp hy₀
       exact (cover (e y)).mpr ⟨e t,e j,e x,(rd t j D).mp tj,(rd x y j).mp xy⟩
     · intro hy
-      obtain ⟨t,j,x,tj,xy⟩ := (cover y).mp hy
-      obtain ⟨t,j,tj₀,rfl,rfl⟩ := pull tj
-      obtain ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
+      obtain_dep ⟨t,j,x,tj,xy⟩ := (cover y).mp hy
+      obtain_dep ⟨t,j,tj₀,rfl,rfl⟩ := pull tj
+      obtain_dep ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
       exact mem.mpr ((range y).mpr ⟨t,j,x,tj₀,xy₀⟩)
   have oldImage {δ a F₀ N J X : W.Domain} (rows : Cl_countable_rows_native_d k ω₀ z₀ δ a E F₀ N J X) :=
     (cl_countable_rows_iff_l CM wf nw roots₀).mp (cl_countable_rows_image_l K k e ei full rows)
   have view := cl_stage_run_native_view_l k run
   obtain ⟨t,ht₀⟩ := lim.2.1
-  obtain ⟨δ,a,F₀,N,J,X,rows,tδ,ta,charts⟩ := view.stage t ht₀
+  obtain_dep ⟨δ,a,F₀,N,J,X,rows,tδ,ta,charts⟩ := view.stage t ht₀
   have chartImage {t N : W.Domain}
       (charts : ∀ i Q, Rd_entry_d i Q Qs → ∃ c Y R, Rd_entry_d i Y N ∧
         Rd_entry_d t c Q ∧ Smem_d (kp_pair_l k) c Y R)
       {i Q : M.Domain} (iq : Rd_entry_d i Q (e Qs)) :
       ∃ c Y R, Rd_entry_d i Y (e N) ∧ Rd_entry_d (e t) c Q ∧ Smem_d I c Y R := by
-    obtain ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
-    obtain ⟨c,Y,R,iy,tc,sm⟩ := charts i Q iq₀
-    exact ⟨e c,e Y,e R,(rd i Y N).mp iy,(rd t c Q).mp tc,image_smem_l e ei full k K sm⟩
-  obtain ⟨j,tj⟩ := (legs.domain t).mp ht₀
-  obtain ⟨jf,jβ,jb,_,ideals,_,models⟩ := moves (e t) (e j) ((rd t j D).mp tj) (e δ) (e a) (e F₀)
+    obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
+    obtain_dep ⟨c,Y,R,iy,tc,sm⟩ := charts i Q iq₀
+    exact_pack ⟨e c,e Y,e R,(rd i Y N).mp iy,(rd t c Q).mp tc,image_smem_l e ei full k K sm⟩
+  obtain_dep ⟨j,tj⟩ := (legs.domain t).mp ht₀
+  obtain_dep ⟨jf,jβ,jb,_,ideals,_,models⟩ := moves (e t) (e j) ((rd t j D).mp tj) (e δ) (e a) (e F₀)
     (e N) (e J) (e X) (oldImage rows) ((rd t δ H).mp tδ) ((rd t a As).mp ta) (fun _ _ => chartImage charts)
-  obtain ⟨δ₀,β,δβ,ed,eβ⟩ := pull jβ
+  obtain_dep ⟨δ₀,β,δβ,ed,eβ⟩ := pull jβ
   have δβ : Rd_entry_d δ β j := ei ed ▸ δβ
   have jfn : Fn0_d X V j := (image_fn0_weak_iff_l k K.1 e ei full).mpr
     (fn0_of_function_l K (eV.symm ▸ jf.1))
-  obtain ⟨N',J',b,nf,jId,ab,nRead,jRead⟩ := cl_common_row_columns_l k wo rows
+  obtain_dep ⟨N',J',b,nf,jId,ab,nRead,jRead⟩ := cl_common_row_columns_l k wo rows
     ((oldImage rows).toCl_row_core_d.ideal_source_l CM k e ei full rows) jfn
   have eb : e b = b₁ := jf.1.1.2 (e a) (e b) b₁ ((rd a b j).mp ab) jb
   have matchFn {A : W.Domain} {A' : M.Domain} (af : Fn0_d ω₀ V A)
@@ -126,31 +126,31 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
     intro i y
     constructor
     · intro iy
-      obtain ⟨i,y,iy₀,rfl,rfl⟩ := pull iy
+      obtain_dep ⟨i,y,iy₀,rfl,rfl⟩ := pull iy
       exact matchAt i y iy₀
     · intro iy
       obtain ⟨i,iw,rfl⟩ := (full ω₀ i).mp ((target.2 i).mpr ⟨y,iy⟩)
-      obtain ⟨x,_,ix⟩ := af.2.1 i iw
+      obtain_dep ⟨x,_,ix⟩ := af.2.1 i iw
       exact target.1.2 (e i) (e x) y (matchAt i x ix) iy ▸ (rd i x A).mp ix
   have eN : e N' = N₁ := matchFn nf core.models (by
     intro i Y iy
-    obtain ⟨X,ix,xy⟩ := (nRead i Y).mp iy
-    obtain ⟨A,ia⟩ := (core.models.2 (e i)).mp (mem.mpr (nf.bound_l iy).1)
+    obtain_dep ⟨X,ix,xy⟩ := (nRead i Y).mp iy
+    obtain_dep ⟨A,ia⟩ := (core.models.2 (e i)).mp (mem.mpr (nf.bound_l iy).1)
     exact jf.1.1.2 (e X) A (e Y) (models (e i) (e X) A ((rd i X N).mp ix) ia).1 ((rd X Y j).mp xy) ▸ ia)
   have eJ : e J' = J₁ := matchFn jId core.ideals (by
     intro i B ib
-    obtain ⟨A,ia,ab⟩ := (jRead i B).mp ib
-    obtain ⟨C,ic⟩ := (core.ideals.2 (e i)).mp (mem.mpr (jId.bound_l ib).1)
+    obtain_dep ⟨A,ia,ab⟩ := (jRead i B).mp ib
+    obtain_dep ⟨C,ic⟩ := (core.ideals.2 (e i)).mp (mem.mpr (jId.bound_l ib).1)
     exact jf.1.1.2 (e A) C (e B) (ideals (e i) (e A) C ((rd i A J).mp ia) ic) ((rd A B j).mp ab) ▸ ic)
   have bound : Cl_row_core_d CM (e ω₀) Ω (e z₀) (e β) (e b) (e E) F₁ (e N') (e J') (e V) := by
     rw [eβ,eb,eN,eJ,eV]
     exact core
-  obtain ⟨F',_,new⟩ := cl_archives_native_l CM k e ei full uω nf jId chain nw bound
+  obtain_dep ⟨F',_,new⟩ := cl_archives_native_l CM k e ei full uω nf jId chain nw bound
   have union x : W.mem x V ↔ ∃ i Y, Rd_entry_d i Y N' ∧ W.mem x Y := by
     constructor
     · intro hx
-      obtain ⟨i,_,Y,iy,xy⟩ := (new.union (e x)).mp (mem.mpr hx)
-      obtain ⟨i,Y,iy₀,rfl,rfl⟩ := pull iy
+      obtain_dep ⟨i,_,Y,iy,xy⟩ := (new.union (e x)).mp (mem.mpr hx)
+      obtain_dep ⟨i,Y,iy₀,rfl,rfl⟩ := pull iy
       exact ⟨i,Y,iy₀,mem.mp xy⟩
     · rintro ⟨i,Y,iy,xy⟩
       exact mem.mp ((new.union (e x)).mpr ⟨e i,mem.mpr (nf.bound_l iy).1,e Y,(rd i Y N').mp iy,mem.mpr xy⟩)
@@ -158,27 +158,27 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
       (ig : Rd_entry_d i G Gs) (iy : Rd_entry_d i Y N') :
       ∃ v : Fin 4 → W.Domain, Rt_tuple_d v r ∧ v 1 = Y ∧ Smem_d (kp_pair_l k) (v 0) Y (v 2) ∧
         It_cone_d (kp_pair_l k) ω₀ α Q G (v 0) Y (v 2) (v 3) := by
-    obtain ⟨v,vt,_,sm,cone⟩ := ctab.row i r Q G ir iq ig
-    obtain ⟨w,wt,wy,_,_,_⟩ := fans (e i) (e r) (e Q) (e G) (e Y)
+    obtain_dep ⟨v,vt,_,sm,cone⟩ := ctab.row i r Q G ir iq ig
+    obtain_dep ⟨w,wt,wy,_,_,_⟩ := fans (e i) (e r) (e Q) (e G) (e Y)
       ((rd i r C).mp ir) ((rd i Q Qs).mp iq) ((rd i G Gs).mp ig) (eN ▸ (rd i Y N').mp iy)
     have eq := ei ((congrFun (rt_tuple_inj_l ((cl_tuple_image_l K.1 k.1 e ei full).mp vt) wt) 1).trans wy)
     exact ⟨v,vt,eq,eq ▸ sm,eq ▸ cone⟩
   have next (eq : ν = ω₀) : Cl_countable_rows_native_d k ω₀ z₀ β b E F' N' J' V ∧ W.mem β P.k := by
     have rowCount i Y (iy : Rd_entry_d i Y N') : W.CardinalLessOrEqual (kp_pair_l k) Y ω₀ := by
       have iw := (nf.bound_l iy).1
-      obtain ⟨r,ir⟩ := (ctab.domain i).mp iw
-      obtain ⟨Q,iq⟩ := (view.models.2 i).mp iw
-      obtain ⟨G,ig⟩ := (view.arrows.2 i).mp iw
-      obtain ⟨v,tag,hy,_,_⟩ := nativeFan ir iq ig iy
+      obtain_dep ⟨r,ir⟩ := (ctab.domain i).mp iw
+      obtain_dep ⟨Q,iq⟩ := (view.models.2 i).mp iw
+      obtain_dep ⟨G,ig⟩ := (view.arrows.2 i).mp iw
+      obtain_dep ⟨v,tag,hy,_,_⟩ := nativeFan ir iq ig iy
       exact hy ▸ eq ▸ count i r v ir tag
-    obtain ⟨A,g,square,pack⟩ := eq ▸ scale.packing
+    obtain_dep ⟨A,g,square,pack⟩ := eq ▸ scale.packing
     have βV := (jfn.bound_l δβ).2
-    obtain ⟨f,ff,onto⟩ := cl_countable_family_surjection_l k P.circle.choice nf rowCount union square pack βV
-    obtain ⟨id,ifn,idRead⟩ := fn0_identity_l k ω₀
+    obtain_dep ⟨f,ff,onto⟩ := cl_countable_family_surjection_l k P.circle.choice nf rowCount union square pack βV
+    obtain_dep ⟨id,ifn,idRead⟩ := fn0_identity_l k ω₀
     have wc : W.CardinalLessOrEqual (kp_pair_l k) ω₀ ω₀ :=
       ⟨id,fn0_function_l k ifn,fun x y z xz yz => ((idRead x z).mp xz).2.trans ((idRead y z).mp yz).2.symm⟩
-    obtain ⟨m,mi⟩ := co_relation_image_bound_l k (wo.isOrdinal k) wc (R := f)
-      (fun y hy => by obtain ⟨x,hx,xy⟩ := onto y hy; exact ⟨x,hx,xy⟩)
+    obtain_dep ⟨m,mi⟩ := co_relation_image_bound_l k (wo.isOrdinal k) wc (R := f)
+      (fun y hy => by obtain_dep ⟨x,hx,xy⟩ := onto y hy; exact ⟨x,hx,xy⟩)
       (fun x y z _ _ _ xy xz => (fn0_function_l k ff).1.2 x y z xy xz)
     have βo : W.IsOrdinal β := image_ordinal_reflect_l e ei full Z.1 (eβ.symm ▸ ob.1)
     have βVSub : W.MemberSubset β V := fun x hx => mem.mp (new.transitive (e β) (mem.mpr βV) (e x) (mem.mpr hx))
@@ -191,26 +191,26 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
     intro x
     constructor
     · intro hx
-      obtain ⟨t,δ,tδ,xd⟩ := (spec (e x)).mp (mem.mpr hx)
-      obtain ⟨t,δ,tδ₀,rfl,rfl⟩ := pull tδ
+      obtain_dep ⟨t,δ,tδ,xd⟩ := (spec (e x)).mp (mem.mpr hx)
+      obtain_dep ⟨t,δ,tδ₀,rfl,rfl⟩ := pull tδ
       exact ⟨t,δ,tδ₀,mem.mp xd⟩
     · rintro ⟨t,δ,tδ,xd⟩
       exact mem.mp ((spec (e x)).mpr ⟨e t,e δ,(rd t δ A).mp tδ,mem.mpr xd⟩)
-  refine ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,F',N',J',V,run,keep,h,ctab,ambient,legImage,new,next,
+  refine_pack ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,F',N',J',V,run,keep,h,ctab,ambient,legImage,new,next,
     (fun t δ tδ => mem.mp (eβ.symm ▸ higher (e t) (e δ) ((rd t δ H).mp tδ))),
     pullUnion (eβ.symm ▸ sup),pullUnion (eb.symm ▸ params),⟨ctab.domain,⟨legs.function,legs.domain⟩,?_,?_,?_⟩,?_,?_,?_⟩
   · intro i Q G r Y iq ig ir iy
-    obtain ⟨v,tag,eq,sm,cone⟩ := nativeFan ir iq ig iy
+    obtain_dep ⟨v,tag,eq,sm,cone⟩ := nativeFan ir iq ig iy
     exact ⟨v,tag,eq,sm,cone.toIt_embedding_d⟩
   · intro t j i Q G r Y c X R v tj iq ig ir iy tag tc sm
     have ht := (legs.domain t).mpr ⟨j,tj⟩
-    obtain ⟨δ,a,F,N,J,U,old,tδ,ta,charts⟩ := h.stage (e t) (mem.mpr ht)
-    obtain ⟨cs,X₀,R₀,ix,ts,src⟩ := charts (e i) (e Q) ((rd i Q Qs).mp iq)
+    obtain_dep ⟨δ,a,F,N,J,U,old,tδ,ta,charts⟩ := h.stage (e t) (mem.mpr ht)
+    obtain_dep ⟨cs,X₀,R₀,ix,ts,src⟩ := charts (e i) (e Q) ((rd i Q Qs).mp iq)
     have d := h.diagram (e i) (e Q) (e G) ((rd i Q Qs).mp iq) ((rd i G Gs).mp ig)
     have eqc := d.model_function.2 (e t) cs (e c) ts ((rd t c Q).mp tc)
     have eqX := (smdl_unique_l I (eqc ▸ src.1) (image_smdl_l e ei full k K sm)).1
-    obtain ⟨_,_,_,_,_,_,cols⟩ := moves (e t) (e j) ((rd t j D).mp tj) δ a F N J U old tδ ta charts
-    obtain ⟨image,Q₀,G₀,r₀,f₀,b₀,S₀,w,iq₀,ig₀,ir₀,tag₀,tf₀,tc₀,ms,wy,_,_,rest⟩ :=
+    obtain_dep ⟨_,_,_,_,_,_,cols⟩ := moves (e t) (e j) ((rd t j D).mp tj) δ a F N J U old tδ ta charts
+    obtain_dep ⟨image,Q₀,G₀,r₀,f₀,b₀,S₀,w,iq₀,ig₀,ir₀,tag₀,tf₀,tc₀,ms,wy,_,_,rest⟩ :=
       cols (e i) X₀ (e Y) ix (eN ▸ (rd i Y N').mp iy)
     have er := ambient.function.2 (e i) r₀ (e r) ir₀ ((rd i r C).mp ir)
     subst r₀
@@ -225,21 +225,21 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
     exact (rd x y f).trans ((ef ▸ eqX ▸ rest (e x) (e y)).trans (and_congr mem (rd x y j).symm))
   · intro t j δ a tj tδ ta
     have ht := (legs.domain t).mpr ⟨j,tj⟩
-    obtain ⟨δ₀,a₀,F,N,J,U,old,tδ₀,ta₀,charts⟩ := h.stage (e t) (mem.mpr ht)
+    obtain_dep ⟨δ₀,a₀,F,N,J,U,old,tδ₀,ta₀,charts⟩ := h.stage (e t) (mem.mpr ht)
     have ed := h.heights.1.2 (e t) δ₀ (e δ) tδ₀ ((rd t δ H).mp tδ)
     have ea := h.parameters.1.2 (e t) a₀ (e a) ta₀ ((rd t a As).mp ta)
-    obtain ⟨_,jβ,ja,fix,_,_,_⟩ := moves (e t) (e j) ((rd t j D).mp tj) δ₀ a₀ F N J U old tδ₀ ta₀ charts
+    obtain_dep ⟨_,jβ,ja,fix,_,_,_⟩ := moves (e t) (e j) ((rd t j D).mp tj) δ₀ a₀ F N J U old tδ₀ ta₀ charts
     exact ⟨(rd δ β j).mpr (ed ▸ eβ.symm ▸ jβ),(rd a b j).mpr (ea ▸ eb.symm ▸ ja),
       fun x hx => (rd x x j).mpr (fix (e x) (ed.symm ▸ mem.mpr hx))⟩
   · intro t j δ a F N J X tj rows tδ ta charts
-    obtain ⟨funj,_,_,_,ideal,_,_⟩ := moves (e t) (e j) ((rd t j D).mp tj) (e δ) (e a) (e F)
+    obtain_dep ⟨funj,_,_,_,ideal,_,_⟩ := moves (e t) (e j) ((rd t j D).mp tj) (e δ) (e a) (e F)
       (e N) (e J) (e X) (oldImage rows) ((rd t δ H).mp tδ) ((rd t a As).mp ta) (fun _ _ => chartImage charts)
     refine ⟨(image_fn0_weak_iff_l k K.1 e ei full).mpr (fn0_of_function_l K (eV.symm ▸ funj.1)),?_⟩
     intro i U U' iu iu'
     exact (rd U U' j).mpr (ideal (e i) (e U) (e U') ((rd i U J).mp iu) (eJ ▸ (rd i U' J').mp iu'))
   · intro t ht δ a F N J X old td ta charts
-    obtain ⟨j,tj⟩ := (legImage.domain t).mp ht
-    obtain ⟨_,_,_,_,_,kept,_⟩ := moves t j tj δ a F N J X old td ta charts
+    obtain_dep ⟨j,tj⟩ := (legImage.domain t).mp ht
+    obtain_dep ⟨_,_,_,_,_,kept,_⟩ := moves t j tj δ a F N J X old td ta charts
     change Cl_archive_prefix_d (e ω₀) (e z₀) δ a (e β) (e b) (e E)
     rw [eβ,eb]
     exact kept
@@ -250,8 +250,8 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
       (fn0_function_l K (fnImage gf)) (eV ▸ fn0_function_l K (fnImage jf)) (eV ▸ fn0_function_l K (fnImage lf))
     refine ⟨(fn0_function_l k jf).1.1,fun x z => ⟨?_,?_⟩⟩
     · intro xz
-      obtain ⟨y,xy,yz⟩ := (triangle.2 (e x) (e z)).mp ((rd x z j).mp xz)
-      obtain ⟨x',y,xy₀,ex,rfl⟩ := pull xy
+      obtain_dep ⟨y,xy,yz⟩ := (triangle.2 (e x) (e z)).mp ((rd x z j).mp xz)
+      obtain_dep ⟨x',y,xy₀,ex,rfl⟩ := pull xy
       exact ⟨y,ei ex ▸ xy₀,(rd y z l).mpr yz⟩
     · rintro ⟨y,xy,yz⟩
       exact (rd x z j).mpr ((triangle.2 (e x) (e z)).mpr ⟨e y,(rd x y g).mp xy,(rd y z l).mp yz⟩)
