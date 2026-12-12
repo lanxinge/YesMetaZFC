@@ -30,7 +30,7 @@ theorem row_quot_lower_mono_l (hZF : M.Models ZF) {α B R b D V N σ τ p q K ν
   have hwD := (k.splice q p c w hq hpq hcp.1 hcp.2.2 hw).1
   have hcw : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) c w α :=
     ⟨(k.rows c hcp.1).graph, row_splice_prefix_l (k.rows c hcp.1) hw⟩
-  apply k.tail w r c a hwD hr hcw har hca.2.2
+  refine_balance [k.tail, hca.2.2]
   intro d hdc
   obtain_dep ⟨e, hed, s, a', u, he⟩ := row_quot_decide_l hK hσK d (below_trans_l h.order hσK.1 hdc hcp)
   have hec := below_trans_l h.order hcp.1 hed hdc

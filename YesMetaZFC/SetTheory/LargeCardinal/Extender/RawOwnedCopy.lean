@@ -388,8 +388,8 @@ theorem eb_collapse_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L K X B 
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
       exact ⟨ha, hb, (edges a ha b hb).mp ⟨p, pair, hp⟩⟩
     · intro u v x y hu hv
-      exact member u (wc.function.bound_l hu).1 v (wc.function.bound_l hv).1
-        x (wc.function.bound_l hu).2 y (wc.function.bound_l hv).2 hu hv
+      balance [member, (wc.function.bound_l hu).1, (wc.function.bound_l hv).1,
+        (wc.function.bound_l hu).2, (wc.function.bound_l hv).2]
   · rintro ⟨J, P, G, U, R, pool, indices, hU, hR, hQ, he, range, rel, shape, edges, wc, member⟩
     exact_pack ⟨J, pool.indices, P, pool.powers, G, pool.functions, U, hU, R, hR, pool, indices, hQ, he,
       range, rel, shape, fun u hu v hv => (edges u v).trans ⟨fun h => h.2.2, fun h => ⟨hu, hv, h⟩⟩,

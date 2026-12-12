@@ -57,7 +57,7 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
       (d : ∀ B, M.mem B Q → M.MemberSubset B S → ∃ a, M.mem a E ∧ M.MemberSubset a B) :
       ∃ W, M.MemberSubset W E ∧ Id_part_d D J S W := by
     obtain_dep ⟨α,f,oα,ff,fo⟩ := enum E
-    exact id_part_of_enum_l kp sep power oα ff fo hQ hS sub d
+    balance [id_part_of_enum_l]
   let ρ : Env M 7 := ⟨fun i => [ω,D,J,S,H,ν,t].get i,fun _ => ω⟩
   let φ : BinarySchema 8 := {
     code := closedₛ part_first_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)

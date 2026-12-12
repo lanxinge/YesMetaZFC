@@ -16,10 +16,9 @@ theorem eq_or_mem_of_cardinalLessOrEqual
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {κ μ : ℳ.Domain} (hκ : ℳ.IsCardinal 𝕀 κ) (hμ : ℳ.IsCardinal 𝕀 μ) (hLessOrEqual : ℳ.CardinalLessOrEqual 𝕀 κ μ) :
     κ = μ ∨ ℳ.mem κ μ := by
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hκ.1 hμ.1 (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) κ μ) with
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hκ.1 hμ.1 with
     hSame | hκμ | hμκ
-  · exact Or.inl <| hZF.1.eq_of_same_members κ μ hSame
+  · exact Or.inl <| hSame
   · exact Or.inr hκμ
   · rcases hLessOrEqual with ⟨forward, hForward⟩
     rcases ZF.exists_inclusionInjection hZF 𝕀 (hκ.1.transitive μ hμκ) with
@@ -62,10 +61,9 @@ theorem isSetInjectionFromTo
     hFunction.input_mem_of_pairMember hSecond
   have hLengthOrdinal :=
     hCofinal.isIncreasing.1.1.1
-  rcases hLengthOrdinal.wellOrder.linear.compare
-      first hFirstLength second hSecondLength with
+  rcases hLengthOrdinal.compare_eq_l hZF.1 hFirstLength hSecondLength with
     hSame | hFirstSecond | hSecondFirst
-  · exact hZF.1.eq_of_same_members first second hSame
+  · exact hSame
   · have hSelf :=
       hCofinal.isIncreasing.2
         first hFirstLength second hSecondLength hFirstSecond
@@ -90,22 +88,20 @@ theorem isSetInjectionFromTo
 若 `inner` 在 `length` 中共尾，而 `outer` 在 `α` 中共尾，则函数复合
 `outer ∘ inner` 仍在 `α` 中共尾。
 -/
-theorem exists_composition
+theorem isCofinal_composition_l
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {outer inner outerLength innerLength α : ℳ.Domain} (hOuter :
+    {outer inner outerLength innerLength α composition : ℳ.Domain} (hOuter :
       ℳ.IsCofinalOrdinalSequence 𝕀
         outer outerLength α) (hInner :
       ℳ.IsCofinalOrdinalSequence 𝕀
-        inner innerLength outerLength) :
-    ∃ composition,
-      ℳ.IsCofinalOrdinalSequence 𝕀
-        composition innerLength α := by
+        inner innerLength outerLength)
+    (hCompositionFunction : ℳ.IsSetFunctionFromTo 𝕀 composition innerLength α)
+    (hCompositionPairs : ∀ x z, ℳ.PairMember 𝕀 x z composition ↔
+      ℳ.mem x innerLength ∧ ∃ y, ℳ.PairMember 𝕀 x y inner ∧ ℳ.PairMember 𝕀 y z outer) :
+    ℳ.IsCofinalOrdinalSequence 𝕀 composition innerLength α := by
   have hOuterFunction := hOuter.isSetFunctionFromTo
   have hInnerFunction := hInner.isSetFunctionFromTo
-  rcases ZF.exists_compositionFunction hZF 𝕀
-      hInnerFunction hOuterFunction with
-    ⟨composition, hCompositionFunction, hCompositionPairs⟩
   have hInnerLengthOrdinal :=
     hInner.isIncreasing.1.1.1
   have hCompositionSequence :
@@ -206,9 +202,7 @@ theorem exists_composition
       have hComposedValueα :=
         hCompositionFunction.output_mem_of_pairMember
           hCompositionValue
-      exact hOuter.isLimitOrdinal.1.transitive
-        composedValue hComposedValueα
-        value hValueComposed
+      balance [hOuter.isLimitOrdinal.1.transitive]
   have hCompositionLimit :
       ℳ.IsOrdinalSequenceLimit 𝕀
         α composition innerLength :=
@@ -217,10 +211,22 @@ theorem exists_composition
       compositionRange,
       hCompositionRange,
       hCompositionUnion⟩
-  refine ⟨composition, hOuter.isLimitOrdinal,
+  refine ⟨hOuter.isLimitOrdinal,
     hCompositionIncreasing, hCompositionLimit, ?_⟩
   intro index _ value hValue
   exact hCompositionFunction.output_mem_of_pairMember hValue
+
+/-- 构造严格递增共尾列的内部复合。 -/
+theorem exists_composition
+    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
+    {outer inner outerLength innerLength α : ℳ.Domain}
+    (hOuter : ℳ.IsCofinalOrdinalSequence 𝕀 outer outerLength α)
+    (hInner : ℳ.IsCofinalOrdinalSequence 𝕀 inner innerLength outerLength) :
+    ∃ composition, ℳ.IsCofinalOrdinalSequence 𝕀 composition innerLength α := by
+  obtain ⟨composition, hFunction, hPairs⟩ := ZF.exists_compositionFunction hZF 𝕀
+    hInner.isSetFunctionFromTo hOuter.isSetFunctionFromTo
+  exact ⟨composition, hOuter.isCofinal_composition_l hZF 𝕀 hInner hFunction hPairs⟩
 end Structure.IsCofinalOrdinalSequence
 namespace Structure.IsCofinalNondecreasingOrdinalSequence
 /--
@@ -332,8 +338,7 @@ theorem exists_composition
         ⟨index, hCompositionValue⟩
       have hComposedValueα :=
         hCompositionFunction.output_mem_of_pairMember hCompositionValue
-      exact hOuter.isLimitOrdinal.1.transitive
-        composedValue hComposedValueα value hValueComposed
+      balance [hOuter.isLimitOrdinal.1.transitive]
   have hCompositionLimit :
       ℳ.IsOrdinalSequenceLimit 𝕀
         α composition innerLength :=

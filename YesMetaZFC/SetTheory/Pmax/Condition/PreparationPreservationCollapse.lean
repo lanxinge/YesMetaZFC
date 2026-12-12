@@ -91,8 +91,8 @@ theorem co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.I
       simp only [ρ,σ,Fin.addCases_left]
       exact Fin.cases qw (Fin.cases tw (Fin.cases zw (Fin.cases pw (fun i => Fin.elim0 i)))) i)
     (fun i : Fin 4 => by simpa only [ρ,σ,Fin.addCases_right] using args i) i
-  have pull (φ : Formula 1 8) (cl : φ.FreeClosed) : Formula.satisfies ρ φ ↔ Formula.satisfies σ φ :=
-    smap_source_l I Z hw src.1 dst.1 map φ cl ρ σ entry
+  have pull (φ : Formula 1 8) (cl : φ.FreeClosed) : Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
+    balance [smap_source_l, Z, src.1, dst.1]
   have powers : L.IsPowerSetOf (v 2) (v 0) ∧ L.MemberSubset (v 3) (v 2) := by
     have full := smem_full_l I dst (ZF.h_transitive_l I Z hH)
     have mv (a b : V.Domain) := smem_member_l I dst.1 dst.2 a b

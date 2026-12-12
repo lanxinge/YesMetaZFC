@@ -65,37 +65,36 @@ theorem function_index {index : Nat} {symbol : FunctionSymbol}
 
 @[simp] theorem application_encode {bound free : SetContext} (symbol : FunctionSymbol)
     (args : Arguments signature bound free (signature.funcDomain symbol)) :
-    SyntaxEncode.term (application symbol args) = .node 2 (leaf symbol.ctorIdx :: SyntaxEncode.argumentsList args) := by
-  cases symbol <;> rfl
+    SyntaxEncode.term (application symbol args) = .node 2 (leaf symbol.ctorIdx :: SyntaxEncode.argumentsList args) :=
+  SyntaxEncode.term_app symbol args
 
 mutual
 theorem term_encode_of_decode (bound free : SetContext) (input : Tree) (result : SetTerm bound free)
     (h : term bound free input = some result) : SyntaxEncode.term result = input := by
-  fun_cases term bound free input
-  case case1 indexTree | case2 indexTree =>
-    rw [term.eq_def] at h
+  obtain ⟨k, xs⟩ := input
+  match k with
+  | 0 | 1 =>
+    rcases xs with _ | ⟨indexTree, _ | _⟩ <;> try contradiction
     obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨entry, hEntry, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [(scalar_eq_some indexTree index).mp hIndex]
     simp [variable_index hEntry]
-  case case3 symbolTree trees =>
-    rw [term.eq_def] at h
+  | 2 =>
+    rcases xs with _ | ⟨symbolTree, trees⟩
+    · cases h
     obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
     obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [application_encode, function_index hSymbol,
       arguments_encode_of_decode bound free _ trees args hArgs, (scalar_eq_some symbolTree index).mp hIndex]
-  case case4 =>
-    unfold term at h
-    split at h <;> simp_all
-termination_by sizeOf input
+  | _ + 3 => cases h
+termination_by structural input
 
 theorem arguments_encode_of_decode (bound free sorts : SetContext) (input : List Tree)
     (result : Arguments signature bound free sorts)
     (h : argumentsList bound free sorts input = some result) : SyntaxEncode.argumentsList result = input := by
-  rw [argumentsList.eq_def] at h
   cases sorts with
   | nil => cases input <;> cases h; rfl
   | cons sort sorts =>
@@ -109,7 +108,7 @@ theorem arguments_encode_of_decode (bound free sorts : SetContext) (input : List
       simp only [SyntaxEncode.argumentsList]
       rw [term_encode_of_decode bound free head headTerm hHead,
         arguments_encode_of_decode bound free sorts tail terms hTerms]
-termination_by sizeOf input
+termination_by structural input
 end
 
 theorem relation_index {index : Nat} {symbol : RelationSymbol}
@@ -122,13 +121,12 @@ theorem relation_index {index : Nat} {symbol : RelationSymbol}
 /-- 完整公式解码同样只接受规范的当前 AST 编码。 -/
 theorem formula_encode_of_decode (bound free : SetContext) (input : Tree) (result : SetFormula bound free)
     (h : formula bound free input = some result) : SyntaxEncode.formula result = input := by
-  fun_cases formula bound free input
-  case case1 | case2 =>
-    rw [formula.eq_def] at h
-    cases h
-    rfl
-  case case3 symbolTree trees =>
-    rw [formula.eq_def] at h
+  obtain ⟨k, xs⟩ := input
+  match k with
+  | 0 | 1 => cases xs <;> cases h; rfl
+  | 2 =>
+    rcases xs with _ | ⟨symbolTree, trees⟩
+    · cases h
     obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
     obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
@@ -136,29 +134,27 @@ theorem formula_encode_of_decode (bound free : SetContext) (input : Tree) (resul
     simp only [SyntaxEncode.formula]
     rw [relation_index hSymbol, arguments_encode_of_decode bound free _ trees args hArgs,
       (scalar_eq_some symbolTree index).mp hIndex]
-  case case4 left right =>
-    rw [formula.eq_def] at h
+  | 3 =>
+    rcases xs with _ | ⟨left, _ | ⟨right, _ | _⟩⟩ <;> try contradiction
     obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [term_encode_of_decode bound free left a hA, term_encode_of_decode bound free right b hB]
-  case case5 body | case10 body | case11 body =>
-    rw [formula.eq_def] at h
+  | 4 | 9 | 10 =>
+    rcases xs with _ | ⟨body, _ | _⟩ <;> try contradiction
     obtain_dep ⟨a, hA, hResult⟩ := Option.bind_eq_some_iff.mp h
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [formula_encode_of_decode _ free body a hA]
-  case case6 left right | case7 left right | case8 left right | case9 left right =>
-    rw [formula.eq_def] at h
+  | 5 | 6 | 7 | 8 =>
+    rcases xs with _ | ⟨left, _ | ⟨right, _ | _⟩⟩ <;> try contradiction
     obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [formula_encode_of_decode bound free left a hA, formula_encode_of_decode bound free right b hB]
-  case case12 =>
-    unfold formula at h
-    split at h <;> simp_all
-termination_by sizeOf input
+  | _ + 11 => cases h
+termination_by structural input
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxDecode

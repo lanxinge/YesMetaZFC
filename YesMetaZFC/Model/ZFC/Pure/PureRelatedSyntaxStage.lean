@@ -48,36 +48,35 @@ noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interp
     | symbol,args => (PureStructureStage.expansion hℳ).relation symbol args
 
 theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) where
-  function symbol args output := by
-    cases symbol
-    case relatedNonlogicalSymbolSet =>
+  function := by
+    refine update_m SyntaxEncode.function_roundtrip [.relatedNonlogicalSymbolSet]
+      (PureRoundTwoStage.realizes (ℳ := ℳ) hℳ).function ?_ ?_
+    · rfl
+    · intro args output
       cases args
       exact (PureRoundTwoStage.realizes (ℳ := ℳ) hℳ).function .omega .nil output
-    all_goals
-      exact (PureRoundTwoStage.realizes (ℳ := ℳ) hℳ).function _ args output
-  relation symbol args := by
-    cases symbol
-    case isRelatedTermCodeAt =>
-      cases args with | cons symbols tail =>
-      cases tail with | cons depth tail =>
-      cases tail with | cons code tail =>
-      cases tail
-      exact graph2_correct (ℳ := ℳ) hℳ .term symbols depth code
-    case isRelatedTermListCodeAt =>
-      cases args with | cons symbols tail =>
-      cases tail with | cons depth tail =>
-      cases tail with | cons length tail =>
-      cases tail with | cons code tail =>
-      cases tail
-      exact graph3_correct (ℳ := ℳ) hℳ symbols depth length code
-    case isRelatedFormulaCodeAt =>
-      cases args with | cons symbols tail =>
-      cases tail with | cons depth tail =>
-      cases tail with | cons code tail =>
-      cases tail
-      exact graph2_correct (ℳ := ℳ) hℳ .formula symbols depth code
-    all_goals
-      exact (PureStructureStage.realizes (ℳ := ℳ) hℳ).relation _ args
+  relation := by
+    refine update_m SyntaxEncode.relation_roundtrip
+      [.isRelatedTermCodeAt, .isRelatedTermListCodeAt, .isRelatedFormulaCodeAt]
+      (PureStructureStage.realizes (ℳ := ℳ) hℳ).relation ?_ ?_
+    · rfl
+    · refine ⟨?_, ?_, ?_⟩ <;> intro args
+      · cases args with | cons symbols tail =>
+        cases tail with | cons depth tail =>
+        cases tail with | cons code tail =>
+        cases tail
+        balance [graph2_correct]
+      · cases args with | cons symbols tail =>
+        cases tail with | cons depth tail =>
+        cases tail with | cons length tail =>
+        cases tail with | cons code tail =>
+        cases tail
+        balance [graph3_correct]
+      · cases args with | cons symbols tail =>
+        cases tail with | cons depth tail =>
+        cases tail with | cons code tail =>
+        cases tail
+        balance [graph2_correct]
 
 /-- 原递归正文中所有递归调用均携带当前符号集，故逐参数不动点可装配为整个关系解释。 -/
 theorem condition_satisfaction (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols depth length code : Carrier ℳ) :

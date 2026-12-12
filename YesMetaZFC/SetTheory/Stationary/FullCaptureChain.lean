@@ -90,7 +90,7 @@ theorem fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
     intro x hx
     exact ⟨fun hw => ((trace x).mp (ending.1 x hw (ap x hx)).1).1,
       fun hX => contain x hX (ku x (ak x hx))⟩
-  exact keep a ak agree
+  balance [keep]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_FullCaptureStep
@@ -215,7 +215,7 @@ theorem fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S G :
         subst k
         have eq := r.1.2.1.2 j W X kw jx
         subst W
-        exact cap n e kn nw ne
+        balance [cap]
     · obtain_dep ⟨A,range⟩ := ZF.exists_range_of_setFunction Z I r.1.2.1 r.1.2.2
       obtain_dep ⟨Y,union⟩ := KP.exists_union kp A
       have memY x : M.mem x Y ↔ ∃ j X, Rd_entry_d j X f ∧ M.mem x X := by

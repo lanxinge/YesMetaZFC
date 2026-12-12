@@ -33,8 +33,8 @@ end
 @[simp] theorem ab_native_closed_l : ab_native_m.FreeClosed := ab_native_m_freeClosed
 
 noncomputable def ab_kernel0_m : Formula 1 8 := lr_rel_m ab_native_m (.bound 0) (fun i => .bound i.succ)
-@[simp] theorem ab_kernel0_closed_l : ab_kernel0_m.FreeClosed :=
-  lr_rel_closed_l _ ab_native_closed_l _ _ rfl (fun _ => rfl)
+@[simp] theorem ab_kernel0_closed_l : ab_kernel0_m.FreeClosed := by
+  balance [lr_rel_closed_l, Eq.refl, ab_native_closed_l]
 
 theorem ab_kernel0_delta_l : ab_kernel0_m.IsDelta0 := lr_rel_delta_l ab_native_m (.bound 0) (fun i => .bound i.succ)
 
@@ -46,8 +46,7 @@ set_predicate Ab_kernel_d / ab_kernel_m (X ω A P U n C T) in M :=
 @[simp] theorem ab_kernel_closed_l {d} (X ω A P U n C T : Term d)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (hP : P.freeSupport = [])
     (hU : U.freeSupport = []) (hn : n.freeSupport = []) (hC : C.freeSupport = []) (hT : T.freeSupport = []) :
-    (ab_kernel_m X ω A P U n C T).FreeClosed :=
-  ab_kernel_m_freeClosed X ω A P U n C T hX hω hA hP hU hn hC hT
+    (ab_kernel_m X ω A P U n C T).FreeClosed := by balance [ab_kernel_m_freeClosed]
 
 
 theorem ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
@@ -142,8 +141,8 @@ set_predicate Ab_block_d / ab_block_m (X ω A m d) in M :=
 
 @[simp] theorem ab_block_closed_l {k} (X ω A m d : Term k)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hA : A.freeSupport = [])
-    (hm : m.freeSupport = []) (hd : d.freeSupport = []) : (ab_block_m X ω A m d).FreeClosed :=
-  ab_block_m_freeClosed X ω A m d hX hω hA hm hd
+    (hm : m.freeSupport = []) (hd : d.freeSupport = []) : (ab_block_m X ω A m d).FreeClosed := by
+  balance [ab_block_m_freeClosed]
 
 
 theorem ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
@@ -317,11 +316,8 @@ theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source xt
-  have hw₀ := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
-    (fun i => ⟨hw₀.2 Ω hΩ.1 i,hΩ.2 ω.val hw₀.1 i⟩)
+  have hw₀ := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have eqω : ω.val = Ω := hw₀.eq_l hZF.1 hΩ
   obtain_dep ⟨x,identity⟩ := ZF.exists_identityBijection native (kp_pair_l (ZF.modelsKP native)) ω
   have fx : Fn0_d ω ω x := fn0_of_function_l (ZF.modelsKP native) identity.1.1
   have ambient : Fn0_d Ω Ω x.val := by
@@ -357,7 +353,8 @@ theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
     (image_member_l (M := N) (N := M) Subtype.val inj full).symm
   have block := (ab_block_read_l I source xt (ZF.modelsKP native) ω A m d).mpr fd
   have bound : M.MemberSubset n.val m.val :=
-    (image_ord_l native hZF Subtype.val inj full (hw.members_areOrdinals (ZF.modelsKP native) m hm)).transitive
+    ((image_ordinal_kp_iff_l (M := N) (N := M) Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hZF)).mp
+      (hw.members_areOrdinals (ZF.modelsKP native) m hm)).transitive
       n.val (member.mp nm)
   exact ⟨m.val,d.val,⟨D.property,d.property,eqω ▸ member.mp hm,bound,
     (source.dense_code_l I hZF.1 xt (ZF.modelsKP native) P T P D).mpr dense,

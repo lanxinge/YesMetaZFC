@@ -907,7 +907,7 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
         ((q i (small hist.diagram.order.ordinal hm hij) c).mp hc) ((q j hm d).mp hd) mx my
     · intro i g hg x y hxy
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, _, maps⟩ := stage i (original.order.bound i i (map_bound hg)).1
-      exact hist.diagram.identity i g ((maps i i hm g).mp hg) x y hxy
+      balance [hist.diagram.identity, ((maps i i hm g).mp hg)]
     · intro i j k f g h hf hg hh x y z hxy hyz
       have hjk := map_bound hg
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, _, maps⟩ := stage k (original.order.bound j k hjk).2

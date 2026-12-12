@@ -76,8 +76,8 @@ noncomputable def co_bad_catalog_env_l (w k H A : M.Domain) : Env M 4 :=
 noncomputable def co_bad_test_m : Formula 1 5 :=
   sp_bad_hull_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
 
-@[simp] theorem co_bad_test_closed_l : co_bad_test_m.FreeClosed :=
-  sp_bad_hull_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl
+@[simp] theorem co_bad_test_closed_l : co_bad_test_m.FreeClosed := by
+  balance [sp_bad_hull_closed_l, Eq.refl]
 
 noncomputable def co_bad_test_env_l (w k H A a : M.Domain) : Env M 5 :=
   ⟨Fin.cases w (Fin.cases k (Fin.cases H (Fin.cases A (fun _ => a)))),fun _ => H⟩

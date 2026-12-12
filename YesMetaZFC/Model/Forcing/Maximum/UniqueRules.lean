@@ -116,7 +116,7 @@ theorem mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M B W
     have hqb := O.trans q d b hq.1 hdB hbB hqd hdb
     have he := hc r p s t q hrB hp hs ht hsr hφ hqr hq
     have hl := (eq_force_unfold_l M hZF ⟨W, hs, hW⟩ htN).mp he |>.2.1
-    exact hl a b hab q (below_refl_l O hq.1 hq.2.1) hqb
+    balance [hl a, below_refl_l, hq.1, hq.2.1]
   · intro a b hab q hq hqb
     have ha := (supp_entry_l M hW ht hab).1
     refine_pack ⟨q, a, q, below_refl_l O hq.1 hq.2.1, ?_, O.refl q hq.1,

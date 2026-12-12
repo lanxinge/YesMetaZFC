@@ -87,13 +87,13 @@ theorem reg_embed_comp_l (hZF : M.Models ZF) (L : Cond_order_d M T V v)
     obtain_dep ⟨r, hpr, hry⟩ := (hH p y).mp hpy
     have he := h.functional p q r hpq hpr
     subst r
-    exact k.functional q x y hqx hry
+    balance [k.functional]
   · intro p r x hpx hrx
     obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     obtain_dep ⟨s, hrs, hsx⟩ := (hH r x).mp hrx
     have he := k.injective q s x hqx hsx
     subst s
-    exact h.injective p r q hpq hrs
+    balance [h.injective]
   · intro p r x y hpx hry
     obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry

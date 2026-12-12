@@ -135,7 +135,7 @@ theorem nv_eval_generic_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain
         have uS := (supp_entry_l M supp ht ent).1
         exact ⟨e u,em.mpr uS,(edges.read _ _).mpr ⟨em.mpr uS,em.mpr ht,e p,(hits p).mp pG,(pair u p t).mp ent⟩,
           ih u (entry_descent_l M ent) uS w uw⟩
-  exact claim τ acc.transGen ht x tx
+  balance [claim, acc.transGen]
 
 /-- 同一滤子在共同背景中的递归取值精确等于原扩张中名字的像。 -/
 theorem nv_value_image_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain}

@@ -31,7 +31,7 @@ theorem lo_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d 
   · intro h g
     rcases g with rfl | g
     · exact lo_irrefl_l hM x h
-    · exact lo_irrefl_l hM x (lo_trans_l hM h g)
+    · balance [lo_irrefl_l, lo_trans_l]
   · intro hn
     exact (lo_compare_l hM hx hy).elim (fun h => (hn (Or.inl h)).elim) (fun h => h.elim id (fun h => (hn (Or.inr h)).elim))
 
@@ -108,8 +108,8 @@ universe u
 variable {M : Structure.{u}}
 
 theorem lo_l_compare_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
-    x = y ∨ Lo_lt_d (M := l_model_l hM) x y ∨ Lo_lt_d (M := l_model_l hM) y x :=
-  lo_compare_l (l_model_kpi_l hM) (l_internal_constructible_l hM x) (l_internal_constructible_l hM y)
+    x = y ∨ Lo_lt_d (M := l_model_l hM) x y ∨ Lo_lt_d (M := l_model_l hM) y x := by
+  balance [lo_compare_l, l_model_kpi_l, l_internal_constructible_l]
 
 theorem lo_l_absolute_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
     Lo_lt_d (M := l_model_l hM) x y ↔ Lo_lt_d (M := M) x.val y.val := by
@@ -140,8 +140,8 @@ theorem lo_l_order_table_l (hM : M.Models KPi) (X : (l_model_l hM).Domain) :
   lo_order_table_l (l_model_kpi_l hM) (fun x _ => l_internal_constructible_l hM x)
 
 theorem lo_l_delta1_l (hM : M.Models KPi) (ρ : Env (l_model_l hM) 0) (x y : (l_model_l hM).Domain) :
-    lo_lt_s.schema.denote ρ x y ↔ ¬ lo_not_lt_s.schema.denote ρ x y :=
-  lo_delta1_l (l_model_kpi_l hM) (l_internal_constructible_l hM x) (l_internal_constructible_l hM y) ρ
+    lo_lt_s.schema.denote ρ x y ↔ ¬ lo_not_lt_s.schema.denote ρ x y := by
+  balance [lo_delta1_l, l_model_kpi_l, l_internal_constructible_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Jensen

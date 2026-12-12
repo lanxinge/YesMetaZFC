@@ -130,7 +130,7 @@ theorem gh_sg_family_parameter_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) 
     let N : B.world_m := ⟨d,Y,T,l⟩
     obtain_dep ⟨e,i,o,m⟩ := mv_iso_fun_l (B := B) (M := M) (N := N) ⟨j,g⟩
     obtain_dep ⟨r,ri,ro,rm⟩ := gh_mem_inv_l e i o m
-    exact gh_sg_family_image_l hw (M := N) (N := M) ((hp d).mp hd).2 r ri ro rm
+    balance [gh_sg_family_image_l, ((hp d).mp hd).2]
   · rintro ⟨M,rfl,z,s,c⟩
     obtain_dep ⟨N,e,i,o,m,b⟩ := gh_sg_encode_l hw M.native_l c
     have hN := gh_sg_family_image_l hw ⟨M,rfl,z,s,c⟩ e i o m

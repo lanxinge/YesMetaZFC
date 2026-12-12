@@ -20,9 +20,8 @@ theorem ordinal_small_bound_l (hZF : M.Models ZF) {X κ : M.Domain} (hκ : M.IsO
   obtain_dep ⟨R, μ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ sub
   have hm := ht.isOrdinal hZF I ho
   have eq := (show M.Equinumerous I X S from ⟨F, bij⟩).trans hZF I (ht.equinumerous hZF I ho)
-  rcases hm.trichotomy hZF.1 hκ (KP.difference_exists_d (modelsKP hZF))
-      (KP.intersection_exists_d (modelsKP hZF) μ κ) with same | hμκ | hκμ
-  · exact (h.2 (hZF.1.eq_of_same_members μ κ same ▸ eq)).elim
+  rcases KP.ordinal_trichotomy_l (modelsKP hZF) hm hκ with same | hμκ | hκμ
+  · exact (h.2 (same ▸ eq)).elim
   · exact ⟨μ, hμκ, eq.elim fun g hg => ⟨g, hg.1⟩⟩
   · obtain ⟨g, hg⟩ := exists_inclusionInjection hZF I (hm.transitive κ hκμ)
     obtain ⟨k, hk⟩ := eq.symm hZF I

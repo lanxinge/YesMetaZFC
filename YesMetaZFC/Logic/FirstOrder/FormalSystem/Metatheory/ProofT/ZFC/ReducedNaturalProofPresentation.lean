@@ -25,8 +25,7 @@ theorem natural_of_satisfied {𝒩 : Structure.{0,0,0,x} signature}
     {bound free : SetContext} (env : Env 𝒩 bound free)
     (code conclusion : SetTerm bound free)
     (h : (presentation.graph.condition code conclusion).satisfies env) :
-    (code ∈ₘ ωₘ).satisfies env :=
-  _root_.YesMetaZFC.Automation.NaturalProofPresentation.natural_of_satisfied
-    ReducedProofPresentation.presentation.graph env code conclusion h
+    (code ∈ₘ ωₘ).satisfies env := by
+  balance [_root_.YesMetaZFC.Automation.NaturalProofPresentation.natural_of_satisfied]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedNaturalProofPresentation

@@ -46,7 +46,7 @@ theorem mv_succ_at_read_l (K : Mv_code_m I) (a b : K.native_l.Domain) :
   have h : (fun i => (ρ.bound i).val) = sp_cons b.val (sp_cons a.val Fin.elim0) :=
     funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
   rw [← h]
-  exact mv_rel_read_l I K _ (Formula.isSuccessor_freeClosed _ _ rfl rfl) ρ
+  balance [mv_rel_read_l, Formula.isSuccessor_freeClosed, Eq.refl]
 
 theorem gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Models KP) :
     ∃ g, B.model.IsSetFunctionFromTo B.pair_l g B.omega K.carrier ∧

@@ -32,7 +32,7 @@ theorem Td_setup_d.query_total_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain
     Formula.satisfies_conj_iff,rd_quad_sat_l hZF.1,rd_entry0_sat_l hZF.1,
     td_query_packet_sat_l hZF,Definitional.Term.eval_weaken,hw,he,hd,hA,hQ]
   intro κ hk k s request
-  exact setup.queries.get_l hZFC setup.limit setup.above setup.rank hk request
+  balance [setup.queries.get_l, setup.limit, setup.above, setup.rank]
 
 section
 variable (hZFC : M.Models ZFC)
@@ -111,7 +111,7 @@ theorem Td_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X 
         (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
     exact_pack ⟨b,z,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6,eq.symm ▸ row⟩
   · intro κ hk k s B U Du Dw pn pm pp pb ph request row
-    exact setup.queries.read_l hZFC hk request row
+    balance [setup.queries.read_l]
   · intro κ hk n hn limit
     obtain_dep ⟨D,table⟩ := setup.elastic
     obtain_dep ⟨B,U,E,q,row,language⟩ := table.get_l hZFC hk hn limit
@@ -222,7 +222,7 @@ noncomputable def td_geometry_m {d} (p : Tg_params_d (Term d)) (X : Term d) : Fo
 
 @[simp] theorem td_geometry_closed_l {d} (p : Tg_params_d (Term d)) (X : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) : (td_geometry_m p X).FreeClosed := by
-  exact td_geometry_fields_m_freeClosed _ _ (p.values_closed_l hp) hX
+  balance [td_geometry_fields_m_freeClosed, p.values_closed_l]
 
 section
 variable (hZFC : M.Models ZFC)

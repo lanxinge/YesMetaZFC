@@ -296,10 +296,8 @@ theorem Gh_collapse_d.numbers_l {ω c X R N d Q T H B F j e V P U G : M.Domain}
   obtain_dep ⟨w,natural,_⟩ := KPi.exists_omega_l (ZF.models_kpi_l native)
   have inj : Function.Injective (Subtype.val : C.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I h.model h.transitive
-  have omega := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) natural
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D w.val)
-  have eq : w.val = ω := hZF.1.eq_of_same_members w.val ω (fun n => ⟨omega.2 ω hw.1 n,hw.2 w.val omega.1 n⟩)
+  have omega := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) natural
+  have eq : w.val = ω := omega.eq_l hZF.1 hw
   have hwB : M.mem ω B := eq ▸ w.property
   have eq' : w = (⟨ω,hwB⟩ : C.Domain) := Subtype.ext eq
   exact ⟨hwB,eq' ▸ natural,(h.inverse_entries ω ω).mp

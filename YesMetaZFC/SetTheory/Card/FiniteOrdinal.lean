@@ -37,9 +37,8 @@ theorem finite_max_l (hZF : M.Models ZF) {ω α D} (hω : M.IsOmega ω)
       · exact Or.inr ⟨a, ha, fun i hi => ((hY i).mp hi).elim
           (fun h => False.elim (he i h)) Or.inr⟩
       · have hmY := (hY m).mpr (Or.inl hm)
-        rcases hα.wellOrder.linear.compare m (hy m hmY) a (hy a ha) with he | hma | ham
-        · have he := hZF.1.eq_of_same_members m a he
-          subst m
+        rcases hα.compare_eq_l hZF.1 (hy m hmY) (hy a ha) with he | hma | ham
+        · subst m
           exact Or.inr ⟨a, ha, fun i hi => ((hY i).mp hi).elim (hmax i) Or.inr⟩
         · exact Or.inr ⟨a, ha, fun i hi => ((hY i).mp hi).elim
             (fun hi => (hmax i hi).elim (fun him => Or.inl ((hα.mem (hy a ha)).transitive m hma i him))
@@ -57,12 +56,22 @@ theorem finite_union_bound_l (hZF : M.Models ZF) {ω δ σ D} (hω : M.IsOmega �
   by_cases he : ∃ i, M.mem i D
   · have hDδ : M.MemberSubset D δ := fun i hi => by
       obtain_dep ⟨α, hα, hiα⟩ := (hσ i).mp (hd i hi)
-      exact hδ.transitive α hα i hiα
+      balance [hδ.transitive]
     obtain_dep ⟨m, hm, hmax⟩ := finite_max_l I hZF hω hδ hD hDδ he
     obtain_dep ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
     exact ⟨α, hα, fun i hi => (hmax i hi).elim
       (fun him => (hδ.mem hα).transitive m hmα i him) (fun he => he ▸ hmα)⟩
   · obtain ⟨α, hα⟩ := hne
     exact ⟨α, hα, fun i hi => False.elim (he ⟨i, hi⟩)⟩
+
+/-- 内部有限的自然数集严格界于同一个自然数。 -/
+theorem finite_nat_bound_l (Z : M.Models ZF) {ω D : M.Domain} (hw : M.IsOmega ω)
+    (fin : Finite_d I ω D) (sub : M.MemberSubset D ω) : ∃ t, M.mem t ω ∧ M.MemberSubset D t := by
+  let k := ZF.modelsKP Z
+  have u : M.IsUnionOf ω ω := fun a => ⟨fun ha => by
+    obtain_dep ⟨b, hb, hbω⟩ := hw.1.2 a ha
+    exact ⟨b, hbω, hb.predecessor_mem⟩, fun ⟨b, hb, ha⟩ => hw.transitive k b hb a ha⟩
+  obtain_dep ⟨e, _, ew⟩ := hw.1.1
+  exact finite_union_bound_l I Z hw (hw.isOrdinal k) u ⟨e, ew⟩ fin sub
 
 end YesMetaZFC.SetTheory.ZF

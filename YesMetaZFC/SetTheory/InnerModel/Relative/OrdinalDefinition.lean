@@ -110,7 +110,7 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
         apply (UnarySchema.read_open _ _ τ Z).trans
         exact (ja_value_sat_l (τ.push Z) (.bound 1) (.bound 2) .newest).trans
           ⟨fun v => ja_value_unique_l S k v hV,fun e => e.symm ▸ hV⟩)
-    exact jh h ((sat b).mp (ih b ba) bo V hV) hW t ht
+    balance [jh, ((sat b).mp (ih b ba) bo V hV)]
 
 theorem ja_op_l (z : M.Models ZF) {B S α X : M.Domain} (o : M.IsOrdinal α) (s : Op_d B S)
     (base : ∀ x, M.mem x S → Op_d B x) (level : Ja_value_d S α X) :
@@ -149,6 +149,6 @@ theorem ja_rt_op_l (z : M.Models ZF) {ω B S X : M.Domain}
     (fun d hd => fn0_of_function_l (ZF.modelsKP native) ((sw.2 d).mp hd)) nTC
   refine ⟨sw,fun x => ?_⟩
   obtain_dep ⟨a,Y,⟨ao,hY⟩,hx⟩ := constructible x
-  exact ja_op_l native ao hs base hY x hx
+  balance [ja_op_l]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

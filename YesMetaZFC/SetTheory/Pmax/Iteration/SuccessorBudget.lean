@@ -105,8 +105,6 @@ theorem il_budget_image_l {ω κ D P N d S C b T j κ' D' P' : M.Domain}
     let L := smdl_structure_l I (R := T) src.2.1
     Il_budget_d (M := L) ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
       ⟨D',h.1.1.output_mem_of_pairMember dd⟩ ⟨P',h.1.1.output_mem_of_pairMember pp⟩ := by
-  exact il_native_budget_image_l Z hw dst.1 src (rf_ext_mem_l I Z.1 trN dst) h
-    ⟨κ,trN D dN κ κD⟩ ⟨D,dN⟩ ⟨P,trN D dN P pD⟩ kk dd pp
-    (il_budget_source_l Z dst trN trD dN κD pD pow subs closed)
+  balance [il_native_budget_image_l, rf_ext_mem_l, Z.1, il_budget_source_l, dst.1]
 
 end YesMetaZFC.SetTheory.Pmax

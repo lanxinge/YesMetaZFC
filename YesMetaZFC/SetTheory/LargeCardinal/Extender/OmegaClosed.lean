@@ -292,7 +292,7 @@ theorem It_local_d.closed_limit_l (hZFC : M.Models ZFC) {ω κ K X R K' Y S L F 
     exact ⟨x, hx, fun y hy hyx => least y hy (((code.2 y x).mp hyx).2.2)⟩
   have wf' := loc.closed_wf_l hZF owner closed (ZFC.dc_l I hZFC source.omega) agree hV power system limit wf
   exact_pack ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, wf', elementary,
-    ep_collapse_l hZF source family system limit model elementary wf'⟩
+    by balance [ep_collapse_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -466,7 +466,7 @@ theorem It_ultra_d.closed_l {ω κ K X R K' Y R' L F c d N S j : M.Domain}
     exact (rf_val_mem_l I hZF.1 hN hn hAN).symm
   have uniform := target.collection.uniform_l I
     (target.cardinal_small.mono_mem_l I hn target.omega_mem target.below)
-  exact closed.evaluation_l hZF source.omega (ZFC.dc_l I hZFC source.omega) hm.1 hn.1 hj
-    (rf_ext_mem_l I hZF.1 source.transitive hm) old new hw numeric uniform fu inside cover capture
+  balance [closed.evaluation_l hZF, ZFC.dc_l, source.omega, rf_ext_mem_l, hZF.1, source.transitive,
+    hm.1, hn.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

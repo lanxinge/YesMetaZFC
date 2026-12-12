@@ -81,7 +81,7 @@ theorem Dg_counter_d.projection_l
     (win : Cg_win_d I true ω V H J B W τ) : Td_projection_d hZF ω U₁ U₂ Y F S x := by
   obtain_dep ⟨h,hf,_,legal,values⟩ := game.enumerated_play_l hZF hw ef win
   obtain_dep ⟨b,fb,_,nodes⟩ := game.weave_run_l hZF hw ef hf legal values
-  apply td_projection_of_nodes_l hZF hw fx ef onto fb space tree
+  refine_balance [td_projection_of_nodes_l]
   intro n hn
   obtain_dep ⟨l,_,_,s,a,b₀,succ,hl,_,_,rs,ra,rb,node⟩ := nodes n hn
   exact_pack ⟨l,s,a,b₀,succ.predecessor_mem,hl,rs,ra,rb,node⟩

@@ -26,9 +26,9 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
   have next x (hx : M.mem x A) : ∃ y, M.mem y A ∧ M.mem x y := (hA.2.2 x).mp (hA.2.1 x hx)
   have upper x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, M.mem y A ∧ M.mem x y ∧ M.mem z y := by
-    rcases hA.1.1.wellOrder.linear.compare x (hA.2.1 x hx) z (hA.2.1 z hz) with he | hxz | hzx
+    rcases hA.1.1.compare_eq_l hZF.1 (hA.2.1 x hx) (hA.2.1 z hz) with he | hxz | hzx
     · obtain_dep ⟨y, hy, hzy⟩ := next z hz
-      exact ⟨y, hy, (hZF.1.eq_of_same_members x z he).symm ▸ hzy, hzy⟩
+      exact ⟨y, hy, he.symm ▸ hzy, hzy⟩
     · obtain_dep ⟨y, hy, hzy⟩ := next z hz
       exact ⟨y, hy, (hA.1.1.mem (hA.2.1 y hy)).transitive z hzy x hxz, hzy⟩
     · obtain_dep ⟨y, hy, hxy⟩ := next x hx
@@ -43,11 +43,10 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
     have hc w : M.mem w C ↔ M.mem w A ∧ (M.mem w A ∧ M.mem x w ∧ M.mem z w) := by
       simpa only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] using! hC w
     obtain_dep ⟨y, hy⟩ := upper x z hx hz
-    obtain_dep ⟨v, hv, hm⟩ := hA.1.1.wellOrder.least C
-      (fun w hw => hA.2.1 w ((hc w).mp hw).1) ⟨y, (hc y).mpr ⟨hy.1, hy⟩⟩
+    obtain_dep ⟨v, hv, hm⟩ := hA.1.1.least_eq_l hZF.1 (fun w hw => hA.2.1 w ((hc w).mp hw).1) ⟨y, (hc y).mpr ⟨hy.1, hy⟩⟩
     refine ⟨v, ((hc v).mp hv).2, fun w hw => ?_⟩
     rcases hm w ((hc w).mpr ⟨hw.1, hw⟩) with he | hvw
-    · exact fun t ht => (he t).mp ht
+    · exact (he ▸ fun _ h => h)
     · exact (hA.1.1.mem (hA.2.1 w hw.1)).transitive.memberSubset hvw
   -- 最小上界唯一，故用替代取得实际转移函数，随后直接作 ZF 递归。
   obtain_dep ⟨D, hD⟩ := exists_cartesianProduct hZF I ω A
@@ -114,7 +113,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
       ((step i j v y hij hiv hjy).2 z (hgr z i hzi)) x hxz⟩
   · rintro ⟨y, hy, hxy⟩
     obtain_dep ⟨i, hiy⟩ := (hT y).mp hy
-    exact hA.1.1.transitive y (hA.2.1 y (hQ.output_mem_of_pairMember hiy)) x hxy
+    balance [hA.1.1.transitive, hA.2.1, hQ.output_mem_of_pairMember]
 
 /-- 内部可数共尾集给出实际严格 ω 共尾列，序列的所有值仍在原集合中。 -/
 theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
@@ -132,9 +131,8 @@ theorem cf_omega_iff_l (hZF : M.Models ZF) {ω α} (hω : M.IsOmega ω) :
   rintro l ⟨F, hF⟩
   have hl := hF.length_isLimitOrdinal hZF
   have hwl := hω.subset_limitOrdinal (ZF.modelsKP hZF) hl
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).trichotomy hZF.1 hl.1 (KP.difference_exists_d (modelsKP hZF))
-      (KP.intersection_exists_d (modelsKP hZF) ω l) with he | hwl' | hlw
-  · exact Or.inl (hZF.1.eq_of_same_members ω l he)
+  rcases KP.ordinal_trichotomy_l (modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hl.1 with he | hwl' | hlw
+  · exact Or.inl he
   · exact Or.inr hwl'
   · exact (hl.1.wellOrder.linear.irrefl l (hwl l hlw) (hwl l hlw)).elim
 

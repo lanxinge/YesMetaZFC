@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceInstantiation
 import YesMetaZFC.Model.ZFC.Pure.PureSourceFormulaConstruction
 
@@ -52,46 +53,44 @@ theorem formula_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     FormulaGraph (numeral 𝒩 bound.length) freeCount (formula 𝒩 values input) := by
   induction input with
   | falsum =>
-    exact constant h𝒩 0 (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules])
+    exact constant h𝒩 0 (by table_mem)
       (numeral_natural h𝒩 _) hFree
   | truth =>
-    exact constant h𝒩 1 (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules])
+    exact constant h𝒩 1 (by table_mem)
       (numeral_natural h𝒩 _) hFree
   | rel symbol args =>
     exact relation h𝒩 (numeral_natural h𝒩 _) hFree symbol
       (arguments 𝒩 values args) (arguments_natural h𝒩 hValues args)
       (arguments_wellFormed h𝒩 hValues hFree (hTerms _) args)
   | equal left right =>
-    exact equality h𝒩 (numeral_natural h𝒩 _) hFree
-      (term_natural h𝒩 hValues left) (term_natural h𝒩 hValues right)
-      (term_wellFormed h𝒩 hValues hFree (hTerms _) left) (term_wellFormed h𝒩 hValues hFree (hTerms _) right)
+    balance [equality, numeral_natural, term_natural, term_wellFormed, hTerms]
   | neg body ih =>
     exact unary h𝒩 4 false
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues body) (ih hTerms)
   | conj left right ihLeft ihRight =>
     exact binary h𝒩 5
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues left) (formula_natural h𝒩 hValues right) (ihLeft hTerms) (ihRight hTerms)
   | disj left right ihLeft ihRight =>
     exact binary h𝒩 6
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues left) (formula_natural h𝒩 hValues right) (ihLeft hTerms) (ihRight hTerms)
   | imp left right ihLeft ihRight =>
     exact binary h𝒩 7
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues left) (formula_natural h𝒩 hValues right) (ihLeft hTerms) (ihRight hTerms)
   | iff left right ihLeft ihRight =>
     exact binary h𝒩 8
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues left) (formula_natural h𝒩 hValues right) (ihLeft hTerms) (ihRight hTerms)
   | forallE sort body ih =>
     exact unary h𝒩 9 true
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues body) (ih hTerms)
   | existsE sort body ih =>
     exact unary h𝒩 10 true
-      (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]) (numeral_natural h𝒩 _) hFree
+      (by table_mem) (numeral_natural h𝒩 _) hFree
       (formula_natural h𝒩 hValues body) (ih hTerms)
 
 /-- 当前 quotation 在其原始 bound/free 长度下通过完整公式检查。 -/

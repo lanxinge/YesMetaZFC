@@ -91,8 +91,8 @@ theorem js_finite_stage_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimit
   | cons x L ih =>
     obtain_dep ⟨b, hb, V, S, hv, hL'⟩ := ih (fun y hy => hL y (List.mem_cons_of_mem _ hy))
     obtain_dep ⟨c, hc, W, T, hw, hxW⟩ := (js_limit_l hM ha hU x).mp (hL x (List.mem_cons_self ..))
-    rcases ha.1.wellOrder.linear.compare b hb c hc with he | hbc | hcb
-    · have he := hE.eq_of_same_members b c he; subst c
+    rcases ha.1.compare_eq_l hE hb hc with he | hbc | hcb
+    · subst c
       obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hv hw
       exact_pack ⟨b, hb, _, _, hv, fun y hy => (List.mem_cons.mp hy).elim (fun he => he ▸ hxW) (hL' y)⟩
     · have inc := (js_end_l hM (ha.1.mem hc) hbc hv hw).1

@@ -57,7 +57,7 @@ theorem cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R
     have absent {α T Q G H} (h : Co_trans_history_d Z ω z c κ J α T Q G H) (df : Rd_entry_d δ F H) : False := by
       obtain_dep ⟨_,k,sk⟩ := h.filter_index δ F df
       exact it_successor_not_limit_l Z.1 (lim.1.mem sk.predecessor_mem) sk lim
-    exact iff_of_false (absent u) (absent v)
+    balance [iff_of_false, absent]
 
 /-- 同一极限以下逐阶段一致的两份完整传递历史，其实际档案中四张图与末行完全相同。 -/
 theorem cl_history_limit_tables_eq_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R b B S : M.Domain}

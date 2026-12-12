@@ -110,7 +110,7 @@ theorem token_strict (n tail : Nat) (hTail : 0 < tail) : tail < ObjectPacket.tok
 theorem tokens_tail_le (input : List Nat) (tail : Nat) : tail ≤ tokens input tail := by
   induction input with
   | nil => exact Nat.le_refl _
-  | cons head rest ih => exact Nat.le_trans ih (ObjectPacket.token_tail_le head _)
+  | cons head rest ih => balance [Nat.le_trans, ObjectPacket.token_tail_le]
 
 theorem tokens_length (input : List Nat) : input.length < tokens input 1 := by
   induction input with
@@ -126,7 +126,7 @@ theorem tokens_member (input : List Nat) (n : Nat) (h : n ∈ input) : n ≤ tok
   | cons head rest ih =>
     rcases List.mem_cons.mp h with rfl | h
     · exact ObjectPacket.token_number_le _ _
-    · exact Nat.le_trans (ih h) (ObjectPacket.token_tail_le head _)
+    · balance [Nat.le_trans, (ih h), ObjectPacket.token_tail_le]
 
 /-- 任意成功包的原始树码都低于由包本身计算的固定项。 -/
 theorem packet_bound (input : Tree) : treeValue input ≤ tableBoundValue (NatPacket.encode input) := by

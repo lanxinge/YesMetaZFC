@@ -21,9 +21,7 @@ theorem fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     TermEvaluates env values (structural_list_code_term fields) := by
   induction fields with
   | nil =>
-    exact successor_term_evaluation h𝒩 env values hv
-      (pairing_term_evaluation h𝒩 env values hv (numeral_term_evaluation h𝒩 env values hv 0)
-        (zero_evaluation h𝒩 env values hv))
+    balance [successor_term_evaluation, pairing_term_evaluation, numeral_term_evaluation, zero_evaluation]
   | cons head tail ih =>
     exact successor_term_evaluation h𝒩 env values hv
       (pairing_term_evaluation h𝒩 env values hv (numeral_term_evaluation h𝒩 env values hv 1)
@@ -33,10 +31,9 @@ theorem fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 theorem node_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (tag : Nat) (fields : List (SetOpenTerm free)) (hFields : ∀ field ∈ fields, TermEvaluates env values field) :
-    TermEvaluates env values (IntrinsicQuotation.node tag fields) :=
-  successor_term_evaluation h𝒩 env values hv
-    (pairing_term_evaluation h𝒩 env values hv (numeral_term_evaluation h𝒩 env values hv tag)
-      (fields_term_evaluation h𝒩 env values hv fields hFields))
+    TermEvaluates env values (IntrinsicQuotation.node tag fields) := by
+  balance [successor_term_evaluation, pairing_term_evaluation, numeral_term_evaluation,
+    fields_term_evaluation]
 
 /-- 实际 Horn 表达式包括任意内部数值参数和动态标签节点。 -/
 theorem horn_expr_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -44,33 +41,30 @@ theorem horn_expr_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {n : Nat} (inputs : Fin n → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     (expr : ObjectHorn.Expr n) : TermEvaluates env values (expr.term inputs) := by
   induction expr with
-  | literal n => exact numeral_term_evaluation h𝒩 env values hv n
+  | literal n => balance [numeral_term_evaluation]
   | var i => exact hInputs i
-  | succ body ih => exact successor_term_evaluation h𝒩 env values hv ih
-  | pair left right hl hr => exact pairing_term_evaluation h𝒩 env values hv hl hr
+  | succ body ih => balance [successor_term_evaluation]
+  | pair left right hl hr => balance [pairing_term_evaluation]
 
 theorem parameterized_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf : SetContext} {sort : SetSort} (input : Term signature sb sf sort) :
-    TermEvaluates env values (ObjectCodeInstantiation.term IntrinsicQuotation.node inputs input) :=
-  ObjectCodeInstantiation.term_property IntrinsicQuotation.node inputs (TermEvaluates env values)
-    (node_term_evaluation h𝒩 env values hv) hInputs input
+    TermEvaluates env values (ObjectCodeInstantiation.term IntrinsicQuotation.node inputs input) := by
+  balance [ObjectCodeInstantiation.term_property, TermEvaluates, node_term_evaluation]
 
 theorem parameterized_arguments_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf sorts : SetContext} (input : Arguments signature sb sf sorts) :
-    ∀ field ∈ ObjectCodeInstantiation.arguments IntrinsicQuotation.node inputs input, TermEvaluates env values field :=
-  ObjectCodeInstantiation.arguments_property IntrinsicQuotation.node inputs (TermEvaluates env values)
-    (node_term_evaluation h𝒩 env values hv) hInputs input
+    ∀ field ∈ ObjectCodeInstantiation.arguments IntrinsicQuotation.node inputs input, TermEvaluates env values field := by
+  balance [ObjectCodeInstantiation.arguments_property, TermEvaluates, node_term_evaluation]
 
 theorem parameterized_formula_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf : SetContext} (input : SetFormula sb sf) :
-    TermEvaluates env values (ObjectCodeInstantiation.formula IntrinsicQuotation.node inputs input) :=
-  ObjectCodeInstantiation.formula_property IntrinsicQuotation.node inputs (TermEvaluates env values)
-    (node_term_evaluation h𝒩 env values hv) hInputs input
+    TermEvaluates env values (ObjectCodeInstantiation.formula IntrinsicQuotation.node inputs input) := by
+  balance [ObjectCodeInstantiation.formula_property, TermEvaluates, node_term_evaluation]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

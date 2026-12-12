@@ -114,7 +114,7 @@ theorem tg_successor_omega_l (ρ : Env M 38) (valid : Formula.satisfies ρ tg_su
   obtain_dep ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
   simp only [tg_round_m, Formula.satisfies_conj_iff] at valid
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := valid
-  exact tg_image_omega_l _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ image
+  balance [tg_image_omega_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -247,7 +247,7 @@ theorem kernel_l (nx : ∃ x, M.mem x X)
   have valid := (rr_truth_native_l I nx (fs_read_m (.bound 1) .newest)
     (by simp -implicitDefEqProofs) v).mp h.finite
   simp only [fs_read_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff] at valid
-  exact tg_kernel_relation_l I nx ⟨C, h.member⟩ valid.1 nc h.kernel
+  balance [tg_kernel_relation_l, valid.1, h.kernel]
 
 /-- 只有实际隶属关系码才能把原关系事实读成背景中的集合事实。 -/
 theorem omega_l (code : ∃ c, Smem_d I c X R) : M.mem ω C := by
@@ -268,7 +268,7 @@ theorem rank_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code : ∃ c, Sm
   have truth := (smem_formula_l I model nx _ ρ).mpr
     ((Formula.closed_env_l _ (by simp -implicitDefEqProofs)
       (funext fun i => Subtype.ext rfl)).mp valid)
-  exact (vr_sat_l hKP trans nx ρ (.bound 1) .newest).mp truth
+  balance [Iff.mp, vr_sat_l]
 
 theorem limit_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code : ∃ c, Smem_d I c X R) : M.IsLimitOrdinal η := by
   obtain_dep ⟨c, model⟩ := code
@@ -829,7 +829,7 @@ theorem Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' 
   have hm : M.mem (p 1) D := ft.transitive ω (target.omega_l next.code) (p 1) hmω
   have tail (i : Fin 10) : M.mem (p i.succ.succ) D :=
     Eq.mp (congrArg (fun a => M.mem a D) (same i)) (χ'.bound i).property
-  have hp : ∀ i : Fin 12, M.mem (p i) D := Fin.cases hu (Fin.cases hm tail)
+  have hp : ∀ i : Fin 12, M.mem (p i) D := by balance [Fin.cases]
   let θ : Env (rt_model_l D nd) 12 := ⟨fun i => ⟨p i, hp i⟩, fun _ => ⟨ω, (target.omega_l next.code)⟩⟩
   have sameEnv : χ'.bound = (Env.reindex θ (fun i : Fin 10 => i.succ.succ)).bound := by
     funext i
@@ -979,8 +979,7 @@ theorem tg_pool_raw_image_l {M : Structure.{u}} (I : kpair_convention_l.Interpre
   have moved := (rr_native_delta_l I nx ny B trans nb carrier ft pred
     (tt_pool0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
     (by simp -implicitDefEqProofs) (tt_pool0_delta_l ..) ε σ points).mp source
-  exact (tt_pool0_rank_l hy σ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-    hw' rank' limit' (mem 0 1 hwV) (mem 2 0 hn) (mem 3 1 hU)).mp moved
+  balance [Iff.mp _ moved, tt_pool0_rank_l, (mem 0 1 hwV), (mem 2 0 hn), (mem 3 1 hU)]
 
 section Domain
 variable {M : Structure.{u}} (hKP : M.Models KP)

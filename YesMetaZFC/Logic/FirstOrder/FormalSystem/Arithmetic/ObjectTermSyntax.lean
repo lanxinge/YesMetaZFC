@@ -61,26 +61,11 @@ noncomputable def rules : List Rule := termRules ++ argumentRules ++ parameterRu
 theorem symbol_mem (symbol : FunctionSymbol) : symbol ∈ SyntaxDecode.functionSymbols.toList :=
   Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.function_roundtrip symbol))
 
-theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome := by
-  simp only [rules, termRules, argumentRules, parameterRules, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with (((rfl | rfl) | h) | rfl | rfl) | rfl | rfl | rfl
-  all_goals try rfl
-  obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp h
-  rfl
+theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
+  tagged_m h rfl
 
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
-  simp only [rules, termRules, argumentRules, parameterRules, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with (((rfl | rfl) | h) | rfl | rfl) | rfl | rfl | rfl
-  all_goals try decide
-  obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp h
-  intro i
-  change Fin 3 at i
-  change i ∈ ([0, 1, 2] : List (Fin 3))
-  have hi : i.val < 3 := i.isLt
-  have hCases : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-  rcases hCases with rfl | rfl | rfl <;> decide
+theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+  variables_m h (by decide +kernel)
 
 theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)

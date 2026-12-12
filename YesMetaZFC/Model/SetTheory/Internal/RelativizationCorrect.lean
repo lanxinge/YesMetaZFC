@@ -129,7 +129,7 @@ theorem sr_step_l (hZF : M.Models ZF) {ω b F n r c T m G : M.Domain}
     obtain_dep ⟨l, H, h, row⟩ := sr_nor_add_l I hZF hω hG hu hv
     exact ⟨l, H, m, h, Or.inr (Or.inr (Or.inl ⟨i, j, u, v, hs, hiu, hjv, row⟩))⟩
   · obtain_dep ⟨v, hv, hjv⟩ := map.2.2 j hj
-    exact sr_ex_syntax_l I hZF hω hG hs hv hjv hi hb
+    balance [sr_ex_syntax_l]
 
 end YesMetaZFC.SetTheory.Internal
 

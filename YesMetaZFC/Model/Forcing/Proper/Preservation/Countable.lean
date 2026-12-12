@@ -28,8 +28,7 @@ theorem proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω B 
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) :
     (E).IsCofinality J (e ω) (e α) ↔ M.IsCofinality I ω α := by
   have hE := preserves_zf_l O hZF hU
-  have hw : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
+  have hw : (E).IsOmega (e ω) := image_omega_kp_l e hi he hZF (ZF.modelsKP hE) hω
   have mem {a b} := image_member_l e hi he (a := a) (b := b)
   rw [ZF.cf_omega_countable_l J hE hw, ZF.cf_omega_countable_l I hZF hω]
   constructor
@@ -51,7 +50,7 @@ theorem proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω B 
       obtain ⟨a, ha, rfl⟩ := (he A y).mp (hYA y hy)
       exact ⟨a, ha, mem.mp hxy⟩
     · rintro ⟨a, ha, hxa⟩
-      exact hα.transitive a (hAα a ha) x hxa
+      balance [hα.transitive, hAα]
   · rintro ⟨A, hA, F, hF⟩
     exact ⟨e A, image_cofinal_subset_l e hi he hZF.1 (internal_foundation_l O hZF hU) hA, e F,
       image_injection_l (hEN := hE.1) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
@@ -99,7 +98,7 @@ theorem proper_injection_reflect_l {ω b X t w f p} (hω : M.IsOmega ω) (hPr : 
   have hXA := check_cover_reflect_l O hZF hb ht hs (below_trans_l O hb hqp hp) h
   obtain_dep ⟨g, hg⟩ := ZF.exists_inclusionInjection hZF I hXA
   obtain_dep ⟨j, hj⟩ := ha
-  exact ZF.exists_compositionInjection hZF I hg hj
+  balance [ZF.exists_compositionInjection hZF]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Injection
@@ -167,7 +166,7 @@ theorem proper_omega_one_l {ω b κ} (hω : M.IsOmega ω) (hPr : Proper_d I ω B
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) (hκ : M.IsHartogsNumber I κ ω) :
     (E).IsHartogsNumber J (e κ) (e ω) := by
   have hE := preserves_zf_l O hZF hU
-  apply ZF.hartogs_bound_l J hE (image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ.1)
+  refine_balance [ZF.hartogs_bound_l, image_ordinal_l, hZF.1, internal_foundation_l, hκ.1]
   · intro α hα
     obtain ⟨a, ha, rfl⟩ := (he κ α).mp hα
     obtain_dep ⟨F, hF⟩ := (hκ.2 a (hκ.1.mem ha)).mp ha
@@ -189,8 +188,7 @@ theorem proper_extension_l {ω b κ} (hω : M.IsOmega ω) (hPr : Proper_d I ω B
         (E).CardinalLessOrEqual J Y (e ω) → ∃ β, M.mem β α ∧ (E).MemberSubset Y (e β) := by
   have hE := preserves_zfc_l O hZFC hU
   obtain_dep ⟨e, hv, he, hi, hc, hcover⟩ := proper_countable_l O hZFC hU hω hPr hb
-  have hw : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun T => KP.difference_exists_d (ZF.modelsKP (ZFC.models_zf_l hE)) T (e ω))
+  have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP, ZFC.models_zf_l]
   exact_pack ⟨hE, e, hv, he, hi, hw, proper_omega_one_l O hZFC hU hω hPr hb e hi he hv hκ, hc, hcover,
     fun _ => proper_cf_omega_l O hZFC hU hω hPr hb e hi he hv,
     fun _ _ hcf hωcf _ hY hc => proper_countable_bounded_l O hZFC hU hω hPr hb e he hv hcf hωcf hY hc⟩

@@ -83,7 +83,7 @@ theorem it_move_push_l {E ξ p : M.Domain} (hf : M.IsSetFunction I E)
     · exact ⟨ξ, p, ((hb s).mp hs).symm ▸ hr⟩
   · rcases (read i x).mp hx with hx | ⟨rfl, rfl⟩
     · rcases (read i y).mp hy with hy | ⟨rfl, _⟩
-      · exact hf.2 i x y hx hy
+      · balance [hf.2 i]
       · exact (fresh x hx).elim
     · rcases (read _ y).mp hy with hy | ⟨_, eq⟩
       · exact (fresh y hy).elim
@@ -147,7 +147,7 @@ theorem it_countable_l {ω α c₀ T Q G E X₀ R₀ : M.Domain}
           subst X' R'
           exact edge.countable_l hZF tree.omega ((sat n).mp ih n (Or.inl rfl) a N S ha mn.1)
             (old k pred.1 d Y V hd my.1) mn my mt
-      · exact old i hi c X R hc hp
+      · balance [old]
   exact fun i c X R hc hp => (sat i).mp (all i (short i ((tree.diagram.model_domain i).mpr ⟨c,hc⟩))) i
     (Or.inl rfl) c X R hc hp
 

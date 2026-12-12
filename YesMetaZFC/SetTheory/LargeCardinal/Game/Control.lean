@@ -28,7 +28,7 @@ theorem Tg_setup_d.query_total_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain
     Formula.satisfies_conj_iff, rd_quad_sat_l hZF.1, rd_entry0_sat_l hZF.1,
     tg_query_packet_sat_l hZF, Definitional.Term.eval_weaken, hw, he, hd, hq]
   intro κ hk k s t request
-  exact setup.queries.get_l hZFC setup.limit setup.above setup.rank hk request
+  balance [setup.queries.get_l, setup.limit, setup.above, setup.rank]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

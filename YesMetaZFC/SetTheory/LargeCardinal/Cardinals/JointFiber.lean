@@ -527,7 +527,7 @@ theorem ec_eval_unique_l (hE : Extensional M) {ω κ L f g a r s : M.Domain}
   subst n
   have e := ec_factor_unique_l hE hf ht hq hta hqa
   subst t
-  exact cp0_unique_l hE hq hg hqr hts
+  balance [cp0_unique_l]
 
 theorem ec_eval_type_l (hE : Extensional M) {ω κ L f g a r n : M.Domain}
     (ha : Fn0_d n L a) (hr : Ec_eval_d ω κ L f g a r) : Fn0_d n κ r := by

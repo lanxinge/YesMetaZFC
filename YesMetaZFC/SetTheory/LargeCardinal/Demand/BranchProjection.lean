@@ -37,7 +37,7 @@ theorem Td_run_d.branch_table_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domai
   have hy := (sourceBase.enumeration.function.bound_l enumerated).2
   have decode i r (ir : Rd_entry_d i r F) : ∃ row : Td_archive_row_d M.Domain, Rt_tuple_d row.values_d r := by
     obtain_dep ⟨_,_,m,entry,_⟩ := rows.records i r ir
-    exact run.archive_decode_l hZF u entry
+    balance [run.archive_decode_l]
   let property (i : M.Domain) : Prop := ∀ r n d T,
     Rd_entry_d i r F → Rt_coord_d (62 : Fin 73) r n → Rt_coord_d (70 : Fin 73) r d → Rt_coord_d (71 : Fin 73) r T →
       (base.depth = d ∨ M.mem base.depth d) ∧ (d = base.depth → r = r₀) ∧
@@ -143,9 +143,9 @@ theorem Td_run_d.cover_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain}
     (hw.members_areOrdinals (ZF.modelsKP hZF) base.depth hd) (hw.members_areOrdinals (ZF.modelsKP hZF) e he)
   have hn := oc_pair_natural_l I hZF hw hd he code
   obtain_dep ⟨d,succ,hd'⟩ := hw.1.2 n hn
-  have lower : M.mem base.depth d := ordinal_down_l (ZF.modelsKP hZF)
-    (hw.members_areOrdinals (ZF.modelsKP hZF) base.depth hd) (hw.members_areOrdinals (ZF.modelsKP hZF) d hd')
-      (oc_pair_left_bound_l I hZF hw hd he code) succ.predecessor_mem
+  have lower : M.mem base.depth d := by
+    balance [ordinal_down_l, ZF.modelsKP, hw.members_areOrdinals, base.depth, oc_pair_left_bound_l,
+      succ.predecessor_mem]
   obtain_dep ⟨i,s,next,is,pack,depth⟩ := run.branch_depth_l hZF u base tuple rows hd' (Or.inr lower)
   obtain_dep ⟨m',entry',index,member',above,nodeNext,sourceNext⟩ := run.branch_read_l hZF u rows next is pack
   have strict : M.mem base.depth next.depth := depth.symm ▸ lower
@@ -544,7 +544,7 @@ theorem Td_run_d.branch_values_l (run : Td_run_d hZF g X K r a f H) (u : Td_unio
     {b d N W P start r₀ A J F : M.Domain} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) (g 0) b (U 1) (U 2) d N W P)
     (rows : Td_branch_rows_d I (g 0) (U 5) (U 0) (U 2) b start r₀ A J F) (a : Fin 62) :
     ∃ G, Fn0_d (g 0) N G ∧ ∀ i x, Rd_entry_d i x G ↔ Tg_limit_value_d (62 : Fin 73) (a.castAdd 11) F P i x := by
-  apply cone.record_values_l hZF (62 : Fin 73) (a.castAdd 11) rows.sequence
+  refine_balance [cone.record_values_l, a.castAdd, rows.sequence]
   · intro i s hs
     obtain_dep ⟨_,_,m,entry,_⟩ := rows.records i s hs
     obtain_dep ⟨row,code⟩ := run.archive_decode_l hZF u entry
@@ -612,8 +612,7 @@ theorem Td_run_d.aux_union_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
     obtain_dep ⟨row,code⟩ := run.archive_decode_l hZF u entry
     obtain_dep ⟨_,_,_,member,_⟩ := run.branch_read_l hZF u rows row hs code
     obtain_dep ⟨j,v,leg,points⟩ := run.archive_images_l hZF u cone row entry code member
-    exact_pack ⟨m,s,row,j,v,entry,hs,code,leg,points,
-      run.archive_node_image_l hZF u cone target nt row entry code leg v points⟩
+    exact_pack ⟨m, s, row, j, v, entry, hs, code, leg, points, by balance [run.archive_node_image_l]⟩
   have length : Fn0_d (g 0) (g 0) L := by
     have fn := fn0_function_l (ZF.modelsKP hZF) lf
     apply fn0_of_function_l (ZF.modelsKP hZF)
@@ -911,7 +910,7 @@ theorem Td_state_d.archive_real_l {g : Fin 10 → M.Domain} {v : Fin 66 → M.Do
     eq ▸ events ni xi ((rf_val_native_l I state.model.2.1 hN.1 ni xi sn).mp val)
   refine ⟨a,⟨n',x',idx,actual,Fin.cases (ρ.bound 4).property (Fin.cases ni.property
     (Fin.cases (ρ.bound 3).property (Fin.cases (ρ.bound 20).property (Fin.cases xi.property (fun i => Fin.elim0 i))))),?_⟩,sourceImage⟩
-  exact (tg_event_sat_l (kp_pair_l hN) hN.1 _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr event
+  balance [Iff.mpr _ event, tg_event_sat_l, (kp_pair_l hN), hN.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -49,8 +49,8 @@ set_predicate Cl_name_enum_d / cl_name_enum_m (ω D κ J P e) in M :=
 private noncomputable def cl_name_enum_body_l : Formula 1 6 :=
   cl_name_enum_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
 
-private theorem cl_name_enum_closed_l : cl_name_enum_body_l.FreeClosed :=
-  cl_name_enum_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+private theorem cl_name_enum_closed_l : cl_name_enum_body_l.FreeClosed := by
+  balance [cl_name_enum_m_freeClosed, Eq.refl]
 
 theorem cl_name_enum_delta_l {n} (ω D κ J P e : Term n) :
     (cl_name_enum_m ω D κ J P e).IsDelta0 :=

@@ -26,16 +26,15 @@ noncomputable def il_ground_archive_m {n d} (ω P θ A : Fin n) (want : List (Fi
 theorem il_ground_archive_closed_l {n d} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
     (a : Fin n → Term d) (B R z : Term d) (ha : ∀ i, (a i).freeSupport = [])
     (hb : B.freeSupport = []) (hr : R.freeSupport = []) (hz : z.freeSupport = []) :
-    (il_ground_archive_m ω P θ A want a B R z).FreeClosed :=
-  some_check_forces_closed_l _ _ _ _ _ (il_archive_test_closed_l ω P θ A want) ha hb hr hz
+    (il_ground_archive_m ω P θ A want a B R z).FreeClosed := by
+  balance [some_check_forces_closed_l, il_archive_test_closed_l]
 
 theorem il_ground_archive_sat_l (ext : Extensional M) {n d}
     (ρ : Env M d) (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
     (a : Fin n → Term d) (B R z : Term d) :
     Formula.satisfies ρ (il_ground_archive_m ω P θ A want a B R z) ↔
       Some_check_forces_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (il_archive_test_m ω P θ A want)
-        (fun i => (a i).eval ρ) :=
-  some_check_forces_sat_l ext ρ _ (il_archive_test_closed_l ω P θ A want) a B R z
+        (fun i => (a i).eval ρ) := by balance [some_check_forces_sat_l, il_archive_test_closed_l]
 
 /-- 任何真实滤子接受地面见证时，其解释扩张出现对应档案。反向从档案取得
     滤子内的实际地面见证。原参数按检查像读出，副本及坐标在正文内量化。 -/

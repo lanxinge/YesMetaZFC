@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaBodyDerives
 
 /-! # 有限表重命名的规则证书 -/
@@ -22,17 +23,11 @@ noncomputable def validRow (target : Nat) (table : List Nat) : Nat := nodeValue 
 noncomputable def runRow (target : Nat) (table : List Nat) (input output : Tree) : Nat :=
   nodeValue 5 [target, listValue table, treeValue input, treeValue output]
 
-theorem head_variables (rule : Rule) (hRule : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals decide
+theorem head_variables (rule : Rule) (hRule : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+  variables_m hRule (by decide +kernel)
 
-theorem heads_tagged (rule : Rule) (hRule : rule ∈ rules) : rule.head.tag?.isSome := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals rfl
+theorem heads_tagged (rule : Rule) (hRule : rule ∈ rules) : rule.head.tag?.isSome :=
+  tagged_m hRule rfl
 
 theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
@@ -50,12 +45,12 @@ theorem lookup_accept (table : List Nat) (index output : Nat) (hLookup : table[i
     | zero =>
       have hOutput : head = output := Option.some.inj hLookup
       subst output
-      exact accept_rule lookupZero (by simp [rules])
+      exact accept_rule lookupZero (by table_mem)
         (fun i => if i.val = 0 then head else listValue tail)
         (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
         (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
     | succ index =>
-      exact accept_rule lookupSucc (by simp [rules])
+      exact accept_rule lookupSucc (by table_mem)
         (fun i => if i.val = 0 then head else if i.val = 1 then listValue tail else if i.val = 2 then index else output)
         (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry)) (by
           intro premise hPremise
@@ -68,7 +63,7 @@ theorem index_accept (table : List Nat) (cutoff index output : Nat)
     Acceptance rules (indexRow table cutoff index output) := by
   induction cutoff generalizing index output with
   | zero =>
-    exact accept_rule indexBase (by simp [rules])
+    exact accept_rule indexBase (by table_mem)
       (fun i => if i.val = 0 then listValue table else if i.val = 1 then index else output)
       (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry)) (by
         intro premise hPremise
@@ -80,7 +75,7 @@ theorem index_accept (table : List Nat) (cutoff index output : Nat)
     | zero =>
       have hOutput : 0 = output := Option.some.inj hLookup
       subst output
-      exact accept_rule indexZero (by simp [rules])
+      exact accept_rule indexZero (by table_mem)
         (fun i => if i.val = 0 then listValue table else cutoff)
         (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
         (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
@@ -88,7 +83,7 @@ theorem index_accept (table : List Nat) (cutoff index output : Nat)
       change ((lifted cutoff table).map Nat.succ)[index]? = some output at hLookup
       rw [List.getElem?_map] at hLookup
       obtain ⟨previous, hPrevious, rfl⟩ := Option.map_eq_some_iff.mp hLookup
-      exact accept_rule indexSucc (by simp [rules])
+      exact accept_rule indexSucc (by table_mem)
         (fun i => if i.val = 0 then listValue table else if i.val = 1 then cutoff else if i.val = 2 then index else previous)
         (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry)) (by
           intro premise hPremise
@@ -100,11 +95,11 @@ theorem valid_accept (target : Nat) (table : List Nat) (hValid : ∀ value, valu
     Acceptance rules (validRow target table) := by
   induction table with
   | nil =>
-    exact accept_rule validNil (by simp [rules]) (fun _ => target)
+    exact accept_rule validNil (by table_mem) (fun _ => target)
       (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
       (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
   | cons head tail ih =>
-    exact accept_rule validCons (by simp [rules])
+    exact accept_rule validCons (by table_mem)
       (fun i => if i.val = 0 then target else if i.val = 1 then head else listValue tail)
       (by
         intro guard hGuard
@@ -125,7 +120,7 @@ theorem term_accept (table : List Nat) (cutoff : Nat) (input output : Tree)
   obtain ⟨index, _, rfl⟩ := (SchemaTerm.check_eq_true_iff _ input).mp hCheck
   change (fun value => Tree.node 0 [leaf value]) <$> (lifted cutoff table)[index]? = some output at hRun
   obtain ⟨value, hValue, rfl⟩ := Option.map_eq_some_iff.mp hRun
-  exact accept_rule termRule (by simp [rules])
+  exact accept_rule termRule (by table_mem)
     (fun i => if i.val = 0 then listValue table else if i.val = 1 then cutoff else if i.val = 2 then index else value)
     (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry)) (by
       intro premise hPremise
@@ -135,7 +130,7 @@ theorem term_accept (table : List Nat) (cutoff : Nat) (input output : Tree)
 
 theorem constant_accept (tag : Nat) (table : List Nat) (cutoff : Nat) (hTag : tag = 0 ∨ tag = 1) :
     Acceptance rules (formulaRow table cutoff (.node tag []) (.node tag [])) := by
-  have hRule : constantRule tag ∈ rules := by rcases hTag with rfl | rfl <;> simp [rules]
+  have hRule : constantRule tag ∈ rules := by rcases hTag with rfl | rfl <;> table_mem
   exact accept_rule (constantRule tag) hRule
     (fun i => if i.val = 0 then listValue table else cutoff)
     (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))
@@ -173,46 +168,43 @@ theorem binary_accept (tag premiseTag : Nat) (table : List Nat) (cutoff : Nat) (
 theorem formula_accept (current : List Nat) (input : Tree) :
     ∀ table cutoff, current = lifted cutoff table → ∀ output,
       SchemaRename.formula current input = some output → Acceptance rules (formulaRow table cutoff input output) := by
-  fun_induction SchemaRename.formula current input
-  case case1 =>
-    intro table cutoff _ output hOutput
-    cases hOutput
-    exact constant_accept 0 table cutoff (Or.inl rfl)
-  case case2 =>
-    intro table cutoff _ output hOutput
-    cases hOutput
-    exact constant_accept 1 table cutoff (Or.inr rfl)
-  case case3 current left right | case4 current left right | case12 current left right =>
-    intro table cutoff hTable output hOutput
-    obtain_dep ⟨leftOut, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp hOutput
-    obtain_dep ⟨rightOut, hRight, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hOutput
-    exact binary_accept _ 3 table cutoff left right leftOut rightOut (by simp [rules])
-      (term_accept table cutoff left leftOut (hTable ▸ hLeft))
-      (term_accept table cutoff right rightOut (hTable ▸ hRight))
-  case case5 current body ih =>
-    intro table cutoff hTable output hOutput
-    obtain_dep ⟨bodyOut, hBody, hOutput⟩ := Option.bind_eq_some_iff.mp hOutput
-    cases hOutput
-    exact unary_accept 4 false table cutoff body bodyOut (by simp [rules])
-      (ih table cutoff hTable bodyOut hBody)
-  case case10 current body ih | case11 current body ih =>
-    intro table cutoff hTable output hOutput
-    obtain_dep ⟨bodyOut, hBody, hOutput⟩ := Option.bind_eq_some_iff.mp hOutput
-    cases hOutput
-    exact unary_accept _ true table cutoff body bodyOut (by simp [rules])
-      (ih table (cutoff + 1) (congrArg SchemaRename.lift hTable) bodyOut hBody)
-  case case6 current left right ihLeft ihRight
-     | case7 current left right ihLeft ihRight
-     | case8 current left right ihLeft ihRight
-     | case9 current left right ihLeft ihRight =>
-    intro table cutoff hTable output hOutput
-    obtain_dep ⟨leftOut, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp hOutput
-    obtain_dep ⟨rightOut, hRight, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hOutput
-    exact binary_accept _ 2 table cutoff left right leftOut rightOut (by simp [rules])
-      (ihLeft table cutoff hTable leftOut hLeft) (ihRight table cutoff hTable rightOut hRight)
-  case case13 => intro _ _ _ _ hOutput; cases hOutput
+  intro table cutoff hTable output h
+  obtain ⟨k, xs⟩ := input
+  match k with
+  | 0 =>
+    cases xs <;> cases h
+    balance [constant_accept, (Or.inl rfl)]
+  | 1 =>
+    cases xs <;> cases h
+    balance [constant_accept, (Or.inr rfl)]
+  | 2 | 3 | 11 =>
+    rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    exact binary_accept _ 3 table cutoff l r x y (by table_mem)
+      (term_accept table cutoff l x (hTable ▸ hx)) (term_accept table cutoff r y (hTable ▸ hy))
+  | 4 =>
+    rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    exact unary_accept 4 false table cutoff p x (by table_mem)
+      (formula_accept current p table cutoff hTable x hx)
+  | 9 | 10 =>
+    rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    exact unary_accept _ true table cutoff p x (by table_mem)
+      (formula_accept _ p table (cutoff + 1) (congrArg SchemaRename.lift hTable) x hx)
+  | 5 | 6 | 7 | 8 =>
+    rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    exact binary_accept _ 2 table cutoff l r x y (by table_mem)
+      (formula_accept current l table cutoff hTable x hx) (formula_accept current r table cutoff hTable y hy)
+  | _ + 12 => cases h
+termination_by structural input
 
 theorem run_accept (target : Nat) (table : List Nat) (input output : Tree)
     (hRun : SchemaRename.run target table input = some output) :
@@ -220,7 +212,7 @@ theorem run_accept (target : Nat) (table : List Nat) (input output : Tree)
   unfold SchemaRename.run at hRun
   split at hRun
   next hValid =>
-    apply accept_rule runRule (by simp [rules])
+    apply accept_rule runRule (by table_mem)
       (fun i => if i.val = 0 then target else if i.val = 1 then listValue table
         else if i.val = 2 then treeValue input else treeValue output)
       (by intro entry hEntry; exact False.elim (List.not_mem_nil hEntry))

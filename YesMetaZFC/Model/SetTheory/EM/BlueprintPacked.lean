@@ -98,7 +98,7 @@ private theorem bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
   change Formula.satisfies ρ (st_bind_m (3+m) (bp_pack_body_m φ)) ↔ Formula.satisfies args φ
   refine read.trans ⟨?_,?_⟩
   · rintro ⟨w,hw,_,fw,bc,rows,h⟩
-    have eqω := z.1.eq_of_same_members (w (c 0)) ω fun x => ⟨hw.2 ω space.1.1 x,space.1.2 _ hw.1 x⟩
+    have eqω := hw.eq_l z.1 space.1
     have eqp := rs_code_unique_l z space fw fn (eqω ▸ bc) code
     apply (Formula.closed_env_l φ cl (fixed ?_)).mp h
     intro j

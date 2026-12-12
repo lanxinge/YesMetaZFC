@@ -119,8 +119,7 @@ noncomputable def binary_union_spec {bound free : SetContext}
       binary_union_spec (left.weakenFree introduced)
         (right.weakenFree introduced) (union.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact binary_union_spec_renameMapped
-    (VariableRenaming.weaken introduced) left right union
+  balance [binary_union_spec_renameMapped, VariableRenaming.weaken]
 
 /-- 配对与一元并函数符号理论的合并。 -/
 noncomputable def binary_union_base_theory : SetTheory :=
@@ -157,29 +156,15 @@ theorem union_exists_derives
     {free : SetContext} {Γ : Context signature free}
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[union_theory] union_exists source := by
-  let body : SetOpenFormula [SetSort.set] :=
-    union_exists
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := union_theory) (Γ := Γ)
+    (union_exists
       (FreshVariable.newest
-        (σ := signature) (free := []) SetSort.set)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons source VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[union_theory]
-        Formula.fromSentence union_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, union_axiom, union_exists, union_spec,
-    union_witness_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId,
-    FreshVariable.newest] using! hInstance
+        (σ := signature) (free := []) SetSort.set))
+    (.cons source .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, union_exists, union_spec,
+    union_witness_condition] using hInstance
 
 /-- 一元并函数符号定义公理可在任意集合项处实例化。 -/
 theorem union_definition_instance_derives
@@ -187,30 +172,15 @@ theorem union_definition_instance_derives
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[union_operator_theory]
       union_definition_instance source := by
-  let body : SetOpenFormula [SetSort.set] :=
-    union_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := union_operator_theory) (Γ := Γ)
+    (union_definition_instance
       (FreshVariable.newest
-        (σ := signature) (free := []) SetSort.set)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons source VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[union_operator_theory]
-        Formula.fromSentence union_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, union_definition_axiom,
-    union_definition_instance, union_spec,
-    union_witness_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId,
-    FreshVariable.newest] using! hInstance
+        (σ := signature) (free := []) SetSort.set))
+    (.cons source .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, union_definition_instance, union_spec,
+    union_witness_condition] using hInstance
 
 /-- 规范并集项满足并集规格。 -/
 theorem union_term_spec_derives
@@ -230,17 +200,8 @@ theorem union_spec_membership_iff
       (element ∈ₘ union) ↔ₘ
         union_witness_condition source element := by
   have hAt := FirstOrder.Derives.forall_elim element hSpec
-  simpa [union_spec, union_witness_condition,
-    membership_specification, Formula.instantiateFreeTop,
-    Formula.substituteFree, Substitution.free_map,
-    Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hAt
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    union_spec, union_witness_condition] using hAt
 
 /-- 同一集合的两个并集候选必相等。 -/
 theorem union_unique
@@ -286,18 +247,7 @@ theorem union_eq_iff_spec
         ((candidate ≐ₘ union) :: Γ) ⊢ₘ[union_operator_theory]
           union_spec source candidate ↔ₘ union_spec source union := by
       simpa [body, union_spec, union_witness_condition,
-        membership_specification,
-        Formula.instantiateFreeTop, Formula.substituteFree,
-        Substitution.free_map,
-        Substitution.instantiateFreeTop, Formula.substitute,
-        Formula.substituteMapped, Term.substituteMapped,
-        Arguments.substituteMapped,
-        VariableSubstitution.liftFree,
-        VariableSubstitution.instantiateFreeTop,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.weakenBound,
-        VariableSubstitution.boundId,
-        VariableSubstitution.freeId] using! hCongruence
+        membership_specification] using! hCongruence
     simpa [union] using
       FirstOrder.Derives.iff_elim_right hCongruence' hUnionSpec
   · have hCandidateSpec :
@@ -344,8 +294,7 @@ theorem union_term_congr
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ ((⋃ₘ left) ≐ₘ (⋃ₘ right)) := by
   apply FirstOrder.Derives.imp_intro
-  exact union_term_congr_of_equality left right
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [union_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 等价的源集合可运输同一个候选对象的并集等式。 -/
 theorem union_eq_transport
@@ -363,10 +312,7 @@ theorem union_eq_transport
     FirstOrder.Derives.assumption (by simp [Δ])
   have hCandidateEquality : Δ ⊢ₘ[T] candidate ≐ₘ ⋃ₘ left :=
     FirstOrder.Derives.assumption (by simp [Δ])
-  have hUnionEquality := union_term_congr_of_equality
-    (T := T) (Γ := Δ) left right hSourceEquality
-  exact Metatheory.Derives.equality_trans
-    hCandidateEquality hUnionEquality
+  balance [Metatheory.Derives.equality_trans, union_term_congr_of_equality]
 
 /-- 二元并定义公理可在任意两个集合项处实例化。 -/
 theorem binary_union_definition_instance_derives
@@ -374,32 +320,16 @@ theorem binary_union_definition_instance_derives
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[binary_union_operator_theory]
       binary_union_definition_instance left right := by
-  let body : SetOpenFormula [SetSort.set, SetSort.set] :=
-    binary_union_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := binary_union_operator_theory) (Γ := Γ)
+    (binary_union_definition_instance
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons right
-      (VariableSubstitution.cons left VariableSubstitution.empty)
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[binary_union_operator_theory]
-        Formula.fromSentence binary_union_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, binary_union_definition_axiom,
-    binary_union_definition_instance,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons right (.cons left .nil))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, binary_union_definition_instance] using hInstance
 
 /-- 定义扩张中的二元并项等于对应无序对的一元并。 -/
 theorem binary_union_term_eq_union_pair_derives
@@ -453,16 +383,7 @@ theorem pair_union_spec_implies_binary_union_spec
         (element ∈ₘ union.weakenFree SetSort.set) ↔ₘ
           union_witness_condition
             (pair.weakenFree SetSort.set) element := by
-    simpa [element, union_spec, union_witness_condition,
-      membership_specification, Formula.instantiateFreeTop,
-      Formula.substituteFree, Substitution.free_map,
-      Formula.substitute, Formula.substituteMapped,
-      Term.substituteMapped, Arguments.substituteMapped,
-      VariableSubstitution.liftFree,
-      VariableSubstitution.instantiateFreeTop,
-      VariableSubstitution.weakenBound,
-      VariableSubstitution.boundId,
-      VariableSubstitution.freeId,
+    simpa only [subst_free, element, union_spec, union_witness_condition,
       FreshVariable.newest] using hUnionAtRaw
   apply FirstOrder.Derives.iff_intro
   · have hUnionAt' := FirstOrder.Derives.context_weaken_cons

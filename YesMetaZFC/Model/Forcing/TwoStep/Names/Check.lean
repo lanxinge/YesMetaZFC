@@ -44,7 +44,7 @@ theorem curry_check_l (h : Two_step_d M B R z b A T W C S)
     obtain_dep ⟨s,hs,hw⟩ := (sat y w).mp hw
     have eq := check_unique_l M hZF.1 (check_ind_l M hZF) c y t s ht hs
     subst s
-    exact curry_unique_l M hZF.1 (check_ind_l M hZF) B C t v w hv hw
+    balance [curry_unique_l, check_ind_l, hZF.1]
   obtain_dep ⟨Y,range⟩ := ZF.exists_functionalImageOn hZF φ ρ X total unique
   obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun y v hy hv => (range v).mpr ⟨y,hy,hv⟩)

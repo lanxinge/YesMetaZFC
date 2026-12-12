@@ -105,7 +105,7 @@ theorem proof_sequence_step_code_elim
         targetCode bound _ hTraceBoundXi hRowCodeBound
         (FirstOrder.Derives.eq_trans hFinalXi hOuter)
       intro accumulator hAccumulator item hItem hMatch
-      apply hBranch accumulator hAccumulator item hItem hMatch
+      refine_balance [hBranch]
       simpa [proof_sequence_code_step_condition] using!
         FirstOrder.Derives.context_weaken_cons
           (FirstOrder.Derives.context_weaken_cons
@@ -147,8 +147,7 @@ theorem proof_sequence_code_prefix_unique
       by_cases hLength : length = 0
       · subst length
         constructor
-        · exact Metatheory.Derives.equality_refl
-            (T := T) (Γ := Γ) (numₘ(0))
+        · balance [Metatheory.Derives.equality_refl]
         · intro index hIndex
           simp at hIndex
       · obtain ⟨prefixLength, rfl⟩ :=
@@ -177,8 +176,7 @@ theorem proof_sequence_code_prefix_unique
         have hPositive : 0 < proof_sequence_code_value (xs ++ [row]) := by
           rw [proof_sequence_code_value_append_singleton]
           exact Nat.succ_pos _
-        have hFalse : Γ ⊢ₘ[T] Formula.falsum :=
-          falsum_of_numeral_equality C (Nat.ne_of_gt hPositive) hFinalZero
+        have hFalse : Γ ⊢ₘ[T] Formula.falsum := by balance [falsum_of_numeral_equality, Nat.ne_of_gt]
         constructor
         · exact FirstOrder.Derives.falsum_elim hFalse
         · intro index hIndex
@@ -366,8 +364,7 @@ theorem proof_sequence_code_condition_unique_of_code_equality
   have hDomainMember : Γ ⊢ₘ[T]
       domₘ(sequence) ∈ₘ numₘ(bound + 1) := by
     simpa [finite_numeral_term, successor_term] using hDomainSuccessor
-  apply C.member_elim (bound + 1) (domₘ(sequence))
-    (sequence ≐ₘ proof_sequence_graph_term rows) hDomainMember
+  refine_balance [C.member_elim]
   intro length hLength
   let domainEquation : SetOpenFormula free :=
     domₘ(sequence) ≐ₘ numₘ(length)
@@ -411,11 +408,7 @@ theorem proof_sequence_code_condition_unique_of_code_equality
             S.toFiniteSequenceSpaceSupport.toArithmeticSupport
             (sequence.weakenFree SetSort.set)
             length index hDomainXi hIndex
-        exact proof_sequence_code_row_condition_at
-          (sequence.weakenFree SetSort.set)
-          proof_sequence_trace_term
-          (code.weakenFree SetSort.set)
-          (numₘ(index)) P.pointwise hIndexDomain
+        balance [proof_sequence_code_row_condition_at, SetSort.set, code.weakenFree, P.pointwise]
       have hTraceData := sequence_trace_numeral_data S.toFiniteSequenceSpaceSupport.toArithmeticSupport
         (sequence.weakenFree SetSort.set) proof_sequence_trace_term
         (code.weakenFree SetSort.set) length bound hDomainXi hCodeEqualityXi

@@ -129,7 +129,7 @@ theorem rw_op_in_l (hKP : M.Models KP) {C B F p : M.Domain} (hC : Rd_closed_d C)
       ((S1_binary.of_delta0_sat_l _ ρ x y).mp ((rd_unary_sat_l hKP k ρ x y).mpr h))
   have projection i A (hA : M.mem A B) (ha : Rp_image_d i Y A) :
       Si_cert_d C (S1_binary.of_delta0 (rp_proj_s i)).image ρ Y A := by
-    apply si_image_l hKP hC hBC hb (enclosed A hA) _ ρ
+    refine_balance [si_image_l, enclosed]
     · intro q hq
       obtain_dep ⟨z, hz⟩ := rp_proj_total_l hKP i q
       exact ⟨z, (ha z).mpr ⟨q, hq, hz⟩, q, hb Y hY q hq,
@@ -140,7 +140,7 @@ theorem rw_op_in_l (hKP : M.Models KP) {C B F p : M.Domain} (hC : Rd_closed_d C)
         (S1_binary.of_delta0_matrix_l _ ρ q z q).mpr ((rp_proj_schema_l hKP.1 ρ i q z).mpr hz)⟩
   have left : Si_cert_d C (rp_union_s false) ρ Y U := si_comp_l hKP hC (projection false D hD hd) (unary .union D U hU hu)
   have right : Si_cert_d C (rp_union_s true) ρ Y R := si_comp_l hKP hC (projection true E hE he) (unary .union E R hR hr)
-  have joined : Si_cert_d C rw_join_s ρ Y p := si_pair_l hKP hC left right hp
+  have joined : Si_cert_d C rw_join_s ρ Y p := by balance [si_pair_l]
   have im := (rw_state_s.image_matrix_l ρ X Y B).mp hs
   have stepped := si_image_l hKP hC hBC hb (enclosed Y hY) rw_state_s ρ im.1 im.2
   exact si_comp_l hKP hC (unary .range F X hX hx) (si_comp_l hKP hC stepped joined)

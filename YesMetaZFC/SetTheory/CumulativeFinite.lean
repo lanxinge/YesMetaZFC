@@ -62,7 +62,7 @@ theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
 theorem v_finite_function_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
     (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hωY : M.mem ω Y) (hn : M.mem n ω)
     (hf : M.IsSetFunctionFromTo Q F n Y) :
-    ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y :=
-  v_finite_function_of_mem_l hZF hω hη hY (v_transitive_l Q hY ω hωY n hn) hn hf
+    ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y := by
+  balance [v_finite_function_of_mem_l, v_transitive_l]
 
 end YesMetaZFC.SetTheory.ZF

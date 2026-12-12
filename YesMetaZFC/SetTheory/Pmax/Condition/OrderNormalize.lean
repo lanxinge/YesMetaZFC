@@ -25,7 +25,7 @@ theorem co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j : M.Doma
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩
   have toLast i (iα : M.mem i α) : Rd_entry_d i l T := by
     rcases (hα i).mp iα with il | eq
-    · exact linear i l lα il
+    · balance [linear]
     · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l lα
   have endRow i b Y S (endpt : i = z ∨ i = l) (ib : Rd_entry_d i b Q) (old : Smdl_d I b Y S) :
       M.TransitiveSet Y ∧ Smem_d I b Y S := by

@@ -36,6 +36,12 @@ theorem application_shape (input : Tree) (symbol fields : Nat)
     subst first
     exact ⟨rest, rfl, hRest⟩
 
+/-- 若当前字段已读出，失败必然出在余下字段。 -/
+private theorem read_none {α β : Type} {o : Option α} {a : α} {k : α → Option β}
+    (h : o = some a) (bad : o.bind k = none) : k a = none := by
+  cases h
+  exact bad
+
 private theorem variable_matched (isFree : Bool) (bound free : SetContext) (input : Tree)
     (values : Fin 3 → Nat) (hHead : termRow bound.length free.length input = (variableRule isFree).head.eval values)
     (hGuard : values 2 < values (if isFree then 1 else 0))
@@ -49,12 +55,10 @@ private theorem variable_matched (isFree : Bool) (bound free : SetContext) (inpu
   cases isFree with
   | false =>
     obtain ⟨entry, hEntry⟩ := SyntaxDecode.variable_exists bound (values 2) (by rw [h.1]; exact hGuard)
-    rw [SyntaxDecode.term.eq_def] at hBad
-    simp [scalar, hEntry] at hBad
+    cases read_none hEntry hBad
   | true =>
     obtain ⟨entry, hEntry⟩ := SyntaxDecode.variable_exists free (values 2) (by rw [h.2.1]; exact hGuard)
-    rw [SyntaxDecode.term.eq_def] at hBad
-    simp [scalar, hEntry] at hBad
+    cases read_none hEntry hBad
 
 mutual
 theorem term_reject (bound free : SetContext) (input : Tree) (hBad : SyntaxDecode.term bound free input = none) :
@@ -76,12 +80,11 @@ theorem term_reject (bound free : SetContext) (input : Tree) (hBad : SyntaxDecod
     refine ⟨node 1 [.var 0, .var 1, .literal (signature.funcDomain symbol).length, .var 2] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 1 [values 0, values 1, (signature.funcDomain symbol).length, values 2])
     rw [← h.1, ← h.2.1, ← hFields]
-    apply arguments_reject bound free (signature.funcDomain symbol) children
+    refine_balance [arguments_reject]
+    have hRest := read_none (SyntaxEncode.function_roundtrip symbol) hBad
     cases hArgs : SyntaxDecode.argumentsList bound free (signature.funcDomain symbol) children with
     | none => rfl
-    | some args =>
-      rw [SyntaxDecode.term.eq_def] at hBad
-      simp [scalar, leaf, SyntaxEncode.function_roundtrip, hArgs] at hBad
+    | some args => cases read_none hArgs hRest
 termination_by sizeOf input
 
 theorem arguments_reject (bound free sorts : SetContext) (input : List Tree)
@@ -101,7 +104,6 @@ theorem arguments_reject (bound free sorts : SetContext) (input : List Tree)
       simpa using hMap
     subst sorts
     subst input
-    rw [SyntaxDecode.argumentsList.eq_def] at hBad
     cases hBad
   · have hRule := List.mem_singleton.mp hRule
     subst rule
@@ -122,16 +124,16 @@ theorem arguments_reject (bound free sorts : SetContext) (input : List Tree)
         refine ⟨node 0 [.var 0, .var 1, .var 3] , List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 0 [values 0, values 1, values 3])
         rw [← h.1, ← h.2.1, ← hHeadCode]
-        exact term_reject bound free head hTerm
+        balance [term_reject]
       | some headTerm =>
         refine ⟨node 1 [.var 0, .var 1, .var 2, .var 4] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 1 [values 0, values 1, values 2, values 4])
         rw [← h.1, ← h.2.1, ← hCount, ← hTailCode]
-        apply arguments_reject bound free sorts tail
-        rw [SyntaxDecode.argumentsList.eq_def] at hBad
-        cases hTail : SyntaxDecode.argumentsList bound free sorts tail with
-        | none => rfl
-        | some args => simp [hTerm, hTail] at hBad
+        have hRest := read_none hTerm hBad
+        exact arguments_reject bound free sorts tail (by
+          cases hTail : SyntaxDecode.argumentsList bound free sorts tail with
+          | none => rfl
+          | some args => cases read_none hTail hRest)
 termination_by sizeOf input
 end
 

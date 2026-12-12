@@ -31,7 +31,7 @@ private theorem fb_eval_neg_l {n} {C : Formula 1 (n+6)} {ρ : Env M n} {A : Prop
     Eval_d M B R z U (W (fb_neg_m C) ρ) (¬ A) := by
   have e := funext fun p => propext (fb_code_neg_l kp.1 C ρ (p := p) (B := B) (R := R) (z := z) (S := S) (F := F))
   rw [e]
-  exact eval_neg_sep_l O g kp.1 sep (fb_defined_l C c ρ) h
+  balance [eval_neg_sep_l, fb_defined_l, kp.1]
 
 include g in
 private theorem fb_eval_conj_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T : Prop}
@@ -139,7 +139,7 @@ private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.Fre
     exact ⟨⟨fun _ _ _ _ _ => trivial,fun _ _ _ _ => trivial⟩,
       ⟨fun _ => trivial,fun _ => g.inhabited.imp fun _ h => ⟨h,trivial⟩⟩⟩
   case mem s t =>
-    exact eval_congr_l (fb_eval_mem_l O kp sep g wf supp table avail s t v) (Formula.satisfies_mem_iff ..).symm
+    balance [eval_congr_l, fb_eval_mem_l, (Formula.satisfies_mem_iff ..).symm]
   case atom k _ ts =>
     cases k
     · exact eval_congr_l (fb_eval_eq_l O kp sep g wf supp table avail (ts 0) (ts 1) v)
@@ -157,7 +157,7 @@ private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.Fre
           fb_eval_mem_l O kp sep g wf supp table avail .newest (ts 1).weaken (fb_push_l avail v tx))
   case neg C ih =>
     simp only [fb_code_m,Formula.satisfies_neg_iff]
-    exact fb_eval_neg_l O kp sep g (fb_code_closed_l C c) (ih c ρ η v)
+    balance [fb_eval_neg_l, (fb_code_closed_l C c), (ih c ρ η v)]
   case conj C D ih jh =>
     simp only [fb_code_m,Formula.satisfies_conj_iff]
     exact fb_eval_conj_l g (ih c.1 ρ η v) (jh c.2 ρ η v)
@@ -174,7 +174,7 @@ private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.Fre
     exact Classical.or_iff_not_imp_left.symm
   case imp C D ih jh =>
     simp only [fb_code_m,Formula.satisfies_imp_iff]
-    exact fb_eval_imp_l O kp sep g (fb_code_closed_l C c.1) (fb_code_closed_l D c.2) (ih c.1 ρ η v) (jh c.2 ρ η v)
+    balance [fb_eval_imp_l, (fb_code_closed_l C c.1), (fb_code_closed_l D c.2), (ih c.1 ρ η v), (jh c.2 ρ η v)]
   case iff C D ih jh =>
     simp only [fb_code_m,Formula.satisfies_iff_iff]
     have l := fb_eval_imp_l O kp sep g (fb_code_closed_l C c.1) (fb_code_closed_l D c.2) (ih c.1 ρ η v) (jh c.2 ρ η v)
@@ -235,7 +235,6 @@ theorem fb_delta_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep
     cases t with
     | bound i => exact ⟨ns (.bound i),vals (.bound i)⟩
     | free i => exact ⟨ns (.free i),vals (.free i)⟩
-  exact eval_congr_l (fb_eval_l O kp sep g wf like supp tab avail ext C c ρ ξ vx)
-    (delta0_image_l e ei full d ξ)
+  balance [eval_congr_l, fb_eval_l, delta0_image_l]
 
 end YesMetaZFC.Model.Forcing.Internal

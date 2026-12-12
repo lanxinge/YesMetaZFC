@@ -200,7 +200,7 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
     obtain_dep ⟨C,hC⟩ := ZF.separation_exists_d Z χ (ρ.push F) α
     have sat i : χ.denote (ρ.push F) i ↔ ¬ Tc_row_ok_d I φ ρ F i := by
       simp only [schema_read, χ, Formula.satisfies_neg_iff]
-      exact not_congr (tc_row_ok_sat_l I φ ((ρ.push F).push i) g (.bound 1) .newest)
+      balance [not_congr, tc_row_ok_sat_l]
     have bad i : M.mem i C ↔ M.mem i α ∧ ¬ Tc_row_ok_d I φ ρ F i := (hC i).trans (and_congr_right fun _ => sat i)
     intro j hj
     apply Classical.byContradiction

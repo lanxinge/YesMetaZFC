@@ -167,7 +167,7 @@ theorem row_prj_dense_l {α B R e D V E r Z} (h : Row_stage_d M α B R e)
     refine ⟨a, ⟨ha, haz, hap⟩, (hZ.2 a ha).mpr ⟨haz, Or.inr ⟨s, hsv.1, hsE,
       L.trans s v r hsv.1 hvp.1 hr hsv.2.2 hvr, ?_⟩⟩⟩
     intro b hb hsb
-    exact k.mono s b a b hsv.1 (k.mem b hb) has (self b hb) hsb
+    balance [k.mono, k.mem, self, hsv.1]
   · exact ⟨p, below_refl_l h.order hp hpz, (hZ.2 p hp).mpr ⟨hpz, Or.inl hc⟩⟩
 
 /-- 决定分支上的任意旧条件，都能在同一个 N 中加强进入指定稠密集。 -/

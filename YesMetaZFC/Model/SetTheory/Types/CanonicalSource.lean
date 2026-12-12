@@ -13,7 +13,7 @@ theorem sc_node_natural_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
     (hc : Sfm_node_d I ω r c) (hz : Sc_node_d I c z) : M.mem z ω := by
   obtain_dep ⟨k, p, i, j, t, code, args, ht, hz⟩ := hz
   have nk := sfm_node_components_l I hZF hω hr hc code args
-  exact oc_pair_natural_l I hZF hω nk.1 (oc_pair_natural_l I hZF hω nk.2.1 nk.2.2 ht) hz
+  balance [oc_pair_natural_l, nk.1, nk.2.1, nk.2.2]
 
 variable (hZF : M.Models ZF) {δ Z : M.Domain} (hδ : M.IsLimitOrdinal δ)
   (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ Z) (nz : Nonempty {x // M.mem x Z})

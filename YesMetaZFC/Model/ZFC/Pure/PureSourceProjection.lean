@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceHornConstruction
 
 /-! # 固定字段位置的内部投影轨迹
@@ -31,7 +32,7 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     cases index with
     | zero =>
       have h := rule_intro h𝒩 ObjectProjection.rules ObjectProjection.getHead
-        (by simp [ObjectProjection.rules])
+        (by table_mem)
         (fun i : Fin 3 => [numeral 𝒩 1, head, fieldsCode 𝒩 tail][i])
         (values_natural (fields := [numeral 𝒩 1, head, fieldsCode 𝒩 tail]) (by
           intro value hv
@@ -40,7 +41,7 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           · exact numeral_natural h𝒩 1
           · exact hHead
           · exact hTailCode))
-        (ObjectProjection.head_variables _ (by simp [ObjectProjection.rules]))
+        (ObjectProjection.head_variables _ (by table_mem))
         (by intro guard hg; cases hg) (by intro premise hp; cases hp)
       simpa [ObjectProjection.getHead, expr_node, List.map_cons, List.map_nil,
         exprValue, List.getElem_cons_zero, List.getElem_cons_succ, fieldsCode] using! h
@@ -48,7 +49,7 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       have hIndexTail : index < tail.length := Nat.lt_of_succ_lt_succ hIndex
       have hOutput := hTail tail[index] (List.getElem_mem hIndexTail)
       have h := rule_intro h𝒩 ObjectProjection.rules ObjectProjection.getTail
-        (by simp [ObjectProjection.rules])
+        (by table_mem)
         (fun i : Fin 5 => [numeral 𝒩 1, head, fieldsCode 𝒩 tail, numeral 𝒩 index, tail[index]][i])
         (values_natural (fields := [numeral 𝒩 1, head, fieldsCode 𝒩 tail, numeral 𝒩 index, tail[index]]) (by
           intro value hv
@@ -59,7 +60,7 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           · exact hTailCode
           · exact numeral_natural h𝒩 index
           · exact hOutput))
-        (ObjectProjection.head_variables _ (by simp [ObjectProjection.rules]))
+        (ObjectProjection.head_variables _ (by table_mem))
         (by intro guard hg; cases hg) (by
           intro premise hp
           have hpEq := List.mem_singleton.mp hp
@@ -76,7 +77,7 @@ theorem field_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
     Witness (ObjectHorn.step ObjectProjection.rules)
       (node 𝒩 2 [node 𝒩 tag fields, numeral 𝒩 index, fields[index]]) := by
   have h := rule_intro h𝒩 ObjectProjection.rules ObjectProjection.fieldPositive
-    (by simp [ObjectProjection.rules])
+    (by table_mem)
     (fun i : Fin 4 => [numeral 𝒩 tag, fieldsCode 𝒩 fields, numeral 𝒩 index, fields[index]][i])
     (values_natural (fields := [numeral 𝒩 tag, fieldsCode 𝒩 fields, numeral 𝒩 index, fields[index]]) (by
       intro value hv
@@ -86,7 +87,7 @@ theorem field_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
       · exact fields_natural h𝒩 hFields
       · exact numeral_natural h𝒩 index
       · exact hFields _ (List.getElem_mem hIndex)))
-    (ObjectProjection.head_variables _ (by simp [ObjectProjection.rules]))
+    (ObjectProjection.head_variables _ (by table_mem))
     (by intro guard hg; cases hg) (by
       intro premise hp
       have hpEq := List.mem_singleton.mp hp

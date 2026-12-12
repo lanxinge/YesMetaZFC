@@ -106,8 +106,7 @@ private theorem term_swap_bound_free_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
     rw [Formula.instantiateTop_abstractFreeTop]
@@ -134,8 +133,7 @@ private theorem term_swap_bound_first_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro variableIndex
@@ -183,8 +181,7 @@ private theorem term_swap_bound_second_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (Sₘ(variableIndex))
@@ -235,8 +232,7 @@ private theorem term_swap_bound_preserve_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
@@ -357,15 +353,9 @@ private theorem quote_term_swap_bound_at_of_shape
     (quote_term term : SetOpenTerm [])
     (quote_term (Term.swapBoundAt prefixContext term) : SetOpenTerm [])
   · exact quote_term_code_mem_expression term
-  · exact quote_term_code_mem_expression
-      (Term.swapBoundAt prefixContext term)
+  · balance [quote_term_code_mem_expression, Term.swapBoundAt]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact term_swap_bound_scope
-      (numₘ(prefixContext.length + 2))
-      (numₘ(prefixContext.length))
-      (quote_term term : SetOpenTerm [])
-      (quote_term (Term.swapBoundAt prefixContext term) : SetOpenTerm [])
-      hVariable hSuccessor hSourceAt hTargetAt
+  · balance [term_swap_bound_scope]
   · exact hShape
 
 private theorem quote_arguments_swap_bound_at_of_shape
@@ -417,18 +407,9 @@ private theorem quote_arguments_swap_bound_at_of_shape
     (quote_arguments (Arguments.swapBoundAt prefixContext arguments) :
       SetOpenTerm [])
   · exact quote_arguments_code_mem_expression arguments
-  · exact quote_arguments_code_mem_expression
-      (Arguments.swapBoundAt prefixContext arguments)
+  · balance [quote_arguments_code_mem_expression, Arguments.swapBoundAt]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact term_list_swap_bound_scope
-      (numₘ(prefixContext.length + 2))
-      (numₘ(sorts.length))
-      (numₘ(prefixContext.length))
-      (quote_arguments arguments : SetOpenTerm [])
-      (quote_arguments (Arguments.swapBoundAt prefixContext arguments) :
-        SetOpenTerm [])
-      (finite_numeral_mem_expression (Γ := []) sorts.length)
-      hVariable hSuccessor hSourceAt hTargetAt
+  · balance [term_list_swap_bound_scope, quote_arguments, finite_numeral_mem_expression, sorts.length]
   · exact hShape
 
 private theorem quote_bound_variable_swap_bound_at
@@ -620,16 +601,9 @@ private theorem quote_hilbert_swap_bound_at_of_shape
     (quote_hilbert
       (Formula.swapBoundAt prefixContext formula) : SetOpenTerm [])
   · exact quote_hilbert_code_mem_expression formula
-  · exact quote_hilbert_code_mem_expression
-      (Formula.swapBoundAt prefixContext formula)
+  · balance [quote_hilbert_code_mem_expression, Formula.swapBoundAt]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact formula_swap_bound_scope
-      (numₘ(prefixContext.length + 2))
-      (numₘ(prefixContext.length))
-      (quote_hilbert formula : SetOpenTerm [])
-      (quote_hilbert
-        (Formula.swapBoundAt prefixContext formula) : SetOpenTerm [])
-      hVariable hSuccessor hSourceAt hTargetAt
+  · balance [formula_swap_bound_scope]
   · exact hShape
 
 private theorem quote_hilbert_neg_swap_bound
@@ -838,8 +812,7 @@ private theorem quote_hilbert_relation_swap_bound
                           (quote_term right : SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq
                       relation arguments hKind]
-                    exact quote_membership_arguments_cons_eq
-                      relation arguments hKind left right hTypedArguments
+                    balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
                           (Arguments.swapBoundAt prefixContext arguments) =
@@ -852,10 +825,7 @@ private theorem quote_hilbert_relation_swap_bound
                             SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq relation
                       (Arguments.swapBoundAt prefixContext arguments) hKind]
-                    exact quote_membership_arguments_cons_eq
-                      relation (Arguments.swapBoundAt prefixContext arguments)
-                      hKind (Term.swapBoundAt prefixContext left)
-                      (Term.swapBoundAt prefixContext right) hTargetTyped
+                    balance [quote_membership_arguments_cons_eq]
                   apply quote_hilbert_swap_bound_at_of_shape
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
                     syntax_transform_shape_condition

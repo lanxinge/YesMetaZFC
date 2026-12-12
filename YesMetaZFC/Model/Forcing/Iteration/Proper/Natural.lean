@@ -40,7 +40,7 @@ theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     have hBD := h.conditions.2.1.2 α B D hB hD
     have hRV := h.relations.2.1.2 α R V hR hV
     subst D; subst V
-    exact row_pil_id_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.stages α B R hB hR)
+    balance [row_pil_id_l, ZF.modelsKP, h.stages]
   let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
   let φ : UnarySchema 4 := { code := closedₛ row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ β : φ.denote ρ β ↔ Row_pil_stage_d I F G b N β := readₛ row_pil_stage_sat_l I hZF.1 _ _ _ _ _ _
@@ -54,7 +54,7 @@ theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     have hβδ := (h.conditions.2.2 β).mpr ⟨D, hD⟩
     have hiδ := h.conditions.1.transitive β hβδ i hβ.predecessor_mem
     rcases h.conditions.1.wellOrder.linear.compare α hαδ β hβδ with he | hαβ' | hβα
-    · exact same (hZF.1.eq_of_same_members α β he) hB hR hD hV
+    · balance [same, (hZF.1.eq_of_same_members α β he)]
     · have hαi : M.MemberSubset α i := by
         rcases (hβ α).mp hαβ' with hai | hai
         · exact (h.conditions.1.mem hiδ).transitive.memberSubset hai

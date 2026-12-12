@@ -162,7 +162,7 @@ theorem matrix_delta0 {bound free : SetContext} (kind : SchemaTemplate.Kind) (en
   simp only [checks, List.mem_append, List.mem_ofFn, List.mem_cons, List.not_mem_nil, or_false] at hφ
   rcases hφ with (⟨i, rfl⟩ | ⟨i, rfl⟩) | (rfl | rfl)
   · exact SchemaTable.condition_delta0 _ _ _
-  · exact SchemaObjectGraph.Rename.condition_delta0 _ _ _ _
+  · balance [SchemaObjectGraph.Rename.condition_delta0]
   · exact SchemaTemplate.condition_delta0 _ _ _
   · exact SchemaClosure.condition_delta0 _ _ _
 
@@ -190,8 +190,8 @@ noncomputable def bounded {bound free : SetContext} (kind : SchemaTemplate.Kind)
     SetFormula bound free := (boundedTemplate kind).instantiate (arguments limit n input output)
 
 theorem bounded_delta0 {bound free : SetContext} (kind : SchemaTemplate.Kind) (limit n input output : SetTerm bound free) :
-    Formula.IsDelta0 set_levy_bound (bounded kind limit n input output) :=
-  FormulaTemplate.instantiate_delta0 _ (quantify_delta0 _ _ _ (matrix_delta0 _ _ _ _ _)) _
+    Formula.IsDelta0 set_levy_bound (bounded kind limit n input output) := by
+  balance [FormulaTemplate.instantiate_delta0, quantify_delta0, matrix_delta0]
 
 @[simp] theorem bounded_substituteMapped {sb sf tb tf : SetContext} (kind : SchemaTemplate.Kind)
     (limit n input output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)

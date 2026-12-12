@@ -63,8 +63,8 @@ private theorem bq_seed_bound_l (g : {x // M.mem x B} ⊕ {x // M.mem x κ}) : M
 
 include hω hκX hBX hK in
 private theorem bq_total_l (t : Bq_term_m I ω B κ T L) :
-    ∃ x, M.mem x X ∧ Wt_eval_d I K bp_seed_l (St_realize_m I t.val) x :=
-  wt_eval_total_l I (ZF.modelsKP hZF) hω hK bp_seed_l (bq_seed_bound_l hκX hBX) (St_realize_m I t.val)
+    ∃ x, M.mem x X ∧ Wt_eval_d I K bp_seed_l (St_realize_m I t.val) x := by
+  balance [wt_eval_total_l, ZF.modelsKP, bq_seed_bound_l]
 
 include hω hκ hM hκX hBX hK ext family blueprint ind sub
 
@@ -116,8 +116,7 @@ theorem bq_image_bijective_l : Function.Injective
     (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) := by
   constructor
   · intro q r he
-    exact bq_realize_injective_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub
-      (congrArg Subtype.val he)
+    balance [bq_realize_injective_l, (congrArg Subtype.val he)]
   · rintro ⟨q, t, ht⟩
     exact ⟨Quotient.mk _ t, Subtype.ext ht⟩
 
@@ -158,7 +157,7 @@ theorem bq_member_value_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext fam
   induction q using Quotient.inductionOn with
   | h s =>
     induction r using Quotient.inductionOn with
-    | h t => exact bq_class_mem_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub s t
+    | h t => balance [bq_class_mem_l]
 
 /-- Γ 的载体和关系均由蓝图商给出。 -/
 noncomputable def bq_structure_l : Structure.{u} where
@@ -179,8 +178,8 @@ theorem bq_image_member_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext fam
     (bq_structure_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub).mem q r ↔
       (bq_image_structure_l hZF hω hK (R := R) (B := B) (κ := κ) (L := L)).mem
         (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q)
-        (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub r) :=
-  bq_member_value_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q r
+        (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub r) := by
+  balance [bq_member_value_l]
 
 /-- 实际源关系的外部良基性同时传给蓝图商和其精确标准项像。 -/
 theorem bq_external_wf_l
@@ -193,7 +192,7 @@ theorem bq_external_wf_l
   constructor
   · apply Subrelation.wf (fun {a b} hab =>
       (bq_member_value_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub a b).mp hab)
-    exact InvImage.wf (bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) actual
+    balance [InvImage.wf, bq_realize_l]
   · exact InvImage.wf Subtype.val actual
 
 end YesMetaZFC.SetTheory.Internal

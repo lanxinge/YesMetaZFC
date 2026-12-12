@@ -98,7 +98,7 @@ theorem rw_adjoin_transitive_l (hE : Extensional M) {U R A Q : M.Domain}
 theorem rw_successor_transitive_l (hKP : M.Models KP) {U R V S : M.Domain}
     (hu : M.TransitiveSet U) (h : Rw_successor_d U R V S) : M.TransitiveSet V := by
   obtain_dep ⟨A, Q, ha, hs⟩ := h
-  exact rd_step_transitive_l hKP.1 (rw_adjoin_transitive_l hKP.1 hu ha) (rw_step_carrier_l hKP hs)
+  balance [rd_step_transitive_l, hKP.1, rw_adjoin_transitive_l, rw_step_carrier_l]
 
 theorem rw_successor_bounded_l {U R V S : M.Domain} (h : Rw_successor_d U R V S) : Rw_bound_d V S := by
   obtain_dep ⟨A, Q, ⟨_, _, _, _, _, hq⟩, ⟨_, _, hf⟩⟩ := h
@@ -187,7 +187,7 @@ noncomputable def rw_table_m {n} (φ : Delta0BinarySchema 3) (a b c X S : Term n
 @[simp] theorem rw_table_closed_l {n} (φ : Delta0BinarySchema 3) (a b c X S : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = [])
     (hX : X.freeSupport = []) (hS : S.freeSupport = []) : (rw_table_m φ a b c X S).FreeClosed := by
-  apply binary_pred_closed_l _ _ _ _ _ hX hS
+  refine_balance [binary_pred_closed_l]
   intro i; split <;> first | assumption | split <;> assumption
 theorem rw_table_delta_l {n} (φ : Delta0BinarySchema 3) (a b c X S : Term n) :
     (rw_table_m φ a b c X S).IsDelta0 := (rw_table_s φ).delta0.bind_l _

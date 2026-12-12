@@ -57,7 +57,7 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
   obtain_dep ⟨H, hH, hPH⟩ := KPi.transitive_cover_l hM P
   have bound a b (h : Rd_entry_d a b G) : M.mem a H ∧ M.mem b H := by
     obtain_dep ⟨F, hF, hf⟩ := (entry a b).mp h
-    exact rd_entry_transitive_l hH (hH P hPH F hF) hf
+    balance [rd_entry_transitive_l, hH]
   let δ : Delta0UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
@@ -141,7 +141,7 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
         · exact ⟨y, (hT y).mpr (Or.inr rfl), (entries a y).mpr (Or.inr ⟨he, rfl⟩)⟩
       · rcases (entries a b).mp hb with hb | hb <;>
           rcases (entries a c).mp hc with hc | hc
-        · exact rc_value_unique_l hM φ ρ hu (value a b hb) (value a c hc)
+        · balance [rc_value_unique_l, value]
         · exact (hx (hc.1 ▸ (fn.bound_l hb).1)).elim
         · exact (hx (hb.1 ▸ (fn.bound_l hc).1)).elim
         · exact hb.2.trans hc.2.symm

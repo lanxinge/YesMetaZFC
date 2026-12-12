@@ -1,5 +1,6 @@
 import Lean.Elab.Tactic.Basic
 import YesMetaZFC.Model.ZFC.FiniteAxiomModels
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.AxiomFamily
 
 /-! # 有限公理基的模型装配
 
@@ -33,6 +34,11 @@ private partial def basisProof (model : Expr) (facts : Facts) (basis : Expr) :
     StateT (Std.HashMap Expr Expr) MetaM Expr := do
   if let some proof := (← get)[basis]? then return proof
   let proof ← if let some proof := facts.bases[basis]? then pure proof
+    else if basis.isAppOf ``Ax.basis then
+      -- 只取当前节点的有限基，保留子节点共享，不展开编解码器与闭句正文。
+      let node ← whnf (basis.getRevArg! 0)
+      unless node.isAppOf ``Ax.mk do throwError "无法读取支撑公理节点 {node.getAppFn}"
+      basisProof model facts (node.getRevArg! 0)
     else if basis.isAppOf ``FiniteAxiomBasis.singleton then
       mkAppOptM ``FiniteAxiomBasis.singleton_models #[some model, some (basis.getArg! 0),
         some (← sentenceProof facts (basis.getArg! 0))]
@@ -48,7 +54,7 @@ private partial def basisProof (model : Expr) (facts : Facts) (basis : Expr) :
     else if let some expanded ← delta? basis then
       basisProof model facts expanded
     else throwError "finite_basis_models 无法识别公理基：{basis.getAppFn}"
-  let proof ← if basis.isConst then
+  let proof ← if basis.isConst || (basis.isAppOf ``Ax.basis && (basis.getRevArg! 0).isConst) then
       let type ← mkAppM ``Theory.Models #[model, ← mkAppM ``FiniteAxiomBasis.theory #[basis]]
       mkAuxTheorem type proof
     else pure proof

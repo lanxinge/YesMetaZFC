@@ -248,7 +248,7 @@ theorem Formula.witnessSupport_eliminatePersistentWitness
   case falsum => rfl
   case truth => rfl
   case rel relation arguments =>
-    exact Arguments.witnessSupport_eliminatePersistentWitness witnessSort witnessIndex arguments
+    balance [Arguments.witnessSupport_eliminatePersistentWitness]
 
 mutual
 
@@ -316,8 +316,7 @@ theorem Formula.witnessSupport_fromSentence
           (sentence.renameMapped VariableRenaming.id
             (VariableRenaming.empty : VariableRenaming [] (head :: tail))) =
         Formula.witnessSupport sentence
-      exact Formula.witnessSupport_renameMapped
-        VariableRenaming.id VariableRenaming.empty sentence
+      balance [Formula.witnessSupport_renameMapped]
 
 /-- 有限源上下文上的统一替换所保存的全部见证常量。 -/
 noncomputable def VariableSubstitution.witnessSupport

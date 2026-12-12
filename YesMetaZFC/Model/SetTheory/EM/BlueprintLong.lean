@@ -120,7 +120,7 @@ private theorem bl_uses_countable_l {ω A p w n S : M.Domain} (hw : M.IsOmega ω
   obtain_dep ⟨g,gg⟩ := ZFC.surjection_bound_l I zC ff onto
   obtain_dep ⟨q,qq⟩ := ZF.exists_inclusionInjection Z I (fun i hi =>
     hw.transitive (ZF.modelsKP Z) n hn i ((atD i).mp hi).1)
-  exact ZF.exists_compositionInjection Z I gg qq
+  balance [ZF.exists_compositionInjection Z]
 
 omit zC in
 theorem bl_eval_exists_l (z : M.Models ZF) {ω α B A o p c X u C S T D K H f Q l w n : M.Domain}

@@ -168,8 +168,7 @@ theorem co_cut_order_preserves_l {ω κ Q R z b : M.Domain} (hw : M.IsOmega ω)
       ∀ X, Oc_stationary_d κ X → Oc_stationary_d (e κ) (e X) := by
   rcases prep with proper | ⟨zero,B,R₀,z₀,b₀,A,T,W,ord,proper,step,nT,pre,ccc⟩
   · have ZE := preserves_zf_l O Z g
-    have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
-      (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
+    have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
     exact ⟨wE,proper_omega_one_l O CM g hw proper bg e ei ef ev hκ,
       fun X => (proper_stationary_l O CM g hw hκ proper bg e ei ef ev X).mpr⟩
   · subst z
@@ -204,7 +203,7 @@ theorem co_preparation_cut_force_l {χ H c S : M.Domain} (reg : M.IsRegularCardi
   let f : Fin 5 → Term 15 := Fin.cases (.bound 10) (fun i => .bound ⟨i.val + 11, by omega⟩)
   let α := co_cut_data_m t
   let φ := lr_rel_m co_prepared_cut_m (.bound 0) (fun i => .bound i.succ)
-  have closed : φ.FreeClosed := lr_rel_closed_l _ co_prepared_cut_closed_l _ _ rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_cut_closed_l]
   have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (η : Env N 15)
       (O : Cond_order_d N (η.bound 6) (η.bound 7) (η.bound 8)) (premise : Formula.satisfies η α)

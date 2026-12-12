@@ -131,8 +131,7 @@ theorem numeral_ne
     closed_derives T (
       ¬ₘ (numₘ(m) ≐ₘ numₘ(n))) := by
   rcases Nat.lt_or_gt_of_ne h with hlt | hgt
-  · exact numeral_ne_of_lt
-      hIrreflexive hSuccessor hlt
+  · balance [numeral_ne_of_lt]
   · have hReverse :=
       numeral_ne_of_lt
         hIrreflexive hSuccessor hgt

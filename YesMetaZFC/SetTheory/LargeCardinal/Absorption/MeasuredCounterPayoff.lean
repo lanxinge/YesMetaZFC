@@ -129,9 +129,9 @@ theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
     exact (Formula.satisfies_isOmega_iff (image_env_l f ν) .newest).mp
       ((pf (Formula.isOmega .newest) (by simp -implicitDefEqProofs) ν).mp
         ((Formula.satisfies_isOmega_iff ν .newest).mpr clock₀))
-  refine nm_payoff_close_l hZFC (H₀ := H₀) hw test.transitive (fun t => test.map.1.1.input_mem_of_pairMember (yi t))
-    ey height γℓ high limOrd.1 seed finite data number no mN₂ tN₂ cert₂ τ
-    ((congrArg Subtype.val ew).trans ew₂) ep clock₂ safe fτ ?_ name binary₂ zero₂ first₂ ?_ ?_
+  refine_balance [nm_payoff_close_l hZFC (H₀ := H₀) hw test.transitive
+    (fun t => test.map.1.1.input_mem_of_pairMember (yi t)) (ρ := τ)
+    (ol := limOrd.1) (ew := (congrArg Subtype.val ew).trans ew₂)]
   · simpa only [ew,ea,eq,eg] using prod₂
   · simpa only [eq,eg,eq₂,eg₂] using gen₂
   · intro t

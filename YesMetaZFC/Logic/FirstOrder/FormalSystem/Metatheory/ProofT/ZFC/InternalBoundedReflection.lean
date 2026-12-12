@@ -90,7 +90,7 @@ theorem bounded_bundle (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     intro i hi
     cases i with
     | zero => rfl
-    | succ i => exact parameterValues_in_range free values i (Nat.lt_of_succ_lt_succ hi)
+    | succ i => balance [parameterValues_in_range, Nat.lt_of_succ_lt_succ]
   have h := bounded_bundle_parameters h𝒩 (codeArgs free values) body (ObjectCodeParameters.terms free)
     (parameterValues_numerals h𝒩 free values hv) (parameterValues_agrees h𝒩 free values) hl hn hg (by
       intro input hi hm code hCode hg
@@ -202,7 +202,7 @@ theorem bounded_forall_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
     obtain_dep ⟨input, hm, hb⟩ := hWitness
     have hi := member_natural h𝒩 hl hm
     obtain_dep ⟨code, hc, hCode⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-    exact bounded_counterexample h𝒩 body values hv hi hl hc hn hCode hg hm ((hBody input hi code hc hCode).2 hb)
+    balance [bounded_counterexample, ((hBody input hi code hc hCode).2 hb)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
 end _merged_1_InternalBoundedReflection

@@ -50,8 +50,8 @@ theorem expr_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
   | pair left right ihLeft ihRight =>
     have hPair := pair_bounds h𝒩 (expr_natural h𝒩 hValues left) (expr_natural h𝒩 hValues right)
     rcases List.mem_append.mp hIndex with h | h
-    · exact bound_trans h𝒩 (expr_natural h𝒩 hValues (.pair left right)) (ihLeft h) hPair.1
-    · exact bound_trans h𝒩 (expr_natural h𝒩 hValues (.pair left right)) (ihRight h) hPair.2
+    · balance [bound_trans, (ihLeft h), expr_natural, hPair.1]
+    · balance [bound_trans, (ihRight h), expr_natural, hPair.2]
 
 theorem expr_list {n : Nat} (values : Fin n → 𝒩.Carrier .set) (fields : List (ObjectHorn.Expr n)) :
     exprValue 𝒩 values (.list fields) = fieldsCode 𝒩 (fields.map (exprValue 𝒩 values)) := by

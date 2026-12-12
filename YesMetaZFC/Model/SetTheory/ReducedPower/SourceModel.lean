@@ -167,7 +167,7 @@ theorem rp_kernel_l (hE : Extensional M) {D Q U G p C f g B E}
     (hf : M.PairMember I f B p) (hg : M.PairMember I g E p) : B = E ↔ Rp_eq_d Q U f g := by
   obtain_dep ⟨hfG, hB⟩ := (hp.classes f B).mp hf
   obtain_dep ⟨hgG, hE'⟩ := (hp.classes g E).mp hg
-  exact rp_class_eq_l hE hU hp.functions hfG hgG hB hE'
+  balance [rp_class_eq_l, hp.functions]
 
 theorem Rp_map_d.representative_l {D X U G p C f B} (hU : FilterZF.Base_d (ℳ := M) D U)
     (h : Rp_map_d I D X U G p C) (hf : M.PairMember I f B p) : M.mem f B := by

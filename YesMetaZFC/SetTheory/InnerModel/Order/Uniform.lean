@@ -103,14 +103,13 @@ theorem js_less_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) 
 /-- 统一局部定义：原 Jₐ 无需可容许性，也不要求背景的 ω 或序数外部标准。 -/
 theorem jh_local_sigma1_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
     (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 0) (x y : (rt_model_l C hn).Domain) :
-    js_less_s.schema.denote ρ x y ↔ Js_lt_d x.val y.val :=
-  js_less_local_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
-    (js_rep_access_l hM (jh_value_closed_l hM ha h) (jh_order_rep_l hM ha h)) hn ρ x y
+    js_less_s.schema.denote ρ x y ↔ Js_lt_d x.val y.val := by
+  balance [js_less_local_l, jh_value_closed_l, jh_value_transitive_l, js_rep_access_l, jh_order_rep_l]
 
 theorem jh_order_initial_l (hM : M.Models KPi) {a C x y : M.Domain} (ha : M.IsOrdinal a)
     (h : Jh_value_d a C) (hy : M.mem y C) (hxy : Js_lt_d x y) : M.mem x C := by
   obtain_dep ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha h
-  exact js_less_initial_l hM hb hr hy hxy
+  balance [js_less_initial_l]
 
 /-- 良序与局部定义合并；空的 J₀ 也有空良序，非空层再给出其结构内的解释。 -/
 theorem jh_local_wellorder_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C) :

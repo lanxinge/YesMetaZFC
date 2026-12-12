@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofTreeSpec
 
 /-! # 完整带标注证明树检查的可靠性与完备性
@@ -20,7 +21,7 @@ theorem nodeChecked_sound {T : SetTheory} {axioms : AxiomPresentation T} (decode
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hChild
   have smaller : values i < code := by
     rw [hCode]
-    exact payload_bound shape values i
+    balance [payload_bound]
   exact nodeChecked_sound decoder (values i) (hChildren i hi)
 termination_by code
 decreasing_by assumption
@@ -58,15 +59,15 @@ theorem nodeChecked_encode_with {T : SetTheory} {axioms : AxiomPresentation T} {
     ObjectProofTree.nodeChecked test (encode codec proof) = true := by
   induction proof with
   | logical_axiom certificate =>
-    apply node_intro_fields codec test hAccept (.logical_axiom certificate) logicalShape (by simp [shapes])
+    apply node_intro_fields codec test hAccept (.logical_axiom certificate) logicalShape (by table_mem)
     · simp [encode, payloadValue, logicalShape, List.ofFn_succ]
     · intro i hi; cases hi
   | theory_axiom certificate =>
-    apply node_intro_fields codec test hAccept (.theory_axiom certificate) theoryShape (by simp [shapes])
+    apply node_intro_fields codec test hAccept (.theory_axiom certificate) theoryShape (by table_mem)
     · simp [encode, payloadValue, theoryShape, List.ofFn_succ]
     · intro i hi; cases hi
   | modus_ponens premise implication ihP ihQ =>
-    apply node_intro_fields codec test hAccept (.modus_ponens premise implication) mpShape (by simp [shapes])
+    apply node_intro_fields codec test hAccept (.modus_ponens premise implication) mpShape (by table_mem)
     · simp [encode, payloadValue, mpShape, List.ofFn_succ]
     · intro i hi
       have hIndex : i.val = 2 ∨ i.val = 3 := by
@@ -81,7 +82,7 @@ theorem nodeChecked_encode_with {T : SetTheory} {axioms : AxiomPresentation T} {
         simp only [encode, field_node, get_zero, get_succ]
         exact ihQ
   | forall_generalization premise ih =>
-    apply node_intro_fields codec test hAccept (.forall_generalization premise) forallShape (by simp [shapes])
+    apply node_intro_fields codec test hAccept (.forall_generalization premise) forallShape (by table_mem)
     · simp [encode, payloadValue, forallShape, List.ofFn_succ]
     · intro i hi
       have hIndex : i.val = 2 := by
@@ -93,7 +94,7 @@ theorem nodeChecked_encode_with {T : SetTheory} {axioms : AxiomPresentation T} {
       simp only [encode, field_node, get_zero, get_succ]
       exact ih
   | free_strengthening premise ih =>
-    apply node_intro_fields codec test hAccept (.free_strengthening premise) strengtheningShape (by simp [shapes])
+    apply node_intro_fields codec test hAccept (.free_strengthening premise) strengtheningShape (by table_mem)
     · simp [encode, payloadValue, strengtheningShape, List.ofFn_succ]
     · intro i hi
       have hIndex : i.val = 2 := by
@@ -105,7 +106,7 @@ theorem nodeChecked_encode_with {T : SetTheory} {axioms : AxiomPresentation T} {
       simp only [encode, field_node, get_zero, get_succ]
       exact ih
   | free_substitution subst premise ih =>
-    apply node_intro_fields codec test hAccept (.free_substitution subst premise) substitutionShape (by simp [shapes])
+    apply node_intro_fields codec test hAccept (.free_substitution subst premise) substitutionShape (by table_mem)
     · simp [encode, payloadValue, substitutionShape, List.ofFn_succ]
     · intro i hi
       have hIndex : i.val = 4 := by
@@ -121,8 +122,8 @@ theorem nodeChecked_encode_with {T : SetTheory} {axioms : AxiomPresentation T} {
 theorem nodeChecked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
     (proof : ProofCertificate axioms free formula) :
-    ObjectProofTree.nodeChecked (localCheck decoder) (encode codec proof) = true :=
-  nodeChecked_encode_with codec (localCheck decoder) (localCheck_encode codec) proof
+    ObjectProofTree.nodeChecked (localCheck decoder) (encode codec proof) = true := by
+  balance [nodeChecked_encode_with, localCheck, localCheck_encode]
 
 theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (proof : ClosedProofCertificate axioms) :

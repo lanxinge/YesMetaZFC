@@ -237,7 +237,7 @@ theorem co_ad_ma_code_l (sep : Sep_schema_d M) (wf : WellFounded M.mem)
   have ccc := co_code_ccc_l K O sep wf hw wκ pow
   obtain_dep ⟨A,count,dense,tasks⟩ := co_code_tasks_l K O wf hw wκ ord pow fn rows grid idx
   obtain_dep ⟨H,fil,meet⟩ := ma P R A O.inhabited O.order ccc count dense
-  exact co_code_filter_real_l K O wf hw wκ pow fn tasks fil meet
+  balance [co_code_filter_real_l]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_AlmostDisjointCodingReal

@@ -54,7 +54,7 @@ theorem Boolean_d.disjoint_l (algebra : Boolean_d I B R z) {a n d : M.Domain}
     (ha : M.mem a B) (hd : M.mem d B) (neg : Imp_d I B R a z n)
     (da : M.PairMember I d a R) (dn : M.PairMember I d n R) : d = z := by
   have dz := (neg.adjoint_l I algebra.order hd (meet_of_le_l I algebra.order hd ha da)).mp dn
-  exact algebra.order.antisymm d z hd algebra.bot_mem dz (algebra.bot_le d hd)
+  balance [algebra.order.antisymm, algebra.bot_le, algebra.bot_mem]
 
 end YesMetaZFC.SetTheory.BooleanZF
 end _merged_0_OrderLaws

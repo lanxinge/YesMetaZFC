@@ -100,7 +100,7 @@ theorem syntax_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hRank := (rank_unique h𝒩 hHeadNat hr (hValue.trans hHead.symm)).trans he
   rw [hHead]
   apply horn_rule_values h𝒩 ObjectFormulaSyntax.rules rule hRule
-    (ObjectSyntaxReflection.head_variables rule hRule) values hv hGuards
+    (ObjectFormulaSyntax.head_variables rule hRule) values hv hGuards
   intro premise hp
   obtain_dep ⟨child, hc, hChild, hLess⟩ := hChildren premise hp
   rw [hRank] at hLess
@@ -113,7 +113,7 @@ theorem syntax_at_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) →
       property.satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) := by
-    apply PureSourceInduction.strong_induction h𝒩 property .nil
+    refine_balance [PureSourceInduction.strong_induction]
     · exact fun _ hi => syntaxAt_agrees h𝒩 hi
     · intro input hi hLower
       apply (syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) (.fvar .here) hi).mpr
@@ -131,7 +131,7 @@ theorem syntax_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨head, hn, he, _⟩ := rule_ranked h𝒩 rule hRule values hv
   have hRoot : root = Value 𝒩 head := hHead.trans he.symm
   rw [hRoot] at hg ⊢
-  exact syntax_at_positive h𝒩 (input_natural hn) head hn rfl hg
+  balance [syntax_at_positive, input_natural, Eq.refl]
 
 theorem syntax_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)

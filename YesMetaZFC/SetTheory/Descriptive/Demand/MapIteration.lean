@@ -50,7 +50,7 @@ theorem iv_unique_l (hZF : M.Models ZF) {ω X F a n b c} (hω : M.IsOmega ω)
       obtain_dep ⟨u, _, hu⟩ := hH.1.2.2 n hn
       obtain_dep ⟨v, _, hv⟩ := hG.1.2.2 n hn
       exact hf.2 u x y (hH.2.2 n m u x hm hu hx) (ih u v hu hv ▸ hG.2.2 n m v y hm hv hy)
-  exact all n (hH.1.input_mem_of_pairMember hb) b c hb hc
+  balance [all, hH.1.input_mem_of_pairMember]
 
 theorem iv_zero_l (hZF : M.Models ZF) {ω X F a z b} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I F X X) (ha : M.mem a X) (hz : ∀ x, ¬ M.mem x z) :

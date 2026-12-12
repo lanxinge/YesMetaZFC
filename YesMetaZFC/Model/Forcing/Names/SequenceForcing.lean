@@ -52,7 +52,7 @@ theorem nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
       exact ⟨i, hf.input_mem_of_pairMember his, (hφ i q).mpr ⟨s, c, his, hc, hq⟩⟩
   have hn q (hq : M.mem q T) : Name_d M B q := by
     obtain_dep ⟨i, s, c, his, hc, hq⟩ := (ht q).mp hq
-    exact nkpair_name_l M hZF (check_name_l M (check_range_l M hZF) hb hc) (hs i s his) hq
+    balance [nkpair_name_l, check_name_l, check_range_l, hs]
   obtain_dep ⟨t, htn⟩ := ng_name_exists_l M hZF B T
   refine ⟨t, htn.1, fun q p => (htn.2 q p).trans ?_⟩
   exact ⟨fun h => ⟨h.2.2, (ht q).mp h.1⟩, fun h => ⟨(ht q).mpr h.2, hn q ((ht q).mpr h.2), h.1⟩⟩

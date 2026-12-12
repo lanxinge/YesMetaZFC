@@ -41,6 +41,6 @@ theorem finite_verification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition row (ObjectFiniteSet.term rows)))) :
     ProvableCode 𝒩 (formula 𝒩 values (ReducedProvability.verificationMatrix φ)) := by
   rw [verificationMatrix_trace]
-  exact checked_trace_values h𝒩 env values hv _ rows hRoot hRows hSteps
+  balance [checked_trace_values]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

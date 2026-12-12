@@ -27,7 +27,7 @@ theorem Co_prepared_q_d.name_run_parameter_l {ω Ω A z X p₀ u x E : M.Domain}
   have mem {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have pull {F : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e F)) :=
-    cl_image_entry_pull_l K k e ei full ip
+    image_entry_pull_l k K.1 e ei full ip
   let φ : UnarySchema 2 := {
     code := closedₛ[cl_name_param_member_m_freeClosed _ _ _ rfl rfl rfl] cl_name_param_member_m (.bound 1) (.bound 2) .newest }
   let ρ : Env W 2 := ⟨Fin.cases Q.k (fun _ => C),fun _ => C⟩

@@ -62,7 +62,7 @@ theorem cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     obtain ⟨b,xb⟩ := (dom x).mp ((dom' x).mpr ⟨y,xy⟩)
     exact fn'.2 x b y (sub x b xb) xy ▸ xb
   have eQ : e Q = N := eq_at q'.1 h.model_function (ea ▸ q'.2) h.model_domain (fun i c ic => by
-    obtain_dep ⟨i,c,hic,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full ic
+    obtain_dep ⟨i,c,hic,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ic
     rcases (qs i c).mp hic with old | ⟨hi,hc⟩
     · have ik := (diag.model_domain i).mpr ⟨c,old⟩
       exact ((keep _ (mem.mpr ik)).model _).mp ((rd i c N₀).mp old)
@@ -86,7 +86,7 @@ theorem cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     have zy := (h.identity _ _ kg _ _ xz).symm.trans (congrArg e eq)
     exact ⟨e y₀,xy,zy ▸ xz⟩
   have eF : e F = G := eq_at f'.1 h.map_function (eU ▸ f'.2) h.map_domain (fun r f rf => by
-    obtain_dep ⟨r,f,hrf,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full rf
+    obtain_dep ⟨r,f,hrf,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full rf
     have rU := (fd r).mpr ⟨f,hrf⟩
     obtain_dep ⟨i,j,tag⟩ := order.relation r rU
     have tf : It_map_d F i j f := ⟨r,tag,hrf⟩

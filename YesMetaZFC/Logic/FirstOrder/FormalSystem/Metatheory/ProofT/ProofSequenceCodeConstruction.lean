@@ -271,10 +271,7 @@ theorem proof_sequence_code_condition_intro_standard
           (numeral_mem_of_lt
             R.toFiniteSequenceSpaceSupport.toArithmeticSupport.contains_successor
             (Nat.lt_succ_of_le (proof_sequence_length_le_code rows))))
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_left_iff_of_equality
-        (domₘ(sequence)) (numₘ(rows.length)) (Sₘ(code))
-        hSequenceDomain) hLengthMember
+    balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
   have hTraceSpace : Γ ⊢ₘ[T]
       trace ∈ₘ seq_spaceₘ(ωₘ) := by
     let elements : List (SetOpenTerm free) :=
@@ -380,9 +377,8 @@ theorem proof_sequence_code_condition_intro_standard
     function_application_term_congr_argument_of_equality
       trace (numₘ(rows.length)) (domₘ(sequence))
       (Metatheory.Derives.equality_symm hSequenceDomain)
-  have hFinal : Γ ⊢ₘ[T] code ≐ₘ trace ·ₘ domₘ(sequence) :=
-    Metatheory.Derives.equality_trans
-      (Metatheory.Derives.equality_symm hTraceFinal) hTraceAtDomain
+  have hFinal : Γ ⊢ₘ[T] code ≐ₘ trace ·ₘ domₘ(sequence) := by
+    balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
   have hTraceBody : Γ ⊢ₘ[T]
       (trace ∈ₘ seq_spaceₘ(ωₘ)) ∧ₘ
         (((domₘ(trace) ≐ₘ Sₘ(domₘ(sequence))) ∧ₘ

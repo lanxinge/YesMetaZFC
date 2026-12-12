@@ -66,8 +66,8 @@ theorem CoveredExtension.transfer {ℳ : Structure.{0,0,0,x} τ}
     {free : SortContext σ} (body : Formula σ [] free) (hCovered : formulaCovered fc rc body = true)
     (args : Values source.model.Carrier free) :
     body.satisfies (templateEnv args : Env source.model [] free) ↔
-      body.satisfies (templateEnv args : Env target.model [] free) :=
-  transfer_regraph I functions relations source hSource target hTarget body (h.translation body hCovered) args
+      body.satisfies (templateEnv args : Env target.model [] free) := by
+  balance [transfer_regraph, h.translation]
 
 /-- 函数图和原正文保持时，在原有全部假设下传输整项规格。 -/
 theorem specification_regraph {ℳ : Structure.{0,0,0,x} τ}

@@ -46,6 +46,10 @@ noncomputable def formulaRules : List Rule :=
 
 noncomputable def rules : List Rule := termRules ++ argumentRules ++ formulaRules
 
+/-- 接受证书和内部反射共用同一张公式规则表。 -/
+theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+  variables_m h (by decide +kernel)
+
 noncomputable def rank (row : Nat) : Nat :=
   ObjectCodeProjection.field row (if ObjectCodeProjection.tag row = 1 then 3 else 2)
 
@@ -75,7 +79,8 @@ theorem descending : Descending rules rank := by
       rcases h with rfl | hTail
   all_goals try exact False.elim (List.not_mem_nil hTail)
   all_goals try obtain rfl := List.mem_singleton.mp hTail
-  all_goals simp [ObjectTermSyntax.node, rawNode, cons, Expr.node_eval,
+  -- 秩只读取输入码。保留符号的参数域，避免为每个符号生成匹配等式。
+  all_goals simp -iota [ObjectTermSyntax.node, rawNode, cons, Expr.node_eval,
     List.map_cons, List.map_nil, Expr.eval, Bool.false_eq_true,
     rank, ObjectCodeProjection.field, ObjectCodeProjection.tag, ObjectCodeProjection.payload,
     ObjectCodeProjection.get, ObjectCodeProjection.head, ObjectCodeProjection.tail,

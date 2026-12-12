@@ -37,7 +37,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
           ∃ A q C L f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f := by
   have cofinal := ft_jonsson_woodin_l ZC hw woodin
   have ⟨w,_,ho,above,regular,strong,_,_⟩ := woodin
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
+  have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   let O := ft_order_l Z carrier order
   let E := extension_l M Z P R P G

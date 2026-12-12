@@ -36,7 +36,7 @@ theorem wf_desc_invariant_l (hZF : M.Models ZF) {ω C R f W H z x₀ : M.Domain}
       apply (sat k).mpr
       intro x hkx
       obtain_dep ⟨y, hy, hiy⟩ := fn.2.1 i hi
-      exact closed x y (fn.bound_l hkx).2 hy (desc i k y x hik hiy hkx) ((sat i).mp ih y hiy)
+      balance [closed, ((sat i).mp ih y hiy), (fn.bound_l hkx).2, desc]
   exact fun i x hix => (sat i).mp (all i (fn.bound_l hix).1) x hix
 
 theorem wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R f : M.Domain} (hω : M.IsOmega ω)

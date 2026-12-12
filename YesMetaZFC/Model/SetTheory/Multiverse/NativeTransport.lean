@@ -90,7 +90,7 @@ theorem gh_mem_models_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structu
     (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) {T : SetTheory.Theory} (Z : N.Models T) :
     M.Models T := by
   obtain_dep ⟨r,_,o,m⟩ := gh_mem_inv_l e i o m
-  exact gh_mem_models_l r o m Z
+  balance [gh_mem_models_l]
 
 theorem gh_reduct_zfc_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (Z : Theory.Models M (fo_theory ZFC)) :
     (reduct M).Models ZFC := by

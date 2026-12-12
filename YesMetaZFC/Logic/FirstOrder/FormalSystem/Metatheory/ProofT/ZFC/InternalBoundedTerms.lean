@@ -73,8 +73,8 @@ theorem bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   have he := numeralValues_prepend hv hl.1 hn hg
   have hBound : FormulaReflects (env.pushFree (limit.eval env)) (ObjectCodeInstantiation.prepend named values) (boundedBody universal body) := by
     cases universal with
-    | true => exact bounded_forall_reflection h𝒩 env values hv body hBody hl.1 hn hg
-    | false => exact bounded_exists_reflection h𝒩 env values hv body hBody hl.1 hn hg
+    | true => balance [bounded_forall_reflection, hl.1]
+    | false => balance [bounded_exists_reflection, hl.1]
   obtain_dep ⟨positive, ht, hp⟩ := reflection_choice hBound
   have hEq : formula 𝒩 (ObjectCodeInstantiation.prepend named values) (boundedEquality limit) =
       termEqualityCode 𝒩 values limit named := by

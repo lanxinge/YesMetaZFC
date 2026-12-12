@@ -204,7 +204,7 @@ theorem td_continue_input_l
   subst τ T
   obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
-  have nextArity : θ.bound 2 = ι.bound 27 := arity.next_l hZF rules.omega hk step current
+  have nextArity : θ.bound 2 = ι.bound 27 := by balance [arity.next_l, rules.omega]
   -- 旧回答的实际秩、常量域和查询池唯一，故 exceeds 使用同一旧类型。
   have lang := language
   simp only [ee_language0_m,Formula.satisfies_conj_iff] at lang
@@ -248,7 +248,7 @@ theorem td_continue_input_l
   have currentDomain := (ee_domain_pack_sat_l hZF ..).mp currentLanguage.1
   have base := (v_sigma_sat_l hKP ..).mp currentLanguage.2.2.1
   have constants := (tt_constants0_sat_l hZF.1 ..).mp currentLanguage.2.2.2.1
-  have eB : C = B := ZF.v_unique_l I hZF base rankCurrent
+  have eB : C = B := by balance [ZF.v_unique_l I]
   subst C
   have eV : V = U := hZF.1.eq_of_same_members V U
     (fun x => (constants x).trans (constantsCurrent x).symm)

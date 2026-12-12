@@ -770,7 +770,7 @@ theorem lcoll_nice_sub_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         exact ⟨q, hqA, (hGpSpec q w).mpr ⟨hqA, (hψPair q w).mpr hKw⟩⟩
       obtain_dep ⟨gA, hgA⟩ := hAleq
       obtain_dep ⟨gS, hgS⟩ := ZFC.surjection_bound_l I hZFC hGpFun hSurj
-      exact ZF.exists_compositionInjection hZF I hgS hgA
+      balance [ZF.exists_compositionInjection]
     have hPless : M.CardinalLess I P_α η := by
       obtain_dep ⟨fP, hfP⟩ := hPleq
       obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive μ_α hμαη)
@@ -803,7 +803,7 @@ theorem lcoll_nice_sub_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hFsSub : M.IsSetFunctionFromTo I F_s κ C_fam :=
       ⟨hFs.1, hFs.2.1, fun α hα => let ⟨P, _, hαP⟩ := hFs.2.2 α hα
         ⟨P, (hCfam P).mpr ⟨α, hαP⟩, hαP⟩⟩
-    exact ZFC.surjection_bound_l I hZFC hFsSub hFsSurj
+    balance [ZFC.surjection_bound_l]
   obtain_dep ⟨ν, hνη, hτleq⟩ := ZFC.small_union_l I hZFC hω hRegη hωη hκη hCleqκ hτU (fun P hPC => by
     obtain ⟨α, hαP⟩ := (hCfam P).mp hPC
     have hPV := hFs.output_mem_of_pairMember hαP

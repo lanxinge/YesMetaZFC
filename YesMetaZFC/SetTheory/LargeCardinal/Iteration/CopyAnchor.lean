@@ -327,7 +327,7 @@ theorem Ic_agree_d.trans_l
     b.points l φ l' a.right_end hll, ?_⟩
   intro x x' E hxx hxE
   obtain_dep ⟨y, hxy, hyE⟩ := (comp.2 x E).mp hxE
-  exact b.points y x' E (a.points x x' y hxx hxy) hyE
+  balance [b.points, a.points]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -603,7 +603,7 @@ theorem Ic_common_d.limit_cut_l {X R Y S L l U V Γ t : M.Domain}
       rcases limit'.1.trichotomy hY.1 limitδ.1 (KP.difference_exists_d hY)
           (KP.intersection_exists_d hY α δ) with eq | lt | gt
       · exact (eq x).mp hx
-      · exact limitδ.1.transitive α lt x hx
+      · balance [limitδ.1.transitive]
       · exact (minimal δ gt limitδ hκδ).elim⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -807,8 +807,7 @@ end
 theorem ic_past_sat_l (hKP : M.Models KP) {d} (η : Env M d) (Q L i j X A π Y B σ : Term d) :
     Formula.satisfies η (ic_past_m Q L i j X A π Y B σ) ↔
       Ic_past_d (kp_pair_l hKP) (Q.eval η) (L.eval η) (i.eval η) (j.eval η) (X.eval η) (A.eval η)
-        (π.eval η) (Y.eval η) (B.eval η) (σ.eval η) :=
-  ic_past_read_l hKP η Q L i j X A π Y B σ
+        (π.eval η) (Y.eval η) (B.eval η) (σ.eval η) := by balance [ic_past_read_l]
 
 variable {I : kpair_convention_l.Interpretation M}
 

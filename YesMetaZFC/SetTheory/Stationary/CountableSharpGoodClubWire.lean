@@ -105,8 +105,7 @@ theorem cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α : M.Domai
     exact (Formula.satisfies_isOmega_iff (⟨ρ.bound,ρ.free⟩ : Env N 1) .newest).mp
       ((smem_formula_l I src nB (Formula.isOmega .newest) ρ).mp
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l tr nB Z.1 w (wω.symm ▸ hw))))
-  have wL := image_omega_l (hEN := ZL.1) k ki kf ZN (internal_foundation_l O ZN g) wN
-    (fun y => KP.difference_exists_d (ZF.modelsKP ZL) y (k w))
+  have wL := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZL) wN
   obtain ⟨A₀,b₀⟩ := baire_exists_l J ZL wL
   obtain_dep ⟨C,code⟩ := scode_exists_l J ZL wL
   obtain_dep ⟨Q,seq⟩ := ZF.fseq_space_exists_l J ZL wL A₀

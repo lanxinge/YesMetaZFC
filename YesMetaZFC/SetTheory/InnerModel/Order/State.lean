@@ -67,7 +67,7 @@ theorem rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_
   have he := rp_proj_unique_l hE hu hu'; subst U'
   have he := rp_proj_unique_l hE hr hr'; subst R'
   obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hE h g
-  exact kpair_unique_l M hE hq hrq
+  balance [kpair_unique_l]
 
 theorem rw_state_pair_l (hE : Extensional M) {p q U R V S : M.Domain}
     (hp : KPair_d M p U R) (hq : KPair_d M q V S) : Rw_state_d p q ↔ Rw_successor_d U R V S := by

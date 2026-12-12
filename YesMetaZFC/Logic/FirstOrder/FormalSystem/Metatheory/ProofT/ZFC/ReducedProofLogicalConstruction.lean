@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.ReducedProofComposition
 import YesMetaZFC.Model.ZFC.Pure.PureSourceTransformConstruction
 import YesMetaZFC.Model.ZFC.Pure.PureSourceFormulaConstruction
@@ -57,7 +58,7 @@ theorem of_logical_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     values_natural (fields := [z 𝒩, conclusion, packet]) (by simp [(omega_closed h𝒩).1, hc, hp])
   have hLocal : Holds ReducedProofPresentation.nodeTest.condition (logicalCode 𝒩 conclusion packet) := by
     apply (node_local_satisfies _).mpr
-    refine_pack ⟨ObjectProofNode.logicalShape, (by simp [ObjectProofNode.shapes]), values, ?_, ?_, ?_⟩
+    refine_pack ⟨ObjectProofNode.logicalShape, (by table_mem), values, ?_, ?_, ?_⟩
     · intro i
       have h := expr_bound h𝒩 hValues ObjectProofNode.logicalShape.head
         ((by decide +kernel : ∀ i : Fin 3, i ∈ ObjectProofNode.logicalShape.head.variables) i)
@@ -66,7 +67,7 @@ theorem of_logical_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · intro query hq
       obtain rfl := List.mem_singleton.mp hq
       simpa [values, expr_node, exprValue] using! hLogical
-  have h := codeProof_of_node h𝒩 ObjectProofTree.logicalShape (by simp [ObjectProofTree.shapes]) values hValues rfl
+  have h := codeProof_of_node h𝒩 ObjectProofTree.logicalShape (by table_mem) values hValues rfl
     (by simpa [values, expr_node, exprValue, logicalCode] using! hLocal) (by intro index hi; cases hi)
   simpa [values, expr_node, exprValue, logicalCode] using! h
 
@@ -83,7 +84,7 @@ theorem forall_axiom (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   apply of_logical_code h𝒩 (node_natural h𝒩 7 (by simp [hInstance, hExist]))
     (node_natural h𝒩 20 (by simp [hBody, hWitness]))
   let values : Fin 4 → 𝒩.Carrier .set := fun i => [z 𝒩, body, witness, instanceCode][i]
-  have h := logical_rule h𝒩 ObjectLogicalAxiom.rule20 (by simp [ObjectLogicalAxiom.shapes]) values
+  have h := logical_rule h𝒩 ObjectLogicalAxiom.rule20 (by table_mem) values
     (values_natural (fields := [z 𝒩, body, witness, instanceCode]) (by simp [(omega_closed h𝒩).1, hBody, hWitness, hInstance])) (by
       intro query hq
       simp only [ObjectLogicalAxiom.rule20, List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -106,7 +107,7 @@ theorem exists_axiom (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   apply of_logical_code h𝒩 (node_natural h𝒩 7 (by simp [hInstance, hExist]))
     (node_natural h𝒩 23 (by simp [hBody, hWitness]))
   let values : Fin 4 → 𝒩.Carrier .set := fun i => [z 𝒩, body, witness, instanceCode][i]
-  have h := logical_rule h𝒩 ObjectLogicalAxiom.rule23 (by simp [ObjectLogicalAxiom.shapes]) values
+  have h := logical_rule h𝒩 ObjectLogicalAxiom.rule23 (by table_mem) values
     (values_natural (fields := [z 𝒩, body, witness, instanceCode]) (by simp [(omega_closed h𝒩).1, hBody, hWitness, hInstance])) (by
       intro query hq
       simp only [ObjectLogicalAxiom.rule23, List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -128,7 +129,7 @@ theorem exists_introduction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ∃ result, mem 𝒩 result (w 𝒩) ∧ CodeProof 𝒩 result (node 𝒩 10 [body]) := by
   have hAxiom := exists_axiom h𝒩 hBody hWitness hInstance hBodySyntax hTermSyntax hTransform
   have hExist := node_natural h𝒩 10 (fields := [body]) (by simp [hBody])
-  have hExistSyntax := syntax_unary h𝒩 10 true (by simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules])
+  have hExistSyntax := syntax_unary h𝒩 10 true (by table_mem)
     (omega_closed h𝒩).1 (omega_closed h𝒩).1 hBody hBodySyntax
   exact ⟨_, modus_ponens_code h𝒩 hInstance hExist hInstanceSyntax hExistSyntax hProof hAxiom.1 hDerives hAxiom.2⟩
 

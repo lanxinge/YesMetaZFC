@@ -87,7 +87,7 @@ theorem ft_step_l {ω ν X R E F n b H T r c f p : M.Domain} (hω : M.IsOmega ω
   · rw [ft_node_decode_l J (ZF.modelsKP hZF) 1 code, ssat_op_l J hZF hF hH hc 1 code f]
     exact ⟨fun h => ⟨hf, h⟩, And.right⟩
   · rw [ft_node_decode_l J (ZF.modelsKP hZF) 2 code, ssat_nor_l J hZF hF hH hc code hf]
-    exact not_congr (or_congr (read i hi f p hf hp) (read j hj f p hf hp))
+    balance [not_congr, or_congr, read]
   · rw [ft_node_decode_l J (ZF.modelsKP hZF) 3 code, ssat_exists_l J hZF hF hH hc code hf]
     constructor
     · rintro ⟨x, g, q, hx, update, cq, truth⟩
@@ -153,7 +153,7 @@ theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
     refine (read r p).trans ⟨?_, fun h => ⟨hr, f, hf, cp, h⟩⟩
     rintro ⟨_, g, hg, cq, h⟩
     have agree := (cq.prefix_l J hZF hω ((hE g).mp hg) ((hE f).mp hf) cp).mp rfl
-    exact (ssat_agree_l J hZF hF hb hE hr hg hf agree).mp h
+    balance [Iff.mp _ h, ssat_agree_l]
   refine ⟨T, (ZF.v_successor_l I hZF hV hW hs T).mpr (fp_relation_rank_l I hZF hω hV hων hT),
     hT.1, ?_, ?_⟩
   · intro r p hp

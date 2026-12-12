@@ -41,8 +41,7 @@ theorem mul_le_mul_left_m (p : num_l ℳ) {m n : num_l ℳ} (h : le_l m n) :
   exact mul_le_mul_right_m hO p h
 
 theorem square_le_square_m {m n : num_l ℳ} (h : le_l m n) :
-    le_l (mul_l m m) (mul_l n n) :=
-  le_trans_m hO (mul_le_mul_right_m hO m h) (mul_le_mul_left_m hO n h)
+    le_l (mul_l m m) (mul_l n n) := by balance [le_trans_m, mul_le_mul_right_m, mul_le_mul_left_m]
 
 theorem square_succ_m (n : num_l ℳ) :
     mul_l (succ_l n) (succ_l n) = succ_l (add_l (add_l (mul_l n n) n) n) := by

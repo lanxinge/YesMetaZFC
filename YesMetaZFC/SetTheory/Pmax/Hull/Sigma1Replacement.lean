@@ -1,4 +1,5 @@
-import YesMetaZFC.SetTheory.Pmax.Hull.SmallCollection
+import YesMetaZFC.Model.SetTheory.Internal.HereditaryKP
+import YesMetaZFC.SetTheory.Pmax.Hull.HereditaryCollapse
 import YesMetaZFC.SetTheory.Replacement
 
 /-! # 坍塌模型中的完整原生 Σ₁ 替换模式 -/

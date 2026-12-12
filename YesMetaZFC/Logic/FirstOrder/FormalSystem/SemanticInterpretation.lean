@@ -326,17 +326,11 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
       related_term_code_at_definition_instance
         (symbols.substituteFree τ) (depth.substituteFree τ)
         (code.substituteFree τ) := by
-  simp [related_term_code_at_definition_instance,
-    related_term_code_at_condition, related_term_code_free_condition,
-    related_term_code_bound_condition, related_term_code_constant_condition,
-    related_term_code_application_condition, weaken_set_three, term_weaken_free_three,
-    structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped, Term.substituteFree,
-    Term.substitute, Term.substituteMapped, Arguments.substituteMapped,
-    Term.substituteMapped_weakenFree_boundId,
-    VariableSubstitution.liftFree]
-  repeat' constructor
+  simp only [subst_free, related_term_code_at_definition_instance, related_term_code_at_condition,
+    related_term_code_free_condition, related_term_code_bound_condition,
+    related_term_code_constant_condition, related_term_code_application_condition,
+    weaken_set_three, term_weaken_free_three, structural_list_code_term,
+    structural_raw_node_code_term, godel_pairing_term] <;> rfl
 
 @[simp] theorem related_term_list_code_at_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
@@ -347,17 +341,10 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
       related_term_list_code_at_definition_instance
         (symbols.substituteFree τ) (depth.substituteFree τ)
         (length.substituteFree τ) (code.substituteFree τ) := by
-  simp [related_term_list_code_at_definition_instance,
-    related_term_list_code_at_condition,
-    related_term_list_code_cons_condition, weaken_set_three, term_weaken_free_three,
-    structural_list_code_term,
-    structural_raw_node_code_term, godel_pairing_term,
-    Formula.substituteFree, Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteFree, Term.substitute,
-    Term.substituteMapped, Arguments.substituteMapped,
-    Term.substituteMapped_weakenFree_boundId,
-    VariableSubstitution.liftFree]
-  repeat' constructor
+  simp only [subst_free, related_term_list_code_at_definition_instance,
+    related_term_list_code_at_condition, related_term_list_code_cons_condition, weaken_set_three,
+    term_weaken_free_three, structural_list_code_term, structural_raw_node_code_term,
+    godel_pairing_term] <;> rfl
 
 @[simp] theorem related_formula_code_at_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
@@ -368,20 +355,12 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
       related_formula_code_at_definition_instance
         (symbols.substituteFree τ) (depth.substituteFree τ)
         (code.substituteFree τ) := by
-  simp [related_formula_code_at_definition_instance,
+  simp only [subst_free, related_formula_code_at_definition_instance,
     related_formula_code_at_condition, related_formula_binary_condition,
     related_formula_predicate_condition, related_formula_negation_condition,
-    related_formula_implication_condition,
-    related_formula_universal_condition, weaken_set_two, weaken_set_three,
-    term_weaken_free_two, term_weaken_free_three,
-    structural_list_code_term, structural_node_code_term,
-    structural_raw_node_code_term, godel_pairing_term,
-    Formula.substituteFree, Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteFree, Term.substitute,
-    Term.substituteMapped, Arguments.substituteMapped,
-    Term.substituteMapped_weakenFree_boundId,
-    VariableSubstitution.liftFree]
-  repeat' constructor
+    related_formula_implication_condition, related_formula_universal_condition, weaken_set_two,
+    weaken_set_three, term_weaken_free_two, term_weaken_free_three, structural_list_code_term,
+    structural_node_code_term, structural_raw_node_code_term, godel_pairing_term] <;> rfl
 
 @[simp] theorem related_formula_set_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
@@ -390,14 +369,8 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
     (related_formula_set_definition_instance symbols candidate).substituteFree τ =
       related_formula_set_definition_instance
         (symbols.substituteFree τ) (candidate.substituteFree τ) := by
-  simp [related_formula_set_definition_instance,
-    related_formula_set_spec, related_formula_code_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped, Term.substituteFree,
-    Term.substitute, Term.substituteMapped, Arguments.substituteMapped,
-    Term.substituteMapped_weakenFree_boundId,
-    VariableSubstitution.liftFree]
-  repeat' constructor
+  simp only [subst_free, related_formula_set_definition_instance, related_formula_set_spec,
+    related_formula_code_condition] <;> rfl
 
 noncomputable def related_term_code_at_definition_axiom : SetSentence :=
   Metatheory.Formula.forall_close

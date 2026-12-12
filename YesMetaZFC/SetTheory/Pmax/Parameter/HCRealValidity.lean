@@ -158,8 +158,8 @@ private theorem kc_valid_test_l (E : Extensional M) {ω z A B f g b D R : M.Doma
       M.mem z D ∧ Wc_ext_d D R :=
     kc_shape_sat_l E ρ (.bound 0) (.bound 1) (.bound 2) ff read sub hz zw
   have desc (c : M.Domain) (cf : Fn0_d ω ω c) :
-      Formula.satisfies (ξ c) (kc_desc_m (.bound 1) (.bound 2) (.bound 3) (.bound 0)) ↔ Wf_desc_d R c :=
-    kc_desc_sat_l E (ξ c) (.bound 1) (.bound 2) (.bound 3) (.bound 0) ff cf read
+      Formula.satisfies (ξ c) (kc_desc_m (.bound 1) (.bound 2) (.bound 3) (.bound 0)) ↔ Wf_desc_d R c := by
+    balance [kc_desc_sat_l]
   change (Formula.satisfies ρ (kc_shape_m (.bound 0) (.bound 1) (.bound 2)) ∧
     ¬ ∃ c, M.mem c B ∧ Formula.satisfies (ξ c) (kc_desc_m (.bound 1) (.bound 2) (.bound 3) (.bound 0))) ↔ _
   refine (and_congr_left fun _ => shape).trans ?_

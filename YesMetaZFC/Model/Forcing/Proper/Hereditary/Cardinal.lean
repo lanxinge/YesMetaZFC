@@ -24,7 +24,7 @@ theorem size_chain_bound_l (hZF : M.Models ZF) {μ}
   intro A hA
   obtain_dep ⟨F, hF⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset A B from fun a ha => (hA.1 a ha).1)
   obtain_dep ⟨G, hG⟩ := hB
-  exact ZF.exists_compositionInjection hZF I hF hG
+  balance [ZF.exists_compositionInjection]
 
 variable (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hU : Generic_d M B R z U)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -95,8 +95,8 @@ theorem small_cofinality_l {θ : M.Domain} (hκ : M.IsCofinality I κ θ) : (E).
     · exact KP.mem_irrefl_d (ZF.modelsKP hZF) γ ((cf.isLimitOrdinal.1.mem hγθ).transitive a haγ γ hγa)
 
 /-- 大于条件集大小的不可数正则基数，在任意泛型中仍正则。 -/
-theorem small_regular_l (hκ : M.IsRegularCardinal I κ) : (E).IsRegularCardinal J (e κ) :=
-  small_cofinality_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ
+theorem small_regular_l (hκ : M.IsRegularCardinal I κ) : (E).IsRegularCardinal J (e κ) := by
+  balance [small_cofinality_l]
 
 /-- 小力迫保持较高的强极限基数。每个旧序数的新幂集由一个旧积的幂集界定。 -/
 theorem small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStrongLimitCardinal J (e κ) := by
@@ -123,6 +123,6 @@ theorem small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStrong
   obtain_dep ⟨r,hr⟩ := ZF.exists_inclusionInjection ZE J (card.1.transitive (e σ) lt)
   refine ⟨ZF.exists_compositionInjection ZE J hl hr,fun eq => ?_⟩
   obtain_dep ⟨s,hs⟩ := eq.symm ZE J
-  exact ZF.cardinal_not_le_member_l J ZE card lt (ZF.exists_compositionInjection ZE J hs.1 hl)
+  balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, hs.1]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -176,9 +176,9 @@ theorem tt_slots_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D : Term d) :
   constructor
   · intro h p z e w hp hz hw code
     obtain_dep ⟨a, ha, he⟩ := (kpair_union_l M code e).mpr (Or.inr rfl)
-    exact h p hp z hz a ha e he w hw code
+    balance [h p]
   · intro h p hp z hz _ _ e _ w hw code
-    exact h p z e w hp hz hw code
+    balance [h p]
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -288,9 +288,8 @@ theorem tt_minus_rank_l {ω ν μ X Y d S n s δ U D t : M.Domain} (hω : M.IsOm
     (hV : V_d I ν X) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν)
     (h : Tt_realized_d I ω d Y S n s δ U D t) (model : Smem_d I d Y S)
     (tuple : Fn0_d n X s) (point : M.mem δ X) (constants : M.MemberSubset U X) : ∃ c R u,
-      Smem_d I c X R ∧ Tm_minus_d I ω D t u ∧ Tt_realized_d I ω c X R n s δ U D u :=
-  h.minus_l hZF hω model (v_transitive_l I hW)
-    (sr_top_power_l (ZF.v_successor_l I hZF hV hW hs)) tuple point constants
+      Smem_d I c X R ∧ Tm_minus_d I ω D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
+  balance [h.minus_l, v_transitive_l, sr_top_power_l, ZF.v_successor_l]
 
 /-- 缩小常量域与取前驱交换；实际构造限制后的前驱，而非另加投影存在前提。 -/
 theorem tm_minus_project_l {ω D E t t₀ u : M.Domain} (hω : M.IsOmega ω)

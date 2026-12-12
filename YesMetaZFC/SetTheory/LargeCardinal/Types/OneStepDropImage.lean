@@ -99,7 +99,7 @@ theorem tc_image_sat_l (hKP : M.Models KP) {s} (ρ : Env M s)
         Rd_entry_d (v U) U' j ∧ Rd_entry_d (v D) D' j ∧ Rd_entry_d (v u) u' j) ∧
       M.mem (v χ) L ∧ Tt_pool_d I (v ω) (v n) U' D' ∧
       Ts_subtype_d (v ω) (v n) κ' (v τ) (v m) U' (v w) (v b) (fun i => v (σ i)) (v z) u' := by
-  exact tc_image_read_l hKP ρ ω κ δ n U D u τ m w b z χ σ
+  balance [tc_image_read_l]
 
 -- 原二十八个输入保持位置，末项新增当前模型内的实际历史界 χ。
 section

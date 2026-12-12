@@ -70,7 +70,7 @@ theorem modelsKP {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
     ℳ.Models SetTheory.KP := by
   refine ⟨hZF.1, ?_⟩
   intro sentence hSentence
-  exact extendsKP sentence hSentence ℳ hZF
+  balance [extendsKP sentence]
 end ZF
 namespace ZFC
 /-- ZFC 扩张 ZF。 -/

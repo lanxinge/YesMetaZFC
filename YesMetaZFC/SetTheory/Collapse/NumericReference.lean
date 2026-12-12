@@ -162,7 +162,7 @@ theorem wc_numeric_from_surj_l (ext : Extensional M) (sep : Sep_schema_d M)
       have jw := o.transitive i iw j ji
       rcases min j ((a j).mpr ⟨jw,jx⟩) with same | ij
       · exact o.wellOrder.linear.irrefl i iw (ext.eq_of_same_members i j same ▸ ji)
-      · exact o.wellOrder.linear.irrefl i iw (o.wellOrder.linear.trans i iw j jw i iw ij ji)
+      · balance [o.wellOrder.linear.irrefl, o.wellOrder.linear.trans]
     exact ⟨i,(d i).mpr ⟨iw,x,xT,ix,first⟩,(val i x).mpr ⟨xT,ix,first⟩⟩
   have inj i j x (ix : Rd_entry_d i x g) (jx : Rd_entry_d j x g) : i = j := by
     have a := (val i x).mp ix

@@ -141,9 +141,7 @@ theorem logical_branch_line_intro
         sequence certificates (numₘ(index)) certificate
     rw [logical_condition_template_apply]
     exact hLogicalList
-  exact IntrinsicLogicalLine.line_instance_intro
-    IntrinsicVerifier.checked_verifier sequence certificates certificate index
-    hPayloadBound hLogicalCertificate hLogical
+  balance [IntrinsicLogicalLine.line_instance_intro]
 
 /-- 四个类型化见证直接生成 specialization 分支。 -/
 theorem specialization_branch_intro
@@ -357,10 +355,7 @@ theorem quote_specialization_line_intro
       (expression_pairing_extends hExpression)
       replacementCode resultCode hReplacementBound hResultBound
   have hPayload : Γ ⊢ₘ[T] payloadCode ∈ₘ ωₘ := by
-    exact godel_pairing_mem_omega_of_extends
-      (expression_pairing_extends hExpression)
-      bodyCode godel_pairₘ(replacementCode, resultCode)
-      hBodyBound hInnerBound
+    balance [godel_pairing_mem_omega_of_extends, expression_pairing_extends]
   apply specialization_line_intro
     sequence certificates certificateCode payloadCode bodyCode
       replacementCode resultCode index
@@ -549,9 +544,7 @@ theorem quote_forall_distribution_line_intro
   have hConsequentBound : Γ ⊢ₘ[T] consequentCode ∈ₘ ωₘ :=
     lift_formal_derives hExpression hConsequentBoundFormal
   have hPayload : Γ ⊢ₘ[T] payloadCode ∈ₘ ωₘ := by
-    exact godel_pairing_mem_omega_of_extends
-      (expression_pairing_extends hExpression)
-      antecedentCode consequentCode hAntecedentBound hConsequentBound
+    balance [godel_pairing_mem_omega_of_extends, expression_pairing_extends]
   apply forall_distribution_line_intro
     sequence certificates certificateCode payloadCode antecedentCode
       consequentCode index
@@ -970,13 +963,7 @@ theorem quote_equality_substitution_line_intro
           godel_pairₘ(leftResultCode, rightResultCode))
       hRightBound hBodyPairBound
   have hPayload : Γ ⊢ₘ[T] payloadCode ∈ₘ ωₘ := by
-    exact godel_pairing_mem_omega_of_extends
-      (expression_pairing_extends hExpression)
-      leftCode
-        godel_pairₘ(rightCode,
-          godel_pairₘ(bodyCode,
-            godel_pairₘ(leftResultCode, rightResultCode)))
-      hLeftBound hRightPairBound
+    balance [godel_pairing_mem_omega_of_extends, expression_pairing_extends]
   apply equality_substitution_line_intro
     sequence certificates certificateCode payloadCode leftCode rightCode
       bodyCode leftResultCode rightResultCode index

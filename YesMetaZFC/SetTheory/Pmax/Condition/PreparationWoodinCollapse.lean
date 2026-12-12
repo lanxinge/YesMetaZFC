@@ -91,8 +91,8 @@ private theorem co_rt_lcoll_l {X : M.Domain} (tr : M.TransitiveSet X)
       ∃ p, M.mem p X ∧ Pair_d M p x y := by
     obtain_dep ⟨p,hp⟩ := KP.exists_pair (ZF.modelsKP ZX) ⟨x,xX⟩ ⟨y,yX⟩
     exact ⟨p.val,p.property,image_pair_l (M := N) (N := M) Subtype.val full hp⟩
-  have kp (p x y : N.Domain) : KPair_d N p x y ↔ KPair_d M p.val x.val y.val :=
-    rt_kpair_l Z.1 (KP.exists_pair K) tr nx pair p x y
+  have kp (p x y : N.Domain) : KPair_d N p x y ↔ KPair_d M p.val x.val y.val := by
+    balance [rt_kpair_l, (KP.exists_pair K), Z.1]
   have pairMem {x y : M.Domain} (xX : M.mem x X) (yX : M.mem y X) {p : M.Domain}
       (h : KPair_d M p x y) : M.mem p X := by
     obtain_dep ⟨q,hq⟩ := J.total ⟨x,xX⟩ ⟨y,yX⟩

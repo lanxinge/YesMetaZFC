@@ -45,7 +45,7 @@ theorem cl_stage_run_image_l (CM : M.Models ZFC) (k : W.Models KP) (e : W.Domain
   let h := cl_stage_run_native_view_l k run
   have mem {a b : W.Domain} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
-  have pull {F : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e F)) := cl_image_entry_pull_l K k e ei full ab
+  have pull {F : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e F)) := image_entry_pull_l k K.1 e ei full ab
   have val {F i : W.Domain} {a : M.Domain} (ia : Rd_entry_d (e i) a (e F)) : ∃ b, Rd_entry_d i b F ∧ e b = a := by
     obtain_dep ⟨j,b,jb,ej,eb⟩ := pull ia
     exact ⟨b,ei ej ▸ jb,eb⟩
@@ -70,7 +70,7 @@ theorem cl_stage_run_image_l (CM : M.Models ZFC) (k : W.Models KP) (e : W.Domain
     exact ord.bound t s ⟨p,tag,((h.diagram o Q G iq ig).map_domain p).mpr ⟨f,pf⟩⟩
   have space {i Q G t c X R : W.Domain} (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
       (tc : Rd_entry_d t c Q) (sm : Smdl_d I c X R) : ∃ D, W.IsFunctionSpace I D ω X := by
-    exact cl_countable_space_l k pair index (cl_native_chart_count_l k h iq ig tc sm) sub power
+    balance [cl_countable_space_l, cl_native_chart_count_l]
   have chart {i Q t : W.Domain} {c X R : M.Domain} (iq : Rd_entry_d i Q Qs)
       (tc : Rd_entry_d (e t) c (e Q)) (sm : Smdl_d J c X R) :
       ∃ c₀ X₀ R₀, Rd_entry_d t c₀ Q ∧ Smdl_d I c₀ X₀ R₀ ∧ e c₀ = c ∧ e X₀ = X ∧ e R₀ = R := by
@@ -100,8 +100,7 @@ theorem cl_stage_run_image_l (CM : M.Models ZFC) (k : W.Models KP) (e : W.Domain
     intro t s f c X R b Y S tf tc sb sm sn
     obtain_dep ⟨A,sa⟩ := space iq₀ ig₀ tc sm
     obtain_dep ⟨B,sb'⟩ := space iq₀ ig₀ sb sn
-    exact cl_smap_image_l k Z e ei full wf sep lim branch sub hw nw sm sn sa sb'
-      (d.elementary t s f c X R b Y S tf tc sb sm sn)
+    balance [cl_smap_image_l, d.elementary]
   · intro t ht
     obtain ⟨t,ht₀,rfl⟩ := (full α t).mp ht
     obtain_dep ⟨δ,a,F,N,J₀,X,rows,tδ,ta,charts⟩ := h.stage t ht₀

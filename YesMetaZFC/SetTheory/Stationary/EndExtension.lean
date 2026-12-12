@@ -75,7 +75,7 @@ theorem ce_eval_low_l (hDX : M.mem D X)
     obtain_dep ⟨x,hx,z,hz,pair⟩ := cut.1.1 p hp
     obtain_dep ⟨q,hq,qp⟩ := (sc_v_algebra_l hZFC limit rank).kpair_l hx hz
     exact kpair_unique_l M Z.1 qp pair ▸ hq)
-  exact mh_function_value_mem_l Z hω ut low sw ew (contain g hgX hgU) haW cut.1 (cut.2.1 a ha y hyD edge)
+  balance [mh_function_value_mem_l Z, contain, cut.1, cut.2.1]
 
 /-- 实际评价扩壳同时保留无限基数界、完整初等性和精确低秩迹。 -/
 theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)

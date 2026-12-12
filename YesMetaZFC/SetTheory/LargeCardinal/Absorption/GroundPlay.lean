@@ -46,8 +46,8 @@ theorem Ag_match_d.append_l {ω A T H x e s t n a : M.Domain}
     Ag_match_d I ω T H x e t := by
   intro k i b y q hk add ib pair
   rcases (end'.entries_l I hZF.1 fs.2.1 i b).mp ib with old | ⟨rfl,rfl⟩
-  · exact h k i b y q hk add old pair
-  · exact move k y q hk add pair
+  · balance [h k]
+  · balance [move]
 
 /-- 泛型条件 b 可以与原历史的上次条件同时加强，再命中尚未向下闭合的旧稠密集。 -/
 theorem Ag_game_d.filter_move_l {ω X Q T D P A F R H x e n s b : M.Domain}
@@ -298,11 +298,8 @@ theorem Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (dc
   let J := kp_pair_l (ZF.modelsKP native)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  have hw' := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eq : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
-    (fun n => ⟨hw'.2 Ω hΩ.1 n,hΩ.2 ω.val hw'.1 n⟩)
+  have hw' := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have eq : ω.val = Ω := hw'.eq_l hZF.1 hΩ
   obtain_dep ⟨i,fi⟩ := ZF.fseq_bound_l J native hw infinite (ZF.exists_inclusionInjection native J small) p.small_space
   obtain_dep ⟨k,fk⟩ := ZF.exists_singletonInjectionToPowerSet native J p.power
   obtain_dep ⟨e,fe,onto⟩ := count.enumeration_l hZF source trans native δ p.K p.Q p.power

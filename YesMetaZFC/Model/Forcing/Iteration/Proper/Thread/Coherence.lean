@@ -241,7 +241,7 @@ theorem row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
     have hexy := hQ.1.2 i x y hx hy
     have hepq := (kpair_injective_l M (hexy ▸ hp) hq).1
     exact hepq ▸ self (rows i x α p τ hx hα hp) (fun _ h => h)
-  · exact earlier i x α p τ hx hα hp j hj y β q σ hy hβ hq hij
+  · balance [earlier]
   · have hqp := earlier j y β q σ hy hβ hq i hi x α p τ hx hα hp hji
     have hepq := hqp.eq hZF.1 (self (rows i x α p τ hx hα hp) hαβ)
     exact hepq.symm ▸ self (rows i x α p τ hx hα hp) (fun _ h => h)

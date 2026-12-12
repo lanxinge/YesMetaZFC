@@ -112,7 +112,7 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
   have strong := mκ.strong_limit_l I zC
   have wκ : M.mem ω κ := by
     obtain_dep ⟨_,w,_,ho,above,_,_,_⟩ := mκ
-    have eq := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
+    have eq := ho.eq_l Z.1 hw
     exact eq ▸ above
   obtain_dep ⟨l,r,lf,rf,coords⟩ := cl_pair_maps_l Z prod
   obtain_dep ⟨E,ef,er⟩ := ZF.fseq_compose_l I Z lf bf

@@ -202,8 +202,7 @@ theorem natural_add_left_successor
   have hSuccessorValueSuccessor :
       ℳ.SuccessorOf successorValue predecessor := by
     simpa [hSuccessorPreviousEq] using hSuccessorValueSucc
-  have hSuccessorValueEq : successorValue = successor :=
-    SuccessorOf.eq hZF.1 hSuccessorValueSuccessor hSuccessor
+  have hSuccessorValueEq : successorValue = successor := by balance [SuccessorOf.eq, hZF.1]
   have hPredecessorOne :
       ℳ.IsOrdinalAddition 𝕀 successor predecessor one := by
     simpa [hSuccessorValueEq] using hSuccessorValue
@@ -303,9 +302,8 @@ theorem natural_add_comm
         hPrevious firstPrevious secondPrevious
           hFirstPrevious hSecondPrevious
       subst secondPrevious
-      exact Structure.SuccessorOf.eq hZF.1
-        hFirstSuccessor hSecondSuccessor
-  exact hProperty right hRight first second hFirst hSecond
+      balance [Structure.SuccessorOf.eq, hZF.1]
+  balance [hProperty right hRight first]
 /-- 两个自然数分别取后继后，加法值仍可交换。 -/
 theorem natural_add_successor_swap
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -337,7 +335,7 @@ theorem natural_add_successor_swap
   have hBaseEq' : baseFirst = baseSecond :=
     hBaseEq
   subst baseSecond
-  exact SuccessorOf.eq hZF.1 hFirstSuccessor hSecondSuccessor
+  balance [SuccessorOf.eq, hZF.1]
 /-- 乘法左因子的后继递推在自然数右参数上成立。 -/
 theorem natural_mul_left_successor_add
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -583,7 +581,7 @@ theorem natural_mul_comm
         ⟨selected, hSelected, hSelectedUnique⟩
       have hFirstEq : firstValue = secondSum := (hSelectedUnique firstValue hFirstAddition').trans (hSelectedUnique secondSum hSecondSum).symm
       exact hFirstEq.trans hSecondEq.symm
-  exact hProperty right hRight first second hFirst hSecond
+  balance [hProperty right hRight first]
 /-- 自然数的非零序数除法所产生的商仍属于 `ω`。 -/
 theorem nat_div_quotient_mem_omega
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -683,13 +681,10 @@ theorem nat_dvd_add_right_cancel
   have hQuotientOrder :
       leftQuotient = sumQuotient ∨
         ℳ.mem leftQuotient sumQuotient := by
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hLeftQuotientOrdinal hSumQuotientOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          leftQuotient sumQuotient) with
-      hSame | hLeftSum | hSumLeft
-    · exact Or.inl <|
-        hZF.1.eq_of_same_members
-          leftQuotient sumQuotient hSame
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
+        hLeftQuotientOrdinal hSumQuotientOrdinal with
+      hQuotientEq | hLeftSum | hSumLeft
+    · exact Or.inl hQuotientEq
     · exact Or.inr hLeftSum
     · have hSumLeftProduct :=
         ZF.ordinalMultiplication_isIncreasingOnOrdinals
@@ -723,10 +718,8 @@ theorem nat_dvd_add_right_cancel
         ⟨selected, _, hUnique⟩
       exact (hUnique sum hSumProduct).trans (hUnique left hLeftProduct).symm
     subst sum
-    have hRightEq : right = zero :=
-      ZF.ordinalAddition_right_injective
-        hZF 𝕀 hLeftOrdinal hRightOrdinal (Structure.IsOrdinal.of_no_members hZero)
-        hAddition hLeftPlusZero
+    have hRightEq : right = zero := by
+      balance [ZF.ordinalAddition_right_injective, Structure.IsOrdinal.of_no_members]
     subst right
     exact ⟨hDivisor, zero, hZeroOmega, hZeroProduct⟩
   · rcases ZF.ordinalAddition_existsUnique_rightRemainder
@@ -743,8 +736,7 @@ theorem nat_dvd_add_right_cancel
     have hRightQuotientOmega : ℳ.mem rightQuotient ω := by
       rcases hRightQuotientOrder with hEq | hMem
       · simpa [hEq] using hSumQuotient
-      · exact hω.transitive (ZF.modelsKP hZF)
-          sumQuotient hSumQuotient rightQuotient hMem
+      · balance [hω.transitive, ZF.modelsKP]
     rcases ZF.ordinalMultiplication_existsUnique
         hZF 𝕀 divisor hRightQuotientOrdinal with
       ⟨rightProduct, hRightProduct, _⟩
@@ -762,12 +754,8 @@ theorem nat_dvd_add_right_cancel
     have hDistributedAddition :
         ℳ.IsOrdinalAddition 𝕀 sum left rightProduct := by
       simpa [hDistribution] using hDistributed
-    have hRightEq : right = rightProduct :=
-      ZF.ordinalAddition_right_injective
-        hZF 𝕀 hLeftOrdinal hRightOrdinal (ZF.ordinalMultiplication_isOrdinal
-          hZF 𝕀 hDivisorOrdinal hRightQuotientOrdinal
-          hRightProduct)
-        hAddition hDistributedAddition
+    have hRightEq : right = rightProduct := by
+      balance [ZF.ordinalAddition_right_injective, ZF.ordinalMultiplication_isOrdinal]
     subst right
     exact ⟨hDivisor, rightQuotient,
       hRightQuotientOmega, hRightProduct⟩
@@ -923,8 +911,8 @@ theorem nat_prime_dvd_mul
     have hPrimeCandidate : ℳ.mem prime candidates := (hCandidates prime).mpr
         ⟨hPrime.prime_mem_omega, hPrimeNonempty,
           leftPrime, hLeftPrime, hPrimeDividesLeftPrime⟩
-    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.least
-        candidates hCandidatesSubset
+    rcases (hω.isOrdinal (ZF.modelsKP hZF)).least_eq_l hZF.1
+        hCandidatesSubset
         ⟨prime, hPrimeCandidate⟩ with
       ⟨leastMultiplier, hLeastCandidate, hLeast⟩
     rcases (hCandidates leastMultiplier).mp hLeastCandidate with
@@ -937,18 +925,13 @@ theorem nat_prime_dvd_mul
           ¬ ℳ.mem earlier candidates := by
       intro earlier hEarlier hEarlierCandidate
       rcases hLeast earlier hEarlierCandidate with
-        hSame | hLeastEarlier
-      · have hEq :=
-          hZF.1.eq_of_same_members
-            leastMultiplier earlier hSame
-        subst earlier
-        exact hLeastOrdinal.wellOrder.linear.irrefl
-          leastMultiplier hEarlier hEarlier
+        hEq | hLeastEarlier
+      · subst earlier
+        balance [hLeastOrdinal.wellOrder.linear.irrefl]
       · have hSelf :=
           hLeastOrdinal.transitive
             earlier hEarlier leastMultiplier hLeastEarlier
-        exact hLeastOrdinal.wellOrder.linear.irrefl
-          leastMultiplier hSelf hSelf
+        balance [hLeastOrdinal.wellOrder.linear.irrefl]
     have hLeastDivides :
         ∀ multiplier candidateProduct,
           ℳ.mem multiplier ω →
@@ -991,8 +974,7 @@ theorem nat_prime_dvd_mul
             ⟨hRemainderOmega, ⟨member, hMember⟩,
               remainderProduct, hRemainderProduct,
               hPrimeDividesRemainderProduct⟩
-        exact hNoEarlierCandidate
-          remainder hRemainderLeast hRemainderCandidate
+        balance [hNoEarlierCandidate]
       have hMultiplierEq : multiplier = block := (ZF.ordinalAddition_zero_iff
           hZF 𝕀 hRemainderEmpty).mp hDecomposition
       exact ⟨hLeastOmega, quotient, hQuotientOmega, by
@@ -1011,9 +993,7 @@ theorem nat_prime_dvd_mul
               ℳ.IsOrdinalMultiplication 𝕀
                 leastProduct left one := by
             simpa [hLeastEqOne] using hLeastProduct
-          exact ZF.ordinalMultiplication_one_right
-            hZF 𝕀 hLeftOrdinal hPrime.one_is_one
-            hLeastProductOne
+          balance [ZF.ordinalMultiplication_one_right, hPrime.one_is_one]
         exact False.elim <| hDividesLeft <| by
           simpa [hLeastProductEq] using
             hPrimeDividesLeastProduct
@@ -1115,8 +1095,8 @@ theorem nat_prime_dvd_base_of_dvd_power
     exact (hCandidates candidateExponent).mp hCandidate |>.1
   have hExponentCandidate : ℳ.mem exponent candidates := (hCandidates exponent).mpr
       ⟨hExponent, power, hPower, hDividesPower⟩
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.least
-      candidates hCandidatesSubset
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).least_eq_l hZF.1
+      hCandidatesSubset
       ⟨exponent, hExponentCandidate⟩ with
     ⟨leastExponent, hLeastCandidate, hLeast⟩
   rcases (hCandidates leastExponent).mp hLeastCandidate with
@@ -1163,11 +1143,8 @@ theorem nat_prime_dvd_base_of_dvd_power
           hPreviousPower, hDividesPrevious⟩
     have hPredecessorLeast : ℳ.mem predecessor leastExponent := (hLeastSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
     rcases hLeast predecessor hPredecessorCandidate with
-      hSame | hLeastPredecessor
-    · have hEq :=
-        hZF.1.eq_of_same_members
-          leastExponent predecessor hSame
-      subst predecessor
+      hEq | hLeastPredecessor
+    · subst predecessor
       exact False.elim <|
         hLeastOrdinal.wellOrder.linear.irrefl
           leastExponent hPredecessorLeast hPredecessorLeast

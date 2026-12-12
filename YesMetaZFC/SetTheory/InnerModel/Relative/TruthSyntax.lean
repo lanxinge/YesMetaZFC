@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.Hierarchy
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Separation
 import YesMetaZFC.Model.SetTheory.ProjectBounded
+import YesMetaZFC.Model.SetTheory.Sigma1Image
 import YesMetaZFC.Model.SetTheory.LevyReflection.Relativization
 import YesMetaZFC.Model.SetTheory.LevyReflection.Closure
 import YesMetaZFC.SetTheory.InnerModel.Jensen.ZF.Separation
@@ -40,7 +41,7 @@ theorem la_seed_l (hM : M.Models KPi) : La_d S S := by
   obtain_dep ⟨e, he⟩ := KP.exists_empty (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨Y, hy⟩ := ja_value_exists_l S hM e
   have h : La_d S Y := la_layer_l S hM (a := e) (Y := Y) ⟨Structure.IsOrdinal.of_no_members he, hy⟩
-  have hY : Y = S := ja_zero_l S hM (a := e) (Y := Y) he hy
+  have hY : Y = S := by balance [ja_zero_l]
   exact Eq.mp (congrArg (La_d S) hY) h
 
 noncomputable def ja_index_s : BinarySchema 1 := {
@@ -148,10 +149,9 @@ theorem la_ordinal_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {a} (ha : M.Is
     ⟨ja_transitive_l S hM hS hc.2 x ((hD x).mp hx).1 y hy, ((hD x).mp hx).2.mem hy⟩
   have ho := KP.ordinal_of_transitive_l hKP ht (fun x hx => ((hD x).mp hx).2)
   have hsub : M.MemberSubset b D := fun x hx => (hD x).mpr ⟨hU x hx, hb.mem hx⟩
-  rcases Structure.IsOrdinal.trichotomy hKP.1 hb ho (KP.difference_exists_d hKP)
-      (KP.intersection_exists_d hKP b D) with he | he | he
-  · exact (hKP.1.eq_of_same_members b D he).symm ▸ hd
-  · exact la_transitive_l S hM hS hd he
+  rcases KP.ordinal_trichotomy_l hKP hb ho with he | he | he
+  · exact he.symm ▸ hd
+  · balance [la_transitive_l]
   · exact (KP.mem_irrefl_d hKP D (hsub D he)).elim
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
@@ -172,12 +172,15 @@ theorem la_model_ext_l (hM : M.Models KPi) (hS : M.TransitiveSet S) : Extensiona
   exact ⟨fun hx => (h ⟨x, la_transitive_l S hM hS a.property hx⟩).mp hx,
     fun hx => (h ⟨x, la_transitive_l S hM hS b.property hx⟩).mpr hx⟩
 
+theorem la_full_l (hM : M.Models KPi) (hS : M.TransitiveSet S) (a : (la_model_l S hM).Domain) (y : M.Domain) :
+    M.mem y a.val ↔ ∃ b : (la_model_l S hM).Domain, (la_model_l S hM).mem b a ∧ b.val = y :=
+  ⟨fun h => ⟨⟨y, la_transitive_l S hM hS a.property h⟩, h, rfl⟩, fun ⟨_, hx, he⟩ => he ▸ hx⟩
+
 theorem la_model_delta_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {n} {φ : Formula 1 n} (hφ : φ.IsDelta0)
     (ρ : Env (la_model_l S hM) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l (M := la_model_l S hM) (N := M) Subtype.val ρ) φ :=
   delta0_image_l (M := la_model_l S hM) (N := M) Subtype.val (fun _ _ h => Subtype.ext h)
-    (fun a y => ⟨fun h => ⟨⟨y, la_transitive_l S hM hS a.property h⟩, h, rfl⟩,
-      fun ⟨_, hx, he⟩ => he ▸ hx⟩) hφ ρ
+    (la_full_l S hM hS) hφ ρ
 
 theorem la_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c t}
     (ha : La_d S a) (hb : La_d S b) (hc : La_d S c) (ht : Rd_fun_d k a b c t) : La_d S t := by
@@ -238,7 +241,7 @@ noncomputable def la_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
     exact (Definitional.TermVector.freeClosed_bind_iff_of_closed e he ts).mpr hφ
   case neg φ ih =>
     simp only [la_rel_m, Definitional.Formula.FreeClosed]
-    exact ih hφ A e hA he
+    balance [ih hφ]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [la_rel_m, Definitional.Formula.FreeClosed]
     exact ⟨ih hφ.1 A e hA he, jh hφ.2 A e hA he⟩
@@ -647,8 +650,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 
 theorem lr_seed_unique_l {ω B S v C T : M.Domain} (h : Lr_seed_d hZF ω B S) (k : Lr_seed_d hZF v C T) :
     ω = v ∧ B = C ∧ S = T := by
-  have ev : ω = v := hZF.1.eq_of_same_members ω v (fun n =>
-    ⟨h.1.1.2 v k.1.1.1 n, k.1.1.2 ω h.1.1.1 n⟩)
+  have ev : ω = v := h.1.1.eq_l hZF.1 k.1.1
   subst v
   have eB := baire_unique_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 h.1 k.1
   subst C
@@ -671,8 +673,7 @@ theorem lr_object_in_seed_l {ω B S x : M.Domain}
 
 theorem lr_reals_in_seed_l {ω B S : M.Domain}
     (h : Lr_seed_d hZF ω B S) : La_d S B := by
-  exact la_transitive_l S (ZF.models_kpi_l hZF) h.2.1
-    (la_seed_l S (ZF.models_kpi_l hZF)) h.2.2.1
+  balance [la_transitive_l, ZF.models_kpi_l, la_seed_l, h.2.1, h.2.2.1]
 
 theorem lr_subset_in_seed_l {ω B S A D : M.Domain}
     (seed : Lr_seed_d hZF ω B S) (hA : Lr_d hZF A) (hD : Lr_d hZF D)
@@ -703,7 +704,7 @@ theorem lr_model_eq_l {ω B S : M.Domain} (h : Lr_seed_d hZF ω B S) :
   have lift (P Q : M.Domain → Prop) (hp : Nonempty {x // P x}) (hq : Nonempty {x // Q x}) (e : P = Q) :
       ({ Domain := {x // P x}, nonempty := hp, mem := fun x y => M.mem x.val y.val } : Structure) =
       { Domain := {x // Q x}, nonempty := hq, mem := fun x y => M.mem x.val y.val } := by cases e; rfl
-  exact lift _ _ _ _ he
+  balance [lift]
 
 theorem lr_model_zf_l : (lr_model_l hZF).Models ZF := by
   obtain_dep ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
@@ -738,24 +739,10 @@ open Definitional.Project Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-private theorem s1_image_l (e : M.Domain → N.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {n} (φ : S1_binary n) (ρ : Env M n) {α Y : M.Domain} (h : φ.schema.denote ρ α Y) :
-    φ.schema.denote (image_env_l e ρ) (e α) (e Y) := by
-  obtain_dep ⟨W,hw⟩ := (φ.sat_l ρ α Y).mp h
-  apply (φ.sat_l (image_env_l e ρ) (e α) (e Y)).mpr
-  refine ⟨e W,(UnarySchema.denote_iff φ.matrix.toUnarySchema _ _).mpr ?_⟩
-  have hw' := (UnarySchema.denote_iff φ.matrix.toUnarySchema _ W).mp hw
-  have transferred := (delta0_image_l e inj full φ.matrix.delta0 (((ρ.push α).push Y).push W)).mp hw'
-  have env : image_env_l e (((ρ.push α).push Y).push W) =
-      (((image_env_l e ρ).push (e α)).push (e Y)).push (e W) := by
-    rw [image_env_push_l,image_env_push_l,image_env_push_l]
-  exact env ▸ transferred
-
 theorem ja_value_image_l (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {S α Y : M.Domain} (h : Ja_value_d S α Y) : Ja_value_d (e S) (e α) (e Y) :=
-  s1_image_l e inj full (rc_value_s ja_op_s) (ja_env_l S) h
+  (rc_value_s ja_op_s).denote_image_l e inj full (ja_env_l S) h
 
 /-- 两个模型在共同背景中识别种子及序数后，其实际递归层也识别。 -/
 theorem ja_common_layer_l {D : Structure} (hM : M.Models KPi) (hN : N.Models KPi) (hD : D.Models KPi)
@@ -869,10 +856,10 @@ theorem rf_seed_l {D B U V S : M.Domain} (trans : M.TransitiveSet D)
     have bsub y (hy : M.mem y B) := hA B hB y hy
     have usub y (hy : M.mem y U) : M.mem y A := by
       obtain_dep ⟨r,hr,yr⟩ := (un y).mp hy
-      exact hA r (bsub r hr) y yr
+      balance [hA, bsub]
     have vsub y (hy : M.mem y V) : M.mem y A := by
       obtain_dep ⟨p,hp,yp⟩ := (un' y).mp hy
-      exact hA p (usub p hp) y yp
+      balance [hA, usub]
     rcases (seed x).mp hx with rfl | hx | hx | hx | hx
     · exact hB
     · exact bsub x hx
@@ -1035,8 +1022,7 @@ set_predicate Dr_truth_fields_d / dr_m (B x:n) in M using hKP, φ, hc satisfies 
 
 @[simp] theorem dr_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (B : Term d) (x : Fin n → Term d) (hb : B.freeSupport = []) (hx : ∀ i, (x i).freeSupport = []) :
-    (dr_m φ B x).FreeClosed :=
-  dr_m_freeClosed φ B x hc hb hx
+    (dr_m φ B x).FreeClosed := by balance [dr_m_freeClosed]
 
 theorem dr_sat_l (hM : M.Models KP) {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (ρ : Env M d) (B : Term d) (x : Fin n → Term d) :

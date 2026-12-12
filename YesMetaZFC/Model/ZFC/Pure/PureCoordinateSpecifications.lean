@@ -100,7 +100,7 @@ theorem mapping_definition (hℳ : Theory.Models ℳ theory) (function source ta
     exact ⟨domain, range, hDomainSpec, hRangeSpec,
       (PureMappingDefinitions.mapping_spec hℳ function source target domain range hDomainSpec hRangeSpec).mp hMapping⟩
   · rintro ⟨domain, range, hDomain, hRange, hFunction⟩
-    exact (PureMappingDefinitions.mapping_spec hℳ function source target domain range hDomain hRange).mpr hFunction
+    balance [Iff.mpr _ hFunction, PureMappingDefinitions.mapping_spec]
 
 /-- 函数求值现在直接消费实际定义域图中的成员证据。 -/
 theorem application_spec (function domain input output : Carrier ℳ)

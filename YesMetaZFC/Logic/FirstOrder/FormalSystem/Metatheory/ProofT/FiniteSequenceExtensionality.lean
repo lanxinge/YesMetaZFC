@@ -141,20 +141,16 @@ theorem function_equality_of_extensional_agreement
       (member ∈ₘ left.weakenFree SetSort.set) ↔ₘ
         function_graph_member_condition
           (left.weakenFree SetSort.set) member := by
-    have hIff := FirstOrder.Derives.theory_weaken
-      (fun hSentence => S.contains_function_application hSentence)
-      (is_function_member_iff_coordinates
-        (Γ := Δ) (left.weakenFree SetSort.set) member)
-    exact FirstOrder.Derives.imp_elim hIff hLeftFunction'
+    balance [FirstOrder.Derives.imp_elim,
+      FirstOrder.Derives.theory_weaken S.contains_function_application,
+      is_function_member_iff_coordinates (Γ := Δ) (left.weakenFree SetSort.set) member]
   have hRightCoordinateIff : Δ ⊢ₘ[T]
       (member ∈ₘ right.weakenFree SetSort.set) ↔ₘ
         function_graph_member_condition
           (right.weakenFree SetSort.set) member := by
-    have hIff := FirstOrder.Derives.theory_weaken
-      (fun hSentence => S.contains_function_application hSentence)
-      (is_function_member_iff_coordinates
-        (Γ := Δ) (right.weakenFree SetSort.set) member)
-    exact FirstOrder.Derives.imp_elim hIff hRightFunction'
+    balance [FirstOrder.Derives.imp_elim,
+      FirstOrder.Derives.theory_weaken S.contains_function_application,
+      is_function_member_iff_coordinates (Γ := Δ) (right.weakenFree SetSort.set) member]
   have hCoordinateAgreement : Δ ⊢ₘ[T]
       function_graph_member_condition (left.weakenFree SetSort.set) member ↔ₘ
         function_graph_member_condition (right.weakenFree SetSort.set) member := by

@@ -19,6 +19,6 @@ theorem graph_m (η : Env L Γ Δ) (x y z : Term τ Γ Δ N) :
   let ν := templateEnv (M := L) (sorts := [N,N,N]) (.cons (x.eval η) (.cons (y.eval η) (.cons (z.eval η) .nil)))
   apply (formula_sat_m (ℳ := L) (Γ := []) (Δ := [.num,.num,.num]) ν
     (Logic.Arithmetic.Pairing.graph_m (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))).trans
-  exact Arithmetic.Pairing.graph_sat_m _ _ _ _
+  balance [Arithmetic.Pairing.graph_sat_m]
 
 end YesMetaZFC.Model.Arithmetic.Z2.Pairing

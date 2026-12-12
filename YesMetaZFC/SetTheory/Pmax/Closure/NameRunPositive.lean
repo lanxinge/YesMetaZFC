@@ -48,7 +48,7 @@ theorem Co_prepared_q_d.name_run_scheduled_image_l {ω Ω A z X p₀ u x U : M.D
   obtain_dep ⟨a,ia⟩ := (es.2.2 i).mp iκ
   obtain_dep ⟨n,nw₀,nU⟩ := ((view.positive first ((rd i a E).mp ia) P).2.2 U).mpr
     ⟨uD,pos⟩
-  obtain_dep ⟨n₀,U₀,nU₀,en,eU⟩ := cl_image_entry_pull_l K k e ei full nU
+  obtain_dep ⟨n₀,U₀,nU₀,en,eU⟩ := image_entry_pull_l k K.1 e ei full nU
   have nω : M.mem (e n₀) ω := en.symm ▸ nw₀
   have n₀w : W.mem n₀ Q.w := mem.mp (by simpa only [e,Q.omega_eq] using nω)
   obtain_dep ⟨q,pair⟩ := (kp_pair_l k).total i n₀

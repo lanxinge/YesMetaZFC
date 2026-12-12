@@ -26,6 +26,6 @@ theorem intrinsic_zfc_nat_check_sound {code : Nat} {formula : SetSentence}
 
 theorem intrinsic_zfc_nat_check_eq_true_iff (code : Nat) (formula : SetSentence) :
     intrinsic_zfc_nat_check code formula = true ↔
-      ∃ certificate, intrinsic_zfc_nat_decode code = some certificate ∧ certificate.conclusion = formula :=
-  NatDecode.check_eq_true_iff intrinsic_zfc_axiom_decode code formula
+      ∃ certificate, intrinsic_zfc_nat_decode code = some certificate ∧ certificate.conclusion = formula := by
+  balance [NatDecode.check_eq_true_iff]
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

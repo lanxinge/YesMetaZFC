@@ -37,9 +37,9 @@ noncomputable def env (left default : Carrier ℳ) : _root_.YesMetaZFC.SetTheory
 theorem denote_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right output default : Carrier ℳ) :
     (schema operation).denote (env left default) right output ↔ OrdinalValue hℳ operation output left right := by
   cases operation
-  · exact Project.BinarySchema.denote_ordinalAddition_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1 _ _ _
-  · exact Project.BinarySchema.denote_ordinalMultiplication_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1 _ _ _
-  · exact Project.BinarySchema.denote_ordinalExponentiation_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1 _ _ _
+  · balance [Project.BinarySchema.denote_ordinalAddition_iff, (project_models hℳ).1]
+  · balance [Project.BinarySchema.denote_ordinalMultiplication_iff, (project_models hℳ).1]
+  · balance [Project.BinarySchema.denote_ordinalExponentiation_iff, (project_models hℳ).1]
 
 noncomputable def ordinalGraph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
   applyTemplate (PureProjectTemplate.toPure (schema operation).code.erase (schema operation).code.closed)
@@ -97,8 +97,8 @@ theorem ordinal_existsUnique (hℳ : Theory.Models ℳ theory) (operation : Oper
       ∀ other, OrdinalValue hℳ operation other left right → other = output := by
   have hOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) right hRight
   cases operation
-  · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_existsUnique (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) left hOrdinal
-  · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_existsUnique (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) left hOrdinal
+  · balance [_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_existsUnique, project_modelsZF, PureKuratowskiProject.interpretation]
+  · balance [_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_existsUnique, project_modelsZF, PureKuratowskiProject.interpretation]
   · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_existsUnique (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
       ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft) hOrdinal
 
@@ -119,11 +119,11 @@ theorem closed (hℳ : Theory.Models ℳ theory) (operation : Operation)
 theorem functional (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right : Carrier ℳ) :
     ∃ output, (graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, (graph operation).satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ (body operation) (.cons left (.cons right .nil))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   have hF := (body_correct hℳ operation first left right).mp hFirst
   have hS := (body_correct hℳ operation second left right).mp hSecond
-  exact ordinal_unique hℳ operation hF.1.1 hF.1.2 hF.2 hS.2
+  balance [ordinal_unique, hF.1.1, hF.1.2, hF.2, hS.2]
 
 theorem agrees (hℳ : Theory.Models ℳ theory) (operation : Operation)
     {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))

@@ -155,8 +155,7 @@ set_predicate Sc_inaccessible_raw_formula_d / sc_inaccessible_raw_m (ω X κ) in
 
 @[simp] theorem sc_inaccessible_raw_closed_l {d} (ω X κ : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hk : κ.freeSupport = []) :
-    (sc_inaccessible_raw_m ω X κ).FreeClosed :=
-  sc_inaccessible_raw_m_freeClosed ω X κ hw hX hk
+    (sc_inaccessible_raw_m ω X κ).FreeClosed := by balance [sc_inaccessible_raw_m_freeClosed]
 
 theorem sc_inaccessible_raw_sat_l {d} (ρ : Env M d) (ω X κ : Term d) :
     Formula.satisfies ρ (sc_inaccessible_raw_m ω X κ) ↔

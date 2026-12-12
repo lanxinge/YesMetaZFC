@@ -31,8 +31,8 @@ theorem reflects_of_signed {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carri
 theorem reflection_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {left right : SetOpenFormula free} (hRule : Derives intrinsic_zfc_theory [] (.imp left right))
-    (hp : ProvableCode 𝒩 (formula 𝒩 values left)) : ProvableCode 𝒩 (formula 𝒩 values right) :=
-  values_modus_ponens (values := values) h𝒩 left right hv hp (specialize_values h𝒩 _ hRule hv)
+    (hp : ProvableCode 𝒩 (formula 𝒩 values left)) : ProvableCode 𝒩 (formula 𝒩 values right) := by
+  balance [values_modus_ponens, specialize_values]
 
 theorem truth_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) :
@@ -109,10 +109,8 @@ theorem boolean_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     FormulaReflects env values (operation.apply left right) := by
   obtain_dep ⟨first, hFirst, hp⟩ := reflection_choice hl
   obtain_dep ⟨second, hSecond, hq⟩ := reflection_choice hr
-  apply reflects_of_signed (operation.value first second)
-    (boolean_signed_satisfies operation first second left right env hFirst hSecond)
-  exact values_modus_ponens (values := values) h𝒩 _ _ hv hq
-    (reflection_rule h𝒩 values hv (boolean_rule_derives operation first second left right) hp)
+  refine_balance [reflects_of_signed, operation.value, boolean_signed_satisfies]
+  balance [values_modus_ponens, reflection_rule, boolean_rule_derives]
 
 /-- 已证明的逻辑等价同时传输正负反射，保留目标公式原来的 AST。 -/
 theorem reflection_of_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

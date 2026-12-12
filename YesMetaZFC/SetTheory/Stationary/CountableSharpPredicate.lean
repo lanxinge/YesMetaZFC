@@ -40,7 +40,7 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   let J := kp_pair_l (ZF.modelsKP ZE)
   have tw := wd
   obtain_dep ⟨w,_,hw',wδ,rδ,_,_,_⟩ := tw
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   obtain_dep ⟨σ,_,σA⟩ := value_name_l A
   let ρ : Env M 5 := ⟨fun i => [ω,Q,T,z,σ].get i,fun _ => ω⟩
@@ -73,7 +73,7 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
       exact ⟨a,u,(read a).mpr ⟨aX,u,t,p,au,utp,pQ,nt,mem⟩,au,utp⟩
   obtain_dep ⟨f,fn,fc⟩ := ZF.exists_constantFunction Z I (source := δ) θδ
   obtain_dep ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   have eq := ZF.v_unique_l I Z rX' rank
   subst X'

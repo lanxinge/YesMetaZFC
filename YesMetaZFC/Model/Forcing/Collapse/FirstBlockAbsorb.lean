@@ -62,11 +62,11 @@ theorem Dmap_at_d.precompose_l {P U C S Q V f g a : M.Domain}
   · intro p q x y px qy pq
     obtain_dep ⟨s,ps,sx⟩ := (graph p x).mp px
     obtain_dep ⟨t,qt,ty⟩ := (graph q y).mp qy
-    exact last.mono s t x y sx ty (first.mono p q s t ps qt pq)
+    balance [last.mono, first.mono]
   · intro p q x y px qy xy
     obtain_dep ⟨s,ps,sx⟩ := (graph p x).mp px
     obtain_dep ⟨t,qt,ty⟩ := (graph q y).mp qy
-    exact first.compat p q s t ps qt (last.compat s t x y sx ty xy)
+    balance [first.compat, last.compat]
   · intro p q pq
     obtain_dep ⟨s,_,sq⟩ := (graph p q).mp pq
     exact last.range s q sq

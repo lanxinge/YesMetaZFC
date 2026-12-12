@@ -173,20 +173,12 @@ theorem infinity_inductive_set_definition_instance_derives
       is_inductive_set_definition_instance set := by
   let body : SetOpenFormula [SetSort.set] :=
     is_inductive_set_definition_instance (.fvar .here)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons set VariableSubstitution.empty
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [is_inductive_set_definition_axiom, body] using
-        infinity_inductive_set_axiom_derives)
-  simpa [body, τ, is_inductive_set_definition_instance,
-    is_inductive_set_condition, infinity_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons set .nil)
+    (by simpa [is_inductive_set_definition_axiom, body] using
+      infinity_inductive_set_axiom_derives)
+  simpa only [subst_free, body, is_inductive_set_definition_instance,
+    is_inductive_set_condition, infinity_condition] using hInstance
 
 /-- `ω` 定义可在任意开放上下文中直接实例化。 -/
 theorem infinity_omega_definition_instance_derives
@@ -196,19 +188,12 @@ theorem infinity_omega_definition_instance_derives
       omega_definition_instance candidate := by
   let body : SetOpenFormula [SetSort.set] :=
     omega_definition_instance (.fvar .here)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons candidate VariableSubstitution.empty
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [omega_definition_axiom, body] using
-        infinity_omega_axiom_derives)
-  simpa [body, τ, omega_definition_instance, omega_spec,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons candidate .nil)
+    (by simpa [omega_definition_axiom, body] using
+      infinity_omega_axiom_derives)
+  simpa only [subst_free, body, omega_definition_instance, omega_spec] using
+    hInstance
 
 /-- `ω` 满足归纳集谓词。 -/
 theorem infinity_omega_inductive_derives

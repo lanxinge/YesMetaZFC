@@ -148,8 +148,8 @@ theorem Pf_map_d.eval_exists_l {ω F g x : M.Domain} (h : Pf_map_d I ω F g) (hw
           (ib : Rd_entry_d i b t') : a = b := by
         obtain_dep ⟨p,ip,pt⟩ := ia
         exact fn.2 i a b ⟨p,ip,h.mono _ _ _ _ uv uv' sub p pt⟩ ib
-      rcases o.wellOrder.linear.compare n nw n' nw' with eq | lt | gt
-      · exact compare ft'.1 st st' (comp fs fs' sx sx' (fun j hj => (eq j).mp hj)) ia ib
+      rcases o.compare_eq_l z.1 nw nw' with eq | lt | gt
+      · exact compare ft'.1 st st' (comp fs fs' sx sx' ((eq ▸ fun _ h => h))) ia ib
       · exact compare ft'.1 st st' (comp fs fs' sx sx' ((o.mem nw').transitive.memberSubset lt)) ia ib
       · exact (compare ft.1 st' st (comp fs' fs sx' sx ((o.mem nw).transitive.memberSubset gt)) ib ia).symm)
     (fun i v _ hv => by

@@ -1,11 +1,12 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomDecode
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicAxiomEncode
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxioms
 
 /-! # ZFC schema 的逆向编码及完整理论公理往返 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 open Nonlogical.BasicSetTheory NatPacket
 open _root_.YesMetaZFC.SetTheory
 open _root_.YesMetaZFC.SetTheory.Definitional
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 namespace ProjectEncode
 
@@ -51,70 +52,23 @@ noncomputable def formula {depth : Nat} : Project.Formula 1 depth → Tree
 @[simp] theorem formula_roundtrip {depth : Nat} (input : Project.Formula 1 depth)
     (hClosed : input.FreeClosed) : ProjectDecode.formula depth (formula input) = some input := by
   induction input with
-  | falsum => rw [formula, leaf, ProjectDecode.formula.eq_def]; rfl
-  | truth => rw [formula, leaf, ProjectDecode.formula.eq_def]; rfl
-  | mem left right =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.term _ (term left)).bind (fun l => (ProjectDecode.term _ (term right)).bind (fun r => some (Definitional.Formula.mem (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
-      rw [term_roundtrip left hClosed.1]
-      change (ProjectDecode.term _ (term right)).bind (fun r => some (Definitional.Formula.mem (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
-      rw [term_roundtrip right hClosed.2]
-      rfl
+  | falsum | truth => rfl
+  | mem l r =>
+    simp only [Definitional.Formula.FreeClosed] at hClosed
+    exact read_m (term_roundtrip l hClosed.1) (read_m (term_roundtrip r hClosed.2) rfl)
   | atom symbol hStage args =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      unfold TermVector.FreeClosed at hClosed
-      cases symbol <;> rw [formula, ProjectDecode.formula.eq_def]
-      all_goals
-        change (ProjectDecode.term _ (term (args 0))).bind (fun l => (ProjectDecode.term _ (term (args 1))).bind (fun r => some _)) = _
-        rw [term_roundtrip (args 0) (hClosed 0)]
-        dsimp only [Option.bind_some]
-        rw [term_roundtrip (args 1) (hClosed 1)]
-        dsimp only [Option.bind_some, Option.pure_def, Project.Formula.extensionalEq, Project.Formula.subset]
-        rw [pairArguments_eta]
-  | neg body ih =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.neg (σ := Project.coreSignature) (scope := .named) (availableStage := 1) b)) = _
-      rw [ih hClosed]; rfl
-  | conj left right ihLeft ihRight =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.conj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
-      rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.conj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
-      rw [ihRight hClosed.2]; rfl
-  | disj left right ihLeft ihRight =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.disj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
-      rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.disj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
-      rw [ihRight hClosed.2]; rfl
-  | imp left right ihLeft ihRight =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.imp (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
-      rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.imp (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
-      rw [ihRight hClosed.2]; rfl
-  | iff left right ihLeft ihRight =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.iff (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
-      rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.iff (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
-      rw [ihRight hClosed.2]; rfl
-  | forallE body ih =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.forallE (σ := Project.coreSignature) (scope := .named) (availableStage := 1) b)) = _
-      rw [ih hClosed]; rfl
-  | existsE body ih =>
-      simp only [Definitional.Formula.FreeClosed] at hClosed
-      rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.existsE (σ := Project.coreSignature) (scope := .named) (availableStage := 1) b)) = _
-      rw [ih hClosed]; rfl
+    simp only [Definitional.Formula.FreeClosed, TermVector.FreeClosed] at hClosed
+    cases symbol
+    all_goals
+      refine read_m (term_roundtrip (args 0) (hClosed 0))
+        (read_m (term_roundtrip (args 1) (hClosed 1)) ?_)
+      dsimp only [Option.pure_def, Project.Formula.extensionalEq, Project.Formula.subset]
+      rw [pairArguments_eta]
+  | neg _ ih | forallE _ ih | existsE _ ih =>
+    exact read_m (ih hClosed) rfl
+  | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>
+    simp only [Definitional.Formula.FreeClosed] at hClosed
+    exact read_m (hl hClosed.1) (read_m (hr hClosed.2) rfl)
 
 @[simp] theorem unary_roundtrip {count : Nat} (schema : Project.UnarySchema count) :
     ProjectDecode.unarySchema count (formula schema.code.erase) = some schema := by
@@ -169,5 +123,5 @@ noncomputable def zfc_base_axiom_codec :
   roundtrip := zfc_base_axiom_roundtrip
 
 noncomputable def intrinsic_zfc_axiom_codec : AxiomCodec intrinsic_zfc_axiom_decode :=
-  AxiomCodec.union zfc_base_axiom_codec intrinsic_proof_axiom_codec
+  AxiomCodec.union zfc_base_axiom_codec SupportAxioms.intrinsic_proof.raw.codec
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

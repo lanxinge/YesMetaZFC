@@ -422,7 +422,7 @@ theorem Td_archive_links_d.push_l {o Q G E D D' m r p κ F : M.Domain}
     Td_archive_links_d o Q G E D' := by
   intro n t a entry pack
   rcases (append n t).mp entry with entry | ⟨rfl,rfl⟩
-  · exact links n t a entry pack
+  · balance [links]
   · exact (Td_archive_row_d.eq_l (rt_tuple_inj_l pack code)).symm ▸ ⟨node,root,p,κ,F,move,payload⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

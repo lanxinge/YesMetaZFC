@@ -47,7 +47,7 @@ theorem sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p : M.Domain}
   refine ⟨r', ZF.v_mono_l I hZF hV' hW (hLim.1.transitive.memberSubset hσ') r' ?_, hr'⟩
   refine (ZF.v_unfold_l I hZF hV' r').mpr ⟨σ, V, hσσ', hV, fun z hz => ?_⟩
   rcases (hr' z).mp hz with hzr | hzp
-  · exact v_transitive_l I hV r hrV z hzr
+  · balance [v_transitive_l]
   · exact hzp ▸ hpV
 
 /-- 任意连通到两个核心有限秩步之间的函数图均整体落入核心 `W = V_{κ+ω}`。 -/
@@ -116,7 +116,7 @@ theorem sp_fun_core_mem_l (hZF : M.Models ZF) {ω κ ℓ W m₁ m₂ σ₁ σ₂
       ((ht₂ z).mp hz).elim (fun e => e ▸ ha) (fun e => e ▸ hb)⟩
     exact (ZF.v_unfold_l I hZF hW₂ p).mpr ⟨τ₁, W₁, h12, hW₁, fun z hz =>
       ((hpt z).mp hz).elim (fun e => e ▸ ht₁W) (fun e => e ▸ ht₂W)⟩⟩
-  exact ZF.v_mono_l I hZF hW₃ hW (hLim.1.transitive.memberSubset h3ℓ) F hFW₃
+  balance [ZF.v_mono_l, hLim.1.transitive.memberSubset]
 
 end LiftHelpers
 
@@ -335,7 +335,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       exact ⟨q, hqP, (hEvSpec q v).mpr ⟨hqP, (hφE q v).mpr (Or.inl ⟨f, y, hqfy, hfFn, hyv⟩)⟩⟩
     obtain_dep ⟨fY, hfY⟩ := ZFC.surjection_bound_l I hZFC hEvFn hEvSurj
     obtain_dep ⟨gP, hgP⟩ := hP_cnt
-    exact ZF.exists_compositionInjection hZF I hfY hgP
+    balance [ZF.exists_compositionInjection]
   -- 证明 `Y` 对 `K_inf` 闭合
   have hClosedY : Fc_closed_d I ω T_inf K_inf Y := by
     intro x ⟨n, s, l, p, hn, hs, hlT, hp, hpx⟩
@@ -505,7 +505,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
             (ZF.ordinalAddition_mem_iff hZF I (hPack.omega.members_areOrdinals hKP m₂ hm₂ω) hσ₂Add).mpr
               (Or.inr ⟨e₀, he₀m₂, (ZF.ordinalAddition_zero_iff hZF I he₀).mpr rfl⟩)
           exact (hLim.1.mem hσ₂ℓ).transitive κ hκMem
-      exact ZF.v_ordinal_mem_l I hZF hV₂ (hκσ₂ e₀ (hωκ e₀ he₀ω))
+      balance [ZF.v_ordinal_mem_l, hκσ₂, hωκ]
     let ρg : Env M 3 := ((⟨fun _ => f, fun _ => f⟩ : Env M 1).push V₂).push e₀
     let φg : BinarySchema 3 := {
       code := closedₛ .disj

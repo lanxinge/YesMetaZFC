@@ -19,6 +19,31 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
+private theorem ftsc_node_substFree
+    {sFree tFree : SetContext}
+    (τ : VariableSubstitution signature sFree [] tFree)
+    (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)) :
+    (structural_node_code_term tag fields).substituteFree τ =
+      structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+  structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+
+private theorem ftsc_kind_substFree
+    {sFree tFree : SetContext}
+    (τ : VariableSubstitution signature sFree [] tFree) (k : SyntaxCodeKind) :
+    (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
+      syntax_code_kind_term k := by
+  dsimp [syntax_code_kind_term]
+  balance [finite_numeral_term_substituteMapped]
+
+private theorem ftsc_op_substFree
+    {sFree tFree : SetContext}
+    (τ : VariableSubstitution signature sFree [] tFree)
+    (op : SyntaxTransformOperation) :
+    (syntax_transform_operation_term op : SetOpenTerm sFree).substituteFree τ =
+      syntax_transform_operation_term op := by
+  dsimp [syntax_transform_operation_term]
+  balance [finite_numeral_term_substituteMapped]
+
 theorem formula_transform_binary_shape
     (operation : SyntaxTransformOperation)
     (variableIndex replacement : SetOpenTerm [])
@@ -51,12 +76,8 @@ theorem formula_transform_binary_shape
     dsimp [binary_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetRight (.cons targetLeft (.cons sourceRight (.cons sourceLeft .nil))))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, structural_node_code_term,
-      structural_raw_node_code_term, godel_pairing_term, term_weaken_free_four] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, term_weaken_free_four] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl
@@ -70,8 +91,7 @@ theorem formula_transform_binary_shape
   apply FirstOrder.Derives.disj_intro_right
   apply FirstOrder.Derives.disj_intro_right
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .formula : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · rcases hTag with rfl | rfl
     · exact FirstOrder.Derives.disj_intro_left hBranch
     · exact FirstOrder.Derives.disj_intro_right
@@ -106,13 +126,8 @@ theorem formula_transform_predicate_shape
     dsimp [predicate_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetArguments (.cons sourceArguments (.cons symbol (.cons arity .nil))))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, predicate_formula_code_term,
-      structural_node_code_term, structural_raw_node_code_term, godel_pairing_term,
-      term_weaken_free_four] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, term_weaken_free_four] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro hArity hSymbol)
         (FirstOrder.Derives.conj_intro
@@ -155,13 +170,8 @@ theorem formula_transform_negation_shape
     dsimp [negation_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetBody (.cons sourceBody .nil))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, negation_formula_code_term,
-      structural_node_code_term, structural_raw_node_code_term, godel_pairing_term,
-      term_weaken_free_two] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, ftsc_op_substFree, term_weaken_free_two] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl
@@ -210,13 +220,8 @@ theorem formula_transform_implication_shape
     dsimp [implication_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetRight (.cons targetLeft (.cons sourceRight (.cons sourceLeft .nil))))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, implication_formula_code_term,
-      structural_node_code_term, structural_raw_node_code_term, godel_pairing_term,
-      term_weaken_free_four] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, term_weaken_free_four] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl
@@ -264,10 +269,7 @@ theorem formula_transform_universal_preserve_shape
           (syntax_transform_operation_term operation ≐ₘ
             syntax_transform_operation_term .abstractFreeTop))) := by
     rcases hOperation with rfl | rfl | rfl | rfl
-    · exact FirstOrder.Derives.disj_intro_left
-        (Metatheory.Derives.equality_refl
-          (syntax_transform_operation_term .substituteFree :
-            SetOpenTerm []))
+    · balance [FirstOrder.Derives.disj_intro_left, Metatheory.Derives.equality_refl]
     · exact FirstOrder.Derives.disj_intro_right
         (FirstOrder.Derives.disj_intro_left
           (Metatheory.Derives.equality_refl
@@ -279,12 +281,7 @@ theorem formula_transform_universal_preserve_shape
             (Metatheory.Derives.equality_refl
               (syntax_transform_operation_term .openBound :
                 SetOpenTerm []))))
-    · exact FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.disj_intro_right
-          (FirstOrder.Derives.disj_intro_right
-            (Metatheory.Derives.equality_refl
-              (syntax_transform_operation_term .abstractFreeTop :
-                SetOpenTerm []))))
+    · balance [FirstOrder.Derives.disj_intro_right, Metatheory.Derives.equality_refl]
   have hBranch : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       universal_formula_transform_condition
         (syntax_transform_operation_term operation)
@@ -293,13 +290,8 @@ theorem formula_transform_universal_preserve_shape
     dsimp [universal_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetBody (.cons sourceBody .nil))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, universal_formula_code_term,
-      structural_node_code_term, structural_raw_node_code_term, godel_pairing_term,
-      term_weaken_free_two] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, ftsc_op_substFree, term_weaken_free_two] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl
@@ -351,13 +343,8 @@ theorem formula_transform_universal_weaken_shape
     dsimp [universal_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetBody (.cons sourceBody .nil))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, universal_formula_code_term,
-      structural_node_code_term, structural_raw_node_code_term, godel_pairing_term,
-      term_weaken_free_two] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, ftsc_op_substFree, term_weaken_free_two] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl
@@ -409,13 +396,8 @@ theorem formula_transform_universal_swap_shape
     dsimp [universal_formula_transform_condition]
     apply FirstOrder.Derives.existsFreePrefix_intro
       (.cons targetBody (.cons sourceBody .nil))
-    simpa [Arguments.substitutionWith, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-      Formula.substituteFree, Formula.substitute, Formula.substituteMapped,
-      Substitution.free_map, VariableSubstitution.cons, Term.substituteMapped,
-      Arguments.substituteMapped, structural_list_code_term, universal_formula_code_term,
-      structural_node_code_term, structural_raw_node_code_term, godel_pairing_term,
-      term_weaken_free_two] using
+    simpa only [subst_free, ftsc_node_substFree, List.map,
+      ftsc_kind_substFree, ftsc_op_substFree, term_weaken_free_two] using
       FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl

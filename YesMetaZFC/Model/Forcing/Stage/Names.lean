@@ -40,6 +40,6 @@ theorem stage_nmap_comp_l (hZF : M.Models ZF) (L : Cond_order_d M T V v)
     have he := nmap_unique_l M hZF.1 (check_ind_l M hZF) H x a t (nmap_comp_l hZF hH hs ha) ht
     exact ⟨s, hs, he ▸ ha⟩
   · rintro ⟨s, hs, ht⟩
-    exact nmap_comp_l hZF hH hs ht
+    balance [nmap_comp_l]
 
 end YesMetaZFC.Model.Forcing.Internal

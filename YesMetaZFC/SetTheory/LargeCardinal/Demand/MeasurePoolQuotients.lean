@@ -58,8 +58,8 @@ theorem Rq_pool_quotients_d.at_l {ω P θ U_t C J Q T x t n U : M.Domain}
     (cand : Rq_candidate_d ω P Q T x t) (nU : Rd_entry_d n U t)
     (fn : ∀ i a b, Rd_entry_d i a t → Rd_entry_d i b t → a = b) :
     ∃ c X G δ q, Rd_entry_d U c J ∧ Rd_quad_d c X G δ q ∧ Rq_words_d n P X ∧
-      FilterZF.Maximal_d (ℳ := M) X U ∧ Rq_ordinal_quotient_d Z X θ U G δ q :=
-  charts.at_section_l Z u_t (cand.1 n U nU) nU fn
+      FilterZF.Maximal_d (ℳ := M) X U ∧ Rq_ordinal_quotient_d Z X θ U G δ q := by
+  balance [charts.at_section_l, cand.1]
 
 private set_predicate Rq_common_label_row_d / rq_common_label_row_m (U_t J A t a) in M :=
   ⟪∃ n m U f, Fn0_d(m,U_t,t) ∧ KP.succ0_sat_l(m,n) ∧ rd_entry0_sat_l(n,U,t) ∧

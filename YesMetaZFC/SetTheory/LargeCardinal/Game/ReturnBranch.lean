@@ -87,8 +87,8 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
   obtain_dep ⟨J, jf, first, adjacent, above⟩ := branch.successor_sequence_l hZF hw tree.tree.diagram.order hz
   have unique {m n i} {v w : Fin 5 → M.Domain}
       (hv : Tg_return_node_d ω (U 5) π P m i (v 0) (v 1) (v 2) (v 3) (v 4))
-      (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w :=
-    h.return_unique_l hZF hw columns archive limit.injective limit.function limit.legs hv hw'
+      (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w := by
+    balance [h.return_unique_l, limit.injective, limit.function, limit.legs]
   let ρ : Env M 5 := ⟨fun i => [ω, U 5, π, P, J].get i, fun _ => ω⟩
   let φ : BinarySchema 5 := { code := closedₛ set[7] ⟪∃ k,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ, k, ⌜(.bound 6 : Term 7)⌝ₛ) ∧

@@ -100,8 +100,7 @@ theorem fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
     rw [lr,and_iff_right (fn.bound_l rx).2,and_iff_right (fn.bound_l sy).2]
     refine (quot.membership (ct_factor_rep_l hZF r) (ct_factor_rep_l hZF s) x y hr hs
       ((restrict _ _).mp rx).2 ((restrict _ _).mp sy).2).trans ?_
-    exact ct_factor_member_l hZF lowOrder low highOrder high hω rank carrier upper
-      (ft_class_l hZF lowOrder low r) (ft_class_l hZF lowOrder low s)
+    balance [ct_factor_member_l, ft_class_l]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableStageQuotient

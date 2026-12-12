@@ -206,8 +206,7 @@ set_predicate Et_stretch_raw_native_d / et_stretch_raw_m (ω κ L F X R t D v) i
 theorem et_stretch_raw_sat_l {d} (ρ : Env M d) (ω κ L F X R t D v : Term d) :
     Formula.satisfies ρ (et_stretch_raw_m ω κ L F X R t D v) ↔
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) (R.eval ρ)
-        (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-  exact et_stretch_raw_read_l hZF ρ ω κ L F X R t D v
+        (t.eval ρ) (D.eval ρ) (v.eval ρ) := by balance [et_stretch_raw_read_l]
 
 set_predicate Ee_step_native_d / ee_step0_m (ω κ δ n s c X R t τ) in M
     using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies ee_step0_fields_read_l :=
@@ -1087,9 +1086,7 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
   let ze' : (rt_model_l D nd).Domain := ⟨ze.val, num _ hz⟩
   let kw' : (rt_model_l D nd).Domain := ⟨kw.val, hkw⟩
   let υ := η.push l' |>.push v' |>.push d' |>.push e' |>.push zg' |>.push zh' |>.push zi' |>.push ze' |>.push kw'
-  have equal : ∀ i, (ε.bound i).val = (υ.bound i).val :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl same))))))))
+  have equal : ∀ i, (ε.bound i).val = (υ.bound i).val := by balance [Fin.cases, Eq.refl]
   have move {a} (φ : Formula 1 a) (hc : φ.FreeClosed) (f : Fin a → Term 17)
       (closed : ∀ i, (f i).freeSupport = [])
       (low : ∀ i, ((f i).eval ε).val = ω ∨ M.mem ((f i).eval ε).val ω)

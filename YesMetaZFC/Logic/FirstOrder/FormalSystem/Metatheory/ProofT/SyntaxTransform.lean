@@ -31,7 +31,7 @@ termination_by table
       lookup rest index := by
   rw [lookup.eq_def]
   simp only [head, tail, payload, Nat.add_sub_cancel, ProofCode.godel_unpair_value_pair, ite_true]
-  exact dite_eq_left (tail_lt_cons first rest)
+  balance [dite_eq_left, tail_lt_cons]
 
 @[simp] theorem lookup_list (values : List Nat) (index : Nat) :
     lookup (listValue values) index = values[index]? := by
@@ -52,7 +52,7 @@ termination_by table
       dsimp only
       have hLt : tail (listValue (first :: rest)) < listValue (first :: rest) := by
         rw [tail_cons]
-        exact tail_lt_cons first (listValue rest)
+        balance [tail_lt_cons, listValue]
       rw [dite_eq_left hLt, tail_cons, ih]
       rfl
 
@@ -79,12 +79,17 @@ noncomputable def freeValue (mode depth parameter index : Nat) : Option Nat :=
 
 mutual
 noncomputable def term (mode depth parameter : Nat) : Tree → Option Nat
-  | .node 0 [.node index []] => boundValue mode depth parameter index
-  | .node 1 [.node index []] => freeValue mode depth parameter index
-  | .node 2 (.node symbol [] :: args) => do
-      let result ← arguments mode depth parameter args
-      return ProofCode.godel_pair_value 2
-        (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) result) + 1) + 1
+  | .node 0 xs => do
+    let [.node index []] := xs | none
+    boundValue mode depth parameter index
+  | .node 1 xs => do
+    let [.node index []] := xs | none
+    freeValue mode depth parameter index
+  | .node 2 xs => do
+    let .node symbol [] :: args := xs | none
+    let result ← arguments mode depth parameter args
+    return ProofCode.godel_pair_value 2
+      (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) result) + 1) + 1
   | _ => none
 
 noncomputable def arguments (mode depth parameter : Nat) : List Tree → Option Nat
@@ -96,25 +101,41 @@ noncomputable def arguments (mode depth parameter : Nat) : List Tree → Option 
 end
 
 noncomputable def formula (mode depth parameter : Nat) : Tree → Option Nat
-  | .node 0 [] => if mode < 4 then some (nodeValue 0 []) else none
-  | .node 1 [] => if mode < 4 then some (nodeValue 1 []) else none
-  | .node 2 (.node symbol [] :: args) => do
-      let result ← arguments mode depth parameter args
-      return ProofCode.godel_pair_value 2
-        (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) result) + 1) + 1
-  | .node 3 [left, right] => do
-      return nodeValue 3 [← term mode depth parameter left, ← term mode depth parameter right]
-  | .node 4 [body] => do return nodeValue 4 [← formula mode depth parameter body]
-  | .node 5 [left, right] => do
-      return nodeValue 5 [← formula mode depth parameter left, ← formula mode depth parameter right]
-  | .node 6 [left, right] => do
-      return nodeValue 6 [← formula mode depth parameter left, ← formula mode depth parameter right]
-  | .node 7 [left, right] => do
-      return nodeValue 7 [← formula mode depth parameter left, ← formula mode depth parameter right]
-  | .node 8 [left, right] => do
-      return nodeValue 8 [← formula mode depth parameter left, ← formula mode depth parameter right]
-  | .node 9 [body] => do return nodeValue 9 [← formula mode (depth + 1) parameter body]
-  | .node 10 [body] => do return nodeValue 10 [← formula mode (depth + 1) parameter body]
+  | .node 0 xs => do
+    let [] := xs | none
+    if mode < 4 then some (nodeValue 0 []) else none
+  | .node 1 xs => do
+    let [] := xs | none
+    if mode < 4 then some (nodeValue 1 []) else none
+  | .node 2 xs => do
+    let .node symbol [] :: args := xs | none
+    let result ← arguments mode depth parameter args
+    return ProofCode.godel_pair_value 2
+      (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) result) + 1) + 1
+  | .node 3 xs => do
+    let [left, right] := xs | none
+    return nodeValue 3 [← term mode depth parameter left, ← term mode depth parameter right]
+  | .node 4 xs => do
+    let [body] := xs | none
+    return nodeValue 4 [← formula mode depth parameter body]
+  | .node 5 xs => do
+    let [left, right] := xs | none
+    return nodeValue 5 [← formula mode depth parameter left, ← formula mode depth parameter right]
+  | .node 6 xs => do
+    let [left, right] := xs | none
+    return nodeValue 6 [← formula mode depth parameter left, ← formula mode depth parameter right]
+  | .node 7 xs => do
+    let [left, right] := xs | none
+    return nodeValue 7 [← formula mode depth parameter left, ← formula mode depth parameter right]
+  | .node 8 xs => do
+    let [left, right] := xs | none
+    return nodeValue 8 [← formula mode depth parameter left, ← formula mode depth parameter right]
+  | .node 9 xs => do
+    let [body] := xs | none
+    return nodeValue 9 [← formula mode (depth + 1) parameter body]
+  | .node 10 xs => do
+    let [body] := xs | none
+    return nodeValue 10 [← formula mode (depth + 1) parameter body]
   | _ => none
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxTransform

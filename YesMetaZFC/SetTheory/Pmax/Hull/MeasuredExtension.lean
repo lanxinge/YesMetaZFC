@@ -375,7 +375,7 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     have fs := space es s |>.mp sE
     have rs := ds_prefix_mono_l I fr fs.1 ((ds_restrict_iff_l I fr bf.1).mpr rb)
       ((ds_restrict_iff_l I fs bf.1).mpr sb) nm
-    exact mh_eval_prefix_l CM hw reg wχ hH model sub elem dX eX (space ds) (space es) nm rD sE rs ev ev'
+    balance [mh_eval_prefix_l, space]
   obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
   obtain_dep ⟨Y,union⟩ := KP.exists_union kp E
   obtain_dep ⟨o,_,ow⟩ := hw.1.1

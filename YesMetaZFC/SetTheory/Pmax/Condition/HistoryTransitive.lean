@@ -30,7 +30,7 @@ theorem Co_trans_history_d.leg_l {i j : M.Domain} (hj : M.mem j α) (ij : i = j 
     ∃ f, It_map_d G i j f := by
   rcases ij with rfl | r
   · exact a.diagram.map_l Z (a.diagram.order.refl i hj)
-  · exact a.diagram.map_l Z (a.linear i j hj r)
+  · balance [a.diagram.map_l, a.linear]
 
 theorem Co_trans_history_d.root_leg_l (zero : ∀ x, ¬ M.mem x z) {i : M.Domain} (hi : M.mem i α) :
     ∃ f, It_map_d G z i f :=
@@ -51,7 +51,7 @@ theorem Co_trans_history_d.compose_l {i j l f g r b X R d Y S e V O : M.Domain}
     have sw := a.diagram.comp i j l f g r fi gj ri s u w su uw
     exact ⟨u,su,rm.1.1.1.2 s w t sw st ▸ uw⟩
   · rintro ⟨u,su,ut⟩
-    exact a.diagram.comp i j l f g r fi gj ri s u t su ut
+    balance [a.diagram.comp]
 
 /-- 后继抬高当前临界点。其后的实际尾箭头固定旧临界点，
     因而它严格属于任意后续根临界像。 -/

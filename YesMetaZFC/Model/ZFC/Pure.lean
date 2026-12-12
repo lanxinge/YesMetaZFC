@@ -34,6 +34,7 @@ import YesMetaZFC.Model.ZFC.Pure.PureFreeVariableOccurs
 import YesMetaZFC.Model.ZFC.Pure.PureFunctionDefinitions
 import YesMetaZFC.Model.ZFC.Pure.PureGodelPairing
 import YesMetaZFC.Model.ZFC.Pure.PureGodelPairingInversion
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.ZFC.Pure.PureKuratowski
 import YesMetaZFC.Model.ZFC.Pure.PureKuratowskiProject
 import YesMetaZFC.Model.ZFC.Pure.PureLeastFixedPoint
@@ -59,6 +60,7 @@ import YesMetaZFC.Model.ZFC.Pure.PureOpenTransfer
 import YesMetaZFC.Model.ZFC.Pure.PureOrderExtrema
 import YesMetaZFC.Model.ZFC.Pure.PureOrderSemantics
 import YesMetaZFC.Model.ZFC.Pure.PureOrdinalArithmetic
+import YesMetaZFC.Model.ZFC.Pure.PurePredicateCoverage
 import YesMetaZFC.Model.ZFC.Pure.PureProjectEmbedding
 import YesMetaZFC.Model.ZFC.Pure.PureProjectTemplate
 import YesMetaZFC.Model.ZFC.Pure.PureRelatedStage
@@ -73,8 +75,6 @@ import YesMetaZFC.Model.ZFC.Pure.PureRelationSetOperations
 import YesMetaZFC.Model.ZFC.Pure.PureReplacement
 import YesMetaZFC.Model.ZFC.Pure.PureRoundOneRelations
 import YesMetaZFC.Model.ZFC.Pure.PureRoundOneSpecifications
-import YesMetaZFC.Model.ZFC.Pure.PureRoundThreeSpecifications
-import YesMetaZFC.Model.ZFC.Pure.PureRoundTwoSpecifications
 import YesMetaZFC.Model.ZFC.Pure.PureRoundTwoStage
 import YesMetaZFC.Model.ZFC.Pure.PureSentenceTransfer
 import YesMetaZFC.Model.ZFC.Pure.PureSeparation
@@ -120,9 +120,9 @@ import YesMetaZFC.Model.ZFC.Pure.PureStageSemantics
 import YesMetaZFC.Model.ZFC.Pure.PureStageTwoBase
 import YesMetaZFC.Model.ZFC.Pure.PureStageTwoSemantics
 import YesMetaZFC.Model.ZFC.Pure.PureStructuralCodeBounds
-import YesMetaZFC.Model.ZFC.Pure.PureStructureStage
 import YesMetaZFC.Model.ZFC.Pure.PureSupportModels
 import YesMetaZFC.Model.ZFC.Pure.PureSupportSeparation
+import YesMetaZFC.Model.ZFC.Pure.PureStructureStage
 import YesMetaZFC.Model.ZFC.Pure.PureSyntaxFixedPoint
 import YesMetaZFC.Model.ZFC.Pure.PureSyntaxOperator
 import YesMetaZFC.Model.ZFC.Pure.PureSyntaxStage

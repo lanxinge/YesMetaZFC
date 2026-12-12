@@ -65,6 +65,6 @@ theorem exists_witness_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
     (ht : body.satisfies (env.pushFree input)) : ProvableCode 𝒩 (formula 𝒩 values (body.existsFreeTop SetSort.set)) := by
   obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-  exact exists_values h𝒩 body values hv hi hn hg ((hBody named hn hg).1 ht)
+  balance [exists_values, ((hBody named hn hg).1 ht)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

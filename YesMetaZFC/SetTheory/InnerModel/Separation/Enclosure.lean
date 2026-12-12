@@ -55,7 +55,7 @@ theorem rd_finite_bounded_l (hKP : M.Models KP) {C B : M.Domain} (hC : Rd_closed
     (hBC : M.mem B C) (hb : M.TransitiveSet B) (L : List M.Domain)
     (hL : ∀ A ∈ L, M.mem A C ∧ M.MemberSubset A B) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.MemberSubset B T ∧ ∀ A ∈ L, M.mem A T := by
-  apply rd_finite_enclosed_l hKP hC hBC hb L
+  refine_balance [rd_finite_enclosed_l]
   intro A ha
   obtain_dep ⟨T, htC, ht, _, hAT⟩ := rd_bounded_enclosed_l hKP hC hBC hb (hL A ha).1 (hL A ha).2
   exact ⟨T, htC, ht, hAT⟩

@@ -55,7 +55,7 @@ theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
     rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hi | hi
     · subst i
       exact ⟨M, mul_comm_m (PA.qf_models_m hPA) _ _⟩
-    · exact Divisibility.dvd_mul_m hPA (hA i hi) _
+    · balance [Divisibility.dvd_mul_m, hA]
   · intro l hln hjl
     exact Modular.mul_m hPA (hB l hln (lt_le_m (PA.qf_models_m hPA) hjl))
       (inverse_m hPA hc hjl (lt_le_m (PA.qf_models_m hPA) hln))
@@ -63,7 +63,7 @@ theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
     rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hi | hi
     · subst i
       exact ⟨q, (congrArg (add_l (mul_l q (modulus_l c j))) (ha d hd)).trans hq⟩
-    · exact remainder_add_m hPA (hA i hi) (hC i hi d hd) t
+    · balance [remainder_add_m, hA, hC]
 
 /-- 数论部分共用；hI 必须由 PA 或 Z₂ 的实际公式归纳填满。 -/
 theorem sequence_rule_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ)

@@ -49,7 +49,7 @@ noncomputable def graph (original : Delta0ProofGraph) : Delta0ProofGraph where
   condition := template original
   delta0 code conclusion := by
     rw [template_apply]
-    exact Formula.IsDelta0.conj (Formula.IsDelta0.rel _ _) (original.delta0 code conclusion)
+    balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, original.delta0]
 
 /-- 自然数 guard 使外层证明码存在量词也有界；分类相对于含 ω 的支撑语言。 -/
 theorem comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeDomain)
@@ -77,7 +77,7 @@ noncomputable def presentation {Traw Thilbert : SetTheory}
   condition_positive {proofCode} {formula} h := by
     change Derives Traw [] (template original.graph (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
     rw [template_apply]
-    exact Derives.conj_intro (hNumeral proofCode) (original.condition_positive h)
+    balance [Derives.conj_intro, hNumeral, original.condition_positive]
   condition_negative {proofCode} {formula} h := by
     change Derives Traw [] (¬ₘ template original.graph (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
     rw [template_apply]

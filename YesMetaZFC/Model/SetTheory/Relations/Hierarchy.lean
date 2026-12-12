@@ -74,7 +74,7 @@ theorem rr_realize_rank_l {c Y S Γ H k α V : M.Domain}
   refine ⟨b, f, fun z => ?_⟩
   by_cases hz : Rd_entry_d z.val H S
   · obtain_dep ⟨t, ht, htz⟩ := (image z.val).mp hz
-    exact read t ht z htz
+    balance [read]
   · have outside (β W : (smdl_structure_l I (R := S) model.2.1).Domain) (hW : Rd_entry_d W.val H S) :
         Vc_step_d β b f W z := by
       refine iff_of_false (fun h => hz (down W z hW h)) ?_

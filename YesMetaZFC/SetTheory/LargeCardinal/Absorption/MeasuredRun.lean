@@ -170,7 +170,7 @@ theorem nm_branch_ranges_l
       rcases (pred.2 v).mp hvi with eq | vm
       · subst v
         exact hH.2.1.2 i P D vh iD ▸ hy
-      · exact incl y (mono v P vm vh y hy)
+      · balance [incl, mono]
     obtain_dep ⟨z,mz⟩ := (cone.domain m).mp bm
     obtain ⟨t,mt₀⟩ := (cd m).mp (branch.subset m bm)
     obtain_dep ⟨Y₁,T₁,my⟩ := tree.diagram.models m b pc

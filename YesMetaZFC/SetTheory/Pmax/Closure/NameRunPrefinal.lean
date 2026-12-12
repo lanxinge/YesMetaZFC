@@ -35,7 +35,7 @@ theorem Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : M.D
   have mem {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have pull {G : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e G)) :=
-    cl_image_entry_pull_l K k e ei full ip
+    image_entry_pull_l k K.1 e ei full ip
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   have ik := (cs.2.2 i).mpr ⟨p,ip⟩
   obtain_dep ⟨B,_,tail⟩ := oc_tail_club_l k lim ik
@@ -170,7 +170,7 @@ theorem Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
   have mem {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have pull {F : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e F)) :=
-    cl_image_entry_pull_l K k e ei full ip
+    image_entry_pull_l k K.1 e ei full ip
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   let η : Env W 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
   have limK : M.IsLimitOrdinal Q.k.val := (KP.limit0_sat_l K (image_env_l e η) .newest).mp
@@ -179,7 +179,7 @@ theorem Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
   have ik : M.mem i.val Q.k.val := mem.mpr ((cs.2.2 i).mpr ⟨p,ip⟩)
   have first := (rd i p C).mp ip
   have below {j q} (jq : Rd_entry_d j q C.val) (R : Co_pmax_condition_d Z ω Ω z q) : M.mem R.k.val Q.k.val := by
-    exact Q.name_counted_height_l CM R (view.counted j q jq)
+    balance [Q.name_counted_height_l, view.counted]
   have next (x : M.Domain) (xk : M.mem x Q.k.val) :
       ∃ j q, M.mem i.val j ∧ Rd_entry_d j q C.val ∧
         ∃ R : Co_pmax_condition_d Z ω Ω z q, M.mem x R.k.val := by

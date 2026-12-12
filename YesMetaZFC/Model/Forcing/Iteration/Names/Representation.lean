@@ -29,7 +29,7 @@ theorem row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
     obtain_dep ⟨p, s, hp, hq⟩ := (hφ c q).mp hq
     obtain_dep ⟨p', s', hp', hr⟩ := (hφ c r).mp hr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-    exact row_append_unique_l M hZF.1 hq hr
+    balance [row_append_unique_l, hZF.1]
   obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun c q hc hq => (k.conditions q).mpr ⟨c, hc, (hφ c q).mp hq⟩)
   have edge c q : Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q :=
@@ -40,7 +40,7 @@ theorem row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
     obtain ⟨rfl, rfl⟩ := row_append_injective_l hZF.1 (KP.mem_irrefl_d (ZF.modelsKP hZF) α)
       (hrow p ((two_step_mem_l h hcp).mp hc).2.1.1)
       (hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1) hpq hp'q
-    exact kpair_unique_l M hZF.1 hcp hdp
+    balance [kpair_unique_l, hZF.1]
   refine ⟨F, ⟨⟨hF, inj⟩, fun q hq => ?_⟩, edge, fun c d p q hcp hdq => ?_⟩
   · obtain_dep ⟨c, hc, hcq⟩ := (k.conditions q).mp hq
     exact ⟨c, hc, (edge c q).mpr ⟨hc, hcq⟩⟩

@@ -43,10 +43,7 @@ theorem not_both (result : Result background)
         subst target
         exact hNegated)
   apply hConsistent
-  exact Derives.neg_elim
-    (Derives.assumption (formula := sentence) List.mem_cons_self)
-    (Derives.assumption (formula := .neg sentence)
-      (List.mem_cons_of_mem sentence List.mem_cons_self))
+  balance [Derives.neg_elim, Derives.assumption, List.mem_cons_self, List.mem_cons_of_mem]
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 完成候选对背景理论上的有限闭句推导封闭。 -/
@@ -318,7 +315,7 @@ theorem iff_mem_iff (result : Result background)
             exact hRight)
     · have hNotRight : ¬ result.candidate right := by
         intro hRight
-        exact result.not_both (hSemantic.mpr hRight) hNegLeft
+        balance [result.not_both, hSemantic.mpr]
       have hNegRight : result.candidate (.neg right) :=
         result.neg_mem_iff.mpr hNotRight
       exact result.contains_of_derives

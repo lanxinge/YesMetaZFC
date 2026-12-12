@@ -122,10 +122,10 @@ theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       obtain_dep ⟨i,iq⟩ := (yr q).mp qY'
       exact ⟨i.val,(rd i q C).mp iq⟩
     · rintro ⟨i,iq⟩
-      obtain_dep ⟨i,q,iq',rfl,rfl⟩ := cl_image_entry_pull_l K k₀ e ei full iq
+      obtain_dep ⟨i,q,iq',rfl,rfl⟩ := image_entry_pull_l k₀ K.1 e ei full iq
       exact (full Y q.val).mpr ⟨q,(yr q).mpr ⟨i,iq'⟩,rfl⟩
   have counted {i r} (ir : Rd_entry_d i r C.val) : Kh_counted_in_d Q.D ω r := by
-    obtain_dep ⟨i,r,ir',rfl,rfl⟩ := cl_image_entry_pull_l K k₀ e ei full ir
+    obtain_dep ⟨i,r,ir',rfl,rfl⟩ := image_entry_pull_l k₀ K.1 e ei full ir
     obtain_dep ⟨a,ia⟩ := (es.2.2 i).mp ((cs.2.2 i).mpr ⟨r,ir'⟩)
     obtain_dep ⟨s,is,tag⟩ := (columns i r a).mpr ⟨ir',ia⟩
     obtain_dep ⟨_,_,_,p₁,a₁,_,_,_,_,_,tag',small,_,_⟩ := cl_name_run_at_l k₀ run is
@@ -144,7 +144,7 @@ theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   let D₁ : W₀.Domain := ⟨Dn,dn⟩
   have decision {α β r : M.Domain} (aκ : M.mem α Q.k.val) (sβ : M.SuccessorOf β α)
       (br : Rd_entry_d β r C.val) : Rd_entry_d r α V.val ∨ Rd_entry_d r α U.val := by
-    obtain_dep ⟨β₀,r₀,br₀,rfl,rfl⟩ := cl_image_entry_pull_l K k₀ e ei full br
+    obtain_dep ⟨β₀,r₀,br₀,rfl,rfl⟩ := image_entry_pull_l k₀ K.1 e ei full br
     let i : W₀.Domain := ⟨α,Q.transitive Q.k.val Q.k.property α aκ⟩
     have sn : W₀.SuccessorOf β₀ i := (image_successor_iff_l k₀ K.1 e ei full).mpr sβ
     obtain_dep ⟨a,ba⟩ := (es.2.2 β₀).mp ((cs.2.2 β₀).mpr ⟨r₀,br₀⟩)
@@ -166,7 +166,7 @@ theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     have ji : Function.Injective j := fun _ _ h => Subtype.ext h
     have jf := lr_inclusion_full_l Z
     let kN := ZF.modelsKP W
-    obtain_dep ⟨r₀,α₀,rα,rfl,rfl⟩ := cl_image_entry_pull_l K kN j ji jf pos
+    obtain_dep ⟨r₀,α₀,rα,rfl,rfl⟩ := image_entry_pull_l kN K.1 j ji jf pos
     exact (tables.disjoint r₀ α₀ rα) ((image_entry_iff_l j ji jf (KP.exists_pair kN) Z.1 r₀ α₀ U).mpr neg)
   have complement α : M.mem α Dn ↔ M.mem α Q.k.val ∧ ¬ M.mem α D := by
     constructor
@@ -182,9 +182,7 @@ theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     · rintro ⟨aκ,an⟩
       obtain ⟨β,sb⟩ := KP.exists_successor K α
       have limκ₀ := co_hartogs_omega_limit_l k₀ Q.omega Q.height
-      let η : Env W₀ 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
-      have limκ : M.IsLimitOrdinal Q.k.val := (KP.limit0_sat_l K (image_env_l e η) .newest).mp
-        ((delta0_image_l e ei full (KP.limit0_delta_l _) η).mp ((KP.limit0_sat_l k₀ η .newest).mpr limκ₀))
+      have limκ : M.IsLimitOrdinal Q.k.val := (image_limit_kp_iff_l e ei full k₀ K).mp limκ₀
       obtain_dep ⟨γ,gκ,ag⟩ := limκ.2.2 α aκ
       have bg : M.MemberSubset β γ := fun x xb => ((sb x).mp xb).elim
         ((limκ.1.mem gκ).transitive α ag x) (fun eq => (Z.1.eq_of_same_members x α eq).symm ▸ ag)

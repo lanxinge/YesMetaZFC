@@ -121,7 +121,7 @@ theorem exists_elim {σ : Signature.{u, v, w}}
     imp_elim
       (logical_axiom (.exists_elimination sort body conclusion))
       hUniversalCase
-  exact imp_elim hElimination hExistential
+  balance [imp_elim]
 
 end Derives
 end FirstOrder

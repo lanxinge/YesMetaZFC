@@ -192,7 +192,7 @@ theorem project_term_bind_bound
       (project_term term hClosed).renameMapped
         (project_bound_renaming indexMap) VariableRenaming.id := by
   change project_term (Project.Term.rename indexMap term) _ = _
-  exact project_term_rename indexMap term hClosed
+  balance [project_term_rename]
 
 /-- Project 隶属原子的 FormalSystem 版本。 -/
 noncomputable def project_mem {bound : SetContext}

@@ -24,7 +24,7 @@ private theorem rw_cmp_table_sat_l (hKP : M.Models KP) (k : Rd_sym) {n} (ρ : En
   rw [rw_table_formula_l hKP]
   simp only [Rw_rel_d, rw_cmp_sat_l hKP] <;> rfl
 
-private theorem rw_append_table_sat_l (hKP : M.Models KP) {n} (ρ : Env M n)
+theorem rw_append_table_sat_l (hKP : M.Models KP) {n} (ρ : Env M n)
     (V S Q W T : Term n) :
     Formula.satisfies ρ (rw_table_m rw_append_s V S Q W T) ↔
       Rw_rel_d (Rw_append_d (V.eval ρ) (S.eval ρ) (Q.eval ρ)) (W.eval ρ) (T.eval ρ) := by
@@ -155,8 +155,8 @@ theorem rw_successor_matrix_l (hKP : M.Models KP) (ρ : Env M 2) (U V B : M.Doma
   let η A Q P Y E := ((((((((ρ.push U).push V).push B).push A).push Q).push P).push Y).push E)
   have fold A Q P Y E (hp : Rw_domain_d A P) :
       Formula.satisfies (η A Q P Y E) (rw_fold_cert_m rd_menu_l (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-        (.bound 4) (.bound 3) (.bound 6) (.bound 9)) ↔ Rw_fold_cert_d rd_menu_l B A Q P A Q V (ρ.bound 1) :=
-    rw_fold_cert_sat_l hKP _ _ _ _ _ _ _ _ _ _ hp
+        (.bound 4) (.bound 3) (.bound 6) (.bound 9)) ↔ Rw_fold_cert_d rd_menu_l B A Q P A Q V (ρ.bound 1) := by
+    balance [rw_fold_cert_sat_l]
   simp only [schema_read, rw_successor_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair0_sat_l hKP.1,
     Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff, join0_sat_l, rw_table_formula_l hKP, rw_domain_sat_l hKP]
   simp only [Rw_rel_d, rw_append_sat_l hKP.1]

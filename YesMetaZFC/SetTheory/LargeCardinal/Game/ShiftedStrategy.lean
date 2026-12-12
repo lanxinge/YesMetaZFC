@@ -252,8 +252,7 @@ theorem Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : M.D
         ((rr_truth_native_l I mn.1.2.1 _ omegaClosed (fun _ => a)).mp valid)
   have nv := read ⟨v, hv⟩ (natural.map_l I hZF hw model.1 mn.1 map omegaClosed (fun _ => iw))
   have nw := read ⟨ω, sn.omega_mem⟩ sn.toEr_source_d.natural
-  have eq : v = ω := congrArg Subtype.val ((sn.ext.native_l I mn.1.2.1).eq_of_same_members
-    ⟨v, hv⟩ ⟨ω, sn.omega_mem⟩ (fun a => ⟨nv.2 _ nw.1 a, nw.2 _ nv.1 a⟩))
+  have eq : v = ω := congrArg Subtype.val (nv.eq_l (sn.ext.native_l I mn.1.2.1) nw)
   subst v
   obtain_dep ⟨targetSpace,targetTree⟩ := Smap_d.tree_space_l hZF hw model.1 mn nt map
     (sn.algebra_l (ZF.modelsKP hZF)).pair (sn.algebra_l (ZF.modelsKP hZF)).union

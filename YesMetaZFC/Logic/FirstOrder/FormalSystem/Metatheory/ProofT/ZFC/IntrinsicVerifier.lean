@@ -108,8 +108,7 @@ theorem checked_verifier_for_condition_body_neg
       bounded_binary_condition_list branches
         (formula_slot : SetOpenTerm IntrinsicCertificateTable.binary_free)
         (certificate_slot : SetOpenTerm IntrinsicCertificateTable.binary_free))
-  exact IntrinsicSchema.disj_neg hFixedReject
-    (bounded_binary_condition_list_neg hSchemaReject)
+  balance [IntrinsicSchema.disj_neg, bounded_binary_condition_list_neg]
 
 theorem checked_verifier_for_logical_condition_body_delta0
     (branches : List (BoundedBinaryBranch schema_free)) :

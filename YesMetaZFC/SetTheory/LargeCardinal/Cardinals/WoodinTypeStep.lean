@@ -122,7 +122,7 @@ theorem woodin_inaccessible_above_l (hZFC : M.Models ZFC) {ω δ α : M.Domain}
   have hr := meas.regular_l I hZF
   have hs := meas.strong_limit_l I hZFC
   obtain_dep ⟨_, ω₀, _, hω₀, hωκ, _⟩ := meas
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eq := hω₀.eq_l hZF.1 hω
   exact_pack ⟨κ, hακ, hκδ, eq ▸ hωκ, hr, hs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -187,7 +187,7 @@ theorem woodin_rank_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
   obtain_dep ⟨ω, X, hω, hX, all⟩ := woodin_extender_l hZFC hd
   have inaccessible α (hα : M.mem α δ) := woodin_inaccessible_above_l I hZFC hω hd hα
   obtain_dep ⟨ω₀, _, hω₀, hωδ, hr, hs, _⟩ := hd
-  have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eqω := hω₀.eq_l hZF.1 hω
   subst ω₀
   refine ⟨ω, X, hω, hX, fun A hA => ?_⟩
   obtain_dep ⟨κ, hκ, family⟩ := all A hA
@@ -410,7 +410,7 @@ theorem woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ω, X, hω, hX, all⟩ := woodin_marked_strength_l hZFC hd
   obtain_dep ⟨ω₀, _, hω₀, hωθ, regular, _⟩ := hd
-  have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eqω := hω₀.eq_l hZF.1 hω
   subst ω₀
   have hθ := regular.isLimitOrdinal
   have hωX := ZF.v_ordinal_mem_l I hZF hX hωθ
@@ -511,7 +511,7 @@ theorem woodin_elastic_l (hZFC : M.Models ZFC) {θ η : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ω, X, Z, μ, W, c, Q, d, S, hω, hX, hZ, hμ, hW, hc, upper, all⟩ := woodin_type_stretch_l hZFC hd hη hθη
   obtain_dep ⟨ω₀, _, hω₀, above, regular, strong, _⟩ := hd
-  have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eqω := hω₀.eq_l hZF.1 hω
   subst ω₀
   have inacc := sc_v_inaccessible_l hZF hW (ZF.v_ordinal_mem_l I hZF hW ((hμ θ).mpr (Or.inl hθη))) above regular strong
   refine_pack ⟨ω, X, Z, μ, W, c, Q, d, S, hω, hX, hZ, hμ, hW, hc, upper, fun n s hn hs α hα => ?_⟩
@@ -668,7 +668,7 @@ theorem woodin_elastic_step_l {δ η : M.Domain} (hd : Woodin_d I δ)
   have hηη₂ := hη₂.transitive η₁ h₂.predecessor_mem η h₁.predecessor_mem
   obtain_dep ⟨ω', _, Z₂, η₃, Y₃, _, _, c₃, R₃, hω', _, hZ₂, h₃, hY₃, _, upper, high⟩ :=
     woodin_elastic_l hZFC hd hη₂ (hη₂.transitive η hηη₂ δ hδη)
-  have eqω := hZF.1.eq_of_same_members ω' ω (fun x => ⟨hω'.2 ω hω.1 x, hω.2 ω' hω'.1 x⟩)
+  have eqω := hω'.eq_l hZF.1 hω
   subst ω'
   have sub := ZF.v_mono_l I hZF hZ hZ₂ (hη₂.transitive η hηη₂)
   refine_pack ⟨ω, Z, η₁, η₂, η₃, Y₁, Y₃, c₁, R₁, c₃, R₃, hω, hZ, h₁, h₂, h₃, hY₁, hY₃,

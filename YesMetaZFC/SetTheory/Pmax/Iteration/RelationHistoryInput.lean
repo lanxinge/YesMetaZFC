@@ -79,11 +79,11 @@ theorem il_diagram_prefix_l {ω α T Q G β U : M.Domain} (h : It_diagram_d I ω
       exact ⟨p,pair,(gt p f).mpr ⟨kpair_unique_l M Z.1 qp pair ▸ hq,pf⟩⟩
   refine_pack ⟨Q',G',⟨order,qf,qd,fun i x ix => h.models i x ((qt i x).mp ix).2,gf,gd,?_,?_,?_⟩,qs,gs,qt,arrow⟩
   · intro i j f c X R d Y S f' ic jd mx my
-    exact h.elementary i j f c X R d Y S ((arrow i j f).mp f').2 ((qt i c).mp ic).2 ((qt j d).mp jd).2 mx my
+    balance [h.elementary, ((arrow i j f).mp f').2, ((qt i c).mp ic).2, ((qt j d).mp jd).2]
   · intro i f hf x y xy
-    exact h.identity i f ((arrow i i f).mp hf).2 x y xy
+    balance [h.identity, ((arrow i i f).mp hf).2]
   · intro i j k f g p hf hg hp x y z xy yz
-    exact h.comp i j k f g p ((arrow i j f).mp hf).2 ((arrow j k g).mp hg).2 ((arrow i k p).mp hp).2 x y z xy yz
+    balance [h.comp, ((arrow i j f).mp hf).2, ((arrow j k g).mp hg).2, ((arrow i k p).mp hp).2]
 
 /-- 给定两份原图及其比较，限制到任意序数初段并打包实际前缀。 -/
 theorem il_pair_prefix_l {ω α T Q G Q' G' A F β : M.Domain}
@@ -105,13 +105,12 @@ theorem il_pair_prefix_l {ω α T Q G Q' G' A F β : M.Domain}
   have p : Il_pair_rows_d I β Q₀ G₀ Q₁ G₁ A₀ F₀ := by
     refine_pack ⟨af,ad,ff,fd,?_,?_,?_⟩
     · intro i m f c X R d Y S im if₀ ic id mx my
-      exact pair.row i m f c X R d Y S ((at₀ i m).mp im).2 ((ft i f).mp if₀).2
-        ((qt i c).mp ic).2 ((qt' i d).mp id).2 mx my
+      balance [pair.row, ((at₀ i m).mp im).2, ((ft i f).mp if₀).2, ((qt i c).mp ic).2, ((qt' i d).mp id).2]
     · intro i j g m n ig im jn
-      exact pair.marker_move i j g m n ((gt' i j g).mp ig).2 ((at₀ i m).mp im).2 ((at₀ j n).mp jn).2
+      balance [pair.marker_move, ((gt' i j g).mp ig).2, ((at₀ i m).mp im).2, ((at₀ j n).mp jn).2]
     · intro i j g k f f' ig ik if₀ jf x y a b xy xa ab
-      exact pair.commute i j g k f f' ((gt i j g).mp ig).2 ((gt' i j k).mp ik).2
-        ((ft i f).mp if₀).2 ((ft j f').mp jf).2 x y a b xy xa ab
+      balance [pair.commute, ((gt i j g).mp ig).2, ((gt' i j k).mp ik).2, ((ft i f).mp if₀).2,
+        ((ft j f').mp jf).2]
   let v : Fin 8 → M.Domain := fun i => [β,U,Q₀,G₀,Q₁,G₁,A₀,F₀].get i
   obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
   refine_pack ⟨r,v,code,rfl,⟨inside,read,s,l,p⟩,?_,fun i x => ⟨qt i x,qt' i x,at₀ i x,ft i x⟩,
@@ -170,9 +169,9 @@ theorem il_input_limit_l {ω α T Q G i A B c X R : M.Domain}
     (rows k f).trans (and_congr_right fun _ => read k f)
   refine ⟨P,⟨⟨mx,fn.1,fn.2.1,?_,?_⟩,?_⟩,leg⟩
   · intro k f a Y S kf ka my
-    exact diag.elementary k i f a Y S c X R ((leg k f).mp kf).2 (models k a ka) ic my mx
+    balance [diag.elementary, ((leg k f).mp kf).2, models]
   · intro k j f u v kf ku jv x y z xy yz
-    exact diag.comp k j i f v u (maps k j f kf) ((leg j v).mp jv).2 ((leg k u).mp ku).2 x y z xy yz
+    balance [diag.comp, maps, ((leg j v).mp jv).2, ((leg k u).mp ku).2]
   · intro y hy
     obtain_dep ⟨k,hk,f,x,kf,xy⟩ := limits i c X R hi li ic mx y hy
     exact ⟨k,f,x,(leg k f).mpr ⟨hk,kf⟩,xy⟩

@@ -44,9 +44,9 @@ theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : 
   have rp := (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) fn) hf).mpr pf
   have rq := (ds_restrict_iff_l I fq hf).mpr qf
   have mn : M.mem m n := by
-    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare m hm n hn with eq | mn | nm
+    rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hm hn with eq | mn | nm
     · exact (pq (ds_prefix_mono_l I (fn0_function_l (ZF.modelsKP hZF) fn) fq.1 rp rq
-        (fun x hx => (eq x).mpr hx))).elim
+        ((eq.symm ▸ fun _ h => h)))).elim
     · exact mn
     · exact (pq (ds_prefix_mono_l I (fn0_function_l (ZF.modelsKP hZF) fn) fq.1 rp rq
         ((hω.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive n nm))).elim

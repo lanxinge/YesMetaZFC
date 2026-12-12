@@ -127,9 +127,8 @@ theorem exists_countermodel_of_not_derives
   have hModels :
       Theory.Models (CanonicalModel.model result) T :=
     CanonicalModel.models_background result
-  have hNegCandidate : result.candidate (.neg sentence) :=
-    Construction.refutation_result_contains_neg
-      background schedule sentence hNotDerives
+  have hNegCandidate : result.candidate (.neg sentence) := by
+    balance [Construction.refutation_result_contains_neg]
   have hNegSatisfies :
       Formula.satisfies (CanonicalModel.canonical_env result)
         (.neg sentence) :=
@@ -161,7 +160,7 @@ theorem strong_completeness {σ : Signature.{u, v, w}}
   rcases exists_countermodel_of_not_derives
       background schedule sentence hNotDerives with
     ⟨M, hModels, hRefutes⟩
-  exact hRefutes (hEntails M hModels)
+  balance [hRefutes, hEntails]
 
 /-- 闭句推导给出任意固定模型 universe 上的语义蕴涵。 -/
 theorem semantically_entails_of_derives

@@ -115,7 +115,7 @@ theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : 
       obtain_dep ⟨A,_,pA⟩ := hF.2.2 p pB
       rcases (read p A).mp (law p A pA) with lg | avoids
       · exact h ⟨p,hp,lg⟩
-      · exact avoids a (sect p pB A pA a ha) pHit
+      · balance [avoids, sect]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_SmallMeasure
@@ -198,7 +198,7 @@ private theorem sm_row_graph_l (hZF : M.Models ZF) {t p l D : M.Domain}
       intro i hi A A' h h'
       rcases (read i A).mp h with ⟨hA,row⟩ | ⟨no,rfl⟩ <;>
         rcases (read i A').mp h' with ⟨hA',row'⟩ | ⟨no',rfl⟩
-      · exact single i hi A hA A' hA' row row'
+      · balance [single]
       · exact (no' ⟨A,hA,row⟩).elim
       · exact (no ⟨A',hA',row'⟩).elim
       · rfl) (by

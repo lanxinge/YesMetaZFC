@@ -47,24 +47,24 @@ theorem FormulaClosure.quote_hilbert
     (formula : Formula σ bound free) (depth : Nat) (hBound : bound.length ≤ depth) :
     P depth (QuineEncoding.quote_hilbert formula) := by
   induction formula generalizing depth with
-  | falsum => exact C.negation depth _ (C.truth depth)
+  | falsum => balance [C.negation, C.truth]
   | truth => exact C.truth depth
-  | rel r args => exact C.relation r args depth hBound
-  | equal left right => exact C.equality left right depth hBound
-  | neg body ih => exact C.negation depth _ (ih depth hBound)
+  | rel r args => balance [C.relation]
+  | equal left right => balance [C.equality]
+  | neg body ih => balance [C.negation, (ih depth hBound)]
   | conj left right ihLeft ihRight =>
     exact C.negation depth _
       (C.implication depth _ _ (ihLeft depth hBound) (C.negation depth _ (ihRight depth hBound)))
   | disj left right ihLeft ihRight =>
     exact C.implication depth _ _ (C.negation depth _ (ihLeft depth hBound)) (ihRight depth hBound)
   | imp left right ihLeft ihRight =>
-    exact C.implication depth _ _ (ihLeft depth hBound) (ihRight depth hBound)
+    balance [C.implication, (ihLeft depth hBound), (ihRight depth hBound)]
   | iff left right ihLeft ihRight =>
     exact C.negation depth _ (C.implication depth _ _
       (C.implication depth _ _ (ihLeft depth hBound) (ihRight depth hBound))
       (C.negation depth _ (C.implication depth _ _ (ihRight depth hBound) (ihLeft depth hBound))))
   | forallE sort body ih =>
-    exact C.universal depth _ (ih (depth + 1) (Nat.succ_le_succ hBound))
+    balance [C.universal, (ih (depth + 1) (Nat.succ_le_succ hBound))]
   | existsE sort body ih =>
     exact C.negation depth _ (C.universal depth _
       (C.negation (depth + 1) _ (ih (depth + 1) (Nat.succ_le_succ hBound))))

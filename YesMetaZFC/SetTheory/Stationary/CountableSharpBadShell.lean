@@ -99,8 +99,8 @@ set_predicate_rule cr_bad_support := supp_sat_l
 
 @[simp] private theorem cr_query_rel_closed_l (s : Bool) {n} (X : Term n) (v : Fin 7 → Term n)
     (hX : X.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
-    (lr_rel_m (cr_query_force_m s) X v).FreeClosed :=
-  lr_rel_closed_l _ (cr_query_force_closed_l s) _ _ hX hv
+    (lr_rel_m (cr_query_force_m s) X v).FreeClosed := by
+  balance [lr_rel_closed_l, cr_query_force_closed_l]
 
 set_predicate Cr_bad_witness_d / cr_bad_witness_m (X U w α D) in M using (Extensional M) :=
   ⟪∃ q t b τ p h S x,

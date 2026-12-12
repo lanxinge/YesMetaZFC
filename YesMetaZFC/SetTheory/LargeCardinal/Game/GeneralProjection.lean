@@ -41,8 +41,7 @@ theorem tg_numbers_mem_l (hZF : M.Models ZF)
       ((smem_formula_l I source nx (Formula.isOmega .newest) ρ).mpr
         ((Formula.satisfies_isOmega_iff ..).mpr hw))
   have actual := fs_omega_relative_l hZF trans nx (ZFC.models_zf_l ground) w localω
-  have eq : w.val = Ω := hZF.1.eq_of_same_members w.val Ω
-    (fun x => ⟨actual.2 Ω hΩ.1 x,hΩ.2 w.val actual.1 x⟩)
+  have eq : w.val = Ω := actual.eq_l hZF.1 hΩ
   obtain_dep ⟨z,layer,_⟩ := rr_layer_mem_l I hZF source trans w.property
     (actual.transitive (ZF.modelsKP hZF))
   exact ⟨eq,z,Eq.mp (congrArg (fun a => Rr_layer_d I a X R w.val z) eq) layer⟩
@@ -526,8 +525,7 @@ theorem tg_control_mem_strategy_l
   refine_pack ⟨o,J₁,σ₀,empty,letters ▸ finites,letters ▸ strategy,fun f input follows => ?_⟩
   have input : Fn0_d Ω A₀ f := letters.symm ▸ input
   obtain_dep ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
-  exact_pack ⟨ρ,u 24,rank,lower,ordinal,
-    run.mem_shifted_l hZF tree certificate cut source trans numbers finite truth input played⟩
+  exact_pack ⟨ρ, u 24, rank, lower, ordinal, by balance [run.mem_shifted_l]⟩
 
 /-- 规范呈示的任意根均有策略；良基性只用于选择已经实现的两种构造。 -/
 theorem tg_control_normal_strategy_l
@@ -610,7 +608,7 @@ theorem Tg_game_d.mem_shifted_strategy_l
         Tg_gp_d hZF Ω o c p.A.val Y.val T.val p.S.val f := by
   have ground := certificate.native_l I hZF hΩ
   obtain_dep ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
-  exact tg_control_mem_strategy_l hZFC hΩ certificate source trans numbers control space closed
+  balance [tg_control_mem_strategy_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -649,7 +647,7 @@ theorem Tg_game_d.mem_strategy_l
       ∀ f, Fn0_d Ω p.A.val f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c p.A.val Y.val T.val p.S.val f := by
   obtain_dep ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω game.setup.omega
-  exact game.mem_shifted_strategy_l hZFC hΩ certificate source trans numbers woodin win space closed
+  balance [game.mem_shifted_strategy_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -791,7 +789,7 @@ theorem Tg_game_d.normal_strategy_l
         Tg_gp_d hZF Ω o c Aext Y.val T.val p.S.val f := by
   have ground := certificate.native_l I hZF hΩ
   obtain_dep ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
-  exact tg_control_normal_strategy_l hZFC hΩ certificate normal control space closed
+  balance [tg_control_normal_strategy_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -854,6 +852,6 @@ theorem Tg_game_d.normal_strategy_wf_projection_l
     Tg_game_d.normal_strategy_l hZFC hΩ certificate normal game woodin win space closed
   refine_pack ⟨Aext, o, J, σ₀, domain, empty, space', strategy, ?_⟩
   intro f input played
-  exact Tg_gp_d.wf_projection_l (ZFC.models_zf_l hZFC) (follows f input played)
+  balance [Tg_gp_d.wf_projection_l, ZFC.models_zf_l, follows]
 
 end YesMetaZFC.SetTheory.LargeCardinal

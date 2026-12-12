@@ -115,7 +115,7 @@ theorem Td_pull_d.projection_l {ω A π Y F S T U V P x y : M.Domain}
   have afn := fn0_function_l (ZF.modelsKP hZF) fa
   have bfn := fn0_function_l (ZF.modelsKP hZF) fb
   have qfn := fn0_function_l (ZF.modelsKP hZF) fq
-  apply td_projection_of_nodes_l hZF hw fy fa onto fb space tree
+  refine_balance [td_projection_of_nodes_l]
   intro n hn
   obtain_dep ⟨m,succ,hm⟩ := hw.1.2 n hn
   obtain_dep ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw xfn hm

@@ -6,6 +6,25 @@ import YesMetaZFC.SetTheory.InnerModel.Order.Statement
 import YesMetaZFC.SetTheory.InnerModel.Condensation
 import YesMetaZFC.SetTheory.InnerModel.GCH
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Definable
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHull
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderMacro
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptability
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProjectum
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaLimit
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeLimit
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCoreSoundness
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstNameRecovery
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstProgramName
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportCollapse
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportUniqueness
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProjectumCardinal
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.FirstParameter
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerPower
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerCode
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRegularity
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureIterableCopy
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSeedChoice
 import YesMetaZFC.SetTheory.InnerModel.OD
 import YesMetaZFC.SetTheory.InnerModel.HOD
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
@@ -36,6 +55,12 @@ OD 与 HOD 均具有实际 Σ₂ 证书；OD 的唯一最小序数代表导出�
 HOD[A] 的有界序数关系呈现与总坍塌已构造。弱齐性力迫的 HOD/HOD[A] 比较
 另由 Model.Forcing.Internal.Homogeneous.HOD 导出；具体边界和待建内容见 InnerModel/README.md。
 相对 Jensen 层级在 KPi 上构造；任意传递基集的并类在 ZF 上满足原 ZF。
+集合谓词的 J[A] 层在 KPi 上有实际 Σ₁ 定义；ZF 中任意可定义类谓词的对应层级
+由内部超限历史给出，各层可用该层上的谓词截断重建，层并包含全部序数并保存谓词迹。
+宏后继是内部有限微后继的并，微后继沿带谓词初等图保持。任意基数界内的种子
+都有实际的带谓词初等壳，传递坍塌保持谓词迹、rudimentary 闭性和内部初等性。
+宏层的有界历史在包含该层的传递 rudimentary 闭包内构造。有限生成的见证可统一
+界在同一个微层，逐元素的 Σ₁ 查询由此把坍塌识别为拉回谓词的 Jensen 层。
 `Relative.lr_model_l` 以 TC({ℝ}) 为起层构造规范 L(ℝ)，保留全部序数与实数；
 `lr_ad_axiom_sat_l` 精确识别 L(ℝ) 中 AD 的原句子；大基数层的
 `LargeCardinal.RealDeterminacy.wd_lr_ad_l` 已在 ZFC 加真类 Woodin 前提下证明该句子。

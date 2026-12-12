@@ -44,7 +44,7 @@ theorem code_unique (hℳ : Theory.Models ℳ theory) {first second left right :
   have hP := pair_unique hℳ hPair hPair'
   subst single'
   subst pair'
-  exact pair_unique hℳ hFirst hSecond
+  balance [pair_unique]
 
 /-- 有序对各成员的交恰好是左坐标的单元素集。 -/
 theorem code_intersection {output left right : Carrier ℳ} (hCode : Code ℳ output left right)

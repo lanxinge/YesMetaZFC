@@ -52,8 +52,7 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
     image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair ke) e ei ef ff
   have epair {F X Y : M.Domain} (p : M.IsCartesianProduct I F X Y) :=
     image_product_l (hEN := ZE.1) (hPN := KP.exists_pair ke) e ei ef p
-  have hw' := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun T => KP.difference_exists_d ke T (e ω))
+  have hw' := image_omega_kp_l e ei ef Z ke hw
   have ewords {X F : M.Domain} (w : Fseq_space_d I ω X F) := image_fseq_l Z ZE e ei ef hw hw' w
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain ⟨k,size⟩ : M.CardinalLessOrEqual I B μ := by

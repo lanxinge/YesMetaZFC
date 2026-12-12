@@ -417,7 +417,7 @@ theorem fs_read0_relative_l (hKP : M.Models KP) {Ω Γ : M.Domain} (hΩ : M.IsOm
       · exact hKP.1.eq_of_same_members Ω w.val eq ▸ hΩ
       · let v : (rt_model_l Γ nc).Domain := ⟨Ω, trans w.val w.property Ω lt⟩
         have hv := rt_omega_l trans nc hKP.1 v hΩ
-        have eq := ext.eq_of_same_members v w (fun x => ⟨hv.2 w localω.1 x, localω.2 v hv.1 x⟩)
+        have eq := hv.eq_l ext localω
         exact congrArg Subtype.val eq ▸ hΩ
       · exact (KP.mem_irrefl_d hKP w.val
           (hΩ.subset_limitOrdinal hKP limit w.val gt)).elim
@@ -481,7 +481,7 @@ theorem Fs_read_d.map_layer_l {ω c Y S c' Z T j B Γ H H' k k' : M.Domain}
   obtain_dep ⟨real, fs, union⟩ := (fs_read0_relative_l (ZF.modelsKP hZF) hω right.transitive ng (η.bound 0)).mp
     (same.mpr (truth.mp valid))
   have eq : (η.bound 0).val = ω :=
-    hZF.1.eq_of_same_members _ _ (fun z => ⟨real.2 ω hω.1 z, hω.2 _ real.1 z⟩)
+    real.eq_l hZF.1 hω
   exact ⟨eq ▸ fs, union, by simpa only [eq] using values 0⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -521,7 +521,7 @@ theorem er_cut_closure_l {N R Γ c S : M.Domain} (nx : ∃ x, M.mem x N)
     refine ⟨trans, above, algebra.pair,
       fun _ _ _ hn hA hf => sc_finite_function_l hN omega trans algebra.pair algebra.union above hA hn hf, ?_⟩
     intro A n hA hn
-    exact v_fspace_exists_l J hN rank limit (trans w above n hn) hA
+    balance [v_fspace_exists_l, (trans w above n hn)]
   refine ⟨read, ?_, ?_, ?_⟩
   · intro x hx y hy same
     let x' : N₀.Domain := ⟨x, ((carrier x).mp hx).1⟩
@@ -574,7 +574,7 @@ theorem fs_omega_relative_l (ω : (rt_model_l X nx).Domain) (localω : (rt_model
   · exact hZF.1.eq_of_same_members w ω.val eq ▸ hw
   · let v : (rt_model_l X nx).Domain := ⟨w, hX ω.val ω.property w lt⟩
     have hv := rt_omega_l hX nx hZF.1 v hw
-    have eq := ground.1.eq_of_same_members v ω (fun x => ⟨hv.2 ω localω.1 x, localω.2 v hv.1 x⟩)
+    have eq := hv.eq_l ground.1 localω
     exact congrArg Subtype.val eq ▸ hw
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ω.val (hw.subset_limitOrdinal (ZF.modelsKP hZF) limit ω.val gt)).elim
 

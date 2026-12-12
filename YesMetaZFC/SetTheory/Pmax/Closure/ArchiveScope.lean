@@ -165,7 +165,7 @@ theorem cl_prefix_scope_l {W R B H H₀ ε : M.Domain} (ne : ∃ x, M.mem x W)
       Cl_support_d W R A (n+3) f.val := by
     refine ⟨f.property,fun p pw pf => ?_⟩
     obtain_dep ⟨x,y,hx,hy,hp⟩ := h ⟨p,pw⟩ pf
-    exact cl_support_pair_l Z ne hp hx hy
+    balance [cl_support_pair_l]
   have charts {i c X S : N.Domain} (hi : N.mem i (w 10)) (ic : Rd_entry_d i c (w 3))
       (ch : Co_member0_d c X S) :
       Cl_support_d W R A 5 c.val ∧ Cl_support_d W R A 1 X.val ∧ Cl_support_d W R A 3 S.val := by
@@ -198,7 +198,7 @@ theorem cl_prefix_scope_l {W R B H H₀ ε : M.Domain} (ne : ∃ x, M.mem x W)
     obtain_dep ⟨d,_,jd⟩ := checked.1.1.2.1.2.1 j ((checked.2.1 j).mpr (.inl hj))
     obtain_dep ⟨X,S,ch⟩ := chart hi ic
     obtain_dep ⟨Y,T,ct⟩ := chart hj jd
-    exact arrows hi hj ic ch jd ct leg
+    balance [arrows]
   have filter {i U : N.Domain} (hi : N.mem i (w 10)) (iu : Rd_entry_d i U (w 5)) :
       Cl_support_d W R A 1 U.val := by
     have hs := checked.1.2.2.2.1

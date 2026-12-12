@@ -122,7 +122,7 @@ private theorem env_bound_m (η : Env ℳ [] P) (b : Params_m Γ P) (f : Params_
   · intro s v
     cases v with
     | here => rfl
-    | there v => exact eval_wk_m η n b v
+    | there v => balance [eval_wk_m]
   · intro s v; exact eval_wk_m η n f v
 
 theorem formula_sat_m {Γ Δ : SortContext τ} {P : SortContext σ}
@@ -139,7 +139,7 @@ theorem formula_sat_m {Γ Δ : SortContext τ} {P : SortContext σ}
   | .equal t v, _ =>
     rw [formula_m, eq_sat_m, term_eval_m, term_eval_m]
     rfl
-  | .neg φ, h => exact not_congr (formula_sat_m η b f φ h)
+  | .neg φ, h => balance [not_congr, formula_sat_m]
   | .conj φ ψ, h =>
     exact and_congr (formula_sat_m η b f φ (Bool.and_eq_true_iff.mp h).1)
       (formula_sat_m η b f ψ (Bool.and_eq_true_iff.mp h).2)

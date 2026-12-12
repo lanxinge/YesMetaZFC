@@ -52,7 +52,7 @@ theorem Cl_native_terminal_d.tape_archive_prefix_l {ω Ω z q : M.Domain} {P : C
   have ed : δ = (w 0).val := h.stages.heights.1.2 (e i) δ (e (w 0)) id ((rd ..).mp iκ)
   have ea : a = (w 1).val := h.stages.parameters.1.2 (e i) a (e (w 1)) ab ((rd ..).mp ia)
   rw [← ed,← ea]
-  exact h.archive_prefix (e i) ik δ a F₀ N₀ J₀ X old id ab charts
+  balance [h.archive_prefix]
 
 /-- 对全长递归使用 κ 的实际编号，沿同一个共同图收回标准末端行表和普通历史。 -/
 theorem Co_pmax_condition_d.tape_terminal_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)

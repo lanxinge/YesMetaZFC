@@ -22,7 +22,7 @@ theorem provable_satisfies {𝒩 : Structure.{0,0,0,x} signature} (formula : Set
   rw [Delta0ProofGraph.provability_satisfies]
   apply exists_congr
   intro code
-  exact natural_graph_satisfies (𝒩 := 𝒩) ReducedProofPresentation.presentation.graph code _
+  balance [natural_graph_satisfies]
 
 /-- D2：实际普通可证明性在理论内部保持蕴涵。 -/
 theorem distribution (φ ψ : SetSentence) :

@@ -284,8 +284,7 @@ theorem cardinalLess_twoExponentiation
     rcases exists_compositionInjection hZF 𝕀
         hSourceBijection.1 hCantorInjection with
       ⟨toPower, hToPower⟩
-    exact exists_compositionInjection hZF 𝕀
-      hToPower hPowerToResult.1
+    balance [exists_compositionInjection, hPowerToResult.1]
   · intro hEquinumerous
     apply hCantor.2
     exact hκ.2.symm hZF 𝕀 |>.trans hZF 𝕀 <|

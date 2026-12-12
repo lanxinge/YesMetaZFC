@@ -28,8 +28,7 @@ theorem ol_rank_image_l {ω α X T : M.Domain} (hw : M.IsOmega ω)
   by_cases ne : ∃ x, M.mem x X
   · let kp := ZF.modelsKP z
     let kN := ZF.modelsKP Z
-    have eω := image_omega_l (hEN := Z.1) e inj full z (fun _ => KP.mem_minimal_exists_d kN) hw
-      (fun A => KP.difference_exists_d kN A (e ω))
+    have eω := image_omega_kp_l e inj full z kN hw
     obtain_dep ⟨c,R,mdl,rel⟩ := smdl_membership_l I z ne
     have sm : Smem_d I c X R := ⟨mdl,rel⟩
     have sm' := image_smem_l e inj full kp kN sm
@@ -151,8 +150,7 @@ theorem ol_small_extension_l {δ : M.Domain} (w : (N).Domain) (hw : M.IsOmega w.
   have wN : (N).IsOmega w := (Formula.satisfies_isOmega_iff _ .newest).mp
     ((smem_formula_l I s nX (Formula.isOmega .newest) ρ).mp
       ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l tr nX Z.1 w hw)))
-  have wL := image_omega_l (hEN := ZL.1) k ki kf zN (internal_foundation_l ON zN gN) wN
-    (fun A => KP.difference_exists_d (ZF.modelsKP ZL) A (k w))
+  have wL := image_omega_kp_l k ki kf zN (ZF.modelsKP ZL) wN
   refine ⟨k,kc,fun α oa T a => ?_⟩
   have αL := image_ordinal_l k ki kf zN.1 (internal_foundation_l ON zN gN) oa
   obtain_dep ⟨V,rV⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP ZL)) ZL αL

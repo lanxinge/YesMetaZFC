@@ -20,8 +20,7 @@ theorem second_incompleteness_internal_m :
 /-- 只假定原理论一致，原理论便不能证明已有的一致性句子。 -/
 theorem second_incompleteness_m
     (hT : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
-    ¬ Derives intrinsic_zfc_theory [] consistency :=
-  derivability_m.second_incompleteness_m
-    (loebSentence_m .falsum) (loeb_fixed_point_m .falsum) hT
+    ¬ Derives intrinsic_zfc_theory [] consistency := by
+  balance [derivability_m.second_incompleteness_m, loeb_fixed_point_m]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

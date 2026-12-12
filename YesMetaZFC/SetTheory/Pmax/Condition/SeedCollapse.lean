@@ -291,7 +291,7 @@ theorem co_seed_collapse_l {ω κ D c R P U J q t o F π B S j d : M.Domain}
   obtain_dep ⟨_,κ',κk,lt,fixed,read⟩ := co_seed_coordinates_l Z hw tr src κD oκ trY dst model.code map bij he comp coord
   have countY : M.CardinalLessOrEqual I Y ω := by
     obtain_dep ⟨i,injt⟩ := count
-    exact ZF.exists_compositionInjection Z I inv.1 injt
+    balance [ZF.exists_compositionInjection, inv.1]
   have step : Il_succ_d I ω c D R κ J U a Y T k :=
     ⟨q,κ,t,P,U,o,F,π,B,S,j,h,raw,archive,dst.1,bij,he,comp⟩
   exact_pack ⟨Y,a,T,k,κ',trY,dst,countY,mk,step,κk,lt,fixed,read⟩

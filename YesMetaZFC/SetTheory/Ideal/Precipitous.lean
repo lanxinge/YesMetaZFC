@@ -153,7 +153,7 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
       hu.1.2.2.1 Am A' hAmU hAmA' (hPart.2.1 A' hA'Wn).1.1
     obtain_dep ⟨C, hCU, hCAn, hCA'⟩ := hu.1.2.2.2 An A'
       ((hpos An).mpr (hPart.2.1 An hAnWn).1) hA'U
-    have heq : An = A' := hPart.unique_parent_l ((hpos C).mp hCU) hAnWn hA'Wn hCAn hCA'
+    have heq : An = A' := by balance [hPart.unique_parent_l, ((hpos C).mp hCU)]
     exact heq ▸ hAmA'
 
 /-- ZFDC 中，任何可测基数 κ 上都存在非主、κ-完备、正规且 precipitous 的理想。 -/
@@ -337,7 +337,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
         refine_pack ⟨d', hd'0, fun i j x' y' hm hx' hy' => ?_, u, x, A, p, ho_u, hkp_p, hkp_u⟩
         have hiω := (hd'0.bound_l hx').1
         have hjω := (hd'0.bound_l hy').1
-        exact hdesc i hiω j hjω hm x' y' hx' hy'
+        balance [hdesc]
       · rintro ⟨d', hd'0, hdesc, u, x, A, p, ho_u, hkp_p, hkp_u⟩
         exact_pack ⟨d', (hFωT_fn d').mpr hd'0, fun i _ j _ hm x' y' hx' hy' => hdesc i j x' y' hm hx' hy',
           u, x, A, p, ho_u, hkp_p, hkp_u⟩
@@ -510,7 +510,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
             subst i
             have heq := hd'.2.2 o hoω v (hd'.bound_l hjv).2 u₀ hu₀T hjv ho_u₀
             exact heq ▸ hRT_step
-          · exact hdesc' j' i u v hij' hj'u hjv
+          · balance [hdesc']
       have hmo_d'' : Rd_entry_d o u_prev d'' :=
         (read_d'' o u_prev).mpr ⟨hoω, (hφShift o u_prev).mpr (Or.inl ⟨ho, rfl⟩)⟩
       have hmSω : M.mem m S_ω :=

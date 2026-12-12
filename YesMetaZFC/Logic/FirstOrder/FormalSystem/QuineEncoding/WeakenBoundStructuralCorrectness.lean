@@ -102,8 +102,7 @@ private theorem term_weaken_bound_free_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
     rw [Formula.instantiateTop_abstractFreeTop]
@@ -129,8 +128,7 @@ private theorem term_weaken_bound_preserve_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
@@ -158,8 +156,7 @@ private theorem term_weaken_bound_shift_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
@@ -264,17 +261,9 @@ private theorem quote_term_weaken_bound_at_of_shape
       (Term.weakenBoundAt (introduced := introduced) prefixContext term) :
       SetOpenTerm [])
   · exact quote_term_code_mem_expression term
-  · exact quote_term_code_mem_expression
-      (Term.weakenBoundAt (introduced := introduced) prefixContext term)
+  · balance [quote_term_code_mem_expression, Term.weakenBoundAt]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact term_weaken_bound_scope
-      (numₘ((prefixContext ++ rest).length))
-      (numₘ(prefixContext.length))
-      (quote_term term : SetOpenTerm [])
-      (quote_term
-        (Term.weakenBoundAt (introduced := introduced) prefixContext term) :
-        SetOpenTerm [])
-      hVariable hSourceAt hTargetAt
+  · balance [term_weaken_bound_scope]
   · exact hShape
 
 private theorem quote_arguments_weaken_bound_at_of_shape
@@ -329,20 +318,9 @@ private theorem quote_arguments_weaken_bound_at_of_shape
       (Arguments.weakenBoundAt (introduced := introduced)
         prefixContext arguments) : SetOpenTerm [])
   · exact quote_arguments_code_mem_expression arguments
-  · exact quote_arguments_code_mem_expression
-      (Arguments.weakenBoundAt (introduced := introduced)
-        prefixContext arguments)
+  · balance [quote_arguments_code_mem_expression, Arguments.weakenBoundAt]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact term_list_weaken_bound_scope
-      (numₘ((prefixContext ++ rest).length))
-      (numₘ(sorts.length))
-      (numₘ(prefixContext.length))
-      (quote_arguments arguments : SetOpenTerm [])
-      (quote_arguments
-        (Arguments.weakenBoundAt (introduced := introduced)
-          prefixContext arguments) : SetOpenTerm [])
-      (finite_numeral_mem_expression (Γ := []) sorts.length)
-      hVariable hSourceAt hTargetAt
+  · balance [term_list_weaken_bound_scope, quote_arguments, finite_numeral_mem_expression, sorts.length]
   · exact hShape
 
 private theorem quote_bound_variable_weaken_bound_at
@@ -543,18 +521,9 @@ private theorem quote_hilbert_weaken_bound_at_of_shape
       (Formula.weakenBoundAt (introduced := introduced)
         prefixContext formula) : SetOpenTerm [])
   · exact quote_hilbert_code_mem_expression formula
-  · exact quote_hilbert_code_mem_expression
-      (Formula.weakenBoundAt (introduced := introduced)
-        prefixContext formula)
+  · balance [quote_hilbert_code_mem_expression, Formula.weakenBoundAt]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact formula_weaken_bound_scope
-      (numₘ((prefixContext ++ rest).length))
-      (numₘ(prefixContext.length))
-      (quote_hilbert formula : SetOpenTerm [])
-      (quote_hilbert
-        (Formula.weakenBoundAt (introduced := introduced)
-          prefixContext formula) : SetOpenTerm [])
-      hVariable hSourceAt hTargetAt
+  · balance [formula_weaken_bound_scope]
   · exact hShape
 
 private theorem quote_hilbert_neg_weaken_bound_at
@@ -779,8 +748,7 @@ private theorem quote_hilbert_relation_weaken_bound_at
                           (quote_term left : SetOpenTerm []),
                           (quote_term right : SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq relation arguments hKind]
-                    exact quote_membership_arguments_cons_eq
-                      relation arguments hKind left right hTypedArguments
+                    balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
                           (Arguments.weakenBoundAt
@@ -795,13 +763,7 @@ private theorem quote_hilbert_relation_weaken_bound_at
                     rw [quote_relation_membership_eq relation
                       (Arguments.weakenBoundAt
                         (introduced := introduced) prefixContext arguments) hKind]
-                    exact quote_membership_arguments_cons_eq
-                      relation (Arguments.weakenBoundAt
-                        (introduced := introduced) prefixContext arguments)
-                      hKind (Term.weakenBoundAt (introduced := introduced)
-                        prefixContext left)
-                      (Term.weakenBoundAt (introduced := introduced)
-                        prefixContext right) hTargetTyped
+                    balance [quote_membership_arguments_cons_eq]
                   apply quote_hilbert_weaken_bound_at_of_shape
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
                     syntax_transform_shape_condition

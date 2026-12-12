@@ -45,8 +45,8 @@ theorem pg_level_rank_l (hM : M.Models KPi) {T n Y : M.Domain} (ht : M.Transitiv
     obtain_dep ⟨hcT, hg⟩ := (hY c).mp hc
     refine ⟨hcT, ?_⟩
     rcases hg with ⟨a, _, hc, ha⟩ | ⟨k, a, _, b, _, d, _, hc, ha, hb, hd⟩
-    · exact ps_leaf_rank_l hM hh hc ha
-    · exact ps_node_rank_l hM hh hc (child ha) (child hb) (child hd)
+    · balance [ps_leaf_rank_l]
+    · balance [ps_node_rank_l, child]
   · rintro ⟨hcT, hc⟩
     apply (hY c).mpr
     refine ⟨hcT, ?_⟩

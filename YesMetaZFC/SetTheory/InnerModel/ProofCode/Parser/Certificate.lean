@@ -90,10 +90,10 @@ theorem pg_level_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T h Y : Term n) 
   apply Iff.trans ?_ (rc_value_sat_l hE pg_op_s (rd_seed_env_l (T.eval ρ)) (h.eval ρ) (Y.eval ρ))
   rfl
 
-theorem pg_level_exists_l (hM : M.Models KPi) (T n : M.Domain) : ∃ Y, Pg_level_d T n Y :=
-  rc_value_exists_l hM _ _ (pg_op_total_l (KPi.models_iff_l.mp hM).1 T) (pg_op_unique_l (KPi.models_iff_l.mp hM).1 T) n
-theorem pg_level_unique_l (hM : M.Models KPi) {T n Y Z : M.Domain} (hy : Pg_level_d T n Y) (hz : Pg_level_d T n Z) : Y = Z :=
-  rc_value_unique_l hM _ _ (pg_op_unique_l (KPi.models_iff_l.mp hM).1 T) hy hz
+theorem pg_level_exists_l (hM : M.Models KPi) (T n : M.Domain) : ∃ Y, Pg_level_d T n Y := by
+  balance [rc_value_exists_l, pg_op_total_l, (KPi.models_iff_l.mp hM).1, pg_op_unique_l]
+theorem pg_level_unique_l (hM : M.Models KPi) {T n Y Z : M.Domain} (hy : Pg_level_d T n Y) (hz : Pg_level_d T n Z) : Y = Z := by
+  balance [rc_value_unique_l, pg_op_unique_l, (KPi.models_iff_l.mp hM).1]
 
 theorem pg_level_equation_l (hM : M.Models KPi) {T n Y : M.Domain} (hy : Pg_level_d T n Y) :
     ∃ V, Pg_slice_d T V Y ∧ ∀ c, M.mem c V ↔ ∃ m, M.mem m n ∧ ∃ Z, Pg_level_d T m Z ∧ M.mem c Z := by

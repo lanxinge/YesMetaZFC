@@ -30,7 +30,7 @@ theorem map_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
   intro value hValue
   rw [Row.map_fields] at hValue
   obtain ⟨expr, _, rfl⟩ := List.mem_map.mp hValue
-  exact PureSourceHorn.expr_natural h𝒩 hv expr
+  balance [PureSourceHorn.expr_natural]
 
 theorem value_map {n : Nat} (values : Fin n → 𝒩.Carrier .set) (row : Row (ObjectHorn.Expr n)) :
     Value 𝒩 (row.map (exprValue 𝒩 values)) = exprValue 𝒩 values row.expr := by
@@ -48,7 +48,7 @@ theorem below_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
     {child parent : ObjectHorn.Expr n} (h : Below child parent) :
     mem 𝒩 (exprValue 𝒩 values child) (exprValue 𝒩 values parent) := by
   obtain_dep ⟨index, body, rfl, rfl, hi⟩ := h
-  exact expr_bound h𝒩 hv body hi
+  balance [expr_bound]
 
 /-- 只反演一条原规则；每个子行仍读取原内部轨迹。 -/
 theorem rule_ranked (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

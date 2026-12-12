@@ -213,16 +213,12 @@ theorem cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ : 
       (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 0) (.bound 9) (.bound 55) (.bound 44) (.bound 45)
       (.bound 49) (.bound 50) (.bound 51) (.bound 52) (.bound 53) (.bound 54) (.bound 56) (.bound 57) (.bound 58)
       (.bound 59) (.bound 60)).mp
-      exact (qs_tree_sat_l Z (cr_tree_root_closed_l true) ρ (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 0) (.bound 9)
-        (.bound 55) (.bound 44) (.bound 45) (.bound 49) (.bound 50) (.bound 51) (.bound 52) (.bound 53) (.bound 54)
-        (.bound 56) (.bound 57) (.bound 58) (.bound 59) (.bound 60) link.tree).mpr pos
+      balance [Iff.mpr _ pos, qs_tree_sat_l, (cr_tree_root_closed_l true), link.tree]
     · apply (@qs_tree_shape_l M (cr_tree_root_m false) (cr_tree_root_closed_l false) Z _ ρ
       (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 0) (.bound 9) (.bound 55) (.bound 44) (.bound 45)
       (.bound 49) (.bound 50) (.bound 51) (.bound 52) (.bound 53) (.bound 54) (.bound 56) (.bound 57) (.bound 58)
       (.bound 59) (.bound 61)).mp
-      exact (qs_tree_sat_l Z (cr_tree_root_closed_l false) ρ (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 0) (.bound 9)
-        (.bound 55) (.bound 44) (.bound 45) (.bound 49) (.bound 50) (.bound 51) (.bound 52) (.bound 53) (.bound 54)
-        (.bound 56) (.bound 57) (.bound 58) (.bound 59) (.bound 61) link.tree).mpr neg
+      balance [Iff.mpr _ neg, qs_tree_sat_l, (cr_tree_root_closed_l false), link.tree]
   have outer := v_transitive_l I rθ
   have wθ := outer X xθ ω wx
   have pθ := outer X xθ P p.property
@@ -252,8 +248,7 @@ theorem cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ : 
   have ground x := (gval_check_map_l O Z gen hb j jc x (j x)).mpr rfl
   let W := extension_l M Z P Q P G
   let ZW := preserves_zf_l O Z gen
-  have hw' := image_omega_l (hEN := ZW.1) j ji jf Z (internal_foundation_l O Z gen) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP ZW) D (j ω))
+  have hw' := image_omega_kp_l j ji jf Z (ZF.modelsKP ZW) hw
   have cover := cr_signed_extension_cover_l CM src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
     joint link params pos neg gen j ground
   have dc := ZFC.dc_l I CM hw
@@ -329,7 +324,7 @@ theorem cr_collapse_trees_l {ω η o κ δ ζ m : M.Domain}
     cr_initial_signed_l CM hw src tr cert wx χx ax ωχ reg str rV sub vX rel limδ rδ xδ
       meas.1 (meas.1.1.transitive χ χm ω ωχ) rW acc space fn ba sharp good pV qV O valid
   obtain_dep ⟨w₀,Wκ,hw₀,wκ,regκ,strκ,rκ,_⟩ := seq.woodin o κ row
-  have eq : w₀ = ω := Z.1.eq_of_same_members w₀ ω (fun n => ⟨hw₀.2 ω hw.1 n,hw.2 w₀ hw₀.1 n⟩)
+  have eq : w₀ = ω := hw₀.eq_l Z.1 hw
   subst w₀
   obtain_dep ⟨cκ,Rκ,srcκ,certκ⟩ := zc_inaccessible_l CM hw wκ regκ strκ rκ
   have δW := ZF.v_mem_l I Z rδ rκ δκ

@@ -76,7 +76,7 @@ theorem sc_indexed_transitive_rank_l {ω μ c Z R α V D ι : M.Domain}
         fun y hy => idx.functional y (hDt x hx y hy),
         fun y hy z hz => idx.injective y (hDt x hx y hy) z (hDt x hx z hz)⟩
       (fun y hy => (sat y).mp (ih y hy) (hDt x hx y hy))
-  exact sc_indexed_rank_l hZF hω hZ hm theory hμZ hαZ hne hVZ hv bound hDZ hιZ idx all
+  balance [sc_indexed_rank_l]
 
 /-- 内部不可数共尾性已蕴含极限性，只需排除空序数。 -/
 theorem sc_omega_bound_limit_l {ω c Z R α : M.Domain}
@@ -115,6 +115,6 @@ theorem sc_countable_function_rank_l {ω c Z R α V D σ η : M.Domain}
   refine ⟨hσV, sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hηZ hξ
     (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) hi) (fun p hp => ?_)⟩
   obtain_dep ⟨x, hx, y, hy, hxy⟩ := hn.1 p hp
-  exact hv.kpair_mem_l hZF hZ hVZ hl (ht σ hσV x hx) (hωV y hy) (hZ η hηZ p hp) hxy
+  balance [hv.kpair_mem_l, (ht σ hσV x hx), (hωV y hy), (hZ η hηZ p hp)]
 
 end YesMetaZFC.SetTheory.Internal

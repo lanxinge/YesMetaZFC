@@ -617,7 +617,7 @@ theorem Formula.weakenFree_eq_renameMapped
   apply Formula.substituteMapped_congr (hBound := fun _ => rfl)
   intro resultSort entry
   cases entry with
-  | here => exact Term.renameMapped_eq_substituteMapped _ _ replacement
+  | here => balance [Term.renameMapped_eq_substituteMapped]
   | there _ => rfl
 
 /-- 两层 free 弱化后，以次新变量打开最内层 binder 的 β 归约。 -/
@@ -940,8 +940,7 @@ end
     (replacement : Term σ bound free sort)
     (term : Term σ bound free resultSort) :
     (term.weakenFree sort).instantiateFreeTop replacement = term := by
-  exact Term.substitute_weakenFree_instantiateFreeTop
-    sort replacement term
+  balance [Term.substitute_weakenFree_instantiateFreeTop]
 
 /-- 参数列的顶部 free 实例化逐项执行。 -/
 @[simp] theorem Arguments.instantiateFreeTop_nil
@@ -1212,8 +1211,7 @@ theorem Formula.instantiateTop_abstractFreeTop_lift
         (replacement.weakenFree introduced) =
       term.weakenFree introduced := by
   rw [← Term.weakenFree_weakenBound introduced sort term]
-  exact Term.instantiateTop_weakenBound
-    (replacement.weakenFree introduced) (term.weakenFree introduced)
+  balance [Term.instantiateTop_weakenBound, replacement.weakenFree, term.weakenFree]
 
 /-- 两层 free weakening 后的 bound 顶部实例化仍直接恢复旧项。 -/
 @[simp] theorem Term.instantiateTop_weakenBound_two_weakenFree
@@ -1227,8 +1225,7 @@ theorem Formula.instantiateTop_abstractFreeTop_lift
           ((replacement.weakenFree first).weakenFree second)) =
       (term.weakenFree first).weakenFree second := by
   rw [← Term.weakenFree_weakenBound first sort term]
-  exact Term.instantiateTop_weakenBound_weakenFree
-    (replacement.weakenFree first) (term.weakenFree first)
+  balance [Term.instantiateTop_weakenBound_weakenFree, replacement.weakenFree, term.weakenFree]
 
 namespace VariableSubstitution
 
@@ -1352,7 +1349,7 @@ end
     (formula.weakenFree introduced).substituteFree
         (VariableSubstitution.liftFree introduced substitution) =
       (formula.substituteFree substitution).weakenFree introduced := by
-  exact Formula.substituteMapped_weakenFree_boundId introduced substitution formula
+  balance [Formula.substituteMapped_weakenFree_boundId]
 
 /-- bound 恒等的非恒等替换与 bound 顶部实例化交换。 -/
 @[simp] theorem Formula.substituteMapped_instantiateTop_boundId
@@ -1393,7 +1390,7 @@ end
       (body.substituteFree
         (VariableSubstitution.weakenBound sort substitution)).instantiateTop
           (replacement.substituteFree substitution) := by
-  exact Formula.substituteMapped_instantiateTop_boundId substitution replacement body
+  balance [Formula.substituteMapped_instantiateTop_boundId substitution]
 
 /-- free 替换与规范全称封闭交换。 -/
 @[simp] theorem Formula.substituteFree_forallFreeTop
@@ -1420,8 +1417,7 @@ end
         (VariableSubstitution.liftFree quantified
           (VariableSubstitution.instantiateFreeTop replacement))).forallFreeTop
             quantified := by
-  exact Formula.substituteFree_forallFreeTop
-    (VariableSubstitution.instantiateFreeTop replacement) body
+  balance [Formula.substituteFree_forallFreeTop, VariableSubstitution.instantiateFreeTop]
 
 /-- free 重命名与规范全称封闭交换，并保持专用重命名执行路径。 -/
 @[simp] theorem Formula.renameMapped_forallFreeTop
@@ -1507,8 +1503,7 @@ end
         (VariableSubstitution.liftFree quantified
           (VariableSubstitution.instantiateFreeTop replacement))).existsFreeTop
         quantified := by
-  exact Formula.substituteFree_existsFreeTop
-    (VariableSubstitution.instantiateFreeTop replacement) body
+  balance [Formula.substituteFree_existsFreeTop, VariableSubstitution.instantiateFreeTop]
 
 /-- free 重命名经替换执行与语法核的专用重命名路径一致。 -/
 @[simp] theorem Term.substituteFree_of_renaming

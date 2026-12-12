@@ -275,7 +275,7 @@ theorem Tg_raw_iteration_run_d.span_l
       have sub : M.MemberSubset j (v 6) := by
         intro z hz
         rcases (succ z).mp hz with hz | eq
-        · exact old.tree.diagram.order.ordinal.transitive n bound z hz
+        · balance [old.tree.diagram.order.ordinal.transitive]
         · exact (hZF.1.eq_of_same_members z n eq).symm ▸ bound
       have jm : M.mem j (w 7) := Structure.IsOrdinal.mem_of_properSubset hZF.1
         (KP.successor_isOrdinal (ZF.modelsKP hZF) (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) succ)
@@ -284,7 +284,7 @@ theorem Tg_raw_iteration_run_d.span_l
           KP.mem_irrefl_d (ZF.modelsKP hZF) (v 6) (sub (v 6) ((eq (v 6)).mpr e.1.predecessor_mem))⟩
         (KP.difference_exists_d (ZF.modelsKP hZF) j (w 7))
       exact eq ▸ (e'.1 j).mpr (Or.inl jm)
-  exact all i (h.recursion.1.bound_l hs).1 s m hs coord
+  balance [all, (h.recursion.1.bound_l hs).1]
 
 /-- 两轮的合并及所有有限框架均由同一实际运行生产。 -/
 theorem Tg_raw_iteration_run_d.frames_l

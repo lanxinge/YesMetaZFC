@@ -110,15 +110,10 @@ theorem la_model_all_l {M : Structure.{u}} (hZF : M.Models ZF) {S : M.Domain} (t
   intro x
   obtain_dep ⟨a,V,⟨oa,hV⟩,xV⟩ := x.property
   let a₀ : N.Domain := ⟨a,la_ordinal_l S hM ts oa⟩
-  let σ : Env N 1 := ⟨fun _ => a₀,fun _ => a₀⟩
-  let τ : Env M 1 := image_env_l e σ
-  have oa₀ : M.IsOrdinal (Definitional.Term.eval τ (.newest : Term 1)) := oa
-  have ord : N.IsOrdinal a₀ := (KP.ord0_sat_l (ZF.modelsKP native) σ .newest).mp
-    ((delta0_image_l e inj full (KP.ord0_delta_l .newest) σ).mpr
-      ((KP.ord0_sat_l (ZF.modelsKP hZF) τ .newest).mpr oa₀))
+  have ord : N.IsOrdinal a₀ :=
+    (Model.Forcing.Internal.image_ordinal_kp_iff_l e inj full (ZF.modelsKP native) (ZF.modelsKP hZF)).mpr oa
   obtain ⟨U,hU⟩ := ja_value_exists_l S₀ (ZF.models_kpi_l native) a₀
-  have up : Ja_value_d (M := M) S a U.val :=
-    ja_value_image_l (M := N) (N := M) e inj full (S := S₀) (α := a₀) (Y := U) hU
+  have up : Ja_value_d (M := M) S a U.val := by balance [ja_value_image_l]
   have eq := ja_value_unique_l S hM hV up
   exact ⟨a₀,U,⟨ord,hU⟩,show M.mem x.val U.val from eq ▸ xV⟩
 

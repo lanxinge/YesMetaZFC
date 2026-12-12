@@ -77,7 +77,7 @@ theorem il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P : M.Domain}
     refine_pack ⟨a'.2.1,a'.2.2,f'.2.1,f'.2.2,?_,?_,?_⟩
     · intro i n k c₀ X₀ R₀ d₀ Y₀ S₀ ia ik ic id xc yd
       rcases split i ((a'.2.2 i).mpr ⟨n,ia⟩) with hi | rfl
-      · exact h.row i n k c₀ X₀ R₀ d₀ Y₀ S₀ (old hi as ia) (old hi fs ik) (old hi models₁ ic) (old hi models₂ id) xc yd
+      · balance [h.row, old]
       · have en := tip h.marker_domain as ia
         have ek := tip h.factor_domain fs ik
         have ec := tip small.model_domain models₁ ic
@@ -90,7 +90,7 @@ theorem il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P : M.Domain}
       rcases split j ((a'.2.2 j).mpr ⟨b,jb⟩) with hj | hj
       · have g₀ := old_map hj maps₂ ig
         have hi := (large.order.bound i j (large.map_bound_l Z g₀)).1
-        exact h.marker_move i j g a b g₀ (old hi as ia) (old hj as jb)
+        balance [h.marker_move, old]
       · subst j
         have eb := tip h.marker_domain as jb
         subst b
@@ -107,7 +107,7 @@ theorem il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P : M.Domain}
       rcases split j ((f'.2.2 j).mpr ⟨b,jb⟩) with hj | hj
       · have g₀ := old_map hj maps₁ ig
         have hi := (small.order.bound i j (small.map_bound_l Z g₀)).1
-        exact h.commute i j g k a b g₀ (old_map hj maps₂ ik) (old hi fs ia) (old hj fs jb) x y z w xy xz zw
+        balance [h.commute, (old_map hj maps₂ ik), (old hi fs ia), (old hj fs jb)]
       · subst j
         have eb := tip h.factor_domain fs jb
         subst b

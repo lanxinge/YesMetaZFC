@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectLogicalAxiom
 
 /-! # 当前 Hilbert 公理证书的局部接受完备性 -/
@@ -49,88 +50,88 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     checked (nodeValue 0 [free.length, treeValue (LogicalAxiomEncode.encode certificate), treeValue (SyntaxEncode.formula formula)]) = true := by
   cases certificate with
   | implication_distribution a1 a2 a3 =>
-    have h := accept_shape rule0 (by simp [shapes]) _
+    have h := accept_shape rule0 (by table_mem) _
       (formula_queries_accept (fun i : Fin 3 => [a1, a2, a3][i]))
     exact h
   | self_implication a1 =>
-    have h := accept_shape rule1 (by simp [shapes]) _
+    have h := accept_shape rule1 (by table_mem) _
       (formula_queries_accept (fun i : Fin 1 => [a1][i]))
     exact h
   | weakening a1 a2 =>
-    have h := accept_shape rule2 (by simp [shapes]) _
+    have h := accept_shape rule2 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | contradiction a1 a2 =>
-    have h := accept_shape rule3 (by simp [shapes]) _
+    have h := accept_shape rule3 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | classical a1 =>
-    have h := accept_shape rule4 (by simp [shapes]) _
+    have h := accept_shape rule4 (by table_mem) _
       (formula_queries_accept (fun i : Fin 1 => [a1][i]))
     exact h
   | explosion a1 a2 =>
-    have h := accept_shape rule5 (by simp [shapes]) _
+    have h := accept_shape rule5 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | case_analysis a1 a2 =>
-    have h := accept_shape rule6 (by simp [shapes]) _
+    have h := accept_shape rule6 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | truth_intro  =>
-    have h := accept_shape rule7 (by simp [shapes]) _
+    have h := accept_shape rule7 (by table_mem) _
       (formula_queries_accept (free := free) (fun i : Fin 0 => Fin.elim0 i))
     exact h
   | falsum_elimination a1 =>
-    have h := accept_shape rule8 (by simp [shapes]) _
+    have h := accept_shape rule8 (by table_mem) _
       (formula_queries_accept (fun i : Fin 1 => [a1][i]))
     exact h
   | negation_intro a1 =>
-    have h := accept_shape rule9 (by simp [shapes]) _
+    have h := accept_shape rule9 (by table_mem) _
       (formula_queries_accept (fun i : Fin 1 => [a1][i]))
     exact h
   | negation_elimination a1 =>
-    have h := accept_shape rule10 (by simp [shapes]) _
+    have h := accept_shape rule10 (by table_mem) _
       (formula_queries_accept (fun i : Fin 1 => [a1][i]))
     exact h
   | conjunction_intro a1 a2 =>
-    have h := accept_shape rule11 (by simp [shapes]) _
+    have h := accept_shape rule11 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | conjunction_elim_left a1 a2 =>
-    have h := accept_shape rule12 (by simp [shapes]) _
+    have h := accept_shape rule12 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | conjunction_elim_right a1 a2 =>
-    have h := accept_shape rule13 (by simp [shapes]) _
+    have h := accept_shape rule13 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | disjunction_intro_left a1 a2 =>
-    have h := accept_shape rule14 (by simp [shapes]) _
+    have h := accept_shape rule14 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | disjunction_intro_right a1 a2 =>
-    have h := accept_shape rule15 (by simp [shapes]) _
+    have h := accept_shape rule15 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | disjunction_elimination a1 a2 a3 =>
-    have h := accept_shape rule16 (by simp [shapes]) _
+    have h := accept_shape rule16 (by table_mem) _
       (formula_queries_accept (fun i : Fin 3 => [a1, a2, a3][i]))
     exact h
   | biconditional_intro a1 a2 =>
-    have h := accept_shape rule17 (by simp [shapes]) _
+    have h := accept_shape rule17 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | biconditional_elim_left a1 a2 =>
-    have h := accept_shape rule18 (by simp [shapes]) _
+    have h := accept_shape rule18 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | biconditional_elim_right a1 a2 =>
-    have h := accept_shape rule19 (by simp [shapes]) _
+    have h := accept_shape rule19 (by table_mem) _
       (formula_queries_accept (fun i : Fin 2 => [a1, a2][i]))
     exact h
   | forall_specialization sort body point =>
     cases ‹SetSort›
-    have h := accept_shape rule20 (by simp [shapes])
+    have h := accept_shape rule20 (by table_mem)
       (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula body), treeValue (SyntaxEncode.term point), treeValue (SyntaxEncode.formula (body.instantiateTop point))][i])
       (by
         intro query hQuery
@@ -143,7 +144,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     exact h
   | forall_distribution sort a b =>
     cases ‹SetSort›
-    have h := accept_shape rule21 (by simp [shapes])
+    have h := accept_shape rule21 (by table_mem)
       (fun i : Fin 5 => [free.length, treeValue (SyntaxEncode.formula a), treeValue (SyntaxEncode.formula b), treeValue (SyntaxEncode.formula a.abstractFreeTop), treeValue (SyntaxEncode.formula b.abstractFreeTop)][i])
       (by
         intro query hQuery
@@ -157,7 +158,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     exact h
   | vacuous_forall sort body =>
     cases ‹SetSort›
-    have h := accept_shape rule22 (by simp [shapes])
+    have h := accept_shape rule22 (by table_mem)
       (fun i : Fin 2 => [free.length, treeValue (SyntaxEncode.formula body)][i])
       (by
         intro query hQuery
@@ -168,7 +169,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     simpa [rule22, Expr.eval] using h
   | exists_introduction sort body point =>
     cases ‹SetSort›
-    have h := accept_shape rule23 (by simp [shapes])
+    have h := accept_shape rule23 (by table_mem)
       (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula body), treeValue (SyntaxEncode.term point), treeValue (SyntaxEncode.formula (body.instantiateTop point))][i])
       (by
         intro query hQuery
@@ -181,7 +182,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     exact h
   | exists_elimination sort body conclusion =>
     cases ‹SetSort›
-    have h := accept_shape rule24 (by simp [shapes])
+    have h := accept_shape rule24 (by table_mem)
       (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula body), treeValue (SyntaxEncode.formula conclusion), treeValue (SyntaxEncode.formula body.abstractFreeTop)][i])
       (by
         intro query hQuery
@@ -198,7 +199,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     simpa using h
   | equality_substitution sort left right body =>
     cases ‹SetSort›
-    have h := accept_shape rule25 (by simp [shapes])
+    have h := accept_shape rule25 (by table_mem)
       (fun i : Fin 6 => [free.length, treeValue (SyntaxEncode.term left), treeValue (SyntaxEncode.term right), treeValue (SyntaxEncode.formula body), treeValue (SyntaxEncode.formula (body.instantiateTop left)), treeValue (SyntaxEncode.formula (body.instantiateTop right))][i])
       (by
         intro query hQuery
@@ -213,7 +214,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
     exact h
   | equality_reflexivity point =>
     cases ‹SetSort›
-    have h := accept_shape rule26 (by simp [shapes])
+    have h := accept_shape rule26 (by table_mem)
       (fun i : Fin 2 => [free.length, treeValue (SyntaxEncode.term point)][i])
       (by
         intro query hQuery

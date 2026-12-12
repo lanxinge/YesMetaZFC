@@ -69,8 +69,7 @@ theorem not_regular {ℳ : Structure.{u}}
   have hEq : cf = κ := by
     exact IsCofinality.eq hCofinality hRegular
   subst cf
-  exact hRegular.isCardinal.1.wellOrder.linear.irrefl
-    κ hcfκ hcfκ
+  balance [hRegular.isCardinal.1.wellOrder.linear.irrefl]
 end IsSingularCardinal
 end Structure
 namespace Definitional

@@ -26,9 +26,12 @@ structure Di_limit_d (A p T R q C S : M.Domain) : Prop where
   bounded : ∀ B D, Rd_entry_d B D S → M.mem B C ∧ M.mem D C
   graph : ∀ s, M.mem s S → ∃ B D, KPair_d M s B D
 
+set_predicate Di_classes_d / di_classes_m (A T q) in M :=
+  ⟪∀ x B, rd_entry_sat_l(x, B, q) ↔ x ∈ A ∧ (∀ y, y ∈ B ↔ y ∈ A ∧ Di_eq_d(T, x, y))⟫
+
 /-- 共同后继的见证由带标号载体界定。规范直极限只使用 KP 的实际关系和商图。 -/
-theorem di_limit_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
-    (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S := by
+theorem di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
+    (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S ∧ Di_classes_d A T q := by
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => T),fun _ => A⟩
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
@@ -45,6 +48,10 @@ theorem di_limit_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
     fun x y z hxy hyz => (spec x z).mpr ⟨((spec x y).mp hxy).1, ((spec y z).mp hyz).2.1,
       h.eq_trans_l ((spec x y).mp hxy).2.2 ((spec y z).mp hyz).2.2⟩⟩
   obtain_dep ⟨q, C, hq⟩ := qt_map_exists_kp_l K A E
+  have classes : Di_classes_d A T q := by
+    intro x B
+    exact (hq.classes x B).trans (and_congr_right fun hx => forall_congr' fun y =>
+      iff_congr Iff.rfl ((and_congr_right fun hy => (spec x y).trans ((and_iff_right hx).trans (and_iff_right hy)))))
   have kernel x y B D (hx : Rd_entry_d x B q) (hy : Rd_entry_d y D q) : B = D ↔ Di_eq_d T x y :=
     (hq.kernel_l K.1 equiv hx hy).trans ((spec x y).trans
       ⟨fun hh => hh.2.2, fun hh => ⟨(hq.function.bound_l hx).1, (hq.function.bound_l hy).1, hh⟩⟩)
@@ -73,8 +80,8 @@ theorem di_limit_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
         (h.index.bound_l vi).1,ui,vi,xu,yv,uv⟩
   obtain_dep ⟨S,hS⟩ := rw_rel_exists_l K ψ η C
   have hs (B D : M.Domain) := hS.entry_l K (x := B) (y := D)
-  refine_pack ⟨q, C, S, hq.function, hq.range, kernel, fun x y B D hx hy => ?_,
-    fun B D hBD => ⟨((hs B D).mp hBD).1, ((hs B D).mp hBD).2.1⟩,?_⟩
+  refine ⟨q, C, S, ⟨hq.function, hq.range, kernel, fun x y B D hx hy => ?_,
+    fun B D hBD => ⟨((hs B D).mp hBD).1, ((hs B D).mp hBD).2.1⟩, ?_⟩, classes⟩
   rotate_left 1
   · intro s ss
     obtain_dep ⟨b,_,d,_,tag,_⟩ := (hS s).mp ss
@@ -83,6 +90,45 @@ theorem di_limit_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
       ⟨fun ⟨_, _, a, b, ha, hb, hab⟩ => (h.rel_congr_l ((kernel a x B B ha hx).mp rfl)
           ((kernel b y D D hb hy).mp rfl)).mp hab,
         fun hxy => ⟨(hq.function.bound_l hx).2, (hq.function.bound_l hy).2, x, y, hx, hy, hxy⟩⟩)
+
+theorem di_limit_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
+    (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S := by
+  obtain_dep ⟨q, C, S, hq, _⟩ := di_canonical_limit_l K h
+  exact ⟨q, C, S, hq⟩
+
+/-- 等价和关系的逐点一致性唯一确定整个规范商。 -/
+theorem di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C' S' : M.Domain}
+    (h : Di_limit_d A p T R q C S) (h' : Di_limit_d A p' T' R' q' C' S')
+    (c : Di_classes_d A T q) (c' : Di_classes_d A T' q')
+    (eq : ∀ x y, Di_eq_d T x y ↔ Di_eq_d T' x y)
+    (rel : ∀ x y, Di_rel_d p T R x y ↔ Di_rel_d p' T' R' x y) : q = q' ∧ C = C' ∧ S = S' := by
+  let I := kp_pair_l k
+  have qeq := h.projection.ext_l k.1 h'.projection fun x hx => by
+    obtain_dep ⟨B, _, xb⟩ := h.projection.2.1 x hx
+    have test := ((c x B).mp xb).2
+    exact ⟨B, xb, (c' x B).mpr ⟨hx, fun y => (test y).trans (and_congr_right fun _ => eq x y)⟩⟩
+  subst q'
+  have ceq := k.1.eq_of_same_members C C' fun B => (h.range B).trans (h'.range B).symm
+  have same B D : Rd_entry_d B D S ↔ Rd_entry_d B D S' := by
+    constructor
+    · intro bd
+      obtain_dep ⟨x, xb⟩ := (h.range B).mp (h.bounded B D bd).1
+      obtain_dep ⟨y, yd⟩ := (h.range D).mp (h.bounded B D bd).2
+      exact (h'.relation x y B D xb yd).mpr ((rel x y).mp ((h.relation x y B D xb yd).mp bd))
+    · intro bd
+      obtain_dep ⟨x, xb⟩ := (h'.range B).mp (h'.bounded B D bd).1
+      obtain_dep ⟨y, yd⟩ := (h'.range D).mp (h'.bounded B D bd).2
+      exact (h.relation x y B D xb yd).mpr ((rel x y).mpr ((h'.relation x y B D xb yd).mp bd))
+  refine ⟨rfl, ceq, k.1.eq_of_same_members _ _ fun t => ?_⟩
+  constructor
+  · intro ht
+    obtain_dep ⟨B, D, td⟩ := h.graph t ht
+    obtain_dep ⟨r, rd, hr⟩ := (same B D).mp ⟨t, td, ht⟩
+    exact I.unique rd td ▸ hr
+  · intro ht
+    obtain_dep ⟨B, D, td⟩ := h'.graph t ht
+    obtain_dep ⟨r, rd, hr⟩ := (same B D).mpr ⟨t, td, ht⟩
+    exact I.unique rd td ▸ hr
 
 theorem di_limit_exists_l (hZF : M.Models ZF) {J L A p T R : M.Domain}
     (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S :=
@@ -305,7 +351,7 @@ theorem di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S : M.Domain}
       have e := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 n x' x hnx' hnx
       exact h.unique x y z k ((hB y).mp hyB).2 ((hB z).mp hzB).2 hxy (e ▸ hxz))
     (fun n y _ hy => ((sat n y).mp hy).1)
-  apply wf_no_desc_l hZF hω wb (fn0_of_function_l (ZF.modelsKP hZF) hg)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro n m y z hnm hny hmz
   obtain_dep ⟨hyB, x, hnx, hxy⟩ := (sat n y).mp ((spec n y).mp hny).2
   obtain_dep ⟨hzB, v, hmv, hvz⟩ := (sat m z).mp ((spec m z).mp hmz).2
@@ -954,7 +1000,7 @@ theorem di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f : M.Doma
       refine (sat m).mpr ⟨k, hk, h.order.trans i₀ i k h₀i hik, fun a ha E haE => ?_⟩
       rcases (hs a).mp ha with ha | ha
       · obtain_dep ⟨y, hyi, hyE⟩ := bound a ha E haE
-        exact push hyi hik hyE
+        balance [push]
       · have ea := hZF.1.eq_of_same_members a n ha
         have eB := hf.2.2 n hn B hB E (hf.bound_l haE).2 hnB (ea ▸ haE)
         exact eB ▸ push hxj hjk hxB

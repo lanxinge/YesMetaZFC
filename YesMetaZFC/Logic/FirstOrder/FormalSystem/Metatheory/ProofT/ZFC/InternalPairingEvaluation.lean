@@ -50,15 +50,15 @@ theorem successor_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
 
 theorem successor_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input : SetOpenTerm free} (hi : TermEvaluates env values input) : TermEvaluates env values Sₘ(input) :=
-  binary_term_evaluation h𝒩 env values hv successorOperation (successor_binary_evaluation h𝒩) hi hi
+    {input : SetOpenTerm free} (hi : TermEvaluates env values input) : TermEvaluates env values Sₘ(input) := by
+  balance [binary_term_evaluation, successor_binary_evaluation]
 
 theorem numeral_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) (n : Nat) :
     TermEvaluates env values (numₘ(n) : SetOpenTerm free) := by
   induction n with
-  | zero => exact zero_evaluation h𝒩 env values hv
-  | succ n ih => exact successor_term_evaluation h𝒩 env values hv ih
+  | zero => balance [zero_evaluation]
+  | succ n ih => balance [successor_term_evaluation]
 
 theorem arithmetic_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation) :
     BinaryEvaluates 𝒩 (operationTerm operation) := by
@@ -67,14 +67,14 @@ theorem arithmetic_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_t
   · rw [operation_value]; exact (PureSourceArithmetic.specification h𝒩 operation hl hr).1
   · intro first second result hf hFirst hs hSecond ho hResult
     rw [operation_value] at hResult
-    exact arithmetic_evaluation h𝒩 operation left right first second result hl hr hf hFirst hs hSecond ho hResult
+    balance [arithmetic_evaluation]
 
 theorem arithmetic_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (operation : ArithmeticOperation) {left right : SetOpenTerm free}
     (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
-    TermEvaluates env values (ObjectNumeralEvaluation.termAt (operationTerm operation) left right) :=
-  binary_term_evaluation h𝒩 env values hv _ (arithmetic_binary_evaluation h𝒩 operation) hl hr
+    TermEvaluates env values (ObjectNumeralEvaluation.termAt (operationTerm operation) left right) := by
+  balance [binary_term_evaluation, arithmetic_binary_evaluation]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
 end _merged_0_InternalArithmeticTerms
@@ -177,8 +177,8 @@ theorem pairing_branch_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
     ProvableCode 𝒩 (evaluationCode 𝒩 pairingOperation first second result) := by
   let values := evaluationValues first second result
   have hv := evaluation_numeralValues hl hr (pairing_spec h𝒩 hl hr).1 hf hs ho hFirst hSecond hResult
-  have hL : ProvableCode 𝒩 (formula 𝒩 values pairingLeftNatural) := natural h𝒩 hl hf hFirst
-  have hR : ProvableCode 𝒩 (formula 𝒩 values pairingRightNatural) := natural h𝒩 hr hs hSecond
+  have hL : ProvableCode 𝒩 (formula 𝒩 values pairingLeftNatural) := by balance [natural]
+  have hR : ProvableCode 𝒩 (formula 𝒩 values pairingRightNatural) := by balance [natural]
   have hOrder := order h𝒩 hl hr hf hs hFirst hSecond
   have hG : ProvableCode 𝒩 (formula 𝒩 values ((pairingGuard lower).weakenFree SetSort.set)) := by
     cases lower
@@ -190,7 +190,7 @@ theorem pairing_branch_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   have hP : ProvableCode 𝒩 (formula 𝒩 values (ObjectNumeralEvaluation.body (pairingPolynomial lower))) := by
     change ProvableCode 𝒩 (evaluationCode 𝒩 (pairingPolynomial lower) first second result)
     rw [evaluationCode_eq]
-    exact hPoly.2 result ho hg
+    balance [hPoly.2]
   exact values_modus_ponens (values := values) h𝒩 (ObjectNumeralEvaluation.body (pairingPolynomial lower)) _ hv hP
     (values_modus_ponens (values := values) h𝒩 ((pairingGuard lower).weakenFree SetSort.set) _ hv hG
       (values_modus_ponens (values := values) h𝒩 pairingRightNatural _ hv hR
@@ -210,8 +210,8 @@ theorem pairing_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : B
 theorem pairing_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {left right : SetOpenTerm free} (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
-    TermEvaluates env values (godel_pairing_term left right) :=
-  binary_term_evaluation h𝒩 env values hv pairingOperation (pairing_evaluation h𝒩) hl hr
+    TermEvaluates env values (godel_pairing_term left right) := by
+  balance [binary_term_evaluation, pairing_evaluation]
 
 theorem pairing_evaluation_derives : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.forallNatural

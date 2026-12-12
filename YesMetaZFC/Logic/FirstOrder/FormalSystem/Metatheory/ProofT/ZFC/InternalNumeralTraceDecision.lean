@@ -55,8 +55,7 @@ theorem numeral_trace_negative (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => third)) template.body :=
     ObjectCodeInstantiation.binary_template (node 𝒩) values template traceInput traceOutput
   have hKnown := hk.symm ▸ numeral_trace_positive h𝒩 hi ha hf ht hFirst hThird hActual
-  have hDifferent : ProvableCode 𝒩 (formula 𝒩 values traceDifferent) :=
-    unequal h𝒩 ho ha hs ht hSecond hThird hne
+  have hDifferent : ProvableCode 𝒩 (formula 𝒩 values traceDifferent) := by balance [unequal]
   have h := values_modus_ponens (values := values) h𝒩 traceDifferent traceRejected hv hDifferent
     (values_modus_ponens (values := values) h𝒩 traceKnown _ hv hKnown
       (values_modus_ponens (values := values) h𝒩 (traceOutput ∈ₘ ωₘ) _ hv (natural h𝒩 ha ht hThird)
@@ -90,7 +89,7 @@ theorem numeral_trace_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       intro h
       apply hg
       rw [ObjectNumeralTraceReflection.template_apply]
-      exact (PureSourceNumeralSyntax.satisfies env input output).mpr h
+      balance [Iff.mpr, PureSourceNumeralSyntax.satisfies]
     exact transfer false input output hi ho hf hs hFirst hSecond
       (numeral_trace_negative h𝒩 hi.1 ho.1 hf hs hFirst hSecond hg)
 

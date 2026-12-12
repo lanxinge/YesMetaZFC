@@ -35,10 +35,8 @@ theorem ct_ordinal_dominates_l
   let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic)
   let k := ZF.modelsKP ZE
   let s := ZF.modelsKP ZN
-  have abs (p : (N).Domain) : (N).IsOrdinal p ↔ (E).IsOrdinal (π p) := by
-    let ρ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
-    exact (KP.ord0_sat_l s ρ .newest).symm.trans
-      ((delta0_image_l π pi pf (KP.ord0_delta_l _) ρ).trans (KP.ord0_sat_l k _ .newest))
+  have abs (p : (N).Domain) : (N).IsOrdinal p ↔ (E).IsOrdinal (π p) :=
+    image_ordinal_kp_iff_l π pi pf s k
   have old (a : M.Domain) (oa : M.IsOrdinal a) (p : (N).Domain)
       (ip : Ft_image_d Z order generic a p) : (N).IsOrdinal p := by
     let φ : Formula 1 1 := KP.ord0_m .newest
@@ -48,8 +46,8 @@ theorem ct_ordinal_dominates_l
       ((ft_project_elementary_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic
         φ (by decide) ρ σ (fun _ => ip)).mpr ((KP.ord0_sat_l (ZF.modelsKP Z) ρ .newest).mpr oa))
   obtain_dep ⟨d,gd⟩ := generic.inhabited
-  have oE (a : M.Domain) (oa : M.IsOrdinal a) : (E).IsOrdinal (e a) :=
-    image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z generic) oa
+  have oE (a : M.Domain) (oa : M.IsOrdinal a) : (E).IsOrdinal (e a) := by
+    balance [image_ordinal_l, internal_foundation_l, Z.1]
   obtain_dep ⟨β,oβ,su⟩ := KP.ordinal_successor_l (ZF.modelsKP Z) oα
   obtain_dep ⟨u,iu⟩ := ft_image_total_l Z order generic β
   obtain_dep ⟨θ,W,jW,dθ,reg,rW,image,hu,_⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic u u
@@ -199,7 +197,7 @@ theorem ct_rank_height_bound_l
   have hsub : (E).MemberSubset (π p) U := fun x hx => is.transitive v vU x (eq ▸ hx)
   have bound : (E).CardinalLessOrEqual J (π p) (e μ) := by
     obtain_dep ⟨p',ip'⟩ := ZF.exists_inclusionInjection ZE J hsub
-    exact ZF.exists_compositionInjection ZE J ip' mi
+    balance [ZF.exists_compositionInjection]
   have μeκ := (image_member_l e ei ef).mpr μκ
   rcases eReg.isCardinal.1.trichotomy ZE.1 ord (KP.difference_exists_d k)
     (KP.intersection_exists_d k (e κ) (π p)) with same | small | below

@@ -185,7 +185,7 @@ theorem wt_eval_unique_l (hE : Extensional M) {T K : M.Domain}
     subst r
     have e := I.unique hp hq
     subst q
-    exact hK.2 p x y hx hy
+    balance [hK.2]
 
 theorem wt_eval_bound_l {T X D K : M.Domain} (hK : M.IsSetFunctionFromTo I K D X)
     {G : Type v} (v : G → M.Domain) (hv : ∀ a, M.mem (v a) X)

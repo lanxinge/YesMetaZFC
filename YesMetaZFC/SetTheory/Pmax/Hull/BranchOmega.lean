@@ -78,7 +78,7 @@ theorem mb_collapse_hartogs_l {ω ω' θ K c R N d S j κ κ' : M.Domain} (hw : 
   let φ := mb_hartogs_m (.bound (0 : Fin 2)) (.bound 1)
   have graph : ∀ i, Rd_entry_d (η.bound i).val (ρ.bound i).val j :=
     Fin.cases kk (Fin.cases ww (fun i => Fin.elim0 i))
-  have trueK : Formula.satisfies ρ φ := mb_h_hartogs_l CM hw lim wθ hK hk wk _
+  have trueK : Formula.satisfies ρ φ := by balance [mb_h_hartogs_l]
   have trueN := (smap_source_l I Z hw src.1 dst.1 map φ (mb_hartogs_m_freeClosed _ _ rfl rfl)
     η ⟨ρ.bound,ρ.free⟩ graph).mpr ((smem_formula_l I dst nk φ ρ).mp trueK)
   have wK : (rt_model_l K nk).IsOmega ⟨ω,wk⟩ :=

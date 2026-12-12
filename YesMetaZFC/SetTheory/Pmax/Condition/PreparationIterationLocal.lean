@@ -78,8 +78,7 @@ theorem co_preparation_iteration_local_l {ω μ σ θ H c S N d T j : M.Domain}
     (O : Cond_order_d (smdl_structure_l I (R := T) src.1.2.1) Q R z)
     {G : (smdl_structure_l I (R := T) src.1.2.1).Domain → Prop}
     (g : Generic_d (smdl_structure_l I (R := T) src.1.2.1) Q R z G) (bg : G b) :
-    (ext_structure_l (il_weak_names_l kp wf Q) G).SatisfiesSentence il_local_s :=
-  co_large_slice_sentence_collapse_l CM hw wσ μσ strong cf layer src dst map qj rj zj bj O' bQ bz size
-    kp sep wf O g bg il_local_s co_iteration_local_valid_l
+    (ext_structure_l (il_weak_names_l kp wf Q) G).SatisfiesSentence il_local_s := by
+  balance [co_large_slice_sentence_collapse_l, co_iteration_local_valid_l]
 
 end YesMetaZFC.SetTheory.Pmax

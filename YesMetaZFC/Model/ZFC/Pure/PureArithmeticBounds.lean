@@ -132,7 +132,7 @@ theorem mul_left (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (arithmetic_correct hℳ .multiplication hLeft hRight) (arithmetic_correct hℳ .multiplication hRight hLeft)
   change mul hℳ left right = mul hℳ right left at hComm
   rw [hComm]
-  exact mul_right hℳ hRight hLeft hPositive
+  balance [mul_right]
 
 theorem exponent_product_indices (hℳ : Theory.Models ℳ theory)
     {leftBase leftIndex rightBase rightIndex : Carrier ℳ}

@@ -33,14 +33,16 @@ noncomputable def interpretation : Interpretation S ℒ where
   relation := PureDifferenceStage.interpretation.relation
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case naturalAddition | naturalMultiplication | naturalExponentiation =>
-    cases args with | cons left tail =>
-    cases tail with | cons right tail =>
-    cases tail
-    exact PureOrdinalArithmetic.functional hℳ _ left right
-  all_goals exact PureDifferenceStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip
+    [.naturalAddition, .naturalMultiplication, .naturalExponentiation]
+    (PureDifferenceStage.functional hℳ) ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_, ?_⟩ <;> intro args
+    all_goals
+      cases args with | cons left tail =>
+      cases tail with | cons right tail =>
+      cases tail
+      balance [PureOrdinalArithmetic.functional]
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
@@ -86,8 +88,8 @@ theorem arithmetic_correct (hℳ : Theory.Models ℳ theory) (operation : Operat
 
 theorem arithmetic_closed (hℳ : Theory.Models ℳ theory) (operation : Operation)
     {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
-    membership ℳ (arithmetic hℳ operation left right) (omega hℳ) :=
-  PureOrdinalArithmetic.closed hℳ operation hLeft hRight (arithmetic_correct hℳ operation hLeft hRight)
+    membership ℳ (arithmetic hℳ operation left right) (omega hℳ) := by
+  balance [PureOrdinalArithmetic.closed, arithmetic_correct]
 
 noncomputable def step (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right current : Carrier ℳ) : Carrier ℳ :=
   match operation with

@@ -81,7 +81,7 @@ theorem rk_domain_omega (em : EM) : rk_domain V.omega.{u} := by
     rintro t ⟨i, hi⟩
     exact .inr (.inl ⟨i.down, rk_child V.omega i, hi⟩)
   · obtain ⟨i, hi⟩ := rk_not_le em hn
-    exact finite i.down r hi
+    balance [finite]
 
 /-- 第一个不可达高度以下恰为模型的量词域。 -/
 theorem rk_domain_cut (em : EM) {r : V.{u}} (h : rk_min (fun a => ¬ rk_good a) r) (x : V.{u}) :

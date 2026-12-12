@@ -99,7 +99,7 @@ theorem er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R : M.Dom
       M.CardinalLessOrEqual I B ω := by
     obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I sub
     obtain_dep ⟨g, hg⟩ := cd
-    exact ZF.exists_compositionInjection hZF I hf hg
+    balance [ZF.exists_compositionInjection]
   obtain_dep ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, fa, _⟩ := (h.indices a).mp ha

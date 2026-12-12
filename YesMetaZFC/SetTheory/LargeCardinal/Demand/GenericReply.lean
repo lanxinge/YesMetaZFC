@@ -43,7 +43,7 @@ theorem woodin_demand_continue_l
       Tx_exceeds_d hZF ω δ τ n U D w κ m V P u := by
   obtain_dep ⟨Z,hZ,hS⟩ := bound.2.2
   obtain_dep ⟨ω',Z',μ,A,d,H,hw',hZ',hμ,hA,lower,all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
-  have eqω := hZF.1.eq_of_same_members ω' ω (fun i => ⟨hw'.2 ω hw.1 i,hw.2 ω' hw'.1 i⟩)
+  have eqω := hw'.eq_l hZF.1 hw
   subst ω'
   have eqZ := ZF.v_unique_l I hZF hZ' hZ
   subst Z'
@@ -294,7 +294,6 @@ theorem td_generic_reply_l
       hC constants pool sub subtype add sq sl sm root groups ⟨fna.1,fna.2.1⟩ ⟨fnb.1,fnb.2.1⟩
       rootS letter pendingQuery boundQuery heightQuery qp qb qh
   refine_pack ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points,?_⟩
-  exact td_counter_continue_l hZFC hd hw empty hτ.1 hτχ hχ hX lower actual record perm points
-    bound height alphabet pending game control hk fh hh fa fb weave
+  balance [td_counter_continue_l, hτ.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

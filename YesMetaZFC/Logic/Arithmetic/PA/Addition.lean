@@ -102,7 +102,7 @@ theorem add_comm_m (s t : Term signature_m [] Δ .num) :
     simp only [φ, u, Formula.instantiateFreeTop_equal, add_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
-    exact Derives.eq_trans (Q.add_zero_m hQ s) (Derives.eq_symm (zero_add_m hO s))
+    balance [Derives.eq_trans, Q.add_zero_m, Derives.eq_symm, zero_add_m]
   have h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
       (.imp φ (φ.substituteFree next_m)) := by
     apply Derives.imp_intro

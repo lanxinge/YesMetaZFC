@@ -94,7 +94,7 @@ noncomputable def localTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory 
   ObjectBinaryTest.localTest intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.contains_successor binaryTest
 
 @[simp] theorem localTest_checked_pair (packet output : Nat) :
-    localTest.checked (nodeValue 0 [packet, output]) = checked packet output :=
-  ObjectBinaryTest.checked_pair binaryTest packet output
+    localTest.checked (nodeValue 0 [packet, output]) = checked packet output := by
+  balance [ObjectBinaryTest.checked_pair]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedAxiomNumber

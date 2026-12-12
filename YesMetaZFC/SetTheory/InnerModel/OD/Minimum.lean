@@ -25,9 +25,8 @@ theorem od_min_exists_l (hZF : M.Models ZF) {x : M.Domain} (hx : Od_d x) : ∃ q
 
 theorem od_min_unique_l (hZF : M.Models ZF) {q r x}
     (h : Od_min_d I q x) (g : Od_min_d I r x) : q = r := by
-  rcases (od_eval_ordinal_l I hZF h.1).trichotomy hZF.1 (od_eval_ordinal_l I hZF g.1)
-    (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) q r) with he | hqr | hrq
-  · exact hZF.1.eq_of_same_members q r he
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF h.1) (od_eval_ordinal_l I hZF g.1) with he | hqr | hrq
+  · exact he
   · exact (g.2 q hqr h.1).elim
   · exact (h.2 r hrq g.1).elim
 
@@ -57,10 +56,9 @@ theorem od_pick_unique_l (hZF : M.Models ZF) {A x y}
     (h : Od_pick_d I A x) (g : Od_pick_d I A y) : x = y := by
   obtain_dep ⟨hx, q, hq, hmin⟩ := h
   obtain_dep ⟨hy, r, hr, hmin'⟩ := g
-  rcases (od_eval_ordinal_l I hZF hq).trichotomy hZF.1 (od_eval_ordinal_l I hZF hr)
-    (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) q r) with he | hqr | hrq
-  · have eq := hZF.1.eq_of_same_members q r he; subst r
-    exact od_eval_unique_l I hZF hq hr
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF hq) (od_eval_ordinal_l I hZF hr) with he | hqr | hrq
+  · have eq := he; subst r
+    balance [od_eval_unique_l]
   · exact (hmin' q hqr x hx hq).elim
   · exact (hmin r hrq y hy hr).elim
 

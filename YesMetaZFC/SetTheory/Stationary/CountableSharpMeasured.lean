@@ -62,7 +62,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
   let kpi := ZF.models_kpi_l Z
   have oκ := meas.1.1
   obtain_dep ⟨w, U₀, hw₀, wκ, _⟩ := meas.2
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨fun hx => hw₀.2 ω hw.1 x hx,fun hx => hw.2 w hw₀.1 x hx⟩)
+  have eq := hw₀.eq_l Z.1 hw
   subst w
   have regular := meas.regular_l I Z
   have strong := meas.strong_limit_l I zC
@@ -181,7 +181,7 @@ theorem cr_baire_sharp_l {ω κ : M.Domain} (hw : M.IsOmega ω)
   have infinite : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,self⟩
   have size := ZF.infinite_product_l I Z hw infinite self self product
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw₀.2 ω hw.1 x,hw.2 w hw₀.1 x⟩)
+  have eq := hw₀.eq_l Z.1 hw
   have above : M.mem ω κ := eq ▸ wκ
   obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z T
   obtain_dep ⟨μ,hμ,g,hg⟩ := ZF.strong_power_bound_l I Z (meas.strong_limit_l I zC) above size power
@@ -239,15 +239,14 @@ theorem cr_small_measure_l {ω P R d μ κ : M.Domain} (hw : M.IsOmega ω)
   let E := extension_l M Z P R d G
   let z := preserves_zf_l O Z gen
   obtain_dep ⟨w,_,hw',wκ,_,_,_⟩ := meas.2
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨fun hx => hw'.2 ω hw.1 x hx,fun hx => hw.2 w hw'.1 x hx⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   obtain_dep ⟨b,hb⟩ := gen.inhabited
   obtain_dep ⟨j,ck,_,_⟩ := check_map_l O Z gen hb
   have eq : j = e := funext fun a => (gval_check_map_l O Z gen hb j ck a (e a)).mp (ground a)
   subst j
   have cap := small_cardinal_l O zC gen hw wκ hμ small hb e ei ef ck meas.1
-  have hwE := image_omega_l (hEN := z.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP z) T (e ω))
+  have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP z) hw
   obtain_dep ⟨U,hu,hn,hc,hr⟩ := measurable_normal_l I (ZFC.models_zfdc_l zC) meas
   have nm : Nm_measure_d κ U := ⟨hu,hn,hc,hr⟩
   obtain_dep ⟨f,hf⟩ := small
@@ -281,10 +280,9 @@ theorem cr_small_baire_sharp_l {ω P R μ κ : M.Domain} (hw : M.IsOmega ω)
       ∀ δ, E.mem δ (e κ) → E.mem (e ω) δ → E.IsRegularCardinal J δ → E.mem ν δ →
         Cr_sharp_club_d ZE (e ω) B δ D := by
   let ZE := preserves_zf_l O Z gen
-  have w := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
+  have w := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   have m := (cr_small_measure_l zC hw O hμ small meas gen e ei ef ground).1
-  exact cr_baire_sharp_l (preserves_zfc_l O zC gen) w (cr_standard_image_l Z.1 ZE.1 e ei ef std) m
+  balance [cr_baire_sharp_l, cr_standard_image_l, Z.1, ZE.1]
 
 /-- 原对称实数并名字给出固定的完整蓝图，所有合格的比较高度使用这一份蓝图。 -/
 theorem cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
@@ -310,7 +308,7 @@ theorem cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
   dsimp only
   intro hμ small
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := groundMeasure.2
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw₀.2 ω hw.1 x,hw.2 w hw₀.1 x⟩)
+  have eq := hw₀.eq_l Z.1 hw
   obtain_dep ⟨ν,hν,smallP⟩ := cr_product_small_l zC hw product groundMeasure.1.1 (eq ▸ wκ) hρκ bound
   have meas := (cr_small_measure_l zC hw (product.order_l Z) hν smallP groundMeasure gen e ei ef ground).1
   obtain_dep ⟨e',ground',hw',real⟩ := name.no_new_reals_l Z hw fa product gen value

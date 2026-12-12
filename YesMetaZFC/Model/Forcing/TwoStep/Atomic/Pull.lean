@@ -241,7 +241,7 @@ theorem curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C y)
       curry_pull_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
       entry_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
       entry_m_freeClosed _ _ _ rfl rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩
-  have hβ : β.FreeClosed := curry_pull_wit_m_freeClosed _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  have hβ : β.FreeClosed := by balance [curry_pull_wit_m_freeClosed, Eq.refl]
   apply (curry_pull_wit_sat_l hZF.1 ρ (.bound 16) (.bound 15) (.bound 14) (.bound 12) (.bound 11)
     (.bound 9) (.bound 8) (.bound 2) (.bound 4) (.bound 6)).mp
   apply source_of_generics_l α β hα hβ (.bound 16) (.bound 15) (.bound 14) (.bound 1) rfl rfl rfl rfl

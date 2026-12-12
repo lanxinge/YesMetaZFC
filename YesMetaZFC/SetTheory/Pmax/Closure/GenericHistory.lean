@@ -289,7 +289,7 @@ theorem co_generic_history_union_l
     have old := (co_history_stage_image_l W Z e ei ef (i := i) vHist wHist).mpr
       ⟨fun x => (a.model x).trans (b.model x).symm,fun k ki f => (a.arrows k ki f).trans (b.arrows k ki f).symm,
         fun x => (a.filter x).trans (b.filter x).symm⟩
-    exact (co_history_stage_image_l W ZE j ji jf vHist wHist).mp old
+    balance [Iff.mp _ old, co_history_stage_image_l]
   have zΩ : E.mem (j z) (j Ω) := by
     obtain_dep ⟨n,hn,nn⟩ := hw.1.1
     have ez := W.1.eq_of_same_members n z fun t => iff_of_false (hn t) (zero t)

@@ -44,12 +44,16 @@ theorem It_tag_d.relation_l {B Q A p R u v i x y : M.Domain} (h : It_tag_d B Q A
   have eq := (kpair_injective_l M hv hv').2
   exact ⟨huA, hvA, eq ▸ hr⟩
 
-theorem It_diagram_d.family_kp_l (K : M.Models KP) {ω α T Q G : M.Domain}
-    (h : It_diagram_d (kp_pair_l K) ω α T Q G) : ∃ D, Fn0_d α D Q := by
-  obtain_dep ⟨D,hd⟩ := rd_fun_exists_l K .range Q Q Q
-  exact ⟨D, fn0_of_function_l K ⟨h.model_function, h.model_domain, fun i hi => by
-    obtain_dep ⟨c, hc⟩ := (h.model_domain i).mp hi
+theorem it_model_family_l (K : M.Models KP) {α Q : M.Domain}
+    (hf : M.IsSetFunction (kp_pair_l K) Q) (dom : M.IsDomainOf (kp_pair_l K) α Q) : ∃ D, Fn0_d α D Q := by
+  obtain_dep ⟨D, hd⟩ := rd_fun_exists_l K .range Q Q Q
+  exact ⟨D, fn0_of_function_l K ⟨hf, dom, fun i hi => by
+    obtain_dep ⟨c, hc⟩ := (dom i).mp hi
     exact ⟨c, (hd c).mpr ⟨i, hc⟩, hc⟩⟩⟩
+
+theorem It_diagram_d.family_kp_l (K : M.Models KP) {ω α T Q G : M.Domain}
+    (h : It_diagram_d (kp_pair_l K) ω α T Q G) : ∃ D, Fn0_d α D Q :=
+  it_model_family_l K h.model_function h.model_domain
 
 theorem It_diagram_d.family_l (Z : M.Models ZF) {ω α T Q G : M.Domain}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G) : ∃ D, Fn0_d α D Q :=
@@ -63,7 +67,7 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
     obtain_dep ⟨c, X, R, hi, hc, hx⟩ := hx
     have hCH := (rd_entry_transitive_l ht hQ hi).2
     obtain_dep ⟨a, hac, hXa⟩ := (kpair_union_l M hc X).mpr (Or.inl rfl)
-    exact ht X (ht a (ht c hCH a hac) X hXa) x hx
+    balance [ht]
   obtain_dep ⟨D, hd⟩ := KP.kprod_exists_l K B H
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
     (.conj (kpair_m (.bound 2) (.bound 1) .newest) (ep_at_m (.bound 4) (.bound 1) .newest)))) }
@@ -109,7 +113,7 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
 
 theorem it_tags_l (Z : M.Models ZF) (B Q : M.Domain) : ∃ A p R, It_tag_d B Q A p R := by
   obtain_dep ⟨_,ht,hQ⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) Q
-  exact it_tags_kp_l (ZF.modelsKP Z) (ZF.separates_l Z) (B := B) ht hQ
+  balance [it_tags_kp_l, ZF.modelsKP, ZF.separates_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -182,15 +186,27 @@ structure It_system_d (B L Q G A p H R : M.Domain) : Prop where
   arrows : ∀ u v i j x y, KPair_d M u i x → KPair_d M v j y →
     (Rd_entry_d u v H ↔ M.mem u A ∧ M.mem v A ∧ It_arrow_d G i j x y)
 
-/-- 带标号的实际定向系统由原箭头逐点生成。原子真值使用已核验的同一初等图。 -/
-theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L V₀ : M.Domain}
+/-- 构造关系商时，箭头只需为原子关系的集合嵌入。 -/
+structure It_rel_diagram_d (I : kpair_convention_l.Interpretation M) (α T Q G : M.Domain) : Prop where
+  order : It_order_d α T
+  model_function : M.IsSetFunction I Q
+  model_domain : M.IsDomainOf I α Q
+  models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smdl_d I c X R
+  map_function : M.IsSetFunction I G
+  map_domain : M.IsDomainOf I T G
+  relation : ∀ i j f c X R d Y S, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
+    Smdl_d I c X R → Smdl_d I d Y S → M.IsSetInjectionFromTo I f X Y ∧
+      ∀ x y z t, Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y R ↔ Rd_entry_d z t S)
+  identity : ∀ i f, It_map_d G i i f → ∀ x y, Rd_entry_d x y f → x = y
+  comp : ∀ i j k f g h, It_map_d G i j f → It_map_d G j k g → It_map_d G i k h →
+    ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h
+
+/-- 带标号的实际定向系统由原箭头逐点生成。 -/
+theorem it_rel_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {α T Q G B L V₀ : M.Domain}
     (tr : M.TransitiveSet V₀) (qV : M.mem Q V₀)
-    (h : It_diagram_d (kp_pair_l K) ω α T Q G)
+    (h : It_rel_diagram_d (kp_pair_l K) α T Q G)
     (order : Di_order_d B L) (inside : M.MemberSubset B α)
-    (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T)
-    (atomic : ∀ i j f c X S d Y V x y z t, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
-      Smdl_d (kp_pair_l K) c X S → Smdl_d (kp_pair_l K) d Y V → Smap_d (kp_pair_l K) ω c d X Y f →
-      Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y S ↔ Rd_entry_d z t V)) :
+    (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
     ∃ A p H R, It_system_d B L Q G A p H R := by
   let I := kp_pair_l K
   have mapBound {i j f} (hf : It_map_d G i j f) : Rd_entry_d i j T := by
@@ -208,7 +224,7 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
     obtain_dep ⟨c,ic⟩ := (h.model_domain i).mp hi
     obtain_dep ⟨X,R,sm⟩ := h.models i c ic
     exact ⟨c,X,R,ic,sm⟩
-  obtain_dep ⟨D,hq⟩ := h.family_kp_l K
+  obtain_dep ⟨D, hq⟩ := it_model_family_l K h.model_function h.model_domain
   obtain_dep ⟨A,p,R,tags⟩ := it_tags_kp_l K sep (B := B) tr qV
   let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 5) (.bound 3) (.bound 1)) (.conj (kpair_m (.bound 4) (.bound 2) .newest)
@@ -232,11 +248,12 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
     have hu := (tags.nodes u).mpr ⟨i, x, hi, hp, hx⟩
     exact ⟨u, hu, hp, (tags.index u i x hp).mpr hu⟩
   have get i j f (hf : It_map_d G i j f) : ∃ c X S d Y V,
-      Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧ Smdl_d I c X S ∧ Smdl_d I d Y V ∧ Smap_d I ω c d X Y f := by
+      Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧ Smdl_d I c X S ∧ Smdl_d I d Y V ∧ M.IsSetInjectionFromTo I f X Y ∧
+        ∀ x y z t, Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y S ↔ Rd_entry_d z t V) := by
     obtain_dep ⟨hi, hj⟩ := h.order.bound i j (mapBound hf)
     obtain_dep ⟨c, X, S, hc, mx⟩ := readModel hi
     obtain_dep ⟨d, Y, V, hd, my⟩ := readModel hj
-    exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, h.elementary i j f c X S d Y V hf hc hd mx my⟩
+    exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, h.relation i j f c X S d Y V hf hc hd mx my⟩
   have arrow i j x y f (hf : It_map_d G i j f) : It_arrow_d G i j x y ↔ Rd_entry_d x y f :=
     ⟨fun ⟨g, hg, hxy⟩ => mapUnique hg hf ▸ hxy, fun hxy => ⟨f, hf, hxy⟩⟩
   have forward u v i j (hu : Rd_entry_d u i p) (hv : Rd_entry_d v j p) (huv : Rd_entry_d u v H) : Rd_entry_d i j L := by
@@ -248,8 +265,8 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
   · intro u hu
     obtain_dep ⟨i, x, hi, hp, hx⟩ := (tags.nodes u).mp hu
     obtain_dep ⟨f, hf⟩ := readMap (h.order.refl i (inside i hi))
-    obtain_dep ⟨c, X, S, d, Y, V, hc, _, mx, _, elem⟩ := get i i f hf
-    obtain_dep ⟨y, _, hxy⟩ := elem.1.1.2.2 x ((ep_at_read_l hq hc mx.1).mp hx)
+    obtain_dep ⟨c, X, S, d, Y, V, hc, _, mx, _, inj, _⟩ := get i i f hf
+    obtain_dep ⟨y, _, hxy⟩ := inj.1.2.2 x ((ep_at_read_l hq hc mx.1).mp hx)
     exact (read u u i i x x hp hp).mpr ⟨hu, hu, f, hf, (h.identity i f hf x y hxy).symm ▸ hxy⟩
   · intro u v w huv hvw
     obtain_dep ⟨i, x, _, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
@@ -263,8 +280,8 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
   · intro u i j hui hij
     obtain_dep ⟨x, hp, hx⟩ := tags.label_l hui
     obtain_dep ⟨f, hf⟩ := readMap ((ls i j).mp hij).2.2
-    obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, elem⟩ := get i j f hf
-    obtain_dep ⟨y, hy, hxy⟩ := elem.1.1.2.2 x ((ep_at_read_l hq hc mx.1).mp hx)
+    obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, inj, _⟩ := get i j f hf
+    obtain_dep ⟨y, hy, hxy⟩ := inj.1.2.2 x ((ep_at_read_l hq hc mx.1).mp hx)
     obtain_dep ⟨v, hvA, hv, hvj⟩ := node j y (order.bound i j hij).2 ⟨d, Y, V, hd, my.1, hy⟩
     exact ⟨v, hvj, (read u v i j x y hp hv).mpr ⟨(tags.projection.bound_l hui).1, hvA, f, hf, hxy⟩⟩
   · intro u v w j hvj hwj huv huw
@@ -272,16 +289,16 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
     obtain_dep ⟨y, hv, _⟩ := tags.label_l hvj
     obtain_dep ⟨z, hw, _⟩ := tags.label_l hwj
     obtain_dep ⟨f, hf, hxy⟩ := ((read u v i j x y hu hv).mp huv).2.2
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, elem⟩ := get i j f hf
-    have eq := elem.1.1.1.2 x y z hxy ((arrow i j x z f hf).mp ((read u w i j x z hu hw).mp huw).2.2)
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f hf
+    have eq := inj.1.1.2 x y z hxy ((arrow i j x z f hf).mp ((read u w i j x z hu hw).mp huw).2.2)
     exact I.unique (eq ▸ hv) hw
   · intro u v w i hui hvi huw hvw
     obtain_dep ⟨x, hu, _⟩ := tags.label_l hui
     obtain_dep ⟨y, hv, _⟩ := tags.label_l hvi
     obtain_dep ⟨j, z, _, hw, _⟩ := (tags.nodes w).mp (bound u w huw).2
     obtain_dep ⟨f, hf, hxz⟩ := ((read u w i j x z hu hw).mp huw).2.2
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, elem⟩ := get i j f hf
-    have eq := elem.1.2 x y z hxz ((arrow i j y z f hf).mp ((read v w i j y z hv hw).mp hvw).2.2)
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f hf
+    have eq := inj.2 x y z hxz ((arrow i j y z f hf).mp ((read v w i j y z hv hw).mp hvw).2.2)
     exact I.unique (eq ▸ hu) hv
   · intro u v huv
     obtain_dep ⟨huA, hvA, i, x, y, hu, hv, _⟩ := (tags.relations u v).mp huv
@@ -292,7 +309,7 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
     obtain_dep ⟨z, ha, _⟩ := tags.label_l haj
     obtain_dep ⟨t, hb, _⟩ := tags.label_l hbj
     obtain_dep ⟨f, hf, hxz⟩ := ((read u a i j x z hu ha).mp hua).2.2
-    obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, elem⟩ := get i j f hf
+    obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, _, rel⟩ := get i j f hf
     have hyt := (arrow i j y t f hf).mp ((read v b i j y t hv hb).mp hvb).2.2
     have old : Rd_entry_d u v R ↔ Rd_entry_d x y S := (tags.relation_l hu hv).trans
       (⟨And.right ∘ And.right, fun hr => ⟨(tags.projection.bound_l hui).1, (tags.projection.bound_l hvi).1, hr⟩⟩ :
@@ -300,7 +317,22 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
     have next : Rd_entry_d a b R ↔ Rd_entry_d z t V := (tags.relation_l ha hb).trans
       (⟨And.right ∘ And.right, fun hr => ⟨(tags.projection.bound_l haj).1, (tags.projection.bound_l hbj).1, hr⟩⟩ :
         (M.mem a A ∧ M.mem b A ∧ Ep_rel_d Q j z t) ↔ Ep_rel_d Q j z t) |>.trans (ep_rel_read_l hq hd my.1)
-    exact old.trans ((atomic i j f c X S d Y V x y z t hf hc hd mx my elem hxz hyt).trans next.symm)
+    exact old.trans ((rel x y z t hxz hyt).trans next.symm)
+
+theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L V₀ : M.Domain}
+    (tr : M.TransitiveSet V₀) (qV : M.mem Q V₀)
+    (h : It_diagram_d (kp_pair_l K) ω α T Q G)
+    (order : Di_order_d B L) (inside : M.MemberSubset B α)
+    (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T)
+    (atomic : ∀ i j f c X S d Y V x y z t, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
+      Smdl_d (kp_pair_l K) c X S → Smdl_d (kp_pair_l K) d Y V → Smap_d (kp_pair_l K) ω c d X Y f →
+      Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y S ↔ Rd_entry_d z t V)) :
+    ∃ A p H R, It_system_d B L Q G A p H R := by
+  refine it_rel_system_kp_l K sep tr qV ⟨h.order, h.model_function, h.model_domain, h.models,
+    h.map_function, h.map_domain, ?_, h.identity, h.comp⟩ order inside ls
+  intro i j f c X S d Y V hf hc hd mx my
+  have elem := h.elementary i j f c X S d Y V hf hc hd mx my
+  exact ⟨elem.1, fun x y z t => atomic i j f c X S d Y V x y z t hf hc hd mx my elem⟩
 
 theorem it_system_l (Z : M.Models ZF) {ω α T Q G B L : M.Domain}
     (hw : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G)

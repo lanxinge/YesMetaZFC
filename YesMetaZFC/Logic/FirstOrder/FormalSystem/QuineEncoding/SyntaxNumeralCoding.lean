@@ -96,21 +96,28 @@ theorem syntax_numeral_code_definition_instance_derives
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     syntax_numeral_code_definition_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons number VariableSubstitution.empty)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [syntax_numeral_code_definition_axiom, body] using
-        syntax_numeral_code_axiom_derives)
-  simpa [body, τ, syntax_numeral_code_definition_instance,
-    syntax_numeral_code_condition, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons candidate (.cons number .nil))
+    (by simpa [syntax_numeral_code_definition_axiom, body] using
+      syntax_numeral_code_axiom_derives)
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  have hList : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (fields : List (SetOpenTerm sFree)),
+      (structural_list_code_term fields).substituteFree τ =
+        structural_list_code_term (fields.map fun f => f.substituteFree τ) :=
+    fun _ fields =>
+      structural_list_code_term_substituteMapped VariableSubstitution.boundId _ fields
+  simpa only [subst_free, body, syntax_numeral_code_definition_instance,
+    syntax_numeral_code_condition, hNode, hList, List.map, hNum] using hInstance
 
 end QuineEncoding
 end FormalSystem

@@ -49,13 +49,12 @@ noncomputable def cohen_internal_name_l : SG_set.{0} :=
   encode_set_l cohen_code_graph_l cohen_real_name_l cohen_real_name_l.root
 
 theorem cohen_internal_name_spec_l :
-    Name_d sg_structure cohen_condition_set_l cohen_internal_name_l :=
-  encode_name_l cohen_code_graph_l cohen_real_name_l cohen_real_name_l.root
+    Name_d sg_structure cohen_condition_set_l cohen_internal_name_l := by balance [encode_name_l]
 
 /-- 原 Cohen 条件谓词直接解释内部名称，自动得到与原求值的往返。 -/
 theorem cohen_internal_val_l (U : Cohen_l → Prop) :
     Val_d sg_structure cohen_condition_set_l (code_pred_l cohen_code_graph_l U) cohen_internal_name_l
-      (Forcing.val_l U cohen_real_name_l) :=
-  encode_pred_val_l cohen_code_graph_l cohen_code_injective_l cohen_real_name_l U
+      (Forcing.val_l U cohen_real_name_l) := by
+  balance [encode_pred_val_l cohen_code_graph_l cohen_code_injective_l]
 
 end YesMetaZFC.Model.Forcing.Internal

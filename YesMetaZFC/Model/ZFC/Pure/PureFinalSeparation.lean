@@ -29,12 +29,12 @@ theorem finite_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s
 
 theorem finite_subset_collection (hℳ : Theory.Models ℳ theory) :
     finite_subset_collection_separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply ((fromCollectionStage hℳ).closed _ rfl).mp
   apply close_of_curried
   intro source
-  apply (finite_semantics (PureRoundTwoStage.expansion hℳ).model source).mpr
-  refine ⟨(PureRoundTwoStage.expansion hℳ).function .finiteSubsetCollection (.cons source .nil), ?_⟩
-  exact (PureRoundTwoSpecifications.bounded_specification hℳ .finiteSubsetCollection (.cons source .nil) _).mp rfl
+  apply (finite_semantics (PureCollectionStage.expansion hℳ).model source).mpr
+  refine ⟨(PureCollectionStage.expansion hℳ).function .finiteSubsetCollection (.cons source .nil), ?_⟩
+  exact (PureCollectionStage.bounded_specification hℳ .finiteSubsetCollection (.cons source .nil) _).mp rfl
 
 theorem nonempty_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s) :
     (nonempty_finite_sequence_space_separation_exists (.fvar .here)).satisfies
@@ -46,12 +46,12 @@ theorem nonempty_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier
 
 theorem nonempty_sequence_space (hℳ : Theory.Models ℳ theory) :
     nonempty_finite_sequence_space_separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply ((fromSequenceStage hℳ).closed _ rfl).mp
   apply close_of_curried
   intro source
-  apply (nonempty_semantics (PureRoundTwoStage.expansion hℳ).model source).mpr
-  refine ⟨(PureRoundTwoStage.expansion hℳ).function .nonemptyFiniteSequenceSpace (.cons source .nil), ?_⟩
-  exact (PureRoundTwoSpecifications.filter_specification hℳ .nonemptyFiniteSequenceSpace (.cons source .nil) _).mp rfl
+  apply (nonempty_semantics (PureSequenceStage.expansion hℳ).model source).mpr
+  refine ⟨(PureSequenceStage.expansion hℳ).function .nonemptyFiniteSequenceSpace (.cons source .nil), ?_⟩
+  exact (PureSequenceStage.filter_specification hℳ .nonemptyFiniteSequenceSpace (.cons source .nil) _).mp rfl
 
 noncomputable def imageBody : SetOpenFormula [s,s,s] :=
   relation_image_member_condition (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)

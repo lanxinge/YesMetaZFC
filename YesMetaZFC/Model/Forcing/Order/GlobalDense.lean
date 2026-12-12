@@ -45,8 +45,8 @@ include hZF
 theorem dense_globalize_l {B R z p D : M.Domain} (O : Cond_order_d M B R z)
     (hp : M.mem p B) (dense : Dense_d M B R z (fun q => M.mem q D) p) :
     ∃ E, Dense_set_d M B R z E ∧ ∀ q, M.mem q E ↔ M.mem q B ∧ q ≠ z ∧
-      (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) :=
-  dense_globalize_kp_l (ZF.modelsKP hZF) O hp dense
+      (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
+  balance [dense_globalize_kp_l, ZF.modelsKP]
 
 /-- 命中局部稠密集时同时留在指定泛型条件以下；不要求稠密集向下闭合。 -/
 theorem Generic_d.meets_below_l {B R z p D : M.Domain} {G : M.Domain → Prop}
@@ -76,6 +76,6 @@ theorem Generic_d.mem_iff_compatible_l {B R z p : M.Domain} {G : M.Domain → Pr
     obtain_dep ⟨q,gq,hq⟩ := generic.meets a ga D (fun r hr => dense.2 r hr.1 hr.2.1)
     rcases ((read q).mp hq).2.2 with no | below
     · exact (no (compatible q gq)).elim
-    · exact generic.upward q p gq hp below.1
+    · balance [generic.upward, below.1]
 
 end YesMetaZFC.Model.Forcing.Internal

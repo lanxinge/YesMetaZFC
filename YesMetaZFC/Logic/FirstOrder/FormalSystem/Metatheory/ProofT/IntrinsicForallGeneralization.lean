@@ -147,8 +147,7 @@ theorem line_instance_intro
         sequence certificates (numₘ(index)) := by
     apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    exact hBranch
+    balance [FirstOrder.Derives.disj_intro_right]
   simpa [IntrinsicCheckedLine.line_instance] using hLine
 
 /--

@@ -85,7 +85,7 @@ theorem natural_in_domain (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (PureModel.project_modelsZF (PureZFCModels.reduct_models h𝒩))) number hNumber
       have hSelf : mem 𝒩 number number := by
         rcases (PureSourceNumerals.successor_spec h𝒩 element number).mp hGreater with h | h
-        · exact hOrdinal.transitive element hElement number h
+        · balance [hOrdinal.transitive element hElement]
         · exact h ▸ hElement
       exact False.elim (_root_.YesMetaZFC.SetTheory.KP.mem_irrefl_d
         (_root_.YesMetaZFC.SetTheory.ZF.modelsKP
@@ -212,7 +212,7 @@ theorem proof_agreement_of_rows (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   intro code hCode
   unfold Proof
   rw [ReducedProofPresentation.graph_condition]
-  exact PureSourceBounds.trace_agrees h𝒩 _ _ _ _ (root_agrees h𝒩 hCode formula) hRow
+  balance [PureSourceBounds.trace_agrees, root_agrees]
 
 theorem comparison_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence)
     (hPositive : ProofAgreement h𝒩 formula) (hNegative : ProofAgreement h𝒩 (¬ₘ formula)) :

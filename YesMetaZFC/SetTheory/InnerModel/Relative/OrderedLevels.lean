@@ -83,8 +83,8 @@ private theorem ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep 
     obtain_dep ⟨aθ,U,R,uC,u⟩ := (cut a).mp ad
     obtain_dep ⟨b,bθ,_,V,T,vC,uv,v⟩ := bounds U uC
     have bd := (cut b).mpr ⟨bθ,V,T,vC,v⟩
-    rcases oθ.wellOrder.linear.compare a aθ b bθ with eq | ab | ba
-    · have e := kp.1.eq_of_same_members a b eq
+    rcases oθ.compare_eq_l kp.1 aθ bθ with eq | ab | ba
+    · have e := eq
       subst b
       exact (KP.mem_irrefl_d kp U ((ja_order_value_unique_l K v u).1 ▸ uv)).elim
     · exact ⟨b,bd,ab⟩
@@ -124,8 +124,8 @@ private theorem ja_order_hull_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep
     exact_pack ⟨c,W,L,oc,w,rw_successor_carrier_closed_l kp closed vC (ja_order_coherence_l K wf seed tr wo kind b ob v).1 succ,succ⟩
   have cmp {b c V T W L} (ob : M.IsOrdinal b) (oc : M.IsOrdinal c)
       (v : Ja_order_value_d s b V T) (w : Ja_order_value_d s c W L) : M.MemberSubset V W ∨ M.MemberSubset W V := by
-    rcases ob.trichotomy kp.1 oc (KP.difference_exists_d kp) (KP.intersection_exists_d kp b c) with eq | bc | cb
-    · have e := (ja_order_value_unique_l K ((kp.1.eq_of_same_members b c eq) ▸ v) w).1
+    rcases KP.ordinal_trichotomy_l kp ob oc with eq | bc | cb
+    · have e := (ja_order_value_unique_l K (eq ▸ v) w).1
       exact .inl (fun x hx => e ▸ hx)
     · exact .inl (ja_order_end_l K wf seed tr wo kind oc bc v w).1
     · exact .inr (ja_order_end_l K wf seed tr wo kind ob cb w v).1
@@ -183,8 +183,8 @@ theorem ja_level_order_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_
         exact_pack ⟨c,V,ca,⟨b,bc⟩,v,ja_mono_l S K ((oa.mem ca).transitive b bc) u v x xU⟩
       have common {U V b c} (ba : M.mem b a) (ca : M.mem c a) (u : Ja_value_d S b U) (v : Ja_value_d S c V) :
           M.MemberSubset U V ∨ M.MemberSubset V U := by
-        rcases oa.wellOrder.linear.compare b ba c ca with e | bc | cb
-        · have eq := kp.1.eq_of_same_members b c e
+        rcases oa.compare_eq_l kp.1 ba ca with e | bc | cb
+        · have eq := e
           exact .inl (fun x hx => ja_value_unique_l S K (eq ▸ u) v ▸ hx)
         · exact .inl (ja_mono_l S K ((oa.mem ca).transitive b bc) u v)
         · exact .inr (ja_mono_l S K ((oa.mem ba).transitive c cb) v u)

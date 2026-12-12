@@ -93,7 +93,7 @@ theorem Cr_good_budget_d.club_l (CM : M.Models ZFC)
       rU bU sU prod rK pK rK' δκ wdδ rδ xV carrier order χδ wχ rχ sχ rV sub tr src dst ⟨wx,χx,ax₀⟩
       (ZFC.models_zf_l (m₀.native_l I ZN hw)) (ZFC.models_zf_l (m₁.native_l I ZN hw)) e el fx ew ea
   let φ := cr_good_club_m (.bound (0 : Fin 26)) (.bound 11) (.bound 16) (.bound 13) (.bound 22)
-  have closed : φ.FreeClosed := cr_good_club_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [cr_good_club_m_freeClosed, Eq.refl]
   have goodN := (cr_good_club_sat_l ZN ξ ..).mpr ⟨A,D,T,f,ba,sharp,space,ff,good⟩
   exact (cr_good_club_sat_l Z ζ ..).mp ((submodel_formula_l F elem CM.1 ext φ closed ξ).mp goodN)
 
@@ -197,23 +197,25 @@ theorem cr_good_shell_sign_l {ω χ α₀ X D Y N F w κ α U q t b τ p H S x :
     if s then M.mem x D else ¬ M.mem x D := by
   have reject (h : Cr_bad_witness_d N U w α D) : False :=
     good ⟨elem,count,wy,χy,ay,N,F,w,κ,α,U,⟨tr,iso⟩,ww,kk,aa,rank,h⟩
-  let a : Fin 7 → M.Domain := Fin.cases q (Fin.cases t (Fin.cases w (Fin.cases α
-    (Fin.cases b (Fin.cases τ (fun _ => p))))))
-  have lift {v : Fin 7 → M.Domain} (eq : ∀ i, a i = v i) :
-      Lr_env_d N (fun _ => N) (cr_query_force_m s) v :=
-    (funext eq) ▸ (show Lr_env_d N (fun _ => N) (cr_query_force_m s) a from root)
+  -- 在分正负号之前对齐参数行，避免把力迫公式的语义展开两次。
+  have hit : Lr_env_d N (fun _ => N)
+      (⟨cr_query_force_m s,cr_query_force_closed_l s⟩ : {φ : Formula 1 7 // φ.FreeClosed}).val
+      (fun i => Surface.sp_cons q (Surface.sp_cons t (Surface.sp_cons w (Surface.sp_cons α
+        (Surface.sp_cons b (Surface.sp_cons τ (Surface.sp_cons p Fin.elim0)))))) i) := by
+    refine Eq.mp ?_ root
+    refine congr ?_ ?_
+    · apply congrArg (Lr_env_d N (fun _ => N))
+      rfl
+    · exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
   cases s with
   | true =>
     apply Classical.byContradiction
     intro missing
-    refine reject ⟨q,t,b,τ,p,H,S,x,qu,tu,qn,tn,bn,τn,pn,wn,an,sn,O,g,bh,ph,supp,value,Or.inl ⟨?_,missing⟩⟩
-    exact lift (fun j => Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) j)
+    exact reject ⟨q,t,b,τ,p,H,S,x,qu,tu,qn,tn,bn,τn,pn,wn,an,sn,O,g,bh,ph,supp,value,Or.inl ⟨hit,missing⟩⟩
   | false =>
     intro member
-    refine reject ⟨q,t,b,τ,p,H,S,x,qu,tu,qn,tn,bn,τn,pn,wn,an,sn,O,g,bh,ph,supp,value,Or.inr ⟨?_,member⟩⟩
-    exact lift (fun j => Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) j)
+    exact reject ⟨q,t,b,τ,p,H,S,x,qu,tu,qn,tn,bn,τn,pn,wn,an,sn,O,g,bh,ph,supp,value,Or.inr ⟨hit,member⟩⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CountableSharpGoodClubPoints

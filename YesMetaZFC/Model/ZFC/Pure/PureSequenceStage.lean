@@ -35,11 +35,11 @@ noncomputable def filterInterpretation : Interpretation S ℒ where
 
 theorem filter_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional filterInterpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case nonemptyFiniteSequenceSpace => exact PureSequenceFilters.functional hℳ .nonemptyFiniteSequenceSpace args
-  case recursiveSequenceSpace => exact PureSequenceFilters.functional hℳ .recursiveSequenceSpace args
-  all_goals exact PureCollectionStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip [.nonemptyFiniteSequenceSpace, .recursiveSequenceSpace]
+    (PureCollectionStage.functional hℳ) ?_ ?_
+  · rfl
+  · exact ⟨fun args => PureSequenceFilters.functional hℳ .nonemptyFiniteSequenceSpace args,
+           fun args => PureSequenceFilters.functional hℳ .recursiveSequenceSpace args⟩
 
 noncomputable def filterExpansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion filterInterpretation ℳ :=
   expansion (filter_functional hℳ)
@@ -87,15 +87,15 @@ noncomputable def interpretation : Interpretation S ℒ where
 
 theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case omegaRecursiveSequence =>
+  refine update_m SyntaxEncode.function_roundtrip [.omegaRecursiveSequence]
+    (filter_functional hℳ) ?_ ?_
+  · rfl
+  · intro args
     cases args with | cons source tail =>
     cases tail with | cons seed tail =>
     cases tail with | cons recursion tail =>
     cases tail
-    exact omega_functional hℳ source seed recursion
-  all_goals exact filter_functional hℳ _ args
+    balance [omega_functional]
 
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
@@ -109,7 +109,7 @@ theorem transfer_from_collection {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.
     (args : Values (expansion hℳ).model.Carrier parameters) :
     spec.satisfies (templateEnv args : Env (PureCollectionStage.expansion hℳ).model [] parameters) ↔
       spec.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureCollectionStage.realizes hℳ) _ (realizes hℳ) spec hTranslate args
+  balance [transfer_regraph, PureCollectionStage.realizes hℳ, realizes hℳ]
 
 theorem filter_graph_equation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
     (primitive : PureSequenceFilters.Primitive symbol) :
@@ -147,55 +147,10 @@ theorem inherited_round_one {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
     interpretation.relation symbol = openFormula interpretation (PureRoundOneRelations.condition primitive) := by
   cases primitive <;> rfl
 
-theorem inherited_natural {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
-    (primitive : PureNaturalRelations.Primitive symbol) :
-    interpretation.relation symbol = openFormula interpretation (PureNaturalRelations.condition primitive) := by
-  cases primitive <;> rfl
-
-/-- 后续序列算子不改变前三个集合构造的图和原规格。 -/
-theorem bounded_graph_equation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
-    (primitive : PureBoundedDefinitions.Primitive symbol) :
-    interpretation.function symbol = PureBoundedDefinitions.graph primitive := by
-  cases primitive <;> rfl
-
-theorem bounded_translation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
-    (primitive : PureBoundedDefinitions.Primitive symbol) :
-    openFormula interpretation (PureBoundedDefinitions.specification primitive) =
-      openFormula PureCollectionStage.interpretation (PureBoundedDefinitions.specification primitive) := by
-  cases primitive <;> rfl
-
-theorem bounded_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : PureBoundedDefinitions.Primitive symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) (output : Carrier ℳ) :
-    FunctionSpecification (expansion hℳ) symbol ((PureBoundedDefinitions.specification primitive)) args output := by
-  apply ((realizes hℳ).function symbol args output).symm.trans
-  rw [bounded_graph_equation primitive]
-  have hOld := ((PureCollectionStage.realizes hℳ).function symbol args output).trans
-    (PureCollectionStage.bounded_specification hℳ primitive args output)
-  rw [PureCollectionStage.bounded_graph_equation primitive] at hOld
-  exact hOld.trans (transfer_from_collection hℳ _ (bounded_translation primitive) (.cons output args))
-
-theorem finite_sequence_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (source output : Carrier ℳ) :
-    FunctionSpecification (expansion hℳ) .finiteSequenceSpace
-      ((Nonlogical.BasicSetTheory.finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here))) (.cons source .nil) output := by
-  apply ((realizes hℳ).function .finiteSequenceSpace (.cons source .nil) output).symm.trans
-  have hOld := ((PureCollectionStage.realizes hℳ).function .finiteSequenceSpace (.cons source .nil) output).trans
-    (PureCollectionStage.finite_sequence_specification hℳ source output)
-  exact hOld.trans (transfer_from_collection hℳ _ rfl (.cons output (.cons source .nil)))
-
 theorem round_one_definition_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
     {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
-    (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) :=
-  realizes_definition (expansion hℳ) (realizes hℳ) symbol (PureRoundOneRelations.condition primitive)
-    (inherited_round_one primitive) args
-
-theorem natural_definition_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureNaturalRelations.Primitive symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
-    (expansion hℳ).relation symbol args ↔ (PureNaturalRelations.condition primitive).satisfies (templateEnv args) :=
-  realizes_definition (expansion hℳ) (realizes hℳ) symbol (PureNaturalRelations.condition primitive)
-    (inherited_natural primitive) args
+    (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
+  balance [realizes_definition, expansion, realizes, inherited_round_one]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSequenceStage

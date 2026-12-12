@@ -51,7 +51,7 @@ theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Doma
     · have low := (tuple.bound_l ((cut.2 j α).mpr ⟨lt, oldα⟩)).2
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (ZF.v_ordinal_height_l hZF hA₀ oα low)).elim
     · exact hZF.1.eq_of_same_members j l eq ▸ oldα
-  exact (maxQuery.2 ν A d H s δ u α hA lower type last).mpr rigid
+  balance [Iff.mpr _ rigid, maxQuery.2]
 
 -- 旧回答的七项查询基底；旧 κ,δ,U,P,w；新 τ,l,n,V,D,W,g,h,u；新节点的 k,s,t 及五条查询。
 section

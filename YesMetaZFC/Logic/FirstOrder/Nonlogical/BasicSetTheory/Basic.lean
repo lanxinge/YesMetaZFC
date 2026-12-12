@@ -25,12 +25,7 @@ theorem first_existence :
         Term.newestFree (σ := signature) (bound := []) (free := [])
           SetSort.set).existsFreeTop SetSort.set) := by
   apply FirstOrder.Derives.free_strengthening
-  exact FirstOrder.Derives.exists_intro_newest
-    (Metatheory.Derives.equality_refl
-      (T := (Theory.empty : SetTheory))
-      (Γ := ([] : Context signature [SetSort.set]))
-      (Term.newestFree (σ := signature) (bound := []) (free := [])
-        SetSort.set))
+  balance [FirstOrder.Derives.exists_intro_newest, Metatheory.Derives.equality_refl]
 
 /-- 相等集合具有完全相同的元素。 -/
 theorem equality_implies_membership_agreement
@@ -100,37 +95,15 @@ theorem extensionality_instance_derives
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       extensionality_instance left right := by
-  have hAxiom :
-      ([] : Context signature []) ⊢ₘ[extensionality_theory]
-        extensionality_axiom := by
-    simpa [Formula.fromSentence, Renaming.emptyFree] using
-      (FirstOrder.Derives.theory_axiom
-        (free := []) (Γ := ([] : Context signature [])) (by rfl))
-  simp only [extensionality_axiom,
-    Metatheory.Formula.forall_close_cons,
-    Metatheory.Formula.forall_close_nil] at hAxiom
-  have hFirst := FirstOrder.Derives.forall_elim_newest hAxiom
-  have hBody := FirstOrder.Derives.forall_elim_newest hFirst
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons right
-      (VariableSubstitution.cons left VariableSubstitution.empty)
-  have hInstance := FirstOrder.Derives.free_substitution τ hBody
-  have hInstanceInContext :=
-    FirstOrder.Derives.context_weaken (Δ := Γ)
-      (by
-        intro candidate hMember
-        cases hMember)
-      hInstance
-  simpa [τ, extensionality_instance, agreement_to_equality,
-    membership_agreement, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.freeId,
-    VariableSubstitution.boundId,
-    VariableSubstitution.weakenBound, VariableSubstitution.liftFree,
-    Context.substituteFree, FreshVariable.extendContext] using hInstanceInContext
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := extensionality_theory) (Γ := Γ)
+    (extensionality_instance
+      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
+      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons right (.cons left .nil))
+    (by exact rfl)
+  simpa only [subst_free, extensionality_instance, agreement_to_equality,
+    membership_agreement] using hInstance
 
 /-- 以一个规范 fresh 元素描述集合的通用成员规格。 -/
 noncomputable def membership_specification {bound free : SetContext}
@@ -183,6 +156,18 @@ noncomputable def membership_specification {bound free : SetContext}
     (Term.instantiateTop_weakenFree
       (introduced := SetSort.set) replacement candidate)
 
+/-- 通用成员规格与自由变量替换自然交换。 -/
+@[subst_free] theorem membership_specification_substFree_m
+    {bound sourceFree targetFree : SetContext}
+    (τ : VariableSubstitution signature sourceFree bound targetFree)
+    (s : SetTerm bound sourceFree)
+    (φ : SetFormula bound (SetSort.set :: sourceFree)) :
+    (membership_specification s φ).substituteFree τ =
+      membership_specification (s.substituteFree τ)
+        (φ.substituteFree (VariableSubstitution.liftFree SetSort.set τ)) := by
+  unfold membership_specification
+  simp only [subst_free, membership_formula]
+
 /-- 两个集合满足同一个成员规格时相等。 -/
 theorem membership_specification_unique
     {free : SetContext} {Γ : Context signature free}
@@ -220,44 +205,22 @@ theorem membership_specification_unique
   have hExtensionality :=
     extensionality_instance_derives
       (Γ := rightSpecification :: leftSpecification :: Γ) left right
-  exact FirstOrder.Derives.imp_elim hExtensionality hAgreement
+  balance [FirstOrder.Derives.imp_elim]
 
 /-- 子集理论可在任意两个集合项处实例化子集定义公理。 -/
 theorem subset_definition_instance_derives
     {free : SetContext} {Γ : Context signature free}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[subset_theory] subset_definition_instance left right := by
-  have hAxiom :
-      ([] : Context signature []) ⊢ₘ[subset_theory]
-        subset_definition_axiom := by
-    simpa [Formula.fromSentence, Renaming.emptyFree] using
-      (FirstOrder.Derives.theory_axiom
-        (free := []) (Γ := ([] : Context signature []))
-        (by exact Or.inl rfl))
-  simp only [subset_definition_axiom,
-    Metatheory.Formula.forall_close_cons,
-    Metatheory.Formula.forall_close_nil] at hAxiom
-  have hFirst := FirstOrder.Derives.forall_elim_newest hAxiom
-  have hBody := FirstOrder.Derives.forall_elim_newest hFirst
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons right
-      (VariableSubstitution.cons left VariableSubstitution.empty)
-  have hInstance := FirstOrder.Derives.free_substitution τ hBody
-  have hInstanceInContext :=
-    FirstOrder.Derives.context_weaken (Δ := Γ)
-      (by
-        intro candidate hMember
-        cases hMember)
-      hInstance
-  simpa [τ, subset_definition_instance, subset_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.freeId, VariableSubstitution.boundId,
-    VariableSubstitution.weakenBound, VariableSubstitution.liftFree,
-    Context.substituteFree, FreshVariable.extendContext] using hInstanceInContext
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := subset_theory) (Γ := Γ)
+    (subset_definition_instance
+      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
+      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons right (.cons left .nil))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, subset_definition_instance, subset_condition] using
+    hInstance
 
 /-- 在包含子集定义的任意理论中，由规范 fresh 元素上的点态蕴含引入子集关系。 -/
 theorem subset_intro
@@ -276,9 +239,8 @@ theorem subset_intro
   have hCondition : Γ ⊢ₘ[T] subset_condition left right := by
     unfold subset_condition
     exact FirstOrder.Derives.forall_intro hPoint
-  have hDefinition := FirstOrder.Derives.theory_weaken
-    hSubsetTheory (subset_definition_instance_derives (Γ := Γ) left right)
-  exact FirstOrder.Derives.iff_elim_right hDefinition hCondition
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.theory_weaken hSubsetTheory,
+    subset_definition_instance_derives]
 
 /-- 子集关系可在任意元素处消去为成员蕴含。 -/
 theorem subset_membership
@@ -327,14 +289,9 @@ theorem membership_specification_subset_source
         simp [FreshVariable.extendContext])
     have hAt := FirstOrder.Derives.forall_elim_newest_weakened hUniversal
     apply FirstOrder.Derives.imp_intro
-    have hAt' := FirstOrder.Derives.context_weaken_cons
-      (assumption := element ∈ₘ candidate.weakenFree SetSort.set) hAt
-    have hConjunction := FirstOrder.Derives.iff_elim_left hAt'
-      (FirstOrder.Derives.assumption List.mem_cons_self)
-    exact FirstOrder.Derives.conj_elim_left hConjunction
-  have hDefinition := subset_definition_instance_derives
-    (Γ := specification :: Γ) candidate source
-  exact FirstOrder.Derives.iff_elim_right hDefinition hSubsetCondition
+    balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left,
+      FirstOrder.Derives.context_weaken_cons hAt, FirstOrder.Derives.assumption List.mem_cons_self]
+  balance [FirstOrder.Derives.iff_elim_right, subset_definition_instance_derives]
 
 end BasicSetTheory
 end Nonlogical

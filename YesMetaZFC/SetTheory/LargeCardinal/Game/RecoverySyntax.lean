@@ -370,6 +370,6 @@ theorem tc_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
   have data := witness
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, type, _⟩ := data
   obtain_dep ⟨_, max, _, _, node⟩ := base.scope_l I (ZF.modelsKP hZF) type.pool hwU hsU htU hkU
-  exact tg_one_graph_recovery_l hZF hw he hn hek hk hl hln node max rank hS first last graph set root qn qm witness
+  balance [tg_one_graph_recovery_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

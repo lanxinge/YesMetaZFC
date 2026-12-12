@@ -77,7 +77,7 @@ private theorem fe_collapse_identity_l {X K : E.Domain} {S : M.Domain} (transS :
     obtain ⟨y,hy,rfl⟩ := (full x b).mp hb
     exact (full S (e y)).mpr ⟨y,transS x hx y hy,rfl⟩
   intro a p x ha ap px
-  exact fe_recursion_identity_l hE transE fn equation (e a) x ((read a ha x).mpr ⟨p,ap,px⟩)
+  balance [fe_recursion_identity_l, ((read a ha x).mpr ⟨p,ap,px⟩)]
 
 omit above regular strong in
 /-- 常值像若逐层穷尽传递小集的成员，实际坍塌就固定这些地面对象。 -/
@@ -88,7 +88,7 @@ theorem fe_ground_fixed_l {T : M.Domain} (limit : M.IsLimitOrdinal m) (hT : M.me
     ∀ a p x, M.mem a T → Ft_image_d Z order generic a p →
       Fe_collapse_d Z order generic e V q f p x → x = e a := by
   obtain_dep ⟨J,fn,read⟩ := fe_ground_collapse_map_l hZFC hω rank carrier order generic hE e inj full quot iso limit hT transT
-  exact fe_collapse_identity_l hZFC carrier order generic hE e full quot iso transT hW fn read pred
+  balance [fe_collapse_identity_l]
 
 /-- 传递地面小集上的实际复合图满足完整成员递归，因而逐点恒等。 -/
 theorem fe_ground_copy_identity_l {T : M.Domain} (hT : M.mem T V)
@@ -202,7 +202,7 @@ theorem fe_extension_p_l (measurable : Measurable_d I m) :
     nU,model,A,q,C,L,f,quot,iso⟩
   intro y hy
   obtain ⟨x,hx,rfl⟩ := (full V y).mp hy
-  exact fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hx
+  balance [fe_ground_cover_l, fj.2.1, fj.2.2.1, fj.2.2.2.1]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_FullP

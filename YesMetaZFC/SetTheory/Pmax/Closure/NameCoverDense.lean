@@ -70,8 +70,8 @@ theorem co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       have bt' : Rd_entry_d (e b) b' (e (t 14)) := by
         change Rd_entry_d b.val b' (e (t 14))
         rwa [eb]
-      obtain_dep ⟨x₁,X₁,xt₁,ex₁,eX₁⟩ := cl_image_entry_pull_l K L e ei ef xt'
-      obtain_dep ⟨b₁,b₂,bt₂,eb₁,eb₂⟩ := cl_image_entry_pull_l K L e ei ef bt'
+      obtain_dep ⟨x₁,X₁,xt₁,ex₁,eX₁⟩ := image_entry_pull_l L K.1 e ei ef xt'
+      obtain_dep ⟨b₁,b₂,bt₂,eb₁,eb₂⟩ := image_entry_pull_l L K.1 e ei ef bt'
       have source y (yX : M.mem y (e X)) : Kh_counted_in_d Q.D w.val y ∧ Rd_entry_d y y R.val := by
         obtain ⟨a,aX,rfl⟩ := (ef X y).mp yX
         obtain_dep ⟨aB,cnt,_⟩ := family a aX

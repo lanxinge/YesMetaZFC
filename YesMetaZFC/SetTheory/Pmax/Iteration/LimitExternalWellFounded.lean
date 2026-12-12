@@ -106,6 +106,6 @@ theorem il_limit_diagram_wf_l {ω α T Q G δ μ b Y S : M.Domain}
   intro bad
   obtain_dep ⟨f,down⟩ := il_external_relation_descent_l Z hw (ZFC.dc_l I CM hw) wf bad
   obtain_dep ⟨k,c,X,R,p,g,kδ,kc,src,_,desc,_⟩ := il_limit_descent_pull_l Z hw cof wμ diag linear limits db dst down
-  exact il_descent_not_wf_l Z hw src desc (earlier k c X R kδ kc src)
+  balance [il_descent_not_wf_l Z, earlier]
 
 end YesMetaZFC.SetTheory.Pmax

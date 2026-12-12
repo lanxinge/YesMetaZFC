@@ -48,10 +48,9 @@ theorem infiniteCardinal_isLimitOrdinal
     ℳ.IsLimitOrdinal κ := by
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
   have hκOrdinal := hκ.1.1
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hωOrdinal hκOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) ω κ) with
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hωOrdinal hκOrdinal with
     hSame | hωκ | hκω
-  · have hEq := hZF.1.eq_of_same_members ω κ hSame
+  · have hEq := hSame
     simpa [← hEq] using hω.isLimitOrdinal (ZF.modelsKP hZF)
   · refine ⟨hκOrdinal, ⟨ω, hωκ⟩, ?_⟩
     intro predecessor hPredecessor
@@ -62,12 +61,10 @@ theorem infiniteCardinal_isLimitOrdinal
     have hSuccessorOrdinal :=
       KP.successor_isOrdinal (ZF.modelsKP hZF)
         hPredecessorOrdinal hSuccessor
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hSuccessorOrdinal hκOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          successor κ) with
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hSuccessorOrdinal hκOrdinal with
       hSuccessorSame | hSuccessorκ | hκSuccessor
     · have hSuccessorEq :=
-        hZF.1.eq_of_same_members successor κ hSuccessorSame
+        hSuccessorSame
       have hOmegaSubset :
           ℳ.MemberSubset ω predecessor := by
         intro value hValue
@@ -75,8 +72,7 @@ theorem infiniteCardinal_isLimitOrdinal
           simpa [hSuccessorEq] using hωκ
         rcases (hSuccessor ω).mp hOmegaSuccessor with
           hOmegaPredecessor | hOmegaSame
-        · exact hPredecessorOrdinal.transitive
-            ω hOmegaPredecessor value hValue
+        · balance [hPredecessorOrdinal.transitive]
         · have hOmegaEq :=
             hZF.1.eq_of_same_members ω predecessor hOmegaSame
           simpa [hOmegaEq] using hValue
@@ -90,9 +86,7 @@ theorem infiniteCardinal_isLimitOrdinal
         hSuccessor.predecessor_mem⟩
     · rcases (hSuccessor κ).mp hκSuccessor with
         hκPredecessor | hκSame
-      · have hSelf : ℳ.mem κ κ :=
-          hκOrdinal.transitive predecessor hPredecessor
-            κ hκPredecessor
+      · have hSelf : ℳ.mem κ κ := by balance [hκOrdinal.transitive]
         exact False.elim <|
           hκOrdinal.wellOrder.linear.irrefl κ hSelf hSelf
       · have hEq :=
@@ -154,11 +148,9 @@ theorem infiniteCardinal_selfMultiplication_of_orderType_not_above
   have hOrdinal : ℳ.IsOrdinal ordinal :=
     hType.isOrdinal hZF 𝕀
   have hOrdinalEq : ordinal = κ := by
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hOrdinal hκ.1.1 (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          ordinal κ) with
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hOrdinal hκ.1.1 with
       hSame | hOrdinalκ | hκOrdinal
-    · exact hZF.1.eq_of_same_members ordinal κ hSame
+    · exact hSame
     · have hOrdinalToκ :
           ℳ.CardinalLessOrEqual 𝕀 ordinal κ :=
         ZF.exists_inclusionInjection hZF 𝕀 <|
@@ -199,8 +191,7 @@ theorem infiniteCardinal_selfMultiplication_of_successorSquareBound
                 ℳ.mem bound κ ∧
                   ℳ.CardinalLessOrEqual 𝕀 square bound) :
     ℳ.IsCardinalMultiplication 𝕀 κ κ κ := by
-  apply infiniteCardinal_selfMultiplication_of_orderType_not_above
-    hZF 𝕀 hω hκ hType
+  refine_balance [infiniteCardinal_selfMultiplication_of_orderType_not_above]
   intro hκOrdinal
   rcases
       hType.member_equinumerous_predecessorSet_boundedByMaximumSquare
@@ -305,8 +296,7 @@ theorem omega_selfMultiplication
   rcases canonicalOrdinalPairOrderType_existsUnique
       hZF 𝕀 (hω.isOrdinal (ZF.modelsKP hZF)) with
     ⟨ordinal, hType, _⟩
-  apply infiniteCardinal_selfMultiplication_of_successorSquareBound
-    hZF 𝕀 hω hωInfinite hType
+  refine_balance [infiniteCardinal_selfMultiplication_of_successorSquareBound]
   intro maximum hMaximum successor hSuccessor square hSquare
   rcases hω.1.2 maximum hMaximum with
     ⟨selected, hSelected, hSelectedOmega⟩
@@ -332,8 +322,7 @@ theorem infiniteCardinal_selfMultiplication_of_successorCardinalClosure
               ℳ.mem μ κ ∧
                 ℳ.IsCardinalMultiplication 𝕀 μ μ μ) :
     ℳ.IsCardinalMultiplication 𝕀 κ κ κ := by
-  apply infiniteCardinal_selfMultiplication_of_successorSquareBound
-    hZF 𝕀 hω hκ hType
+  refine_balance [infiniteCardinal_selfMultiplication_of_successorSquareBound]
   intro maximum hMaximumκ successor hSuccessor square hSquare
   rcases hClosure maximum hMaximumκ successor hSuccessor with
     ⟨μ, hμSuccessor, hμκ, hμMultiplication⟩
@@ -370,19 +359,16 @@ theorem infiniteCardinal_selfMultiplication
       rfl
     · intro current hCurrent hPrevious hCurrentInfinite
       have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
-      rcases Structure.IsOrdinal.trichotomy hZF.1
-          hωOrdinal hCurrent (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-            ω current) with
+      rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hωOrdinal hCurrent with
         hSame | hωCurrent | hCurrentω
       · have hEq :=
-          hZF.1.eq_of_same_members ω current hSame
+          hSame
         simpa [← hEq] using
           omega_selfMultiplication hZF 𝕀 hω hωCardinal
       · rcases canonicalOrdinalPairOrderType_existsUnique
             hZF 𝕀 hCurrent with
           ⟨ordinal, hType, _⟩
-        apply infiniteCardinal_selfMultiplication_of_successorSquareBound
-          hZF 𝕀 hω hCurrentInfinite hType
+        refine_balance [infiniteCardinal_selfMultiplication_of_successorSquareBound]
         intro maximum hMaximum successor hSuccessor square hSquare
         have hCurrentLimit :=
           infiniteCardinal_isLimitOrdinal
@@ -397,20 +383,15 @@ theorem infiniteCardinal_selfMultiplication
         have hLargerOrdinal :=
           hCurrent.mem hLargerCurrent
         have hSuccessorCurrent : ℳ.mem successor current := by
-          rcases Structure.IsOrdinal.trichotomy hZF.1
-              hSuccessorOrdinal hLargerOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-                successor larger) with
+          rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hSuccessorOrdinal hLargerOrdinal with
             hSame | hSuccessorLarger | hLargerSuccessor
           · have hEq :=
-              hZF.1.eq_of_same_members successor larger hSame
+              hSame
             simpa [hEq] using hLargerCurrent
-          · exact hCurrent.transitive
-              larger hLargerCurrent successor hSuccessorLarger
+          · balance [hCurrent.transitive]
           · rcases (hSuccessor larger).mp hLargerSuccessor with
               hLargerMaximum | hLargerSame
-            · have hSelf : ℳ.mem larger larger :=
-                hLargerOrdinal.transitive
-                  maximum hMaximumLarger larger hLargerMaximum
+            · have hSelf : ℳ.mem larger larger := by balance [hLargerOrdinal.transitive]
               exact False.elim <|
                 hLargerOrdinal.wellOrder.linear.irrefl
                   larger hSelf hSelf
@@ -424,24 +405,19 @@ theorem infiniteCardinal_selfMultiplication
             hZF 𝕀 hSuccessorOrdinal with
           ⟨μ, hμSuccessor, _⟩
         have hμCurrent : ℳ.mem μ current := by
-          rcases Structure.IsOrdinal.trichotomy hZF.1
-              hμSuccessor.1.1 hSuccessorOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-                μ successor) with
+          rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hμSuccessor.1.1 hSuccessorOrdinal with
             hSame | hμSuccessorMem | hSuccessorμ
           · have hEq :=
-              hZF.1.eq_of_same_members μ successor hSame
+              hSame
             simpa [hEq] using hSuccessorCurrent
-          · exact hCurrent.transitive
-              successor hSuccessorCurrent μ hμSuccessorMem
+          · balance [hCurrent.transitive]
           · exact False.elim <|
               hμSuccessor.1.2 successor hSuccessorμ <|
                 hμSuccessor.2.symm hZF 𝕀
-        rcases Structure.IsOrdinal.trichotomy hZF.1
-            hμSuccessor.1.1 hωOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-              μ ω) with
+        rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hμSuccessor.1.1 hωOrdinal with
           hμSame | hμω | hωμ
         · have hμEq :=
-            hZF.1.eq_of_same_members μ ω hμSame
+            hμSame
           have hμInfinite :
               ℳ.IsInfiniteCardinal 𝕀 ω μ := by
             simpa [hμEq] using (show ℳ.IsInfiniteCardinal 𝕀 ω ω from

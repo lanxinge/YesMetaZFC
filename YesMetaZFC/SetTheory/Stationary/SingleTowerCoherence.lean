@@ -28,7 +28,7 @@ theorem ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsReg
   obtain_dep ⟨r,eq,fn⟩ := ft_image_representative_l Z order generic image hp
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1.1
   obtain_dep ⟨w,_,hw',aboveω,reg,lim,_,_⟩ := woodin
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   obtain_dep ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l zC hw aboveω reg lim rank hA
   have μθ := regular.isCardinal.1.transitive δ above μ μδ

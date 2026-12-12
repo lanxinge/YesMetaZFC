@@ -52,7 +52,7 @@ theorem cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X₀
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
     have js := project j r s v u w jr slot
     obtain_dep ⟨_,_,tag,_,_⟩ := slot
-    exact keep j s js v tag
+    balance [keep]
   have preserve {T' Q' G' H' As' L' : M.Domain}
       (tail : Cl_stage_prefix_d i T Q G H As L T' Q' G' H' As' L')
       (j r s : M.Domain) (jr : Rd_entry_d j r F) (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain)
@@ -86,7 +86,7 @@ theorem cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X₀
       exact (unique B (read.mpr hB)).symm ▸ aU
     have cont : Cl_tape_continuous_d i β H' := fun h =>
       (it_successor_not_limit_l Z.1 (oi.mem succ.predecessor_mem) succ h).elim
-    exact cl_tape_write_l CM wf hw zero ef roots tape.1.2.2 len next rows iβ ib seed cont (preserve pre)
+    balance [cl_tape_write_l, preserve, tape.1.2.2]
   · obtain_dep ⟨η,T',Q',G',H',As',L',β,b,F',N',J',X',_,len,next,pre,rows,iβ,ib,sup,_,_,_⟩ :=
       base.limit_append_l CM wf hw zero hΩ lim iΩ ef
     have seed : Cl_tape_seed_d S F i L' z := fun k sk =>
@@ -99,7 +99,7 @@ theorem cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X₀
         exact ⟨t,ht,k,(pre.heights t k ht).mpr tk,xk⟩
       · rintro ⟨t,ht,k,tk,xk⟩
         exact ⟨t,k,(pre.heights t k ht).mp tk,xk⟩
-    exact cl_tape_write_l CM wf hw zero ef roots tape.1.2.2 len next rows iβ ib seed cont (preserve pre)
+    balance [cl_tape_write_l, preserve, tape.1.2.2]
 
 /-- 在背景中从原下降链实际构造直到背景第一不可数序数的 Ulam 调度列。 -/
 theorem cl_scheduled_tape_l {ω Ω z E S : M.Domain}
@@ -119,10 +119,10 @@ theorem cl_scheduled_tape_l {ω Ω z E S : M.Domain}
     funext F r
     apply propext
     apply (BinarySchema.read_open _ _ ρ F r).trans
-    exact cl_tape_next_sat_l K ((ρ.push F).push r) ..
+    balance [cl_tape_next_sat_l]
   have installed i F (hi : M.mem i Ω) (seq : M.IsRecursiveSequence I (φ.denote ρ) F i) : ∃ r, φ.denote ρ F r := by
     rw [sat] at seq ⊢
-    exact cl_scheduled_tape_step_l CM wf hw zero hΩ ef roots root δΩ disjoint hi seq
+    balance [cl_scheduled_tape_step_l]
   by_cases h : Mb_branch_schema_d M Ω
   · exact sat ▸ cl_branch_recursive_l K lim h φ ρ installed
   · exact sat ▸ ZFC.transfinite_dependent_choice_l I CM hw lim.1 φ ρ installed

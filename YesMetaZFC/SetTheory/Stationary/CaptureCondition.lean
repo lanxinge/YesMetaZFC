@@ -28,7 +28,7 @@ theorem sh14_condition_l {ω η L o δ V ρ K m W : M.Domain}
   obtain_dep ⟨U,power⟩ := ZF.exists_powerSet Z₀ K
   have first := woodin o δ eδ
   obtain_dep ⟨ω',_,hw',hwδ,_,_,_,_⟩ := first
-  have eqω := Z₀.1.eq_of_same_members ω' ω (fun x => ⟨hw'.2 ω hω.1 x,hω.2 ω' hw'.1 x⟩)
+  have eqω := hw'.eq_l Z₀.1 hω
   have hwρ := limitρ.1.transitive δ (bound o δ eδ) ω (eqω ▸ hwδ)
   have hη : M.mem η U := (power η).mpr (by
     intro p hp

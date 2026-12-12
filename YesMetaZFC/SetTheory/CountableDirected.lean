@@ -54,6 +54,6 @@ theorem cc_club_directed_l (hZFC : M.Models ZFC) {ω X C A U} (hω : M.IsOmega �
     (hd : ∀ a b, M.mem a A → M.mem b A → ∃ c, M.mem c A ∧ M.MemberSubset a c ∧ M.MemberSubset b c)
     (hU : M.IsUnionOf U A) : M.mem U C := by
   obtain_dep ⟨F, hF, hm, hu⟩ := cc_directed_chain_l I hZFC hω hA hn hd hU
-  exact hC.closed F U (hF.mono_target_l I hAC) hm hu
+  balance [hC.closed, hF.mono_target_l]
 
 end YesMetaZFC.SetTheory.ZFC

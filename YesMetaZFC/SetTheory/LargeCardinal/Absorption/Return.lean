@@ -898,7 +898,7 @@ theorem Ag_gp_d.realize_l {Ω c X R z f x H q C : M.Domain} {μ : Td_mark_contex
   have small := r.small_generic_l hZF hΩ source xt native s inh sub generic
   have hits := r.dense_truth_l hZF hΩ source xt native s hw eqω inh sub generic trace fq coords cofinal
   have big := r.big_generic_l hZF hΩ source native s small hits
-  exact ⟨r,small,r.function_value_l hZF hΩ source xt native s hw eqω inh sub trace fq coords cofinal small big⟩
+  exact ⟨r, small, by balance [r.function_value_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -959,7 +959,7 @@ theorem ag_strategy_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
   let J := kp_pair_l (ZF.modelsKP hN)
   have wd := woodin
   obtain_dep ⟨ω₀,_,hw₀,above,regular,strong,_,_⟩ := woodin
-  have eq := hN.1.eq_of_same_members ω₀ ω (fun n => ⟨hw₀.2 ω hw.1 n,hw.2 ω₀ hw₀.1 n⟩)
+  have eq := hw₀.eq_l hN.1 hw
   subst ω₀
   obtain ⟨p⟩ := ag_forcing_l hN native hw above regular strong (strong.1.1.transitive κ small) inh
   obtain ⟨s⟩ := p.system_l hN hw inh

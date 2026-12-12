@@ -71,6 +71,6 @@ theorem nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x : M.Domain}
     (measurable.strong_limit_l I hZFC) hα hW
   obtain_dep ⟨i, hi⟩ := ZF.exists_inclusionInjection hZF I ((v_transitive_l I hW) x hxW)
   obtain_dep ⟨j, hj⟩ := ZF.exists_compositionInjection hZF I hi he
-  exact nu_small_pred_l hZF hU complete hμ hj image
+  balance [nu_small_pred_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

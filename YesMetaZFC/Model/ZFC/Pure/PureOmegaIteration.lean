@@ -95,7 +95,7 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySc
   · rintro ⟨ω,hω,hSequence⟩
     have hEqual : ω = omega hℳ := ((PureDifferenceStage.realizes hℳ).function .omega .nil ω).mp hω
     subst ω
-    exact (sequencePure_correct hℳ hRep sequence (omega hℳ) seed).mp hSequence
+    balance [Iff.mp _ hSequence, sequencePure_correct, (omega hℳ)]
   · intro hSequence
     exact ⟨omega hℳ,((PureDifferenceStage.realizes hℳ).function .omega .nil _).mpr rfl,
       (sequencePure_correct hℳ hRep sequence (omega hℳ) seed).mpr hSequence⟩

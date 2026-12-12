@@ -42,6 +42,6 @@ theorem cr_rank_real_tc_l {e : M.Domain → E.Domain} {q j f D A S : E.Domain}
   obtain_dep ⟨p,px⟩ := (rel.right _).mp (td S ((rel.right _).mpr ⟨s,sS⟩) x hx)
   have pS := (rel.compare p s x S px sS).2.mpr hx
   have near := (Relative.tc_real_reach_l NZ space.1 (fun z hz => fn0_of_function_l (ZF.modelsKP NZ) ((space.2 z).mp hz)) tc p).mp pS
-  exact Relative.tc_real_reach_mem_l ttr hT 4 (path 4 px rA near)
+  balance [Relative.tc_real_reach_mem_l, path]
 
 end YesMetaZFC.SetTheory.Stationary

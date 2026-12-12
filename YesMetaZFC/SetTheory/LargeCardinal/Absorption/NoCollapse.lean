@@ -52,7 +52,7 @@ theorem Ag_guard_d.append_l {ω b τ g U H Γ n A V a v a' v' d r : M.Domain}
   · intro k i t z kt iz ki nz
     rcases (rv k t).mp kt with kt | ⟨rfl,rfl⟩
     · exact guard.decreasing k i t z kt (oldv ki (Or.inl (fv.bound_l kt).1) iz) ki nz
-    · exact decrease i z ki (oldv ki (Or.inr rfl) iz) nz
+    · balance [decrease, (oldv ki (Or.inr rfl) iz)]
   · intro i e k t ie kt ki
     have use (hk : M.mem k n ∨ k = n) : Entry_d M i e a := by
       rcases (ra i e).mp ie with ie | ⟨eq,_⟩
@@ -236,9 +236,7 @@ theorem Ag_system_d.collapse_play_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZ
       N.MemberSubset H (j p.Q) ∧ Generic_d M p.Q p.T p.Q (fun r => N.mem (j r) H) := by
   let N := extension_l M hZF p.P p.U p.P G
   have hN : N.Models ZF := preserves_zf_l p.big_order hZF generic
-  have omega : N.IsOmega (j ω) := image_omega_l (hEN := hN.1) j inj full hZF
-    (internal_foundation_l p.big_order hZF generic) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (j ω))
+  have omega : N.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have game := s.source.image_l hZF hN j inj full hw omega
   have order := image_cond_order_l (ZF.modelsKP hZF) hN.1 j inj full p.small_order
   obtain_dep ⟨e,ef,onto⟩ := s.dense_enumeration_l hZF hw above strong small generic hb j inj full checks
@@ -945,10 +943,8 @@ theorem Ag_system_d.collapse_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_
     s.collapse_witness_l hZFC hw above strong smallκ generic hb j inj full checks first
   have order := image_cond_order_l (ZF.modelsKP hZF) hN.1 j inj full p.small_order
   have run := ag_trace_l hN order ff branch fx fq coords members
-  have omega : N.IsOmega (j ω) := image_omega_l (hEN := hN.1) j inj full hZF
-    (internal_foundation_l p.big_order hZF generic) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (j ω))
-  exact ⟨f,ff,branch,played,w.no_first_win_l hZF hNZFC j inj full hw omega run bound⟩
+  have omega : N.IsOmega (j ω) := by balance [image_omega_kp_l, hZF, ZF.modelsKP]
+  exact ⟨f, ff, branch, played, by balance [w.no_first_win_l]⟩
 
 theorem Ag_system_d.collapse_not_negative_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
@@ -998,11 +994,9 @@ theorem Ag_system_d.separated_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing
     s.collapse_witness_l hZFC hw above strong smallκ generic hb j inj full checks first
   have order := image_cond_order_l (ZF.modelsKP hZF) hN.1 j inj full p.small_order
   have run := ag_trace_l hN order ff branch fx fq coords members
-  have omega : N.IsOmega (j ω) := image_omega_l (hEN := hN.1) j inj full hZF
-    (internal_foundation_l p.big_order hZF generic) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (j ω))
+  have omega : N.IsOmega (j ω) := by balance [image_omega_kp_l, hZF, ZF.modelsKP]
   obtain ⟨retag'⟩ := retag.image_l hZF hN j inj full hw omega
-  exact ⟨f,ff,branch,played,w.tagged_no_first_l hZF hNZFC j inj full hw omega run bound retag'⟩
+  exact ⟨f, ff, branch, played, by balance [w.tagged_no_first_l]⟩
 
 theorem Ag_system_d.separated_not_negative_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)

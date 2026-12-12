@@ -55,8 +55,8 @@ theorem surjective_m (z : num_l ℳ) : ∃ m n, graph_l m n z := by
   let t : Term signature_m [.num,.num] [.num] .num := .bvar (.there .here)
   let φ := Logic.Arithmetic.ISigma1.ex_lt_m (succ_m s) (Logic.Arithmetic.ISigma1.ex_lt_m (succ_m (s.weakenBound Logic.Arithmetic.sort_m.num))
     (Logic.Arithmetic.Pairing.graph_m t (.bvar .here) (.fvar .here)))
-  have bounded : Logic.Arithmetic.ISigma1.Bounded_m φ :=
-    Logic.Arithmetic.ISigma1.ex_bounded_m _ (Logic.Arithmetic.ISigma1.ex_bounded_m _ (Logic.Arithmetic.ISigma1.pair_bounded_m _ _ _))
+  have bounded : Logic.Arithmetic.ISigma1.Bounded_m φ := by
+    balance [Logic.Arithmetic.ISigma1.ex_bounded_m, Logic.Arithmetic.ISigma1.pair_bounded_m]
   have hφ (v : num_l ℳ) : φ.satisfies (Env.empty.pushFree v) ↔ ∃ m n, graph_l m n v := by
     simp only [φ, ISigma1.ex_sat_m, graph_sat_m]
     change (∃ a, lt_l a (succ_l v) ∧ ∃ b, lt_l b (succ_l v) ∧ graph_l a b v) ↔ _
@@ -69,7 +69,7 @@ theorem surjective_m (z : num_l ℳ) : ∃ m n, graph_l m n z := by
     simp only [of_not_lt_m (lt_irrefl_m (ISigma1.qf_m hD) _), Q.mul_zero_m (Fragment.robinson_m (ISigma1.qf_m hD)),
       Q.add_zero_m (Fragment.robinson_m (ISigma1.qf_m hD))]
   · rintro z ⟨m, n, hp⟩
-    exact successor_m hD m n z hp
+    balance [successor_m]
 
 end YesMetaZFC.Model.Arithmetic.PA.Pairing
 end _merged_0_Pairing

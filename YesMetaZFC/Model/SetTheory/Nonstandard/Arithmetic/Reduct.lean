@@ -92,9 +92,9 @@ theorem form_sat_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortConte
     exact ⟨Subtype.ext, congrArg Subtype.val⟩
   | .neg a => exact not_congr (form_sat_m ρ a)
   | .conj a b => exact and_congr (form_sat_m ρ a) (form_sat_m ρ b)
-  | .disj a b => exact or_congr (form_sat_m ρ a) (form_sat_m ρ b)
-  | .imp a b => exact imp_congr (form_sat_m ρ a) (form_sat_m ρ b)
-  | .iff a b => exact iff_congr (form_sat_m ρ a) (form_sat_m ρ b)
+  | .disj a b => balance [or_congr, form_sat_m]
+  | .imp a b => balance [imp_congr, form_sat_m]
+  | .iff a b => balance [iff_congr, form_sat_m]
   | .forallE s a =>
     change (∀ x, ∀ hx : mem N x (w N), (form_m a).satisfies ((env_m ρ).pushBound x)) ↔
       ∀ x : omega_l N, a.satisfies (ρ.pushBound (sort := s) x)

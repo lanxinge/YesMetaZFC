@@ -31,10 +31,7 @@ theorem singleton_subset_binary_union_left
   have hElementUnion := FirstOrder.Derives.imp_elim
     (mem_binary_union_left (Γ := Δ) left right element)
     hElementLeft
-  exact FirstOrder.Derives.imp_elim
-    (singleton_subset_of_mem
-      (Γ := Δ) element (left ∪ₘ right))
-    hElementUnion
+  balance [FirstOrder.Derives.imp_elim, singleton_subset_of_mem, left]
 
 /-- 两侧成员生成的无序对包含于二元并。 -/
 theorem unordered_pair_subset_binary_union
@@ -74,13 +71,10 @@ theorem singleton_mem_power_set_binary_union
     (singleton_subset_binary_union_left
       (Γ := Δ) left right element)
     (FirstOrder.Derives.assumption List.mem_cons_self)
-  have hMembership := FirstOrder.Derives.theory_weaken
-    cartesian_product_operator_theory_subset_relation_plane_theory
-    (FirstOrder.Derives.theory_weaken
-      cartesian_product_base_theory_subset_cartesian_product_operator_theory
-      (mem_power_set_binary_union_term_iff_subset
-        (Γ := Δ) left right {element}ₘ))
-  exact FirstOrder.Derives.iff_elim_right hMembership hSubset
+  balance [FirstOrder.Derives.iff_elim_right,
+    FirstOrder.Derives.theory_weaken cartesian_product_operator_theory_subset_relation_plane_theory,
+    FirstOrder.Derives.theory_weaken cartesian_product_base_theory_subset_cartesian_product_operator_theory,
+    mem_power_set_binary_union_term_iff_subset]
 
 /-- 两侧成员生成的无序对属于二元并的幂集。 -/
 theorem unordered_pair_mem_power_set_binary_union
@@ -101,13 +95,10 @@ theorem unordered_pair_mem_power_set_binary_union
         (Γ := Δ) left right first second)
       (FirstOrder.Derives.assumption (by simp [Δ])))
     (FirstOrder.Derives.assumption (by simp [Δ]))
-  have hMembership := FirstOrder.Derives.theory_weaken
-    cartesian_product_operator_theory_subset_relation_plane_theory
-    (FirstOrder.Derives.theory_weaken
-      cartesian_product_base_theory_subset_cartesian_product_operator_theory
-      (mem_power_set_binary_union_term_iff_subset
-        (Γ := Δ) left right {first, second}ₘ))
-  exact FirstOrder.Derives.iff_elim_right hMembership hSubset
+  balance [FirstOrder.Derives.iff_elim_right,
+    FirstOrder.Derives.theory_weaken cartesian_product_operator_theory_subset_relation_plane_theory,
+    FirstOrder.Derives.theory_weaken cartesian_product_base_theory_subset_cartesian_product_operator_theory,
+    mem_power_set_binary_union_term_iff_subset]
 
 /-- 坐标分别属于两侧集合时，有序对包含于笛卡尔积的内层幂集。 -/
 theorem ordered_pair_subset_power_set_binary_union
@@ -206,15 +197,7 @@ theorem ordered_pair_cartesian_product_member_condition
     Formula.instantiateFreeTop_existsFreeTop]
   apply FirstOrder.Derives.exists_intro second
   rw [Formula.instantiateTop_abstractFreeTop]
-  simpa [Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using
+  simpa only [subst_free] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.assumption
         (T := relation_plane_theory) (Γ := Δ) (by simp [Δ]))
@@ -257,8 +240,7 @@ theorem ordered_pair_mem_cartesian_product
         (Γ := Δ) left right first second)
       (FirstOrder.Derives.assumption (by simp [Δ])))
     (FirstOrder.Derives.assumption (by simp [Δ]))
-  exact FirstOrder.Derives.iff_elim_right hPoint
-    (FirstOrder.Derives.conj_intro hBound hCondition)
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.conj_intro]
 
 /-! ## 坐标抽取 -/
 
@@ -373,10 +355,8 @@ theorem ordered_pair_mem_cartesian_product_iff_coordinates
     have hData := FirstOrder.Derives.iff_elim_left
       (FirstOrder.Derives.context_weaken_cons hPoint)
       (FirstOrder.Derives.assumption List.mem_cons_self)
-    exact FirstOrder.Derives.imp_elim
-      (ordered_pair_member_condition_implies_coordinates
-        (Γ := Δ) left right first second)
-      (FirstOrder.Derives.conj_elim_right hData)
+    balance [FirstOrder.Derives.imp_elim, ordered_pair_member_condition_implies_coordinates,
+      FirstOrder.Derives.conj_elim_right]
   · let coordinates : SetOpenFormula free :=
       (first ∈ₘ left) ∧ₘ (second ∈ₘ right)
     let Δ : Context signature free := coordinates :: Γ
@@ -477,10 +457,8 @@ theorem cartesian_product_member_is_ordered_pair
     left right (left ×ₘ right) element hSpec
   have hData := FirstOrder.Derives.iff_elim_left hPoint
     (FirstOrder.Derives.assumption List.mem_cons_self)
-  exact FirstOrder.Derives.imp_elim
-    (cartesian_product_member_condition_implies_is_ordered_pair
-      (Γ := Δ) left right element)
-    (FirstOrder.Derives.conj_elim_right hData)
+  balance [FirstOrder.Derives.imp_elim, cartesian_product_member_condition_implies_is_ordered_pair,
+    FirstOrder.Derives.conj_elim_right]
 
 /-- 任意两个集合的笛卡尔积都是关系。 -/
 theorem cartesian_product_is_relation
@@ -542,15 +520,13 @@ theorem ordered_pair_mem_square_iff_swap
     · have hCoordinates := FirstOrder.Derives.assumption
         (T := relation_plane_theory)
         (Γ := firstCoordinates :: Γ) List.mem_cons_self
-      exact FirstOrder.Derives.conj_intro
-        (FirstOrder.Derives.conj_elim_right hCoordinates)
-        (FirstOrder.Derives.conj_elim_left hCoordinates)
+      balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.conj_elim_right,
+        FirstOrder.Derives.conj_elim_left]
     · have hCoordinates := FirstOrder.Derives.assumption
         (T := relation_plane_theory)
         (Γ := secondCoordinates :: Γ) List.mem_cons_self
-      exact FirstOrder.Derives.conj_intro
-        (FirstOrder.Derives.conj_elim_right hCoordinates)
-        (FirstOrder.Derives.conj_elim_left hCoordinates)
+      balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.conj_elim_right,
+        FirstOrder.Derives.conj_elim_left]
   exact Metatheory.Derives.iff_trans
     (Metatheory.Derives.iff_trans
       (by simpa [firstCoordinates] using hForward) hSwap)

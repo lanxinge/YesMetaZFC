@@ -581,7 +581,7 @@ theorem Ft_row_d.mono_l {s t u v : M.Domain} (h : Ft_row_d n p q i s t) (k : Ft_
   · have ec := fp i c a active'.2.1 active.2.1
     have ed := fq i d b active'.2.2 active.2.2
     subst c d
-    exact swap.mono_l swap' sub hE
+    balance [swap.mono_l]
   · exact (no' ⟨a,b,active⟩).elim
   · exact (no ⟨c,d,active'⟩).elim
   · exact eq.symm ▸ eq'.symm ▸ sub
@@ -669,7 +669,7 @@ private theorem ft_inverse_l {ω A n p q l k m s t : M.Domain} (hw : M.IsOmega �
     (h : Ft_swap_d n p q s t) : Ft_swap_d n p q t s := by
   have reverse {i x y} (ix : Entry_d M i x s) (xy : Ft_row_d n p q i x y) : Ft_row_d n p q i y x := by
     obtain_dep ⟨κ,j,iκ,_,fx⟩ := fs.coordinates i x ix
-    exact xy.inverse_l hZF hw fa fp fq iκ fx
+    balance [xy.inverse_l]
   refine ⟨fs.function.1,fun i x => ⟨?_,?_⟩⟩
   · intro ix
     obtain_dep ⟨y,iy⟩ := (ft.domain i).mp ((fs.domain i).mpr ⟨x,ix⟩)
@@ -723,7 +723,7 @@ theorem fp_tail_swap_l {ω A P R p q n : M.Domain} (hw : M.IsOmega ω) (fa : M.I
     exact su.unique_l hZF.1 ((edges s t).mp st).2 ▸ fu
   have inverse {s t} (st : Entry_d M s t F) : Ft_swap_d n p q t s := by
     obtain_dep ⟨m,_,fs⟩ := (product.conditions s).mp (fn.input_mem_of_pairMember st)
-    exact ft_inverse_l hZF hw fa fp fq fs (typed fs st) ((edges s t).mp st).2
+    balance [ft_inverse_l, typed, ((edges s t).mp st).2]
   have inv {s t} (st : Entry_d M s t F) : Entry_d M t s F := (edges t s).mpr ⟨fn.output_mem_of_pairMember st,inverse st⟩
   have aut : Aut_d M P R P F := by
     refine aut_of_bij_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ⟨⟨fn,?_⟩,?_⟩ ?_ ?_
@@ -901,7 +901,7 @@ theorem Rp_name_d.tail_reduce_l {ω A P R r n C S b p a : M.Domain} (name : Rp_n
     ⟨s,((cut.2 i s).mp is).2,fun _ h => h⟩⟩
   constructor
   · intro forced
-    apply regular.2 a (sub a ha) (nz (sub a ha))
+    refine_balance [regular.2, sub, nz]
     intro q qa
     have agree : Fp_agree_d hZF n p q := by
       intro i hi s t is it j x y jx jy
@@ -1037,6 +1037,6 @@ theorem Rp_name_d.top_truth_l {ω A P R r o : M.Domain} (name : Rp_name_d hZF ω
     exact truth.mp ⟨p,hp,(name.top_force_l hZF hw fa product empty φ closed ρ params p (generic.proper p hp).1).mpr forced⟩
   · intro valid
     obtain_dep ⟨p,hp,forced⟩ := truth.mpr valid
-    exact (name.top_force_l hZF hw fa product empty φ closed ρ params p (generic.proper p hp).1).mp forced
+    balance [Iff.mp _ forced, name.top_force_l, (generic.proper p hp).1]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -116,8 +116,8 @@ theorem tree_wf_dc_l {ω X F T R : M.Domain} (hω : M.IsOmega ω) (dc : Dc_d I �
       obtain_dep ⟨a, _, value⟩ := fs.2.2 i hi
       exact fq.input_mem_of_pairMember (value.elim fun p hp => ⟨p, hp.1, sq p hp.2⟩)
     have nm : M.mem n m := by
-      rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn l hl with eq | lt | gt
-      · exact (hZF.1.eq_of_same_members n l eq).symm ▸ succ.predecessor_mem
+      rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hl with eq | lt | gt
+      · exact eq.symm ▸ succ.predecessor_mem
       · exact (succ n).mpr (Or.inl lt)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (nl l gt)).elim
     obtain_dep ⟨u, su, hu⟩ := hω.1.2 n hn
@@ -189,9 +189,8 @@ theorem tb_rank_prefix_l {ω X F R α H : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨x, _, p, pair, hp⟩ := fs.2.2 i hi
       exact ft'.input_mem_of_pairMember ⟨p, pair, sub p hp⟩
     have km' : M.mem k m := by
-      rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare k hk m hm with e | lt | gt
-      · have e := hZF.1.eq_of_same_members k m e
-        have res := (ds_restrict_iff_l I fs ft'.1).mpr sub
+      rcases (hw.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hk hm with e | lt | gt
+      · have res := (ds_restrict_iff_l I fs ft'.1).mpr sub
         have own := (ds_restrict_iff_l I ft' ft'.1).mpr (fun _ h => h)
         exact (eq ((e ▸ res).eq hZF.1 own)).elim
       · exact lt
@@ -268,7 +267,7 @@ theorem Cg_rank_d.no_chain_l {ω X R α F H : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨G, gf, read⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E, wf, edges⟩ := wf_membership_l hZF α
-  apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) gf)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro i j a b succ ha hb
   obtain_dep ⟨_, s, hs, sa⟩ := (read i a).mp ha
   obtain_dep ⟨_, t, ht, tb⟩ := (read j b).mp hb
@@ -336,8 +335,7 @@ theorem Cg_rank_d.minimal_l {ω X R α F Q : M.Domain} (rank : Cg_rank_d ω X R 
   have values β := (read β).trans (and_congr_right fun _ => sat β)
   obtain ⟨s₀,hs₀⟩ := ne
   obtain_dep ⟨β₀,hβ₀,sβ₀⟩ := rank.function.2.1 s₀ (sub s₀ hs₀)
-  obtain_dep ⟨β,hβ,least⟩ := rank.ordinal.wellOrder.least A (fun β hb => ((values β).mp hb).1)
-    ⟨β₀,(values β₀).mpr ⟨hβ₀,s₀,hs₀,sβ₀⟩⟩
+  obtain_dep ⟨β,hβ,least⟩ := rank.ordinal.least_eq_l hZF.1 (fun β hb => ((values β).mp hb).1) ⟨β₀,(values β₀).mpr ⟨hβ₀,s₀,hs₀,sβ₀⟩⟩
   obtain_dep ⟨hβα,s,hs,sβ⟩ := (values β).mp hβ
   refine ⟨s,hs,fun t ht st => ?_⟩
   by_cases eq : s = t
@@ -345,7 +343,7 @@ theorem Cg_rank_d.minimal_l {ω X R α F Q : M.Domain} (rank : Cg_rank_d ω X R 
   · obtain_dep ⟨γ,hγα,tγ⟩ := rank.function.2.1 t (sub t ht)
     have lower := rank.proper s t β γ sβ tγ st eq
     rcases least γ ((values γ).mpr ⟨hγα,t,ht,tγ⟩) with eq | upper
-    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) γ (hZF.1.eq_of_same_members β γ eq ▸ lower)).elim
+    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) γ (eq ▸ lower)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) β ((rank.ordinal.mem hβα).transitive γ lower β upper)).elim
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -427,8 +425,8 @@ theorem tree_wf_of_no_branch_l (hZF : M.Models ZF) {ω A B T R} (hB : Baire_d I 
       obtain_dep ⟨a, _, hia⟩ := hsf.2.2 i hi
       exact hqf.input_mem_of_pairMember (hia.elim fun p hp => ⟨p, hp.1, hsq p hp.2⟩)
     have hnm : M.mem n m := by
-      rcases (hB.1.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn l hl with e | e | e
-      · exact (hZF.1.eq_of_same_members n l e).symm ▸ hml.predecessor_mem
+      rcases (hB.1.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hl with e | e | e
+      · exact e.symm ▸ hml.predecessor_mem
       · exact (hml n).mpr (Or.inl e)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (hnl l e)).elim
     obtain_dep ⟨u, hu, huω⟩ := hB.1.1.2 n hn
@@ -449,6 +447,6 @@ theorem tree_wf_iff_l (hZF : M.Models ZF) {ω A B T R} (hB : Baire_d I ω B)
     Wf_rel_d T R ↔ ∀ f, M.mem f B → ¬ Branch_d A T f := by
   refine ⟨fun hw f hf hb => ?_, tree_wf_of_no_branch_l I hZF hB hA ha ht hr⟩
   obtain_dep ⟨G, hg, desc⟩ := tree_branch_desc_l I hZF hB.1 hA ((hB.2 f).mp hf) hb hr
-  exact wf_no_desc_l hZF hB.1 hw hg desc
+  balance [wf_no_desc_l, hB.1]
 
 end YesMetaZFC.SetTheory.Descriptive

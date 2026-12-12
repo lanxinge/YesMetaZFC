@@ -160,7 +160,7 @@ theorem cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀ : M.Domain}
         (((stage s i iα).model a).mpr ia) ((r.model b).mpr jb) sy sw
     · intro i f ii x y xy
       obtain_dep ⟨n,α,T',Q',G',H',s,ii'⟩ := og ii
-      exact s.history.diagram.identity i f ii' x y xy
+      balance [s.history.diagram.identity]
     · intro i j k f g r ij jk ik x y z xy yz
       obtain_dep ⟨_,kl,jk'⟩ := (tread j k).mp (edge jk)
       have ij' := ((tread i j).mp (edge ij)).2.2

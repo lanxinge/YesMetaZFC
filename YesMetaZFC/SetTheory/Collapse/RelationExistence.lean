@@ -79,9 +79,9 @@ theorem wc_union_l {C F} (hC : ∀ G, M.mem G C → Wc_graph_d X R G) (hF : M.Is
 
 omit hE in
 theorem wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : M.mem a X)
-    (hx : Wc_step_d X R F a x) : Wc_value_d X R a x := by
-  obtain_dep ⟨p, hp⟩ := (kp_pair_l kp).total a x
-  obtain_dep ⟨G, hG⟩ := KP.exists_insert kp F p
+    (hx : Wc_step_d X R F a x) {p G} (hp : KPair_d M p a x)
+    (hG : ∀ q, M.mem q G ↔ M.mem q F ∨ q = p) :
+    Wc_graph_d X R G ∧ Rd_entry_d a x G := by
   have hg b y : Rd_entry_d b y G ↔ Rd_entry_d b y F ∨ (b = a ∧ y = x) := by
     constructor
     · rintro ⟨q, hq, hqG⟩
@@ -106,7 +106,7 @@ theorem wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : M.m
       · rintro ⟨c, hc, hcb, hct⟩
         obtain_dep ⟨z, hcz⟩ := hy.1 c hc hcb
         exact (agree hct hcz).symm ▸ (hy.2 z).mpr ⟨c, hc, hcb, hcz⟩
-  refine ⟨G, ⟨?_, ?_⟩, (hg a x).mpr (Or.inr ⟨rfl, rfl⟩)⟩
+  refine ⟨⟨?_, ?_⟩, (hg a x).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro q hq
     rcases (hG q).mp hq with hq | rfl
     · exact hF.1 q hq
@@ -138,7 +138,7 @@ theorem wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_v
   have hφ a : φ.denote ρ a ↔ ∃ x, Wc_value_d X R a x := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, wc_value_sat_l kp.1]; rfl
   apply (hφ a).mp
-  apply wf_rel_ind_sep_l sep hw φ ρ _ a ha
+  refine_balance [wf_rel_ind_sep_l]
   intro a ha ih
   apply (hφ a).mpr
   let δ := ρ.push a
@@ -181,7 +181,9 @@ theorem wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_v
   have he y : M.mem y x ↔ ∃ b, M.mem b X ∧ Rd_entry_d b a R ∧ Rd_entry_d b y F :=
     (hx y).trans ((and_congr_right fun _ => hi y).trans
       ⟨And.right, fun ⟨b, hb, hba, hby⟩ => ⟨(hV y).mpr ⟨b, hby⟩, b, hb, hba, hby⟩⟩)
-  exact ⟨x, wc_adjoin_l sep hw kp hg ha ⟨total, he⟩⟩
+  obtain_dep ⟨p, hp⟩ := (kp_pair_l kp).total a x
+  obtain_dep ⟨G, hG⟩ := KP.exists_insert kp F p
+  exact ⟨x, G, wc_adjoin_l sep hw kp hg ha ⟨total, he⟩ hp hG⟩
 
 /-- 总坍塌图、精确值域与传递性一次构造，不把其中任何一项作为前提。 -/
 theorem wc_collapse_l (hw : Wf_rel_d X R) : ∃ T F, Fn0_d X T F ∧ Wc_graph_d X R F ∧

@@ -39,9 +39,8 @@ theorem exists_imp_mono {σ : Signature.{u, v, w}}
       (FirstOrder.Derives.context_weaken_cons
         (assumption := (left.existsFreeTop sort).weakenFree sort)
         hImp)
-  have hRight := FirstOrder.Derives.imp_elim hImp'
-    (FirstOrder.Derives.assumption List.mem_cons_self)
-  exact FirstOrder.Derives.exists_intro_newest hRight
+  balance [FirstOrder.Derives.exists_intro_newest, FirstOrder.Derives.imp_elim hImp',
+    FirstOrder.Derives.assumption List.mem_cons_self]
 
 /-- 规范 fresh 上下文中的等价可提升到存在量词下。 -/
 theorem exists_iff_mono {σ : Signature.{u, v, w}}
@@ -90,9 +89,7 @@ theorem forall_imp_mono {σ : Signature.{u, v, w}}
         left.forallFreeTop sort :=
     FirstOrder.Derives.assumption List.mem_cons_self
   have hLeft := FirstOrder.Derives.forall_elim_newest hUniversal
-  have hImp' := FirstOrder.Derives.context_weaken_cons
-    (assumption := (left.forallFreeTop sort).weakenFree sort) hImp
-  exact FirstOrder.Derives.imp_elim hImp' hLeft
+  balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons hImp]
 
 /-- 规范 fresh 上下文中的等价可提升到全称量词下。 -/
 theorem forall_iff_mono {σ : Signature.{u, v, w}}

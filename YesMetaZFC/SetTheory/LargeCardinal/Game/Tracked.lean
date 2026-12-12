@@ -56,7 +56,7 @@ theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x 
       Tx_exceeds_d hZF ω δ τ n U D w κ m V P u := by
   obtain_dep ⟨Z, hZ, hS⟩ := bound.2.2
   obtain_dep ⟨ω', Z', μ, A, d, H, hw, hZ', hμ, hA, lower, all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
-  have eqω := hZF.1.eq_of_same_members ω' ω (fun i => ⟨hw.2 ω hω.1 i, hω.2 ω' hw.1 i⟩)
+  have eqω := hw.eq_l hZF.1 hω
   subst ω'
   have eqZ := ZF.v_unique_l I hZF hZ' hZ
   subst Z'

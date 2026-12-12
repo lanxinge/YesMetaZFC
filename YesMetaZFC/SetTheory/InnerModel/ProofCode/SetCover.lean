@@ -47,7 +47,7 @@ theorem pc_table_sat_l (hM : M.Models KPi) (ρ : Env M 0) (C F : M.Domain)
     obtain_dep ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
     obtain_dep ⟨y, hy, hq⟩ := (pc_named_sat_l hKP ρ c q).mp hq
     have he := pc_eval_unique_l hM hx hy; subst y
-    exact kpair_unique_l M hKP.1 hp hq
+    balance [kpair_unique_l, hKP.1]
 
 theorem pc_table_exists_l (hM : M.Models KPi) (C : M.Domain) (hc : ∀ c, M.mem c C → Ps_valid_d c) :
     ∃ F, Pc_table_d C F := by

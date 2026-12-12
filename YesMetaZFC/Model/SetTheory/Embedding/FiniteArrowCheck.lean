@@ -372,10 +372,10 @@ theorem smap_chart_iff_l {ω c d P L C X R Y S j : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨D,prod⟩ := KP.kprod_exists_l kp C J
       obtain_dep ⟨f,fi⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes) size prod
       obtain_dep ⟨g,gi⟩ := ZF.exists_inclusionInjection Z I (fun p pT => (prod p).mpr (bound p pT))
-      exact ZF.exists_compositionInjection Z I gi fi
+      balance [ZF.exists_compositionInjection]
     exact_pack ⟨J,K,T,U,jSmall,kSmall,small jSmall hcert.2.2.2.1,small kSmall hcert.2.2.2.2.1,hcert⟩
   · rintro ⟨J,K,T,U,_,_,_,_,check⟩
-    exact check.read_l Z hw prod ops codes src dst
+    balance [check.read_l]
 
 /-- 完整赋值域及真值关系的实际秩由同一层中的原载体和程序码给出。 -/
 theorem Sft_arrow_d.rank_l {ω L C X R Y S j J K T U ν V : M.Domain} (hw : M.IsOmega ω)

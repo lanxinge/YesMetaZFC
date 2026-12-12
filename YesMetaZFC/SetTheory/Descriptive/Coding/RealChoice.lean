@@ -25,9 +25,9 @@ theorem omega_fn_bound_l (hZF : M.Models ZF) {ω E} (hω : M.IsOmega ω)
   · rintro n hn ⟨m, hm, bound⟩ l hl
     obtain_dep ⟨a, ha, hna⟩ := he.2.2 n hn
     have upper : ∃ u, M.mem u ω ∧ M.MemberSubset m u ∧ M.mem a u := by
-      rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare a ha m hm with e | e | e
+      rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 ha hm with e | e | e
       · obtain_dep ⟨u, hu, huω⟩ := hω.1.2 m hm
-        exact ⟨u, huω, fun i hi => (hu i).mpr (Or.inl hi), (hZF.1.eq_of_same_members a m e).symm ▸ hu.predecessor_mem⟩
+        exact ⟨u, huω, fun i hi => (hu i).mpr (Or.inl hi), e.symm ▸ hu.predecessor_mem⟩
       · exact ⟨m, hm, fun _ => id, e⟩
       · obtain_dep ⟨u, hu, huω⟩ := hω.1.2 a ha
         exact ⟨u, huω, fun i hi => (hu i).mpr (Or.inl (((hω.isOrdinal (ZF.modelsKP hZF)).mem ha).transitive m e i hi)), hu.predecessor_mem⟩

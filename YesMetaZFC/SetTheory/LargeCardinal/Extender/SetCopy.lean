@@ -82,11 +82,11 @@ theorem ep_set_support_l
   have copied a a' f f' x y (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π)
       (value : Ep_value_d q g a f x) (value' : Ep_value_d q₁ g₁ a' f' y) : Rd_entry_d x y k := by
     obtain_dep ⟨E,rep,hEx⟩ := value
-    exact pull E x y hEx (raw_copy a a' f f' E y haa hff rep value')
+    balance [pull, raw_copy]
   have commute x x' y y' (hxx : Rd_entry_d x x' π) (hxy : Rd_entry_d x y j₀) (hxy' : Rd_entry_d x' y' j₁) :
       Rd_entry_d y y' k := by
     obtain_dep ⟨E,hxE,hEy⟩ := (square.2 x y).mp hxy
-    exact pull E y y' hEy (raw_square x x' E y' hxx hxE hxy')
+    balance [pull, raw_square]
   have seed := (ep_seed_collapse_l hZF source ord.1.transitive ord.2.transitive family coherent
     (loc.atoms_l hZF (owner.read_source_l hZF) owner.code) normal system limit wc (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
   have seed' := (ep_seed_collapse_l hZF ambient ord'.1.transitive ord'.2.transitive family' coherent'
@@ -133,7 +133,7 @@ theorem ep_set_support_l
     · have eqL := hZF.1.eq_of_same_members L Γ eq
       have eqL' := hσ.1.1.1.2 Γ L' Γ' (eqL ▸ hLσ) hΓσ
       simpa only [eqL,eqL'] using endpoint
-    · exact below L L' lt hLσ
+    · balance [below]
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) Γ (bound Γ gt)).elim
   have tr := smap_delta_l I hZF source.omega ambient.transitive hZ' hz hz' hj₁ (n := 1)
     (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)

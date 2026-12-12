@@ -104,6 +104,6 @@ theorem root_header (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       mem 𝒩 (node 𝒩 0 [code]) trace ∧
       mem 𝒩 ((IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])) (suc 𝒩 code) := by
   rw [root_value] at hRow
-  exact root_header_code h𝒩 hCode (quotation_natural h𝒩 formula) hRow
+  balance [root_header_code, quotation_natural]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProofHeaders

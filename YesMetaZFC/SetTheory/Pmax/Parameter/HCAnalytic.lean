@@ -62,7 +62,7 @@ theorem kh_analytic_truth_l {ω Ω F L J B A : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨L',prod',bij⟩ := digits
     have lEq := Z.1.eq_of_same_members L' L fun p => (prod' p).trans (prod p).symm
     subst L'
-    exact kq_function_hmem_l Z hw lim wΩ hH lH wH bij.1.1
+    balance [kq_function_hmem_l Z, bij.1.1]
   obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z ow
   have oV (n : M.Domain) (hn : M.mem n ω) := ZF.v_ordinal_mem_l I Z rV hn
   have fV : M.MemberSubset F V := fun s hs => by

@@ -222,7 +222,7 @@ theorem ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p
     have hfX : M.mem f X := by
       obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h
       exact hfy.elim fun _ ht => hj.1.1.input_mem_of_pairMember ht.1
-    exact ee_pull_l hZF source hV hδ h hY hc hL hm hn hq haY hbY hnb hqa hfX pull hfy (any v b H z g hv hvz hg)
+    balance [ee_pull_l, any]
   · intro u v a y z hua hva huy hvz
     obtain_dep ⟨E, hu, hat⟩ := system.toEp_graph_d.label_l hua
     obtain_dep ⟨H, hv, hbt⟩ := system.toEp_graph_d.label_l hva

@@ -26,7 +26,7 @@ theorem Ja_real_value_d.unique_l (z : M.Models ZF) {ω B b q x y : M.Domain}
   subst t
   have eq := kpair_unique_l M z.1 pair pair'
   subst r
-  exact ob_eval_unique_l I z vx vy
+  balance [ob_eval_unique_l]
 
 /-- 原 OD(B) 码可以用一个实际实数加一个实际序数读出。 -/
 theorem ja_real_value_total_l (z : M.Models ZF) {ω B x : M.Domain}
@@ -55,20 +55,19 @@ end
 
 theorem ja_real_search_closed_l {n d} (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hω : ω.freeSupport = []) (hB : B.freeSupport = [])
-    (hq : q.freeSupport = []) : (ja_real_search_m φ v ω B q).FreeClosed :=
-  ja_real_search_m_freeClosed φ v ω B q hv hω hB hq
+    (hq : q.freeSupport = []) : (ja_real_search_m φ v ω B q).FreeClosed := by
+  balance [ja_real_search_m_freeClosed]
 
 theorem ja_real_search_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {n d} (σ : Env M d) (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d) :
     Formula.satisfies σ (ja_real_search_m φ v ω B q) ↔
       ∃ b, M.mem b (B.eval σ) ∧ ∃ x, Ja_real_value_d I (ω.eval σ) (B.eval σ) b (q.eval σ) x ∧
-        φ.denote (⟨fun i => (v i).eval σ,σ.free⟩ : Env M n) x :=
-  ja_real_search_read_l I φ hE σ v ω B q
+        φ.denote (⟨fun i => (v i).eval σ,σ.free⟩ : Env M n) x := by balance [ja_real_search_read_l]
 
 theorem ja_real_least_closed_l {n d} (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hω : ω.freeSupport = []) (hB : B.freeSupport = [])
-    (hq : q.freeSupport = []) : (ja_real_least_m φ v ω B q).FreeClosed :=
-  ja_real_least_m_freeClosed φ v ω B q hv hω hB hq
+    (hq : q.freeSupport = []) : (ja_real_least_m φ v ω B q).FreeClosed := by
+  balance [ja_real_least_m_freeClosed]
 
 /-- 把最小序数见证写成一条统一的源公式。参数保持原样，只有真实实数码最后任取。 -/
 theorem ja_real_least_l (z : M.Models ZF) {ω B : M.Domain}
@@ -98,9 +97,8 @@ theorem ja_real_least_l (z : M.Models ZF) {ω B : M.Domain}
     rfl
   refine_pack ⟨q₀,b₀,x₀,hb₀,hx₀,val₀,fun y => (least y).trans ⟨?_,?_⟩⟩
   · rintro ⟨oy,hit',min'⟩
-    rcases Structure.IsOrdinal.trichotomy z.1 oy oq₀ (KP.difference_exists_d kp)
-        (KP.intersection_exists_d kp y q₀) with eq | lt | gt
-    · exact z.1.eq_of_same_members y q₀ eq
+    rcases KP.ordinal_trichotomy_l kp oy oq₀ with eq | lt | gt
+    · exact eq
     · exact (min y lt ((read y).mpr hit')).elim
     · exact (min' q₀ gt ⟨b₀,hb₀,x₀,val₀,hx₀⟩).elim
   · intro eq

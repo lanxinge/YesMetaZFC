@@ -45,7 +45,7 @@ theorem il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E : 
   have sp := small.elementary z i p d D S a B L zp zd ia srcD.1 lo
   have sourceExt : Rf_ext_d I N R := fun x hx y hy same => congrArg Subtype.val
     ((smem_ext_l I srcN.1 srcN.2 trN Z.1).eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun t => same t.val t.property))
-  have ext : Wc_ext_d Y E := bp.extensional_l Z hw srcN.1 row sourceExt
+  have ext : Wc_ext_d Y E := by balance [bp.extensional_l Z, srcN.1]
   have well : Wf_rel_d Y E := by
     intro A sub ne
     apply Classical.byContradiction

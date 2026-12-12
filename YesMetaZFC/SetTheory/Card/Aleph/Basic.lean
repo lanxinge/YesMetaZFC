@@ -143,8 +143,7 @@ theorem denote_aleph_iff
         ℳ.IsAlephStep 𝕀 (env.bound 0) := by
     funext sequence output
     apply propext
-    exact denote_alephOperator_iff
-      𝕀 hExt env sequence output
+    balance [denote_alephOperator_iff]
   rw [aleph]
   rw [Formula.denote_transfiniteRecursion_iff
     𝕀 hExt env (alephOperator 𝒞) index value]
@@ -160,8 +159,7 @@ theorem satisfies_isAlephNumber_iff
     satisfies env (isAlephNumber 𝒞 ω index aleph) ↔
       ℳ.IsAlephNumber 𝕀 (ω.eval env) (index.eval env) (aleph.eval env) := by
   rw [isAlephNumber, satisfies_related_iff]
-  exact BinarySchema.denote_aleph_iff
-    𝕀 hExt ((TermVector.singleton ω).evalEnv env) (index.eval env) (aleph.eval env)
+  balance [BinarySchema.denote_aleph_iff, index.eval, aleph.eval]
 end Formula
 end Project
 end Definitional

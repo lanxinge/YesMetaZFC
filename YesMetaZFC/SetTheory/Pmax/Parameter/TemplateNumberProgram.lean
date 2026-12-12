@@ -67,7 +67,7 @@ theorem kq_num_program_l {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
     | succ j ih =>
       intro p hp
       obtain_dep ⟨s,sw,t,tx,st⟩ := (g.step j p).mp hp
-      exact pairU (natV s sw) (ih t tx) st
+      balance [pairU, (ih t tx), natV]
   obtain_dep ⟨P,prodA⟩ := KP.kprod_exists_l K c.V ω
   obtain ⟨Q,prodω⟩ := KP.kprod_exists_l K ω ω
   obtain_dep ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0

@@ -74,7 +74,7 @@ theorem Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
       obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF h.base q
       exact ⟨a,check,(qval_mem_forcing_l h.big hZF generic (checks q a check) value).mpr hq⟩
     · rintro ⟨a,check,hit⟩
-      exact (qval_mem_forcing_l h.big hZF generic (checks q a check) value).mp hit
+      balance [Iff.mp _ hit, qval_mem_forcing_l, h.big, (checks q a check)]
   · obtain_dep ⟨W,truth,inter⟩ := h.graph U X ux
     have hits := ropen_hit_inter_l (truth.regular_l hZF h.big h.base h.name.1) h.cone inter generic
     apply hits.trans ((and_iff_left ⟨p,hp,h.point⟩).trans ?_)
@@ -200,7 +200,7 @@ theorem Nh_d.complete_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
     have data := (nh_sat_l hN η _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mp raw
     exact (BooleanZF.cbh_sat_l (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN)))
       hN.1 η _ _ _ _ _ _ _).mpr (data.countable_complete_l hN f onto)) hZF ρ raw
-  exact (BooleanZF.cbh_sat_l I hZF.1 ρ _ _ _ _ _ _ _).mp result
+  balance [Iff.mp _ result, BooleanZF.cbh_sat_l, hZF.1]
 
 /-- 从原名字的实际小泛型值出发，自动取得局部条件和完全同态；旧幂集在内部构造。 -/
 theorem gn_value_complete_l {B R z b Q T w τ : M.Domain} (O : Cond_order_d M B R z)

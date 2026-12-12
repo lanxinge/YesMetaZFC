@@ -155,17 +155,16 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ed_separate_delta_l (hZF : M.Models ZF) {ω X C Y E j D D' P a U}
+/-- 只要该分离集本身在源中，就可以在种子处读取它，不要求源有完整幂集。 -/
+theorem ed_value_delta_l (hZF : M.Models ZF) {ω X C Y E j D D' a U}
     (hω : M.IsOmega ω) (h : Spred_emb_d I ω X C Y E j) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hP : M.IsPowerSetOf P D) (hPX : M.MemberSubset P X) (hjD : M.PairMember I D D' j) (ha : M.mem a D')
+    (hjD : M.PairMember I D D' j) (ha : M.mem a D')
     (hU : Ed_filter_d I j a D U) {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
-    (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : ∃ A, M.mem A X ∧
-      (∀ s, M.mem s A ↔ M.mem s D ∧ φ.toUnarySchema.denote ρ s) ∧
-      (M.mem A U ↔ φ.toUnarySchema.denote η a) := by
+    (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j)
+    {A : M.Domain} (hAX : M.mem A X) (hs : ∀ s, M.mem s A ↔ M.mem s D ∧ φ.toUnarySchema.denote ρ s) :
+    M.mem A U ↔ φ.toUnarySchema.denote η a := by
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
-  obtain_dep ⟨A, hs⟩ := ZF.separation_exists_d hZF φ.toUnarySchema ρ D
   have hAD : M.MemberSubset A D := fun s ht => ((hs s).mp ht).1
-  have hAX := hPX A ((hP A).mpr hAD)
   obtain_dep ⟨A', _, hjA⟩ := hj.2.2 A hAX
   let e : Fin (n + 1) → Fin (n + 3) := Fin.cases 0 (fun i => ⟨i.val + 3, by omega⟩)
   let ψ : Formula 1 (n + 2) := Formula.forallMem .newest
@@ -183,7 +182,19 @@ theorem ed_separate_delta_l (hZF : M.Models ZF) {ω X C Y E j D D' P a U}
     (Fin.cases hjD (Fin.cases hjA hp))
   have read := (sat η A' D').mp (tr.mp ((sat ρ A D).mpr fun s hd => (hs s).trans
     ⟨And.right, fun hh => ⟨hd, hh⟩⟩)) a ha
-  exact ⟨A, hAX, hs, (ed_filter_member_l I hj.1 hU hAD hjA).trans read⟩
+  exact (ed_filter_member_l I hj.1 hU hAD hjA).trans read
+
+theorem ed_separate_delta_l (hZF : M.Models ZF) {ω X C Y E j D D' P a U}
+    (hω : M.IsOmega ω) (h : Spred_emb_d I ω X C Y E j) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+    (hP : M.IsPowerSetOf P D) (hPX : M.MemberSubset P X) (hjD : M.PairMember I D D' j) (ha : M.mem a D')
+    (hU : Ed_filter_d I j a D U) {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
+    (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : ∃ A, M.mem A X ∧
+      (∀ s, M.mem s A ↔ M.mem s D ∧ φ.toUnarySchema.denote ρ s) ∧
+      (M.mem A U ↔ φ.toUnarySchema.denote η a) := by
+  obtain_dep ⟨A, hs⟩ := ZF.separation_exists_d hZF φ.toUnarySchema ρ D
+  have hAD : M.MemberSubset A D := fun s ht => ((hs s).mp ht).1
+  have hAX := hPX A ((hP A).mpr hAD)
+  exact ⟨A, hAX, hs, by balance [ed_value_delta_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

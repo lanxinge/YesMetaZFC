@@ -24,8 +24,7 @@ theorem second_incompleteness_internal_m :
 /-- 只假定裸 ZFC 一致，裸 ZFC 便不能证明此一致性句子。 -/
 theorem second_incompleteness_m
     (hT : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
-    ¬ Derives PureModel.theory [] consistency_m :=
-  derivability_m.second_incompleteness_m
-    (loebSentence_m .falsum) (loeb_fixed_point_m .falsum) hT
+    ¬ Derives PureModel.theory [] consistency_m := by
+  balance [derivability_m.second_incompleteness_m, loeb_fixed_point_m]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureProvability

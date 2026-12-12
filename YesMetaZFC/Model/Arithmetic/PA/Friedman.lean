@@ -116,8 +116,8 @@ theorem friedman_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
       obtain_dep ⟨n,hn⟩ := ih
       refine ⟨max m n,fun b hmem => ?_⟩
       rcases List.mem_cons.mp hmem with rfl | hmem
-      · exact mono (Nat.le_max_left _ _) _ hm
-      · exact mono (Nat.le_max_right _ _) _ (hn b hmem)
+      · balance [mono, Nat.le_max_left]
+      · balance [mono, Nat.le_max_right, hn]
   -- 在同一轮中解释每条运算等式的输入和输出。
   have f_zero : f Z = Z := by
     obtain_dep ⟨n,hn⟩ := hg Z

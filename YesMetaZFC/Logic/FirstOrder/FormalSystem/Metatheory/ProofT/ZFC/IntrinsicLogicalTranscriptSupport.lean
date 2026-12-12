@@ -113,12 +113,7 @@ theorem intrinsic_zfc_certificate_payload_bound_of_at
     FirstOrder.Derives.conj_elim_right <|
       FirstOrder.Derives.imp_elim hCoordinateAxiom
         (FirstOrder.Derives.conj_intro hZero hCertificateBound)
-  exact FirstOrder.Derives.iff_elim_left
-    (membership_right_iff_of_equality
-      certificate
-      (Sₘ(godel_pairₘ(numₘ(0), certificate)))
-      (Sₘ(certificates ·ₘ numₘ(index))) hNodeEqS)
-    hPayloadNode
+  balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
 
 end ZFC
 end ProofT

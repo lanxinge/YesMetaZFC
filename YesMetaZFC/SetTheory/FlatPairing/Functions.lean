@@ -44,8 +44,8 @@ theorem rt_fp_pair_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
     · intro hz
       have hzX : M.mem z X := by
         rcases hz with ⟨a, ha, tag⟩ | ⟨a, ha, tag⟩
-        · exact tag.rank_mem_l I hZF hω hV hων (ht x.val x.property a ha)
-        · exact tag.rank_mem_l I hZF hω hV hων (ht y.val y.property a ha)
+        · balance [tag.rank_mem_l, (ht x.val x.property a ha)]
+        · balance [tag.rank_mem_l, (ht y.val y.property a ha)]
       let z' : N.Domain := ⟨z, hzX⟩
       exact (pair z').mpr ((or_congr (tags false x z') (tags true y z')).mpr hz)
   · intro pair z
@@ -65,7 +65,7 @@ theorem fp_rank_code_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
     Formula.satisfies_isOmega_iff, fp_pair_sat_l he, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   refine ⟨?_, fun pair => ⟨w, hw, (rt_fp_pair_l I hZF hV nx w (x.eval ρ) (y.eval ρ) (p.eval ρ) hω).mpr pair⟩⟩
   rintro ⟨v, hv, pair⟩
-  have eq : v = w := he.eq_of_same_members v w (fun z => ⟨hv.2 w hw.1 z, hw.2 v hv.1 z⟩)
+  have eq : v = w := hv.eq_l he hw
   exact (rt_fp_pair_l I hZF hV nx w (x.eval ρ) (y.eval ρ) (p.eval ρ) hω).mp (eq ▸ pair)
 
 /-- 包含 ω 的实际秩层自动得到原平坦配对解释，不以整个源的模型性作前提。 -/

@@ -328,7 +328,7 @@ theorem gs_witness_l {ω B T : M.Domain} (space : Baire_d I ω B) (finite : Fseq
   refine_pack ⟨E,V,index,sub,parity,fun A Q trans inside => ?_⟩
   let ρ : Env M 6 := ⟨fun i => [ω,B,T,E,V,A].get i,fun _ => ω⟩
   let φ := gs_det_m (.bound 0 : Term 6) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-  have hc : φ.FreeClosed := gs_det_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+  have hc : φ.FreeClosed := by balance [gs_det_m_freeClosed, Eq.refl]
   have hd : φ.IsDelta0 := gs_det_delta_l ..
   have params i : M.mem (ρ.bound i) Q := inside _ (List.get_mem ..)
   exact (st_delta_l trans ⟨ω,inside ω (by simp)⟩ φ hc hd ρ params).trans

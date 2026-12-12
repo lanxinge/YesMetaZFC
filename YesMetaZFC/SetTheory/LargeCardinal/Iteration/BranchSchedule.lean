@@ -26,10 +26,8 @@ theorem standard_num_eq_internal_l {hZF0 : M.Models ZF}
     (x : M.Domain) (hx : M.mem x ω) :
     ∃ k, internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k = x := by
   obtain ⟨k, hk⟩ := std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply x) hx
-  have heq : x = internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k :=
-    num_unique_l hZF0.1 (k := k) (x := x)
-      (y := internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k) hk
-      (internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF0) k)
+  have heq : x = internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k := by
+    balance [num_unique_l, internal_num_spec_l, hZF0.1]
   exact ⟨k, heq.symm⟩
 
 /-! 内部 ω 共尾列在外部良基模型中可读成真正的 `Nat` 共尾列。 -/
@@ -102,8 +100,8 @@ theorem It_branch_d.host_successor_sequence_l
         (hKP := ZF.modelsKP hZF) k))
   refine ⟨F, hF, s, ?_, hpred⟩
   intro k
-  have hn : Num_d k (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k) :=
-    internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF) k
+  have hn : Num_d k (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k) := by
+    balance [internal_num_spec_l]
   have hnk := num_mem_l hZF.1 hw hn
   have hs := ext_eval_spec_l fn
     (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k) hnk
@@ -248,8 +246,7 @@ theorem It_cone_d.owner_code_front_of_internal_countable_l
   let codeCount := Bk_countable.of_internal_countable_l
     hZF0 hω wf count nonempty
   refine ⟨codeCount, ?_⟩
-  exact It_cone_d.owner_code_front_auto_l hZF0 diagram inside en cone
-    transitive hA branch codeCount
+  balance [It_cone_d.owner_code_front_auto_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -124,7 +124,7 @@ YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学�
   - **Suslin 定理与完美集定理**：不交解析集的显式 Borel 分离码、**Suslin 定理 $\Delta^1_1 = \mathrm{Borel}$**（含相对子空间版本，`suslin_l`），以及解析集与有码 Borel 集的**无选择完美集定理**（`an_perfect_l`、`borel_perfect_l`）。
   - **射影层级与闭博弈决定性**：沿内部 $\omega$（含非标准层号）的 $\Sigma^1_n, \Pi^1_n, \Delta^1_n$ 编码、通用集与对角严格增长定理（`projective_strict_l`）；$\mathrm{ZFC}$ 下任意集合字母表的 Gale–Stewart 闭博弈决定性（`cg_closed_det_l`）。
 - **算术、非标准模型与二阶反推数学子库**：提供 $\mathrm{Q}$、$\mathrm{I}\Sigma_1$、$\mathrm{PA}$、$\mathrm{RCA}_0$、$\mathrm{WKL}_0$、$\mathrm{ACA}_0$ 与 $\mathrm{Z}_2$ 的公理体系、Gödel $\beta$ 编码与原始递归表示总性；证明 $\mathrm{RCA}_0 / \mathrm{I}\Sigma_1$ 与 $\mathrm{ACA}_0 / \mathrm{PA}$ 相对一阶保守性、$\mathrm{WKL}_0$ 与单射值域公理独立性、$\omega$ 模型的图灵理想 / Scott 集 / 图灵跳跃理想刻画，以及可数非标准 $\mathrm{PA}$ 模型的 **Tennenbaum 加乘不可计算定理**、**Friedman 真初段自嵌入定理**与 **Scott 集标准系统实现定理**（入口：`YesMetaZFC.Logic.Arithmetic`、`YesMetaZFC.Model.Arithmetic`，见 [ARITHMETIC_STATUS.md](markdown/ARITHMETIC_STATUS.md)）。
-- **轻量推导策略**：入口为 `YesMetaZFC.Tactic`，提供一阶命题演算 Hilbert 推导（`derive_prop`）、自由变量闭合核验、理论包含与有限公理基装配（原独立搜索证明器拆分说明见 [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)）。
+- **轻量推导策略**　`YesMetaZFC.Tactic` 提供[定理参数配平](YesMetaZFC/Tactic/Balance.lean)（`balance`）、一阶命题演算 Hilbert 推导（`derive_prop`）、自由变量闭合核验、理论包含与有限公理基装配（原独立搜索证明器拆分说明见 [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)）。
 
 ---
 

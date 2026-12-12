@@ -165,8 +165,8 @@ theorem ja_order_coherence_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O 
       · exact .inl (state D F f).2.2.2
       rcases (read D F).mp f with ⟨rfl,rfl⟩ | ⟨c,ca,W,L,l,next⟩
       · exact .inr (state A S e).2.2.2
-      rcases oa.wellOrder.linear.compare b ba c ca with same | bc | cb
-      · have eq := h.1.eq_of_same_members b c same
+      rcases oa.compare_eq_l h.1 ba ca with same | bc | cb
+      · have eq := same
         subst c
         obtain ⟨rfl,rfl⟩ := ja_order_value_unique_l K t l
         obtain ⟨rfl,rfl⟩ := rw_successor_unique_l h.1 step next

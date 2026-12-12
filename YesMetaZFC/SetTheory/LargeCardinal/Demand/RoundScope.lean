@@ -110,8 +110,7 @@ theorem td_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
     tg_node_sat_l I hZF.1,td_groups_sat_l I hZF.1,Definitional.Term.eval_weaken]
   rintro ⟨he,hk,hm,hn,included,node,max,rank,hS,root,old,first,last,fa,fb,alphabet,disjoint,
     hz,pending,values,qn,qm,witness⟩
-  exact td_two_graph_recovery_l hZF he hk hm hn included node max rank hS root old first last
-    fa fb alphabet disjoint hz pending values qn qm witness
+  balance [td_two_graph_recovery_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -200,7 +199,7 @@ theorem Tg_low_d.demand_elastic_l
       (∀ x, Rd_entry_d n x r' ↔ Rd_entry_d q x r) := by
   have woodin := hd
   obtain_dep ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
-  have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hw₀.2 ω hw.1 x,hw.2 ω₀ hw₀.1 x⟩)
+  have eqω := hw₀.eq_l hZF.1 hw
   subst ω₀
   obtain_dep ⟨hδν,Z,rank,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
   have oν := v_ordinal_l I rank
@@ -218,7 +217,7 @@ theorem Tg_low_d.demand_elastic_l
   have hνν₂ := oν₂.transitive ν₁ second.predecessor_mem ν first.predecessor_mem
   obtain_dep ⟨ω',_,Z₂,ν₃,W,_,_,c',R',hw',_,rank₂,third,rank₃,_,model,all⟩ :=
     woodin_elastic_l hZFC hd oν₂ (oν₂.transitive ν hνν₂ δ hδν)
-  have eqω := hZF.1.eq_of_same_members ω' ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 ω' hw'.1 x⟩)
+  have eqω := hw'.eq_l hZF.1 hw
   subst ω'
   have sub := ZF.v_mono_l I hZF rank rank₂ (oν₂.transitive ν hνν₂)
   -- 任意原排列下，每个非根前缀值都是原两图的实际标签。
@@ -302,7 +301,7 @@ theorem Tg_low_d.demand_renew_l
       Ee_one_step_d hZF ω κ δ q v τ m w b₀ σ z₀ := by
   have woodin := hd
   obtain_dep ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
-  have ew := hZF.1.eq_of_same_members ω₀ ω (fun i => ⟨hw₀.2 ω hw.1 i,hw.2 ω₀ hw₀.1 i⟩)
+  have ew := hw₀.eq_l hZF.1 hw
   subst ω₀
   have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   obtain_dep ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1

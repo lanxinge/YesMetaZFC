@@ -64,7 +64,7 @@ theorem image_cofinal_subset_l (hEM : Extensional M)
       exact ⟨e z, mem.mpr hz, mem.mpr hxz⟩
     · rintro ⟨z, hz, hyz⟩
       obtain ⟨a, ha, rfl⟩ := (he A z).mp hz
-      exact hα.transitive (e a) (mem.mpr (hA.2.1 a ha)) y hyz
+      balance [hα.transitive, mem.mpr, hA.2.1]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -101,8 +101,7 @@ theorem name_rank_drop_l {s b t α β} (hs : Rk_d I s α) (ht : Rk_d I t β)
   obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
   obtain ⟨γ, hγ⟩ := ZF.rk_exists_l I hZF p
   obtain ⟨δ, hδ⟩ := ZF.rk_exists_l I hZF a
-  exact ht.ordinal.transitive γ (ZF.rk_member_l I hZF hγ ht hpt) α
-    (hγ.ordinal.transitive δ (ZF.rk_member_l I hZF hδ hγ hap) α (ZF.rk_member_l I hZF hs hδ hsa))
+  balance [ht.ordinal.transitive, ZF.rk_member_l, hγ.ordinal.transitive]
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hU : Generic_d M B R z U)
@@ -260,7 +259,7 @@ theorem check_map_ordinals_l {b} (hb : U b) : ∃ e : M.Domain → (E).Domain,
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   refine ⟨e, hv, he, hi, fun x => ⟨no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi, ?_⟩⟩
   rintro ⟨α, hα, rfl⟩
-  exact image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hα
+  balance [image_ordinal_l, hZF.1, internal_foundation_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 

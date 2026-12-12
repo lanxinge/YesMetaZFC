@@ -160,7 +160,7 @@ theorem js_successor_in_l (hM : M.Models KPi) {C a b p q : M.Domain} (hC : Rd_cl
   subst G
   have op := rw_op_insert_in_l hKP hC hc hTC cert.trans ρ (rw_op_read_l hKP ρ cert.trans hwT hw)
     hpUR hqVS good.1 good.2.1 (js_value_bounded_l hM hU) (js_successor_l hM hb hs hU hV) hr hH
-  exact rc_local_extend_l hKP hC hc hPrefix hBC op
+  balance [rc_local_extend_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_HistorySuccessor

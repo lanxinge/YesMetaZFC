@@ -46,7 +46,7 @@ theorem kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSet
     delta0 := deltaₛ hweak_eval_delta_l .. }⟩
   have read b T W : ψ.matrix.toUnarySchema.denote ((σ.push b).push T) W ↔ Hweak_eval_d b T W := by
     simp only [schema_read, ψ]
-    exact hweak_eval_sat_l kp.1 _ _ _ _
+    balance [hweak_eval_sat_l kp.1]
   obtain ⟨B,col⟩ := KP.s1_collection_l kp ψ σ D (fun b bD => by
     obtain_dep ⟨X,_,R,_,pair,wf,ext⟩ := (code b).mp bD
     obtain_dep ⟨T,F,iso⟩ := wc_iso_exists_l kp sep wf ext
@@ -163,7 +163,7 @@ theorem kp_h_subsets_l (sep : Sep_schema_d M) {χ H B D : M.Domain}
       · exact eb.trans ec.symm
   have unique a b x (ax : Rd_entry_d a x G) (bx : Rd_entry_d b x G) : a = b := by
     rcases (read a x).mp ax with ax | ⟨ea,ex⟩ <;> rcases (read b x).mp bx with bx | ⟨eb,ey⟩
-    · exact inj.2 a b x ax bx
+    · balance [inj.2]
     · exact (KP.mem_irrefl_d kp μ (ey ▸ (old.bound_l ax).2)).elim
     · exact (KP.mem_irrefl_d kp μ (ex ▸ (old.bound_l bx).2)).elim
     · exact ea.trans eb.symm

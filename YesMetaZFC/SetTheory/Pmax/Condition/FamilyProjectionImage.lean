@@ -52,8 +52,7 @@ theorem co_family_projection_image_l {ω Ω Λ A P τ : M.Domain}
   have wβ := oβ.transitive d.χ d.measure_lt ω d.omega_lt
   obtain_dep ⟨U',pool,count,family,compl⟩ := rq_forcing_family_l CM hw d.pair d.words d.count_measures d.pool
     (fun T tW => ⟨d.tree T tW,d.represent T tW⟩) pow size oβ wβ τβ O gen e gb ei ef ec μκ prod pow' size'
-  have hw' := image_omega_l (hEN := Z'.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun x => KP.difference_exists_d K' x (e ω))
+  have hw' := image_omega_kp_l e ei ef Z K' hw
   obtain_dep ⟨B',reals⟩ := baire_exists_l (kp_pair_l K') Z' hw'
   obtain_dep ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
   obtain_dep ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals
@@ -66,8 +65,7 @@ theorem co_family_projection_image_l {ω Ω Λ A P τ : M.Domain}
         Tp_projection_d I ω ω d.Q d.F T x := by
     refine ⟨fun h => ?_,fun h => h.image_l Z Z' e ei ef d.pair⟩
     have fx := (fin x).mpr (fn0_of_function_l K' (h.elim fun _ h => h.2.2.1))
-    exact tp_projection_reflect_l Z Z' e ei ef hw hw' (ZFC.dc_l I CM hw) d.pair d.words (d.tree T tW)
-      (fn0_function_l K fx) h
+    balance [tp_projection_reflect_l Z, ZFC.dc_l, d.pair, d.words, d.tree, fn0_function_l]
   exact_pack ⟨B',A',E',U',reals,aB,eB,pool,count,fun T h => ⟨(family T h).1,fun x p =>
     ((family T h).2 x (fn0_of_function_l K' (p.elim fun _ h => h.2.2.1))).mp p⟩,
     fun x => ⟨aRead x,eRead x⟩,

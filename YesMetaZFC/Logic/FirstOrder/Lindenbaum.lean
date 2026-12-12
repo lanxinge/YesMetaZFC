@@ -117,7 +117,7 @@ theorem class_disj_m (φ ψ : OpenFormula σ Δ) :
 
 theorem nontrivial_iff_m :
     (algebra_m T Γ).bot ≠ (algebra_m T Γ).top ↔ ¬ Derives T Γ .falsum := by
-  exact not_congr (class_top_m T Γ .falsum)
+  balance [not_congr, class_top_m]
 
 /-- 完备化直接消费可证等价商，不借用逻辑完备性或超滤扩张。 -/
 noncomputable def completion_m : CB_alg (BA_alg.Cut_l (algebra_m T Γ)) := BA_alg.Cut_l.algebra_l

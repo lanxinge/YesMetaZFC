@@ -27,10 +27,9 @@ theorem bounded_compare_l {κ X Y : M.Domain} (hκ : M.IsOrdinal κ)
     obtain ⟨J,j⟩ := exists_inverseBijection hZF I fx
     obtain ⟨K,k⟩ := exists_inclusionInjection hZF I sub
     obtain ⟨L,l⟩ := exists_compositionInjection hZF I j.1 k
-    exact exists_compositionInjection hZF I l gy.1
-  rcases hμ.1.trichotomy hZF.1 hν.1 (KP.difference_exists_d (modelsKP hZF))
-      (KP.intersection_exists_d (modelsKP hZF) μ ν) with same | μν | νμ
-  · exact Or.inl (transport fx gy (fun x hx => (same x).mp hx))
+    balance [exists_compositionInjection, gy.1]
+  rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1 hν.1 with same | μν | νμ
+  · exact Or.inl (transport fx gy ((same ▸ fun _ h => h)))
   · exact Or.inl (transport fx gy (hν.1.transitive μ μν))
   · exact Or.inr (transport gy fx (hμ.1.transitive ν νμ))
 
@@ -49,7 +48,32 @@ theorem small_infinite_bound_l {ω κ X : M.Domain} (hκ : M.IsUncountableCardin
 theorem cardinal_not_le_member_l {κ μ : M.Domain} (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ) :
     ¬ M.CardinalLessOrEqual I κ μ := by
   intro bound
-  exact hκ.2 μ hμ (equinumerous_of_cardinalLessOrEqual hZF I
-    (exists_inclusionInjection hZF I (hκ.1.transitive μ hμ)) bound)
+  balance [hκ.2, equinumerous_of_cardinalLessOrEqual, exists_inclusionInjection, hκ.1.transitive]
+
+theorem cardinal_succ_bound_l {ℓ ν i}
+    (s : M.IsCardinalSuccessor I ν ℓ) (hi : M.mem i ν) :
+    M.CardinalLessOrEqual I i ℓ := by
+  obtain ⟨ρ,g,ρν,rc,gb⟩ := ZF.small_enumeration_l I hZF s.1 hi
+    (ZF.exists_inclusionInjection hZF I (fun _ => id))
+  obtain ⟨F,Fb⟩ := ZF.exists_inverseBijection hZF I gb
+  have sub : M.MemberSubset ρ ℓ := by
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) rc.1 (s.1.1.mem s.2.1) with e | lt | gt
+    · exact e ▸ fun _ => id
+    · exact (s.1.1.mem s.2.1).transitive ρ lt
+    · exact ((s.2.2 ρ rc gt).elim
+        (fun e => KP.mem_irrefl_d (ZF.modelsKP hZF) ν (e.symm ▸ ρν))
+        (fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) ν (s.1.1.transitive ρ ρν ν h))).elim
+  obtain ⟨J,Jf⟩ := ZF.exists_inclusionInjection hZF I sub
+  balance [ZF.exists_compositionInjection, Fb.1]
+
+theorem cardinal_succ_mem_l {ℓ ν x}
+    (s : M.IsCardinalSuccessor I ν ℓ) (xo : M.IsOrdinal x)
+    (bound : M.CardinalLessOrEqual I x ℓ) : M.mem x ν := by
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) xo s.1.1 with e | lt | gt
+  · exact (ZF.cardinal_not_le_member_l I hZF s.1 s.2.1 (e ▸ bound)).elim
+  · exact lt
+  · obtain ⟨f,fi⟩ := ZF.exists_inclusionInjection hZF I (xo.transitive ν gt)
+    obtain ⟨g,gi⟩ := bound
+    exact (ZF.cardinal_not_le_member_l I hZF s.1 s.2.1 (ZF.exists_compositionInjection hZF I fi gi)).elim
 
 end YesMetaZFC.SetTheory.ZF

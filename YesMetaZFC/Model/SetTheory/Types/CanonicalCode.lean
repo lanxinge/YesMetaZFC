@@ -29,7 +29,7 @@ theorem sc_node_unique_l (hZF : M.Models ZF) {c z w} (h : Sc_node_d I c z) (g : 
   obtain ⟨rfl, rfl⟩ := I.injective hc hc'
   obtain ⟨rfl, rfl⟩ := I.injective hp hq
   have eq := oc_pair_unique_l I hZF ht hs; subst s
-  exact oc_pair_unique_l I hZF hz hw
+  balance [oc_pair_unique_l]
 
 theorem sc_node_injective_l (hZF : M.Models ZF) {c d z} (h : Sc_node_d I c z) (g : Sc_node_d I d z) : c = d := by
   obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
@@ -129,8 +129,7 @@ theorem sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
 
 theorem sc_num_natural_l (hZF : M.Models ZF) {ω a z} (hω : M.IsOmega ω) (h : Sc_num_d I ω a z) : M.mem z ω := by
   obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
-  exact oc_pair_natural_l I hZF hω (oc_seq_natural_l I hZF hω hg.1 hc)
-    (hω.transitive (ZF.modelsKP hZF) n hf.2.1.1 k hf.2.2) hz
+  balance [oc_pair_natural_l, oc_seq_natural_l, hg.1, hω.transitive, ZF.modelsKP, hf.2.1.1, hf.2.2]
 
 theorem sc_num_unique_l (hZF : M.Models ZF) {ω a z w} (h : Sc_num_d I ω a z) (g : Sc_num_d I ω a w) : z = w := by
   obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
@@ -138,7 +137,7 @@ theorem sc_num_unique_l (hZF : M.Models ZF) {ω a z w} (h : Sc_num_d I ω a z) (
   obtain ⟨rfl, rfl, rfl⟩ := sformula_unique_l I hZF.1 hf hh
   have eq := hg.unique_l I hZF.1 hk; subst K
   have eq := oc_seq_unique_l I hZF hc hd; subst d
-  exact oc_pair_unique_l I hZF hz hw
+  balance [oc_pair_unique_l]
 
 theorem sc_num_injective_l (hZF : M.Models ZF) {ω a b z} (hω : M.IsOmega ω)
     (h : Sc_num_d I ω a z) (g : Sc_num_d I ω b z) : a = b := by
@@ -180,7 +179,7 @@ theorem sc_num_tables_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C N 
   obtain_dep ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
   refine_pack ⟨C, N, E, D, hC, fun z hz => ?_, bij, hd, graph, fun z a => (inv z a).trans (graph a z), ?_⟩
   · obtain_dep ⟨a, _, hz⟩ := (hN z).mp hz
-    exact sc_num_natural_l I hZF hω ((sat a z).mp hz)
+    balance [sc_num_natural_l, ((sat a z).mp hz)]
   · intro z
     exact (hN z).trans ⟨fun ⟨a, _, h⟩ => ⟨a, (sat a z).mp h⟩,
       fun ⟨a, h⟩ => ⟨a, source h, (sat a z).mpr h⟩⟩

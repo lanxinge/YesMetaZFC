@@ -37,7 +37,7 @@ theorem co_checked_force_collapse_l (Z : M.Models ZF) {ω K H c d R S f : M.Doma
       exact Fin.cases qb (Fin.cases qt (Fin.cases qz (Fin.cases qp (fun i => Fin.elim0 i)))) i)
     (fun i : Fin n => by simpa only [ρ,σ,Fin.addCases_right] using args i) i
   let ψ := ck_force_at_m φ a (r 0) (r 1) (r 2) (r 3) (r 3)
-  have ψc : ψ.FreeClosed := ck_force_at_closed_l _ _ _ _ _ _ _ closed (fun _ => rfl) rfl rfl rfl rfl rfl
+  have ψc : ψ.FreeClosed := by balance [ck_force_at_closed_l, Eq.refl]
   have sat : Formula.satisfies σ ψ := (ck_force_at_sat_l eV σ φ closed a (r 0) (r 1) (r 2) (r 3) (r 3)).mpr (by
     simp only [a,r,σ,Term.eval_bound,Fin.addCases_left,Fin.addCases_right]
     exact force)

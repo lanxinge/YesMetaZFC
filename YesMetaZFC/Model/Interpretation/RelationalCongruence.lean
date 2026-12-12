@@ -99,5 +99,5 @@ theorem openFormula_congr {free : SortContext σ} (input : Formula σ [] free)
     openFormula (regraph I functions relations) input = openFormula I input := by
   unfold openFormula
   simp only [mapVariable_regraph]
-  exact formula_congr I functions relations fc rc hFunctions hRelations _ _ input hCovered
+  balance [formula_congr]
 end YesMetaZFC.Automation.RelationalTranslation

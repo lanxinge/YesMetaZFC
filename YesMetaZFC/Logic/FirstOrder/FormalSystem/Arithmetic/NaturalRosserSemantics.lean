@@ -32,7 +32,7 @@ theorem unary_satisfies (template : FormulaTemplate.Unary)
     exact congrArg (fun fs : VariableSubstitution signature [.set] bound free =>
       template.body.substituteMapped VariableSubstitution.empty fs) hSub
   rw [hForm]
-  exact applyTemplate_satisfies env template.body (.cons term .nil)
+  balance [applyTemplate_satisfies]
 
 theorem binary_satisfies (template : FormulaTemplate.Binary)
     {bound free : SetContext} (env : Env 𝒩 bound free) (left right : SetTerm bound free) :
@@ -51,7 +51,7 @@ theorem binary_satisfies (template : FormulaTemplate.Binary)
     exact congrArg (fun fs : VariableSubstitution signature [.set,.set] bound free =>
       template.body.substituteMapped VariableSubstitution.empty fs) hSub
   rw [hForm]
-  exact applyTemplate_satisfies env template.body (.cons left (.cons right .nil))
+  balance [applyTemplate_satisfies]
 
 theorem comparison_satisfies (G : Delta0ProofGraph) (D : Delta0CodeDomain)
     {bound free : SetContext} (env : Env 𝒩 bound free) (left right : SetTerm bound free) :

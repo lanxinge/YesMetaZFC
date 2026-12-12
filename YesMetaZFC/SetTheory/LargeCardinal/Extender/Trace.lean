@@ -257,7 +257,7 @@ set_predicate Er_natural_d / er_natural_m (X R w) in M using I, er_omega_closed_
 
 @[simp] theorem er_natural_closed_l {d} (X R w : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (hw : w.freeSupport = []) :
-    (er_natural_m X R w).FreeClosed := er_natural_m_freeClosed X R w hx hr hw
+    (er_natural_m X R w).FreeClosed := by balance [er_natural_m_freeClosed]
 
 set_predicate Er_source_native_d / er_source_m (Ω w κ K X R) in M using I satisfies er_source_native_read_l :=
   ⟪rf_ext_sat_l(X,R) ∧ Er_natural_d(X,R,w) ∧ rf_small_sat_l(X,R,κ) ∧ sc_fseq_sat_l(w,κ,K,X,R) ∧
@@ -309,7 +309,7 @@ structure Ep_source_d (I : kpair_convention_l.Interpretation M) (ω κ K X R : M
 theorem Ep_source_d.algebra_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
     {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) : Sc_algebra_d X := by
   obtain_dep ⟨c, model⟩ := h.code
-  exact h.theory.algebra_l I hKP h.transitive model
+  balance [h.theory.algebra_l, h.transitive]
 
 /-- 字面大小界仅在实际传递隶属实例中读取。 -/
 theorem Ep_source_d.cardinal_small_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}

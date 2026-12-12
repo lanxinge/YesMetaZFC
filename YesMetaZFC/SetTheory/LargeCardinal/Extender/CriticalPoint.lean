@@ -101,7 +101,7 @@ theorem It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T : M.Domain
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have atoms := loc.atoms_l hZF (owner.read_source_l hZF) owner.code
   have normal := (loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner source agree.subset_l
-  apply It_ultra_d.critical_source_l hZF source family coherent atoms normal ord.1 ord.2 ?_ hκL hm hn ultra hκj
+  refine_balance [It_ultra_d.critical_source_l, ord.1, ord.2]
   intro n a U D B hn ha ds haU hB sub haB
   have hBZ := (agree n D B hn ds sub).mp hB
   exact (loc.principal_l hZF owner hn ha haU hBZ).mpr ⟨fun s hs => (ds s).mp (sub s hs), haB⟩

@@ -266,6 +266,6 @@ theorem co_code_ccc_l {ω κ B V Y Z P R : M.Domain}
   subst t
   have pA := (fn.bound_l pn).1
   have qA := (fn.bound_l qn).1
-  exact ant.2 p q pA qA (O.stem_compatible_l K wf hw (ant.1 p pA).1 (ant.1 q qA).1 tag tag')
+  balance [ant.2, O.stem_compatible_l, (ant.1 p pA).1, (ant.1 q qA).1]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -17,6 +17,6 @@ theorem jh_definable_l (hM : M.Models KPi) {a s U C : M.Domain} (ha : M.IsOrdina
     (hn : Nonempty {x : M.Domain // M.mem x U}) {n} (φ : UnarySchema n) (ρ : Env (rt_model_l U hn) n) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ ∃ hx : M.mem x U, φ.denote ρ ⟨x, hx⟩ := by
   have hc := jh_step_spec_l hM (jh_successor_l hM ha hs hU hC)
-  exact rt_definable_l (KPi.models_iff_l.mp hM).1 hc.1 hc.2.2 hc.2.1 (jh_value_transitive_l hM hU) hn φ ρ
+  balance [rt_definable_l, (KPi.models_iff_l.mp hM).1, jh_value_transitive_l, hc.1, hc.2.2, hc.2.1]
 
 end YesMetaZFC.SetTheory.InnerModel

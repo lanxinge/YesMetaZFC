@@ -108,7 +108,7 @@ theorem pairArguments_freeClosed {depth : Nat}
   · intro hClosed
     exact ⟨by simpa using hClosed 0, by simpa using hClosed 1⟩
   · rintro ⟨hLeft, hRight⟩
-    exact pairArguments_freeClosed left right hLeft hRight
+    balance [pairArguments_freeClosed]
 
 def conjunction {depth : Nat} :
     List (Formula 1 depth) → Formula 1 depth

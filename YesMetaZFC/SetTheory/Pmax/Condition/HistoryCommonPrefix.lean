@@ -62,7 +62,7 @@ theorem co_history_common_prefix_l
           obtain_dep ⟨s,_,qs⟩ := g.2.2 q qC
           exact ⟨q,(a.diagram.identity k _ f₀ q r qr).symm ▸ qr,
             (a'.diagram.identity k _ f₁ q s qs).symm ▸ qs⟩
-        · exact strict k h f g f₀ f₁
+        · balance [strict]
       refine ⟨fun d => ⟨fun id => ?_,fun id => ?_⟩,fun k ki f => ⟨?_,?_⟩,filters⟩
       · exact a.diagram.model_function.2 i d c id ic ▸ ic'
       · exact a'.diagram.model_function.2 i d c id ic' ▸ ic

@@ -137,7 +137,7 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
     rcases (hw.isOrdinal kp).trichotomy Z.1 (χlim.1.mem αχ) (KP.difference_exists_d kp)
       (KP.intersection_exists_d kp ω α) with e | lt | gt
     · exact (Z.1.eq_of_same_members ω α e).symm ▸ αχ
-    · exact χlim.1.transitive α αχ ω lt
+    · balance [χlim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z (ZF.omega_cardinal_l I Z hw) gt size).elim
   have wθ := lim.1.transitive χ χθ ω wχ
   have cH := trH K kH C cK
@@ -170,10 +170,10 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
   have hD := mh_hereditary_collapse_l Z hw lim wθ hK hC high src₁ l₀ χl cl
   have kpD := mh_collapse_kp_l CM hw χlim wχ hC low src₀ trD j₀
   have kpN := mh_collapse_kp_l CM hw lim wθ hK high src₁ trN l₀
-  have repD : Mh_sigma1_replacement_d (smdl_structure_l I (R := R₀) src₀.1.2.1) :=
-    mh_collapse_sigma1_replacement_l CM hw χlim wχ hC low src₀ j₀
-  have repN : Mh_sigma1_replacement_d (smdl_structure_l I (R := R₁) src₁.1.2.1) :=
-    mh_collapse_sigma1_replacement_l CM hw lim wθ hK high src₁ l₀
+  have repD : Mh_sigma1_replacement_d (smdl_structure_l I (R := R₀) src₀.1.2.1) := by
+    balance [mh_collapse_sigma1_replacement_l]
+  have repN : Mh_sigma1_replacement_d (smdl_structure_l I (R := R₁) src₁.1.2.1) := by
+    balance [mh_collapse_sigma1_replacement_l]
   have thD : Sc_theory_d I ω D R₀ := (mh_h_coded_theory_l CM hw χlim wχ hC low).pull_l I Z hw src₀.1 low.1 j₀
   have thN : Sc_theory_d I ω N R₁ := (mh_h_coded_theory_l CM hw lim wθ hK high).pull_l I Z hw src₁.1 high.1 l₀
   let L := smdl_structure_l I (R := R₀) src₀.1.2.1

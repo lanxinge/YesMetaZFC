@@ -38,7 +38,7 @@ theorem name_family_generic_l (F : Nat → BV_graph.{u, v} B)
   refine ⟨U, hU, hp, fun n => ?_, fun i j => ?_⟩
   · obtain_dep ⟨q, hu, _, hd⟩ := h n
     exact ⟨q, hu, hd⟩
-  · apply name_generic_of_meets_l 𝔹 U (F i) (F j)
+  · refine_balance [name_generic_of_meets_l]
     intro a b
     obtain ⟨k, rfl⟩ := he i a
     obtain ⟨l, rfl⟩ := he j b

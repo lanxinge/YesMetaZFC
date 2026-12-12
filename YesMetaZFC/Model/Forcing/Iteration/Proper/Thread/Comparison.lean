@@ -180,7 +180,7 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
     · intro e he hje y γ C T q σ hy hγ hC hT hyq
       rcases hje with hje | hje
       · exact (he j hje).elim
-      · exact start e y γ C T q σ hje hy hγ hC hT hyq
+      · balance [start]
     · intro k hk ih l hl hjl y γ C T q σ hy hγ hC hT hyq
       rcases hjl with hjl | hjl
       · have hjk : M.mem j k ∨ j = k := ((hl j).mp hjl).imp id (hZF.1.eq_of_same_members j k)
@@ -217,7 +217,7 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
         -- 先在同一个旧偏序中比较，再将原名称的成员与序关系反射回当前前缀。
         have comp : Step_le_d M D V D ν x x₀ := by
           rcases hjk with hjk | he
-          · exact order j k x₀ x hjk hx₀ hx
+          · balance [order j k]
           · subst k
             have hex := hQ.1.2 j x x₀ hx hx₀
             subst x
@@ -240,7 +240,7 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
           (h.links γ β C T D V hC hT hD hV (hi l γ hγ)) hqm.1
           (hpp₀.comp_l (coh j k x₀ x γ₀ ξ p₀ τ r η hx₀ hx hγ₀ hkξ hxτ hxr hγ₀ξ) hαγ)
           hrq hτ hσ hK hσK hν hστ (ih hjk x ξ B' R' r η hx hkξ hB' hR' hxr) hNew
-      · exact start l y γ C T q σ hjl hy hγ hC hT hyq
+      · balance [start]
   exact fun k y γ C T q σ hjk hy hγ hC hT hyq => all k (hQ.input_mem_of_pairMember hy) hjk y γ C T q σ hy hγ hC hT hyq
 
 end YesMetaZFC.Model.Forcing.Internal

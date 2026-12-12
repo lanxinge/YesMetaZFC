@@ -114,7 +114,7 @@ theorem ropen_extension_l {B R z C L V d : M.Domain} (O : Cond_order_d M B R z)
       (Gval_d M C R z (Pull_generic_d M F G))
       (Gval_d M L V d (fun X => M.mem X L ∧ ∃ q, G q ∧ M.mem q X)) := by
     rw [same]
-    exact map.ground_l hZF OC OL large
+    balance [map.ground_l]
   exact left.symm_l.trans_l right
 
 end YesMetaZFC.Model.Forcing.Internal

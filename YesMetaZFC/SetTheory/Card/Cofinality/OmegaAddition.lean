@@ -41,8 +41,9 @@ theorem oa_finite_bound_l {ω δ τ n x : M.Domain} (hω : M.IsOmega ω) (hδ : 
         (fun eq => (hZF.1.eq_of_same_members v a eq).symm ▸ hac)
   exact (sat n).mp (all n hn) x hx
 
-theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
-    (hχ : M.IsCofinality I χ δ) (hwχ : M.mem ω χ) (hτ : M.mem τ δ) :
+private theorem oa_omega_range_bound_l {ω δ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+    (bounded : ∀ f R, M.IsSetFunctionFromTo I f ω δ → M.IsRangeOf I R f → M.IsBoundedSubsetOfOrdinal R δ)
+    (hτ : M.mem τ δ) :
     ∃ ℓ, M.IsOrdinalAddition I ℓ τ ω ∧ M.IsLimitOrdinal ℓ ∧ M.mem τ ℓ ∧ M.mem ℓ δ ∧
       ∀ η, M.IsLimitOrdinal η → M.mem τ η → M.MemberSubset ℓ η := by
   obtain_dep ⟨ℓ, sum, _⟩ := ordinalAddition_existsUnique hZF I τ (hω.isOrdinal (ZF.modelsKP hZF))
@@ -60,7 +61,7 @@ theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.
       exact (unique x ((sat i x).mp hx)).trans (unique y ((sat i y).mp hy)).symm)
     (fun i x hi hx => oa_finite_bound_l hZF I hω hδ hτ hi ((sat i x).mp hx))
   obtain ⟨R, range⟩ := exists_range_of_setFunction hZF I ff.1 ff.2.1
-  obtain_dep ⟨β, hβ, bound⟩ := (hχ.range_bounded_of_domain_mem hZF I hwχ ff range).exists_bound
+  obtain_dep ⟨β, hβ, bound⟩ := (bounded f R ff range).exists_bound
   obtain_dep ⟨T, values, union⟩ := (ordinalAddition_limit_iff hZF I (hω.isLimitOrdinal (ZF.modelsKP hZF))).mp sum
   refine_pack ⟨ℓ, sum, limit, hτℓ, ?_, ?_⟩
   · apply ordinal_down_l (modelsKP hZF) limit.1 hδ.1 (b := β) (fun x hx => ?_) hβ
@@ -70,8 +71,31 @@ theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.
     exact (bound v hvR).elim (fun eq => eq ▸ hxv) ((hδ.1.mem hβ).transitive v · x hxv)
   · intro η hη hτη x hx
     rcases (ordinalAddition_mem_iff hZF I (hω.isOrdinal (modelsKP hZF)) sum).mp hx with hx | ⟨i,hi,add⟩
-    · exact hη.1.transitive τ hτη x hx
-    · exact oa_finite_bound_l hZF I hω hη hτη hi add
+    · balance [hη.1.transitive]
+    · balance [oa_finite_bound_l]
+
+/-- 可数子集有界足以使每个 τ+ω 仍在给定序数以下。 -/
+theorem oa_omega_countable_bound_l {ω δ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+    (bounded : ∀ R, M.MemberSubset R δ → M.CardinalLessOrEqual I R ω → M.IsBoundedSubsetOfOrdinal R δ)
+    (hτ : M.mem τ δ) :
+    ∃ ℓ, M.IsOrdinalAddition I ℓ τ ω ∧ M.IsLimitOrdinal ℓ ∧ M.mem τ ℓ ∧ M.mem ℓ δ ∧
+      ∀ η, M.IsLimitOrdinal η → M.mem τ η → M.MemberSubset ℓ η := by
+  refine_balance [oa_omega_range_bound_l]
+  intro f R ff range
+  have sub x (hx : M.mem x R) : M.mem x δ :=
+    ((range x).mp hx).elim fun i e => ff.output_mem_of_pairMember e
+  have fR : M.IsSetFunctionFromTo I f ω R :=
+    ⟨ff.1,ff.2.1,fun i hi => (ff.2.2 i hi).imp fun r e => ⟨(range r).mpr ⟨i,e.2⟩,e.2⟩⟩
+  have cnt := ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
+    (exists_inclusionInjection hZF I (fun _ => id)) fR
+    (fun r hr => ((range r).mp hr).imp fun i e => ⟨ff.input_mem_of_pairMember e,e⟩)
+  exact bounded R sub cnt
+
+theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+    (hχ : M.IsCofinality I χ δ) (hwχ : M.mem ω χ) (hτ : M.mem τ δ) :
+    ∃ ℓ, M.IsOrdinalAddition I ℓ τ ω ∧ M.IsLimitOrdinal ℓ ∧ M.mem τ ℓ ∧ M.mem ℓ δ ∧
+      ∀ η, M.IsLimitOrdinal η → M.mem τ η → M.MemberSubset ℓ η :=
+  oa_omega_range_bound_l hZF I hω hδ (fun _ _ f r => hχ.range_bounded_of_domain_mem hZF I hwχ f r) hτ
 
 /-- 序数 τ+ω 实际分解成 τ 及自然数加法的值域，两者可用同一无限基数编号。 -/
 theorem oa_omega_size_l {ω τ ℓ ν : M.Domain} (hw : M.IsOmega ω)
@@ -98,6 +122,6 @@ theorem oa_omega_size_l {ω τ ℓ ν : M.Domain} (hw : M.IsOmega ω)
     (ordinalAddition_mem_iff hZF I ow sum).trans (or_congr_right
       ⟨fun ⟨i,hi,h⟩ => (range y).mpr ⟨i,(read i y).mpr ⟨hi,(sat i y).mpr h⟩⟩,
         fun hy => ((range y).mp hy).imp fun i h => ⟨ff.input_mem_of_pairMember h,(sat i y).mp ((read i y).mp h).2⟩⟩)
-  exact infinite_union_two_l I hZF hw inf size small union
+  balance [infinite_union_two_l]
 
 end YesMetaZFC.SetTheory.ZF

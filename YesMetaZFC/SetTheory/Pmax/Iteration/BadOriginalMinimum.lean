@@ -28,7 +28,7 @@ private theorem il_ordinal_least_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have cA := oA.transitive b (bound b bS) c cb
   rcases min c ((cut c).mpr ⟨cA,hc⟩) with eq | bc
   · exact KP.mem_irrefl_d kp b ((kp.1.eq_of_same_members b c eq).symm ▸ cb)
-  · exact KP.mem_irrefl_d kp b (oA.wellOrder.linear.trans b (bound b bS) c cA b (bound b bS) bc cb)
+  · balance [KP.mem_irrefl_d, oA.wellOrder.linear.trans, bound]
 
 private theorem il_original_ordinals_l (kp : M.Models KP) {γ χ η J : M.Domain}
     (h : Il_original_bad_d kp γ χ η J) :
@@ -91,7 +91,7 @@ theorem il_window_seed_move_l {ω c X R d Y S q : M.Domain}
   let u (i : Fin 4) : Term 14 := .bound (i.castAdd 10)
   let v (i : Fin 10) : Term 14 := .bound (i.natAdd 4)
   let φ := il_window_seed_m (u 0) (u 1) (u 2) (u 3) v
-  have closed : φ.FreeClosed := il_window_seed_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [il_window_seed_m_freeClosed, Eq.refl]
   have left : Formula.satisfies ρ φ ↔ Il_window_seed_d kp (a 0) (a 1) (a 2) (a 3) s := by
     simpa only [φ,ρ,u,v,Definitional.Term.eval,Fin.addCases_left,Fin.addCases_right] using
       il_window_seed_sat_l kp ρ (u 0) (u 1) (u 2) (u 3) v

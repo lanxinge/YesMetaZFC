@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectPacketGraph
 
 section _merged_0_ObjectPacketArithmetic
@@ -28,14 +29,14 @@ theorem affine_accept (wide : Bool) (digit tail : Nat) (hDigit : digit < radix w
   induction tail with
   | zero =>
     have h := accept_head (affineBase (relation wide) (radix wide))
-      (by cases wide <;> simp [relation, radix, rules]) (fun _ => digit)
+      (by cases wide <;> dsimp [relation, radix] <;> table_mem) (fun _ => digit)
       (by cases wide <;> decide)
       (by intro guard h; have h := List.mem_singleton.mp h; subst guard; exact hDigit)
       (by intro premise h; exact False.elim (List.not_mem_nil h))
     exact h
   | succ tail ih =>
     have h := accept_head (affineStep (relation wide) (radix wide))
-      (by cases wide <;> simp [relation, radix, rules])
+      (by cases wide <;> dsimp [relation, radix] <;> table_mem)
       (fun i => if i.val = 0 then digit else if i.val = 1 then tail else digit + radix wide * tail)
       (by cases wide <;> decide)
       (by intro guard h; exact False.elim (List.not_mem_nil h))
@@ -91,7 +92,7 @@ theorem list_bounds (values : List Nat) (upper : Nat) (h : ∀ v ∈ values, v �
 
 theorem token_small_accept (n tail : Nat) (hn : n < 128) :
     Acceptance rules (nodeValue 2 [n, tail, n + 256 * tail]) := by
-  have h := accept_head tokenSmall (by simp [rules])
+  have h := accept_head tokenSmall (by table_mem)
     (fun i : Fin 3 => [n, tail, n + 256 * tail][i])
     (by decide)
     (by intro guard h; have h := List.mem_singleton.mp h; subst guard; exact hn)
@@ -108,7 +109,7 @@ theorem token_large_accept (digit rest tail : Nat) (hDigit : digit < 128) (hRest
   have hTail : tail ≤ root := field_le 2 (by simp)
   have hOut : output ≤ root := field_le 2 (by simp)
   have hMid : token rest tail ≤ root := by dsimp [output] at hOut; omega
-  have h := Acceptance.of_rule (rules := rules) tokenLarge (by simp [rules])
+  have h := Acceptance.of_rule (rules := rules) tokenLarge (by table_mem)
     (fun i : Fin 6 => [digit + 128 * rest, tail, output, digit, rest, token rest tail][i])
     (by
       change ∀ i : Fin 6, [digit + 128 * rest, tail, output, digit, rest, token rest tail][i] ≤ root

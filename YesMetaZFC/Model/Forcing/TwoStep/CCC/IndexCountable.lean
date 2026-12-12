@@ -214,7 +214,7 @@ theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       subst t
       exact qval_unique_l hsv htw
   obtain_dep ⟨f, hf⟩ := hc K ha
-  exact ZF.exists_compositionInjection hE J hInj hf
+  balance [ZF.exists_compositionInjection hE J]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_IndexCountable

@@ -74,8 +74,7 @@ private theorem term_abstract_free_top_bound_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro index
@@ -98,8 +97,7 @@ private theorem term_abstract_free_top_here_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(0) : SetOpenTerm [])
     simpa [Formula.instantiateFreeTop, Substitution.instantiateFreeTop,
@@ -150,8 +148,7 @@ private theorem term_abstract_free_top_there_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro
       (Sₘ(numₘ(previous)) : SetOpenTerm [])
@@ -174,9 +171,7 @@ private theorem term_abstract_free_top_there_shape
         apply FirstOrder.Derives.disj_intro_right
         apply FirstOrder.Derives.disj_intro_right
         apply FirstOrder.Derives.conj_intro
-        · exact Metatheory.Derives.equality_refl
-            (syntax_transform_operation_term .abstractFreeTop :
-              SetOpenTerm [])
+        · balance [Metatheory.Derives.equality_refl]
         · apply FirstOrder.Derives.disj_intro_right
           apply FirstOrder.Derives.exists_intro
             (numₘ(previous) : SetOpenTerm [])
@@ -235,11 +230,9 @@ private theorem quote_term_abstract_free_top_last_of_shape
   apply syntax_transform_intro .term .abstractFreeTop
     bound.length 0 (numₘ(0))
   · exact quote_term_code_mem_expression term
-  · exact quote_term_code_mem_expression
-      (term.abstractFreeTopLast bound introduced)
+  · balance [quote_term_code_mem_expression, term.abstractFreeTopLast]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact term_abstract_free_top_scope
-      (numₘ(bound.length)) _ _ hSourceAt hTargetAt
+  · balance [term_abstract_free_top_scope]
   · exact hShape
 
 private theorem quote_arguments_abstract_free_top_last_of_shape
@@ -275,13 +268,9 @@ private theorem quote_arguments_abstract_free_top_last_of_shape
   apply syntax_transform_intro .termList .abstractFreeTop
     bound.length 0 (numₘ(0))
   · exact quote_arguments_code_mem_expression arguments
-  · exact quote_arguments_code_mem_expression
-      (arguments.abstractFreeTopLast bound introduced)
+  · balance [quote_arguments_code_mem_expression, arguments.abstractFreeTopLast]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact term_list_abstract_free_top_scope
-      (numₘ(bound.length)) (numₘ(sorts.length)) _ _
-      (finite_numeral_mem_expression (Γ := []) sorts.length)
-      hSourceAt hTargetAt
+  · balance [term_list_abstract_free_top_scope, finite_numeral_mem_expression]
   · exact hShape
 
 private theorem quote_bound_variable_abstract_free_top_last

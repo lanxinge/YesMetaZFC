@@ -126,7 +126,7 @@ theorem cl_chain_archive_image_l (K : M.Models KP) (k : W.Models KP)
         (fun i : Fin 3 => [e D,e (v 18),e (v 17)].get i) :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
     rw [← eq]
-    exact cl_tuple_image_l K.1 k.1 e ei full
+    balance [cl_tuple_image_l K.1 k.1]
   constructor
   · rintro ⟨D,tag,own,cert,sh⟩
     exact ⟨e D,(tuple D).mp tag,fun i => (image_member_l e ei full).mpr (own i),check.mp cert,(shape D).mp sh⟩

@@ -1,5 +1,5 @@
 import YesMetaZFC.Tactic.FiniteBasisModels
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxiomBasis
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxioms
 import YesMetaZFC.Model.ZFC.Pure.PureFinalOperations
 import YesMetaZFC.Model.ZFC.Pure.PureFinalInfinity
 import YesMetaZFC.Model.ZFC.Pure.PureFinalSeparation
@@ -31,7 +31,7 @@ private theorem parameter_models (hℳ : Theory.Models ℳ theory) (kind : Suppo
 /-- 任意裸 ZFC 模型的规范扩张满足全部原支撑公理及其无限参数族。 -/
 theorem support_models (hℳ : Theory.Models ℳ theory) :
     Theory.Models (E hℳ).model intrinsic_proof_theory := by
-  apply (FiniteAxiomBasis.models_iff SupportAxiomBasis.intrinsic_proof (E hℳ).model).mp
+  apply (FiniteAxiomBasis.models_iff SupportAxioms.intrinsic_proof.basis (E hℳ).model).mp
   finite_basis_models [
     PureFinalBasic.extensionality_axiom hℳ,
     PureFinalBasic.pairing_exists hℳ,

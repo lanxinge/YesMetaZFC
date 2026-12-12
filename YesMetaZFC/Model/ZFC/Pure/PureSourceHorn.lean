@@ -64,9 +64,9 @@ theorem condition_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (rule
     {bound free : SetContext} (env : Env 𝒩 bound free) (other : Env (canonical h𝒩) bound free)
     (root : SetTerm bound free) (hRoot : root.eval env = root.eval other) :
     (ObjectHorn.condition rules root).satisfies env ↔ (ObjectHorn.condition rules root).satisfies other := by
-  apply PureSourceBounds.trace_agrees h𝒩 _ _ _ _ hRoot
+  refine_balance [PureSourceBounds.trace_agrees]
   intro trace _ row _ hRow
-  exact step_agrees h𝒩 rules hRow trace
+  balance [step_agrees]
 
 noncomputable def UnaryAgreement (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (condition : FormulaTemplate.Unary) : Prop :=
   ∀ row, mem 𝒩 row (w 𝒩) →
@@ -80,7 +80,7 @@ theorem horn_localTest {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc
     (rules : List ObjectHorn.Rule) (rank : Nat → Nat) (descending : ObjectHorn.Descending rules rank) :
     UnaryAgreement h𝒩 (ObjectHorn.localTest C S hPower hInfinity rules rank descending).condition := by
   intro row _
-  exact condition_agrees h𝒩 rules _ _ _ rfl
+  balance [condition_agrees, Eq.refl]
 
 theorem local_rule_agrees {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (rule : ObjectLocalDecision.Rule T)
@@ -101,7 +101,7 @@ theorem local_rule_agrees {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_
   · apply forall_congr'; intro query
     apply imp_congr_right; intro hQuery
     rw [← expr_agrees h𝒩 hNatural query.2]
-    exact hQueries query hQuery _ (expr_natural h𝒩 hNatural query.2)
+    balance [hQueries, expr_natural, query.2]
 
 theorem localTest {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (C : CertificateCore T) (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)

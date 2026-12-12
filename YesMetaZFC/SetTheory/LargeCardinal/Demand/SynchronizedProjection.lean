@@ -187,8 +187,7 @@ private theorem td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U w 
     obtain_dep ⟨j',l',z,tj',rz,zl⟩ := tr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M si si'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tj tj'
-    exact tables.edge_iff_l Z pool objects trace col.mark ((col.rows n a u k').mp row).2.1
-      ((col.rows m b v l).mp row').2.1 ui vj yk zl ry rz
+    balance [tables.edge_iff_l, ((col.rows n a u k').mp row).2.1, ((col.rows m b v l).mp row').2.1, col.mark]
   refine (t.branch_iff_l Z hw fw).trans ⟨?_,?_⟩
   · intro all
     refine ⟨number.pair,number.function,?_,?_⟩

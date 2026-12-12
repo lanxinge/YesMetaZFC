@@ -57,7 +57,7 @@ theorem Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S ν V
   have prV := il_fn0_rank_l Z lim rank gV zV (fn0_of_function_l kp m.map.projection)
   obtain_dep ⟨jV,kV,tV,u₀V⟩ := chart.rank_l Z hw lim rank wV cV xV zV
   obtain_dep ⟨j'V,k'V,t'V,u'V⟩ := rename.rank_l Z hw lim rank wV cV zV bV
-  apply rt_tuple_rank_l Z lim rank (v := v) ?_ code
+  refine_balance [rt_tuple_rank_l (v := v)]
   refine Fin.cases (v_transitive_l I rank X xV _ gen.1) ?_
   refine Fin.cases dV (Fin.cases (il_fn0_rank_l Z lim rank dV xV ft) ?_)
   refine Fin.cases aV (Fin.cases uV (Fin.cases c₀V ?_))

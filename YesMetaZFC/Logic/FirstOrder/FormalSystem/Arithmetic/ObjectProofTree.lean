@@ -131,7 +131,7 @@ noncomputable def graph (localCondition : FormulaTemplate.Unary)
   condition := template localCondition
   delta0 code conclusion := by
     rw [template_apply]
-    exact ObjectCheckedTrace.delta0 rules localCondition hLocal _
+    balance [ObjectCheckedTrace.delta0]
 
 /-- 一个节点成功恰好要求局部检查和全部指定子证明成功。 -/
 theorem node_intro (localCheck : Nat → Bool) (shape : Shape) (hShape : shape ∈ shapes)
@@ -179,7 +179,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     Derives T [] (condition localTest.condition (numₘ(code)) (numₘ(conclusion) : Code)) := by
   apply ObjectCheckedTrace.transport rules localTest.condition
     (FirstOrder.Derives.eq_symm (node_evaluate C 1 [code, conclusion]))
-  apply ObjectCheckedTrace.positive C S hPower hInfinity localTest rules rank descending
+  refine_balance [ObjectCheckedTrace.positive, descending]
   simpa only [hTest, checked] using h
 
 theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
@@ -189,7 +189,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport 
     Derives T [] (¬ₘ condition localTest.condition (numₘ(code)) (numₘ(conclusion) : Code)) := by
   apply ObjectCheckedTrace.transport_negative rules localTest.condition
     (FirstOrder.Derives.eq_symm (node_evaluate C 1 [code, conclusion]))
-  apply ObjectCheckedTrace.negative C A localTest rules rank descending
+  refine_balance [ObjectCheckedTrace.negative, descending]
   simpa only [hTest, checked] using h
 
 end YesMetaZFC.Automation.ObjectProofTree

@@ -171,11 +171,11 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨i,hi,ix⟩ := total x hx
     exact ⟨i,hi,(entry x i).mpr ⟨hx,hi,ix⟩⟩
   · intro x hx i _ j _ xi xj
-    exact unique i j x hx ((entry x i).mp xi).2.2 ((entry x j).mp xj).2.2
+    balance [unique, ((entry x i).mp xi).2.2, ((entry x j).mp xj).2.2]
   · intro i j x y xi yj xy
     obtain_dep ⟨hx,_,ix⟩ := (entry x i).mp xi
     obtain_dep ⟨hy,_,jy⟩ := (entry y j).mp yj
-    exact down i j x y hx hy ix jy xy
+    balance [down]
 
 /-- 真实商泛型中的代表下降关系外部良基；下降秩来自同一实际扩张。 -/
 theorem id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)

@@ -46,7 +46,7 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
     obtain_dep ⟨_,_,_,H,d,Y,S,_,j,α,T,N,G,J,b',_,_,len,h,tip,tr,sm,_,_,_,_,zj,kj,aj,pb,⟨_,jJ,trace⟩,_⟩ :=
       Q.name_run_native_endpoint_l CM wf hw zero hΩ ew ez ez run cs es columns prod sched stat view ip R
     have eb : b' = b.val := Z.1.eq_of_same_members _ _ fun y => (pb y).trans (params y).symm
-    have src : Smem_d I d.val Y.val S.val := image_smem_l e ei full k K sm
+    have src : Smem_d I d.val Y.val S.val := by balance [image_smem_l]
     have ab : Rd_entry_d R.a.val b.val j.val := eb ▸ aj
     refine ⟨⟨α.val,T.val,N.val,G.val,H.val,Q.k.val,d.val,Y.val,S.val,j.val,J.val,len,h.diagram,
       h.linear,h.first,h.steps,h.limits,tip,tr,src,zj,j.property,Y.property,ab,jJ,trace⟩,?_,?_⟩
@@ -102,7 +102,7 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
   let P : Co_pmax_condition_d Z ω Ω z q' :=
     { Q.condition_l CM (p := q) code with a := b, parameter := witness, code := new }
   refine_pack ⟨q',P,rfl,rfl,rfl,params,fun i p ip R => ?_⟩
-  obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full ip
+  obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ip
   obtain_dep ⟨hist,saved,_⟩ := finish ip₀ R
   exact ⟨⟨view.counted i₀.val p₀.val ip,hist⟩,saved⟩
 

@@ -140,7 +140,7 @@ theorem observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     obtain_dep ⟨x, all⟩ := finite l good
     obtain_dep ⟨f, hf, cons⟩ := cons_omega_l I zp B.natural (num 0) x.property fa
     have em := (space f).mpr hf
-    have fr : Assigned_d M v (η.pushFree x).freeVal f := assign_push_l zp B.natural num freed x cons
+    have fr : Assigned_d M v (η.pushFree x).freeVal f := by balance [assign_push_l, B.natural]
     refine_pack ⟨x.val, x.property, f, em, cons, ?_⟩
     intro i hi j ij
     obtain_dep ⟨k, ki⟩ := (num_members_l zp.1 (num n)).mp hi
@@ -155,7 +155,7 @@ theorem observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
       trivial
   obtain_dep ⟨d, hd, nd, x, hx, f, hf, cons, all⟩ := prefix_overflow_l I zp B.natural hn standard
   let y : (native_l M).Carrier .set := ⟨x, hx⟩
-  have fr : Assigned_d M v (η.pushFree y).freeVal f := assign_push_l zp B.natural num freed y cons
+  have fr : Assigned_d M v (η.pushFree y).freeVal f := by balance [assign_push_l, B.natural]
   refine ⟨y, fun φ hφ => ?_⟩
   obtain_dep ⟨t, ht⟩ := (accept (enc φ)).mp ⟨φ, hφ, rfl⟩
   let j := Arithmetic.NatPairing.pair_l (enc φ) t
@@ -163,7 +163,7 @@ theorem observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   have good := all (v j) (ns_above_l K B.natural hd nd ⟨j, num j⟩) (v (pick j))
     (edge j _ _ (num _) (num _))
   rw [eq] at good
-  exact (truth_read_l zp decoder B.natural space hb hf (η.pushFree y) bound fr φ).mp good
+  balance [Iff.mp _ good, truth_read_l, B.natural]
 
 end YesMetaZFC.SetTheory.Multiverse.GhTruth
 end _merged_1_ObserverSaturation

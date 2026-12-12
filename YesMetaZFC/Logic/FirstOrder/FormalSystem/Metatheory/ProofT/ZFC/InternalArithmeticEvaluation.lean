@@ -16,8 +16,8 @@ noncomputable def seedCode (𝒩 : Structure.{0,0,0,x} signature) (operation : A
   term 𝒩 (fun _ => first) (seedTerm operation)
 
 theorem zero_term_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
-    node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode :=
-  tree_numeral h𝒩 (SyntaxEncode.term (numₘ(0) : SetOpenTerm []))
+    node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode := by
+  balance [tree_numeral, SyntaxEncode.term]
 
 theorem seed_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
     {left first : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩))
@@ -114,7 +114,7 @@ theorem arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
     ((operation_value operation left right).symm ▸ hResult)
   · intro left first second result hl hf hFirst hs hSecond ho hResult
     rw [operation_value] at hResult
-    exact evaluation_zero h𝒩 operation hl hf hFirst hs hSecond ho hResult
+    balance [evaluation_zero]
   · intro left right first second previous result hl hr hf hFirst hs hSecond hp hPrevious hProof ho hResult
     rw [operation_value] at hPrevious hResult
     have hStepResult := hResult
@@ -138,13 +138,13 @@ theorem addition_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : 
 
 /-- 乘法后继步消费刚证明的加法求值。 -/
 theorem multiplication_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : ArithmeticEvaluates 𝒩 .multiplication := by
-  apply arithmetic_from_step h𝒩 .multiplication
+  refine_balance [arithmetic_from_step]
   intro left current first previous result hl hc hf hFirst hp hPrevious ho hResult
   exact addition_evaluation h𝒩 current left previous first result hc hl hp hPrevious hf hFirst ho hResult
 
 /-- 幂的后继步消费乘法求值，包含零底数与零指数。 -/
 theorem exponentiation_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : ArithmeticEvaluates 𝒩 .exponentiation := by
-  apply arithmetic_from_step h𝒩 .exponentiation
+  refine_balance [arithmetic_from_step]
   intro left current first previous result hl hc hf hFirst hp hPrevious ho hResult
   exact multiplication_evaluation h𝒩 current left previous first result hc hl hp hPrevious hf hFirst ho hResult
 

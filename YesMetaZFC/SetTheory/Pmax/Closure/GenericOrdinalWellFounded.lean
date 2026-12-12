@@ -61,7 +61,7 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
     have em := cone.elementary i f c X R if' ic m
     have cV := (rd_entry_transitive_l tc.1 tc.2.1 ic).2
     have XV := (m.1.mem_l M tc.1 cV).1
-    exact bound V ((sing V).mpr rfl) x (tc.1 X XV x (em.1.1.input_mem_of_pairMember xb)) ox
+    balance [bound, ((sing V).mpr rfl), tc.1, em.1.1.input_mem_of_pairMember]
   let σ : Env M 3 := ⟨fun i => [P,A,S].get i,fun _ => A⟩
   let ψ : BinarySchema 3 := {
     code := closedₛ co_ordinal_pre_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }

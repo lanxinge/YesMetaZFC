@@ -142,7 +142,7 @@ theorem Td_depth_d.pick_l {Ω X R U d F z₀ : M.Domain}
     have en : n' = n := by
       have on' := hΩ.members_areOrdinals (ZF.modelsKP hZF) n'
         (hΩ.transitive (ZF.modelsKP hZF) d table.natural n' succ'.predecessor_mem)
-      exact succ'.predecessor_eq hZF.1 on' succ
+      balance [succ'.predecessor_eq hZF.1]
     obtain_dep ⟨ei,ee⟩ := oc_pair_injective_l I hZF (en ▸ code') code
     subst i' e'
     exact (I).unique pair pair' ▸ pz

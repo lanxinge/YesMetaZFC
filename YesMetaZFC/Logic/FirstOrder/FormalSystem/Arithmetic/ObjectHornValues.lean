@@ -90,23 +90,19 @@ theorem list_congr {T : SetTheory} {free : SetContext} {Γ : Context signature f
   induction h with
   | nil => exact Metatheory.Derives.equality_refl _
   | cons hHead _ ih =>
-    exact successor_term_congr_of_equality _ _ (IntrinsicPairing.pair_congr_of_equalities _ _ _ _
-      (Metatheory.Derives.equality_refl _)
-      (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ hHead ih))
+    balance [successor_term_congr_of_equality, IntrinsicPairing.pair_congr_of_equalities,
+      Metatheory.Derives.equality_refl]
 
 theorem node_congr {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (tag : Nat) {left right : List (SetOpenTerm free)}
     (h : FieldEqualities T Γ left right) :
-    Derives T Γ (IntrinsicQuotation.node tag left ≐ₘ IntrinsicQuotation.node tag right) :=
-  successor_term_congr_of_equality _ _ (IntrinsicPairing.pair_congr_of_equalities _ _ _ _
-    (Metatheory.Derives.equality_refl _) (list_congr h))
+    Derives T Γ (IntrinsicQuotation.node tag left ≐ₘ IntrinsicQuotation.node tag right) := by
+  balance [successor_term_congr_of_equality, IntrinsicPairing.pair_congr_of_equalities,
+    Metatheory.Derives.equality_refl, list_congr]
 
 @[simp] theorem condition_instantiateTop (rules : List Rule) {free : SetContext} (point : SetOpenTerm free) :
     (condition rules (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop point =
-      condition rules point := by
-  exact ObjectTrace.condition_substituteMapped (step rules)
-    (ωₘ : SetTerm [SetSort.set] free) (.bvar .here)
-    (VariableSubstitution.instantiateTop point) VariableSubstitution.freeId
+      condition rules point := by balance [ObjectTrace.condition_substituteMapped]
 
 theorem transport {T : SetTheory} (rules : List Rule) {free : SetContext} {Γ : Context signature free}
     {left right : SetOpenTerm free} (hEq : Derives T Γ (left ≐ₘ right))
@@ -281,6 +277,17 @@ theorem Expr.tag_of_eval {n : Nat} (expr : Expr n) (env : Fin n → Nat)
         have hTag := (godel_pair_value_eq_iff.mp (Nat.add_right_cancel hEq)).1
         exact congrArg some hTag.symm
 
+/-- 在有限规则表上一次检查所有行头的变量覆盖，再按成员关系取出所需行。 -/
+theorem variables_m {rs : List Rule} {r : Rule} (hr : r ∈ rs)
+    (h : rs.all (fun a => decide (∀ i, i ∈ a.head.variables)) = true) :
+    ∀ i, i ∈ r.head.variables :=
+  of_decide_eq_true (List.all_eq_true.mp h r hr)
+
+/-- 用相同的成员关系读取行头标签的检查结果。 -/
+theorem tagged_m {rs : List Rule} {r : Rule} (hr : r ∈ rs)
+    (h : rs.all (fun a => a.head.tag?.isSome) = true) : r.head.tag?.isSome :=
+  List.all_eq_true.mp h r hr
+
 noncomputable def rulesFor (rules : List Rule) (tag : Nat) : List Rule :=
   rules.filter (fun rule => rule.head.tag? == some tag)
 
@@ -302,6 +309,6 @@ theorem Rejection.of_tagged {rules : List Rule}
     Rejection rules (nodeValue tag fields) := by
   apply Rejection.of_rule
   intro rule hRule values hBound hHead hGuards
-  exact reject rule (matching_rule hTagged hRule values tag fields hHead) values hBound hHead hGuards
+  balance [reject, matching_rule]
 
 end YesMetaZFC.Automation.ObjectHorn

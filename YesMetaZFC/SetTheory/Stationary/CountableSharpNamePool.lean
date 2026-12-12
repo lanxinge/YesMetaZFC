@@ -49,8 +49,7 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
   obtain_dep ⟨e,ec,ef,ei⟩ := check_map_l O z gen hp
   have we : e ω = w := (gval_check_map_l O z gen hp e ec ω w).mp wval
   subst w
-  have hwE := image_omega_l (hEN := zE.1) e ei ef z (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zE)) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP zE) T (e ω))
+  have hwE := image_omega_kp_l e ei ef z (ZF.modelsKP zE) hw
   have hnum {x : M.Domain} {n : Nat} (hn : Num_d n x) : Num_d n (e x) := by
     let σ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
     exact (num0_sat_l zE.1 n (image_env_l e σ) .newest).mp
@@ -277,8 +276,7 @@ theorem cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN : 
   obtain ⟨H₁T,g₁T⟩ := cr_capture_sharp_club_l z zF rank lim src native PV acc O gen e base i ii fi j fj hH hits tr HT fixed zt δμ right
   have covers x (hx : E.mem x d) : ∃ τ, M.mem τ W ∧ Qval_d M P R b G τ x := by
     obtain_dep ⟨S,X,c,R,J,_,_,_,real,_,_,_,tasks,_,_,_,bp,_⟩ := right
-    exact cover O gen (base w) real tasks x ((bp x).mp hx).1
-  exact cr_sharp_transport_compare_l z zN zF O gen rank lim PV WV acc names i ii fi l li fl j ji fj hH hits
-    tr HT fixed zt wv av dv ew eA eδ wT aT δT reg regH left right H₀T g₀T H₁T g₁T covers
+    balance [cover O gen, base, ((bp x).mp hx).1]
+  balance [cr_sharp_transport_compare_l]
 
 end YesMetaZFC.SetTheory.Stationary

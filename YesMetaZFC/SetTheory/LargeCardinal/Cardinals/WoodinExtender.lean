@@ -110,7 +110,7 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
       have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 n g f hng hnf
       exact (fn0_function_l (ZF.modelsKP hZF) (h.map.functions f (ha.bound_l hnf).2)).1.2 v x y hvx (e ▸ hvy))
     (fun n x _ hx => ((val n x).mp hx).elim fun f hh => (h.map.functions f (ha.bound_l hh.1).2 |>.bound_l hh.2).2)
-  apply wf_no_desc_l hZF hω hw (fn0_of_function_l (ZF.modelsKP hZF) hb)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro n m x y hnm hnx hmy
   obtain_dep ⟨f, hnf, hvx⟩ := (val n x).mp ((hb' n x).mp hnx).2
   obtain_dep ⟨g, hmg, hvy⟩ := (val m y).mp ((hb' m y).mp hmy).2

@@ -284,7 +284,7 @@ theorem Td_mark_tree_d.prefix_codes_l {g : Fin 10 → M.Domain}
     · obtain_dep ⟨v,q,j,l,nv,vl,uq,_⟩ := (read n u).mp nu
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq
       obtain_dep ⟨_,_,_,_,ib,_⟩ := tests nv vl
-      exact branch.down k i ki ib
+      balance [branch.down]
   · intro n u p i s nu up ps
     obtain_dep ⟨v,q,j,l,nv,vl,uq,rq⟩ := (read n u).mp nu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq

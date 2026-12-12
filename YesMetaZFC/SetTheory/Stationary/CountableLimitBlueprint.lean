@@ -247,11 +247,8 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
   have height := cr_rank_height_l hZFC h hE e inj full meas quot iso lo map ib rel
   obtain_dep ⟨Y,level',within,yread⟩ := cr_rank_relative_l hZFC h hE rel rank lo.transitive nb nd
     (ZFC.models_zf_l modelb) (ZFC.models_zf_l model) Scopy rawLevel height
-  let ξ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
-  let z := ZF.modelsKP hE
-  have om : E.IsOrdinal (e m) := (KP.ord0_sat_l z (image_env_l e ξ) .newest).mp
-    ((delta0_image_l e inj full (KP.ord0_delta_l .newest) ξ).mp
-      ((KP.ord0_sat_l (ZF.modelsKP Z) ξ .newest).mpr meas.1.1))
+  have om : E.IsOrdinal (e m) :=
+    (image_ordinal_kp_iff_l e inj full (ZF.modelsKP Z) (ZF.modelsKP hE)).mp meas.1.1
   let S₀ : (rt_model_l D nd).Domain := ⟨S',(rel.right _).mpr ⟨_,Scopy⟩⟩
   have ZY := Relative.ja_level_zf_l hE lo.transitive nd (ZFC.models_zf_l model) S₀ TC.1 om
     (fun x => (height x).symm) level'

@@ -158,7 +158,7 @@ private theorem fup_p1_sat_l {K : Structure.{u}} (hKZ : K.Models ZFC) (ηK : Env
   rw [fup_p1_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))
   · rw [Formula.satisfies_isOmega_iff]; rfl
-  · exact bp_hartogs_sat_l hKZ ηK _ _
+  · balance [bp_hartogs_sat_l]
   · rw [Formula.satisfies_subset_iff]; rfl
   · rw [Formula.satisfies_isOrdinal_iff]; rfl
 
@@ -188,8 +188,8 @@ private theorem fup_p2_sat_l {K : Structure.{u}} (hKZ : K.Models ZFC) (ηK : Env
   let IK := kpair_interpretation_l K hKZ.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hKZ)))
   rw [fup_p2_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))
-  · exact lcoll_on_sat_l hKZ.1 IK ηK _ _ _ _ _
-  · exact lcoll_on_sat_l hKZ.1 IK ηK _ _ _ _ _
+  · balance [lcoll_on_sat_l, hKZ.1]
+  · balance [lcoll_on_sat_l, hKZ.1]
   · rw [cond_order_sat_l hKZ.1]; rfl
   · rw [cond_order_sat_l hKZ.1]; rfl
 
@@ -328,7 +328,7 @@ private theorem fup_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models ZFC
   have hpη : N.mem p B_η := hSubB.1 p hpδ
   have hpGη : G_η p := hGη.upward q p hqGη hpη hqp.2.2
   have he₀η : N.mem e₀ B_η := hSubB.1 e₀ he₀δ
-  have he₀Gη : G_η e₀ := hGη.upward p e₀ hpGη he₀η (hTopη p hpη)
+  have he₀Gη : G_η e₀ := by balance [hGη.upward, hTopη]
   obtain_dep ⟨J_tail, hJtail⟩ := KP.difference_exists_d hNKP δ η
   obtain_dep ⟨B_tail, R_tail, hColT⟩ := lcoll_on_exists_l hNZF ω κ J_tail
   obtain_dep ⟨G_δ, hGδ, b_δ, hbδ, e_δ, hi_δ, he_δ, hv_δ, O_T, H_tail, hHtail, _, hClT, _, _,
@@ -343,8 +343,7 @@ private theorem fup_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models ZFC
   have hσNameη : Name_d N B_η σ := hSubB.2.2.2.2 σ hσNameδ
   obtain ⟨S_δ, hSδ⟩ := name_value_l (R := R_δ) (z := B_δ) (U := G_δ) hσNameδ
   obtain ⟨S_η, hSη⟩ := name_value_l (R := R_η) (z := B_η) (U := G_η) hσNameη
-  have hStatδ : Oc_stationary_d (e_δ κ) S_δ :=
-    fup_eval_stat_l hNZ O_δ hGδ (hv_δ₀ κ c_κ hcκ) hSδ hpGδ hForceδ
+  have hStatδ : Oc_stationary_d (e_δ κ) S_δ := by balance [fup_eval_stat_l, (hv_δ₀ κ c_κ hcκ)]
   have hExtT : Extensional _ :=
     extension_ext_l O_T (ZFC.models_zf_l (preserves_zfc_l O_δ hNZ hGδ)) hHtail
   have hMatch := lcoll_nice_sub_factor_l hNZ O_η O_δ hGη hGδ hExtT φ φ_mem φ_surj
@@ -420,8 +419,7 @@ theorem lcoll_force_stat_up_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     fup_p1_sat_l hNZ ηN, fup_p2_sat_l hNZ ηN, fup_p3_sat_l hNZ ηN, fup_p4_sat_l hNZ ηN] at hPhiN
   obtain_dep ⟨⟨hωN, hκN, hSubN, hOrdδN⟩, ⟨hColδN, hColηN, O_δN, O_ηN⟩,
     ⟨he₀N, he₀δN, hTopηN, hcκN⟩, ⟨hσNiceN, hpδN, hpneN, hqpN, hForceδN, hForceNegN⟩⟩ := hPhiN
-  exact fup_reflect_contradict_l hNZ enumN hEnumN hωN hκN hSubN hOrdδN hColδN hColηN O_δN O_ηN
-    he₀N he₀δN hTopηN hcκN hσNiceN hpδN hpneN hqpN hForceδN hForceNegN
+  balance [fup_reflect_contradict_l]
 
 end ForceTransferUp
 
@@ -453,7 +451,7 @@ private theorem fdown_p1_sat_l {K : Structure.{u}} (hKZ : K.Models ZFC) (ηK : E
   rw [fdown_p1_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))
   · rw [Formula.satisfies_isOmega_iff]; rfl
-  · exact bp_hartogs_sat_l hKZ ηK _ _
+  · balance [bp_hartogs_sat_l]
   · rw [Formula.satisfies_subset_iff]; rfl
   · rw [Formula.satisfies_isOrdinal_iff]; rfl
 
@@ -483,8 +481,8 @@ private theorem fdown_p2_sat_l {K : Structure.{u}} (hKZ : K.Models ZFC) (ηK : E
   let IK := kpair_interpretation_l K hKZ.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hKZ)))
   rw [fdown_p2_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))
-  · exact lcoll_on_sat_l hKZ.1 IK ηK _ _ _ _ _
-  · exact lcoll_on_sat_l hKZ.1 IK ηK _ _ _ _ _
+  · balance [lcoll_on_sat_l, hKZ.1]
+  · balance [lcoll_on_sat_l, hKZ.1]
   · rw [cond_order_sat_l hKZ.1]; rfl
   · rw [cond_order_sat_l hKZ.1]; rfl
 
@@ -639,7 +637,7 @@ private theorem fdown_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models Z
   have hpη : N.mem p B_η := hSubB.1 p hpδ
   have hpGη : G_η p := hGη.upward q p hqGη hpη hqpη.2.2
   have he₀η : N.mem e₀ B_η := hSubB.1 e₀ he₀δ
-  have he₀Gη : G_η e₀ := hGη.upward p e₀ hpGη he₀η (hTopη p hpη)
+  have he₀Gη : G_η e₀ := by balance [hGη.upward p, hTopη]
   obtain_dep ⟨J_tail, hJtail⟩ := KP.difference_exists_d hNKP δ η
   obtain_dep ⟨B_tail, R_tail, hColT⟩ := lcoll_on_exists_l hNZF ω κ J_tail
   obtain_dep ⟨G_δ, hGδ, b_δ, hbδ, e_δ, hi_δ, he_δ, hv_δ, O_T, H_tail, hHtail, _, hClT, _, _,
@@ -706,8 +704,7 @@ private theorem fdown_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models Z
     fun x hx => ((hWδ x).mp hx).1
   have hWδSubT : (extension_l N hNZF B_δ R_δ B_δ G_δ).MemberSubset W_δ T_δ :=
     fun x hx => ((hWδ x).mp hx).2
-  exact fdown_refute_neg_inter_l hNZ O_δ hGδ (hv_δ₀ κ c_κ hcκ) hSδ hTδ hqGδ hForceNeg
-    hWδStat hWδSubS hWδSubT
+  balance [fdown_refute_neg_inter_l, (hv_δ₀ κ c_κ hcκ)]
 
 /-- 若 `σ, τ` 均为下层 `B_δ` 的好子集名称且 `p ∈ B_δ` 在上层 `B_η` 中力迫 `σ ∩ τ` 含平稳子集，
     则同一个条件 `p` 在 `B_δ` 中亦力迫 `σ ∩ τ` 含平稳子集。 -/
@@ -734,7 +731,7 @@ theorem lcoll_force_inter_down_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let φInter : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
   have hI : φInter.FreeClosed := ns_inter_stat_closed_l _ _ _ rfl rfl rfl
   let ρM := bp_env3 c_κ σ τ (fun _ => c_κ)
-  have hcκName : Name_d M B_δ c_κ := check_name_l M (check_range_l M hZF) he₀δ hcκ
+  have hcκName : Name_d M B_δ c_κ := by balance [check_name_l, check_range_l]
   have hσName : Name_d M B_δ σ := lcoll_nice_sub_name_l hZF he₀δ hσNice
   have hτName : Name_d M B_δ τ := lcoll_nice_sub_name_l hZF he₀δ hτNice
   have hNames : ∀ t : Term 3, Name_d M B_δ (t.eval ρM) := fun t => by
@@ -770,8 +767,7 @@ theorem lcoll_force_inter_down_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     fdown_p1_sat_l hNZ ηN, fdown_p2_sat_l hNZ ηN, fdown_p3_sat_l hNZ ηN, fdown_p4_sat_l hNZ ηN] at hPhiN
   obtain_dep ⟨⟨hωN, hκN, hSubN, hOrdδN⟩, ⟨hColδN, hColηN, O_δN, O_ηN⟩,
     ⟨he₀N, he₀δN, hTopηN, hcκN⟩, ⟨hσNiceN, hτNiceN, hpδN, hqpN, hForceηN, hForceNegN⟩⟩ := hPhiN
-  exact fdown_reflect_contradict_l hNZ enumN hEnumN hωN hκN hSubN hOrdδN hColδN hColηN O_δN O_ηN
-    he₀N he₀δN hTopηN hcκN hσNiceN hτNiceN hpδN hqpN hForceηN hForceNegN
+  balance [fdown_reflect_contradict_l]
 
 end ForceTransferDown
 
@@ -835,7 +831,7 @@ private theorem bp_pull_stat_l {M : Structure.{u}} (hZF : M.Models ZF)
     | free _ => exact hv_δ κ c_κ hcκ
     | bound i => match i with | ⟨0, _⟩ => exact hv_δ κ c_κ hcκ | ⟨1, _⟩ => exact hσV
   have hSat : Formula.satisfies ηE φStat := (oc_stationary_sat_l ηE (.bound 0) (.bound 1)).mpr hStat
-  exact (forcing_truth_l O_δ hZF hGδ φStat hS ρM ηE hEnv).mpr hSat
+  balance [Iff.mpr _ hSat, forcing_truth_l]
 
 private theorem bp_pull_inter_l {M : Structure.{u}} (hZF : M.Models ZF)
     {B_δ R_δ e₀ κ c_κ σ τ r : M.Domain} {G_δ : M.Domain → Prop}
@@ -1004,7 +1000,7 @@ theorem ns_predense_at_closed_inacc_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hβτ_ent : Entry_d M β τ F_n := by
         obtain_dep ⟨u, hKu, hu⟩ := hβτ_pm
         exact ⟨u, (bp_kpair_iff_l hZFC.1 I u β τ).mp hKu, hu⟩
-      have hτNiceδ : Lcoll_nice_sub_d M e₀ κ B_δ τ := hFnNiceδ β τ hβδ hβτ_ent
+      have hτNiceδ : Lcoll_nice_sub_d M e₀ κ B_δ τ := by balance [hFnNiceδ]
       have hrForceδ := lcoll_force_inter_down_l hZFC hω hκ hSubδη hOrdδ hColδ hColη O_δ O_η
         he₀ he₀δ hTopη hcκ hrBδ hrneδ hσNice hτNiceδ hrForceη
       have hrForce' : Forces_d M B_δ R_δ B_δ (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)

@@ -60,7 +60,7 @@ theorem row_limit_union_l (hZF : M.Models ZF) {δ F H e ω σ D V}
       subst β
       have he := h.conditions.2.1.2 α B C hB hC
       subst C
-      exact in_stage α B R hB hR hp hq
+      balance [in_stage α B R]
     · exact in_stage β C S hC hT
         ((h.links α β B R C S hB hR hC hT ((h.conditions.1.mem hβ).transitive.memberSubset he)).mem p hp) hq
     · exact in_stage α B R hB hR hp

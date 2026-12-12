@@ -67,7 +67,7 @@ theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ 
   obtain_dep ⟨j,ji⟩ := smallX
   have small {A} (ax : M.MemberSubset A X) : M.CardinalLessOrEqual I A ω := by
     obtain_dep ⟨k,ki⟩ := ZF.exists_inclusionInjection ZF₀ I ax
-    exact ZF.exists_compositionInjection ZF₀ I ki ji
+    balance [ZF.exists_compositionInjection ZF₀]
   obtain_dep ⟨Z',hZ'N,imageZ⟩ := map.1.1.2.2 Z hZV
   obtain_dep ⟨K',hK'N,imageK⟩ := map.1.1.2.2 K hKV
   obtain_dep ⟨β,P,hβ,rankP,countZ',lowTrace,bound⟩ := strong.bounded_low_trace_l ZF₀ hω rank limit

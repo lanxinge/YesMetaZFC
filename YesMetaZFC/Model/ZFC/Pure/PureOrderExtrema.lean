@@ -105,11 +105,11 @@ theorem extreme_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Mod
     (direction : Direction) (relation subset : Carrier ℳ) :
     ∃ output, (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ∧
       ∀ other, (extremeGraph direction).satisfies (templateEnv (.cons other (.cons relation (.cons subset .nil)))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ (body direction) (.cons relation (.cons subset .nil))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro left right hLeft hRight
   have hL := (body_correct hℳ direction left relation subset).mp hLeft
   have hR := (body_correct hℳ direction right relation subset).mp hRight
-  exact extreme_unique (PureStageSemantics.expansion hℳ).model direction relation subset hL.1 hL.2 hR.2
+  balance [extreme_unique, hL.1, hL.2, hR.2]
 
 theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
@@ -119,7 +119,7 @@ theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ 
   cases primitive <;> cases args with | cons relation tail =>
     cases tail with | cons subset tail =>
     cases tail
-    exact extreme_functional hℳ _ relation subset
+    balance [extreme_functional]
 
 /-- 有合法极值的非对称输入上，总化图与原极值条件逐输出等价。 -/
 theorem agrees {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)

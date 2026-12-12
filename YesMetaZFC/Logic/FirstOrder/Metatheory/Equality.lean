@@ -26,8 +26,8 @@ theorem equality_substitute_free_variable {σ : Signature.{u, v, w}}
     {sort : σ.SortSymbol} (source replacement : OpenTerm σ free sort)
     (body : Formula σ [sort] free) :
     Γ ⊢ₘ[T] (source ≐ₘ replacement) ⟶ₘ
-      (body.instantiateTop source ⟶ₘ body.instantiateTop replacement) :=
-  equality_substitution source replacement body
+      (body.instantiateTop source ⟶ₘ body.instantiateTop replacement) := by
+  balance [equality_substitution]
 end Derives
 end Metatheory
 end FirstOrder

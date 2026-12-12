@@ -337,8 +337,7 @@ theorem weaken_bound_context_eq_embedBoundClosed
         boundSubstitution freeSubstitution =
       term.substituteMapped VariableSubstitution.empty freeSubstitution := by
   rw [weaken_bound_context_eq_embedBoundClosed]
-  exact Term.embedBoundClosed_substituteMapped
-    term boundSubstitution freeSubstitution
+  balance [Term.embedBoundClosed_substituteMapped]
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /--

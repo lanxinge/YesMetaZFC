@@ -46,7 +46,7 @@ theorem proofTrace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     Positive 𝒩 (ObjectCheckedTrace.condition ObjectProofTree.rules ReducedProofPresentation.rowTest.condition root) := by
   intro target env values hv bs fs hb hf ht
   simp only [ObjectCheckedTrace.condition, ObjectTrace.condition_substituteMapped] at ht ⊢
-  exact proof_trace_values h𝒩 env values hv (hr env values hv bs fs hb hf) ht
+  balance [proof_trace_values, hr]
 
 theorem proof_trace_positive_derives :
     Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph

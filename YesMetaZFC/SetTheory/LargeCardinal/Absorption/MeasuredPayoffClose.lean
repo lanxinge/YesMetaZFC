@@ -179,7 +179,7 @@ theorem nm_payoff_close_l {Ω P γ ℓ c X R H₀ : M.Domain} {y : Fin 18 → M.
   have ha := name.ground_real_l native clock fa product g k ground value binary.1
   have seedImage := real_tc_image_l (ZF.modelsKP hE) Z.1 f fi ff wt functions ⟨k (ρ.bound 6),ha⟩ tc
   rw [realSet] at seedImage
-  have seedEq : f S = y 1 := tc_unique_l Z.1 seedImage seed₀
+  have seedEq : f S = y 1 := by balance [tc_unique_l Z.1]
   let e : D.Domain → M.Domain := fun t => f t.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext (fi eq)
   have ef : ∀ t x, M.mem x (e t) ↔ ∃ u, D.mem u t ∧ e u = x := by
@@ -199,10 +199,8 @@ theorem nm_payoff_close_l {Ω P γ ℓ c X R H₀ : M.Domain} {y : Fin 18 → M.
     let u : N.Domain := ⟨α,high α (ol.transitive γ γℓ α (height.bound α hα oα))⟩
     have fu : f (k u) = α := fixed u (k u) (ground u)
     have ofu : M.IsOrdinal (f (k u)) := fu.symm ▸ oα
-    let ρ : Env E 1 := ⟨fun _ => k u,fun _ => k u⟩
-    have ou : E.IsOrdinal (k u) := (KP.ord0_sat_l (ZF.modelsKP hE) ρ .newest).mp
-      ((delta0_image_l f fi ff (KP.ord0_delta_l .newest) ρ).mpr
-        ((KP.ord0_sat_l (ZF.modelsKP Z) (image_env_l f ρ) .newest).mpr ofu))
+    have ou : E.IsOrdinal (k u) :=
+      (image_ordinal_kp_iff_l f fi ff (ZF.modelsKP hE) (ZF.modelsKP Z)).mpr ofu
     let t : D.Domain := ⟨k u,la_ordinal_l S (ZF.models_kpi_l hE) tc.1 ou⟩
     let η : Env D 1 := ⟨fun _ => t,fun _ => t⟩
     have ot : D.IsOrdinal t := (KP.ord0_sat_l (ZF.modelsKP hD) η .newest).mp

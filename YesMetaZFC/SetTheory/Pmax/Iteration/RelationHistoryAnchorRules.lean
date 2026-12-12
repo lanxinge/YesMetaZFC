@@ -64,7 +64,7 @@ theorem il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       obtain_dep ⟨j,_,pj⟩ := g.2.1 p ((square p).mpr ⟨i,ew i iE,y,dw y yD,c⟩)
       exact ⟨j,check i x y p j ix yD yx c pj⟩
     · rintro ⟨j,_,ji,jy⟩
-      exact preserve i j x y ix jy ji
+      balance [preserve]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryAnchorWitness
@@ -124,7 +124,7 @@ theorem il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ⟨h.retarget_l (fun i x ix => range i x (h.bound_l ix).1 (to i x ix)),?_,G,g,?_⟩,
       fun i x iE => ⟨pull i x iE,to i x⟩⟩
     · intro i j x y ix jy ji
-      exact forward i j x y (h.bound_l ix).1 (h.bound_l jy).1 (to i x ix) (to j y jy) ji
+      balance [forward, (h.bound_l ix).1, (h.bound_l jy).1, to]
     · intro i x y p j ix yD yx c pj
       obtain_dep ⟨jE,ji,jy⟩ := back i x y p j (h.bound_l ix).1 (to i x ix) yD yx c pj
       exact ⟨jE,ji,pull j y jE jy⟩
@@ -205,8 +205,8 @@ theorem il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
   let c (i : Fin 8) : M.Domain := [ω,E,S,tF,tG,dt,rt,one].get i
   have guard₀ (v : Fin 3 → M.Domain) :
       Formula.satisfies (⟨@Fin.addCases 3 4 (fun _ => M.Domain) v a,fun _ => A⟩ : Env M 7)
-        il_anchor_range_tpl_m.guard ↔ Il_anchor_range_fail_d E one (v 0) (v 2) :=
-    il_anchor_range_fail_sat_l ext _ (.bound 3) (.bound 6) (.bound 0) (.bound 2)
+        il_anchor_range_tpl_m.guard ↔ Il_anchor_range_fail_d E one (v 0) (v 2) := by
+    balance [il_anchor_range_fail_sat_l]
   have guard₁ (v : Fin 6 → M.Domain) :
       Formula.satisfies (⟨@Fin.addCases 6 5 (fun _ => M.Domain) v b,fun _ => A⟩ : Env M 11)
         il_anchor_edge_tpl_m.guard ↔ Il_anchor_edge_fail_d E S one v := by

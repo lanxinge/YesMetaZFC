@@ -184,7 +184,7 @@ theorem unique_m {R : num_l ℳ → num_l ℳ → Prop}
       subst t
       exact (Beta.unique_m hPA hp hs).trans
         ((hS x i r s w hS₁ hS₂).trans (Beta.unique_m hPA hw hq)))
-  exact h n (le_refl_m (PA.q_models_m hPA) n) y z hy hz
+  balance [h n, le_refl_m, PA.q_models_m]
 
 end YesMetaZFC.Model.Arithmetic.PA.History
 end _merged_2_HistoryUniqueness

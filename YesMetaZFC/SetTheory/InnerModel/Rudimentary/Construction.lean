@@ -211,7 +211,7 @@ theorem rd_fiber0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R y D : Term n)
   · rintro ⟨h, g⟩ x
     refine ⟨h x, fun ⟨p, hp, hpR⟩ => ?_⟩
     obtain_dep ⟨s, hs, hxs⟩ := (kpair_union_l M hp x).mpr (Or.inl rfl)
-    exact g p hpR s hs x hxs hp
+    balance [g]
   · intro h
     exact ⟨fun x => (h x).mp, fun p hp _ _ x _ hx => (h x).mpr ⟨p, hx, hp⟩⟩
 
@@ -236,7 +236,7 @@ theorem rd_fibers_exists_l (hKP : M.Models KP) (R Y : M.Domain) :
     delta0 := deltaₛ rd_fiber0_delta_l .. }
   have hφ y D : φ.toBinarySchema.denote ρ y D ↔ Rd_fiber_d R y D := by
     simp only [schema_eval, φ]
-    exact rd_fiber0_sat_l hKP.1 _ _ _ _
+    balance [rd_fiber0_sat_l, hKP.1]
   simpa only [hφ] using KP.d0_image_l hKP φ ρ Y
     (fun y _ => (rd_fiber_exists_l hKP R y).imp (fun D hD => (hφ y D).mpr hD))
     (fun y _ D E hD hE => hKP.1.eq_of_same_members D E

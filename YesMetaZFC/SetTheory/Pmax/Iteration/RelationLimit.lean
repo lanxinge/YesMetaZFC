@@ -171,7 +171,7 @@ theorem il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P' : M.Domain}
     have side {i x y} : Il_limit_row_d P P' F i x y → M.mem i B :=
       fun ⟨u,_,_,_,_,iu,_⟩ => (cp.domain i).mpr ⟨u,iu⟩
     obtain_dep ⟨k,hk,ik,jk⟩ := go i j (side a) (side b)
-    exact same (advance ik hk a) (advance jk hk b)
+    balance [same, advance]
   have paired x (hx : M.mem x X) : ∃ y i, Il_limit_row_d P P' F i x y := by
     obtain_dep ⟨i,u,a,iu,ax⟩ := cp.cover x hx
     have hi := (cp.domain i).mpr ⟨u,iu⟩

@@ -27,8 +27,8 @@ private theorem cl_prefix_select_delta_l {n} (ω β z t C T d E : Term n) :
 private noncomputable def cl_prefix_select_body_l : Formula 1 8 :=
   cl_prefix_select_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest
 
-private theorem cl_prefix_select_closed_l : cl_prefix_select_body_l.FreeClosed :=
-  cl_prefix_select_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+private theorem cl_prefix_select_closed_l : cl_prefix_select_body_l.FreeClosed := by
+  balance [cl_prefix_select_m_freeClosed, Eq.refl]
 
 private noncomputable def cl_prefix_select_form_l : Kh_form_m 5 :=
   .existsE (.existsE (.existsE (Kh_form_m.of_formula_l cl_prefix_select_body_l cl_prefix_select_closed_l)))
@@ -130,8 +130,8 @@ theorem Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H : M.D
   let ef := fn0_function_l K ef'
   refine_pack ⟨d,E,dh,eh,df,ef.1,ef.2.1,zt,?_,?_,?_⟩
   · intro i j a b ij ia jb
-    exact inc j (df.input_mem_of_pairMember jb) i ij a (df.output_mem_of_pairMember ia)
-      b (df.output_mem_of_pairMember jb) ia jb
+    balance [inc, (df.input_mem_of_pairMember jb), (df.output_mem_of_pairMember ia),
+      (df.output_mem_of_pairMember jb)]
   · intro a aβ
     obtain_dep ⟨i,_,b,_,ib,ab⟩ := cof a aβ
     exact ⟨i,b,ib,ab⟩
@@ -172,8 +172,8 @@ private theorem cl_prefix_unions_delta_l {n} (ω E T δ b : Term n) :
 private noncomputable def cl_prefix_unions_body_l : Formula 1 5 :=
   cl_prefix_unions_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
 
-private theorem cl_prefix_unions_closed_l : cl_prefix_unions_body_l.FreeClosed :=
-  cl_prefix_unions_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+private theorem cl_prefix_unions_closed_l : cl_prefix_unions_body_l.FreeClosed := by
+  balance [cl_prefix_unions_m_freeClosed, Eq.refl]
 
 private noncomputable def cl_prefix_unions_form_l : Kh_form_m 2 :=
   .existsE (.existsE (.existsE (Kh_form_m.of_formula_l cl_prefix_unions_body_l cl_prefix_unions_closed_l)))

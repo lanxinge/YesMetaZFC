@@ -39,8 +39,8 @@ theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc 
   obtain_dep ⟨A,space,E,enum⟩ := ZF.fseq_countable_space_l I₀ zL hw (id.elim fun f hf => ⟨f,hf.1⟩)
   have fs : Fseq_space_d I (e w) (e w) (e A) := image_fseq_l zL Z e ei ef hw ba' space
   have fe := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef enum
-  have ed (x y f : L.Domain) : Entry_d L x y f ↔ Entry_d M (e x) (e y) (e f) :=
-    image_entry_iff_l e ei ef (KP.exists_pair kL) Z.1 x y f
+  have ed (x y f : L.Domain) : Entry_d L x y f ↔ Entry_d M (e x) (e y) (e f) := by
+    balance [image_entry_iff_l, KP.exists_pair, Z.1]
   obtain_dep ⟨J,P,pair,bj⟩ := npair_exists_l I₀ zL hw
   have fj := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef bj.1
   have nj : Npair_d I (e w) (e J) := ⟨e P,image_product_l (hEN := Z.1)

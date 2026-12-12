@@ -123,7 +123,7 @@ theorem names_m {Δ : SortContext τ} (v : Assignment A Δ) (ok : ∀ i : Variab
       intro t k
       cases k with
       | here => exact rename_holds_m j ν a hj (s := S) c (v .here) hc
-      | there k => exact rename_holds_m i η a hi _ _ (hf k)
+      | there k => balance [rename_holds_m, hf]
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Delta
 end _merged_0_DeltaParameters

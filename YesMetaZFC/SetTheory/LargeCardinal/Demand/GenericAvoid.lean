@@ -324,8 +324,7 @@ theorem td_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
       (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest }
   refine ⟨22,φ,ρ,fun q => ?_⟩
   apply (UnarySchema.read_open _ _ ρ q).trans
-  exact td_dense_hit_sat_l hZF (ρ.push q) a (.bound 13) (.bound 14) (.bound 15) (.bound 16)
-    (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
+  balance [td_dense_hit_sat_l]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -746,10 +745,8 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
         have eq := ev.unique_l hM (setup.omega.members_areOrdinals (ZF.modelsKP hM) p.c hc) fh₁ ev₀; subst b
         exact (data.unique_l data₀).2.2.1 ▸ below
     exact ek.symm ▸ el.symm ▸ (image_member_l e hi he).mpr lt
-  let δenv : Env M 1 := ⟨fun _ => p.δ, fun _ => p.δ⟩
-  have oδ : N.IsOrdinal (e p.δ) := (KP.ord0_sat_l (ZF.modelsKP hN) (image_env_l e δenv) .newest).mp
-    ((delta0_image_l e hi he (KP.ord0_delta_l .newest) δenv).mp
-      ((KP.ord0_sat_l (ZF.modelsKP hM) δenv .newest).mpr setup.limit.1))
+  have oδ : N.IsOrdinal (e p.δ) :=
+    (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp setup.limit.1
   let μ : BinarySchema 0 := { code := .mem 1 0 }
   have chain := ZF.rel_chain_l J hN μ ⟨Fin.elim0, fun _ => g⟩ hw pf
     (fun x y z _ _ hz xy yz => (oδ.mem hz).transitive y yz x xy) (fun _ _ _ _ succ nk ml => next succ nk ml)
@@ -801,7 +798,8 @@ theorem Td_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a :
   have fn := fn0_function_l (ZF.modelsKP hN) ff
   have heω := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
   obtain_dep ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three heω
-  have oc := image_ord_l hZ hN e hi he (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
+  have oc := (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hZ) (ZF.modelsKP hN)).mp
+    (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
   let ρ : Env N 5 := ⟨fun i => [e p.c, e p.b, e p.A, H, f].get i, fun _ => f⟩
   let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∀ h z,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ, h, ⌜(.bound 4 : Term 6)⌝ₛ) →
@@ -1040,7 +1038,7 @@ theorem Td_setup_d.generic_no_counter_l {p : Tg_params_d M.Domain}
     exact table.track_l hM hN e he heω nh ki iv key
       ((ZF.ordinalAddition_zero_iff hN J empty).mpr rfl) emptyCounter counterControl.root emptyWeave
   obtain_dep ⟨α,_,tracked,least⟩ := td_tracked_min_l hN
-    (image_ord_l hM hN e hi he (v_ordinal_l I rank)) initial
+    ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (v_ordinal_l I rank)) initial
   obtain_dep ⟨n,h,v,k,a₀,b₀,α₀,i,dc,tc,eα,hn,nh,ki,iv,key,addc,ftc,tcR,woven⟩ :=
     table.read_tracked_l hM hN e he run.1 tracked
   subst α

@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceInstantiation
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxTransformInstances
 
@@ -76,8 +77,8 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (formula 𝒩 sourceValues (input.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula 𝒩 values input) := by
   cases hInput : input with
-  | falsum => exact constant h𝒩 0 (Or.inl rfl) (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter hSmall
-  | truth => exact constant h𝒩 1 (Or.inr rfl) (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter hSmall
+  | falsum => balance [constant, (Or.inl rfl), (numeral_natural h𝒩 mode), (numeral_natural h𝒩 (offset + depth))]
+  | truth => balance [constant, (Or.inr rfl), (numeral_natural h𝒩 mode), (numeral_natural h𝒩 (offset + depth))]
   | rel symbol args =>
     exact application h𝒩 3 symbol.ctorIdx (Or.inr rfl)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
@@ -86,7 +87,7 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (arguments_natural h𝒩 hValues args)
       (arguments_mapped_transform h𝒩 hSource hValues mode (offset + depth) hParameter hSmall _ _ (hb depth) (hf depth) args)
   | equal left right =>
-    exact binary h𝒩 3 1 (by simp [ObjectSyntaxTransform.rules])
+    exact binary h𝒩 3 1 (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (term_natural h𝒩 hSource (left.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (term_natural h𝒩 hSource (right.substituteMapped (boundLift bs depth) (freeLift fs depth)))
@@ -94,13 +95,13 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (term_mapped_transform h𝒩 hSource hValues mode (offset + depth) hParameter hSmall _ _ (hb depth) (hf depth) left)
       (term_mapped_transform h𝒩 hSource hValues mode (offset + depth) hParameter hSmall _ _ (hb depth) (hf depth) right)
   | neg body =>
-    exact unary h𝒩 4 false (by simp [ObjectSyntaxTransform.rules])
+    exact unary h𝒩 4 false (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (body.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula_natural h𝒩 hValues body)
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth body)
   | conj left right =>
-    exact binary h𝒩 5 3 (by simp [ObjectSyntaxTransform.rules])
+    exact binary h𝒩 5 3 (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (left.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula_natural h𝒩 hSource (right.substituteMapped (boundLift bs depth) (freeLift fs depth)))
@@ -109,7 +110,7 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth left)
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth right)
   | disj left right =>
-    exact binary h𝒩 6 3 (by simp [ObjectSyntaxTransform.rules])
+    exact binary h𝒩 6 3 (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (left.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula_natural h𝒩 hSource (right.substituteMapped (boundLift bs depth) (freeLift fs depth)))
@@ -118,7 +119,7 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth left)
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth right)
   | imp left right =>
-    exact binary h𝒩 7 3 (by simp [ObjectSyntaxTransform.rules])
+    exact binary h𝒩 7 3 (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (left.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula_natural h𝒩 hSource (right.substituteMapped (boundLift bs depth) (freeLift fs depth)))
@@ -127,7 +128,7 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth left)
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth right)
   | iff left right =>
-    exact binary h𝒩 8 3 (by simp [ObjectSyntaxTransform.rules])
+    exact binary h𝒩 8 3 (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (left.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula_natural h𝒩 hSource (right.substituteMapped (boundLift bs depth) (freeLift fs depth)))
@@ -137,14 +138,14 @@ theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf depth right)
   | forallE sort body =>
     cases sort
-    exact unary h𝒩 9 true (by simp [ObjectSyntaxTransform.rules])
+    exact unary h𝒩 9 true (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (body.substituteMapped (boundLift bs (depth + 1)) (freeLift fs (depth + 1))))
       (formula_natural h𝒩 hValues body)
       (formula_mapped_transform h𝒩 hSource hValues mode offset hParameter hSmall bs fs hb hf (depth + 1) body)
   | existsE sort body =>
     cases sort
-    exact unary h𝒩 10 true (by simp [ObjectSyntaxTransform.rules])
+    exact unary h𝒩 10 true (by table_mem)
       (numeral_natural h𝒩 mode) (numeral_natural h𝒩 (offset + depth)) hParameter
       (formula_natural h𝒩 hSource (body.substituteMapped (boundLift bs (depth + 1)) (freeLift fs (depth + 1))))
       (formula_natural h𝒩 hValues body)

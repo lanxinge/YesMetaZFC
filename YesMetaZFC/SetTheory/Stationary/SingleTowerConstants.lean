@@ -45,7 +45,7 @@ theorem Ct_copy_d.unique_l (ZE : E.Models ZF) {p : (N).Domain} {x y : E.Domain}
         obtain_dep ⟨y,b,rb,_⟩ := fwd r hr
         exact ⟨b,rb⟩) px py
   rcases cmp θ η (v_ordinal_l I rW) (v_ordinal_l I rS) with sub | sub
-  · exact dom sub rW rS tr qu is fwd back qu' is' px py
+  · balance [dom]
   · exact (dom sub rS rW ts qu' is' fwd' back' qu is py px).symm
 
 variable {ω δ V : M.Domain}

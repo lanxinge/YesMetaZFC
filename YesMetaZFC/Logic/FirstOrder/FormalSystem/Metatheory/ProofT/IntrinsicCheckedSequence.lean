@@ -107,8 +107,7 @@ theorem formula_condition_of_equality
           sequence certificates (numₘ(index)))
   rw [Formula.instantiateTop_conj]
   congr 1
-  · exact FormulaTemplate.apply_one_instantiateTop
-      verifier.formula_condition sequence (numₘ(index))
+  · balance [FormulaTemplate.apply_one_instantiateTop]
   · change
       Formula.substituteMapped
           (VariableSubstitution.instantiateTop (numₘ(index)))
@@ -207,13 +206,7 @@ theorem intro_of_positive_numeral_domain
       ∀ index, index < length →
         Γ ⊢ₘ[T] row_instance verifier sequence certificates index) :
     Γ ⊢ₘ[T] verifier.sequence_condition sequence certificates := by
-  exact intro_of_numeral_domain
-    (ArithmeticSupport.finite_core A)
-    verifier sequence certificates length
-    hSequenceSpace hCertificatesSpace hDomains hDomain
-    (row_index_mem_of_domain
-      A sequence length 0 hDomain hPositive)
-    hRows
+  balance [intro_of_numeral_domain, ArithmeticSupport.finite_core, row_index_mem_of_domain]
 
 /-! ## 标准宿主序列装配 -/
 
@@ -262,8 +255,7 @@ theorem intro_of_standard_sequences
         (standard_sequence elements)
         (standard_sequence certificates) := by
   let S : FiniteSequenceSpaceSupport T := R.toFiniteSequenceSpaceSupport
-  have hOmegaNonempty : Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ :=
-    omega_nonempty_of_numeral_member S elements.length hLengthOmega
+  have hOmegaNonempty : Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ := by balance [omega_nonempty_of_numeral_member]
   have hCertificatesNonempty : certificates ≠ [] := by
     intro hEmpty
     apply hElementsNonempty
@@ -310,13 +302,7 @@ theorem intro_of_standard_sequences
     cases elements with
     | nil => exact (hElementsNonempty rfl).elim
     | cons head tail => simp
-  exact intro_of_positive_numeral_domain
-    S.toArithmeticSupport verifier
-    (standard_sequence elements)
-    (standard_sequence certificates)
-    elements.length
-    hSequenceSpace hCertificatesSpace hDomains hSequenceDomain
-    hPositive hRows
+  balance [intro_of_positive_numeral_domain, S.toArithmeticSupport, elements.length]
 
 /-- 同一行列表生成两列；取值对应、长度及成员装配只证明一次。 -/
 theorem intro_of_mapped_rows
@@ -361,7 +347,7 @@ theorem intro_of_mapped_rows
           (S := R.toFiniteSequenceEvaluationSupport) (start := 0)
           (elements := rows.map code) (index := index) (element := code rows[index])
           (by simp [List.getElem?_eq_getElem hIndexRows]))
-    exact hRow index hIndexRows (hAt formulaCode) (hAt certificateCode)
+    balance [hRow, hAt]
 
 end IntrinsicCheckedSequence
 end ProofT

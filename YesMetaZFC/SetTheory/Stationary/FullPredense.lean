@@ -28,7 +28,7 @@ theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
           ∀ b, M.mem b W → (M.mem b D ↔ M.mem b E') := by
   have original := wd
   obtain_dep ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq : w = ω := hw'.eq_l Z.1 hw
   subst w
   have lim := reg.isLimitOrdinal
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
@@ -38,7 +38,7 @@ theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
   have tV := (v_transitive_l I rank) ω wV t tω
   obtain_dep ⟨P,ps,tag⟩ := wd_rows_exists_l Z (F := F) rank lim tV
   obtain_dep ⟨w,V',z,A,κ,γ,ho,rV',hz,_,_,other,κδ,_,closed,family⟩ := woodin_budget_l C original hf P
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
+  have eq : w = ω := ho.eq_l Z.1 hw
   have eV := ZF.v_unique_l I Z rV' rank
   subst w V'
   obtain_dep ⟨L,R,W,N,S,B,i,k,_,κL,_,_,_,_,_,h,_⟩ := family ω wδ
@@ -87,7 +87,7 @@ theorem ft_woodin_predense_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
       ∀ n D, M.mem n κ → Rd_entry_d n D F → ∃ E, Sp_inter_d D K E ∧ Ft_predense_d I ω K E := by
   obtain_dep ⟨κ,K,A,κδ,meas,rK,haK,family⟩ := ft_woodin_rows_l C hw wd rank ha rows
   obtain_dep ⟨w,_,ho,wδ,reg,_,_,_⟩ := wd
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
+  have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   have lim := reg.isLimitOrdinal
   have wV := ZF.v_ordinal_mem_l I Z rank wδ

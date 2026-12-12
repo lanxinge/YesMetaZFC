@@ -390,7 +390,7 @@ theorem sr_unique_l (hE : Extensional M) {ω J U E G b a c d}
   obtain_dep ⟨F, hf, fe, hd⟩ := k
   have e := hf.eq_of_pairMember_iff hE hh (fun i c => (fe i c).trans (he i c).symm)
   subst F
-  exact binf_unique_l I hE hc hd
+  balance [binf_unique_l]
 
 set_predicate So_d / so_m (ω J T U E G a b i c) in M using I :=
   ⟪∃ u ∈ T, step_sat_l(ω, a, u) ∧ Formula.satisfies_orderedPairMem_iff(u, i, E) ∧ Sr_d(ω, J, U, E, G, b, u,
@@ -406,7 +406,7 @@ theorem sm_unique_l (hE : Extensional M) {ω J T U E G a b c d}
   obtain_dep ⟨F, hf, fe, hd⟩ := k
   have e := hf.eq_of_pairMember_iff hE hh (fun i c => (fe i c).trans (he i c).symm)
   subst F
-  exact bsup_unique_l I hE hc hd
+  balance [bsup_unique_l]
 
 theorem sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hG : M.IsSetFunction I G)
@@ -436,7 +436,7 @@ theorem sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega ω)
     exact hall i d ((ep i d).mpr ⟨v, q, hv, hs, hq, hi, hd⟩)
   · intro hall i d hd
     obtain_dep ⟨v, q, hv, hs, hq, _, hd⟩ := (ep i d).mp hd
-    exact hall v q d hv hs hq hd
+    balance [hall v]
 
 theorem sm_exists_l (hZF : M.Models ZF) {ω A J T U E G a b} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hG : M.IsSetFunction I G)

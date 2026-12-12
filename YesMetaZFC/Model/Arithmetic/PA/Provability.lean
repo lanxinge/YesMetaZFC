@@ -71,7 +71,7 @@ theorem bound_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term si
   rw [Formula.satisfies_instantiateFreeTop]
   simp only [Formula.satisfies, FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     FiniteRange.bound_sat_m _ _ _ lt_m lt_l lt_sat_m]
-  exact PA.bound_m hℳ φ η (n.eval η)
+  balance [PA.bound_m, n.eval]
 
 theorem common_multiple_m (n b : Term signature_m [] Δ .num) :
     Derives T Γ (Logic.Arithmetic.Divisibility.bounded_m n b) := by

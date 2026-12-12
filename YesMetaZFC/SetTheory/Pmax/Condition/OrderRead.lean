@@ -365,7 +365,7 @@ theorem co_pmax_lt_trans_of_row_l (CM : M.Models ZFC) {ω Ω z p q r P₀ : M.Do
     (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q) (qr : Co_pmax_lt_d (ZFC.models_zf_l CM) Q R) :
     Co_pmax_lt_d (ZFC.models_zf_l CM) P R := by
   obtain_dep ⟨w,inside,counted,cert,hz,hκ,hJ,hc,ha,hb,trace,_⟩ := co_strength_check_move_l CM hw zero P Q R row pq qr
-  exact co_strength_checked_read_l (ZFC.models_zf_l CM) hw P R row inside counted cert hz hκ hJ hc ha hb trace
+  balance [co_strength_checked_read_l]
 
 /-- 良基背景中的任意条件直接给出严格加强传递性。 -/
 theorem co_pmax_lt_trans_l (CM : M.Models ZFC) {ω Ω z p q r : M.Domain}

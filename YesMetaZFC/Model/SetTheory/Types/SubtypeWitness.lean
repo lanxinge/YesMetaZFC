@@ -73,8 +73,7 @@ theorem tp_permutation_rank_l {ω η Y m π : M.Domain} (hω : M.IsOmega ω) (hY
   obtain_dep ⟨W, hW⟩ := ZF.v_exists_l Q hZF (hω.isOrdinal (ZF.modelsKP hZF))
   have hπ := v_relation_mem_l Q hW (hω.isLimitOrdinal (ZF.modelsKP hZF)) (ZF.v_ordinal_mem_l Q hZF hW hm)
     (fn0_of_function_l (ZF.modelsKP hZF) hp.1.1).1
-  exact v_transitive_l Q hY W
-    (ZF.v_mem_l Q hZF hW hY (ZF.v_ordinal_height_l hZF hY (hω.isOrdinal (ZF.modelsKP hZF)) hw)) π hπ
+  balance [v_transitive_l, ZF.v_mem_l, ZF.v_ordinal_height_l, hω.isOrdinal, ZF.modelsKP]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -229,8 +228,7 @@ theorem ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (hv :
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hv))))))) i
   apply (Formula.satisfies_bind ρ _ ts_below_s.code.erase).trans
   apply (Formula.closed_env_l ts_below_s.code.erase ts_below_s.code.closed env).trans
-  exact ts_below_values_l hZF hω hY hωY (κ.eval ρ) (τ.eval ρ) (n.eval ρ) (m.eval ρ) (δ.eval ρ) (w.eval ρ) (p.eval ρ)
-    hκ hτ hτκ hm hB constants pool
+  balance [ts_below_values_l]
 
 theorem ts_below_guard_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ne : Nonempty {x // M.mem x Y})
     (hKP : M.Models KP) {d} (ρ : Env (rt_model_l Y ne) d) (v κ τ n m δ w p : Term d)
@@ -239,7 +237,7 @@ theorem ts_below_guard_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ne : Nonempty 
       M.mem (τ.eval ρ).val (κ.eval ρ).val ∧ M.mem (m.eval ρ).val (v.eval ρ).val := by
   have ht₀ := (Formula.satisfies_bind ρ _ ts_below_s.code.erase).mp h
   rw [ts_below_s, Definitional.ClosedFormula.erase_of_open, Formula.satisfies_conj_iff] at ht₀
-  exact (ts_guard_source_l ht ne hKP _ (.bound 7) (.bound 6) (.bound 5) (.bound 3)).mp ht₀.1
+  balance [Iff.mp _ ht₀.1, ts_guard_source_l]
 
 theorem Ts_below_d.mono_l {ω δ m U D w n p η θ : M.Domain} (h : Ts_below_d hZF ω δ m U D w n p η)
     (sub : M.MemberSubset η θ) : Ts_below_d hZF ω δ m U D w n p θ := by

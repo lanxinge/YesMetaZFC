@@ -164,9 +164,7 @@ noncomputable def proof_sequence_code_step_condition {bound free : SetContext}
         (Term.openBoundTop (σ := signature) SetSort.set trace)
         (Term.openBoundTop (σ := signature) SetSort.set index)
         (Term.openBoundTop (σ := signature) SetSort.set rowCode) := by
-  exact ProofT.FormulaTemplate.apply_four_openBoundTop_arguments
-    ProofT.proof_sequence_code_step_condition_template
-    sequence trace index rowCode
+  balance [ProofT.FormulaTemplate.apply_four_openBoundTop_arguments]
 
 /-- 二维证明序列逐行条件的四槽内在公式模板。 -/
 noncomputable def ProofT.proof_sequence_code_row_condition_template :
@@ -209,9 +207,7 @@ noncomputable def proof_sequence_code_row_condition {bound free : SetContext}
         (trace.instantiateTop replacement)
         (code.instantiateTop replacement)
         (index.instantiateTop replacement) := by
-  exact ProofT.FormulaTemplate.apply_four_instantiateTop_arguments
-    ProofT.proof_sequence_code_row_condition_template
-    sequence trace code index replacement
+  balance [ProofT.FormulaTemplate.apply_four_instantiateTop_arguments]
 
 /-! 逐行步条件以顶部见证项实例化时直接恢复四槽条件。 -/
 @[simp] theorem proof_sequence_code_step_condition_instantiateTop_bvar
@@ -282,8 +278,7 @@ noncomputable def proof_sequence_code_trace_body {bound free : SetContext}
         (Term.openBoundTop (σ := signature) SetSort.set sequence)
         (Term.openBoundTop (σ := signature) SetSort.set code)
         (Term.openBoundTop (σ := signature) SetSort.set trace) := by
-  exact ProofT.FormulaTemplate.apply_three_openBoundTop_arguments
-    ProofT.proof_sequence_code_trace_body_template sequence code trace
+  balance [ProofT.FormulaTemplate.apply_three_openBoundTop_arguments]
 
 noncomputable def proof_sequence_code_trace_condition {bound free : SetContext}
     (sequence code : SetTerm bound free) : SetFormula bound free :=

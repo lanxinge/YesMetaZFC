@@ -76,7 +76,7 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     have he := hH.1.2.1.2 n K L hK hL
     subst L
     obtain_dep ⟨A, _, hk⟩ := levels n hn K hK
-    exact hk.2 F G t hFt hGs
+    balance [hk.2]
 
 /-- 可数性是无限基数界的 ω 实例；沿用同一个内部递归编号。 -/
 theorem countable_fseq_l (hZF : M.Models ZF) {ω X S} (hω : M.IsOmega ω)
@@ -102,6 +102,6 @@ theorem fseq_ordinal_bound_l (hZF : M.Models ZF) {ω μ A K : M.Domain} (hω : M
   obtain ⟨q, hq⟩ := fseq_bound_l I hZF hω inf (exists_compositionInjection hZF I he hg) seq
   have sub : M.MemberSubset ν μ := ((hs ν).mp hν).elim (hμ.transitive ν) (fun eq x hx => (eq x).mp hx)
   obtain ⟨f, hf⟩ := exists_inclusionInjection hZF I sub
-  exact exists_compositionInjection hZF I hq hf
+  balance [exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZF

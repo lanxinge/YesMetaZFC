@@ -44,7 +44,7 @@ theorem weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u
           obtain_dep ⟨s,p,sp,hp,sz⟩ := (val_mem_l M tx).mp hz
           exact (val_mem_l N ty).mpr ⟨e s,e p,(entry s p).mp sp,hp,ih s (entry_descent_l M sp) z sz⟩
       exact eq ▸ ty
-  exact step t (wf.apply t).transGen x val
+  balance [step, (wf.apply t).transGen]
 
 omit kp ext ei in
 /-- 两个地面的真成员坍塌经过原满成员嵌入后逐点相等。 -/

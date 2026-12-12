@@ -71,8 +71,7 @@ theorem forall_conj_intro {σ : Signature.{u, v, w}}
     FirstOrder.Derives.forall_elim_newest hLeft
   have hOpenedRight :=
     FirstOrder.Derives.forall_elim_newest hRight
-  exact FirstOrder.Derives.forall_intro
-    (FirstOrder.Derives.conj_intro hOpenedLeft hOpenedRight)
+  balance [FirstOrder.Derives.forall_intro, FirstOrder.Derives.conj_intro]
 
 /-- 全称量词分配到同 sort 合取的双向形式。 -/
 theorem forall_conj_iff {σ : Signature.{u, v, w}}
@@ -99,9 +98,8 @@ theorem forall_conj_iff {σ : Signature.{u, v, w}}
         List.mem_cons_self
     have hLeft' := FirstOrder.Derives.imp_elim
       (FirstOrder.Derives.context_weaken_cons hLeft) hAssumption
-    have hRight' := FirstOrder.Derives.imp_elim
-      (FirstOrder.Derives.context_weaken_cons hRight) hAssumption
-    exact FirstOrder.Derives.conj_intro hLeft' hRight'
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.imp_elim,
+      FirstOrder.Derives.context_weaken_cons hRight]
   · exact FirstOrder.Derives.imp_elim
       (FirstOrder.Derives.context_weaken_cons hBackward)
       (FirstOrder.Derives.assumption List.mem_cons_self)
@@ -122,9 +120,7 @@ theorem exists_intro_free_variable {σ : Signature.{u, v, w}}
     {Γ : Context σ free} (witness : Variable free sort)
     (body : Formula σ [sort] free) :
     Γ ⊢ₘ[T]
-      body.instantiateTop (.fvar witness) ⟶ₘ .existsE sort body :=
-  exists_intro_substitute
-    (T := T) (Γ := Γ) (body := body) (witness := .fvar witness)
+      body.instantiateTop (.fvar witness) ⟶ₘ .existsE sort body := by balance [exists_intro_substitute]
 
 /-- 以 free 上下文顶部规范变量作为见证并关闭该变量。 -/
 theorem exists_intro_self {σ : Signature.{u, v, w}}
@@ -156,8 +152,7 @@ theorem exists_vacuous_elim {σ : Signature.{u, v, w}}
       ((body.weakenFree sort).existsFreeTop sort :: Γ) ⊢ₘ[T]
         (body.weakenFree sort).existsFreeTop sort :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  exact FirstOrder.Derives.exists_elim hExistential
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [FirstOrder.Derives.exists_elim, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 原公式可引入 vacuous 存在量词；sort 非空性由 fresh strengthening 规则承载。 -/
 theorem exists_vacuous_intro {σ : Signature.{u, v, w}}
@@ -199,8 +194,7 @@ theorem forall_vacuous_elim {σ : Signature.{u, v, w}}
       ((body.weakenFree sort).forallFreeTop sort :: Γ) ⊢ₘ[T]
         (body.weakenFree sort).forallFreeTop sort :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  exact FirstOrder.Derives.free_strengthening
-    (FirstOrder.Derives.forall_elim_newest hUniversal)
+  balance [FirstOrder.Derives.free_strengthening, FirstOrder.Derives.forall_elim_newest]
 
 /-- 原公式总能引入 vacuous 全称量词。 -/
 theorem forall_vacuous_intro {σ : Signature.{u, v, w}}
@@ -265,9 +259,7 @@ theorem exists_imp_of_theorem {σ : Signature.{u, v, w}}
     (hImp : ([] : Context σ (sort :: free)) ⊢ₘ
       body ⟶ₘ conclusion.weakenFree sort) :
     Γ ⊢ₘ[T] body.existsFreeTop sort ⟶ₘ conclusion := by
-  apply FirstOrder.Derives.of_empty
-  exact exists_imp_of_imp
-    (T := (Theory.empty : Theory σ)) (Γ := []) hImp
+  balance [FirstOrder.Derives.of_empty, exists_imp_of_imp]
 
 end Derives
 end Metatheory

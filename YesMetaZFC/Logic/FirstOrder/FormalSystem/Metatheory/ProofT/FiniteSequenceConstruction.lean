@@ -33,10 +33,7 @@ theorem row_index_mem_of_domain
       (Δ := Γ)
       (by simp)
       (numeral_mem_of_lt A.contains_successor hIndex)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_right_iff_of_equality
-      (numₘ(index)) (domₘ(sequence)) (numₘ(length)) hDomain)
-    hNumeralMember
+  balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality]
 
 /-- 按列表查找计算规范有限图的值，等式方向固定为图值在左。 -/
 theorem standard_sequence_getElem?_value
@@ -109,8 +106,7 @@ theorem standard_sequence_trace_domain
       Sₘ(numₘ(elements.length)) := by
     simpa only [hLength, finite_numeral_term, successor_term] using
       (standard_sequence_domain_eq (Γ := Γ) S (elements := trace))
-  exact Metatheory.Derives.equality_trans hTrace
-    (FirstOrder.Derives.eq_symm (successor_term_congr_of_equality _ _
-      (standard_sequence_domain_eq S (elements := elements))))
+  balance [Metatheory.Derives.equality_trans, FirstOrder.Derives.eq_symm,
+    successor_term_congr_of_equality, standard_sequence_domain_eq]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

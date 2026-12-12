@@ -137,7 +137,7 @@ theorem atomic_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   | false =>
     constructor
     · intro h
-      exact transfer true left right hl hr hf hs hFirst hSecond (equal h𝒩 hl.1 hf hs hFirst hSecond h)
+      balance [transfer true, (equal h𝒩 hl.1 hf hs hFirst hSecond h)]
     · intro h
       exact transfer false left right hl hr hf hs hFirst hSecond (unequal h𝒩 hl.1 hr.1 hf hs hFirst hSecond h)
   | true =>

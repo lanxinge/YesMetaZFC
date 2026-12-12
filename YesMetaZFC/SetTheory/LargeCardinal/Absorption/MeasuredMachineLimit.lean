@@ -346,7 +346,7 @@ theorem ab_measured_limit_l
     rcases history.diagram.order.forward i j ij with eq | ij'
     · subst j
       exact fun y hy => hH.2.1.2 i A B ia jb ▸ hy
-    · exact mono i j A B ij' ia jb
+    · balance [mono]
   have branch := history.branch_l Z
   obtain_dep ⟨Q₁,G₁,P₁,diagram,back,read⟩ := nm_range_diagram_l Z hw history.diagram.order branch mt hH present nested
   have paired i (hi : M.mem i ω) :

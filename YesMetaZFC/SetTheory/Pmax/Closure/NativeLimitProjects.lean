@@ -168,7 +168,7 @@ theorem cl_limit_projects_identify_l (Z : M.Models ZF) (k : W.Models KP)
   intro i f
   constructor
   · intro it
-    obtain_dep ⟨i,f,it₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full it
+    obtain_dep ⟨i,f,it₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full it
     have h := (project i f).mp it₀
     obtain_dep ⟨g,ig⟩ := (cone.domain (e i)).mp (mem.mpr h.1)
     exact same ig h ▸ ig

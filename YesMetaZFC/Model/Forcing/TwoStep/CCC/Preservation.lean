@@ -87,10 +87,8 @@ theorem step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Models
     obtain_dep ⟨ν, hν, hcE⟩ := (ccc_exists_sat_l J hE.1 _ _ _).mp
       ((forcing_truth_l L hN hU ccc hccc _ _ hval).mp ⟨_, hbU, hccc'⟩)
     obtain_dep ⟨e, he, hm, hinj⟩ := check_map_l L hN hU hbU
-    have hωE := image_omega_l (hEN := hE.1) e hinj hm hN (internal_foundation_l L hN hU) hωN
-      (fun X => KP.difference_exists_d (ZF.modelsKP hE) X (e (η.bound 1)))
-    have heq := hE.1.eq_of_same_members ν (e (η.bound 1))
-      (fun x => ⟨hν.2 _ hωE.1 x, hωE.2 _ hν.1 x⟩)
+    have hωE := image_omega_kp_l e hinj hm hN (ZF.modelsKP hE) hωN
+    have heq := hν.eq_l hE.1 hωE
     have hwv := qval_unique_l (he _ _ hcheck) (hv 1)
     apply (Formula.satisfies_cardinalLessOrEqual_iff J hE.1 ξ _ _).mpr
     change E.CardinalLessOrEqual J (ξ.bound 0) (ξ.bound 1)
@@ -138,7 +136,7 @@ theorem two_step_ccc_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     let φ : UnarySchema 2 := { code := closedₛ[inj_body_closed_l] inj_body_m }
     obtain_dep ⟨f, hf, _, hmax⟩ := maximum_l O hZFC φ (ord_env_l M t w) (Fin.cases ht (fun _ => hwn))
     have hinj : Inj_name_d M B R z b t w f := ⟨ht, hwn, hf, (hmax b h.base hb).mp hcount⟩
-    apply ccc_name_cover_l O hZFC hω h.base hc hinj hw
+    refine_balance [ccc_name_cover_l, h.base]
     intro x hx
     obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp (hd.1 x hx).1
     obtain_dep ⟨a, hxa, han, _⟩ := zf_check_l M hZF h.base x

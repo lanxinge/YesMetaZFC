@@ -23,8 +23,8 @@ set_predicate Two_step_formula_d / two_step_m (B R z b A T W C S) in M satisfies
 
 theorem step_cond_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z b W A x : Term n) : Formula.satisfies ρ (step_cond_m B R z b W A x) ↔
-      Step_cond_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (W.eval ρ) (A.eval ρ) (x.eval ρ) :=
-  step_cond_formula_l hE ρ B R z b W A x
+      Step_cond_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (W.eval ρ) (A.eval ρ) (x.eval ρ) := by
+  balance [step_cond_formula_l]
 
 theorem two_step_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z b A T W C S : Term n) : Formula.satisfies ρ (two_step_m B R z b A T W C S) ↔

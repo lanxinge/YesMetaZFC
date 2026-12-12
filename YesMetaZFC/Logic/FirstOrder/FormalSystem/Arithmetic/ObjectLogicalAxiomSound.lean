@@ -222,6 +222,6 @@ private theorem rule_sound (shape : Shape) (hShape : shape ∈ shapes) (values :
 /-- 全自然数的可靠性；结论确实有当前 Hilbert 核的逻辑公理证书。 -/
 theorem checked_sound (root : Nat) (h : checked root = true) : Meaning root := by
   obtain_dep ⟨shape, hShape, values, _, rfl, hQueries⟩ := (checked_iff root).mp h
-  exact rule_sound shape hShape values hQueries
+  balance [rule_sound]
 
 end YesMetaZFC.Automation.ObjectLogicalAxiom

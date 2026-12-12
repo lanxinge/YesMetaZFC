@@ -31,7 +31,7 @@ theorem co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ : (N).D
   obtain_dep ⟨W,τ,Y,W',ρ,oβ,pow,size,τβ,prod,pow',size',ρβ⟩ := d.forcing_names_l CM hw hΛ hU bu
   let φ : Formula 1 4 := co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
   let a : Fin 4 → M.Domain := fun i => [ω,d.Q,d.F,d.Tpos].get i
-  have closed : φ.FreeClosed := co_w2_m_freeClosed ψ _ _ _ _ rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [co_w2_m_freeClosed, Eq.refl]
   obtain_dep ⟨q,qB,qn,b,p,bb,pB,qb,qp,t,names,tf⟩ := force
   obtain_dep ⟨ν,checks,_⟩ := check_env_l Z qB a
   let ρ₀ : Env M 4 := ⟨t,fun _ => B⟩
@@ -39,8 +39,7 @@ theorem co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ : (N).D
   have regular := forces_closed_regular_l O Z φ closed ρ₀ (fun i => check_name_l M (check_range_l M Z) bb (names i))
   have qf := regular.1 p q pB ⟨qB,qn,qp⟩ tf
   have qf' := (check_forces_bases_l O Z φ closed a ρ₀ ρ₁ bb qB names checks ⟨qB,qn,qb⟩ (O.refl q qB)).mp qf
-  exact co_pmax_max_forced_l CM d wf hw hΩ zero hΛ wΛ cof Λm meas baire tc sub ψ
-    hU bu ru oβ pow size τβ prod pow' size' ρβ O qB ν.bound checks qf'
+  balance [co_pmax_max_forced_l]
 
 /-- 从原 Woodin 极限内的力迫秩界及实际 L(ℝ) 参数选出 W1 的解释。
     在该解释下，只需某个非零条件力迫 W2。 -/

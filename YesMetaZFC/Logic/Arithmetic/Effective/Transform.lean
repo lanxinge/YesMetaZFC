@@ -361,7 +361,7 @@ private theorem arg_at_code {g : List sort_m} : ∀ {f : List sort_m} (ts : Argu
     exact arg_at_code ts i
 
 theorem trans_subst_m {f g : List sort_m} (p : Formula σ [] f) (ts : Arguments σ [] g f) :
-    trans_at 4 (args_code C ts) (fm_code C p) = fm_code C (p.substituteFree (subst_of ts)) :=
-  trans_free_m C p (subst_of ts) _ (arg_at_code C ts)
+    trans_at 4 (args_code C ts) (fm_code C p) = fm_code C (p.substituteFree (subst_of ts)) := by
+  balance [trans_free_m, subst_of, arg_at_code]
 
 end YesMetaZFC.Logic.Arithmetic.Effective

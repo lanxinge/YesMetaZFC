@@ -1,6 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.CodePattern
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.IntrinsicKernel
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomDecode
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomEncode
 import YesMetaZFC.Tactic.ObtainDep
 
 /-!
@@ -166,14 +166,14 @@ noncomputable def zfcCondition {bound free : SetContext} (input : SetTerm bound 
     SetFormula bound free := condition 8 input ∨ₘ condition 9 input
 
 theorem zfcCondition_delta0 {bound free : SetContext} (input : SetTerm bound free) :
-    Formula.IsDelta0 set_levy_bound (zfcCondition input) :=
-  Formula.IsDelta0.disj (condition_delta0 8 input) (condition_delta0 9 input)
+    Formula.IsDelta0 set_levy_bound (zfcCondition input) := by
+  balance [Formula.IsDelta0.disj, condition_delta0]
 
 theorem zfc_positive (input : Tree) (h : zfcCheck input = true) :
     Derives intrinsic_zfc_theory [] (zfcCondition (IntrinsicQuotation.tree input)) := by
   rcases Bool.or_eq_true_iff.mp h with h | h
-  · exact FirstOrder.Derives.disj_intro_left (positive_at_tree 8 input h)
-  · exact FirstOrder.Derives.disj_intro_right (positive_at_tree 9 input h)
+  · balance [FirstOrder.Derives.disj_intro_left, positive_at_tree]
+  · balance [FirstOrder.Derives.disj_intro_right, positive_at_tree]
 
 theorem zfc_negative (input : Tree) (h : zfcCheck input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ zfcCondition (IntrinsicQuotation.tree input)) := by
@@ -195,57 +195,38 @@ private theorem scalar_shape {input : Tree} {n : Nat}
       | nil => simpa only [scalar, Option.some.injEq, leaf, Tree.node.injEq, and_true] using h
       | cons _ _ => cases h
 
-/-- 实际解码器的模式分支保持原始外壳，不要求正文已经规范化。 -/
-private theorem decode_schema_shape {input : Tree} {certificate : ZFCAxiomCertificate}
-    (h : zfc_base_axiom_decode input = some certificate) :
-    (match certificate with
-    | .separation _ => check 8 input
-    | .collection _ => check 9 input
-    | _ => true) = true := by
-  fun_cases zfc_base_axiom_decode input
-  case case1 => cases h; rfl
-  case case2 => cases h; rfl
-  case case3 => cases h; rfl
-  case case4 => cases h; rfl
-  case case5 => cases h; rfl
-  case case6 => cases h; rfl
-  case case7 => cases h; rfl
-  case case8 => cases h; rfl
-  case case9 countTree body =>
-    change (scalar countTree).bind (fun count =>
-      (ProjectDecode.unarySchema count body).bind
-        (fun schema => some (ZFCAxiomCertificate.separation schema))) = some certificate at h
+/-- 解码成功后，固定公理已还原原树。模式还保留其参数数目、原始正文和解码证据。 -/
+theorem decode_shape_m {input : Tree} {c : ZFCAxiomCertificate}
+    (h : zfc_base_axiom_decode input = some c) :
+    match (generalizing := false) c with
+    | @ZFCAxiomCertificate.separation n s => ∃ b, input = .node 8 [leaf n, b] ∧ ProjectDecode.unarySchema n b = some s
+    | @ZFCAxiomCertificate.collection n s => ∃ b, input = .node 9 [leaf n, b] ∧ ProjectDecode.binarySchema n b = some s
+    | _ => zfc_base_axiom_encode c = input := by
+  obtain ⟨tag, xs⟩ := input
+  -- 标签 0–7 的载荷为空，8 和 9 恰有计数与正文两项，其他标签不能解码。
+  rcases tag with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _
+  all_goals first
+    | cases xs <;> cases h <;> rfl
+    | rcases xs with _ | ⟨x, _ | ⟨body, _ | rest⟩⟩ <;> try contradiction
+  all_goals
     obtain_dep ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨schema, _, hResult⟩ := Option.bind_eq_some_iff.mp hBody
+    obtain_dep ⟨schema, hSchema, hResult⟩ := Option.bind_eq_some_iff.mp hBody
     cases hResult
-    change check 8 (.node 8 [countTree, body]) = true
     rw [scalar_shape hCount]
-    rfl
-  case case10 countTree body =>
-    change (scalar countTree).bind (fun count =>
-      (ProjectDecode.binarySchema count body).bind
-        (fun schema => some (ZFCAxiomCertificate.collection schema))) = some certificate at h
-    obtain_dep ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨schema, _, hResult⟩ := Option.bind_eq_some_iff.mp hBody
-    cases hResult
-    change check 9 (.node 9 [countTree, body]) = true
-    rw [scalar_shape hCount]
-    rfl
-  case case11 =>
-    have hNone : zfc_base_axiom_decode input = none := by
-      unfold zfc_base_axiom_decode
-      split <;> simp_all
-    rw [hNone] at h
-    contradiction
+    exact ⟨body, rfl, hSchema⟩
 
 theorem check_of_separation_decode {input : Tree} {n : Nat}
     (schema : _root_.YesMetaZFC.SetTheory.Definitional.Project.UnarySchema n)
     (h : zfc_base_axiom_decode input = some (.separation schema)) :
-    check 8 input = true := decode_schema_shape h
+    check 8 input = true := by
+  obtain ⟨b, rfl, _⟩ := decode_shape_m h
+  rfl
 
 theorem check_of_collection_decode {input : Tree} {n : Nat}
     (schema : _root_.YesMetaZFC.SetTheory.Definitional.Project.BinarySchema n)
     (h : zfc_base_axiom_decode input = some (.collection schema)) :
-    check 9 input = true := decode_schema_shape h
+    check 9 input = true := by
+  obtain ⟨b, rfl, _⟩ := decode_shape_m h
+  rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaEnvelope

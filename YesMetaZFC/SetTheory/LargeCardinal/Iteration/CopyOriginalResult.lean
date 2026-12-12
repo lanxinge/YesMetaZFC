@@ -34,7 +34,7 @@ theorem Ic_history_d.original_prefix_l
   have no := mo.mem hm.predecessor_mem
   have prior {i j} (hj : M.mem j m) (hij : M.mem i j) : M.mem i n := by
     rcases (hm j).mp hj with hjn | eq
-    · exact no.transitive j hjn i hij
+    · balance [no.transitive]
     · exact hZF.1.eq_of_same_members j n eq ▸ hij
   have index {i X A π z Z α} (ai : Ic_at_d H i X A π z Z α) : M.mem i m :=
     (hist.domain i).mpr (ai.imp fun _ h => h.1)
@@ -56,18 +56,17 @@ theorem Ic_history_d.original_prefix_l
         (old_level r ρ (prior (index aj) hrj)).mpr hρ,
         fun ν hν => first ν ((old_level i ν hin).mp hν),codes i a (index ai) hi,codes j b (index aj) hj,mx,my,same⟩
   · intro i j X A π z Z α Y B σ u U β f g ai aj hf hg
-    exact hist.squares i j X A π z Z α Y B σ u U β f g ai aj (maps i j f (index aj) hf) hg
+    balance [hist.squares, maps, index]
   · intro i j r X B σ u U β Y A π z Z α P C τ v V γ p κ ρ F f succ pred ai ar aj hp pay hf
     have hj := index aj
     have hr := mo.transitive j hj r pred.1
     have pred₀ : It_pred_d T r j := ⟨pred.1,fun i =>
       (old_order i j hj).symm.trans ((pred.2 i).trans (or_congr Iff.rfl (old_order i r hr)))⟩
     have hin := prior hj succ.predecessor_mem
-    exact hist.steps i j r X B σ u U β Y A π z Z α P C τ v V γ p κ ρ F f succ pred₀ ai ar aj
-      (moves i p hin hp) pay hf
+    balance [hist.steps, moves]
   · intro i j p succ hj hp empty
     have hin := prior hj succ.predecessor_mem
-    exact hist.pads i j p succ hj (moves i p hin hp) empty
+    balance [hist.pads, moves]
   · intro i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr hρ hψ ha hb hij
     have hjn := prior hr succ.predecessor_mem
     exact hist.increasing i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr

@@ -72,7 +72,7 @@ theorem two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d
     let ρ := stage_env_l M A T f s
     let η := stage_env_l E Q D F a
     let φ : Formula 1 4 := stage_dense_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-    have hφ : φ.FreeClosed := stage_dense_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+    have hφ : φ.FreeClosed := by balance [stage_dense_m_freeClosed, Eq.refl]
     have hρ : Env_val_d hZF ρ η := by
       intro v
       cases v with
@@ -174,7 +174,7 @@ theorem two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
       ⟨below_trans_l O ((two_step_mem_l h hxp).mp hxC).2.1.1 hkr hrp,
         (rel_force_regular_l O hZF (qval_name_l hT) (qval_name_l ht) (qval_name_l hs)).1 r k hrB hkr hts⟩
     have hwj := (two_step_le_l h hwC hjy.1 hwk hjk).mpr ⟨below_refl_l O hkb.1 hkb.2.1, hut⟩
-    exact hV.upward w x hw hxC (L.trans w j x hwC hjy.1 hxC hwj hjx)
+    balance [hV.upward, (L.trans w j x hwC hjy.1 hxC hwj hjx)]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Recovery

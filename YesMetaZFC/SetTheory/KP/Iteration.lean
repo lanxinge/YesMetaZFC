@@ -48,7 +48,7 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     rfl
   have stages n (hn : M.mem n ω) : ∃ d H, M.SuccessorOf d n ∧ Ki_run_d X F a z d H := by
     apply (stage n).mp
-    refine hw.induction (fun n => φ.denote ρ n) (sep φ ρ ω) ?_ ?_ n hn
+    refine_balance [hw.induction, sep]
     · intro e he
       have eq := ze e he
       subst e
@@ -129,7 +129,7 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     rfl
   have unique n (hn : M.mem n ω) : ∀ v w, ψ.schema.denote ρ n v → ψ.schema.denote ρ n w → v = w := by
     apply (agree n).mp
-    refine hw.induction (fun n => χ.denote ρ n) (sep χ ρ ω) ?_ ?_ n hn
+    refine_balance [hw.induction, sep]
     · intro e he
       have eq := ze e he
       subst e

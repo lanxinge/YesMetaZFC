@@ -40,7 +40,7 @@ theorem il_window_candidate_root_l {ω N d S : M.Domain}
   have wfL : WellFounded L.mem := Subrelation.wf (fun h => (image_member_l e ei full).mpr h) (InvImage.wf e wf)
   obtain_dep ⟨_,reg,wχ,_,_,hw₀,_,_,oκ,_,_,_,_,hered,tr,kX,_,_,_,_⟩ := seed
   have hw' := il_aux_omega_image_l kp wfL Z.1 e ei full hw₀
-  have eq : (s 0).val = ω := Z.1.eq_of_same_members _ _ fun x => ⟨hw'.2 ω hw.1 x,hw.2 _ hw'.1 x⟩
+  have eq : (s 0).val = ω := hw'.eq_l Z.1 hw
   let cut := image_smem_l e ei full kp K root
   obtain_dep ⟨kD,th,un⟩ := theory (s 0) χ (s 7) hw₀ wχ reg hered (image_transitive_l e full tr) cut
   have ord := image_ordinal_l e ei full kp.1 (fun _ => KP.mem_minimal_exists_d K) oκ
@@ -80,7 +80,7 @@ theorem il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
   have wfL : WellFounded L.mem := Subrelation.wf (fun h => (smem_member_l I dst.1 dst.2 _ _).mp h)
     (InvImage.wf Subtype.val wf)
   have w := il_aux_omega_image_l kn wfL Z.1 Subtype.val inj full wL
-  have eq : ω = (s 0).val := Z.1.eq_of_same_members _ _ fun x => ⟨hw.2 _ w.1 x,w.2 ω hw.1 x⟩
+  have eq : ω = (s 0).val := hw.eq_l Z.1 w
   exact_pack ⟨f,model,arrow,point,kp,eq ▸ closed,eq ▸ uniform⟩
 
 end YesMetaZFC.SetTheory.Pmax

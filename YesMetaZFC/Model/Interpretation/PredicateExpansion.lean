@@ -106,7 +106,7 @@ theorem evaluate_applyTemplate {M : Structure.{0,0,0,x} σ} (relations : Relatio
   apply (evaluate_correct relations env _).symm.trans
   rw [RelationalTranslation.applyTemplate_satisfies,arguments_withRelations]
   rw [with_templateEnv]
-  exact evaluate_correct relations (RelationalTranslation.templateEnv (args.eval env)) body
+  balance [evaluate_correct, RelationalTranslation.templateEnv, args.eval]
 
 noncomputable abbrev Replacements (σ : Signature.{0,0,0}) (parameterSort : σ.SortSymbol) :=
   {bound free : SortContext σ} → Term σ bound free parameterSort →
@@ -137,7 +137,7 @@ theorem expand_correct {M : Structure.{0,0,0,x} σ} {parameterSort : σ.SortSymb
   induction body with
   | falsum => rfl
   | truth => rfl
-  | rel symbol args => exact hAtom env parameter symbol args
+  | rel symbol args => balance [hAtom]
   | equal left right => rfl
   | neg body ih => exact not_congr (ih env parameter)
   | conj left right ihLeft ihRight => exact and_congr (ihLeft env parameter) (ihRight env parameter)

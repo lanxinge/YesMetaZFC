@@ -33,7 +33,7 @@ theorem mc_op_formula_l (hE : Extensional M) {n} (ρ : Env M n) (X F Y : Term n)
   · rintro ⟨h, g⟩ y
     refine ⟨h y, fun ⟨x, hx, p, hp, hpF⟩ => ?_⟩
     obtain_dep ⟨q, hq, hy⟩ := (kpair_union_l M hp y).mpr (Or.inr rfl)
-    exact g x hx p hpF q hq y hy hp
+    balance [g]
   · intro h
     exact ⟨fun y => (h y).mp, fun x hx p hp _ _ y _ hpair => (h y).mpr ⟨x, hx, p, hpair, hp⟩⟩
 

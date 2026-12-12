@@ -109,9 +109,8 @@ theorem oc_bound_l (hZF : M.Models ZF) {a b : M.Domain} (ha : M.IsOrdinal a) (hb
     obtain_dep ⟨t, ht⟩ := KP.exists_successor (ZF.modelsKP hZF) y
     exact ⟨t, KP.successor_isOrdinal (ZF.modelsKP hZF) hy ht,
       hxy.elim (fun he => he.symm ▸ ht.predecessor_mem) (fun h => (ht x).mpr (Or.inl h)), ht.predecessor_mem⟩
-  rcases ha.trichotomy hZF.1 hb (KP.difference_exists_d (ZF.modelsKP hZF))
-      (KP.intersection_exists_d (ZF.modelsKP hZF) a b) with he | hab | hba
-  · exact upper hb (Or.inl (hZF.1.eq_of_same_members a b he))
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) ha hb with he | hab | hba
+  · exact upper hb (Or.inl he)
   · exact upper hb (Or.inr hab)
   · obtain_dep ⟨t, ht, hb, ha⟩ := upper ha (Or.inr hba)
     exact ⟨t, ht, ha, hb⟩
@@ -173,7 +172,7 @@ theorem oc_pair_unique_l (hZF : M.Models ZF) {a b c d} (h : Oc_pair_d I a b c) (
   obtain_dep ⟨t, p, hp, hc⟩ := h
   obtain_dep ⟨s, q, hq, hd⟩ := g
   have eq := I.unique hp hq; subst q
-  exact oc_at_unique_l I hZF hc hd
+  balance [oc_at_unique_l]
 
 theorem oc_pair_injective_l (hZF : M.Models ZF) {a b x y c}
     (h : Oc_pair_d I a b c) (g : Oc_pair_d I x y c) : a = x ∧ b = y := by
@@ -203,7 +202,7 @@ theorem oc_pair_zero_l (hZF : M.Models ZF) {e} (he : ∀ z, ¬ M.mem z e) : Oc_p
     have eq : n = e := hn.elim (fun h => h.1) (fun h => h.1)
     subst n
     rcases lt with h | ⟨_, h | ⟨_, h⟩⟩ <;> exact he _ h
-  exact hZF.1.eq_of_same_members c e (fun z => iff_of_false (empty z) (he z)) ▸ hc
+  exact hZF.1.eq_of_empty_l empty he ▸ hc
 
 end YesMetaZFC.SetTheory
 end _merged_1_Pair

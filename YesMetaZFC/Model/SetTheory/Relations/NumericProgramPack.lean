@@ -98,8 +98,8 @@ theorem nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       rcases List.mem_cons.mp ht with eq | ht
       · exact eq.symm ▸ yes
       · rcases List.mem_append.mp ht with q | q
-        · exact ih s l U c hl tl check.1 store.2.1 r q
-        · exact jh v m V a hr tr check.2.1 store.2.2 r q
+        · balance [ih s, check.1, store.2.1]
+        · balance [jh v, check.2.1, store.2.2]
     · intro p hp
       refine (store.1 p hp).trans ((check.2.2 p hp).trans ?_)
       have left := (nr_stores_root_l φ store.2.1 p hp).symm
@@ -188,7 +188,7 @@ theorem nr_program_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
         · obtain_dep ⟨j,jd,src⟩ := source v hv
           have vw := tw v.tag (.tail _ (.tail _ (tags ▸ List.mem_map.mpr ⟨v,hv,rfl⟩)))
           exact keys j (Nat.le_trans jd height) v.tag p r vw (src ▸ hp) c
-        · exact extra_keys v hv p r hp c
+        · balance [extra_keys]
   obtain_dep ⟨f,ff,read⟩ := nr_columns_pack_l ext sep pair ord zw ew ref prodA prodω (a::b::(cs++extra))
     (eq.symm ▸ distinct) typed cover
   have dom p hp := (read a (.head _) p hp one).trans (hG p hp)

@@ -44,8 +44,8 @@ theorem Ep_source_d.codes_rank_l {ω κ K Z S α V C : M.Domain}
       ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
     · exact row hs hi hj
     · exact row hs hi hj
-    · exact row hs (source.omega.transitive (ZF.modelsKP hZF) t tw i hi) (source.omega.transitive (ZF.modelsKP hZF) t tw j hj)
-    · exact row hs hi (source.omega.transitive (ZF.modelsKP hZF) t tw j hj)
+    · balance [row, source.omega.transitive, ZF.modelsKP]
+    · balance [row, source.omega.transitive, ZF.modelsKP]
   exact (bs a).mpr ⟨F, (js F).mpr ⟨n, program.1, fn⟩, r, source.omega.transitive (ZF.modelsKP hZF) n program.1 r hr, pair⟩
 
 theorem Ep_source_d.skolem_rank_l {ω κ K Z S α V : M.Domain}

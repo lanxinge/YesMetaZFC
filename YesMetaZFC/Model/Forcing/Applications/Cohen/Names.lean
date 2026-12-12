@@ -44,8 +44,7 @@ set_predicate Cohen_names_check_d / cohen_names_m (B R z κ A T t) in M using I 
 @[simp] theorem cohen_names_closed_l {n} (B R z κ A T t : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hκ : κ.freeSupport = []) (hA : A.freeSupport = []) (hT : T.freeSupport = []) (ht : t.freeSupport = []) :
-    (cohen_names_m B R z κ A T t).FreeClosed :=
-  cohen_names_m_freeClosed B R z κ A T t hB hR hz hκ hA hT ht
+    (cohen_names_m B R z κ A T t).FreeClosed := by balance [cohen_names_m_freeClosed]
 
 theorem cohen_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z κ A T t : Term n) : Formula.satisfies ρ (cohen_names_m B R z κ A T t) ↔

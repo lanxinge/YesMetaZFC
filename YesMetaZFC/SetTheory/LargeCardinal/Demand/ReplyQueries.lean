@@ -56,8 +56,6 @@ theorem Tg_low_d.demand_reply_queries_l
   obtain ⟨pp,pendingQuery⟩ := tt_demand_pending_query_l hZF hw type.finite he hq type.pool hwV hAV hkV
   obtain ⟨pb,boundQuery⟩ := tt_bound_query_l hZF hw he hn hwV type.pool
   obtain ⟨ph,heightQuery⟩ := tt_height_query_l hZF hw hn type.pool
-  exact_pack ⟨pp,pb,ph,pendingQuery,boundQuery,heightQuery,
-    low.demand_reply_members_l hZF hδ rank model type record height tree alphabet chosen pair
-      pendingQuery boundQuery heightQuery⟩
+  exact_pack ⟨pp, pb, ph, pendingQuery, boundQuery, heightQuery, by balance [low.demand_reply_members_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

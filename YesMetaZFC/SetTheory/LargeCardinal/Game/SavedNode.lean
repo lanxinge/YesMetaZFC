@@ -636,9 +636,9 @@ theorem Tg_root_tree_d.odd_l {ω H G G' o S₀ Sₑ S n s g ξ α k e t ℓ π �
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G') (old : It_map_d G' o ξ π) (image : Rd_entry_d S₀ Sₑ π)
     (root : It_map_d G' o α π') (odd : Tg_odd_d ω H ξ α k G' e t ℓ Sₑ S n s g) : Rd_entry_d S₀ S π' := by
   rcases odd with ⟨_, _, _, j, edge, value⟩ | ⟨_, Y, R, μ, K, η, C, L, V, q, S', n', s', t', g', j, _, _, _, row, br, edge, value, _⟩
-  · exact diagram.comp o ξ α π j π' old edge root S₀ Sₑ S image value
+  · balance [diagram.comp]
   · obtain_dep ⟨r, hr, hs⟩ := h ℓ k Y R μ K η C L V q S' n' s' t' g' row br
-    exact diagram.comp o k α r j π' (keep k r hr) edge root S₀ S' S hs value
+    balance [diagram.comp, keep]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -65,7 +65,7 @@ noncomputable def tg_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term
 @[simp] theorem tg_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_answer_control_m p X R).FreeClosed := by
-  exact tg_answer_control_fields_m_freeClosed _ _ _ (p.values_closed_l hp) hX hR
+  balance [tg_answer_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem tg_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (setup : Tg_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))
@@ -78,7 +78,7 @@ theorem tg_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L
     fseq_end_sat_l I hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff,
     tg_event_sat_l I hZF.1, Definitional.Term.eval_weaken]
   intro i hi n hn h hh v fn div answer
-  exact rules.answer_l hZFC setup control hi hn hh fn div answer
+  balance [rules.answer_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -166,7 +166,7 @@ noncomputable def tg_digit_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Te
 @[simp] theorem tg_digit_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_digit_control_m p X σ R).FreeClosed := by
-  exact tg_digit_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
+  balance [tg_digit_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem tg_digit_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Tg_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
@@ -418,7 +418,7 @@ noncomputable def tg_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term
 @[simp] theorem tg_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_aux_control_m p X σ R).FreeClosed := by
-  exact tg_aux_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
+  balance [tg_aux_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem tg_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Tg_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
@@ -432,7 +432,7 @@ theorem tg_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d
     Formula.satisfies_isSuccessor_iff, tg_aux_fields_sat_l hZF, tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     Definitional.Term.eval_weaken]
   intro i hi n hn h hh fn div
-  exact rules.aux_l hZF control hi hn hh fn div
+  balance [rules.aux_l]
 
 /-- 零轮不可能引用较早轮，因此原策略的首个合法辅助走法必为重置。 -/
 theorem Tg_rules_d.start_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G J σ R : M.Domain}
@@ -479,7 +479,7 @@ noncomputable def tg_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Te
 theorem tg_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_start_control_m p X σ R).FreeClosed := by
-  exact tg_start_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
+  balance [tg_start_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem tg_start_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (setup : Tg_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))

@@ -164,7 +164,7 @@ theorem substitute_lift {ℳ : SetTheory.Structure.{v}}
     · change
         Term.eval (env.push value) (substitution previous).weaken =
           Term.eval env (substitution previous)
-      exact Term.eval_weaken env value (substitution previous)
+      balance [Term.eval_weaken, substitution]
   · rfl
 /-- substitution 与原子定义体环境构造交换。 -/
 private theorem atomEnv_bind {σ : AtomSignature.{u}}

@@ -65,7 +65,7 @@ theorem cl_condition_native_height_l {ω Ω z p b W U f δ : M.Domain} (hw : M.I
   let L := smdl_structure_l I (R := P.R) P.src.1.2.1
   let N := smdl_structure_l I (R := U) src.1.2.1
   have wp : M.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
-  have wx : Rd_entry_d ω ω f := map.omega_l I Z hw P.transitive tr P.src src wp
+  have wx : Rd_entry_d ω ω f := by balance [map.omega_l, P.transitive, P.src]
   have ww : Rd_entry_d P.w.val ω f := by simpa only [P.omega_eq] using wx
   let w : N.Domain := ⟨ω,map.1.1.output_mem_of_pairMember wx⟩
   let k : N.Domain := ⟨δ,map.1.1.output_mem_of_pairMember kk⟩
@@ -85,7 +85,7 @@ theorem cl_condition_height_image_l {ω Ω z p b W U f δ : M.Domain} (hw : M.Is
     (map : Smap_d I ω P.c b P.D W f) (kk : Rd_entry_d P.k.val δ f) : Cl_upper_height_d W ω δ := by
   let K := map.native_models_l Z hw P.src.1 src.1 P.kpD
   obtain_dep ⟨_,_,height⟩ := cl_condition_native_height_l Z hw P tr src map kk K
-  exact cl_native_height_l Z src tr K height
+  balance [cl_native_height_l]
 
 include Z in
 theorem cl_upper_height_unique_l {D ω k l : M.Domain}

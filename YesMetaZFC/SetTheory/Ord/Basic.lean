@@ -114,7 +114,7 @@ theorem mem_of_properSubset {ℳ : SetTheory.Structure.{u}}
       rcases hLeast value hValueDifference with hSame | hγValue
       · have hEq := hExt.eq_of_same_members γ value hSame
         subst value
-        exact hβ.wellOrder.linear.irrefl γ hγβ hValueγ
+        balance [hβ.wellOrder.linear.irrefl]
       · have hγγ :=
           hβ.wellOrder.linear.trans γ hγβ
             value hValueβ γ hγβ hγValue hValueγ
@@ -222,7 +222,7 @@ theorem of_union {ℳ : SetTheory.Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
         exact memberOrdinal hRight |>.transitive
           middle hMiddleRight left hLeftMiddle
       · intro left hLeft right hRight
-        exact trichotomy hKP.1 (memberOrdinal hLeft) (memberOrdinal hRight) (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP left right)
+        balance [trichotomy, memberOrdinal, KP.difference_exists_d, KP.intersection_exists_d, hKP.1]
     · intro subset hSubset hNonempty
       rcases hNonempty with ⟨pivot, hPivotSubset⟩
       rcases (hUnion pivot).mp (hSubset pivot hPivotSubset) with
@@ -244,16 +244,14 @@ theorem of_union {ℳ : SetTheory.Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
       intro value hValueSubset
       have hCandidateOrdinal : ℳ.IsOrdinal candidate :=
         memberOrdinal (hSubset candidate hCandidateData.1)
-      have hValueOrdinal : ℳ.IsOrdinal value :=
-        memberOrdinal (hSubset value hValueSubset)
+      have hValueOrdinal : ℳ.IsOrdinal value := by balance [memberOrdinal, hSubset]
       rcases trichotomy hKP.1
           hCandidateOrdinal hValueOrdinal (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP candidate value) with
         hSame | hCandidateValue | hValueCandidate
       · exact Or.inl hSame
       · exact Or.inr hCandidateValue
-      · have hValueContainer : ℳ.mem value container :=
-          hContainerOrdinal.transitive candidate hCandidateData.2
-            value hValueCandidate
+      · have hValueContainer : ℳ.mem value container := by
+          balance [hContainerOrdinal.transitive, hCandidateData.2]
         have hValueIntersection : ℳ.mem value intersection := (hIntersection value).mpr ⟨hValueSubset, hValueContainer⟩
         rcases hLeastIntersection value hValueIntersection with
           hSame | hCandidateValue
@@ -263,13 +261,47 @@ theorem of_union {ℳ : SetTheory.Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
           exact False.elim <|
             hCandidateOrdinal.wellOrder.linear.irrefl
               candidate hValueCandidate hValueCandidate
-        · have hSelf : ℳ.mem value value :=
-            hValueOrdinal.transitive candidate hCandidateValue
-              value hValueCandidate
+        · have hSelf : ℳ.mem value value := by balance [hValueOrdinal.transitive]
           exact False.elim <|
             hValueOrdinal.wellOrder.linear.irrefl value hSelf hSelf
+/-- 序数内两成员的外延三歧比较。 -/
+theorem compare_eq_l {ℳ : SetTheory.Structure.{u}} (h : Extensional ℳ)
+    {γ α β : ℳ.Domain} (hγ : IsOrdinal ℳ γ) (hα : ℳ.mem α γ) (hβ : ℳ.mem β γ) :
+    α = β ∨ ℳ.mem α β ∨ ℳ.mem β α :=
+  (hγ.wellOrder.linear.compare α hα β hβ).imp_left (h.eq_of_same_members α β)
+
+/-- 序数的非空子集具有外延意义下的最小元。 -/
+theorem least_eq_l {ℳ : SetTheory.Structure.{u}} (h : Extensional ℳ)
+    {α A : ℳ.Domain} (hα : IsOrdinal ℳ α) (hsub : ℳ.MemberSubset A α)
+    (hne : ∃ x, ℳ.mem x A) :
+    ∃ β, ℳ.mem β A ∧ ∀ γ, ℳ.mem γ A → β = γ ∨ ℳ.mem β γ := by
+  rcases hα.wellOrder.least A hsub hne with ⟨β, hβ, hmin⟩
+  exact ⟨β, hβ, fun γ hγ => (hmin γ hγ).imp_left (h.eq_of_same_members β γ)⟩
+
 end IsOrdinal
 end Structure
+
+namespace KP
+
+/-- KP 模型中任意两个序数满足等式形式的三歧律。 -/
+theorem ordinal_trichotomy_l {ℳ : SetTheory.Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
+    {α β : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hβ : ℳ.IsOrdinal β) :
+    α = β ∨ ℳ.mem α β ∨ ℳ.mem β α :=
+  (hα.trichotomy hKP.1 hβ (KP.difference_exists_d hKP)
+    (KP.intersection_exists_d hKP α β)).imp_left (hKP.1.eq_of_same_members α β)
+
+/-- 包含于传递集内某序数的序数仍属于该传递集。 -/
+theorem ordinal_mem_transitive_of_subset_l {ℳ : SetTheory.Structure.{u}}
+    (hKP : ℳ.Models SetTheory.KP) {α β Y : ℳ.Domain}
+    (hα : ℳ.IsOrdinal α) (hβ : ℳ.IsOrdinal β)
+    (hle : ℳ.MemberSubset α β) (hY : ℳ.TransitiveSet Y) (hβY : ℳ.mem β Y) :
+    ℳ.mem α Y := by
+  rcases ordinal_trichotomy_l hKP hα hβ with rfl | hlt | hgt
+  · exact hβY
+  · balance [hY]
+  · exact (hα.wellOrder.linear.irrefl β hgt (hle β hgt)).elim
+
+end KP
 namespace Definitional.Project.Formula
 /-- 对象公式中的传递集定义与纸面语义一致。 -/
 theorem satisfies_isTransitive_iff {ℳ : SetTheory.Structure.{u}}
@@ -366,8 +398,7 @@ theorem subsetMem :
   rw [Definitional.Project.Formula.proper_subset_sat_iff_d] at h
   rw [Definitional.Project.Formula.satisfies_mem_iff]
   simp only [Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-  exact Structure.IsOrdinal.mem_of_properSubset hKP.1
-    h.1 h.2.1 h.2.2 (KP.difference_exists_d hKP α β)
+  balance [Structure.IsOrdinal.mem_of_properSubset hKP.1 h.1 h.2.1, h.2.2, KP.difference_exists_d]
 /-- 任意两个序数满足相等或严格隶属的三歧律。 -/
 
 noncomputable def trichotomySentence : Definitional.Project.Sentence :=

@@ -24,7 +24,7 @@ theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
     (hg : ∀ s (x y : (smdl_structure_l I (R := S) model.2.1).Domain), Rd_entry_d s x.val t →
       (Rd_entry_d s y.val g ↔ Rd_entry_d x y G)) (k : Bool) :
     ∃ A, M.mem A P ∧ ∀ s, M.mem s A ↔ M.mem s D ∧ Rp_atom_d I k Y S f g s := by
-  have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω hm model ex
+  have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have en := ext.native_l I model.2.1
   let φ : UnarySchema 2 := {
     code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))

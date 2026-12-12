@@ -205,7 +205,7 @@ theorem cr_rank_stage_real_l (hE : E.Models ZF)
   obtain_dep ⟨t,et⟩ := h.stage_l hZFC i hi
   have ht := inc s.index t.index s.height t.height (et.symm ▸ si) s.edge t.edge
   obtain_dep ⟨w,_,hw,hwδ,regular,_,_,_⟩ := h.woodin _ _ t.edge
-  have ew := Z.1.eq_of_same_members _ _ (fun n => ⟨hw.2 ω h.omega.1 n,h.omega.2 w hw.1 n⟩)
+  have ew := hw.eq_l Z.1 h.omega
   have wV := ZF.v_ordinal_mem_l I Z t.rank (ew ▸ hwδ)
   have sV := ZF.v_mem_l I Z s.rank t.rank ht
   have QV := v_subset_mem_l I t.rank sV (fun a ha => ((s.carrier a).mp ha).1.1)
@@ -334,7 +334,7 @@ theorem cr_rank_real_union_l (hE : E.Models ZF)
   · intro hx
     have fn := ((reals x).mp hx).2
     obtain_dep ⟨p,_,px⟩ := (read x).mp hx
-    exact ⟨fn,cr_rank_real_forward_l hZFC h hE e inj full regular.isLimitOrdinal above quot ib tb td rel px fn⟩
+    exact ⟨fn, by balance [cr_rank_real_forward_l, regular.isLimitOrdinal]⟩
   · rintro ⟨fn,s,τ,named⟩
     obtain_dep ⟨l,y,_,ground,fy,get⟩ := named
     obtain_dep ⟨v,hv,vfn,vget⟩ := cr_rank_stage_real_l hZFC h hE e inj full regular.isLimitOrdinal inc quot ib rank nb model

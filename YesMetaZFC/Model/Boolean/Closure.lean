@@ -185,13 +185,13 @@ theorem power_mem (G H : BV_graph.{u, u} B) : bv_mem 𝔹 H (power 𝔹 G) = sub
   · let p (K : BV_graph.{u, u} B) := bv_mem 𝔹 K H
     have hp : Stable 𝔹 p := fun K J => mem_left 𝔹 K J H
     have he : 𝔹.le (subset 𝔹 H G) (bv_eq 𝔹 H (sep 𝔹 G p)) := by
-      apply le_eq_of_mem 𝔹 H (sep 𝔹 G p)
+      refine_balance [le_eq_of_mem]
       · intro K
         rw [sep_mem 𝔹 G p hp]
-        exact 𝔹.le_meet (subset_use 𝔹 H G K) (𝔹.meet_le_right _ _)
+        balance [𝔹.le_meet, subset_use, 𝔹.meet_le_right]
       · intro K
         rw [sep_mem 𝔹 G p hp]
-        exact 𝔹.le_trans (𝔹.meet_le_right _ _) (𝔹.meet_le_right _ _)
+        balance [𝔹.le_trans, 𝔹.meet_le_right]
     exact 𝔹.le_trans he (𝔹.le_iSup (fun w => bv_eq 𝔹 H (subname 𝔹 G w))
       (fun a => p (G.at_node a)))
 

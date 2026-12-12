@@ -41,9 +41,8 @@ theorem jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
   · exact (jh_zero_l hM he hv D hDV).elim
   · obtain_dep ⟨W, hw⟩ := jh_value_exists_l hM c
     obtain_dep ⟨d, Q, ho, hq⟩ := jh_order_rep_l hM (ha.mem hc) hw
-    rcases Structure.IsOrdinal.trichotomy hKP.1 hb ho (KP.difference_exists_d hKP)
-      (KP.intersection_exists_d hKP b d) with he | hbd | hdb
-    · have he := hKP.1.eq_of_same_members b d he; subst d
+    rcases KP.ordinal_trichotomy_l hKP hb ho with he | hbd | hdb
+    · subst d
       have he := (js_value_unique_l hM hd hq).1
       subst D
       exact ⟨c, ha.mem hc, hw⟩
@@ -58,8 +57,7 @@ theorem jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     exact (sat c).mp (ih c hc) (ha.mem hc) W hw b D S hb hd hD hDW
 
 theorem jc_cut_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
-    (cover : ∀ x, M.mem x C → Js_access_d C x) : Jc_level_d C :=
-  jc_rud_macro_l hM hC (js_cut_l hM hC hc cover)
+    (cover : ∀ x, M.mem x C → Js_access_d C x) : Jc_level_d C := by balance [jc_rud_macro_l, js_cut_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Recognition
@@ -101,7 +99,7 @@ theorem jc_rud_closed_l (hKP : M.Models KP) {B : M.Domain} (hb : M.TransitiveSet
     ((UnarySchema.denote_iff (jc_rud_s k).toUnarySchema ρ w).mp hw)
   have hr : Rd_fun_d k x y z w.val := by
     simp only [schema_read, jc_rud_s] at h
-    exact (rd_graph_sat_l hKP _ k _ _ _ _).mp h
+    balance [Iff.mp _ h, rd_graph_sat_l]
   have eq := rd_fun_unique_l hKP.1 hv hr
   exact eq.symm ▸ w.property
 
@@ -194,9 +192,8 @@ theorem jc_condensation_unique_l (hM : M.Models KPi) {X b c B D F G : M.Domain}
   obtain_dep ⟨eq, hfg⟩ := mc_map_unique_l hM hf.toMc_map_d hg.toMc_map_d (jh_value_transitive_l hM hb.2) (jh_value_transitive_l hM hc.2)
   subst D
   refine ⟨?_, rfl, hfg⟩
-  rcases Structure.IsOrdinal.trichotomy hKP.1 hb.1 hc.1 (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP b c) with he | hbc | hcb
-  · exact hKP.1.eq_of_same_members b c he
+  rcases KP.ordinal_trichotomy_l hKP hb.1 hc.1 with he | hbc | hcb
+  · exact he
   · exact (KP.mem_irrefl_d hKP B (jh_value_mem_l hM hbc hb.2 hc.2)).elim
   · exact (KP.mem_irrefl_d hKP B (jh_value_mem_l hM hcb hc.2 hb.2)).elim
 

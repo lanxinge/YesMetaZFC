@@ -56,9 +56,8 @@ theorem l_ordinal_l (hM : M.Models KPi) {a : M.Domain} (ha : M.IsOrdinal a) : L_
     ⟨jh_value_transitive_l hM hc.2 x ((hD x).mp hx).1 y hy, ((hD x).mp hx).2.mem hy⟩
   have ho := KP.ordinal_of_transitive_l hKP ht (fun x hx => ((hD x).mp hx).2)
   have hsub : M.MemberSubset b D := fun x hx => (hD x).mpr ⟨hU x hx, hb.mem hx⟩
-  rcases Structure.IsOrdinal.trichotomy hKP.1 hb ho (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP b D) with he | he | he
-  · exact (hKP.1.eq_of_same_members b D he).symm ▸ hd
+  rcases KP.ordinal_trichotomy_l hKP hb ho with he | he | he
+  · exact he.symm ▸ hd
   · exact l_transitive_l hM hd he
   · exact (KP.mem_irrefl_d hKP D (hsub D he)).elim
 

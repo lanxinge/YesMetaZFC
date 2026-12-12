@@ -62,7 +62,7 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
       obtain_dep ⟨β, _, hkβ⟩ := hA.2.2 k hk
       refine ⟨β, (hJ β).mpr ⟨k, (ha.2 k β).mpr ⟨(hL k).mpr ⟨hk, hjk⟩, hkβ⟩⟩, ?_⟩
       rcases hik with hik | rfl
-      · exact inc i k α β hik hi hkβ z hzα
+      · balance [inc]
       · exact hA.1.2 i α β hi hkβ ▸ hzα
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hiω j hj with he | hij | hji
     · exact pick j hj (Or.inr (hZF.1.eq_of_same_members i j he)) (Or.inr rfl)
@@ -111,7 +111,7 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
   · intro α β p q hp hq hαβ
     obtain_dep ⟨i, x, τ, _, hiα, hx, hxp⟩ := (edge α p).mp hp
     obtain_dep ⟨k, y, σ, _, hkβ, hy, hyq⟩ := (edge β q).mp hq
-    exact coh i k x y α β p τ q σ hx hy hiα hkβ hxp hyq hαβ
+    balance [coh i]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Tail

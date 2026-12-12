@@ -132,7 +132,7 @@ set_predicate Ic_core_d / ic_core_m (ω X R) in M using I, ic_core0_closed_l sat
 
 @[simp] theorem ic_core_closed_l {d} (ω X R : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
-    (ic_core_m ω X R).FreeClosed := ic_core_m_freeClosed ω X R hw hX hR
+    (ic_core_m ω X R).FreeClosed := by balance [ic_core_m_freeClosed]
 
 theorem ic_core_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (ω X R : Term d) :
     Formula.satisfies ρ (ic_core_m ω X R) ↔
@@ -294,7 +294,7 @@ theorem Ic_model_d.rank_apply_l {ω κ K X R K' Y S δ A R₀ L F c : M.Domain}
   have strong := strength.of_rank_l hZF owner.transitive hA rank hδ
   have card := inaccessible.of_rank_l hZF owner.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair hA rank hδ
   have hL := card.limit_l (ZF.modelsKP hZF) owner.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair
-  exact ⟨up, strong, card, h.apply_l hZFC owner closed op oc bound sizes agree hm up strong hL⟩
+  exact ⟨up, strong, card, by balance [h.apply_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

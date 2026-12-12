@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.HigherOrder.Syntax
+import YesMetaZFC.Tactic.Balance
 /-!
 # 简单类型高阶语义
 语义采用单 carrier 与 sort 谓词，保持与一阶 DAG 和 FOOL 前端一致。函数值由
@@ -186,7 +187,7 @@ theorem wellSorted_push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} �
         subst target
         exact hValue
     | succ previous =>
-        exact hEnv.1 previous target hLookup
+        balance [hEnv.1]
   · exact hEnv.2
 /-- 从每个 simple type 的非空性选择一个规范 typed 环境。 -/
 noncomputable def canonical {σ : Signature.{u, v, w}} (M : Structure.{u, v, w, x} σ) : Env M where
@@ -265,7 +266,7 @@ mutual
     | app symbol hArguments =>
         simp only [Term.eval]
         congr 1
-        exact Term.evalList_eq_of_argsWellSorted_env hArguments hBound hFree
+        balance [Term.evalList_eq_of_argsWellSorted_env]
     | apply hFunction hArgument =>
         simp only [Term.eval]
         rw [Term.eval_eq_of_wellSorted_env hFunction hBound hFree,
@@ -280,7 +281,7 @@ mutual
           | zero =>
               rfl
           | succ previous =>
-              exact hBound previous target hLookup
+              balance [hBound]
         · intro target id
           exact hFree target id
   /-- 类型正确参数列表的解释逐项满足同一环境外延原则。 -/
@@ -388,8 +389,7 @@ theorem push {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     | none =>
         simpa [Env.push, hLookup] using hEnv.2 sort id
     | some replacement =>
-        have hSort : replacement.inferSort? = some sort :=
-          hAdmissible sort id replacement hLookup
+        have hSort : replacement.inferSort? = some sort := by balance [hAdmissible]
         have hCurrent :
             targetEnv.freeVal sort id = Term.eval sourceEnv replacement := by
           simpa [hLookup] using hEnv.2 sort id
@@ -466,8 +466,7 @@ mutual
     | .app symbol arguments => by
         simp only [Term.applySubstitution, Term.eval]
         congr 1
-        exact Term.evalList_applySubstitution_eq_of_envMatches
-          hAdmissible hEnv arguments
+        balance [Term.evalList_applySubstitution_eq_of_envMatches]
     | .apply function argument => by
         simp only [Term.applySubstitution, Term.eval]
         rw [Term.eval_applySubstitution_eq_of_envMatches hAdmissible hEnv function,
@@ -476,7 +475,7 @@ mutual
         simp only [Term.applySubstitution, Term.eval]
         congr 1
         funext value
-        exact Term.eval_applySubstitution_eq_of_envMatches hAdmissible (TermSubstitution.EnvMatches.push hAdmissible hEnv value) body
+        balance [Term.eval_applySubstitution_eq_of_envMatches, TermSubstitution.EnvMatches.push]
   /-- typed substitution 的项列表语义。 -/
   theorem Term.evalList_applySubstitution_eq_of_envMatches
       {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
@@ -514,7 +513,7 @@ mutual
         simp only [Term.renameFreeVars, Term.eval]
         congr 1
         funext value
-        exact Term.eval_renameFreeVars_eq_of_envMatches (FreeVarRenaming.EnvMatches.push hEnv value) body
+        balance [Term.eval_renameFreeVars_eq_of_envMatches, FreeVarRenaming.EnvMatches.push]
   /-- 自由变量平移的项列表语义。 -/
   theorem Term.evalList_renameFreeVars_eq_of_envMatches
       {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
@@ -546,7 +545,7 @@ mutual
     | app symbol arguments =>
         simp only [Term.shiftAbove, Term.eval]
         congr 1
-        exact Term.evalList_shiftAbove env amount cutoff arguments
+        balance [Term.evalList_shiftAbove]
     | apply function argument =>
         simp [Term.shiftAbove, Term.eval, Term.eval_shiftAbove]
     | lam domain codomain body =>
@@ -555,7 +554,7 @@ mutual
         funext value
         rw [Term.eval_shiftAbove]
         apply Term.eval_eq_of_env_eq
-        · exact Env.skip_push_bound amount cutoff env value
+        · balance [Env.skip_push_bound]
         · intro sort id
           rfl
   /-- `shiftAbove` 对项列表的语义。 -/
@@ -604,7 +603,7 @@ mutual
     | app symbol arguments =>
         simp only [Term.instantiateAt, Term.eval]
         congr 1
-        exact Term.evalList_instantiateAt env depth replacement arguments
+        balance [Term.evalList_instantiateAt]
     | apply function argument =>
         simp [Term.instantiateAt, Term.eval, Term.eval_instantiateAt]
     | lam domain codomain body =>
@@ -616,7 +615,7 @@ mutual
         · intro index
           rw [Term.eval_eq_of_env_eq ((env.push value).drop (depth + 1)) (env.drop depth) (Env.drop_push_bound depth env value)
             (by intro target id; rfl) replacement]
-          exact Env.insertAt_push_bound depth env _ value index
+          balance [Env.insertAt_push_bound]
         · intro target id
           rfl
   /-- locally nameless 实例化对项列表的语义。 -/
@@ -670,7 +669,7 @@ mutual
         simp only [Term.eval]
         apply M.lambdaSort
         intro value hValue
-        exact Term.eval_sort_of_wellSorted (Env.wellSorted_push hEnv hValue) hBody
+        balance [Term.eval_sort_of_wellSorted, Env.wellSorted_push]
   /-- 类型正确参数列表的解释逐项满足符号签名。 -/
   theorem args_satisfy_of_wellSorted {σ : Signature.{u, v, w}}
       {M : Structure.{u, v, w, x} σ} {context : Context σ} {env : Env M}
@@ -705,8 +704,7 @@ theorem semanticEnv_wellSorted {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSo
     | none =>
         simpa [semanticEnv, hLookup] using hSource.2 sort id
     | some replacement =>
-        have hSort : replacement.inferSort? = some sort :=
-          hAdmissible sort id replacement hLookup
+        have hSort : replacement.inferSort? = some sort := by balance [hAdmissible]
         simpa [semanticEnv, hLookup] using
           Term.eval_sort_of_inferSortWith hSource (by simpa [Term.inferSort?] using hSort)
 end TermSubstitution

@@ -38,6 +38,6 @@ theorem row_iteration_closed_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env
   have hs := h.1.stages β D V hD hV
   obtain_dep ⟨p, hp⟩ := hU.inhabited
   have hb := hU.upward p b hp hs.base (hs.top p (hU.proper p hp).1)
-  exact closed_extension_l hs.order hZFC hU hω (hc β D V hD hV) hb
+  balance [closed_extension_l, (hc β D V hD hV), hs.order]
 
 end YesMetaZFC.Model.Forcing.Internal

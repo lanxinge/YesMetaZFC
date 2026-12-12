@@ -41,7 +41,7 @@ private theorem il_height_eval_l (K : M.Models KP) {ω D R : M.Domain}
     · simp only [Fin.lastCases_last]
     · simp only [Fin.lastCases_castSucc]
   rw [eq]
-  exact il_height_code_read_l K dw (iso.function.bound_l op).1 iso op edge
+  balance [il_height_code_read_l, (iso.function.bound_l op).1]
 
 private theorem il_height_value_l (K : M.Models KP) (sep : Sep_schema_d M)
     {ω P I J θ h E S A k D R H : M.Domain} {fixed : List (Fin 22 × {j : M.Domain // M.mem j E})}
@@ -71,7 +71,7 @@ private theorem il_height_value_l (K : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨a,aA,ia⟩ := ref.function.2.1 i iE
     exact_pack ⟨x,xD,a,sub a aA,ix,vals i x a ix ia,ia⟩
   · intro q hq a ia
-    exact data.matching.read_l K sep ref iso _ _ _ _ (data.slots q hq) ia (edge q.1)
+    balance [data.matching.read_l, data.slots, edge]
 
 noncomputable def Il_height_bits_d (ω P J one O f : M.Domain) : Prop :=
   ∀ a b, M.mem a ω → M.mem b ω →
@@ -169,8 +169,7 @@ theorem il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
       ¬ (il_height_edge_rule_m ω A (X 23) (X 1) k b.selectTag z b.matchTag b.edgeTag t one).reject_d f ↔
         Nr_bits_read_d A k f one (X 1) t O := by
     obtain_dep ⟨j,p,select,pP,jp,ep⟩ := branch.root
-    exact il_height_edge_rule_l ext (I).total grid ref ew ωA (rows 23 d₂₃) (rows 1 d₁) key ff
-      select jp pP ep iso slot anchor cp branch.matching branch.edges
+    balance [il_height_edge_rule_l, (I).total, rows, branch.matching, branch.edges]
   have exactBit {f O} (bits : Nr_bits_read_d A k f one (X 1) t O) (a c : M.Domain)
       (aw : M.mem a ω) (cw : M.mem c ω) :
       Rd_entry_d a c O ↔ ∃ i, Ab_address0_d (X 1) J a c i ∧ Rd_entry_d i one f := by

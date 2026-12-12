@@ -129,6 +129,6 @@ theorem proper_cover_dense_l {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Prop
   intro r hr
   have hf' : Inj_name_d M B R z r t w f := ⟨hf.1, hf.2.1, hf.2.2.1,
     (forces_regular_l O hZF inj_body_m ρ hρ).1 p r hp.1 hr hf.2.2.2⟩
-  exact proper_name_cover_l O hZFC hω hPr hb (below_trans_l O hb hr hp) hu hw hf'
+  balance [proper_name_cover_l, below_trans_l]
 
 end YesMetaZFC.Model.Forcing.Internal

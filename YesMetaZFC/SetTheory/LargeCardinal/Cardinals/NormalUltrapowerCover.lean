@@ -92,7 +92,7 @@ theorem nu_rank_subset_copy_l {A : M.Domain} (sub : M.MemberSubset A V) :
   obtain_dep ⟨b, hb⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωκ
     (measurable.regular_l I Z) (measurable.strong_limit_l I hZFC) rank
   obtain_dep ⟨e, he⟩ := ZF.exists_inverseBijection Z I hb
-  exact nu_seed_exists_l Z hκ hU hn complete normal he.1 sub
+  balance [nu_seed_exists_l Z, he.1]
 
 /-- Vκ 的种子已经传递，因为每个低秩常值像均无额外前驱。 -/
 theorem nu_rank_transitive_copy_l : ∃ B : (N).Domain,

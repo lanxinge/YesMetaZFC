@@ -137,7 +137,7 @@ theorem Cl_limit_row_table_d.row_images_l
     obtain_dep ⟨L₀,_,lL⟩ := j'.2.2 l lw
     obtain_dep ⟨_,_,f,_,ff⟩ := links i l A W L L₀ s.predecessor_mem ia iL lY lL
     obtain_dep ⟨q,iq⟩ := count
-    exact ZF.exists_compositionInjection Z₀ I₀ ff iq
+    balance [ZF.exists_compositionInjection Z₀]
   obtain_dep ⟨Q,range⟩ := rd_fun_exists_l K₀ .range N' N' N'
   have nQ : M.IsSetFunctionFromTo I₀ N' ω Q := ⟨n'.1,n'.2.1,fun i iw => by
     obtain_dep ⟨A,_,ia⟩ := n'.2.2 i iw

@@ -38,8 +38,7 @@ end
 theorem ic_height_sat_l (hKP : M.Models KP) {d} (η : Env M d) (H Q N R σ n i l : Term d) :
     Formula.satisfies η (ic_height_m H Q N R σ n i l) ↔
       Ic_height_d (kp_pair_l hKP) (H.eval η) (Q.eval η) (N.eval η) (R.eval η)
-        (σ.eval η) (n.eval η) (i.eval η) (l.eval η) :=
-  ic_height_read_l hKP η H Q N R σ n i l
+        (σ.eval η) (n.eval η) (i.eval η) (l.eval η) := by balance [ic_height_read_l]
 
 /-- 实际有限端点的最大元，空集时使用原模型的空序数。 -/
 structure Ic_bound_d (I : kpair_convention_l.Interpretation M) (H Q N R σ n b : M.Domain) : Prop where

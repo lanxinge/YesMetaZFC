@@ -505,8 +505,8 @@ theorem Tg_trace_d.read_l (hE : Extensional M) {b X R ω C n t τ w : M.Domain}
     (trace : Tg_trace_d I X R ω C c.val e.val a.val n h.val t τ w) :
     ∃ k, M.mem k ω ∧ Fn0_d k ω t ∧ ∃ n' t' z : (rt_model_l C nc).Domain,
       n'.val = n ∧ t'.val = t ∧ KPair_d M z.val τ w ∧ Formula.satisfies
-        (⟨fun i => [c, e, a, n', h, t', z].get i, fun _ => z⟩ : Env (rt_model_l C nc) 7) tg_round_event0_m :=
-  tg_trace0_read_l hE trans nc c e a h ((rr_truth_mem_l I xt model tg_trace0_m tg_trace0_delta_l _).mp trace).2
+        (⟨fun i => [c, e, a, n', h, t', z].get i, fun _ => z⟩ : Env (rt_model_l C nc) 7) tg_round_event0_m := by
+  balance [tg_trace0_read_l, ((rr_truth_mem_l I xt model tg_trace0_m tg_trace0_delta_l _).mp trace).2]
 
 /-- 十个对象码在其原所属结构中的逐坐标解释。 -/
 theorem tg_trace_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
@@ -625,15 +625,20 @@ theorem Tg_play_d.member_l {X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b
 theorem Tg_play_d.mem_l {a X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b h s)
     (model : Smem_d I a X R) : M.mem s C := ((model.2 s C).mp (p.member_l I)).2.2
 
-/-- 在反射层内，正文逐点读取前缀的事件。 -/
-private theorem tg_play_body_read_l {C : M.Domain} (nc : Nonempty {x // M.mem x C})
-    (hE : Extensional (rt_model_l C nc)) (J : kpair_convention_l.Interpretation (rt_model_l C nc))
-    (c b h s : (rt_model_l C nc).Domain) :
-    Formula.satisfies (⟨fun i => [c,b,h,s].get i, fun _ => c⟩ : Env (rt_model_l C nc) 4) tg_play_body0_m ↔
+/-- 首坐标给出反射层，其余四个坐标在层内逐点读取前缀事件。 -/
+private theorem tg_play0_read_l {C : M.Domain} (ct : M.TransitiveSet C)
+    (nc : Nonempty {x // M.mem x C}) (hE : Extensional (rt_model_l C nc))
+    (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h s : (rt_model_l C nc).Domain) :
+    Formula.satisfies (⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩ : Env M 5) tg_play0_m ↔
       ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x := by
-  simp only [tg_play_body0_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hE, tg_event_sat_l J hE]
-  rfl
+  let ρ : Env (rt_model_l C nc) 4 := ⟨fun i => [c,b,h,s].get i, fun _ => c⟩
+  let η : Env M 5 := ⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩
+  rw [tg_play0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
+  apply (and_iff_right s.property).trans
+  have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l ρ η
+    (.bound 0) (fun i => .bound i.succ) rfl
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+  exact rel.trans (tg_play_body0_sat_l J hE ρ)
 
 /-- 原关系中的反射层直接读取全部前缀事件，不要求所属模型是背景隶属模型。 -/
 theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
@@ -646,7 +651,6 @@ theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     Tg_play_d I X R C.val c.val.val b.val.val h.val.val s.val.val ↔
       ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x := by
   let N := smdl_structure_l I (R := R) nx
-  let ρ : Env (rt_model_l C nc) 4 := ⟨fun i => [c,b,h,s].get i,fun _ => c⟩
   let η : Env N 5 := ⟨fun i => [C,c.val,b.val,h.val,s.val].get i,fun _ => C⟩
   have row : (fun i : Fin 5 => (η.bound i).val) =
       (fun i => [C.val,c.val.val,b.val.val,h.val.val,s.val.val].get i) :=
@@ -655,12 +659,7 @@ theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
       Formula.satisfies η tg_play0_m :=
     Eq.mp (congrArg (fun v => Rr_truth_d I X R tg_play0_m v ↔ Formula.satisfies η tg_play0_m) row)
       (rr_truth_native_l I nx tg_play0_m tg_play0_closed_l η.bound)
-  apply native.trans
-  have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l ρ η
-    (.bound 0) (fun i => .bound i.succ) rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
-  change (N.mem s.val C ∧ Formula.satisfies η (lr_rel_m tg_play_body0_m (.bound 0) (fun i => .bound i.succ))) ↔ _
-  exact (and_iff_right s.property).trans (rel.trans (tg_play_body_read_l nc (rt_model_ext_l ext ct nc) J c b h s))
+  exact native.trans (tg_play0_read_l ct nc (rt_model_ext_l ext ct nc) J c b h s)
 
 /-- 原关系内的历史包含保留全部短前缀事件。 -/
 theorem Tg_play_d.native_mono_l {X R s : M.Domain} (nx : ∃ x, M.mem x X)
@@ -683,17 +682,13 @@ theorem tg_play_read_l (hE : Extensional M) {a X R C : M.Domain} (model : Smem_d
     (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
     (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h s : (rt_model_l C nc).Domain) :
     Tg_play_d I X R C c.val b.val h.val s.val ↔ ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x := by
-  let ρ : Env (rt_model_l C nc) 4 := ⟨fun i => [c,b,h,s].get i, fun _ => c⟩
   let η : Env M 5 := ⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩
   have domain : ∀ i, M.mem (η.bound i) X := Fin.cases hC (Fin.cases (xt C hC c.val c.property)
     (Fin.cases (xt C hC b.val b.property) (Fin.cases (xt C hC h.val h.property)
       (Fin.cases (xt C hC s.val s.property) (fun i => Fin.elim0 i)))))
   apply (rr_truth_mem_l I xt model tg_play0_m tg_play0_delta_l η.bound).trans
   rw [and_iff_right domain]
-  have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l ρ η
-    (.bound 0) (fun i => .bound i.succ) rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
-  change (M.mem s.val C ∧ Formula.satisfies η (lr_rel_m tg_play_body0_m (.bound 0) (fun i => .bound i.succ))) ↔ _
-  exact (and_iff_right s.property).trans (rel.trans (tg_play_body_read_l nc (rt_model_ext_l hE ct nc) J c b h s))
+  exact tg_play0_read_l ct nc (rt_model_ext_l hE ct nc) J c b h s
 
 theorem Tg_play_d.mono_l (hE : Extensional M) {a X R C s : M.Domain} (model : Smem_d I a X R)
     (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})

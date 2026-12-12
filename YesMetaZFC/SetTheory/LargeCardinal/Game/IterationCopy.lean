@@ -227,7 +227,7 @@ theorem Tg_iteration_d.advance_l
     h.finite h.successor h.levels_function h.levels h.row h.node h.model h.root_node h.root_map
     h.basis h.bound ⟨A,letters,h.alphabet⟩ h.request
   rcases branches with ⟨_,reset⟩ | ⟨ne,l,s,old,hl,point,entry,code,_,prepared⟩
-  · exact reset.iteration_l hZF h _ nc ι eq letters hx
+  · balance [reset.iteration_l]
   · exact prepared.iteration_l hZF h _ nc ι eq
       ⟨ne,l,s,hl,point,entry,code⟩ letters hx
 
@@ -654,7 +654,7 @@ theorem Tg_iteration_run_d.span_l (h : Tg_iteration_run_d hZF ω c o C₀ S₀ �
       have sub : M.MemberSubset j (v 6) := by
         intro z hz
         rcases (succ z).mp hz with hz | eq
-        · exact old.tree.diagram.order.ordinal.transitive n bound z hz
+        · balance [old.tree.diagram.order.ordinal.transitive]
         · exact (hZF.1.eq_of_same_members z n eq).symm ▸ bound
       have jm : M.mem j (w 7) := Structure.IsOrdinal.mem_of_properSubset hZF.1
         (KP.successor_isOrdinal (ZF.modelsKP hZF) (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) succ)
@@ -663,7 +663,7 @@ theorem Tg_iteration_run_d.span_l (h : Tg_iteration_run_d hZF ω c o C₀ S₀ �
           KP.mem_irrefl_d (ZF.modelsKP hZF) (v 6) (sub (v 6) ((eq (v 6)).mpr e.1.predecessor_mem))⟩
         (KP.difference_exists_d (ZF.modelsKP hZF) j (w 7))
       exact eq ▸ (e'.1 j).mpr (Or.inl jm)
-  exact all i (h.recursion.1.bound_l hs).1 s m hs coord
+  balance [all, (h.recursion.1.bound_l hs).1]
 
 /-- 原运行自身提供每一有限框架以及共同后继，不另加合并假设。 -/
 theorem Tg_iteration_run_d.frames_l (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H) :
@@ -843,7 +843,7 @@ theorem Tg_iteration_run_d.original_history_l
     have sub : M.MemberSubset k (v 7) := by
       intro x hx
       rcases (succ x).mp hx with hx | eq
-      · exact no.transitive j hj x hx
+      · balance [no.transitive]
       · exact (hZF.1.eq_of_same_members x j eq).symm ▸ hj
     have hk : M.mem k (v 6) := Structure.IsOrdinal.mem_of_properSubset hZF.1
       (KP.successor_isOrdinal (ZF.modelsKP hZF) (no.mem hj) succ) state.tree.diagram.order.ordinal
@@ -898,7 +898,7 @@ theorem Tg_iteration_run_d.copy_history_l
     subst p'
     have eq := kpair_unique_l M hZF.1 hq' hq
     subst q'
-    exact kpair_unique_l M hZF.1 pack pack'
+    balance [kpair_unique_l, hZF.1]
   obtain_dep ⟨D,ds⟩ := ZF.exists_functionalImageOn hZF φ ρ ω total unique
   obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun n t hn ht => (ds t).mpr ⟨n,hn,ht⟩)
@@ -926,7 +926,7 @@ theorem Tg_iteration_run_d.copy_history_l
   refine ⟨J,Qw,Gw,hist,fun i s v hs code => ?_⟩
   obtain_dep ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 20) (v 21) (v 22) (v 23)
   have ht := (entries i t).mpr ⟨(h.recursion.1.bound_l hs).1,v,s,hs,code,quad⟩
-  exact kept i t (v 20) (v 21) (v 22) (v 23) ht quad
+  balance [kept]
 
 /-- 完整历史的实际复制质量给出nice工作树，原树无需另有nice前提。 -/
 theorem Tg_iteration_run_d.copy_l

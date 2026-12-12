@@ -95,7 +95,7 @@ theorem std_spill_of_sep_l (K : M.Models KP) {ω : M.Domain} (hw : M.IsOmega ω)
 theorem std_d0_spill_iff_l (K : M.Models KP) {ω : M.Domain} (hw : M.IsOmega ω)
     (hn : ¬ Omega_std_d ω) {n : Nat} (φ : Delta0UnarySchema n) (ρ : Env M n) :
     Cof_d mem_lt_l (fun a : Elt ω => Std_d a.val) (fun a => φ.toUnarySchema.denote ρ a.val) ↔
-      Coi_d mem_lt_l (fun a : Elt ω => Std_d a.val) (fun a => φ.toUnarySchema.denote ρ a.val) :=
-  std_spill_of_sep_l K hw hn (KP.separation_exists_d K φ ρ ω)
+      Coi_d mem_lt_l (fun a : Elt ω => Std_d a.val) (fun a => φ.toUnarySchema.denote ρ a.val) := by
+  balance [std_spill_of_sep_l, KP.separation_exists_d]
 
 end YesMetaZFC.SetTheory.Internal

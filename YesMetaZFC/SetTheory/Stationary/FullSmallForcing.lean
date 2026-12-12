@@ -64,8 +64,7 @@ theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
   let J := kp_pair_l (ZF.modelsKP ZN)
   obtain_dep ⟨e,check,full,inj⟩ := check_map_l L Z g ga
   have ground x := (gval_check_map_l L Z g ga e check x (e x)).mpr rfl
-  have hwN := image_omega_l (hEN := ZN.1) e inj full Z (internal_foundation_l L Z g) hw
-    (fun Y => KP.difference_exists_d (ZF.modelsKP ZN) Y (e ω))
+  have hwN := image_omega_kp_l e inj full Z (ZF.modelsKP ZN) hw
   obtain_dep ⟨i,hi⟩ := ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
     (fun x hx => stat.2 x ((fine x).mp hx).1) e inj full ground
   obtain ⟨k,hk⟩ := ZF.exists_inclusionInjection ZN J (source := e D) (target := e X) (by

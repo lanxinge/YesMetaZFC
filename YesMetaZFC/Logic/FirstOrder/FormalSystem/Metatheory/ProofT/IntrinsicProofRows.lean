@@ -48,8 +48,7 @@ theorem theory_weaken
     S.toFiniteSequenceSpaceSupport.theory_weaken hTU
   formula_code_nonempty := by
     intro free Γ
-    exact FirstOrder.Derives.theory_weaken hTU
-      (S.formula_code_nonempty (Γ := Γ))
+    balance [FirstOrder.Derives.theory_weaken, S.formula_code_nonempty]
 
 end IntrinsicProofRowSupport
 
@@ -208,12 +207,7 @@ theorem row_syntax_formula_mem_of_graph
   have hValue := proof_row_value_of_graph
     (Γ := Γ)
     S.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport rows index hIndex
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality
-      (nat_sequence_graph_term rows[index])
-      (proof_sequence_graph_term rows ·ₘ numₘ(index))
-      syntax_formula_code_set_term hValue)
-    hApplication
+  balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
 theorem intrinsic_proof_row_formula_mem_of_graph
     {free : SetContext} {Γ : Context signature free}
@@ -224,9 +218,8 @@ theorem intrinsic_proof_row_formula_mem_of_graph
         seq₊_spaceₘ(syntax_formula_code_set_term)) :
     Γ ⊢ₘ[intrinsic_proof_row_theory]
       nat_sequence_graph_term rows[index] ∈ₘ
-        syntax_formula_code_set_term :=
-  row_syntax_formula_mem_of_graph
-    intrinsic_proof_row_support rows index hIndex hSequence
+        syntax_formula_code_set_term := by
+  balance [row_syntax_formula_mem_of_graph intrinsic_proof_row_support]
 
 private theorem numeral_ne_in_free_context
     {T : SetTheory}
@@ -336,13 +329,8 @@ theorem nat_sequence_graph_ne
         numₘ(leftToken) ≐ₘ numₘ(rightToken) :=
       Metatheory.Derives.equality_trans
         hLeftToRightApplication hRightValue
-    exact FirstOrder.Derives.neg_elim
-      hTokenEquality
-      (FirstOrder.Derives.context_weaken_cons
-        (numeral_ne_in_free_context
-          S.toArithmeticSupport
-          (Γ := Γ)
-          hToken))
+    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.context_weaken_cons,
+      numeral_ne_in_free_context, S.toArithmeticSupport]
   · have hLeftDomain : Δ ⊢ₘ[T]
         domₘ(leftSequence) ≐ₘ numₘ(left.length) := by
       simpa [leftSequence] using
@@ -371,13 +359,8 @@ theorem nat_sequence_graph_ne
         numₘ(left.length) ≐ₘ numₘ(right.length) :=
       Metatheory.Derives.equality_trans
         hLeftLengthToRightDomain hRightDomain
-    exact FirstOrder.Derives.neg_elim
-      hLengthEquality
-      (FirstOrder.Derives.context_weaken_cons
-        (numeral_ne_in_free_context
-          S.toArithmeticSupport
-          (Γ := Γ)
-          hLength))
+    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.context_weaken_cons,
+      numeral_ne_in_free_context, S.toArithmeticSupport]
 
 /-! ## 等式上下文归一 -/
 
@@ -410,8 +393,7 @@ theorem falsum_of_equality_context_transport
       conclusion ≐ₘ left :=
     FirstOrder.Derives.iff_elim_right
       (FirstOrder.Derives.context_weaken_cons hIff) hRight
-  exact FirstOrder.Derives.neg_elim hLeft
-    (FirstOrder.Derives.context_weaken_cons hNeg)
+  balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.context_weaken_cons]
 
 end ProofT
 end FormalSystem

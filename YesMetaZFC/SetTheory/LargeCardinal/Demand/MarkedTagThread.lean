@@ -152,7 +152,7 @@ theorem Td_tag_measure_pool_d.tower_l (CM : M.Models ZFC)
     exact ⟨X,Y,fun z => (x z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun z => (y z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,project⟩
   · intro C E tests large
-    apply tab.thread_l Z CM pair words ft complete tests
+    refine_balance [tab.thread_l]
     intro n Q nQ
     obtain_dep ⟨U,nU,qU⟩ := large n Q nQ
     obtain_dep ⟨_,k,s,v,idx,sh,vt,kU⟩ := (read n U).mp nU

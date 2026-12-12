@@ -43,7 +43,7 @@ theorem exists_dense_result_m {D : Type x} (s : Schedule σ) (side : Nat → D �
       refine ⟨max n m, fun ψ hp => ?_⟩
       rcases List.mem_cons.mp hp with rfl | hp
       · exact monotone (Nat.le_max_left _ _) hn
-      · exact monotone (Nat.le_max_right _ _) (hm ψ hp)
+      · balance [monotone, Nat.le_max_right, hm]
   refine ⟨{
     candidate := C
     wf := ⟨fun Δ hΔ => by

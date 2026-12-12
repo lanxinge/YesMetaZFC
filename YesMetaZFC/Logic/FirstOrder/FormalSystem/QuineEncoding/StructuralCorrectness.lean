@@ -92,9 +92,8 @@ theorem godel_pair_mem_formal_language_encoding_theory
       (Γ := Γ) left right godel_pairₘ(left, right))
   have hIff := FirstOrder.Derives.imp_elim hDefinition
     (FirstOrder.Derives.conj_intro hLeft hRight)
-  have hCondition := FirstOrder.Derives.iff_elim_left hIff
-    (Metatheory.Derives.equality_refl godel_pairₘ(left, right))
-  exact FirstOrder.Derives.conj_elim_left hCondition
+  balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left hIff,
+    Metatheory.Derives.equality_refl]
 
 theorem structural_raw_node_mem_formal_language_encoding_theory
     {free : SetContext} {Γ : Context signature free}
@@ -128,8 +127,7 @@ theorem structural_list_code_mem_formal_language_encoding_theory
         (ih (by
           intro field hField
           exact hFields field (by simp [hField])))
-      exact structural_raw_node_mem_formal_language_encoding_theory
-        (Γ := Γ) .listCons (godel_pairₘ(head, structural_list_code_term tail)) hPair
+      balance [structural_raw_node_mem_formal_language_encoding_theory]
 
 theorem structural_node_code_mem_formal_language_encoding_theory
     {free : SetContext} {Γ : Context signature free}
@@ -167,10 +165,8 @@ private theorem term_code_at_of_free_variable_branch
   apply FirstOrder.Derives.iff_elim_right
     (term_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
-  apply FirstOrder.Derives.conj_intro
-  · exact FirstOrder.Derives.conj_intro hDepth hCode
-  · apply FirstOrder.Derives.disj_intro_left
-    exact hBranch
+  refine_balance [FirstOrder.Derives.conj_intro]
+  · balance [FirstOrder.Derives.disj_intro_left]
 
 private theorem term_code_at_of_constant_branch
     (depth code : SetOpenTerm [])
@@ -185,12 +181,10 @@ private theorem term_code_at_of_constant_branch
   apply FirstOrder.Derives.iff_elim_right
     (term_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
-  apply FirstOrder.Derives.conj_intro
-  · exact FirstOrder.Derives.conj_intro hDepth hCode
+  refine_balance [FirstOrder.Derives.conj_intro]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_left
-    exact hBranch
+    balance [FirstOrder.Derives.disj_intro_left]
 
 private theorem constant_code_condition_derives
     (symbol : Nat) :
@@ -212,15 +206,19 @@ private theorem bound_variable_code_condition_derives
         (numₘ(depth) : SetOpenTerm [])
         (bound_var_codeₘ(numₘ(index)) : SetOpenTerm []) := by
   unfold term_code_bound_variable_condition
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
   apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
-  simpa [Formula.instantiateFreeTop, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId,
-    structural_list_code_term, structural_node_code_term,
-    structural_raw_node_code_term, godel_pairing_term] using!
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    hNode, List.map, hNum] using
     FirstOrder.Derives.conj_intro
     (finite_numeral_mem_of_lt_formal_language_encoding_theory
       (Γ := ([] : Context signature [])) hIndex)
@@ -240,11 +238,9 @@ private theorem term_code_at_of_bound_variable_branch
   apply FirstOrder.Derives.iff_elim_right
     (term_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
-  apply FirstOrder.Derives.conj_intro
-  · exact FirstOrder.Derives.conj_intro hDepth hCode
+  refine_balance [FirstOrder.Derives.conj_intro]
   · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_left
-    exact hBranch
+    balance [FirstOrder.Derives.disj_intro_left]
 
 private theorem term_code_at_of_application_branch
     (depth code : SetOpenTerm [])
@@ -259,12 +255,10 @@ private theorem term_code_at_of_application_branch
   apply FirstOrder.Derives.iff_elim_right
     (term_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
-  apply FirstOrder.Derives.conj_intro
-  · exact FirstOrder.Derives.conj_intro hDepth hCode
+  refine_balance [FirstOrder.Derives.conj_intro]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    exact hBranch
+    balance [FirstOrder.Derives.disj_intro_right]
 
 theorem term_code_at_code_mem_of_derives
     (depth code : SetOpenTerm [])
@@ -276,8 +270,7 @@ theorem term_code_at_code_mem_of_derives
     (term_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
     hCode
-  exact FirstOrder.Derives.conj_elim_right
-    (FirstOrder.Derives.conj_elim_left hCondition)
+  balance [FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.conj_elim_left]
 
 theorem term_list_code_at_code_mem_of_derives
     (depth length code : SetOpenTerm [])
@@ -289,8 +282,7 @@ theorem term_list_code_at_code_mem_of_derives
     (term_list_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth length code)
     hCode
-  exact FirstOrder.Derives.conj_elim_right
-    (FirstOrder.Derives.conj_elim_left hCondition)
+  balance [FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.conj_elim_left]
 
 private theorem term_list_code_cons_condition_intro
     (depth length code previousLength head tail : SetOpenTerm [])
@@ -312,13 +304,13 @@ private theorem term_list_code_cons_condition_intro
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_list_code_cons_condition depth length code := by
   unfold term_list_code_cons_condition
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons previousLength (.cons head (.cons tail .nil)))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_raw_node_code_term, godel_pairing_term, term_weaken_free_three] using
+  simpa only [subst_free, hNum, term_weaken_free_three] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hPreviousLength hLength)
       (FirstOrder.Derives.conj_intro
@@ -341,14 +333,19 @@ private theorem term_code_application_condition_intro
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_application_condition depth code := by
   unfold term_code_application_condition
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons arguments (.cons symbol (.cons arity .nil)))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, application_code_term, term_weaken_free_three] using
+  simpa only [subst_free, hNode, List.map, hNum, term_weaken_free_three] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hArity hSymbol)
       (FirstOrder.Derives.conj_intro hArguments hCode)
@@ -371,11 +368,8 @@ private theorem term_list_code_at_of_nil_branch
     (term_list_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth length code)
   apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · exact FirstOrder.Derives.conj_intro hDepth hLength
-    · exact hCode
-  · apply FirstOrder.Derives.disj_intro_left
-    exact FirstOrder.Derives.conj_intro hLengthZero hCodeNil
+  · balance [FirstOrder.Derives.conj_intro]
+  · balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.conj_intro]
 
 private theorem term_list_code_at_of_cons_branch
     (depth length code : SetOpenTerm [])
@@ -393,11 +387,8 @@ private theorem term_list_code_at_of_cons_branch
     (term_list_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth length code)
   apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · exact FirstOrder.Derives.conj_intro hDepth hLength
-    · exact hCode
-  · apply FirstOrder.Derives.disj_intro_right
-    exact hBranch
+  · balance [FirstOrder.Derives.conj_intro]
+  · balance [FirstOrder.Derives.disj_intro_right]
 
 theorem quote_free_variable_term_code_at
     {σ : Signature} [QuotationNumbering σ]
@@ -663,8 +654,7 @@ theorem quote_term_code_at
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_atₘ(
         numₘ(bound.length),
-        (quote_term term : SetOpenTerm [])) := by
-  exact quote_term_code_at_of_depth term bound.length (Nat.le_refl _)
+        (quote_term term : SetOpenTerm [])) := by balance [quote_term_code_at_of_depth, Nat.le_refl]
 
 theorem quote_arguments_term_list_code_at_of_depth
     {σ : Signature} [QuotationNumbering σ]
@@ -769,7 +759,7 @@ theorem quote_arguments_term_list_code_at
         numₘ(bound.length),
         numₘ(sorts.length),
         (quote_arguments arguments : SetOpenTerm [])) := by
-  exact quote_arguments_term_list_code_at_of_depth arguments bound.length (Nat.le_refl _)
+  balance [quote_arguments_term_list_code_at_of_depth, Nat.le_refl]
 
 end QuineEncoding
 end FormalSystem

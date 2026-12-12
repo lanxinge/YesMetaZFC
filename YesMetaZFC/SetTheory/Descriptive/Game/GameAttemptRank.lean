@@ -24,8 +24,8 @@ theorem ds_before_end_l {ω X F n s t a q : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨k, hk, fq⟩ := (space q).mp hq
   have rq := (ds_restrict_iff_l I fq d.source.2.2.1).mpr qt
   have rs := d.prefix_restriction
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare k hk n hn with eq | lt | gt
-  · exact ds_prefix_mono_l I fq fs.1 rq rs (fun x hx => (eq x).mp hx)
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hk hn with eq | lt | gt
+  · exact ds_prefix_mono_l I fq fs.1 rq rs ((eq ▸ fun _ h => h))
   · exact ds_prefix_mono_l I fq fs.1 rq rs ((hω.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive k lt)
   · have sq := ds_prefix_mono_l I fs fq.1 rs rq ((hω.members_areOrdinals (ZF.modelsKP hZF) k hk).transitive n gt)
     have last := (rq.2 n a).mpr ⟨gt, d.last_value⟩
@@ -75,9 +75,8 @@ theorem Cg_tail_win_d.extend_l {ι : Bool} {ω X F J B W σ n s t a : M.Domain}
   have sf := (ds_restrict_iff_l I fs ff.1).mpr (fun p hp => tf p (st p hp))
   have last : Rd_entry_d n a f := d.last_value.elim fun p hp => ⟨p, hp.1, tf p hp.2⟩
   intro i hi turn h hr sh v hv
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi n hn with eq | lt | gt
-  · have eq := hZF.1.eq_of_same_members i n eq
-    subst i
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hi hn with eq | lt | gt
+  · subst i
     have eh := hr.eq hZF.1 sf
     have ev := ff.1.2 n v a hv last
     exact eh.symm ▸ ev.symm ▸ move turn
@@ -97,9 +96,9 @@ theorem Cg_win_d.tail_l {ι : Bool} {ω X F J B W σ n s : M.Domain}
   have ff := (runs f).mp hf
   have sr := (ds_restrict_iff_l I fs ff.1).mpr sf
   intro i hi turn h hr v hv
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi n hn with eq | lt | gt
-  · have ni : M.MemberSubset n i := fun x hx => (eq x).mpr hx
-    exact follows i hi turn h hr (ds_prefix_mono_l I fs (hr.isSetFunction ff.1) sr hr ni) v hv
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hi hn with eq | lt | gt
+  · have ni : M.MemberSubset n i := (eq.symm ▸ fun _ h => h)
+    balance [follows i, ds_prefix_mono_l, hr.isSetFunction, ff.1]
   · exact played i hi turn h (sr.trans hr ((hω.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive i lt))
       v ((sr.2 i v).mpr ⟨lt, hv⟩)
   · exact follows i hi turn h hr
@@ -113,7 +112,7 @@ theorem Cg_tail_win_d.legal_step_l {ι : Bool} {ω X F L G J B W σ n s t a : M.
     (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X) (hs : M.mem s G)
     (ha : M.mem a X) (turn : if ι then M.mem n J else ¬ M.mem n J) (value : Rd_entry_d s a σ)
     (endt : Fseq_end_d I ω t s a) (ht : M.mem t F) : M.mem t G := by
-  apply legal.extend_l hZF hω space hn fs hs endt ht
+  refine_balance [legal.extend_l]
   apply Classical.byContradiction
   intro bad
   have next := win.extend_l hZF hω runs hn fs endt (fun _ => value)
@@ -206,7 +205,7 @@ theorem cg_control_l (hZF : M.Models ZF) {b : Bool} {ω e X F L G J B W σ : M.D
     have next := follows.extend_l hZF hω hn fh endt move
     refine (positions t).mpr ⟨?_, next⟩
     rcases rule with ⟨_, check⟩ | ⟨turn, value⟩
-    · exact legal.extend_l hZF hω space hn fh hg endt ht check
+    · balance [legal.extend_l]
     · exact (win.tail_l hZF hω runs hn fh follows).legal_step_l hZF hω space runs legal payoff hn fh hg ha turn value endt ht
 
 end YesMetaZFC.SetTheory.Descriptive

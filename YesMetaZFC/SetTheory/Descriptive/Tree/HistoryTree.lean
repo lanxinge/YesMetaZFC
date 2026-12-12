@@ -151,7 +151,7 @@ theorem tree_inter_exists_l (T U : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s T ∧ M.mem s U := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   let φ : UnarySchema 1 := { code := .mem 0 1 }
-  exact ZF.separation_exists_d hZF φ ρ T
+  balance [ZF.separation_exists_d]
 
 theorem tree_inter_l {F T U S : M.Domain} (t : Tree_d F T) (u : Tree_d F U)
     (read : ∀ s, M.mem s S ↔ M.mem s T ∧ M.mem s U) : Tree_d F S :=

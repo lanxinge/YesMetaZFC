@@ -200,8 +200,7 @@ theorem Rp_name_d.sequence_prefix_l {ω A P R W r : M.Domain}
   obtain_dep ⟨j₀,checks,jf,ji⟩ := check_map_l O hZF generic hp
   have same : j₀ = j := funext fun a => (gval_check_map_l O hZF generic hp j₀ checks a (j a)).mp (ground a)
   subst j₀
-  have omega : E.IsOmega (j ω) := image_omega_l (hEN := hE.1) j ji jf hZF
-    (internal_foundation_l O hZF generic) hw (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (j ω))
+  have omega : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   obtain_dep ⟨V,F,fn,stages,union,mono⟩ := name.stages_l hZF hw fa product generic j ground value
   obtain_dep ⟨a,ha,Y,ay,cover⟩ := increasing_finite_cover_l hE omega fn (fun x hx => (union x).mp hx) mono hk seq
   obtain ⟨n,hn,rfl⟩ := (jf ω a).mp ha
@@ -218,9 +217,7 @@ theorem Rp_name_d.sequence_prefix_l {ω A P R W r : M.Domain}
   obtain_dep ⟨l₀,checkL,lf,li⟩ := check_map_l (stage.stage.order_l hZF) hZF small hq
   have same : l₀ = l := funext fun a => (gval_check_map_l (stage.stage.order_l hZF) hZF small hq l₀ checkL a (l a)).mp (groundL a)
   subst l₀
-  have omegaD : D.IsOmega (l ω) := image_omega_l (hEN := hD.1) l li lf hZF
-    (internal_foundation_l (stage.stage.order_l hZF) hZF small) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP hD) T (l ω))
+  have omegaD : D.IsOmega (l ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have fs := fn0_function_l (ZF.modelsKP hE) seq
   have bounded : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hE)) s k (e B) := by
     refine ⟨fs.1,fs.2.1,fun i hi => ?_⟩
@@ -508,7 +505,7 @@ theorem Rp_name_d.decision_l {ω A P R r : M.Domain} (name : Rp_name_d hZF ω A 
     exact ⟨name.top_decides_l hZF hw fa product empty φ closed ρ params,
       fun _ generic η values => name.top_truth_l hZF hw fa product empty generic φ closed ρ params η values⟩
   · intro n C S b hn stage H small k φ closed ρ params
-    exact name.prefix_global_l hZF hw fa product stage hn small φ closed ρ params
+    balance [name.prefix_global_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -542,8 +539,7 @@ theorem Rp_name_d.parameters_l {ω A P R W r : M.Domain}
   obtain_dep ⟨b,hb⟩ := generic.inhabited
   obtain_dep ⟨j,checks,full,inj,ordinals⟩ := check_map_ordinals_l O hZF generic hb
   have ground a := (gval_check_map_l O hZF generic hb j checks a (j a)).mpr rfl
-  have omega : E.IsOmega (j ω) := image_omega_l (hEN := hE.1) j inj full hZF
-    (internal_foundation_l O hZF generic) hw (fun X => KP.difference_exists_d (ZF.modelsKP hE) X (j ω))
+  have omega : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   obtain_dep ⟨Z₀,value₀,members⟩ := name.value_l hZF hw fa product generic
   have eq := qval_unique_l value₀ value
   have functions x (hx : E.mem x Z) : Fn0_d (j ω) (j ω) x :=
@@ -840,8 +836,7 @@ theorem Rp_name_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have least := (dm_min_sat_l hE φ hc η).mp
     ((forcing_closed_truth_l hZF O generic (dm_min_m φ) (dm_min_closed_l hc) ρ η
       (Fin.cases vZ (Fin.cases (checks a s ca) (Fin.cases (checks q t cq) (fun i => Fin.elim0 i))))).mp ⟨o,go,forced⟩)
-  have hw' : E.IsOmega (j ω) := image_omega_l (hEN := hE.1) j inj full hZF
-    (internal_foundation_l O hZF generic) hw (fun D => KP.difference_exists_d (ZF.modelsKP hE) D (j ω))
+  have hw' : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have binary' := (bc_binary_image_l j inj full hZF.1 hE.1).mp binary
   exact ⟨go,qs_cover_l hZF O generic hc go j ground vZ value hw' binary' least ((members x).mpr real)⟩
 

@@ -81,9 +81,9 @@ theorem cr_rank_coordinate_l (hE : E.Models ZF)
   have hcl : u.FreeClosed := source_core_closed_l φ cl
   have values i : ν.bound i = ft_class_l Z h.order h.generic (ct_factor_rep_l Z (v i)) := by
     refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) i
-    · exact cr_stage_high_l hZFC h s (ft_class_l Z s.order g r₀)
-    · exact cr_stage_high_l hZFC h s (ft_class_l Z s.order g r₁)
-    · exact cr_stage_high_l hZFC h s (ft_class_l Z s.order g r)
+    · balance [cr_stage_high_l, ft_class_l, s.order]
+    · balance [cr_stage_high_l, ft_class_l, s.order]
+    · balance [cr_stage_high_l, ft_class_l, s.order]
   have move := (rel.delta_l hZFC h tb td nb nd φ cl (rd_entry0_delta_l ..) σ τ
     (Fin.cases (fix i p₀ hi (image i r₀ c₀)) (Fin.cases (fix j p₁ hj (image j r₁ c₁)) (fun _ => rx)))).symm
   have holds := (ft_los_l hZFC h.omega h.rank (Ft_carrier_d.refines_l _ h.carrier) h.order h.generic u hcl

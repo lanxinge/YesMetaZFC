@@ -53,11 +53,10 @@ theorem ng_next_master_l {ω A Q T p} (hω : M.IsOmega ω) (hP : Proper_d I ω B
   obtain_dep ⟨X', hX'⟩ := name_value_l (R := R) (z := z) (U := U) hNames.2.2.2.1
   obtain_dep ⟨C', hC'⟩ := name_value_l (R := R) (z := z) (U := U) hNames.2.2.2.2.1
   obtain ⟨hwω, hBase⟩ := pr_name_value_l O hZF hU hNames hpU hD hV hw' hX' hC'
-  have hwv : w' = v := hE.1.eq_of_same_members _ _ (fun x => ⟨hwω.2 v hv.1 x, hv.2 w' hwω.1 x⟩)
+  have hwv : w' = v := hwω.eq_l hE.1 hv
   subst w'
-  have heω : E.IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi hmem hZF
-    (internal_foundation_l O hZF hU) hω (fun A => KP.difference_exists_d (ZF.modelsKP hE) A (e ω))
-  have hve : v = e ω := hE.1.eq_of_same_members _ _ (fun x => ⟨hv.2 (e ω) heω.1 x, heω.2 v hv.1 x⟩)
+  have heω : E.IsOmega (e ω) := by balance [image_omega_kp_l, hZF, ZF.modelsKP]
+  have hve : v = e ω := hv.eq_l hE.1 heω
   refine_pack ⟨Z, D, V, hZ, hD, hV, fun r hrZ hrD => ?_⟩
   exact pr_base_master_l hEZFC hv hχE (hve.symm ▸ (image_member_l e hi hmem).mpr hωχ)
     hHE hME hSE hEl ((hZ v).mpr ⟨w, hwN, hw'⟩) ((hZ C').mpr ⟨C, hCN, hC'⟩) hZc hBase hrZ hrD

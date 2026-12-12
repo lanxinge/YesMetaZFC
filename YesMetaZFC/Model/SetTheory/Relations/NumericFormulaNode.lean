@@ -13,8 +13,8 @@ private set_predicate Nr_same_d / nr_same_m (X p q r) in M using ext :=
 
 private noncomputable def nr_same_task_m : Formula 1 4 := nr_same_m (.bound 3) (.bound 0) (.bound 1) (.bound 2)
 
-private theorem nr_same_task_closed_l : nr_same_task_m.FreeClosed :=
-  nr_same_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+private theorem nr_same_task_closed_l : nr_same_task_m.FreeClosed := by
+  balance [nr_same_m_freeClosed, Eq.refl]
 
 private theorem nr_same_task_delta_l : nr_same_task_m.IsDelta0 :=
   .conj (.mem ..) (.conj (.atom ..) (.atom ..))
@@ -87,7 +87,7 @@ private theorem nr_atom_task_closed_l {n} (b : Nr_atom n) : (nr_atom_task_m b).F
   refine ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,?_⟩
   cases b with
   | dom i => exact (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩
-  | edge i j => exact kpair0_m_freeClosed _ _ _ rfl rfl rfl
+  | edge i j => balance [kpair0_m_freeClosed, Eq.refl]
 
 private theorem nr_atom_task_delta_l {n} (b : Nr_atom n) : (nr_atom_task_m b).IsDelta0 := by
   refine .conj (.mem ..) (.conj (.atom ..) (rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) ?_)))
@@ -164,6 +164,6 @@ theorem nr_atom_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
       exact h u ((task u).mpr ⟨pX,rfl,e,ep,eq⟩)
     · intro h u hu
       obtain_dep ⟨_,_,e,ep,eq⟩ := (task u).mp hu
-      exact h e (u 0) (u 1) ep eq
+      balance [h e, u]
 
 end YesMetaZFC.SetTheory.Internal

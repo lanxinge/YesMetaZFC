@@ -52,7 +52,7 @@ noncomputable def sd_m {d} (ω J T α U : Term d) : Formula 1 d := Formula.isRec
     | succ i => cases i using Fin.cases with
       | zero => exact hJ
       | succ i => simpa only [Definitional.TermVector.get_ofFn, Fin.cases_succ] using hω
-  exact Formula.isRecursionValue_freeClosed _ _ _ _ _ he hα hU
+  balance [Formula.isRecursionValue_freeClosed]
 theorem sd_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J T α U : Term d) :
     Formula.satisfies ρ (sd_m (𝒞 := 𝒞) ω J T α U) ↔
       Sd_d I (ω.eval ρ) (J.eval ρ) (T.eval ρ) (α.eval ρ) (U.eval ρ) := by
@@ -120,8 +120,8 @@ theorem sd_stable_l (hZF : M.Models ZF) (ω J T : M.Domain) :
     have same {α β U} (ha : M.PairMember I α U F) (hb : M.PairMember I β U F) (hαβ : M.mem α β) : False := by
       exact no ⟨α, U, hk.1.mem ((hf.1.2.2 α).mpr ⟨U, ha⟩), val ha,
         fun a => ⟨fun h => ((sd_unfold_l I hZF (val hb) a).mp h).2 α U hαβ (val ha), And.left⟩⟩
-    rcases hk.1.wellOrder.linear.compare α ((hf.1.2.2 α).mpr ⟨U, ha⟩) β ((hf.1.2.2 β).mpr ⟨U, hb⟩) with e | e | e
-    · exact hZF.1.eq_of_same_members α β e
+    rcases hk.1.compare_eq_l hZF.1 ((hf.1.2.2 α).mpr ⟨U, ha⟩) ((hf.1.2.2 β).mpr ⟨U, hb⟩) with e | e | e
+    · exact e
     · exact (same ha hb e).elim
     · exact (same hb ha e).elim
   exact KP.mem_irrefl_d (ZF.modelsKP hZF) κ ((hk.2 κ hk.1).mpr ⟨F, inj⟩)
@@ -184,9 +184,8 @@ theorem thin_unique_l (hZF : M.Models ZF) {ω A B J T s x y} (hB : Baire_d I ω 
   obtain_dep ⟨β, V, hv, hsV, nv, hy, ay⟩ := hy
   have ho {α U} (h : Sd_d I ω J T α U) : M.IsOrdinal α := h.elim fun _ h => h.1.1.1
   have e : α = β := by
-    rcases Structure.IsOrdinal.trichotomy hZF.1 (ho hu) (ho hv) (KP.difference_exists_d (ZF.modelsKP hZF))
-      (KP.intersection_exists_d (ZF.modelsKP hZF) α β) with e | e | e
-    · exact hZF.1.eq_of_same_members α β e
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (ho hu) (ho hv) with e | e | e
+    · exact e
     · exact (nu (((sd_unfold_l I hZF hv s).mp hsV).2 α U e hu)).elim
     · exact (nv (((sd_unfold_l I hZF hu s).mp hsU).2 β V e hv)).elim
   subst β
@@ -213,7 +212,7 @@ theorem thin_exists_l (hZF : M.Models ZF) {ω A B J T K α U x} (hB : Baire_d I 
   obtain_dep ⟨D, hd'⟩ := ZF.separation_exists_d hZF φ ρ δ
   have hD β := (hd' β).trans (and_congr_right fun _ => hv β)
   have bad : ¬ Branch_d A U p := fun h => he z (h z ((hA z).mpr ⟨z, hzω, ds_empty_fun_l I hz⟩) (fun a h => (hz a h).elim))
-  obtain_dep ⟨β, hb, least⟩ := ho.wellOrder.least D (fun β hb => ((hD β).mp hb).1) ⟨α, (hD α).mpr ⟨hd.predecessor_mem, U, hu, bad⟩⟩
+  obtain_dep ⟨β, hb, least⟩ := ho.least_eq_l hZF.1 (fun β hb => ((hD β).mp hb).1) ⟨α, (hD α).mpr ⟨hd.predecessor_mem, U, hu, bad⟩⟩
   obtain_dep ⟨hbδ, V, hv, bad⟩ := (hD β).mp hb
   obtain_dep ⟨s, hs, hsp, hn⟩ : ∃ s, M.mem s A ∧ M.MemberSubset s p ∧ ¬ M.mem s V := by
     exact Classical.byContradiction (fun h => bad (fun s hs sub => Classical.byContradiction (fun hn => h ⟨s, hs, sub, hn⟩)))
@@ -224,7 +223,7 @@ theorem thin_exists_l (hZF : M.Models ZF) {ω A B J T K α U x} (hB : Baire_d I 
     apply Classical.byContradiction
     intro no
     rcases least γ ((hD γ).mpr ⟨ho.transitive β hbδ γ hγβ, W, hw, no⟩) with e | e
-    · exact KP.mem_irrefl_d (ZF.modelsKP hZF) γ (hZF.1.eq_of_same_members β γ e ▸ hγβ)
+    · exact KP.mem_irrefl_d (ZF.modelsKP hZF) γ (e ▸ hγβ)
     · exact KP.mem_irrefl_d (ZF.modelsKP hZF) β ((ho.mem hbδ).transitive γ hγβ β e)
   exact_pack ⟨s, hs, γ, W, hw, good s hs hsp, ns, hxB, y, p, hy, hp, pair, good, hsp⟩
 
@@ -409,9 +408,8 @@ theorem split_grow_l (hZF : M.Models ZF) {ω A J U L R a b n m} (hω : M.IsOmega
       exact (pin_not_sub_l I hJ s.2.2).2 s.1
   have nm : M.MemberSubset n m := fun i hi => (ha.2.2 i hi).elim fun x hx =>
     hb.input_mem_of_pairMember (hx.2.elim fun p hp => ⟨p, hp.1, sub p hp.2⟩)
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn m hm with e | e | e
-  · have e := hZF.1.eq_of_same_members n m e
-    subst m
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | e | e
+  · subst m
     exact (ne (((ds_restrict_iff_l I ha hb.1).mpr sub).eq hZF.1 ((ds_restrict_iff_l I hb hb.1).mpr (fun _ => id)))).elim
   · exact e
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) m (nm m e)).elim
@@ -649,8 +647,8 @@ theorem split_iter_length_l (hZF : M.Models ZF) {ω A J U L R F a H} (hω : M.Is
     have hkm := split_grow_l I hZF hω hJ hs hk hm' hcf hbf (step c b (hH.2.2 n j c b hj hnc hb))
     have hnk := ih c k hnc hcf
     have hnm : M.mem n m := by
-      rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn k hk with e | e | e
-      · exact (hZF.1.eq_of_same_members n k e).symm ▸ hkm
+      rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hk with e | e | e
+      · exact e.symm ▸ hkm
       · exact ((hω.isOrdinal (ZF.modelsKP hZF)).mem hm').transitive k hkm n e
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) k (hnk k e)).elim
     exact fun i hi => ((hj i).mp hi).elim
@@ -690,15 +688,15 @@ theorem split_fusion_l (hZF : M.Models ZF) {ω A J U L R F a H} (hω : M.IsOmega
       obtain_dep ⟨_, _, hcf⟩ := nodes hc
       have lift {b c} (h : M.MemberSubset b c) {v} (hv : M.PairMember I i v b) : M.PairMember I i v c :=
         hv.elim fun p hp => ⟨p, hp.1, h p hp.2⟩
-      rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (hH.1.input_mem_of_pairMember hb) m (hH.1.input_mem_of_pairMember hc) with e | e | e
-      · have eqn := hH.1.1.2 m b c (hZF.1.eq_of_same_members n m e ▸ hb) hc
+      rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 (hH.1.input_mem_of_pairMember hb) (hH.1.input_mem_of_pairMember hc) with e | e | e
+      · have eqn := hH.1.1.2 m b c (e ▸ hb) hc
         exact hcf.1.2 i v w (eqn ▸ hv) hw
       · exact hcf.1.2 i v w (lift (inc n m b c e hb hc) hv) hw
       · exact hbf.1.2 i v w hv (lift (inc m n c b e hc hb) hw)
     · rintro ⟨v, hv⟩
       obtain_dep ⟨n, b, hb, hv⟩ := (pair i v).mp hv
       obtain_dep ⟨m, hm, hbf⟩ := nodes hb
-      exact hω.transitive (ZF.modelsKP hZF) m hm i (hbf.input_mem_of_pairMember hv)
+      balance [hω.transitive, ZF.modelsKP, hbf.input_mem_of_pairMember]
   refine ⟨f, ff, union, fun s hs hsf => ?_⟩
   obtain_dep ⟨n, hn, hsn⟩ := (hA s).mp hs
   obtain_dep ⟨b, _, hb⟩ := hH.1.2.2 n hn
@@ -739,7 +737,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem pw_pre_l (hZF : M.Models ZF) {ω A J U L R a x} (hω : M.IsOmega ω)
     (hs : Split_d I ω A J U L R) (ha : M.mem a U) (h : Pw_d I ω J U L R a x) : Pre_d I ω J a x := by
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-  exact h z a hzω ((walk_zero_l I hZF hω hs ha hz).mpr rfl)
+  balance [h, ((walk_zero_l I hZF hω hs ha hz).mpr rfl)]
 
 theorem ws_of_pre_l (hE : Extensional M) {ω A J U L R a b x} (hJ : Npair_d I ω J)
     (hs : Split_d I ω A J U L R) (hx : M.IsSetFunction I x)

@@ -37,7 +37,7 @@ theorem rt_tuple_unique_l (hE : Extensional M) {n} {e : Fin (n + 1) → M.Domain
     obtain_dep ⟨r, hr, hp⟩ := hp
     obtain_dep ⟨s, hs, hq⟩ := hq
     have he := ih hp hq; subst s
-    exact kpair_unique_l M hE hr hs
+    balance [kpair_unique_l]
 
 theorem rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Domain) : ∃ p, Rt_tuple_d e p := by
   induction n with
@@ -46,6 +46,17 @@ theorem rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Domain)
     obtain ⟨q, hq⟩ := ih (fun i => e i.succ)
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total (e 0) q
     exact ⟨p, q, hp, hq⟩
+
+/-- 有限记录的各坐标在 rudimentary 闭集内时，记录本身也在。 -/
+theorem rd_tuple_mem_l (k : M.Models KP) {C : M.Domain} (cl : Rd_closed_d C)
+    {n} {v : Fin (n+1) → M.Domain} {w : M.Domain} (h : Rt_tuple_d v w) (inside : ∀ j, M.mem (v j) C) :
+    M.mem w C := by
+  induction n generalizing w with
+  | zero => exact h ▸ inside 0
+  | succ n ih =>
+    obtain ⟨p, hp, tail⟩ := h
+    have pC := ih tail (fun j => inside j.succ)
+    exact cl .opair (v 0) p (v 0) (inside 0) pC (inside 0) w (rd_opair_value_l k.1 hp)
 
 noncomputable abbrev Rt_env (U : M.Domain) (n : Nat) := Fin (n + 1) → {x : M.Domain // M.mem x U}
 

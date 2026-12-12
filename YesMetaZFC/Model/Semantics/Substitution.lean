@@ -167,9 +167,9 @@ theorem pullback_comp {b f b' f' b'' f''}
       | map γ δ =>
           apply Env.ext
           · intro s i
-            exact Term.eval_substitute ρ (.map α β) (γ i)
+            balance [Term.eval_substitute, γ]
           · intro s i
-            exact Term.eval_substitute ρ (.map α β) (δ i)
+            balance [Term.eval_substitute, δ]
 
 variable {V : Type y} (L : Pr_ops (σ := σ) ℳ.Carrier V)
 

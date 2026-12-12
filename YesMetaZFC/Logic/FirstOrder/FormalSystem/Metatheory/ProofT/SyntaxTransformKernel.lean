@@ -9,6 +9,7 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxCanonica
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxTransform
 open Nonlogical.BasicSetTheory NatPacket IntrinsicQuotation
 open _root_.YesMetaZFC.Automation.ObjectHorn
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 mutual
@@ -120,33 +121,21 @@ theorem formula_substitute {sb sf tb tf : SetContext} (mode parameter : Nat) (hM
     formula mode depth parameter (SyntaxEncode.formula input) =
       some (treeValue (SyntaxEncode.formula (input.substituteMapped (boundLift bs depth) (freeLift fs depth)))) := by
   cases hInput : input with
-  | falsum => simp [SyntaxEncode.formula, leaf, formula, Formula.substituteMapped, hMode]
-  | truth => simp [SyntaxEncode.formula, leaf, formula, Formula.substituteMapped, hMode]
-  | rel symbol args =>
-    simp only [SyntaxEncode.formula, leaf, formula, Formula.substituteMapped]
-    rw [arguments_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) args]
-    simp [nodeValue, listValue]
-  | equal left right =>
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    rw [term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) left,
-      term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) right]
-    simp
-  | neg body =>
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    rw [formula_substitute mode parameter hMode bs fs hb hf depth body]
-    simp
-  | conj left right | disj left right | imp left right | iff left right =>
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    rw [formula_substitute mode parameter hMode bs fs hb hf depth left,
-      formula_substitute mode parameter hMode bs fs hb hf depth right]
-    simp
-  | forallE sort body | existsE sort body =>
+  | falsum | truth => exact ite_eq_left hMode
+  | rel _ args =>
+    refine read_m (arguments_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) args) ?_
+    simp [SyntaxEncode.formula, Formula.substituteMapped, leaf, nodeValue, listValue]
+  | equal l r =>
+    exact read_m (term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) l)
+      (read_m (term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) r) rfl)
+  | neg p =>
+    exact read_m (formula_substitute mode parameter hMode bs fs hb hf depth p) rfl
+  | conj l r | disj l r | imp l r | iff l r =>
+    exact read_m (formula_substitute mode parameter hMode bs fs hb hf depth l)
+      (read_m (formula_substitute mode parameter hMode bs fs hb hf depth r) rfl)
+  | forallE sort p | existsE sort p =>
     cases sort
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    have hBody := formula_substitute mode parameter hMode bs fs hb hf (depth + 1) body
-    dsimp only [extend, boundLift, freeLift] at hBody
-    rw [hBody]
-    simp
+    exact read_m (formula_substitute mode parameter hMode bs fs hb hf (depth + 1) p) rfl
 termination_by sizeOf (SyntaxEncode.formula input)
 decreasing_by all_goals simp_all [SyntaxEncode.formula]; all_goals omega
 

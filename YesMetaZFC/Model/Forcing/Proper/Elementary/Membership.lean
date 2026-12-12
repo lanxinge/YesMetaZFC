@@ -79,7 +79,7 @@ theorem selem_entry_witness_l (hZF : M.Models ZF) {ω d N S F p} (hω : M.IsOmeg
   have hsX : M.mem s X := by
     obtain_dep ⟨r, hr, hrF⟩ := hs
     obtain_dep ⟨t, htr, hst⟩ := (kpair_union_l M hr s).mpr (Or.inl rfl)
-    exact hX t (hX r (hX F (hS.subset F hF) r hrF) t htr) s hst
+    balance [hX, (hX r (hX F (hS.subset F hF) r hrF) t htr)]
   obtain_dep ⟨t, ht⟩ := selem_witness_l I hZF hω hS h φ ρ η (Fin.cases rfl (fun _ => rfl))
     ⟨⟨s, hsX⟩, (hφ ⟨s, hsX⟩).mpr hs⟩
   exact ⟨t.val, t.property, (hφ ⟨t.val, hS.subset t.val t.property⟩).mp ht⟩
@@ -101,7 +101,7 @@ theorem selem_entry_value_l (hZF : M.Models ZF) {ω d N S F p q} (hω : M.IsOmeg
   have hqX : M.mem q X := by
     obtain_dep ⟨r, hr, hrF⟩ := hpq
     obtain_dep ⟨t, htr, hqt⟩ := (kpair_union_l M hr q).mpr (Or.inr rfl)
-    exact hX t (hX r (hX F (hS.subset F hF) r hrF) t htr) q hqt
+    balance [hX, (hX r (hX F (hS.subset F hF) r hrF) t htr)]
   obtain_dep ⟨s, hs⟩ := selem_witness_l I hZF hω hS h φ ρ η (Fin.cases rfl (fun _ => rfl))
     ⟨⟨q, hqX⟩, (hφ _).mpr hpq⟩
   exact (hf p s.val q ((hφ _).mp hs) hpq) ▸ s.property

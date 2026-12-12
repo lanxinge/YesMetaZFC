@@ -19,7 +19,7 @@ theorem ft_support_mem_l (hZF : M.Models ZF) {δ V a Y : M.Domain}
   apply (ZF.v_unfold_l I hZF hV Y).mpr
   refine ⟨β, W, hβ, hw, fun x hx => ?_⟩
   obtain_dep ⟨z, hz, hxz⟩ := (union x).mp hx
-  exact v_transitive_l I hw z (sub z hz) x hxz
+  balance [v_transitive_l, sub]
 
 /-- 每个条件都有支撑包含指定 X 的实际平稳加强，并保持原秩界。 -/
 theorem ft_support_refine_l (hZFC : M.Models ZFC) {ω δ V X a : M.Domain}

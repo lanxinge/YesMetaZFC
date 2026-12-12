@@ -237,7 +237,7 @@ theorem co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R κ
     have tα := ord.transitive i iα t ti
     have il : Rd_entry_d i l T := by
       rcases (hα i).mp iα with lt | eq
-      · exact linear i l lα lt
+      · balance [linear]
       · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l lα
     have tl : M.mem t l := by
       rcases (hα i).mp iα with lt | eq
@@ -325,6 +325,6 @@ theorem co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R κ
     exact eq.symm ▸ iu
   · intro i U iD iu
     obtain_dep ⟨iα,t,h⟩ := (ds i).mp iD
-    exact owned i t U iα h iu
+    balance [owned]
 
 end YesMetaZFC.SetTheory.Pmax

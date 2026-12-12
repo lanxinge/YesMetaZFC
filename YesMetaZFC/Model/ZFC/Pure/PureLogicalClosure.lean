@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.ZFC.Pure.PureAllSchemaStage
 
 /-! # 基础逻辑公理集合及内部闭包
@@ -39,18 +40,18 @@ theorem base_condition_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier
     membership ℳ code (PureAllSchemaStage.value hℳ .equalitySubstitution) ∨
     membership ℳ code (PureAllSchemaStage.oldValue hℳ .equalityReflexivity) at h
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .implicationDistribution code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .selfImplication code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .weakening code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .contradiction code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .classical code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .explosion code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .caseAnalysis code h
-  · exact PureAllSchemaStage.member_bounded hℳ .specialization code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .quantifierDistribution code h
-  · exact PureAllSchemaStage.member_bounded hℳ .vacuousQuantifier code h
-  · exact PureAllSchemaStage.member_bounded hℳ .equalitySubstitution code h
-  · exact PureAllSchemaStage.old_member_bounded hℳ .equalityReflexivity code h
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
+  · balance [PureAllSchemaStage.member_bounded]
+  · balance [PureAllSchemaStage.member_bounded]
+  · balance [PureAllSchemaStage.old_member_bounded]
 
 theorem base_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
     (h : baseMember.satisfies (templateEnv (.cons code .nil))) : membership ℳ code (PureNaturalInduction.omega hℳ) :=
@@ -58,8 +59,8 @@ theorem base_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
 
 theorem base_functional (hℳ : Theory.Models ℳ theory) :
     ∃ output : Carrier ℳ, baseGraph.satisfies (templateEnv (.cons output .nil)) ∧
-      ∀ other, baseGraph.satisfies (templateEnv (.cons other .nil)) → other = output :=
-  PureSeparation.bounded_functional hℳ baseMember .nil (PureNaturalInduction.omega hℳ) (base_bounded hℳ)
+      ∀ other, baseGraph.satisfies (templateEnv (.cons other .nil)) → other = output := by
+  balance [PureSeparation.bounded_functional, PureNaturalInduction.omega, base_bounded]
 
 theorem base_correct (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
     baseGraph.satisfies (templateEnv (.cons output .nil)) ↔
@@ -91,7 +92,7 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (state code : Carrier ℳ
       baseCondition.satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s]) ∨
         ∃ source index, membership ℳ source state ∧ Closure hℳ source index code := by
   apply (openFormula_correct (E hℳ) (PureAllSchemaStage.realizes hℳ) generation (.cons code (.cons state .nil))).trans
-  exact generation_satisfaction (E hℳ).model state code
+  balance [generation_satisfaction, (E hℳ).model]
 
 theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (code : Carrier ℳ) :
@@ -118,8 +119,8 @@ theorem universal_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
   have hTranslate : openFormula PureAllSchemaStage.interpretation claim = openFormula PureSyntaxStage.interpretation claim :=
     openFormula_congr PureSyntaxStage.interpretation PureAllSchemaStage.interpretation.function PureAllSchemaStage.interpretation.relation
       PureSyntaxStage.functionCovered PureSyntaxStage.relationCovered
-      (by intro symbol h; cases symbol <;> first | rfl | contradiction)
-      (by intro symbol h; cases symbol <;> first | rfl | contradiction) claim rfl
+      (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
+      (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) claim rfl
   rw [hTranslate,syntax_map_values] at hNew
   have hResult := hNew.mp hPure
   change membership ℳ _ ((PureAllSchemaStage.expansion hℳ).function .omega .nil) at hResult
@@ -142,12 +143,12 @@ theorem body_bounded (hℳ : Theory.Models ℳ theory) (state code : Carrier ℳ
     (h : PureLeastFixedPoint.Holds body .nil state code) : membership ℳ code (PureNaturalInduction.omega hℳ) := by
   rcases (body_correct hℳ state code).mp h with h | ⟨source,index,_,hClosure⟩
   · exact base_condition_bounded hℳ code h
-  · exact closure_bounded hℳ source index code hClosure
+  · balance [closure_bounded]
 
 theorem logical_functional (hℳ : Theory.Models ℳ theory) :
     ∃ output : Carrier ℳ, logicalGraph.satisfies (templateEnv (.cons output .nil)) ∧
-      ∀ other, logicalGraph.satisfies (templateEnv (.cons other .nil)) → other = output :=
-  PureLeastFixedPoint.functional hℳ body .nil (PureNaturalInduction.omega hℳ) (body_bounded hℳ)
+      ∀ other, logicalGraph.satisfies (templateEnv (.cons other .nil)) → other = output := by
+  balance [PureLeastFixedPoint.functional, PureNaturalInduction.omega, body_bounded]
 
 theorem logical_fixed (hℳ : Theory.Models ℳ theory) {output : Carrier ℳ}
     (h : logicalGraph.satisfies (templateEnv (.cons output .nil))) (code : Carrier ℳ) :

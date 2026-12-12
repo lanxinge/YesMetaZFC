@@ -71,9 +71,9 @@ theorem rs_restrict_model_l (hZF : M.Models ZF) {ω c X R D U o G p C T : M.Doma
   refine_pack ⟨P, V, hP, hV, hv, rp_change_filter_l I model ?_ ?_⟩
   · intro f g hf hg
     obtain_dep ⟨A, hAX, ha⟩ := sc_equalizer_l I hZF hω hX hm theory hD (sf f hf) ((hG g).mp hg).1
-    exact transfer _ A hAX ha
+    balance [transfer]
   · intro f g hf hg
     obtain_dep ⟨A, hAX, ha⟩ := sc_member_trace_l hZF hω hX hm theory hD (sf f hf) (sf g hg)
-    exact transfer _ A hAX ha
+    balance [transfer]
 
 end YesMetaZFC.SetTheory.Internal

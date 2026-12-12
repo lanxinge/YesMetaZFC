@@ -22,8 +22,7 @@ theorem wi_request_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ r u : Term d) 
     Formula.satisfies η (wi_request_tree_m ω a A S o s₀ r u) ↔
       Wi_request_tree_d hZF
         (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)
-        (r.eval η) (u.eval η) := by
-  exact wi_request_tree_read_l hZF η ω a A S o s₀ r u
+        (r.eval η) (u.eval η) := by balance [wi_request_tree_read_l]
 
 set_predicate Wi_select_tree_native_d / wi_select_tree_m (ω a A S o s₀ Z u₀ r u) in M using hZF, hZF.1 satisfies wi_select_tree_read_l :=
   ⟪wi_request_tree_sat_l(ω, a, A, S, o, s₀, r, u) ∨
@@ -38,8 +37,7 @@ theorem wi_select_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ Z u₀ r u : Te
       (u.eval η = u₀.eval η ∧ ¬ ∃ v, M.mem v (Z.eval η) ∧
         Wi_request_tree_d hZF
           (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)
-          (r.eval η) v) := by
-  exact wi_select_tree_read_l hZF η ω a A S o s₀ Z u₀ r u
+          (r.eval η) v) := by balance [wi_select_tree_read_l]
 
 /-! 强选择器的具体 ZFC 出口。 -/
 theorem wi_selector_tree_exists_l (hZFC : M.Models ZFC)
@@ -156,7 +154,7 @@ theorem wi_strategy_tree_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀
     have sat : φ.denote ρ F ↔ Wi_position_d Ω Z F := readₛ wi_position_sat_l hZF.1 ..
     refine (ds F).trans ⟨fun hh => sat.mp hh.2, fun hh => ⟨?_, sat.mpr hh⟩⟩
     obtain_dep ⟨α, _, hα, _, ff⟩ := hh
-    exact ZFC.h_function_l hZFC hω hχ hωχ hZ (zt Ω hΩZ α hα) (fn0_function_l (ZF.modelsKP hZF) ff)
+    balance [ZFC.h_function_l, (zt Ω hΩZ α hα), (fn0_function_l (ZF.modelsKP hZF) ff)]
   have total F (hf : M.mem F D) : ∃ B, Wi_public_d hZF o Ψ Z F B := by
     obtain_dep ⟨α, ξ, hα, succ, ff⟩ := (domain F).mp hf
     have hαZ := zt Ω hΩZ α hα
@@ -297,7 +295,7 @@ theorem wi_run_wins_tree_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G�
       have get i s (hs : Rd_entry_d i s H) : Wi_reply_tree_d hZF' ω a A S o s₀ Ψ F R i s := by
         have read := (rh.2 i s).mp hs
         obtain_dep ⟨J, rj, drive⟩ := run.2 i (sub i read.1) s read.2
-        exact answer (sub i read.1) rj ((sat i).mp (ih i read.1) J rj) drive
+        balance [answer, ((sat i).mp (ih i read.1) J rj), sub, read.1]
       refine ⟨fn0_of_function_l (ZF.modelsKP hZF') (rh.isSetFunctionFromTo run.1.2 sub), ?_, ?_⟩
       · intro i s hs
         obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, β, T, Q, G, P, hβ, pack, state, _⟩ := get i s hs
@@ -349,7 +347,7 @@ theorem it_nice_weakly_iterable_tree_l {ω c X R K θ a A S π : M.Domain}
   refine_pack ⟨Ω, Z, D, Γ, hΩ, a, A, S, o, s₀, Ψ, α₀, T₀, Q₀, G₀, P₀,
     ho, hα₀, pack₀, root, hc, strategy, ?_, ?_⟩
   · intro t d Y W T Q G E L pack nice my yt cy
-    exact pack.mem_l hZFC hω hχ hωχ hZ hωZ nice my cy
+    balance [pack.mem_l]
   · intro β within F moves
     have hb : M.IsOrdinal β := within.elim (fun eq => eq.symm ▸ hΩ.1) hΩ.1.mem
     have hbZ : M.mem β Z := within.elim (fun eq => eq.symm ▸ hΩZ) (zt Ω hΩZ β)

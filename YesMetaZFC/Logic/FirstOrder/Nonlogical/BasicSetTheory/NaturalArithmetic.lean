@@ -484,24 +484,13 @@ theorem natural_addition_definition_instance_derives
     natural_addition_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons result
-      (VariableSubstitution.cons right
-        (VariableSubstitution.cons left VariableSubstitution.empty))
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [natural_addition_definition_axiom, body] using
-        natural_addition_axiom_derives)
-  simpa [body, τ, natural_addition_definition_instance,
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons result (.cons right (.cons left .nil)))
+    (by simpa [natural_addition_definition_axiom, body] using
+      natural_addition_axiom_derives)
+  simpa only [subst_free, body, natural_addition_definition_instance,
     natural_addition_spec, natural_addition_bound_graph_condition,
-    natural_addition_graph_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+    natural_addition_graph_condition] using hInstance
 
 private theorem natural_multiplication_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_multiplication_theory]
@@ -519,25 +508,14 @@ theorem natural_multiplication_definition_instance_derives
     natural_multiplication_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons result
-      (VariableSubstitution.cons right
-        (VariableSubstitution.cons left VariableSubstitution.empty))
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [natural_multiplication_definition_axiom, body] using
-        natural_multiplication_axiom_derives)
-  simpa [body, τ, natural_multiplication_definition_instance,
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons result (.cons right (.cons left .nil)))
+    (by simpa [natural_multiplication_definition_axiom, body] using
+      natural_multiplication_axiom_derives)
+  simpa only [subst_free, body, natural_multiplication_definition_instance,
     natural_multiplication_spec,
     natural_multiplication_bound_graph_condition,
-    natural_multiplication_graph_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+    natural_multiplication_graph_condition] using hInstance
 
 private theorem natural_exponentiation_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_exponentiation_theory]
@@ -555,25 +533,14 @@ theorem natural_exponentiation_definition_instance_derives
     natural_exponentiation_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons result
-      (VariableSubstitution.cons exponent
-        (VariableSubstitution.cons base VariableSubstitution.empty))
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [natural_exponentiation_definition_axiom, body] using
-        natural_exponentiation_axiom_derives)
-  simpa [body, τ, natural_exponentiation_definition_instance,
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons result (.cons exponent (.cons base .nil)))
+    (by simpa [natural_exponentiation_definition_axiom, body] using
+      natural_exponentiation_axiom_derives)
+  simpa only [subst_free, body, natural_exponentiation_definition_instance,
     natural_exponentiation_spec,
     natural_exponentiation_bound_graph_condition,
-    natural_exponentiation_graph_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+    natural_exponentiation_graph_condition] using hInstance
 
 /-! ## Gödel 配数定义合同 -/
 
@@ -593,23 +560,12 @@ theorem godel_pairing_definition_instance_derives
     godel_pairing_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons right
-        (VariableSubstitution.cons left VariableSubstitution.empty))
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [godel_pairing_definition_axiom, body] using
-        godel_pairing_core_axiom_derives)
-  simpa [body, τ, godel_pairing_definition_instance,
-    godel_pairing_condition, natural_leq_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons candidate (.cons right (.cons left .nil)))
+    (by simpa [godel_pairing_definition_axiom, body] using
+      godel_pairing_core_axiom_derives)
+  simpa only [subst_free, body, godel_pairing_definition_instance,
+    godel_pairing_condition, natural_leq_condition] using hInstance
 
 /-- 两个自然数的配数仍属于 `ω`。 -/
 theorem godel_pairing_mem_omega
@@ -622,9 +578,8 @@ theorem godel_pairing_mem_omega
     (godel_pairing_definition_instance_derives
       (Γ := Γ) left right godel_pairₘ(left, right))
     (FirstOrder.Derives.conj_intro hLeft hRight)
-  have hCondition := FirstOrder.Derives.iff_elim_left hDefinition
-    (Metatheory.Derives.equality_refl godel_pairₘ(left, right))
-  exact FirstOrder.Derives.conj_elim_left hCondition
+  balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left hDefinition,
+    Metatheory.Derives.equality_refl]
 
 /-- 任意包含配数核心公理的理论都保持自然数对配数封闭。 -/
 theorem godel_pairing_mem_omega_of_extends

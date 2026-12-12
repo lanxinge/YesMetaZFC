@@ -183,8 +183,7 @@ theorem smap_h_rank_restriction_l (hZFC : M.Models ZFC)
       ∃ k, M.mem k Y ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) k j B := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨f, hf, bij⟩ := ep_h_rank_enumeration_l hZFC source.omega hχ hωχ hX source.cardinal_mem hωκ hr hs hB
-  exact smap_small_restriction_l hZF source target hm hn hj hp res
-    (v_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hB) hf bij
+  balance [smap_small_restriction_l, v_transitive_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -264,7 +263,6 @@ theorem Er_level_d.restriction_l (hZF : M.Models ZF)
     (h : Er_level_d X κ B) : M.mem B Y ∧
       ∃ k, M.mem k Y ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) k j B := by
   obtain_dep ⟨_, f, _, hf, iso⟩ := h.code
-  exact smap_small_restriction_l hZF source target hm hn hj hp res iso.transitive hf
-    (iso.bijection_l (ZF.modelsKP hZF))
+  balance [smap_small_restriction_l, iso.bijection_l, iso.transitive]
 
 end YesMetaZFC.SetTheory.LargeCardinal

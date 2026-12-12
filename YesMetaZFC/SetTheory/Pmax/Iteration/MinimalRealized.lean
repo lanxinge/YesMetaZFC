@@ -205,7 +205,7 @@ theorem il_min_realized_false_l {ω N c R : M.Domain}
   have cert := seed
   obtain_dep ⟨_,_,_,_,_,_,_,_,oκ,union,_,_,_,_,_,_,_,_,rootL,P,bd⟩ := cert
   have eqκ : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (union x).trans ((il_ideal_union_l ideal.1 points) x).symm)
-  have eqω : (s 0).val = ω := Z.1.eq_of_same_members _ _ fun x => ⟨w.2 ω hw.1 x,hw.2 _ w.1 x⟩
+  have eqω : (s 0).val = ω := w.eq_l Z.1 hw
   have wEq : s 0 = ⟨ω,wN⟩ := Subtype.ext eqω
   obtain_dep ⟨_,kpD,thD,uD⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed rootL
   have hwF := il_aux_omega_image_l K wf W.1 e ei ef hw

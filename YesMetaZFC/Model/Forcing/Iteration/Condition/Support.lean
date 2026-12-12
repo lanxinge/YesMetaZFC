@@ -28,7 +28,7 @@ theorem supp_size_subset_l (hZF : M.Models ZF) {k ω D E} (hD : Supp_size_d I k 
   | true =>
     obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I hED
     obtain ⟨g, hg⟩ := hD
-    exact ZF.exists_compositionInjection hZF I hf hg
+    balance [ZF.exists_compositionInjection]
 
 theorem row_supp_empty_l (hZF : M.Models ZF) {ω e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (k : Bool) :
     Row_supp_d I k ω e := by
@@ -36,8 +36,8 @@ theorem row_supp_empty_l (hZF : M.Models ZF) {ω e} (hω : M.IsOmega ω) (he : �
     fun ⟨s, v, _, hv⟩ => False.elim (he v hv)⟩
   refine ⟨e, hd, ?_⟩
   cases k with
-  | false => exact ZF.finite_empty_l I hZF hω he
-  | true => exact ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he)
+  | false => balance [ZF.finite_empty_l]
+  | true => balance [ZF.finite_countable_l, ZF.finite_empty_l]
 
 /-- 追加后的支撑是原支撑，或原支撑添加当前索引。 -/
 theorem row_append_supp_l (hZF : M.Models ZF) {k ω α t p s q} (hω : M.IsOmega ω)
@@ -60,7 +60,7 @@ theorem row_append_supp_l (hZF : M.Models ZF) {k ω α t p s q} (hω : M.IsOmega
         exact ((row_append_entry_l M hh i a).mp ha).elim (fun hi => Or.inl ((hD i).mpr ⟨a, hi⟩)) (fun hi => Or.inr hi.2.1)
     refine ⟨E, he, ?_⟩
     cases k with
-    | false => exact ZF.finite_insert_l I hZF hω hd hE
+    | false => balance [ZF.finite_insert_l]
     | true => exact ZF.countable_insert_l I hZF hω hd hE
 
 theorem row_restrict_supp_l (hZF : M.Models ZF) {k ω p q β}

@@ -215,7 +215,7 @@ theorem oc_fn_club_l (hZF : M.Models ZF) {ω κ F : M.Domain}
       exact (hα y).mpr ⟨γ, hγran, (hκ.isCardinal.1.mem hγκ).transitive x hxγ y hy⟩
     have hαOrd : M.IsOrdinal α :=
       Structure.IsOrdinal.of_transitive_subset (hκ.isCardinal.1.mem hbκ) hαb hαTrans
-    have hακ : M.mem α κ := ordinal_down_l hKP hαOrd hκ.isCardinal.1 hαb hbκ
+    have hακ : M.mem α κ := by balance [ordinal_down_l, hκ.isCardinal.1]
     obtain_dep ⟨z, hz, _⟩ := hω.1.1
     have hβ₀ran : M.mem β₀ ran := (hran β₀).mpr ⟨z, hg₀ z hz⟩
     have hβα : M.mem β α := (hα β).mpr ⟨β₀, hβ₀ran, hββ₀⟩

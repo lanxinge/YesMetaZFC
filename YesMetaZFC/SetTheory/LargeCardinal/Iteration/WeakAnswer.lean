@@ -90,7 +90,7 @@ theorem Wi_state_d.limit_l {ω α T Q G a A S P : M.Domain}
     rcases (gs i α j).mp hj with hj | ⟨_, ⟨eq, _⟩ | hj⟩
     · exact (no (h.diagram.order.bound i α (h.diagram.map_bound_l hZF hj)).2).elim
     · exact (no (eq ▸ (h.returns.domain i).mpr ⟨f, hf⟩)).elim
-    · exact squares i f j hf hj
+    · balance [squares]
   obtain_dep ⟨P', state, ps⟩ := h.append_l hZF hβ diagram (fun i j hij => (us i j).mpr (Or.inl hij))
     (fun i hi => (us i α).mpr (Or.inr ⟨rfl, Or.inr hi⟩)) qs old mn ready cn hs square
   refine_pack ⟨β, U, Q', G', P', c, N, W, H, σ, state,
@@ -329,12 +329,12 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
     · intro i f hf x y hxy
       obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (edge i i f).mp hf
       obtain_dep ⟨_, _, st⟩ := read hs pack
-      exact st.diagram.identity i f hf x y hxy
+      balance [st.diagram.identity]
     · intro i j k f g h hf hg hh x y z hxy hyz
       obtain_dep ⟨β, U, Q', G', P', hβ, hk', st⟩ := stage k (bounds hg).2.1
       have g' := gold hk' st hβ.predecessor_mem hg
       have hj := (st.diagram.order.bound j k (st.diagram.map_bound_l hZF g')).1
-      exact st.diagram.comp i j k f g h (gold hk' st hj hf) g' (gold hk' st hβ.predecessor_mem hh) x y z hxy hyz
+      balance [st.diagram.comp, gold, hβ.predecessor_mem]
   obtain_dep ⟨o, ho⟩ := limit.2.1
   obtain_dep ⟨_, _, _, _, _, _, _, first⟩ := stage o ho
   refine_pack ⟨T, Q, G, P, ⟨⟨diagram, fun i j hj hij => (ts i j).mpr ⟨limit.1.transitive j hj i hij, hj, Or.inr hij⟩,
@@ -342,7 +342,7 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
   · intro i c X R hc pair
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
     obtain_dep ⟨_, _, st⟩ := read hs pack
-    exact st.count i c X R hc pair
+    balance [st.count]
   · intro i f c X R hf hc mx
     obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i ((pdom i).mpr ⟨f, hf⟩)
     exact st.returns.elementary i f c X R ((pold hi' st hβ.predecessor_mem).mp hf) ((qold hi' st hβ.predecessor_mem).mp hc) mx

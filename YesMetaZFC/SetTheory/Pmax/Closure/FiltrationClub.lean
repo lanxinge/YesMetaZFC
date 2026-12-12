@@ -202,7 +202,7 @@ private theorem cl_filtration_capture_l (K : M.Models KP) {ω κ θ U T A : M.Do
   refine ⟨j,B,jb,fun y ya => ?_⟩
   obtain_dep ⟨i,_,yi⟩ := fn.2.1 y ya
   obtain_dep ⟨C,_,ic,yc⟩ := (sat y i).mp (read y i yi)
-  exact d.inc i j C B (cap y i yi) ic jb y yc
+  balance [d.inc, cap]
 
 private set_predicate Cl_stage_compare_d / cl_stage_compare_m (U V F G D κ i j) in M :=
   ⟪i ∈ j ∧ (∀ δ ∈ κ, rd_entry0_sat_l(i,δ,D) → δ ∈ j) ∧
@@ -268,7 +268,7 @@ theorem cl_filtration_club_l (K : M.Models KP) (sep : Sep_schema_d M)
     exact ⟨t,atI j t ji jt,(sat j t).mp (read j t jt)⟩
   refine ⟨li,fun j δ ji jδ => ?_,fun A B iA iB => ?_⟩
   · obtain_dep ⟨t,ti,h⟩ := small ji
-    exact li.1.transitive t ti δ (h.2.1 δ (d.bound_l jδ).2 jδ)
+    balance [li.1.transitive, h.2.1, (d.bound_l jδ).2]
   apply K.1.eq_of_same_members A B
   intro y
   constructor

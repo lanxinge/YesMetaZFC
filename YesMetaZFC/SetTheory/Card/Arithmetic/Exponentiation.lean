@@ -365,8 +365,7 @@ theorem monotone_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
   rcases ZF.exists_compositionInjection hZF 𝕀
       hFirstPowerMap.1 hSpaceInjection with
     ⟨toSecondSpace, hToSecondSpace⟩
-  exact ZF.exists_compositionInjection hZF 𝕀
-    hToSecondSpace hSecondPowerMap.1
+  balance [ZF.exists_compositionInjection, hSecondPowerMap.1]
 /-- `(3.9)`：非空的较小指数不大于较大指数时，基数指数保持单调。 -/
 theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -418,9 +417,7 @@ theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models Se
         ∃ value, ℳ.mem value secondBaseSet
     · rcases hSecondBaseNonempty with
         ⟨defaultValue, hDefaultValue⟩
-      exact ZF.exists_functionSpaceExtensionInjection
-        hZF 𝕀 hFirstSpace hSecondSpace
-        hDomainMap hBaseMap.1 hDefaultValue
+      balance [ZF.exists_functionSpaceExtensionInjection, hBaseMap.1]
     · have hFirstBaseEmpty :
           ∀ value, ¬ ℳ.mem value firstBaseSet := by
         intro value hValue
@@ -459,8 +456,7 @@ theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models Se
   rcases ZF.exists_compositionInjection hZF 𝕀
       hFirstPowerMap.1 hSpaceInjection with
     ⟨toSecondSpace, hToSecondSpace⟩
-  exact ZF.exists_compositionInjection hZF 𝕀
-    hToSecondSpace hSecondPowerMap.1
+  balance [ZF.exists_compositionInjection, hSecondPowerMap.1]
 /-- `(3.10)`：任意基数的零次幂等于一。 -/
 theorem zero_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)

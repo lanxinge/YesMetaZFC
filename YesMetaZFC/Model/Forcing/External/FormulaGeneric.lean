@@ -49,7 +49,7 @@ theorem val_formula_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
     cases ts.eval ρ with | cons G ts =>
       cases ts with | cons H ts =>
         cases ts
-        exact val_mem_iff_l 𝔹 U hU G.1 H.1 (hN _ _ G.2 H.2)
+        balance [val_mem_iff_l, hN, G.2, H.2]
   | neg φ ih => exact (neg_mem_iff_l U hU _).trans (not_congr (ih ρ h))
   | conj φ ψ ih jh =>
     exact (meet_mem_iff_l U _ _).trans (and_congr (ih ρ h.1) (jh ρ h.2))

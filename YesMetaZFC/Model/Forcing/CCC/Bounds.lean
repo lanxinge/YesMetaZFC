@@ -127,7 +127,7 @@ theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
     · have hq := (hgq hy).1
       exact hu hy hv ⟨q, below_refl_l O hq.1 hq.2.1, O.refl q hq.1⟩
   obtain_dep ⟨F, hF⟩ := hc A hanti
-  exact ZF.exists_compositionInjection hZF I hginj hF
+  balance [ZF.exists_compositionInjection hZF I]
 
 variable (hZFC : M.Models ZFC) {U : M.Domain → Prop} (hU : Generic_d M B R z U)
 local_alias "E" => extension_l M (ZFC.models_zf_l hZFC) B R z U
@@ -239,8 +239,7 @@ theorem ccc_infinite_cardinal_l {ω κ b} (hω : M.IsOmega ω) (hc : Ccc_d M I �
     (E).IsInfiniteCardinal J (e ω) (e κ) := by
   let hZF := ZFC.models_zf_l hZFC
   have hE := preserves_zf_l O hZF hU
-  have hωE := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
+  have hωE := image_omega_kp_l e hi he hZF (ZF.modelsKP hE) hω
   have hωc := ZF.omega_cardinal_l J hE hωE
   obtain_dep ⟨g, hg⟩ := hκ.2
   have hgE := image_injection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hg

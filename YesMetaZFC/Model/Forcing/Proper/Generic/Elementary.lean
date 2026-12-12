@@ -35,8 +35,7 @@ theorem ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega ω)
       ∀ i s, Entry_d M i s t → Name_d M B s ∧
         ∀ x, Entry_d E (e i) x f → Qval_d M B R z U s x := by
   have hE := preserves_zf_l O hZF hU
-  have hw : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF
-    (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
+  have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   obtain_dep ⟨S, hS⟩ := ng_source_exists_l M hZF B N
   obtain_dep ⟨F, _, hF⟩ := ng_graph_l O hZF hU (hU.proper b hb).1
     (fun s hs => ((hS s).mp hs).2) e hv
@@ -201,8 +200,7 @@ theorem ng_elementary_l {b ω X u w μ C T S D K L N q}
       (E).IsOmega v ∧ Smem_d J c Y A ∧ Ssub_d J c d Y A Z H ∧ Selem_d J v c d := by
   have hE := preserves_zf_l O hZF hU
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
-  have hωE : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF
-    (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
+  have hωE : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have hCE := image_scode_l hZF hE e hi he hω hωE hC
   obtain ⟨Y, hμY⟩ := name_value_l (R := R) (z := z) (U := U) hμ.1
   have hY := ng_value_l O hZF hU hμ hμY

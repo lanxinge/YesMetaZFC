@@ -160,7 +160,7 @@ theorem Ag_game_d.image_l {ω X Q T D P A F R : M.Domain}
     ?_,image_fseq_l hM hN j inj full hw hw' game.space,?_⟩
   · intro E hE
     obtain ⟨D,hD,rfl⟩ := (full _ E).mp hE
-    exact image_global_dense_l hM hN.1 j inj full (game.dense D hD)
+    balance [image_global_dense_l, game.dense, hN.1]
   · intro a
     constructor
     · intro ha

@@ -62,7 +62,7 @@ theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
     let ρ := stage_env_l M τ ν σ t
     let η := stage_env_l E D (j V) F (j x)
     let φ : Formula 1 4 := stage_dense_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-    have closed : φ.FreeClosed := stage_dense_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+    have closed : φ.FreeClosed := by balance [stage_dense_m_freeClosed, Eq.refl]
     have values : Env_val_d hZF ρ η := by
       intro a
       cases a with

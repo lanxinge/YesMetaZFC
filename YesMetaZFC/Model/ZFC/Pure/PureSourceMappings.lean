@@ -54,7 +54,7 @@ theorem ordered_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : 
 theorem pair_member (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b f : 𝒩.Carrier .set) :
     mem 𝒩 (ordered 𝒩 a b) f ↔ PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) a b f := by
   rw [ordered_agrees h𝒩]
-  exact PureFinalPairs.pair_member (PureZFCModels.reduct_models h𝒩) a b f
+  balance [PureFinalPairs.pair_member, PureZFCModels.reduct_models]
 
 theorem ordered_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a : 𝒩.Carrier .set) :
     𝒩.relInterp .isOrderedPair (.cons a .nil) ↔
@@ -71,7 +71,7 @@ theorem ordered_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a :
   apply exists_congr; intro right
   change a = ordered 𝒩 left right ↔ _
   rw [ordered_agrees h𝒩]
-  exact PureFinalPairs.ordered_value (PureZFCModels.reduct_models h𝒩) left right a
+  balance [PureFinalPairs.ordered_value, PureZFCModels.reduct_models]
 
 theorem relation_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f : 𝒩.Carrier .set) :
     𝒩.relInterp .isRelation (.cons f .nil) ↔
@@ -165,6 +165,6 @@ theorem application_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {f source target input : 𝒩.Carrier .set} (hMapping : Mapping 𝒩 f source target)
     (hInput : mem 𝒩 input source) : value 𝒩 f input = value (canonical h𝒩) f input := by
   rw [application_value h𝒩 hMapping hInput]
-  exact (PureFinalTransfer.functionFromDifference (PureZFCModels.reduct_models h𝒩) _ rfl _).symm
+  exact ((PureFinalTransfer.fromDifferenceStage (PureZFCModels.reduct_models h𝒩)).value .application rfl _).symm
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceMappings

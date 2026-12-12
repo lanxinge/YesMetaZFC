@@ -354,8 +354,7 @@ theorem intrinsic_zfc_logical_transcript_condition
       | equality_reflexivity row =>
           simpa [logical_transcript_row_branch_code] using
             intrinsic_zfc_equality_reflexivity_branch_certificate_member row
-    exact intrinsic_zfc_logical_transcript_row_instance
-      row _ _ index hBranchBound hLogicalCertificate hCurrent
+    balance [intrinsic_zfc_logical_transcript_row_instance]
 
 theorem intrinsic_zfc_vacuous_forall_transcript_condition
     {σ : Signature} [QuotationNumbering σ]

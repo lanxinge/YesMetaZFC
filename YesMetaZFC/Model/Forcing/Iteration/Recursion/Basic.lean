@@ -80,7 +80,7 @@ theorem row_iteration_unique_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)}
   have he := ZF.recursiveSequence_unique hZF I (row_op_env_l ρ ω e) (row_op_s φ k) (row_op_class_l hZF hω hRule)
     (by simpa only [ho] using hS) (by simpa only [ho] using hS')
   subst S'
-  exact row_history_unique_l hZF.1 hHist hHist'
+  balance [row_history_unique_l, hZF.1]
 
 /-- 任一实际阶段都由同一递归的较短前缀产生，并满足真实后继或支撑极限方程。 -/
 theorem row_iteration_step_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e α F H}

@@ -114,8 +114,7 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
   cases substitution with
   | id => rfl
   | map boundSubstitution freeSubstitution =>
-      exact hilbertize_substituteMapped anchorSort
-        boundSubstitution freeSubstitution formula
+      balance [hilbertize_substituteMapped]
 
 /-- Hilbert 编译与顶部 bound 槽实例化交换。 -/
 @[simp] theorem hilbertize_instantiateTop {σ : Signature.{u, v, w}}
@@ -184,15 +183,14 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
   | equal left right => exact equality left right
   | neg body ih => exact negation _ ih
   | conj left right ihLeft ihRight =>
-      exact negation _ (implication _ _ ihLeft (negation _ ihRight))
+      balance [negation, implication]
   | disj left right ihLeft ihRight =>
-      exact implication _ _ (negation _ ihLeft) ihRight
-  | imp left right ihLeft ihRight => exact implication _ _ ihLeft ihRight
+      balance [implication, negation]
+  | imp left right ihLeft ihRight => balance [implication]
   | iff left right ihLeft ihRight =>
-      exact negation _ (implication _ _ (implication _ _ ihLeft ihRight)
-        (negation _ (implication _ _ ihRight ihLeft)))
+      balance [negation, implication]
   | forallE sort body ih => exact universal sort _ ih
-  | existsE sort body ih => exact negation _ (universal sort _ (negation _ ih))
+  | existsE sort body ih => balance [negation, universal]
 
 end Formula
 

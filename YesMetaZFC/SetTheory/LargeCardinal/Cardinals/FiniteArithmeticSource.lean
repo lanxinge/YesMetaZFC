@@ -93,7 +93,7 @@ theorem fs_add_l (a b x : (N).Domain) (ha : M.mem a.val ω) (hb : M.mem b.val ω
   · rintro ⟨f,hf,hx⟩
     have range {i y} (iy : Rd_entry_d i y f) : M.mem y ω := by
       have hi := (hf.1.2.2 i).mpr ⟨y,iy⟩
-      exact ZF.ordinalAddition_mem_omega hZF I hw ha (hw.transitive (ZF.modelsKP hZF) _ hb i hi) (hf.recursionValue_of_pairMember hi iy)
+      balance [ZF.ordinalAddition_mem_omega, hw.transitive, ZF.modelsKP, hf.recursionValue_of_pairMember]
     have ff : M.IsSetFunctionFromTo I f b.val ω := ⟨hf.1.2.1,hf.1.2.2,
       fun i hi => (hf.1.2.2 i).mp hi |>.imp fun y hy => ⟨range hy,hy⟩⟩
     let f' : (N).Domain := ⟨f,fs.functions b.val ω f hb (fs.transitive ω fs.omega_mem) (fn0_of_function_l (ZF.modelsKP hZF) ff)⟩

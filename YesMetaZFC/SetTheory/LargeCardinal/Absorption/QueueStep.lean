@@ -343,7 +343,7 @@ theorem Ab_frame_d.birth_zero_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
   let C : N.Domain := ⟨v 8,hC⟩
   let T : N.Domain := ⟨v 9,hT⟩
   obtain_dep ⟨_,_,product,_⟩ := (ab_kernel_read_l I h.model h.transitive native ω A P U n C T).mp h.kernel
-  exact ab_birth_zero_l hZF hΩ h.model h.transitive native h.count P U (product.order_l native)
+  balance [ab_birth_zero_l, (product.order_l native), h.model, h.transitive, h.count]
 
 /-- 任务来自指定出生编号的当前像；有限块由真实前缀泛型选择。 -/
 theorem Ab_frame_d.scheduled_l {Ω cY Y t E e B k : M.Domain} {v : Fin 14 → M.Domain}

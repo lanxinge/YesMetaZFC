@@ -35,7 +35,7 @@ theorem sm_power_condition_bound_l (hZ : M.Models ZF) {D S P : M.Domain}
     (fun b p hb h => (prod p).mpr ⟨a,ad,b,hb,(sat b p).mp h⟩)
     (fun b c p _ _ hp hq => (kpair_injective_l M ((sat b p).mp hp) ((sat c p).mp hq)).2)
   obtain_dep ⟨g,gg⟩ := ZF.exists_singletonInjectionToPowerSet hZ K power
-  exact ZF.exists_compositionInjection hZ K ff gg
+  balance [ZF.exists_compositionInjection]
 
 /-- 用实际泛型集合求值地面的全部子集名字。在扩张中，旧 D 的幂集由原
     幂集 P(D×B) 的检查值满射覆盖。 -/

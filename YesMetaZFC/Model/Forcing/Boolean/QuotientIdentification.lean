@@ -176,7 +176,7 @@ theorem Qc_d.identification_l (h : Qc_d hZF Q T w u A S e L V d J P N)
       (Gval_d M C R C (Pull_generic_d M F G))
       (Gval_d M D E D (Compose_generic_d M Q T w D H (Qgeneric_d j G))) := by
     rw [same]
-    exact map.ground_l hZF OC OD compose
+    balance [map.ground_l]
   exact left.symm_l.trans_l right
 
 end YesMetaZFC.Model.Forcing.Internal

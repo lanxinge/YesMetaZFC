@@ -128,7 +128,7 @@ theorem wt_map_value_l (q : Wt_carrier_l I (T := T) K ρ) {x y}
     Wt_value_d I K ρ q x ↔
       Wt_value_d I K' σ (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ q) y := by
   induction q using Quotient.inductionOn with
-  | h t => exact wt_eval_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ t hxy
+  | h t => balance [wt_eval_map_l]
 
 theorem wt_map_injective_l : Function.Injective (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ) := by
   intro q r he

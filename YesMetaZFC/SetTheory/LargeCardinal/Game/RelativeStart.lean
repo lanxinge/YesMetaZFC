@@ -232,7 +232,7 @@ theorem Tg_game_d.zero_relative_l {p : Tg_params_d (N).Domain} {c R : M.Domain}
                 v 0 = X ∧ v 1 = R ∧ v 27 = p.e.val ∧
                 ∃ s, Tg_iteration_code_d hZF p.ω.val c p.e.val C p.S.val (u 24) (u 29) p.A.val s ∧
                   Rt_coord_d (27 : Fin 75) s p.e.val := by
-  have ground : (N).Models ZFC := certificate.membership_l I hZF hω model nx
+  have ground : (N).Models ZFC := by balance [certificate.membership_l]
   have power := certificate.power_l hZF hω hX model
   obtain_dep ⟨z₀, numbers, _⟩ := rr_layer_mem_l I hZF model hX p.ω.property
     (hω.isOrdinal (ZF.modelsKP hZF)).transitive

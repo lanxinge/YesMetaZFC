@@ -34,7 +34,7 @@ theorem ep_relation_l (hE : Extensional M) {ω κ L X R F a c C S B D U f g : M.
   have eu := hF.function a V U haV haU
   subst V
   have hu := (hF.at_l hE haU ha hE').base
-  exact hp.relation f g B D (hp.map.member_l I hE hu hB hf) (hp.map.member_l I hE hu hD hg)
+  balance [hp.relation, hp.map.member_l]
 
 theorem ep_arrow_id_l (hZF : M.Models ZF) {ω κ L X R F a c C S B : M.Domain}
     (hF : Em_source_d ω κ L X F) (ha : Ei_d ω L a) (hm : Ep_component_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F a c)
@@ -44,7 +44,7 @@ theorem ep_arrow_id_l (hZF : M.Models ZF) {ω κ L X R F a c C S B : M.Domain}
   obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF hna ⟨fn0_function_l (ZF.modelsKP hZF) hna, inj⟩ (fun i _ hi => ⟨i, hi⟩)
   have idq i j (hij : Rd_entry_d i j q) : i = j := by
     obtain_dep ⟨x, _, hix⟩ := hna.2.1 i (hq.bound_l hij).1
-    exact inj i j x hix ((hqa.value_l hq hna hij).mp hix)
+    balance [inj, ((hqa.value_l hq hna hij).mp hix)]
   exact_pack ⟨n, n, q, f, f, hn, hn, hq, hna, hqa, hf, hf, ep_pull_id_l hZF.1 (functions f hf).2 idq⟩
 
 theorem ep_arrow_comp_l (hZF : M.Models ZF) {ω κ K L X R F a b c v w B T C V x y z : M.Domain}
@@ -316,7 +316,7 @@ theorem Eg_graph_d.system_l (hZF : M.Models ZF) {ω κ L X J O Z A p T S : M.Dom
     obtain_dep ⟨r, hr, hra⟩ := ec_factor_l hZF hna ⟨fn0_function_l (ZF.modelsKP hZF) hna, ha⟩ (fun i _ hi => ⟨i, hi⟩)
     have fixed i j (hij : Rd_entry_d i j r) : i = j := by
       obtain_dep ⟨x, _, hix⟩ := hna.2.1 i (hr.bound_l hij).1
-      exact ha i j x hix ((hra.value_l hr hna hij).mp hix)
+      balance [ha, ((hra.value_l hr hna hij).mp hix)]
     exact (h.arrow_l huB huB).mpr ⟨hu, hu, n, n, r, f, f, hn, hn, hr, hna, hra,
       hf, hf, ep_pull_id_l hZF.1 (fs f hf) fixed⟩
   · intro u v w huv hvw
@@ -647,7 +647,7 @@ theorem ep_inclusion_l {ω κ L X R Y S F c d
     obtain_dep ⟨_, a, B, f, pair, hf, fe⟩ := (spec u E).mp huE
     obtain_dep ⟨b, D, pair', _⟩ := (h.nodes v).mp (ht.input_mem_of_pairMember hvH)
     obtain_dep ⟨m, n, r, g, hm, hn, hr, hb, hra, hg, pull⟩ := h.representatives u v a b B D pair pair' edge f hf
-    exact ep_repr_pull_l hZF h' limit' hm hn hr hb hra (pull.mono_l inside) fe (any v b D g H pair' hg hvH)
+    balance [ep_repr_pull_l, pull.mono_l, any]
   have fiber u v a E H (hua : Rd_entry_d u a p) (hva : Rd_entry_d v a p)
       (huE : Rd_entry_d u E t) (hvH : Rd_entry_d v H t) :
       (u = v ↔ E = H) ∧ (Rd_entry_d u v V ↔ Rd_entry_d E H W') := by
@@ -824,8 +824,8 @@ theorem Ep_graph_d.elementary_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T
     (h : Ep_graph_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hF : Em_source_d ω κ L X F)
     (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F) :
-    Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S :=
-  h.toEg_graph_d.elementary_l hZF source.omega (h.transition_l hZF source hF coherent)
+    Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S := by
+  balance [h.toEg_graph_d.elementary_l, h.transition_l, source.omega]
 
 /-- 原分量类结构到实际极限的完整内部初等嵌入，并保留精确的带标签代表方程。 -/
 theorem ep_stage_embedding_l (hZF : M.Models ZF) {ω κ L X J O Z A p T S q c C V a d D W : M.Domain}
@@ -1111,7 +1111,7 @@ theorem ep_apply_l (hZF : M.Models ZF) {ω κ K L N X R F : M.Domain}
     (agree : Ea_agree_d ω κ N X) : ∃ J O Z A p T S q c C V,
       Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S ∧ Di_limit_d A p T S q C V ∧
       Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C V ∧
-      Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S :=
-  ep_ultrapower_l hZF source (owner.transfer_l agree) (coherent.transfer_l hZF agree)
+      Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S := by
+  balance [ep_ultrapower_l, owner.transfer_l, coherent.transfer_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

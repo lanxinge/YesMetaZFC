@@ -59,7 +59,7 @@ theorem fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
 
 theorem cohen_whom_l {κ B R} (h : Cohen_spec_d I κ B R) : Whom_d M B R B := by
   obtain_dep ⟨_, _, _, _, _, hω, _, _, hY, _, hB, _, hR⟩ := h
-  exact fn_whom_l hZF hω hY hB hR
+  balance [fn_whom_l]
 
 /-- Cohen 呈现直接给出内部条件序；载体自身充当不在载体中的零标记。 -/
 theorem cohen_cond_order_l {κ B R} (h : Cohen_spec_d I κ B R) : Cond_order_d M B R B := by
@@ -136,7 +136,7 @@ theorem cohen_hod_comparison_l {κ B R} {U : M.Domain → Prop}
       (∀ x, (extension_l M hZF B R B U).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
       ∀ x : (extension_l M hZF B R B U).Domain, Hod_d x → ∃ y, Hod_d y ∧ e y = x := by
   obtain_dep ⟨hB, hR⟩ := cohen_presentation_od_l hZF hκ h
-  exact whom_hod_comparison_l (cohen_cond_order_l hZF h) hZF hU (cohen_whom_l hZF h) hB hR hB
+  balance [whom_hod_comparison_l, cohen_cond_order_l, cohen_whom_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_HOD

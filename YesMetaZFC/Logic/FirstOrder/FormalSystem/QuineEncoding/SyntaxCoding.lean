@@ -152,15 +152,13 @@ theorem term_code_eq {bound free : SetContext}
     {sort : SetSort}
     {left right : Term signature bound free sort}
     (hCode : term_code left = term_code right) :
-    left = right :=
-  term_code_eq_core sort left right hCode
+    left = right := by balance [term_code_eq_core]
 
 theorem arguments_code_eq {bound free : SetContext}
     {sorts : List SetSort}
     {left right : Arguments signature bound free sorts}
     (hCode : arguments_code left = arguments_code right) :
-    left = right :=
-  arguments_code_eq_core sorts left right hCode
+    left = right := by balance [arguments_code_eq_core]
 
 theorem term_code_injective {bound free : SetContext} :
     Function.Injective (@term_code bound free SetSort.set) :=

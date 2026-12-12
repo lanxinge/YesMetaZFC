@@ -79,8 +79,7 @@ private theorem term_open_bound_free_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
     rw [Formula.instantiateTop_abstractFreeTop]
@@ -106,8 +105,7 @@ private theorem term_open_bound_bound_preserve_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
@@ -132,8 +130,7 @@ private theorem term_open_bound_bound_hit_shape
   dsimp [syntax_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_left
   apply FirstOrder.Derives.conj_intro
-  · exact Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .term : SetOpenTerm [])
+  · balance [Metatheory.Derives.equality_refl]
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.exists_intro depth
@@ -184,12 +181,9 @@ private theorem quote_term_open_bound_last_of_shape
   apply syntax_transform_intro .term .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
   · exact quote_term_code_mem_expression term
-  · exact quote_term_code_mem_expression
-      (Term.instantiateLastBound prefixContext replacement term)
+  · balance [quote_term_code_mem_expression, Term.instantiateLastBound]
   · exact quote_term_code_mem_expression replacement
-  · exact term_open_bound_scope
-      (numₘ(prefixContext.length)) _ _ _
-      hReplacementAt hSourceAt hTargetAt
+  · balance [term_open_bound_scope]
   · exact hShape
 
 private theorem quote_arguments_open_bound_last_of_shape
@@ -231,13 +225,9 @@ private theorem quote_arguments_open_bound_last_of_shape
   apply syntax_transform_intro .termList .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
   · exact quote_arguments_code_mem_expression arguments
-  · exact quote_arguments_code_mem_expression
-      (Arguments.instantiateLastBound prefixContext replacement arguments)
+  · balance [quote_arguments_code_mem_expression, Arguments.instantiateLastBound]
   · exact quote_term_code_mem_expression replacement
-  · exact term_list_open_bound_scope
-      (numₘ(prefixContext.length)) (numₘ(sorts.length)) _ _ _
-      (finite_numeral_mem_expression (Γ := []) sorts.length)
-      hReplacementAt hSourceAt hTargetAt
+  · balance [term_list_open_bound_scope, finite_numeral_mem_expression]
   · exact hShape
 
 private theorem quote_bound_variable_open_bound_last

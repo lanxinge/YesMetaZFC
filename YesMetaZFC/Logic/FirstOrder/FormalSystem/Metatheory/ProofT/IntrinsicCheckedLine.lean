@@ -143,8 +143,7 @@ theorem formula_and_line_of_sequence
               (sequenceOne ·ₘ indexVariable)) =
           verifier.formula_condition
             (sequence ·ₘ numₘ(index)) := by
-      exact FormulaTemplate.apply_one_substituteMapped_instantiateTop
-        verifier.formula_condition sequence (numₘ(index))
+      balance [FormulaTemplate.apply_one_substituteMapped_instantiateTop]
     rw [hFormulaTransport] at hFormulaRaw
     exact hFormulaRaw
   have hLine : Γ ⊢ₘ[T]

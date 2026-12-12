@@ -64,11 +64,11 @@ theorem oc_step_total_l (hZF : M.Models ZF) {F} (hf : M.IsSetFunction I F) :
     refine ⟨c, Or.inl ⟨b, a, hba, hc⟩, fun d hd => ?_⟩
     rcases hd with ⟨y, x, hyx, hd⟩ | ⟨hn, _⟩
     · obtain ⟨rfl, rfl⟩ := oc_read_unique_l I hZF.1 hf hh hba hyx
-      exact oc_pair_unique_l I hZF hd hc
+      balance [oc_pair_unique_l]
     · exact (hn ⟨b, a, hba⟩).elim
   · obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
     exact ⟨e, Or.inr ⟨hr, he⟩, fun c hc => hc.elim (fun ⟨b, a, h, _⟩ => (hr ⟨b, a, h⟩).elim)
-      (fun h => hZF.1.eq_of_same_members c e (fun z => iff_of_false (h.2 z) (he z)))⟩
+      (fun h => hZF.1.eq_of_empty_l h.2 he)⟩
 
 theorem oc_fold_exists_l (hZF : M.Models ZF) {F n} (hf : M.IsSetFunction I F) (hn : M.IsOrdinal n) :
     ∃ c, Oc_fold_d I F n c := by
@@ -197,8 +197,7 @@ theorem oc_fold_natural_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
   · obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d hZF φ ρ ω
     exact ⟨D, fun n => (hd n).trans (and_congr_right fun _ => sat n)⟩
   · intro e he F c _ _ hc
-    obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-    exact (hZF.1.eq_of_same_members c z (fun x => iff_of_false (oc_fold_zero_l I he hc x) (hz x))).symm ▸ hzω
+    exact hω.empty_mem_l hZF.1 (oc_fold_zero_l I he hc)
   · intro n _ ih s hs F c hf hv hc
     obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
     obtain_dep ⟨b, hb, hbc⟩ := oc_fold_succ_l I hZF hf.1 hs ha hfa hc

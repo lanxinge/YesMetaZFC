@@ -104,7 +104,7 @@ theorem enum_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     (hE : Extensional M) (ρ : Env M 3) (F x : M.Domain) :
     (enum_step_m 𝒞).denote ρ F x ↔ Enum_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) F x := by
   simp only [schema_read, enum_step_m]
-  exact enum_step_body_sat_l I hE ((ρ.push F).push x) _ _ _ _ _
+  balance [enum_step_body_sat_l]
 
 end Syntax
 

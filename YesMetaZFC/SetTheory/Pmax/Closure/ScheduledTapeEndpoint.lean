@@ -104,7 +104,7 @@ theorem cl_scheduled_endpoint_l {ω Ω z E P S : M.Domain}
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
     have row := project i r s v u w ir slot
     obtain_dep ⟨_,_,tag,_,_⟩ := slot
-    exact keep i s row v tag
+    balance [keep]
   obtain_dep ⟨R,table⟩ := base.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inl rfl) base.linear
     base.heights.1 base.heights.2 base.small base.strict ef
   obtain_dep ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := Ω) (C := R)

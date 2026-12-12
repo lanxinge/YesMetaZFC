@@ -95,7 +95,7 @@ theorem sound {σ : Signature.{u, v, w}}
       apply (Formula.satisfies_forallFreeTop env
         (formula.weakenFree sort)).mpr
       intro value
-      exact (Formula.satisfies_weakenFree env value formula).mpr hFormula
+      balance [Iff.mpr _ hFormula, Formula.satisfies_weakenFree]
   | exists_introduction sort body term =>
       intro hInstance
       refine ⟨term.eval env, ?_⟩
@@ -194,8 +194,7 @@ theorem satisfies_of_discharge {σ : Signature.{u, v, w}}
   | cons assumption rest ih =>
       have hRest : Satisfied env rest := by
         intro candidate hMem
-        exact hContext candidate
-          (List.mem_cons_of_mem assumption hMem)
+        balance [hContext, List.mem_cons_of_mem]
       have hImplication : Formula.satisfies env
           (Formula.imp assumption formula) :=
         ih (Formula.imp assumption formula) hRest hDischarge
@@ -214,9 +213,7 @@ theorem sound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     (hModels : Theory.Models M T) (env : Env M [] free)
     (hContext : Context.Satisfied env Γ) :
-    Formula.satisfies env formula :=
-  Context.satisfies_of_discharge env Γ formula hContext
-    (Provable.sound hFormula hModels env)
+    Formula.satisfies env formula := by balance [Context.satisfies_of_discharge, Provable.sound]
 
 /-- 闭句定理给出标准模型论语义后承。 -/
 theorem semantically_entails {σ : Signature.{u, v, w}}

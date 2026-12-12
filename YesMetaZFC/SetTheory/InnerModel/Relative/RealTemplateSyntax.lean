@@ -80,7 +80,7 @@ theorem rt_lower_sat_l (hE : Extensional M) {n d : Nat} (φ : Rt_form_m n) (ρ :
     Formula.satisfies ρ (rt_lower_m φ a b v) ↔ Rt_truth_d (a.eval ρ) (b.eval ρ) φ (fun i => (v i).eval ρ) := by
   induction φ generalizing d with
   | falsum => exact Formula.satisfies_falsum_iff _
-  | equal i j => exact Formula.satisfies_extensionalEq_iff_eq hE _ _ _
+  | equal i j => balance [Formula.satisfies_extensionalEq_iff_eq]
   | member i j => exact Formula.satisfies_mem_iff _ _ _
   | holds i => exact Formula.satisfies_mem_iff _ _ _
   | bounded φ hc _ =>
@@ -131,7 +131,7 @@ theorem rt_form_code_l {ω X c R A B : M.Domain} (hw : M.IsOmega ω) (src : Smem
         (Satisfies_d I ω c a f ↔ Rt_truth_d A B φ v) := by
   let τ (i : Fin d) : Term (d+2) := .bound i.succ.succ
   let ψ := rt_lower_m φ (.bound (0 : Fin (d+2))) (.bound (1 : Fin (d+2))) τ
-  have hc : ψ.FreeClosed := rt_lower_closed_l φ _ _ τ rfl rfl (fun _ => rfl)
+  have hc : ψ.FreeClosed := by balance [rt_lower_closed_l, Eq.refl]
   obtain_dep ⟨a,n,F,k,w,code,wn,read⟩ := source_compile_l I z hw ψ hc
   obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace z I ω X
   refine_pack ⟨a,n,F,k,code,fun v f vX fn args => ?_⟩

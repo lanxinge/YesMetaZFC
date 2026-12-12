@@ -47,11 +47,7 @@ theorem instantiate_delta0
     (substitution :
       VariableSubstitution signature templateFree bound free) :
     Formula.IsDelta0 ℬ
-      (template.instantiate substitution) := by
-  exact Formula.IsDelta0.substituteMapped
-    (boundSubstitution := VariableSubstitution.empty)
-    (freeSubstitution := substitution)
-    hBody
+      (template.instantiate substitution) := by balance [Formula.IsDelta0.substituteMapped]
 
 /-- 模板实例化再做任意替换时，直接复合槽位项而不重复遍历模板树。 -/
 @[simp] theorem instantiate_substituteMapped
@@ -96,8 +92,7 @@ theorem instantiate_delta0
         (fun {_sort} entry =>
           (substitution entry).substituteMapped
             (VariableSubstitution.instantiateTop replacement)
-            VariableSubstitution.freeId) := by
-  exact instantiate_substituteMapped template substitution _ _
+            VariableSubstitution.freeId) := by balance [instantiate_substituteMapped]
 
 
 /-- 模板实例化与规范 bound 打开交换，公式树只遍历一次。 -/
@@ -111,8 +106,7 @@ theorem instantiate_delta0
       template.instantiate
         (fun {_sort} entry =>
           Term.openBoundTop (σ := signature) SetSort.set
-            (substitution entry)) := by
-  exact instantiate_substituteMapped template substitution _ _
+            (substitution entry)) := by balance [instantiate_substituteMapped]
 
 
 /-- 顶部实例化的映射表示直接恢复穿过 binder 的项。 -/
@@ -269,8 +263,7 @@ noncomputable def apply_four
   rw [← Formula.substituteMapped_of_renaming]
   rw [apply_one_substituteMapped]
   congr 1
-  exact Term.substituteMapped_of_renaming
-    (VariableRenaming.weaken introduced) term
+  balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
 
 /-- 双参数模板沿 free 上下文顶部弱化。 -/
 @[simp] theorem apply_two_weakenFree
@@ -285,10 +278,8 @@ noncomputable def apply_four
   rw [← Formula.substituteMapped_of_renaming]
   rw [apply_two_substituteMapped]
   congr 1
-  · exact Term.substituteMapped_of_renaming
-      (VariableRenaming.weaken introduced) left
-  · exact Term.substituteMapped_of_renaming
-      (VariableRenaming.weaken introduced) right
+  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
+  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
 
 /-- 单参数模板以顶部 bound 变量为参数时直接执行 β 归约。 -/
 @[simp] theorem apply_one_instantiateTop_bvar
@@ -298,8 +289,7 @@ noncomputable def apply_four
     Formula.instantiateTop replacement
         (template.apply_one (.bvar .here)) =
       template.apply_one replacement := by
-  exact apply_one_substituteMapped template (.bvar .here)
-    (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId
+  balance [apply_one_substituteMapped, VariableSubstitution.instantiateTop]
 
 
 /-- 双参数模板的首参数为顶部 bound 变量时直接执行 β 归约。 -/
@@ -421,8 +411,7 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
         (first.instantiateTop replacement)
         (second.instantiateTop replacement)
         (third.instantiateTop replacement)
-        (fourth.instantiateTop replacement) := by
-  exact apply_four_substituteMapped template first second third fourth _ _
+        (fourth.instantiateTop replacement) := by balance [apply_four_substituteMapped]
 
 
 /-- 三参数模板与任意顶部 bound 实例化交换。 -/
@@ -436,8 +425,7 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
       template
         (first.instantiateTop replacement)
         (second.instantiateTop replacement)
-        (third.instantiateTop replacement) := by
-  exact apply_three_substituteMapped template first second third _ _
+        (third.instantiateTop replacement) := by balance [apply_three_substituteMapped]
 
 
 /-- 三参数模板直接穿过规范 bound 打开。 -/
@@ -451,7 +439,7 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
         (Term.openBoundTop (σ := signature) SetSort.set first)
         (Term.openBoundTop (σ := signature) SetSort.set second)
         (Term.openBoundTop (σ := signature) SetSort.set third) := by
-  exact apply_three_substituteMapped template first second third _ _
+  balance [apply_three_substituteMapped]
 
 
 /-- 四参数模板直接穿过规范 bound 打开。 -/
@@ -466,7 +454,7 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
         (Term.openBoundTop (σ := signature) SetSort.set second)
         (Term.openBoundTop (σ := signature) SetSort.set third)
         (Term.openBoundTop (σ := signature) SetSort.set fourth) := by
-  exact apply_four_substituteMapped template first second third fourth _ _
+  balance [apply_four_substituteMapped]
 
 
 /-- 单参数模板穿过一个新 bound 槽位后直接顶部实例化。 -/
@@ -500,7 +488,7 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
       (template
         (term.weakenBound SetSort.set ·ₘ (.bvar .here))) =
       template (term ·ₘ replacement)
-  exact apply_one_instantiateTop template term replacement
+  balance [apply_one_instantiateTop]
 
 /-- 双参数模板穿过一个新 bound 槽位后直接顶部实例化。 -/
 @[simp] theorem apply_two_instantiateTop

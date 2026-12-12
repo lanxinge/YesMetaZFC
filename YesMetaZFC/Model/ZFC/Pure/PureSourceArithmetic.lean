@@ -59,7 +59,7 @@ theorem specification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operati
     mem 𝒩 (arithmetic 𝒩 operation left right) (w 𝒩) ∧ ∃ sequence,
       Iteration 𝒩 (PureArithmeticRecurrence.length (ℳ := PureProjectEmbedding.reduct 𝒩) operation left right) (seed 𝒩 operation right)
         (step 𝒩 operation left right) sequence (arithmetic 𝒩 operation left right) := by
-  apply (specification_semantics operation left right _).mp
+  refine_balance [Iff.mp, specification_semantics]
   cases operation with
   | addition =>
     have h := (intrinsic_zfc_arithmetic_support.addition_definition_instance_derives

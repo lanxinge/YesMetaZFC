@@ -101,7 +101,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons subset .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons subset .nil))) → other = output := by
   classical
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons subset .nil)
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   have hF := (body_correct hℳ subset first).mp hFirst
   have hS := (body_correct hℳ subset second).mp hSecond

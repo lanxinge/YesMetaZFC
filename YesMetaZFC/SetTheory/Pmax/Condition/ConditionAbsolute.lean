@@ -159,7 +159,7 @@ private theorem co_condition_pack_iff_l (CM : M.Models ZFC) {ω Ω z c D R : N.D
     have native := same.mpr native'
     refine ⟨native,?_⟩
     obtain_dep ⟨k,_⟩ := native
-    exact co_iterable_reflect_l W CM e ei ef hw hw' src.1 k iter'
+    balance [co_iterable_reflect_l, src.1]
 
 omit W Z ei ef in
 private theorem co_native_condition_congr_l {D R B S : M.Domain} {𝒞 : OrderedPairConvention}

@@ -35,6 +35,6 @@ theorem bound_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
   rw [Formula.satisfies_instantiateFreeTop]
   simp only [Formula.satisfies, Arithmetic.FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     Arithmetic.FiniteRange.bound_sat_m _ _ _ lt_m lt_l lt_sat_m]
-  exact Z2.bound_m hℳ φ η (n.eval η)
+  balance [Z2.bound_m, n.eval]
 
 end YesMetaZFC.Model.Arithmetic.Z2.Provability

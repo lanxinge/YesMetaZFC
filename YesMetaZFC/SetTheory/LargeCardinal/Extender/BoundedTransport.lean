@@ -22,7 +22,7 @@ theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' 
   have ωσ := hσ.omega_l I hZF hω hX hY hm hn hωX
   have out {a b} (h : Rd_entry_d a b σ) : M.mem b Y := hσ.1.1.output_mem_of_pairMember h
   refine_pack ⟨out hJ, out hP, out hG, out hA, ?_, ?_, ?_⟩
-  · exact hσ.power_l hZF hω hX hY hm hn hK hP pool.subsets
+  · balance [hσ.power_l hZF, pool.subsets]
   · let φ : Formula 1 4 := .iff (.mem .newest (.bound 1))
       (Formula.forallMem .newest (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
         (kpair0_m (.bound 2) (.bound 1) .newest))))

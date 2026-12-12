@@ -24,7 +24,7 @@ theorem wd_pair_mem_l (hZF : M.Models ZF) {μ V p a b : M.Domain}
   obtain_dep ⟨s, hs⟩ := KP.exists_singleton (ZF.modelsKP hZF) p
   have hsV := v_relation_mem_l I hV hμ (v_power_mem_l I hV hμ hY hP) (F := s)
     (fun x hx => ⟨a, haP, b, hbP, (hs x).mp hx ▸ hp⟩)
-  exact v_transitive_l I hV s hsV p ((hs p).mpr rfl)
+  balance [v_transitive_l, ((hs p).mpr rfl)]
 
 /-- 从实际图分离预算标签，同时保留给定额外谓词的其他标签。 -/
 theorem wd_budget_predicate_l (hZF : M.Models ZF) {δ X f z D : M.Domain}
@@ -67,8 +67,8 @@ theorem wd_budget_predicate_l (hZF : M.Models ZF) {δ X f z D : M.Domain}
 private noncomputable def wd_kpair_m {n} (p a b : Term n) : Formula 1 n :=
   spred_core_l (source_core_l (kpair0_m p a b))
 private theorem wd_kpair_m_freeClosed {n} (p a b : Term n) (hp : p.freeSupport = [])
-    (ha : a.freeSupport = []) (hb : b.freeSupport = []) : (wd_kpair_m p a b).FreeClosed :=
-  spred_core_closed_l _ (source_core_closed_l _ (kpair0_m_freeClosed _ _ _ hp ha hb))
+    (ha : a.freeSupport = []) (hb : b.freeSupport = []) : (wd_kpair_m p a b).FreeClosed := by
+  balance [spred_core_closed_l, source_core_closed_l, kpair0_m_freeClosed]
 
 attribute [local simp] wd_kpair_m_freeClosed
 
@@ -243,7 +243,7 @@ theorem woodin_budget_l (hZFC : M.Models ZFC) {δ f : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ω, X, hω, hX, strength⟩ := woodin_closed_strength_l hZFC hd
   obtain_dep ⟨ω₀, _, hω₀, hωδ, hδ, _, _, _⟩ := hd
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   have hzδ := (v_ordinal_l I hX).transitive ω hωδ z hzω

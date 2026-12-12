@@ -41,134 +41,71 @@ theorem is_equivalence_relation_definition_instance_derives
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[equivalence_relation_theory]
       is_equivalence_relation_definition_instance relation := by
-  let body : SetOpenFormula [SetSort.set] :=
-    is_equivalence_relation_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set])
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons relation VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[equivalence_relation_theory]
-        Formula.fromSentence is_equivalence_relation_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, is_equivalence_relation_definition_axiom,
-    is_equivalence_relation_definition_instance,
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := equivalence_relation_theory) (Γ := Γ)
+    (is_equivalence_relation_definition_instance
+      (.fvar .here : SetOpenTerm [SetSort.set]))
+    (.cons relation .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, is_equivalence_relation_definition_instance,
     is_equivalence_relation_condition,
     relation_reflexive_on_domain_condition,
     relation_symmetric_on_domain_condition,
-    relation_transitive_on_domain_condition, set_has_member,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+    relation_transitive_on_domain_condition, set_has_member] using hInstance
 
 theorem is_function_definition_instance_derives
     {free : SetContext} {Γ : Context signature free}
     (function : SetOpenTerm free) :
     Γ ⊢ₘ[function_predicate_theory]
       is_function_definition_instance function := by
-  let body : SetOpenFormula [SetSort.set] :=
-    is_function_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set])
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons function VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[function_predicate_theory]
-        Formula.fromSentence is_function_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, is_function_definition_axiom,
-    is_function_definition_instance, is_function_condition,
-    function_single_valued_condition,
-    function_single_valued_at_input,
-    function_single_valued_at_left,
-    function_single_valued_at_values,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := function_predicate_theory) (Γ := Γ)
+    (is_function_definition_instance
+      (.fvar .here : SetOpenTerm [SetSort.set]))
+    (.cons function .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, is_function_definition_instance,
+    is_function_condition, function_single_valued_condition,
+    function_single_valued_at_input, function_single_valued_at_left,
+    function_single_valued_at_values] using hInstance
 
 theorem is_mapping_definition_instance_derives
     {free : SetContext} {Γ : Context signature free}
     (function source target : SetOpenTerm free) :
     Γ ⊢ₘ[mapping_predicate_theory]
       is_mapping_definition_instance function source target := by
-  let body : SetOpenFormula
-      [SetSort.set, SetSort.set, SetSort.set] :=
-    is_mapping_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := mapping_predicate_theory) (Γ := Γ)
+    (is_mapping_definition_instance
       (.fvar (.there (.there .here)) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons target
-      (VariableSubstitution.cons source
-        (VariableSubstitution.cons function VariableSubstitution.empty))
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[mapping_predicate_theory]
-        Formula.fromSentence is_mapping_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, is_mapping_definition_axiom,
-    is_mapping_definition_instance, is_mapping_condition,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
+    (.cons target (.cons source (.cons function .nil)))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, is_mapping_definition_instance,
+    is_mapping_condition] using hInstance
 
 theorem function_application_definition_instance_derives
     {free : SetContext} {Γ : Context signature free}
     (function argument value : SetOpenTerm free) :
     Γ ⊢ₘ[function_application_theory]
       function_application_definition_instance function argument value := by
-  let body : SetOpenFormula
-      [SetSort.set, SetSort.set, SetSort.set] :=
-    function_application_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := function_application_theory) (Γ := Γ)
+    (function_application_definition_instance
       (.fvar (.there (.there .here)) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons value
-      (VariableSubstitution.cons argument
-        (VariableSubstitution.cons function VariableSubstitution.empty))
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[function_application_theory]
-        Formula.fromSentence function_application_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, function_application_definition_axiom,
-    function_application_definition_instance,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
+    (.cons value (.cons argument (.cons function .nil)))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, function_application_definition_instance] using
+    hInstance
 
 /-! ## 公开定义合同 -/
 
@@ -192,9 +129,8 @@ theorem is_mapping_iff_condition
     (function source target : SetOpenTerm free) :
     Γ ⊢ₘ[mapping_predicate_theory]
       is_mapping_formula function source target ↔ₘ
-        is_mapping_condition function source target :=
-  is_mapping_definition_instance_derives
-    (Γ := Γ) function source target
+        is_mapping_condition function source target := by
+  balance [is_mapping_definition_instance_derives]
 
 theorem function_application_eq_iff_graph
     {free : SetContext} {Γ : Context signature free}
@@ -203,9 +139,8 @@ theorem function_application_eq_iff_graph
       (is_function_formula function ∧ₘ
         (argument ∈ₘ domₘ(function))) ⟶ₘ
       ((value ≐ₘ (function ·ₘ argument)) ↔ₘ
-        (⟨argument, value⟩ₘ ∈ₘ function)) :=
-  function_application_definition_instance_derives
-    (Γ := Γ) function argument value
+        (⟨argument, value⟩ₘ ∈ₘ function)) := by
+  balance [function_application_definition_instance_derives]
 
 /-- 函数谓词蕴含关系性。 -/
 theorem is_function_implies_is_relation
@@ -216,11 +151,9 @@ theorem is_function_implies_is_relation
   apply FirstOrder.Derives.imp_intro
   let predicate : SetOpenFormula free := is_function_formula function
   let Δ : Context signature free := predicate :: Γ
-  have hCondition := FirstOrder.Derives.iff_elim_left
-    (FirstOrder.Derives.context_weaken_cons
-      (is_function_iff_condition (Γ := Γ) function))
-    (FirstOrder.Derives.assumption List.mem_cons_self)
-  exact FirstOrder.Derives.conj_elim_left hCondition
+  balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left,
+    FirstOrder.Derives.context_weaken_cons (is_function_iff_condition (Γ := Γ) function),
+    FirstOrder.Derives.assumption List.mem_cons_self]
 
 /-- 映射谓词蕴含其定义条件。 -/
 theorem is_mapping_implies_condition
@@ -308,31 +241,16 @@ theorem relation_member_left_coordinate_mem_domain
       relation_coordinate_member_condition
     apply FirstOrder.Derives.exists_intro pair
     rw [Formula.instantiateTop_abstractFreeTop]
+    simp only [subst_free]
     apply FirstOrder.Derives.conj_intro
-    · simpa [pair, Formula.instantiateFreeTop, Formula.substituteFree,
-        Substitution.free_map, Substitution.instantiateFreeTop,
-        Formula.substitute, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.liftFree,
-        VariableSubstitution.instantiateFreeTop,
-        VariableSubstitution.weakenBound,
-        VariableSubstitution.boundId,
-        VariableSubstitution.freeId] using hMembership
+    · exact hMembership
     · have hProjection := FirstOrder.Derives.theory_weaken
         left_projection_operator_theory_subset_function_predicate_theory
         (ordered_pair_term_left_projection_eq
           (Γ := Δ) input value)
       exact Metatheory.Derives.equality_symm
-        (by simpa [pair, relation_coordinate_projection_term,
-          Formula.instantiateFreeTop, Formula.substituteFree,
-          Substitution.free_map, Substitution.instantiateFreeTop,
-          Formula.substitute, Formula.substituteMapped,
-          Term.substituteMapped, Arguments.substituteMapped,
-          VariableSubstitution.liftFree,
-          VariableSubstitution.instantiateFreeTop,
-          VariableSubstitution.weakenBound,
-          VariableSubstitution.boundId,
-          VariableSubstitution.freeId] using hProjection)
+        (by simpa only [subst_free, pair,
+          relation_coordinate_projection_term] using hProjection)
   have hAt := FirstOrder.Derives.iff_elim_right
     hDomainIff (FirstOrder.Derives.conj_intro
       hCoordinates hDomainCondition)
@@ -411,31 +329,16 @@ theorem relation_member_right_coordinate_mem_range
       relation_coordinate_member_condition
     apply FirstOrder.Derives.exists_intro pair
     rw [Formula.instantiateTop_abstractFreeTop]
+    simp only [subst_free]
     apply FirstOrder.Derives.conj_intro
-    · simpa [pair, Formula.instantiateFreeTop, Formula.substituteFree,
-        Substitution.free_map, Substitution.instantiateFreeTop,
-        Formula.substitute, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.liftFree,
-        VariableSubstitution.instantiateFreeTop,
-        VariableSubstitution.weakenBound,
-        VariableSubstitution.boundId,
-        VariableSubstitution.freeId] using hMembership
+    · exact hMembership
     · have hProjection := FirstOrder.Derives.theory_weaken
         (show Theory.Extends function_predicate_theory right_projection_operator_theory from by theory_inclusion)
         (ordered_pair_term_right_projection_eq
           (Γ := Δ) input value)
       exact Metatheory.Derives.equality_symm
-        (by simpa [pair, relation_coordinate_projection_term,
-          Formula.instantiateFreeTop, Formula.substituteFree,
-          Substitution.free_map, Substitution.instantiateFreeTop,
-          Formula.substitute, Formula.substituteMapped,
-          Term.substituteMapped, Arguments.substituteMapped,
-          VariableSubstitution.liftFree,
-          VariableSubstitution.instantiateFreeTop,
-          VariableSubstitution.weakenBound,
-          VariableSubstitution.boundId,
-          VariableSubstitution.freeId] using hProjection)
+        (by simpa only [subst_free, pair,
+          relation_coordinate_projection_term] using hProjection)
   have hAt := FirstOrder.Derives.iff_elim_right
     hRangeIff (FirstOrder.Derives.conj_intro
       hCoordinates hRangeCondition)
@@ -529,10 +432,7 @@ theorem function_application_graph_mem
       (FirstOrder.Derives.assumption (by simp [Δ, predicate]))
       (FirstOrder.Derives.assumption (by simp [Δ, domainMembership]))
   have hGraph := FirstOrder.Derives.imp_elim hDefinition hGuard
-  exact FirstOrder.Derives.iff_elim_left hGraph
-    (Metatheory.Derives.equality_refl
-      (T := function_application_theory) (Γ := Δ)
-      (function ·ₘ argument))
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl, function]
 
 /-! ## 图成员的函数值合同 -/
 
@@ -562,14 +462,8 @@ theorem function_application_eq_of_graph
   have hContract :
       Δ ⊢ₘ[function_application_theory]
         ((value ≐ₘ (function ·ₘ argument)) ↔ₘ membership) := by
-    exact FirstOrder.Derives.imp_elim
-      (FirstOrder.Derives.context_weaken_cons
-        (assumption := membership)
-        (FirstOrder.Derives.context_weaken_cons
-          (assumption := guard)
-          (function_application_eq_iff_graph
-            (Γ := Γ) function argument value)))
-      hGuard
+    balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons,
+      function_application_eq_iff_graph]
   simpa [guard, membership, Δ] using
     (FirstOrder.Derives.iff_elim_right hContract hMembership)
 
@@ -739,10 +633,7 @@ theorem is_function_member_iff_coordinates
     have hRepresentedMembership :
         Δ ⊢ₘ[function_application_theory]
           represented ∈ₘ function := by
-      have hTransport := membership_left_iff_of_equality
-        (T := function_application_theory) (Γ := Δ)
-        member represented function hRepresentation
-      exact FirstOrder.Derives.iff_elim_left hTransport hMembership
+      balance [FirstOrder.Derives.iff_elim_left, membership_left_iff_of_equality]
     have hDomain :
         Δ ⊢ₘ[function_application_theory]
           left ∈ₘ domₘ(function) := by
@@ -832,16 +723,11 @@ theorem is_function_member_iff_coordinates
             (Γ := Γ) function left right))
       have hGuard := FirstOrder.Derives.conj_intro
         (by simpa [predicate] using hFunction) hDomain
-      have hIff := FirstOrder.Derives.imp_elim hContract hGuard
-      exact FirstOrder.Derives.iff_elim_left hIff hValue
+      balance [FirstOrder.Derives.iff_elim_left, FirstOrder.Derives.imp_elim hContract]
     have hMembership :
         Δ ⊢ₘ[function_application_theory]
           member ∈ₘ function := by
-      have hTransport := membership_left_iff_of_equality
-        (T := function_application_theory) (Γ := Δ)
-        member represented function hRepresentation
-      exact FirstOrder.Derives.iff_elim_right hTransport
-        hRepresentedMembership
+      balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
     simpa [condition, predicate] using hMembership
 
 end BasicSetTheory

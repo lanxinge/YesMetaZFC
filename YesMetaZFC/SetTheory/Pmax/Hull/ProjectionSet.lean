@@ -59,7 +59,7 @@ theorem mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A' : M.Domain}
       ⟨Q,map.1.1.output_mem_of_pairMember qj⟩,⟨T,tK⟩,⟨A,aK⟩].get i,
       fun _ => ⟨ω,map.1.1.output_mem_of_pairMember wj⟩⟩
   let φ := mh_projection_set_m (.bound (1 : Fin 5)) (.bound 2) (.bound 3) (.bound 4) .newest
-  have closed : φ.FreeClosed := mh_projection_set_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [mh_projection_set_closed_l, Eq.refl]
   have graph : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j :=
     Fin.cases wj (Fin.cases qj (Fin.cases tj (Fin.cases aj (fun i => Fin.elim0 i))))
   have decode (v : K₀.Domain) : Formula.satisfies (η.push v) φ ↔

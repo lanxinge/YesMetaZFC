@@ -50,7 +50,7 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have stages n (hn : M.mem n ω) :
       ∃ d U F v, Kp_succ_run_d a z d U F ∧ M.SuccessorOf d n ∧ M.SuccessorOf U v ∧ Rd_entry_d n v F := by
     apply (stage n).mp
-    refine hw.induction (fun n => φ.denote ρ n) (sep φ ρ ω) ?_ ?_ n hn
+    refine_balance [hw.induction, sep]
     · intro e he
       have eq := kp.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))
       subst e
@@ -112,7 +112,7 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     rfl
   have uniq n (hn : M.mem n ω) : ∀ v w, Kp_succ_value_d a z n v → Kp_succ_value_d a z n w → v = w := by
     apply (agree n).mp
-    refine hw.induction (fun n => χ.denote ρ n) (sep χ ρ ω) ?_ ?_ n hn
+    refine_balance [hw.induction, sep]
     · intro e he
       have eq := kp.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))
       subst e

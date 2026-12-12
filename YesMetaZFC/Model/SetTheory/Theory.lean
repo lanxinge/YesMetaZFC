@@ -42,7 +42,7 @@ theorem entails_weaken {strong weak : Theory}
   apply hEntails ℳ
   refine ⟨hModels.1, ?_⟩
   intro sentence hSentence
-  exact hModels.2 sentence (hSubset sentence hSentence)
+  balance [hModels.2, hSubset]
 end Theory
 end SetTheory
 end YesMetaZFC

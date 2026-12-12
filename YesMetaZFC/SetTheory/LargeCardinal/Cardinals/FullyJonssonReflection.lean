@@ -133,7 +133,7 @@ theorem nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d 
   let η : Env (rt_model_l Q nq) 4 :=
     ⟨Fin.cases ⟨t, htQ⟩ (Fin.cases ⟨B, hBQ⟩ (Fin.cases ⟨k, hkQ⟩ (fun _ => ⟨w, hwQ⟩))), fun _ => ⟨B, hBQ⟩⟩
   let φ : Formula 1 4 := fj_criterion_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-  have hφ : φ.FreeClosed := fj_criterion_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+  have hφ : φ.FreeClosed := by balance [fj_criterion_m_freeClosed, Eq.refl]
   have source : Formula.satisfies ρ φ :=
     (fj_criterion_absolute_l Z hw limit above rank power np ρ (.bound 3) (.bound 2) (.bound 1) (.bound 0)
       rfl rfl rfl rfl).mpr ⟨space, full⟩

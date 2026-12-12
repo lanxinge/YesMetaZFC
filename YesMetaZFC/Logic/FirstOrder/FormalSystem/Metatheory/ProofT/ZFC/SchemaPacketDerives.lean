@@ -24,7 +24,7 @@ theorem matrix_positive (tag : Nat) (kind : SchemaTemplate.Kind) (count : Nat) (
       intrinsic_zfc_arithmetic_support.contains_infinity _ _ (NatPacket.decode_encode _)
   · exact SchemaEnvelope.link_positive _ _ _ _
       ((SchemaEnvelope.value_iff tag _ count (treeValue body)).mpr ⟨body, rfl, rfl⟩)
-  · exact SchemaKernelJoin.positive kind count body output h
+  · balance [SchemaKernelJoin.positive kind count]
 
 theorem matrix_negative (tag : Nat) (kind : SchemaTemplate.Kind) (packet output : Nat)
     (hBad : (runBranch tag kind packet).map treeValue ≠ some output) (values : Fin 3 → Nat) :
@@ -161,13 +161,16 @@ theorem negative_at_tree (packet : Nat) (output : Tree) (h : run packet ≠ some
     intro hMap
     obtain_dep ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
     exact h (treeValue_injective hCode ▸ hResult))
+  -- 先将实例化推过否定，随后直接使用二元条件的代入定理。
   have h := FirstOrder.Derives.eq_subst
     (body := ¬ₘ condition ((numₘ(packet) : Code).weakenBound SetSort.set) (.bvar .here))
     (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core output))
     (by
-      simpa [Formula.instantiateTop, Formula.substitute, Formula.substituteMapped, Substitution.instantiateTop,
+      rw [Formula.instantiateTop_neg]
+      simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
         Term.substituteMapped, VariableSubstitution.instantiateTop] using hNeg)
-  simpa [Formula.instantiateTop, Formula.substitute, Formula.substituteMapped, Substitution.instantiateTop,
+  rw [Formula.instantiateTop_neg] at h
+  simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop] using h
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaPacket

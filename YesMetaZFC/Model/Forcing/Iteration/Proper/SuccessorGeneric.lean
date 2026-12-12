@@ -35,7 +35,7 @@ theorem row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ
   have hwD := (hLink.splice q p c w hq hpq' hcp.1 hcp.2.2 hw).1
   have hl' : Row_below_name_d (M := M) α B R b t D N T τ c s :=
     fun u a hu hac => hl u a hu (below_trans_l h.order hp hac hcp)
-  exact row_below_name_ground_l hZF h hStep k hwD hcp.1 hw' hr hrN ha har hca.2.2 hrv heq hl'
+  balance [row_below_name_ground_l, hcp.1, hca.2.2]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC

@@ -70,7 +70,7 @@ theorem cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     exact mo s.index t.index s.height t.height (eq.symm ▸ si) s.edge t.edge
   have kδ := mo k t.index κ t.height kt edge t.edge
   obtain_dep ⟨w,_,hw,wκ,reg,_,_,_⟩ := h.woodin k κ edge
-  have we := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω h.omega.1 x,h.omega.2 w hw.1 x⟩)
+  have we := hw.eq_l Z.1 h.omega
   have kω : M.mem ω κ := we ▸ wκ
   have inf : M.IsInfiniteCardinal I ω κ := ⟨reg.1,
     ZF.exists_inclusionInjection Z I (reg.1.1.transitive.memberSubset kω)⟩
@@ -79,7 +79,7 @@ theorem cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   obtain_dep ⟨Y,family⟩ := dense_family_l Z C' R' C'
   obtain_dep ⟨N,power⟩ := ZF.exists_powerSet Z C'
   obtain_dep ⟨w',_,hw',wt,regt,strong,_,_⟩ := h.woodin t.index t.height t.edge
-  have w'e := Z.1.eq_of_same_members w' ω (fun x => ⟨hw'.2 ω h.omega.1 x,h.omega.2 w' hw'.1 x⟩)
+  have w'e := hw'.eq_l Z.1 h.omega
   obtain_dep ⟨μ,hμ,np⟩ := ZF.strong_power_bound_l I Z strong kδ size power
   obtain ⟨ι,ip⟩ := ZF.exists_inclusionInjection Z I (fun v hv => (power v).mpr (fun x hx => ((family v).mp hv).1 x hx |>.1))
   obtain ⟨f₀,hf₀⟩ := np
@@ -97,8 +97,7 @@ theorem cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     intro x hx
     obtain ⟨v,_,rfl⟩ := (uf B x).mp (hH₀ x hx)
     exact (image_member_l j ui uf).mpr ((image_member_l e ei ef).mp (gen.proper (e v) ((HH v).mpr hx)).1)
-  have hwF := image_omega_l (hEN := zF.1) j ui uf Z (internal_foundation_l O Z g) h.omega
-    (fun A => KP.difference_exists_d (ZF.modelsKP zF) A (j ω))
+  have hwF := image_omega_kp_l j ui uf Z (ZF.modelsKP zF) h.omega
   obtain_dep ⟨f,hf⟩ := ct_old_ordinal_count_l hZFC h.omega (w'e ▸ wt) regt.isLimitOrdinal t.rank hμ
     t.carrier t.order g j ui uf gnd
   obtain ⟨g₀,hg₀⟩ := ys
@@ -319,14 +318,8 @@ theorem cc_union_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   obtain_dep ⟨j,ji,jf,gnd,H,sub,read,filter,restrict⟩ := poset.union_filter_l hZFC z ei ef product gen
   let k := j ∘ e
   have ki : Function.Injective k := ji.comp ei
-  have kf A x : F.mem x (k A) ↔ ∃ a, M.mem a A ∧ k a = x := by
-    constructor
-    · intro hx
-      obtain ⟨y,hy,rfl⟩ := (jf (e A) x).mp hx
-      obtain ⟨a,ha,rfl⟩ := (ef A y).mp hy
-      exact ⟨a,ha,rfl⟩
-    · rintro ⟨a,ha,rfl⟩
-      exact (jf (e A) (k a)).mpr ⟨e a,(ef A (e a)).mpr ⟨a,ha,rfl⟩,rfl⟩
+  have kf A x : F.mem x (k A) ↔ ∃ a, M.mem a A ∧ k a = x :=
+    image_full_comp_l e j ef jf A x
   have meet D (hd : Dense_set_d M B T B D) : ∃ q H₀ d l P R₀ b, g q ∧ KPair_d E q (e l) H₀ ∧
       Fp_stage_d Z ω η l P R₀ b ∧ M.mem d P ∧ M.mem d D ∧ F.mem (k d) H := by
     let φ : UnarySchema 1 := { code := closedₛ cc_hit_m (.bound 1) .newest }

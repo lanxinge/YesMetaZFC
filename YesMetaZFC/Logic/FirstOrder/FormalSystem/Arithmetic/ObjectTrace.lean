@@ -123,7 +123,7 @@ theorem forall_intro {T : SetTheory} (S : FiniteSequenceGraphSupport T)
   let Δ := (point ∈ₘ term lifted) :: FreshVariable.extendContext SetSort.set Γ
   have hMember : Derives T Δ (point ∈ₘ term lifted) := FirstOrder.Derives.assumption List.mem_cons_self
   have hResult : Derives T Δ (Formula.openBoundTop (σ := signature) SetSort.set body) := by
-    apply member_elim S lifted point _ hMember
+    refine_balance [member_elim]
     intro element hElement
     obtain ⟨original, hOriginal, rfl⟩ := List.mem_map.mp hElement
     have h := FirstOrder.Derives.context_weaken_cons (assumption := point ≐ₘ original.weakenFree SetSort.set)

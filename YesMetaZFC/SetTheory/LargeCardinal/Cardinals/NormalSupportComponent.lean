@@ -138,14 +138,14 @@ theorem nm_component_project_rep_l
     obtain_dep ⟨p,_,fp,yp⟩ := old
     obtain_dep ⟨q,_,fq,xq⟩ := new
     have ⟨f,s,_,ts,_⟩ := ht
-    exact nm_eval_unique_l Z space funs ht (yp.change_l ts (agree zr fp fq ts)) xq
+    balance [nm_eval_unique_l, yp.change_l, agree]
   -- 由新坐标图的实际双射构造代表，用唯一性识别复合图。
   have forward {r q y} (zr : Rd_entry_d z r u)
       (read : ∀ i a b, Rd_entry_d i a e' → (Rd_entry_d i b z ↔ Rd_entry_d a b q))
       (old : Nm_component_d κ A e t r y) : Nm_eval_d q t y := by
     obtain_dep ⟨p,_,fp,yp⟩ := old
     obtain_dep ⟨f,s,_,ts,_⟩ := ht
-    exact yp.change_l ts (agree zr fp read ts)
+    balance [yp.change_l, agree]
   constructor
   · intro zx
     obtain_dep ⟨r,zr,rx⟩ := (comp.entry_l fu ff).mp zx
@@ -314,7 +314,7 @@ theorem nm_component_embedding_l
       ((terms s).mp (quot.projection.function.bound_l sc).1) ((terms t).mp (quot.projection.function.bound_l td).1)
       hn ae ei aℓ (fun w h v eq pp i a ia => by
         rcases eq with rfl | rfl
-        · exact cover hs pp i a ia
+        · balance [cover]
         · exact cover ht pp i a ia) full pow
       ((ff f).mp (model.map.projection.input_mem_of_pairMember fa))
       ((ff g).mp (model.map.projection.input_mem_of_pairMember gb)) fs gt

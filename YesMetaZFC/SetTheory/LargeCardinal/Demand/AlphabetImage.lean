@@ -32,7 +32,7 @@ theorem Smap_d.demand_alphabet_l {ω c X R d Y S j : M.Domain}
   -- 源外延性经同一实际边产生目标外延性，不增加目标集合论公理。
   have rawExt : Rf_ext_d I X R := fun a ha b hb same => congrArg Subtype.val
     (ext.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => same z.val z.property))
-  have targetRaw : Rf_ext_d I Y S := map.extensional_l hZF hw mx my rawExt
+  have targetRaw : Rf_ext_d I Y S := by balance [map.extensional_l hZF]
   have targetExt := targetRaw.native_l I my.2.1
   let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 4 := ⟨v,fun _ => v 0⟩
   let η : Env (smdl_structure_l I (R := S) my.2.1) 4 := ⟨w,fun _ => w 0⟩
@@ -110,6 +110,6 @@ theorem Smap_d.demand_alphabet_image_l
       (Classical.choose_spec (map.1.1.2.2 (v i).val (v i).property)).1⟩
   have points (i : Fin 4) : Rd_entry_d (v i).val (w i).val j := by
     exact (Classical.choose_spec (map.1.1.2.2 (v i).val (v i).property)).2
-  exact ⟨w, points, Smap_d.demand_alphabet_l hZF hw mx my map ext v w points alphabet disjoint chosen⟩
+  exact ⟨w, points, by balance [Smap_d.demand_alphabet_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

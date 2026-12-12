@@ -105,21 +105,6 @@ theorem ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Rank
         first | exact List.mem_cons_self
               | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
 
-theorem head_variables (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) :
-    ∀ i, i ∈ rule.head.variables := by
-  rcases List.mem_append.mp hRule with hRule | hRule
-  · exact ObjectTermSyntax.head_variables rule (List.mem_append_left _ hRule)
-  simp only [formulaRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with ((rfl | rfl) | hRule) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals try decide
-  obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
-  intro i
-  change Fin 3 at i
-  change i ∈ ([0, 1, 2] : List (Fin 3))
-  have hi := i.isLt
-  have hCases : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-  rcases hCases with rfl | rfl | rfl <;> decide
-
 noncomputable def atInput {bound free : SetContext} (graph : ProofT.Delta0ProofGraph)
     (input : SetTerm bound free) : SetFormula bound free :=
   let lifted := ((input.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set

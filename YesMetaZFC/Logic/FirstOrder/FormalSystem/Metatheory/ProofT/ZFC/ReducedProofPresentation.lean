@@ -30,7 +30,7 @@ theorem nodeTest_checked : nodeTest.checked = ObjectProofNode.checked ReducedAxi
 private theorem node_sound (code : Nat) (h : nodeTest.checked code = true) :
     ProofTreeCode.localCheck ReducedProofTree.decoder code = true := by
   rw [nodeTest_checked] at h
-  apply ObjectProofNode.checked_sound ReducedProofTree.codec ReducedAxiomNumber.localTest.checked _ code h
+  refine_balance [ObjectProofNode.checked_sound ReducedProofTree.codec]
   intro packet output hPacket
   exact (ReducedAxiomNumber.checked_iff packet output).mp (by simpa using hPacket)
 

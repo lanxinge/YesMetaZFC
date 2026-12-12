@@ -249,8 +249,7 @@ theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
         obtain_dep ⟨c,cc,nc,_⟩ := zf_check_l K.native_l Z bD i
         obtain_dep ⟨q,cq⟩ := nkpair_l K.native_l Z D c i
         obtain_dep ⟨z',qz'⟩ := total' q (from_set dP (nkpair_name_l K.native_l Z nc ni cq))
-        have zq : z'.val = z := kpair_unique_l V.model V.zf.1
-          (kval nc ni cq (check b i c hb₀ cc) iy qz') zy
+        have zq : z'.val = z := by balance [kpair_unique_l, kval, check, V.zf.1]
         exact ⟨q,b,(nt.2 q b).mpr ⟨bD,i,i,c,(jrow i i).mpr ⟨hi,rfl⟩,cc,cq⟩,hb₀,zq ▸ qz'⟩
     refine ⟨f,fun a x => ⟨?_,?_⟩,fun z hz => ?_⟩
     · rintro ⟨q,p,qp⟩

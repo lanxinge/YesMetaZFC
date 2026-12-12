@@ -235,7 +235,7 @@ private theorem bound_facts {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A
     intro g hg
     rcases List.mem_cons.mp hg with rfl | hg
     · exact Nat.le_max_left _ _
-    · exact Nat.le_trans (h g hg) (Nat.le_max_right _ _)
+    · balance [Nat.le_trans, h, Nat.le_max_right]
 
 private noncomputable def facts_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A} {n : Nat}
     (F : List (Fact p)) (hn : ∀ f ∈ F, f.n ≤ n) : OpenFormula σ₀ (ctx_n n) :=
@@ -1051,7 +1051,7 @@ private theorem dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sa
         obtain ⟨ρ, rfl, hρ⟩ := hF φ hφ
         apply (trueIn_liftFormula ρ).mpr
         rw [eqD]
-        exact fragment_true_m hM v' ((facts_sat_m F hm v').mp hr) hρ
+        balance [fragment_true_m, ((facts_sat_m F hm v').mp hr)]
       · intro φ hφ
         rcases List.mem_cons.mp hφ with rfl | hφ
         · change (if j=j then y.val else o j) = (v' i).val
@@ -1167,7 +1167,7 @@ private theorem iso_of_dense_m {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Mode
     right_inv := ?_
   }⟩⟩
   · intro s a; cases s
-    exact e.map_injective .num (hr (e.map .num a))
+    balance [e.map_injective, hr, e.map]
   · intro s a; cases s
     exact hr a
 

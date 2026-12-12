@@ -11,54 +11,19 @@ set_option autoImplicit false
 attribute [local implicit_reducible] Kind.arity
 
 section
-private theorem membership_specification_substituteFree {bound sourceFree targetFree : SetContext}
-    (σ : VariableSubstitution signature sourceFree bound targetFree)
-    (candidate : SetTerm bound sourceFree)
-    (condition : SetFormula bound (SetSort.set :: sourceFree)) :
-    (membership_specification candidate condition).substituteFree σ =
-      membership_specification (candidate.substituteFree σ)
-        (condition.substituteFree (VariableSubstitution.liftFree SetSort.set σ)) := by
-  unfold membership_specification
-  rw [Formula.substituteFree_forallFreeTop]
-  simp only [Formula.substituteFree, Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Arguments.substituteMapped]
-  congr 5
-  exact Term.substituteMapped_weakenFree_boundId SetSort.set σ candidate
-
 private theorem separation_open_axiom_substituteFree {s t : SetContext}
     (p : SetPredicate s) (σ : VariableSubstitution signature s [] t) :
     p.separation_open_axiom.substituteFree σ = (p.substituteFree σ).separation_open_axiom := by
   simp only [SetPredicate.separation_open_axiom, SetPredicate.separation_exists,
     SetPredicate.separation_spec, SetPredicate.separation_condition, SetPredicate.atNewest,
     SetPredicate.weakenFree, SetPredicate.substituteFree,
-    Formula.substituteFree_forallFreeTop, Formula.substituteFree_existsFreeTop,
-    membership_specification_substituteFree]
+    subst_free, membership_specification_substFree_m]
   congr 2
-  have hSrc : (FreshVariable.newest (σ := signature) (free := SetSort.set :: s) SetSort.set).substituteFree
-      (VariableSubstitution.liftFree SetSort.set (VariableSubstitution.liftFree SetSort.set σ)) =
-      FreshVariable.newest (σ := signature) (free := SetSort.set :: t) SetSort.set := rfl
-  rw [hSrc]
+  refine congr (congrArg membership_specification rfl) (congr (congrArg Formula.conj rfl) ?_)
+  rw [Formula.substituteFree_instantiateTop]
   congr 1
-  simp only [Formula.substituteFree, Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Arguments.substituteMapped,
-    Term.substituteMapped_weakenFree_boundId, FreshVariable.newest, membership_formula]
-  congr 1
-  rw [Formula.substituteMapped_instantiateTop_boundId]
-  congr 1
-  simp only [Formula.weakenFree, Formula.rename, Renaming.weakenFree, Renaming.free,
-    Formula.renameMapped_eq_substituteMapped, Formula.substituteMapped_comp]
-  apply Formula.substituteMapped_congr
-  · intro sort entry; cases sort; cases entry with | here => rfl | there e => exact nomatch e
-  · intro sort entry
-    dsimp only [Term.substituteMapped, VariableSubstitution.weakenBound, VariableSubstitution.liftFree,
-      VariableSubstitution.embedBoundClosed, VariableSubstitution.boundId,
-      VariableRenaming.weaken, VariableRenaming.id, VariableRenaming.lift, Variable.weaken]
-    simp only [Term.weakenFree, Term.weakenBound, Term.embedBoundClosed, Term.rename,
-      Renaming.weakenFree, Renaming.weakenBound, Renaming.free, Renaming.bound,
-      Term.renameMapped_eq_substituteMapped, Term.substituteMapped_comp]
-    apply Term.substituteMapped_congr
-    · intro _ e; exact nomatch e
-    · intro _ _; rfl
+  simp only [subst_free]
+  rfl
 
 private theorem sep_congr {f : SetContext} {b1 b2 : SetFormula [SetSort.set] f} (h : b1 = b2) :
     (SetPredicate.mk b1).separation_open_axiom = (SetPredicate.mk b2).separation_open_axiom :=

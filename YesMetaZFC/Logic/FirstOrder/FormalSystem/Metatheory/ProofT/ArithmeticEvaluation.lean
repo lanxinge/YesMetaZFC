@@ -66,7 +66,7 @@ theorem addition_definition_instance_derives
   apply FirstOrder.Derives.theory_weaken
     (show Theory.Extends T natural_addition_theory from by
       intro sentence hSentence; apply S.contains_godel_pairing_core; theory_inclusion)
-  exact natural_addition_definition_instance_derives left right result
+  balance [natural_addition_definition_instance_derives]
 
 /-- 乘法定义合同可在当前求值支撑中直接使用。 -/
 theorem multiplication_definition_instance_derives
@@ -77,7 +77,7 @@ theorem multiplication_definition_instance_derives
   apply FirstOrder.Derives.theory_weaken
     (show Theory.Extends T natural_multiplication_theory from by
       intro sentence hSentence; apply S.contains_godel_pairing_core; theory_inclusion)
-  exact natural_multiplication_definition_instance_derives left right result
+  balance [natural_multiplication_definition_instance_derives]
 
 /-- 幂定义合同可在当前求值支撑中直接使用。 -/
 theorem exponentiation_definition_instance_derives
@@ -89,7 +89,7 @@ theorem exponentiation_definition_instance_derives
     (fun hSentence => S.contains_godel_pairing_core
       (natural_exponentiation_theory_subset_godel_pairing_core_theory
         hSentence))
-  exact natural_exponentiation_definition_instance_derives base exponent result
+  balance [natural_exponentiation_definition_instance_derives]
 
 /-- 配数定义合同可在当前求值支撑中直接使用。 -/
 theorem pairing_definition_instance_derives
@@ -98,7 +98,7 @@ theorem pairing_definition_instance_derives
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[T] godel_pairing_definition_instance left right candidate := by
   apply FirstOrder.Derives.theory_weaken S.contains_godel_pairing_core
-  exact godel_pairing_definition_instance_derives left right candidate
+  balance [godel_pairing_definition_instance_derives]
 
 end ArithmeticEvaluationSupport
 

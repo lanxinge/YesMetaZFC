@@ -107,7 +107,7 @@ theorem Dg_counter_d.determined_l (hZFC : M.Models ZFC)
     (hw : M.IsOmega ω) {a : M.Domain} (ha : M.mem a V) :
     Cg_det_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V F J B W := by
   have subset : M.MemberSubset W B := fun f hf => h.payoff.elim fun _ h => h.elim fun _ h => ((h.2.2 f).mp hf).1
-  exact cg_closed_det_l hZFC hw h.space h.runs ha subset h.complement h.opened
+  balance [cg_closed_det_l, h.space, h.runs, h.complement, h.opened]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -348,8 +348,8 @@ theorem dg_twice_inj_l {ω i j n : M.Domain} (hw : M.IsOmega ω)
     have ap := ZF.ordinalAddition_isIncreasingOnOrdinals hZF I (ord i hi) i j (ord i hi) (ord j hj) ij a p ha hp
     have qb := ZF.ordinalAddition_isIncreasingOnOrdinals hZF I (ord j hj) i j (ord i hi) (ord j hj) ij q b hq hb
     exact (ZF.ordinalAddition_isOrdinal hZF I (ord j hj) (ord j hj) hb).transitive q qb a (eq ▸ ap)
-  rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi j hj with eq | ij | ji
-  · exact hZF.1.eq_of_same_members i j eq
+  rcases (hw.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hi hj with eq | ij | ji
+  · exact eq
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (strict hi hj ij left right)).elim
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (strict hj hi ji right left)).elim
 
@@ -625,7 +625,7 @@ theorem Dg_counter_d.enumerated_play_l
   have hn := hf.input_mem_of_pairMember point
   have own : ¬ M.mem n J := fun h => ((game.turns n).mp h).2 ⟨k,hk,add⟩
   obtain_dep ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw hf hn
-  exact values n s k y (fn0_of_function_l (ZF.modelsKP hZF) fs) hk add (opponent n hn own s rest y point)
+  balance [values, (opponent n hn own s rest y point), fn0_of_function_l, ZF.modelsKP]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -728,7 +728,7 @@ theorem Dg_counter_d.weave_run_l
         have eq := fe.1.2 i z y (evenExact i j z hi add jz) iy
         exact ⟨j,add,eq ▸ jz⟩
       · rintro ⟨j,add,jy⟩
-        exact evenExact i j y hi add jy
+        balance [evenExact]
     · intro i hi y
       exact (graph i y).trans ((and_congr_right fun _ => sat i y).trans
         ⟨And.right,fun hy => ⟨hi,hy⟩⟩)

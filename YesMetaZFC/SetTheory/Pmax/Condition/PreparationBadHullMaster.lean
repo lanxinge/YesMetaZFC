@@ -132,8 +132,7 @@ theorem co_lcoll_prefix_mem_l {ω κ δ Λ B R P Q p s t : M.Domain}
   let ρ : Env M 13 := ⟨fun i => [ω,κ,δ,Λ,B,R,P,Q,s,t,p,u,r].get i,fun _ => r⟩
   let φ : Formula 1 13 := co_lcoll_mem_conflict_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)
-  have closed : φ.FreeClosed :=
-    co_lcoll_mem_conflict_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [co_lcoll_mem_conflict_m_freeClosed, Eq.refl]
   have bad : Formula.satisfies ρ φ := (co_lcoll_mem_conflict_sat_l I Z.1 ρ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
     (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)).mpr
@@ -205,7 +204,7 @@ theorem co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r q :
   let ξ := co_bad_proj_env_l (N := F) (a κ) H D f T
   have read : ∀ i, Qval_d M C S C U ((co_bad_proj_env_l c μ s ν σ).bound i) (ξ.bound i) :=
     Fin.cases cv (Fin.cases vH (Fin.cases vD (Fin.cases vf (fun _ => vT))))
-  have closed : co_bad_proj_m.FreeClosed := co_bad_projection_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : co_bad_proj_m.FreeClosed := by balance [co_bad_projection_m_freeClosed, Eq.refl]
   have sat := (forcing_closed_truth_l Z Oγ gu co_bad_proj_m closed (co_bad_proj_env_l c μ s ν σ)
     ξ read).mp ⟨r,rU,proj⟩
   have d : Co_bad_projection_d (kp_pair_l (ZF.modelsKP ZF₀)) (a κ) H D f T :=
@@ -259,7 +258,7 @@ theorem co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ τ r
   obtain_dep ⟨_,b₀,eb,b₀L,top⟩ := lcoll_on_order_l Z bounded
   have beq : b₀ = b := Z.1.eq_of_same_members _ _ fun x => ⟨fun h => (eb x h).elim,fun h => (empty x h).elim⟩
   have bu : U b := beq ▸ gu.upward d b₀ du b₀L (top d (gu.proper d du).1)
-  have kEq : a₀ κ = a κ := qval_unique_l vκ (check_map_change_l OL Z gu du bu a av κ c check)
+  have kEq : a₀ κ = a κ := by balance [qval_unique_l, check_map_change_l]
   have eEq : e₀ κ = e κ := (gval_check_map_l O Z g pg e₀ ev₀ κ (e κ)).mp
     ((gval_check_map_l O Z g bg e ev κ (e κ)).mpr rfl)
   have jk : j (a κ) = e κ := (jc κ).trans eEq

@@ -36,8 +36,7 @@ theorem h_pair_l {p a b} (hp : Pair_d M p a b) (ha : M.mem a H) (hb : M.mem b H)
 theorem h_kpair_l {p a b} (hp : KPair_d M p a b) (ha : M.mem a H) (hb : M.mem b H) : M.mem p H := by
   obtain_dep ⟨s, t, hs, ht, hp⟩ := hp
   have hs' : Pair_d M s a a := fun x => (hs x).trans ⟨Or.inl, fun h => h.elim id id⟩
-  exact h_pair_l hZFC hω hχ hωχ hH hp
-    (h_pair_l hZFC hω hχ hωχ hH hs' ha ha) (h_pair_l hZFC hω hχ hωχ hH ht ha hb)
+  balance [h_pair_l]
 
 theorem h_product_l {A B P} (ha : M.mem A H) (hb : M.mem B H)
     (hP : M.IsCartesianProduct I P A B) : M.mem P H := by
@@ -58,8 +57,7 @@ theorem h_product_l {A B P} (ha : M.mem A H) (hb : M.mem B H)
   apply ZFC.h_small_closed_l I hZFC hω hχ hωχ hH ?_ hνχ (ZF.exists_compositionInjection hZF I hL hF)
   intro p hp
   obtain_dep ⟨a, haA, b, hbB, hp⟩ := (hP p).mp hp
-  exact h_kpair_l hZFC hω hχ hωχ hH hp
-    (ZF.h_transitive_l I hZF hH A ha a haA) (ZF.h_transitive_l I hZF hH B hb b hbB)
+  balance [h_kpair_l, (ZF.h_transitive_l I hZF hH A ha a haA), (ZF.h_transitive_l I hZF hH B hb b hbB)]
 
 theorem h_fibers_l {R B T} (hR : M.mem R H) (hB : M.mem B H)
     (hT : InnerModel.Rd_fun_d .fibers R B R T) : M.mem T H := by

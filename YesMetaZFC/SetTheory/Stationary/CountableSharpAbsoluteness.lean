@@ -151,7 +151,7 @@ theorem Cr_task_domain_d.image_mem_iff_l {ω B T : M.Domain} {B' T' : N.Domain}
     (b : Baire_d I ω B) (b' : Baire_d J (e ω) B')
     (t : Cr_task_domain_d I ω B T) (t' : Cr_task_domain_d J (e ω) B' T') (a : M.Domain) :
     N.mem (e a) T' ↔ M.mem a T := by
-  apply t.image_mem_of_base_l Z ZN e ei ef b.1 b'.1 _ t' a
+  refine_balance [t.image_mem_of_base_l, b.1, b'.1]
   intro y
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => y),fun _ => ω⟩
   exact (b'.2 (e y)).trans ⟨fun fn => (b.2 y).mpr (fn0_function_l (ZF.modelsKP Z)
@@ -218,8 +218,7 @@ theorem cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C : M.Domain}
   obtain_dep ⟨j,jc,ifull,ii⟩ := check_map_l O Z g hb
   have eq : j = i := funext fun a => (gval_check_map_l O Z g hb j jc a (i a)).mp (ig a)
   subst j
-  have hw' := image_omega_l (hEN := ZE.1) i ii ifull Z (internal_foundation_l O Z g) hw
-    (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (i ω))
+  have hw' := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZE) hw
   have fa' : E.IsSetFunctionFromTo L (i η) (i ω) (i W) := image_function_l i ii ifull fa
   have p' := p.ground_image_l Z ZE i ii ifull hw hw' fa
   obtain_dep ⟨B',b'⟩ := baire_exists_l L ZE hw'

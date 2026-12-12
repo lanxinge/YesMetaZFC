@@ -96,7 +96,7 @@ theorem affine_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     mem 𝒩 tail (suc 𝒩 output) ∧ (tail ≠ z 𝒩 → mem 𝒩 tail output) := by
   let property : SetOpenFormula [.set] := ObjectPacketRanking.affineBounds (.fvar .here)
   have hAll : ∀ tail, mem 𝒩 tail (w 𝒩) → property.satisfies (templateEnv (.cons tail .nil) : Env 𝒩 [] [.set]) := by
-    apply PureSourceInduction.strong_induction h𝒩 property .nil
+    refine_balance [PureSourceInduction.strong_induction]
     · exact fun _ ht => affineBounds_agrees h𝒩 ht
     · intro tail ht hLower
       apply (affineBounds_satisfies _ _).mpr

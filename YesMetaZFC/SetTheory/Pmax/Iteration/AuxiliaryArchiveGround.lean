@@ -104,9 +104,12 @@ theorem il_bad_ground_closed_l {d n} (ω : Fin n) (want : List (Fin 22 × Fin n)
     (closed : ∀ i, (a i).freeSupport = []) : (il_bad_ground_m ω want a).FreeClosed := by
   have lift i : (rt_lift_m 8 (a i)).freeSupport = [] := by simpa [rt_lift_m] using closed i
   apply (rt_exists_closed_l _).mpr
-  refine ⟨il_aux_collapse_m_freeClosed _ _ _ _ _ _ _ (lift ω) rfl rfl rfl rfl rfl rfl,
-    il_archive_budget_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-    nr_pair_tower_closed_l _ _ _ (lift ω) rfl,?_,?_⟩
+  -- 在抽象公式上组合闭性，避免检查合取时逐层计算配对塔。
+  have join {p q : Formula 1 (d+8)} (hp : p.FreeClosed) (hq : q.FreeClosed) :
+      (p.conj q).FreeClosed := ⟨hp, hq⟩
+  refine join (il_aux_collapse_m_freeClosed _ _ _ _ _ _ _ (lift ω) rfl rfl rfl rfl rfl rfl) <|
+    join (il_archive_budget_m_freeClosed _ _ _ _ rfl rfl rfl rfl) <|
+    join (nr_pair_tower_closed_l _ _ _ (lift ω) rfl) (join ?_ ?_)
   · exact (rb_conj_closed_l _).mpr (fun i => ⟨lift i,rfl⟩)
   · apply some_check_forces_closed_l _ _ _ _ _ (il_frame_test_closed_l ω want) ?_ rfl rfl rfl
     intro i

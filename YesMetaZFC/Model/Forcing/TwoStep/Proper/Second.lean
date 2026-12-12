@@ -140,7 +140,7 @@ theorem two_step_master_second_l {ω χ H c J d N K v q t μ} (hω : M.IsOmega �
   let β : Formula 1 21 := force_at_m mstr_body_m es (.bound 20) (.bound 19) (.bound 18) (.bound 2)
   have hes : ∀ i, (es i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
   have hα : α.FreeClosed := by simp -implicitDefEqProofs [α, model, step, Definitional.Formula.FreeClosed]
-  have hβ : β.FreeClosed := force_at_closed_l _ _ _ _ _ _ mstr_body_closed_l hes rfl rfl rfl rfl
+  have hβ : β.FreeClosed := by balance [force_at_closed_l, Eq.refl, mstr_body_closed_l]
   have raw (X : SetTheory.Structure.{u}) (hX : X.Models ZFC) (η : Env X 21) : Formula.satisfies η α ↔
       let J := kpair_interpretation_l X hX.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hX)))
       Cond_order_d X (η.bound 20) (η.bound 19) (η.bound 18) ∧

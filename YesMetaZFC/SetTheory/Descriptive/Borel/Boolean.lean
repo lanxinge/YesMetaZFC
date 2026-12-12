@@ -103,7 +103,7 @@ theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_re
   have agree {C W a} (h : Br_part_d T R L N U C W) (ha : M.mem a C) : M.mem a V ↔ M.mem a W := by
     refine ⟨fun hv => ?_, fun hv => (hV a).mpr ⟨C, W, h, hv⟩⟩
     obtain_dep ⟨E, Z, hz, haz⟩ := (hV a).mp hv
-    exact (br_agree_l hZF hw hz h a (hz.2.1 a haz) ha).mp haz
+    balance [Iff.mp _ haz, br_agree_l, (hz.2.1 a haz)]
   have part : Br_part_d T R L N U A V := by
     refine ⟨fun a ha => ((hA' a).mp ha).1, ?_, ?_, ?_⟩
     · intro a ha

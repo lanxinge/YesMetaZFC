@@ -63,7 +63,7 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
   intro π pi pf copies u iu eu
   have wd := woodin
   obtain_dep ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   have ord := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z generic) reg.isCardinal.1
   have points a (ha : G a) : ∃ x, M.mem x a := by

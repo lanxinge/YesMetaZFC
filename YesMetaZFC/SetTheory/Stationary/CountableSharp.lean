@@ -107,7 +107,7 @@ noncomputable def Cr_sharp_club_d (ω A δ D : M.Domain) : Prop := ∃ H g, Cr_s
 theorem Cr_sharp_club_d.read_l {ω A δ D : M.Domain} (h : Cr_sharp_club_d z ω A δ D)
     (reg : M.IsRegularCardinal I δ) (r : M.Domain) : Cr_sharp_d z ω A δ r ↔ M.mem r D := by
   obtain_dep ⟨_,_,_,_,_,_,_,hw,above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := h
-  exact cr_sharp_read_l z hw above reg tc lev src club ind tasks bp r
+  balance [cr_sharp_read_l]
 
 /-- 两份实际项模型的短层证书在同一背景内给出逐字相同的蓝图。 -/
 theorem Cr_sharp_club_d.eq_l {ω A δ D₀ D₁ : M.Domain} (reg : M.IsRegularCardinal I δ)
@@ -118,7 +118,7 @@ theorem Cr_sharp_club_d.eq_l {ω A δ D₀ D₁ : M.Domain} (reg : M.IsRegularCa
   subst S'
   obtain_dep ⟨C,Q,T,hC,hQ,hT,hJ⟩ := tasks
   obtain_dep ⟨C',Q',T',hC',hQ',hT',hJ'⟩ := tasks'
-  exact bp_relative_club_eq_l z hw above reg lev lev' src src' hC hC' hQ hQ' hT hT' hJ hJ' club club' bp bp' ind ind'
+  balance [bp_relative_club_eq_l]
 
 /-- 满成员嵌入将实际的短层、相对基集、任意内部公式的蓝图与原 club 一并送入共同背景。 -/
 theorem Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
@@ -130,8 +130,7 @@ theorem Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
   let K := kp_pair_l kN
   obtain_dep ⟨S,X,c,R,J,hw,above,tc,funA,neA,lev,src,tasks,club,en,inc,bp,ind⟩ := h
   have em {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
-  have hwN := image_omega_l (hEN := zN.1) e ei ef z (fun _ => KP.mem_minimal_exists_d kN) hw
-    (fun T => KP.difference_exists_d kN T (e ω))
+  have hwN := image_omega_kp_l e ei ef z kN hw
   have od := inc.1.1.1
   obtain_dep ⟨C,Q,S',P,T,J',A',F,family⟩ := mc_family_exists_l z hw δ c X A A
   have eq := tasks.unique_l z.1 (show Cr_task_domain_d I ω A J' from

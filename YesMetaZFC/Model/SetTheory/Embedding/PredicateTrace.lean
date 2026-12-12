@@ -434,7 +434,7 @@ theorem Smap_d.omega_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (hωX : M.mem ω X) : M.PairMember I ω ω q := by
   obtain_dep ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   obtain_dep ⟨Ω, _, hωΩ⟩ := hq.1.1.2.2 ω hωX
   have transfer := smap_delta_l I hZF hω hX hY hm hn hq (n := 1) (omega0_m (.bound 0))

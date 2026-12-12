@@ -141,6 +141,6 @@ theorem pf_force_closed_l {n} (φ : Pf_formula n) (h : φ.FreeClosed) : (pf_forc
   case iff φ ψ ih jh =>
     exact ⟨pf_neg_closed_l _ ⟨ih h.1,pf_neg_closed_l _ (jh h.2)⟩,pf_neg_closed_l _ ⟨jh h.2,pf_neg_closed_l _ (ih h.1)⟩⟩
   case forallE φ ih => exact pf_all_closed_l _ (ih h)
-  case existsE φ ih => exact pf_neg_closed_l _ (pf_all_closed_l _ (pf_neg_closed_l _ (ih h)))
+  case existsE φ ih => balance [pf_neg_closed_l, pf_all_closed_l, ih]
 
 end YesMetaZFC.Model.Forcing.Internal

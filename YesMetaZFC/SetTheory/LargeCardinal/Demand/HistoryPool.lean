@@ -52,7 +52,7 @@ theorem td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F : M.Domain}
   refine_pack ⟨S,L,space,fn,fun f s => (values f s).trans (and_congr_right fun _ => sat f s),onto,fun count => ?_⟩
   obtain_dep ⟨i,hi⟩ := ZFC.surjection_bound_l I CM fn onto
   obtain_dep ⟨j,hj⟩ := ZF.countable_fseq_l I Z hw count space
-  exact ZF.exists_compositionInjection Z I hi hj
+  balance [ZF.exists_compositionInjection]
 
 /-- 延长输入时，原轮号对应的状态逐字等于有限输入表中的值。 -/
 theorem Td_history_table_d.prefix_l {ω X K r a A F S L f H n s p : M.Domain}
@@ -163,7 +163,7 @@ theorem Td_choice_d.history_models_l (CM : M.Models ZFC) {g : Fin 10 → M.Domai
     have qU := eq ▸ td_tuple_member_l tr (tr S sU s hs) t (8 : Fin 66)
     have cU := (rd_entry_transitive_l tr qU ic).2
     obtain_dep ⟨p,pc,yp⟩ := (kpair_union_l M pair Y).mpr (.inl rfl)
-    exact tr Y (tr p (tr c cU p pc) Y yp) x xy
+    balance [tr]
   let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
   let φ : UnarySchema 1 := { code := closedₛ td_pool_member_m (.bound 1) .newest }
   have sat x : φ.denote ρ x ↔ Td_pool_member_d S x := readₛ td_pool_member_sat_l Z ..

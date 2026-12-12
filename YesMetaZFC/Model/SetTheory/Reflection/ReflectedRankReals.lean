@@ -189,8 +189,8 @@ theorem Rf_hull_d.program_fixed_l (hω : M.mem ω P) {n F : M.Domain} (program :
     rcases program.2.2 r a edge with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
     · exact finish op hi hj
     · exact finish op hi hj
-    · exact finish op (old i hi) (old j hj)
-    · exact finish op hi (old j hj)
+    · balance [finish, old]
+    · balance [finish, old]
   have fn : M.IsSetFunctionFromTo I F n L := ⟨program.2.1.2.1,program.2.1.2.2,fun r hr => by
     obtain_dep ⟨a,ra⟩ := (program.2.1.2.2 r).mp hr
     exact ⟨a,(node ra).1,ra⟩⟩
@@ -277,7 +277,7 @@ theorem Smap_d.function_preimage_l {ω c d X R Y S π A B f g : M.Domain}
   have hf := map.1.1.input_mem_of_pairMember fg
   have bounds {x y} (edge : Rd_entry_d x y f) : M.mem x X ∧ M.mem y X := by
     obtain_dep ⟨p,pair,hp⟩ := edge
-    exact pair.mem_l M xt (xt f hf p hp)
+    balance [pair.mem_l, xt]
   have relation : M.IsSetRelation I f := by
     intro p hp
     obtain_dep ⟨q,_,pq⟩ := map.1.1.2.2 p (xt f hf p hp)

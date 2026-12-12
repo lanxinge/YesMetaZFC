@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectTermReject
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxParameters
 
@@ -9,14 +10,14 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotat
 set_option autoImplicit false
 
 theorem parameter_nil_accept (free : Nat) : Acceptance rules (parameterRow free 0 (leaf 0)) := by
-  exact accept_rule parameterNilRule (by simp [rules, parameterRules]) (fun _ => free)
+  exact accept_rule parameterNilRule (by table_mem) (fun _ => free)
     (by intro guard h; cases h) (by intro premise h; cases h)
 
 theorem parameter_cons_accept (free count : Nat) (head tail : Tree)
     (hHead : Acceptance rules (termRow 0 free head))
     (hTail : Acceptance rules (parameterRow free count tail)) :
     Acceptance rules (parameterRow free (count + 1) (.node 0 [head, tail])) := by
-  exact accept_rule parameterConsRule (by simp [rules, parameterRules])
+  exact accept_rule parameterConsRule (by table_mem)
     (fun i : Fin 4 => [free, count, treeValue head, treeValue tail][i])
     (by intro guard h; cases h)
     (by
@@ -38,7 +39,7 @@ theorem parameters_accept {free sorts : SetContext} (args : Arguments signature 
 
 theorem envelope_accept {count : Nat} (parameters : SyntaxParameters.Parameters count) :
     Acceptance rules (envelopeRow count (SyntaxParameters.encode parameters)) := by
-  have h := accept_rule envelopeRule (by simp [rules, parameterRules])
+  have h := accept_rule envelopeRule (by table_mem)
     (fun i : Fin 3 => [count, parameters.free.length, treeValue (SyntaxParameters.encodeTerms parameters.args)][i])
     (by intro guard h; cases h)
     (by
@@ -89,7 +90,7 @@ theorem parameters_reject (free sorts : SetContext) (input : Tree)
         refine ⟨node 2 [.var 0, .var 1, .var 3] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 2 [values 0, values 1, values 3])
         rw [← h.1, ← hCount, ← hTailCode]
-        apply parameters_reject free sorts tail
+        refine_balance [parameters_reject]
         rw [SyntaxParameters.terms.eq_def] at hBad
         cases hTail : SyntaxParameters.terms free sorts tail with
         | none => rfl

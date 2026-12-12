@@ -79,7 +79,7 @@ theorem run_encode (site : Site) (parameterCount : Nat)
     run (site.targetDepth parameterCount) (site.table parameterCount) (ProjectEncode.formula body) =
       some (ProjectEncode.formula (body.rename (site.mapping parameterCount))) := by
   rw [table_eq_encodeMap]
-  exact run_encode_rename _ body hClosed
+  balance [run_encode_rename]
 
 end Site
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaRename

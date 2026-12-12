@@ -58,8 +58,7 @@ theorem il_height_collapse_l {ω D c R : M.Domain}
   obtain_dep ⟨b,hb⟩ := g.inhabited
   obtain_dep ⟨j,jv,jf,ji,jord⟩ := check_map_ordinals_l ord W g hb
   have fix x : e (j x) = x.val := fixed x (j x) ((gval_check_map_l ord W g hb j jv x (j x)).mpr rfl)
-  have wo : E.IsOmega (j w) := image_omega_l (hEN := Z'.1) j ji jf W
-    (fun _ => KP.mem_minimal_exists_d K') nw (fun t => KP.difference_exists_d K' t (j w))
+  have wo : E.IsOmega (j w) := image_omega_kp_l j ji jf W K' nw
   obtain_dep ⟨f,ff,sur,_⟩ := fseq_generic_surjection_l W nw space order g ord inh hb j ji jf jv
   refine_pack ⟨B,T,G,Y,ord,gg,V,e,j,f,trY,ei,fun y => ⟨onto y,fun ⟨x,eq⟩ => eq ▸ ran x⟩,ef,fix,ji,jf,wo,ff,sur,?_⟩
   intro y oy

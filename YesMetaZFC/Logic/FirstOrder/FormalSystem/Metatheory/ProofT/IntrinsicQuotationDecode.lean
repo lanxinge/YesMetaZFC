@@ -37,7 +37,7 @@ termination_by number
 decreasing_by
   all_goals apply Nat.lt_succ_of_le
   · exact Nat.le_trans (godel_unpair_value_left_le _) (godel_unpair_value_right_le _)
-  · exact Nat.le_trans (godel_unpair_value_right_le _) (godel_unpair_value_right_le _)
+  · balance [Nat.le_trans, godel_unpair_value_right_le]
 end
 
 mutual
@@ -109,7 +109,7 @@ decreasing_by
   all_goals rw [hNumber]
   all_goals apply Nat.lt_succ_of_le
   · exact Nat.le_trans (godel_unpair_value_left_le _) (godel_unpair_value_right_le _)
-  · exact Nat.le_trans (godel_unpair_value_right_le _) (godel_unpair_value_right_le _)
+  · balance [Nat.le_trans, godel_unpair_value_right_le]
 end
 
 theorem decodeTree_eq_some_iff (number : Nat) (input : Tree) :

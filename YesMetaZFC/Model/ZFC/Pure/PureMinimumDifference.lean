@@ -116,7 +116,7 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
     (relation carrier first second : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil)))))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons relation (.cons carrier (.cons first (.cons second .nil)))))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons relation (.cons carrier (.cons first (.cons second .nil))))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro left right hLeft hRight
   have hL := (body_correct hℳ relation carrier first second left).mp hLeft
   have hR := (body_correct hℳ relation carrier first second right).mp hRight

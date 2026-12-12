@@ -268,10 +268,9 @@ theorem Tg_context_d.answer_native_l {N R w η C : M.Domain}
           (θ.bound 4) (θ.bound 3) (θ.bound 20) (ε.bound 20) keep⟩
     · obtain_dep ⟨l,φ,V,Γ,common⟩ := common
       exact_pack ⟨s,code₀,model,saved,numbers₀,sourceRoot,l,φ,V,Γ,g,common,archive (ε.bound 20) trace keep⟩
-  have linked (old : Tg_archive_links_d I frame H) : Tg_archive_links_d I frame H' :=
-    old.push_l I code₀ sourceLink entries
-  have named (old : Tg_archive_names_d I S₀ H) : Tg_archive_names_d I S₀ H' :=
-    old.push_l I code₀ sourceName entries
+  have linked (old : Tg_archive_links_d I frame H) : Tg_archive_links_d I frame H' := by
+    balance [old.push_l]
+  have named (old : Tg_archive_names_d I S₀ H) : Tg_archive_names_d I S₀ H' := by balance [old.push_l]
   refine_pack ⟨H',seq',entries,updated,linked,named,?_,?_⟩
   · intro old roots k hk
     obtain_dep ⟨l,r,hl,point,entry⟩ := future.select H' seq' k hk
@@ -458,7 +457,7 @@ theorem tg_reply_table_l {ω η C : M.Domain} (hω : M.IsOmega ω)
       (.bound 12) (.bound 13) (.bound 14) slots).mpr
     rw [values]
     exact_pack ⟨sub,v,drop,subtype,hr,hb,hh⟩
-  exact tg_reply_rank_reflect_l hZF hω rank limit fs nc θ hl valid
+  balance [tg_reply_rank_reflect_l]
 
 /-- 已搬运回答与请求在同一原模型中对齐后，实际回到该请求的控制层并读取查询表。 -/
 theorem tg_answer_input_l {ω η C : M.Domain} (hω : M.IsOmega ω)

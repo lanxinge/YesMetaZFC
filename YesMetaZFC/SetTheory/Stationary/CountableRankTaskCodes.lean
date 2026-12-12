@@ -41,7 +41,7 @@ theorem cr_task_tc_countable_l {ω B J x : M.Domain} (hw : M.IsOmega ω)
   have num {i : M.Domain} (hi : M.mem i ω) : M.mem i H := trans ω wH i hi
   have op {s b i j} (hb : Sop_d I s b i j) (hi : M.mem i ω) (hj : M.mem j ω) : M.mem b H := by
     obtain_dep ⟨a,o,ho,ha,hb⟩ := hb
-    exact pair hb (num (num_mem_l Z.1 hw ho)) (pair ha (num hi) (num hj))
+    balance [pair, (pair ha (num hi) (num hj)), num, num_mem_l, Z.1]
   have program := seq hF.1
     (show Fn0_d l H F from by
       have val j b (hj : M.mem j l) (hb : M.PairMember I j b F) : M.mem b H := by
@@ -155,7 +155,7 @@ theorem cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
           have sa := ih a ha (tc.1 v hv a ha) (v_transitive_l I h.rank v hW a ha) s is
           exact (rel.compare s r _ _ sa rx).2.mp ((members s).mpr ⟨a,ha,is⟩)
       exact eq ▸ rx
-  exact fixed u acc tc.2.1 hu p ip
+  balance [fixed, tc.2.1]
 
 /-- SH16 的实际地面迹使用逐点固定的任务码，而无需重新编号。 -/
 theorem cr_rank_ground_trace_l (z : E.Models ZF) (e : M.Domain → E.Domain)

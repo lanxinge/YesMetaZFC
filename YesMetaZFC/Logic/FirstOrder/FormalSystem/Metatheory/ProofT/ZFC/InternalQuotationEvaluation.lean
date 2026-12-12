@@ -26,7 +26,7 @@ theorem forest_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   | .nil, _, h => by cases h
   | head :: tail, field, h => by
     rcases List.mem_cons.mp h with rfl | h
-    · exact tree_term_evaluation h𝒩 values hv head
+    · balance [tree_term_evaluation]
     · exact forest_term_evaluation h𝒩 values hv tail field h
 end
 

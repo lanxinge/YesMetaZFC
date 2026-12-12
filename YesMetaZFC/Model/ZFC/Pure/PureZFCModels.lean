@@ -35,8 +35,8 @@ theorem models (hℳ : Theory.Models ℳ theory) :
     Theory.Models (E hℳ).model intrinsic_zfc_theory := by
   intro formula hFormula
   rcases hFormula with h | h
-  · exact base_models hℳ formula h
-  · exact PureSupportModels.support_models hℳ formula h
+  · balance [base_models]
+  · balance [PureSupportModels.support_models]
 
 /-- 原理论全部公理的实际纯翻译，在任意裸 ZFC 模型中成立。 -/
 theorem translated_models (hℳ : Theory.Models ℳ theory) :

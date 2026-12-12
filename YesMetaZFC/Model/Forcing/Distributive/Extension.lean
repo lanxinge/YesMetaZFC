@@ -31,7 +31,7 @@ theorem distributive_omega_one_l {ω b κ} (hω : M.IsOmega ω)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) (hκ : M.IsHartogsNumber I κ ω) :
     (E).IsHartogsNumber J (e κ) (e ω) := by
   have hE := preserves_zf_l O hZF hU
-  apply ZF.hartogs_bound_l J hE (image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ.1)
+  refine_balance [ZF.hartogs_bound_l, image_ordinal_l, hZF.1, internal_foundation_l, hκ.1]
   · intro α hα
     obtain ⟨a, ha, rfl⟩ := (he κ α).mp hα
     obtain_dep ⟨F, hF⟩ := (hκ.2 a (hκ.1.mem ha)).mp ha
@@ -54,8 +54,7 @@ theorem distributive_extension_l {ω b} (hω : M.IsOmega ω)
       ∀ κ, M.IsHartogsNumber I κ ω → (E).IsHartogsNumber J (e κ) (e ω) := by
   have hE := preserves_zf_l O hZF hU
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
-  have hw : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun X => KP.difference_exists_d (ZF.modelsKP hE) X (e ω))
+  have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   refine_pack ⟨hE, e, hv, he, hi, hw, (fun x hx => ?_),
     (fun _ _ hF => no_new_functions_l O hZF hU hD hb e hv he hF),
     (fun _ _ hY hy => no_new_countable_l O hZF hU hω hD hb e hv he hY hy),

@@ -72,7 +72,7 @@ theorem exists_closure (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) 
       (hIteration.2.2.2 input hInput element).mpr ⟨member,hMemberValue,hElement⟩⟩
   · intro lower hLower element hElement
     obtain_dep ⟨input,hInput,hElementValue⟩ := (hMember element).mp hElement
-    exact iterations_bounded hℳ hIteration hLower.1 hLower.2 input hInput element hElementValue
+    balance [iterations_bounded, hLower.1, hLower.2]
 
 theorem unique (hℳ : Theory.Models ℳ theory) {source first second : Carrier ℳ}
     (hFirst : Closure source first) (hSecond : Closure source second) : first = second :=

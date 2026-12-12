@@ -119,7 +119,7 @@ theorem it_constant_diagram_l {ω α T c X R : M.Domain}
     (∀ i j f, It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e) ∧
     ∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ x = y := by
   obtain_dep ⟨_,codes⟩ := scode_exists_l I hZF hw
-  exact it_constant_diagram_kp_l (ZF.modelsKP hZF) codes order src
+  balance [it_constant_diagram_kp_l, ZF.modelsKP]
 
 theorem it_comp_elementary_l {c d e X Y Z f g : M.Domain}
     (hf : Smap_d I ω c d X Y f) (hg : Smap_d I ω d e Y Z g) :
@@ -192,8 +192,8 @@ theorem it_diagram_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω α T Q G : 
 
 theorem it_diagram_sat_l (hZF : M.Models ZF) {d} (η : Env M d) (ω α T Q G : Term d) :
     Formula.satisfies η (it_diagram_m ω α T Q G) ↔
-      It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) :=
-  it_diagram_kp_sat_l (ZF.modelsKP hZF) η ω α T Q G
+      It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) := by
+  balance [it_diagram_kp_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -258,8 +258,7 @@ structure Ja_enum_d (ω α Q E : M.Domain) : Prop where
 theorem Ja_enum_d.row_countable_l
     {ω α Q E i e c X R : M.Domain} (en : Ja_enum_d I ω α Q E)
     (he : Rd_entry_d i e E) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R) :
-    Fn0_d ω X e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ω ∧ Rd_entry_d n x e :=
-  en.rows i e c X R he hc mx
+    Fn0_d ω X e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ω ∧ Rd_entry_d n x e := by balance [en.rows]
 
 noncomputable def Ja_rows_d (ω Q E Y W k P : M.Domain) : Prop := ∀ i p c X R e,
   Rd_entry_d i p P → Rd_entry_d i c Q → KPair_d M c X R → Rd_entry_d i e E →

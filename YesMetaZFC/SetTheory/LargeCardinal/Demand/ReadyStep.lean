@@ -34,8 +34,7 @@ theorem Td_setup_d.reset_move_l {p : Tg_params_d M.Domain} {X χ : M.Domain}
   obtain_dep ⟨dν,Z,hZ,hSZ⟩ := setup.low.read_l hZF setup.limit.1
   obtain_dep ⟨ω,l,μ,Y,c,R,hw,hl,hμ,hY,model,all⟩ :=
     woodin_game_reset_l hZFC hd hZ dν hSZ setup.empty root
-  have eq := hZF.1.eq_of_same_members ω p.ω (fun x =>
-    ⟨hw.2 p.ω setup.omega.1 x,setup.omega.2 ω hw.1 x⟩)
+  have eq := hw.eq_l hZF.1 setup.omega
   subst ω
   have eq := hl.eq hZF.1 setup.one
   subst l

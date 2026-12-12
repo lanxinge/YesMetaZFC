@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.Metatheory.Quantifier
+import YesMetaZFC.Logic.FirstOrder.Derivation.QuantifierBlock
 
 /-!
 # 内在类型自由上下文的全称闭包
@@ -150,7 +151,29 @@ theorem forall_close_elim {σ : Signature.{u, v, w}}
       cases hMember)
     hInstance
 
+/-- 以异质参数列按槽位次序实例化全称闭包定理。 -/
+theorem forall_close_elim_args_m {σ : Signature.{u, v, w}}
+    {T : Theory σ} {slots free : SortContext σ} {Γ : Context σ free}
+    (φ : OpenFormula σ slots) (args : Arguments σ [] free slots)
+    (hClosed : Derives T ([] : Context σ []) (Formula.fromSentence (Formula.forall_close φ))) :
+    Derives T Γ (φ.substituteFree args.substitution) := by balance [forall_close_elim]
+
+/-- 以异质参数列直接从理论中的全称闭包公理实例化。 -/
+theorem forall_close_ax_args_m {σ : Signature.{u, v, w}}
+    {T : Theory σ} {slots free : SortContext σ} {Γ : Context σ free}
+    (φ : OpenFormula σ slots) (args : Arguments σ [] free slots)
+    (hAx : T (Formula.forall_close φ)) :
+    Derives T Γ (φ.substituteFree args.substitution) :=
+  forall_close_elim_args_m φ args (FirstOrder.Derives.theory_axiom hAx)
+
 end Derives
+
+@[subst_free] theorem _root_.YesMetaZFC.Logic.FirstOrder.FreshVariable.newest_substFree_m
+    {σ : Signature.{u, v, w}} {free targetFree : SortContext σ} {sort : σ.SortSymbol}
+    (τ : VariableSubstitution σ (sort :: free) [] targetFree) :
+    (FreshVariable.newest (σ := σ) (free := free) sort).substituteFree τ = τ .here :=
+  rfl
+
 end Metatheory
 end FirstOrder
 end Logic

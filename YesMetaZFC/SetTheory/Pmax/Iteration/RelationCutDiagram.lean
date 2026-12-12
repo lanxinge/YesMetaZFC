@@ -178,7 +178,7 @@ theorem il_cut_diagram_l {ω α T Q G z c N R H : M.Domain}
       exact ex ▸ ey ▸ em
     · intro i l il x y xy
       obtain_dep ⟨f,_,_,_,_,_,_,ii,_,_,_,_,_,g⟩ := decoded il
-      exact diag.identity i f ii x y ((g x y).mp xy).2
+      balance [diag.identity, ((g x y).mp xy).2]
     · intro i j k f g h ij jk ik x y z₀ xy yz
       obtain_dep ⟨f',a,b,X,R',Y,S,ij',ia,jb,mx,my,_,fread⟩ := decoded ij
       obtain_dep ⟨g',_,_,_,_,_,_,jk',_,_,_,_,_,gread⟩ := decoded jk

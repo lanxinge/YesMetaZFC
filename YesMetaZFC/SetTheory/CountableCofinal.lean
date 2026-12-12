@@ -123,7 +123,7 @@ theorem cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega �
   refine_pack ⟨γ, F, ⟨hγlim, hAγ, hγ⟩, fun x hx => ?_, hF, ⟨hγlim, ⟨ord, ?_⟩, ⟨hγo, ord, J, hJ, lim⟩,
     fun _ _ x hx => hAγ x (hF.output_mem_of_pairMember hx)⟩, fun _ _ hx => (bound hx).2.1⟩
   · obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
-    exact hβ.transitive y (hAβ y hy) x hxy
+    balance [hβ.transitive, hAβ]
   · intro i _ j _ hij x y hix hjy
     rcases hβ.wellOrder.linear.compare x (hAβ x (bound hix).1) y (hAβ y (bound hjy).1) with he | hxy | hyx
     · exact Or.inl (hZF.1.eq_of_same_members x y he)

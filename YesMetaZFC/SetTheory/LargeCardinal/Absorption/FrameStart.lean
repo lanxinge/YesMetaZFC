@@ -78,7 +78,7 @@ theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω
       fun q hq nz => ⟨q,below_refl_l (product.order_l hN) hq nz,hq⟩⟩
   have wd := woodin
   obtain_dep ⟨ω₀,_,hw₀,above,_,strong,_,_⟩ := woodin
-  have eqω : ω₀ = ω := hN.1.eq_of_same_members ω₀ ω (fun i => ⟨hw₀.2 ω hw.1 i,hw.2 ω₀ hw₀.1 i⟩)
+  have eqω : ω₀ = ω := hw₀.eq_l hN.1 hw
   have small : N.mem o δ := strong.1.1.transitive ω (eqω ▸ above) o ho₀
   obtain_dep ⟨p,s,z,emptyZ,absorb⟩ := ag_absorb_l hZFC hΩ certificate source xt count targetRank target embed
     hw wd rank letters inh small
@@ -174,16 +174,13 @@ theorem ab_frame_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega �
   let J := kp_pair_l (ZF.modelsKP native)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source xt
-  have hw₀ := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
-    (fun i => ⟨hw₀.2 Ω hΩ.1 i,hΩ.2 ω.val hw₀.1 i⟩)
+  have hw₀ := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have eqω : ω.val = Ω := hw₀.eq_l hZF.1 hΩ
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨δ,first⟩ := (sequence.domain o).mp ho
   have wd := sequence.woodin o δ first
   obtain_dep ⟨ω₀,Z,hw',above,_,_,rank,_⟩ := wd
-  have ew := native.1.eq_of_same_members ω₀ ω (fun i => ⟨hw'.2 ω hw.1 i,hw.2 ω₀ hw'.1 i⟩)
+  have ew := hw'.eq_l native.1 hw
   have letters := ZF.v_ordinal_mem_l J native rank (ew ▸ above)
   obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native J sequence.function sequence.domain
   have fa : N.IsSetFunctionFromTo J A ω W := ⟨sequence.function,sequence.domain,fun i hi => by

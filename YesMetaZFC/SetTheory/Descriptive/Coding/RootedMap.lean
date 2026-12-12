@@ -168,6 +168,6 @@ theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B)
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
   obtain_dep ⟨u,_,p⟩ := (read b y).mp h
   obtain_dep ⟨v,_,q⟩ := (read b' y').mp h'
-  exact p.prefix_l z hw r sw oV cV dV eV ix (base u) (base v) q agree
+  balance [p.prefix_l z, base]
 
 end YesMetaZFC.SetTheory.Descriptive

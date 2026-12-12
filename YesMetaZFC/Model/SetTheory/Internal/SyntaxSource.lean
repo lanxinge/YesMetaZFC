@@ -37,7 +37,7 @@ theorem rt_sfm_node_l (ω r c : (N).Domain) :
     · rintro ⟨i, j, hs, hi, hj⟩
       exact ⟨⟨i, hZ A.val A.property i hi⟩, ⟨j, hZ B.val B.property j hj⟩,
         (rt_sop_l hE hP hZ nz pair ..).mpr hs, hi, hj⟩
-  exact or_congr (step 0 ω ω) (or_congr (step 1 ω ω) (or_congr (step 2 r r) (step 3 ω r)))
+  balance [or_congr, step]
 end Pairing
 
 variable (hKP : M.Models KP) (hZ : M.TransitiveSet Z) (nz : Nonempty {x // M.mem x Z})

@@ -46,7 +46,7 @@ theorem jh_subset_bound_l (hZFC : M.Models ZFC) {ω κ θ V x : M.Domain} (hω :
   have hbθ := (hθ.2 b hb.1).mpr (ZF.exists_compositionInjection hZF I hH hK)
   have hxx := fixed κ hκ.1.1.transitive (fun z hz => hAX z ((hA z).mpr (Or.inl hz)))
     x (hAX x ((hA x).mpr (Or.inr rfl))) hxκ
-  exact jh_value_transitive_l hM hV B (jh_value_mem_l hM hbθ hb.2 hV) x (hf.function.bound_l hxx).2
+  balance [jh_value_transitive_l, jh_value_mem_l, hb.2, (hf.function.bound_l hxx).2]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Bounds
@@ -81,7 +81,7 @@ theorem js_power_bound_l (hZF : M.Models ZF) (hVL : M.SatisfiesSentence Axioms.v
   obtain ⟨J, hJ⟩ := ZF.exists_identityBijection hZF I θ
   obtain ⟨K, hK⟩ := jh_cardinal_bound_l hZFC hω hθi hθ.1 ⟨J, hJ.1⟩ hU
   obtain ⟨L, hL⟩ := ZF.exists_inclusionInjection hZF I hPU
-  exact ZF.exists_compositionInjection hZF I hL hK
+  balance [ZF.exists_compositionInjection]
 
 /-- ZF+V=L 中每个无限基数的幂集都与其后继基数实际等势。 -/
 theorem js_gch_l (hZF : M.Models ZF) (hVL : M.SatisfiesSentence Axioms.vl_axiom) :
@@ -99,7 +99,7 @@ theorem l_model_gch_l (hZF : M.Models ZF) :
   refine ⟨(l_model_zf_l hZF).1, fun s hs => ?_⟩
   rcases hs with hs | rfl
   · exact (l_model_zfc_l hZF).2 s hs
-  · exact js_gch_sentence_l (l_model_zf_l hZF) (l_model_vl_l (ZF.models_kpi_l hZF))
+  · balance [js_gch_sentence_l, l_model_zf_l, l_model_vl_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Model

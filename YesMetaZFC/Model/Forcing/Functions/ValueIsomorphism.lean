@@ -49,8 +49,7 @@ set_predicate Fn_name_check_d / fn_name_m (B R z b t w f) in M
 @[simp] theorem fn_name_closed_l {n} (B R z b t w f : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hb : b.freeSupport = []) (ht : t.freeSupport = []) (hw : w.freeSupport = []) (hf : f.freeSupport = []) :
-    (fn_name_m B R z b t w f).FreeClosed :=
-  fn_name_m_freeClosed B R z b t w f hB hR hz hb ht hw hf
+    (fn_name_m B R z b t w f).FreeClosed := by balance [fn_name_m_freeClosed]
 
 theorem fn_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f : Term n) :
     Formula.satisfies ρ (fn_name_m B R z b t w f) ↔
@@ -115,8 +114,7 @@ set_predicate Inj_name_check_d / inj_name_m (B R z b t w f) in M
 @[simp] theorem inj_name_closed_l {n} (B R z b t w f : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hb : b.freeSupport = []) (ht : t.freeSupport = []) (hw : w.freeSupport = []) (hf : f.freeSupport = []) :
-    (inj_name_m B R z b t w f).FreeClosed :=
-  inj_name_m_freeClosed B R z b t w f hB hR hz hb ht hw hf
+    (inj_name_m B R z b t w f).FreeClosed := by balance [inj_name_m_freeClosed]
 
 theorem inj_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f : Term n) :
     Formula.satisfies ρ (inj_name_m B R z b t w f) ↔
@@ -175,7 +173,7 @@ theorem force_entry_l (hE : Extensional M) {n} (ρ : Env M n) (p : M.Domain) (s 
       Definitional.Term.weaken, Definitional.Term.rename, Definitional.TermVector.bind,
       Formula.pairArguments, fin_cases, Fin.cases, Fin.induction, Fin.induction.go]
   rw [← h]
-  exact force_rel_at_l M hE ρ p s t F
+  balance [force_rel_at_l]
 
 set_predicate Nvalue_d[M] / nvalue_m (B R z b f p s i) in M :=
   ⟪∃ c, check_sat_l(b, i, c) ∧ rel_force_sat_l(B, R, z, f, p, s, c)⟫
@@ -515,7 +513,7 @@ theorem Fn_value_d.code_l (hN : N.Models ZF) {k : N.Domain → M.Domain} {B R z 
     (O : Cond_order_d N B R z) (generic : Generic_d N B R z G) (h : Fn_value_d hN k B R z ω τ G x) :
     Fn_code_d k B R z ω ω G x := by
   obtain_dep ⟨j,y,_,ground,fn,read⟩ := h
-  exact fn_code_of_value_l hN O generic k j ground fn read
+  balance [fn_code_of_value_l]
 
 theorem Fn_value_d.entry_l (hN : N.Models ZF) {k : N.Domain → M.Domain} {B R z ω τ b : N.Domain} {G : N.Domain → Prop} {x : M.Domain}
     (O : Cond_order_d N B R z) (generic : Generic_d N B R z G) (ki : Function.Injective k)

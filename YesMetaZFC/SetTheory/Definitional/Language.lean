@@ -333,7 +333,7 @@ termination_by structural formula => formula
       have k := Term.freeSupport_bind_of_closed substitution hClosed right
       exact ⟨fun e => ⟨h ▸ e.1, k ▸ e.2⟩, fun e => ⟨h.symm ▸ e.1, k.symm ▸ e.2⟩⟩
   | atom symbol hStage arguments =>
-      exact TermVector.freeClosed_bind_iff_of_closed substitution hClosed arguments
+      balance [TermVector.freeClosed_bind_iff_of_closed]
   | neg formula ih => exact ih substitution hClosed
   | conj left right ihLeft ihRight
   | disj left right ihLeft ihRight

@@ -36,7 +36,6 @@ noncomputable def parameterBasis (kind : Kind) : FiniteAxiomBasis (parameterTheo
   sound φ h := (List.mem_singleton.mp h) ▸ template_member kind
   complete := by
     rintro φ ⟨parameters, rfl⟩
-    exact sentence_of_closedTemplate kind parameters
-      (FirstOrder.Derives.theory_axiom List.mem_cons_self)
+    balance [sentence_of_closedTemplate, FirstOrder.Derives.theory_axiom, List.mem_cons_self]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SupportAssembly

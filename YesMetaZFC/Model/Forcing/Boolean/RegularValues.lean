@@ -29,8 +29,7 @@ theorem ropen_neg_values_l (algebra : BooleanZF.Boolean_d I K S e)
         (((order J A).mp bounds.2).2.2 p hp)
     · intro all
       obtain_dep ⟨J,meet⟩ := algebra.meet D A hd hA
-      have inter : ∀ p, M.mem p J ↔ M.mem p D ∧ M.mem p A :=
-        ropen_meet_values_l hZF family order algebra hd hA meet
+      have inter : ∀ p, M.mem p J ↔ M.mem p D ∧ M.mem p A := by balance [ropen_meet_values_l]
       apply (order D W).mpr
       refine ⟨hd,hw,fun p hp => ?_⟩
       have pos := ((family D).mp hd).1 p hp

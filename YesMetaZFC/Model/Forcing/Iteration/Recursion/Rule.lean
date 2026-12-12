@@ -47,7 +47,7 @@ theorem cohen_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Exte
     (ρ : Env M 1) (δ F H e D V) : cohen_rule_s.denote (row_rule_env_l ρ δ F H e) D V ↔
       Cohen_rule_d I (ρ.bound 0) δ F H e D V := by
   simp only [cohen_rule_s, schema_read]
-  exact cohen_rule_sat_l I hE (((row_rule_env_l ρ δ F H e).push D).push V) _ _ _ _ _ _ _
+  balance [cohen_rule_sat_l]
 
 /-- 任意地模型添加量产生真实的规则实例；通用递归的规则输入允许读取全部历史。 -/
 theorem cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (ρ : Env M 1) :
@@ -75,6 +75,6 @@ theorem cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (�
     have hr := h.relations.2.1.2 α R R' hR hR'
     have htt := hut t' ht'
     subst B'; subst R'; subst t'
-    exact row_cohen_unique_l hZF hs.order htn hCohen' hCohen
+    balance [row_cohen_unique_l, hs.order]
 
 end YesMetaZFC.Model.Forcing.Internal

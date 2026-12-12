@@ -24,7 +24,7 @@ theorem localMatrix (rule : ObjectLocalDecision.Rule T)
   apply allOf h𝒩
   intro formula hf
   obtain ⟨query, hq, rfl⟩ := List.mem_map.mp hf
-  exact unary query.1.condition (hQueries query hq) (expression h𝒩 query.2 inputs hi)
+  balance [unary, hQueries, expression]
 
 theorem localRule (rule : ObjectLocalDecision.Rule T)
     (hQueries : ∀ query ∈ rule.queries, Positive 𝒩 query.1.condition.body) :
@@ -41,6 +41,6 @@ theorem localTest (C : CertificateCore T)
   apply anyOf h𝒩
   intro formula hf
   obtain ⟨rule, hr, rfl⟩ := List.mem_map.mp hf
-  exact localRule h𝒩 rule (hQueries rule hr)
+  balance [localRule, hQueries]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalPositiveFormula

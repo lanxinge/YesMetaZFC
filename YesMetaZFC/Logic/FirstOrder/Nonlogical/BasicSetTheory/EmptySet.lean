@@ -153,7 +153,7 @@ theorem empty_separation_spec_iff
             (member :: (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
               FreshVariable.extendContext SetSort.set Γ)))
           hNotReflexive
-        exact FirstOrder.Derives.conj_intro hSourceMember hNotReflexive
+        balance [FirstOrder.Derives.conj_intro]
       · have hConjunction :
             (sourceMember ∧ₘ ¬ₘ reflexive) ::
               (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
@@ -188,28 +188,14 @@ theorem empty_set_definition_instance_derives
     (candidate : SetOpenTerm free) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       empty_set_definition_instance candidate := by
-  let body : SetOpenFormula [SetSort.set] :=
-    empty_set_definition_instance
-      (FreshVariable.newest (σ := signature) (free := []) SetSort.set)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons candidate VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[empty_set_symbol_theory]
-        Formula.fromSentence empty_set_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, empty_set_definition_axiom,
-    empty_set_definition_instance, empty_set_spec, empty_condition,
-    membership_specification, FreshVariable.newest,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using! hInstance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := empty_set_symbol_theory) (Γ := Γ)
+    (empty_set_definition_instance
+      (FreshVariable.newest (σ := signature) (free := []) SetSort.set))
+    (.cons candidate .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, empty_set_definition_instance, empty_set_spec,
+    empty_condition] using hInstance
 
 /-- 空集常量满足空集规格。 -/
 theorem empty_set_term_spec_derives
@@ -218,10 +204,7 @@ theorem empty_set_term_spec_derives
       empty_set_spec (∅ₘ : SetOpenTerm free) := by
   have hDefinition := empty_set_definition_instance_derives
     (Γ := Γ) (∅ₘ : SetOpenTerm free)
-  exact FirstOrder.Derives.iff_elim_left hDefinition
-    (Metatheory.Derives.equality_refl
-      (T := empty_set_symbol_theory) (Γ := Γ)
-      (∅ₘ : SetOpenTerm free))
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 满足空集规格的候选等于空集常量。 -/
 theorem empty_set_eq_term_of_spec
@@ -232,8 +215,7 @@ theorem empty_set_eq_term_of_spec
   apply FirstOrder.Derives.imp_intro
   have hDefinition := empty_set_definition_instance_derives
     (Γ := empty_set_spec candidate :: Γ) candidate
-  exact FirstOrder.Derives.iff_elim_right hDefinition
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 空集规格推出没有任何元素。 -/
 theorem empty_set_has_no_members
@@ -334,9 +316,7 @@ theorem empty_set_subset
       (no_members_implies_subset_condition
         (T := subset_theory) (Γ := Γ) empty set))
     hNoMembers
-  have hDefinition := subset_definition_instance_derives
-    (Γ := empty_set_spec empty :: Γ) empty set
-  exact FirstOrder.Derives.iff_elim_right hDefinition hCondition
+  balance [FirstOrder.Derives.iff_elim_right, subset_definition_instance_derives]
 
 /-- 空集常量没有任何给定元素。 -/
 theorem empty_set_term_has_no_members
@@ -374,9 +354,7 @@ theorem member_implies_set_nonempty
     (Γ := (source ≐ₘ ∅ₘ) :: (element ∈ₘ source) :: Γ)
     element source (∅ₘ : SetOpenTerm free) hEquality
   have hEmptyMember := FirstOrder.Derives.iff_elim_left hTransport hMember
-  exact FirstOrder.Derives.neg_elim hEmptyMember
-    (empty_set_term_has_no_members
-      (Γ := (source ≐ₘ ∅ₘ) :: (element ∈ₘ source) :: Γ) element)
+  balance [FirstOrder.Derives.neg_elim, empty_set_term_has_no_members]
 
 /-- 若不存在成员，则该集合满足空集规格。 -/
 theorem not_set_has_member_implies_empty_set_spec
@@ -449,10 +427,8 @@ theorem not_set_has_member_implies_eq_empty
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       (¬ₘ set_has_member source) ⟶ₘ (source ≐ₘ ∅ₘ) := by
-  exact Metatheory.Derives.imp_trans
-    (not_set_has_member_implies_empty_set_spec
-      (T := empty_set_symbol_theory) (Γ := Γ) source)
-    (empty_set_eq_term_of_spec (Γ := Γ) source)
+  balance [Metatheory.Derives.imp_trans, not_set_has_member_implies_empty_set_spec,
+    empty_set_eq_term_of_spec]
 
 /-- 不等于空集常量的集合必有成员。 -/
 theorem set_nonempty_implies_has_member
@@ -550,7 +526,7 @@ theorem empty_set_exists_derives :
                 empty_predicate.separation_spec
                   (source.weakenFree SetSort.set) target :=
         FirstOrder.Derives.assumption List.mem_cons_self
-      exact FirstOrder.Derives.iff_elim_left hEquivalent' hAssumption
+      balance [FirstOrder.Derives.iff_elim_left]
     simpa [empty_set_exists, target, FreshVariable.newest] using! hMapped
   have hSeparation' :
       (sourceReflexive :: ([] : Context signature [SetSort.set])) ⊢ₘ[empty_set_theory]

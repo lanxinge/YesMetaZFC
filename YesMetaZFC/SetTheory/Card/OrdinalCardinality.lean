@@ -62,8 +62,7 @@ theorem ordinalCardinal_existsUnique
   have hαCandidate : ℳ.mem α candidates := (hCandidates α).mpr
       ⟨hαSuccessor, hα,
         Structure.Equinumerous.refl hZF 𝕀 α⟩
-  rcases hSuccessorOrdinal.wellOrder.least candidates
-      hCandidatesSubset ⟨α, hαCandidate⟩ with
+  rcases hSuccessorOrdinal.least_eq_l hZF.1 hCandidatesSubset ⟨α, hαCandidate⟩ with
     ⟨κ, hκCandidate, hκLeast⟩
   rcases (hCandidates κ).mp hκCandidate with
     ⟨hκSuccessor, hκOrdinal, hκEquinumerous⟩
@@ -87,12 +86,12 @@ theorem ordinalCardinal_existsUnique
         ⟨hβSuccessor, hβOrdinal, hβEquinumerousα⟩
     rcases hκLeast β hβCandidate with
       hSame | hκβ
-    · have hEq := hZF.1.eq_of_same_members κ β hSame
+    · have hEq := hSame
       subst β
       exact hκOrdinal.wellOrder.linear.irrefl κ hβκ hβκ
     · have hSelf : ℳ.mem κ κ :=
         hκOrdinal.transitive β hβκ κ hκβ
-      exact hκOrdinal.wellOrder.linear.irrefl κ hSelf hSelf
+      balance [hκOrdinal.wellOrder.linear.irrefl]
   have hκCardinalOf : ℳ.IsCardinalOf 𝕀 κ α :=
     ⟨hκCardinal, hκEquinumerous⟩
   exact ⟨κ, hκCardinalOf, fun μ hμ =>

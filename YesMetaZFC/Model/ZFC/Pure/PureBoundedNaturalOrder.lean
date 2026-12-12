@@ -45,7 +45,7 @@ theorem greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound : Ca
       have hSelf : membership ℳ least least := (congrArg (fun input => membership ℳ input least) hSameEq).mpr hPreviousLeast
       exact hLeastOrdinal.wellOrder.linear.irrefl least hSelf hSelf
     · have hSelf := hLeastOrdinal.transitive previous hPreviousLeast least hLess
-      exact hLeastOrdinal.wellOrder.linear.irrefl least hSelf hSelf
+      balance [hLeastOrdinal.wellOrder.linear.irrefl]
   have hWitness : ∃ input, membership ℳ input subset ∧ ¬ membership ℳ input previous := by
     by_cases h : ∃ input, membership ℳ input subset ∧ ¬ membership ℳ input previous
     · exact h

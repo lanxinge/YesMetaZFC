@@ -66,7 +66,7 @@ theorem rs_formula_l {ω c X R D P U o G p C T f g B H : M.Domain}
       (x y : N.Domain) (hx : Rd_entry_d v x.val f) (hy : Rd_entry_d v y.val g) :
       Satisfies_d I ω c z u ↔ Formula.satisfies (sr_pair_env_l (N := N) x y) φ := by
     apply (satisfies_decode_l I hZF.1 hm.1 code he).trans
-    apply read X R hm.1.2.1 E he u hu (sr_pair_env_l (N := N) x y)
+    refine_balance [read]
     intro i
     obtain_dep ⟨q, z', hkq, sf, hvz, hkz⟩ := eval (k i) (kω i)
     have eq := tf.1.2 (k i) q (a i) hkq (tk i)

@@ -158,10 +158,9 @@ theorem cr_stage_transition_l (s t : S₀) (sub : M.MemberSubset s.conditions t.
     cr_stage_map_l hZFC h t
       (ct_transition_l Z s.order (h.low_generic_l hZFC s) t.order (h.low_generic_l hZFC t) sub q) =
       cr_stage_map_l hZFC h s q := by
-  apply cr_to_high_injective_l Z h.order h.generic ω η
+  refine_balance [cr_to_high_injective_l]
   rw [cr_stage_high_l,cr_stage_high_l]
-  exact ct_transition_comm_l Z s.order (h.low_generic_l hZFC s) t.order
-    (h.low_generic_l hZFC t) h.order h.generic sub q
+  balance [ct_transition_comm_l]
 
 theorem cr_stage_eq_l (s : S₀) (q p : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
     cr_stage_map_l hZFC h s q = cr_stage_map_l hZFC h s p ↔ q = p := by
@@ -230,9 +229,9 @@ theorem cr_pair_stage_l (q p : C₀) :
   have e₁ : cr_stage_map_l hZFC h s (w 1) = p := ew 1
   refine_pack ⟨s,w 0,w 1,e₀,e₁,?_,?_⟩
   · rw [← e₀,← e₁]
-    exact cr_stage_eq_l hZFC h s (w 0) (w 1)
+    balance [cr_stage_eq_l, w]
   · rw [← e₀,← e₁]
-    exact cr_stage_mem_l hZFC h s (w 0) (w 1)
+    balance [cr_stage_mem_l, w]
 
 /-- 相容锥在每个极限点有唯一值；无需选择宿主代表或阶段。 -/
 theorem cr_cocone_l {T : Type v}
@@ -299,7 +298,7 @@ theorem cr_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
         change ft_member_d Z h.order h.generic (ν.bound i) (ν.bound j) ↔
           cr_member_d Z h.order h.generic ω η (ξ.bound i) (ξ.bound j)
         rw [map i,map j]
-        exact cr_to_high_member_l Z h.order h.generic ω η _ _
+        balance [cr_to_high_member_l]
   case atom s hs ts => exact (Nat.not_lt_zero _ hs).elim
   case neg φ ih => exact not_congr (ih closed ξ ν map)
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ξ ν map) (jh closed.2 ξ ν map)

@@ -83,7 +83,7 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
       rfl
     · rintro a x y z ⟨v,hv,hy⟩ ⟨w,hw,hz⟩
       obtain rfl := uG a x v w hv hw
-      exact uF a v y z hy hz
+      balance [uF]
     · exact fun a ha i => ⟨_,nG a ha i,nF a ha (g i)⟩
   | @pair f g _ _ hf hg =>
     obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
@@ -119,13 +119,13 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
       rintro p i b d e ⟨q,r,hq,hr,hd⟩ ⟨q',r',hq',hr',he⟩
       obtain rfl := Pairing.unique_m hq hq'
       obtain rfl := Pairing.unique_m hr hr'
-      exact uG a r d e hd he
+      balance [uG]
     · intro a ha i
       have step (v k : Nat) : History.graph_l (R a) (T a) (N v) (N k) (N (run_l f g v k)) := by
         induction k with
-        | zero => exact History.zero_m (R a) (T a) h (nF a ha v)
+        | zero => balance [History.zero_m, T, nF]
         | succ k ih =>
-          apply History.step_m (R a) (T a) h ih
+          refine_balance [History.step_m]
           exact ⟨_,_,Numeral.pair_m h _ _,Numeral.pair_m h _ _,nG a ha _⟩
       exact ⟨_,_,by simpa only [pair_unpair_l] using Numeral.pair_m h (fst_l i) (snd_l i),step _ _⟩
 

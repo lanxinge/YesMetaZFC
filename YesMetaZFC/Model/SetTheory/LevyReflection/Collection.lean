@@ -118,7 +118,7 @@ theorem lr_fiber_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (v : Fin n → 
       (exists_congr fun x => and_congr Iff.rfl (lr_pred_sat_l φ ρ p x))
   refine he.trans ⟨?_, fun h p hp hf => h ⟨p, ρ.free⟩ hp hf⟩
   intro h η hη hf hx
-  exact h η.bound hη hf hx
+  balance [h η.bound]
 
 end YesMetaZFC.SetTheory
 end _merged_0_WitnessSyntax

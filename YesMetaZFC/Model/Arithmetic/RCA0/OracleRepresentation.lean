@@ -189,7 +189,7 @@ private theorem prec_spec_m {A : Z2.set_l 𝒩} (hp : Graphs_d (hC := hC) p A f)
   · intro h
     refine_pack ⟨fst_l x, snd_l x, pair_unpair_l x, f (fst_l x), (hp _ _).mpr rfl, ?_⟩
     rw [E (fst_l x)]
-    exact (run_walk_m (hC := hC) _ _ _).mpr h
+    balance [Iff.mpr _ h, run_walk_m]
 
 /-- 同一个图公式在所有包含指定 oracle 的标准数域扩张中计算同一函数。 -/
 noncomputable def Rep_d (X : Nat → Bool) (f : Nat → Nat) : Prop :=

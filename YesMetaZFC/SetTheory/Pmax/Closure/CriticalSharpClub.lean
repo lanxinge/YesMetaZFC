@@ -52,9 +52,9 @@ theorem cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
   have sub := hΩ.1.transitive γ γΩ
   refine ⟨lim,⟨Y,lev,ja_countable_l CM hw trS oγ smallS smallγ lev,cut,ny,native⟩,?_,?_⟩
   · intro α T Q G H hist h
-    exact cl_relative_critical_l CM wf hw zero root iter code xS trS smallS oγ smallγ lev native height hist h lim sub
+    balance [cl_relative_critical_l]
   · intro α T Q G H i a D R₁ hist hi ig edge dst trD
-    exact cl_relative_stage_below_l CM wf hw zero root iter code xS trS smallS oγ smallγ lev native height hist hi lim ig sub edge dst trD
+    balance [cl_relative_stage_below_l]
 
 /-- 同一个原根确定一份全长度蓝图及实际连续枚举。每个枚举点固定临界像，
     每个更高枚举点严格界定低行的整体序数高度。 -/
@@ -75,7 +75,7 @@ theorem cl_root_critical_club_l {ω Ω z c X R κ J P m : M.Domain}
   have reg := ZFC.hartogs_regular_l I CM hw inf hΩ
   have ωΩ := cl_omega_below_hartogs_l kp hw hΩ
   obtain_dep ⟨w,_,hw₀,wm,_⟩ := meas.2
-  have eq := Z.1.eq_of_same_members w ω (fun a => ⟨hw₀.2 ω hw.1 a,hw.2 w hw₀.1 a⟩)
+  have eq := hw₀.eq_l Z.1 hw
   have ωm : M.mem ω m := eq ▸ wm
   have Ωm : M.MemberSubset Ω m := by
     rcases hΩ.1.trichotomy Z.1 meas.1.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp Ω m) with h | h | h
@@ -88,6 +88,6 @@ theorem cl_root_critical_club_l {ω Ω z c X R κ J P m : M.Domain}
   refine_pack ⟨x,B,S,Δ,C,j,code,single,tc,long,sharp,jb,norm,club,?_⟩
   intro γ hγ
   obtain_dep ⟨Y,lev,cut,ny,native⟩ := levels γ hγ
-  exact cl_root_point_l CM wf hw hΩ zero root iter code tc.1 xS smallS (club.1.1 γ hγ) lev cut native
+  balance [cl_root_point_l, club.1.1, tc.1]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -91,7 +91,7 @@ theorem n0_in_inductive_l (hM : M.Models KPi) {I x : M.Domain} (hI : M.IsInducti
   intro ha
   rcases ha.2.1 with he | ⟨b, hb, hs⟩
   · obtain_dep ⟨e, he', heI⟩ := hI.1
-    exact (hKP.1.eq_of_same_members e a (fun t => iff_of_false (he' t) (he t))) ▸ heI
+    exact (hKP.1.eq_of_empty_l he' he) ▸ heI
   · obtain_dep ⟨s, hs', hsI⟩ := hI.2 b ((hφ b).mp (ih b hb) (ha.mem_l hb))
     exact (Structure.SuccessorOf.eq hKP.1 hs' hs) ▸ hsI
 

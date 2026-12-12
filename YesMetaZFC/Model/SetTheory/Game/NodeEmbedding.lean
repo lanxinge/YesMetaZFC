@@ -374,7 +374,7 @@ theorem tg_node_build_l {ω e l b : M.Domain} (hω : M.IsOmega ω)
   have up {i} (hi : M.mem i b) : M.mem i p := (hs i).mpr (Or.inl hi)
   obtain_dep ⟨m₀, G₀, u₀, prog, root, set⟩ := sg_set_build_l I hZF hω hl hb hp bp (fun i hi => up (lb i hi))
   let φ : Formula 1 5 := tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have hc : φ.FreeClosed := tg_node_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have hc : φ.FreeClosed := by balance [tg_node_m_freeClosed, Eq.refl]
   let v : Fin 5 → M.Domain := Fin.cases (σ 2) (Fin.cases e (Fin.cases (σ 0) (Fin.cases (σ 1) (fun _ => b))))
   have hv : ∀ i, M.mem (v i) p := Fin.cases (up (hσ 2))
     (Fin.cases (up (lb e he)) (Fin.cases (up (hσ 0)) (Fin.cases (up (hσ 1)) (fun _ => bp))))

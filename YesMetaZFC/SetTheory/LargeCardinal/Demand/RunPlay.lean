@@ -69,7 +69,7 @@ theorem Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
   have new := old.mono_l J inside
   refine_pack ⟨n₁,y',index',rootImage,Fin.cases (bounds 0) (Fin.cases (bounds 1) (Fin.cases (bounds 2)
     (Fin.cases (subBounds 0) (Fin.cases (bounds 4) (fun i => Fin.elim0 i))))),?_⟩
-  exact (tg_event_sat_l J ew _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr new
+  balance [Iff.mpr, tg_event_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -151,8 +151,8 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
       subst m
       have eq := (fn0_function_l (ZF.modelsKP hZF) run.recursion.1).1.2 n t s ht hs
       exact same hs rx (eq ▸ ry)
-    · exact same ht (run.real_mono_l hZF u nm hs ht rx) ry
-    · exact same hs rx (run.real_mono_l hZF u mn ht hs ry)
+    · balance [same, run.real_mono_l]
+    · balance [same, run.real_mono_l]
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
   let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ n s,
     ⌜rd_entry0_m⌝ₚ(n,s,⌜(.bound 2 : Term 3)⌝ₛ) ∧

@@ -68,7 +68,7 @@ theorem sh12_rank_budget_l {ω η L ρ m W α U P R σ A : M.Domain}
       M.CardinalLessOrEqual I X b := by
     obtain_dep ⟨f,hf⟩ := h
     obtain_dep ⟨g,hg⟩ := k
-    exact ZF.exists_compositionInjection Z I hf hg
+    balance [ZF.exists_compositionInjection Z]
   have sub := ZF.v_mono_l I Z rU rW (meas.1.1.transitive.memberSubset αm)
   exact ⟨ν',S,⟨hw,fn,woodin,inc,lim,bound,below,rW,meas,prod,name,sub _ pU,sub _ r₀,ba,wα,αm,reg,hν',
     comp (comp pi pn) nn,comp (comp ai an) nn,supp,sub _ sU,sσ,comp si sn⟩⟩
@@ -104,8 +104,7 @@ theorem sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀ : M.Do
   dsimp only
   intro σ rname
   have eg a := (gval_check_map_l O Z g gb e ec a (e a)).mpr rfl
-  have ωE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
-    (fun x => KP.difference_exists_d kp x (e ω))
+  have ωE := image_omega_kp_l e ei ef Z kp hw
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   obtain_dep ⟨regE,strongE⟩ := small_inaccessible_l zC hw wα small μa reg strong O g gb e ei ef ec
   have αE := em.mpr αm
@@ -118,11 +117,8 @@ theorem sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀ : M.Do
   have fnE : E.IsSetFunctionFromTo J (e η) (e ω) (e L) := image_function_l e ei ef fn
   have product' := product.ground_image_l Z ZE e ei ef hw ωE fn
   obtain_dep ⟨A,reals⟩ := baire_exists_l J ZE ωE
-  have rho : E.IsLimitOrdinal (e ρ) := by
-    let ξ : Env M 1 := ⟨fun _ => ρ,fun _ => ρ⟩
-    exact (KP.limit0_sat_l kp (image_env_l e ξ) .newest).mp
-      ((delta0_image_l e ei ef (KP.limit0_delta_l .newest) ξ).mp
-        ((KP.limit0_sat_l (ZF.modelsKP Z) ξ .newest).mpr lim))
+  have rho : E.IsLimitOrdinal (e ρ) :=
+    (image_limit_kp_iff_l e ei ef (ZF.modelsKP Z) kp).mp lim
   have incE (i j a b : E.Domain) (s : E.SuccessorOf j i)
       (ia : Rd_entry_d i a (e η)) (jb : Rd_entry_d j b (e η)) : E.mem a b := by
     obtain_dep ⟨i,a,ia',rfl,rfl⟩ := (image_entries_l e ef fn.1.1 i a).mp ia

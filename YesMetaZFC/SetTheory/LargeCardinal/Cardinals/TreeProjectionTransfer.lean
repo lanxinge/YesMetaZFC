@@ -59,7 +59,7 @@ theorem Tp_filter_d.tree_l (hZF : M.Models ZF) {ω A Y d F H T K C : M.Domain}
     (left : Tp_left_d I Y A d) (space : Fseq_space_d I ω Y F) (hist : Fseq_space_d I ω A H)
     (tree : Tree_d F T) (control : Tree_d H K) (filter : Tp_filter_d I d F T K C) : Tree_d F C := by
   obtain_dep ⟨S, pull, inter⟩ := filter
-  exact tree_inter_l tree (pull.tree_l I hZF left.1 space hist control) inter
+  balance [tree_inter_l, pull.tree_l, left.1]
 
 theorem Tp_filter_d.branch_l (hZF : M.Models ZF) {ω A Y d F H T K C q x : M.Domain}
     (hw : M.IsOmega ω) (left : Tp_left_d I Y A d) (space : Fseq_space_d I ω Y F)
@@ -145,7 +145,7 @@ theorem np_encode_function_l
     obtain_dep ⟨_, c, d, _, _, hn', hcp'⟩ := (hgg w p).mp hq
     have e := I.injective hcp hcp'
     obtain ⟨rfl, rfl⟩ := e
-    exact np_unique_l I hJ hn hn'
+    balance [np_unique_l]
   have surjective : M.IsSetSurjectiveOnto I g ω P := by
     intro p hp
     obtain_dep ⟨a, ha, b, hb, hcode⟩ := (hP p).mp hp
@@ -208,7 +208,7 @@ theorem np_pair_recode_l
           M.PairMember (kp_pair_l (ZF.modelsKP hZF)) i b y ∧
           (kp_pair_l (ZF.modelsKP hZF)).Codes p a b := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  have ft : M.IsSetFunctionFromTo I t D ω := rp_type_l I hZF hJ fx fy hr
+  have ft : M.IsSetFunctionFromTo I t D ω := by balance [rp_type_l]
   obtain_dep ⟨g, hg, ggraph⟩ := np_decode_function_l hZF hJ hP
   obtain_dep ⟨q, hq, hcomp⟩ := ZF.fseq_compose_l I hZF hg ft
   refine ⟨q, hq, ?_⟩
@@ -289,10 +289,10 @@ theorem np_tree_pullback_l
   obtain_dep ⟨d, fd, dgraph⟩ := np_encode_function_l hZF hJ hP
   obtain_dep ⟨F, fspace⟩ := ZF.fseq_space_exists_l I hZF hw P
   obtain_dep ⟨S, pull⟩ := tr_pull_exists_l I hZF d F T
-  have f_tree : Tree_d F S := pull.tree_l I hZF fd fspace space tree
+  have f_tree : Tree_d F S := by balance [pull.tree_l]
   refine_pack ⟨d, F, S, fd, dgraph, fspace, pull, f_tree, ?_⟩
   intro q t fq ft recode
-  exact pull.branch_l I hZF hw fd fspace space fq recode
+  balance [pull.branch_l]
 
 /-! 组合 pair-code 重编码、树回拉和左投影，直接把一条 `Rp_d` 分支
 送成 `Tp_projection_d`。这正是 `Tpath_d` 接入 6.7 投影所需的桥。 -/

@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectNumeralSyntax
 
 /-! # 固定码表达式的迭代图
@@ -40,10 +41,10 @@ private theorem accept_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variab
     Acceptance (rules_m seed step) (nodeValue 0 [number, value_m seed step number]) := by
   induction number with
   | zero =>
-    exact Acceptance.of_rule (seedRule_m seed) (by simp [rules_m]) Fin.elim0
+    exact Acceptance.of_rule (seedRule_m seed) (by table_mem) Fin.elim0
       (fun i => Fin.elim0 i) (by intro g hg; cases hg) (by intro p hp; cases hp)
   | succ number ih =>
-    apply Acceptance.of_rule (stepRule_m step) (by simp [rules_m])
+    apply Acceptance.of_rule (stepRule_m step) (by table_mem)
       (fun i : Fin 2 => [number, value_m seed step number][i])
     · intro i
       apply (stepRule_m step).head.variable_le
@@ -83,7 +84,7 @@ theorem checked_iff_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables
     simpa [Meaning_m] using h
   · intro h
     rw [← h]
-    exact acceptance_check _ _ (descending_m seed step) _ (accept_m seed step hStep number)
+    balance [acceptance_check, descending_m, accept_m]
 
 noncomputable def condition_m (seed : Nat) (step : Expr 2) {bound free : SetContext}
     (number output : SetTerm bound free) : SetFormula bound free :=

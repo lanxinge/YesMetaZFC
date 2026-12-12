@@ -59,7 +59,7 @@ theorem co_sequence_union_l {ω Ω z c₀ κ₀ J₀ S F δ : M.Domain}
     have sat x : φ.denote ρ x ↔ Co_column_d a C x := readₛ co_column_sat_l a (hE := Z.1) ..
     refine ⟨U,fun x => (us x).trans ((and_congr_right fun _ => sat x).trans ⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     obtain_dep ⟨v,r,hr,code,hx⟩ := q
-    exact bt _ (Rt_tuple_d.members_l code bt (bt C BC r hr) (ι a)) x hx
+    balance [bt, Rt_tuple_d.members_l]
   obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect
   have inside {i r} {v : Fin 6 → M.Domain} (ir : Rd_entry_d i r F) (code : Rt_tuple_d v r) : M.MemberSubset (v 0) δ :=
     co_successor_prefix_l Z.1 lim.1 ((seq.indexed.2.2 i).mpr ⟨r,ir⟩) (seq.read_l Z ir code).1

@@ -70,7 +70,7 @@ theorem il_linear0_iff_l (hE : Extensional M) {α T : M.Domain} : Il_linear0_d �
       exact ⟨i,h.1,j,h.2,ij⟩
     · rintro (rfl | ij)
       · exact order.refl i iα
-      · exact linear i j jα ij
+      · balance [linear]
 
 variable (ext : Extensional M) in
 set_predicate Il_history_core0_d / il_history_core0_m (S α T Q G) in M using ext :=
@@ -129,7 +129,7 @@ theorem Il_history_core0_d.read_l {S ω α T Q G : M.Domain}
   · intro i f m x y xy
     have iα := (order.bound i i (ht m)).1
     have v := rd_entry_transitive_l tr (js m) xy
-    exact ids i iα f (js m) (it_map0_iff_l.mpr m) x v.1 y v.2 xy
+    balance [ids, js, it_map0_iff_l.mpr, v.1, v.2]
   · intro i j k f g h ij jk ik x y z xy yz
     have b := order.bound i j (ht ij)
     have xys := rd_entry_transitive_l tr (js ij) xy

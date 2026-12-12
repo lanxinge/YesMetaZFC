@@ -181,18 +181,16 @@ theorem Td_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
   obtain_dep ⟨R,order,source,_⟩ := subset_order_l M hM F
   intro C Q collapse ord target U generic b hb
   let N := extension_l M hM C Q C U
-  have hNZFC : N.Models ZFC := preserves_zfc_l target hZFC generic
+  have hNZFC : N.Models ZFC := by balance [preserves_zfc_l]
   have hN : N.Models ZF := ZFC.models_zf_l hNZFC
   obtain_dep ⟨e,hv,he,hi⟩ := check_map_l target hM generic hb
-  have hw := image_omega_l (hEN := hN.1) e hi he hM (internal_foundation_l target hM generic) game.setup.omega
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e p.ω))
+  have hw := image_omega_kp_l e hi he hM (ZF.modelsKP hN) game.setup.omega
   obtain_dep ⟨g,fg,onto,graph⟩ := fseq_generic_surjection_l hM game.setup.omega collapse ord generic target
     ⟨p.ω,game.setup.above⟩ hb e hi he hv
   obtain_dep ⟨V,h,gen,fn,surj,origin⟩ := fseq_recode_generic_l hM hN e hi he game.setup.omega game.histories.1
     collapse inverse source order ord generic fg onto
     (fun q hq i y iy => (graph (e i) (e y)).mpr ⟨q,hq,i,y,iy,rfl,rfl⟩)
-  exact ⟨e,hi,he,hv,game.generic_transfer_l hZFC hNZFC e hi he hd win hw
-    (fn0_of_function_l (ZF.modelsKP hN) fn) surj tree alphabet chosen order gen origin⟩
+  exact ⟨e, hi, he, hv, by balance [game.generic_transfer_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -231,7 +229,7 @@ theorem Td_negative_win_d.tree_l {ω A F₀ R π U V P Y F S T W one z a : M.Dom
   have played := (own.follows_l (ZF.modelsKP hZF) hw inputs fx cut).mp played
   have won := wins x ((runs x).mpr (fn0_function_l (ZF.modelsKP hZF) fx))
     (fun n hn turn s rest a na => played n hn ((turns n).mp turn).2 s rest a na)
-  exact pull.filled_counter_l hZF fill hw space alphabet pair triple fx path ((payoff x).mp won).2
+  balance [pull.filled_counter_l, ((payoff x).mp won).2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -268,8 +266,7 @@ theorem Td_collapse_win_d.tree_l {ω δ A F₀ R π U V P Y F S T W one z a : M.
   let N := extension_l M hZF C Q C G
   have hN : N.Models ZF := preserves_zf_l O hZF generic
   obtain_dep ⟨e,hi,he,check,negative⟩ := win C Q finite order O G generic b hb
-  have hw' := image_omega_l (hEN := hN.1) e hi he hZF (internal_foundation_l O hZF generic) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e ω))
+  have hw' := image_omega_kp_l e hi he hZF (ZF.modelsKP hN) hw
   exact ⟨e,hi,he,check,negative.tree_l hN hw'
     (image_fseq_l hZF hN e hi he hw hw' inputs) (image_tree_l e hi he tree)
     (image_retract_l hZF hN e hi he hw hw' inputs tree retract)
@@ -394,7 +391,7 @@ theorem Td_run_d.copy_original_l {g : Fin 10 → M.Domain} {X K r a f H i s J S 
     have sub : M.MemberSubset k (v 5) := by
       intro x hx
       rcases (succ x).mp hx with hx | eq
-      · exact no.transitive j hj x hx
+      · balance [no.transitive]
       · exact (hZF.1.eq_of_same_members x j eq).symm ▸ hj
     have hk : M.mem k (v 6) := Structure.IsOrdinal.mem_of_properSubset hZF.1
       (KP.successor_isOrdinal (ZF.modelsKP hZF) (no.mem hj) succ) state.tree.diagram.order.ordinal
@@ -936,7 +933,7 @@ theorem Td_game_d.fixed_strategy_l
   have small (cx : M.CardinalLessOrEqual I X Ω) : M.CardinalLessOrEqual I A₀ Ω := by
     obtain_dep ⟨i,hi⟩ := cx
     obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((cut.letters x).mp hx).1)
-    exact ZF.exists_compositionInjection hZF I hj hi
+    balance [ZF.exists_compositionInjection hZF]
   have history : Td_history_pool_d hZF Ω X C V₀ :=
     ⟨fun cx => ⟨table.countable (small cx),count₀ (small cx) cx⟩,values₀⟩
   have pool : Td_mark_pool_d hZF Ω o c X C V₀ μ := by
@@ -963,7 +960,7 @@ theorem Td_game_d.fixed_strategy_l
     exact_pack ⟨s,v,table.function.output_mem_of_pairMember ps,tp,nv,cut⟩
   have markedRun : Td_mark_history_d hZF Ω C (U 0) (U 1) (U 2) (U 3) μ :=
     ⟨histories,⟨f,run,U,fn0_function_l (ZF.modelsKP hZF) input,valid,union,rfl,rfl,rfl,rfl⟩⟩
-  exact_pack ⟨ρ,(ι.bound 24).val,rank,lower,ordinal,valid.fixed_shifted_l hZF union copy markedRun certificate cut source trans played⟩
+  exact_pack ⟨ρ, (ι.bound 24).val, rank, lower, ordinal, by balance [valid.fixed_shifted_l]⟩
 
 theorem Td_game_d.mem_strategy_l
     {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)

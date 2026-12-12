@@ -34,14 +34,13 @@ theorem round_two_map_values {sorts : SortContext S} (args : Values (fun _ => Ca
     mapValues PureRelatedStage.interpretation args = mapValues PureRoundTwoStage.interpretation args := rfl
 
 theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (E hℳ) where
-  function symbol args output := by
-    cases symbol
-    case relatedNonlogicalSymbolSet => exact (PureRelatedStage.realizes hℳ).function _ args output
-    case relatedTermSet => exact (PureRelatedStage.realizes hℳ).function _ args output
-    case relatedFormulaSet => exact (PureRelatedStage.realizes hℳ).function _ args output
-    all_goals
-      rw [round_two_map_values]
-      exact (PureRoundTwoStage.realizes hℳ).function _ args output
+  function := by
+    refine update_m SyntaxEncode.function_roundtrip
+      [.relatedNonlogicalSymbolSet, .relatedTermSet, .relatedFormulaSet]
+      (PureRoundTwoStage.realizes hℳ).function ?_ ?_
+    · rfl
+    · refine ⟨?_, ?_, ?_⟩ <;> intro args output
+      all_goals exact (PureRelatedStage.realizes hℳ).function _ args output
   relation symbol args := (PureRelatedStage.realizes hℳ).relation symbol args
 
 theorem zero_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .emptySet .nil = zero hℳ := PureSyntaxOperator.zero_eq hℳ
@@ -64,10 +63,12 @@ noncomputable def replace : PredicateExpansion.Replacements S s := fun state sym
   | symbol,args => .rel symbol args
 noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
   match symbol,args with
-  | .termValue,.cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
-    membership ℳ (tuple hℳ .term (zero hℳ) code result) state
-  | .termListValue,.cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) =>
-    membership ℳ (tuple hℳ .termList length code result) state
+  | .termValue, args => membership ℳ (match args with
+    | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
+      tuple hℳ .term (zero hℳ) code result) state
+  | .termListValue, args => membership ℳ (match args with
+    | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) =>
+      tuple hℳ .termList length code result) state
   | symbol,args => (E hℳ).relation symbol args
 
 /-- 原子替换的语义先在抽象源结构中核验，避免把模型选择项展开进证明。 -/
@@ -86,34 +87,35 @@ theorem source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free : Sort
     (env : Env 𝒩 bound free) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ sourceRelations 𝒩 (state.eval env) symbol (args.eval env) := by
-  cases symbol
-  case termValue =>
-    match args with
-    | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) => rfl
-  case termListValue =>
-    match args with
-    | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) => rfl
-  all_goals rfl
+  revert symbol
+  refine atom_m selected env (replace state) (sourceRelations 𝒩 (state.eval env)) ?_ ?_ ?_
+  · rfl
+  · rfl
+  · refine ⟨?_, ?_⟩ <;> intro args
+    · match args with
+      | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) => rfl
+    · match args with
+      | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) => rfl
 
 theorem source_relations_actual (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ)
     (symbol : RelationSymbol) (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
     sourceRelations (E hℳ).model state symbol args ↔ relations hℳ state symbol args := by
-  cases symbol
-  case termValue =>
-    match args with
-    | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
-      change membership ℳ ((tupleTerm .term empty_set_term (.fvar .here) (.fvar (.there .here))).eval
-        (templateEnv (.cons code (.cons result .nil)) : Env (E hℳ).model [] [s,s])) state ↔ _
-      rw [tuple_eval hℳ]
-      change membership ℳ (tuple hℳ .term ((E hℳ).function .emptySet .nil) code result) state ↔ _
-      rw [zero_eq hℳ]; rfl
-  case termListValue =>
-    match args with
-    | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) =>
-      change membership ℳ ((tupleTerm .termList (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
-        (templateEnv (.cons length (.cons code (.cons result .nil))) : Env (E hℳ).model [] [s,s,s])) state ↔ _
-      rw [tuple_eval hℳ]; rfl
-  all_goals rfl
+  revert symbol
+  refine rel_iff_m selected ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_⟩ <;> intro args
+    · match args with
+      | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons code (.cons result .nil))))) =>
+        change membership ℳ ((tupleTerm .term empty_set_term (.fvar .here) (.fvar (.there .here))).eval
+          (templateEnv (.cons code (.cons result .nil)) : Env (E hℳ).model [] [s,s])) state ↔ _
+        rw [tuple_eval hℳ]
+        change membership ℳ (tuple hℳ .term ((E hℳ).function .emptySet .nil) code result) state ↔ _
+        rw [zero_eq hℳ]; rfl
+    · match args with
+      | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) =>
+        change membership ℳ ((tupleTerm .termList (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
+          (templateEnv (.cons length (.cons code (.cons result .nil))) : Env (E hℳ).model [] [s,s,s])) state ↔ _
+        rw [tuple_eval hℳ]; rfl
 
 theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (state : Term S bound free s) (symbol : RelationSymbol)
@@ -143,31 +145,9 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (kind : Kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
     Condition hℳ first kind carrier interpretation symbols assignment length code result → Condition hℳ second kind carrier interpretation symbols assignment length code result := by
-  apply PredicateExpansion.monotone selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (positive kind)
-  · intro symbol args
-    cases symbol
-    case termValue =>
-      cases args with | cons a0 tail0 =>
-      cases tail0 with | cons a1 tail1 =>
-      cases tail1 with | cons a2 tail2 =>
-      cases tail2 with | cons a3 tail3 =>
-      cases tail3 with | cons a4 tail4 =>
-      cases tail4 with | cons a5 tail5 =>
-      cases tail5
-      exact hSubset _
-    case termListValue =>
-      cases args with | cons a0 tail0 =>
-      cases tail0 with | cons a1 tail1 =>
-      cases tail1 with | cons a2 tail2 =>
-      cases tail2 with | cons a3 tail3 =>
-      cases tail3 with | cons a4 tail4 =>
-      cases tail4 with | cons a5 tail5 =>
-      cases tail5 with | cons a6 tail6 =>
-      cases tail6
-      exact hSubset _
-    all_goals exact id
-  · intro symbol hSelected args
-    cases symbol <;> first | rfl | contradiction
+  apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (positive kind)
+  · rfl
+  · exact ⟨fun _ => hSubset _, fun _ => hSubset _⟩
 
 noncomputable def branch (kind : Kind) : Formula S [] [s,s,s,s,s,s] :=
   .existsE s <| .existsE s <| .existsE s <|

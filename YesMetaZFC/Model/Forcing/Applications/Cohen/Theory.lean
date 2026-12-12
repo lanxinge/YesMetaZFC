@@ -27,8 +27,8 @@ theorem cohen_formula_extension_l (r : Nat → Nat → Prop)
   let N := cohen_names_l r
   let R := (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre
   let e := span_enum_l cohen_algebra_l (cohen_family_l r) (cohen_node_enum_l r)
-  have he : Function.Surjective e := span_enum_surjective_l cohen_algebra_l
-    (cohen_family_l r) (cohen_node_enum_l r) (cohen_node_surjective_l r)
+  have he : Function.Surjective e := by
+    balance [span_enum_surjective_l, cohen_family_l, cohen_node_surjective_l]
   let E n q := fm_dense_l cohen_algebra_l N e (Q (NatPairing.first n)).formula
     (Q (NatPairing.first n)).env (NatPairing.second n) q ∧ D (NatPairing.first n) q
   have hE n : R.Dense_l (E n) := R.dense_inter_l

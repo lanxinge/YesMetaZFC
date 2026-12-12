@@ -125,7 +125,7 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
       rcases (KP.successor_isOrdinal K oa hβ).trichotomy K.1 (lim.1.mem gΩ)
           (KP.difference_exists_d K) (KP.intersection_exists_d K β γ) with eq | bg | gb
       · exact (K.1.eq_of_same_members β γ eq).symm ▸ gΩ
-      · exact lim.1.transitive γ gΩ β bg
+      · balance [lim.1.transitive]
       · exact (KP.mem_irrefl_d K γ (sub γ gb)).elim
     obtain_dep ⟨a,valid⟩ := step α F hi run
     obtain_dep ⟨G,gs,gr⟩ := Structure.IsSequenceOfLength.exists_append (value := a) K I run.1 (lim.1.mem βΩ) hβ
@@ -173,7 +173,7 @@ theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
   have read F y : ψ.denote η F y ↔ ∃ i, M.mem i Ω ∧ M.IsDomainOf I i F ∧
       ((∃ x, Rd_entry_d x i g ∧ φ.denote ρ x y) ∨ (¬ ∃ x, Rd_entry_d x i g) ∧ y = Ω) := by
     simp only [schema_read, ψ]
-    exact cl_collect_step_sat_l K φ ((η.push F).push y) e ..
+    balance [cl_collect_step_sat_l]
   have step i F (iΩ : M.mem i Ω) (run : M.IsRecursiveSequence I (ψ.denote η) F i) :
       ∃ y, ψ.denote η F y := by
     by_cases hi : ∃ x, Rd_entry_d x i g

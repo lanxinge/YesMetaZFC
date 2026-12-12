@@ -100,7 +100,7 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     obtain_dep ⟨t,arc⟩ := hP.archives q Q pq
     obtain_dep ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf ow hω ωE hκ zeroN cover P Q gq pq hP hQ arc
     obtain_dep ⟨y,xy,yx⟩ := (comp.2 _ _).mp hx
-    obtain_dep ⟨X₀,X',edge,_,rfl⟩ := cl_image_entry_pull_l kE kN j ji jf xy
+    obtain_dep ⟨X₀,X',edge,_,rfl⟩ := image_entry_pull_l kN kE.1 j ji jf xy
     obtain_dep ⟨D,tag,own,_,_⟩ := arc
     have qD : D = Q.D := congrFun (rt_tuple_inj_l tag Q.code) 0
     exact ⟨X',(rd_entry_transitive_l Q.transitive (qD ▸ own 14) edge).2,yx⟩

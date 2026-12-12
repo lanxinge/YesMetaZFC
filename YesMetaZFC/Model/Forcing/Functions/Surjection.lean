@@ -35,10 +35,7 @@ theorem old_value_unique_l {a b T w f p i x y} (h : Fn_name_d M B R z a T w f)
   obtain_dep ⟨s', hs', v, hv, hsv⟩ := hy
   have he := check_unique_l M hZF.1 (check_ind_l M hZF) b i s' s hs' hs
   subst s'
-  exact check_force_reflect_l O hZF hb ht hv hpb (fn_name_eq_l O hZF h ha hpa
-    (check_name_l M (check_range_l M hZF) hb hs)
-    (check_name_l M (check_range_l M hZF) hb ht)
-    (check_name_l M (check_range_l M hZF) hb hv) hst hsv)
+  balance [check_force_reflect_l, fn_name_eq_l, check_name_l, check_range_l]
 
 /-- 取值于旧集合的函数名称，在每个旧输入处都能加强到决定旧输出。 -/
 theorem old_value_dense_l {a b T w f D X i} (h : Fn_name_d M B R z a T w f)

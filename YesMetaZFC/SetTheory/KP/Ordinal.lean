@@ -38,27 +38,27 @@ theorem ordinal_successor_l (hKP : M.Models KP) {a : M.Domain} (ha : M.IsOrdinal
     ((hs b).mp hb).elim ha.mem (fun he => he.symm ▸ ha)),
     fun b => (hs b).trans (or_congr_right
       ⟨fun he => he ▸ (fun _ => Iff.rfl), hKP.1.eq_of_same_members _ _⟩)⟩
-end KP
 
-theorem KPi.ordinal_bound_l (hM : M.Models KPi) (B : M.Domain) :
-    ∃ a, M.IsOrdinal a ∧ ∀ T, M.mem T B → ∀ b, M.mem b T → M.IsOrdinal b → M.mem b a := by
-  let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨U, hu, hBU⟩ := KPi.transitive_cover_l hM B
+/-- 传递集的全部序数由一次有界分离组成实际序数。 -/
+theorem ordinal_part_l (hKP : M.Models KP) {U : M.Domain} (hu : M.TransitiveSet U) :
+    ∃ a, M.IsOrdinal a ∧ ∀ b, M.mem b a ↔ M.mem b U ∧ M.IsOrdinal b := by
   let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨a, ha'⟩ := KP.separation_exists_d hKP φ ⟨Fin.elim0, fun _ => U⟩ U
   have ha b : M.mem b a ↔ M.mem b U ∧ M.IsOrdinal b :=
     (ha' b).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have ht : M.TransitiveSet a := fun b hb c hc =>
     (ha c).mpr ⟨hu b ((ha b).mp hb).1 c hc, ((ha b).mp hb).2.mem hc⟩
-  exact ⟨a, KP.ordinal_of_transitive_l hKP ht (fun b hb => ((ha b).mp hb).2),
-    fun T hT b hb ho => (ha b).mpr ⟨hu T (hu B hBU T hT) b hb, ho⟩⟩
+  exact ⟨a, KP.ordinal_of_transitive_l hKP ht (fun b hb => ((ha b).mp hb).2), ha⟩
+end KP
+
+theorem KPi.ordinal_bound_l (hM : M.Models KPi) (B : M.Domain) :
+    ∃ a, M.IsOrdinal a ∧ ∀ T, M.mem T B → ∀ b, M.mem b T → M.IsOrdinal b → M.mem b a := by
+  obtain_dep ⟨U, hu, hBU⟩ := KPi.transitive_cover_l hM B
+  obtain_dep ⟨a, oa, ha⟩ := KP.ordinal_part_l (KPi.models_iff_l.mp hM).1 hu
+  exact ⟨a, oa, fun T hT b hb ho => (ha b).mpr ⟨hu T (hu B hBU T hT) b hb, ho⟩⟩
 
 theorem ordinal_down_l (hKP : M.Models KP) {a b c : M.Domain} (ha : M.IsOrdinal a) (hc : M.IsOrdinal c)
     (hab : M.MemberSubset a b) (hbc : M.mem b c) : M.mem a c := by
-  rcases ha.trichotomy hKP.1 (hc.mem hbc) (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP a b) with eq | lt | gt
-  · exact (hKP.1.eq_of_same_members a b eq).symm ▸ hbc
-  · exact hc.transitive b hbc a lt
-  · exact (KP.mem_irrefl_d hKP b (hab b gt)).elim
+  balance [KP.ordinal_mem_transitive_of_subset_l, hc.mem, hc.transitive]
 
 end YesMetaZFC.SetTheory

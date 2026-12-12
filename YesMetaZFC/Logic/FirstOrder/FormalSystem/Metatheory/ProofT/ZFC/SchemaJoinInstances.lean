@@ -62,17 +62,17 @@ theorem negative_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : 
 
 theorem separation_positive {n : Nat} (schema : Project.UnarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(0)) (numₘ(n))
-      (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.separation schema).formula))) :=
-  positive_at_tree .separation n _ _ (SchemaClosure.run_separation schema)
+      (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.separation schema).formula))) := by
+  balance [positive_at_tree, SchemaClosure.run_separation]
 
 theorem collection_positive {n : Nat} (schema : Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(1)) (numₘ(n))
-      (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.collection schema).formula))) :=
-  positive_at_tree .collection n _ _ (SchemaClosure.run_collection schema)
+      (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.collection schema).formula))) := by
+  balance [positive_at_tree, SchemaClosure.run_collection]
 
 theorem replacement_positive {n : Nat} (schema : Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(2)) (numₘ(n))
-      (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.replacement schema).formula))) :=
-  positive_at_tree .replacement n _ _ (SchemaClosure.run_replacement schema)
+      (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.replacement schema).formula))) := by
+  balance [positive_at_tree, SchemaClosure.run_replacement]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaJoin

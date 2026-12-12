@@ -67,9 +67,9 @@ theorem branches_disjoint (hℳ : Theory.Models ℳ theory) {left right : Carrie
   have hOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft
   rcases hOther with hEqual | hReverse
   · have hSelf : membership ℳ left left := hEqual ▸ hLess
-    exact hOrdinal.wellOrder.linear.irrefl left hSelf hSelf
+    balance [hOrdinal.wellOrder.linear.irrefl left]
   · have hSelf := hOrdinal.transitive right hReverse left hLess
-    exact hOrdinal.wellOrder.linear.irrefl left hSelf hSelf
+    balance [hOrdinal.wellOrder.linear.irrefl]
 
 theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
@@ -88,7 +88,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
 theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons left (.cons right .nil))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   have hF := (body_correct hℳ left right first).mp hFirst
   have hS := (body_correct hℳ left right second).mp hSecond

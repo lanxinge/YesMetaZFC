@@ -80,7 +80,7 @@ theorem bit_sent_m {K : Type} (M : Structure.{0,0,0,0} (lang K))
       | there v => cases v with | here => rfl | there v => cases v
   change ((base_l.fm θ).substituteFree (subst_of t)).satisfies _ ↔ _
   rw [Formula.satisfies_substituteFree,e,base_l.sat_m]
-  exact StdBit.bit_sat_m h p hp ρ (.fvar .here) (.fvar (.there .here)) i rfl
+  balance [StdBit.bit_sat_m, Eq.refl]
 
 theorem bit_code_m {K : Type} (C : Symbols (func_m ⊕ K)) (base : ∀ i, C.code (.inl i) = arith_m.code i)
     (p : code_m) (j : K) :
@@ -231,7 +231,7 @@ theorem extend_m {k : Nat} (hS : Scott_d S) (a : Stage S k) (p : code_m) (hp : �
   have hpa {f : Sentence signature_m} (h : Logic.Arithmetic.PA.theory_m f) :
       stream_d (next_l a p w Y) (base_l.fm f) := by
     rw [← incl_base_m (Nat.le_add_right k 2)]
-    exact next_old a p w Y ((base_l.true_m a.mdl f).mpr (a.pa f h))
+    balance [next_old, ((base_l.true_m a.mdl f).mpr (a.pa f h))]
   obtain_dep ⟨b,hb⟩ := realize_m hS (hS.join_m _ _ a.mem hy) (next_l a p w Y) hg he (next_consistent a p hp w Y) hpa
   exact ⟨b,fun q hq => hb _ (next_old a p w Y hq),hb _ ⟨0,by simp [next_l]⟩,
     fun i => hb _ ⟨2*i+1,by simp [next_l,show (2*i+1)/2=i by omega]⟩⟩

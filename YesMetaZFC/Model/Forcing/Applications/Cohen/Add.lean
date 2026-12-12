@@ -115,8 +115,7 @@ theorem cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
   obtain_dep ⟨b, hb⟩ := hU.inhabited
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have hE := preserves_zf_l O hZF hU
-  have hωE := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
+  have hωE := image_omega_kp_l e hi he hZF (ZF.modelsKP hE) hω
   obtain_dep ⟨A, H, hA, hH, hnew⟩ := cohen_family_l O hZFC hU hω hP hY hol hB hR hb e hi he hv
   exact_pack ⟨b, hb, e, hi, he, hv, hωE, fun μ hμ => ccc_infinite_cardinal_l O hZFC hU hω hc hμ hb e hi he hv,
     A, H, hA, hH, hnew⟩

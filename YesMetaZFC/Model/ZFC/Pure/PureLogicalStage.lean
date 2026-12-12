@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.Interpretation.RelationalInheritance
 import YesMetaZFC.Model.ZFC.Pure.PureLogicalClosure
 
@@ -60,14 +61,15 @@ noncomputable def relationCovered : RelationSymbol → Bool
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
 theorem prior_extension : CoveredExtension PureAllSchemaStage.interpretation interpretation.function interpretation.relation
     PureAllSchemaStage.functionCovered PureAllSchemaStage.relationCovered functionCovered relationCovered := by
-  constructor <;> intro symbol h <;> cases symbol <;> first | exact ⟨rfl, rfl⟩ | contradiction
+  apply extend_m <;> rfl
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case baseLogicalAxiomSet => cases args; exact base_functional hℳ
-  case logicalAxiomSet => cases args; exact logical_functional hℳ
-  all_goals exact PureAllSchemaStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip [.baseLogicalAxiomSet, .logicalAxiomSet]
+    (PureAllSchemaStage.functional hℳ) ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_⟩ <;> intro args <;> cases args
+    · exact base_functional hℳ
+    · exact logical_functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
@@ -89,7 +91,7 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureAllSchemaStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureAllSchemaStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureAllSchemaStage.realizes hℳ, realizes hℳ]
 
 theorem base_membership (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
     membership ℳ code (baseValue hℳ) ↔ baseCondition.satisfies

@@ -71,7 +71,7 @@ theorem undefinable_at_m {ℳ : Structure.{0,0,0,x} signature}
     ¬ ∃ P : ObjectDiagonal.ParameterFormula_m parameters,
       Tarski.DefinesSatisfaction_m env (predicate_m P) := by
   rintro ⟨P, h⟩
-  exact Tarski.not_defines_satisfaction_m hℳ env (liar_fixed_point_m P) h
+  balance [Tarski.not_defines_satisfaction_m, liar_fixed_point_m]
 
 /-- 同时排除任意有限参数数目、参数取值及候选公式。 -/
 theorem undefinable_parameters_m {ℳ : Structure.{0,0,0,x} signature}

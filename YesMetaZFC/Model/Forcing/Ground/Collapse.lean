@@ -15,7 +15,7 @@ import YesMetaZFC.SetTheory.InnerModel.HOD.Relative
 
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SmallGraph
-universe u w
+universe u v w
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
 theorem check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
@@ -60,6 +60,36 @@ include hi in
 theorem image_member_l {a b} : N.mem (e a) (e b) ↔ M.mem a b :=
   ⟨fun h => (he b (e a)).mp h |>.elim fun _ hc => hi hc.2 ▸ hc.1,
     fun h => (he b (e a)).mpr ⟨a, h, rfl⟩⟩
+
+theorem full_forall_mem_l {a : M.Domain} {P : N.Domain → Prop} :
+    (∀ y, N.mem y (e a) → P y) ↔ ∀ x, M.mem x a → P (e x) :=
+  ⟨fun h x hx => h (e x) ((he a (e x)).mpr ⟨x, hx, rfl⟩),
+    fun h y hy => (he a y).mp hy |>.elim fun x hx => hx.2 ▸ h x hx.1⟩
+
+theorem full_exists_mem_l {a : M.Domain} {P : N.Domain → Prop} :
+    (∃ y, N.mem y (e a) ∧ P y) ↔ ∃ x, M.mem x a ∧ P (e x) :=
+  ⟨fun ⟨y, hy, hp⟩ => (he a y).mp hy |>.elim fun x hx => ⟨x, hx.1, hx.2 ▸ hp⟩,
+    fun ⟨x, hx, hp⟩ => ⟨e x, (he a (e x)).mpr ⟨x, hx, rfl⟩, hp⟩⟩
+
+omit he in
+theorem image_full_comp_l {F : SetTheory.Structure.{v}}
+    (e : M.Domain → N.Domain) (j : N.Domain → F.Domain)
+    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
+    (jf : ∀ b z, F.mem z (j b) ↔ ∃ y, N.mem y b ∧ j y = z)
+    (a : M.Domain) (z : F.Domain) :
+    F.mem z (j (e a)) ↔ ∃ x, M.mem x a ∧ j (e x) = z := by
+  constructor
+  · intro hz
+    obtain ⟨y, hy, rfl⟩ := (jf (e a) z).mp hz
+    obtain ⟨x, hx, rfl⟩ := (ef a y).mp hy
+    exact ⟨x, hx, rfl⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact (jf (e a) (j (e x))).mpr ⟨e x, (ef a (e x)).mpr ⟨x, hx, rfl⟩, rfl⟩
+
+include hi in
+theorem image_subset_iff_l {a b : M.Domain} : N.MemberSubset (e a) (e b) ↔ M.MemberSubset a b :=
+  ⟨fun h x hx => (image_member_l e hi he).mp (h (e x) ((image_member_l e hi he).mpr hx)),
+    fun h y hy => (he a y).mp hy |>.elim fun x hx => hx.2 ▸ (image_member_l e hi he).mpr (h x hx.1)⟩
 
 theorem image_pair_l {p a b} (hp : Pair_d M p a b) : Pair_d N (e p) (e a) (e b) := by
   intro y
@@ -260,6 +290,32 @@ theorem image_omega_l (hZF : M.Models ZF)
     · obtain_dep ⟨s, hs, hsT⟩ := hT.1
       have ha0 := hz a (fun c hc => hn ⟨c, hc⟩)
       exact (hEN.eq_of_same_members (e a) s (fun y => iff_of_false (ha0 y) (hs y))).symm ▸ hsT
+
+include hi in
+/-- 当目标模型满足 `KP` 时，成员满单射直接保持内部 `ω`。 -/
+theorem image_omega_kp_l (hZF : M.Models ZF) (hKP : N.Models KP)
+    {ω : M.Domain} (hω : M.IsOmega ω) : N.IsOmega (e ω) :=
+  image_omega_l (hEN := hKP.1) e hi he hZF
+    (fun _ hn => KP.mem_minimal_exists_d hKP hn) hω
+    (fun T => KP.difference_exists_d hKP T (e ω))
+
+include hi in
+/-- 两侧满足 `KP` 时，成员满单射双向保持序数性。 -/
+theorem image_ordinal_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
+    {α : M.Domain} : M.IsOrdinal α ↔ N.IsOrdinal (e α) := by
+  let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
+  exact (KP.ord0_sat_l hM ρ .newest).symm.trans
+    ((delta0_image_l e hi he (KP.ord0_delta_l .newest) ρ).trans
+      (KP.ord0_sat_l hN (image_env_l e ρ) .newest))
+
+include hi in
+/-- 两侧满足 `KP` 时，成员满单射双向保持非零极限序数。 -/
+theorem image_limit_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
+    {α : M.Domain} : M.IsLimitOrdinal α ↔ N.IsLimitOrdinal (e α) := by
+  let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
+  exact (KP.limit0_sat_l hM ρ .newest).symm.trans
+    ((delta0_image_l e hi he (KP.limit0_delta_l .newest) ρ).trans
+      (KP.limit0_sat_l hN (image_env_l e ρ) .newest))
 
 end YesMetaZFC.Model.Forcing.Internal
 

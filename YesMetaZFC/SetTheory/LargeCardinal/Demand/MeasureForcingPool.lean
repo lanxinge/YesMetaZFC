@@ -57,8 +57,7 @@ theorem rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
   have quad {c X A δ q} (code : Rd_quad_d c X A δ q) : Rd_quad_d (e c) (e X) (e A) (e δ) (e q) := by
     obtain_dep ⟨p,hp,s,hs,hc⟩ := code
     exact ⟨e p,image_kpair_l e ef hp,e s,image_kpair_l e ef hs,image_kpair_l e ef hc⟩
-  have ew := image_omega_l (hEN := ZE.1) e ei ef Z₀ (internal_foundation_l O Z₀ gen) hw
-    (fun T => KP.difference_exists_d ke T (e ω))
+  have ew := image_omega_kp_l e ei ef Z₀ ke hw
   let ρ : Env E₀ 3 := ⟨fun i => [e J,e θ,e κ].get i,fun _ => e J⟩
   let φ : BinarySchema 3 := {code := closedₛ (rq_forcing_chart_m (.bound 4) (.bound 3) (.bound 1) (.bound 2) .newest)}
   have sat U d : φ.denote ρ U d ↔ Rq_forcing_chart_d (e κ) (e θ) U (e J) d := readₛ rq_forcing_chart_sat_l ZE ..

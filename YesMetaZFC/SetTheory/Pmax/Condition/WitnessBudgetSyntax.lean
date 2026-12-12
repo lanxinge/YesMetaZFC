@@ -110,7 +110,7 @@ theorem co_family_budget_pull_l (CN : N.Models ZFC)
   let t (i : Fin 20) : Term 24 := .bound (i.natAdd 4)
   let ρ : Env N 24 := ⟨Fin.addCases (m := 4) (n := 20) (motive := fun _ => N.Domain) (fun i => [ω,Ω,Λ,A].get i) v,fun _ => ω⟩
   let φ := co_w_budget0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) t
-  have close : φ.FreeClosed := co_w_budget0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl (fun _ => rfl)
+  have close : φ.FreeClosed := by balance [co_w_budget0_m_freeClosed, Eq.refl]
   have sm : (fun i => (t i).eval ρ) = v := by
     funext i
     change Fin.addCases (motive := fun _ => N.Domain) (fun j : Fin 4 => [ω,Ω,Λ,A].get j) v (i.natAdd 4) = v i

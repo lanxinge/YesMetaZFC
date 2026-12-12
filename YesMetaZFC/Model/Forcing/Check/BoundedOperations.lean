@@ -117,7 +117,7 @@ theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M 
       delta0 := deltaₛ ck_bundle_delta_l .. }
     have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_bundle_d b y p := by
       simp only [schema_eval, φ]
-      exact ck_bundle_sat_l kp.1 ((ρ.push y).push p) ..
+      balance [ck_bundle_sat_l, kp.1]
     obtain ⟨C,hC⟩ := KP.collection_exists_d kp φ ρ x (fun y hy => by
       obtain_dep ⟨F,hF,t,r,rt,rF⟩ := h y hy
       obtain_dep ⟨L,l⟩ := ck_double_union_l kp F
@@ -146,7 +146,7 @@ theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M 
       delta0 := deltaₛ ck_weight_delta_l .. }
     have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_weight_d b F L y p := by
       simp only [schema_eval, φ]
-      exact ck_weight_sat_l kp.1 ((ρ.push y).push p) ..
+      balance [ck_weight_sat_l, kp.1]
     obtain ⟨C,hC⟩ := KP.collection_exists_d kp φ ρ x (fun y hy => by
       obtain_dep ⟨s,r,rs,rF⟩ := h y hy
       obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b

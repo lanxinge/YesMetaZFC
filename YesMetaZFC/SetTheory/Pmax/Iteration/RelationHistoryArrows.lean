@@ -126,6 +126,6 @@ theorem Il_history_arrows0_d.read_l {S ω P L C α T Q G W A : M.Domain}
   subst c' d' f'
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I₀ ((smdl0_iff_l K₀).mp src') src
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I₀ ((smdl0_iff_l K₀).mp dst') dst
-  exact test.read_l Z₀ hw prod ops codes src dst
+  balance [test.read_l]
 
 end YesMetaZFC.SetTheory.Pmax

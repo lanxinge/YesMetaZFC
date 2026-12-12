@@ -137,7 +137,7 @@ theorem st_term_closed_l {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_lab
     {d : Nat} (v : G → Term d) (u x : Term d) (hv : ∀ a, (v a).freeSupport = [])
     (hu : u.freeSupport = []) (hx : x.freeSupport = []) : (st_term_m I t v u x).FreeClosed := by
   induction t generalizing d with
-  | gen a => exact st_eq_closed_l x (v a) hx (hv a)
+  | gen a => balance [st_eq_closed_l, v, hv]
   | app l n t ih =>
     apply st_bind_closed_l
     intro b p w hp hw
@@ -172,7 +172,7 @@ theorem st_term_native_sat_l {N : Structure.{u}} (ext : Extensional N)
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_term_m I t v z x) ↔
       St_term_native_d I (fun a => (v a).eval ρ) (z.eval ρ) t (x.eval ρ) := by
   induction t generalizing d with
-  | gen a => exact st_eq_sat_l ext ρ x (v a)
+  | gen a => balance [st_eq_sat_l, v]
   | app l n t ih =>
     change Definitional.Semantics.satisfies Semantics.interpretation ρ (st_bind_m n _) ↔ ∃ w, _
     apply st_bind_sat_l
@@ -192,7 +192,7 @@ theorem st_term_native_sat_l {N : Structure.{u}} (ext : Extensional N)
         funext fun a => pull (v a)
       simpa only [ev, pull z] using ih i η (fun a => (v a).bind p) (z.bind p) (w i)
     · rw [pad, pull z, pull x]
-      exact st_value_free_l l.formula l.closed _ _ _ _ _
+      balance [st_value_free_l, l.formula, l.closed]
 
 section
 variable {N : Structure.{u}} {ω T : M.Domain} {G : Type v} (s t : Wt_term_m G (St_label_m I ω T))

@@ -23,7 +23,7 @@ theorem fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsOmeg
   have count {Y N} (hYN : M.MemberSubset Y N) (hn : M.CardinalLessOrEqual I N ω) : M.CardinalLessOrEqual I Y ω := by
     obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I hYN
     obtain_dep ⟨g, hg⟩ := hn
-    exact ZF.exists_compositionInjection hZF I hf hg
+    balance [ZF.exists_compositionInjection]
   have hull Y (hY : M.MemberSubset Y X) (hy : M.CardinalLessOrEqual I Y ω) :
       ∃ N, Fc_seed_d I ω H T K A Y N ∧ M.CardinalLessOrEqual I N ω := by
     obtain_dep ⟨B, hB⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A Y

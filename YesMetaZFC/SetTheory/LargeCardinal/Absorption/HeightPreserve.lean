@@ -85,7 +85,7 @@ theorem Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOme
     obtain_dep ⟨α,hα,eq⟩ := (ordinals ξ).mp ordinal
     have old := (gval_check_map_l O r.native generic hq k checked α (k α)).mpr rfl
     have same : e ξ = α.val := (congrArg e eq).symm.trans (fixed α (k α) old)
-    exact same.symm ▸ ⟨image_ord_l r.native hZF Subtype.val ni nf hα,α.property⟩
+    exact same.symm ▸ ⟨(image_ordinal_kp_iff_l Subtype.val ni nf (ZF.modelsKP r.native) (ZF.modelsKP hZF)).mp hα,α.property⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -112,10 +112,8 @@ theorem Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : M.I
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
   obtain_dep ⟨w,hwE⟩ := ZF.exists_omega hE
-  have moved : M.IsOmega (e w) := image_omega_l (hEN := hZF.1) e inj full hE
-    (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hwE
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D (e w))
-  have ew : e w = Ω := hZF.1.eq_of_same_members _ _ (fun i => ⟨moved.2 Ω hw.1 i,hw.2 (e w) moved.1 i⟩)
+  have moved : M.IsOmega (e w) := image_omega_kp_l e inj full hE (ZF.modelsKP hZF) hwE
+  have ew : e w = Ω := moved.eq_l hZF.1 hw
   have code' : Wo_code_d I (e w) (e y) β := by simpa only [ew,ey] using code
   obtain_dep ⟨α,hα,eq,_⟩ := code'.pull_type_l hE hZF e inj full hwE
   exact eq ▸ (ordinals α hα).2
@@ -165,13 +163,11 @@ theorem ag_height_l {Ω c X R d Y S θ π β : M.Domain} (hΩ : M.IsOmega Ω)
   let J := kp_pair_l (ZF.modelsKP native)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  have moved : M.IsOmega ω.val := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eω : ω.val = Ω := hZF.1.eq_of_same_members _ _ (fun i => ⟨moved.2 Ω hΩ.1 i,hΩ.2 ω.val moved.1 i⟩)
+  have moved : M.IsOmega ω.val := by balance [image_omega_kp_l, (ZF.modelsKP hZF)]
+  have eω : ω.val = Ω := moved.eq_l hZF.1 hΩ
   have letters : N.mem ω Z := by
     obtain_dep ⟨ω₀,_,hw₀,above,_,_,_,_⟩ := woodin
-    have eq : ω₀ = ω := native.1.eq_of_same_members _ _ (fun i => ⟨hw₀.2 ω hw.1 i,hw.2 ω₀ hw₀.1 i⟩)
+    have eq : ω₀ = ω := hw₀.eq_l native.1 hw
     exact ZF.v_ordinal_mem_l J native rank (eq ▸ above)
   obtain_dep ⟨a,_,ha⟩ := hw.1.1
   obtain_dep ⟨p,s,z,empty,absorb⟩ := ag_absorb_l hZFC hΩ certificate source trans count targetRank target embed
@@ -243,7 +239,7 @@ theorem ag_height_preserve_l {Ω c X R d Y S θ π β H₀ : M.Domain} (hΩ : M.
   let J := kp_pair_l (ZF.modelsKP native)
   have wd := woodin
   obtain_dep ⟨ω₀,_,hw₀,above,regular,strong,_,_⟩ := wd
-  have eqω : ω₀ = ω := native.1.eq_of_same_members _ _ (fun a => ⟨hw₀.2 ω hw.1 a,hw.2 ω₀ hw₀.1 a⟩)
+  have eqω : ω₀ = ω := hw₀.eq_l native.1 hw
   have high := eqω ▸ above
   have limit := regular.isLimitOrdinal
   have hω := ZF.v_ordinal_mem_l J native rank high

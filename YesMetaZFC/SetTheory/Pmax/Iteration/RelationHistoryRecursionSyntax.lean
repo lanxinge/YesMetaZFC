@@ -61,7 +61,7 @@ theorem il_history_lift_successor_l
   have ξγ := fixed.order.ordinal.transitive α ha ξ hs.predecessor_mem
   have into i (hi : M.mem i α) : Rd_entry_d i ξ T₀ := by
     rcases (hs i).mp hi with lt | eq
-    · exact linear i ξ ξγ lt
+    · balance [linear]
     · exact (Z.1.eq_of_same_members i ξ eq).symm ▸ fixed.order.refl ξ ξγ
   obtain_dep ⟨c,X,R,ξc,mx⟩ := fixed.model_l Z ξγ
   obtain_dep ⟨a,B,V,αa,dst⟩ := fixed.model_l Z ha

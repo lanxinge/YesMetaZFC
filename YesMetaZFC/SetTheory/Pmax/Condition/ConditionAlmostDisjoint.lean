@@ -39,7 +39,7 @@ theorem co_ad_native_code_l {L : Structure.{u}} (k : L.Models KP) (wf : WellFoun
   have xκ : L.MemberSubset x κ := fun r rx => sub r (xw r rx)
   obtain_dep ⟨Y,fn,rows⟩ := co_ad_norm_rows_l Z k wfL e ei full hw mw height.1 aκ xκ norm
   obtain_dep ⟨X,C,grid,idx⟩ := co_ad_task_index_l Z k sep e ei full hw mw height
-  exact co_ad_ma_code_l k sep wfL hw sub height.1 pow fn rows grid idx ma
+  balance [co_ad_ma_code_l, height.1]
 
 /-- 直接取原条件的实数见证。构造只用条件的 KP、分离和相对 Hartogs 条款。 -/
 theorem Co_pmax_condition_d.ad_norm_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)

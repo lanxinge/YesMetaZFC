@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaBody
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaEnvelope
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacketCanonical
@@ -35,31 +36,15 @@ end ProjectDecode
 
 theorem zfc_base_axiom_encode_of_decode {input : Tree} {certificate : ZFCAxiomCertificate}
     (h : zfc_base_axiom_decode input = some certificate) : zfc_base_axiom_encode certificate = input := by
-  fun_cases zfc_base_axiom_decode input
-  case case1 | case2 | case3 | case4 | case5 | case6 | case7 | case8 => cases h; rfl
-  case case9 countTree body =>
-    obtain_dep ⟨count, hCount, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨schema, hSchema, hResult⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hResult
-    have hBody := ProjectDecode.unarySchema_encode_of_decode hSchema
-    cases countTree with
-    | node tag fields =>
-      cases fields with
-      | nil => cases hCount; simp [zfc_base_axiom_encode, hBody, leaf]
-      | cons _ _ => cases hCount
-  case case10 countTree body =>
-    obtain_dep ⟨count, hCount, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨schema, hSchema, hResult⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hResult
-    have hBody := ProjectDecode.binarySchema_encode_of_decode hSchema
-    cases countTree with
-    | node tag fields =>
-      cases fields with
-      | nil => cases hCount; simp [zfc_base_axiom_encode, hBody, leaf]
-      | cons _ _ => cases hCount
-  case case11 =>
-    unfold zfc_base_axiom_decode at h
-    split at h <;> simp_all
+  have hs := SchemaEnvelope.decode_shape_m h
+  cases certificate
+  all_goals try exact hs
+  · obtain ⟨b, rfl, hd⟩ := hs
+    rw [← ProjectDecode.unarySchema_encode_of_decode hd]
+    rfl
+  · obtain ⟨b, rfl, hd⟩ := hs
+    rw [← ProjectDecode.binarySchema_encode_of_decode hd]
+    rfl
 
 theorem zfc_base_axiom_decode_eq_some_iff (input : Tree) (certificate : ZFCAxiomCertificate) :
     zfc_base_axiom_decode input = some certificate ↔ zfc_base_axiom_encode certificate = input :=
@@ -186,7 +171,7 @@ theorem certificate_positive (certificate : ZFCAxiomCertificate) :
   case collection n schema =>
     exact anyOf_intro (List.mem_cons_of_mem _ List.mem_cons_self) (SchemaPacket.collection_positive schema)
   all_goals
-    exact fixed_positive _ (by simp [fixedCertificates])
+    exact fixed_positive _ (by table_mem)
 
 theorem positive_at_tree (packet : Nat) (output : Tree) (h : run packet = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
@@ -227,7 +212,7 @@ theorem positive (packet : Nat) (output : Tree) (h : run packet = some output) :
 theorem positive_number (packet output : Nat) (h : (run packet).map treeValue = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(output) : Code)) := by
   obtain ⟨result, hResult, rfl⟩ := Option.map_eq_some_iff.mp h
-  exact positive packet result hResult
+  balance [positive]
 
 theorem negative_at_tree (packet : Nat) (output : Tree) (h : run packet ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
@@ -235,13 +220,16 @@ theorem negative_at_tree (packet : Nat) (output : Tree) (h : run packet ≠ some
     intro hMap
     obtain_dep ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
     exact h (treeValue_injective hCode ▸ hResult))
+  -- 先将实例化推过否定，随后直接使用二元条件的代入定理。
   have h := FirstOrder.Derives.eq_subst
     (body := ¬ₘ condition ((numₘ(packet) : Code).weakenBound SetSort.set) (.bvar .here))
     (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core output))
     (by
-      simpa [Formula.instantiateTop, Formula.substitute, Formula.substituteMapped, Substitution.instantiateTop,
+      rw [Formula.instantiateTop_neg]
+      simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
         Term.substituteMapped, VariableSubstitution.instantiateTop] using hNeg)
-  simpa [Formula.instantiateTop, Formula.substitute, Formula.substituteMapped, Substitution.instantiateTop,
+  rw [Formula.instantiateTop_neg] at h
+  simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop] using h
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.BaseAxiomPacket

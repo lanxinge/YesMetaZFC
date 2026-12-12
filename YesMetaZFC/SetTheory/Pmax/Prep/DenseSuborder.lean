@@ -106,7 +106,7 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
   · rintro ⟨q, hpq, _, r, y, hrG, hry, hyq⟩
     have hr := hG.proper r hrG
     have hxy := h.embed.order r p y q hry hpq
-    exact hG.upward r p hrG (h.embed.domain p q hpq).1 (hxy.mp hyq)
+    balance [hG.upward, (h.embed.domain p q hpq).1, hxy.mp]
   · intro hpG
     have hp := hG.proper p hpG
     obtain_dep ⟨q, hpq⟩ := h.embed.total p hp.1 hp.2
@@ -123,7 +123,7 @@ theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   · rintro ⟨hqQ, p, y, ⟨v, hpv, hvV⟩, hpy, hyq⟩
     have heq := h.embed.functional p y v hpy hpv
     subst v
-    exact hV.upward y q hvV hqQ hyq
+    balance [hV.upward]
   · intro hqV
     have hq := hV.proper q hqV
     let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push z).push F).push Q).push S
@@ -596,8 +596,8 @@ theorem dense_suborder_proper_l (hZFC : M.Models ZFC) (O : Cond_order_d M B R z)
     (hPr : Proper_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z) :
     Proper_d (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω P R₀ P :=
-  dense_suborder_proper_aux_l hZFC O hω hSub hDense hR₀ hF hPr
+      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω P R₀ P := by
+  balance [dense_suborder_proper_aux_l]
 
 /-- 任意稠密嵌入沿其像回拉内部链条件 `Ccc_d`。 -/
 theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
@@ -631,7 +631,7 @@ theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
       subst p₂
       exact h.functional p₁ y₁ y₂ ((hφ p₁ y₁).mp hpy₁) ((hφ p₁ y₂).mp hpy₂)
   obtain_dep ⟨H, hH⟩ := hc D hDA
-  exact ZF.exists_compositionInjection hZF I hInj hH
+  balance [ZF.exists_compositionInjection]
 
 end SuborderTransfer
 

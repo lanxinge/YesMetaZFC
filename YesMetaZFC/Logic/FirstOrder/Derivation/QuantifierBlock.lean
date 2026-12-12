@@ -13,6 +13,27 @@ variable {σ : Signature.{u, v, w}}
 
 set_option autoImplicit false
 
+/-- 参数列占据替换的整个自由槽位，不再依赖尾部变量上下文。 -/
+noncomputable def Arguments.substitution {bound free : SortContext σ} :
+    {slots : SortContext σ} → Arguments σ bound free slots →
+      VariableSubstitution σ slots bound free
+  | _, .nil => VariableSubstitution.empty
+  | _, .cons head remaining =>
+      VariableSubstitution.cons head remaining.substitution
+
+@[subst_free] theorem Arguments.substitution_nil_m {bound free : SortContext σ} :
+    ((Arguments.nil : Arguments σ bound free []).substitution :
+      VariableSubstitution σ [] bound free) =
+      (VariableSubstitution.empty : VariableSubstitution σ [] bound free) := rfl
+
+@[subst_free] theorem Arguments.substitution_cons_m {bound free : SortContext σ}
+    {sort : σ.SortSymbol} {slots : SortContext σ}
+    (head : Term σ bound free sort) (tail : Arguments σ bound free slots) :
+    ((Arguments.cons head tail).substitution :
+      VariableSubstitution σ (sort :: slots) bound free) =
+      (VariableSubstitution.cons head tail.substitution :
+        VariableSubstitution σ (sort :: slots) bound free) := rfl
+
 /-- 参数列占据替换的前缀槽位，剩余槽位由给定映射处理。 -/
 noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
     (rest : VariableSubstitution σ tail bound free) :
@@ -21,6 +42,21 @@ noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
   | _, .nil => rest
   | _, .cons head remaining =>
       VariableSubstitution.cons head (remaining.substitutionWith rest)
+
+@[subst_free] theorem Arguments.substitutionWith_nil_m {bound free tail : SortContext σ}
+    (rest : VariableSubstitution σ tail bound free) :
+    ((Arguments.nil : Arguments σ bound free []).substitutionWith rest :
+      VariableSubstitution σ ([] ++ tail) bound free) =
+      (rest : VariableSubstitution σ ([] ++ tail) bound free) := rfl
+
+@[subst_free] theorem Arguments.substitutionWith_cons_m {bound free tail : SortContext σ}
+    {sort : σ.SortSymbol} {slots : SortContext σ}
+    (rest : VariableSubstitution σ tail bound free)
+    (head : Term σ bound free sort) (tailArgs : Arguments σ bound free slots) :
+    ((Arguments.cons head tailArgs).substitutionWith rest :
+      VariableSubstitution σ (sort :: slots ++ tail) bound free) =
+      (VariableSubstitution.cons head (tailArgs.substitutionWith rest) :
+        VariableSubstitution σ (sort :: slots ++ tail) bound free) := rfl
 
 /-- 仅关闭指定前缀；列表头是最内层的新增自由槽。 -/
 noncomputable def Formula.existsFreePrefix {bound free : SortContext σ} :

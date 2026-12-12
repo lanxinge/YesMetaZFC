@@ -229,6 +229,6 @@ theorem Mc_family_d.bound_l {ω κ c X B u C Q S P T J A F μ}
   obtain_dep ⟨g, hg⟩ := hμ.2
   have hC := ZF.exists_compositionInjection hZF I hf hg
   have hT := ZF.infinite_product_l I hZF hω hμ hC hμ.2 h.labels
-  exact ZF.infinite_product_l I hZF hω hμ hT (ZF.fseq_bound_l I hZF hω hμ hB h.params) h.domain
+  balance [ZF.infinite_product_l, ZF.fseq_bound_l, h.params, h.domain]
 
 end YesMetaZFC.SetTheory.Internal

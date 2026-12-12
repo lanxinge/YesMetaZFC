@@ -173,7 +173,7 @@ theorem cs_support_value_bound_l {B R b σ S μ : M.Domain}
   obtain_dep ⟨a,aa⟩ := ZF.exists_inclusionInjection zN J sub
   obtain_dep ⟨u,uu⟩ := size
   obtain_dep ⟨v,vv⟩ := ZF.exists_compositionInjection zN J aa uu
-  exact ZF.exists_compositionInjection zN J vv (image_injection_l k ki kf inj)
+  balance [ZF.exists_compositionInjection, (image_injection_l k ki kf inj)]
 
 /-- 用实际低秩名字的支撑给原扩张的指定集合统一估计大小。 -/
 theorem cs_low_name_bound_l {ω m W B R b τ : M.Domain} (hw : M.IsOmega ω) (above : M.mem ω m)
@@ -188,7 +188,7 @@ theorem cs_low_name_bound_l {ω m W B R b τ : M.Domain} (hw : M.IsOmega ω) (ab
     ∃ μ, M.mem μ m ∧ N.CardinalLessOrEqual J A (k μ) := by
   obtain_dep ⟨S,sW,tS,supp⟩ := np_small_support_l Z rank reg.isLimitOrdinal tW (qval_name_l value)
   obtain_dep ⟨μ,μm,small⟩ := ZFC.inaccessible_member_small_l hZFC hw above reg strong rank sW
-  exact ⟨μ,μm,cs_support_value_bound_l hZFC supp tS (acc.inv sW) small O g k ki kf kg value⟩
+  exact ⟨μ, μm, by balance [cs_support_value_bound_l, acc.inv]⟩
 
 /-- 原小强迫的两个序数坐标有旧平方为界，故右侧正则性可由 T 反射。 -/
 theorem cs_product_height_l (zF : F.Models ZF) {m W B R b δ c S : M.Domain}
@@ -260,14 +260,8 @@ theorem cs_tower_height_l (zF : F.Models ZF)
     · rintro ⟨p,hp,rfl⟩
       exact (rel.compare _ _ _ _ (cv p) (cv a)).2.mp hp
   let k := j₀ ∘ l
-  have kf (a : B.Domain) x : F.mem x (k a) ↔ ∃ b, B.mem b a ∧ k b = x := by
-    constructor
-    · intro hx
-      obtain ⟨v,hv,rfl⟩ := (jf (l a) x).mp hx
-      obtain ⟨b,hb,rfl⟩ := (lf a v).mp hv
-      exact ⟨b,hb,rfl⟩
-    · rintro ⟨b,hb,rfl⟩
-      exact (jf _ _).mpr ⟨l b,(lf a _).mpr ⟨b,hb,rfl⟩,rfl⟩
+  have kf (a : B.Domain) x : F.mem x (k a) ↔ ∃ b, B.mem b a ∧ k b = x :=
+    image_full_comp_l l j₀ lf jf a x
   have covered (p : B.Domain) : F.mem (k p) T :=
     dT _ ((image_member_l j₀ ji jf).mpr ((rel.right _).mpr ⟨p.val,cv p⟩))
   let d : B.Domain := ⟨δ,db⟩

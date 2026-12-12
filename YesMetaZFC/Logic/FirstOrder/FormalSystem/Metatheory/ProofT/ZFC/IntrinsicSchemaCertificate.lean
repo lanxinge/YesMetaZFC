@@ -302,21 +302,9 @@ theorem separation_condition_delta0
       (formula_code_condition (Sₘ(parameter)) bodyCode) :=
     formula_code_condition_delta0 (Sₘ(parameter)) bodyCode
   have hShiftOne : Formula.IsDelta0 set_levy_bound
-      (schema_shift_one_condition parameter bodyCode shiftOne) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(parameter), numₘ(1), numₘ(0), bodyCode, shiftOne)
+      (schema_shift_one_condition parameter bodyCode shiftOne) := by balance [Formula.IsDelta0.rel]
   have hShiftTwo : Formula.IsDelta0 set_levy_bound
-      (schema_shift_two_condition parameter shiftOne shiftTwo) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(parameter)), numₘ(1), numₘ(0), shiftOne, shiftTwo)
+      (schema_shift_two_condition parameter shiftOne shiftTwo) := by balance [Formula.IsDelta0.rel]
   have hCore : Formula.IsDelta0 set_levy_bound
       (formula_code_condition parameter coreCode) :=
     formula_code_condition_delta0 parameter coreCode
@@ -344,7 +332,7 @@ noncomputable def separation_branch : BoundedBinaryBranch schema_free where
   condition := separation_condition
   delta0 := by
     intro formula certificate
-    exact separation_condition_delta0 formula certificate
+    balance [separation_condition_delta0]
 
 /-! ## 收集分支 -/
 
@@ -388,21 +376,9 @@ theorem collection_condition_delta0
       (formula_code_condition (Sₘ(Sₘ(parameter))) bodyCode) :=
     formula_code_condition_delta0 (Sₘ(Sₘ(parameter))) bodyCode
   have hShiftOne : Formula.IsDelta0 set_levy_bound
-      (collection_shift_one_condition parameter bodyCode shiftOne) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(parameter)), numₘ(2), numₘ(0), bodyCode, shiftOne)
+      (collection_shift_one_condition parameter bodyCode shiftOne) := by balance [Formula.IsDelta0.rel]
   have hShiftTwo : Formula.IsDelta0 set_levy_bound
-      (collection_shift_two_condition parameter shiftOne shiftTwo) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(Sₘ(parameter))), numₘ(2), numₘ(0), shiftOne, shiftTwo)
+      (collection_shift_two_condition parameter shiftOne shiftTwo) := by balance [Formula.IsDelta0.rel]
   have hCore : Formula.IsDelta0 set_levy_bound
       (formula_code_condition parameter coreCode) :=
     formula_code_condition_delta0 parameter coreCode
@@ -430,7 +406,7 @@ noncomputable def collection_branch : BoundedBinaryBranch schema_free where
   condition := collection_condition
   delta0 := by
     intro formula certificate
-    exact collection_condition_delta0 formula certificate
+    balance [collection_condition_delta0]
 
 /-! ## 替换分支 -/
 
@@ -613,54 +589,19 @@ theorem replacement_condition_delta0
     formula_code_condition_delta0 (Sₘ(Sₘ(parameter))) bodyCode
   have hFirstOutput : Formula.IsDelta0 set_levy_bound
       (replacement_first_output_condition
-        parameter bodyCode firstOutputCode) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(parameter)), numₘ(0), numₘ(0), bodyCode,
-        firstOutputCode)
+        parameter bodyCode firstOutputCode) := by balance [Formula.IsDelta0.rel]
   have hSecondOutput : Formula.IsDelta0 set_levy_bound
       (replacement_second_output_condition
-        parameter bodyCode secondOutputCode) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(parameter)), numₘ(1), numₘ(0), bodyCode,
-        secondOutputCode)
+        parameter bodyCode secondOutputCode) := by balance [Formula.IsDelta0.rel]
   have hUnderOne : Formula.IsDelta0 set_levy_bound
       (replacement_under_one_condition
-        parameter bodyCode underOneCode) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(parameter)), numₘ(2), numₘ(0), bodyCode,
-        underOneCode)
+        parameter bodyCode underOneCode) := by balance [Formula.IsDelta0.rel]
   have hUnderTwo : Formula.IsDelta0 set_levy_bound
       (replacement_under_two_condition
-        parameter underOneCode underTwoCode) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .weakenBound,
-        Sₘ(Sₘ(Sₘ(parameter))), numₘ(2), numₘ(0), underOneCode,
-        underTwoCode)
+        parameter underOneCode underTwoCode) := by balance [Formula.IsDelta0.rel]
   have hImage : Formula.IsDelta0 set_levy_bound
       (replacement_image_condition
-        parameter underTwoCode imageCode) := by
-    exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.syntaxTransform
-      𝒂ₘ(
-        syntax_code_kind_term .formula,
-        syntax_transform_operation_term .swapBound,
-        Sₘ(Sₘ(Sₘ(Sₘ(parameter)))), numₘ(0), numₘ(0), underTwoCode,
-        imageCode)
+        parameter underTwoCode imageCode) := by balance [Formula.IsDelta0.rel]
   have hCore : Formula.IsDelta0 set_levy_bound
       (formula_code_condition parameter coreCode) :=
     formula_code_condition_delta0 parameter coreCode
@@ -694,7 +635,7 @@ noncomputable def replacement_branch : BoundedBinaryBranch schema_free where
   condition := replacement_condition
   delta0 := by
     intro formula certificate
-    exact replacement_condition_delta0 formula certificate
+    balance [replacement_condition_delta0]
 
 noncomputable def schema_branches : List (BoundedBinaryBranch schema_free) :=
   [separation_branch, collection_branch]

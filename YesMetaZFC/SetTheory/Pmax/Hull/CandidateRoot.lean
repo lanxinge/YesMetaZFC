@@ -47,7 +47,7 @@ theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
     rcases regular.isCardinal.1.trichotomy Z.1 (lim.1.mem μθ) (KP.difference_exists_d kp)
       (KP.intersection_exists_d kp χ' μ) with same | below | above
     · exact (Z.1.eq_of_same_members χ' μ same).symm ▸ μθ
-    · exact lim.1.transitive μ μθ χ' below
+    · balance [lim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z regular.isCardinal above size).elim
   obtain_dep ⟨_,_,native⟩ := mh_hereditary_image_l Z hw src dst map χj xy hX
   let ρ : Env (rt_model_l K nK) 2 := ⟨Fin.cases q (fun _ => ⟨Y,yK⟩),fun _ => q⟩

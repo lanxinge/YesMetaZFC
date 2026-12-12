@@ -25,7 +25,7 @@ theorem pf_ssat_standard_l (Z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I
     rcases hF.2.2 r a ra with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
     · refine_pack ⟨2,.mem (.bound 0) (.bound 1),Fin.cases i (fun _ => j),⟨rfl,rfl⟩,
         Fin.cases hi (fun _ => hj),fun s hE hH ρ f hf read => ?_⟩
-      exact ssat_rel_l I Z hF hH ra op hE hf (read 0) (read 1)
+      balance [ssat_rel_l, (read 0), (read 1)]
     · refine_pack ⟨2,pf_equal_m (.bound 0) (.bound 1),Fin.cases i (fun _ => j),
         (fun j => Fin.cases rfl (Fin.cases rfl (fun x => Fin.elim0 x)) j),
         Fin.cases hi (fun _ => hj),fun _ hE hH ρ f hf read => ?_⟩

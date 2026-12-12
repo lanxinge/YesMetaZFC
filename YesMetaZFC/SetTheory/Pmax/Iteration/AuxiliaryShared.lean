@@ -44,13 +44,8 @@ theorem il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
     Sep_schema_d.bounded_l (val_separation_l kp sep wf (ground_setlike_l M) empty O g)
   have ei : Function.Injective e := fun a c h => ground_map_injective_l M wf kp.1
     ((emap a).symm.trans ((congrArg (fun x : E.Domain => x.val) h).trans (emap c)))
-  have fullF a x : F.mem x (k (e a)) ↔ ∃ y, M.mem y a ∧ k (e y) = x := by
-    refine (kfull (e a) x).trans ⟨?_,?_⟩
-    · rintro ⟨z,zE,rfl⟩
-      obtain ⟨y,ya,rfl⟩ := (full a z).mp zE
-      exact ⟨y,ya,rfl⟩
-    · rintro ⟨y,ya,rfl⟩
-      exact ⟨e y,(full a (e y)).mpr ⟨y,ya,rfl⟩,rfl⟩
+  have fullF a x : F.mem x (k (e a)) ↔ ∃ y, M.mem y a ∧ k (e y) = x :=
+    image_full_comp_l e k full kfull a x
   have ωE := il_aux_omega_image_l kp wf extE e ei full hw
   have ωF := il_aux_omega_image_l kp wf extF (k ∘ e) (ki.comp ei) fullF hw
   have ordE := image_ordinal_l e ei full kp.1 (ext_foundation_l Q U) (hw.isOrdinal kp)
@@ -131,14 +126,8 @@ theorem il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_schema_
     obtain_dep ⟨o,ho⟩ := KP.exists_empty k
     exact ⟨o,name_empty_l L (KP.exists_pair k) P o ho⟩
   obtain_dep ⟨k,ki,kf,kval⟩ := il_weak_extension_image_l kp kn wf wn j ji jf B G
-  have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x := by
-    constructor
-    · intro h
-      obtain ⟨y,ya,rfl⟩ := (kf (e a) x).mp h
-      obtain ⟨b,ba,rfl⟩ := (ef a y).mp ya
-      exact ⟨b,ba,rfl⟩
-    · rintro ⟨b,ba,rfl⟩
-      exact (kf (e a) _).mpr ⟨e b,(ef a _).mpr ⟨b,ba,rfl⟩,rfl⟩
+  have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x :=
+    image_full_comp_l e k ef kf a x
   have ωF := il_aux_omega_image_l kp wf (ext_extensional_l T G) (k ∘ e) (ki.comp ei) full hw
   have θF := image_ordinal_l k ki kf (ext_extensional_l Q U) (ext_foundation_l T G) θE
   have sub {d : E.Domain} (h : E.MemberSubset d (e ω)) : F.MemberSubset (k d) (k (e ω)) := by

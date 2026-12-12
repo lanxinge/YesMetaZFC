@@ -78,6 +78,6 @@ theorem Tg_game_d.raw_shifted_strategy_l
     game.raw_strategy_l hZFC hΩ certificate numbers woodin win
   refine_pack ⟨o,γ,V,Dₛ,C,A₀,J₀,σ₀,empty,cut,finites,strategy,fun f input follows => ?_⟩
   obtain_dep ⟨a,H,U,_,run,tree,played⟩ := runs f input follows
-  exact run.shifted_l hZ tree certificate cut numbers finite truth input played
+  balance [run.shifted_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

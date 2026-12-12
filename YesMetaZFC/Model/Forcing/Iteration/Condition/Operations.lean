@@ -111,7 +111,7 @@ theorem row_append_row_l {α β t p s q} (hα : ¬ M.mem α α) (hp : Row_d M α
   · intro i u v hu hv
     rcases (row_append_entry_l M h i u).mp hu with hu | ⟨_, hui, hus⟩ <;>
       rcases (row_append_entry_l M h i v).mp hv with hv | ⟨_, hvi, hvs⟩
-    · exact hp.functional i u v hu hv
+    · balance [hp.functional]
     · exact False.elim (hn u (hvi ▸ hu))
     · exact False.elim (hn v (hui ▸ hv))
     · exact hus.trans hvs.symm

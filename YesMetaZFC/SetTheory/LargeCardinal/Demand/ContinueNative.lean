@@ -232,12 +232,12 @@ theorem Er_rank_cut_at_d.demand_double_l
     have rankV := (rr_rank_native_l I mp.2.1 hP ⟨l,common.right_rank.1⟩
       ⟨V,common.right_rank.2.1⟩).mp common.right_rank
     have high := (loc.ordinals_l hP source.transitive source.code).2
-    have hχ : Pn.mem (ε.bound 43) L₂ := high.transitive (ε.bound 0) hτL (ε.bound 43) growth
+    have hχ : Pn.mem (ε.bound 43) L₂ := by balance [high.transitive, ε.bound]
     exact ordinal_down_l hP (v_ordinal_l (kp_pair_l hP) rankV) high
       (fun x hx => historyBound x.val hx) hχ
   have omega' := numbers.omega_l I (ZF.modelsKP hZF) tree.omega hP.1
   have ew : ε.bound 19 = (⟨wp,numbers.member⟩ : Pn.Domain) :=
-    hP.1.eq_of_same_members _ _ (fun x => ⟨omegaP.2 _ omega'.1 x,omega'.2 _ omegaP.1 x⟩)
+    omegaP.eq_l hP.1 omega'
   have nums : Rr_layer_d I Ω P S (ε.bound 19).val zp := (congrArg Subtype.val ew).symm ▸ numbers
   obtain_dep ⟨high,regular,_⟩ := sc_v_inaccessible_up_l hN height rankX card
   have cofinal : ∃ ν : (smdl_structure_l I (R := R) mn.2.1).Domain,

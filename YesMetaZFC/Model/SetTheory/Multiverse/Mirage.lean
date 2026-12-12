@@ -44,8 +44,8 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have full := smem_full_l J sm tr
   have mem {x y : K.native_l.Domain} := @image_member_l K.native_l V.model incl inj full x y
   have pair (x y t : K.native_l.Domain) :
-      K.native_l.PairMember I x y t ↔ V.model.PairMember J x.val y.val t.val :=
-    image_entry_iff_l incl inj full (KP.exists_pair (ZF.modelsKP Z)) V.zf.1 x y t
+      K.native_l.PairMember I x y t ↔ V.model.PairMember J x.val y.val t.val := by
+    balance [image_entry_iff_l, KP.exists_pair, ZF.modelsKP, V.zf.1]
   -- 常值嵌入由商投影和常值函数条件在观察者内分离为集合图。
   let ρ : Env V.model 3 := ⟨fun i => [p,d.val,Q.carrier].get i,fun _ => p⟩
   let φ : BinarySchema 3 := {

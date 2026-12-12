@@ -63,8 +63,8 @@ theorem image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e : M.Domain �
       apply (ZF.v_unfold_l J Z rW (e a)).mpr
       refine ⟨e β,W',eβα,w',fun x hx => ?_⟩
       obtain ⟨b,hb,rfl⟩ := (ef a x).mp hx
-      exact ih β βα V' W' r' w' b (sub b hb)
-  exact step acc V W rV rank
+      balance [ih β βα V', sub]
+  balance [step]
 
 /-- 对旧对象而言小强迫或传递包含也反映秩界。反向归纳只读取实际旧成员，
     不把整个扩张秩层视为旧层的像。 -/

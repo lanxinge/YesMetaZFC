@@ -26,8 +26,7 @@ set_predicate Ee_constraint_native_d / ee_constraint_m (κ L X R a f b g c E) in
 theorem ee_constraint_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ L X R a f b g c E : Term d) :
     Formula.satisfies ρ (ee_constraint_m κ L X R a f b g c E) ↔
       Ee_constraint_d I (κ.eval ρ) (L.eval ρ) (X.eval ρ) (R.eval ρ) (a.eval ρ) (f.eval ρ)
-        (b.eval ρ) (g.eval ρ) (c.eval ρ) (E.eval ρ) := by
-  exact ee_constraint_read_l I hE ρ κ L X R a f b g c E
+        (b.eval ρ) (g.eval ρ) (c.eval ρ) (E.eval ρ) := by balance [ee_constraint_read_l]
 
 theorem ee_common_edge_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S u v a b B C f g c w z : M.Domain}
     (hF : Em_source_d ω κ L X F) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)

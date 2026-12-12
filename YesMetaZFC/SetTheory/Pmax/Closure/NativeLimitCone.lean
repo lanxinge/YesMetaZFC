@@ -152,8 +152,8 @@ theorem cl_native_limit_cone_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_sc
       ((rd x y f).mp xy) ((rd y z h).mp yz))
   · intro y hy
     obtain_dep ⟨i,f,x,if',xy⟩ := cone.cover (e y) ((image_member_l e ei full).mpr hy)
-    obtain_dep ⟨i,f,if₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full if'
-    obtain_dep ⟨x,y',xy₀,_,eq⟩ := cl_image_entry_pull_l K k e ei full xy
+    obtain_dep ⟨i,f,if₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full if'
+    obtain_dep ⟨x,y',xy₀,_,eq⟩ := image_entry_pull_l k K.1 e ei full xy
     exact ⟨i,f,x,if₀,ei eq ▸ xy₀⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -178,7 +178,7 @@ theorem cl_limit_cone_image_l {M : Structure.{u}} {W : Structure.{v}}
   let K := ZF.modelsKP Z
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
   have pull {F : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e F)) :=
-    cl_image_entry_pull_l K k e ei full ab
+    image_entry_pull_l k K.1 e ei full ab
   have f := cl_fn_domain_image_l K k e ei full cone.function cone.domain
   refine ⟨⟨image_smdl_l e ei full k K cone.model,f.1,f.2,?_,?_⟩,?_⟩
   · intro i f b Y S if' ib sm

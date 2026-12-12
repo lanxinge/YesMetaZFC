@@ -78,7 +78,7 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
         (ff : Fn0_d κ X f) (hf : Fn0_d κ X h) (cf : Cl_canonical_d a p f) (ch : Cl_canonical_d d p h) :
         Rp_rel_d I X U R f h := by
       obtain_dep ⟨n,nκ,na⟩ := onto a aγ
-      exact cl_canonical_less_l Z base Rmem tail (o.mem dγ) ad nκ na ff hf cf ch
+      balance [cl_canonical_less_l, o.mem]
     apply (model.relation f h x y fx hy).trans
     refine ⟨fun fh => ?_,fun ad => forward ad aγ dγ ff hf cf ch⟩
     rcases o.wellOrder.linear.compare a aγ d dγ with eq | ad | da
@@ -105,7 +105,7 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
       obtain_dep ⟨dγ,h,hG,ch,hx⟩ := (read x d).mp hy
       have none : ¬ Rd_entry_d x x T := fun xt => by
         have fh := (model.relation f f x x fx fx).mp xt
-        exact cl_rp_asymm_l Z base proper Rmem ((pool f).mp fG).2 ((pool f).mp fG).2 fh fh
+        balance [cl_rp_asymm_l, ((pool f).mp fG).2]
       rcases o.wellOrder.linear.compare a aγ d dγ with eq | ad | da
       · exact Z.1.eq_of_same_members a d eq
       · exact (none ((compare aγ dγ fG hG cf ch fx hx).mpr ad)).elim
@@ -124,7 +124,7 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
   · intro x _ y _ a _ d _ xa yd
     obtain_dep ⟨_,aγ,f,fG,cf,fx⟩ := (tab x a).mp xa
     obtain_dep ⟨_,dγ,h,hG,ch,hy⟩ := (tab y d).mp yd
-    exact compare aγ dγ fG hG cf ch fx hy
+    balance [compare aγ dγ]
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
 theorem cl_canonical_initial_l {X κ γ p U : M.Domain}

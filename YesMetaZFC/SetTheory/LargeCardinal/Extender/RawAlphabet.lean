@@ -287,6 +287,6 @@ theorem Er_rank_cut_at_d.alphabet_codes_l
   obtain_dep ⟨f',fn',assign⟩ := lift n f fn
   have memberF := code.elim fun _ h => h.elim fun _ h => h.2.2.2.1.mem_l I
   obtain_dep ⟨F',_,iF⟩ := embed.1.1.2.2 F memberF
-  exact_pack ⟨f',F',fn',assign,iF,code.image_l hZF hw parent target embed ext source numbers fn fn' assign iF⟩
+  exact_pack ⟨f', F', fn', assign, iF, by balance [code.image_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

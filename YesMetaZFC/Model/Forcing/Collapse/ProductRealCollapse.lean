@@ -266,7 +266,7 @@ theorem Rp_part_d.unique_l {ω A n r s : M.Domain} (h : Rp_part_d hZF ω A n r) 
   obtain_dep ⟨D,T,d,stage',name'⟩ := k
   obtain_dep ⟨ec,es,eb⟩ := stage.unique_l hZF stage'
   subst D T d
-  exact name.unique_l I hZF name'
+  balance [name.unique_l]
 
 structure Rp_name_d (ω A P r : M.Domain) : Prop where
   name : Name_d M P r
@@ -338,7 +338,7 @@ theorem Rp_name_d.aut_fixed_l {ω A P R r F : M.Domain} (h : Rp_name_d hZF ω A 
   obtain_dep ⟨r',image⟩ := nmap_exists_l M hZF F r
   have fixed {n s} (hn : M.mem n ω) (part : Rp_part_d hZF ω A n s) : Nmap_d M F s s := by
     obtain_dep ⟨C,S,b,stage,name⟩ := part
-    exact aut.real_name_fixed_l hZF product stage hn name
+    balance [aut.real_name_fixed_l]
   have eq : r' = r := hZF.1.eq_of_same_members r' r (fun v => by
     rw [nmap_mem_l M hZF.1 (check_ind_l M hZF) image]
     constructor
@@ -820,9 +820,7 @@ theorem Rp_value_d.binary_l {ω A P R W : M.Domain}
   obtain_dep ⟨p,hp⟩ := small.inhabited
   obtain_dep ⟨k₀,checks,full,inj⟩ := check_map_l (stage.stage.order_l hZF) hZF small hp
   have eqw : k₀ ω = k ω := (gval_check_map_l (stage.stage.order_l hZF) hZF small hp k₀ checks ω (k ω)).mp (ground₀ ω)
-  have omega : D.IsOmega (k ω) := eqw ▸ image_omega_l (hEN := hD.1) k₀ inj full hZF
-    (internal_foundation_l (stage.stage.order_l hZF) hZF small) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP hD) T (k₀ ω))
+  have omega : D.IsOmega (k ω) := eqw ▸ image_omega_kp_l k₀ inj full hZF (ZF.modelsKP hD) hw
   obtain_dep ⟨b,binary,read⟩ := bc_encode_l hD omega fn
   obtain_dep ⟨σ,ns,val⟩ := value_name_l b
   have targetBinary : Bc_binary_d (j ω) (e b) := by

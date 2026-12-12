@@ -44,7 +44,7 @@ theorem packet_decrease (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
 
 theorem packet_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
-    (hg : Witness (ObjectHorn.step ObjectPacket.rules) root) : HornProv 𝒩 ObjectPacket.rules root :=
-  horn_ranked_positive h𝒩 _ _ ObjectPacketRanking.shapes (packet_decrease h𝒩) hr hg
+    (hg : Witness (ObjectHorn.step ObjectPacket.rules) root) : HornProv 𝒩 ObjectPacket.rules root := by
+  balance [horn_ranked_positive, packet_decrease, ObjectPacketRanking.shapes]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

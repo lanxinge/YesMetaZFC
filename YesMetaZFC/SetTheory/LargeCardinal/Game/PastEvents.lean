@@ -55,7 +55,7 @@ theorem Tg_past_events_d.mono_l (hE : Extensional M) {b X R ω H C : M.Domain}
     (sub : M.MemberSubset h.val h'.val) : Tg_past_events_d I ω H X R C c.val e.val a.val h'.val := by
   intro m i Y S μ K η D L V q row
   obtain_dep ⟨v, code, trace⟩ := events m i Y S μ K η D L V q row
-  exact ⟨v, code, trace.mono_l I hE model xt trans nc J c e a h h' sub⟩
+  exact ⟨v, code, by balance [trace.mono_l]⟩
 
 /-- 每行的实际坐标像使整列对应沿同一原关系图搬运。 -/
 theorem Tg_past_events_d.map_l (hZF : M.Models ZF)

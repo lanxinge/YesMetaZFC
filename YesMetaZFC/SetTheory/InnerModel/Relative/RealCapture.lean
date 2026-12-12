@@ -53,8 +53,8 @@ theorem la_capture_l {ω μ δ S A P : M.Domain}
   obtain_dep ⟨h,hi⟩ := ZF.exists_compositionInjection Z I jb.1 gi
   have le := ZF.exists_compositionInjection Z I ii hi
   have lt : M.mem a δ := by
-    rcases oa.trichotomy Z.1 card.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp a δ) with eq | lt | gt
-    · exact (ZF.cardinal_not_le_member_l I Z card μδ (Z.1.eq_of_same_members a δ eq ▸ le)).elim
+    rcases KP.ordinal_trichotomy_l kp oa card.1 with eq | lt | gt
+    · exact (ZF.cardinal_not_le_member_l I Z card μδ (eq ▸ le)).elim
     · exact lt
     · obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I (oa.transitive.memberSubset gt)
       obtain_dep ⟨h,hi⟩ := le

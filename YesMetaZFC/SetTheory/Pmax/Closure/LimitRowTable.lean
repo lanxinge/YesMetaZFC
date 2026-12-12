@@ -88,7 +88,7 @@ theorem cl_limit_record_eq_l {ω Ω z δ a p P₀ : M.Domain}
     v 1 = w 1 ∧ v 2 = w 2 ∧ v 3 = w 3 ∧ v 4 = w 4 ∧ v 5 = w 5 ∧
       v 11 = w 11 ∧ v 12 = w 12 ∧ v 13 = w 13 ∧ v 14 = w 14 ∧ v 15 = w 15 := by
   obtain_dep ⟨lw,sw,ew,tw,mw,zw,kw,aw,jw,_⟩ := cl_limit_record_read_l Z hw P root h'
-  exact cl_limit_record_identify_l Z wf hw zero P root h lw sw ew tw mw zw kw aw jw
+  balance [cl_limit_record_identify_l]
 
 end Read
 
@@ -294,7 +294,7 @@ theorem cl_descending_limit_table_l {ω Ω z E : M.Domain}
     obtain_dep ⟨U,jU⟩ := (jd j).mp jw
     obtain_dep ⟨_,_,⟨f,_,hf⟩,_⟩ := links s.predecessor_mem iy il jW jU
     obtain_dep ⟨g,hg⟩ := (hΩ.2 δ lim.1).mp bound
-    exact ZF.exists_compositionInjection Z I hf hg
+    balance [ZF.exists_compositionInjection Z]
   obtain_dep ⟨B,ran⟩ := rd_fun_exists_l K .range N N N
   obtain_dep ⟨X,un⟩ := KP.exists_union K B
   have u x : M.mem x X ↔ ∃ i Y, Rd_entry_d i Y N ∧ M.mem x Y := (un x).trans

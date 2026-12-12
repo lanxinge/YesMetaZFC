@@ -44,8 +44,8 @@ theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
       · obtain_dep ⟨x,hx,nx⟩ := seq.2.1 n active
         obtain_dep ⟨q,hq,T,qt,xt⟩ := cover x hx
         have upper : ∃ a, M.mem a ω ∧ M.MemberSubset m a ∧ M.MemberSubset q a := by
-          rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare m hm q hq with eq | mq | qm
-          · exact ⟨q,hq,fun v hv => (eq v).mp hv,fun _ h => h⟩
+          rcases (hw.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hm hq with eq | mq | qm
+          · exact ⟨q,hq,fun _ h => eq ▸ h,fun _ h => h⟩
           · exact ⟨q,hq,(hw.members_areOrdinals (ZF.modelsKP hZF) q hq).transitive m mq,fun _ h => h⟩
           · exact ⟨m,hm,fun _ h => h,(hw.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive q qm⟩
         obtain_dep ⟨a,ha,ma,qa⟩ := upper
@@ -61,7 +61,7 @@ theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
           exact eq ▸ tu x xt
       · refine (sat t).mpr ⟨m,hm,Y,my,fun i x hi ix => ?_⟩
         rcases (succ i).mp hi with hi | eq
-        · exact bound i x hi ix
+        · balance [bound]
         · exact (active (hZF.1.eq_of_same_members i n eq ▸ (seq.bound_l ix).1)).elim
   exact (sat k).mp (all k hk)
 

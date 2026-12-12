@@ -66,7 +66,6 @@ theorem il_external_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
     simpa only [wEq,kz,kv] using h
   have original := il_aux_original_recover_l kp CM weak.sep weak.power weak.enum rank wfL wf j ji jf
     enumerate onto seed r kH th uH cert
-  exact il_no_original_bad_l CM wf enumerate onto hw src trN kp weak rank covers theory thN wω
-    κ J δ χ η ideal points prec uN original
+  balance [il_no_original_bad_l]
 
 end YesMetaZFC.SetTheory.Pmax

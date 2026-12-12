@@ -52,16 +52,15 @@ noncomputable def field (input index : Nat) : Nat := get (payload input) index
   exact congrArg (fun input : Nat => get input index) (payload_node tagValue fields)
 
 theorem node_field_lt (tagValue : Nat) (fields : List Nat) (value : Nat) (h : value ∈ fields) :
-    value < nodeValue tagValue fields :=
-  Nat.lt_succ_of_le (Nat.le_trans (ObjectCodeBounds.list_field_le fields value h)
-    (right_le_godel_pair_value _ _))
+    value < nodeValue tagValue fields := by
+  balance [Nat.lt_succ_of_le, Nat.le_trans, ObjectCodeBounds.list_field_le, right_le_godel_pair_value]
 
 theorem head_lt_cons (first rest : Nat) :
     first < godel_pair_value 1 (godel_pair_value first rest) + 1 :=
   Nat.lt_succ_of_le (Nat.le_trans (left_le_godel_pair_value _ _) (right_le_godel_pair_value _ _))
 
 theorem tail_lt_cons (first rest : Nat) :
-    rest < godel_pair_value 1 (godel_pair_value first rest) + 1 :=
-  Nat.lt_succ_of_le (Nat.le_trans (right_le_godel_pair_value _ _) (right_le_godel_pair_value _ _))
+    rest < godel_pair_value 1 (godel_pair_value first rest) + 1 := by
+  balance [Nat.lt_succ_of_le, Nat.le_trans, right_le_godel_pair_value]
 
 end YesMetaZFC.Automation.ObjectCodeProjection

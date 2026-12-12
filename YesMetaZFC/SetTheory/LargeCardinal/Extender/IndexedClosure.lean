@@ -321,7 +321,7 @@ theorem Ec_closed_d.small_graph_l (CM : M.Models ZFC) {ω τ c X R A B F : M.Dom
     exact ⟨a,ha,eq ▸ aq⟩
   obtain_dep ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fg onto
   obtain_dep ⟨e,ei⟩ := size
-  refine closed.small_set_l Z hw ωX tr m theory (ZF.exists_compositionInjection Z I hi ei) ?_
+  refine_balance [closed.small_set_l, ZF.exists_compositionInjection]
   intro p hp
   obtain_dep ⟨a,ha,b,_,pab⟩ := f.1 p hp
   have aX := keys a ha

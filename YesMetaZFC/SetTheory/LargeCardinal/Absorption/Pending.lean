@@ -47,11 +47,8 @@ theorem Ag_system_d.fixed_prefix_l {Ω c d X R Y S j : M.Domain} (hΩ : M.IsOmeg
   have full := smem_full_l I source xt
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b :=
     image_member_l (M := N) (N := M) Subtype.val inj full
-  have hw' := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
-    (fun i => ⟨hw'.2 Ω hΩ.1 i,hΩ.2 ω.val hw'.1 i⟩)
+  have hw' := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have eqω : ω.val = Ω := hw'.eq_l hZF.1 hΩ
   obtain_dep ⟨fixedQ,pointQ,_⟩ := s.fixed_small_l hZF hΩ source target xt yt map native inh fixed point
   obtain_dep ⟨W,space⟩ := ZF.fseq_space_exists_l J native hw p.Q
   have space' := image_fseq_l native hZF Subtype.val inj full hw hw' space
@@ -141,11 +138,8 @@ theorem Ag_branch_d.prefix_generic_l {Ω c X R z Q G b f F K : M.Domain} (hΩ : 
     exact ⟨x,hx,Subtype.ext (point U pt x hx)⟩
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source xt
-  have hw' := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
-    (fun i => ⟨hw'.2 Ω hΩ.1 i,hΩ.2 ω.val hw'.1 i⟩)
+  have hw' := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have eqω : ω.val = Ω := hw'.eq_l hZF.1 hΩ
   have mn := r.map.natural_l hZF hΩ xt r.transitive source r.target (eqω ▸ ω.property) m.val
     (eqω ▸ ((source.2 m.val ω.val).mp hm).2.2)
   have em : (e m).val = m.val := r.map.1.1.1.2 _ _ _ (values m) mn
@@ -261,7 +255,7 @@ theorem Ag_real_d.condition_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmeg
     {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
     {r : Ag_branch_d hZF Ω z c X Q G b (fun i => (s.aux_params_l native i).val) f}
     (real : Ag_real_d hZF r H x)
-    (small : Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1)
+    (_small : Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1)
       (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H)) : Ag_condition_d hZF r H x := by
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
   let E := extension_l N r.native (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H)
@@ -272,9 +266,7 @@ theorem Ag_real_d.condition_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmeg
   obtain_dep ⟨_,OP,hb,top,_⟩ := r.product_data_l hZF hw source native s
   obtain_dep ⟨⟨ℓ,space⟩,edges⟩ := r.collapse_data_l hZF hw source native s
   have ord := image_cond_order_l (ZF.modelsKP r.native) hE.1 e ei ef L
-  have omega := image_omega_l (hEN := hE.1) e ei ef r.native
-    (internal_foundation_l O r.native small) r.frame.omega
-    (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e (r.w 0)))
+  have omega := image_omega_kp_l e ei ef r.native (ZF.modelsKP hE) r.frame.omega
   let G₀ := Em_generic_d e (fun q : N.Domain => M.mem q.val K)
   let D₀ := extension_l E hE (e (r.w 3)) (e (r.w 4)) (e (r.w 3)) G₀
   have hD₀ : D₀.Models ZF := preserves_zf_l ord hE big
@@ -470,7 +462,7 @@ theorem Ag_condition_d.task_l {Ω z c X Q G b f H x F : M.Domain} {v : Fin 19 �
     obtain_dep ⟨K,iK,pK⟩ := ready i₀.val p₀.val hi₀
       ((entry i₀ p₀ q).mp ((cut.2 i₀ p₀).mpr ⟨member.mp hi₀,edge₀⟩))
     exact ⟨K,ei ▸ iK,ep ▸ pK⟩
-  exact_pack ⟨m,d,hm',member.mpr lt,dD,fd,ready',h.continue_l hZF hw A n m d κ fa hn hm lt fd alphabet space seq ready'⟩
+  exact_pack ⟨m, d, hm', member.mpr lt, dD, fd, ready', by balance [h.continue_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -644,11 +636,8 @@ theorem Ag_branch_d.task_move_l {Ω c X R z Q G b f F : M.Domain} (hΩ : M.IsOme
   have full' := smem_full_l I r.target r.transitive
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b :=
     image_member_l (M := N) (N := M) Subtype.val inj full
-  have hw' := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP hZF) ne) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
-  have eqω : ω.val = Ω := hZF.1.eq_of_same_members ω.val Ω
-    (fun i => ⟨hw'.2 Ω hΩ.1 i,hΩ.2 ω.val hw'.1 i⟩)
+  have hw' := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
+  have eqω : ω.val = Ω := hw'.eq_l hZF.1 hΩ
   have omega_mem : M.mem Ω X := eqω ▸ ω.property
   have natural := r.map.natural_l hZF hΩ xt r.transitive source r.target omega_mem
   have fixed {i : N.Domain} (hi : N.mem i ω) : (e i).val = i.val :=

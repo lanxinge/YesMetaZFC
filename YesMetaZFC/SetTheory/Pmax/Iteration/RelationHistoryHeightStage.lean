@@ -106,9 +106,8 @@ theorem il_height_basis_l (d : Nat) {ω D c R : M.Domain}
   have aw : WellFounded N.mem := Subrelation.wf (fun {x y} h => (image_member_l a ai af (a := x) (b := y)).mpr h)
     (InvImage.wf a wf)
   obtain_dep ⟨w,nw⟩ := ZF.exists_omega W
-  have wo : M.IsOmega w.val := image_omega_l (hEN := Z.1) a ai af W
-    (fun _ => KP.mem_minimal_exists_d K) nw (fun t => KP.difference_exists_d K t w.val)
-  have ew := Z.1.eq_of_same_members w.val ω (fun t => ⟨wo.2 ω hw.1 t,hw.2 _ wo.1 t⟩)
+  have wo : M.IsOmega w.val := image_omega_kp_l a ai af W K nw
+  have ew := wo.eq_l Z.1 hw
   obtain_dep ⟨A,ν,μ,θ,C,frame⟩ := il_height_frame_l W d nw v
   have inh : ∃ x, N.mem x C := ⟨w,(frame.target w).mpr (.inr frame.omega_mem)⟩
   obtain_dep ⟨B,T,G,N',ord,_,V,e,j,f,trN,ei,ran,ef,fix,ji,jf,jw,ff,sur,height⟩ :=
@@ -187,9 +186,8 @@ theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
   have wm : WellFounded N.mem := Subrelation.wf (fun {x y} h => (image_member_l ι ii fi (a := x) (b := y)).mpr h)
     (InvImage.wf ι wf)
   obtain ⟨w₀,hw₀⟩ := ZF.exists_omega W
-  have wo : M.IsOmega w₀.val := image_omega_l (hEN := Z.1) ι ii fi W
-    (fun _ => KP.mem_minimal_exists_d K) hw₀ (fun t => KP.difference_exists_d K t w₀.val)
-  have ew₀ := Z.1.eq_of_same_members w₀.val ω (fun t => ⟨wo.2 ω hw.1 t,hw.2 _ wo.1 t⟩)
+  have wo : M.IsOmega w₀.val := image_omega_kp_l ι ii fi W K hw₀
+  have ew₀ := wo.eq_l Z.1 hw
   obtain_dep ⟨z₀,empty,zω₀⟩ := hw₀.1.1
   have e0 : z₀.val = z := Z.1.eq_of_same_members _ _ fun x =>
     iff_of_false (fun h => ((fi z₀ x).mp h).elim fun t ht => empty t ht.1) (zero x)
@@ -246,7 +244,7 @@ theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
     (ZFC.dc_l I' V base.omega) base.words base.anchor_numbers base.anchor ωA base.rank_numbers base.rank
     base.product base.grid il_height_depth_l base.rows base.keys fixed b distinct tags spec hit root' root.kp prod ops codes
     (by simpa only [ea] using bound) (by simpa only [ew,ez,ec,ek,eJ] using iterable)
-  have oδ := image_ord_l Z' Z e ei ef ab.ordinal
+  have oδ := (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP Z') (ZF.modelsKP Z)).mp ab.ordinal
   exact_pack ⟨e δ,oδ,(height (e δ) oδ).mp ((range (e δ)).mpr ⟨δ,rfl⟩),fun T Q G H a Y S₁ hist last dst trY β oβ sub => by
     have ims {a b : E.Domain} (h : E.MemberSubset a b) : M.MemberSubset (e a) (e b) := by
       intro x hx

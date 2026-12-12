@@ -77,8 +77,7 @@ private theorem standard_nat_sequence_space
   have hLengthOmega : Γ ⊢ₘ[T]
       numₘ(elements.length) ∈ₘ (ωₘ : SetOpenTerm free) := by
     simpa [elements] using hNumeralOmega tokens.length
-  have hOmegaNonempty : Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ :=
-    omega_nonempty_of_numeral_member S elements.length hLengthOmega
+  have hOmegaNonempty : Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ := by balance [omega_nonempty_of_numeral_member]
   have hSpace : Γ ⊢ₘ[T]
       standard_sequence elements ∈ₘ seq_spaceₘ(ωₘ) :=
     standard_sequence_mem_sequence_space
@@ -210,11 +209,7 @@ theorem nat_sequence_code_condition_intro_standard
           (numeral_mem_of_lt
             R.toArithmeticSupport.contains_successor
             (Nat.lt_succ_of_le (nat_sequence_length_le_code tokens))))
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_left_iff_of_equality
-        (domₘ(sequence)) (numₘ(tokens.length))
-        (Sₘ(code)) hSequenceDomain)
-      hLengthMember
+    balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
   have hSequenceValueBound : Γ ⊢ₘ[T]
       nat_sequence_value_code_bound sequence code := by
     apply standard_sequence_values_mem C.toFiniteCore
@@ -224,8 +219,8 @@ theorem nat_sequence_code_condition_intro_standard
     exact FirstOrder.Derives.context_weaken (Γ := []) (by simp)
       (numeral_mem_of_lt R.toArithmeticSupport.contains_successor
         (mem_lt_nat_sequence_code_value hNumber))
-  have hTraceSpace : Γ ⊢ₘ[T] trace ∈ₘ seq_spaceₘ(ωₘ) :=
-    standard_nat_sequence_space R (nat_sequence_code_trace tokens) hNumeralOmega
+  have hTraceSpace : Γ ⊢ₘ[T] trace ∈ₘ seq_spaceₘ(ωₘ) := by
+    balance [standard_nat_sequence_space, nat_sequence_code_trace]
   have hTraceDomain : Γ ⊢ₘ[T]
       domₘ(trace) ≐ₘ Sₘ(domₘ(sequence)) :=
     standard_sequence_trace_domain R.toFiniteSequenceGraphSupport
@@ -280,9 +275,8 @@ theorem nat_sequence_code_condition_intro_standard
     function_application_term_congr_argument_of_equality
       trace (numₘ(tokens.length)) (domₘ(sequence))
       (Metatheory.Derives.equality_symm hSequenceDomain)
-  have hFinal : Γ ⊢ₘ[T] code ≐ₘ trace ·ₘ domₘ(sequence) :=
-    Metatheory.Derives.equality_trans
-      (Metatheory.Derives.equality_symm hFinalTrace) hTraceAtDomain
+  have hFinal : Γ ⊢ₘ[T] code ≐ₘ trace ·ₘ domₘ(sequence) := by
+    balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
   have hTraceBody : Γ ⊢ₘ[T]
       (trace ∈ₘ seq_spaceₘ(ωₘ)) ∧ₘ
         (((domₘ(trace) ≐ₘ Sₘ(domₘ(sequence))) ∧ₘ

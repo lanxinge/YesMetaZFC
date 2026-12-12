@@ -93,18 +93,19 @@ theorem separation_exists_of_open_axiom
     (hAxiom : Γ ⊢ₘ[T] predicate.separation_open_axiom) :
     Γ ⊢ₘ[T] predicate.separation_exists source := by
   have hInstance := FirstOrder.Derives.forall_elim source hAxiom
-  simpa [separation_open_axiom, separation_exists, weakenFree,
+  have hBodyEq :
+      (predicate.body.weakenFree SetSort.set).substituteFree
+          (VariableSubstitution.weakenBound SetSort.set
+            (VariableSubstitution.instantiateFreeTop source)) =
+        predicate.body := by
+    change (predicate.body.weakenFree SetSort.set).substituteMapped _ _ = _
+    rw [Formula.substituteMapped_weakenFree_tail]
+    exact Formula.substituteMapped_id predicate.body
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    Formula.substituteFree_instantiateTop, hBodyEq,
+    separation_open_axiom, separation_exists, weakenFree,
     separation_spec, separation_condition, atNewest,
-    membership_specification, FreshVariable.newest,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+    FreshVariable.newest, Term.newestFree] using hInstance
 
 /-- 分离理论在任意局部上下文中给出指定母集的分离结果。 -/
 theorem separation_exists_derives
@@ -125,8 +126,7 @@ theorem separation_exists_derives
       VariableSubstitution.freeId
       hClosed
   apply predicate.separation_exists_of_open_axiom source
-  simpa [Formula.substituteFree, Substitution.free_map,
-    Formula.substitute] using hOpen
+  simpa only [subst_free] using hOpen
 
 /-- 同一谓词从同一母集分离出的两个结果相等。 -/
 theorem separation_unique

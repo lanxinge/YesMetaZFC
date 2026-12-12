@@ -82,6 +82,6 @@ theorem stage_extension_l :
   · intro a b hab
     obtain_dep ⟨s, t, hs, hst, ht⟩ := he a
     obtain_dep ⟨u, v, hu, huv, hv⟩ := he b
-    exact (stage_value_eq_l O L hZF h hV inhabited hs hu hst huv ht hv).mpr hab
+    balance [Iff.mpr _ hab, stage_value_eq_l]
 
 end YesMetaZFC.Model.Forcing.Internal

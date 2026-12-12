@@ -45,12 +45,12 @@ theorem cl_collapse_row_section_l {C R V e D s A : M.Domain}
   refine ⟨f,⟨tr,fn,fun y hy => ?_,fun x xd u ud y ya xy uy => ?_,?_⟩,read⟩
   · obtain_dep ⟨x,xd,xy⟩ := (names y).mp hy
     exact ⟨x,xd,(read x y).mpr ⟨xd,xy⟩⟩
-  · exact iso.injective x (init.1 x xd) u (init.1 u ud) y (iso.transitive A (iso.function.bound_l se).2 y ya)
-      ((read x y).mp xy).2 ((read u y).mp uy).2
+  · balance [iso.injective, init.1, iso.transitive, (iso.function.bound_l se).2, ((read x y).mp xy).2,
+    ((read u y).mp uy).2]
   · intro x xd y yd a _ b _ xa yb
     have xa := ((read x a).mp xa).2
     have yb := ((read y b).mp yb).2
-    exact iso.member x (init.1 x xd) y (init.1 y yd) a (iso.function.bound_l xa).2 b (iso.function.bound_l yb).2 xa yb
+    balance [iso.member, init.1, (iso.function.bound_l xa).2, (iso.function.bound_l yb).2]
 
 variable {CM : M.Models ZFC}
 local_alias "Z₀" => ZFC.models_zf_l CM

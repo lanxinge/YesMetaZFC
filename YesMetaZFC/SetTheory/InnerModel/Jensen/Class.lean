@@ -73,7 +73,7 @@ theorem l_bound_witness_l (hM : M.Models KPi) (B : M.Domain) :
   refine ⟨a, Y, ⟨ha, hy⟩, fun T hT x hx => ?_⟩
   obtain_dep ⟨b, X, hb, _, ho, hx, A, F, hf, hA, hF⟩ := hx
   have hX : Jh_value_d b X := (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr ⟨T, A, F, hf, hA, hF⟩
-  exact jh_value_transitive_l hM hy X (jh_value_mem_l hM (hB T hT b hb ho) hX hy) x hx
+  balance [jh_value_transitive_l, jh_value_mem_l, hB]
 
 theorem l_bound_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → L_d x) :
     ∃ a Y, J_d a Y ∧ M.MemberSubset X Y := by

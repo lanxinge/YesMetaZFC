@@ -33,19 +33,19 @@ noncomputable def interpretation : Interpretation S ℒ where
   relation := PureArithmeticStage.interpretation.relation
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case godelPairing =>
-    cases args with | cons left tail =>
-    cases tail with | cons right tail =>
-    cases tail
-    exact PureGodelPairing.functional hℳ left right
-  case transitiveClosure =>
-    cases args with | cons source tail =>
-    cases tail
-    exact PureTransitiveClosure.functional hℳ source
-  case finiteHierarchy => cases args; exact PureSetIterations.hierarchy_functional hℳ
-  all_goals exact PureArithmeticStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip [.godelPairing, .transitiveClosure, .finiteHierarchy]
+    (PureArithmeticStage.functional hℳ) ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_, ?_⟩ <;> intro args
+    · cases args with | cons left tail =>
+      cases tail with | cons right tail =>
+      cases tail
+      balance [PureGodelPairing.functional]
+    · cases args with | cons source tail =>
+      cases tail
+      exact PureTransitiveClosure.functional hℳ source
+    · cases args
+      exact PureSetIterations.hierarchy_functional hℳ
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
@@ -62,7 +62,7 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureArithmeticStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureArithmeticStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureArithmeticStage.realizes hℳ, realizes hℳ]
 
 theorem omega_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .omega .nil = omega hℳ :=
   (function_preserved hℳ .omega rfl .nil).trans (PureArithmeticStage.omega_eq hℳ)

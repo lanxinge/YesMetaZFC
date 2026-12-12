@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}}
 
 theorem mc_value_injective_l (hM : M.Models KPi) {X a b y : M.Domain} (he : Mc_ext_d X)
-    (ha : M.mem a X) (hb : M.mem b X) (h : Mc_value_d X a y) (g : Mc_value_d X b y) : a = b :=
-  he a ha b hb (mc_value_kernel_l hM he.congr_l ha hb h g)
+    (ha : M.mem a X) (hb : M.mem b X) (h : Mc_value_d X a y) (g : Mc_value_d X b y) : a = b := by
+  balance [he, mc_value_kernel_l, he.congr_l]
 theorem mc_fixed_transitive_l (hM : M.Models KPi) {X A a y : M.Domain} (ht : M.TransitiveSet A)
     (hAX : M.MemberSubset A X) (ha : M.mem a A) (h : Mc_value_d X a y) : a = y := by
   let hE := (KPi.models_iff_l.mp hM).1.1
@@ -108,7 +108,7 @@ theorem mc_quotient_l (hM : M.Models KPi) {X : M.Domain} (hc : Mc_congr_d X) :
     obtain ⟨hbX, hy⟩ := (entry b y).mp hb
     rw [mc_value_equation_l hM hy x]
     refine ⟨fun hab => ⟨a, hab, haX, hx⟩, fun ⟨c, hcb, hcX, hz⟩ => ?_⟩
-    exact (hc a haX c hcX (mc_value_kernel_l hM hc haX hcX hx hz) b hbX).mpr hcb
+    balance [Iff.mpr _ hcb, hc, (mc_value_kernel_l hM hc haX hcX hx hz)]
 
 /-- 外延情形直接收回同一满坍塌的单射性。 -/
 theorem mc_collapse_l (hM : M.Models KPi) {X : M.Domain} (he : Mc_ext_d X) :

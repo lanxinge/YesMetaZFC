@@ -132,7 +132,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
             exact ih ⟨y,low y hy⟩ edge hy
           · exact ⟨x.val,hx,fun y hy edge => t ⟨y,hy,edge⟩⟩
       exact min ⟨x,low x xA⟩ xA
-    exact wf_no_desc_sep_l ext sepE ωE well ff next
+    balance [wf_no_desc_sep_l]
 
 /-- 在共同的旧载体上，外层有实际下降列时弱辅助扩张已有自己的下降列。
     两侧必用同一边图及其成员满像。 -/

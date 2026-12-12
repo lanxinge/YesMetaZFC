@@ -12,8 +12,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 noncomputable def co_bad_proj_m : Formula 1 5 :=
   co_bad_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
 
-@[simp] theorem co_bad_proj_closed_l : co_bad_proj_m.FreeClosed :=
-  co_bad_projection_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+@[simp] theorem co_bad_proj_closed_l : co_bad_proj_m.FreeClosed := by
+  balance [co_bad_projection_m_freeClosed, Eq.refl]
 
 noncomputable def co_bad_proj_env_l {N : Structure.{u}} (c H D f T : N.Domain) : Env N 5 :=
   ⟨Fin.cases c (Fin.cases H (Fin.cases D (Fin.cases f (fun _ => T)))),fun _ => c⟩
@@ -197,10 +197,8 @@ theorem co_lcoll_bad_proj_ground_l {ω κ δ θ γ V Vγ B R C S b w k A p : M.D
     (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)
   let β : Formula 1 16 := co_bad_proj_ground_m (.bound 1) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
     (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)
-  have ac : α.FreeClosed :=
-    co_bad_proj_input_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-  have bc : β.FreeClosed :=
-    co_bad_proj_ground_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  have ac : α.FreeClosed := by balance [co_bad_proj_input_m_freeClosed, Eq.refl]
+  have bc : β.FreeClosed := by balance [co_bad_proj_ground_m_freeClosed, Eq.refl]
   have input : Formula.satisfies ρ α := (co_bad_proj_input_sat_l I Z.1 ρ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
     (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)).mpr
@@ -220,7 +218,6 @@ theorem co_lcoll_bad_proj_ground_l {ω κ δ θ γ V Vγ B R C S b w k A p : M.D
         (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)).mpr
         (co_bad_proj_from_generic_l CN data g pg))
     Z CM ρ (lcoll_on_order_l Z middle).1 pC pne input
-  exact (co_bad_proj_ground_sat_l Z.1 ρ (.bound 1) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-    (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)).mp out
+  balance [Iff.mp _ out, co_bad_proj_ground_sat_l, Z.1]
 
 end YesMetaZFC.SetTheory.Pmax

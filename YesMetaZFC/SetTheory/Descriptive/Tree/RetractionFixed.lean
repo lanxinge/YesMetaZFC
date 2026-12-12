@@ -359,7 +359,7 @@ theorem tree_retraction_l {ω A F R e : M.Domain} (hw : M.IsOmega ω) (space : F
       ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H → Step_d I ω s t := by
     intro i j s t succ hs ht
     obtain_dep ⟨x,p,_,pair,pt⟩ := run.2.2 i j s t succ hs ht
-    exact step s x p t pair pt
+    balance [step]
   have typed s (hs : M.mem s R) := (space s).mp (tree.1 s hs)
   have length {n s t} (hn : M.mem n ω) (fs : Fn0_d n A s) (st : Rd_entry_d s t π) : Fn0_d n A t := by
     obtain_dep ⟨m,f,H,hm,ft,cut,run,mt⟩ := ((values s t).mp st).2
@@ -552,7 +552,7 @@ theorem Rs_step_d.image_l (retract : Tr_retract_d I ω A F R π) {r u : M.Domain
   rcases h with ⟨_,_,r',u',_,_,_,_,sr',tu',ending'⟩ | ⟨_,end'⟩
   · have eq := (fn0_function_l (ZF.modelsKP hZF) retract.function).1.2 s r' r sr' sr
     exact fseq_end_rebuild_l I hZF.1 (eq ▸ ending') ending ▸ tu'
-  · exact retract.lift s r u a t sr hu ending end'
+  · balance [retract.lift]
 
 theorem rs_table_l (b : Bool) (hw : M.IsOmega ω) (space : Fseq_space_d I ω A F)
     (retract : Tr_retract_d I ω A F R π) (strategy : Fn0_d F A σ) :
@@ -795,7 +795,7 @@ theorem Rs_sim_d.follows_l {b : Bool} {ω A F R π σ e D K H τ f G : M.Domain}
     have eq := (actual n v nv).2.eq hZF.1 sx
     subst v
     obtain_dep ⟨hr,rs⟩ := finite hn rf nv
-    exact sim.image r s hr rs
+    balance [sim.image]
 
 theorem Tr_retract_d.strategy_l {b : Bool} {ω A F R π σ e a : M.Domain}
     (retract : Tr_retract_d I ω A F R π) (hw : M.IsOmega ω) (space : Fseq_space_d I ω A F)
@@ -896,7 +896,7 @@ theorem gt_battle_l {ω A F R e σ τ : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨n,hn,fh⟩ := (space h).mp hh
     exact all n hn h ((ds_restrict_iff_l I fh ff.1).mpr sub)
   · intro n hn even h cut x nx
-    exact first_read hn (all n hn h cut) cut nx even
+    balance [first_read, all]
   · intro n hn odd h cut x nx
     exact second_read hn (all n hn h cut) cut nx odd
 

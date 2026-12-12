@@ -101,12 +101,12 @@ theorem Jt_tree_d.decode_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b 
     intro n hn
     obtain_dep ⟨_,p₀,_,_,_,_,node⟩ := prefixes n hn
     exact ⟨p₀,node.gn_member,node.gn_cut⟩
-  · apply rg_branch_l hZF hw (fn0_of_function_l (ZF.modelsKP hZF) fv)
+  · refine_balance [rg_branch_l, fn0_of_function_l, ZF.modelsKP]
     intro n hn
     obtain_dep ⟨_,_,e₀,_,v₀,_,node⟩ := prefixes n hn
     exact ⟨e₀,v₀,fun i k x hi hk ik ix => node.conditions i k x hi hk ik ((node.condition_cut.2 i x).mpr ⟨hi,ix⟩),
       node.left_cut,node.register_cut⟩
-  · apply rg_branch_l hZF hw (fn0_of_function_l (ZF.modelsKP hZF) fw)
+  · refine_balance [rg_branch_l, fn0_of_function_l, ZF.modelsKP]
     intro n hn
     obtain_dep ⟨_,_,e₀,_,_,w₀,node⟩ := prefixes n hn
     exact ⟨e₀,w₀,node.parameters,node.left_cut,node.parameter_cut⟩

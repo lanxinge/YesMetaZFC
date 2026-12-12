@@ -16,7 +16,7 @@ theorem trans_kpair_l {X p a b : M.Domain} (hX : M.TransitiveSet X) (hp : M.mem 
     (h : KPair_d M p a b) : M.mem a X ∧ M.mem b X := by
   have hc x (hx : x = a ∨ x = b) : M.mem x X := by
     obtain_dep ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
-    exact hX v (hX p hp v hvp) x hxv
+    balance [hX, (hX p hp v hvp)]
   exact ⟨hc a (Or.inl rfl), hc b (Or.inr rfl)⟩
 
 theorem trans_entry_l {X F a b : M.Domain} (hX : M.TransitiveSet X) (hF : M.mem F X)
@@ -62,8 +62,8 @@ theorem smem_match_wit_l (k : Bool) (B R z F q a t : (L).Domain) :
       (if k then Rel_d L F r d a else Rel_d L F r a d) ↔
         (if k then Rel_d M F.val r.val d.val a.val else Rel_d M F.val r.val a.val d.val) := by
     cases k
-    · exact smem_rel_l I hM hT hX F r a d
-    · exact smem_rel_l I hM hT hX F r d a
+    · balance [smem_rel_l]
+    · balance [smem_rel_l]
   constructor
   · rintro ⟨r, d, c, hr, hd, hrc, hrel'⟩
     exact_pack ⟨r.val, d.val, c.val, (smem_below_l I hM hT hX B R z r q).mp hr,

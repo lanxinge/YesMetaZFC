@@ -55,7 +55,7 @@ theorem forces_closed_congr_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed) (ρ
     | bound i => exact hv i
   have eqn (s : Term n) : Eq_force_d M B R z p (s.eval ρ') (s.eval η') := by
     cases s with
-    | free _ => exact eq_force_refl_l O hZF hp ht
+    | free _ => balance [eq_force_refl_l]
     | bound i => exact he i
   exact (forces_env_l hZF.1 φ hφ ρ ρ' (fun _ => rfl) p).trans
     ((forces_congr_below_l O hZF φ ρ' η' (names _ hρ) (names _ hη) hp eqn p

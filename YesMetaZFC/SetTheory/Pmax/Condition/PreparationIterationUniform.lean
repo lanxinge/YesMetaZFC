@@ -54,7 +54,7 @@ theorem co_ordinal_uniform_h_l (CM : M.Models ZFC) {ω χ H c S : M.Domain}
     ((smem_delta_image_l I src tr (KP.ord0_delta_l .newest) (ρ.push κ)).mp
       ((KP.ord0_sat_l kp (ρ.push κ) .newest).mpr oκ))
   have kχ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hered oκ₀ κ.property
-  have un : Sc_uniform_schema_d L κ := mh_h_uniform_schema_l CM hw reg wχ kχ kχ hered src
+  have un : Sc_uniform_schema_d L κ := by balance [mh_h_uniform_schema_l]
   let e (i : Fin n) : Term (n+1) := .bound i.castSucc
   let t : Term (n+1) := .bound (Fin.last n)
   apply (co_close_params_sat_l (co_uniform_m φ e t) (ρ.push κ)).mpr

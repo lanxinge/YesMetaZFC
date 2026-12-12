@@ -47,7 +47,7 @@ theorem sfm_decompile_l (wf : WellFounded M.mem) {ω F n r : M.Domain} (hw : M.I
         obtain ⟨j,rfl⟩ := coord j (bound.operands_l I ra op).2
         refine ⟨.mem (.bound i) (.bound j),⟨rfl,rfl⟩,fun X R E c f model ext space hf ρ p => ?_⟩
         obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
-        exact ssat_rel_l I Z program eval ra op space hf (p i) (p j)
+        balance [ssat_rel_l, (p i), (p j)]
       · obtain ⟨i,rfl⟩ := coord i (bound.operands_l I ra op).1
         obtain ⟨j,rfl⟩ := coord j (bound.operands_l I ra op).2
         refine ⟨Formula.extensionalEq (.bound i) (.bound j),fun k => Fin.cases rfl (fun j => Fin.cases rfl (fun z => z.elim0) j) k,

@@ -85,10 +85,9 @@ theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.
 theorem measurable_fully_jonsson_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretation M} {ω κ : M.Domain}
     (hω : M.IsOmega ω) (measurable : Measurable_d J κ) : FullyJonsson_d I ω κ := by
   obtain_dep ⟨card, ω', U, hω', above, hU, nonprincipal, complete⟩ := measurable
-  have eq : ω' = ω := hZF.1.eq_of_same_members ω' ω
-    (fun x => ⟨hω'.2 ω hω.1 x, hω.2 ω' hω'.1 x⟩)
+  have eq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
-  exact nm_fully_jonsson_l hZFC hω above card.1 hU nonprincipal complete
+  balance [nm_fully_jonsson_l, card.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_FullyJonssonMeasure
@@ -115,7 +114,7 @@ theorem nm_fully_jonsson_reflect_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (ab
       (∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α) ∧
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
   have full := nm_fully_jonsson_l hZFC hω above hκ hU nonprincipal complete
-  exact ⟨full, fully_jonsson_reflect_l hZFC hU nonprincipal complete normal full⟩
+  exact ⟨full, by balance [fully_jonsson_reflect_l]⟩
 
 /-- 原可测性实际产生完全 Jónsson 性及正规测度一、严格无界的反射集合。 -/
 theorem measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M)
@@ -127,8 +126,7 @@ theorem measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J : �
   obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ :=
     measurable_normal_l J (ZFC.models_zfdc_l hZFC) measurable
   obtain_dep ⟨card, ω', _, hω', above, _, _, _⟩ := measurable
-  have eq : ω' = ω := Z.1.eq_of_same_members ω' ω
-    (fun x => ⟨hω'.2 ω hω.1 x, hω.2 ω' hω'.1 x⟩)
+  have eq : ω' = ω := hω'.eq_l Z.1 hω
   subst ω'
   obtain_dep ⟨full, C, large, points, unbounded⟩ :=
     nm_fully_jonsson_reflect_l hZFC hω above card.1 hU nonprincipal complete normal

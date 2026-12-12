@@ -134,7 +134,7 @@ theorem co_parameter_seed_transitive_l {κ a x S : M.Domain} (o : M.IsOrdinal κ
   intro y yS z zy
   apply s.2.2.2.1
   rcases s.2.2.2.2 y yS with yκ | rfl | rfl | rfl
-  · exact o.transitive y yκ z zy
+  · balance [o.transitive]
   · exact zy
   · exact aκ z zy
   · exact xκ z zy

@@ -21,8 +21,7 @@ end
 theorem cr_top_m_closed_l {n} (ω δ P R σ r : Term n)
     (hw : ω.freeSupport = []) (hd : δ.freeSupport = []) (hp : P.freeSupport = [])
     (ht : R.freeSupport = []) (hs : σ.freeSupport = []) (hr : r.freeSupport = []) :
-    (cr_top_m ω δ P R σ r).FreeClosed :=
-  cr_top_m_freeClosed ω δ P R σ r hw hd hp ht hs hr
+    (cr_top_m ω δ P R σ r).FreeClosed := by balance [cr_top_m_freeClosed]
 
 theorem cr_top_sat_l {n} (z : M.Models ZF) (ρ : Env M n) (ω δ P R σ r : Term n) :
     Formula.satisfies ρ (cr_top_m ω δ P R σ r) ↔
@@ -62,8 +61,7 @@ theorem cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r : M.Domain}
     Cr_top_d ω δ P R σ r ↔ Cr_top_d (i ω) (i δ) (i P) (i R) σ' (i r) := by
   let E := ext M Z Q T Q S
   let ZE := preserves_zf_l O Z g
-  have hw' := image_omega_l (hEN := ZE.1) i ii ifull Z (internal_foundation_l O Z g) hw
-    (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (i ω))
+  have hw' := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZE) hw
   have fa' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (i η) (i ω) (i W) := image_function_l i ii ifull fa
   have p' := p.ground_image_l Z ZE i ii ifull hw hw' fa
   obtain_dep ⟨o',empty',ho'⟩ := hw.1.1
@@ -80,8 +78,7 @@ theorem cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r : M.Domain}
   have lg x := (gval_check_map_l OP Z h ha l lc x (l x)).mpr rfl
   have lg' x := (gval_check_map_l OY ZE k hd l' lc' x (l' x)).mpr rfl
   have eq x : f (l x) = l' (i x) := ((fg x (l x)).mp (lg x)).unique_l OY ZE k (lg' (i x))
-  exact cr_top_agree_l Z ZE hw hw' fa fa' p p' name name' h k l l' lg lg'
-    f fi fo ff (eq ω) (eq δ) (eq r) real
+  balance [cr_top_agree_l, eq]
 
 /-! ## 有限参数反射同时构造两步比较的实际滤子 -/
 
@@ -185,8 +182,7 @@ theorem cr_small_top_l {ω η P R W o κ Q T b σ δ r : M.Domain}
         let E := ext N zN (a 10) (a 11) (a 10) H
         let zE := preserves_zf_l ON zN h
         obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l ON zN h hbh
-        have hwE : E.IsOmega (j (a 0)) := image_omega_l (hEN := zE.1) j ji jf zN
-          (internal_foundation_l ON zN h) hwN (fun t => KP.difference_exists_d (ZF.modelsKP zE) t (j (a 0)))
+        have hwE : E.IsOmega (j (a 0)) := by balance [image_omega_kp_l, ZF.modelsKP]
         have pE := pN.ground_image_l zN zE j ji jf hwN hwE fn
         obtain_dep ⟨l',onto'⟩ := extension_countable_l zN (B := a 10) (R := a 11) (z := a 10) (G := H) l onto
         have pos := (image_member_l j ji jf).mpr (pN.empty_top_l zN hwN emptyN).1

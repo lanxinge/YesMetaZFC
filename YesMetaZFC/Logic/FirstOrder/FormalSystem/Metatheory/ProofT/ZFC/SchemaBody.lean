@@ -29,51 +29,60 @@ theorem term_decode_spec {depth : Nat} {input : Tree} {result : Project.Term dep
 theorem decode_spec (depth : Nat) (input : Tree) :
     ∀ result, ProjectDecode.formula depth input = some result →
       result.FreeClosed ∧ ProjectEncode.formula result = input := by
-  fun_induction ProjectDecode.formula depth input
-  case case1 | case2 =>
-    intro result h
-    cases h
+  intro result h
+  obtain ⟨k, xs⟩ := input
+  match k with
+  | 0 | 1 =>
+    cases xs <;> cases h
     exact ⟨by simp only [Formula.FreeClosed] , rfl⟩
-  case case3 | case4 | case12 =>
-    intro result h
-    obtain_dep ⟨left, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨right, hRight, hResult⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hResult
-    obtain ⟨hLeftClosed, rfl⟩ := term_decode_spec hLeft
-    obtain ⟨hRightClosed, rfl⟩ := term_decode_spec hRight
+  | 2 | 3 | 11 =>
+    rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    obtain ⟨hl, rfl⟩ := term_decode_spec hx
+    obtain ⟨hr, rfl⟩ := term_decode_spec hy
     constructor
-    · simpa [Project.Formula.extensionalEq, Project.Formula.subset, Formula.FreeClosed]
-        using And.intro hLeftClosed hRightClosed
-    · simp [ProjectEncode.formula, Project.Formula.extensionalEq, Project.Formula.subset]
-  case case5 depth body ih | case10 depth body ih | case11 depth body ih =>
-    intro result h
-    obtain_dep ⟨decoded, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
-    cases hResult
-    obtain ⟨hClosed, rfl⟩ := ih _ hBody
-    exact ⟨by simpa only [Formula.FreeClosed] using hClosed, rfl⟩
-  case case6 depth left right ihLeft ihRight
-     | case7 depth left right ihLeft ihRight
-     | case8 depth left right ihLeft ihRight
-     | case9 depth left right ihLeft ihRight =>
-    intro result h
-    obtain_dep ⟨decodedLeft, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨decodedRight, hRight, hResult⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hResult
-    obtain ⟨hLeftClosed, rfl⟩ := ihLeft _ hLeft
-    obtain ⟨hRightClosed, rfl⟩ := ihRight _ hRight
-    exact ⟨by simpa only [Formula.FreeClosed] using And.intro hLeftClosed hRightClosed, rfl⟩
-  case case13 => intro result h; cases h
+    · simpa [Project.Formula.extensionalEq, Project.Formula.subset, Formula.FreeClosed] using And.intro hl hr
+    · rfl
+  | 4 | 9 | 10 =>
+    rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    obtain ⟨hc, rfl⟩ := decode_spec _ p x hx
+    exact ⟨hc, rfl⟩
+  | 5 | 6 | 7 | 8 =>
+    rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
+    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    cases e
+    obtain ⟨hl, rfl⟩ := decode_spec depth l x hx
+    obtain ⟨hr, rfl⟩ := decode_spec depth r y hy
+    exact ⟨And.intro hl hr, rfl⟩
+  | _ + 12 => cases h
+termination_by structural input
 
 theorem decode_eq_some_iff (depth : Nat) (input : Tree) (result : Project.Formula 1 depth) :
     ProjectDecode.formula depth input = some result ↔
       result.FreeClosed ∧ ProjectEncode.formula result = input := by
   constructor
-  · exact decode_spec depth input result
+  · balance [decode_spec]
   · rintro ⟨hClosed, rfl⟩
     exact ProjectEncode.formula_roundtrip result hClosed
 
 /-- 识别实际解码器的成功；没有外部深度或长度截断。 -/
 noncomputable def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.formula depth input).isSome
+
+-- 构造子不影响成功性，逐项读取的成功条件只取决于各个子项。
+theorem unary_isSome {α β : Type} (input : Option α) (build : α → β) :
+    (input.bind (fun value => some (build value))).isSome = input.isSome := by
+  cases input <;> rfl
+
+theorem binary_isSome {α β γ : Type}
+    (left : Option α) (right : Option β) (build : α → β → γ) :
+    (left.bind (fun l => right.bind (fun r => some (build l r)))).isSome =
+      (left.isSome && right.isSome) := by
+  cases left <;> cases right <;> rfl
 
 theorem check_eq_true_iff (depth : Nat) (input : Tree) :
     check depth input = true ↔
@@ -133,8 +142,8 @@ theorem intrinsic_of_decode (depth : Nat) (input : Tree) (body : Project.Formula
 
 theorem intrinsic_encode (depth : Nat) (body : Project.Formula 1 depth)
     (hClosed : body.FreeClosed) :
-    intrinsic depth (ProjectEncode.formula body) = some (QuineEncoding.project_formula body hClosed) :=
-  intrinsic_of_decode _ _ _ (ProjectEncode.formula_roundtrip body hClosed)
+    intrinsic depth (ProjectEncode.formula body) = some (QuineEncoding.project_formula body hClosed) := by
+  balance [intrinsic_of_decode, ProjectEncode.formula_roundtrip]
 
 theorem intrinsic_isSome (depth : Nat) (input : Tree) :
     (intrinsic depth input).isSome = check depth input := by

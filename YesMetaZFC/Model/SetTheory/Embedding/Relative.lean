@@ -32,7 +32,7 @@ theorem smap_peer_l {ω b B R x X S y Y T π σ C₀ C D H K f g : M.Domain}
   let γ : Env (smdl_structure_l I (R := T) my.2.1) (n+1) :=
     ⟨Fin.cases ⟨K, right.member⟩ (fun i => ⟨a' i, k.1.1.output_mem_of_pairMember (ik i)⟩), fun _ => ⟨K, right.member⟩⟩
   let Φ : Formula 1 (n+1) := lr_rel_m φ .newest (fun i => .bound i.succ)
-  have closed : Φ.FreeClosed := lr_rel_closed_l _ hc _ _ rfl (fun _ => rfl)
+  have closed : Φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   have jφ := smap_source_l I hZF hω mb mx j Φ closed α β (Fin.cases iC ij)
   have kφ := smap_source_l I hZF hω mb my k Φ closed α γ (Fin.cases iD ik)
   have l := left.relative_l I nc φ hc ρ β .newest (fun i => .bound i.succ) rfl ic

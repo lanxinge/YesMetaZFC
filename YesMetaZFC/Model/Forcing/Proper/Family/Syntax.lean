@@ -14,7 +14,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 
 noncomputable def hsub_body_m : Formula 1 4 := hsub_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest
-@[simp] theorem hsub_body_closed_l : hsub_body_m.FreeClosed := hsub_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+@[simp] theorem hsub_body_closed_l : hsub_body_m.FreeClosed := by balance [hsub_m_freeClosed, Eq.refl]
 
 noncomputable def hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain) : Env M 4 :=
   (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push v).push ν).push μ

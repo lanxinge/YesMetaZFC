@@ -22,9 +22,8 @@ theorem js_comparable_l (hM : M.Models KPi) {a b U R V S : M.Domain}
     (ha : M.IsOrdinal a) (hb : M.IsOrdinal b) (hu : Js_value_d a U R) (hv : Js_value_d b V S) :
     Rw_end_d U R V S ∨ Rw_end_d V S U R := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  rcases Structure.IsOrdinal.trichotomy hKP.1 ha hb (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP a b) with he | hab | hba
-  · have he := hKP.1.eq_of_same_members a b he; subst b
+  rcases KP.ordinal_trichotomy_l hKP ha hb with he | hab | hba
+  · subst b
     obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hu hv
     exact Or.inl (rw_end_refl_l (fun _ _ h => (js_value_bounded_l hM hu).entry_l h))
   · exact Or.inl (js_end_l hM hb hab hu hv)
@@ -150,8 +149,8 @@ theorem jh_value_closed_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal
       obtain_dep ⟨d, hd, W, hw, Q, hq, hwQ⟩ := (jh_value_equation_l hM h w).mp (hL w (by simp))
       have choose A (hLA : M.MemberSubset T A) (hwA : M.mem w A) : ∀ t ∈ w :: L, M.mem t A :=
         fun t ht => (List.mem_cons.mp ht).elim (fun he => he ▸ hwA) (fun ht => hLA t (hL' t ht))
-      rcases ha.wellOrder.linear.compare c hc d hd with he | hcd | hdc
-      · have he := hKP.1.eq_of_same_members c d he; subst d
+      rcases ha.compare_eq_l hKP.1 hc hd with he | hcd | hdc
+      · subst d
         have he := jh_value_unique_l hM hv hw; subst W
         have he := jh_step_unique_l hM ht hq; subst Q
         exact_pack ⟨c, hc, V, T, hv, ht, choose T (fun _ h => h) hwQ⟩
@@ -235,7 +234,7 @@ theorem jh_order_rep_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a)
   · obtain_dep ⟨U, hu⟩ := jh_value_exists_l hM b
     exact js_cut_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
       (js_hull_access_l hM ((sat b).mp (ih b hb) (ha.mem hb) U hu) (jh_successor_l hM (ha.mem hb) hs hu h))
-  · apply js_cut_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
+  · refine_balance [js_cut_l, jh_value_closed_l, jh_value_transitive_l]
     intro x hx
     obtain_dep ⟨b, hb, U, hu, hx⟩ := (jh_limit_l hM hl h x).mp hx
     obtain_dep ⟨c, R, hc, hr⟩ := (sat b).mp (ih b hb) (ha.mem hb) U hu

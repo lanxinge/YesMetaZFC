@@ -89,7 +89,7 @@ theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
       have nz := ordinal_down_l (ZF.modelsKP hZF) on oz sub dz
       intro x hx
       rcases (sm x).mp hx with hx | eq
-      · exact oz.transitive n nz x hx
+      · balance [oz.transitive]
       · exact (hZF.1.eq_of_same_members x n eq).symm ▸ nz
   exact (sat a).mp (all a ha) b hb c pair
 
@@ -104,6 +104,6 @@ theorem oc_pair_right_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
   have oi := ow.mem iw
   obtain ⟨d,diag⟩ := oc_pair_exists_l I hZF oi oi
   have dc := oc_pair_diagonal_lt_l I hZF hw iw ha hb (.inr ib) diag pair
-  exact ordinal_down_l kp oi (oc_pair_types_l I hZF pair).2.2 (oc_pair_left_bound_l I hZF hw iw iw diag) dc
+  balance [ordinal_down_l, (oc_pair_types_l I hZF pair).2.2, oc_pair_left_bound_l]
 
 end YesMetaZFC.SetTheory

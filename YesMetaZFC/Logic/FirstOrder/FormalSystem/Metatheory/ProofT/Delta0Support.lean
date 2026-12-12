@@ -28,9 +28,7 @@ theorem function_formula_delta0
     {bound free : SetContext}
     (function : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (is_function_formula function) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.isFunction 𝒂ₘ(function)
+      (is_function_formula function) := by balance [Formula.IsDelta0.rel]
 
 /-- 有界函数图的母集项。 -/
 noncomputable def bounded_graph_guard {bound free : SetContext}
@@ -46,10 +44,7 @@ theorem bounded_graph_condition_delta0
     {bound free : SetContext}
     (graph source target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (bounded_graph_condition graph source target) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.membership
-    𝒂ₘ(graph, bounded_graph_guard source target)
+      (bounded_graph_condition graph source target) := by balance [Formula.IsDelta0.rel]
 
 /-- 有界映射条件同时保留图界与映射谓词。 -/
 noncomputable def bounded_mapping_condition {bound free : SetContext}
@@ -62,11 +57,7 @@ theorem bounded_mapping_condition_delta0
     (graph source target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (bounded_mapping_condition graph source target) := by
-  exact Formula.IsDelta0.conj
-    (bounded_graph_condition_delta0 graph source target)
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.isMapping
-      𝒂ₘ(graph, source, target))
+  balance [Formula.IsDelta0.conj, bounded_graph_condition_delta0, Formula.IsDelta0.rel]
 
 /-- 函数在一个坐标上的逐点值界。 -/
 noncomputable def function_value_bound_condition {bound free : SetContext}
@@ -79,14 +70,7 @@ theorem function_value_bound_condition_delta0
     (graph target index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (function_value_bound_condition graph target index) := by
-  exact Formula.IsDelta0.imp
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.membership
-      𝒂ₘ(index, domₘ(graph)))
-    (Formula.IsDelta0.rel
-      (ℬ := set_levy_bound)
-      RelationSymbol.membership
-      𝒂ₘ(graph ·ₘ index, target))
+  balance [Formula.IsDelta0.imp, Formula.IsDelta0.rel]
 
 /-- 局部有界函数条件。 -/
 noncomputable def bounded_function_condition {bound free : SetContext}
@@ -127,8 +111,7 @@ noncomputable def function_value_bound {bound free : SetContext}
           VariableRenaming.id (VariableRenaming.weaken introduced) =
         (Term.bvar (.here) :
           SetTerm (SetSort.set :: bound) (introduced :: free)) := by
-    exact Term.renameMapped_id_weaken
-      (Term.bvar (.here) : SetTerm (SetSort.set :: bound) free)
+    balance [Term.renameMapped_id_weaken, Term.bvar, SetSort.set]
   rw [Formula.weakenFree_eq_renameMapped]
   simp only [function_value_bound, Formula.LevyBound.boundedForall,
     set_levy_bound, Formula.LevyBound.membership, Formula.renameMapped,
@@ -141,11 +124,7 @@ theorem function_value_bound_delta0
     (graph target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (function_value_bound graph target) := by
-  exact Formula.IsDelta0.bounded_forall (domₘ(graph))
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.membership
-      𝒂ₘ(graph.weakenBound SetSort.set ·ₘ (.bvar .here),
-        target.weakenBound SetSort.set))
+  balance [Formula.IsDelta0.bounded_forall, Formula.IsDelta0.rel]
 
 /-- 函数性、定义域族成员与全称值界的组合条件。 -/
 noncomputable def bounded_function_total_condition {bound free : SetContext}
@@ -185,20 +164,13 @@ theorem finite_sequence_condition_delta0
     (sequence : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (finite_sequence_condition sequence) := by
-  exact Formula.IsDelta0.conj
-    (function_formula_delta0 sequence)
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.membership
-      𝒂ₘ(domₘ(sequence), ωₘ))
+  balance [Formula.IsDelta0.conj, function_formula_delta0, Formula.IsDelta0.rel]
 
 theorem sequence_domain_code_bound_delta0
     {bound free : SetContext}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (sequence_domain_code_bound sequence code) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.membership
-    𝒂ₘ(domₘ(sequence), Sₘ(code))
+      (sequence_domain_code_bound sequence code) := by balance [Formula.IsDelta0.rel]
 
 theorem nat_sequence_value_code_bound_delta0
     {bound free : SetContext}
@@ -258,11 +230,7 @@ theorem nat_sequence_code_condition_delta0
   let stepBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     nat_sequence_code_step_condition sequenceTwo traceTwo index
   have hStepBody :
-      Formula.IsDelta0 set_levy_bound stepBody := by
-    exact Formula.IsDelta0.equal
-      (traceTwo ·ₘ Sₘ(index))
-      (Sₘ(godel_pairₘ(
-        traceTwo ·ₘ index, sequenceTwo ·ₘ index)))
+      Formula.IsDelta0 set_levy_bound stepBody := by balance [Formula.IsDelta0.equal, traceTwo]
   let stepCondition : SetFormula (SetSort.set :: bound) free :=
     Formula.LevyBound.boundedForall set_levy_bound
       (domₘ(sequenceOne)) stepBody
@@ -286,13 +254,9 @@ theorem nat_sequence_code_condition_delta0
     exact Formula.IsDelta0.equal
       (domₘ(trace)) (Sₘ(domₘ(sequenceOne)))
   have hTraceZero :
-      Formula.IsDelta0 set_levy_bound traceZero := by
-    exact Formula.IsDelta0.equal
-      (trace ·ₘ numₘ(0)) (numₘ(0))
+      Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal, trace]
   have hTraceCode :
-      Formula.IsDelta0 set_levy_bound traceCode := by
-    exact Formula.IsDelta0.equal
-      codeOne (trace ·ₘ domₘ(sequenceOne))
+      Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal, trace]
   have hTraceBody :
       Formula.IsDelta0 set_levy_bound
         traceBody := by
@@ -414,13 +378,9 @@ theorem proof_sequence_code_condition_delta0
       exact Formula.IsDelta0.equal
         (domₘ(trace)) (Sₘ(domₘ(sequenceOne)))
     have hTraceZero :
-        Formula.IsDelta0 set_levy_bound traceZero := by
-      exact Formula.IsDelta0.equal
-        (trace ·ₘ numₘ(0)) (numₘ(0))
+        Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal, trace]
     have hTraceCode :
-        Formula.IsDelta0 set_levy_bound traceCode := by
-      exact Formula.IsDelta0.equal
-        codeOne (trace ·ₘ domₘ(sequenceOne))
+        Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal, trace]
     simpa [traceBody, traceDomain, traceZero, traceCode] using
       (Formula.IsDelta0.conj
         (Formula.IsDelta0.conj hTraceDomain hTraceBound)
@@ -468,11 +428,7 @@ theorem proof_sequence_terminal_condition_delta0
       (conclusionOne ≐ₘ (sequenceOne ·ₘ .bvar .here))
   have hLastBody :
       Formula.IsDelta0 set_levy_bound lastBody := by
-    exact Formula.IsDelta0.conj
-      (Formula.IsDelta0.equal
-        (domₘ(sequenceOne)) (Sₘ(.bvar .here)))
-      (Formula.IsDelta0.equal
-        conclusionOne (sequenceOne ·ₘ .bvar .here))
+    balance [Formula.IsDelta0.conj, Formula.IsDelta0.equal, sequenceOne]
   simpa [proof_sequence_terminal_condition, sequenceOne, conclusionOne,
     lastBody, Formula.LevyBound.boundedExists] using
     (Formula.IsDelta0.bounded_exists
@@ -497,19 +453,13 @@ theorem certificate_payload_bound_delta0
     {bound free : SetContext}
     (certificates index payload : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (certificate_payload_bound certificates index payload) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.membership
-    𝒂ₘ(payload, Sₘ(certificates ·ₘ index))
+      (certificate_payload_bound certificates index payload) := by balance [Formula.IsDelta0.rel]
 
 theorem proof_code_component_bound_delta0
     {bound free : SetContext}
     (proofCode component : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (proof_code_component_bound proofCode component) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.membership
-    𝒂ₘ(component, Sₘ(proofCode))
+      (proof_code_component_bound proofCode component) := by balance [Formula.IsDelta0.rel]
 
 theorem modus_ponens_line_condition_delta0
     {bound free : SetContext}
@@ -739,9 +689,8 @@ theorem sequence_condition_delta0
         (line_condition_with_logical
           checked.as_object sequenceOne certificatesOne index
             checked.logical_condition) := by
-    exact line_condition_with_logical_delta0 verifier
-      sequenceOne certificatesOne index checked.logical_condition
-      verifier.logical_condition_delta0
+    balance [line_condition_with_logical_delta0, checked.logical_condition,
+      verifier.logical_condition_delta0]
   have hLineBody : Formula.IsDelta0 set_levy_bound lineBody := by
     have hFormulaCondition :=
       FormulaTemplate.instantiate_delta0

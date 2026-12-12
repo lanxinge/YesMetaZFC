@@ -116,6 +116,6 @@ theorem Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X : M.
   · intro h
     exact ⟨hXY, fun A hA B hBA => Classical.byContradiction fun hn => h ⟨A, B, hA, hY A hA B hBA, hBA, hn⟩⟩
   · rintro h ⟨A, B, hA, _, hBA, hBX⟩
-    exact hBX (h.2 A hA B hBA)
+    balance [hBX, h.2]
 
 end YesMetaZFC.SetTheory.Internal

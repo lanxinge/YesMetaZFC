@@ -108,8 +108,7 @@ theorem check_complete {T : SetTheory} (presentation : AxiomPresentation T)
 theorem check_derives {T : SetTheory} (presentation : AxiomPresentation T)
     {certificate : presentation.Certificate} {formula : SetSentence}
     (hChecked : presentation.check certificate formula = true) :
-    Derives T [] formula := by
-  exact Derives.theory_axiom (presentation.check_sound hChecked)
+    Derives T [] formula := by balance [Derives.theory_axiom, presentation.check_sound]
 
 end AxiomPresentation
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

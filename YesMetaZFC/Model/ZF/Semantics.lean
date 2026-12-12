@@ -164,7 +164,7 @@ theorem rk_sat_congr {D E : V.{u} → Prop} (d : ∀ x, D x ↔ E x) {b f}
     rw [rk_tm, rk_tm]; exact tm_congr t e
   induction φ with
   | falsum | truth => exact Iff.rfl
-  | equal t s => exact V.eq_congr (term e t) (term e s)
+  | equal t s => balance [V.eq_congr, term]
   | rel r ts =>
     exact match r, ts with
     | .membership, .cons t (.cons s .nil) => V.mem_congr (term e t) (term e s)

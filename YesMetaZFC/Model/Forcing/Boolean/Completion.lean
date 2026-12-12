@@ -27,8 +27,7 @@ theorem ro_neg_antitone_l {D E : P → Prop} (h : ∀ p, D p → E p) :
   fun _ k q hq hd => k q hq (h q hd)
 
 theorem ro_reg_mono_l {D E : P → Prop} (h : ∀ p, D p → E p) :
-    ∀ p, R.ro_reg_l D p → R.ro_reg_l E p :=
-  R.ro_neg_antitone_l (R.ro_neg_antitone_l h)
+    ∀ p, R.ro_reg_l D p → R.ro_reg_l E p := by balance [R.ro_neg_antitone_l]
 
 theorem ro_reg_lower_l (D : P → Prop) : R.Lower_l (R.ro_reg_l D) :=
   R.ro_neg_lower_l (R.ro_neg_l D)

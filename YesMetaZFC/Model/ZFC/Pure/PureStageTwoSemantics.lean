@@ -26,9 +26,8 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :
 theorem inherited_definition_correct (hℳ : Theory.Models ℳ theory)
     {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
     (args : Values (expansion hℳ).model.Carrier (Nonlogical.BasicSetTheory.signature.relDomain symbol)) :
-    (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) :=
-  realizes_definition (expansion hℳ) (realizes hℳ) symbol (PureRoundOneRelations.condition primitive)
-    (PureNaturalRelations.inherited_graph_equation primitive) args
+    (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
+  balance [realizes_definition, expansion, realizes, PureNaturalRelations.inherited_graph_equation]
 
 theorem minimum_of_wellOrder (hℳ : Theory.Models ℳ theory)
     (relation carrier subset output : Carrier ℳ)

@@ -54,8 +54,8 @@ set_predicate Norm_name_d / norm_name_m (B R z t q) in M using I :=
 
 @[simp] theorem norm_name_closed_l {n} (B R z t q : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (ht : t.freeSupport = []) (hq : q.freeSupport = []) : (norm_name_m B R z t q).FreeClosed :=
-  norm_name_m_freeClosed B R z t q hB hR hz ht hq
+    (ht : t.freeSupport = []) (hq : q.freeSupport = []) : (norm_name_m B R z t q).FreeClosed := by
+  balance [norm_name_m_freeClosed]
 
 end YesMetaZFC.Model.Forcing.Internal
 

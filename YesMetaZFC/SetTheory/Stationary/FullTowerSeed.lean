@@ -152,7 +152,7 @@ theorem ft_seed_refine_exact_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed
   refine Quotient.inductionOn q (fun r => ?_)
   change Ft_mem_d I r s ↔ _
   constructor
-  · exact ft_seed_member_image_l hZFC hω hV order generic admissible seed
+  · balance [ft_seed_member_image_l]
   · rintro ⟨x, hx, c, hc, eq⟩
     have member := ft_seed_image_member_l Z hω hV admissible order generic seed hx hc
     exact member.left_l Z order generic ((ft_class_eq_l Z order generic c r).mp eq)
@@ -164,8 +164,8 @@ include carrier
 theorem ft_seed_exact_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
     (q : Ft_raw_m Z order generic) :
     ft_member_d Z order generic q (ft_class_l Z order generic s) ↔
-      ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q :=
-  ft_seed_refine_exact_l hZFC hω hV order generic (Ft_carrier_d.refines_l I carrier) seed q
+      ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
+  balance [ft_seed_refine_exact_l, Ft_carrier_d.refines_l]
 
 /-- 在已有较大支撑上，实际构造任意子支撑的像种子。 -/
 theorem ft_seed_exists_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
@@ -173,7 +173,7 @@ theorem ft_seed_exists_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
-  exact ⟨ft_class_l Z order generic s, ft_seed_exact_l hZFC hω hV carrier order generic seed⟩
+  exact ⟨ft_class_l Z order generic s, by balance [ft_seed_exact_l]⟩
 
 /-- 所有点包含 X 时，交迹代表就是 X 的常值代表，因而其成员全为地面常值像。 -/
 theorem ft_full_seed_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
@@ -193,7 +193,7 @@ theorem ft_rank_seed_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain} (hX : M.mem X 
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic hX
-  exact ft_seed_exists_l hZFC hω hV carrier order generic hA hY sub
+  balance [ft_seed_exists_l]
 
 end YesMetaZFC.SetTheory.Stationary
 

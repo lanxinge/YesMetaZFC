@@ -112,8 +112,8 @@ theorem h_generic_l {ω χ H b Y} (hω : M.IsOmega ω) (hχ : M.IsRegularCardina
   obtain_dep ⟨μ, hμ, hBμ⟩ := ZF.hmem_size_l I hZF ((hH B).mp hB)
   refine ⟨small_regular_l O hZFC hU hω hωχ hμ hBμ hb e hi he hv hχ, fun x => (hY x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨t, ht, hx⟩
-    exact hmem_value_l O hZF hU hb hχ.isCardinal.1 ((hH t).mp ht) hx e hi he hv
-  · exact hmem_name_l O hZFC hU hω hχ hωχ hH hB hb e he hv
+    balance [hmem_value_l, ((hH t).mp ht), hχ.isCardinal.1]
+  · balance [hmem_name_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Correspondence

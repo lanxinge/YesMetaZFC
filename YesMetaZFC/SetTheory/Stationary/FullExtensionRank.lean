@@ -55,7 +55,7 @@ theorem Fo_code_d.rank_l {m V β f : M.Domain} (code : Fo_code_d hZF β f)
   obtain_dep ⟨A, power⟩ := ZF.exists_powerSet hZF β
   have hAV := v_power_mem_l I rank limit (ZF.v_ordinal_mem_l I hZF rank hβ) power
   have fn := code.function_l hZF (limit.1.mem hβ) power
-  exact v_relation_mem_l I rank limit hAV (fn0_of_function_l (ZF.modelsKP hZF) fn).1
+  balance [v_relation_mem_l, (fn0_of_function_l (ZF.modelsKP hZF) fn).1]
 
 /-- 每个 β<m 的规范图同时收集在地模型里，整个表不依赖 G。 -/
 theorem fo_table_exists_l {m V : M.Domain} (limit : M.IsLimitOrdinal m) (rank : V_d I m V) :

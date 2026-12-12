@@ -168,7 +168,7 @@ theorem Tg_cofinal_branch_d.branch_l {ω X S f A F : M.Domain}
       fun i hi => (fn.2.2 i hi).elim fun x hx => ⟨x,bound hx.2,hx.2⟩⟩
   · obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
     obtain_dep ⟨m,q,nm,hm,hq,gq,qf⟩ := h.2 n hn
-    exact tree.2 q hq s hs (inside nm hm gq qf fs sub)
+    balance [tree.2, (inside nm hm gq qf fs sub)]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -211,7 +211,7 @@ theorem cg_follows_gm_l {b : Bool} {ω J σ f : M.Domain}
           exact own ((turns i).mp hj).2
       | true =>
           exact (turns i).mpr ⟨hi, own⟩
-    exact h i hi turn s hs a ha
+    balance [h i]
   · intro h i hi turn s hs a ha
     have own : Gm_turn_d I b ω i := by
       cases b with
@@ -220,7 +220,7 @@ theorem cg_follows_gm_l {b : Bool} {ω J σ f : M.Domain}
           exact turn ((turns i).mpr ⟨hi, even⟩)
       | true =>
           exact (turns i).mp turn |>.2
-    exact h i hi own s hs a ha
+    balance [h i]
 
 theorem cg_win_gm_l {b : Bool} {ω F J B W σ : M.Domain}
     (turns : ∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n)
@@ -393,7 +393,7 @@ theorem Tg_projection_win_d.of_gm_strategy_on_space_l
     Tg_projection_win_d hZF false ω A Y T S := by
   obtain_dep ⟨J, B, W, functions, turns, payoff⟩ :=
     tg_projection_game_on_space_l hZF (ω := ω) (A := A) (Y := Y) (T := T) (S := S)
-  exact Tg_projection_win_d.of_gm_strategy_l hZF hw space functions turns payoff strategy good ha
+  balance [Tg_projection_win_d.of_gm_strategy_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

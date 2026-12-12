@@ -58,8 +58,8 @@ theorem tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M
   obtain_dep ⟨rank, model, realized, _, _, height, first, last, set, node, _⟩ := nr
   -- 新高度仍为 ν+1；完整实现、两端角色和单点延长来自同一次图恢复。
   have move {a b n} (φ : Formula 1 n) (hc : φ.FreeClosed) (r : Env M a) (s : Env M b)
-      (f : Fin n → Term a) (g : Fin n → Term b) (h : ∀ i, (f i).eval r = (g i).eval s) :=
-    Formula.bind_congr_l φ hc r s f g h
+      (f : Fin n → Term a) (g : Fin n → Term b) (h : ∀ i, (f i).eval r = (g i).eval s) := by
+    balance [Formula.bind_congr_l]
   refine ⟨v, ?_⟩
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
   refine_pack ⟨?_, ?_, heω, ?_, ?_, root, hκδ, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, round.2.2.1, ?_, ?_⟩

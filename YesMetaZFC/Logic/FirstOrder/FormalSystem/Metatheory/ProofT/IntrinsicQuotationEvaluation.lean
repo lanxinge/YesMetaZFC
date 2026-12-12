@@ -75,24 +75,21 @@ private theorem pair_evaluate {T : SetTheory} (C : CertificateCore T)
     (left right : Code) (a b : Nat)
     (hLeft : Derives T [] (left ≐ₘ numₘ(a)))
     (hRight : Derives T [] (right ≐ₘ numₘ(b))) :
-    Derives T [] (godel_pairₘ(left, right) ≐ₘ numₘ(godel_pair_value a b)) :=
-  Metatheory.Derives.equality_trans
-    (IntrinsicPairing.pair_congr_of_equalities left (numₘ(a)) right (numₘ(b)) hLeft hRight)
-    (C.pair_value a b)
+    Derives T [] (godel_pairₘ(left, right) ≐ₘ numₘ(godel_pair_value a b)) := by
+  balance [Metatheory.Derives.equality_trans, IntrinsicPairing.pair_congr_of_equalities, C.pair_value]
 
 private theorem node_evaluate {T : SetTheory} (C : CertificateCore T)
     (tag : Nat) (payload : Code) (n : Nat)
     (hPayload : Derives T [] (payload ≐ₘ numₘ(n))) :
-    Derives T [] (Sₘ(godel_pairₘ(numₘ(tag), payload)) ≐ₘ numₘ(godel_pair_value tag n + 1)) :=
-  successor_term_congr_of_equality _ _
-    (pair_evaluate C _ _ tag n (Metatheory.Derives.equality_refl _) hPayload)
+    Derives T [] (Sₘ(godel_pairₘ(numₘ(tag), payload)) ≐ₘ numₘ(godel_pair_value tag n + 1)) := by
+  balance [successor_term_congr_of_equality, pair_evaluate, Metatheory.Derives.equality_refl]
 
 mutual
 theorem tree_evaluate {T : SetTheory} (C : CertificateCore T) (input : Tree) :
     Derives T [] (tree input ≐ₘ numₘ(treeValue input)) := by
   cases input with
   | node tag children =>
-      exact node_evaluate C tag _ _ (forest_evaluate C children)
+      balance [node_evaluate, forest_evaluate]
 termination_by sizeOf input
 
 theorem forest_evaluate {T : SetTheory} (C : CertificateCore T) (input : List Tree) :
@@ -100,8 +97,7 @@ theorem forest_evaluate {T : SetTheory} (C : CertificateCore T) (input : List Tr
   cases input with
   | nil => exact node_evaluate C 0 _ 0 (Metatheory.Derives.equality_refl _)
   | cons head tail =>
-      exact node_evaluate C 1 _ _
-        (pair_evaluate C _ _ _ _ (tree_evaluate C head) (forest_evaluate C tail))
+      balance [node_evaluate, pair_evaluate, tree_evaluate, forest_evaluate]
 termination_by sizeOf input
 end
 

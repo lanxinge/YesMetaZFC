@@ -146,7 +146,7 @@ theorem Ic_history_d.fixed_bound_l
     obtain_dep ⟨X',S',old,xt⟩ := nice.active_prefix_l hZF hn active i d (Or.inr hi) qi
     obtain_dep ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
     subst X' S'
-    have endpoint : μ = χ := common.common.mem_endpoint_l hZF old model xt trans
+    have endpoint : μ = χ := by balance [common.common.mem_endpoint_l]
     obtain_dep ⟨d',qd',_,row⟩ := hist.row_l hZF ai
     have eq := qf.2 i d' d qd' qi
     subst d'

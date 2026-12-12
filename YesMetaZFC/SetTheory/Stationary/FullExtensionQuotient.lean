@@ -128,6 +128,6 @@ theorem fe_extension_quotient_l (O : Cond_order_d M P R P)
   have ground a := (gval_check_map_l O hZF generic hb e checks a (e a)).mpr rfl
   obtain_dep ⟨H,hH,_⟩ := generic.value_set_l hZF O e ground
   have hE := preserves_zf_l O hZF generic
-  exact ⟨e,inj,full,ground,fe_quotient_exists_l hZF hE e inj full order generic hH V⟩
+  exact ⟨e, inj, full, ground, by balance [fe_quotient_exists_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -53,12 +53,7 @@ private theorem nonlogical_symbol_mem_of_omega
       semantic_interpretation_theory_subset_intrinsic_syntax_carrier_theory
       (by simpa using!
         related_symbol_definition_axiom_derives)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_right_iff_of_equality
-      (T := intrinsic_syntax_carrier_theory)
-      (Γ := ([] : Context signature []))
-      code NonlogicalSymₘ ωₘ hEquality)
-    (formal_to_carrier hCode)
+  balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality, formal_to_carrier]
 
 private theorem related_term_code_free_condition_intro
     (index code : SetOpenTerm [])
@@ -82,15 +77,14 @@ private theorem related_term_code_bound_condition_intro
       related_term_code_bound_condition depth code := by
   unfold related_term_code_bound_condition
   apply FirstOrder.Derives.exists_intro index
-  simpa [Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_instantiateFreeTop,
-    Arguments.substituteMapped_weakenFree_instantiateFreeTop] using
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    hNode, List.map] using
     FirstOrder.Derives.conj_intro hIndex hCode
 
 private theorem related_term_code_constant_condition_intro
@@ -103,16 +97,18 @@ private theorem related_term_code_constant_condition_intro
       related_term_code_constant_condition symbols code := by
   unfold related_term_code_constant_condition
   apply FirstOrder.Derives.exists_intro index
-  simpa [Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_instantiateFreeTop,
-    Arguments.substituteMapped_weakenFree_instantiateFreeTop,
-    constant_interpretation_key_term] using
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    hNode, List.map, hNum, constant_interpretation_key_term] using
     FirstOrder.Derives.conj_intro hIndex hCode
 
 private theorem related_term_code_at_of_condition
@@ -133,8 +129,7 @@ private theorem related_term_code_at_of_condition
       semantic_interpretation_theory_subset_intrinsic_syntax_carrier_theory
       (related_term_code_at_definition_instance_derives
         (Γ := ([] : Context signature [])) symbols depth code))
-  exact FirstOrder.Derives.conj_intro
-    (FirstOrder.Derives.conj_intro hDepth hCode) hBranch
+  balance [FirstOrder.Derives.conj_intro]
 
 private theorem related_term_list_code_at_of_condition
     (symbols depth length code : SetOpenTerm [])
@@ -154,9 +149,7 @@ private theorem related_term_list_code_at_of_condition
       semantic_interpretation_theory_subset_intrinsic_syntax_carrier_theory
       (related_term_list_code_at_definition_instance_derives
         (Γ := ([] : Context signature [])) symbols depth length code))
-  exact FirstOrder.Derives.conj_intro
-    (FirstOrder.Derives.conj_intro
-      (FirstOrder.Derives.conj_intro hDepth hLength) hCode) hBranch
+  balance [FirstOrder.Derives.conj_intro]
 
 private theorem related_term_list_code_cons_condition_intro
     (symbols depth length code previousLength head tail : SetOpenTerm [])
@@ -174,13 +167,11 @@ private theorem related_term_list_code_cons_condition_intro
       related_term_list_code_cons_condition symbols depth length code := by
   unfold related_term_list_code_cons_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons previousLength (.cons head (.cons tail .nil)))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    term_weaken_free_three] using
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  simpa only [subst_free, hNum, term_weaken_free_three] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hPreviousLength hLength)
       (FirstOrder.Derives.conj_intro (FirstOrder.Derives.conj_intro hHead hTail) hCode)
@@ -199,13 +190,18 @@ private theorem related_term_code_application_condition_intro
       related_term_code_application_condition symbols depth code := by
   unfold related_term_code_application_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons arguments (.cons symbol (.cons arity .nil)))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    term_weaken_free_three, function_interpretation_key_term, application_code_term] using
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, hNode, List.map, hNum, term_weaken_free_three,
+    function_interpretation_key_term] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hArity hKey)
       (FirstOrder.Derives.conj_intro hArguments hCode)
@@ -438,7 +434,7 @@ theorem related_quote_term_code_at
         NonlogicalSymₘ,
         numₘ(bound.length),
         (quote_term term : SetOpenTerm [])) := by
-  exact related_quote_term_code_at_of_depth term bound.length (Nat.le_refl _)
+  balance [related_quote_term_code_at_of_depth, Nat.le_refl]
 
 theorem related_quote_arguments_term_list_code_at_of_depth
     {σ : Signature} [QuotationNumbering σ]
@@ -470,15 +466,7 @@ theorem related_quote_arguments_term_list_code_at_of_depth
                 NonlogicalSymₘ (numₘ(depth)) (numₘ(0))
                 (code_nilₘ : SetOpenTerm []) := by
         apply FirstOrder.Derives.disj_intro_left
-        exact FirstOrder.Derives.conj_intro
-          (Metatheory.Derives.equality_refl
-            (T := intrinsic_syntax_carrier_theory)
-            (Γ := ([] : Context signature []))
-            (numₘ(0) : SetOpenTerm []))
-          (Metatheory.Derives.equality_refl
-            (T := intrinsic_syntax_carrier_theory)
-            (Γ := ([] : Context signature []))
-            (code_nilₘ : SetOpenTerm []))
+        balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
       have hResult := related_term_list_code_at_of_condition
         NonlogicalSymₘ
         (numₘ(depth))
@@ -569,7 +557,7 @@ theorem related_quote_arguments_term_list_code_at
         numₘ(bound.length),
         numₘ(sorts.length),
         (quote_arguments arguments : SetOpenTerm [])) := by
-  exact related_quote_arguments_term_list_code_at_of_depth arguments bound.length (Nat.le_refl _)
+  balance [related_quote_arguments_term_list_code_at_of_depth, Nat.le_refl]
 
 theorem related_formula_negation_condition_intro
     (symbols depth code body : SetOpenTerm [])
@@ -581,13 +569,13 @@ theorem related_formula_negation_condition_intro
       related_formula_negation_condition symbols depth code := by
   unfold related_formula_negation_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons body .nil)
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    negation_formula_code_term] using
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, hNode, List.map] using
     FirstOrder.Derives.conj_intro hBody hCode
 
 theorem related_formula_term_binary_condition_intro
@@ -603,14 +591,14 @@ theorem related_formula_term_binary_condition_intro
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_binary_condition symbols depth code tag := by
   unfold related_formula_binary_condition
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons right (.cons left .nil))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    term_weaken_free_two] using
+  simpa only [subst_free, hNode, List.map, term_weaken_free_two] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hLeft hRight) hCode
 
@@ -626,13 +614,13 @@ theorem related_formula_implication_condition_intro
       related_formula_implication_condition symbols depth code := by
   unfold related_formula_implication_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons right (.cons left .nil))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    term_weaken_free_two, implication_formula_code_term] using
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, hNode, List.map, term_weaken_free_two] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hLeft hRight) hCode
 

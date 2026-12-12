@@ -37,8 +37,8 @@ theorem cr_force_cover_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P Q w Y F 
 noncomputable def cr_force_cover_m : Formula 1 7 :=
   cr_force_cover_fields_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
 
-theorem cr_force_cover_closed_l : cr_force_cover_m.FreeClosed :=
-  cr_force_cover_fields_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl
+theorem cr_force_cover_closed_l : cr_force_cover_m.FreeClosed := by
+  balance [cr_force_cover_fields_m_freeClosed, Eq.refl]
 
 /-! ## 可数反射保留指定传递源中的原力迫覆盖 -/
 
@@ -233,10 +233,8 @@ theorem Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ : M.Domain}
   obtain_dep ⟨u,hu,_⟩ := KPi.exists_omega_l (ZF.models_kpi_l ZN)
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I src tX
-  have wo := image_omega_l (hEN := Z.1) Subtype.val ni nf ZN
-    (fun _ ne => KP.mem_minimal_exists_d (ZF.modelsKP Z) ne) hu
-    (fun A => KP.difference_exists_d (ZF.modelsKP Z) A u.val)
-  have eq : u.val = ω := Z.1.eq_of_same_members _ _ (fun n => ⟨wo.2 ω hw.1 n,hw.2 u.val wo.1 n⟩)
+  have wo := image_omega_kp_l Subtype.val ni nf ZN (ZF.modelsKP Z) hu
+  have eq : u.val = ω := wo.eq_l Z.1 hw
   have wX := eq ▸ u.property
   have wj := map.omega_l I Z hw tX tr src rank.source wX
   have w_eq := map.1.2 (a 0).val ω ω (read_a 0) wj
@@ -325,7 +323,7 @@ theorem Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ : M.Domain}
     Fin.cases (read_a 0) (Fin.cases (read_a 3) (Fin.cases (read_a 4) (Fin.cases (read_a 5)
       (Fin.cases (read_a 6) (Fin.cases (read_a 7) (fun i => Fin.elim0 i))))))
   let ψ := cr_hull_trees_m (.bound 0 : Term 6) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-  have ψc : ψ.FreeClosed := cr_hull_trees_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+  have ψc : ψ.FreeClosed := by balance [cr_hull_trees_m_freeClosed, Eq.refl]
   have source := (cr_hull_trees_sat_l ZK ξ₀ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr
     ⟨pairK,wordsK,tree t pos,tree z neg,no⟩
   obtain_dep ⟨pairN,wordsN,posN,negN,noN⟩ :=
@@ -343,8 +341,7 @@ theorem Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ : M.Domain}
     obtain_dep ⟨p,hp⟩ := g.inhabited
     obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l ON ZN g hp
     have kv x := (gval_check_map_l ON ZN g hp k kc x (k x)).mpr rfl
-    have wG := image_omega_l (hEN := ZG.1) k ki kf ZN (internal_foundation_l ON ZN g) hwN
-      (fun D => KP.difference_exists_d (ZF.modelsKP ZG) D (k (a 0)))
+    have wG := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZG) hwN
     have no := tp_disjoint_image_l ZN ZG k ki kf hwN wG (ZFC.dc_l J (cert.native_l I Z hw) hwN)
       pairN pairN wordsN wordsN posN negN noN
     have total := cover.truth_l (cert.native_l I Z hw) ON g k kv

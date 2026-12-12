@@ -70,9 +70,9 @@ theorem power_isOrdinal
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω one power prime exponent : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPower : ℳ.IsPrimePower 𝕀 ω one power prime exponent) :
-    ℳ.IsOrdinal power :=
-  ZF.ordinalExponentiation_isOrdinal hZF 𝕀 (hPower.prime_is_prime.prime_isOrdinal hZF hω) (hPower.exponent_isOrdinal hZF hω)
-    hPower.power_spec
+    ℳ.IsOrdinal power := by
+  balance [ZF.ordinalExponentiation_isOrdinal, hPower.prime_is_prime.prime_isOrdinal,
+    hPower.exponent_isOrdinal, hPower.power_spec]
 /-- 素数幂的值仍属于模型内部的自然数 `ω`。 -/
 theorem power_mem_omega
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -150,10 +150,10 @@ theorem power_eq_iff_exponent_eq
       ℳ.IsPrimePower 𝕀 ω one secondPower prime secondExponent) :
     firstPower = secondPower ↔ firstExponent = secondExponent := by
   constructor
-  · exact hFirst.exponent_eq_of_power_eq hZF hω hSecond
+  · balance [hFirst.exponent_eq_of_power_eq hZF]
   · intro hExponentEq
     subst secondExponent
-    exact hFirst.power_unique hZF hω hSecond
+    balance [hFirst.power_unique]
 end IsPrimePower
 end Structure
 end SetTheory

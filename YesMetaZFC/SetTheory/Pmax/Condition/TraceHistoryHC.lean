@@ -213,8 +213,8 @@ theorem Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C : M.Domain}
   have aΩ := Prep.h_ordinal_lt_of_mem_l CM (hΩ.isCardinal Z J) hH diag.order.ordinal ((hH _).mpr (small 4))
   have bound i (hi : M.mem i (v 4)) : i = Ω ∨ M.mem i Ω := .inr (hΩ.1.transitive _ aΩ _ hi)
   obtain_dep ⟨trY,src⟩ := (co_member0_iff_l (ZF.modelsKP Z)).mp Y
-  exact q.trace_history_l CM hw bound diag lin start steps lim last trY src
-    (ez ▸ it_map0_iff_l.mp map)
+  refine_balance [q.trace_history_l]
+  exact ez ▸ it_map0_iff_l.mp map
 
 /-- 用同一背景的实际再次准备来兑现已反射的迹检验。
     末端用的箭头就是新准备档案中的原箭头。 -/

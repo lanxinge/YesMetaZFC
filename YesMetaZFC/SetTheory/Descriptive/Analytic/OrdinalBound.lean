@@ -171,9 +171,9 @@ theorem ab_rank_exists_l {ω L P J one B : M.Domain} (hw : M.IsOmega ω) (dc : D
     obtain_dep ⟨k,kω,pk⟩ := coding.2.2 p pP
     have addr : Ab_address0_d P J a b k := ⟨p,pP,tag,pk⟩
     obtain_dep ⟨m,mω,jm,km⟩ : ∃ m, M.mem m ω ∧ M.mem j m ∧ M.mem k m := by
-      rcases (hw.isOrdinal K).wellOrder.linear.compare j (gg.bound_l ja).1 k kω with same | jk | kj
+      rcases (hw.isOrdinal K).compare_eq_l Z.1 (gg.bound_l ja).1 kω with same | jk | kj
       · obtain_dep ⟨m,km,mω⟩ := hw.1.2 k kω
-        exact ⟨m,mω,(Z.1.eq_of_same_members j k same).symm ▸ km.predecessor_mem,km.predecessor_mem⟩
+        exact ⟨m,mω,same.symm ▸ km.predecessor_mem,km.predecessor_mem⟩
       · obtain_dep ⟨m,km,mω⟩ := hw.1.2 k kω
         exact ⟨m,mω,((hw.isOrdinal K).mem mω).transitive k km.predecessor_mem j jk,km.predecessor_mem⟩
       · obtain_dep ⟨m,jm,mω⟩ := hw.1.2 j (gg.bound_l ja).1
@@ -235,8 +235,8 @@ theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsO
       exact kpair_unique_l M Z.1 tag' tag ▸ hq
     exact_pack ⟨s',n',n'ω,sn,fS,⟨n,nω,n',n'ω,sF,fS,sn,sub⟩,read⟩
   have pred {n i j} (ord : M.IsOrdinal n) (ni : M.SuccessorOf n i) (nj : M.SuccessorOf n j) : i = j := by
-    rcases ord.wellOrder.linear.compare i ni.predecessor_mem j nj.predecessor_mem with same | ij | ji
-    · exact Z.1.eq_of_same_members i j same
+    rcases ord.compare_eq_l Z.1 ni.predecessor_mem nj.predecessor_mem with same | ij | ji
+    · exact same
     · rcases (ni j).mp nj.predecessor_mem with ji | eq
       · exact (KP.mem_irrefl_d K j ((ord.mem nj.predecessor_mem).transitive i ij j ji)).elim
       · exact (Z.1.eq_of_same_members j i eq).symm
@@ -277,8 +277,8 @@ theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsO
       rcases (readT j x).mp jx with jx | ⟨rfl,rfl⟩
       · have jm := (tF.bound_l jx).1
         have im := (ow.mem mω).transitive j jm i ij.predecessor_mem
-        exact gt i j x y ij (old im iy) jx
-      · exact after i y ij (old ij.predecessor_mem iy)
+        balance [gt i, old]
+      · balance [after, old, ij.predecessor_mem]
     obtain_dep ⟨v,pair⟩ := (I).total s' t'
     have sL := (words s).mpr ⟨n,nω,fn0_function_l K sF⟩
     have tL := (words t).mpr ⟨m,mω,fn0_function_l K tF⟩
@@ -306,7 +306,7 @@ theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsO
       obtain_dep ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',gt',mb,pair,vr,rr⟩ :=
         push nω mω sF tF sf gt bω tag ur last
       have sub := ih y yx yβ s' t' n' m' m b v r' n'ω m'ω ms sF' tF' sf' gt' yb mb pair vr
-      exact ordinal_down_l K (ord.mem yβ) (rank.ordinal.mem (rank.function.bound_l ur).2) sub rr
+      balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, (rank.function.bound_l ur).2]
   obtain_dep ⟨z,zero,zω⟩ := hw.1.1
   have zF := fn0_of_function_l K (ds_empty_fun_l I (X := ω) zero)
   have zL := (words z).mpr ⟨z,zω,fn0_function_l K zF⟩
@@ -320,8 +320,8 @@ theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsO
     obtain_dep ⟨s,t,n,m,v,b,nω,mω,ms,sF,tF,sf,gt,za,pair,vb,br⟩ :=
       push zω zω zF zF sf gt aω tag ur (fun i _ si _ => (zero i si.predecessor_mem).elim)
     have low := lower x xβ s t n m z a v b nω mω ms sF tF sf gt xa za pair vb
-    exact ordinal_down_l K (ord.mem xβ) (rank.ordinal.mem rδ) low br
-  exact ordinal_down_l K ord rank.ordinal sub rδ
+    balance [ordinal_down_l K, ord.mem, rank.ordinal.mem]
+  balance [ordinal_down_l K, rank.ordinal]
 
 end Rank
 
@@ -351,7 +351,7 @@ theorem Ab_rank_d.image_l {ω L P J one B U δ F : N.Domain} (h : Ab_rank_d ω L
       ((delta0_image_l e ei ef (ab_step0_delta_l ..) ρ).trans
         (ab_step0_sat_l (hE := Z.1) (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
   have fn := fn0_of_function_l K' (image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e ei ef (fn0_function_l K h.function))
-  refine ⟨fun u => ⟨?_,?_⟩,image_ord_l W Z e ei ef h.ordinal,fn,?_⟩
+  refine ⟨fun u => ⟨?_,?_⟩,(image_ordinal_kp_iff_l e ei ef K K').mp h.ordinal,fn,?_⟩
   · intro hu
     obtain ⟨v,vU,rfl⟩ := (ef U u).mp hu
     exact (node v).mp ((h.node v).mp vU)

@@ -22,7 +22,7 @@ theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
   have woodin := seq.woodin o K first
   have wd := woodin
   obtain_dep ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := wd
-  have ew₁ : w₁ = Ω := hZF.1.eq_of_same_members _ _ (fun i => ⟨hw₁.2 Ω hw.1 i,hw.2 w₁ hw₁.1 i⟩)
+  have ew₁ : w₁ = Ω := hw₁.eq_l hZF.1 hw
   have card : M.IsUncountableCardinal I Ω K := ⟨hK.1,ew₁ ▸ wK⟩
   have wθ := reg.isCardinal.1.transitive K (bound.output_mem_of_pairMember first) Ω card.2
   obtain_dep ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
@@ -82,8 +82,7 @@ theorem wd_inaccessible_limit_l {Ω A θ : M.Domain} (hw : M.IsOmega Ω)
       ∀ q B, Jp_d (kp_pair_l (ZF.modelsKP hD)) lr_payoff_m s b a' q B →
         Det_d (kp_pair_l (ZF.modelsKP hD)) w' b T B := by
   obtain_dep ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
-  have eΩ : x 0 = Ω := hZF.1.eq_of_same_members _ _ (fun i =>
-    ⟨seed.1.1.2 Ω hw.1 i,hw.2 (x 0) seed.1.1.1 i⟩)
+  have eΩ : x 0 = Ω := seed.1.1.eq_l hZF.1 hw
   have binary : Bc_binary_d Ω (x 4) := eΩ ▸ data.binary
   obtain_dep ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,hμ,ha⟩ :=
     wd_bounded_rank_l hZFC hw seq bound reg binary

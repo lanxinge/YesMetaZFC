@@ -69,11 +69,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-structure Pc_cert_d (F T : M.Domain) : Prop where
+/-- 普通和带谓词的构造推导共用同一种有限高度行表。 -/
+structure Pc_trace_d (step : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop)
+    (F T : M.Domain) : Prop where
   trans : M.TransitiveSet T
   graph : M.mem F T
   row : ∀ r, M.mem r F → ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧ ∃ x, M.mem x T ∧
-    Rd_triple_d r h c x ∧ KP.N0_d h ∧ Pc_step_d T F h c x
+    Rd_triple_d r h c x ∧ KP.N0_d h ∧ step T F h c x
+
+abbrev Pc_cert_d (F T : M.Domain) : Prop := Pc_trace_d Pc_step_d F T
 
 set_predicate Pc_cert_fields_d / pc_cert_m (F T) in M satisfies pc_cert_read_l :=
   ⟪Formula.satisfies_isTransitive_iff(T) ∧ F ∈ T ∧ (∀ p ∈ F,
@@ -91,8 +95,9 @@ theorem pc_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (F T : Term n) :
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.trans, h.graph, h.row⟩⟩
 
-theorem Pc_cert_d.at_l {F T h c x : M.Domain} (hf : Pc_cert_d F T) (hx : Pc_at_d F h c x) :
-    M.mem h T ∧ M.mem c T ∧ M.mem x T ∧ KP.N0_d h ∧ Pc_step_d T F h c x := by
+theorem Pc_trace_d.at_l {step : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    {F T h c x : M.Domain} (hf : Pc_trace_d step F T) (hx : Pc_at_d F h c x) :
+    M.mem h T ∧ M.mem c T ∧ M.mem x T ∧ KP.N0_d h ∧ step T F h c x := by
   obtain_dep ⟨r, hr, hx⟩ := hx
   obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hx

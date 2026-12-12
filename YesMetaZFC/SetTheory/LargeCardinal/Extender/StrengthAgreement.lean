@@ -58,7 +58,7 @@ theorem Ea_subset_d.set_l {ω κ K X R K' Y S A : M.Domain}
   have hfY := subsets.relation_l hZF source target hf (fun p hp => by
     obtain_dep ⟨a, ha, b, _, pair⟩ := fn.1 p hp
     exact ⟨a, sub a ha, b, ((values a b).mp ⟨p, pair, hp⟩).2.symm ▸ source.below z hz, pair⟩)
-  exact sc_function_domain_mem_l hZF target.omega target.transitive hd target.theory hfY fn
+  balance [sc_function_domain_mem_l, target.omega, target.transitive, target.theory]
 
 /-- 目标中的实际有限幂编号与反向包含把序数子集覆盖升级为有限幂覆盖。 -/
 theorem ea_subset_cover_l {ω κ K X R K' Y S : M.Domain}

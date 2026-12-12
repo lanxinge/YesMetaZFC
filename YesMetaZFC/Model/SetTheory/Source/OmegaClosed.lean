@@ -155,8 +155,7 @@ theorem sb_edge_delta_l {n} (ω A R u v : Term n) : (sb_edge_m ω A R u v).IsDel
 
 theorem sb_edge_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω A R u v : Term n) :
     Formula.satisfies ρ (sb_edge_m ω A R u v) ↔ Omega0_d (ω.eval ρ) ∧
-      Sb_edge_d (A.eval ρ) (R.eval ρ) (u.eval ρ) (v.eval ρ) := by
-  exact sb_edge_read_l hE ρ ω A R u v
+      Sb_edge_d (A.eval ρ) (R.eval ρ) (u.eval ρ) (v.eval ρ) := by balance [sb_edge_read_l]
 
 noncomputable def Sb_bad_d (ω X u v : M.Domain) : Prop := ∃ A R, M.mem A X ∧ M.mem R X ∧
   Sb_edge_d A R u v ∧ ¬ ∃ f, M.mem f X ∧ Sb_chain_d ω A R f
@@ -272,7 +271,7 @@ theorem sb_bad_branch_l {ω X Q : M.Domain} (hω : M.IsOmega ω) (hX : M.Transit
       obtain_dep ⟨x, hix, hx⟩ := (val i u).mp hu
       obtain_dep ⟨v, hv, ht⟩ := tag x (hf.bound_l hix).2
       exact pn_triple_unique_l hZF.1 ht hx ▸ hv)
-  apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) hg)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro i m u v hmi hiu hmv
   obtain_dep ⟨x, hix, htx⟩ := (val i u).mp ((gs i u).mp hiu).2
   obtain_dep ⟨y, hmy, hty⟩ := (val m v).mp ((gs m v).mp hmv).2
@@ -310,7 +309,7 @@ theorem Sb_hull_d.closed_l (hE : Extensional M) {T B A R u v : M.Domain}
   have coords {z a b : M.Domain} (hz : M.mem z T) (pair : KPair_d M z a b) : M.mem a T ∧ M.mem b T := by
     have bound k (hk : k = a ∨ k = b) : M.mem k T := by
       obtain_dep ⟨s, hs, hks⟩ := (kpair_union_l M pair k).mpr hk
-      exact h.1 s (h.1 z hz s hs) k hks
+      balance [h.1, (h.1 z hz s hs)]
     exact ⟨bound a (Or.inl rfl), bound b (Or.inr rfl)⟩
   have labels : M.mem A T ∧ M.mem R T := by
     rcases h.2.2.1 v hv with hv | ⟨A', ha, R', hr, x', _, vt⟩
@@ -508,7 +507,7 @@ theorem sc_omega_closed_mem_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
   constructor
   · intro closed f ff
     obtain_dep ⟨F, fn, graph⟩ := closed.at_l Kp hKP hω (rf_ext_mem_l Kp hKP.1 hX model) numbers f ff
-    exact sc_omega_read_l Kp hKP.1 hX model hw id ff fn graph
+    balance [sc_omega_read_l, hKP.1]
   · intro closed
     refine ⟨ω, z, numbers, fun f ff => ?_⟩
     have own := closed f ff
@@ -549,7 +548,7 @@ theorem Sc_bounded_omega_closed_d.rank_l {ω c X R α V d S : M.Domain} (hω : M
   apply (sc_bounded_omega_closed_mem_l hKP hω (rank.transitive_l hX hV) mv hw).mpr
   intro A hA f hf
   have own := (sc_bounded_omega_closed_mem_l hKP hω hX mx (hX V hV ω hw)).mp closed A (hX V hV A hA) f hf
-  exact rank.relation_mem_l hX hV hα hw hA own hf.1
+  balance [rank.relation_mem_l, hf.1]
 
 /-- 极限秩层对有界值域序列封闭；实际自然数图在 KP 中构造。 -/
 theorem sc_v_bounded_omega_closed_l {ω δ V c R : M.Domain} (hω : M.IsOmega ω)

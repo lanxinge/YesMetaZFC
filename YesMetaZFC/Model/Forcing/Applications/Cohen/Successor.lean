@@ -31,7 +31,7 @@ theorem row_cohen_unique_l (hZF : M.Models ZF) {α B R e κ D V D' V'}
   subst A'
   subst T'
   subst t'
-  exact row_next_unique_l M hZF.1 hD hD'
+  balance [row_next_unique_l, hZF.1]
 
 /-- 任意已有坐标阶段都可实际添加指定名称数量的 Cohen 实数后继，保留两类支撑。 -/
 theorem row_cohen_successor_l (hZF : M.Models ZF)

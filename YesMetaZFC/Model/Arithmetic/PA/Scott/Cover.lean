@@ -30,7 +30,7 @@ theorem true_model_contains_m (X : Nat → Bool) :
   obtain ⟨p, hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
   let P (φ : Types.Unary_m) := ∃ i, φ = signed_bit_m p Y i
   have finite : Types.Finite_d standard_m P := by
-    apply Types.finite_instances_m standard_m (signed_bit_m p Y)
+    refine_balance [Types.finite_instances_m]
     intro k
     obtain_dep ⟨v, _, digits⟩ := StdBit.pack_bits_m (fun i => Y i = true) k
     refine ⟨Numeral.value_l v, fun i hi => (signed_sat_m pa_models_m p (congrFun hp) Y i _).mpr ?_⟩

@@ -33,16 +33,16 @@ noncomputable def interpretation : Interpretation S ℒ where
 
 theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case minimumDifference =>
+  refine update_m SyntaxEncode.function_roundtrip [.minimumDifference]
+    (PureSequenceStage.functional hℳ) ?_ ?_
+  · rfl
+  · intro args
     cases args with | cons relation tail =>
     cases tail with | cons carrier tail =>
     cases tail with | cons first tail =>
     cases tail with | cons second tail =>
     cases tail
-    exact PureMinimumDifference.functional hℳ relation carrier first second
-  all_goals exact PureSequenceStage.functional hℳ _ args
+    balance [PureMinimumDifference.functional]
 
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
@@ -56,7 +56,7 @@ theorem transfer_from_sequence {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mo
     (args : Values (expansion hℳ).model.Carrier parameters) :
     spec.satisfies (templateEnv args : Env (PureSequenceStage.expansion hℳ).model [] parameters) ↔
       spec.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureSequenceStage.realizes hℳ) _ (realizes hℳ) spec hTranslate args
+  balance [transfer_regraph, PureSequenceStage.realizes hℳ, realizes hℳ]
 
 /-- 其余函数仍实现同一纯图；用图的唯一性比较选择值。 -/
 theorem function_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
@@ -64,7 +64,10 @@ theorem function_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureSequenceStage.expansion hℳ).function symbol args := by
   have hGraph : interpretation.function symbol = PureSequenceStage.interpretation.function symbol := by
-    cases symbol <;> first | rfl | exact False.elim (hSymbol rfl)
+    refine outside_m SyntaxEncode.function_roundtrip
+      (changed := fun f => decide (f = .minimumDifference)) ?_ symbol ?_
+    · rfl
+    · simp [hSymbol]
   exact function_regraph _ _ _ _ (PureSequenceStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
 
 theorem relation_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
@@ -99,65 +102,5 @@ theorem definition_instance_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theo
     ((PureMinimumDifference.specification_correct (expansion hℳ).model
       (relation.eval env) (carrier.eval env) (first.eval env) (second.eval env) (output.eval env)).trans
         (PureMinimumDifference.specification_eval env relation carrier first second output).symm)
-
-/-- 前三项有界收集规格在新模型中保持。 -/
-theorem bounded_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : PureBoundedDefinitions.Primitive symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) (output : Carrier ℳ) :
-    FunctionSpecification (expansion hℳ) symbol ((PureBoundedDefinitions.specification primitive)) args output := by
-  have hSymbol : symbol ≠ .minimumDifference := by cases primitive <;> intro h <;> cases h
-  rw [FunctionSpecification, function_preserved hℳ symbol hSymbol args]
-  apply (PureSequenceStage.bounded_specification hℳ primitive args output).trans
-  apply transfer_from_sequence hℳ
-  cases primitive <;> rfl
-
-theorem finite_sequence_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (source output : Carrier ℳ) :
-    FunctionSpecification (expansion hℳ) .finiteSequenceSpace
-      ((Nonlogical.BasicSetTheory.finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here))) (.cons source .nil) output := by
-  rw [FunctionSpecification, function_preserved hℳ .finiteSequenceSpace (by intro h; cases h)]
-  exact (PureSequenceStage.finite_sequence_specification hℳ source output).trans
-    (transfer_from_sequence hℳ _ rfl (.cons output (.cons source .nil)))
-
-theorem filter_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : PureSequenceFilters.Primitive symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) (output : Carrier ℳ) :
-    FunctionSpecification (expansion hℳ) symbol ((PureSequenceFilters.specification primitive)) args output := by
-  have hSymbol : symbol ≠ .minimumDifference := by cases primitive <;> intro h <;> cases h
-  rw [FunctionSpecification, function_preserved hℳ symbol hSymbol args]
-  apply (PureSequenceStage.filter_specification hℳ primitive args output).trans
-  apply transfer_from_sequence hℳ
-  cases primitive <;> rfl
-
-theorem omega_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (source seed recursion output : Carrier ℳ) :
-    FunctionSpecification (expansion hℳ) .omegaRecursiveSequence (PureSequenceStage.omegaSpec) (.cons source (.cons seed (.cons recursion .nil))) output := by
-  rw [FunctionSpecification, function_preserved hℳ .omegaRecursiveSequence (by intro h; cases h)]
-  exact (PureSequenceStage.omega_specification hℳ source seed recursion output).trans
-    (transfer_from_sequence hℳ _ rfl (.cons output (.cons source (.cons seed (.cons recursion .nil)))))
-
-theorem inherited_round_one {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
-    (primitive : PureRoundOneRelations.Primitive symbol) :
-    interpretation.relation symbol = openFormula interpretation (PureRoundOneRelations.condition primitive) := by
-  cases primitive <;> rfl
-
-theorem inherited_natural {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
-    (primitive : PureNaturalRelations.Primitive symbol) :
-    interpretation.relation symbol = openFormula interpretation (PureNaturalRelations.condition primitive) := by
-  cases primitive <;> rfl
-
-theorem round_one_definition_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
-    (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) :=
-  realizes_definition (expansion hℳ) (realizes hℳ) symbol (PureRoundOneRelations.condition primitive)
-    (inherited_round_one primitive) args
-
-theorem natural_definition_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureNaturalRelations.Primitive symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
-    (expansion hℳ).relation symbol args ↔ (PureNaturalRelations.condition primitive).satisfies (templateEnv args) :=
-  realizes_definition (expansion hℳ) (realizes hℳ) symbol (PureNaturalRelations.condition primitive)
-    (inherited_natural primitive) args
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureDifferenceStage

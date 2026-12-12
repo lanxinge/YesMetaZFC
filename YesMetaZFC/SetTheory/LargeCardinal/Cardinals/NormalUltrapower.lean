@@ -138,7 +138,7 @@ theorem nu_image_member_l (proper : FilterZF.Proper_d (ℳ := M) U)
     nu_member_d I hU q r ↔ M.mem x y := by
   obtain ⟨f, hf, rfl⟩ := hx
   obtain ⟨g, hg, rfl⟩ := hy
-  exact nu_const_atom_l I hU proper hf hg
+  balance [nu_const_atom_l]
 
 noncomputable def nu_structure_l (hZF : M.Models ZF) : Structure.{u} where
   Domain := Nu_raw_m I hU

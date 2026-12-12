@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.WeakAnswer
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.WeakBranch
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.SystemSyntax
 
 /-! # 原树枝、带标号系统与规范极限的纯公式
 
@@ -24,29 +25,6 @@ theorem it_branch_sat_l (hE : Extensional M) {d} (η : Env M d) (α T B : Term d
   simp (disch := assumption) only [it_branch_read_l, It_branch_native_d]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.subset, h.chain, h.down, h.cofinal⟩⟩
 
-set_predicate It_tag_native_d / it_tag_m (B Q A p R) in M satisfies it_tag_read_l :=
-  ⟪(∀ u, u ∈ A ↔ ∃ i x, i ∈ B ∧ eb_pair(u, i, x) ∧ Ep_at_d(Q, i, x)) ∧
-    Fn0_d(A, B, p) ∧
-    (∀ u i x, eb_pair(u, i, x) → (esp_entry(u, i, p) ↔ u ∈ A)) ∧
-    (∀ u v, esp_entry(u, v, R) ↔ u ∈ A ∧ v ∈ A ∧
-    (∃ i x y, eb_pair(u, i, x) ∧ eb_pair(v, i, y) ∧ Ep_rel_d(Q, i, x, y)))⟫
-
-theorem it_tag_sat_l (hE : Extensional M) {d} (η : Env M d) (B Q A p R : Term d) :
-    Formula.satisfies η (it_tag_m B Q A p R) ↔ It_tag_d (B.eval η) (Q.eval η) (A.eval η) (p.eval η) (R.eval η) := by
-  simp (disch := assumption) only [it_tag_read_l, It_tag_native_d]
-  exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.nodes, h.projection, h.index, h.relations⟩⟩
-
-set_predicate It_system_native_d / it_system_m (B L Q G A p H R) in M satisfies it_system_read_l :=
-  ⟪it_tag_sat_l(B, Q, A, p, R) ∧ di_system_sat_l(B, L, A, p, H, R) ∧
-    (∀ u v i j x y, eb_pair(u, i, x) → eb_pair(v, j, y) →
-    (esp_entry(u, v, H) ↔ u ∈ A ∧ v ∈ A ∧ It_arrow_d(G, i, j, x, y)))⟫
-
-theorem it_system_sat_l (hE : Extensional M) {d} (η : Env M d) (B L Q G A p H R : Term d) :
-    Formula.satisfies η (it_system_m B L Q G A p H R) ↔
-      It_system_d (B.eval η) (L.eval η) (Q.eval η) (G.eval η) (A.eval η) (p.eval η) (H.eval η) (R.eval η) := by
-  simp (disch := assumption) only [it_system_read_l, It_system_native_d]
-  exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.tags, h.system, h.arrows⟩⟩
-
 variable (K : M.Models KP) in
 set_predicate It_embedding_native_d / it_embedding_m (ω B Q G a N W P) in M using (kp_pair_l K), K.1 satisfies it_embedding_read_l :=
   ⟪smdl_sat_l(a, N, W) ∧ esp_function(P) ∧ esp_domain(B, P) ∧
@@ -65,8 +43,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem it_embedding_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
     Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
-      It_embedding_d I (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) :=
-  it_embedding_kp_sat_l (ZF.modelsKP hZF) η ω B Q G a N W P
+      It_embedding_d I (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
+  balance [it_embedding_kp_sat_l]
 
 variable (K : M.Models KP) in
 set_predicate It_cone_native_d / it_cone_m (ω B Q G a N W P) in M using K, K.1 satisfies it_cone_read_l :=
@@ -81,8 +59,8 @@ theorem it_cone_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N W P 
 
 theorem it_cone_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
     Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
-      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) :=
-  it_cone_kp_sat_l (ZF.modelsKP hZF) η ω B Q G a N W P
+      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
+  balance [it_cone_kp_sat_l]
 
 set_predicate Wi_limit_native_d / wi_limit_m (ω B Q G c N W P) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies wi_limit_read_l :=
   ⟪∃ L A p H R r, it_system_sat_l(B, L, Q, G, A, p, H, R) ∧

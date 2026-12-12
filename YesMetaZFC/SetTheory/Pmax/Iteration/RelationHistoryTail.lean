@@ -63,7 +63,7 @@ theorem il_ordinal_tail_l (Z : M.Models ZF) {α γ k z : M.Domain} (oγ : M.IsOr
     (val δ γ).mpr ⟨endβ.predecessor_mem,addδ⟩⟩
   · intro u j uj
     obtain_dep ⟨hu,hj⟩ := (val u j).mp uj
-    exact ZF.ordinalAddition_left_eq_or_mem Z I (oβ.mem hu) hj
+    balance [ZF.ordinalAddition_left_eq_or_mem, oβ.mem]
   · intro j hj later
     rcases later with rfl | h
     · exact ⟨z,(fn.bound_l root).1,root⟩

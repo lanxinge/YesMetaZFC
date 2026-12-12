@@ -152,7 +152,7 @@ theorem cs_stage_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : En
   obtain_dep ⟨A, ha, hy⟩ := hy
   obtain_dep ⟨B, hb, hz⟩ := hz
   have he := jh_value_unique_l hM ha hb; subst B
-  exact cp_eval_unique_l (KPi.models_iff_l.mp hM).1.1 p _ hy hz
+  balance [cp_eval_unique_l, (KPi.models_iff_l.mp hM).1.1]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Stage
@@ -240,9 +240,8 @@ theorem cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, e, ha, he, hy, ty, hb⟩ := hy
   obtain_dep ⟨b, f, hbo, hf, hz, tz, hc⟩ := hz
-  rcases Structure.IsOrdinal.trichotomy hKP.1 ha hbo (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP a b) with h | h | h
-  · have h := hKP.1.eq_of_same_members a b h; subst b
+  rcases KP.ordinal_trichotomy_l hKP ha hbo with h | h | h
+  · subst b
     exact cs_stage_unique_l hM hy hz
   · have h := cs_stage_unique_l hM hy (hc a h)
     exact (ty.elim (fun t ht => hf t (h ▸ ht))).elim

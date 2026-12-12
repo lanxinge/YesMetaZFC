@@ -35,7 +35,7 @@ theorem term_congr (hF : Fn_respects 𝔹 ℳ) {b f s c} {ρ τ : Env 𝔹 ℳ b
   cases t with
   | bvar i => exact h.1 i
   | fvar i => exact h.2 i
-  | app a ts => exact hF a c _ _ (arguments_congr hF h ts)
+  | app a ts => balance [hF, arguments_congr]
 
 theorem arguments_congr (hF : Fn_respects 𝔹 ℳ) {b f ss c} {ρ τ : Env 𝔹 ℳ b f}
     (h : Env_rel 𝔹 ℳ c ρ τ) (ts : Arguments σ b f ss) : Args_rel 𝔹 ℳ c (ts.eval ρ) (ts.eval τ) := by
@@ -98,11 +98,10 @@ theorem value_congr (L : BV_laws 𝔹.toBA_alg ℳ) {b f c} (φ : Formula σ b f
   | truth => exact 𝔹.agree_refl _ _
   | rel r ts =>
       rw [value_rel, value_rel]
-      exact L.rel r c _ _ (arguments_congr 𝔹.toBA_alg ℳ L.fn h ts)
+      balance [L.rel, arguments_congr, L.fn]
   | equal t t' =>
       rw [value_equal, value_equal]
-      exact L.toEQ_laws.eq_agree (term_congr 𝔹.toBA_alg ℳ L.fn h t)
-        (term_congr 𝔹.toBA_alg ℳ L.fn h t')
+      balance [L.toEQ_laws.eq_agree, term_congr, L.fn]
   | neg φ ih => exact 𝔹.agree_neg (ih _ _ h)
   | conj φ ψ ih ik => exact 𝔹.agree_meet (ih _ _ h) (ik _ _ h)
   | disj φ ψ ih ik => exact 𝔹.agree_join (ih _ _ h) (ik _ _ h)

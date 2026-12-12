@@ -84,8 +84,7 @@ structure OrderedPairConvention where
 namespace OrderedPairConvention
 @[simp] theorem code_freeClosed (𝒞 : OrderedPairConvention)
     {depth : Nat} (pair left right : Term depth) (hPair : pair.freeSupport = []) (hLeft : left.freeSupport = []) (hRight : right.freeSupport = []) :
-    (𝒞.code pair left right).FreeClosed :=
-  𝒞.freeClosed_code pair left right hPair hLeft hRight
+    (𝒞.code pair left right).FreeClosed := by balance [𝒞.freeClosed_code]
 end OrderedPairConvention
 namespace Formula
 /-- 纸面命题 `(left, right) ∈ relation` 的项目语法。 -/

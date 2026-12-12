@@ -188,14 +188,8 @@ theorem cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   let z₀ := ZFC.models_zf_l zX
   let i := j ∘ e
   have ii : Function.Injective i := ji.comp ei
-  have ifull a x : F.mem x (i a) ↔ ∃ b, M.mem b a ∧ i b = x := by
-    constructor
-    · intro hx
-      obtain ⟨y,hy,rfl⟩ := (jf (e a) x).mp hx
-      obtain ⟨b,hb,rfl⟩ := (ef a y).mp hy
-      exact ⟨b,hb,rfl⟩
-    · rintro ⟨b,hb,rfl⟩
-      exact (jf _ _).mpr ⟨e b,(ef _ _).mpr ⟨b,hb,rfl⟩,rfl⟩
+  have ifull a x : F.mem x (i a) ↔ ∃ b, M.mem b a ∧ i b = x :=
+    image_full_comp_l e j ef jf a x
   have old a (ha : M.mem a W) : F.mem (i a) X :=
     keep _ ((image_member_l j ji jf).mpr (fixed _ ((image_member_l e ei ef).mpr ha)))
   obtain_dep ⟨c',S',src',th⟩ := zc_inaccessible_l hZFC h.omega above reg strong h.rank
@@ -227,8 +221,7 @@ theorem cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   let ν₀ : (rt_model_l X nx).Domain := ⟨j ν',νX⟩
   let ξ₀ : (rt_model_l X nx).Domain := ⟨i ξ,old ξ ξW⟩
   let w₀ : (rt_model_l X nx).Domain := ⟨i ω,old ω wW⟩
-  have hwF := image_omega_l (hEN := zF.1) i ii ifull Z (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zF)) h.omega
-    (fun S => KP.difference_exists_d (ZF.modelsKP zF) S (i ω))
+  have hwF := image_omega_kp_l i ii ifull Z (ZF.modelsKP zF) h.omega
   have ξF := image_ordinal_l i ii ifull Z.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zF)) (reg.1.1.mem ξm)
   obtain_dep ⟨δ₀,δreg,ωδ,νδ,ξδ⟩ := cs_height_above_l zX (rt_omega_l trX nx zF.1 w₀ hwF)
     (rt_ordinal_l trX nx ν₀ νF) (rt_ordinal_l trX nx ξ₀ ξF)

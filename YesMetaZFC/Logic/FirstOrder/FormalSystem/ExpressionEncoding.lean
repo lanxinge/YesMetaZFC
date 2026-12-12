@@ -37,22 +37,6 @@ noncomputable def syntax_set_levy_bound : Formula.LevyBound signature where
   relation := RelationSymbol.membership
   domains := by rfl
 
-@[simp] private theorem substituteMapped_boundId_weakenBound
-    {bound sourceFree targetFree : SetContext}
-    (introduced : SetSort)
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
-    {sort : SetSort} (term : Term signature bound sourceFree sort) :
-    (term.weakenBound introduced).substituteMapped
-        VariableSubstitution.boundId
-        (VariableSubstitution.weakenBound introduced τ) =
-      (term.substituteMapped VariableSubstitution.boundId τ).weakenBound
-        introduced := by
-  simpa [VariableSubstitution.liftBound] using
-    (Term.substituteMapped_weakenBound introduced
-      (VariableSubstitution.boundId :
-        VariableSubstitution signature bound bound targetFree)
-      τ term)
-
 /-! ## 公共标签 -/
 
 inductive SyntaxCodeKind where
@@ -827,6 +811,15 @@ noncomputable def free_variable_occurs_definition_instance {bound free : SetCont
 
 /-! ## 替换自然性快路径 -/
 
+private theorem free_weaken_m {b f g : SetContext}
+    (τ : VariableSubstitution signature f b g) (x : SetTerm b f) :
+    (x.weakenBound SetSort.set).substituteFree (VariableSubstitution.weakenBound SetSort.set τ) =
+      (x.substituteFree τ).weakenBound SetSort.set := by
+  simpa [Term.substituteFree, Substitution.free_map, Term.substitute,
+    VariableSubstitution.liftBound] using
+    (Term.substituteMapped_weakenBound SetSort.set
+      (VariableSubstitution.boundId : VariableSubstitution signature b b g) τ x)
+
 @[simp] theorem syntax_transform_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
     (τ : VariableSubstitution signature sourceFree bound targetFree)
@@ -839,30 +832,19 @@ noncomputable def free_variable_occurs_definition_instance {bound free : SetCont
         (depth.substituteFree τ) (variableIndex.substituteFree τ)
         (replacement.substituteFree τ) (source.substituteFree τ)
         (target.substituteFree τ) := by
-  simp [syntax_transform_definition_instance, syntax_transform_condition,
+  simp only [subst_free, Term.weakenFree_weakenBound, free_weaken_m,
+    Formula.LevyBound.boundedExists, Formula.LevyBound.membership, syntax_set_levy_bound,
+    syntax_transform_definition_instance, syntax_transform_condition,
     syntax_transform_scope_condition, term_transform_scope_condition,
     term_list_transform_scope_condition, formula_transform_scope_condition,
     syntax_transform_shape_condition, term_transform_shape_condition,
     free_variable_transform_condition, bound_variable_transform_condition,
     constant_transform_condition, application_transform_condition,
-    term_list_transform_shape_condition,
-    term_list_cons_transform_condition,
-    formula_transform_shape_condition,
-    binary_formula_transform_condition,
-    predicate_formula_transform_condition,
-    negation_formula_transform_condition,
-    implication_formula_transform_condition,
-    universal_formula_transform_condition,
-    syntax_set_levy_bound, Formula.LevyBound.boundedExists,
-    Formula.LevyBound.membership_substituteMapped,
-    substituteMapped_boundId_weakenBound,
-    term_weaken_free_two, term_weaken_free_four,
-    structural_list_code_term, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteFree,
-    Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree]
-  repeat' constructor
+    term_list_transform_shape_condition, term_list_cons_transform_condition,
+    formula_transform_shape_condition, binary_formula_transform_condition,
+    predicate_formula_transform_condition, negation_formula_transform_condition,
+    implication_formula_transform_condition, universal_formula_transform_condition,
+    term_weaken_free_two, term_weaken_free_four, structural_list_code_term] <;> rfl
 
 @[simp] theorem free_variable_occurs_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
@@ -873,21 +855,12 @@ noncomputable def free_variable_occurs_definition_instance {bound free : SetCont
       free_variable_occurs_definition_instance
         (kind.substituteFree τ) (variableIndex.substituteFree τ)
         (code.substituteFree τ) := by
-  simp [free_variable_occurs_definition_instance,
-    free_variable_occurs_condition,
-    term_free_variable_occurs_condition,
-    term_list_free_variable_occurs_condition,
-    formula_free_variable_occurs_condition,
-    binary_formula_free_variable_occurs_condition,
-    predicate_formula_free_variable_occurs_condition,
-    unary_formula_free_variable_occurs_condition,
-    implication_free_variable_occurs_condition,
-    term_weaken_free_two, term_weaken_free_three, structural_list_code_term,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree]
-  repeat' constructor
+  simp only [subst_free, free_variable_occurs_definition_instance, free_variable_occurs_condition,
+    term_free_variable_occurs_condition, term_list_free_variable_occurs_condition,
+    formula_free_variable_occurs_condition, binary_formula_free_variable_occurs_condition,
+    predicate_formula_free_variable_occurs_condition, unary_formula_free_variable_occurs_condition,
+    implication_free_variable_occurs_condition, term_weaken_free_two, term_weaken_free_three,
+    structural_list_code_term] <;> rfl
 
 /-! ## 面向逻辑层的规范入口 -/
 

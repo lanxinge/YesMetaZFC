@@ -19,7 +19,7 @@ theorem pn_triple_unique_l (hE : Extensional M) {v w a h c : M.Domain}
   obtain_dep ⟨p, hp, hv⟩ := hv
   obtain_dep ⟨q, hq, hw⟩ := hw
   have he := kpair_unique_l M hE hp hq; subst q
-  exact kpair_unique_l M hE hv hw
+  balance [kpair_unique_l]
 
 noncomputable def Pn_proj_d (i : Fin 3) (T v x : M.Domain) : Prop := ∃ a, M.mem a T ∧ ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧
   Rd_triple_d v a h c ∧ x = Fin.cases a (Fin.cases h (fun _ => c)) i

@@ -43,29 +43,28 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) w
   function symbol args output := by
     change (PureRelatedStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues interpretation args))) ↔ _
     exact (PureValueOperator.realizes hℳ).function symbol args output
-  relation symbol args := by
-    cases symbol
-    case termValue =>
-      cases args with | cons carrier tail0 =>
-      cases tail0 with | cons interpretation tail1 =>
-      cases tail1 with | cons symbols tail2 =>
-      cases tail2 with | cons assignment tail3 =>
-      cases tail3 with | cons code tail4 =>
-      cases tail4 with | cons result tail5 =>
-      cases tail5
-      exact term_graph_correct hℳ carrier interpretation symbols assignment code result
-    case termListValue =>
-      cases args with | cons carrier tail0 =>
-      cases tail0 with | cons interpretation tail1 =>
-      cases tail1 with | cons symbols tail2 =>
-      cases tail2 with | cons assignment tail3 =>
-      cases tail3 with | cons length tail4 =>
-      cases tail4 with | cons code tail5 =>
-      cases tail5 with | cons result tail6 =>
-      cases tail6
-      exact list_graph_correct hℳ carrier interpretation symbols assignment length code result
-    all_goals
-      exact (PureValueOperator.realizes hℳ).relation _ args
+  relation := by
+    refine update_m SyntaxEncode.relation_roundtrip [.termValue, .termListValue]
+      (PureValueOperator.realizes hℳ).relation ?_ ?_
+    · rfl
+    · refine ⟨?_, ?_⟩ <;> intro args
+      · cases args with | cons carrier tail0 =>
+        cases tail0 with | cons interpretation tail1 =>
+        cases tail1 with | cons symbols tail2 =>
+        cases tail2 with | cons assignment tail3 =>
+        cases tail3 with | cons code tail4 =>
+        cases tail4 with | cons result tail5 =>
+        cases tail5
+        balance [term_graph_correct]
+      · cases args with | cons carrier tail0 =>
+        cases tail0 with | cons interpretation tail1 =>
+        cases tail1 with | cons symbols tail2 =>
+        cases tail2 with | cons assignment tail3 =>
+        cases tail3 with | cons length tail4 =>
+        cases tail4 with | cons code tail5 =>
+        cases tail5 with | cons result tail6 =>
+        cases tail6
+        balance [list_graph_correct]
 
 noncomputable def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
     (family : 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>
@@ -89,16 +88,16 @@ theorem parameters_preserved (𝒩 : Structure.{0,0,0,x} S)
 theorem family_relations_actual (hℳ : Theory.Models ℳ theory) (symbol : RelationSymbol)
     (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
     sourceFamilyRelations (E hℳ).model (state hℳ) symbol args ↔ valueRelations hℳ symbol args := by
-  cases symbol
-  case termValue =>
-    match args with
-    | .cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))) =>
-      exact source_relations_actual hℳ (state hℳ carrier interpretation symbols assignment) .termValue (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))))
-  case termListValue =>
-    match args with
-    | .cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))) =>
-      exact source_relations_actual hℳ (state hℳ carrier interpretation symbols assignment) .termListValue (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))))
-  all_goals rfl
+  revert symbol
+  refine rel_iff_m selected ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_⟩ <;> intro args
+    · match args with
+      | .cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))) =>
+        exact source_relations_actual hℳ (state hℳ carrier interpretation symbols assignment) .termValue (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))))
+    · match args with
+      | .cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))) =>
+        exact source_relations_actual hℳ (state hℳ carrier interpretation symbols assignment) .termListValue (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))))
 
 theorem condition_satisfaction (hℳ : Theory.Models ℳ theory) (kind : Kind)
     (carrier interpretation symbols assignment length code result : Carrier ℳ) :

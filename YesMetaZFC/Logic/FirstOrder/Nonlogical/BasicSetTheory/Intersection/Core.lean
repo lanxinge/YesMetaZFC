@@ -81,8 +81,7 @@ noncomputable def intersection_exists {bound free : SetContext}
       intersection_spec (family.weakenFree introduced)
         (candidate.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact intersection_spec_renameMapped
-    (VariableRenaming.weaken introduced) family candidate
+  balance [intersection_spec_renameMapped, VariableRenaming.weaken]
 
 /-- 交集存在式与 free 重命名自然交换。 -/
 @[simp] theorem intersection_exists_renameMapped
@@ -249,16 +248,8 @@ theorem intersection_spec_membership_iff
       (element ∈ₘ candidate) ↔ₘ
         intersection_member_condition family element := by
   have hAt := FirstOrder.Derives.forall_elim element hSpec
-  simpa [intersection_spec, intersection_member_condition,
-    membership_specification, Formula.instantiateFreeTop,
-    Formula.substituteFree, Substitution.free_map,
-    Substitution.instantiateFreeTop, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hAt
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    intersection_spec, intersection_member_condition] using hAt
 
 /-- 参数化公共元素谓词在规范 fresh 元素处直接恢复公共成员条件。 -/
 @[simp] theorem intersection_predicate_atNewest
@@ -329,33 +320,17 @@ theorem intersection_definition_instance_derives
     (family candidate : SetOpenTerm free) :
     Γ ⊢ₘ[intersection_operator_theory]
       intersection_definition_instance family candidate := by
-  let body : SetOpenFormula [SetSort.set, SetSort.set] :=
-    intersection_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := intersection_operator_theory) (Γ := Γ)
+    (intersection_definition_instance
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons family VariableSubstitution.empty)
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[intersection_operator_theory]
-        Formula.fromSentence intersection_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, intersection_definition_axiom,
-    intersection_definition_instance, intersection_spec,
-    intersection_member_condition, set_nonempty_condition,
-    membership_specification, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons candidate (.cons family .nil))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, intersection_definition_instance, intersection_spec,
+    intersection_member_condition, set_nonempty_condition] using hInstance
 
 /-- 二元交定义公理可在任意两个集合项处实例化。 -/
 theorem binary_intersection_definition_instance_derives
@@ -363,32 +338,17 @@ theorem binary_intersection_definition_instance_derives
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[binary_intersection_operator_theory]
       binary_intersection_definition_instance left right := by
-  let body : SetOpenFormula [SetSort.set, SetSort.set] :=
-    binary_intersection_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := binary_intersection_operator_theory) (Γ := Γ)
+    (binary_intersection_definition_instance
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons right
-      (VariableSubstitution.cons left VariableSubstitution.empty)
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[binary_intersection_operator_theory]
-        Formula.fromSentence binary_intersection_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, binary_intersection_definition_axiom,
-    binary_intersection_definition_instance,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons right (.cons left .nil))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, binary_intersection_definition_instance] using
+    hInstance
 
 /-- 从族中一个成员分离公共元素，与直接交集规格等价。 -/
 theorem intersection_separation_spec_iff_of_mem
@@ -467,17 +427,9 @@ theorem intersection_spec_implies_exists
         intersection_exists family := by
   apply FirstOrder.Derives.imp_intro
   apply FirstOrder.Derives.exists_intro candidate
-  simpa [intersection_exists, intersection_spec,
-    intersection_member_condition, membership_specification,
-    Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    intersection_exists, intersection_spec,
+    intersection_member_condition] using
     (FirstOrder.Derives.assumption (T := T) List.mem_cons_self :
       intersection_spec family candidate :: Γ ⊢ₘ[T]
         intersection_spec family candidate)
@@ -489,8 +441,7 @@ theorem intersection_spec_implies_exists
     (intersection_exists family).weakenFree introduced =
       intersection_exists (family.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact intersection_exists_renameMapped
-    (VariableRenaming.weaken introduced) family
+  balance [intersection_exists_renameMapped, VariableRenaming.weaken]
 
 /-- 已知族中一个成员时，分离构造给出交集存在。 -/
 theorem intersection_exists_of_member

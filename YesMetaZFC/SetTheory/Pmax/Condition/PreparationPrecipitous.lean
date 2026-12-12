@@ -50,7 +50,7 @@ private theorem co_check_table_hchi_l {ω η χ H X b W G : M.Domain} (hw : M.Is
     intro p hp
     obtain_dep ⟨y,r,yx,cr,code⟩ := rows hp
     exact ZFC.h_kpair_l CM hw reg wχ hH code ((read y).mp (ih y yx) (tr x xX y yx) r cr) bH
-  apply ZFC.h_small_closed_l I CM hw reg wχ hH _ ηχ size
+  refine_balance [ZFC.h_small_closed_l]
   intro s hs
   obtain_dep ⟨x,xX,cs⟩ := (tab.1 s).mp hs
   exact (read x).mp (check_ind_l M Z φ ρ step x) xX s cs
@@ -79,7 +79,7 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨W,G,tab⟩ := check_image_exists_l Z b X
   have tr : M.TransitiveSet X := fun x hx y hy => (hX y).mpr (.inl (by
     rcases (hX x).mp hx with xη | rfl
-    · exact reg.isCardinal.1.transitive x xη y hy
+    · balance [reg.isCardinal.1.transitive]
     · exact hy))
   have supp : Supp_d M B W := fun s hs p hp => by
     obtain_dep ⟨x,hx,cx⟩ := (tab.1 s).mp hs
@@ -318,7 +318,7 @@ theorem co_lcoll_precipitous_l {ω κ η V B R b : M.Domain}
   have dv₀ := check_map_change_l O Z g pg bg d dv
   have de x : d x = e x := by
     obtain_dep ⟨c,cc,_,_⟩ := zf_check_l M Z bB x
-    exact qval_unique_l (dv₀ x c cc) (ev x c cc)
+    balance [qval_unique_l, (dv₀ x c cc), ev]
   have je x : j (a x) = e x := (ground x).trans (de x)
   have ns₁ := earlier δ B₀ R₀ rδ.isCardinal.1 νδ early
   have nsName := lcoll_nice_sub_name_l Z bB₀ ns₁
@@ -349,7 +349,7 @@ theorem co_lcoll_precipitous_l {ω κ η V B R b : M.Domain}
     obtain_dep ⟨x',vx'⟩ := name_value_l (R := R) (z := B) (U := G) (mono.2.2.2.2 τ (qval_name_l vx))
     have eqv : j x = x' := value τ x x' vx vx'
     rw [je,eqv,js]
-    exact exactRow m V₀ β τ x' mω mV (sub β βδ) βτ vx'
+    balance [exactRow, (sub β βδ)]
   obtain_dep ⟨T,branch⟩ := co_reflected_partition_branch_l CD ZE wa ka sp add rH model lf
     (fun n Y edge => ⟨(read n Y edge).1.1,(read n Y edge).2.1⟩) j ji jf keep ns' seq' exactRows
   exact ⟨T,je ω ▸ branch⟩
@@ -388,7 +388,7 @@ theorem co_levy_ma_order_precipitous_l {ω κ η C S : M.Domain} (wd : Woodin_d 
     (ccc_exists_m_freeClosed _ _ rfl rfl) (ord_env_l M a T) ξ
     (Fin.cases (ev _ _ ca) (fun _ => vt))).mp ⟨b,bg,ccc⟩
   obtain_dep ⟨ω',w',cd⟩ := (ccc_exists_sat_l I₀ C₀.1 ξ .newest (.bound 1)).mp sat
-  have wEq : ω' = e ω := C₀.1.eq_of_same_members _ _ (fun x => ⟨w'.2 _ wE.1 x,wE.2 _ w'.1 x⟩)
+  have wEq : ω' = e ω := w'.eq_l C₀.1 wE
   have cccJ : Ccc_d E₀ I₀ (e ω) (e η) J (e η) := by
     intro A ant
     have antD : Antichain_d E₀ (e η) D (e η) A := by

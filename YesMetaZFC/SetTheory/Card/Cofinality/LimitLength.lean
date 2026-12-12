@@ -169,7 +169,7 @@ theorem hasCofinalOrdinalSequence_self
         ⟨larger, hLarger, hValueLarger⟩
       exact ⟨larger, hLarger, hValueLarger⟩
     · rintro ⟨member, hMember, hValueMember⟩
-      exact hα.1.transitive member hMember value hValueMember
+      balance [hα.1.transitive]
   refine ⟨identity, hα, hIncreasing, ?_, ?_⟩
   · exact ⟨hα.1, hOrdinalValued, α, hRange, hUnion⟩
   · intro index hIndex value hValue

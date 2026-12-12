@@ -54,10 +54,12 @@ noncomputable def interpretation : Interpretation S ℒ where
     | symbol => PureSetStage.interpretation.relation symbol
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case finiteUniverse => cases args; exact universe_functional hℳ
-  all_goals exact PureSetStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip [.finiteUniverse]
+    (PureSetStage.functional hℳ) ?_ ?_
+  · rfl
+  · intro args
+    cases args
+    exact universe_functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
@@ -72,7 +74,7 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureSetStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureSetStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureSetStage.realizes hℳ, realizes hℳ]
 
 theorem universe_specification (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .finiteUniverse (universeSpec) .nil output :=
@@ -85,8 +87,8 @@ theorem universe_axiom (hℳ : Theory.Models ℳ theory) :
   (universe_specification hℳ _).mp rfl
 theorem hereditary_definition (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
     (expansion hℳ).relation .isHereditarilyFinite (.cons input .nil) ↔
-      hereditaryCondition.satisfies (templateEnv (.cons input .nil) : Env (expansion hℳ).model [] [s]) :=
-  realizes_definition (expansion hℳ) (realizes hℳ) .isHereditarilyFinite hereditaryCondition rfl (.cons input .nil)
+      hereditaryCondition.satisfies (templateEnv (.cons input .nil) : Env (expansion hℳ).model [] [s]) := by
+  balance [realizes_definition, realizes, Eq.refl]
 theorem hereditary_instance (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (expansion hℳ).model bound free) (input : Term S bound free s) :
     (Nonlogical.BasicSetTheory.hereditarily_finite_definition_instance input).satisfies env :=

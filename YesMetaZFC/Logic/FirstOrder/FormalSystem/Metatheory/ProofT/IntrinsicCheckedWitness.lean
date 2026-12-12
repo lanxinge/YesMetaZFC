@@ -76,11 +76,7 @@ theorem witness_sequences_of_code_body
       (FirstOrder.Derives.conj_elim_right hBody)
   have hPair :=
     FirstOrder.Derives.conj_elim_left hPairAndTerminal
-  exact StructuredWitness.witness_sequences
-    P
-    number sequence certificates formulaCode certificateCode
-    hProofCondition hCertificateCondition
-    hFormulaBound hCertificateBound hPair
+  balance [StructuredWitness.witness_sequences]
 
 /-! ## 总码外层见证消去 -/
 
@@ -243,7 +239,7 @@ theorem code_condition_two_outer_elim
   extract_lets proofCodeOne conclusionOne proofCodeTwo conclusionTwo proofCodeThree conclusionThree
     proofCodeFour conclusionFour sequence certificates formulaCode certificateCode body bodyThree
     bodyTwo bodyOne openedOne contextOne bodyTwoOpened boundTwo openedTwo at hCase
-  apply code_condition_outer_elim verifier proofCode conclusion result hCode
+  refine_balance [code_condition_outer_elim]
   change contextOne ⊢ₘ[T] result.weakenFree SetSort.set
   have hOpenedOne : contextOne ⊢ₘ[T] openedOne :=
     FirstOrder.Derives.assumption (by simp [contextOne])
@@ -255,9 +251,7 @@ theorem code_condition_two_outer_elim
     simpa only [bodyOne, boundTwo, bodyTwoOpened,
       Formula.openBoundTop_eq_openBoundLast, Term.openBoundTop_eq_openBoundLast,
       bounded_exists_openBoundLast] using hRest
-  apply bounded_exists_elim
-    boundTwo bodyTwoOpened (result.weakenFree SetSort.set) hNext
-  exact hCase
+  balance [bounded_exists_elim]
 
 /-!
 总证明码条件的四层有界存在消去。
@@ -404,7 +398,7 @@ theorem code_condition_four_outer_elim
     contextThree bodySequenceOpened bodyCertificatesOpened bodyFormulaOpened
     proofCodeThreeSequenceOpened proofCodeThreeCertificatesOpened boundFour openedFour contextFour
     at hCase
-  apply code_condition_two_outer_elim verifier proofCode conclusion result hCode
+  refine_balance [code_condition_two_outer_elim]
   change contextTwo ⊢ₘ[T] (result.weakenFree SetSort.set).weakenFree SetSort.set
   have hOpenedTwo : contextTwo ⊢ₘ[T] openedTwo :=
     FirstOrder.Derives.assumption (by simp [contextTwo])
@@ -485,11 +479,7 @@ theorem witness_row_formula_mem_of_code_body
   have hCanonicalPositive : Γ ⊢ₘ[T]
       proof_sequence_graph_term rows ∈ₘ
         seq₊_spaceₘ(syntax_formula_code_set_term) := by
-    apply FirstOrder.Derives.iff_elim_left
-      (membership_left_iff_of_equality
-        sequence (proof_sequence_graph_term rows)
-        (seq₊_spaceₘ(syntax_formula_code_set_term)) hSequenceEquality)
-    exact hSequencePositive
+    balance [FirstOrder.Derives.iff_elim_left, membership_left_iff_of_equality, proof_sequence_graph_term]
   simpa [rows] using
     (row_syntax_formula_mem_of_graph
       P.row_support rows index hIndex hCanonicalPositive)
@@ -538,10 +528,7 @@ theorem witness_terminal_of_code_body
         (proof_sequence_decode (godel_unpair_value number).1))
       (numₘ(number))
       hSequence hTerminal
-  exact terminal_condition_of_conclusion_eq
-    (proof_sequence_graph_term
-      (proof_sequence_decode (godel_unpair_value number).1))
-    (numₘ(number)) conclusion hConclusion hCanonicalTerminal
+  balance [terminal_condition_of_conclusion_eq]
 
 /-- 总证明码的终端不匹配直接推出对象层矛盾。 -/
 theorem code_body_falsum_of_terminal_mismatch

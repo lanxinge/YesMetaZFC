@@ -98,10 +98,8 @@ theorem pair_arguments_substituteMapped
   rw [← Formula.substituteMapped_of_renaming]
   rw [membership_substituteMapped]
   congr 1
-  · exact Term.substituteMapped_of_renaming
-      (VariableRenaming.weaken introduced) element
-  · exact Term.substituteMapped_of_renaming
-      (VariableRenaming.weaken introduced) set
+  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
+  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
 
 /-- 标准有界全称量词 `∀ x ∈ set, body`。 -/
 noncomputable def boundedForall {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)

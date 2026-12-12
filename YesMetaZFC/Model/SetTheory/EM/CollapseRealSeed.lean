@@ -93,7 +93,7 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
       rcases (hst x).mp hq with rfl | rfl
       · exact pair (tr ω ωX i hi) (tr ω ωX i hi) hxX
           (fun x => (hs x).trans ⟨Or.inl,fun h => h.elim id id⟩) (nat i hi) (nat i hi)
-      · exact pair (tr ω ωX i hi) (tr ω ωX j hj) hxX ht (nat i hi) (nat j hj)
+      · balance [pair, tr, nat]
     · obtain_dep ⟨i,hi,j,hj,ij⟩ := (realFn r hr).1 p hp
       exact ((kpair_union_l M ij x).mp ⟨q,hq,hd⟩).elim (fun e => nat x (e.symm ▸ hi)) (fun e => nat x (e.symm ▸ hj))
   obtain ⟨s,ts⟩ := ZF.tc_exists_l J zX b
@@ -136,8 +136,7 @@ theorem er_real_seed_l (z : M.Models ZF) {ω B S C X k : M.Domain}
   have omega : ∃ a, Rd_entry_d a ω k := er_unique_l z kf.1 elem { code := closedₛ Formula.isOmega .newest }
     Fin.elim0 (fun j => Fin.elim0 j) w (fun y => by
       simp only [schema_read]
-      exact (Formula.satisfies_isOmega_iff ..).trans ⟨fun h => zX.1.eq_of_same_members y w
-          (fun t => ⟨h.2 w space.1.1 t,space.1.2 y h.1 t⟩),fun e => e.symm ▸ space.1⟩)
+      exact (Formula.satisfies_isOmega_iff ..).trans ⟨fun h => h.eq_l zX.1 space.1,fun e => e.symm ▸ space.1⟩)
   have base : ∃ a, Rd_entry_d a B k := er_unique_l z kf.1 elem
     ({ code := closedₛ Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 1) } : UnarySchema 1)
     (fun _ => w) (fun _ => omega) b (fun y => by

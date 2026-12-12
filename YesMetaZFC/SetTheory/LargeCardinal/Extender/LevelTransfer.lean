@@ -183,7 +183,7 @@ theorem Ep_source_d.internal_fiber_l (hZF : M.Models ZF) {ω μ K X R κ L F H f
     (hH : M.mem H X) (levels : Ef_levels_d ω κ H) (fiber : Es_fiber_d (kp_pair_l (ZF.modelsKP hZF)) ω L F H f) :
     ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
   obtain_dep ⟨v, hv, vf⟩ := source.fiber_branch_l hZF branches hL hF hH fiber
-  exact ex_owned_fiber_l hZF source.transitive (source.algebra_l (ZF.modelsKP hZF)) source.omega_mem hκ hL hF countable hH hv levels vf
+  balance [ex_owned_fiber_l, source.transitive, source.algebra_l, ZF.modelsKP]
 
 theorem It_local_d.fiber_l (hZF : M.Models ZF) {ω μ K X R κ L F H f : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (branches : Sc_branch_d ω X) (loc : It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F)
@@ -191,7 +191,7 @@ theorem It_local_d.fiber_l (hZF : M.Models ZF) {ω μ K X R κ L F H f : M.Domai
     ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
   obtain_dep ⟨_, hκ, hL, hF, sat⟩ := (it_local_mem_l (kp_pair_l (ZF.modelsKP hZF)) source.code).mp loc
   have countable := ((Formula.satisfies_conj_iff _ _ _).mp sat).2
-  exact source.internal_fiber_l hZF branches hκ hL hF countable hH levels fiber
+  balance [source.internal_fiber_l]
 
 /-- 节点内部的序数仍是背景序数；不把内部基数性提升到背景。 -/
 theorem It_local_d.ordinals_l (hKP : M.Models KP) {ω X R κ L F : M.Domain}
@@ -720,8 +720,8 @@ theorem It_local_d.source_fiber_l {ω κ K X R K' Y S L F H f : M.Domain}
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (branches : Sc_branch_d ω Y) (loc : It_local_d I ω Y S κ L F)
     (hH : M.mem H X) (levels : Ef_levels_d ω κ H) (fiber : Es_fiber_d I ω L F H f) :
-    ∃ g, M.mem g Y ∧ Ef_fiber_d ω κ H g :=
-  loc.fiber_l hZF owner branches
-    (agree.subset_l.levels_l hZF source owner inside (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).1 hH levels) levels fiber
+    ∃ g, M.mem g Y ∧ Ef_fiber_d ω κ H g := by
+  balance [loc.fiber_l, agree.subset_l.levels_l,
+    (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

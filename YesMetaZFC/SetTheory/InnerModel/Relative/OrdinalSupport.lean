@@ -45,9 +45,8 @@ theorem ja_ordinal_subset_l (hM : M.Models KPi) {S a X : M.Domain}
     have oD : M.IsOrdinal D := KP.ordinal_of_transitive_l hKP
       (fun i hi j hj => (members j).mpr ⟨tr i ((members i).mp hi).1 j hj,((members i).mp hi).2.mem hj⟩)
       (fun i hi => ((members i).mp hi).2)
-    rcases Structure.IsOrdinal.trichotomy hKP.1 ob oD (KP.difference_exists_d hKP)
-        (KP.intersection_exists_d hKP b D) with same | lt | gt
-    · exact (hKP.1.eq_of_same_members _ _ same).symm ▸ hD
+    rcases KP.ordinal_trichotomy_l hKP ob oD with same | lt | gt
+    · exact same.symm ▸ hD
     · exact BC b ((members b).mp lt).1
     · exact (KP.mem_irrefl_d hKP D ((members D).mpr ⟨sub D gt,ob.mem gt⟩)).elim
   · have eq : b = B := hKP.1.eq_of_same_members _ _ fun x =>

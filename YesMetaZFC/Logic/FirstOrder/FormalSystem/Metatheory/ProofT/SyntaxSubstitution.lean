@@ -41,7 +41,7 @@ theorem term_weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetS
     (input.weakenFree introduced).substituteMapped bs fs =
       input.substituteMapped bs (fun entry => fs (.there entry)) := by
   intro sort input
-  exact Term.substituteMapped_weakenFree_tail introduced bs fs input
+  balance [Term.substituteMapped_weakenFree_tail]
 
 theorem arguments_weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
     (bs : VariableSubstitution signature sb tb tf)
@@ -50,7 +50,7 @@ theorem arguments_weakenFree_substitute {sb sf tb tf : SetContext} (introduced :
     (args.weakenFree introduced).substituteMapped bs fs =
       args.substituteMapped bs (fun entry => fs (.there entry)) := by
   intro sort args
-  exact Arguments.substituteMapped_weakenFree_tail introduced bs fs args
+  balance [Arguments.substituteMapped_weakenFree_tail]
 
 
 mutual
@@ -86,7 +86,7 @@ theorem term_weakenBound_substitute {sb sf tb tf : SetContext} (introduced : Set
     (input : Term signature sb sf sort) :
     (input.weakenBound introduced).substituteMapped bs fs =
       input.substituteMapped (fun entry => bs (.there entry)) fs := by
-  exact Term.substituteMapped_weakenBound_tail introduced bs fs input
+  balance [Term.substituteMapped_weakenBound_tail]
 
 theorem closed_term_substitute_id {free bound : SetContext}
     (bs : VariableSubstitution signature [] bound free) {sort : SetSort}
@@ -103,9 +103,15 @@ noncomputable def fvar (index : Nat) : Tree := .node 1 [leaf index]
 
 mutual
 noncomputable def term (bound free : Nat → Tree) : Tree → Tree
-  | .node 0 [.node index []] => bound index
-  | .node 1 [.node index []] => free index
-  | .node 2 (symbol :: args) => .node 2 (symbol :: terms bound free args)
+  | .node 0 xs => match xs with
+    | [.node index []] => bound index
+    | _ => .node 0 xs
+  | .node 1 xs => match xs with
+    | [.node index []] => free index
+    | _ => .node 1 xs
+  | .node 2 xs => match xs with
+    | symbol :: args => .node 2 (symbol :: terms bound free args)
+    | _ => .node 2 xs
   | input => input
 noncomputable def terms (bound free : Nat → Tree) : List Tree → List Tree
   | [] => []
@@ -153,17 +159,35 @@ noncomputable def lift (bound : Nat → Tree) : Nat → Tree
   | i + 1 => shift (bound i)
 
 noncomputable def formula (bound free : Nat → Tree) : Tree → Tree
-  | .node 2 (symbol :: args) => .node 2 (symbol :: terms bound free args)
-  | .node 3 [left, right] => .node 3 [term bound free left, term bound free right]
-  | .node 4 [body] => .node 4 [formula bound free body]
-  | .node 5 [left, right] => .node 5 [formula bound free left, formula bound free right]
-  | .node 6 [left, right] => .node 6 [formula bound free left, formula bound free right]
-  | .node 7 [left, right] => .node 7 [formula bound free left, formula bound free right]
-  | .node 8 [left, right] => .node 8 [formula bound free left, formula bound free right]
-  | .node 9 [body] => .node 9 [formula (lift bound) (fun i => shift (free i)) body]
-  | .node 10 [body] => .node 10 [formula (lift bound) (fun i => shift (free i)) body]
+  | .node 2 xs => match xs with
+    | symbol :: args => .node 2 (symbol :: terms bound free args)
+    | _ => .node 2 xs
+  | .node 3 xs => match xs with
+    | [left, right] => .node 3 [term bound free left, term bound free right]
+    | _ => .node 3 xs
+  | .node 4 xs => match xs with
+    | [body] => .node 4 [formula bound free body]
+    | _ => .node 4 xs
+  | .node 5 xs => match xs with
+    | [left, right] => .node 5 [formula bound free left, formula bound free right]
+    | _ => .node 5 xs
+  | .node 6 xs => match xs with
+    | [left, right] => .node 6 [formula bound free left, formula bound free right]
+    | _ => .node 6 xs
+  | .node 7 xs => match xs with
+    | [left, right] => .node 7 [formula bound free left, formula bound free right]
+    | _ => .node 7 xs
+  | .node 8 xs => match xs with
+    | [left, right] => .node 8 [formula bound free left, formula bound free right]
+    | _ => .node 8 xs
+  | .node 9 xs => match xs with
+    | [body] => .node 9 [formula (lift bound) (fun i => shift (free i)) body]
+    | _ => .node 9 xs
+  | .node 10 xs => match xs with
+    | [body] => .node 10 [formula (lift bound) (fun i => shift (free i)) body]
+    | _ => .node 10 xs
   | input => input
-termination_by input => sizeOf input
+termination_by structural input => input
 
 theorem formula_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
@@ -172,22 +196,20 @@ theorem formula_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
     (input : SetFormula sb sf) :
     formula b f (SyntaxEncode.formula input) = SyntaxEncode.formula (input.substituteMapped bs fs) := by
   induction input generalizing tb tf b f with
-  | falsum => simp only [SyntaxEncode.formula, leaf, formula, Formula.substituteMapped]
-  | truth => simp only [SyntaxEncode.formula, leaf, formula, Formula.substituteMapped]
-  | rel symbol args =>
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    rw [arguments_substitute b f bs fs hb hf args]
-  | equal left right =>
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    rw [term_substitute b f bs fs hb hf left, term_substitute b f bs fs hb hf right]
-  | neg body ih => simp only [SyntaxEncode.formula, formula, Formula.substituteMapped, ih b f bs fs hb hf]
-  | conj left right ihl ihr | disj left right ihl ihr | imp left right ihl ihr | iff left right ihl ihr =>
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped, ihl b f bs fs hb hf, ihr b f bs fs hb hf]
+  | falsum | truth => rfl
+  | rel σ args =>
+    exact congrArg (fun xs => Tree.node 2 (leaf σ.ctorIdx :: xs))
+      (arguments_substitute b f bs fs hb hf args)
+  | equal l r =>
+    exact congr (congrArg (fun x y => Tree.node 3 [x, y]) (term_substitute b f bs fs hb hf l))
+      (term_substitute b f bs fs hb hf r)
+  | neg _ ih => exact congrArg (fun x => Tree.node 4 [x]) (ih b f bs fs hb hf)
+  | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>
+    exact congr (congrArg (fun x y => Tree.node _ [x, y]) (hl b f bs fs hb hf)) (hr b f bs fs hb hf)
   | forallE sort body ih | existsE sort body ih =>
     cases sort
-    simp only [SyntaxEncode.formula, formula, Formula.substituteMapped]
-    congr 2
-    apply ih
+    refine congrArg (fun x => Tree.node _ [x]) (ih (lift b) (fun i => shift (f i))
+      (VariableSubstitution.liftBound SetSort.set bs) (VariableSubstitution.weakenBound SetSort.set fs) ?_ ?_)
     · intro sort entry
       cases entry with
       | here => rfl

@@ -142,9 +142,8 @@ theorem components_unique
   have hFirstPredecessorLength : ℳ.mem firstPredecessor length := (hFirst.length_successor firstPredecessor).mpr (Or.inr fun _ => Iff.rfl)
   have hFirstPredecessorOrdinal : ℳ.IsOrdinal firstPredecessor :=
     hFirst.source.2.1.mem hFirstPredecessorLength
-  have hPredecessorEq : firstPredecessor = secondPredecessor :=
-    SuccessorOf.predecessor_eq hExt hFirstPredecessorOrdinal
-      hFirst.length_successor hSecond.length_successor
+  have hPredecessorEq : firstPredecessor = secondPredecessor := by
+    balance [SuccessorOf.predecessor_eq, hFirst.length_successor, hSecond.length_successor]
   have hPrefixEq : firstPrefixSequence = secondPrefixSequence := by
     subst secondPredecessor
     exact IsRestrictionOf.eq hExt

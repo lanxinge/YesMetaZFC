@@ -54,7 +54,7 @@ theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
       ∀ x, M.mem x X → Rd_entry_d m x f → Rd_entry_d x y R := by
     intro n nw
     apply (holds n).mp
-    refine hw.induction (fun n => φ.denote η n) (ZF.separation_exists_d Z φ η ω) ?_ ?_ n nw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro e he
       have eq := Z.1.eq_of_same_members e z (fun p => iff_of_false (he p) (hz p))
       subst e
@@ -64,8 +64,8 @@ theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
       intro l lw lm x hx lx
       have mw := hw.transitive kp l lw m lm.predecessor_mem
       obtain_dep ⟨c,cX,mc⟩ := d.1.2.1 m mw
-      exact trans x c y hx cX yX (d.2.1 l lw x hx lx) (d.2.1 m mw c cX mc) yb
-        (d.2.2 m mw l lw lm c cX x hx mc lx) ((holds n).mp ih m mw mn c cX mc)
+      balance [trans, (d.2.1 l lw x hx lx), (d.2.1 m mw c cX mc), (d.2.2 m mw l lw lm c cX x hx mc lx),
+        ((holds n).mp ih m mw mn c cX mc)]
   let ξ : Env M 2 := ⟨Fin.cases ω (fun _ => f),fun _ => z⟩
   let ψ : BinarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 2) <|
@@ -88,7 +88,7 @@ theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
   refine_pack ⟨y,g,yX,zy,yb,fn0_of_function_l kp fn,?_,?_⟩
   · intro n nw x hx nx
     obtain_dep ⟨m,mw,mn,mx⟩ := (spec n x).mp ((read n x).mp nx).2
-    exact below n nw m mw mn x hx mx
+    balance [below]
   · intro n _ m _ mn x hx c hc nx mc
     obtain_dep ⟨s,sw,sn,sx⟩ := (spec n x).mp ((read n x).mp nx).2
     obtain_dep ⟨t,tw,tm,tc⟩ := (spec m c).mp ((read m c).mp mc).2
@@ -174,7 +174,7 @@ theorem il_relation_external_wf_l {X R : M.Domain} (wf : WellFounded M.mem) (wel
       exact ih u uv c cu
   refine ⟨fun a => ?_⟩
   obtain_dep ⟨v,_,av⟩ := fn.2.1 a.val a.property
-  exact move v (wf.apply v) a av
+  balance [move, wf.apply]
 
 /-- 整个关系行外部失败时，下降函数属于实际母背景。 -/
 theorem il_external_relation_descent_l {ω X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
@@ -191,7 +191,7 @@ theorem il_external_window_descent_l {ω X R b : M.Domain} (hw : M.IsOmega ω) (
   apply check.mp
   intro well
   let f (x : {x // M.mem x X ∧ Rd_entry_d x b R}) : {x // M.mem x A} := ⟨x.val,(cut x.val).mpr x.property⟩
-  exact bad (InvImage.wf f (il_relation_external_wf_l Z wf well))
+  balance [bad, InvImage.wf, il_relation_external_wf_l]
 
 /-- 一条实际下降函数已排除整个关系行的外部良基性。 -/
 theorem il_descent_not_wf_l {ω c X R f : M.Domain} (hw : M.IsOmega ω) (src : Smdl_d I c X R)

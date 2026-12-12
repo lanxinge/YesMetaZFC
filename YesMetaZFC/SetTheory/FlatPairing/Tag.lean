@@ -67,7 +67,7 @@ theorem Fp_shift_d.injective_l (hE : Extensional M) {ω x u y : M.Domain}
     (h : Fp_shift_d ω x y) (k : Fp_shift_d ω u y) : x = u := by
   have nat := (h.natural_l hE hω).symm.trans (k.natural_l hE hω)
   rcases h with ⟨hx, hy⟩ | ⟨hx, rfl⟩ <;> rcases k with ⟨hu, hy'⟩ | ⟨hu, he⟩
-  · exact Structure.SuccessorOf.predecessor_eq hE (ordinals x hx) hy hy'
+  · balance [Structure.SuccessorOf.predecessor_eq, ordinals]
   · exact (hu (nat.mp hx)).elim
   · exact (hx (nat.mpr hu)).elim
   · exact he

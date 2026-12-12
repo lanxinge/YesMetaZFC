@@ -158,7 +158,7 @@ theorem co_iter_syntax_hc_l {ω Ω HC P L C : M.Domain} (hw : M.IsOmega ω)
   have rh := ZF.h_transitive_l I Z hc n nh r rn
   have fh := ZFC.h_function_l CM hw reg wΩ hc nh ((sfm_letter_function_l kp hw pg prod ops).mono_target_l I
     (ZF.h_transitive_l I Z hc L lH))
-  exact ZFC.h_kpair_l CM hw reg wΩ hc tag fh rh
+  balance [ZFC.h_kpair_l]
 
 variable (e : N.Domain → M.Domain) (ei : Function.Injective e)
 variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)

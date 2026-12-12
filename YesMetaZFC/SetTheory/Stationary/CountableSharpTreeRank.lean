@@ -89,10 +89,8 @@ theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr 
     obtain_dep ⟨p,v,hp,cv,vt⟩ := kg t
     exact ((eg t.val).unique_l O Z g ⟨p.val,v.val,hp,
       image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 cv,values v _ vt⟩).symm
-  have wL := image_omega_l (hEN := ZL.1) k ki kf ZN (internal_foundation_l O₀ ZN h) wN
-    (fun D => KP.difference_exists_d (ZF.modelsKP ZL) D (k w))
-  have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP ZE) D (e w.val))
+  have wL := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZL) wN
+  have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   have cover' : Cr_tree_total_d ZE (fun i => [j (k w),j (k Y),j (k F),j (k T),j (k S)].get i) := by
     have eq : (fun i => [j (k w),j (k Y),j (k F),j (k T),j (k S)].get i) =
         (fun i => [e w.val,e Y.val,e F.val,e T.val,e S.val].get i) :=

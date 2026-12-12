@@ -221,7 +221,7 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
         · change M.mem (s k) (s m.castSucc) ↔ M.mem (s' k) (s' m.castSucc)
           rw [sh.row,sh'.row]
           have kl (h : s k = s m.succ) : k = m.succ := inj ss lab iso h
-          have kl' (h : s' k = s' m.succ) : k = m.succ := inj ss' lab' iso' h
+          have kl' (h : s' k = s' m.succ) : k = m.succ := by balance [inj]
           exact ⟨fun h => .inl (congrArg s' (kl (h.resolve_right fun e => out sh fb k (anchor m e)))),
             fun h => .inl (congrArg s (kl' (h.resolve_right fun e => out sh' fb' k (anchor m e))))⟩
   apply bits.prefix_l z hw hh (ix.sub_l z hw) bits'

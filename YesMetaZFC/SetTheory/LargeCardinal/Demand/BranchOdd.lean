@@ -122,7 +122,7 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
   obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
-  apply wf_no_desc_l hZF hw wf (fn0_of_function_l (ZF.modelsKP hZF) df)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro i k a b succ ha hb
   obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
   obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb

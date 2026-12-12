@@ -245,8 +245,7 @@ theorem co_history_rows_counted_l {c E L ω U C α T N G H B z κ J c₀ X₀ R�
       subst d'
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I dst ((co_member0_iff_l K₀).mp dst').2.1
       obtain_dep ⟨f,fE,ff⟩ := prior k ki a X S (diag.order.ordinal.transitive i iα k ki) (oΘ.transitive i iΘ k ki) ka ms.1
-      exact co_succ_count_inside_l Z src tr K (hw.isOrdinal K₀) wE (tr B bE X xB) yE (tr B bE h hB)
-        (tr B bE j jB) fE ff step
+      balance [co_succ_count_inside_l, (hw.isOrdinal K₀), (tr B bE X xB), (tr B bE h hB), (tr B bE j jB)]
     · obtain_dep ⟨g,gE',size⟩ := small i iΘ
       exact co_limit_count_inside_l Z src tr K alg (hw.isOrdinal K₀) wE wE (fun _ h => h) uE cE prod num (tr α aE i iα)
         nE gE bE yE gE' size diag nB gB members iα lim id my ((il_input_limits0_iff_l Z).mp limits)

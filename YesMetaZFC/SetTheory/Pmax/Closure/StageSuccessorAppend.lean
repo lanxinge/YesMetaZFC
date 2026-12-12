@@ -55,7 +55,7 @@ theorem Cl_stage_run_d.successor_append_l
     · obtain_dep ⟨l,il⟩ := (next.ideals.2 o).mp ow
       obtain_dep ⟨Y,iy⟩ := (next.models.2 o).mp ow
       obtain_dep ⟨_,_,_,row,_⟩ := next.theory o Y l iy il
-      exact row.limit.1.transitive δ less ε (h.strict t k ε δ tk tε kδ)
+      balance [row.limit.1.transitive, h.strict]
     · subst t
       exact h.heights.1.2 k δ ε kδ tε ▸ less
   have incoming : Cl_stage_incoming_d CM ω Ω z α Qs Gs H As E β b F' N' J' X' C D := by
@@ -80,7 +80,7 @@ theorem Cl_stage_run_d.successor_append_l
           · obtain ⟨J₁,iI⟩ := (old.ideals.2 o).mp ow
             obtain_dep ⟨B,iB⟩ := (old.models.2 o).mp ow
             obtain_dep ⟨_,_,_,row,_⟩ := old.theory o B J₁ iB iI
-            exact row.limit.1.transitive ε (h.strict t k ε δ tk tε kδ) x xε
+            balance [row.limit.1.transitive, h.strict]
           · subst t
             exact h.heights.1.2 k ε δ tε kδ ▸ xε
         exact (comp.2 x x).mpr ⟨x,((read x x).mp (h.fix o G₀ t k s ε og ts tε x xε)).2,fix x xδ⟩

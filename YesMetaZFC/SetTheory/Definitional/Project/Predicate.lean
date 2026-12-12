@@ -39,7 +39,7 @@ noncomputable def binary_pred_m {k n} (φ : BinarySchema k) (e : Fin k → Term 
 
 @[simp] theorem binary_pred_closed_l {k n} (φ : BinarySchema k) (e : Fin k → Term n) (a b : Term n)
     (he : ∀ i, (e i).freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = []) :
-    (binary_pred_m φ e a b).FreeClosed := pred_m_freeClosed _ _ _ (Fin.cases ha he) hb
+    (binary_pred_m φ e a b).FreeClosed := by balance [pred_m_freeClosed, Fin.cases]
 
 theorem binary_pred_sat_l {k n} (φ : BinarySchema k) (ρ : Env M n) (e : Fin k → Term n) (a b : Term n) :
     Formula.satisfies ρ (binary_pred_m φ e a b) ↔

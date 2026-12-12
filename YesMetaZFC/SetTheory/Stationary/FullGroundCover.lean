@@ -93,7 +93,7 @@ theorem ft_ground_transitive_cover_l (above : M.mem ω m) (regular : M.IsRegular
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) := by
   obtain_dep ⟨s,B,F,seed,_,hB,hF,trans,iso⟩ :=
     ft_ground_transitive_collapse_l hZFC hω rank carrier order generic above regular strong hk hW hT transT
-  exact_pack ⟨B,F,hB,hF,trans,ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed trans iso⟩
+  exact_pack ⟨B, F, hB, hF, trans, by balance [ft_seed_iso_copy_l, Ft_carrier_d.refines_l]⟩
 
 /-- 每个地面 x∈Vm 都有目标秩模型内的真实副本及穷尽全部前驱的同一图。 -/
 theorem ft_ground_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)

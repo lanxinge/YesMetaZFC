@@ -49,7 +49,7 @@ theorem woodin_extender_l (hZFC : M.Models ZFC) {δ : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ω, V, hω, hV, all⟩ := woodin_short_l hZF hd
   obtain_dep ⟨ω₀, _, hω₀, hωδ, hr, hstrong, _⟩ := hd
-  have eqω := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eqω := hω₀.eq_l hZF.1 hω
   subst ω₀
   refine ⟨ω, V, hω, hV, fun A hA => ?_⟩
   obtain_dep ⟨κ, hκ, family⟩ := all A hA

@@ -70,7 +70,7 @@ theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free
   | first => exact hf
   | second => exact hs
   | successor body ih => exact successor h𝒩 ih
-  | pairing left right ihl ihr => exact pairing h𝒩 ihl ihr
+  | pairing left right ihl ihr => balance [pairing]
 
 theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
     (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
@@ -147,7 +147,7 @@ theorem packetMatrix (tag : Nat) (kind : SchemaTemplate.Kind) {env : Fin 3 → S
     simp only [List.forall_mem_cons]
     exact ⟨hp, he 0, fun _ h => nomatch h⟩
   · exact equal h𝒩 (he 0) (pattern h𝒩 _ (he 1) (he 2))
-  · exact kernel h𝒩 kind (he 1) (he 2) ho
+  · balance [kernel, (he 1), (he 2)]
 
 theorem packet {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
     Positive 𝒩 (SchemaPacket.condition input output) := by
@@ -164,11 +164,11 @@ theorem baseAxiom {input output : SetTerm bound free} (hi : Evaluates 𝒩 input
   intro formula hf
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
   rcases hf with rfl | rfl
-  · exact treeTable h𝒩 _ hi ho
+  · balance [treeTable]
   · exact packet h𝒩 hi ho
 
 theorem axiomCondition {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
-    Positive 𝒩 (ReducedAxiomNumber.condition input output) := disj h𝒩 (baseAxiom h𝒩 hi ho) (treeTable h𝒩 _ hi ho)
+    Positive 𝒩 (ReducedAxiomNumber.condition input output) := by balance [disj, baseAxiom, treeTable]
 
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalSchemaReflection

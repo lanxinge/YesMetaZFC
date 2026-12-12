@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.Interpretation.DefinitionChain
 import YesMetaZFC.Model.Interpretation.ModelClosure
 import YesMetaZFC.Model.Interpretation.PredicateCongruence
 import YesMetaZFC.Model.Interpretation.PredicateExpansion

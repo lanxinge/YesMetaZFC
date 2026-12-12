@@ -83,7 +83,7 @@ theorem checked_eq_true_iff (packet : Nat) (φ : SetSentence) :
         exact ⟨certificate, rfl, (axiomPresentation.check_eq_true_iff certificate φ).mp hChecked⟩
       · rintro ⟨other, hOther, hFormula⟩
         subst other
-        exact (axiomPresentation.check_eq_true_iff certificate φ).mpr hFormula
+        balance [Iff.mpr, axiomPresentation.check_eq_true_iff]
   simpa only [decode_eq_some_iff] using h
 
 /-- 独立包检查器与公理对象表示的有限表、模式分支逐项一致。 -/

@@ -21,7 +21,7 @@ set_predicate Tg_elastic_native_d / tg_elastic_m (l n D g h i e t) in M using I 
 theorem tg_elastic_sat_l (hE : Extensional M) {d} (ρ : Env M d) (l n D g h i e t : Term d) :
     Formula.satisfies ρ (tg_elastic_m l n D g h i e t) ↔
       Tg_elastic_d I (l.eval ρ) (n.eval ρ) (D.eval ρ) ⟨g.eval ρ, h.eval ρ, i.eval ρ, e.eval ρ⟩ (t.eval ρ) := by
-  exact tg_elastic_read_l I hE ρ l n D g h i e t
+  balance [tg_elastic_read_l]
 
 variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)

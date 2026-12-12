@@ -154,22 +154,12 @@ theorem natural_le_lt_transitivity_instance_derives
     natural_le_lt_transitivity_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons upper
-      (VariableSubstitution.cons middle
-        (VariableSubstitution.cons point VariableSubstitution.empty))
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [natural_le_lt_transitivity_axiom, body] using
-        natural_le_lt_transitivity_axiom_derives)
-  simpa [body, τ, natural_le_lt_transitivity_instance,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons upper (.cons middle (.cons point .nil)))
+    (by simpa [natural_le_lt_transitivity_axiom, body] using
+      natural_le_lt_transitivity_axiom_derives)
+  simpa only [subst_free, body, natural_le_lt_transitivity_instance] using
+    hInstance
 
 /-- 配数坐标界可在任意开放上下文中直接实例化。 -/
 theorem natural_godel_pairing_coordinate_bound_instance_derives
@@ -180,21 +170,12 @@ theorem natural_godel_pairing_coordinate_bound_instance_derives
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     natural_godel_pairing_coordinate_bound_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons right
-      (VariableSubstitution.cons left VariableSubstitution.empty)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ (by
-      simpa [natural_godel_pairing_coordinate_bound_axiom, body] using
-        natural_godel_pairing_coordinate_bound_axiom_derives)
-  simpa [body, τ, natural_godel_pairing_coordinate_bound_instance,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons right (.cons left .nil))
+    (by simpa [natural_godel_pairing_coordinate_bound_axiom, body] using
+      natural_godel_pairing_coordinate_bound_axiom_derives)
+  simpa only [subst_free, body,
+    natural_godel_pairing_coordinate_bound_instance] using hInstance
 
 /-- 两个自然数坐标都严格小于带后继外壳的配数节点。 -/
 theorem natural_godel_pairing_coordinates_lt_node
@@ -204,10 +185,9 @@ theorem natural_godel_pairing_coordinates_lt_node
     (hRight : Γ ⊢ₘ[natural_addition_bound_theory] right ∈ₘ ωₘ) :
     Γ ⊢ₘ[natural_addition_bound_theory]
       (left ∈ₘ Sₘ(godel_pairₘ(left, right))) ∧ₘ
-        (right ∈ₘ Sₘ(godel_pairₘ(left, right))) :=
-  FirstOrder.Derives.imp_elim
-    (natural_godel_pairing_coordinate_bound_instance_derives left right)
-    (FirstOrder.Derives.conj_intro hLeft hRight)
+        (right ∈ₘ Sₘ(godel_pairₘ(left, right))) := by
+  balance [FirstOrder.Derives.imp_elim, natural_godel_pairing_coordinate_bound_instance_derives,
+    FirstOrder.Derives.conj_intro]
 
 end BasicSetTheory
 end Nonlogical

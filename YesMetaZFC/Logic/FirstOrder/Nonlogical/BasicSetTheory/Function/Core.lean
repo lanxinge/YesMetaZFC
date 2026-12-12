@@ -125,11 +125,7 @@ noncomputable def function_single_valued_condition {bound free : SetContext}
     function_single_valued_at_left
     function_single_valued_at_values
   rw [Formula.instantiateFreeTop_forallFreeTop]
-  simp [Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop]
+  simp only [subst_free]
 
 /-- 左值参数槽实例化后恢复原上下文条件。 -/
 @[simp] theorem function_single_valued_at_left_instantiateFreeTop_context
@@ -144,11 +140,7 @@ noncomputable def function_single_valued_condition {bound free : SetContext}
   unfold function_single_valued_at_left
     function_single_valued_at_values
   rw [Formula.instantiateFreeTop_forallFreeTop]
-  simp [Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop]
+  simp only [subst_free]
 
 /-- 右值参数槽实例化后恢复点态单值条件。 -/
 @[simp] theorem function_single_valued_at_values_instantiateFreeTop_context

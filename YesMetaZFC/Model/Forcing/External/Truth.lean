@@ -37,10 +37,7 @@ noncomputable def name_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.D
 theorem name_dense_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Dense_l (name_dense_l 𝔹 G H a b) := by
   let R := (positive_order_l 𝔹.toBA_alg).toPO_pre
-  exact R.dense_inter_l (sup_dense_dense_l 𝔹 _)
-    (R.dense_inter_l (sup_dense_dense_l 𝔹 _)
-      (R.dense_inter_l (sup_dense_dense_l 𝔹 _) (sup_dense_dense_l 𝔹 _)
-        (sup_dense_lower_l 𝔹 _)) (sup_dense_lower_l 𝔹 _)) (sup_dense_lower_l 𝔹 _)
+  balance [R.dense_inter_l, sup_dense_dense_l, sup_dense_lower_l]
 
 theorem name_dense_lower_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Lower_l (name_dense_l 𝔹 G H a b) :=

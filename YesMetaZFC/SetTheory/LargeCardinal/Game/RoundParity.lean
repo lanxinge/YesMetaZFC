@@ -48,8 +48,7 @@ theorem tg_round_index_l (hKP : M.Models KP) {Ω X R z : M.Domain}
     have eq := congrArg Subtype.val (succ.eq ext step)
     refine ⟨m',hm',next,eq ▸ mp,?_⟩
     intro H seq r
-    exact Structure.IsSequenceOfLength.exists_append (value := r) hKP I
-      seq (KP.successor_isOrdinal hKP seq.1 next) next
+    balance [Structure.IsSequenceOfLength.exists_append, KP.successor_isOrdinal, seq.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

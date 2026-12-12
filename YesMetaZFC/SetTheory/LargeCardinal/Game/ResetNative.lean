@@ -256,7 +256,7 @@ theorem Tg_context_d.reset_native_l
   have keep x y (point : Rd_entry_d x y q) : Rd_entry_d x y q₁ := by
     obtain_dep ⟨v,_,hv⟩ := pad.1.1.2.2 y (right.1.1.output_mem_of_pairMember point)
     have fixed : Rd_entry_d y y j := (identity y v hv).symm ▸ hv
-    exact next.diagram.comp o n m q j q₁ oldRoot edge root₁ x y y point fixed
+    balance [next.diagram.comp]
   have anchor₁ : Tg_anchor_d I γ Bγ N R q₁ := by
     obtain_dep ⟨a,V,s,t,ha,hV,rank,fixed⟩ := anchor
     exact_pack ⟨a,V,s,t,ha,hV,rank,fun x y hxy => keep x y (fixed x y hxy)⟩
@@ -460,8 +460,8 @@ theorem Tg_context_d.reset_native_l
   have rankVp := (rr_rank_native_l I mp.2.1 hP lp Vp).mp common.right_rank
   have candidateBound : Pn.MemberSubset lp (ι₂.bound 24).val :=
     fun x hx => Eq.mp (congrArg (fun y => Rd_entry_d x.val y R₂) eqκ) (boundκ x.val hx)
-  have belowδ : Pn.mem lp (ι₂.bound 5).val := ordinal_down_l hP
-    (v_ordinal_l (kp_pair_l hP) rankVp) regularδ.isCardinal.1 candidateBound boundδ
+  have belowδ : Pn.mem lp (ι₂.bound 5).val := by
+    balance [ordinal_down_l, (v_ordinal_l (kp_pair_l hP) rankVp), regularδ.isCardinal.1]
   have member : Pn.mem lp Cp := fp.transitive (ι₂.bound 5).val (ι₂.bound 5).property lp belowδ
   have eqω := embed.1.1.1.2 w (ι₂.bound 0).val.val w₂ (hw ▸ issuedPoints 0) iw
   have equal : Tg_reply_link_d Eq (fun i => (ι₂.bound i).val) ε.bound :=

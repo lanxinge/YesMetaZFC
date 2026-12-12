@@ -67,7 +67,7 @@ include ei ef
 
 theorem oc_fold_image_l {ω F n c : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
     (fn : M.IsSetFunction I F) (fold : Oc_fold_d I F n c) : Oc_fold_d J (e F) (e n) (e c) := by
-  apply image_finite_recursion_l hM hN e ei ef hw hn ?_ fold
+  refine_balance [image_finite_recursion_l]
   intro H c i _ seq step
   have seq' := image_sequence_l hM hN e ei ef seq
   have read b a : Oc_read_d I F H b a ↔ Oc_read_d J (e F) (e H) (e b) (e a) := by
@@ -108,6 +108,7 @@ theorem oc_seq_image_l {ω F c : M.Domain} (hw : M.IsOmega ω) (code : Oc_seq_d 
   intro i hi a ia
   obtain_dep ⟨k,v,kv,ek,ev⟩ := (image_entries_l e ef seq.1.2.1.1 i a).mp ia
   subst i a
-  exact image_ord_l hM hN e ei ef (seq.2 k ((image_member_l e ei ef).mp hi) v kv)
+  exact (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP hM) (ZF.modelsKP hN)).mp
+    (seq.2 k ((image_member_l e ei ef).mp hi) v kv)
 
 end YesMetaZFC.SetTheory

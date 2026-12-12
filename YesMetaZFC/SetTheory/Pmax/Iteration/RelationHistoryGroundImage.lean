@@ -171,8 +171,7 @@ theorem il_iteration_image_l {ω α T Q G z κ J H c X R : M.Domain}
     have srcExt : Rf_ext_d I X R := fun a ha b hb same => congrArg Subtype.val
       (ext.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun x => same x.val x.property))
     have extA := Rf_ext_d.native_l I (ap.extensional_l Z hw src ma₀ srcExt) ma₀.2.1
-    exact il_succ_image_l Z W e ei ef hw hw' ma₀ extA
-      (verify p μ J₀ a₀ A₀ S₀ b₀ B₀ V₀ q zp κp Jp ka₀ ma₀ ib₀' mb₀ kq)
+    balance [il_succ_image_l, verify]
 
 /-- 旧坏窗口随原历史一起进入任意成员满外层。旧阶段长和根无需先变可数。 -/
 theorem il_bad_window_image_l {ω α z κ J i η c X R : M.Domain}

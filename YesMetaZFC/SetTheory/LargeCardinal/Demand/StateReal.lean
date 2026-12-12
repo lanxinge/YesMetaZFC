@@ -186,6 +186,6 @@ theorem Td_state_d.real_total_l {g : Fin 10 → M.Domain} {v : Fin 66 → M.Doma
     (map.relation_l I hZF state.tree.omega root.model state.model image state.letters_root).mpr hy⟩
   refine_pack ⟨x,hx,n,y.val,index,image,Fin.cases (ρ.bound 4).property (Fin.cases hn
     (Fin.cases (ρ.bound 3).property (Fin.cases (ρ.bound 20).property (Fin.cases y.property (fun i => Fin.elim0 i))))),?_⟩
-  exact (tg_event_sat_l (kp_pair_l hN) hN.1 _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr event
+  balance [Iff.mpr _ event, tg_event_sat_l, (kp_pair_l hN), hN.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

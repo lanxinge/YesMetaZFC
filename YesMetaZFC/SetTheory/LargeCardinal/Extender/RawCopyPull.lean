@@ -334,7 +334,7 @@ private theorem er_copy_pull_l
     (cg : Rc_copy_d I X R d₀ u Y S u' π g g') (ch : Rc_copy_d I X R e₀ v Y S v' π h₀ h₁)
     (pull : Cp0_d E D X t g h₀) : Cp0_d E' D' Y t' g' h₁ := by
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
-  have py : Rf_ext_d I Y S := copy.extensional_l hZF hω parent parent' px
+  have py : Rf_ext_d I Y S := by balance [copy.extensional_l hZF]
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
   obtain_dep ⟨hmm, hnn, hrr⟩ := er_factor_image_l hZF hω mx my map ext m n ℓ f₀ f₁ r m' n' ℓ' f₀' f₁' r'

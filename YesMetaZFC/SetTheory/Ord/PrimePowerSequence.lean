@@ -39,8 +39,7 @@ theorem exponent_unique
   have hPowerEq : firstPower = secondPower :=
     hSequence.2.2.1.2 index firstPower secondPower
       hFirstValue hSecondValue
-  exact hFirstPower.exponent_eq_of_power_eq
-    hZF hω hSecondPower hPowerEq
+  balance [hFirstPower.exponent_eq_of_power_eq]
 end IsPrimePowerAt
 namespace IsPrimePowerSequenceOfLength
 /-- 素数幂序列每个有效位置的指数存在且唯一。 -/
@@ -83,8 +82,7 @@ theorem sequence_unique_of_exponents
     have hValueEq : value = firstPower :=
       hFirst.1.2.2.1.2 index value firstPower
         hFirstValue hFirstPowerValue
-    have hPowerEq : firstPower = secondPower :=
-      hFirstPower.power_unique hZF hω hSecondPower
+    have hPowerEq : firstPower = secondPower := by balance [hFirstPower.power_unique]
     simpa [hValueEq, hPowerEq] using hSecondPowerValue
   · intro hSecondValue
     have hIndex : ℳ.mem index length := (hSecond.1.2.2.2 index).mpr ⟨value, hSecondValue⟩
@@ -96,8 +94,7 @@ theorem sequence_unique_of_exponents
     have hValueEq : value = secondPower :=
       hSecond.1.2.2.1.2 index value secondPower
         hSecondValue hSecondPowerValue
-    have hPowerEq : secondPower = firstPower :=
-      hSecondPower.power_unique hZF hω hFirstPower
+    have hPowerEq : secondPower = firstPower := by balance [hSecondPower.power_unique]
     simpa [hValueEq, hPowerEq] using hFirstPowerValue
 end IsPrimePowerSequenceOfLength
 end Structure

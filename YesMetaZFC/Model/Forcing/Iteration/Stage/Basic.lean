@@ -52,7 +52,7 @@ theorem row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e B R
   · intro 𝒞 I k ω hω p hp
     have hp' := eq hp
     subst p
-    exact row_supp_empty_l I hZF hω he k
+    balance [row_supp_empty_l]
 
 /-- 任意名称预序的真实后继，返回限制投影、保留尾部的加强和两类支撑保持。 -/
 theorem row_successor_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)

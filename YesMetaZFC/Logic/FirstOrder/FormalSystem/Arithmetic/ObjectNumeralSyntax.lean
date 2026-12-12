@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornLocal
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeProjection
@@ -54,10 +55,10 @@ theorem descending : Descending rules rank := by
 private theorem accept (number : Nat) : Acceptance rules (nodeValue 0 [number, value number]) := by
   induction number with
   | zero =>
-    exact Acceptance.of_rule zeroRule (by simp [rules]) Fin.elim0 (fun i => Fin.elim0 i)
+    exact Acceptance.of_rule zeroRule (by table_mem) Fin.elim0 (fun i => Fin.elim0 i)
       (by intro g hg; cases hg) (by intro p hp; cases hp)
   | succ number ih =>
-    exact Acceptance.of_rule successorRule (by simp [rules])
+    exact Acceptance.of_rule successorRule (by table_mem)
       (fun i : Fin 2 => [number, value number][i])
       (fun i => successorRule.head.variable_le _ (by exact (show ∀ j : Fin 2, j ∈ successorRule.head.variables from by decide) i))
       (by intro g hg; cases hg) (by intro p hp; obtain rfl := List.mem_singleton.mp hp; exact ih)

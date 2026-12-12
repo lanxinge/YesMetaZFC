@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceProjection
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectSyntaxTransformAccept
 
@@ -47,8 +48,8 @@ private theorem intro_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2))
     (hPremises : ∀ premise ∈ rule.premises,
       Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (exprValue 𝒩 values premise)) :
-    Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (exprValue 𝒩 values rule.head) :=
-  rule_intro h𝒩 _ rule hRule values hValues (ObjectSyntaxTransform.head_variables rule hRule) hGuards hPremises
+    Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (exprValue 𝒩 values rule.head) := by
+  balance [rule_intro, ObjectSyntaxTransform.head_variables]
 
 theorem lookup_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (fields : List (𝒩.Carrier .set)) (hFields : ∀ value ∈ fields, mem 𝒩 value (w 𝒩))
@@ -62,7 +63,7 @@ theorem lookup_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     have hTailCode := fields_natural h𝒩 hTail
     cases index with
     | zero =>
-      have h := intro_rule h𝒩 ObjectSyntaxTransform.lookupHead (by simp [ObjectSyntaxTransform.rules])
+      have h := intro_rule h𝒩 ObjectSyntaxTransform.lookupHead (by table_mem)
         (fun i : Fin 2 => [head, fieldsCode 𝒩 tail][i])
         (values_natural (fields := [head, fieldsCode 𝒩 tail]) (by simp [hHead, hTailCode]))
         (by intro guard hg; cases hg) (by intro premise hp; cases hp)
@@ -70,7 +71,7 @@ theorem lookup_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     | succ index =>
       have hIndexTail := Nat.lt_of_succ_lt_succ hIndex
       have hOutput := hTail tail[index] (List.getElem_mem hIndexTail)
-      have h := intro_rule h𝒩 ObjectSyntaxTransform.lookupTail (by simp [ObjectSyntaxTransform.rules])
+      have h := intro_rule h𝒩 ObjectSyntaxTransform.lookupTail (by table_mem)
         (fun i : Fin 4 => [head, fieldsCode 𝒩 tail, numeral 𝒩 index, tail[index]][i])
         (values_natural (fields := [head, fieldsCode 𝒩 tail, numeral 𝒩 index, tail[index]])
           (by simp [hHead, hTailCode, numeral_natural h𝒩, hOutput]))
@@ -99,7 +100,7 @@ theorem bound_identity (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 theorem bound_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {depth parameter : 𝒩.Carrier .set} (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩)) :
     Graph 1 (numeral 𝒩 2) depth parameter (variableCode 𝒩 false depth) parameter := by
-  have h := intro_rule h𝒩 ObjectSyntaxTransform.boundPoint (by simp [ObjectSyntaxTransform.rules])
+  have h := intro_rule h𝒩 ObjectSyntaxTransform.boundPoint (by table_mem)
     (fun i : Fin 2 => [depth, parameter][i])
     (values_natural (fields := [depth, parameter]) (by simp [hDepth, hParameter]))
     (by intro guard hg; cases hg) (by intro premise hp; cases hp)
@@ -110,7 +111,7 @@ theorem free_replace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
     (hIndex : mem 𝒩 index (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩)) (hLookup : Lookup parameter index output) :
     Graph 1 (numeral 𝒩 3) depth parameter (variableCode 𝒩 true index) output := by
-  have h := intro_rule h𝒩 ObjectSyntaxTransform.freeReplace (by simp [ObjectSyntaxTransform.rules])
+  have h := intro_rule h𝒩 ObjectSyntaxTransform.freeReplace (by table_mem)
     (fun i : Fin 4 => [depth, parameter, index, output][i])
     (values_natural (fields := [depth, parameter, index, output]) (by simp [hDepth, hParameter, hIndex, hOutput]))
     (by intro guard hg; cases hg) (by
@@ -124,7 +125,7 @@ theorem nil_arguments (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
     (hSmall : mem 𝒩 mode (numeral 𝒩 4)) :
     Graph 2 mode depth parameter (fieldsCode 𝒩 []) (fieldsCode 𝒩 []) := by
-  have h := intro_rule h𝒩 ObjectSyntaxTransform.nilArguments (by simp [ObjectSyntaxTransform.rules])
+  have h := intro_rule h𝒩 ObjectSyntaxTransform.nilArguments (by table_mem)
     (fun i : Fin 3 => [mode, depth, parameter][i])
     (values_natural (fields := [mode, depth, parameter]) (by simp [hMode, hDepth, hParameter]))
     (by intro guard hg; obtain rfl := List.mem_singleton.mp hg; exact hSmall)
@@ -140,7 +141,7 @@ theorem cons_arguments (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     Graph 2 mode depth parameter
       (suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 first rest)))
       (suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 firstOut restOut))) := by
-  have h := intro_rule h𝒩 ObjectSyntaxTransform.consArguments (by simp [ObjectSyntaxTransform.rules])
+  have h := intro_rule h𝒩 ObjectSyntaxTransform.consArguments (by table_mem)
     (fun i : Fin 7 => [mode, depth, parameter, first, rest, firstOut, restOut][i])
     (values_natural (fields := [mode, depth, parameter, first, rest, firstOut, restOut])
       (by simp [hMode, hDepth, hParameter, hFirst, hRest, hFirstOut, hRestOut]))
@@ -161,7 +162,7 @@ theorem application (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hArgs : Graph 2 mode depth parameter (fieldsCode 𝒩 input) (fieldsCode 𝒩 output)) :
     Graph kind mode depth parameter (node 𝒩 2 (node 𝒩 symbol [] :: input)) (node 𝒩 2 (node 𝒩 symbol [] :: output)) := by
   have h := intro_rule h𝒩 (ObjectSyntaxTransform.application kind)
-    (by rcases hKind with rfl | rfl <;> simp [ObjectSyntaxTransform.rules])
+    (by rcases hKind with rfl | rfl <;> table_mem)
     (fun i : Fin 6 => [mode, depth, parameter, numeral 𝒩 symbol, fieldsCode 𝒩 input, fieldsCode 𝒩 output][i])
     (values_natural (fields := [mode, depth, parameter, numeral 𝒩 symbol, fieldsCode 𝒩 input, fieldsCode 𝒩 output])
       (by simp [hMode, hDepth, hParameter, numeral_natural h𝒩, fields_natural h𝒩 hInput, fields_natural h𝒩 hOutput]))
@@ -177,7 +178,7 @@ theorem constant (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
     (hSmall : mem 𝒩 mode (numeral 𝒩 4)) : Graph 3 mode depth parameter (node 𝒩 tag []) (node 𝒩 tag []) := by
   have h := intro_rule h𝒩 (ObjectSyntaxTransform.constant tag)
-    (by rcases hTag with rfl | rfl <;> simp [ObjectSyntaxTransform.rules])
+    (by rcases hTag with rfl | rfl <;> table_mem)
     (fun i : Fin 3 => [mode, depth, parameter][i])
     (values_natural (fields := [mode, depth, parameter]) (by simp [hMode, hDepth, hParameter]))
     (by intro guard hg; obtain rfl := List.mem_singleton.mp hg; exact hSmall)

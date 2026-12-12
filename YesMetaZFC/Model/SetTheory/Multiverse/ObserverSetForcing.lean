@@ -54,7 +54,7 @@ theorem mv_omega_at_read_l (M : Mv_code_m I) (w : M.native_l.Domain) :
   refine Iff.trans ?_ (Formula.satisfies_isOmega_iff ρ .newest)
   change Rr_denote_d I M.carrier M.rel (Formula.isOmega .newest) (sp_cons w.val Fin.elim0) ↔ _
   rw [← h]
-  exact mv_rel_read_l I M _ (Formula.isOmega_freeClosed .newest rfl) ρ
+  balance [mv_rel_read_l, Formula.isOmega_freeClosed, Eq.refl]
 
 theorem mv_ill_omega_read_l (M : Mv_code_m I) (ω : H.Domain) :
     Mv_ill_omega_formula_d I ω M.carrier M.rel ↔ M.ill_omega_d ω :=
@@ -117,7 +117,7 @@ theorem mv_local_obs_read_l (N : Mv_code_m I) (Z : N.native_l.Models ZF)
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
   refine Iff.trans ?_ (mv_local_obs_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1 b ρ (.bound 3) (.bound 2) (.bound 1) .newest)
   rw [← h]
-  exact mv_rel_read_l I N _ (mv_local_obs_m_freeClosed b _ _ _ _ rfl rfl rfl rfl) ρ
+  balance [mv_rel_read_l, mv_local_obs_m_freeClosed, Eq.refl]
 
 theorem mv_obs_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : N.zfc_d B.omega) (b : Bool) :
     Mv_obs_formula_d B.pair_l b N.carrier N.rel M.carrier M.rel ↔

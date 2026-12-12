@@ -62,7 +62,7 @@ theorem ft_capture_seed_l {a U D : M.Domain} (ga : G a) (union : M.IsUnionOf U a
     have h := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic ψ
       (by simp -implicitDefEqProofs [ψ]) τ ν (Fin.cases iB (Fin.cases ib (fun i => Fin.elim0 i)))).mpr
       ((Formula.satisfies_isUnion_iff τ (.bound 0) (.bound 1)).mpr unionB)
-    exact (Formula.satisfies_isUnion_iff ν (.bound 0) (.bound 1)).mp h
+    balance [Iff.mp _ h, Formula.satisfies_isUnion_iff]
   have eq : t = ft_class_l Z₀ order generic r := by
     apply (ft_extensional_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic).eq_of_same_members
     intro x
@@ -85,7 +85,7 @@ theorem sh14_predense_hit_l {a U η i δ V D : M.Domain}
     (inside : M.mem D U) (valid : ∀ b, M.mem b D → Ct_cond_d 𝕀 ω V b)
     (above : M.MemberSubset V W) (dense : Ct_predense_d 𝕀 ω V D) :
     ∃ b, M.mem b D ∧ G b := by
-  apply ft_capture_seed_l hZFC hω rank carrier order generic ga union inside
+  refine_balance [ft_capture_seed_l]
   · exact fun b hb => (carrier b).mpr ⟨above b (valid b hb).1.1,(valid b hb).1.2⟩
   · intro b hb z hz x hx
     exact sub x (v_transitive_l 𝕀 low z (v_transitive_l 𝕀 low b (valid b hb).1.1 z hz) x hx)

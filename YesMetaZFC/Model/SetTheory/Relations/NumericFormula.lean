@@ -50,7 +50,7 @@ theorem Nr_formula.denote_congr_l {V : Type u} {W D D' : V → Prop} {R R' : V �
   induction φ with
   | bot => exact Iff.rfl
   | dom i => exact d _ (he i)
-  | edge i j => exact r _ _ (he i) (he j)
+  | edge i j => balance [r, he]
   | neg φ ih => exact not_congr (ih e he)
   | bin b φ ψ ih jh =>
     change b.denote (φ.denote W D R e) (ψ.denote W D R e) ↔ _

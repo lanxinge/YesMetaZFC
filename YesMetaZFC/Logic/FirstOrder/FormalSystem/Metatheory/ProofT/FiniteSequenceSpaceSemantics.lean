@@ -69,10 +69,6 @@ theorem intrinsic_finite_sequence_space_definition_instance_derives
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     finite_sequence_space_definition_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons source VariableSubstitution.empty)
   have hClosed :
       ([] : Context signature []) ⊢ₘ[finite_sequence_space_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -81,20 +77,11 @@ theorem intrinsic_finite_sequence_space_definition_instance_derives
           Formula.fromSentence finite_sequence_space_definition_axiom :=
       FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
     simpa [finite_sequence_space_definition_axiom, body] using hAxiom
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, finite_sequence_space_definition_instance,
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons candidate (.cons source .nil)) hClosed
+  simpa only [subst_free, body, finite_sequence_space_definition_instance,
     finite_sequence_space_spec, finite_sequence_member_condition,
-    membership_specification,
-    set_variable, set_bound_variable,
-    finite_numeral_term, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.freeId,
-    VariableSubstitution.boundId, VariableSubstitution.weakenBound,
-    VariableSubstitution.liftFree, Context.substituteFree,
-    FreshVariable.extendContext] using hInstance
+    set_variable, set_bound_variable, finite_numeral_term] using hInstance
 
 /-- 非空有限序列空间定义公理在任意内在开放项上直接实例化。 -/
 theorem intrinsic_nonempty_finite_sequence_space_definition_instance_derives
@@ -105,10 +92,6 @@ theorem intrinsic_nonempty_finite_sequence_space_definition_instance_derives
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     nonempty_finite_sequence_space_definition_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons source VariableSubstitution.empty)
   have hClosed :
       ([] : Context signature []) ⊢ₘ[nonempty_finite_sequence_space_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -117,21 +100,13 @@ theorem intrinsic_nonempty_finite_sequence_space_definition_instance_derives
           Formula.fromSentence nonempty_finite_sequence_space_definition_axiom :=
       FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
     simpa [nonempty_finite_sequence_space_definition_axiom, body] using hAxiom
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, nonempty_finite_sequence_space_definition_instance,
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons candidate (.cons source .nil)) hClosed
+  simpa only [subst_free, body,
+    nonempty_finite_sequence_space_definition_instance,
     nonempty_finite_sequence_space_spec,
     nonempty_finite_sequence_member_condition,
-    membership_specification,
-    set_variable, set_bound_variable,
-    finite_numeral_term, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.freeId,
-    VariableSubstitution.boundId, VariableSubstitution.weakenBound,
-    VariableSubstitution.liftFree, Context.substituteFree,
-    FreshVariable.extendContext] using hInstance
+    set_variable, set_bound_variable, finite_numeral_term] using hInstance
 
 /-- 普通有限序列空间成员与有限映射成员条件之间的规范等价。 -/
 theorem sequence_space_member_iff_member_condition
@@ -160,15 +135,9 @@ theorem sequence_space_member_iff_member_condition
         (T := T) (Γ := Γ) (seq_spaceₘ(source)))
   have hAtRaw := FirstOrder.Derives.forall_elim
     (term := sequence) hSpaceSpec
-  simpa [finite_sequence_space_spec, finite_sequence_member_condition,
-    membership_specification, Formula.instantiateFreeTop,
-    Substitution.instantiateFreeTop, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_instantiateFreeTop,
-    Arguments.substituteMapped_weakenFree_instantiateFreeTop] using hAtRaw
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    finite_sequence_space_spec, finite_sequence_member_condition,
+    set_variable, set_bound_variable, finite_numeral_term] using hAtRaw
 
 /-- 普通有限序列空间成员反演为有限映射成员条件。 -/
 theorem sequence_space_member_implies_member_condition
@@ -177,11 +146,8 @@ theorem sequence_space_member_implies_member_condition
     (source sequence : SetOpenTerm free)
     (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ)
     (hMembership : Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source)) :
-    Γ ⊢ₘ[T] finite_sequence_member_condition source sequence :=
-  FirstOrder.Derives.iff_elim_left
-    (sequence_space_member_iff_member_condition
-      S source sequence hNonempty)
-    hMembership
+    Γ ⊢ₘ[T] finite_sequence_member_condition source sequence := by
+  balance [FirstOrder.Derives.iff_elim_left, sequence_space_member_iff_member_condition]
 
 /-- 标准有限图由长度的 `ω` 证书和值域逐项证书直接满足有限序列成员条件。 -/
 theorem standard_sequence_member_condition_intro
@@ -222,7 +188,7 @@ theorem standard_sequence_member_condition_intro
     | rw [Term.instantiateFreeTop_fvar_here]
     | rw [Term.instantiateFreeTop_app]
     | rw [Term.instantiateFreeTop_weakenFree]
-  exact FirstOrder.Derives.conj_intro hLengthOmega hMapping
+  balance [FirstOrder.Derives.conj_intro]
 
 /-- 标准有限图直接进入普通有限序列空间。 -/
 theorem standard_sequence_mem_sequence_space
@@ -360,12 +326,9 @@ theorem nonempty_sequence_space_member_implies_sequence_space
     (source sequence : SetOpenTerm free)
     (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ)
     (hMembership : Γ ⊢ₘ[T] sequence ∈ₘ seq₊_spaceₘ(source)) :
-    Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source) :=
-  FirstOrder.Derives.conj_elim_left
-    (FirstOrder.Derives.iff_elim_left
-      (nonempty_sequence_space_member_iff_condition
-        S source sequence hNonempty)
-      hMembership)
+    Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source) := by
+  balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left,
+    nonempty_sequence_space_member_iff_condition]
 
 /-- 非空外部列表生成的标准有限图直接进入非空有限序列空间。 -/
 theorem standard_sequence_mem_nonempty_sequence_space

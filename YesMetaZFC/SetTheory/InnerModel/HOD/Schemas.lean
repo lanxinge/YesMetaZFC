@@ -37,7 +37,7 @@ noncomputable def ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d �
     exact (Definitional.TermVector.freeClosed_bind_iff_of_closed e he ts).mpr hφ
   case neg φ ih =>
     simp only [ha_rel_m, Definitional.Formula.FreeClosed]
-    exact ih hφ A e hA he
+    balance [ih hφ]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [ha_rel_m, Definitional.Formula.FreeClosed]
     exact ⟨ih hφ.1 A e hA he, jh hφ.2 A e hA he⟩

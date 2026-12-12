@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.Interpretation.RelationalInheritance
 import YesMetaZFC.Model.Interpretation.RelationalCongruence
 import YesMetaZFC.Model.ZFC.Pure.PureSyntaxTransform
@@ -37,9 +38,11 @@ theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpans
     change (PureSyntaxStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues localInterpretation args))) ↔ _
     rw [local_map_values]
     exact (PureSyntaxStage.realizes hℳ).function symbol args output
-  relation symbol args := by
-    cases symbol
-    case syntaxTransform =>
+  relation := by
+    refine update_m SyntaxEncode.relation_roundtrip [.syntaxTransform]
+      (PureSyntaxStage.realizes hℳ).relation ?_ ?_
+    · rfl
+    · intro args
       cases args with | cons a0 tail0 =>
       cases tail0 with | cons a1 tail1 =>
       cases tail1 with | cons a2 tail2 =>
@@ -48,10 +51,7 @@ theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpans
       cases tail4 with | cons a5 tail5 =>
       cases tail5 with | cons a6 tail6 =>
       cases tail6
-      exact graph_correct hℳ a0 a1 a2 a3 a4 a5 a6
-    all_goals
-      rw [local_map_values]
-      exact (PureSyntaxStage.realizes hℳ).relation _ args
+      balance [graph_correct]
 
 theorem local_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
@@ -80,17 +80,16 @@ theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpans
     change (PureSyntaxStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues localInterpretation args))) ↔ _
     rw [local_map_values]
     exact (PureSyntaxStage.realizes hℳ).function symbol args output
-  relation symbol args := by
-    cases symbol
-    case freeVariableOccurs =>
+  relation := by
+    refine update_m SyntaxEncode.relation_roundtrip [.freeVariableOccurs]
+      (PureSyntaxStage.realizes hℳ).relation ?_ ?_
+    · rfl
+    · intro args
       cases args with | cons a0 tail0 =>
       cases tail0 with | cons a1 tail1 =>
       cases tail1 with | cons a2 tail2 =>
       cases tail2
-      exact graph_correct hℳ a0 a1 a2
-    all_goals
-      rw [local_map_values]
-      exact (PureSyntaxStage.realizes hℳ).relation _ args
+      balance [graph_correct]
 
 theorem local_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ) :
     (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
@@ -119,7 +118,7 @@ noncomputable def relationCovered : RelationSymbol → Bool
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
 theorem prior_extension : CoveredExtension PureLogicalSchemaStage.interpretation interpretation.function interpretation.relation
     PureLogicalSchemaStage.functionCovered PureLogicalSchemaStage.relationCovered functionCovered relationCovered := by
-  constructor <;> intro symbol h <;> cases symbol <;> first | exact ⟨rfl, rfl⟩ | contradiction
+  apply extend_m <;> rfl
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureLogicalSchemaStage.functional hℳ
@@ -132,14 +131,14 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureLogicalSchemaStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureLogicalSchemaStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureLogicalSchemaStage.realizes, realizes]
 
 theorem syntax_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureSyntaxStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureSyntaxStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureSyntaxStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureSyntaxStage.realizes hℳ, realizes hℳ]
 
 theorem prior_function_graph (symbol : FunctionSymbol) : interpretation.function symbol = PureLogicalSchemaStage.interpretation.function symbol := rfl
 noncomputable def syntaxTransform_covered : RelationSymbol → Bool
@@ -151,8 +150,8 @@ theorem syntaxTransform_translation {parameters : SortContext S} (body : Formula
     openFormula interpretation body = openFormula PureSyntaxTransform.localInterpretation body := by
   exact openFormula_congr PureSyntaxTransform.localInterpretation interpretation.function interpretation.relation
     PureSyntaxStage.functionCovered syntaxTransform_covered
-    (by intro symbol h; cases symbol <;> first | rfl | contradiction)
-    (by intro symbol h; cases symbol <;> first | rfl | contradiction) body hCovered
+    (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
+    (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) body hCovered
 
 theorem syntaxTransform_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
@@ -174,8 +173,8 @@ theorem freeVariableOccurs_translation {parameters : SortContext S} (body : Form
     openFormula interpretation body = openFormula PureFreeVariableOccurs.localInterpretation body := by
   exact openFormula_congr PureFreeVariableOccurs.localInterpretation interpretation.function interpretation.relation
     PureSyntaxStage.functionCovered freeVariableOccurs_covered
-    (by intro symbol h; cases symbol <;> first | rfl | contradiction)
-    (by intro symbol h; cases symbol <;> first | rfl | contradiction) body hCovered
+    (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
+    (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) body hCovered
 
 theorem freeVariableOccurs_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ) :
     (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies

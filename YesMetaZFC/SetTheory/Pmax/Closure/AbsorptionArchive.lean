@@ -53,7 +53,7 @@ theorem cl_saved_archive_move_l {ω c X R d Y S f z δ a J p z' δ' a' J' p' : M
   let η : Env N 6 := ⟨fun i => ⟨w i,map.1.1.output_mem_of_pairMember (pairs i)⟩,
     fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩
   let φ : Formula 1 6 := cl_saved_native_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-  have closed : φ.FreeClosed := cl_saved_native_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [cl_saved_native_m_freeClosed, Eq.refl]
   let kn := map.native_models_l Z hw src.1 dst.1 kp
   have left : Formula.satisfies ρ φ ↔ Cl_saved_archive_d X ω z δ a J p :=
     (cl_saved_native_sat_l kp ρ ..).trans (cl_saved_native_iff_l Z src tX kp ..)

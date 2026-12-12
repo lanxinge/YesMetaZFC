@@ -185,7 +185,7 @@ theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
           have hm := (Forcing.val_mem_l U H _).mpr ⟨⟨e, he⟩, heb.symm ▸ hb, rfl⟩
           rw [← hv] at hm
           exact no_wit true hbad ((right ⟨e, he⟩ d hdH).mpr hm) hdH.1 hs.1
-  exact he G.root H s t hG hH
+  balance [he G.root]
 
 theorem mem_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
     (hG : Rep_d M B s G) (hH : Rep_d M B t H) :
@@ -210,20 +210,20 @@ theorem val_mem_forcing_l {s t} {x y : SG_set.{v}}
     (∃ p, U p ∧ Mem_force_d M B R z p s t) ↔ x ∈ y := by
   obtain ⟨G, hG, rfl⟩ := hs
   obtain ⟨H, hH, rfl⟩ := ht
-  exact mem_force_truth_l O kp sep hU G H hG hH
+  balance [mem_force_truth_l]
 
 theorem val_eq_forcing_l {s t} {x y : SG_set.{v}}
     (hs : Val_d M B U s x) (ht : Val_d M B U t y) :
     (∃ p, U p ∧ Eq_force_d M B R z p s t) ↔ x = y := by
   obtain ⟨G, hG, rfl⟩ := hs
   obtain ⟨H, hH, rfl⟩ := ht
-  exact eq_force_truth_l O kp sep hU G H hG hH
+  balance [eq_force_truth_l]
 
 omit O kp sep hU in
 theorem val_unique_l {t : M.Domain} {x y : SG_set.{v}}
     (h : Val_d M B U t x) (k : Val_d M B U t y) : x = y := by
   obtain ⟨G, hG, rfl⟩ := h
   obtain ⟨H, hH, rfl⟩ := k
-  exact rep_val_eq_l M U hG hH
+  balance [rep_val_eq_l]
 
 end YesMetaZFC.Model.Forcing.Internal

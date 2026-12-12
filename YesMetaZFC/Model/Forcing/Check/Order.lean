@@ -93,7 +93,7 @@ theorem check_rel_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F 
     rfl
   have h := source_of_generics_l α β hα hβ (.bound 10) (.bound 9) (.bound 8) (.bound 0) rfl rfl rfl rfl
     (fun K hK η O' hh U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((raw M hZF.1 ρ).mpr ⟨hb, hF, hs, ht, hp, hrel⟩)
-  · exact (entry_sat_l M hZF.1 ρ (.bound 5) (.bound 4) (.bound 6)).mp h
+  · balance [Iff.mp _ h, entry_sat_l, hZF.1]
   · obtain_dep ⟨hb', hF', hs', ht', hp', hr'⟩ := (raw K hK.1 η).mp hh
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
     obtain_dep ⟨e, hv, hm, hi⟩ := check_map_l O' hK hU hbU

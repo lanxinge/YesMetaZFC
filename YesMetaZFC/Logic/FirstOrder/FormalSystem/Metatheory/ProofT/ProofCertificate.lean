@@ -145,8 +145,8 @@ theorem check_sound {T : SetTheory} {axioms : AxiomPresentation T}
 
 theorem check_complete {T : SetTheory} (axioms : AxiomPresentation T)
     {formula : SetSentence} (hFormula : Derives T [] formula) :
-    ∃ certificate : ClosedProofCertificate axioms, certificate.check formula = true :=
-  check_with_complete_l axioms formula_code hFormula
+    ∃ certificate : ClosedProofCertificate axioms, certificate.check formula = true := by
+  balance [check_with_complete_l]
 
 end ClosedProofCertificate
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

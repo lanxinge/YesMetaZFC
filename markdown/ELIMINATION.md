@@ -9,7 +9,7 @@
 在形式化哥德尔不完备定理、Rosser 独立句、Löb 定理与 Tarski 真不可定义性时，对象理论内部需要表达自然数算术、有限序列、语法树编码与证明验证图。直接在仅含隶属关系 $\in$ 和等号 $=$ 的纯语言中手写这些公式会导致公式体积指数级膨胀。
 
 为此，YesMetaZFC 采用 **“支撑语言工作 $\to$ 分阶段纯定义消元”** 的两步架构：
-1. **有限支撑公理基**：在扩展签名中精选了 `SupportAxiomBasis.intrinsic_proof.compact.axioms` 的 119 条有限公理基实际用到的 **64 个函数符号与 46 个关系符号**（共 110 个非逻辑符号）。
+1. **有限支撑公理基**：在扩展签名中精选了 `SupportAxioms.intrinsic_proof.basis.compact.axioms` 的 119 条有限公理基实际用到的 **64 个函数符号与 46 个关系符号**（共 110 个非逻辑符号）。
 2. **分阶段纯隶属定义与模型扩张**：在任意纯隶属语言 ZFC 模型 $\mathcal{M} \models \texttt{PureModel.theory}$ 上，按依赖顺序分阶段为这 64 个函数构造纯隶属定义（证明在合法输入 guard 下的存在唯一性）并为 46 个关系给出等价的纯隶属正文。
 3. **语义与句法的双向传输**：
    - **完整模型扩张**：[PureCompletedStage.lean](../YesMetaZFC/Model/ZFC/Pure/PureCompletedStage.lean) 给出了全部 110 个符号的最终解释；[PureSupportModels.lean](../YesMetaZFC/Model/ZFC/Pure/PureSupportModels.lean) 证明该扩张满足全部 119 条有限基公理及原无限参数支撑公理；[PureZFCModels.lean](../YesMetaZFC/Model/ZFC/Pure/PureZFCModels.lean) 建立纯 ZFC 模型与规范支撑扩张模型之间的往返对应。
@@ -25,7 +25,8 @@
 | **纯模型上的 Kuratowski 有序对解释** | [PureKuratowskiProject](../YesMetaZFC/Model/ZFC/Pure/PureKuratowskiProject.lean)：`interpretation` | 在纯隶属模型上直接使用已验证的 Kuratowski 有序对关系图。 |
 | **纯公式分离与函数替换收集** | [PureSeparation](../YesMetaZFC/Model/ZFC/Pure/PureSeparation.lean)、[PureReplacement](../YesMetaZFC/Model/ZFC/Pure/PureReplacement.lean)：`mapping_exists`、[PureProjectTemplate](../YesMetaZFC/Model/ZFC/Pure/PureProjectTemplate.lean)：`bounded_functional` | 从纯隶属语言的全域单值定义公式与定义域界构造集合函数图。 |
 | **跨阶段公式同余与规格传输** | [RelationalCongruence](../YesMetaZFC/Model/Interpretation/RelationalCongruence.lean)：`openFormula_congr`、[RelationalTransfer](../YesMetaZFC/Model/Interpretation/RelationalTransfer.lean)：`transfer_regraph` / `transfer_covered`、[ModelClosure](../YesMetaZFC/Model/Interpretation/ModelClosure.lean) | 当新阶段仅修改未出现在旧公式中的符号解释时，自动将旧阶段已证的函数/关系规格传输至新阶段。 |
-| **覆盖保持链与函数规格继承** | [RelationalInheritance](../YesMetaZFC/Model/Interpretation/RelationalInheritance.lean)：`CoveredExtension`、`FunctionSpecification`、`specification_regraph` | 用 `CoveredExtension.trans` 组合多步阶段扩张（实例见 [PureCollectionStage](../YesMetaZFC/Model/ZFC/Pure/PureCollectionStage.lean)、[PureSequenceStage](../YesMetaZFC/Model/ZFC/Pure/PureSequenceStage.lean)）。 |
+| **有限符号表与局部扩张** | [SymbolTable](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/SymbolTable.lean)、[PureGraphCoverage](../YesMetaZFC/Model/ZFC/Pure/PureGraphCoverage.lean)、[PurePredicateCoverage](../YesMetaZFC/Model/ZFC/Pure/PurePredicateCoverage.lean) | 编解码与扩张共用符号编号。`extend_m` 比较旧覆盖上的图，`update_m` 只重证变动行。递归谓词的替换与单调性共用 `selected`，选中行按编号排列。 |
+| **覆盖保持链与函数规格继承** | [RelationalInheritance](../YesMetaZFC/Model/Interpretation/RelationalInheritance.lean)：`CoveredExtension`、`FunctionSpecification`、`specification_regraph` | [DefinitionChain](../YesMetaZFC/Model/Interpretation/DefinitionChain.lean) 按扩张链归纳传输已有闭句和开放规格。各阶段的依赖次序与求值分支的汇合见 [PureFinalTransfer](../YesMetaZFC/Model/ZFC/Pure/PureFinalTransfer.lean)。 |
 | **模型内部自然数归纳与递推唯一性** | [PureNaturalInduction](../YesMetaZFC/Model/ZFC/Pure/PureNaturalInduction.lean)：`pure_induction`、`source_induction`、`omega_recurrence_ext`、`finite_recurrence_ext` | 归纳性质必须由可分离的一阶对象公式表达（允许模型内部 $\omega$ 在外部非标准）。 |
 | **通用内部 $\omega$-迭代** | [PureOmegaIteration](../YesMetaZFC/Model/ZFC/Pure/PureOmegaIteration.lean)：`functional`、`iterates_of_graph` | 给定由自由闭合二元 schema 定义的全单值一步后继算子，在模型内部 $\omega$ 上构造迭代序列。 |
 | **单调算子最小不动点与递归语法/求值图** | [PredicateExpansion](../YesMetaZFC/Model/Interpretation/PredicateExpansion.lean)、[PureLeastFixedPoint](../YesMetaZFC/Model/ZFC/Pure/PureLeastFixedPoint.lean)、[PureSyntaxOperator](../YesMetaZFC/Model/ZFC/Pure/PureSyntaxOperator.lean)、[PureValueOperator](../YesMetaZFC/Model/ZFC/Pure/PureValueOperator.lean) | 通过有界单调正算子的最小不动点，在纯模型内部构造递归语法码集合与项求值函数图。 |

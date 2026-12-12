@@ -34,7 +34,7 @@ theorem mv_collapse_bound_l {p w : M.Domain} (hw : M.IsOmega w) :
     Mv_collapse_cond_d I p ↔ M.IsSetFunction I p ∧
       ∃ n, M.mem n w ∧ ∀ i x, M.PairMember I i x p → M.mem i n := by
   refine ⟨fun ⟨f,v,n,hv,hn,b⟩ => ?_,fun ⟨f,n,hn,b⟩ => ⟨f,w,n,hw,hn,b⟩⟩
-  have eq := K.1.eq_of_same_members v w (fun x => ⟨hv.2 w hw.1 x,hw.2 v hv.1 x⟩)
+  have eq := hv.eq_l K.1 hw
   exact ⟨f,n,eq ▸ hn,b⟩
 
 theorem mv_collapse_empty_l {b w : M.Domain} (hw : M.IsOmega w) (hb : ∀ t, ¬ M.mem t b) : Mv_collapse_cond_d I b := by
@@ -79,7 +79,7 @@ private theorem mv_collapse_extend_l {p w : M.Domain} (hw : M.IsOmega w) (hp : M
     exact ((hq z).mp hz).elim (h.1 z) (f.1.1 z)
   · intro i x y ix iy
     rcases (row i x).mp ix with ix | ix <;> rcases (row i y).mp iy with iy | iy
-    · exact h.2 i x y ix iy
+    · balance [h.2]
     · exact (KP.mem_irrefl_d K n (((cell i y).mp iy).1 ▸ bound i x ix)).elim
     · exact (KP.mem_irrefl_d K n (((cell i x).mp ix).1 ▸ bound i y iy)).elim
     · exact f.1.2 i x y ix iy

@@ -34,13 +34,13 @@ end
 
 theorem ol_force_rank_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α T : Term n) :
     Formula.satisfies ρ (ol_force_m ol_rank_body_m B R z p ω α T) ↔
-      Ol_force_d ol_rank_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (α.eval ρ) (T.eval ρ) :=
-  ol_force_sat_l ol_rank_body_m ol_rank_body_closed_l hE ρ B R z p ω α T
+      Ol_force_d ol_rank_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (α.eval ρ) (T.eval ρ) := by
+  balance [ol_force_sat_l, ol_rank_body_closed_l]
 
 theorem ol_force_sentence_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α a : Term n) :
     Formula.satisfies ρ (ol_force_m ol_sentence_body_m B R z p ω α a) ↔
-      Ol_force_d ol_sentence_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (α.eval ρ) (a.eval ρ) :=
-  ol_force_sat_l ol_sentence_body_m ol_sentence_body_closed_l hE ρ B R z p ω α a
+      Ol_force_d ol_sentence_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (α.eval ρ) (a.eval ρ) := by
+  balance [ol_force_sat_l, ol_sentence_body_closed_l]
 
 @[simp] private theorem ol_rank_force_closed_l {n} (B R z p ω α T : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])

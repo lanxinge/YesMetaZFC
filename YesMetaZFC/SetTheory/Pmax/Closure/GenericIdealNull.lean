@@ -27,11 +27,8 @@ theorem cl_root_row_image_l {ω c X R κ J B : N.Domain}
   have mem {a b : N.Domain} := image_member_l j ji jf (a := a) (b := b)
   have src := image_smem_l j ji jf K L row.model
   have sub {a b : N.Domain} := image_subset_iff_l j ji jf (a := a) (b := b)
-  have lim : E.IsLimitOrdinal (j κ) := by
-    let ρ : Env N 1 := ⟨fun _ => κ,fun _ => κ⟩
-    exact (KP.limit0_sat_l L (image_env_l j ρ) .newest).mp
-      ((delta0_image_l j ji jf (KP.limit0_delta_l .newest) ρ).mp
-        ((KP.limit0_sat_l K ρ .newest).mpr row.limit))
+  have lim : E.IsLimitOrdinal (j κ) :=
+    (image_limit_kp_iff_l j ji jf K L).mp row.limit
   let X₀ := smdl_structure_l I (R := R) row.model.1.2.1
   let Y₀ := smdl_structure_l I' (R := j R) src.1.2.1
   let a : X₀.Domain := ⟨κ,row.kappa_mem⟩

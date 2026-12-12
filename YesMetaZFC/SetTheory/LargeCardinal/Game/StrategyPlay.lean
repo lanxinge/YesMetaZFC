@@ -291,6 +291,6 @@ theorem Tg_run_choice_d.sequence_l {ω c o C γ Z A S r X D K a F σ f : M.Domai
   · intro i u hu
     obtain_dep ⟨n,ni,nu⟩ := read i u hu
     obtain_dep ⟨s,real⟩ := (h.valid_l hZF hw ho run n u nu).1.real_l hZF
-    exact ⟨n,s,ni,real,h.play_l hZF hw ho ha space sf values ff follows run n u s nu real⟩
+    exact ⟨n, s, ni, real, by balance [h.play_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

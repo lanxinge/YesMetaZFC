@@ -126,9 +126,8 @@ theorem co_lcoll_woodin_semiproper_l {ω κ η E P Q b k A ν : M.Domain}
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
   let ψ : Formula 1 10 := co_safe_window_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
     (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-  have φc : φ.FreeClosed := co_safe_input_m_freeClosed _ _ _ _ _ _ _ _ _ _
-    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-  have ψc : ψ.FreeClosed := co_safe_window_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+  have φc : φ.FreeClosed := by balance [co_safe_input_m_freeClosed, Eq.refl]
+  have ψc : ψ.FreeClosed := by balance [co_safe_window_m_freeClosed, Eq.refl]
   have src : Formula.satisfies ρ φ := (co_safe_input_sat_l I Z.1 ρ (.bound 0) (.bound 1) (.bound 2)
     (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)).mpr
     ⟨hw,hκ,wd,rank,nη,col,empty,ck,array⟩
@@ -177,7 +176,7 @@ theorem co_safe_row_value_l {ω κ b k δ E B R U t : M.Domain}
       (co_bad_row_sat_l J ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mpr ⟨good.1,neg⟩
     obtain_dep ⟨p,pg,pf⟩ := (forcing_closed_truth_l Z O g co_bad_row_body_m co_bad_row_closed_l
       ρ ξ (Fin.cases (ev ω w cw) (Fin.cases vk (fun _ => vY)))).mpr h
-    exact nb w cw p (g.proper p pg).1 pf
+    balance [nb, (g.proper p pg).1]
   refine ⟨Y,vY,good,semiproper,fun x => ?_⟩
   refine (ns_nice_fam_name_val_l O Z g bg nice vY x).trans
     (exists_congr fun β => exists_congr fun τ => ?_)

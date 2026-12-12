@@ -31,8 +31,8 @@ end
 
 private theorem fe_eval_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (X F z x : Term d) :
     Formula.satisfies ρ (ft_eval_m (𝒞 := kpair_convention_l) X F z x) ↔
-      ∃ t, Sp_inter_d (X.eval ρ) (z.eval ρ) t ∧ Rd_entry_d t (x.eval ρ) (F.eval ρ) :=
-  ft_eval_sat_l (kp_pair_l (ZF.modelsKP hZF)) ρ X F z x
+      ∃ t, Sp_inter_d (X.eval ρ) (z.eval ρ) t ∧ Rd_entry_d t (x.eval ρ) (F.eval ρ) := by
+  balance [ft_eval_sat_l, kp_pair_l, ZF.modelsKP]
 
 section
 variable (hZF : M.Models ZF) (k : Bool)
@@ -97,8 +97,8 @@ end
 theorem fe_table_value_sat_l (hZF : M.Models ZF) (k : Bool) {d} (ρ : Env M d) (V P w D : Term d) :
     Formula.satisfies ρ (fe_table_value_m k V P w D) ↔ ∀ a,
       M.mem a (D.eval ρ) ↔ M.mem a (P.eval ρ) ∧ ∃ f g,
-        KPair_d M (w.eval ρ) f g ∧ Fe_compare_d k (V.eval ρ) a f g :=
-  fe_table_value_native_sat_l hZF k ρ V P w D
+        KPair_d M (w.eval ρ) f g ∧ Fe_compare_d k (V.eval ρ) a f g := by
+  balance [fe_table_value_native_sat_l]
 
 /-- 所有有界地面代表的比较条件集收集成同一张真实函数表。 -/
 theorem fe_table_exists_l (hZF : M.Models ZF) (k : Bool) (V P J : M.Domain) :

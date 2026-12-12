@@ -105,7 +105,7 @@ private theorem application_sound (symbol : FunctionSymbol) (values : Fin 3 → 
     (hArgs : Meaning (nodeValue 1 [values 0, values 1, (signature.funcDomain symbol).length, values 2])) :
     Meaning ((applicationRule symbol).head.eval values) := by
   obtain_dep ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
-    (signature.funcDomain symbol) (values 2) (by simp)
+    (signature.funcDomain symbol) (values 2) (by simp -iota)
   have h := Meaning.term _ _ (SyntaxDecode.application symbol args)
   simpa [termRow, applicationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval,
     leaf, treeValue_node, nodeValue, listValue, ctx, hArgs] using h
@@ -137,7 +137,7 @@ private theorem relation_sound (symbol : RelationSymbol) (values : Fin 3 → Nat
     (hArgs : Meaning (nodeValue 1 [values 0, values 1, (signature.relDomain symbol).length, values 2])) :
     Meaning ((relationRule symbol).head.eval values) := by
   obtain_dep ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
-    (signature.relDomain symbol) (values 2) (by simp)
+    (signature.relDomain symbol) (values 2) (by simp -iota)
   have h := Meaning.formula _ _ (.rel symbol args)
   simpa [formulaRow, SyntaxEncode.formula, relationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval,
     leaf, treeValue_node, nodeValue, listValue, ctx, hArgs] using h
@@ -193,17 +193,17 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
     List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with (((rfl | rfl) | hRule) | rfl | rfl) |
     ((rfl | rfl) | hRule) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact variable_sound false values (hGuards _ List.mem_cons_self)
-  · exact variable_sound true values (hGuards _ List.mem_cons_self)
+  · balance [variable_sound, hGuards, List.mem_cons_self]
+  · balance [variable_sound, hGuards, List.mem_cons_self]
   · obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
-    exact application_sound symbol values (hPremises _ List.mem_cons_self)
+    balance [application_sound, hPremises, List.mem_cons_self]
   · exact nil_sound values
   · exact cons_sound values (hPremises _ List.mem_cons_self)
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
-  · exact constant_sound 0 (Or.inl rfl) values
-  · exact constant_sound 1 (Or.inr rfl) values
+  · balance [constant_sound, (Or.inl rfl)]
+  · balance [constant_sound, (Or.inr rfl)]
   · obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
-    exact relation_sound symbol values (hPremises _ List.mem_cons_self)
+    balance [relation_sound, hPremises, List.mem_cons_self]
   · exact equality_sound values (hPremises _ List.mem_cons_self)
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
   · exact negation_sound values (hPremises _ List.mem_cons_self)
@@ -215,8 +215,8 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
   · exact binary_sound 8 (by simp) values (hPremises _ List.mem_cons_self)
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
-  · exact quantifier_sound 9 (Or.inl rfl) values (hPremises _ List.mem_cons_self)
-  · exact quantifier_sound 10 (Or.inr rfl) values (hPremises _ List.mem_cons_self)
+  · balance [quantifier_sound, (Or.inl rfl), hPremises, List.mem_cons_self]
+  · balance [quantifier_sound, (Or.inr rfl), hPremises, List.mem_cons_self]
 
 /-- 接受任意自然数即保证当前 AST 的良构性，包括排序和两个变量上下文。 -/
 theorem checked_sound (bound free : SetContext) (input : Nat)
@@ -224,14 +224,14 @@ theorem checked_sound (bound free : SetContext) (input : Nat)
     ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
   have hMeaning := check_sound rules rank descending Meaning
     (fun rule hRule values _ hGuards hPremises => rule_sound rule hRule values hGuards hPremises) _ h
-  exact extract_formula hMeaning bound free input rfl
+  balance [extract_formula, Eq.refl]
 
 /-- 检查器的全自然数精确规格；不存在宿主预先假定良构的前提。 -/
 theorem checked_iff (bound free : SetContext) (input : Nat) :
     checked bound.length free.length input = true ↔
       ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
   constructor
-  · exact checked_sound bound free input
+  · balance [checked_sound]
   · rintro ⟨formula, rfl⟩
     exact checked_encode formula
 
@@ -259,7 +259,7 @@ theorem checked_term_iff (bound free : SetContext) (input : Nat) :
   · intro h
     have hMeaning := check_sound rules rank descending Meaning
       (fun rule hRule values _ hGuards hPremises => rule_sound rule hRule values hGuards hPremises) _ h
-    exact extract_term hMeaning bound free input rfl
+    balance [extract_term, Eq.refl]
   · rintro ⟨term, rfl⟩
     exact acceptance_check rules rank descending _ (term_accept term)
 
@@ -272,7 +272,7 @@ theorem checked_arguments_iff (bound free sorts : SetContext) (input : Nat) :
   · intro h
     have hMeaning := check_sound rules rank descending Meaning
       (fun rule hRule values _ hGuards hPremises => rule_sound rule hRule values hGuards hPremises) _ h
-    exact extract_arguments hMeaning bound free sorts input rfl
+    balance [extract_arguments, Eq.refl]
   · rintro ⟨args, rfl⟩
     exact acceptance_check rules rank descending _ (arguments_accept args)
 

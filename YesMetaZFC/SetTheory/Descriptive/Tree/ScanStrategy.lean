@@ -34,7 +34,7 @@ theorem Cg_scan_step_d.unique_l {ω X F J σ g K h x t u : M.Domain}
   have eq := fn'.domain_eq_l hZF.1 fn; subst n'
   have eq : y = y' := by
     rcases own with ⟨hi, hy⟩ | ⟨hi, hy⟩ <;> rcases own' with ⟨hi', hy'⟩ | ⟨hi', hy'⟩
-    · exact fs.2 h₂ y y' hy hy'
+    · balance [fs.2]
     · exact (hi' hi).elim
     · exact (hi hi').elim
     · exact hy.trans hy'.symm

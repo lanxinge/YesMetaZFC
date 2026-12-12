@@ -294,7 +294,7 @@ theorem ordinalAddition_mem_iff
               ⟨rangeValue, (hRange rangeValue).mpr
                   ⟨larger, hLarger, hRangeValue⟩,
                 hMemberRange⟩
-  exact hProperty sum hSum value
+  balance [hProperty sum]
 /-- 序数加法值不小于左参数。 -/
 theorem ordinalAddition_left_eq_or_mem
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -314,8 +314,7 @@ theorem ordinalAddition_left_eq_or_mem
       ⟨zero, hZero⟩
     have hZeroOrdinal : ℳ.IsOrdinal zero :=
       Structure.IsOrdinal.of_no_members hZero
-    have hZeroRight : ℳ.mem zero right :=
-      hRight.empty_mem_of_nonempty (ZF.modelsKP hZF) hRightNonempty hZero
+    have hZeroRight : ℳ.mem zero right := by balance [hRight.empty_mem_of_nonempty, ZF.modelsKP]
     have hLeftPlusZero :
         ℳ.IsOrdinalAddition 𝕀 left left zero := (ordinalAddition_zero_iff
         hZF 𝕀 hZero).mpr rfl
@@ -330,11 +329,9 @@ theorem ordinalAddition_right_injective
       ℳ.IsOrdinalAddition 𝕀 sum left first) (hSecondSum :
       ℳ.IsOrdinalAddition 𝕀 sum left second) :
     first = second := by
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hFirst hSecond (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-        first second) with
-    hSame | hFirstSecond | hSecondFirst
-  · exact hZF.1.eq_of_same_members first second hSame
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hFirst hSecond with
+    hEq | hFirstSecond | hSecondFirst
+  · exact hEq
   · have hSelf :=
       ordinalAddition_isIncreasingOnOrdinals
         hZF 𝕀 hLeft
@@ -365,7 +362,7 @@ theorem ordinalAddition_left_member_mem_value
       hZF 𝕀 hIndex hValue with
     hEqual | hLeftValue
   · simpa [hEqual] using hMember
-  · exact hValueOrdinal.transitive left hLeftValue member hMember
+  · balance [hValueOrdinal.transitive]
 /-- 加法尾段值不可能严格小于左初段中的成员。 -/
 theorem ordinalAddition_value_not_mem_left_member
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -384,8 +381,7 @@ theorem ordinalAddition_value_not_mem_left_member
   have hSelf :=
     hValueOrdinal.transitive
       member hMemberValue value hValueMember
-  exact hValueOrdinal.wellOrder.linear.irrefl
-    value hSelf hSelf
+  balance [hValueOrdinal.wellOrder.linear.irrefl]
 /-- 固定左参数后，加法值之间的严格次序正好反映右参数次序。 -/
 theorem ordinalAddition_values_mem_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -398,13 +394,10 @@ theorem ordinalAddition_values_mem_iff
       ℳ.mem firstIndex secondIndex := by
   constructor
   · intro hFirstSecond
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hFirstIndex hSecondIndex (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          firstIndex secondIndex) with
-      hSame | hIndexOrder | hReverse
-    · have hIndexEq :=
-        hZF.1.eq_of_same_members firstIndex secondIndex hSame
-      subst secondIndex
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
+        hFirstIndex hSecondIndex with
+      hIndexEq | hIndexOrder | hReverse
+    · subst secondIndex
       rcases ordinalAddition_existsUnique hZF
           𝕀 left hFirstIndex with
         ⟨_, _, hUnique⟩
@@ -427,11 +420,7 @@ theorem ordinalAddition_values_mem_iff
           hLeft hSecondIndex hSecondValue).wellOrder.linear.irrefl
           secondValue hSelf hSelf
   · intro hIndexOrder
-    exact ordinalAddition_isIncreasingOnOrdinals
-      hZF 𝕀 hLeft
-      firstIndex secondIndex
-      hFirstIndex hSecondIndex hIndexOrder
-      firstValue secondValue hFirstValue hSecondValue
+    balance [ordinalAddition_isIncreasingOnOrdinals]
 /-- 底数大于一时，固定底数的序数幂可在指数处消去。 -/
 theorem ordinalExponentiation_exponent_injective
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -441,11 +430,9 @@ theorem ordinalExponentiation_exponent_injective
       ℳ.IsOrdinalExponentiation 𝕀 power base first) (hSecondPower :
       ℳ.IsOrdinalExponentiation 𝕀 power base second) :
     first = second := by
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hFirst hSecond (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-        first second) with
-    hSame | hFirstSecond | hSecondFirst
-  · exact hZF.1.eq_of_same_members first second hSame
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hFirst hSecond with
+    hEq | hFirstSecond | hSecondFirst
+  · exact hEq
   · have hSelf :=
       ordinalExponentiation_isIncreasingOnOrdinals
         hZF 𝕀 hBase hOne hOneBase
@@ -473,13 +460,9 @@ theorem ordinalExponentiation_values_mem_iff
     ℳ.mem firstPower secondPower ↔ ℳ.mem first second := by
   constructor
   · intro hPowerOrder
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hFirst hSecond (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          first second) with
-      hSame | hIndexOrder | hReverse
-    · have hIndexEq :=
-        hZF.1.eq_of_same_members first second hSame
-      subst second
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hFirst hSecond with
+      hIndexEq | hIndexOrder | hReverse
+    · subst second
       rcases ordinalExponentiation_existsUnique hZF
           𝕀 hBase hFirst with
         ⟨_, _, hUnique⟩
@@ -521,9 +504,8 @@ theorem ordinalAddition_existsUnique_rightRemainder
             other = remainder := by
   rcases KP.exists_successor (ZF.modelsKP hZF) right with
     ⟨rightSuccessor, hRightSuccessor⟩
-  have hRightSuccessorOrdinal : ℳ.IsOrdinal rightSuccessor :=
-    KP.successor_isOrdinal (ZF.modelsKP hZF)
-      hRight hRightSuccessor
+  have hRightSuccessorOrdinal : ℳ.IsOrdinal rightSuccessor := by
+    balance [KP.successor_isOrdinal, ZF.modelsKP]
   let env : Env ℳ 2 := {
     bound := fun
       | 0 => left
@@ -564,8 +546,8 @@ theorem ordinalAddition_existsUnique_rightRemainder
       ⟨right, (hCandidatesSemantic right).mpr
           ⟨(hRightSuccessor right).mpr (Or.inr fun _ => Iff.rfl),
             sum, hSum, hRightLeSum⟩⟩
-  rcases hRightSuccessorOrdinal.wellOrder.least
-      candidates hCandidatesSubset hCandidatesNonempty with
+  rcases hRightSuccessorOrdinal.least_eq_l hZF.1
+      hCandidatesSubset hCandidatesNonempty with
     ⟨remainder, hRemainderCandidate, hLeast⟩
   have hRemainderData := (hCandidatesSemantic remainder).mp hRemainderCandidate
   rcases hRemainderData.2 with
@@ -573,9 +555,7 @@ theorem ordinalAddition_existsUnique_rightRemainder
   · subst sum
     refine ⟨remainder, hSum, ?_⟩
     intro other hOther
-    exact ordinalAddition_right_injective
-      hZF 𝕀 hLeft (Structure.IsOrdinalAddition.right_isOrdinal hOther) (Structure.IsOrdinalAddition.right_isOrdinal hSum)
-      hOther hSum
+    balance [ordinalAddition_right_injective, Structure.IsOrdinalAddition.right_isOrdinal]
   · rcases (ordinalAddition_mem_iff
         hZF 𝕀 (Structure.IsOrdinalAddition.right_isOrdinal hSum)
         hSum).mp hRightSum with
@@ -589,10 +569,8 @@ theorem ordinalAddition_existsUnique_rightRemainder
               remainder hRemainderData.1 earlier hEarlier,
             right, hEarlierSum, Or.inl rfl⟩
       rcases hLeast earlier hEarlierCandidate with
-        hSame | hRemainderEarlier
-      · have hEarlierEq :=
-          hZF.1.eq_of_same_members remainder earlier hSame
-        subst earlier
+        hEarlierEq | hRemainderEarlier
+      · subst earlier
         exact False.elim <|
           hRightSuccessorOrdinal.wellOrder.linear.irrefl
             remainder hRemainderData.1 hEarlier
@@ -743,7 +721,7 @@ theorem ordinalMultiplication_mem_iff
             ⟨rangeValue, (hRange rangeValue).mpr
                 ⟨larger, hLarger, hRangeValue⟩,
               hMemberRange⟩
-  exact hProperty product hProduct value
+  balance [hProperty product]
 /-- 序数上的“等于或隶属”关系具有传递性。 -/
 theorem eqOrMem_trans
     {ℳ : Structure.{u}} {left middle right : ℳ.Domain} (hRight : ℳ.IsOrdinal right) (hLeftMiddle : left = middle ∨ ℳ.mem left middle)
@@ -775,9 +753,8 @@ theorem ordinalMultiplication_block_lt_of_index_mem
     ℳ.mem smallerValue largerValue := by
   rcases KP.exists_successor (ZF.modelsKP hZF) smallerIndex with
     ⟨smallerSuccessor, hSmallerSuccessor⟩
-  have hSmallerSuccessorOrdinal : ℳ.IsOrdinal smallerSuccessor :=
-    KP.successor_isOrdinal (ZF.modelsKP hZF)
-      hSmallerIndex hSmallerSuccessor
+  have hSmallerSuccessorOrdinal : ℳ.IsOrdinal smallerSuccessor := by
+    balance [KP.successor_isOrdinal, ZF.modelsKP]
   rcases ordinalMultiplication_existsUnique hZF
       𝕀 left hSmallerSuccessorOrdinal with
     ⟨successorProduct, hSuccessorProduct, _⟩
@@ -794,8 +771,7 @@ theorem ordinalMultiplication_block_lt_of_index_mem
     intro member hMember
     rcases (hSmallerSuccessor member).mp hMember with
       hMemberSmaller | hSame
-    · exact hLargerIndex.transitive
-        smallerIndex hIndexOrder member hMemberSmaller
+    · balance [hLargerIndex.transitive]
     · have hMemberEq :=
         hZF.1.eq_of_same_members member smallerIndex hSame
       simpa [hMemberEq] using hIndexOrder
@@ -844,9 +820,7 @@ theorem ordinalMultiplication_block_lt_of_index_mem
       hSuccessorProductLeBlock hBlockLeValue
   rcases hSuccessorProductLeValue with hEqual | hMember
   · simpa [hEqual] using hSmallerValueSuccessorProduct
-  · exact hLargerValueOrdinal.transitive
-      successorProduct hMember
-      smallerValue hSmallerValueSuccessorProduct
+  · balance [hLargerValueOrdinal.transitive]
 /-- 乘法分块值的次序正好是块指标优先、余项次之的右字典序。 -/
 theorem ordinalMultiplication_block_values_mem_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -867,13 +841,10 @@ theorem ordinalMultiplication_block_values_mem_iff
           ℳ.mem firstRemainder secondRemainder) := by
   constructor
   · intro hValueOrder
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hFirstIndex hSecondIndex (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          firstIndex secondIndex) with
-      hSame | hIndexOrder | hReverse
-    · have hIndexEq :=
-        hZF.1.eq_of_same_members firstIndex secondIndex hSame
-      subst secondIndex
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
+        hFirstIndex hSecondIndex with
+      hIndexEq | hIndexOrder | hReverse
+    · subst secondIndex
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 left hFirstIndex with
         ⟨_, _, hUnique⟩
@@ -901,12 +872,7 @@ theorem ordinalMultiplication_block_values_mem_iff
         hSecondValueOrdinal.wellOrder.linear.irrefl
           secondValue hSelf hSelf
   · rintro (hIndexOrder | ⟨hIndexEq, hRemainderOrder⟩)
-    · exact ordinalMultiplication_block_lt_of_index_mem
-        hZF 𝕀 hLeft hLeftNonempty
-        hFirstIndex hSecondIndex hIndexOrder
-        hFirstBlock hSecondBlock
-        hFirstRemainder hSecondRemainder
-        hFirstValue hSecondValue
+    · balance [ordinalMultiplication_block_lt_of_index_mem]
     · subst secondIndex
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 left hFirstIndex with
@@ -933,13 +899,10 @@ theorem ordinalMultiplication_block_coordinates_unique
       ℳ.IsOrdinalAddition 𝕀
         value secondBlock secondRemainder) :
     firstIndex = secondIndex ∧ firstRemainder = secondRemainder := by
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hFirstIndex hSecondIndex (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-        firstIndex secondIndex) with
-    hSame | hFirstSecond | hSecondFirst
-  · have hIndexEq :=
-      hZF.1.eq_of_same_members firstIndex secondIndex hSame
-    subst secondIndex
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
+      hFirstIndex hSecondIndex with
+    hIndexEq | hFirstSecond | hSecondFirst
+  · subst secondIndex
     rcases ordinalMultiplication_existsUnique hZF
         𝕀 left hFirstIndex with
       ⟨_, _, hUnique⟩
@@ -988,9 +951,8 @@ theorem ordinalDivision_existsUnique_pair
               otherRemainder = remainder := by
   rcases KP.exists_successor (ZF.modelsKP hZF) dividend with
     ⟨dividendSuccessor, hDividendSuccessor⟩
-  have hDividendSuccessorOrdinal : ℳ.IsOrdinal dividendSuccessor :=
-    KP.successor_isOrdinal (ZF.modelsKP hZF)
-      hDividend hDividendSuccessor
+  have hDividendSuccessorOrdinal : ℳ.IsOrdinal dividendSuccessor := by
+    balance [KP.successor_isOrdinal, ZF.modelsKP]
   let env : Env ℳ 2 := {
     bound := fun
       | 0 => divisor
@@ -1050,16 +1012,15 @@ theorem ordinalDivision_existsUnique_pair
       · have hSuccessorProductOrdinal :=
           ordinalMultiplication_isOrdinal hZF 𝕀
             hDivisor hDividendSuccessorOrdinal hSuccessorProduct
-        exact hSuccessorProductOrdinal.transitive
-          dividendBlock hDividendBlockSuccessor dividend hMember
+        balance [hSuccessorProductOrdinal.transitive]
     exact
       ⟨dividend, (hCandidatesSemantic dividend).mpr
           ⟨(hDividendSuccessor dividend).mpr (Or.inr fun _ => Iff.rfl),
             dividendSuccessor, hDividendSuccessor,
             successorProduct, hSuccessorProduct,
             hDividendProduct⟩⟩
-  rcases hDividendSuccessorOrdinal.wellOrder.least
-      candidates hCandidatesSubset hCandidatesNonempty with
+  rcases hDividendSuccessorOrdinal.least_eq_l hZF.1
+      hCandidatesSubset hCandidatesNonempty with
     ⟨quotient, hQuotientCandidate, hLeast⟩
   have hQuotientData := (hCandidatesSemantic quotient).mp hQuotientCandidate
   rcases hQuotientData.2 with
@@ -1082,9 +1043,8 @@ theorem ordinalDivision_existsUnique_pair
         ⟨indexSuccessor, hIndexSuccessorRelation⟩
       have hIndexOrdinal :=
         Structure.IsOrdinalMultiplication.right_isOrdinal hBlock
-      have hIndexSuccessorOrdinal : ℳ.IsOrdinal indexSuccessor :=
-        KP.successor_isOrdinal (ZF.modelsKP hZF)
-          hIndexOrdinal hIndexSuccessorRelation
+      have hIndexSuccessorOrdinal : ℳ.IsOrdinal indexSuccessor := by
+        balance [KP.successor_isOrdinal, ZF.modelsKP]
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 divisor hIndexSuccessorOrdinal with
         ⟨indexSuccessorProduct, hIndexSuccessorProduct, _⟩
@@ -1102,10 +1062,8 @@ theorem ordinalDivision_existsUnique_pair
             indexSuccessorProduct, hIndexSuccessorProduct,
             hDividendIndexSuccessor⟩
       rcases hLeast index hIndexCandidate with
-        hQuotientIndex | hQuotientIndex
-      · have hEqual :=
-          hZF.1.eq_of_same_members quotient index hQuotientIndex
-        subst index
+        hEqual | hQuotientIndex
+      · subst index
         exact False.elim <|
           hDividendSuccessorOrdinal.wellOrder.linear.irrefl
             quotient hQuotientData.1 hIndexQuotient

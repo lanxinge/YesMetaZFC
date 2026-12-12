@@ -111,9 +111,8 @@ noncomputable def shapes : List Shape :=
 set_option maxHeartbeats 1000000 in
 /-- 每个见证都出现在公理码或结论码里，因此由根行给出统一有限界。 -/
 theorem head_variables (shape : Shape) (h : shape ∈ shapes) : ∀ i, i ∈ shape.head.variables := by
-  simp only [shapes, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals decide
+  have ok : shapes.all (fun a => decide (∀ i, i ∈ a.head.variables)) = true := by decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp ok shape h)
 
 noncomputable def Shape.compile {T : SetTheory} (shape : Shape)
     (syntaxTest transformTest : ObjectCheckedTrace.LocalTest T) : ObjectLocalDecision.Rule T where

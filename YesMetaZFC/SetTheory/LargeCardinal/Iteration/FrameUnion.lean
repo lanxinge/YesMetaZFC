@@ -415,7 +415,7 @@ theorem it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p : M.Do
   · intro i m φ ψ hi hm him
     rcases (ls i φ).mp hi with hi | ⟨rfl, rfl⟩
     · rcases (ls m ψ).mp hm with hm | ⟨rfl, rfl⟩
-      · exact h.increasing i m φ ψ hi hm him
+      · balance [h.increasing]
       · exact above i φ hi
     · rcases (ls m ψ).mp hm with hm | ⟨rfl, rfl⟩
       · obtain_dep ⟨q, _, _, hq, _⟩ := (h.levels m ψ).mp hm
@@ -836,7 +836,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
     obtain_dep ⟨U, us⟩ := ZF.separation_exists_d hZF ψ ρ B
     refine ⟨U, fun x => (us x).trans ((and_congr_right fun _ => value x).trans ⟨And.right, fun hx => ⟨?_, hx⟩⟩)⟩
     obtain_dep ⟨q, i, s, hs, code, hx⟩ := hx
-    exact bt _ (Rt_tuple_d.members_l (v := q) code bt (bt D hDB s (h.function.bound_l hs).2) _) x hx
+    balance [bt, Rt_tuple_d.members_l, (h.function.bound_l hs).2]
   obtain_dep ⟨T, ts⟩ := collect 0
   obtain_dep ⟨Q, qs⟩ := collect 1
   obtain_dep ⟨G, gs⟩ := collect 2
@@ -873,8 +873,8 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
       {x y} (xy : Rd_entry_d x y (v (idx ⟨8+a.val, by omega⟩))) : Rd_entry_d x y (U a) :=
     (entries a x y).mpr ⟨i, s, v, hs, code, xy⟩
   have orderOld {i s} {v : Fin (n+1) → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s)
-      {x y} (hy : M.mem y (v (idx 6))) : Rd_entry_d x y (U 0) ↔ Rd_entry_d x y (v (idx 8)) :=
-    h.order_l hZF us hs code hy
+      {x y} (hy : M.mem y (v (idx 6))) : Rd_entry_d x y (U 0) ↔ Rd_entry_d x y (v (idx 8)) := by
+    balance [h.order_l]
   have bound {i j} (ij : Rd_entry_d i j (U 0)) : M.mem i ω ∧ M.mem j ω := by
     obtain_dep ⟨k, s, v, hs, code, ij⟩ := (entries 0 i j).mp ij
     have bounds := (read hs code).tree.diagram.order.bound i j ij
@@ -999,7 +999,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
       sources := sources }
     · intro e he
       obtain_dep ⟨s, v, hs, code⟩ := stage e (num_mem_l hZF.1 hω (show Num_d 0 e from he))
-      exact keeps hs code 1 ((read hs code).tree.root e he)
+      balance [keeps, ((read hs code).tree.root e he)]
     · intro i j hj succ
       obtain_dep ⟨s, v, hs, code⟩ := stage j hj
       have st := (read hs code).tree

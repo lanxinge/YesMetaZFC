@@ -53,9 +53,7 @@ private theorem standard_sequence_pair_condition_value_mem
               intro candidate hCandidate
               exact List.mem_cons_of_mem headCase hCandidate)
             (hTargetMember head (by simp))
-        exact FirstOrder.Derives.iff_elim_right
-          (membership_left_iff_of_equality value head target hValue)
-          hTarget
+        balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
       have hTail : Γ ⊢ₘ[T] tailCase ⟶ₘ value ∈ₘ target := by
         have hTailMember : ∀ element, element ∈ tail →
             Γ ⊢ₘ[T] element ∈ₘ target := by
@@ -94,11 +92,7 @@ private theorem standard_sequence_from_graph_value_mem
     (standard_sequence_from_pair_member_iff
       (Γ := Γ) S start (elements := elements) index value)
     hGraph
-  exact FirstOrder.Derives.imp_elim
-    (standard_sequence_pair_condition_value_mem
-      (Γ := Γ) start (elements := elements) target index value
-      hTargetMember)
-    hCondition
+  balance [FirstOrder.Derives.imp_elim, standard_sequence_pair_condition_value_mem]
 
 theorem standard_sequence_from_range_subset
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
@@ -272,10 +266,7 @@ theorem standard_sequence_from_range_subset
   have hValueEquality : Ξ ⊢ₘ[T] value₂ ≐ₘ (pair)₁ₘ := by
     simpa [pairBody, relation_coordinate_projection_term] using
       (FirstOrder.Derives.conj_elim_right hPairBody)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality
-      value₂ (pair)₁ₘ target₂ hValueEquality)
-    hValueTarget
+  balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
 theorem standard_sequence_from_is_mapping
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
@@ -313,7 +304,7 @@ theorem standard_sequence_from_is_mapping
           hSentence))
       (is_mapping_iff_condition
         (Γ := Γ) (standard_sequence_from start elements) source target)
-  exact FirstOrder.Derives.iff_elim_right hDefinition hCondition
+  balance [FirstOrder.Derives.iff_elim_right]
 
 end ProofT
 end FormalSystem

@@ -306,7 +306,7 @@ theorem rr_power_ordinal_count_l {X R Ω B L : M.Domain} (nx : ∃ x, M.mem x X)
   obtain_dep ⟨k,hk⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) ℓ P length carrier
     (ZF.exists_compositionInjection native J hi hj)
   obtain_dep ⟨e,he⟩ := count
-  exact ZF.exists_compositionInjection hZF I hk he
+  balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -358,13 +358,11 @@ set_predicate Rf_fun_formula_d / rf_fun_m (X R D f) in M using I satisfies rf_fu
 
 @[simp] theorem rf_val_closed_l {d} (X R p x f : Term d) (hX : X.freeSupport = [])
     (hR : R.freeSupport = []) (hp : p.freeSupport = []) (hx : x.freeSupport = []) (hf : f.freeSupport = []) :
-    (rf_val_m (𝒞 := 𝒞) X R p x f).FreeClosed :=
-  rf_val_m_freeClosed X R p x f hX hR hp hx hf
+    (rf_val_m (𝒞 := 𝒞) X R p x f).FreeClosed := by balance [rf_val_m_freeClosed]
 
 @[simp] theorem rf_fun_closed_l {d} (X R D f : Term d) (hX : X.freeSupport = [])
     (hR : R.freeSupport = []) (hD : D.freeSupport = []) (hf : f.freeSupport = []) :
-    (rf_fun_m (𝒞 := 𝒞) X R D f).FreeClosed :=
-  rf_fun_m_freeClosed X R D f hX hR hD hf
+    (rf_fun_m (𝒞 := 𝒞) X R D f).FreeClosed := by balance [rf_fun_m_freeClosed]
 
 theorem rf_val_sat_l {d} (ρ : Env M d) (X R p x f : Term d) :
     Formula.satisfies ρ (rf_val_m (𝒞 := 𝒞) X R p x f) ↔
@@ -857,7 +855,7 @@ theorem Pc_count_d.support_l {Ω X R L : M.Domain} (nx : ∃ x, M.mem x X)
     (length : ∀ x, M.mem x L ↔ M.mem x X ∧ Rd_entry_d x ℓ.val R) :
     M.CardinalLessOrEqual I L Ω := by
   obtain_dep ⟨P,B,power,carrier,count⟩ := h.native_l hZF nx δ
-  exact rr_power_ordinal_count_l hZF nx native δ ℓ P ordinal below power carrier count length
+  balance [rr_power_ordinal_count_l]
 
 end YesMetaZFC.SetTheory.Internal
 

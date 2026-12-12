@@ -51,7 +51,7 @@ theorem cl_collapse_entries_l {W R D Y e A : M.Domain} (ne : ∃ x, M.mem x W)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag xy
     exact_pack ⟨u,v,ux,vy,q,uv,qa⟩
   · rintro ⟨u,v,ux,vy,uv⟩
-    exact (cl_collapse_entry_l Z ne ext init iso ux vy aa).mp uv
+    balance [Iff.mp _ uv, cl_collapse_entry_l]
 
 /-- 解码的实际前段与原模型、箭头和滤子三列精确逐项对应。 -/
 structure Cl_prefix_tables_d {W R : M.Domain} (ne : ∃ x, M.mem x W)

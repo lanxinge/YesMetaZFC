@@ -52,7 +52,7 @@ theorem no_closed_delta0_equivalent
   intro hEquivalent
   have hIndependent := PureRosser.independent hConsistent
   rcases closed_decided formula hDelta with hTrue | hFalse
-  · exact hIndependent.1 (Derives.iff_elim_right hEquivalent hTrue)
+  · balance [hIndependent.1, Derives.iff_elim_right]
   · apply hIndependent.2
     apply Derives.neg_intro
     exact Derives.neg_elim
@@ -248,7 +248,7 @@ theorem representation_correct (hℳ : Theory.Models ℳ theory) :
     exact ⟨omega, positive, negative, hParameters,
       (sentence_iff_matrix hℳ omega positive negative hParameters).mp hSentence⟩
   · rintro ⟨omega, positive, negative, hParameters, hMatrix⟩
-    exact (sentence_iff_matrix hℳ omega positive negative hParameters).mpr hMatrix
+    balance [Iff.mpr, sentence_iff_matrix]
 
 /-- 参数存在性及精确语义经已配置的纯公平调度给出裸 ZFC 普通推导等价。 -/
 theorem representation_derives : Derives theory []

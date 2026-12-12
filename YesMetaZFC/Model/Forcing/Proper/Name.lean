@@ -38,8 +38,7 @@ set_predicate Pr_name_check_d / pr_name_m (B R z b A T w X C) in M
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hb : b.freeSupport = [])
     (hA : A.freeSupport = []) (hT : T.freeSupport = []) (hw : w.freeSupport = [])
     (hX : X.freeSupport = []) (hC : C.freeSupport = []) :
-    (pr_name_m B R z b A T w X C).FreeClosed :=
-  pr_name_m_freeClosed B R z b A T w X C hB hR hz hb hA hT hw hX hC
+    (pr_name_m B R z b A T w X C).FreeClosed := by balance [pr_name_m_freeClosed]
 
 theorem pr_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z b A T w X C : Term n) : Formula.satisfies ρ (pr_name_m B R z b A T w X C) ↔

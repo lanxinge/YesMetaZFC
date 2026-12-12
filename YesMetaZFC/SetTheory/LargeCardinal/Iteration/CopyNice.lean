@@ -116,7 +116,7 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
         Ic_quality_d hZF ω κ' ρ' F' z Z := by
     have hi := (hist.domain i).mpr (here.imp fun _ h => h.1)
     obtain_dep ⟨j, succ, hj⟩ := hω.1.2 i hi
-    exact hist.quality_l hZF here hp pay hj succ (original.steps i j hj succ)
+    balance [hist.quality_l, original.steps]
   have total i (hi : M.mem i ω) : ∃ q, Ic_operation_d H E i q := by
     obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
     obtain_dep ⟨p, hp⟩ := (original.move_domain i).mpr ⟨j, hjω, hj⟩

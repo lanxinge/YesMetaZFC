@@ -154,8 +154,8 @@ theorem nj_exists_l (hZF : M.Models ZF) {ω T R E V a} (he : M.IsSetFunctionFrom
 theorem nj_unique_l (hE : Extensional M) {ω T R E V a i j} (hω : M.IsOrdinal ω)
     (he : M.IsSetFunctionFromTo I E T ω) (h : Nj_d I R E V a i) (k : Nj_d I R E V a j) : i = j := by
   have typed {i} (h : Ch_d I R E V a i) := h.elim fun _ h => he.output_mem_of_pairMember h.2.2
-  rcases hω.wellOrder.linear.compare i (typed h.1) j (typed k.1) with e | hij | hji
-  · exact hE.eq_of_same_members i j e
+  rcases hω.compare_eq_l hE (typed h.1) (typed k.1) with e | hij | hji
+  · exact e
   · exact (k.2 i h.1 hij).elim
   · exact (h.2 j k.1 hji).elim
 
@@ -300,8 +300,8 @@ theorem no_and_l (hZF : M.Models ZF) {ω x w} (hω : M.IsOmega ω)
     ds_prefix_mono_l I (hs.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) n hn))
       (ht.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) m hm)).1 hs ht h
   have le : M.MemberSubset n m ∨ M.MemberSubset m n := by
-    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn m hm with e | h | h
-    · exact Or.inl (fun a => (e a).mp)
+    rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | h | h
+    · exact Or.inl ((e ▸ fun _ h => h))
     · exact Or.inl (((hω.isOrdinal (ZF.modelsKP hZF)).mem hm).transitive n h)
     · exact Or.inr (((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).transitive m h)
   rcases le with le | le

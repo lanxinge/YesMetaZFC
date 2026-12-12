@@ -171,14 +171,14 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
     exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
   have entry {R a b : M.Domain} (hR : M.mem R U) (h : Rd_entry_d a b R) : M.mem a U ∧ M.mem b U := by
     obtain_dep ⟨p, hp, hpR⟩ := h
-    exact coords (hU R hR p hpR) hp
+    balance [coords, hU]
   have pair {w a b : M.Domain} (ha : M.mem a U) (hb : M.mem b U) (hw : KPair_d M w a b) : M.mem w V :=
     gen .opair a b a w ha hb ha (rd_opair_value_l hE hw)
   have triple {w a b c : M.Domain} (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U)
       (hw : Rd_triple_d w a b c) : M.mem w V := gen .triple a b c w ha hb hc (rd_triple_value_l hE hw)
   intro t ht w hw
   rcases (h t).mp ht with ht | ⟨k, a, b, c, ha, hb, hc, ht⟩
-  · exact old (hU t ht w hw)
+  · balance [old, hU]
   have hw := (ht w).mp hw
   cases k with
   | pair => exact hw.elim (fun h => h.symm ▸ old ha) (fun h => h.symm ▸ old hb)
@@ -186,10 +186,10 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
   | prod => obtain_dep ⟨x, y, hx, hy, hp⟩ := hw; exact pair (hU a ha x hx) (hU b hb y hy) hp
   | mid =>
     obtain_dep ⟨x, y, z, hy, hp, ht⟩ := hw
-    exact triple (entry hb hp).1 (hU a ha y hy) (entry hb hp).2 ht
+    balance [triple, (entry hb hp).1, hU, (entry hb hp).2]
   | last =>
     obtain_dep ⟨x, y, z, hz, hp, ht⟩ := hw
-    exact triple (entry hb hp).1 (entry hb hp).2 (hU a ha z hz) ht
+    balance [triple, (entry hb hp).1, (entry hb hp).2, hU]
   | union => obtain_dep ⟨x, hx, hw⟩ := hw; exact old (hU x (hU a ha x hx) w hw)
   | range => obtain_dep ⟨x, hp⟩ := hw; exact old (entry ha hp).2
   | mem => obtain_dep ⟨x, y, hx, hy, _, hp⟩ := hw; exact pair (hU a ha x hx) (hU a ha y hy) hp
@@ -201,7 +201,7 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
   | triple =>
     rcases hw with hw | ⟨q, hq, hw⟩
     · exact gen .pair a a a w ha ha ha (fun t => (hw t).trans ⟨Or.inl, fun h => h.elim id id⟩)
-    · exact gen .adj a b c w ha hb hc (rd_adj_value_l hE hq hw)
+    · balance [gen, rd_adj_value_l]
   | adj => exact hw.elim (fun h => h.symm ▸ old ha) (pair hb hc)
   | fiber => exact old (entry ha hw).1
 

@@ -288,9 +288,9 @@ theorem nm_tail_predecessors_l
         have h₀ := start i Q iQ
         have yp := nm_tail_low_step_l Z hw lim oκ src ty target dκ uU vf small th kJ uJ av iℓ jℓ hs
           h.1 inside h.2.1 h.2.2.1 (h₀ V₀ vH) (next i j a Q P hs av iQ jP) (h₀ x xH) xV yP yx
-        exact ih i hi Q iQ x xH xV y yp yx
+        balance [ih i hi Q]
       · obtain_dep ⟨i,Q,hi,iQ,yQ⟩ := (atLimit j P la jP y).mp yP
-        exact ih i hi Q iQ x xH xV y yQ yx
+        balance [ih i hi Q]
   exact fun i P iP => all i ((seq.2.2 i).mpr ⟨P,iP⟩) P iP
 
 /-- 前驱像已经闭合时，两个返回图之间的实际尾映射逐点固定原低秩段。 -/

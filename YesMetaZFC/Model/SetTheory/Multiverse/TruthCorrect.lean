@@ -43,8 +43,8 @@ theorem assign_exists_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
   | cons s Γ ih =>
     obtain_dep ⟨b, hb, read⟩ := ih (fun i => a (.there i))
     obtain_dep ⟨g, fg, cons⟩ := cons_omega_l I Z hw (num 0) (a .here).property ((space b).mp hb)
-    have more : Assigned_d M v (Assignment.push (a .here) (fun i => a (.there i))) g :=
-      assign_push_l Z hw num read (a .here) cons
+    have more : Assigned_d M v (Assignment.push (a .here) (fun i => a (.there i))) g := by
+      balance [assign_push_l]
     refine ⟨g, (space g).mpr fg, ?_⟩
     intro t i
     cases i with

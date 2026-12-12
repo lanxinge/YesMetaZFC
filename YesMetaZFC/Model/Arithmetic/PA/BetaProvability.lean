@@ -36,6 +36,6 @@ theorem sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term
   rw [Formula.satisfies_instantiateFreeTop]
   simp only [Formula.satisfies, FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     Sequence.code_sat_m _ _ _ lt_m Logic.Arithmetic.Beta.graph_m lt_l graph_l lt_sat_m graph_sat_m]
-  exact Beta.sequence_m hℳ φ η (n.eval η)
+  balance [Beta.sequence_m, n.eval]
 
 end YesMetaZFC.Model.Arithmetic.PA.Beta.Provability

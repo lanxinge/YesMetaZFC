@@ -33,7 +33,7 @@ theorem il_window_cover_seed_l {ω N c R : M.Domain}
   have data := seed
   obtain_dep ⟨_,_,_,_,_,w,_,_,_,un,_,_,_,hS,_,_,_,_,r,_⟩ := data
   have wEq : (s 0).val = ω := congrArg Subtype.val
-    (kp.1.eq_of_same_members _ _ fun x => ⟨w.2 _ wω.1 x,wω.2 _ w.1 x⟩)
+    (w.eq_l kp.1 wω)
   have kEq : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (un x).trans ((il_ideal_union_l base points) x).symm)
   have eq : D = s 7 := h_unique_l (kp_pair_l kp) kp.1 hD hS
   obtain_dep ⟨root,kH,th,uH⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed r

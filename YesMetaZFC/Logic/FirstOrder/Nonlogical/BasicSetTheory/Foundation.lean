@@ -31,21 +31,13 @@ theorem membership_irreflexive_instance_derives
     (term : SetOpenTerm free) :
     Γ ⊢ₘ[membership_irreflexive_theory]
       ¬ₘ (term ∈ₘ term) := by
-  have hAxiom :
-      ([] : Context signature []) ⊢ₘ[membership_irreflexive_theory]
-        Formula.fromSentence membership_irreflexive_axiom :=
-    FirstOrder.Derives.theory_axiom rfl
-  have hInstance :
-      Γ ⊢ₘ[membership_irreflexive_theory]
-        ¬ₘ (term ∈ₘ term) := by
-    apply Metatheory.Derives.forall_close_elim
-      (Γ := Γ)
-      (let element : SetOpenTerm [SetSort.set] := .fvar .here
-       ¬ₘ (element ∈ₘ element))
-      (fun _ => term :
-        VariableSubstitution signature [SetSort.set] [] free)
-      hAxiom
-  exact hInstance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := membership_irreflexive_theory) (Γ := Γ)
+    (let element : SetOpenTerm [SetSort.set] := .fvar .here
+     ¬ₘ (element ∈ₘ element))
+    (.cons term .nil)
+    (by exact rfl)
+  simpa only [subst_free] using hInstance
 
 /-! ## ε-极小模式 -/
 

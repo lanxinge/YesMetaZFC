@@ -69,7 +69,7 @@ theorem ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
       have σl : σ.bound l.castSucc = ⟨xs l,xC l⟩ := Fin.lastCases_castSucc (motive := fun _ => (rt_model_l C nc).Domain) ..
       have τl : τ.bound l.castSucc = ⟨ys l,yX l⟩ := Fin.lastCases_castSucc (motive := fun _ => (rt_model_l X nx).Domain) ..
       rw [σl,τl]
-      exact param i _ _ hx hy
+      balance [param]
   let ψ := pure_raise_m φ
   let σ₀ : Env (smdl_structure_l I (R := R) hC.1.2.1) (j+1) := ⟨σ.bound,σ.free⟩
   let τ₀ : Env (smdl_structure_l I (R := S) hX.1.2.1) (j+1) := ⟨τ.bound,τ.free⟩
@@ -244,6 +244,6 @@ theorem bp_relative_club_eq_l {ω δ S B Y₀ Y₁ c₀ c₁ R₀ R₁ H₀ H₁
   subst T
   have je := z.1.eq_of_same_members J₀ J (fun p => (task₀ p).trans (family.domain p).symm)
   subst J
-  exact bp_common_club_eq_l z hw above reg family club₀ club₁ bp₀ bp₁ ind₀ ind₁
+  balance [bp_common_club_eq_l]
 
 end YesMetaZFC.SetTheory.Internal

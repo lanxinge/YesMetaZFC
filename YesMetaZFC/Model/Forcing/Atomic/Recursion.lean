@@ -129,7 +129,7 @@ theorem bisim_max_on_l (kp : M.Models KP) (sep : Sep_schema_d M)
 theorem bisim_max_l (hZF : M.Models ZF) (B R z X : M.Domain) :
     ∃ F, Max_bisim_d M B R z X F := by
   obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet hZF X
-  exact bisim_max_on_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) B R z hP
+  balance [bisim_max_on_l, ZF.modelsKP, ZF.separates_l]
 
 section Bounded
 open SetTheory.InnerModel

@@ -44,8 +44,7 @@ theorem avoids {T : Theory (HSignature σ)}
     (background : Background T)
     (sort : σ.SortSymbol) (index : Nat)
     {sentence : Sentence (HSignature σ)} (hSentence : T sentence) :
-    ¬ Formula.usesWitness sort index sentence :=
-  background.avoidsWitness hSentence sort index
+    ¬ Formula.usesWitness sort index sentence := by balance [background.avoidsWitness]
 
 end Background
 
@@ -86,9 +85,8 @@ theorem focus_avoids_freshWitnessIndex
     (focus : Sentence (HSignature σ))
     (Γ : Context (HSignature σ) [])
     (sort : σ.SortSymbol) :
-    ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) focus :=
-  Formula.not_usesWitness_of_witnessBound_le
-    sort (freshWitnessIndex focus Γ) focus (Nat.le_max_left _ _)
+    ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) focus := by
+  balance [Formula.not_usesWitness_of_witnessBound_le, freshWitnessIndex, Nat.le_max_left]
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 当前上下文的每个成员都不含计算出的新见证编号。 -/
@@ -98,11 +96,9 @@ theorem member_avoids_freshWitnessIndex
     (sort : σ.SortSymbol)
     {sentence : Sentence (HSignature σ)}
     (hSentence : sentence ∈ Γ) :
-    ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) sentence :=
-  Formula.not_usesWitness_of_witnessBound_le
-    sort (freshWitnessIndex focus Γ) sentence
-    (Nat.le_trans (formula_witnessBound_le hSentence)
-      (Nat.le_max_right _ _))
+    ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) sentence := by
+  balance [Formula.not_usesWitness_of_witnessBound_le, Nat.le_trans, formula_witnessBound_le,
+    Nat.le_max_right]
 
 end Context
 
@@ -296,10 +292,7 @@ theorem not_mem_of_negative
         subst target
         exact Or.inl rfl)
   apply hConsistent
-  exact Derives.neg_elim
-    (Derives.assumption (formula := sentence) List.mem_cons_self)
-    (Derives.assumption (formula := .neg sentence)
-      (List.mem_cons_of_mem sentence List.mem_cons_self))
+  balance [Derives.neg_elim, Derives.assumption, List.mem_cons_self, List.mem_cons_of_mem]
 
 /-- 正分支不是存在式时，只需保留 Lindenbaum 插入结果。 -/
 private noncomputable def positive_without_witness
@@ -397,8 +390,7 @@ theorem nonempty
           next := next
           subset := by
             intro target hTarget
-            exact List.mem_cons_of_mem witness
-              (List.mem_cons_of_mem existential hTarget)
+            balance [List.mem_cons_of_mem]
           decision := Or.inl (List.mem_cons_of_mem witness
             List.mem_cons_self)
           witness := by
@@ -587,9 +579,8 @@ theorem context_in_stage {T : Theory (HSignature σ)}
       refine ⟨Nat.max headIndex tailIndex, ?_⟩
       intro sentence hSentence
       rcases List.mem_cons.mp hSentence with rfl | hSentence
-      · exact subset_of_le (Nat.le_max_left _ _) hHead
-      · exact subset_of_le (Nat.le_max_right _ _)
-          (hTailAt sentence hSentence)
+      · balance [subset_of_le, Nat.le_max_left]
+      · balance [subset_of_le, Nat.le_max_right, hTailAt]
 
 /-- 极限候选相对背景理论保持有限一致。 -/
 theorem candidate_finitelyConsistent

@@ -473,8 +473,7 @@ theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b
     exact_pack ⟨β₂, T₂, Q₂, G₂, E₂, L₂, d, j, N, R₂, K₂, ℓ, F, κ, U, D, u, η₂, C₂, W, π₂,
       next, extend, node₂, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights,
       iU, iD, iu, reply, iη, iC, context₂, hW, common, level, root₂, image₂, anchor₂, update⟩
-  · exact Tg_past_events_d.continue_tree_l hZFC context source nc ι issued hw empty tree succ hc mx ho root image
-      anchor hγ hωZ letters past links roots events plays below bounds
+  · balance [Tg_past_events_d.continue_tree_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -623,13 +622,13 @@ noncomputable def tg_run_next_m {d} (ω c₀ : Term d) (v w : Fin 18 → Term d)
 @[simp] theorem tg_run_next_closed_l {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d)
     (hw : ω.freeSupport = []) (hc : c₀.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw' : ∀ i, (w i).freeSupport = [])
-    (hu : ∀ i, (u i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) : (tg_run_next_m ω c₀ v w u t).FreeClosed :=
-  tg_run_next_fields_m_freeClosed ω c₀ v u w t hw hc hv hu hw' ht
+    (hu : ∀ i, (u i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) : (tg_run_next_m ω c₀ v w u t).FreeClosed := by
+  balance [tg_run_next_fields_m_freeClosed]
 
 theorem tg_run_next_sat_l {d} (η : Env M d) (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) :
     Formula.satisfies η (tg_run_next_m ω c₀ v w u t) ↔ Tg_run_next_d hZF (ω.eval η) (c₀.eval η)
-      (fun i => (v i).eval η) (fun i => (u i).eval η) (fun i => (w i).eval η) (fun i => (t i).eval η) :=
-  tg_run_next_fields_read_l hZF η ω c₀ v u w t
+      (fun i => (v i).eval η) (fun i => (u i).eval η) (fun i => (w i).eval η) (fun i => (t i).eval η) := by
+  balance [tg_run_next_fields_read_l]
 
 noncomputable def Tg_run_edge_d (ω c₀ s t : M.Domain) : Prop := ∃ q : Fin 128 → M.Domain,
   Rt_tuple_d (fun i : Fin 64 => q (i.castAdd 64)) s ∧ Rt_tuple_d (fun i : Fin 64 => q (Fin.natAdd 64 i)) t ∧
@@ -766,7 +765,7 @@ theorem Tg_sequence_d.merge_l {ω c o C γ Z A D f : M.Domain}
   have next {i j s t} (ij : M.SuccessorOf j i) (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) : Tg_run_keep_d (fun i : Fin 14 => i.castAdd 50) s t := by
     obtain_dep ⟨q, ps, pt, step⟩ := h.steps i j s t ij hs ht
     exact ⟨_, _, ps, pt, step.keep_l (v := fun i => q (i.castAdd 64)) (w := fun i => q (Fin.natAdd 64 i)) hZF (read hs ps).1 (read ht pt).1⟩
-  exact Tg_run_keep_d.merge_l hZF hω h.function (fun _ _ _ _ => next) hs ht ps pt
+  balance [Tg_run_keep_d.merge_l, h.function]
 
 /-- 旧运行直接提供公共有限框架，不另行构造或重选原树。 -/
 theorem Tg_sequence_d.frames_l {ω c o C γ Z A D f : M.Domain}

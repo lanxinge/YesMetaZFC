@@ -44,7 +44,7 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
   · rintro (rfl | p) T tr aT
     · exact aT
     · induction p with
-      | single h => exact tr _ aT _ h
+      | single h => balance [tr]
       | tail _ h ih => exact ih (tr _ aT _ h)
 
 /-- 给定集合上存在满射到序数的秩，严格降低所有成员路径的秩。 -/

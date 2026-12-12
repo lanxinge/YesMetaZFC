@@ -42,7 +42,7 @@ theorem uniqueOutput_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   intro other
   apply imp_congr_right
   intro hOther
-  exact imp_congr (agrees h𝒩 hInput hOther) Iff.rfl
+  balance [imp_congr, agrees, Iff.rfl]
 
 /-- 总性与唯一性覆盖模型内部整个 ω。 -/
 theorem exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -82,8 +82,7 @@ theorem standard_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number :
     Graph 𝒩 (numeral 𝒩 number) output ↔ output = numeral 𝒩 (ObjectNumeralSyntax.value number) := by
   constructor
   · intro hGraph
-    exact functional h𝒩 (numeral_natural h𝒩 number) hOutput
-      (numeral_natural h𝒩 (ObjectNumeralSyntax.value number)) hGraph (standard_graph h𝒩 number)
+    balance [functional, (standard_graph h𝒩 number), numeral_natural, ObjectNumeralSyntax.value]
   · rintro rfl
     exact standard_graph h𝒩 number
 

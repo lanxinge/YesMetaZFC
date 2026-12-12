@@ -154,14 +154,13 @@ theorem cq_service_l (hZF : M.Models ZF) {ω i j : M.Domain} (hω : M.IsOmega ω
   have oi := hω.members_areOrdinals hKP i hi
   obtain_dep ⟨n,code⟩ := oc_pair_exists_l I hZF oi (hω.members_areOrdinals hKP j hj)
   obtain_dep ⟨d,succ,hd⟩ := hω.1.2 n (oc_pair_natural_l I hZF hω hi hj code)
-  exact_pack ⟨n,d,code,succ,hd,ordinal_down_l hKP oi (hω.members_areOrdinals hKP d hd)
-    (oc_pair_left_bound_l I hZF hω hi hj code) succ.predecessor_mem⟩
+  exact_pack ⟨n, d, code, succ, hd,
+    by balance [ordinal_down_l, hω.members_areOrdinals, oc_pair_left_bound_l, succ.predecessor_mem]⟩
 
 theorem Cq_pick_d.hit_l {ω d F z i j n p y : M.Domain}
     (pick : Cq_pick_d I ω d F z) (fn : M.IsSetFunction I F)
     (hi : M.mem i ω) (hj : M.mem j ω) (code : Oc_pair_d I i j n)
     (succ : M.SuccessorOf d n) (pair : I.Codes p i j) (value : M.PairMember I p y F) :
-    z = y :=
-  fn.2 p z y (pick n i j p succ hi hj code pair) value
+    z = y := by balance [fn.2, pick]
 
 end YesMetaZFC.SetTheory.Stationary

@@ -61,12 +61,7 @@ private theorem standard_sequence_pair_condition_index_mem
           exact numeral_mem_of_lt A.contains_successor (by
             simp only [List.length_cons]
             omega)
-        exact FirstOrder.Derives.iff_elim_right
-          (membership_left_iff_of_equality
-            (index) (numₘ(start))
-            (numₘ(start + (head :: tail).length))
-            hIndexEquality)
-          hNumeralMember
+        balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality, index]
       · have hTail : tailCondition :: Δ ⊢ₘ[T] tailCondition :=
           FirstOrder.Derives.assumption List.mem_cons_self
         have hTailResult := FirstOrder.Derives.imp_elim
@@ -107,9 +102,7 @@ theorem standard_sequence_from_domain_mem_implies_numeral_mem
         (relation_domain_operator_theory_subset_function_predicate_theory
           hSentence))
       (is_relation_domain_member_iff (Γ := Γ) sequence index)
-    have hRule' := FirstOrder.Derives.context_weaken_cons
-      (assumption := domainMembership) hRule
-    exact FirstOrder.Derives.imp_elim hRule' hRelation
+    balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons hRule]
   have hCoordinate : Δ ⊢ₘ[T]
       relation_domain_member_condition sequence index :=
     FirstOrder.Derives.conj_elim_right
@@ -297,10 +290,7 @@ theorem standard_sequence_domain_eq
             (Γ := Γ') S 0
             (elements := liftedElements) coordinate
             (by simpa [length, liftedElements] using hCoordinate))
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_left_iff_of_equality
-        index (numₘ(coordinate)) (domₘ(sequenceLift)) hIndexEquality)
-      hCoordinateDomain
+    balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
   have hPoint : Γ' ⊢ₘ[T]
       (index ∈ₘ domₘ(sequenceLift)) ↔ₘ
         (index ∈ₘ numₘ(length)) :=
@@ -325,7 +315,7 @@ theorem standard_sequence_domain_eq
         (Γ := Γ)
         (domₘ(standard_sequence elements))
         (numₘ(elements.length)))
-  exact FirstOrder.Derives.imp_elim hExtensionality hAgreement
+  balance [FirstOrder.Derives.imp_elim]
 
 /-! ## 有效点的函数值 -/
 

@@ -146,6 +146,6 @@ theorem sentence_correct {𝒩 : Structure.{0,0,0,x} S}
     apply Env.ext <;> intro sort entry <;> cases entry
   change (Project.fo_formula sentence.formula sentence.freeClosed).satisfies Env.empty ↔ _
   rw [← hEnv]
-  exact formula_correct hSubset sentence.formula sentence.freeClosed Env.empty
+  balance [formula_correct]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureProjectEmbedding

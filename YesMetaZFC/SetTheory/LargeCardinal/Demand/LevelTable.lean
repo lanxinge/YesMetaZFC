@@ -87,7 +87,7 @@ theorem td_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z U�
     Formula.satisfies ρ (td_level_key_m p.ω p.e p.δ p.S p.ν X Z U₁ U₂ v k a b α) ↔
       Td_level_key_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (Z.eval ρ) (U₁.eval ρ)
         (U₂.eval ρ) (v.eval ρ) (k.eval ρ) (a.eval ρ) (b.eval ρ) (α.eval ρ) := by
-  exact td_level_key_read_l hZF ρ p.ω p.e p.δ p.S p.ν X Z U₁ U₂ v k a b α
+  balance [td_level_key_read_l]
 
 noncomputable def Td_level_table_d (p : Tg_params_d M.Domain) (X Z U₁ U₂ R : M.Domain) : Prop := M.IsSetRelation I R ∧
   ∀ q α, Rd_entry_d q α R ↔ ∃ v k a b, Rd_quad_d q v k a b ∧ Td_level_key_d hZF p X Z U₁ U₂ v k a b α

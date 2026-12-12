@@ -47,7 +47,7 @@ theorem ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
     obtain_dep ⟨s,w,js,ws,quad',_⟩ := read ht
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := ps.unique_l quad
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := pt.unique_l quad'
-    exact run.keep_l hZF.1 model trans succ ir js vr ws
+    balance [run.keep_l, hZF.1]
   refine ⟨D,H,⟨hf,?_,wi_chain_past_l hZF hΩ hf quads adjacent⟩,
     fun _ _ _ ir tuple => trace ir tuple⟩
   intro i s hs
@@ -77,8 +77,7 @@ theorem ab_outer_history_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1
   intro i d X V id mx
   obtain_dep ⟨f,edge⟩ := state.diagram.map_l hZF
     (state.diagram.order.root_l hZF empty i ((state.diagram.model_domain i).mpr ⟨d,id⟩))
-  exact cert₀.map_l hZF hΩ mx (state.diagram.elementary o i f (v₀ 0) (v₀ 1) (v₀ 2)
-    d X V edge rootQ id cert₀.model mx)
+  balance [cert₀.map_l, state.diagram.elementary, cert₀.model]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

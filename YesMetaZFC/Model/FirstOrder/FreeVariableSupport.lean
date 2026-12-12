@@ -154,7 +154,7 @@ theorem Term.eval_eq_of_agreesOn {σ : Signature.{u, v, w}}
   | bvar entry =>
       exact hEnv.1 entry
   | fvar entry =>
-      exact hEnv.2 entry (FreeSupport.contains_singleton_self entry)
+      balance [hEnv.2, FreeSupport.contains_singleton_self]
   | app function arguments =>
       exact congrArg (M.funcInterp function)
         (Arguments.eval_eq_of_agreesOn arguments hEnv)
@@ -368,7 +368,7 @@ theorem merge_freeVal_of_not_mem {σ : Signature.{u, v, w}}
       have hRest : ∀ other, other ∈ rest →
           ¬ other.support.Contains freeEntry.position := by
         intro other hMem
-        exact hMissing other (List.mem_cons_of_mem entry hMem)
+        balance [hMissing, List.mem_cons_of_mem]
       change ¬ entry.support freeEntry.position = true at hHead
       cases hValue : entry.support freeEntry.position with
       | false =>
@@ -427,7 +427,7 @@ theorem merge_agreesOn {σ : Signature.{u, v, w}}
       rcases hDisjoint with ⟨hFirstDisjoint, hRestDisjoint⟩
       have hRestBound : Supported.AllSameBoundStack base rest := by
         intro other hOther
-        exact hBound other (List.mem_cons_of_mem first hOther)
+        balance [hBound, List.mem_cons_of_mem]
       intro entry hMem
       cases hMem with
       | head =>

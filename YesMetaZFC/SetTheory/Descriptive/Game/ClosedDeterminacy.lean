@@ -201,8 +201,8 @@ set_predicate Cg_scan_d / cg_scan_m (ω L g h i) in M using hZF, hZF.1 :=
 
 theorem Cg_scan_d.le_l {ω L g h i j a : M.Domain} (hw : M.IsOmega ω) (scan : Cg_scan_d hZF ω L g h i)
     (hj : M.mem j ω) (ja : Rd_entry_d j a g) (legal : Cg_admit_d hZF ω L h a) : M.mem i j ∨ i = j := by
-  rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i scan.1 j hj with eq | lt | gt
-  · exact Or.inr (hZF.1.eq_of_same_members i j eq)
+  rcases (hw.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 scan.1 hj with eq | lt | gt
+  · exact Or.inr eq
   · exact Or.inl lt
   · exact (scan.2.2 j a gt ja legal).elim
 
@@ -774,7 +774,7 @@ theorem cg_ii_some_l {ω X F J B W Z Q s n a t : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨K, table, read⟩ := ZF.exists_constantFunction hZF I (source := X)
     ((strategies τ).mpr (fn0_function_l (ZF.modelsKP hZF) win.1))
   refine (positions s).mpr ⟨(space s).mpr ⟨n, hn, hs⟩, ?_⟩
-  apply cg_glue_l hZF hω space runs strategies hn hs ha table
+  refine_balance [cg_glue_l]
   intro x _ head υ hυ u endu
   have eq := head turn
   subst x
@@ -894,7 +894,7 @@ theorem cg_avoid_run_l {ω X F J B W Z Q e σ f : M.Domain} (hω : M.IsOmega ω)
   by_cases turn : M.mem i J
   · exact avoid p x (follows i hi turn p pr x read) i
       (fn0_of_function_l (ZF.modelsKP hZF) fp) turn outside t endt ht
-  · exact outside (cg_ii_some_l hZF hω space runs strategies positions hi fp hx turn endt ht)
+  · balance [outside, cg_ii_some_l]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -940,6 +940,6 @@ theorem cg_closed_det_l {ω X F J B W O a : M.Domain} (hω : M.IsOmega ω)
     (sub : M.MemberSubset W B) (complement : ∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W)
     (opened : Open_d F B O) : Cg_det_d K ω X F J B W := by
   obtain_dep ⟨T, _, _, body⟩ := tree_of_closed_l (ZF.modelsKP hZF) sub complement opened
-  exact cg_tree_det_l hZFC hω space runs body ha
+  balance [cg_tree_det_l]
 
 end YesMetaZFC.SetTheory.Descriptive

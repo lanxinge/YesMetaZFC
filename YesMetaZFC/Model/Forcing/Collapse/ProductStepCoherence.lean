@@ -69,8 +69,7 @@ theorem Prod_d.step_prefix_l (hZF : M.Models ZF) {ω η W Q T b P R J U : M.Doma
   let ZE := preserves_zf_l O hZF hg
   let F := Prod_generic_d hZF J j K
   let OP := product.order_l hZF
-  have omega : E.IsOmega (j ω) := image_omega_l (hEN := ZE.1) j ji jf hZF
-    (internal_foundation_l O hZF hg) hw (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (j ω))
+  have omega : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have heights' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (j η) (j ω) (j W) :=
     image_function_l j ji jf heights
   have p' := product.ground_image_l hZF ZE j ji jf hw omega heights
@@ -112,7 +111,7 @@ theorem Prod_d.step_prefix_l (hZF : M.Models ZF) {ω η W Q T b P R J U : M.Doma
     have nσ' := nmap_name_l M hZF (fun p q pq => lab₀ p q pq) ns
     have left : Curry_val_d M hZF Q T Q D₀ g (j P) (j R) K σ (v (e x)) :=
       ⟨d,u,curry_prefix_l hZF nσ nσ' cu,du,vv _ _ ue⟩
-    exact curry_value_unique_l hZF left (fv _ _ _ (av _ _ tv) ns)
+    balance [curry_value_unique_l, fv, av]
   refine_pack ⟨e,em,ei,eo,eg,fun x y => ?_⟩
   have lhs : (∃ τ, Qval_d M D V D H τ x ∧ Qval_d M J U J F τ y) ↔ a x = y :=
     ⟨fun ⟨τ,hτ,hy⟩ => qval_unique_l (av x τ hτ) hy,fun eq => by
@@ -122,7 +121,7 @@ theorem Prod_d.step_prefix_l (hZF : M.Models ZF) {ω η W Q T b P R J U : M.Doma
       v (e x) = f y := by
     constructor
     · rintro ⟨σ,hσ,hy⟩
-      exact qval_unique_l (vv (e x) σ hσ) hy
+      balance [qval_unique_l, vv, e]
     · intro eq
       obtain_dep ⟨σ,_,hσ⟩ := value_name_l (e x)
       exact ⟨σ,hσ,eq ▸ vv (e x) σ hσ⟩

@@ -137,7 +137,7 @@ theorem rt_subset_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (h
   obtain_dep ⟨A, hAC, hA⟩ := rt_first_mem_l hKP hC hU n i
   obtain_dep ⟨B, hBC, hB⟩ := rt_first_mem_l hKP hC hU n j
   obtain_dep ⟨T, hTC, hT⟩ := rt_imp_l hKP hC hU hAC hBC hA hB
-  exact rt_forall_l hKP hC hU hTC hT
+  balance [rt_forall_l]
 
 theorem rt_eq_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
     (hu : M.TransitiveSet U) {n} (i j : Fin (n + 1)) :

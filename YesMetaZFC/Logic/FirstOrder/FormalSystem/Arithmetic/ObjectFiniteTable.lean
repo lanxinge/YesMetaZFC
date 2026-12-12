@@ -43,9 +43,7 @@ noncomputable def template (entries : List Entry) : FormulaTemplate.Binary where
 
 @[simp] theorem template_apply (entries : List Entry) {bound free : SetContext}
     (input output : SetTerm bound free) : template entries input output = condition entries input output := by
-  exact condition_substituteMapped entries (.fvar .here) (.fvar (.there .here))
-    VariableSubstitution.empty
-    (VariableSubstitution.cons input (VariableSubstitution.cons output VariableSubstitution.empty))
+  balance [condition_substituteMapped, VariableSubstitution.cons, VariableSubstitution.empty]
 
 theorem condition_delta0 (entries : List Entry) {bound free : SetContext}
     (input output : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (condition entries input output) := by
@@ -62,8 +60,7 @@ theorem positive_at_tree {T : SetTheory} (entries : List Entry) (entry : Entry)
   apply anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
   unfold branch
   rw [FixedAxiomTable.row_term_empty]
-  exact FirstOrder.Derives.conj_intro (Metatheory.Derives.equality_refl _)
-    (Metatheory.Derives.equality_refl _)
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
 
 theorem positive {T : SetTheory} (C : CertificateCore T) (entries : List Entry) (entry : Entry)
     (hEntry : entry ∈ entries) :

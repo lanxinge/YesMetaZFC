@@ -90,7 +90,7 @@ theorem mul_comm_m (s t : Term signature_m [] Δ .num) :
     simp only [φ, u, Formula.instantiateFreeTop_equal, mul_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
-    exact Derives.eq_trans (Q.mul_zero_m hQ s) (Derives.eq_symm (zero_mul_m hO s))
+    balance [Derives.eq_trans, Q.mul_zero_m, Derives.eq_symm, zero_mul_m]
   have h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
       (.imp φ (φ.substituteFree next_m)) := by
     apply Derives.imp_intro
@@ -133,7 +133,7 @@ theorem mul_add_m (s t u : Term signature_m [] Δ .num) :
     apply Derives.eq_trans (Q.mul_succ_m hQ s₁ _)
     apply Derives.eq_trans (add_left_congr_m s₁ (Derives.assumption List.mem_cons_self))
     apply Derives.eq_trans (add_assoc_m hO (mul_m s₁ t₁) (mul_m s₁ (.fvar .here)) s₁)
-    exact Derives.eq_symm (add_right_congr_m (mul_m s₁ t₁) (Q.mul_succ_m hQ s₁ (.fvar .here)))
+    balance [Derives.eq_symm, add_right_congr_m, Q.mul_succ_m]
   have h := Fragment.term_m hO (φ := φ) rfl h₀ h₁ u
   simp only [φ, s₁, t₁, Formula.instantiateFreeTop_equal, mul_m, add_m,
     Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
@@ -146,7 +146,7 @@ theorem add_mul_m (s t u : Term signature_m [] Δ .num) :
   apply Derives.eq_trans (mul_comm_m hO (add_m s t) u)
   apply Derives.eq_trans (mul_add_m hO u s t)
   apply Derives.eq_trans (add_left_congr_m (mul_m u t) (mul_comm_m hO u s))
-  exact add_right_congr_m (mul_m s u) (mul_comm_m hO u t)
+  balance [add_right_congr_m, mul_comm_m]
 
 theorem mul_assoc_m (s t u : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (mul_m (mul_m s t) u) (mul_m s (mul_m t u))) := by

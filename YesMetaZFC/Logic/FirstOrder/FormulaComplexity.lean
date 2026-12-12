@@ -116,8 +116,8 @@ noncomputable def complexity {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (replacement : Term σ bound free sort)
     (formula : Formula σ (sort :: bound) free) :
-    complexity (formula.instantiateTop replacement) = complexity formula :=
-  complexity_substitute (Substitution.instantiateTop replacement) formula
+    complexity (formula.instantiateTop replacement) = complexity formula := by
+  balance [complexity_substitute, Substitution.instantiateTop]
 
 /-- fresh free 变量抽象为 binder 不改变复杂度。 -/
 @[simp] theorem complexity_abstractFreeTop
@@ -133,8 +133,8 @@ noncomputable def complexity {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (replacement : Term σ bound free sort)
     (formula : Formula σ bound (sort :: free)) :
-    complexity (formula.instantiateFreeTop replacement) = complexity formula :=
-  complexity_substitute (Substitution.instantiateFreeTop replacement) formula
+    complexity (formula.instantiateFreeTop replacement) = complexity formula := by
+  balance [complexity_substitute, Substitution.instantiateFreeTop]
 
 /-- 量化 fresh free 顶部变量增加一层复杂度。 -/
 @[simp] theorem complexity_forallFreeTop

@@ -79,7 +79,7 @@ theorem ct_transition_member_l (sub : M.MemberSubset Q₀ Q₁) (q p : Ft_raw_m 
   rw [← ct_factor_member_l hZF order₁ low₁ upper high hω rank₁ carrier₁ full,
     ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub q,
     ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub p]
-  exact ct_factor_member_l hZF order₀ low₀ upper high hω rank₀ carrier₀ full q p
+  balance [ct_factor_member_l]
 
 end YesMetaZFC.SetTheory.Stationary
 

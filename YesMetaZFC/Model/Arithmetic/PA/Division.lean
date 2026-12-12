@@ -64,7 +64,7 @@ private theorem block_lt_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m
     lt_l (add_l (mul_l q d) r) (add_l (mul_l a d) b) := by
   have h₁ : lt_l (add_l (mul_l q d) r) (mul_l (succ_l q) d) := by
     rw [succ_mul_m (PA.qf_models_m hPA)]
-    exact add_lt_add_left_m (PA.qf_models_m hPA) _ hr
+    balance [add_lt_add_left_m, PA.qf_models_m]
   have h₂ := mul_le_mul_right_m (PA.qf_models_m hPA) d hqa
   exact le_trans_m (PA.qf_models_m hPA) h₁ (le_trans_m (PA.qf_models_m hPA) h₂ ⟨b, rfl⟩)
 
@@ -91,7 +91,7 @@ theorem divisor_ne_zero_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {n d q r : num_l ℳ} (h : graph_l n d q r) : d ≠ zero_l ℳ := by
   intro hd
   subst d
-  exact not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) r) h.2
+  balance [not_lt_of_le_m, PA.qf_models_m, zero_le_m, h.2]
 
 theorem exists_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     (n d : num_l ℳ) (hd : d ≠ zero_l ℳ) :

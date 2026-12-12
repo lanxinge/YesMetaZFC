@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProjection
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectLocalDecision
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofTree
@@ -56,7 +57,7 @@ theorem checked_iff {T : SetTheory} (projection test : ObjectCheckedTrace.LocalT
       List.any_eq_true.mpr ⟨rule, hRule, (rule.checked_iff root).mpr ⟨values, hBound, hHead, hQueries⟩⟩
     cases root with
     | zero =>
-      apply accept (zeroRule test) (by simp [rules]) Fin.elim0 (fun i => Fin.elim0 i) rfl
+      apply accept (zeroRule test) (by table_mem) Fin.elim0 (fun i => Fin.elim0 i) rfl
       simpa [zeroRule, Expr.eval, ObjectProofTree.rowCheck, tag, field, payload, ObjectCodeProjection.get, ObjectCodeProjection.head, godel_unpair_value] using h
     | succ n =>
       obtain ⟨a, b, hParts⟩ : ∃ a b, godel_unpair_value n = (a, b) := ⟨_, _, rfl⟩
@@ -64,7 +65,7 @@ theorem checked_iff {T : SetTheory} (projection test : ObjectCheckedTrace.LocalT
       subst n
       cases a with
       | zero =>
-        apply accept (zeroTagRule projection test) (by simp [rules])
+        apply accept (zeroTagRule projection test) (by table_mem)
           (fun i : Fin 2 => [b, field (godel_pair_value 0 b + 1) 0][i])
         · intro i
           cases i using Fin.cases with
@@ -76,7 +77,7 @@ theorem checked_iff {T : SetTheory} (projection test : ObjectCheckedTrace.LocalT
         · rfl
         · simpa [zeroTagRule, Expr.eval, hProjection, ObjectProofTree.rowCheck, tag, godel_unpair_value_pair] using h
       | succ a =>
-        apply accept (otherTagRule T) (by simp [rules]) (fun i : Fin 2 => [a, b][i])
+        apply accept (otherTagRule T) (by table_mem) (fun i : Fin 2 => [a, b][i])
         · intro i
           exact (otherTagRule T).head.variable_le _ (by cases i using Fin.cases <;> simp [otherTagRule, Expr.variables])
         · rfl
@@ -125,8 +126,8 @@ private theorem node_mono (first second : Nat → Bool) (hLocal : ∀ code, firs
   intro i hi
   have smaller : values i < code := by
     rw [hCode]
-    exact ObjectProofTree.payload_bound shape values i
-  exact node_mono first second hLocal (values i) (hChildren i hi)
+    balance [ObjectProofTree.payload_bound]
+  balance [node_mono, (values i), (hChildren i hi)]
 termination_by code
 decreasing_by assumption
 
@@ -175,8 +176,7 @@ noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresenta
     condition_positive := fun {proofCode} {formula} h => by
       change Derives Traw [] (ObjectProofTree.template rowTest.condition (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
       rw [ObjectProofTree.template_apply]
-      exact ObjectCheckedTrace.transport ObjectProofTree.rules rowTest.condition (hQuote proofCode formula)
-        (ObjectProofTree.positive C S hPower hInfinity rowTest test.checked hRow _ _ h)
+      balance [ObjectCheckedTrace.transport, hQuote, ObjectProofTree.positive]
     condition_negative := fun {proofCode} {formula} h => by
       change Derives Traw [] (¬ₘ ObjectProofTree.template rowTest.condition (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
       rw [ObjectProofTree.template_apply]

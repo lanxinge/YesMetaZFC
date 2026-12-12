@@ -31,7 +31,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
     have heB := h.1.conditions.2.1.2 β B D hB hD
     have heR := h.1.relations.2.1.2 β R V hR hV
     subst B R
-    exact row_cl_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.1.stages β D V hD hV)
+    balance [row_cl_id_l, ZF.modelsKP, h.1.stages]
   · intro f p hf hp hpf
     obtain_dep ⟨J, hJ⟩ := ZF.exists_range_of_setFunction hZF I hf.1.1 hf.1.2.1
     have hFJ : M.IsSetFunctionFromTo I f ω J := ⟨hf.1.1, hf.1.2.1, fun i hi => by
@@ -99,7 +99,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
           · obtain_dep ⟨y, hy, hxy⟩ := (hCof.2.2 x).mp hx
             exact ⟨y, (mem y).mpr ⟨hy, (hβ.1.mem (hCβ y hy)).transitive x hxy α hαx⟩, hxy⟩
         · rintro ⟨y, hy, hxy⟩
-          exact hβ.1.transitive y (hC'β y hy) x hxy
+          balance [hβ.1.transitive, hC'β]
       obtain_dep ⟨j, hj⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((mem x).mp hx).1)
       obtain_dep ⟨k, hk⟩ := hCc
       obtain_dep ⟨A, hAC, hA⟩ := ZF.cc_strict_cofinal_l I hZF hω hc' (ZF.exists_compositionInjection hZF I hj hk)
@@ -140,7 +140,7 @@ theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     have heB := h.1.conditions.2.1.2 α B D hB hD
     have heR := h.1.relations.2.1.2 α R V hR hV
     subst D V
-    exact row_cl_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.1.stages α B R hB hR)
+    balance [row_cl_id_l, ZF.modelsKP, h.1.stages]
   let η : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F).push G
   let ψ : UnarySchema 3 := { code := closedₛ row_cl_stage_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have hψ β : ψ.denote η β ↔ Row_cl_stage_d I ω F G β := readₛ row_cl_stage_sat_l I hZFC.1 _ _ _ _ _
@@ -161,7 +161,7 @@ theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
       have hξδ := (h.1.conditions.2.2 ξ).mpr ⟨D, hD⟩
       have hγδ := h.1.conditions.1.transitive ξ hξδ γ hξγ.predecessor_mem
       rcases h.1.conditions.1.wellOrder.linear.compare α hαδ ξ hξδ with he | ha | hξα
-      · exact same (hZFC.1.eq_of_same_members α ξ he) hB hR hD hV
+      · balance [same, (hZFC.1.eq_of_same_members α ξ he)]
       · have hαγ : M.MemberSubset α γ := by
           rcases (hξγ α).mp ha with ha | he
           · exact hγ.transitive.memberSubset ha

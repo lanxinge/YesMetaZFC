@@ -72,8 +72,7 @@ theorem image_dense_set_kp_l (kp : M.Models KP) {B R z D p : M.Domain} :
 
 theorem image_dense_set_l {B R z D p : M.Domain} :
     Dense_d N (j B) (j R) (j z) (fun q => N.mem q (j D)) (j p) ↔
-      Dense_d M B R z (fun q => M.mem q D) p :=
-  image_dense_set_kp_l hN j inj full (ZF.modelsKP hZF)
+      Dense_d M B R z (fun q => M.mem q D) p := by balance [image_dense_set_kp_l, ZF.modelsKP]
 
 theorem image_gset_l {B R z 𝒟 : M.Domain} {H : N.Domain} {G : M.Domain → Prop}
     (generic : Generic_d M B R z G)
@@ -117,8 +116,7 @@ theorem image_global_dense_kp_l (kp : M.Models KP) {B R z D : M.Domain} (dense :
       (image_member_l j inj full).mpr rD⟩
 
 theorem image_global_dense_l {B R z D : M.Domain} (dense : Dense_set_d M B R z D) :
-    Dense_set_d N (j B) (j R) (j z) (j D) :=
-  image_global_dense_kp_l hN j inj full (ZF.modelsKP hZF) dense
+    Dense_set_d N (j B) (j R) (j z) (j D) := by balance [image_global_dense_kp_l, ZF.modelsKP]
 
 theorem Gset_d.ground_l {B R z 𝒟 : M.Domain} {H : N.Domain}
     (power : M.IsPowerSetOf 𝒟 B) (h : Gset_d (j B) (j R) (j z) (j 𝒟) H) :

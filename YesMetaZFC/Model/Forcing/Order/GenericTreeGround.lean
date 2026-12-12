@@ -40,7 +40,7 @@ theorem dense_family_bound_l {Q T z D δ P : M.Domain}
     (fun E hE => (sets E).mpr (fun q hq => ((family E hE).1 q hq).1))
   obtain_dep ⟨f,ff⟩ := small
   obtain_dep ⟨g,fg⟩ := ZF.power_injection_l I hZF sets power ff
-  exact ZF.exists_compositionInjection hZF I fi fg
+  balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.Model.Forcing.Internal
 

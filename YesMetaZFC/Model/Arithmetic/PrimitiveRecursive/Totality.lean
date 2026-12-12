@@ -137,7 +137,7 @@ theorem exists_unique_m (c : code_m) (x : num_l ℳ) :
       refine ⟨y, ⟨a, n, hx, hy⟩, ?_⟩
       rintro z ⟨v, j, hpair, hz⟩
       obtain ⟨rfl, rfl⟩ := PA.Pairing.injective_m (PA.delta_models_m hPA) v j a n hpair hx
-      exact PA.History.unique_m hPA hRu hSu hz hy
+      balance [PA.History.unique_m]
 
 theorem total_m (c : code_m) (x : num_l ℳ) : ∃ y, relation_l c x y := by
   obtain_dep ⟨y, h, _⟩ := exists_unique_m hPA c x

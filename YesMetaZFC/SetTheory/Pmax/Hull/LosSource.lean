@@ -1,4 +1,5 @@
-import YesMetaZFC.SetTheory.Pmax.Hull.SmallCollection
+import YesMetaZFC.Model.SetTheory.Internal.HereditaryKP
+import YesMetaZFC.SetTheory.Pmax.Hull.HereditaryCollapse
 import YesMetaZFC.SetTheory.Pmax.Hull.CofinalClosure
 import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
 import YesMetaZFC.Model.SetTheory.Source.Theory

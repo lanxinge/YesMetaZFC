@@ -226,7 +226,7 @@ theorem rq_candidate_image_l {ω P Q T s ℓ t κ θ U_t C L : M.Domain} {t' V_t
     obtain_dep ⟨d,Y,B,γ,r,vd,code',yy,v,h'⟩ := old.at_section_l Z (ft.bound_l mV).2 (sections m V mV) mV tf.1.2
     obtain_dep ⟨c',A',q',uc',cc,u',_,ub,_,_⟩ := lifted.read U c X A δ q U' uc code uv
     obtain_dep ⟨d',B',r',vd',dd,v',_,vb,_,_⟩ := lifted.read V d Y B γ r V' vd code' vv
-    exact rq_project_image_l Z ZN e ei ef hw hw' (nw nU) (nw mV) nm xx yy u.1 v.1 u' v' ub vb
+    balance [rq_project_image_l, nw, u.1, v.1]
   have letter {n U : M.Domain} (nU : Rd_entry_d n U t) :=
     lifted.map.1.1.2.2 (e U) ((image_member_l e ei ef).mpr (ft.bound_l nU).2)
   constructor

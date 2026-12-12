@@ -201,7 +201,7 @@ theorem cl_common_collapse_native_l (CM : M.Models ZFC) (k : W.Models KP) (sep :
     obtain_dep ⟨_,_,_,_,jf,_,_⟩ := rows.1
     obtain_dep ⟨j,V,jV,rfl,rfl⟩ := (image_entries_l e full jf.1 i L).mp iL
     obtain ⟨a,aV,rfl⟩ := (full V A).mp aL
-    exact avoid j V a jV aV (mem.mp aU)
+    balance [avoid j V, mem.mp]
   have imSub := (image_subset_iff_l e ei full).mpr sub
   have imUltra := cl_ultra_image_l e ei full ultra
   have imNorm := cl_normal_image_l K k e ei full norm
@@ -256,11 +256,7 @@ theorem cl_common_collapse_native_l (CM : M.Models ZFC) (k : W.Models KP) (sep :
   have ηD : M.mem η (e D) := eD.symm ▸ (iso.function.bound_l bη).2
   obtain_dep ⟨β,bD,eβ⟩ := (full D η).mp ηD
   have read : Rd_entry_d b β Q := (rd b β Q).mpr (eb.symm ▸ eβ.symm ▸ eQ.symm ▸ bη)
-  let ξ : Env W 1 := ⟨fun _ => β,fun _ => β⟩
-  have ord' : M.IsOrdinal (e β) := eβ.symm ▸ ord
-  have oβ : W.IsOrdinal β := (KP.ord0_sat_l k ξ .newest).mp
-    ((delta0_image_l e ei full (KP.ord0_delta_l _) ξ).mpr
-      ((KP.ord0_sat_l K (image_env_l e ξ) .newest).mpr ord'))
+  have oβ : W.IsOrdinal β := (image_ordinal_kp_iff_l e ei full k K).mpr (eβ.symm ▸ ord)
   obtain_dep ⟨m,inj⟩ := rows.2
   have gCount := co_injection_restrict_l k (fun g hg => ((pool g).mp hg).1) ((co_inj0_iff_l k).mp inj)
   have cCount := co_relation_image_bound_l k (nw.isOrdinal k) gCount (R := p)

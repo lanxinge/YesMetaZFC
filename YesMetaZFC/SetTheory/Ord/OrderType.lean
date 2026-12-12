@@ -148,7 +148,7 @@ theorem satisfies_isSetCodedWellOrder_iff
         Term.eval_bound_zero_push, Term.eval_bound_one_push,
         Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
         Structure.MemberSubset, Structure.SameMembers] using! hLeast
-    exact hLeastSemantic subset hSubset value hValue
+    balance [hLeastSemantic]
   · rintro ⟨hLinearSemantic, hLeastSemantic⟩
     have hLinearFormula := (satisfies_isSetCodedLinearOrder_iff
         𝕀 env relation carrier).mpr hLinearSemantic
@@ -417,10 +417,7 @@ theorem eq {ℳ : Structure.{u}}
     {left right relation carrier current : ℳ.Domain} (hLeft :
       ℳ.IsPredecessorSet 𝕀 left relation carrier current) (hRight :
       ℳ.IsPredecessorSet 𝕀 right relation carrier current) :
-    left = right := by
-  apply hExt.eq_of_same_members
-  intro value
-  exact (hLeft value).trans (hRight value).symm
+    left = right := hExt.eq_of_spec_l hLeft hRight
 /-- 良序中某一点的前驱集是真初段所需的向下闭初段。 -/
 theorem isInitialSegment {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -921,7 +918,7 @@ theorem wellOrderCollapseValue_existsUnique
                   other = value := by
       intro predecessor hPredecessor
       have hData := (hPredecessors predecessor).mp hPredecessor
-      exact hPrevious predecessor hData.1 hData.2
+      balance [hPrevious, hData.1, hData.2]
     rcases exists_wellOrderCollapseFunction hZF 𝕀 hOrder (hPredecessors.isInitialSegment hOrder hCurrent)
         hPredecessorValues with
       ⟨function, hFunction⟩
@@ -1048,7 +1045,7 @@ theorem isOrdinal
       compare := ?_
     }
     · intro value _ hSelf
-      exact KP.mem_irrefl_d (ZF.modelsKP hZF) value hSelf
+      balance [KP.mem_irrefl_d, ZF.modelsKP]
     · intro left hLeft middle hMiddle right hRight
         hLeftMiddle hMiddleRight
       rcases (hRange left).mp hLeft with
@@ -1235,8 +1232,7 @@ theorem exists_wellOrderRealization_of_ordinalInjection
           hInverse.1.1.1.2 value leftOrdinal rightOrdinal
             hLeftValue hRightValue
         subst rightOrdinal
-        exact hα.wellOrder.linear.irrefl leftOrdinal (hInverse.1.1.output_mem_of_pairMember hLeftValue)
-          hMember
+        balance [hα.wellOrder.linear.irrefl, hInverse.1.1.output_mem_of_pairMember]
       · intro left hLeft middle hMiddle right hRight
           hLeftMiddle hMiddleRight
         rcases (hRelation left middle).mp hLeftMiddle with
@@ -1264,14 +1260,10 @@ theorem exists_wellOrderRealization_of_ordinalInjection
           ⟨leftOrdinal, hLeftOrdinal, hLeftValue⟩
         rcases hInverse.1.1.2.2 right hRight with
           ⟨rightOrdinal, hRightOrdinal, hRightValue⟩
-        rcases hα.wellOrder.linear.compare
-            leftOrdinal hLeftOrdinal
-            rightOrdinal hRightOrdinal with
-          hSame | hLeftRight | hRightLeft
-        · have hOrdinalEq :=
-            hZF.1.eq_of_same_members
-              leftOrdinal rightOrdinal hSame
-          subst rightOrdinal
+        rcases hα.compare_eq_l hZF.1
+            hLeftOrdinal hRightOrdinal with
+          hOrdinalEq | hLeftRight | hRightLeft
+        · subst rightOrdinal
           have hValueEq :=
             hInverse.1.2 left right leftOrdinal
               hLeftValue hRightValue
@@ -1303,7 +1295,7 @@ theorem exists_wellOrderRealization_of_ordinalInjection
           ⟨output, _, hPair⟩
         exact ⟨output, (hImageRange output).mpr
           ⟨selected, hPair⟩⟩
-      rcases hα.wellOrder.least image
+      rcases hα.least_eq_l hZF.1
           hImageSubset hImageNonempty with
         ⟨leastOrdinal, hLeastOrdinal, hLeast⟩
       rcases (hImageRange leastOrdinal).mp hLeastOrdinal with
@@ -1326,10 +1318,8 @@ theorem exists_wellOrderRealization_of_ordinalInjection
           ℳ.PairMember 𝕀 other otherOrdinal inverse := (hRestricted.2 other otherOrdinal).mp
           hOtherValueRestricted |>.2
       rcases hLeast otherOrdinal hOtherOrdinalImage with
-        hSame | hMember
-      · have hOrdinalEq :=
-          hZF.1.eq_of_same_members leastOrdinal otherOrdinal hSame
-        subst otherOrdinal
+        hOrdinalEq | hMember
+      · subst otherOrdinal
         have hValueEq :=
           hInverse.1.2 least other leastOrdinal
             hLeastValue hOtherValue

@@ -70,8 +70,7 @@ theorem td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q : M.Domain}
       (Tp_win_d hM true true ω A Y F T ∨ Tp_win_d hM false false ω A Z G S) := by
   let N := extension_l M hM C Q C U
   have hN : N.Models ZF := preserves_zf_l O hM generic
-  have hwN := image_omega_l (hEN := hN.1) e hi he hM (internal_foundation_l O hM generic) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e ω))
+  have hwN := image_omega_kp_l e hi he hM (ZF.modelsKP hN) hw
   refine ⟨fun x fx => ?_, ?_⟩
   · have fxN := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fx
     exact (cover (e x) fxN).imp
@@ -85,7 +84,7 @@ theorem td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q : M.Domain}
         (values : ∀ a t, Check_d M p a t → Qval_d M C Q C U t (f a)) : f = e := by
       funext a
       obtain_dep ⟨t, ht, _⟩ := zf_check_l M hM (generic.proper p hp).1 a
-      exact qval_unique_l (values a t ht) (hv a t ht)
+      balance [qval_unique_l, values, hv]
     obtain_dep ⟨f, _, _, fv, left⟩ := win C Q collapse order O U generic p hp
     obtain_dep ⟨g, _, _, gv, right⟩ := win' C Q collapse order O U generic p hp
     have ef := identify f fv
@@ -150,11 +149,8 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   -- 原内部 ω 由其规范像的唯一性识别，不增加源自然数标准性的假设。
   have hwN : (N).IsOmega ω := by
     obtain_dep ⟨w,hwn⟩ := ZF.exists_omega native
-    have moved : M.IsOmega w.val := image_omega_l (hEN := hZF.1) Subtype.val ni nf native
-      (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hwn
-      (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D w.val)
-    have eq : w = ω := ni (hZF.1.eq_of_same_members w.val ω.val
-      (fun z => ⟨moved.2 ω.val hw.1 z,hw.2 w.val moved.1 z⟩))
+    have moved : M.IsOmega w.val := by balance [image_omega_kp_l, (ZF.modelsKP hZF)]
+    have eq : w = ω := ni (moved.eq_l hZF.1 hw)
     exact eq ▸ hwn
   obtain_dep ⟨G,g,ι,ii,ifull,over,j,ground,capture⟩ := Smem_d.countable_absorb_names_l hZFC source trans rank native
     hwN fa product empty alphabet hκ collapse bound O order s onto small
@@ -173,10 +169,8 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
   have base a := (gval_check_map_l O hZF small hb₂ k kc a (k a)).mpr rfl
   have commute a : ι (k a) = j a := (over a (k a) (base a)).unique_l O' hZF g (ground a)
-  have hwC : C₀.IsOmega (k ω.val) := image_omega_l (hEN := hC.1) k ki kf hZF
-    (internal_foundation_l O hZF small) hw (fun D => KP.difference_exists_d (ZF.modelsKP hC) D (k ω.val))
-  have hwB : B.IsOmega (j ω.val) := image_omega_l (hEN := hB.1) j ji jf hZF
-    (internal_foundation_l O' hZF g) hw (fun D => KP.difference_exists_d (ZF.modelsKP hB) D (j ω.val))
+  have hwC : C₀.IsOmega (k ω.val) := image_omega_kp_l k ki kf hZF (ZF.modelsKP hC) hw
+  have hwB : B.IsOmega (j ω.val) := image_omega_kp_l j ji jf hZF (ZF.modelsKP hB) hw
   have hwι : B.IsOmega (ι (k ω.val)) := (commute ω.val).symm ▸ hwB
   have letters := image_product_l (hEN := hC.1) (hPN := KP.exists_pair (ZF.modelsKP hC)) k ki kf link.tree.letters.product
   have space := image_fseq_l hZF hC k ki kf hw hwC link.tree.sequences
@@ -199,8 +193,7 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
       ⟨z,fn0_function_l (ZF.modelsKP hB) fz,branch,fn0_function_l (ZF.modelsKP hB) target,projection⟩
     have project' : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (ι (k ω.val)) (ι (k ω.val))
         (ι (k Yn)) (ι (k Fn)) (ι (k Aq)) (ι x) := by simpa only [commute] using project
-    exact tp_projection_reflect_l hC hB ι ii ifull hwC hwι (ZFC.dc_l (kp_pair_l (ZF.modelsKP hC)) hCZFC hwC)
-      letters space (image_tree_l k ki kf tree.tree) fx project'
+    balance [tp_projection_reflect_l, ZFC.dc_l, kp_pair_l, image_tree_l, tree.tree]
   rcases side with ⟨p,hp,force⟩ | ⟨p,hp,force⟩
   · exact Or.inl (reflect true positive pos p hp force)
   · exact Or.inr (reflect false negative neg p hp force)

@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalArithmeticBound
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalNumeral
+import YesMetaZFC.Logic.FirstOrder.Derivation.Substitution.Algebra
 import YesMetaZFC.Logic.FirstOrder.Derivation.Substitution.ClosedTransport
 
 /-!
@@ -432,15 +433,10 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
     (term_code_at_definition_instance depth code).substituteFree τ =
       term_code_at_definition_instance
         (depth.substituteFree τ) (code.substituteFree τ) := by
-  simp [term_code_at_definition_instance, term_code_at_condition,
+  simp only [subst_free, term_code_at_definition_instance, term_code_at_condition,
     term_code_free_variable_condition, term_code_bound_variable_condition,
-    term_code_constant_condition, term_code_application_condition,
-    term_weaken_free_three, structural_list_code_term,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree]
-  repeat' constructor
+    term_code_constant_condition, term_code_application_condition, term_weaken_free_three,
+    structural_list_code_term] <;> rfl
 
 @[simp] theorem term_list_code_at_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
@@ -450,14 +446,8 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
       term_list_code_at_definition_instance
         (depth.substituteFree τ) (length.substituteFree τ)
         (code.substituteFree τ) := by
-  simp [term_list_code_at_definition_instance, term_list_code_at_condition,
-    term_list_code_cons_condition, term_weaken_free_three,
-    structural_list_code_term, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteFree,
-    Term.substitute, Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree]
-  repeat' constructor
+  simp only [subst_free, term_list_code_at_definition_instance, term_list_code_at_condition,
+    term_list_code_cons_condition, term_weaken_free_three, structural_list_code_term] <;> rfl
 
 @[simp] theorem formula_code_at_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
@@ -466,17 +456,11 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
     (formula_code_at_definition_instance depth code).substituteFree τ =
       formula_code_at_definition_instance
         (depth.substituteFree τ) (code.substituteFree τ) := by
-  simp [formula_code_at_definition_instance, formula_code_at_condition,
+  simp only [subst_free, formula_code_at_definition_instance, formula_code_at_condition,
     formula_code_binary_atomic_condition, formula_code_predicate_condition,
     formula_code_negation_condition, formula_code_implication_condition,
-    formula_code_universal_condition, term_weaken_free_two,
-    term_weaken_free_three,
-    structural_list_code_term, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteFree,
-    Term.substitute, Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree]
-  repeat' constructor
+    formula_code_universal_condition, term_weaken_free_two, term_weaken_free_three,
+    structural_list_code_term] <;> rfl
 
 /-! ## 递归定义公理与理论 -/
 

@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Pmax.Hull.SmallCollection
+import YesMetaZFC.Model.SetTheory.Internal.HereditaryKP
 import YesMetaZFC.SetTheory.Pmax.Hull.HereditaryPower
 import YesMetaZFC.SetTheory.HereditaryPairBound
 import YesMetaZFC.SetTheory.Card.ChoiceCardinality
@@ -114,7 +114,7 @@ theorem mh_h_ordinal_bijection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     have oμ := lim.1.mem μθ
     rcases card.1.trichotomy Z.1 oμ (KP.difference_exists_d kp) (KP.intersection_exists_d kp ν μ) with e | lt | gt
     · exact (Z.1.eq_of_same_members _ _ e).symm ▸ μθ
-    · exact lim.1.transitive μ μθ ν lt
+    · balance [lim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z card gt (ZF.exists_compositionInjection Z I bf.1 ig)).elim
   have νK := ZF.h_ordinal_l I Z lim hK νθ
   obtain_dep ⟨P,hP⟩ := ZF.exists_cartesianProduct Z I ν A.val

@@ -148,13 +148,13 @@ private theorem qwit_mem_l (k : Bool) {s t x y}
       hU.upward p b hp (name_entry_l M (qval_name_l ht) ha).2 hpb, heq.symm ▸ hv⟩
   · intro h
     obtain_dep ⟨p, hp, hm⟩ := (qval_mem_forcing_l O hZF hU hs ht).mpr h
-    apply generic_pick_l hZF hU (wit_defined_l M hZF.1 k B R z s t) hp
+    refine_balance [generic_pick_l, wit_defined_l, hZF.1]
     intro q hq
     obtain_dep ⟨r, a, b, hr, ha, hrb, he⟩ := hm.2 q hq
     refine_pack ⟨r, hr, a, b, ha, hrb, ?_⟩
     cases k
     · exact he
-    · exact eq_force_symm_l hZF (qval_name_l hs) (name_entry_l M (qval_name_l ht) ha).1 he
+    · balance [eq_force_symm_l, qval_name_l, (name_entry_l M (qval_name_l ht) ha).1]
 
 /-- 原子等号的反例稠密集保证商中的外延性。 -/
 theorem extension_ext_l : Extensional (extension_l M hZF B R z U) where

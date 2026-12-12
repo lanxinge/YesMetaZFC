@@ -106,7 +106,7 @@ theorem image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     obtain_dep ⟨n, hn, hs⟩ := (hS s).mp hs
     exact ⟨e n, (image_member_l e hi he).mpr hn, image_function_l e hi he hs⟩
   · rintro ⟨n, hn, hf⟩
-    exact lift n hn f hf
+    balance [lift]
 
 end Weak
 
@@ -117,8 +117,8 @@ theorem image_fseq_l (hM : M.Models ZF) (hN : N.Models ZF) {ω X S : M.Domain}
     (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (hs : Fseq_space_d (kp_pair_l (ZF.modelsKP hM)) ω X S) :
-    Fseq_space_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e X) (e S) :=
-  image_fseq_kp_l (ZF.modelsKP hM) hN e hi he hw hw' hs
+    Fseq_space_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e X) (e S) := by
+  balance [image_fseq_kp_l, ZF.modelsKP]
 
 variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
@@ -264,12 +264,11 @@ include hi he
 
 theorem image_sfm_l {ω n F X} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     (hn : M.mem n ω) (hF : M.IsSetFunctionFromTo I F n X) :
-    Sfm_d J (e ω) (e n) (e F) ↔ Sfm_d I ω n F :=
-  image_sfm_kp_l (ZF.modelsKP hM) hN e hi he hω hw hn hF
+    Sfm_d J (e ω) (e n) (e F) ↔ Sfm_d I ω n F := by balance [image_sfm_kp_l, ZF.modelsKP]
 
 theorem image_scode_l {ω C} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
-    (hC : Scode_d I ω C) : Scode_d J (e ω) (e C) :=
-  image_scode_kp_l (ZF.modelsKP hM) hN e hi he (ZF.exists_powerSet hM) hω hw hC
+    (hC : Scode_d I ω C) : Scode_d J (e ω) (e C) := by
+  balance [image_scode_kp_l, ZF.modelsKP, ZF.exists_powerSet]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -349,16 +348,6 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN hi he
 
-omit hM hN in
-theorem image_subset_iff_l {a b : M.Domain} : N.MemberSubset (e a) (e b) ↔ M.MemberSubset a b :=
-  ⟨fun h x hx => (image_member_l e hi he).mp (h (e x) ((image_member_l e hi he).mpr hx)),
-    fun h y hy => (he a y).mp hy |>.elim fun x hx => hx.2 ▸ (image_member_l e hi he).mpr (h x hx.1)⟩
-
-theorem image_ord_l {α : M.Domain} (hα : M.IsOrdinal α) : N.IsOrdinal (e α) := by
-  let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-  exact (KP.ord0_sat_l (ZF.modelsKP hN) (image_env_l e ρ) .newest).mp
-    ((delta0_image_l e hi he (KP.ord0_delta_l .newest) ρ).mp ((KP.ord0_sat_l (ZF.modelsKP hM) ρ .newest).mpr hα))
-
 theorem image_sequence_l {f n : M.Domain} (seq : M.IsSequenceOfLength I f n) :
     N.IsSequenceOfLength J (e f) (e n) := by
   obtain_dep ⟨R, range⟩ := ZF.exists_range_of_setFunction hM I seq.2.1 seq.2.2
@@ -366,7 +355,7 @@ theorem image_sequence_l {f n : M.Domain} (seq : M.IsSequenceOfLength I f n) :
     obtain_dep ⟨x, ix⟩ := (seq.2.2 i).mp hi
     exact ⟨x, (range x).mpr ⟨i, ix⟩, ix⟩⟩
   have fn' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fn
-  exact ⟨image_ord_l hM hN e hi he seq.1, fn'.1, fn'.2.1⟩
+  exact ⟨(image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp seq.1, fn'.1, fn'.2.1⟩
 
 theorem image_restriction_l {g f n : M.Domain} (rel : M.IsSetRelation I f) (cut : M.IsRestrictionOf I g f n) :
     N.IsRestrictionOf J (e g) (e f) (e n) := by
@@ -388,7 +377,7 @@ theorem image_restriction_l {g f n : M.Domain} (rel : M.IsSetRelation I f) (cut 
 theorem image_last_sequence_l {f x : M.Domain} (last : M.IsSuccessorLengthSequenceWithLast I f x) :
     N.IsSuccessorLengthSequenceWithLast J (e f) (e x) := by
   obtain_dep ⟨i, oi, n, succ, seq, ent⟩ := last
-  exact_pack ⟨e i, image_ord_l hM hN e hi he oi, e n, image_successor_l (hEN := hN.1) e hi he hM.1 succ,
+  exact_pack ⟨e i, (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp oi, e n, image_successor_l (hEN := hN.1) e hi he hM.1 succ,
     image_sequence_l hM hN e hi he seq, (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i x f).mp ent⟩
 
 /-- 已实现的加法、乘法阶段共用同一次有限递归图搬运。 -/
@@ -429,7 +418,7 @@ theorem image_even_l {ω n : M.Domain} (hw : M.IsOmega ω) :
     obtain ⟨k₀, hk₀, rfl⟩ := (he ω k).mp hk
     obtain_dep ⟨s, hs, _⟩ := ZF.ordinalAddition_existsUnique hM I k₀ (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀)
     obtain_dep ⟨t, _, unique⟩ := ZF.ordinalAddition_existsUnique hN J (e k₀)
-      (image_ord_l hM hN e hi he (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀))
+      ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀))
     have eq := hi ((unique (e s) (image_nat_add_l hM hN e hi he hw hk₀ hs)).trans (unique (e n) sum).symm)
     exact ⟨k₀, hk₀, eq ▸ hs⟩
 
@@ -440,7 +429,7 @@ theorem image_nat_mul_l {ω a b x : M.Domain} (hw : M.IsOmega ω) (ha : M.mem a 
   have oa := hw.members_areOrdinals (ZF.modelsKP hM) a ha
   rcases step with ⟨no, _⟩ | ⟨_, step⟩
   · exact (no oa).elim
-  apply Or.inr ∘ And.intro (image_ord_l hM hN e hi he oa)
+  apply Or.inr ∘ And.intro ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp oa)
   rcases step with ⟨⟨z, fz, hz⟩, hx⟩ | ⟨v, last, sum⟩ | ⟨k, limit, fk, _⟩
   · exact Or.inl ⟨⟨e z, image_sequence_l hM hN e hi he fz,
       fun y hy => (he z y).mp hy |>.elim fun v hv => hz v hv.1⟩,
@@ -452,7 +441,7 @@ theorem image_nat_mul_l {ω a b x : M.Domain} (hw : M.IsOmega ω) (ha : M.mem a 
 theorem image_nat_div_l {ω i c n r : M.Domain} (hw : M.IsOmega ω) (hc : M.mem c ω) (hn : M.mem n ω)
     (div : M.IsOrdinalDivision I i c n r) : N.IsOrdinalDivision J (e i) (e c) (e n) (e r) := by
   obtain_dep ⟨on, rc, p, mul, sum⟩ := div
-  exact ⟨image_ord_l hM hN e hi he on, (image_member_l e hi he).mpr rc, e p,
+  exact ⟨(image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp on, (image_member_l e hi he).mpr rc, e p,
     image_nat_mul_l hM hN e hi he hw hc hn mul, image_nat_add_l hM hN e hi he hw (hw.transitive (ZF.modelsKP hM) c hc r rc) sum⟩
 
 end YesMetaZFC.Model.Forcing.Internal

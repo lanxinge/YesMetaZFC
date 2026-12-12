@@ -152,10 +152,9 @@ theorem exists_of_mem
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {α left right : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hLeft : ℳ.mem left α) (hRight : ℳ.mem right α) :
     ∃ maximum, ℳ.IsOrdinalMaximum left right maximum := by
-  rcases hα.wellOrder.linear.compare left hLeft right hRight with
-    hSame | hLeftRight | hRightLeft
-  · have hEq := hExt.eq_of_same_members left right hSame
-    exact ⟨left, Or.inl ⟨rfl, Or.inl hEq.symm⟩⟩
+  rcases hα.compare_eq_l hExt hLeft hRight with
+    hEq | hLeftRight | hRightLeft
+  · exact ⟨left, Or.inl ⟨rfl, Or.inl hEq.symm⟩⟩
   · exact ⟨right, Or.inr ⟨rfl, hLeftRight⟩⟩
   · exact ⟨left, Or.inl ⟨rfl, Or.inr hRightLeft⟩⟩
 /-- 最大值仍是同一序数载体的成员。 -/
@@ -307,10 +306,10 @@ theorem isSetCodedLinearOrder
       hFirstMaximum.eq hα hLeft hRight hSecondMaximum
     subst secondMaximum
     rcases hLess with hMaximumSelf | ⟨_, hCoordinates⟩
-    · exact hα.wellOrder.linear.irrefl firstMaximum (hFirstMaximum.mem hLeft hRight) hMaximumSelf
+    · balance [hα.wellOrder.linear.irrefl, hFirstMaximum.mem]
     · rcases hCoordinates with hLeftSelf | ⟨_, hRightSelf⟩
-      · exact hα.wellOrder.linear.irrefl left hLeft hLeftSelf
-      · exact hα.wellOrder.linear.irrefl right hRight hRightSelf
+      · balance [hα.wellOrder.linear.irrefl]
+      · balance [hα.wellOrder.linear.irrefl]
   · intro first hFirst second hSecond third hThird hFirstSecond hSecondThird
     rcases coordinate_data hFirst with
       ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩
@@ -374,24 +373,19 @@ theorem isSetCodedLinearOrder
     rcases Structure.IsOrdinalMaximum.exists_of_mem hExt hα
         hSecondLeft hSecondRight with
       ⟨secondMaximum, hSecondMaximum⟩
-    rcases hα.wellOrder.linear.compare
-        firstMaximum (hFirstMaximum.mem hFirstLeft hFirstRight)
-        secondMaximum (hSecondMaximum.mem hSecondLeft hSecondRight) with
-      hSameMaximum | hFirstMaximumLess | hSecondMaximumLess
-    · have hMaximumEq :=
-        hExt.eq_of_same_members firstMaximum secondMaximum hSameMaximum
-      subst secondMaximum
-      rcases hα.wellOrder.linear.compare
-          firstLeft hFirstLeft secondLeft hSecondLeft with
-        hSameLeft | hFirstLeftLess | hSecondLeftLess
-      · have hLeftEq := hExt.eq_of_same_members firstLeft secondLeft hSameLeft
-        subst secondLeft
-        rcases hα.wellOrder.linear.compare
-            firstRight hFirstRight secondRight hSecondRight with
-          hSameRight | hFirstRightLess | hSecondRightLess
-        · have hRightEq :=
-            hExt.eq_of_same_members firstRight secondRight hSameRight
-          subst secondRight
+    rcases hα.compare_eq_l hExt
+        (hFirstMaximum.mem hFirstLeft hFirstRight)
+        (hSecondMaximum.mem hSecondLeft hSecondRight) with
+      hMaximumEq | hFirstMaximumLess | hSecondMaximumLess
+    · subst secondMaximum
+      rcases hα.compare_eq_l hExt
+          hFirstLeft hSecondLeft with
+        hLeftEq | hFirstLeftLess | hSecondLeftLess
+      · subst secondLeft
+        rcases hα.compare_eq_l hExt
+            hFirstRight hSecondRight with
+          hRightEq | hFirstRightLess | hSecondRightLess
+        · subst secondRight
           have hPairEq := 𝕀.unique hFirstCode hSecondCode
           subst second
           exact Or.inl fun _ => Iff.rfl
@@ -472,7 +466,7 @@ theorem isSetCodedWellOrder
       ⟨hSelectedLeft, hSelectedRight⟩
     subst firstLeft
     subst firstRight
-    exact hFirstMaximum.eq hα hLeft hRight hSecondMaximum
+    balance [hFirstMaximum.eq]
   rcases ZF.exists_functionalImageOn hZF (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞)
       emptyEnv subset hMaximumTotal hMaximumUnique with
     ⟨maximums, hMaximums⟩
@@ -496,7 +490,7 @@ theorem isSetCodedWellOrder
       ⟨maximum, hMaximum⟩
     exact ⟨maximum, (hMaximums maximum).mpr
       ⟨selected, hSelected, hMaximum⟩⟩
-  rcases hα.wellOrder.least maximums
+  rcases hα.least_eq_l hZF.1
       hMaximumsSubset hMaximumsNonempty with
     ⟨leastMaximum, hLeastMaximumMember, hLeastMaximum⟩
   let maximumEnv : Env ℳ 1 := {
@@ -563,7 +557,7 @@ theorem isSetCodedWellOrder
     rcases hMaximumPairsNonempty with ⟨pair, hPair⟩
     rcases hFirstTotal pair hPair with ⟨first, hFirst⟩
     exact ⟨first, (hFirsts first).mpr ⟨pair, hPair, hFirst⟩⟩
-  rcases hα.wellOrder.least firsts hFirstsSubset hFirstsNonempty with
+  rcases hα.least_eq_l hZF.1 hFirstsSubset hFirstsNonempty with
     ⟨leastFirst, hLeastFirstMember, hLeastFirst⟩
   let firstEnv : Env ℳ 1 := {
     bound := fun _ => leastFirst
@@ -625,7 +619,7 @@ theorem isSetCodedWellOrder
     rcases hFirstPairsNonempty with ⟨pair, hPair⟩
     rcases hSecondTotal pair hPair with ⟨second, hSecond⟩
     exact ⟨second, (hSeconds second).mpr ⟨pair, hPair, hSecond⟩⟩
-  rcases hα.wellOrder.least seconds hSecondsSubset hSecondsNonempty with
+  rcases hα.least_eq_l hZF.1 hSecondsSubset hSecondsNonempty with
     ⟨leastSecond, hLeastSecondMember, hLeastSecond⟩
   rcases (hSeconds leastSecond).mp hLeastSecondMember with
     ⟨candidate, hCandidateFirstPairs, hCandidateSecondProjection⟩
@@ -667,10 +661,8 @@ theorem isSetCodedWellOrder
           𝕀 hZF.1 emptyEnv value valueMaximum).mpr
           ⟨valueLeft, valueRight, hValueCode, hValueMaximum⟩⟩
   rcases hLeastMaximum valueMaximum hValueMaximumMember with
-    hSameMaximum | hMaximumLess
-  · have hMaximumEq :=
-      hZF.1.eq_of_same_members leastMaximum valueMaximum hSameMaximum
-    subst valueMaximum
+    hMaximumEq | hMaximumLess
+  · subst valueMaximum
     have hValueMaximumPairs : ℳ.mem value maximumPairs := (hMaximumPairs value).mpr
         ⟨hValueSubset, valueLeft, valueRight,
           hValueCode, hValueMaximum⟩
@@ -679,10 +671,8 @@ theorem isSetCodedWellOrder
             𝕀 emptyEnv value valueLeft).mpr
             ⟨valueRight, hValueCode⟩⟩
     rcases hLeastFirst valueLeft hValueLeftMember with
-      hSameFirst | hFirstLess
-    · have hFirstEq :=
-        hZF.1.eq_of_same_members leastFirst valueLeft hSameFirst
-      subst valueLeft
+      hFirstEq | hFirstLess
+    · subst valueLeft
       have hValueFirstPairs : ℳ.mem value firstPairs := (hFirstPairs value).mpr
           ⟨hValueMaximumPairs, valueRight, hValueCode⟩
       have hValueRightMember : ℳ.mem valueRight seconds := (hSeconds valueRight).mpr
@@ -690,10 +680,8 @@ theorem isSetCodedWellOrder
               𝕀 emptyEnv value valueRight).mpr
               ⟨leastFirst, hValueCode⟩⟩
       rcases hLeastSecond valueRight hValueRightMember with
-        hSameSecond | hSecondLess
-      · have hSecondEq :=
-          hZF.1.eq_of_same_members leastSecond valueRight hSameSecond
-        subst valueRight
+        hSecondEq | hSecondLess
+      · subst valueRight
         have hPairEq := 𝕀.unique hCandidateCode hValueCode
         exact Or.inl <| by
           intro member
@@ -903,10 +891,7 @@ theorem canonicalOrdinalPairOrderType_existsUnique
   rcases hOther with
     ⟨otherCarrier, otherRelation,
       hOtherOrder, hOtherWellOrder, hOtherType⟩
-  have hCarrierEq : otherCarrier = carrier := by
-    apply hZF.1.eq_of_same_members
-    intro pair
-    rw [hOtherOrder.1 pair, hCarrier pair]
+  have hCarrierEq : otherCarrier = carrier := hZF.1.eq_of_spec_l hOtherOrder.1 hCarrier
   subst otherCarrier
   have hRelationEq : otherRelation = relation := by
     apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
@@ -927,7 +912,7 @@ theorem isOrdinal
     ℳ.IsOrdinal ordinal := by
   rcases hType with
     ⟨carrier, relation, _, hOrder, hWellOrderType⟩
-  exact hWellOrderType.isOrdinal hZF 𝕀 hOrder
+  balance [hWellOrderType.isOrdinal]
 /-- 序数方块与其典范规范序型等势。 -/
 theorem equinumerous
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

@@ -80,13 +80,11 @@ include measurable
 theorem fe_bounded_generic_l {D : M.Domain} (hD : M.mem D V) :
     ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y := by
   have fj := measurable_fully_jonsson_l hZFC hω measurable
-  exact fe_inacc_bounded_generic_l hZFC hω rank carrier order generic hE e inj full quot iso
-    fj.2.1 fj.2.2.1 fj.2.2.2.1 hD
+  balance [fe_inacc_bounded_generic_l, fj.2.1, fj.2.2.1, fj.2.2.2.1]
 
 /-- O11：每个 θ<m 的实际地面秩层都给出属于同一个 P 的 G∩Vθ。 -/
 theorem fe_rank_generic_l {θ D : M.Domain} (hθ : M.mem θ m) (rankD : V_d I θ D) :
-    ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y :=
-  fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso
-    (ZF.v_mem_l I Z rankD rank hθ)
+    ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y := by
+  balance [fe_bounded_generic_l, (ZF.v_mem_l I Z rankD rank hθ)]
 
 end YesMetaZFC.SetTheory.Stationary

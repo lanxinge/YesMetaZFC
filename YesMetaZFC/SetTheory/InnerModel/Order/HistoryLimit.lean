@@ -54,9 +54,8 @@ theorem js_seen_lt_l (hM : M.Models KPi) {ρ : Env M 0} {a B R b p : M.Domain}
   have hv : Js_value_d b V S := ⟨p, h.state_l, hp⟩
   have ht := (js_coherence_l hM ha hB).1
   have hVB := (po_pair_bound_l ht h.2.2.1 hp).1
-  rcases Structure.IsOrdinal.trichotomy hKP.1 h.1 ha (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP b a) with he | hba | hab
-  · have he := hKP.1.eq_of_same_members b a he; subst b
+  rcases KP.ordinal_trichotomy_l hKP h.1 ha with he | hba | hab
+  · subst b
     have he := (js_value_unique_l hM hv hB).1
     exact (KP.mem_irrefl_d hKP B (he ▸ hVB)).elim
   · exact hba
@@ -166,7 +165,7 @@ theorem js_limit_in_l (hM : M.Models KPi) {C a B R p : M.Domain} (hC : Rd_closed
       fun ⟨b, h⟩ => let s := seen b ((entry b q).mp h).1 q ((entry b q).mp h).2; ⟨s.2.2.1, b, s.2.1, s⟩⟩
   have step x (hx : M.mem x X) q (h : Rw_state_d x q) : Si_cert_d B rw_state_s ρ x q := by
     obtain_dep ⟨_, b, _, hs⟩ := (xm x).mp hx
-    exact js_seen_step_in_l hM closed bt hs h
+    balance [js_seen_step_in_l]
   obtain_dep ⟨Y, hYC, hy⟩ := si_bounded_image_l hKP hC hc hBC bt hXC xsub rw_state_s ρ
   have ysub q hq := ((hy q).mp hq).1
   have image q : M.mem q Y ↔ ∃ x, M.mem x X ∧ Rw_state_d x q := by
@@ -226,7 +225,7 @@ theorem js_limit_in_l (hM : M.Models KPi) {C a B R p : M.Domain} (hC : Rd_closed
       refine_pack ⟨G, bt Z hZB G hGZ, w, bt Z hZB w hwZ, ⟨(fn0_function_l hKP fnG).1.1, fun c v => ?_⟩, gw⟩
       exact (ge c v).trans (and_congr_right fun hcb =>
         ⟨fun h => (entry c v).mpr ⟨ha.1.transitive b hb c hcb, h⟩, fun h => ((entry c v).mp h).2⟩))
-  exact rc_local_extend_l hKP hC hc cert hWC op
+  balance [rc_local_extend_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_HistoryLimit

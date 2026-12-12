@@ -58,7 +58,7 @@ theorem Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B : 
   obtain_dep ⟨A₂,aN,ag₀⟩ := g₀map.1.1.2.2 A hA
   have αW : M.mem α W := by
     obtain_dep ⟨_,_,_,hF,cert⟩ := rank
-    exact sc_function_domain_mem_l Z hw full.source.transitive mW full.source.theory hF (cert A hA).2.1
+    balance [sc_function_domain_mem_l, full.source.transitive, full.source.theory, (cert A hA).2.1]
   obtain_dep ⟨α₂,_,αg₀⟩ := g₀map.1.1.2.2 α αW
   have rank₂ := (g₀map.hierarchy_l Z hw full.source.transitive t₂ mW m₂ αg₀ ag₀).mp rank
   obtain_dep ⟨x,hx⟩ := ma.1.2.1
@@ -351,10 +351,10 @@ theorem Ic_history_d.rank_analysis_l (CM : M.Models ZFC)
         obtain_dep ⟨X,R,_,m,_,_⟩ := model i c ic
         obtain_dep ⟨K,s,cl⟩ := node i c X R ic m
         exact_pack ⟨X,R,K,m,s,cl⟩) bounds
-    exact it_pnice_no_ordinal_descent_l Z CM nice ho workW.source mW rW
-      (fun i c ic => by
-        obtain_dep ⟨X,R,K,m,s,_⟩ := model i c ic
-        exact ⟨X,R,K,m,s⟩) drop
+    refine_balance [it_pnice_no_ordinal_descent_l, workW.source]
+    intro i c ic
+    obtain_dep ⟨X,R,K,m,s,_⟩ := model i c ic
+    exact ⟨X,R,K,m,s⟩
 
 /-- 可自由抬高根秩的实际复制。 -/
 noncomputable def Ic_rank_copy_d (ω X A π α T Q G E o D : M.Domain) : Prop :=

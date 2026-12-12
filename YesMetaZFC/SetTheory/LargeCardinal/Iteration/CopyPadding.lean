@@ -113,7 +113,7 @@ theorem Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G' : M.Domain}
       rcases (split j).mp (bound aj) with hj | eq
       · have hi := (diagram.order.forward i j (diagram.map_bound_l hZF hg)).elim
           (fun eq => eq.symm ▸ hj) (fun hi => hist.diagram.order.ordinal.transitive j hj i hi)
-        exact hist.cuts i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ g ((old hi).mp ai) ((old hj).mp aj) (gold hj hg)
+        balance [hist.cuts, ((old hi).mp ai), ((old hj).mp aj), (gold hj hg)]
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -130,8 +130,7 @@ theorem Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G' : M.Domain}
       rcases (split j).mp (bound aj) with hj | eq
       · have hi := (tree.diagram.order.forward i j (tree.diagram.map_bound_l hZF hf)).elim
           (fun eq => eq.symm ▸ hj) (fun hi => hist.diagram.order.ordinal.transitive j hj i hi)
-        exact hist.squares i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g
-          ((old hi).mp ai) ((old hj).mp aj) hf (gold hj hg) x x' y y' hxx hxy hyy
+        balance [hist.squares, ((old hi).mp ai), ((old hj).mp aj), (gold hj hg)]
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -228,7 +227,7 @@ theorem Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G' : M.Domain}
     subst R₁
     have eq := (smdl_unique_l I mj mx).2
     subst R
-    exact common.not_refl_l hZF hω mx ma emb
+    balance [common.not_refl_l]
   refine_pack ⟨l, J, S', Q'', G'', hl, result,
     sub hist.function.1 (fun i t ht => (entries i t).mpr (Or.inl ht)),
     sub hist.diagram.model_function.1 (fun i a ha => (qs i a).mpr (Or.inl ha)), sub hist.diagram.map_function.1 gm, ?_⟩

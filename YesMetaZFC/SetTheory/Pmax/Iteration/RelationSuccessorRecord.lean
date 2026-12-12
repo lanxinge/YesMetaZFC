@@ -93,6 +93,6 @@ theorem Il_succ_record0_d.read_l {S p ω L C P c X R κ J H a₀ B₀ T₀ j₀ 
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) :
     Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ := by
   obtain_dep ⟨w,_,_,_,_,_,check⟩ := h
-  exact check.read_l Z hw src ext prod ops codes
+  balance [check.read_l]
 
 end YesMetaZFC.SetTheory.Pmax

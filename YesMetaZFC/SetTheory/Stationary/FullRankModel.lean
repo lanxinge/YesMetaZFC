@@ -58,7 +58,7 @@ theorem ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.IsR
     (ft_rank_data_sat_l I Z.1 ρ (.bound 2) (.bound 1) (.bound 0)).mpr ⟨hω, above, regular, strong, low⟩
   have moved := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ
     (ft_rank_data_m_freeClosed _ _ _ rfl rfl rfl) ρ η (Fin.cases hB (Fin.cases hk (fun _ => hw)))).mpr ground
-  exact (ft_rank_data_sat_l NI NZ.1 η (.bound 2) (.bound 1) (.bound 0)).mp moved
+  balance [Iff.mp, ft_rank_data_sat_l, NZ.1]
 
 /-- J(Vm) 是原始商中真正的 V_{J(m)}，且其实际诱导模型满足 ZFC。 -/
 theorem ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
@@ -83,7 +83,7 @@ theorem ft_rank_model_l (measurable : Measurable_d I m)
   have regular := measurable.regular_l I Z
   have strong := measurable.strong_limit_l I hZFC
   obtain_dep ⟨_,w,_,hw,above,_,_,_⟩ := measurable
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
+  have eq : w = ω := hw.eq_l Z.1 hω
   exact ft_inacc_rank_model_l hZFC hω rank carrier order generic (eq ▸ above) regular strong hk hB
 
 /-- 高度像与层值像同时实际取得，完整入口不要求调用者另造目标秩模型。 -/
@@ -94,6 +94,6 @@ theorem ft_rank_model_exists_l (above : M.mem ω m) (regular : M.IsRegularCardin
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   obtain_dep ⟨k, hk⟩ := ft_image_total_l Z order generic m
   obtain_dep ⟨B, hB⟩ := ft_image_total_l Z order generic V
-  exact ⟨k, B, hk, hB, ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hB⟩
+  exact ⟨k, B, hk, hB, by balance [ft_inacc_rank_model_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

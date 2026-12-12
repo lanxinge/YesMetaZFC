@@ -132,9 +132,7 @@ theorem forall_imp_iff_exists_imp {σ : Signature.{u, v, w}}
             (body.forallFreeTop sort ⟶ₘ conclusion) :: Γ) ⊢ₘ[T]
           (¬ₘ conclusion).weakenFree sort := by
       simpa using hNegConclusionWeak
-    have hNegConclusion := FirstOrder.Derives.free_strengthening
-      hNegConclusionWeak'
-    exact FirstOrder.Derives.neg_elim hConclusion hNegConclusion
+    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.free_strengthening]
   · apply FirstOrder.Derives.imp_intro
     have hExistential :
         (body.forallFreeTop sort ::
@@ -157,8 +155,7 @@ theorem forall_imp_iff_exists_imp {σ : Signature.{u, v, w}}
           (body.forallFreeTop sort).weakenFree sort :=
       FirstOrder.Derives.assumption (by
         simp [FreshVariable.extendContext])
-    exact FirstOrder.Derives.imp_elim hImp
-      (FirstOrder.Derives.forall_elim_newest_weakened hUniversal)
+    balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.forall_elim_newest_weakened]
 
 /-- 蕴含后件中的全称量词可以移到整个蕴含之外。 -/
 theorem imp_forall_iff_forall_imp {σ : Signature.{u, v, w}}
@@ -179,9 +176,8 @@ theorem imp_forall_iff_forall_imp {σ : Signature.{u, v, w}}
           (assumption ⟶ₘ body.forallFreeTop sort).weakenFree sort :=
       FirstOrder.Derives.assumption (by
         simp [FreshVariable.extendContext])
-    have hUniversal := FirstOrder.Derives.imp_elim hRule
-      (FirstOrder.Derives.assumption List.mem_cons_self)
-    exact FirstOrder.Derives.forall_elim_newest_weakened hUniversal
+    balance [FirstOrder.Derives.forall_elim_newest_weakened, FirstOrder.Derives.imp_elim hRule,
+      FirstOrder.Derives.assumption List.mem_cons_self]
   · apply FirstOrder.Derives.imp_intro
     apply FirstOrder.Derives.forall_intro
     have hUniversal :
@@ -304,10 +300,8 @@ theorem exists_conj_right_iff {σ : Signature.{u, v, w}}
           (body.existsFreeTop sort ∧ₘ side).weakenFree sort :=
       FirstOrder.Derives.assumption (by
         simp [FreshVariable.extendContext])
-    have hSide := FirstOrder.Derives.conj_elim_right hSourceWeak
-    exact FirstOrder.Derives.exists_intro_newest
-      (FirstOrder.Derives.conj_intro
-        (FirstOrder.Derives.assumption List.mem_cons_self) hSide)
+    balance [FirstOrder.Derives.exists_intro_newest, FirstOrder.Derives.conj_intro,
+      FirstOrder.Derives.assumption List.mem_cons_self, FirstOrder.Derives.conj_elim_right hSourceWeak]
   · have hExistential := FirstOrder.Derives.assumption
       (T := T)
       (Γ := (body ∧ₘ side.weakenFree sort).existsFreeTop sort :: Γ)
@@ -321,8 +315,7 @@ theorem exists_conj_right_iff {σ : Signature.{u, v, w}}
       FirstOrder.Derives.assumption List.mem_cons_self
     have hBody := FirstOrder.Derives.conj_elim_left hPair
     have hSide := FirstOrder.Derives.conj_elim_right hPair
-    exact FirstOrder.Derives.conj_intro
-      (FirstOrder.Derives.exists_intro_newest hBody) hSide
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.exists_intro_newest]
 
 /-- 全称量词可以越过一个来自原 free 上下文的右侧合取项。 -/
 theorem forall_conj_right_iff {σ : Signature.{u, v, w}}
@@ -343,9 +336,7 @@ theorem forall_conj_right_iff {σ : Signature.{u, v, w}}
         simp [FreshVariable.extendContext])
     have hUniversal := FirstOrder.Derives.conj_elim_left hSource
     have hSide := FirstOrder.Derives.conj_elim_right hSource
-    exact FirstOrder.Derives.conj_intro
-      (FirstOrder.Derives.forall_elim_newest_weakened hUniversal)
-      hSide
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.forall_elim_newest_weakened]
   · have hUniversal := FirstOrder.Derives.assumption
       (T := T)
       (Γ := (body ∧ₘ side.weakenFree sort).forallFreeTop sort :: Γ)
@@ -354,8 +345,7 @@ theorem forall_conj_right_iff {σ : Signature.{u, v, w}}
     have hBody := FirstOrder.Derives.conj_elim_left hOpened
     have hSideWeak := FirstOrder.Derives.conj_elim_right hOpened
     have hForallBody := FirstOrder.Derives.forall_intro hBody
-    have hSide := FirstOrder.Derives.free_strengthening hSideWeak
-    exact FirstOrder.Derives.conj_intro hForallBody hSide
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.free_strengthening]
 
 /-- 存在量词可以越过一个来自原 free 上下文的左侧合取项。 -/
 theorem exists_conj_left_iff {σ : Signature.{u, v, w}}
@@ -378,10 +368,8 @@ theorem exists_conj_left_iff {σ : Signature.{u, v, w}}
           (side ∧ₘ body.existsFreeTop sort).weakenFree sort :=
       FirstOrder.Derives.assumption (by
         simp [FreshVariable.extendContext])
-    have hSide := FirstOrder.Derives.conj_elim_left hSourceWeak
-    exact FirstOrder.Derives.exists_intro_newest
-      (FirstOrder.Derives.conj_intro hSide
-        (FirstOrder.Derives.assumption List.mem_cons_self))
+    balance [FirstOrder.Derives.exists_intro_newest, FirstOrder.Derives.conj_intro,
+      FirstOrder.Derives.conj_elim_left hSourceWeak, FirstOrder.Derives.assumption List.mem_cons_self]
   · have hExistential := FirstOrder.Derives.assumption
       (T := T)
       (Γ := (side.weakenFree sort ∧ₘ body).existsFreeTop sort :: Γ)
@@ -395,8 +383,7 @@ theorem exists_conj_left_iff {σ : Signature.{u, v, w}}
       FirstOrder.Derives.assumption List.mem_cons_self
     have hSide := FirstOrder.Derives.conj_elim_left hPair
     have hBody := FirstOrder.Derives.conj_elim_right hPair
-    exact FirstOrder.Derives.conj_intro hSide
-      (FirstOrder.Derives.exists_intro_newest hBody)
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.exists_intro_newest]
 
 /-- 全称量词可以越过一个来自原 free 上下文的左侧合取项。 -/
 theorem forall_conj_left_iff {σ : Signature.{u, v, w}}
@@ -417,8 +404,7 @@ theorem forall_conj_left_iff {σ : Signature.{u, v, w}}
         simp [FreshVariable.extendContext])
     have hSide := FirstOrder.Derives.conj_elim_left hSource
     have hUniversal := FirstOrder.Derives.conj_elim_right hSource
-    exact FirstOrder.Derives.conj_intro hSide
-      (FirstOrder.Derives.forall_elim_newest_weakened hUniversal)
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.forall_elim_newest_weakened]
   · have hUniversal := FirstOrder.Derives.assumption
       (T := T)
       (Γ := (side.weakenFree sort ∧ₘ body).forallFreeTop sort :: Γ)
@@ -427,8 +413,7 @@ theorem forall_conj_left_iff {σ : Signature.{u, v, w}}
     have hSideWeak := FirstOrder.Derives.conj_elim_left hOpened
     have hBody := FirstOrder.Derives.conj_elim_right hOpened
     have hSide := FirstOrder.Derives.free_strengthening hSideWeak
-    have hForallBody := FirstOrder.Derives.forall_intro hBody
-    exact FirstOrder.Derives.conj_intro hSide hForallBody
+    balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.forall_intro]
 
 /-- 全称实例与存在实例可以在同一个规范 witness 上组成存在合取。 -/
 theorem forall_exists_conj_imp {σ : Signature.{u, v, w}}
@@ -496,8 +481,7 @@ theorem exists_imp_iff_forall_imp_exists {σ : Signature.{u, v, w}}
         simp [FreshVariable.extendContext])
     have hLeft :=
       FirstOrder.Derives.forall_elim_newest_weakened hUniversal
-    exact FirstOrder.Derives.exists_intro_newest
-      (FirstOrder.Derives.imp_elim hImp hLeft)
+    balance [FirstOrder.Derives.exists_intro_newest, FirstOrder.Derives.imp_elim]
   · apply FirstOrder.Derives.by_contradiction
     let source := (left ⟶ₘ right).existsFreeTop sort
     have hNotImp :

@@ -135,12 +135,12 @@ theorem hl_replay {f} {φ : OpenFormula ℒ f}
     (d : V.{u}) (h : Sl_trans d) (ρ : Env.{u} [] f) (hρ : Sc_free (hl_range d) ρ) :
     sc_sat φ (hl_range d) ρ := by
   induction p with
-  | logical_axiom p => exact sc_axiom p (hl_range d) ρ hρ
+  | logical_axiom p => balance [sc_axiom, hl_range]
   | @theory_axiom f _ hp =>
     obtain_dep ⟨s, hs, e⟩ := hp
     cases e
     cases f with
-    | nil => exact hl_z d h s hs ρ
+    | nil => balance [hl_z]
     | cons _ _ => exact (sc_rename (Project.fo_sentence s) _ _ (hl_range d) ρ FirstOrder.Env.empty
         (fun i => nomatch i) (fun i => nomatch i)).mpr (hl_z d h s hs FirstOrder.Env.empty)
   | modus_ponens _ _ ih ik => exact ik ρ hρ (ih ρ hρ)

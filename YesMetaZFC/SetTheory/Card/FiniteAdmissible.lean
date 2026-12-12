@@ -129,9 +129,9 @@ theorem kp_list_omega_bound_l {ω : M.Domain} (hw : M.IsOmega ω) (L : List M.Do
     obtain_dep ⟨b,bw,h⟩ := ih
     by_cases aw : M.mem a ω
     · obtain_dep ⟨t,tw,at',bt⟩ : ∃ t, M.mem t ω ∧ M.mem a t ∧ M.MemberSubset b t := by
-        rcases ow.wellOrder.linear.compare a aw b bw with eq | ab | ba
+        rcases ow.compare_eq_l K.1 aw bw with eq | ab | ba
         · obtain_dep ⟨c,s,cw⟩ := hw.1.2 b bw
-          have e := K.1.eq_of_same_members a b eq
+          have e := eq
           exact ⟨c,cw,e.symm ▸ s.predecessor_mem,fun x xb => (s x).mpr (.inl xb)⟩
         · exact ⟨b,bw,ab,fun _ h => h⟩
         · obtain_dep ⟨c,s,cw⟩ := hw.1.2 a aw

@@ -32,7 +32,7 @@ theorem collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     · obtain_dep ⟨a, ha, am⟩ := minimum_m h φ (ρ.pushFree i) w
       refine ⟨a, (sat i a).mpr (.inl ⟨ha,am⟩), fun c hc => ?_⟩
       rcases (sat i c).mp hc with ⟨hc,cm⟩ | ⟨_,e⟩
-      · exact minimum_unique_m h hc ha cm am
+      · balance [minimum_unique_m]
       · exact (e w).elim
     · refine ⟨zero_l A, (sat i _).mpr (.inr ⟨rfl,w⟩), fun c hc => ?_⟩
       exact ((sat i c).mp hc).elim (fun ⟨hc,_⟩ => (w ⟨c,hc⟩).elim) And.left)

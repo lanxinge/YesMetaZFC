@@ -109,10 +109,8 @@ theorem gh_set_inside_l (V : Mv_bg_m.{u}) (dc : Dc_d V.pair_l V.omega)
     fun _ _ h => Subtype.ext h
   have full := smem_full_l J sm tr
   obtain_dep ⟨w,hw⟩ := ZF.exists_omega Z
-  have om := image_omega_l (hEN := V.zf.1) Subtype.val i full Z
-    (fun _ => KP.mem_minimal_exists_d KP₀) hw (fun A => KP.difference_exists_d KP₀ A w.val)
-  have ew : w.val = V.omega := V.zf.1.eq_of_same_members _ _ (fun x =>
-    ⟨om.2 _ V.natural.1 x,V.natural.2 _ om.1 x⟩)
+  have om := image_omega_kp_l Subtype.val i full Z KP₀ hw
+  have ew : w.val = V.omega := om.eq_l V.zf.1 V.natural
   obtain_dep ⟨A,ha⟩ := dense_family_l Z D R z
   have sa : V.model.MemberSubset A.val K.carrier := fun y hy => tr _ A.property y hy
   obtain_dep ⟨a,ia⟩ := ZF.exists_inclusionInjection V.zf J sa

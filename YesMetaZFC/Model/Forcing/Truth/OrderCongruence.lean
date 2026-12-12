@@ -15,12 +15,11 @@ theorem code_conj_l {n} (C D : Formula 1 (n + 4)) (ρ : Env M n) (p : M.Domain) 
     Code_d M B R z (.conj C D) ρ p ↔ Code_d M B R z C ρ p ∧ Code_d M B R z D ρ p := Formula.satisfies_conj_iff _ C D
 
 theorem forces_mem_l (hE : Extensional M) {a n} (s t : Term n) (ρ : Env M n) (p : M.Domain) :
-    Forces_d M B R z (.mem s t : Formula a n) ρ p ↔ Mem_force_d M B R z p (s.eval ρ) (t.eval ρ) :=
-  code_mem_l M hE B R z s t ρ p
+    Forces_d M B R z (.mem s t : Formula a n) ρ p ↔ Mem_force_d M B R z p (s.eval ρ) (t.eval ρ) := by
+  balance [code_mem_l]
 
 theorem forces_neg_l (hE : Extensional M) {a n} (φ : Formula a n) (ρ : Env M n) (p : M.Domain) :
-    Forces_d M B R z (.neg φ) ρ p ↔ Neg_d M B R z (Forces_d M B R z φ ρ) p :=
-  code_neg_l M hE B R z _ ρ p
+    Forces_d M B R z (.neg φ) ρ p ↔ Neg_d M B R z (Forces_d M B R z φ ρ) p := by balance [code_neg_l]
 
 theorem forces_conj_l {a n} (φ ψ : Formula a n) (ρ : Env M n) (p : M.Domain) :
     Forces_d M B R z (.conj φ ψ) ρ p ↔ Forces_d M B R z φ ρ p ∧ Forces_d M B R z ψ ρ p := code_conj_l _ _ ρ p
@@ -31,8 +30,8 @@ theorem forces_imp_l (hE : Extensional M) {a n} (φ ψ : Formula a n) (ρ : Env 
   simp only [Forces_d, force_code_m, imp_code_m, code_neg_l M hE, Neg_d, code_conj_l]
 
 theorem forces_all_l (hE : Extensional M) {a n} (φ : Formula a (n + 1)) (ρ : Env M n) (p : M.Domain) :
-    Forces_d M B R z (.forallE φ) ρ p ↔ ∀ t, Name_d M B t → Forces_d M B R z φ (ρ.push t) p :=
-  code_all_l M hE B R z _ ρ p
+    Forces_d M B R z (.forallE φ) ρ p ↔ ∀ t, Name_d M B t → Forces_d M B R z φ (ρ.push t) p := by
+  balance [code_all_l]
 
 theorem forces_disj_l {a n} (φ ψ : Formula a n) (ρ : Env M n) (p : M.Domain) :
     Forces_d M B R z (.disj φ ψ) ρ p ↔ Forces_d M B R z (.neg (.conj (.neg φ) (.neg ψ))) ρ p := Iff.rfl
@@ -390,7 +389,7 @@ theorem forces_name_congr_l {n p s t} (φ : UnarySchema n) (ρ : Env M n)
   have hc := forces_congr_below_l O hZF φ.code.erase (η.push s) (η.push t) (push s hs) (push t ht) hp (by
     intro v
     cases v with
-    | free _ => exact eq_force_refl_l O hZF hp hs
+    | free _ => balance [eq_force_refl_l]
     | bound i => exact Fin.cases he (fun i => eq_force_refl_l O hZF hp (hρ i)) i)
   exact (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push s) (η.push s) (fun _ => rfl) p).trans
     ((hc p (below_refl_l O hp hz)).trans
@@ -437,7 +436,7 @@ theorem generic_order_l (U : M.Domain → Prop) : Generic_d M B R z U ↔ Generi
       (hU : Generic_d M B R z U) : Generic_d M B S z U := by
     refine ⟨hU.proper, hU.inhabited, ?_, ?_, ?_⟩
     · intro p q hp hq hpq
-      exact hU.upward p q hp hq ((hR p q (hU.proper p hp).1 hq).mpr hpq)
+      balance [hU.upward, ((hR p q (hU.proper p hp).1 hq).mpr hpq)]
     · intro p q hp hq
       obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
       exact ⟨r, hr, (hR r p (hU.proper r hr).1 (hU.proper p hp).1).mp hrp,
@@ -517,7 +516,7 @@ theorem forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
   | mem s t =>
     intro p _
     rw [forces_mem_l hZF.1, forces_mem_l hZF.1]
-    exact mem_force_order_l hR hZF (hρ s) (hρ t)
+    balance [mem_force_order_l, hρ]
   | atom r _ ts =>
     cases r
     · intro p _

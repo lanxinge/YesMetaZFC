@@ -69,7 +69,7 @@ theorem it_next_maps_l {ω α T Q G k c X R d Y e t U : M.Domain}
     obtain_dep ⟨i, j, hr, hf⟩ := (sat r f).mp hf
     obtain_dep ⟨i', j', hr', hg⟩ := (sat r g).mp hg
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hr hr'
-    exact it_next_unique_l hZF h hf hg
+    balance [it_next_unique_l]
   obtain_dep ⟨B, bs⟩ := ZF.exists_functionalImage hZF φ ρ U total unique
   obtain_dep ⟨H, hh, hs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun r _ => unique r)
     (fun r f hr hf => (bs f).mpr ⟨r, hr, hf⟩)
@@ -147,7 +147,7 @@ theorem it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t : M.Domain}
       exact spec.unique_l hZF.1 comp ▸ hf'
   have ident i f (hf : It_map_d G' i i f) x y (hxy : Rd_entry_d x y f) : x = y := by
     rcases (gs i i f).mp hf with hf | ⟨rfl, ⟨_, rfl⟩ | ⟨g, hg, _⟩⟩
-    · exact h.identity i f hf x y hxy
+    · balance [h.identity]
     · exact ((es x y).mp hxy).2
     · exact (no (h.order.bound _ k (h.map_bound_l hZF hg)).1).elim
   have commute i j l f g v (hf : It_map_d G' i j f) (hg : It_map_d G' j l g) (hv : It_map_d G' i l v)
@@ -227,8 +227,7 @@ theorem It_source_d.pull_l (hZF : M.Models ZF) {Ω c X R d Y S q : M.Domain}
     ((smap_source_l I hZF h.omega mx my map (Formula.isOmega .newest)
       (by simp -implicitDefEqProofs [Formula.isOmega, Formula.isInductive, Definitional.Formula.FreeClosed])
       ρ₁ η₁ (fun _ => image)).mp ((Formula.satisfies_isOmega_iff ρ₁ .newest).mpr nw))
-  have eq : v' = v := congrArg Subtype.val (ey.eq_of_same_members ⟨v', hv'⟩ ⟨v, numbers.member⟩
-    (fun x => ⟨nv'.2 _ nv.1 x, nv.2 _ nv'.1 x⟩))
+  have eq : v' = v := congrArg Subtype.val (nv'.eq_l ey nv)
   subst v'
   obtain_dep ⟨L, source⟩ := core.pull_l I hZF h.omega mx my map image image
   obtain_dep ⟨z, layer, _⟩ := numbers.omega_pull_l I hZF h.omega mx my map image core.ext

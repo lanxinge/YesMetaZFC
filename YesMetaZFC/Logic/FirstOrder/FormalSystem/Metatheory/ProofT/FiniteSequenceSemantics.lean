@@ -75,8 +75,7 @@ private theorem binary_union_member_iff_of_support
     FirstOrder.Derives.theory_weaken
       (fun hSentence => S.contains_binary_union hSentence)
       (binary_union_term_spec_derives (Γ := Γ) left right)
-  exact binary_union_spec_membership_iff
-    left right (left ∪ₘ right) member hSpec
+  balance [binary_union_spec_membership_iff, left]
 
 private theorem singleton_member_iff_of_support
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
@@ -90,7 +89,7 @@ private theorem singleton_member_iff_of_support
         singleton_operator_theory_subset_ordered_pair_operator_theory
           hSentence)
       (singleton_term_spec_derives (Γ := Γ) element)
-  exact singleton_spec_membership_iff element {element}ₘ member hSpec
+  balance [singleton_spec_membership_iff]
 
 private theorem ordered_pair_eq_iff_coordinates_of_support
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
@@ -268,8 +267,7 @@ private theorem pair_condition_unique
         have hSecondHead : [source] ⊢ₘ[T] second ≐ₘ head :=
           FirstOrder.Derives.conj_elim_right
             (FirstOrder.Derives.conj_elim_right hSource)
-        exact Metatheory.Derives.equality_trans hFirstHead
-          (Metatheory.Derives.equality_symm hSecondHead)
+        balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
       have hHeadTail : ([] : Context signature free) ⊢ₘ[T]
           (headFirst ∧ₘ tailSecond) ⟶ₘ (first ≐ₘ second) := by
         apply FirstOrder.Derives.imp_intro
@@ -284,8 +282,7 @@ private theorem pair_condition_unique
           FirstOrder.Derives.conj_elim_right hSource
         have hTailNe := FirstOrder.Derives.imp_elim
           hHeadNeSecond.context_weaken_cons hTailCase
-        exact FirstOrder.Derives.falsum_elim
-          (FirstOrder.Derives.neg_elim hIndexStart hTailNe)
+        balance [FirstOrder.Derives.falsum_elim, FirstOrder.Derives.neg_elim]
       have hTailHead : ([] : Context signature free) ⊢ₘ[T]
           (tailFirst ∧ₘ headSecond) ⟶ₘ (first ≐ₘ second) := by
         apply FirstOrder.Derives.imp_intro
@@ -300,8 +297,7 @@ private theorem pair_condition_unique
             (FirstOrder.Derives.conj_elim_right hSource)
         have hTailNe := FirstOrder.Derives.imp_elim
           hHeadNeFirst.context_weaken_cons hTailCase
-        exact FirstOrder.Derives.falsum_elim
-          (FirstOrder.Derives.neg_elim hIndexStart hTailNe)
+        balance [FirstOrder.Derives.falsum_elim, FirstOrder.Derives.neg_elim]
       have hTailTail : ([] : Context signature free) ⊢ₘ[T]
           (tailFirst ∧ₘ tailSecond) ⟶ₘ (first ≐ₘ second) := by
         simpa [tailFirst, tailSecond] using ih (start + 1)
@@ -323,9 +319,9 @@ private theorem ordered_pair_of_equality
         (relation_function_theory_subset_function_predicate_theory hSentence))
       (is_ordered_pair_definition_instance_derives
         (Γ := Γ) member)
-  have hCondition : Γ ⊢ₘ[T] is_ordered_pair_condition member :=
-    is_ordered_pair_condition_intro member left right hEquality
-  exact FirstOrder.Derives.iff_elim_right hDefinition hCondition
+  have hCondition : Γ ⊢ₘ[T] is_ordered_pair_condition member := by
+    balance [is_ordered_pair_condition_intro]
+  balance [FirstOrder.Derives.iff_elim_right]
 
 private theorem standard_sequence_member_condition_is_ordered_pair
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
@@ -351,8 +347,7 @@ private theorem standard_sequence_member_condition_is_ordered_pair
         have hEquality : [headCase] ⊢ₘ[T]
             member ≐ₘ ⟨numₘ(start), head⟩ₘ :=
           FirstOrder.Derives.assumption List.mem_cons_self
-        exact ordered_pair_of_equality S member
-          (numₘ(start)) head hEquality
+        balance [ordered_pair_of_equality]
       have hTail : ([] : Context signature free) ⊢ₘ[T]
           tailCase ⟶ₘ is_ordered_pair_formula member := by
         exact ih (start + 1)
@@ -560,9 +555,7 @@ private theorem standard_sequence_from_pair_member_unique
       standard_sequence_pair_member_condition start elements index second :=
     FirstOrder.Derives.iff_elim_left
       (hSecond.context_weaken_cons) hSecondMember
-  exact FirstOrder.Derives.imp_elim
-    (hUnique'.context_weaken_cons)
-    (FirstOrder.Derives.conj_intro hFirstCondition hSecondCondition)
+  balance [FirstOrder.Derives.imp_elim, hUnique'.context_weaken_cons, FirstOrder.Derives.conj_intro]
 
 theorem standard_sequence_from_is_function
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
@@ -614,7 +607,7 @@ theorem standard_sequence_from_is_function
       (fun hSentence => S.contains_function_predicate hSentence)
       (is_function_definition_instance_derives
         (Γ := Γ) (standard_sequence_from start elements))
-  exact FirstOrder.Derives.iff_elim_right hDefinition hCondition
+  balance [FirstOrder.Derives.iff_elim_right]
 
 /-! ## 列表取值 -/
 
@@ -642,12 +635,8 @@ theorem standard_sequence_from_getElem?_graph_mem
               standard_sequence_pair_member_condition
                 start (head :: tail) (numₘ(start)) head := by
             simp only [standard_sequence_pair_member_condition]
-            exact FirstOrder.Derives.disj_intro_left
-              (FirstOrder.Derives.conj_intro
-                (Metatheory.Derives.equality_refl
-                  (T := T) (Γ := Γ) (numₘ(start)))
-                (Metatheory.Derives.equality_refl
-                  (T := T) (Γ := Γ) head))
+            balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.conj_intro,
+              Metatheory.Derives.equality_refl]
           simpa [standard_sequence_from] using
             FirstOrder.Derives.iff_elim_right hPair hCondition
       | succ index =>

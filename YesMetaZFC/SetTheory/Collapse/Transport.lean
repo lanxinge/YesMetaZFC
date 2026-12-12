@@ -30,7 +30,7 @@ theorem Mc_map_d.core_formula_l (h : Mc_map_d X B F)
   case mem s t =>
     obtain ⟨i, rfl⟩ := rt_term_l s hφ.1
     obtain ⟨j, rfl⟩ := rt_term_l t hφ.2
-    exact h.member _ _ _ _ (he i) (he j)
+    balance [h.member, he]
   case atom r hr ts => cases r <;> cases hr
   case neg φ ih => exact not_congr (ih hφ ρ η he)
   case conj φ ψ ih jh => exact and_congr (ih hφ.1 ρ η he) (jh hφ.2 ρ η he)

@@ -21,8 +21,8 @@ theorem jh_index_injection_l (hM : M.Models KPi) {a B : M.Domain} (ha : M.IsOrdi
   refine ⟨G, fn0_function_l hKP hf, fun x y Z hx hy => ?_⟩
   obtain ⟨hxa, hx⟩ := (he x Z).mp hx
   obtain ⟨hya, hy⟩ := (he y Z).mp hy
-  rcases ha.wellOrder.linear.compare x hxa y hya with eq | hxy | hyx
-  · exact hKP.1.eq_of_same_members x y eq
+  rcases ha.compare_eq_l hKP.1 hxa hya with eq | hxy | hyx
+  · exact eq
   · exact (KP.mem_irrefl_d hKP Z (jh_value_mem_l hM hxy ((sat x Z).mp hx) ((sat y Z).mp hy))).elim
   · exact (KP.mem_irrefl_d hKP Z (jh_value_mem_l hM hyx ((sat y Z).mp hy) ((sat x Z).mp hx))).elim
 

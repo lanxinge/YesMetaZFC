@@ -135,7 +135,7 @@ theorem Co_prepared_q_d.name_run_club_l {ω Ω A z X p₀ u x : M.Domain}
     · intro yd
       obtain_dep ⟨j,jβ,p,a,D,J,b,ν,src,c,yν⟩ := (height y).mp yd
       have jν := (get j jβ ν).mpr ⟨p,a,D,J,b,src,ew ▸ c⟩
-      exact bl.1.transitive ν (closed j ν jβ jν) y yν
+      balance [bl.1.transitive, closed]
     · intro yβ
       obtain_dep ⟨ν,_,yν⟩ := hf.2.1 y (lim.1.transitive β βκ y yβ)
       obtain_dep ⟨p,a,D,J,b,src,c⟩ := (get y yβ ν).mp yν

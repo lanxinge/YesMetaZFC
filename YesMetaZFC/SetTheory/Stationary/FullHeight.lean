@@ -128,7 +128,7 @@ theorem ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal I 
       exact ih α hα p copyα
   refine ⟨ordinal, pred, fun accessible => Acc.intro jm (fun p hp => ?_)⟩
   obtain_dep ⟨β, hβ, copy⟩ := (pred p).mp hp
-  exact transfer β (accessible.inv hβ) p copy
+  balance [transfer, accessible.inv]
 
 /-- Woodin 高度的常值像恰以所有地面低序数的副本为前驱。 -/
 theorem ft_woodin_height_l (woodin : Woodin_d I m) {jm : (N).Domain}
@@ -137,9 +137,9 @@ theorem ft_woodin_height_l (woodin : Woodin_d I m) {jm : (N).Domain}
     (Acc M.mem m → Acc (N).mem jm) := by
   have cofinal := ft_jonsson_woodin_l hZFC hω woodin
   obtain_dep ⟨w,_,hw,above,regular,strong,_,_⟩ := woodin
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
+  have eq : w = ω := hw.eq_l Z.1 hω
   subst w
-  exact ft_height_exact_l hZFC hω rank carrier order generic above regular strong cofinal image
+  balance [ft_height_exact_l]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_FullHeight

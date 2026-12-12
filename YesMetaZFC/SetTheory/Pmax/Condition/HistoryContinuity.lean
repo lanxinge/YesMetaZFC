@@ -99,11 +99,10 @@ theorem co_history_critical_continuous_l {ω α T Q G z c X R κ F : M.Domain}
           have xb := (inc.1.2 k kα b kb).transitive a (inc.2 i iα k kα ik a b ia kb) x xa
           obtain_dep ⟨g,ig⟩ := diag.map_l Z (linear i k kα ik)
           obtain_dep ⟨h,kh⟩ := diag.map_l Z (linear k j jα kj)
-          exact diag.comp i k j g h f ig kh ij x x x ((sat k).mp (ih k kj) i g a x ig ia xa)
-            (succFixed k j h b x sk kh kb xb)
+          balance [diag.comp, ((sat k).mp (ih k kj) i g a x ig ia xa), (succFixed k j h b x sk kh kb xb)]
         · have e := Z.1.eq_of_same_members i k eq
           subst i
-          exact succFixed k j f a x sk ij ia xa
+          balance [succFixed]
       · obtain_dep ⟨b,jb⟩ := (dom j).mp jα
         exact (limitStep jα lim jb (fun k kj => (sat k).mp (ih k kj))).1 i f a x lt ij ia xa
   exact ⟨fun i j f a x ij ia xa => all j i f a x ij ia xa,inc.1,fun j jα b ⟨lim,jb⟩ =>
@@ -309,7 +308,7 @@ theorem co_history_omega_height_l {ω Ω α T Q G z c X R κ : M.Domain}
     obtain_dep ⟨_,r,zr,κa⟩ := (read i a).mp ia
     obtain_dep ⟨d,Y,S,id,yt,si⟩ := stage i (inside i iΩ)
     have aY := (diag.elementary z i r c X R d Y S zr zc id src.1 si.1).1.1.output_mem_of_pairMember κa
-    exact co_critical_countable_l Z hΩ yt (count i d Y S iΩ id si) (inc.1.2 i (inside i iΩ) a ia) aY
+    balance [co_critical_countable_l, (count i d Y S iΩ id si), (inc.1.2 i (inside i iΩ) a ia)]
   obtain_dep ⟨eq,cof⟩ := co_critical_omega_l Z hΩ lim uinc bound rng un
   obtain_dep ⟨D,rng',club⟩ := co_critical_club_l Z cof ucont
   have DC := Z.1.eq_of_same_members D C fun x => (rng' x).trans (rng x).symm

@@ -74,7 +74,7 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
   have mem {a b : W.Domain} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
   have pull {F : W.Domain} {x y : M.Domain} (xy : Rd_entry_d x y (e F)) :=
-    cl_image_entry_pull_l K k e ei full xy
+    image_entry_pull_l k K.1 e ei full xy
   have fnImage {A B f : W.Domain} (fn : Fn0_d A B f) := image_fn0_weak_l k K.1 e ei full fn
   obtain_dep ⟨T,Qs,Gs,H,As,L,U,C,run,lim',_,h,keep,ctab,ambient,count⟩ :=
     P.tape_limit_cones_l CM wω zz wf hw zero hΩ chain roots lim scale tape

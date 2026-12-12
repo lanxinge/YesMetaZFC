@@ -346,7 +346,7 @@ theorem cl_descending_archive_l {ω Ω z p q E i₀ i₁ : M.Domain}
       · rcases (sk i).mp ij with ik | eq
         · obtain_dep ⟨q,kq⟩ := (dom k).mp kw
           obtain ⟨Q⟩ := conditions kq
-          exact co_pmax_lt_trans_l CM wf hw zero R Q S (ih k sk.predecessor_mem ik ir kq R Q) (adjacent sk kq js Q S)
+          balance [co_pmax_lt_trans_l, (ih k sk.predecessor_mem ik ir kq R Q), (adjacent sk kq js Q S)]
         · exact adjacent ((Z.1.eq_of_same_members i k eq).symm ▸ sk) ir js R S
   have pq := edge i₁ ij ip jq P Q
   obtain_dep ⟨F,D,ft,inc,df,dd,after,cofinal,dr⟩ := cl_chain_tail_l CM wf hw zero ((dom i₁).mpr ⟨q,jq⟩) chain dom

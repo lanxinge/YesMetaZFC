@@ -83,7 +83,7 @@ theorem It_local_d.measures_l {ω κ X R L F : M.Domain} (hω : M.IsOmega ω) (s
   obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp locality
   obtain_dep ⟨c, model⟩ := code
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff] at loc
-  exact em_family_relative_l hZF hω source model theory powers hκ hL hF loc.1.2.2.2.2.2.2.1
+  balance [em_family_relative_l, loc.1.2.2.2.2.2.2.1]
 
 theorem ec_coherent_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
     (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X) (coherent : Formula.satisfies
@@ -140,7 +140,7 @@ theorem It_local_d.coherent_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω 
     (code : ∃ c, Smem_d I c X R) (locality : It_local_d I ω X R κ L F) : Ec_source_d I ω κ L X F := by
   obtain_dep ⟨hω, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp locality
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff] at loc
-  exact ec_coherent_relative_l hZF source hκ hL hF loc.1.2.2.2.2.2.2.2.1
+  balance [ec_coherent_relative_l, loc.1.2.2.2.2.2.2.2.1]
 
 /-- 所有内部有限坐标图都在源中，故原子测度集合的完整背景规格可直接读取。 -/
 theorem ea_atoms_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
@@ -188,7 +188,7 @@ theorem It_local_d.atoms_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp loc).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, atoms, _, _, _⟩ := pre
-  exact ea_atoms_relative_l hZF source hκ hL hF atoms
+  balance [ea_atoms_relative_l]
 
 /-- 正规性只读取源内代表；测度及其成员均由原源内扩展器图提供。 -/
 theorem en_normal_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
@@ -238,7 +238,7 @@ theorem It_local_d.normal_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp loc).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, normal, _, _⟩ := pre
-  exact en_normal_relative_l hZF source hκ hL hF normal
+  balance [en_normal_relative_l]
 
 omit hZF in
 /-- 内部所属判断和子集一致性直接生成施加源的完整初等定向极限。 -/
@@ -254,7 +254,7 @@ theorem It_local_d.apply_l (hZFC : M.Models ZFC) {ω κ K K' X R Y S L F P : M.D
   have family := locality.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
     (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP power)
   have coherent := locality.coherent_l hZF (owner.read_source_l hZF) owner.code
-  exact ep_apply_l hZF source family coherent agree
+  balance [ep_apply_l]
 
 /-- 同一内部测度的有界商全部留在当前源中，可供枝反射读取下降链。 -/
 theorem It_local_d.bounded_model_l {ω κ X S L F Q R a U : M.Domain}

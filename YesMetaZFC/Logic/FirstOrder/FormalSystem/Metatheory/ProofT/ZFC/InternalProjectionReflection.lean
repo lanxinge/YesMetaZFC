@@ -87,7 +87,7 @@ theorem projection_get_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     HornProv 𝒩 ObjectProjection.rules (node 𝒩 1 [input, index, output]) := by
   let property : SetOpenFormula [.set] := ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph (.fvar .here)
   have hAll : ∀ index, mem 𝒩 index (w 𝒩) → property.satisfies (templateEnv (.cons index .nil) : Env 𝒩 [] [.set]) := by
-    apply PureSourceInduction.induction h𝒩 property .nil
+    refine_balance [PureSourceInduction.induction]
     · exact fun _ hk => projectionGet_agrees h𝒩 hk
     · apply (projectionGet_satisfies _ _).mpr
       intro input hi output ho hg

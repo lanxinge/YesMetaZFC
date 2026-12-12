@@ -202,7 +202,7 @@ theorem choice (G : BV_graph.{u, u} B) (c : B)
       · subst j; exact 𝔹.le_trans (𝔹.meet_le_right _ _) (𝔹.meet_le_right _ _)
       · let e := 𝔹.meet (𝔹.meet (q i) (bv_mem 𝔹 K (F i)))
           (𝔹.meet (q j) (bv_eq 𝔹 K (f j)))
-        have hei : 𝔹.le e (q i) := 𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_left _ _)
+        have hei : 𝔹.le e (q i) := by balance [𝔹.le_trans, 𝔹.meet_le_left]
         have hej : 𝔹.le e (q j) := 𝔹.le_trans (𝔹.meet_le_right _ _) (𝔹.meet_le_left _ _)
         have hki : 𝔹.le e (bv_mem 𝔹 K (F i)) :=
           𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)

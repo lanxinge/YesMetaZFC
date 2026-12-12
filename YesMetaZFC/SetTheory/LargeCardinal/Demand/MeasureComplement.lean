@@ -154,7 +154,7 @@ theorem rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z : M.Domain}
     have im := tf.input_mem_of_pairMember ⟨v,pr,vt⟩
     obtain_dep ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
     obtain_dep ⟨U,_,nU⟩ := ft.2.1 n s.predecessor_mem
-    exact bound U a (labels.labels t a n m U ta ft s nU)
+    balance [bound, labels.labels]
   let ρ : Env M 3 := ⟨fun i => [z,A,e].get i,fun _ => z⟩
   let φ : BinarySchema 3 := {code := closedₛ rq_numbered_fill_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat i a : φ.denote ρ i a ↔ Rq_numbered_fill_d e A z i a := readₛ rq_numbered_fill_sat_l Z ..
@@ -188,11 +188,11 @@ theorem rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z : M.Domain}
   refine ⟨f,fn0_of_function_l kp ff,?_,?_⟩
   · intro t n U i r a ia
     obtain_dep ⟨m,ft,s,nU,ta⟩ := line r ia
-    exact labels.labels t a n m U ta ft s nU
+    balance [labels.labels]
   · intro t t' n m U V i j r r' s tt a b ia jb
     obtain_dep ⟨l,ft,b₀,nU,ta⟩ := line r ia
     obtain_dep ⟨k,ft',b₁,mV,tb⟩ := line r' jb
-    exact labels.step t t' a b n m l k U V ta tb ft ft' b₀ b₁ nU mV tt s.predecessor_mem
+    balance [labels.step, s.predecessor_mem]
 
 structure Rq_complement_budget_d (ω P U_t κ θ Λ J' : M.Domain) : Prop where
   cardinal : M.IsCardinal I θ
@@ -216,11 +216,11 @@ theorem rq_checks_exact_l (CM : M.Models ZFC) {ω P Q T U_t W τ κ Y H θ C J L
       ¬ Td_measured_projection_d ω P Q T U_t x := by
   constructor
   · rintro ⟨f,ff,checks⟩
-    exact checks.not_measured_l Z CM hw words ei.1 ff (pool.countably_complete_l wκ) charts
+    balance [checks.not_measured_l, pool.countably_complete_l, ei.1]
   · intro no
     obtain_dep ⟨K₀,S,A,d,labels⟩ :=
       rq_bad_candidate_labels_l Z CM hw small power size oκ τκ pool pair space oθ bound charts no
-    exact rq_numbered_labels_l Z hw ei zΛ d labels range
+    balance [rq_numbered_labels_l]
 
 /-- 原可数测度池为全部原树提供同一套地面编号、商表和互补节点公式。 -/
 theorem rq_measured_complements_l (CM : M.Models ZFC) {ω P U_t W τ κ : M.Domain}

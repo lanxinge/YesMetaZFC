@@ -249,7 +249,7 @@ theorem Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c X 
   have ed := mp.1.1.1.2 κ d₀ d κd₀ κd
   have eJ := mp.1.1.1.2 J J₀ J' JJ₀ JJ
   subst d₀ J₀
-  exact row.read_l Z₀ hw ma' kA.1 prod ops codes
+  balance [row.read_l Z₀ hw ma', kA.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryRecordCheck

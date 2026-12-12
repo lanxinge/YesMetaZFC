@@ -72,7 +72,7 @@ theorem Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F : M.Domain
       obtain_dep ⟨y,yD,jy⟩ := h.1.2.1 j jE
       have yb := (cp.value_l h.1 code.function jy).mp jb
       have yx := (h.2 i iE x xD ix y yD).mpr ⟨j,jE,ji,jy⟩
-      exact (code.member y yD x xD b (code.function.bound_l yb).2 a (code.function.bound_l xa).2 yb xa).mp yx
+      balance [Iff.mp _ yx, code.member, (code.function.bound_l yb).2, (code.function.bound_l xa).2]
   intro i x a b ix ia xb
   exact wc_value_unique_l kp.1 sep (ref.well_founded_l kp)
     ⟨g,graph,(cp.value_l h.1 code.function ix).mpr xb⟩ ⟨j,ref.graph_l,ia⟩

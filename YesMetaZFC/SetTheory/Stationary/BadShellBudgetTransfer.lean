@@ -198,7 +198,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hd' := hd
   obtain_dep ⟨ω₀,_,hω₀,hωδ,rδ,_,_,_⟩ := hd
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x,hω.2 ω₀ hω₀.1 x⟩)
+  have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   have hδ := rδ.isLimitOrdinal
   have hωX := ZF.v_ordinal_mem_l I hZF hX hωδ
@@ -207,7 +207,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   have htX := (v_transitive_l I hX) ω hωX t htω
   obtain_dep ⟨G,hG,tag⟩ := wd_rows_exists_l hZF (F := F) hX hδ htX
   obtain_dep ⟨w,Y,z,A,κ,γ,hw,hY,hz,_,graph,other,hκ,eγ,closed,strong⟩ := woodin_budget_l hZFC hd' hf G
-  have ew := hZF.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
+  have ew := hw.eq_l hZF.1 hω
   have eY := ZF.v_unique_l I hZF hY hX
   subst w
   subst Y

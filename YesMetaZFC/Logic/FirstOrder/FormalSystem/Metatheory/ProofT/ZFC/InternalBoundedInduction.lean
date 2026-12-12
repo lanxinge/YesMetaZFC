@@ -229,12 +229,12 @@ theorem bounded_bundle_parameters (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
       property.satisfies (templateEnv (.cons input args) : Env 𝒩 [] _) := by
     apply PureSourceInduction.induction h𝒩 property args
     · intro input hi
-      exact bundleAt_agrees h𝒩 args body names (numeralValues_natural hv) he hi
+      balance [bundleAt_agrees, numeralValues_natural]
     · apply (bundleAt_satisfies (templateEnv (.cons (z 𝒩) args) : Env 𝒩 [] _) body
         (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mpr
       intro _ named hn hg
       rw [hNames]
-      exact bounded_zero h𝒩 body _ hv hn hg
+      balance [bounded_zero]
     · intro limit hl hProperty
       apply (bundleAt_satisfies (templateEnv (.cons (suc 𝒩 limit) args) : Env 𝒩 [] _) body
         (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mpr
@@ -251,7 +251,7 @@ theorem bounded_bundle_parameters (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   have h := (bundleAt_satisfies (templateEnv (.cons limit args) : Env 𝒩 [] _) body
     (fun i => (names i).weakenFree SetSort.set) (.fvar .here)).mp (hAll limit hl)
   rw [hNames] at h
-  exact h hp named hn hg
+  balance [h]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
 end _merged_1_InternalBoundedInduction

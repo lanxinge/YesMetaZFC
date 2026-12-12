@@ -78,8 +78,7 @@ set_predicate Zc_model_formula_d / zc_model_m (ω c X R) in M using I satisfies 
 
 @[simp] theorem zc_model_closed_l {d} (ω c X R : Term d) (hω : ω.freeSupport = [])
     (hc : c.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
-    (zc_model_m ω c X R).FreeClosed :=
-  zc_model_m_freeClosed ω c X R hω hc hX hR
+    (zc_model_m ω c X R).FreeClosed := by balance [zc_model_m_freeClosed]
 
 /-- 解码保留内部非标准程序；没有额外的模型闭包前提。 -/
 theorem zc_model_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X R : Term d) :
@@ -189,7 +188,7 @@ theorem image_zc_schemas_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOm
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
   constructor
-  · exact image_sc_separation_l e inj full hM hN hw hw' ne h.separation
+  · balance [image_sc_separation_l, h.separation]
   · intro K F n r i j g D space' program' hr' hi' hj' hij hg hD' total
     obtain_dep ⟨n,F,program,rfl,rfl⟩ := image_sfm_pull_l e inj full hM hN hw hw' program'
     obtain ⟨r,hr,rfl⟩ := (full n r).mp hr'
@@ -648,7 +647,7 @@ theorem Zc_model_d.power_l (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
   apply (sc_power_sat_l hX nx ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩).mp
   simp only [sc_power_m, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_isPowerSet_iff]
-  exact ZF.exists_powerSet (ZFC.models_zf_l (h.membership_l I hZF hω hm nx))
+  balance [ZF.exists_powerSet, ZFC.models_zf_l, h.membership_l]
 
 theorem Zc_model_d.collection_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) :
     Sc_collection_d I ω X R := by
@@ -736,8 +735,8 @@ theorem Smap_d.schemas_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
       obtain_dep ⟨g', ug, fg⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs hD
       have hg' := (hK g').mpr fg
       have agree x y (hx : M.mem x Y) (hy : M.mem y Y) :
-          Sbin_d I Y S K F n r i j g x y ↔ Sbin_d I Y S K F n r i j g' x y :=
-        sbin_agree_l I hZF hF hb hr hi hj hK hg hg' (ug.agree_l I hsb) hx hy
+          Sbin_d I Y S K F n r i j g x y ↔ Sbin_d I Y S K F n r i j g' x y := by
+        balance [sbin_agree_l, ug.agree_l]
       obtain_dep ⟨C, bound⟩ := (read Y S K d g' model ⟨D, hD⟩ hK hg'
         ((ug.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp
           (transfer _ _ _ _ _ build.program build.root hE hK valid g' hg')

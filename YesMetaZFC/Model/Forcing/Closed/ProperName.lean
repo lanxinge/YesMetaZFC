@@ -47,7 +47,7 @@ theorem closed_name_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b
   have hn : ∀ t : Term 3, Name_d M B (t.eval ρ) := by
     intro t
     cases t with
-    | free _ => exact check_name_l M (check_range_l M hZF) hb hw
+    | free _ => balance [check_name_l, check_range_l]
     | bound i => exact Fin.cases hT (Fin.cases hA (fun _ => check_name_l M (check_range_l M hZF) hb hw)) i
   have hα : Forces_d M B R z α ρ p := (forces_bind_l hZF.1 _ j ρ p).mpr
     ((forces_env_l hZF.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) p).mp hP)

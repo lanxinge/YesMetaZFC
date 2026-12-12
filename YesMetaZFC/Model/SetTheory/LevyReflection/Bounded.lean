@@ -18,7 +18,7 @@ noncomputable def lr_truth_m {d} (φ : UnarySchema 1) (X q y : Term d) : Formula
 
 @[simp] theorem lr_truth_closed_l {d} (φ : UnarySchema 1) (X q y : Term d)
     (hX : X.freeSupport = []) (hq : q.freeSupport = []) (hy : y.freeSupport = []) :
-    (lr_truth_m φ X q y).FreeClosed := binary_pred_closed_l _ _ _ _ (fun _ => hX) hq hy
+    (lr_truth_m φ X q y).FreeClosed := by balance [binary_pred_closed_l]
 
 private theorem pred_delta_l {n d} (φ : BinarySchema n) (hφ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase)
     (e : Fin n → Term d) (q y : Term d) : (binary_pred_m φ e q y).IsDelta0 := hφ.bind_l _

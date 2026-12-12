@@ -39,8 +39,7 @@ private theorem ol_event_valid_countable_l (enumerate : Nat → M.Domain) (onto 
       let L := ZF.modelsKP hN
       let J := kp_pair_l L
       obtain_dep ⟨j, checks, full, inj, ords⟩ := check_map_ordinals_l O hZF gen hit
-      have hw := image_omega_l (hEN := hN.1) j inj full hZF (internal_foundation_l O hZF gen) hω
-        (fun X => KP.difference_exists_d L X (j ω))
+      have hw := image_omega_kp_l j inj full hZF L hω
       have ground := (ol_force_truth_l O hZF gen hit j checks ol_rank_body_m ol_rank_body_closed_l ω α T).mp
         ⟨p, hit, h⟩
       have rank : Ol_rank_d J (j ω) (j α) (j T) :=
@@ -58,7 +57,7 @@ private theorem ol_event_valid_countable_l (enumerate : Nat → M.Domain) (onto 
       change Ol_sentence_d J (η.bound 2) (η.bound 1) (η.bound 0)
       rw [value 2, value 1, value 0]
       exact (ol_limit_sentence_l J hN hw code').mpr lim)
-  exact (ol_force_env_l hZF ol_sentence_body_m ol_sentence_body_closed_l ρ hρ).mpr forced
+  balance [Iff.mpr _ forced, ol_force_env_l, ol_sentence_body_closed_l]
 
 private theorem ol_event_fragment_refute_l {ω T S a : M.Domain} (hω : M.IsOmega ω)
     (hT : ∀ x, M.mem x T → (∃ m F r, Sformula_d Q ω x m F r) ∧ Ol_event_d Q ω x)
@@ -71,7 +70,7 @@ private theorem ol_event_fragment_refute_l {ω T S a : M.Domain} (hω : M.IsOmeg
     have lim := (ol_limit_sentence_l Q hZF hω code).mp truth
     obtain_dep ⟨c, hc, bc⟩ := lim.2.2 b suc.predecessor_mem
     rcases (suc c).mp hc with cb | eq
-    · exact KP.mem_irrefl_d K b (stage.1.transitive c cb b bc)
+    · balance [KP.mem_irrefl_d K, stage.1.transitive]
     · exact KP.mem_irrefl_d K b ((hZF.1.eq_of_same_members c b eq) ▸ bc)
   obtain_dep ⟨B, R, z, p, hB, hp, hz, only⟩ := trivial_cba_l hZF
   have O := cond_order_l M hZF.1 (KP.exists_pair K) hB.toBoolean_d

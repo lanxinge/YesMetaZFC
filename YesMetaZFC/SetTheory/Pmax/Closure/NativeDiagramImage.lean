@@ -13,14 +13,6 @@ local_alias "I" => kp_pair_l k
 local_alias "J" => kp_pair_l K
 include K k ei full
 
-/-- 任意像关系中的一条边都有原边，其他成员无需附带关系检查。 -/
-theorem cl_image_entry_pull_l {F : W.Domain} {x y : M.Domain} (xy : Rd_entry_d x y (e F)) :
-    ∃ a b, Rd_entry_d a b F ∧ e a = x ∧ e b = y := by
-  obtain_dep ⟨p,tag,pF⟩ := xy
-  obtain ⟨q,_,rfl⟩ := (full F p).mp pF
-  obtain_dep ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full tag
-  exact ⟨a,b,(image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F).mpr ⟨e q,tag,pF⟩,rfl,rfl⟩
-
 theorem cl_image_it_map_iff_l {G t s f : W.Domain} :
     It_map_d G t s f ↔ It_map_d (e G) (e t) (e s) (e f) := by
   let ρ : Env W 4 := ⟨fun j => [G,t,s,f].get j,fun _ => G⟩
@@ -31,7 +23,7 @@ theorem cl_image_it_map_iff_l {G t s f : W.Domain} :
 theorem cl_image_it_map_pull_l {G : W.Domain} {t s f : M.Domain} (tf : It_map_d (e G) t s f) :
     ∃ a b g, It_map_d G a b g ∧ e a = t ∧ e b = s ∧ e g = f := by
   obtain_dep ⟨p,tag,pf⟩ := tf
-  obtain_dep ⟨p₀,g,_,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full pf
+  obtain_dep ⟨p₀,g,_,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full pf
   obtain_dep ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full tag
   exact_pack ⟨a,b,g,(cl_image_it_map_iff_l K k e ei full).mpr ⟨e p₀,tag,pf⟩,rfl,rfl,rfl⟩
 
@@ -51,7 +43,7 @@ theorem cl_fn_domain_pull_l {A F : W.Domain} (fn : M.IsSetFunction J (e F))
     rw [← image_member_l e ei full,dom]
     constructor
     · rintro ⟨y,ay⟩
-      obtain_dep ⟨a',b,ab,eq,_⟩ := cl_image_entry_pull_l K k e ei full ay
+      obtain_dep ⟨a',b,ab,eq,_⟩ := image_entry_pull_l k K.1 e ei full ay
       exact ⟨b,ei eq ▸ ab⟩
     · rintro ⟨b,ab⟩
       exact ⟨e b,(rd a b F).mp ab⟩
@@ -89,9 +81,7 @@ theorem cl_diagram_pull_l {ω α T Q G : W.Domain} (ord : It_order_d α T)
 /-- 原运行的树序是全线序，像精确等于背景在同一序数上的线序。 -/
 theorem cl_linear_order_image_l {α T : W.Domain} (ord : It_order_d α T)
     (lin : ∀ t s, W.mem s α → W.mem t s → Rd_entry_d t s T) : It_order_d (e α) (e T) := by
-  let ρ : Env W 1 := ⟨fun _ => α,fun _ => α⟩
-  have oa := (KP.ord0_sat_l K (image_env_l e ρ) .newest).mp
-    ((delta0_image_l e ei full (KP.ord0_delta_l .newest) ρ).mp ((KP.ord0_sat_l k ρ .newest).mpr ord.ordinal))
+  have oa := (image_ordinal_kp_iff_l e ei full k K).mp ord.ordinal
   obtain_dep ⟨U,d,read,_⟩ := it_linear_order_l K oa
   have rel : M.IsSetRelation J (e T) := by
     intro p hp
@@ -102,7 +92,7 @@ theorem cl_linear_order_image_l {α T : W.Domain} (ord : It_order_d α T)
   have eq : e T = U := rel.eq_of_pairMember_iff K.1 d.relation (fun x y => by
     constructor
     · intro xy
-      obtain_dep ⟨a,b,ab,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full xy
+      obtain_dep ⟨a,b,ab,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full xy
       obtain_dep ⟨ha,hb⟩ := ord.bound a b ab
       exact (read (e a) (e b)).mpr ⟨mem.mpr ha,mem.mpr hb,(ord.forward a b ab).imp (congrArg e) mem.mpr⟩
     · intro xy
@@ -122,7 +112,7 @@ theorem cl_diagram_image_l {ω α T Q G : W.Domain} (d : It_diagram_d I ω α T 
   have qd := cl_fn_domain_image_l K k e ei full d.model_function d.model_domain
   have gd := cl_fn_domain_image_l K k e ei full d.map_function d.map_domain
   have entry x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
-  have pull {F : W.Domain} {x y : M.Domain} (h : Rd_entry_d x y (e F)) := cl_image_entry_pull_l K k e ei full h
+  have pull {F : W.Domain} {x y : M.Domain} (h : Rd_entry_d x y (e F)) := image_entry_pull_l k K.1 e ei full h
   have arrow {t s f : M.Domain} (h : It_map_d (e G) t s f) := cl_image_it_map_pull_l K k e ei full h
   have chart {t : W.Domain} {c : M.Domain} (tc : Rd_entry_d (e t) c (e Q)) : ∃ c₀ X R,
       Rd_entry_d t c₀ Q ∧ Smdl_d I c₀ X R ∧ e c₀ = c := by

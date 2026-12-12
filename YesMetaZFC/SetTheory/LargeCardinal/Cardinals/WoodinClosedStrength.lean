@@ -87,7 +87,7 @@ theorem woodin_closed_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
   obtain_dep ⟨ω₀, _, hω₀, hωδ, hδ, sδ, _⟩ := hd
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩)
+  have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   refine ⟨ω, X, hω, hX, fun A hA => ?_⟩
   obtain_dep ⟨κ, hκ, family⟩ := all A hA

@@ -185,7 +185,7 @@ theorem sub_name_val_l {M : SetTheory.Structure.{u}} {B R z} {U : M.Domain → P
     (h : Sub_name_d M R t s) : ∀ w, w ∈ x → w ∈ y := by
   intro w hw
   obtain_dep ⟨a, b, ha, hb, hv⟩ := (qval_mem_l O hZF hU hs).mp hw
-  exact source_val_l O hZF hU ht hv (h a b ha) hb
+  balance [source_val_l, h]
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
   (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
@@ -259,7 +259,7 @@ theorem internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Doma
   constructor
   · intro hX Y hY
     obtain_dep ⟨s, p, hs, _, hsv⟩ := (qval_mem_l O hZF hU hP).mp hX
-    exact sub_name_val_l O hZF hU hsv hA ((hφ s p).mp ((he s p).mp hs).2.2).2 Y hY
+    balance [sub_name_val_l, ((hφ s p).mp ((he s p).mp hs).2.2).2]
   · intro hX
     obtain_dep ⟨s, _, hsv⟩ := value_name_l X
     obtain_dep ⟨s', _, hs', hst, hv⟩ := normalize_name_l O hZF hU hS htS hsv hA hX
@@ -625,7 +625,7 @@ theorem internal_choice_axiom_l : (E).SatisfiesSentence Axioms.choice := by
     Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq (extension_ext_l O (ZFC.models_zf_l h) hU),
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro A ⟨hn, hd⟩
-  exact internal_choice_l O h hU A hn hd
+  balance [internal_choice_l]
 
 /-- 一次调用获得内部泛型扩张的全部原 ZFC 公理与模式；名称域非空性自动构造。 -/
 theorem preserves_zfc_l : (extension_l M (ZFC.models_zf_l h) B R z U).Models ZFC := by

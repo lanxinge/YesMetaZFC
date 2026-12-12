@@ -387,9 +387,7 @@ theorem replacement_line_intro
         replacement_branch_condition_substituteMapped]
     rw [hTransport]
     exact hSchema
-  exact IntrinsicTheoryLine.line_instance_intro
-    IntrinsicVerifier.replacement_checked_verifier
-    sequence certificates certificate index hPayloadBound hCertificateCode hCondition
+  balance [IntrinsicTheoryLine.line_instance_intro]
 
 end IntrinsicSchemaLine
 end ZFC

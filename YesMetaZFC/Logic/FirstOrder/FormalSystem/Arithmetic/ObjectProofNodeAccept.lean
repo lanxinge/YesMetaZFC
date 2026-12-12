@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofNode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ProofTreeReplay
 
@@ -133,8 +134,8 @@ private theorem header_bound (shape : Shape) (missing child : Fin shape.arity)
   intro i
   by_cases h : i = missing
   · rw [h, hMissing]
-    exact Nat.le_trans (ObjectProjection.field_le _ _) (shape.head.variable_le values hChild)
-  · exact shape.head.variable_le values (hRest i h)
+    balance [Nat.le_trans, ObjectProjection.field_le, shape.head.variable_le]
+  · balance [shape.head.variable_le, hRest]
 
 private theorem formula_accept {free : SetContext} (input : SetOpenFormula free) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank
@@ -158,7 +159,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
     checked axiomChecked (ProofTreeCode.encode codec proof) = true := by
   cases proof with
   | logical_axiom certificate =>
-    have h := accept axiomChecked logicalShape (by simp [shapes])
+    have h := accept axiomChecked logicalShape (by table_mem)
       (fun i : Fin 3 => [free.length, treeValue (SyntaxEncode.formula formula), treeValue (LogicalAxiomEncode.encode certificate)][i])
       (all_bound logicalShape (by decide) _) (by
         intro query hQuery
@@ -166,7 +167,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         exact ObjectLogicalAxiom.checked_encode certificate)
     simpa [logicalShape, ProofTreeCode.encode] using h
   | theory_axiom certificate =>
-    have h := accept axiomChecked theoryShape (by simp [shapes])
+    have h := accept axiomChecked theoryShape (by table_mem)
       (fun i : Fin 3 => [free.length, treeValue (SyntaxEncode.formula (axioms.sentence certificate)), NatPacket.encode (codec.encode certificate)][i])
       (all_bound theoryShape (by decide) _) (by
         intro query hQuery
@@ -177,7 +178,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         · exact hAxiom certificate)
     simpa [theoryShape, ProofTreeCode.encode] using h
   | @modus_ponens _ premiseFormula _ premise implication =>
-    have h := accept axiomChecked mpShape (by simp [shapes])
+    have h := accept axiomChecked mpShape (by table_mem)
       (fun i : Fin 5 => [free.length, treeValue (SyntaxEncode.formula formula), ProofTreeCode.encode codec premise,
         ProofTreeCode.encode codec implication, treeValue (SyntaxEncode.formula premiseFormula)][i])
       (header_bound mpShape 4 2 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
@@ -194,7 +195,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
     exact h
   | @forall_generalization _ sort premiseFormula premise =>
     cases sort
-    have h := accept axiomChecked forallShape (by simp [shapes])
+    have h := accept axiomChecked forallShape (by table_mem)
       (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula premiseFormula.abstractFreeTop),
         ProofTreeCode.encode codec premise, treeValue (SyntaxEncode.formula premiseFormula)][i])
       (header_bound forallShape 3 2 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
@@ -209,7 +210,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
     exact h
   | @free_strengthening _ sort _ premise =>
     cases sort
-    have h := accept axiomChecked strengtheningShape (by simp [shapes])
+    have h := accept axiomChecked strengtheningShape (by table_mem)
       (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula formula), ProofTreeCode.encode codec premise,
         treeValue (SyntaxEncode.formula (formula.weakenFree SetSort.set))][i])
       (header_bound strengtheningShape 3 2 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
@@ -223,7 +224,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         · exact (ObjectSyntaxTransform.checked_weakenFree formula _).mpr rfl)
     exact h
   | @free_substitution source _ subst premiseFormula premise =>
-    have h := accept axiomChecked substitutionShape (by simp [shapes])
+    have h := accept axiomChecked substitutionShape (by table_mem)
       (fun i : Fin 6 => [free.length, treeValue (SyntaxEncode.formula (premiseFormula.substituteFree subst)), source.length,
         listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue),
         ProofTreeCode.encode codec premise, treeValue (SyntaxEncode.formula premiseFormula)][i])

@@ -98,8 +98,8 @@ theorem ct_stage_limit_l (hZF : M.Models ZF) (hE : E.Models ZF)
       intro x hx
       obtain ⟨a,ha,rfl⟩ := (full Q x).mp hx
       exact (image_member_l e inj full).mpr (sub a ha)
-    have compare (he : M.MemberSubset δ ε) : E.MemberSubset Y Z :=
-      sy.mono_l sz (imageSub (small.mono_l I large (ZF.v_mono_l I hZF rankW rankW' he)))
+    have compare (he : M.MemberSubset δ ε) : E.MemberSubset Y Z := by
+      balance [sy.mono_l, imageSub, small.mono_l, ZF.v_mono_l]
     rcases (v_ordinal_l I rank).wellOrder.linear.compare δ (bound i δ eδ) ε (bound j ε eε) with eq | lt | gt
     · exact ⟨Z,hZ,compare (fun x hx => (eq x).mp hx),fun _ h => h⟩
     · exact ⟨Z,hZ,compare ((v_ordinal_l I rankW').transitive δ lt),fun _ h => h⟩

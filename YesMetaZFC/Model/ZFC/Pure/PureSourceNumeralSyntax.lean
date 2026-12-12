@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectNumeralSyntax
 import YesMetaZFC.Model.ZFC.Pure.PureSourceProjection
 import YesMetaZFC.Model.ZFC.Pure.PureSourceCodingInversion
@@ -36,7 +37,7 @@ theorem next_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 theorem zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     Graph 𝒩 (z 𝒩) (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by
   have h := rule_intro h𝒩 ObjectNumeralSyntax.rules ObjectNumeralSyntax.zeroRule
-    (by simp [ObjectNumeralSyntax.rules]) Fin.elim0 (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
+    (by table_mem) Fin.elim0 (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
     (by intro guard hg; cases hg) (by intro premise hp; cases hp)
   simpa [ObjectNumeralSyntax.zeroRule, expr_node, exprValue, Graph, numeral] using! h
 
@@ -44,7 +45,7 @@ theorem successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩))
     (hGraph : Graph 𝒩 input output) : Graph 𝒩 (suc 𝒩 input) (next 𝒩 output) := by
   have h := rule_intro h𝒩 ObjectNumeralSyntax.rules ObjectNumeralSyntax.successorRule
-    (by simp [ObjectNumeralSyntax.rules]) (fun i : Fin 2 => [input, output][i])
+    (by table_mem) (fun i : Fin 2 => [input, output][i])
     (PureSourceProjection.values_natural (fields := [input, output]) (by simp [hInput, hOutput]))
     (by decide +kernel) (by intro guard hg; cases hg) (by
       intro premise hp
@@ -127,7 +128,7 @@ theorem successor_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       subst predecessor
       exact ⟨previous, hp, hPrevious, hOutputEq⟩
   · rintro ⟨previous, hp, hPrevious, rfl⟩
-    exact successor h𝒩 hInput hp hPrevious
+    balance [successor]
 
 theorem agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩)) :

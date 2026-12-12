@@ -67,9 +67,7 @@ theorem co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Models 
     obtain_dep ⟨_,_,_,_,_,fn,_,_⟩ := base
     exact (fn0_function_l k fn).1
   let τ' : Env E 4 := ⟨fun i => [η,a₁,x₁,a₀].get i,fun _ => a₀⟩
-  have oη : E.IsOrdinal η := (KP.ord0_sat_l k τ' (.bound 0)).mp
-    ((delta0_image_l d di df (KP.ord0_delta_l _) τ').mpr
-      ((KP.ord0_sat_l kp (image_env_l d τ') (.bound 0)).mpr count.1))
+  have oη : E.IsOrdinal η := (image_ordinal_kp_iff_l d di df k kp).mpr count.1
   have seed₀ : Co_parameter_seed0_d η a₁ x₁ a₀ :=
     (co_parameter_seed0_sat_l k.1 τ' (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
       ((delta0_image_l d di df (co_parameter_seed0_delta_l ..) τ').mpr
@@ -117,7 +115,7 @@ theorem co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Models 
           rcases (hw.isOrdinal kp).trichotomy kp.1 oaL (KP.difference_exists_d kp)
               (KP.intersection_exists_d kp ω α.val) with eq | sub | sup
           · exact (eq n).mp hn
-          · exact oaL.transitive ω sub n hn
+          · balance [oaL.transitive]
           · exact (αω sup).elim
         let τ : Env E 3 := ⟨fun i => [α,F,G].get i,fun _ => G⟩
         let ν := image_env_l d τ
@@ -219,7 +217,7 @@ private theorem co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
     ((delta0_image_l e ei ef (fn0_delta_l ..) ρ).mp ((fn0_sat_l k.1 ρ ..).mpr fn)),?_⟩
   intro i iκ y yF iy
   obtain_dep ⟨i₀,y₀,h,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iy
-  exact co_ad_value_image_l (k := k) (l := l) e ei ef (values i₀ y₀ h)
+  balance [co_ad_value_image_l, values]
 
 /-- 将原条件内的规范族证书上传到共同背景。 -/
 theorem co_ad_norm_image_l (k : L.Models KP) (l : M.Models KP)

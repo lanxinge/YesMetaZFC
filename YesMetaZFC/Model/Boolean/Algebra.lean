@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Boolean.Order
+import YesMetaZFC.Tactic.Balance
 
 /-! # 布尔代数及其完备扩展
 
@@ -39,12 +40,11 @@ theorem meet_le_right (a b : B) : 𝔹.le (𝔹.meet a b) b :=
   ((𝔹.le_meet_iff _ _ _).mp (𝔹.le_refl _)).2
 
 theorem meet_mono {a b c d : B} (h : 𝔹.le a c) (k : 𝔹.le b d) :
-    𝔹.le (𝔹.meet a b) (𝔹.meet c d) :=
-  𝔹.le_meet (𝔹.le_trans (𝔹.meet_le_left _ _) h) (𝔹.le_trans (𝔹.meet_le_right _ _) k)
+    𝔹.le (𝔹.meet a b) (𝔹.meet c d) := by
+  balance [𝔹.le_meet, 𝔹.le_trans, 𝔹.meet_le_left, 𝔹.meet_le_right]
 
-theorem meet_comm (a b : B) : 𝔹.meet a b = 𝔹.meet b a :=
-  𝔹.le_antisymm (𝔹.le_meet (𝔹.meet_le_right _ _) (𝔹.meet_le_left _ _))
-    (𝔹.le_meet (𝔹.meet_le_right _ _) (𝔹.meet_le_left _ _))
+theorem meet_comm (a b : B) : 𝔹.meet a b = 𝔹.meet b a := by
+  balance [𝔹.le_antisymm, 𝔹.le_meet, 𝔹.meet_le_right, 𝔹.meet_le_left]
 
 theorem meet_assoc (a b c : B) : 𝔹.meet (𝔹.meet a b) c = 𝔹.meet a (𝔹.meet b c) := by
   apply 𝔹.le_antisymm
@@ -57,8 +57,8 @@ theorem meet_assoc (a b c : B) : 𝔹.meet (𝔹.meet a b) c = 𝔹.meet a (𝔹
 theorem meet_left_comm (a b c : B) : 𝔹.meet a (𝔹.meet b c) = 𝔹.meet b (𝔹.meet a c) := by
   rw [← 𝔹.meet_assoc, 𝔹.meet_comm a b, 𝔹.meet_assoc]
 
-@[simp] theorem meet_self (a : B) : 𝔹.meet a a = a :=
-  𝔹.le_antisymm (𝔹.meet_le_left _ _) (𝔹.le_meet (𝔹.le_refl _) (𝔹.le_refl _))
+@[simp] theorem meet_self (a : B) : 𝔹.meet a a = a := by
+  balance [𝔹.le_antisymm, 𝔹.meet_le_left, 𝔹.le_meet, 𝔹.le_refl]
 
 theorem le_top (a : B) : 𝔹.le a 𝔹.top :=
   (𝔹.le_imp_iff _ _ _).mpr (𝔹.meet_le_right _ _)

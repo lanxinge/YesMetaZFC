@@ -76,7 +76,7 @@ theorem measurable_inaccessible_reflect_l {ω κ : M.Domain}
   have strong := meas.strong_limit_l I CM
   obtain_dep ⟨U,hU,hn,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l CM) meas
   obtain_dep ⟨_,w,_,hw',above,_,_,_⟩ := meas
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq : w = ω := hw'.eq_l Z.1 hw
   obtain_dep ⟨C,_,points,up⟩ := nm_inaccessible_reflect_l CM hw (eq ▸ above) reg strong hU hn complete normal
   exact ⟨C,points,up⟩
 

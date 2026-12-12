@@ -30,7 +30,7 @@ theorem co_code_hchi_l {ω χ K P L C : M.Domain}
   have seq : M.IsSetFunctionFromTo I F n L := ⟨program.2.1.2.1,program.2.1.2.2,fun r rn => by
     obtain_dep ⟨c,rc⟩ := (program.2.1.2.2 r).mp rn
     exact ⟨c,sfm_node_mem_l I Z hw prod ops (hw.transitive kp n nw r rn) (program.2.2 r c rc),rc⟩⟩
-  exact ZFC.h_kpair_l CM hw reg wχ layer pair (tr J jK F ((space F).mpr ⟨n,nw,seq⟩)) (tr ω wK k kω)
+  balance [ZFC.h_kpair_l, (tr J jK F ((space F).mpr ⟨n,nw,seq⟩)), (tr ω wK k kω)]
 
 /-- 可数传递根与实际有限程序表共用一个可数传递容器。 -/
 theorem co_fixed_root_support_l {ω Ω P L C z c X R κ J a : M.Domain}

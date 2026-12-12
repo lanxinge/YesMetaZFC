@@ -197,7 +197,7 @@ private theorem er_factor_identity_l {n L a q : M.Domain}
     (factor : Cp0_d n n L q a a) : ∀ i j, Rd_entry_d i j q ↔ M.mem i n ∧ i = j := by
   have fixed i j (hij : Rd_entry_d i j q) : i = j := by
     obtain_dep ⟨x, _, hjx⟩ := fa.2.1 j (fq.bound_l hij).2
-    exact inj i j x ((factor.value_l fq fa hij).mpr hjx) hjx
+    balance [inj, ((factor.value_l fq fa hij).mpr hjx)]
   intro i j
   exact ⟨fun h => ⟨(fq.bound_l h).1, fixed i j h⟩, fun ⟨hi, eq⟩ => by
     obtain_dep ⟨k, _, hik⟩ := fq.2.1 i hi
@@ -220,7 +220,7 @@ theorem er_projection_identity_l {N T D t X V G r C K j : M.Domain}
   have iq := er_factor_identity_l fa fq inj factor
   have ip := cp0_projection_id_l space fp iq projection
   have it := smdl_graph_identity_l I nx d p dc ft graph ip
-  exact rs_projection_id_l I model fj it map lift
+  balance [rs_projection_id_l]
 
 theorem er_projection_composition_l
     {N T D₀ D₁ D₂ t₀₁ t₁₂ t₀₂ X V₀ V₁ V₂ G₀ G₁ G₂ p₀ p₁ p₂ C₀ C₁ C₂ K₀₁ K₁₂ K₀₂ j₀₁ j₁₂ j₀₂ : M.Domain}
@@ -257,8 +257,7 @@ theorem er_projection_composition_l
   subst s
   have native := cp0_projection_comp_l fq₀₁ fq₁₂ comp space fr₀₁ fr₁₂ fr₀₂ r₀₁s r₁₂s r₀₂s
   have actual := smdl_graph_composition_l I nx d₀ d₁ d₂ r₀₁ r₁₂ r₀₂ dc₀ dc₁ dc₂ ft₀₂ g₀₁ g₁₂ g₀₂ native
-  exact ⟨actual, rs_projection_comp_l I rp₀ rp₁ rp₂ ft₀₁ ft₁₂ actual fK₀₁ fK₁₂ k₀₁ k₁₂ k₀₂
-    fj₀₁ fj₁₂ fj₀₂ lift₀₁ lift₁₂ lift₀₂⟩
+  exact ⟨actual, by balance [rs_projection_comp_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

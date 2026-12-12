@@ -137,8 +137,7 @@ theorem co_bad_rank_force_l {ω χ W : M.Domain} (hw : M.IsOmega ω)
     (Fin.cases rfl (fun _ => rfl))))
   let ψ := force_code_m (.neg φ)
   have ψc : ψ.FreeClosed := force_code_closed_l _ nc
-  have decodeW : ∀ i, (u i).eval τ = (τW.bound i).val :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl head)))
+  have decodeW : ∀ i, (u i).eval τ = (τW.bound i).val := by balance [Fin.cases, Eq.refl]
   have decodeX : ∀ i, (u i).eval η = (ηX.bound i).val :=
     Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
   have intForce : Forces_d L₀ Q₀ T₀ v₀ (.neg φ) ρ₀ q₀ :=

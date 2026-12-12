@@ -72,8 +72,7 @@ set_predicate Sp_bad_hull_d / sp_bad_hull_m (ω κ H A Z) in M using I :=
 @[simp] theorem sp_bad_hull_closed_l {d} (ω κ H A Z : Term d)
     (hω : ω.freeSupport = []) (hκ : κ.freeSupport = []) (hH : H.freeSupport = [])
     (hA : A.freeSupport = []) (hZ : Z.freeSupport = []) :
-    (sp_bad_hull_m (𝒞 := 𝒞) ω κ H A Z).FreeClosed :=
-  sp_bad_hull_m_freeClosed (𝒞 := 𝒞) ω κ H A Z hω hκ hH hA hZ
+    (sp_bad_hull_m (𝒞 := 𝒞) ω κ H A Z).FreeClosed := by balance [sp_bad_hull_m_freeClosed]
 
 /-- 若 `A ⊆ 𝒫(κ)` 在核心 `W = V_{κ+ω}` 上非半适当，则对任意包含 `W` 的正则 `H(χ)` 与其上 club `C_H`，
     `C_H` 中存在对 `H(χ)` 的任意内部模型编码 `(cH, RH)` 都无法保 `κ`-迹扩壳捕获 `A` 的坏壳 `Z`。 -/
@@ -521,7 +520,7 @@ private theorem bp_single_inter_truth_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     | bound i => match i with | ⟨0, _⟩ => exact hcκVal | ⟨1, _⟩ => exact hσVal | ⟨2, _⟩ => exact hτVal
   have hSatInterE : Formula.satisfies ηInterE φInterF :=
     (ns_inter_stat_sat_l ηInterE (.bound 0) (.bound 1) (.bound 2)).mpr ⟨Z_E, hZstat, hZσ, hZB⟩
-  exact (forcing_truth_l ON hNZF hG φInterF hInterFree ρInterM ηInterE hEnvInter).mpr hSatInterE
+  balance [Iff.mpr _ hSatInterE, forcing_truth_l]
 
 private theorem bp_single_inter_extend_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     {B_η R_η c_κ σ τ r q : N.Domain}
@@ -570,7 +569,7 @@ private theorem bp_single_reflect_step_l {N : Structure.{u}} (hNZ : N.Models ZFC
   let hNZF := ZFC.models_zf_l hNZ
   let IN := kpair_interpretation_l N hNZ.1 (KP.exists_pair (ZF.modelsKP hNZF))
   obtain_dep ⟨G, hG, hpG, _, _, _⟩ := countable_extension_l hNZ ON enumN hEnumN hpBN hpneN
-  have he₀G : G e₀ := hG.upward p e₀ hpG he₀BN (hTopN p hpBN)
+  have he₀G : G e₀ := by balance [hG.upward, hTopN]
   obtain_dep ⟨e, hv, _, _⟩ := check_map_l ON hNZF hG he₀G
   let E := extension_l N hNZF B_η R_η B_η G
   have hσNameN := lcoll_nice_sub_name_l hNZF he₀BN hσNiceN
@@ -578,10 +577,8 @@ private theorem bp_single_reflect_step_l {N : Structure.{u}} (hNZ : N.Models ZFC
   obtain ⟨σ_val, hσVal⟩ := name_value_l (R := R_η) (z := B_η) (U := G) hσNameN
   obtain_dep ⟨A_val, hAVal⟩ := name_value_l (R := R_η) (z := B_η) (U := G) hANameN
   have hcκVal := hv _ _ hcκN
-  have hStatE : Oc_stationary_d (e κ) σ_val :=
-    bp_single_stat_l hNZ ON hG hcκVal hσVal hpG hForceN
-  have hRowE : Ns_predense_fam_d (e κ) A_val :=
-    bp_single_row_l hNZ ON hG hcκVal hAVal he₀G hRowFN
+  have hStatE : Oc_stationary_d (e κ) σ_val := by balance [bp_single_stat_l]
+  have hRowE : Ns_predense_fam_d (e κ) A_val := by balance [bp_single_row_l]
   have hσSubE : E.MemberSubset σ_val (e κ) := hStatE.1
   obtain_dep ⟨B_mem, Z_E, hBA, hZstat, hZσ, hZB⟩ := hRowE.2 σ_val hσSubE hStatE
   obtain_dep ⟨β, τ, hβη, hβτ, hτVal⟩ := (ns_nice_fam_name_val_l ON hNZF hG he₀G hFamN hAVal B_mem).mp hBA
@@ -816,12 +813,12 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hSubξ : M.MemberSubset ξ η := hOrdη.transitive.memberSubset hξη
     have hSubBξ : Lcoll_sub_B_d B_η ξ B_ξ := lcoll_sub_B_of_lcoll_l hZF hSubξ hColξ hColη
     obtain ⟨hBξV, _⟩ := (lcoll_on_inacc_v_mem_l hZFC hω hωη hRegη hStrη hκη hVη).2 ξ ξ B_ξ R_ξ hξη (fun _ h => h) hColξ
-    have hVξV : M.mem V_ξ V_η := ZF.v_mem_l I hZF hVξ hVη hξη
+    have hVξV : M.mem V_ξ V_η := by balance [ZF.v_mem_l]
     have hωV : M.mem ω V_η := ZF.v_ordinal_mem_l I hZF hVη hωη
     obtain_dep ⟨BV, hBV⟩ := ZF.exists_cartesianProduct hZF I B_ξ V_ξ
-    have hBV_V : M.mem BV V_η := ZFC.h_product_l hZFC hω hRegη hωη hHη hBξV hVξV hBV
+    have hBV_V : M.mem BV V_η := by balance [ZFC.h_product_l]
     obtain_dep ⟨Cand, hCand⟩ := ZF.exists_cartesianProduct hZF I ω BV
-    have hCandV : M.mem Cand V_η := ZFC.h_product_l hZFC hω hRegη hωη hHη hωV hBV_V hCand
+    have hCandV : M.mem Cand V_η := by balance [ZFC.h_product_l]
     let ρW : Env M 10 := (ρStep.push B_ξ).push V_ξ
     let eStatW : Fin 2 → Term 17 := Fin.cases (.bound 10) (fun _ => .bound 1)
     let eInterW : Fin 3 → Term 21 := Fin.cases (.bound 14) (Fin.cases (.bound 5) (fun _ => .newest))
@@ -895,7 +892,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         have hpne : p ≠ B_η := fun hEq => KP.mem_irrefl_d hKP B_η (hEq ▸ hpBη)
         have hσNiceη : Lcoll_nice_sub_d M e₀ κ B_η σ := lcoll_on_sub_nice_l hKP hBBη hσNiceξ
         obtain_dep ⟨c_κ', A_n, hcκ', hFam, hRowForce⟩ := (hArr.2.2.2.2 n F_n hnFn).2.2.2
-        have hcEq : c_κ' = c_κ := check_unique_l M hZF.1 (check_ind_l M hZF) e₀ κ c_κ' c_κ hcκ' hcκ
+        have hcEq : c_κ' = c_κ := by balance [check_unique_l, check_ind_l, hZF.1]
         subst c_κ'
         have hFnNice : ∀ ξ' τ', M.mem ξ' η → Entry_d M ξ' τ' F_n → Lcoll_nice_sub_d M e₀ κ B_η τ' := fun ξ' τ' _ ⟨w, hKw, hwFn⟩ =>
           ((hArr.2.2.2.2 n F_n hnFn).2.2.1 ξ' τ' ⟨w, (bs_kpair_iff_l hZF.1 I w ξ' τ').mpr hKw, hwFn⟩).1
@@ -922,7 +919,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨Rg, hRg⟩ := ZF.exists_range_of_setFunction hZF I hGw.1 hGw.2.1
     obtain_dep ⟨T_c, μ_c, hTc, hμc, gTc, hgTc⟩ := (hHη Cand).mp hCandV
     obtain_dep ⟨F_CT, hFCT⟩ := ZF.exists_inclusionInjection hZF I (hTc.1 Cand hTc.2.1)
-    have hCandLe : M.CardinalLessOrEqual I Cand μ_c := ZF.exists_compositionInjection hZF I hFCT hgTc
+    have hCandLe : M.CardinalLessOrEqual I Cand μ_c := by balance [ZF.exists_compositionInjection]
     have hGwRg : M.IsSetFunctionFromTo I G_w Cand Rg :=
       ⟨hGw.1, hGw.2.1, fun x hx => let ⟨α, _, hxα⟩ := hGw.2.2 x hx; ⟨α, (hRg α).mpr ⟨x, hxα⟩, hxα⟩⟩
     have hRgLe : M.CardinalLessOrEqual I Rg μ_c :=
@@ -974,7 +971,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hyη : M.mem y η := hF₂Fn.output_mem_of_pairMember hξy
   have hEqV : V_ξ' = V_ξ := ZF.v_unique_l I hZF hVξ' hVξ
   subst V_ξ'
-  have hSubBξ : Lcoll_sub_B_d B_η ξ B_ξ := lcoll_sub_B_of_lcoll_l hZF (hOrdη.transitive.memberSubset hξη) hColξ hColη
+  have hSubBξ : Lcoll_sub_B_d B_η ξ B_ξ := by balance [lcoll_sub_B_of_lcoll_l, hOrdη.transitive.memberSubset]
   have hEqB : B_ξ' = B_ξ := hZF.1.eq_of_same_members B_ξ' B_ξ fun q => (hSubBξ' q).trans (hSubBξ q).symm
   subst B_ξ'
   obtain_dep ⟨B_y', R_y', hColy'⟩ := lcoll_on_exists_l hZF ω κ y

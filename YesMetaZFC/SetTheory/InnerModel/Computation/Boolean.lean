@@ -52,13 +52,13 @@ theorem cp_pair_iff_l (hKP : M.Models KP) {n} {p q : Cp_code n} {ρ : Env M n} {
     (hp : Cp_eval_d p ρ a) (hq : Cp_eval_d q ρ b) (y : M.Domain) :
     Cp_eval_d (cp_pair_l p q) ρ y ↔ Pair_d M y a b := by
   obtain ⟨e, he⟩ := KP.exists_empty hKP
-  exact cp_op_iff_l hKP.1 hp hq (show Cp_eval_d .zero ρ e from he) .pair y
+  balance [cp_op_iff_l, (show Cp_eval_d .zero ρ e from he), hKP.1]
 
 theorem cp_diff_iff_l (hKP : M.Models KP) {n} {p q : Cp_code n} {ρ : Env M n} {a b : M.Domain}
     (hp : Cp_eval_d p ρ a) (hq : Cp_eval_d q ρ b) (y : M.Domain) :
     Cp_eval_d (cp_diff_l p q) ρ y ↔ ∀ t, M.mem t y ↔ M.mem t a ∧ ¬ M.mem t b := by
   obtain ⟨e, he⟩ := KP.exists_empty hKP
-  exact cp_op_iff_l hKP.1 hp hq (show Cp_eval_d .zero ρ e from he) .diff y
+  balance [cp_op_iff_l, (show Cp_eval_d .zero ρ e from he), hKP.1]
 
 theorem cp_zero_bit_l {n} (ρ : Env M n) : Cp_decides_d .zero ρ False :=
   fun _ hy t => ⟨fun ht => (hy t ht).elim, fun h => h.2.elim⟩

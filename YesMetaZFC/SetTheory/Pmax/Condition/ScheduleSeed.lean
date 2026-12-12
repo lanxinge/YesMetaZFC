@@ -44,7 +44,7 @@ theorem co_stage_enum_kp_l (K : M.Models KP) {ω D a : M.Domain}
     · exact ⟨a,aD,(read n a).mpr (.inr ⟨fun x xD xn => h ⟨x,xD,xn⟩,rfl⟩)⟩) (by
     intro n _ x y nx ny
     rcases (read n x).mp nx with xn | hx <;> rcases (read n y).mp ny with yn | hy
-    · exact inj.2 x y n xn yn
+    · balance [inj.2]
     · exact (hy.1 x (inj.1.input_mem_of_pairMember xn) xn).elim
     · exact (hx.1 y (inj.1.input_mem_of_pairMember yn) yn).elim
     · exact hx.2.trans hy.2.symm)

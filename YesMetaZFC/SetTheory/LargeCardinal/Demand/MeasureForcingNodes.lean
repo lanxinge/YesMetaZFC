@@ -132,7 +132,7 @@ theorem rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ : M.Domain}
       (uv : Rd_entry_d (e U) V π) :
       Rq_label_bound_d D U a ↔ Rq_label_bound_d K V (e a) := by
     obtain_dep ⟨_,_,m,_,_,ft,nU,_⟩ := r
-    exact rq_label_bound_image_l Z ZN e ei ef old new lifted uv (ft.bound_l nU).2
+    balance [rq_label_bound_image_l, (ft.bound_l nU).2]
   have step {t t₁ n m U V i₀ j a b} {t' t₁' U' V' : N.Domain}
       (r : Rq_ready_d ω P Q T U_t i k s t n U i₀) (r₁ : Rq_ready_d ω P Q T U_t i k s t₁ m V j)
       (tr : Fseq_recode_d J π (e t) t') (tr₁ : Fseq_recode_d J π (e t₁) t₁')
@@ -145,7 +145,7 @@ theorem rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ : M.Domain}
     refine ⟨(image_subset_iff_l e ei ef).symm.trans (tr.subset_l J lifted.map.1 tf tr₁),fun sub => ?_⟩
     have nn : M.MemberSubset n m := fun j hj => (b₀ j).mpr (.inl hj)
     have nu : Rd_entry_d n U t₁ := nU.elim fun p h => ⟨p,h.1,sub p h.2⟩
-    exact rq_label_step_image_l Z ZN e ei ef old new lifted cand ft₁ nu mV nn uv vv
+    balance [rq_label_step_image_l]
   constructor
   · intro h
     refine ⟨fun t n V j r a ja => ?_,fun t t₁ n m U V i j r r₁ b tt a a' ia ja => ?_⟩
@@ -230,7 +230,7 @@ theorem rq_complement_image_l {ω P Q T U_t L i κ θ C D Λ Y H R : M.Domain}
         Rq_complement_node_d ω P Q T U_t i θ D Λ b ↔
           Rq_complement_node_d (e ω) (e P) (e Q) (e T) V_t i' (e θ) K (e Λ) (e b) := by
       obtain_dep ⟨n,nw,fn⟩ := (space b).mp bh
-      exact rq_complement_node_image_l Z ZN e ei ef hw hw' words ii old new lifted index fn.1.1
+      balance [rq_complement_node_image_l, fn.1.1]
     constructor
     · intro pr
       obtain ⟨p₀,pR,rfl⟩ := (ef R p).mp pr

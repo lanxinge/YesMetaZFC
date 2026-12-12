@@ -49,14 +49,14 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {relation carrier : Carrie
 theorem functional (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons relation (.cons carrier .nil)))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons relation (.cons carrier .nil))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   have hF := (body_correct hℳ relation carrier first).mp hFirst
   have hS := (body_correct hℳ relation carrier second).mp hSecond
   have hOrder := (natural_order_correct hℳ relation carrier).mp hF.1
   obtain_dep ⟨hFirst,f,hFIso⟩ := (specification_correct hℳ hOrder.1 first).mp hF.2
   obtain_dep ⟨hSecond,g,hGIso⟩ := (specification_correct hℳ hOrder.1 second).mp hS.2
-  exact natural_type_unique hℳ hOrder.1 hOrder.2.2 hFirst hSecond hFIso hGIso
+  balance [natural_type_unique, hOrder.1, hOrder.2.2]
 
 theorem agrees (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}
     (hNatural : (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil))) (output : Carrier ℳ) :

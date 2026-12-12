@@ -163,8 +163,7 @@ theorem ng_rule_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
   intro _
   iterate 5 (apply exists_congr; intro)
   iterate 4 apply and_congr Iff.rfl
-  exact forces_env_l hE φ.code.erase φ.code.closed _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl he)))) p
+  balance [forces_env_l, Fin.cases, Eq.refl, φ.code.closed]
 
 omit hZFC in
 theorem ng_dense_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))

@@ -123,7 +123,7 @@ theorem bc_edges_image_l {ω b R : M.Domain} (hw : M.IsOrdinal ω)
     obtain ⟨a₀,_,rfl⟩ := (full ω a).mp code.1
     obtain ⟨d₀,_,rfl⟩ := (full ω d).mp code.2.1
     have old := (read a₀ d₀).mpr ((bc_entry_pair_l hM square).mp ((entry a₀ d₀).mpr ((bc_entry_pair_l hN square').mpr code)))
-    exact (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1 a₀ d₀ R).mp old
+    balance [Iff.mp _ old, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hN.1]
 
 theorem Descriptive.Wo_read_d.image_l {ω b D R : M.Domain} (hw : M.IsOrdinal ω)
     (read : Wo_read_d I ω b D R) : Wo_read_d J (e ω) (e b) (e D) (e R) := by

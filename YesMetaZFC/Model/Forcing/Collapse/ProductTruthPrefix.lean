@@ -224,7 +224,7 @@ theorem Fp_truth_d.transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.Mode
     (Fin.cases (Or.inl rfl) (fun i => Or.inr (params i).1)) η η'
     (Fin.cases value (fun i => (params i).2.1)) (Fin.cases rz vz)
     ((Relative.dr_sat_l (ZF.modelsKP hD) φ hc η _ _).mpr old)
-  exact (Relative.dr_sat_l (ZF.modelsKP hE) φ hc η' _ _).mp tr
+  balance [Iff.mp _ tr, Relative.dr_sat_l, ZF.modelsKP]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -285,7 +285,7 @@ theorem Rp_name_d.truth_prefix_l {V : Structure.{v}} (k : M.Domain → V.Domain)
   have names s : ∃ τ, Name_d M C τ ∧ Qval_d M P R P G τ (y s) := by
     obtain_dep ⟨D,T,τ,ha,stage,nt,val⟩ := stages s
     have sub : M.MemberSubset (a s) m := fun z hz => (succ z).mpr (Or.inl (bound s z hz))
-    exact stage.name_extend_l hZF hw ha hm fa product later sub generic nt val
+    balance [stage.name_extend_l]
   obtain ⟨τ,values⟩ := Classical.axiomOfChoice names
   exact_pack ⟨i,m,C,S,hi,succ,hm,later,real,G,generic,(fun _ _ => Iff.rfl),r,name,Z,value,j,ground,
     τ,y,fun a => ⟨(values a).1,(values a).2,read a⟩,truth⟩

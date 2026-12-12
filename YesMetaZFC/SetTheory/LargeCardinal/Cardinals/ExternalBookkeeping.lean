@@ -117,7 +117,7 @@ theorem Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
     constructor
     · dsimp [YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l]
       rw [ite_eq_right h]
-      exact Nat.lt_of_lt_of_le h₁ (Nat.le_trans hn h₂)
+      balance [Nat.lt_of_lt_of_le, Nat.le_trans]
     · simp only [YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.unpair_pair_l,
         count.pick_spec]
 

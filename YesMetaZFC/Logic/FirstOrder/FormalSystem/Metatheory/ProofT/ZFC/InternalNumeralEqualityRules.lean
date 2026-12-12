@@ -46,7 +46,7 @@ theorem inequality_symmetry_derives : Derives intrinsic_zfc_theory []
     Derives.assumption (List.mem_cons_self ..)
   have hNeg : Derives intrinsic_zfc_theory [reverseEqualityBody, .neg equalityBody] (.neg equalityBody) :=
     Derives.assumption (by simp)
-  exact Derives.neg_elim (Metatheory.Derives.equality_symm hEq) hNeg
+  balance [Derives.neg_elim, Metatheory.Derives.equality_symm]
 
 theorem inequality_symmetry (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {left right first second : 𝒩.Carrier .set}
@@ -71,7 +71,7 @@ theorem successor_inequality_derives : Derives intrinsic_zfc_theory []
     change mem 𝒩 left (w 𝒩) → left ≠ right → suc 𝒩 left ≠ suc 𝒩 right
     intro hl hne heq
     exact hne (PureSourceCodingInversion.successor_injective h𝒩 hl heq)
-  exact Derives.forall_elim_newest (Γ := []) (Derives.forall_elim_newest (Γ := []) hClosed)
+  balance [Derives.forall_elim_newest (Γ := [])]
 
 theorem successor_inequality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {left right first second : 𝒩.Carrier .set}
@@ -81,8 +81,8 @@ theorem successor_inequality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hProof : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [first, second]])) :
     ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [PureSourceNumeralSyntax.next 𝒩 first, PureSourceNumeralSyntax.next 𝒩 second]]) := by
   have hValues := pair_numeralValues hl hr hf hs hFirst hSecond
-  have hNat : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) firstNaturalBody) :=
-    natural h𝒩 hl hf hFirst
+  have hNat : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) firstNaturalBody) := by
+    balance [natural]
   have h := values_modus_ponens (values := ObjectCodeInstantiation.prepend first (fun _ => second))
     h𝒩 (.neg equalityBody) (.neg successorEqualityBody) hValues hProof
     (values_modus_ponens (values := ObjectCodeInstantiation.prepend first (fun _ => second))

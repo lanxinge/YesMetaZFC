@@ -48,6 +48,6 @@ theorem rk_ground_zf : rk_ground.{u}.Models ZF := by
   have hb : (image_env_l π ρ).bound = τ.bound := funext fun i => i.elim0
   apply (ClosedFormula.denote_of_open s.formula s.freeClosed τ).mp
   rw [← hb]
-  exact (ClosedFormula.denote_of_open s.formula s.freeClosed (image_env_l π ρ)).mpr read
+  balance [Iff.mpr _ read, ClosedFormula.denote_of_open, s.formula, s.freeClosed]
 
 end YesMetaZFC.Model.RankModel

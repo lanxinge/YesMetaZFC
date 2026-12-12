@@ -57,10 +57,8 @@ theorem co_woodin_bad_selected_l
     lift X Y p xd xy master g tg pg
   have hEq : H₁ = η.bound 3 := Z₀.1.eq_of_same_members _ _ (fun x => (readH x).trans (Hread x).symm)
   have eω : E₀.IsOmega (e w) :=
-    image_omega_l (hEN := Z₀.1) e ei ef ZE (internal_foundation_l O₀ ZE g₀)
-      (rt_omega_l tr ny Z.1 w (wω.symm ▸ hw))
-      (fun A => KP.difference_exists_d (ZF.modelsKP Z₀) A (e w))
-  have wEq : v = e w := Z₀.1.eq_of_same_members _ _ (fun x => ⟨vo.2 (e w) eω.1 x,eω.2 v vo.1 x⟩)
+    image_omega_kp_l e ei ef ZE (ZF.modelsKP Z₀) (rt_omega_l tr ny Z.1 w (wω.symm ▸ hw))
+  have wEq : v = e w := vo.eq_l Z₀.1 eω
   obtain_dep ⟨_,_,_,_,map,_,_⟩ := strong.models
   have inY : E.MemberSubset X' Y₀ := by
     intro y yX

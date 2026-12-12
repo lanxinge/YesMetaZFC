@@ -19,8 +19,7 @@ private noncomputable def il_height_ord0_m {n} (X R x : Term n) : Formula 1 n :=
 
 @[simp] private theorem il_height_ord0_closed_l {n} (X R x : Term n)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hx : x.freeSupport = []) :
-    (il_height_ord0_m X R x).FreeClosed :=
-  rr_rel0_closed_l _ (KP.ord0_m_freeClosed _ rfl) X R _ hX hR (fun _ => hx)
+    (il_height_ord0_m X R x).FreeClosed := by balance [rr_rel0_closed_l, KP.ord0_m_freeClosed, Eq.refl]
 
 private theorem il_height_ord0_sat_l (K : M.Models KP) {n} (ρ : Env M n) (X R x : Term n) :
     Formula.satisfies ρ (il_height_ord0_m X R x) ↔
@@ -194,8 +193,7 @@ theorem il_height_query_l (I : kpair_convention_l.Interpretation M)
     {ω D R o : M.Domain} {v : Fin 22 → M.Domain} (sub : M.MemberSubset D ω) :
     il_height_query_m.denote (fun x => M.mem x ω) (fun x => M.mem x D)
       (fun x y => M.PairMember I x y R) (Fin.lastCases o v) ↔
-      Rr_denote_d I D R il_height_root_m (Fin.lastCases o v) :=
-  nr_compile_sat_l I sub il_height_root_m il_height_root_closed_l _
+      Rr_denote_d I D R il_height_root_m (Fin.lastCases o v) := by balance [nr_compile_sat_l]
 
 theorem il_height_root_sat_l (K : M.Models KP) (ρ : Env M 23) :
     Formula.satisfies ρ il_height_root_m ↔

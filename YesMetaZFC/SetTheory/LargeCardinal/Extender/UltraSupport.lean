@@ -74,7 +74,7 @@ theorem ep_support_mem_l (hZFC : M.Models ZFC)
   rcases Structure.IsOrdinal.trichotomy hZF.1 hL hν (KP.difference_exists_d (ZF.modelsKP hZF))
     (KP.intersection_exists_d (ZF.modelsKP hZF) L ν) with eq | lt | gt
   · exact (hZF.1.eq_of_same_members L ν eq).symm ▸ hνN
-  · exact hN ν hνN L lt
+  · balance [hN]
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ν (bound ν gt)).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal

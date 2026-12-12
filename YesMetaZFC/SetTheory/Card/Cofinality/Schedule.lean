@@ -54,7 +54,7 @@ theorem ord_repeat_l (Z : M.Models ZF) {ω κ : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨_,p,hp,pi⟩ := (jrow a i).mp ai
     obtain_dep ⟨_,q,hq,qi⟩ := (jrow b i).mp bi
     obtain rfl := gi.2 p q i pi qi
-    exact Hi.2 a b p hp hq
+    balance [Hi.2]
   have found : ∃ p i, M.PairMember I p i g ∧ (∃ a, I.Codes p α a) ∧ M.mem β i := by
     apply Classical.byContradiction
     intro no
@@ -64,8 +64,8 @@ theorem ord_repeat_l (Z : M.Models ZF) {ω κ : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨i,hi,ai⟩ := Jf.2.2 a ha
       obtain_dep ⟨_,p,hp,pi⟩ := (jrow a i).mp ai
       have nb : ¬ M.mem β i := fun h => no ⟨p,i,pi,⟨a,(law a p).mp ((Hd a p).mp hp).2⟩,h⟩
-      rcases lim.1.wellOrder.linear.compare i hi β hβ with eq | lt | gt
-      · exact ⟨i,(Z.1.eq_of_same_members i β eq).symm ▸ bβ,ai⟩
+      rcases lim.1.compare_eq_l Z.1 hi hβ with eq | lt | gt
+      · exact ⟨i,eq.symm ▸ bβ,ai⟩
       · exact ⟨i,(lim.1.mem bκ).transitive β bβ i lt,ai⟩
       · exact (nb gt).elim⟩
     exact (inf.1.2 b bκ (equinumerous_of_cardinalLessOrEqual Z I (exists_inclusionInjection Z I sub)

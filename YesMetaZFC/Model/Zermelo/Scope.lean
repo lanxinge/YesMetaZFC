@@ -96,7 +96,7 @@ theorem sc_absorb {b f} (φ : Formula ℒ b f) (d a : V.{u}) (h : V.sub d a)
     (ρ : Env.{u} b f) : sc_sat (gl_form φ) a (ρ.pushFree d) ↔ sc_sat φ d ρ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
-  | equal t s => exact sat_weaken (s := SetSort.set) (gl_form (.equal t s)) (ρ.pushFree d) a
+  | equal t s => balance [sat_weaken (s := SetSort.set), gl_form, ρ.pushFree]
   | rel r ts =>
     exact match r, ts with
     | .membership, .cons t (.cons s .nil) =>

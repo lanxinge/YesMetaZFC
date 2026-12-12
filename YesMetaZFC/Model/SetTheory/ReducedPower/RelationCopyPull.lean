@@ -171,7 +171,7 @@ theorem rc_copy_family_l {ω c a X R Y S π D E d e t u G H : M.Domain}
     subst v
     have eq := map.1.1.1.2 f v' f' hvv hff
     subst v'
-    exact graph'.unique_l Kp hZF.1 fu ((target h).mp hh).1 ((target k).mp hk).1 code'
+    balance [graph'.unique_l, ((target h).mp hh).1, ((target k).mp hk).1, hZF.1]
   let ρ : Env M 9 := ⟨Fin.cases X (Fin.cases R (Fin.cases d (Fin.cases t
     (Fin.cases Y (Fin.cases S (Fin.cases u (Fin.cases π (fun _ => H)))))))), fun _ => X⟩
   let φ : BinarySchema 9 := { code := closedₛ .conj (.mem .newest (.bound 10)) (rc_copy_m

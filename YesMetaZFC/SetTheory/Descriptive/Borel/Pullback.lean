@@ -36,9 +36,8 @@ theorem step_prefix_l (hZF : M.Models ZF) {ω A a b t} (hω : M.IsOmega ω)
   have hle : M.MemberSubset l m := fun i hi => by
     obtain_dep ⟨v, _, hv⟩ := ht.2.2 i hi
     exact hb.input_mem_of_pairMember (hv.elim fun p hp => ⟨p, hp.1, htb p hp.2⟩)
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare l hl m hm with e | e | e
-  · have e := hZF.1.eq_of_same_members l m e
-    subst l
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hl hm with e | e | e
+  · subst l
     exact Or.inr (((ds_restrict_iff_l I ht hb.1).mpr htb).eq hZF.1
       ((ds_restrict_iff_l I hb hb.1).mpr (fun _ => id)))
   · have hln : M.MemberSubset l n := by
@@ -82,7 +81,7 @@ theorem blext_terminal_l (hE : Extensional M) {ω A S T R N F U Q G}
   intro b hb hr
   obtain_dep ⟨_, _, hab⟩ := (h.edges.2 a b).mp hr
   rcases (h.nodes b).mp hb with hb | ⟨t, hb⟩
-  · exact blext_new_l I hc h ha (hc.tree.2 b hb a (h.bound a s ha).1 (step_sub_l I hab))
+  · balance [blext_new_l, hc.tree.2, (h.bound a s ha).1, step_sub_l]
   · obtain_dep ⟨p, t, hp, hpb⟩ := h.parent b t hb
     exact blext_new_l I hc h ha (step_parent_l I hE hpb hab ▸ (hc.leaf p t hp).1)
 
@@ -96,7 +95,7 @@ theorem blext_valid_l (hZF : M.Models ZF) {ω A S T R N F U Q G} (hω : M.IsOmeg
       (fun ⟨s, hs⟩ => (h.bound a s hs).1), ?_⟩
     intro b hb t ht htb
     rcases (h.nodes b).mp hb with hb | ⟨s, hb⟩
-    · exact old t (hc.tree.2 b hb t ht htb)
+    · balance [old, hc.tree.2]
     · obtain_dep ⟨a, v, ha, hab⟩ := h.parent b s hb
       rcases step_prefix_l I hZF hω hA (hc.tree.1 a (hc.leaf a v ha).1) (h.bound b s hb).1 ht hab htb with hta | e
       · exact old t (hc.tree.2 a (hc.leaf a v ha).1 t ht hta)

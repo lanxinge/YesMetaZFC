@@ -31,7 +31,7 @@ theorem kc_natural_square_l {ω : M.Domain} (hw : M.IsOmega ω) :
     intro k hk
     obtain_dep ⟨p,hp,pk⟩ := sq.2.2.2.2.1 k hk
     obtain_dep ⟨i,iw,j,jw,pair⟩ := (prod p).mp hp
-    exact oc_pair_natural_l I Z hw iw jw ((sq.codes_l Z i j k).mpr ⟨p,hp,pair,pk⟩).1
+    balance [oc_pair_natural_l, ((sq.codes_l Z i j k).mpr ⟨p,hp,pair,pk⟩).1]
   have ηeq : η = ω := Z.1.eq_of_same_members _ _ fun k => ⟨sub k,fun kw => by
     obtain_dep ⟨i,step,iw⟩ := hw.1.2 k kw
     obtain_dep ⟨p,pair⟩ := (I).total i i

@@ -58,7 +58,7 @@ theorem At_node_d.prefix_l {ω A R B S e τ n m p s : M.Domain}
     have ht' : Cp0_d b m B q p t := ⟨ht.1, fun i hi => by
       obtain_dep ⟨k, hk, y, hy, hik, hky, hiy⟩ := ht.2 i hi
       exact ⟨k, hnm k hk, y, hy, hik, (entry k y hk).mp hky, hiy⟩⟩
-    exact h.elementary b l F E D q a t hb hF bound hE hD (hq.mono_target_l hnm) ha ht'
+    balance [h.elementary, hq.mono_target_l]
 
 theorem at_node_of_l {ω c d A R B S j e τ n p : M.Domain}
     (hω : M.IsOmega ω) (hm : Smdl_d I₀ c A R) (hn : Smdl_d I₀ d B S)
@@ -88,7 +88,7 @@ theorem at_node_of_l {ω c d A R B S j e τ n p : M.Domain}
       have eq := hq.2.2 v hv k hk i (hq.bound_l hvi).2 hvk hvi
       subst k
       exact ⟨x, hx, y, hy, hvx, maps i x y hk hix hky, hvy⟩⟩
-    exact hj.finite_sat_l hZF hω hm hn hb hF bound hr hE hD ha.1 mapped
+    balance [hj.finite_sat_l, ha.1]
 
 end YesMetaZFC.SetTheory.Internal
 

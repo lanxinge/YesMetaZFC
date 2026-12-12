@@ -264,7 +264,7 @@ theorem rc_los_l {ω c' Y S D t P U o G p C T E K F n b r}
       (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat s : φ.denote ρ s ↔ Rc_los_d I b d.val Y S E F n t U p C T K s := readₛ rc_los_sat_l I hZF.1 ..
   suffices h : φ.denote ρ r from (sat r).mp h
-  apply sfm_induction_l I hZF hF φ ρ ?_ hr
+  refine_balance [sfm_induction_l]
   intro r hr ih
   apply (sat r).mpr
   intro a v ha hv eval
@@ -299,7 +299,7 @@ theorem rc_los_l {ω c' Y S D t P U o G p C T E K F n b r}
         exact_pack ⟨y, hy, z, hz', hsy, hsz, (read s x y z hsx hsy hsz).mp (holds s x hsW hsx)⟩
       · intro holds s x hsW hsx
         obtain_dep ⟨y, _, z, _, hsy, hsz, hyz⟩ := holds s hsW
-        exact (read s x y z hsx hsy hsz).mpr hyz
+        balance [Iff.mpr _ hyz, read]
     exact atom.trans ((model.relation gi gj B A gip gjp).symm.trans (ssat_rel_l I hZF hF hJ hz hs hK hv hiB hjA).symm)
   · obtain_dep ⟨fi, gi, B, hif, _, fgi, gip, hiB⟩ := eval i (hB.operands_l I hz hs).1
     obtain_dep ⟨fj, gj, A, hjf, _, fgj, gjp, hjA⟩ := eval j (hB.operands_l I hz hs).2
@@ -439,7 +439,7 @@ theorem rs_los_l {ω c X R D P U o G p C T E K F n b r}
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat s : φ.denote ρ s ↔ Rs_los_d I b D X R E F n U p C T K s := readₛ rs_los_sat_l I hZF.1 ..
   suffices h : φ.denote ρ r from (sat r).mp h
-  apply sfm_induction_l I hZF hF φ ρ ?_ hr
+  refine_balance [sfm_induction_l]
   intro r hr ih
   apply (sat r).mpr
   intro a e ha he hv

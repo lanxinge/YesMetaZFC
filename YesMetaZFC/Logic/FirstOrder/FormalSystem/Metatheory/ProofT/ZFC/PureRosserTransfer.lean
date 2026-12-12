@@ -33,8 +33,7 @@ theorem independent {target : Sentence ℒ} (contract : Contract target)
     (sourceSchedule : Completeness.Henkin.Schedule signature)
     (targetSchedule : Completeness.Henkin.Schedule ℒ)
     (hConsistent : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
-    (¬ Derives PureModel.theory [] target) ∧ (¬ Derives PureModel.theory [] (.neg target)) :=
-  SemanticTransfer.independent sourceSchedule targetSchedule contract.expands contract.reduction
-    contract.agrees ReducedRosser.independent hConsistent
+    (¬ Derives PureModel.theory [] target) ∧ (¬ Derives PureModel.theory [] (.neg target)) := by
+  balance [SemanticTransfer.independent, contract.expands, contract.agrees, ReducedRosser.independent]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRosserTransfer

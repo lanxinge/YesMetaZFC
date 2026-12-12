@@ -251,7 +251,7 @@ theorem cc_club_inter_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 
           exact fun x hx => (hg.1.2 j U₂ V₁ hjU₂ (heq ▸ hkV₁)) ▸ hx
         · exfalso
           rcases (hki j).mp hjk with hji | hSameji
-          · exact KP.mem_irrefl_d hKP j (hjOrd.transitive i hij j hji)
+          · balance [KP.mem_irrefl_d, hjOrd.transitive]
           · exact KP.mem_irrefl_d hKP i (hZFC.1.eq_of_same_members j i hSameji ▸ hij)
         · exact hg_inc k j V₁ U₂ hkj hkV₁ hjU₂
       exact fun x hx => hU₂T₂ x (hV₁U₂ x (hT₁V₁ x hx))
@@ -790,7 +790,7 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
     obtain ⟨i₂, hi₂⟩ := ZF.exists_inclusionInjection hZF I hA₂X
     have hA₁Cnt : M.CardinalLessOrEqual I A₁ ω := ZF.exists_compositionInjection hZF I hi₁ hfX
     have hA₂Cnt : M.CardinalLessOrEqual I A₂ ω := ZF.exists_compositionInjection hZF I hi₂ hfX
-    have hUCnt : M.CardinalLessOrEqual I U_ab ω := ZF.countable_union_two_l I hZF hω hA₁Cnt hA₂Cnt hU_ab
+    have hUCnt : M.CardinalLessOrEqual I U_ab ω := by balance [ZF.countable_union_two_l]
     have hUX : M.MemberSubset U_ab X := fun x hx => ((hU_ab x).mp hx).elim (hA₁X x) (hA₂X x)
     obtain_dep ⟨A', hA'N, hUA', hA'X, hA'CE⟩ := hClaim U_ab hUN hUX hUCnt
     refine ⟨e' A', (h𝒜spec _).mpr ⟨(he' N (e' A')).mpr ⟨A', hA'N, rfl⟩, hA'CE, fun y hy => ?_⟩,
@@ -807,7 +807,7 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
       have hxN : M.mem x N := ((hXeq x).mp hxX).1
       obtain_dep ⟨sx, hsx⟩ := KP.exists_singleton hKP x
       have hsxPair : Pair_d M sx x x := fun u => (hsx u).trans ⟨Or.inl, fun e => e.elim id id⟩
-      have hsxH : M.mem sx H := ZFC.h_pair_l hZFC hω hχ hωχ hH hsxPair (hSub.subset x hxN) (hSub.subset x hxN)
+      have hsxH : M.mem sx H := by balance [ZFC.h_pair_l, hSub.subset]
       let φSx : Formula 1 2 := .conj (.mem (.bound 1) .newest)
         (Formula.forallMem .newest (Definitional.Project.Formula.extensionalEq .newest (.bound 2)))
       have hφSx : φSx.FreeClosed := ⟨⟨rfl, rfl⟩,
@@ -1003,7 +1003,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hωκ : M.mem ω κ := (hκ.2 ω (hω.isOrdinal hKP)).mpr (ZF.exists_inclusionInjection hZF I fun _ h => h)
   have hωInf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I hZF hω, ZF.exists_inclusionInjection hZF I fun _ h => h⟩
-  have hκReg : M.IsRegularCardinal I κ := ZFC.hartogs_regular_l I hZFC hω hωInf hκ
+  have hκReg : M.IsRegularCardinal I κ := by balance [ZFC.hartogs_regular_l]
   let φT : UnarySchema 2 := {
     code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
       (.forallE (.iff (.mem .newest (.bound 1))
@@ -1106,7 +1106,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨fCnt, hfCnt⟩ := hAc
       have hBACnt : M.CardinalLessOrEqual I B_A ω := by
         obtain_dep ⟨gB, hgB⟩ := ZFC.surjection_bound_l I hZFC hhAB hhSurj
-        exact ZF.exists_compositionInjection hZF I hgB hfCnt
+        balance [ZF.exists_compositionInjection]
       obtain_dep ⟨β₀, hβ₀κ, hBound⟩ := (ZF.small_subset_bounded_l I hZF hκReg
         (fun ξ hξ => ((hBAspec ξ).mp hξ).1) hωκ hBACnt).exists_bound
       obtain_dep ⟨β, hβκ, hβ₀β⟩ := hκReg.isLimitOrdinal.2.2 β₀ hβ₀κ

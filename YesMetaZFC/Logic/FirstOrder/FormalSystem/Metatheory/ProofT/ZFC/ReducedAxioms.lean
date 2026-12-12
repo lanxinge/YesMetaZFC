@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxiomBasis
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxioms
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.BaseAxiomPacketSpec
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectFiniteAxioms
 
@@ -13,7 +13,7 @@ open Nonlogical.BasicSetTheory NatPacket
 open _root_.YesMetaZFC.Automation
 set_option autoImplicit false
 
-noncomputable def basis : FiniteAxiomBasis intrinsic_proof_theory := SupportAxiomBasis.intrinsic_proof.compact
+noncomputable def basis : FiniteAxiomBasis intrinsic_proof_theory := SupportAxioms.intrinsic_proof.basis.compact
 
 noncomputable def theory : SetTheory := Theory.union intrinsic_zfc_axiom_theory basis.theory
 

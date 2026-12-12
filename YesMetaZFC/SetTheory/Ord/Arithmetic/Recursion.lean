@@ -24,10 +24,7 @@ namespace SuccessorOf
 /-- 同一对象的两个后继相等。 -/
 theorem eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {left right predecessor : ℳ.Domain} (hLeft : ℳ.SuccessorOf left predecessor) (hRight : ℳ.SuccessorOf right predecessor) :
-    left = right := by
-  apply hExt.eq_of_same_members
-  intro value
-  exact (hLeft value).trans (hRight value).symm
+    left = right := hExt.eq_of_spec_l hLeft hRight
 /-- 两个序数若有同一后继，则它们相等。 -/
 theorem predecessor_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {successor first second : ℳ.Domain} (hFirstOrdinal : ℳ.IsOrdinal first) (hFirst : ℳ.SuccessorOf successor first)
@@ -43,9 +40,7 @@ theorem predecessor_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     hFirstSecond | hSame
   · rcases (hFirst second).mp hSecondInSuccessor with
       hSecondFirst | hSame'
-    · have hSelf : ℳ.mem first first :=
-        hFirstOrdinal.transitive second hSecondFirst
-          first hFirstSecond
+    · have hSelf : ℳ.mem first first := by balance [hFirstOrdinal.transitive]
       exact False.elim <|
         hFirstOrdinal.wellOrder.linear.irrefl first
           hSelf hSelf
@@ -60,16 +55,9 @@ theorem eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     left = right := by
   rcases hLeft with ⟨leftZero, hLeftEmpty, hLeftSuccessor⟩
   rcases hRight with ⟨rightZero, hRightEmpty, hRightSuccessor⟩
-  have hZeroEq : leftZero = rightZero := by
-    apply hExt.eq_of_same_members
-    intro value
-    constructor
-    · intro hValue
-      exact False.elim (hLeftEmpty value hValue)
-    · intro hValue
-      exact False.elim (hRightEmpty value hValue)
+  have hZeroEq : leftZero = rightZero := hExt.eq_of_empty_l hLeftEmpty hRightEmpty
   subst rightZero
-  exact SuccessorOf.eq hExt hLeftSuccessor hRightSuccessor
+  balance [SuccessorOf.eq]
 end IsOrdinalOne
 namespace IsSequenceOfLength
 /-- 同一序列的两个精确定义域相等。 -/
@@ -167,16 +155,12 @@ theorem not_limitLength {ℳ : Structure.{u}}
     ⟨larger, hLargerMember, hPredecessorLarger⟩
   rcases (hLength larger).mp hLargerMember with
     hLargerPredecessor | hSame
-  · have hSelf : ℳ.mem predecessor predecessor :=
-      hPredecessorOrdinal.transitive larger
-        hLargerPredecessor predecessor hPredecessorLarger
-    exact hPredecessorOrdinal.wellOrder.linear.irrefl
-      predecessor hSelf hSelf
+  · have hSelf : ℳ.mem predecessor predecessor := by balance [hPredecessorOrdinal.transitive]
+    balance [hPredecessorOrdinal.wellOrder.linear.irrefl]
   · have hEq :=
       hExt.eq_of_same_members larger predecessor hSame
     subst larger
-    exact hPredecessorOrdinal.wellOrder.linear.irrefl
-      predecessor hPredecessorLarger hPredecessorLarger
+    balance [hPredecessorOrdinal.wellOrder.linear.irrefl]
 end IsSuccessorLengthSequenceWithLast
 namespace IsLimitLengthSequenceWithUnion
 /-- 同一极限长度序列的值域之并唯一。 -/
@@ -196,9 +180,7 @@ theorem union_eq {ℳ : Structure.{u}}
   subst rightLength
   have hRangeEq := IsRangeOf.eq hExt hLeftRange hRightRange
   subst rightRange
-  apply hExt.eq_of_same_members
-  intro value
-  exact (hLeftUnion value).trans (hRightUnion value).symm
+  exact hExt.eq_of_spec_l hLeftUnion hRightUnion
 end IsLimitLengthSequenceWithUnion
 namespace IsRecursiveSequence
 /--
@@ -423,7 +405,7 @@ theorem successor_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
 theorem ordinalOne_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) {one : ℳ.Domain} (hOne : ℳ.IsOrdinalOne one) :
     ℳ.IsOrdinal one := by
   rcases hOne with ⟨zero, hZero, hSuccessor⟩
-  exact successor_isOrdinal hKP (Structure.IsOrdinal.of_no_members hZero) hSuccessor
+  balance [successor_isOrdinal, Structure.IsOrdinal.of_no_members]
 end KP
 namespace ZF
 /-- ZF 中，集合编码函数具有精确值域。 -/
@@ -599,12 +581,10 @@ theorem ordinalAdditionOperator_isClassFunctionOnTransfiniteSequences
   rcases hStep sequence hSequence with
     ⟨output, hOutput, hUnique⟩
   refine ⟨output, ?_, ?_⟩
-  · exact (Definitional.Project.BinarySchema.denote_ordinalAdditionOperator_iff
-        𝕀 hZF.1 env sequence output).mpr hOutput
+  · balance [Iff.mpr, Definitional.Project.BinarySchema.denote_ordinalAdditionOperator_iff, hZF.1]
   · intro other hOther
     apply hUnique other
-    exact (Definitional.Project.BinarySchema.denote_ordinalAdditionOperator_iff
-        𝕀 hZF.1 env sequence other).mp hOther
+    balance [Iff.mp, Definitional.Project.BinarySchema.denote_ordinalAdditionOperator_iff, hZF.1]
 /--
 固定左参数后，序数加法关系在所有序数右参数上全定义且单值。
 -/
@@ -643,9 +623,7 @@ theorem ordinalAddition_existsUnique
       ℳ.IsOrdinalAddition 𝕀 sum left right ∧
         ∀ other,
           ℳ.IsOrdinalAddition 𝕀 other left right →
-            other = sum :=
-  ordinalAddition_isClassFunctionOnOrdinals
-    hZF 𝕀 left right hRight
+            other = sum := by balance [ordinalAddition_isClassFunctionOnOrdinals]
 /--
 固定左参数的乘法递归步在所有超限序列上全定义且单值。
 序数左参数走文献中的零、后继、极限递归；非序数左参数走定义层的空集全定义化分支。
@@ -661,10 +639,7 @@ theorem ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
       zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
         hZF 𝕀 (fun output => ∀ value, ¬ ℳ.mem value output) (fun previous output =>
           ℳ.IsOrdinalAddition 𝕀 output previous left)
-        ⟨zero, hZero, fun other hOther => by
-          apply hZF.1.eq_of_same_members
-          intro value
-          exact iff_of_false (hOther value) (hZero value)⟩
+        ⟨zero, hZero, fun _ hOther => hZF.1.eq_of_empty_l hOther hZero⟩
         fun previous =>
           ordinalAddition_existsUnique
             hZF 𝕀 previous hLeft
@@ -680,9 +655,7 @@ theorem ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
     refine ⟨zero, Or.inl ⟨hLeft, hZero⟩, ?_⟩
     intro other hOther
     rcases hOther with hOther | hOther
-    · apply hZF.1.eq_of_same_members
-      intro value
-      exact iff_of_false (hOther.2 value) (hZero value)
+    · exact hZF.1.eq_of_empty_l hOther.2 hZero
     · exact False.elim <| hLeft hOther.1
 /--
 乘法递归算子的 schema 解释在所有超限序列上全定义且单值。
@@ -699,12 +672,10 @@ theorem ordinalMultiplicationOperator_isClassFunctionOnTransfiniteSequences
   rcases hStep sequence hSequence with
     ⟨output, hOutput, hUnique⟩
   refine ⟨output, ?_, ?_⟩
-  · exact (Definitional.Project.BinarySchema.denote_ordinalMultiplicationOperator_iff
-        𝕀 hZF.1 env sequence output).mpr hOutput
+  · balance [Iff.mpr, Definitional.Project.BinarySchema.denote_ordinalMultiplicationOperator_iff, hZF.1]
   · intro other hOther
     apply hUnique other
-    exact (Definitional.Project.BinarySchema.denote_ordinalMultiplicationOperator_iff
-        𝕀 hZF.1 env sequence other).mp hOther
+    balance [Iff.mp, Definitional.Project.BinarySchema.denote_ordinalMultiplicationOperator_iff, hZF.1]
 /--
 固定左参数后，全定义化的序数乘法关系在所有序数右参数上全定义且单值。
 后续序数算术定理仍会显式假设左参数为序数；域外分支只服务递归内核的全定义合同。
@@ -744,9 +715,7 @@ theorem ordinalMultiplication_existsUnique
       ℳ.IsOrdinalMultiplication 𝕀 product left right ∧
         ∀ other,
           ℳ.IsOrdinalMultiplication 𝕀 other left right →
-            other = product :=
-  ordinalMultiplication_isClassFunctionOnOrdinals
-    hZF 𝕀 left right hRight
+            other = product := by balance [ordinalMultiplication_isClassFunctionOnOrdinals]
 /--
 固定序数底数的幂递归步在所有超限序列上全定义且单值。
 底数的序数性保证后继步中的 `previous * base` 处于乘法关系的序数右参数域。
@@ -784,12 +753,10 @@ theorem ordinalExponentiationOperator_isClassFunctionOnTransfiniteSequences
   rcases hStep sequence hSequence with
     ⟨output, hOutput, hUnique⟩
   refine ⟨output, ?_, ?_⟩
-  · exact (Definitional.Project.BinarySchema.denote_ordinalExponentiationOperator_iff
-        𝕀 hZF.1 env sequence output).mpr hOutput
+  · balance [Iff.mpr, Definitional.Project.BinarySchema.denote_ordinalExponentiationOperator_iff, hZF.1]
   · intro other hOther
     apply hUnique other
-    exact (Definitional.Project.BinarySchema.denote_ordinalExponentiationOperator_iff
-        𝕀 hZF.1 env sequence other).mp hOther
+    balance [Iff.mp, Definitional.Project.BinarySchema.denote_ordinalExponentiationOperator_iff, hZF.1]
 /--
 固定序数底数后，序数幂关系在所有序数指数上全定义且单值。
 -/
@@ -832,9 +799,7 @@ theorem ordinalExponentiation_existsUnique
       ℳ.IsOrdinalExponentiation 𝕀 power base exponent ∧
         ∀ other,
           ℳ.IsOrdinalExponentiation 𝕀 other base exponent →
-            other = power :=
-  ordinalExponentiation_isClassFunctionOnOrdinals
-    hZF 𝕀 hBase exponent hExponent
+            other = power := by balance [ordinalExponentiation_isClassFunctionOnOrdinals]
 /-- 加法的零步方程：`left + 0 = left`。 -/
 theorem ordinalAddition_zero_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -900,10 +865,7 @@ theorem ordinalMultiplication_zero_iff
         left (Structure.IsOrdinal.of_no_members hZero) with
       ⟨selected, hSelected, _⟩
     have hSelectedEmpty := value_empty hSelected
-    have hSelectedEq : selected = product := by
-      apply hZF.1.eq_of_same_members
-      intro value
-      exact iff_of_false (hSelectedEmpty value) (hProduct value)
+    have hSelectedEq : selected = product := hZF.1.eq_of_empty_l hSelectedEmpty hProduct
     simpa [hSelectedEq] using hSelected
 /-- 幂的零步方程：序数底数的零次幂是序数一。 -/
 theorem ordinalExponentiation_zero_iff
@@ -1199,10 +1161,7 @@ theorem ordinalAddition_limit_iff
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := by
-      apply hZF.1.eq_of_same_members
-      intro value
-      rw [hRange value, hSelectedRange value]
+    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
     subst selectedRange
     have hValueEq :=
       Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
@@ -1263,10 +1222,7 @@ theorem ordinalMultiplication_limit_iff
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := by
-      apply hZF.1.eq_of_same_members
-      intro value
-      rw [hRange value, hSelectedRange value]
+    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
     subst selectedRange
     have hValueEq :=
       Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
@@ -1325,10 +1281,7 @@ theorem ordinalExponentiation_limit_iff
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := by
-      apply hZF.1.eq_of_same_members
-      intro value
-      rw [hRange value, hSelectedRange value]
+    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
     subst selectedRange
     have hValueEq :=
       Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion

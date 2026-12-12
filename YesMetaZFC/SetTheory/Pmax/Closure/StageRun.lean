@@ -88,7 +88,7 @@ theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C 
     exact ⟨fun t c ht => preserve ht (qr t c),fun t s f hs => preserve hs (gr t s f)⟩
   have diagonal t f (tf : It_map_d L' t t f) x y (xy : Rd_entry_d x y f) : x = y := by
     rcases (lr t t f).mp tf with tf | ⟨eq,⟨_,rfl⟩ | tf⟩
-    · exact h.diagonal t f tf x y xy
+    · balance [h.diagonal]
     · exact ((er x y).mp xy).2
     · exact (no (eq ▸ (incoming.common.2 t).mpr ⟨f,tf⟩)).elim
   refine_pack ⟨η,U,A,B,H',As',L',hη,⟨cols,lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩,pre,

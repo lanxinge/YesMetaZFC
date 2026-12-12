@@ -45,14 +45,8 @@ theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.
   have full := smem_full_l (kp_pair_l k) S.src S.transitive
   let e : N.Domain → E.Domain := fun a => j (e₀ a)
   have ei : Function.Injective e := ji.comp e₁
-  have ef a y : E.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y := by
-    constructor
-    · intro h
-      obtain ⟨x,xa,rfl⟩ := (jf (e₀ a) y).mp h
-      obtain ⟨b,ba,rfl⟩ := (full a x).mp xa
-      exact ⟨b,ba,rfl⟩
-    · rintro ⟨b,ba,rfl⟩
-      exact (jf (e₀ a) _).mpr ⟨e₀ b,(full a (e₀ b)).mpr ⟨b,ba,rfl⟩,rfl⟩
+  have ef a y : E.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y :=
+    image_full_comp_l e₀ j full jf a y
   have old : Cl_ulam_grid0_d S.k S.w S.J L P H₀ := by
     refine ⟨?_,hf,fun p _ A _ pA => pos p A pA |>.1,?_⟩
     · intro a ha n hn
@@ -68,7 +62,7 @@ theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.
   obtain_dep ⟨F',_,aF⟩ := send H₀
   have wS : M.mem ω S.D := by simpa only [S.omega_eq] using S.w.property
   have ww : E.mem (j ω) (j S.D) := (image_member_l j ji jf).mpr wS
-  have wfix : Rd_entry_d (j ω) (j ω) u := map.omega_l I Z ow (image_transitive_l j jf S.transitive) tr src sm ww
+  have wfix : Rd_entry_d (j ω) (j ω) u := by balance [map.omega_l, image_transitive_l, S.transitive]
   have kω : Rd_entry_d (e S.w) (j ω) u := by simpa only [e,e₀,S.omega_eq] using wfix
   let ρ : Env N 6 := ⟨Fin.cases S.k (Fin.cases S.w (Fin.cases S.J (Fin.cases L (Fin.cases P (fun _ => H₀))))),fun _ => L⟩
   let η : Env E 6 := ⟨Fin.cases (j Ω) (Fin.cases (j ω) (Fin.cases J (Fin.cases L' (Fin.cases P' (fun _ => F'))))),fun _ => L'⟩

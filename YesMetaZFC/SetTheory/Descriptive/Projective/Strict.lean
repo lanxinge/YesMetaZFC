@@ -46,7 +46,7 @@ theorem jc_pair_l (hZF : M.Models ZF) {ω A B J H} (hB : Baire_d I ω B)
     have next {b c} (hc : Jc_d I b ω A B J n H c) : Jc_d I (!b) ω A B J m H c := by
       refine ⟨hc.1, fun C K hC hK => ?_⟩
       obtain_dep ⟨D, hd, hk⟩ := (pval_succ_l I hZF hB.1 hn hm).mp hK
-      exact aj_step_l I hZF hB hJ hcc hH hn hm (hc.2 C D hC hd) hk
+      balance [aj_step_l, hc.2]
     exact ⟨d, c, next hd, next hc⟩
 
 /-- 输入实际内部 Borel 矩阵族，在任意内部 Σ 层构造同层并码或交码。 -/
@@ -901,7 +901,7 @@ theorem us_succ_l (hZF : M.Models ZF) {ω A B J n m U} (hB : Baire_d I ω B)
     pp_pull_l I hZF hB hA ha hJ hn hf ⟨U, h.1, hc⟩ hd, hv⟩, fun K hk => ?_⟩
   obtain_dep ⟨L, ⟨R, hr, hl⟩, hp⟩ := (ps_succ_l I hZF hB.1 hn hm).mp hk
   obtain_dep ⟨p, hs⟩ := h.2 R hr
-  exact ⟨p, sect_project_l I hZF hB hJ ef hd hv (sect_compl_l I hZF hB hJ hs hc hl) hp⟩
+  exact ⟨p, by balance [sect_project_l, sect_compl_l]⟩
 
 theorem us_positive_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
@@ -926,7 +926,7 @@ theorem universal_ps_l (hZF : M.Models ZF) {ω A B J n} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
     (hn : M.mem n ω) (hne : ∃ i, M.mem i n) : ∃ U, Us_d I ω A B J n U := by
   obtain_dep ⟨k, hk, hs⟩ := hB.1.exists_predecessor_of_mem_of_nonempty hZF hn hne
-  exact us_positive_l I hZF hB hA ha hJ k hk n hs
+  balance [us_positive_l]
 
 theorem universal_pp_l (hZF : M.Models ZF) {ω A B J n} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
@@ -1011,7 +1011,7 @@ theorem projective_nonselfdual_l (hZF : M.Models ZF) {ω A B J n} (hB : Baire_d 
     ∃ S P, Ps_d I ω A B J n S ∧ ¬ Pp_d I ω A B J n S ∧
       Pp_d I ω A B J n P ∧ ¬ Ps_d I ω A B J n P ∧ Cm_d B S P := by
   obtain_dep ⟨U, hu⟩ := universal_ps_l I hZF hB hA ha hJ hn hne
-  exact us_diagonal_l I hZF hB hA ha hJ hn hu
+  balance [us_diagonal_l]
 
 /-- Σ、Π 在每个内部后继层严格增长，包含第零层到第一层。 -/
 theorem projective_strict_l (hZF : M.Models ZF) {ω A B J n m} (hB : Baire_d I ω B)

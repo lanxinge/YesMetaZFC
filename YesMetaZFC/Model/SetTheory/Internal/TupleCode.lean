@@ -76,7 +76,7 @@ theorem Sx_program_d.program_l {ω n F G} (h : Sx_program_d I J F G) (hf : Sfm_d
     obtain_dep ⟨c, hc, _⟩ := (h.2 r d).mp hd
     exact (hf.2.1.2.2 r).mpr ⟨c, hc⟩
   · obtain_dep ⟨c, hc, hd⟩ := (h.2 r d).mp hd
-    exact hd.node_l I J (hf.2.2 r c hc)
+    balance [hd.node_l, hf.2.2]
 
 theorem Sx_program_d.row_l {F G r c d} (h : Sx_program_d I J F G) (hf : M.IsSetFunction I F)
     (hc : M.PairMember I r c F) (hd : M.PairMember J r d G) : Sx_node_d I J c d := by
@@ -479,7 +479,7 @@ theorem st_pack_build_l {ω w b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b
     · intro k _ ih l hl
       refine (sat l).mpr fun hln => ?_
       obtain_dep ⟨m, G, u, hG, hu, pack⟩ := (sat k).mp ih (fun i hi => hln i ((hl i).mpr (Or.inl hi)))
-      exact st_pack_step_l hZF hω hb hw (hnb k (hln k hl.predecessor_mem)) hl hG hu pack
+      balance [st_pack_step_l, (hnb k (hln k hl.predecessor_mem))]
   exact (sat n).mp built (fun _ h => h)
 
 end YesMetaZFC.SetTheory.Internal

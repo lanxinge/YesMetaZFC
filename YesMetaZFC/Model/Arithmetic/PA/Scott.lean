@@ -68,7 +68,7 @@ theorem scott_realize_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (hc : cou
       refine ⟨max n m,fun r hr => ?_⟩
       rcases List.mem_cons.mp hr with rfl | hr
       · exact grow (Nat.le_max_left _ _) hn
-      · exact grow (Nat.le_max_right _ _) (hm r hr)
+      · balance [grow, Nat.le_max_right, hm]
   have con : Derives.Consistent T (free := []) [] := by
     intro d
     obtain ⟨F⟩ := Derives.finiteTheorySupport d

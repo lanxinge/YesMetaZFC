@@ -44,8 +44,8 @@ theorem cr_tree_input_m_freeClosed : cr_tree_input_m.FreeClosed :=
   cr_tree_input_fields_m_freeClosed _ (fun _ => rfl)
 
 theorem cr_tree_input_sat_l (hc : (cr_tree_root_m true).FreeClosed) (ρ : Env M 62) :
-    Formula.satisfies ρ cr_tree_input_m ↔ Cr_tree_input_d Z ρ.bound :=
-  cr_tree_input_shape_l Z hc ρ Term.bound
+    Formula.satisfies ρ cr_tree_input_m ↔ Cr_tree_input_d Z ρ.bound := by
+  balance [cr_tree_input_shape_l]
 
 noncomputable def cr_tree_total_m : Formula 1 5 := cr_tree_total_fields_m Term.bound
 
@@ -126,8 +126,7 @@ private theorem cr_tree_cover_countable_l (CM : M.Models ZFC) (e : Nat → M.Dom
   obtain_dep ⟨G,g,_⟩ := internal_generic_l O e onto hb ne
   obtain_dep ⟨_,j,_,ji,jf,cover,hw,pair,space,pos,neg⟩ := cr_tree_input_extension_l CM ρ data g
   let ZW := preserves_zf_l O Z g
-  have hw' := image_omega_l (hEN := ZW.1) j ji jf Z (internal_foundation_l O Z g) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP ZW) D (j (ρ.bound 0)))
+  have hw' := image_omega_kp_l j ji jf Z (ZF.modelsKP ZW) hw
   apply (cr_tree_cover_sat_l Z ρ).mpr
   intro x fx
   have ff := fn0_function_l (ZF.modelsKP Z) fx
@@ -209,8 +208,8 @@ theorem cr_tree_force_cover_l (CM : M.Models ZFC) (ρ : Env M 62)
   let Z := ZFC.models_zf_l CM
   obtain ⟨τ,hτ⟩ := Classical.axiomOfChoice (fun i : Fin 5 =>
     (zf_check_l M Z hb (ρ.bound (cr_cover_args_l i))).imp fun _ h => h.1)
-  have f : Forces_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) cr_tree_total_m ⟨τ,ρ.free⟩ b :=
-    cr_tree_cover_forces_l CM ρ data hb ne τ hτ
+  have f : Forces_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) cr_tree_total_m ⟨τ,ρ.free⟩ b := by
+    balance [cr_tree_cover_forces_l]
   have f' : Forces_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) cr_tree_total_m ⟨τ,fun _ => b⟩ b :=
     (forces_env_l (B := ρ.bound 6) (R := ρ.bound 7) (z := ρ.bound 6) Z.1 _ cr_tree_total_m_freeClosed
       ⟨τ,ρ.free⟩ ⟨τ,fun _ => b⟩ (fun _ => rfl) b).mp f

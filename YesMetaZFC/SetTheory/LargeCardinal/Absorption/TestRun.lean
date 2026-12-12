@@ -290,9 +290,9 @@ theorem Ab_original_d.step_l {Ω cY Y S G F : M.Domain} {v : Fin 26 → M.Domain
   have et : t = v 7 := depth.eq hZF.1 q.stage
   have birth' : Ab_birth_d I Ω (v 1) (v 2) (v 5) (v 6) (v 7) E e B := by
     simpa only [et] using! birth
-  have available : M.mem k (v 7) := ordinal_down_l (ZF.modelsKP hZF)
-    (hΩ.members_areOrdinals (ZF.modelsKP hZF) k work.cursor)
-    (hΩ.members_areOrdinals (ZF.modelsKP hZF) (v 7) a.index) work.bound q.stage.predecessor_mem
+  have available : M.mem k (v 7) := by
+    balance [ordinal_down_l, ZF.modelsKP, hΩ.members_areOrdinals, work.cursor, v, a.index, work.bound,
+      q.stage.predecessor_mem]
   have pick := work.pick.step_l I (e' := e) q.stage table (fixed D work.task.dense_inside)
   have queue : Ab_queue_d I Ω cY Y v' (v 7) E e B k D m d :=
     ⟨frame,birth',successor,work.cursor,
@@ -928,8 +928,7 @@ theorem ab_relative_run_l {ω T α V d Q P c R π : M.Domain} {n m}
     obtain_dep ⟨r,_,ir⟩ := run.2.2 i hi
     obtain_dep ⟨y,iy,old⟩ := row i r ir
     exact ⟨i,r,hi,ir,enumeration.1.2 i y x iy ix ▸ old⟩
-  exact_pack ⟨F,run,start,keep,row,next,cover,
-    ab_relative_finish_l hZFC test hw hω rank target code domain relation space enumeration onto run row next⟩
+  exact_pack ⟨F, run, start, keep, row, next, cover, by balance [ab_relative_finish_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -155,6 +155,6 @@ theorem cl_append_column_tables_l
     intro n φ ρ A _ total
     obtain_dep ⟨U,C,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ A total
     exact ⟨C,U,fn0_of_function_l K fn,read⟩
-  exact cl_append_column_tables_kp_l K codes uniform h.models.2 h.arrows.2 h.diagram hη order us new.models.2 cd fans
+  balance [cl_append_column_tables_kp_l, h.models.2, h.arrows.2, h.diagram, new.models.2]
 
 end YesMetaZFC.SetTheory.Pmax

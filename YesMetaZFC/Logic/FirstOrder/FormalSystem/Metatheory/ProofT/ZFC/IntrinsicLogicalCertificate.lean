@@ -82,10 +82,7 @@ theorem formula_payload_condition_delta0
     {bound free : SetContext}
     (formulaCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (formula_payload_condition formulaCode) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.isFormulaCodeAt
-    𝒂ₘ(numₘ(0), formulaCode)
+      (formula_payload_condition formulaCode) := by balance [Formula.IsDelta0.rel]
 
 /-! ## 直接项码与任意深度公式码 -/
 
@@ -113,10 +110,7 @@ theorem term_payload_condition_delta0
     {bound free : SetContext}
     (termCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (term_payload_condition termCode) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.isTermCodeAt
-    𝒂ₘ(numₘ(0), termCode)
+      (term_payload_condition termCode) := by balance [Formula.IsDelta0.rel]
 
 noncomputable def formula_code_condition
     {bound free : SetContext}
@@ -144,10 +138,7 @@ theorem formula_code_condition_delta0
     {bound free : SetContext}
     (depth formulaCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (formula_code_condition depth formulaCode) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.isFormulaCodeAt
-    𝒂ₘ(depth, formulaCode)
+      (formula_code_condition depth formulaCode) := by balance [Formula.IsDelta0.rel]
 
 /-! ## witness 计划 -/
 
@@ -342,7 +333,7 @@ noncomputable def unary_branch
   condition := unary_condition tag constructor
   delta0 := by
     intro formula certificate
-    exact unary_condition_delta0 tag constructor formula certificate
+    balance [unary_condition_delta0]
 
 noncomputable def binary_branch
     {free : SetContext}
@@ -357,7 +348,7 @@ noncomputable def binary_branch
   condition := binary_condition tag constructor
   delta0 := by
     intro formula certificate
-    exact binary_condition_delta0 tag constructor formula certificate
+    balance [binary_condition_delta0]
 
 noncomputable def ternary_branch
     {free : SetContext}
@@ -373,7 +364,7 @@ noncomputable def ternary_branch
   condition := ternary_condition tag constructor
   delta0 := by
     intro formula certificate
-    exact ternary_condition_delta0 tag constructor formula certificate
+    balance [ternary_condition_delta0]
 
 noncomputable def propositional_branches {free : SetContext} :
     List (BoundedBinaryBranch free) :=
@@ -483,7 +474,7 @@ noncomputable def specialization_branch {free : SetContext} :
   condition := specialization_condition
   delta0 := by
     intro formula certificate
-    exact specialization_condition_delta0 formula certificate
+    balance [specialization_condition_delta0]
 
 noncomputable abbrev forall_distribution_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set]
@@ -555,7 +546,7 @@ noncomputable def forall_distribution_branch {free : SetContext} :
   condition := forall_distribution_condition
   delta0 := by
     intro formula certificate
-    exact forall_distribution_condition_delta0 formula certificate
+    balance [forall_distribution_condition_delta0]
 
 noncomputable abbrev vacuous_forall_bound : SetContext :=
   [SetSort.set]
@@ -606,7 +597,7 @@ noncomputable def vacuous_forall_branch {free : SetContext} :
   condition := vacuous_forall_condition
   delta0 := by
     intro formula certificate
-    exact vacuous_forall_condition_delta0 formula certificate
+    balance [vacuous_forall_condition_delta0]
 
 noncomputable abbrev equality_substitution_bound : SetContext :=
   [SetSort.set, SetSort.set, SetSort.set,
@@ -737,7 +728,7 @@ noncomputable def equality_substitution_branch {free : SetContext} :
   condition := equality_substitution_condition
   delta0 := by
     intro formula certificate
-    exact equality_substitution_condition_delta0 formula certificate
+    balance [equality_substitution_condition_delta0]
 
 noncomputable abbrev equality_reflexivity_bound : SetContext :=
   [SetSort.set, SetSort.set]
@@ -794,7 +785,7 @@ noncomputable def equality_reflexivity_branch {free : SetContext} :
   condition := equality_reflexivity_condition
   delta0 := by
     intro formula certificate
-    exact equality_reflexivity_condition_delta0 formula certificate
+    balance [equality_reflexivity_condition_delta0]
 
 noncomputable def first_order_branches {free : SetContext} :
     List (BoundedBinaryBranch free) :=

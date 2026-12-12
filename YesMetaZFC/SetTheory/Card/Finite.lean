@@ -108,10 +108,10 @@ theorem delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
   · intro x y v hx hy hxy hyv
     rcases (hφ x v).mp hxy with ⟨hxn, hv⟩ | ⟨hxv, _⟩ <;>
       rcases (hφ y v).mp hyv with ⟨hyn, hv'⟩ | ⟨hyv, _⟩
-    · exact hF.2 x y n hxn hyn
+    · balance [hF.2]
     · exact False.elim (((hY y).mp hy).2 (hF.2 y a k (hv ▸ hyv) hak))
     · exact False.elim (((hY x).mp hx).2 (hF.2 x a k (hv' ▸ hxv) hak))
-    · exact hF.2 x y v hxv hyv
+    · balance [hF.2]
 
 /-- 新元素使用末位，旧元素保留原单射值。 -/
 theorem insert_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLessOrEqual I X n)
@@ -152,7 +152,7 @@ theorem insert_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
     · exact hxa.trans hya.symm
     · exact False.elim (hn y (hv ▸ hyv))
     · exact False.elim (hn x (hv' ▸ hxv))
-    · exact hF.2 x y v hxv hyv
+    · balance [hF.2]
 
 theorem finite_empty_l {ω E} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x E) : Finite_d I ω E := by
   obtain_dep ⟨e, _, heω⟩ := hω.1.1
@@ -167,7 +167,7 @@ theorem finite_insert_l {ω X Y a} (hω : M.IsOmega ω) (hX : Finite_d I ω X)
 theorem finite_countable_l {ω X} (hω : M.IsOmega ω) (hX : Finite_d I ω X) : M.CardinalLessOrEqual I X ω := by
   obtain_dep ⟨n, hn, F, hF⟩ := hX
   obtain_dep ⟨G, hG⟩ := exists_inclusionInjection hZF I (hω.transitive (ZF.modelsKP hZF) n hn)
-  exact exists_compositionInjection hZF I hF hG
+  balance [exists_compositionInjection]
 
 theorem finite_subset_l {ω X Y} (hX : Finite_d I ω X) (hY : M.MemberSubset Y X) : Finite_d I ω Y := by
   obtain_dep ⟨n, hn, F, hF⟩ := hX
@@ -241,6 +241,38 @@ theorem finite_union_l {ω X Y Z} (hω : M.IsOmega ω) (hX : Finite_d I ω X) (h
     exact ⟨fun h => h.elim (fun h => h.elim (fun h => Or.inl (Or.inl h)) Or.inr)
       (fun h => Or.inl (Or.inr h)), fun h => h.elim
         (fun h => h.elim (fun h => Or.inl (Or.inl h)) Or.inr) (fun h => Or.inl (Or.inr h))⟩
+
+/-- 有限序数的严格大小关系，由删除末点的归纳得到。 -/
+theorem finite_ordinal_not_le_l {ω} (hω : M.IsOmega ω) :
+    ∀ n, M.mem n ω → ∀ m, M.mem m n → ¬ M.CardinalLessOrEqual I n m := by
+  let K := ZF.modelsKP hZF
+  let φ : UnarySchema 0 := {
+    code := closedₛ Formula.forallMem .newest (.neg (Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest))}
+  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
+  have sat n : φ.denote ρ n ↔ ∀ m, M.mem m n → ¬ M.CardinalLessOrEqual I n m := by
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
+      Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
+    rfl
+  apply hω.induction (fun n => ∀ m, M.mem m n → ¬ M.CardinalLessOrEqual I n m)
+  · obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ ω
+    exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => sat n)⟩
+  · exact fun e he m hm => (he m hm).elim
+  · intro n hn ih s hs m hm ⟨F, hF⟩
+    have sub : M.MemberSubset m n := ((hs m).mp hm).elim
+      ((hω.members_areOrdinals K n hn).transitive m) (fun e x h => (e x).mp h)
+    obtain ⟨_, hsub⟩ := ZF.exists_inclusionInjection hZF I sub
+    have bound := ZF.exists_compositionInjection hZF I hF hsub
+    classical
+    by_cases hn' : ∃ j, M.mem j n
+    · obtain ⟨j, _, hj⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn hn'
+      have erase x : M.mem x n ↔ M.mem x s ∧ x ≠ n :=
+        ⟨fun hx => ⟨(hs x).mpr (Or.inl hx), fun e => KP.mem_irrefl_d K n (e ▸ hx)⟩,
+         fun ⟨hx, ne⟩ => ((hs x).mp hx).resolve_right (fun e => ne (hZF.1.eq_of_same_members x n e))⟩
+      exact ih j hj.predecessor_mem (ZF.delete_bound_l I hZF hj bound hs.predecessor_mem erase)
+    · obtain ⟨_, h⟩ := bound
+      obtain ⟨x, hx, _⟩ := h.1.2.2 n hs.predecessor_mem
+      exact hn' ⟨x, hx⟩
+
 
 end ZF
 end YesMetaZFC.SetTheory

@@ -112,13 +112,13 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
 
 theorem domain_correct (output relation : Carrier ℳ) :
     (graph .domain).satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
-      ∀ input, membership ℳ input output ↔ ∃ value, PureKuratowski.PairMember ℳ input value relation :=
-  coordinate_correct .domain output relation
+      ∀ input, membership ℳ input output ↔ ∃ value, PureKuratowski.PairMember ℳ input value relation := by
+  balance [coordinate_correct]
 
 theorem range_correct (output relation : Carrier ℳ) :
     (graph .range).satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
-      ∀ value, membership ℳ value output ↔ ∃ input, PureKuratowski.PairMember ℳ input value relation :=
-  coordinate_correct .range output relation
+      ∀ value, membership ℳ value output ↔ ∃ input, PureKuratowski.PairMember ℳ input value relation := by
+  balance [coordinate_correct]
 
 /-- 原签名的定义域和值域均有任意输入的唯一纯图输出。 -/
 theorem functional (hℳ : Theory.Models ℳ theory)

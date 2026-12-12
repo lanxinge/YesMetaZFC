@@ -164,7 +164,7 @@ theorem cl_paired_cert_pull_l {ω C X c R d S f p q Ω κ j k A B : M.Domain} {v
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
   have read₁ := cl_paired_cert0_sat_l kp η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-  have closed : φ.FreeClosed := cl_paired_cert0_m_freeClosed _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [cl_paired_cert0_m_freeClosed, Eq.refl]
   have pull := smap_delta_l I Z hw trX trC src dst map φ closed
     (cl_paired_cert0_delta_l ..) ρ η (Fin.cases kΩ (Fin.cases kj (Fin.cases aa (Fin.cases bb images))))
   exact ⟨w,decoded,images,read₀.mp (pull.mpr (read₁.mpr cert))⟩

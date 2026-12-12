@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.ZFC.Pure.PureOrderExtrema
 
 /-! # 第二轮函数的阶段扩张
@@ -33,10 +34,10 @@ theorem map_values {ℳ : Structure.{0, 0, 0, x} ℒ} {sorts : SortContext Nonlo
 
 theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case minimum => exact PureOrderExtrema.functional hℳ .minimum (mapValues interpretation args)
-  case maximum => exact PureOrderExtrema.functional hℳ .maximum (mapValues interpretation args)
-  all_goals exact PureRoundOneRelations.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip [.minimum, .maximum]
+    (PureRoundOneRelations.functional hℳ) ?_ ?_
+  · rfl
+  · exact ⟨fun args => PureOrderExtrema.functional hℳ .minimum (mapValues interpretation args),
+           fun args => PureOrderExtrema.functional hℳ .maximum (mapValues interpretation args)⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureStageTwoBase

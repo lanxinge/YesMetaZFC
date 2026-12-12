@@ -66,7 +66,7 @@ theorem unary_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (fun entry => nomatch entry) (by
       intro entry
       cases entry with
-      | here => exact variable_evaluation h𝒩 env _ hv .here hi hg
+      | here => balance [variable_evaluation]
       | there entry => cases entry)
   have hs : body.substituteMapped VariableSubstitution.empty VariableSubstitution.freeId = body := by
     have he : (VariableSubstitution.empty : VariableSubstitution signature [] [] [.set]) = (fun {sort} (entry : Variable [] sort) => Term.bvar entry) := by

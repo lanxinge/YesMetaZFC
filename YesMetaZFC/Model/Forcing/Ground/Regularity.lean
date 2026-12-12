@@ -55,10 +55,8 @@ theorem image_regular_down_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.Mode
   let I := kp_pair_l k
   let J := kp_pair_l t
   have em {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
-  have lim : N.IsLimitOrdinal κ := by
-    let ρ : Env N 1 := ⟨fun _ => κ,fun _ => κ⟩
-    exact (KP.limit0_sat_l k ρ .newest).mp ((delta0_image_l e ei ef (KP.limit0_delta_l _) ρ).mpr
-      ((KP.limit0_sat_l t (image_env_l e ρ) .newest).mpr reg.isLimitOrdinal))
+  have lim : N.IsLimitOrdinal κ :=
+    (image_limit_kp_iff_l e ei ef k t).mpr reg.isLimitOrdinal
   refine ⟨⟨lim.1,fun ν νκ eq => ?_⟩,lim.hasCofinalOrdinalSequence_self ZN I,fun ν ⟨f,cf⟩ => ?_⟩
   · obtain ⟨a,ai⟩ := eq
     obtain ⟨b,bi⟩ := (show N.Equinumerous I ν κ from ⟨a,ai⟩).symm ZN I

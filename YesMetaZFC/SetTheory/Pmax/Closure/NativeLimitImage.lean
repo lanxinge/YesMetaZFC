@@ -73,7 +73,7 @@ theorem cl_di_system_image_l {J L A p T R : W.Domain} (s : Di_system_d J L A p T
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have pull {F : W.Domain} {x y : M.Domain} (h : Rd_entry_d x y (e F)) :=
-    cl_image_entry_pull_l K k e ei full h
+    image_entry_pull_l k K.1 e ei full h
   have bound {x y : M.Domain} (h : Rd_entry_d x y (e T)) : M.mem x (e A) ∧ M.mem y (e A) := by
     obtain_dep ⟨x,y,xy,rfl,rfl⟩ := pull h
     exact ⟨mem.mpr (s.bound x y xy).1,mem.mpr (s.bound x y xy).2⟩
@@ -137,7 +137,7 @@ theorem cl_di_limit_image_l {A p T R q C S : W.Domain} (h : Di_limit_d A p T R q
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have pull {F : W.Domain} {x y : M.Domain} (xy : Rd_entry_d x y (e F)) :=
-    cl_image_entry_pull_l K k e ei full xy
+    image_entry_pull_l k K.1 e ei full xy
   have eq x y : Di_eq_d T x y ↔ Di_eq_d (e T) (e x) (e y) := by
     constructor
     · rintro ⟨z,xz,yz⟩
@@ -187,7 +187,7 @@ theorem cl_it_system_image_l {B L Q G A p H R : W.Domain} (h : It_system_d B L Q
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have pull {F : W.Domain} {x y : M.Domain} (xy : Rd_entry_d x y (e F)) :=
-    cl_image_entry_pull_l K k e ei full xy
+    image_entry_pull_l k K.1 e ei full xy
   have pair {a : W.Domain} {x y : M.Domain} (xy : KPair_d M (e a) x y) :=
     image_kpair_pull_l k K.1 e ei full xy
   have at_row i x : Ep_at_d Q i x ↔ Ep_at_d (e Q) (e i) (e x) := by

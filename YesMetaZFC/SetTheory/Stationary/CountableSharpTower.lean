@@ -72,8 +72,7 @@ theorem cr_baire_source_short_l {ω m W B S X c R H J d f U δ μ : M.Domain}
   have hrX := ja_seed_l S kpi level B tc.2.1
   have sp := ja_rt_op_l Z₀ hb.1 (fun x _ => hb.2 x) tc (ja_transitive_l S kpi tc.1 level)
     nx zX hwX hrX sX sS all
-  exact cr_sharp_short_l hZFC rank within level tc src hb δm wδ reg μδ small measure large ready en inc
-    tasks bp ind zX sp.1 sp.2 sX sS all std
+  balance [cr_sharp_short_l, sp.1, sp.2]
 
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
   (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)

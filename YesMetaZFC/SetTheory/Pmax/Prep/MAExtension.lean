@@ -297,7 +297,7 @@ theorem ma_task_union_bound_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨u, huW⟩ := (hRng W).mp hW
       exact ⟨u, (hτ.2.1 u).mpr ⟨W, huW⟩, huW⟩
     obtain_dep ⟨f, hf⟩ := hK_le
-    exact ZF.exists_compositionInjection hZF I hg hf
+    balance [ZF.exists_compositionInjection]
   have hω_le_κ : M.CardinalLessOrEqual I ω κ := by
     obtain_dep ⟨f, hf⟩ := hκ.2
     exact ⟨f, hf⟩
@@ -306,7 +306,7 @@ theorem ma_task_union_bound_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨u, huW⟩ := (hRng W).mp hWR
       obtain_dep ⟨f, hf⟩ := (hτ.2.2 u W huW).2
       obtain_dep ⟨g, hg⟩ := hω_le_κ
-      exact ZF.exists_compositionInjection hZF I hf hg
+      balance [ZF.exists_compositionInjection]
   obtain ⟨V_η, hVη⟩ := (hIter.1.relations.2.2 η).mp hsη.predecessor_mem
   have hηLim := ZF.infiniteCardinal_isLimitOrdinal hZF I hω hωc hηInf
   obtain_dep ⟨F', H', hF'F, _, hIter', hLim⟩ := row_iteration_limit_l hZF hω hRule hIter hηLim hDη hVη
@@ -449,7 +449,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have he₀κ : M.mem e₀ κ := (hZF.1.eq_of_same_members e₀ e' (fun z => iff_of_false (he₀ z) (he' z))) ▸ hωκ e' he'ω
   have hRule := ma_iter_rule_l hZF hω hκInf hΦ he₀ hA hPair hTriv
   obtain ⟨s_α, hs_α⟩ := KP.exists_successor hKP α
-  have hsα_η : M.mem s_α η := infinite_cardinal_succ_mem_l hZF I hω hηInf hαη hs_α
+  have hsα_η : M.mem s_α η := by balance [infinite_cardinal_succ_mem_l]
   have hsα_sη : M.mem s_α sη := (hsη s_α).mpr (Or.inl hsα_η)
   obtain ⟨D_sα, hD_sα⟩ := (hIter.1.conditions.2.2 s_α).mp hsα_sη
   obtain ⟨V_sα, hV_sα⟩ := (hIter.1.relations.2.2 s_α).mp hsα_sη
@@ -491,9 +491,9 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨F_two, hF_two_bij, hF_two_ed, hF_two_ord⟩ := row_repr_map_l hZF hTwo hStage_α.rows hRepr
   have hL_two : Cond_order_d M C_two S_two C_two := row_repr_order_l hZF hTwo hStage_α.rows hRepr hStage_sα.order
   let V_two := fun c => M.mem c C_two ∧ ∃ q, Entry_d M c q F_two ∧ Pull_generic_d M G_emb_s G_η q
-  have hV_two : Generic_d M C_two S_two C_two V_two :=
-    bijection_pull_generic_l hZF hL_two hStage_sα.order hF_two_bij hF_two_ord hG_sα
-  have hT_name : Name_d M B_α T_step := ma_step_rel_name_l hZF I hStage_α.base hPair hTriv hStep
+  have hV_two : Generic_d M C_two S_two C_two V_two := by
+    balance [bijection_pull_generic_l, hStage_sα.order]
+  have hT_name : Name_d M B_α T_step := by balance [ma_step_rel_name_l, hStage_α.base]
   have hForces := ma_step_rel_forces_l hStage_α.order hZF he₀ hStage_α.base he₀κ hA hPair hTriv hStep
   obtain_dep ⟨hG_α, Q, D_step, J_α, hQ, hD_step, hJ_α, hOrd_J, hSec_gen, _⟩ :=
     two_step_factors_l hStage_α.order hZF hTwo hL_two hT_name hForces.2.1 hV_two
@@ -552,7 +552,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨T_dec, hDec, hvStep⟩ := hStep
   have hStep_re : Ma_step_rel_d I B_α R_α e₀ A_κ G_pair T_triv τ T_step := ⟨T_dec, hDec, hvStep⟩
   have hAName : Name_d M B_α A_κ := check_name_l M (check_range_l M hZF) hStage_α.base hA
-  have hDecName : Name_d M B_α T_dec := ma_dec_rel_name_l hZF I hStage_α.base hPair hDec
+  have hDecName : Name_d M B_α T_dec := by balance [ma_dec_rel_name_l, hStage_α.base]
   have heName : Name_d M B_α e₀ := check_name_l M (check_range_l M hZF) hStage_α.base (check_empty_l hZF he₀)
   obtain_dep ⟨V_dec, hVd⟩ := name_value_l (R := R_α) (z := B_α) (U := First_generic_d M B_α R_α V_two) hDecName
   have hDec_val := ma_dec_rel_val_l hZF hStage_α.order hPair hDec hG_α e_α he_α hv_α hVd
@@ -580,7 +580,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨W', p, huW', hpW', hpGη⟩ := (hτ_R u huK).mp huR
       exact_pack ⟨u, W', p, huK, huW', hpW', (hGα_iff p).mpr ⟨hτ_Bα B_α hBα_F u W' p huW' hpW', hpGη⟩, rfl⟩
   -- 构造阶段嵌入 `ι : E_α → E_η` 验证 `Ccc_d E_α (e_α κ) V_dec`
-  have hCCC_α_base : Ccc_d M I ω B_α R_α B_α := dense_ccc_pull_l hZF hReg_emb_α hCCCη
+  have hCCC_α_base : Ccc_d M I ω B_α R_α B_α := by balance [dense_ccc_pull_l]
   let hEαZF := ZFC.models_zf_l hE_α
   let hEαKP := ZF.modelsKP hEαZF
   let J_Eα := kpair_interpretation_l E_α hE_α.1 (KP.exists_pair hEαKP)
@@ -628,7 +628,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       · obtain ⟨f_μω, hf_μω⟩ := (hκHartα.2 μ hμ.1).mp hμκ
         exact False.elim (hNotCount (ZF.exists_compositionInjection hEαZF J_Eα hB_inv.1 hf_μω))
       · obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hEαZF J_Eα (hμ.1.transitive (e_α κ) hκμ)
-        exact ZF.exists_compositionInjection hEαZF J_Eα hinc hBij.1
+        balance [ZF.exists_compositionInjection, hBij.1]
     obtain ⟨F_κA, hF_κA⟩ := hInj_κA
     -- 把反链 `A_α` 推送成 `E_η` 中的反链 `ι A_α`，再组合得 `e_η κ ↪ e_η ω` 矛盾
     have hιA_anti : Antichain_d E_η (e_η κ) R_set (e_η κ) (ι A_α) := by
@@ -657,8 +657,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     exact hκHartη.not_cardinalLessOrEqual (ZF.modelsKP (ZFC.models_zf_l hEη))
       (ZF.exists_compositionInjection (ZFC.models_zf_l hEη) J_Eη hιF hf_R)
   -- 验证 `ma_good_m` 在 `E_α` 中成立，故 `D_step = V_dec`
-  have hωEα : E_α.IsOmega (e_α ω) := image_omega_l (hEN := hE_α.1) e_α hi_α he_α hZF
-    (internal_foundation_l hStage_α.order hZF hG_α) hω (fun T => KP.difference_exists_d hEαKP T (e_α ω))
+  have hωEα : E_α.IsOmega (e_α ω) := by balance [image_omega_kp_l]
   have hPre_Vdec : Preord_d E_α (e_α κ) V_dec := by
     refine ⟨fun x hx => ?_, fun x y z hx hy hz hxy hyz => ?_⟩
     · obtain ⟨a, haκ, rfl⟩ := (he_α κ x).mp hx
@@ -680,7 +679,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     | free _ => exact hDecName
     | bound i => exact Fin.cases heName (Fin.cases hAName (fun _ => hDecName)) i
   let ξ_dec : Env E_α 3 := qenv_l hZF (top_env_l A_κ T_dec e₀) hTopN
-  have hξ_dec : Env_val_d hZF (top_env_l A_κ T_dec e₀) ξ_dec := qenv_val_l hZF (top_env_l A_κ T_dec e₀) hTopN
+  have hξ_dec : Env_val_d hZF (top_env_l A_κ T_dec e₀) ξ_dec := by balance [qenv_val_l, top_env_l]
   have heNameVal : Qval_d M B_α R_α B_α (First_generic_d M B_α R_α V_two) e₀ (e_α e₀) :=
     hv_α e₀ e₀ (check_empty_l hZF he₀)
   have hG_sat : Formula.satisfies ξ_dec (ma_good_m (.bound 1) (.bound 2) .newest) := by
@@ -695,8 +694,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨p₀, hp₀G, hFp₀⟩ :=
     (forcing_truth_l hStage_α.order hZF hG_α (ma_good_m (.bound 1) (.bound 2) .newest)
       (ma_good_m_freeClosed _ _ _ rfl rfl rfl) (top_env_l A_κ T_dec e₀) ξ_dec hξ_dec).mpr hG_sat
-  have hD_step_eq : D_step = V_dec :=
-    ma_step_rel_val_eq_l hStage_α.order hZF I hAName hDecName heName hDec hvStep hG_α hVd hD_step hp₀G hFp₀
+  have hD_step_eq : D_step = V_dec := by balance [ma_step_rel_val_eq_l, hStage_α.order]
   have hV₂_iff : ∀ c, V_two c ↔ M.mem c C_two ∧ ∃ q, Entry_d M c q F_two ∧ M.mem q D_sα ∧ G_η q := fun c => by
     refine and_congr Iff.rfl (exists_congr fun q => and_congr Iff.rfl ?_)
     constructor
@@ -1036,8 +1034,8 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         have ⟨hpB, hpGη⟩ := (hGα_iff p).mp hpGα
         have hp_below_p₀ : Below_d M B_α R_α B_α p p₀ :=
           ⟨hpB, fun he => KP.mem_irrefl_d hKP B_α (he ▸ hpB), hpp₀⟩
-        have hpforce : Eq_force_d M B_α R_α B_α p s c_ξ :=
-          eq_force_lower_l hStage_α.order hZF hsName hcξName p₀ p (hG_α.proper p₀ hp₀Gα).1 hp_below_p₀ hp₀_eq
+        have hpforce : Eq_force_d M B_α R_α B_α p s c_ξ := by
+          balance [eq_force_lower_l, (hG_α.proper p₀ hp₀Gα).1, hStage_α.order]
         obtain_dep ⟨u, hu_kp⟩ := I.total q p
         obtain_dep ⟨w, hw_kp⟩ := I.total u ξ
         have hwProd : M.mem w Prod₂ := (hProd₂ w).mpr ⟨u, (hProd₁ u).mpr ⟨q, hqD, p, hpB, hu_kp⟩, ξ, hξκ, hw_kp⟩

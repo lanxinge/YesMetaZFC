@@ -51,8 +51,7 @@ theorem dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       exact ⟨fun q hq => ⟨hq, fun eq => KP.mem_irrefl_d (ZF.modelsKP hN) _ (eq ▸ hq)⟩,
         fun q hq hz => ⟨q, ⟨hq, hz, h.1 q hq⟩, hq⟩⟩)
     ρ (fun i => names (.bound i)) hp hz
-  exact forces_mp_l hZF.1 (forces_regular_l O hZF α ρ names).1
-    (forces_regular_l O hZF dn_s.code.erase ρ names) hp hz rule hα
+  balance [forces_mp_l, (forces_regular_l O hZF α ρ names).1, forces_regular_l, hZF.1]
 
 /-- 一次在地模型中装配名称库，并证明它覆盖任意实际泛型扩张中的全部稠密集。 -/
 theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
@@ -103,7 +102,7 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     | bound i => exact Fin.cases valueq (Fin.cases valueA (fun _ => valueT)) i
   have truth : Formula.satisfies η dn_s.code.erase := by
     simp only [schema_read, dn_s]
-    exact (dense_set_sat_l E (extension_ext_l O hZF generic) η _ _ _ _).mpr dense
+    balance [Iff.mpr _ dense, dense_set_sat_l, extension_ext_l]
   obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic dn_s.code.erase dn_s.code.closed (ρ.push q) η values).mpr truth
   obtain_dep ⟨a, ha, all, eq⟩ := name_pool_patch_l O hZF dn_s ρ (Fin.cases hA (fun _ => hT))
     pool hq pool.left fallback
@@ -133,8 +132,7 @@ set_predicate Dn_family_check_d / dn_family_m (B R z A T W D) in M satisfies dn_
 @[simp] theorem dn_family_closed_l {n} (B R z A T W D : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hA : A.freeSupport = []) (hT : T.freeSupport = []) (hW : W.freeSupport = []) (hD : D.freeSupport = []) :
-    (dn_family_m B R z A T W D).FreeClosed :=
-  dn_family_m_freeClosed B R z A T W D hB hR hz hA hT hW hD
+    (dn_family_m B R z A T W D).FreeClosed := by balance [dn_family_m_freeClosed]
 
 theorem dn_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z A T W D : Term n) :
     Formula.satisfies ρ (dn_family_m B R z A T W D) ↔

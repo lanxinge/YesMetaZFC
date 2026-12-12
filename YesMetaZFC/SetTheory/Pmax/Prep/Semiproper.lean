@@ -55,8 +55,7 @@ set_predicate Sp_hull_ext_d / sp_hull_ext_m (ω κ c W R A X Y) in M using I :=
     (hω : ω.freeSupport = []) (hκ : κ.freeSupport = []) (hc : c.freeSupport = [])
     (hW : W.freeSupport = []) (hR : R.freeSupport = []) (hA : A.freeSupport = [])
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) :
-    (sp_hull_ext_m (𝒞 := 𝒞) ω κ c W R A X Y).FreeClosed :=
-  sp_hull_ext_m_freeClosed (𝒞 := 𝒞) ω κ c W R A X Y hω hκ hc hW hR hA hX hY
+    (sp_hull_ext_m (𝒞 := 𝒞) ω κ c W R A X Y).FreeClosed := by balance [sp_hull_ext_m_freeClosed]
 
 /-- 核心 `W = V_{κ+ω}` 上的半适当性：俱乐部多含 `A` 的可数壳均可保 `κ`-迹扩张捕获 `A`。 -/
 noncomputable def Sp_semiproper_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (ω κ A : M.Domain) : Prop :=
@@ -114,7 +113,7 @@ theorem sp_pow_sub_core_mem_l (hZF : M.Models ZF) {ω κ ℓ W A : M.Domain}
   have hAV₂ : M.mem A V₂ := (ZF.v_unfold_l I hZF hV₂ A).mpr ⟨s₁, V₁, h12, hV₁, fun B hBA =>
     (ZF.v_unfold_l I hZF hV₁ B).mpr ⟨s₀, V₀, h01, hV₀, fun x hxB =>
       ZF.v_ordinal_mem_l I hZF hV₀ (hA B hBA x hxB)⟩⟩
-  exact ZF.v_mono_l I hZF hV₂ hW (hLim.1.transitive.memberSubset h2ℓ) A hAV₂
+  balance [ZF.v_mono_l, hLim.1.transitive.memberSubset]
 
 /-- 给定有限集/值 `y ∈ W` 与有限序列 `s : n → W`，均落在某个有限步 `V_{κ+N}` 内。 -/
 theorem sp_v_step_mem_l (hZF : M.Models ZF) {ω κ ℓ W n s y : M.Domain}
@@ -293,7 +292,7 @@ theorem sp_core_rel_mem_l (hZF : M.Models ZF) {ω κ ℓ W F : M.Domain}
       ((ht₂ z).mp hz).elim (fun e => e ▸ haV₀) (fun e => e ▸ hbV₀)⟩
     exact (ZF.v_unfold_l I hZF hV₂ p).mpr ⟨s₁, V₁, h12, hV₁, fun z hz =>
       ((hpt z).mp hz).elim (fun e => e ▸ ht₁V₁) (fun e => e ▸ ht₂V₁)⟩⟩
-  exact ZF.v_mono_l I hZF hV₃ hW (hLim.1.transitive.memberSubset h3ℓ) F hFV₃
+  balance [ZF.v_mono_l, hLim.1.transitive.memberSubset]
 
 end CoreDefs
 
@@ -416,7 +415,7 @@ theorem selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.IsOme
               exact hC₂
             exact kpair_unique_l M hZF.1 hC₁ hC₂'⟩
           obtain_dep ⟨f_nw, hf_nw⟩ := ZF.exists_inclusionInjection hZF I (hω.transitive hKP k hk)
-          exact ZF.exists_compositionInjection hZF I hInj_rn hf_nw
+          balance [ZF.exists_compositionInjection]
         obtain_dep ⟨r', hr'H, hr'Spec⟩ := hIns r p (hS.subset r hrX) hpH hrCnt
         let ρL : Env L 3 := ((⟨fun _ => ⟨r, hS.subset r hrX⟩, fun _ => ⟨r, hS.subset r hrX⟩⟩ : Env L 1).push
           ⟨k, hS.subset k hkX⟩).push ⟨y, hS.subset y hyX⟩
@@ -515,7 +514,7 @@ theorem selem_restrict_l (hZF : M.Models ZF) {ω c₁ H₁ R₁ c₂ H₂ R₂ d
     have hne : i ≠ b := fun h => KP.mem_irrefl_d hKP b (h ▸ hi)
     exact ((hgUp.2 i v).trans ((or_iff_right fun h => hne h.1).trans ⟨And.right, fun h => ⟨hne, h⟩⟩)).symm
   have hgb : M.PairMember I b H₂ g := (hgUp.2 b H₂).mpr (Or.inl ⟨rfl, rfl⟩)
-  have ctxH : Sr_context_d I ω H₂ R₂ H₁ R₁ H₂ E₂ E₁ := sr_context_l I hM₂ hM₁ hH₂_sub hH₂_mem hE₂ hE₁
+  have ctxH : Sr_context_d I ω H₂ R₂ H₁ R₁ H₂ E₂ E₁ := by balance [sr_context_l]
   have ctxN : Sr_context_d I ω N₂ S₂ N S₁ H₂ D₂ D₁ := by
     refine ⟨fun x hx => ((hN₂ x).mp hx).1, fun x y hx₂ hy₂ => ?_, fun x hxN => ?_, hD₂, hD₁⟩
     · have hxH := ((hN₂ x).mp hx₂).2
@@ -618,8 +617,7 @@ theorem sp_club_trace_mem_l (hZFC : M.Models ZFC) {ω χ H c T d N S C X K} (hω
     (hωN : M.mem ω N) (hCN : M.mem C N)
     (hN : M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) N ω)
     (hC : Cc_club_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X C)
-    (hK : ∀ x, M.mem x K ↔ M.mem x N ∧ M.mem x X) : M.mem K C :=
-  selem_club_mem_l hZFC hω hχ hωχ hH hM hS he hωN hCN hN hC hK
+    (hK : ∀ x, M.mem x K ↔ M.mem x N ∧ M.mem x X) : M.mem K C := by balance [selem_club_mem_l]
 
 end ElementaryHelpers
 
@@ -1099,7 +1097,7 @@ theorem sp_skolem_pack_exists_l (hZFC : M.Models ZFC) {ω χ H cH RH κ ℓ W : 
       obtain_dep ⟨σ, hσAdd, hVm⟩ := (hφV m Vm).mp h
       have hσℓ : M.mem σ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨m, hm, hσAdd⟩)
       exact hHtr W hWH Vm (ZF.v_mem_l I hZF hVm hW hσℓ))
-  have hVseqH : M.mem Vseq H := ZFC.h_function_l hZFC hω hχ hωχ hH hωH hVseqFn
+  have hVseqH : M.mem Vseq H := by balance [ZFC.h_function_l]
   -- 构造基底司寇伦图并用 `indexed_choice_l` 沿内部 `ω` 递归 currying
   obtain_dep ⟨u, C, S_H, T₀, D₀, K₀, hSsk₀⟩ := ssk_exists_l I hZFC hω cH ⟨W, hWH⟩
   obtain_dep ⟨B_sp, hB_sp⟩ := ZF.exists_functionSpace hZF I D₀ H

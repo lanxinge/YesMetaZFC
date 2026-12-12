@@ -186,10 +186,10 @@ theorem Td_alphabet_d.carrier_mem_l
   have hPm : M.mem P V := v_power_mem_l I hV hδ hT hP
   have subA : M.MemberSubset A T := by
     intro z hz
-    exact Td_letter_d.mem_l ((alphabet.1 z).mp hz) transT hST
+    balance [Td_letter_d.mem_l, ((alphabet.1 z).mp hz)]
   have subB : M.MemberSubset B T := by
     intro z hz
-    exact Td_letter_d.mem_l ((alphabet.2 z).mp hz) transT hST
+    balance [Td_letter_d.mem_l, ((alphabet.2 z).mp hz)]
   exact ⟨(v_transitive_l I hV) P hPm A ((hP A).mpr subA),
     (v_transitive_l I hV) P hPm B ((hP B).mpr subB)⟩
 
@@ -209,7 +209,7 @@ theorem Td_alphabet_d.carrier_mem_rank_l
   obtain_dep ⟨β, W, hβ, hW, hPW⟩ := (ZF.v_unfold_l I hZF hV P).mp hPV
   have hSW : M.mem S W := hPW S hSP
   have hWV : M.mem W V := ZF.v_mem_l I hZF hW hV hβ
-  exact Td_alphabet_d.carrier_mem_l I hZF hV hδ hWV (v_transitive_l I hW) hSW alphabet
+  balance [Td_alphabet_d.carrier_mem_l, v_transitive_l]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -413,7 +413,7 @@ theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega
   have base : Sfm_d I ω z₀ z₀ := ⟨num_mem_l hZF.1 hω (show Num_d 0 z₀ from empty),
     Structure.IsSequenceOfLength.empty I empty,fun _ _ h => h.elim fun p hp => (empty p hp.2).elim⟩
   let φ : Formula 1 5 := td_pending_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have closed : φ.FreeClosed := td_pending_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [td_pending_m_freeClosed, Eq.refl]
   let slots : Fin 5 → M.Domain := fun i => [σ 0,σ 1,σ 2,e,j].get i
   have bounded : ∀ i, M.mem (slots i) b := Fin.cases (bound 0) (Fin.cases (bound 1)
     (Fin.cases (bound 2) (Fin.cases (nb e he) (Fin.cases (nb j hj) (fun i => Fin.elim0 i)))))

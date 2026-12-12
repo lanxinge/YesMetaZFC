@@ -40,13 +40,10 @@ private theorem binary_result (tag : Nat) (atomic : Bool) (table : List Nat) (le
     (SchemaRename.formula table (.node tag [left, right])).map treeValue = some (nodeValue tag [a, b]) := by
   obtain ⟨leftOut, hLeft, rfl⟩ := Option.map_eq_some_iff.mp ha
   obtain ⟨rightOut, hRight, rfl⟩ := Option.map_eq_some_iff.mp hb
+  refine Option.map_eq_some_iff.mpr ⟨.node tag [leftOut, rightOut] , ?_, rfl⟩
   cases atomic
-  · rcases hTag with rfl | rfl | rfl | rfl
-    all_goals simp only [Bool.false_eq_true, ite_false] at hLeft hRight
-    all_goals rw [SchemaRename.formula.eq_def]; simp [hLeft, hRight]
-  · rcases hTag with rfl | rfl | rfl
-    all_goals simp only [ite_true] at hLeft hRight
-    all_goals rw [SchemaRename.formula.eq_def]; simp [hLeft, hRight]
+  · exact binary_success tag table left right leftOut rightOut hTag hLeft hRight
+  · exact atom_success tag table left right leftOut rightOut hTag hLeft hRight
 
 private theorem unary_result (tag : Nat) (binder : Bool) (table : List Nat) (cutoff : Nat)
     (body : Tree) (out : Nat)
@@ -54,9 +51,8 @@ private theorem unary_result (tag : Nat) (binder : Bool) (table : List Nat) (cut
     (hBody : (SchemaRename.formula (lifted (if binder then cutoff + 1 else cutoff) table) body).map treeValue = some out) :
     (SchemaRename.formula (lifted cutoff table) (.node tag [body])).map treeValue = some (nodeValue tag [out]) := by
   obtain ⟨bodyOut, hRun, rfl⟩ := Option.map_eq_some_iff.mp hBody
-  rcases hTag with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  all_goals simp only [Bool.false_eq_true, ite_false, ite_true, lifted] at hRun
-  all_goals rw [SchemaRename.formula.eq_def]; simp [hRun]
+  exact Option.map_eq_some_iff.mpr ⟨.node tag [bodyOut] ,
+    unary_success tag binder table cutoff body bodyOut hTag hRun, rfl⟩
 
 private theorem binary_number_matched (tag : Nat) (atomic : Bool) (table : List Nat) (cutoff : Nat)
     (input : Tree) (output : Nat) (values : Fin 6 → Nat)
@@ -77,8 +73,8 @@ private theorem binary_number_matched (tag : Nat) (atomic : Bool) (table : List 
       Rejection rules (numberRow (if atomic then 3 else 2) table cutoff child out) := by
     intro child out hSize hFail
     cases atomic
-    · exact ih cutoff child out hSize hFail
-    · exact term_number_reject table cutoff child out hFail
+    · balance [ih]
+    · balance [term_number_reject]
   by_cases hLeftRun : ((if atomic then SchemaRename.term else SchemaRename.formula)
       (lifted cutoff table) left).map treeValue = some (values 4)
   · refine ⟨SchemaObjectGraph.node (n := 6) (if atomic then 3 else 2) [.var 0, .var 1, .var 3, .var 5] ,
@@ -89,7 +85,7 @@ private theorem binary_number_matched (tag : Nat) (atomic : Bool) (table : List 
     intro hRightRun
     apply hBad
     rw [h.2.2.2]
-    exact binary_result tag atomic _ _ _ _ _ hTag hLeftRun hRightRun
+    balance [binary_result]
   · refine ⟨SchemaObjectGraph.node (n := 6) (if atomic then 3 else 2) [.var 0, .var 1, .var 2, .var 4] ,
       List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue (if atomic then 3 else 2) [values 0, values 1, values 2, values 4])
@@ -114,7 +110,7 @@ private theorem unary_number_matched (tag : Nat) (binder : Bool) (table : List N
     intro hGood
     apply hBad
     rw [h.2.2.2]
-    exact unary_result tag binder table cutoff body (values 3) hTag hGood
+    balance [unary_result]
   have hReject := ih (if binder then cutoff + 1 else cutoff) body (values 3) (by simp; omega) hFail
   refine ⟨SchemaObjectGraph.node (n := 4) 2
     [.var 0, if binder then .succ (.var 1) else .var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
@@ -135,7 +131,7 @@ theorem formula_number_reject (table : List Nat) (cutoff : Nat) (input : Tree) (
       (SchemaRename.formula (lifted nextCutoff table) child).map treeValue ≠ some childOut →
       Rejection rules (numberRow 2 table nextCutoff child childOut) := by
     intro nextCutoff child childOut _ hChild
-    exact formula_number_reject table nextCutoff child childOut hChild
+    balance [formula_number_reject]
   rw [rulesFor_two] at hRule
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -144,22 +140,22 @@ theorem formula_number_reject (table : List Nat) (cutoff : Nat) (input : Tree) (
       [values 0, values 1, nodeValue 0 [] , nodeValue 0 []]).mp hHead |>.2
     simp only [List.cons.injEq, and_true] at h
     have hInput := treeValue_node_zero h.2.2.1
-    exact False.elim (hBad (by rw [hInput, h.2.2.2, SchemaRename.formula.eq_def]; rfl))
+    exact False.elim (hBad (by rw [hInput, h.2.2.2]; rfl))
   · have h := (nodeValue_eq_iff 2 2 [listValue table, cutoff, treeValue input, output]
       [values 0, values 1, nodeValue 1 [] , nodeValue 1 []]).mp hHead |>.2
     simp only [List.cons.injEq, and_true] at h
     have hInput := treeValue_node_zero h.2.2.1
-    exact False.elim (hBad (by rw [hInput, h.2.2.2, SchemaRename.formula.eq_def]; rfl))
-  · exact binary_number_matched 2 true table cutoff input output values (by simp) hHead hBad ih
-  · exact binary_number_matched 3 true table cutoff input output values (by simp) hHead hBad ih
-  · exact unary_number_matched 4 false table cutoff input output values (by simp) hHead hBad ih
-  · exact binary_number_matched 5 false table cutoff input output values (by simp) hHead hBad ih
-  · exact binary_number_matched 6 false table cutoff input output values (by simp) hHead hBad ih
-  · exact binary_number_matched 7 false table cutoff input output values (by simp) hHead hBad ih
-  · exact binary_number_matched 8 false table cutoff input output values (by simp) hHead hBad ih
-  · exact unary_number_matched 9 true table cutoff input output values (by simp) hHead hBad ih
-  · exact unary_number_matched 10 true table cutoff input output values (by simp) hHead hBad ih
-  · exact binary_number_matched 11 true table cutoff input output values (by simp) hHead hBad ih
+    exact False.elim (hBad (by rw [hInput, h.2.2.2]; rfl))
+  · balance [binary_number_matched 2 true (hTag := by simp)]
+  · balance [binary_number_matched 3 true (hTag := by simp)]
+  · balance [unary_number_matched 4 false (hTag := by simp)]
+  · balance [binary_number_matched 5 false (hTag := by simp)]
+  · balance [binary_number_matched 6 false (hTag := by simp)]
+  · balance [binary_number_matched 7 false (hTag := by simp)]
+  · balance [binary_number_matched 8 false (hTag := by simp)]
+  · balance [unary_number_matched 9 true (hTag := by simp)]
+  · balance [unary_number_matched 10 true (hTag := by simp)]
+  · balance [binary_number_matched 11 true (hTag := by simp)]
 termination_by sizeOf input
 
 theorem run_number_reject (target : Nat) (table : List Nat) (input : Tree) (output : Nat)
@@ -184,7 +180,7 @@ theorem run_number_reject (target : Nat) (table : List Nat) (input : Tree) (outp
   · refine ⟨SchemaObjectGraph.node (n := 4) 4 [.var 0, .var 1] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 4 [values 0, values 1])
     rw [← h.1, ← h.2.1]
-    exact valid_reject target table (Bool.eq_false_iff.mpr hValid)
+    balance [valid_reject, Bool.eq_false_iff.mpr]
 
 theorem negative_number (target : Nat) (table : List Nat) (input : Tree) (output : Nat)
     (h : (SchemaRename.run target table input).map treeValue ≠ some output) :

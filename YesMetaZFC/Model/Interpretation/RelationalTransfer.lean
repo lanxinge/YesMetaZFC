@@ -64,7 +64,6 @@ theorem transfer_covered (source : Expansion I ℳ) (hSource : Realizes source)
     (hCovered : formulaCovered fc rc body = true) (args : Values source.model.Carrier free) :
     body.satisfies (templateEnv args : Env source.model [] free) ↔
       body.satisfies (templateEnv args : Env target.model [] free) := by
-  exact transfer_regraph I functions relations source hSource target hTarget body
-    (openFormula_congr I functions relations fc rc hFunctions hRelations body hCovered) args
+  balance [transfer_regraph, openFormula_congr]
 
 end YesMetaZFC.Automation.RelationalTranslation

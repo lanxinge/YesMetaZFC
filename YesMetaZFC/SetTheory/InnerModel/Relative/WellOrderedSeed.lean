@@ -40,8 +40,7 @@ theorem la_wellordered_seed_choice_l {S μ f : M.Domain} (hS : M.TransitiveSet S
     let a : H.Domain := ⟨α,ha_ordinal_l Z false A lev.1⟩
     obtain ⟨Y₀,hY₀⟩ := ja_value_exists_l (M := H) t native a
     have out := ja_value_image_l (M := H) (N := M) Subtype.val vi vf (S := t) (α := a) (Y := Y₀) hY₀
-    have eq : Y₀.val = Y := ja_value_unique_l (M := M) S (ZF.models_kpi_l Z)
-      (a := α) (X := Y₀.val) (Y := Y) out lev.2
+    have eq : Y₀.val = Y := by balance [ja_value_unique_l, ZF.models_kpi_l, lev.2]
     exact ha_trans_l Y₀.property (eq.symm ▸ hx)
   rw [Structure.satisfiesSentence_iff]
   intro g

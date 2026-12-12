@@ -244,9 +244,9 @@ theorem Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co_pm
     exact ⟨v,tag,tr,sm,cone⟩
   · change ∀ i r Q G, Rd_entry_d i r (e C) → Rd_entry_d i Q (e Qs) → Rd_entry_d i G (e Gs) → _
     intro i r Q G ir iq ig
-    obtain_dep ⟨i,r,ir₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full ir
-    obtain_dep ⟨i',Q,iq₀,eqQ,rfl⟩ := cl_image_entry_pull_l K k e ei full iq
-    obtain_dep ⟨i'',G,ig₀,eqG,rfl⟩ := cl_image_entry_pull_l K k e ei full ig
+    obtain_dep ⟨i,r,ir₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ir
+    obtain_dep ⟨i',Q,iq₀,eqQ,rfl⟩ := image_entry_pull_l k K.1 e ei full iq
+    obtain_dep ⟨i'',G,ig₀,eqG,rfl⟩ := image_entry_pull_l k K.1 e ei full ig
     have iq₀ : Rd_entry_d i Q Qs := ei eqQ ▸ iq₀
     have ig₀ : Rd_entry_d i G Gs := ei eqG ▸ ig₀
     obtain_dep ⟨v,tag,tr,sm,cone,count⟩ := rows i r Q G ir₀ iq₀ ig₀

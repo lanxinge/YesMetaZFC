@@ -37,7 +37,7 @@ theorem co_large_slice_generic_l {ω μ σ θ H c S Q R z b : M.Domain}
   refine ⟨small_strong_limit_l O CM g hw (below wσ) (below μσ) size bg e ei ef ev strong,
     small_cofinality_l O CM g hw wσ μσ size bg e ei ef ev cf,fun x => (get x).trans ⟨?_,?_⟩⟩
   · rintro ⟨t,tH,tx⟩
-    exact hmem_value_l O Z g bg lim.1 ((layer t).mp tH) tx e ei ef ev
+    balance [hmem_value_l, ((layer t).mp tH), lim.1]
   · rintro ⟨A,τ,tA,τθ,F,hF⟩
     obtain ⟨a,aθ,rfl⟩ := (ef θ τ).mp τθ
     have aH := ZF.h_ordinal_l I Z lim layer aθ
@@ -134,7 +134,7 @@ theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
   let r (i : Fin n) := co_large_arg_m (a i) (c i) (u 2) (u 4) (u 8)
   let α : Formula 1 (10+(n+n)) := .conj (co_large_slice_data_m u) (co_large_args_m r)
   let φ : Formula 1 (n+1) := lr_rel_m ψ (.bound 0) (fun i => .bound i.succ)
-  have closed : φ.FreeClosed := lr_rel_closed_l _ ψc _ _ rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   have pre i : (u i).eval ρ = head i := by simp only [u,ρ,Term.eval_bound,Fin.addCases_left]
   have h₂ : (u 2).eval ρ = σ := pre 2
   have h₄ : (u 4).eval ρ = H := pre 4
@@ -173,8 +173,7 @@ theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
     have wσ' := (image_member_l e ei ef).mpr wσ
     have wθ : E.mem (e w) (e θ₀) := (cf'.minimal (lim.hasCofinalOrdinalSequence_self ZE J)).elim
       (fun eq => eq ▸ wσ') (fun lt => lim.1.transitive (e σ₀) lt (e w) wσ')
-    have ow := image_omega_l (hEN := ZE.1) e ei ef ZN (internal_foundation_l O' ZN g) hw
-      (fun A => KP.difference_exists_d (ZF.modelsKP ZE) A (e w))
+    have ow := image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have wY := ZF.h_ordinal_l J ZE lim layer' wθ
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨⟨e w,wY⟩⟩
     let L := rt_model_l (M := E) Y ny

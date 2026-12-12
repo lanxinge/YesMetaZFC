@@ -69,6 +69,7 @@ theorem Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ : M.Domain}
     code := closedₛ at_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) .newest (.bound 8) (.bound 9) (.bound 10) }
   have read (p : (rt_model_l Z hz).Domain) : φ.denote ρ p ↔ ∃ n, At_node_d I ω A R B S e τ n p.val := by
+    simp only [φ, UnarySchema.read_open]
     apply (at_node_relative_l (ZF.modelsKP hZF) source.transitive hz (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest (.bound 8) (.bound 9) (.bound 10)).trans
     exact exists_congr fun n => ⟨fun ⟨hn, hf, coh, pre, el⟩ => ⟨hn, hf, coh, pre,
@@ -188,8 +189,7 @@ theorem Ep_source_d.countable_membership_l {ω κ K Z W c d A R B S τ ι j : M.
     (hι : M.IsSetInjectionFromTo I ι A ω) (hj : Smap_d I ω c d A B j)
     (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j) :
     ∃ k η, M.mem k Z ∧ M.mem η Z ∧ Smap_d I ω c d A B k ∧ M.IsSetInjectionFromTo I η k ω ∧
-      ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y k :=
-  source.countable_embedding_l hZF branches hA (source.membership_relation_l hZF hA hm)
-    hB (source.membership_relation_l hZF hB hn) hτ hιZ hm.1 hn.1 hι hj hτj
+      ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y k := by
+  balance [source.countable_embedding_l, source.membership_relation_l, hm.1, hn.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

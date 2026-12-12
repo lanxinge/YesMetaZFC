@@ -67,10 +67,10 @@ theorem bp_inc_image_l {A n s : M.Domain} (hs : M.IsSetFunctionFromTo I s n A)
   have hsN := image_function_l (hEN := zN.1) (hPN := KP.exists_pair (ZF.modelsKP zN)) e ei ef hs
   constructor
   · intro inc
-    refine ⟨⟨⟨image_ord_l z zN e ei ef hn,hsN.1,hsN.2.1⟩,?_⟩,?_⟩
+    refine ⟨⟨⟨(image_ordinal_kp_iff_l e ei ef (ZF.modelsKP z) (ZF.modelsKP zN)).mp hn,hsN.1,hsN.2.1⟩,?_⟩,?_⟩
     · intro i _ x ix
       obtain_dep ⟨j,y,jy,_,rfl⟩ := (image_entries_l e ef hs.1.1 i x).mp ix
-      exact image_ord_l z zN e ei ef (hA y (hs.output_mem_of_pairMember jy))
+      exact (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP z) (ZF.modelsKP zN)).mp (hA y (hs.output_mem_of_pairMember jy))
     · intro i hi j hj ij x y ix jy
       obtain_dep ⟨a,c,ac,rfl,rfl⟩ := (image_entries_l e ef hs.1.1 i x).mp ix
       obtain_dep ⟨b,d,bd,rfl,rfl⟩ := (image_entries_l e ef hs.1.1 j y).mp jy

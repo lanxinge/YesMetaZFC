@@ -80,7 +80,7 @@ theorem cl_ns_raw_functions_l {ω Ω C γ π J Q R : M.Domain} {U : M.Domain →
     let r : Fin 4 → Nu_rep_m I Ω := Fin.cases s (Fin.cases u (Fin.cases v fun _ => gr))
     let ρ : Env N 4 := ⟨fun i => nu_pred_class_l I hU (r i),fun _ => nu_pred_class_l I hU u⟩
     let φ : Formula 1 4 := cl_otp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-    have fc : φ.FreeClosed := cl_otp_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+    have fc : φ.FreeClosed := by balance [cl_otp_m_freeClosed, Eq.refl]
     have sat := (nu_pred_project_l hU CM φ fc r ρ (fun _ => rfl) Ω).mpr (by
       refine ⟨Ω,hU.top,?_⟩
       intro i hi
@@ -287,7 +287,7 @@ theorem cl_ns_em_labels_l {ω Ω ℓ : M.Domain} {U : M.Domain → Prop} (hU : N
       · exact Or.inl ((head q).mpr ⟨x,h.1,h.2⟩)
       · exact Or.inr ⟨k,(nat k).mpr ⟨n,hn,nk⟩,hq⟩
   · rintro x y q r (⟨hx,xq⟩ | ⟨n,hn,k,nk,hx,qk⟩) (⟨hy,yr⟩ | ⟨m,hm,l,ml,hy,rl⟩)
-    · exact nu_pred_image_member_l I hU xq yr
+    · balance [nu_pred_image_member_l]
     · exact ⟨fun _ => ZF.ordinalAddition_left_member_mem_value Z I oΩ (ow.mem hm) hx hy,fun _ =>
         ZF.ordinalAddition_left_member_mem_value nZ J oa (nw₀.mem ((nat l).mpr ⟨m,hm,ml⟩)) ((head q).mpr ⟨x,hx,xq⟩) rl⟩
     · exact ⟨fun h => (ZF.ordinalAddition_value_not_mem_left_member nZ J oa (nw₀.mem ((nat k).mpr ⟨n,hn,nk⟩))

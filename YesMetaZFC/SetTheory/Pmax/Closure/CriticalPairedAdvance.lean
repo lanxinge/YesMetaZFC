@@ -55,7 +55,7 @@ theorem cl_ulam_restrict_l {ω Ω J D : M.Domain} (hw : M.IsOmega ω)
   · intro i j A B ia jb ne x xA xB
     obtain_dep ⟨U,iu,readA⟩ := read i A ia
     obtain_dep ⟨W,jw,readB⟩ := read j B jb
-    exact dis i j U W iu jw ne x ((readA x).mp xA).1 ((readB x).mp xB).1
+    balance [dis, ((readA x).mp xA).1, ((readB x).mp xB).1]
 
 /-- 原根、(E1) 的规范双射和两个调度集来自同一个实际不可分辨元枚举。
     后继阶段的旧伙伴由实际逆函数唯一读出。 -/
@@ -114,8 +114,7 @@ theorem cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS : M.Domain}
     exact ((pair a b).mp ab).2.1
   · intro a ha
     obtain_dep ⟨Y,lev,cut,ny,native⟩ := levels a ((Cread a).mp ha).1
-    exact cl_root_point_l CM wf hw hΩ zero root iter code tc.1 (tc.1 B tc.2.1 x ((single x).mpr rfl)) smallS
-      (club.1.1 a ha) lev cut native
+    balance [cl_root_point_l, (tc.1 B tc.2.1 x ((single x).mpr rfl)), (club.1.1 a ha), tc.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_CriticalPairedSchedule

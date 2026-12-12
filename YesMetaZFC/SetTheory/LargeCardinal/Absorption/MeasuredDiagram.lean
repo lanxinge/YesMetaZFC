@@ -134,7 +134,7 @@ theorem nm_range_diagram_l
     obtain_dep ⟨ex,er⟩ := smdl_unique_l I mc.1 mx
     obtain ⟨ey,es₀⟩ := smdl_unique_l I md.1 my
     subst X' R' Y' S'
-    exact nm_range_factor_l Z es et sa tb (included i j A B₀ ij ia jb)
+    balance [nm_range_factor_l, (included i j A B₀ ij ia jb)]
   have gtotal p (hp : M.mem p T) : ∃ f, χ.denote θ p f := by
     obtain_dep ⟨i,j,pair⟩ := order.relation p hp
     have ij : Rd_entry_d i j T := ⟨p,pair,hp⟩

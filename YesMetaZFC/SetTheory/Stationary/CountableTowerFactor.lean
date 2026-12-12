@@ -170,7 +170,7 @@ theorem ct_factor_witness_l {n : Nat} (φ : Formula 0 (n+1)) (closed : φ.FreeCl
     funext (Fin.cases (motive := fun i => ct_factor_rep_l Z (t i) = u i) rfl (fun _ => rfl))
   have lifted : Ft_holds_d Z φ u o := by
     rw [← eq]
-    exact (ct_factor_holds_l Z lowOrder low highOrder high hω rank carrier full φ closed t o).mp hw
+    balance [Iff.mp, ct_factor_holds_l]
   exact ⟨ft_class_l Z lowOrder low w,
     (ft_los_l hZFC hω upper (Ft_carrier_d.refines_l _ full) highOrder high φ closed u
       (η.push (ft_class_l Z highOrder high (ct_factor_rep_l Z w))) (Fin.cases rfl img) o).mpr lifted⟩
@@ -193,7 +193,7 @@ theorem ct_factor_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClo
         change ft_member_d Z highOrder high (η.bound i) (η.bound j) ↔
           ft_member_d Z lowOrder low (ρ.bound i) (ρ.bound j)
         rw [map i,map j]
-        exact ct_factor_member_l Z lowOrder low highOrder high hω rank carrier full (ρ.bound i) (ρ.bound j)
+        balance [ct_factor_member_l]
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
   case neg φ ih => exact not_congr (ih closed ρ η map)
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η map) (jh closed.2 ρ η map)

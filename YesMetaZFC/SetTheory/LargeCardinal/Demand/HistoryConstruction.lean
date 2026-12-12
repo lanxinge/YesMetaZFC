@@ -405,6 +405,6 @@ theorem td_histories_l (p : Tg_params_d M.Domain) {X : M.Domain} (hω : M.IsOmeg
   obtain_dep ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨F, L, space, fun f => (sep f).trans (and_congr Iff.rfl ?_)⟩
   apply (UnarySchema.read_open _ _ ρ f).trans
-  exact td_check_sat_l hZF (ρ.push f) q (.bound 1) .newest
+  balance [td_check_sat_l, ρ.push]
 
 end YesMetaZFC.SetTheory.LargeCardinal

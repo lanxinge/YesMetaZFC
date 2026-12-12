@@ -55,7 +55,7 @@ theorem self_implication {σ : Signature.{u, v, w}}
           (.imp formula formula))) :=
     logical_axiom
       (.implication_distribution formula (.imp formula formula) formula)
-  exact modus_ponens hSecond (modus_ponens hFirst hDistribution)
+  balance [modus_ponens, (modus_ponens hFirst hDistribution)]
 
 /-- 已证公式可加入一个无关前件。 -/
 theorem weakening {σ : Signature.{u, v, w}}
@@ -214,8 +214,7 @@ theorem cut {σ : Signature.{u, v, w}}
     {middle conclusion : OpenFormula σ free}
     (hMiddle : Derives T Γ middle)
     (hConclusion : Derives T (middle :: Γ) conclusion) :
-    Derives T Γ conclusion :=
-  modus_ponens hMiddle (deduction hConclusion)
+    Derives T Γ conclusion := by balance [modus_ponens, deduction]
 
 /-- 局部上下文沿成员包含关系弱化。 -/
 theorem context_weaken {σ : Signature.{u, v, w}}
@@ -232,9 +231,7 @@ theorem context_weaken {σ : Signature.{u, v, w}}
       have hTail : Derives T Δ (.imp assumption formula) :=
         ih (fun candidate hMem =>
           hSubset candidate (List.mem_cons_of_mem assumption hMem)) hDerives
-      exact modus_ponens
-        (assumption_of_mem (hSubset assumption List.mem_cons_self))
-        hTail
+      balance [modus_ponens, assumption_of_mem, hSubset, List.mem_cons_self]
 
 /-- 在上下文头部加入一个假设。 -/
 theorem context_weaken_cons {σ : Signature.{u, v, w}}
@@ -311,8 +308,7 @@ theorem monotone {σ : Signature.{u, v, w}}
     (hTheory : Theory.Extends U T)
     (hContext : ∀ candidate, candidate ∈ Γ → candidate ∈ Δ)
     (hDerives : Derives T Γ formula) :
-    Derives U Δ formula :=
-  context_weaken hContext (theory_weaken hTheory hDerives)
+    Derives U Δ formula := by balance [context_weaken, theory_weaken]
 
 /-- 空理论、空上下文中的逻辑定理可用于任意理论和上下文。 -/
 theorem of_empty {σ : Signature.{u, v, w}}
@@ -344,8 +340,7 @@ theorem multi_cut {σ : Signature.{u, v, w}}
         simpa [List.cons_append] using hConclusion
       apply ih
       · intro formula hFormula
-        exact hPremises formula
-          (List.mem_cons_of_mem head hFormula)
+        balance [hPremises, List.mem_cons_of_mem]
       · exact hAfterHead
 
 /-- 把一组前提证明接到带独立右上下文的结论证明前。 -/

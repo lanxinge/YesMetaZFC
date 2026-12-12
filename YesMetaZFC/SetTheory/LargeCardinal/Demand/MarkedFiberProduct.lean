@@ -143,8 +143,7 @@ theorem Td_sync_tree_d.fiber_product_l
     exact (tab.function.1.2 h Q R tQ hR) ▸ vQ
   refine ⟨T',base,?_,?_⟩
   · intro n b w a h R nw fb fw fa zip wT fh read₀ hR
-    exact exact_node n b w a h R nw fb fw fa zip wT
-      (mark_eq (fn0_function_l kp fw) (fn0_function_l kp fh) read₀) hR
+    balance [exact_node, mark_eq, fn0_function_l]
   intro w x h k fw cols
   have mm := mark_eq fw cols.mark (fun i u => ⟨fun iu => by
     have iw := cols.mark.input_mem_of_pairMember iu

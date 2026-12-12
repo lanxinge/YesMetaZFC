@@ -32,7 +32,7 @@ theorem Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_c
   let e : W.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I P.src P.transitive
-  have pull {G : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e G)) := cl_image_entry_pull_l K P.kpD e ei full ab
+  have pull {G : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e G)) := image_entry_pull_l P.kpD K.1 e ei full ab
   obtain_dep ⟨q',P',eD,eK,eJ,ea⟩ := h.condition_l CM wω zz wf hw chain dom roots
   refine_pack ⟨q',P',eD,eK,eJ,ea,?_⟩
   intro i p ip Q₀

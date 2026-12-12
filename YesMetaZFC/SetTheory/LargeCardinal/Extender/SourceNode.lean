@@ -126,10 +126,10 @@ theorem It_local_d.branch_l {ω κ K X R K' Y R' L F P J O Z A p T S q c C W d N
       intro H sub ne
       obtain_dep ⟨x, hx, minimal⟩ := wfX H (fun x hx => source.transitive B hB x (sub x hx)) ne
       exact ⟨x, hx, fun y hy hyx => minimal y hy ((restriction y x (sub y hy) (sub x hx)).mp hyx)⟩
-    exact wf_no_desc_l hZF source.omega wfB fv dv
+    balance [wf_no_desc_l, source.omega]
   have wfN := (wf_quotient_l hZF (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) onto
     (fun x y u v hx hy => (rel x y u v hx hy).symm)).mpr wf
-  exact sb_bad_branch_l hZF source.omega hN algebra wfN targetRel
+  balance [sb_bad_branch_l, source.omega]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

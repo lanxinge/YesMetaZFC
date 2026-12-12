@@ -158,8 +158,7 @@ theorem row_step_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} {S : H
     have ot := D.entry 0 n
     change H.PairMember I (v n) (v (GhSyntax.tag n)) (g 0) at ot
     rw [tag] at ot
-    exact row_insert_l Z hk (D.numeral k) ot
-      (D.entry 1 n) (D.entry 2 n) child read
+    balance [row_insert_l, D.numeral, D.entry]
 
 theorem test_separation_l (Z : H.Models ZF) (k : Nat) (l r A B : H.Domain) :
     ∃ S, ∀ b, H.mem b E → (H.mem b S ↔ Test_d I k g X R E z f l r A B b) := by

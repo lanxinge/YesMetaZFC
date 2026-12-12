@@ -42,8 +42,7 @@ def related {parameterCount depth : Nat} (relation : BinarySchema parameterCount
 @[simp] theorem related_freeClosed_of_closed
     {parameterCount depth : Nat} (relation : BinarySchema parameterCount) (parameters : TermVector parameterCount depth) (left right : Term depth)
     (hParameters : parameters.FreeClosed) (hLeft : left.freeSupport = []) (hRight : right.freeSupport = []) :
-    (related relation parameters left right).FreeClosed := by
-  exact relation.instantiate_freeClosed parameters left right hParameters hLeft hRight
+    (related relation parameters left right).FreeClosed := by balance [relation.instantiate_freeClosed]
 @[simp] theorem related_membership {depth : Nat} (left right : Term depth) :
     related RelationSchema.membership TermVector.empty left right =
       .mem left right := by

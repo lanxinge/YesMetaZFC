@@ -103,8 +103,8 @@ theorem collapse_iso (hℳ : Theory.Models ℳ theory) {relation carrier ordinal
     obtain_dep ⟨input,hPair⟩ := (hRange output).mp hOutput
     exact ⟨input,(hFunction.2.1 input).mpr ⟨output,hPair⟩,hPair⟩
   · intro left right hLeft hRight
-    exact hFunction.relation_iff_mem (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hOrder
-      (application_member hℳ hMap hLeft) (application_member hℳ hMap hRight)
+    balance [hFunction.relation_iff_mem, (project_modelsZF hℳ), (application_member hℳ hMap hLeft),
+      (application_member hℳ hMap hRight)]
 
 noncomputable def preimageCondition : Formula S [] [s,s,s] := Nonlogical.BasicSetTheory.membership_formula
   (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there .here)) (.fvar .here)) (.fvar (.there (.there .here)))

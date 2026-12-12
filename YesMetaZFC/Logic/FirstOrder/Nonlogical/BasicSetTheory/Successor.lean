@@ -122,8 +122,7 @@ derive_theory_subset extensionality_theory ⊆ successor_operator_theory
       successor_spec (source.weakenFree introduced)
         (candidate.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact successor_spec_renameMapped
-    (VariableRenaming.weaken introduced) source candidate
+  balance [successor_spec_renameMapped, VariableRenaming.weaken]
 
 /-- 文献后继成员条件与现代析取条件在对象经典逻辑中等价。 -/
 theorem successor_paper_condition_iff_member_condition
@@ -185,9 +184,8 @@ theorem binary_union_singleton_condition_iff_successor_condition
           (assumption := binary_union_member_condition
             source singleton element)
           hSingletonAt)
-      exact FirstOrder.Derives.disj_intro_left
-        (FirstOrder.Derives.iff_elim_left hSingletonAt'
-          (FirstOrder.Derives.assumption List.mem_cons_self))
+      balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.iff_elim_left,
+        FirstOrder.Derives.assumption, List.mem_cons_self]
   · have hCases :
         successor_member_condition element source :: Δ ⊢ₘ[T]
           (element ≐ₘ source) ∨ₘ (element ∈ₘ source) := by
@@ -199,9 +197,8 @@ theorem binary_union_singleton_condition_iff_successor_condition
         (FirstOrder.Derives.context_weaken_cons
           (assumption := successor_member_condition element source)
           hSingletonAt)
-      exact FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.iff_elim_right hSingletonAt'
-          (FirstOrder.Derives.assumption List.mem_cons_self))
+      balance [FirstOrder.Derives.disj_intro_right, FirstOrder.Derives.iff_elim_right,
+        FirstOrder.Derives.assumption, List.mem_cons_self]
     · exact FirstOrder.Derives.disj_intro_left
         (FirstOrder.Derives.assumption List.mem_cons_self)
 
@@ -283,11 +280,7 @@ theorem successor_witness_spec_derives
       successor_spec source replacement := by
   unfold successor_spec membership_specification
   rw [Formula.instantiateFreeTop_forallFreeTop]
-  simp [successor_member_condition, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop]
+  simp only [subst_free, successor_member_condition]
 
 /-- 每个集合都有一个由既有配对与二元并构造出的后继。 -/
 theorem successor_exists_derives
@@ -335,11 +328,8 @@ theorem successor_paper_exists_iff_exists
 theorem successor_paper_exists_derives
     {free : SetContext} {Γ : Context signature free}
     (source : SetOpenTerm free) :
-    Γ ⊢ₘ[successor_base_theory] successor_paper_exists source :=
-  FirstOrder.Derives.iff_elim_right
-    (successor_paper_exists_iff_exists
-      (T := successor_base_theory) (Γ := Γ) source)
-    (successor_exists_derives (Γ := Γ) source)
+    Γ ⊢ₘ[successor_base_theory] successor_paper_exists source := by
+  balance [FirstOrder.Derives.iff_elim_right, successor_paper_exists_iff_exists, successor_exists_derives]
 
 /-- 同一源集合的两个文献后继候选必相等。 -/
 theorem successor_paper_unique
@@ -362,26 +352,13 @@ theorem successor_definition_instance_derives
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[successor_operator_theory]
       successor_definition_instance source := by
-  let body : SetOpenFormula [SetSort.set] :=
-    successor_definition_instance
-      (.fvar .here : SetOpenTerm [SetSort.set])
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons source VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[successor_operator_theory]
-        Formula.fromSentence successor_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, successor_definition_axiom,
-    successor_definition_instance, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := successor_operator_theory) (Γ := Γ)
+    (successor_definition_instance
+      (.fvar .here : SetOpenTerm [SetSort.set]))
+    (.cons source .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, successor_definition_instance] using hInstance
 
 /-- 后继函数项按定义等于规范见证。 -/
 theorem successor_term_eq_witness_derives
@@ -451,9 +428,8 @@ theorem successor_term_membership_iff
     (source element : SetOpenTerm free) :
     Γ ⊢ₘ[successor_operator_theory]
       (element ∈ₘ Sₘ(source)) ↔ₘ
-        successor_member_condition element source :=
-  successor_spec_membership_iff source Sₘ(source) element
-    (successor_term_spec_derives (Γ := Γ) source)
+        successor_member_condition element source := by
+  balance [successor_spec_membership_iff, successor_term_spec_derives]
 
 /-- 每个集合属于自己的后继。 -/
 theorem mem_successor_self
@@ -503,7 +479,7 @@ theorem successor_eq_iff_spec
     dsimp [body] at hTransport
     rw [successor_spec_instantiateTop_context,
       successor_spec_instantiateTop_context] at hTransport
-    exact FirstOrder.Derives.iff_elim_right hTransport hTermSpec
+    balance [FirstOrder.Derives.iff_elim_right]
   · let Δ : Context signature free := successor_spec source candidate :: Γ
     have hCandidate : Δ ⊢ₘ[successor_operator_theory]
         successor_spec source candidate :=
@@ -527,8 +503,7 @@ theorem successor_eq_iff_paper_spec
   have hModern := successor_eq_iff_spec (Γ := Γ) source candidate
   have hPaperModern := successor_paper_spec_iff_spec
     (T := successor_operator_theory) (Γ := Γ) source candidate
-  exact Metatheory.Derives.iff_trans hModern
-    (Metatheory.Derives.iff_symm hPaperModern)
+  balance [Metatheory.Derives.iff_trans, Metatheory.Derives.iff_symm]
 
 /-- 已证明的集合等式可直接提升为后继函数项等式。 -/
 theorem successor_term_congr_of_equality
@@ -548,8 +523,7 @@ theorem successor_term_congr
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[T] (left ≐ₘ right) ⟶ₘ (Sₘ(left) ≐ₘ Sₘ(right)) := by
   apply FirstOrder.Derives.imp_intro
-  exact successor_term_congr_of_equality left right
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [successor_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 源集合等式可运输同一个候选对象的后继等式。 -/
 theorem successor_eq_transport

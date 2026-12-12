@@ -111,8 +111,8 @@ theorem em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : E
   have values' : Env_val_d hN (@image_env_l M N e n η) (@image_env_l E D f n ρ) := by
     intro t
     cases t with
-    | bound i => exact em_lift_value_l hM.1 hN.1 j hj accepted (values (.bound i))
-    | free i => exact em_lift_value_l hM.1 hN.1 j hj accepted (values (.free i))
+    | bound i => balance [em_lift_value_l, (values (.bound i)), hM.1, hN.1]
+    | free i => balance [em_lift_value_l, (values (.free i)), hM.1, hN.1]
   have forward (ψ : Formula 1 n) (hs : ψ.FreeClosed) (h : Formula.satisfies ρ ψ) :
       Formula.satisfies (image_env_l f ρ) ψ := by
     obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hM hU ψ hs η ρ values).mpr h

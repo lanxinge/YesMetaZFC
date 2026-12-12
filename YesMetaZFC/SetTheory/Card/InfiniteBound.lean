@@ -23,7 +23,7 @@ theorem infinite_product_l (hZF : M.Models ZF) {ω κ X Y W} (hω : M.IsOmega ω
   have hωc := omega_cardinal_l I hZF hω
   obtain ⟨G, hG⟩ := cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hκ.1, Structure.Equinumerous.refl hZF I κ⟩ hS (infiniteCardinal_selfMultiplication hZF I hω hωc hκ)
-  exact exists_compositionInjection hZF I hF hG
+  balance [exists_compositionInjection]
 
 /-- 两个 κ 小集的实际并仍为 κ 小集；重叠部分统一使用左侧编号。 -/
 theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega ω)
@@ -81,7 +81,7 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
       rcases (hφ y p).mp hy with ⟨_, m, hm, hp'⟩ | ⟨_, m, hm, hp'⟩
     · obtain ⟨_, hnm⟩ := I.injective hp hp'
       subst m
-      exact hF.2 x y n hn hm
+      balance [hF.2]
     · exact False.elim (hne (I.injective hp hp').1)
     · exact False.elim (hne (I.injective hp hp').1.symm)
     · obtain ⟨_, hnm⟩ := I.injective hp hp'
@@ -89,7 +89,7 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
       exact hG.2 x y n hn hm)
   obtain ⟨J, hJ⟩ := exists_identityBijection hZF I κ
   obtain ⟨K, hK⟩ := infinite_product_l I hZF hω hκ ⟨J, hJ.1⟩ ⟨J, hJ.1⟩ hW
-  exact exists_compositionInjection hZF I hH hK
+  balance [exists_compositionInjection]
 
 /-- κ 小集合添加一个指定参数仍为 κ 小。 -/
 theorem infinite_insert_l (hZF : M.Models ZF) {ω κ X S a} (hω : M.IsOmega ω)

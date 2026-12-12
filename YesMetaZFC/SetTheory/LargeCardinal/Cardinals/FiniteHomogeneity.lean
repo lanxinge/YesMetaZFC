@@ -93,7 +93,7 @@ theorem increasing_cons_exists_l {ω z n H α s : M.Domain} (hω : M.IsOmega ω)
           rcases (hkl j).mp hjk with hjl | eq
           · exact (hi.1.1.1.mem (hs.bound_l hly).1).transitive j hjl i hji.predecessor_mem
           · exact hZF.1.eq_of_same_members j l eq ▸ hji.predecessor_mem
-        exact hi.2 i (hs.bound_l hix).1 l (hs.bound_l hly).1 hil x y hix hly
+        balance [hi.2, (hs.bound_l hix).1, (hs.bound_l hly).1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_IncreasingTuple

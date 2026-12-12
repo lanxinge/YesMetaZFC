@@ -104,7 +104,7 @@ theorem budget_regular_below_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨T_A, μ_A, hTA, hμA, hTA_le⟩ := (hHη A_seed).mp hSeedV
   obtain_dep ⟨μ₁, hμ₁η, hμ₁Inf, hωμ₁, hμA_le⟩ := ZF.common_cardinal_l I hZF hRegη.isCardinal.1 hωη hωη hμA
   obtain ⟨θ, hθ⟩ := ZF.exists_hartogsNumber hZF I μ₁
-  have hθReg : M.IsRegularCardinal I θ := ZFC.hartogs_regular_l I hZFC hω hμ₁Inf hθ
+  have hθReg : M.IsRegularCardinal I θ := by balance [ZFC.hartogs_regular_l]
   have hμ₁_ord := hRegη.isCardinal.1.mem hμ₁η
   have hμ₁θ : M.mem μ₁ θ := (hθ.2 μ₁ hμ₁_ord).mpr (ZF.exists_inclusionInjection hZF I fun _ h => h)
   have hωθ : M.mem ω θ := (hθ.2 ω (hω.isOrdinal hKP)).mpr hωμ₁
@@ -134,7 +134,7 @@ theorem budget_regular_below_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨V_θ, hVθ⟩ := ZF.v_exists_l I hZF hθReg.isCardinal.1
   have hHθ_sub : M.MemberSubset H_θ V_θ := fun x hx => by
     obtain_dep ⟨T_x, μ_x, hTx, hμx, hTx_le⟩ := (hHθ x).mp hx
-    exact ZF.rk_transitive_bound_l I hZF hTx.1 hθReg.isCardinal hμx hTx_le hVθ x hTx.2.1
+    balance [ZF.rk_transitive_bound_l, hTx.1, hθReg.isCardinal, hTx.2.1]
   have hVθV : M.mem V_θ V_η :=
     (ZF.v_unfold_l I hZF hVη V_θ).mpr ⟨θ, V_θ, hθη, hVθ, fun _ h => h⟩
   exact_pack ⟨θ, H_θ, hθη, hωθ, hθReg, hHθ, hSeedH, v_subset_mem_l I hVη hVθV hHθ_sub⟩
@@ -173,11 +173,9 @@ theorem budget_small_inaccessible_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let J := kpair_interpretation_l E hEZFC.1 (KP.exists_pair hEKP)
   have hHη := ZFC.inaccessible_hereditary_l I hZFC hω hωη hRegη hStrη hVη
   obtain_dep ⟨μ_B, hμBη, hBμ⟩ := ZF.hmem_size_l I hZF ((hHη B).mp hBV)
-  have hEω : E.IsOmega (e ω) := image_omega_l (hEN := hEZFC.1) e hi he hZF
-    (internal_foundation_l O hZF hG) hω (fun T => KP.difference_exists_d hEKP T (e ω))
+  have hEω : E.IsOmega (e ω) := image_omega_kp_l e hi he hZF hEKP hω
   have hEωη : E.mem (e ω) (e η) := (image_member_l e hi he).mpr hωη
-  have hEReg : E.IsRegularCardinal J (e η) :=
-    small_regular_l O hZFC hG hω hωη hμBη hBμ he₀G e hi he hv hRegη
+  have hEReg : E.IsRegularCardinal J (e η) := by balance [small_regular_l]
   have hEStr : E.IsStrongLimitCardinal J (e η) := by
     refine ⟨hEReg.isCardinal, fun α hαE P_E hPE => ?_⟩
     obtain ⟨β, hβη, rfl⟩ := (he η α).mp hαE
@@ -310,8 +308,8 @@ theorem budget_small_inaccessible_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain_dep ⟨y, s, hyξ, hsChk, hKp⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) hChkξ p).mp hp
         have hyβ : M.mem y β := hβOrd.transitive ξ hξβ y hyξ
         obtain_dep ⟨c_y, _, hycy⟩ := hChkFn.2.2 y hyβ
-        have hc_y_eq : s = c_y :=
-          check_unique_l M hZF.1 (check_ind_l M hZF) e₀ y s c_y hsChk (hChk_read y c_y hycy).2
+        have hc_y_eq : s = c_y := by
+          balance [check_unique_l, check_ind_l, (hChk_read y c_y hycy).2, hZF.1]
         subst s
         exact ⟨c_y, e₀, hKp, (hSall c_y).mpr (Or.inr ((hChecksImg c_y).mpr ⟨y, hycy⟩)), he₀B⟩
     have hName_S : ∀ n₀, M.mem n₀ R_S → Name_d M B n₀ := fun n₀ hn₀ =>
@@ -428,7 +426,7 @@ theorem budget_small_inaccessible_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     exact ZF.cardinal_not_le_member_l J hEZF hEReg.isCardinal hμPE
       (ZF.exists_compositionInjection hEZF J hm₀.1 hm₁)
   refine ⟨hEω, hEωη, hEReg, hEStr, fun V_E hVE => ?_⟩
-  have hHE : H_d J (e η) V_E := ZFC.inaccessible_hereditary_l J hEZFC hEω hEωη hEReg hEStr hVE
+  have hHE : H_d J (e η) V_E := by balance [ZFC.inaccessible_hereditary_l]
   refine ⟨hHE, fun X_E hXE => ?_⟩
   obtain_dep ⟨μ_E, hμE, hXle⟩ := ZF.hmem_size_l J hEZF ((hHE X_E).mp hXE)
   obtain ⟨μ, hμη, rfl⟩ := (he η μ_E).mp hμE
@@ -566,19 +564,19 @@ theorem ns_array_closure_fn_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hm₁y : M.mem m₁ y := by
       rcases hm₁m₂ with rfl | hm
       · exact hm₂y
-      · exact hy_ord.transitive m₂ hm₂y m₁ hm
+      · balance [hy_ord.transitive]
     have hκy : M.mem κ y := by
       rcases hκm₁ with rfl | hκm
       · exact hm₁y
-      · exact hy_ord.transitive m₁ hm₁y κ hκm
+      · balance [hy_ord.transitive]
     have hξy : M.mem ξ y := by
       rcases hξm₁ with rfl | hξm
       · exact hm₁y
-      · exact hy_ord.transitive m₁ hm₁y ξ hξm
+      · balance [hy_ord.transitive]
     have hγy : M.mem γ_max y := by
       rcases hγm₂ with rfl | hγm
       · exact hm₂y
-      · exact hy_ord.transitive m₂ hm₂y γ_max hγm
+      · balance [hy_ord.transitive]
     obtain_dep ⟨V_y, hVy⟩ := ZF.v_exists_l I hZF hy_ord
     refine ⟨y, hyη, (hφCl_sat ξ y).mpr ⟨hκy, hξy, fun n F_n β τ hnω hnFn hβξ hβτ => ?_⟩⟩
     obtain_dep ⟨γ_n, _, hnγn⟩ := hGall.2.2 n hnω
@@ -586,7 +584,7 @@ theorem ns_array_closure_fn_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hγn_y : M.mem γ_n y := by
       rcases hBound_all γ_n ((hRall γ_n).mpr ⟨n, hnγn⟩) with rfl | hγγ
       · exact hγy
-      · exact hy_ord.transitive γ_max hγy γ_n hγγ
+      · balance [hy_ord.transitive]
     exact ⟨V_y, hVy, ZF.v_mono_l I hZF hW hVy (hy_ord.transitive γ_n hγn_y) τ hτW⟩)
   refine ⟨F₀, hF₀_fn, fun ξ hξη y hξy => ?_⟩
   obtain_dep ⟨hκy, hξy', hClose⟩ := (hφCl_sat ξ y).mp (hF₀_spec ξ y hξy)
@@ -597,8 +595,7 @@ theorem ns_array_closure_fn_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hτVy : M.mem τ V_y := (ZF.v_unique_l I hZF hV' hVy) ▸ hτV'
   have hNice_η : Lcoll_nice_sub_d M e₀ κ B_η τ :=
     ((hArr.2.2.2.2 n F_n hnFn).2.2.1 β τ hβτ).1
-  have hNice_y : Lcoll_nice_sub_d M e₀ κ B_y τ :=
-    lcoll_nice_sub_from_v_mem_l hZF hColη hColy hOrdη hyOrd hVy hτVy hNice_η
+  have hNice_y : Lcoll_nice_sub_d M e₀ κ B_y τ := by balance [lcoll_nice_sub_from_v_mem_l]
   have he₀By : M.mem e₀ B_y := (hColy.1 e₀).mpr
     ⟨⟨fun _ hp => False.elim (hArr.2.2.1 _ hp), fun _ _ _ ⟨p, _, hp⟩ => False.elim (hArr.2.2.1 p hp)⟩,
      fun _ _ ⟨p, _, hp⟩ => False.elim (hArr.2.2.1 p hp),

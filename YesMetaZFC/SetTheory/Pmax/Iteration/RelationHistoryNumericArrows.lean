@@ -127,7 +127,7 @@ theorem il_succ_recode_l
     obtain_dep ⟨z,_,yz⟩ := outBij.1.1.2.2 y hy
     exact ⟨x,y,xx,xy₀,je.1.1.1.2 x' z y' (square x x' y z xx xy₀ yz) xy ▸ yz⟩
   · rintro ⟨x,y,xx,xy,yy⟩
-    exact square x x' y y' xx xy yy
+    balance [square]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationSuccessorCopy

@@ -21,7 +21,7 @@ theorem hod_choice_set_l (hZF : M.Models ZF) {A : M.Domain} (hA : Hod_d A)
   obtain_dep ⟨C, hOD, hC⟩ := od_choices_exists_l hZF I (hod_od_l hA)
   have hH : Hod_d C := by
     obtain_dep ⟨T, ht, hAT, ho⟩ := hA
-    apply hod_bounded_l (ZF.modelsKP hZF) ht ho hOD
+    refine_balance [hod_bounded_l, ZF.modelsKP]
     intro x hx
     obtain_dep ⟨a, ha, hp⟩ := (hC x).mp hx
     exact ht a (ht A hAT a ha) x hp.1
@@ -32,7 +32,7 @@ theorem hod_choice_set_l (hZF : M.Models ZF) {A : M.Domain} (hA : Hod_d A)
   obtain_dep ⟨b, hb, hpy⟩ := (hC y).mp hy.1
   have eq : a = b := Classical.byContradiction (fun he => hd a ha b hb he ⟨y, hy.2, hpy.1⟩)
   subst b
-  exact od_pick_unique_l I hZF hpy hp
+  balance [od_pick_unique_l]
 
 noncomputable def hod_model_l (hZF : M.Models ZF) : Structure.{u} where
   Domain := {x : M.Domain // Hod_d x}

@@ -38,8 +38,7 @@ namespace Interpretation
     {𝒞 : OrderedPairConvention} {ℳ : Structure.{u}} (𝕀 : 𝒞.Interpretation ℳ)
     {depth : Nat} (env : Env ℳ depth) (pair left right : Term depth) :
     Formula.satisfies env (𝒞.code pair left right) ↔
-      𝕀.Codes (pair.eval env) (left.eval env) (right.eval env) :=
-  𝕀.realizes env pair left right
+      𝕀.Codes (pair.eval env) (left.eval env) (right.eval env) := by balance [𝕀.realizes]
 end Interpretation
 end OrderedPairConvention
 end Project

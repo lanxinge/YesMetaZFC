@@ -54,7 +54,7 @@ theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega 
   let ψ := co_small_sentence_m s
   have ψc := co_small_sentence_closed_l s
   let φ := lr_rel_m ψ (.bound 0) (fun i => .bound i.succ)
-  have closed : φ.FreeClosed := lr_rel_closed_l _ ψc _ _ rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   have proof (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (η : Env N 10)
       (O : Cond_order_d N (η.bound 4) (η.bound 5) (η.bound 6)) (premise : Formula.satisfies η α)
       {G : N.Domain → Prop} (g : Generic_d N (η.bound 4) (η.bound 5) (η.bound 6) G) (bg : G (η.bound 7))
@@ -69,8 +69,7 @@ theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega 
     obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
     have get := ng_value_l O ZN g ha (q 0)
     obtain_dep ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev (ng_value_l O ZN g ct (q 1))
-    have wE := image_omega_l (hEN := ZE.1) e ei ef ZN (internal_foundation_l O ZN g) hw
-      (fun A => KP.difference_exists_d (ZF.modelsKP ZE) A (e (η.bound 0)))
+    have wE := image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have wχ' := (image_member_l e ei ef).mpr wχ
     let D := ξ.bound 1
     let Y := ξ.bound 0
@@ -140,7 +139,7 @@ theorem co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z' : M.Doma
   let φ := co_small_sentence_m s
   have closed := co_small_sentence_closed_l s
   let Φ := force_at_m φ v (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have Φc : Φ.FreeClosed := force_at_closed_l _ _ _ _ _ _ closed (fun _ => rfl) rfl rfl rfl rfl
+  have Φc : Φ.FreeClosed := by balance [force_at_closed_l, Eq.refl]
   have sat := (force_at_anchor_sat_l kv.1 φ closed (image_env_l j δ) v (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 0)).mpr forced
   have pull := (force_at_anchor_sat_l kp.1 φ closed δ v (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 0)).mp
     ((elem Φ Φc δ).mpr sat)

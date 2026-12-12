@@ -109,7 +109,7 @@ theorem numeral_positive {T : SetTheory} (S : Support T) (number : Nat) :
 theorem numeral_negative {T : SetTheory} (S : Support T) (number output : Nat) (h : ObjectNumeralSyntax.value number ≠ output) :
     Derives T [] (¬ₘ numeral (numₘ(number)) (numₘ(0)) (numₘ(output) : Code)) := by
   rw [numeral_apply]
-  exact ObjectNumeralSyntax.negative S.certificate S.sequences.toArithmeticSupport number output h
+  balance [ObjectNumeralSyntax.negative, S.certificate, S.sequences.toArithmeticSupport]
 
 theorem substitution_positive {parameters : SetContext} {T : SetTheory} (S : Support T) (body : ParameterFormula_m parameters) (number : Nat) :
     Derives T [] (substitution (parameters := parameters) (numₘ(code body)) (numₘ(ObjectNumeralSyntax.value number)) (numₘ(value body number) : Code)) := by
@@ -165,8 +165,7 @@ theorem minimum_numeral_positive {T : SetTheory} (S : Support T) {free : SetCont
   apply ObjectMinimumRelation.positive S.core numeral _ _ _ (domain_open S _)
     (ObjectRelationBinder.closed_three numeral _ _ _ (numeral_positive S number))
   intro index hIndex
-  exact ObjectRelationBinder.closed_three_negative numeral _ _ _
-    (numeral_negative S number index (Nat.ne_of_gt hIndex))
+  balance [ObjectRelationBinder.closed_three_negative, numeral_negative, Nat.ne_of_gt]
 
 theorem minimum_numeral_unique {T : SetTheory} (S : Support T) {free : SetContext}
     {Γ : Context signature free} (number : Nat) (point : SetOpenTerm free)
@@ -175,8 +174,7 @@ theorem minimum_numeral_unique {T : SetTheory} (S : Support T) {free : SetContex
   apply ObjectMinimumRelation.unique S.core numeral _ _ point _ h
     (ObjectRelationBinder.closed_three numeral _ _ _ (numeral_positive S number))
   intro index _ hNe
-  exact ObjectRelationBinder.closed_three_negative numeral _ _ _
-    (numeral_negative S number index (Ne.symm hNe))
+  balance [ObjectRelationBinder.closed_three_negative, numeral_negative, Ne.symm]
 
 theorem minimum_substitution_positive {T : SetTheory} (S : Support T) {free : SetContext}
     {Γ : Context signature free} (body : ParameterFormula_m parameters) (number : Nat) :
@@ -185,8 +183,7 @@ theorem minimum_substitution_positive {T : SetTheory} (S : Support T) {free : Se
   apply ObjectMinimumRelation.positive S.core (substitution (parameters := parameters)) _ _ _ (domain_open S _)
     (ObjectRelationBinder.closed_three (substitution (parameters := parameters)) _ _ _ (substitution_positive S body number))
   intro index hIndex
-  exact ObjectRelationBinder.closed_three_negative (substitution (parameters := parameters)) _ _ _
-    (substitution_negative S body number index (Nat.ne_of_gt hIndex))
+  balance [ObjectRelationBinder.closed_three_negative, substitution_negative, Nat.ne_of_gt]
 
 theorem minimum_substitution_unique {T : SetTheory} (S : Support T) {free : SetContext}
     {Γ : Context signature free} (body : ParameterFormula_m parameters) (number : Nat) (point : SetOpenTerm free)
@@ -196,8 +193,7 @@ theorem minimum_substitution_unique {T : SetTheory} (S : Support T) {free : SetC
   apply ObjectMinimumRelation.unique S.core (substitution (parameters := parameters)) _ _ point _ h
     (ObjectRelationBinder.closed_three (substitution (parameters := parameters)) _ _ _ (substitution_positive S body number))
   intro index _ hNe
-  exact ObjectRelationBinder.closed_three_negative (substitution (parameters := parameters)) _ _ _
-    (substitution_negative S body number index (Ne.symm hNe))
+  balance [ObjectRelationBinder.closed_three_negative, substitution_negative, Ne.symm]
 
 noncomputable def relationBody (D : Delta0CodeDomain) {parameters : SetContext} {bound free : SetContext}
     (input output : SetTerm bound free) : SetFormula (SetSort.set :: bound) free :=

@@ -191,14 +191,11 @@ theorem co_bad_rank_generic_l {ω χ W B R z b : M.Domain} (hw : M.IsOmega ω)
     (ran x).mpr ((hH₀ x).mp (ZF.h_subsets_l _ ZE reg.isLimitOrdinal hH
       ((hH₀ (j a)).mpr ((ran (j a)).mp ⟨a,rfl⟩)) x sub))
   have imageω {a : F.Domain} (wa : F.IsOmega a) : E.IsOmega (j a) :=
-    image_omega_l (hEN := ZE.1) j inj full ZF₀ (internal_foundation_l O Z g) wa
-      (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (j a))
+    image_omega_kp_l j inj full ZF₀ (ZF.modelsKP ZE) wa
   have ew : E.IsOmega (e ω) :=
-    image_omega_l (hEN := ZE.1) e hi he Z (internal_foundation_l O Z g) hw
-      (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
+    image_omega_kp_l e hi he Z (ZF.modelsKP ZE) hw
   obtain ⟨v,vω⟩ := ZF.exists_omega ZF₀
-  have ve : j v = e ω := ZE.1.eq_of_same_members _ _ (fun x =>
-    ⟨(imageω vω).2 (e ω) ew.1 x,ew.2 (j v) (imageω vω).1 x⟩)
+  have ve : j v = e ω := (imageω vω).eq_l ZE.1 ew
   have omega a (ha : j a = e ω) : F.IsOmega a := (inj (ha.trans ve.symm)).symm ▸ vω
   exact_pack ⟨O₀,g₀,j,e ω,ew,hv ω,omega,vals,fun a k H A D ha =>
     co_bad_catalog_image_iff_l ZF₀ ZE j inj full powers (omega a ha) (ha.symm ▸ ew)⟩

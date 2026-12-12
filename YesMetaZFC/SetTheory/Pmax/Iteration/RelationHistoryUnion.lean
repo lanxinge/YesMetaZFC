@@ -103,7 +103,7 @@ theorem il_frames_union_l {ω α T C : M.Domain} (order : It_order_d α T) (h : 
     have sem x : φ.denote ρ x ↔ Il_column_member_d a C x := readₛ il_column_member_sat_l a (hE := Z.1) ..
     refine ⟨U,fun x => (us x).trans ((and_congr_right fun _ => sem x).trans ⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     obtain_dep ⟨v,r,hr,code,hx⟩ := q
-    exact bt _ (Rt_tuple_d.members_l code bt (bt C hC r hr) (ι a)) x hx
+    balance [bt, Rt_tuple_d.members_l]
   obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect
   have inside {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r) (a : Fin 6) :
       M.MemberSubset (v (ι a)) (U a) := fun x hx => (us a x).mpr ⟨v,r,hr,code,hx⟩
@@ -175,8 +175,8 @@ theorem il_frames_union_l {ω α T C : M.Domain} (order : It_order_d α T) (h : 
         {i x : M.Domain} (hi : M.mem i (v 0)) : Rd_entry_d i x (U a) ↔ Rd_entry_d i x (v (ι a)) :=
       fixed hr code a (((diag r v hr code).model_domain i).mp hi)
     have maps {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r)
-        {i j f : M.Domain} (hj : M.mem j (v 0)) : It_map_d (U b) i j f ↔ It_map_d (v (ι b)) i j f :=
-      map_at hr code b (diag r v hr code).map_domain gd hj
+        {i j f : M.Domain} (hj : M.mem j (v 0)) : It_map_d (U b) i j f ↔ It_map_d (v (ι b)) i j f := by
+      balance [map_at, (diag r v hr code).map_domain]
     refine_pack ⟨order,funcs a,qd,?_,funcs b,gd,?_,?_,?_⟩
     · intro i x ix
       obtain_dep ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix

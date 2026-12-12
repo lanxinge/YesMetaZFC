@@ -123,14 +123,8 @@ theorem co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b A 
     ⟨fun h => (empty x h).elim,fun h => (empty₀ x h).elim⟩
   have bg : G b := bEq ▸ g.upward p b₀ pg b₀L (top p (g.proper p pg).1)
   have evb := check_map_change_l O Z g pg bg e ev
-  have full x y : FM.mem y (k (j x)) ↔ ∃ z, (extension_l M Z B R B U).mem z x ∧ k (j z) = y := by
-    constructor
-    · intro h
-      obtain ⟨z,hz,rfl⟩ := (kf _ _).mp h
-      obtain ⟨w,hw,rfl⟩ := (jf _ _).mp hz
-      exact ⟨w,hw,rfl⟩
-    · rintro ⟨z,hz,rfl⟩
-      exact (kf _ _).mpr ⟨j z,(jf _ _).mpr ⟨z,hz,rfl⟩,rfl⟩
+  have full x y : FM.mem y (k (j x)) ↔ ∃ z, (extension_l M Z B R B U).mem z x ∧ k (j z) = y :=
+    image_full_comp_l j k jf kf x y
   have midval t X (hX : Qval_d M B R B U t X) :
       Qval_d M C S C V t (j X) := by
     obtain_dep ⟨Y,hY⟩ := name_value_l (R := S) (z := C) (U := V) (subδ.2.2.2.2 t (qval_name_l hX))
@@ -159,7 +153,7 @@ theorem co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b A 
       (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (e κ) (k (j H)) (k (j D)) (k f) (k T) := by
     have keep := (keepγ T).mp proj₀.2.1
     rw [← kc κ] at keep ⊢
-    exact co_bad_projection_image_l (preserves_zf_l Oγ Z gv) (preserves_zf_l O Z g) k ki kf proj₀ keep
+    balance [co_bad_projection_image_l, preserves_zf_l]
   exact_pack ⟨H,D,μ,s,σ,k f,k T,hH,hD,nμ,vH,vD,eval μ H vH,eval s D vD,nice',σV,valT,proj₁,
     fun p pg => co_lcoll_bad_projection_hit_l Z O g bg pg e evb array row proj₁ valT⟩
 

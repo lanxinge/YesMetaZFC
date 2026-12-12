@@ -67,8 +67,8 @@ theorem closed_insert (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 :=
   have hSubset : Included trace extended := fun point hp => (hExtended point).mpr (Or.inr hp)
   intro point hp
   rcases (hExtended point).mp hp with rfl | h
-  · exact hMono hSubset point hRow
-  · exact hMono hSubset point (hTrace point h)
+  · balance [hMono]
+  · balance [hMono, hTrace]
 
 end YesMetaZFC.Automation.ObjectTrace
 

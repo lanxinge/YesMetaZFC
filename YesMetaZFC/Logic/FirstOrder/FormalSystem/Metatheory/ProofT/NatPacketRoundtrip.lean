@@ -96,7 +96,7 @@ mutual
       rw [treeTokens]
       simp only [List.length_cons, forestTokens_length children, Tree.weight]
       omega
- termination_by sizeOf tree
+ termination_by structural tree
 
  theorem forestTokens_length (trees : List Tree) :
      (trees.flatMap treeTokens).length = 2 * (trees.map Tree.weight).sum := by
@@ -106,7 +106,7 @@ mutual
       simp only [List.flatMap_cons, List.length_append, treeTokens_length head,
         forestTokens_length tail, List.map_cons, List.sum_cons]
       omega
- termination_by sizeOf trees
+ termination_by structural trees
 end
 
 mutual
@@ -122,7 +122,7 @@ mutual
           simp only [List.cons_append, readTree]
           rw [readForest_treeTokens children rest fuel (by simp only [Tree.weight] at hFuel; omega)]
           rfl
- termination_by sizeOf tree
+ termination_by structural tree
 
  theorem readForest_treeTokens (trees : List Tree) (rest : List Nat) (fuel : Nat)
      (hFuel : 2 * (trees.map Tree.weight).sum + 1 ≤ fuel) :
@@ -140,7 +140,7 @@ mutual
           dsimp
           rw [readForest_treeTokens tail rest fuel (by omega)]
           rfl
- termination_by sizeOf trees
+ termination_by structural trees
 end
 
 /-- 任意有限原始树均能从其自然数编码完整恢复。 -/

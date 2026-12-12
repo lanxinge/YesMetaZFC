@@ -47,7 +47,7 @@ private theorem tag_unique_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : En
   obtain_dep ⟨y, hy, hp⟩ := (sg_tag_sat_l hKP φ ρ x p).mp hp
   obtain_dep ⟨z, hz, hq⟩ := (sg_tag_sat_l hKP φ ρ x q).mp hq
   have he := hu x hx y z hy hz; subst z
-  exact kpair_unique_l M hKP.1 hp hq
+  balance [kpair_unique_l, hKP.1]
 
 theorem sg_table_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X F : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)

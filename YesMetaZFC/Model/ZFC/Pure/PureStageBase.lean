@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.ZFC.Pure.PureRelationSetOperations
 import YesMetaZFC.Model.ZFC.Pure.PureOmegaAndReverse
 import YesMetaZFC.Model.ZFC.Pure.PureMappingOperations
@@ -64,6 +65,10 @@ noncomputable def functionCovered : Nonlogical.BasicSetTheory.FunctionSymbol →
   | .emptySet | .powerSet | .unorderedPair | .singleton | .union | .successor | .orderedPair | .leftProjection | .rightProjection | .application | .cartesianProduct | .mappingCollection | .domain | .range | .identity | .restriction | .binaryUnion | .symmetricDifference | .relationConverse | .relationComposition | .membershipRelation | .image | .inductiveCore | .omega | .orderedPairReverse => true
   | _ => false
 
+noncomputable def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool
+  | .membership | .subset | .isOrderedPair | .isRelation | .isFunction | .isMapping => true
+  | _ => false
+
 noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.signature ℒ where
   sort := fun _ => setSort
   function := functionGraph
@@ -78,33 +83,35 @@ noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.sign
 
 theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case emptySet => exact PureFunctionDefinitions.functional hℳ .emptySet (mapValues interpretation args)
-  case powerSet => exact PureFunctionDefinitions.functional hℳ .powerSet (mapValues interpretation args)
-  case unorderedPair => exact PureFunctionDefinitions.functional hℳ .unorderedPair (mapValues interpretation args)
-  case singleton => exact PureFunctionDefinitions.functional hℳ .singleton (mapValues interpretation args)
-  case union => exact PureFunctionDefinitions.functional hℳ .union (mapValues interpretation args)
-  case successor => exact PureFunctionDefinitions.functional hℳ .successor (mapValues interpretation args)
-  case orderedPair => exact PureRelationFunctions.functional hℳ .orderedPair (mapValues interpretation args)
-  case leftProjection => exact PureRelationFunctions.functional hℳ .leftProjection (mapValues interpretation args)
-  case rightProjection => exact PureRelationFunctions.functional hℳ .rightProjection (mapValues interpretation args)
-  case application => exact PureRelationFunctions.functional hℳ .application (mapValues interpretation args)
-  case cartesianProduct => exact PureMappingDefinitions.functional hℳ .cartesianProduct (mapValues interpretation args)
-  case mappingCollection => exact PureMappingDefinitions.functional hℳ .mappingCollection (mapValues interpretation args)
-  case domain => exact PureRelationCoordinates.functional hℳ .domain (mapValues interpretation args)
-  case range => exact PureRelationCoordinates.functional hℳ .range (mapValues interpretation args)
-  case identity => exact PureMappingOperations.functional hℳ .identity (mapValues interpretation args)
-  case restriction => exact PureMappingOperations.functional hℳ .restriction (mapValues interpretation args)
-  case binaryUnion => exact PureRelationSetOperations.functional hℳ .binaryUnion (mapValues interpretation args)
-  case symmetricDifference => exact PureRelationSetOperations.functional hℳ .symmetricDifference (mapValues interpretation args)
-  case relationConverse => exact PureRelationSetOperations.functional hℳ .relationConverse (mapValues interpretation args)
-  case relationComposition => exact PureRelationSetOperations.functional hℳ .relationComposition (mapValues interpretation args)
-  case membershipRelation => exact PureRelationSetOperations.functional hℳ .membershipRelation (mapValues interpretation args)
-  case image => exact PureRelationSetOperations.functional hℳ .image (mapValues interpretation args)
-  case inductiveCore => exact PureRelationSetOperations.functional hℳ .inductiveCore (mapValues interpretation args)
-  case omega => exact PureOmegaAndReverse.functional hℳ .omega (mapValues interpretation args)
-  case orderedPairReverse => exact PureOmegaAndReverse.functional hℳ .orderedPairReverse (mapValues interpretation args)
-  all_goals exact empty_functional hℳ (mapValues interpretation args)
+  refine update_m SyntaxEncode.function_roundtrip (SyntaxDecode.functionSymbols.toList.filter functionCovered)
+    (fun s (args : Values (fun _ => Carrier ℳ) (Nonlogical.BasicSetTheory.signature.funcDomain s)) =>
+      empty_functional hℳ (mapValues interpretation args)) ?_ ?_
+  · rfl
+  · exact ⟨
+      fun args => PureFunctionDefinitions.functional hℳ .emptySet (mapValues interpretation args),
+      fun args => PureFunctionDefinitions.functional hℳ .powerSet (mapValues interpretation args),
+      fun args => PureFunctionDefinitions.functional hℳ .unorderedPair (mapValues interpretation args),
+      fun args => PureFunctionDefinitions.functional hℳ .singleton (mapValues interpretation args),
+      fun args => PureRelationFunctions.functional hℳ .orderedPair (mapValues interpretation args),
+      fun args => PureRelationFunctions.functional hℳ .leftProjection (mapValues interpretation args),
+      fun args => PureRelationFunctions.functional hℳ .rightProjection (mapValues interpretation args),
+      fun args => PureOmegaAndReverse.functional hℳ .orderedPairReverse (mapValues interpretation args),
+      fun args => PureMappingDefinitions.functional hℳ .cartesianProduct (mapValues interpretation args),
+      fun args => PureRelationCoordinates.functional hℳ .domain (mapValues interpretation args),
+      fun args => PureRelationCoordinates.functional hℳ .range (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .relationConverse (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .relationComposition (mapValues interpretation args),
+      fun args => PureRelationFunctions.functional hℳ .application (mapValues interpretation args),
+      fun args => PureFunctionDefinitions.functional hℳ .union (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .binaryUnion (mapValues interpretation args),
+      fun args => PureFunctionDefinitions.functional hℳ .successor (mapValues interpretation args),
+      fun args => PureMappingOperations.functional hℳ .identity (mapValues interpretation args),
+      fun args => PureMappingDefinitions.functional hℳ .mappingCollection (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .membershipRelation (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .image (mapValues interpretation args),
+      fun args => PureMappingOperations.functional hℳ .restriction (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .symmetricDifference (mapValues interpretation args),
+      fun args => PureRelationSetOperations.functional hℳ .inductiveCore (mapValues interpretation args),
+      fun args => PureOmegaAndReverse.functional hℳ .omega (mapValues interpretation args)⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureStageBase

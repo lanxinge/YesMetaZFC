@@ -98,8 +98,8 @@ theorem gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.Is
     obtain ⟨r,rfl⟩ := eo y
     exact (em r x).symm.trans ⟨fun h => ⟨r,h,rfl⟩,fun ⟨t,h,eq⟩ => ei eq ▸ h⟩
   have pair (x y h : K.native_l.Domain) :
-      K.native_l.PairMember I x y h ↔ M.native_l.PairMember J (e x) (e y) (e h) :=
-    image_entry_iff_l e ei full (KP.exists_pair (ZF.modelsKP Z)) MZ.1 x y h
+      K.native_l.PairMember I x y h ↔ M.native_l.PairMember J (e x) (e y) (e h) := by
+    balance [image_entry_iff_l, KP.exists_pair, ZF.modelsKP, MZ.1]
   have reps (t : K.native_l.Domain) : (∃ C, Fn0_d d C t) ↔ ∃ C, Fn0_d (e d) C (e t) := by
     let ρ : Env K.native_l 2 := ⟨fun i => [d,t].get i,fun _ => t⟩
     let ψ : Formula 1 2 := .existsE (fn0_m (.bound 1) .newest (.bound 2))

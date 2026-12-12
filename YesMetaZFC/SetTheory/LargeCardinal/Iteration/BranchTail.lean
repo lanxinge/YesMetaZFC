@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.LargeCardinal.Iteration.System
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Projection
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
 import YesMetaZFC.Model.SetTheory.Relations.Parity
@@ -104,18 +104,6 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-set_predicate It_project_d / it_project_m (r i f) in M :=
-  ⟪(∀ p ∈ f, ∃ x y, kpair_sat_l(p, x, y)) ∧
-    (∀ x y, rd_entry_sat_l(x, y, f) ↔ ∃ a, kpair_sat_l(a, i, x) ∧ rd_entry_sat_l(a, y, r))⟫
-
-theorem It_project_d.unique_l (hE : Extensional M) {r i f g : M.Domain}
-    (hf : It_project_d r i f) (hg : It_project_d r i g) : f = g := by
-  have sub f g (hf : It_project_d r i f) (hg : It_project_d r i g) p (hp : M.mem p f) : M.mem p g := by
-    obtain_dep ⟨x, y, hx⟩ := hf.1 p hp
-    obtain_dep ⟨q, hq, hqg⟩ := (hg.2 x y).mpr ((hf.2 x y).mp ⟨p, hx, hp⟩)
-    exact kpair_unique_l M hE hq hx ▸ hqg
-  exact hE.eq_of_same_members f g fun p => ⟨sub f g hf hg p, sub g f hg hf p⟩
-
 structure It_embedding_d (J : kpair_convention_l.Interpretation M) (ω B Q G d N W P : M.Domain) : Prop where
   model : Smdl_d J d N W
   function : M.IsSetFunction J P
@@ -153,24 +141,10 @@ theorem It_cone_d.owner_mem_l
     ∀ y, M.mem y U → ∃ i f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
   apply cone.owner_l
   intro y hy
-  exact transitive U hU y hy
+  balance [transitive]
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-
-theorem it_projects_l {B r : M.Domain} (total : ∀ i, M.mem i B → ∃ f, It_project_d r i f) :
-    ∃ P, M.IsSetFunction I P ∧ M.IsDomainOf I B P ∧
-      ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
-  let φ : BinarySchema 1 := { code := closedₛ it_project_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 1 := ⟨fun _ => r, fun _ => r⟩
-  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := readₛ it_project_sat_l hZF.1 ..
-  have ht i hi := (total i hi).imp (fun f hf => (sat i f).mpr hf)
-  have unique i f g (hf : φ.denote ρ i f) (hg : φ.denote ρ i g) : f = g :=
-    ((sat i f).mp hf).unique_l hZF.1 ((sat i g).mp hg)
-  obtain_dep ⟨D, hd⟩ := ZF.exists_functionalImage hZF φ ρ B ht unique
-  obtain_dep ⟨P, hp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ ht (fun i _ => unique i)
-    (fun i f hi hf => (hd f).mpr ⟨i, hi, hf⟩)
-  exact ⟨P, hp.1, hp.2.1, fun i f => (ps i f).trans (and_congr_right fun _ => sat i f)⟩
 
 theorem it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b X S : M.Domain}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (s : It_system_d B L Q G A p H R)
@@ -506,8 +480,8 @@ end
 
 theorem tg_limit_value_sat_l (hE : Extensional M) {d n} (b a : Fin (n+1))
     (η : Env M d) (f P i x : Term d) : Formula.satisfies η (tg_limit_value_m b a f P i x) ↔
-      Tg_limit_value_d b a (f.eval η) (P.eval η) (i.eval η) (x.eval η) :=
-  tg_limit_value_read_l b a hE η f P i x
+      Tg_limit_value_d b a (f.eval η) (P.eval η) (i.eval η) (x.eval η) := by
+  balance [tg_limit_value_read_l]
 
 theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
     {ω B Q G d N W P D f : M.Domain} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P)
@@ -691,7 +665,7 @@ theorem It_wf_branch_d.root_wf_l
   obtain_dep ⟨k,hk,_⟩ := wf.1.cofinal o ho
   have root := wf.1.down o k
     (diagram.order.root_l hZF empty k (wf.1.subset k hk)) hk
-  exact wf.node_wf_l hZF hw diagram root node model
+  balance [wf.node_wf_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -870,7 +844,7 @@ theorem It_branch_d.separate_l (hE : Extensional M) {ω T B b α : M.Domain}
     have sub x (hx : M.mem x b) : M.mem x B := Classical.byContradiction (fun h => no ⟨x,hx,h⟩)
     apply ne (hE.eq_of_same_members b B fun x => ⟨sub x,fun hx => ?_⟩)
     obtain_dep ⟨y,hy,le⟩ := branch.cofinal x (other.subset x hx)
-    exact branch.down x y (other.forward_l order hx (sub y hy) le) hy
+    balance [branch.down, other.forward_l, sub]
   obtain_dep ⟨x,hx,hxn⟩ := different
   have upper a d (ha : M.mem a ω) (hd : M.mem d ω) :
       ∃ z, M.mem z ω ∧ M.MemberSubset a z ∧ M.MemberSubset d z := by

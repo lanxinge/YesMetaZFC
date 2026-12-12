@@ -85,8 +85,8 @@ theorem cl_ns_transitive_cover_l {Ω X : M.Domain} {U : M.Domain → Prop} (hU :
     exact ⟨y,Subtype.ext ((nu_pred_image_eq_l I hU (hb y) hq).mp rfl)⟩
   have inj : Function.Injective b := fun x y h => Subtype.ext
     ((nu_pred_image_eq_l I hU (hb x) (hb y)).mpr (congrArg Subtype.val h))
-  have mem (x y : D₀) : N.mem x.val y.val ↔ M.mem (b x).val (b y).val :=
-    nu_pred_image_member_l I hU (hb x) (hb y)
+  have mem (x y : D₀) : N.mem x.val y.val ↔ M.mem (b x).val (b y).val := by
+    balance [nu_pred_image_member_l, hb]
   have well : WellFounded (fun x y : D₀ => Rd_entry_d x.val y.val E) :=
     Subrelation.wf (fun {x y} h => (mem x y).mp (read.mp h).2.2) (InvImage.wf b wf)
   have ext : Wc_ext_d D E := by

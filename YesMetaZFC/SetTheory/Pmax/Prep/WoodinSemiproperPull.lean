@@ -342,7 +342,7 @@ theorem arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
       obtain_dep ⟨s, q, hs, hsq, hqU⟩ := (hPtτ α hακ).mp hx
       obtain_dep ⟨c_α, hcα, _, _⟩ := zf_check_l K hK he₀B α
       obtain_dep ⟨c_ξ, hcξ, _, _⟩ := zf_check_l K hK he₀B ξ
-      have hsEq : s = c_α := check_unique_l K hK.1 (check_ind_l K hK) e₀ α s c_α hs hcα
+      have hsEq : s = c_α := by balance [check_unique_l, check_ind_l, hK.1]
       subst s
       have hqNotAp : ¬ K.mem q A_perp := fun hqAp => by
         obtain_dep ⟨r, hrU, hrq, hrp₀⟩ := hU.directed q p₀ hqU hp₀U
@@ -400,7 +400,7 @@ theorem arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
           match k with
           | 0 => exact hcαN
           | 1 => exact hcξN
-          | 2 => exact check_name_l K (check_range_l K hK) he₀B hcn
+          | 2 => balance [check_name_l, check_range_l]
           | _ + 3 => exact hAFN
       have hrF := (forces_regular_l L hK arr_mem_m σM hσN).1 r₀ r hr₀P.1
         ⟨hrP.1, hrP.2, hrr₀⟩ hr₀F
@@ -570,7 +570,7 @@ theorem arr_row_force_predense_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       let JK := kpair_interpretation_l EK hEKext (internal_pair_l L hK hU)
       obtain_dep ⟨e, hv, he, hi⟩ := check_map_l L hK hU he₀U
       have hκVal : ζ.bound 0 = e (δ.bound 11) := (qval_unique_l (hv _ _ hcκK) (hζ 0)).symm
-      apply (ns_predense_fam_sat_l ζ (.bound 0) (.bound 1)).mpr
+      refine_balance [Iff.mpr, ns_predense_fam_sat_l]
       change Ns_predense_fam_d (ζ.bound 0) (ζ.bound 1)
       rw [hκVal]
       have hAnVal : Qval_d K (δ.bound 16) (δ.bound 15) (δ.bound 16) U (δ.bound 0) (ζ.bound 1) := hζ 1

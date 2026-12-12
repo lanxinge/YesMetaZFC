@@ -157,12 +157,9 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
     exact ⟨fun ⟨b,hb,eq⟩ => by
       obtain ⟨c,hc,rfl⟩ := (ef a b).mp hb
       exact ⟨c,hc,eq⟩,fun ⟨b,hb,eq⟩ => ⟨e b,(ef a _).mpr ⟨b,hb,rfl⟩,eq⟩⟩
-  have ωE := image_omega_l (hEN := ZE.1) k ki kf Z (internal_foundation_l OQ Z small) hw
-    (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (k ω))
-  have ωF := image_omega_l (hEN := ZF₀.1) i ii ifull Z (internal_foundation_l O Z g) hw
-    (fun t => KP.difference_exists_d (ZF.modelsKP ZF₀) t (i ω))
-  have ωV := image_omega_l (hEN := ZV.1) e ei ef ZE (internal_foundation_l OU ZE hU) ωE
-    (fun t => KP.difference_exists_d (ZF.modelsKP ZV) t (e (k ω)))
+  have ωE := image_omega_kp_l k ki kf Z (ZF.modelsKP ZE) hw
+  have ωF := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZF₀) hw
+  have ωV := image_omega_kp_l e ei ef ZE (ZF.modelsKP ZV) ωE
   have cardE : E.IsUncountableCardinal (kp_pair_l (ZF.modelsKP ZE)) (k ω) (k κ) :=
     ⟨small_cardinal_l OQ zC small hw card.2 hμ qsize hc k ki kf kc card.1,
       (image_member_l k ki kf).mpr card.2⟩

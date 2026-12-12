@@ -611,7 +611,7 @@ theorem ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
           · exact ⟨y₀, (hφsur n y₀).mpr (Or.inr ⟨hh, rfl⟩)⟩)
         (fun n _ v₁ v₂ h₁ h₂ => by
           rcases (hφsur n v₁).mp h₁ with h₁ | h₁ <;> rcases (hφsur n v₂).mp h₂ with h₂ | h₂
-          · exact hj.2 v₁ v₂ n h₁.2 h₂.2
+          · balance [hj.2, h₁.2, h₂.2]
           · exact False.elim (h₂.1 ⟨v₁, h₁⟩)
           · exact False.elim (h₁.1 ⟨v₂, h₂⟩)
           · exact h₁.2.trans h₂.2.symm)
@@ -629,7 +629,7 @@ theorem ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       obtain_dep ⟨v', hv'C, hnv'⟩ := hs.2.2 n hnω
       have hvv' : v' = v := by
         rcases (hφsur n v').mp ((hsread n v').mp hnv').2 with h | h
-        · exact hj.2 v' v n h.2 hvn
+        · balance [hj.2, h.2]
         · exact False.elim (h.1 ⟨v, hvC, hvn⟩)
       exact ⟨n, hnω, hvv' ▸ hnv'⟩)
   have hS0 := fn0_of_function_l hKP hS_fn

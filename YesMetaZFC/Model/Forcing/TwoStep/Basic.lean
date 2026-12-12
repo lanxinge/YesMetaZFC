@@ -121,8 +121,8 @@ private theorem rel_env_name_l {T s t} (hT : Name_d M B T) (hs : Name_d M B s) (
 include O hZF
 
 theorem rel_force_regular_l {T s t} (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t) :
-    Regular_d M B R z (fun p => Rel_force_d M B R z T p s t) :=
-  forces_regular_l O hZF entry_body_m _ (rel_env_name_l hT hs ht)
+    Regular_d M B R z (fun p => Rel_force_d M B R z T p s t) := by
+  balance [forces_regular_l, rel_env_name_l]
 
 /-- 被迫相等的两个坐标可同时代入任意名称关系。 -/
 theorem rel_force_congr_l {T s t x y p} (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t)
@@ -133,7 +133,7 @@ theorem rel_force_congr_l {T s t x y p} (hT : Name_d M B T) (hs : Name_d M B s) 
     (rel_env_name_l hT hs ht) (rel_env_name_l hT hx hy) hp ?_ p (below_refl_l O hp hz)
   intro a
   cases a with
-  | free _ => exact eq_force_refl_l O hZF hp hT
+  | free _ => balance [eq_force_refl_l]
   | bound i => exact Fin.cases hty (Fin.cases hsx (fun _ => eq_force_refl_l O hZF hp hT)) i
 
 /-- 被迫使的预序公理直接给出每个首阶段条件上的自反性与传递性。 -/
@@ -163,7 +163,7 @@ theorem forced_preord_l {A T p} (hA : Name_d M B A) (hT : Name_d M B T)
     have h := forces_mp_l hZF.1 (forces_regular_l O hZF _ _ (push hρ hs)).1
       (forces_regular_l O hZF _ _ (push hρ hs)) hp hz h
       ((code_mem_l M hZF.1 B R z _ _ _ p).mpr hm)
-    exact (force_rel_at_l M hZF.1 ((ord_env_l M A T).push s) p .newest .newest (.bound 2)).mp h
+    balance [Iff.mp _ h, force_rel_at_l, hZF.1, ((ord_env_l M A T).push s)]
   · intro s t v hs ht hv hsA htA hvA hst htv
     have h := (forces_all_l hZF.1 _ _ p).mp ((forces_all_l hZF.1 _ _ p).mp
       ((forces_all_l hZF.1 _ _ p).mp htrans s hs) t ht) v hv

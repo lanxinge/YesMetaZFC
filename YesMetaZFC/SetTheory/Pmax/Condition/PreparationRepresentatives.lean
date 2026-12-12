@@ -47,7 +47,7 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
   let f : Fin 3 → Term 12 := Fin.cases (.bound 9) (Fin.cases (.bound 10) (fun _ => .bound 11))
   let α := co_rep_force_data_m u
   let φ := lr_rel_m co_prepared_rep_m (.bound 0) (fun i => .bound i.succ)
-  have closed : φ.FreeClosed := lr_rel_closed_l _ co_prepared_rep_closed_l _ _ rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_rep_closed_l]
   have ns := check_name_l M (check_range_l M Z) bQ cs
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (η : Env N 12)
       (O : Cond_order_d N (η.bound 5) (η.bound 6) (η.bound 7)) (premise : Formula.satisfies η α)
@@ -64,8 +64,7 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
     have get := ng_value_l O ZN g ha (hx 0)
     obtain_dep ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev
       (ng_value_l O ZN g ct (hx 2))
-    have wE := image_omega_l (hEN := ZE.1) e ei ef ZN (internal_foundation_l O ZN g) hw
-      (fun A => KP.difference_exists_d (ZF.modelsKP ZE) A (e (η.bound 0)))
+    have wE := image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have xk : ξ.bound 1 = e (η.bound 1) := qval_unique_l (hx 1) (ev _ _ cs)
     have kE : E.mem (ξ.bound 1) (e (η.bound 2)) := xk.symm ▸ (image_member_l e ei ef).mpr kχ
     let Y := ξ.bound 0

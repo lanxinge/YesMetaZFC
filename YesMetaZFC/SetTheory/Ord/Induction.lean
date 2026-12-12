@@ -63,25 +63,23 @@ theorem induction {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hα : Struc
   have hLeastOrdinal : Structure.IsOrdinal ℳ least :=
     mem hα hLeastData.1
   apply hLeastData.2
-  apply hProgressive least hLeastOrdinal
+  refine_balance [hProgressive]
   intro predecessor hPredecessor
   apply Classical.byContradiction
   intro hPredecessorCounterexample
-  have hPredecessorInα : ℳ.mem predecessor α :=
-    hα.transitive least hLeastData.1 predecessor hPredecessor
+  have hPredecessorInα : ℳ.mem predecessor α := by balance [hα.transitive, hLeastData.1]
   have hPredecessorInCounterexamples :
       ℳ.mem predecessor counterexamples := (hCounterexamples predecessor).mpr
       ⟨hPredecessorInα, hPredecessorCounterexample⟩
   rcases hLeast predecessor hPredecessorInCounterexamples with
     hSameMembers | hLeastPredecessor
   · have hSelf : ℳ.mem predecessor predecessor := (hSameMembers predecessor).mp hPredecessor
-    exact hα.wellOrder.linear.irrefl predecessor
-      hPredecessorInα hSelf
+    balance [hα.wellOrder.linear.irrefl]
   · have hSelf : ℳ.mem least least :=
       hα.wellOrder.linear.trans least hLeastData.1
         predecessor hPredecessorInα least hLeastData.1
         hLeastPredecessor hPredecessor
-    exact hα.wellOrder.linear.irrefl least hLeastData.1 hSelf
+    balance [hα.wellOrder.linear.irrefl, hLeastData.1]
 /--
 固定上界内的序数归纳。
 归纳步只需覆盖上界自身及其成员；这适合算子或闭包条件仅在给定序数以下成立的证明。
@@ -115,7 +113,7 @@ theorem inductionWithin {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hα :
       intro _
       exact hProperty
   have hGuarded : guarded α := by
-    apply hα.induction guarded hGuardedCounterexamples
+    refine_balance [hα.induction]
     intro β hβ hPrevious hWithin
     apply hProgressive β hβ hWithin
     intro predecessor hPredecessor
@@ -152,8 +150,7 @@ theorem classify {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hExt : Exten
       · exact hGreatest value
       · intro hValue
         rcases hValue with hValuePredecessor | hSameMembers
-        · exact hα.transitive predecessor hPredecessor
-            value hValuePredecessor
+        · balance [hα.transitive]
         · have hEq := hExt.eq_of_same_members value predecessor
             hSameMembers
           simpa [hEq] using hPredecessor

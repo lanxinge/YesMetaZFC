@@ -78,7 +78,7 @@ theorem infinite_union_l (hZFC : M.Models ZFC) {ω κ A U : M.Domain} (hω : M.I
   have hωc := ZF.omega_cardinal_l I hZF hω
   obtain ⟨J, hJ⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hκ.1, Structure.Equinumerous.refl hZF I κ⟩ hW (ZF.infiniteCardinal_selfMultiplication hZF I hω hωc hκ)
-  exact ZF.exists_compositionInjection hZF I hF hJ
+  balance [ZF.exists_compositionInjection]
 
 /-- 可数集合族的可数并是 κ=ω 的实例。 -/
 theorem countable_union_l (hZFC : M.Models ZFC) {ω A U : M.Domain} (hω : M.IsOmega ω)
@@ -117,7 +117,7 @@ theorem cover_bound_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env 
       obtain ⟨i, hiD⟩ := (hA D).mp hD
       exact ((hs hiD x).mp hx).1
   · obtain ⟨i, hiD⟩ := (hA D).mp hD
-    exact hc i (hf.input_mem_of_pairMember hiD) D (hs hiD)
+    balance [hc, hf.input_mem_of_pairMember, hs]
 
 theorem countable_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω)
     {n} (φ : BinarySchema n) (ρ : Env M n) {J X}
@@ -130,6 +130,6 @@ theorem countable_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω)
   obtain ⟨F, hF⟩ := cover_bound_l I hZFC φ ρ hJ hW hc ht
   obtain ⟨G, hG⟩ := ZF.exists_identityBijection hZF I ω
   obtain ⟨H, hH⟩ := ZF.countable_product_l I hZF hω ⟨G, hG.1⟩ ⟨G, hG.1⟩ hW
-  exact ZF.exists_compositionInjection hZF I hF hH
+  balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZFC

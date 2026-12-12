@@ -107,7 +107,7 @@ theorem lr_rel_delta_l {n d} (φ : Formula 1 n) (U : Term d) (e : Fin n → Term
     exact (Definitional.TermVector.freeClosed_bind_iff_of_closed e he ts).mpr hφ
   case neg φ ih =>
     simp only [lr_rel_m, Definitional.Formula.FreeClosed]
-    exact ih hφ X e hX he
+    balance [ih hφ]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [lr_rel_m, Definitional.Formula.FreeClosed]
     exact ⟨ih hφ.1 X e hX he, jh hφ.2 X e hX he⟩

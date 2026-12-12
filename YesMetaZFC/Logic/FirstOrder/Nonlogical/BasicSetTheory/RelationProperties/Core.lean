@@ -75,15 +75,7 @@ theorem mem_union_of_mem_of_mem
   apply FirstOrder.Derives.iff_elim_right hAt
   apply FirstOrder.Derives.exists_intro container
   rw [Formula.instantiateTop_abstractFreeTop]
-  simpa [Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using
+  simpa only [subst_free] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.assumption
         (T := relation_plane_theory) (Γ := Δ) (by simp [Δ]))
@@ -561,10 +553,8 @@ theorem mem_singleton_self
     FirstOrder.Derives.theory_weaken
       singleton_operator_theory_subset_relation_plane_theory
       (singleton_term_spec_derives (Γ := Γ) element)
-  exact FirstOrder.Derives.iff_elim_right
-    (singleton_spec_membership_iff element {element}ₘ element hSpec)
-    (Metatheory.Derives.equality_refl
-      (T := relation_plane_theory) (Γ := Γ) element)
+  balance [FirstOrder.Derives.iff_elim_right, singleton_spec_membership_iff,
+    Metatheory.Derives.equality_refl]
 
 /-- 左生成元属于其规范无序对。 -/
 theorem mem_unordered_pair_left

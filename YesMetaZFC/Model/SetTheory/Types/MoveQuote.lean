@@ -101,7 +101,7 @@ theorem tn_assign_exists_l (hZF : M.Models ZF) {n s δ U Z N b e : M.Domain}
     obtain_dep ⟨a', ha', hy⟩ := (sat i y).mp hy
     have eq := hf.1.2 i a a' ha ha'
     subst a'
-    exact tn_value_unique_l (ZF.modelsKP hZF) hn hs hx hy
+    balance [tn_value_unique_l, ZF.modelsKP]
   obtain_dep ⟨r, hr, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun i hi => (total i hi).imp fun _ hx => hx.2) (fun i _ => unique i)
     (fun i x hi hx => by obtain_dep ⟨y, hy, hy'⟩ := total i hi; exact unique i x y hx hy' ▸ hy)

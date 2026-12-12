@@ -58,7 +58,7 @@ theorem wf_of_min_exists_l {P : Type u}
   exact Acc.intro minimal fun predecessor hRelation => by
     apply Classical.byContradiction
     intro hPredecessor
-    exact hNoPredecessor predecessor hPredecessor hRelation
+    balance [hNoPredecessor]
 /-- 纸面的极小元定义与 Lean 核心良基定义等价。 -/
 theorem wf_iff_min_exists_l {P : Type u}
     {E : P → P → Prop} :

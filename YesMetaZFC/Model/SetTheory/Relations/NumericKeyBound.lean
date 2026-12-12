@@ -98,7 +98,7 @@ theorem Nr_grid_d.key_bound_l {A ω : M.Domain} {X Y : Nat → M.Domain} (g : Nr
         subst n
         intro p hp
         obtain_dep ⟨t,ht,q,hq,c⟩ := (g.step j p).mp hp
-        exact pair t (wD t ht) q (xD j (Nat.le_refl j) q hq) p c
+        balance [pair, wD, xD, Nat.le_refl]
   obtain_dep ⟨D,⟨C,low,cD,pairD⟩,dA,pairA⟩ := h
   have ⟨wC,xC⟩ := inside low
   have wD t (ht : M.mem t ω) := cD t (wC t ht)
@@ -106,7 +106,7 @@ theorem Nr_grid_d.key_bound_l {A ω : M.Domain} {X Y : Nat → M.Domain} (g : Nr
   have xD p (hp : M.mem p (X n)) := cD p (xC n hn p hp)
   have yD p (hp : M.mem p (Y n)) : M.mem p D := by
     obtain_dep ⟨x,hx,t,ht,c⟩ := (g.witness n p).mp hp
-    exact pairD x (xC n hn x hx) t (wC t ht) p c
+    balance [pairD, xC, wC]
   exact ⟨fun p hp => dA p (xD p hp),fun p hp => dA p (yD p hp),
     fun t p r ht hp c => pairA t (wD t ht) p (hp.elim (xD p) (yD p)) r c⟩
 

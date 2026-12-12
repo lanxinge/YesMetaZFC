@@ -35,8 +35,8 @@ theorem proof_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hLinks : ProvableCode 𝒩 (formula 𝒩 values (ObjectHorn.step ObjectProofTree.rules row trace)))
     (hQuery : (ReducedProofPresentation.rowTest.condition row).satisfies env) :
     ProvableCode 𝒩 (formula 𝒩 values
-      (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition row trace)) :=
-  checked_step_values h𝒩 _ _ (InternalProofQueryReflection.currentRow h𝒩) env values hv hr trace hLinks hQuery
+      (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition row trace)) := by
+  balance [checked_step_values, InternalProofQueryReflection.currentRow]
 
 /-- 已有有限骨架入口只需连边证明和局部真值，局部证明义务全部消去。 -/
 theorem finite_verification_of_links (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -49,6 +49,6 @@ theorem finite_verification_of_links (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_t
     ProvableCode 𝒩 (formula 𝒩 values (ReducedProvability.verificationMatrix φ)) := by
   apply finite_verification h𝒩 env values hv φ rows hRoot hRows
   intro row hr
-  exact proof_step_values h𝒩 env values hv (hRows row hr) _ (hLinks row hr) (hQueries row hr)
+  balance [proof_step_values, hRows, hLinks, hQueries]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

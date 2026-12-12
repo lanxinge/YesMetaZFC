@@ -44,8 +44,7 @@ private theorem nr_gate_image_l (j : M.Domain → N.Domain) {m} (A k one : M.Dom
 private theorem nr_same_image_l (j : M.Domain → N.Domain) (A k one X : M.Domain)
     (tags : Fin 3 → M.Domain) (g : Nr_gate) :
     (nr_same_rule_m A k one X tags g).image_m j =
-      nr_same_rule_m (j A) (j k) (j one) (j X) (j ∘ tags) g := by
-  exact nr_gate_image_l j A k one tags (fun _ => X) g _ _ _
+      nr_same_rule_m (j A) (j k) (j one) (j X) (j ∘ tags) g := by balance [nr_gate_image_l]
 
 private theorem nr_atom_image_l (j : M.Domain → N.Domain) (ω A k one X t s : M.Domain)
     {n} (b : Nr_atom n) :
@@ -54,7 +53,7 @@ private theorem nr_atom_image_l (j : M.Domain → N.Domain) (ω A k one X t s : 
   simp only [nr_atom_rule_m,nr_gate_image_l]
   congr 1
   · funext i
-    exact nr_list_arg_image_l j [t,s,s] i
+    balance [nr_list_arg_image_l]
   · funext i
     exact nr_list_arg_image_l j [ω,X] i
 

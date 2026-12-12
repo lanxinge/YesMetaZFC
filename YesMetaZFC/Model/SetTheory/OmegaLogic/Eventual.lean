@@ -33,7 +33,7 @@ private theorem ol_tail_build_l (hZF : M.Models ZF) {ω n : M.Domain}
   let φ : UnarySchema 1 := { code := closedₛ ol_tail_build_m 𝒞 (.bound 1) .newest }
   have read k : φ.denote ρ k ↔ Ol_tail_build_d I ω k := readₛ ol_tail_build_sat_l I hZF.1 ..
   apply (read n).mp
-  refine hω.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ n hn
+  refine_balance [hω.induction, ZF.separation_exists_d]
   · intro e he
     apply (read e).mpr
     intro i hi j hj _
@@ -267,7 +267,7 @@ private theorem ol_omega_tail_l (hZF : M.Models ZF) {ω δ X : M.Domain} (hω : 
       · exact (KP.mem_irrefl_d K ω (hb.2.2.2 (eq.symm ▸ lim) ω (eq.symm ▸ wd))).elim
       · exact lt
       · exact (KP.mem_irrefl_d K ω (hb.2.2.1 δ gt lim ω wd)).elim
-    exact ZF.v_ordinal_mem_l I hZF rank bd
+    balance [ZF.v_ordinal_mem_l]
 
 theorem ol_event_theory_l (hZF : M.Models ZF) {ω δ : M.Domain} (hω : M.IsOmega ω)
     (sum : M.IsOrdinalAddition I δ ω ω) : ∃ C T, Scode_d I ω C ∧ Ol_rank_d I ω δ T ∧
@@ -405,10 +405,7 @@ theorem ol_event_tail_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Models Z
     obtain_dep ⟨D, hD, _⟩ := senv_space_l J hN (e ω) sm'.1.2.1
     have last' : Ol_last_d (e X) (e ω) := ⟨hw.isLimitOrdinal L, fun b hb lim y hy => by
       obtain ⟨x, hx, rfl⟩ := (full X b).mp hb
-      let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-      have lim₀ := (KP.limit0_sat_l K ρ .newest).mp
-        ((delta0_image_l e inj full (KP.limit0_delta_l _) ρ).mpr
-          ((KP.limit0_sat_l L (image_env_l e ρ) .newest).mpr lim))
+      have lim₀ := (image_limit_kp_iff_l e inj full K L).mpr lim
       obtain ⟨z, hz', rfl⟩ := (full x y).mp hy
       exact mem.mpr (last.2 x hx lim₀ z hz')⟩
     refine (ol_sentence_codes_l Q hZF hω hV sm hE).mpr ⟨⟨m, F, r, code⟩, fun f hf => ?_⟩
@@ -427,7 +424,7 @@ theorem ol_event_tail_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Models Z
   · have ow₀ := hω.isOrdinal K
     obtain_dep ⟨X, hV⟩ := ZF.v_exists_l Q hZF (ZF.ordinalAddition_isOrdinal hZF Q ow₀ ow₀ limSum)
     obtain_dep ⟨wx, last, tail⟩ := ol_omega_tail_l Q hZF hω limSum hV
-    exact sat hV wx last (tail d stage)
+    balance [sat, tail]
 
 end YesMetaZFC.SetTheory.OmegaLogic
 end _merged_1_Eventual

@@ -227,7 +227,7 @@ theorem co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν : M.Domain}
   obtain_dep ⟨D,code⟩ := ns_array_pred_exists_l Z ω X ω A
   obtain_dep ⟨ω',X',z,P,δ,ζ,hw',rank',empty,_,_,other,δη,eζ,close,windows⟩ := woodin_budget_l CM wd fn D
   have Xeq := ZF.v_unique_l I Z rank' rank
-  have weq := Z.1.eq_of_same_members ω' ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 ω' hw'.1 x⟩)
+  have weq := hw'.eq_l Z.1 hw
   subst X'
   subst ω'
   have limit : M.IsLimitOrdinal η := by

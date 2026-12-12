@@ -416,7 +416,7 @@ theorem tt_constants_exists_l {θ X κ : M.Domain} (hX : V_d I θ X) (hθ : M.Is
   have hPX := v_power_mem_l I hX hθ (ZF.v_mem_l I hZF hB hX hκ) hP
   refine ⟨B, U, hB, v_subset_mem_l I hX hPX (fun x hx => (hP x).mpr ?_), spec⟩
   rcases (spec x).mp hx with hx | rfl
-  · exact v_transitive_l I hB x hx
+  · balance [v_transitive_l]
   · exact ZF.v_ordinal_subset_l I hZF hB
 
 end YesMetaZFC.SetTheory.Internal

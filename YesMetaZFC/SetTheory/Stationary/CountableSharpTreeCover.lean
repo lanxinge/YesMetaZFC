@@ -56,7 +56,7 @@ private theorem ck_bound_hereditary_l {ω κ H P b D τ : M.Domain}
   apply ZFC.h_small_closed_l I zC hw reg above hH ?_ hμ (ZF.exists_compositionInjection Z I inj hG)
   intro v hv
   obtain_dep ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
-  exact ZFC.h_kpair_l zC hw reg above hH sp (ready d s hd check) (tr P pH p hp)
+  balance [ZFC.h_kpair_l, (ready d s hd check), (tr P pH p hp)]
 
 /-- 规范检查名及原小力迫的规范子集名字都保留遗传小性，整个名字库的幂集大小无须受界。 -/
 theorem ck_bound_small_l {ω κ H P b D τ : M.Domain}
@@ -182,8 +182,7 @@ theorem Nr_link_d.hereditary_cover_l
   let O' := image_cond_order_l (ZF.modelsKP native) Z.1 Subtype.val ni nf O
   let zWC := preserves_zfc_l O' zC gen
   let ZW := ZFC.models_zf_l zWC
-  have hw' := image_omega_l (hEN := ZW.1) j ji jf Z (internal_foundation_l O' Z gen) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP ZW) D (j ω.val))
+  have hw' := image_omega_kp_l j ji jf Z (ZF.modelsKP ZW) hw
   obtain_dep ⟨source',trans',native',U,_,e,point,_,elem,trace,g,values⟩ :=
     Smem_d.extension_source_l Z source trans native O gen j ji jf ground
   let N' := smdl_structure_l (kp_pair_l (ZF.modelsKP ZW)) (R := j R) source'.1.2.1

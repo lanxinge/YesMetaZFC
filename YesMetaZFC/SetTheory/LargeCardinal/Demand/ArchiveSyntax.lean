@@ -39,7 +39,7 @@ set_predicate Td_pick_native_d / td_pick_m (Ω d F z) in M using I satisfies td_
 
 theorem td_pick_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω d F z : Term n) :
     Formula.satisfies ρ (td_pick_m Ω d F z) ↔ Td_pick_d I (Ω.eval ρ) (d.eval ρ) (F.eval ρ) (z.eval ρ) := by
-  exact td_pick_read_l I hE ρ Ω d F z
+  balance [td_pick_read_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

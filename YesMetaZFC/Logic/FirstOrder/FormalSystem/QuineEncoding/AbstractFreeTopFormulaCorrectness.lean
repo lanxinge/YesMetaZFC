@@ -65,11 +65,9 @@ private theorem quote_hilbert_abstract_free_top_last_of_shape
   apply syntax_transform_intro .formula .abstractFreeTop
     bound.length 0 (numₘ(0))
   · exact quote_hilbert_code_mem_expression formula
-  · exact quote_hilbert_code_mem_expression
-      (formula.abstractFreeTopLast bound introduced)
+  · balance [quote_hilbert_code_mem_expression, formula.abstractFreeTopLast]
   · exact finite_numeral_mem_expression (Γ := []) 0
-  · exact formula_abstract_free_top_scope
-      (numₘ(bound.length)) _ _ hSourceAt hTargetAt
+  · balance [formula_abstract_free_top_scope]
   · exact hShape
 
 
@@ -238,8 +236,7 @@ private theorem quote_hilbert_relation_abstract_free_top_last
                           (quote_term right : SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq
                       relation arguments hKind]
-                    exact quote_membership_arguments_cons_eq
-                      relation arguments hKind left right hTypedArguments
+                    balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
                           (arguments.abstractFreeTopLast bound introduced) =
@@ -252,11 +249,7 @@ private theorem quote_hilbert_relation_abstract_free_top_last
                             SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq relation
                       (arguments.abstractFreeTopLast bound introduced) hKind]
-                    exact quote_membership_arguments_cons_eq relation
-                      (arguments.abstractFreeTopLast bound introduced) hKind
-                      (left.abstractFreeTopLast bound introduced)
-                      (right.abstractFreeTopLast bound introduced)
-                      hTargetTyped
+                    balance [quote_membership_arguments_cons_eq]
                   apply quote_hilbert_abstract_free_top_last_of_shape
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
                     syntax_transform_shape_condition

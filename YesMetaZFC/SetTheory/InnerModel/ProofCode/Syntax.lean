@@ -39,7 +39,7 @@ theorem pc_node_delta_l {n} (T : Term n) (k : Rd_sym) (c a b d : Term n) : (pc_n
 
 theorem pc_node_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T : Term n) (k : Rd_sym) (c a b d : Term n) :
     Formula.satisfies ρ (pc_node_m k T c a b d) ↔ Pc_node_d k (T.eval ρ) (c.eval ρ) (a.eval ρ) (b.eval ρ) (d.eval ρ) := by
-  exact pc_node_read_l k hE ρ T c a b d
+  balance [pc_node_read_l]
 
 theorem pc_leaf_inj_l {T U c a b : M.Domain} (h : Pc_leaf_d T c a) (g : Pc_leaf_d U c b) : a = b := by
   obtain_dep ⟨_, _, _, hc⟩ := h
@@ -66,7 +66,7 @@ theorem pc_leaf_unique_l (hE : Extensional M) {T U c d a : M.Domain}
   obtain_dep ⟨e, _, he, hc⟩ := hc
   obtain_dep ⟨f, _, hf, hd⟩ := hd
   have he := num_unique_l hE he hf; subst f
-  exact kpair_unique_l M hE hc hd
+  balance [kpair_unique_l]
 
 theorem pc_node_unique_l (hE : Extensional M) {T U k c d a b e}
     (hc : Pc_node_d (M := M) k T c a b e) (hd : Pc_node_d k U d a b e) : c = d := by
@@ -75,7 +75,7 @@ theorem pc_node_unique_l (hE : Extensional M) {T U k c d a b e}
   have h := num_unique_l hE ht hs; subst s
   have h := kpair_unique_l M hE hq hv; subst v
   have h := kpair_unique_l M hE hp hr; subst r
-  exact kpair_unique_l M hE hc hd
+  balance [kpair_unique_l]
 
 set_predicate Pc_at_d / pc_at_m (F h c x) in M :=
   ⟪∃ r ∈ F, rd_triple0_sat_l(r, h, c, x)⟫

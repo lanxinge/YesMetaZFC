@@ -98,8 +98,7 @@ theorem contradiction_elim {σ : Signature.{u, v, w}}
     {formula conclusion : OpenFormula σ free}
     (hFormula : Derives T Γ formula)
     (hNegation : Derives T Γ (.neg formula)) :
-    Derives T Γ conclusion :=
-  falsum_elim (neg_elim hFormula hNegation)
+    Derives T Γ conclusion := by balance [falsum_elim, neg_elim]
 
 /-- 合取引入。 -/
 theorem conj_intro {σ : Signature.{u, v, w}}
@@ -172,7 +171,7 @@ theorem disj_elim {σ : Signature.{u, v, w}}
   have hStepRight : Derives T Γ
       (.imp (.disj left right) conclusion) :=
     imp_elim hStepLeft (imp_intro hRight)
-  exact imp_elim hStepRight hDisjunction
+  balance [imp_elim]
 
 /-- 双条件引入。 -/
 theorem iff_intro {σ : Signature.{u, v, w}}
@@ -186,7 +185,7 @@ theorem iff_intro {σ : Signature.{u, v, w}}
     imp_elim
       (logical_axiom (.biconditional_intro left right))
       (imp_intro hForward)
-  exact imp_elim hStep (imp_intro hBackward)
+  balance [imp_elim, imp_intro]
 
 /-- 双条件向右消去。 -/
 theorem iff_elim_left {σ : Signature.{u, v, w}}

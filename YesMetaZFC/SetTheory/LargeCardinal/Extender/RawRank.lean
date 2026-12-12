@@ -52,7 +52,7 @@ theorem Er_component_d.unique_l (hE : Extensional M) {ω κ L N Y S F k a c d Γ
   subst t'
   have eq := hE.eq_of_same_members G' G (fun f => (hG' f).trans (hG f).symm)
   subst G'
-  exact model.unique_l I hE model'
+  balance [model.unique_l]
 
 section Construction
 variable (hZF : M.Models ZF)

@@ -48,8 +48,7 @@ theorem bp_initial_exists_l (hZF : M.Models ZF) {κ H e α : M.Domain}
     · intro i hi x hx
       exact inc.1.2 i (sub i hi) x ((restrict.2 i x).mp hx).2
     · intro i hi j hj hij x y hx hy
-      exact inc.2 i (sub i hi) j (sub j hj) hij x y
-        ((restrict.2 i x).mp hx).2 ((restrict.2 j y).mp hy).2
+      balance [inc.2, sub, ((restrict.2 i x).mp hx).2, ((restrict.2 j y).mp hy).2]
 
 theorem Bp_initial_d.mono_l {e α β L N : M.Domain}
     (h : Bp_initial_d I e α L) (g : Bp_initial_d I e β N) (sub : M.MemberSubset α β) :

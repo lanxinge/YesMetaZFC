@@ -71,7 +71,7 @@ theorem rw_min_exists_l (hKP : M.Models KP) {U R P x : M.Domain} {k}
   refine ⟨p, ((spec p).mp hpX).1, ((spec p).mp hpX).2, fun q hq hqp hqx => ?_⟩
   rcases hm q ((spec q).mpr ⟨hq, hqx⟩) with he | he
   · subst q; exact rw_lex_irrefl_l hKP hr hqp
-  · exact rw_lex_irrefl_l hKP hr (rw_lex_trans_l hKP hr he hqp)
+  · balance [rw_lex_irrefl_l, rw_lex_trans_l]
 
 theorem rw_min_unique_l (hKP : M.Models KP) {U R P p q x : M.Domain} {k}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp : Rw_domain_d U P)
@@ -151,7 +151,7 @@ theorem rw_cmp_min_l (hKP : M.Models KP) {k U R P Y X}
     refine ⟨hpP, hpx, fun q hq hqp hqx => ?_⟩
     rcases hmin q ((hA q).mpr ⟨hq, x, hxX, hqx⟩) with he | he
     · subst q; exact rw_lex_irrefl_l hKP hr hqp
-    · exact rw_lex_irrefl_l hKP hr (rw_lex_trans_l hKP hr he hqp)
+    · balance [rw_lex_irrefl_l, rw_lex_trans_l]
   refine ⟨x, hxX, fun y hyX => ?_⟩
   obtain_dep ⟨q, hqy⟩ := rw_min_exists_l hKP hr hp ((hy y).mp (hx y hyX))
   rcases hmin q ((hA q).mpr ⟨hqy.1, y, hyX, hqy.2.1⟩) with he | he

@@ -240,7 +240,7 @@ theorem ft_image_member_l (points : ∀ a, G a → ∃ z, M.mem z a)
     ft_member_d hZF order generic q r ↔ M.mem x y := by
   obtain ⟨s, hs, rfl⟩ := hx
   obtain ⟨t, ht, rfl⟩ := hy
-  exact ft_const_atom_l hZF order generic points hs ht
+  balance [ft_const_atom_l]
 
 /-- 原始全塔商的实际宿主结构，尚不作任何良基断言。 -/
 noncomputable def ft_structure_l : Structure.{u} where

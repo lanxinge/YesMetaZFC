@@ -20,9 +20,9 @@ theorem fseq_psurj_l {B R ω X : M.Domain} (hω : M.IsOmega ω) (space : Fseq_sp
     exact ⟨fn.1,fun i x ix => ⟨hω.transitive (ZF.modelsKP hZF) n hn i (fn.input_mem_of_pairMember ix),
       fn.output_mem_of_pairMember ix⟩⟩
   · intro i hi p hp _
-    exact fseq_input_extend_l hZF hω space order inh hi hp
+    balance [fseq_input_extend_l]
   · intro x hx p hp _
-    exact fseq_output_extend_l hZF hω space order hx hp
+    balance [fseq_output_extend_l]
 
 theorem fseq_collapses_l {B R ω X a : M.Domain} (O : Cond_order_d M B R B) (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X B)

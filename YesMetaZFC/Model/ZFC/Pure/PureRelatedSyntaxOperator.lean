@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Interpretation.PredicateExpansion
-import YesMetaZFC.Model.ZFC.Pure.PureRoundThreeSpecifications
+import YesMetaZFC.Model.ZFC.Pure.PureStructureStage
 import YesMetaZFC.Model.ZFC.Pure.PureLeastFixedPoint
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.LanguageEncoding
 
@@ -53,39 +53,45 @@ noncomputable def replace : PredicateExpansion.Replacements S s := fun state sym
 
 noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
   match symbol,args with
-  | .isRelatedTermCodeAt,.cons _symbols (.cons depth (.cons code .nil)) => membership ℳ (tuple hℳ .term depth (zero hℳ) code) state
-  | .isRelatedTermListCodeAt,.cons _symbols (.cons depth (.cons length (.cons code .nil))) => membership ℳ (tuple hℳ .termList depth length code) state
-  | .isRelatedFormulaCodeAt,.cons _symbols (.cons depth (.cons code .nil)) => membership ℳ (tuple hℳ .formula depth (zero hℳ) code) state
+  | .isRelatedTermCodeAt, args => membership ℳ (match args with
+    | .cons _symbols (.cons depth (.cons code .nil)) =>
+      tuple hℳ .term depth (zero hℳ) code) state
+  | .isRelatedTermListCodeAt, args => membership ℳ (match args with
+    | .cons _symbols (.cons depth (.cons length (.cons code .nil))) =>
+      tuple hℳ .termList depth length code) state
+  | .isRelatedFormulaCodeAt, args => membership ℳ (match args with
+    | .cons _symbols (.cons depth (.cons code .nil)) =>
+      tuple hℳ .formula depth (zero hℳ) code) state
   | symbol,args => (E hℳ).relation symbol args
 
 theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
-  cases symbol
-  case isRelatedTermCodeAt =>
-    match args with
-    | .cons _symbols (.cons depth (.cons code .nil)) =>
-      change membership ℳ ((tupleTerm .term depth ∅ₘ code).eval env) (state.eval env) ↔ _
-      rw [tuple_eval hℳ]
-      change membership ℳ (tuple hℳ .term (depth.eval env) ((E hℳ).function .emptySet .nil) (code.eval env)) (state.eval env) ↔ _
-      rw [zero_eq hℳ]
-      rfl
-  case isRelatedTermListCodeAt =>
-    match args with
-    | .cons _symbols (.cons depth (.cons length (.cons code .nil))) =>
-      change membership ℳ ((tupleTerm .termList depth length code).eval env) (state.eval env) ↔ _
-      rw [tuple_eval hℳ]
-      rfl
-  case isRelatedFormulaCodeAt =>
-    match args with
-    | .cons _symbols (.cons depth (.cons code .nil)) =>
-      change membership ℳ ((tupleTerm .formula depth ∅ₘ code).eval env) (state.eval env) ↔ _
-      rw [tuple_eval hℳ]
-      change membership ℳ (tuple hℳ .formula (depth.eval env) ((E hℳ).function .emptySet .nil) (code.eval env)) (state.eval env) ↔ _
-      rw [zero_eq hℳ]
-      rfl
-  all_goals rfl
+  revert symbol
+  refine atom_m selected env (replace state) (relations hℳ (state.eval env)) ?_ ?_ ?_
+  · rfl
+  · rfl
+  · refine ⟨?_, ?_, ?_⟩ <;> intro args
+    · match args with
+      | .cons _symbols (.cons depth (.cons code .nil)) =>
+        change membership ℳ ((tupleTerm .term depth ∅ₘ code).eval env) (state.eval env) ↔ _
+        rw [tuple_eval hℳ]
+        change membership ℳ (tuple hℳ .term (depth.eval env) ((E hℳ).function .emptySet .nil) (code.eval env)) (state.eval env) ↔ _
+        rw [zero_eq hℳ]
+        rfl
+    · match args with
+      | .cons _symbols (.cons depth (.cons length (.cons code .nil))) =>
+        change membership ℳ ((tupleTerm .termList depth length code).eval env) (state.eval env) ↔ _
+        rw [tuple_eval hℳ]
+        rfl
+    · match args with
+      | .cons _symbols (.cons depth (.cons code .nil)) =>
+        change membership ℳ ((tupleTerm .formula depth ∅ₘ code).eval env) (state.eval env) ↔ _
+        rw [tuple_eval hℳ]
+        change membership ℳ (tuple hℳ .formula (depth.eval env) ((E hℳ).function .emptySet .nil) (code.eval env)) (state.eval env) ↔ _
+        rw [zero_eq hℳ]
+        rfl
 
 noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s] :=
   let symbols : Term S [] [s,s,s,s] s := .fvar (.there (.there (.there .here)))
@@ -106,20 +112,9 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (kind : Kind) (symbols depth length code : Carrier ℳ) :
     Condition hℳ first kind symbols depth length code → Condition hℳ second kind symbols depth length code := by
-  apply PredicateExpansion.monotone selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (condition_positive kind)
-  · intro symbol args
-    cases symbol
-    all_goals first
-    | exact id
-    | cases args with | cons _symbols tail =>
-      cases tail with | cons depth tail =>
-      cases tail with | cons middle tail =>
-      first
-      | cases tail; exact hSubset _
-      | cases tail with | cons code tail =>
-        cases tail; exact hSubset _
-  · intro symbol hSelected args
-    cases symbol <;> first | rfl | contradiction
+  apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (condition_positive kind)
+  · rfl
+  · exact ⟨fun _ => hSubset _, fun _ => hSubset _, fun _ => hSubset _⟩
 
 noncomputable def branch (kind : Kind) : Formula S [] [s,s,s] :=
   let symbols : Term S [] [s,s,s,s,s,s] s := .fvar (.there (.there (.there (.there (.there .here)))))

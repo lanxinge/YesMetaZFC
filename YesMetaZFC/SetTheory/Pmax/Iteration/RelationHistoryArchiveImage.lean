@@ -41,8 +41,7 @@ theorem il_archive_rules_image_l (j : M.Domain → N.Domain)
     (fixed : List (Fin 22 × {x : M.Domain // M.mem x E})) :
     (il_archive_rules_m ω A k I J E S z one X b fixed).map (Af_rule.image_m j) =
       il_archive_rules_m (j ω) (j A) (j k) (j I) (j J) (j E) (j S) (j z) (j one) (j ∘ X)
-        (b.image_m j) (fixed.map (il_fixed_image_m j full)) :=
-  il_archive_rules_for_image_l j full ω A k I J E S z one X b fixed
+        (b.image_m j) (fixed.map (il_fixed_image_m j full)) := by balance [il_archive_rules_for_image_l]
 
 /-- 完整档案的存在性只经由共同词空间的通过分支转移。外层可重新选择候选
     载体、边、根及证人，但有限规则和禁止词均为原值的像。 -/

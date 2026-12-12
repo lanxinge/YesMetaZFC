@@ -141,16 +141,14 @@ noncomputable def ordinalAddition_strictOrderIsomorphism
     · change True ↔ ℳ.mem first.1 (tailValue second)
       constructor
       · intro _
-        exact ordinalAddition_left_member_mem_value
-          hZF 𝕀 hLeft (hRight.mem second.2) first.2 (hTailValue second)
+        balance [ordinalAddition_left_member_mem_value, hRight.mem, second.2, hTailValue, first.2]
       · intro _
         trivial
     · change False ↔ ℳ.mem (tailValue first) second.1
       constructor
       · intro hFalse
         exact False.elim hFalse
-      · exact ordinalAddition_value_not_mem_left_member
-          hZF 𝕀 hLeft (hRight.mem first.2) second.2 (hTailValue first)
+      · balance [ordinalAddition_value_not_mem_left_member, hRight.mem, first.2, hTailValue, second.2]
     · change ℳ.mem first.1 second.1 ↔
         ℳ.mem (tailValue first) (tailValue second)
       exact (ordinalAddition_values_mem_iff

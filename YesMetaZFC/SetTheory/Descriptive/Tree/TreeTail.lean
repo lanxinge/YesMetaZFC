@@ -123,9 +123,8 @@ theorem ds_path_run_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω)
     obtain_dep ⟨m, t, ht, hy⟩ := (pair i y).mp hy
     have hn := hH.input_mem_of_pairMember hs
     have hm := hH.input_mem_of_pairMember ht
-    rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn m hm with e | hnm | hmn
-    · have e := hZF.1.eq_of_same_members n m e
-      subst m
+    rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | hnm | hmn
+    · subst m
       have e := hH.1.2 n s t hs ht
       exact (len n hn t ht).1.2 i x y (e ▸ hx) hy
     · exact (len m hm t ht).1.2 i x y
@@ -184,7 +183,7 @@ theorem ds_binary_path_l (hZF : M.Models ZF) {ω X T e a b} (hω : M.IsOmega ω)
       intro s _ t u ht hu
       obtain ⟨ht, ha | ⟨h, hb⟩⟩ := (hp s t).mp ht <;>
         obtain ⟨hu, ha' | ⟨h', hb'⟩⟩ := (hp s u).mp hu
-      · exact fseq_end_rebuild_l I hZF.1 ha ha'
+      · balance [fseq_end_rebuild_l, hZF.1]
       · exact (h' ⟨t, ht, ha⟩).elim
       · exact (h ⟨u, hu, ha'⟩).elim
       · exact fseq_end_rebuild_l I hZF.1 hb hb')
@@ -334,8 +333,8 @@ theorem tree_successor_le_l (hZF : M.Models ZF) {ω n i j : M.Domain} (hω : M.I
   obtain_dep ⟨j', hj', hjω⟩ := hω.1.2 i (hω.transitive (ZF.modelsKP hZF) n hn i hi)
   have e := Structure.SuccessorOf.eq hZF.1 hj' hj
   have hjω := e ▸ hjω
-  rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare j hjω n hn with e | h | h
-  · exact Or.inl (hZF.1.eq_of_same_members j n e)
+  rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hjω hn with e | h | h
+  · exact Or.inl e
   · exact Or.inr h
   · rcases (hj n).mp h with h | e
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).transitive i hi n h)).elim

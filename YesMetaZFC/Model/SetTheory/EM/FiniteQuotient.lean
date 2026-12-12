@@ -41,7 +41,7 @@ theorem wt_value_total_l (hKP : M.Models KP) {ω c X u C S T D K : M.Domain}
     (ρ : G → M.Domain) (hρ : ∀ a, M.mem (ρ a) X) (q : Wt_carrier_l I (T := T) K ρ) :
     ∃ x, M.mem x X ∧ Wt_value_d I K ρ q x := by
   induction q using Quotient.inductionOn with
-  | h t => exact wt_eval_total_l I hKP hω h ρ hρ t
+  | h t => balance [wt_eval_total_l]
 
 /-- 两个商类相同恰好等于它们的实际值相同。 -/
 theorem wt_value_eq_l (hE : Extensional M) {K : M.Domain} (hK : M.IsSetFunction I K)

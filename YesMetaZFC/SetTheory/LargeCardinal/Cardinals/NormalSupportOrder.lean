@@ -82,7 +82,7 @@ theorem nm_support_place_l {ω κ ℓ U A H : M.Domain} (hw : M.IsOmega ω) (wκ
   have jb := (inv b j).mp bj
   have ij := nm_inc_reflect_l Z ho inc (eb.1.1.input_mem_of_pairMember ia) (eb.1.1.input_mem_of_pairMember jb)
     (sub b (fp.input_mem_of_pairMember by₀)) ia jb ab
-  exact gi.2 i (gb.1.1.input_mem_of_pairMember ix) j (gb.1.1.input_mem_of_pairMember jy) ij x y ix jy
+  balance [gi.2, gb.1.1.input_mem_of_pairMember]
 
 set_predicate Nm_color_d / nm_color_m (κ A e L t u z) in M :=
   ⟪∃ p x y, esp_fn(A,κ,p) ∧ (∀ i a b, esp_entry(i,a,e) → (esp_entry(i,b,z) ↔ esp_entry(a,b,p))) ∧
@@ -192,7 +192,7 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
     exact (read x y ex ey).mp (pos z fz iz)
   · refine Or.inr (fun p pl cp dp x y ex ey xy => ?_)
     obtain_dep ⟨z,fz,iz,read⟩ := probe hH pl cp dp
-    exact neg z fz iz ((read x y ex ey).mpr xy)
+    balance [neg, ((read x y ex ey).mpr xy)]
 
 /-- 对任意给定的几个原项合并其内部有限支撑。 -/
 theorem nm_term_scopes_l {ω ℓ G : M.Domain} (hw : M.IsOmega ω) {k : Nat} (t : Fin k → M.Domain)
@@ -238,6 +238,6 @@ theorem Nm_compare_d.eval_l {p H t u L x y : M.Domain} (h : Nm_compare_d Z H t u
     (right : ∀ f s, KPair_d M u f s → Nm_cover_d p s)
     (ex : Nm_eval_d p t x) (ey : Nm_eval_d p u y) : Rd_entry_d x y L := by
   obtain_dep ⟨f,s,g,v,ts,uv,read⟩ := h
-  exact read p place (left f s ts) (right g v uv) x y ex ey
+  balance [read, left, right]
 
 end YesMetaZFC.SetTheory.LargeCardinal

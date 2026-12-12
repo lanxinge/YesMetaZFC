@@ -262,8 +262,7 @@ theorem Term.not_usesWitness_of_witnessBound_le
       simp [Term.usesWitness]
   | _, .app (HenkinFunc.base _) arguments, hBound => by
       change ¬ Arguments.usesWitness witnessSort witnessIndex arguments
-      exact Arguments.not_usesWitness_of_witnessBound_le
-        witnessSort witnessIndex arguments hBound
+      balance [Arguments.not_usesWitness_of_witnessBound_le]
   | _, .app (HenkinFunc.witness sort index) arguments, hBound => by
       intro hUses
       change (sort = witnessSort ∧ index = witnessIndex) ∨
@@ -274,10 +273,7 @@ theorem Term.not_usesWitness_of_witnessBound_le
             (Arguments.witnessBound arguments)) hBound)
       rcases hUses with hHead | hArguments
       · exact (Nat.ne_of_lt hIndex) hHead.2
-      · exact Arguments.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex arguments
-          (Nat.le_trans (Nat.le_max_right (index + 1)
-            (Arguments.witnessBound arguments)) hBound) hArguments
+      · balance [Arguments.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_right]
 
 /-- 达到参数列的结构上界后，任意排序的该编号见证都不再出现。 -/
 theorem Arguments.not_usesWitness_of_witnessBound_le
@@ -294,14 +290,8 @@ theorem Arguments.not_usesWitness_of_witnessBound_le
       change Term.usesWitness witnessSort witnessIndex head ∨
         Arguments.usesWitness witnessSort witnessIndex tail at hUses
       rcases hUses with hHead | hTail
-      · exact Term.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex head
-          (Nat.le_trans (Nat.le_max_left (Term.witnessBound head)
-            (Arguments.witnessBound tail)) hBound) hHead
-      · exact Arguments.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex tail
-          (Nat.le_trans (Nat.le_max_right (Term.witnessBound head)
-            (Arguments.witnessBound tail)) hBound) hTail
+      · balance [Term.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_left]
+      · balance [Arguments.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_right]
 
 end
 
@@ -321,14 +311,8 @@ theorem Formula.not_usesWitness_of_witnessBound_le
   | .equal left right, hBound => by
       intro hUses
       rcases hUses with hLeft | hRight
-      · exact Term.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex left
-          (Nat.le_trans (Nat.le_max_left (Term.witnessBound left)
-            (Term.witnessBound right)) hBound) hLeft
-      · exact Term.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex right
-          (Nat.le_trans (Nat.le_max_right (Term.witnessBound left)
-            (Term.witnessBound right)) hBound) hRight
+      · balance [Term.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_left]
+      · balance [Term.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_right]
   | .neg body, hBound =>
       Formula.not_usesWitness_of_witnessBound_le
         witnessSort witnessIndex body hBound
@@ -338,14 +322,8 @@ theorem Formula.not_usesWitness_of_witnessBound_le
   | .iff left right, hBound => by
       intro hUses
       rcases hUses with hLeft | hRight
-      · exact Formula.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex left
-          (Nat.le_trans (Nat.le_max_left (Formula.witnessBound left)
-            (Formula.witnessBound right)) hBound) hLeft
-      · exact Formula.not_usesWitness_of_witnessBound_le
-          witnessSort witnessIndex right
-          (Nat.le_trans (Nat.le_max_right (Formula.witnessBound left)
-            (Formula.witnessBound right)) hBound) hRight
+      · balance [Formula.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_left]
+      · balance [Formula.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_right]
   | .forallE _ body, hBound
   | .existsE _ body, hBound =>
       Formula.not_usesWitness_of_witnessBound_le
@@ -863,12 +841,9 @@ theorem Formula.eliminateWitness_substituteMapped_source
         cases entry with
         | here => rfl
         | there previous =>
-            exact Term.eliminateWitness_weakenBound witnessSort witnessIndex
-              boundSubstitution freeSubstitution image introduced
-              (innerBound previous)
+            balance [Term.eliminateWitness_weakenBound]
       · funext resultSort entry
-        exact Term.eliminateWitness_weakenBound witnessSort witnessIndex
-          boundSubstitution freeSubstitution image introduced (innerFree entry)
+        balance [Term.eliminateWitness_weakenBound]
 
 /-- 公式见证消去与后续普通替换融合，binder 情形由替换核的提升复合律统一处理。 -/
 theorem Formula.eliminateWitness_substituteMapped

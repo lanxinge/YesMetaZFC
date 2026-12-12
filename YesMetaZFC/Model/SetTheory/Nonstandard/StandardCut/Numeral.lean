@@ -93,7 +93,7 @@ theorem num_injective_l (hKP : M.Models KP) {k l} {x : M.Domain} (hk : Num_d k x
   intro h
   have he : M.mem x x := by
     rcases Nat.lt_or_gt_of_ne h with h | h
-    · exact num_lt_l hKP.1 hk hl h
+    · balance [num_lt_l, hKP.1]
     · exact num_lt_l hKP.1 hl hk h
   exact KP.mem_irrefl_d hKP x he
 

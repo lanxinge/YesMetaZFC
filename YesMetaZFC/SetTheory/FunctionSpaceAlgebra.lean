@@ -1373,8 +1373,7 @@ theorem equinumerous_functionSpaceFromEmpty
         exact False.elim <| hSourceEmpty pair hPair
     · intro hEq
       simpa [hEq] using hEmptyFunction
-  exact exists_bijectionBetweenSingletons
-    hZF 𝕀 hSpaceSingleton hSingleton
+  balance [exists_bijectionBetweenSingletons]
 /-- 取值于单元素集的函数集与该单元素集等势。 -/
 theorem equinumerous_functionSpaceIntoSingleton
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -1406,8 +1405,7 @@ theorem equinumerous_functionSpaceIntoSingleton
         simpa [hOutputEq, hSelectedEq] using hSelectedPair
     · intro hEq
       simpa [hEq] using hConstant
-  exact exists_bijectionBetweenSingletons
-    hZF 𝕀 hSpaceSingleton hTarget
+  balance [exists_bijectionBetweenSingletons]
 /-- 非空定义域到空值域的函数集为空，并因而与该空值域等势。 -/
 theorem equinumerous_functionSpaceIntoEmpty_of_nonempty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -1431,7 +1429,7 @@ theorem equinumerous_functionSpaceIntoEmpty_of_nonempty
     · intro hMember
       exact False.elim <| hTargetEmpty member hMember
   subst target
-  exact Structure.Equinumerous.refl hZF 𝕀 space
+  balance [Structure.Equinumerous.refl]
 end ZF
 end SetTheory
 end YesMetaZFC

@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceProjection
 
 /-! # 内部项码的参数列与函数应用证书
@@ -59,7 +60,7 @@ theorem variable_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hIndex : mem 𝒩 (numeral 𝒩 index) (if isFree then free else bound)) :
     TermGraph rules bound free (node 𝒩 (if isFree then 1 else 0) [node 𝒩 index []]) := by
   have h := intro_rule h𝒩 hRules (ObjectTermSyntax.variableRule isFree)
-    (by cases isFree <;> simp [ObjectTermSyntax.termRules])
+    (by cases isFree <;> table_mem)
     (fun i : Fin 3 => [bound, free, numeral 𝒩 index][i])
     (values_natural (fields := [bound, free, numeral 𝒩 index]) (by simp [hBound, hFree, numeral_natural h𝒩]))
     (by intro guard hg; obtain rfl := List.mem_singleton.mp hg; cases isFree <;> exact hIndex)
@@ -71,7 +72,7 @@ theorem arguments_nil (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {rules : List ObjectHorn.Rule} (hRules : Supports rules)
     {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) :
     ArgumentsGraph rules bound free (z 𝒩) (fieldsCode 𝒩 []) := by
-  have h := intro_rule h𝒩 hRules ObjectTermSyntax.nilRule (by simp [ObjectTermSyntax.argumentRules])
+  have h := intro_rule h𝒩 hRules ObjectTermSyntax.nilRule (by table_mem)
     (fun i : Fin 2 => [bound, free][i])
     (values_natural (fields := [bound, free]) (by simp [hBound, hFree]))
     (by intro guard hg; cases hg) (by intro premise hp; cases hp)
@@ -85,7 +86,7 @@ theorem arguments_cons (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hCount : mem 𝒩 count (w 𝒩)) (hHead : mem 𝒩 head (w 𝒩)) (hTail : mem 𝒩 tail (w 𝒩))
     (hHeadGraph : TermGraph rules bound free head) (hTailGraph : ArgumentsGraph rules bound free count tail) :
     ArgumentsGraph rules bound free (suc 𝒩 count) (suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 head tail))) := by
-  have h := intro_rule h𝒩 hRules ObjectTermSyntax.consRule (by simp [ObjectTermSyntax.argumentRules])
+  have h := intro_rule h𝒩 hRules ObjectTermSyntax.consRule (by table_mem)
     (fun i : Fin 5 => [bound, free, count, head, tail][i])
     (values_natural (fields := [bound, free, count, head, tail]) (by simp [hBound, hFree, hCount, hHead, hTail]))
     (by intro guard hg; cases hg) (by
@@ -107,7 +108,7 @@ theorem arguments_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hGraphs : ∀ field ∈ fields, TermGraph rules bound free field) :
     ArgumentsGraph rules bound free (numeral 𝒩 fields.length) (fieldsCode 𝒩 fields) := by
   induction fields with
-  | nil => exact arguments_nil h𝒩 hRules hBound hFree
+  | nil => balance [arguments_nil]
   | cons head tail ih =>
     exact arguments_cons h𝒩 hRules hBound hFree (numeral_natural h𝒩 tail.length)
       (hFields head List.mem_cons_self)
@@ -132,7 +133,7 @@ theorem application (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by intro guard hg; cases hg) (by
       intro premise hp
       obtain rfl := List.mem_singleton.mp hp
-      simpa [ObjectTermSyntax.applicationRule, ObjectTermSyntax.node, expr_node, exprValue,
+      simpa -iota [ObjectTermSyntax.applicationRule, ObjectTermSyntax.node, expr_node, exprValue,
         ArgumentsGraph] using! hArguments)
   simpa [ObjectTermSyntax.applicationRule, ObjectTermSyntax.node, ObjectTermSyntax.rawNode,
     ObjectTermSyntax.cons, expr_node, exprValue, TermGraph, node, fieldsCode] using! h

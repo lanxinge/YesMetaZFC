@@ -21,7 +21,7 @@ theorem isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     {two : ℳ.Domain} (hTwo : ℳ.IsOrdinalTwo two) :
     ℳ.IsOrdinal two := by
   rcases hTwo with ⟨one, hOne, hSuccessor⟩
-  exact KP.successor_isOrdinal hKP (KP.ordinalOne_isOrdinal hKP hOne) hSuccessor
+  balance [KP.successor_isOrdinal, KP.ordinalOne_isOrdinal]
 /-- 序数二非空。 -/
 theorem nonempty {ℳ : Structure.{u}}
     {two : ℳ.Domain} (hTwo : ℳ.IsOrdinalTwo two) :
@@ -164,10 +164,7 @@ theorem ordinalAddition_one_isSuccessor_on_omega
     have hSumEq := (ordinalAddition_zero_iff
         hZF 𝕀 hEmpty).mp hSum
     rcases hOne with ⟨oneZero, hOneZero, hOneSuccessor⟩
-    have hZeroEq : oneZero = empty := by
-      apply hZF.1.eq_of_same_members
-      intro value
-      exact iff_of_false (hOneZero value) (hEmpty value)
+    have hZeroEq : oneZero = empty := hZF.1.eq_of_empty_l hOneZero hEmpty
     simpa [hSumEq, hZeroEq] using hOneSuccessor
   · intro predecessor hPredecessorOmega hPredecessorProperty
       successor hSuccessor sum hSum
@@ -209,8 +206,7 @@ theorem ordinalAddition_one_omega
       hFinite index hIndex rangeValue hIndexValue
     rcases hω.1.2 index hIndex with
       ⟨successor, hSuccessor, hSuccessorOmega⟩
-    have hRangeEq : rangeValue = successor := by
-      exact Structure.SuccessorOf.eq hZF.1 hRangeSuccessor hSuccessor
+    have hRangeEq : rangeValue = successor := by balance [Structure.SuccessorOf.eq, hZF.1]
     subst rangeValue
     exact (hω.transitive (ZF.modelsKP hZF))
       successor hSuccessorOmega value hValueRange
@@ -283,13 +279,7 @@ theorem ordinalMultiplication_two_bounded_on_omega
   · intro empty hEmpty product hProduct
     have hProductEmpty := (ordinalMultiplication_zero_iff
         hZF 𝕀 hTwoOrdinal hEmpty).mp hProduct
-    rcases hω.1.1 with
-      ⟨omegaEmpty, hωEmpty, hωEmptyMem⟩
-    have hProductEq : product = omegaEmpty := by
-      apply hZF.1.eq_of_same_members
-      intro value
-      exact iff_of_false (hProductEmpty value) (hωEmpty value)
-    refine ⟨hProductEq ▸ hωEmptyMem, Or.inl ?_⟩
+    refine ⟨hω.empty_mem_l hZF.1 hProductEmpty, Or.inl ?_⟩
     intro value
     exact iff_of_false (hEmpty value) (hProductEmpty value)
   · intro predecessor hPredecessor hPrevious
@@ -329,9 +319,7 @@ theorem ordinalMultiplication_two_bounded_on_omega
         hTwoOrdinal hSuccessorOrdinal hProduct
     have hMiddleMemProduct : ℳ.mem middle product := (hProductSuccessor middle).mpr (Or.inr fun _ => Iff.rfl)
     have hPreviousMemMiddle : ℳ.mem previous middle := (hMiddleSuccessor previous).mpr (Or.inr fun _ => Iff.rfl)
-    have hPreviousMemProduct : ℳ.mem previous product :=
-      hProductOrdinal.transitive middle hMiddleMemProduct
-        previous hPreviousMemMiddle
+    have hPreviousMemProduct : ℳ.mem previous product := by balance [hProductOrdinal.transitive]
     rcases hPreviousData.2 with
       hSame | hPredecessorPrevious
     · have hPredecessorEq :=
@@ -344,20 +332,14 @@ theorem ordinalMultiplication_two_bounded_on_omega
     · have hPreviousOrdinal :=
         hω.members_areOrdinals (ZF.modelsKP hZF)
           previous hPreviousData.1
-      rcases Structure.IsOrdinal.trichotomy hZF.1
-          hSuccessorOrdinal hPreviousOrdinal (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-            successor previous) with
-        hSame | hSuccessorPrevious | hPreviousSuccessor
-      · have hEq :=
-          hZF.1.eq_of_same_members successor previous hSame
-        simpa [hEq] using hPreviousMemProduct
-      · exact hProductOrdinal.transitive previous
-          hPreviousMemProduct successor hSuccessorPrevious
+      rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
+          hSuccessorOrdinal hPreviousOrdinal with
+        hEq | hSuccessorPrevious | hPreviousSuccessor
+      · simpa [hEq] using hPreviousMemProduct
+      · balance [hProductOrdinal.transitive]
       · rcases (hSuccessor previous).mp hPreviousSuccessor with
           hPreviousPredecessor | hSame
-        · have hSelf : ℳ.mem previous previous :=
-            hPreviousOrdinal.transitive predecessor
-              hPredecessorPrevious previous hPreviousPredecessor
+        · have hSelf : ℳ.mem previous previous := by balance [hPreviousOrdinal.transitive]
           exact False.elim <|
             hPreviousOrdinal.wellOrder.linear.irrefl
               previous hSelf hSelf
@@ -439,8 +421,7 @@ theorem ordinalAddition_omega_self_ne_omega
       ω sum hωPlusZero hSum
   intro hEq
   subst sum
-  exact hωOrdinal.wellOrder.linear.irrefl
-    ω hωMemSum hωMemSum
+  balance [hωOrdinal.wellOrder.linear.irrefl]
 /-- `ω * two = ω + ω`。 -/
 theorem ordinalMultiplication_omega_two_eq_addition
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -464,10 +445,7 @@ theorem ordinalMultiplication_omega_two_eq_addition
       hZF 𝕀 hωOrdinal hZero).mp
       hωTimesZero
   have hωTimesOneEq :
-      omegaTimesOne = ω :=
-    ordinalAddition_empty_left hZF 𝕀
-      hωTimesZeroEmpty ω hωOrdinal
-      omegaTimesOne hωTimesOneAddition
+      omegaTimesOne = ω := by balance [ordinalAddition_empty_left]
   subst omegaTimesOne
   rcases ordinalAddition_existsUnique hZF 𝕀
       ω hωOrdinal with ⟨_, _, hUnique⟩

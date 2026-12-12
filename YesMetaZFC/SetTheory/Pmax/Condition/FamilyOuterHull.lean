@@ -98,7 +98,7 @@ theorem Co_family_budget_d.forcing_names_l {ω Ω Λ A V B : M.Domain}
     ∃ W τ Y W' μ, M.IsOrdinal d.β ∧ M.IsPowerSetOf W ω ∧ M.CardinalLessOrEqual I W τ ∧ M.mem τ d.β ∧
       M.IsCartesianProduct I Y ω B ∧ M.IsPowerSetOf W' Y ∧ M.CardinalLessOrEqual I W' μ ∧ M.mem μ d.β := by
   obtain_dep ⟨w,U,hω,wη,reg,strong,_,_⟩ := d.woodin
-  have eq := Z.1.eq_of_same_members _ _ fun x => ⟨hω.2 ω hw.1 x,hw.2 w hω.1 x⟩
+  have eq := hω.eq_l Z.1 hw
   subst w
   have wV := ZF.v_ordinal_mem_l I Z hV wη
   obtain_dep ⟨Y,prod⟩ := ZF.exists_cartesianProduct Z I ω B
@@ -159,14 +159,13 @@ theorem co_family_outer_hull_l {ω Ω Λ A V : M.Domain}
   let J := kp_pair_l KE
   have mem {a c : M.Domain} := image_member_l e ei ef (a := a) (b := c)
   obtain_dep ⟨w,V₀,hw₀,wη,reg,strong,_,_⟩ := d.woodin
-  have eq := Z.1.eq_of_same_members _ _ fun x => ⟨hw₀.2 ω hw.1 x,hw.2 w hw₀.1 x⟩
+  have eq := hw₀.eq_l Z.1 hw
   subst w
   obtain_dep ⟨μ,μη,small⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong rank bV
   have μχ := d.regular.isCardinal.1.transitive d.η d.prepare_lt μ μη
   have wd := cr_small_woodin_l CM hw d.woodin rank acc bV rV bV O gen gb e ei ef ec
   obtain_dep ⟨reg',strong'⟩ := small_inaccessible_l CM hw d.omega_lt small μχ d.regular d.strong O gen gb e ei ef ec
-  have hω := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun x => KP.difference_exists_d KE x (e ω))
+  have hω := image_omega_kp_l e ei ef Z KE hw
   have wχ := mem.mpr d.omega_lt
   have ηχ := mem.mpr d.prepare_lt
   obtain ⟨Ω',isΩ⟩ := ZF.exists_hartogsNumber ZE J (e ω)

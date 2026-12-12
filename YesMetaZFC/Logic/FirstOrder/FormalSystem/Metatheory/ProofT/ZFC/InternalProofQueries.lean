@@ -41,7 +41,7 @@ theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 tes
   | projection => exact horn h𝒩 _ (fun _ => projection_positive h𝒩) (fvar _)
   | «syntax» => exact horn h𝒩 _ (fun _ => syntax_positive h𝒩) (fvar _)
   | transform => exact horn h𝒩 _ (fun _ => transform_positive h𝒩) (fvar _)
-  | logical => exact logical h𝒩 C S hSuccessor hPower hInfinity
+  | logical => balance [logical]
   | «axiom» => exact hTest
 
 /-- 子证明的局部头部条件全部检查；递归子证明有效性仍由原整树图负责。 -/
@@ -52,7 +52,7 @@ theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test
   obtain ⟨shape, _, rfl⟩ := List.mem_map.mp hr
   intro q hq
   obtain ⟨query, _, rfl⟩ := List.mem_map.mp hq
-  exact InternalProofQueryReflection.query h𝒩 C S hSuccessor hPower hInfinity test hTest query.1
+  balance [InternalProofQueryReflection.query]
 
 theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test.condition.body) :
     Positive 𝒩 (ObjectProofRow.localTest C S hSuccessor hPower hInfinity test).condition.body := by

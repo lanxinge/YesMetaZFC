@@ -36,8 +36,8 @@ private theorem co_short_hc_body_sat_l (k : M.Models KP) (a : Fin 7 → M.Domain
   let ρ : Env M 8 := ⟨Fin.cases B a,fun _ => B⟩
   refine (rt_bexists_sat_l ρ ..).trans (exists_congr fun u => and_congr_right fun _ => ?_)
   refine (co_short_check_sat_l k (rt_push_d ρ 16 u) ..).trans ?_
-  have lhs (i : Fin 7) : (co_short_base_l i).eval (rt_push_d ρ 16 u) = a i :=
-    rt_lift_eval_l ρ u (.bound i.succ)
+  have lhs (i : Fin 7) : (co_short_base_l i).eval (rt_push_d ρ 16 u) = a i := by
+    balance [rt_lift_eval_l]
   have rhs (i : Fin 16) : (co_short_slot_l i).eval (rt_push_d ρ 16 u) = u i :=
     rt_push_new_l ρ u i
   have cols : ∀ i, ((co_short_cols_l co_short_base_l co_short_slot_l) i).eval (rt_push_d ρ 16 u) =

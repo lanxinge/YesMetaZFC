@@ -119,8 +119,8 @@ noncomputable def il_bad_query_m : Nr_formula 23 :=
 theorem il_bad_query_l (I : kpair_convention_l.Interpretation M)
     {ω D R o : M.Domain} {v : Fin 22 → M.Domain} (sub : M.MemberSubset D ω) :
     il_bad_query_m.denote (fun x => M.mem x ω) (fun x => M.mem x D)
-      (fun x y => M.PairMember I x y R) (Fin.lastCases o v) ↔ Il_bad_number_d I D R o v :=
-  nr_compile_sat_l I sub il_bad_root_m il_bad_root_closed_l _
+      (fun x y => M.PairMember I x y R) (Fin.lastCases o v) ↔ Il_bad_number_d I D R o v := by
+  balance [nr_compile_sat_l]
 
 /-- 数字关系检验只读原二值实数解出的载体和边，再在这些编号上检查根记录。 -/
 noncomputable def Il_bad_real_d (I : kpair_convention_l.Interpretation M) (ω b D R o : M.Domain)

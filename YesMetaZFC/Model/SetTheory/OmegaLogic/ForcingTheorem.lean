@@ -41,22 +41,21 @@ private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Functi
   obtain_dep ⟨i,ic,ifull,inj⟩ := check_map_l L Z h hb
   have eq x : j x = i x := by
     obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z (h.proper b hb).1 x
-    exact qval_unique_l (jc x t ct) (ic x t ct)
+    balance [qval_unique_l, jc, ic]
   simp only [eq] at hT ha
   obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z (hw.isOrdinal (ZF.modelsKP Z))
   obtain_dep ⟨S,pow⟩ := ZF.exists_powerSet Z K
   -- 原扩张的代码集就是地面代码集的规范像，故理论中的每个代码属于 Vω。
   have tK : M.MemberSubset T K := by
     let ZH := preserves_zf_l L Z h
-    have hwH := image_omega_l (hEN := ZH.1) i inj ifull Z (internal_foundation_l L Z h) hw
-      (fun Y => KP.difference_exists_d (ZF.modelsKP ZH) Y (i ω))
+    have hwH := image_omega_kp_l i inj ifull Z (ZF.modelsKP ZH) hw
     obtain_dep ⟨F,cF⟩ := scode_exists_l I Z hw
     obtain_dep ⟨_,_,_,_,_,_,_,_,U,_,_,cU,sub,_⟩ := hT
     have eu := scode_unique_l _ ZH.1 cU (image_scode_l Z ZH i inj ifull hw hwH cF)
     intro x hx
     have xF := (image_member_l i inj ifull).mp (eu ▸ sub (i x) ((image_member_l i inj ifull).mpr hx))
     obtain_dep ⟨_,_,_,h⟩ := (cF x).mp xF
-    exact sformula_finite_rank_l Z hw rK h
+    balance [sformula_finite_rank_l Z]
   obtain_dep ⟨_,_,_,aCode⟩ := code
   have aK := sformula_finite_rank_l Z hw rK aCode
   have trK := v_transitive_l I rK
@@ -69,7 +68,7 @@ private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Functi
   obtain_dep ⟨δ,βδ,wd⟩ := cof β (v_ordinal_l I rY)
   obtain_dep ⟨κ,βκ,κδ,ωκ,rκ,sκ⟩ := woodin_inaccessible_above_l I C hw wd βδ
   have ⟨w,_,ow,wδ,regular,strong,_,_⟩ := wd
-  have wω := Z.1.eq_of_same_members w ω (fun x => ⟨ow.2 ω hw.1 x,hw.2 w ow.1 x⟩)
+  have wω := ow.eq_l Z.1 hw
   have ωδ : M.mem ω δ := wω ▸ wδ
   obtain_dep ⟨X,rX⟩ := ZF.v_exists_l I Z rκ.isCardinal.1
   obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z regular.isCardinal.1
@@ -108,8 +107,7 @@ private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Functi
   have ⟨_,ab,rg,st,rr⟩ := ft_inacc_data_l C hw rV car order g ωκ rκ sκ rX (img ω) (img κ) (img X)
   obtain_dep ⟨above,reg,str,rX'⟩ := fe_inaccessible_cut_l C hw ωδ regular strong rV car order g ZE quot iso
     limW rankW (img V) rδ regδ.isLimitOrdinal (fix ω sω) ck cX ab rg st rr
-  have hω' := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l OP Z g) hw
-    (fun Y => KP.difference_exists_d (ZF.modelsKP ZE) Y (e ω))
+  have hω' := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   -- 相对化后的反例公式有界，沿塔嵌入及坍塌传输；三个句法参数由坍塌固定。
   have moved : Formula.satisfies (ol_cut_env_l X' (e ω) (e T) (e a)) ol_cut_body_m := by
     have raw := (ft_project_elementary_l C hw rV (car.refines_l _) order g ol_cut_body_m ol_cut_body_closed_l
@@ -141,8 +139,8 @@ private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Functi
 
 private theorem ol_force_valid_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω T a : Term n) :
     Formula.satisfies ρ (ol_force_m ol_valid_body_m B R z p ω T a) ↔
-      Ol_force_d ol_valid_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (T.eval ρ) (a.eval ρ) :=
-  ol_force_sat_l ol_valid_body_m ol_valid_body_closed_l hE ρ B R z p ω T a
+      Ol_force_d ol_valid_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (T.eval ρ) (a.eval ρ) := by
+  balance [ol_force_sat_l, ol_valid_body_closed_l]
 
 @[simp] private theorem ol_force_valid_closed_l {n} (B R z p ω T a : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hp : p.freeSupport = [])
@@ -170,8 +168,8 @@ theorem ol_from_forces_l (cof : Wd_proper_d I) {ω T a B R z p : M.Domain} (hw :
     ⟨Z.1,fun _ eq => eq.symm ▸ (wd_proper_axiom_sat_l I Z.1).mpr cof⟩
   have wd := (wd_proper_axiom_sat_l J ext).mp (((theory _).mpr ax).2 _ rfl)
   have read := ol_force_input_sat_l I Z.1 ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  have fc : (ol_force_input_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7)).FreeClosed :=
-    ol_force_input_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl
+  have fc : (ol_force_input_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7)).FreeClosed := by
+    balance [ol_force_input_m_freeClosed, Eq.refl]
   have tr := transfer _ fc
   obtain_dep ⟨w,c,L,m,n,f⟩ := (ol_force_input_sat_l J ext η (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest).mp (tr.mp (read.mpr ⟨hw,code,O,hp,nz,forced⟩))
@@ -190,6 +188,6 @@ theorem ol_forcing_l (cof : Wd_proper_d I) {ω T a B R z : M.Domain} (hw : M.IsO
   refine ⟨fun h => ol_valid_extension_l Z h O g gb j jc,fun h => ?_⟩
   obtain_dep ⟨p,gp,force⟩ := (ol_force_truth_l O Z g gb j jc ol_valid_body_m ol_valid_body_closed_l ω T a).mpr
     ((ol_valid_sat_l _ (extension_ext_l O Z g) _ (.bound 2) (.bound 1) .newest).mpr h)
-  exact ol_from_forces_l C cof hw code O (g.proper p gp).1 (g.proper p gp).2 force
+  balance [ol_from_forces_l, (g.proper p gp).1, (g.proper p gp).2]
 
 end YesMetaZFC.SetTheory.OmegaLogic

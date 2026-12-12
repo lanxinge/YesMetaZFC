@@ -72,8 +72,7 @@ theorem Tg_iteration_run_d.archive_growth_l
     edge old_node new_node old_model new_model
   have left := cone.elementary old.i l old.c old.X old.R hl old_node old_model
   have right := cone.elementary row.i k row.c row.X row.R hk new_node new_model
-  exact step₀.image_l hZF u.tree.omega new_model target nt between.1.1 left.1.1.1 right
-    (cone.commute old.i row.i j l k edge hl hk) ca cb v w iv iw
+  balance [step₀.image_l, cone.commute, old.i, row.i, u.tree.omega, between.1.1, left.1.1.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -284,7 +283,7 @@ theorem Tg_iteration_run_d.even_illfounded_l
   obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
-  apply wf_no_desc_l hZF hw wf (fn0_of_function_l (ZF.modelsKP hZF) df)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro i k a b succ ha hb
   obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
   obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb
@@ -569,8 +568,8 @@ theorem Tg_iteration_run_d.archive_sequence_l
     ∃ L J F, Tg_archive_sequence_d I ω N (U 5) P b L J F := by
   have hw := u.tree.omega
   have unique {m n i} {v w : Fin 5 → M.Domain}
-      (hv : Tg_archive_image_d (U 5) P m i v) (hw : Tg_archive_image_d (U 5) P n i w) : v = w :=
-    h.archive_image_unique_l hZF u branch cone hv hw
+      (hv : Tg_archive_image_d (U 5) P m i v) (hw : Tg_archive_image_d (U 5) P n i w) : v = w := by
+    balance [h.archive_image_unique_l]
   have decoded m p (hp : Rd_entry_d m p (U 5)) : ∃ row : Tg_archive_row_d M.Domain, Rt_tuple_d row.values_d p := by
     obtain_dep ⟨q,pair,hq⟩ := hp
     obtain_dep ⟨v,i,s,hs,code,hq⟩ := (u.columns 5 q).mp hq
@@ -775,7 +774,7 @@ theorem Tg_iteration_run_d.archive_real_l
   have state := h.read_l hZF ρ ht pack
   obtain_dep ⟨n',x',point',_,ix',value'⟩ := state.archive_transport_l hZF root row old tuple common short numbers point raw
   obtain_dep ⟨z,hz,iz⟩ := input.2.1 i hi
-  have current : Rd_entry_d z x' (ρ 16) := values n' x' z point' value' iz
+  have current : Rd_entry_d z x' (ρ 16) := by balance [values]
   obtain_dep ⟨_,_,_,_,_,layer,_,_⟩ := state.basis.anchor_l I
   have low := layer.transitive A letters z hz
   have source := (state.archive_low_l hZF root row old tuple common).2.2.2 z x x' low ix' current
@@ -826,7 +825,7 @@ theorem Tg_iteration_run_d.branch_union_l {ω c o C₀ S₀ γ Bγ A X K r a f H
   obtain_dep ⟨j,S,root,hS,image,names⟩ := h.archive_sequence_tree_l hZF u wf.1 cone.toIt_embedding_d seq
   have name i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) : v 1 = S := by
     obtain_dep ⟨k,m,_,trace⟩ := seq.images i r v hr code
-    exact names m k v trace
+    balance [names]
   have odd := tail.cofinal_l hZF.1 u.tree.diagram.order.ordinal wf.1
   have fixed := h.branch_fixed_l hZF u wf.1 odd model nt cone j root
   obtain ⟨g₀,union₀⟩ := seq.toTg_node_sequence_d.union_l hZF 0
@@ -931,8 +930,7 @@ theorem Tg_archive_full_tree_d.projection_l
     obtain_dep ⟨i,s,v,hs,code,hp⟩ := ((unions 0).2.1 p).mp hp
     obtain_dep ⟨k,m,_,trace⟩ := seq.images i s v hs code
     have row := seq.rows i s v hs code
-    exact h.archive_real_l hZF u root letters input played cone.toIt_embedding_d target nt leg fixed
-      trace row.1 row.2.2.1 p hp
+    balance [h.archive_real_l, cone.toIt_embedding_d, row.1, row.2.2.1]
   have fg := fn0_function_l (ZF.modelsKP hZF) (unions 0).1
   have ff := fn0_function_l (ZF.modelsKP hZF) input
   have front i x (ix : Rd_entry_d i x (g 0)) : Rd_entry_d i x f :=

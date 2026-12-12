@@ -156,7 +156,7 @@ theorem td_node_build_l {ω e l b A B : M.Domain} (hω : M.IsOmega ω)
     ((pq b).mpr (Or.inl bp.predecessor_mem)) lq empty
   obtain_dep ⟨m₂,G₂,u₂,two,read₂⟩ := td_group_build_l I hZF (A := B) hω hl hp hq pq.predecessor_mem lq one.program
   let φ : Formula 1 5 := tg_node_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have closed : φ.FreeClosed := tg_node_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [tg_node_m_freeClosed, Eq.refl]
   let v : Fin 5 → M.Domain := fun i => [σ 1,e,σ 0,b,p].get i
   have hv : ∀ i, M.mem (v i) q := Fin.cases (uq (hσ 1))
     (Fin.cases (uq (lb e he)) (Fin.cases (uq (hσ 0))

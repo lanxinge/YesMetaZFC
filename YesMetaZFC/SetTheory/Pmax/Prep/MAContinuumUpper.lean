@@ -146,11 +146,11 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair hEKP)
   -- 1. 在 `M` 中把编码空间 `T_sp = Func(ω, Func(ω, P ∪ {P}))` 界入 `P_κ ≃ η`
   obtain_dep ⟨P', hP'⟩ := KP.exists_insert hKP P P
-  have hP'_η : M.CardinalLessOrEqual I P' η := ZF.infinite_insert_l I hZF hω hη hPη hP'
+  have hP'_η : M.CardinalLessOrEqual I P' η := by balance [ZF.infinite_insert_l]
   have hP'_Pκ : M.CardinalLessOrEqual I P' P_κ := by
     obtain ⟨f₁, hf₁⟩ := id hP'_η
     obtain ⟨f₂, hf₂⟩ := hPκ_η.symm hZF I
-    exact ZF.exists_compositionInjection hZF I hf₁ hf₂.1
+    balance [ZF.exists_compositionInjection, hf₂.1]
   obtain_dep ⟨A_sp, hA_sp⟩ := ZF.exists_functionSpace hZF I ω P'
   obtain ⟨F_ωκ, hF_ωκ⟩ := ZF.exists_functionSpace hZF I ω P_κ
   obtain ⟨id_ω, hid_ω⟩ := ZF.exists_identityBijection hZF I ω
@@ -163,7 +163,7 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hA_le_Pκ : M.CardinalLessOrEqual I A_sp P_κ := by
     obtain ⟨g₁, hg₁⟩ := hA_le_F
     obtain ⟨g₂, hg₂⟩ := id hF_le_Pκ
-    exact ZF.exists_compositionInjection hZF I hg₁ hg₂
+    balance [ZF.exists_compositionInjection]
   obtain_dep ⟨T_sp, hT_sp⟩ := ZF.exists_functionSpace hZF I ω A_sp
   obtain_dep ⟨j_A, hj_A⟩ := id hA_le_Pκ
   have hT_le_F := ZF.exists_functionSpaceTransportInjection hZF I hT_sp hF_ωκ hid_ω hj_A
@@ -320,7 +320,7 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       (hEN := hE.1) (hPN := KP.exists_pair hEKP) e hi he hf_Tη⟩
   obtain ⟨g₁, hg₁⟩ := hPow_le_T
   obtain ⟨g₂, hg₂⟩ := hT_le_E
-  exact ZF.exists_compositionInjection hEZF J hg₁ hg₂
+  balance [ZF.exists_compositionInjection hEZF J]
 
 /-- 若地面满足 `2^κ = η`（`Equinumerous I P_κ η`），则决定迭代扩张满足
 `e(κ) = ω₁`、`e(η) = ω₂` 且 `2^ω = e(η)`（`𝒫(e ω)` 与 `e η` 等势）。 -/
@@ -373,7 +373,7 @@ theorem ma_decided_continuum_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
   have he₀G : G_η e₀ := by
     obtain_dep ⟨b, hb⟩ := hGη.inhabited
-    exact hGη.upward b e₀ hb hStage_η.base (hStage_η.top b (hGη.proper b hb).1)
+    balance [hGη.upward, hStage_η.top, (hGη.proper b hb).1, hStage_η.base]
   have he₀B : M.mem e₀ B_dec := (hBdec e₀).mpr (ZF.fn_empty_l I hZF hω he₀)
   have he₀Dec : M.mem e₀ D_dec := (hDdec e₀).mpr ⟨hStage_η.base, he₀B⟩
   obtain_dep ⟨e_η, hv_η, he_η, hi_η⟩ := check_map_l hStage_η.order hZF hGη he₀G

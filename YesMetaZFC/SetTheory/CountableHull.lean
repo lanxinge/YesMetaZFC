@@ -56,7 +56,7 @@ theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLess
       rcases (hφ x y).mp ((hD y).mp hy).2 with he | ⟨Z, hxz, hyz⟩
       · exact (hT y).mpr (Or.inr he)
       · exact (hT y).mpr (Or.inl (hF.1.2 x Z Y hxz hxy ▸ hyz)))
-    exact ZF.exists_compositionInjection hZF I hg hf
+    balance [ZF.exists_compositionInjection]
   · intro y hy
     rcases (hC y).mp hy with hy | ⟨x, Y, hx, hxy, hyY⟩
     · exact ⟨y, hy, (hφ y y).mpr (Or.inl rfl)⟩
@@ -123,7 +123,7 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
     obtain_dep ⟨i, hi⟩ := (hY C).mp hC
     exact (hP C).mp (hQ.output_mem_of_pairMember hi) x hxC
   · obtain_dep ⟨i, hi⟩ := (hY C).mp hC
-    exact count i (hQ.input_mem_of_pairMember hi) C hi
+    balance [count, hQ.input_mem_of_pairMember]
   · intro x C hx hxC y hyC
     obtain_dep ⟨D, hD, hxD⟩ := (hN x).mp hx
     obtain_dep ⟨i, hi⟩ := (hY D).mp hD

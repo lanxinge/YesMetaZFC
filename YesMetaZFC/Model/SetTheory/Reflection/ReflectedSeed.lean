@@ -320,7 +320,7 @@ theorem Rf_hull_d.function_fixed_l {f g : M.Domain} (image : Rd_entry_d f g π)
   have xy : Rd_entry_d x y g := ⟨p,pair,hp⟩
   obtain_dep ⟨a,_,ay⟩ := h.map.value_preimage_l hZF hw h.transitive (v_transitive_l I h.rank)
     h.model h.target (inputs x y xy) image fn xy
-  exact h.pair_fixed_l hZF hw pair (inputs x y xy) (outputs x y a xy ay)
+  balance [h.pair_fixed_l, inputs, outputs]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -402,8 +402,8 @@ theorem rg_graph_sat_l (hE : Extensional M) {n} (φ : Delta0BinarySchema n) (ρ 
       ∀ a b, Rd_entry_d a b f ↔ M.mem a A ∧ M.mem b A ∧ φ.toBinarySchema.denote ρ a b := by
   have read : Formula.satisfies ((ρ.push A).push f) (rg_graph_m φ) ↔
       (∀ p, M.mem p f → ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ KPair_d M p a b) ∧
-      ∀ a, M.mem a A → ∀ b, M.mem b A → (Rd_entry_d a b f ↔ φ.toBinarySchema.denote ρ a b) :=
-    rg_graph_read_l φ hE ((ρ.push A).push f)
+      ∀ a, M.mem a A → ∀ b, M.mem b A → (Rd_entry_d a b f ↔ φ.toBinarySchema.denote ρ a b) := by
+    balance [rg_graph_read_l]
   rw [read]
   constructor
   · rintro ⟨shape,rule⟩

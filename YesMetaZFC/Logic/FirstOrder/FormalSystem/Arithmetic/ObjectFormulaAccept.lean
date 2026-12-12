@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectFormulaSyntax
 
 /-! # 完整内核公式的有限接受证书 -/
@@ -9,17 +10,6 @@ set_option autoImplicit false
 
 theorem relation_mem (symbol : RelationSymbol) : symbol ∈ SyntaxDecode.relationSymbols.toList :=
   Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.relation_roundtrip symbol))
-
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
-  simp only [rules, termRules, argumentRules, formulaRules, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with (((rfl | rfl) | h) | rfl | rfl) |
-    ((rfl | rfl) | h) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals first
-    | decide
-    | obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp h
-      change ∀ i : Fin 3, i ∈ ([0, 1, 2] : List (Fin 3))
-      decide
 
 theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
@@ -36,7 +26,7 @@ noncomputable def formulaRow (bound free : Nat) (input : Tree) : Nat := nodeValu
 theorem variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :
     Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) := by
-  have h := accept_rule (variableRule isFree) (by cases isFree <;> simp [rules, termRules])
+  have h := accept_rule (variableRule isFree) (by cases isFree <;> table_mem)
     (fun i : Fin 3 => [bound, free, index][i])
     (by
       intro guard hGuard
@@ -64,7 +54,7 @@ theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input :
   simpa [applicationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval, termRow, leaf, listValue, nodeValue] using h
 
 theorem nil_accept (bound free : Nat) : Acceptance rules (argumentRow bound free 0 []) := by
-  exact accept_rule nilRule (by simp [rules, argumentRules])
+  exact accept_rule nilRule (by table_mem)
     (fun i : Fin 2 => if i.val = 0 then bound else free)
     (by intro guard h; cases h) (by intro premise h; cases h)
 
@@ -72,7 +62,7 @@ theorem cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
     (hHead : Acceptance rules (termRow bound free head))
     (hTail : Acceptance rules (argumentRow bound free count tail)) :
     Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) := by
-  exact accept_rule consRule (by simp [rules, argumentRules])
+  exact accept_rule consRule (by table_mem)
     (fun i : Fin 5 => [bound, free, count, treeValue head, listValue (tail.map treeValue)][i])
     (by intro guard h; cases h)
     (by
@@ -91,7 +81,7 @@ theorem term_accept {bound free : SetContext} : (input : SetTerm bound free) →
   | .fvar entry => variable_accept true _ _ _ (SyntaxDecode.variable_lt entry)
   | .app symbol args => by
     rw [SyntaxEncode.term_app]
-    exact application_accept symbol _ _ _ (arguments_accept args)
+    balance [application_accept, arguments_accept]
 termination_by input => sizeOf (SyntaxEncode.term input)
 decreasing_by rw [SyntaxEncode.term_app]; simp_wf; omega
 
@@ -107,7 +97,7 @@ end
 theorem constant_accept (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (bound free : Nat) :
     Acceptance rules (formulaRow bound free (.node tag [])) := by
   apply accept_rule (constantRule tag)
-    (by rcases hTag with rfl | rfl <;> simp [rules, formulaRules])
+    (by rcases hTag with rfl | rfl <;> table_mem)
     (fun i : Fin 2 => [bound, free][i])
   · intro guard h; cases h
   · intro premise h; cases h
@@ -134,7 +124,7 @@ theorem equality_accept (bound free : Nat) (left right : Tree)
     (hLeft : Acceptance rules (termRow bound free left))
     (hRight : Acceptance rules (termRow bound free right)) :
     Acceptance rules (formulaRow bound free (.node 3 [left, right])) := by
-  apply accept_rule equalityRule (by simp [rules, formulaRules])
+  apply accept_rule equalityRule (by table_mem)
     (fun i : Fin 4 => [bound, free, treeValue left, treeValue right][i])
   · intro guard h; cases h
   · intro premise h
@@ -178,21 +168,21 @@ theorem formula_accept {bound free : SetContext} (input : SetFormula bound free)
   induction input with
   | falsum => exact constant_accept 0 (Or.inl rfl) _ _
   | truth => exact constant_accept 1 (Or.inr rfl) _ _
-  | rel symbol args => exact relation_accept symbol _ _ _ (arguments_accept args)
+  | rel symbol args => balance [relation_accept, arguments_accept]
   | equal left right =>
     cases ‹SetSort›
-    exact equality_accept _ _ _ _ (term_accept left) (term_accept right)
-  | neg body ih => exact unary_accept 4 false (by simp [formulaRules]) _ _ _ ih
-  | conj left right ihLeft ihRight => exact binary_accept 5 (by simp [formulaRules]) _ _ _ _ ihLeft ihRight
-  | disj left right ihLeft ihRight => exact binary_accept 6 (by simp [formulaRules]) _ _ _ _ ihLeft ihRight
-  | imp left right ihLeft ihRight => exact binary_accept 7 (by simp [formulaRules]) _ _ _ _ ihLeft ihRight
-  | iff left right ihLeft ihRight => exact binary_accept 8 (by simp [formulaRules]) _ _ _ _ ihLeft ihRight
+    balance [equality_accept, term_accept]
+  | neg body ih => exact unary_accept 4 false (by table_mem) _ _ _ ih
+  | conj left right ihLeft ihRight => exact binary_accept 5 (by table_mem) _ _ _ _ ihLeft ihRight
+  | disj left right ihLeft ihRight => exact binary_accept 6 (by table_mem) _ _ _ _ ihLeft ihRight
+  | imp left right ihLeft ihRight => exact binary_accept 7 (by table_mem) _ _ _ _ ihLeft ihRight
+  | iff left right ihLeft ihRight => exact binary_accept 8 (by table_mem) _ _ _ _ ihLeft ihRight
   | forallE sort body ih =>
     cases sort
-    exact unary_accept 9 true (by simp [formulaRules]) _ _ _ ih
+    exact unary_accept 9 true (by table_mem) _ _ _ ih
   | existsE sort body ih =>
     cases sort
-    exact unary_accept 10 true (by simp [formulaRules]) _ _ _ ih
+    exact unary_accept 10 true (by table_mem) _ _ _ ih
 
 /-- 当前 AST 的任意合法公式都被固定图的实际检查器接受。 -/
 theorem checked_encode {bound free : SetContext} (formula : SetFormula bound free) :

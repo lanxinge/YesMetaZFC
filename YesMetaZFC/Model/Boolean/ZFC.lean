@@ -257,7 +257,7 @@ theorem bv_models_zfc : (name_model 𝔹).models PureModel.theory := by
   subst φ
   change 𝔹.le 𝔹.top (BV_str.value 𝔹 (name_structure 𝔹) (Project.fo_formula s.formula s.freeClosed) ρ)
   rw [BV_project.formula_correct 𝔹 s.formula s.freeClosed ρ (fun _ => BV_graph.empty 𝔹.toPO_bot)]
-  exact project_zfc 𝔹 s hs _
+  balance [project_zfc]
 
 /-- 在实际命题布尔代数中实例化，直接由原 Hilbert 可靠性给出裸 ZFC 一致性。 -/
 theorem zfc_consistent : Logic.FirstOrder.Derives.Consistent PureModel.theory

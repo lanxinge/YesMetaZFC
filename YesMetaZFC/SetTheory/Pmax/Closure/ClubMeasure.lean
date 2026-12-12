@@ -66,7 +66,7 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
       · exact (nc ((K.1.eq_of_same_members i j eq).symm ▸ jC)).elim
       · exact ij
       · exact (((sat i t).mp (value i t it)).2 j ji jC tj).elim
-    exact pos.2 (base.2.2.1 j T (small j jk) bound)
+    balance [pos.2, base.2.2.1, small]
   obtain_dep ⟨z,hz⟩ := KP.exists_empty K
   have zk := lim.1.empty_mem_of_nonempty K lim.2.1 hz
   obtain_dep ⟨j,jκ,zj⟩ := lim.2.2 z zk

@@ -275,7 +275,7 @@ theorem whom_ob_ordinal_subset_l (hH : Whom_d M B R z) {A}
     {X : (E).Domain} (hX : Ob_d (e A) X) (hOrd : ∀ x, x ∈ X → (E).IsOrdinal x) :
     ∃ Y, Ob_d A Y ∧ e Y = X := by
   obtain_dep ⟨α, hα, hXα⟩ := ordinal_set_ground_bound_l O hZF hU hb e hv he hi X hOrd
-  exact whom_ob_old_subset_l O hZF hU hb e hv he hi hH hB hR hz (ob_ordinal_l hZF A hα) hX hXα
+  balance [whom_ob_old_subset_l, ob_ordinal_l]
 
 /-- 无参数版本：OD 弱齐性力迫不增加 OD 序数子集，且原像仍是地模型中的 OD 集。 -/
 theorem whom_od_ordinal_subset_l (hH : Whom_d M B R z)

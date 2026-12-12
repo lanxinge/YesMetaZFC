@@ -21,8 +21,7 @@ theorem Tg_context_d.control_card_l {ω X R μ K η C : M.Domain}
   simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have omega := (Formula.satisfies_isOmega_iff ..).mp rules.1
   obtain_dep ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ..).mp rules.2.2.2.2.2.1
-  have ew := ext.eq_of_same_members w (ρ.bound 0)
-    (fun x => ⟨omega'.2 (ρ.bound 0) omega.1 x, omega.2 w omega'.1 x⟩)
+  have ew := omega'.eq_l ext omega
   have card : Formula.satisfies ρ (sc_inaccessible_m (.bound 0) (.bound 5)) := by
     simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_isRegularCardinal_iff J ext, Formula.satisfies_isStrongLimitCardinal_iff J ext]

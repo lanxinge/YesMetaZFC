@@ -47,14 +47,14 @@ theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
   change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor
     (.cons ((E hℳ).function .godelPairing (.cons ((finite_numeral_term (structural_code_tag tag)).eval env) (.cons (payload.eval env) .nil))) .nil)) _
   rw [PureSyntaxOperator.succ_eq hℳ]
-  exact succ_mem hℳ (pairing hℳ (numeral hℳ env _) hPayload)
+  balance [succ_mem, pairing, numeral]
 
 theorem field_list (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (fields : List (SetTerm bound free))
     (hFields : ∀ field ∈ fields, membership ℳ (field.eval env) (omega hℳ)) :
     membership ℳ ((structural_list_code_term fields).eval env) (omega hℳ) := by
   induction fields with
-  | nil => exact raw_node hℳ env .listNil ∅ₘ (numeral hℳ env 0)
+  | nil => balance [raw_node, (numeral hℳ env 0)]
   | cons head tail ih =>
     apply raw_node hℳ env .listCons
     exact pairing hℳ (hFields head (by simp)) (ih (fun field hField => hFields field (by simp [hField])))
@@ -62,8 +62,8 @@ theorem field_list (hℳ : Theory.Models ℳ theory) {bound free : SortContext S
 theorem node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (fields : List (SetTerm bound free))
     (hFields : ∀ field ∈ fields, membership ℳ (field.eval env) (omega hℳ)) :
-    membership ℳ ((structural_node_code_term tag fields).eval env) (omega hℳ) :=
-  raw_node hℳ env tag _ (field_list hℳ env fields hFields)
+    membership ℳ ((structural_node_code_term tag fields).eval env) (omega hℳ) := by
+  balance [raw_node, field_list]
 
 theorem unary (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (body : SetTerm bound free)

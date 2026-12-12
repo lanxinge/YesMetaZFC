@@ -135,12 +135,11 @@ theorem il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M 
   let b (i : Fin 6) : M.Domain := [P,k,s,z,t,one].get i
   have guard₀ (v : Fin 1 → M.Domain) :
       Formula.satisfies (⟨@Fin.addCases 1 4 (fun _ => M.Domain) v a,fun _ => A⟩ : Env M 5)
-        il_root_missing_tpl_m.guard ↔ Il_root_missing_d P k (v 0) :=
-    il_root_missing_sat_l ext _ (.bound 1) (.bound 2) (.bound 0)
+        il_root_missing_tpl_m.guard ↔ Il_root_missing_d P k (v 0) := by balance [il_root_missing_sat_l]
   have guard₁ (v : Fin 3 → M.Domain) :
       Formula.satisfies (⟨@Fin.addCases 3 6 (fun _ => M.Domain) v b,fun _ => A⟩ : Env M 9)
-        il_root_false_tpl_m.guard ↔ Il_root_false_d P k one (v 0) (v 1) (v 2) :=
-    il_root_false_sat_l ext _ (.bound 3) (.bound 4) (.bound 8) (.bound 0) (.bound 1) (.bound 2)
+        il_root_false_tpl_m.guard ↔ Il_root_false_d P k one (v 0) (v 1) (v 2) := by
+    balance [il_root_false_sat_l]
   have r₀ := il_root_missing_tpl_m.rule_l (k := k) ext ωA ff a
   have r₁ := il_root_false_tpl_m.rule_l (k := k) ext ωA ff b
   constructor
@@ -388,9 +387,9 @@ theorem il_archive_scan_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (same i x hi).symm.trans (fm i (ew i hi) x).symm
     refine ⟨f,ff,(all f).mpr ⟨ok,?_,?_,?_,?_,?_,?_⟩,
       ⟨dom,edge,matchRead,j,p,select,pX,jp,ep⟩,fun col hc => extra col (List.mem_append_right _ hc)⟩
-    · exact (il_rank_rules_l ext ωA (rows 1 d₁) grid dw ff hF.1 ow dom edge fa).mpr hF.2
-    · exact (il_ext_rule_l ext K.total ref ew ωA (rows 1 d₁) grid dw ff hW ow dom edge fb kd kr).mpr wit
-    · exact (il_anchor_rules_l ext K.total ref ew ew ωA (rows 1 d₁) grid dw ff hU hV ow dom edge fm fg kd kr).mpr match'
+    · balance [Iff.mpr _ hF.2, il_rank_rules_l, (rows 1 d₁), hF.1]
+    · balance [Iff.mpr _ wit, il_ext_rule_l, K.total, (rows 1 d₁)]
+    · balance [Iff.mpr _ match', il_anchor_rules_l, K.total, (rows 1 d₁)]
     · exact (rootRow ff).mpr ⟨j,p,select,pX,jp,trueRoot⟩
     · intro i
       have vw := (e i.castSucc).property

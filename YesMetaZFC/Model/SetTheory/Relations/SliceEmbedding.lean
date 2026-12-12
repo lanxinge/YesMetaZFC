@@ -92,7 +92,7 @@ theorem smap_slice_peer_l {ω b B R x X S y Y T j k C₀ : M.Domain}
   let γ : Env (smdl_structure_l I (R := T) my.2.1) (n+1) :=
     ⟨Fin.cases D (fun i => (σ.bound i).val), fun _ => D⟩
   let Φ := lr_rel_m φ .newest (fun i => .bound i.succ)
-  have hc : Φ.FreeClosed := lr_rel_closed_l φ closed _ _ rfl (fun _ => rfl)
+  have hc : Φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   have l := smap_source_l I hZF hω mb mx left Φ hc α β (Fin.cases iC ij)
   have r := smap_source_l I hZF hω mb my right Φ hc α γ (Fin.cases iD ik)
   exact (sc_relative_sat_l ct nc φ closed ρ β .newest (fun i => .bound i.succ) rfl (fun _ => rfl)).symm.trans

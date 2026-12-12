@@ -20,23 +20,22 @@ theorem common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
       M.CardinalLessOrEqual I a ν ∧ M.CardinalLessOrEqual I b ν := by
   have merge {a b} (ha : M.mem a κ) (hb : M.mem b κ) :
       ∃ c, M.mem c κ ∧ M.MemberSubset a c ∧ M.MemberSubset b c := by
-    rcases hκ.wellOrder.linear.compare a ha b hb with he | hab | hba
-    · exact ⟨b, hb, fun x hx => (he x).mp hx, fun _ h => h⟩
+    rcases hκ.compare_eq_l hZF.1 ha hb with he | hab | hba
+    · exact ⟨b, hb, (he ▸ fun _ h => h), fun _ h => h⟩
     · exact ⟨b, hb, (hκ.mem hb).transitive.memberSubset hab, fun _ h => h⟩
     · exact ⟨a, ha, fun _ h => h, (hκ.mem ha).transitive.memberSubset hba⟩
   obtain_dep ⟨c, hc, hac, hbc⟩ := merge ha hb
   obtain_dep ⟨d, hd, hcd, hωd⟩ := merge hc hωκ
   obtain_dep ⟨ν, hν, _⟩ := ordinalCardinal_existsUnique hZF I (hκ.mem hd)
   have hνκ : M.mem ν κ := by
-    rcases Structure.IsOrdinal.trichotomy hZF.1 hν.1.1 (hκ.mem hd)
-        (KP.difference_exists_d (modelsKP hZF)) (KP.intersection_exists_d (modelsKP hZF) ν d) with he | hνd | hdν
-    · exact (hZF.1.eq_of_same_members ν d he).symm ▸ hd
-    · exact hκ.transitive d hd ν hνd
+    rcases KP.ordinal_trichotomy_l (modelsKP hZF) hν.1.1 (hκ.mem hd) with he | hνd | hdν
+    · exact he.symm ▸ hd
+    · balance [hκ.transitive]
     · exact (hν.1.2 d hdν (hν.2.symm hZF I)).elim
   obtain ⟨F, hF⟩ := hν.2.symm hZF I
   have bound {x} (hx : M.MemberSubset x d) : M.CardinalLessOrEqual I x ν := by
     obtain ⟨G, hG⟩ := exists_inclusionInjection hZF I hx
-    exact exists_compositionInjection hZF I hG hF.1
+    balance [exists_compositionInjection, hF.1]
   exact ⟨ν, hνκ, ⟨hν.1, bound hωd⟩, bound (fun x hx => hcd x (hac x hx)), bound (fun x hx => hcd x (hbc x hx))⟩
 
 /-- 小于共尾度的单射大小界已经足以推出序数子集有界。 -/

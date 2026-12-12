@@ -182,10 +182,10 @@ theorem Wd_sequence_d.successor_l (hZF : M.Models ZF) {ω A i n : M.Domain} (h :
   obtain ⟨κ,ik⟩ := (h.domain i).mp hi
   obtain ⟨δ,nd⟩ := (h.domain n).mp hn
   obtain_dep ⟨ω₀,_,hw₀,aboveκ,_,strongκ,_,_⟩ := h.woodin i κ ik
-  have eq₀ := hZF.1.eq_of_same_members ω₀ ω (fun j => ⟨hw₀.2 ω hw.1 j,hw.2 ω₀ hw₀.1 j⟩)
+  have eq₀ := hw₀.eq_l hZF.1 hw
   have wd := h.woodin n δ nd
   obtain_dep ⟨ω₁,Z,hw₁,aboveδ,_,_,rank,_⟩ := wd
-  have eq₁ := hZF.1.eq_of_same_members ω₁ ω (fun j => ⟨hw₁.2 ω hw.1 j,hw.2 ω₁ hw₁.1 j⟩)
+  have eq₁ := hw₁.eq_l hZF.1 hw
   refine_pack ⟨κ,δ,Z,ik,nd,⟨strongκ.1,eq₀ ▸ aboveκ⟩,h.increasing i n κ δ succ.predecessor_mem ik nd,
     h.woodin n δ nd,rank,ZF.v_ordinal_mem_l I hZF rank (eq₁ ▸ aboveδ),?_⟩
   intro j α hj ja
@@ -267,10 +267,7 @@ theorem Woodin_d.rank_l {c U R θ : M.Domain} (source : Smem_d I c U R)
     (image_subset_iff_l (M := N) (N := M) Subtype.val inj full).symm
   have edge := image_entry_iff_l (M := N) (N := M) Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1
   have ordinal (a : N.Domain) : N.IsOrdinal a ↔ M.IsOrdinal a.val := by
-    let ρ : Env N 1 := ⟨fun _ => a,fun _ => a⟩
-    exact (KP.ord0_sat_l (ZF.modelsKP native) ρ .newest).symm.trans
-      ((delta0_image_l (M := N) (N := M) Subtype.val inj full (KP.ord0_delta_l .newest) ρ).trans
-        (KP.ord0_sat_l (ZF.modelsKP hZF) (image_env_l Subtype.val ρ) .newest))
+    balance [image_ordinal_kp_iff_l, ZF.modelsKP]
   obtain_dep ⟨ω,X,hw,above,regular,strong,rank,all⟩ := wd
   have hω := trans δ.val δ.property ω above
   have below := ZF.v_ordinal_height_l hZF upper strong.1.1 δ.property
@@ -488,7 +485,7 @@ theorem wd_initial_rank_l {Ω a A o K μ θ Y : M.Domain} (hw : M.IsOmega Ω)
     map.member_l I hZF hw source target xz yt
   obtain_dep ⟨_,naturals⟩ := mem_embedding_fixed_l hZF trans map.1 rel
     (hw.transitive (ZF.modelsKP hZF)) (fun n hn => preimage n ((union n).mpr (Or.inl hn)))
-  have sameω : w₀ = Ω := map.fixed_preimage_l hZF hw trans source target wΩ naturals
+  have sameω : w₀ = Ω := by balance [map.fixed_preimage_l hZF]
   have hΩ := sameω ▸ map.1.1.input_mem_of_pairMember wΩ
   obtain_dep ⟨w,A',μ',o',κ',b,P,V,σ,ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,H,coded⟩ :=
     wd_prepare_rank_l hZFC hw binary rank regular.isLimitOrdinal sequence fa empty first target theory source certificate
@@ -522,7 +519,7 @@ theorem wd_initial_l {Ω a : M.Domain} (hw : M.IsOmega Ω) (proper : Wd_proper_d
   obtain_dep ⟨γ,U,rankU,hB⟩ := ZF.v_cover_l I hZF B
   obtain_dep ⟨θ,γθ,large⟩ := proper γ (v_ordinal_l I rankU)
   obtain_dep ⟨wθ,Y,hwθ,above,regular,strong,rank,_⟩ := large
-  have eqw := hZF.1.eq_of_same_members wθ Ω (fun n => ⟨hwθ.2 Ω hw.1 n,hw.2 wθ hwθ.1 n⟩)
+  have eqw := hwθ.eq_l hZF.1 hw
   have transY := v_transitive_l I rank
   have byY := transY U (ZF.v_mem_l I hZF rankU rank γθ) B hB
   have owned i : M.mem (v i) Y := transY B byY (v i) ((params (v i)).mpr ⟨i,rfl⟩)

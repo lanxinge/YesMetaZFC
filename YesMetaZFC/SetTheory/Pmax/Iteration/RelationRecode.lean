@@ -79,7 +79,7 @@ theorem il_rel_ult_iso_l
     have at₀ {x y x' y'} (xx : Rd_entry_d x x' π) (yy : Rd_entry_d y y' π) :
         (if ε then x = y else Rd_entry_d x y R) ↔ (if ε then x' = y' else Rd_entry_d x' y' S) := by
       cases ε
-      · exact πe.relation_l I Z hw mx my xx yy
+      · balance [πe.relation_l]
       · exact ⟨fun e => πb.1.1.1.2 y x' y' (e ▸ xx) yy,fun e => πb.1.2 x y y' (e ▸ xx) yy⟩
     constructor
     · rintro ⟨x,hx,y,hy,fx,gy,rel⟩

@@ -43,7 +43,7 @@ theorem lookup_reject (table : List Nat) (index output : Nat) (hBad : table[inde
     refine ⟨SchemaObjectGraph.node (n := 4) 0 [.var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 0 [values 1, values 2, values 3])
     rw [← hTail]
-    apply lookup_reject tail (values 2) (values 3)
+    refine_balance [lookup_reject]
     intro hGood
     apply hBad
     rw [hIndex, hOutput]
@@ -82,7 +82,7 @@ theorem index_reject (table : List Nat) (cutoff index output : Nat)
       refine ⟨SchemaObjectGraph.node (n := 4) 1 [.var 0, .var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
       change Rejection rules (nodeValue 1 [values 0, values 1, values 2, values 3])
       rw [← hTable]
-      apply index_reject table (values 1) (values 2) (values 3)
+      refine_balance [index_reject]
       intro hGood
       apply hBad
       rw [hCutoff, hIndex, hOutput]
@@ -138,7 +138,7 @@ theorem term_reject (table : List Nat) (cutoff : Nat) (input output : Tree)
   refine ⟨SchemaObjectGraph.node (n := 4) 1 [.var 0, .var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
   change Rejection rules (nodeValue 1 [values 0, values 1, values 2, values 3])
   rw [← hTable, ← hCutoff]
-  apply index_reject table cutoff (values 2) (values 3)
+  refine_balance [index_reject]
   intro hGood
   apply hBad
   rw [hInput, hOutput]
@@ -153,6 +153,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaObjectGraph.
 open Nonlogical.BasicSetTheory QuineEncoding NatPacket IntrinsicQuotation
 open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 /-- 通过原树数值码的单射，构造树的可判定相等；只在下述有限分支中使用。 -/
@@ -161,28 +162,29 @@ private noncomputable def treeDecidableEq (left right : Tree) : Decidable (left 
   | .isTrue h => .isTrue (treeValue_injective h)
   | .isFalse h => .isFalse (fun hEq => h (congrArg treeValue hEq))
 
-private theorem atom_success (tag : Nat) (table : List Nat) (left right leftOut rightOut : Tree)
+theorem atom_success (tag : Nat) (table : List Nat) (left right leftOut rightOut : Tree)
     (hTag : tag = 2 ∨ tag = 3 ∨ tag = 11)
     (hLeft : SchemaRename.term table left = some leftOut) (hRight : SchemaRename.term table right = some rightOut) :
     SchemaRename.formula table (.node tag [left, right]) = some (.node tag [leftOut, rightOut]) := by
   rcases hTag with rfl | rfl | rfl
-  all_goals rw [SchemaRename.formula.eq_def]; simp [hLeft, hRight]
+  all_goals
+    balance [read_m, Eq.refl]
 
-private theorem binary_success (tag : Nat) (table : List Nat) (left right leftOut rightOut : Tree)
+theorem binary_success (tag : Nat) (table : List Nat) (left right leftOut rightOut : Tree)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
     (hLeft : SchemaRename.formula table left = some leftOut) (hRight : SchemaRename.formula table right = some rightOut) :
     SchemaRename.formula table (.node tag [left, right]) = some (.node tag [leftOut, rightOut]) := by
   rcases hTag with rfl | rfl | rfl | rfl
-  all_goals rw [SchemaRename.formula.eq_def]; simp [hLeft, hRight]
+  all_goals
+    balance [read_m, Eq.refl]
 
-private theorem unary_success (tag : Nat) (binder : Bool) (table : List Nat) (cutoff : Nat) (input output : Tree)
+theorem unary_success (tag : Nat) (binder : Bool) (table : List Nat) (cutoff : Nat) (input output : Tree)
     (hTag : (tag = 4 ∧ binder = false) ∨ (tag = 9 ∧ binder = true) ∨ (tag = 10 ∧ binder = true))
     (hBody : SchemaRename.formula (lifted (if binder then cutoff + 1 else cutoff) table) input = some output) :
     SchemaRename.formula (lifted cutoff table) (.node tag [input]) = some (.node tag [output]) := by
   rcases hTag with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   all_goals
-    rw [SchemaRename.formula.eq_def]
-    exact Option.bind_eq_some_iff.mpr ⟨output, hBody, rfl⟩
+    exact read_m hBody rfl
 
 private theorem reject_atom_matched (tag : Nat) (table : List Nat) (cutoff : Nat) (input output : Tree)
     (values : Fin 6 → Nat) (hTag : tag = 2 ∨ tag = 3 ∨ tag = 11)
@@ -202,13 +204,13 @@ private theorem reject_atom_matched (tag : Nat) (table : List Nat) (cutoff : Nat
       List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 3 [values 0, values 1, values 3, values 5])
     rw [← hTable, ← hCutoff, ← hRight, ← hRightOut]
-    apply term_reject table cutoff right rightOut
+    refine_balance [term_reject]
     intro hRightRun
     exact hBad (atom_success tag _ _ _ _ _ hTag hLeftRun hRightRun)
   · refine ⟨SchemaObjectGraph.node (n := 6) 3 [.var 0, .var 1, .var 2, .var 4] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 3 [values 0, values 1, values 2, values 4])
     rw [← hTable, ← hCutoff, ← hLeft, ← hLeftOut]
-    exact term_reject table cutoff left leftOut hLeftRun
+    balance [term_reject]
 
 private theorem reject_binary_matched (tag : Nat) (table : List Nat) (cutoff : Nat) (input output : Tree)
     (values : Fin 6 → Nat) (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
@@ -277,7 +279,7 @@ theorem formula_reject (table : List Nat) (cutoff : Nat) (input output : Tree)
       SchemaRename.formula (lifted nextCutoff table) child ≠ some childOut →
       Rejection rules (formulaRow table nextCutoff child childOut) := by
     intro nextCutoff child childOut _ hChild
-    exact formula_reject table nextCutoff child childOut hChild
+    balance [formula_reject]
   rw [rulesFor_two] at hRule
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -289,7 +291,7 @@ theorem formula_reject (table : List Nat) (cutoff : Nat) (input output : Tree)
     have hOutput := treeValue_node_zero hFields.2.2.2
     apply False.elim
     apply hBad
-    rw [hInput, hOutput, SchemaRename.formula.eq_def]
+    rw [hInput, hOutput]
     rfl
   · have hFields := ((nodeValue_eq_iff 2 2 [listValue table, cutoff, treeValue input, treeValue output]
       [values 0, values 1, nodeValue 1 [] , nodeValue 1 []]).mp hHead).2
@@ -298,18 +300,18 @@ theorem formula_reject (table : List Nat) (cutoff : Nat) (input output : Tree)
     have hOutput := treeValue_node_zero hFields.2.2.2
     apply False.elim
     apply hBad
-    rw [hInput, hOutput, SchemaRename.formula.eq_def]
+    rw [hInput, hOutput]
     rfl
-  · exact reject_atom_matched 2 table cutoff input output values (by simp) hHead hBad
-  · exact reject_atom_matched 3 table cutoff input output values (by simp) hHead hBad
-  · exact reject_unary_matched 4 false table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_binary_matched 5 table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_binary_matched 6 table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_binary_matched 7 table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_binary_matched 8 table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_unary_matched 9 true table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_unary_matched 10 true table cutoff input output values (by simp) hHead hBad ih
-  · exact reject_atom_matched 11 table cutoff input output values (by simp) hHead hBad
+  · balance [reject_atom_matched 2 (hTag := by simp)]
+  · balance [reject_atom_matched 3 (hTag := by simp)]
+  · balance [reject_unary_matched 4 false (hTag := by simp)]
+  · balance [reject_binary_matched 5 (hTag := by simp)]
+  · balance [reject_binary_matched 6 (hTag := by simp)]
+  · balance [reject_binary_matched 7 (hTag := by simp)]
+  · balance [reject_binary_matched 8 (hTag := by simp)]
+  · balance [reject_unary_matched 9 true (hTag := by simp)]
+  · balance [reject_unary_matched 10 true (hTag := by simp)]
+  · balance [reject_atom_matched 11 (hTag := by simp)]
 termination_by sizeOf input
 
 theorem run_reject (target : Nat) (table : List Nat) (input output : Tree)
@@ -329,12 +331,12 @@ theorem run_reject (target : Nat) (table : List Nat) (input output : Tree)
       List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 2 [values 1, 0, values 2, values 3])
     rw [← hTable, ← hInput, ← hOutput]
-    apply formula_reject table 0 input output
+    refine_balance [formula_reject]
     simpa [SchemaRename.run, hValid, lifted] using hBad
   · refine ⟨SchemaObjectGraph.node (n := 4) 4 [.var 0, .var 1] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 4 [values 0, values 1])
     rw [← hTarget, ← hTable]
-    exact valid_reject target table (Bool.eq_false_iff.mpr hValid)
+    balance [valid_reject, Bool.eq_false_iff.mpr]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaObjectGraph.Rename
 end _merged_1_SchemaRenameFormulaReject

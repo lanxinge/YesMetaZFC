@@ -34,7 +34,7 @@ theorem co_history_tail_fixed_l
   have link {i j : M.Domain} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) : ∃ f, It_map_d G i j f := by
     rcases ij with rfl | hi
     · exact diag.map_l Z (diag.order.refl i hj)
-    · exact diag.map_l Z (linear i j hj hi)
+    · balance [diag.map_l, linear]
   intro j
   induction j using wf.induction with
   | h j ih =>
@@ -69,7 +69,7 @@ theorem co_history_tail_fixed_l
       have sc := st r h J' d C D b Y V l zr kh jj id mid.1 jb dst.1 il
       have fix := (il_succ_critical_read_l Z hw mid dst trC trY row.kappa_mem row.ideal_mem row.kp
         row.theory row.uniform wf row.limit row.bounded row.normal sc).2.1
-      exact diag.comp s i j g l f sg il sf β β β bb (fix β βh)
+      balance [diag.comp, (fix β βh)]
     · suffices fixed : ∀ β, M.mem β η → Rd_entry_d β β f by exact fixed β βη
       intro x
       induction x using wf.induction with

@@ -55,10 +55,7 @@ theorem ordinalAddition_empty_left
           hEmpty | hSuccessor | hLimit
         · have hSumEq := (ordinalAddition_zero_iff
               hZF 𝕀 hEmpty).mp hSum
-          have hLeftEq : left = α := by
-            apply hZF.1.eq_of_same_members
-            intro value
-            exact iff_of_false (hLeftEmpty value) (hEmpty value)
+          have hLeftEq : left = α := hZF.1.eq_of_empty_l hLeftEmpty hEmpty
           exact hSumEq.trans (hLeftEq.trans hIdentityEq)
         · rcases hSuccessor with
             ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
@@ -91,8 +88,7 @@ theorem ordinalAddition_empty_left
                   rangeValue index hIndexValue ((Definitional.Project.BinarySchema.denote_ordinalIdentity_iff
                     hZF.1 env index index).mpr rfl)
               subst rangeValue
-              exact hLimit.1.transitive index hIndex
-                value hValueRange
+              balance [hLimit.1.transitive]
             · intro hValue
               rcases hLimit.2.2 value hValue with
                 ⟨larger, hLarger, hValueLarger⟩
@@ -127,8 +123,7 @@ theorem ordinalMultiplication_one_right
     ⟨previous, hPrevious, hProductAddition⟩
   have hPreviousEmpty := (ordinalMultiplication_zero_iff
       hZF 𝕀 hLeft hZero).mp hPrevious
-  exact ordinalAddition_empty_left hZF 𝕀
-    hPreviousEmpty left hLeft product hProductAddition
+  balance [ordinalAddition_empty_left]
 end ZF
 end SetTheory
 end YesMetaZFC

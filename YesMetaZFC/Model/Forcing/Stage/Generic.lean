@@ -96,6 +96,6 @@ theorem reg_generic_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     exact ⟨r, hr, ((hD r).mp hrD).1.2.2, ((hD r).mp hrD).2⟩
   · rintro p ⟨q, hpq, hq⟩ D hd
     obtain ⟨E, hE⟩ := image_down_set_l hZF F Q S D
-    exact accept hq hE (image_down_dense_l O L h hpq hE hd)
+    balance [accept, image_down_dense_l]
 
 end YesMetaZFC.Model.Forcing.Internal

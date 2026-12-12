@@ -45,7 +45,7 @@ theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
   change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor
     (.cons ((E hℳ).function .godelPairing (.cons ((finite_numeral_term (structural_code_tag tag)).eval env) (.cons (payload.eval env) .nil))) .nil)) _
   rw [PureSyntaxOperator.succ_eq hℳ]
-  exact succ_mem hℳ (pairing hℳ _ _)
+  balance [succ_mem, pairing]
 
 theorem node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (fields : List (SetTerm bound free)) :

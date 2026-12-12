@@ -66,10 +66,8 @@ noncomputable def rules : List Rule :=
   [affineBase 0 128, affineStep 0 128, affineBase 1 256, affineStep 1 256,
     tokenSmall, tokenLarge, treeRule, forestNil, forestCons, packetRule]
 
-theorem heads_tagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome := by
-  intro rule h
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+theorem heads_tagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome :=
+  fun _ h => tagged_m h rfl
 
 @[simp] theorem rulesFor_zero : rulesFor rules 0 = [affineBase 0 128, affineStep 0 128] := rfl
 @[simp] theorem rulesFor_one : rulesFor rules 1 = [affineBase 1 256, affineStep 1 256] := rfl

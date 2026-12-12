@@ -56,8 +56,7 @@ theorem force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     change K.IsOmega (η.bound 2) at hω'
     change Pr_base_d J (η.bound 2) (η.bound 9) (η.bound 8) (η.bound 9) (η.bound 1) (η.bound 0) at hP
     obtain_dep ⟨hω, hχ, hωχ, hH, hn, c, J', d, S, hM, hSub, hElem⟩ := hL
-    have heω : η.bound 2 = η.bound 5 := hK.1.eq_of_same_members _ _
-      (fun x => ⟨hω'.2 _ hω.1 x, hω.2 _ hω'.1 x⟩)
+    have heω : η.bound 2 = η.bound 5 := hω'.eq_l hK.1 hω
     have hP' : Pr_base_d J (η.bound 5) (η.bound 9) (η.bound 8) (η.bound 9) (η.bound 1) (η.bound 0) := heω ▸ hP
     have hwN' : K.mem (η.bound 5) (η.bound 7) := heω ▸ hwN
     obtain_dep ⟨s, hs, hm⟩ := pr_base_master_l hK hω hχ hωχ hH hM hSub hElem hwN' hCN hn hP' huN huA

@@ -100,7 +100,7 @@ theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)
   have smaller : rank (premise.eval values) < rank root := by
     rw [hHead]
     exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  exact check_acceptance rules rank descending (premise.eval values) (hPremises premise hPremise)
+  balance [check_acceptance, premise.eval, hPremises]
 termination_by rank root
 decreasing_by assumption
 
@@ -109,7 +109,7 @@ theorem acceptance_check (rules : List Rule) (rank : Nat → Nat)
     (h : Acceptance rules root) : check rules rank root = true := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := h
   obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows root hRoot
-  apply (check_eq_true_iff rules rank descending root).mpr
+  refine_balance [Iff.mpr, check_eq_true_iff]
   refine_pack ⟨rule, hRule, values, hBound, hHead, hGuards, ?_⟩
   intro premise hPremise
   have smaller : rank (premise.eval values) < rank root := by
@@ -175,7 +175,7 @@ theorem check_sound (rules : List Rule) (rank : Nat → Nat)
   have smaller : rank (premise.eval values) < rank root := by
     rw [hHead]
     exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  exact check_sound rules rank descending meaning sound (premise.eval values) (hPremises premise hPremise)
+  balance [check_sound, premise.eval, hPremises]
 termination_by rank root
 decreasing_by assumption
 
@@ -186,12 +186,11 @@ theorem check_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequen
     (root : Nat) (h : check rules rank root = true) :
     Derives T [] (condition rules (numₘ(root) : Code)) := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := check_acceptance rules rank descending root h
-  exact positive C S hPower hInfinity rules root rows hRoot hRows
+  balance [positive]
 
 theorem check_negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
     (rules : List Rule) (rank : Nat → Nat) (descending : Descending rules rank)
     (root : Nat) (h : check rules rank root = false) :
-    Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) :=
-  negative C A (check_rejection rules rank descending root h)
+    Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) := by balance [negative, check_rejection]
 
 end YesMetaZFC.Automation.ObjectHorn

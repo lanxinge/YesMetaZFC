@@ -57,13 +57,11 @@ theorem successor_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact h
 
 theorem zero_closedTerm (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
-    ClosedTerm 𝒩 (numeral 𝒩 ObjectNumeralSyntax.zeroCode) :=
-  zero_term h𝒩 (omega_closed h𝒩).1 (omega_closed h𝒩).1
+    ClosedTerm 𝒩 (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by balance [zero_term, (omega_closed h𝒩).1]
 
 theorem successor_closedTerm (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) (hTerm : ClosedTerm 𝒩 output) :
-    ClosedTerm 𝒩 (next 𝒩 output) :=
-  successor_term h𝒩 (omega_closed h𝒩).1 (omega_closed h𝒩).1 hOutput hTerm
+    ClosedTerm 𝒩 (next 𝒩 output) := by balance [successor_term, (omega_closed h𝒩).1]
 
 theorem closedTerm_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) :
@@ -120,8 +118,8 @@ theorem graph_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 /-- 数码图的所有自然数输出均通过实际闭项语法检查，包括非标准输出。 -/
 theorem graph_closedTerm (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩))
-    (hOutput : mem 𝒩 output (w 𝒩)) (hGraph : Graph 𝒩 input output) : ClosedTerm 𝒩 output :=
-  graph_term h𝒩 (omega_closed h𝒩).1 (omega_closed h𝒩).1 hInput hOutput hGraph
+    (hOutput : mem 𝒩 output (w 𝒩)) (hGraph : Graph 𝒩 input output) : ClosedTerm 𝒩 output := by
+  balance [graph_term, (omega_closed h𝒩).1]
 
 theorem wellFormed_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax.wellFormed := by
   apply Completeness.strong_completeness PureRosserSchedule.source

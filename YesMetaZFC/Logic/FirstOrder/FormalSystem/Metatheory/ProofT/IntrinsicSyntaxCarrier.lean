@@ -172,8 +172,7 @@ theorem intrinsic_syntax_carrier_formula_mem
         related_formula_code_at_condition symbols depth formulaCode := by
     apply FirstOrder.Derives.conj_intro
     · exact FirstOrder.Derives.conj_intro hDepth hFormulaCode
-    · apply FirstOrder.Derives.disj_intro_left
-      exact hBinary
+    · balance [FirstOrder.Derives.disj_intro_left]
   have hFormulaAt :
       Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
         related_formula_code_atₘ(symbols, depth, formulaCode) := by

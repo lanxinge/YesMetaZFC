@@ -46,7 +46,7 @@ theorem nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B : M.Domain} (hw : M.IsOm
       p,x,y,fn0_of_function_l kp (fp.mono_target_l I sub),pair,ex,ey,
       pos.eval_l Z pi (cover fp (Or.inl rfl)) (cover fp (Or.inr rfl)) ex ey⟩
   · rintro ⟨H,hH,pos⟩
-    apply nm_cmp_of_samples_l Z hw hκ hℓ measure space funs ht hu
+    refine_balance [nm_cmp_of_samples_l]
     intro J hJ
     obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
     obtain_dep ⟨r,ar⟩ := ZF.exists_inverseBijection Z I ae

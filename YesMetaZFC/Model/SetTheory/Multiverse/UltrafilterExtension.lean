@@ -85,14 +85,14 @@ theorem uf_extend_l (Z : M.Models ZFC) {ω D F : M.Domain} (hw : M.IsOmega ω)
           j ((hs.1.2.2 j).mpr ⟨B,jb⟩) with eq | lt | lt
         · have ij := Z.1.eq_of_same_members i j eq
           exact use hB bG (hs.1.2.1.2 j A B (ij ▸ ia) jb ▸ xA) yB
-        · exact use hB bG (keep jb ia lt x xA) yB
-        · exact use hA aG xA (keep ia jb lt y yB)
+        · balance [use, (keep jb ia lt x xA)]
+        · balance [use, (keep ia jb lt y yB)]
     have filt : IsFilter_d (ℳ := M) D G := by
       refine ⟨fun x hx => ?_,(entry D).mpr (.inl hF.2.1),fun x y hx xy yD => ?_,meet⟩
       · obtain_dep ⟨_,hf,_,_,hx⟩ := one x hx
         exact hf.1 x hx
       · obtain_dep ⟨_,hf,_,sub,hx⟩ := one x hx
-        exact sub y (hf.2.2.1 x y hx xy yD)
+        balance [sub, hf.2.2.1]
     exact ⟨G,⟨filt,fun x hx => (one x hx).elim fun _ h => h.2.1 x h.2.2.2,
       fun x hx => (entry x).mpr (.inl hx),
       fun i H ih x hx => (entry x).mpr (.inr ⟨i,H,ih,hx⟩)⟩,entry⟩
@@ -124,11 +124,10 @@ theorem uf_extend_l (Z : M.Models ZFC) {ω D F : M.Domain} (hw : M.IsOmega ω)
 private set_predicate Uf_tail_d / uf_tail_m (ω A) in M :=
   ⟪∃ n ∈ ω, ∀ k ∈ ω, n ∈ k → k ∈ A⟫
 
-/-- ω 上所有含尾段的集合有一个共同的内部超滤子扩张。 -/
-theorem uf_omega_l (Z : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
-    ∃ U, Maximal_d (ℳ := M) ω U ∧
-      ∀ A, M.MemberSubset A ω → (∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A) → M.mem A U := by
-  let S := ZFC.models_zf_l Z
+/-- 含自然数尾段的集合组成内部真滤子。 -/
+theorem uf_tail_filter_l (S : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) :
+    ∃ F, IsFilter_d (ℳ := M) ω F ∧ Proper_d (ℳ := M) F ∧
+      ∀ A, M.mem A F ↔ M.MemberSubset A ω ∧ ∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A := by
   let K := ZF.modelsKP S
   obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet S ω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
@@ -150,7 +149,7 @@ theorem uf_omega_l (Z : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
       let O := hw.isOrdinal K
       have tail : Uf_tail_d ω C := by
         rcases O.wellOrder.linear.compare n hn m hm with eq | lt | lt
-        · have nm := Z.1.eq_of_same_members n m eq
+        · have nm := S.1.eq_of_same_members n m eq
           exact ⟨n,hn,fun k hk nk => (hC k).mpr ⟨ta k hk nk,tb k hk (nm ▸ nk)⟩⟩
         · exact ⟨m,hm,fun k hk mk => (hC k).mpr ⟨ta k hk (O.wellOrder.linear.trans n hn m hm k hk lt mk),tb k hk mk⟩⟩
         · exact ⟨n,hn,fun k hk nk => (hC k).mpr ⟨ta k hk nk,tb k hk (O.wellOrder.linear.trans m hm n hn k hk lt nk)⟩⟩
@@ -161,6 +160,13 @@ theorem uf_omega_l (Z : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
     obtain_dep ⟨_,n,hn,t⟩ := (read A).mp aF
     obtain_dep ⟨k,s,hk⟩ := hw.1.2 n hn
     exact ⟨k,t k hk s.predecessor_mem⟩
+  exact ⟨F,base,proper,read⟩
+
+/-- ω 上所有含尾段的集合有一个共同的内部超滤子扩张。 -/
+theorem uf_omega_l (Z : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
+    ∃ U, Maximal_d (ℳ := M) ω U ∧
+      ∀ A, M.MemberSubset A ω → (∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A) → M.mem A U := by
+  obtain_dep ⟨_,base,proper,read⟩ := uf_tail_filter_l (ZFC.models_zf_l Z) hw
   obtain_dep ⟨U,hU,h⟩ := uf_extend_l Z hw base proper
   exact ⟨U,hU,fun A sub t => h A ((read A).mpr ⟨sub,t⟩)⟩
 

@@ -126,7 +126,7 @@ private theorem tg_context_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
       fun _ _ _ hn hA hf => sc_finite_function_l (ZF.modelsKP hN) hw trans
         algebra.pair algebra.union hwC hA hn hf,?_⟩
     intro B n hB hn
-    exact v_fspace_exists_l J (ZF.modelsKP hN) rank limit (trans w hwC n hn) hB
+    balance [v_fspace_exists_l, (ZF.modelsKP hN), (trans w hwC n hn)]
   let ρ : Env N 0 := ⟨Fin.elim0,fun _ => w⟩
   have kernel := (reflect ⟨0,tg_kernel_m,tg_kernel_closed_l⟩ (List.mem_cons_self ..)
     ρ (fun i => Fin.elim0 i)).mp (tg_kernel_true_l ground w)
@@ -505,7 +505,7 @@ theorem Tg_game_d.raw_start_l
       M.IsSetBijectionFromTo I k₀ A₀ A₀ ∧ M.IsRestrictionOf I k₀ q A₀ ∧
       Tg_prefix_d I o A₀ X R C (u 4) (u 3) (u 20) z q f := by
   obtain_dep ⟨H,_,_,control,_⟩ := game.control_l (certificate.native_l I hZF hΩ) woodin root win
-  exact ⟨H.val,tg_control_raw_start_l hZF hΩ certificate numbers control⟩
+  exact ⟨H.val, by balance [tg_control_raw_start_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -586,7 +586,7 @@ theorem Tg_game_d.raw_iteration_start_l
         (fun i => [X,R,p.ω.val,z,η,C,m,o,T,Q,J,o,o,o,p.e.val,c,q,r,o,f].get i) u) s ∧
         Tg_raw_iteration_code_d hZF Ω c o X R (u 24) Dₛ C p.S.val p.A.val A₀ s := by
   obtain_dep ⟨H,_,_,control,_⟩ := game.control_l (certificate.native_l I hZF hΩ) woodin root win
-  exact ⟨H.val,tg_control_iteration_start_l hZF hΩ certificate numbers control⟩
+  exact ⟨H.val, by balance [tg_control_iteration_start_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -867,7 +867,7 @@ theorem Tg_raw_iteration_choice_d.strategy_run_l
   obtain_dep ⟨H,run⟩ := h.run_l hZF zero empty ha (fn0_function_l (ZF.modelsKP hZF) ff).1
     (fun _ _ hi => (ff.bound_l hi).2)
   obtain_dep ⟨U,tree⟩ := run.union_l hZF
-  exact ⟨H,U,run,tree,h.play_l hZF zero empty ha space sf values ff follows run⟩
+  exact ⟨H, U, run, tree, by balance [h.play_l]⟩
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC

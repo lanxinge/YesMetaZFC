@@ -35,12 +35,12 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       obtain ⟨D,hD⟩ := sep φ ρ ω
       have r i : M.mem i D ↔ M.mem i ω ∧ Rd_entry_d a i R :=
         (hD i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l ext (ρ.push i) (.bound 1) .newest (.bound 2))
-      obtain_dep ⟨i,hi,min⟩ := ord.wellOrder.least D (fun j hj => ((r j).mp hj).1) (h.imp fun j h => (r j).mpr h)
+      obtain_dep ⟨i,hi,min⟩ := ord.least_eq_l ext (fun j hj => ((r j).mp hj).1) (h.imp fun j h => (r j).mpr h)
       obtain ⟨iw,ai⟩ := (r i).mp hi
       refine ⟨i,iw,.inl ⟨ai,fun j ji aj => ?_⟩⟩
       have jw := ord.transitive i iw j ji
       rcases min j ((r j).mpr ⟨jw,aj⟩) with eq | ij
-      · exact ord.wellOrder.linear.irrefl i iw ((ext.eq_of_same_members i j eq).symm ▸ ji)
+      · exact ord.wellOrder.linear.irrefl i iw (eq.symm ▸ ji)
       · exact ord.wellOrder.linear.irrefl i iw (ord.wellOrder.linear.trans i iw j jw i iw ij ji)
     · exact ⟨z,zw,.inr ⟨rfl,fun j jw aj => h ⟨j,jw,aj⟩⟩⟩
   let ρ : Env M 4 := ⟨fun j => [ω,R,z,X].get j,fun _ => z⟩
@@ -65,8 +65,8 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     exact ⟨i,iw,p,c,(row p).mpr ⟨a,aX,i,iw,c,h⟩⟩
   · intro a _ i iw j jw ai aj
     rcases read a i ai with ⟨hi,mi⟩ | ⟨iz,ni⟩ <;> rcases read a j aj with ⟨hj,mj⟩ | ⟨jz,nj⟩
-    · rcases ord.wellOrder.linear.compare i iw j jw with eq | ij | ji
-      · exact ext.eq_of_same_members i j eq
+    · rcases ord.compare_eq_l ext iw jw with eq | ij | ji
+      · exact eq
       · exact (mj i ij hi).elim
       · exact (mi j ji hj).elim
     · exact (nj i iw hi).elim

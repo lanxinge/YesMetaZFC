@@ -100,7 +100,7 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
   · intro p q a b hp hq ha hb hpq
     obtain_dep ⟨c, hc, hcp⟩ := k.restrict p hp
     obtain_dep ⟨d, hd, hdq⟩ := k.restrict q hq
-    exact h.mono c d a b hc hd (hcp.trans ha hαβ) (hdq.trans hb hαβ) (k.mono p q c d hp hq hcp hdq hpq)
+    balance [h.mono, (hcp.trans ha hαβ), (hdq.trans hb hαβ), (k.mono p q c d hp hq hcp hdq hpq)]
   · intro p a q r hp ha hq hqa hr
     obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
     obtain_dep ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
@@ -122,7 +122,7 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     have hcd := h.splice_glb b a q d c hb (hbp.trans ha hαβ) hq hqa hd hc hcb hcq
     have hud := L.trans u c d hu (k.mem c hc) (k.mem d hdD) (k.below u c hu hcu)
       ((k.order c d hc hdD).mpr hcd)
-    exact k.splice_glb p b d r u hp hbp hdD hdb (row_splice_nested_l hZF.1 hαβ hbp.2 hd hr) hu hup hud
+    balance [k.splice_glb, row_splice_nested_l, hZF.1, hbp.2]
   · intro p q a b hp hq ha hb hab hd
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
     obtain_dep ⟨s, hs, hsp⟩ := k.restrict p hp

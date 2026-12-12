@@ -10,6 +10,7 @@ namespace YesMetaZFC.Automation.ObjectSyntaxTransform
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotation
 open ObjectHorn ObjectCodeProjection
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 private noncomputable def termMeaning (mode depth parameter input output : Nat) : Prop :=
@@ -45,7 +46,7 @@ private theorem application_sound (kind mode depth parameter symbol input output
   all_goals simp only [Meaning, tag_node, field_node, get_zero, get_succ]
   all_goals refine ⟨.node 2 (.node symbol [] :: trees), by simp [nodeValue, listValue] , ?_⟩
   · simp [SyntaxTransform.term, h]
-  · simp [SyntaxTransform.formula, h]
+  · exact read_m h rfl
 
 private theorem cons_sound (mode depth parameter first rest firstOut restOut : Nat)
     (hFirst : termMeaning mode depth parameter first firstOut)
@@ -66,7 +67,8 @@ private theorem binary_sound (tag mode depth parameter left right leftOut rightO
   obtain ⟨rightTree, rfl, hRight⟩ := hRight
   refine ⟨.node tag [leftTree, rightTree] , by simp, ?_⟩
   rcases hTag with rfl | rfl | rfl | rfl
-  all_goals simp [SyntaxTransform.formula, hLeft, hRight]
+  all_goals
+    balance [read_m, Eq.refl]
 
 private theorem unary_sound (tag : Nat) (binder : Bool) (mode depth parameter input output : Nat)
     (hTag : (tag = 4 ∧ binder = false) ∨ (tag = 9 ∧ binder = true) ∨ (tag = 10 ∧ binder = true))
@@ -75,7 +77,7 @@ private theorem unary_sound (tag : Nat) (binder : Bool) (mode depth parameter in
   obtain ⟨tree, rfl, h⟩ := h
   refine ⟨.node tag [tree] , by simp, ?_⟩
   rcases hTag with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  all_goals simp_all [SyntaxTransform.formula]
+  all_goals exact read_m h rfl
 
 set_option maxHeartbeats 1000000 in
 private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
@@ -110,16 +112,17 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · exact fvar_sound _ _ _ _ _ rfl
   · exact fvar_sound _ _ _ _ _ rfl
   · exact fvar_sound _ _ _ _ _ rfl
-  · exact fvar_sound _ _ _ _ _ hPremises
+  · balance [fvar_sound]
   · simpa [Meaning] using application_sound 1 _ _ _ _ _ _ (Or.inl rfl) hPremises
   · exact ⟨[] , rfl, by simpa [SyntaxTransform.arguments] using hGuards⟩
-  · exact cons_sound _ _ _ _ _ _ _ hPremises.1 hPremises.2
-  · exact ⟨.node 0 [] , by simp, by simp [SyntaxTransform.formula, hGuards]⟩
-  · exact ⟨.node 1 [] , by simp, by simp [SyntaxTransform.formula, hGuards]⟩
+  · balance [cons_sound, hPremises.1, hPremises.2]
+  · exact ⟨.node 0 [] , by simp, ite_eq_left hGuards⟩
+  · exact ⟨.node 1 [] , by simp, ite_eq_left hGuards⟩
   · simpa [Meaning] using application_sound 3 _ _ _ _ _ _ (Or.inr rfl) hPremises
   · obtain_dep ⟨left, hLeft, hLeftRun⟩ := hPremises.1
     obtain_dep ⟨right, hRight, hRightRun⟩ := hPremises.2
-    exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] , by simp [SyntaxTransform.formula, hLeftRun, hRightRun]⟩
+    exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] ,
+      read_m hLeftRun (read_m hRightRun rfl)⟩
   · exact unary_sound 4 false _ _ _ _ _ (Or.inl ⟨rfl, rfl⟩) hPremises
   · exact binary_sound 5 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2
   · exact binary_sound 6 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2

@@ -74,7 +74,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
     (ambient : Carrier ℳ) (hBound : ∀ state element, Holds body args state element → membership ℳ element ambient) :
     ∃ output, (graph body).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph body).satisfies (templateEnv (.cons other args)) → other = output := by
-  apply PureSeparation.bounded_functional hℳ (member body) args ambient
+  refine_balance [PureSeparation.bounded_functional]
   intro element hElement
   exact (member_correct body args element).mp hElement ambient (hBound ambient)
 
@@ -96,7 +96,7 @@ theorem fixed (hℳ : Theory.Models ℳ theory)
     intro element hElement
     apply (hMember element).mpr
     intro state hState
-    exact hState element (hMono output state (hLeast state hState) element hElement)
+    balance [hState, hMono, hLeast]
   obtain ⟨step,hStep⟩ := PureSeparation.exists_subset hℳ body (.cons output args) ambient
   have hStepMember (element : Carrier ℳ) : membership ℳ element step ↔ Holds body args output element :=
     (hStep element).trans ⟨And.right,fun h => ⟨hBound output element h,h⟩⟩

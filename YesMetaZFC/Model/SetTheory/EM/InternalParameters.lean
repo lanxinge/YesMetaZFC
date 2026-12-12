@@ -95,13 +95,13 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
     obtain_dep ⟨a,ξ,h⟩ := (read x y).mp ((spec x y).mp xy).2
     obtain_dep ⟨a',ξ',h'⟩ := (read x' y).mp ((spec x' y).mp x'y).2
     rcases h with ⟨l,e,r⟩ | ⟨l,e,r⟩ <;> rcases h' with ⟨l',e',r'⟩ | ⟨l',e',r'⟩
-    · exact inv ib l l' e e' r r'
+    · balance [inv]
     · exact (alphabet.distinct (kpair_injective_l M r r').1).elim
     · exact (alphabet.distinct (kpair_injective_l M r' r).1).elim
     · exact inv iw l l' e e' r r'⟩
   obtain_dep ⟨j,jInj⟩ := ZF.infinite_product_l I z hw hμ hμ.2
     (ZF.exists_inclusionInjection z I (source := μ) (fun _ h => h)) prod
-  exact ZF.exists_compositionInjection z I fInj jInj
+  balance [ZF.exists_compositionInjection]
 
 set_predicate Ep_read_d / ep_read_m (o p s a x) in M :=
   ⟪kpair0_sat_l(a, o, x) ∨ (∃ j, kpair0_sat_l(a, p, j) ∧ rd_entry0_sat_l(j, x, s))⟫

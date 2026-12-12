@@ -199,7 +199,7 @@ theorem Li_pair_d.finite_gap_l {ω e γ U D ν μ k β : M.Domain}
       (ot_tail_source_l hZF hη hZ nz ρ (.bound 1) (.bound 2) (.bound 0))
   have same := low.point_congr_l hZF hω high φ (by simp -implicitDefEqProofs [φ]) a ha
   have tail' := (read ly hy my high).mp (same.mp ((read lx hx mx low).mpr tail))
-  exact ZF.ot_tail_gap_l I hZF hω tail tail' pair.2.2.1 hk sum
+  balance [ZF.ot_tail_gap_l, pair.2.2.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -347,7 +347,7 @@ theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t 
         obtain_dep ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν ho
         exact (unique β sum).trans ((unique b comb).symm.trans eq) ▸ (fun _ hx => hx)
       · exact hb'.transitive β (eq ▸ ZF.ordinalAddition_isIncreasingOnOrdinals hZF Q hν k l ho hl lt β b sum comb)
-    exact ZF.v_mono_l Q hZF hA ha' le
+    balance [ZF.v_mono_l]
   obtain_dep ⟨N, names⟩ := tn_names_exists_l hZF e A
   obtain_dep ⟨E, column, assign, quote, move⟩ := tm_quote_l hZF he names type.tuple
     (fun i x hx => Or.inr ((fn0_function_l (ZF.modelsKP hZF) type.tuple).output_mem_of_pairMember hx))
@@ -430,7 +430,6 @@ theorem li_canonical_transport_l {ω δ θ : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨C, hc⟩ := ZF.v_exists_l Q hZF hδ.1
   refine_pack ⟨e, γ, W, F, ν, μ, C, he, heω, band, hw, pool, least, hc,
     fun _ _ _ _ _ _ _ _ _ _ _ _ hκδ hk hek sum ha model hb constants type values => ?_⟩
-  exact least.2.1.transport_l hZF hω he heω hδ hωδ hγ hw (ZF.v_ordinal_mem_l Q hZF hw hδγ)
-    pool hκδ hk hek sum ha model hc hb constants type values
+  balance [least.2.1.transport_l, ZF.v_ordinal_mem_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

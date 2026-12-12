@@ -91,7 +91,7 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     have h := ((ord i n).mp edge).2.2
     rcases min i hi with eq | lt
     · exact oω.wellOrder.linear.irrefl n (Dω n hn) (ext.eq_of_same_members n i eq ▸ h)
-    · exact oω.wellOrder.linear.irrefl n (Dω n hn) (oω.wellOrder.linear.trans n (Dω n hn) i (Dω i hi) n (Dω n hn) lt h)
+    · balance [oω.wellOrder.linear.irrefl, Dω, oω.wellOrder.linear.trans]
   have ht n G (nw : M.mem n ω) (_ : M.IsSetFunction I G)
       (ready : ∀ i, M.mem i ω → Rd_entry_d i n W → ∃ x, M.mem x Y ∧ Rd_entry_d i x G) :
       ∃ c, M.mem c Y ∧ φ.denote (ρ.push G) n c := by

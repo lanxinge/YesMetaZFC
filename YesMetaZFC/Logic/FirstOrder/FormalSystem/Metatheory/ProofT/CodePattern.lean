@@ -47,7 +47,7 @@ noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
     (pattern.term first second).substituteMapped bs fs =
       pattern.term (first.substituteMapped bs fs) (second.substituteMapped bs fs) := by
   induction pattern with
-  | literal value => exact finite_numeral_term_substituteMapped bs fs value
+  | literal value => balance [finite_numeral_term_substituteMapped]
   | first => rfl
   | second => rfl
   | successor _ ih => exact congrArg successor_term ih
@@ -59,7 +59,7 @@ noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
     (witness : SetTerm bound free) :
     (pattern.term first second).instantiateTop witness =
       pattern.term (first.instantiateTop witness) (second.instantiateTop witness) := by
-  exact pattern.term_substituteMapped first second _ _
+  balance [pattern.term_substituteMapped]
 
 theorem Pattern.evaluate {T : SetTheory} (C : CertificateCore T)
     (pattern : Pattern) (first second : Nat) :
@@ -87,9 +87,8 @@ noncomputable def graph {bound free : SetContext} (pattern : Pattern)
     (inner pattern (raw.weakenBound SetSort.set) (.bvar .here))
 
 theorem graph_delta0 {bound free : SetContext} (pattern : Pattern)
-    (raw : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (graph pattern raw) :=
-  Formula.IsDelta0.bounded_exists _
-    (Formula.IsDelta0.bounded_exists _ (Formula.IsDelta0.equal _ _))
+    (raw : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (graph pattern raw) := by
+  balance [Formula.IsDelta0.bounded_exists, Formula.IsDelta0.equal]
 
 @[simp] theorem inner_instantiateTop {free : SetContext} (pattern : Pattern)
     (raw witness : SetOpenTerm free) :
@@ -115,7 +114,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T)
   simp only [Formula.instantiateTop_equal, Term.instantiateTop_weakenBound,
     Pattern.term_instantiateTop]
   rw [hValue]
-  exact Metatheory.Derives.equality_symm (pattern.evaluate C first second)
+  balance [Metatheory.Derives.equality_symm, pattern.evaluate]
 
 theorem negative {T : SetTheory} (C : CertificateCore T)
     (pattern : Pattern) (raw : Nat)

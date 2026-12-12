@@ -26,7 +26,7 @@ theorem generated_models_m (hF : ∃ X, F X) (h : Theory.Models (omega_l hF) the
 theorem generated_least_m (hF : ∃ X, F X) (h : Theory.Models (omega_l hF) theory_m) (hx : F X)
     (hy : Jump.Hull_d X Y) : F Y := by
   obtain ⟨ideal, jumps⟩ := (omega_aca_iff_jump_m hF).mp h
-  exact Jump.least_m ideal.down_m jumps hx hy
+  balance [Jump.least_m, ideal.down_m]
 
 /-- 只需各有限层分别存在，有限跳跃所支配的实数恰是所有含 X 的 ACA₀ ω 模型的公共部分。 -/
 theorem generated_intersection_m (stages : ∀ n, ∃ J, Jump.Iter_d X n J) :

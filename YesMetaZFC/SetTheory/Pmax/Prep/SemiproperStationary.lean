@@ -64,8 +64,8 @@ theorem sp_bad_hchi_stationary_l (hZFC : M.Models ZFC)
   let hZF := ZFC.models_zf_l hZFC
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  have hAW : M.mem A W := sp_pow_sub_core_mem_l hZF hω hκ hAdd hW hSubκ
-  have hκSubW : M.MemberSubset κ W := sp_kappa_sub_core_l hZF hω hκ hAdd hW
+  have hAW : M.mem A W := by balance [sp_pow_sub_core_mem_l]
+  have hκSubW : M.MemberSubset κ W := by balance [sp_kappa_sub_core_l]
   have hHtr := ZF.h_transitive_l I hZF hH
   have hWtr := v_transitive_l I hW
   have hWitness : ∃ cW RW, Smem_d I cW W RW ∧
@@ -89,7 +89,7 @@ theorem sp_bad_hchi_stationary_l (hZFC : M.Models ZFC)
     have h0 := ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)
     have h1 := ZF.countable_insert_l I hZF hω h0 hU₁
     have h2 := ZF.countable_insert_l I hZF hω h1 hU₂
-    exact ZF.countable_insert_l I hZF hω h2 hU
+    balance [ZF.countable_insert_l]
   have hUmem x : M.mem x U ↔ x = ω ∨ x = W ∨ x = C_H := by
     simp only [hU, hU₂, hU₁, iff_false_intro (he₀ x), false_or, or_assoc]
   obtain_dep ⟨Θ, H_Θ, hΘ, hωΘ, hH_Θ, hU_Θ⟩ := ZFC.h_cover_l I hZFC hω U
@@ -105,7 +105,7 @@ theorem sp_bad_hchi_stationary_l (hZFC : M.Models ZFC)
   obtain_dep ⟨X, hXSpec⟩ := KP.intersection_exists_d hKP Z H
   have hωZ : M.mem ω Z := hUZ ω ((hUmem ω).mpr (Or.inl rfl))
   have hCH_Z : M.mem C_H Z := hUZ C_H ((hUmem C_H).mpr (Or.inr (Or.inr rfl)))
-  have hX_CH : M.mem X C_H := selem_club_mem_l hZFC hω hΘ hωΘ hH_Θ hMΘ hSubZ heZ hωZ hCH_Z hZcnt hCH hXSpec
+  have hX_CH : M.mem X C_H := by balance [selem_club_mem_l]
   refine ⟨X, hX_CH, fun ⟨Y, dY, SY, hSubY, heY, hXY, hYcnt, hYκ, hCap⟩ => hX₀_bad ?_⟩
   obtain ⟨Y₀, hY₀Spec⟩ := KP.intersection_exists_d hKP Y W
   have hωH : M.mem ω H := ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hωχ
@@ -255,7 +255,7 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
     have h8 := ZF.countable_insert_l I hZF hω h7 hS₈
     have h9 := ZF.countable_insert_l I hZF hω h8 hS₉
     have h10 := ZF.countable_insert_l I hZF hω h9 hS₁₀
-    exact ZF.countable_insert_l I hZF hω h10 hS₁₁
+    balance [ZF.countable_insert_l]
   have hSeed_cnt := ZF.countable_union_two_l I hZF hω hU₀ hS₁₁_cnt hSeed
   have hS₁₁_mem x : M.mem x S₁₁ ↔
       x = ω ∨ x = κ ∨ x = ℓ ∨ x = W ∨ x = PW ∨ x = PPW ∨ x = cW ∨ x = RW ∨ x = A_seq ∨ x = C_seq ∨ x = E := by
@@ -285,7 +285,7 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
   have hX₀_sub : M.MemberSubset X₀ H := ((hCallSpec X₀).mp (((hCabSpec X₀).mp hX₀_ab).1)).1
   have hX₀_cnt : M.CardinalLessOrEqual I X₀ ω := ((hCallSpec X₀).mp (((hCabSpec X₀).mp hX₀_ab).1)).2
   have hSeed_X₀ : M.MemberSubset Seed X₀ := ((hCabSpec X₀).mp hX₀_ab).2
-  have hbSpec₀ : ∀ ξ, M.mem ξ κ → (M.mem ξ X₀ ↔ M.mem ξ b) := hFtrSpec b X₀ hbC₀ hbX₀
+  have hbSpec₀ : ∀ ξ, M.mem ξ κ → (M.mem ξ X₀ ↔ M.mem ξ b) := by balance [hFtrSpec]
   -- 4. 定义良好可数壳载体 `X_good ⊆ 𝒫(H)`，并用 `indexed_choice_l` 沿 `ω` 迭代提升
   obtain_dep ⟨PowH, hPowH⟩ := ZF.exists_powerSet hZF H
   let ρG : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T_inf).push K_inf).push X₀).push κ

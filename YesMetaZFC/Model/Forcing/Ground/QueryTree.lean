@@ -203,16 +203,16 @@ theorem image_nr_base_l {X Q T ω b τ p : M.Domain} :
     Nr_base_d X Q T ω b τ p ↔ Nr_base_d (j X) (j Q) (j T) (j ω) (j b) (j τ) (j p) := by
   let ρ : Env M 7 := ⟨fun i => [X,Q,T,ω,b,τ,p].get i,fun _ => X⟩
   let φ : Formula 1 7 := nr_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ :=
-    delta0_image_l j inj full (nr_base_delta_l ..) ρ
+  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ := by
+    balance [delta0_image_l, nr_base_delta_l]
   exact tr.trans (nr_base_sat_l (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6))
 
 theorem image_nr_edge_l {X Q T b τ i y p : M.Domain} :
     Nr_edge_d X Q T b τ i y p ↔ Nr_edge_d (j X) (j Q) (j T) (j b) (j τ) (j i) (j y) (j p) := by
   let ρ : Env M 8 := ⟨fun k => [X,Q,T,b,τ,i,y,p].get k,fun _ => X⟩
   let φ : Formula 1 8 := nr_edge_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ :=
-    delta0_image_l j inj full (nr_edge_delta_l ..) ρ
+  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ := by
+    balance [delta0_image_l, nr_edge_delta_l]
   exact tr.trans (nr_edge_sat_l (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
 
 theorem image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f x u v w : M.Domain} :
@@ -354,7 +354,7 @@ theorem image_qs_check_l {φ : Formula 1 4} (hc : φ.FreeClosed) {X Q T σ ω a 
     Qs_check_d φ X Q T σ ω a b τ p ↔ Qs_check_d φ (j X) (j Q) (j T) (j σ) (j ω) (j a) (j b) (j τ) (j p) := by
   let ρ : Env M 9 := ⟨fun i => [X,Q,T,σ,ω,a,b,τ,p].get i,fun _ => X⟩
   let ψ : Formula 1 9 := qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-  have tr : Formula.satisfies ρ ψ ↔ Formula.satisfies (image_env_l j ρ) ψ := delta0_image_l j inj full (qs_check_delta_l ..) ρ
+  have tr : Formula.satisfies ρ ψ ↔ Formula.satisfies (image_env_l j ρ) ψ := by balance [delta0_image_l, qs_check_delta_l]
   exact tr.trans (qs_check_sat_l hc (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
 
 theorem image_qs_at_l (hM : M.Models KP) (hN : Extensional N) {φ : Formula 1 4} (hc : φ.FreeClosed) 

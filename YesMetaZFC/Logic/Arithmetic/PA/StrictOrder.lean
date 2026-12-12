@@ -17,9 +17,7 @@ theorem succ_le_succ_m {s t : Term signature_m [] Δ .num}
     (h : Derives T Γ (le_m s t)) : Derives T Γ (le_m (succ_m s) (succ_m t)) := by
   apply le_elim_m h
   rw [le_weaken_m]
-  apply le_intro_m (.fvar .here)
-  exact Derives.eq_trans (succ_add_m hO _ _)
-    (succ_congr_m (Derives.assumption List.mem_cons_self))
+  balance [le_intro_m, Derives.eq_trans, succ_add_m, succ_congr_m, Derives.assumption, List.mem_cons_self]
 
 theorem le_of_succ_le_succ_m {s t : Term signature_m [] Δ .num}
     (h : Derives T Γ (le_m (succ_m s) (succ_m t))) : Derives T Γ (le_m s t) := by

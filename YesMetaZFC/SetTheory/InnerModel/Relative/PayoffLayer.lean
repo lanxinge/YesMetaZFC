@@ -50,7 +50,7 @@ theorem la_payoff_witness_family_l
   let hKP := ZF.modelsKP hZF
   have read x T W : la_family_s.matrix.toUnarySchema.denote (((ja_env_l S).push x).push T) W ↔ La0_d S T x := by
     simp only [la_family_s, schema_read]
-    exact la0_sat_l hKP _ (.bound 3) (.bound 1) (.bound 2)
+    balance [la0_sat_l]
   obtain ⟨C, hC⟩ := KP.s1_collection_l hKP la_family_s (ja_env_l S) A.val (by
     intro x hx
     obtain_dep ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp
@@ -74,7 +74,7 @@ theorem la0_layered_mem_l
   obtain_dep ⟨a, Y, hY, hTY⟩ := layer
   have hT : La_d S T := ⟨a, Y, hY, hTY⟩
   obtain_dep ⟨a₀, Y₀, ha, hY₀, hₐ, hxY, A, F, hcert, haA, hYF⟩ := h0
-  have hY₀' : La_d S Y₀ := la_transitive_l S hM hS hT hY₀
+  have hY₀' : La_d S Y₀ := by balance [la_transitive_l]
   exact ⟨hT, la_transitive_l S hM hS hY₀' hxY⟩
 
 /-! 这是把递归证书族送入相对内模型所需的最小结构化证书。
@@ -338,11 +338,11 @@ theorem la0_certificate_layer_fields_l
   let hM := ZF.models_kpi_l hZF
   obtain_dep ⟨α, U, hU, hTU⟩ := layer
   obtain_dep ⟨a, Y, haT, hYT, ha, hxY, A, F, hcert, haA, hYF⟩ := h0
-  have haU : M.mem a U := ja_transitive_l S hM hS hU.2 T hTU a haT
-  have hYU : M.mem Y U := ja_transitive_l S hM hS hU.2 T hTU Y hYT
+  have haU : M.mem a U := by balance [ja_transitive_l, hU.2]
+  have hYU : M.mem Y U := by balance [ja_transitive_l, hU.2]
   have hAU : M.mem A U := ja_transitive_l S hM hS hU.2 T hTU A hcert.domain
   have hFU : M.mem F U := ja_transitive_l S hM hS hU.2 T hTU F hcert.graph
-  have hxU : M.mem x U := ja_transitive_l S hM hS hU.2 Y hYU x hxY
+  have hxU : M.mem x U := by balance [ja_transitive_l, hU.2]
   exact_pack ⟨a, Y, A, F, U, α, hU, hTU, haU, hYU, hAU, hFU, hxU,
     ha, haT, hYT, hxY, hcert, haA, hYF⟩
 

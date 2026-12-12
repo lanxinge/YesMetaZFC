@@ -70,7 +70,7 @@ theorem co_matrix_sat_l (ext : Extensional M) {n d} (φ : Co_matrix_m n) (ρ : E
       Co_matrix_truth_d (J.eval ρ) (A.eval ρ) φ (fun i => (v i).eval ρ) := by
   induction φ generalizing d with
   | falsum => exact Formula.satisfies_falsum_iff _
-  | equal => exact Formula.satisfies_extensionalEq_iff_eq ext _ _ _
+  | equal => balance [Formula.satisfies_extensionalEq_iff_eq]
   | member | ns | real => exact Formula.satisfies_mem_iff _ _ _
   | neg _ ih => exact (Formula.satisfies_neg_iff _ _).trans (not_congr (ih ..))
   | conj _ _ ih kh => exact (Formula.satisfies_conj_iff ..).trans (and_congr (ih ..) (kh ..))

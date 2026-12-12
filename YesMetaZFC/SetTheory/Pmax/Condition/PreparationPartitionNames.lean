@@ -165,7 +165,7 @@ theorem co_lcoll_partition_names_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega
   have bz := Z.1.eq_of_same_members b z (fun x => iff_of_false (empty x) (ez x))
   have bη : M.mem b η := bz.symm ▸ reg.isCardinal.1.transitive ω wη z zω
   let φ : Formula 1 5 := arr_ext_spec_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have closed : φ.FreeClosed := arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [arr_ext_spec_m_freeClosed, Eq.refl]
   let ρ := arr_env5_d w k a t u (fun _ => B)
   let σ := arr_env5_d (e ω) (e κ) (e η) T U (fun _ => T)
   have sat' : Formula.satisfies σ φ :=

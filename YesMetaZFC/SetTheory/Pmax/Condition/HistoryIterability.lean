@@ -34,7 +34,7 @@ theorem co_table_append_l {α H U : M.Domain} (hf : M.IsSetFunction I H) :
     · exact ⟨α,U,pair⟩
   · rcases (read i u).mp iu with ⟨iα,iu⟩ | ⟨eq,hU⟩
     · rcases (read i v).mp iv with ⟨_,iv⟩ | ⟨eq,_⟩
-      · exact hf.2 i u v iu iv
+      · balance [hf.2 i]
       · exact (KP.mem_irrefl_d kp α (eq ▸ iα)).elim
     · subst i u
       rcases (read α v).mp iv with ⟨h,_⟩ | ⟨_,rfl⟩

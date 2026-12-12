@@ -118,7 +118,7 @@ theorem fn_union_l {ω X Y p q} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p) (hq 
   · intro x y z hy hz
     rcases (he x y).mp hy with hy | hy <;> rcases (he x z).mp hz with hz | hz
     · exact hp.1.1.2 x y z hy hz
-    · exact ha x y z hy hz
+    · balance [ha]
     · exact (ha x z y hz hy).symm
     · exact hq.1.1.2 x y z hy hz
   · intro x y hxy
@@ -146,8 +146,7 @@ theorem finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS : F
     hu i j s (hf.input_mem_of_pairMember his) (hf.input_mem_of_pairMember hjs)
       (hf.output_mem_of_pairMember his) (he i s his) (he j s hjs)⟩
   obtain_dep ⟨k, hk, g, hg⟩ := hS
-  exact ZF.omega_not_le_finite_l I (models_zf_l hZFC) hω k hk
-    (ZF.exists_compositionInjection (models_zf_l hZFC) I hi hg)
+  balance [ZF.omega_not_le_finite_l, models_zf_l, ZF.exists_compositionInjection]
 
 end ZFC
 end YesMetaZFC.SetTheory

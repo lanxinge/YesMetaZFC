@@ -36,10 +36,9 @@ theorem hb_pick_unique_l (hZF : M.Models ZF) {A X x y}
   obtain_dep ⟨hy, r, hr, hn⟩ := g
   have qo := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
   have ro := hr.elim fun _ h => od_eval_ordinal_l I hZF h.1
-  rcases qo.trichotomy hZF.1 ro (KP.difference_exists_d (ZF.modelsKP hZF))
-    (KP.intersection_exists_d (ZF.modelsKP hZF) q r) with he | hqr | hrq
-  · have eq := hZF.1.eq_of_same_members q r he; subst r
-    exact ob_eval_unique_l I hZF hq hr
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) qo ro with he | hqr | hrq
+  · have eq := he; subst r
+    balance [ob_eval_unique_l]
   · exact (hn q hqr x hx hq).elim
   · exact (hm r hrq y hy hr).elim
 
@@ -68,7 +67,7 @@ theorem hb_choice_set_l (hZF : M.Models ZF) {A X : M.Domain} (hX : Hb_d A X)
   obtain_dep ⟨b, hb, hpy⟩ := (hC y).mp hy.1
   have eq : a = b := Classical.byContradiction (fun he => hd a ha b hb he ⟨y, hy.2, hpy.1⟩)
   subst b
-  exact hb_pick_unique_l I hZF hpy hp
+  balance [hb_pick_unique_l]
 
 theorem hb_model_choice_l (hZF : M.Models ZF) (A : M.Domain) : (hb_model_l hZF A).SatisfiesSentence Axioms.choice := by
   rw [Structure.satisfiesSentence_iff]

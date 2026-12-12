@@ -52,8 +52,8 @@ theorem denote_iff {M : Structure.{u}} {n} (φ : BinarySchema n) (ρ : Env M n) 
 /-- 将闭合的具名正文用作模式时，按原正文的满足关系读取。 -/
 @[simp] theorem read_open {M : Structure.{u}} {n} (p : Formula 1 (n + 2))
     (h : p.FreeClosed) (ρ : Env M n) (x y : M.Domain) :
-    (BinarySchema.mk (ClosedFormula.of_open p h)).denote ρ x y ↔ Formula.satisfies ((ρ.push x).push y) p :=
-  ClosedFormula.denote_of_open p h ((ρ.push x).push y)
+    (BinarySchema.mk (ClosedFormula.of_open p h)).denote ρ x y ↔ Formula.satisfies ((ρ.push x).push y) p := by
+  balance [ClosedFormula.denote_of_open]
 
 end BinarySchema
 

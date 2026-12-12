@@ -66,7 +66,7 @@ theorem nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F : M.Doma
   · intro hx a A ha
     obtain_dep ⟨ξ, hξ, he⟩ := index.1.2.2 a (family.bound_l ha).1
     have hξA : Rd_entry_d ξ A G := (read ξ A).mpr ⟨hξ, (sat ξ A).mpr (.inl ⟨a, he, ha⟩)⟩
-    exact hx ξ hξ A (family.bound_l ha).2 hξA
+    balance [hx ξ, (family.bound_l ha).2]
   · intro hx ξ hξ A _ hξA
     rcases (sat ξ A).mp ((read ξ A).mp hξA).2 with ⟨a, _, ha⟩ | ⟨_, rfl⟩
     · exact hx a A ha

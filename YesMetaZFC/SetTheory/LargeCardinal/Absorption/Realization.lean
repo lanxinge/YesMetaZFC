@@ -49,7 +49,7 @@ theorem Ab_limit_d.height_l {ω cY Y S θ F C U d X V J σ A Q T : M.Domain}
   obtain_dep ⟨β,hβ,image⟩ := lim.returns.1.1.2.2 α hα
   have oβ := lim.returns.ordinal_l hZF lim.omega lim.transitive yt lim.model target image ordinal
   have sub := lim.returns.ordinal_le_l hZF lim.omega lim.transitive yt lim.model target image ordinal
-  exact ordinal_down_l (ZF.modelsKP hZF) ordinal bound.ordinal sub (bound.bound β hβ oβ)
+  balance [ordinal_down_l, ZF.modelsKP, bound.bound, bound.ordinal]
 
 theorem Ab_limit_d.extension_height_l {ω cY Y S θ F C U d X V J σ A Q T H : M.Domain}
     (target : Smem_d I cY Y S) (yt : M.TransitiveSet Y) (bound : Oh_bound_d Y θ)
@@ -70,7 +70,8 @@ theorem Ab_limit_d.extension_height_l {ω cY Y S θ F C U d X V J σ A Q T H : M
   intro ξ hξ
   obtain_dep ⟨α,hα,eq⟩ := (ordinals ξ).mp hξ
   have li : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have ordinal := image_ord_l (M := L) (N := M) hL hZF Subtype.val li (smem_full_l I lim.model lim.transitive) hα
+  have ordinal :=
+    (image_ordinal_kp_iff_l (M := L) (N := M) Subtype.val li (smem_full_l I lim.model lim.transitive) (ZF.modelsKP hL) (ZF.modelsKP hZF)).mp hα
   exact ⟨α,hα,eq,lim.returns.ordinal_mem_l hZF lim.omega lim.transitive yt lim.model target α.property ordinal,
     lim.height_l hZF target yt bound α.val α.property ordinal⟩
 
@@ -605,7 +606,7 @@ theorem Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R) m
   rw [ew,ep,et] at movedProduct
   have movedStage : Fp_prefix_d hL (e ω₀) (e a) (e n₀) (e b) (e s) := by
     rw [ew,en,eb,es]
-    exact stage.rebase_l hL lim.product movedProduct hn
+    balance [stage.rebase_l hL lim.product]
   have oldStage : Fp_prefix_d hD ω₀ a n₀ b s := by
     let ρ : Env D 5 := ⟨fun i => [ω₀,a,n₀,b,s].get i,fun _ => b⟩
     let φ := fp_prefix_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
@@ -840,12 +841,9 @@ theorem Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
     obtain_dep ⟨α,_,kα,owned,bound⟩ := ordinals ξ ordinal
     have index : e ξ = α.val := kα ▸ fixed α (k α) (base α)
     let α₀ : N.Domain := ⟨α.val,inside α.val owned⟩
-    have ordM : M.IsOrdinal α.val := index ▸ image_ord_l hE hZF e ei ef ordinal
-    have ordN : N.IsOrdinal α₀ := by
-      let ρ : Env N 1 := ⟨fun _ => α₀,fun _ => α₀⟩
-      exact (KP.ord0_sat_l (ZF.modelsKP native) ρ .newest).mp
-        ((delta0_image_l (M := N) (N := M) Subtype.val ni nf (KP.ord0_delta_l .newest) ρ).mpr
-          ((KP.ord0_sat_l (ZF.modelsKP hZF) (image_env_l (M := N) (N := M) Subtype.val ρ) .newest).mpr ordM))
+    have ordM : M.IsOrdinal α.val := index ▸ (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP hE) (ZF.modelsKP hZF)).mp ordinal
+    have ordN : N.IsOrdinal α₀ :=
+      (image_ordinal_kp_iff_l (M := N) (N := M) Subtype.val ni nf (ZF.modelsKP native) (ZF.modelsKP hZF)).mpr ordM
     obtain_dep ⟨W,W₀,layer,layer₀,common⟩ := Relative.ja_common_layer_l
       (ZF.models_kpi_l hE) (ZF.models_kpi_l native) (ZF.models_kpi_l hZF)
       e ei ef (Subtype.val : N.Domain → M.Domain) ni nf seedEq index ordinal ordN

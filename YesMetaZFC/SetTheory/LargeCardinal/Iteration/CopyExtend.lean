@@ -124,7 +124,7 @@ theorem Ic_history_d.active_push_l
       rcases (split j).mp (index aj) with hj' | eq
       · have hi : M.mem i m := (diagram.order.forward i j (diagram.map_bound_l hZF hg)).elim
           (fun eq => eq.symm ▸ hj') (fun hi => hist.diagram.order.ordinal.transitive j hj' i hi)
-        exact hist.cuts i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ g ((old hi).mp ai) ((old hj').mp aj) (gold hj' hg)
+        balance [hist.cuts, ((old hi).mp ai), ((old hj').mp aj), (gold hj' hg)]
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -141,8 +141,7 @@ theorem Ic_history_d.active_push_l
       rcases (split j).mp (index aj) with hj' | eq
       · have hi : M.mem i m := (tree.diagram.order.forward i j (tree.diagram.map_bound_l hZF hf)).elim
           (fun eq => eq.symm ▸ hj') (fun hi => hist.diagram.order.ordinal.transitive j hj' i hi)
-        exact hist.squares i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g
-          ((old hi).mp ai) ((old hj').mp aj) hf (gold hj' hg) x x' y y' hxx hxy hyy
+        balance [hist.squares, ((old hi).mp ai), ((old hj').mp aj), (gold hj' hg)]
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -227,7 +226,7 @@ theorem Ic_history_d.active_push_l
         obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, map⟩ := own
         have eq := map.1.1.1.2 ρ b₁ ρ' hb' hρσ
         subst b₁
-        exact strict i X₁ A₁ π₁ z₁ Z₁ α₁ μ a₁ ((old ((hm i).mpr (Or.inl hij))).mp ai) hij hμ ha'
+        balance [strict, ((old ((hm i).mpr (Or.inl hij))).mp ai)]
   -- 新相邻端点自身出现于端点集，所有旧端点由复合落在它以下。
   have ord := adjacent.right_ord_l hZF hω mp mc hτ
   have height : Ic_height_d I J Q P Rp τ m n l₀ :=

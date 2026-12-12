@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceMappedTransform
 
 /-! # 单槽自由代入与实际点实例化的连接
@@ -30,7 +31,7 @@ theorem unary_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           rw [SyntaxTransform.extend_length]; rfl
         rw [hLength] at h
         exact h
-      have h := bound_identity h𝒩 2 true (by simp [ObjectSyntaxTransform.rules])
+      have h := bound_identity h𝒩 2 true (by table_mem)
         (numeral_natural h𝒩 depth) hValue (numeral_natural h𝒩 entry.index)
         (fun _ => numeral_lt h𝒩 hIndex)
       simp only [term_original_tree, SyntaxTransform.boundLift_empty, Nat.zero_add]

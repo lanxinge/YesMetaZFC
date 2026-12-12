@@ -84,8 +84,7 @@ theorem rq_forcing_exists_l {ω P Q F T U J P₀ Q₀ F₀ T₀ U₀ W τ κ : M
     rq_bounded_complement_l CM hw letters.new words' tree' small' pow size oκ wκ τκ pool' truth'
   obtain_dep ⟨_,_,exact₀⟩ := force₀ O gen e gb ei ef ec μκ vp wp wsize
   obtain_dep ⟨_,_,exact₁⟩ := force₁ O gen e gb ei ef ec μκ vp wp wsize
-  have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun x => KP.difference_exists_d KE x (e ω))
+  have wE := image_omega_kp_l e ei ef Z KE hw
   have agree := rq_projection_equal_image_l Z ZE e ei ef hw wE (ZFC.dc_l I CM hw)
     pair₀ p₀ letters.new p₁ words₀ w₀ words' w₁ tree₀ t₀ tree' t₁
     (fun x hx => (same x hx).trans (letters.projection_l Z hw words words' pull hx).symm)

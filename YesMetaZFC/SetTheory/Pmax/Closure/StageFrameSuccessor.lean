@@ -85,7 +85,7 @@ theorem Cl_stage_frame_chain_d.successor_step_l
     subst a
     rcases (hk l).mp ((h.frames.2 l).mpr ⟨s,ls⟩) with lk | lk
     · obtain_dep ⟨_,pfx⟩ := h.grows l k s r lk ls kr u v us tag
-      exact pfx.trans_l CM pre bound history.models.2 base.toCl_stage_columns_d
+      balance [pfx.trans_l, history.models.2, base.toCl_stage_columns_d]
     · have same := Z.1.eq_of_same_members l k lk
       have rs := h.frames.1.2 l s r ls (same.symm ▸ kr)
       have eq := rt_tuple_inj_l (rs ▸ us) tag

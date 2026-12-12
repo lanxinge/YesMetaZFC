@@ -94,8 +94,7 @@ theorem matrix_of_verification {𝒩 : Structure.{0,0,0,x} signature}
     (hVerification : ProvableCode 𝒩 (PureSourceInstantiation.formula 𝒩 (fun _ => named) (verificationMatrix φ))) :
     ProvableCode 𝒩 (PureSourceInstantiation.formula 𝒩 (fun _ => named) (proofMatrix φ)) := by
   rw [proofMatrix_split]
-  exact InternalNumeralProof.instance_conj_intro h𝒩 _ _ hInput hNamed hGraph
-    (InternalNumeralReflection.natural h𝒩 hInput hNamed hGraph) hVerification
+  balance [InternalNumeralProof.instance_conj_intro, InternalNumeralReflection.natural]
 
 /-- D3 装配接口：自然数 guard 的反射已消去，消费实际检查器反射。 -/
 theorem introspection_of_verification_reflection (φ : SetSentence)

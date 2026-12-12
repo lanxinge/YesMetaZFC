@@ -65,7 +65,7 @@ theorem cl_canonical_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p 
     exact ⟨i,y,tag⟩
   · obtain_dep ⟨A,R,F,h⟩ := ((read i x).mp ix).2
     obtain_dep ⟨B,S,G,g⟩ := ((read i y).mp iy).2
-    exact cl_slice_unique_l K sep h g
+    balance [cl_slice_unique_l]
 
 private noncomputable def Cl_first_d (i β p h n : M.Domain) : Prop :=
   ∃ t θ A R F a, Rd_entry_d i t h ∧ Cl_slice0_d i β p A R θ F ∧ Rd_entry_d a t F ∧
@@ -214,7 +214,7 @@ theorem cl_canonical_inside_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.
   have unique i x y (hx : Cl_otp_d i β p x) (hy : Cl_otp_d i β p y) : x = y := by
     obtain_dep ⟨A,S,F,h⟩ := hx
     obtain_dep ⟨B,T,G,g⟩ := hy
-    exact cl_slice_unique_l K₀ (ZF.separates_l Z) h g
+    balance [cl_slice_unique_l K₀, ZF.separates_l]
   refine ⟨f.val,f.property,⟨?_,total,fun i _ x _ y _ ix iy =>
     unique i x y (direct i x ix).2 (direct i y iy).2⟩,fun i θ => ⟨direct i θ,?_⟩⟩
   · intro t tf

@@ -43,7 +43,7 @@ theorem openFormula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
     · intro sort entry
       exact nomatch entry
     · intro sort entry
-      exact mapVariable_value E args entry
+      balance [mapVariable_value]
   rw [hEnv]
 
 /-- 关系图方程给出原定义的任意参数语义，不假定原定义公理本身。 -/
@@ -53,7 +53,7 @@ theorem realizes_definition {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
     (hGraph : I.relation symbol = openFormula I body) (args : Values E.model.Carrier (σ.relDomain symbol)) :
     E.relation symbol args ↔ body.satisfies (templateEnv args) := by
   rw [← hE.relation symbol args, hGraph]
-  exact openFormula_correct E hE body args
+  balance [openFormula_correct]
 
 /- 定义正文的符号依赖检查；逐一访问项参数和公式构造子。 -/
 mutual

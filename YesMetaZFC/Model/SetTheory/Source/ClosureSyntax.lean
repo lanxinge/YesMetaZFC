@@ -161,7 +161,7 @@ theorem sc_h_collection_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.Is
   intro D hD _
   apply (sc_uniform_mem_l I hZF.1 trans model hD).mpr
   intro E F n r i j f A _ _ _ _ _ _ _ hA _ total
-  exact h_uniform_l hZFC hω hχ hωχ hH hA total
+  balance [h_uniform_l]
 
 theorem sc_v_collection_l (hZFC : M.Models ZFC) {δ V : M.Domain}
     (hδ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)

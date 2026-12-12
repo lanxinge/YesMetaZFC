@@ -34,24 +34,25 @@ noncomputable def replace : PredicateExpansion.Replacements S s := fun state sym
 
 noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) : PredicateExpansion.Relations (E hℳ).model := fun symbol args =>
   match symbol,args with
-  | .syntaxTransform,(.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) => membership ℳ (PureNaturalTuple.value hℳ [a0,a1,a2,a3,a4,a5,a6]) state
+  | .syntaxTransform, args => membership ℳ (match args with
+    | .cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))) =>
+      PureNaturalTuple.value hℳ [a0,a1,a2,a3,a4,a5,a6]) state
   | symbol,args => (E hℳ).relation symbol args
 
 theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
-  -- 普通关系的原子解释只核验一次，避免每个符号分支重复展开整个模型。
-  have atom (r : RelationSymbol) (a : Arguments S bound free (S.relDomain r)) :
-      (Formula.rel r a).satisfies env ↔ (E hℳ).relation r (a.eval env) := Iff.rfl
-  cases symbol
-  case syntaxTransform =>
+  revert symbol
+  refine atom_m selected env (replace state) (relations hℳ (state.eval env)) ?_ ?_ ?_
+  · rfl
+  · rfl
+  · intro args
     match args with
     | (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) =>
       change membership ℳ ((PureNaturalTuple.term [a0,a1,a2,a3,a4,a5,a6]).eval env) (state.eval env) ↔ _
       rw [PureNaturalTuple.eval hℳ]
       rfl
-  all_goals exact atom _ _
 
 noncomputable def condition : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
 noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) : Prop :=
@@ -62,22 +63,9 @@ theorem positive : PredicateExpansion.positive selected condition = true := rfl
 theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) : Condition hℳ first a0 a1 a2 a3 a4 a5 a6 → Condition hℳ second a0 a1 a2 a3 a4 a5 a6 := by
-  apply PredicateExpansion.monotone selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ positive
-  · intro symbol args
-    cases symbol
-    case syntaxTransform =>
-      cases args with | cons a0 tail0 =>
-      cases tail0 with | cons a1 tail1 =>
-      cases tail1 with | cons a2 tail2 =>
-      cases tail2 with | cons a3 tail3 =>
-      cases tail3 with | cons a4 tail4 =>
-      cases tail4 with | cons a5 tail5 =>
-      cases tail5 with | cons a6 tail6 =>
-      cases tail6
-      exact hSubset _
-    all_goals exact id
-  · intro symbol hSelected args
-    cases symbol <;> first | rfl | contradiction
+  apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ positive
+  · rfl
+  · exact fun _ => hSubset _
 
 noncomputable def step : Formula S [] [s,s] :=
   .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| .existsE s <| 
@@ -132,7 +120,7 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a
 theorem body_bounded (hℳ : Theory.Models ℳ theory) (state output : Carrier ℳ)
     (h : PureLeastFixedPoint.Holds body .nil state output) : membership ℳ output (PureNaturalTuple.ambient hℳ 7) := by
   obtain_dep ⟨a0,a1,a2,a3,a4,a5,a6,rfl,hCondition⟩ := (body_correct hℳ state output).mp h
-  exact PureNaturalTuple.bounded hℳ [a0,a1,a2,a3,a4,a5,a6] (condition_bounded hℳ state a0 a1 a2 a3 a4 a5 a6 hCondition)
+  balance [PureNaturalTuple.bounded, condition_bounded]
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=
   Classical.choose (PureLeastFixedPoint.functional hℳ body .nil (PureNaturalTuple.ambient hℳ 7) (body_bounded hℳ))

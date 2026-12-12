@@ -132,12 +132,7 @@ theorem fixed_certificate_element_mem
       (numₘ(ProofCode.godel_pair_value 1 row.1) : SetOpenTerm []) ∈ₘ ωₘ :=
     intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega
       (ProofCode.godel_pair_value 1 row.1)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality
-      (theory_certificate_code (numₘ(row.1)))
-      (numₘ(ProofCode.godel_pair_value 1 row.1))
-      (ωₘ : SetOpenTerm []) hPair)
-    hNumeral
+  balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
 theorem fixed_formula_sequence_mem :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]

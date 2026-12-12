@@ -155,7 +155,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
 theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons left (.cons right .nil))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   have hF := (body_correct hℳ left right first).mp hFirst
   have hS := (body_correct hℳ left right second).mp hSecond

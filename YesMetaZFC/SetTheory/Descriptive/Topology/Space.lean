@@ -88,7 +88,7 @@ theorem cantor_unique_l (hE : Extensional M) {ω B C}
   subst p
   have e := Structure.SuccessorOf.eq hE hD hE'
   subst E
-  exact ds_space_unique_l I hE hB hC
+  balance [ds_space_unique_l]
 
 /-- Cantor 空间是 Baire 空间中取值于序数二的那些原函数图。 -/
 theorem cantor_subset_baire_l (hZF : M.Models ZF) {ω B C}

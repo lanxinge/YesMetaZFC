@@ -121,7 +121,7 @@ theorem co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ : M.Domain} (hw : M.
     · obtain_dep ⟨g,gg⟩ := (hβ.2 ν oν).mp lt
       exact ((ZF.cardinalLess_powerSet Z I powχ).2 (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_singletonInjectionToPowerSet Z I powχ) (ZF.exists_compositionInjection Z I ff gg))).elim
-    · exact regζ.isCardinal.1.transitive ν νζ β gt
+    · balance [regζ.isCardinal.1.transitive]
   have βΛ := hΛ.transitive ζ ζΛ β βζ
   have wβ := (hΛ.mem βΛ).transitive χ χβ ω wχ
   obtain_dep ⟨C,rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1

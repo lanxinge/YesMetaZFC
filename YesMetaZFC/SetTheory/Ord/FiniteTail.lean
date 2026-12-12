@@ -46,10 +46,8 @@ theorem ZF.ot_tail_gap_l (hZF : M.Models ZF) {ω n ν μ k β : M.Domain} (hω :
   have on := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
   have om := ZF.ordinalAddition_isOrdinal hZF I hb on sb
   have ab : M.mem a b := by
-    rcases ha.trichotomy hZF.1 hb (KP.difference_exists_d (ZF.modelsKP hZF))
-      (KP.intersection_exists_d (ZF.modelsKP hZF) a b) with eq | ab | ba
-    · have eq := hZF.1.eq_of_same_members a b eq
-      subst b
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) ha hb with eq | ab | ba
+    · subst b
       obtain_dep ⟨v, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I a on
       have eq := (unique ν sa).trans (unique μ sb).symm
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) μ (eq ▸ lt)).elim
@@ -60,7 +58,6 @@ theorem ZF.ot_tail_gap_l (hZF : M.Models ZF) {ω n ν μ k β : M.Domain} (hω :
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) μ (om.transitive ν lt μ mn)).elim
   have limit : M.IsLimitOrdinal b := zb.elim (fun h => (h a ab).elim) id
   have nb := ZF.oa_finite_bound_l hZF I hω limit ab hn sa
-  exact ZF.ordinalAddition_left_member_mem_value hZF I hb on
-    (ZF.oa_finite_bound_l hZF I hω limit nb hk sum) sb
+  balance [ZF.ordinalAddition_left_member_mem_value, ZF.oa_finite_bound_l]
 
 end YesMetaZFC.SetTheory

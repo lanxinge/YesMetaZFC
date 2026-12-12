@@ -129,7 +129,7 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     | ind phase ih =>
       let property : SetOpenFormula [.set] := ObjectHornRanking.atPhase ReducedProofPresentation.presentation.graph rules plan phase
       have hAll : ∀ input, mem 𝒩 input (w 𝒩) → property.satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) := by
-        apply PureSourceInduction.strong_induction h𝒩 property .nil
+        refine_balance [PureSourceInduction.strong_induction]
         · exact fun input _ => rankedAt_agrees h𝒩 rules plan phase input
         · intro input hi hLower
           apply (rankedAt_satisfies rules plan phase input).mpr
@@ -168,8 +168,7 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
   obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
   rw [he.trans hValue] at hg ⊢
-  exact hPhases (plan.phase (frame rule.head).1) _ (hf (plan.slot (frame rule.head).1))
-    (frame rule.head).1 (hShapes rule hRule).1.1 rfl fields hf rfl hg
+  balance [hPhases, plan.phase, hf, plan.slot, (hShapes rule hRule).1.1, Eq.refl]
 
 theorem horn_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (rules : List ObjectHorn.Rule) (plan : Plan) (hValid : Valid plan rules)

@@ -347,12 +347,12 @@ theorem Rr_layer_d.relative_l {Γ Y S H k : M.Domain} (h : Rr_layer_d I Γ Y S H
         (sub y x w v hy hx).mpr (fun b => (hs b).mpr) z⟩⟩
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at closed
   case falsum | truth => rfl
-  case mem s t => exact mem _ _ _ _ (term ρ η a params s closed.1) (term ρ η a params t closed.2)
+  case mem s t => balance [mem, term, closed.1, closed.2]
   case atom r hr ts =>
     cases r <;> simp only [lr_rel_m, Formula.satisfies_atom_extensionalEq_iff,
       Formula.satisfies_atom_subset_iff, Definitional.TermVector.get_bind]
-    · exact equal _ _ _ _ (term ρ η a params (ts 0) (closed 0)) (term ρ η a params (ts 1) (closed 1))
-    · exact sub _ _ _ _ (term ρ η a params (ts 0) (closed 0)) (term ρ η a params (ts 1) (closed 1))
+    · balance [equal, term, closed]
+    · balance [sub, term, closed]
   case neg φ ih => exact not_congr (ih closed ρ η T a hT params)
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
   case disj φ ψ ih jh => exact or_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
@@ -669,8 +669,7 @@ theorem Smap_d.omega_chart_l (hZF : M.Models ZF) {ω c X R d Y S q w z : M.Domai
     σ η (fun _ => hwv)).mp valid
   have localω := (Formula.satisfies_isOmega_iff ..).mp moved
   have chartω := numbers.omega_l I (ZF.modelsKP hZF) hω ext
-  have eq := ext.eq_of_same_members ⟨v, hv⟩ ⟨w, numbers.member⟩
-    (fun x => ⟨localω.2 _ chartω.1 x, chartω.2 _ localω.1 x⟩)
+  have eq := localω.eq_l ext chartω
   have same : v = w := congrArg Subtype.val eq
   exact same ▸ hwv
 
@@ -907,8 +906,7 @@ theorem Rr_layer_d.omega_map_l (hZF : M.Models ZF) {ω c X R d Y S q w v z t : M
       ρ η (fun _ => image)).mp ((Formula.satisfies_isOmega_iff ρ .newest).mpr
         (source.omega_l I (ZF.modelsKP hZF) hω (ext.native_l I mx.2.1))))
   have native := target.omega_l I (ZF.modelsKP hZF) hω ey
-  have eq : v₀ = v := congrArg Subtype.val (ey.eq_of_same_members ⟨v₀, hv₀⟩ ⟨v, target.member⟩
-    (fun x => ⟨natural.2 _ native.1 x, native.2 _ natural.1 x⟩))
+  have eq : v₀ = v := congrArg Subtype.val (natural.eq_l ey native)
   have hw : M.PairMember I w v q := eq ▸ image
   obtain_dep ⟨s, pulled, graph⟩ := target.omega_pull_l I hZF hω mx my map hw ext'
   have eq := (source.omega_unique_l I (ZF.modelsKP hZF) hω pulled ext).2
@@ -952,8 +950,7 @@ theorem Rr_layer_d.omega_image_mem_l (hZF : M.Models ZF) {Ω c X R d Y S q w z :
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) v (sub v lt)).elim
     · have hw := trans v hv Ω gt
       have nw := rt_omega_l trans ny hZF.1 ⟨Ω, hw⟩ hΩ
-      exact congrArg Subtype.val ((rt_model_ext_l hZF.1 trans ny).eq_of_same_members ⟨v, hv⟩ ⟨Ω, hw⟩
-        (fun x => ⟨nv.2 _ nw.1 x, nw.2 _ nv.1 x⟩))
+      exact congrArg Subtype.val (nv.eq_l (rt_model_ext_l hZF.1 trans ny) nw)
   subst v
   obtain_dep ⟨t, target, identity⟩ := rr_layer_mem_l I hZF my trans hv (hΩ.transitive (ZF.modelsKP hZF))
   obtain_dep ⟨s, source, graph⟩ := target.omega_pull_l I hZF hΩ mx my.1 map image (rf_ext_mem_l I hZF.1 trans my)

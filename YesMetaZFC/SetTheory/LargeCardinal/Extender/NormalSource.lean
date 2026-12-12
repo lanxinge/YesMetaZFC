@@ -28,7 +28,6 @@ theorem En_source_d.transfer_l (hZF : M.Models ZF) {ω κ K N R K' X S L F : M.D
     (h : En_source_d ω κ L N F) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K N R)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' X S) (subsets : Ea_subset_d ω κ X N) : En_source_d ω κ L X F := by
   intro n a U D f i α A hn ha hu hd hf hfn
-  exact h n a U D f i α A hn ha hu hd
-    (subsets.function_l hZF source owner hn hd hf hfn) hfn
+  balance [h, subsets.function_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

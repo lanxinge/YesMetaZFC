@@ -97,8 +97,7 @@ theorem forall_elim_newest {σ : Signature.{u, v, w}}
     (hUniversal : Derives T Γ (body.forallFreeTop sort)) :
     Derives T (FreshVariable.extendContext sort Γ) body := by
   have hWeakened : Derives T (FreshVariable.extendContext sort Γ)
-      ((body.forallFreeTop sort).weakenFree sort) := by
-    exact free_renaming (T := T) (VariableRenaming.weaken sort) hUniversal
+      ((body.forallFreeTop sort).weakenFree sort) := by balance [free_renaming, VariableRenaming.weaken]
   exact forall_elim_newest_weakened hWeakened
 
 /-- fresh 上下文中的公式可用 newest 变量引入对应存在式。 -/
@@ -160,13 +159,13 @@ theorem theory_cut {σ : Signature.{u, v, w}}
                 VariableRenaming [] (head :: tail))
               (replay hTheory))
   | modus_ponens _ _ ihAntecedent ihImplication =>
-      exact modus_ponens ihAntecedent ihImplication
+      balance [modus_ponens]
   | forall_generalization _ ihFormula =>
       exact forall_generalization ihFormula
   | free_strengthening _ ihFormula =>
       exact free_strengthening ihFormula
   | free_substitution substitution _ ihFormula =>
-      exact free_substitution substitution ihFormula
+      balance [free_substitution]
 
 end Provable
 

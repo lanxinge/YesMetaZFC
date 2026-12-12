@@ -55,7 +55,7 @@ theorem krow_exists_l (hKP : M.Models KP) (x Y : M.Domain) :
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have hφ y p : φ.toBinarySchema.denote ρ y p ↔ KPair_d M p x y := by
     simp only [schema_eval, φ]
-    exact kpair0_sat_l hKP.1 _ _ _ _
+    balance [kpair0_sat_l, hKP.1]
   let I := kpair_interpretation_l M hKP.1 (exists_pair hKP)
   simpa only [hφ] using d0_image_l hKP φ ρ Y
     (fun y _ => (I.total x y).imp (fun p hp => (hφ y p).mpr hp))
@@ -95,7 +95,7 @@ theorem kprod_exists_l (hKP : M.Models KP) (X Y : M.Domain) :
   have hφ x D : φ.toBinarySchema.denote ρ x D ↔
       ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
     simp only [schema_eval, φ]
-    exact krow_sat_l hKP _ _ _ _
+    balance [krow_sat_l]
   obtain_dep ⟨C, hC⟩ := d0_image_l hKP φ ρ X
     (fun x _ => (krow_exists_l hKP x Y).imp (fun D hD => (hφ x D).mpr hD))
     (fun x _ D E hD hE => hKP.1.eq_of_same_members D E

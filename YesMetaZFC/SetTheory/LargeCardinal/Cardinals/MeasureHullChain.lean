@@ -24,7 +24,7 @@ theorem mc_succ_mem_l (hZF : M.Models ZF) {κ i j : M.Domain} (hκ : M.IsLimitOr
   rcases hj.trichotomy hZF.1 (hκ.1.mem hl) (KP.difference_exists_d (ZF.modelsKP hZF))
       (KP.intersection_exists_d (ZF.modelsKP hZF) j l) with eq | lt | gt
   · exact (hZF.1.eq_of_same_members j l eq).symm ▸ hl
-  · exact hκ.1.transitive l hl j lt
+  · balance [hκ.1.transitive]
   · rcases (succ l).mp gt with hli | eq
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l ((hκ.1.mem hl).transitive i hil l hli)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hZF.1.eq_of_same_members l i eq) ▸ hil)).elim
@@ -59,7 +59,7 @@ theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
           j (fn.input_mem_of_pairMember hjZ) with eq | lt | gt
       · have eq := hZF.1.eq_of_same_members k j eq
         exact fn.1.2 j Y Z (eq ▸ hkY) hjZ ▸ hαY
-      · exact mono k j Y Z lt hkY hjZ α hαY
+      · balance [mono]
       · rcases (succ j).mp gt with hji | eq
         · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) j
             ((hκ.1.mem (hf.input_mem_of_pairMember hjβ)).transitive i hij j hji)).elim

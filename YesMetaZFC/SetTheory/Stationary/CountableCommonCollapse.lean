@@ -734,13 +734,7 @@ theorem Cc_poset_d.union_filter_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   let k := j ∘ e
   have ki : Function.Injective k := ji.comp inj
   have kf (A : M.Domain) (x : F.Domain) : F.mem x (k A) ↔ ∃ a, M.mem a A ∧ k a = x := by
-    constructor
-    · intro hx
-      obtain ⟨y,hy,rfl⟩ := (jf (e A) x).mp hx
-      obtain ⟨a,ha,rfl⟩ := (full A y).mp hy
-      exact ⟨a,ha,rfl⟩
-    · rintro ⟨a,ha,rfl⟩
-      exact (jf (e A) (k a)).mpr ⟨e a,(full A (e a)).mpr ⟨a,ha,rfl⟩,rfl⟩
+    balance [image_full_comp_l]
   have ee := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) z.1
   have ke := image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP Z)) zF.1
   have proper p (hp : F.mem p H) : F.mem p (k B) ∧ p ≠ k B := by

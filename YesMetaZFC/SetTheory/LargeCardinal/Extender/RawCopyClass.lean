@@ -82,7 +82,7 @@ theorem It_local_d.raw_reduced_l {ω c X R c' Y S q Γ H k N T z L n a : M.Domai
   have ft := fn0_of_function_l (ZF.modelsKP hZF) ft
   have same A : M.mem A V ↔ M.mem A P ∧ M.mem A V :=
     ⟨fun h => ⟨ultra.admissible A h, h⟩, And.right⟩
-  have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω mx model ex
+  have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have collect := (sc_collection_iff_l I hZF hω mx model
     (ex.native_l I mx.2.1) (ext.native_l I model.2.1) hq).mp collection
   obtain_dep ⟨G, o, r, C, W, j, q', quotient, _, functions, embed, composite, square, constants, bounded, los⟩ :=
@@ -313,7 +313,7 @@ theorem Er_agree_d.measure_l (hZF : M.Models ZF)
         (rr_trace_transport_l I h.injection h.predecessors ft id rt haa).mpr ?_⟩
       exact fun s => (trace s).trans (and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
         ((cut x (ft.output_mem_of_pairMember hsx)).trans (and_iff_right (dom' s x hsx))).symm)
-  exact ⟨P, ft, source, target, rt_ultra_l I hZF nx hN d u fi dom onto power source measure spec⟩
+  exact ⟨P, ft, source, target, by balance [rt_ultra_l]⟩
 
 /-- 已实现的共同小层给出所需有限幂定义域的大小界。 -/
 theorem er_domain_small_l {ω N T ξ z Γ Y S H k : M.Domain}
@@ -548,7 +548,7 @@ theorem Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
   obtain_dep ⟨μ, e, index⟩ := (small y hy hyH).index_l Kp model.2.1 d'
   have domain s x (hsx : Rd_entry_d s x t) : Rd_entry_d x y S :=
     (pred d.val y hdy x).mpr ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
-  have ext : Rf_ext_d Kp Y S := hq.extensional_l hZF hω mx model ex
+  have ext : Rf_ext_d Kp Y S := by balance [hq.extensional_l hZF]
   have collect := (sc_collection_iff_l Kp hZF hω mx model
     (ex.native_l Kp mx.2.1) (ext.native_l Kp model.2.1) hq).mp collection
   have functions := (rc_family_native_l Kp model.2.1 (ext.native_l Kp model.2.1) d' ft).mp family

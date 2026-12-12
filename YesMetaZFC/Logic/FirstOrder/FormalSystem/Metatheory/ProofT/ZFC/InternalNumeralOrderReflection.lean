@@ -89,7 +89,7 @@ theorem order (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       have ih := (orderAll_satisfies _ _).mp hProperty left hl first hf hFirst previous hp hPrevious
       constructor
       · intro h
-        apply order_successor h𝒩 hl hr hf hp hFirst hPrevious
+        refine_balance [order_successor]
         rcases (successor_spec h𝒩 right left).mp h with h | h
         · exact Or.inl (ih.1 h)
         · exact Or.inr (equal h𝒩 hl hf hp hFirst hPrevious h)
@@ -129,6 +129,6 @@ theorem order_derives : Derives intrinsic_zfc_theory []
   intro right hr
   apply (orderAll_satisfies _ _).mpr
   intro left hl first hf hFirst second hs hSecond
-  exact order h𝒩 hl hr hf hs hFirst hSecond
+  balance [order]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

@@ -24,8 +24,7 @@ theorem It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
   obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF0 (kp_pair_l (ZF.modelsKP hZF0)) ω
   have count := ZF.countable_product_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hω
     countB ⟨id, hid.1⟩ product
-  exact ZF.ordinal_image_bound_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0
-    (hω.isOrdinal (ZF.modelsKP hZF0)) count fn onto
+  balance [ZF.ordinal_image_bound_l, ZF.modelsKP, hω.isOrdinal]
 
 /-- 可数指标上的可数模型锥由各腿的实际像覆盖，故其极限仍可数。 -/
 theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
@@ -54,7 +53,7 @@ theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
       have hxy := cone.function.2 i f' f hf' hf ▸ hxy
       exact ⟨x, ff.input_mem_of_pairMember hxy, hxy⟩)
     obtain_dep ⟨k, hk⟩ := count i c X R hi hc mx.1
-    exact ZF.exists_compositionInjection hZF I hg hk
+    balance [ZF.exists_compositionInjection hZF]
   · intro y hy
     obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
     exact ⟨i, (cone.domain i).mpr ⟨f, hf⟩, (sat i y).mpr ⟨f, x, hf, hxy⟩⟩

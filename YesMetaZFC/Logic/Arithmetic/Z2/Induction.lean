@@ -104,8 +104,7 @@ theorem induction_congr_m {Δ : SortContext signature_m} {T : Theory signature_m
       (Derives.context_weaken_cons (Derives.forall_elim_newest h₂)) h₆
     exact Derives.iff_elim_right (Derives.context_weaken_cons (inst_next h₀)) h₇
   have h₅ := Derives.imp_elim (Derives.context_weaken_cons hᵢ) (Derives.conj_intro h₃ h₄)
-  apply Derives.forall_intro
-  exact Derives.iff_elim_left (Derives.forall_elim_newest h₀) (Derives.forall_elim_newest h₅)
+  balance [Derives.forall_intro, Derives.iff_elim_left, Derives.forall_elim_newest]
 
 private theorem mem_induction {Δ : SortContext signature_m} {T : Theory signature_m}
     (hi : Provable T set_induction_m) {Γ : Context signature_m (.set :: Δ)} :

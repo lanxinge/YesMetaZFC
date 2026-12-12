@@ -116,7 +116,7 @@ theorem it_padding_core_l {ω c X R α : M.Domain}
       fun i f hf => ident f ((maps i i f).mp hf).2, ?_⟩
     · intro i j f b Y S d Z V hf hb hd my mz
       obtain ⟨rfl, rfl⟩ := typed j d Z V hd mz
-      exact elem i f b Y S ((maps i j f).mp hf).2 hb my
+      balance [elem, ((maps i j f).mp hf).2]
     · intro i j k f g v hf hg hv x y z hxy hyz
       have eq := ((maps j k g).mp hg).2.trans ((maps i k v).mp hv).2.symm
       exact eq ▸ (ident f ((maps i j f).mp hf).2 x y hxy).symm ▸ hyz
@@ -247,7 +247,7 @@ theorem it_padding_l {ω c α : M.Domain} (ready : It_source_d hZF ω c)
   have sources i b (hb : Rd_entry_d i b Q) : It_source_d hZF ω b := by
     obtain_dep ⟨Y,S,model⟩ := core.diagram.models i b hb
     obtain_dep ⟨j,leg⟩ := (cone.domain i).mp ((core.diagram.model_domain i).mpr ⟨b,hb⟩)
-    exact ready.pull_l hZF model code (cone.elementary i j b Y S leg hb model)
+    balance [ready.pull_l, (cone.elementary i j b Y S leg hb model)]
   exact_pack ⟨T,Q,G,E,X,R,P,{ toIt_tree_core_d := core, sources := sources },code,cone,order⟩
 
 /-- 实际良基根在任意极限长度的恒等迭代，经一般商与坍塌得到极限添枝。 -/

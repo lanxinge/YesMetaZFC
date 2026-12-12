@@ -1,4 +1,4 @@
-import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
+import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramFinite
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.Notation.Predicate
@@ -24,7 +24,8 @@ theorem sg_set_build_l (hZF : M.Models ZF) {ω e n b p : M.Domain}
     ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ ∀ c X R E f A,
       Smem_d I c X R → M.TransitiveSet X → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I b A f → (Ssat_d I X R E G m u f ↔ Sg_set_d I e n f A) := by
-  obtain_dep ⟨m₀, G₀, u₀, prog, root, any⟩ := sg_any_build_l I hZF (e := e) hω hp hn
+  obtain_dep ⟨m₀, G₀, u₀, T, prog, hT, uT, any⟩ := sg_any_build_l I hZF (e := e) hω hp hn
+  have root := hT.1 u₀ uT
   obtain_dep ⟨m₁, G₁, add, rel⟩ := sfm_rel_l I hZF hω prog hp hb
   obtain_dep ⟨m₂, G₂, u₂, iff, both⟩ := sfm_iff_l I hZF hω add.program add.root (add.span u₀ root)
   obtain_dep ⟨m, G, u, all, quant⟩ := sfm_all_l I hZF hω iff.program hp iff.root

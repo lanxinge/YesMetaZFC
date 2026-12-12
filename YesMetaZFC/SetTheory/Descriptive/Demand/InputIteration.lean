@@ -23,7 +23,7 @@ set_predicate Gi_input_d / gi_input_m (ω a f n x) in M using hZF, I, hZF.1 :=
 theorem Gi_input_d.unique_l {ω a f n x y : M.Domain} (fn : M.IsSetFunction I f)
     (h : Gi_input_d hZF b ω a f n x) (g : Gi_input_d hZF b ω a f n y) : x = y := by
   rcases h with ⟨he,hx⟩ | ⟨hn,rfl⟩ <;> rcases g with ⟨he',hy⟩ | ⟨hn',rfl⟩
-  · exact fn.2 n x y hx hy
+  · balance [fn.2]
   · exact (hn' ⟨he,x,hx⟩).elim
   · exact (hn ⟨he',y,hy⟩).elim
   · rfl

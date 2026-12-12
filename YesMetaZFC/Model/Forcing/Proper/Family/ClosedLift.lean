@@ -81,8 +81,7 @@ theorem ng_closed_lift_l {ω χ H δ F G N w i q} (hb : U b) (hω : M.IsOmega ω
   obtain_dep ⟨Z', v', hZ', hv', hz'⟩ := ng_countable_l O hZF hU hω hn
   have heZ : Z' = Z := (extension_ext_l O hZF hU).eq_of_same_members _ _
     (fun x => (hZ' x).trans (hZ x).symm)
-  have hev : v' = v := (extension_ext_l O hZF hU).eq_of_same_members _ _
-    (fun x => ⟨hv'.2 v hv.1 x, hv.2 v' hv'.1 x⟩)
+  have hev : v' = v := hv'.eq_l (extension_ext_l O hZF hU) hv
   subst Z' v'
   exact_pack ⟨e, Y, Z, v, c, T', d, S', hval, hmem, hinj, hreg, hH', hY, hZ, hv,
     ng_transitive_l O hZF hU (ZF.h_transitive_l I hZF hH) hY, hz', hM', hS', hEl'⟩

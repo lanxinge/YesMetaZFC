@@ -146,9 +146,9 @@ theorem oc_finite_square_down_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : 
   obtain_dep ⟨Y,hY⟩ := oc_finite_set_down_l k e full Lx (fun p hp => intoX p ((xl p).mpr hp))
   obtain ⟨ν,hν⟩ := oc_finite_set_down_l k e full Ly (fun p hp => into (inc p ((yl p).mpr hp)))
   obtain_dep ⟨G,hG⟩ := oc_finite_set_down_l k e full Lf (fun p hp => intoF p ((fl p).mpr hp))
-  have eY := Z.1.eq_of_same_members (e Y) X (fun p => (hY p).trans (xl p).symm)
-  have eν := Z.1.eq_of_same_members (e ν) η (fun p => (hν p).trans (yl p).symm)
-  have eG := Z.1.eq_of_same_members (e G) F (fun p => (hG p).trans (fl p).symm)
+  have eY := Z.1.eq_of_spec_l hY xl
+  have eν := Z.1.eq_of_spec_l hν yl
+  have eG := Z.1.eq_of_spec_l hG fl
   let ρ : Env N 4 := ⟨fun i => [t,Y,ν,G].get i,fun _ => t⟩
   refine ⟨Y,ν,G,?_,fun x hx => (image_member_l e inj full).mp (wω.symm ▸ inc (e x) (eν ▸ (image_member_l e inj full).mpr hx))⟩
   have h : Oc_square_d (e t) (e Y) (e ν) (e G) := eG.symm ▸ eν.symm ▸ eY.symm ▸ cert

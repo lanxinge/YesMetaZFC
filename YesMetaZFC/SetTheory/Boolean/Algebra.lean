@@ -300,7 +300,7 @@ theorem boolean_completion_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.
   · intro I J H L M hI hL hh hm
     exact residuation_d 𝕀 hB.order ((hK I).mp hI) ((hK L).mp hL) hh hm
   · intro I H L hI hh hl
-    exact double_neg_d 𝕀 hZF hB ((hK I).mp hI) hz hh hl
+    balance [double_neg_d, ((hK I).mp hI)]
 
 /-- 任意切割中的每个元素都由位于该切割之下的主切割覆盖。 -/
 theorem principal_dense_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)

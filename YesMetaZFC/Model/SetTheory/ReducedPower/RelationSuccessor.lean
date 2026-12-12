@@ -170,7 +170,7 @@ theorem rc_successor_l {ω c X R c' Y S q D t P U U' : M.Domain}
         M.mem a E → M.IsSetFunctionFromTo I v ω C → Rc_eval_d I ω d.val Y S t r a v → M.mem z Z →
         (Satisfies_d I ω b z v ↔ ∃ A, M.mem A U ∧ ∀ s x, M.mem s A → Rd_entry_d s x t →
           ∃ f, M.mem f E ∧ Pe_assign_d I ω d.val Y S a f x ∧ Satisfies_d I ω c' z f) := by
-  have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω hm source ex
+  have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have current := theory.map_l I hZF hω hm source hq
   obtain_dep ⟨G, spec, all⟩ := smdl_function_family_l hZF source ext d ft domain
   let ρ : Env (smdl_structure_l I (R := S) source.2.1) 0 := ⟨Fin.elim0, fun _ => d⟩

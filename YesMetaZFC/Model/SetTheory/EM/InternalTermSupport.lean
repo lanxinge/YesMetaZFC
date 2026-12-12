@@ -267,7 +267,7 @@ theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
       exact readLt γy εw (cross hγ (all ε (M₁ ε hε)) ((h₁ ε).mp hε).2)
     have ab i y (iy : Rd_entry_d i y a) : M.mem y b := by
       obtain_dep ⟨δ,hδ,δy⟩ := aread i y iy
-      exact readLt δy cut (f₀β δ hδ)
+      balance [readLt, f₀β]
     have bv i y (iy : Rd_entry_d i y v) : b = y ∨ M.mem b y := by
       obtain_dep ⟨δ,hδ,δy⟩ := vread i y iy
       rcases lim.1.wellOrder.linear.compare β hβ δ (all δ (M₁ δ hδ)) with eq | lt | gt

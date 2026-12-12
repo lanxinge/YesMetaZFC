@@ -51,7 +51,7 @@ theorem co_preparation_ma_force_l {η χ H c S : M.Domain} (reg : M.IsRegularCar
   let f : Fin 3 → Term 11 := Fin.cases (.bound 8) (Fin.cases (.bound 9) (fun _ => .bound 10))
   let α := co_levy_slice_data_m t
   let φ := lr_rel_m co_prepared_ma_m (.bound 0) (fun i => .bound i.succ)
-  have closed : φ.FreeClosed := lr_rel_closed_l _ co_prepared_ma_closed_l _ _ rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_ma_closed_l]
   have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (σ : Env N 11)
       (ord : Cond_order_d N (σ.bound 5) (σ.bound 6) (σ.bound 5)) (premise : Formula.satisfies σ α)

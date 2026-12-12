@@ -46,7 +46,7 @@ theorem cl_frame_union_graph_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have owned x (hx : Cl_frame_object_d k D x) : M.mem x V := by
     obtain_dep ⟨i,r,v,ir,tag,hx⟩ := hx
     have rV := (rd_entry_transitive_l tr vd ir).2
-    exact tr (v k) (Rt_tuple_d.members_l tag tr rV k) x hx
+    balance [tr, Rt_tuple_d.members_l]
   exact ⟨B,fun x => (cut x).trans ⟨fun h => (sat x).mp h.2,fun h => ⟨owned x h,(sat x).mpr h⟩⟩⟩
 
 /-- 对所有行号一次收集逐列的前段并。 -/
@@ -284,7 +284,7 @@ theorem cl_frame_view_union_l
     refine ⟨fun i t s f hs => (value t s f).trans ⟨?_,fun tf => ⟨i,tf⟩⟩,?_⟩
     · rintro ⟨l,tf⟩
       rcases compare i l with il | li
-      · exact (pres i l il t s f hs).mp tf
+      · balance [Iff.mp _ tf, pres]
       · obtain_dep ⟨p,tag,pf⟩ := tf
         exact (pres l i (.inr li) t s f ((tt l).bound t s ⟨p,tag,(domain l p).mpr ⟨f,pf⟩⟩).2).mpr ⟨p,tag,pf⟩
     · intro p

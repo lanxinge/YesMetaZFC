@@ -42,7 +42,7 @@ theorem minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
         exact hn k ((lt_succ_m (PA.qf_models_m hPA)).mp hk₁) hP
       · exact hn m ((lt_succ_m (PA.qf_models_m hPA)).mp hm) hP
   obtain ⟨n, hn⟩ := hP
-  exact h₂ n n (le_refl_m (PA.q_models_m hPA) n) hn
+  balance [h₂, le_refl_m, PA.q_models_m]
 
 /-- 候选以下没有 P 点，则该候选不大于任意 P 点；不要求 P 可定义。 -/
 theorem minimum_le_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
@@ -57,8 +57,8 @@ theorem minimum_le_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 
 theorem minimum_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {P : num_l ℳ → Prop} {m n : num_l ℳ} (hm : P m) (hn : P n)
-    (h₁ : ∀ k, lt_l k m → ¬P k) (h₂ : ∀ k, lt_l k n → ¬P k) : m = n :=
-  le_antisymm_m (PA.qf_models_m hPA) (minimum_le_m hPA h₁ n hn) (minimum_le_m hPA h₂ m hm)
+    (h₁ : ∀ k, lt_l k m → ¬P k) (h₂ : ∀ k, lt_l k n → ¬P k) : m = n := by
+  balance [le_antisymm_m, PA.qf_models_m, minimum_le_m]
 
 theorem minimum_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)

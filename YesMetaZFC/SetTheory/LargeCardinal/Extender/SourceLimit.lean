@@ -337,7 +337,7 @@ theorem It_local_d.source_wf_l {ω κ K X R K' Y R' L F V J O Z A p T S q c C W 
     intro A _ hn
     obtain_dep ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
     exact ⟨a, ha, fun b hb hba => minimal b hb ((membership b a).mp hba).2.2⟩
-  exact wf_no_desc_l hZF source.omega wf fv dv
+  balance [wf_no_desc_l, source.omega]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -367,6 +367,6 @@ theorem It_local_d.limit_l {ω κ K X R K' Y S L F V : M.Domain}
   have wf := loc.source_wf_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power
     inside agree owner_branches hV owner_power system limit model elementary
   exact_pack ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, wf, elementary,
-    ep_collapse_l hZF source family system limit model elementary wf⟩
+    by balance [ep_collapse_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -62,29 +62,14 @@ theorem power_set_exists_derives
     {free : SetContext} {Γ : Context signature free}
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[power_set_theory] power_set_exists source := by
-  let body : SetOpenFormula [SetSort.set] :=
-    power_set_exists
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := power_set_theory) (Γ := Γ)
+    (power_set_exists
       (FreshVariable.newest
-        (σ := signature) (free := []) SetSort.set)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons source VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[power_set_theory]
-        Formula.fromSentence power_set_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, power_set_axiom, power_set_exists,
-    power_set_spec, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId,
-    FreshVariable.newest] using! hInstance
+        (σ := signature) (free := []) SetSort.set))
+    (.cons source .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, power_set_exists, power_set_spec] using hInstance
 
 /-- 幂集函数符号定义公理可在任意集合项处实例化。 -/
 theorem power_set_definition_instance_derives
@@ -92,29 +77,15 @@ theorem power_set_definition_instance_derives
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[power_set_operator_theory]
       power_set_definition_instance source := by
-  let body : SetOpenFormula [SetSort.set] :=
-    power_set_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := power_set_operator_theory) (Γ := Γ)
+    (power_set_definition_instance
       (FreshVariable.newest
-        (σ := signature) (free := []) SetSort.set)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons source VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[power_set_operator_theory]
-        Formula.fromSentence power_set_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, power_set_definition_axiom,
-    power_set_definition_instance, power_set_spec,
-    membership_specification, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId,
-    FreshVariable.newest] using! hInstance
+        (σ := signature) (free := []) SetSort.set))
+    (.cons source .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, power_set_definition_instance, power_set_spec] using
+    hInstance
 
 /-- 规范幂集项满足幂集规格。 -/
 theorem power_set_term_spec_derives
@@ -225,8 +196,7 @@ theorem power_set_term_congr
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ (𝒫ₘ(left) ≐ₘ 𝒫ₘ(right)) := by
   apply FirstOrder.Derives.imp_intro
-  exact power_set_term_congr_of_equality left right
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [power_set_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 等价的源集合可运输同一个候选对象的幂集等式。 -/
 theorem power_set_eq_transport
@@ -246,12 +216,7 @@ theorem power_set_eq_transport
       ((candidate ≐ₘ 𝒫ₘ(left)) :: (left ≐ₘ right) :: Γ) ⊢ₘ[T]
         candidate ≐ₘ 𝒫ₘ(left) :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hPowerEquality := power_set_term_congr_of_equality
-    (T := T)
-    (Γ := (candidate ≐ₘ 𝒫ₘ(left)) :: (left ≐ₘ right) :: Γ)
-    left right hSourceEquality
-  exact Metatheory.Derives.equality_trans
-    hCandidateEquality hPowerEquality
+  balance [Metatheory.Derives.equality_trans, power_set_term_congr_of_equality]
 
 end BasicSetTheory
 end Nonlogical

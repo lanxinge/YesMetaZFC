@@ -31,8 +31,8 @@ theorem It_local_d.subsets_l {ω κ K X R L F P N S : M.Domain}
   have range : M.IsRangeOf I N e := fun x => ⟨fun hx => (bij.2 x hx).imp fun _ h => h.2,
     fun ⟨_, hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩
   intro m D B hm hd sub hB
-  exact ep_set_source_l hZFC source family coherent hL hF system limit model trans target he range fixed hm hB
-    (fun t ht => (hd t).mp (sub t ht))
+  refine_balance [ep_set_source_l]
+  exact fun t ht => (hd t).mp (sub t ht)
 
 /-- 指定的实际后继也能回收编码：与所属模型自身超幂比较，不另换调用者的目标。 -/
 theorem It_local_d.return_l {ω κ K X R K' Y S L F N V : M.Domain}

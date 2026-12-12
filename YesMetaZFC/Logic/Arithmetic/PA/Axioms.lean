@@ -41,8 +41,8 @@ theorem induction_from_m {T : Theory signature_m} {Δ : SortContext signature_m}
     {φ : OpenFormula signature_m (.num :: Δ)} (instance_m : Provable T (induction_m φ))
     (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
     (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ) (.imp φ (φ.substituteFree next_m))) :
-    Derives T Γ (φ.forallFreeTop sort_m.num) :=
-  Derives.imp_elim (Derives.of_provable instance_m) (Derives.conj_intro h₀ (Derives.forall_intro h₁))
+    Derives T Γ (φ.forallFreeTop sort_m.num) := by
+  balance [Derives.imp_elim, Derives.of_provable, Derives.conj_intro, Derives.forall_intro]
 
 theorem induction_rule_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}

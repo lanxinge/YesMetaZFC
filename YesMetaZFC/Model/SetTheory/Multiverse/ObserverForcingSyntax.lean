@@ -96,8 +96,8 @@ theorem mv_rel_read_l (M : Mv_code_m I) {n} (φ : Formula 1 n) (hφ : φ.FreeClo
 
 @[local simp] private theorem mv_rel_formula_closed_l {n d : Nat} (φ : {ψ : Formula 1 n // ψ.FreeClosed})
     (X R : Term d) (v : Fin n → Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
-    (hv : ∀ i, (v i).freeSupport = []) : (rr_rel_m kpair_convention_l φ.val X R v).FreeClosed :=
-  rr_rel_closed_l _ _ φ.property X R v hX hR hv
+    (hv : ∀ i, (v i).freeSupport = []) : (rr_rel_m kpair_convention_l φ.val X R v).FreeClosed := by
+  balance [rr_rel_closed_l, φ.property]
 
 variable {n : Nat} (φ : {ψ : Formula 1 n // ψ.FreeClosed}) in
 set_predicate Mv_rel_formula_d[φ] / mv_rel_formula_m[φ] (X R v:n) in H using I :=
@@ -133,7 +133,7 @@ theorem mv_pair_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (e a b
   change Rr_denote_d I M.carrier M.rel (kpair_m (.bound 2) (.bound 1) .newest)
     (sp_cons b.val (sp_cons a.val (sp_cons e.val Fin.elim0))) ↔ _
   rw [← mv_val_row_l I M b a e]
-  exact mv_rel_read_l I M _ (kpair_m_freeClosed _ _ _ rfl rfl rfl) ρ
+  balance [mv_rel_read_l, kpair_m_freeClosed, Eq.refl]
 
 theorem mv_entry_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (a b f : M.native_l.Domain) :
     Mv_entry_at_d I M.carrier M.rel a.val b.val f.val ↔ Entry_d M.native_l a b f := by
@@ -142,7 +142,7 @@ theorem mv_entry_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (a b 
   change Rr_denote_d I M.carrier M.rel (entry_m (.bound 2) (.bound 1) .newest)
     (sp_cons f.val (sp_cons b.val (sp_cons a.val Fin.elim0))) ↔ _
   rw [← mv_val_row_l I M f b a]
-  exact mv_rel_read_l I M _ (entry_m_freeClosed _ _ _ rfl rfl rfl) ρ
+  balance [mv_rel_read_l, entry_m_freeClosed, Eq.refl]
 
 theorem mv_check_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (p a t : M.native_l.Domain) :
     Mv_check_at_d I M.carrier M.rel p.val a.val t.val ↔ Check_d M.native_l p a t := by
@@ -151,6 +151,6 @@ theorem mv_check_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (p a 
   change Rr_denote_d I M.carrier M.rel (check_m (.bound 2) (.bound 1) .newest)
     (sp_cons t.val (sp_cons a.val (sp_cons p.val Fin.elim0))) ↔ _
   rw [← mv_val_row_l I M t a p]
-  exact mv_rel_read_l I M _ (check_m_freeClosed _ _ _ rfl rfl rfl) ρ
+  balance [mv_rel_read_l, check_m_freeClosed, Eq.refl]
 
 end YesMetaZFC.SetTheory.Multiverse

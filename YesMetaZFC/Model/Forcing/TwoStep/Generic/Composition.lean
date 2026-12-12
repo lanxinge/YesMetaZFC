@@ -58,7 +58,7 @@ theorem two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
     constructor
     · rintro ⟨hq, x, p, s, ⟨hx, r, t, a, hxr, hr, _, _⟩, hxp, hpq⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hxp hxr
-      exact hU.upward p q hr hq hpq
+      balance [hU.upward]
     · intro hq
       obtain_dep ⟨a, ha⟩ := hH.inhabited
       obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA a).mp (hH.proper a ha).1

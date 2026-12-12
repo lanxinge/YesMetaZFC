@@ -61,7 +61,7 @@ theorem ea_rank_agree_l {ω L K X R K' Y S V W : M.Domain}
   have inside : M.MemberSubset V Y := by
     intro x hx
     obtain_dep ⟨_, B, _, _, _, hB, _, _, _, hxB, _⟩ := cover x hx
-    exact target.transitive B hB x hxB
+    balance [target.transitive]
   apply vr_cross_l hZF source.transitive target.transitive hV hW rank rank' inside
   intro A hA t ht sub
   obtain_dep ⟨μ, B, f, hμ, hB, hBY, hf, hfY, trans, hAB, bf⟩ := cover A hA

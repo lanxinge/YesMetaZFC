@@ -156,7 +156,7 @@ theorem td_reset_tree_l
       (height.1.transitive (ρ.bound 24)
         (height.1.transitive L hLδ (ρ.bound 24) image.2.2.2.1))
     have ix := (idGraph x.val x.val).mpr ⟨(carrier x.val).mpr ⟨x.property,hKX x hx⟩,rfl⟩
-    exact lowSquare x x.val E hx ix
+    balance [lowSquare]
   obtain_dep ⟨vct,ict⟩ := Classical.axiomOfChoice
     (fun i : Fin 4 => embed'.1.1.2.2 (ctl.bound i).val (ctl.bound i).property)
   let ctl' : Env (smdl_structure_l I (R := R₂) mt'.2.1) 4 :=

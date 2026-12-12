@@ -51,7 +51,7 @@ noncomputable def rp_proj_s (i : Bool) : Delta0BinarySchema 0 where
 theorem rp_proj_schema_l (hE : Extensional M) (ρ : Env M 0) (i : Bool) (p x : M.Domain) :
     (rp_proj_s i).toBinarySchema.denote ρ p x ↔ Rp_proj_d i p x := by
   simp only [schema_read, rp_proj_s]
-  exact rp_proj_sat_l hE _ _ _ _
+  balance [rp_proj_sat_l]
 
 theorem rp_proj_total_l (hKP : M.Models KP) (i : Bool) (p : M.Domain) : ∃ x, Rp_proj_d i p x := by
   classical

@@ -23,7 +23,7 @@ theorem brank_unique_l (hZF : M.Models ZF) {ω A S c H G}
   obtain_dep ⟨T, R, N, F, hp, ht, hr⟩ := h
   obtain_dep ⟨T', R', N', F', hq, _, hs⟩ := k
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := bpack_unique_l I hp hq
-  exact wr_unique_l I hZF ht.wf hr hs
+  balance [wr_unique_l, ht.wf]
 theorem brank_exists_l (hZF : M.Models ZF) {ω A S c} (hc : Bcode_d I ω A S c) :
     ∃ H, Brank_d I ω A S c H := by
   obtain_dep ⟨T, R, N, F, hp, ht⟩ := hc
@@ -114,7 +114,7 @@ noncomputable def bh_m {d} (ω A B α S : Term d) : Formula 1 d := Formula.isRec
     | succ i => cases i using Fin.cases with
       | zero => exact hA
       | succ i => simpa only [Definitional.TermVector.get_ofFn, Fin.cases_succ] using hω
-  exact Formula.isRecursionValue_freeClosed _ _ _ _ _ he hα hS
+  balance [Formula.isRecursionValue_freeClosed]
 theorem bh_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A B α S : Term d) :
     Formula.satisfies ρ (bh_m (𝒞 := 𝒞) ω A B α S) ↔
       Bh_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (α.eval ρ) (S.eval ρ) := by
@@ -226,7 +226,7 @@ theorem bsig_union_l (hZF : M.Models ZF) {ω A B α H K} (hα : M.IsOrdinal α)
   intro x hx
   obtain_dep ⟨i, C, hc, hx⟩ := (hu.2.2 x).mp hx
   obtain_dep ⟨_, _, h⟩ := hh i C hc
-  exact bpi_subset_l I h x hx
+  balance [bpi_subset_l]
 
 /-- 单元素族给出严格升层 Π⁰α ⊆ Σ⁰β；这里只需 ω 非空。 -/
 theorem bpi_bsig_l (hZF : M.Models ZF) {ω A B α β K} (hne : ∃ i, M.mem i ω)
@@ -507,18 +507,16 @@ theorem bsr_min_l (hZF : M.Models ZF) {ω S B K β} (hb : Blev_d I ω S B β K) 
   obtain_dep ⟨C, hc⟩ := ZF.separation_exists_d hZF φ ρ δ
   have ec γ : M.mem γ C ↔ M.mem γ δ ∧ Blev_d I ω S B γ K :=
     (hc γ).trans (and_congr_right fun _ => readₛ blev_sat_l I hZF.1 _ _ _ _ _ _)
-  obtain_dep ⟨α, ha, least⟩ := hδ.wellOrder.least C (fun γ h => ((ec γ).mp h).1)
-    ⟨β, (ec β).mpr ⟨hd.predecessor_mem, hb⟩⟩
+  obtain_dep ⟨α, ha, least⟩ := hδ.least_eq_l hZF.1 (fun γ h => ((ec γ).mp h).1) ⟨β, (ec β).mpr ⟨hd.predecessor_mem, hb⟩⟩
   obtain ⟨haδ, level⟩ := (ec α).mp ha
   have low γ (hγ : Blev_d I ω S B γ K) : M.MemberSubset α γ := by
     have hα := blev_ordinal_l I level
     have hγo := blev_ordinal_l I hγ
-    rcases Structure.IsOrdinal.trichotomy hZF.1 hα hγo (KP.difference_exists_d (ZF.modelsKP hZF))
-      (KP.intersection_exists_d (ZF.modelsKP hZF) α γ) with e | e | e
-    · exact fun x hx => (e x).mp hx
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hα hγo with e | e | e
+    · exact (e ▸ fun _ h => h)
     · exact hγo.transitive.memberSubset e
     · rcases least γ ((ec γ).mpr ⟨hδ.transitive α haδ γ e, hγ⟩) with he | he
-      · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) γ (hZF.1.eq_of_same_members α γ he ▸ e)).elim
+      · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) γ (he ▸ e)).elim
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (hα.transitive γ e α he)).elim
   exact ⟨α, ⟨level, low⟩, low β hb⟩
 
@@ -714,7 +712,7 @@ theorem bh_trace_l (hZF : M.Models ZF) {ω S B X α} (hX : M.MemberSubset X B) (
         obtain_dep ⟨s, hs, sub, cover⟩ := ho.2 x ((ht x).mp hx).2
         exact ⟨s, hs, sub, fun y hy hsy => (ht y).mpr ⟨hy, cover y (hX y hy) hsy⟩⟩
       · obtain_dep ⟨G, hg, eg⟩ := bu_trace_l I hZF hu ht
-        apply bsig_union_l I hZF hβ ne hg
+        refine_balance [bsig_union_l]
         intro i D hi
         obtain_dep ⟨C, hc, tr⟩ := (eg i D).mp hi
         obtain_dep ⟨γ, hγ, hpi⟩ := eh i C hc

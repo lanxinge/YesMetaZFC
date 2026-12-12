@@ -90,7 +90,7 @@ theorem tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z χ 
       Tx_exceeds_d hZF ω δ κ l U D v τ n V Q w ∧ Ee_one_step_d hZF ω κ δ l v τ n w b σ z := by
   have woodin := hd
   obtain_dep ⟨ω₀, _, hw₀, hwδ, regular, _⟩ := woodin
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hw₀.2 ω hω.1 x, hω.2 ω₀ hw₀.1 x⟩)
+  have eq := hw₀.eq_l hZF.1 hω
   subst ω₀
   obtain_dep ⟨one, h1, hw1⟩ := hω.1.2 e heω
   obtain_dep ⟨two, h2, hw2⟩ := hω.1.2 one hw1
@@ -102,7 +102,7 @@ theorem tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z χ 
   have βδ := ob.transitive α step2.predecessor_mem δ ((height δ).mpr (Or.inl hδν))
   obtain_dep ⟨ω', _, Z, η, Y, _, _, d, S, hw', _, hZ, step3, hY, _, lower, choose⟩ :=
     woodin_elastic_l hZFC hd ob βδ
-  have eq := hZF.1.eq_of_same_members ω' ω (fun x => ⟨hw'.2 ω hω.1 x, hω.2 ω' hw'.1 x⟩)
+  have eq := hw'.eq_l hZF.1 hω
   subst ω'
   have add3 := (ZF.ordinalAddition_successor_iff hZF I (hω.members_areOrdinals (ZF.modelsKP hZF) two hw2) h3).mpr ⟨β, add2, step3⟩
   have below := pair.finite_gap_l hZF hω he heω hW hwW pool hw3 add3

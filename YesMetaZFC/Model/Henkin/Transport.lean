@@ -595,10 +595,7 @@ omit [DecidableEq σ.SortSymbol] in
             (VariableRenaming.empty :
               VariableRenaming [] (head :: tail))) ↔
         Formula.usesWitness witnessSort witnessIndex sentence
-      exact Formula.usesWitness_renameMapped (σ := σ)
-        witnessSort witnessIndex VariableRenaming.id
-        (VariableRenaming.empty :
-          VariableRenaming [] (head :: tail)) sentence
+      balance [Formula.usesWitness_renameMapped]
 
 /-- 不含指定见证的闭句在规范持久消去下保持原闭句嵌入。 -/
 @[simp] theorem Formula.eliminatePersistentWitness_fromSentence_of_not_uses
@@ -1059,8 +1056,7 @@ theorem eliminatePersistentWitness_sentences
           ∀ candidate, candidate ∈ rest →
             ¬ Formula.usesWitness witnessSort witnessIndex candidate := by
         intro candidate hCandidate
-        exact hContextAvoids candidate
-          (List.mem_cons_of_mem sentence hCandidate)
+        balance [hContextAvoids, List.mem_cons_of_mem]
       change
         Formula.eliminatePersistentWitness (σ := σ)
             witnessSort witnessIndex sentence ::
@@ -1123,8 +1119,7 @@ theorem eliminatePersistentWitness
       (Formula.eliminatePersistentWitness (σ := σ)
         witnessSort witnessIndex formula))
   rw [← Context.eliminatePersistentWitness_discharge]
-  exact hFormula.eliminatePersistentWitness (σ := σ)
-    witnessSort witnessIndex hTheoryAvoids
+  balance [hFormula.eliminatePersistentWitness]
 
 end Derives
 end FirstOrder

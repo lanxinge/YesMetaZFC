@@ -39,6 +39,6 @@ theorem reg_surj_ccc_l (hZF : M.Models ZF) {ω P R z Q S w F}
         ((h.compat p r q s (edge hq) (edge hs)).mpr hpr)
       exact hK.1.2 q p r hq (he ▸ hs)
   obtain ⟨g, hg⟩ := hc D hd
-  exact ZF.exists_compositionInjection hZF I hKD hg
+  balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -226,9 +226,9 @@ theorem ps_mono_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     exact ⟨C, fun m => (hC m).trans (and_congr_right fun _ => hp m)⟩
   · exact fun z hz n _ hn _ => (hz n hn).elim
   · intro m hm ih l hl n K hn hk
-    apply ps_next_l I hZF hB hA ha hJ m hm l K hl
+    refine_balance [ps_next_l]
     rcases (hl n).mp hn with hn | hn
-    · exact ih n K hn hk
+    · balance [ih]
     · exact hZF.1.eq_of_same_members n m hn ▸ hk
 
 theorem pp_mono_l (hZF : M.Models ZF) {ω A B J n m K} (hB : Baire_d I ω B)
@@ -619,7 +619,7 @@ theorem lift_iter_cont_l (hZF : M.Models ZF) {ω A B J X L f n g} (hB : Baire_d 
     · intro n hn ih m hm g hg
       obtain_dep ⟨f', _, hf'⟩ := hH.1.2.2 n hn
       exact lift_cont_l I hZF hB hA hJ (ih f' hf') ((hL.2.2 f' g).mp (hH.2.2 n m f' g hm hf' hg)).2
-  exact all n (hH.1.input_mem_of_pairMember hg) g hg
+  balance [all, hH.1.input_mem_of_pairMember]
 
 theorem pval_pull_l (hZF : M.Models ZF) {ω A B J X L} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (hL : Lgraph_d I B J X L) :
@@ -687,7 +687,7 @@ theorem ppull_value_l (hZF : M.Models ZF) {ω A B J E X L f n c d C D K V} (hB :
       exact ⟨y, hxy, (hC y).mpr ⟨hy, (bpull_correct_l I hZF hB.1 hA he hgc hc hd x y hxy).mp hd'⟩⟩
     · rintro ⟨y, hxy, hy⟩
       exact (bpull_correct_l I hZF hB.1 hA he hgc hc hd x y hxy).mpr ((hC y).mp hy).2
-  exact pval_pull_l I hZF hB hA hJ hL n hn f g C D K V hf hg hip hK hV
+  balance [pval_pull_l]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -715,7 +715,7 @@ theorem pm_set_l (hZF : M.Models ZF) {ω A B J n c} (hω : M.IsOmega ω) (hn : M
 theorem pm_subset_l {ω A B J n c x} (h : Pm_d I ω A B J n c x) : M.mem x B := by
   obtain_dep ⟨_, K, _, hv, hx⟩ := h
   obtain_dep ⟨H, hH, hn⟩ := hv
-  exact hH.bound n K hn x hx
+  balance [hH.bound]
 
 theorem pm_zero_l (hZF : M.Models ZF) {ω A B J z c x} (hω : M.IsOmega ω) (hz : ∀ v, ¬ M.mem v z) :
     Pm_d I ω A B J z c x ↔ M.mem x B ∧ Bsat_d I ω A A c x := by

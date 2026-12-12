@@ -35,6 +35,6 @@ theorem power_function_bound_l (hZF : M.Models ZF) {ω κ D P F : M.Domain}
   obtain ⟨id,identity⟩ := exists_identityBijection hZF I κ
   obtain ⟨j,hj⟩ := infinite_product_l I hZF hω hκ ⟨id,identity.1⟩ small product
   obtain ⟨k,hk⟩ := power_injection_l I hZF powerK power hj
-  exact exists_compositionInjection hZF I hf.1 hk
+  balance [exists_compositionInjection, hf.1]
 
 end YesMetaZFC.SetTheory.ZF

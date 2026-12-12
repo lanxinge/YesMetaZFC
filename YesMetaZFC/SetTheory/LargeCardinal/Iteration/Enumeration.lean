@@ -122,7 +122,7 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
 theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ω)
     (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
-    ∃ E, Ja_enum_d I ω α Q E := ja_enum_bound_l hZF (hω.isOrdinal (ZF.modelsKP hZF)) h inj cover
+    ∃ E, Ja_enum_d I ω α Q E := by balance [ja_enum_bound_l, hω.isOrdinal, ZF.modelsKP]
 
 /-! 阶段行与锥腿的复合在模型内部给出 `B × ν` 到极限载体的满射。
 代码只有阶段和行内编号；目标值由两张实际函数图唯一决定。

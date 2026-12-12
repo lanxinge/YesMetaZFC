@@ -71,8 +71,8 @@ theorem satisfies_m {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Model
     let point : SetOpenTerm [SetSort.set] := .fvar .here
     let premise := G (numₘ(n)) point
     have hpoint : point.eval ((Env.empty : Env 𝒩 [] []).pushFree (sort := SetSort.set) (output.eval env)) = output.eval env := rfl
-    have proof : Derives T [premise] (point ≐ₘ numₘ(f n)) :=
-      unique_m S R f hp hn n point (FirstOrder.Derives.assumption List.mem_cons_self)
+    have proof : Derives T [premise] (point ≐ₘ numₘ(f n)) := by
+      balance [unique_m, FirstOrder.Derives.assumption, List.mem_cons_self]
     have hv := proof.sound h𝒩 ((Env.empty : Env 𝒩 [] []).pushFree (output.eval env))
       (by
         intro φ hφ

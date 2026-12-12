@@ -78,7 +78,7 @@ theorem rq_proj_letters_l {ω P Q J : M.Domain}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M bc bc'
     obtain rfl := kpair_unique_l M Z.1 ab ab'
     obtain rfl := digits.1.1.1.2 s d d' sd sd'
-    exact kpair_unique_l M Z.1 dc dc'
+    balance [kpair_unique_l, Z.1]
   have sur : M.IsSetSurjectiveOnto I f Q V := by
     intro v vV
     obtain_dep ⟨a,aw,r,rR,ar⟩ := (new v).mp vV

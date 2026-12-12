@@ -83,7 +83,7 @@ theorem bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P Tf 
   obtain_dep ⟨k,v,ht,bt,ct⟩ := Classical.choose_spec (repr t)
   have edge := (edges (a s) (a t)).mpr ⟨hs,ht,
     bl_code_edge_l Z hw card.1 oa source tr weak subB subH cap family bp ind abc.distinct as bt cs ct h⟩
-  exact down _ _ _ _ edge (value s) (value t)
+  balance [down, value]
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_BlueprintLongRank

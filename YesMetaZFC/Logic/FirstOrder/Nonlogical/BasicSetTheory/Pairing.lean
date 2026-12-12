@@ -69,8 +69,7 @@ noncomputable def pair_spec {bound free : SetContext}
       pair_spec (left.weakenFree introduced)
         (right.weakenFree introduced) (pair.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact pair_spec_renameMapped
-    (VariableRenaming.weaken introduced) left right pair
+  balance [pair_spec_renameMapped, VariableRenaming.weaken]
 
 /-- 对固定的两个集合断言其无序对存在。 -/
 noncomputable def pair_exists {bound free : SetContext}
@@ -143,8 +142,7 @@ noncomputable def singleton_spec {bound free : SetContext}
       singleton_spec (element.weakenFree introduced)
         (singleton.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact singleton_spec_renameMapped
-    (VariableRenaming.weaken introduced) element singleton
+  balance [singleton_spec_renameMapped, VariableRenaming.weaken]
 
 /-- 对固定集合断言其单点集存在。 -/
 noncomputable def singleton_exists {bound free : SetContext}
@@ -174,32 +172,15 @@ theorem pair_exists_derives
     {free : SetContext} {Γ : Context signature free}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[pairing_theory] pair_exists left right := by
-  let body : SetOpenFormula [SetSort.set, SetSort.set] :=
-    pair_exists
-      (.fvar (.there .here) :
-        SetOpenTerm [SetSort.set, SetSort.set])
-      (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons right
-      (VariableSubstitution.cons left VariableSubstitution.empty)
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[pairing_theory]
-        Formula.fromSentence pairing_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, pairing_axiom, pair_exists, pair_spec,
-    pair_member_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := pairing_theory) (Γ := Γ)
+    (pair_exists
+      (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set])
+      (.fvar .here : SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons right (.cons left .nil))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, pair_exists, pair_spec, pair_member_condition] using
+    hInstance
 
 /-- 同一对元素的两个配对候选必相等。 -/
 theorem pair_unique
@@ -267,37 +248,19 @@ theorem pair_definition_instance_derives
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[pairing_operator_theory]
       pair_definition_instance left right candidate := by
-  let body : SetOpenFormula
-      [SetSort.set, SetSort.set, SetSort.set] :=
-    pair_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := pairing_operator_theory) (Γ := Γ)
+    (pair_definition_instance
       (.fvar (.there (.there .here)) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons right
-        (VariableSubstitution.cons left VariableSubstitution.empty))
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[pairing_operator_theory]
-        Formula.fromSentence pair_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, pair_definition_axiom,
-    pair_definition_instance, pair_spec,
-    pair_member_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
+    (.cons candidate (.cons right (.cons left .nil)))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, pair_definition_instance, pair_spec,
+    pair_member_condition] using hInstance
 
 /-- 定义扩张中的无序对项满足配对规格。 -/
 theorem unordered_pair_term_spec_derives
@@ -307,9 +270,7 @@ theorem unordered_pair_term_spec_derives
       pair_spec left right {left, right}ₘ := by
   have hDefinition := pair_definition_instance_derives
     (Γ := Γ) left right {left, right}ₘ
-  exact FirstOrder.Derives.iff_elim_left hDefinition
-    (Metatheory.Derives.equality_refl
-      (T := pairing_operator_theory) (Γ := Γ) {left, right}ₘ)
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 一个候选项等于规范无序对，当且仅当它满足对应规格。 -/
 theorem unordered_pair_eq_iff_spec
@@ -317,8 +278,7 @@ theorem unordered_pair_eq_iff_spec
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[pairing_operator_theory]
       (candidate ≐ₘ {left, right}ₘ) ↔ₘ
-        pair_spec left right candidate :=
-  pair_definition_instance_derives (Γ := Γ) left right candidate
+        pair_spec left right candidate := by balance [pair_definition_instance_derives]
 
 /-- 两个参数的已证明等式可组合为无序对项等式。 -/
 theorem unordered_pair_term_congr_of_equalities
@@ -413,28 +373,14 @@ theorem singleton_definition_instance_derives
     (element : SetOpenTerm free) :
     Γ ⊢ₘ[singleton_operator_theory]
       singleton_definition_instance element := by
-  let body : SetOpenFormula [SetSort.set] :=
-    singleton_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := singleton_operator_theory) (Γ := Γ)
+    (singleton_definition_instance
       (FreshVariable.newest
-        (σ := signature) (free := []) SetSort.set)
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons element VariableSubstitution.empty
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[singleton_operator_theory]
-        Formula.fromSentence singleton_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, singleton_definition_axiom,
-    singleton_definition_instance, Formula.substituteFree,
-    Substitution.free_map, Formula.substitute,
-    Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId,
-    FreshVariable.newest] using! hInstance
+        (σ := signature) (free := []) SetSort.set))
+    (.cons element .nil)
+    (by exact Or.inl rfl)
+  simpa only [subst_free, singleton_definition_instance] using hInstance
 
 /-- 定义扩张中的单点集项等于对应的重复无序对项。 -/
 theorem singleton_term_eq_pair_derives
@@ -520,11 +466,9 @@ theorem pair_spec_right_unique
     first left pair left hLeftSpec
   have hRightAtLeft := pair_spec_membership_iff
     first right pair left hRightSpec
-  have hLeftMem : Δ ⊢ₘ[T] left ∈ₘ pair :=
-    FirstOrder.Derives.iff_elim_right hLeftAtLeft
-      (FirstOrder.Derives.disj_intro_right
-        (Metatheory.Derives.equality_refl
-          (T := T) (Γ := Δ) left))
+  have hLeftMem : Δ ⊢ₘ[T] left ∈ₘ pair := by
+    balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_right,
+      Metatheory.Derives.equality_refl]
   have hLeftCases :
       Δ ⊢ₘ[T] (left ≐ₘ first) ∨ₘ (left ≐ₘ right) :=
     FirstOrder.Derives.iff_elim_left hRightAtLeft hLeftMem
@@ -532,11 +476,9 @@ theorem pair_spec_right_unique
     first right pair right hRightSpec
   have hLeftAtRight := pair_spec_membership_iff
     first left pair right hLeftSpec
-  have hRightMem : Δ ⊢ₘ[T] right ∈ₘ pair :=
-    FirstOrder.Derives.iff_elim_right hRightAtRight
-      (FirstOrder.Derives.disj_intro_right
-        (Metatheory.Derives.equality_refl
-          (T := T) (Γ := Δ) right))
+  have hRightMem : Δ ⊢ₘ[T] right ∈ₘ pair := by
+    balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_right,
+      Metatheory.Derives.equality_refl]
   have hRightCases :
       Δ ⊢ₘ[T] (right ≐ₘ first) ∨ₘ (right ≐ₘ left) :=
     FirstOrder.Derives.iff_elim_left hLeftAtRight hRightMem

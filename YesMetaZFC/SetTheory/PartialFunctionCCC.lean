@@ -136,7 +136,7 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
               subst q'
               exact heq hqr hqt
           obtain_dep ⟨f, hf⟩ := ih E hEb
-          exact ZF.exists_compositionInjection hZF I hg hf
+          balance [ZF.exists_compositionInjection]
         · intro q hq
           have hit : ∃ c v x w, M.mem c p ∧ M.mem v Y ∧ I.Codes c x w ∧ M.PairMember I x v q := by
             by_cases hqp : q = p

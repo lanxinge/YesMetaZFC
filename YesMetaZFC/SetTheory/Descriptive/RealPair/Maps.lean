@@ -36,7 +36,7 @@ theorem ac_unique_l (hE : Extensional M) {ω J D p q r} (hJ : Npair_d I ω J)
   subst y' w'
   have ev := rp_unique_l I hE hxy hxy'
   subst v'
-  exact rp_unique_l I hE hvw hvw'
+  balance [rp_unique_l]
 
 theorem ac_sub_l {ω J D D' p q r s} (hJ : Npair_d I ω J)
     (h : Ac_d I ω J D p q) (k : Ac_d I ω J D' r s) (hp : M.MemberSubset p r) : M.MemberSubset q s := by

@@ -94,7 +94,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T)
   have hMatrix : Derives T [] (rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
     apply FirstOrder.Derives.conj_intro
     · rw [hHead]
-      exact FirstOrder.Derives.eq_symm (rule.head.evaluate C values)
+      balance [FirstOrder.Derives.eq_symm, rule.head.evaluate]
     · apply allOf_intro
       intro φ hφ
       obtain ⟨query, hQuery, rfl⟩ := List.mem_map.mp hφ
@@ -128,7 +128,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T)
         (List.mem_map.mpr ⟨query, hQuery, rfl⟩)
       have hNeg := transport_negative query.1.condition
         (FirstOrder.Derives.eq_symm (query.2.evaluate C values)) (query.1.negative _ hFalse)
-      exact FirstOrder.Derives.neg_elim hMember (FirstOrder.Derives.context_weaken_cons hNeg)
+      balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.context_weaken_cons]
     · exact FirstOrder.Derives.neg_elim
         (Metatheory.Derives.equality_trans (FirstOrder.Derives.conj_elim_left hBody)
           (rule.head.evaluate_open C values))

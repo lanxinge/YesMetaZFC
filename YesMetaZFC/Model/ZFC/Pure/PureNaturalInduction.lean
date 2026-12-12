@@ -56,7 +56,7 @@ theorem pure_induction (hℳ : Theory.Models ℳ theory)
         body.satisfies (templateEnv (.cons (succ hℳ input) args))) :
     ∀ input, membership ℳ input (omega hℳ) → body.satisfies (templateEnv (.cons input args)) := by
   apply (omega_project hℳ).induction (fun input => body.satisfies (templateEnv (.cons input args)))
-  · exact PureSeparation.exists_subset hℳ body args (omega hℳ)
+  · balance [PureSeparation.exists_subset, omega]
   · intro empty hEmpty
     have hEqual : empty = zero hℳ := extensionality hℳ empty (zero hℳ)
       (fun element => ⟨fun h => False.elim (hEmpty element h), fun h => False.elim (zero_spec hℳ element h)⟩)
@@ -139,7 +139,7 @@ theorem finite_recurrence_ext (hℳ : Theory.Models ℳ theory)
     · intro input _ hEqual hSuccessor
       have hInput := predecessor_mem hℳ hLength hSuccessor
       exact hStep input hInput (hEqual ((succ_spec hℳ length input).mpr (Or.inl hInput)))
-  apply PureMappingSpecifications.mapping_ext hℳ hFirst hSecond
+  refine_balance [PureMappingSpecifications.mapping_ext]
   intro input hInput
   have hInputOmega : membership ℳ input (omega hℳ) := by
     rcases (succ_spec hℳ length input).mp hInput with hLess | rfl

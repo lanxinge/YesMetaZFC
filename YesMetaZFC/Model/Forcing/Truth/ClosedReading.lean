@@ -9,7 +9,7 @@ theorem force_closed_read_l {M : SetTheory.Structure} (hE : Extensional M) {n d}
     (B R z p a : Term d) :
     Formula.satisfies ρ (force_at_m φ.val v B R z p) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.val
-        ⟨fun i => (v i).eval ρ, fun _ => a.eval ρ⟩ (p.eval ρ) :=
-  force_at_anchor_sat_l hE φ.val φ.property ρ v B R z p a
+        ⟨fun i => (v i).eval ρ, fun _ => a.eval ρ⟩ (p.eval ρ) := by
+  balance [force_at_anchor_sat_l, φ.property]
 
 end YesMetaZFC.Model.Forcing.Internal

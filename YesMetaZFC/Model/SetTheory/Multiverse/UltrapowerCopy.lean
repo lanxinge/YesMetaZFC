@@ -42,8 +42,8 @@ theorem gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF
   have mem {x y : K.native_l.Domain} : V.model.mem x.val y.val ↔ K.native_l.mem x y :=
     image_member_l e ei full
   have pair (x y g : K.native_l.Domain) :
-      K.native_l.PairMember I x y g ↔ V.model.PairMember J x.val y.val g.val :=
-    image_entry_iff_l e ei full (KP.exists_pair (ZF.modelsKP Z)) V.zf.1 x y g
+      K.native_l.PairMember I x y g ↔ V.model.PairMember J x.val y.val g.val := by
+    balance [image_entry_iff_l, KP.exists_pair, ZF.modelsKP, V.zf.1]
   have base : FilterZF.Base_d (ℳ := V.model) D.val U.val := by
     refine ⟨?_,mem.mpr hU.2.1,?_⟩
     · intro a ha x hx

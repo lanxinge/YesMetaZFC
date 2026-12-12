@@ -49,8 +49,7 @@ set_predicate Tg_index_native_d / tg_index_m (c) in M using J, hE satisfies tg_i
 theorem tg_index_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (c : Term d) : Formula.satisfies ρ (tg_index_m c) ↔
       ∀ n r i j, M.IsOrdinalDivision J i (c.eval ρ) n r →
-        M.IsOrdinalDivision J j (c.eval ρ) n r → i = j := by
-  exact tg_index_read_l J hE ρ c
+        M.IsOrdinalDivision J j (c.eval ρ) n r → i = j := by balance [tg_index_read_l]
 
 /-- 追加任意一种走法都保留此前事件，包含非标准内部轮号。 -/
 theorem Tg_event_d.end_l {J : kpair_convention_l.Interpretation M} {ω c n r h t v a : M.Domain}
@@ -181,7 +180,8 @@ theorem Tg_digits_d.image_l {ω c b n A h z r : M.Domain} (hw : M.IsOmega ω) (h
   have fz := fn0_of_function_l (ZF.modelsKP hN)
     (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he (fn0_function_l (ZF.modelsKP hM) digits.1))
   have fh' := (image_sequence_l hM hN e hi he fh).2.1
-  have oc := image_ord_l hM hN e hi he (hw.members_areOrdinals (ZF.modelsKP hM) c hc)
+  have oc := (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp
+    (hw.members_areOrdinals (ZF.modelsKP hM) c hc)
   refine ⟨fz, fun i y hin => ?_⟩
   obtain ⟨i₀, hi₀, rfl⟩ := (he n i).mp hin
   obtain_dep ⟨v, _, iv⟩ := digits.1.2.1 i₀ hi₀

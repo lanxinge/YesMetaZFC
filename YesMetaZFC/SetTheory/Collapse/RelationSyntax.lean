@@ -80,7 +80,7 @@ theorem wc_graph0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R F : Term n)
     rintro ⟨b,bX,ba,q,bq,hq⟩
     obtain_dep ⟨u,hu,hb⟩ := (kpair_union_l M bq b).mpr (.inl rfl)
     obtain_dep ⟨v,hv,hy⟩ := (kpair_union_l M bq y).mpr (.inr rfl)
-    exact hi q hq u hu b hb v hv y hy bq bX ba
+    balance [hi]
   · intro h
     refine ⟨fun p hp => ?_,?_⟩
     · obtain_dep ⟨a,x,pair⟩ := h.1 p hp

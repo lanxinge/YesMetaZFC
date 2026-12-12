@@ -55,7 +55,7 @@ theorem sh14_capture_hull_l {ω η L o δ V b C : M.Domain}
   · intro z hz x hx hxY
     exact hit.2.2 z hz x hx ((keep x ((unionB x).mpr ⟨z,hz,hx⟩)).mp hxY)
   · intro i ε W D hi rankW hD subD dense
-    exact run.capture_l 𝕀 Z₀ hω unionY read fn hi rankW hD subD dense
+    balance [run.capture_l, Z₀]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CaptureSchedule

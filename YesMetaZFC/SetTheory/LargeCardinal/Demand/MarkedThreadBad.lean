@@ -79,7 +79,7 @@ theorem Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r : M.Domain}
       obtain_dep ⟨D,fn⟩ := eval xY
       exact (fn.bound_l rb).2)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z γ
-  apply wf_no_desc_l Z hw wf (fn0_of_function_l kp fg)
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m b c nm nb mc
   obtain_dep ⟨x,xY,nx,rb⟩ := (sat n b).mp ((reads n b).mp nb).2
   obtain_dep ⟨y,yY,my,rc⟩ := (sat m c).mp ((reads m c).mp mc).2
@@ -163,6 +163,6 @@ theorem Td_seed_table_d.thread_bad_l
     obtain_dep ⟨Q,_,nQ⟩ := fa.2.2 n nw
     obtain_dep ⟨a,aQ,af,sub⟩ := thread n Q nQ
     exact ⟨a,((read nQ a).mp aQ).2,sub⟩
-  exact letters.bad_eval_false_l Z hw ff with_prefix
+  balance [letters.bad_eval_false_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

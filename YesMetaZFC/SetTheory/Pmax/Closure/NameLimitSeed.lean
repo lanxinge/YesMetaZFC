@@ -161,6 +161,6 @@ theorem Co_prepared_q_d.name_prefix_step_l
     exact ⟨lt,v,cl_chain_archive_limit_record_l Z hw T U root archive⟩
   · obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
     obtain_dep ⟨h,_,_,_,_,leg,_,_,_,_⟩ := cl_limit_record_read_l Z hw P root record
-    exact h.diagram.comp z δ U.k.val (v 14) j (w 14) legδ tail leg S₀ S S' sS SS'
+    balance [h.diagram.comp]
 
 end YesMetaZFC.SetTheory.Pmax

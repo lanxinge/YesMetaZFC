@@ -32,7 +32,7 @@ theorem oc_seq_unique_l (hZF : M.Models ZF) {ω F c d} (h : Oc_seq_d I ω F c) (
   obtain_dep ⟨m, a, _, hg, ha, hd⟩ := g
   have eq := hf.1.length_eq hZF.1 hg.1; subst m
   have eq := oc_fold_unique_l I hZF hf.1.2.1 hb ha; subst a
-  exact oc_pair_unique_l I hZF hc hd
+  balance [oc_pair_unique_l]
 
 theorem oc_seq_injective_l (hZF : M.Models ZF) {ω F G c} (hω : M.IsOmega ω)
     (h : Oc_seq_d I ω F c) (g : Oc_seq_d I ω G c) : F = G := by
@@ -53,13 +53,13 @@ theorem oc_seq_natural_l (hZF : M.Models ZF) {ω F n c} (hω : M.IsOmega ω)
   obtain_dep ⟨m, b, hm, hg, hb, hc⟩ := h
   have hbω := oc_fold_natural_l I hZF hω m hm F b (oc_seq_prefix_l I hg)
     (fun _ _ _ h => hf.output_mem_of_pairMember h) hb
-  exact oc_pair_natural_l I hZF hω hm hbω hc
+  balance [oc_pair_natural_l]
 
 /-- 空参数列以内部零编码，供零参数定义直接调用。 -/
 theorem oc_seq_empty_l (hZF : M.Models ZF) {ω e} (he : ∀ z, ¬ M.mem z e) (heω : M.mem e ω) : Oc_seq_d I ω e e := by
   have hs := Structure.IsSequenceOfLength.empty I he
   obtain ⟨b, hb⟩ := oc_fold_exists_l I hZF hs.2.1 hs.1
-  have eq := hZF.1.eq_of_same_members b e (fun z => iff_of_false (oc_fold_zero_l I he hb z) (he z))
+  have eq := hZF.1.eq_of_empty_l (oc_fold_zero_l I he hb) he
   subst b
   exact_pack ⟨e, e, heω, ⟨hs, fun i hi => (he i hi).elim⟩, hb, oc_pair_zero_l I hZF he⟩
 

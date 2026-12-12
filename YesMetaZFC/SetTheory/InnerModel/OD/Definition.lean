@@ -27,7 +27,7 @@ theorem od_internal_l (I : kpair_convention_l.Interpretation M) (hE : Extensiona
     Od_d x ↔ Od_in_d I x := by
   apply (od_denote_l ⟨Fin.elim0, fun _ => x⟩ x).symm.trans
   simp only [schema_read, od_s]
-  exact od_in_sat_l I hE _ _
+  balance [od_in_sat_l]
 
 /-- 任意 ZF 模型中的内部 OD，恰为原语言序数参数唯一可定义的对象。 -/
 theorem od_iff_external_l (hZF : M.Models ZF) {x : M.Domain} : Od_d x ↔ Od_ext_d x := by

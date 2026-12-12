@@ -33,8 +33,8 @@ theorem row_system_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d 
     ⟨hγ, hG.isSetFunction h.relations.2.1, hG.isDomainOf h.relations.2.2 hγδ⟩, h.empty,
     fun α B R hB hR => h.stages α B R ((hF.2 α B).mp hB).2 ((hG.2 α R).mp hR).2, ?_⟩
   intro α β B R D V hB hR hD hV hαβ
-  exact h.links α β B R D V ((hF.2 α B).mp hB).2 ((hG.2 α R).mp hR).2
-    ((hF.2 β D).mp hD).2 ((hG.2 β V).mp hV).2 hαβ
+  balance [h.links α β, ((hF.2 α B).mp hB).2, ((hG.2 α R).mp hR).2, ((hF.2 β D).mp hD).2,
+    ((hG.2 β V).mp hV).2]
 
 /-- 空的内部阶段序列，是统一极限装配在零长度处的实际输入。 -/
 theorem row_system_empty_l (M : SetTheory.Structure.{u}) (hKP : M.Models KP) : ∃ e,
@@ -78,7 +78,7 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
       Row_system_supp_d J k ω F' := by
     intro i P hi p hp
     rcases (hF i P).mp hi with hi | ⟨_, he⟩
-    · exact hs i P hi p hp
+    · balance [hs i]
     · subst P
       exact hd p hp
   refine_pack ⟨F', H', ⟨hFs, hHs, h.empty, stage, ?_⟩, hF, hH, supp⟩
@@ -105,7 +105,7 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
       have ht := (((hH δ t).mp hjt).resolve_left (noH t)).2
       subst q
       subst t
-      exact hNext i p s hip his
+      balance [hNext]
     · exact h.links i j p s q t hip his
         (((hF j q).mp hjq).resolve_right (fun hh => hj hh.1))
         (((hH j t).mp hjt).resolve_right (fun hh => hj hh.1)) hij

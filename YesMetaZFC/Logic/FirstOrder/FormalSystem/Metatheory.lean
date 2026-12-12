@@ -190,8 +190,8 @@ D2 使用原有内部自然数证明图，实际轨迹合成见 `ReducedProofCom
 任意成功装配的闭句均在对应原族理论中有普通 Hilbert 推导。
 
 `SupportAssembly.sentence_of_closedTemplate` 证明每类参数公理均由一份闭模板导出。
-`SupportAxiomBasis` 沿完整原理论结构证明
-有限生成性，`ReducedAxioms.basis` 去重后含 119 条原公理。
+`SupportAxioms` 沿原理论结构同时构造公理呈现、编解码和有限基，
+`ReducedAxioms.basis` 去重后含 119 条原公理。
 `ReducedAxioms.derives_iff` 对任意上下文证明等价公理基与原理论具有同一普通推导。
 `ReducedAxiomPacket.presentation` 已给出整个等价公理基的具体 Delta1AxiomPresentation，
 包含原 ZFC 基础分支、支撑有限表、实际自然数包解码以及当前 quotation 上的正负推导。

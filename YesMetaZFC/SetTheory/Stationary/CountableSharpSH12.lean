@@ -42,8 +42,7 @@ theorem sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S : M.Domain}
   have strong := meas.strong_limit_l I zC
   have wm : M.mem ω m := by
     obtain_dep ⟨_,w,_,hw',hm,_,_,_⟩ := meas
-    have eq := Z.1.eq_of_same_members w ω
-      (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+    have eq := hw'.eq_l Z.1 hw
     exact eq ▸ hm
   have ωW := ZF.v_ordinal_mem_l I Z rank wm
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv ωW)
@@ -112,9 +111,7 @@ theorem sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S : M.Domain}
           regαH,(image_member_l k' ki kf).mpr μa⟩)
   subst Cρ
   let U := extension_l M Z P R P (fun p => (extension_l E ZE Q R₀ Q G').mem (jH (e p)) H)
-  have wU : U.IsOmega (k' ω) := image_omega_l (hEN := ZU.1) k' ki kf Z
-    (internal_foundation_l (product.order_l Z) Z gH) hw
-    (fun x => KP.difference_exists_d (ZF.modelsKP ZU) x (k' ω))
+  have wU : U.IsOmega (k' ω) := image_omega_kp_l k' ki kf Z (ZF.modelsKP ZU) hw
   -- 对称并中的旧对象恰为地面实数。短层证书给出正向的函数性，
   -- 长度零的前缀保留每个地面实数。
   have symm : ∀ y, U.mem (k' y) A_H ↔ M.mem y A := by
@@ -212,7 +209,7 @@ theorem sh12_budget_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (ω η L ρ m W P
 @[simp] private theorem sh12_top_closed_l {n} (ω α P R σ t : Term n)
     (w : ω.freeSupport = []) (a : α.freeSupport = []) (p : P.freeSupport = [])
     (r : R.freeSupport = []) (s : σ.freeSupport = []) (t₀ : t.freeSupport = []) :
-    (cr_top_m ω α P R σ t).FreeClosed := cr_top_m_closed_l _ _ _ _ _ _ w a p r s t₀
+    (cr_top_m ω α P R σ t).FreeClosed := by balance [cr_top_m_closed_l]
 
 section
 variable (Z : M.Models ZF)
@@ -253,7 +250,7 @@ theorem Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α μ
   let η := submodel_env_l U ξ
   let ψ := sh12_budget_m (.bound 0 : Term 13) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)
-  have cl : ψ.FreeClosed := sh12_budget_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  have cl : ψ.FreeClosed := by balance [sh12_budget_m_freeClosed, Eq.refl]
   have sel := (sh12_budget_sat_l NZ ξ ..).mp
     ((submodel_formula_l U elem zC.1 ext ψ cl ξ).mpr ((sh12_budget_sat_l Z η ..).mpr b))
   have na {x : M.Domain} (hx : Acc M.mem x) :
@@ -274,7 +271,7 @@ theorem Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α μ
     empty od low sel.limit rK sel.bound sel.rank sel.below sel.measurable ax sel.product sel.name
     sel.pW sel.rW sel.reals sel.above sel.αm sel.regular sel.μa sel.psize sel.asize sel.support sel.sW sel.sσ sel.ssize
   let φ := sh12_result_m (.bound 0 : Term 13) (.bound 9) (.bound 10) (.bound 6) (.bound 7) (.bound 8)
-  have closed : φ.FreeClosed := sh12_result_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [sh12_result_m_freeClosed, Eq.refl]
   have valid := (sh12_result_sat_l NZ ξ ..).mpr ⟨J,D,tasks,sharp,law⟩
   obtain_dep ⟨J,D,tasks,sharp,law⟩ := (sh12_result_sat_l Z η ..).mp
     ((submodel_formula_l U elem zC.1 ext φ closed ξ).mp valid)

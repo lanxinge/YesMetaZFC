@@ -81,8 +81,8 @@ theorem ja_ob_pick_l (z : M.Models ZF) {B : M.Domain} {n} (φ : UnarySchema n) (
   obtain_dep ⟨x,qx,hx⟩ := (sat q).mp hq
   refine ⟨x,hx,fun y => ⟨?_,fun e => e.symm ▸ ⟨hx,q,qx,fun s sq hs => hmin s sq ((sat s).mpr hs)⟩⟩⟩
   rintro ⟨hy,s,sy,sm⟩
-  rcases (ord sy).trichotomy z.1 oq (KP.difference_exists_d kp) (KP.intersection_exists_d kp s q) with eq | sq | qs
-  · exact ob_eval_unique_l I z ((z.1.eq_of_same_members s q eq) ▸ sy) qx
+  rcases KP.ordinal_trichotomy_l kp (ord sy) oq with eq | sq | qs
+  · exact ob_eval_unique_l I z (eq ▸ sy) qx
   · exact (hmin s sq ((sat s).mpr ⟨y,sy,hy⟩)).elim
   · exact (sm q qs ⟨x,qx,hx⟩).elim
 

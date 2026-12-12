@@ -134,10 +134,10 @@ theorem Pn_history_d.push_l {ω Q L C m H a X P π ι s : M.Domain}
     rcases (spec j v).mp hj with hj | ⟨rfl, rfl⟩
     · have hi : Rd_entry_d i u H := ((spec i u).mp hi).elim id
         (fun eq => (ir m (mo.transitive j (h.function.bound_l hj).1 m (eq.1 ▸ hij))).elim)
-      exact h.past i j u v a₀ X₀ P₀ π₀ ι₀ a₁ X₁ P₁ π₁ ι₁ hi hj hij cu cv
+      balance [h.past]
     · obtain_dep ⟨rfl, rfl, rfl, rfl, rfl⟩ := hs.unique_l cv
       have hi : Rd_entry_d i u H := ((spec i u).mp hi).elim id (fun eq => (ir j (eq.1 ▸ hij)).elim)
-      exact past i u a₀ X₀ P₀ π₀ ι₀ hi cu
+      balance [past]
 
 /-- 活动步以真实最大强度更新全部旧行；此前的恒等段沿同一支撑一并接入。 -/
 theorem Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P π ι s : M.Domain}
@@ -148,7 +148,7 @@ theorem Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P π 
     (inside : M.mem P N) (adjacent : Pn_agree_d Y N σ X P π ρ φ) (strength : Es_strength_d Y ρ X) :
     ∃ k G, M.SuccessorOf k m ∧ Pn_history_d hZF ω Q L C k G ∧
       ∀ i t, Rd_entry_d i t G ↔ Rd_entry_d i t H ∨ i = m ∧ t = s := by
-  apply h.push_l hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hn hm) next hq hs hC
+  refine_balance [h.push_l, KP.successor_isOrdinal, ZF.modelsKP]
   intro i u a₀ X₀ P₀ π₀ ι₀ hi cu
   rcases (hm i).mp (h.function.bound_l hi).1 with hin | eq
   · obtain_dep ⟨prior, below, _⟩ := h.past i n u r a₀ X₀ P₀ π₀ ι₀ b Y N σ η hi hr hin cu cell
@@ -184,7 +184,7 @@ theorem Pn_history_d.pad_push_l {ω Q L C n m H r b Y N σ η : M.Domain}
   obtain_dep ⟨b₀, Y₀, N₀, σ₀, η₀, cell₀, hb, _⟩ := h.rows n r hr
   obtain_dep ⟨eb, eY, eN, eσ, eη⟩ := cell₀.unique_l cell
   subst b₀ Y₀ N₀ σ₀ η₀
-  apply h.push_l hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hn hm) row hq cell (h.function.bound_l hr).2
+  refine_balance [h.push_l, KP.successor_isOrdinal, ZF.modelsKP, (h.function.bound_l hr).2]
   intro i u a X P π ι hi cu
   rcases (hm i).mp (h.function.bound_l hi).1 with hin | eq
   · obtain_dep ⟨prior, below, strict⟩ := h.past i n u r a X P π ι b Y N σ η hi hr hin cu cell
@@ -599,7 +599,7 @@ theorem pn_history_extend_l {ω c T Q G E L A D C n m H : M.Domain}
   classical
   let hZF := ZFC.models_zf_l hZFC
   by_cases active : ∃ ρ, Rd_entry_d n ρ L
-  · exact pn_history_active_l hZFC nice cuts drop history hn hm ct algebra codes active
+  · balance [pn_history_active_l]
   · obtain_dep ⟨m₀, sm, hmω⟩ := nice.tree.omega.1.2 n hn
     have eq := sm.eq hZF.1 hm
     subst m₀
@@ -744,7 +744,7 @@ theorem it_cut_normalize_l {ω c T Q G E L A D o : M.Domain}
     exact ⟨sub ρ hρ, sub F hF⟩
   · intro i j p κ ρ F d X R succ hp pay hd mx
     obtain_dep ⟨e, Y, S, he, my, sub⟩ := enlarge j d X R hd mx
-    exact sub ρ (cuts.next i j p κ ρ F e Y S succ hp pay he my)
+    balance [sub, cuts.next]
   · intro i j p succ hp empty d
     have hj := (nice.tree.move_domain i).mp ⟨p, hp⟩ |>.elim fun j' h => (h.2.eq hZF.1 succ) ▸ h.1
     obtain_dep ⟨a, _, ha⟩ := rr.2.2 i (hw.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem)

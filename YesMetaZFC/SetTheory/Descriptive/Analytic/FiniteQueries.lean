@@ -61,8 +61,8 @@ private theorem af_reject_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · exact ⟨l,lw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ rl) (b s)⟩
       · obtain_dep ⟨k,sk,kw⟩ := hw.1.2 (v r.1) rw
         have low : M.MemberSubset l (v r.1) := by
-          rcases ord.wellOrder.linear.compare (v r.1) rw l lw with eq | h | h
-          · exact fun x hx => (eq x).mpr hx
+          rcases ord.compare_eq_l ext rw lw with eq | h | h
+          · exact (eq.symm ▸ fun _ h => h)
           · exact (rl h).elim
           · exact (ord.mem rw).transitive l h
         exact ⟨k,kw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ sk.predecessor_mem)
@@ -102,7 +102,7 @@ theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
     refine (rt_bexists_sat_l (ρ.push s) (.bound 1) _).trans (exists_congr fun w => and_congr_right fun _ => ?_)
     let η := rt_push_d (ρ.push s) n w
     have fresh (i : Fin n) : (v i).eval η = w i := rt_push_new_l (ρ.push s) w i
-    have older (i : Fin m) : (params i).eval η = a i := rt_lift_eval_l (ρ.push s) w (.bound i.succ.succ)
+    have older (i : Fin m) : (params i).eval η = a i := by balance [rt_lift_eval_l, ρ.push]
     have idx : (fun i => (t i).eval η) = Fin.addCases w a := by
       funext i
       refine Fin.addCases (motive := fun i => (t i).eval η = Fin.addCases w a i) ?_ ?_ i

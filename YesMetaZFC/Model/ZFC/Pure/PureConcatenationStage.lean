@@ -32,23 +32,22 @@ noncomputable def interpretation : Interpretation S ℒ where
   relation := PureNaturalDifferenceStage.interpretation.relation
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case naturalOrderType =>
-    cases args with | cons relation tail =>
-    cases tail with | cons carrier tail =>
-    cases tail
-    exact PureNaturalOrderType.functional hℳ relation carrier
-  case naturalSubsetType =>
-    cases args with | cons subset tail =>
-    cases tail
-    exact PureNaturalSubsetType.functional hℳ subset
-  case finiteSequenceConcatenation =>
-    cases args with | cons left tail =>
-    cases tail with | cons right tail =>
-    cases tail
-    exact PureSequenceConcatenation.functional hℳ left right
-  all_goals exact PureNaturalDifferenceStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip
+    [.naturalOrderType, .naturalSubsetType, .finiteSequenceConcatenation]
+    (PureNaturalDifferenceStage.functional hℳ) ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_, ?_⟩ <;> intro args
+    · cases args with | cons relation tail =>
+      cases tail with | cons carrier tail =>
+      cases tail
+      balance [PureNaturalOrderType.functional]
+    · cases args with | cons subset tail =>
+      cases tail
+      exact PureNaturalSubsetType.functional hℳ subset
+    · cases args with | cons left tail =>
+      cases tail with | cons right tail =>
+      cases tail
+      balance [PureSequenceConcatenation.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
@@ -63,7 +62,7 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureNaturalDifferenceStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureNaturalDifferenceStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureNaturalDifferenceStage.realizes hℳ, realizes hℳ]
 
 theorem relation_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.RelationSymbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :

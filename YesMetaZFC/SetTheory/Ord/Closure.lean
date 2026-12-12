@@ -288,8 +288,7 @@ theorem normalValuesDominateInputs
     rcases hCurrent.classify hZF.1 with
       hEmpty | hSuccessor | hLimit
     · by_cases hValueEmpty : ∀ member, ¬ ℳ.mem member currentValue
-      · exact Or.inl <| hZF.1.eq_of_same_members _ _ <|
-          fun member => iff_of_false (hEmpty member) (hValueEmpty member)
+      · exact Or.inl <| hZF.1.eq_of_empty_l hEmpty hValueEmpty
       · have hValueNonempty : ∃ member, ℳ.mem member currentValue := by
           apply Classical.byContradiction
           intro hNoMember
@@ -315,16 +314,12 @@ theorem normalValuesDominateInputs
             predecessorValue hPredecessorValue with
           hEqual | hMember
         · simpa [hEqual] using hPredecessorValueCurrent
-        · exact hCurrentValueOrdinal.transitive
-            predecessorValue hPredecessorValueCurrent
-            predecessor hMember
+        · balance [hCurrentValueOrdinal.transitive]
       have hSubset : ℳ.MemberSubset current currentValue := by
         intro member hMember
         rcases (hSuccessor member).mp hMember with
           hMemberPredecessor | hSame
-        · exact hCurrentValueOrdinal.transitive
-            predecessor hPredecessorCurrent
-            member hMemberPredecessor
+        · balance [hCurrentValueOrdinal.transitive]
         · have hMemberEq :=
             hZF.1.eq_of_same_members member predecessor hSame
           simpa [hMemberEq] using hPredecessorCurrent
@@ -357,8 +352,7 @@ theorem normalValuesDominateInputs
           · simpa [hEqual] using hMemberValueLarger
           · have hLargerValueOrdinal :=
               hNormal.1.2 larger largerValue (hLimit.1.mem hLarger) hLargerValue
-            exact hLargerValueOrdinal.transitive
-              memberValue hMemberValueLarger member hEarlier
+            balance [hLargerValueOrdinal.transitive]
         exact (hUnion member).mpr
           ⟨largerValue, (hRange largerValue).mpr
               ⟨larger, hLarger, hLargerValue⟩,

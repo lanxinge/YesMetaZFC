@@ -148,8 +148,7 @@ theorem exists_rightInverseInjection_of_surjection_from_ordinal
         ∃ index, ℳ.mem index preimage :=
       ⟨witness, (hPreimageSemantic witness).mpr
         ⟨hWitnessSource, hWitnessPair⟩⟩
-    rcases hSourceOrdinal.wellOrder.least
-        preimage hPreimageSubset hPreimageNonempty with
+    rcases hSourceOrdinal.least_eq_l hZF.1 hPreimageSubset hPreimageNonempty with
       ⟨least, hLeastPreimage, hLeast⟩
     have hLeastData := (hPreimageSemantic least).mp hLeastPreimage
     refine ⟨least, (Formula.denote_leastPreimageValue_iff
@@ -165,24 +164,21 @@ theorem exists_rightInverseInjection_of_surjection_from_ordinal
     rcases hLeast earlier hEarlierPreimage with
       hSame | hLeastEarlier
     · have hEq :=
-        hZF.1.eq_of_same_members least earlier hSame
+        hSame
       subst earlier
-      exact hSourceOrdinal.wellOrder.linear.irrefl
-        least hLeastData.1 hEarlierLeast
+      balance [hSourceOrdinal.wellOrder.linear.irrefl, hLeastData.1]
     · have hLeastOrdinal :=
         hSourceOrdinal.mem hLeastData.1
       have hSelf :=
         hLeastOrdinal.transitive
           earlier hEarlierLeast least hLeastEarlier
-      exact hLeastOrdinal.wellOrder.linear.irrefl
-        least hSelf hSelf
+      balance [hLeastOrdinal.wellOrder.linear.irrefl]
   · intro input _ first second hFirst hSecond
     rw [Formula.denote_leastPreimageValue_iff 𝕀]
       at hFirst hSecond
-    rcases hSourceOrdinal.wellOrder.linear.compare
-        first hFirst.1 second hSecond.1 with
+    rcases hSourceOrdinal.compare_eq_l hZF.1 hFirst.1 hSecond.1 with
       hSame | hFirstSecond | hSecondFirst
-    · exact hZF.1.eq_of_same_members first second hSame
+    · exact hSame
     · exact False.elim <|
         hSecond.2.2 first hFirstSecond hFirst.2.1
     · exact False.elim <|
@@ -256,8 +252,7 @@ theorem exists_firstIndexAboveFunction
               hWitnessValue, hInputValue⟩⟩
         have hLengthOrdinal :=
           hCofinal.isNondecreasing.1.1.1
-        rcases hLengthOrdinal.wellOrder.least
-            candidates hCandidatesSubset hCandidatesNonempty with
+        rcases hLengthOrdinal.least_eq_l hZF.1 hCandidatesSubset hCandidatesNonempty with
           ⟨least, hLeastCandidate, hLeast⟩
         have hLeastData := (hCandidatesSemantic least).mp hLeastCandidate
         refine ⟨least, (Formula.denote_firstIndexAboveValue_iff
@@ -273,10 +268,9 @@ theorem exists_firstIndexAboveFunction
         rcases hLeast earlier hEarlierCandidate with
           hSame | hLeastEarlier
         · have hEq :=
-            hZF.1.eq_of_same_members least earlier hSame
+            hSame
           subst earlier
-          exact hLengthOrdinal.wellOrder.linear.irrefl
-            least hLeastData.1 hEarlierLeast
+          balance [hLengthOrdinal.wellOrder.linear.irrefl, hLeastData.1]
         · have hLeastOrdinal :=
             hLengthOrdinal.mem hLeastData.1
           have hSelf :=
@@ -289,10 +283,9 @@ theorem exists_firstIndexAboveFunction
           at hFirst hSecond
         have hLengthOrdinal :=
           hCofinal.isNondecreasing.1.1.1
-        rcases hLengthOrdinal.wellOrder.linear.compare
-            first hFirst.1 second hSecond.1 with
+        rcases hLengthOrdinal.compare_eq_l hZF.1 hFirst.1 hSecond.1 with
           hSame | hFirstSecond | hSecondFirst
-        · exact hZF.1.eq_of_same_members first second hSame
+        · exact hSame
         · exact False.elim <|
             hSecond.2.2 first hFirstSecond hFirst.2.1
         · exact False.elim <|
@@ -456,13 +449,10 @@ theorem cofinality_eq_lengthCofinality
             indexValue hIndexValueTarget
         have hIndexSelected :
             ℳ.mem index selectedIndex := by
-          rcases hLengthOrdinal.wellOrder.linear.compare
-              index hIndexLength
-              selectedIndex hSelectedIndexLength with
+          rcases hLengthOrdinal.compare_eq_l hZF.1 hIndexLength hSelectedIndexLength with
             hSame | hIndexSelected | hSelectedIndex
           · have hIndexEq :=
-              hZF.1.eq_of_same_members
-                index selectedIndex hSame
+              hSame
             subst selectedIndex
             have hValueEq :=
               hSequenceFunction.1.2
@@ -504,9 +494,7 @@ theorem cofinality_eq_lengthCofinality
         have hSelectedIndexLength :=
           hIndexSequenceFunction.output_mem_of_pairMember
             hTargetIndexSelected
-        exact hLengthOrdinal.transitive
-          selectedIndex hSelectedIndexLength
-          index hIndexSelected
+        balance [hLengthOrdinal.transitive]
   have hLengthLeTarget :=
     hLengthCofinality.eq_or_mem_of_cofinalFunctionRange
       hZF 𝕀 hTargetCofinality.isCardinal

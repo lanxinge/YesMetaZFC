@@ -364,8 +364,8 @@ universe u
 noncomputable def qs_force0_m (φ : Formula 1 4) : Formula 1 8 :=
   qs_force_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
-theorem qs_force0_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_force0_m φ).FreeClosed :=
-  qs_force_closed_l hc _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+theorem qs_force0_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_force0_m φ).FreeClosed := by
+  balance [qs_force_closed_l, Eq.refl]
 
 /-- 符号查询的语法可用于任意正文；自由闭合性只用于它的模型读法。 -/
 private theorem qs_signed_rel_l {M : Structure.{u}} {d} (φ : Formula 1 4) 

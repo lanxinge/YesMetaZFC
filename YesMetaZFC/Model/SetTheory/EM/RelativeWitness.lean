@@ -94,8 +94,7 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
   let ψ₀ : UnarySchema 0 := { code := closedₛ Formula.isOmega .newest }
   have uniq y : ψ₀.denote (⟨Fin.elim0,ρ.free⟩ : Env N 0) y ↔ y = w := by
     apply (UnarySchema.read_open _ _ (⟨Fin.elim0,ρ.free⟩ : Env N 0) y).trans
-    refine (Formula.satisfies_isOmega_iff _ _).trans ⟨fun hy => native.1.eq_of_same_members y w (fun x =>
-      ⟨hy.2 w space.1.1 x,space.1.2 y hy.1 x⟩),fun e => e.symm ▸ space.1⟩
+    refine (Formula.satisfies_isOmega_iff _ _).trans ⟨fun hy => hy.eq_l native.1 space.1,fun e => e.symm ▸ space.1⟩
   obtain ⟨l₀,wv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ₀ empty ⟨Fin.elim0,ρ.free⟩ w
     (fun i => Fin.elim0 i) uniq
   let wt : F := .app l₀ 0 empty
@@ -226,8 +225,8 @@ theorem bq_witness_elementary_l
     obtain_dep ⟨x,hx,s,sx⟩ := witness φ τ t values yes
     exact ⟨Quotient.mk _ s,x,sx,hx⟩
   have elem {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env Γ n) (τ : Env N n)
-      (par : ∀ i, V (ρ.bound i) (τ.bound i)) : Formula.satisfies ρ φ ↔ Formula.satisfies τ φ :=
-    pc_tarski_l V total mem witnesses φ closed ρ τ par
+      (par : ∀ i, V (ρ.bound i) (τ.bound i)) : Formula.satisfies ρ φ ↔ Formula.satisfies τ φ := by
+    balance [pc_tarski_l]
   refine ⟨⟨⟨?_⟩,?_⟩,@elem⟩
   · intro a b same
     obtain_dep ⟨x,xv⟩ := total a
@@ -262,9 +261,8 @@ theorem bq_relative_elementary_l
     let v := bq_realize_l z hw ord source.1 hκX hBX weak ext family bp ind sub
     Γ.Models ZF ∧ ∀ {n} (φ : Formula 1 n) (_closed : φ.FreeClosed) (ρ : Env Γ n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Wt_value_d I K bp_seed_l (v (ρ.bound i)) (τ.bound i).val) →
-      (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ) :=
-  bq_witness_elementary_l z hw ord source tr hκX hBX weak family bp ind sub native
-    (bq_relative_witness_l z hw source weak ωX native space cover)
+      (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ) := by
+  balance [bq_witness_elementary_l, bq_relative_witness_l]
 
 /-- 单点实数蓝图的标准项商是 ZFC 的全公式初等子结构。 -/
 theorem bq_singleton_elementary_l
@@ -282,9 +280,7 @@ theorem bq_singleton_elementary_l
     let v := bq_realize_l z hw ord source.1 hκX hBX weak ext family bp ind sub
     Γ.Models ZFC ∧ ∀ {n} (φ : Formula 1 n) (_closed : φ.FreeClosed) (ρ : Env Γ n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Wt_value_d I K bp_seed_l (v (ρ.bound i)) (τ.bound i).val) →
-      (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ) :=
-  bq_witness_elementary_l z hw ord source tr hκX hBX weak family bp ind sub
-    (ja_ob_zfc_l native ⟨B,weak.point⟩ cover)
-    (bq_singleton_witness_l z hw source weak single tr native cover)
+      (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ) := by
+  balance [bq_witness_elementary_l, ja_ob_zfc_l, bq_singleton_witness_l]
 
 end YesMetaZFC.SetTheory.Internal

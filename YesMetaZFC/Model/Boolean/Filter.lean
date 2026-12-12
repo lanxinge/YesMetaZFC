@@ -154,7 +154,7 @@ theorem prime_iff_l (I : Ideal_l 𝔹) : I.Prime_l ↔ I.dual_l.Maximal_l := by
       apply 𝔹.case_use (a := a)
       · rw [𝔹.meet_comm]
         exact 𝔹.le_join_left _ _
-      · exact 𝔹.le_trans (𝔹.meet_le_right _ _) (𝔹.le_join_right _ _)
+      · balance [𝔹.le_trans, 𝔹.meet_le_right, 𝔹.le_join_right]
     · exact Or.inl (by simpa only [dual_l, 𝔹.neg_neg] using ha)
 
 end Ideal_l

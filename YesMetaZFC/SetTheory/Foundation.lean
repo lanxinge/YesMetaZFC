@@ -50,12 +50,12 @@ theorem mem_irrefl_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (set 
     ⟨minimal, hMinimal, hDisjoint⟩
   have hMinimalEq : minimal = set := (hSingleton minimal).mp hMinimal
   subst minimal
-  exact hDisjoint set ((hSingleton set).mpr rfl) hSelf
+  balance [hDisjoint, ((hSingleton set).mpr rfl)]
 /-- Foundation 排除包含所有对象的全集。 -/
 theorem no_universal_set_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
     ¬ ∃ universal, ∀ value, ℳ.mem value universal := by
   rintro ⟨universal, hUniversal⟩
-  exact mem_irrefl_d hKP universal (hUniversal universal)
+  balance [mem_irrefl_d, hUniversal]
 end KP
 end SetTheory
 end YesMetaZFC

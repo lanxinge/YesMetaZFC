@@ -31,9 +31,8 @@ omit I in
 theorem ds_tail_l (hE : Extensional M) {ω i j : M.Domain} (hω : M.IsOrdinal ω)
     (hi : M.mem i ω) (hj : M.mem j ω) : ∃ k, M.mem k ω ∧ ¬ M.mem k i ∧ ¬ M.mem k j := by
   have irr x hx := hω.wellOrder.linear.irrefl x hx
-  rcases hω.wellOrder.linear.compare i hi j hj with he | hij | hji
-  · have he := hE.eq_of_same_members i j he
-    subst j
+  rcases hω.compare_eq_l hE hi hj with he | hij | hji
+  · subst j
     exact ⟨i, hi, irr i hi, irr i hi⟩
   · exact ⟨j, hj, fun h => irr j hj ((hω.mem hj).transitive i hij j h), irr j hj⟩
   · exact ⟨i, hi, irr i hi, fun h => irr i hi ((hω.mem hi).transitive j hji i h)⟩
@@ -165,8 +164,8 @@ omit I in
 theorem ds_nat_le_l (hE : Extensional M) {ω i j : M.Domain} (hω : M.IsOrdinal ω)
     (hi : M.mem i ω) (hj : M.mem j ω) : M.MemberSubset i j ↔ i = j ∨ M.mem i j := by
   refine ⟨fun h => ?_, fun h => h.elim (fun e => e ▸ (fun _ h => h)) ((hω.mem hj).transitive i)⟩
-  rcases hω.wellOrder.linear.compare i hi j hj with he | hij | hji
-  · exact Or.inl (hE.eq_of_same_members i j he)
+  rcases hω.compare_eq_l hE hi hj with he | hij | hji
+  · exact Or.inl he
   · exact Or.inr hij
   · exact (hω.wellOrder.linear.irrefl j hj (h j hji)).elim
 
@@ -304,8 +303,8 @@ theorem ds_sep_ball_l (hZF : M.Models ZF) {ω X f g i n} (hω : M.IsOmega ω)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ω (e ▸ hi)).elim
       · exact e.symm ▸ ha
       · exact fun j x hj => ha j x ((hω.isOrdinal (ZF.modelsKP hZF)).mem hi |>.transitive n hni j hj)
-    · rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn i hi with e | hni | hin
-      · exact Or.inr (Or.inl (hZF.1.eq_of_same_members n i e))
+    · rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hi with e | hni | hin
+      · exact Or.inr (Or.inl e)
       · exact Or.inr (Or.inr hni)
       · exact (ds_diff_not_agree_l I hg.1 hd hin h).elim
 
@@ -317,8 +316,8 @@ theorem ds_sep_unique_l (hZF : M.Models ZF) {ω X f g n m} (hω : M.IsOmega ω)
     exact (hxy (hg.1.2 m x y (e ▸ hx) hy)).elim
   · obtain_dep ⟨x, y, hx, hy, hxy⟩ := hd
     exact (hxy (hg.1.2 n x y (e' ▸ hx) hy)).elim
-  · rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn m hm with e | hnm | hmn
-    · exact hZF.1.eq_of_same_members n m e
+  · rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | hnm | hmn
+    · exact e
     · exact (ds_diff_not_agree_l I hg.1 hd hnm hb).elim
     · exact (ds_diff_not_agree_l I hg.1 he hmn ha).elim
 
@@ -339,7 +338,7 @@ theorem ds_dist_unique_l (hZF : M.Models ZF) {ω X D z o f g q r} (hω : M.IsOme
   obtain_dep ⟨m, hm, hr⟩ := hr
   have e := ds_sep_unique_l I hZF hω hg hn hm
   subst m
-  exact dyad_unique_l I hZF hω hD hq hr
+  balance [dyad_unique_l]
 
 /-- 数值闭球 d(f,g)≤2⁻ⁿ 恰是长度 n 的前缀一致关系。 -/
 theorem ds_dist_ball_l (hZF : M.Models ZF) {ω X D z o f g n q r} (hω : M.IsOmega ω)
@@ -410,8 +409,8 @@ theorem ds_ultrametric_l (hZF : M.Models ZF) {ω X D z o f g h p q r} (hω : M.I
       have right (hsub : M.MemberSubset m n) : Qle_d I z o r q :=
         (ds_dist_ball_l I hZF hω hz ho hd hh hm hr hqm).mpr
           (fun i x hi => (ha i x (hsub i hi)).trans (hc i x hi))
-      rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n hn m hm with e | hnm | hmn
-      · exact Or.inl (left (fun i hi => (e i).mp hi))
+      rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | hnm | hmn
+      · exact Or.inl (left ((e ▸ fun _ h => h)))
       · exact Or.inl (left (((hω.isOrdinal (ZF.modelsKP hZF)).mem hm).transitive n hnm))
       · exact Or.inr (right (((hω.isOrdinal (ZF.modelsKP hZF)).mem hn).transitive m hmn))
 
@@ -551,7 +550,7 @@ theorem cantor_compact_l (hZF : M.Models ZF) {ω D C S τ}
     (hω : M.IsOmega ω) (hD : M.IsOrdinalTwo D) (hC : M.IsFunctionSpace I C ω D)
     (hS : Fseq_space_d I ω D S) (hτ : ∀ U, M.mem U τ ↔ Open_d S C U) : Compact_d I ω C τ := by
   obtain_dep ⟨a, b, _, hd⟩ := ds_two_l hZF.1 hD
-  exact ds_binary_compact_l I hZF hω hd hC hS hτ
+  balance [ds_binary_compact_l]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -632,7 +631,7 @@ theorem baire_noncompact_cover_l (hZF : M.Models ZF) {ω B S τ}
         obtain_dep ⟨f, hf, he⟩ := ZF.exists_constantFunction hZF I (source := ω) ha
         have hfU := (((hψ a U).mp hau).2 f).mpr ⟨(hB.2 f).mpr hf, (he z a).mpr ⟨hz, rfl⟩⟩
         exact (((he z b).mp ((((hψ b U).mp hbu).2 f).mp hfU).2).2).symm)
-    exact ZF.omega_not_le_finite_l I hZF hB.1 n hn (ZF.exists_compositionInjection hZF I hF hE)
+    balance [ZF.omega_not_le_finite_l, ZF.exists_compositionInjection, hB.1]
 
 theorem baire_not_compact_l (hZF : M.Models ZF) {ω B S τ}
     (hB : Baire_d I ω B) (hS : Fseq_space_d I ω ω S)
@@ -640,7 +639,7 @@ theorem baire_not_compact_l (hZF : M.Models ZF) {ω B S τ}
   obtain_dep ⟨A, hA, hc, hn⟩ := baire_noncompact_cover_l I hZF hB hS hτ
   intro h
   obtain_dep ⟨K, hk, hKA, hcover⟩ := h A hA hc
-  exact hn K hk hKA hcover
+  balance [hn]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -768,7 +767,7 @@ theorem cantor_power_l (hZF : M.Models ZF) {ω C P} (hC : Cantor_d I ω C)
     (hP : M.IsPowerSetOf P ω) : M.Equinumerous I P C := by
   obtain_dep ⟨_, D, hD, hC⟩ := hC
   obtain_dep ⟨z, o, hzo, hd⟩ := ds_two_l hZF.1 hD
-  exact ZF.equinumerous_powerSet_functionSpace hZF I hP hd hzo hC
+  balance [ZF.equinumerous_powerSet_functionSpace]
 
 end YesMetaZFC.SetTheory.Descriptive
 

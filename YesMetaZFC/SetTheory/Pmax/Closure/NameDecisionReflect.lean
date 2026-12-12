@@ -26,8 +26,8 @@ private theorem co_name_index_delta_l {n} (ω f g L J : Term n) :
 private noncomputable def co_name_index_body_l : Formula 1 5 :=
   co_name_index_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-private theorem co_name_index_closed_l : co_name_index_body_l.FreeClosed :=
-  co_name_index_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+private theorem co_name_index_closed_l : co_name_index_body_l.FreeClosed := by
+  balance [co_name_index_m_freeClosed, Eq.refl]
 
 private noncomputable def co_name_index_core_l : Kh_form_m 5 :=
   Kh_form_m.of_formula_l co_name_index_body_l co_name_index_closed_l

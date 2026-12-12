@@ -34,17 +34,7 @@ theorem forall_prefix_formula_code_condition_delta0
     (depth formulaCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (forall_prefix_formula_code_condition depth formulaCode) := by
-  exact Formula.IsDelta0.conj
-    (Formula.IsDelta0.conj
-      (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-        RelationSymbol.membership
-        𝒂ₘ(formulaCode, ωₘ))
-      (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-        RelationSymbol.membership
-        𝒂ₘ(formulaCode, syntax_formula_code_set_term)))
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.isFormulaCodeAt
-      𝒂ₘ(depth, formulaCode))
+  balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel]
 
 noncomputable def forall_prefix_step_condition {bound free : SetContext}
     (trace index : SetTerm bound free) : SetFormula bound free :=
@@ -84,10 +74,7 @@ theorem forall_prefix_step_condition_delta0
     {bound free : SetContext}
     (trace index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (forall_prefix_step_condition trace index) := by
-  exact Formula.IsDelta0.equal
-    (trace ·ₘ index)
-    (all_codeₘ(trace ·ₘ Sₘ(index)))
+      (forall_prefix_step_condition trace index) := by balance [Formula.IsDelta0.equal, trace]
 
 noncomputable def forall_prefix_trace_body {bound free : SetContext}
     (binderCount core code trace : SetTerm (SetSort.set :: bound) free) :
@@ -144,25 +131,18 @@ theorem forall_prefix_trace_body_delta0
     Formula.LevyBound.boundedForall set_levy_bound
       binderCount stepBody
   have hValueBody : Formula.IsDelta0 set_levy_bound valueBody := by
-    exact forall_prefix_formula_code_condition_delta0
-      index (traceTwo ·ₘ index)
+    balance [forall_prefix_formula_code_condition_delta0, traceTwo]
   have hStepBody : Formula.IsDelta0 set_levy_bound stepBody := by
     exact forall_prefix_step_condition_delta0 traceTwo index
   have hValue : Formula.IsDelta0 set_levy_bound valueCondition := by
     exact Formula.IsDelta0.bounded_forall (domₘ(trace)) hValueBody
   have hStep : Formula.IsDelta0 set_levy_bound stepCondition := by
-    exact Formula.IsDelta0.bounded_forall binderCount hStepBody
+    balance [Formula.IsDelta0.bounded_forall]
   have hRight : Formula.IsDelta0 set_levy_bound
       (((trace ·ₘ numₘ(0) ≐ₘ code) ∧ₘ
           (trace ·ₘ binderCount ≐ₘ core)) ∧ₘ
         (valueCondition ∧ₘ stepCondition)) := by
-    exact Formula.IsDelta0.conj
-      (Formula.IsDelta0.conj
-        (Formula.IsDelta0.equal
-          (trace ·ₘ numₘ(0)) code)
-        (Formula.IsDelta0.equal
-          (trace ·ₘ binderCount) core))
-      (Formula.IsDelta0.conj hValue hStep)
+    balance [Formula.IsDelta0.conj, (Formula.IsDelta0.conj hValue hStep), Formula.IsDelta0.equal, trace]
   simpa [forall_prefix_trace_body, valueBody, stepBody,
     valueCondition, stepCondition] using
     Formula.IsDelta0.conj
@@ -241,9 +221,7 @@ theorem forall_prefix_code_condition_delta0
   let trace : SetTerm (SetSort.set :: bound) free := .bvar .here
   let body := forall_prefix_trace_body
     binderCountOne coreOne codeOne trace
-  have hBody : Formula.IsDelta0 set_levy_bound body := by
-    exact forall_prefix_trace_body_delta0
-      binderCountOne coreOne codeOne trace
+  have hBody : Formula.IsDelta0 set_levy_bound body := by balance [forall_prefix_trace_body_delta0]
   simpa [forall_prefix_code_condition, binderCountOne, coreOne,
     codeOne, trace, body, Formula.LevyBound.boundedExists] using
     Formula.IsDelta0.bounded_exists

@@ -21,20 +21,38 @@ noncomputable def atom (tag : Nat) (children : List Tree) : Tree :=
 
 noncomputable def run (input : Tree) : Option Tree :=
   match input with
-  | .node 0 [] => some (leaf 0)
-  | .node 1 [] => some (leaf 1)
+  | .node 0 xs => do
+    let [] := xs | none
+    return leaf 0
+  | .node 1 xs => do
+    let [] := xs | none
+    return leaf 1
   | .node 2 children => some (atom 2 children)
   | .node 3 children => some (atom 3 children)
-  | .node 4 [body] => do return .node 4 [← run body]
-  | .node 5 [left, right] => do return .node 5 [← run left, ← run right]
-  | .node 6 [left, right] => do return .node 6 [← run left, ← run right]
-  | .node 7 [left, right] => do return .node 7 [← run left, ← run right]
-  | .node 8 [left, right] => do return .node 8 [← run left, ← run right]
-  | .node 9 [body] => do return .node 9 [← run body]
-  | .node 10 [body] => do return .node 10 [← run body]
+  | .node 4 xs => do
+    let [body] := xs | none
+    return .node 4 [← run body]
+  | .node 5 xs => do
+    let [left, right] := xs | none
+    return .node 5 [← run left, ← run right]
+  | .node 6 xs => do
+    let [left, right] := xs | none
+    return .node 6 [← run left, ← run right]
+  | .node 7 xs => do
+    let [left, right] := xs | none
+    return .node 7 [← run left, ← run right]
+  | .node 8 xs => do
+    let [left, right] := xs | none
+    return .node 8 [← run left, ← run right]
+  | .node 9 xs => do
+    let [body] := xs | none
+    return .node 9 [← run body]
+  | .node 10 xs => do
+    let [body] := xs | none
+    return .node 10 [← run body]
   | .node 11 children => some (atom 11 children)
   | _ => none
-termination_by sizeOf input
+termination_by structural input
 
 noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
 
@@ -74,15 +92,13 @@ noncomputable def rules : List Rule := [constantRule 0, constantRule 1, atomRule
   unaryRule 4, binaryRule 5, binaryRule 6, binaryRule 7, binaryRule 8,
   unaryRule 9, unaryRule 10, atomRule 11]
 
-theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
+  tagged_m h rfl
 
 theorem rulesFor_zero : rulesFor rules 0 = rules := rfl
 
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+  variables_m h (by decide +kernel)
 
 theorem accept_rule (rule : Rule) (h : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :

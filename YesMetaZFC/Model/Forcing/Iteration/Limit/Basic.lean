@@ -72,6 +72,6 @@ theorem row_system_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : �
   · subst B
     have he := collapse p hp
     subst p
-    exact row_supp_empty_l J hZF hν h.empty k
+    balance [row_supp_empty_l, h.empty]
 
 end YesMetaZFC.Model.Forcing.Internal

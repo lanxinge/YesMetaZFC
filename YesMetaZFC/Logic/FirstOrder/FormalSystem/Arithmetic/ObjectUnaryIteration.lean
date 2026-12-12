@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
 
 /-! # 固定一元树构造的任意次迭代及对象证书 -/
@@ -40,9 +41,8 @@ noncomputable def rules : List Rule := [base, step]
 noncomputable def row (tag count input output : Nat) : Nat := nodeValue 0 [tag, count, input, output]
 
 private theorem head_variables (rule : Rule) (h : rule ∈ rules) :
-    ∀ i, i ∈ rule.head.variables := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl <;> decide
+    ∀ i, i ∈ rule.head.variables :=
+  variables_m h (by decide +kernel)
 
 private theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
@@ -56,11 +56,11 @@ private theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin
 theorem accept (tag count input : Nat) : Acceptance rules (row tag count input (value tag count input)) := by
   induction count with
   | zero =>
-    have h := accept_rule base (by simp [rules]) (fun i => if i.val = 0 then tag else input)
+    have h := accept_rule base (by table_mem) (fun i => if i.val = 0 then tag else input)
       (by intro premise h; exact False.elim (List.not_mem_nil h))
     simpa [base, row, value, Expr.eval] using h
   | succ count ih =>
-    have h := accept_rule step (by simp [rules])
+    have h := accept_rule step (by table_mem)
       (fun i => if i.val = 0 then tag else if i.val = 1 then count
         else if i.val = 2 then input else value tag count input) (by
           intro premise h

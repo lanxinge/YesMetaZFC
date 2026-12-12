@@ -60,7 +60,7 @@ theorem weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
     (input : SetFormula sb sf) :
     (input.weakenFree introduced).substituteMapped bs fs =
       input.substituteMapped bs (fun entry => fs (.there entry)) := by
-  exact Formula.substituteMapped_weakenFree_tail introduced bs fs input
+  balance [Formula.substituteMapped_weakenFree_tail]
 
 /-- 在空束缚上下文中先加强再抽象，不改变正文 quotation。 -/
 theorem vacuous_body {free : SetContext} (input : SetOpenFormula free) :

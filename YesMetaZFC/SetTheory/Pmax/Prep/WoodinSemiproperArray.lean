@@ -294,7 +294,7 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           exact ⟨q, hqA, (hGpSpec q w).mpr ⟨hqA, (hψPair q w).mpr hKw⟩⟩
         obtain_dep ⟨gA, hgA⟩ := hAleq
         obtain_dep ⟨gS, hgS⟩ := ZFC.surjection_bound_l I hZFC hGpFun hSurj
-        exact ZF.exists_compositionInjection hZF I hgS hgA
+        balance [ZF.exists_compositionInjection]
       have hPless : M.CardinalLess I P_α η := by
         obtain_dep ⟨fP, hfP⟩ := hPleq
         obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive μ_α hμαη)
@@ -324,7 +324,7 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         exact ⟨α, hFα.input_mem_of_pairMember hαP, hαP⟩
       have hSubF : M.IsSetFunctionFromTo I F_α κ C_fam :=
         ⟨hFα.1, hFα.2.1, fun α hα => let ⟨P, _, hαP⟩ := hFα.2.2 α hα; ⟨P, (hCfam P).mpr ⟨α, hαP⟩, hαP⟩⟩
-      exact ZFC.surjection_bound_l I hZFC hSubF hSurj
+      balance [ZFC.surjection_bound_l]
     obtain_dep ⟨ν, hνη, hPξleq⟩ := ZFC.small_union_l I hZFC hω hRegη hωη hκη hCleqκ hPξU (fun P hPC => by
       obtain ⟨α, hαP⟩ := (hCfam P).mp hPC
       have hPV := hFα.output_mem_of_pairMember hαP
@@ -476,7 +476,7 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
   have hBsubV : M.MemberSubset B_η V_η :=
     (lcoll_v_eta_equinum_l hZFC hω hωη hκ hκη hRegη hStrη hVη hColη).1
-  have hcκN : Name_d M B_η c_κ := check_name_l M (check_range_l M hZF) he₀B hcκ
+  have hcκN : Name_d M B_η c_κ := by balance [check_name_l, check_range_l]
   -- 1. 构造与 `p₀` 不相容的极大反链 `A_perp`
   let ρAp : Env M 3 := (⟨Fin.elim0, fun _ => B_η⟩ : Env M 0) |>.push B_η |>.push R_η |>.push p₀
   let φAp : UnarySchema 3 := {
@@ -544,7 +544,7 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         exact ⟨a, haAp, (hGpSpec a w).mpr ⟨haAp, (hψPair a w).mpr hKw⟩⟩
       obtain_dep ⟨gA, hgA⟩ := hApLeq
       obtain_dep ⟨gS, hgS⟩ := ZFC.surjection_bound_l I hZFC hGpFun hSurj
-      exact ZF.exists_compositionInjection hZF I hgS hgA
+      balance [ZF.exists_compositionInjection]
     have hPless : M.CardinalLess I P_α η := by
       obtain_dep ⟨fP, hfP⟩ := hPleq
       obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive μ_p hμpη)
@@ -577,7 +577,7 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       exact ⟨α, hFperp.input_mem_of_pairMember hαP, hαP⟩
     have hSubF : M.IsSetFunctionFromTo I F_perp κ C_perp :=
       ⟨hFperp.1, hFperp.2.1, fun α hα => let ⟨P, _, hαP⟩ := hFperp.2.2 α hα; ⟨P, (hCperp P).mpr ⟨α, hαP⟩, hαP⟩⟩
-    exact ZFC.surjection_bound_l I hZFC hSubF hSurj
+    balance [ZFC.surjection_bound_l]
   obtain_dep ⟨ν_p, hνpη, hKperpLeq⟩ := ZFC.small_union_l I hZFC hω hRegη hωη hκη hCperpLeqκ hKperpU (fun P hPC => by
     obtain ⟨α, hαP⟩ := (hCperp P).mp hPC
     have hPV := hFperp.output_mem_of_pairMember hαP

@@ -40,10 +40,7 @@ theorem intersection_term_spec_derives
     (intersection_eq_iff_spec (Γ := Γ) family (⋂ₘ family))
   have hSpecification := FirstOrder.Derives.imp_elim hDefinition
     (FirstOrder.Derives.assumption List.mem_cons_self)
-  exact FirstOrder.Derives.iff_elim_left hSpecification
-    (Metatheory.Derives.equality_refl
-      (T := intersection_operator_theory)
-      (Γ := set_nonempty_condition family :: Γ) (⋂ₘ family))
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 已证明的集合等式可直接提升为一元交函数项等式。 -/
 theorem intersection_term_congr_of_equality
@@ -64,8 +61,7 @@ theorem intersection_term_congr
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ ((⋂ₘ left) ≐ₘ (⋂ₘ right)) := by
   apply FirstOrder.Derives.imp_intro
-  exact intersection_term_congr_of_equality left right
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [intersection_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 源集合等式可运输一元交中的成员事实。 -/
 theorem intersection_membership_transport_of_equality
@@ -76,10 +72,7 @@ theorem intersection_membership_transport_of_equality
     Γ ⊢ₘ[T] element ∈ₘ ⋂ₘ right := by
   have hIntersectionEquality :=
     intersection_term_congr_of_equality left right hEquality
-  exact FirstOrder.Derives.iff_elim_left
-    (membership_right_iff_of_equality
-      element (⋂ₘ left) (⋂ₘ right) hIntersectionEquality)
-    hMembership
+  balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
 
 /-- 源集合等式运输一元交成员关系的蕴含形式。 -/
 theorem intersection_membership_transport
@@ -119,10 +112,8 @@ theorem unordered_pair_left_mem_derives
     unordered_pair_term_spec_derives (Γ := Γ) left right
   have hAt := pair_spec_membership_iff
     left right {left, right}ₘ left hSpecification
-  exact FirstOrder.Derives.iff_elim_right hAt
-    (FirstOrder.Derives.disj_intro_left
-      (Metatheory.Derives.equality_refl
-        (T := pairing_operator_theory) (Γ := Γ) left))
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_left,
+    Metatheory.Derives.equality_refl]
 
 /-- 规范无序对包含其右参数。 -/
 theorem unordered_pair_right_mem_derives
@@ -133,10 +124,8 @@ theorem unordered_pair_right_mem_derives
     unordered_pair_term_spec_derives (Γ := Γ) left right
   have hAt := pair_spec_membership_iff
     left right {left, right}ₘ right hSpecification
-  exact FirstOrder.Derives.iff_elim_right hAt
-    (FirstOrder.Derives.disj_intro_right
-      (Metatheory.Derives.equality_refl
-        (T := pairing_operator_theory) (Γ := Γ) right))
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_right,
+    Metatheory.Derives.equality_refl]
 
 /-- 规范无序对不等于空集。 -/
 theorem unordered_pair_term_nonempty
@@ -248,28 +237,14 @@ theorem pair_common_member_condition_iff
           (member ≐ₘ left.weakenFree SetSort.set) :: Θ ⊢ₘ[T]
             member ≐ₘ left.weakenFree SetSort.set :=
         FirstOrder.Derives.assumption List.mem_cons_self
-      have hLeft := FirstOrder.Derives.conj_elim_left
-        (FirstOrder.Derives.context_weaken_cons
-          (assumption := member ≐ₘ left.weakenFree SetSort.set)
-          hConjunction)
-      exact FirstOrder.Derives.iff_elim_right
-        (membership_right_iff_of_equality
-          (element.weakenFree SetSort.set) member
-          (left.weakenFree SetSort.set) hEquality)
-        hLeft
+      balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality,
+        FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.context_weaken_cons hConjunction]
     · have hEquality :
           (member ≐ₘ right.weakenFree SetSort.set) :: Θ ⊢ₘ[T]
             member ≐ₘ right.weakenFree SetSort.set :=
         FirstOrder.Derives.assumption List.mem_cons_self
-      have hRight := FirstOrder.Derives.conj_elim_right
-        (FirstOrder.Derives.context_weaken_cons
-          (assumption := member ≐ₘ right.weakenFree SetSort.set)
-          hConjunction)
-      exact FirstOrder.Derives.iff_elim_right
-        (membership_right_iff_of_equality
-          (element.weakenFree SetSort.set) member
-          (right.weakenFree SetSort.set) hEquality)
-        hRight
+      balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality,
+        FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.context_weaken_cons hConjunction]
 
 /-- 配对交集规格推出对应的二元交规格。 -/
 theorem pair_intersection_spec_implies_binary_intersection_spec

@@ -208,7 +208,7 @@ theorem cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
     intro x hx
     exact ⟨fun hw => ((trace x).mp (ending.1 x hw (ap x hx)).1).1,
       fun hX => contain x hX (ku x (ak x hx))⟩
-  exact keep a ak agree
+  balance [keep]
 
 /-- SH14 读原选择包，以包中的保护集调用同一个端延伸证明。 -/
 theorem cp_data_step_l {δ D a : M.Domain} {v : Fin 15 → M.Domain}

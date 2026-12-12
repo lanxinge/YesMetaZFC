@@ -51,7 +51,7 @@ private theorem cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q : W.Doma
   obtain ⟨rfl,rfl⟩ := kpair_injective_l W ac ac'
   have eb := count.2 b b' c bc bc'
   subst b'
-  exact kpair_unique_l W K.1 ab ab'
+  balance [kpair_unique_l, K.1]
 
 /-- 赋值图是可编号乘积的子集。κ 幂集足以构造所有内部完整赋值。 -/
 theorem cl_indexed_space_l (K : W.Models KP) {ω κ ν X P D j : W.Domain}

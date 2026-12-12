@@ -144,7 +144,7 @@ theorem baseAxiom {input output : SetTerm bound free} (hi : Natural h𝒩 input)
 theorem axiomCondition {input output : SetTerm bound free} (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
     Stable h𝒩 (ReducedAxiomNumber.condition input output) := disj (baseAxiom hi ho) (treeTable _ hi ho)
 
-theorem axiomTest : PureSourceHorn.UnaryAgreement h𝒩 ReducedAxiomNumber.localTest.condition :=
-  binaryTest intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.contains_successor ReducedAxiomNumber.binaryTest (axiomCondition (fvar _) (fvar _))
+theorem axiomTest : PureSourceHorn.UnaryAgreement h𝒩 ReducedAxiomNumber.localTest.condition := by
+  balance [binaryTest, axiomCondition, fvar, intrinsic_zfc_arithmetic_support.contains_successor]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceSchemas

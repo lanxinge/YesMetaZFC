@@ -12,8 +12,8 @@ variable {M : Structure.{u}}
 noncomputable def ol_cut_body_m : Formula 1 4 :=
   lr_rel_m (ol_counterexample_m (.bound 2) (.bound 1) .newest) (.bound 3) (fun i => .bound (Fin.castSucc i))
 
-theorem ol_cut_body_closed_l : ol_cut_body_m.FreeClosed :=
-  lr_rel_closed_l _ (ol_counterexample_m_freeClosed _ _ _ rfl rfl rfl) _ _ rfl (fun _ => rfl)
+theorem ol_cut_body_closed_l : ol_cut_body_m.FreeClosed := by
+  balance [lr_rel_closed_l, ol_counterexample_m_freeClosed, Eq.refl]
 
 noncomputable def ol_cut_env_l (X ω T a : M.Domain) : Env M 4 := ⟨fun i => [a,T,ω,X].get i,fun _ => a⟩
 

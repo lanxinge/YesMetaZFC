@@ -45,26 +45,24 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) w
   function symbol args output := by
     change (PureRoundTwoStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues interpretation args))) ↔ _
     exact (PureRoundTwoStage.realizes hℳ).function symbol args output
-  relation symbol args := by
-    cases symbol
-    case isTermCodeAt =>
-      cases args with | cons depth tail =>
-      cases tail with | cons code tail =>
-      cases tail
-      exact graph2_correct hℳ .term depth code
-    case isTermListCodeAt =>
-      cases args with | cons depth tail =>
-      cases tail with | cons length tail =>
-      cases tail with | cons code tail =>
-      cases tail
-      exact graph3_correct hℳ depth length code
-    case isFormulaCodeAt =>
-      cases args with | cons depth tail =>
-      cases tail with | cons code tail =>
-      cases tail
-      exact graph2_correct hℳ .formula depth code
-    all_goals
-      exact (PureRoundTwoStage.realizes hℳ).relation _ args
+  relation := by
+    refine update_m SyntaxEncode.relation_roundtrip [.isTermCodeAt, .isTermListCodeAt, .isFormulaCodeAt]
+      (PureRoundTwoStage.realizes hℳ).relation ?_ ?_
+    · rfl
+    · refine ⟨?_, ?_, ?_⟩ <;> intro args
+      · cases args with | cons depth tail =>
+        cases tail with | cons code tail =>
+        cases tail
+        balance [graph2_correct]
+      · cases args with | cons depth tail =>
+        cases tail with | cons length tail =>
+        cases tail with | cons code tail =>
+        cases tail
+        balance [graph3_correct]
+      · cases args with | cons depth tail =>
+        cases tail with | cons code tail =>
+        cases tail
+        balance [graph2_correct]
 
 theorem satisfaction (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
     (args : Values (E hℳ).model.Carrier parameters) :
@@ -109,6 +107,6 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (E hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureRoundTwoStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+  balance [transfer_regraph, PureRoundTwoStage.realizes, realizes]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSyntaxStage

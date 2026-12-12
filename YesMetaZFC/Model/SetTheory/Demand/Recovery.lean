@@ -81,7 +81,7 @@ theorem td_two_graph_recovery_l
     fun i hi => ((node.2.2.1.2 i).mp hi).imp fun x hx => ⟨range.2 i x hx,hx⟩⟩
   have allSeen q (hq : M.mem q a ∨ M.mem q b ∨ q = p) : ∃ v, M.mem v n ∧ Rd_entry_d v q r' := by
     obtain_dep ⟨i,hi,_,point⟩ := (values q).mp hq
-    exact seen i q ((hm i).mpr (Or.inl hi)) point
+    balance [seen, ((hm i).mpr (Or.inl hi))]
   obtain_dep ⟨_,_,suba,subb,point,first,z',hz',last,second⟩ :=
     td_node_recover_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (KP.mem_irrefl_d (ZF.modelsKP hZF))
       he hk hn (fn0_function_l (ZF.modelsKP hZF) newType.tuple) newRoot newLast labels node

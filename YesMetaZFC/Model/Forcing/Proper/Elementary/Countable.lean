@@ -59,7 +59,7 @@ theorem smem_function_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
     obtain_dep ⟨p, hp, hpF⟩ := hab
     have hc x (hx : x = a ∨ x = b) : M.mem x X := by
       obtain_dep ⟨v, hv, hxv⟩ := (kpair_union_l M hp x).mpr hx
-      exact hX v (hX p (hX F.val F.property p hpF) v hv) x hxv
+      balance [hX, (hX p (hX F.val F.property p hpF) v hv)]
     exact ⟨hc a (Or.inl rfl), hc b (Or.inr rfl)⟩
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · intro p hp

@@ -42,13 +42,11 @@ private theorem countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjecti
   have hZeq : Z = η.bound 0 := hE.1.eq_of_same_members _ _
     (fun x => (hZ x).trans (ng_value_l O hZF hU hμ (hη 0) x).symm)
   subst Y Z
-  have hωe : E.IsOmega (g ω) := image_omega_l (hEN := hE.1) g hinj hmem hZF
-    (internal_foundation_l O hZF hU) hω (fun A => KP.difference_exists_d (ZF.modelsKP hE) A (g ω))
+  have hωe : E.IsOmega (g ω) := by balance [image_omega_kp_l, hZF, ZF.modelsKP]
   have heω : g ω = η.bound 3 := qval_unique_l (hval ω w hw) (hη 3)
   have heχ : g χ = η.bound 2 := qval_unique_l (hval χ v hv) (hη 2)
   have hωη : E.IsOmega (η.bound 3) := heω ▸ hωe
-  have hωeq : ω' = η.bound 3 := hE.1.eq_of_same_members _ _
-    (fun x => ⟨hω'.2 (η.bound 3) hωη.1 x, hωη.2 ω' hω'.1 x⟩)
+  have hωeq : ω' = η.bound 3 := hω'.eq_l hE.1 hωη
   subst ω'
   apply (hsub_sat_l J hE.1 η (.bound 3) (.bound 2) (.bound 1) .newest).mpr
   change Hsub_d J (η.bound 3) (η.bound 2) (η.bound 1) (η.bound 0)

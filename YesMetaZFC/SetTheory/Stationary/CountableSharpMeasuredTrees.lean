@@ -57,7 +57,7 @@ theorem cr_sharp_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
     towers.pair,towers.words,towers.positive,towers.negative,towers.countable,towers.measures,towers.specified,?_,exactness⟩
   obtain_dep ⟨K,tc⟩ := ZF.tc_exists_l I Z A
   obtain_dep ⟨w,V,hw₀,wκ,regκ,strκ,rκ,_⟩ := seq.woodin o κ row
-  have wω := Z.1.eq_of_same_members w ω (fun x => ⟨hw₀.2 ω hw.1 x,hw.2 w hw₀.1 x⟩)
+  have wω := hw₀.eq_l Z.1 hw
   subst w
   have wα := regα.isCardinal.1.transitive κ κα ω wκ
   have wV := ZF.v_ordinal_mem_l I Z rκ wκ

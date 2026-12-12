@@ -211,7 +211,7 @@ theorem Er_code_d.copy_l
     er_copy_measure_l hZF (A := A) (A' := A') (B := B) (B' := B') hω mx my map ext agree agree' hn hnm space hdd hdy hdy' dc ec
       (fn0_function_l (ZF.modelsKP hZF) fi) (fn0_function_l (ZF.modelsKP hZF) fi') id id' rt rt'
       hf hbb value value' unique bounded bounded' measure measure' maps
-  have py : Rf_ext_d I Y S := copy.extensional_l hZF hω parent parent' px
+  have py : Rf_ext_d I Y S := by balance [copy.extensional_l hZF]
   have collection' := (sc_collection_iff_l I hZF hω parent parent'
     (px.native_l I parent.2.1) (py.native_l I parent'.2.1) copy).mp collection
   have small₀ := small n m d y hn hnm space hdy

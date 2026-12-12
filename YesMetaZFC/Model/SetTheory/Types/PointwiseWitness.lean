@@ -68,8 +68,7 @@ set_predicate Pe_atom_formula_d / pe_atom_m (p F G) in M satisfies pe_atom_read_
 
 @[simp] theorem pe_atom_closed_l {d} (e : Bool) (p F G : Term d)
     (hp : p.freeSupport = []) (hF : F.freeSupport = []) (hG : G.freeSupport = []) :
-    (pe_atom_m e p F G).FreeClosed :=
-  pe_atom_m_freeClosed e p F G hp hF hG
+    (pe_atom_m e p F G).FreeClosed := by balance [pe_atom_m_freeClosed]
 
 theorem pe_atom_sat_l (hE : Extensional M) {d} (ρ : Env M d) (e : Bool) (p F G : Term d) :
     Formula.satisfies ρ (pe_atom_m e p F G) ↔ ∃ x y,
@@ -168,7 +167,7 @@ theorem Pe_repr_d.update_l {b D X R a i g a'} (h : Pe_repr_d I b D X R a)
   intro j f hj hf
   rcases (ha.2 j f).mp hf with ⟨_, rfl⟩ | ⟨_, hf⟩
   · exact hg
-  · exact h j f hj hf
+  · balance [h]
 
 theorem Pe_assign_d.value_l {b D X R a f p i g x} (h : Pe_assign_d I b D X R a f p)
     (ext : Rf_ext_d I X R) (ha : M.IsSetFunction I a) (hf : M.IsSetFunction I f) (hi : M.mem i b) (hg : M.PairMember I i g a) :
@@ -215,8 +214,8 @@ theorem pe_sat_atom_l (hZF : M.Models ZF) {ω b D X R E F n H r z i j a p g l x 
   have hjy := (he.value_l I ext ((hE a).mp ha).1 ((hE f).mp hf).1 (hB.operands_l I hc hs).2 hjl).mpr hy
   apply (pe_sat_value_l I hZF ext hF hB ((hF.2.1.2.2 r).mpr ⟨z, hc⟩) hE ha hf he).trans
   cases e
-  · exact ssat_rel_l I hZF hF hH hc hs hE hf hix hjy
-  · exact ssat_eq_l I hZF hF hH hc hs hE hf hix hjy
+  · balance [ssat_rel_l]
+  · balance [ssat_eq_l]
 
 theorem pe_sat_nor_l (hZF : M.Models ZF) {ω b D X R E F n H r z i j a p}
     (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F)
@@ -386,7 +385,7 @@ theorem pe_state_append_l (hZF : M.Models ZF) {ω b t F n k m G T l v J z}
       exact ⟨z, hg.root, (he i z).mpr (Or.inr ⟨eq, rfl⟩)⟩
   · rcases (he r u).mp hu with hu | ⟨rfl, rfl⟩
     · exact (h.2.2 c X R D E context r u hu).extend_l I hZF h.1 hg (h.2.1.output_mem_of_pairMember hu)
-    · exact hz c X R D E context
+    · balance [hz]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -440,8 +439,8 @@ theorem pe_atom_step_l (hZF : M.Models ZF) {ω b t F n m G r z i j σ}
     exact eqv.mp (ex ▸ ey ▸ hh)
   have old : Ssat_d I X R E F n r f ↔ if e then x = y else M.PairMember I x y R := by
     cases e
-    · exact ssat_rel_l I hZF hF hH hc hs hE hf hix hjy
-    · exact ssat_eq_l I hZF hF hH hc hs hE hf hix hjy
+    · balance [ssat_rel_l]
+    · balance [ssat_eq_l]
   exact old.trans (new.trans value).symm
 
 theorem pe_nor_step_l (hZF : M.Models ZF) {ω b t F n m G r c i j u v}

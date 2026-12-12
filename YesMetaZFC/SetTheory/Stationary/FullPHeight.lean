@@ -105,7 +105,7 @@ theorem fe_ordinal_collapse_identity_l {U f : E.Domain} (collapse : Fn0_d C U f)
       have DB := (fe_ordinal_map_pred_l hZFC hω limit rank carrier order generic e inj full quot map βB hD).mpr ⟨α,αβ,αD⟩
       exact ⟨D,hD,DB,(comp.value_l map.1 collapse αD).mp αy⟩
   intro β B x βB Bx
-  exact fe_recursion_identity_l hE trans comp.1 equation β x ((comp.value_l map.1 collapse βB).mpr Bx)
+  balance [fe_recursion_identity_l, comp.1, ((comp.value_l map.1 collapse βB).mpr Bx)]
 
 /-- 每个 β<m 的规范副本在实际坍塌中恰为 check(β)。 -/
 theorem fe_ordinal_collapse_value_l {U f : E.Domain} (collapse : Fn0_d C U f)
@@ -135,8 +135,7 @@ theorem fe_collapse_ordinals_l {U f : E.Domain} (collapse : Fn0_d C U f) (graph 
     exact fe_ordinal_collapse_identity_l hZFC hω limit rank carrier order generic hE e inj full quot map
       collapse graph β B x βB Bx ▸ hx
   · intro β r hβ hr copy B x rB Bx
-    exact fe_ordinal_collapse_value_l hZFC hω limit rank carrier order generic hE e inj full quot map
-      collapse graph hβ hr copy rB Bx
+    balance [fe_ordinal_collapse_value_l]
 
 omit map in
 /-- 实际坍塌对应把任意低序数副本识别为同一个规范旧序数。 -/
@@ -184,11 +183,8 @@ theorem fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardina
   have limit := regular.isLimitOrdinal
   have ordinals := (fe_collapse_ordinals_l hZFC hω limit rank carrier order generic hE e inj full quot
     iso.function iso.graph_l).1
-  have hEm : E.IsOrdinal (e m) := by
-    let ρ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
-    exact (KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l e ρ) .newest).mp
-      ((delta0_image_l e inj full (KP.ord0_delta_l .newest) ρ).mp
-        ((KP.ord0_sat_l (ZF.modelsKP Z) ρ .newest).mpr limit.1))
+  have hEm : E.IsOrdinal (e m) :=
+    (image_ordinal_kp_iff_l e inj full (ZF.modelsKP Z) (ZF.modelsKP hE)).mp limit.1
   obtain_dep ⟨k,hk⟩ := ft_image_total_l Z order generic m
   obtain_dep ⟨W,hW⟩ := ft_image_total_l Z order generic V
   obtain_dep ⟨target,trans,_,_⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW
@@ -209,8 +205,7 @@ theorem fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardina
 theorem fe_p_height_l (measurable : Measurable_d I m) :
     ∀ x, E.mem x U ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
   have fj := measurable_fully_jonsson_l hZFC hω measurable
-  exact fe_p_height_cofinal_l hZFC hω rank carrier order generic hE e inj full quot iso
-    fj.2.1 fj.2.2.1 fj.2.2.2.1 (ft_jonsson_measurable_l hZFC hω measurable)
+  balance [fe_p_height_cofinal_l, ft_jonsson_measurable_l, fj.2.1, fj.2.2.1, fj.2.2.2.1]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_FullPHeight

@@ -104,7 +104,7 @@ theorem tr_roles_last_l (hE : Extensional M) {k l f q} (hs : M.SuccessorOf l k)
     exact ⟨fun i j p hi => h i j p ((hs i).mpr (Or.inl hi)), h k l q hs.predecessor_mem hs hq⟩
   · rintro ⟨h, tag⟩ i j p hi hj hp
     rcases (hs i).mp hi with hi | hi
-    · exact h i j p hi hj hp
+    · balance [h]
     · have eq := hE.eq_of_same_members i k hi; subst i
       have eq := hj.eq hE hs; subst j
       exact (hf.2 l q p hq hp) ▸ tag
@@ -137,7 +137,7 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
         (Satisfies_d I ω c a f ↔ Tr_roles_d I k f) := by
   -- 内部自然数的零／后继分类用于选择固定语法模板，不枚举外部自然数。
   obtain_dep ⟨Ω, hΩ, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
-  have eq := hZF.1.eq_of_same_members Ω ω (fun x => ⟨hΩ.2 ω hω.1 x, hω.2 Ω hΩ.1 x⟩)
+  have eq := hΩ.eq_l hZF.1 hω
   subst Ω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj

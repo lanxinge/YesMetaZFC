@@ -67,8 +67,7 @@ theorem It_tree_d.ja_enum_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
     (cx : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X₀ ω) :
     ∃ E', Ja_enum_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω ω Q E' := by
   obtain_dep ⟨Z, ι, count, cover⟩ := it_countable_cover_l hZFC tree mx cx
-  exact YesMetaZFC.SetTheory.LargeCardinal.ja_enum_l
-    (ZFC.models_zf_l hZFC) tree.omega tree.diagram count cover
+  balance [YesMetaZFC.SetTheory.LargeCardinal.ja_enum_l, ZFC.models_zf_l, tree.omega, tree.diagram]
 
 /-! owner 与逐行枚举的第一次真正接合。
 
@@ -285,8 +284,7 @@ theorem It_cone_d.owner_code_front_auto_l
     intro j hj k
     simpa only [slot] using
       (count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
-  exact It_cone_d.owner_code_front_countable_l hZF0 diagram inside en cone
-    transitive hA branch count slot replete
+  balance [It_cone_d.owner_code_front_countable_l]
 
 /-! 三段运输的相容性。`direct` 是树上两步 map 的复合图，左右两段由
 同一个 cone 的 owner embedding 产生；`It_comp_d.assoc_l` 因而给出直接 map
@@ -302,7 +300,7 @@ theorem It_cone_d.owner_transport_assoc_l
     It_comp_d h w u := by
   have left := It_embedding_d.comp_l hZF0 diagram inside cone.toIt_embedding_d hf hu hv
   have middle := It_embedding_d.comp_l hZF0 diagram inside cone.toIt_embedding_d hg hv hw
-  exact It_comp_d.assoc_l direct middle left
+  balance [It_comp_d.assoc_l]
 
 /-! 允许在外部使用显式选择时，从内部 `Smap_d` 图读取 host 值。
 `value_l` 保留图成员性和目标成员性，后续 Bk system 可直接消费这个 section。 -/

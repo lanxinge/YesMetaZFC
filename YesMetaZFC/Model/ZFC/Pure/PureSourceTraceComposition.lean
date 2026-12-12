@@ -96,7 +96,7 @@ theorem insert (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   intro point hp
   rcases (hExtended point).mp hp with rfl | h
   · exact hNatural
-  · exact trace_row_natural h𝒩 hTraceBound h
+  · balance [trace_row_natural]
 
 /-- 收集固定语法参数列的轨迹；每份轨迹自身可以外部非有限。 -/
 theorem collect (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

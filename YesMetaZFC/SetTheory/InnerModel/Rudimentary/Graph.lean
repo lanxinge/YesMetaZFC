@@ -62,14 +62,14 @@ theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y 
   have image (k : Ri_sym) := (ri_image_sat_l hKP ρ k x y w).trans
     (ri_image_value_l k (x.eval ρ) (y.eval ρ) (z.eval ρ) (w.eval ρ))
   cases k with
-  | pair => exact pair0_sat_l hKP.1 ρ w x y
+  | pair => balance [pair0_sat_l, hKP.1]
   | prod => exact image .prod
   | mid => exact image .mid
   | last => exact image .last
   | range => exact image .range
   | mem => exact image .mem
   | fibers => exact image .fibers
-  | fiber => exact rd_fiber0_sat_l hKP.1 ρ x y w
+  | fiber => balance [rd_fiber0_sat_l, hKP.1]
   | diff =>
     rw [rd_graph_m, rd_diff_graph_sat_l, Rd_diff_bounds_d]
     exact ⟨fun ⟨h, g⟩ t => ⟨fun ht => ⟨h t ht, (g t (h t ht)).mp ht⟩,

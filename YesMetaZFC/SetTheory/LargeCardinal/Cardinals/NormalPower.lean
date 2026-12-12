@@ -42,7 +42,7 @@ theorem nm_power_ultra_l {ω κ U n D W : M.Domain} (hw : M.IsOmega ω) (hκ : M
       exact ⟨C,(pow C).mpr ⟨fun s hs => ad s ((hC s).mp hs).1,K,hK,fun s hs hi =>
         (hC s).mpr ⟨p s (hs.mono_target_l kh) hi,q s (hs.mono_target_l kj) hi⟩⟩,
         fun s hs => ((hC s).mp hs).1,fun s hs => ((hC s).mp hs).2⟩
-  refine FilterZF.maximal_of_decides_d kp filter ?_ ?_
+  refine_balance [FilterZF.maximal_of_decides_d]
   · intro B hB
     obtain_dep ⟨_,H,hH,hp⟩ := (pow B).mp hB
     obtain_dep ⟨s,fs,si⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hH

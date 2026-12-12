@@ -108,8 +108,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 noncomputable def ts_template_m : Formula 1 8 :=
   ts_below_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-theorem ts_template_closed_l : ts_template_m.FreeClosed :=
-  ts_below_closed_l _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+theorem ts_template_closed_l : ts_template_m.FreeClosed := by balance [ts_below_closed_l, Eq.refl]
 
 noncomputable abbrev Ts_program_d (ω n b : M.Domain) (σ : Fin 7 → M.Domain) (a z : M.Domain) : Prop :=
   Tt_packed_d hZF ω n ts_template_m 6 b σ a z
@@ -303,7 +302,7 @@ theorem ts_subtype_realized_l {ω n κ τ m U w b a z : M.Domain} (hω : M.IsOme
     Ts_subtype_d ω n κ τ m U w b σ z t ↔ M.MemberSubset n m ∧ Ts_real_d hZF ω δ n s m V W w η := by
   constructor
   · rintro ⟨_, _, q, code, hq⟩
-    exact (code.read_l hZF hω prog hY model type hκ hτ hτκ hm hA small pool).mp hq
+    balance [Iff.mp _ hq, code.read_l]
   · intro real
     obtain_dep ⟨q, _, code⟩ := prog.query_exists_l hZF type.pool
       (ts_parameters_rank_l hZF hω prog.finite hm hκ hτ hτκ hB constants hA small pool sub)
@@ -333,8 +332,7 @@ set_predicate Ts_values_formula_d / ts_values_m (Y p v₀ v₁ v₂ v₃ v₄ v�
     (hY : Y.freeSupport = []) (hp : p.freeSupport = []) (h₀ : v₀.freeSupport = [])
     (h₁ : v₁.freeSupport = []) (h₂ : v₂.freeSupport = []) (h₃ : v₃.freeSupport = [])
     (h₄ : v₄.freeSupport = []) (h₅ : v₅.freeSupport = []) (h₆ : v₆.freeSupport = []) :
-    (ts_values_m Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆).FreeClosed :=
-  ts_values_m_freeClosed Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆ hY hp h₀ h₁ h₂ h₃ h₄ h₅ h₆
+    (ts_values_m Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆).FreeClosed := by balance [ts_values_m_freeClosed]
 
 set_predicate Ts_compile_formula_d / ts_compile_m (ω n a σ:7) in M using hZF.1 satisfies ts_compile_read_l :=
   ⟪∀ η Y c R f g v₀ v₁ v₂ v₃ v₄ v₅ v₆,
@@ -350,8 +348,8 @@ set_predicate Ts_compile_formula_d / ts_compile_m (ω n a σ:7) in M using hZF.1
 
 @[simp] theorem ts_compile_closed_l {d} (ω n a : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (ha : a.freeSupport = [])
-    (hσ : ∀ j, (σ j).freeSupport = []) : (ts_compile_m ω n a σ).FreeClosed :=
-  ts_compile_m_freeClosed ω n a σ hw hn ha hσ
+    (hσ : ∀ j, (σ j).freeSupport = []) : (ts_compile_m ω n a σ).FreeClosed := by
+  balance [ts_compile_m_freeClosed]
 
 noncomputable def Ts_compile_d (ω n a : M.Domain) (σ : Fin 7 → M.Domain) : Prop :=
   ∀ η Y c R f g (model : Smem_d I c Y R) (ρ : Env (smdl_structure_l I (R := R) model.1.2.1) 7),
@@ -651,7 +649,7 @@ theorem ts_names_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n κ τ m w v
       Ts_names_d (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (w.eval ρ)
         (Fin.cases (v₀.eval ρ) (Fin.cases (v₁.eval ρ) (Fin.cases (v₂.eval ρ) (Fin.cases (v₃.eval ρ)
           (Fin.cases (v₄.eval ρ) (Fin.cases (v₅.eval ρ) (fun _ => v₆.eval ρ))))))) := by
-  exact ts_names_read_l hE ρ ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆
+  balance [ts_names_read_l]
 
 variable (hKP : M.Models KP) in
 set_predicate Ts_query_check_d / ts_query_m (ω n κ τ m U w b z q σ:7) in M using hKP, hKP.1
@@ -688,8 +686,7 @@ set_predicate Ts_subtype_check_d / ts_subtype_m (ω n κ τ m U w b z u σ:7) in
 theorem ts_subtype_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d) :
     Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ) ↔ Ts_subtype_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (U.eval ρ) (w.eval ρ) (b.eval ρ)
-      (fun j => (σ j).eval ρ) (z.eval ρ) (u.eval ρ) := by
-  exact ts_subtype_read_l hKP ρ ω n κ τ m U w b z u σ
+      (fun j => (σ j).eval ρ) (z.eval ρ) (u.eval ρ) := by balance [ts_subtype_read_l]
 
 end YesMetaZFC.SetTheory.Internal
 

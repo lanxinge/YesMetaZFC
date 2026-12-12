@@ -99,8 +99,7 @@ theorem lcoll_nice_set_val_l {M : Structure.{u}} {B R z e₀ X τ : M.Domain}
     {A : (extension_l M hZF B R z G).Domain} (hA : Qval_d M B R z G τ A) :
     (extension_l M hZF B R z G).MemberSubset A (e X) ∧
       ∀ a, M.mem a X → ((extension_l M hZF B R z G).mem (e a) A ↔
-        ∃ s q, Check_d M e₀ a s ∧ Entry_d M s q τ ∧ G q) :=
-  lcoll_nice_sub_val_l O hZF hG e hi he hv hNice hA
+        ∃ s q, Check_d M e₀ a s ∧ Entry_d M s q τ ∧ G q) := by balance [lcoll_nice_sub_val_l]
 
 /-- 在 `G_δ = G_α × H_tail` 因子分解下，`B_α` 里的集合好名称于两扩张求值一致。 -/
 theorem lcoll_nice_set_factor_l {M : Structure.{u}} (hZFC : M.Models ZFC)
@@ -130,9 +129,7 @@ theorem lcoll_nice_set_factor_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     (hNice : Lcoll_nice_set_d M e₀ X B_α τ)
     (hSδ : Qval_d M B_δ R_δ B_δ G_δ τ S_δ)
     (hSα : Qval_d M B_α R_α B_α G_α τ S_α) :
-    φ S_δ = e_T S_α :=
-  lcoll_nice_sub_factor_l hZFC O_δ O_α hGδ hGα hExtT φ hφ hSurj e_δ hi_δ he_δ hv_δ
-    e_α hi_α he_α hv_α e_T he_T φ_grd hAgree hSubB hNice hSδ hSα
+    φ S_δ = e_T S_α := by balance [lcoll_nice_sub_factor_l]
 
 /-- 若 `δ` 为极限序数且 `a ∈ V_δ`，则单元集 `{a}` 仍在 `V_δ` 中。 -/
 theorem lcoll_v_singleton_mem_l {M : Structure.{u}} (hZF : M.Models ZF) {δ V a sa : M.Domain}
@@ -161,7 +158,7 @@ theorem lcoll_v_pair_mem_l {M : Structure.{u}} (hZF : M.Models ZF) {δ V a b p :
   have hPV := ZF.v_product_mem_l I hZF hV hLim hsaV hsbV hP
   have hpP : M.mem p P := (hP p).mpr ⟨a, (hsa a).mpr rfl, b, (hsb b).mpr rfl,
     (nset_kpair_iff_l hZF.1 I p a b).mpr hp⟩
-  exact v_transitive_l I hV P hPV p hpP
+  balance [v_transitive_l]
 
 /-- 在强不可达基数 `η` 处，任意 `a ∈ V_η` 的规范名称 `Check_d M e₀ a s` 仍落入 `V_η`。 -/
 theorem lcoll_check_set_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
@@ -263,8 +260,7 @@ theorem lcoll_check_set_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨v, hCv⟩ := I.total y p
     have hKy := (nset_kpair_iff_l hZF.1 I v y p).mp hCv
     exact ⟨y, hy, v, hCv, (hFspec v).mpr ⟨(hP v).mpr ⟨y, hy, p, hpt, hCv⟩, y, p, u, hKy, hu, hKp⟩⟩
-  exact lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη htSub
-    (nset_card_lt_of_surj_l hZFC hRegη hFfun hFsurj hxLess)
+  balance [lcoll_small_sub_v_eta_l, nset_card_lt_of_surj_l]
 
 /-- `X ∈ V_η` 的情况下，任何在 `B_η` 扩张中成立 `S' ⊆ e_η(X)` 的集合都可回拉为
     落入 `V_η` 的 `Lcoll_nice_set_d M e₀ X B_η` 名称。 -/
@@ -363,11 +359,11 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hDaSpec q : M.mem q D_a ↔ M.mem q B_η ∧ q ≠ B_η ∧ Mem_force_d M B_η R_η B_η q c_a σ₀ :=
       (hDa q).trans (and_congr_right fun _ => hφD q)
     obtain_dep ⟨A_a, hAaSub, hAaAnti, hAaMax⟩ := antichain_subset_l hZFC O D_a
-    have hAaLess : M.CardinalLess I A_a η := lcoll_eta_cc_l hZFC hω hωη hκ hκη hRegη hStrη hVη hCol hAaAnti
+    have hAaLess : M.CardinalLess I A_a η := by balance [lcoll_eta_cc_l]
     have hAaV : M.mem A_a V_η := lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη
       (fun q hq => hBsubV q ((hDaSpec q).mp (hAaSub q hq)).1) hAaLess
     have haV := v_transitive_l I hVη X hXV a ha
-    have hc_aV : M.mem c_a V_η := lcoll_check_set_v_mem_l hZFC hω hωη hRegη hStrη hVη he₀ a c_a haV hc_a
+    have hc_aV : M.mem c_a V_η := by balance [lcoll_check_set_v_mem_l]
     obtain_dep ⟨sc, hsc⟩ := KP.exists_singleton hKP c_a
     obtain_dep ⟨Prod_a, hProd_a⟩ := ZF.exists_cartesianProduct hZF I sc A_a
     have hscV := lcoll_v_singleton_mem_l hZF hVη hRegη.isLimitOrdinal hc_aV hsc
@@ -403,7 +399,7 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hFsSub : M.IsSetFunctionFromTo I F_s X C_fam :=
       ⟨hFs.1, hFs.2.1, fun a ha => let ⟨P, _, haP⟩ := hFs.2.2 a ha
         ⟨P, (hCfam P).mpr ⟨a, haP⟩, haP⟩⟩
-    exact ZFC.surjection_bound_l I hZFC hFsSub hFsSurj
+    balance [ZFC.surjection_bound_l]
   obtain_dep ⟨fCX, hfCX⟩ := hCleqX
   obtain ⟨fXμ', hfXμ'⟩ := hXleqμ
   obtain ⟨fCμ, hfCμ⟩ := ZF.exists_compositionInjection hZF I hfCX hfXμ'
@@ -640,12 +636,12 @@ theorem rt_name_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
       refine and_congr Iff.rfl (and_congr ?_ ?_)
       · rw [Formula.satisfies_forallMem_iff]
         refine forall_congr' fun w => imp_congr_right fun _ => ?_
-        exact hQsat ((ρ.push x).push w) .newest (.bound 3) (.bound 2) rfl rfl
+        balance [hQsat, Eq.refl]
       · rw [Formula.satisfies_forallMem_iff]
         refine forall_congr' fun w => imp_congr_right fun _ => ?_
         rw [Formula.satisfies_forallMem_iff]
         refine forall_congr' fun a => imp_congr_right fun _ => ?_
-        exact hQsat (((ρ.push x).push w).push a) .newest (.bound 4) (.bound 3) rfl rfl
+        balance [hQsat, Eq.refl]
     have hAll := ZF.mem_ind_l M hZF I φ ρ (fun x ih => (hφ x).mpr (by
       refine ⟨fun hxW hxName => ⟨hxW, ?_⟩,
         fun w hwx => ((hφ w).mp (ih w hwx)).1,
@@ -912,12 +908,12 @@ theorem rt_eq_force_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
     refine and_congr Iff.rfl (and_congr ?_ ?_)
     · rw [Formula.satisfies_forallMem_iff]
       refine forall_congr' fun w => imp_congr_right fun _ => ?_
-      exact hQsat ((ρ.push x).push w) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) rfl rfl rfl rfl
+      balance [hQsat, Eq.refl]
     · rw [Formula.satisfies_forallMem_iff]
       refine forall_congr' fun w => imp_congr_right fun _ => ?_
       rw [Formula.satisfies_forallMem_iff]
       refine forall_congr' fun a => imp_congr_right fun _ => ?_
-      exact hQsat (((ρ.push x).push w).push a) .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6) rfl rfl rfl rfl
+      balance [hQsat, Eq.refl]
   have hAll := ZF.mem_ind_l M hZF I φ ρ (fun x ih => (hφ x).mpr (by
     refine ⟨fun hxW hxM y hyW hyM q hqB hqEq => ⟨hxW, hyW, hW B.val B.property q hqB, ?_⟩,
       fun w hwx => ((hφ w).mp (ih w hwx)).1,
@@ -1067,7 +1063,7 @@ theorem rt_extension_embed_l {M : Structure.{u}} (hZF : M.Models ZF)
       have hsbW := trans_entry_l hW t.property hsb
       have hsN := (rt_name_iff_l hZF hW nx hWZF (B := B_N) (t := ⟨s, hsbW.1⟩)).mp (name_entry_l M htM hsb).1
       obtain_dep ⟨xN, hxN⟩ := name_value_l (R := R_N) (z := z_N) (U := G_N) hsN
-      have hxEq : ι xN = y := qval_unique_l (hιQval ⟨s, hsbW.1⟩ (name_entry_l M htM hsb).1 xN hxN) hsy
+      have hxEq : ι xN = y := by balance [qval_unique_l, hιQval, (name_entry_l M htM hsb).1]
       exact ⟨xN, (qval_mem_l hON hWZF hGN htN).mpr
         ⟨⟨s, hsbW.1⟩, ⟨b, hsbW.2⟩, (rt_entry_iff_l hW nx ⟨s, hsbW.1⟩ ⟨b, hsbW.2⟩ t).mpr hsb, hbG, hxN⟩, hxEq⟩
     · rintro ⟨x, hxa, rfl⟩

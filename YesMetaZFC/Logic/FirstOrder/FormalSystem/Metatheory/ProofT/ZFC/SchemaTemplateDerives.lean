@@ -32,8 +32,8 @@ noncomputable def condition {bound free : SetContext} (tag : SetTerm bound free)
 
 theorem condition_delta0 {bound free : SetContext} (tag : SetTerm bound free)
     (inputs : Fin 3 → SetTerm bound free) (output : SetTerm bound free) :
-    Formula.IsDelta0 set_levy_bound (condition tag inputs output) :=
-  ObjectTreeTemplate.graph_delta0 program tag inputs output
+    Formula.IsDelta0 set_levy_bound (condition tag inputs output) := by
+  balance [ObjectTreeTemplate.graph_delta0]
 
 @[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext}
     (tag : SetTerm sb sf) (inputs : Fin 3 → SetTerm sb sf) (output : SetTerm sb sf)
@@ -79,14 +79,13 @@ theorem negative (kind : Kind) (inputs : Fin 3 → Nat) (output : Nat)
   apply ObjectTreeTemplate.graph_negative intrinsic_zfc_certificate_core
   intro entry hEntry hTag
   rw [shape_of_tag kind entry hEntry hTag]
-  exact kind.shape.negative intrinsic_zfc_certificate_core inputs output h
+  balance [kind.shape.negative intrinsic_zfc_certificate_core]
 
 theorem positive_at_tree (kind : Kind) (inputs : Fin 3 → Tree) (output : Tree)
     (h : build kind inputs = output) :
     Derives intrinsic_zfc_theory []
-      (condition (numₘ(kind.tag)) (fun i => tree (inputs i)) (tree output)) :=
-  ObjectTreeTemplate.graph_positive program kind.tag _ _ kind.shape (program_entry kind)
-    (kind.shape.positive_at_tree inputs output h)
+      (condition (numₘ(kind.tag)) (fun i => tree (inputs i)) (tree output)) := by
+  balance [ObjectTreeTemplate.graph_positive, program_entry, kind.shape.positive_at_tree]
 
 /-- 候选输出允许任意畸形原始树；只要不是逐节点装配结果就可否定。 -/
 theorem negative_at_tree (kind : Kind) (inputs : Fin 3 → Tree) (output : Tree)
@@ -96,7 +95,7 @@ theorem negative_at_tree (kind : Kind) (inputs : Fin 3 → Tree) (output : Tree)
   apply ObjectTreeTemplate.graph_negative intrinsic_zfc_certificate_core
   intro entry hEntry hTag
   rw [shape_of_tag kind entry hEntry hTag]
-  exact kind.shape.negative_at_tree intrinsic_zfc_certificate_core inputs output h
+  balance [kind.shape.negative_at_tree intrinsic_zfc_certificate_core]
 
 /-- 未知模板标签在任意闭项槽位上被拒绝，不需要槽位可解析。 -/
 theorem unknown_tag_negative (tag : Nat) (inputs : Fin 3 → Code) (output : Code)
@@ -116,8 +115,8 @@ theorem separation_positive {n : Nat}
     Derives intrinsic_zfc_theory [] (condition (numₘ(0))
       (fun i => tree (one (ProjectEncode.formula (schema.code.erase.rename
         BoundEmbedding.unaryUnderTwo)) i))
-      (tree (ProjectEncode.formula (Axioms.Schema.separationCore schema)))) :=
-  positive_at_tree .separation _ _ (separation_core schema)
+      (tree (ProjectEncode.formula (Axioms.Schema.separationCore schema)))) := by
+  balance [positive_at_tree, separation_core]
 
 theorem collection_positive {n : Nat}
     (schema : Project.BinarySchema n) :
@@ -125,8 +124,8 @@ theorem collection_positive {n : Nat}
       (fun i => tree (two
         (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderOne))
         (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderTwo)) i))
-      (tree (ProjectEncode.formula (Axioms.Schema.collectionCore schema)))) :=
-  positive_at_tree .collection _ _ (collection_core schema)
+      (tree (ProjectEncode.formula (Axioms.Schema.collectionCore schema)))) := by
+  balance [positive_at_tree, collection_core]
 
 theorem replacement_positive {n : Nat}
     (schema : Project.BinarySchema n) :
@@ -135,7 +134,7 @@ theorem replacement_positive {n : Nat}
         (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.firstOutput))
         (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.secondOutput))
         (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.imageBody)) i))
-      (tree (ProjectEncode.formula (Axioms.Schema.replacementCore schema)))) :=
-  positive_at_tree .replacement _ _ (replacement_core schema)
+      (tree (ProjectEncode.formula (Axioms.Schema.replacementCore schema)))) := by
+  balance [positive_at_tree, replacement_core]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaTemplate

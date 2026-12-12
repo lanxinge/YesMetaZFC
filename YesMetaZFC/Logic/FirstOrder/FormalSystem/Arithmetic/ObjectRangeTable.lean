@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
 
 /-! # 带固定前缀的连续自然数表：统一对象图 -/
@@ -93,11 +94,11 @@ theorem range_accept (program : List Entry) (start n : Nat) :
     Acceptance (rules program) (nodeValue 0 [start, n, listValue (range start n)]) := by
   induction n generalizing start with
   | zero =>
-    exact Acceptance.of_rule base (by simp [rules]) (fun _ => start)
+    exact Acceptance.of_rule base (by table_mem) (fun _ => start)
       (fun i => base.head.variable_le (fun _ => start) ((by decide : ∀ i, i ∈ base.head.variables) i))
       (by intro g h; cases h) (by intro p h; cases h)
   | succ n ih =>
-    exact Acceptance.of_rule step (by simp [rules])
+    exact Acceptance.of_rule step (by table_mem)
       (fun i => if i.val = 0 then start else if i.val = 1 then n else listValue (range (start + 1) n))
       (fun i => step.head.variable_le (fun i => if i.val = 0 then start else if i.val = 1 then n else listValue (range (start + 1) n)) ((by decide : ∀ i, i ∈ step.head.variables) i))
       (by intro g h; cases h) (by
@@ -111,7 +112,7 @@ theorem range_reject (program : List Entry) (start n output : Nat)
     Rejection (rules program) (nodeValue 0 [start, n, output]) := by
   induction n using Nat.strongRecOn generalizing start output with
   | ind n ih =>
-    apply Rejection.of_tagged (heads_tagged program) 0 [start, n, output]
+    refine_balance [Rejection.of_tagged, heads_tagged]
     intro rule hRule env _ hHead _
     rw [rulesFor_range] at hRule
     rcases List.mem_cons.mp hRule with rfl | hRule
@@ -156,7 +157,7 @@ theorem table_reject (program : List Entry) (tag n output : Nat)
     (hBad : ∀ entry, entry ∈ program → entry.tag = tag →
       listValue (entry.heads ++ range entry.start n) ≠ output) :
     Rejection (rules program) (nodeValue 1 [tag, n, output]) := by
-  apply Rejection.of_tagged (heads_tagged program) 1 [tag, n, output]
+  refine_balance [Rejection.of_tagged, heads_tagged]
   intro rule hRule env _ hHead _
   rw [rulesFor_table] at hRule
   obtain ⟨entry, hEntry, rfl⟩ := List.mem_map.mp hRule

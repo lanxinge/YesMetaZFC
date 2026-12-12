@@ -14,7 +14,7 @@ variable {M : Structure.{u}}
 
 noncomputable def gn_body_m : Formula 1 5 := gset_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-theorem gn_body_closed_l : gn_body_m.FreeClosed := gset_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+theorem gn_body_closed_l : gn_body_m.FreeClosed := by balance [gset_m_freeClosed, Eq.refl]
 
 noncomputable def Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B τ ∧
   ∃ A S v D, Check_d M b Q A ∧ Check_d M b T S ∧ Check_d M b w v ∧ Check_d M b 𝒟 D ∧

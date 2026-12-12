@@ -61,7 +61,7 @@ theorem matrix_positive (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (b
   · rw [witnesses_table]
     exact SchemaTable.positive _ _
   · rw [target_numeral, witnesses_table, witnesses_body]
-    exact SchemaObjectGraph.Rename.positive _ _ _ _ (h i)
+    balance [SchemaObjectGraph.Rename.positive, h]
   · simp only [witnesses_body, witnesses_core]
     exact SchemaTemplate.positive kind _ _ (ObjectTreeTemplate.Template.value_plug _ _).symm
   · rw [witnesses_core]
@@ -113,13 +113,13 @@ theorem matrix_negative (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (o
           ObjectTreeTemplate.Template.value_plug]
         simp only [hValues]
         exact hCore ▸ hClosed
-      · exact allOf_negative_of_member (core_mem kind _ _ _ _) (SchemaTemplate.negative kind _ _ hCore)
+      · balance [allOf_negative_of_member, core_mem, SchemaTemplate.negative]
     · obtain ⟨i, hi⟩ : ∃ i, (rename kind n input i).map treeValue ≠ some (values (bodySlot i)) := Decidable.not_forall.mp hRenames
       apply allOf_negative_of_member (rename_mem kind _ _ _ _ i)
       rw [target_numeral, ← hTables i]
-      exact SchemaObjectGraph.Rename.negative_number _ _ _ _ hi
+      balance [SchemaObjectGraph.Rename.negative_number]
   · obtain ⟨i, hi⟩ : ∃ i, listValue ((site kind i).table n) ≠ values (tableSlot i) := Decidable.not_forall.mp hTables
-    exact allOf_negative_of_member (table_mem kind _ _ _ _ i) (SchemaTable.negative _ _ _ hi)
+    balance [allOf_negative_of_member, table_mem, SchemaTable.negative]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaJoin
 end _merged_0_SchemaJoinMatrix

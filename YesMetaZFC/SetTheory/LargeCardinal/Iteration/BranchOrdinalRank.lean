@@ -245,7 +245,7 @@ theorem It_rank_at_d.member_l {ω c X R x y a b : M.Domain} (hw : M.IsOmega ω)
   rcases (rW.ordinal_l hW).trichotomy Z.1 (oa.mem hβ) (KP.difference_exists_d (ZF.modelsKP Z))
     (KP.intersection_exists_d (ZF.modelsKP Z) b β) with eq | lt | gt
   · exact (Z.1.eq_of_same_members b β eq).symm ▸ hβ
-  · exact oa.transitive β hβ b lt
+  · balance [oa.transitive]
   · exact (hy.2 β gt hit).elim
 
 include Z in
@@ -282,7 +282,7 @@ theorem it_rank_cover_image_l {ω c X R d Y S j η : M.Domain} (hw : M.IsOmega �
   have cover := (it_rank_cover_sat_l Z tr ny τ).mp ((smem_formula_l I n ny it_rank_cover_m τ).mpr sat)
   intro x hx
   obtain_dep ⟨a,ha,hit⟩ := cover x hx
-  exact it_rank_at_exists_l Z n tr ha hit
+  balance [it_rank_at_exists_l]
 
 /-- 实际初等图把原相对秩映到像的相对秩。等式读自同一个首次出现公式。 -/
 theorem it_rank_at_map_l {ω c X R d Y S j x y a : M.Domain} (hw : M.IsOmega ω)

@@ -34,32 +34,23 @@ noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.sign
 
 theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case finiteSubsetCollection => exact PureBoundedDefinitions.functional hℳ .finiteSubsetCollection args
-  case powerSetBijection => exact PureBoundedDefinitions.functional hℳ .powerSetBijection args
-  case indexOrder => exact PureBoundedDefinitions.functional hℳ .indexOrder args
-  case finiteSequenceSpace =>
-    cases args with | cons source tail =>
-    cases tail
-    exact PureFiniteSequenceSpace.functional hℳ source
-  all_goals exact PureNaturalRelations.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip
+    [.finiteSubsetCollection, .powerSetBijection, .indexOrder, .finiteSequenceSpace]
+    (PureNaturalRelations.functional hℳ) ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_, ?_, ?_⟩ <;> intro args
+    · balance [PureBoundedDefinitions.functional]
+    · balance [PureBoundedDefinitions.functional]
+    · balance [PureBoundedDefinitions.functional]
+    · cases args with | cons source tail =>
+      cases tail
+      exact PureFiniteSequenceSpace.functional hℳ source
 
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
 theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :=
   expansion_realizes (functional hℳ)
-
-theorem inherited_round_one {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
-    (primitive : PureRoundOneRelations.Primitive symbol) :
-    interpretation.relation symbol = openFormula interpretation (PureRoundOneRelations.condition primitive) := by
-  cases primitive <;> rfl
-
-theorem inherited_natural {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
-    (primitive : PureNaturalRelations.Primitive symbol) :
-    interpretation.relation symbol = openFormula interpretation (PureNaturalRelations.condition primitive) := by
-  cases primitive <;> rfl
 
 /-- 通过纯翻译相同来传输满足关系，避免展开模型取值的选择证明。 -/
 theorem specification_transfer {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
@@ -69,7 +60,7 @@ theorem specification_transfer {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mo
     (args : Values (expansion hℳ).model.Carrier parameters) :
     spec.satisfies (templateEnv args : Env (PureStageTwoSemantics.expansion hℳ).model [] parameters) ↔
       spec.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureStageTwoSemantics.realizes hℳ) _ (realizes hℳ) spec hTranslate args
+  balance [transfer_regraph, PureStageTwoSemantics.realizes hℳ, realizes hℳ]
 
 theorem bounded_graph_equation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
     (primitive : PureBoundedDefinitions.Primitive symbol) :

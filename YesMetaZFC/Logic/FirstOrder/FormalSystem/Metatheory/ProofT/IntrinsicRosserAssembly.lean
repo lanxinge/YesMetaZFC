@@ -181,8 +181,7 @@ theorem rosser_comparison_positive
     Formula.instantiateTop_conj,
     FormulaTemplate.apply_two_instantiateTop_bvar,
     Delta0ProofGraph.no_smaller_instantiateTop_bvar]
-  exact FirstOrder.Derives.conj_intro hDomain
-    (FirstOrder.Derives.conj_intro hCondition hBounded)
+  balance [FirstOrder.Derives.conj_intro]
 
 /-- 右侧标准证明及左侧有限反证排除 Rosser 比较。 -/
 theorem rosser_comparison_negative
@@ -335,9 +334,7 @@ theorem rosser_assembly_of_core
       Derives T ([] : Context signature [])
         (C.code_domain.condition (numₘ(number)))) :
     RosserAssembly T G C where
-  positive proofCode left right hCondition hNoSmaller :=
-    rosser_comparison_positive C G hNumeral proofCode
-      left right hCondition hNoSmaller
+  positive proofCode left right hCondition hNoSmaller := by balance [rosser_comparison_positive]
   negative proofCode left right hCondition hNoSmaller :=
     rosser_comparison_negative C G proofCode
       left right hCondition hNoSmaller

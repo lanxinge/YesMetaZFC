@@ -68,7 +68,7 @@ theorem add_ordinal (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (Project.FirstOrderSemantics.reduct ℳ).IsOrdinalAddition (PureKuratowskiProject.interpretation hℳ) (add hℳ left right) left right := by
   rw [show add hℳ left right = PureArithmeticStage.arithmetic hℳ .addition left right from
     PureNaturalDifferenceStage.function_from_arithmetic hℳ .naturalAddition rfl _]
-  exact PureArithmeticStage.arithmetic_correct hℳ .addition hLeft hRight
+  balance [PureArithmeticStage.arithmetic_correct hℳ .addition]
 
 theorem add_mem (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) : membership ℳ (add hℳ left right) (omega hℳ) := by
@@ -96,9 +96,9 @@ theorem add_not_mem_left (hℳ : Theory.Models ℳ theory) {left right : Carrier
   rcases _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_left_eq_or_mem (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
     ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) right hRight) (add_ordinal hℳ hLeft hRight) with hEqual | hMember
   · have hSelf : membership ℳ left left := (congrArg (fun x => membership ℳ x left) hEqual).mpr hLess
-    exact hOrdinal.wellOrder.linear.irrefl left hSelf hSelf
+    balance [hOrdinal.wellOrder.linear.irrefl left]
   · have hSelf := hOrdinal.transitive _ hLess left hMember
-    exact hOrdinal.wellOrder.linear.irrefl left hSelf hSelf
+    balance [hOrdinal.wellOrder.linear.irrefl]
 
 theorem add_injective (hℳ : Theory.Models ℳ theory) {left first second : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hFirst : membership ℳ first (omega hℳ)) (hSecond : membership ℳ second (omega hℳ))

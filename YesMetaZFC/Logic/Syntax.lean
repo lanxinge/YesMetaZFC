@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Syntax.Core
+import YesMetaZFC.Tactic.Balance
 
 /-!
 # 内在语法的替换、结构合同与新鲜性
@@ -1091,7 +1092,7 @@ end
       cases inner with
       | id => rfl
       | map innerBound innerFree =>
-          exact Term.renameMapped_comp outerBound outerFree innerBound innerFree term
+          balance [Term.renameMapped_comp]
 
 /-- 连续参数列重命名先复合变换对象，因此只需一次 AST 遍历。 -/
 @[simp] theorem Arguments.rename_comp {σ : Signature.{u, v, w}}
@@ -1109,7 +1110,7 @@ end
       cases inner with
       | id => rfl
       | map innerBound innerFree =>
-          exact Arguments.renameMapped_comp outerBound outerFree innerBound innerFree arguments
+          balance [Arguments.renameMapped_comp]
 
 /-- 连续公式重命名先复合变换对象，因此只需一次 AST 遍历。 -/
 @[simp] theorem Formula.rename_comp {σ : Signature.{u, v, w}}
@@ -1126,7 +1127,7 @@ end
       cases inner with
       | id => rfl
       | map innerBound innerFree =>
-          exact Formula.renameMapped_comp outerBound outerFree innerBound innerFree formula
+          balance [Formula.renameMapped_comp]
 
 mutual
 
@@ -1240,7 +1241,7 @@ end
       cases inner with
       | id => rfl
       | map innerBound innerFree =>
-          exact Term.substituteMapped_comp outerBound outerFree innerBound innerFree term
+          balance [Term.substituteMapped_comp]
 
 /-- 连续参数列替换先复合变量像，因此只需一次 AST 遍历。 -/
 @[simp] theorem Arguments.substitute_comp {σ : Signature.{u, v, w}}
@@ -1258,7 +1259,7 @@ end
       cases inner with
       | id => rfl
       | map innerBound innerFree =>
-          exact Arguments.substituteMapped_comp outerBound outerFree innerBound innerFree arguments
+          balance [Arguments.substituteMapped_comp]
 
 namespace VariableSubstitution
 
@@ -1397,9 +1398,9 @@ end VariableSubstitution
         cases entry with
         | here => rfl
         | there previous =>
-            exact Term.substituteMapped_weakenBound sort outerBound outerFree (innerBound previous)
+            balance [Term.substituteMapped_weakenBound, innerBound]
       · intro resultSort entry
-        exact Term.substituteMapped_weakenBound sort outerBound outerFree (innerFree entry)
+        balance [Term.substituteMapped_weakenBound, innerFree]
   | .existsE sort body => by
       apply congrArg (Formula.existsE sort)
       refine (Formula.substituteMapped_comp (VariableSubstitution.liftBound sort outerBound)
@@ -1411,9 +1412,9 @@ end VariableSubstitution
         cases entry with
         | here => rfl
         | there previous =>
-            exact Term.substituteMapped_weakenBound sort outerBound outerFree (innerBound previous)
+            balance [Term.substituteMapped_weakenBound, innerBound]
       · intro resultSort entry
-        exact Term.substituteMapped_weakenBound sort outerBound outerFree (innerFree entry)
+        balance [Term.substituteMapped_weakenBound, innerFree]
 
 /-- 连续公式替换先复合变量像，因此只需一次 AST 遍历。 -/
 @[simp] theorem Formula.substitute_comp {σ : Signature.{u, v, w}}
@@ -1430,7 +1431,7 @@ end VariableSubstitution
       cases inner with
       | id => rfl
       | map innerBound innerFree =>
-          exact Formula.substituteMapped_comp outerBound outerFree innerBound innerFree formula
+          balance [Formula.substituteMapped_comp]
 
 namespace Substitution
 
@@ -1540,7 +1541,7 @@ end
     {sort : σ.SortSymbol} (term : Term σ bound free sort) :
     (term.weakenFree introduced).substitute
         (Substitution.instantiateFreeTop replacement) = term := by
-  exact Term.substituteMapped_weakenFree_instantiateFreeTop introduced replacement term
+  balance [Term.substituteMapped_weakenFree_instantiateFreeTop]
 
 /-- 公共替换入口对 weakened 旧参数列实例化顶部 free 变量时恢复原参数列。 -/
 @[simp] theorem Arguments.substitute_weakenFree_instantiateFreeTop
@@ -1551,7 +1552,7 @@ end
     (arguments : Arguments σ bound free sorts) :
     (arguments.weakenFree introduced).substitute
         (Substitution.instantiateFreeTop replacement) = arguments := by
-  exact Arguments.substituteMapped_weakenFree_instantiateFreeTop introduced replacement arguments
+  balance [Arguments.substituteMapped_weakenFree_instantiateFreeTop]
 
 
 /--
@@ -1618,7 +1619,7 @@ end
         (VariableSubstitution.instantiateFreeTop replacement) = formula := by
   change (formula.weakenFree introduced).instantiateFreeTop replacement =
     formula
-  exact Formula.instantiateFreeTop_weakenFree introduced formula replacement
+  balance [Formula.instantiateFreeTop_weakenFree]
 
 /-!
 ## 结构化新鲜性
@@ -1808,133 +1809,27 @@ private theorem Formula.weakenFree_of_strengthenFreeTopAux_eq_some
       (strengthened : Formula σ bound free),
       expanded.strengthenFreeTopAux hFree = some strengthened →
         (hFree.symm ▸ strengthened.weakenFree introduced) = expanded := by
-  induction expanded with
-  | falsum => intro introduced free hFree strengthened h; cases hFree; cases h; rfl
-  | truth => intro introduced free hFree strengthened h; cases hFree; cases h; rfl
-  | rel relation arguments =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (arguments.strengthenFreeTop? introduced).map (Formula.rel relation) = some strengthened at h
-      cases hArguments : arguments.strengthenFreeTop? introduced with
-      | none => rw [hArguments] at h; cases h
-      | some reduced =>
-          rw [hArguments] at h
-          cases h
-          exact congrArg (Formula.rel relation)
-            (Arguments.weakenFree_of_strengthenFreeTop?_eq_some introduced arguments reduced hArguments)
-  | equal left right =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (left.strengthenFreeTop? introduced).bind
-        (fun l => (right.strengthenFreeTop? introduced).map (Formula.equal l)) = some strengthened at h
-      cases hLeft : left.strengthenFreeTop? introduced with
-      | none => rw [hLeft] at h; cases h
-      | some reducedLeft =>
-          rw [hLeft] at h
-          cases hRight : right.strengthenFreeTop? introduced with
-          | none => rw [hRight] at h; cases h
-          | some reducedRight =>
-              rw [hRight] at h
-              cases h
-              exact congrArg₂ Formula.equal
-                (Term.weakenFree_of_strengthenFreeTop?_eq_some introduced left reducedLeft hLeft)
-                (Term.weakenFree_of_strengthenFreeTop?_eq_some introduced right reducedRight hRight)
-  | neg body ih =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (body.strengthenFreeTop? introduced).map Formula.neg = some strengthened at h
-      cases hBody : body.strengthenFreeTop? introduced with
-      | none => rw [hBody] at h; cases h
-      | some reduced =>
-          rw [hBody] at h
-          cases h
-          exact congrArg Formula.neg (ih rfl reduced hBody)
-  | conj left right ihLeft ihRight =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (left.strengthenFreeTop? introduced).bind
-        (fun l => (right.strengthenFreeTop? introduced).map (Formula.conj l)) = some strengthened at h
-      cases hLeft : left.strengthenFreeTop? introduced with
-      | none => rw [hLeft] at h; cases h
-      | some reducedLeft =>
-          rw [hLeft] at h
-          cases hRight : right.strengthenFreeTop? introduced with
-          | none => rw [hRight] at h; cases h
-          | some reducedRight =>
-              rw [hRight] at h
-              cases h
-              exact congrArg₂ Formula.conj
-                (ihLeft rfl reducedLeft hLeft) (ihRight rfl reducedRight hRight)
-  | disj left right ihLeft ihRight =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (left.strengthenFreeTop? introduced).bind
-        (fun l => (right.strengthenFreeTop? introduced).map (Formula.disj l)) = some strengthened at h
-      cases hLeft : left.strengthenFreeTop? introduced with
-      | none => rw [hLeft] at h; cases h
-      | some reducedLeft =>
-          rw [hLeft] at h
-          cases hRight : right.strengthenFreeTop? introduced with
-          | none => rw [hRight] at h; cases h
-          | some reducedRight =>
-              rw [hRight] at h
-              cases h
-              exact congrArg₂ Formula.disj
-                (ihLeft rfl reducedLeft hLeft) (ihRight rfl reducedRight hRight)
-  | imp left right ihLeft ihRight =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (left.strengthenFreeTop? introduced).bind
-        (fun l => (right.strengthenFreeTop? introduced).map (Formula.imp l)) = some strengthened at h
-      cases hLeft : left.strengthenFreeTop? introduced with
-      | none => rw [hLeft] at h; cases h
-      | some reducedLeft =>
-          rw [hLeft] at h
-          cases hRight : right.strengthenFreeTop? introduced with
-          | none => rw [hRight] at h; cases h
-          | some reducedRight =>
-              rw [hRight] at h
-              cases h
-              exact congrArg₂ Formula.imp
-                (ihLeft rfl reducedLeft hLeft) (ihRight rfl reducedRight hRight)
-  | iff left right ihLeft ihRight =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (left.strengthenFreeTop? introduced).bind
-        (fun l => (right.strengthenFreeTop? introduced).map (Formula.iff l)) = some strengthened at h
-      cases hLeft : left.strengthenFreeTop? introduced with
-      | none => rw [hLeft] at h; cases h
-      | some reducedLeft =>
-          rw [hLeft] at h
-          cases hRight : right.strengthenFreeTop? introduced with
-          | none => rw [hRight] at h; cases h
-          | some reducedRight =>
-              rw [hRight] at h
-              cases h
-              exact congrArg₂ Formula.iff
-                (ihLeft rfl reducedLeft hLeft) (ihRight rfl reducedRight hRight)
-  | forallE sort body ih =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (body.strengthenFreeTop? introduced).map (Formula.forallE sort) = some strengthened at h
-      cases hBody : body.strengthenFreeTop? introduced with
-      | none => rw [hBody] at h; cases h
-      | some reduced =>
-          rw [hBody] at h
-          cases h
-          rw [Formula.weakenFree_forallE]
-          exact congrArg (Formula.forallE sort) (ih rfl reduced hBody)
-  | existsE sort body ih =>
-      intro introduced free hFree strengthened h
-      cases hFree
-      change (body.strengthenFreeTop? introduced).map (Formula.existsE sort) = some strengthened at h
-      cases hBody : body.strengthenFreeTop? introduced with
-      | none => rw [hBody] at h; cases h
-      | some reduced =>
-          rw [hBody] at h
-          cases h
-          rw [Formula.weakenFree_existsE]
-          exact congrArg (Formula.existsE sort) (ih rfl reduced hBody)
+  induction expanded <;> intro s f hs ψ h <;> cases hs
+  case falsum | truth => cases h; rfl
+  case rel r a =>
+    obtain ⟨b, hb, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact congrArg (Formula.rel r) (Arguments.weakenFree_of_strengthenFreeTop?_eq_some s a b hb)
+  case equal l r =>
+    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact congrArg₂ Formula.equal (Term.weakenFree_of_strengthenFreeTop?_eq_some s l x hx)
+      (Term.weakenFree_of_strengthenFreeTop?_eq_some s r y hy)
+  case neg p ih =>
+    obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact congrArg Formula.neg (ih rfl x hx)
+  case conj l r hl hr | disj l r hl hr | imp l r hl hr | iff l r hl hr =>
+    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact congrArg₂ _ (hl rfl x hx) (hr rfl y hy)
+  case forallE t p ih | existsE t p ih =>
+    obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp h
+    first | rw [Formula.weakenFree_forallE] | rw [Formula.weakenFree_existsE]
+    exact congrArg _ (ih rfl x hx)
 
 /-- 公式 strengthening 成功时，其结果重新 weakening 后等于原公式。 -/
 theorem Formula.weakenFree_of_strengthenFreeTop?_eq_some
@@ -1945,7 +1840,7 @@ theorem Formula.weakenFree_of_strengthenFreeTop?_eq_some
     expanded.strengthenFreeTop? introduced = some strengthened →
       strengthened.weakenFree introduced = expanded := by
   intro expanded strengthened h
-  exact Formula.weakenFree_of_strengthenFreeTopAux_eq_some expanded rfl strengthened h
+  balance [Formula.weakenFree_of_strengthenFreeTopAux_eq_some, Eq.refl]
 
 end FirstOrder
 end Logic

@@ -75,8 +75,8 @@ theorem mh_h_value_mem_l (hZF : M.Models ZF) {ω χ c d H R X S κ U V f a : M.D
     (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hκ : M.mem κ X) (hU : M.mem U X) (hfx : M.mem f X)
     (filter : FilterZF.IsFilter_d (ℳ := M) κ U) (proper : FilterZF.Proper_d (ℳ := M) U)
-    (hf : Fn0_d κ V f) (value : Mf_value_d κ U f a) : M.mem a X :=
-  mh_value_mem_l I hZF hω (ZF.h_transitive_l I hZF hH) model sub elem hκ hU hfx filter proper hf value
+    (hf : Fn0_d κ V f) (value : Mf_value_d κ U f a) : M.mem a X := by
+  balance [mh_value_mem_l, ZF.h_transitive_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureHullConstants

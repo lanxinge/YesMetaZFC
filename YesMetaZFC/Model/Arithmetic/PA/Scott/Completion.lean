@@ -182,7 +182,7 @@ private theorem limit_support (f : Stream d) (r : Nat → Bool) (l : List (Sente
     refine ⟨max n k,fun p hp => ?_⟩
     rcases List.mem_cons.mp hp with rfl | hp
     · exact grow (Nat.le_max_left n k) hn
-    · exact grow (Nat.le_max_right n k) (hk p hp)
+    · balance [grow, Nat.le_max_right, hk]
 
 /-- 分支不能产生反证。有限支持固定在一层，反证编号由更长的节点检查。 -/
 theorem limit_consistent_m (f : Stream d) {r : Nat → Bool}
@@ -420,7 +420,7 @@ private theorem safe_eq (X : Nat → Bool) (f : Stream d)
     cases q with
     | none => simp [opt_l]
     | some p => by_cases z : code p = node_l 0 0 <;> simp [opt_l,z]
-  exact test (proof_read C ax [] (i+1) i)
+  balance [test, proof_read]
 
 /-- 有限应答表上的普通递归程序与原二叉树判定器逐个节点相同。 -/
 private theorem tree_num_eq (X : Nat → Bool) (f : Stream d)

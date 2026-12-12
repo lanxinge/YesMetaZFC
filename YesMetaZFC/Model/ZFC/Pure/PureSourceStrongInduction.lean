@@ -46,7 +46,7 @@ theorem strong_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       rw [hSem, hSem]
       apply forall_congr'; intro input
       apply imp_congr_right; intro hi
-      exact hAgreement input (member_natural h𝒩 hl hi)
+      balance [hAgreement, member_natural]
     · apply (hSem _ _ _).mpr
       intro input hi; exact False.elim (empty_spec h𝒩 input hi)
     · intro limit hl hPrevious

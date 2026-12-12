@@ -45,10 +45,10 @@ private theorem er_program_l {ω κ K X R Y S c d j n F : M.Domain}
       have haX := source.transitive L hL a ha
       rcases hF.2.2 r a hra with ⟨i, k, hs, hi, hk⟩ | ⟨i, k, hs, hi, hk⟩ |
         ⟨i, k, hs, hi, hk⟩ | ⟨i, k, hs, hi, hk⟩
-      · exact fixed 0 a i k hs hi hk haX
-      · exact fixed 1 a i k hs hi hk haX
-      · exact fixed 2 a i k hs (source.omega.transitive (ZF.modelsKP hZF) r hrω i hi) (source.omega.transitive (ZF.modelsKP hZF) r hrω k hk) haX
-      · exact fixed 3 a i k hs hi (source.omega.transitive (ZF.modelsKP hZF) r hrω k hk) haX
+      · balance [fixed]
+      · balance [fixed]
+      · balance [fixed, source.omega.transitive, ZF.modelsKP]
+      · balance [fixed, source.omega.transitive, ZF.modelsKP]
     exact ⟨a, (hj.entry_l hZF source.omega source.transitive hY hm hn (nat r hrω) keep hFF).mp hra, hra⟩)
   exact eq ▸ hFF
 
@@ -207,7 +207,7 @@ theorem ep_set_map_pull_l {ω κ K V R μ K' W S c d j a A P a' A' P' b B Q b' B
   have fn := (hj.function_l hZF source.omega source.transitive target.transitive mv mw hA hB hf).mpr
     (fn0_of_function_l (ZF.modelsKP hZF) hg.1.1)
   obtain_dep ⟨s, hs, comp⟩ := smap_comp_l I hZF hp hg
-  apply smap_factor_l I hZF hs hq (fn0_function_l (ZF.modelsKP hZF) fn)
+  refine_balance [smap_factor_l, fn0_function_l, ZF.modelsKP]
   intro x y z hxy hyz
   obtain_dep ⟨x', _, hxx⟩ := hp.1.1.2.2 x (fn.bound_l hxy).1
   exact (comp x z).mpr ⟨(fn.bound_l hxy).1, x', hxx,

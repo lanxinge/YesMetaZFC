@@ -95,7 +95,7 @@ theorem co_scheduled_history_schema_l {ω Ω z c X R κ J P S : M.Domain} {n : N
       have vi := Z.1.eq_of_same_members (v 0) i fun x => (len x).trans (hs x).symm
       obtain_dep ⟨β,T,Q,G,H,E,hβ,new,keep,tip⟩ := advance i _ _ _ _ _ iΩ
         (show Co_history_d Z ω Ω z c κ J S i (v 1) (v 2) (v 3) (v 4) (v 5) from vi ▸ hist)
-      refine write run.1.2.2 hβ new ?_ tip
+      refine_balance [write, run.1.2.2]
       intro j s js w cw
       have ji := (run.1.2.2 j).mpr ⟨s,js⟩
       rcases (hs j).mp ji with jξ | eq

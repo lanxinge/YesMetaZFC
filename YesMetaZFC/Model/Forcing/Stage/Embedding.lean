@@ -83,7 +83,7 @@ theorem reg_embed_max_l (hZF : M.Models ZF) (L : Cond_order_d M Q S w)
     obtain_dep ⟨q, hqD, hqy⟩ := (image y).mp hy
     have he := hD.1.2 p q hpD hqD ((h.compat p q x y hpx hqy).mp hxy)
     subst q
-    exact h.functional p x y hpx hqy
+    balance [h.functional]
   · intro x hx hxw
     obtain_dep ⟨p, hp, hpz, hr⟩ := h.reduction x hx hxw
     obtain_dep ⟨q, hqD, r, hrp, hrq⟩ := hD.2 p hp hpz

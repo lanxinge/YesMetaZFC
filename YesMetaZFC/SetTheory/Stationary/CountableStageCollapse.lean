@@ -194,7 +194,7 @@ variable (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
 include h in
 theorem ct_low_size_l (s : Cr_stage_m Z ω η) : M.CardinalLessOrEqual I s.conditions s.height := by
   obtain_dep ⟨w,_,hw,above,reg,strong,_,_⟩ := h.woodin _ _ s.edge
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω h.omega.1 x,h.omega.2 w hw.1 x⟩)
+  have eq := hw.eq_l Z.1 h.omega
   obtain_dep ⟨f,bf⟩ := ZFC.inaccessible_enumeration_l I hZFC h.omega (eq ▸ above) reg strong s.rank
   obtain_dep ⟨g,hg⟩ := ZF.exists_inverseBijection Z I bf
   obtain_dep ⟨j,fj⟩ := ZF.exists_inclusionInjection Z I (fun c hc => ((s.carrier c).mp hc).1.1)
@@ -228,7 +228,7 @@ theorem ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
   have CE := preserves_zfc_l ot hZFC gt
   have zE := ZFC.models_zf_l CE
   obtain_dep ⟨w,_,hw,wt,reg,strong,_,_⟩ := h.woodin _ _ t.edge
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω h.omega.1 x,h.omega.2 w hw.1 x⟩)
+  have eq := hw.eq_l Z.1 h.omega
   have wω : M.mem ω t.height := eq ▸ wt
   have st : M.mem s.height t.height := by
     have sub : M.MemberSubset s.height t.height := fun x hx => reg.1.1.transitive κ ht x (hs x hx)
@@ -246,8 +246,7 @@ theorem ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
   obtain_dep ⟨ν,hν,f,hf⟩ := ZF.strong_power_bound_l I Z strong ht bound pow
   obtain_dep ⟨i,ii⟩ := ct_old_ordinal_count_l hZFC h.omega wω reg.isLimitOrdinal t.rank hν t.carrier t.order gt e ei ef eg
   have count := ZF.exists_compositionInjection zE (kp_pair_l (ZF.modelsKP zE)) (image_injection_l e ei ef hf) ii
-  have hwE := image_omega_l (hEN := zE.1) e ei ef Z (internal_foundation_l ot Z gt) h.omega
-    (fun X => KP.difference_exists_d (ZF.modelsKP zE) X (e ω))
+  have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP zE) h.omega
   obtain_dep ⟨H₀,hit,_⟩ := gt.value_set_l Z ot e eg
   obtain_dep ⟨H,int⟩ := KP.intersection_exists_d (ZF.modelsKP zE) H₀ (e s.conditions)
   have read y : E.mem y H ↔ ∃ p, (M.mem p s.conditions ∧ G p) ∧ e p = y := by

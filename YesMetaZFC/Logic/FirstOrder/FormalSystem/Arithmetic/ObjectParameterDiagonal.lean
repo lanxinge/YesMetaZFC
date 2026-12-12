@@ -62,8 +62,7 @@ private theorem condition_open_m (D : Delta0CodeDomain) (P : ParameterFormula_m 
   rw [ObjectRelationBinder.second_at (relation D (parameters := parameters))
     (input.weakenFree SetSort.set) (FreshVariable.newest (σ := signature) SetSort.set)]
   congr 1
-  exact Formula.instantiateTop_weakenFree_abstractFreeTop
-    (σ := signature) (bound := []) (free := parameters) SetSort.set P
+  balance [Formula.instantiateTop_weakenFree_abstractFreeTop]
 
 private theorem fixedPoint_numeral_m {T : SetTheory} (S : Support T) (P : ParameterFormula_m parameters) :
     Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
@@ -87,9 +86,7 @@ private theorem fixedPoint_numeral_m {T : SetTheory} (S : Support T) (P : Parame
     have h₂ := unique S body (.fvar .here) (Derives.conj_elim_left h₁)
     have h₃ := Derives.eq_subst (body := P.abstractFreeTop.weakenFree SetSort.set) h₂
     have hP : (P.abstractFreeTop.weakenFree SetSort.set).instantiateTop
-        (.fvar .here) = P :=
-      Formula.instantiateTop_weakenFree_abstractFreeTop
-        (σ := signature) (bound := []) (free := parameters) SetSort.set P
+        (.fvar .here) = P := by balance [Formula.instantiateTop_weakenFree_abstractFreeTop]
     rw [hP] at h₃
     have h₄ := h₃ (Derives.conj_elim_right h₁)
     rw [← Formula.instantiateTop_renameMapped_abstractFreeTop_weakenFree (σ := signature)

@@ -1,4 +1,5 @@
-import YesMetaZFC.SetTheory.Pmax.Hull.SmallCollection
+import YesMetaZFC.Model.SetTheory.Internal.HereditaryKP
+import YesMetaZFC.SetTheory.Pmax.Hull.HereditaryCollapse
 import YesMetaZFC.Model.Forcing.Proper.Hereditary.Atomic
 import YesMetaZFC.Model.Forcing.Proper.Generic.Hull
 import YesMetaZFC.Model.Forcing.Ground.LocalExtension
@@ -209,11 +210,11 @@ theorem co_slice_force_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
   let τ : Env M (8+n) := ⟨Fin.addCases (fun i => [ω,χ,H,B.val,R.val,z.val,p.val,μ].get i)
     (fun i => (ρ.bound i).val),fun _ => μ⟩
   let ψ := lr_rel_m φ (.bound 0) (fun i => .bound i.succ)
-  have ψc : ψ.FreeClosed := lr_rel_closed_l φ closed _ _ rfl (fun _ => rfl)
+  have ψc : ψ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   let s (i : Fin 4) : Term (4+n) := .bound (i.castAdd n)
   let t (i : Fin n) : Term (4+n) := .bound (i.natAdd 4)
   let θ := force_at_m φ t (s 0) (s 1) (s 2) (s 3)
-  have θc : θ.FreeClosed := force_at_closed_l _ _ _ _ _ _ closed (fun _ => rfl) rfl rfl rfl rfl
+  have θc : θ.FreeClosed := by balance [force_at_closed_l, Eq.refl]
   let u : Fin (4+n) → Term (8+n) := Fin.addCases (fun i => a ⟨i.val+3,by omega⟩) b
   have uc i : (u i).freeSupport = [] := Fin.addCases
     (motive := fun j => (u j).freeSupport = [])

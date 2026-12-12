@@ -139,8 +139,8 @@ theorem aw_path_union_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨j,s,js,is⟩ := (edge i x).mp ix
     obtain_dep ⟨k,t,kt,it⟩ := (edge i y).mp iy
     have sub : M.MemberSubset s t ∨ M.MemberSubset t s := by
-      rcases ord.wellOrder.linear.compare j (path.bound_l js).1 k (path.bound_l kt).1 with eq | lt | gt
-      · have e := ext.eq_of_same_members j k eq
+      rcases ord.compare_eq_l ext (path.bound_l js).1 (path.bound_l kt).1 with eq | lt | gt
+      · have e := eq
         subst k
         have h := path.2.2 j (path.bound_l js).1 s (path.bound_l js).2 t (path.bound_l kt).2 js kt
         exact .inl (h ▸ fun _ h => h)

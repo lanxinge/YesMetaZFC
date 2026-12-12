@@ -145,7 +145,7 @@ private theorem nr_native_closed_l {d n} (φ : Nr_formula n) (ω D R : Term d) (
   induction φ generalizing d with
   | bot => exact True.intro
   | dom i => exact ⟨he i,hD⟩
-  | edge i j => exact rd_entry0_m_freeClosed _ _ _ (he i) (he j) hR
+  | edge i j => balance [rd_entry0_m_freeClosed, he]
   | neg _ ih => exact ih ω D R e hω hD hR he
   | bin b _ _ ih jh => exact b.form_closed_l (ih ω D R e hω hD hR he) (jh ω D R e hω hD hR he)
   | ex _ ih =>

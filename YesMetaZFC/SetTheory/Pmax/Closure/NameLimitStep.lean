@@ -11,12 +11,11 @@ private noncomputable def co_limit_data_body_l : Formula 1 16 :=
   cl_limit_step_data_m (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)
     (.bound 15) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-private theorem co_limit_data_closed_l : co_limit_data_body_l.FreeClosed :=
-  cl_limit_step_data_closed_l _ _ _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+private theorem co_limit_data_closed_l : co_limit_data_body_l.FreeClosed := by
+  balance [cl_limit_step_data_closed_l, Eq.refl]
 
-private theorem co_limit_data_delta_l : co_limit_data_body_l.IsDelta0 :=
-  cl_limit_step_data_delta_l (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)
-    (.bound 15) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+private theorem co_limit_data_delta_l : co_limit_data_body_l.IsDelta0 := by
+  balance [cl_limit_step_data_delta_l]
 
 private noncomputable def co_limit_data_form_l : Kh_form_m 12 :=
   .existsE (.existsE (.existsE (.existsE (Kh_form_m.of_formula_l co_limit_data_body_l co_limit_data_closed_l))))
@@ -77,7 +76,7 @@ private theorem co_limit_step_truth_l {P : M.Domain → Prop} (A : M.Domain)
   intro k
   let w : Fin 16 → M.Domain := Fin.cases κ (Fin.cases a (Fin.cases J (Fin.cases D (Fin.cases q v))))
   let ρ : Env M 16 := ⟨w,fun _ => q⟩
-  have all : ∀ i, P (w i) := Fin.cases k (Fin.cases b (Fin.cases j (Fin.cases d (Fin.cases hq own))))
+  have all : ∀ i, P (w i) := by balance [Fin.cases]
   have read : Formula.satisfies ρ co_limit_data_body_l ↔
       Cl_limit_step_data_d (v 0) (v 1) (v 4) (v 5) (v 6) (v 7) (v 8) (v 10) q D J a κ :=
     cl_limit_step_data_sat_l K ρ (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)

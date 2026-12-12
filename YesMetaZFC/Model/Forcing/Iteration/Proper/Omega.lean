@@ -36,7 +36,7 @@ theorem row_pr_omega_l {ω δ F G b U χ H N w v D V F' G'}
     have heB := h.conditions.2.1.2 ω B D hB hD
     have heR := h.relations.2.1.2 ω R V hR hV
     subst B; subst R
-    exact row_pil_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.stages ω D V hD hV)
+    balance [row_pil_id_l, ZF.modelsKP, h.stages]
   · intro τ p K hK hτ hτK hp
     obtain_dep ⟨A, E, X, Q, x, p₀, α₀, B₀, R₀, hA, hc, ha, hE, _, he, hQ, hx, hα₀, _, hR₀, hxp₀, hpp₀, hLow, hv, hs, _⟩ :=
       row_pr_omega_thread_l hZFC h hU hN hLift hFN hGN hUN hωN hD hV hα hB hR hK hτ hτK hp

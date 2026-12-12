@@ -187,6 +187,6 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
   · intro x _ z _ y _ v _ xy zv
     obtain_dep ⟨_,_,f,fx,cf⟩ := (read x y).mp xy
     obtain_dep ⟨_,_,h,hz,ch⟩ := (read z v).mp zv
-    exact hit fx hz cf ch
+    balance [hit]
 
 end YesMetaZFC.SetTheory.Pmax

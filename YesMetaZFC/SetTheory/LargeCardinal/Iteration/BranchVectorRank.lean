@@ -75,8 +75,8 @@ theorem it_cofinal_trace_l {ω T f : M.Domain} (hw : M.IsOmega ω) (tree : It_or
     rcases tree.ordinal.wellOrder.linear.compare i (ff.input_mem_of_pairMember ia) j (ff.input_mem_of_pairMember jb) with eq | lt | gt
     · have e := Z.1.eq_of_same_members _ _ eq
       exact tree.chain x y b (ff.1.2 j a b (e ▸ ia) jb ▸ xa) yb
-    · exact tree.chain x y b (tree.trans x a b xa (chain i j a b lt ia jb).2) yb
-    · exact tree.chain x y a xa (tree.trans y b a yb (chain j i b a gt jb ia).2)
+    · balance [tree.chain, tree.trans, (chain i j a b lt ia jb).2]
+    · balance [tree.chain, tree.trans, (chain j i b a gt jb ia).2]
   · intro x y xy hy
     obtain_dep ⟨j,b,jb,yb⟩ := (read y).mp hy
     exact (read x).mpr ⟨j,b,jb,tree.trans x y b xy yb⟩

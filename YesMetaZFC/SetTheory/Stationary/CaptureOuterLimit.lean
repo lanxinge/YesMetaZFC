@@ -22,8 +22,7 @@ private set_predicate Co_code_d / co_code_m (ω η T H r) in M using I :=
 @[simp] private theorem co_code_closed_l {n} (ω η T H r : Term n)
     (hw : ω.freeSupport = []) (he : η.freeSupport = []) (ht : T.freeSupport = [])
     (hh : H.freeSupport = []) (hr : r.freeSupport = []) :
-    (co_code_m (𝒞 := 𝒞) ω η T H r).FreeClosed :=
-  co_code_m_freeClosed ω η T H r hw he ht hh hr
+    (co_code_m (𝒞 := 𝒞) ω η T H r).FreeClosed := by balance [co_code_m_freeClosed]
 
 private set_predicate Co_edge_fields_d / co_edge_m (ω η r s) in M using I satisfies co_edge_read_l :=
   ⟪∃ v : 6, rt_tuple_sat_l(selectₛ(v, fun (i : Fin 3) => i.castAdd 3), r) ∧ rt_tuple_sat_l(selectₛ(v, fun (i : Fin 3) => Fin.natAdd 3 i), s) ∧
@@ -32,8 +31,7 @@ private set_predicate Co_edge_fields_d / co_edge_m (ω η r s) in M using I sati
 @[simp] private theorem co_edge_closed_l {n} (ω η r s : Term n)
     (hw : ω.freeSupport = []) (he : η.freeSupport = [])
     (hr : r.freeSupport = []) (hs : s.freeSupport = []) :
-    (co_edge_m (𝒞 := 𝒞) ω η r s).FreeClosed :=
-  co_edge_m_freeClosed ω η r s hw he hr hs
+    (co_edge_m (𝒞 := 𝒞) ω η r s).FreeClosed := by balance [co_edge_m_freeClosed]
 
 private theorem co_edge_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω η r s : Term n) :
     Formula.satisfies ρ (co_edge_m (𝒞 := 𝒞) ω η r s) ↔

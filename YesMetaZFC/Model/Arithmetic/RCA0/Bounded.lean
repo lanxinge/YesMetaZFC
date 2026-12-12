@@ -15,7 +15,7 @@ local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 theorem le_nat_m (a b : Nat) : Z2.le_l (ℳ := 𝒩) a b ↔ a ≤ b :=
   ⟨fun ⟨_, hk⟩ => Nat.le.intro hk, Nat.le.dest⟩
 
-theorem lt_nat_m (a b : Nat) : Z2.lt_l (ℳ := 𝒩) a b ↔ a < b := le_nat_m (C := C) (hC := hC) (a+1) b
+theorem lt_nat_m (a b : Nat) : Z2.lt_l (ℳ := 𝒩) a b ↔ a < b := by balance [le_nat_m]
 
 theorem lt_sat_nat_m (η : Env 𝒩 Γ Δ) (t u : Term τ Γ Δ N) :
     (Logic.Arithmetic.Z2.lt_m t u).satisfies η ↔ Nat.lt (t.eval η) (u.eval η) :=

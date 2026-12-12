@@ -114,8 +114,7 @@ theorem denote_ordinalIteration_iff (𝕀 : 𝒞.Interpretation ℳ) (hExt : Ext
         ℳ.IsOrdinalIterationStep 𝕀 (function.denote env) := by
     funext sequence output
     apply propext
-    exact denote_ordinalIterationOperator_iff
-      𝕀 hExt env function sequence output
+    balance [denote_ordinalIterationOperator_iff]
   rw [ordinalIteration]
   rw [Formula.denote_transfiniteRecursion_iff
     𝕀 hExt env (function.ordinalIterationOperator 𝒞) α value]
@@ -131,8 +130,7 @@ theorem satisfies_isOrdinalIteration_iff (𝕀 : 𝒞.Interpretation ℳ) (hExt 
           parameters α value) ↔
       ℳ.IsOrdinalIteration 𝕀 (function.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) := by
   rw [isOrdinalIteration, satisfies_related_iff]
-  exact BinarySchema.denote_ordinalIteration_iff
-    𝕀 hExt (parameters.evalEnv env) function (α.eval env) (value.eval env)
+  balance [BinarySchema.denote_ordinalIteration_iff]
 /-- epsilon 数公式与纸面不动点定义一致。 -/
 
 theorem satisfies_isEpsilonNumber_iff (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
@@ -184,9 +182,7 @@ theorem ordinalTotalization_isClassFunction (hZF : ℳ.Models SetTheory.ZF)
     intro other hOther
     rcases hOther with hOther | hOther
     · exact False.elim (hInput hOther.1)
-    · apply hZF.1.eq_of_same_members
-      intro value
-      exact iff_of_false (hOther.2 value) (hOutput value)
+    · exact hZF.1.eq_of_empty_l hOther.2 hOutput
 /-- 从零序数开始的迭代步在所有超限序列上全定义且单值。 -/
 theorem ordinalIterationStep_isClassFunctionOnTransfiniteSequences (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
     {function : ℳ.Domain → ℳ.Domain → Prop} (hFunction : ℳ.IsClassFunctionOnOrdinals function) :
@@ -196,8 +192,8 @@ theorem ordinalIterationStep_isClassFunctionOnTransfiniteSequences (hZF : ℳ.Mo
   exact
     zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
       hZF 𝕀 (fun initial => ∀ value, ¬ ℳ.mem value initial) (ℳ.IsOrdinalTotalization function)
-      ⟨zero, hZero, fun other hOther =>
-        hZF.1.eq_of_same_members other zero (fun value => iff_of_false (hOther value) (hZero value))⟩ (ordinalTotalization_isClassFunction hZF hFunction)
+      ⟨zero, hZero, fun _ hOther =>
+        hZF.1.eq_of_empty_l hOther hZero⟩ (ordinalTotalization_isClassFunction hZF hFunction)
 /-- 迭代算子的 schema 解释在所有超限序列上全定义且单值。 -/
 theorem ordinalIterationOperator_isClassFunctionOnTransfiniteSequences (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hFunction :
@@ -210,14 +206,10 @@ theorem ordinalIterationOperator_isClassFunctionOnTransfiniteSequences (hZF : �
   rcases hStep sequence hSequence with
     ⟨output, hOutput, hUnique⟩
   refine ⟨output, ?_, ?_⟩
-  · exact (BinarySchema.denote_ordinalIterationOperator_iff
-        𝕀 hZF.1 env function sequence output).mpr
-        hOutput
+  · balance [Iff.mpr, BinarySchema.denote_ordinalIterationOperator_iff, hZF.1]
   · intro other hOther
     apply hUnique other
-    exact (BinarySchema.denote_ordinalIterationOperator_iff
-        𝕀 hZF.1 env function sequence other).mp
-        hOther
+    balance [Iff.mp, BinarySchema.denote_ordinalIterationOperator_iff, hZF.1]
 /-- 从零序数开始的迭代关系在序数类上全定义且单值。 -/
 theorem ordinalIteration_isClassFunctionOnOrdinals (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hFunction :
@@ -242,24 +234,19 @@ theorem ordinalIteration_existsUnique (hZF : ℳ.Models SetTheory.ZF) (𝕀 : �
       α hα with
     ⟨value, hValue, hUnique⟩
   refine ⟨value, ?_, ?_⟩
-  · exact (BinarySchema.denote_ordinalIteration_iff
-        𝕀 hZF.1 env function α value).mp
-        hValue
+  · balance [Iff.mp, BinarySchema.denote_ordinalIteration_iff, hZF.1]
   · intro other hOther
     apply hUnique other
-    exact (BinarySchema.denote_ordinalIteration_iff
-        𝕀 hZF.1 env function α other).mpr
-        hOther
-/-- 正规序数函数从零序数开始的每个迭代值仍是序数。 -/
+    balance [Iff.mpr, BinarySchema.denote_ordinalIteration_iff, hZF.1]
+/-- 序数值类函数从零序数开始的每个迭代值仍是序数。 -/
 theorem ordinalIteration_isOrdinalClassFunction (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hNormal :
-      ℳ.IsNormalOrdinalFunction (function.denote env)) :
+    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hOrdinal :
+      ℳ.IsOrdinalClassFunction (function.denote env)) :
     ℳ.IsOrdinalClassFunction ((function.ordinalIteration 𝒞).denote env) := by
   have hClass :=
     ordinalIteration_isClassFunctionOnOrdinals
-      hZF 𝕀 env function hNormal.1.1
-  apply ordinalClassFunction_of_progressive
-      hZF env (function.ordinalIteration 𝒞) hClass
+      hZF 𝕀 env function hOrdinal.1
+  refine_balance [ordinalClassFunction_of_progressive]
   intro α hα hPrevious value hValue
   have hIteration :
       ℳ.IsOrdinalIteration 𝕀 (function.denote env) α value := (BinarySchema.denote_ordinalIteration_iff
@@ -310,8 +297,7 @@ theorem ordinalIteration_isOrdinalClassFunction (hZF : ℳ.Models SetTheory.ZF) 
         hOtherLength.last_eq hZF.1 hSuccessorLength
       subst otherPrevious
       rcases hOtherOutput with hFunctionValue | hOutside
-      · exact hNormal.1.2 previous value
-          hPreviousOrdinal hFunctionValue.2
+      · balance [hOrdinal.2, hFunctionValue.2]
       · exact False.elim (hOutside.1 hPreviousOrdinal)
     · exact False.elim <|
         hSuccessorLength.not_limitLength hZF.1 hOutput
@@ -341,15 +327,15 @@ theorem ordinalIteration_isOrdinalClassFunction (hZF : ℳ.Models SetTheory.ZF) 
       exact hPrevious index hIndex member <| (BinarySchema.denote_ordinalIteration_iff
           𝕀 hZF.1 env function
           index member).mpr hMemberIteration
-/-- 正规序数函数的每个序数阶段迭代值都是序数。 -/
+/-- 序数值类函数的每个序数阶段迭代值都是序数。 -/
 theorem ordinalIteration_isOrdinal (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hNormal :
-      ℳ.IsNormalOrdinalFunction (function.denote env))
+    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hOrdinal :
+      ℳ.IsOrdinalClassFunction (function.denote env))
     {α value : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hValue :
       ℳ.IsOrdinalIteration 𝕀 (function.denote env) α value) :
     ℳ.IsOrdinal value := by
   exact (ordinalIteration_isOrdinalClassFunction
-      hZF 𝕀 env function hNormal).2
+      hZF 𝕀 env function hOrdinal).2
       α value hα <| (BinarySchema.denote_ordinalIteration_iff
           𝕀 hZF.1 env function
           α value).mpr hValue
@@ -383,15 +369,12 @@ theorem ordinalIteration_zero_iff (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.I
         hZF 𝕀 env function hFunction (Structure.IsOrdinal.of_no_members hZero) with
       ⟨selected, hSelected, _⟩
     have hSelectedEmpty := iterationValue_empty hSelected
-    have hSelectedEq := by
-      apply hZF.1.eq_of_same_members
-      intro member
-      exact iff_of_false (hSelectedEmpty member) (hValue member)
+    have hSelectedEq := hZF.1.eq_of_empty_l hSelectedEmpty hValue
     simpa [hSelectedEq] using hSelected
-/-- 迭代的后继步方程：下一阶段应用一次原正规函数。 -/
+/-- 迭代的后继步方程：下一阶段应用一次原序数值函数。 -/
 theorem ordinalIteration_successor_iff (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hNormal :
-      ℳ.IsNormalOrdinalFunction (function.denote env))
+    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hOrdinal :
+      ℳ.IsOrdinalClassFunction (function.denote env))
     {predecessor successor value : ℳ.Domain} (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor) :
     ℳ.IsOrdinalIteration 𝕀 (function.denote env) successor value ↔
       ∃ previous,
@@ -418,7 +401,7 @@ theorem ordinalIteration_successor_iff (hZF : ℳ.Models SetTheory.ZF) (𝕀 : �
         hPredecessorMem hPreviousPair
     have hPreviousOrdinal :=
       ordinalIteration_isOrdinal
-        hZF 𝕀 env function hNormal
+        hZF 𝕀 env function hOrdinal
         hPredecessor hPrevious
     rcases hOutput with hOutput | hOutput | hOutput
     · exact False.elim <|
@@ -440,19 +423,19 @@ theorem ordinalIteration_successor_iff (hZF : ℳ.Models SetTheory.ZF) (𝕀 : �
     have hSuccessorOrdinal :=
       KP.successor_isOrdinal (ZF.modelsKP hZF) hPredecessor hSuccessor
     rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hNormal.1.1
+        hZF 𝕀 env function hOrdinal.1
         hSuccessorOrdinal with
       ⟨selected, hSelected, _⟩
     rcases successorIterationData hSelected with
       ⟨selectedPrevious, hSelectedPrevious, hSelectedValue⟩
     rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hNormal.1.1
+        hZF 𝕀 env function hOrdinal.1
         hPredecessor with
       ⟨_, _, hPreviousUnique⟩
     have hPreviousEq : selectedPrevious = previous := (hPreviousUnique selectedPrevious hSelectedPrevious).trans (hPreviousUnique previous hPrevious).symm
     subst selectedPrevious
-    rcases hNormal.1.1 previous (ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal
+    rcases hOrdinal.1 previous (ordinalIteration_isOrdinal
+          hZF 𝕀 env function hOrdinal
           hPredecessor hPrevious) with
       ⟨_, _, hValueUnique⟩
     have hSelectedEq : selected = value := (hValueUnique selected hSelectedValue).trans (hValueUnique value hValue).symm
@@ -502,13 +485,9 @@ theorem ordinalIteration_limit_iff (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.
       ⟨selected, hSelected, _⟩
     rcases limitIterationData hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := by
-      apply hZF.1.eq_of_same_members
-      intro member
-      rw [hRange member, hSelectedRange member]
+    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
     subst selectedRange
-    have hValueEq : value = selected := by
-      exact Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
+    have hValueEq : value = selected := by balance [Structure.IsUnionOf.eq, hZF.1]
     simpa [hValueEq] using hSelected
 /--
 若零序数严格小于它的首个函数值，则从零序数开始的迭代在 `ω` 上严格递增。
@@ -559,7 +538,7 @@ theorem ordinalIteration_isIncreasing_on_omega (hZF : ℳ.Models SetTheory.ZF) (
           𝕀 hZF.1 env function
           successor successorValue).mp hSuccessorValue
       rcases (ordinalIteration_successor_iff
-            hZF 𝕀 env function hNormal
+            hZF 𝕀 env function hNormal.1
             hPredecessorOrdinal hSuccessor).mp
             hSuccessorIteration with
         ⟨previousValue, hPreviousIteration, hSuccessorFunction⟩
@@ -569,11 +548,11 @@ theorem ordinalIteration_isIncreasing_on_omega (hZF : ℳ.Models SetTheory.ZF) (
           predecessor previousValue).mpr hPreviousIteration
       have hPreviousOrdinal :=
         ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal
+          hZF 𝕀 env function hNormal.1
           hPredecessorOrdinal hPreviousIteration
       have hSuccessorValueOrdinal :=
         ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal
+          hZF 𝕀 env function hNormal.1
           hSuccessorOrdinal hSuccessorIteration
       have hPreviousSuccessor :
           ℳ.mem previousValue successorValue := by
@@ -583,7 +562,7 @@ theorem ordinalIteration_isIncreasing_on_omega (hZF : ℳ.Models SetTheory.ZF) (
               hZF hPredecessorOmega hPredecessorNonempty with
             ⟨prior, hPriorOmega, hPredecessorSuccessor⟩
           rcases (ordinalIteration_successor_iff
-                hZF 𝕀 env function hNormal (hω.members_areOrdinals (ZF.modelsKP hZF)
+                hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF)
                   prior hPriorOmega)
                 hPredecessorSuccessor).mp hPreviousIteration with
             ⟨priorValue, hPriorIteration, hPreviousFunction⟩
@@ -598,7 +577,7 @@ theorem ordinalIteration_isIncreasing_on_omega (hZF : ℳ.Models SetTheory.ZF) (
             hPredecessorProperty prior hPriorPredecessor
               priorValue previousValue hPriorValue hPreviousValue
           exact hNormal.2.1 priorValue previousValue (ordinalIteration_isOrdinal
-              hZF 𝕀 env function hNormal (hω.members_areOrdinals (ZF.modelsKP hZF) prior hPriorOmega)
+              hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) prior hPriorOmega)
               hPriorIteration)
             hPreviousOrdinal hPriorValuePredecessor
             previousValue successorValue
@@ -610,8 +589,7 @@ theorem ordinalIteration_isIncreasing_on_omega (hZF : ℳ.Models SetTheory.ZF) (
           have hPreviousEmpty := (ordinalIteration_zero_iff
               hZF 𝕀 env function hNormal.1.1
               hPredecessorEmpty).mp hPreviousIteration
-          exact hInitialGrowth previousValue hPreviousEmpty
-            successorValue hSuccessorFunction
+          balance [hInitialGrowth]
       rcases (hSuccessor earlier).mp hEarlier with
         hEarlierPredecessor | hSame
       · have hEarlierPrevious :
@@ -619,9 +597,7 @@ theorem ordinalIteration_isIncreasing_on_omega (hZF : ℳ.Models SetTheory.ZF) (
           hPredecessorProperty earlier hEarlierPredecessor
             predecessorValue previousValue
             hEarlierValue hPreviousValue
-        exact hSuccessorValueOrdinal.transitive
-          previousValue hPreviousSuccessor
-          predecessorValue hEarlierPrevious
+        balance [hSuccessorValueOrdinal.transitive]
       · have hEarlierEq :=
           hZF.1.eq_of_same_members earlier predecessor hSame
         subst earlier
@@ -671,7 +647,7 @@ theorem normalFunction_exists_limitFixedPoint (hZF : ℳ.Models SetTheory.ZF) (�
     ⟨fixed, hFixedIteration, _⟩
   have hFixedOrdinal :=
     ordinalIteration_isOrdinal
-      hZF 𝕀 env function hNormal
+      hZF 𝕀 env function hNormal.1
       hωOrdinal hFixedIteration
   rcases (ordinalIteration_limit_iff
         hZF 𝕀 env function hNormal.1.1
@@ -698,7 +674,7 @@ theorem normalFunction_exists_limitFixedPoint (hZF : ℳ.Models SetTheory.ZF) (�
         hSuccessorOrdinal with
       ⟨next, hNext, _⟩
     rcases (ordinalIteration_successor_iff
-          hZF 𝕀 env function hNormal
+          hZF 𝕀 env function hNormal.1
           hIndexOrdinal hSuccessor).mp hNext with
       ⟨previous, hPrevious, hFunction⟩
     rcases ordinalIteration_existsUnique
@@ -768,13 +744,13 @@ theorem normalFunction_exists_limitFixedPoint (hZF : ℳ.Models SetTheory.ZF) (�
       have hFunctionValueNext :
           ℳ.mem functionValue next :=
         hNormal.2.1 input current (hFixedOrdinal.mem hInputFixed) (ordinalIteration_isOrdinal
-            hZF 𝕀 env function hNormal (hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex)
+            hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex)
             hCurrent)
           hInputCurrent functionValue next
           hInputFunction hCurrentFunction
       have hNextOrdinal :=
         ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega)
+          hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega)
           hNext
       exact (hUnion member).mpr
         ⟨next, (hRange next).mpr
@@ -798,7 +774,7 @@ theorem normalFunction_exists_limitFixedPoint (hZF : ℳ.Models SetTheory.ZF) (�
           ⟨current, hCurrentFixed, hCurrentFunction⟩
       have hNextOrdinal :=
         ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega)
+          hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega)
           hNext
       exact (hImageUnion member).mpr
         ⟨next, hNextRange,
@@ -833,8 +809,7 @@ theorem exists_epsilonNumber (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interp
         BinarySchema.denote_ordinalExponentiation_iff
           𝕀 hZF.1 env exponent power
     rw [hRelation]
-    exact ordinalExponentiation_isNormalOrdinalFunction
-      hZF 𝕀 hωOrdinal hOne hOneOmega
+    balance [ordinalExponentiation_isNormalOrdinalFunction]
   have hInitialGrowth :
       ∀ zero, (∀ member, ¬ ℳ.mem member zero) →
         ∀ next, (BinarySchema.ordinalExponentiation 𝒞).denote
@@ -849,10 +824,7 @@ theorem exists_epsilonNumber (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interp
         hZF 𝕀 hωOrdinal hZero).mp hNextSemantic
     rcases hNextOne with
       ⟨oneZero, hOneZero, hNextSuccessor⟩
-    have hOneZeroEq : oneZero = zero := by
-      apply hZF.1.eq_of_same_members
-      intro member
-      exact iff_of_false (hOneZero member) (hZero member)
+    have hOneZeroEq : oneZero = zero := hZF.1.eq_of_empty_l hOneZero hZero
     subst oneZero
     exact (hNextSuccessor zero).mpr (Or.inr fun _ => Iff.rfl)
   rcases normalFunction_exists_limitFixedPoint
@@ -866,7 +838,7 @@ theorem exists_epsilonNumber (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interp
   have hEpsilonOrdinal :=
     ordinalIteration_isOrdinal
       hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞)
-      hNormal hωOrdinal hIteration
+      hNormal.1 hωOrdinal hIteration
   exact ⟨epsilon, hEpsilonOrdinal, hFixedExponentiation⟩
 /-- ZF 中存在最小的以 `ω` 为底的序数幂不动点。 -/
 theorem epsilonZero_exists (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
@@ -906,35 +878,28 @@ theorem epsilonZero_exists (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpre
     exact ⟨upper, (hCandidatesSemantic upper).mpr
       ⟨(hBound upper).mpr (Or.inr fun _ => Iff.rfl),
         hUpper⟩⟩
-  rcases hBoundOrdinal.wellOrder.least
-      candidates hCandidatesSubset hCandidatesNonempty with
+  rcases hBoundOrdinal.least_eq_l hZF.1
+      hCandidatesSubset hCandidatesNonempty with
     ⟨epsilon, hEpsilonCandidates, hLeast⟩
   have hEpsilonData := (hCandidatesSemantic epsilon).mp hEpsilonCandidates
   refine ⟨epsilon, hEpsilonData.2, ?_⟩
   intro candidate hCandidate
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hEpsilonData.2.1 hCandidate.1 (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-        epsilon candidate) with
-    hSame | hEpsilonCandidate | hCandidateEpsilon
-  · exact Or.inl <|
-      hZF.1.eq_of_same_members epsilon candidate hSame
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
+      hEpsilonData.2.1 hCandidate.1 with
+    hEpsilonEq | hEpsilonCandidate | hCandidateEpsilon
+  · exact Or.inl hEpsilonEq
   · exact Or.inr hEpsilonCandidate
-  · have hCandidateBound : ℳ.mem candidate bound :=
-      hBoundOrdinal.transitive epsilon hEpsilonData.1
-        candidate hCandidateEpsilon
+  · have hCandidateBound : ℳ.mem candidate bound := by
+      balance [hBoundOrdinal.transitive, hEpsilonData.1]
     have hCandidateCandidates : ℳ.mem candidate candidates := (hCandidatesSemantic candidate).mpr
         ⟨hCandidateBound, hCandidate⟩
     rcases hLeast candidate hCandidateCandidates with
-      hLeastSame | hEpsilonCandidate
-    · have hEq :=
-        hZF.1.eq_of_same_members epsilon candidate hLeastSame
-      subst candidate
+      hLeastEq | hEpsilonCandidate
+    · subst candidate
       exact False.elim <|
         hEpsilonData.2.1.wellOrder.linear.irrefl
           epsilon hCandidateEpsilon hCandidateEpsilon
-    · have hSelf : ℳ.mem epsilon epsilon :=
-        hEpsilonData.2.1.transitive candidate
-          hCandidateEpsilon epsilon hEpsilonCandidate
+    · have hSelf : ℳ.mem epsilon epsilon := by balance [hEpsilonData.2.1.transitive]
       exact False.elim <|
         hEpsilonData.2.1.wellOrder.linear.irrefl
           epsilon hSelf hSelf
@@ -948,9 +913,7 @@ theorem epsilonZero_unique (𝕀 : 𝒞.Interpretation ℳ)
   · rcases hSecond.2 first hFirst.1 with
       hEq | hSecondFirst
     · exact hEq.symm
-    · have hSelf : ℳ.mem first first :=
-        hFirst.1.1.transitive second hSecondFirst
-          first hFirstSecond
+    · have hSelf : ℳ.mem first first := by balance [hFirst.1.1.transitive]
       exact False.elim <|
         hFirst.1.1.wellOrder.linear.irrefl first hSelf hSelf
 /-- 给定 `ω` 后，最小 epsilon 数存在且唯一。 -/

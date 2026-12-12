@@ -125,10 +125,8 @@ theorem Tg_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
         have eq := ev.unique_l hM (setup.omega.members_areOrdinals (ZF.modelsKP hM) p.c hc) fh₁ ev₀; subst b
         exact (data.unique_l data₀).2.2.1 ▸ below
     exact ek.symm ▸ el.symm ▸ (image_member_l e hi he).mpr lt
-  let δenv : Env M 1 := ⟨fun _ => p.δ, fun _ => p.δ⟩
-  have oδ : N.IsOrdinal (e p.δ) := (KP.ord0_sat_l (ZF.modelsKP hN) (image_env_l e δenv) .newest).mp
-    ((delta0_image_l e hi he (KP.ord0_delta_l .newest) δenv).mp
-      ((KP.ord0_sat_l (ZF.modelsKP hM) δenv .newest).mpr setup.limit.1))
+  have oδ : N.IsOrdinal (e p.δ) :=
+    (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp setup.limit.1
   let μ : BinarySchema 0 := { code := .mem 1 0 }
   have chain := ZF.rel_chain_l J hN μ ⟨Fin.elim0, fun _ => g⟩ hw pf
     (fun x y z _ _ hz xy yz => (oδ.mem hz).transitive y yz x xy) (fun _ _ _ _ succ nk ml => next succ nk ml)
@@ -180,7 +178,8 @@ theorem Tg_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a :
   have fn := fn0_function_l (ZF.modelsKP hN) ff
   have heω := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
   obtain_dep ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three heω
-  have oc := image_ord_l hZ hN e hi he (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
+  have oc := (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hZ) (ZF.modelsKP hN)).mp
+    (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
   let ρ : Env N 5 := ⟨fun i => [e p.c, e p.b, e p.A, H, f].get i, fun _ => f⟩
   let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∀ h z,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ, h, ⌜(.bound 4 : Term 6)⌝ₛ) →
@@ -714,9 +713,10 @@ theorem Tg_setup_d.generic_no_branch_l {p : Tg_params_d M.Domain}
     have key : Tg_level_key_d hM p X Z v p.e p.e p.e p.ν :=
       ⟨(image_member_l e hi he).mp (c.enumeration.bound_l iv).2, heω, heX, fun x hx => (setup.empty x hx).elim,
         Or.inr rfl, ℓ, κ, u, p.a, data, hκ, f₀, setup.one, setup.level_reset_l hZFC aux data⟩
-    exact table.track_l hM hN e hi he heω nh ki iv key (emptyCut t) (emptyCut G')
+    balance [table.track_l, emptyCut]
   -- 初始重置给出高度 ν，故已捕获高度非空。对实际原公式取内部最小元 α。
-  obtain_dep ⟨α, _, tracked, least⟩ := tg_tracked_min_l hN (image_ord_l hM hN e hi he (v_ordinal_l I rank)) initial
+  obtain_dep ⟨α, _, tracked, least⟩ := tg_tracked_min_l hN
+    ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (v_ordinal_l I rank)) initial
   obtain_dep ⟨n, h, v, k, t₀, g₀, α₀, i, eα, hn, nh, ki, iv, key, rt, rg⟩ := table.read_tracked_l hM hN e he run.1 tracked
   subst α
   obtain_dep ⟨hvX, hk, htX, hgZ, hαν, ℓ, κ, u, l, data, hκ, f₀, sl, level⟩ := key
@@ -768,8 +768,7 @@ theorem Tg_setup_d.generic_no_branch_l {p : Tg_params_d M.Domain}
   have nextKey : Tg_level_key_d hM p X Z a₁ l t₁ g₁ β :=
     ⟨(image_member_l e hi he).mp (c.enumeration.bound_l ia₁).2, hl, htX', node.labels_rank_l hM rank treeRank,
       Or.inl hβν, n, κ₁, u₁, N₀, target.2.2.1, target.1, ft₁, sN, target.level_l hM⟩
-  exact least (e β) ((image_member_l e hi he).mpr below)
-    (table.track_l hM hN e hi he hn₁ nh₁ ki₁ ia₁ nextKey rt₁ rg₁)
+  balance [least, ((image_member_l e hi he).mpr below), e, table.track_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -859,8 +858,7 @@ theorem tg_collapse_no_root_l (hZF : M.Models ZF) {ω δ A Y T S z a : M.Domain}
   let N := extension_l M hZF C Q C U
   have hN : N.Models ZF := preserves_zf_l O hZF generic
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF generic hb
-  have hw' := image_omega_l (hEN := hN.1) e hi he hZF (internal_foundation_l O hZF generic) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e ω))
+  have hw' := image_omega_kp_l e hi he hZF (ZF.modelsKP hN) hw
   exact ⟨e, hi, he, hv, tg_projection_no_root_l hN hw'
     (fun y hy => (he z y).mp hy |>.elim fun x hx => hz x hx.1)
     ((image_member_l e hi he).mpr ha) (image_fseq_l hZF hN e hi he hw hw' space)
@@ -885,15 +883,13 @@ theorem Tg_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
   let N := extension_l M hM C Q C U
   have hN : N.Models ZF := preserves_zf_l target hM generic
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l target hM generic hb
-  have hw := image_omega_l (hEN := hN.1) e hi he hM (internal_foundation_l target hM generic) game.setup.omega
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e p.ω))
+  have hw := image_omega_kp_l e hi he hM (ZF.modelsKP hN) game.setup.omega
   obtain_dep ⟨g, fg, onto, graph⟩ := fseq_generic_surjection_l hM game.setup.omega collapse ord generic target
     ⟨p.ω, game.setup.above⟩ hb e hi he hv
   obtain_dep ⟨V, h, gen, fn, surj, origin⟩ := fseq_recode_generic_l hM hN e hi he game.setup.omega game.histories.1
     collapse inverse source order ord generic fg onto
     (fun q hq i y iy => (graph (e i) (e y)).mpr ⟨q, hq, i, y, iy, rfl, rfl⟩)
-  exact ⟨e, hi, he, hv, game.generic_transfer_l hZFC hN e hi he hd root win ha hw
-    (fn0_of_function_l (ZF.modelsKP hN) fn) surj space prod letters order gen origin⟩
+  exact ⟨e, hi, he, hv, by balance [game.generic_transfer_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 /-- 从原树、非空实落子字母表及一个 Woodin 基数自动闭合 6.1 的二择一。 -/
 theorem tg_lemma61_l {ω δ A X Γ P Y T S a : M.Domain} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
@@ -903,7 +899,7 @@ theorem tg_lemma61_l {ω δ A X Γ P Y T S a : M.Domain} (hw : M.IsOmega ω) (hd
   classical
   have inaccessible := hd
   obtain_dep ⟨w, _, hw₀, hwd, regular, _⟩ := inaccessible
-  have eq : w = ω := hM.1.eq_of_same_members w ω fun x => ⟨hw₀.2 ω hw.1 x, hw.2 w hw₀.1 x⟩
+  have eq : w = ω := hw₀.eq_l hM.1 hw
   subst w
   obtain_dep ⟨p, F, L, G, J, B, W, O, Z, v, pw, pd, pa, ps, game⟩ :=
     tg_game_l hZFC (S := S) hw regular.isLimitOrdinal hwd rank hA
@@ -1006,8 +1002,7 @@ theorem tg_corollary67_l {ω δ A X Γ Y F T a : M.Domain} (hw : M.IsOmega ω) (
     let N := extension_l M hM C Q C U
     have hN : N.Models ZF := preserves_zf_l O hM generic
     obtain_dep ⟨e, hi, he, hv, winning⟩ := win C Q collapse order O U generic b hb
-    have hw' := image_omega_l (hEN := hN.1) e hi he hM (internal_foundation_l O hM generic) hw
-      (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e ω))
+    have hw' := image_omega_kp_l e hi he hM (ZF.modelsKP hN) hw
     exact ⟨e, hi, he, hv, winning.vacuous_l hN hw'
       (image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he prod)
       (image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he letters)
@@ -1098,8 +1093,7 @@ theorem tg_corollary610_l {ω δ A X Γ Y F T a : M.Domain} (hw : M.IsOmega ω) 
     let N := extension_l M hM C Q C U
     have hN : N.Models ZF := preserves_zf_l O hM generic
     obtain_dep ⟨e, hi, he, hv, winning⟩ := win C Q collapse order O U generic b hb
-    have hw' := image_omega_l (hEN := hN.1) e hi he hM (internal_foundation_l O hM generic) hw
-      (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e ω))
+    have hw' := image_omega_kp_l e hi he hM (ZF.modelsKP hN) hw
     have hz' y (hy : N.mem y (e z)) : False := (he z y).mp hy |>.elim fun x hx => hz x hx.1
     -- 移位树的规范像仍满足原图方程，目标证明覆盖扩张中的全部新对局。
     exact ⟨e, hi, he, hv, winning.shift_l hN hw' hz' ((image_member_l e hi he).mpr ha)

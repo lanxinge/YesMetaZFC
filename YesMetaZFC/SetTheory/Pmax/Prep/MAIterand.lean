@@ -79,8 +79,7 @@ theorem check_image_exists_l {M : Structure.{u}} (hZF : M.Models ZF) (e X : M.Do
     (hG ξ s).trans (and_congr_right fun _ => hφ ξ s)
   have hBij : M.IsSetBijectionFromTo I G_chk X C_chk := by
     refine ⟨⟨hGFn, fun ξ₁ ξ₂ s h1 h2 => ?_⟩, fun s hs => ?_⟩
-    · exact check_injective_l M hZF.1 hI hP e ξ₁ ξ₂ s
-        ((specG ξ₁ s).mp h1).2 ((specG ξ₂ s).mp h2).2
+    · balance [check_injective_l, ((specG ξ₁ s).mp h1).2, ((specG ξ₂ s).mp h2).2, hZF.1]
     · obtain_dep ⟨ξ, hξX, hξs⟩ := (specC s).mp hs
       exact ⟨ξ, hξX, (specG ξ s).mpr ⟨hξX, hξs⟩⟩
   exact ⟨C_chk, G_chk, specC, hBij, specG⟩
@@ -119,7 +118,7 @@ theorem check_pair_name_pool_l {M : Structure.{u}} (hZF : M.Models ZF) {B e P_ch
     rfl
   obtain ⟨C₀, hC₀⟩ := ZF.collection_exists_d hZF φ ρ P_chk (fun π hπ => by
     obtain_dep ⟨x, hx⟩ := hP π hπ
-    have hN : Name_d M B π := check_name_l M (check_range_l M hZF) heB hx
+    have hN : Name_d M B π := by balance [check_name_l, check_range_l]
     obtain_dep ⟨S, hSπ, hSupp⟩ := hN
     exact ⟨S, (hφ π S).mpr ⟨hSπ, hSupp⟩⟩)
   let ψ : UnarySchema 1 := { code := closedₛ supp_m (.bound 1) .newest }
@@ -317,8 +316,7 @@ noncomputable def B_dec_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
   ∀ p, M.mem p B_dec ↔ Fn_d I ω η C_chk p
 
 theorem b_dec_exists_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-    (ω η C_chk : M.Domain) : ∃ B_dec, B_dec_d I ω η C_chk B_dec :=
-  ZF.fn_set_l I hZF ω η C_chk
+    (ω η C_chk : M.Domain) : ∃ B_dec, B_dec_d I ω η C_chk B_dec := by balance [ZF.fn_set_l]
 
 theorem b_dec_equinumerous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω η C_chk B_dec : M.Domain} (hω : M.IsOmega ω)
@@ -417,7 +415,7 @@ theorem b_dec_equinumerous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
         have hmem : a₁ = a₂ := (hq2 a₁).mp ((hq1 a₁).mpr rfl)
         subst a₂
         exact (I.injective ha1 ha2).1)
-  exact ZF.equinumerous_of_cardinalLessOrEqual hZF I hB_le hη_le
+  balance [ZF.equinumerous_of_cardinalLessOrEqual]
 
 end DecidedPool
 
@@ -657,8 +655,7 @@ theorem ma_step_rel_val_eq_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF : 
     (top_env_l A_κ T_dec e) hEnvNames
   let ξ : Env (extension_l M hZF B R B U) 3 :=
     qenv_l hZF (top_env_l A_κ T_dec e) hEnvNames
-  have hξ : Env_val_d hZF (top_env_l A_κ T_dec e) ξ :=
-    qenv_val_l hZF (top_env_l A_κ T_dec e) hEnvNames
+  have hξ : Env_val_d hZF (top_env_l A_κ T_dec e) ξ := by balance [qenv_val_l, top_env_l]
   have hSat : Formula.satisfies ξ (ma_good_m (.bound 1) (.bound 2) .newest) :=
     (forcing_truth_l O hZF hU _ hG _ ξ hξ).mp ⟨p₀, hp₀, hF⟩
   apply (extension_ext_l O hZF hU).eq_of_same_members
@@ -713,8 +710,7 @@ theorem ma_step_rel_val_triv_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF 
     (top_env_l A_κ T_dec e) hEnvNames
   let ξ : Env (extension_l M hZF B R B U) 3 :=
     qenv_l hZF (top_env_l A_κ T_dec e) hEnvNames
-  have hξ : Env_val_d hZF (top_env_l A_κ T_dec e) ξ :=
-    qenv_val_l hZF (top_env_l A_κ T_dec e) hEnvNames
+  have hξ : Env_val_d hZF (top_env_l A_κ T_dec e) ξ := by balance [qenv_val_l, top_env_l]
   have hNotSat : ¬ Formula.satisfies ξ (ma_good_m (.bound 1) (.bound 2) .newest) :=
     (Formula.satisfies_neg_iff ξ _).mp
       ((forcing_truth_l O hZF hU (.neg (ma_good_m (.bound 1) (.bound 2) .newest))
@@ -758,9 +754,9 @@ theorem ma_step_rel_forces_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF : 
     Forces_d M B R B (top_m (.bound 1) (.bound 2) .newest) (top_env_l A_κ T e) e ∧
     Forces_d M B R B (ccc_exists_m (.bound 0) (.bound 1)) (ord_env_l M A_κ T) e := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  have heName : Name_d M B e := check_name_l M (check_range_l M hZF) heB (check_empty_l hZF he)
-  have hAName : Name_d M B A_κ := check_name_l M (check_range_l M hZF) heB hA
-  have hTName : Name_d M B T := ma_step_rel_name_l hZF I heB hPair hTriv hStep
+  have heName : Name_d M B e := by balance [check_name_l, check_range_l, check_empty_l]
+  have hAName : Name_d M B A_κ := by balance [check_name_l, check_range_l]
+  have hTName : Name_d M B T := by balance [ma_step_rel_name_l]
   have hhne : e ≠ B := fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) B (h ▸ heB)
   have hG : (ma_good_m (.bound 1) (.bound 2) (.newest : Term 3)).FreeClosed :=
     ma_good_m_freeClosed _ _ _ rfl rfl rfl
@@ -818,37 +814,33 @@ theorem ma_step_rel_forces_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF : 
       obtain_dep ⟨j, hj_val, hj_mem, hj_inj⟩ := check_map_l O' hK hU heU
       have hEv0 : ξ.bound 0 = j (η.bound 0) :=
         qval_unique_l (hξ 0) (hj_val (η.bound 0) (η.bound 0) (check_empty_l hK he'))
-      have hEv1 : ξ.bound 1 = j (η.bound 1) :=
-        qval_unique_l (hξ 1) (hj_val (η.bound 1) (η.bound 2) hA')
+      have hEv1 : ξ.bound 1 = j (η.bound 1) := by balance [qval_unique_l, (hξ 1), hj_val, η.bound]
       have hVs : Qval_d K (η.bound 10) (η.bound 9) (η.bound 10) U (η.bound 8) (ξ.bound 2) := hξ 2
       obtain_dep ⟨T_dec, hDec', hvStep⟩ := hStep'
       have heName' : Name_d K (η.bound 10) (η.bound 0) :=
         check_name_l K (check_range_l K hK) heB' (check_empty_l hK he')
-      have hAName' : Name_d K (η.bound 10) (η.bound 2) :=
-        check_name_l K (check_range_l K hK) heB' hA'
-      have hDecName : Name_d K (η.bound 10) T_dec :=
-        ma_dec_rel_name_l hK J_K heB' hPair' hDec'
+      have hAName' : Name_d K (η.bound 10) (η.bound 2) := by balance [check_name_l, check_range_l]
+      have hDecName : Name_d K (η.bound 10) T_dec := by balance [ma_dec_rel_name_l]
       have hEnvNames' : ∀ t : Term 3,
           Name_d K (η.bound 10) (t.eval (top_env_l (η.bound 2) T_dec (η.bound 0))) := fun t => by
         cases t with
         | free _ => exact hDecName
         | bound i => exact Fin.cases heName' (Fin.cases hAName' (fun _ => hDecName)) i
       let ξ_dec : Env E 3 := qenv_l hK (top_env_l (η.bound 2) T_dec (η.bound 0)) hEnvNames'
-      have hξ_dec : Env_val_d hK (top_env_l (η.bound 2) T_dec (η.bound 0)) ξ_dec :=
-        qenv_val_l hK (top_env_l (η.bound 2) T_dec (η.bound 0)) hEnvNames'
+      have hξ_dec : Env_val_d hK (top_env_l (η.bound 2) T_dec (η.bound 0)) ξ_dec := by
+        balance [qenv_val_l, top_env_l, η.bound]
       have hVd : Qval_d K (η.bound 10) (η.bound 9) (η.bound 10) U T_dec (ξ_dec.bound 2) :=
         hξ_dec (.bound 2)
       have hDecEv0 : ξ_dec.bound 0 = j (η.bound 0) :=
         qval_unique_l (hξ_dec (.bound 0)) (hj_val (η.bound 0) (η.bound 0) (check_empty_l hK he'))
-      have hDecEv1 : ξ_dec.bound 1 = j (η.bound 1) :=
-        qval_unique_l (hξ_dec (.bound 1)) (hj_val (η.bound 1) (η.bound 2) hA')
+      have hDecEv1 : ξ_dec.bound 1 = j (η.bound 1) := by
+        balance [qval_unique_l, (hξ_dec (.bound 1)), hj_val, η.bound]
       classical
       by_cases hGood : Formula.satisfies ξ_dec (ma_good_m (.bound 1) (.bound 2) .newest)
       · obtain_dep ⟨p₀, hp₀, hFp₀⟩ :=
           (forcing_truth_l O' hK hU (ma_good_m (.bound 1) (.bound 2) .newest) hG
             (top_env_l (η.bound 2) T_dec (η.bound 0)) ξ_dec hξ_dec).mpr hGood
-        have hEqV : ξ.bound 2 = ξ_dec.bound 2 :=
-          ma_step_rel_val_eq_l O' hK J_K hAName' hDecName heName' hDec' hvStep hU hVd hVs hp₀ hFp₀
+        have hEqV : ξ.bound 2 = ξ_dec.bound 2 := by balance [ma_step_rel_val_eq_l]
         apply (ma_good_sat_l J_E hEext ξ (.bound 1) (.bound 2) .newest).mpr
         change Preord_d E (ξ.bound 1) (ξ.bound 2) ∧
           (E.mem (ξ.bound 0) (ξ.bound 1) ∧ ∀ y, E.mem y (ξ.bound 1) → Entry_d E y (ξ.bound 0) (ξ.bound 2)) ∧
@@ -861,11 +853,9 @@ theorem ma_step_rel_forces_l {B R : M.Domain} (O : Cond_order_d M B R B) (hZF : 
           (forcing_truth_l O' hK hU (.neg (ma_good_m (.bound 1) (.bound 2) .newest))
             (by simpa only [Definitional.Formula.FreeClosed] using hG)
             (top_env_l (η.bound 2) T_dec (η.bound 0)) ξ_dec hξ_dec).mpr hNegSat
-        have hVt : Qval_d K (η.bound 10) (η.bound 9) (η.bound 10) U (η.bound 6) (j (η.bound 3)) :=
-          hj_val (η.bound 3) (η.bound 6) hTriv'
-        have hEqV : ξ.bound 2 = j (η.bound 3) :=
-          ma_step_rel_val_triv_l O' hK heB' hAName' hDecName heName' hTriv'
-            hvStep hU hVt hVs hp₀ hFnp₀
+        have hVt : Qval_d K (η.bound 10) (η.bound 9) (η.bound 10) U (η.bound 6) (j (η.bound 3)) := by
+          balance [hj_val, η.bound]
+        have hEqV : ξ.bound 2 = j (η.bound 3) := by balance [ma_step_rel_val_triv_l O' hK heB']
         have hProdE : E.IsCartesianProduct J_E (j (η.bound 3)) (j (η.bound 1)) (j (η.bound 1)) :=
           image_product_l j hj_inj hj_mem hPair'.1
         have hEntryK {x y : E.Domain} (hx : E.mem x (j (η.bound 1))) (hy : E.mem y (j (η.bound 1))) :

@@ -64,27 +64,15 @@ theorem related_term_code_at_definition_instance_derives
     related_term_code_at_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons depth
-        (VariableSubstitution.cons symbols VariableSubstitution.empty))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
     simpa [related_syntax_definition_axiom, body] using!
       FirstOrder.Derives.conj_elim_left related_syntax_definition_axiom_derives
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  change Γ ⊢ₘ[semantic_interpretation_theory] (body.substituteFree τ) at hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code (.cons depth (.cons symbols .nil))) hClosed
   rw [related_term_code_at_definition_instance_substituteFree] at hInstance
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound, VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  simpa only [subst_free, body] using hInstance
 
 /-- 相关参数列码递归方程可在任意开放上下文中直接实例化。 -/
 theorem related_term_list_code_at_definition_instance_derives
@@ -99,12 +87,6 @@ theorem related_term_list_code_at_definition_instance_derives
       (.fvar (.there (.there (.there .here))))
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons length
-        (VariableSubstitution.cons depth
-          (VariableSubstitution.cons symbols VariableSubstitution.empty)))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -128,17 +110,12 @@ theorem related_term_list_code_at_definition_instance_derives
             related_syntax_definition_axiom_derives)
       simpa [body] using! FirstOrder.Derives.conj_elim_left hRest
     exact hPart
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  change Γ ⊢ₘ[semantic_interpretation_theory] (body.substituteFree τ) at hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body
+    (.cons code (.cons length (.cons depth (.cons symbols .nil))))
+    hClosed
   rw [related_term_list_code_at_definition_instance_substituteFree] at hInstance
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound, VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  simpa only [subst_free, body] using hInstance
 
 /-- 相关公式码递归方程可在任意开放上下文中直接实例化。 -/
 theorem related_formula_code_at_definition_instance_derives
@@ -151,11 +128,6 @@ theorem related_formula_code_at_definition_instance_derives
     related_formula_code_at_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons depth
-        (VariableSubstitution.cons symbols VariableSubstitution.empty))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -192,17 +164,10 @@ theorem related_formula_code_at_definition_instance_derives
             hRest₁)
       exact FirstOrder.Derives.conj_elim_left (left := Formula.fromSentence related_formula_code_at_definition_axiom) hRest₂
     exact hPart
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  change Γ ⊢ₘ[semantic_interpretation_theory] (body.substituteFree τ) at hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code (.cons depth (.cons symbols .nil))) hClosed
   rw [related_formula_code_at_definition_instance_substituteFree] at hInstance
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound, VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  simpa only [subst_free, body] using hInstance
 
 /-! ## 相关语法承载集合 -/
 
@@ -216,10 +181,6 @@ theorem related_formula_set_definition_instance_derives
       [SetSort.set, SetSort.set] :=
     related_formula_set_definition_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons symbols VariableSubstitution.empty)
   have hClosed :
       ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -233,17 +194,10 @@ theorem related_formula_set_definition_instance_derives
               (FirstOrder.Derives.conj_elim_right
                 related_syntax_definition_axiom_derives)))
     exact hPart
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  change Γ ⊢ₘ[semantic_interpretation_theory] (body.substituteFree τ) at hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons candidate (.cons symbols .nil)) hClosed
   rw [related_formula_set_definition_instance_substituteFree] at hInstance
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteFree, Term.substitute, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons,
-    VariableSubstitution.empty, VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound, VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+  simpa only [subst_free, body] using hInstance
 
 end ProofT
 end FormalSystem

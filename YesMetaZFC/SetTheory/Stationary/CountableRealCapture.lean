@@ -166,7 +166,7 @@ private theorem cc_capture_step_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have uncountable (i δ : M.Domain) (edge : Rd_entry_d i δ η) :
       M.IsRegularCardinal I δ ∧ M.IsUncountableCardinal I ω δ := by
     obtain_dep ⟨w,_,hw,above,reg,_,_,_⟩ := ctx.woodin i δ edge
-    have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω ctx.omega.1 x,ctx.omega.2 w hw.1 x⟩)
+    have eq := hw.eq_l Z.1 ctx.omega
     exact ⟨reg,reg.1,eq ▸ above⟩
   let Kκ := (uncountable k κ letter).2
   let Ks := uncountable s.index s.height s.edge

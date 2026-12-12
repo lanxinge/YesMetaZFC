@@ -12,15 +12,23 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
+theorem Pc_read_d.mono_l {F G h c x : M.Domain} (hq : Pc_read_d F h c x) (hf : M.MemberSubset F G) :
+    Pc_read_d G h c x := by
+  obtain_dep ⟨n, hn, r, hr, he⟩ := hq
+  exact ⟨n, hn, r, hf r hr, he⟩
+
+theorem Pc_apply_d.mono_l {k : Rd_sym} {T U F G h c x : M.Domain} (hx : Pc_apply_d k T F h c x)
+    (ht : M.MemberSubset T U) (hf : M.MemberSubset F G) : Pc_apply_d k U G h c x := by
+  obtain_dep ⟨a, ha, b, hb, d, hd, u, hu, v, hv, w, hw, hc, h1, h2, h3, hx⟩ := hx
+  obtain_dep ⟨t, htT, p, hpT, ho, hp, hc⟩ := hc
+  exact ⟨a, ht a ha, b, ht b hb, d, ht d hd, u, ht u hu, v, ht v hv, w, ht w hw,
+    ⟨t, ht t htT, p, ht p hpT, ho, hp, hc⟩, h1.mono_l hf, h2.mono_l hf, h3.mono_l hf, hx⟩
+
 theorem pc_step_mono_l {T U F G h c x : M.Domain} (ht : M.MemberSubset T U) (hf : M.MemberSubset F G)
     (hx : Pc_step_d T F h c x) : Pc_step_d U G h c x := by
-  have read {a y} : Pc_read_d F h a y → Pc_read_d G h a y :=
-    fun ⟨n, hn, r, hr, he⟩ => ⟨n, hn, r, hf r hr, he⟩
-  rcases hx with ⟨a, ha, ⟨e, he, ho, hc⟩, haO, W, hw, hx⟩ | ⟨k, a, ha, b, hb, d, hd, u, hu, v, hv, w, hw, hc, h1, h2, h3, hx⟩
+  rcases hx with ⟨a, ha, ⟨e, he, ho, hc⟩, haO, W, hw, hx⟩ | ⟨k, hx⟩
   · exact Or.inl ⟨a, ht a ha, ⟨e, ht e he, ho, hc⟩, haO, W, ht W hw, hx⟩
-  · obtain_dep ⟨t, htT, p, hpT, ho, hp, hc⟩ := hc
-    exact Or.inr ⟨k, a, ht a ha, b, ht b hb, d, ht d hd, u, ht u hu, v, ht v hv, w, ht w hw,
-      ⟨t, ht t htT, p, ht p hpT, ho, hp, hc⟩, read h1, read h2, read h3, hx⟩
+  · exact Or.inr ⟨k, hx.mono_l ht hf⟩
 
 theorem pc_cover_l (hM : M.Models KPi) (L : List M.Domain) :
     ∃ T, M.TransitiveSet T ∧ ∀ x ∈ L, M.mem x T := by
@@ -43,9 +51,8 @@ theorem pc_height_bound_l (hM : M.Models KPi) (L : List M.Domain) (hn : ∀ x �
     obtain_dep ⟨n, ho, hL⟩ := ih (fun x hx => hn x (List.mem_cons_of_mem _ hx))
     have oa := KPi.n0_ordinal_l hM ha
     have on := KPi.n0_ordinal_l hM ho
-    rcases Structure.IsOrdinal.trichotomy hKP.1 oa on (KP.difference_exists_d hKP)
-      (KP.intersection_exists_d hKP a n) with he | he | he
-    · have he := hKP.1.eq_of_same_members a n he; subst a
+    rcases KP.ordinal_trichotomy_l hKP oa on with he | he | he
+    · subst a
       obtain_dep ⟨s, hs⟩ := KP.exists_successor hKP n
       exact ⟨s, KP.n0_succ_l hKP.1 ho hs, fun x hx => ((List.mem_cons.mp hx).elim
         (fun h => h.symm ▸ hs.predecessor_mem) (fun h => (hs x).mpr (Or.inl (hL x h))))⟩
@@ -108,7 +115,7 @@ theorem pc_apply_exists_l (hM : M.Models KPi) (k : Rd_sym) {a b d u v w x : M.Do
     rcases (hk s).mp hs with hs | heq
     · rcases (he' s).mp hs with hs | hs
       · exact ((he s).mp hs).elim (old hF fi ai s) (old hG gi bi s)
-      · exact old hH hi ci s hs
+      · balance [old]
     · subst s
       exact_pack ⟨n, hT n (by simp), c, hT c (by simp), x, hT x (by simp), hr, hn, Or.inr
         ⟨k, a, ai a (hF.at_l ha).2.1, b, bi b (hG.at_l hb).2.1, d, ci d (hH.at_l hd).2.1,

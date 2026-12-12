@@ -76,7 +76,7 @@ theorem undefinable_at_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
     (env : Env ℳ [] (pureContext_m parameters)) :
     ¬ ∃ P : Candidate_m parameters, DefinesSatisfaction_m hℳ env P := by
   rintro ⟨P, h⟩
-  exact liar_fails_at_m hℳ env P (h (liarFormula_m P))
+  balance [liar_fails_at_m, h]
 
 theorem undefinable_parameters_m {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) :

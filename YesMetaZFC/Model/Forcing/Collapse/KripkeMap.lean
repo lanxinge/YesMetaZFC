@@ -141,7 +141,7 @@ theorem onto_antichains_bound_l {ω μ p P H : M.Domain} (hω : M.IsOmega ω) (h
     have onto : M.IsSetSurjectiveOnto I F A Y := by
       intro x hx
       obtain_dep ⟨q,hq,value⟩ := (sat i x).mp ((member x).mp hx).2
-      exact cover q x hq value
+      balance [cover]
     obtain_dep ⟨j,hj⟩ := ZFC.surjection_bound_l I hZFC typed onto
     obtain_dep ⟨k,hk⟩ := sizes i A ia
     exact ZF.exists_compositionInjection hZF I hj hk) (by
@@ -151,7 +151,7 @@ theorem onto_antichains_bound_l {ω μ p P H : M.Domain} (hω : M.IsOmega ω) (h
   obtain_dep ⟨id,hid⟩ := ZF.exists_identityBijection hZF I μ
   obtain_dep ⟨j,hj⟩ := ZF.infinite_product_l I hZF hω hμ ⟨id,hid.1⟩ ⟨id,hid.1⟩ product
   obtain_dep ⟨k,hk⟩ := bound
-  exact ZF.exists_compositionInjection hZF I hk hj
+  balance [ZF.exists_compositionInjection]
 
 /-- 真正坍缩的每个正锥都有超出任意固定较小无限基数界的实际内部反链。 -/
 theorem onto_antichain_unbounded_l {ω μ p : M.Domain} (hω : M.IsOmega ω) (hμ : M.IsInfiniteCardinal I ω μ)
@@ -164,11 +164,11 @@ theorem onto_antichain_unbounded_l {ω μ p : M.Domain} (hω : M.IsOmega ω) (h�
   apply Classical.byContradiction
   intro no
   apply large
-  exact onto_antichains_bound_l hZF O hZFC hω hμ name hb ha hT hw hp source rows decide (by
-    intro i A ia
-    apply Classical.byContradiction
-    intro largeA
-    exact no ⟨A,(decide i A ia).1,fun q hq => ((decide i A ia).2.1 q hq).1,largeA⟩)
+  refine_balance [onto_antichains_bound_l]
+  intro i A ia
+  apply Classical.byContradiction
+  intro largeA
+  exact no ⟨A,(decide i A ia).1,fun q hq => ((decide i A ia).2.1 q hq).1,largeA⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -196,7 +196,7 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
       M.CardinalLessOrEqual I X Z := by
     obtain_dep ⟨F,fn⟩ := xy
     obtain_dep ⟨G,gn⟩ := yz
-    exact ZF.exists_compositionInjection hZF I fn gn
+    balance [ZF.exists_compositionInjection hZF]
   have small {A} (hA : Antichain_d M B R z A) : M.CardinalLessOrEqual I A κ :=
     trans (ZF.exists_inclusionInjection hZF I (fun q hq => (hA.1 q hq).1)) size
   have finish {A} (anti : Antichain_d M B R z A) (below : ∀ q, M.mem q A → Below_d M B R z q p)
@@ -269,7 +269,7 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
   have below q (hq : M.mem q A) : Below_d M B R z q p := by
     obtain_dep ⟨i,C,ic,qc⟩ := (member q).mp hq
     obtain_dep ⟨s,_,is,_,_,cs,_⟩ := block i C ic
-    exact below_trans_l O hp.1 (cs q qc) (belowS s (enumeration.1.output_mem_of_pairMember is))
+    balance [below_trans_l, cs, belowS, enumeration.1.output_mem_of_pairMember, hp.1]
   apply finish anti below
   apply Classical.byContradiction
   intro smallA
@@ -945,7 +945,7 @@ theorem kripke_map_l {B R z a b T w f ω κ : M.Domain} (O : Cond_order_d M B R 
     have hs := tree.function.input_mem_of_pairMember sq
     exact ⟨⟨hs,nonzero s hs⟩,(cone q).mpr (tree.below s q sq),(tree.below s q sq).2.1⟩
   · intro s t q r sq tr st
-    exact tree.mono_l hZF O hω tr sq ((order s t).mp st).2.2
+    balance [tree.mono_l, ((order s t).mp st).2.2]
   · intro s t q r sq tr compat
     obtain_dep ⟨v,vq,vr⟩ := compat
     have compat := (tree.compat_l hZF O hω sq tr).mp ⟨v,⟨((cone v).mp vq.1).1,vq.2.1,vq.2.2⟩,vr⟩

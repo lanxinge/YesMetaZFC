@@ -28,10 +28,10 @@ theorem nextTerm_eval {bound free : SetContext} (env : Env 𝒩 bound free) (out
 theorem nextTerm_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {output : SetOpenTerm free} (ho : TermEvaluates env values output) : TermEvaluates env values (nextTerm output) := by
-  apply node_term_evaluation h𝒩 env values hv 2
+  refine_balance [node_term_evaluation]
   intro field hf
   rcases List.mem_cons.mp hf with rfl | hf
-  · exact numeral_term_evaluation h𝒩 env values hv _
+  · balance [numeral_term_evaluation]
   · obtain rfl := List.mem_singleton.mp hf
     exact ho
 
@@ -54,7 +54,7 @@ theorem numeral_trace_step_derives : Derives intrinsic_zfc_theory []
   intro ho hi hg
   have hg := (PureSourceNumeralSyntax.satisfies env (.fvar .here) (.fvar (.there .here))).mp hg
   rw [numeralTraceStep, ObjectNumeralTraceReflection.template_apply, PureSourceNumeralSyntax.satisfies, nextTerm_eval]
-  exact PureSourceNumeralSyntax.successor h𝒩 hi ho hg
+  balance [PureSourceNumeralSyntax.successor]
 
 theorem numeral_trace_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {first second : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
@@ -89,7 +89,7 @@ theorem numeral_trace_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hRight := variable_evaluation h𝒩 env values hv (.there .here) ho hSecond
   have hNatural : ProvableCode 𝒩 (formula 𝒩 values ((naturalBody : SetOpenFormula [.set]).weakenFree SetSort.set)) := by
     rw [PureSourceInstantiation.formula, ObjectCodeInstantiation.formula_weakenFree]
-    exact natural h𝒩 ho hs hSecond
+    balance [natural]
   have hStep := values_modus_ponens (values := values) h𝒩 template.body numeralTraceStep hv hp
     (values_modus_ponens (values := values) h𝒩 firstNaturalBody _ hv (natural h𝒩 hi hf hFirst)
       (values_modus_ponens (values := values) h𝒩 _ _ hv hNatural
@@ -162,12 +162,12 @@ theorem numeral_trace_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) → property.satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) := by
-    apply PureSourceInduction.induction h𝒩 property .nil
+    refine_balance [PureSourceInduction.induction]
     · exact fun _ hi => numeralTraceAt_agrees h𝒩 hi
     · apply (numeralTraceAt_satisfies _ _).mpr
       intro output ho hg first hf hFirst second hs hSecond
       obtain rfl := (PureSourceNumeralSyntax.zero_iff h𝒩 ho).mp hg
-      exact numeral_trace_zero h𝒩 hf hs hFirst hSecond
+      balance [numeral_trace_zero]
     · intro input hi hProperty
       apply (numeralTraceAt_satisfies _ _).mpr
       intro output ho hg result hr hResult named hn hNamed
@@ -187,7 +187,7 @@ theorem numeral_trace_positive_derives : Derives intrinsic_zfc_theory []
   intro input hi
   apply (numeralTraceAt_satisfies _ _).mpr
   intro output ho hg first hf hFirst second hs hSecond
-  exact numeral_trace_positive h𝒩 hi ho hf hs hFirst hSecond hg
+  balance [numeral_trace_positive h𝒩 hi]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection
 end _merged_1_InternalNumeralTraceReflection

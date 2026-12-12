@@ -157,8 +157,7 @@ theorem Td_game_d.control_plus_context_l
   let v : Fin 19 → M.Domain := fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
-  have issue : Formula.satisfies ρ td_issued_control0_m :=
-    Td_game_d.issued_control_l hZFC game H woodin root win
+  have issue : Formula.satisfies ρ td_issued_control0_m := by balance [Td_game_d.issued_control_l]
   have both : Formula.satisfies ρ td_control_plus_m :=
     (Formula.satisfies_conj_iff ρ td_control0_m td_issued_control0_m).mpr ⟨control,issue⟩
   let recordφ : Formula 1 1 := rt_record_m td_control_plus_m .newest

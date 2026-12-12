@@ -30,7 +30,7 @@ theorem cl_name_read_image_l {F i p a : W.Domain} :
   · rintro ⟨r,ir,tag⟩
     exact ⟨e r,(entry i r F).mp ir,image_kpair_l e full tag⟩
   · rintro ⟨r,ir,tag⟩
-    obtain_dep ⟨i',r',ir',ii,rfl⟩ := cl_image_entry_pull_l K k e ei full ir
+    obtain_dep ⟨i',r',ir',ii,rfl⟩ := image_entry_pull_l k K.1 e ei full ir
     exact ⟨r',ei ii ▸ ir',(image_kpair_iff_l k K.1 e ei full).mpr tag⟩
 
 theorem cl_name_request_image_l {ω S F δ i p a : W.Domain} :
@@ -38,7 +38,7 @@ theorem cl_name_request_image_l {ω S F δ i p a : W.Domain} :
   have mem {x y} := image_member_l e ei full (a := x) (b := y)
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have pull {G : W.Domain} {x y : M.Domain} (edge : Rd_entry_d x y (e G)) :=
-    cl_image_entry_pull_l K k e ei full edge
+    image_entry_pull_l k K.1 e ei full edge
   constructor
   · rintro ⟨n,nw,t,U,f,tag,tU,dU,ip,na⟩
     exact_pack ⟨e n,mem.mpr nw,e t,e U,e f,image_kpair_l e full tag,(rd t U S).mp tU,mem.mpr dU,

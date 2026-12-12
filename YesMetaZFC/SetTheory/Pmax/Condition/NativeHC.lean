@@ -372,8 +372,8 @@ private noncomputable def co_base_hc_body_m : Formula 1 9 :=
   co_native_hc_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8)
 
-private theorem co_base_hc_closed_l : co_base_hc_body_m.FreeClosed :=
-  co_native_hc_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl
+private theorem co_base_hc_closed_l : co_base_hc_body_m.FreeClosed := by
+  balance [co_native_hc_m_freeClosed, Eq.refl]
 
 /-- 原三元组、成员图、根高度与固定语法字母域是同一有限句子的自由参数。 -/
 noncomputable def co_base_hc_m : Kh_form_m 9 := Kh_form_m.of_formula_l co_base_hc_body_m co_base_hc_closed_l

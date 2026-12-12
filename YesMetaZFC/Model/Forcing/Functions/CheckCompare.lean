@@ -151,14 +151,8 @@ theorem Ck_bound_d.real_compare_l (hM : M.Models ZF) (hN : N.Models ZF)
   have O' := image_cond_order_l (ZF.modelsKP hM) hN.1 e inj full O
   have hE := ZF.modelsKP (preserves_zf_l O hM g)
   have hF := ZF.modelsKP (preserves_zf_l O' hN h)
-  have composed a v : v ∈ k (e a) ↔ ∃ d, M.mem d a ∧ k (e d) = v := by
-    constructor
-    · intro hv
-      obtain ⟨c,hc,rfl⟩ := (kf (e a) v).mp hv
-      obtain ⟨d,hd,rfl⟩ := (full a c).mp hc
-      exact ⟨d,hd,rfl⟩
-    · rintro ⟨d,hd,rfl⟩
-      exact (image_member_l k ki kf).mpr ((image_member_l e inj full).mpr hd)
+  have composed a v : v ∈ k (e a) ↔ ∃ d, M.mem d a ∧ k (e d) = v :=
+    image_full_comp_l e k full kf a v
   obtain ⟨cover,members⟩ := bound.value_image_l hM hN e inj full O g h same j k jc kc vx vy ji ki
   have target := (image_ck_bound_l hM hN e inj full).mp bound
   have cover' v (hv : v ∈ y) : ∃ d, M.mem d D ∧ k (e d) = v := by

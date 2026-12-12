@@ -46,8 +46,7 @@ theorem nm_woodin_tail_l {ω A κ : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨α,K,V,oα,nK,_,αK,_,_,_,_⟩ := seq.successor_l I Z hw ho sc
   obtain_dep ⟨ω₀,V₀,hw₀,wα,_,_,rα,_⟩ := seq.woodin o α oα
   obtain_dep ⟨ω₁,_,hw₁,wK,_,strong,_,_⟩ := seq.woodin n K nK
-  have eq (w : M.Domain) (h : M.IsOmega w) := Z.1.eq_of_same_members w ω (fun x =>
-    ⟨h.2 ω hw.1 x,hw.2 w h.1 x⟩)
+  have eq (w : M.Domain) (h : M.IsOmega w) := h.eq_l Z.1 hw
   exact_pack ⟨F,o,K,α,V₀,⟨fF.1,fF.2.1,wc,inc⟩,fF,empty,(rf o K).mpr ⟨ho,n,on,nK⟩,
     ⟨strong.1,eq ω₁ hw₁ ▸ wK⟩,seq.woodin o α oα,rα,
     ZF.v_ordinal_mem_l I Z rα (eq ω₀ hw₀ ▸ wα),αK⟩

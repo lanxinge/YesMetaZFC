@@ -20,6 +20,14 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
+private theorem fsc_node_substFree
+    {sFree tFree : SetContext}
+    (τ : VariableSubstitution signature sFree [] tFree)
+    (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)) :
+    (structural_node_code_term tag fields).substituteFree τ =
+      structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+  structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+
 private theorem formula_code_binary_atomic_condition_intro
     (tag : StructuralCodeTag)
     (depth code left right : SetOpenTerm [])
@@ -34,12 +42,8 @@ private theorem formula_code_binary_atomic_condition_intro
   unfold formula_code_binary_atomic_condition
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons right (.cons left .nil))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, term_weaken_free_two] using
+  simpa only [subst_free, fsc_node_substFree, List.map,
+    term_weaken_free_two] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hLeft hRight) hCode
 
@@ -54,12 +58,7 @@ private theorem formula_code_negation_condition_intro
   unfold formula_code_negation_condition
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons body .nil)
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, negation_formula_code_term] using
+  simpa only [subst_free, fsc_node_substFree, List.map] using
     FirstOrder.Derives.conj_intro hBody hCode
 
 private theorem formula_code_implication_condition_intro
@@ -75,12 +74,8 @@ private theorem formula_code_implication_condition_intro
   unfold formula_code_implication_condition
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons right (.cons left .nil))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, implication_formula_code_term, term_weaken_free_two] using
+  simpa only [subst_free, fsc_node_substFree, List.map,
+    term_weaken_free_two] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hLeft hRight) hCode
 
@@ -103,12 +98,8 @@ private theorem formula_code_predicate_condition_intro
   unfold formula_code_predicate_condition
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons arguments (.cons symbol (.cons arity .nil)))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, predicate_formula_code_term, term_weaken_free_three] using
+  simpa only [subst_free, fsc_node_substFree, List.map,
+    term_weaken_free_three] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hArity hSymbol)
       (FirstOrder.Derives.conj_intro hArguments hCode)
@@ -126,12 +117,7 @@ private theorem formula_code_universal_condition_intro
   unfold formula_code_universal_condition
   apply FirstOrder.Derives.existsFreePrefix_intro
     (.cons body .nil)
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term, universal_formula_code_term] using
+  simpa only [subst_free, fsc_node_substFree, List.map] using
     FirstOrder.Derives.conj_intro hBody hCode
 
 private theorem formula_code_at_of_condition_branch
@@ -155,8 +141,7 @@ private theorem formula_code_at_of_condition_branch
   apply FirstOrder.Derives.iff_elim_right
     (formula_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
-  exact FirstOrder.Derives.conj_intro
-    (FirstOrder.Derives.conj_intro hDepth hCode) hBranch
+  balance [FirstOrder.Derives.conj_intro]
 
 theorem formula_code_at_code_mem_of_derives
     (depth code : SetOpenTerm [])
@@ -169,8 +154,7 @@ theorem formula_code_at_code_mem_of_derives
     (formula_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
     hCode
-  exact FirstOrder.Derives.conj_elim_right
-    (FirstOrder.Derives.conj_elim_left hCondition)
+  balance [FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.conj_elim_left]
 
 private theorem formula_code_at_of_negation
     (depth body : SetOpenTerm [])
@@ -293,8 +277,7 @@ theorem formula_code_at_implication_intro
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         formula_code_atₘ(depth, right)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      formula_code_atₘ(depth, imp_codeₘ(left, right)) :=
-  formula_code_at_of_implication depth left right hDepth hLeft hRight
+      formula_code_atₘ(depth, imp_codeₘ(left, right)) := by balance [formula_code_at_of_implication]
 
 theorem formula_code_at_universal_intro
     (depth body : SetOpenTerm [])
@@ -305,8 +288,7 @@ theorem formula_code_at_universal_intro
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         formula_code_atₘ(Sₘ(depth), body)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      formula_code_atₘ(depth, all_codeₘ(body)) :=
-  formula_code_at_of_universal depth body hDepth hBody
+      formula_code_atₘ(depth, all_codeₘ(body)) := by balance [formula_code_at_of_universal]
 
 private theorem formula_code_at_of_equality
     (depth left right : SetOpenTerm [])
@@ -359,8 +341,8 @@ theorem formula_code_at_equality_intro
         term_code_atₘ(depth, right)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(
-        depth, structural_node_code_term .equality [left, right]) :=
-  formula_code_at_of_equality depth left right hDepth hLeft hRight
+        depth, structural_node_code_term .equality [left, right]) := by
+  balance [formula_code_at_of_equality]
 
 /-! ## 外部深度提升 -/
 
@@ -446,9 +428,7 @@ theorem quote_relation_formula_code_at_of_depth
                           (quote_term right : SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq
                       relation arguments hKind]
-                    apply quote_membership_arguments_cons_eq
-                      relation arguments hKind left right
-                    exact hTypedArguments
+                    balance [quote_membership_arguments_cons_eq]
                   rw [hQuote]
                   exact hResult
   | predicate =>
@@ -549,7 +529,7 @@ theorem quote_hilbert_formula_code_at_of_depth
         (finite_numeral_mem_formal_language_encoding_theory depth)
         (by simpa only [finite_numeral_term] using hBody)
   }
-  exact closure.quote_hilbert formula depth hBound
+  balance [closure.quote_hilbert]
 
 theorem quote_formula_code_at_of_depth
     {σ : Signature} [QuotationNumbering σ]
@@ -574,7 +554,7 @@ theorem quote_hilbert_formula_code_at
       formula_code_atₘ(
         numₘ(bound.length),
         (quote_hilbert formula : SetOpenTerm [])) := by
-  exact quote_hilbert_formula_code_at_of_depth formula bound.length (Nat.le_refl _)
+  balance [quote_hilbert_formula_code_at_of_depth, Nat.le_refl]
 
 theorem quote_formula_code_at
     {σ : Signature} [QuotationNumbering σ]

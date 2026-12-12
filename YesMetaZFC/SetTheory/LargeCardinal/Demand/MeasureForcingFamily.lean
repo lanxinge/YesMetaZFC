@@ -44,8 +44,7 @@ theorem rq_forcing_family_l {ω P Q F W U A τ κ : M.Domain}
     rq_measured_complements_l Z CM hw small pow size oκ τκ wκ pool
   obtain_dep ⟨U',pool',count,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ prod pow' size'
     seq index small pool chart budget pair' words'
-  have hw' := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun x => KP.difference_exists_d KE x (e ω))
+  have hw' := image_omega_kp_l e ei ef Z KE hw
   have truth (T : M.Domain) (tW : M.mem T W) x (hx : Fn0_d ω ω x) :
       Tp_projection_d I ω ω Q F T x ↔ Td_measured_projection_d ω P Q T U x :=
     ⟨(family T tW).2 x,fun h => h.branch_l Z CM hw pair words hx⟩

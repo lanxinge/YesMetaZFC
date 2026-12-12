@@ -312,8 +312,7 @@ noncomputable def relation_range_operator_theory : SetTheory :=
         (relation.weakenFree introduced)
         (candidate.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact relation_coordinate_spec_renameMapped
-    (VariableRenaming.weaken introduced) coordinate relation candidate
+  balance [relation_coordinate_spec_renameMapped, VariableRenaming.weaken]
 
 @[simp] theorem relation_coordinate_exists_renameMapped
     {bound sourceFree targetFree : SetContext}

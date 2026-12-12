@@ -77,8 +77,7 @@ theorem Wi_state_d.mem_l {α T Q G a A S P s : M.Domain} (state : Wi_state_d (kp
     exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hZ owned.2.1
       ⟨ff.1, ff.2.1, fun x hx => (ff.2.2 x hx).imp fun y hy => ⟨zt A hA y hy.1, hy.2⟩⟩, hf⟩⟩
   obtain_dep ⟨p, pp, q, pq, code⟩ := pack
-  exact ZFC.h_kpair_l hZFC hω hχ hωχ hZ code ht (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pq hq
-    (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pp hg hp))
+  balance [ZFC.h_kpair_l]
 
 /-- 任意实际 nice ω 树都在同一包络中，合法走法没有额外大小限制。 -/
 theorem Wi_tree_d.mem_l {t c X R T Q G E L : M.Domain} (hωZ : M.mem ω Z)
@@ -122,8 +121,7 @@ theorem Wi_tree_d.mem_l {t c X R T Q G E L : M.Domain} (hωZ : M.mem ω Z)
     fun ⟨ρ, hρ⟩ => ((nice.levels i ρ).mp hρ).elim fun p ⟨_, _, hp, _⟩ => (ed i).mp ⟨p, hp⟩⟩,
     fun i hi => (step i hi).elim fun _ ⟨ρ, _, hρ, _, owned⟩ => ⟨ρ, owned, hρ⟩⟩
   obtain_dep ⟨p, pp, q, pq, r, pr, code⟩ := pack
-  exact ZFC.h_kpair_l hZFC hω hχ hωχ hZ code ht (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pr hq
-    (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pq hg (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pp he hl)))
+  balance [ZFC.h_kpair_l]
 
 theorem Wi_answer_d.mem_l {a A S o s₀ α H t B s : M.Domain} (hωZ : M.mem ω Z)
     (hA : M.mem A Z) (ho : ∀ x, ¬ M.mem x o) (next : ∀ β, M.SuccessorOf β α → M.mem β Z)
@@ -135,8 +133,7 @@ theorem Wi_answer_d.mem_l {a A S o s₀ α H t B s : M.Domain} (hωZ : M.mem ω 
     · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, branch, _⟩ := step
       exact branch.subset
     · exact fun x hx => (ho x (eq ▸ hx)).elim
-  exact ⟨ZF.h_subsets_l I hZF hχ.isLimitOrdinal hZ hωZ B sub,
-    state.mem_l hZFC hω hχ hωχ hZ (next β hβ) hA pack⟩
+  exact ⟨ZF.h_subsets_l I hZF hχ.isLimitOrdinal hZ hωZ B sub, by balance [state.mem_l, next]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -420,7 +417,7 @@ noncomputable def wi_run_m {d} (o Ψ F α Z H : Term d) : Formula 1 d :=
     | succ i => cases i using Fin.cases with
       | zero => exact hp
       | succ i => simpa only [Definitional.TermVector.get_ofFn, Fin.cases_succ] using ho
-  exact Formula.isRecursiveSequenceIn_freeClosed _ _ _ _ _ _ he hh hα hz
+  balance [Formula.isRecursiveSequenceIn_freeClosed]
 
 theorem wi_run_sat_l {d} (η : Env M d) (o Ψ F α Z H : Term d) :
     Formula.satisfies η (wi_run_m o Ψ F α Z H) ↔
@@ -428,7 +425,7 @@ theorem wi_run_sat_l {d} (η : Env M d) (o Ψ F α Z H : Term d) :
   rw [wi_run_m, Formula.satisfies_isRecursiveSequenceIn_iff I hZF.1]
   refine and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun hi =>
     forall_congr' fun s => imp_congr_right fun hs => exists_congr fun J => and_congr_right fun _ => ?_
-  exact wi_drive_sat_l (ZF.modelsKP hZF) _ J s
+  balance [wi_drive_sat_l, ZF.modelsKP]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -491,7 +488,7 @@ theorem wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ :
     have sat : φ.denote ρ F ↔ Wi_position_d Ω Z F := readₛ wi_position_sat_l hZF.1 ..
     refine (ds F).trans ⟨fun hh => sat.mp hh.2, fun hh => ⟨?_, sat.mpr hh⟩⟩
     obtain_dep ⟨α, _, hα, _, ff⟩ := hh
-    exact ZFC.h_function_l hZFC hω hχ hωχ hZ (zt Ω hΩZ α hα) (fn0_function_l (ZF.modelsKP hZF) ff)
+    balance [ZFC.h_function_l, (zt Ω hΩZ α hα), (fn0_function_l (ZF.modelsKP hZF) ff)]
   have total F (hf : M.mem F D) : ∃ B, Wi_public_d hZF o Ψ Z F B := by
     obtain_dep ⟨α, ξ, hα, succ, ff⟩ := (domain F).mp hf
     have hαZ := zt Ω hΩZ α hα
@@ -616,7 +613,7 @@ theorem wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀ P�
       have get i s (hs : Rd_entry_d i s H) : Wi_reply_d hZF' ω a A S o s₀ Ψ F R i s := by
         have read := (rh.2 i s).mp hs
         obtain_dep ⟨J, rj, drive⟩ := run.2 i (sub i read.1) s read.2
-        exact answer (sub i read.1) rj ((sat i).mp (ih i read.1) J rj) drive
+        balance [answer, ((sat i).mp (ih i read.1) J rj), sub, read.1]
       refine ⟨fn0_of_function_l (ZF.modelsKP hZF') (rh.isSetFunctionFromTo run.1.2 sub), ?_, ?_⟩
       · intro i s hs
         obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, β, T, Q, G, P, hβ, pack, state, _⟩ := get i s hs
@@ -802,7 +799,7 @@ theorem it_nice_weakly_iterable_l {ω c X R K θ a A S π : M.Domain}
   refine_pack ⟨Ω, Z, D, Γ, hΩ, a, A, S, o, s₀, Ψ, α₀, T₀, Q₀, G₀, P₀,
     ho, hα₀, pack₀, root, hc, strategy, ?_, ?_⟩
   · intro t d Y W T Q G E L pack nice my yt cy
-    exact pack.mem_l hZFC hω hχ hωχ hZ hωZ nice my cy
+    balance [pack.mem_l]
   · intro β within F moves
     have hb : M.IsOrdinal β := within.elim (fun eq => eq.symm ▸ hΩ.1) hΩ.1.mem
     have hbZ : M.mem β Z := within.elim (fun eq => eq.symm ▸ hΩZ) (zt Ω hΩZ β)

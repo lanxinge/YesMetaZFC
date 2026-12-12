@@ -161,7 +161,7 @@ theorem co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       (bound : ∀ p α, Rd_entry_d p α S → Hmem_d I Ω (e p) ∧ Hmem_d I Ω (e α))
       {p α : M.Domain} (h : Rd_entry_d p α (e S)) : Hmem_d I Ω p ∧ Hmem_d I Ω α := by
     obtain_dep ⟨p',α',rfl,rfl,read⟩ := pull h
-    exact bound p' α' read
+    balance [bound]
   have side {S : (N).Domain} (bound : ∀ p α, Rd_entry_d p α S → (N).mem p B ∧ (N).mem α k) :
       ∀ p α, Rd_entry_d p α S → Hmem_d I Ω (e p) ∧ Hmem_d I Ω (e α) := fun p α edge =>
     let h := bound p α edge
@@ -241,8 +241,7 @@ theorem co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       (cl_condition_height_l Z D₀).2.2.1 Q.k.property
     have aΩ := hΩ.1.transitive Q.k.val kΩ α aκ
     obtain_dep ⟨r,D,rH,ne,rp,rd,high⟩ := ambientStep p' α aΩ pp
-    refine co_name_stage_step_l Z hw reg.isLimitOrdinal wΩ hΩ hH baire sub zw ow' tw index codes
-      elem hp' hα D rH ne rp rd high ?_
+    refine_balance [co_name_stage_step_l, reg.isLimitOrdinal]
     intro s edge
     obtain_dep ⟨s',p',rfl,rfl,sp⟩ := pull edge
     exact outer s' (ord.relation.2 s' p' sp).1

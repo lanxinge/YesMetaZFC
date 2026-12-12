@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.ZFC.Pure.PureGraphCoverage
 import YesMetaZFC.Model.Interpretation.RelationalInheritance
 import YesMetaZFC.Model.ZFC.Pure.PureLogicalSchemaSets
 import YesMetaZFC.Model.ZFC.Pure.PureRelatedStage
@@ -54,39 +55,26 @@ noncomputable def relationCovered := PureRelatedStage.relationCovered
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
 theorem prior_extension : CoveredExtension PureRelatedStage.interpretation interpretation.function interpretation.relation
     PureRelatedStage.functionCovered PureRelatedStage.relationCovered functionCovered relationCovered := by
-  constructor <;> intro symbol h <;> cases symbol <;> first | exact ⟨rfl, rfl⟩ | contradiction
+  apply extend_m <;> rfl
 
 theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
-  intro symbol args
-  cases symbol
-  case implicationDistributionAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .implicationDistribution
-  case selfImplicationAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .selfImplication
-  case weakeningAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .weakening
-  case contradictionAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .contradiction
-  case classicalAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .classical
-  case explosionAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .explosion
-  case caseAnalysisAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .caseAnalysis
-  case quantifierDistributionAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .quantifierDistribution
-  case equalityReflexivityAxiomSet =>
-    cases args
-    exact PureLogicalSchemaSets.functional hℳ .equalityReflexivity
-  all_goals exact PureRelatedStage.functional hℳ _ args
+  refine update_m SyntaxEncode.function_roundtrip
+    [.implicationDistributionAxiomSet, .selfImplicationAxiomSet, .weakeningAxiomSet,
+      .contradictionAxiomSet, .classicalAxiomSet, .explosionAxiomSet,
+      .caseAnalysisAxiomSet, .quantifierDistributionAxiomSet,
+      .equalityReflexivityAxiomSet]
+    (PureRelatedStage.functional hℳ) ?_ ?_
+  · rfl
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro args <;> cases args
+    · exact PureLogicalSchemaSets.functional hℳ .implicationDistribution
+    · exact PureLogicalSchemaSets.functional hℳ .selfImplication
+    · exact PureLogicalSchemaSets.functional hℳ .weakening
+    · exact PureLogicalSchemaSets.functional hℳ .contradiction
+    · exact PureLogicalSchemaSets.functional hℳ .classical
+    · exact PureLogicalSchemaSets.functional hℳ .explosion
+    · exact PureLogicalSchemaSets.functional hℳ .caseAnalysis
+    · exact PureLogicalSchemaSets.functional hℳ .quantifierDistribution
+    · exact PureLogicalSchemaSets.functional hℳ .equalityReflexivity
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
@@ -116,71 +104,35 @@ theorem value_graph (hℳ : Theory.Models ℳ theory) (kind : Kind) :
   case quantifierDistribution => exact ((realizes hℳ).function .quantifierDistributionAxiomSet .nil _).mpr rfl
   case equalityReflexivity => exact ((realizes hℳ).function .equalityReflexivityAxiomSet .nil _).mpr rfl
 
-theorem syntax_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
-    (hTranslate : openFormula interpretation body = openFormula PureSyntaxStage.interpretation body)
-    (args : Values (expansion hℳ).model.Carrier parameters) :
-    body.satisfies (templateEnv args : Env (PureSyntaxStage.expansion hℳ).model [] parameters) ↔
-      body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureSyntaxStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
+/-- 九个正文只读语法阶段已经验证的符号，按覆盖同余同时传输。 -/
+private theorem syntax_transfer (hℳ : Theory.Models ℳ theory) (k : Kind) (x : Carrier ℳ) :
+    (condition k).satisfies (templateEnv (.cons x .nil) : Env (PureSyntaxStage.expansion hℳ).model [] [s]) ↔
+      (condition k).satisfies (templateEnv (.cons x .nil) : Env (expansion hℳ).model [] [s]) :=
+  transfer_covered PureSyntaxStage.interpretation interpretation.function interpretation.relation
+    _ (PureSyntaxStage.realizes hℳ) _ (realizes hℳ)
+    PureSyntaxStage.functionCovered PureSyntaxStage.relationCovered
+    (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
+    (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl)
+    _ (PureLogicalSchemaSets.dependencies_covered k) _
 
 /-- 九种模式的精确成员规格在同一个实际扩张中成立。 -/
 theorem membership_specification (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ) :
     membership ℳ code (value hℳ kind) ↔
       (condition kind).satisfies (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) :=
   ((graph_correct hℳ kind _).mp (value_graph hℳ kind) code).trans
-    (syntax_transfer hℳ (condition kind) (by cases kind <;> rfl) (.cons code .nil))
+    (syntax_transfer hℳ kind code)
 
 /-- 七项命题公理模式的整个源闭句在统一模型中成立。 -/
 theorem propositional_axioms (hℳ : Theory.Models ℳ theory) :
     FormalSystem.propositional_axiom_schema_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) := by
+  -- 先去掉全称闭包，让七个规格共用同一开放环境。
+  unfold FormalSystem.propositional_axiom_schema_definition_axiom
+  dsimp only
+  rw [Formula.satisfies_forallFreeTop]
   intro code
-  exact_pack ⟨membership_specification hℳ .implicationDistribution code,
-    membership_specification hℳ .selfImplication code,
-    membership_specification hℳ .weakening code,
-    membership_specification hℳ .contradiction code,
-    membership_specification hℳ .classical code,
-    membership_specification hℳ .explosion code,
-    membership_specification hℳ .caseAnalysis code⟩
-
-theorem quantifier_distribution_definition (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
-    (Nonlogical.BasicSetTheory.membership_formula (.fvar .here) quantifier_distribution_axiom_set_term |>.iff
-      (FormalSystem.quantifier_distribution_axiom_condition (.fvar .here))).satisfies
-      (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) :=
-  membership_specification hℳ .quantifierDistribution code
-
-theorem equality_reflexivity_definition (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
-    (Nonlogical.BasicSetTheory.membership_formula (.fvar .here) equality_reflexivity_axiom_set_term |>.iff
-      (FormalSystem.equality_reflexivity_axiom_condition (.fvar .here))).satisfies
-      (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) :=
-  membership_specification hℳ .equalityReflexivity code
-
-theorem dependencies_covered (kind : Kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
-
-theorem prior_relation_graph (symbol : RelationSymbol) :
-    interpretation.relation symbol = PureRelatedStage.interpretation.relation symbol := rfl
-
-theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : FunctionSymbol)
-    (hGraph : interpretation.function symbol = PureRelatedStage.interpretation.function symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
-    (expansion hℳ).function symbol args = (PureRelatedStage.expansion hℳ).function symbol args := by
-  exact function_regraph _ _ _ _ (PureRelatedStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
-
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
-    (hTranslate : openFormula interpretation body = openFormula PureRelatedStage.interpretation body)
-    (args : Values (expansion hℳ).model.Carrier parameters) :
-    body.satisfies (templateEnv args : Env (PureRelatedStage.expansion hℳ).model [] parameters) ↔
-      body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
-  exact transfer_regraph _ _ _ _ (PureRelatedStage.realizes hℳ) _ (realizes hℳ) body hTranslate args
-
-/-- 旧函数图及原规格正文的纯翻译保持时，整个规格在当前模型中保持。 -/
-theorem inherited_specification (hℳ : Theory.Models ℳ theory) (symbol : FunctionSymbol)
-    (spec : Formula S [] (s :: S.funcDomain symbol))
-    (hGraph : interpretation.function symbol = PureRelatedStage.interpretation.function symbol)
-    (hTranslate : openFormula interpretation spec = openFormula PureRelatedStage.interpretation spec)
-    (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) (output : Carrier ℳ)
-    (hSpec : FunctionSpecification (PureRelatedStage.expansion hℳ) symbol spec args output) :
-    FunctionSpecification (expansion hℳ) symbol (spec) args output :=
-  specification_regraph _ (PureRelatedStage.realizes hℳ) _ (realizes hℳ) symbol spec
-    hGraph hTranslate args output hSpec
+  rw [← _root_.YesMetaZFC.Automation.ModelClosure.templateEnv_cons]
+  let h := fun k => membership_specification hℳ k code
+  exact ⟨h .implicationDistribution, h .selfImplication, h .weakening, h .contradiction,
+    h .classical, h .explosion, h .caseAnalysis⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureLogicalSchemaStage

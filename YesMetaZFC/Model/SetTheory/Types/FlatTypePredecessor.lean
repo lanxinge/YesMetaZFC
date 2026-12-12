@@ -28,8 +28,7 @@ set_predicate Sc_num_local_formula_d / sc_num_local_m (Z ω a z) in M
 
 @[simp] theorem sc_num_local_closed_l {d} (Z ω a z : Term d)
     (hZ : Z.freeSupport = []) (hω : ω.freeSupport = []) (ha : a.freeSupport = []) (hz : z.freeSupport = []) :
-    (sc_num_local_m Z ω a z).FreeClosed :=
-  sc_num_local_m_freeClosed Z ω a z hZ hω ha hz
+    (sc_num_local_m Z ω a z).FreeClosed := by balance [sc_num_local_m_freeClosed]
 
 theorem sc_num_local_delta_l {d} (Z ω a z : Term d) : (sc_num_local_m Z ω a z).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (lr_rel_delta_l ..))
@@ -97,8 +96,7 @@ set_predicate Sc_flat_local_formula_d / sc_flat_local_m (Z ω z G n r) in M
 @[simp] theorem sc_flat_local_closed_l {d} (Z ω z G n r : Term d)
     (hZ : Z.freeSupport = []) (hω : ω.freeSupport = []) (hz : z.freeSupport = [])
     (hG : G.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
-    (sc_flat_local_m Z ω z G n r).FreeClosed :=
-  sc_flat_local_m_freeClosed Z ω z G n r hZ hω hz hG hn hr
+    (sc_flat_local_m Z ω z G n r).FreeClosed := by balance [sc_flat_local_m_freeClosed]
 
 theorem sc_flat_local_delta_l {d} (Z ω z G n r : Term d) : (sc_flat_local_m Z ω z G n r).IsDelta0 :=
   lr_rel_delta_l ..
@@ -336,9 +334,8 @@ private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
   have prev (z b e g : (N).Domain) (hz : M.mem z.val ω) (hg : M.IsSetFunctionFromTo K g.val ω A.val)
       (fg : Sx_graph_d Q K f₀ g.val) :
       Formula.satisfies ((((ρ.push z).push b).push e).push g)
-        (sc_lower_m (.bound 10) (.bound 8) (.bound 9) (.bound 3) .newest) ↔ Sc_sat_d Q ω c z.val f₀ :=
-    sc_lower_source_l hZF hω hW hωY ((((ρ.push z).push b).push e).push g)
-      (.bound 10) (.bound 8) (.bound 9) (.bound 3) .newest rfl hZ hξ hωξ hV hων hz hm ff hg fg
+        (sc_lower_m (.bound 10) (.bound 8) (.bound 9) (.bound 3) .newest) ↔ Sc_sat_d Q ω c z.val f₀ := by
+    balance [sc_lower_source_l, Eq.refl]
   simp only [schema_read, tf_query_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_isFunctionFromTo_iff J (rt_model_ext_l hZF.1 T nz),
     Definitional.Term.eval_weaken]
@@ -390,8 +387,7 @@ theorem tf_query_source_l {d} (ρ : Env N d) (w A B n h δ p : Term d) (hw : w.e
   apply (Formula.satisfies_bind _ _ _).trans
   apply (Formula.closed_env_l tf_query_s.code.erase tf_query_s.code.closed (η := η.push (p.eval ρ)) env).trans
   apply (UnarySchema.denote_iff tf_query_s η (p.eval ρ)).symm.trans
-  exact tf_query_values_l hZF hω hW hωY (A.eval ρ) (B.eval ρ) (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
-        hV hων hZ hξ hωξ hm hn tuple point constants pool hp hpZ agree
+  balance [tf_query_values_l]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -495,8 +491,7 @@ theorem tf_prev_source_l {d} (ρ : Env N d) (w δ n h p : Term d) (hw : w.eval �
   apply (Formula.satisfies_bind _ _ _).trans
   apply (Formula.closed_env_l tf_prev_s.code.erase tf_prev_s.code.closed (η := η.push (p.eval ρ)) env).trans
   apply (UnarySchema.denote_iff tf_prev_s η (p.eval ρ)).symm.trans
-  exact tf_prev_values_l hZF hω hV hW hs hωY (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
-        hZ hδ hωδ hm hn tuple point constants pool hp hpZ agree
+  balance [tf_prev_values_l]
 
 set_predicate Tf_type_formula_d / tf_type_m (ω δ n h D t) in M :=
   ⟪t ⊆ D ∧ (∀ p ∈ D, p ∈ t ↔ tf_prev_read_l(ω, δ, n, h, p))⟫
@@ -515,8 +510,7 @@ theorem tf_type_source_l {d} (ρ : Env N d) (w δ n h D t : Term d) (hw : w.eval
         Tt_query_d Q ω c (n.eval ρ).val s (δ.eval ρ).val p.val := by
     have q := tf_prev_source_l hZF hω hV hW hs hωY (ρ.push p) w.weaken δ.weaken n.weaken h.weaken .newest
     simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at q
-    exact q hw hZ hδ hωδ hm hn tuple point constants pool hp
-      (v_transitive_l Q hZ (D.eval ρ).val hD p.val hp) agree
+    balance [q, v_transitive_l]
   simp only [tf_type_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor

@@ -207,7 +207,7 @@ theorem fn_flip_l {B R} (hY : Pair_d M Y o l)
   have inv {p q} (hpq : Entry_d M p q F) := cflip_inverse_l hZF hY ((hB p).mp (dom hpq).1).1 (flip hpq)
   refine ⟨F, aut_of_bij_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ⟨⟨hF, ?_⟩, ?_⟩ ?_ ?_, he⟩
   · intro p q r hpr hqr
-    exact cflip_unique_l hZF.1 (inv hpr) (inv hqr)
+    balance [cflip_unique_l, inv, hZF.1]
   · intro q hq
     obtain_dep ⟨p, hp, hqp⟩ := ht q hq
     exact ⟨p, hp, (he p q).mpr ⟨hp, cflip_inverse_l hZF hY ((hB q).mp hq).1 hqp⟩⟩

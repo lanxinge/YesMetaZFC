@@ -110,7 +110,7 @@ end
   cases ρ with
   | id => rfl
   | map boundRenaming freeRenaming =>
-      exact liftTerm_renameMapped boundRenaming freeRenaming term
+      balance [liftTerm_renameMapped]
 
 @[simp] theorem liftArguments_rename
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
@@ -123,8 +123,7 @@ end
   cases ρ with
   | id => rfl
   | map boundRenaming freeRenaming =>
-      exact liftArguments_renameMapped
-        boundRenaming freeRenaming arguments
+      balance [liftArguments_renameMapped]
 
 @[simp] theorem liftFormula_rename
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
@@ -136,8 +135,7 @@ end
   cases ρ with
   | id => rfl
   | map boundRenaming freeRenaming =>
-      exact liftFormula_renameMapped
-        boundRenaming freeRenaming formula
+      balance [liftFormula_renameMapped]
 
 @[simp] theorem liftTerm_weakenBound
     {bound free : SortContext σ} {sort : σ.SortSymbol}
@@ -151,8 +149,7 @@ end
     Term.renameMapped (σ := HSignature σ)
       (VariableRenaming.weaken introduced) VariableRenaming.id
       (liftTerm term)
-  exact liftTerm_renameMapped
-    (VariableRenaming.weaken introduced) VariableRenaming.id term
+  balance [liftTerm_renameMapped, VariableRenaming.weaken]
 
 @[simp] theorem liftFormula_weakenBound
     {bound free : SortContext σ} (introduced : σ.SortSymbol)
@@ -166,8 +163,7 @@ end
     Formula.renameMapped (σ := HSignature σ)
       (VariableRenaming.weaken introduced) VariableRenaming.id
       (liftFormula formula)
-  exact liftFormula_renameMapped
-    (VariableRenaming.weaken introduced) VariableRenaming.id formula
+  balance [liftFormula_renameMapped, VariableRenaming.weaken]
 
 @[simp] theorem liftVariableSubstitution_liftBound
     {source targetBound targetFree : SortContext σ}
@@ -404,8 +400,7 @@ end
   cases τ with
   | id => rfl
   | map boundSubstitution freeSubstitution =>
-      exact liftTerm_substituteMapped
-        boundSubstitution freeSubstitution term
+      balance [liftTerm_substituteMapped]
 
 @[simp] theorem liftArguments_substitute
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
@@ -418,8 +413,7 @@ end
   cases τ with
   | id => rfl
   | map boundSubstitution freeSubstitution =>
-      exact liftArguments_substituteMapped
-        boundSubstitution freeSubstitution arguments
+      balance [liftArguments_substituteMapped]
 
 @[simp] theorem liftFormula_substitute
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
@@ -431,8 +425,7 @@ end
   cases τ with
   | id => rfl
   | map boundSubstitution freeSubstitution =>
-      exact liftFormula_substituteMapped
-        boundSubstitution freeSubstitution formula
+      balance [liftFormula_substituteMapped]
 
 @[simp] theorem liftTerm_weakenFree
     {bound free : SortContext σ} {sort : σ.SortSymbol}
@@ -445,8 +438,7 @@ end
       (VariableRenaming.weaken introduced)) =
     Term.renameMapped (σ := HSignature σ) VariableRenaming.id
       (VariableRenaming.weaken introduced) (liftTerm term)
-  exact liftTerm_renameMapped VariableRenaming.id
-    (VariableRenaming.weaken introduced) term
+  balance [liftTerm_renameMapped, VariableRenaming.weaken]
 
 @[simp] theorem liftFormula_weakenFree
     {bound free : SortContext σ} (introduced : σ.SortSymbol)
@@ -459,8 +451,7 @@ end
       (VariableRenaming.weaken introduced)) =
     Formula.renameMapped (σ := HSignature σ) VariableRenaming.id
       (VariableRenaming.weaken introduced) (liftFormula formula)
-  exact liftFormula_renameMapped VariableRenaming.id
-    (VariableRenaming.weaken introduced) formula
+  balance [liftFormula_renameMapped, VariableRenaming.weaken]
 
 @[simp] theorem liftTerm_instantiateTop
     {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
@@ -537,8 +528,7 @@ end
         Formula.renameMapped (σ := HSignature σ) VariableRenaming.id
           (VariableRenaming.empty : VariableRenaming [] (head :: tail))
           (liftFormula sentence)
-      exact liftFormula_renameMapped VariableRenaming.id
-        VariableRenaming.empty sentence
+      balance [liftFormula_renameMapped]
 
 /-! ## 无见证性与理论提升 -/
 

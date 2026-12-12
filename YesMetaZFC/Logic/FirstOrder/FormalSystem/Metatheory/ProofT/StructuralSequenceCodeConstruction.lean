@@ -112,8 +112,7 @@ theorem pairing_coordinates_lt
     (Γ := Γ)
     S.contains_natural_addition_bound
     (natural_godel_pairing_coordinate_bound_instance_derives left right)
-  exact FirstOrder.Derives.imp_elim hInstance
-    (FirstOrder.Derives.conj_intro hLeft hRight)
+  balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.conj_intro]
 
 theorem natural_mem_trans
     {T : SetTheory} (S : StructuralSequenceCodeSupport T)
@@ -149,11 +148,9 @@ theorem member_successor_of_member
     (source element : SetOpenTerm free)
     (hMember : Γ ⊢ₘ[T] element ∈ₘ source) :
     Γ ⊢ₘ[T] element ∈ₘ Sₘ(source) := by
-  have hImp := FirstOrder.Derives.theory_weaken
-    (Γ := Γ)
-    (fun hSentence => S.toArithmeticSupport.contains_successor hSentence)
-    (mem_successor_of_mem (Γ := Γ) source element)
-  exact FirstOrder.Derives.imp_elim hImp hMember
+  balance [FirstOrder.Derives.imp_elim,
+    FirstOrder.Derives.theory_weaken S.toArithmeticSupport.contains_successor,
+    mem_successor_of_mem (Γ := Γ) source element]
 
 theorem natural_mem_successor_trans
     {T : SetTheory} (S : StructuralSequenceCodeSupport T)
@@ -183,20 +180,12 @@ theorem natural_mem_successor_trans
       successor_term_congr_of_equality middle upper hEquality
     have hPointLe' : Δ ⊢ₘ[T] point ∈ₘ Sₘ(middle) :=
       FirstOrder.Derives.context_weaken_cons hPointLe
-    exact FirstOrder.Derives.iff_elim_left
-      (membership_right_iff_of_equality
-        point (Sₘ(middle)) (Sₘ(upper)) hSuccessorEquality)
-      hPointLe'
+    balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
   · let Δ : Context signature free :=
       (middle ∈ₘ upper) :: Γ
     have hStrict : Δ ⊢ₘ[T] middle ∈ₘ upper :=
       FirstOrder.Derives.assumption (by simp [Δ])
-    exact member_successor_of_member S upper point
-      (natural_mem_trans S point middle upper
-        (FirstOrder.Derives.context_weaken_cons hMiddleOmega)
-        (FirstOrder.Derives.context_weaken_cons hUpperOmega)
-        (FirstOrder.Derives.context_weaken_cons hPointLe)
-        hStrict)
+    balance [member_successor_of_member, natural_mem_trans, FirstOrder.Derives.context_weaken_cons]
 
 end StructuralSequenceCodeSupport
 
@@ -406,8 +395,7 @@ theorem object_sequence_code_from_mem_omega
   apply List.foldlRecOn (motive := fun value => Γ ⊢ₘ[T] value ∈ₘ ωₘ)
     elements object_sequence_code_step hSeed
   intro value hValue element hElement
-  exact S.successor_mem_omega _ (S.pairing_mem_omega _ _ hValue
-    (hElements element hElement))
+  balance [S.successor_mem_omega, S.pairing_mem_omega, hElements]
 
 theorem object_sequence_code_trace_from_mem_omega
     {T : SetTheory} (S : StructuralSequenceCodeSupport T)
@@ -623,11 +611,7 @@ theorem object_sequence_code_point_mem_terminal
       S.pairing_coordinates_lt
         (object_sequence_code_from seed elements)
         (numₘ(elements.length)) hFinalOmega hLengthOmega
-  exact StructuralSequenceCodeSupport.natural_mem_successor_trans S point
-    (object_sequence_code_from seed elements)
-    (godel_pairₘ(object_sequence_code_from seed elements,
-      numₘ(elements.length)))
-    hFinalOmega hTerminalOmega hPoint hFinalMember
+  balance [StructuralSequenceCodeSupport.natural_mem_successor_trans]
 
 theorem standard_object_sequence_value
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
@@ -707,10 +691,7 @@ theorem object_sequence_code_condition_intro_standard
         (numₘ(elements.length) : SetOpenTerm free) ∈ₘ Sₘ(code) := by
       simpa [code] using
         object_sequence_code_terminal_domain_bound S elements hElementOmega
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_left_iff_of_equality
-        (domₘ(sequence)) (numₘ(elements.length)) (Sₘ(code))
-        hSequenceDomain) hLengthMember
+    balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
   have hTraceSpace : Γ ⊢ₘ[T]
       trace ∈ₘ seq_spaceₘ(ωₘ) := by
     have hTraceLengthOmega : Γ ⊢ₘ[T]
@@ -721,9 +702,7 @@ theorem object_sequence_code_condition_intro_standard
         value ∈ object_sequence_code_trace elements →
           Γ ⊢ₘ[T] value ∈ₘ ωₘ := by
       intro value hValue
-      exact object_sequence_code_trace_from_mem_omega S
-        (numₘ(0)) elements (S.finite_numeral_mem_omega 0)
-        hElementOmega hValue
+      balance [object_sequence_code_trace_from_mem_omega, S.finite_numeral_mem_omega]
     have hSpace := standard_sequence_mem_sequence_space
       S.toFiniteSequenceSpaceSupport
       (object_sequence_code_trace elements) ωₘ hTraceLengthOmega
@@ -750,10 +729,8 @@ theorem object_sequence_code_condition_intro_standard
     have hValueEq := Option.some.inj (hGet.symm.trans
       (object_sequence_code_trace_from_getElem? (numₘ(0)) elements index hIndex))
     rw [hValueEq]
-    exact object_sequence_code_point_mem_terminal S (numₘ(0)) elements _
-      (S.finite_numeral_mem_omega 0) hElementOmega
-      (object_sequence_code_prefix_mem_successor S (numₘ(0)) elements index hIndex
-        (S.finite_numeral_mem_omega 0) hElementOmega)
+    balance [object_sequence_code_point_mem_terminal, S.finite_numeral_mem_omega,
+      object_sequence_code_prefix_mem_successor]
   have hZero : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(0) ≐ₘ numₘ(0) := by
     apply standard_sequence_getElem?_value
@@ -817,10 +794,7 @@ theorem object_sequence_code_condition_intro_standard
               sequence trace (numₘ(index))
               (sequence ·ₘ numₘ(index)) := by
           apply FirstOrder.Derives.conj_intro
-          · exact FirstOrder.Derives.iff_elim_right
-              (membership_left_iff_of_equality
-                (sequence ·ₘ numₘ(index)) (elements[index]'hIndex) ωₘ
-                hSequenceValue) hElementOmegaAt
+          · balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality, sequence]
           · exact Metatheory.Derives.equality_trans hTraceStep
               (Metatheory.Derives.equality_symm hSuccessor)
         have hRow := FirstOrder.Derives.conj_intro hRowMember hStep

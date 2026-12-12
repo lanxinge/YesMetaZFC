@@ -72,7 +72,7 @@ theorem fb_code_closed_l {n} (C : Formula 1 n) (h : C.FreeClosed) : (fb_code_m C
   case iff C D ih jh => exact ⟨fb_imp_m_freeClosed _ _ (ih h.1) (jh h.2),
     fb_imp_m_freeClosed _ _ (jh h.2) (ih h.1)⟩
   case forallE C ih => exact fb_all_m_freeClosed _ (ih h)
-  case existsE C ih => exact fb_neg_m_freeClosed _ (fb_all_m_freeClosed _ (fb_neg_m_freeClosed _ (ih h)))
+  case existsE C ih => balance [fb_neg_m_freeClosed, fb_all_m_freeClosed, ih]
 
 theorem fb_neg_delta_l {n} {C : Formula 1 (n+6)} (h : C.IsDelta0) : (fb_neg_m C).IsDelta0 :=
   .forallMem _ (.imp (.neg (.atom ..)) (.imp (rd_entry0_delta_l ..) (.neg (h.rename_l _))))

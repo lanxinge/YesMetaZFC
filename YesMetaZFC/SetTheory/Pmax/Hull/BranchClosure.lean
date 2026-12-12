@@ -220,7 +220,7 @@ theorem mb_collapse_branch_l {ω θ cf K c R N d S j κ κ' : M.Domain} (hw : M.
   have extK := smem_ext_l I dst.1 dst.2 (ZF.h_transitive_l I Z hK) Z.1
   obtain_dep ⟨f,elem,read⟩ := map.project_l I Z hw src.1 dst.1
   have uv : f u = v := Subtype.ext (map.1.1.1.2 κ' (f u).val κ (read u) kk)
-  have ground : Mb_branch_schema_d K₀ v := mb_h_branch_l CM hw hc wθ hK dst v kθ kc
+  have ground : Mb_branch_schema_d K₀ v := by balance [mb_h_branch_l]
   intro n T R H ρ premise
   let e (i : Fin n) : Term (n+1) := .bound i.succ
   let φ := mb_class_branch_m T R H e .newest

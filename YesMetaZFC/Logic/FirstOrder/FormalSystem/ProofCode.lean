@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.Balance
 /-!
 # Hilbert 证明序列的可计算编码
 本模块只保留证明序列的外部自然数编码，不定义对象层的理论成员证明谓词。Gödel 配对值严格
@@ -38,8 +39,7 @@ theorem max_square_le_godel_pair_value (left right : Nat) :
           (Nat.le_antisymm (Nat.le_of_not_lt hOrder) hLe)
       · exact ite_eq_right hLe
     rw [hMax, godel_pair_value, ite_eq_right hOrder]
-    exact Nat.le_trans (Nat.le_add_right _ left)
-      (Nat.le_add_right _ right)
+    balance [Nat.le_trans, Nat.le_add_right]
 /-- 配对值严格落在下一平方数之前。 -/
 theorem godel_pair_value_lt_max_succ_square (left right : Nat) :
     godel_pair_value left right < (max left right + 1) ^ 2 := by
@@ -50,8 +50,7 @@ theorem godel_pair_value_lt_max_succ_square (left right : Nat) :
   by_cases hOrder : left < right
   · rw [Nat.max_eq_right (Nat.le_of_lt hOrder),
       godel_pair_value, ite_eq_left hOrder, hSquare]
-    exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left hOrder _)
-      (Nat.le_add_right _ (right + 1))
+    balance [Nat.lt_of_lt_of_le, Nat.add_lt_add_left, Nat.le_add_right]
   · have hReverse : right ≤ left := Nat.le_of_not_lt hOrder
     have hMax : max left right = left := by
       by_cases hLe : left ≤ right
@@ -128,9 +127,8 @@ theorem godel_pair_value_eq_iff
         subst left₂
         rw [godel_pair_value, ite_eq_left hOrder₁,
           godel_pair_value, ite_eq_right hOrder₂] at hCode
-        have hStrict : right₁ ^ 2 + left₁ < right₁ ^ 2 + right₁ + right₂ :=
-          Nat.lt_of_lt_of_le (Nat.add_lt_add_left hOrder₁ _)
-            (Nat.le_add_right _ right₂)
+        have hStrict : right₁ ^ 2 + left₁ < right₁ ^ 2 + right₁ + right₂ := by
+          balance [Nat.lt_of_lt_of_le, Nat.add_lt_add_left, Nat.le_add_right]
         exact False.elim ((Nat.ne_of_lt hStrict) hCode)
     · rw [hMaxLeft hOrder₁] at hMax
       by_cases hOrder₂ : left₂ < right₂
@@ -138,9 +136,8 @@ theorem godel_pair_value_eq_iff
         subst right₂
         rw [godel_pair_value, ite_eq_right hOrder₁,
           godel_pair_value, ite_eq_left hOrder₂] at hCode
-        have hStrict : left₁ ^ 2 + left₂ < left₁ ^ 2 + left₁ + right₁ :=
-          Nat.lt_of_lt_of_le (Nat.add_lt_add_left hOrder₂ _)
-            (Nat.le_add_right _ right₁)
+        have hStrict : left₁ ^ 2 + left₂ < left₁ ^ 2 + left₁ + right₁ := by
+          balance [Nat.lt_of_lt_of_le, Nat.add_lt_add_left, Nat.le_add_right]
         exact False.elim ((Nat.ne_of_lt hStrict) hCode.symm)
       · rw [hMaxLeft hOrder₂] at hMax
         subst left₂
@@ -216,8 +213,7 @@ theorem godel_unpair_value_spec (code : Nat) :
             Nat.not_lt_of_ge hGap
           rw [ite_eq_left hGap, godel_pair_value, ite_eq_right hNextOrder]
           exact congrArg Nat.succ hCode
-        · have hEqual : right = left :=
-            Nat.le_antisymm (Nat.le_of_not_lt hOrder) (Nat.le_of_not_lt hGap)
+        · have hEqual : right = left := by balance [Nat.le_antisymm, Nat.le_of_not_lt]
           rw [ite_eq_right hGap, godel_pair_value, ite_eq_left (Nat.zero_lt_succ left),
             Nat.add_zero]
           rw [hEqual] at hCode
@@ -248,10 +244,9 @@ theorem left_le_godel_pair_value (left right : Nat) :
     left ≤ godel_pair_value left right := by
   by_cases hOrder : left < right
   · rw [godel_pair_value, ite_eq_left hOrder]
-    exact Nat.le_add_left left (right ^ 2)
+    balance [Nat.le_add_left, right]
   · rw [godel_pair_value, ite_eq_right hOrder]
-    exact Nat.le_trans (Nat.le_add_left left (left ^ 2))
-      (Nat.le_add_right _ right)
+    balance [Nat.le_trans, Nat.le_add_left, Nat.le_add_right]
 /-- Gödel 配对值不小于右坐标。 -/
 theorem right_le_godel_pair_value (left right : Nat) :
     right ≤ godel_pair_value left right := by
@@ -265,7 +260,7 @@ theorem right_le_godel_pair_value (left right : Nat) :
         _ = right ^ 2 := by
           rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
     rw [godel_pair_value, ite_eq_left hOrder]
-    exact Nat.le_trans hSquare (Nat.le_add_right _ left)
+    balance [Nat.le_trans, Nat.le_add_right]
   · rw [godel_pair_value, ite_eq_right hOrder]
     exact Nat.le_add_left right _
 /-- 规范反配对的左分量不超过原代码。 -/
@@ -289,11 +284,11 @@ noncomputable def nat_sequence_code_step (accumulator item : Nat) :
 theorem accumulator_lt_nat_sequence_code_step (accumulator item : Nat) :
     accumulator <
       nat_sequence_code_step accumulator item := by
-  exact Nat.lt_succ_of_le (left_le_godel_pair_value accumulator item)
+  balance [Nat.lt_succ_of_le, left_le_godel_pair_value]
 /-- 每次序列折叠后的代码也严格大于本次写入的元素。 -/
 theorem item_lt_nat_sequence_code_step (accumulator item : Nat) :
     item < nat_sequence_code_step accumulator item := by
-  exact Nat.lt_succ_of_le (right_le_godel_pair_value accumulator item)
+  balance [Nat.lt_succ_of_le, right_le_godel_pair_value]
 /-- 从给定初值开始，按原顺序折叠自然数有限序列。 -/
 noncomputable def nat_sequence_code_from (seed : Nat) (sequence : List Nat) :
     Nat :=
@@ -354,7 +349,7 @@ theorem mem_lt_nat_sequence_code_from
       rcases List.mem_cons.mp hItem with
         hHead | hRest
       · subst item
-        exact Nat.lt_of_lt_of_le (item_lt_nat_sequence_code_step seed head) (seed_le_nat_sequence_code_from (nat_sequence_code_step seed head) rest)
+        balance [Nat.lt_of_lt_of_le, item_lt_nat_sequence_code_step, seed_le_nat_sequence_code_from]
       · exact ih (seed := nat_sequence_code_step seed head)
           hRest
 /-- 规范自然数序列中的每个元素都严格小于其序列代码。 -/
@@ -514,7 +509,7 @@ theorem trace_mem_le_nat_sequence_code_from
       rcases List.mem_cons.mp hValue with
         hSeed | hRest
       · subst value
-        exact seed_le_nat_sequence_code_from seed (item :: rest)
+        balance [seed_le_nat_sequence_code_from, item]
       · exact ih (seed := nat_sequence_code_step seed item)
           hRest
 /-- 初值为零时，规范轨迹完全受最终序列代码控制。 -/
@@ -641,8 +636,7 @@ theorem nat_sequence_code_value_decode (code : Nat) :
 theorem nat_sequence_decode_code_value (sequence : List Nat) :
     nat_sequence_decode (nat_sequence_code_value sequence) =
       sequence := by
-  apply nat_sequence_code_value_injective
-  exact nat_sequence_code_value_decode (nat_sequence_code_value sequence)
+  balance [nat_sequence_code_value_injective, nat_sequence_code_value_decode, nat_sequence_code_value]
 /-! ## 自然数序列编码的递归图 -/
 /--
 从给定初值开始的序列编码递归图。
@@ -711,14 +705,13 @@ theorem natseq_code_exists_unique (sequence : List Nat) :
   refine ⟨nat_sequence_code_value sequence,
     natseq_code_value_spec sequence, ?_⟩
   intro code hCode
-  exact natseq_code_functional hCode (natseq_code_value_spec sequence)
+  balance [natseq_code_functional, natseq_code_value_spec]
 /-- 规范递归编码关系在源序列参数上保持单射。 -/
 theorem natseq_code_injective
     {left right : List Nat} {code : Nat} (hLeft : NatSequenceCode left code) (hRight : NatSequenceCode right code) :
     left = right := by
   rw [natseq_code_iff] at hLeft hRight
-  apply nat_sequence_code_value_injective
-  exact hLeft.symm.trans hRight
+  balance [nat_sequence_code_value_injective, hLeft.symm.trans]
 /-! ## 证明序列折叠 -/
 /-- 从给定初值开始逐行编码证明序列。 -/
 noncomputable def proof_sequence_code_from (seed : Nat) (sequence : List (List Nat)) :
@@ -816,7 +809,7 @@ theorem proof_sequence_code_trace_from_step (seed : Nat) (sequence : List (List 
 theorem proof_sequence_code_trace_step (sequence : List (List Nat)) (index : Nat) (row : List Nat) (hRow : sequence[index]? = some row) :
     (proof_sequence_code_trace sequence)[index + 1]? =
       some (nat_sequence_code_step (proof_sequence_code_from 0 (sequence.take index)) (nat_sequence_code_value row)) := by
-  exact proof_sequence_code_trace_from_step 0 sequence index row hRow
+  balance [proof_sequence_code_trace_from_step]
 /-- 二维证明序列代码控制证明的行数。 -/
 theorem proof_sequence_length_le_code (sequence : List (List Nat)) :
     sequence.length ≤ proof_sequence_code_value sequence := by
@@ -845,12 +838,12 @@ theorem token_lt_proof_sequence_code_value
     {sequence : List (List Nat)} {row : List Nat}
     {token : Nat} (hRow : row ∈ sequence) (hToken : token ∈ row) :
     token < proof_sequence_code_value sequence := by
-  exact Nat.lt_trans (mem_lt_nat_sequence_code_value hToken) (row_code_lt_proof_sequence_code_value hRow)
+  balance [Nat.lt_trans, mem_lt_nat_sequence_code_value, row_code_lt_proof_sequence_code_value]
 /-- 每一行的长度都严格小于包含它的二维证明代码。 -/
 theorem row_length_lt_proof_sequence_code_value
     {sequence : List (List Nat)} {row : List Nat} (hRow : row ∈ sequence) :
     row.length < proof_sequence_code_value sequence := by
-  exact Nat.lt_of_le_of_lt (nat_sequence_length_le_code row) (row_code_lt_proof_sequence_code_value hRow)
+  balance [Nat.lt_of_le_of_lt, nat_sequence_length_le_code, row_code_lt_proof_sequence_code_value]
 /-- 二维规范轨迹中的每个前缀代码都受最终证明代码控制。 -/
 theorem proof_trace_mem_le_proof_sequence_code_from
     {seed value : Nat}
@@ -916,8 +909,7 @@ theorem proof_sequence_code_value_injective :
     Function.Injective proof_sequence_code_value := by
   intro left right hCode
   apply map_nat_sequence_code_value_injective
-  apply nat_sequence_code_value_injective
-  exact hCode
+  balance [nat_sequence_code_value_injective]
 /-! ## 二维证明序列的规范反演 -/
 /--
 从二维证明码规范解出证明行 token 序列。
@@ -949,8 +941,7 @@ theorem proof_sequence_code_value_decode (code : Nat) :
 theorem proof_sequence_decode_code_value (sequence : List (List Nat)) :
     proof_sequence_decode (proof_sequence_code_value sequence) =
       sequence := by
-  apply proof_sequence_code_value_injective
-  exact proof_sequence_code_value_decode (proof_sequence_code_value sequence)
+  balance [proof_sequence_code_value_injective, proof_sequence_code_value_decode, proof_sequence_code_value]
 /-! ## 证明行证书标签 -/
 /-- 自然数层的行证书标签，不携带外部公式或理论证书对象。 -/
 inductive HilbertLineCertificateCode where
@@ -1068,14 +1059,13 @@ theorem proofseq_code_exists_unique (sequence : List (List Nat)) :
   refine ⟨proof_sequence_code_value sequence,
     proofseq_code_value_spec sequence, ?_⟩
   intro code hCode
-  exact proofseq_code_functional hCode (proofseq_code_value_spec sequence)
+  balance [proofseq_code_functional, proofseq_code_value_spec]
 /-- 二维递归编码关系在证明序列参数上保持单射。 -/
 theorem proofseq_code_injective
     {left right : List (List Nat)} {code : Nat} (hLeft : ProofSequenceCode left code) (hRight : ProofSequenceCode right code) :
     left = right := by
   rw [proofseq_code_iff] at hLeft hRight
-  apply proof_sequence_code_value_injective
-  exact hLeft.symm.trans hRight
+  balance [proof_sequence_code_value_injective, hLeft.symm.trans]
 end ProofCode
 end FormalSystem
 end FirstOrder

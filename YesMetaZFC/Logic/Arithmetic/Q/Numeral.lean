@@ -18,7 +18,7 @@ theorem numeral_add_m (m n : Nat) : Derives T Γ
     (.equal (add_m (numeral_m m) (numeral_m n)) (numeral_m (m + n))) := by
   induction n with
   | zero => exact add_zero_m hQ _
-  | succ n h => exact Derives.eq_trans (add_succ_m hQ _ _) (succ_congr_m h)
+  | succ n h => balance [Derives.eq_trans, add_succ_m, succ_congr_m]
 
 theorem numeral_mul_m (m n : Nat) : Derives T Γ
     (.equal (mul_m (numeral_m m) (numeral_m n)) (numeral_m (m * n))) := by

@@ -249,7 +249,7 @@ theorem cl_limit_height_bounds_l {ω Ω α H Θ : M.Domain}
       exact (hΩ.2 k (hΩ.1.mem (small i k ik))).mp (small i k ik)))
   · have into : M.MemberSubset Θ Ω := fun t ht => by
       obtain_dep ⟨i,k,ik,tk⟩ := (read t).mp ht
-      exact hΩ.1.transitive k (small i k ik) t tk
+      balance [hΩ.1.transitive, small]
     have inj : M.IsSetInjectionFromTo I₀ H α Θ := by
       refine ⟨⟨fn,dom,fun i hi => ?_⟩,fun i l k ik lk => ?_⟩
       · obtain_dep ⟨l,hl,il⟩ := lim.2.2 i hi

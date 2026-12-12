@@ -34,8 +34,7 @@ theorem check_omega_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b ω
   · obtain_dep ⟨hω', hb', hw', hp'⟩ := (raw N hN.1 η).mp ha
     obtain_dep ⟨e, hv, he, hi⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
     have hE := preserves_zf_l L hN hU
-    have hwE := image_omega_l (hEN := hE.1) e hi he hN (internal_foundation_l L hN hU) hω'
-      (fun X => KP.difference_exists_d (ZF.modelsKP hE) X (e (η.bound 2)))
+    have hwE := image_omega_kp_l e hi he hN (ZF.modelsKP hE) hω'
     have ht := qval_unique_l (hv _ _ hw') (hξ 0)
     rw [ht] at hwE
     exact (Formula.satisfies_isOmega_iff ξ .newest).mpr hwE

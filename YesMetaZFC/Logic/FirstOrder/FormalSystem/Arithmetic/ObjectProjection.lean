@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornLocal
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeProjection
 
@@ -41,8 +42,8 @@ noncomputable abbrev fieldPositive : Rule where
 noncomputable def rules : List Rule := [tagZero, tagPositive, getZero, getHead, getTail, fieldZero, fieldPositive]
 noncomputable def rank (row : Nat) : Nat := if tag row = 0 then 0 else field row 0 + field row 1 + (if tag row = 2 then 1 else 0)
 
-private theorem tail_lt (tag first rest : Nat) : rest < godel_pair_value tag (godel_pair_value first rest) + 1 :=
-  Nat.lt_succ_of_le (Nat.le_trans (right_le_godel_pair_value _ _) (right_le_godel_pair_value _ _))
+private theorem tail_lt (tag first rest : Nat) : rest < godel_pair_value tag (godel_pair_value first rest) + 1 := by
+  balance [Nat.lt_succ_of_le, Nat.le_trans, right_le_godel_pair_value]
 
 theorem descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
@@ -84,10 +85,8 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · simpa [ObjectCodeProjection.get, ObjectCodeProjection.tail, payload, godel_unpair_value_pair] using hPremises
   · simpa [field, payload, godel_unpair_value_pair] using hPremises
 
-theorem head_variables (rule : Rule) (hRule : rule ∈ rules) : ∀ i, i ∈ rule.head.variables := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals decide
+theorem head_variables (rule : Rule) (hRule : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+  variables_m hRule (by decide +kernel)
 
 private theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
@@ -102,9 +101,9 @@ private theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin
 
 private theorem tag_accept (input : Nat) : Acceptance rules (nodeValue 0 [input, tag input]) := by
   cases input with
-  | zero => exact accept_rule tagZero (by simp [rules]) Fin.elim0 (by intro p h; cases h)
+  | zero => exact accept_rule tagZero (by table_mem) Fin.elim0 (by intro p h; cases h)
   | succ n =>
-    have h := accept_rule tagPositive (by simp [rules])
+    have h := accept_rule tagPositive (by table_mem)
       (fun i : Fin 2 => [(godel_unpair_value n).1, (godel_unpair_value n).2][i]) (by intro p h; cases h)
     change Acceptance rules (nodeValue 0 [godel_pair_value (godel_unpair_value n).1 (godel_unpair_value n).2 + 1, (godel_unpair_value n).1]) at h
     simpa [tag, godel_unpair_value_spec] using h
@@ -113,9 +112,9 @@ private theorem get_accept (input index : Nat) : Acceptance rules (nodeValue 1 [
   induction index generalizing input with
   | zero =>
     cases input with
-    | zero => exact accept_rule getZero (by simp [rules]) (fun _ => 0) (by intro p h; cases h)
+    | zero => exact accept_rule getZero (by table_mem) (fun _ => 0) (by intro p h; cases h)
     | succ n =>
-      have h := accept_rule getHead (by simp [rules])
+      have h := accept_rule getHead (by table_mem)
         (fun i : Fin 3 => [(godel_unpair_value n).1, (godel_unpair_value (godel_unpair_value n).2).1, (godel_unpair_value (godel_unpair_value n).2).2][i])
         (by intro p h; cases h)
       simpa [getHead, node, raw, Expr.eval, godel_unpair_value_spec, ObjectCodeProjection.get, ObjectCodeProjection.head, payload] using h
@@ -123,10 +122,10 @@ private theorem get_accept (input index : Nat) : Acceptance rules (nodeValue 1 [
     cases input with
     | zero =>
       rw [get_zero_input]
-      exact accept_rule getZero (by simp [rules]) (fun _ => index + 1) (by intro p h; cases h)
+      exact accept_rule getZero (by table_mem) (fun _ => index + 1) (by intro p h; cases h)
     | succ n =>
       let rest := (godel_unpair_value (godel_unpair_value n).2).2
-      have h := accept_rule getTail (by simp [rules])
+      have h := accept_rule getTail (by table_mem)
         (fun i : Fin 5 => [(godel_unpair_value n).1, (godel_unpair_value (godel_unpair_value n).2).1, rest, index, ObjectCodeProjection.get rest index][i])
         (by intro p h; obtain rfl := List.mem_singleton.mp h; exact ih rest)
       change Acceptance rules (nodeValue 1 [godel_pair_value (godel_unpair_value n).1
@@ -139,9 +138,9 @@ private theorem field_accept (input index : Nat) : Acceptance rules (nodeValue 2
   | zero =>
     have h : field 0 index = 0 := get_zero_input index
     rw [h]
-    exact accept_rule fieldZero (by simp [rules]) (fun _ => index) (by intro p h; cases h)
+    exact accept_rule fieldZero (by table_mem) (fun _ => index) (by intro p h; cases h)
   | succ n =>
-    have h := accept_rule fieldPositive (by simp [rules])
+    have h := accept_rule fieldPositive (by table_mem)
       (fun i : Fin 4 => [(godel_unpair_value n).1, (godel_unpair_value n).2, index, ObjectCodeProjection.get (godel_unpair_value n).2 index][i])
       (by intro p h; obtain rfl := List.mem_singleton.mp h; exact get_accept _ _)
     change Acceptance rules (nodeValue 2 [godel_pair_value (godel_unpair_value n).1 (godel_unpair_value n).2 + 1,
@@ -166,7 +165,7 @@ theorem checked_field_iff (input index output : Nat) :
     simpa [Meaning] using h
   · intro h
     rw [← h]
-    exact acceptance_check rules rank descending _ (field_accept input index)
+    balance [acceptance_check rules rank descending, field_accept]
 
 /-- 字段见证不超过原数码，可使用节点本身作为有限模式的存在界。 -/
 theorem field_le (input index : Nat) : field input index ≤ input := by

@@ -57,7 +57,7 @@ theorem row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
       obtain_dep ⟨B, hB, hs⟩ := stage α R hR
       have he := ha.eq hZF.1 hb
       subst b
-      exact hs.order.refl a (pre hp hB ha)
+      balance [hs.order.refl, pre]
     trans := by
       intro p q r hp hq hr hpq hqr
       refine (hV p r).mpr ⟨hp, hr, fun α R hR a c ha hc => ?_⟩
@@ -81,7 +81,7 @@ theorem row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
   obtain_dep ⟨B, hB, hs⟩ := stage α R hR
   have he := hb.eq hZF.1 (er α)
   subst b
-  exact hs.top a (pre hp hB ha)
+  balance [hs.top, pre]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Order

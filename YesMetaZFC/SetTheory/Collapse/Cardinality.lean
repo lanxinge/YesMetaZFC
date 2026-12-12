@@ -39,6 +39,6 @@ theorem Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G : M.Domain} (h 
   obtain_dep ⟨b, _, hab, hxb⟩ := (sat a x).mp ((he a x).mp ha).2
   obtain_dep ⟨d, _, hcd, hxd⟩ := (sat c x).mp ((he c x).mp hc).2
   have eq := (fn0_function_l hKP h.function).1.2 x b d hxb hxd; subst d
-  exact hg.2 a c b hab hcd
+  balance [hg.2 a c b]
 
 end YesMetaZFC.SetTheory

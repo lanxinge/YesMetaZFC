@@ -97,11 +97,8 @@ theorem translate_fixed_point {source predicate : SetSentence}
 
 /-- 裸 ZFC 证明配置句子等价于其 Rosser 比较式的否定。 -/
 theorem fixed_point :
-    Derives PureModel.theory [] (.iff sentence (.neg comparison)) :=
-  translate_fixed_point
-    (source := ReducedRosser.sentence)
-    (predicate := ReducedRosser.presentation.predicate_of ReducedRosser.sentence)
-    ReducedRosser.fixed_point
+    Derives PureModel.theory [] (.iff sentence (.neg comparison)) := by
+  balance [translate_fixed_point, ReducedRosser.fixed_point]
 
 /-- 固定点在所有裸 ZFC 模型中成立。 -/
 theorem fixed_point_truth {ℳ : Structure.{0,0,0,x} ℒ}
@@ -157,9 +154,8 @@ noncomputable def contract (hAgrees : Agreement) : PureRosserTransfer.Contract s
 theorem independent_of_agreement (hAgrees : Agreement)
     (hConsistent : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
     (¬ Derives PureModel.theory [] sentence) ∧
-      (¬ Derives PureModel.theory [] (.neg sentence)) :=
-  PureRosserTransfer.independent (contract hAgrees)
-    PureRosserSchedule.source PureRosserSchedule.target hConsistent
+      (¬ Derives PureModel.theory [] (.neg sentence)) := by
+  balance [PureRosserTransfer.independent, contract, PureRosserSchedule.source, PureRosserSchedule.target]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRosser
 end _merged_1_PureRosser

@@ -106,7 +106,7 @@ theorem fp_fixed_l (hE : Extensional M) {ω p x y : M.Domain} (hω : M.IsOmega �
     Fp_d p x y ↔ Fp_pair_d ω x y p := by
   refine ⟨?_, fun h => ⟨ω, hω, h⟩⟩
   rintro ⟨Ω, hΩ, h⟩
-  have eq := hE.eq_of_same_members Ω ω (fun z => ⟨hΩ.2 ω hω.1 z, hω.2 Ω hΩ.1 z⟩)
+  have eq := hΩ.eq_l hE hω
   exact eq ▸ h
 
 theorem fp_code_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p x y : Term d) :
@@ -124,14 +124,12 @@ noncomputable def fp_interpretation_l (hM : M.Models KPi) : FlatPairing.conventi
     exact ⟨p, ω, hω, hp⟩
   unique := by
     rintro p q x y ⟨ω, hω, hp⟩ ⟨Ω, hΩ, hq⟩
-    have eq := (KPi.models_iff_l.mp hM).1.1.eq_of_same_members Ω ω
-      (fun z => ⟨hΩ.2 ω hω.1 z, hω.2 Ω hΩ.1 z⟩)
+    have eq := hΩ.eq_l ((KPi.models_iff_l.mp hM).1.1) hω
     subst Ω
     exact hp.unique_l (KPi.models_iff_l.mp hM).1.1 hq
   injective := by
     rintro p x y u v ⟨ω, hω, hp⟩ ⟨Ω, hΩ, hq⟩
-    have eq := (KPi.models_iff_l.mp hM).1.1.eq_of_same_members Ω ω
-      (fun z => ⟨hΩ.2 ω hω.1 z, hω.2 Ω hΩ.1 z⟩)
+    have eq := hΩ.eq_l ((KPi.models_iff_l.mp hM).1.1) hω
     subst Ω
     have hn := ((omega0_iff_l hM hω).mpr rfl).2
     exact hp.injective_l (KPi.models_iff_l.mp hM).1 hω.1 (fun n h => KPi.n0_ordinal_l hM (hn n h)) hq
@@ -174,7 +172,7 @@ theorem Fp_tag_d.subset_rank_l {b : Bool} {ω ν V x y : M.Domain} (hω : M.IsOm
         ((v_ordinal_l I hW).transitive a haα t) (fun eq => (hZF.1.eq_of_same_members t a eq).symm ▸ haα)
       have hzν := ordinal_down_l (ZF.modelsKP hZF) (KP.successor_isOrdinal (ZF.modelsKP hZF) oa succ)
         (v_ordinal_l I hV) sub hα
-      exact ZF.v_ordinal_mem_l I hZF hV hzν
+      balance [ZF.v_ordinal_mem_l]
     · exact ZF.v_mono_l I hZF hW hV ((v_ordinal_l I hV).transitive α hα) _ (bound _ ha)
 
 /-- 任意无限秩层都对两类标签封闭，包括 Vω 和后继秩层。 -/
@@ -193,10 +191,10 @@ theorem Fp_tag_d.rank_mem_l {b : Bool} {ω ν V x y : M.Domain} (hω : M.IsOmega
     rcases (h z).mp hz with ⟨_, empty⟩ | ⟨a, ha, shift⟩
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
       have hzω := hZF.1.eq_of_same_members e z (fun t => iff_of_false (he t) (empty t)) ▸ heω
-      exact ZF.v_ordinal_mem_l I hZF hW (hωα z hzω)
+      balance [ZF.v_ordinal_mem_l, (hωα z hzω)]
     · have natural := shift.natural_l hZF.1 hω.1
       rcases shift with ⟨haω, _⟩ | ⟨_, rfl⟩
-      · exact ZF.v_ordinal_mem_l I hZF hW (hωα z (natural.mpr haω))
+      · balance [ZF.v_ordinal_mem_l, (hωα z (natural.mpr haω))]
       · exact bound _ ha
 
 /-- ν≥ω 时，平坦有序对保持 Vν；两个坐标可以有任意高的相对秩。 -/
@@ -219,8 +217,8 @@ theorem Fp_pair_d.rank_mem_l {ω ν V x y p : M.Domain} (hω : M.IsOmega ω)
   apply (ZF.v_unfold_l I hZF hV p).mpr
   refine ⟨β, T, hβ, hT, fun z hz => ?_⟩
   rcases (h z).mp hz with ⟨a, ha, tag⟩ | ⟨a, ha, tag⟩
-  · exact tags false a z (bound a (hxR a ha)) tag
-  · exact tags true a z (bound a (hyR a ha)) tag
+  · balance [tags, bound, hxR]
+  · balance [tags, bound, hyR]
 
 /-- 在同一个秩层内自动构造原平坦约定的编码，不从存在性选择全局数据。 -/
 theorem fp_rank_pair_l {ω ν V x y : M.Domain} (hω : M.IsOmega ω)

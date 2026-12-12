@@ -85,7 +85,7 @@ theorem min_mem_compat_l (hE : Extensional M) {F κ p q r s t A}
   rcases hκ.wellOrder.linear.compare i hi j hj with he | hij | hji
   · have he := hE.eq_of_same_members i j he
     subst j
-    exact hf i s t his hjt
+    balance [hf]
   · exact False.elim (htj i hij ⟨s, his, r, hrq, (regular_mem_l O s A).1 p r hsm.1 hrp hsm⟩)
   · exact False.elim (hsi j hji ⟨t, hjt, r, hrp, (regular_mem_l O t A).1 q r htm.1 hrq htm⟩)
 
@@ -297,8 +297,7 @@ theorem name_pool_maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     · intro hex
       have hvχ := (hMax p hp hz).mp hex
       have hvA := (forces_mem_l hZF.1 _ _ _ p).mp ((forces_conj_l _ _ _ p).mp hvχ).1
-      exact (forces_name_congr_l O hZF χ η hρ hv hs hp hz
-        (eq_force_symm_l hZF hs hv (hRep p hvA))).mp hvχ
+      balance [Iff.mp _ hvχ, forces_name_congr_l, (eq_force_symm_l hZF hs hv (hRep p hvA))]
     · exact forces_exists_intro_l O hZF.1 hs (forces_regular_l O hZF χ.code.erase _ hηs).1 hp
   have hc := (forces_env_l hZF.1 (.existsE χ.code.erase)
     (by simpa only [Definitional.Formula.FreeClosed] using χ.code.closed) ρ η (fun _ => rfl) p).trans

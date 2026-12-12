@@ -92,8 +92,8 @@ private theorem cs_accepted_atoms_l (z : M.Models ZF) (zE : E.Models ZF)
         eM.mpr ((read a d ad s t pair p).mpr ⟨(gen.proper p pg).1,pp⟩)⟩
   rw [law,and_iff_right (eM.mpr hs),and_iff_right (eM.mpr ht),eq]
   cases k
-  · exact qval_mem_forcing_l O z gen sx ty
-  · exact qval_eq_l O z gen sx ty
+  · balance [qval_mem_forcing_l]
+  · balance [qval_eq_l]
 
 /-- 每个地面名字支撑相对于同一个 H 具有实际传递取值图。 -/
 private theorem cs_present_l (z : M.Models ZF) (zE : E.Models ZF)

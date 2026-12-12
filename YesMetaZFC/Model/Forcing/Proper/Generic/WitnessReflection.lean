@@ -142,8 +142,8 @@ theorem ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d
 noncomputable def ng_data_m {n} (φ : UnarySchema n) : Formula 1 (n+5) :=
   ng_witness_m φ (fun i => .bound ⟨i.val+5, by omega⟩) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-@[simp] theorem ng_data_closed_l {n} (φ : UnarySchema n) : (ng_data_m φ).FreeClosed :=
-  ng_witness_closed_l _ _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl
+@[simp] theorem ng_data_closed_l {n} (φ : UnarySchema n) : (ng_data_m φ).FreeClosed := by
+  balance [ng_witness_closed_l, Eq.refl]
 
 noncomputable def ng_exists_m {n} (φ : UnarySchema n) : Formula 1 (n+3) := .existsE (.existsE (ng_data_m φ))
 
@@ -183,7 +183,7 @@ theorem ng_witness_reflect_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} 
   let L := smdl_structure_l I (R := T) hS.source.2.1
   let K := smdl_structure_l I (R := S) hS.target.2.1
   let δ := ((ρ.push B).push R).push z
-  have hd : ∀ i, M.mem (δ.bound i) N := Fin.cases hz (Fin.cases hR (Fin.cases hB hρ))
+  have hd : ∀ i, M.mem (δ.bound i) N := by balance [Fin.cases]
   let θ : Env L (n+3) := ⟨fun i => ⟨δ.bound i, hS.subset _ (hd i)⟩, fun _ => ⟨B, hS.subset _ hB⟩⟩
   let η : Env K (n+3) := ⟨fun i => ⟨δ.bound i, hd i⟩, fun _ => ⟨B, hB⟩⟩
   let χ : UnarySchema (n+4) := { code := closedₛ ng_data_m φ }

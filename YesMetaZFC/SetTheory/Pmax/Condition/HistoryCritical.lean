@@ -43,7 +43,7 @@ theorem co_critical_fixed_of_closed_l {α F i : M.Domain}
     obtain_dep ⟨b,bC,xb⟩ := (union x).mp xa
     obtain_dep ⟨k,kb⟩ := (range b).mp bC
     obtain_dep ⟨ki,kbF⟩ := (cut.2 k b).mp kb
-    exact lim.1.transitive b (closed k b ki kbF) x xb
+    balance [lim.1.transitive, closed]
   rcases (inc.1.2 i iα a ia).trichotomy Z.1 lim.1 (KP.difference_exists_d K)
       (KP.intersection_exists_d K a i) with same | ai | il
   · exact Z.1.eq_of_same_members a i same ▸ ia
@@ -152,7 +152,7 @@ theorem co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r : M.Domain}
     have iα := bound i a ia
     have ot := seq.2 i iα a ia
     obtain_dep ⟨e,U,L,ie,_,si⟩ := stage i iα
-    apply It_cone_d.fixed_l Z hw diag branch ie si.1 target trans cone (K := a) ?_ f ip
+    refine_balance [It_cone_d.fixed_l (K := a), si.1]
     intro k kα
     have later : ∃ j, M.mem j α ∧ Rd_entry_d k j T ∧ Rd_entry_d i j T := by
       rcases diag.order.ordinal.wellOrder.linear.compare k kα i iα with eq | ki | ik
@@ -238,7 +238,7 @@ theorem co_critical_omega_l {ω Ω F b C : M.Domain} (hΩ : M.IsHartogsNumber I 
     · rintro xb
       obtain_dep ⟨a,aC,xa⟩ := (un x).mp xb
       obtain_dep ⟨i,ia⟩ := (rng a).mp aC
-      exact hΩ.1.transitive a (bound i a ia) x xa
+      balance [hΩ.1.transitive, bound]
     · intro xΩ
       apply Classical.byContradiction
       intro xb

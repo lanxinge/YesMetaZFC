@@ -180,6 +180,6 @@ theorem ft_lower_source_l {Y η : M.Domain} (hY : V_d I η Y) (ny : Nonempty {x 
   have read := ft_lower_rank_l hZF (image_env_l (M := rt_model_l Y ny) (N := M) Subtype.val ρ)
     X ω F n r f (ν := ν) (c := c) (R := R) (a := a)
   simp only [eval_image_env_l (M := rt_model_l Y ny) (N := M) Subtype.val] at read
-  exact read hω hV hων hm ha hf
+  balance [read]
 
 end YesMetaZFC.SetTheory.Internal

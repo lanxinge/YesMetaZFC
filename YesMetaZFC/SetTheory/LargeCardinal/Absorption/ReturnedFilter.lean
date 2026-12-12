@@ -248,7 +248,7 @@ theorem Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.
     ⟨i,r,v 11,v 3,p,ir,⟨v,vr,rfl⟩,⟨v,vr,rfl⟩,hp,pz⟩
   have bound q (hq : Ab_gen_d F q) : M.mem q C.val := by
     obtain_dep ⟨i,r,v,p,ir,vr,hp,pz⟩ := hq.read_l
-    exact run.returned_condition_l hZF hΩ ctx ir vr hp pz
+    balance [run.returned_condition_l]
   have inhabited : ∃ p, Ab_gen_d F p := by
     obtain_dep ⟨o,_,ho⟩ := hΩ.1.1
     obtain_dep ⟨r,_,ir⟩ := run.function.2.1 o ho

@@ -76,8 +76,8 @@ theorem Td_game_d.i_violation_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g 
 
 theorem Td_game_d.ii_violation_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f h i : M.Domain}
     (game : Td_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B) (hh : M.mem h F)
-    (sub : M.MemberSubset h f) (turn : ¬ M.mem i J) (first : Cg_first_d p.ω X F L i h) : M.mem f W :=
-  game.payoff.ii_first_l (ZF.modelsKP hZF) (game.setup.omega.isOrdinal (ZF.modelsKP hZF)) ((game.runs f).mp hf).1 hf hh sub first turn
+    (sub : M.MemberSubset h f) (turn : ¬ M.mem i J) (first : Cg_first_d p.ω X F L i h) : M.mem f W := by
+  balance [game.payoff.ii_first_l, (ZF.modelsKP hZF), game.setup.omega.isOrdinal, ((game.runs f).mp hf).1]
 
 /-- 对局或处处合法，或有模型内部的最早违规；不存在借用外部 ω 良基性的缺口。 -/
 theorem Td_game_d.classify_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M.Domain}
@@ -104,8 +104,8 @@ theorem Td_game_d.payoff_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M
     · exact Or.inl legal
     · exact Or.inr ⟨i, h, hh, sub, fun turn => game.i_violation_l hZFC hf hh sub turn first win, first⟩
   · rintro (legal | ⟨i, h, hh, sub, turn, first⟩)
-    · exact game.legal_run_l hZFC hf legal
-    · exact game.ii_violation_l hZFC hf hh sub turn first
+    · balance [game.legal_run_l]
+    · balance [game.ii_violation_l]
 
 /-- 策略类型有真实的常值实例；定义不把“存在策略”作为额外前提。 -/
 theorem Td_game_d.strategy_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Domain}
@@ -289,7 +289,7 @@ noncomputable def td_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term
 @[simp] theorem td_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (td_answer_control_m p X R).FreeClosed := by
-  exact td_answer_control_fields_m_freeClosed _ _ _ (p.values_closed_l hp) hX hR
+  balance [td_answer_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem td_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))
@@ -302,7 +302,7 @@ theorem td_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L
     fseq_end_sat_l I hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff,
     tg_event_sat_l I hZF.1, Definitional.Term.eval_weaken]
   intro i hi n hn h hh v fn div answer
-  exact rules.answer_l hZF control hi hn hh fn div answer (setup.answer_member_l hZFC answer)
+  balance [rules.answer_l, setup.answer_member_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -364,7 +364,7 @@ noncomputable def td_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term
 @[simp] theorem td_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_aux_control_m p X σ R).FreeClosed := by
-  exact td_aux_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
+  balance [td_aux_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem td_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
@@ -378,7 +378,7 @@ theorem td_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d
     Formula.satisfies_isSuccessor_iff, td_aux_fields_sat_l hZF, tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     Definitional.Term.eval_weaken]
   intro i hi n hn h hh fn div
-  exact rules.aux_l hZF control hi hn hh fn div
+  balance [rules.aux_l]
 
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -436,7 +436,7 @@ noncomputable def td_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Te
 @[simp] theorem td_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_start_control_m p X σ R).FreeClosed := by
-  exact td_start_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
+  balance [td_start_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem td_start_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))

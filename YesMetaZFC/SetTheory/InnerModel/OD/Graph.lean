@@ -29,7 +29,7 @@ set_predicate Od_graph_d / od_graph_m (e:assign[n] V F) in M using I, φ :=
 
 @[simp] theorem od_graph_closed_l {n d} (φ : BinarySchema n) (e : Fin n → Term d) (V F : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hV : V.freeSupport = []) (hF : F.freeSupport = []) :
-    (od_graph_m φ e V F).FreeClosed := od_graph_m_freeClosed φ e V F he hV hF
+    (od_graph_m φ e V F).FreeClosed := by balance [od_graph_m_freeClosed]
 
 noncomputable def od_graph_s {n} (φ : BinarySchema n) : UnarySchema (n+1) := {
   code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest)

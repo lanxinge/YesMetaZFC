@@ -67,7 +67,7 @@ theorem cr_shell_sharp_l {ω η B S L o κ P R Q T b : M.Domain}
   let E := Ext M Z Q T Q (fun q => F.mem (i q) Y)
   have wd := seq.woodin o κ row
   obtain_dep ⟨w,_,hw',wκ,reg,strong,_,_⟩ := wd
-  have eq : w = ω := Z.1.eq_of_same_members _ _ (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq : w = ω := hw'.eq_l Z.1 hw
   subst w
   have within : F.MemberSubset Y (i Q) := fun _ h => (filter.proper _ h).1
   -- 原壳已包含小偏序的所有地面稠密集。
@@ -293,7 +293,7 @@ theorem cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : M.D
       funext j
       exact Fin.cases xeq (Fin.cases qeq (Fin.cases teq (Fin.cases weq (Fin.cases aeq
         (Fin.cases beq (Fin.cases τeq (Fin.cases peq (fun j => Fin.elim0 j)))))))) j
-    have cl : φ.FreeClosed := lr_rel_closed_l _ (cr_query_force_closed_l s) _ _ rfl (fun _ => rfl)
+    have cl : φ.FreeClosed := by balance [lr_rel_closed_l, cr_query_force_closed_l, Eq.refl]
     have a₂ := (delta0_image_l i ii ifull (lr_rel_delta_l ..) ρ).mpr
       ((Formula.closed_env_l φ cl eq).mp a₁)
     exact (lr_rel_decode_l I src.1 src.2 tr _ (cr_query_force_closed_l s) η ρ _ _ rfl

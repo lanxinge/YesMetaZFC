@@ -31,7 +31,7 @@ theorem rk_sup_l (hZF : M.Models ZF) {x α} (h : Rk_d I x α) (β : M.Domain) :
     obtain_dep ⟨_, _, _, least⟩ := h
     exact KP.mem_irrefl_d (ZF.modelsKP hZF) β (least β V hv sub β hb)
   · rintro ⟨y, γ, hy, hg, rfl | hb⟩
-    · exact ZF.rk_member_l I hZF hg h hy
+    · balance [ZF.rk_member_l]
     · exact (h.ordinal I).transitive γ (ZF.rk_member_l I hZF hg h hy) β hb
 
 set_predicate Wr_d / wr_m (X R F) in M using I :=

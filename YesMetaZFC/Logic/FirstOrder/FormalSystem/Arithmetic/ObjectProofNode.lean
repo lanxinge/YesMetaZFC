@@ -27,7 +27,7 @@ theorem checked_number_iff (free packet output : Nat) :
         treeValue (LogicalAxiomEncode.encode certificate) = packet ∧ treeValue (SyntaxEncode.formula formula) = output := by
   constructor
   · intro h
-    exact extract (checked_sound _ h) free packet output rfl
+    balance [extract, checked_sound, Eq.refl]
   · rintro ⟨formula, certificate, rfl, rfl⟩
     simpa only [List.length_replicate] using checked_encode certificate
 

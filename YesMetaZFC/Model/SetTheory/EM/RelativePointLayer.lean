@@ -70,8 +70,8 @@ theorem er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
     have full (q : (rt_model_l D nd).Domain) x : M.mem x (e q) ↔
         ∃ b : (rt_model_l D nd).Domain, (rt_model_l D nd).mem b q ∧ e b = x :=
       ⟨fun hx => ⟨⟨x,tr q.val q.property x hx⟩,hx,rfl⟩,fun ⟨b,hb,h⟩ => h ▸ hb⟩
-    exact ja_value_image_l (M := rt_model_l D nd) (N := M) e ei full (S := s) (α := a) (Y := p) cert
-  have wlev : Ja_value_d (M := M) S a w.val := up trC nc (s := s) (a := α) (p := w) hw
+    balance [ja_value_image_l]
+  have wlev : Ja_value_d (M := M) S a w.val := by balance [up]
   have vlev : Ja_value_d (M := M) S b v := up trX nx (s := t) (a := β) (p := y) vy
   have eY : v = Y := ja_value_unique_l S K vlev lev
   have YX : M.mem Y X := eY ▸ hv

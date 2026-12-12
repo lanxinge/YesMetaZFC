@@ -280,7 +280,7 @@ theorem Er_graph_d.copy_limit_l
     have edge := source.copy_arrow_l hZF hω mx my map hN hN' w ξ ℓ f w' ξ' ℓ' f'
       hξ hℓ hf numbers numbers' length length' loc powers parent parent' copy px theory collection agree agree' maps small
       target hu hv huv hu' hv' (limit'.projection.bound_l hu'E).1 (limit'.projection.bound_l hv'H).1 first last
-    exact limit'.commute_l diagram' edge hu'E hv'H
+    balance [limit'.commute_l]
   -- 每个标签分量的锥直接由去标签同构和已构造的原分量映射组成。
   have cone a b D S₀ (stage : Di_stage_d I A p W a b D S₀) : ∃ t, Smap_d I ω b o' D C' t ∧
       ∀ u E, Rd_entry_d u E t ↔ M.mem u D ∧ Rd_entry_d u E Q := by

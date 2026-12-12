@@ -82,14 +82,14 @@ theorem mh_iteration_l {ω κ U S P : M.Domain} (hω : M.IsOmega ω) (hκ : M.Is
     · intro e he F hF
       have eq := hQ.1.2 e F F₀ hF (first e he)
       subst F
-      exact mh_table_zero_l I hZF.1 he (fn0_of_function_l hKP hF₀)
+      balance [mh_table_zero_l, fn0_of_function_l, hZF.1]
     · intro n hn ih m hmn G hmG
       obtain_dep ⟨F, _, hnF⟩ := hQ.2.2 n hn
       obtain_dep ⟨p, code, hpG⟩ := next n m F G hmn hnF hmG
       obtain_dep ⟨i, E, code', step⟩ := (read p G).mp ((edges p G).mp hpG).2
       obtain_dep ⟨ei, eE⟩ := (I).injective code code'
       subst i E
-      exact mh_next_hom_l hZF hω hz hU.1 hS hn hmn (ih F hnF) step
+      balance [mh_next_hom_l, ih, hU.1]
   exact ⟨V, Q, hV, fn0_of_function_l hKP hQ,
     fun n F hF => tables n (hQ.input_mem_of_pairMember hF) F hF⟩
 

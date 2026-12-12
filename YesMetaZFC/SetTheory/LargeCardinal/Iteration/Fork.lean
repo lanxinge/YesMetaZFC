@@ -85,8 +85,7 @@ theorem it_ultra_agree_l (hZFC : M.Models ZFC)
     fun ⟨_, hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩
   have range' : M.IsRangeOf I N' e' := fun x => ⟨fun hx => (bij'.2 x hx).imp fun _ hh => hh.2,
     fun ⟨_, hx⟩ => bij'.1.1.output_mem_of_pairMember hx⟩
-  exact ep_successor_agree_l hZFC source source' agree family coherent atoms normal hκ hL
-    hs limit model hN nx he range wc hs' limit' model' hN' ny he' range' wc'
+  balance [ep_successor_agree_l]
 
 theorem it_short_apply_agree_l (hZFC : M.Models ZFC)
     {ω c₀ α ξ T Q G E k c d X R Y S κ L F : M.Domain}

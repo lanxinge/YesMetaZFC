@@ -65,7 +65,7 @@ theorem kq_norm_step_graph_l {ω L N F g j : M.Domain}
   have decode {n x y r} := kq_pair_word_iff_l Z (n := n) (x := x) (y := y) (r := r) prod digits
   have length {n r t} (nw : M.mem n ω) (h : Kq_norm_step_d ω L N F g j n r t) : Fn0_d n ω t := by
     obtain_dep ⟨x,_,y,_,b,_,q,_,hr,xb,hq,qt⟩ := h
-    exact hj.length q t n qt nw (decode.mp hq).2.2.1
+    balance [hj.length, (decode.mp hq).2.2.1]
   obtain_dep ⟨h,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
     (fun r rF => by
       obtain_dep ⟨n,nw,fr⟩ := (space r).mp rF

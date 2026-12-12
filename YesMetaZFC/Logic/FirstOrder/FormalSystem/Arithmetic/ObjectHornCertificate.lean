@@ -122,7 +122,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows number hNumber
     rw [step_apply]
     apply anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩)
-    apply rule.positive C S.contains_successor number _ values hBound hHead hGuards
+    refine_balance [rule.positive C S.contains_successor]
     intro premise hPremise
     exact ObjectFiniteSet.member_intro S (List.mem_map.mpr
       ⟨premise.eval values, hPremises premise hPremise, rfl⟩)
@@ -140,7 +140,7 @@ theorem Rejection.not_member {T : SetTheory} (C : CertificateCore T) (A : Arithm
       apply anyOf_negative
       intro φ hφ
       obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hφ
-      apply rule.negative C A root trace
+      refine_balance [rule.negative]
       intro values hBound hHead hGuards
       obtain_dep ⟨premise, hPremise, hChild⟩ := reject rule hRule values hBound hHead hGuards
       exact ⟨premise, hPremise, ih _ hChild⟩
@@ -168,7 +168,7 @@ theorem Rejection.of_rank (rules : List Rule) (bad : Nat → Prop) (rank : Nat �
   apply Rejection.intro root (fun child => bad child ∧ rank child < rank root)
   · exact hStep root hBad
   · intro child hChild
-    exact Rejection.of_rank rules bad rank hStep child hChild.1
+    balance [Rejection.of_rank, hChild.1]
 termination_by rank root
 
 end YesMetaZFC.Automation.ObjectHorn

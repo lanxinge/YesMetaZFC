@@ -140,7 +140,7 @@ theorem ri_unique_l (hE : Extensional M) {k : Ri_sym} {x a b v w : M.Domain}
     obtain_dep ⟨q, hq, hw⟩ := g
     have he := kpair_unique_l M hE hp hq
     subst q
-    exact kpair_unique_l M hE hv hw
+    balance [kpair_unique_l]
   cases k with
   | prod => exact kpair_unique_l M hE h g
   | mid | last =>
@@ -172,7 +172,7 @@ set_predicate Ri_image_bounds_d / ri_image_m (x y W) in M using hE satisfies ri_
 
 @[simp] theorem ri_image_closed_l {n} (k : Ri_sym) (x y W : Term n)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hW : W.freeSupport = []) :
-    (ri_image_m k x y W).FreeClosed := ri_image_m_freeClosed k x y W hx hy hW
+    (ri_image_m k x y W).FreeClosed := by balance [ri_image_m_freeClosed]
 
 theorem ri_image_delta_l {n} (k : Ri_sym) (x y W : Term n) : (ri_image_m k x y W).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (ri_value_delta_l ..))))

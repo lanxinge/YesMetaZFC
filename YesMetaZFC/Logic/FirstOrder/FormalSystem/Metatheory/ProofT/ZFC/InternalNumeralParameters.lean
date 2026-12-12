@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalNumeralTransform
 import YesMetaZFC.Model.ZFC.Pure.PureSourcePointInstantiation
 import YesMetaZFC.Model.ZFC.Pure.PureSourceInstantiationSyntax
@@ -68,7 +69,7 @@ theorem numeral_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           (fun {sort} (entry : Variable [] sort) =>
             VariableSubstitution.abstractBound (σ := signature) (free := free) SetSort.set entry) depth entry)
       simpa only [PureSourceInstantiation.term, hCode, Bool.false_eq_true, ite_false, Nat.zero_add] using!
-        bound_identity h𝒩 2 true (by simp [ObjectSyntaxTransform.rules])
+        bound_identity h𝒩 2 true (by table_mem)
           (numeral_natural h𝒩 depth) hNamed (numeral_natural h𝒩 entry.index) (fun _ => numeral_lt h𝒩 hIndex)) (by
       intro depth sort entry
       cases entry with

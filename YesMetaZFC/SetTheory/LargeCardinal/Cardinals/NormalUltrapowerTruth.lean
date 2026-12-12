@@ -64,7 +64,7 @@ theorem nu_point_schema_sat_l {n : Nat} {κ : M.Domain} (φ : Formula 0 n) (hφ 
     (r : Fin n → Nu_rep_m I κ) (o ξ : M.Domain) :
     (nu_point_schema_m φ hφ).denote (nu_parameter_env_l hKP r o) ξ ↔ Nu_point_d hKP φ r o ξ := by
   simp only [nu_point_schema_m, schema_read]
-  exact nu_point_sat_l hKP.1 _ _ _ _
+  balance [nu_point_sat_l, hKP.1]
 
 noncomputable def nu_witness_m {n d : Nat} (φ : Formula 0 (n+1)) (F : Fin n → Term d) (ξ x : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
@@ -114,7 +114,7 @@ theorem nu_witness_schema_sat_l {n : Nat} {κ : M.Domain} (φ : Formula 0 (n+1))
       (∀ i, Rd_entry_d ξ (w i) (r i).graph) ∧
         Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ := by
   simp only [nu_witness_schema_m, schema_read]
-  exact nu_witness_sat_l hKP _ _ _ _ _
+  balance [nu_witness_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_NormalUltrapowerFormula
@@ -145,7 +145,7 @@ theorem nu_filter_l {κ U : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U) 
     Nu_filter_d κ (fun A => M.mem A U) := by
   refine ⟨hU.1.1,hU.1.2.1,hU.1.2.2.2,hU.2.1,fun A B hA hB => ?_⟩
   obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet hZF κ
-  exact FilterZF.maximal_decides_d hKP hP hU hA hB
+  balance [FilterZF.maximal_decides_d hKP]
 
 noncomputable def Nu_holds_d {n : Nat} {κ : M.Domain} (U : M.Domain → Prop) (φ : Formula 0 n)
     (r : Fin n → Nu_rep_m I κ) (o : M.Domain) : Prop :=

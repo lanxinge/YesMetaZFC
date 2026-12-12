@@ -195,7 +195,7 @@ theorem cl_end_certificate_iff_l {ω Ω z p B R : M.Domain} {j : M.Domain → E.
       hk.symm ▸ (cl_height0_image_l K L j ji jf).mp (cl_condition_height_l W P)
     have pc : Rt_tuple_d (fun i : Fin 3 => [j P.D,v 8,v 16].get i) (j p) := by
       rw [hJ,ha]
-      exact cl_checked_code_image_l W Z ji jf P
+      balance [cl_checked_code_image_l]
     exact ⟨r,(layer r).mp rC,v,tag,(cl_record0_iff_l K).mpr
       ⟨cert,hz,hΩ',hA,hΩ' ▸ crit,j P.D,j P.R,pc,shape,ht⟩⟩
   · intro h

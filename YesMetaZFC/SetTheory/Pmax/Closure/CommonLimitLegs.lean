@@ -203,7 +203,7 @@ theorem Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E C D
   have tr (i : A) : M.TransitiveSet (B i) := fun x hx y yx => by
     obtain_dep ⟨U,iU⟩ := (new.ideals.2 i.val).mp i.property
     obtain_dep ⟨_,_,_,work,_⟩ := new.theory i.val (B i) U (ib i) iU
-    exact work.transitive x hx y yx
+    balance [work.transitive]
   have compare (i l : A) (il : M.mem i.val l.val) := h.compare_l CM hw ne lin il (iq i) (ig i) (iq l) (ig l)
     (cv i).2.2.2.1 (cv l).2.2.2.1 (cv i).2.2.1 (cv l).2.2.1 (tr i) (tr l)
   have same (i l : A) (il : M.mem i.val l.val) {x y : M.Domain} (xy : Rd_entry_d x y (f i)) : Rd_entry_d x y (f l) :=

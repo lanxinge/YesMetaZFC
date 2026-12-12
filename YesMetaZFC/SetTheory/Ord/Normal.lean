@@ -266,12 +266,7 @@ theorem compose_limit_member_of_pointwise_eq
   rcases hSecondOuter.1.1 secondInnerValue
       hSecondInnerValueOrdinal with
     ⟨secondValue, hSecondValue, _⟩
-  have hValueEq : firstValue = secondValue :=
-    hPointwise index hIndex
-      firstInnerValue firstValue
-      secondInnerValue secondValue
-      hFirstInnerValue hFirstValue
-      hSecondInnerValue hSecondValue
+  have hValueEq : firstValue = secondValue := by balance [hPointwise]
   have hSecondInnerValueLimit :
       ℳ.mem secondInnerValue secondInnerLimit :=
     hSecondInner.2.1 index limit (hLimit.1.mem hIndex) hLimit.1 hIndex
@@ -285,9 +280,7 @@ theorem compose_limit_member_of_pointwise_eq
   have hFirstValueOrdinal : ℳ.IsOrdinal firstValue :=
     hFirstOuter.1.2 firstInnerValue firstValue
       hFirstInnerValueOrdinal hFirstValue
-  have hValueFirst : ℳ.mem value firstValue :=
-    hFirstValueOrdinal.transitive firstOuterValue
-      hFirstOuterValueFirst value hValueFirstOuter
+  have hValueFirst : ℳ.mem value firstValue := by balance [hFirstValueOrdinal.transitive]
   have hSecondLimitOrdinal : ℳ.IsOrdinal secondLimit :=
     hSecondOuter.1.2 secondInnerLimit secondLimit
       hSecondInnerLimitOrdinal.1 hSecondLimit
@@ -314,10 +307,7 @@ theorem compose_limit_eq_of_pointwise_eq
   apply hExt.eq_of_same_members
   intro value
   constructor
-  · exact hFirstOuter.compose_limit_member_of_pointwise_eq
-      hFirstInner hSecondOuter hSecondInner
-      hLimit hFirstInnerLimit hFirstLimit
-      hSecondInnerLimit hSecondLimit hPointwise
+  · balance [hFirstOuter.compose_limit_member_of_pointwise_eq]
   · apply hSecondOuter.compose_limit_member_of_pointwise_eq
       hSecondInner hFirstOuter hFirstInner
       hLimit hSecondInnerLimit hSecondLimit

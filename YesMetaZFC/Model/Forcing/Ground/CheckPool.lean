@@ -253,8 +253,7 @@ theorem Smem_d.check_pool_l (hZF : M.Models ZF) {c X R θ : M.Domain}
       obtain ⟨p₀,hp₀,rfl⟩ := (full B p).mp hp
       obtain ⟨d₀,hd₀,rfl⟩ := (full D d).mp hd
       obtain ⟨s₀,cs⟩ := check_exists_l L native.1 (check_ind_l L native) (check_ops_l L native) b d₀
-      have es : s₀.val = s := check_unique_l M hZF.1 (check_ind_l M hZF) b.val d₀.val s₀.val s
-        (image_check_l Subtype.val inj full (ZF.modelsKP native) hZF.1 cs) check
+      have es : s₀.val = s := by balance [check_unique_l, check_ind_l, image_check_l, ZF.modelsKP, hZF.1]
       obtain ⟨q,pair₀⟩ := (kp_pair_l (ZF.modelsKP native)).total s₀ p₀
       have eqv : q.val = v := kpair_unique_l M hZF.1 (es ▸ image_kpair_l Subtype.val full pair₀) pair
       obtain_dep ⟨r,single⟩ := KP.exists_singleton (ZF.modelsKP native) q

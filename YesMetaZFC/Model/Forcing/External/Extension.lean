@@ -40,7 +40,7 @@ theorem ext_transitive_l (N : Name_domain_l.{u, v} B) (U : B → Prop)
     {x y : SG_set.{u}} (h : Ext_l N U y) (k : x ∈ y) : Ext_l N U x := by
   obtain ⟨G, hG, rfl⟩ := h
   obtain ⟨a, _, rfl⟩ := (val_mem_l U G x).mp k
-  exact ext_val_l N U (N.child_closed G hG a)
+  balance [ext_val_l, N.child_closed]
 
 /-- 直接可供现有集合论语义消费的二值隶属结构。 -/
 noncomputable def ext_structure_l (N : Name_domain_l.{u, v} B) (U : B → Prop) : SetTheory.Structure where

@@ -119,7 +119,7 @@ theorem tg_histories_l (p : Tg_params_d M.Domain) {X : M.Domain} (hω : M.IsOmeg
   obtain_dep ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨F, L, space, fun f => (sep f).trans (and_congr Iff.rfl ?_)⟩
   apply (UnarySchema.read_open _ _ ρ f).trans
-  exact tg_check_sat_l hZF (ρ.push f) q (.bound 1) .newest
+  balance [tg_check_sat_l, ρ.push]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -299,8 +299,8 @@ theorem Tg_game_d.i_violation_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g 
 
 theorem Tg_game_d.ii_violation_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f h i : M.Domain}
     (game : Tg_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B) (hh : M.mem h F)
-    (sub : M.MemberSubset h f) (turn : ¬ M.mem i J) (first : Cg_first_d p.ω X F L i h) : M.mem f W :=
-  game.payoff.ii_first_l (ZF.modelsKP hZF) (game.setup.omega.isOrdinal (ZF.modelsKP hZF)) ((game.runs f).mp hf).1 hf hh sub first turn
+    (sub : M.MemberSubset h f) (turn : ¬ M.mem i J) (first : Cg_first_d p.ω X F L i h) : M.mem f W := by
+  balance [game.payoff.ii_first_l, (ZF.modelsKP hZF), game.setup.omega.isOrdinal, ((game.runs f).mp hf).1]
 
 /-- 对局或处处合法，或有模型内部的最早违规；不存在借用外部 ω 良基性的缺口。 -/
 theorem Tg_game_d.classify_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M.Domain}
@@ -327,8 +327,8 @@ theorem Tg_game_d.payoff_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M
     · exact Or.inl legal
     · exact Or.inr ⟨i, h, hh, sub, fun turn => game.i_violation_l hZFC hf hh sub turn first win, first⟩
   · rintro (legal | ⟨i, h, hh, sub, turn, first⟩)
-    · exact game.legal_run_l hZFC hf legal
-    · exact game.ii_violation_l hZFC hf hh sub turn first
+    · balance [game.legal_run_l]
+    · balance [game.ii_violation_l]
 
 /-- 策略类型有真实的常值实例；定义不把“存在策略”作为额外前提。 -/
 theorem Tg_game_d.strategy_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Domain}
@@ -462,7 +462,7 @@ theorem Tg_low_d.renew_l {ω e δ S ν κ k l n α A c R r B U D P u v b a z χ 
       Tx_exceeds_d hZF ω δ κ l U D v τ n V Q w ∧ Ee_one_step_d hZF ω κ δ l v τ n w b σ z := by
   have woodin := hd
   obtain_dep ⟨ω₀, _, hw₀, hwδ, regular, _⟩ := woodin
-  have eq := hZF.1.eq_of_same_members ω₀ ω (fun x => ⟨hw₀.2 ω hω.1 x, hω.2 ω₀ hw₀.1 x⟩)
+  have eq := hw₀.eq_l hZF.1 hω
   subst ω₀
   obtain_dep ⟨hδν, A₀, hA₀, hS₀⟩ := low.read_l hZF regular.isCardinal.1
   obtain_dep ⟨γ, W, F, μ, hγ, hW, hwW, hδW, hSW, pool, pair⟩ := low.band_l hZF hω he heω regular.isCardinal.1 hwδ

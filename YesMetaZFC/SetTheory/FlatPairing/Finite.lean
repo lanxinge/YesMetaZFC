@@ -189,7 +189,7 @@ theorem Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q : M.Domain} 
         have ab := (ih a b ha hb).mpr (fun t z ht => agree t z ((succ t).mpr (Or.inl ht)))
         have xy := hg.1.2 i x y ((agree i x succ.predecessor_mem).mp hx) hy
         exact I.unique cp (ab.symm ▸ xy.symm ▸ cq)
-  exact all n hn p q hp hq
+  balance [all]
 
 set_predicate Fs_code_d / fs_code_m (ω X f n p) in M using I :=
   ⟪∃ H, Fs_trace_d(ω, X, f, H) ∧ Formula.satisfies_orderedPairMem_iff(n, p, H)⟫
@@ -206,7 +206,7 @@ theorem Fs_code_d.prefix_l (hZF : M.Models ZF) {ω X f g n p q : M.Domain} (hω 
     (h : Fs_code_d I ω X f n p) (k : Fs_code_d I ω X g n q) : p = q ↔ Senv_agree_d I n f g := by
   obtain_dep ⟨H, hH, hp⟩ := h
   obtain_dep ⟨G, hG, hq⟩ := k
-  exact hH.prefix_l I hZF hω hf hg hG (hH.1.input_mem_of_pairMember hp) hp hq
+  balance [hH.prefix_l, hH.1.input_mem_of_pairMember]
 
 theorem Fs_code_d.bound_l {ω X f n p : M.Domain} (h : Fs_code_d I ω X f n p) : M.mem n ω ∧ M.mem p X :=
   h.elim fun _ h => ⟨h.1.1.input_mem_of_pairMember h.2, h.1.1.output_mem_of_pairMember h.2⟩

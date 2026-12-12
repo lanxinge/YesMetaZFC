@@ -37,7 +37,6 @@ theorem inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B : M.Domain}
       obtain_dep ⟨μ, hμ, g, hg⟩ := inaccessible_level_small_l I hZFC hω hωκ hr hs hα (history α V hαV)
       obtain ⟨r, hr'⟩ := ZF.exists_inclusionInjection hZF I (hr.isCardinal.1.transitive μ hμ)
       exact ZF.exists_compositionInjection hZF I hg hr')
-  exact ZF.equinumerous_of_cardinalLessOrEqual hZF I
-    (ZF.exists_inclusionInjection hZF I (ZF.v_ordinal_subset_l I hZF hB)) bound
+  balance [ZF.equinumerous_of_cardinalLessOrEqual, ZF.exists_inclusionInjection, ZF.v_ordinal_subset_l]
 
 end YesMetaZFC.SetTheory.ZFC

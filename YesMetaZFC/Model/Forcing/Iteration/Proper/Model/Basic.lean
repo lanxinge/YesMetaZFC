@@ -172,9 +172,8 @@ theorem row_pr_family_pil_l {ω δ F G b U χ H N w v}
   obtain_dep ⟨hCN, hvN⟩ := selem_kpair_coords_l I hZF hω htr hM.2 hSub hElem huN hu
   obtain_dep ⟨hwN, hJN⟩ := selem_kpair_coords_l I hZF hω htr hM.2 hSub hElem hvN hv
   have hDN := selem_entry_value_l I hM.2 htr hZF hω hSub hElem hFN hβN h.conditions.2.1.2 hD
-  exact row_step_pil_l hZFC hω hχ hωχ hH hM.2 hSub hElem hLift h.conditions.2.1 h.relations.2.1
-    hFN hGN hαδ hαN hB hR htN hCN hDN (h.stages α B R hB hR) hStep hPool hRep
-    (h.stages β D V hD hV).order (h.links α β B R D V hB hR hD hV (fun i hi => (hβ i).mpr (Or.inl hi))) hPr hwN hJN
+  balance [row_step_pil_l, hM.2, h.conditions.2.1, h.relations.2.1, h.stages,
+    (h.stages β D V hD hV).order, h.links α β B R D V hB hR hD hV (fun i hi => (hβ i).mpr (Or.inl hi))]
 
 /-- 从真实 proper 后继和种子一次构造共同 N、相邻区间及全部内部有限区间。 -/
 theorem row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)

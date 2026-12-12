@@ -262,7 +262,7 @@ theorem ns_normal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
   have hβκ := hκ.isCardinal.1.transitive α hακ β hβα
   obtain_dep ⟨Cβ, _, hβCβ⟩ := hG0.2.1 β hβκ
   have ⟨_, hav⟩ := (hφ β Cβ).mp (hGsat β Cβ hβCβ)
-  exact hav α hαS hαβ (((specD α).mp hαD).2 β Cβ hβα hβCβ)
+  balance [hav, (((specD α).mp hαD).2 β Cβ hβα hβCβ)]
 
 /-- 在任意 ZFC 模型中直接构造 ω₁ = h(ω) 上的正规非平稳理想实例。 -/
 theorem ns_omega_one_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)

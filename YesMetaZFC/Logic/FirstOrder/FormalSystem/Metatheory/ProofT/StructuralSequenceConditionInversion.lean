@@ -292,11 +292,8 @@ theorem object_sequence_code_row_condition_parts_at
     (hPointwise : Γ ⊢ₘ[T]
       object_sequence_code_pointwise_condition sequence trace code)
     (hIndex : Γ ⊢ₘ[T] index ∈ₘ domₘ(sequence)) :
-    ObjectSequenceRowParts (T := T) Γ sequence trace code index :=
-  object_sequence_code_row_condition_parts
-    sequence trace code index
-    (object_sequence_code_row_condition_at
-      sequence trace code index hPointwise hIndex)
+    ObjectSequenceRowParts (T := T) Γ sequence trace code index := by
+  balance [object_sequence_code_row_condition_parts, object_sequence_code_row_condition_at]
 
 end ProofT
 end FormalSystem

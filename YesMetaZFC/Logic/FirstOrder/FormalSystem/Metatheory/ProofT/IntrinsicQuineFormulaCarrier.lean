@@ -50,12 +50,7 @@ private theorem ifc_nonlogical_symbol_mem_of_omega
     exact FirstOrder.Derives.theory_weaken
       semantic_interpretation_theory_subset_intrinsic_syntax_carrier_theory
       (by simpa using! related_symbol_definition_axiom_derives)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_right_iff_of_equality
-      (T := intrinsic_syntax_carrier_theory)
-      (Γ := ([] : Context signature []))
-      code NonlogicalSymₘ ωₘ hEquality)
-    (ifc_formal_to_carrier hCode)
+  balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality, ifc_formal_to_carrier]
 
 private theorem ifc_related_formula_of_condition
     (symbols depth code : SetOpenTerm [])
@@ -77,8 +72,7 @@ private theorem ifc_related_formula_of_condition
       semantic_interpretation_theory_subset_intrinsic_syntax_carrier_theory
       (related_formula_code_at_definition_instance_derives
         (Γ := ([] : Context signature [])) symbols depth code))
-  exact FirstOrder.Derives.conj_intro
-    (FirstOrder.Derives.conj_intro hDepth hCode) hBranch
+  balance [FirstOrder.Derives.conj_intro]
 
 private theorem ifc_related_formula_predicate_condition_intro
     (symbols depth code arity symbol arguments : SetOpenTerm [])
@@ -94,13 +88,18 @@ private theorem ifc_related_formula_predicate_condition_intro
       related_formula_predicate_condition symbols depth code := by
   unfold related_formula_predicate_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons arguments (.cons symbol (.cons arity .nil)))
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    term_weaken_free_three, predicate_interpretation_key_term, predicate_formula_code_term] using
+  have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+      (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, hNode, List.map, hNum, term_weaken_free_three,
+    predicate_interpretation_key_term] using
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.conj_intro hArity hKey)
       (FirstOrder.Derives.conj_intro hArguments hCode)
@@ -115,13 +114,13 @@ private theorem ifc_related_formula_universal_condition_intro
       related_formula_universal_condition symbols depth code := by
   unfold related_formula_universal_condition
   apply FirstOrder.Derives.existsFreePrefix_intro (.cons body .nil)
-  simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-    Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-    Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-    structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-    godel_pairing_term,
-    universal_formula_code_term] using
+  have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+    fun _ tag fields =>
+      structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, hNode, List.map] using
     FirstOrder.Derives.conj_intro hBody hCode
 
 private theorem ifc_structural_node_code_mem
@@ -130,32 +129,24 @@ private theorem ifc_structural_node_code_mem
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         field ∈ₘ ωₘ) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      structural_node_code_term tag fields ∈ₘ ωₘ :=
-  ifc_formal_to_carrier
-    (structural_node_code_mem_formal_language_encoding_theory
-      (Γ := ([] : Context signature [])) tag fields hFields)
+      structural_node_code_term tag fields ∈ₘ ωₘ := by
+  balance [ifc_formal_to_carrier, structural_node_code_mem_formal_language_encoding_theory]
 
 private theorem ifc_quote_term_code_mem
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (term : Term σ bound free sort) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      (quote_term term : SetOpenTerm []) ∈ₘ ωₘ :=
-  term_code_at_code_mem_of_derives
-    (numₘ(bound.length))
-    (quote_term term : SetOpenTerm [])
-    (quote_term_code_at term)
+      (quote_term term : SetOpenTerm []) ∈ₘ ωₘ := by
+  balance [term_code_at_code_mem_of_derives, quote_term_code_at]
 
 private theorem ifc_quote_formula_code_mem
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ}
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      (quote_hilbert formula : SetOpenTerm []) ∈ₘ ωₘ :=
-  formula_code_at_code_mem_of_derives
-    (numₘ(bound.length))
-    (quote_hilbert formula : SetOpenTerm [])
-    (quote_hilbert_formula_code_at formula)
+      (quote_hilbert formula : SetOpenTerm []) ∈ₘ ωₘ := by
+  balance [formula_code_at_code_mem_of_derives, quote_hilbert, quote_hilbert_formula_code_at]
 
 private theorem ifc_related_formula_equality
     (depth left right : SetOpenTerm [])
@@ -211,9 +202,7 @@ theorem related_formula_equality_code_at_intro
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ, depth,
-        structural_node_code_term .equality [left, right]) :=
-  ifc_related_formula_equality depth left right hDepth hLeft hRight
-    hLeftCode hRightCode
+        structural_node_code_term .equality [left, right]) := by balance [ifc_related_formula_equality]
 
 private theorem ifc_related_formula_negation
     (depth body : SetOpenTerm [])
@@ -331,9 +320,8 @@ theorem related_formula_implication_code_at_intro
     (hRightCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       right ∈ₘ ωₘ) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      related_formula_code_atₘ(NonlogicalSymₘ, depth, imp_codeₘ(left, right)) :=
-  ifc_related_formula_implication depth left right hDepth hLeft hRight
-    hLeftCode hRightCode
+      related_formula_code_atₘ(NonlogicalSymₘ, depth, imp_codeₘ(left, right)) := by
+  balance [ifc_related_formula_implication]
 
 theorem related_formula_universal_code_at_intro
     (depth body : SetOpenTerm [])
@@ -344,8 +332,8 @@ theorem related_formula_universal_code_at_intro
     (hBodyCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       body ∈ₘ ωₘ) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      related_formula_code_atₘ(NonlogicalSymₘ, depth, all_codeₘ(body)) :=
-  ifc_related_formula_universal depth body hDepth hBody hBodyCode
+      related_formula_code_atₘ(NonlogicalSymₘ, depth, all_codeₘ(body)) := by
+  balance [ifc_related_formula_universal]
 
 theorem related_quote_relation_formula_code_at_of_depth
     {σ : Signature} [QuotationNumbering σ]
@@ -429,9 +417,7 @@ theorem related_quote_relation_formula_code_at_of_depth
                           (quote_term left : SetOpenTerm []),
                           (quote_term right : SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq relation arguments hKind]
-                    apply quote_membership_arguments_cons_eq
-                      relation arguments hKind left right
-                    exact hTypedArguments
+                    balance [quote_membership_arguments_cons_eq]
                   rw [hQuote]
                   exact hResult
   | predicate =>
@@ -579,9 +565,7 @@ theorem related_quote_hilbert_formula_code_at
         NonlogicalSymₘ,
         numₘ(bound.length),
         (quote_hilbert formula : SetOpenTerm [])) := by
-  exact related_quote_hilbert_formula_code_at_of_depth
-    (σ := σ) (bound := bound) (free := free)
-    formula bound.length (Nat.le_refl _)
+  balance [related_quote_hilbert_formula_code_at_of_depth, Nat.le_refl]
 
 theorem related_quote_formula_code_at_of_depth
     {σ : Signature} [QuotationNumbering σ]
@@ -606,9 +590,7 @@ theorem related_quote_formula_code_at
         NonlogicalSymₘ,
         numₘ(bound.length),
         (quote formula : SetOpenTerm [])) := by
-  exact related_quote_formula_code_at_of_depth
-    (σ := σ) (bound := bound) (free := free)
-    formula bound.length (Nat.le_refl _)
+  balance [related_quote_formula_code_at_of_depth, Nat.le_refl]
 
 theorem intrinsic_syntax_carrier_formula_mem_of_related
     (depth code : SetOpenTerm [])
@@ -663,17 +645,8 @@ theorem intrinsic_syntax_carrier_formula_mem_of_related
       ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
         code ∈ₘ syntax_formula_code_set_term ↔ₘ
           related_formula_code_condition symbols code := by
-    simpa [related_formula_set_spec, related_formula_code_condition,
-      Formula.instantiateFreeTop,
-      Substitution.instantiateFreeTop, Formula.substitute,
-      Formula.substituteMapped, Term.substituteFree, Term.substitute,
-      Term.substituteMapped, Arguments.substituteMapped,
-      VariableSubstitution.instantiateFreeTop,
-      VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-      VariableSubstitution.boundId, VariableSubstitution.freeId,
-      Term.substituteMapped_weakenFree_instantiateFreeTop,
-      Arguments.substituteMapped_weakenFree_instantiateFreeTop,
-      Formula.substituteMapped_weakenFree_instantiateFreeTop] using hAt
+    simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+      related_formula_set_spec, related_formula_code_condition] using hAt
   exact FirstOrder.Derives.iff_elim_right hAt' hCondition
 
 theorem intrinsic_syntax_carrier_quote_formula_mem
@@ -682,9 +655,7 @@ theorem intrinsic_syntax_carrier_quote_formula_mem
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       (quote formula : SetOpenTerm []) ∈ₘ syntax_formula_code_set_term := by
-  exact intrinsic_syntax_carrier_formula_mem_of_related
-    (numₘ(bound.length)) (quote formula : SetOpenTerm [])
-    (related_quote_formula_code_at formula)
+  balance [intrinsic_syntax_carrier_formula_mem_of_related, quote, related_quote_formula_code_at]
 
 end ProofT
 end FormalSystem

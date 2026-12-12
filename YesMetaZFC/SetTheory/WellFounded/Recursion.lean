@@ -62,7 +62,7 @@ theorem existsUnique {P : Type u} {E : P → P → Prop}
   refine
     ⟨solve hE step, solve_satisfiesEquation hE step, ?_⟩
   intro other hOther
-  exact eq_of_satisfiesEquation hE step hOther (solve_satisfiesEquation hE step)
+  balance [eq_of_satisfiesEquation, solve_satisfiesEquation]
 /-- 纸面极小元定义下的良基递归方程同样存在唯一解。 -/
 theorem existsUnique_of_hasMinimalElements
     {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : HasMinimalElements E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
@@ -136,7 +136,7 @@ theorem restriction_existsUnique
     ⟨solveRestriction hE G,
       solveRestriction_satisfiesEquation hE G, ?_⟩
   intro other hOther
-  exact eq_solveRestriction hE G hOther
+  balance [eq_solveRestriction]
 /-- 纸面极小元定义下的前驱限制型递归方程存在唯一解。 -/
 theorem restriction_existsUnique_of_hasMinimalElements
     {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : HasMinimalElements E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →

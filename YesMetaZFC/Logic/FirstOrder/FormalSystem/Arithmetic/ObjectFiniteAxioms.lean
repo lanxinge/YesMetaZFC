@@ -87,9 +87,9 @@ noncomputable def presentation {T : SetTheory} (C : CertificateCore T) (sentence
   checked_complete := checked_complete sentences key
   condition_positive h := by
     rw [ObjectFiniteTable.template_apply]
-    exact positive sentences key h
+    balance [positive]
   condition_negative h := by
     rw [ObjectFiniteTable.template_apply]
-    exact negative C sentences key h
+    balance [negative]
 
 end YesMetaZFC.Automation.ObjectFiniteAxioms

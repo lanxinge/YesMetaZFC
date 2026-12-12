@@ -168,7 +168,7 @@ theorem Il_history_sequence_d.append_l {ω α T Q G H r : M.Domain}
     · subst j s
       have eq := rt_tuple_inj_l wc code
       subst w
-      exact inc i t u (oldI ij) uc
+      balance [inc, oldI]
 
 /-- 从实际先前递归图生成并追加极限记录。旧递归项、输入小行和逐列单调性在新图中保持。 -/
 theorem il_history_append_limit_l {ω α T Q G H c X R P : M.Domain}

@@ -27,10 +27,8 @@ theorem add_comm (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
 
 theorem add_succ (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ)) :
-    add hℳ a (succ hℳ b) = succ hℳ (add hℳ a b) :=
-  ordinal_step_value hℳ .addition ha hb
-    (arithmetic_correct hℳ .addition ha hb)
-    (arithmetic_correct hℳ .addition ha (succ_mem hℳ hb))
+    add hℳ a (succ hℳ b) = succ hℳ (add hℳ a b) := by
+  balance [ordinal_step_value, arithmetic_correct, succ_mem]
 
 theorem add_cancel (hℳ : Theory.Models ℳ theory) {a b c : Carrier ℳ}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
@@ -40,7 +38,7 @@ theorem add_cancel (hℳ : Theory.Models ℳ theory) {a b c : Carrier ℳ}
     (arithmetic_correct hℳ .addition ha hb)
   change PureOrdinalArithmetic.OrdinalValue hℳ .addition (add hℳ a b) a c
   rw [h]
-  exact arithmetic_correct hℳ .addition ha hc
+  balance [arithmetic_correct]
 
 theorem add_lt (hℳ : Theory.Models ℳ theory) {a b c : Carrier ℳ}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
@@ -66,10 +64,8 @@ theorem mul_comm (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
 
 theorem mul_succ (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ)) :
-    mul hℳ a (succ hℳ b) = add hℳ (mul hℳ a b) a :=
-  ordinal_step_value hℳ .multiplication ha hb
-    (arithmetic_correct hℳ .multiplication ha hb)
-    (arithmetic_correct hℳ .multiplication ha (succ_mem hℳ hb))
+    mul hℳ a (succ hℳ b) = add hℳ (mul hℳ a b) a := by
+  balance [ordinal_step_value, arithmetic_correct, succ_mem]
 
 theorem mul_le (hℳ : Theory.Models ℳ theory) {a b c : Carrier ℳ}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
@@ -123,6 +119,6 @@ theorem square_le (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
     Le (mul hℳ a a) (mul hℳ b b) := by
   apply le_trans hℳ (arithmetic_closed hℳ .multiplication hb hb) (mul_le hℳ ha ha hb h)
   rw [mul_comm hℳ ha hb]
-  exact mul_le hℳ hb ha hb h
+  balance [mul_le]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureArithmeticOrder

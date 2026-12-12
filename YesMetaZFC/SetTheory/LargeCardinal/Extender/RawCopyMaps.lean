@@ -56,7 +56,7 @@ theorem Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ �
     (hxA : Rd_entry_d x A k) (hxx : Rd_entry_d x x' σ) (hAA : Rd_entry_d A A' π) :
     Rd_entry_d x' A' k' := by
   have ext' : Rf_ext_d Kp N' T' := map.extensional_l hZF hω mx my ext
-  have py : Rf_ext_d Kp Y S := copy.extensional_l hZF hω parent parent' px
+  have py : Rf_ext_d Kp Y S := by balance [copy.extensional_l hZF]
   have ex := ext.native_l Kp mx.2.1
   have ey := ext'.native_l Kp my.2.1
   have ep := px.native_l Kp parent.2.1

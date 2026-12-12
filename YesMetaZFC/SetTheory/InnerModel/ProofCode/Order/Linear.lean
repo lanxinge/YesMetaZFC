@@ -117,7 +117,7 @@ theorem po_node_leaf_false_l (hKP : M.Models KP) {A B c d a x y z : M.Domain} {k
   · exact pc_leaf_node_false_l hKP hp hc
   · obtain_dep ⟨t', _, v, _, ht, _, he⟩ := hc
     obtain_dep ⟨s', _, hs, hf⟩ := hd
-    exact Nat.not_lt_zero _ (tag_l hKP ht hs he hf hp hq h)
+    balance [Nat.not_lt_zero, tag_l]
   · exact pc_leaf_node_false_l hKP hd hq
 
 theorem po_node_iff_l (hM : M.Models KPi) {A B c d a b e x y z : M.Domain} {k l}
@@ -227,9 +227,8 @@ theorem po_compare_l (hM : M.Models KPi) {c d : M.Domain} (hc : Ps_valid_d c) (h
       a = x ∨ Po_lt_d a x ∨ Po_lt_d x a := ha.elim fun m hm => (hφ m).mp (ih m hm.1) a hm.2 x hx
   rcases ps_rank_unfold_l hc with ⟨T, a, hc, ha⟩ | ⟨T, k, a, b, e, hc, ha, hb, he⟩ <;>
     rcases ps_valid_unfold_l hd with ⟨U, x, hd, hx⟩ | ⟨U, l, x, y, z, hd, hx, hy, hz⟩
-  · rcases Structure.IsOrdinal.trichotomy hKP.1 ha hx (KP.difference_exists_d hKP)
-      (KP.intersection_exists_d hKP a x) with h | h | h
-    · have h := hKP.1.eq_of_same_members a x h; subst x
+  · rcases KP.ordinal_trichotomy_l hKP ha hx with h | h | h
+    · subst x
       exact Or.inl (pc_leaf_unique_l hKP.1 hc hd)
     · exact Or.inr (Or.inl ((po_leaf_iff_l hM hc hd).mpr h))
     · exact Or.inr (Or.inr ((po_leaf_iff_l hM hd hc).mpr h))

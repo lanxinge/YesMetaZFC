@@ -293,7 +293,7 @@ theorem succ_mem_limit_l (hZF : M.Models ZF) {κ α s}
       (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) s β) with
     heq | hsβ | hβs
   · exact (hZF.1.eq_of_same_members s β heq).symm ▸ hβκ
-  · exact hκ.1.transitive β hβκ s hsβ
+  · balance [hκ.1.transitive]
   · rcases (hs β).mp hβs with hβα | hre
     · exact False.elim (hβord.wellOrder.linear.irrefl β (hβord.transitive α hαβ β hβα)
         (hβord.transitive α hαβ β hβα))
@@ -352,7 +352,7 @@ theorem not_card_le_imp_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
   · have hμsub : M.MemberSubset μ κ := hκ.1.transitive μ hμκ
     obtain_dep ⟨H', hH'⟩ := (show M.Equinumerous I μ X from ⟨H, hBij⟩).symm hZF I
     obtain_dep ⟨K, hK⟩ := ZF.exists_inclusionInjection hZF I hμsub
-    exact ZF.exists_compositionInjection hZF I hH'.1 hK
+    balance [ZF.exists_compositionInjection, hH'.1]
   · obtain_dep ⟨K, hK⟩ := ZF.exists_inclusionInjection hZF I (hμ.1.transitive κ hκμ)
     exact False.elim (hnot (ZF.exists_compositionInjection hZF I hK hBij.1))
 
@@ -437,7 +437,7 @@ private theorem not_le_surj_extra_l (hZFC : M.Models ZFC) {ω κ X Y Ψ E₀ : M
         obtain_dep ⟨_, β₂, hb2, hy2⟩ := (hJ' α₂ y).mp h2
         have he := hJ.2 β₁ β₂ y hy1 hy2
         subst β₂
-        exact hSInj.2 α₁ α₂ β₁ hb1 hb2
+        balance [hSInj.2]
       · obtain_dep ⟨_, β, hb, hy⟩ := (hJ' α E₀).mp hα
         exact hSne α β hb (hJ.2 β α₀ E₀ hy hα₀E)
     · exact ⟨J, hJ, fun α hα => hHit ⟨α, hJ.1.input_mem_of_pairMember hα, hα⟩⟩
@@ -665,7 +665,7 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
         exact hA.2 α₁ α₂ hα1A hα2A ⟨α₁, ⟨(hA.1 α₁ hα1A).1, (hA.1 α₁ hα1A).2, hO'.refl α₁ (hA.1 α₁ hα1A).1⟩,
           (specR α₁ α₂).mpr ⟨(hA.1 α₁ hα1A).1, (hA.1 α₂ hα2A).1, Or.inr
             ⟨fun h => he₀A (h ▸ hα1A), fun h => he₀A (h ▸ hα2A), p, p, h1G, h2G, O.refl p hpP⟩⟩⟩
-      exact ZF.exists_compositionInjection hZF I hInj_AG hJ_A'
+      balance [ZF.exists_compositionInjection]
   -- 4. 构造搬运后的稠密集族 `𝒟'`
   obtain ⟨Powκ, hPowκ⟩ := ZF.exists_powerSet hZF κ
   let ρD : Env M 3 := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push e₀).push κ
@@ -861,7 +861,7 @@ theorem ma_iff_carrier_l (hZFC : M.Models ZFC) {ω κ : M.Domain}
     have hPN_le : M.CardinalLessOrEqual I P_N κ := by
       obtain_dep ⟨J, hJ⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((specPN x).mp hx).2)
       obtain ⟨J₂, hJ₂⟩ := hNκ
-      exact ZF.exists_compositionInjection hZF I hJ hJ₂
+      balance [ZF.exists_compositionInjection]
     -- 2. 由初等性 `N ≺ H` 导出 `(P_N, R_N)` 继承 CCC
     have hMSrcExt := smem_ext_l I hSubN.source hMem hHtr hZF.1
     have hCccN : Ccc_d M I ω P_N R_N P_N := by

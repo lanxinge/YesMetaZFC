@@ -50,7 +50,7 @@ theorem cohen_spec_unique_l (hE : Extensional M) {κ Q D Q' D'}
     (h : Cohen_spec_d I κ Q D) (h' : Cohen_spec_d I κ Q' D') : Q = Q' ∧ D = D' := by
   obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hQ, hG, hD⟩ := h
   obtain_dep ⟨ω', o', l', Y', X', hω', ho', hl', hY', hX', hQ', hG', hD'⟩ := h'
-  have he := hE.eq_of_same_members ω ω' (fun x => ⟨hω.2 ω' hω'.1 x, hω'.2 ω hω.1 x⟩)
+  have he := hω.eq_l hE hω'
   subst ω'
   have he := hE.eq_of_same_members o o' (fun x => iff_of_false (ho x) (ho' x))
   subst o'

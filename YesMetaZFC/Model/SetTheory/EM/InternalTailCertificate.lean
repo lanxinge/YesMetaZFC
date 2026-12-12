@@ -75,10 +75,10 @@ theorem bp_measurable_ready_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConvention
     measure hH₀ hμκ inf small family.codes family.labels
   have ind : Mc_indiscernible_d I ω c X B u H := by
     intro a l F r i j s f g ha hi hj hs hf hg fi gi
-    exact ind₀ a l F r i j s f g ha hi hj hs (hf.mono_target_l sub) (hg.mono_target_l sub) fi gi
+    balance [ind₀, hf.mono_target_l, hg.mono_target_l]
   obtain_dep ⟨d',bp'⟩ := bp_exists_l I z ω c X B u H J
   obtain_dep ⟨ω',_,hw',above,_,_,_⟩ := meas.2
-  have same := z.1.eq_of_same_members ω' ω (fun a => ⟨hw'.2 ω hw.1 a,hw.2 ω' hw'.1 a⟩)
+  have same := hw'.eq_l z.1 hw
   have ωκ := meas.1.1.transitive ω (same ▸ above)
   have eq := bp_same_measure_eq_l z hw meas.1.1 ωκ hU nc cp hH₀ hH family bp₀ bp' ind₀ ind
   obtain_dep ⟨e,eb,ei⟩ := nm_large_enumeration_l I z meas.1.1 hU nc cp hH

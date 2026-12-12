@@ -36,8 +36,7 @@ theorem le_trans_m {s t u : Term signature_m [] Δ .num}
       List.mem_cons_self))
   apply le_intro_m (add_m (.fvar (.there .here)) (.fvar .here))
   apply Derives.eq_trans (Derives.eq_symm (add_assoc_m hO _ _ _))
-  apply Derives.eq_trans (add_left_congr_m (.fvar .here) h₁₁)
-  exact Derives.assumption List.mem_cons_self
+  balance [Derives.eq_trans, add_left_congr_m, Derives.assumption, List.mem_cons_self]
 
 theorem le_antisymm_m {s t : Term signature_m [] Δ .num}
     (h₁ : Derives T Γ (le_m s t)) (h₂ : Derives T Γ (le_m t s)) :

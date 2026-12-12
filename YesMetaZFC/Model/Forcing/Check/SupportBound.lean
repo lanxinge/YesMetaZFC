@@ -334,12 +334,11 @@ theorem check_ground_val_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root
     {B b a s : M.Domain} {U : M.Domain → Prop} (hb : M.mem b B) (gb : U b) (h : Check_d M b a s) :
     Val_d M B U s (ground_map_l M wf a) := by
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
-  exact check_val_exists_l M kp.1 ind (KP.exists_pair kp) (check_range_sep_l M kp sep) wf (ground_setlike_l M)
-    hb h (ground_map_rep_l M wf a) U gb
+  balance [check_val_exists_l, kp.1, KP.exists_pair, check_range_sep_l, ground_setlike_l, ground_map_rep_l]
 
 theorem zf_check_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
-    ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t :=
-  check_weak_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) (check_ind_l M hZF) hb x
+    ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t := by
+  balance [check_weak_l, ZF.modelsKP, ZF.separates_l, check_ind_l]
 
 /-- 同时构造地模型对象的实际小图解释和内部规范名称，并核验求值还原。 -/
 theorem zf_check_val_l (hZF : M.Models ZF) (hM : _root_.WellFounded M.mem)
@@ -586,7 +585,7 @@ theorem Name_hull_d.check_bound_l {B b x a C S δ : M.Domain}
   have ha := (members a).mpr ⟨x,hx,(sat x a).mpr check⟩
   obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I (hull.least D ha ha closed)
   obtain_dep ⟨k,fk⟩ := ZF.ordinal_image_bound_l I hZF hδ small fn onto
-  exact ZF.exists_compositionInjection hZF I fg fk
+  balance [ZF.exists_compositionInjection]
 
 theorem Name_pool_d.check_code_l {ω δ B b x a C W P : M.Domain}
     (pool : Name_pool_d M B a a W) (check : Check_d M b x a) (hb : M.mem b B)
@@ -608,6 +607,6 @@ theorem Name_pool_d.check_code_l {ω δ B b x a C W P : M.Domain}
     · intro sub p hp
       obtain_dep ⟨s,hs,b,hb,code⟩ := (product p).mp (sub p hp)
       exact ⟨s,b,code,hs,hb⟩
-  exact ZF.power_injection_l I hZF library power fn
+  balance [ZF.power_injection_l]
 
 end YesMetaZFC.Model.Forcing.Internal

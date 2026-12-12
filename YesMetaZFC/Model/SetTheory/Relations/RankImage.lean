@@ -29,8 +29,7 @@ set_predicate Rr_rank_formula_d / rr_rank_m (X R a V) in M
 
 @[simp] theorem rr_rank_closed_l {d} (X R a V : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : a.freeSupport = []) (hv : V.freeSupport = []) :
-    (rr_rank_m X R a V).FreeClosed :=
-  rr_rank_m_freeClosed X R a V hx hr ha hv
+    (rr_rank_m X R a V).FreeClosed := by balance [rr_rank_m_freeClosed]
 
 theorem rr_rank_sat_l {d} (ρ : Env M d) (X R a V : Term d) :
     Formula.satisfies ρ (rr_rank_m X R a V) ↔ Rr_rank_d I (X.eval ρ) (R.eval ρ) (a.eval ρ) (V.eval ρ) := by

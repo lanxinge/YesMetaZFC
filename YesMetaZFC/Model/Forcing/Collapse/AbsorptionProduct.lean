@@ -228,8 +228,7 @@ theorem Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ : M.Do
       ξ,ν,_,_,_,b',W,C',S',J',_,_,_,edges,OJ,genericJ,_,_,f,_,_,_,_,iso⟩ := h.quotient_l hZF generic hp
   let E := extension_l M hZF Q T w H
   have hE : E.Models ZF := preserves_zf_l h.small hZF small
-  have omega : E.IsOmega (j ω) := image_omega_l (hEN := hE.1) j ji full hZF
-    (internal_foundation_l h.small hZF small) hω (fun X => KP.difference_exists_d (ZF.modelsKP hE) X (j ω))
+  have omega : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have OC : Cond_order_d M C R B := {
     refl := fun q hq => h.big.refl q (h.cone.1 q hq).1
     trans := fun q r s hq hr hs => h.big.trans q r s (h.cone.1 q hq).1 (h.cone.1 r hr).1 (h.cone.1 s hs).1
@@ -240,7 +239,7 @@ theorem Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ : M.Do
     exact ⟨Y,hY,eq⟩
   have map := k.map_l hZF hE ji full h.big h.cone h.localFamily h.localOrder basis graph old edges fn trace
   have bound := k.size_l hZF hE ji full (fun q hq => (h.cone.1 q hq).1) size
-  have ordinal : E.IsOrdinal (j κ) := image_ordinal_l j ji full hZF.1 (internal_foundation_l h.small hZF small) hκ.1.1
+  have ordinal : E.IsOrdinal (j κ) := by balance [image_ordinal_l, internal_foundation_l, h.small, hZF.1, hκ.1.1]
   obtain_dep ⟨Aq,_,subAq,sizeAq,denseAq⟩ := map.small_range_l hE fn ordinal bound
   have certificate := k.psurj_l hZF hE ji full h.big h.cone graph trace source
   obtain_dep ⟨a,ha⟩ := genericJ.inhabited

@@ -18,29 +18,29 @@ theorem logical_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
     ((ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition root).satisfies env →
-      ProvableCode 𝒩 (formula 𝒩 values ((ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition root)) :=
-  unary_terms _ (logical h𝒩 C S hSuccessor hPower hInfinity) env values hv hr
+      ProvableCode 𝒩 (formula 𝒩 values ((ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition root)) := by
+  balance [unary_terms, logical]
 
 theorem node_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
     (ReducedProofPresentation.nodeTest.condition root).satisfies env →
-      ProvableCode 𝒩 (formula 𝒩 values (ReducedProofPresentation.nodeTest.condition root)) :=
-  unary_terms _ (currentNode h𝒩) env values hv hr
+      ProvableCode 𝒩 (formula 𝒩 values (ReducedProofPresentation.nodeTest.condition root)) := by
+  balance [unary_terms, currentNode]
 
 theorem row_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
     (ReducedProofPresentation.rowTest.condition root).satisfies env →
-      ProvableCode 𝒩 (formula 𝒩 values (ReducedProofPresentation.rowTest.condition root)) :=
-  unary_terms _ (currentRow h𝒩) env values hv hr
+      ProvableCode 𝒩 (formula 𝒩 values (ReducedProofPresentation.rowTest.condition root)) := by
+  balance [unary_terms, currentRow]
 
 theorem row_named_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root named : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 root named)
     (ht : ReducedProofPresentation.rowTest.condition.body.satisfies (templateEnv (.cons root .nil) : Env 𝒩 [] [.set])) :
-    ProvableCode 𝒩 (formula 𝒩 (fun _ => named) ReducedProofPresentation.rowTest.condition.body) :=
-  unary_named h𝒩 (currentRow h𝒩) hr hn hg ht
+    ProvableCode 𝒩 (formula 𝒩 (fun _ => named) ReducedProofPresentation.rowTest.condition.body) := by
+  balance [unary_named, currentRow]
 
 theorem logical_positive_derives {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)

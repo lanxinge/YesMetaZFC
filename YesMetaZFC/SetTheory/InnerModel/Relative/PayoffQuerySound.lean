@@ -852,8 +852,7 @@ theorem Dm_min_d.signed_queries_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω B 
   let K := kp_pair_l (ZF.modelsKP hD)
   let ω₀ : D.Domain := ⟨ω,la_ordinal_l S (ZF.models_kpi_l hZF) tc.1 (hw.isOrdinal (ZF.modelsKP hZF))⟩
   have hw₀ : D.IsOmega ω₀ := la_omega_l S hZF tc.1 hw
-  have ew : w.val = ω := congrArg Subtype.val (hD.1.eq_of_same_members w ω₀
-    (fun i => ⟨space.1.2 ω₀ hw₀.1 i,hw₀.2 w space.1.1 i⟩))
+  have ew : w.val = ω := congrArg Subtype.val (space.1.eq_l hD.1 hw₀)
   have inj : Function.Injective (Subtype.val : D.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full (t : D.Domain) (y : M.Domain) : M.mem y t.val ↔ ∃ z : D.Domain, D.mem z t ∧ z.val = y :=
     ⟨fun h => ⟨⟨y,la_transitive_l S (ZF.models_kpi_l hZF) tc.1 t.property h⟩,h,rfl⟩,fun ⟨_,h,eq⟩ => eq ▸ h⟩
@@ -921,11 +920,8 @@ theorem Lq_signed_d.native_l {φ : Formula 1 4} (hc : φ.FreeClosed) {p : Bool} 
   let w : L.Domain := ⟨ω,lr_ordinal_l hZF (space.1.isOrdinal (ZF.modelsKP hZF))⟩
   have hw : L.IsOmega w := by
     obtain_dep ⟨u,hu⟩ := ZF.exists_omega hL
-    have moved := image_omega_l (hEN := hZF.1) Subtype.val inj full hL
-      (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hu
-      (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D u.val)
-    have eq : u.val = ω := hZF.1.eq_of_same_members _ _
-      (fun t => ⟨moved.2 ω space.1.1 t,space.1.2 u.val moved.1 t⟩)
+    have moved := image_omega_kp_l Subtype.val inj full hL (ZF.modelsKP hZF) hu
+    have eq : u.val = ω := moved.eq_l hZF.1 space.1
     exact (show u = w from Subtype.ext eq) ▸ hu
   have fn (r : L.Domain) : Fn0_d w w r ↔ Fn0_d ω ω r.val := by
     let ρ : Env L 3 := ⟨fun i => [w,w,r].get i,fun _ => w⟩
@@ -946,7 +942,7 @@ theorem Lq_signed_d.native_l {φ : Formula 1 4} (hc : φ.FreeClosed) {p : Bool} 
     apply (mc_basis_iff_l hL.1 hw).mp
     apply (mc_basis_sat_l hL.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
     apply (delta0_image_l Subtype.val inj full (mc_basis_delta_l ..) ρ).mpr
-    apply (mc_basis_sat_l hZF.1 (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr
+    refine_balance [Iff.mpr, mc_basis_sat_l, hZF.1]
     change Mc_basis_d ω z (v 0).val (v 1).val
     simpa only [ec,es] using (mc_basis_iff_l hZF.1 space.1).mpr basis
   have binaryA : Bc_binary_d w (v 2) :=

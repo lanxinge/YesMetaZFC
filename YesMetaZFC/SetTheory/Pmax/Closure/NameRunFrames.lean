@@ -113,7 +113,7 @@ theorem cl_name_run_schema_sat_l (ρ : Env M 10) (F r : M.Domain) :
       (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
       (ρ.bound 9) F r := by
   simp only [cl_name_run_schema_l, schema_read]
-  exact cl_name_run_step_sat_l k (ρ.push F |>.push r) ..
+  balance [cl_name_run_step_sat_l, ρ.push]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_NameRunSyntax

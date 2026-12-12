@@ -192,7 +192,7 @@ noncomputable def cp_graph_s {n} (p : Cp_code (n + 1)) : S1_binary n where
 theorem cp_matrix_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
     (cp_graph_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Cp_cert_d p (ρ.push x) y T := by
   simp only [schema_eval, cp_graph_s]
-  exact cp_cert_sat_l hKP _ _ _ _ _
+  balance [cp_cert_sat_l]
 
 theorem cp_graph_sound_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) {x y : M.Domain}
     (h : (cp_graph_s p).schema.denote ρ x y) : Cp_eval_d p (ρ.push x) y := by

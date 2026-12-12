@@ -19,6 +19,6 @@ theorem Miso_over_d.formula_l {A : Type w} {M : Structure.{u}} {N : Structure.{v
     rw [image_env_l, Env.mk.injEq]
     exact ⟨funext (fun i => same (v i)), funext (fun _ => same a)⟩
   rw [← e]
-  exact formula_image_l f onto mem φ _
+  balance [formula_image_l]
 
 end YesMetaZFC.Model.Forcing.Internal

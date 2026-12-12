@@ -85,7 +85,7 @@ theorem rk_transitive_mem_l (hZF : M.Models ZF) {T κ μ V}
     obtain ⟨J, hJ⟩ := exists_inclusionInjection hZF I hκα
     have hκμ := exists_compositionInjection hZF I hJ hG
     have hμκ := exists_inclusionInjection hZF I (hκ.1.transitive.memberSubset hμ)
-    exact hκ.2 μ hμ (equinumerous_of_cardinalLessOrEqual hZF I hμκ hκμ)
+    balance [hκ.2, equinumerous_of_cardinalLessOrEqual]
   have hακ : M.mem α κ := by
     rcases Structure.IsOrdinal.trichotomy hZF.1 hα hκ.1
         (KP.difference_exists_d (modelsKP hZF)) (KP.intersection_exists_d (modelsKP hZF) α κ) with he | hακ | hκα

@@ -31,7 +31,7 @@ theorem cohen_no_choice_l :
   obtain_dep ⟨B, R, spec⟩ := cohen_spec_exists_l I ZF₀ κ
   have ord := (cohen_spec_top_l I ZF₀ spec).1
   obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hB, _, hR⟩ := spec
-  have eq := Z.1.eq_of_same_members κ ω (fun x => ⟨hκ.2 ω hω.1 x, hω.2 κ hκ.1 x⟩)
+  have eq := hκ.eq_l Z.1 hω
   subst κ
   have nz {p} (hp : M.mem p B) : p ≠ B :=
     fun e => KP.mem_irrefl_d (ZF.modelsKP ZF₀) B (e ▸ hp)
@@ -42,8 +42,7 @@ theorem cohen_no_choice_l :
   let E := extension_l M ZF₀ B R B U
   let ZE := preserves_zf_l O ZF₀ hU
   obtain_dep ⟨e, hv, he, inj, ords⟩ := check_map_ordinals_l O ZF₀ hU uo
-  have hΩ := image_omega_l (hEN := ZE.1) e inj he ZF₀ (internal_foundation_l O ZF₀ hU) hω
-    (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
+  have hΩ := image_omega_kp_l e inj he ZF₀ (ZF.modelsKP ZE) hω
   -- 规范地嵌入不添入旧集合的成员，故保留 ω 的外部可达性。
   have acc (a : M.Domain) (ha : Acc M.mem a) : Acc E.mem (e a) := by
     induction ha with

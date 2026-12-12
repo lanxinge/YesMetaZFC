@@ -34,12 +34,23 @@ private set_predicate Nm_witness_d / nm_witness_m (h i H) in M using Z :=
 private set_predicate Nm_label_d / nm_label_m (n ℓ f a t) in M :=
   ⟪∃ s, kpair0_sat_l(t,f,s) ∧ esp_fn(n,ℓ,s) ∧ rs_const_sat_l(n,a,s)⟫
 
-theorem nm_eval_l {ω κ ℓ G S X A H p t : M.Domain}
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (term : Nm_term_d Z ω ℓ G t) (hκ : M.MemberSubset H κ)
+/-- 每个代表只需在自身支撑的元数上有值。 -/
+def Nm_arity_d (ω κ ℓ X t : M.Domain) : Prop :=
+  ∃ f s n, KPair_d M t f s ∧ M.mem n ω ∧ Fn0_d n ℓ s ∧
+    ∀ b, Fn0_d n κ b → ∃ x, M.mem x X ∧ Rd_entry_d b x f
+
+theorem Nm_term_d.arity_l {ω κ ℓ G S X t : M.Domain} (term : Nm_term_d Z ω ℓ G t)
+    (space : Fseq_space_d I ω κ S) (funs : ∀ f, M.mem f G → M.IsSetFunctionFromTo I f S X) :
+    Nm_arity_d ω κ ℓ X t := by
+  obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
+  exact ⟨f,s,n,ts,hn,fs,fun b fb => (funs f hf).2.2 b
+    ((space b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP Z) fb⟩)⟩
+
+private theorem nm_eval_arity_l {ω κ ℓ X A H p t : M.Domain}
+    (term : Nm_arity_d ω κ ℓ X t) (hκ : M.MemberSubset H κ)
     (fp : M.IsSetFunctionFromTo I p A H) (cover : ∀ f s, KPair_d M t f s → Nm_cover_d p s) :
     ∃ x, M.mem x X ∧ Nm_eval_d p t x := by
-  obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
+  obtain_dep ⟨f,s,n,ts,_,fs,total⟩ := term
   have fs := fn0_function_l (ZF.modelsKP Z) fs
   have cov := cover f s ts
   have fs' : M.IsSetFunctionFromTo I s n A := ⟨fs.1,fs.2.1,fun i hi => by
@@ -47,9 +58,16 @@ theorem nm_eval_l {ω κ ℓ G S X A H p t : M.Domain}
     obtain_dep ⟨y,ay⟩ := cov i a ia
     exact ⟨a,fp.input_mem_of_pairMember ay,ia⟩⟩
   obtain_dep ⟨b,fb,eq⟩ := ZF.exists_compositionFunction Z I fs' (fp.mono_target_l I hκ)
-  obtain_dep ⟨x,hx,bx⟩ := ((funs f).mp hf).2.2 b ((space b).mpr ⟨n,hn,fb⟩)
+  obtain_dep ⟨x,hx,bx⟩ := total b (fn0_of_function_l (ZF.modelsKP Z) fb)
   exact_pack ⟨x,hx,f,s,b,ts,bx,fun i y => (eq i y).trans
     ⟨And.right,fun h => ⟨fs.input_mem_of_pairMember h.choose_spec.1,h⟩⟩⟩
+
+theorem nm_eval_l {ω κ ℓ G S X A H p t : M.Domain}
+    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
+    (term : Nm_term_d Z ω ℓ G t) (hκ : M.MemberSubset H κ)
+    (fp : M.IsSetFunctionFromTo I p A H) (cover : ∀ f s, KPair_d M t f s → Nm_cover_d p s) :
+    ∃ x, M.mem x X ∧ Nm_eval_d p t x :=
+  nm_eval_arity_l Z (term.arity_l Z space (fun f => (funs f).mp)) hκ fp cover
 
 /-- 同一支撑上的两个赋值给出同一函数自变量。 -/
 theorem Nm_eval_d.change_l {p q t f s x : M.Domain} (h : Nm_eval_d p t x)
@@ -109,27 +127,20 @@ theorem nm_first_coordinate_l {ω κ S X o : M.Domain}
     · exact hx.2.symm ▸ subX o oκ)
   exact ⟨f,ff,fun b x => (graph b x).trans (and_congr_right fun _ => read b x)⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+theorem nm_edge_relation_l {U A : M.Domain} :
+    ∃ R, ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u := by
+  let ξ : Env M 1 := ⟨fun _ => U,fun _ => U⟩
+  let ψ : BinarySchema 1 := {code := closedₛ Formula.existsMem (.bound 2) (nm_edge_m .newest (.bound 2) (.bound 1))}
+  obtain_dep ⟨R,_,raw⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ξ A
+  refine ⟨R,fun t u => (raw t u).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)⟩
+  simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff]
+  exact exists_congr fun H => and_congr_right fun _ => (nm_edge_sat_l Z Z.1 _ _ _ _)
 
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "Z" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP Z)
-
-/-- 任意序数长的有限支撑成员关系是良基的。对假设的下降列同时选出
-每一边的测度一见证，在其可数交内递增安放整列支撑，得到真正的成员下降列。 -/
-theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
-    (hw : M.IsOmega ω) (card : M.IsCardinal I κ) (wκ : M.mem ω κ) (oℓ : M.IsOrdinal ℓ)
-    (measure : Nm_measure_d κ U) :
-    ∃ S G A R, Fseq_space_d I ω κ S ∧ M.IsFunctionSpace I G S X ∧
-      (∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) ∧
-      (∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u) ∧
-      Wf_rel_d A R := by
+/-- 以给定函数族与大集族形成有限支撑项和实际的背景成员关系。 -/
+theorem nm_support_edges_l {ω ℓ U G : M.Domain} (hw : M.IsOmega ω) :
+    ∃ A R, (∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) ∧
+      ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw κ
-  obtain_dep ⟨G,funs⟩ := ZF.exists_functionSpace Z I S X
   obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw ℓ
   obtain ⟨A₀,pool⟩ := ZF.exists_cartesianProduct Z I G W
   let ρ : Env M 3 := ⟨fun i => [ω,ℓ,G].get i,fun _ => ω⟩
@@ -140,14 +151,34 @@ theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
     refine (set t).trans ⟨fun h => (read t).mp h.2,fun h => ⟨?_,(read t).mpr h⟩⟩
     obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := h
     exact (pool t).mpr ⟨f,hf,s,(words s).mpr ⟨n,hn,fn0_function_l kp fs⟩,ts⟩
-  let ξ : Env M 1 := ⟨fun _ => U,fun _ => U⟩
-  let ψ : BinarySchema 1 := {code := closedₛ Formula.existsMem (.bound 2) (nm_edge_m .newest (.bound 2) (.bound 1))}
-  obtain_dep ⟨R,_,raw⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ξ A
-  have edge t u : Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u := by
-    refine (raw t u).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)
-    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff]
-    exact exists_congr fun H => and_congr_right fun _ => (nm_edge_sat_l Z Z.1 _ _ _ _)
-  refine_pack ⟨S,G,A,R,space,funs,terms,edge,wf_of_no_desc_l Z (ZFC.dc_l I hZFC hw) ?_⟩
+  obtain_dep ⟨R,edge⟩ := nm_edge_relation_l Z (A := A) (U := U)
+  exact ⟨A,R,terms,edge⟩
+
+end YesMetaZFC.SetTheory.LargeCardinal
+
+namespace YesMetaZFC.SetTheory.LargeCardinal
+open Definitional.Project InnerModel Internal
+universe u
+variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+
+variable {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M) in
+/-- 只需可数多个大集的公共部分容纳一条不可数的递增序列。
+    临界点本身在背景中可以不是基数。 -/
+def Nm_sample_d (ω κ U : M.Domain) : Prop :=
+  ∀ F, Fn0_d ω U F → ∃ H τ e, M.MemberSubset H κ ∧ M.IsCardinal J τ ∧ M.mem ω τ ∧
+    M.IsSetFunctionFromTo J e τ H ∧ M.IsIncreasingOrdinalSequence J e τ ∧
+    ∀ i B, Rd_entry_d i B F → M.MemberSubset H B
+
+/-- 边的共同大集能安放可数支撑时，整条下降列可同时送回背景成员关系。 -/
+theorem nm_support_relation_wf_l {ω κ ℓ U X A R : M.Domain}
+    (hw : M.IsOmega ω) (oℓ : M.IsOrdinal ℓ)
+    (terms : ∀ t, M.mem t A → Nm_arity_d ω κ ℓ X t)
+    (edge : ∀ t u, Rd_entry_d t u R → ∃ H, M.mem H U ∧ Nm_edge_d Z H t u)
+    (sample : Nm_sample_d I ω κ U) : Wf_rel_d A R := by
+  let kp := ZF.modelsKP Z
+  apply wf_of_no_desc_l Z (ZFC.dc_l I hZFC hw)
   intro h hh down
   let η : Env M 1 := ⟨fun _ => h,fun _ => h⟩
   let χ : BinarySchema 1 := {code := closedₛ nm_witness_m (.bound 2) (.bound 1) .newest}
@@ -157,10 +188,9 @@ theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
     obtain_dep ⟨j,ij,hj⟩ := hw.1.2 i hi
     obtain_dep ⟨t,_,it⟩ := hh.2.1 i hi
     obtain_dep ⟨u,_,ju⟩ := hh.2.1 j hj
-    obtain_dep ⟨_,_,H,hH,edge⟩ := (edge u t).mp (down i j t u ij it ju)
+    obtain_dep ⟨H,hH,edge⟩ := edge u t (down i j t u ij it ju)
     exact ⟨H,hH,(wit i H).mpr ⟨j,t,u,ij,it,ju,edge⟩⟩)
-  obtain_dep ⟨H,hH,meet⟩ := measure.complete ω wκ F (fn0_of_function_l kp fn)
-  obtain_dep ⟨e,bj,inc⟩ := nm_large_enumeration_l I Z card.1 measure.ultra measure.nonprincipal measure.complete hH
+  obtain_dep ⟨H,τ,e,hH,card,wκ,eH,inc,meet⟩ := sample F (fn0_of_function_l kp fn)
   let θ : Env M 2 := ⟨Fin.cases h (fun _ => ω),fun _ => h⟩
   let ζ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 2) (nm_seen_m (.bound 2) .newest (.bound 1))}
   obtain ⟨A₁,labels⟩ := ZF.separation_exists_d Z ζ θ ℓ
@@ -174,7 +204,7 @@ theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
     apply ZFC.countable_cover_l I hZFC hw β η (ZF.exists_inclusionInjection Z I (fun _ h => h))
     · intro i hi D hD
       obtain_dep ⟨t,ht,it⟩ := hh.2.1 i hi
-      obtain_dep ⟨f,s,n,ts,_,hn,fs,_⟩ := (terms t).mp ht
+      obtain_dep ⟨f,s,n,ts,hn,fs,_⟩ := terms t ht
       have fs := fn0_function_l kp fs
       have range a : M.mem a D ↔ ∃ j, Rd_entry_d j a s := by
         constructor
@@ -195,9 +225,9 @@ theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
     · intro a ha
       obtain_dep ⟨_,i,hi,seen⟩ := (label a).mp ha
       exact ⟨i,hi,(see i a).mpr seen⟩
-  obtain_dep ⟨p,fp,place⟩ := bl_place_exists_l hZFC card.1 wκ card oℓ (fun a ha => ((label a).mp ha).1) cnt bj.1.1 inc
+  obtain_dep ⟨p,fp,place⟩ := bl_place_exists_l hZFC card.1 wκ card oℓ (fun a ha => ((label a).mp ha).1) cnt eH inc
   have cover {i t f s} (it : Rd_entry_d i t h) (ts : KPair_d M t f s) : Nm_cover_d p s := by
-    obtain_dep ⟨g,v,n,tv,_,_,fs,_⟩ := (terms t).mp (hh.bound_l it).2
+    obtain_dep ⟨g,v,n,tv,_,fs,_⟩ := terms t (hh.bound_l it).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tv ts
     intro j a ja
     obtain_dep ⟨x,_,ax⟩ := fp.2.2 a ((label a).mpr
@@ -211,7 +241,7 @@ theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
     rfl
   have total i (hi : M.mem i ω) : ∃ x, M.mem x X ∧ ε.denote γ i x := by
     obtain_dep ⟨t,ht,it⟩ := hh.2.1 i hi
-    obtain_dep ⟨x,hx,ex⟩ := nm_eval_l Z space funs ((terms t).mp ht) (measure.ultra.1.1 H hH) fp
+    obtain_dep ⟨x,hx,ex⟩ := nm_eval_arity_l Z (terms t ht) hH fp
       (fun _ _ ts => cover it ts)
     exact ⟨x,hx,(ev i x).mpr ⟨t,it,ex⟩⟩
   obtain_dep ⟨g,fg,vals⟩ := ZFC.uniformize_formula_l I hZFC ε γ total
@@ -227,11 +257,31 @@ theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
   have et := (fn0_function_l kp hh).1.2 i t' t it' it
   have eu := (fn0_function_l kp hh).1.2 j u' u ju' ju
   subst t' u'
-  have sub : M.MemberSubset H H' := fun z hz =>
-    ((meet z).mp hz).2 i (hh.bound_l it).1 H' (fn.output_mem_of_pairMember iH) iH
+  have sub := meet i H' iH
   obtain_dep ⟨_,v,_,s,uv,ts,eval⟩ := e
   exact (mem y x).mpr ⟨fg.output_mem_of_pairMember jy,fg.output_mem_of_pairMember ix,
     eval p ⟨⟨A₁,fp.mono_target_l I sub⟩,place.2⟩ (cover ju uv) (cover it ts) y x ey ex⟩
+
+/-- 任意序数长的有限支撑成员关系是良基的。 -/
+theorem nm_support_wf_l {ω κ ℓ U X : M.Domain}
+    (hw : M.IsOmega ω) (card : M.IsCardinal I κ) (wκ : M.mem ω κ) (oℓ : M.IsOrdinal ℓ)
+    (measure : Nm_measure_d κ U) :
+    ∃ S G A R, Fseq_space_d I ω κ S ∧ M.IsFunctionSpace I G S X ∧
+      (∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) ∧
+      (∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u) ∧
+      Wf_rel_d A R := by
+  let kp := ZF.modelsKP Z
+  obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw κ
+  obtain_dep ⟨G,funs⟩ := ZF.exists_functionSpace Z I S X
+  obtain_dep ⟨A,R,terms,edge⟩ := nm_support_edges_l Z (ℓ := ℓ) (U := U) (G := G) hw
+  refine_pack ⟨S,G,A,R,space,funs,terms,edge,nm_support_relation_wf_l hZFC hw oℓ
+    (fun t ht => ((terms t).mp ht).arity_l Z space (fun f => (funs f).mp))
+    (fun t u h => ((edge t u).mp h).2.2) ?_⟩
+  intro F fn
+  obtain_dep ⟨H,hH,meet⟩ := measure.complete ω wκ F fn
+  obtain_dep ⟨e,bj,inc⟩ := nm_large_enumeration_l I Z card.1 measure.ultra measure.nonprincipal measure.complete hH
+  exact ⟨H,κ,e,measure.ultra.1.1 H hH,card,wκ,bj.1.1,inc,fun i B ib x hx =>
+    ((meet x).mp hx).2 i (fn.bound_l ib).1 B (fn.bound_l ib).2 ib⟩
 
 noncomputable def Nm_support_height_d (ω κ ℓ U X : M.Domain) : Prop :=
     ∃ S G A R e θ r, Fseq_space_d I ω κ S ∧ M.IsFunctionSpace I G S X ∧
@@ -326,7 +376,7 @@ theorem nm_support_height_l {ω κ ℓ U X : M.Domain}
   obtain_dep ⟨x,hx,ax⟩ := gf.2.2 a ha
   rcases (oℓ.mem ha).trichotomy Z.1 (ord.mem hx) (KP.difference_exists_d kp) (KP.intersection_exists_d kp a x) with eq | lt | gt
   · exact (Z.1.eq_of_same_members a x eq).symm ▸ hx
-  · exact ord.transitive x hx a lt
+  · balance [ord.transitive]
   · exact (below a x ax gt).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal

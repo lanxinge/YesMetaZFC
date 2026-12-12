@@ -171,8 +171,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
         (right.weakenFree introduced)
         (product.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact cartesian_product_spec_renameMapped
-    (VariableRenaming.weaken introduced) left right product
+  balance [cartesian_product_spec_renameMapped, VariableRenaming.weaken]
 
 /-- 笛卡尔积存在式与 free 重命名自然交换。 -/
 @[simp] theorem cartesian_product_exists_renameMapped
@@ -200,8 +199,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
         (left.weakenFree introduced)
         (right.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  exact cartesian_product_exists_renameMapped
-    (VariableRenaming.weaken introduced) left right
+  balance [cartesian_product_exists_renameMapped, VariableRenaming.weaken]
 
 /-- 参数化笛卡尔积谓词在规范 fresh 元素处恢复成员条件。 -/
 @[simp] theorem cartesian_product_predicate_atNewest
@@ -346,37 +344,19 @@ theorem cartesian_product_definition_instance_derives
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[cartesian_product_operator_theory]
       cartesian_product_definition_instance left right candidate := by
-  let body : SetOpenFormula
-      [SetSort.set, SetSort.set, SetSort.set] :=
-    cartesian_product_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := cartesian_product_operator_theory) (Γ := Γ)
+    (cartesian_product_definition_instance
       (.fvar (.there (.there .here)) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons right
-        (VariableSubstitution.cons left VariableSubstitution.empty))
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[cartesian_product_operator_theory]
-        Formula.fromSentence cartesian_product_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, cartesian_product_definition_axiom,
-    cartesian_product_definition_instance, cartesian_product_spec,
-    cartesian_product_member_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
+    (.cons candidate (.cons right (.cons left .nil)))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, cartesian_product_definition_instance,
+    cartesian_product_spec, cartesian_product_member_condition] using hInstance
 
 /-- 笛卡尔积规格在任意元素处的点态实例。 -/
 theorem cartesian_product_spec_membership_iff
@@ -388,17 +368,8 @@ theorem cartesian_product_spec_membership_iff
         ((element ∈ₘ cartesian_product_bound_term left right) ∧ₘ
           cartesian_product_member_condition left right element) := by
   have hAt := FirstOrder.Derives.forall_elim element hSpec
-  simpa [cartesian_product_spec, membership_specification,
-    cartesian_product_member_condition,
-    Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hAt
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    cartesian_product_spec, cartesian_product_member_condition] using hAt
 
 /-- 同一对参数的两个笛卡尔积候选必相等。 -/
 theorem cartesian_product_unique
@@ -430,10 +401,7 @@ theorem cartesian_product_term_spec_derives
       cartesian_product_spec left right (left ×ₘ right) := by
   have hDefinition := cartesian_product_definition_instance_derives
     (Γ := Γ) left right (left ×ₘ right)
-  exact FirstOrder.Derives.iff_elim_left hDefinition
-    (Metatheory.Derives.equality_refl
-      (T := cartesian_product_operator_theory) (Γ := Γ)
-      (left ×ₘ right))
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl, left]
 
 /-- 一个候选项等于规范笛卡尔积，当且仅当它满足笛卡尔积规格。 -/
 theorem cartesian_product_eq_iff_spec
@@ -441,9 +409,8 @@ theorem cartesian_product_eq_iff_spec
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[cartesian_product_operator_theory]
       (candidate ≐ₘ (left ×ₘ right)) ↔ₘ
-        cartesian_product_spec left right candidate :=
-  cartesian_product_definition_instance_derives
-    (Γ := Γ) left right candidate
+        cartesian_product_spec left right candidate := by
+  balance [cartesian_product_definition_instance_derives]
 
 end BasicSetTheory
 end Nonlogical

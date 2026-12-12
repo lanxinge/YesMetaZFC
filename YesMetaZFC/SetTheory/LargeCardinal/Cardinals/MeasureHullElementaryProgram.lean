@@ -66,7 +66,7 @@ theorem mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x : M.Domain}
       subst w
       have hf'' := (space f'').mpr (ug.function_l I ((space f').mp hf') hv hyH)
       have agree := (uf.agree_l I htt).update_l I update ug
-      exact (ssat_agree_l I hZF hF bound space hr hg hf'' agree).mpr truth
+      balance [Iff.mpr, ssat_agree_l]
     · intro truth
       obtain_dep ⟨f'', ug, fn'⟩ := senv_update_exists_l I hZF ((space f').mp hf') hv hyH
       have agree := (uf.agree_l I htt).update_l I update ug
@@ -151,7 +151,7 @@ theorem mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x : M.Domain}
       refine ⟨n, F, r, self, fun H R E c f g D ξ _ _ space hf hg _ pre => ?_⟩
       have ff := (space f).mp hf
       have gf := (space g).mp hg
-      apply ssat_agree_l I hZF hF bound space hr hf hg
+      refine_balance [ssat_agree_l]
       intro v t hv
       have hvω := hω.transitive (ZF.modelsKP hZF) b hb v hv
       constructor

@@ -48,7 +48,7 @@ theorem Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
     Fin.cases (r.images 0) (Fin.cases (read κ) (Fin.cases (read δ) (Fin.cases (r.images 1)
       (Fin.cases (r.images 2) (Fin.cases (r.images 3) (Fin.cases (r.images 4) (fun i => Fin.elim0 i)))))))
   let ψ := ag_collapse_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-  have closed : ψ.FreeClosed := ag_collapse_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl
+  have closed : ψ.FreeClosed := by balance [ag_collapse_m_freeClosed, Eq.refl]
   have sat := (ag_collapse_sat_l native ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mpr
     ⟨hκ,small,inf,p.small_space,p.big_space,p.small_edges,p.big_edges⟩
   obtain_dep ⟨nw,nsub,ninf,ps,qs,rp,rq⟩ :=

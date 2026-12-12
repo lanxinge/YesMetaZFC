@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectPacketReject
 
 /-! # 版本一传输包与对象树码之间的统一正负推导 -/
@@ -25,7 +26,7 @@ theorem packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPacket.
   have hPacket : NatPacket.encode input ≤ root := field_le 5 (by simp)
   have hInput : treeValue input ≤ root := field_le 5 (by simp)
   have hBody : tree input 1 ≤ root := by rw [encode_eq] at hPacket; omega
-  have h := Acceptance.of_rule (rules := rules) packetRule (by simp [rules])
+  have h := Acceptance.of_rule (rules := rules) packetRule (by table_mem)
     (fun i : Fin 3 => [treeValue input, NatPacket.encode input, tree input 1][i])
     (by
       change ∀ i : Fin 3, [treeValue input, NatPacket.encode input, tree input 1][i] ≤ root
@@ -66,7 +67,7 @@ theorem packet_reject (packet : Nat) (input : Tree) (hBad : NatPacket.encode inp
   · refine ⟨node (n := 3) 3 [.var 0, .literal 1, .var 2] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 3 [values 0, 1, values 2])
     rw [← h.2]
-    exact tree_reject input 1 _ hBody
+    balance [tree_reject]
 
 theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)

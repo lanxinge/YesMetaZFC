@@ -66,7 +66,7 @@ theorem ep_copy_restriction_l {ω κ K X R μ K₀ Z V K' Y S c d j σ U ζ B f 
     · rintro ⟨ha, hav⟩
       obtain_dep ⟨w, _, haw⟩ := hσ.2.1 a (hU κ (hσ.bound_l hκσ).1 a ha)
       exact (entry a v).mpr ⟨ha, hj.1.1.1.2 a w v (fixed a w ha haw) hav ▸ haw⟩
-  exact smap_small_restriction_l hZF source target hm hn hj hpY res hB hf bij
+  balance [smap_small_restriction_l]
 
 /-- 模型内可数性实际产生小界，故只要求 φ 以下逐层一致，无需 φ 上的全部子集一致。 -/
 theorem ep_copy_countable_restriction_l
@@ -90,8 +90,7 @@ theorem ep_copy_countable_restriction_l
   have hφ := hσ.ordinal_l hZF source.omega hU owner.transitive h₀ h₁ hκφ hκ
   obtain ⟨K₁, owner'⟩ := owner.rebase_l (owner.transitive φ owner.cardinal_mem μ hμ) hωμ (owner.cardinal_small.mono_mem_l I h₁ (owner.transitive φ owner.cardinal_mem μ hμ) (hφ.transitive μ hμ))
   obtain ⟨K₂, target'⟩ := target.rebase_l (target.transitive φ target.cardinal_mem μ hμ) hωμ (target.cardinal_small.mono_mem_l I hn (target.transitive φ target.cardinal_mem μ hμ) (hφ.transitive μ hμ))
-  exact ep_copy_restriction_l hZF source owner' target' (subsets μ hμ) hm hn hj hU
-    (fn0_of_function_l (ZF.modelsKP hZF) hσ.1.1) hσZ hκφ bounded fixed hB hf bij
+  balance [ep_copy_restriction_l, subsets, fn0_of_function_l, hσ.1.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -546,7 +545,7 @@ theorem ep_copy_successor_l
     · have eqL := hZF.1.eq_of_same_members L Γ eq
       have eqL' := hσ.1.1.1.2 Γ L' Γ' (eqL ▸ hLσ) hΓσ
       simpa only [eqL, eqL'] using endpoint
-    · exact below L L' lt hLσ
+    · balance [below]
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) Γ (bound Γ gt)).elim
   have subset_maps := ep_copy_subsets_l hZFC source target target (fun _ h => h) owner owner' hm hn hπ h₀ h₁ hσ
     hκπ hκσ hLσ hFσ maps family coherent family' coherent' h limit model hP mdl hg

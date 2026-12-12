@@ -139,9 +139,8 @@ theorem lr_hc_agreement_l {ω Ω : M.Domain} (hw : M.IsOmega ω) (hΩ : M.IsHart
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
   obtain_dep ⟨w,ow⟩ := ZF.exists_omega W
-  have image : M.IsOmega (e w) := image_omega_l (hEN := Z.1) e ei ef W
-    (fun _ => KP.mem_minimal_exists_d K) ow (fun t => KP.difference_exists_d K t (e w))
-  have ew : e w = ω := Z.1.eq_of_same_members _ _ (fun t => ⟨image.2 ω hw.1 t,hw.2 (e w) image.1 t⟩)
+  have image : M.IsOmega (e w) := image_omega_kp_l e ei ef W K ow
+  have ew : e w = ω := image.eq_l Z.1 hw
   obtain_dep ⟨z,_,zw⟩ := ow.1.1
   obtain_dep ⟨B,baire⟩ := baire_exists_l I Z image
   have reals b (h : Fn0_d (e w) (e w) b) : ∃ a : (L).Domain, e a = b :=

@@ -64,6 +64,6 @@ theorem weak_no_new_ordinals_l (K : M.Models KP) (sep : Sep_schema_d M)
   have ord := image_ordinal_l e (fun _ _ h => Subtype.ext h) full
     (ext_extensional_l N G) SG_set.foundation o
   obtain ⟨t,val⟩ := (ext_iff_l M wf (ground_setlike_l M) Q empty G _).mp x.property
-  exact weak_ordinal_val_old_l K sep wf val ord
+  balance [weak_ordinal_val_old_l]
 
 end YesMetaZFC.Model.Forcing.Internal

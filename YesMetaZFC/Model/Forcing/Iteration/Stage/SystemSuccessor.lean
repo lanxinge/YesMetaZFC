@@ -36,7 +36,7 @@ theorem row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
       rcases (hδ i).mp ((h.conditions.2.2 i).mpr ⟨P, hi⟩) with hiα | hiα
       · exact (h.conditions.1.mem hδ.predecessor_mem).transitive.memberSubset hiα
       · exact fun x hx => (hiα x).mp hx
-    exact row_link_comp_l hZF hD.order hiα (h.links i α P S B R hi hiS hB hR hiα) hLink
+    balance [row_link_comp_l, h.links, hD.order]
   obtain_dep ⟨F', H', hs, hF, hH, hS⟩ := row_system_extend_l (ZF.modelsKP hZF) h hμ hD links
   exact_pack ⟨μ, D, V, G, F', H', hμ, hs, hNext, hReg, hId, hF, hH,
     fun I k ω hω hOld => hS I k ω hOld (hSupp I k ω hω (hOld α B hB))⟩

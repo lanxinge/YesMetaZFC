@@ -90,9 +90,7 @@ private theorem free_variable_occurs_term_leaf (index : Nat) :
       (free_var_codeₘ(numₘ(index)) : SetOpenTerm []))
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 0
-      · exact finite_numeral_mem_expression_encoding (Γ := []) index
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact structural_node_mem_expression_encoding_leaf
         (Γ := []) StructuralCodeTag.freeVariable [numₘ(index)] (by
           intro field hField
@@ -103,23 +101,24 @@ private theorem free_variable_occurs_term_leaf (index : Nat) :
           · contradiction)
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .term : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · apply FirstOrder.Derives.disj_intro_left
       apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
-      simpa [free_variable_occurs_definition_instance,
-        free_variable_occurs_condition,
-        structural_list_code_term, Formula.substituteFree,
-        Substitution.free_map, Formula.substitute,
-        Formula.substituteMapped, Term.substituteFree,
-        Term.substitute, Term.substituteMapped,
-        Arguments.substituteMapped, Term.instantiateFreeTop,
-        Arguments.instantiateFreeTop, Substitution.instantiateFreeTop,
-        VariableSubstitution.instantiateFreeTop,
-        structural_raw_node_code_term, godel_pairing_term,
-        free_variable_code_term, term_weaken_free_two,
-        term_weaken_free_three,
-        VariableSubstitution.liftFree] using! FirstOrder.Derives.conj_intro
+      have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+          (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+            finite_numeral_term n := fun _ n =>
+        finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+          (structural_node_code_term tag fields).substituteFree τ =
+            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+        fun _ tag fields =>
+          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+      simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+        free_variable_occurs_definition_instance,
+        free_variable_occurs_condition, hNode, List.map, hNum,
+        term_weaken_free_two, term_weaken_free_three] using
+        FirstOrder.Derives.conj_intro
         (finite_numeral_mem_expression_encoding (Γ := []) index)
         (FirstOrder.Derives.conj_intro
           (Metatheory.Derives.equality_refl
@@ -155,24 +154,28 @@ private theorem free_variable_occurs_application_intro
       (syntax_code_kind_term .term) index code)
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 0
-      · exact hIndex
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact hCodeMem
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .term : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · apply FirstOrder.Derives.disj_intro_right
       dsimp
       apply FirstOrder.Derives.existsFreePrefix_intro
         (.cons arguments (.cons symbol (.cons arity .nil)))
-      simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-        Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-        Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-        Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-        structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-        godel_pairing_term, application_code_term, term_weaken_free_three] using
+      have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (k : SyntaxCodeKind),
+          (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
+            syntax_code_kind_term k := fun _ k => by
+        dsimp [syntax_code_kind_term]
+        balance [finite_numeral_term_substituteMapped]
+      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+          (structural_node_code_term tag fields).substituteFree τ =
+            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+        fun _ tag fields =>
+          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+      simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_three] using
         FirstOrder.Derives.conj_intro
           (FirstOrder.Derives.conj_intro hArity hSymbol)
           (FirstOrder.Derives.conj_intro hCode hOccurrence)
@@ -200,23 +203,20 @@ private theorem free_variable_occurs_cons_intro
       (syntax_code_kind_term .termList) index code)
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 1
-      · exact hIndex
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact hCodeMem
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .termList : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · dsimp
       apply FirstOrder.Derives.existsFreePrefix_intro
         (.cons tail (.cons head .nil))
-      simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-        Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-        Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-        Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-        structural_raw_node_code_term, godel_pairing_term, term_weaken_free_two] using
+      have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
+          (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
+            finite_numeral_term n := fun _ n =>
+        finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+      simpa only [subst_free, hNum, term_weaken_free_two] using
         FirstOrder.Derives.conj_intro hCode hBranch
 
 private theorem free_variable_occurs_binary_formula_intro
@@ -244,15 +244,12 @@ private theorem free_variable_occurs_binary_formula_intro
       (syntax_code_kind_term .formula) index code)
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 2
-      · exact hIndex
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact hCodeMem
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .formula : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · rcases hTag with hTag | hTag
       all_goals
         first
@@ -265,12 +262,19 @@ private theorem free_variable_occurs_binary_formula_intro
         dsimp
         apply FirstOrder.Derives.existsFreePrefix_intro
           (.cons right (.cons left .nil))
-        simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-          Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-          Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-          Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-          structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-          godel_pairing_term, term_weaken_free_two, hTag] using
+        have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+            (k : SyntaxCodeKind),
+            (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
+              syntax_code_kind_term k := fun _ k => by
+          dsimp [syntax_code_kind_term]
+          balance [finite_numeral_term_substituteMapped]
+        have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+            (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+            (structural_node_code_term tag fields).substituteFree τ =
+              structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+          fun _ tag fields =>
+            structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+        simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_two, hTag] using
           FirstOrder.Derives.conj_intro hCode hBranch
 
 private theorem free_variable_occurs_unary_formula_intro
@@ -297,15 +301,12 @@ private theorem free_variable_occurs_unary_formula_intro
       (syntax_code_kind_term .formula) index code)
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 2
-      · exact hIndex
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact hCodeMem
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .formula : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · rcases hTag with hTag | hTag
       all_goals
         first
@@ -324,12 +325,19 @@ private theorem free_variable_occurs_unary_formula_intro
         dsimp
         apply FirstOrder.Derives.existsFreePrefix_intro
           (.cons body .nil)
-        simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-          Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-          Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-          Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-          structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-          godel_pairing_term, hTag] using
+        have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+            (k : SyntaxCodeKind),
+            (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
+              syntax_code_kind_term k := fun _ k => by
+          dsimp [syntax_code_kind_term]
+          balance [finite_numeral_term_substituteMapped]
+        have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+            (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+            (structural_node_code_term tag fields).substituteFree τ =
+              structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+          fun _ tag fields =>
+            structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+        simpa only [subst_free, hNode, List.map, hKind, hTag] using
           FirstOrder.Derives.conj_intro hCode hBody
 
 private theorem free_variable_occurs_implication_formula_intro
@@ -357,15 +365,12 @@ private theorem free_variable_occurs_implication_formula_intro
       (syntax_code_kind_term .formula) index code)
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 2
-      · exact hIndex
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact hCodeMem
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .formula : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · apply FirstOrder.Derives.disj_intro_right
       apply FirstOrder.Derives.disj_intro_right
       apply FirstOrder.Derives.disj_intro_right
@@ -374,12 +379,19 @@ private theorem free_variable_occurs_implication_formula_intro
       dsimp
       apply FirstOrder.Derives.existsFreePrefix_intro
         (.cons right (.cons left .nil))
-      simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-        Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-        Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-        Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-        structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-        godel_pairing_term, implication_formula_code_term, term_weaken_free_two] using
+      have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (k : SyntaxCodeKind),
+          (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
+            syntax_code_kind_term k := fun _ k => by
+        dsimp [syntax_code_kind_term]
+        balance [finite_numeral_term_substituteMapped]
+      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+          (structural_node_code_term tag fields).substituteFree τ =
+            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+        fun _ tag fields =>
+          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+      simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_two] using
         FirstOrder.Derives.conj_intro hCode hBranch
 
 private theorem free_variable_occurs_predicate_formula_intro
@@ -411,27 +423,31 @@ private theorem free_variable_occurs_predicate_formula_intro
       (syntax_code_kind_term .formula) index code)
   apply FirstOrder.Derives.conj_intro
   · apply FirstOrder.Derives.conj_intro
-    · apply FirstOrder.Derives.conj_intro
-      · exact finite_numeral_mem_expression_encoding (Γ := []) 2
-      · exact hIndex
+    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
     · exact hCodeMem
   · apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.disj_intro_right
     apply FirstOrder.Derives.conj_intro
-    · exact Metatheory.Derives.equality_refl
-        (syntax_code_kind_term .formula : SetOpenTerm [])
+    · balance [Metatheory.Derives.equality_refl]
     · apply FirstOrder.Derives.disj_intro_right
       apply FirstOrder.Derives.disj_intro_right
       apply FirstOrder.Derives.disj_intro_left
       dsimp
       apply FirstOrder.Derives.existsFreePrefix_intro
         (.cons arguments (.cons symbol (.cons arity .nil)))
-      simpa [Arguments.substitutionWith, Formula.substituteFree, Formula.substitute,
-        Substitution.free_map, Formula.substituteMapped, Term.substituteMapped,
-        Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.freeId,
-        Term.substituteMapped_weakenFree_tail, Term.substituteMapped_emptyFree,
-        structural_node_code_term, structural_list_code_term, structural_raw_node_code_term,
-        godel_pairing_term, predicate_formula_code_term, term_weaken_free_three] using
+      have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (k : SyntaxCodeKind),
+          (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
+            syntax_code_kind_term k := fun _ k => by
+        dsimp [syntax_code_kind_term]
+        balance [finite_numeral_term_substituteMapped]
+      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
+          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
+          (structural_node_code_term tag fields).substituteFree τ =
+            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
+        fun _ tag fields =>
+          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+      simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_three] using
         FirstOrder.Derives.conj_intro
           (FirstOrder.Derives.conj_intro hArity hSymbol)
           (FirstOrder.Derives.conj_intro hCode hArguments)
@@ -599,8 +615,7 @@ theorem quote_formula_free_index_occurs
                               (quote_term right : SetOpenTerm [])) := by
                         rw [quote_relation_membership_eq
                           relation arguments hKind]
-                        exact quote_membership_arguments_cons_eq
-                          relation arguments hKind left right hTypedArguments
+                        balance [quote_membership_arguments_cons_eq]
                       have hQuote :
                           quote (.rel relation arguments) =
                             mem_codeₘ(
@@ -625,8 +640,7 @@ theorem quote_formula_free_index_occurs
                   numₘ(σ.relArity relation),
                   numₘ(QuotationNumbering.relation_number relation),
                   (quote_arguments arguments : SetOpenTerm [])) := by
-            exact quote_relation_predicate_eq
-              relation arguments hKind
+            balance [quote_relation_predicate_eq]
           have hQuote :
               quote (.rel relation arguments) =
                 pred_codeₘ(

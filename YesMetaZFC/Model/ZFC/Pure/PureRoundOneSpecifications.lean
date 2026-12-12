@@ -34,7 +34,7 @@ theorem converse_spec (hℳ : Theory.Models ℳ theory) (output relation domain 
     refine ⟨(hProduct element).mpr ⟨left, (hRange left).mpr ⟨right, original, hOriginalCode, hOriginal⟩,
       right, (hDomain right).mpr ⟨left, original, hOriginalCode, hOriginal⟩, hCode⟩,
       original, hOriginal, ?_⟩
-    exact (PureOmegaAndReverse.reverse_correct hℳ hOriginalCode element).mpr hCode
+    balance [Iff.mpr _ hCode, PureOmegaAndReverse.reverse_correct]
   · rintro ⟨_, original, hOriginal, hReverse⟩
     obtain_dep ⟨left, right, hCode⟩ := hRelation original hOriginal
     exact_pack ⟨right, left, (PureOmegaAndReverse.reverse_correct hℳ hCode element).mp hReverse,

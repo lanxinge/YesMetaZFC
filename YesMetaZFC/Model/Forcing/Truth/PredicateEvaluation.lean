@@ -330,7 +330,7 @@ private theorem pf_eval_tag_l (U : (E).Domain → Prop)
     ⟨regular_neg_l O lower,(generic_neg_l O Z g (pf_read_defined_l Z s ω Q T z fc ρ) lower).trans
       (not_congr ((exists_congr fun p => and_congr_right fun gp => read p (g.proper p gp).1).trans (truth _ _ (hρ t))))⟩
   have next := pf_eval_congr_l g (fun p hp => (pf_neg_read_l Z s xt ZN C fc ρ p hp).symm) first
-  exact eval_congr_l (pf_eval_neg_l Z s xt ZN O g (pf_neg_closed_l _ fc) ρ next) Classical.not_not
+  balance [eval_congr_l, pf_eval_neg_l, pf_neg_closed_l, Classical.not_not]
 
 include xt ZN O ON g gN in
 /-- 决定集及量词反例集均在原地面中分离，实际滤子不必是带谓词结构的额外泛型。 -/
@@ -368,16 +368,16 @@ theorem pf_formula_eval_l (U : (E).Domain → Prop)
   case atom a _ ts =>
     cases a
     exact pf_eval_equal_l Z s xt ZN ON g gN (ts 0) (ts 1) (fc 0) (fc 1) ρ ⟨η.bound,η.free⟩ hρ
-  case neg φ ih => exact pf_eval_neg_l Z s xt ZN O g (pf_force_closed_l φ fc) ρ (ih fc ρ η hρ)
+  case neg φ ih => balance [pf_eval_neg_l, (pf_force_closed_l φ fc), (ih fc ρ η hρ)]
   case conj φ ψ ih jh =>
     exact pf_eval_and_l Z s xt g (pf_force_closed_l φ fc.1) (pf_force_closed_l ψ fc.2) ρ
       (ih fc.1 ρ η hρ) (jh fc.2 ρ η hρ)
   case disj φ ψ ih jh =>
-    exact pf_eval_or_l Z s xt ZN O g (pf_force_closed_l φ fc.1) (pf_force_closed_l ψ fc.2) ρ
-      (ih fc.1 ρ η hρ) (jh fc.2 ρ η hρ)
+    balance [pf_eval_or_l, (pf_force_closed_l φ fc.1), (pf_force_closed_l ψ fc.2), (ih fc.1 ρ η hρ),
+      (jh fc.2 ρ η hρ)]
   case imp φ ψ ih jh =>
-    exact pf_eval_imp_l Z s xt ZN O g (pf_force_closed_l φ fc.1) (pf_force_closed_l ψ fc.2) ρ
-      (ih fc.1 ρ η hρ) (jh fc.2 ρ η hρ)
+    balance [pf_eval_imp_l, (pf_force_closed_l φ fc.1), (pf_force_closed_l ψ fc.2), (ih fc.1 ρ η hρ),
+      (jh fc.2 ρ η hρ)]
   case iff φ ψ ih jh =>
     have a := pf_force_closed_l φ fc.1
     have b := pf_force_closed_l ψ fc.2

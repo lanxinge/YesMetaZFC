@@ -8,6 +8,7 @@ open _root_.YesMetaZFC.Automation
 open _root_.YesMetaZFC.SetTheory
 open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 @[simp] theorem bound_index {n : Nat} (i : Fin n) : (project_bound_variable i).index = i.val :=
@@ -26,39 +27,22 @@ theorem project_formula_code {n : Nat} (input : Project.Formula 1 n) (h : input.
     ObjectProjectQuotation.run (ProjectEncode.formula input) =
       some (SyntaxEncode.formula (project_formula input h)) := by
   induction input with
-  | falsum | truth => rw [ProjectEncode.formula, leaf, ObjectProjectQuotation.run.eq_def, project_formula]; rfl
-  | mem left right =>
+  | falsum | truth => rfl
+  | mem l r =>
     simp only [Formula.FreeClosed] at h
-    rw [ProjectEncode.formula, ObjectProjectQuotation.run.eq_def]
-    simp [ObjectProjectQuotation.atom, project_formula, project_mem, SyntaxEncode.formula,
-      SyntaxEncode.argumentsList, project_term_code left h.1, project_term_code right h.2]
+    rw [ProjectEncode.formula, project_term_code l h.1, project_term_code r h.2]
+    rfl
   | atom symbol _ args =>
     simp only [Formula.FreeClosed] at h
-    cases symbol <;> rw [ProjectEncode.formula, ObjectProjectQuotation.run.eq_def]
-    all_goals simp [ObjectProjectQuotation.atom, project_formula, SyntaxEncode.formula,
-      SyntaxEncode.argumentsList, project_term_code (args 0) (h 0), project_term_code (args 1) (h 1),
-      subset_formula]
-  | neg body ih =>
+    cases symbol
+    all_goals
+      rw [ProjectEncode.formula, project_term_code (args 0) (h 0), project_term_code (args 1) (h 1)]
+      rfl
+  | neg _ ih | forallE _ ih | existsE _ ih =>
+    exact read_m (ih h) rfl
+  | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>
     simp only [Formula.FreeClosed] at h
-    rw [ProjectEncode.formula, ObjectProjectQuotation.run.eq_def]
-    change (ObjectProjectQuotation.run (ProjectEncode.formula body)).bind _ = _
-    rw [ih h]
-    simp [project_formula, SyntaxEncode.formula]
-  | conj left right ihLeft ihRight | disj left right ihLeft ihRight
-  | imp left right ihLeft ihRight | iff left right ihLeft ihRight =>
-    simp only [Formula.FreeClosed] at h
-    rw [ProjectEncode.formula, ObjectProjectQuotation.run.eq_def]
-    change (ObjectProjectQuotation.run (ProjectEncode.formula left)).bind _ = _
-    rw [ihLeft h.1]
-    dsimp only [Option.bind_some]
-    rw [ihRight h.2]
-    simp [project_formula, SyntaxEncode.formula]
-  | forallE body ih | existsE body ih =>
-    simp only [Formula.FreeClosed] at h
-    rw [ProjectEncode.formula, ObjectProjectQuotation.run.eq_def]
-    change (ObjectProjectQuotation.run (ProjectEncode.formula body)).bind _ = _
-    rw [ih h]
-    simp [project_formula, SyntaxEncode.formula]
+    exact read_m (hl h.1) (read_m (hr h.2) rfl)
 
 theorem positive (input output : Tree) (h : ObjectProjectQuotation.run input = some output) :
     Derives intrinsic_zfc_theory [] (ObjectProjectQuotation.condition

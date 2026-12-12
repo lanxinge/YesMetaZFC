@@ -116,8 +116,8 @@ theorem ft_models_zfc_l : (N).Models ZFC := by
   exact (source_core_sat_l sentence.formula ρ).mp
     ((ft_los_l hZFC hω hV carrier order generic φ hφ r ρ (fun i => Fin.elim0 i) o).mpr holds)
 
-theorem ft_models_kpi_l : (N).Models KPi :=
-  ZF.models_kpi_l (ZFC.models_zf_l (ft_models_zfc_l hZFC hω hV carrier order generic))
+theorem ft_models_kpi_l : (N).Models KPi := by
+  balance [ZF.models_kpi_l, ZFC.models_zf_l, ft_models_zfc_l]
 
 /-- 常值关系式 J 对全部有限参数原公式初等，不选择一个宿主 J 函数。 -/
 theorem ft_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)

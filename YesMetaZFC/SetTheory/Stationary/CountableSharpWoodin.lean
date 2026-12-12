@@ -27,7 +27,7 @@ theorem cr_small_woodin_l {ω δ X Q T z b : M.Domain}
   let ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   have ⟨w,_,hw',wδ,reg,strong,_,_⟩ := wd
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq : w = ω := hw'.eq_l Z.1 hw
   subst w
   obtain_dep ⟨θ,V₀,θδ,r₀,h₀⟩ := ZF.v_list_bound_l I Z rank reg.isLimitOrdinal [Q,T,z]
     (fun x hx => by
@@ -37,8 +37,7 @@ theorem cr_small_woodin_l {ω δ X Q T z b : M.Domain}
       · exact zX)
   obtain_dep ⟨μ,μδ,size⟩ := ZFC.inaccessible_member_small_l CM hw wδ reg strong rank qX
   obtain_dep ⟨regE,strongE⟩ := small_inaccessible_l CM hw wδ size μδ reg strong O g gb e ei ef ec
-  have ωE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
-    (fun x => KP.difference_exists_d (ZF.modelsKP ZE) x (e ω))
+  have ωE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have std : Omega_std_d (e ω) := by
     intro y hy

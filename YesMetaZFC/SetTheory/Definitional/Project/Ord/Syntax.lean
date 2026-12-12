@@ -262,7 +262,7 @@ def isNormalOrdinalFunction {parameterCount depth : Nat} (function : BinarySchem
 derive_free_closed isNormalOrdinalFunction
 /-- 传递性是 `Δ₀` 性质。 -/
 theorem isTransitive_delta0 {depth : Nat} (set : Term depth) : (isTransitive set).IsDelta0 := by
-  exact Formula.IsDelta0.forallMem set (Formula.IsDelta0.forallMem Term.newest (Formula.IsDelta0.mem _ _))
+  balance [Formula.IsDelta0.forallMem, Term.newest, Formula.IsDelta0.mem]
 end Formula
 namespace BinarySchema
 /-- “在给定序数长度上存在一个取值于固定目标集的递归序列”的归纳模式。 -/

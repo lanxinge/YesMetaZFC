@@ -76,7 +76,7 @@ theorem empty_mem (G : BV_graph.{u, v} B) : bv_mem 𝔹 G (empty.{w, v} 𝔹.toP
   𝔹.le_antisymm ((𝔹.iSup_le_iff _ _).mpr (fun a => False.elim a.2)) (𝔹.bot_le _)
 
 theorem eq_symm (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
-    bv_eq 𝔹 G H = bv_eq 𝔹 H G := eq_aux_symm 𝔹 G H G.root H.root
+    bv_eq 𝔹 G H = bv_eq 𝔹 H G := by balance [eq_aux_symm]
 
 /-- 名称等同逐项比较两侧带权成员，不把顶值等同定义为 Lean 相等。 -/
 theorem eq_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :

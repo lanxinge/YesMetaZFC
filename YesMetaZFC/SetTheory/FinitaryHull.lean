@@ -11,6 +11,32 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
+/-- 若包含种子的集合也容纳每一步后继，则它包含整条内部 ω 链的并。 -/
+theorem Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B : M.Domain} (hw : M.IsOmega ω)
+    (hQ : M.IsSetFunctionFromTo I Q ω P) (hz : ∀ z, (∀ x, ¬ M.mem x z) → M.PairMember I z A Q)
+    (hu : Cc_union_d I Q N) (hAB : M.MemberSubset A B)
+    (step : ∀ i j E C, M.SuccessorOf j i → M.PairMember I i E Q → M.PairMember I j C Q →
+      M.MemberSubset E B → M.MemberSubset C B) : M.MemberSubset N B := by
+  let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push B
+  let ψ : UnarySchema 2 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
+    (Formula.subset .newest (.bound 2))) }
+  have sat i : ψ.denote η i ↔ ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]
+    rfl
+  have bound : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
+    apply hw.induction (fun i => ∀ C, M.PairMember I i C Q → M.MemberSubset C B)
+    · obtain ⟨U, hU⟩ := ZF.separation_exists_d Z ψ η ω
+      exact ⟨U, fun i => (hU i).trans (and_congr_right fun _ => sat i)⟩
+    · intro z he C hC
+      exact hQ.1.2 z A C (hz z he) hC ▸ hAB
+    · intro i hi ih j hji C hj
+      obtain_dep ⟨E, _, hE⟩ := hQ.2.2 i hi
+      balance [step, ih]
+  intro x hx
+  obtain_dep ⟨i, C, hi, hx⟩ := (hu x).mp hx
+  balance [bound, hQ.input_mem_of_pairMember]
+
 theorem ZF.fc_hull_chain_l (hZF : M.Models ZF) {ω X T D K A} (hω : M.IsOmega ω)
     (hK : M.IsSetFunctionFromTo I K D X) (hA : M.MemberSubset A X) : ∃ P Q N,
     M.IsPowerSetOf P X ∧ M.IsSetFunctionFromTo I Q ω P ∧
@@ -48,25 +74,7 @@ theorem ZF.fc_hull_chain_l (hZF : M.Models ZF) {ω X T D K A} (hω : M.IsOmega �
     obtain_dep ⟨C, _, hj⟩ := hQ.2.2 j hjω
     exact (hu x).mpr ⟨j, C, hj, (step i j B C hji hi hj x).mpr (Or.inr ⟨n, s, t, p, hn, hb, ht, hp, hx⟩)⟩
   · intro B hAB hB
-    let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push B
-    let ψ : UnarySchema 2 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
-      (Formula.subset .newest (.bound 2))) }
-    have hψ i : ψ.denote η i ↔ ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
-      simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-        Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]
-      rfl
-    have bound : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
-      apply hω.induction (fun i => ∀ C, M.PairMember I i C Q → M.MemberSubset C B)
-      · obtain ⟨U, hU⟩ := ZF.separation_exists_d hZF ψ η ω
-        exact ⟨U, fun i => (hU i).trans (and_congr_right fun _ => hψ i)⟩
-      · intro z hz0 C hC
-        exact hQ.1.2 z A C (hz z hz0) hC ▸ hAB
-      · intro i hi ih j hji C hj
-        obtain_dep ⟨E, _, hE⟩ := hQ.2.2 i hi
-        exact fun x hx => ((step i j E C hji hE hj x).mp hx).elim (ih E hE x)
-          (fun hx => hB x (fc_value_mono_l I (ih E hE) hx))
-    intro x hx
-    obtain_dep ⟨i, C, hi, hx⟩ := (hu x).mp hx
-    exact bound i (hQ.input_mem_of_pairMember hi) C hi x hx
+    refine hu.subset_of_step_l I hZF hω hQ hz hAB fun i j E C hji hE hC hEB x hx => ?_
+    exact ((step i j E C hji hE hC x).mp hx).elim (hEB x) (fun hx => hB x (fc_value_mono_l I hEB hx))
 
 end YesMetaZFC.SetTheory

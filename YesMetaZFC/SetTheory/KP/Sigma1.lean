@@ -37,8 +37,8 @@ noncomputable def S1_binary.matrix_m {n d} (φ : S1_binary n) (e : Fin n → Ter
 
 @[simp] theorem S1_binary.matrix_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = [])
-    (hw : w.freeSupport = []) : (φ.matrix_m e x y w).FreeClosed :=
-  binary_pred_closed_l _ _ _ _ (Fin.cases hx he) hy hw
+    (hw : w.freeSupport = []) : (φ.matrix_m e x y w).FreeClosed := by
+  balance [binary_pred_closed_l, Fin.cases]
 
 theorem S1_binary.matrix_sat_l {n d} (φ : S1_binary n) (η : Env M d) (e : Fin n → Term d) (x y w : Term d) :
     Formula.satisfies η (φ.matrix_m e x y w) ↔

@@ -346,7 +346,7 @@ theorem collapse_names_closed_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   have hn : ∀ a : Term 3, Name_d M B (a.eval ρ) := by
     intro a
     cases a with
-    | free _ => exact check_name_l M (check_range_l M hZF) hb hw
+    | free _ => balance [check_name_l, check_range_l]
     | bound i => exact Fin.cases h.1.2.1 (Fin.cases h.1.1 (fun _ => check_name_l M (check_range_l M hZF) hb hw)) i
   exact ⟨(forces_env_l hZF.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) p).mp hP,
     (forces_env_l hZF.1 _ (top_m_freeClosed _ _ _ rfl rfl rfl) _ _
@@ -452,8 +452,7 @@ set_predicate Coll_names_check_d / coll_names_m (B R z w X Y A T t) in M using I
 @[simp] theorem coll_names_closed_l {n} (B R z w X Y A T t : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hw : w.freeSupport = [])
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) (hA : A.freeSupport = []) (hT : T.freeSupport = []) (ht : t.freeSupport = []) :
-    (coll_names_m B R z w X Y A T t).FreeClosed :=
-  coll_names_m_freeClosed B R z w X Y A T t hB hR hz hw hX hY hA hT ht
+    (coll_names_m B R z w X Y A T t).FreeClosed := by balance [coll_names_m_freeClosed]
 
 theorem coll_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z w X Y A T t : Term n) : Formula.satisfies ρ (coll_names_m B R z w X Y A T t) ↔
@@ -641,7 +640,7 @@ theorem coll_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Exten
     (ρ : Env M 3) (δ F G b D V) : coll_rule_s.denote (row_rule_env_l ρ δ F G b) D V ↔
       Coll_rule_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) δ F G b D V := by
   simp only [coll_rule_s, schema_read]
-  exact coll_rule_sat_l I hE (((row_rule_env_l ρ δ F G b).push D).push V) _ _ _ _ _ _ _ _ _
+  balance [coll_rule_sat_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -694,7 +693,7 @@ theorem collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bool)
     subst B' R' w' x' y'
     obtain_dep ⟨heA, heT, het⟩ := collapse_names_unique_l hs.order hZF hwN hxN hyN hn' hn
     subst A' T' t'
-    exact row_next_unique_l M hZFC.1 hd' hd
+    balance [row_next_unique_l, hZFC.1]
 
 /-- 同一实际塌缩规则提供闭迭代所需的完整名称证书。 -/
 theorem collapse_rule_closed_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) :

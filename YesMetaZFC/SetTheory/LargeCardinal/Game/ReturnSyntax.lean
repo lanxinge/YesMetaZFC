@@ -202,11 +202,11 @@ theorem It_embedding_d.odd_l (hZF : M.Models ZF) {ω H T Q G π P b d N W : M.Do
     · have ex := identity x s₀ hx
       have ey := identity y s hy
       subst x y
-      exact carry is ss hp hq hu hv
+      balance [carry is ss]
     · have ex := identity x t₀ hx
       have ey := identity y t hy
       subst x y
-      exact carry it st hp hq hu hv
+      balance [carry it st]
     · have ex := identity x g₀ hx
       have ey := identity y g hy
       subst x y
@@ -321,7 +321,7 @@ theorem Tg_odd_compatible_d.growth_l {ω T G b H π N P : M.Domain}
         M.mem n ω ∧ M.mem S N ∧ M.mem s N ∧ M.mem t N ∧ M.mem g N ∧
         Tg_node_d I n S s t g ∧ Tg_return_node_d ω H π P m i n S s t g := by
       obtain_dep ⟨r, hr, cell⟩ := row
-      exact nodes m i r cell.choose hi hr cell.choose_spec.1
+      balance [nodes, cell.choose, cell.choose_spec.1]
     obtain_dep ⟨n', S', s', t', g', hn', _, _, _, hg', node', trace'⟩ := get hi row
     obtain_dep ⟨n₀, S₀, s₀, t₀, g₀, hn₀, _, _, _, hg₀, node₀, trace₀⟩ := get hk row₁
     obtain_dep ⟨en, images'⟩ := trace'.graphs_l hZF archive row br
@@ -332,7 +332,7 @@ theorem Tg_odd_compatible_d.growth_l {ω T G b H π N P : M.Domain}
     · intro a
       obtain_dep ⟨x, j₀, ix, hj₀, vx⟩ := images₀ a
       obtain_dep ⟨y, j', iy, hj', vy⟩ := images' a
-      exact sub a x y j₀ j' _ _ ix iy hj₀ hj' vx vy
+      balance [sub]
     · intro eq
       obtain_dep ⟨z, hz⟩ := (node'.2.2.1.2 n₀).mp succ.predecessor_mem
       exact KP.mem_irrefl_d (ZF.modelsKP hZF) n₀ ((node₀.2.2.1.2 n₀).mpr ⟨z, eq.symm ▸ hz⟩)

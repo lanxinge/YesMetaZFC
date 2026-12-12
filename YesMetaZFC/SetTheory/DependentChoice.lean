@@ -157,7 +157,7 @@ theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
       exact hz e he x hx ▸ ha
     · intro i hi ih j hij y hy
       obtain_dep ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
-      exact hF.output_mem_of_pairMember (hs i j x y hij hx hy (ih x hx))
+      balance [hF.output_mem_of_pairMember, hs, ih]
   refine ⟨g, ⟨hg.1.2.1, hg.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
   · obtain_dep ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
     exact ⟨x, htarget i hi x hx, hx⟩

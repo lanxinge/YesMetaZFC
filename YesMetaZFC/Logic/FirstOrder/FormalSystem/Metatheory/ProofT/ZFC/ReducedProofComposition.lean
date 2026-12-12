@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.ReducedProofLocalConstruction
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.ReducedProofCodeSemantics
 
@@ -31,7 +32,7 @@ theorem node_row (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩
     (ObjectProofRow.rules (queryTest .projection) ReducedProofPresentation.nodeTest)) _
   apply (ObjectLocalDecision.template_satisfies _ _).mpr
   refine ⟨ObjectProofRow.zeroTagRule (queryTest .projection) ReducedProofPresentation.nodeTest,
-    (by simp [ObjectProofRow.rules]), (local_rule_satisfies _ _).mpr
+    (by table_mem), (local_rule_satisfies _ _).mpr
       ⟨(fun i : Fin 2 => [fieldsCode 𝒩 (input :: []), input][i]), ?_, rfl, ?_⟩⟩
   · intro i
     cases i using Fin.cases with
@@ -69,7 +70,7 @@ theorem root_row (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   change Holds (ObjectLocalDecision.template
     (ObjectProofRow.rules (queryTest .projection) ReducedProofPresentation.nodeTest)) _
   apply (ObjectLocalDecision.template_satisfies _ _).mpr
-  refine ⟨ObjectProofRow.otherTagRule intrinsic_zfc_theory, (by simp [ObjectProofRow.rules]),
+  refine ⟨ObjectProofRow.otherTagRule intrinsic_zfc_theory, (by table_mem),
     (local_rule_satisfies _ _).mpr ⟨values, ?_, hHead, ?_⟩⟩
   · intro i
     rw [hHead]
@@ -119,7 +120,7 @@ theorem branch_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (rule_satisfies _ row trace).mpr ⟨values, ?_, hHead, hGuards, hPremises⟩⟩, ?_⟩
   · intro i
     rw [hHead]
-    exact expr_bound h𝒩 hValues _ (branch_variables shape isRoot i)
+    balance [expr_bound, branch_variables]
   · exact (unary_satisfies ReducedProofPresentation.rowTest.condition
       (templateEnv (.cons row (.cons trace .nil))) (.fvar .here)).mpr hLocal
 
@@ -149,7 +150,7 @@ theorem codeProof_of_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · intro child hc
       obtain ⟨index, hi, rfl⟩ := List.mem_map.mp hc
       simpa [expr_node, exprValue] using! hMembers _ (List.mem_map.mpr ⟨index, hi, rfl⟩)
-    · exact ReducedProofRowConstruction.node_row h𝒩 hCode hLocal
+    · balance [ReducedProofRowConstruction.node_row]
   obtain_dep ⟨extended, hExtendedBound, _, hNodeMember, hExtendedClosed⟩ :=
     insert h𝒩 step hMono hTrace hNodeNatural hClosed hNodeStep
   have hRootStep : Row 𝒩 (node 𝒩 1 [code, values 1]) extended := by
@@ -163,7 +164,7 @@ theorem codeProof_of_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · intro child hc
       obtain rfl := List.mem_singleton.mp hc
       simpa [expr_node, exprValue, code] using! hNodeMember
-    · exact ReducedProofRowConstruction.root_row h𝒩 hCode (hValues 1)
+    · balance [ReducedProofRowConstruction.root_row, hValues]
   obtain_dep ⟨finalTrace, hFinalBound, _, hRootMember, hFinalClosed⟩ :=
     insert h𝒩 step hMono hExtendedBound
       (node_natural h𝒩 1 (fields := [code, values 1]) (by simp [code, hCode, hValues 1]))
@@ -188,7 +189,7 @@ theorem modus_ponens_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hValues : ∀ i, mem 𝒩 (values i) (w 𝒩) :=
     values_natural (fields := [z 𝒩, ψ, premise, implication]) (by simp [(omega_closed h𝒩).1, hψ, hp, hi])
   have hLocal := mp_local_code h𝒩 hφ hψ hSyntaxφ hSyntaxψ hp hi hpHeader.1 hiHeader.1 hpHeader.2.2
-  have h := codeProof_of_node h𝒩 ObjectProofTree.mpShape (by simp [ObjectProofTree.shapes]) values hValues rfl
+  have h := codeProof_of_node h𝒩 ObjectProofTree.mpShape (by table_mem) values hValues rfl
     (by simpa [values, expr_node, exprValue, mpCodeOf] using! hLocal) (by
       intro index hi
       simp only [ObjectProofTree.mpShape, List.mem_cons, List.not_mem_nil, or_false] at hi

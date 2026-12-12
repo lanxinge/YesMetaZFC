@@ -20,7 +20,7 @@ private theorem il_archive_slot_closed_l {d} (H a x : Term d) (c : Option (Term 
     (hc : ∀ E k, c = some (E,k) → E.freeSupport = [] ∧ k.freeSupport = []) :
     (il_archive_slot_m H a x c).FreeClosed := by
   rcases c with _ | ⟨E,k⟩
-  · exact rd_entry0_m_freeClosed _ _ _ ha hx hH
+  · balance [rd_entry0_m_freeClosed]
   · obtain_dep ⟨hE,hk⟩ := hc E k rfl
     exact ⟨⟨rfl,by simpa using hE⟩,rd_entry0_m_freeClosed _ _ _ rfl (by simpa using ha) (by simpa using hk),
       rd_entry0_m_freeClosed _ _ _ rfl (by simpa using hx) (by simpa using hH)⟩
@@ -30,7 +30,7 @@ private theorem il_archive_slot_sat_l (ext : Extensional M) {d} (ρ : Env M d) (
     Formula.satisfies ρ (il_archive_slot_m H a x c) ↔
       il_archive_slot_d (H.eval ρ) (a.eval ρ) (x.eval ρ) (c.map (Prod.map (·.eval ρ) (·.eval ρ))) := by
   rcases c with _ | ⟨E,k⟩
-  · exact rd_entry0_sat_l ext ρ a x H
+  · balance [rd_entry0_sat_l]
   · simp only [il_archive_slot_m,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l ext,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
     rfl
@@ -112,7 +112,7 @@ private theorem il_archive_core_closed_l {d} (ω P I J E S : Term d) (fixed : Li
   refine il_archive_slots_closed_l _ _ none rfl (fun _ => rfl) _ (by intro _ _ eq; cases eq) fun q hq => ?_
   obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
   obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hp
-  exact lift (lift (atFixed v hv))
+  balance [lift, atFixed]
 
 private theorem il_archive_core_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpretation M)
     {d} (ρ : Env M d) (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d))
@@ -241,7 +241,7 @@ theorem il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 
     fun q hq => ?_
   obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hq
   obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hx
-  exact lift (lift (fixed y hy))
+  balance [lift, fixed]
 
 theorem il_param_archive_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpretation M)
     {d} (ρ : Env M d) (ω P θ A : Term d) (want : List (Fin 22 × Term d)) :

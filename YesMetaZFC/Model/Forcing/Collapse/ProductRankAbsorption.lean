@@ -831,9 +831,7 @@ theorem Smem_d.product_real_names_l
   let E := Internal.extension_l M hZF P.val T.val P.val H
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  have hw' : M.IsOmega ω.val := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
+  have hw' : M.IsOmega ω.val := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
   have fa' := image_function_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full fa
   have product' := product.ground_image_l native hZF Subtype.val inj full hw hw' fa
   have g := generic.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val inj full
@@ -893,9 +891,7 @@ theorem Smem_d.product_reals_l
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  have hw' : M.IsOmega ω.val := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
+  have hw' : M.IsOmega ω.val := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
   have product' := product.ground_image_l native hZF Subtype.val inj full hw hw' fa
   have fa' := image_function_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full fa
   have hE := preserves_zf_l (product'.order_l hZF) hZF generic
@@ -962,9 +958,7 @@ theorem Smem_d.countable_absorb_names_l {c X R θ : M.Domain}
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
-  have hw' : M.IsOmega ω.val := image_omega_l (hEN := hZF.1) Subtype.val inj full native
-    (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hZF)) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hZF) D ω.val)
+  have hw' : M.IsOmega ω.val := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
   have product' := product.ground_image_l native hZF Subtype.val inj full hw hw' fa
   have fa' := image_function_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full fa
   have empty' x (hx : M.mem x o.val) : False := (full o x).mp hx |>.elim fun y hy => empty y hy.1

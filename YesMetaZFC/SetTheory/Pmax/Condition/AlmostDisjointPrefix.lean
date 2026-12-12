@@ -65,6 +65,6 @@ theorem co_ad_rows_range_l (K : M.Models KP) {ω G F : M.Domain} (hw : M.IsOmega
       by_cases ij : i = j
       · subst j
         exact (ne (fn.2 i y z iy jz)).elim
-      · exact rows.2 i j y z iy jz ij
+      · balance [rows.2 i j]
 
 end YesMetaZFC.SetTheory.Pmax

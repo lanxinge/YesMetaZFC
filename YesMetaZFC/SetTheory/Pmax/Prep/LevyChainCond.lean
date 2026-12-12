@@ -86,7 +86,7 @@ private theorem v_subset_mem_next_l {M : Structure.{u}} (hZF : M.Models ZF)
   obtain_dep ⟨α₁, hα₁θ, h01⟩ := hLim.2.2 α₀ hα₀
   obtain ⟨V₁, hV₁⟩ := ZF.v_exists_l I hZF (hLim.1.mem hα₁θ)
   have hSV₁ : M.mem S V₁ := (ZF.v_unfold_l I hZF hV₁ S).mpr ⟨α₀, V₀, h01, hV₀, hSub⟩
-  exact v_transitive_l I hVθ V₁ (ZF.v_mem_l I hZF hV₁ hVθ hα₁θ) S hSV₁
+  balance [v_transitive_l, (ZF.v_mem_l I hZF hV₁ hVθ hα₁θ)]
 
 /-- 在极限序数 `η` 内，任意成员的后继仍属于 `η`。 -/
 private theorem limit_succ_mem_l {M : Structure.{u}} (hKP : M.Models KP) {η α s : M.Domain}
@@ -98,7 +98,7 @@ private theorem limit_succ_mem_l {M : Structure.{u}} (hKP : M.Models KP) {η α 
       (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP s β) with
     hSame | hsβ | hβs
   · exact (hKP.1.eq_of_same_members s β hSame) ▸ hβη
-  · exact hLim.1.transitive β hβη s hsβ
+  · balance [hLim.1.transitive]
   · rcases (hs β).mp hβs with hβα | hEq
     · exact False.elim (KP.mem_irrefl_d hKP β (hβOrd.transitive α hαβ β hβα))
     · exact False.elim (KP.mem_irrefl_d hKP α ((hKP.1.eq_of_same_members β α hEq) ▸ hαβ))
@@ -150,7 +150,7 @@ private theorem lcoll_cond_coord_bound_l {M : Structure.{u}} (hZFC : M.Models ZF
     ((hSp ξ).mp hξ).imp fun w hw => ⟨hGc_fn.input_mem_of_pairMember hw, hw⟩
   obtain_dep ⟨f_S, hf_S⟩ := ZFC.surjection_bound_l I hZFC hGc_sub hSpSurj
   obtain_dep ⟨f_p, hf_p⟩ := hCond.2.2
-  have hSpLeω : M.CardinalLessOrEqual I S_p ω := ZF.exists_compositionInjection hZF I hf_S hf_p
+  have hSpLeω : M.CardinalLessOrEqual I S_p ω := by balance [ZF.exists_compositionInjection]
   obtain_dep ⟨b_p, hb_pη, hSpB⟩ := (ZF.small_subset_bounded_l I hZF hRegη hSpSub hωη hSpLeω).exists_bound
   exact_pack ⟨S_p, b_p, hSpSub, hb_pη, fun w u y ξ γ hw hKw hKu =>
     (hSp ξ).mpr ⟨w, (hGc_spec w ξ).mpr ⟨hw, (hφξ w ξ).mpr ⟨u, y, γ, hKw, hKu⟩⟩⟩,
@@ -169,7 +169,7 @@ theorem woodin_inaccessible_above_omega1_l {M : Structure.{u}} (hZFC : M.Models 
   let hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
   obtain_dep ⟨ω₀, _, hω₀, hωδ, hRegη, hStrη, _, _⟩ := hW
-  have hωEq : ω₀ = ω := hZF.1.eq_of_same_members ω₀ ω fun x => ⟨hω₀.2 ω hω.1 x, hω.2 ω₀ hω₀.1 x⟩
+  have hωEq : ω₀ = ω := hω₀.eq_l hZF.1 hω
   subst ω₀
   obtain ⟨idω, hidω⟩ := ZF.exists_identityBijection hZF I ω
   have hωκ : M.mem ω κ := (hκ.2 ω (hω.isOrdinal hKP)).mpr ⟨idω, hidω.1⟩
@@ -186,7 +186,7 @@ theorem woodin_inaccessible_above_omega1_l {M : Structure.{u}} (hZFC : M.Models 
       have hPωω : M.CardinalLessOrEqual I Pω ω := by
         obtain ⟨f₁, hf₁⟩ := hPωμ
         obtain ⟨f₂, hf₂⟩ := hμω
-        exact ZF.exists_compositionInjection hZF I hf₁ hf₂
+        balance [ZF.exists_compositionInjection]
       have hEq := ZF.equinumerous_of_cardinalLessOrEqual hZF I
         (ZF.exists_singletonInjectionToPowerSet hZF I hPω) hPωω
       exact False.elim ((ZF.cardinalLess_powerSet hZF I hPω).2 hEq)
@@ -234,22 +234,20 @@ theorem lcoll_v_eta_equinum_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         have hb_α₀ : M.mem b_p α_base := hmax_b.elim
           (fun h => hBaseOrd.transitive α₀ hα₀_base b_p h) (fun e => e ▸ hα₀_base)
         rcases hSpB ξ hξ_sp with hξb | rfl
-        · exact hBaseOrd.transitive b_p hb_α₀ ξ hξb
+        · balance [hBaseOrd.transitive]
         · exact hb_α₀
       have hγα₀ : M.mem γ α_base := by
         have hκα_base : M.mem κ α_base := hmax_κ.elim
           (fun h => hBaseOrd.transitive α₀ hα₀_base κ h) (fun e => e ▸ hα₀_base)
-        exact hBaseOrd.transitive κ hκα_base γ hγκ
+        balance [hBaseOrd.transitive]
       have hyα₀ : M.mem y α_base := hBaseOrd.transitive ξ hξα₀ y hyξ
-      exact hPair4 w u y hKw
-        (hPair2 u ξ γ hKu (ZF.v_ordinal_mem_l I hZF hVb hξα₀) (ZF.v_ordinal_mem_l I hZF hVb hγα₀))
-        (hV_mono2 y (ZF.v_ordinal_mem_l I hZF hVb hyα₀))
+      balance [hPair4, hPair2, ZF.v_ordinal_mem_l, hV_mono2]
     exact v_subset_mem_next_l hZF hRegη.isLimitOrdinal hα₄η hV₄ hVη hSub_V4
   have hB_le_η : M.CardinalLessOrEqual I B_η η := by
     obtain ⟨f_Vη, hf_Vη⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωη hRegη hStrη hVη
     obtain_dep ⟨g_inv, hg_inv⟩ := ZF.exists_inverseBijection hZF I hf_Vη
     obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hZF I hSubV
-    exact ZF.exists_compositionInjection hZF I hinc hg_inv.1
+    balance [ZF.exists_compositionInjection, hg_inv.1]
   have hη_le_B : M.CardinalLessOrEqual I η B_η := by
     obtain ⟨e₀, he₀⟩ := KP.exists_empty hKP
     have he₀κ : M.mem e₀ κ := hκ.1.transitive ω hωκ e₀ (by
@@ -639,8 +637,7 @@ private theorem lcoll_prefix_bound_in_cof_l {M : Structure.{u}} (hZFC : M.Models
     obtain_dep ⟨f_inc, hf_inc⟩ := ZF.exists_inclusionInjection hZF I fun w hw => ((hpαSpec w).mp hw).1
     obtain_dep ⟨f_p, hf_p⟩ := hCond.2.2
     obtain_dep ⟨f_inc_p, hf_inc_p⟩ := ZF.exists_compositionInjection hZF I hf_inc hf_p
-    have hD_le_ω : M.CardinalLessOrEqual I D_α ω :=
-      ZF.exists_compositionInjection hZF I hf₁ hf_inc_p
+    have hD_le_ω : M.CardinalLessOrEqual I D_α ω := by balance [ZF.exists_compositionInjection]
     obtain_dep ⟨f_D, hf_D⟩ := hD_le_ω
     obtain_dep ⟨g, hg_fn, hg_retract⟩ := ZF.injection_retract_l I hZF hf_D
       (fun ξ hξ => ((hDspec ξ).mp hξ).1) ((hDspec ξ₀).mp hξ₀D).1
@@ -648,7 +645,7 @@ private theorem lcoll_prefix_bound_in_cof_l {M : Structure.{u}} (hZFC : M.Models
     refine ⟨β, hβα, fun w u y ξ γ hwp hKw hKu hξα => ?_⟩
     have hξD : M.mem ξ D_α := (hDspec ξ).mpr ⟨hξα, w, u, y, γ, hKw, hKu, hwp⟩
     obtain_dep ⟨n, _, hnξ⟩ := hf_D.1.2.2 ξ hξD
-    exact hβbound n ξ (hg_retract ξ n hnξ)
+    balance [hβbound, hg_retract]
   · obtain ⟨β₀, hβ₀α⟩ := hαLim.2.1
     exact ⟨β₀, hβ₀α, fun w u y ξ γ hwp hKw hKu hξα =>
       False.elim (hNe ⟨ξ, (hDspec ξ).mpr ⟨hξα, w, u, y, γ, hKw, hKu, hwp⟩⟩)⟩
@@ -767,7 +764,7 @@ theorem lcoll_eta_cc_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         hbound_β₀ w u y ξ γ ((hFinj.1.1.2 α p' p hαp' hαp) ▸ hwp) hKw hKu hξα
       have hβ₀_b : M.mem β₀ α_b := hmaxβ.elim (fun h => hBaseOrd.transitive α₀ hα₀b β₀ h) (fun e => e ▸ hα₀b)
       have hκ_b : M.mem κ α_b := hmaxκ.elim (fun h => hBaseOrd.transitive α₀ hα₀b κ h) (fun e => e ▸ hα₀b)
-      have hξb : M.mem ξ α_b := hBaseOrd.transitive β₀ hβ₀_b ξ hξβ₀
+      have hξb : M.mem ξ α_b := by balance [hBaseOrd.transitive]
       have hγb : M.mem γ α_b := hBaseOrd.transitive κ hκ_b γ hγκ
       have hyb : M.mem y α_b := hBaseOrd.transitive ξ hξb y hyξ'
       exact hPair4 w u y hKw
@@ -872,7 +869,7 @@ theorem lcoll_eta_cc_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨p_ns, hC_ns, hpF⟩ := (hFns_spec i T).mpr ⟨hiμ, (hφM i T).mpr (Or.inl ⟨q, hqi, hqT⟩)⟩
       have hiT : Rd_entry_d i T F_ns := ⟨p_ns, (lcc_kpair_iff_l hZF.1 I p_ns i T).mp hC_ns, hpF⟩
       exact (hBunSpec α).mpr ⟨hS₁Sub α hα, i, T, hiμ, hiT, hαT⟩
-    exact hS₁Pos.2 (hIdη.1.2.2.1 B_un S₁ hBunNS hS₁_sub_B)
+    balance [hS₁Pos.2, hIdη.1.2.2.1]
   -- 5. 沿 `S₂` 找出一对 `< α₂`-分离的相容条件，破坏反链性质
   obtain_dep ⟨q₀, S₂, hq₀Vγ, hq₀S₂, hS₂notNS⟩ := hGoodQ
   have hS₂Sub : M.MemberSubset S₂ η := fun α hα => hS₁Sub α ((hφQ q₀ S₂).mp ((hG₁spec q₀ S₂).mp hq₀S₂).2 α |>.mp hα).1

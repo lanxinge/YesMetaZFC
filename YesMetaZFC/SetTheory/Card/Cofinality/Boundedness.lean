@@ -117,12 +117,10 @@ theorem not_self {ℳ : Structure.{u}}
   rcases hUpper larger hLarger with
     hEq | hLargerBound
   · subst larger
-    exact hα.1.wellOrder.linear.irrefl
-      bound hBound hBoundLarger
+    balance [hα.1.wellOrder.linear.irrefl]
   · have hSelf : ℳ.mem bound bound := (hα.1.mem hBound).transitive
         larger hLargerBound bound hBoundLarger
-    exact hα.1.wellOrder.linear.irrefl
-      bound hBound hSelf
+    balance [hα.1.wellOrder.linear.irrefl]
 end IsBoundedSubsetOfOrdinal
 /--
 为模型内部集合族逐点选择目标序数中的最小上界。
@@ -189,8 +187,7 @@ private theorem exists_leastFamilyBoundFunction
         ∃ candidate, ℳ.mem candidate candidates :=
       ⟨someBound, (hCandidates someBound).mpr
           ⟨hSomeBound, hSomeUpper⟩⟩
-    rcases hκ.wellOrder.least candidates
-        hCandidatesSubset hCandidatesNonempty with
+    rcases hκ.least_eq_l hZF.1 hCandidatesSubset hCandidatesNonempty with
       ⟨least, hLeastCandidate, hLeast⟩
     have hLeastData := (hCandidates least).mp hLeastCandidate
     refine ⟨least, (Definitional.Project.Formula.denote_leastFamilyBoundValue_iff
@@ -212,27 +209,23 @@ private theorem exists_leastFamilyBoundFunction
     rcases hLeast earlier hEarlierCandidate with
       hSame | hLeastEarlier
     · have hEq :=
-        hZF.1.eq_of_same_members least earlier hSame
+        hSame
       have hSelf : ℳ.mem least least := by
         simpa [hEq] using hEarlier
-      exact hκ.wellOrder.linear.irrefl
-        least hLeastData.1 hSelf
+      balance [hκ.wellOrder.linear.irrefl, hLeastData.1]
     · have hSelf : ℳ.mem least least :=
         hκ.wellOrder.linear.trans
           least hLeastData.1 earlier hEarlierκ
           least hLeastData.1 hLeastEarlier hEarlier
-      exact hκ.wellOrder.linear.irrefl
-        least hLeastData.1 hSelf
+      balance [hκ.wellOrder.linear.irrefl, hLeastData.1]
   · intro input _ first second hFirst hSecond
     have hFirstData := (Definitional.Project.Formula.denote_leastFamilyBoundValue_iff
           𝕀 hZF.1 env input first).mp hFirst
     have hSecondData := (Definitional.Project.Formula.denote_leastFamilyBoundValue_iff
           𝕀 hZF.1 env input second).mp hSecond
-    rcases Structure.IsOrdinal.trichotomy hZF.1 (hκ.mem hFirstData.1) (hκ.mem hSecondData.1) (KP.difference_exists_d (ZF.modelsKP hZF))
-        (KP.intersection_exists_d (ZF.modelsKP hZF)
-          first second) with
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hκ.mem hFirstData.1) (hκ.mem hSecondData.1) with
       hSame | hFirstSecond | hSecondFirst
-    · exact hZF.1.eq_of_same_members first second hSame
+    · exact hSame
     · exact False.elim <|
         hSecondData.2.2 first hFirstSecond hFirstData.2.1
     · exact False.elim <|
@@ -262,17 +255,15 @@ theorem bounded_or_cofinalSubset
       intro member hMember
       have hMemberα : ℳ.mem member α :=
         hSubset member hMember
-      rcases Structure.IsOrdinal.trichotomy hZF.1 (hα.1.mem hMemberα) (hα.1.mem hValue) (KP.difference_exists_d (ZF.modelsKP hZF))
-          (KP.intersection_exists_d (ZF.modelsKP hZF)
-            member value) with
+      rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hα.1.mem hMemberα) (hα.1.mem hValue) with
         hSame | hMemberValue | hValueMember
       · exact Or.inl <|
-          hZF.1.eq_of_same_members member value hSame
+          hSame
       · exact Or.inr hMemberValue
       · exact False.elim <| hNoLarger
           ⟨member, hMember, hValueMember⟩
     · rintro ⟨member, hMember, hValueMember⟩
-      exact hα.1.transitive member (hSubset member hMember) value hValueMember
+      balance [hα.1.transitive, hSubset]
 namespace IsCofinality
 /--
 引理 3.9(i)：基数严格小于 `cf(κ)` 的 `κ` 子集必有界。
@@ -323,13 +314,9 @@ theorem bounded_of_cardinality_mem
       hZF 𝕀 hCardinality.1 hFunctionToκ hRange hCofinalSet
   rcases hcfLeμ with hEq | hcfμ
   · subst μ
-    exact hCofinality.isCardinal.1.wellOrder.linear.irrefl
-      cf hμcf hμcf
-  · have hSelf : ℳ.mem cf cf :=
-      hCofinality.isCardinal.1.transitive
-        μ hμcf cf hcfμ
-    exact hCofinality.isCardinal.1.wellOrder.linear.irrefl
-      cf hSelf hSelf
+    balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
+  · have hSelf : ℳ.mem cf cf := by balance [hCofinality.isCardinal.1.transitive]
+    balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
 /-- 引理 3.9(ii)：定义域严格小于 `cf(κ)` 的函数，其值域在 `κ` 中有界。 -/
 theorem range_bounded_of_domain_mem
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -415,13 +402,9 @@ theorem range_bounded_of_domain_mem
       hCompositionRange hCofinalRange
   rcases hcfLeν with hEq | hcfν
   · subst ν
-    exact hCofinality.isCardinal.1.wellOrder.linear.irrefl
-      cf hνcf hνcf
-  · have hSelf : ℳ.mem cf cf :=
-      hCofinality.isCardinal.1.transitive
-        ν hνcf cf hcfν
-    exact hCofinality.isCardinal.1.wellOrder.linear.irrefl
-      cf hSelf hSelf
+    balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
+  · have hSelf : ℳ.mem cf cf := by balance [hCofinality.isCardinal.1.transitive]
+    balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
 /--
 少于 `cf(κ)` 个有界子集的并仍有界。
 集合族、逐点最小上界函数、两个值域及最终并集都由模型内部集合编码。
@@ -527,9 +510,7 @@ theorem finiteFamilyUnion_bounded
       ℳ.mem length cf :=
     hω.subset_limitOrdinal (ZF.modelsKP hZF) hCfLimit
       length hLengthFinite
-  exact familyUnion_bounded_of_length_mem
-    hZF 𝕀 hCofinality hLengthCf hFamily
-    hFamilyRange hUnion hEachBounded
+  balance [familyUnion_bounded_of_length_mem]
 end IsCofinality
 namespace IsBoundedSubsetOfOrdinal
 /-- 两个有界子集的并仍有界；这是引理 3.9(iii) 的二元归纳步。 -/
@@ -549,13 +530,10 @@ theorem unionOfTwo
       hValueLeft | hValueRight
     · exact hLeft.subset value hValueLeft
     · exact hRight.subset value hValueRight
-  rcases Structure.IsOrdinal.trichotomy hZF.1 (hLeft.isOrdinal.mem hLeftBound) (hRight.isOrdinal.mem hRightBound) (KP.difference_exists_d (ZF.modelsKP hZF))
-      (KP.intersection_exists_d (ZF.modelsKP hZF)
-        leftBound rightBound) with
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hLeft.isOrdinal.mem hLeftBound) (hRight.isOrdinal.mem hRightBound) with
     hSame | hLeftRight | hRightLeft
   · have hEq :=
-      hZF.1.eq_of_same_members
-        leftBound rightBound hSame
+      hSame
     subst rightBound
     refine ⟨hLeft.isOrdinal, hUnionSubset,
       leftBound, hLeftBound, ?_⟩

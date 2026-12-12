@@ -61,8 +61,8 @@ set_predicate It_owner_native_d / it_owner_m (Ω c κ L F) in M
 
 @[simp] theorem it_owner_closed_l {d} (Ω c κ L F : Term d)
     (hΩ : Ω.freeSupport = []) (hc : c.freeSupport = []) (hκ : κ.freeSupport = [])
-    (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed :=
-  it_owner_m_freeClosed Ω c κ L F hΩ hc hκ hL hF
+    (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed := by
+  balance [it_owner_m_freeClosed]
 
 theorem it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (Ω c κ L F : Term d) :

@@ -56,7 +56,7 @@ private theorem rt_assign_unique_l {ω B A X o n s f g : M.Domain}
   subst t'
   have equ := cons_unique_l I z.1 au au'
   subst u'
-  exact senv_fill_unique_l I z.1 fill fill'
+  balance [senv_fill_unique_l, z.1]
 
 /-- 填充不改变任何已有实数槽，也不把绑定变量当作输入坐标。 -/
 theorem Rt_assign_d.read_l {ω B A X o n s f : M.Domain} {d : Nat} {v : Fin d → M.Domain}

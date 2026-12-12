@@ -106,8 +106,7 @@ theorem co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L C 
     co_witness_outer_l CM d wf hw hΩ zero P xP ψ ad rank bV rV oβ pow size τβ prod pow' size' ρβ
       O gen e gb ei ef ec witness
   have wf' := extension_wellFounded_l O Z gen (gen.proper b gb).1 e ec ef ei wf
-  have hw' := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z gen) hw
-    (fun x => KP.difference_exists_d K₀ x (e ω))
+  have hw' := image_omega_kp_l e ei ef Z K₀ hw
   have zero' y : ¬ E.mem y (e z) := fun h => (ef z y).mp h |>.elim fun a ha => zero a ha.1
   have xP' : E.mem (e x) P'.D := same.symm ▸ (image_member_l e ei ef).mpr xP
   have move {a b c : M.Domain} (p : M.IsCartesianProduct I a b c) : E.IsCartesianProduct J (e a) (e b) (e c) :=
@@ -120,7 +119,7 @@ theorem co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L C 
   have pe : co_rw_source_l (e ω) (e z) (e p) (e x) P'.c P'.k.val P'.J.val P'.a.val (e S) (e L) (e C) = e ∘ u := by
     rw [cp,kp',jp,ap]
     funext i
-    exact List.getElem_map e (l := [ω,z,p,x,P.c,P.k.val,P.J.val,P.a.val,S,L,C]) (h := i.isLt)
+    balance [List.getElem_map]
   exact (truth 11 (co_witness_reflect_m ψ) u own).mpr (pe ▸ put)
 
 /-- 实际小泛型中的见证给出地面严格加强。有限反射后再次准备，

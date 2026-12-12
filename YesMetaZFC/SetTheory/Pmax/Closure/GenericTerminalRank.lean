@@ -57,7 +57,7 @@ theorem co_generic_terminal_no_descent_l {ω Ω z c κ J T Q G H d Y S P : M.Dom
     ((models i b).mp ib).resolve_right (fun e => KP.mem_irrefl_d K Ω (e.1 ▸ iΩ))
   obtain_dep ⟨C,V,_,s⟩ := hist.model_l Z old
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I s.1 m
-  exact co_transitive_no_descent_l Z hw s down
+  balance [co_transitive_no_descent_l]
 
 /-- 同一原成员商追加到 Ω 处，全部原腿及逐阶段的历史保留。
     任何实际下降列沿一个共同早期入腿回到传递行，由该行中的 Foundation 排除。 -/

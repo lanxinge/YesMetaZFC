@@ -192,10 +192,10 @@ theorem Rule.positive {T : SetTheory} (C : CertificateCore T)
     (hPremises : ∀ premise, premise ∈ rule.premises →
       Derives T Γ (numₘ(premise.eval values) ∈ₘ trace)) :
     Derives T Γ (rule.template (numₘ(root)) trace) := by
-  apply rule.positive_matrix hSuccessor root trace values hBound
+  refine_balance [rule.positive_matrix]
   apply FirstOrder.Derives.conj_intro
   · rw [hHead]
-    exact FirstOrder.Derives.eq_symm (rule.head.evaluate_open C values)
+    balance [FirstOrder.Derives.eq_symm, rule.head.evaluate_open]
   · apply FirstOrder.Derives.conj_intro
     · apply allOf_intro
       intro φ hφ
@@ -259,7 +259,7 @@ theorem Rule.negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSup
         (membership_left_iff_of_equality _ _ _ (guard.1.evaluate_open C values)) hMember
       have hBoth := FirstOrder.Derives.iff_elim_left
         (membership_right_iff_of_equality _ _ _ (guard.2.evaluate_open C values)) hLeft
-      exact FirstOrder.Derives.neg_elim hBoth (numeral_not_mem_open A hNotLt)
+      balance [FirstOrder.Derives.neg_elim, numeral_not_mem_open]
   · exact FirstOrder.Derives.neg_elim
       (Metatheory.Derives.equality_trans (FirstOrder.Derives.conj_elim_left hMatrix)
         (rule.head.evaluate_open C values))

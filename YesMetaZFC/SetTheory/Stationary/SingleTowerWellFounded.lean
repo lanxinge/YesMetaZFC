@@ -31,7 +31,7 @@ theorem Ct_fetch_d.unique_l (z : M.Models ZF) {s f x y : M.Domain}
   subst b
   obtain rfl := union.eq z.1 union'
   obtain rfl := cap.unique_l z.1 cap'
-  exact fn.2 t x y tx wy
+  balance [fn.2]
 
 variable (zC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l zC
@@ -139,8 +139,7 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
   let CE := preserves_zfc_l O zC generic
   let ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
-  have ωE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z generic) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
+  have ωE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   apply wf_of_no_desc_l ZE (ZFC.dc_l J CE ωE)
   intro f ff desc
   let ρ : Env E 2 := ⟨Fin.cases f (fun _ => q),fun _ => q⟩
@@ -187,7 +186,7 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
     (fun p hp => ((carrier p).mp hp).1.1) (fn0_of_function_l (ZF.modelsKP ZE) fd)
   have wd := woodin
   obtain_dep ⟨w,_,hw',wδ,regular,_,_,_⟩ := wd
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   let N := ft_structure_l Z order generic
   let refines := Ct_carrier_d.refines_l I carrier

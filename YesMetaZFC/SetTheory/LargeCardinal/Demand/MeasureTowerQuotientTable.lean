@@ -79,7 +79,7 @@ theorem Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F : M
       obtain_dep ⟨X,_,hf⟩ := desc.words n f nf
       exact (hf.bound_l sa).2)
   obtain_dep ⟨R,well,edges⟩ := wf_membership_l Z θ
-  apply wf_no_desc_l Z hw well (fn0_of_function_l kp fn')
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m a b suc na mb
   obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := (value n a).mp ((eval n a).mp na).2
   obtain_dep ⟨g,t,mg,ft,tw,tb⟩ := (value m b).mp ((eval m b).mp mb).2

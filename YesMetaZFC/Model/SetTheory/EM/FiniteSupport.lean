@@ -85,7 +85,7 @@ private theorem fs_insert_l {O : Type u} (r : O → O → Prop)
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
       · exact had
-      · exact trans a d x had (hd x hx)
+      · balance [trans, hd]
     · obtain_dep ⟨c, hc, member⟩ := ih hb'
       refine ⟨d :: c, List.pairwise_cons.mpr ⟨?_, hc⟩, fun x => ?_⟩
       · intro x hx
@@ -185,7 +185,7 @@ theorem wt_ordinal_sort_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdina
     · exact Or.inl (Subtype.ext (hE.eq_of_same_members x.val y.val he))
     · exact Or.inr (Or.inl hxy)
     · exact Or.inr (Or.inr hyx)
-  exact fs_sort_l r trans compare a
+  balance [fs_sort_l r]
 
 /-- 真实序数载体上的两个项具有实际共同递增支撑及实际有限位置重索引。 -/
 theorem wt_common_support_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdinal α)

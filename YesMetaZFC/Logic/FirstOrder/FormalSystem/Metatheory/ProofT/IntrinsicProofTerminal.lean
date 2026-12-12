@@ -386,7 +386,7 @@ theorem terminal_falsum_of_standard_sequence_mismatch
     (elements[index]'hIndex)
     (standard_sequence elements ·ₘ numₘ(index)) conclusion
   · simpa [standard_sequence] using (row_value_of_standard_sequence (Γ := Γ) S 0 index hIndex)
-  · exact hMismatch index hIndex hLast
+  · balance [hMismatch]
 
 /-- 证明行图按外部行值不匹配时直接推出矛盾。 -/
 theorem terminal_falsum_of_proof_sequence_row_mismatch
@@ -445,8 +445,7 @@ theorem terminal_falsum_of_proof_sequence_list_mismatch
       (Metatheory.Derives.equality_symm
         (FirstOrder.Derives.context_weaken_cons hConclusion))
       (FirstOrder.Derives.assumption List.mem_cons_self))
-  exact FirstOrder.Derives.context_weaken_cons
-    (nat_sequence_graph_ne (Γ := Γ) S (hMismatch index hIndex hLast))
+  balance [FirstOrder.Derives.context_weaken_cons, nat_sequence_graph_ne, hMismatch]
 
 end ProofT
 end FormalSystem

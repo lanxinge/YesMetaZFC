@@ -99,8 +99,7 @@ theorem cl_lpowerset_filter_l {ω Ω z μ P S H NS B A : M.Domain}
   have cut r : φ.toUnarySchema.denote ρ r ↔ Cl_end_certificate_d Z ω Ω z (e r) μ A NS := by
     apply (UnarySchema.read_open p closed ρ r).trans
     apply (delta0_image_l e ei full h₀ (ρ.push r)).trans
-    exact cl_recovery_sat_l Z (image_env_l e (ρ.push r)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      .newest (ZF.h_transitive_l I Z layer) layer
+    balance [cl_recovery_sat_l, ρ.push, ZF.h_transitive_l]
   refine ⟨e G,G.property,fun x => ?_⟩
   constructor
   · intro hx
@@ -207,19 +206,16 @@ theorem cl_lpowerset_ground_l {ω B₀ U : M.Domain} {w Ω : (LR).Domain} {j : (
   obtain ⟨Y₀,ly⟩ := ja_value_exists_l (M := LR) t (ZF.models_kpi_l W) α₀
   have val := ja_value_image_l (M := LR) (N := M) Subtype.val ei full (S := t) (α := α₀) (Y := Y₀) ly
   rw [et] at val
-  have eq : Y₀.val = Y := ja_value_unique_l (M := M) U K₀ (a := α) (X := Y₀.val) (Y := Y) val lev.2
+  have eq : Y₀.val = Y := by balance [ja_value_unique_l, lev.2]
   have ay₀ : (LR).mem a Y₀ := by
     change M.mem a.val Y₀.val
     rw [eq]
     exact ay
-  let σ : Env LR 1 := ⟨fun _ => α₀,fun _ => α₀⟩
-  have ord' := (KP.ord0_sat_l k σ .newest).mp ((delta0_image_l e ei full (KP.ord0_delta_l _) σ).mpr
-    ((KP.ord0_sat_l (ZF.modelsKP Z) (image_env_l e σ) .newest).mpr lev.1))
-  have ordE := (KP.ord0_sat_l K (image_env_l j σ) .newest).mp
-    ((delta0_image_l j ji jf (KP.ord0_delta_l _) σ).mp ((KP.ord0_sat_l k σ .newest).mpr ord'))
+  have ord' : (LR).IsOrdinal α₀ := (image_ordinal_kp_iff_l e ei full k (ZF.modelsKP Z)).mpr lev.1
+  have ordE := (image_ordinal_kp_iff_l j ji jf k K).mp ord'
   have valE := ja_value_image_l (M := LR) (N := E) j ji jf (S := t) (α := α₀) (Y := Y₀) ly
   have aL : La_d (j t) (j a) := ⟨j α₀,j Y₀,⟨ordE,valE⟩,(image_member_l j ji jf).mpr ay₀⟩
-  exact cl_la_nested_l ZE seed.1 tE aL
+  balance [cl_la_nested_l, seed.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PowersetGround

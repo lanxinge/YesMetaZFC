@@ -67,7 +67,7 @@ theorem Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U : M.Domain}
       obtain_dep ⟨_,q',s',pair',ending'⟩ := (edges u v).mp uv
       obtain_dep ⟨eq,es⟩ := (I).injective pair pair'
       subst q' s'
-      exact fseq_end_rebuild_l I hZF.1 ending ending'
+      balance [fseq_end_rebuild_l, hZF.1]
     · intro v hv
       obtain_dep ⟨q,hq,s,hs,pair⟩ := (product.pair v).mp hv
       obtain_dep ⟨t,ft,ending⟩ := ((stage.conditions q).mp hq).snoc_l hZF hw hn succ alphabet ((space s).mp hs)
@@ -222,8 +222,7 @@ theorem fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_pre
     have ft' := image_sequence_l hN hM k ki kf seq
     have cut' := image_restriction_l hN hM k ki kf ft.function.1 data.prefix_restriction
     have point := (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP hN)) hM.1 n s t).mp data.last_value
-    exact fp_ready_snoc_l J hM.1 (image_successor_l (hEN := hM.1) k ki kf hN.1 succ)
-      ft'.2.1 cut' point ff keep last
+    balance [fp_ready_snoc_l, image_successor_l, hN.1, hM.1, ft'.2.1]
   have accepted s : Em_generic_d e (fun s => M.mem (k s) K) (e s) ↔ M.mem (k s) K :=
     ⟨fun ⟨t,ht,eq⟩ => congrArg k (ei eq) ▸ ht,fun hs => ⟨s,hs,rfl⟩⟩
   have follows t : Fp_follow_d hN ω D e (Em_generic_d e (fun s => M.mem (k s) K)) t ↔

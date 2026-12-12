@@ -42,8 +42,8 @@ theorem ds_prefix_compare_l (hE : Extensional M) {ω X s t f n m}
     M.MemberSubset s t ∨ M.MemberSubset t s := by
   have hr := (ds_restrict_iff_l I hs hf).mpr hsf
   have hk := (ds_restrict_iff_l I ht hf).mpr htf
-  rcases hω.wellOrder.linear.compare n hn m hm with he | hnm | hmn
-  · have e := hE.eq_of_same_members n m he
+  rcases hω.compare_eq_l hE hn hm with he | hnm | hmn
+  · have e := he
     subst m
     have e := hr.eq hE hk
     exact Or.inl (fun p hp => e ▸ hp)

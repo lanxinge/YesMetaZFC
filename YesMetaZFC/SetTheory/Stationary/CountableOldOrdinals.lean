@@ -35,7 +35,7 @@ theorem ct_old_ordinal_count_l {ω δ V Q R α : M.Domain} (hw : M.IsOmega ω) (
     (fun _ hy => by
       obtain ⟨x,hx,rfl⟩ := (ef α _).mp hy
       exact (ef X _).mpr ⟨x,cover x (ay x hx),rfl⟩)
-  exact ZF.exists_compositionInjection ZE J hi hf
+  balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.Stationary
 

@@ -112,10 +112,7 @@ theorem cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transitiv
   have ord_map {A B : Structure} (za : A.Models KP) (zb : B.Models KP)
       (i : A.Domain → B.Domain) (ii : Function.Injective i)
       (ifull : ∀ a x, B.mem x (i a) ↔ ∃ b, A.mem b a ∧ i b = x) (x : A.Domain) :
-      A.IsOrdinal x ↔ B.IsOrdinal (i x) := by
-    let ρ : Env A 1 := ⟨fun _ => x,fun _ => x⟩
-    exact (KP.ord0_sat_l za ρ .newest).symm.trans
-      ((delta0_image_l i ii ifull (KP.ord0_delta_l .newest) ρ).trans (KP.ord0_sat_l zb (image_env_l i ρ) .newest))
+      A.IsOrdinal x ↔ B.IsOrdinal (i x) := by balance [image_ordinal_kp_iff_l]
   have zk := ZF.modelsKP (preserves_zf_l O zQ generic)
   have zf := ZF.modelsKP zF
   have ordinals x : F.mem x T ∧ F.IsOrdinal x ↔ ∃ a, E.mem a P ∧ E.IsOrdinal a ∧ j a = x := by
@@ -169,7 +166,7 @@ private theorem cs_real_image_l (zF : F.Models ZF) {N : Structure}
       obtain_dep ⟨a,ha,ea⟩ := (kf ω (k m)).mp (fy.bound_l mn).1
       obtain_dep ⟨b,hb,eb⟩ := (kf ω (k n)).mp (fy.bound_l mn).2
       exact ⟨k m,k n,mn,(fix m (ki ea ▸ ha)).trans ma,(fix n (ki eb ▸ hb)).trans nb⟩
-  exact trans.unique_l (ZF.modelsKP zF) read rj (fn0_function_l (ZF.modelsKP zF) fx).1.1
+  balance [trans.unique_l, ZF.modelsKP, (fn0_function_l (ZF.modelsKP zF) fx).1.1]
 
 variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
@@ -226,14 +223,8 @@ theorem cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     cr_common_real_union_l hZFC h z e ei ef hits reg.isLimitOrdinal inc quot ib rank nb model lo.transitive rel nd modelD readA product name poset gen
   let i := j ∘ e
   have ii : Function.Injective i := ji.comp ei
-  have ifull a x : F.mem x (i a) ↔ ∃ b, M.mem b a ∧ i b = x := by
-    constructor
-    · intro hx
-      obtain ⟨y,hy,rfl⟩ := (jf (e a) x).mp hx
-      obtain ⟨b,hb,rfl⟩ := (ef a y).mp hy
-      exact ⟨b,hb,rfl⟩
-    · rintro ⟨b,hb,rfl⟩
-      exact (jf _ _).mpr ⟨e b,(ef _ _).mpr ⟨b,hb,rfl⟩,rfl⟩
+  have ifull a x : F.mem x (i a) ↔ ∃ b, M.mem b a ∧ i b = x :=
+    image_full_comp_l e j ef jf a x
   have htrace x : F.mem x H ↔ ∃ p, F.mem (i p) H ∧ i p = x := by
     constructor
     · intro hx

@@ -277,7 +277,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
   have gi : Function.Injective (fun x : L.Domain => x.val) := fun _ _ h => Subtype.ext h
   have gf := smem_full_l I small trK
   have wo := il_aux_omega_image_l kK wL Z.1 Subtype.val gi gf oldω
-  have wOld : v 1 = ω := Z.1.eq_of_same_members _ _ fun x => ⟨wo.2 ω hw.1 x,hw.2 _ wo.1 x⟩
+  have wOld : v 1 = ω := wo.eq_l Z.1 hw
   have ww : (l₁ (k (e (v₀ 1)))).val = ω := (fix (v₀ 1)).trans wOld
   have wN : M.mem ω N₁ := ww ▸ (l₁ (k (e (v₀ 1)))).property
   have sharedReals (x : M.Domain) (real : Fn0_d ω ω x) : M.mem x N₁ ↔ M.mem x (l D₀) := by
@@ -314,7 +314,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     let qB : B.Domain := ⟨Q,sub Q qK⟩
     let tB : B.Domain := ⟨T,sub T tK⟩
     let pB : B.Domain := ⟨p,sub p pk₀⟩
-    have oB : Cond_order_d B qB tB qB := co_cond_order_native_l Z trN big kN (sub Q qK) (sub T tK) (sub Q qK) O
+    have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z, sub]
     have Ωχ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hC hΩ.1 (back.1.1.output_mem_of_pairMember κj)
     exact co_prepared_rep_collapse_l CM hw lim wθ layer reg wχ Ωχ hC big outer map
       (Q := qB) (R := tB) (z := qB) (b := pB) (k := kB) qf tf qf kC kf₀ O'
@@ -363,7 +363,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     let tH := (⟨T',map.1.1.output_mem_of_pairMember tf⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
     let pH := (⟨p'',map.1.1.output_mem_of_pairMember pf⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
     let kH := (⟨Ω,map.1.1.output_mem_of_pairMember kf₀⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
-    have oB : Cond_order_d B qB tB qB := co_cond_order_native_l Z trN big kN (sub Q qK) (sub T tK) (sub Q qK) O
+    have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z, sub]
     obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
     have lim := cof.isLimitOrdinal
     have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
@@ -404,7 +404,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
       | power => exact semantic _ (fun E CE _ _ _ hω wa lim strong layer ny =>
           (co_large_native_theory_l E CE hω wa lim strong layer ny).2.2.2)
       | algebra => exact semantic _ co_large_algebra_valid_l
-      | section_axiom s hs => exact semantic _ (co_section_valid_l s (co_regular_axiom_l s hs))
+      | section_axiom s hs => balance [semantic, co_section_valid_l, co_regular_axiom_l]
     have regularTheory (s : Sentence) (hs : Il_regular_sentence_d.{u} s) : E'.SatisfiesSentence s := by
       have sat := co_small_sentence_collapse_l CM hw lim wθ layer reg wχ hC big outer map
         (Q := qB) (R := tB) (z := qB) (b := pB) (t := t₀) qf tf qf kC O'

@@ -1,5 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.IntrinsicAxiomCertificate
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicAxiomDecode
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxioms
 
 /-! # ZFC 固定公理与两类无界 schema 的数据解码 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
@@ -16,27 +16,45 @@ noncomputable def term (depth : Nat) : Tree → Option (Project.Term depth)
   | _ => none
 
 noncomputable def formula (depth : Nat) (tree : Tree) : Option (Project.Formula 1 depth) :=
-      match tree with
-      | .node 0 [] => some .falsum
-      | .node 1 [] => some .truth
-      | .node 2 [left, right] => do return .mem (← term depth left) (← term depth right)
-      | .node 3 [left, right] => do
-          return Project.Formula.extensionalEq (← term depth left) (← term depth right)
-      | .node 4 [body] => do return .neg (← formula depth body)
-      | .node 5 [left, right] => do
-          return .conj (← formula depth left) (← formula depth right)
-      | .node 6 [left, right] => do
-          return .disj (← formula depth left) (← formula depth right)
-      | .node 7 [left, right] => do
-          return .imp (← formula depth left) (← formula depth right)
-      | .node 8 [left, right] => do
-          return .iff (← formula depth left) (← formula depth right)
-      | .node 9 [body] => do return .forallE (← formula (depth + 1) body)
-      | .node 10 [body] => do return .existsE (← formula (depth + 1) body)
-      | .node 11 [left, right] => do
-          return Project.Formula.subset (← term depth left) (← term depth right)
-      | _ => none
-termination_by sizeOf tree
+  match tree with
+  | .node 0 xs => do
+    let [] := xs | none
+    return .falsum
+  | .node 1 xs => do
+    let [] := xs | none
+    return .truth
+  | .node 2 xs => do
+    let [left, right] := xs | none
+    return .mem (← term depth left) (← term depth right)
+  | .node 3 xs => do
+    let [left, right] := xs | none
+    return Project.Formula.extensionalEq (← term depth left) (← term depth right)
+  | .node 4 xs => do
+    let [body] := xs | none
+    return .neg (← formula depth body)
+  | .node 5 xs => do
+    let [left, right] := xs | none
+    return .conj (← formula depth left) (← formula depth right)
+  | .node 6 xs => do
+    let [left, right] := xs | none
+    return .disj (← formula depth left) (← formula depth right)
+  | .node 7 xs => do
+    let [left, right] := xs | none
+    return .imp (← formula depth left) (← formula depth right)
+  | .node 8 xs => do
+    let [left, right] := xs | none
+    return .iff (← formula depth left) (← formula depth right)
+  | .node 9 xs => do
+    let [body] := xs | none
+    return .forallE (← formula (depth + 1) body)
+  | .node 10 xs => do
+    let [body] := xs | none
+    return .existsE (← formula (depth + 1) body)
+  | .node 11 xs => do
+    let [left, right] := xs | none
+    return Project.Formula.subset (← term depth left) (← term depth right)
+  | _ => none
+termination_by structural tree
 
 noncomputable def unarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.UnarySchema parameterCount) := do
   let body ← formula (parameterCount + 1) tree
@@ -67,5 +85,5 @@ noncomputable def zfc_base_axiom_decode : Tree → Option ZFCAxiomCertificate
 
 /-- 完整支撑公理理论的可计算解码入口。 -/
 noncomputable def intrinsic_zfc_axiom_decode : AxiomDecoder intrinsic_zfc_axiom_presentation :=
-  AxiomDecoder.union zfc_base_axiom_decode intrinsic_proof_axiom_decode
+  AxiomDecoder.union zfc_base_axiom_decode SupportAxioms.intrinsic_proof.raw.decode
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

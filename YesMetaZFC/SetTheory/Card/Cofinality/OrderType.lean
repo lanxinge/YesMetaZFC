@@ -44,8 +44,7 @@ theorem exists_membershipWellOrderType_of_subsetOrdinal
     refine ⟨⟨hRelationOn.1, ?_⟩, ?_⟩
     · refine ⟨⟨?_, ?_⟩, ?_⟩
       · intro value hValue hSelf
-        exact hα.wellOrder.linear.irrefl
-          value (hCarrierSubset value hValue) ((hRelation value value).mp hSelf).2.2
+        balance [hα.wellOrder.linear.irrefl, hCarrierSubset, ((hRelation value value).mp hSelf).2.2]
       · intro left hLeft middle hMiddle right hRight
           hLeftMiddle hMiddleRight
         exact (hRelation left right).mpr

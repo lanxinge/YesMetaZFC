@@ -118,7 +118,7 @@ theorem co_lcoll_stationary_master_l {ω κ J B R b q H : M.Domain}
   have countY : E.CardinalLessOrEqual IE Y (e ω) := by
     obtain_dep ⟨_,hf⟩ := ZF.exists_inclusionInjection ZE IE ysub
     obtain_dep ⟨_,hi⟩ := small
-    exact ZF.exists_compositionInjection ZE IE hf (image_injection_l e ei ef hi)
+    balance [ZF.exists_compositionInjection, (image_injection_l e ei ef hi)]
   obtain_dep ⟨A,_,smallA,aeq⟩ := no_new_countable_l O Z g hw (lcoll_on_closed_l CM hw col).2.1 bg e ev ef ysub countY
   have exactA p : M.mem p A ↔ M.mem p X ∧ G p := by
     have ge : E.mem (e p) U ↔ G p := (ug (e p)).trans

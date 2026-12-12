@@ -88,22 +88,11 @@ private theorem atom_le (tag : Nat) (children : List Tree) :
     · simp [atom, h2, h11]
 
 theorem run_le (input : Tree) : ∀ output, run input = some output → treeValue input ≤ treeValue output := by
-  fun_induction run input
-  case case1 | case2 => intro output h; cases h; exact Nat.le_refl _
-  case case3 | case4 | case12 => intro output h; cases h; exact atom_le _ _
-  case case5 body ih | case10 body ih | case11 body ih =>
-    intro output h
-    obtain_dep ⟨decoded, hBody, hOut⟩ := Option.bind_eq_some_iff.mp h
-    cases hOut
-    exact node_mono _ (.cons (ih decoded hBody) .nil)
-  case case6 left right ihLeft ihRight | case7 left right ihLeft ihRight
-     | case8 left right ihLeft ihRight | case9 left right ihLeft ihRight =>
-    intro output h
-    obtain_dep ⟨a, hLeft, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨b, hRight, hOut⟩ := Option.bind_eq_some_iff.mp hRest
-    cases hOut
-    exact node_mono _ (.cons (ihLeft a hLeft) (.cons (ihRight b hRight) .nil))
-  case case13 => intro output h; cases h
+  refine run_induct (fun p x => treeValue p ≤ treeValue x) ?_ ?_ ?_ ?_ input
+  · exact fun _ _ => Nat.le_refl _
+  · exact fun k xs _ => atom_le k xs
+  · exact fun k _ _ _ hp => node_mono k (.cons hp .nil)
+  · exact fun k _ _ _ _ _ hl hr => node_mono k (.cons hl (.cons hr .nil))
 
 end YesMetaZFC.Automation.ObjectProjectQuotation
 end _merged_1_ObjectProjectQuotationBounds

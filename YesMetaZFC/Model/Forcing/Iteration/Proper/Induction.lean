@@ -34,7 +34,7 @@ theorem row_pr_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
     have heB := h.1.conditions.2.1.2 β B D hB hD
     have heR := h.1.relations.2.1.2 β R V hR hV
     subst B; subst R
-    exact row_pil_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.1.stages β D V hD hV)
+    balance [row_pil_id_l, ZF.modelsKP, h.1.stages]
   · intro τ p K hK hτ hτK hp
     obtain_dep ⟨γ, A, E, X, Q, x, p₀, α₀, B₀, R₀, hγβ, hNγ, hA, hc, ha, hE, _, he, hQ, hx,
       hα₀, _, hR₀, hxp₀, hpp₀, hLow, hv, hs, _, _, _, hbound⟩ :=
@@ -44,7 +44,7 @@ theorem row_pr_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
       · exact he.symm ▸ hβδ
       · have hγβ' := Structure.IsOrdinal.mem_of_properSubset hZFC.1 hc.1.1 hβ.1
           ⟨hγβ, fun hh => he (hZFC.1.eq_of_same_members γ β hh)⟩ (KP.difference_exists_d (ZF.modelsKP hZF) γ β)
-        exact h.1.conditions.1.transitive β hβδ γ hγβ'
+        balance [h.1.conditions.1.transitive]
     obtain_dep ⟨P, hP⟩ := (h.1.conditions.2.2 γ).mp hγδ
     obtain_dep ⟨T, hT⟩ := (h.1.relations.2.2 γ).mp hγδ
     obtain_dep ⟨F', G', hF, hG, _, hl⟩ := row_iteration_limit_l hZF hω hRule h hc.1 hP hT
@@ -89,7 +89,7 @@ theorem row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     have heB := h.1.conditions.2.1.2 α B D hB hD
     have heR := h.1.relations.2.1.2 α R V hR hV
     subst D; subst V
-    exact row_pil_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.1.stages α B R hB hR)
+    balance [row_pil_id_l, ZF.modelsKP, h.1.stages]
   let η : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
   let ψ : UnarySchema 4 := {
     code := closedₛ .imp (.mem .newest (.bound 1)) (row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
@@ -116,7 +116,7 @@ theorem row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
       have hξδ := (h.1.conditions.2.2 ξ).mpr ⟨D, hD⟩
       have hγδ := h.1.conditions.1.transitive ξ hξδ γ hξγ.predecessor_mem
       rcases h.1.conditions.1.wellOrder.linear.compare α hαδ ξ hξδ with he | ha | hξα
-      · exact same (hZFC.1.eq_of_same_members α ξ he) hB hR hD hV
+      · balance [same, (hZFC.1.eq_of_same_members α ξ he)]
       · have hαγ : M.MemberSubset α γ := by
           rcases (hξγ α).mp ha with ha | he
           · exact hγ.transitive.memberSubset ha

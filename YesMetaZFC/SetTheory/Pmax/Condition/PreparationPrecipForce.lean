@@ -193,7 +193,7 @@ theorem co_woodin_ma_hchi_data_l {ω κ η χ H Pη : M.Domain} (hw : M.IsOmega 
     · exact (Z.1.eq_of_same_members μ η eq) ▸ μχ
     · exact (rη.isCardinal.2 μ lt (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_inclusionInjection Z I (oη.transitive μ lt)) ημ)).elim
-    · exact reg.isCardinal.1.transitive μ μχ η gt
+    · balance [reg.isCardinal.1.transitive]
   have κχ := reg.isCardinal.1.transitive η ηχ κ κη
   obtain_dep ⟨Q,R,b,O,top,size,cut,data,hmem,_⟩ := co_woodin_ma_preparation_l CM hw hκ wd
   have ⟨qH,rH⟩ := hmem χ H reg ηχ layer
@@ -268,7 +268,7 @@ theorem co_preparation_precip_force_l {η χ H c S : M.Domain}
   have ac : α.FreeClosed :=
     ⟨co_levy_slice_data_m_freeClosed t (fun _ => rfl),co_precip_cut_extra_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩
   let φ := lr_rel_m co_prepared_precip_m (.bound 0) (fun i => .bound i.succ)
-  have closed : φ.FreeClosed := lr_rel_closed_l _ co_prepared_precip_closed_l _ _ rfl (fun _ => rfl)
+  have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_precip_closed_l]
   have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
   have valid (N : Structure.{u}) (CN : N.Models ZFC) (ZN : N.Models ZF) (σ : Env N 11)
       (ord : Cond_order_d N (σ.bound 5) (σ.bound 6) (σ.bound 5)) (premise : Formula.satisfies σ α)
@@ -293,8 +293,7 @@ theorem co_preparation_precip_force_l {η χ H c S : M.Domain}
     have ek : k = e (σ.bound 1) := gk.unique_l ord ZN g ⟨σ.bound 7,σ.bound 10,bu,cκ,ev _ _ cκ⟩
     have xw : ξ.bound 1 = w := (qval_unique_l (hx 1) (ev _ _ cw)).trans ew.symm
     have xk : ξ.bound 2 = k := (qval_unique_l (hx 2) (ev _ _ cκ)).trans ek.symm
-    have wo : E.IsOmega w := ew.symm ▸ image_omega_l (hEN := ZE.1) e ei ef ZN
-      (internal_foundation_l ord ZN g) hw (fun A => KP.difference_exists_d (ZF.modelsKP ZE) A (e (σ.bound 0)))
+    have wo : E.IsOmega w := ew.symm ▸ image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have wkχ : E.mem w (e (σ.bound 3)) := ew.symm ▸ (image_member_l e ei ef).mpr wχ
     have kY : E.mem k Y := xk ▸ (get _).mpr ⟨σ.bound 10,sκ,hx 2⟩
     obtain_dep ⟨P,pow,pY⟩ := co_precip_power_value_l CN ord g bu e ei ef ev hk budget Y rc.isLimitOrdinal layer

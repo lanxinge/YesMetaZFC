@@ -218,8 +218,7 @@ theorem cardinalLess_powerSet
     {source power : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) :
     ℳ.CardinalLess 𝕀 source power := by
   constructor
-  · exact exists_singletonInjectionToPowerSet
-      hZF 𝕀 hPower
+  · balance [exists_singletonInjectionToPowerSet]
   · rintro ⟨function, hBijection⟩
     exact
       not_surjectiveOnto_powerSet hZF 𝕀

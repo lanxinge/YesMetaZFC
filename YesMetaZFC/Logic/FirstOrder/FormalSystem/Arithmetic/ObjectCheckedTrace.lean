@@ -77,10 +77,7 @@ noncomputable def condition (rules : List Rule) (localCondition : FormulaTemplat
 @[simp] theorem condition_instantiateTop (rules : List Rule) (localCondition : FormulaTemplate.Unary)
     {free : SetContext} (point : SetOpenTerm free) :
     (condition rules localCondition (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop point =
-      condition rules localCondition point := by
-  exact ObjectTrace.condition_substituteMapped (step rules localCondition)
-    (ωₘ : SetTerm [SetSort.set] free) (.bvar .here)
-    (VariableSubstitution.instantiateTop point) VariableSubstitution.freeId
+      condition rules localCondition point := by balance [ObjectTrace.condition_substituteMapped]
 
 theorem transport {T : SetTheory} (rules : List Rule) (localCondition : FormulaTemplate.Unary)
     {free : SetContext} {Γ : Context signature free} {left right : SetOpenTerm free}
@@ -119,7 +116,7 @@ theorem accepted_rows (localCheck : Nat → Bool) (rules : List Rule) (rank : Na
     have smaller : rank (premise.eval values) < rank root := by
       rw [hHead]
       exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-    exact accepted_rows localCheck rules rank descending (premise.eval values) (hPremises premise hPremise)
+    balance [accepted_rows, premise.eval, hPremises]
   have gather : ∀ premises : List (Expr rule.arity),
       (∀ premise, premise ∈ premises → ∃ rows,
         premise.eval values ∈ rows ∧ ClosedRows rules rows ∧
@@ -187,7 +184,7 @@ theorem check_sound (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat 
   have smaller : rank (premise.eval values) < rank root := by
     rw [hHead]
     exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  exact check_sound localCheck rules rank descending meaning sound (premise.eval values) (hPremises premise hPremise)
+  balance [check_sound, premise.eval, hPremises]
 termination_by rank root
 decreasing_by assumption
 
@@ -210,7 +207,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     · obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows n hn
       rw [ObjectHorn.step_apply]
       apply anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩)
-      apply rule.positive C S.contains_successor n _ values hBound hHead hGuards
+      refine_balance [rule.positive C S.contains_successor]
       intro premise hPremise
       exact ObjectFiniteSet.member_intro S (List.mem_map.mpr
         ⟨premise.eval values, hPremises premise hPremise, rfl⟩)
@@ -234,7 +231,7 @@ theorem not_member {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSuppor
       apply anyOf_negative
       intro formula hFormula
       obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hFormula
-      apply rule.negative C A root trace
+      refine_balance [rule.negative]
       intro values hBound hHead hGuards
       have hExists : ∃ premise, premise ∈ rule.premises ∧
           check localTest.checked rules rank (premise.eval values) = false := by

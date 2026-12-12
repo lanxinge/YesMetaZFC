@@ -212,7 +212,7 @@ theorem nkpair_unique_l (hE : Extensional M) {B a b s t} (hs : Nkpair_d M B a b 
   have heq := npair_unique_l M hE hc he
   have hfq := npair_unique_l M hE hd hf
   subst e; subst f
-  exact npair_unique_l M hE hs ht
+  balance [npair_unique_l]
 
 theorem npair_name_weak_l (kp : M.Models KP) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
     (ht : Npair_d M B a b t) : Name_d M B t := by
@@ -226,13 +226,12 @@ theorem npair_name_weak_l (kp : M.Models KP) {B a b t} (ha : Name_d M B a) (hb :
   · exact ⟨b, p, hv, hbW, hp⟩
 
 theorem npair_name_l (hZF : M.Models ZF) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
-    (ht : Npair_d M B a b t) : Name_d M B t :=
-  npair_name_weak_l M (ZF.modelsKP hZF) ha hb ht
+    (ht : Npair_d M B a b t) : Name_d M B t := by balance [npair_name_weak_l, ZF.modelsKP]
 
 theorem nkpair_name_l (hZF : M.Models ZF) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
     (ht : Nkpair_d M B a b t) : Name_d M B t := by
   obtain_dep ⟨s, v, hs, hv, ht⟩ := ht
-  exact npair_name_l M hZF (npair_name_l M hZF ha ha hs) (npair_name_l M hZF ha hb hv) ht
+  balance [npair_name_l]
 
 theorem npair_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ t, Pair_d M t a b) {B a b t}
     (ht : Npair_d M B a b t) (s p) : Entry_d M s p t ↔ M.mem p B ∧ (s = a ∨ s = b) := by
@@ -258,7 +257,7 @@ theorem nkpair_components_l (hE : Extensional M) (hP : ∀ a b, ∃ t, Pair_d M 
     {B a b t p} (hp : M.mem p B) (ht : Name_d M B t) (h : Nkpair_d M B a b t) :
     Name_d M B a ∧ Name_d M B b := by
   obtain_dep ⟨s, v, _, hv, h⟩ := h
-  exact npair_components_l M hE hP hp (npair_components_l M hE hP hp ht h).2 hv
+  balance [npair_components_l, (npair_components_l M hE hP hp ht h).2]
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

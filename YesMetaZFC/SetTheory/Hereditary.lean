@@ -51,7 +51,7 @@ theorem h_exists_l (hZF : M.Models ZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H
   rw [hx]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := h
-  exact rk_transitive_bound_l I hZF hT.1 hκ hμ ht hV x hT.2.1
+  balance [rk_transitive_bound_l, hT.1, hT.2.1]
 
 theorem h_transitive_l (hZF : M.Models ZF) {κ H} (hH : H_d I κ H) : M.TransitiveSet H := by
   intro x hx y hy
@@ -78,8 +78,7 @@ theorem hmem_of_subset_l (hZF : M.Models ZF) {κ T μ D} (hκ : M.IsLimitOrdinal
     · exact (hκ.1.mem hν).transitive μ hμν i hi
     · exact (hZF.1.eq_of_same_members i μ hi).symm ▸ hμν
   obtain ⟨G, hG⟩ := exists_inclusionInjection hZF I hσν
-  exact hmem_of_transitive_l I hZF hSt ((hS D).mpr (Or.inr rfl)) hν
-    (exists_compositionInjection hZF I hF hG)
+  balance [hmem_of_transitive_l, ((hS D).mpr (Or.inr rfl)), exists_compositionInjection]
 
 /-- 极限指标下 H(κ) 对其元素的全部实际子集封闭；不要求强极限性。 -/
 theorem h_subsets_l (hZF : M.Models ZF) {κ H B} (hκ : M.IsLimitOrdinal κ)

@@ -68,6 +68,6 @@ theorem s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y : M.Domain}
   obtain ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (htB Y hZB)
   obtain ⟨H, hH⟩ := hf.pull_injection_l hKP hG
   obtain ⟨K, hK⟩ := hXκ
-  exact ZF.exists_compositionInjection hZF I hH hK
+  balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory

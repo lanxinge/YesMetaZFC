@@ -170,7 +170,7 @@ theorem v_relation_mem_l {δ V Y F : M.Domain} (hV : V_d I δ V)
     (hδ : M.IsLimitOrdinal δ) (hY : M.mem Y V)
     (bound : ∀ p, M.mem p F → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) : M.mem F V := by
   obtain_dep ⟨R, _, sub, cover⟩ := v_relation_data_l I hV hδ hY
-  exact sub F (cover F bound)
+  balance [sub, cover]
 
 theorem v_relations_mem_l {δ V Y T : M.Domain} (hV : V_d I δ V)
     (hδ : M.IsLimitOrdinal δ) (hY : M.mem Y V)

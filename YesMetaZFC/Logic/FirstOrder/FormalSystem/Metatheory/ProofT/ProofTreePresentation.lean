@@ -35,14 +35,11 @@ noncomputable def ofLocalTest {Traw Thilbert : SetTheory} {axioms : AxiomPresent
   condition_positive {proofCode} {formula} h := by
     change Derives Traw [] (ObjectProofTree.template localTest.condition (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
     rw [ObjectProofTree.template_apply]
-    exact ObjectCheckedTrace.transport ObjectProofTree.rules localTest.condition
-      (root_quote C proofCode formula)
-      (ObjectProofTree.positive C S hPower hInfinity localTest (localCheck decoder) hTest _ _ h)
+    balance [ObjectCheckedTrace.transport, root_quote, ObjectProofTree.positive]
   condition_negative {proofCode} {formula} h := by
     change Derives Traw [] (¬ₘ ObjectProofTree.template localTest.condition (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
     rw [ObjectProofTree.template_apply]
-    exact ObjectCheckedTrace.transport_negative ObjectProofTree.rules localTest.condition
-      (root_quote C proofCode formula)
-      (ObjectProofTree.negative C S.toArithmeticSupport localTest (localCheck decoder) hTest _ _ h)
+    balance [ObjectCheckedTrace.transport_negative, root_quote, ObjectProofTree.negative,
+      S.toArithmeticSupport]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ProofTreeCode

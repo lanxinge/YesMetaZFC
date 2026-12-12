@@ -143,7 +143,7 @@ theorem form_sat (R : F [s,s]) (p : Rule Δ) (r : VariableRenaming Δ Θ) (b : T
   induction p generalizing Θ with
   | atom φ =>
     change (φ.rename (.map VariableRenaming.id r)).satisfies η ↔ φ.satisfies (pull η r)
-    exact Formula.satisfies_rename η (.map VariableRenaming.id r) φ
+    balance [Formula.satisfies_rename]
   | call x =>
     rw [form, app₂_sat]
     change read R (b.eval η) ((x.renameFree r).eval η) ↔ read R (b.eval η) (x.eval (pull η r))
@@ -158,7 +158,7 @@ theorem form_sat (R : F [s,s]) (p : Rule Δ) (r : VariableRenaming Δ Θ) (b : T
     refine forall_congr' (fun a => ?_)
     have ht := lt_sat_m (η.pushFree a) (.fvar .here) ((n.renameFree r).weakenFree s)
     rw [Term.eval_weakenFree] at ht
-    have e : (n.renameFree r).eval η = n.eval (pull η r) := Term.eval_rename η (.map VariableRenaming.id r) n
+    have e : (n.renameFree r).eval η = n.eval (pull η r) := by balance [Term.eval_rename]
     exact imp_congr (ht.trans (Iff.of_eq (congrArg (lt_l a) e))) (by rw [hp, Term.eval_weakenFree, pull_lift])
 
 /-- 一条规则所需的证书可以统一放到一个内部界下。 -/
@@ -197,7 +197,7 @@ theorem support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R : F [s,s])
     obtain_dep ⟨c,e,hc⟩ := hb x hx (by
       obtain_dep ⟨c,hc⟩ := hp _ (t x hx)
       exact ⟨c,(hs x c).mpr hc⟩)
-    exact p.mono (up (lt_le_m (PA.qf_models_m h) e)) _ ((hs x c).mp hc)
+    balance [p.mono, ((hs x c).mp hc), up, lt_le_m, PA.qf_models_m]
 
 end Rule
 end YesMetaZFC.Model.Arithmetic.PA.FiniteClosure

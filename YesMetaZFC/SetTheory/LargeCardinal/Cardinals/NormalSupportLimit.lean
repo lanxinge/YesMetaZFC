@@ -103,7 +103,7 @@ theorem nm_support_collapse_height_l {ω κ ℓ U X : M.Domain} (hw : M.IsOmega 
   have ox := nm_ordinal_image_l hZFC hw hκ wκ hℓ measure space funs terms edge yt fg onto mem tx (fun p x => ord a t p x at₀)
   rcases (hℓ.mem ha).trichotomy Z.1 ox (KP.difference_exists_d kp) (KP.intersection_exists_d kp a x) with eq | lt | gt
   · exact (Z.1.eq_of_same_members a x eq).symm ▸ hx
-  · exact yt x hx a lt
+  · balance [yt]
   · exact (bound a x ax gt).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal

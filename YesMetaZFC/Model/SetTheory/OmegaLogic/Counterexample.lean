@@ -15,8 +15,7 @@ private theorem ol_failure_body_closed_l : (Definitional.Formula.neg ol_sentence
 private theorem ol_force_failure_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α a : Term n) :
     Formula.satisfies ρ (ol_force_m (.neg ol_sentence_body_m) B R z p ω α a) ↔
       Ol_force_d (.neg ol_sentence_body_m) (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ)
-        (ω.eval ρ) (α.eval ρ) (a.eval ρ) :=
-  ol_force_sat_l (.neg ol_sentence_body_m) ol_failure_body_closed_l hE ρ B R z p ω α a
+        (ω.eval ρ) (α.eval ρ) (a.eval ρ) := by balance [ol_force_sat_l, ol_failure_body_closed_l]
 
 @[simp] private theorem ol_force_failure_closed_l {n} (B R z p ω α a : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hp : p.freeSupport = [])

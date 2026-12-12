@@ -243,8 +243,8 @@ theorem id_generic_normal_l (hZF : M.Models ZF) {κ J Q R A r : M.Domain}
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
     (hU : Generic_d M Q R Q U) (hUA : U A)
     (hr : Fn0_d A κ r) (hreg : ∀ a b, M.mem a A → Rd_entry_d a b r → M.mem b a) :
-    ∃ b B, M.mem b κ ∧ U B ∧ M.MemberSubset B A ∧ ∀ a, M.mem a B → Rd_entry_d a b r :=
-  id_generic_normal_kp_l (ZF.modelsKP hZF) hNorm hQ hR hU hUA hr hreg
+    ∃ b B, M.mem b κ ∧ U B ∧ M.MemberSubset B A ∧ ∀ a, M.mem a B → Rd_entry_d a b r := by
+  balance [id_generic_normal_kp_l, ZF.modelsKP]
 
 end PureZF
 

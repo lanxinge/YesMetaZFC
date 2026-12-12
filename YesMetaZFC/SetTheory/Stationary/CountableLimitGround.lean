@@ -73,7 +73,7 @@ theorem cr_ground_copy_l (s : Cr_stage_m Z ω η) {T : M.Domain}
   have ext : Mc_ext_d A := by
     intro x hx y hy same
     apply Subtype.ext
-    apply cr_to_high_injective_l Z h.order h.generic ω η
+    refine_balance [cr_to_high_injective_l]
     have xp := (cr_to_high_member_l Z h.order h.generic ω η x.val p).mpr hx
     have yp := (cr_to_high_member_l Z h.order h.generic ω η y.val p).mpr hy
     apply ft_seed_extensional_l hZFC h.omega h.rank h.order h.generic (Ft_carrier_d.refines_l _ h.carrier) seed transT _ (eq.symm ▸ xp) _ (eq.symm ▸ yp)

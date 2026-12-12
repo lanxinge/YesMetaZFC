@@ -61,12 +61,12 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
       obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
       obtain_dep ⟨U, hU, hP⟩ := (read β P).mp hp
       exact ⟨β, U, hβ, hU, (hP x).mp hx⟩⟩
-  apply small_union_l I hZFC hω hr hωδ ha hB union
+  refine_balance [small_union_l]
   intro P hp
   obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
   obtain_dep ⟨U, hU, hP⟩ := (read β P).mp hp
   obtain_dep ⟨μ, hμ, hu⟩ := (sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU
-  exact ZF.strong_power_bound_l I hZF hs hμ hu hP
+  balance [ZF.strong_power_bound_l]
 
 /-- 不可达秩层的每个元素都有严格较小的基数界。 -/
 theorem inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC : M.Models ZFC) {ω δ V A : M.Domain}
@@ -88,8 +88,8 @@ theorem inaccessible_hereditary_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
   · intro hx
     obtain_dep ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
     obtain_dep ⟨μ, hμ, hw⟩ := inaccessible_level_small_l I hZFC hω hωδ hr hs hα hW
-    exact ZF.hmem_of_transitive_l I hZF (v_transitive_l I hW) hx hμ hw
+    balance [ZF.hmem_of_transitive_l, v_transitive_l]
   · rintro ⟨T, μ, ht, hμ, htμ⟩
-    exact ZF.rk_transitive_bound_l I hZF ht.1 hr.isCardinal hμ htμ hV x ht.2.1
+    balance [ZF.rk_transitive_bound_l, ht.1, hr.isCardinal, ht.2.1]
 
 end YesMetaZFC.SetTheory.ZFC

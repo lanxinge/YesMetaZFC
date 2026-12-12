@@ -83,7 +83,7 @@ theorem sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : 
           exact ⟨hid, hjd⟩
       · refine ⟨b, hb, fun r i j hr hc => ?_⟩
         rcases (hs r).mp hr with hr | hr
-        · exact hbound r i j hr hc
+        · balance [hbound]
         · have he := hZF.1.eq_of_same_members r m hr
           subst r
           obtain_dep ⟨c, _, _, hc, _⟩ := hc
@@ -123,7 +123,7 @@ theorem ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
       Formula.satisfies_iff_iff, senv_agree_sat_l I, ssat_sat_l I hZF.1]
     rfl
   suffices hh : φ.denote ρ r from (hφ r).mp hh f hf g hg ha
-  apply sfm_induction_l I hZF hF φ ρ ?_ hr
+  refine_balance [sfm_induction_l]
   intro r hr ih
   apply (hφ r).mpr
   intro f hf g hg ha

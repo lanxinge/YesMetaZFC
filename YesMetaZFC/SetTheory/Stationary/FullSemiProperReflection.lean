@@ -189,8 +189,7 @@ theorem fsp_bad_native_l (w k K U E Z : (𝒩).Domain)
   intro elem
   apply and_congr_left
   intro _
-  exact fsp_small_native_l hZF trans nn native limit rank cover k Z hkV
-    (v_subset_mem_l I rank hUV (elem.subset_l I))
+  balance [fsp_small_native_l, v_subset_mem_l, elem.subset_l]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_FullSemiProper
@@ -400,7 +399,7 @@ theorem ft_woodin_semiproper_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨κ,K,A,hκ,meas,rK,haK,family⟩ := ft_woodin_rows_l C hw wd rank ha rows
   have original := wd
   obtain_dep ⟨w,_,ho,hwδ,reg,_,_,_⟩ := wd
-  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨ho.2 ω hw.1 x,hw.2 w ho.1 x⟩)
+  have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   let Q := ZF.modelsKP Z
   have lim := reg.isLimitOrdinal

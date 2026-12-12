@@ -200,7 +200,7 @@ theorem cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V C 
       exact (ur t s).mpr ⟨oη.transitive s hs t ts,hs,.inr ts⟩
     · intro t f tf x y xy
       rcases (lr t t f).mp tf with tf | ⟨eq,⟨_,rfl⟩ | tf⟩
-      · exact diagonal t f tf x y xy
+      · balance [diagonal]
       · exact ((er x y).mp xy).2
       · exact (no (eq ▸ (incoming.common.2 t).mpr ⟨f,tf⟩)).elim
     · intro t k tk

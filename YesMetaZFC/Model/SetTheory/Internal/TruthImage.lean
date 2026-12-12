@@ -33,7 +33,7 @@ theorem image_sfm_node_l (hM : M.Models KP) (hN : N.Models KP) (ω r c : M.Domai
       obtain ⟨a,ha,rfl⟩ := (full A i).mp hi
       obtain ⟨b,hb,rfl⟩ := (full B j).mp hj
       exact ⟨a,b,(image_sop_l e inj full hM hN k c a b).mpr h,ha,hb⟩
-  exact or_congr (op 0 ω ω) (or_congr (op 1 ω ω) (or_congr (op 2 r r) (op 3 ω r)))
+  balance [or_congr, op]
 
 omit inj full in
 theorem sfm_letter_function_l {M : Structure.{u}} (K : M.Models KP) {ω n F P Q : M.Domain}
@@ -79,8 +79,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN
 
 theorem image_sfm_l {ω n F : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) :
-    Sfm_d I ω n F ↔ Sfm_d J (e ω) (e n) (e F) :=
-  image_sfm_kp_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) hw hw'
+    Sfm_d I ω n F ↔ Sfm_d J (e ω) (e n) (e F) := by balance [image_sfm_kp_l]
 
 /-- 任意目标内部有限程序连同其精确长度回拉，未假定目标程序预先来自源。 -/
 theorem image_sfm_pull_l {ω : M.Domain} {n F : N.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))

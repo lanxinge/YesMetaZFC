@@ -142,15 +142,6 @@ structure Eo_image_d (J : kpair_convention_l.Interpretation M) (ω κ L X F j B 
   coordinates : Ec_source_d J ω κ L X F → Ea_atoms_d ω κ L F → En_source_d ω κ L X F →
     ∀ u a f, M.mem u A → KPair_d M u a f → (∀ s x, Rd_entry_d s x f → s = x) → Rd_entry_d u a e
 
-include hZF in
-private theorem er_ordinal_bound_mem_l {L θ Y : M.Domain} (hl : M.IsOrdinal L) (ht : M.IsOrdinal θ)
-    (le : M.MemberSubset L θ) (trans : M.TransitiveSet Y) (hθ : M.mem θ Y) : M.mem L Y := by
-  rcases hl.trichotomy hZF.1 ht (KP.difference_exists_d (ZF.modelsKP hZF))
-    (KP.intersection_exists_d (ZF.modelsKP hZF) L θ) with eq | lt | gt
-  · exact (hZF.1.eq_of_same_members L θ eq).symm ▸ hθ
-  · exact trans θ hθ L lt
-  · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) θ (le θ gt)).elim
-
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "Jp" => kp_pair_l (ZF.modelsKP hZ)
@@ -168,7 +159,7 @@ theorem It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ : M.Domain}
   have hj := ultra.elementary_l hZ hm.1 hn.1
   obtain_dep ⟨above, regular, strong⟩ := sc_v_inaccessible_up_l (ZF.modelsKP hZ) height rank card
   have hLX := strength.2.2.1
-  have hLN := er_ordinal_bound_mem_l hZ regular.isCardinal.1
+  have hLN := KP.ordinal_mem_transitive_of_subset_l (ZF.modelsKP hZ) regular.isCardinal.1
     (hj.ordinal_l hZ source.omega source.transitive nt hm hn hκθ ord) bound nt
     (hj.1.1.output_mem_of_pairMember hκθ)
   have theory := source.theory.map_l Jp hZ source.omega hm.1 hn.1 hj
@@ -225,7 +216,7 @@ theorem It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B : M.Domain
   have yt := rankY.transitive_l nt hYN
   have hθY := (hj.member_l Jp hZ source.omega hm hn hκθ hBY).mp hκB
   have hl := (sc_v_inaccessible_up_l (ZF.modelsKP hZ) height rank card).2.1.isLimitOrdinal
-  have hLY := er_ordinal_bound_mem_l hZ hl.1
+  have hLY := KP.ordinal_mem_transitive_of_subset_l (ZF.modelsKP hZ) hl.1
     (hj.ordinal_l hZ source.omega source.transitive nt hm hn hκθ ord) bound yt hθY
   obtain_dep ⟨hWY, rankWY⟩ := rankY.rank_l hZ nt hYN limitY hLY hWN rankWN
   have sizesY := sizes.rank_l hZ nt hYN rankY limitY hLY
@@ -259,8 +250,7 @@ theorem It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B : M.Domain
       exact hj.rank_fixed_l hZ source.omega source.transitive nt hm hn hκθ critical.fixed
         (source.transitive W level.member P hPW) px (nt W hWN P hPW) pn
     · intro coherent atoms normal u a f hu pair id
-      exact owned.identity_l hZFC source family coherent atoms normal ord.transitive hl.1.transitive
-        hm hn ultra hBX transB hu pair id
+      balance [owned.identity_l, ord.transitive, hl.1.transitive]
   -- 同一有界像包含支撑以下的全部子集；原超幂缺失的子集也不可能落入它。
   have es := strength.realize_l hZ source family hm hn ultra ord.transitive hκθ bound
   have exactness : Es_strength_d X L Y := by
@@ -442,7 +432,7 @@ private theorem eo_result_sat_l (hKP : M.Models KP) (ρ : Env M 16) :
   intro seq
   refine exists_congr fun W => exists_congr fun Y => exists_congr fun A =>
     exists_congr fun Q => exists_congr fun e => ?_
-  exact eo_owned_sat_l hKP _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ seq
+  balance [eo_owned_sat_l]
 
 theorem eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) eo_kernel_m := by
@@ -615,7 +605,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
   refine_pack ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', p₀,
     finite, oc, carrier₀, hβU₀, hβX, nativeTrans, products, length, system, diagram, limit, next, targetTheory, targetCollection,
     elementary, embed, root, constants, agreement, payload, active, nextTheory, rootGraph, ?_⟩
-  have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω mx model ex
+  have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have parentTheory := theory.map_l I hZF hω mx model hq
   obtain_dep ⟨D₁, Γ₁, s, v, t, nodes, carrier, sf, nativeGraph, vf, values, decode, _, _, ft, poolGraph, image, pred, compare⟩ :=
     ownerLocal.raw_present_l hZF hω model ext parentTheory nx hN U₀ w ξ ℓ e numbers finite carrier₀ oc
@@ -638,7 +628,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
       (v_subset_mem_l KpN hu (KP.v_ordinal_subset_l hN hu a ha) sub)) exactness
   have parentCollection := (sc_collection_iff_l I hZF hω mx model
     (ex.native_l I mx.2.1) (ext.native_l I model.2.1) hq).mp collection
-  have nextExt : Rf_ext_d I C W := embed.extensional_l hZF hω model next ext
+  have nextExt : Rf_ext_d I C W := by balance [embed.extensional_l hZF]
   obtain_dep ⟨targetRank, targetClosed, targetSmall⟩ :=
     rr_native_rank_l hZF nx next.2.1 hN (nextExt.native_l I next.2.1) Y' ℓ U yt carrier ft image pred closedH
       hℓY hUY hℓl hUH rankYU small
@@ -708,7 +698,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
     have old := (images.constants x y hx).mpr hxy
     have lift E (hbE : Rd_entry_d b E j) : Rd_entry_d y.val E t := by
       obtain_dep ⟨a, D₀, f, ff, fc, fv⟩ := constants b E hbE
-      exact compare x y b E a D₀ f old hxb ff fc fv
+      balance [compare]
     refine ⟨fun hyE => ?_, lift E⟩
     obtain_dep ⟨E', _, hbE'⟩ := embed.1.1.2.2 b (fk.1.output_mem_of_pairMember hxb)
     exact ft.1.1.2 y.val E' E (lift E' hbE') hyE ▸ hbE'
@@ -1151,10 +1141,7 @@ theorem It_local_d.raw_rank_source_l {ω c₁ N S₀ : M.Domain}
   have rule (ρ : Env N₀ 0) : Formula.satisfies ρ eo_kernel_m :=
     (Formula.closed_env_l eo_kernel_m eo_kernel_closed_l (funext fun i => Fin.elim0 i)).mp
       (eo_kernel_true_l ground ρ.free)
-  exact loc.raw_rank_cut_l hZFC hω root.ext root.model (root.theory_l hZF hω) (root.collection_l hZF hω)
-    model hq owner nx hN rule U₀ w ξ L F α β X' K' R' δ cN dN N' T' jN θ
-    numbers finite products carrier oc fk image pred closed small hβ hκ source rank height
-    mx my ultra card strong critical bound hαL ha rankB
+  balance [loc.raw_rank_cut_l, (root.theory_l hZF hω), (root.collection_l hZF hω), root.ext, root.model]
 
 /-- 扩展器施加到自身所属原模型时，实际秩切片的恒等图供应全部施加条件。 -/
 theorem It_local_d.raw_self_l {ω c₁ N S₀ : M.Domain}

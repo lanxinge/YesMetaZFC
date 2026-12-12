@@ -115,15 +115,14 @@ theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega
   let τ' : Env N 5 := ⟨fun i => [u,B₀,s,l,D₀].get i,fun _ => u⟩
   have images : ∀ i, Ft_image_d Z order generic (σ'.bound i) (τ'.bound i) :=
     Fin.cases iu (Fin.cases iv (Fin.cases is (Fin.cases il (Fin.cases iD (fun i => Fin.elim0 i)))))
-  have closed : ψ.FreeClosed := ct_sharp_family_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have closed : ψ.FreeClosed := by balance [ct_sharp_family_m_freeClosed, Eq.refl]
   have fN : ∀ α, N.mem α l → N.mem u α → N.IsRegularCardinal L α → N.mem s α → Cr_sharp_club_d ZN u B₀ α D₀ :=
     (ct_sharp_family_sat_l ZN τ' ..).mp ((ft_project_elementary_l zC hw rank
       (Ct_carrier_d.refines_l I carrier) order generic ψ closed σ' τ' images).mpr
       ((ct_sharp_family_sat_l Z σ' ..).mpr (fun δ hδ hwδ reg hμδ => (family δ hδ hwδ reg hμδ).1)))
   have sharp := (fN h hl uh regH sh).image_l ZN ZE π pi pf
   rw [uE,real,hE] at sharp
-  have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z generic) hw
-    (fun T => KP.difference_exists_d (ZF.modelsKP ZE) T (e ω))
+  have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   exact_pack ⟨e,ei,ef,ground,π,pi,pf,copies,D₀,B₁,iD,⟨wE,b₁⟩,sharp⟩
 
 end YesMetaZFC.SetTheory.Stationary

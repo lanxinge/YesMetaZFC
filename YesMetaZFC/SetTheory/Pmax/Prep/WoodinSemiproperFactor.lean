@@ -131,8 +131,8 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hξV : M.mem ξ V_δ := ZF.v_ordinal_mem_l I hZF hVδ hξδ
     have hγV : M.mem γ V_δ := ZF.v_ordinal_mem_l I hZF hVδ hγδ
     have hyV : M.mem y V_δ := ZF.v_ordinal_mem_l I hZF hVδ hyδ
-    have huV : M.mem u V_δ := ZFC.h_kpair_l hZFC hω hReg hωδ hHδ hKu hξV hγV
-    exact ZFC.h_kpair_l hZFC hω hReg hωδ hHδ hKw huV hyV
+    have huV : M.mem u V_δ := by balance [ZFC.h_kpair_l]
+    balance [ZFC.h_kpair_l]
   refine ⟨hPart1, fun α J B_J R_J hαδ hJα hCol => ?_⟩
   have hαV : M.mem α V_δ := ZF.v_ordinal_mem_l I hZF hVδ hαδ
   have hκV : M.mem κ V_δ := ZF.v_ordinal_mem_l I hZF hVδ hκδ
@@ -140,11 +140,11 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hUα_sub : M.MemberSubset U_α α := fun y hy => by
     obtain_dep ⟨ξ, hξα, hyξ⟩ := (hUα y).mp hy
     exact (hReg.isCardinal.1.mem hαδ).transitive ξ hξα y hyξ
-  have hUαV : M.mem U_α V_δ := v_subset_mem_l I hVδ hαV hUα_sub
+  have hUαV : M.mem U_α V_δ := by balance [v_subset_mem_l]
   obtain_dep ⟨AxK, hAxK⟩ := ZF.exists_cartesianProduct hZF I α κ
-  have hAxKV : M.mem AxK V_δ := ZFC.h_product_l hZFC hω hReg hωδ hHδ hαV hκV hAxK
+  have hAxKV : M.mem AxK V_δ := by balance [ZFC.h_product_l]
   obtain_dep ⟨Prod, hProd⟩ := ZF.exists_cartesianProduct hZF I AxK U_α
-  have hProdV : M.mem Prod V_δ := ZFC.h_product_l hZFC hω hReg hωδ hHδ hAxKV hUαV hProd
+  have hProdV : M.mem Prod V_δ := by balance [ZFC.h_product_l]
   obtain_dep ⟨P_prod, hPprod⟩ := ZF.exists_powerSet hZF Prod
   have hPprodV : M.mem P_prod V_δ := v_power_mem_l I hVδ hReg.isLimitOrdinal hProdV hPprod
   have hBV : M.mem B_J V_δ := v_subset_mem_l I hVδ hPprodV fun p hp => (hPprod p).mpr fun w hw => by
@@ -157,7 +157,7 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hyU : M.mem y U_α := (hUα y).mpr ⟨ξ, hξα, hy⟩
     exact (hProd w).mpr ⟨u, huAxK, y, hyU, (fac_kpair_iff_l hZF.1 I w u y).mpr hKw⟩
   obtain_dep ⟨BxB, hBxB⟩ := ZF.exists_cartesianProduct hZF I B_J B_J
-  have hBxBV : M.mem BxB V_δ := ZFC.h_product_l hZFC hω hReg hωδ hHδ hBV hBV hBxB
+  have hBxBV : M.mem BxB V_δ := by balance [ZFC.h_product_l]
   have hRV : M.mem R_J V_δ := v_subset_mem_l I hVδ hBxBV fun v hv => by
     obtain_dep ⟨p, q, hKv⟩ := hCol.2.1 v hv
     obtain_dep ⟨hp, hq, _⟩ := (hCol.2.2 p q).mp ⟨v, hKv, hv⟩
@@ -393,9 +393,7 @@ theorem lcoll_factor_nice_family_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   intro G_δ G_α hGδ hGα hAgree _ b_δ hbδ e_δ hv_δ b_α hbα e_α hi_α he_α hv_α E_T hET φ hφMem hφInj hφSurj
     e_T hi_T he_T hGrd ξ τ y_δ y_α hξ hEnt hyδ hyα
   have hτName := lcoll_nice_sub_name_l hZF he₀Bα (hNice ξ τ hξ hEnt)
-  have hEq : φ y_δ = e_T y_α :=
-    lcoll_factor_name_l hZFC hSub hColδ hColα hGδ hGα hAgree hbδ e_δ hv_δ
-      hbα e_α hi_α he_α hv_α hET φ hφMem hφInj hφSurj e_T hi_T he_T hGrd hτName hyδ hyα
+  have hEq : φ y_δ = e_T y_α := by balance [lcoll_factor_name_l]
   refine ⟨hEq, fun η _ => ?_⟩
   constructor
   · intro hη

@@ -83,7 +83,7 @@ noncomputable def pushBlock {M : Structure.{0, 0, 0, x} τ} {bound free sorts : 
   congr 1
   apply Env.ext
   · intro sort entry
-    exact pushBlock_skip env values entry
+    balance [pushBlock_skip]
   · intro sort entry
     exact pushBlock_free env values entry
 

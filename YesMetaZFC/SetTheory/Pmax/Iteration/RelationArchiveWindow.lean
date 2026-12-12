@@ -181,7 +181,7 @@ theorem il_bad_window_archive_iff_l
   constructor
   · intro archive
     obtain_dep ⟨B,p,w,_,_,_,_,_,cols,agree⟩ := il_param_archive_collapse_l kp (ZF.separates_l Z) archive
-    exact il_bad_cols_window_l Z hw src kx prod ops codes w cols agree
+    balance [il_bad_cols_window_l]
   · rintro ⟨T,Q,G,H,b,Y,S,j,y,f,diag,linear,zα,empty,root,steps,limits,end',ij,ib,dst,ay,bad⟩
     let w := il_archive_window_slots_m ω L C α z κ J i a c
     have ωA := fixed (1,ω) (by simp [il_archive_window_slots_m])
@@ -198,7 +198,7 @@ theorem il_bad_window_archive_iff_l
     have sizeA : M.CardinalLessOrEqual I A ω := ⟨g,countA⟩
     have size {B} (h : M.MemberSubset B A) : M.CardinalLessOrEqual I B ω := by
       obtain_dep ⟨l,inc⟩ := ZF.exists_inclusionInjection Z I h
-      exact ZF.exists_compositionInjection Z I inc countA
+      balance [ZF.exists_compositionInjection Z]
     exact il_bad_window_param_archive_l ZC hw diag linear zα empty root src κX JX kx th un steps limits
       (size (ref.transitive α αA)) (size (ref.transitive X xA)) prod ops codes end' ij ib dst ay bad
       lim rV (trV A aV ω ωA) (trV A aV L lA) (trV A aV C cA) (trV A aV α αA) (trV A aV c rA)

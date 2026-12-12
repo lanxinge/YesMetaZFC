@@ -26,6 +26,6 @@ theorem allOf_negative_of_member {T : SetTheory} {free : SetContext} {Γ : Conte
 @[simp] theorem condition_substituteMapped (rules : List Rule) {sb sf tb tf : SetContext} (row : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition rules row).substituteMapped bs fs = condition rules (row.substituteMapped bs fs) := by
-  exact ObjectTrace.condition_substituteMapped (step rules) (ωₘ : SetTerm sb sf) row bs fs
+  balance [ObjectTrace.condition_substituteMapped]
 
 end YesMetaZFC.Automation.ObjectHorn

@@ -47,7 +47,7 @@ private theorem finite_exponentiation_addition_value
     Metatheory.Derives.equality_symm
       (standard_sequence_finite_numeral_addition
         S (base ^ exponent) addend)
-  exact Metatheory.Derives.equality_trans hPowerCongr hAddition
+  balance [Metatheory.Derives.equality_trans]
 
 private theorem finite_nested_square_add_value
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
@@ -104,7 +104,7 @@ private theorem finite_numeral_not_mem_of_not_lt
     FirstOrder.Derives.context_weaken
       (Γ := ([] : Context signature [])) (Δ := Δ)
       (by simp [Δ]) hNotEquality
-  exact FirstOrder.Derives.neg_elim hEquality hNotEqualityAt
+  balance [FirstOrder.Derives.neg_elim]
 
 private theorem finite_natural_leq_not_of_gt
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
@@ -142,11 +142,9 @@ private theorem finite_natural_leq_not_of_gt
     have hMember : member :: [condition] ⊢ₘ[T] member :=
       FirstOrder.Derives.assumption (by simp)
     have hNotMember := finite_numeral_not_mem_of_not_lt S right left (by omega)
-    exact FirstOrder.Derives.neg_elim hMember <|
-      FirstOrder.Derives.context_weaken
-        (Γ := ([] : Context signature []))
-        (Δ := member :: [condition]) (by simp)
-        hNotMember
+    balance [FirstOrder.Derives.neg_elim,
+      FirstOrder.Derives.context_weaken (Γ := ([] : Context signature []))
+        (Δ := member :: [condition]) (by simp)]
 
 /-- 两个标准 numeral 的 Gödel 配数值在对象层可直接计算。 -/
 theorem finite_numeral_godel_pair_value

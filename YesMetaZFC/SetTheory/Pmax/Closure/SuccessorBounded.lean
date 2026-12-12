@@ -339,19 +339,16 @@ theorem cl_successor_ordinal_extension_l {ω c X R κ J H a Y S j ζ F : M.Domai
       change z ∈ y.val
       exact e ▸ (show a x ∈ y.val from h)
   have θord : E.IsOrdinal θ := by
-    have image : A.IsOrdinal (i ζ) := image_ordinal_l (N := A) i (ground_map_injective_l M wf Z.1)
-      (ground_map_full_l M wf) Z.1 SG_set.foundation oz
+    have image : A.IsOrdinal (i ζ) := by
+      balance [image_ordinal_l, ground_map_injective_l, Z.1, ground_map_full_l, SG_set.foundation]
     have now : A.IsOrdinal (a θ) := by
       change A.IsOrdinal θ.val
       rw [exactθ]
       exact image
-    let ρ : Env E 1 := ⟨fun _ => θ,fun _ => θ⟩
     have kA := ZF.modelsKP (ZFC.models_zf_l sg_project_zfc)
-    exact (KP.ord0_sat_l kE ρ .newest).mp ((delta0_image_l a (fun _ _ h => Subtype.ext h) afull
-      (KP.ord0_delta_l (.newest : Term 1)) ρ).mpr ((KP.ord0_sat_l kA (image_env_l a ρ) .newest).mpr now))
+    exact (image_ordinal_kp_iff_l a (fun _ _ h => Subtype.ext h) afull kE kA).mpr now
   obtain_dep ⟨α,_,eα⟩ := reflect θ θord
-  have ground : ground_map_l L wfL α = i α.val :=
-    weak_ground_value_image_l wfL wf l (smem_full_l I src tr) α
+  have ground : ground_map_l L wfL α = i α.val := by balance [weak_ground_value_image_l, smem_full_l]
   have eq : α.val = ζ := ground_map_injective_l M wf Z.1
     (ground.symm.trans ((old α).symm.trans ((congrArg (fun x : E.Domain => x.val) eα).trans exactθ)))
   have collapse : Wc_map_d (e C) D θ G := ⟨tθ,gf,fun y hy => ((ran y).mp hy).imp

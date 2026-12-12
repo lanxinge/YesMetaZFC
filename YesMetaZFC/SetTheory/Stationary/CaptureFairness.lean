@@ -169,7 +169,7 @@ theorem Cs_run_d.union_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
   refine ⟨A,U,union,fun X => (sep X).trans ((and_congr_right fun _ => sat X).trans ?_)⟩
   refine ⟨And.right,fun h => ⟨?_,h⟩⟩
   obtain_dep ⟨i,r,v,hr,rv,rfl⟩ := h
-  exact Internal.Rt_tuple_d.members_l rv trans (trans Q hQT r (run.function.output_mem_of_pairMember hr)) k
+  balance [Internal.Rt_tuple_d.members_l, trans, run.function.output_mem_of_pairMember]
 
 /-- 每个旧阶段的保护交迹与最终并壳的交迹完全相等。 -/
 theorem Cs_run_d.protect_l (hZF : M.Models ZF) {ω V H F g Q A U : M.Domain}

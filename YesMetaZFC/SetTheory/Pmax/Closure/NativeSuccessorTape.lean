@@ -63,7 +63,7 @@ theorem cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U : 
   have higher t δ (tδ : Rd_entry_d t δ (v 4)) : M.mem δ β := by
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,hH,dH,_,_,_,_,strict⟩ := run
     rcases (len t).mp ((dH t).mpr ⟨δ,tδ⟩) with tk | eq
-    · exact ord.transitive (w 0) lt δ (strict t k δ (w 0) tk tδ old.1)
+    · balance [ord.transitive, w, strict, old.1]
     · have tk := K.1.eq_of_same_members t k eq
       exact (hH.2 k δ (w 0) (tk ▸ tδ) old.1).symm ▸ lt
   obtain_dep ⟨η,T,Q,A,D,B,L,P,p,hη,run',pre,read,last,tag⟩ :=

@@ -186,13 +186,7 @@ theorem fixed_row_instance
       ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
         certificate_payload_bound
           fixed_certificate_sequence (numₘ(index)) (numₘ(row.1)) := by
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_right_iff_of_equality
-        (numₘ(row.1))
-        (Sₘ(fixed_certificate_sequence ·ₘ numₘ(index)))
-        (Sₘ(numₘ(ProofCode.godel_pair_value 1 row.1)))
-        hSuccessorValue)
-      hPayloadNumeral
+    balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality]
   have hCondition :
       ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
         checked_verifier.condition

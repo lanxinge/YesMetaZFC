@@ -203,6 +203,6 @@ theorem Vr_d.kpair_mem_l {Z α V x y p : M.Domain} (hZ : M.TransitiveSet Z)
   have htZ := hZ p hpZ t ((hp t).mpr (Or.inr rfl))
   have hsV := hv.pair_mem_l hZF hZ hV hα hx hx hsZ
     (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩)
-  exact hv.pair_mem_l hZF hZ hV hα hsV (hv.pair_mem_l hZF hZ hV hα hx hy htZ ht) hpZ hp
+  balance [hv.pair_mem_l]
 
 end YesMetaZFC.SetTheory

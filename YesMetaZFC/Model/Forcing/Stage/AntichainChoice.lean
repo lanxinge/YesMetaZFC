@@ -33,7 +33,7 @@ theorem ac_pick_unique_l {B R z E F a b : M.Domain} (fn : M.IsSetFunction I E)
   obtain_dep ⟨j,hj,jb,_⟩ := hb
   have eq := hZF.1.eq_of_same_members i j (fun k => (hi k).trans (hj k).symm)
   subst j
-  exact fn.2 i a b ia jb
+  balance [fn.2]
 
 /-- 只给定实际内部枚举时，ZF 已足以完成贪心反链构造。 -/
 theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
@@ -113,6 +113,6 @@ theorem antichain_subset_l (hZFC : M.Models ZFC) {B R z : M.Domain} (O : Cond_or
       ∀ q, M.mem q D → M.mem q B → q ≠ z → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
   obtain_dep ⟨α,E,hα,fn,onto⟩ := ZFC.ordinal_enum_l hZFC (kpair_interpretation_l M hZFC.1
     (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) D
-  exact antichain_enum_l (ZFC.models_zf_l hZFC) O hα fn onto
+  balance [antichain_enum_l, ZFC.models_zf_l]
 
 end YesMetaZFC.Model.Forcing.Internal

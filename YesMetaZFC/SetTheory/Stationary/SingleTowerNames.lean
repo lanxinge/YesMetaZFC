@@ -370,7 +370,7 @@ theorem ct_named_bounded_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
     ∃ κ K, M.mem κ δ ∧ V_d I κ K ∧ ∀ n x, Rd_entry_d (e n) (e x) y → M.mem x K := by
   obtain_dep ⟨B,r,space,fg,reads⟩ := ct_named_rows_l zC hw woodin rank carrier order generic e ei ef ground fy
   obtain_dep ⟨w,V',hw',wδ,reg,strong,_,_⟩ := woodin
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   have cV := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1.1
   obtain_dep ⟨β,K,hβ,rK,sub⟩ := (ZF.v_unfold_l I Z rank r.condition).mp cV

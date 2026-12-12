@@ -109,6 +109,6 @@ theorem unequal_derives : Derives intrinsic_zfc_theory []
   intro hl
   apply (unequalAll_satisfies _ _).mpr
   intro right hr first second hf hs hFirst hSecond hne
-  exact unequal h𝒩 hl hr hf hs hFirst hSecond hne
+  balance [unequal h𝒩 hl]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

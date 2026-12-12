@@ -83,9 +83,7 @@ noncomputable def row_branch (row : Nat × closed_term) : IntrinsicSchema.Binary
       (formula ≐ₘ row_term row.2))
   delta0 := by
     intro bound free formula certificate
-    exact Formula.IsDelta0.conj
-      (Formula.IsDelta0.equal certificate (numₘ(row.1)))
-      (Formula.IsDelta0.equal formula (row_term row.2))
+    balance [Formula.IsDelta0.conj, Formula.IsDelta0.equal]
 
 /-- 固定表的逐项有限析取。 -/
 noncomputable def condition_rows {bound free : SetContext}
@@ -146,8 +144,7 @@ theorem condition_delta0
     {bound free : SetContext}
     (formula certificate : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (A.condition formula certificate) :=
-  condition_rows_delta0 A.rows formula certificate
+      (A.condition formula certificate) := by balance [condition_rows_delta0]
 
 theorem condition_rows_neg
     {T : SetTheory}
@@ -200,15 +197,7 @@ noncomputable def proof_graph (A : FixedAxiomTable) : Delta0ProofGraph where
   condition := A.condition_template
   delta0 := by
     intro bound free formula certificate
-    exact Formula.IsDelta0.substituteMapped
-      (boundSubstitution := VariableSubstitution.empty)
-      (freeSubstitution :=
-        VariableSubstitution.cons formula
-          (VariableSubstitution.cons certificate
-            VariableSubstitution.empty))
-      (A.condition_delta0
-        (.fvar .here : SetOpenTerm condition_template_free)
-        (.fvar (.there .here) : SetOpenTerm condition_template_free))
+    balance [Formula.IsDelta0.substituteMapped, A.condition_delta0]
 
 theorem condition_sigma1
     (A : FixedAxiomTable)

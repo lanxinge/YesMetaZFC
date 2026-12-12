@@ -75,7 +75,7 @@ theorem gh_sg_observer_certificate_l {w : SG_set.{u}} (hw : sg_structure.IsOmega
     exact (hF N.code).mpr k
   · intro d Y T q a j k hE
     let N : B.world_m := ⟨d,Y,T,k⟩
-    exact gh_sg_embedding_target_l hw M hM N q a j ((mv_emb_read_l B M N q a j).mp hE)
+    balance [gh_sg_embedding_target_l, ((mv_emb_read_l B M N q a j).mp hE)]
   · intro P S hP hS
     obtain ⟨Q,rfl,rfl⟩ := (mv_poset_read_l I M).mp hP
     obtain_dep ⟨G,N,k,g,f,_⟩ := gh_sg_class_forcing_l hw M hM Q ((mv_pres_read_l Q e).mp hS)

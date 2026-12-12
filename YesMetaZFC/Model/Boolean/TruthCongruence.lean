@@ -25,8 +25,7 @@ theorem imp_under {c a a' b b' : B}
     (h : 𝔹.le (𝔹.meet c a') a) (k : 𝔹.le (𝔹.meet c b) b') :
     𝔹.le (𝔹.meet c (𝔹.imp a b)) (𝔹.imp a' b') := by
   apply (𝔹.le_imp_iff _ _ _).mpr
-  have hc : 𝔹.le (𝔹.meet (𝔹.meet c (𝔹.imp a b)) a') c :=
-    𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_left _ _)
+  have hc : 𝔹.le (𝔹.meet (𝔹.meet c (𝔹.imp a b)) a') c := by balance [𝔹.le_trans, 𝔹.meet_le_left]
   have ha := 𝔹.le_trans (𝔹.le_meet hc (𝔹.meet_le_right _ _)) h
   exact 𝔹.le_trans (𝔹.le_meet hc
     (𝔹.imp_use (𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)) ha)) k
@@ -45,11 +44,10 @@ theorem agree_meet {c a a' b b' : B} (h : 𝔹.Agree c a a') (k : 𝔹.Agree c b
     (𝔹.le_trans (𝔹.meet_mono (𝔹.le_refl _) (𝔹.meet_le_right _ _)) k.2)⟩
 
 theorem agree_join {c a a' b b' : B} (h : 𝔹.Agree c a a') (k : 𝔹.Agree c b b') :
-    𝔹.Agree c (𝔹.join a b) (𝔹.join a' b') :=
-  𝔹.agree_neg (𝔹.agree_meet (𝔹.agree_neg h) (𝔹.agree_neg k))
+    𝔹.Agree c (𝔹.join a b) (𝔹.join a' b') := by balance [𝔹.agree_neg, 𝔹.agree_meet]
 
 theorem agree_iff {c a a' b b' : B} (h : 𝔹.Agree c a a') (k : 𝔹.Agree c b b') :
-    𝔹.Agree c (𝔹.iff a b) (𝔹.iff a' b') := 𝔹.agree_meet (𝔹.agree_imp h k) (𝔹.agree_imp k h)
+    𝔹.Agree c (𝔹.iff a b) (𝔹.iff a' b') := by balance [𝔹.agree_meet, 𝔹.agree_imp]
 
 end BA_alg
 namespace CB_alg

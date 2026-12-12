@@ -83,11 +83,9 @@ theorem constructor_natural (hℳ : Theory.Models ℳ theory) (kind : Kind)
         (binary hℳ _ .implication _ _ (hArgs .here) (hArgs (.there .here)))
         (binary hℳ _ .implication _ _ (hArgs .here) (hArgs (.there (.there .here)))))
   | selfImplication =>
-    exact binary hℳ _ .implication _ _ (hArgs .here)
-      (binary hℳ _ .implication _ _ (hArgs .here) (hArgs .here))
+    balance [binary, hArgs]
   | weakening =>
-    exact binary hℳ _ .implication _ _ (hArgs .here)
-      (binary hℳ _ .implication _ _ (hArgs (.there .here)) (hArgs .here))
+    balance [binary hℳ, hArgs]
   | contradiction =>
     exact binary hℳ _ .implication _ _ (hArgs .here)
       (binary hℳ _ .implication _ _
@@ -114,7 +112,7 @@ theorem constructor_natural (hℳ : Theory.Models ℳ theory) (kind : Kind)
         (unary hℳ _ .universal _ (hArgs .here))
         (unary hℳ _ .universal _ (hArgs (.there .here))))
   | equalityReflexivity =>
-    exact binary hℳ _ .equality _ _ (hArgs .here) (hArgs .here)
+    balance [binary, hArgs]
 
 /-- 原模式成员条件本身给出 ω 界，没有在新定义中补加限制。 -/
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)
@@ -248,8 +246,8 @@ theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : C
 
 theorem functional (hℳ : Theory.Models ℳ theory) (kind : Kind) :
     ∃ output : Carrier ℳ, (graph kind).satisfies (templateEnv (.cons output .nil)) ∧
-      ∀ other, (graph kind).satisfies (templateEnv (.cons other .nil)) → other = output :=
-  PureSeparation.bounded_functional hℳ (member kind) .nil (omega hℳ) (member_bounded hℳ kind)
+      ∀ other, (graph kind).satisfies (templateEnv (.cons other .nil)) → other = output := by
+  balance [PureSeparation.bounded_functional, omega, member_bounded]
 
 theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (output : Carrier ℳ) :
     (graph kind).satisfies (templateEnv (.cons output .nil)) ↔

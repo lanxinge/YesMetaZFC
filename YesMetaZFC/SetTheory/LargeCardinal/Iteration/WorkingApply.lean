@@ -92,7 +92,7 @@ theorem it_working_copy_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S μ κ K K
   obtain_dep ⟨D, actual, up, strong, inaccessible⟩ :=
     quality.copy_l hZF ns mx map hN owner.source hν hℓ he
   have full : Ic_model_d hZF ω κ D X R := ⟨actual, owner.closed, owner.core⟩
-  exact it_working_apply_l hZFC tree succ hc hd mx my full source agree up strong inaccessible above
+  balance [it_working_apply_l]
 
 /-- 共同极限秩段上的原小超幂像，逐项就是新增完整树边的像。 -/
 theorem it_working_image_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' δ A L F

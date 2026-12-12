@@ -1,5 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectTermDerives
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportParameters
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportConclusion
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.IntrinsicKernel
 
 /-! # 十一类参数支撑公理入口的具体正负表示

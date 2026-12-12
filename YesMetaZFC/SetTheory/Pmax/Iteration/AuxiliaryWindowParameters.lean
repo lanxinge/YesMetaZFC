@@ -106,7 +106,7 @@ theorem il_ideal_union_l {κ J : M.Domain} (base : Id_base_d κ J) (points : Id_
     obtain_dep ⟨A,aJ,read⟩ := points x hx
     exact ⟨A,aJ,(read x).mpr rfl⟩
   · rintro ⟨A,aJ,hx⟩
-    exact base.1 A aJ x hx
+    balance [base.1]
 
 /-- 行的十个坐标依次为自然数域、指令域、公式码、阶段域、零、理想载体、
     数字平方、遗传片段、隶属图、根模型码。 -/
@@ -148,7 +148,7 @@ theorem il_window_seed_unique_l {γ χ η J : M.Domain} {v w : Fin 10 → M.Doma
     (h : Il_window_seed_d kp γ χ η J v) (g : Il_window_seed_d kp γ χ η J w) : v = w := by
   obtain_dep ⟨_,_,_,_,_,ov,zv,av,_,kv,pv,lv,cv,hv,_,_,_,_,rv,_⟩ := h
   obtain_dep ⟨_,_,_,_,_,ow,zw,aw,_,kw,pw,lw,cw,hw,_,_,_,_,rw,_⟩ := g
-  have e₀ : v 0 = w 0 := kp.1.eq_of_same_members _ _ fun t => ⟨ov.2 _ ow.1 t,ow.2 _ ov.1 t⟩
+  have e₀ : v 0 = w 0 := ov.eq_l kp.1 ow
   have e₄ : v 4 = w 4 := kp.1.eq_of_same_members _ _ fun t => iff_of_false (zv t) (zw t)
   have e₃ : v 3 = w 3 := Structure.SuccessorOf.eq kp.1 av aw
   have e₅ : v 5 = w 5 := Structure.IsUnionOf.eq kp.1 kv kw

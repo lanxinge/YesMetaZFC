@@ -33,7 +33,7 @@ theorem cr_image_total_l (x : M.Domain) : ∃ p, Cr_image_d hZFC h x p := by
   refine ⟨cr_stage_map_l hZFC h s p,?_⟩
   unfold Cr_image_d
   rw [cr_stage_high_l]
-  exact ct_factor_image_l Z s.order g h.order h.generic image
+  balance [ct_factor_image_l]
 
 /-- 保留来源阶段的条件资格，得到整个目标秩片段的有界代表。 -/
 theorem cr_rank_rep_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)

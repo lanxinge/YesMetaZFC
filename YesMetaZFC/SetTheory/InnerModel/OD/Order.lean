@@ -17,7 +17,7 @@ set_predicate Od_lt_d / od_lt_m (x y) in M using I :=
 theorem od_lt_irrefl_l (hZF : M.Models ZF) (x : M.Domain) : ¬ Od_lt_d I x x := by
   rintro ⟨q, r, hq, hr, hqr⟩
   have eq := od_min_unique_l I hZF hq hr; subst r
-  exact KP.mem_irrefl_d (ZF.modelsKP hZF) q hqr
+  balance [KP.mem_irrefl_d, ZF.modelsKP]
 
 theorem od_lt_trans_l (hZF : M.Models ZF) {x y z}
     (h : Od_lt_d I x y) (g : Od_lt_d I y z) : Od_lt_d I x z := by
@@ -30,9 +30,8 @@ theorem od_lt_compare_l (hZF : M.Models ZF) {x y : M.Domain} (hx : Od_d x) (hy :
     x = y ∨ Od_lt_d I x y ∨ Od_lt_d I y x := by
   obtain ⟨q, hq⟩ := od_min_exists_l I hZF hx
   obtain ⟨r, hr⟩ := od_min_exists_l I hZF hy
-  rcases (od_eval_ordinal_l I hZF hq.1).trichotomy hZF.1 (od_eval_ordinal_l I hZF hr.1)
-    (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) q r) with he | hqr | hrq
-  · have eq := hZF.1.eq_of_same_members q r he; subst r
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF hq.1) (od_eval_ordinal_l I hZF hr.1) with he | hqr | hrq
+  · have eq := he; subst r
     exact Or.inl (od_min_injective_l I hZF hq hr)
   · exact Or.inr (Or.inl ⟨q, r, hq, hr, hqr⟩)
   · exact Or.inr (Or.inr ⟨r, q, hr, hq, hrq⟩)
@@ -44,9 +43,8 @@ theorem od_lt_least_l (hZF : M.Models ZF) {A : M.Domain}
   have hmin : Od_min_d I q x := ⟨hq, fun r hr he => hm r hr x hx he⟩
   refine ⟨x, hx, fun y hy => ?_⟩
   obtain ⟨r, hr⟩ := od_min_exists_l I hZF (hA y hy)
-  rcases (od_eval_ordinal_l I hZF hq).trichotomy hZF.1 (od_eval_ordinal_l I hZF hr.1)
-    (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) q r) with he | hqr | hrq
-  · have eq := hZF.1.eq_of_same_members q r he; subst r
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF hq) (od_eval_ordinal_l I hZF hr.1) with he | hqr | hrq
+  · have eq := he; subst r
     exact Or.inl (od_min_injective_l I hZF hmin hr)
   · exact Or.inr ⟨q, r, hmin, hr, hqr⟩
   · exact (hm r hrq y hy hr.1).elim

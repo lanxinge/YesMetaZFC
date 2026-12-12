@@ -97,7 +97,7 @@ theorem rp_model0_iff_l {D Q U R c G p C T : M.Domain} :
     refine ⟨(rp_map0_iff_l kp).mp map,(smdl0_iff_l kp).mp code,fun f g B E fB gE => ?_⟩
     have a := map.2.1.bound_l fB
     have b := map.2.1.bound_l gE
-    exact rel f a.1 g b.1 B a.2 E b.2 fB gE
+    balance [rel, a.1, b.1, a.2, b.2]
   · intro h
     exact ⟨(rp_map0_iff_l kp).mpr h.map,(smdl0_iff_l kp).mpr h.code,fun f _ g _ B _ E _ =>
       h.relation f g B E⟩

@@ -221,7 +221,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
         obtain ⟨α, hαM'⟩ := (hA M').mp hM'
         exact ⟨α, ((hf.2 α M').mp hαM').1, hαM'⟩)
       obtain ⟨gβ₀, hgβ₀⟩ := (hκ.2 β₀ (hκ.1.mem hβ₀κ)).mp hβ₀κ
-      have hAc : M.CardinalLessOrEqual I A ω := ZF.exists_compositionInjection hZF I hgA hgβ₀
+      have hAc : M.CardinalLessOrEqual I A ω := by balance [ZF.exists_compositionInjection]
       obtain ⟨U₀, hU₀⟩ := KP.exists_union hKP A
       have hU₀c : M.CardinalLessOrEqual I U₀ ω := ZFC.countable_union_l I hZFC hω hAc hU₀
         (fun M' hM' => (hK.members M' (hAK M' hM')).2)
@@ -320,7 +320,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
       obtain ⟨α, hαM'⟩ := (hA M').mp hM'A
       obtain ⟨hαδ, hαM'F⟩ := (hf.2 α M').mp hαM'
       exact (hWU y).mpr ⟨(hK.members M' (hAK M' hM'A)).1 y hyM', α, M', hαδ, hαM'F, hyM'⟩⟩
-    have hWK : M.mem W K := ZFC.cc_club_directed_l I hZFC hω hK hAK hAc hAne hAdir hWUn
+    have hWK : M.mem W K := by balance [ZFC.cc_club_directed_l]
     have hNW : N = W := hWcases.elim And.right (fun k => False.elim (k.1 hWK))
     refine ⟨fun hxN => ?_, fun ⟨α, M', hαδ, hαM', hxM'⟩ => ?_⟩
     · exact ((hWU x).mp (hNW ▸ hxN)).2
@@ -330,7 +330,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     (ZF.exists_inclusionInjection hZF I fun _ h => h)
   have hωInf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I hZF hω, ZF.exists_inclusionInjection hZF I fun _ h => h⟩
-  have hκReg : M.IsRegularCardinal I κ := ZFC.hartogs_regular_l I hZFC hω hωInf hκ
+  have hκReg : M.IsRegularCardinal I κ := by balance [ZFC.hartogs_regular_l]
   let φB : BinarySchema 2 := {
     code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
       (Formula.forallMem .newest (.imp (.mem .newest (.bound 5)) (.mem .newest (.bound 2))))) }

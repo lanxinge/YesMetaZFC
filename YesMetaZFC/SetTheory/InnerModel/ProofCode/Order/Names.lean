@@ -34,7 +34,7 @@ private theorem node_min_l (hM : M.Models KPi) {T X p : M.Domain} {k}
         apply ih Y
         · intro a ha
           obtain_dep ⟨c, hc, ha⟩ := (hY a).mp ha
-          exact hp c (hv c hc) i a ((sat c a).mp ha)
+          balance [hp, ((sat c a).mp ha), hv]
         · obtain_dep ⟨c, hc⟩ := hn
           obtain_dep ⟨a, ha⟩ := total i c (hv c hc)
           exact ⟨a, (hY a).mpr ⟨c, hc, (sat c a).mpr ha⟩⟩)
@@ -146,9 +146,9 @@ theorem ps_cert_hull_l (hM : M.Models KPi) {F T a C n c : M.Domain} (hf : Ps_cer
     inc t (ha t ht (KPi.n0_ordinal_l hM (Internal.num_natural_l hKP.1 hn)))
   rcases (hf.at_l hc).2.2.2 with ⟨b, hb, ⟨t, ht, hn, hp⟩, ho⟩ |
     ⟨k, x, _, y, _, z, _, ⟨t, ht, p, _, hn, hp, he⟩, hx, hy, hz⟩
-  · exact closed .opair t b t (tag ht hn) (inc b (ha b hb ho)) (tag ht hn) c (rd_opair_value_l hKP.1 hp)
+  · balance [closed, tag, inc, ha, rd_opair_value_l, hKP.1]
   · have hpC := closed .triple x y z (child hx) (child hy) (child hz) p (rd_triple_value_l hKP.1 hp)
-    exact closed .opair t p t (tag ht hn) hpC (tag ht hn) c (rd_opair_value_l hKP.1 he)
+    balance [closed, tag, rd_opair_value_l, hKP.1]
 
 theorem po_code_bound_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) :
     ∃ a C, M.IsOrdinal a ∧ Rd_closure_d a C ∧ M.mem c C := by

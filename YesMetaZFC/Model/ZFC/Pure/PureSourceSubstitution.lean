@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceMappedTransform
 
 /-! # 固定完整 AST 上的非标准参数代入轨迹
@@ -24,7 +25,7 @@ theorem term_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     VariableSubstitution.boundId VariableSubstitution.freeId (by
       intro sort entry
       change Graph 1 _ _ _ (node 𝒩 0 [node 𝒩 entry.index []]) _
-      exact bound_identity h𝒩 3 false (by simp [ObjectSyntaxTransform.rules])
+      exact bound_identity h𝒩 3 false (by table_mem)
         (numeral_natural h𝒩 depth) hTable (numeral_natural h𝒩 entry.index) (by intro h; cases h)) (by
       intro sort entry
       change Graph 1 _ _ _ (originalValues 𝒩 entry.index) _
@@ -43,7 +44,7 @@ theorem arguments_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     VariableSubstitution.boundId VariableSubstitution.freeId (by
       intro sort entry
       change Graph 1 _ _ _ (node 𝒩 0 [node 𝒩 entry.index []]) _
-      exact bound_identity h𝒩 3 false (by simp [ObjectSyntaxTransform.rules])
+      exact bound_identity h𝒩 3 false (by table_mem)
         (numeral_natural h𝒩 depth) hTable (numeral_natural h𝒩 entry.index) (by intro h; cases h)) (by
       intro sort entry
       change Graph 1 _ _ _ (originalValues 𝒩 entry.index) _
@@ -62,7 +63,7 @@ theorem formula_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     VariableSubstitution.boundId VariableSubstitution.freeId (by
       intro relative sort entry
       simp only [SyntaxTransform.boundLift_id]
-      exact bound_identity h𝒩 3 false (by simp [ObjectSyntaxTransform.rules])
+      exact bound_identity h𝒩 3 false (by table_mem)
         (numeral_natural h𝒩 (depth + relative)) hTable (numeral_natural h𝒩 entry.index) (by intro h; cases h)) (by
       intro relative sort entry
       simp only [SyntaxTransform.freeLift_id]

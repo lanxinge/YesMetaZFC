@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.ReducedProofHeaders
 import YesMetaZFC.Model.ZFC.Pure.PureSourceProjection
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofNodeSemantics
@@ -23,12 +24,12 @@ noncomputable def Holds (condition : FormulaTemplate.Unary) (value : 𝒩.Carrie
   condition.body.satisfies (templateEnv (.cons value .nil))
 
 theorem syntax_satisfies (row : 𝒩.Carrier .set) :
-    Holds (queryTest .syntax).condition row ↔ Witness (ObjectHorn.step ObjectFormulaSyntax.rules) row :=
-  ObjectTrace.condition_satisfies _ (templateEnv (.cons row .nil) : Env 𝒩 [] [.set]) ωₘ (.fvar .here)
+    Holds (queryTest .syntax).condition row ↔ Witness (ObjectHorn.step ObjectFormulaSyntax.rules) row := by
+  balance [ObjectTrace.condition_satisfies, templateEnv]
 
 theorem transform_satisfies (row : 𝒩.Carrier .set) :
-    Holds (queryTest .transform).condition row ↔ Witness (ObjectHorn.step ObjectSyntaxTransform.rules) row :=
-  ObjectTrace.condition_satisfies _ (templateEnv (.cons row .nil) : Env 𝒩 [] [.set]) ωₘ (.fvar .here)
+    Holds (queryTest .transform).condition row ↔ Witness (ObjectHorn.step ObjectSyntaxTransform.rules) row := by
+  balance [ObjectTrace.condition_satisfies, templateEnv]
 
 /-- 当前六类节点的局部语义，固定原支撑实例供所有内部构造复用。 -/
 theorem node_local_satisfies (row : 𝒩.Carrier .set) :
@@ -49,8 +50,8 @@ theorem quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula
   (IntrinsicQuotation.quote_evaluate intrinsic_zfc_certificate_core formula).semantically_entails 𝒩 h𝒩
 
 theorem quote_imp (φ ψ : SetSentence) :
-    quoteValue 𝒩 (Formula.imp φ ψ) = node 𝒩 7 [quoteValue 𝒩 φ, quoteValue 𝒩 ψ] :=
-  node_eval (Env.empty : Env 𝒩 [] []) 7 [IntrinsicQuotation.quote φ, IntrinsicQuotation.quote ψ]
+    quoteValue 𝒩 (Formula.imp φ ψ) = node 𝒩 7 [quoteValue 𝒩 φ, quoteValue 𝒩 ψ] := by
+  balance [node_eval, Env.empty]
 
 theorem node_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat) (fields : List Nat) :
     node 𝒩 tag (fields.map (numeral 𝒩)) = numeral 𝒩 (ObjectHorn.nodeValue tag fields) :=
@@ -108,8 +109,8 @@ theorem mp_natural_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 
 theorem mp_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {premise implication : 𝒩.Carrier .set} (hp : mem 𝒩 premise (w 𝒩))
-    (hi : mem 𝒩 implication (w 𝒩)) (ψ : SetSentence) : mem 𝒩 (mpCode 𝒩 premise implication ψ) (w 𝒩) :=
-  mp_natural_code h𝒩 hp hi (quotation_natural h𝒩 ψ)
+    (hi : mem 𝒩 implication (w 𝒩)) (ψ : SetSentence) : mem 𝒩 (mpCode 𝒩 premise implication ψ) (w 𝒩) := by
+  balance [mp_natural_code, quotation_natural]
 
 /-- 六个局部查询均由真实语法或投影轨迹满足。 -/
 theorem mp_local_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -144,14 +145,14 @@ theorem mp_local_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       have hChild := expr_bound h𝒩 hValues ObjectProofNode.mpShape.head
         (index := 2) (by decide +kernel)
       rw [← hHead] at hChild
-      exact bound_trans h𝒩 (mp_natural_code h𝒩 hp hi hψ) hPremiseBound hChild
+      balance [bound_trans, mp_natural_code]
     · rw [hHead]
       exact expr_bound h𝒩 hValues ObjectProofNode.mpShape.head
         ((by decide +kernel : ∀ j : Fin 5, j ≠ 4 → j ∈ ObjectProofNode.mpShape.head.variables) i hMissing)
   have hpQueries := header_projection h𝒩 (hφ) hPremise
   have hiQueries := header_projection h𝒩 (node_natural h𝒩 7 (by simp [hφ, hψ])) hImplication
   apply (node_local_satisfies _).mpr
-  refine_pack ⟨ObjectProofNode.mpShape, (by simp [ObjectProofNode.shapes]), values, hBound, hHead, ?_⟩
+  refine_pack ⟨ObjectProofNode.mpShape, (by table_mem), values, hBound, hHead, ?_⟩
   intro query hQuery
   simp only [ObjectProofNode.mpShape, List.mem_cons, List.not_mem_nil, or_false] at hQuery
   rcases hQuery with rfl | rfl | rfl | rfl | rfl | rfl
@@ -171,7 +172,6 @@ theorem mp_local (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (φ ψ : SetS
     (hPremiseBound : mem 𝒩 (quoteValue 𝒩 φ) (suc 𝒩 premise)) :
     Holds ReducedProofPresentation.nodeTest.condition (mpCode 𝒩 premise implication ψ) := by
   rw [quote_imp] at hImplication
-  exact mp_local_code h𝒩 (quotation_natural h𝒩 φ) (quotation_natural h𝒩 ψ)
-    (syntax_query h𝒩 φ) (syntax_query h𝒩 ψ) hp hi hPremise hImplication hPremiseBound
+  balance [mp_local_code, quotation_natural, syntax_query]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProofLocalConstruction

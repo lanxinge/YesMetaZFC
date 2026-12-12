@@ -215,8 +215,7 @@ theorem mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K : M.Domain} (hw : M.
     (Formula.satisfies_forallClosure_iff f mh_branch_rank_m).mpr fun v => ?_
   let ρ : Env L 3 := ⟨v,f⟩
   refine (mh_branch_rank_relative_l Z tr ne ρ).mpr fun ⟨hω,tree⟩ => ?_
-  have eq : (ρ.bound 0).val = ω := congrArg Subtype.val ((rt_model_ext_l Z.1 tr ne).eq_of_same_members
-    (ρ.bound 0) w (fun x => ⟨hω.2 w ow.1 x,ow.2 (ρ.bound 0) hω.1 x⟩))
+  have eq : (ρ.bound 0).val = ω := congrArg Subtype.val (hω.eq_l (rt_model_ext_l Z.1 tr ne) ow)
   let Q := ρ.bound 1
   let T := ρ.bound 2
   have tree₀ : Mh_tree_d ω Q.val T.val := eq ▸ tree

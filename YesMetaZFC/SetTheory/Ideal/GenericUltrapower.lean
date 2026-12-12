@@ -358,8 +358,8 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have ⟨r₂, hr₂r₁, f₂, hf₂, hv₂⟩ : ∃ q, Below_d M Q R_Q Q q r₁ ∧ ∃ f, M.mem f F_DX ∧
         Value_d M Q R_Q Q b τ_a q m f := Classical.byContradiction fun h =>
       hNeg r₁ hr₁S (Or.inr (Or.inl ⟨m, hmω, fun q hq f hf hv => h ⟨q, hq, f, hf, hv⟩⟩))
-    have hr₂S : Below_d M Q R_Q Q r₂ S := below_trans_l O hSQ hr₂r₁ hr₁S
-    have hv₁' : Value_d M Q R_Q Q b τ_a r₂ n f₁ := value_lower_l O b τ_a n f₁ r₁ r₂ hr₁r.1 hr₂r₁ hv₁
+    have hr₂S : Below_d M Q R_Q Q r₂ S := by balance [below_trans_l]
+    have hv₁' : Value_d M Q R_Q Q b τ_a r₂ n f₁ := by balance [value_lower_l, hr₁r.1]
     let ρG : Env M 3 := ((⟨Fin.elim0, fun _ => R_X⟩ : Env M 0).push R_X).push f₁ |>.push f₂
     let φG : UnarySchema 3 := { code := closedₛ desc_witness_m (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain_dep ⟨Z_good, hZ_good⟩ := sep φG ρG r₂
@@ -378,8 +378,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hZneQ : Z_good ≠ Q := fun he => KP.mem_irrefl_d kp Q (he ▸ hZQ)
     have hZbelow_r₂ : Below_d M Q R_Q Q Z_good r₂ :=
       ⟨hZQ, hZneQ, (hR Z_good r₂).mpr ⟨hZQ, hr₂S.1, hZsub⟩⟩
-    have hZbelow_r : Below_d M Q R_Q Q Z_good r :=
-      below_trans_l O hrS.1 hZbelow_r₂ (below_trans_l O hrS.1 hr₂r₁ hr₁r)
+    have hZbelow_r : Below_d M Q R_Q Q Z_good r := by balance [below_trans_l, hrS.1]
     have hZsubS : M.MemberSubset Z_good S := fun x hx =>
       ((hR Z_good S).mp (below_trans_l O hSQ hZbelow_r hrS).2.2).2.2 x hx
     refine ⟨Z_good, hZbelow_r, (specE Z_good).mpr ⟨hZQ, hZsubS, f₁, hf₁,
@@ -487,8 +486,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact hNeg An hAnBelS (Or.inl ⟨n, hnω, fn, hfn, f₁, hf₁, hne, hvn, hv₁⟩)
     subst f₁
     obtain_dep ⟨f₂, hf₂, hv₂, hstep2⟩ := hstep m hmω hmn
-    have hv₂' : Value_d M Q R_Q Q b τ_a Am m f₂ :=
-      value_lower_l O b τ_a m f₂ An Am hAnQ hAmBelAn hv₂
+    have hv₂' : Value_d M Q R_Q Q b τ_a Am m f₂ := by balance [value_lower_l]
     have hfm2 : fm = f₂ := Classical.byContradiction fun hne =>
       hNeg Am hAmBelS (Or.inl ⟨m, hmω, fm, hfm, f₂, hf₂, hne, hvm, hv₂'⟩)
     subst f₂
@@ -499,7 +497,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hv : v = um := (hFDX fm hfm).2.2 x₀ hx₀D v ((hFDX fm hfm).bound_l hxv).2
       um ((hFDX fm hfm).bound_l hxfm).2 hxv hxfm
     exact hu ▸ hv ▸ hvu
-  exact wf_no_desc_sep_l kp.1 sep hω hw hd0fn hdescD₀
+  balance [wf_no_desc_sep_l, kp.1]
 
 /-- 实际良基弱源中，任一有界代表列的真实名称求值都不能见证泛型超幂下降。 -/
 theorem id_named_val_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -570,8 +568,7 @@ theorem id_precipitous_rel_wf_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hEZF := ZFC.models_zf_l hEZFC
   have hEKP := ZF.modelsKP hEZF
   let I_E := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
-  have hωE := image_omega_l (hEN := hEZF.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun T => KP.difference_exists_d hEKP T (e ω))
+  have hωE := image_omega_kp_l e hi he hZF hEKP hω
   have hEDC := ZFC.dc_l I_E hEZFC hωE
   apply Classical.byContradiction
   intro hnwf
@@ -839,12 +836,12 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     let ρUlt : Env M 3 := (((⟨Fin.elim0, fun _ => c_F⟩ : Env M 0).push c_F).push τ_G).push c_R
     have hρUlt : ∀ t : Term 3, Name_d M Q (t.eval ρUlt) := fun t => by
       cases t with
-      | free _ => exact check_name_l M (check_range_l M hZF) hDQ hcF
+      | free _ => balance [check_name_l, check_range_l]
       | bound i =>
         match i with
-        | ⟨0, _⟩ => exact check_name_l M (check_range_l M hZF) hDQ hcR
+        | ⟨0, _⟩ => balance [check_name_l, check_range_l]
         | ⟨1, _⟩ => exact hτG.1
-        | ⟨2, _⟩ => exact check_name_l M (check_range_l M hZF) hDQ hcF
+        | ⟨2, _⟩ => balance [check_name_l, check_range_l]
     obtain_dep ⟨r, hrBel, hNegFor⟩ :=
       regular_neg_witness_l (forces_regular_l O hZF φUlt ρUlt hρUlt) hDQ hDneQ hnFor
     have hrNeg : Forces_d M Q R_Q Q (.neg φUlt) ρUlt r := (forces_neg_l hZF.1 φUlt ρUlt r).mpr hNegFor
@@ -929,12 +926,12 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     have hρUlt' : ∀ t : Term 3, Name_d N Q' (t.eval ρUlt') := fun t => by
       have hD'Q' : N.mem D' Q' := (hQ' D').mpr ⟨fun _ h => h, hId'.2⟩
       cases t with
-      | free _ => exact check_name_l N (check_range_l N hNZF) hD'Q' hcF'
+      | free _ => balance [check_name_l, check_range_l]
       | bound i =>
         match i with
-        | ⟨0, _⟩ => exact check_name_l N (check_range_l N hNZF) hD'Q' hcR'
+        | ⟨0, _⟩ => balance [check_name_l, check_range_l]
         | ⟨1, _⟩ => exact hτG'.1
-        | ⟨2, _⟩ => exact check_name_l N (check_range_l N hNZF) hD'Q' hcF'
+        | ⟨2, _⟩ => balance [check_name_l, check_range_l]
     have hrNeg' : Forces_d N Q' R_Q' Q' (.neg φUlt) ρUlt' r' := by
       refine (forces_submodel_iff_l hZF A hA hEN ρUlt'
         (show Definitional.Formula.FreeClosed (.neg φUlt) from hφUltClosed)).mpr ?_
@@ -1117,12 +1114,12 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     have hD'Q' : N.mem D' Q' := (hQ' D').mpr ⟨fun _ h => h, hId'.2⟩
     have hρUlt' : ∀ t : Term 3, Name_d N Q' (t.eval ρUlt') := fun t => by
       cases t with
-      | free _ => exact check_name_l N (check_range_l N hNZF) hD'Q' hcF'
+      | free _ => balance [check_name_l, check_range_l]
       | bound i =>
         match i with
-        | ⟨0, _⟩ => exact check_name_l N (check_range_l N hNZF) hD'Q' hcR'
+        | ⟨0, _⟩ => balance [check_name_l, check_range_l]
         | ⟨1, _⟩ => exact hτG'.1
-        | ⟨2, _⟩ => exact check_name_l N (check_range_l N hNZF) hD'Q' hcF'
+        | ⟨2, _⟩ => balance [check_name_l, check_range_l]
     have hForD' : Forces_d N Q' R_Q' Q' φUlt ρUlt' D' := by
       refine (forces_submodel_iff_l hZF A hA hEN ρUlt' hφUltClosed).mpr ?_
       refine (forces_env_l hZF.1 φUlt hφUltClosed (submodel_env_l A ρUlt') ρUlt ?_ D).mpr hForD
@@ -1204,8 +1201,7 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     obtain_dep ⟨qN, hqNK⟩ := I_N.total m B
     have hqNDom : N.mem qN Dom_G' := (hDomG' qN).mpr ⟨m, B, Wm, hmω, hWm, hBWm, hqNK⟩
     obtain_dep ⟨g₂, _, hqg₂⟩ := hGfn'.2.1 qN hqNDom
-    have hBA : N.MemberSubset B A₀' :=
-      part_step_subset_l hQ' hR' hU hSeq' hnω hmn hnWn hWm hAWn hBWm hUA hUB
+    have hBA : N.MemberSubset B A₀' := by balance [part_step_subset_l]
     refine hmin (e g₂) (hYE_mk m Wm B qN g₂ hmω hWm hBWm hUB hqNK hqg₂)
       ⟨e B, (hH (e B)).mpr ⟨B, hUB, rfl⟩, fun y hyB => ?_⟩
     obtain ⟨x, hxB, rfl⟩ := (he B y).mp hyB

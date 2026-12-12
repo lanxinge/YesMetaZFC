@@ -32,8 +32,7 @@ set_predicate Rc_cert_fields_d / rc_cert_m (e:assign[n] A F T) in M using φ sat
 
 @[simp] theorem rc_cert_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hA : A.freeSupport = []) (hF : F.freeSupport = []) (hT : T.freeSupport = []) :
-    (rc_cert_m φ e A F T).FreeClosed :=
-  rc_cert_m_freeClosed φ e A F T he hA hF hT
+    (rc_cert_m φ e A F T).FreeClosed := by balance [rc_cert_m_freeClosed]
 
 theorem rc_cert_delta_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d) :
     (rc_cert_m φ e A F T).IsDelta0 := by

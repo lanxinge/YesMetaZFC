@@ -101,8 +101,7 @@ theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
     exact_pack ⟨_,rfl,q,N r,d.symm ▸ hr,(le r).mpr hl⟩
 
 theorem read_numeral_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i) (a : num_l A) (i : Nat) :
-    read_l c (N i) a ↔ bit_d a i :=
-  bit_sat_m h c hc ((Env.empty.pushFree a).pushFree (N i)) (.fvar .here) (.fvar (.there .here)) i rfl
+    read_l c (N i) a ↔ bit_d a i := by balance [bit_sat_m, Eq.refl]
 
 omit h in
 /-- 宿主自然数实现每个有限位串。归纳时只改变最高位。 -/

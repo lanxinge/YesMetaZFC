@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaEnvelope
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeBounds
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaKernelJoin
@@ -98,13 +99,13 @@ theorem run_spec (packet : Nat) (output : Tree) : run packet = some output ↔
   constructor
   · intro h
     cases hFirst : runBranch 8 .separation packet with
-    | none => exact ⟨(9, .collection), by simp [entries] , by simpa [run, hFirst] using h⟩
+    | none => exact ⟨(9, .collection), by table_mem , by simpa [run, hFirst] using h⟩
     | some first =>
       have hEq : first = output := by simpa [run, hFirst] using h
       subst first
-      exact ⟨(8, .separation), by simp [entries] , hFirst⟩
+      exact ⟨(8, .separation), by table_mem , hFirst⟩
   · rintro ⟨entry, hEntry, hBranch⟩
-    exact run_of_branch entry hEntry packet output hBranch
+    balance [run_of_branch]
 
 /-- 原树、参数数目和正文是仅有的三个外层见证。 -/
 noncomputable def witnesses (tag count : Nat) (body : Tree) : Fin 3 → Nat := fun i =>
@@ -152,7 +153,7 @@ theorem matrix_delta0 {bound free : SetContext} (tag : Nat) (kind : SchemaTempla
   rcases hφ with rfl | rfl | rfl
   · exact ObjectPacket.condition_delta0 _ _
   · exact .equal _ _
-  · exact SchemaKernelJoin.condition_delta0 _ _ _ _
+  · balance [SchemaKernelJoin.condition_delta0]
 
 @[simp] theorem matrix_substituteMapped {sb sf tb tf : SetContext} (tag : Nat) (kind : SchemaTemplate.Kind)
     (env : Fin 3 → SetTerm sb sf) (packet output : SetTerm sb sf)
@@ -216,7 +217,7 @@ theorem condition_delta0 {bound free : SetContext} (packet output : SetTerm boun
   apply anyOf_delta0
   intro φ hφ
   obtain ⟨entry, _, rfl⟩ := List.mem_map.mp hφ
-  exact FormulaTemplate.instantiate_delta0 _ (quantify_delta0 _ _ _ (matrix_delta0 _ _ _ _ _)) _
+  balance [FormulaTemplate.instantiate_delta0, quantify_delta0, matrix_delta0]
 
 theorem template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _
 

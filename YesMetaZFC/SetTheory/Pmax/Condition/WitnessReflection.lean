@@ -254,7 +254,7 @@ theorem Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C : M.Domain
     Kh_truth_d A (Hmem_d I Ω) (co_witness_reflect_m ψ)
       (co_rw_source_l ω z p x Q.c Q.k.val Q.J.val Q.a.val P L C) := by
   let a := co_rw_source_l ω z p x Q.c Q.k.val Q.J.val Q.a.val P L C
-  have own : ∀ i, Hmem_d I Ω (a i) := co_rw_source_hc_l CM hw hΩ zero Q xQ pair ops codes
+  have own : ∀ i, Hmem_d I Ω (a i) := by balance [co_rw_source_hc_l]
   apply (co_witness_reflect_iff_l CM wf hw hΩ ψ a rfl zero own pair ops codes).mpr
   obtain_dep ⟨inside,cert⟩ := d.archive_read_l CM
   have supp := d.support

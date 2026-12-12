@@ -99,7 +99,7 @@ theorem fs_partition_l (hZF : M.Models ZF) {ω X S A B C : M.Domain} (hω : M.Is
       obtain_dep ⟨G, hG, avoidC⟩ := fs_avoider_l I hZF hA.1 cmem hu hC
       obtain_dep ⟨a, ha, closedF, closedG⟩ := fs_joint_closed_l I hZF hω hA hF hG
       by_cases haB : M.mem a B
-      · exact avoidB a haB closedF
+      · balance [avoidB]
       · exact avoidC a ((diff a).mpr ⟨ha, haB⟩) closedG
   · obtain ⟨a, ha⟩ := hA.2.2.1
     have closed F (hF : M.IsSetFunctionFromTo I F S X) : Fs_closed_d I ω F a :=

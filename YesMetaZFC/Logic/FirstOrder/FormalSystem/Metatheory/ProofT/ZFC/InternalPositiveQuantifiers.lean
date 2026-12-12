@@ -55,9 +55,9 @@ theorem boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · intro entry
       cases entry with
       | here => exact hVar
-      | there entry => exact weaken_evaluation (hbs entry) input named
+      | there entry => balance [weaken_evaluation, hbs]
     · intro entry
-      exact weaken_evaluation (hfs entry) input named
+      balance [weaken_evaluation, hfs]
   let opened : SetOpenFormula (SetSort.set :: target) := (.fvar .here ∈ₘ boundTerm.weakenFree SetSort.set) ∧ₘ Formula.openBoundTop (σ := signature) SetSort.set inner
   have hGuard : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values)
       (.fvar .here ∈ₘ boundTerm.weakenFree SetSort.set)) :=

@@ -704,16 +704,14 @@ theorem sequence_trace_numeral_data
     (hFinal : Γ ⊢ₘ[T] code ≐ₘ (trace ·ₘ domₘ(sequence))) :
     (∀ index, index ≤ length → Γ ⊢ₘ[T] (trace ·ₘ numₘ(index)) ∈ₘ numₘ(bound + 1)) ∧
       (Γ ⊢ₘ[T] numₘ(bound) ≐ₘ (trace ·ₘ numₘ(length))) := by
-  have hTrace : Γ ⊢ₘ[T] domₘ(trace) ≐ₘ numₘ(length + 1) :=
-    FirstOrder.Derives.eq_trans hTraceDomain
-      (successor_term_congr_of_equality _ _ hDomain)
+  have hTrace : Γ ⊢ₘ[T] domₘ(trace) ≐ₘ numₘ(length + 1) := by
+    balance [FirstOrder.Derives.eq_trans, successor_term_congr_of_equality]
   constructor
   · intro index hIndex
     have hMember := sequence_trace_code_bound_at trace code (numₘ(index)) hBound
       (row_index_mem_of_domain A trace (length + 1) index hTrace (by omega))
-    exact FirstOrder.Derives.iff_elim_left
-      (membership_right_iff_of_equality _ _ _ (successor_term_congr_of_equality _ _ hCode))
-      hMember
+    balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
+      successor_term_congr_of_equality]
   · exact FirstOrder.Derives.eq_trans (FirstOrder.Derives.eq_symm hCode)
       (FirstOrder.Derives.eq_trans hFinal
         (function_application_term_congr_argument_of_equality trace _ _ hDomain))

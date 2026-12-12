@@ -159,7 +159,7 @@ theorem nat_sequence_step_value_elim
         (value ≐ₘ numₘ(item)) :: (previous ≐ₘ numₘ(accumulator)) :: Γ ⊢ₘ[T]
           conclusion) :
     Γ ⊢ₘ[T] conclusion := by
-  apply C.member_elim (bound + 1) previous conclusion hPrevious
+  refine_balance [C.member_elim]
   intro accumulator hAccumulator
   apply C.member_elim bound value conclusion
     (FirstOrder.Derives.context_weaken_cons hValue)
@@ -174,8 +174,8 @@ theorem nat_sequence_step_value_elim
       (FirstOrder.Derives.context_weaken_cons hStep))
     (nat_sequence_code_step_of_values C hPreviousEq hValueEq)
   by_cases hMatch : candidate = nat_sequence_code_step accumulator item
-  · exact hBranch accumulator hAccumulator item hItem hMatch
-  · exact FirstOrder.Derives.falsum_elim (falsum_of_numeral_equality C hMatch hCode)
+  · balance [hBranch]
+  · balance [FirstOrder.Derives.falsum_elim, falsum_of_numeral_equality]
 
 /-- 递归轨迹和末码共同决定自然数序列的有限前缀。 -/
 theorem nat_sequence_code_prefix_unique
@@ -359,8 +359,7 @@ theorem nat_sequence_code_condition_unique_of_code_equality
   have hDomainMember : Γ ⊢ₘ[T]
       domₘ(sequence) ∈ₘ numₘ(bound + 1) := by
     simpa [finite_numeral_term, successor_term] using hDomainSuccessor
-  apply C.member_elim (bound + 1) (domₘ(sequence))
-    (sequence ≐ₘ nat_sequence_graph_term tokens) hDomainMember
+  refine_balance [C.member_elim]
   intro length hLength
   let domainEquation : SetOpenFormula free :=
     domₘ(sequence) ≐ₘ numₘ(length)
@@ -407,9 +406,7 @@ theorem nat_sequence_code_condition_unique_of_code_equality
         intro index hIndex
         have hIndexDomain := row_index_mem_of_domain S.toArithmeticSupport
           (sequence.weakenFree SetSort.set) length index hDomainXi hIndex
-        exact nat_sequence_code_step_condition_at
-          (sequence.weakenFree SetSort.set)
-          nat_sequence_trace_term (numₘ(index)) P.step hIndexDomain
+        balance [nat_sequence_code_step_condition_at, SetSort.set, P.step]
       have hValueReplay : ∀ index, index < length →
           Ξ ⊢ₘ[T]
             ((sequence.weakenFree SetSort.set) ·ₘ numₘ(index)) ∈ₘ numₘ(bound) := by
@@ -420,12 +417,7 @@ theorem nat_sequence_code_condition_unique_of_code_equality
           (sequence.weakenFree SetSort.set)
           (code.weakenFree SetSort.set) (numₘ(index))
           hValueBoundXi hIndexDomain
-        exact FirstOrder.Derives.iff_elim_left
-          (membership_right_iff_of_equality
-            ((sequence.weakenFree SetSort.set) ·ₘ numₘ(index))
-            (code.weakenFree SetSort.set) (numₘ(bound))
-            hCodeEqualityXi)
-          hValueCode
+        balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
       have hTraceData := sequence_trace_numeral_data S.toArithmeticSupport
         (sequence.weakenFree SetSort.set) nat_sequence_trace_term
         (code.weakenFree SetSort.set) length bound hDomainXi hCodeEqualityXi

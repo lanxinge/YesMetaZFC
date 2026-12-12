@@ -21,8 +21,7 @@ theorem eq {ℳ : Structure.{u}}
   · rcases hSecond.2.2 first hFirst.1 hFirst.2.1 with
       hSecondEq | hSecondMem
     · exact hSecondEq.symm
-    · have hSelf : ℳ.mem first first :=
-        hFirst.1.1.transitive second hSecondMem first hFirstMem
+    · have hSelf : ℳ.mem first first := by balance [hFirst.1.1.transitive]
       exact False.elim <|
         hFirst.1.1.wellOrder.linear.irrefl first hSelf hSelf
 end Structure.IsCardinalSuccessor
@@ -111,8 +110,7 @@ theorem cardinalSuccessor_existsUnique
     ⟨firstUpper, (hCandidatesSemantic firstUpper).mpr
       ⟨hFirstUpperBound, hFirstUpperCardinal,
         hPredecessorFirstUpper⟩⟩
-  rcases hBoundCardinal.1.wellOrder.least candidates
-      hCandidatesSubset hCandidatesNonempty with
+  rcases hBoundCardinal.1.least_eq_l hZF.1 hCandidatesSubset hCandidatesNonempty with
     ⟨successor, hSuccessorCandidates, hLeast⟩
   have hSuccessorData := (hCandidatesSemantic successor).mp hSuccessorCandidates
   have hSuccessorBound : ℳ.mem successor bound :=
@@ -124,12 +122,10 @@ theorem cardinalSuccessor_existsUnique
             successor = candidate ∨
               ℳ.mem successor candidate := by
     intro candidate hCandidateCardinal hPredecessorCandidate
-    rcases Structure.IsOrdinal.trichotomy hZF.1
-        hCandidateCardinal.1 hBoundCardinal.1 (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-          candidate bound) with
+    rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hCandidateCardinal.1 hBoundCardinal.1 with
       hSame | hCandidateBound | hBoundCandidate
     · have hCandidateEq :=
-        hZF.1.eq_of_same_members candidate bound hSame
+        hSame
       subst candidate
       exact Or.inr hSuccessorBound
     · rcases hLeast candidate <| (hCandidatesSemantic candidate).mpr
@@ -137,7 +133,7 @@ theorem cardinalSuccessor_existsUnique
               hPredecessorCandidate⟩ with
         hSame | hSuccessorCandidate
       · exact Or.inl <|
-          hZF.1.eq_of_same_members successor candidate hSame
+          hSame
       · exact Or.inr hSuccessorCandidate
     · exact Or.inr <|
         hCandidateCardinal.1.transitive bound hBoundCandidate
@@ -172,7 +168,7 @@ theorem alephSuccessorOperation_existsUnique
     · exact False.elim <| hPrevious hOther.1
     · apply hZF.1.eq_of_same_members
       intro value
-      exact iff_of_false (hOther.2 value) (hOutput value)
+      balance [iff_of_false, hOther.2, hOutput]
 /-- Aleph 的零、后继、极限递归步在所有超限序列上全定义且单值。 -/
 theorem alephStep_isClassFunctionOnTransfiniteSequences
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -193,12 +189,10 @@ theorem alephOperator_isClassFunctionOnTransfiniteSequences
   rcases hStep sequence hSequence with
     ⟨output, hOutput, hUnique⟩
   refine ⟨output, ?_, ?_⟩
-  · exact (Definitional.Project.BinarySchema.denote_alephOperator_iff
-        𝕀 hZF.1 env sequence output).mpr hOutput
+  · balance [Iff.mpr, Definitional.Project.BinarySchema.denote_alephOperator_iff, hZF.1]
   · intro other hOther
     apply hUnique other
-    exact (Definitional.Project.BinarySchema.denote_alephOperator_iff
-        𝕀 hZF.1 env sequence other).mp hOther
+    balance [Iff.mp, Definitional.Project.BinarySchema.denote_alephOperator_iff, hZF.1]
 /-- Aleph 关系在所有序数指标上全定义且单值。 -/
 theorem aleph_isClassFunctionOnOrdinals
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -232,8 +226,7 @@ theorem aleph_existsUnique
       ℳ.IsAlephNumber 𝕀 ω index value ∧
         ∀ other,
           ℳ.IsAlephNumber 𝕀 ω index other →
-            other = value :=
-  aleph_isClassFunctionOnOrdinals hZF 𝕀 ω index hIndex
+            other = value := by balance [aleph_isClassFunctionOnOrdinals]
 /-- Aleph 的零步方程：`aleph(0) = ω`。 -/
 theorem aleph_zero_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -371,8 +364,7 @@ theorem aleph_limit_iff
       intro member
       rw [hRange member, hSelectedRange member]
     subst selectedRange
-    have hValueEq : value = selected := by
-      exact Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
+    have hValueEq : value = selected := by balance [Structure.IsUnionOf.eq, hZF.1]
     simpa [hValueEq] using hSelected
 /--
 若 Aleph 递归的首项 `ω` 是基数，则每个 Aleph 值都是基数。
@@ -392,7 +384,7 @@ theorem aleph_isCardinal
       ℳ.IsAlephNumber 𝕀 ω current selected →
         ℳ.IsCardinal 𝕀 selected
   have hProperty : property index := by
-    apply Structure.IsOrdinal.induction hIndex property
+    refine_balance [Structure.IsOrdinal.induction]
     · rcases separation_exists_d hZF (alephValueCardinalAt 𝒞).neg env index with
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
@@ -475,7 +467,7 @@ theorem aleph_isIncreasingOnOrdinals
         𝕀 hZF.1 env index value
   have hIncreasing :
       ℳ.IsIncreasingOnOrdinals ((Definitional.Project.BinarySchema.aleph 𝒞).denote env) := by
-    apply increasingOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.aleph 𝒞)
+    refine_balance [increasingOnOrdinals_of_progressive]
     intro α hα hPrevious predecessor
       hPredecessorMem predecessorValue αValue
       hPredecessorValue hαValue
@@ -562,22 +554,17 @@ theorem aleph_isInfiniteCardinal
   have hZeroOrdinal : ℳ.IsOrdinal zero :=
     Structure.IsOrdinal.of_no_members hZero
   have hZeroValue : ℳ.IsAlephNumber 𝕀 ω zero ω := (aleph_zero_iff hZF 𝕀 hZero).mpr rfl
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hZeroOrdinal hIndex (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF)
-        zero index) with
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hZeroOrdinal hIndex with
     hSame | hZeroIndex | hIndexZero
   · have hIndexEq :=
-      hZF.1.eq_of_same_members zero index hSame
+      hSame
     subst index
     rcases aleph_existsUnique hZF 𝕀 ω hZeroOrdinal with
       ⟨_, _, hUnique⟩
     have hValueEq : value = ω := (hUnique value hValue).trans (hUnique ω hZeroValue).symm
     subst value
     exact exists_inclusionInjection hZF 𝕀 fun _ h => h
-  · have hωValue : ℳ.mem ω value :=
-      aleph_isIncreasingOnOrdinals hZF 𝕀 hωCardinal
-        zero index hZeroOrdinal hIndex hZeroIndex
-        ω value hZeroValue hValue
+  · have hωValue : ℳ.mem ω value := by balance [aleph_isIncreasingOnOrdinals]
     exact exists_inclusionInjection hZF 𝕀 <| (aleph_isCardinal hZF 𝕀 hωCardinal
         hIndex hValue).1.transitive ω hωValue
   · exact False.elim <| hZero index hIndexZero

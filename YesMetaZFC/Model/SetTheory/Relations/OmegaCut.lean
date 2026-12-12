@@ -31,7 +31,7 @@ theorem rr_cut_formula_l {N R Γ S : M.Domain} (nx : ∃ x, M.mem x N)
   have atoms x y : (rt_model_l U nu).mem x y ↔ (smdl_structure_l I (R := S) ny).mem (e x) (e y) :=
     ⟨fun h => (relation x.val.val y.val.val).mpr ⟨(e x).property, (e y).property, h⟩,
       fun h => ((relation x.val.val y.val.val).mp h).2.2⟩
-  exact formula_image_l e onto atoms φ ρ
+  balance [formula_image_l]
 
 /-- 切片原理论沿同一逐项解码保持；这不把外部逐句满足升级成内部模式。 -/
 theorem rr_cut_models_l {N R Γ S : M.Domain} (nx : ∃ x, M.mem x N)

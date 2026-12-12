@@ -275,7 +275,7 @@ theorem satisfiesSentence_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v
       Pure.Structure.SatisfiesSentence ℳ (Sentence.expand kernel.definitions sentence) := by
   apply forall_congr'
   intro free
-  exact Semantics.satisfies_expand kernel hExtensional _ sentence.formula
+  balance [Semantics.satisfies_expand]
 /-- 新核理论模型恰好是其旧核完全展开理论的模型。 -/
 theorem models_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (ℳ : SetTheory.Structure.{v}) (theory : Definitional.Theory σ) :
     Definitional.Structure.Models kernel ℳ theory ↔
@@ -289,7 +289,7 @@ theorem models_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (ℳ 
   · rintro ⟨hExtensional, hModels⟩
     refine ⟨hExtensional, ?_⟩
     intro sentence hSentence
-    apply (satisfiesSentence_expand kernel ℳ hExtensional sentence).mpr
+    refine_balance [Iff.mpr, satisfiesSentence_expand]
     exact hModels (Sentence.expand kernel.definitions sentence)
       ⟨sentence, hSentence, rfl⟩
 end Structure

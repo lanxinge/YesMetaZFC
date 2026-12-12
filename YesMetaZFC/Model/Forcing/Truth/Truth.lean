@@ -85,7 +85,7 @@ theorem force_code_closed_l {a n} (φ : Formula a n) (h : φ.FreeClosed) : (forc
   case iff φ ψ ih jh =>
     exact ⟨imp_code_m_freeClosed _ _ (ih h.1) (jh h.2), imp_code_m_freeClosed _ _ (jh h.2) (ih h.1)⟩
   case forallE φ ih => exact all_code_m_freeClosed _ (ih h)
-  case existsE φ ih => exact neg_code_m_freeClosed _ (all_code_m_freeClosed _ (neg_code_m_freeClosed _ (ih h)))
+  case existsE φ ih => balance [neg_code_m_freeClosed, all_code_m_freeClosed, ih]
 
 variable (M : SetTheory.Structure.{u})
 
@@ -149,7 +149,7 @@ theorem code_defined_l {n} (B R z : M.Domain) (φ : Formula 1 (n + 4)) (h : φ.F
       UnarySchema.read_open φ h (((ρ.push B).push R).push z) p⟩
 
 theorem forces_defined_l {a n} (B R z : M.Domain) (φ : Formula a n) (h : φ.FreeClosed) (ρ : Env M n) :
-    Defined_d M (Forces_d M B R z φ ρ) := code_defined_l M B R z _ (force_code_closed_l φ h) ρ
+    Defined_d M (Forces_d M B R z φ ρ) := by balance [code_defined_l, force_code_closed_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -203,7 +203,7 @@ theorem regular_mem_l (s t : M.Domain) :
   constructor
   · intro p q hp hq h
     refine ⟨hq.1, fun r hr => ?_⟩
-    exact h.2 r (below_trans_l O hp hr hq)
+    balance [h.2, below_trans_l]
   · exact fun _ hp _ hd => mem_force_dense_l O hp hd
 
 theorem regular_eq_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -212,8 +212,8 @@ theorem regular_eq_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
   ⟨eq_force_lower_weak_l O kp sep hs ht, fun _ hp _ h => eq_force_dense_weak_l O kp sep hs ht hp h⟩
 
 theorem regular_eq_l (hZF : M.Models ZF) {s t} (hs : Name_d M B s) (ht : Name_d M B t) :
-    Regular_d M B R z (fun p => Eq_force_d M B R z p s t) :=
-  regular_eq_weak_l O (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht
+    Regular_d M B R z (fun p => Eq_force_d M B R z p s t) := by
+  balance [regular_eq_weak_l, ZF.modelsKP, ZF.separates_l]
 
 omit O in
 /-- 正条件没有正则性质时，可加强到该性质的加强否定。 -/
@@ -297,8 +297,8 @@ theorem eval_all_l {P : M.Domain → M.Domain → Prop} {Q : M.Domain → Prop}
     (hD : Defined_d M (fun p => ∀ x, Name_d M B x → P x p))
     (hC : Defined_d M (fun p => ∃ x, Name_d M B x ∧ Neg_d M B R z (P x) p))
     (h : ∀ x, Name_d M B x → Eval_d M B R z U (P x) (Q x)) :
-    Eval_d M B R z U (fun p => ∀ x, Name_d M B x → P x p) (∀ x, Name_d M B x → Q x) :=
-  eval_all_sep_l O hU hZF.1 (ZF.separates_l hZF) hD hC h
+    Eval_d M B R z U (fun p => ∀ x, Name_d M B x → P x p) (∀ x, Name_d M B x → Q x) := by
+  balance [eval_all_sep_l, ZF.separates_l, hZF.1]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -328,7 +328,7 @@ private theorem code_eval_neg_l {n} {C : Formula 1 (n + 4)} {ρ : Env M n} {Q : 
     Eval_d M B R z U (Code_d M B R z (neg_code_m C) ρ) (¬ Q) := by
   have he := funext fun p => propext (code_neg_l M ext B R z C ρ p)
   rw [he]
-  exact eval_neg_sep_l O hU ext sep (code_defined_l M B R z C hC ρ) h
+  balance [eval_neg_sep_l, code_defined_l]
 
 omit O ext sep in
 private theorem code_eval_conj_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n} {P Q : Prop}
@@ -397,7 +397,7 @@ private theorem code_eval_all_l {n} {C : Formula 1 (n + 5)} {ρ : Env M n} {Q : 
         exact exists_congr fun t => and_congr_right fun _ => code_neg_l M ext B R z C (ρ.push t) p)
   have hall : Eval_d M B R z U (fun p => ∀ t, Name_d M B t → Code_d M B R z C (ρ.push t) p)
       (∀ t, Name_d M B t → ∃ x : (E).Domain, V t x ∧ Q x) := by
-    apply eval_all_sep_l O hU ext sep hd hc
+    refine_balance [eval_all_sep_l]
     intro t ht
     obtain ⟨x, hx⟩ := rd.value t ht
     apply eval_congr_l (h t ht x hx)
@@ -445,7 +445,7 @@ theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : �
       ⟨fun _ => trivial, fun _ => hU.inhabited.elim fun p hp => ⟨p, hp, trivial⟩⟩⟩
   case mem s t =>
     simp only [force_code_m, Formula.satisfies_mem_iff]
-    exact code_eval_mem_l O ext rd s t hρ
+    balance [code_eval_mem_l]
   case atom r _ ts =>
     cases r
     · apply eval_congr_l (code_eval_eq_l ext rd (ts 0) (ts 1) hρ)
@@ -535,7 +535,7 @@ theorem val_formula_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : 
     eq_eval hx hy := ⟨regular_eq_weak_l O kp sep (hx.elim fun _ h => h.1.1)
       (hy.elim fun _ h => h.1.1), (val_eq_forcing_l O kp sep g hx hy).trans
       ⟨Subtype.ext,congrArg Subtype.val⟩⟩ }
-  exact formula_eval_core_l O kp.1 sep g rd (ext_extensional_l N U) φ fc ρ η hρ
+  balance [formula_eval_core_l, kp.1, ext_extensional_l]
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 include O hZF hU
@@ -593,7 +593,7 @@ theorem formula_eval_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     unique := qval_unique_l
     mem_truth := qval_mem_forcing_l O hZF hU
     eq_eval hx hy := ⟨regular_eq_l O hZF (qval_name_l hx) (qval_name_l hy),qval_eq_l O hZF hU hx hy⟩ }
-  exact formula_eval_core_l O hZF.1 (ZF.separates_l hZF) hU rd (extension_ext_l O hZF hU) φ hφ ρ η hρ
+  balance [formula_eval_core_l, hZF.1, ZF.separates_l, extension_ext_l]
 
 theorem forcing_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (ρ : Env M n) (η : Env E₀ n) (hρ : Env_val_d hZF ρ η) :

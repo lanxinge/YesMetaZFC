@@ -79,10 +79,7 @@ theorem cofinal_host_sequence_l {M : Structure} (hZF0 : M.Models ZF)
         (hKP := ZF.modelsKP hZF0) k) := ext_internal_num_spec_l (M := M)
       (hKP := ZF.modelsKP hZF0) k
     have hnumEq : ext_internal_num_l (M := M)
-        (hKP := ZF.modelsKP hZF0) k = index :=
-      num_unique_l hZF0.1 (k := k)
-        (x := ext_internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k)
-        (y := index) hnum hk
+        (hKP := ZF.modelsKP hZF0) k = index := by balance [num_unique_l, hZF0.1]
     have hnumω : M.mem (ext_internal_num_l (M := M)
         (hKP := ZF.modelsKP hZF0) k) ω :=
       num_mem_l hZF0.1 hω hnum
@@ -111,9 +108,7 @@ theorem It_cone_d.image_member_l
     (mx : Smdl_d (kp_pair_l (ZF.modelsKP hZF0)) c X R)
     {x y : M.Domain}
     (hxy : M.PairMember (kp_pair_l (ZF.modelsKP hZF0)) x y f) :
-    M.mem y N := by
-  exact Smap_d.output_mem_of_pairMember_l
-    (cone.elementary i f c X R hf hc mx) hxy
+    M.mem y N := by balance [Smap_d.output_mem_of_pairMember_l, cone.elementary]
 
 noncomputable def Smap_d.host_l
     {M : Structure} {𝒞 : OrderedPairConvention} {ι : 𝒞.Interpretation M}

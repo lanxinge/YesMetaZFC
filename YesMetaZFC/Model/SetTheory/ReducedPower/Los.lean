@@ -374,7 +374,7 @@ theorem rp_exists_l (hZFC : M.Models ZFC) {ω D Q E U V i Z B}
     · exact ⟨w, (hW.2 d w).mpr ⟨hU A hAU d hd, v, x, hdv, hdx, he⟩, hw⟩
     · exact (hn hd).elim
   · rintro ⟨f, W, hf, hW, h⟩
-    exact rp_ex_update_l I hV hf hW hB h
+    balance [rp_ex_update_l]
 
 /-- 存在量词的真值集与见证函数一并给出，所有中间集合均在模型内部构造。 -/
 theorem rp_quantifier_l (hZFC : M.Models ZFC) {ω D Q E U V i}
@@ -397,7 +397,7 @@ theorem rp_quantifier_row_l (hZFC : M.Models ZFC) {ω D Q R E U V F n H r c i j 
     rcases hF.2.2 r c hc with ⟨a, b, ht, ha, hb⟩ | ⟨a, b, ht, ha, hb⟩ | ⟨a, b, ht, ha, hb⟩ | ⟨a, b, ht, ha, hb⟩ <;>
       obtain ⟨he, rfl, rfl⟩ := sop_injective_l I (ZF.modelsKP hZF) hs ht <;> cases he
     exact ha
-  apply rp_exists_l I hZFC hE hV hU hQ hi
+  refine_balance [rp_exists_l]
   intro v
   have row := (seval_row_l I hZF hF hH hc hB v).trans (and_congr_right fun _ =>
     snode_decode_l I (ZF.modelsKP hZF) 3 hs)
@@ -439,7 +439,7 @@ theorem rp_los_l (hZFC : M.Models ZFC) {ω D Q U R c G p C T E K F n H r}
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat s : φ.denote ρ s ↔ Rp_los_d I ω D U p E H C T K F n s := readₛ rp_los_sat_l I hZF.1 ..
   suffices h : φ.denote ρ r from (sat r).mp h
-  apply sfm_induction_l I hZF hF φ ρ ?_ hr
+  refine_balance [sfm_induction_l]
   intro r hr ih
   apply (sat r).mpr
   intro V e Z hV he hZ hv

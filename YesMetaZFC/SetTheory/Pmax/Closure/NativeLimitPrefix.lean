@@ -31,7 +31,7 @@ theorem cl_tape_prefix_union_l {ω κ z E S F α : M.Domain}
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
     have col := write i r s v u w ir slot
     obtain_dep ⟨_,_,tag,_,_⟩ := slot
-    exact keep i s col v tag
+    balance [keep]
   let φ : BinarySchema 1 := {code := closedₛ cl_tape_package_value_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have sat t p : φ.denote ρ t p ↔ Cl_tape_package_value_d F t p := readₛ cl_tape_package_value_sat_l K.1 ..

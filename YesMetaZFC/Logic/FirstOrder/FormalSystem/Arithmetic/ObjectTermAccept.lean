@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectTermSyntax
 
 /-! # 任意类型正确内核项的有限接受证书 -/
@@ -15,7 +16,7 @@ noncomputable def envelopeRow (count : Nat) (input : Tree) : Nat := nodeValue 3 
 theorem variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :
     Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) := by
-  have h := accept_rule (variableRule isFree) (by cases isFree <;> simp [rules, termRules])
+  have h := accept_rule (variableRule isFree) (by cases isFree <;> table_mem)
     (fun i : Fin 3 => [bound, free, index][i])
     (by
       intro guard hGuard
@@ -43,7 +44,7 @@ theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input :
   simpa [applicationRule, node, rawNode, cons, Expr.eval, termRow, leaf, listValue, nodeValue] using h
 
 theorem nil_accept (bound free : Nat) : Acceptance rules (argumentRow bound free 0 []) := by
-  exact accept_rule nilRule (by simp [rules, argumentRules])
+  exact accept_rule nilRule (by table_mem)
     (fun i : Fin 2 => if i.val = 0 then bound else free)
     (by intro guard h; cases h) (by intro premise h; cases h)
 
@@ -51,7 +52,7 @@ theorem cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
     (hHead : Acceptance rules (termRow bound free head))
     (hTail : Acceptance rules (argumentRow bound free count tail)) :
     Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) := by
-  exact accept_rule consRule (by simp [rules, argumentRules])
+  exact accept_rule consRule (by table_mem)
     (fun i : Fin 5 => [bound, free, count, treeValue head, listValue (tail.map treeValue)][i])
     (by intro guard h; cases h)
     (by
@@ -70,7 +71,7 @@ theorem term_accept {bound free : SetContext} : (input : SetTerm bound free) →
   | .fvar entry => variable_accept true _ _ _ (SyntaxDecode.variable_lt entry)
   | .app symbol args => by
     rw [SyntaxEncode.term_app]
-    exact application_accept symbol _ _ _ (arguments_accept args)
+    balance [application_accept, arguments_accept]
 termination_by input => sizeOf (SyntaxEncode.term input)
 decreasing_by rw [SyntaxEncode.term_app]; simp_wf; omega
 

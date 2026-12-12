@@ -30,10 +30,9 @@ theorem ordinalAddition_isOrdinalClassFunction
         𝕀 hZF.1 env right sum
   have hSchemaClass :
       ℳ.IsOrdinalClassFunction ((Definitional.Project.BinarySchema.ordinalAddition 𝒞).denote env) := by
-    apply ordinalClassFunction_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalAddition 𝒞)
+    refine_balance [ordinalClassFunction_of_progressive]
     · rw [hRelation]
-      exact ordinalAddition_isClassFunctionOnOrdinals
-        hZF 𝕀 left
+      balance [ordinalAddition_isClassFunctionOnOrdinals]
     · intro α hα hPrevious value hValue
       rw [hRelation] at hPrevious hValue
       rcases hα.classify hZF.1 with
@@ -48,9 +47,7 @@ theorem ordinalAddition_isOrdinalClassFunction
             hValue with
           ⟨previous, hPreviousValue, hValueSuccessor⟩
         have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-        exact KP.successor_isOrdinal (ZF.modelsKP hZF) (hPrevious predecessor hPredecessorMem
-            previous hPreviousValue)
-          hValueSuccessor
+        balance [KP.successor_isOrdinal, ZF.modelsKP, hPrevious]
       · rcases (ordinalAddition_limit_iff
             hZF 𝕀 hLimit).mp hValue with
           ⟨range, hRange, hUnion⟩
@@ -58,7 +55,7 @@ theorem ordinalAddition_isOrdinalClassFunction
         intro member hMember
         rcases (hRange member).mp hMember with
           ⟨index, hIndex, hMemberValue⟩
-        exact hPrevious index hIndex member hMemberValue
+        balance [hPrevious]
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 两个序数的序数加法值仍是序数。 -/
@@ -89,10 +86,9 @@ theorem ordinalMultiplication_isOrdinalClassFunction
         𝕀 hZF.1 env right product
   have hSchemaClass :
       ℳ.IsOrdinalClassFunction ((Definitional.Project.BinarySchema.ordinalMultiplication 𝒞).denote env) := by
-    apply ordinalClassFunction_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalMultiplication 𝒞)
+    refine_balance [ordinalClassFunction_of_progressive]
     · rw [hRelation]
-      exact ordinalMultiplication_isClassFunctionOnOrdinals
-        hZF 𝕀 left
+      balance [ordinalMultiplication_isClassFunctionOnOrdinals]
     · intro α hα hPrevious value hValue
       rw [hRelation] at hPrevious hValue
       rcases hα.classify hZF.1 with
@@ -110,8 +106,7 @@ theorem ordinalMultiplication_isOrdinalClassFunction
         have hPreviousOrdinal :=
           hPrevious predecessor hPredecessorMem
             previous hPreviousValue
-        exact ordinalAddition_isOrdinal hZF 𝕀
-          hPreviousOrdinal hLeft hValueAddition
+        balance [ordinalAddition_isOrdinal]
       · rcases (ordinalMultiplication_limit_iff
             hZF 𝕀 hLeft hLimit).mp hValue with
           ⟨range, hRange, hUnion⟩
@@ -119,7 +114,7 @@ theorem ordinalMultiplication_isOrdinalClassFunction
         intro member hMember
         rcases (hRange member).mp hMember with
           ⟨index, hIndex, hMemberValue⟩
-        exact hPrevious index hIndex member hMemberValue
+        balance [hPrevious]
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 两个序数的序数乘法值仍是序数。 -/
@@ -151,17 +146,16 @@ theorem ordinalExponentiation_isOrdinalClassFunction
         𝕀 hZF.1 env exponent power
   have hSchemaClass :
       ℳ.IsOrdinalClassFunction ((Definitional.Project.BinarySchema.ordinalExponentiation 𝒞).denote env) := by
-    apply ordinalClassFunction_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalExponentiation 𝒞)
+    refine_balance [ordinalClassFunction_of_progressive]
     · rw [hRelation]
-      exact ordinalExponentiation_isClassFunctionOnOrdinals
-        hZF 𝕀 hBase
+      balance [ordinalExponentiation_isClassFunctionOnOrdinals]
     · intro α hα hPrevious value hValue
       rw [hRelation] at hPrevious hValue
       rcases hα.classify hZF.1 with
         hEmpty | hSuccessor | hLimit
       · have hValueOne := (ordinalExponentiation_zero_iff
             hZF 𝕀 hBase hEmpty).mp hValue
-        exact KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hValueOne
+        balance [KP.ordinalOne_isOrdinal, ZF.modelsKP]
       · rcases hSuccessor with
           ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
         rcases (ordinalExponentiation_successor_iff
@@ -172,8 +166,7 @@ theorem ordinalExponentiation_isOrdinalClassFunction
         have hPreviousOrdinal :=
           hPrevious predecessor hPredecessorMem
             previous hPreviousValue
-        exact ordinalMultiplication_isOrdinal hZF 𝕀
-          hPreviousOrdinal hBase hValueMultiplication
+        balance [ordinalMultiplication_isOrdinal]
       · rcases (ordinalExponentiation_limit_iff
             hZF 𝕀 hBase hLimit).mp hValue with
           ⟨range, hRange, hUnion⟩
@@ -181,7 +174,7 @@ theorem ordinalExponentiation_isOrdinalClassFunction
         intro member hMember
         rcases (hRange member).mp hMember with
           ⟨index, hIndex, hMemberValue⟩
-        exact hPrevious index hIndex member hMemberValue
+        balance [hPrevious]
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 序数底数与序数指数的幂仍是序数。 -/

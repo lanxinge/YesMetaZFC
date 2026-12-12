@@ -63,9 +63,9 @@ theorem truth_lemma (result : Result background)
   | truth =>
       simp [Formula.satisfies, result.contains_truth]
   | rel relation arguments =>
-      exact rel_truth result relation arguments
+      balance [rel_truth]
   | equal left right =>
-      exact equal_truth result left right
+      balance [equal_truth]
   | neg body =>
       exact
         (not_congr (truth_lemma result body)).trans

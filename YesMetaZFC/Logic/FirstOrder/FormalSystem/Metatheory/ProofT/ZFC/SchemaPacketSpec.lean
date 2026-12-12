@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaPacketDerives
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaKernelSpec
 
@@ -26,40 +27,36 @@ theorem run_eq_actual (packet : Nat) : run packet = actual packet := by
   cases hPacket : NatPacket.decode packet with
   | none => simp [run, runBranch, actual, hPacket]
   | some input =>
-    fun_cases zfc_base_axiom_decode input
-    case case1 | case2 | case3 | case4 | case5 | case6 | case7 | case8 =>
-      simp [run, runBranch, actual, hPacket, SchemaEnvelope.decode, zfc_base_axiom_decode, schemaConclusion]
-    case case9 countTree body =>
-      cases countTree with
-      | node count fields =>
-        cases fields with
-        | nil =>
-          simp [run, runBranch, actual, hPacket, SchemaEnvelope.decode,
-            zfc_base_axiom_decode, scalar, SchemaKernelJoin.separation_decode, schemaConclusion]
-          cases ProjectDecode.unarySchema count body <;> rfl
-        | cons head tail =>
-          simp [run, runBranch, actual, hPacket, SchemaEnvelope.decode, zfc_base_axiom_decode, scalar]
-    case case10 countTree body =>
-      cases countTree with
-      | node count fields =>
-        cases fields with
-        | nil =>
-          simp [run, runBranch, actual, hPacket, SchemaEnvelope.decode,
-            zfc_base_axiom_decode, scalar, SchemaKernelJoin.collection_decode, schemaConclusion]
-          cases ProjectDecode.binarySchema count body <;> rfl
-        | cons head tail =>
-          simp [run, runBranch, actual, hPacket, SchemaEnvelope.decode, zfc_base_axiom_decode, scalar]
-    case case11 =>
-      have hNone : zfc_base_axiom_decode input = none := by
-        unfold zfc_base_axiom_decode
-        split <;> simp_all
-      have h8 : SchemaEnvelope.decode 8 input = none := by
-        unfold SchemaEnvelope.decode
-        split <;> simp_all
-      have h9 : SchemaEnvelope.decode 9 input = none := by
-        unfold SchemaEnvelope.decode
-        split <;> simp_all
-      simp [run, runBranch, actual, hPacket, hNone, h8, h9]
+    -- 先由外壳恢复输入。两种外壳均不匹配时，原解码器也不可能返回模式。
+    cases h8 : SchemaEnvelope.decode 8 input with
+    | some p =>
+      obtain ⟨n, b⟩ := p
+      obtain rfl := (SchemaEnvelope.decode_eq_some_iff _ _ _ _).mp h8
+      simp only [run, runBranch, actual, hPacket, bind, Option.bind_some]
+      change (SchemaKernelJoin.run .separation n b).orElse (fun _ => none) =
+        ((ProjectDecode.unarySchema n b).bind (fun s => some (.separation s))).bind schemaConclusion
+      rw [SchemaKernelJoin.separation_decode]
+      cases ProjectDecode.unarySchema n b <;> rfl
+    | none =>
+      cases h9 : SchemaEnvelope.decode 9 input with
+      | some p =>
+        obtain ⟨n, b⟩ := p
+        obtain rfl := (SchemaEnvelope.decode_eq_some_iff _ _ _ _).mp h9
+        simp only [run, runBranch, actual, hPacket, bind, Option.bind_some]
+        change SchemaKernelJoin.run .collection n b =
+          ((ProjectDecode.binarySchema n b).bind (fun s => some (.collection s))).bind schemaConclusion
+        rw [SchemaKernelJoin.collection_decode]
+        cases ProjectDecode.binarySchema n b <;> rfl
+      | none =>
+        simp only [run, runBranch, actual, hPacket, bind, Option.bind_some, h8, h9, Option.bind_none]
+        cases hc : zfc_base_axiom_decode input with
+        | none => rfl
+        | some c =>
+          cases c <;> try rfl
+          · have h := SchemaEnvelope.check_of_separation_decode _ hc
+            simp [SchemaEnvelope.check, h8] at h
+          · have h := SchemaEnvelope.check_of_collection_decode _ hc
+            simp [SchemaEnvelope.check, h9] at h
 
 /-- 真正实际解码器的成功，直接给出固定二元对象图的普通推导。 -/
 theorem actual_positive (packet : Nat) (output : Tree) (h : actual packet = some output) :
@@ -80,7 +77,7 @@ theorem separation_positive {n : Nat} (schema : Definitional.Project.UnarySchema
       (numₘ(NatPacket.encode (zfc_base_axiom_encode (.separation schema))))
       (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.separation schema)))) := by
   apply positive_at_tree
-  apply run_of_branch (8, .separation) (by simp [entries])
+  apply run_of_branch (8, .separation) (by table_mem)
   apply (branch_spec 8 .separation _ _).mpr
   exact ⟨n, ProjectEncode.formula schema.code.erase, NatPacket.decode_encode _, SchemaKernelJoin.run_separation schema⟩
 
@@ -89,7 +86,7 @@ theorem collection_positive {n : Nat} (schema : Definitional.Project.BinarySchem
       (numₘ(NatPacket.encode (zfc_base_axiom_encode (.collection schema))))
       (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.collection schema)))) := by
   apply positive_at_tree
-  apply run_of_branch (9, .collection) (by simp [entries])
+  apply run_of_branch (9, .collection) (by table_mem)
   apply (branch_spec 9 .collection _ _).mpr
   exact ⟨n, ProjectEncode.formula schema.code.erase, NatPacket.decode_encode _, SchemaKernelJoin.run_collection schema⟩
 

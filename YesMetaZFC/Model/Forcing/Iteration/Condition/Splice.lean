@@ -59,10 +59,10 @@ theorem row_splice_row_l {α β q p r} (hq : Row_d M α q) (hp : Row_d M β p)
   · intro i s t hs ht
     rcases (row_splice_entry_l M h i s).mp hs with hs | ⟨hs, hi⟩ <;>
       rcases (row_splice_entry_l M h i t).mp ht with ht | ⟨ht, hj⟩
-    · exact hq.functional i s t hs ht
+    · balance [hq.functional]
     · exact False.elim (hj (hq.domain i s hs))
     · exact False.elim (hi (hq.domain i t ht))
-    · exact hp.functional i s t hs ht
+    · balance [hp.functional]
   · intro i s hs
     exact ((row_splice_entry_l M h i s).mp hs).elim (fun hs => hαβ i (hq.domain i s hs))
       (fun hs => hp.domain i s hs.1)

@@ -85,15 +85,9 @@ theorem v_kpair_mem_l (z : M.Models ZF) {δ V a b p : M.Domain}
   have tV := v_doubleton_mem_l z I lim rank aV bV tab
   exact v_doubleton_mem_l z I lim rank sV tV pst
 
-end ZF
-
-namespace ZFC
-
-/-- 原累积历史的每个有限层都内部有限，实际层族的并就是 Vω。 -/
-theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmega ω)
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω V) :
-    M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) V ω := by
-  let z := ZFC.models_zf_l CM
+/-- ω 以下的累积层均为内部有限集。 -/
+theorem v_finite_stage_l (z : M.Models ZF) {ω n W : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω)
+    (rank : V_d (kp_pair_l (ZF.modelsKP z)) n W) : Finite_d (kp_pair_l (ZF.modelsKP z)) ω W := by
   let I := kp_pair_l (ZF.modelsKP z)
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let φ : UnarySchema 1 := {code := closedₛ .forallE (.imp (v_m kpair_convention_l (.bound 1) .newest)
@@ -111,6 +105,24 @@ theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmeg
       obtain ⟨W,rW⟩ := ZF.v_exists_l I z ((hw.isOrdinal (ZF.modelsKP z)).mem nw)
       exact (sat s).mpr fun U rU => ZF.finite_power_l z I hw ((sat n).mp ih W rW)
         (ZF.v_successor_l I z rW rU hs)
+  exact (sat n).mp (fin n nw) W rank
+
+theorem v_omega_member_finite_l (z : M.Models ZF) {ω V x : M.Domain} (hw : M.IsOmega ω)
+    (rank : V_d (kp_pair_l (ZF.modelsKP z)) ω V) (hx : M.mem x V) : Finite_d (kp_pair_l (ZF.modelsKP z)) ω x := by
+  let I := kp_pair_l (ZF.modelsKP z)
+  obtain_dep ⟨n,W,nw,rW,sub⟩ := (ZF.v_unfold_l I z rank x).mp hx
+  balance [ZF.finite_subset_l, v_finite_stage_l]
+
+end ZF
+
+namespace ZFC
+
+/-- 原累积历史的每个有限层都内部有限，实际层族的并就是 Vω。 -/
+theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmega ω)
+    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω V) :
+    M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) V ω := by
+  let z := ZFC.models_zf_l CM
+  let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨F,rec,step⟩ := rank
   obtain ⟨A,range⟩ := ZF.exists_range_of_setFunction z I rec.1.2.1 rec.1.2.2
   have fn : M.IsSetFunctionFromTo I F ω A := ⟨rec.1.2.1,rec.1.2.2,fun i hi => by
@@ -137,7 +149,7 @@ theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmeg
   exact countable_union_l I CM hw count union fun W WA => by
     obtain ⟨i,edge⟩ := (range W).mp WA
     have iw := fn.input_mem_of_pairMember edge
-    exact ZF.finite_countable_l I z hw ((sat i).mp (fin i iw) W (rec.recursionValue_of_pairMember iw edge))
+    exact ZF.finite_countable_l I z hw (ZF.v_finite_stage_l z hw iw (rec.recursionValue_of_pairMember iw edge))
 
 end ZFC
 end YesMetaZFC.SetTheory

@@ -167,6 +167,6 @@ theorem il_succ0_iff_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain} (h
     exact ⟨u,il_succ0_archive_l Z hw src ext prod ops codes sizeX
       gen power target bij rename comp⟩
   · rintro ⟨u,v,_,h⟩
-    exact h.read_l Z hw src ext prod ops codes
+    balance [h.read_l]
 
 end YesMetaZFC.SetTheory.Pmax

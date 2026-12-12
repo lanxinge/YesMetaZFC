@@ -40,8 +40,8 @@
 | 应用场景 | 核心接口与源码入口 | 使用边界与最佳实践 |
 | --- | --- | --- |
 | **项与参数列的共同结构递归** | [Logic/Syntax](../YesMetaZFC/Logic/Syntax.lean)：`Arguments.listRec`（应用实例见 [HenkinEmbedding](../YesMetaZFC/Model/Henkin/Embedding.lean)、[HenkinConservativity](../YesMetaZFC/Model/Henkin/Conservativity.lean)） | 处理项与参数列性质时优先使用相互结构递归，不要维护两套独立的归纳证明。 |
-| **类型化变量重命名与代入复合** | [Substitution/Basic](../YesMetaZFC/Logic/FirstOrder/Derivation/Substitution/Basic.lean)：`renameMapped_eq_substituteMapped`、`substituteMapped_comp`、`substituteMapped_abstractFreeTop_lift`；[Substitution/Algebra](../YesMetaZFC/Logic/FirstOrder/Derivation/Substitution/Algebra.lean)：`postcompose`、`map_cons` | 多次弱化或重命名先用 `substituteMapped_comp` 合并映射函数，再按变量像作函数外延比较，避免按元数复制替换展开或多次遍历公式树。 |
-| **任意长度的存在量词见证块** | [QuantifierBlock](../YesMetaZFC/Logic/FirstOrder/Derivation/QuantifierBlock.lean)：`Arguments.substitutionWith`、`Formula.existsFreePrefix`、`Derives.existsFreePrefix_intro` | 列表首元素对应最内层存在量词见证；保留外部自由参数与任意排序。 |
+| **类型化变量重命名、自由代入与局部 `@[subst_free]`** | [Substitution/Attr](../YesMetaZFC/Logic/FirstOrder/Derivation/Substitution/Attr.lean)（`@[subst_free]`）；[Substitution/Basic](../YesMetaZFC/Logic/FirstOrder/Derivation/Substitution/Basic.lean)：`renameMapped_eq_substituteMapped`、`substituteMapped_comp`、`substituteMapped_abstractFreeTop_lift`；[Substitution/Algebra](../YesMetaZFC/Logic/FirstOrder/Derivation/Substitution/Algebra.lean)：`postcompose`、`map_cons`、`freeId_apply_m`、`weakenBound_*_m`、`Term/Arguments/Formula.substituteFree_*_m`、`*instFreeTop_eq_substFree_m`、`*substFree_weakenFree_inst_m`（35 条 `@[subst_free]` 引理） | 多次弱化或重命名先用 `substituteMapped_comp` 合并映射函数，再用局部 `simp only [subst_free]` 自动归约代入与单变量 `instFreeTop`/弱化代数，避免通用 `simp` 展开导致证明项膨胀。 |
+| **任意长度的存在量词见证块** | [QuantifierBlock](../YesMetaZFC/Logic/FirstOrder/Derivation/QuantifierBlock.lean)：`Arguments.substitution`、`Arguments.substitution_nil_m`、`Arguments.substitution_cons_m`、`Arguments.substitutionWith`、`Formula.existsFreePrefix`、`Derives.existsFreePrefix_intro` | `Arguments.substitution`（及 `With` 变体，均注册 `@[subst_free]`）按见证表构造参数替换；列表首元素对应最内层存在量词见证，保留外部自由参数与任意排序。 |
 | **Hilbert 编译像归纳** | [Hilbert/Translation](../YesMetaZFC/Logic/FirstOrder/Hilbert/Translation.lean)：`Formula.hilbertize_induction` | 通过 5 种原始 Hilbert 构造子统一归纳派生联结词性质。 |
 | **Quine 语法变换 shape 与码域合同** | [QuineEncoding/Induction](../YesMetaZFC/Logic/FirstOrder/FormalSystem/QuineEncoding/Induction.lean)：`FormulaClosure`；[TransformStructuralCorrectness](../YesMetaZFC/Logic/FirstOrder/FormalSystem/QuineEncoding/TransformStructuralCorrectness.lean)：`syntax_transform_*_shape`；[StructuralCorrectness](../YesMetaZFC/Logic/FirstOrder/FormalSystem/QuineEncoding/StructuralCorrectness.lean) | `FormulaClosure` 允许将码域条件并入归纳谓词；注意 shape 接口不能替代作用域（scope）、深度与总码域的合法性证明。 |
 | **带共同守卫的合取同余** | [Metatheory/Propositional](../YesMetaZFC/Logic/FirstOrder/Metatheory/Propositional.lean)：`guarded_conj_congr_m` | 在保留原合法输入 guard 的前提下替换合取分支。 |
@@ -95,7 +95,21 @@
 | **理论集合包含关系** | `theory_inclusion`、`derive_theory_subset` | 沿理论的 `union`、`insert` 与别名结构自动生成包含证明。 |
 | **有限公理基的模型满足性** | `finite_basis_models [h₁, …]` | 将显式给出的闭句满足性证据与已验证子基组装为整个有限基的 `Theory.Models` 证明。 |
 | **受控定义约化** | `deep_rfl` | 使用 `Definitional` 专用白名单做受控展开，保持底层原子定义体的封装。 |
+| **定理参数配平** | `balance [f, g]`、`refine_balance [f, g]`、`balance? [f, g]` | [Balance](../YesMetaZFC/Tactic/Balance.lean) 用指定引理和局部证据填入共享参数。三种写法分别要求闭合、保留具名前提和给出直接证明建议。对象有歧义时可用 `f (x := a)` 指定。 |
 | **长见证链解构** | `obtain_dep ⟨x, hx, rest⟩ := h` | 在命题目标中按模式投影合取、消去存在并一次引入字段。末尾名字接住剩余见证，分支及 `rfl` 等模式沿用原生 `obtain`。可单独导入 [ObtainDep](../YesMetaZFC/Tactic/ObtainDep.lean)。 |
+
+---
+
+## 集合论与力迫嵌入公共引理
+
+| 证明需求 | 公共接口与源码入口 | 参数约定与使用说明 |
+| --- | --- | --- |
+| **外延规约相等与空集合相等** | [Structure](../YesMetaZFC/Model/SetTheory/Structure.lean)：`Extensional.eq_of_spec_l`、`Extensional.eq_of_empty_l` | 直接由同规约 `↔ P x` 或双空条件导出 `A = B`，不必手动拼接 `eq_of_same_members` 与正反向 `Iff`。 |
+| **序数良序比较、最小元与三歧性** | [Ord/Basic](../YesMetaZFC/SetTheory/Ord/Basic.lean)：`Structure.IsOrdinal.compare_eq_l`、`Structure.IsOrdinal.least_eq_l`、`KP.ordinal_trichotomy_l`、`KP.ordinal_mem_transitive_of_subset_l` | `compare_eq_l` 与 `least_eq_l`（`{α β}` / `{α A}` 隐式）直接返回 `=`；`KP.ordinal_trichotomy_l` 自动消去 `KP` 差集与交集前提；需要 `SameMembers` 作为目标时仍保留 `wellOrder.linear.compare` / `least`。 |
+| **模型内 `ω` 唯一性与空集成员性** | [Ord/Natural](../YesMetaZFC/SetTheory/Ord/Natural.lean)：`Structure.IsOmega.eq_l`、`Structure.IsOmega.empty_mem_l` | 通过 `h₀.eq_l ext h₁` 替代冗长的互包含展开；在仅导入 `Ord/Basic` 而不导入 `Ord/Natural` 的上游 `Ord` 模块中应直接使用 `Extensional.eq_of_empty_l`。 |
+| **成员满嵌入复合与 `KP` 序数/极限/ω 保持** | [Ground/Collapse](../YesMetaZFC/Model/Forcing/Ground/Collapse.lean)：`image_full_comp_l`、`image_omega_kp_l`、`image_ordinal_kp_iff_l`、`image_limit_kp_iff_l` | **参数顺序**：`e hi he` 在前；`image_ordinal_kp_iff_l` 与 `image_limit_kp_iff_l` 的 `{α}` 为隐式参数。两侧仅需 `KP` 即可双向传输序数与极限序数。 |
+| **成员满嵌入关系条目原坐标回拉** | [Ground/CheckPool](../YesMetaZFC/Model/Forcing/Ground/CheckPool.lean)：`image_entry_pull_l` | **参数顺序**：`hM hN j inj full` 在前；原集合 `F` 不必预证为关系即可回拉 `Entry_d N a b (j F)` 的原坐标。 |
+| **成员满嵌入有限列空间与公式码传输** | [Ground/TreeShift](../YesMetaZFC/Model/Forcing/Ground/TreeShift.lean)：`image_fseq_kp_l`、`image_sfm_kp_l`、`image_scode_kp_l` | 在源模型仅满足 `KP` 且不假定内部自然数标准的前提下保持有限列空间与公式码。 |
 
 ---
 

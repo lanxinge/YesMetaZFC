@@ -138,7 +138,7 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
       exact (jY x).mpr ⟨y,yx⟩
   have high U (rU : V_d J (e δ) U) x (hx : E.mem x Y) : E.mem x U := by
     obtain_dep ⟨t,tN,tx,_⟩ := (reads x).mp hx
-    exact name_value_rank_l Z rank O g gb e ei ef ec rU (strong.bounded t tN) tx
+    balance [name_value_rank_l, strong.bounded]
   have allord x (hx : E.mem x (e δ)) : E.mem x Y := by
     obtain ⟨a,aδ,rfl⟩ := (ef δ x).mp hx
     have ao := rδ.isCardinal.1.mem aδ
@@ -410,7 +410,7 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
       let p' : N₂.Domain := ⟨p,strong.transitive Q Q'.property p hp⟩
       let q' : N₂.Domain := ⟨q,strong.transitive Q Q'.property q hq.1⟩
       have low := (pf_local_below_l Z s' (Q := Q') (T := T') (z := z') strong.transitive (ZF.modelsKP ZN₂) p' q').mpr hq
-      exact congr t t p' q' b low (eq_force_refl_l ON₂ ZN₂ low.1 nt) nt nt
+      balance [congr t, eq_force_refl_l, low.1]
     have read₀ (t : M₂.Domain) (x : L₀.Domain) (tx : Qval_d M₂ Q₀ T₀ z₀' (G ∘ Subtype.val) t x) :
         (∃ p, G p ∧ Wd_budget_d D ω t.val p) ↔ P₀ x := by
       have val := vals₀ t (u x) (uv t x tx)

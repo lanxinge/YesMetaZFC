@@ -185,7 +185,7 @@ theorem mh_totalize_code_l (hZF : M.Models ZF) {ω n F r j : M.Domain}
   apply (sbin_value_l I hZF.1 u₁ u₂).trans
   rw [read₃ H R E f₂ hf₂, ← b₂.sat_l I hZF b₁.program (b₁.span r root) H R E f₂,
     ← b₁.sat_l I hZF program root H R E f₂, read₂ H R E f₂ hf₂, read₁ H R E f₂ hf₂]
-  exact or_congr (sbin_value_l I hZF.1 u₁ u₂).symm (not_congr exists_iff)
+  balance [or_congr, (sbin_value_l I hZF.1 u₁ u₂).symm, not_congr]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

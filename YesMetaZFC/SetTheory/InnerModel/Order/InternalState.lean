@@ -16,7 +16,7 @@ theorem js_l_state_up_l (hM : M.Models KPi) {a p : (l_model_l hM).Domain}
     (h : Js_state_d (M := l_model_l hM) a p) : Js_state_d (M := M) a.val p.val := by
   let ρ := js_env_l a
   have h' := l_sigma1_up_l hM (rc_value_s rw_op_s) ρ h
-  exact (js_state_env_l (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) a.val p.val).mp h'
+  balance [Iff.mp _ h', js_state_env_l, a.val, p.val]
 
 theorem l_kpair_iff_l (hM : M.Models KPi) (p x y : (l_model_l hM).Domain) :
     KPair_d (l_model_l hM) p x y ↔ KPair_d M p.val x.val y.val := by

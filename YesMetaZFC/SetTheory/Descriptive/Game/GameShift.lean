@@ -74,8 +74,7 @@ theorem ad_iff_l (hE : Extensional M) {ω B T} (hB : Baire_d I ω B) (hT : Fseq_
     AD_d I ↔ ∀ A, M.MemberSubset A B → Det_d I ω B T A := by
   refine ⟨?_, fun h => ⟨ω, B, T, hB, hT, h⟩⟩
   rintro ⟨v, C, U, hC, hU, h⟩
-  have ev : v = ω := hE.eq_of_same_members v ω (fun n =>
-    ⟨hC.1.2 ω hB.1.1 n, hB.1.2 v hC.1.1 n⟩)
+  have ev : v = ω := hC.1.eq_l hE hB.1
   subst v
   have eC := baire_unique_l I hE hC hB
   subst C
@@ -185,7 +184,7 @@ theorem gm_turn_successor_l (b : Bool) {ω n m : M.Domain} (hw : M.IsOmega ω) (
   · change (¬ Gm_even_d I ω m) ↔ Gm_even_d I ω n
     exact ⟨fun no => Classical.byContradiction (fun odd => no ((gm_even_successor_l I hZF hw hn sm).mpr odd)),
       fun even next => ((gm_even_successor_l I hZF hw hn sm).mp next) even⟩
-  · exact gm_even_successor_l I hZF hw hn sm
+  · balance [gm_even_successor_l]
 
 end YesMetaZFC.SetTheory.Descriptive
 

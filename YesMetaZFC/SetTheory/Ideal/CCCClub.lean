@@ -15,19 +15,6 @@ namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 
-private theorem image_limitOrdinal_l {M N : Structure.{u}} (hEM : Extensional M)
-    (e : M.Domain → N.Domain) (hi : Function.Injective e)
-    (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-    (hFN : ∀ X : N.Domain, (∃ x, N.mem x X) →
-      ∃ x, N.mem x X ∧ ∀ y, N.mem y X → ¬ N.mem y x) {α : M.Domain}
-    (hα : M.IsLimitOrdinal α) : N.IsLimitOrdinal (e α) := by
-  have hord := image_ordinal_l e hi he hEM hFN hα.1
-  obtain ⟨x₀, hx₀⟩ := hα.2.1
-  refine ⟨hord, ⟨e x₀, (image_member_l e hi he).mpr hx₀⟩, fun p hp => ?_⟩
-  obtain ⟨a, ha, rfl⟩ := (he α p).mp hp
-  obtain_dep ⟨b, hb, hab⟩ := hα.2.2 a ha
-  exact ⟨e b, (image_member_l e hi he).mpr hb, (image_member_l e hi he).mpr hab⟩
-
 private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω κ C : M.Domain} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
     (hκ : M.IsRegularCardinal (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) κ)
@@ -66,7 +53,7 @@ private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models Z
         · exact ⟨c₀, (hφ n c₀).mpr (Or.inr ⟨hh, rfl⟩)⟩)
       (fun n _ c₁ c₂ h₁ h₂ => by
         rcases (hφ n c₁).mp h₁ with h₁ | h₁ <;> rcases (hφ n c₂).mp h₂ with h₂ | h₂
-        · exact hinj.2 c₁ c₂ n h₁.2 h₂.2
+        · balance [hinj.2, h₁.2, h₂.2]
         · exact False.elim (h₂.1 ⟨c₁, h₁⟩)
         · exact False.elim (h₁.1 ⟨c₂, h₂⟩)
         · exact h₁.2.trans h₂.2.symm)
@@ -81,7 +68,7 @@ private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models Z
     obtain_dep ⟨c', hc'κ, hnc'⟩ := hs.2.2 n hnω
     have hcc' : c' = c := by
       rcases (hφ n c').mp ((hsread n c').mp hnc').2 with h | h
-      · exact hinj.2 c' c n h.2 hcn
+      · balance [hinj.2, h.2]
       · exact False.elim (h.1 ⟨c, hcC, hcn⟩)
     exact ⟨n, hcc' ▸ hnc'⟩
   · obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
@@ -116,8 +103,7 @@ theorem ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
   have hInf : M.IsInfiniteCardinal I ω κ :=
     ⟨hκ.isCardinal, ZF.exists_inclusionInjection hZF I (hκ.isCardinal.1.transitive ω hωκ)⟩
   have hCardE := (ccc_infinite_cardinal_l O hZFC hU hω hc hInf hb e hi he hv).1
-  have hκLimE := image_limitOrdinal_l hZF.1 e hi he (internal_foundation_l O hZF hU)
-    hκ.isLimitOrdinal
+  have hκLimE := (image_limit_kp_iff_l e hi he hKP hEKP).mp hκ.isLimitOrdinal
   let φId : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ρId : Env E 0 := ⟨Fin.elim0, fun _ => e κ⟩
   have hφId x y : φId.denote ρId x y ↔ x = y := by
@@ -222,8 +208,7 @@ theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
   have hE := preserves_zf_l O hZF hU
   have hEKP := ZF.modelsKP hE
   have hκE := ccc_regular_cardinal_l O hZFC hU hω hωκ hc hb e hi he hv hκ
-  have hωE := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
-    (fun T => KP.difference_exists_d hEKP T (e ω))
+  have hωE := image_omega_kp_l e hi he hZF hEKP hω
   have hωκE : E.mem (e ω) (e κ) := (image_member_l e hi he).mpr hωκ
   let φC : BinarySchema 1 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
   let ρC : Env E 1 := (⟨Fin.elim0, fun _ => C_E⟩ : Env E 0).push C_E
@@ -295,7 +280,7 @@ theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
     have hβδ : M.mem β δ := by
       rcases hC'γ β (hCC' ▸ hβC) with rfl | hβγ
       · exact hγδ
-      · exact hδLim.1.transitive γ hγδ β hβγ
+      · balance [hδLim.1.transitive]
     exact ⟨e β, (image_member_l e hi he).mpr hβδ, hαβlt, hβCE⟩
   refine hCE.1.2 (e δ) ((image_member_l e hi he).mpr hδκ) ⟨?_, hstep⟩
   obtain ⟨x₀, hx₀⟩ := hδLim.2.1

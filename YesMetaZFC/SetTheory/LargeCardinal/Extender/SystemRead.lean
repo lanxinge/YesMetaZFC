@@ -186,7 +186,7 @@ theorem Fs_read_d.arrow_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
       ⟨g, source.transitive C.val C.property g hg⟩, (show M.mem m w.val from hw.symm ▸ hm), (show M.mem n w.val from hw.symm ▸ hn),
       (rt_fn_l source.transitive nz hZF.1 ..).mpr hq, (rt_fn_l source.transitive nz hZF.1 ..).mpr hb,
       (rt_cp_l source.transitive nz hZF.1 ..).mpr ha, hf, hg, ?_⟩
-    exact (source.pull_read_l hZF nz μ X _ _ _ _ _ hm hn).mpr pull
+    balance [Iff.mpr, source.pull_read_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -42,8 +42,7 @@ set_predicate It_local_fields_d / it_local_m (ω X R κ L F) in M
 @[simp] theorem it_local_closed_l {d} (ω X R κ L F : Term d)
     (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hr : R.freeSupport = [])
     (hk : κ.freeSupport = []) (hl : L.freeSupport = []) (hf : F.freeSupport = []) :
-    (it_local_m ω X R κ L F).FreeClosed :=
-  it_local_m_freeClosed ω X R κ L F hw hx hr hk hl hf
+    (it_local_m ω X R κ L F).FreeClosed := by balance [it_local_m_freeClosed]
 
 theorem it_local_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
     (ω X R κ L F : Term d) : Formula.satisfies ρ (it_local_m ω X R κ L F) ↔

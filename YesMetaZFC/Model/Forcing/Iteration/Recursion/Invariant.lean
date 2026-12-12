@@ -49,8 +49,7 @@ theorem successor_not_union_l {δ α} (hα : M.IsOrdinal α) (hδ : M.SuccessorO
     (h : M.IsUnionOf δ δ) : False := by
   obtain_dep ⟨β, hβ, hαβ⟩ := (h α).mp hδ.predecessor_mem
   rcases (hδ β).mp hβ with hβα | hβα
-  · have hh := hα.transitive β hβα α hαβ
-    exact hα.wellOrder.linear.irrefl α hh hh
+  · balance [hα.wellOrder.linear.irrefl, hα.transitive]
   · have hh := (hβα α).mp hαβ
     exact hα.wellOrder.linear.irrefl α hh hh
 
@@ -191,7 +190,7 @@ theorem row_recursive_good_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {
         have hb := hF.2.1.2 i B D hB hD
         have hv := hH.2.1.2 i R V hR hV
         subst D; subst V
-        exact row_link_id_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (stage i B R hB hR).1.order (stage i B R hB hR).1.rows
+        balance [row_link_id_l, ZF.modelsKP, (stage i B R hB hR).1.order, (stage i B R hB hR).1.rows]
       · exact (stage j D V hD hV).2.2 i B R hij' hB hR
       · exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) j (hij j hji))
     · intro i B hB p hp

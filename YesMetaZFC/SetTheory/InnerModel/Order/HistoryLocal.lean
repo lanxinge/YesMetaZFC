@@ -49,7 +49,7 @@ theorem js_empty_in_l (hKP : M.Models KP) {C E p : M.Domain} (hC : Rd_closed_d C
   have cert : Rc_cert_d rw_op_s ρ E E T := ⟨ht, hET, hET, et,
     ⟨fun x hx => (he x hx).elim, fun x hx => (he x hx).elim, fun x hx => (he x hx).elim⟩,
     fun x hx => (he x hx).elim⟩
-  exact rc_local_extend_l hKP hC hc cert hTC op
+  balance [rc_local_extend_l]
 
 set_predicate Js_here_fields_d / js_here_m (C a p) in M satisfies js_here_read_l :=
   ⟪∃ T ∈ C, Formula.satisfies_isTransitive_iff(T) ∧ p ∈ T ∧ Js_wit_syntax_d(a, p, T)⟫
@@ -83,14 +83,14 @@ theorem js_state_in_l (hM : M.Models KPi) {C a U R p : M.Domain} (hC : Rd_closed
   · have hz := js_zero_l hM he level
     have hU := hKP.1.eq_of_same_members U a (fun x => iff_of_false (hz.1 x) (he x)); subst U
     have hR := hKP.1.eq_of_same_members R a (fun x => iff_of_false (hz.2 x) (he x)); subst R
-    exact js_empty_in_l hKP hC hc ρ hUC he hpUR
+    balance [js_empty_in_l]
   · obtain_dep ⟨q, hq⟩ := js_state_exists_l hM b
     obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
     have hv : Js_value_d b V S := ⟨q, hq, hqVS⟩
     have hVC := hc U hUC V (js_value_mem_l hM ha hb hv level)
     have prev := (js_history_sat_l hKP ρ b).mp (ih b hb) (ha.mem hb) C V S q hq hqVS hVC hc hC
-    exact js_successor_in_l hM hC hc ρ ha hs prev hp
-  · apply js_limit_in_l hM hC hc hUC ρ hl hp hpUR
+    balance [js_successor_in_l]
+  · refine_balance [js_limit_in_l]
     intro b hb
     obtain_dep ⟨q, hq⟩ := js_state_exists_l hM b
     obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq

@@ -360,7 +360,7 @@ theorem fp_sub_l {ω J r s t q u v} (hJ : Npair_d I ω J)
     M.MemberSubset r q ↔ M.MemberSubset s u ∧ M.MemberSubset t v := by
   obtain_dep ⟨_, _, hs, ht, hp⟩ := h
   obtain_dep ⟨_, _, _, _, hq⟩ := k
-  exact rp_subset_l I hJ hs ht hp hq
+  balance [rp_subset_l]
 
 theorem fp_step_l (hZF : M.Models ZF) {ω J r s t q u v} (hω : M.IsOmega ω) (hJ : Npair_d I ω J)
     (h : Fp_d I ω J r s t) (k : Fp_d I ω J q u v) :

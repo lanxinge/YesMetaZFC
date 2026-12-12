@@ -36,8 +36,8 @@ end
 theorem bp_template_closed_l {ω T : M.Domain} {d : Nat} (member : Bool)
     (s t : Wt_term_m (Fin d) (St_label_m I ω T)) : (bp_template_m I member s t).FreeClosed := by
   cases member
-  · exact st_term_eq_closed_l I s t _ _ (fun _ => rfl) rfl
-  · exact st_term_mem_closed_l I s t _ _ (fun _ => rfl) rfl
+  · balance [st_term_eq_closed_l, Eq.refl]
+  · balance [st_term_mem_closed_l, Eq.refl]
 
 /-- 实际规范化、真实编译以及 D 成员共同定义原子；这里没有求值关系。 -/
 noncomputable def Bp_atom_on_d (ω B κ T : M.Domain) (P : M.Domain → Prop) (member : Bool)
@@ -135,8 +135,8 @@ theorem bp_template_value_l (member : Bool) (s t : Bp_term_m I ω B κ T)
   have hx₀ := coords.symm ▸ normalized s s₀ es hx
   have hy₀ := coords.symm ▸ normalized t t₀ et hy
   cases member
-  · exact st_term_eq_sat_l I hZF hω hM ⟨u, hu⟩ hK ext s₀ t₀ ρ _ _ hz hx₀ hy₀
-  · exact st_term_mem_sat_l I hZF hω hM ⟨u, hu⟩ hK ext s₀ t₀ ρ _ _ hz hx₀ hy₀
+  · balance [st_term_eq_sat_l]
+  · balance [st_term_mem_sat_l]
 
 /-- 固定规范化与编译见证后，任务的真值由一张实际递增元组精确读取。 -/
 private theorem bp_code_read_l (member : Bool) (s t : Bp_term_m I ω B κ T)
@@ -216,8 +216,7 @@ theorem bp_atom_iff_l (member : Bool) (s t : Bp_term_m I ω B κ T)
   constructor
   · rintro ⟨b, r, s₀, t₀, inc, cover, _, es, et, N, p, a, l, F, k, v, j,
       hN, hp, ha, hv, compile, task, hd⟩
-    exact (bp_code_read_l hZF hω hκ hM hκX hBX hu hK ext blueprint ind member s t b r s₀ t₀
-      inc (inside b cover) es et v hN hp ha hv compile task ((blueprint j).mp hd).1 hx hy).mp hd
+    balance [Iff.mp _ hd, bp_code_read_l, (inside b cover), ((blueprint j).mp hd).1]
   · intro relation
     obtain_dep ⟨b, r, inc, cover, bases, s₀, t₀, es, et⟩ := wt_common_parameters_l hZF.1 hκ s t
     obtain_dep ⟨N, hN⟩ := num_exists_l (ZF.modelsKP hZF) b.length
@@ -236,15 +235,14 @@ theorem bp_atom_iff_l (member : Bool) (s t : Bp_term_m I ω B κ T)
 theorem bp_eq_iff_l (s t : Bp_term_m I ω B κ T)
     (hs : Bp_supported_d I H s) (ht : Bp_supported_d I H t) {x y : M.Domain}
     (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
-    (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) : Bp_eq_d I ω B κ T D s t ↔ x = y :=
-  bp_atom_iff_l hZF hω hκ hM hκX hBX hu hK ext family blueprint ind false s t hs ht hx hy
+    (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) : Bp_eq_d I ω B κ T D s t ↔ x = y := by
+  balance [bp_atom_iff_l]
 
 theorem bp_mem_iff_l (s t : Bp_term_m I ω B κ T)
     (hs : Bp_supported_d I H s) (ht : Bp_supported_d I H t) {x y : M.Domain}
     (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
     (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
-    Bp_mem_d I ω B κ T D s t ↔ M.PairMember I x y R :=
-  bp_atom_iff_l hZF hω hκ hM hκX hBX hu hK ext family blueprint ind true s t hs ht hx hy
+    Bp_mem_d I ω B κ T D s t ↔ M.PairMember I x y R := by balance [bp_atom_iff_l]
 
 end YesMetaZFC.SetTheory.Internal
 

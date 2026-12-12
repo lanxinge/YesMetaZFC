@@ -39,8 +39,7 @@ theorem rel_chain_of_l (ext : Extensional M) (sep : Sep_schema_d M) {n} (φ : Bi
     · intro k hk ih j hj i x y hij hx hy
       obtain_dep ⟨z, hzP, hz⟩ := hQ.2.2 k hk
       rcases (hj i).mp hij with hik | hik
-      · exact ht x z y (hQ.output_mem_of_pairMember hx) hzP (hQ.output_mem_of_pairMember hy)
-          (ih i x z hik hx hz) (hs k j z y hj hz hy)
+      · balance [ht, hQ.output_mem_of_pairMember, ih, hs]
       · have he := ext.eq_of_same_members i k hik
         subst i
         have he := hQ.1.2 k x z hx hz
@@ -52,7 +51,7 @@ theorem rel_chain_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     (ht : ∀ x y z, M.mem x P → M.mem y P → M.mem z P →
       φ.denote ρ x y → φ.denote ρ y z → φ.denote ρ x z)
     (hs : ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y) :
-    ∀ i j x y, M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y :=
-  rel_chain_of_l I hZF.1 (ZF.separates_l hZF) φ ρ hω hQ ht hs
+    ∀ i j x y, M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y := by
+  balance [rel_chain_of_l, ZF.separates_l, hZF.1]
 
 end YesMetaZFC.SetTheory.ZF

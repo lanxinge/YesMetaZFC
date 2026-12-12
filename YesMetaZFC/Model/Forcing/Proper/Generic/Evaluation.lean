@@ -39,7 +39,7 @@ theorem ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
     (hT q).trans (exists_congr fun s => and_congr_right fun _ => hφ s q)
   refine ⟨T, he, fun q hq => ?_⟩
   obtain_dep ⟨s, hs, t, ht, hq⟩ := (he q).mp hq
-  exact nkpair_name_l M hZF (check_name_l M (check_range_l M hZF) hb ht) (hS s hs) hq
+  balance [nkpair_name_l, check_name_l, check_range_l, hS]
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

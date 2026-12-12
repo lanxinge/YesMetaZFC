@@ -43,6 +43,41 @@ theorem di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Dom
       (h.identity x (limit.projection.bound_l hx).1) (h.identity y (limit.projection.bound_l hy).1)).trans
         (fiber x y i u v hxi hyi hxu hyv).2)
 
+/-- 同一指标上的相容分量嵌入诱导两个实际直极限之间的关系嵌入。 -/
+theorem di_copy_l (Z : M.Models ZF) {J L A p H R q C S A' p' H' R' q' C' S' f : M.Domain}
+    (s : Di_system_d J L A p H R) (t : Di_system_d J L A' p' H' R')
+    (l : Di_limit_d A p H R q C S) (l' : Di_limit_d A' p' H' R' q' C' S')
+    (f_inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f A A')
+    (idx : ∀ x u i, Rd_entry_d x i p → Rd_entry_d x u f → Rd_entry_d u i p')
+    (move : ∀ x y u v, Rd_entry_d x y H → Rd_entry_d x u f → Rd_entry_d y v f → Rd_entry_d u v H')
+    (atom : ∀ x y i u v, Rd_entry_d x i p → Rd_entry_d y i p → Rd_entry_d x u f → Rd_entry_d y v f →
+      (Rd_entry_d x y R ↔ Rd_entry_d u v R')) :
+    ∃ g, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) g C C' ∧
+      (∀ x u B U, Rd_entry_d x B q → Rd_entry_d x u f → Rd_entry_d u U q' → Rd_entry_d B U g) ∧
+      ∀ B D U V, Rd_entry_d B U g → Rd_entry_d D V g → (Rd_entry_d B D S ↔ Rd_entry_d U V S') := by
+  let k := ZF.modelsKP Z
+  have ff := fn0_of_function_l k f_inj.1
+  obtain_dep ⟨r, hr⟩ := cp0_exists_l k ff l'.projection
+  have route {x z} := hr.entry_l ff l'.projection (x := x) (z := z)
+  have comm x y U V (xy : Rd_entry_d x y H) (xu : Rd_entry_d x U r) (yv : Rd_entry_d y V r) : U = V := by
+    obtain_dep ⟨u, xf, uq⟩ := route.mp xu
+    obtain_dep ⟨v, yf, vq⟩ := route.mp yv
+    balance [l'.commute_l, move]
+  have fiber x y i U V (xi : Rd_entry_d x i p) (yi : Rd_entry_d y i p)
+      (xu : Rd_entry_d x U r) (yv : Rd_entry_d y V r) :
+      (x = y ↔ U = V) ∧ (Rd_entry_d x y R ↔ Rd_entry_d U V S') := by
+    obtain_dep ⟨u, xf, uq⟩ := route.mp xu
+    obtain_dep ⟨v, yf, vq⟩ := route.mp yv
+    have ui := idx x u i xi xf
+    have vi := idx y v i yi yf
+    have same : x = y ↔ u = v := ⟨fun e => f_inj.1.1.2 x u v xf (e.symm ▸ yf),
+      fun e => f_inj.2 x y v (e ▸ xf) yf⟩
+    exact ⟨same.trans (((l'.kernel u v U V uq vq).trans (t.eq_at_l ui vi)).symm),
+      (atom x y i u v xi yi xf yf).trans (((l'.relation u v U V uq vq).trans
+        (t.rel_at_l ui vi (t.identity u (t.index.bound_l ui).1) (t.identity v (t.index.bound_l vi).1))).symm)⟩
+  obtain_dep ⟨g, hg, law, rel, _⟩ := di_factor_embedding_l Z s l hr.1 comm fiber
+  exact ⟨g, hg, fun x u B U xb xu uq => law x B U xb (route.mpr ⟨u, xu, uq⟩), rel⟩
+
 end YesMetaZFC.SetTheory.Internal
 
 /-! ## 直接极限沿实际同构传递

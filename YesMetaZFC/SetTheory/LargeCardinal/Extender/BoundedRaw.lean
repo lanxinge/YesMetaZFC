@@ -58,7 +58,7 @@ theorem Eb_pool_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W D₀ a�
     obtain_dep ⟨n, a, D', f, hn, _, ha, space, _, gf, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
     obtain_dep ⟨_, a', f', pair', value⟩ := (values u E).mp huE
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
-    exact ep_repr_bound_mem_l hZF source family system limit ff constant fv hB hn ha space gf value
+    balance [ep_repr_bound_mem_l]
   · intro edge
     obtain_dep ⟨_, n₀, hn₀, ha₀, D₁, space₀, ff₀⟩ := fv.source_l hZF family system limit
     have eq := ff₀.domain_eq_l hZF.1 ff

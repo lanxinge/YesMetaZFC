@@ -48,7 +48,7 @@ theorem fs_label_l (hZF : M.Models ZF) {ω Y S F : M.Domain} (hω : M.IsOmega ω
   · rintro closed x ⟨n, s, t, p, hn, hs, _, pair, hpx⟩
     obtain_dep ⟨t', s', pair', hsx⟩ := (sat p x).mp ((read p x).mp hpx).2
     obtain ⟨rfl, rfl⟩ := I.injective pair pair'
-    exact closed n s x hn hs hsx
+    balance [closed n]
   · intro closed n s x hn hs hsx
     obtain_dep ⟨p, pair⟩ := I.total o s
     have hoT := (ht o).mpr rfl

@@ -44,7 +44,7 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
   have κm := under o κ row
   have wdκ := seq.woodin o κ row
   obtain_dep ⟨w,K,hw₀,wκ,regκ,strκ,rK,_⟩ := wdκ
-  have w₀ : w = ω := Z.1.eq_of_same_members _ _ (fun x => ⟨hw₀.2 ω hw.1 x,hw.2 w hw₀.1 x⟩)
+  have w₀ : w = ω := hw₀.eq_l Z.1 hw
   subst w
   let kp := ZF.modelsKP Z
   have wm := meas.1.1.transitive κ κm ω wκ

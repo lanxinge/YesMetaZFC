@@ -321,10 +321,7 @@ private theorem object_sequence_domain_code_bound_delta0
     {bound free : SetContext}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (sequence_domain_code_bound sequence code) := by
-  exact Formula.IsDelta0.rel (ℬ := set_levy_bound)
-    RelationSymbol.membership
-    𝒂ₘ(domₘ(sequence), Sₘ(code))
+      (sequence_domain_code_bound sequence code) := by balance [Formula.IsDelta0.rel]
 
 theorem object_sequence_code_trace_body_delta0
     {bound free : SetContext}
@@ -345,10 +342,9 @@ theorem object_sequence_code_trace_body_delta0
     Formula.IsDelta0.equal (domₘ(trace)) (Sₘ(domₘ(sequence)))
   have hBound : Formula.IsDelta0 set_levy_bound traceBound :=
     object_sequence_trace_code_bound_delta0 trace code
-  have hZero : Formula.IsDelta0 set_levy_bound traceZero :=
-    Formula.IsDelta0.equal (trace ·ₘ numₘ(0)) (numₘ(0))
-  have hPointwise : Formula.IsDelta0 set_levy_bound pointwise :=
-    object_sequence_code_pointwise_condition_delta0 sequence trace code
+  have hZero : Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal, trace]
+  have hPointwise : Formula.IsDelta0 set_levy_bound pointwise := by
+    balance [object_sequence_code_pointwise_condition_delta0]
   have hCode : Formula.IsDelta0 set_levy_bound traceCode :=
     Formula.IsDelta0.equal code
       (godel_pairₘ(trace ·ₘ domₘ(sequence), domₘ(sequence)))

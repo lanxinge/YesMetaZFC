@@ -79,128 +79,6 @@ end Env
 
 mutual
 
-/-- 项重命名后的解释等于在拉回环境中解释原项。 -/
-theorem Term.eval_rename {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
-    (term.rename ρ).eval env =
-      term.eval (env.pullbackRenaming ρ) := by
-  cases ρ with
-  | id =>
-      rfl
-  | map boundRenaming freeRenaming =>
-      cases term with
-      | bvar entry =>
-          rfl
-      | fvar entry =>
-          rfl
-      | app function arguments =>
-          exact congrArg (M.funcInterp function)
-            (Arguments.eval_rename env
-              (.map boundRenaming freeRenaming) arguments)
-
-/-- 参数列重命名后的解释等于在拉回环境中解释原参数列。 -/
-theorem Arguments.eval_rename {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
-    (arguments.rename ρ).eval env =
-      arguments.eval (env.pullbackRenaming ρ) := by
-  cases ρ with
-  | id =>
-      rfl
-  | map boundRenaming freeRenaming =>
-      cases arguments with
-      | nil =>
-          rfl
-      | cons term rest =>
-          let ρ := Renaming.map boundRenaming freeRenaming
-          change Values.cons
-              ((term.rename ρ).eval env)
-              ((rest.rename ρ).eval env) =
-            Values.cons
-              (term.eval (env.pullbackRenaming ρ))
-              (rest.eval (env.pullbackRenaming ρ))
-          rw [Term.eval_rename, Arguments.eval_rename]
-
-/-- 项穿过新 binder 后，在压入环境中的解释保持不变。 -/
-theorem Term.eval_weakenBound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
-    (term : Term σ bound free sort) :
-    (term.weakenBound introduced).eval (env.pushBound value) =
-      term.eval env := by
-  cases term with
-  | bvar entry =>
-      rfl
-  | fvar entry =>
-      rfl
-  | app function arguments =>
-      exact congrArg (M.funcInterp function)
-        (Arguments.eval_weakenBound env value arguments)
-
-/-- 异质参数列穿过新 binder 后的解释保持不变。 -/
-theorem Arguments.eval_weakenBound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    {sorts : List σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
-    (arguments : Arguments σ bound free sorts) :
-    (arguments.weakenBound introduced).eval (env.pushBound value) =
-      arguments.eval env := by
-  cases arguments with
-  | nil =>
-      rfl
-  | cons term rest =>
-      change Values.cons
-          ((term.weakenBound introduced).eval (env.pushBound value))
-          ((rest.weakenBound introduced).eval (env.pushBound value)) =
-        Values.cons (term.eval env) (rest.eval env)
-      rw [Term.eval_weakenBound, Arguments.eval_weakenBound]
-
-/-- 项穿过新 free 变量后，在压入环境中的解释保持不变。 -/
-theorem Term.eval_weakenFree {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
-    (term : Term σ bound free sort) :
-    (term.weakenFree introduced).eval (env.pushFree value) =
-      term.eval env := by
-  cases term with
-  | bvar entry =>
-      rfl
-  | fvar entry =>
-      rfl
-  | app function arguments =>
-      exact congrArg (M.funcInterp function)
-        (Arguments.eval_weakenFree env value arguments)
-
-/-- 异质参数列穿过新 free 变量后的解释保持不变。 -/
-theorem Arguments.eval_weakenFree {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    {sorts : List σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
-    (arguments : Arguments σ bound free sorts) :
-    (arguments.weakenFree introduced).eval (env.pushFree value) =
-      arguments.eval env := by
-  cases arguments with
-  | nil =>
-      rfl
-  | cons term rest =>
-      change Values.cons
-          ((term.weakenFree introduced).eval (env.pushFree value))
-          ((rest.weakenFree introduced).eval (env.pushFree value)) =
-        Values.cons (term.eval env) (rest.eval env)
-      rw [Term.eval_weakenFree, Arguments.eval_weakenFree]
-
 /-- 项替换后的解释等于在拉回环境中解释原项。 -/
 theorem Term.eval_substitute {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
@@ -256,6 +134,77 @@ theorem Arguments.eval_substitute {σ : Signature.{u, v, w}}
           rw [Term.eval_substitute, Arguments.eval_substitute]
 
 end
+
+/-- 项重命名后的解释等于在拉回环境中解释原项。 -/
+theorem Term.eval_rename {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+    (env : Env M targetBound targetFree)
+    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
+    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    (term.rename ρ).eval env =
+      term.eval (env.pullbackRenaming ρ) := by
+  cases ρ with
+  | id => rfl
+  | map b f =>
+    change (term.renameMapped b f).eval env = _
+    rw [Term.renameMapped_eq_substituteMapped]
+    exact Term.eval_substitute env (.map (fun x => .bvar (b x)) (fun x => .fvar (f x))) term
+
+/-- 参数列重命名后的解释等于在拉回环境中解释原参数列。 -/
+theorem Arguments.eval_rename {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+    (env : Env M targetBound targetFree)
+    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
+    {sorts : List σ.SortSymbol}
+    (arguments : Arguments σ sourceBound sourceFree sorts) :
+    (arguments.rename ρ).eval env =
+      arguments.eval (env.pullbackRenaming ρ) := by
+  cases ρ with
+  | id => rfl
+  | map b f =>
+    change (arguments.renameMapped b f).eval env = _
+    rw [Arguments.renameMapped_eq_substituteMapped]
+    exact Arguments.eval_substitute env (.map (fun x => .bvar (b x)) (fun x => .fvar (f x))) arguments
+
+/-- 项穿过新 binder 后，在压入环境中的解释保持不变。 -/
+theorem Term.eval_weakenBound {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
+    (env : Env M bound free) (value : M.Carrier introduced)
+    (term : Term σ bound free sort) :
+    (term.weakenBound introduced).eval (env.pushBound value) =
+      term.eval env := by balance [Term.eval_rename, env.pushBound]
+
+/-- 异质参数列穿过新 binder 后的解释保持不变。 -/
+theorem Arguments.eval_weakenBound {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {bound free : SortContext σ} {introduced : σ.SortSymbol}
+    {sorts : List σ.SortSymbol}
+    (env : Env M bound free) (value : M.Carrier introduced)
+    (arguments : Arguments σ bound free sorts) :
+    (arguments.weakenBound introduced).eval (env.pushBound value) =
+      arguments.eval env := by balance [Arguments.eval_rename, env.pushBound]
+
+/-- 项穿过新 free 变量后，在压入环境中的解释保持不变。 -/
+theorem Term.eval_weakenFree {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
+    (env : Env M bound free) (value : M.Carrier introduced)
+    (term : Term σ bound free sort) :
+    (term.weakenFree introduced).eval (env.pushFree value) =
+      term.eval env := by balance [Term.eval_rename, env.pushFree]
+
+/-- 异质参数列穿过新 free 变量后的解释保持不变。 -/
+theorem Arguments.eval_weakenFree {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {bound free : SortContext σ} {introduced : σ.SortSymbol}
+    {sorts : List σ.SortSymbol}
+    (env : Env M bound free) (value : M.Carrier introduced)
+    (arguments : Arguments σ bound free sorts) :
+    (arguments.weakenFree introduced).eval (env.pushFree value) =
+      arguments.eval env := by balance [Arguments.eval_rename, env.pushFree]
 
 namespace Env
 
@@ -388,59 +337,6 @@ end Env
 
 namespace Formula
 
-/-- 公式重命名后的满足关系等价于在拉回环境中满足原公式。 -/
-theorem satisfies_rename {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    (formula : Formula σ sourceBound sourceFree) :
-    satisfies env (formula.rename ρ) ↔
-      satisfies (env.pullbackRenaming ρ) formula := by
-  cases ρ with
-  | id => rfl
-  | map boundMap freeMap =>
-      cases formula with
-      | falsum | truth => rfl
-      | rel relation arguments =>
-          exact (congrArg (M.relInterp relation)
-            (Arguments.eval_rename env (.map boundMap freeMap) arguments)).to_iff
-      | equal left right =>
-          exact (congr (congrArg Eq
-            (Term.eval_rename env (.map boundMap freeMap) left))
-            (Term.eval_rename env (.map boundMap freeMap) right)).to_iff
-      | neg body => exact not_congr (satisfies_rename env (.map boundMap freeMap) body)
-      | conj left right =>
-          exact and_congr (satisfies_rename env (.map boundMap freeMap) left) (satisfies_rename env (.map boundMap freeMap) right)
-      | disj left right =>
-          exact or_congr (satisfies_rename env (.map boundMap freeMap) left) (satisfies_rename env (.map boundMap freeMap) right)
-      | imp left right =>
-          exact imp_congr (satisfies_rename env (.map boundMap freeMap) left) (satisfies_rename env (.map boundMap freeMap) right)
-      | iff left right =>
-          exact iff_congr (satisfies_rename env (.map boundMap freeMap) left) (satisfies_rename env (.map boundMap freeMap) right)
-      | forallE sort body =>
-          apply forall_congr'
-          intro value
-          exact (satisfies_rename (env.pushBound value)
-            ((Renaming.map boundMap freeMap).liftBound sort) body).trans
-              (by rw [Env.pullbackRenaming_liftBound])
-      | existsE sort body =>
-          apply exists_congr
-          intro value
-          exact (satisfies_rename (env.pushBound value)
-            ((Renaming.map boundMap freeMap).liftBound sort) body).trans
-              (by rw [Env.pullbackRenaming_liftBound])
-
-/-- 闭句嵌入任意 free 上下文后保持其闭语义。 -/
-theorem satisfies_fromSentence {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (env : Env M [] free) (sentence : Sentence σ) :
-    satisfies env (Formula.fromSentence sentence) ↔
-      sentence.TrueIn M := by
-  simpa [Formula.fromSentence, Formula.TrueIn] using
-    satisfies_rename env
-      (Renaming.emptyFree : Renaming σ [] [] [] free) sentence
-
 /-- 公式替换后的满足关系等价于在拉回环境中满足原公式。 -/
 theorem satisfies_substitute {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
@@ -453,37 +349,52 @@ theorem satisfies_substitute {σ : Signature.{u, v, w}}
       satisfies (env.pullback substitution) formula := by
   cases substitution with
   | id => rfl
-  | map boundMap freeMap =>
-      cases formula with
-      | falsum | truth => rfl
-      | rel relation arguments =>
-          exact (congrArg (M.relInterp relation)
-            (Arguments.eval_substitute env (.map boundMap freeMap) arguments)).to_iff
-      | equal left right =>
-          exact (congr (congrArg Eq
-            (Term.eval_substitute env (.map boundMap freeMap) left))
-            (Term.eval_substitute env (.map boundMap freeMap) right)).to_iff
-      | neg body => exact not_congr (satisfies_substitute env (.map boundMap freeMap) body)
-      | conj left right =>
-          exact and_congr (satisfies_substitute env (.map boundMap freeMap) left) (satisfies_substitute env (.map boundMap freeMap) right)
-      | disj left right =>
-          exact or_congr (satisfies_substitute env (.map boundMap freeMap) left) (satisfies_substitute env (.map boundMap freeMap) right)
-      | imp left right =>
-          exact imp_congr (satisfies_substitute env (.map boundMap freeMap) left) (satisfies_substitute env (.map boundMap freeMap) right)
-      | iff left right =>
-          exact iff_congr (satisfies_substitute env (.map boundMap freeMap) left) (satisfies_substitute env (.map boundMap freeMap) right)
-      | forallE sort body =>
-          apply forall_congr'
-          intro value
-          exact (satisfies_substitute (env.pushBound value)
-            ((Substitution.map boundMap freeMap).liftBound sort) body).trans
-              (by rw [Env.pullback_liftBound])
-      | existsE sort body =>
-          apply exists_congr
-          intro value
-          exact (satisfies_substitute (env.pushBound value)
-            ((Substitution.map boundMap freeMap).liftBound sort) body).trans
-              (by rw [Env.pullback_liftBound])
+  | map b f =>
+    induction formula generalizing targetBound targetFree with
+    | falsum | truth => rfl
+    | rel r a =>
+      exact (congrArg (M.relInterp r) (Arguments.eval_substitute env (.map b f) a)).to_iff
+    | equal l r =>
+      exact (congr (congrArg Eq (Term.eval_substitute env (.map b f) l))
+        (Term.eval_substitute env (.map b f) r)).to_iff
+    | neg _ ih => exact not_congr (ih env b f)
+    | conj _ _ l r => exact and_congr (l env b f) (r env b f)
+    | disj _ _ l r => exact or_congr (l env b f) (r env b f)
+    | imp _ _ l r => exact imp_congr (l env b f) (r env b f)
+    | iff _ _ l r => exact iff_congr (l env b f) (r env b f)
+    | forallE s _ ih | existsE s _ ih =>
+      first | apply forall_congr' | apply exists_congr
+      intro v
+      rw [← Env.pullback_liftBound]
+      exact ih (env.pushBound v) (VariableSubstitution.liftBound s b)
+        (VariableSubstitution.weakenBound s f)
+
+/-- 公式重命名后的满足关系等价于在拉回环境中满足原公式。 -/
+theorem satisfies_rename {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ}
+    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+    (env : Env M targetBound targetFree)
+    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
+    (formula : Formula σ sourceBound sourceFree) :
+    satisfies env (formula.rename ρ) ↔
+      satisfies (env.pullbackRenaming ρ) formula := by
+  cases ρ with
+  | id => rfl
+  | map b f =>
+    -- 变量项是代入的特例，沿它们拉回环境就是沿重命名拉回环境。
+    change satisfies env (formula.renameMapped b f) ↔ _
+    rw [renameMapped_eq_substituteMapped]
+    exact satisfies_substitute env (.map (fun x => .bvar (b x)) (fun x => .fvar (f x))) formula
+
+/-- 闭句嵌入任意 free 上下文后保持其闭语义。 -/
+theorem satisfies_fromSentence {σ : Signature.{u, v, w}}
+    {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
+    (env : Env M [] free) (sentence : Sentence σ) :
+    satisfies env (Formula.fromSentence sentence) ↔
+      sentence.TrueIn M := by
+  simpa [Formula.fromSentence, Formula.TrueIn] using
+    satisfies_rename env
+      (Renaming.emptyFree : Renaming σ [] [] [] free) sentence
 
 /-- free 替换语义是统一替换语义的直接特例。 -/
 theorem satisfies_substituteFree {σ : Signature.{u, v, w}}

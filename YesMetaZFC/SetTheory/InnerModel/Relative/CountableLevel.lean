@@ -58,7 +58,7 @@ private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) 
   have sub : M.MemberSubset D B := trB D (eq.symm ▸ inside 1)
   obtain_dep ⟨f,ff⟩ := ZF.exists_inclusionInjection Z I sub
   obtain_dep ⟨g,gg⟩ := small
-  exact ZF.exists_compositionInjection Z I ff gg
+  balance [ZF.exists_compositionInjection Z]
 
 /-- 传递种子和层号逐点固定。只搬运决定相对层的有界递归证书，输出的唯一性
     将坍塌壳中的层值识别为原层。因此层的可数性不要求层自身满足替换。 -/

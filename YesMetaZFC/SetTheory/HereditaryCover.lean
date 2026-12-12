@@ -35,7 +35,7 @@ theorem h_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (x : M.Domain)
   have hωχ : M.mem ω χ := by
     rcases (ZF.omega_cardinal_l I hZF hω).eq_or_mem_of_cardinalLessOrEqual hZF I hμ.1 hωμ with he | he
     · exact he.symm ▸ hμχ
-    · exact hχ.1.transitive μ hμχ ω he
+    · balance [hχ.1.transitive]
   obtain ⟨H, hH⟩ := ZF.h_exists_l I hZF hχr.isCardinal
   exact_pack ⟨χ, H, hχr, hωχ, hH, (hH x).mpr (ZF.hmem_of_transitive_l I hZF hT.1 hxT hμχ ⟨L, hL⟩)⟩
 

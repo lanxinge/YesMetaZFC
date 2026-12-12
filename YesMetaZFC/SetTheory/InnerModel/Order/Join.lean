@@ -88,7 +88,7 @@ theorem rw_join_unique_l (hE : Extensional M) {X p q} (h : Rw_join_d (M := M) X 
   obtain_dep ⟨V, S, hv, hs, hq⟩ := g
   have he := rp_union_unique_l hE hu hv; subst V
   have he := rp_union_unique_l hE hr hs; subst S
-  exact kpair_unique_l M hE hp hq
+  balance [kpair_unique_l]
 
 theorem Rw_join_d.coordinates_l {X p U R : M.Domain} (h : Rw_join_d X p) (hp : KPair_d M p U R) :
     Rp_union_d false X U ∧ Rp_union_d true X R := by

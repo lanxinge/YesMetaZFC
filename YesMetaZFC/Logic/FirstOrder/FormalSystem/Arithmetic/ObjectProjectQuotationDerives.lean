@@ -5,14 +5,16 @@ section _merged_0_ObjectProjectQuotationReject
 namespace YesMetaZFC.Automation.ObjectProjectQuotation
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation ProofCode
 open ObjectHorn
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 private theorem unary_result (tag : Nat) (body : Tree) (out : Nat)
     (hTag : tag = 4 ∨ tag = 9 ∨ tag = 10) (hBody : (run body).map treeValue = some out) :
     (run (.node tag [body])).map treeValue = some (nodeValue tag [out]) := by
   obtain ⟨decoded, hRun, rfl⟩ := Option.map_eq_some_iff.mp hBody
+  refine Option.map_eq_some_iff.mpr ⟨.node tag [decoded] , ?_, rfl⟩
   rcases hTag with rfl | rfl | rfl
-  all_goals rw [run.eq_def]; simp [hRun]
+  all_goals exact read_m hRun rfl
 
 private theorem binary_result (tag : Nat) (left right : Tree) (a b : Nat)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
@@ -20,8 +22,10 @@ private theorem binary_result (tag : Nat) (left right : Tree) (a b : Nat)
     (run (.node tag [left, right])).map treeValue = some (nodeValue tag [a, b]) := by
   obtain ⟨decodedLeft, hLeftRun, rfl⟩ := Option.map_eq_some_iff.mp hLeft
   obtain ⟨decodedRight, hRightRun, rfl⟩ := Option.map_eq_some_iff.mp hRight
+  refine Option.map_eq_some_iff.mpr ⟨.node tag [decodedLeft, decodedRight] , ?_, rfl⟩
   rcases hTag with rfl | rfl | rfl | rfl
-  all_goals rw [run.eq_def]; simp [hLeftRun, hRightRun]
+  all_goals
+    balance [read_m, Eq.refl]
 
 private theorem unary_matched (tag : Nat) (input : Tree) (output : Nat) (values : Fin 2 → Nat)
     (hTag : tag = 4 ∨ tag = 9 ∨ tag = 10)
@@ -41,7 +45,7 @@ private theorem unary_matched (tag : Nat) (input : Tree) (output : Nat) (values 
   intro hRun
   apply hBad
   rw [h.2]
-  exact unary_result tag body _ hTag hRun
+  balance [unary_result]
 
 private theorem binary_matched (tag : Nat) (input : Tree) (output : Nat) (values : Fin 4 → Nat)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
@@ -64,7 +68,7 @@ private theorem binary_matched (tag : Nat) (input : Tree) (output : Nat) (values
     intro hRunRight
     apply hBad
     rw [h.2]
-    exact binary_result tag left right _ _ hTag hRunLeft hRunRight
+    balance [binary_result]
   · refine ⟨node (n := 4) 0 [.var 0, .var 2] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 0 [values 0, values 2])
     rw [← hLeft]
@@ -91,7 +95,7 @@ private theorem atom_matched (tag : Nat) (input : Tree) (output : Nat) (values :
       subst i
       exact hFields
     rcases hTag with rfl | rfl | rfl
-    all_goals rw [run.eq_def]; exact congrArg some hOut
+    all_goals exact congrArg some hOut
 
 theorem run_reject (input : Tree) (output : Nat) (hBad : (run input).map treeValue ≠ some output) :
     Rejection rules (row input output) := by
@@ -100,7 +104,7 @@ theorem run_reject (input : Tree) (output : Nat) (hBad : (run input).map treeVal
   have ih : ∀ child out, sizeOf child < sizeOf input → (run child).map treeValue ≠ some out →
       Rejection rules (row child out) := by
     intro child out _ hChild
-    exact run_reject child out hChild
+    balance [run_reject]
   rw [rulesFor_zero] at hRule
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -108,20 +112,20 @@ theorem run_reject (input : Tree) (output : Nat) (hBad : (run input).map treeVal
   · have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
       [nodeValue 0 [] , nodeValue 0 []]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
-    exact False.elim (hBad (by rw [treeValue_node_zero h.1, h.2, run.eq_def]; rfl))
+    exact False.elim (hBad (by rw [treeValue_node_zero h.1, h.2]; rfl))
   · have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
       [nodeValue 1 [] , nodeValue 1 []]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
-    exact False.elim (hBad (by rw [treeValue_node_zero h.1, h.2, run.eq_def]; rfl))
+    exact False.elim (hBad (by rw [treeValue_node_zero h.1, h.2]; rfl))
   · exact False.elim (hBad (atom_matched 2 input output values (by simp) hHead))
   · exact False.elim (hBad (atom_matched 3 input output values (by simp) hHead))
-  · exact unary_matched 4 input output values (by simp) hHead hBad ih
-  · exact binary_matched 5 input output values (by simp) hHead hBad ih
-  · exact binary_matched 6 input output values (by simp) hHead hBad ih
-  · exact binary_matched 7 input output values (by simp) hHead hBad ih
-  · exact binary_matched 8 input output values (by simp) hHead hBad ih
-  · exact unary_matched 9 input output values (by simp) hHead hBad ih
-  · exact unary_matched 10 input output values (by simp) hHead hBad ih
+  · balance [unary_matched 4 (hTag := by simp)]
+  · balance [binary_matched 5 (hTag := by simp)]
+  · balance [binary_matched 6 (hTag := by simp)]
+  · balance [binary_matched 7 (hTag := by simp)]
+  · balance [binary_matched 8 (hTag := by simp)]
+  · balance [unary_matched 9 (hTag := by simp)]
+  · balance [unary_matched 10 (hTag := by simp)]
   · exact False.elim (hBad (atom_matched 11 input output values (by simp) hHead))
 termination_by sizeOf input
 

@@ -79,7 +79,7 @@ theorem Rc_read_d.image_l {ω b x : M.Domain} (hw : M.IsOrdinal ω) (h : Rc_read
     read.image_l Z ZN e ei ef hw,move,?_⟩
   · obtain_dep ⟨a,ha,_⟩ := (ef o y).mp hy
     exact empty a ha
-  · exact (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZN.1 _ _ _).mp ox
+  · balance [Iff.mp _ ox, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, ZN.1]
 
 /-- 原实码在源中时，目标的实际解码也已在源中。
     先识别同一个编号关系，再回拉良基性并重建整个塌缩图。 -/

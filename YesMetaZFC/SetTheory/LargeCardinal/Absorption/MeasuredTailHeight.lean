@@ -135,7 +135,7 @@ theorem nm_tail_end_l
     obtain_dep ⟨x,hx,ax⟩ := fe.2.2 a ha
     rcases (lim.1.mem ha).trichotomy Z.1 (oD.mem hx) (KP.difference_exists_d kp) (KP.intersection_exists_d kp a x) with eq | lt | gt
     · exact (Z.1.eq_of_same_members a x eq).symm ▸ hx
-    · exact oD.transitive x hx a lt
+    · balance [oD.transitive]
     · exact (lower a x ax gt).elim
   exact_pack ⟨β,F,H₀,H,K,U₀,root,b,N,S,i,r,D',μ',e,succ,seq,lh,kJ,uJ,er,hr,rs,base,next,atLimit,good,mn,nt,ret',rr,ei,comm,
     ki,ui,dK,uU,oD,tall,fe,graph,inc⟩

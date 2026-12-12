@@ -505,7 +505,7 @@ theorem ex_derived_l {K E : M.Domain} (hK : Fseq_space_d I ω κ K) (he : Ex_ope
   intro A B hab
   obtain_dep ⟨sub, value⟩ := he.at_l hab
   obtain_dep ⟨A', _, hjA⟩ := hj.2.2 A (ht P (v_power_mem_l I hX hδ hKX hP) A ((hP A).mpr sub))
-  exact ⟨A', hjA, ex_value_trace_l hZF hω hX hδ h hY hc hL hS hSY hF hjA value⟩
+  exact ⟨A', hjA, by balance [ex_value_trace_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -640,8 +640,8 @@ theorem em_family_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Ter
   exact ⟨fun ⟨ht, hf, hm⟩ => ⟨ht, hf, hm⟩, fun h => ⟨h.total, h.function, h.measure⟩⟩
 
 theorem ea_part_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Bool) (ω κ L F : Term d) :
-    Formula.satisfies ρ (ea_part_m p ω κ L F) ↔ Ea_part_d p (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) :=
-  ea_part_formula_read_l p hE ρ ω κ L F
+    Formula.satisfies ρ (ea_part_m p ω κ L F) ↔ Ea_part_d p (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
+  balance [ea_part_formula_read_l]
 
 set_predicate Ea_atoms_native_d / ea_atoms_m (ω κ L F) in M satisfies ea_atoms_read_l :=
   ⟪ea_part_sat_l[false] (ω, κ, L, F) ∧ ea_part_sat_l[true] (ω, κ, L, F)⟫
@@ -669,8 +669,7 @@ theorem ex_nonprincipal_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ F : Te
 theorem ex_countable_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d)
     (I : kpair_convention_l.Interpretation M) : Formula.satisfies ρ (ex_countable_m ω κ L F) ↔
       ∀ H f, Ef_levels_d (ω.eval ρ) (κ.eval ρ) H → Es_fiber_d I (ω.eval ρ) (L.eval ρ) (F.eval ρ) H f →
-        ∃ g, Ef_fiber_d (ω.eval ρ) (κ.eval ρ) H g :=
-  ex_countable_read_l I hE ρ ω κ L F
+        ∃ g, Ef_fiber_d (ω.eval ρ) (κ.eval ρ) H g := by balance [ex_countable_read_l]
 
 section
 variable (I : kpair_convention_l.Interpretation M)

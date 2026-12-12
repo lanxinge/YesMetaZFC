@@ -38,10 +38,8 @@ theorem loeb_axiom_m (D : DerivabilityConditions_m T F)
     Derives.imp_elim (Derives.logical_axiom (.biconditional_elim_left _ _)) hψ
   -- 将固定点正方向提升，并用 D3 消去重复的证明前件。
   have h₂ := Derives.imp_trans (D.imp_m h₁) (D.distribution_m (F ψ) φ)
-  have h₃ : Derives T [] (.imp (F ψ) (F φ)) :=
-    Derives.imp_elim
-      (Derives.imp_elim (Derives.Propositional.imp_distribution (F ψ) (F (F ψ)) (F φ)) h₂)
-      (D.introspection_m ψ)
+  have h₃ : Derives T [] (.imp (F ψ) (F φ)) := by
+    balance [Derives.imp_elim, (D.introspection_m ψ), Derives.Propositional.imp_distribution, F]
   -- 反射前提先推出固定点本身，再提升为固定点的可证明性。
   have hφ : Derives T [] (.imp (.imp (F φ) φ) ψ) := by
     apply Derives.imp_intro
@@ -56,9 +54,8 @@ theorem loeb_axiom_m (D : DerivabilityConditions_m T F)
 /-- Löb 规则：理论若证明 □φ → φ，便已经证明 φ。 -/
 theorem loeb_m (D : DerivabilityConditions_m T F)
     (φ ψ : Sentence σ) (hψ : Derives T [] (.iff ψ (.imp (F ψ) φ)))
-    (hφ : Derives T [] (.imp (F φ) φ)) : Derives T [] φ :=
-  Derives.imp_elim hφ
-    (Derives.imp_elim (D.loeb_axiom_m φ ψ hψ) (D.necessitation_m hφ))
+    (hφ : Derives T [] (.imp (F φ) φ)) : Derives T [] φ := by
+  balance [Derives.imp_elim, D.loeb_axiom_m, D.necessitation_m]
 
 end DerivabilityConditions_m
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

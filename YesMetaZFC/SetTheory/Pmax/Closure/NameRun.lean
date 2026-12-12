@@ -45,7 +45,7 @@ theorem Co_prepared_q_d.name_run_l
   have mem {p q : W.Domain} := image_member_l e ei full (a := p) (b := q)
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have pull {G : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e G)) :=
-    cl_image_entry_pull_l K k e ei full ip
+    image_entry_pull_l k K.1 e ei full ip
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have limΩ := co_hartogs_omega_limit_l K hw hΩ
@@ -228,7 +228,7 @@ theorem Co_prepared_q_d.name_run_l
         apply (cl_name_hit_image_l K k e ei full trD).mpr
         change Cl_name_hit_d Q.w.val z δ D.val J.val b.val ν.val q.val B.val
         rw [Q.omega_eq,ed,ej,eb,ev]
-        exact done i.val q.val B.val req₀
+        balance [done]
   -- 同一短运行判据按实际零、后继和极限分类延长。
   rcases run.1.1.classify k.1 with empty | ⟨i,_,succ⟩ | bl
   · have z₀ x : ¬ W.mem x z' := fun h => zero x.val (mem.mpr h)
@@ -264,7 +264,7 @@ theorem Co_prepared_q_d.name_run_l
       · have same : β.val = j := Z.1.eq_of_same_members _ _ eq
         rw [same]
         exact jk
-      · exact bo.transitive j jk β.val bj
+      · balance [bo.transitive]
       · exact (KP.mem_irrefl_d K j (sub j jb)).elim
     refine finish q Q' qH high (fun h => ?_) ?_ ?_ ?_
     · have ez : β.val = z := congrArg Subtype.val h

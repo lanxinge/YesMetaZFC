@@ -45,12 +45,12 @@ theorem numeral (number : Nat) : Evaluates 𝒩 (numₘ(number) : SetTerm bound 
 
 theorem successor {input : SetTerm bound free} (hi : Evaluates 𝒩 input) : Evaluates 𝒩 Sₘ(input) := by
   intro target env values hv bs fs hb hf
-  exact successor_term_evaluation h𝒩 env values hv (hi env values hv bs fs hb hf)
+  balance [successor_term_evaluation, hi]
 
 theorem pairing {left right : SetTerm bound free} (hl : Evaluates 𝒩 left) (hr : Evaluates 𝒩 right) :
     Evaluates 𝒩 (godel_pairₘ(left, right)) := by
   intro target env values hv bs fs hb hf
-  exact pairing_term_evaluation h𝒩 env values hv (hl env values hv bs fs hb hf) (hr env values hv bs fs hb hf)
+  balance [pairing_term_evaluation, hl, hr]
 
 theorem exponentiation {left right : SetTerm bound free} (hl : Evaluates 𝒩 left) (hr : Evaluates 𝒩 right) :
     Evaluates 𝒩 (left ^ₘ right) := by
@@ -64,8 +64,7 @@ theorem shift (count : Nat) {input : SetTerm bound free} (hi : Evaluates 𝒩 in
   | succ count ih => exact successor h𝒩 ih
 
 theorem tableBound {input : SetTerm bound free} (hi : Evaluates 𝒩 input) :
-    Evaluates 𝒩 (ObjectArithmeticTerm.tableBound input) :=
-  exponentiation h𝒩 (shift h𝒩 8 hi) (exponentiation h𝒩 (numeral h𝒩 16) (shift h𝒩 2 hi))
+    Evaluates 𝒩 (ObjectArithmeticTerm.tableBound input) := by balance [exponentiation, shift, numeral]
 
 theorem expression {n : Nat} (expr : ObjectHorn.Expr n) (inputs : Fin n → SetTerm bound free)
     (hi : ∀ i, Evaluates 𝒩 (inputs i)) : Evaluates 𝒩 (expr.term inputs) := by
@@ -82,8 +81,7 @@ theorem fields {terms : List (SetTerm bound free)} (ht : ∀ t ∈ terms, Evalua
       (pairing h𝒩 (ht head List.mem_cons_self) (ih (fun t h => ht t (List.mem_cons_of_mem head h)))))
 
 theorem node (tag : Nat) {terms : List (SetTerm bound free)} (ht : ∀ t ∈ terms, Evaluates 𝒩 t) :
-    Evaluates 𝒩 (IntrinsicQuotation.node tag terms) :=
-  successor h𝒩 (pairing h𝒩 (numeral h𝒩 tag) (fields h𝒩 ht))
+    Evaluates 𝒩 (IntrinsicQuotation.node tag terms) := by balance [successor, pairing, numeral, fields]
 
 theorem equal {left right : SetTerm bound free} (hl : Evaluates 𝒩 left) (hr : Evaluates 𝒩 right) :
     Positive 𝒩 (left ≐ₘ right) := by

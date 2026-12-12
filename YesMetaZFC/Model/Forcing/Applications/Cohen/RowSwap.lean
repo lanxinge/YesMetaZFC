@@ -172,7 +172,7 @@ theorem cohen_row_swap_l {B R} (hX : M.IsCartesianProduct I X κ ω)
     exact (g w).mpr ⟨v, h v vp, vw⟩
   refine ⟨F, aut_of_bij_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ⟨⟨hF, ?_⟩, ?_⟩ ?_ ?_, e⟩
   · intro p q s ps qs
-    exact unique (rev ps) (rev qs)
+    balance [unique, rev]
   · intro q hq
     obtain_dep ⟨p, hp, _, f⟩ := total q hq
     exact ⟨p, hp, (e p q).mpr ⟨hp, f⟩⟩

@@ -282,8 +282,8 @@ theorem Qs_cover_data_d.countable_forces_l (hZFC : M.Models ZFC) {φ : Formula 1
 noncomputable def qs_cover_force_m : Formula 1 80 :=
   force_at_m td_cover0_m qs_cover_names_m (.bound 17) (.bound 18) (.bound 17) (.bound 19)
 
-theorem qs_cover_force_closed_l : qs_cover_force_m.FreeClosed :=
-  force_at_closed_l _ _ _ _ _ _ td_cover0_closed_l (fun _ => rfl) rfl rfl rfl rfl
+theorem qs_cover_force_closed_l : qs_cover_force_m.FreeClosed := by
+  balance [force_at_closed_l, Eq.refl, td_cover0_closed_l]
 
 /-- 给定实际有限证书时，任意背景的原正条件都迫使两棵原树穷尽全部实数。 -/
 theorem Qs_cover_data_d.forces_l (hZFC : M.Models ZFC) {φ : Formula 1 4} (hc : φ.FreeClosed)
@@ -632,13 +632,13 @@ theorem td_winner_l {ω A Γ Y F T Λ Z G S : M.Domain} (hw : M.IsOmega ω) (dc 
         ¬ Tp_projection_d I ω A Z G S x :=
       disjoint x ((payoff x).mp (win.2 x ((runs x).mpr fx) follow)).2
     exact_pack ⟨true, H, J, B, W, σ, hist, runs, turns, payoff, win,
-      tp_certificate_l hZF hw dc pair' space' tree' hist win.1 avoid⟩
+      by balance [tp_certificate_l, win.1]⟩
   · have avoid x (fx : M.IsSetFunctionFromTo I x ω A) (follow : Cg_follows_d I false ω J σ x) :
         ¬ Tp_projection_d I ω A Y F T x := by
       intro yes
       have enters : Tp_projection_d I ω A Z G S x := Classical.byContradiction
         (fun no => win.2 x ((runs x).mpr fx) follow ((payoff x).mpr ⟨(runs x).mpr fx, no⟩))
-      exact disjoint x yes enters
+      balance [disjoint]
     obtain_dep ⟨W, payoff'⟩ := tp_payoff_l hZF ω A Y F T B
     exact_pack ⟨false, H, J, B, W, σ, hist, runs, turns, payoff',
       ⟨win.1, fun x hx follow yes => avoid x ((runs x).mp hx) follow ((payoff' x).mp yes).2⟩,
@@ -852,7 +852,7 @@ theorem Qs_cover_data_d.no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     let y : L.Domain := ⟨x,Relative.lr_real_l hZF space ((space.2 x).mpr fx')⟩
     have reads p (q : Lq_signed_d hZF φ p (ρ.bound 0) (ρ.bound 10) x) : Jp_sign_d p y A := by
       have q' : Lq_signed_d hZF φ p w.val a.val y.val := by simpa only [ew,ea] using q
-      exact q'.sign_l hZF hc seed finite least present
+      balance [q'.sign_l]
     refine ⟨fun yes => reads true (((truth x fx).1).mp yes),fun hx => ?_⟩
     exact (cover x fx).elim id (fun no => (reads false (((truth x fx).2).mp no) hx).elim)
   have agrees x (hx : M.mem x B) : M.mem x W ↔ M.mem x A.val :=
@@ -1102,9 +1102,7 @@ theorem Td_winner_d.outward_l {b : Bool} {ω A Y F T Z G S H J B W σ : M.Domain
     (winner : Td_winner_d hM b ω A Y F T Z G S H J B W σ)
     (cover : b = true → Td_cover_d K (e ω) (e A) (e Y) (e F) (e T) (e Z) (e G) (e S)) :
     ∃ B' W', Td_winner_d hN b (e ω) (e A) (e Y) (e F) (e T) (e Z) (e G) (e S) (e H) (e J) B' W' (e σ) := by
-  have hwN := image_omega_l (hEN := hN.1) e hi he hM
-    (fun _ hn => KP.mem_minimal_exists_d (ZF.modelsKP hN) hn) hw
-    (fun D => KP.difference_exists_d (ZF.modelsKP hN) D (e ω))
+  have hwN := image_omega_kp_l e hi he hM (ZF.modelsKP hN) hw
   have hist := image_fseq_l hM hN e hi he hw hwN winner.finite
   have finite := image_fseq_l hM hN e hi he hw hwN space
   have finite' := image_fseq_l hM hN e hi he hw hwN space'

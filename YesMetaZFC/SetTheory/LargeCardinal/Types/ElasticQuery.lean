@@ -283,7 +283,7 @@ theorem et_stretch_closed_l {d K R V} (ρ : Env M d) (ω κ L X F t D v : Term d
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
     (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP subsets)
   obtain_dep ⟨_, _, hL, hF, _⟩ := loc
-  exact et_stretch_sat_l hZF ρ ω κ L X F t D v source power family hm hn ultra hL hF hl level hκ ht
+  balance [et_stretch_sat_l]
 
 variable {T : M.Domain} (hT : M.TransitiveSet T) (nt : Nonempty {x // M.mem x T})
 local_alias "N₀" => rt_model_l T nt

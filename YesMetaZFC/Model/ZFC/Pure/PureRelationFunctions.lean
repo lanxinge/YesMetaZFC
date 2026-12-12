@@ -51,7 +51,7 @@ theorem totalized_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
     ∃ output, (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons other args)) → other = output := by
   simp only [templateEnv_cons] at hUnique ⊢
-  exact TotalizedGraph.functional (templateEnv args) body emptyFallback hUnique (fallback_functional hℳ args)
+  balance [TotalizedGraph.functional, templateEnv, fallback_functional]
 
 theorem totalized_agrees {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
     (body : Formula ℒ [] (setSort :: parameters)) (args : Values ℳ.Carrier parameters)
@@ -59,7 +59,7 @@ theorem totalized_agrees {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortCo
     (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons output args)) ↔
       body.satisfies (templateEnv (.cons output args)) := by
   simp only [templateEnv_cons] at hExists ⊢
-  exact TotalizedGraph.agrees (templateEnv args) body emptyFallback hExists output
+  balance [TotalizedGraph.agrees, templateEnv]
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | orderedPair : Primitive .orderedPair

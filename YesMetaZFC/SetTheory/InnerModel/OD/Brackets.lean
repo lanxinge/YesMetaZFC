@@ -34,7 +34,7 @@ theorem ob_eval_unique_l (I : kpair_convention_l.Interpretation M) (hZF : M.Mode
   obtain_dep ⟨F, hf, hF, hx⟩ := h
   obtain_dep ⟨G, hg, _, hy⟩ := g
   have eq := od_eval_unique_l I hZF hg hf; subst G
-  exact hF.2 A x y hx hy
+  balance [hF.2]
 
 theorem ob_code_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) {A x} :
     Ob_d A x ↔ ∃ q, Ob_eval_d I q A x := by
@@ -61,7 +61,7 @@ theorem ob_iff_external_l (hZF : M.Models ZF) {A x : M.Domain} : Ob_d A x ↔ Ob
     have ho : M.IsOrdinal q := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
     have read y : φ.denote ρ A y ↔ Ob_eval_d I q A y := by
       simp only [schema_read, φ]
-      exact ob_eval_sat_l I hZF.1 _ _ _ _
+      balance [ob_eval_sat_l, hZF.1]
     exact ⟨1, φ, ρ, fun _ => ho, fun y => (read y).trans
       ⟨fun hy => ob_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩⟩
   · exact fun ⟨_, φ, ρ, hρ, h⟩ => ob_source_l hZF φ ρ hρ h

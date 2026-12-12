@@ -74,6 +74,6 @@ theorem fseq_op_l (hE : Extensional M) (κ X S Q J : M.Domain) :
   funext H K
   apply propext
   simp only [schema_read, fseq_step_s]
-  exact fseq_step_sat_l I hE _ _ _ _ _ _ _ _
+  balance [fseq_step_sat_l]
 
 end YesMetaZFC.SetTheory

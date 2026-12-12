@@ -34,8 +34,7 @@ theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
   obtain_dep ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l CM hw above reg strong ground low
   obtain_dep ⟨rL,sL⟩ := small_inaccessible_l CM hw above small μδ reg strong O g gb e ei ef ec
   have wL := (image_member_l e ei ef).mpr above
-  have hwE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
-    (fun x => KP.difference_exists_d (ZF.modelsKP ZE) x (e ω))
+  have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
   let ξ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   obtain_dep ⟨K,ks⟩ := ZF.separation_exists_d Z φ ξ X

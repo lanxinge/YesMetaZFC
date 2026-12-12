@@ -170,7 +170,7 @@ theorem co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c
           exact lower (f ∘ skip) (fi.comp sel) (fun q => fb (skip q))
             (fun q e => miss q (fi (e.trans ia.symm)))
         · exact lower f fi fb (fun q e => hit ⟨q,e⟩)
-      · exact KP.mem_irrefl_d K b (hw.subset_limitOrdinal K lim b bw)
+      · balance [KP.mem_irrefl_d, hw.subset_limitOrdinal]
   obtain_dep ⟨g,gg⟩ := infinite
   have image (i : W) : ∃ j, ∃ y, M.mem y F ∧ Rd_entry_d i.val y g ∧ Rd_entry_d y j c := by
     obtain_dep ⟨y,yF,iy⟩ := gg.1.2.2 i.val i.property
@@ -234,13 +234,13 @@ theorem co_ad_available_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c : M
             · exact ⟨b,bw,fun _ h => h,(ow.mem bw).transitive d db⟩
           refine ⟨e,ew,fun y yF i is yi m mv my => ?_⟩
           rcases (sa i).mp is with ia | eq
-          · exact subb m (prior y yF i ia yi m mv my)
+          · balance [subb, prior]
           · have ie := K.1.eq_of_same_members i a eq
             have yu := fn.2 y u a (ie ▸ yi) ua
             exact subd m (one m mv (yu ▸ my))
         · refine ⟨b,bw,fun y yF i is yi m mv my => ?_⟩
           rcases (sa i).mp is with ia | eq
-          · exact prior y yF i ia yi m mv my
+          · balance [prior]
           · exact (hit ⟨y,yF,K.1.eq_of_same_members i a eq ▸ yi⟩).elim
       · exact (KP.mem_irrefl_d K s (hw.subset_limitOrdinal K lim s sω)).elim
   obtain_dep ⟨b,bw,bd⟩ := bound s sw sj
@@ -279,7 +279,7 @@ theorem co_ad_diagonal_l (K : M.Models KP) {ω F c : M.Domain} (hw : M.IsOmega �
     have qw := ow.transitive b bw q qb
     rcases min q ((spec q).mpr ⟨qw,hq⟩) with eq | bq
     · exact KP.mem_irrefl_d K b ((K.1.eq_of_same_members b q eq).symm ▸ qb)
-    · exact KP.mem_irrefl_d K b (ow.wellOrder.linear.trans b bw q qw b bw bq qb)
+    · balance [KP.mem_irrefl_d, ow.wellOrder.linear.trans]
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ co_ad_diagonal0_m (.bound 1) (.bound 2) (.bound 3) .newest
     delta0 := deltaₛ co_ad_diagonal0_delta_l .. }

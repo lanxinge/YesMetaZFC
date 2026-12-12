@@ -32,7 +32,7 @@ theorem kripke_generic_l {C S z a ω κ Q T : M.Domain} (O : Cond_order_d M C S 
   have map' : Dmap_d Q T Q D S z Γ := by
     refine_pack ⟨map.total,map.domain,map.functional,?_,?_,map.dense⟩
     · intro p q x y px qy pq
-      exact map.mono p q x y px qy ((same p q).mpr pq)
+      balance [map.mono, ((same p q).mpr pq)]
     · intro p q x y px qy compat
       obtain_dep ⟨r,rp,rq⟩ := map.compat p q x y px qy compat
       exact ⟨r,⟨rp.1,rp.2.1,(same r p).mp rp.2.2⟩,(same r q).mp rq⟩

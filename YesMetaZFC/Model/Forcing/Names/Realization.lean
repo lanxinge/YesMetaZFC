@@ -330,7 +330,7 @@ theorem val_exists_unique_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, 
   obtain_dep ⟨G, hG⟩ := decode_exists_l M hM hL h
   refine ⟨val_l U G, ⟨G, hG, rfl⟩, ?_⟩
   rintro y ⟨H, hH, rfl⟩
-  exact rep_val_eq_l M U hH hG
+  balance [rep_val_eq_l]
 
 /-- 求值递归式直接使用地模型内的有序对成员和条件对象。 -/
 theorem val_mem_l {B t : M.Domain} {U : M.Domain → Prop} {x y : SG_set.{v}}

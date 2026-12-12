@@ -52,7 +52,6 @@ theorem proof_matrix_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     (ht : (ReducedProvability.proofMatrix φ).satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set])) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (ReducedProvability.proofMatrix φ)) := by
   rw [ReducedProvability.proofMatrix_split] at ht
-  exact ReducedProvability.matrix_of_verification h𝒩 φ hi hn hg
-    (verification_reflection h𝒩 φ hi hn hg ht.2)
+  balance [ReducedProvability.matrix_of_verification, verification_reflection, ht.2]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

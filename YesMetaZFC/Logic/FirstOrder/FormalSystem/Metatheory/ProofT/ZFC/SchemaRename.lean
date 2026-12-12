@@ -11,6 +11,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaRename
 open Nonlogical.BasicSetTheory NatPacket
 open _root_.YesMetaZFC.SetTheory
 open _root_.YesMetaZFC.SetTheory.Definitional
+open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 noncomputable def lift (table : List Nat) : List Nat := 0 :: table.map Nat.succ
@@ -36,20 +37,44 @@ noncomputable def term (table : List Nat) : Tree → Option Tree
 
 noncomputable def formula (table : List Nat) (input : Tree) : Option Tree :=
   match input with
-  | .node 0 [] => some (leaf 0)
-  | .node 1 [] => some (leaf 1)
-  | .node 2 [left, right] => do return .node 2 [(← term table left), (← term table right)]
-  | .node 3 [left, right] => do return .node 3 [(← term table left), (← term table right)]
-  | .node 4 [body] => do return .node 4 [← formula table body]
-  | .node 5 [left, right] => do return .node 5 [(← formula table left), (← formula table right)]
-  | .node 6 [left, right] => do return .node 6 [(← formula table left), (← formula table right)]
-  | .node 7 [left, right] => do return .node 7 [(← formula table left), (← formula table right)]
-  | .node 8 [left, right] => do return .node 8 [(← formula table left), (← formula table right)]
-  | .node 9 [body] => do return .node 9 [← formula (lift table) body]
-  | .node 10 [body] => do return .node 10 [← formula (lift table) body]
-  | .node 11 [left, right] => do return .node 11 [(← term table left), (← term table right)]
+  | .node 0 xs => do
+    let [] := xs | none
+    return (leaf 0)
+  | .node 1 xs => do
+    let [] := xs | none
+    return (leaf 1)
+  | .node 2 xs => do
+    let [left, right] := xs | none
+    return .node 2 [(← term table left), (← term table right)]
+  | .node 3 xs => do
+    let [left, right] := xs | none
+    return .node 3 [(← term table left), (← term table right)]
+  | .node 4 xs => do
+    let [body] := xs | none
+    return .node 4 [← formula table body]
+  | .node 5 xs => do
+    let [left, right] := xs | none
+    return .node 5 [(← formula table left), (← formula table right)]
+  | .node 6 xs => do
+    let [left, right] := xs | none
+    return .node 6 [(← formula table left), (← formula table right)]
+  | .node 7 xs => do
+    let [left, right] := xs | none
+    return .node 7 [(← formula table left), (← formula table right)]
+  | .node 8 xs => do
+    let [left, right] := xs | none
+    return .node 8 [(← formula table left), (← formula table right)]
+  | .node 9 xs => do
+    let [body] := xs | none
+    return .node 9 [← formula (lift table) body]
+  | .node 10 xs => do
+    let [body] := xs | none
+    return .node 10 [← formula (lift table) body]
+  | .node 11 xs => do
+    let [left, right] := xs | none
+    return .node 11 [(← term table left), (← term table right)]
   | _ => none
-termination_by sizeOf input
+termination_by structural input
 
 /-- 任意有限表的重命名，恰好要求原项索引落在表长给出的源作用域内。 -/
 theorem term_isSome (table : List Nat) (input : Tree) :
@@ -93,86 +118,58 @@ theorem formula_encode_rename {sourceDepth targetDepth : Nat}
     formula (encodeMap indexMap) (ProjectEncode.formula input) =
       some (ProjectEncode.formula (input.rename indexMap)) := by
   induction input generalizing targetDepth with
-  | falsum | truth =>
-      rw [ProjectEncode.formula, formula.eq_def]
-      rfl
-  | mem left right =>
-      simp only [Formula.FreeClosed] at hClosed
-      rw [ProjectEncode.formula, formula.eq_def]
-      change (term (encodeMap indexMap) (ProjectEncode.term left)).bind
-        (fun l => (term (encodeMap indexMap) (ProjectEncode.term right)).bind
-          (fun r => some (Tree.node 2 [l, r]))) = _
-      rw [term_encode_rename indexMap left hClosed.1]
-      dsimp only [Option.bind_some]
-      rw [term_encode_rename indexMap right hClosed.2]
-      rfl
+  | falsum | truth => rfl
+  | mem l r =>
+    simp only [Formula.FreeClosed] at hClosed
+    exact read_m (term_encode_rename indexMap l hClosed.1)
+      (read_m (term_encode_rename indexMap r hClosed.2) rfl)
   | atom symbol hStage args =>
-      simp only [Formula.FreeClosed] at hClosed
-      cases symbol <;> rw [ProjectEncode.formula, formula.eq_def]
-      all_goals
-        change (term (encodeMap indexMap) (ProjectEncode.term (args 0))).bind
-          (fun l => (term (encodeMap indexMap) (ProjectEncode.term (args 1))).bind
-            (fun r => some (Tree.node _ [l, r]))) = _
-        rw [term_encode_rename indexMap (args 0) (hClosed 0)]
-        dsimp only [Option.bind_some]
-        rw [term_encode_rename indexMap (args 1) (hClosed 1)]
-        simp [Definitional.Formula.rename, Definitional.Formula.bind, ProjectEncode.formula,
-          Definitional.TermVector.get_bind, Project.Term.rename, Definitional.Term.rename]
+    simp only [Formula.FreeClosed] at hClosed
+    cases symbol
+    all_goals
+      refine read_m (term_encode_rename indexMap (args 0) (hClosed 0))
+        (read_m (term_encode_rename indexMap (args 1) (hClosed 1)) ?_)
+      simp [Definitional.Formula.rename, Definitional.Formula.bind, ProjectEncode.formula,
+        Definitional.TermVector.get_bind, Project.Term.rename, Definitional.Term.rename]
   | neg body ih =>
-      simp only [Formula.FreeClosed] at hClosed
-      rw [ProjectEncode.formula, formula.eq_def]
-      change (formula (encodeMap indexMap) (ProjectEncode.formula body)).bind
-        (fun b => some (Tree.node 4 [b])) = _
-      rw [ih indexMap hClosed]
-      rfl
-  | conj left right ihLeft ihRight
-  | disj left right ihLeft ihRight
-  | imp left right ihLeft ihRight
-  | iff left right ihLeft ihRight =>
-      simp only [Formula.FreeClosed] at hClosed
-      rw [ProjectEncode.formula, formula.eq_def]
-      all_goals
-        change (formula (encodeMap indexMap) (ProjectEncode.formula left)).bind
-          (fun l => (formula (encodeMap indexMap) (ProjectEncode.formula right)).bind
-            (fun r => some (Tree.node _ [l, r]))) = _
-        rw [ihLeft indexMap hClosed.1]
-        dsimp only [Option.bind_some]
-        rw [ihRight indexMap hClosed.2]
-        rfl
+    exact read_m (ih indexMap hClosed) rfl
+  | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>
+    simp only [Formula.FreeClosed] at hClosed
+    exact read_m (hl indexMap hClosed.1) (read_m (hr indexMap hClosed.2) rfl)
   | forallE body ih | existsE body ih =>
-      simp only [Formula.FreeClosed] at hClosed
-      rw [ProjectEncode.formula, formula.eq_def, lift_encodeMap]
-      all_goals
-        change (formula (encodeMap (BoundEmbedding.lift indexMap)) (ProjectEncode.formula body)).bind
-          (fun b => some (Tree.node _ [b])) = _
-        rw [ih (BoundEmbedding.lift indexMap) hClosed]
-        simp only [Option.bind_some, Definitional.Formula.rename, Definitional.Formula.bind,
-          QuineEncoding.project_lift_substitution_eq]
-        rfl
-
-private theorem unary_isSome {α β : Type} (input : Option α) (build : α → β) :
-    (input.bind (fun value => some (build value))).isSome = input.isSome := by
-  cases input <;> rfl
-
-private theorem binary_isSome {α β γ : Type}
-    (left : Option α) (right : Option β) (build : α → β → γ) :
-    (left.bind (fun l => right.bind (fun r => some (build l r)))).isSome =
-      (left.isSome && right.isSome) := by
-  cases left <;> cases right <;> rfl
+    have h := ih (BoundEmbedding.lift indexMap) hClosed
+    rw [← lift_encodeMap] at h
+    refine read_m h ?_
+    simp only [Definitional.Formula.rename, Definitional.Formula.bind, QuineEncoding.project_lift_substitution_eq]
+    rfl
 
 /-- 对所有原始输入，重命名成功恰好等价于源正文合法；畸形输入不能被修复后混入。 -/
 theorem formula_isSome (table : List Nat) (input : Tree) :
     (formula table input).isSome = SchemaBody.check table.length input := by
-  fun_induction formula table input
-  all_goals rw [SchemaBody.check, ProjectDecode.formula.eq_def]
-  all_goals dsimp only [bind, pure] at *
-  all_goals simp_all only [binary_isSome, unary_isSome, Option.isSome_some, Option.isSome_none,
-    term_isSome, SchemaTerm.check, SchemaBody.check]
-  all_goals
-    first
-    | rfl
-    | rename_i table body ih
-      exact congrArg (fun depth => (ProjectDecode.formula depth body).isSome) (lift_length table)
+  obtain ⟨k, xs⟩ := input
+  match k with
+  | 0 | 1 => cases xs <;> rfl
+  | 2 | 3 | 11 =>
+    rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try rfl
+    exact (SchemaBody.binary_isSome _ _ _).trans
+      ((congr (congrArg Bool.and (term_isSome table l)) (term_isSome table r)).trans
+        (SchemaBody.binary_isSome _ _ _).symm)
+  | 4 =>
+    rcases xs with _ | ⟨p, _ | _⟩ <;> try rfl
+    exact (SchemaBody.unary_isSome _ _).trans
+      ((formula_isSome table p).trans (SchemaBody.unary_isSome _ _).symm)
+  | 9 | 10 =>
+    rcases xs with _ | ⟨p, _ | _⟩ <;> try rfl
+    have h := formula_isSome (lift table) p
+    rw [lift_length] at h
+    exact (SchemaBody.unary_isSome _ _).trans (h.trans (SchemaBody.unary_isSome _ _).symm)
+  | 5 | 6 | 7 | 8 =>
+    rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try rfl
+    exact (SchemaBody.binary_isSome _ _ _).trans
+      ((congr (congrArg Bool.and (formula_isSome table l)) (formula_isSome table r)).trans
+        (SchemaBody.binary_isSome _ _ _).symm)
+  | _ + 12 => rfl
+termination_by structural input
 
 theorem formula_eq_none_iff (table : List Nat) (input : Tree) :
     formula table input = none ↔ ProjectDecode.formula table.length input = none := by
@@ -300,7 +297,7 @@ theorem run_eq_some_iff (targetDepth : Nat) (table : List Nat) (input output : T
     · intro h
       exact ⟨hValid, (formula_eq_some_iff targetDepth table hValid input output).mp h⟩
     · rintro ⟨hValid, h⟩
-      exact (formula_eq_some_iff targetDepth table hValid input output).mpr h
+      balance [Iff.mpr _ h, formula_eq_some_iff]
   · simp [run, hValid]
 
 /-- 固定合法目标表后，任意错误候选输出的拒绝等价于排除所有可能的源正文。 -/

@@ -109,7 +109,7 @@ theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M
       exact ih e (descend e f z y ez fy zy) z ez
   refine ⟨fun y => ?_⟩
   obtain_dep ⟨f,fy⟩ := cover y
-  exact transfer f (r_wf.apply f) y fy
+  balance [transfer, r_wf.apply]
 
 /-- 原后继指定的换码把每个常值窗口的外部良基性送到输入史的实际目标。 -/
 theorem il_succ_window_wf_l {ω c X R κ J H a B T j : M.Domain}
@@ -145,7 +145,7 @@ theorem il_succ_window_wf_l {ω c X R κ J H a B T j : M.Domain}
       exact ih u ((rec.relation_l I Z hw m dst uz xy).mpr zy) z uz
   refine ⟨fun y => ?_⟩
   obtain_dep ⟨x,xy⟩ := lift y
-  exact acc x (old.apply x) y xy
+  balance [acc, old.apply]
 
 /-- 若源行中每个对象有传递容器，则实际后继的整个成员关系外部良基。 -/
 theorem il_succ_external_wf_l {ω c X R κ J H a B T j : M.Domain}

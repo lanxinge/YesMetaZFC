@@ -80,8 +80,7 @@ theorem cr_lr_bounded_trees_l {ω η o κ δ ζ m ν : M.Domain}
     let ZE := preserves_zf_l ord Z gen
     let K := ZF.modelsKP ZE
     obtain_dep ⟨e,b,U,hb,ei,ef,checks,pool,agree⟩ := lift Q R S W μ prod power (hβ μ μβ) size ord G gen
-    have wE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l ord Z gen) hw
-      (fun x => KP.difference_exists_d K x (e ω))
+    have wE := image_omega_kp_l e ei ef Z K hw
     have mapE := pf_map_image_l Z ZE e ei ef map
     have realE := image_fseq_l Z ZE e ei ef hw wE real
     have spaceE := image_fseq_l Z ZE e ei ef hw wE space

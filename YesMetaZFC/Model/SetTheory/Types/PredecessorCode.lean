@@ -21,8 +21,7 @@ set_predicate Tf_type_local_formula_d / tf_type_local_m (Y ω δ n h D t) in M :
 @[simp] theorem tf_type_local_closed_l {d} (Y ω δ n h D t : Term d)
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hδ : δ.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (hD : D.freeSupport = []) (ht : t.freeSupport = []) :
-    (tf_type_local_m Y ω δ n h D t).FreeClosed :=
-  tf_type_local_m_freeClosed _ _ _ _ _ _ _ hY hω hδ hn hh hD ht
+    (tf_type_local_m Y ω δ n h D t).FreeClosed := by balance [tf_type_local_m_freeClosed]
 
 variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)

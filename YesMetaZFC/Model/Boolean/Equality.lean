@@ -54,7 +54,7 @@ theorem eq_trans (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (K : BV_graph.{
                 (bv_eq 𝔹 (H.at_node b) (K.at_node c))) (K.val d c))
               (bv_eq 𝔹 (H.at_node b) (G.at_node a)) := by
             rw [eq_symm 𝔹 (H.at_node b) (G.at_node a)]
-            exact 𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_left _ _)
+            balance [𝔹.le_trans, 𝔹.meet_le_left]
           apply 𝔹.le_trans (𝔹.le_meet hg
             (𝔹.le_trans (𝔹.meet_mono (𝔹.meet_le_right _ _) (𝔹.le_refl _)) hd))
           apply mem_step 𝔹 (K.at_node d) (H.at_node b) (G.at_node a)

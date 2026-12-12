@@ -201,7 +201,7 @@ theorem Td_bad_marks_d.real_codes_l {ω L' D P : M.Domain} {μ : Td_mark_context
     exact (pk r).mpr ⟨i,hf.input_mem_of_pairMember ⟨r,ix,hr⟩,x,hf.output_mem_of_pairMember ⟨r,ix,hr⟩,ix⟩))
   obtain_dep ⟨k,ki⟩ := kk
   obtain_dep ⟨b,bi⟩ := ZF.power_injection_l I Z pu power ki
-  exact ZF.exists_compositionInjection Z I ai bi
+  balance [ZF.exists_compositionInjection]
 
 private set_predicate Td_mark_root_test_d / td_mark_root_test_m (L F o p a) in M using Z.1 :=
   ⟪∃ h i d T Q G B, kpair0_sat_l(p,h,i) ∧ rd_entry0_sat_l(h,d,F) ∧ td_copy_union_sat_l(L,h,T,Q,G,B) ∧

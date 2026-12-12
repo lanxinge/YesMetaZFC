@@ -173,7 +173,7 @@ theorem It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P : M.Domain}
     subst j z
     exact cone.function.2 i g' g hg' hg ▸ hzy
   obtain_dep ⟨S, wf, ss⟩ := wf_membership_l hZF N
-  apply wf_no_desc_l hZF hw wf (fn0_of_function_l (ZF.modelsKP hZF) vf)
+  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
   intro n m a b succ hna hmb
   obtain_dep ⟨_, u, hnu, hua⟩ := (vs n a).mp hna
   obtain_dep ⟨_, v, hmv, hvb⟩ := (vs m b).mp hmb

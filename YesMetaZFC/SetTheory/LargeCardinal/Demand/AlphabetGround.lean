@@ -26,7 +26,7 @@ theorem td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
     Formula.satisfies ρ (td_pull_node_m ω A π S q) ↔
       ∃ n s t a b, M.mem n (ω.eval ρ) ∧ Fn0_d n (A.eval ρ) s ∧ Rd_entry_d s t (π.eval ρ) ∧
         Tg_node_d I n (S.eval ρ) t a b ∧ Tg_join_d I n s a b (q.eval ρ) := by
-  exact td_pull_node_read_l hZF ρ ω A π S q
+  balance [td_pull_node_read_l]
 
 theorem td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
   let ρ : Env M 4 := ⟨fun i => [ω,A,π,S].get i,fun _ => ω⟩

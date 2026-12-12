@@ -121,7 +121,7 @@ theorem ft_ordinal_pred_l {β : M.Domain} {q : (N).Domain}
     obtain_dep ⟨p, edge⟩ := iso.onto r hr
     obtain_dep ⟨α, hα, image⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mp
       (iso.function.bound_l edge).1
-    exact ⟨α, hα, ft_ordinal_value_l hZFC hω hV carrier order generic hβ seed ordinal iso hα image edge⟩
+    exact ⟨α, hα, by balance [ft_ordinal_value_l]⟩
   · rintro ⟨α, hα, copyα⟩
     obtain_dep ⟨p, image⟩ := ft_image_total_l Z order generic α
     have hp := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mpr ⟨α, hα, image⟩

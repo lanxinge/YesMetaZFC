@@ -196,7 +196,7 @@ theorem il_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
   have good := il_external_history_wf_l CF wfF en onto hw' src' tr'
     kp' weak' rank' covers' cuts' th' wω' ⟨ρ.bound 4,kN'⟩ ⟨ρ.bound 5,jN'⟩ oκ' id' points' prec' u'
     diag' ((il_linear0_iff_l W.1).mp shape).2 hz' zc' steps' limits' iN' ib' dst'
-  exact il_descent0_not_wf_l W hw' dst' down' good
+  balance [il_descent0_not_wf_l]
 
 /-- 原大根包含母背景的全部可数序数即足够。末行的下降列若存在，
     会在母背景中选出可数个代表阶段，并被拉回到其中一个较早行。 -/

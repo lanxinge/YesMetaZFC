@@ -159,7 +159,7 @@ theorem components_unique
       (godel_unpair_value number).1
       certificateCode
       hCertificateBound' hTaggedPair
-  exact FirstOrder.Derives.conj_intro hLeftEquality hRightEquality
+  balance [FirstOrder.Derives.conj_intro]
 
 /-! ## 逐行证书条件 -/
 
@@ -386,26 +386,12 @@ theorem code_condition_body_substituteMapped
         (formulaCode.substituteMapped boundSubstitution freeSubstitution)
         (certificateCode.substituteMapped boundSubstitution freeSubstitution)
         logicalCondition := by
-  simp [code_condition_body, sequence_condition, line_condition_with_logical,
-    theory_certificate_line_condition, modus_ponens_line_condition,
-    forall_generalization_line_condition,
-    formula_abstract_free_top_condition,
-    object_sequence_code_condition, object_sequence_code_trace_condition,
-    object_sequence_code_trace_body, object_sequence_code_pointwise_condition,
-    object_sequence_code_row_condition, object_sequence_code_step_condition,
-    proof_sequence_terminal_condition,
-    proof_code_component_bound, logical_certificate_code,
-    theory_certificate_code, modus_ponens_certificate_code,
-    forall_generalization_certificate_code,
-    sequence_domain_code_bound,
-    sequence_trace_code_bound,
-    syntax_formula_code_set_term, universal_formula_code_term,
-    structural_node_code_term, structural_raw_node_code_term,
-    structural_list_code_term,
-    Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    Formula.LevyBound.boundedExists, Formula.LevyBound.boundedForall,
-    Formula.LevyBound.membership, VariableSubstitution.liftBound, Term.substituteMapped_weakenBound]
+  -- 两个轨迹条件与逐行证书各自已有代入定理，只检查外层的序列边界。
+  simp [code_condition_body, sequence_condition, proof_sequence_terminal_condition,
+    proof_code_component_bound, syntax_formula_code_set_term,
+    Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
+    Formula.LevyBound.boundedExists, Formula.LevyBound.boundedForall, Formula.LevyBound.membership,
+    VariableSubstitution.liftBound, Term.substituteMapped_weakenBound]
 
 /-- 总证明码四层见证的依赖有界闭包计划。 -/
 noncomputable def code_condition_plan
@@ -556,24 +542,10 @@ noncomputable def code_condition
         (VariableSubstitution.empty :
           VariableSubstitution signature [] bound free))
       (freeSubstitution := slotSubstitution)
-  have hPlan :
-      (BoundedWitnessPlan.transport code_condition_template_plan
-        (VariableSubstitution.empty :
-          VariableSubstitution signature [] bound free)
-        slotSubstitution).plan =
-        code_condition_plan proofCode := by
-    rfl
-  simp only [hPlan] at hTransport
-  simp [ code_condition,
-    FormulaTemplate.apply_two,
-    FormulaTemplate.instantiate, code_condition_template_plan,
-    code_condition_template_body, code_condition_plan,
-    bounded_witness_closure, Formula.LevyBound.boundedExists,
-    Formula.LevyBound.membership, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons,
-    VariableSubstitution.liftBound, VariableSubstitution.weakenBound,
-    Term.substituteMapped_weakenBound, code_condition_body_substituteMapped]
+  refine hTransport.trans (congrArg (bounded_witness_closure (code_condition_plan proofCode)) ?_)
+  dsimp only [code_condition_template_body]
+  rw [code_condition_body_substituteMapped]
+  rfl
 
 /-! ## 总码条件的正向构造 -/
 
@@ -787,9 +759,7 @@ noncomputable def line_condition
         (sequence.substituteMapped boundSubstitution freeSubstitution)
         (certificates.substituteMapped boundSubstitution freeSubstitution)
         (index.substituteMapped boundSubstitution freeSubstitution) := by
-  exact line_condition_with_logical_substituteMapped
-    verifier.as_object verifier.logical_condition sequence certificates index
-      boundSubstitution freeSubstitution
+  balance [line_condition_with_logical_substituteMapped]
 
 /-- checked verifier 的证明序列条件。 -/
 noncomputable def sequence_condition
@@ -831,11 +801,7 @@ theorem code_condition_intro
     (hTerminal : Γ ⊢ₘ[T]
       proof_sequence_terminal_condition sequence conclusion) :
     Γ ⊢ₘ[T] verifier.code_condition proofCode conclusion := by
-  exact StructuredCertificateCondition.code_condition_intro
-    verifier.as_object verifier.logical_condition
-    proofCode conclusion sequence certificates formulaCode certificateCode
-    hSequence hProofSequence hCertificateSequence hFormulaBound
-    hCertificateBound hPair hTerminal
+  balance [StructuredCertificateCondition.code_condition_intro]
 
 end CheckedVerifier
 

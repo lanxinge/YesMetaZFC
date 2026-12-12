@@ -14,7 +14,7 @@ theorem cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain 
     Cl_limit_legs_d K (e α) (e C) (e D) := by
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
   have pull {F : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e F)) :=
-    cl_image_entry_pull_l K k e ei full ab
+    image_entry_pull_l k K.1 e ei full ab
   have tag {r : W.Domain} {v : Fin 4 → W.Domain} :=
     cl_tuple_image_l K.1 k.1 e ei full (v := v) (p := r)
   have f := cl_fn_domain_image_l K k e ei full h.function h.domain

@@ -210,15 +210,14 @@ theorem kq_bounded_tree_l {ω N C : M.Domain} (hw : M.IsOmega ω) (digits : Npai
       simp only [w',w,t,Fin.lastCases_castSucc,Function.comp_apply]
     change ψ.denote _ _ _ (fun i => (w' i.castSucc).val) ↔ _
     rw [eq]
-    exact nr_compile_sat_l J h φ closed t
+    balance [nr_compile_sat_l]
   have src := image_fseq_l Z ZE e ei ef hw hω space
   have restricted' q := (src q).trans (exists_congr fun l => and_congr_right fun _ =>
     ⟨fn0_of_function_l KE,fn0_function_l KE⟩)
   let d₀' := kq_domain_rule_m (e ω) (e c.V) (e c.H) p'.dt (e c.D) p'.one
   let r₀' := kq_root_rule_m (e ω) (e c.V) (e c.H) p'.root (e row) p'.one
   let e₁' := kq_edge_rule_m (e ω) (e c.D) (e c.V) (e c.H) (e G) (e H) (e L) (e N) p'.rt p'.zero p'.one
-  have eqp : p.rules_m.map (Af_rule.image_m e) = p'.rules_m :=
-    nr_program_image_l e ω c.V c.H p.one p.dt p.rt p.X ψ p.root p.tags
+  have eqp : p.rules_m.map (Af_rule.image_m e) = p'.rules_m := by balance [nr_program_image_l]
   have re₀ : (p.rules_m ++ [d₀,r₀]).map (Af_rule.image_m e) = p'.rules_m ++ [d₀',r₀'] := by
     simp only [List.map_append,List.map_cons,List.map_nil,eqp,d₀,r₀,d₀',r₀',kq_domain_rule_image_l,kq_root_rule_image_l]
     rfl
@@ -259,8 +258,8 @@ theorem kq_bounded_tree_l {ω N C : M.Domain} (hw : M.IsOmega ω) (digits : Npai
     have basic := (af_rules_avoid_l ZE.1 sep' hω ord' restricted' s₁' fy).trans
       (List.forall_mem_singleton.trans law)
     have query {a b i d} (s : Kq_sample_d (e ω) (e c.V) (e c.H) p'.zero a i) (id : Rd_entry_d i d x) :
-        Kq_expected_d (e ω) (e c.V) (e c.H) (e G) (e H) a b d ↔ link a b :=
-      kq_expected_read_l ZE fh.1 fx fv (readSlot v x raw) gF tables s id
+        Kq_expected_d (e ω) (e c.V) (e c.H) (e G) (e H) a b d ↔ link a b := by
+      balance [kq_expected_read_l, readSlot, fh.1]
     refine basic.trans ⟨?_,?_⟩
     · intro h a b aD bD q code
       obtain_dep ⟨i,iw,s⟩ := kq_sample_exists_l (V := e c.V) (H := e c.H) (a := a) p'.zw

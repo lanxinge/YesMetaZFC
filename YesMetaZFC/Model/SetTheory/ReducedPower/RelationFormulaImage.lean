@@ -80,7 +80,7 @@ theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
     refine ⟨A, hA, fun s hs η hη => ?_⟩
     obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds A hA s hs)
     obtain_dep ⟨e, he, assign, truth⟩ := holds s x hs hsx
-    exact (point e he s x hsx assign η hη).mp truth
+    balance [Iff.mp _ truth, point]
   · rintro ⟨A, hA, holds⟩
     refine ⟨A, hA, fun s x hs hsx => ?_⟩
     obtain_dep ⟨e, he, assign⟩ := pe_value_exists_l I hZF ext hE ha (fun _ h => h)

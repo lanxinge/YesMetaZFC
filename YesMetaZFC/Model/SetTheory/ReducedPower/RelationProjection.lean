@@ -114,7 +114,7 @@ theorem rc_pullback_family_l {ω c X R c' Y S q D E u v t F G : M.Domain}
           (Rd_entry_d s y.val g ↔ Rd_entry_d x y f)) :
     ∃ K, M.IsSetFunctionFromTo I K F G ∧ ∀ f g, Rd_entry_d f g K ↔
       M.mem f F ∧ M.mem g G ∧ Cp0_d E D Y t f g := by
-  have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω hm model ex
+  have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have en := ext.native_l I model.2.1
   let ρ : Env M 5 := ⟨Fin.cases G (Fin.cases t (Fin.cases Y (Fin.cases D (fun _ => E)))), fun _ => E⟩
   let φ : BinarySchema 5 := {
@@ -175,7 +175,7 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
     ∃ K j, M.IsSetFunctionFromTo I K G₀ G₁ ∧
       (∀ f g, Rd_entry_d f g K ↔ M.mem f G₀ ∧ M.mem g G₁ ∧ Cp0_d E D Y t f g) ∧
       Smap_d I ω o₀ o₁ C₀ C₁ j ∧ Rp_lift_d I K p₀ p₁ j := by
-  have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω hm source ex
+  have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have current := theory.map_l I hZF hω hm source hq
   obtain_dep ⟨K, hK, liftK⟩ := rc_pullback_family_l hZF hω ex hm theory source hq d e p fp fu fv ht.1 comm hG₀ hG₁
   have kernel f g f' g' (hf : Rd_entry_d f f' K) (hg : Rd_entry_d g g' K) :

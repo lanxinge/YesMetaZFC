@@ -86,7 +86,7 @@ theorem nchain_force_l {b p ω A T f t w} (hb : M.mem b B) (hp : Below_d M B R z
       (.conj (check_m (.bound 7) (.bound 6) (.bound 2))
         (.conj (nseq_m (.bound 10) (.bound 7) (.bound 3) (.bound 1))
           (nchain_m (.bound 10) (.bound 9) (.bound 8) .newest (.bound 6) (.bound 5) (.bound 4) (.bound 3)))))
-  have hφ : φ.FreeClosed := chain_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have hφ : φ.FreeClosed := by balance [chain_m_freeClosed, Eq.refl]
   have hα : α.FreeClosed := by simp -implicitDefEqProofs [α, Definitional.Formula.FreeClosed]
   have raw (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 11) : Formula.satisfies η α ↔
       N.mem (η.bound 7) (η.bound 10) ∧ Below_d N (η.bound 10) (η.bound 9) (η.bound 8) (η.bound 0) (η.bound 7) ∧
@@ -153,7 +153,7 @@ theorem nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   have hρ := push ht.1 hη
   let φ : Formula 1 4 := chain_m (.bound 2) (.bound 1) (.bound 2) (.bound 3) .newest
   let ψ : UnarySchema 4 := { code := closedₛ chain_bound_m (.bound 3) (.bound 2) (.bound 3) (.bound 1) .newest }
-  have hchain : Forces_d M B R z φ ρ p := nchain_force_l O hZF hb hp hf ht hw hA hT
+  have hchain : Forces_d M B R z φ ρ p := by balance [nchain_force_l]
   have hArrow : Forces_d M B R z (.imp φ (.existsE ψ.code.erase)) ρ p := (forces_all_l hZF.1 _ η p).mp hc t ht.1
   have hex := forces_mp_l hZF.1 (forces_regular_l O hZF φ ρ hρ).1
     (forces_regular_l O hZF (.existsE ψ.code.erase) ρ hρ) hp.1 hp.2.1 hArrow hchain

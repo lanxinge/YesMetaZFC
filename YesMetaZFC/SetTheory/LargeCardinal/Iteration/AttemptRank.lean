@@ -98,8 +98,8 @@ theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
       subst m
       have eq := (kpair_injective_l M ((gf.1.2 n s t hs ht) ▸ hp) hq).1
       exact h.chain i j l (eq ▸ hik) hjl
-    · exact h.chain i j l (h.trans i k l hik ((chain n m s t hnm hs ht).read_l hp hq).2.1) hjl
-    · exact h.chain i j k hik (h.trans j l k hjl ((chain m n t s hmn ht hs).read_l hq hp).2.1)
+    · balance [h.chain, h.trans, ((chain n m s t hnm hs ht).read_l hp hq).2.1]
+    · balance [h.chain, h.trans, ((chain m n t s hmn ht hs).read_l hq hp).2.1]
   have branch : It_branch_d ω T B := ⟨fun i hi => by
       obtain_dep ⟨_, _, k, _, _, _, hik⟩ := (seen i).mp hi
       exact (h.bound i k hik).1, compare, fun i j hij hj => by

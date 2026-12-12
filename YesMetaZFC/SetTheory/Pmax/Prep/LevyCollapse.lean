@@ -67,8 +67,8 @@ end
 theorem lcoll_on_sat_l {M : Structure.{u}} (hE : Extensional M)
     (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (ω κ J B R : Term d) :
     Formula.satisfies ρ (lcoll_on_m ω κ J B R) ↔
-      Lcoll_on_d I (ω.eval ρ) (κ.eval ρ) (J.eval ρ) (B.eval ρ) (R.eval ρ) :=
-  lcoll_on_native_sat_l I hE ρ ω κ J B R
+      Lcoll_on_d I (ω.eval ρ) (κ.eval ρ) (J.eval ρ) (B.eval ρ) (R.eval ρ) := by
+  balance [lcoll_on_native_sat_l]
 
 end Syntax
 
@@ -384,8 +384,7 @@ theorem lcoll_on_preserves_omega1_stationary_l {M : Structure.{u}} (hZFC : M.Mod
   let hEZF := ZFC.models_zf_l hE
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   have hPr : Proper_d I ω B R B := closed_proper_l ⟨O.refl, O.trans⟩ hZFC hω hc
-  have hωE : E.IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hG) hω
-    (fun T => KP.difference_exists_d (ZF.modelsKP hEZF) T (e ω))
+  have hωE : E.IsOmega (e ω) := image_omega_kp_l e hi he hZF (ZF.modelsKP hEZF) hω
   have hκE := proper_omega_one_l O hZFC hG hω hPr hb e hi he hv hκ
   have hStat : ∀ S, Oc_stationary_d (e κ) (e S) ↔ Oc_stationary_d κ S := fun S =>
     closed_stationary_l O hZFC hG hω hκ hc hb e hi he hv S
@@ -583,7 +582,7 @@ theorem lcoll_on_collapse_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         ⟨(he κ (e γ)).mpr ⟨γ, hγ, rfl⟩, (hφC (e γ) (e y)).mpr
           ⟨e p, (hGset (e p)).mpr ⟨p, hpG, rfl⟩, e u, e w,
             image_kpair_l e he hKu, image_kpair_l e he hKw, (he p (e w)).mpr ⟨w, hwp, rfl⟩⟩⟩⟩
-    exact ZFC.surjection_bound_l J_E hE hFCfn hFCsurj
+    balance [ZFC.surjection_bound_l J_E]
   · exact ZF.exists_inclusionInjection hEZF J_E fun y hy => by
       obtain_dep ⟨x, hx, _⟩ := (he ξ y).mp hy
       exact False.elim (hne ⟨x, hx⟩)
@@ -940,7 +939,7 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hK : Generic_d M C R_prod C K_prod := hPush_split.1
   have he₀Gδ : G_δ e₀ := by
     obtain_dep ⟨b, hb⟩ := hGδ.inhabited
-    exact hGδ.upward b e₀ hb he₀δ (hTopδ b (hGδ.proper b hb).1)
+    balance [hGδ.upward, hTopδ, (hGδ.proper b hb).1]
   obtain ⟨c₀, hc₀_code⟩ := I.total e₀ e₀
   have hc₀_pair := (lcoll_kpair_iff_l hZF.1 I c₀ e₀ e₀).mp hc₀_code
   have hc₀_entry : Entry_d M e₀ c₀ F_split := (hFs_entry e₀ c₀).mpr
@@ -980,23 +979,23 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨hK_two, hMiso_C_two⟩ := hMap_step.push_extension_l hZF OP OD hxD_top hTop_two hK
   let K_two := Model.Forcing.Internal.Push_generic_d D_two E_two F_step K_prod
   obtain_dep ⟨φ₂, φ₂_mem, φ₂_inj, φ₂_surj, hφ₂_val⟩ := hMiso_C_two
-  have hGα : Generic_d M B_α R_α B_α (First_generic_d M B_α R_α K_two) :=
-    two_step_generic_l O_α hZF hStep OD hν_name hK_two
+  have hGα : Generic_d M B_α R_α B_α (First_generic_d M B_α R_α K_two) := by
+    balance [two_step_generic_l]
   let G_α := First_generic_d M B_α R_α K_two
   have he₀Gα : G_α e₀ := by
     obtain_dep ⟨q, hq⟩ := hGα.inhabited
-    exact hGα.upward q e₀ hq he₀α (hTopα q (hGα.proper q hq).1)
+    balance [hGα.upward, hTopα, (hGα.proper q hq).1]
   obtain_dep ⟨e_α, hv_α, he_α, hi_α⟩ := check_map_l O_α hZF hGα he₀Gα
   let E_α := extension_l M hZF B_α R_α B_α G_α
   have hEα : E_α.Models ZFC := preserves_zfc_l O_α hZFC hGα
   let hEαZF := ZFC.models_zf_l hEα
   let hEαKP := ZF.modelsKP hEαZF
   let J_α := kpair_interpretation_l E_α hEα.1 (KP.exists_pair hEαKP)
-  have hO_tail : Cond_order_d E_α (e_α B_tail) (e_α R_tail) (e_α B_tail) :=
-    image_cond_order_l hKP hEα.1 e_α hi_α he_α O_T
+  have hO_tail : Cond_order_d E_α (e_α B_tail) (e_α R_tail) (e_α B_tail) := by
+    balance [image_cond_order_l, hEα.1]
   let H_tail := Second_generic_d M hZF B_α R_α B_α G_α K_two (e_α B_tail) (e_α R_tail)
-  have hH_tail : Generic_d E_α (e_α B_tail) (e_α R_tail) (e_α B_tail) H_tail :=
-    two_step_second_l O_α hZF hStep OD hPre hK_two (hv_α B_tail A_T hA_chk) (hv_α R_tail ν_T hν_chk)
+  have hH_tail : Generic_d E_α (e_α B_tail) (e_α R_tail) (e_α B_tail) H_tail := by
+    balance [two_step_second_l, hv_α]
   have he₀Htail : H_tail (e_α e₀) := by
     obtain_dep ⟨b, hb⟩ := hH_tail.inhabited
     obtain ⟨p, hp, rfl⟩ := (he_α B_tail b).mp (hH_tail.proper b hb).1
@@ -1021,9 +1020,7 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       curry_ground_l O_α hZF hGα hStep hO_tail hH_tail (hK_two_eq ▸ hK_two) φ₃ hVal₃ hinj₃ he₀Gα e_α hv_α⟩
   obtain_dep ⟨φ₃, φ₃_mem, φ₃_inj, φ₃_surj, hφ₃_val⟩ := hIso₃_gen K_two hK_two_eq
   have hDist_α := (lcoll_on_closed_l hZFC hω hColα).2.1
-  have hω_Eα : E_α.IsOmega (e_α ω) :=
-    image_omega_l (hEN := hEα.1) e_α hi_α he_α hZF (internal_foundation_l O_α hZF hGα) hω
-      (fun T => KP.difference_exists_d hEαKP T (e_α ω))
+  have hω_Eα : E_α.IsOmega (e_α ω) := by balance [image_omega_kp_l]
   obtain_dep ⟨UJ, hUJ⟩ := KP.exists_union hKP J_tail
   obtain ⟨PT₁, hPT₁⟩ := ZF.exists_cartesianProduct hZF I J_tail κ
   obtain ⟨PT₂, hPT₂⟩ := ZF.exists_cartesianProduct hZF I PT₁ UJ
@@ -1063,7 +1060,7 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain ⟨y, hy, rfl⟩ := (he_α ξ y').mp hy'
         obtain_dep ⟨u, hKu⟩ := I.total ξ γ
         have hKu₀ := (lcoll_kpair_iff_l hZF.1 I u ξ γ).mp hKu
-        have hueq : e_α u = u' := kpair_unique_l E_α hEα.1 (image_kpair_l e_α he_α hKu₀) hKu'
+        have hueq : e_α u = u' := by balance [kpair_unique_l, image_kpair_l, hEα.1]
         subst u'
         obtain_dep ⟨w, hCw⟩ := I.total u y
         have hKw := (lcoll_kpair_iff_l hZF.1 I w u y).mp hCw
@@ -1088,7 +1085,7 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           have he2 := (lcoll_pm_iff_l hEα.1 J_α (e_α p) (e_α u) (e_α y₂)).mpr
             ((image_entries_l e_α he_α hp_codes (e_α u) (e_α y₂)).mpr
               ⟨u, y₂, (lcoll_pm_iff_l hZF.1 I p u y₂).mp h2, rfl, rfl⟩)
-          exact hi_α (hp'Cond.1.2 (e_α u) (e_α y₁) (e_α y₂) he1 he2)
+          balance [hi_α, hp'Cond.1.2, e_α]
       have hPairs_p : ∀ u y, M.PairMember I u y p →
           ∃ ξ γ, KPair_d M u ξ γ ∧ M.mem ξ J_tail ∧ M.mem γ κ ∧ M.mem y ξ := by
         rintro u y ⟨w, hCw, hwp⟩
@@ -1335,8 +1332,7 @@ theorem lcoll_factor_agree_l {M : Structure.{u}} (hZFC : M.Models ZFC)
                   (extension_l E_α (ZFC.models_zf_l hEα) (e_α B_tail) (e_α R_tail) (e_α B_tail) H_tail).mem (φ x) (φ y)) ∧
                 Function.Injective φ ∧ Function.Surjective φ ∧
                 (∀ a, φ (e_δ a) = e_T (e_α a)) ∧
-                (∀ q, M.mem q B_α → (G_α q ↔ G_δ q)) :=
-  lcoll_factor_aux_l hZFC hω hSub hJ hColδ hColα hColT hGδ
+                (∀ q, M.mem q B_α → (G_α q ↔ G_δ q)) := by balance [lcoll_factor_aux_l]
 
 end Factorization
 

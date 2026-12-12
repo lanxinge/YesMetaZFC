@@ -34,22 +34,16 @@ theorem term_code_at_definition_instance_derives
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     term_code_at_definition_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons depth VariableSubstitution.empty)
   have hClosed :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
     simpa [structural_syntax_definition_axiom, body] using!
       FirstOrder.Derives.conj_elim_left
         (FirstOrder.Derives.conj_elim_left structural_syntax_axiom_derives)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Term.substituteFree, Substitution.free_map,
-    Term.substitute, Term.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code (.cons depth .nil)) hClosed
+  simpa only [subst_free, body, term_code_at_definition_instance_substituteFree] using
+    hInstance
 
 /-- 参数列码递归方程可在任意开放上下文中直接实例化。 -/
 theorem term_list_code_at_definition_instance_derives
@@ -62,23 +56,16 @@ theorem term_list_code_at_definition_instance_derives
     term_list_code_at_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons length
-        (VariableSubstitution.cons depth VariableSubstitution.empty))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
     simpa [structural_syntax_definition_axiom, body] using!
       FirstOrder.Derives.conj_elim_right
         (FirstOrder.Derives.conj_elim_left structural_syntax_axiom_derives)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Term.substituteFree, Substitution.free_map,
-    Term.substitute, Term.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code (.cons length (.cons depth .nil))) hClosed
+  simpa only [subst_free, body,
+    term_list_code_at_definition_instance_substituteFree] using hInstance
 
 /-- 公式码递归方程可在任意开放上下文中直接实例化。 -/
 theorem formula_code_at_definition_instance_derives
@@ -89,21 +76,15 @@ theorem formula_code_at_definition_instance_derives
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
     formula_code_at_definition_instance
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons depth VariableSubstitution.empty)
   have hClosed :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
     simpa [structural_syntax_definition_axiom, body] using!
       FirstOrder.Derives.conj_elim_right structural_syntax_axiom_derives
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Term.substituteFree, Substitution.free_map,
-    Term.substitute, Term.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code (.cons depth .nil)) hClosed
+  simpa only [subst_free, body,
+    formula_code_at_definition_instance_substituteFree] using hInstance
 
 /-! ## 结构变换与自由变量出现 -/
 
@@ -125,17 +106,6 @@ theorem syntax_transform_definition_instance_derives
       (.fvar (.there (.there (.there .here))))
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set, SetSort.set,
-        SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons target
-      (VariableSubstitution.cons source
-        (VariableSubstitution.cons replacement
-          (VariableSubstitution.cons variableIndex
-            (VariableSubstitution.cons depth
-              (VariableSubstitution.cons operation
-                (VariableSubstitution.cons kind
-                  VariableSubstitution.empty))))))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -145,12 +115,13 @@ theorem syntax_transform_definition_instance_derives
       FirstOrder.Derives.theory_axiom
         (by exact Or.inr (Or.inl (Or.inr (Or.inl rfl))))
     simpa [syntax_transform_definition_axiom, body] using hAxiom
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Term.substituteFree, Substitution.free_map,
-    Term.substitute, Term.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body
+    (.cons target (.cons source (.cons replacement (.cons variableIndex
+      (.cons depth (.cons operation (.cons kind .nil)))))))
+    hClosed
+  simpa only [subst_free, body,
+    syntax_transform_definition_instance_substituteFree] using hInstance
 
 /-- 自由变量出现递归方程可在任意开放上下文中直接实例化。 -/
 theorem free_variable_occurs_definition_instance_derives
@@ -163,11 +134,6 @@ theorem free_variable_occurs_definition_instance_derives
     free_variable_occurs_definition_instance
       (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons code
-      (VariableSubstitution.cons variableIndex
-        (VariableSubstitution.cons kind VariableSubstitution.empty))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -177,12 +143,10 @@ theorem free_variable_occurs_definition_instance_derives
       FirstOrder.Derives.theory_axiom
         (by exact Or.inr (Or.inl (Or.inl rfl)))
     simpa [free_variable_occurs_definition_axiom, body] using hAxiom
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Term.substituteFree, Substitution.free_map,
-    Term.substitute, Term.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.boundId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code (.cons variableIndex (.cons kind .nil))) hClosed
+  simpa only [subst_free, body,
+    free_variable_occurs_definition_instance_substituteFree] using hInstance
 
 /-! ## 逻辑公理闭包与 modus ponens -/
 
@@ -201,22 +165,15 @@ theorem base_logical_axiom_set_definition_instance_derives
   let body : SetOpenFormula [SetSort.set] :=
     ((.fvar .here ∈ₘ BaseLogicAxiomsₘ) ↔ₘ
       base_logical_axiom_condition (.fvar .here))
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons code VariableSubstitution.empty
   have hClosed :
       ([] : Context signature []) ⊢ₘ[logical_axiom_code_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
     simpa [logical_axiom_code_definition_axiom,
       base_logical_axiom_set_definition_axiom, body] using!
       FirstOrder.Derives.conj_elim_left logical_axiom_code_axiom_derives
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId] using! hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code .nil) hClosed
+  simpa only [subst_free, body, base_logical_axiom_condition] using hInstance
 
 /-- 逻辑公理码谓词等价于逻辑公理闭包集合的成员关系。 -/
 theorem logical_axiom_code_definition_instance_derives
@@ -227,8 +184,6 @@ theorem logical_axiom_code_definition_instance_derives
   let body : SetOpenFormula [SetSort.set] :=
     (logical_axiom_codeₘ(.fvar .here) ↔ₘ
       (.fvar .here ∈ₘ LogicAxiomsₘ))
-  let τ : VariableSubstitution signature [SetSort.set] [] free :=
-    VariableSubstitution.cons code VariableSubstitution.empty
   have hClosed :
       ([] : Context signature []) ⊢ₘ[logical_axiom_code_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -236,14 +191,9 @@ theorem logical_axiom_code_definition_instance_derives
       is_logical_axiom_code_definition_axiom, body] using!
       FirstOrder.Derives.conj_elim_right
         (FirstOrder.Derives.conj_elim_right logical_axiom_code_axiom_derives)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId] using hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons code .nil) hClosed
+  simpa only [subst_free, body] using hInstance
 
 /-- `modus_ponensₘ` 等价于结构化公式码与蕴含码条件。 -/
 theorem modus_ponens_definition_instance_derives
@@ -259,11 +209,6 @@ theorem modus_ponens_definition_instance_derives
       modus_ponens_condition
         (.fvar (.there (.there .here)))
         (.fvar (.there .here)) (.fvar .here))
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons conclusion
-      (VariableSubstitution.cons implication
-        (VariableSubstitution.cons premise VariableSubstitution.empty))
   have hClosed :
       ([] : Context signature []) ⊢ₘ[logical_rule_encoding_theory]
         Formula.fromSentence (Metatheory.Formula.forall_close body) := by
@@ -272,14 +217,21 @@ theorem modus_ponens_definition_instance_derives
           Formula.fromSentence modus_ponens_definition_axiom :=
       FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
     simpa [modus_ponens_definition_axiom, body] using hAxiom
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree, VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId, VariableSubstitution.freeId] using! hInstance
+  have hInstance := Metatheory.Derives.forall_close_elim_args_m
+    (Γ := Γ) body (.cons conclusion (.cons implication (.cons premise .nil)))
+    hClosed
+  have hNum : ∀ (τ : VariableSubstitution signature [SetSort.set, SetSort.set, SetSort.set] [] free)
+      (n : Nat),
+      (finite_numeral_term n : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]).substituteFree τ =
+        finite_numeral_term n := fun _ n =>
+    finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
+  have hNode : ∀ (τ : VariableSubstitution signature [SetSort.set, SetSort.set, SetSort.set] [] free)
+      (tag : StructuralCodeTag) (fields : List (SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])),
+      (structural_node_code_term tag fields).substituteFree τ =
+        structural_node_code_term tag (fields.map fun f => f.substituteFree τ) := fun _ tag fields =>
+    structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
+  simpa only [subst_free, body, modus_ponens_condition, hNode, List.map,
+    hNum] using hInstance
 
 /-- 三条公式码证书和蕴含码等式足以推出一次对象化 modus ponens。 -/
 theorem modus_ponens_derives_of_condition
@@ -305,12 +257,7 @@ theorem modus_ponens_derives_of_condition
       (modus_ponens_definition_instance_derives
         (Γ := Γ) premise implication conclusion)
   apply FirstOrder.Derives.iff_elim_right hIff
-  exact FirstOrder.Derives.conj_intro
-    (FirstOrder.Derives.conj_intro
-      (FirstOrder.Derives.conj_intro
-        hPremiseFormulaCode hImplicationFormulaCode)
-      hConclusionFormulaCode)
-    hImplicationCode
+  balance [FirstOrder.Derives.conj_intro]
 
 end FormalSystem
 end FirstOrder

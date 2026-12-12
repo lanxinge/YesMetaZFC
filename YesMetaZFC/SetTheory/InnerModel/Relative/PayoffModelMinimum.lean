@@ -42,17 +42,16 @@ theorem ja_hereditary_l {k : Bool} {A S α Y : M.Domain}
 theorem la_hereditary_l {k : Bool} {A S x : M.Domain}
     (seed : Ha_d k A S) (hx : La_d S x) : Ha_d k A x := by
   obtain_dep ⟨α,Y,layer,member⟩ := hx
-  exact ha_trans_l (ja_hereditary_l hZF seed layer) member
+  balance [ha_trans_l, ja_hereditary_l]
 
 theorem hp_function_family_l {ω B : M.Domain} (ordinal : M.IsOrdinal ω)
     (functions : ∀ x, M.mem x B → Fn0_d ω ω x) : Hp_d B B := by
-  apply ha_of_members_l hZF (oa_parameter_l hZF true B)
+  refine_balance [ha_of_members_l, oa_parameter_l]
   intro x hx
   apply ha_of_members_l hZF (op_member_l hZF hx)
   intro p hp
   obtain_dep ⟨i,hi,j,hj,pair⟩ := (functions x hx).1 p hp
-  exact ha_kpair_l hZF (ha_ordinal_l hZF true B (ordinal.mem hi))
-    (ha_ordinal_l hZF true B (ordinal.mem hj)) pair
+  balance [ha_kpair_l, ha_ordinal_l, ordinal.mem]
 
 /-- 任意函数实数族产生的相对层元素，由整个实数族、内部有限实数列及
 一个序数码唯一定义；不要求该族已是背景的完整 Baire 空间。 -/
@@ -184,7 +183,7 @@ theorem lr_real_parameter_l {ω B S x : M.Domain} (space : Baire_d I ω B)
   obtain_dep ⟨a₀,binary,decoded⟩ := bc_encode_l hZF space.1 real
   obtain_dep ⟨b,pair'⟩ := (kp_pair_l (ZF.modelsKP hZF)).total B a₀
   obtain_dep ⟨base,bitParam⟩ := ob_pair_components_l hZF b (ob_parameter_l hZF b) pair'
-  have param : Ob_d b a := ob_trans_l hZF bitParam (bc_read_ob_l hZF space.1 decoded)
+  have param : Ob_d b a := by balance [ob_trans_l, bc_read_ob_l, space.1]
   let φ : UnarySchema 4 := { code := closedₛ fr_read_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,B,n,a].get i,fun _ => a⟩
   have hs : Ob_d b s := ob_closed_l hZF b φ ρ
@@ -347,8 +346,8 @@ theorem jp_member_delta_l {d} (φ : Formula 1 4) (U B a q y : Term d) : (jp_memb
 
 @[simp] theorem jp_member_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (U B a q y : Term d)
     (hU : U.freeSupport = []) (hB : B.freeSupport = []) (ha : a.freeSupport = [])
-    (hq : q.freeSupport = []) (hy : y.freeSupport = []) : (jp_member_m φ U B a q y).FreeClosed :=
-  jp_member_m_freeClosed φ U B a q y hc hU hB ha hq hy
+    (hq : q.freeSupport = []) (hy : y.freeSupport = []) : (jp_member_m φ U B a q y).FreeClosed := by
+  balance [jp_member_m_freeClosed]
 
 noncomputable def Jp_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4) (S B a c A : M.Domain) : Prop :=
   ∃ γ q U, Oc_pair_d J γ q c ∧ Ja_d S γ U ∧ M.mem B U ∧ M.mem a U ∧ M.mem q U ∧
@@ -556,9 +555,8 @@ theorem Jp_min_d.unique_l {φ ω S B T a c d}
     (left : Jp_min_d I φ ω S B T a c) (right : Jp_min_d I φ ω S B T a d) : c = d := by
   have co : M.IsOrdinal c := left.1.elim fun _ h => h.1.ordinal_l hZF
   have ho : M.IsOrdinal d := right.1.elim fun _ h => h.1.ordinal_l hZF
-  rcases co.trichotomy hZF.1 ho (KP.difference_exists_d (ZF.modelsKP hZF))
-      (KP.intersection_exists_d (ZF.modelsKP hZF) c d) with eq | cd | dc
-  · exact hZF.1.eq_of_same_members c d eq
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) co ho with eq | cd | dc
+  · exact eq
   · exact (right.2 c cd left.1).elim
   · exact (left.2 d dc right.1).elim
 
@@ -686,8 +684,7 @@ theorem Jm_d.ordinal_l {φ B a c} (h : Jm_d I φ B a c) : M.IsOrdinal c := by
 theorem Jm_d.unique_l {φ B a c d} (left : Jm_d I φ B a c) (right : Jm_d I φ B a d) : c = d := by
   obtain_dep ⟨_,ω,S,T,space,tc,finite,least⟩ := left
   obtain_dep ⟨_,v,U,V,space',tc',finite',least'⟩ := right
-  have ev : v = ω := hZF.1.eq_of_same_members v ω (fun n =>
-    ⟨space'.1.2 ω space.1.1 n,space.1.2 v space'.1.1 n⟩)
+  have ev : v = ω := space'.1.eq_l hZF.1 space.1
   have eS := tc_unique_l hZF.1 tc' tc
   subst v U
   have eT : V = T := hZF.1.eq_of_same_members V T (fun s => (finite' s).trans (finite s).symm)

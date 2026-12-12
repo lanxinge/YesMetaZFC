@@ -248,10 +248,10 @@ theorem fn_value_real_pull_l (hM : M.Models KP) (hN : N.Models ZF) (hL : L.Model
     have vg : Gval_d L (e B) (e R) (e z) V (e s) (f (a s)) :=
       ⟨e b,e t,accepted b hb,(em_check_l hN.1 hL.1 e elem).mp ct,
         em_lift_value_l hN.1 hL.1 e elem accepted (checks s t ct)⟩
-    exact vg.unique_l O' hL gV (ground (e s))
+    balance [vg.unique_l, ground, e]
   have name := (em_name_l hN.1 hL.1 e elem).mpr (qval_name_l value)
   obtain ⟨y₀,v₀⟩ := name_value_l (R := R) (z := z) (U := U) name
-  have eq : f y₀ = y := qval_unique_l (em_lift_value_l hN.1 hL.1 e elem accepted v₀) value
+  have eq : f y₀ = y := by balance [qval_unique_l, em_lift_value_l]
   have fn₀ : Fn0_d (a ω) (a ω) y₀ := by
     let ρ : Env E 3 := ⟨fun i => [a ω,a ω,y₀].get i,fun _ => y₀⟩
     exact (fn0_sat_l hE.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp

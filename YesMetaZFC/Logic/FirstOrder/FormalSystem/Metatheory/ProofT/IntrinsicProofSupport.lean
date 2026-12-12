@@ -42,9 +42,7 @@ theorem IntrinsicProofSupport.ofCoreAndRows
   sequence_inversion :=
     { nat_unique := by
         intro free Γ sequence code tokens hCondition hCodeEquality
-        exact nat_sequence_code_condition_unique_of_code_equality
-          C R.toFiniteSequenceSpaceSupport sequence code tokens
-          hCondition hCodeEquality
+        balance [nat_sequence_code_condition_unique_of_code_equality, R.toFiniteSequenceSpaceSupport]
       proof_unique := by
         intro free Γ sequence code rows hCondition hCodeEquality
         exact proof_sequence_code_condition_unique_of_code_equality

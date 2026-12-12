@@ -168,7 +168,7 @@ theorem sc_small_pull_l (hZF : M.Models ZF) {ω c X R A B p : M.Domain} (hω : M
   obtain_dep ⟨d, hd, hcd, hdy⟩ := (sat c y).mp (select c y hc)
   have eq := idx.injective b hb d hd y (hfn.bound_l ha).2 hby hdy
   subst d
-  exact inj.2 a c b hab hcd
+  balance [inj.2 a c b]
 
 /-- 将已有的部分编号限制到指定定义域，实际图仍在源中。 -/
 theorem Sc_index_d.restrict_l (hZF : M.Models ZF) {ω c X R μ A e : M.Domain} (hω : M.IsOmega ω)
@@ -242,7 +242,7 @@ theorem sc_graph_numbering_l {ω c Z R μ A B ι j : M.Domain}
   have eq := (fn0_function_l (ZF.modelsKP hZF) hj).1.2 x y v
     ⟨p, hp, (hf.bound_l hpi).1⟩ ⟨q, hq, (hf.bound_l hqi).1⟩
   subst v
-  exact kpair_unique_l M hZF.1 hp hq
+  balance [kpair_unique_l, hZF.1]
 
 theorem sc_domain_numbering_l {ω c Z R μ A B η j : M.Domain}
     (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
@@ -435,7 +435,7 @@ theorem Sc_collection_d.uniform_l {ω X R D : M.Domain} (h : Sc_collection_d I �
   let nx : ∃ x, M.mem x X := ⟨D, small.mem_l⟩
   let d : (smdl_structure_l I (R := R) nx).Domain := ⟨D, small.mem_l⟩
   obtain_dep ⟨μ, e, index⟩ := small.index_l I nx d
-  exact h nx d μ e index
+  balance [h]
 
 /-- 见证函数仍由原证书提供；这里只在实际隶属码中逐项读回。 -/
 theorem sc_uniform_mem_l (h : Extensional M) {ω c X R D : M.Domain}

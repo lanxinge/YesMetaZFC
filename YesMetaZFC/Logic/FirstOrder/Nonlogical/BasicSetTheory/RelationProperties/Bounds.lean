@@ -97,10 +97,7 @@ theorem is_relation_member_mem_double_union_square
             (Γ := Δ) double double left right)
           (FirstOrder.Derives.conj_elim_left hCoordinates))
         (FirstOrder.Derives.conj_elim_right hCoordinates)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality
-      member represented square hRepresentation)
-    hRepresentedSquare
+  balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
 /-- 任意关系包含于其双重并集的平方。 -/
 theorem is_relation_subset_double_union_square
@@ -177,15 +174,7 @@ theorem is_relation_implies_relation_square_witnesses
     Formula.instantiateFreeTop_existsFreeTop]
   apply FirstOrder.Derives.exists_intro square
   rw [Formula.instantiateTop_abstractFreeTop]
-  simpa [Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId, double, square] using
+  simpa only [subst_free, double, square] using
     FirstOrder.Derives.conj_intro
       (Metatheory.Derives.equality_refl
         (T := relation_plane_theory) (Γ := Δ) double)
@@ -262,10 +251,7 @@ theorem is_relation_member_reverse_mem_double_union_square
         ordered_pair_reverse_operator_theory_subset_relation_plane_theory
         (ordered_pair_reverse_term_spec_derives
           (Γ := Δ) member)
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality
-      reverse swapped square hReverseEquality)
-    hSwappedSquare
+  balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
 /-! ## 有序对反转的结构性质 -/
 
@@ -291,11 +277,9 @@ theorem ordered_pair_reverse_is_ordered_pair
       is_ordered_pair_condition reverse :=
     is_ordered_pair_condition_intro
       reverse right left hEquality
-  have hDefinition := FirstOrder.Derives.theory_weaken
-    relation_function_theory_subset_relation_plane_theory
-    (is_ordered_pair_definition_instance_derives
-      (Γ := Γ) reverse)
-  exact FirstOrder.Derives.iff_elim_right hDefinition hCondition
+  balance [FirstOrder.Derives.iff_elim_right,
+    FirstOrder.Derives.theory_weaken relation_function_theory_subset_relation_plane_theory,
+    is_ordered_pair_definition_instance_derives]
 
 /-- 有序对与其反转具有相同的一元并集。 -/
 theorem is_ordered_pair_implies_union_reverse_eq_union

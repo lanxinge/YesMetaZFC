@@ -37,7 +37,7 @@ theorem numeral_m (c : code_m) (n : Nat) (t : Term signature_m [] Δ .num) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [Formula.satisfies, graph_sat_m, Numeral.eval_m]
-  exact numeral_iff_m hℳ c n (t.eval η)
+  balance [numeral_iff_m, t.eval]
 
 theorem evaluates_m (c : code_m) (n : Nat) :
     Derives T Γ (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m (eval_l c n))) := by

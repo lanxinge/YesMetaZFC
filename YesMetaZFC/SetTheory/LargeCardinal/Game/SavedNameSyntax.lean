@@ -150,7 +150,7 @@ theorem Tg_archive_names_d.push_l {S H H' m r : M.Domain} {a : Tg_archive_row_d 
     Tg_archive_names_d I S H' := by
   intro k s b hs cb
   rcases (entries k s).mp hs with hs | ⟨rfl,rfl⟩
-  · exact old k s b hs cb
+  · balance [old]
   · exact (Tg_archive_row_d.eq_l (rt_tuple_inj_l cb code)).symm ▸ name
 
 end YesMetaZFC.SetTheory.LargeCardinal

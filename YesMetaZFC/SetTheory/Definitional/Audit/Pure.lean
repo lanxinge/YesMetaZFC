@@ -155,7 +155,7 @@ private theorem substitute_liftSubstitution {ℳ : SetTheory.Structure.{u}}
     · change
         Term.eval (env.push value) (substitution previous).weaken =
           Term.eval env (substitution previous)
-      exact Term.eval_weaken env value (substitution previous)
+      balance [Term.eval_weaken, substitution]
   · rfl
 /-- 纯集合论公式的 Tarski 满足关系。 -/
 noncomputable def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Formula depth → Prop

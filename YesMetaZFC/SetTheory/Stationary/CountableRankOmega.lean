@@ -25,8 +25,7 @@ theorem cr_rank_omega_point_l (hE : E.Models ZF)
   obtain_dep ⟨H,fn,read⟩ := cr_rank_constant_map_l hZFC h hE e inj full lim quot ib rel
     (ZF.v_ordinal_mem_l I Z h.rank above) (h.omega.transitive (ZF.modelsKP Z))
   let u := ZF.modelsKP hE
-  have hw := image_omega_l (hEN := hE.1) e inj full Z (fun _ => KP.mem_minimal_exists_d u) h.omega
-    (fun T => KP.difference_exists_d u T (e ω))
+  have hw := image_omega_kp_l e inj full Z u h.omega
   have ⟨n₀,_,hn₀⟩ := hw.1.1
   obtain_dep ⟨y₀,yD,n₀y₀⟩ := fn.2.1 n₀ hn₀
   obtain_dep ⟨_,p₀,_,_,_,p₀y₀⟩ := (read _ _).mp n₀y₀

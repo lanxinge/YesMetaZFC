@@ -67,7 +67,7 @@ theorem Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x : M.Domain}
       exact kpair_unique_l M Z.1 code pair ▸ qd)
   obtain_dep ⟨R,fr,comp⟩ := ZF.fseq_compose_l I Z (fn0_function_l kp rank.2.1) fj
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z α
-  apply wf_no_desc_l Z hw wf (fn0_of_function_l kp fr)
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j a b ij ia jb
   obtain_dep ⟨p,ip,pa⟩ := (comp.2 i a).mp ia
   obtain_dep ⟨q,jq,qb⟩ := (comp.2 j b).mp jb
@@ -171,7 +171,7 @@ theorem ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H : M.D
     ⟨Q',f.output_mem_of_pairMember qq⟩,⟨T',f.output_mem_of_pairMember tt⟩,⟨U',f.output_mem_of_pairMember uu⟩].get i,
     fun _ => ⟨ω,f.output_mem_of_pairMember ww⟩⟩
   let φ := ka_rank_m (.bound (3 : Fin 8)) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest
-  have closed : φ.FreeClosed := ka_rank_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [ka_rank_m_freeClosed, Eq.refl]
   have delta : φ.IsDelta0 := ka_rank_delta_l ..
   have witness : Formula.satisfies (((σ.push ⟨D,dK⟩).push ⟨α,aK⟩).push ⟨H,hH⟩) φ := by
     apply (smem_delta_image_l I dst (ZF.h_transitive_l I Z hK) delta _).mpr

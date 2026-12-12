@@ -81,7 +81,7 @@ theorem Tp_chart_d.map_l {N : Structure.{v}} (ZN : N.Models ZF)
   let ρ : Env M 5 := ⟨fun i => [w,H,A,F,T].get i,fun _ => w⟩
   let η := image_env_l e ρ
   let φ := tp_chart_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have cl : φ.FreeClosed := tp_chart_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  have cl : φ.FreeClosed := by balance [tp_chart_m_freeClosed, Eq.refl]
   exact (tp_chart_sat_l ZN η ..).mp ((el φ cl ρ).mp ((tp_chart_sat_l Z ρ ..).mpr tree))
 
 /-- 传递模型中的树对模型内旧实数的投影判断，在背景中精确成立。
@@ -138,7 +138,7 @@ theorem Tp_chart_d.real_image_l {ω c X R d Y S j : M.Domain}
   let ρ : Env L 5 := ⟨fun i => [w,A,F,T,x].get i,fun _ => w⟩
   let η := image_env_l e ρ
   let φ := tp_projection_m (.bound 0 : Term 5) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have cl : φ.FreeClosed := tp_projection_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+  have cl : φ.FreeClosed := by balance [tp_projection_closed_l, Eq.refl]
   have elem : Tp_projection_d K w w A F T x ↔ Tp_projection_d J (e w) (e w) (e A) (e F) (e T) (e x) :=
     (tp_projection_sat_l K ZL.1 ρ (.bound 0) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
       ((el φ cl ρ).trans (tp_projection_sat_l J ZN.1 η (.bound 0) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))

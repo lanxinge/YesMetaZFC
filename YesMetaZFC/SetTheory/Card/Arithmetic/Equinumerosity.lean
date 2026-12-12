@@ -349,9 +349,7 @@ theorem equinumerous_unionToTaggedUnion
       equinumerous_cartesianRow hZF 𝕀 hTargetRightCopy
   rcases hLeftCopy with ⟨leftFunction, hLeftFunction⟩
   rcases hRightCopy with ⟨rightFunction, hRightFunction⟩
-  exact equinumerous_unionOfTwo hZF 𝕀
-    hSourceUnion hTargetUnion hSourceDisjoint hTargetDisjoint
-    hLeftFunction hRightFunction
+  balance [equinumerous_unionOfTwo]
 /-- 两个坐标上的单射逐点诱导笛卡尔积之间的单射。 -/
 theorem exists_cartesianProductInjection
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -811,8 +809,7 @@ theorem equinumerous_successor_of_omegaSubset
       ℳ.CardinalLessOrEqual 𝕀 set successor :=
     exists_inclusionInjection hZF 𝕀 fun value hValue =>
       (hSuccessor value).mpr <| Or.inl hValue
-  exact equinumerous_of_cardinalLessOrEqual
-    hZF 𝕀 hSuccessorToSet hSetToSuccessor
+  balance [equinumerous_of_cardinalLessOrEqual]
 /--
 笛卡尔积在右坐标的带标签不交并上分配到两个分量。
 -/
@@ -859,9 +856,7 @@ theorem equinumerous_productOverTaggedUnion
     equinumerous_cartesianProduct hZF 𝕀
       hSourceRight hRightProduct
       hLeftIdentity hRightRightFunction
-  exact equinumerous_unionToTaggedUnion hZF 𝕀
-    hSourceUnion hSourceDisjoint hTarget
-    hSourceLeftEquinumerous hSourceRightEquinumerous
+  balance [equinumerous_unionToTaggedUnion]
 /--
 交换两个坐标，并在交换后的对应坐标上应用双射。
 -/
@@ -1002,7 +997,7 @@ theorem equinumerous_functionSpace
   rcases exists_functionSpaceTransportInjection hZF 𝕀
       hTargetSpace hSourceSpace hInverseDomainMap hInverseBaseMap.1 with
     ⟨reverse, hReverse⟩
-  exact equinumerous_of_injections hZF 𝕀 hForward hReverse
+  balance [equinumerous_of_injections]
 /-- 笛卡尔积的重括号双射及其实际逐项条目。 -/
 theorem exists_associatedCartesianProduct_l
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

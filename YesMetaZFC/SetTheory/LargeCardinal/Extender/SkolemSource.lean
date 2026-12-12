@@ -292,7 +292,7 @@ theorem Ep_source_d.finite_witness_l {ω κ K Z W c A R J u a i s x : M.Domain}
     Fw_source_d (ZF.modelsKP hZF) Z ω A R J u a i s x ↔ Ssk_wit_d I ω c A u a i s x := by
   constructor
   · rintro ⟨n, b, l, L, F, E, C, H, t, r, _, _, _, _, _, _, _, _, _, _, cert⟩
-    exact cert.witness_l hZF source.omega hm hJ hu hi hx
+    balance [cert.witness_l, source.omega]
   · rintro ⟨n, f, g, hn, hs, fill, update, A', R', D, l, F, r, hm', code, hD, truth⟩
     obtain_dep ⟨hAeq, hReq⟩ := smdl_unique_l I hm' hm
     subst A'; subst R'
@@ -422,7 +422,7 @@ theorem sh_source_of_h_l (hZFC : M.Models ZFC) {ω χ Z : M.Domain} (hω : M.IsO
   intro c A R U κ f hAZ _ _ hκZ _ hm hκ hωκ hUA hf
   obtain_dep ⟨u, C, J, T, D, K, N, g, skolem, hull, hg⟩ := ssk_hull_enum_l I hZFC hω hκ hωκ hm hUA hf
   have hC : M.mem C Z := by
-    apply ZFC.h_small_closed_l I hZFC hω hχ hωχ hZ ?_ hωχ (scode_countable_l I hZF hω skolem.codes)
+    refine_balance [ZFC.h_small_closed_l, scode_countable_l, skolem.codes]
     intro a ha
     obtain_dep ⟨n, F, r, code, program, hr⟩ := (skolem.codes a).mp ha
     obtain_dep ⟨hF, _⟩ := source.program_l hZF program
@@ -490,7 +490,7 @@ theorem sh_hull_relative_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.Transitive
   · rintro ⟨hU, hN, hc, minimal⟩
     refine ⟨hU, hN, (sh_closed_relative_l hKP hZ hz ρ ω A J T D K N hJ hD hK hN).mpr hc, ?_⟩
     intro B hUB hBA hc
-    exact minimal B.val B.property hUB hBA ((closed B hBA).mp hc)
+    balance [minimal B.val B.property, ((closed B hBA).mp hc)]
 
 end YesMetaZFC.SetTheory.Internal
 

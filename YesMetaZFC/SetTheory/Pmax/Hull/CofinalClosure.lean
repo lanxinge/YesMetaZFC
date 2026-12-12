@@ -45,7 +45,7 @@ private theorem mh_cofinal_union_l {ω θ cf μ A U : M.Domain} (hw : M.IsOmega 
   obtain_dep ⟨j,ji⟩ := ZF.exists_inclusionInjection Z I sub
   obtain_dep ⟨k,ki⟩ := βν
   obtain_dep ⟨h,hi⟩ := ZF.exists_compositionInjection Z I gi ji
-  exact ZF.exists_compositionInjection Z I hi ki
+  balance [ZF.exists_compositionInjection Z]
 
 /-- 少于共尾度的节点族属于原遗传片段，节点传递闭包共用一个大小预算。 -/
 theorem mh_cofinal_hmem_l {ω θ cf μ K A : M.Domain} (hw : M.IsOmega ω)

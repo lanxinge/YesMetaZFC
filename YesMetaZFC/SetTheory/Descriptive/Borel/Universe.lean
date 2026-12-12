@@ -97,7 +97,7 @@ theorem bsup_unique_l (hE : Extensional M) {ω H c d} (h : Bsup_d I ω H c) (k :
   obtain_dep ⟨w, hw, k⟩ := k
   have e := hE.eq_of_same_members w z (fun x => iff_of_false (hw x) (hz x))
   subst w
-  exact bjoin_unique_l I hE h k
+  balance [bjoin_unique_l]
 theorem bsup_exists_l (hZF : M.Models ZF) {ω A S H} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A S H) :
     ∃ c, Bsup_d I ω H c ∧ Bcode_d I ω A S c ∧ ∀ x,

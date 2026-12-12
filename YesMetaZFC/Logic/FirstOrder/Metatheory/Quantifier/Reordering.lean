@@ -189,10 +189,7 @@ theorem exists_repeat_iff {σ : Signature.{u, v, w}}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)} :
     Γ ⊢ₘ[T]
       (((body.existsFreeTop sort).weakenFree sort).existsFreeTop sort ↔ₘ
-        body.existsFreeTop sort) :=
-  exists_vacuous_iff
-    (T := T) (Γ := Γ) (sort := sort)
-    (body := body.existsFreeTop sort)
+        body.existsFreeTop sort) := by balance [exists_vacuous_iff]
 
 /-- 在同一 sort 上重复量化全称式只增加一个 vacuous 外层量词。 -/
 theorem forall_repeat_iff {σ : Signature.{u, v, w}}
@@ -200,10 +197,7 @@ theorem forall_repeat_iff {σ : Signature.{u, v, w}}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)} :
     Γ ⊢ₘ[T]
       (((body.forallFreeTop sort).weakenFree sort).forallFreeTop sort ↔ₘ
-        body.forallFreeTop sort) :=
-  forall_vacuous_iff
-    (T := T) (Γ := Γ) (sort := sort)
-    (body := body.forallFreeTop sort)
+        body.forallFreeTop sort) := by balance [forall_vacuous_iff]
 
 end Derives
 end Metatheory

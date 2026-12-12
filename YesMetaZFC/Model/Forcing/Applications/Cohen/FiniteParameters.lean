@@ -51,20 +51,20 @@ theorem cr_unique_row_l (O : Cond_order_d M B R B)
   obtain_dep ⟨t, ht⟩ := cr_name_exists_l (ω := ω) (l := l) ZZ hoB j
   have name k : Name_d M B (ρ.bound k) := by
     rcases params k with ⟨a, ha⟩ | ⟨a, _, ha⟩
-    · exact check_name_l M (check_range_l M ZZ) hoB ha
+    · balance [check_name_l, (check_range_l M ZZ)]
     · exact ha.1
   have fix k : Nmap_d M F (ρ.bound k) (ρ.bound k) := by
     rcases params k with ⟨a, ha⟩ | ⟨a, ha, ha'⟩
-    · exact aut_check_fixed_l ZZ hF oo ha
+    · balance [aut_check_fixed_l ZZ]
     · have ai : a ≠ i := fun e => ni (e ▸ ha)
       have aj : a ≠ j := fun e => nj (List.mem_cons_of_mem i (e ▸ ha))
       exact cr_name_swap_l ZZ hF move oo (Or.inr (Or.inr ⟨ai, aj, rfl⟩)) ha' ha'
   have aA := cr_family_swap_l ZZ hF move oo hi hj nA hA
   have st := cr_name_swap_l ZZ hF move oo (Or.inl ⟨rfl, rfl⟩) hs ht
   let ψ := od_unique_s φ
-  have hmap : ∀ k, Nmap_d M F (((ρ.push A).push s).bound k) (((ρ.push A).push t).bound k) :=
-    fin_cases st (fin_cases aA fix)
-  have hnames : ∀ k, Name_d M B (((ρ.push A).push s).bound k) := fin_cases hs.1 (fin_cases nA name)
+  have hmap : ∀ k, Nmap_d M F (((ρ.push A).push s).bound k) (((ρ.push A).push t).bound k) := by
+    balance [fin_cases]
+  have hnames : ∀ k, Name_d M B (((ρ.push A).push s).bound k) := by balance [fin_cases, hs.1]
   have hq' := (aut_forces_closed_l ZZ hF ψ.code.erase ψ.code.closed _ _ hnames hmap pq).mp h
   let E := extension_l M ZZ B R B V
   obtain_dep ⟨u, hu⟩ := name_value_l (R := R) (z := B) (U := V) nA

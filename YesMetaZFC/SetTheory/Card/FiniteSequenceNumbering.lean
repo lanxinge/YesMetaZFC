@@ -26,7 +26,7 @@ theorem fseq_snoc_unique_l (hE : Extensional M) {Q J L m F z w}
   subst d
   have he := I.unique hp hq
   subst q
-  exact hJ.2 p z w hz hw
+  balance [hJ.2]
 
 theorem fseq_snoc_injective_l (hE : Extensional M) {Q J L A X W κ m n F G z}
     (hQ : M.IsSetInjectionFromTo I Q X κ) (hJ : M.IsSetInjectionFromTo I J W κ)
@@ -131,8 +131,8 @@ theorem fseq_numbering_l (hZF : M.Models ZF) {ω κ X S W Q J H}
     · intro F G z hz hw
       have hf := (he F z).mp hz
       have hg := (he G z).mp hw
-      exact fseq_snoc_injective_l I hZF.1 hQ hJ hInj (hω.members_areOrdinals (ZF.modelsKP hZF) n hnω) hn
-        hf.2.2.1 hg.2.2.1 hf.2.2.2 hg.2.2.2
+      balance [fseq_snoc_injective_l, hω.members_areOrdinals, ZF.modelsKP, hZF.1, hf.2.2.1, hg.2.2.1,
+        hf.2.2.2, hg.2.2.2]
 
 end ZF
 end YesMetaZFC.SetTheory

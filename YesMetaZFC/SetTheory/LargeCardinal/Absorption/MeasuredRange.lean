@@ -48,7 +48,7 @@ theorem nm_seed_image_target_l {ω κ κ' μ L K K' P U c d R S σ η H : M.Doma
   have space n D (hn : M.mem n ω) (ds : Ep_space_d κ n D) :
       ∃ D', Rd_entry_d D D' σ ∧ Ep_space_d κ' n D' := by
     obtain_dep ⟨D',_,dd⟩ := map.1.1.2.2 D (source.space_mem_l Z hn ds)
-    exact ⟨D',dd,ep_space_map_l Z source target mx my map kk hn ds dd⟩
+    exact ⟨D', dd, by balance [ep_space_map_l]⟩
   intro y
   constructor
   · rintro ⟨a,a',n,D,f,hn,fa,inj,ds,hf,fn,aa,f',ff,ay⟩

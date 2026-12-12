@@ -55,7 +55,7 @@ theorem it_successor_not_limit_l (hE : Extensional M) {α ξ : M.Domain} (ho : M
   obtain_dep ⟨j, hj, hξj⟩ := hl.2.2 ξ hs.predecessor_mem
   rcases (hs j).mp hj with hjξ | eq
   · have self := ho.transitive j hjξ ξ hξj
-    exact ho.wellOrder.linear.irrefl ξ self self
+    balance [ho.wellOrder.linear.irrefl]
   · have eq := hE.eq_of_same_members j ξ eq
     exact ho.wellOrder.linear.irrefl ξ (eq ▸ hξj) (eq ▸ hξj)
 
@@ -333,7 +333,7 @@ theorem It_branch_d.external_front_code_auto_l {α T B : M.Domain}
     intro j hj k
     simpa only [slot] using
       (count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
-  exact branch.external_front_code_countable_l count slot replete
+  balance [branch.external_front_code_countable_l]
 
 theorem It_branch_d.order_l (hKP : M.Models KP) {α T B : M.Domain}
     (h : It_order_d α T) (b : It_branch_d α T B) : ∃ L, Di_order_d B L ∧

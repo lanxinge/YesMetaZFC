@@ -103,7 +103,7 @@ theorem It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
     obtain_dep ⟨B, g, u, fg, hg, constant, pair, huE⟩ := representatives x E hxE
     exact_pack ⟨a, D, g, fg, constant, u, B, pair, hg, huE⟩
   have ext : Rf_ext_d Kp C U' := hq'.extensional_l hZF hω mx mc ex
-  have currentExt : Rf_ext_d Kp Y S := hq.extensional_l hZF hω mx model ex
+  have currentExt : Rf_ext_d Kp Y S := by balance [hq.extensional_l hZF]
   have current := theory.map_l Kp hZF hω mx model hq
   have collect := collection.map_l Kp hZF hω mx mc
     (ex.native_l Kp mx.2.1) (ext.native_l Kp mc.2.1) hq'

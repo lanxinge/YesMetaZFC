@@ -62,7 +62,7 @@ theorem diagonal_preimage_l (hE : Extensional M) {p q a x : M.Domain} (hp : KPai
   subst t
   obtain_dep ⟨v,_,single',_,outer'⟩ := hq
   have sv := (h.pair_preimage_l ht outer edge ((outer' v).mpr (Or.inl rfl))).elim id id
-  exact h.singleton_preimage_l ht single sv ((single' x).mpr rfl)
+  balance [h.singleton_preimage_l, ((single' x).mpr rfl)]
 
 end Mc_map_d
 end YesMetaZFC.SetTheory

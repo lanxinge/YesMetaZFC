@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Model.ZFC.Pure.PureSourceTermConstruction
 
 /-! # 任意内部子码上的完整公式语法证书
@@ -48,7 +49,7 @@ theorem relation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (ObjectFormulaSyntax.head_variables _ hRule) (by intro guard hg; cases hg) (by
       intro premise hp
       obtain rfl := List.mem_singleton.mp hp
-      simpa [ObjectFormulaSyntax.relationRule, ObjectTermSyntax.node, expr_node, exprValue,
+      simpa -iota [ObjectFormulaSyntax.relationRule, ObjectTermSyntax.node, expr_node, exprValue,
         ArgumentsGraph] using! hArguments)
   simpa [ObjectFormulaSyntax.relationRule, ObjectTermSyntax.node, ObjectTermSyntax.rawNode,
     ObjectTermSyntax.cons, expr_node, exprValue, FormulaGraph, node, fieldsCode] using! h
@@ -59,8 +60,7 @@ theorem equality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩))
     (hLeftGraph : TermGraph ObjectFormulaSyntax.rules bound free left) (hRightGraph : TermGraph ObjectFormulaSyntax.rules bound free right) :
     FormulaGraph bound free (node 𝒩 3 [left, right]) := by
-  have hRule : ObjectFormulaSyntax.equalityRule ∈ ObjectFormulaSyntax.rules := by
-    simp [ObjectFormulaSyntax.rules, ObjectFormulaSyntax.formulaRules]
+  have hRule : ObjectFormulaSyntax.equalityRule ∈ ObjectFormulaSyntax.rules := by table_mem
   have h := rule_intro h𝒩 ObjectFormulaSyntax.rules ObjectFormulaSyntax.equalityRule hRule
     (fun i : Fin 4 => [bound, free, left, right][i])
     (values_natural (fields := [bound, free, left, right]) (by simp [hBound, hFree, hLeft, hRight]))

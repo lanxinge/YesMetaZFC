@@ -124,15 +124,15 @@ theorem it_finish_unique_kp_l {α T G B P e i j f g : M.Domain}
   · rcases hg with hg | ⟨_, ⟨rfl, _⟩ | hg⟩
     · exact (right hg).elim
     · exact (tip hf).elim
-    · exact pf.2 i f g hf hg
+    · balance [pf.2]
 
 theorem it_finish_unique_l (Z : M.Models ZF) {α T G B P e i j f g : M.Domain}
     (h : It_order_d α T) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
     (gd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) T G)
     (inside : M.MemberSubset B α) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
     (pd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) B P)
-    (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g :=
-  it_finish_unique_kp_l (ZF.modelsKP Z) h gf gd inside pf pd hf hg
+    (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g := by
+  balance [it_finish_unique_kp_l]
 
 /-- 追加入腿只需 KP 的有界图收集。两个坐标被新树序的二重并界定。 -/
 theorem it_finish_maps_kp_l {α T G B P e U : M.Domain}
@@ -179,7 +179,7 @@ theorem it_finish_maps_kp_l {α T G B P e U : M.Domain}
     obtain_dep ⟨i,_,j,_,hp,hf⟩ := (sat r f).mp hf
     obtain_dep ⟨i',_,j',_,hp',hg⟩ := (sat r g).mp hg
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-    exact it_finish_unique_kp_l K h gf gd inside pf pd hf hg
+    balance [it_finish_unique_kp_l]
   obtain_dep ⟨H,read⟩ := KP.s1_graph_l K ψ ρ U total (fun r _ => unique r)
   have hs r f : Rd_entry_d r f H ↔ M.mem r U ∧ ψ.schema.denote ρ r f := by
     constructor
@@ -221,8 +221,7 @@ theorem it_finish_maps_l (Z : M.Models ZF) {α T G B P e U : M.Domain}
     (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B))
     (rel : M.IsSetRelation (kp_pair_l (ZF.modelsKP Z)) U) :
     ∃ H, M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) H ∧ M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) U H ∧
-      ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f :=
-  it_finish_maps_kp_l (ZF.modelsKP Z) h gf gd inside pf pd us rel
+      ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f := by balance [it_finish_maps_kp_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -277,7 +276,7 @@ theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
       exact cone.elementary i f c X R hf ((qold i c (inside i ((cone.domain i).mpr ⟨f, hf⟩))).mp hc) mx
   have ident i f (hf : It_map_d G' i i f) x y (hxy : Rd_entry_d x y f) : x = y := by
     rcases (gs i i f).mp hf with hf | ⟨rfl, ⟨_, rfl⟩ | hf⟩
-    · exact h.identity i f hf x y hxy
+    · balance [h.identity]
     · exact ((es x y).mp hxy).2
     · exact (no (inside _ ((cone.domain _).mpr ⟨f, hf⟩))).elim
   have commute i j k f g v (hf : It_map_d G' i j f) (hg : It_map_d G' j k g) (hv : It_map_d G' i k v)
@@ -292,7 +291,7 @@ theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
       rcases (gs i _ v).mp hv with hv | ⟨_, ⟨rfl, _⟩ | hv⟩
       · exact (no (h.order.bound i _ (bound hv)).2).elim
       · exact (no (h.order.bound _ j (bound hf₀)).1).elim
-      · exact cone.commute i j f v g hf₀ hv hg x y z hxy hyz
+      · balance [cone.commute]
   exact_pack ⟨Q', G', e, ⟨order, qf.2.1, qf.2.2, fun i c hc => by
       rcases (qs i c).mp hc with hc | ⟨_, rfl⟩
       · exact h.models i c hc
@@ -312,7 +311,7 @@ theorem it_finish_diagram_l {ω α T Q G B d N W P β U : M.Domain}
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
       (∀ x y, Rd_entry_d x y e ↔ M.mem x N ∧ x = y) := by
   obtain_dep ⟨_,codes⟩ := scode_exists_l J hZF hω
-  exact it_finish_diagram_kp_l (ZF.modelsKP hZF) codes h inside cone hβ order us
+  balance [it_finish_diagram_kp_l, ZF.modelsKP]
 
 theorem it_limit_diagram_l {ω α T Q G B d N W P : M.Domain}
     (hω : M.IsOmega ω) (h : It_diagram_d J ω α T Q G) (hl : M.IsLimitOrdinal α)

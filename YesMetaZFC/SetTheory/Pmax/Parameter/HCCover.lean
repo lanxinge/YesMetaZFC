@@ -51,7 +51,7 @@ theorem kh_cover_closed_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr : 
     exact ⟨⟨a,ha⟩⟩
   let η : Env (rt_model_l X ne) n := ⟨ρ.bound,ρ.free⟩
   rw [← smem_formula_l I src ne _ η]
-  exact kh_cover_closed_relative_l Z.1 tr ne η w D
+  balance [kh_cover_closed_relative_l, Z.1]
 
 /-- 传递覆盖由到 ω 的计数单射控制遗传大小，计数图再由定义域和值域控制。 -/
 theorem kh_cover_members_l {ω χ D T h x : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
@@ -70,7 +70,7 @@ noncomputable def Kh_counted_in_d (Y ω x : M.Domain) : Prop :=
 theorem Kh_counted_in_d.mem_l {Y ω x : M.Domain} (tr : M.TransitiveSet Y) (h : Kh_counted_in_d Y ω x) :
     M.mem x Y := by
   obtain_dep ⟨T,tY,_,_,cover⟩ := h
-  exact tr T tY x cover.2.1
+  balance [tr, cover.2.1]
 
 theorem Kh_counted_in_d.transitive_l {Y ω x y : M.Domain}
     (h : Kh_counted_in_d Y ω x) (yx : M.mem y x) : Kh_counted_in_d Y ω y := by

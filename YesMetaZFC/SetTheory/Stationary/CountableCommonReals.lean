@@ -230,7 +230,7 @@ theorem cr_common_real_union_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G
     obtain_dep ⟨o,_,ho⟩ := h.omega.1.1
     obtain_dep ⟨δ,_,d⟩ := h.heights.2.2 o ho
     obtain_dep ⟨w,_,hw,wd,_,_,_,_⟩ := h.woodin o δ d
-    have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω h.omega.1 x,h.omega.2 w hw.1 x⟩)
+    have eq := hw.eq_l Z.1 h.omega
     exact lim.1.transitive ρ h.below ω ((v_ordinal_l I h.boundRank).transitive δ (h.bound o δ d) ω (eq ▸ wd))
   have front {q J : E.Domain} {n C R₀ b : M.Domain} (gq : g q) (pair : KPair_d E q (e n) J)
       (stage : Fp_stage_d Z ω η n C R₀ b) :

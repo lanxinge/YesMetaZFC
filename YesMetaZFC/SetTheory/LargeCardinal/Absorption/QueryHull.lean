@@ -95,8 +95,8 @@ theorem Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
     have real := ((reals (y k).val).mp ((smem_member_l I test.model.1 test.model.2 (y k) B).mp (params k))).2
     change Rd_entry_d (y k).val (x k) π
     rw [← values k]
-    exact test.real_fixed_l hZF hw hω (y k).property real
-  exact ab_test_upload_l hZF hc test space x ρ images sat
+    balance [test.real_fixed_l, (y k).property]
+  balance [ab_test_upload_l]
 
 end Upload
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -222,8 +222,7 @@ theorem ab_lemma85_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic).2
   obtain_dep ⟨i,m,C,T,hi,succ,_,stage,finite⟩ := name.truth_prefix_l native Subtype.val hw fa product g
     value k ground real read truth
-  exact ab_prefix_correct_l hZFC source hΩ certificate xt count target rank embed hw sequence product generic
-    hi succ stage φ hc x finite
+  balance [ab_prefix_correct_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

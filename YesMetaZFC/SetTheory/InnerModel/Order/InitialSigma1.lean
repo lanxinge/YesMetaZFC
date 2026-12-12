@@ -60,9 +60,8 @@ theorem js_initial_in_l (hM : M.Models KPi) {C x : M.Domain} (hC : Rd_closed_d C
 
 /-- 每个端点的全局前驱集合留在包含该端点的每一个原 J 层中。 -/
 theorem jh_initial_in_l (hM : M.Models KPi) {a C x : M.Domain} (ha : M.IsOrdinal a)
-    (h : Jh_value_d a C) (hx : M.mem x C) : ∃ I, M.mem I C ∧ Js_initial_d x I :=
-  js_initial_in_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
-    (js_rep_access_l hM (jh_value_closed_l hM ha h) (jh_order_rep_l hM ha h) x hx)
+    (h : Jh_value_d a C) (hx : M.mem x C) : ∃ I, M.mem I C ∧ Js_initial_d x I := by
+  balance [js_initial_in_l, jh_value_closed_l, jh_value_transitive_l, js_rep_access_l, jh_order_rep_l]
 
 theorem js_initial_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ I, L_d I ∧ Js_initial_d x I := by
   obtain_dep ⟨a, C, ha, hx⟩ := hx
@@ -158,9 +157,8 @@ theorem js_initial_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d 
 /-- 端点和输出属于 Jₐ 时，层内公式等价于背景中的完整全局初段规格。 -/
 theorem jh_initial_local_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
     (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 0) (x I : (rt_model_l C hn).Domain) :
-    js_initial_s.schema.denote ρ x I ↔ Js_initial_d x.val I.val :=
-  js_initial_local_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
-    (js_rep_access_l hM (jh_value_closed_l hM ha h) (jh_order_rep_l hM ha h)) hn ρ x I
+    js_initial_s.schema.denote ρ x I ↔ Js_initial_d x.val I.val := by
+  balance [js_initial_local_l, jh_value_closed_l, jh_value_transitive_l, js_rep_access_l, jh_order_rep_l]
 
 /-- 单层内部的初段图是实际总函数；不要求该层满足任何收集模式。 -/
 theorem jh_initial_function_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)

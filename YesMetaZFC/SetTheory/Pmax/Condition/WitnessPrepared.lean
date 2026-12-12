@@ -60,8 +60,8 @@ noncomputable def co_witness_m {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d) 
 theorem co_witness_m_freeClosed {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d)
     (hY : Y.freeSupport = []) (hk : κ.freeSupport = []) (hj : j.freeSupport = [])
     (hJ : J.freeSupport = []) (hA : A.freeSupport = []) (hx : x.freeSupport = []) :
-    (co_witness_m ψ Y κ j J A x).FreeClosed :=
-  rt_bexists_closed_l _ _ hY (co_witness_check_closed_l ψ κ j J A x hk hj hJ hA hx)
+    (co_witness_m ψ Y κ j J A x).FreeClosed := by
+  balance [rt_bexists_closed_l, co_witness_check_closed_l]
 
 theorem co_witness_delta_l {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d) :
     (co_witness_m ψ Y κ j J A x).IsDelta0 :=
@@ -92,8 +92,8 @@ theorem co_witness_sat_l (K : M.Models KP) {d} (ψ : Co_matrix_m 2) (ρ : Env M 
 private noncomputable def co_witness_body_m (ψ : Co_matrix_m 2) : Formula 1 6 :=
   co_witness_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
 
-private theorem co_witness_body_closed_l (ψ : Co_matrix_m 2) : (co_witness_body_m ψ).FreeClosed :=
-  co_witness_m_freeClosed ψ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+private theorem co_witness_body_closed_l (ψ : Co_matrix_m 2) : (co_witness_body_m ψ).FreeClosed := by
+  balance [co_witness_m_freeClosed, Eq.refl]
 
 noncomputable def co_witness_hc_m (ψ : Co_matrix_m 2) : Kh_form_m 6 :=
   Kh_form_m.of_formula_l (co_witness_body_m ψ) (co_witness_body_closed_l ψ)

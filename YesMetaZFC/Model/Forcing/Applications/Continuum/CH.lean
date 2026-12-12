@@ -39,8 +39,7 @@ theorem ch_forcing_l (hZFC : M.Models ZFC) :
   obtain ⟨b, hb⟩ := hU.inhabited
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have he' a y : E.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y := he a y
-  have hωE : E.IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he' hZF
-    (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d (ZF.modelsKP hEZF) T (e ω))
+  have hωE : E.IsOmega (e ω) := image_omega_kp_l e hi he' hZF (ZF.modelsKP hEZF) hω
   have hκE : E.IsOrdinal (e κ) := image_ordinal_l e hi he' hZF.1
     (internal_foundation_l O hZF hU) hκ.1
   have hAE : E.IsPowerSetOf (e A) (e ω) := by

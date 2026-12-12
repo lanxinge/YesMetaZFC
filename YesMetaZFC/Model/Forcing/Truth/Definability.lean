@@ -120,8 +120,8 @@ theorem eq_force_lower_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
     fun a b hab r hr' hrb => hr a b hab r (below_trans_l O hp hr' hq) hrb⟩
 
 theorem eq_force_lower_l (hZF : M.Models ZF) {s t}
-    (hs : Name_d M B s) (ht : Name_d M B t) : Lower_d M B R z (fun p => Eq_force_d M B R z p s t) :=
-  eq_force_lower_weak_l O (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht
+    (hs : Name_d M B s) (ht : Name_d M B t) : Lower_d M B R z (fun p => Eq_force_d M B R z p s t) := by
+  balance [eq_force_lower_weak_l, ZF.modelsKP, ZF.separates_l]
 
 /-- 等号力迫在稠密成立处成立，只用有界双模拟的递归方程。 -/
 theorem eq_force_dense_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -152,8 +152,7 @@ theorem eq_force_dense_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
 theorem eq_force_dense_l (hZF : M.Models ZF) {s t p}
     (hs : Name_d M B s) (ht : Name_d M B t) (hp : M.mem p B)
     (h : Dense_d M B R z (fun q => Eq_force_d M B R z q s t) p) :
-    Eq_force_d M B R z p s t :=
-  eq_force_dense_weak_l O (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht hp h
+    Eq_force_d M B R z p s t := by balance [eq_force_dense_weak_l, ZF.modelsKP, ZF.separates_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -246,8 +245,7 @@ theorem generic_pick_sep_l (sep : Sep_schema_d M) (hU : Generic_d M B R z U)
 
 theorem generic_pick_l (hZF : M.Models ZF) (hU : Generic_d M B R z U)
     {P : M.Domain → Prop} (hP : Defined_d M P) {p} (hp : U p)
-    (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q :=
-  generic_pick_sep_l (ZF.separates_l hZF) hU hP hp hd
+    (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q := by balance [generic_pick_sep_l, ZF.separates_l]
 
 theorem generic_decide_sep_l (O : Cond_order_d M B R z) (hE : Extensional M) (sep : Sep_schema_d M)
     (hU : Generic_d M B R z U) {P : M.Domain → Prop} (hP : Defined_d M P) :
@@ -281,7 +279,7 @@ theorem generic_neg_sep_l (O : Cond_order_d M B R z) (hE : Extensional M) (sep :
 
 theorem generic_neg_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hU : Generic_d M B R z U) {P : M.Domain → Prop} (hP : Defined_d M P) (hl : Lower_d M B R z P) :
-    (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p :=
-  generic_neg_sep_l O hZF.1 (ZF.separates_l hZF) hU hP hl
+    (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p := by
+  balance [generic_neg_sep_l, ZF.separates_l, hZF.1]
 
 end YesMetaZFC.Model.Forcing.Internal

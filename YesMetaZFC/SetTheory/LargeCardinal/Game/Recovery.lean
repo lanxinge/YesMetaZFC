@@ -77,12 +77,13 @@ theorem tg_realize_assemble_l (kernel : Tg_kernel_d M)
     funext i
     exact Fin.cases (prior 0) (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
   have raw : Formula.satisfies ψ tc_realize_seed0_m := by
-    simp only [tc_realize_seed0_m]
-    exact_pack ⟨seed.1, (Formula.satisfies_bind ψ fp ts_numeric0_m).mpr prog, rank, code, type',
+    simp only [tc_realize_seed0_m, tc_realize_seed_fields_m, Formula.satisfies_conj_iff]
+    exact ⟨seed.1, (Formula.satisfies_bind ψ fp ts_numeric0_m).mpr prog, rank, code, type',
       language.2.1, limit, finite', base, constants, pool',
       (Formula.satisfies_bind ψ fq tg_subtype0_m).mpr sub⟩
   have realized := kernel.realize_seed_l ψ raw
-  simp only [tc_realize_result0_m] at realized
+  simp only [tc_realize_result0_m, tc_realize_result_fields_m, Formula.satisfies_exists_iff,
+    Formula.satisfies_conj_iff] at realized
   obtain_dep ⟨ν, bound, realized⟩ := realized
   refine ⟨ν, bound, ?_⟩
   let f : Fin 9 → Term 28 := fun i => [.bound 1,.bound 10,.bound 2,.bound 9,.bound 16,
@@ -132,8 +133,7 @@ theorem Tg_context_d.realize_l {μ K R n κ τ m U t u b z : M.Domain} {σ : Fin
   have omega : (N).IsOmega (ρ.bound 16) := (Formula.satisfies_isOmega_iff ..).mp seed.1
   let w₀ : (N).Domain := ⟨ω, fs.omega_mem⟩
   have actual := rt_omega_l fs.transitive nc hZF.1 w₀ source.omega
-  have hw : p 16 = ω := congrArg Subtype.val ((rt_model_ext_l hZF.1 fs.transitive nc).eq_of_same_members
-    (ρ.bound 16) w₀ (fun x => ⟨omega.2 w₀ actual.1 x, actual.2 (ρ.bound 16) omega.1 x⟩))
+  have hw : p 16 = ω := congrArg Subtype.val (omega.eq_l (rt_model_ext_l hZF.1 fs.transitive nc) actual)
   obtain_dep ⟨W, pool⟩ := tt_pool_exists_l I hZF source.omega m (χ.bound 6).val
   obtain_dep ⟨hW, A, E, hA, hE, names, seq, product⟩ := source.pool_rank_l hZF context.member
     (context.rank_l (ZF.modelsKP hZF) source.transitive source.code)
@@ -214,8 +214,7 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
   have omega := (Formula.satisfies_isOmega_iff ..).mp omega
   let w₀ : (N).Domain := ⟨ω, fs.omega_mem⟩
   have actual := rt_omega_l fs.transitive nc hK.1 w₀ hω
-  have eqω := (rt_model_ext_l hK.1 fs.transitive nc).eq_of_same_members (ρ.bound 16) w₀
-    (fun x => ⟨omega.2 w₀ actual.1 x, actual.2 (ρ.bound 16) omega.1 x⟩)
+  have eqω := omega.eq_l (rt_model_ext_l hK.1 fs.transitive nc) actual
   have hw : p 16 = ω := congrArg Subtype.val eqω
   have finite₀ := oldType
   simp only [tt_realized_m, Formula.satisfies_bind, tt_realized0_m, Formula.satisfies_conj_iff] at finite₀
@@ -316,7 +315,7 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
       funext i
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
   have recovered := kernel.recover_seed_l ξ raw
-  simp only [tc_recover_result0_m] at recovered
+  simp only [tc_recover_result0_m, tc_recover_result_fields_m, Formula.satisfies_exists_iff] at recovered
   obtain_dep ⟨A, c, H, r', g, z, π, recovered⟩ := recovered
   let θ := ξ.push A |>.push c |>.push H |>.push r' |>.push g |>.push z |>.push π
   refine ⟨θ, ?_, ?_⟩

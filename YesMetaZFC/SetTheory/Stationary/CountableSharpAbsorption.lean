@@ -119,7 +119,7 @@ theorem cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν H�
   have inj : Function.Injective (Subtype.val : N'.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have target := image_tree_l Subtype.val inj (smem_full_l I mdl nt) chart'.2.2.2
   have proj := tests.projection_l Z tree empty limit.1.1 cone mdl nt leg (read y) (read t) space target fx
-  exact cr_copy_sign_l CM hw src tr cert dst rank lim map limit mdl nt cone leg root elem read chart wval iy is it fx proj
+  balance [cr_copy_sign_l]
 
 /-- 用同一条吸收枝产生的实际坍缩商，读取被吸收实数的正或负投影。
     投影经传递呈示成为背景中的实际分支，沿用原根树和原迭代映射。 -/
@@ -153,7 +153,7 @@ theorem ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω
     Fin.cases (r.images 3) (Fin.cases (r.images 4) (Fin.cases (r.images 0) (Fin.cases (read J)
       (Fin.cases (read Y) (Fin.cases (read F) (Fin.cases (read T) (Fin.cases (read S) (fun i => Fin.elim0 i))))))))
   let ψ := cr_absorb_m (.bound 0 : Term 8) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-  have cl : ψ.FreeClosed := cr_absorb_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+  have cl : ψ.FreeClosed := by balance [cr_absorb_m_freeClosed, Eq.refl]
   have sat := (cr_absorb_sat_l native ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr
     ⟨pair,cover⟩
   obtain_dep ⟨pair',cover'⟩ := (cr_absorb_sat_l r.native ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
@@ -312,7 +312,7 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
   let J := kp_pair_l (ZF.modelsKP native)
   have wd := woodin
   obtain_dep ⟨w,K,hw₀,above,_,strong,rank,_⟩ := wd
-  have same : w = a 0 := native.1.eq_of_same_members _ _ (fun i => ⟨hw₀.2 _ hwN.1 i,hwN.2 _ hw₀.1 i⟩)
+  have same : w = a 0 := hw₀.eq_l native.1 hwN
   have wδ : N.mem (a 0) (a 9) := same ▸ above
   have letters := ZF.v_ordinal_mem_l J native rank wδ
   obtain_dep ⟨o,_,ow⟩ := hwN.1.1
@@ -374,8 +374,7 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
     obtain_dep ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := pool.marked_run_l Z CM work empty fh path
     have good : It_wf_branch_d Z Ω Ω (U 0) Q' G' B :=
       Classical.byContradiction (fun no => clean ((bad.bad fh path trace cut hist.diagram).mpr no))
-    exact seeds.thread_complete_l Z CM letters descent bad pool work empty numberBad budget succ βη rootBound
-      measures tree hist root cut fh.1 trace good
+    balance [seeds.thread_complete_l Z CM, fh.1]
   have mark₀ : Td_mark_tree_d Z Ω μ.F μ.L μ.Y μ.B μ.T := pool.time ▸ pool.tree
   obtain_dep ⟨C_f,G_f,fiber⟩ := seeds.fiber_table_l Z letters mark₀ hw empty measures CM
   obtain_dep ⟨P_f,pair_f⟩ := ZF.exists_cartesianProduct Z I Y₀ U₁
@@ -449,8 +448,7 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
         · intro proj
           obtain_dep ⟨K,J,code⟩ := codes.mp (proj.prefix_tests_l Z CM tree empty wb.1 r.cone r.target
             r.transitive r.leg (read (a 4)) (read t) fs)
-          exact sync.path_of_run_l Z tables hw pool number ff run union wb.1
-            (fn0_function_l (ZF.modelsKP Z) fx) code
+          balance [sync.path_of_run_l, fn0_function_l, wb.1]
         · rintro ⟨h₀,path⟩
           obtain_dep ⟨K,J,test⟩ := sync.tests_l Z CM tables hw pool number path
           exact test.projection_l Z tree empty wb.1 r.cone r.target r.transitive r.leg
@@ -491,10 +489,8 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
       refine ⟨fun hx => restore sync₁ (p₁.mp (e₁.mpr hx)),?_⟩
       exact cr_sync_thread_sound_l CM hw empty src tr cert dst map rW lim ⟨hwN,pair,words,neg⟩ weq
         (images 4) (images 5) (images 7) pool number tables₁ sync₁ work bad reject fx
-    · exact product₀.represent_l Z CM sync₀ mark₀ hw empty fiber measures tags pair_f pH pY words_f w₂
-        letters.words bj graph pull₀ fx
-    · exact product₁.represent_l Z CM sync₁ mark₀ hw empty fiber measures tags pair_f pH pY words_f w₂
-        letters.words bj graph pull₁ fx
+    · balance [product₀.represent_l, letters.words]
+    · balance [product₁.represent_l, letters.words]
     · intro D
       obtain_dep ⟨_,W',z',_,C,Q',G',hD,_,_,_,_,_,root,analysis⟩ :=
         It_copyable_d.rank_copy_l (D := D) CM tree copy src.1 dst map rW lim empty

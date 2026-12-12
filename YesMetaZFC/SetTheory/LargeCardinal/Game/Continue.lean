@@ -221,7 +221,7 @@ theorem Tg_past_play_d.mono_l (hE : Extensional M) {a ω H Z B T C : M.Domain} (
     Tg_past_play_d I ω H Z B T C c.val b.val h'.val := by
   intro m i Y R μ K η D L V q row
   obtain_dep ⟨v, code, low, play⟩ := play m i Y R μ K η D L V q row
-  exact ⟨v, code, low, play.mono_l I hE model bt hC ct nc J c b h h' sub⟩
+  exact ⟨v, code, low, by balance [play.mono_l]⟩
 
 theorem Tg_past_play_d.map_l (hZF : M.Models ZF) {ω H Z X R d Y S e j C C' c c' b b' h h' : M.Domain}
     (hw : M.IsOmega ω) (mx : Smdl_d I d X R) (my : Smdl_d I e Y S) (map : Smap_d I ω d e X Y j)
@@ -230,7 +230,7 @@ theorem Tg_past_play_d.map_l (hZF : M.Models ZF) {ω H Z X R d Y S e j C C' c c'
     Tg_past_play_d I ω H Z Y S C' c' b' h' := by
   intro m i U T μ K η D L V q row
   obtain_dep ⟨v, code, low, play⟩ := play m i U T μ K η D L V q row
-  exact ⟨v, code, low, play.map_l I hZF hw mx my map iC ic ib ih (fixed _ low)⟩
+  exact ⟨v, code, low, by balance [play.map_l, fixed]⟩
 
 theorem Tg_past_play_d.push_l (hZF : M.Models ZF) {ω n H n' H' X T b Z C c d h i Y R μ K η D L V q : M.Domain}
     (updated : Tg_past_d hZF ω n' H' X b) (succ : M.SuccessorOf n' n)
@@ -378,7 +378,9 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   simp only [ts_program0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at prog
   have hb : M.mem (p 14) ω := hw ▸ prog.2.1
   have valid := (context.kernel_mem_l owner.source.transitive owner.source.code (context.read_l hZF owner.source).1.transitive nc).continue_l ρ seed
-  simp only [tc_result0_m] at valid
+  -- 先用满足关系逐层读取十四个像见证，避免内核反复归约整条继续公式。
+  simp only [tc_result0_m, tc_result_fields_m, tc_image_m, Formula.satisfies_exists_iff,
+    Formula.satisfies_conj_iff] at valid
   obtain_dep ⟨⟨A, K₁, R₁, L, F, a, a', B, S₁, f, κ', U', D', u', core, hχL, _, subtype⟩, _, _⟩ := valid
   have hχL : M.mem (p 28) L.val := (Formula.satisfies_mem_iff ..).mp hχL
   let ε := ρ.push A |>.push K₁ |>.push R₁ |>.push L |>.push F |>.push a |>.push a' |>.push B
@@ -442,8 +444,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   have omega₀ := (Formula.satisfies_isOmega_iff ..).mp oldSeed.1
   let w₀ : (rt_model_l C₀ nc₀).Domain := ⟨ω, (prior.omega_l source.source.code)⟩
   have actualω := rt_omega_l fs₀.transitive nc₀ hZF.1 w₀ source.source.omega
-  have eqω := (rt_model_ext_l hZF.1 fs₀.transitive nc₀).eq_of_same_members (ρ₀.bound 16) w₀
-    (fun x => ⟨omega₀.2 w₀ actualω.1 x, actualω.2 (ρ₀.bound 16) omega₀.1 x⟩)
+  have eqω := omega₀.eq_l (rt_model_ext_l hZF.1 fs₀.transitive nc₀) actualω
   have ω₀ : (ρ₀.bound 16).val = ω := congrArg Subtype.val eqω
   have heω : M.mem (ρ₀.bound 17).val ω := ω₀ ▸ oldSeed.2.2.1
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at oldRound

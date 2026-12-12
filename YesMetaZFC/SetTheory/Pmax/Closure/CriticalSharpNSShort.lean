@@ -131,7 +131,7 @@ theorem cl_ns_short_read_l {ω Ω x B S κ J Q R : M.Domain} {U : M.Domain → P
         exact (KP.mem_irrefl_d K b ((oγ.mem bγ).transitive γ gb b bγ)).elim
     rcases (succ i).mp iθ with li | eq
     · have bΩ := normal.1.2 i iκ Ω Ωκ li b Ω ij ΩΩ
-      exact KP.mem_irrefl_d K Ω (hΩ.1.transitive b bΩ Ω Ωb)
+      balance [KP.mem_irrefl_d K, hΩ.1.transitive]
     · have q := Z.1.eq_of_same_members i Ω eq
       exact KP.mem_irrefl_d K Ω ((jb.1.1.1.2 Ω b Ω (q ▸ ij) ΩΩ) ▸ Ωb)
   have moved : Cl_ind_next_d L' (nu_pred_class_l I hU s) (nu_pred_class_l I hU g) := by

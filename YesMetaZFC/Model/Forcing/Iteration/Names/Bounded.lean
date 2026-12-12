@@ -151,7 +151,7 @@ theorem row_rel_force_l (hZF : M.Models ZF) {α B R D V p T s t}
   have hf : Image_absolute_d.{u} φ := by
     intro X Y hX hY e hi he ρ
     simp only [φ, entry_sat_l X hX.1, entry_sat_l Y hY.1, eval_image_env_l]
-    exact image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hX)) hY.1 _ _ _
+    balance [image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hY.1]
   exact row_absolute_force_l hZF O L k φ (entry_m_freeClosed _ _ _ rfl rfl rfl) hf
     (rel_env_l M T s t) (Fin.cases ht (Fin.cases hs (fun _ => hT))) hp
 

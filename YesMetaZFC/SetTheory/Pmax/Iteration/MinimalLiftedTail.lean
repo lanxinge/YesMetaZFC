@@ -66,8 +66,8 @@ theorem il_bad_tail_collapsed_root_l
     (later : i ≠ z) (bad : Il_bad_window_d Z ω β z κ J i ζ c) :
     Il_bad_window_d Z ω β z κ' J' i ζ' e := by
   obtain_dep ⟨π,bj,map,read⟩ := pair.collapsed_cut_l Z hw km kf kc kb src large dst trN collapse onto mh root
-  exact il_bad_window_reroot_l ZC hw src root.1 bj map ((read κ κ').mpr ⟨κ₁,κf,κp⟩)
-    ((read J J').mpr ⟨J₁,Jf,Jp⟩) ((read ζ ζ').mpr ⟨ζ₁,ζf,ζp⟩) kp th un later bad
+  balance [il_bad_window_reroot_l, ((read κ κ').mpr ⟨κ₁,κf,κp⟩), ((read J J').mpr ⟨J₁,Jf,Jp⟩),
+    ((read ζ ζ').mpr ⟨ζ₁,ζf,ζp⟩), root.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryReroot
@@ -195,7 +195,7 @@ theorem il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f : M.D
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rt,_⟩ := ts
   have check := il_window_seed_image_l kL Z ground.power wf' Subtype.val inj' full' tailSeed
   obtain_dep ⟨ωt,_,_,_,αt,zt,_⟩ := check
-  have wEq : (t' 0).val = ω := Z.1.eq_of_same_members _ _ (fun x => ⟨ωt.2 ω hw.1 x,hw.2 _ ωt.1 x⟩)
+  have wEq : (t' 0).val = ω := ωt.eq_l Z.1 hw
   have new := il_bad_tail_collapsed_root_l CM hw pair km kg kd kb mid model model' tr collapse bij mH target
     κg Jg ζg κc Jc wt kt (wEq ▸ tht) (wEq ▸ unt) later old
   have zEq : (t' 4).val = (s 4).val := Z.1.eq_of_same_members _ _ (fun x => iff_of_false (zt x) (empty x))

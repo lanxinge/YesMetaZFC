@@ -76,7 +76,7 @@ theorem Vr_d.relation_mem_l {Z α V A B F : M.Domain} (hZ : M.TransitiveSet Z) (
     (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) (hA : M.mem A V) (hB : M.mem B V) (hF : M.mem F Z)
     (bound : ∀ p, M.mem p F → ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y) : M.mem F V := by
   obtain_dep ⟨W, hW, cover⟩ := hv.relation_cover_l hZ hV hα hA hB
-  exact hv.transitive_l hZ hV W hW F (cover F hF bound)
+  balance [hv.transitive_l, cover]
 
 omit hZF in
 theorem Vr_d.relations_mem_l {Z α V A B J : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)

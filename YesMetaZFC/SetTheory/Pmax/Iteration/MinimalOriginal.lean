@@ -43,7 +43,6 @@ theorem il_no_original_bad_l {ω N c R : M.Domain}
   have eq : e ∘ j = f := funext fun x => Subtype.ext ((ev (j x)).trans (vals x).symm)
   have wfF := ext_wf_l (il_weak_names_l K wf (j (v 6))) G
   rw [← eq] at history
-  exact il_min_realized_false_l CM CF wf wfF h hs e ei ef hw src trN kp weak rank covers theory thN wω
-    κ a ideal points prec uN s min seed history
+  balance [il_min_realized_false_l]
 
 end YesMetaZFC.SetTheory.Pmax

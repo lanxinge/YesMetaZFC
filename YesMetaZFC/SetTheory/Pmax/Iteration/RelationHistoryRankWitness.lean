@@ -29,13 +29,13 @@ theorem il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     intro x y a b xD yD xy xa yb
     have xa' := value x a xD xa
     have yb' := value y b yD yb
-    exact rank.2 x xD y yD a (rank.1.bound_l xa').2 b (rank.1.bound_l yb').2 xy xa' yb'
+    balance [rank.2, (rank.1.bound_l xa').2, (rank.1.bound_l yb').2]
   · rintro ⟨G,fn,inside,down⟩
     obtain_dep ⟨F,ff,sub⟩ := aw_prefix_l ext sep fn dw
     have value x a : Rd_entry_d x a F → Rd_entry_d x a G :=
       fun ⟨p,c,h⟩ => ⟨p,c,sub p h⟩
     refine ⟨F,ff.retarget_l (fun x a h => inside x a (ff.bound_l h).1 (value x a h)),?_⟩
     intro x xD y yD a _ b _ xy xa yb
-    exact down x y a b xD yD xy (value x a xa) (value y b yb)
+    balance [down, value]
 
 end YesMetaZFC.SetTheory.Pmax

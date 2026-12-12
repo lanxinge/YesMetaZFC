@@ -36,9 +36,8 @@ theorem po_ordinal_min_l (hKP : M.Models KP) {X : M.Domain}
     (ho : ∀ a, M.mem a X → M.IsOrdinal a) (hn : ∃ a, M.mem a X) : Po_min_d M.mem X := by
   obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP hn
   refine ⟨a, ha, fun b hb => ?_⟩
-  rcases Structure.IsOrdinal.trichotomy hKP.1 (ho a ha) (ho b hb) (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP a b) with h | h | h
-  · exact Or.inl (hKP.1.eq_of_same_members a b h)
+  rcases KP.ordinal_trichotomy_l hKP (ho a ha) (ho b hb) with h | h | h
+  · exact Or.inl h
   · exact Or.inr h
   · exact (hm b hb h).elim
 

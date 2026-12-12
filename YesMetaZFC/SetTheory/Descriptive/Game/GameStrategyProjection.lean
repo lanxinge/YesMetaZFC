@@ -233,7 +233,7 @@ theorem Gm_strategy_d.to_cg_win_l
         exact hodd' ((turns n).mpr ⟨hn, even⟩)
       have hsO : M.mem s O := (turnsO s).mpr
         ⟨hsF, ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) finite, own⟩⟩
-      have hσ : Rd_entry_d s v σ := hc n hn own s cut v point
+      have hσ : Rd_entry_d s v σ := by balance [hc n]
       exact (spec s v).mpr ⟨hsF, Or.inl ⟨hsO, hσ⟩⟩
   intro hW
   exact (produce f input (follow_eq.mp follows)) ((payoff f).mp hW).2

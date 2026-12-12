@@ -78,7 +78,7 @@ theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
     (expr.term env).substituteMapped bs fs =
       expr.term (fun index => (env index).substituteMapped bs fs) := by
   induction expr with
-  | literal value => exact finite_numeral_term_substituteMapped bs fs value
+  | literal value => balance [finite_numeral_term_substituteMapped]
   | var _ => rfl
   | succ _ ih => exact congrArg successor_term ih
   | pair _ _ ihLeft ihRight =>
@@ -90,7 +90,7 @@ theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
     (expr.term env).renameMapped bs fs =
       expr.term (fun index => (env index).renameMapped bs fs) := by
   induction expr with
-  | literal value => exact finite_numeral_term_renameMapped bs fs value
+  | literal value => balance [finite_numeral_term_renameMapped]
   | var _ => rfl
   | succ _ ih => exact congrArg successor_term ih
   | pair _ _ ihLeft ihRight =>

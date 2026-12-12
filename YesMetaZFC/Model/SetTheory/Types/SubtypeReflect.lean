@@ -145,8 +145,8 @@ theorem ts_subtype_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z u : Term d
     simpa only [@eval_image_env_l N M Subtype.val, Structure.MemberSubset] using sub
   let q₀ : (N).Domain := ⟨q, hX (u.eval ρ).val (u.eval ρ).property q hq⟩
   refine ⟨bound, subset, q₀, ?_, hq⟩
-  exact ts_query_reflect_l hKP hX nx _ _ _ _ _ _ _ _ _ _ _ _ hA
-    (by simpa only [Definitional.Term.eval_weaken] using names)
-    (by simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using query)
+  refine_balance [ts_query_reflect_l]
+  · simpa only [Definitional.Term.eval_weaken] using names
+  · simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using query
 
 end YesMetaZFC.SetTheory.Internal

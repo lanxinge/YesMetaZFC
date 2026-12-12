@@ -88,7 +88,7 @@ theorem co_short_bad_iff_l {ω Ω z c κ J : M.Domain} (wf : WellFounded M.mem) 
         (fun jk => (hΩ.1.mem sΩ).transitive k ks j jk) (fun eq => (Z₀.1.eq_of_same_members j k eq).symm ▸ ks)
       rcases oβ.trichotomy Z₀.1 (hΩ.1.mem sΩ) (KP.difference_exists_d K₀) (KP.intersection_exists_d K₀ β s) with eq | lt | gt
       · exact (Z₀.1.eq_of_same_members β s eq).symm ▸ sΩ
-      · exact hΩ.1.transitive s sΩ β lt
+      · balance [hΩ.1.transitive]
       · exact (KP.mem_irrefl_d K₀ s (sb s gt)).elim
     have sub : M.MemberSubset β α := fun j hj => ((sk j).mp hj).elim (diag.order.ordinal.transitive k kα j)
       (fun eq => (Z₀.1.eq_of_same_members j k eq).symm ▸ kα)

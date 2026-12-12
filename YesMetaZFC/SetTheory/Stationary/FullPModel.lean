@@ -37,7 +37,7 @@ theorem Fe_collapse_d.source_l {ω : M.Domain}
     {jV p x} (image : Ft_image_d hZF order generic V jV)
     (h : Fe_collapse_d hZF order generic e V q f p x) : (N).mem p jV := by
   obtain_dep ⟨_,hp,_⟩ := h
-  exact hp.source_l hZF order generic carrier image
+  balance [hp.source_l]
 
 theorem Fe_collapse_d.equality_l {p r x y}
     (h : Fe_collapse_d hZF order generic e V q f p x)
@@ -83,7 +83,7 @@ theorem Fe_collapse_d.predecessors_l {ω : M.Domain}
       (iso.transitive x (h.target_l hZF order generic iso) y yx)
     exact ⟨r,(ry.member_l hZF order generic quot iso h).mpr yx,ry⟩
   · rintro ⟨r,rp,ry⟩
-    exact (ry.member_l hZF order generic quot iso h).mp rp
+    balance [Iff.mp, ry.member_l]
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -173,7 +173,6 @@ theorem fe_extension_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal
   have map : Wc_map_d C L U f := ⟨trans,fn,fun x hx => ((range x).mp hx).imp fun a ha =>
     ⟨(fn.bound_l ha).1,ha⟩,fun a _ x _ ax y _ => (graph.2 a x ax).2.2 y⟩
   have iso := map.iso_l hE ext
-  exact_pack ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,
-    fe_collapse_models_l hZFC hω above regular strong rank carrier order generic quot iso hB nB modelB⟩
+  exact_pack ⟨e, inj, full, ground, A, q, C, L, U, f, quot, iso, by balance [fe_collapse_models_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

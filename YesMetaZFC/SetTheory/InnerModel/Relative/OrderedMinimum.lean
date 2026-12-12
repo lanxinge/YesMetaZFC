@@ -53,11 +53,11 @@ theorem ja_order_least_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {s S
     · exact (hyx yx).elim
   have wU := (ja_order_coherence_l K wf seed tr wo kind a oa u).2.1
   have wV := (ja_order_coherence_l K wf seed tr wo kind b ob v).2.1
-  rcases oa.trichotomy kp.1 ob (KP.difference_exists_d kp) (KP.intersection_exists_d kp a b) with eq | ab | ba
-  · have e := kp.1.eq_of_same_members a b eq
+  rcases KP.ordinal_trichotomy_l kp oa ob with eq | ab | ba
+  · have e := eq
     subst b
     obtain ⟨rfl,rfl⟩ := ja_order_value_unique_l K u v
-    exact same wU xU yV (my x xU px) (mx y yV py)
+    balance [same, my, mx]
   · have end₀ := ja_order_end_l K wf seed tr wo kind ob ab u v
     have xV := end₀.1 x xU
     exact same wV xV yV (my x xV px) (fun yx => by
@@ -103,8 +103,8 @@ theorem ja_order_least_image_l {n} (φ : Delta0UnarySchema n) {p : Env M n} {S s
     ja_value_image_l e ei ef u,ja_order_value_image_l e ei ef r,(image_member_l e ei ef).mpr xU,?_⟩
   intro y yU py yx
   obtain ⟨z,zU,rfl⟩ := (ef U y).mp yU
-  have entry : Rd_entry_d z x R ↔ Rd_entry_d (e z) (e x) (e R) := image_entry_iff_l e ei ef (KP.exists_pair k) l.1 z x R
-  exact min z zU ((sat z).mpr py) (entry.mpr yx)
+  have entry : Rd_entry_d z x R ↔ Rd_entry_d (e z) (e x) (e R) := by balance [image_entry_iff_l, KP.exists_pair, l.1]
+  balance [min, ((sat z).mpr py), entry.mpr]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -137,10 +137,8 @@ theorem ja_order_least_in_la_l (wf : WellFounded M.mem) (tr : M.TransitiveSet S)
   let b₀ : (E).Domain := ⟨b,la_ordinal_l S K tr ob⟩
   obtain ⟨U₀,j₀⟩ := ja_value_exists_l S₀ H a₀
   obtain_dep ⟨V₀,R₀,u₀⟩ := ja_order_value_exists_l H s b₀
-  have j' : Ja_value_d (M := M) S a U₀.val :=
-    ja_value_image_l (M := E) (N := M) e ei full (S := S₀) (α := a₀) (Y := U₀) j₀
-  have u' : Ja_order_value_d (M := M) s.val b V₀.val R₀.val :=
-    ja_order_value_image_l (M := E) (N := M) e ei full (s := s) (a := b₀) (U := V₀) (R := R₀) u₀
+  have j' : Ja_value_d (M := M) S a U₀.val := by balance [ja_value_image_l]
+  have u' : Ja_order_value_d (M := M) s.val b V₀.val R₀.val := by balance [ja_order_value_image_l]
   have eqU : U₀.val = U := ja_value_unique_l S K j' j
   obtain_dep ⟨eqV,eqR⟩ := ja_order_value_unique_l K u' u
   have eq : V₀ = U₀ := Subtype.ext (eqV.trans eqU.symm)

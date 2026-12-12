@@ -86,7 +86,7 @@ theorem Smem_d.product_coordinates_l
   have endpoints {q i a} (hq : M.mem q X) (edge : Rd_entry_d i a q) : M.mem i X ∧ M.mem a X :=
     edge.choose_spec.1.mem_l M trans (trans q hq _ edge.choose_spec.2)
   have ordinal {a : N.Domain} (oa : N.IsOrdinal a) :=
-    image_ord_l (M := N) (N := M) native hM Subtype.val inj full oa
+    (image_ordinal_kp_iff_l (M := N) (N := M) Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hM)).mp oa
   obtain_dep ⟨F,seq,rows⟩ := fp_coords_l hM X P.val G (ordinal (hw.isOrdinal (ZF.modelsKP native)))
   obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P G).mp generic
   refine ⟨F,seq,rows,?_⟩

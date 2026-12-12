@@ -161,7 +161,7 @@ theorem cl_chain_union_ideal_l {α T G X κ : M.Domain}
     rcases oa.wellOrder.linear.compare i iα j jα with same | ij | ji
     · have eq := K.1.eq_of_same_members i j same
       exact ig.2 i V U (eq.symm ▸ jv) iu ▸ av
-    · exact (compatible i j D U V ij id iu jv A ad).mpr av
+    · balance [Iff.mpr _ av, compatible]
     · obtain_dep ⟨E,je⟩ := (dom j).mp jα
       exact (compatible j i E V U ji je jv iu A (owned je jv av)).mp av
   have js : M.MemberSubset J X := by

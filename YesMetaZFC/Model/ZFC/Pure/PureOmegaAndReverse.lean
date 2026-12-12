@@ -129,6 +129,6 @@ theorem functional (hℳ : Theory.Models ℳ theory)
     have hLeftEq := hLeftUnique otherLeft hOtherLeft
     have hRightEq := hRightUnique otherRight hOtherRight
     subst otherLeft; subst otherRight
-    exact PureKuratowski.code_unique hℳ hOtherCode hOutput
+    balance [PureKuratowski.code_unique]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureOmegaAndReverse

@@ -37,7 +37,7 @@ private theorem archive_successor_rank_l {S ω L C Q G z κ J H i p ν V : M.Dom
   have tr := v_transitive_l I rank
   have xV := (src.1.mem_l M tr (rd_entry_transitive_l tr qV ka).2).1
   have yV := (rec.target_l.1.mem_l M tr (rd_entry_transitive_l tr qV ib).2).1
-  exact rec.rank_l Z hw lim rank wV cV xV yV
+  balance [rec.rank_l]
 
 end
 

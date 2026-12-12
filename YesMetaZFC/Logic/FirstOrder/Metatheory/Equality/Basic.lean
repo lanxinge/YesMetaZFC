@@ -42,9 +42,7 @@ theorem equality_symm_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {Γ : Context σ free}
     {sort : σ.SortSymbol} {left right : OpenTerm σ free sort} :
     Γ ⊢ₘ[T] (left ≐ₘ right) ⟶ₘ (right ≐ₘ left) := by
-  apply FirstOrder.Derives.imp_intro
-  exact equality_symm
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [FirstOrder.Derives.imp_intro, equality_symm, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 两个首尾相接的等式可以传递合成。 -/
 theorem equality_trans {σ : Signature.{u, v, w}}
@@ -66,8 +64,7 @@ theorem equality_join {σ : Signature.{u, v, w}}
     {left middle right : OpenTerm σ free sort}
     (hLeftMiddle : Γ ⊢ₘ[T] left ≐ₘ middle)
     (hRightMiddle : Γ ⊢ₘ[T] right ≐ₘ middle) :
-    Γ ⊢ₘ[T] left ≐ₘ right :=
-  equality_trans hLeftMiddle (equality_symm hRightMiddle)
+    Γ ⊢ₘ[T] left ≐ₘ right := by balance [equality_trans, equality_symm]
 
 /-- 等式传递性的嵌套蕴含形式。 -/
 theorem equality_trans_imp {σ : Signature.{u, v, w}}
@@ -107,10 +104,7 @@ theorem equality_iff_of_equalities {σ : Signature.{u, v, w}}
     have hMiddle := equality_trans
       (FirstOrder.Derives.context_weaken_cons
         (assumption := Formula.equal left₂ right₂) hLeft) hTarget
-    exact equality_trans hMiddle
-      (equality_symm
-        (FirstOrder.Derives.context_weaken_cons
-          (assumption := Formula.equal left₂ right₂) hRight))
+    balance [equality_trans, equality_symm, FirstOrder.Derives.context_weaken_cons]
 
 /-- 相等项在任意公式模板中的实例逻辑等价。 -/
 theorem equality_substitution_iff {σ : Signature.{u, v, w}}
@@ -194,8 +188,7 @@ theorem forall_equality_refl {σ : Signature.{u, v, w}}
     (sort : σ.SortSymbol) :
     Γ ⊢ₘ[T]
       ((Term.newestFree sort ≐ₘ Term.newestFree sort).forallFreeTop sort) := by
-  apply FirstOrder.Derives.forall_intro
-  exact equality_refl (Term.newestFree sort)
+  balance [FirstOrder.Derives.forall_intro, equality_refl, Term.newestFree]
 
 /-- 等式对称性的双变量全称闭包。 -/
 theorem forall_equality_symm {σ : Signature.{u, v, w}}

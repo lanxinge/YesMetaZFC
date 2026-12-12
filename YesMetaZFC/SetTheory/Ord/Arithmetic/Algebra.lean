@@ -171,10 +171,7 @@ theorem ordinalMultiplication_empty_left
         rw [hRelation] at hPrevious hProduct
         rcases hα.classify hZF.1 with
           hEmpty | hSuccessor | hLimit
-        · exact (ordinalMultiplication_zero_iff
-              hZF 𝕀
-              hLeftOrdinal
-              hEmpty).mp hProduct
+        · balance [Iff.mp, ordinalMultiplication_zero_iff]
         · rcases hSuccessor with
             ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
           rcases (ordinalMultiplication_successor_iff
@@ -203,7 +200,7 @@ theorem ordinalMultiplication_empty_left
             member hMemberValue value hValueMember)
   intro right hRight product hProduct
   rw [hRelation] at hEmptyValues
-  exact hEmptyValues right hRight product hProduct
+  balance [hEmptyValues]
 /-- 序数加法满足结合律。 -/
 theorem ordinalAddition_assoc
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -279,8 +276,7 @@ theorem ordinalAddition_assoc
                 ⟨leftMiddleValue, hLeftMiddleValue,
                   hSecondPredecessor⟩)
           subst secondPredecessor
-          exact Structure.SuccessorOf.eq
-            hZF.1 hFirstSuccessor hSecondSuccessor
+          balance [Structure.SuccessorOf.eq, hZF.1]
         · rcases (ordinalAddition_limit_iff
               hZF 𝕀 hLimit).mp hSecondValue with
             ⟨range, hRange, hUnion⟩
@@ -495,9 +491,7 @@ theorem ordinalMultiplication_add
     have hRightResultEq := (ordinalAddition_zero_iff
         hZF 𝕀 hLeftRightEmpty).mp hRightResult
     subst rightResult
-    apply hZF.1.eq_of_same_members
-    intro value
-    exact iff_of_false (hLeftResultEmpty value) (hLeftMiddleEmpty value)
+    exact hZF.1.eq_of_empty_l hLeftResultEmpty hLeftMiddleEmpty
 /-- 序数乘法满足结合律。 -/
 theorem ordinalMultiplication_assoc
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -546,9 +540,7 @@ theorem ordinalMultiplication_assoc
                   hZF 𝕀 (ordinalMultiplication_isOrdinal hZF
                     𝕀 hLeft hMiddle hLeftMiddleValue)
                   hEmpty).mp hSecondValue
-              apply hZF.1.eq_of_same_members
-              intro value
-              exact iff_of_false (hFirstValueEmpty value) (hSecondValueEmpty value)
+              exact hZF.1.eq_of_empty_l hFirstValueEmpty hSecondValueEmpty
             · rcases hSuccessor with
                 ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
               rcases (ordinalMultiplication_successor_iff
@@ -674,9 +666,7 @@ theorem ordinalMultiplication_assoc
         ordinalMultiplication_empty_left hZF 𝕀
           hLeftMiddleEmpty right hRight
           rightAssociated hRightAssociated
-      apply hZF.1.eq_of_same_members
-      intro value
-      exact iff_of_false (hLeftAssociatedEmpty value) (hRightAssociatedEmpty value)
+      exact hZF.1.eq_of_empty_l hLeftAssociatedEmpty hRightAssociatedEmpty
   · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by
       simpa only [not_exists] using hLeftNonempty
     have hLeftAssociatedEmpty :=
@@ -691,9 +681,7 @@ theorem ordinalMultiplication_assoc
       ordinalMultiplication_empty_left hZF 𝕀
         hLeftMiddleEmpty right hRight
         rightAssociated hRightAssociated
-    apply hZF.1.eq_of_same_members
-    intro value
-    exact iff_of_false (hLeftAssociatedEmpty value) (hRightAssociatedEmpty value)
+    exact hZF.1.eq_of_empty_l hLeftAssociatedEmpty hRightAssociatedEmpty
 end ZF
 end SetTheory
 end YesMetaZFC

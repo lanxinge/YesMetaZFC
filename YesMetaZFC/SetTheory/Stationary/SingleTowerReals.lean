@@ -51,7 +51,7 @@ theorem ct_reals_l
       exact ⟨b,ba,copies b⟩
   have wd₀ := woodin
   obtain_dep ⟨w,_,hw',wd,regδ,_,_,_⟩ := wd₀
-  have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
+  have eq := hw'.eq_l Z.1 hw
   subst w
   have hwV := ZF.v_ordinal_mem_l I Z rank wd
   obtain_dep ⟨u,iu,ωN,old⟩ := ct_generic_omega_l zC hw regδ.isLimitOrdinal rank carrier order generic hwV

@@ -32,7 +32,7 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
   let reg := meas.regular_l I Z
   let ok := reg.isCardinal.1
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
-  have wEq := Z.1.eq_of_same_members w ω (fun a => ⟨hw₀.2 ω hw.1 a,hw.2 w hw₀.1 a⟩)
+  have wEq := hw₀.eq_l Z.1 hw
   have ωκ : M.mem ω κ := wEq ▸ wκ
   obtain_dep ⟨id,hid⟩ := ZF.exists_identityBijection Z I ω
   have infω : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨id,hid.1⟩⟩

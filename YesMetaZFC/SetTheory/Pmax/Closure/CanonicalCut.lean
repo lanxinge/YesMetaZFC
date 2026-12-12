@@ -58,8 +58,8 @@ theorem cl_canonical_cut_row_l {c D R β p : M.Domain} (src : Smem_d I c D R) (t
 theorem co_canonical_cut_l {ω Ω z q β p : M.Domain}
     (Q : Co_pmax_condition_d Z ω Ω z q) (bD : M.mem β Q.D) (pD : M.mem p Q.D)
     (ob : M.IsOrdinal β) (fp : Fn0_d Q.k.val β p) (onto : M.IsSetSurjectiveOnto I p Q.k.val β) :
-    ∃ g, Cl_canonical_cut_d Z Q.D Q.k.val β p g :=
-  cl_canonical_cut_row_l Z Q.src Q.transitive Q.kpD (Co_zf_core_d.separates_l Q.circle.core)
-    (Q.omega.isOrdinal Q.kpD) Q.height bD pD ob fp onto
+    ∃ g, Cl_canonical_cut_d Z Q.D Q.k.val β p g := by
+  balance [cl_canonical_cut_row_l, Co_zf_core_d.separates_l, Q.circle.core, Q.omega.isOrdinal, Q.kpD,
+    Q.src, Q.transitive, Q.height]
 
 end YesMetaZFC.SetTheory.Pmax

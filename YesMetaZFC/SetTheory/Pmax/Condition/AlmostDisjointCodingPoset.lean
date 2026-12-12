@@ -100,8 +100,8 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
     intro m ms nu i iJ z zY iz
     classical
     by_cases mt : M.mem m t
-    · exact g m mt nu i iJ z zY iz
-    · exact h m ms mt i (JH i iJ) z zY iz
+    · balance [g]
+    · balance [h, JH]
   · intro p _ pP
     exact (KP.mem_irrefl_d K P ((hR.entry_l K).mp pP).2.1).elim
   · obtain_dep ⟨s,s0⟩ := KP.exists_empty K

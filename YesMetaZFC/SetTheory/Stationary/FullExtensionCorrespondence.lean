@@ -101,7 +101,7 @@ theorem fe_quotient_extensional_l {jV} (image : Ft_image_d Z order generic V jV)
   intro B hB D hD same
   obtain_dep ⟨p,hp,pB⟩ := fe_corresponds_backward_l Z order generic quot carrier image hB
   obtain_dep ⟨r,hr,rD⟩ := fe_corresponds_backward_l Z order generic quot carrier image hD
-  apply (pB.equality_l Z order generic quot rD).mp
+  refine_balance [Iff.mp, pB.equality_l]
   apply (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic).1.eq_of_same_members
   intro s
   constructor

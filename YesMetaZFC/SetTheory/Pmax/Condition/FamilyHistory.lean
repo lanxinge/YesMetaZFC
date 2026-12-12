@@ -22,8 +22,7 @@ private theorem co_order_pull_l {ω D C c R a T j Q U Q' U' : M.Domain}
     obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (td Q (map.1.1.input_mem_of_pairMember qq) x hx)
     exact ⟨y,(map.member_l I Z hw src dst xy qq).mp hx,xy⟩
   have edge {x y a b} (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) :
-      Rd_entry_d x y U ↔ Rd_entry_d a b U' :=
-    map.entry_l Z hw td tc src dst xa yb rr
+      Rd_entry_d x y U ↔ Rd_entry_d a b U' := by balance [map.entry_l Z]
   refine ⟨?_,?_,?_⟩
   · intro x hx
     obtain_dep ⟨a,ha,xa⟩ := point x hx

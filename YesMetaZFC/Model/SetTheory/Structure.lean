@@ -94,5 +94,21 @@ structure Extensional (ℳ : Structure.{u}) : Prop where
   eq_of_same_members :
     ∀ left right : ℳ.Domain, (∀ value, ℳ.mem value left ↔ ℳ.mem value right) →
         left = right
+
+namespace Extensional
+
+/-- 两集合具有同一成员规格时相等。 -/
+theorem eq_of_spec_l {ℳ : Structure.{u}} (h : Extensional ℳ)
+    {A B : ℳ.Domain} {P : ℳ.Domain → Prop}
+    (hA : ∀ x, ℳ.mem x A ↔ P x) (hB : ∀ x, ℳ.mem x B ↔ P x) : A = B :=
+  h.eq_of_same_members A B fun x => (hA x).trans (hB x).symm
+
+/-- 外延结构中任意两个空集相等。 -/
+theorem eq_of_empty_l {ℳ : Structure.{u}} (h : Extensional ℳ)
+    {a b : ℳ.Domain} (ha : ∀ x, ¬ ℳ.mem x a) (hb : ∀ x, ¬ ℳ.mem x b) : a = b :=
+  h.eq_of_same_members a b fun x => iff_of_false (ha x) (hb x)
+
+end Extensional
+
 end SetTheory
 end YesMetaZFC

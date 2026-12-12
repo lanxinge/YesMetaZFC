@@ -86,8 +86,8 @@ theorem function_apply
     function hE operations current =
       operations.supremum (fun predecessor :
             Recursion.Predecessor E current =>
-          operations.successor (function hE operations predecessor.1)) :=
-  functionOfWellFounded_apply (wf_of_min_exists_l hE) operations current
+          operations.successor (function hE operations predecessor.1)) := by
+  balance [functionOfWellFounded_apply, wf_of_min_exists_l]
 /-- 纸面定义下的任意秩函数都等于规范秩函数。 -/
 theorem eq_function
     {P : Type u} {OrdinalValue : Type v}
@@ -107,7 +107,7 @@ theorem existsUnique_of_wellFounded
     ⟨functionOfWellFounded hE operations,
       functionOfWellFounded_isRankFunction hE operations, ?_⟩
   intro other hOther
-  exact eq_functionOfWellFounded hE operations hOther
+  balance [eq_functionOfWellFounded]
 /-- 纸面意义下的良基关系具有唯一的秩函数。 -/
 theorem existsUnique
     {P : Type u} {OrdinalValue : Type v}
@@ -120,7 +120,7 @@ theorem existsUnique
     ⟨function hE operations,
       function_isRankFunction hE operations, ?_⟩
   intro other hOther
-  exact eq_function hE operations hOther
+  balance [eq_function]
 end Rank
 end WellFounded
 end SetTheory

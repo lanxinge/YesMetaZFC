@@ -65,8 +65,7 @@ theorem tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (�
       (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest }
   refine ⟨22, φ, ρ, fun q => ?_⟩
   apply (UnarySchema.read_open _ _ ρ q).trans
-  exact tg_dense_hit_sat_l hZF (ρ.push q) a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
-    (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
+  balance [tg_dense_hit_sat_l]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -194,8 +193,7 @@ theorem Tg_setup_d.reset_move_l {p : Tg_params_d M.Domain} {X χ : M.Domain}
   obtain_dep ⟨dν, Z, hZ, hSZ⟩ := setup.low.read_l hZF setup.limit.1
   obtain_dep ⟨ω, l, μ, Y, c, R, hw, hl, hμ, hY, model, all⟩ :=
     woodin_game_reset_l hZFC hd hZ dν hSZ setup.empty root
-  have eq := hZF.1.eq_of_same_members ω p.ω (fun x =>
-    ⟨hw.2 p.ω setup.omega.1 x, setup.omega.2 ω hw.1 x⟩); subst ω
+  have eq := hw.eq_l hZF.1 setup.omega; subst ω
   have eq := hl.eq hZF.1 setup.one; subst l
   obtain_dep ⟨m, κ, C, U, D, P, r, u, q₀, q₁, q₂, q, hm, above, hκ, language, full,
     elastic, first, last, _, _, _, _, _, _⟩ := all χ hχ

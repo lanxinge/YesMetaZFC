@@ -694,7 +694,7 @@ theorem bneg_unique_l (hE : Extensional M) {ω c d e} (h : Bneg_d I ω c d) (k :
   subst E'
   have e := hE.eq_of_same_members H' H (fun x => (hh' x).trans (hh x).symm)
   subst H'
-  exact bjoin_unique_l I hE hd hk
+  balance [bjoin_unique_l]
 
 theorem bneg_exists_l (hZF : M.Models ZF) {ω A S c} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hc : Bcode_d I ω A S c) :

@@ -42,7 +42,7 @@ theorem cl_real_measured_l {ω x B S κ : M.Domain} (hw : M.IsOmega ω)
   let oκ := meas.1.1
   have realB y (hy : M.mem y B) : Fn0_d ω ω y := (single y).mp hy ▸ real
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
-  have eq := Z.1.eq_of_same_members w ω (fun a => ⟨hw₀.2 ω hw.1 a,hw.2 w hw₀.1 a⟩)
+  have eq := hw₀.eq_l Z.1 hw
   have wκ : M.mem ω κ := eq ▸ wκ
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I CM
@@ -69,7 +69,7 @@ theorem cl_real_measured_l {ω x B S κ : M.Domain} (hw : M.IsOmega ω)
   have mono : M.MemberSubset H H₀ := fun y hy => ((hH y).mp hy).1
   have ind : Mc_indiscernible_d I ω c X B B H := by
     intro a l F r i j s f g ha hi hj hs hf hg fi gi
-    exact ind₀ a l F r i j s f g ha hi hj hs (hf.mono_target_l mono) (hg.mono_target_l mono) fi gi
+    balance [ind₀, hf.mono_target_l, hg.mono_target_l]
   obtain ⟨D,bp₁⟩ := bp_exists_l I Z ω c X B B H J
   have hD := bp_same_measure_eq_l Z hw oκ (oκ.transitive ω wκ) measure.ultra measure.nonprincipal measure.complete
     large₀ large family bp₀ bp₁ ind₀ ind

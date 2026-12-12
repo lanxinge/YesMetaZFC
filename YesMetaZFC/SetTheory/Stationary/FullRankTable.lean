@@ -85,7 +85,7 @@ theorem Ft_rank_next_d.unique_l (hE : Extensional M) {V P f g h : M.Domain}
     rcases hh with ⟨B, hBP, fnB, graphh⟩ | ⟨badh, emptyh⟩
   · have eq := fnA.domain_eq_l hE fnB
     subst B
-    exact graphg.unique_l I hE graphh
+    balance [graphg.unique_l]
   · exact (badh ⟨A, hAP, fnA⟩).elim
   · exact (badg ⟨B, hBP, fnB⟩).elim
   · exact hE.eq_of_same_members g h (fun x => iff_of_false (emptyg x) (emptyh x))

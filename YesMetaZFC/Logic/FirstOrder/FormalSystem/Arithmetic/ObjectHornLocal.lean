@@ -29,9 +29,9 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteS
   checked := check rules rank
   positive root h := by
     rw [unary_apply]
-    exact check_positive C S hPower hInfinity rules rank descending root h
+    balance [check_positive]
   negative root h := by
     rw [unary_apply]
-    exact check_negative C S.toArithmeticSupport rules rank descending root h
+    balance [check_negative, S.toArithmeticSupport]
 
 end YesMetaZFC.Automation.ObjectHorn

@@ -105,7 +105,7 @@ theorem Lr_next_d.unique_l (hZF : M.Models ZF) {Φ X Y Z}
   obtain_dep ⟨α, S, hs, hy⟩ := h
   obtain_dep ⟨β, T, ht, hz⟩ := k
   obtain ⟨rfl, _⟩ := ZF.v_min_unique_l I hZF hs ht
-  exact ZF.v_unique_l I hZF hy hz
+  balance [ZF.v_unique_l]
 
 theorem Lr_next_d.cover_l (hZF : M.Models ZF) {Φ X Y} (h : Lr_next_d I Φ X Y) :
     (∃ α, V_d I α Y) ∧ M.mem X Y ∧ Lr_step_d Φ X Y := by

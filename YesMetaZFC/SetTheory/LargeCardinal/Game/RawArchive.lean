@@ -129,7 +129,7 @@ theorem Tg_raw_archive_links_d.push_l {f : Tg_raw_archive_frame_d M.Domain} {D D
     Tg_raw_archive_links_d I f D' := by
   intro l t a ht ca
   rcases (entries l t).mp ht with ht | ⟨rfl,rfl⟩
-  · exact old l t a ht ca
+  · balance [old]
   · exact (Tg_raw_archive_row_d.eq_l (rt_tuple_inj_l ca code)).symm ▸ link
 
 /-- 原树框架延伸只需原模型、原根边和支撑列的保持。 -/

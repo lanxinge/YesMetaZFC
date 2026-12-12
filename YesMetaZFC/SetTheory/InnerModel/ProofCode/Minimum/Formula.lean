@@ -50,7 +50,7 @@ theorem pm_min_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ v,
   have huS := (hs u).mpr (Or.inl ((hi.2 u).mpr ⟨huv', huw⟩))
   rcases hmin u ((hU u).mpr ⟨huS, hux⟩) with he | he
   · subst u; exact pn_irrefl_l hM hvv huv
-  · exact pn_irrefl_l hM hvv (pn_trans_l hM hvv huv' hvv he huv)
+  · balance [pn_irrefl_l, pn_trans_l]
 
 theorem pm_min_iff_l (hM : M.Models KPi) (x : M.Domain) : L_d x ↔ ∃ v, Pm_min_d v x :=
   ⟨pm_min_exists_l hM, fun ⟨v, hv⟩ => (pn_cover_l hM x).mpr ⟨v, hv.1⟩⟩

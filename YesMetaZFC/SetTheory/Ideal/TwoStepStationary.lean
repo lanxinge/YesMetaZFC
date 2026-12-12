@@ -42,14 +42,13 @@ theorem oc_two_step_preservation_l {ω κ B R z b A T W C S : M.Domain}
   have cf := preserves_zfc_l K cn g₁
   let zf := ZFC.models_zf_l cf
   let If := kp_pair_l (ZF.modelsKP zf)
-  have wN := image_omega_l (hEN := cn.1) j ji jf Z (internal_foundation_l O Z g₀) hw
-    (fun A => KP.difference_exists_d kn A (j ω))
+  have wN := image_omega_kp_l j ji jf Z kn hw
   have κN := proper_omega_one_l O CM g₀ hw proper bg j ji jf jv hκ
   let φ := ccc_exists_m (.bound (0 : Fin 2)) (.bound 1)
   have cccD := (forcing_closed_truth_l Z O g₀ φ (ccc_exists_m_freeClosed _ _ rfl rfl)
     (ord_env_l M A T) (ord_env_l N Q D) (Fin.cases hQ (fun _ => hD))).mp ⟨b,bg,ccc⟩
   obtain_dep ⟨w,wo,cd⟩ := (ccc_exists_sat_l In cn.1 (ord_env_l N Q D) (.bound 0) (.bound 1)).mp cccD
-  have eq : w = j ω := cn.1.eq_of_same_members _ _ (fun x => ⟨wo.2 _ wN.1 x,wN.2 _ wo.1 x⟩)
+  have eq : w = j ω := wo.eq_l cn.1 wN
   have cj : Ccc_d N In (j ω) Q J Q := by
     intro A aA
     apply (eq ▸ cd) A
@@ -60,8 +59,7 @@ theorem oc_two_step_preservation_l {ω κ B R z b A T W C S : M.Domain}
   have pr := ccc_proper_l K cn wN cj
   obtain_dep ⟨r,rg⟩ := g₁.inhabited
   obtain_dep ⟨k,kv,kf,ki⟩ := check_map_l K zn g₁ rg
-  have wF := image_omega_l (hEN := cf.1) k ki kf zn (internal_foundation_l K zn g₁) wN
-    (fun A => KP.difference_exists_d (ZF.modelsKP zf) A (k (j ω)))
+  have wF := image_omega_kp_l k ki kf zn (ZF.modelsKP zf) wN
   have κF := proper_omega_one_l K cn g₁ wN pr rg k ki kf kv κN
   have same a : f (e a) = k (j a) := ((gval_check_map_l K zn g₁ rg k kv (j a) (f (e a))).mp
     ((over a (e a)).mp ((gval_check_map_l L Z g pg e value a (e a)).mpr rfl))).symm

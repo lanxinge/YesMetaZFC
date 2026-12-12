@@ -70,8 +70,8 @@ private theorem tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D : M
     subst y
     have branches := (tree_inter_branch_l inter).mp bw
     refine ⟨x,⟨p,fp,?_,(left.projection_l I z fp).mp px⟩,⟨q,fq,?_,(right.projection_l I z fq).mp qy⟩⟩
-    · exact (pu.branch_l I z hw fd' space sy fw wp').mp branches.1
-    · exact (pv.branch_l I z hw fe' space sz fw wq').mp branches.2
+    · balance [Iff.mp, pu.branch_l, branches.1]
+    · balance [Iff.mp, pv.branch_l, branches.2]
   · rintro ⟨x,⟨p,fp,bp,px⟩,⟨q,fq,bq,qx⟩⟩
     have fx := px.1
     have px := (left.projection_l I z fp).mpr px

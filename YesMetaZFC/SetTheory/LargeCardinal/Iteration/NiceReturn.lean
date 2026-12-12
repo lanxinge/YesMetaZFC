@@ -778,7 +778,7 @@ theorem Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ 
     have es := kpair_unique_l M hZF.1 pair₁ pair
     subst s₁
     obtain_dep ⟨_, _, _, _, _, _, fn, _⟩ := image here hg ff
-    exact fn.2 s δ ε value value₁
+    balance [fn.2]
   let ρ : Env M 7 := ⟨Fin.cases F (Fin.cases o (Fin.cases U (Fin.cases G
     (Fin.cases T (Fin.cases G' (fun _ => H)))))), fun _ => F⟩
   let φ : BinarySchema 7 := {

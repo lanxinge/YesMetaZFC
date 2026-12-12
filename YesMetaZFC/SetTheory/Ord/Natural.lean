@@ -24,6 +24,17 @@ noncomputable def IsOmega (ℳ : Structure.{u}) (ω : ℳ.Domain) : Prop :=
   ℳ.IsInductive ω ∧
     ∀ set, ℳ.IsInductive set → ℳ.MemberSubset ω set
 namespace IsOmega
+/-- 外延结构中的最小归纳集唯一。 -/
+theorem eq_l {ℳ : Structure.{u}} (h : Extensional ℳ)
+    {ω₀ ω₁ : ℳ.Domain} (h₀ : ℳ.IsOmega ω₀) (h₁ : ℳ.IsOmega ω₁) : ω₀ = ω₁ :=
+  h.eq_of_same_members ω₀ ω₁ fun x => ⟨h₀.2 ω₁ h₁.1 x, h₁.2 ω₀ h₀.1 x⟩
+
+/-- 任意空集都属于最小归纳集 `ω`。 -/
+theorem empty_mem_l {ℳ : Structure.{u}} (h : Extensional ℳ)
+    {ω z : ℳ.Domain} (hω : ℳ.IsOmega ω) (hz : ∀ x, ¬ ℳ.mem x z) : ℳ.mem z ω := by
+  rcases hω.1.1 with ⟨e, he, heω⟩
+  exact h.eq_of_empty_l he hz ▸ heω
+
 /-- 最小归纳集包含某个序数一。 -/
 theorem exists_ordinalOne_mem {ℳ : Structure.{u}} {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) :
     ∃ one, ℳ.IsOrdinalOne one ∧ ℳ.mem one ω := by
@@ -153,11 +164,7 @@ theorem exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
         ⟨hEmptyInductiveSet, ?_⟩⟩
       intro set hSet
       rcases hSet.1 with ⟨setEmpty, hSetEmpty, hSetEmptyMem⟩
-      have hEmptyEq : empty = setEmpty := by
-        apply hZF.1.eq_of_same_members
-        intro value
-        exact iff_of_false (hEmpty value) (hSetEmpty value)
-      simpa [hEmptyEq] using hSetEmptyMem
+      exact hZF.1.eq_of_empty_l hEmpty hSetEmpty ▸ hSetEmptyMem
     · intro predecessor hPredecessor
       have hPredecessorData := (hOmegaSemantic predecessor).mp hPredecessor
       rcases hInductiveSet.2 predecessor hPredecessorData.1 with
@@ -379,63 +386,25 @@ theorem subset_limitOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     ℳ.MemberSubset ω α := by
   apply hω.2 α
   constructor
-  · rcases KP.exists_empty hKP with
-      ⟨empty, hEmpty⟩
-    rcases hα.2.1 with ⟨member, hMember⟩
-    rcases Structure.IsOrdinal.trichotomy hKP.1 (Structure.IsOrdinal.of_no_members hEmpty) (hα.1.mem hMember) (KP.difference_exists_d hKP)
-        (KP.intersection_exists_d hKP
-          empty member) with
-      hSame | hEmptyMember | hMemberEmpty
-    · have hEq :=
-        hKP.1.eq_of_same_members empty member hSame
-      exact ⟨empty, hEmpty, by simpa [hEq] using hMember⟩
-    · exact ⟨empty, hEmpty,
-        hα.1.transitive member hMember empty hEmptyMember⟩
-    · exact False.elim <| hEmpty member hMemberEmpty
+  · rcases KP.exists_empty hKP with ⟨empty, hEmpty⟩
+    exact ⟨empty, hEmpty, Structure.IsOrdinal.empty_mem_of_nonempty hKP hα.1 hα.2.1 hEmpty⟩
   · intro predecessor hPredecessor
-    rcases KP.exists_successor hKP
-        predecessor with
-      ⟨successor, hSuccessor⟩
-    have hPredecessorOrdinal :
-        ℳ.IsOrdinal predecessor :=
-      hα.1.mem hPredecessor
-    have hSuccessorOrdinal :
-        ℳ.IsOrdinal successor :=
-      KP.successor_isOrdinal hKP
-        hPredecessorOrdinal hSuccessor
-    rcases hα.2.2 predecessor hPredecessor with
-      ⟨larger, hLarger, hPredecessorLarger⟩
-    have hLargerOrdinal :
-        ℳ.IsOrdinal larger :=
-      hα.1.mem hLarger
-    rcases Structure.IsOrdinal.trichotomy hKP.1
-        hSuccessorOrdinal hLargerOrdinal (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP
-          successor larger) with
-      hSame | hSuccessorLarger | hLargerSuccessor
-    · have hEq :=
-        hKP.1.eq_of_same_members successor larger hSame
-      exact ⟨successor, hSuccessor, by simpa [hEq] using hLarger⟩
-    · exact ⟨successor, hSuccessor,
-        hα.1.transitive larger hLarger
-          successor hSuccessorLarger⟩
-    · rcases (hSuccessor larger).mp hLargerSuccessor with
-        hLargerPredecessor | hLargerEqPredecessor
+    rcases KP.exists_successor hKP predecessor with ⟨successor, hSuccessor⟩
+    have hPredecessorOrdinal : ℳ.IsOrdinal predecessor := hα.1.mem hPredecessor
+    have hSuccessorOrdinal : ℳ.IsOrdinal successor := by balance [KP.successor_isOrdinal]
+    rcases hα.2.2 predecessor hPredecessor with ⟨larger, hLarger, hPredecessorLarger⟩
+    have hLargerOrdinal : ℳ.IsOrdinal larger := hα.1.mem hLarger
+    rcases KP.ordinal_trichotomy_l hKP hSuccessorOrdinal hLargerOrdinal with
+      rfl | hSuccessorLarger | hLargerSuccessor
+    · exact ⟨successor, hSuccessor, hLarger⟩
+    · exact ⟨successor, hSuccessor, hα.1.transitive larger hLarger successor hSuccessorLarger⟩
+    · rcases (hSuccessor larger).mp hLargerSuccessor with hLargerPredecessor | hLargerEqPredecessor
       · have hSelf : ℳ.mem predecessor predecessor :=
-          hα.1.wellOrder.linear.trans
-            predecessor hPredecessor larger hLarger
-            predecessor hPredecessor
-            hPredecessorLarger hLargerPredecessor
-        exact False.elim <|
-          hα.1.wellOrder.linear.irrefl
-            predecessor hPredecessor hSelf
-      · have hEq :=
-          hKP.1.eq_of_same_members
-            larger predecessor hLargerEqPredecessor
-        have hSelf : ℳ.mem predecessor predecessor := by
-          simpa [hEq] using hPredecessorLarger
-        exact False.elim <|
-          hα.1.wellOrder.linear.irrefl
-            predecessor hPredecessor hSelf
+          hα.1.wellOrder.linear.trans predecessor hPredecessor larger hLarger
+            predecessor hPredecessor hPredecessorLarger hLargerPredecessor
+        exact False.elim <| hα.1.wellOrder.linear.irrefl predecessor hPredecessor hSelf
+      · have hEq := hKP.1.eq_of_same_members larger predecessor hLargerEqPredecessor
+        exact False.elim <| hα.1.wellOrder.linear.irrefl predecessor hPredecessor (hEq ▸ hPredecessorLarger)
 end Structure.IsOmega
 namespace ZF
 /-- 两个自然数的序数加法值仍是自然数。 -/
@@ -490,7 +459,7 @@ theorem ordinalAddition_mem_omega
         Structure.SuccessorOf.eq hZF.1
           hSelectedSuccessor hValueSuccessor
       simpa [hSelectedEq] using hSelectedOmega
-  exact hClosed right hRight sum hSum
+  balance [hClosed]
 /-- 两个自然数的序数乘法值仍是自然数。 -/
 theorem ordinalMultiplication_mem_omega
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -530,13 +499,7 @@ theorem ordinalMultiplication_mem_omega
       have hValueEmpty := (ordinalMultiplication_zero_iff
           hZF 𝕀 (hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft)
           hEmpty).mp hValue
-      rcases hω.1.1 with
-        ⟨omegaEmpty, hOmegaEmpty, hOmegaEmptyMem⟩
-      have hValueEq : value = omegaEmpty := by
-        apply hZF.1.eq_of_same_members
-        intro member
-        exact iff_of_false (hValueEmpty member) (hOmegaEmpty member)
-      simpa [hValueEq] using hOmegaEmptyMem
+      exact hω.empty_mem_l hZF.1 hValueEmpty
     · intro predecessor hPredecessor hPredecessorClosed
         successor hSuccessor value hValue
       have hLeftOrdinal :=
@@ -548,9 +511,8 @@ theorem ordinalMultiplication_mem_omega
         ⟨previous, hPrevious, hValueAddition⟩
       have hPreviousOmega :=
         hPredecessorClosed previous hPrevious
-      exact ordinalAddition_mem_omega
-        hZF 𝕀 hω hPreviousOmega hLeft hValueAddition
-  exact hClosed right hRight product hProduct
+      balance [ordinalAddition_mem_omega]
+  balance [hClosed]
 /-- 两个自然数的序数幂值仍是自然数。 -/
 theorem ordinalExponentiation_mem_omega
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -605,9 +567,8 @@ theorem ordinalExponentiation_mem_omega
         ⟨previous, hPrevious, hValueSuccessor⟩
       have hPreviousOmega :=
         hPredecessorClosed previous hPrevious
-      exact ordinalMultiplication_mem_omega
-        hZF 𝕀 hω hPreviousOmega hBase hValueSuccessor
-  exact hClosed exponent hExponent power hPower
+      balance [ordinalMultiplication_mem_omega]
+  balance [hClosed]
 end ZF
 end SetTheory
 end YesMetaZFC

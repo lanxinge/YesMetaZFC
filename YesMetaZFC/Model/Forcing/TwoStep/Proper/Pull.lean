@@ -171,7 +171,7 @@ theorem two_step_hits_possible_l (h : Two_step_d M B R z b A T W C S) (L : Cond_
   let ρ := stage_env_l M A T F s
   let η := stage_env_l E Q V Y a
   let φ : Formula 1 4 := stage_dense_m (.bound 3) (.bound 2) (.bound 1) .newest
-  have hφ : φ.FreeClosed := stage_dense_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+  have hφ : φ.FreeClosed := by balance [stage_dense_m_freeClosed, Eq.refl]
   have hρ : Env_val_d hZF ρ η := by
     intro t
     cases t with

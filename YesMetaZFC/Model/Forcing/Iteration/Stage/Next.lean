@@ -49,6 +49,6 @@ theorem row_next_unique_l (hE : Extensional M) {α B R e A T t D V D' V'}
   subst W'
   subst C'
   subst S'
-  exact row_repr_unique_l M hE h h'
+  balance [row_repr_unique_l]
 
 end YesMetaZFC.Model.Forcing.Internal

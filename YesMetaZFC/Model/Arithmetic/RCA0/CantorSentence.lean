@@ -171,7 +171,7 @@ private theorem cover_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
     (hz : ∀ i, (η.freeVal .here).val i ↔ Z i=true) : cover_m.satisfies η ↔ ∀ f, F f → ∃ j, Hit_d Z f j := by
   apply over_sets_m hF η
   intro B f hf
-  exact some_hit_m (η.pushFree B) (.there .here) .here hz hf
+  balance [some_hit_m, η.pushFree]
 
 private theorem finite_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
     (hz : ∀ i, (η.freeVal .here).val i ↔ Z i=true) :
@@ -181,13 +181,12 @@ private theorem finite_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
   intro n
   apply over_sets_m hF (η.pushFree (show Z2.num_l (omega_l hF) from n))
   intro B f hf
-  exact bounded_hit_m ((η.pushFree (show Z2.num_l (omega_l hF) from n)).pushFree B) (.there (.there .here)) .here hz hf
-    (.fvar (.there .here))
+  balance [bounded_hit_m]
 
 theorem compact_iff_m : compact_m.TrueIn (omega_l hF) ↔ Compact_d F := by
   apply over_sets_m hF Env.empty
   intro B f hf
-  exact imp_congr (cover_sat_m hF _ hf) (finite_sat_m hF _ hf)
+  balance [imp_congr, cover_sat_m, finite_sat_m]
 
 theorem omega_wkl_compact_iff_m : Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ↔
     Theory.Models (omega_l hF) Logic.Arithmetic.RCA0.Cantor.theory_m := by

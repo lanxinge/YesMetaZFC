@@ -17,140 +17,122 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
+/-- 将参数列倒序放入闭包的自由上下文，逐项保持原有排序。 -/
+private def rev_args {σ : Signature.{0,0,0}} : (Γ : SortContext σ) → Arguments σ [] Γ.reverse Γ
+  | [] => .nil
+  | a :: Γ => by
+    rw [List.reverse_cons]
+    exact .cons (.fvar (Variable.last Γ.reverse a))
+      ((rev_args Γ).renameFree fun x => x.appendRight a)
+
+/-- 在开放公式上核对槽序，再用代入语义关闭，避免展开整棵公式求值。 -/
+private theorem close_rev {𝒩 : Structure.{0,0,0,x} S} {Γ : SetContext}
+    (φ : SetOpenFormula Γ)
+    (h : Curried Γ (fun v => φ.satisfies (templateEnv v : Env 𝒩 [] Γ)))
+    {ψ : SetOpenFormula Γ.reverse} (e : φ.substituteFree (argumentsSubstitution (rev_args Γ)) = ψ) :
+    (Metatheory.Formula.forall_close ψ).satisfies (Env.empty : Env 𝒩 [] []) := by
+  subst ψ
+  apply (forall_close_iff _).mpr
+  intro η
+  rw [Formula.satisfies_substituteFree]
+  exact (all_environments φ).mp (fun v => h.apply v) _
+
 theorem structural_syntax (hℳ : Theory.Models ℳ theory) :
     structural_syntax_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ structural_syntax_definition_axiom (by decide +kernel)).mp
+  apply ((fromSyntaxStage hℳ).closed _ (by dsimp only [atSyntaxStage]; decide +kernel)).mp
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · apply close_of_curried
-    intro b a
-    apply PureRelatedStage.term_definition hℳ a b
-  · apply close_of_curried
-    intro c b a
-    apply PureRelatedStage.term_list_definition hℳ a b c
-  · apply close_of_curried
-    intro b a
-    apply PureRelatedStage.formula_definition hℳ a b
+  · refine close_rev (Γ := [s,s])
+      (term_code_at_definition_instance vₘ[.here] vₘ[.there .here]) ?_ ?_
+    · exact PureSyntaxStage.term_definition hℳ
+    · rw [term_code_at_definition_instance_substituteFree] <;> rfl
+  · refine close_rev (Γ := [s,s,s])
+      (term_list_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]) ?_ ?_
+    · exact PureSyntaxStage.term_list_definition hℳ
+    · rw [term_list_code_at_definition_instance_substituteFree] <;> rfl
+  · refine close_rev (Γ := [s,s])
+      (formula_code_at_definition_instance vₘ[.here] vₘ[.there .here]) ?_ ?_
+    · exact PureSyntaxStage.formula_definition hℳ
+    · rw [formula_code_at_definition_instance_substituteFree] <;> rfl
 
 theorem related_term (hℳ : Theory.Models ℳ theory) :
     related_term_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ related_term_code_at_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro c b a
-  apply PureRelatedStage.related_term_definition hℳ a b c
+  apply ((fromRelatedSyntaxStage hℳ).closed _ (by dsimp only [atRelatedSyntaxStage]; decide +kernel)).mp
+  refine close_rev (Γ := [s,s,s])
+    (related_term_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]) ?_ ?_
+  · exact PureRelatedSyntaxStage.term_definition hℳ
+  · rw [related_term_code_at_definition_instance_substituteFree] <;> rfl
 
 theorem related_term_list (hℳ : Theory.Models ℳ theory) :
     related_term_list_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ related_term_list_code_at_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro d c b a
-  apply PureRelatedStage.related_term_list_definition hℳ a b c d
+  apply ((fromRelatedSyntaxStage hℳ).closed _ (by dsimp only [atRelatedSyntaxStage]; decide +kernel)).mp
+  refine close_rev (Γ := [s,s,s,s])
+    (related_term_list_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
+      vₘ[.there (.there (.there .here))]) ?_ ?_
+  · exact PureRelatedSyntaxStage.term_list_definition hℳ
+  · rw [related_term_list_code_at_definition_instance_substituteFree] <;> rfl
 
 theorem related_formula (hℳ : Theory.Models ℳ theory) :
     related_formula_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ related_formula_code_at_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro c b a
-  apply PureRelatedStage.related_formula_definition hℳ a b c
+  apply ((fromRelatedSyntaxStage hℳ).closed _ (by dsimp only [atRelatedSyntaxStage]; decide +kernel)).mp
+  refine close_rev (Γ := [s,s,s])
+    (related_formula_code_at_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]) ?_ ?_
+  · exact PureRelatedSyntaxStage.formula_definition hℳ
+  · rw [related_formula_code_at_definition_instance_substituteFree] <;> rfl
 
 theorem related_term_set (hℳ : Theory.Models ℳ theory) :
     related_term_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ related_term_set_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro b a
-  apply PureRelatedStage.term_set_definition hℳ a b
+  refine close_m (fromRelatedStage hℳ) _ (by dsimp only [atRelatedStage]; decide +kernel) fun b a =>
+    PureRelatedStage.term_set_definition hℳ a b
 
 theorem related_formula_set (hℳ : Theory.Models ℳ theory) :
     related_formula_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ related_formula_set_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro b a
-  apply PureRelatedStage.formula_set_definition hℳ a b
-
-theorem syntax_transform_parameter_order (𝒩 : Structure.{0,0,0,x} S) (a b c d e f g : 𝒩.Carrier s) :
-    (syntax_transform_definition_instance (.fvar (.there (.there (.there (.there (.there (.there .here))))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
-      (templateEnv (.cons g (.cons f (.cons e (.cons d (.cons c (.cons b (.cons a .nil))))))) : Env 𝒩 [] [s,s,s,s,s,s,s]) ↔
-    (syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
-      (templateEnv (.cons a (.cons b (.cons c (.cons d (.cons e (.cons f (.cons g .nil))))))) : Env 𝒩 [] [s,s,s,s,s,s,s])  := by
-  let args : Arguments S [] [s,s,s,s,s,s,s] [s,s,s,s,s,s,s] := (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) (.cons (.fvar .here) .nil)))))))
-  let env : Env 𝒩 [] [s,s,s,s,s,s,s] := templateEnv (.cons g (.cons f (.cons e (.cons d (.cons c (.cons b (.cons a .nil)))))))
-  have h := Formula.satisfies_substituteFree env (argumentsSubstitution args)
-    (syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here))))))))
-  rw [syntax_transform_definition_instance_substituteFree] at h
-  have hEnv : env.pullback (Substitution.free_map (argumentsSubstitution args)) =
-      (templateEnv (.cons a (.cons b (.cons c (.cons d (.cons e (.cons f (.cons g .nil))))))) : Env 𝒩 [] [s,s,s,s,s,s,s]) := by
-    exact pullback_free_arguments env args
-  rw [hEnv] at h
-  exact h
+  refine close_m (fromRelatedStage hℳ) _ (by dsimp only [atRelatedStage]; decide +kernel) fun b a =>
+    PureRelatedStage.formula_set_definition hℳ a b
 
 theorem syntax_transform (hℳ : Theory.Models ℳ theory) :
     syntax_transform_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_values
-  intro args
-  apply (fromTransform hℳ _ (by decide +kernel) args).mp
-  cases args with | cons g tail1 =>
-  cases tail1 with | cons f tail2 =>
-  cases tail2 with | cons e tail3 =>
-  cases tail3 with | cons d tail4 =>
-  cases tail4 with | cons c tail5 =>
-  cases tail5 with | cons b tail6 =>
-  cases tail6 with | cons a tail7 =>
-  cases tail7
-  apply (syntax_transform_parameter_order (PureTransformStage.expansion hℳ).model a b c d e f g).mpr
-  apply PureTransformStage.syntaxTransform_definition hℳ a b c d e f g
-
-theorem free_variable_occurs_parameter_order (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
-    (free_variable_occurs_definition_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
-      (templateEnv (.cons c (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
-    (free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
-      (templateEnv (.cons a (.cons b (.cons c .nil))) : Env 𝒩 [] [s,s,s])  := by
-  let args : Arguments S [] [s,s,s] [s,s,s] := (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) (.cons (.fvar .here) .nil)))
-  let env : Env 𝒩 [] [s,s,s] := templateEnv (.cons c (.cons b (.cons a .nil)))
-  have h := Formula.satisfies_substituteFree env (argumentsSubstitution args)
-    (free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))
-  rw [free_variable_occurs_definition_instance_substituteFree] at h
-  have hEnv : env.pullback (Substitution.free_map (argumentsSubstitution args)) =
-      (templateEnv (.cons a (.cons b (.cons c .nil))) : Env 𝒩 [] [s,s,s]) := by
-    exact pullback_free_arguments env args
-  rw [hEnv] at h
-  exact h
+  apply ((fromTransformStage hℳ).closed _ (by dsimp only [atTransformStage]; decide +kernel)).mp
+  refine close_rev (Γ := [s,s,s,s,s,s,s])
+    (syntax_transform_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]
+      vₘ[.there (.there (.there .here))] vₘ[.there (.there (.there (.there .here)))]
+      vₘ[.there (.there (.there (.there (.there .here))))]
+      vₘ[.there (.there (.there (.there (.there (.there .here)))))]) ?_ ?_
+  · exact PureTransformStage.syntaxTransform_definition hℳ
+  · rw [syntax_transform_definition_instance_substituteFree] <;> rfl
 
 theorem free_variable_occurs (hℳ : Theory.Models ℳ theory) :
     free_variable_occurs_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_values
-  intro args
-  apply (fromTransform hℳ _ (by decide +kernel) args).mp
-  cases args with | cons c tail1 =>
-  cases tail1 with | cons b tail2 =>
-  cases tail2 with | cons a tail3 =>
-  cases tail3
-  apply (free_variable_occurs_parameter_order (PureTransformStage.expansion hℳ).model a b c).mpr
-  apply PureTransformStage.freeVariableOccurs_definition hℳ a b c
+  apply ((fromTransformStage hℳ).closed _ (by dsimp only [atTransformStage]; decide +kernel)).mp
+  refine close_rev (Γ := [s,s,s])
+    (free_variable_occurs_definition_instance vₘ[.here] vₘ[.there .here] vₘ[.there (.there .here)]) ?_ ?_
+  · exact PureTransformStage.freeVariableOccurs_definition hℳ
+  · rw [free_variable_occurs_definition_instance_substituteFree] <;> rfl
 
 theorem structure_axiom (hℳ : Theory.Models ℳ theory) :
     structure_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ structure_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro c b a
-  apply PureRelatedStage.structure_definition hℳ a b c
+  refine close_m (fromStructureStage hℳ) _ (by dsimp only [atStructureStage]; decide +kernel) fun c b a =>
+    PureStructureStage.structure_definition hℳ a b c
 
 theorem modus_ponens (hℳ : Theory.Models ℳ theory) :
     modus_ponens_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ modus_ponens_definition_axiom (by decide +kernel)).mp
-  apply close_of_curried
-  intro c b a
-  apply PureRelatedStage.modus_ponens_definition hℳ a b c
+  refine close_m (fromRelatedStage hℳ) _ (by dsimp only [atRelatedStage]; decide +kernel) fun c b a =>
+    PureRelatedStage.modus_ponens_definition hℳ a b c
 
 theorem term_value (hℳ : Theory.Models ℳ theory) :
     term_value_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
-  intro f e d c b a
-  apply PureCompletedStage.termValue_definition hℳ a b c d e f
+  apply ((fromValueStage hℳ).closed _ (by dsimp only [atValueStage]; decide +kernel)).mp
+  refine close_rev PureValueStage.termValueDefinition ?_ ?_
+  · exact PureValueStage.termValue_definition hℳ
+  · simp only [PureValueStage.termValueDefinition, subst_free, term_value_condition,
+      term_value_variable_condition, term_value_constant_condition, term_value_application_condition,
+      assignment_space_term] <;> rfl
 
 theorem term_list_value (hℳ : Theory.Models ℳ theory) :
     term_list_value_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
-  intro g f e d c b a
-  apply PureCompletedStage.termListValue_definition hℳ a b c d e f g
+  apply ((fromValueStage hℳ).closed _ (by dsimp only [atValueStage]; decide +kernel)).mp
+  refine close_rev PureValueStage.termListValueDefinition ?_ ?_
+  · exact PureValueStage.termListValue_definition hℳ
+  · simp only [PureValueStage.termListValueDefinition, subst_free, term_list_value_condition] <;> rfl
 
 theorem related_syntax (hℳ : Theory.Models ℳ theory) :
     related_syntax_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) :=
@@ -158,20 +140,29 @@ theorem related_syntax (hℳ : Theory.Models ℳ theory) :
 
 theorem nonlogical_symbols (hℳ : Theory.Models ℳ theory) :
     related_nonlogical_symbol_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRelatedSentence hℳ related_nonlogical_symbol_set_definition_axiom (by decide +kernel)).mp
-  have h := PureRelatedStage.nonlogical_definition hℳ
+  apply ((fromStructureStage hℳ).closed _ (by dsimp only [atStructureStage]; decide +kernel)).mp
+  have h := PureStructureStage.nonlogical_definition hℳ
   rwa [templateEnv_nil] at h
 
 theorem schema_axioms (hℳ : Theory.Models ℳ theory) :
     (propositional_axiom_schema_definition_axiom.conj
       (quantifier_axiom_schema_definition_axiom.conj equality_axiom_schema_definition_axiom)).satisfies
       (Env.empty : Env (E hℳ).model [] []) := by
-  have h := PureCompletedStage.schema_axioms hℳ
-  rwa [templateEnv_nil] at h
+  rw [← templateEnv_nil (ℳ := (E hℳ).model)]
+  exact ⟨((fromLogicalSchemaStage hℳ).transfer propositional_axiom_schema_definition_axiom
+      (by dsimp only [atLogicalSchemaStage]; decide +kernel) .nil).mp
+      (PureLogicalSchemaStage.propositional_axioms hℳ),
+    ((fromAllSchemaStage hℳ).transfer quantifier_axiom_schema_definition_axiom
+      (by dsimp only [atAllSchemaStage]; decide +kernel) .nil).mp
+      (PureAllSchemaStage.quantifier_axioms hℳ),
+    ((fromAllSchemaStage hℳ).transfer equality_axiom_schema_definition_axiom
+      (by dsimp only [atAllSchemaStage]; decide +kernel) .nil).mp
+      (PureAllSchemaStage.equality_axioms hℳ)⟩
 
 theorem logical_axioms (hℳ : Theory.Models ℳ theory) :
     logical_axiom_code_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  have h := PureCompletedStage.logical_code_axioms hℳ
+  apply ((fromLogicalStage hℳ).closed _ (by dsimp only [atLogicalStage]; decide +kernel)).mp
+  have h := PureLogicalStage.logical_code_axioms hℳ
   rwa [templateEnv_nil] at h
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFinalSyntax

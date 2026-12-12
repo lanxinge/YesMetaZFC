@@ -90,7 +90,7 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
     · exact hf.1.1.2 a b d hb hd
     · exact (hc' hc).elim
     · exact (hc hc').elim
-    · exact hg.2 b d a hb hd
+    · balance [hg.2]
   let χ : BinarySchema 3 := {
     code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
@@ -118,7 +118,7 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
   · intro a d b ha hd
     rcases (vs a b).mp (select a b ha) with ⟨hc, hab⟩ | ⟨hc, hba⟩ <;>
       rcases (vs d b).mp (select d b hd) with ⟨hc', hdb⟩ | ⟨hc', hbd⟩
-    · exact hf.2 a d b hab hdb
+    · balance [hf.2]
     · exact (hc' (cc.2 a b d hc hab hbd)).elim
     · exact (hc (cc.2 d b a hc' hdb hba)).elim
     · exact hg.1.1.2 b a d hba hbd

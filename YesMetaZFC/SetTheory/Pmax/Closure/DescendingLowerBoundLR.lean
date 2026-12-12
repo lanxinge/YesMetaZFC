@@ -122,7 +122,7 @@ theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
     refine ⟨p,P,fun j q jq Q => ?_⟩
     rcases o.wellOrder.linear.compare j ((dom j).mpr ⟨q,jq⟩) i ((dom i).mpr ⟨p,ip⟩) with eq | ji | ij
     · exact .inl (chain.2 i q p (Z.1.eq_of_same_members j i eq ▸ jq) ip)
-    · exact desc ji jq ip Q P
+    · balance [desc]
     · exact .inl (tail j q ij jq)
   let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
   let φ : UnarySchema 1 := {code := closedₛ cl_first_condition_m (.bound 1) .newest}
@@ -193,7 +193,7 @@ theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
   obtain ⟨R⟩ := roots j r jr
   rcases desc ij ip jr P R with eq | lt
   · subst r
-    exact lower k p kr P
-  · exact co_pmax_lt_trans_l CM wf hw zero P R Q lt (lower k r kr R)
+    balance [lower k]
+  · balance [co_pmax_lt_trans_l, (lower k r kr R)]
 
 end YesMetaZFC.SetTheory.Pmax

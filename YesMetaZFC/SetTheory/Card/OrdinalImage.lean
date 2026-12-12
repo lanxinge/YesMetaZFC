@@ -43,21 +43,19 @@ theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdin
         rfl
     obtain_dep ⟨a, ha, hax⟩ := hs x hx
     obtain_dep ⟨n, hn, han⟩ := hG.1.2.2 a ha
-    obtain_dep ⟨m, hm, hmin⟩ := hκ.wellOrder.least D (fun i hi => ((hd i).mp hi).1)
-      ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
+    obtain_dep ⟨m, hm, hmin⟩ := hκ.least_eq_l hZF.1 (fun i hi => ((hd i).mp hi).1) ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
     have hmκ := ((hd m).mp hm).1
     refine ⟨m, (hφ x m).mpr ⟨hmκ, ((hd m).mp hm).2, fun j hj hjm => ?_⟩⟩
     have hjκ := hj.elim fun a ha => hG.1.output_mem_of_pairMember ha.1
     rcases hmin j ((hd j).mpr ⟨hjκ, hj⟩) with he | hmj
-    · have he := hZF.1.eq_of_same_members m j he
-      subst j
+    · subst j
       exact hκ.wellOrder.linear.irrefl m hmκ hjm
     · exact hκ.wellOrder.linear.irrefl m hmκ (hκ.wellOrder.linear.trans m hmκ j hjκ m hmκ hmj hjm)
   · intro x _ n m hn hm
     obtain_dep ⟨hnκ, hnx, hn⟩ := (hφ x n).mp hn
     obtain_dep ⟨hmκ, hmx, hm⟩ := (hφ x m).mp hm
-    rcases hκ.wellOrder.linear.compare n hnκ m hmκ with he | hnm | hmn
-    · exact hZF.1.eq_of_same_members n m he
+    rcases hκ.compare_eq_l hZF.1 hnκ hmκ with he | hnm | hmn
+    · exact he
     · exact (hm n hnx hnm).elim
     · exact (hn m hmx hmn).elim
   · exact fun x n _ hn => ((hφ x n).mp hn).1

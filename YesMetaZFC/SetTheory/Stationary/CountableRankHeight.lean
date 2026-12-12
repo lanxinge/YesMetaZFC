@@ -28,13 +28,13 @@ private theorem cr_ord_le_l (z : E.Models ZF) {A B F : E.Domain}
     have hxD := (read x).mpr ⟨hxA,y,xy,inc x j y x hx xy jx⟩
     rcases least x hxD with same | jt
     · exact KP.mem_irrefl_d (ZF.modelsKP z) x ((same x).mp hx)
-    · exact KP.mem_irrefl_d (ZF.modelsKP z) x (a.wellOrder.linear.trans x hxA j hjA x hxA hx jt)
+    · balance [KP.mem_irrefl_d, ZF.modelsKP, a.wellOrder.linear.trans]
   intro i hi
   obtain_dep ⟨x,hx,ix⟩ := fn.2.1 i hi
   rcases Structure.IsOrdinal.trichotomy z.1 (a.mem hi) (b.mem hx)
     (KP.difference_exists_d (ZF.modelsKP z)) (KP.intersection_exists_d (ZF.modelsKP z) i x) with eq | lt | gt
   · exact (z.1.eq_of_same_members _ _ eq).symm ▸ hx
-  · exact b.transitive x hx i lt
+  · balance [b.transitive]
   · exact (no i ((read i).mpr ⟨hi,x,ix,gt⟩)).elim
 
 variable (hZFC : M.Models ZFC)
@@ -78,10 +78,8 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   obtain_dep ⟨_,tb,_,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
   obtain_dep ⟨_,trans,_,_⟩ := ft_rank_model_l hZFC h.omega h.rank h.carrier h.order h.generic meas it ib
   have height := fe_p_height_l hZFC h.omega h.rank h.carrier h.order h.generic hE e inj full quot iso meas
-  let σ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
-  have hm : E.IsOrdinal (e m) := (KP.ord0_sat_l u (image_env_l e σ) .newest).mp
-    ((delta0_image_l e inj full (KP.ord0_delta_l .newest) σ).mp
-      ((KP.ord0_sat_l (ZF.modelsKP Z) σ .newest).mpr meas.1.1))
+  have hm : E.IsOrdinal (e m) :=
+    (image_ordinal_kp_iff_l e inj full (ZF.modelsKP Z) u).mp meas.1.1
   obtain_dep ⟨O,hO⟩ := ZF.separation_exists_d hE ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
     ⟨Fin.elim0,fun _ => D⟩ D
   have ord x : E.mem x O ↔ E.mem x D ∧ E.IsOrdinal x :=

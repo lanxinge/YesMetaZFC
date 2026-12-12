@@ -74,10 +74,8 @@ theorem intrinsic_zfc_object_sequence_code_condition
     Γ ⊢ₘ[intrinsic_zfc_theory]
       object_sequence_code_condition source
         (standard_sequence elements)
-        (object_sequence_code_value elements) :=
-  object_sequence_code_condition_intro_standard
-    intrinsic_zfc_structural_sequence_support source elements
-    hSourceNonempty hElementMember hElementOmega
+        (object_sequence_code_value elements) := by
+  balance [object_sequence_code_condition_intro_standard intrinsic_zfc_structural_sequence_support]
 
 theorem intrinsic_zfc_logical_transcript_formula_sequence_code_condition
     {σ : Signature} [QuotationNumbering σ]

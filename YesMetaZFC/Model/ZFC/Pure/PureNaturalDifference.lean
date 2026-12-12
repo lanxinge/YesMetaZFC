@@ -33,7 +33,7 @@ theorem union_successor (hℳ : Theory.Models ℳ theory) {previous : Carrier �
     exact ⟨previous,(succ_spec hℳ previous previous).mpr (Or.inr rfl),hElement⟩
   · rintro ⟨member,hMember,hElement⟩
     rcases (succ_spec hℳ previous member).mp hMember with hLess | rfl
-    · exact hOrdinal.transitive member hLess element hElement
+    · balance [hOrdinal.transitive member hLess]
     · exact hElement
 
 theorem step_exists (hℳ : Theory.Models ℳ theory) {current : Carrier ℳ}
@@ -174,11 +174,11 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
 theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons left (.cons right .nil))
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   obtain_dep ⟨⟨_,hRight⟩,_,firstSequence,hF⟩ := (body_correct hℳ left right first).mp hFirst
   obtain_dep ⟨_,_,secondSequence,hS⟩ := (body_correct hℳ left right second).mp hSecond
-  exact iteration_unique hℳ hRight hF hS
+  balance [iteration_unique]
 
 theorem agrees (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) (output : Carrier ℳ) :

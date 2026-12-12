@@ -170,7 +170,7 @@ theorem delta0_absolute
       intro env
       simp only [Formula.satisfies]
       rw [← embedding.toFn_map.arguments_eval_eq env arguments]
-      exact embedding.relation_iff relation (arguments.eval env)
+      balance [embedding.relation_iff, arguments.eval]
   | equal left right =>
       intro env
       simp only [Formula.satisfies]

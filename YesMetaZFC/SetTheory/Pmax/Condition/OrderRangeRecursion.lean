@@ -100,7 +100,7 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
     apply (BinarySchema.denote_iff ψ.toBinarySchema ρ i g).trans
     apply (smem_delta_image_l I srcE trE ψ.delta0 ((ρ.push i).push g)).trans
     simp only [ψ, schema_read]
-    exact co_range_prefix_sat_l kp (image_env_l Subtype.val ((ρ.push i).push g)) ..
+    balance [co_range_prefix_sat_l kp]
   let ξ : Env M 6 := ⟨fun i => [E,α,W,Θ,z,B].get i,fun _ => z⟩
   let χ : UnarySchema 6 := {
     code := closedₛ .imp (KP.ord0_m .newest) (.imp (Formula.subset .newest (.bound 2))
@@ -195,7 +195,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
   have θW := jm.1.1.output_mem_of_pairMember κΘ
   have tailOf {i} (iα : M.mem i α) : ∃ f, It_map_d G i l f := by
     rcases (hα i).mp iα with il | eq
-    · exact diag.map_l Z (linear i l lα il)
+    · balance [diag.map_l, linear]
     · have e := Z.1.eq_of_same_members i l eq
       exact diag.map_l Z (e.symm ▸ diag.order.refl l lα)
   have inLast {i f x y} (iα : M.mem i α) (hf : It_map_d G i l f) (hy : Rd_entry_d x y f) : M.mem y W := by
@@ -309,7 +309,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
   have lE : M.mem l E := by
     rcases (oα.mem lα).trichotomy Z.1 Θord (KP.difference_exists_d kp) (KP.intersection_exists_d kp l Θ) with eq | lt | gt
     · exact (Z.1.eq_of_same_members l Θ eq).symm ▸ θE
-    · exact trE Θ θE l lt
+    · balance [trE]
     · exact (co_critical_index_l Z inc ((trace l Θ).mpr ⟨lα,j,zj,κΘ⟩) gt).elim
   let N := smdl_structure_l I (R := L) srcE.1.2.1
   let l₀ : N.Domain := ⟨l,lE⟩
@@ -389,7 +389,7 @@ theorem co_strength_history_data_inside_l {ω α T Q G z c X R κ J P H l b W V 
   have recover i a Y S f (ia : Rd_entry_d i a Q) (tr : M.TransitiveSet Y) (row : Smem_d I a Y S)
       (is : It_map_d G i l f) : M.mem Y E ∧ M.mem f E := by
     have iα := (diag.order.bound i l (diag.map_bound_l Z is)).1
-    exact co_strength_range_table_row_l Z hw diag ia tr row lb last is trE srcE kE core (trE α αE i iα) wE aE read
+    balance [co_strength_range_table_row_l, trE]
   refine_pack ⟨αE,A,aE,read,recover,fun i k U iα sk iu => ?_⟩
   have kα := diag.order.ordinal.transitive i iα k sk.predecessor_mem
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩

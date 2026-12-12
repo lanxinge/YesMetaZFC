@@ -198,7 +198,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
         exact hA.2 α₁ α₂ hα1A hα2A ⟨α₁, ⟨(hA.1 α₁ hα1A).1, (hA.1 α₁ hα1A).2, hO'.refl α₁ (hA.1 α₁ hα1A).1⟩,
           (specR α₁ α₂).mpr ⟨(hA.1 α₁ hα1A).1, (hA.1 α₂ hα2A).1, Or.inr
             ⟨fun h => he₀A (h ▸ hα1A), fun h => he₀A (h ▸ hα2A), p, p, h1G, h2G, O.refl p hpP⟩⟩⟩
-      exact ZF.exists_compositionInjection hZF I hInj_AG hJ_A'
+      balance [ZF.exists_compositionInjection]
   -- 4. 构造搬运后的稠密集族 `𝒟'`（大小仍 `≤ κ`）
   obtain ⟨Powκ, hPowκ⟩ := ZF.exists_powerSet hZF κ
   let ρD : Env M 3 := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push e₀).push κ
@@ -246,7 +246,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
       let ⟨D, hPD⟩ := (h𝒟₀ E).mp hE; ⟨D, hΨFn.input_mem_of_pairMember hPD, hPD⟩
     obtain ⟨f₁, hf₁⟩ := h𝒟₀_𝒟
     obtain ⟨f₂, hf₂⟩ := id hLeD
-    exact ZF.infinite_insert_l I hZF hω hκ (ZF.exists_compositionInjection hZF I hf₁ hf₂) h𝒟'
+    balance [ZF.infinite_insert_l, ZF.exists_compositionInjection]
   have hDen' : ∀ E, M.mem E 𝒟' → Dense_set_d M κ R' κ E := by
     intro E hE
     rcases (h𝒟' E).mp hE with hE0 | rfl
@@ -390,7 +390,7 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
   have hPN_le : E.CardinalLessOrEqual J P_N κ_E := by
     obtain ⟨J₁, hJ₁⟩ := ZF.exists_inclusionInjection hZF J (fun x hx => ((specPN x).mp hx).2)
     obtain ⟨J₂, hJ₂⟩ := hNκ
-    exact ZF.exists_compositionInjection hZF J hJ₁ hJ₂
+    balance [ZF.exists_compositionInjection]
   -- 2. 由初等性 `N ≺ H` 导出 `(P_N, R_N)` 继承 ω-c.c.
   have hMSrcExt := smem_ext_l J hSubN.source hMem hHtr hZF.1
   have hCccN : Ccc_d E J ω_E P_N R_N P_N := by
@@ -454,7 +454,7 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
       let ⟨D, hDE⟩ := (h𝒟_N E₀).mp hE₀; ⟨D, hΨFn.input_mem_of_pairMember hDE, hDE⟩
     obtain ⟨f₁, hf₁⟩ := h𝒟N_𝒟
     obtain ⟨f₂, hf₂⟩ := id h𝒟κ
-    exact ZF.exists_compositionInjection hZF J hf₁ hf₂
+    balance [ZF.exists_compositionInjection]
   have hDenN : ∀ E₀, E.mem E₀ 𝒟_N → Dense_set_d E P_N R_N P_N E₀ := by
     intro E₀ hE₀
     obtain_dep ⟨D, hDE⟩ := (h𝒟_N E₀).mp hE₀

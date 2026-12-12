@@ -115,6 +115,6 @@ theorem il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     obtain_dep ⟨f,xf⟩ := sizeX
     exact_pack ⟨u,v,ZF.exists_compositionInjection Z I di xf,cut,id,sv,check⟩
   · rintro ⟨u,v,_,_,_,_,check⟩
-    exact check.read_l Z hw src kX.1 prod ops codes
+    balance [check.read_l, kX.1]
 
 end YesMetaZFC.SetTheory.Pmax

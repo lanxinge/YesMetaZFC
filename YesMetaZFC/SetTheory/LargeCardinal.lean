@@ -63,6 +63,8 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredBranch
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredQueue
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredMachineLimit
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportGeneration
+import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportClub
+import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalFubiniClub
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalPowerIteration
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportPrefixMap
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinInitial

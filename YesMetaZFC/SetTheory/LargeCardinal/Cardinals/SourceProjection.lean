@@ -65,7 +65,7 @@ theorem ed_critical_omega_l (hZF : M.Models ZF) {ω X A Y B j κ k}
     (hω : M.IsOmega ω) (h : Spred_emb_d I ω X A Y B j)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hc : Wd_crit_d I X j κ k) : M.mem ω κ := by
   obtain_dep ⟨v, hv, hn⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
-  have he : v = ω := hZF.1.eq_of_same_members v ω (fun n => ⟨hv.2 ω hω.1 n, hω.2 v hv.1 n⟩)
+  have he : v = ω := hv.eq_l hZF.1 hω
   have hnat x : M.mem x ω ↔ KP.N0_d x := he ▸ hn x
   have hjκ := hc.image
   have hne := hc.moved
@@ -183,8 +183,8 @@ omit hX in
 /-- 实际临界点的逐点固定性给出原完备性。 -/
 theorem ed_complete_l {δ κ k D D' a U} (hV : V_d I δ X) (hδ : M.IsLimitOrdinal δ)
     (hc : Wd_crit_d I X j κ k) (hjD : M.PairMember I D D' j) (ha : M.mem a D')
-    (hU : Ed_filter_d I j a D U) : Ed_complete_d κ D U :=
-  ed_complete_fixed_l I hZF hω h hY hV hδ hc.ordinal hc.fixed hjD ha hU
+    (hU : Ed_filter_d I j a D U) : Ed_complete_d κ D U := by
+  balance [ed_complete_fixed_l, hc.ordinal, hc.fixed]
 
 omit hX hY hω h in
 /-- 武丁基数提供实际非主 κ 完备超滤； κ 完备性不作为假设传入。 -/
@@ -425,7 +425,7 @@ theorem ed_branch_pull_l (hZF : M.Models ZF) {ω X A Y B j D D' T T' f}
     fun _ => ⟨ω, hj.1.1.output_mem_of_pairMember hjω⟩⟩
   let φ : Formula 1 4 := eb_m (.bound 3) (.bound 2) (.bound 1) .newest
   have hd : φ.IsDelta0 := eb_delta_l ..
-  have hc : φ.FreeClosed := eb_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+  have hc : φ.FreeClosed := by balance [eb_m_freeClosed, Eq.refl]
   have tr := spred_source_l I hZF hω h hn hm (.existsE φ)
     (by simpa only [Definitional.Formula.FreeClosed] using hc) ρ η (Fin.cases hjT (Fin.cases hjD (fun _ => hjω)))
   have ht : Formula.satisfies (η.push ⟨f, hfY⟩) φ :=
@@ -610,7 +610,7 @@ theorem es_value_unique_l (hE : Extensional M) {j κ L a U V}
   subst m
   have he := hE.eq_of_same_members D E (fun s => (hD s).trans (hS s).symm)
   subst E
-  exact ed_filter_unique_l I hE hU hV
+  balance [ed_filter_unique_l]
 
 set_predicate Es_family_d / es_family_m (j κ L S F) in M using I :=
   ⟪esp_function(F) ∧ esp_domain(S, F) ∧ ∀ a U, esp_pair(a, U, F) ↔ a ∈ S ∧ Es_value_d(j, κ, L, a, U)⟫
@@ -680,8 +680,7 @@ theorem es_family_ultra_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F}
   have haD := es_seed_l I hZF hω h ht hY (hc.fixed n hnκ) hc.image hjD hD hL (hSY a haS) hna
   obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF D
   obtain_dep ⟨V, hV, hv⟩ := ed_ultrafilter_l I hZF hω h ht hY hP (v_power_mem_l I hX hδ hDX hP) hjD haD
-  exact_pack ⟨n, D, hna, hD, hU, ed_filter_unique_l I hZF.1 hV hU ▸ hv,
-    ed_complete_l I hZF hω h hY hX hδ hc hjD haD hU⟩
+  exact_pack ⟨n, D, hna, hD, hU, ed_filter_unique_l I hZF.1 hV hU ▸ hv, by balance [ed_complete_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

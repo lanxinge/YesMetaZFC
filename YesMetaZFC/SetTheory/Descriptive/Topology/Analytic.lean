@@ -62,7 +62,7 @@ theorem splitting_perfect_l (hZF : M.Models ZF) {ω A B J U T} (hB : Baire_d I �
   refine ⟨P, ⟨hp, fun x s hx hsA hsx => ?_⟩, ⟨x, (ep x).mpr ⟨hx, px⟩⟩, fun x hx => ?_⟩
   · obtain_dep ⟨y, hy, py, sub, ne⟩ := pw_noisolated_l I hZF hB hA hJ hs ha ((ep x).mp hx).1 ((ep x).mp hx).2 hsA hsx
     exact ⟨y, (ep y).mpr ⟨hy, py⟩, sub, ne⟩
-  · exact pw_realize_l I hZF hB hA hJ hs ha hT sub ((ep x).mp hx).1 ((ep x).mp hx).2
+  · balance [pw_realize_l, ((ep x).mp hx).1, ((ep x).mp hx).2]
 
 /-- 解析集的可数／含非空完美子集二择一，两个分支都返回实际模型对象。 -/
 theorem an_perfect_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
@@ -84,8 +84,8 @@ theorem an_perfect_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
 theorem borel_perfect_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hc : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
     (hk : Borel_d I ω A A B K) : M.CardinalLessOrEqual I K ω ∨
-      ∃ P, Perfect_d A B P ∧ (∃ x, M.mem x P) ∧ M.MemberSubset P K :=
-  an_perfect_l I hZF hB hA hc hJ (borel_an_l I hZF hB hA hc hJ hk)
+      ∃ P, Perfect_d A B P ∧ (∃ x, M.mem x P) ∧ M.MemberSubset P K := by
+  balance [an_perfect_l, borel_an_l]
 
 /-- 从 ZF 模型直接构造完美集定理所需的空间、可数基及配对。 -/
 theorem dst_perfect_l (hZF : M.Models ZF) : ∃ ω A B J,

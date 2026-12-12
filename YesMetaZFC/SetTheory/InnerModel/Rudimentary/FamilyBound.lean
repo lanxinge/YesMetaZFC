@@ -19,8 +19,7 @@ set_predicate Ri_member_bounds_d / ri_member_m (a b t) in M using hE satisfies r
     ∃ y ∈ (if (ri_right_l k true false) then a else b), ri_value_sat_l[k] (a, x, y, t)⟫
 @[simp] theorem ri_member_closed_l {n} (k : Ri_sym) (a b t : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (ht : t.freeSupport = []) :
-    (ri_member_m k a b t).FreeClosed := by
-  exact ri_member_m_freeClosed k a b t ha hb ht
+    (ri_member_m k a b t).FreeClosed := by balance [ri_member_m_freeClosed]
 
 theorem ri_member_delta_l {n} (k : Ri_sym) (a b t : Term n) : (ri_member_m k a b t).IsDelta0 :=
   .existsMem _ (.existsMem _ (ri_value_delta_l ..))
@@ -133,7 +132,7 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
   refine ⟨T, hTC, ?_, old, ?_⟩
   · intro t ht x hx
     rcases (hT t).mp ht with ht | ht
-    · exact incl x (h₄ t ht x hx)
+    · balance [incl, h₄]
     · obtain_dep ⟨a, b, ha, _, hf⟩ := (hF t).mp ht
       exact old x (entry ha ((hf x).mp hx)).1
   · intro k a b c t ha hb hc ht
@@ -145,10 +144,10 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
       exact incl t (u₄ t (u₃ t (pair (hu a ha x hx) (hu b hb y hy) hp)))
     | mid =>
       obtain_dep ⟨x, y, z, hy, he, hp⟩ := ht
-      exact triple (entry hb he).1 (hu a ha y hy) (entry hb he).2 hp
+      balance [triple, (entry hb he).1, hu, (entry hb he).2]
     | last =>
       obtain_dep ⟨x, y, z, hz, he, hp⟩ := ht
-      exact triple (entry hb he).1 (entry hb he).2 (hu a ha z hz) hp
+      balance [triple, (entry hb he).1, (entry hb he).2, hu]
     | union => obtain_dep ⟨x, hx, ht⟩ := ht; exact old t (hu x (hu a ha x hx) t ht)
     | range => obtain_dep ⟨x, he⟩ := ht; exact old t (entry ha he).2
     | mem =>

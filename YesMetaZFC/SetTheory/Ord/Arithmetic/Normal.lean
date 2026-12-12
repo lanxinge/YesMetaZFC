@@ -29,7 +29,7 @@ theorem ordinalAddition_isIncreasingOnOrdinals
         𝕀 hZF.1 env right sum
   have hIncreasing :
       ℳ.IsIncreasingOnOrdinals ((Definitional.Project.BinarySchema.ordinalAddition 𝒞).denote env) := by
-    apply increasingOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalAddition 𝒞)
+    refine_balance [increasingOnOrdinals_of_progressive]
     intro α hα hPrevious predecessor
       hPredecessorOrdinal predecessorValue αValue
       hPredecessorValue hαValue
@@ -47,10 +47,7 @@ theorem ordinalAddition_isIncreasingOnOrdinals
       have hImmediateValueMem : ℳ.mem immediateValue αValue := (hValueSuccessor immediateValue).mpr (Or.inr fun _ => Iff.rfl)
       rcases (hSuccessor predecessor).mp hPredecessorOrdinal with
         hEarlier | hSame
-      · have hEarlierValue : ℳ.mem predecessorValue immediateValue :=
-          hPrevious immediate hImmediateMem
-            predecessor hEarlier predecessorValue immediateValue
-            hPredecessorValue hImmediateValue
+      · have hEarlierValue : ℳ.mem predecessorValue immediateValue := by balance [hPrevious]
         exact (ordinalAddition_isOrdinal hZF 𝕀
             hLeft hα hαValue).transitive
             immediateValue hImmediateValueMem
@@ -127,7 +124,7 @@ theorem ordinalMultiplication_isIncreasingOnOrdinals
         𝕀 hZF.1 env right product
   have hIncreasing :
       ℳ.IsIncreasingOnOrdinals ((Definitional.Project.BinarySchema.ordinalMultiplication 𝒞).denote env) := by
-    apply increasingOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalMultiplication 𝒞)
+    refine_balance [increasingOnOrdinals_of_progressive]
     intro α hα hPrevious predecessor
       hPredecessorOrdinal predecessorValue αValue
       hPredecessorValue hαValue
@@ -142,31 +139,22 @@ theorem ordinalMultiplication_isIncreasingOnOrdinals
           hαValue with
         ⟨immediateValue, hImmediateValue, hValueAddition⟩
       have hImmediateMem : ℳ.mem immediate α := (hSuccessor immediate).mpr (Or.inr fun _ => Iff.rfl)
-      have hImmediateValueOrdinal : ℳ.IsOrdinal immediateValue :=
-        ordinalMultiplication_isOrdinal hZF 𝕀
-          hLeft hImmediateOrdinal hImmediateValue
+      have hImmediateValueOrdinal : ℳ.IsOrdinal immediateValue := by
+        balance [ordinalMultiplication_isOrdinal]
       rcases KP.exists_empty (ZF.modelsKP hZF) with
         ⟨zero, hZero⟩
       have hZeroOrdinal : ℳ.IsOrdinal zero :=
         Structure.IsOrdinal.of_no_members hZero
-      have hZeroLeft : ℳ.mem zero left :=
-        hLeft.empty_mem_of_nonempty (ZF.modelsKP hZF) hLeftNonempty hZero
+      have hZeroLeft : ℳ.mem zero left := by balance [hLeft.empty_mem_of_nonempty, ZF.modelsKP]
       have hImmediatePlusZero :
           ℳ.IsOrdinalAddition 𝕀
             immediateValue immediateValue zero := (ordinalAddition_zero_iff
           hZF 𝕀 hZero).mpr rfl
-      have hImmediateValueMem : ℳ.mem immediateValue αValue :=
-        ordinalAddition_isIncreasingOnOrdinals
-          hZF 𝕀 hImmediateValueOrdinal
-          zero left hZeroOrdinal hLeft hZeroLeft
-          immediateValue αValue
-          hImmediatePlusZero hValueAddition
+      have hImmediateValueMem : ℳ.mem immediateValue αValue := by
+        balance [ordinalAddition_isIncreasingOnOrdinals]
       rcases (hSuccessor predecessor).mp hPredecessorOrdinal with
         hEarlier | hSame
-      · have hEarlierValue : ℳ.mem predecessorValue immediateValue :=
-          hPrevious immediate hImmediateMem
-            predecessor hEarlier predecessorValue immediateValue
-            hPredecessorValue hImmediateValue
+      · have hEarlierValue : ℳ.mem predecessorValue immediateValue := by balance [hPrevious]
         exact (ordinalMultiplication_isOrdinal hZF 𝕀
             hLeft hα hαValue).transitive
             immediateValue hImmediateValueMem
@@ -267,8 +255,7 @@ theorem ordinalExponentiation_isNonemptyOnOrdinals
               previous hPreviousPower
           rcases KP.exists_empty (ZF.modelsKP hZF) with
             ⟨zero, hZero⟩
-          have hZeroBase : ℳ.mem zero base :=
-            hBase.empty_mem_of_nonempty (ZF.modelsKP hZF) hBaseNonempty hZero
+          have hZeroBase : ℳ.mem zero base := by balance [hBase.empty_mem_of_nonempty, ZF.modelsKP]
           have hPreviousOrdinal :=
             ordinalExponentiation_isOrdinal hZF
               𝕀 hBase hPredecessorOrdinal
@@ -329,7 +316,7 @@ theorem ordinalExponentiation_isIncreasingOnOrdinals
         𝕀 hZF.1 env exponent power
   have hIncreasing :
       ℳ.IsIncreasingOnOrdinals ((Definitional.Project.BinarySchema.ordinalExponentiation 𝒞).denote env) := by
-    apply increasingOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalExponentiation 𝒞)
+    refine_balance [increasingOnOrdinals_of_progressive]
     intro exponent hExponent hPrevious predecessor
       hPredecessorOrdinal predecessorValue exponentValue
       hPredecessorValue hExponentValue
@@ -372,10 +359,7 @@ theorem ordinalExponentiation_isIncreasingOnOrdinals
         simpa [hImmediateTimesOneEq] using hComparison
       rcases (hSuccessor predecessor).mp hPredecessorOrdinal with
         hEarlier | hSame
-      · have hEarlierValue : ℳ.mem predecessorValue immediateValue :=
-          hPrevious immediate hImmediateMem
-            predecessor hEarlier predecessorValue immediateValue
-            hPredecessorValue hImmediateValue
+      · have hEarlierValue : ℳ.mem predecessorValue immediateValue := by balance [hPrevious]
         exact (ordinalExponentiation_isOrdinal hZF
             𝕀 hBase hExponent hExponentValue).transitive
             immediateValue hImmediateValueMem
@@ -444,8 +428,7 @@ theorem ordinalAddition_right_eq_or_mem
   have hNormal :
       ℳ.IsNormalOrdinalFunction ((Definitional.Project.BinarySchema.ordinalAddition 𝒞).denote env) := by
     rw [hRelation]
-    exact ordinalAddition_isNormalOrdinalFunction
-      hZF 𝕀 hLeft
+    balance [ordinalAddition_isNormalOrdinalFunction]
   have hDominates :=
     normalValuesDominateInputs hZF env (Definitional.Project.BinarySchema.ordinalAddition 𝒞) hNormal
       right hRight sum
@@ -473,8 +456,7 @@ theorem ordinalMultiplication_right_eq_or_mem
   have hNormal :
       ℳ.IsNormalOrdinalFunction ((Definitional.Project.BinarySchema.ordinalMultiplication 𝒞).denote env) := by
     rw [hRelation]
-    exact ordinalMultiplication_isNormalOrdinalFunction
-      hZF 𝕀 hLeft hLeftNonempty
+    balance [ordinalMultiplication_isNormalOrdinalFunction]
   have hDominates :=
     normalValuesDominateInputs hZF env (Definitional.Project.BinarySchema.ordinalMultiplication 𝒞) hNormal
       right hRight product
@@ -504,8 +486,7 @@ theorem ordinalExponentiation_exponent_eq_or_mem
   have hNormal :
       ℳ.IsNormalOrdinalFunction ((Definitional.Project.BinarySchema.ordinalExponentiation 𝒞).denote env) := by
     rw [hRelation]
-    exact ordinalExponentiation_isNormalOrdinalFunction
-      hZF 𝕀 hBase hOne hOneBase
+    balance [ordinalExponentiation_isNormalOrdinalFunction]
   have hDominates :=
     normalValuesDominateInputs hZF env (Definitional.Project.BinarySchema.ordinalExponentiation 𝒞) hNormal
       exponent hExponent power

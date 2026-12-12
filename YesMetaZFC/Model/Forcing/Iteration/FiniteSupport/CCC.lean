@@ -230,7 +230,7 @@ theorem row_limit_ccc_l (hZFC : M.Models ZFC) {δ F H e ω D V}
     rcases (hj α a).mp ha with ha | ⟨he, _⟩
     · exact ha
     · exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) δ (he ▸ hα))
-  exact hc α B R (old hF' hB) (old hH' hR)
+  balance [hc, old]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_CCC

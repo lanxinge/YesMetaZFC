@@ -68,7 +68,7 @@ theorem il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F
     refine_pack ⟨a'.2.1,a'.2.2,j'.2.1,j'.2.2,?_,?_,?_⟩
     · intro i m k c₀ X₀ R₀ d₀ Y₀ S₀ im ik ic id xc yd
       rcases split i ((a'.2.2 i).mpr ⟨m,im⟩) with hi | hi
-      · exact h.row i m k c₀ X₀ R₀ d₀ Y₀ S₀ (old hi as im) (old hi fs ik) (old hi qs ic) (old hi qt id) xc yd
+      · balance [h.row, old]
       · subst i
         have em := tip h.marker_domain as im
         have ek := tip h.factor_domain fs ik
@@ -82,7 +82,7 @@ theorem il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F
       rcases split j ((a'.2.2 j).mpr ⟨n,jn⟩) with hj | hj
       · have g₀ := old_map hj gt ig
         have hi := (large.order.bound i j (large.map_bound_l Z g₀)).1
-        exact h.marker_move i j g m n g₀ (old hi as im) (old hj as jn)
+        balance [h.marker_move, old]
       · subst j
         have en := tip h.marker_domain as jn
         subst n
@@ -100,7 +100,7 @@ theorem il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F
       rcases split j ((j'.2.2 j).mpr ⟨n,jn⟩) with hj | hj
       · have g₀ := old_map hj gs ig
         have hi := (small.order.bound i j (small.map_bound_l Z g₀)).1
-        exact h.commute i j g k m n g₀ (old_map hj gt ik) (old hi fs im) (old hj fs jn) x y z w xy xz zw
+        balance [h.commute, (old_map hj gt ik), (old hi fs im), (old hj fs jn)]
       · subst j
         have en := tip h.factor_domain fs jn
         subst n
@@ -109,7 +109,7 @@ theorem il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F
           obtain_dep ⟨k₀,ik₀,ck⟩ := tip_map hi large gt ik
           obtain_dep ⟨x₀,xx₀,x₀y⟩ := (cg.2 x y).mp xy
           obtain_dep ⟨z₀,zz₀,z₀w⟩ := (ck.2 z w).mp zw
-          exact square x₀ y z₀ w x₀y (h.commute i ξ g₀ k₀ m f ig₀ ik₀ (old hi fs im) if₀ x x₀ z z₀ xx₀ xz zz₀) z₀w
+          balance [square, h.commute, old]
         · subst i
           have em := tip h.factor_domain fs im
           subst m

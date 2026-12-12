@@ -72,13 +72,12 @@ theorem rd_iter_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U a Y : Term n) :
   apply Iff.trans ?_ (rc_value_sat_l hE rd_iter_op_s (rd_seed_env_l (U.eval ρ)) (a.eval ρ) (Y.eval ρ))
   rfl
 
-theorem rd_iter_exists_l (hM : M.Models KPi) (U a : M.Domain) : ∃ Y, Rd_iter_d U a Y :=
-  rc_value_exists_l hM _ _ (rd_iter_op_total_l (KPi.models_iff_l.mp hM).1 U)
-    (rd_iter_op_unique_l (KPi.models_iff_l.mp hM).1 U) a
+theorem rd_iter_exists_l (hM : M.Models KPi) (U a : M.Domain) : ∃ Y, Rd_iter_d U a Y := by
+  balance [rc_value_exists_l, rd_iter_op_total_l, (KPi.models_iff_l.mp hM).1, rd_iter_op_unique_l]
 
 theorem rd_iter_unique_l (hM : M.Models KPi) {U a Y Z : M.Domain}
-    (hy : Rd_iter_d U a Y) (hz : Rd_iter_d U a Z) : Y = Z :=
-  rc_value_unique_l hM _ _ (rd_iter_op_unique_l (KPi.models_iff_l.mp hM).1 U) hy hz
+    (hy : Rd_iter_d U a Y) (hz : Rd_iter_d U a Z) : Y = Z := by
+  balance [rc_value_unique_l, rd_iter_op_unique_l, (KPi.models_iff_l.mp hM).1]
 
 /-- 展开方程中的每个前值仍使用同一个实际 Σ₁ 递归关系。 -/
 theorem rd_iter_equation_l (hM : M.Models KPi) {U a Y : M.Domain} (hy : Rd_iter_d U a Y) :
@@ -224,9 +223,8 @@ theorem rd_iter_omega_closed_l (hM : M.Models KPi) {U ω C : M.Domain}
       ∃ k, M.mem k ω ∧ ∃ Z, Rd_iter_d U k Z ∧ M.MemberSubset X Z ∧ M.MemberSubset Y Z := by
     have on := KPi.n0_ordinal_l hM (hω.2 n hn)
     have om := KPi.n0_ordinal_l hM (hω.2 m hm)
-    rcases Structure.IsOrdinal.trichotomy hKP.1 on om (KP.difference_exists_d hKP)
-      (KP.intersection_exists_d hKP n m) with he | hnm | hmn
-    · have he := hKP.1.eq_of_same_members n m he; subst m
+    rcases KP.ordinal_trichotomy_l hKP on om with he | hnm | hmn
+    · subst m
       have he := rd_iter_unique_l hM hx hy; subst Y
       exact_pack ⟨n, hn, X, hx, fun _ h => h, fun _ h => h⟩
     · exact_pack ⟨m, hm, Y, hy, rd_iter_mono_l hM (om.transitive n hnm) hx hy, fun _ h => h⟩

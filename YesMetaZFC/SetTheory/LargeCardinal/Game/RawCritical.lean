@@ -99,8 +99,7 @@ theorem Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k
     obtain_dep ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
     obtain_dep ⟨n',_,hin'⟩ := target.injection.1.2.2 i (hk i hi)
     obtain_dep ⟨y',_,iyy⟩ := map.1.1.2.2 y (val.bounds_l I).2.1
-    exact ⟨n',y',hin',comp x y y' hxy iyy,
-      val.map_l I hZF hΩ mx my map (numbers i n n' hin hin') iyy iss⟩
+    exact ⟨n', y', hin', comp x y y' hxy iyy, by balance [val.map_l, numbers]⟩
   · rintro ⟨n',y',hin',hxy',val⟩
     obtain_dep ⟨n,_,hin⟩ := source.injection.1.2.2 i (hk i hi)
     obtain_dep ⟨y,hy,hxy⟩ := letters x hx

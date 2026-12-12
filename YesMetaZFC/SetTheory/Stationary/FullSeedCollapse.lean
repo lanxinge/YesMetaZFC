@@ -101,7 +101,7 @@ theorem ft_seed_copy_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s
   obtain_dep ⟨B, F, trans, iso, _⟩ := mc_collapse_l
     (ft_models_kpi_l hZFC hω hV refines order generic)
     (ft_seed_extensional_l hZFC hω hV order generic refines seed transitive)
-  exact ⟨B, F, trans, iso, ft_seed_iso_copy_l hZFC hω hV order generic refines seed trans iso⟩
+  exact ⟨B, F, trans, iso, by balance [ft_seed_iso_copy_l]⟩
 
 end Refine
 
@@ -132,6 +132,6 @@ theorem ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain}
   refine_pack ⟨B, F, trans, total, onto, pred, transfer, fun accessible => ?_⟩
   refine Acc.intro B (fun q hq => ?_)
   obtain_dep ⟨x, hx, copy⟩ := onto q hq
-  exact transfer x (accessible.inv hx) q copy
+  balance [transfer, accessible.inv]
 
 end YesMetaZFC.SetTheory.Stationary

@@ -29,7 +29,7 @@ theorem cl_la_nested_l {S T x : M.Domain} (tr : M.TransitiveSet S) (tL : La_d S 
   have outer := ja_value_image_l (M := N) (N := M) Subtype.val ei full val
   have eq : V.val = Y := ja_value_unique_l T K₀ outer layer.2
   have vL : La_d S Y := eq ▸ V.property
-  exact la_transitive_l S K₀ tr vL xy
+  balance [la_transitive_l]
 
 /-- 用所有 Ω 子集的实际坍塌值收集整个 H(Ω⁺)，在同一底层上读取实际 NS。 -/
 theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
@@ -47,10 +47,8 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
   let Ω₀ : N.Domain := ⟨Ω,la_ordinal_l S K₀ seed.1 hΩ.1⟩
   obtain_dep ⟨z,zero⟩ := KP.exists_empty K
   let z₀ : N.Domain := ⟨z,la_ordinal_l S K₀ seed.1 (Structure.IsOrdinal.of_no_members zero)⟩
-  let σ : Env N 1 := ⟨fun _ => Ω₀,fun _ => Ω₀⟩
-  have ord : N.IsOrdinal Ω₀ := (KP.ord0_sat_l k σ .newest).mp
-    ((delta0_image_l e ei full (KP.ord0_delta_l _) σ).mpr
-      ((KP.ord0_sat_l K (image_env_l e σ) .newest).mpr hΩ.1))
+  have ord : N.IsOrdinal Ω₀ :=
+    (Model.Forcing.Internal.image_ordinal_kp_iff_l e ei full k K).mpr hΩ.1
   let ρ : Env N 2 := ⟨Fin.cases Ω₀ (fun _ => z₀),fun _ => z₀⟩
   let φ : BinarySchema 2 := {code := closedₛ cl_hvalue_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have spec b x : φ.denote ρ b x ↔ Cl_hvalue_d Ω₀ z₀ b x := readₛ cl_hvalue_sat_l k ((ρ.push b).push x) ..

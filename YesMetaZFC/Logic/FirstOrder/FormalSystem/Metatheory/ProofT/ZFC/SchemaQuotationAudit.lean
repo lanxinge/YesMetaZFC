@@ -123,15 +123,15 @@ theorem separation_check_collision {n : Nat} (schema : Project.UnarySchema n) :
     let certificate := axiomCertificate (.separation schema)
     let code := intrinsic_zfc_nat_encode certificate
     intrinsic_zfc_nat_check code certificate.conclusion = true ∧
-      intrinsic_zfc_nat_check code (Formula.hilbertize SetSort.set certificate.conclusion) = false :=
-  axiom_check_collision (.separation schema) (separation_ne_hilbertize schema)
+      intrinsic_zfc_nat_check code (Formula.hilbertize SetSort.set certificate.conclusion) = false := by
+  balance [axiom_check_collision, separation_ne_hilbertize]
 
 theorem collection_check_collision {n : Nat} (schema : Project.BinarySchema n) :
     let certificate := axiomCertificate (.collection schema)
     let code := intrinsic_zfc_nat_encode certificate
     intrinsic_zfc_nat_check code certificate.conclusion = true ∧
-      intrinsic_zfc_nat_check code (Formula.hilbertize SetSort.set certificate.conclusion) = false :=
-  axiom_check_collision (.collection schema) (collection_ne_hilbertize schema)
+      intrinsic_zfc_nat_check code (Formula.hilbertize SetSort.set certificate.conclusion) = false := by
+  balance [axiom_check_collision, collection_ne_hilbertize]
 
 /-- 这是真正的不可表示结论，不以任何尚未完成的对象图为假设。 -/
 theorem no_legacy_nat_representation

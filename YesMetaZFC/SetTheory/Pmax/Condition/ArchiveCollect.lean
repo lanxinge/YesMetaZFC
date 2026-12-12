@@ -113,7 +113,7 @@ private theorem co_history_arrow_hchi_l {ω χ K S L C α Q G r p : M.Domain}
   obtain_dep ⟨xK,rK⟩ := src.1.mem_l M tr c₀
   obtain_dep ⟨yK,vK⟩ := dst.1.mem_l M tr d₀
   obtain_dep ⟨jK,fK,tK,uK⟩ := co_sft_hchi_l CM hw reg wχ layer cK xK yK test
-  apply co_hchi_tuple_l CM hw reg wχ layer tuple
+  refine_balance [co_hchi_tuple_l]
   refine Fin.cases (tr α aK i iα) (Fin.cases (tr α aK j jα) (Fin.cases c₀ (Fin.cases xK (Fin.cases rK ?_))))
   refine Fin.cases d₀ (Fin.cases yK (Fin.cases vK (Fin.cases ((rd_entry_transitive_l tr gK rf).2) ?_)))
   refine Fin.cases jK (Fin.cases fK (Fin.cases tK (Fin.cases uK ?_)))

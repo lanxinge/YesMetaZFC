@@ -90,7 +90,7 @@ theorem ob_ordinal_parameter_l (hZF : M.Models ZF) {A x : M.Domain} (hA : M.IsOr
   intro hx
   obtain_dep ⟨n, φ, ρ, hρ, hdef⟩ := (ob_iff_external_l hZF).mp hx
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
-  exact od_of_unique_l hZF ψ (ρ.push A) (Fin.cases hA hρ) hdef
+  balance [od_of_unique_l hZF ψ, ρ.push, Fin.cases]
 
 theorem ob_pair_l (hZF : M.Models ZF) (B : M.Domain) {a b p : M.Domain}
     (ha : Ob_d B a) (hb : Ob_d B b) (hp : KPair_d M p a b) : Ob_d B p := by

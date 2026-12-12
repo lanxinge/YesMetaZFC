@@ -73,12 +73,9 @@ private theorem quote_hilbert_open_bound_last_of_shape
   apply syntax_transform_intro .formula .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
   · exact quote_hilbert_code_mem_expression formula
-  · exact quote_hilbert_code_mem_expression
-      (Formula.instantiateLastBound prefixContext replacement formula)
+  · balance [quote_hilbert_code_mem_expression, Formula.instantiateLastBound]
   · exact quote_term_code_mem_expression replacement
-  · exact formula_open_bound_scope
-      (numₘ(prefixContext.length)) _ _ _
-      hReplacementAt hSourceAt hTargetAt
+  · balance [formula_open_bound_scope]
   · exact hShape
 
 private theorem quote_hilbert_neg_open_bound_last
@@ -266,8 +263,7 @@ private theorem quote_hilbert_relation_open_bound_last
                           (quote_term right : SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq
                       relation arguments hKind]
-                    exact quote_membership_arguments_cons_eq
-                      relation arguments hKind left right hTypedArguments
+                    balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
                           (Arguments.instantiateLastBound
@@ -284,14 +280,7 @@ private theorem quote_hilbert_relation_open_bound_last
                     rw [quote_relation_membership_eq relation
                       (Arguments.instantiateLastBound
                         prefixContext replacement arguments) hKind]
-                    exact quote_membership_arguments_cons_eq relation
-                      (Arguments.instantiateLastBound
-                        prefixContext replacement arguments) hKind
-                      (Term.instantiateLastBound
-                        prefixContext replacement left)
-                      (Term.instantiateLastBound
-                        prefixContext replacement right)
-                      hTargetTyped
+                    balance [quote_membership_arguments_cons_eq]
                   apply quote_hilbert_open_bound_last_of_shape replacement
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
                     syntax_transform_shape_condition

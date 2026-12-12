@@ -302,8 +302,8 @@ theorem Ag_tree_d.tree_l {ω Q T P U C R b c N A R₀ D V Z Y F S F₀ : M.Domai
 
 theorem Ag_tree_d.demanding_l {ω Q T P U C R b c N A R₀ D V Z Y F S F₀ : M.Domain}
     (aux : Ag_tree_d hZF ω Q T P U C R b c N A R₀ D V Z Y F S)
-    (inputs : Fseq_space_d I ω A F₀) (legal : Tree_d F₀ R₀) : Td_tree_d I ω A S :=
-  td_tree_of_l I aux.space (aux.tree_l hZF inputs legal) aux.pair aux.triple
+    (inputs : Fseq_space_d I ω A F₀) (legal : Tree_d F₀ R₀) : Td_tree_d I ω A S := by
+  balance [td_tree_of_l I aux.space, aux.tree_l, aux.pair, aux.triple]
 
 theorem Ag_tree_d.root_l {ω Q T P U C R b c N A R₀ D V Z Y F S e : M.Domain}
     (aux : Ag_tree_d hZF ω Q T P U C R b c N A R₀ D V Z Y F S)
@@ -545,8 +545,7 @@ theorem Ag_tree_d.read_l {ω Q T P U C R b c D A R₀ L V Z Y F S : M.Domain}
     obtain_dep ⟨_,_,_,_,_,_,_,aux,rh,ra,rv⟩ := finite hm
     have lm : M.mem l m := ln.elim (fun h => (succ l).mpr (Or.inl h)) (fun eq => eq.symm ▸ succ.predecessor_mem)
     have im := (hw.members_areOrdinals (ZF.modelsKP hM) m hm).transitive l lm i li.predecessor_mem
-    exact aux.dense i d l p n y x q (pull ra im id) (pull rv lm lp) li
-      (pull rh succ.predecessor_mem ny) pair even ln
+    balance [aux.dense, pull, succ.predecessor_mem]
   · intro n y x q p τ i k z w r ny pair even nz np bτ iz pair' hk add hin
     have hn := member.mp (ff.bound_l ny).1
     obtain_dep ⟨m,succ,hm⟩ := hw.1.2 n hn
@@ -815,7 +814,7 @@ theorem Ag_system_d.small_below_rank_l {ω κ δ X ρ : M.Domain} {p : Ag_forcin
     (rank : Rk_d I s.A ρ) : M.mem κ ρ := by
   obtain_dep ⟨W,hW,sub,_⟩ := rank
   have hQ := sub p.Q ((s.source.alphabet p.Q).mpr (Or.inr s.source.full))
-  exact ZF.v_ordinal_height_l hZF hW ordinal (p.small_rank_l hZF hw hW hQ)
+  balance [ZF.v_ordinal_height_l, p.small_rank_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

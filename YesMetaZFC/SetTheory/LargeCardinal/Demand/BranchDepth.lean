@@ -198,7 +198,7 @@ set_predicate Td_edge_native_d / td_edge_m (g:10 x s t) in M using hZF, hZF.1 sa
 
 theorem td_edge_sat_l {d} (ρ : Env M d) (g : Fin 10 → Term d) (x s t : Term d) :
     Formula.satisfies ρ (td_edge_m g x s t) ↔ Td_edge_d hZF (fun i => (g i).eval ρ) (x.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  exact td_edge_read_l hZF ρ g x s t
+  balance [td_edge_read_l]
 
 theorem Td_edge_d.read_l {g : Fin 10 → M.Domain} {x s t : M.Domain} {v w : Fin 66 → M.Domain}
     (h : Td_edge_d hZF g x s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
@@ -427,7 +427,7 @@ theorem Td_run_d.span_l (run : Td_run_d hZF g X K r a f H)
       have sub : M.MemberSubset j (v 6) := by
         intro z hz
         rcases (succ z).mp hz with hz | eq
-        · exact old.tree.diagram.order.ordinal.transitive n bound z hz
+        · balance [old.tree.diagram.order.ordinal.transitive]
         · exact (hZF.1.eq_of_same_members z n eq).symm ▸ bound
       have jm : M.mem j (w 5) := Structure.IsOrdinal.mem_of_properSubset hZF.1
         (KP.successor_isOrdinal (ZF.modelsKP hZF) (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) succ)
@@ -436,7 +436,7 @@ theorem Td_run_d.span_l (run : Td_run_d hZF g X K r a f H)
           KP.mem_irrefl_d (ZF.modelsKP hZF) (v 6) (sub (v 6) ((eq (v 6)).mpr e.1.predecessor_mem))⟩
         (KP.difference_exists_d (ZF.modelsKP hZF) j (w 5))
       exact eq ▸ (e'.1 j).mpr (Or.inl jm)
-  exact all i (run.recursion.1.bound_l hs).1 s m hs coord
+  balance [all, (run.recursion.1.bound_l hs).1]
 
 theorem Td_run_d.frames_l (run : Td_run_d hZF g X K r a f H) :
     It_frames_d hZF td_frame_idx_d (g 0) (g 1) X H := by
@@ -616,7 +616,7 @@ theorem Td_run_d.archive_outside_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     exact KP.mem_irrefl_d (ZF.modelsKP hZF) (v₀ 6) ((index.trans (congrFun coords 6)) ▸ inside)
   · have hin : M.mem row.i (v 6) := (run.mono_l hZF em first hs code₀ code).1 row.i inside
     rw [index] at hin
-    exact KP.mem_irrefl_d (ZF.modelsKP hZF) (v 6) hin
+    balance [KP.mem_irrefl_d, ZF.modelsKP, v]
   · exact empty m me
 
 theorem Td_run_d.archive_node_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
@@ -624,7 +624,7 @@ theorem Td_run_d.archive_node_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     (tuple : Rt_tuple_d row.values_d p) : Rd_entry_d row.i row.c (U 1) := by
   obtain_dep ⟨q,pair,hq⟩ := entry
   obtain_dep ⟨v,i,s,hs,code,hq⟩ := (u.columns 5 q).mp hq
-  exact u.entry_l hZF hs code 1 ((run.read_l hZF hs code).links m p row ⟨q,pair,hq⟩ tuple).1
+  balance [u.entry_l, ((run.read_l hZF hs code).links m p row ⟨q,pair,hq⟩ tuple).1]
 
 theorem Td_run_d.archive_index_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
     {m n p q : M.Domain} (left right : Td_archive_row_d M.Domain)
@@ -955,7 +955,7 @@ theorem Td_run_d.branch_rows_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_
     have eq := (run.archive_unique_l hZF u new right entryN entryR cn cs (newy.trans ey.symm)).2
     have en := Td_archive_row_d.eq_l (rt_tuple_inj_l cn (eq.symm ▸ cs))
     subst new
-    have ek : k = x := pred.unique_l hZF u.tree.diagram.order (adjacent i j x y succ ix jy) (branch.subset _ (jf.bound_l jy).2)
+    have ek : k = x := by balance [pred.unique_l, adjacent, branch.subset, (jf.bound_l jy).2, u.tree.diagram.order]
     obtain_dep ⟨map,edge,choice⟩ := parent
     rcases choice with ⟨reset,_⟩ | ⟨l,p,old,_,oldEntry,co,index,depth,table,growth⟩
     · exact (not_even i x ix (ek ▸ reset.symm ▸ ev)).elim
@@ -1016,7 +1016,7 @@ theorem Td_run_d.branch_depth_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
   have hw := u.tree.omega
   have decode i r (ir : Rd_entry_d i r F) : ∃ row : Td_archive_row_d M.Domain, Rt_tuple_d row.values_d r := by
     obtain_dep ⟨_,_,m,entry,_⟩ := rows.records i r ir
-    exact run.archive_decode_l hZF u entry
+    balance [run.archive_decode_l]
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   let ρ : Env M 2 := ⟨fun i => [F,base.depth].get i,fun _ => F⟩
   let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪

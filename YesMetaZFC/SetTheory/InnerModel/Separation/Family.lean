@@ -93,7 +93,7 @@ theorem rt_pair_hull_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
   refine ⟨V, hVC, ?_, old, fun a b p ha hb hp => (hV p).mpr (Or.inr ((hP p).mpr ⟨a, b, ha, hb, hp⟩))⟩
   intro p hp x hx
   rcases (hV p).mp hp with hp | hp
-  · exact old x (hu p hp x hx)
+  · balance [old, hu]
   · obtain_dep ⟨a, b, ha, hb, hp⟩ := (hP p).mp hp
     exact old x (((hp x).mp hx).elim (fun h => h ▸ ha) (fun h => h ▸ hb))
 

@@ -171,8 +171,7 @@ theorem Tg_context_d.round_regular_l {μ K R : M.Domain}
   -- 武丁公式的 ω 与当前记录的 ω 由最小归纳集唯一性识别。
   have omega := (Formula.satisfies_isOmega_iff ..).mp omega
   obtain_dep ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ρs (.bound 2)).mp woodin
-  have eqω := ext.eq_of_same_members w (ρ.bound 16)
-    (fun x => ⟨omega'.2 (ρ.bound 16) omega.1 x, omega.2 w omega'.1 x⟩)
+  have eqω := omega'.eq_l ext omega
   have cardC : Formula.satisfies ρ (sc_inaccessible_m (.bound 16) (.bound 18)) := by
     simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_isRegularCardinal_iff J ext, Formula.satisfies_isStrongLimitCardinal_iff J ext]

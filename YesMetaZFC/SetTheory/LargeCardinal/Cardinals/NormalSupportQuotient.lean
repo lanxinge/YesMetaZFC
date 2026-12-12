@@ -34,7 +34,7 @@ theorem nm_cmp_comp_l {ω κ ℓ U S G X L K B t u v : M.Domain} (hw : M.IsOmega
   obtain_dep ⟨H,hH,pr⟩ := left
   obtain_dep ⟨J,hJ,qr⟩ := right
   obtain_dep ⟨C,hC,ch,cj⟩ := measure.ultra.1.2.2.2 H J hH hJ
-  apply nm_cmp_of_samples_l Z hw hκ hℓ measure space funs ht hv
+  refine_balance [nm_cmp_of_samples_l]
   intro A hA
   obtain_dep ⟨D,hD,dc,da⟩ := measure.ultra.1.2.2.2 C A hC hA
   let row : Fin 3 → M.Domain := fun i => [t,u,v].get i

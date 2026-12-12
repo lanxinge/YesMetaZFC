@@ -71,10 +71,9 @@ theorem cr_rank_reals_l (hE : E.Models ZF)
     let hK := ZF.modelsKP (ZFC.models_zf_l model)
     have h := (baire_sat_l (kp_pair_l hK) model.1 ν (.bound 0) (.bound 1)).mp moved
     exact ⟨h.1,fun x => (h.2 x).trans ⟨fn0_of_function_l hK,fn0_function_l hK⟩⟩
-  have ew := image_omega_l (hEN := hE.1) e inj full Z (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP hE)) h.omega
-    (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
-  have eq : v = e ω := rt_omega_eq_l td nd (ZF.modelsKP hE) ew v₀
-    (localReal.1.isOrdinal (ZF.modelsKP (ZFC.models_zf_l model))) localReal.1
+  have ew := image_omega_kp_l e inj full Z (ZF.modelsKP hE) h.omega
+  have eq : v = e ω := by
+    balance [rt_omega_eq_l, ZF.modelsKP, localReal.1.isOrdinal, ZFC.models_zf_l, localReal.1]
   refine_pack ⟨A,w,r,iw,source,eq ▸ wv,rA,?_,?_⟩
   · intro x
     refine ⟨fun hx => ?_,fun ⟨hx,fn⟩ => ?_⟩

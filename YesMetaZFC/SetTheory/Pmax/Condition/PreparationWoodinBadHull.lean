@@ -130,9 +130,7 @@ theorem co_lcoll_woodin_bad_catalog_l
   have cat₀ : Forces_d M B R B co_bad_catalog_s.code.erase θ b :=
     (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.code.erase
       co_bad_catalog_s.code.closed ρ θ (fun _ => rfl) b).mp cat
-  have down : Forces_d D B₀ R₀ B₀ co_bad_catalog_s.code.erase σ b₀ :=
-    co_bad_rank_force_l CM hw wη rη sη rank nx ZX (B := B₀) (R := R₀)
-      (z := B₀) (b := b₀) O bB bn σ names cw cat₀
+  have down : Forces_d D B₀ R₀ B₀ co_bad_catalog_s.code.erase σ b₀ := by balance [co_bad_rank_force_l]
   have move : Forces_d E C₀ U₀ C₀ co_bad_catalog_s.code.erase ξ t :=
     (co_woodin_force_l Z hw strong nx ny (P := B₀) (T := R₀) (z := B₀) (p := b₀)
       (Q := C₀) (U := U₀) (w := C₀) (q := t) eC eU eC eb co_bad_catalog_s.code.erase

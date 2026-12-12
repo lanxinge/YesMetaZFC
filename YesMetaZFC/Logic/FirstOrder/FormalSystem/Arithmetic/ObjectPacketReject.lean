@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectPacketToken
 
 section _merged_0_ObjectPacketTree
@@ -37,7 +38,7 @@ theorem tree_rule_accept (tag : Nat) (children : List Tree) (tail : Nat)
   have hPayload : payload ≤ root := Nat.le_trans (token_tail_le tag payload) hOut
   have hCount : children.length ≤ root := Nat.le_trans (token_number_le _ _) hPayload
   have hMid : mid ≤ root := Nat.le_trans (token_tail_le _ _) hPayload
-  have h := Acceptance.of_rule (rules := rules) treeRule (by simp [rules])
+  have h := Acceptance.of_rule (rules := rules) treeRule (by table_mem)
     (fun i : Fin 7 => [tag, forestCode children, tail, output, children.length, mid, payload][i])
     (by
       change ∀ i : Fin 7, [tag, forestCode children, tail, output, children.length, mid, payload][i] ≤ root
@@ -60,7 +61,7 @@ theorem tree_rule_accept (tag : Nat) (children : List Tree) (tail : Nat)
   exact h
 
 theorem forest_nil_accept (tail : Nat) : Acceptance rules (nodeValue 4 [forestCode [] , 0, tail, tail]) :=
-  accept_head forestNil (by simp [rules]) (fun _ => tail) (by decide)
+  accept_head forestNil (by table_mem) (fun _ => tail) (by decide)
     (by intro guard h; exact False.elim (List.not_mem_nil h))
     (by intro premise h; exact False.elim (List.not_mem_nil h))
 
@@ -78,7 +79,7 @@ theorem forest_cons_accept (head : Tree) (rest : List Tree) (tail : Nat)
   have hTail : tail ≤ root := field_le 4 (by simp)
   have hOut : output ≤ root := field_le 4 (by simp)
   have hMid : mid ≤ root := Nat.le_trans (tree_tail_le head mid) hOut
-  have h := Acceptance.of_rule (rules := rules) forestCons (by simp [rules])
+  have h := Acceptance.of_rule (rules := rules) forestCons (by table_mem)
     (fun i : Fin 6 => [treeValue head, forestCode rest, rest.length, tail, output, mid][i])
     (by
       change ∀ i : Fin 6, [treeValue head, forestCode rest, rest.length, tail, output, mid][i] ≤ root
@@ -102,7 +103,7 @@ mutual
 theorem tree_accept (input : Tree) (tail : Nat) :
     Acceptance rules (nodeValue 3 [treeValue input, tail, tree input tail]) := by
   cases input with
-  | node tag children => exact tree_rule_accept tag children tail (forest_accept children tail)
+  | node tag children => balance [tree_rule_accept, forest_accept]
 termination_by sizeOf input
 
 theorem forest_accept (input : List Tree) (tail : Nat) :
@@ -110,7 +111,7 @@ theorem forest_accept (input : List Tree) (tail : Nat) :
   cases input with
   | nil => exact forest_nil_accept tail
   | cons head rest =>
-    exact forest_cons_accept head rest tail (forest_accept rest tail) (tree_accept head (forest rest tail))
+    balance [forest_cons_accept, (forest_accept rest tail), (tree_accept head (forest rest tail))]
 termination_by sizeOf input
 end
 
@@ -151,11 +152,11 @@ theorem tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail �
         rw [tree_node, hData.1, h.2.1, h.2.2, ← hForest.1, hForest.2, hToken]
         exact hGood
       · refine ⟨node (n := 7) 2 [.var 4, .var 5, .var 6] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-        exact token_reject _ _ _ hToken
+        balance [token_reject]
     · refine ⟨node (n := 7) 4 [.var 1, .var 4, .var 2, .var 5] , List.mem_cons_self, ?_⟩
       change Rejection rules (nodeValue 4 [values 1, values 4, values 2, values 5])
       rw [← hData.2]
-      exact forest_reject children _ _ _ hForest
+      balance [forest_reject]
 termination_by sizeOf input
 
 theorem forest_reject (input : List Tree) (count tail output : Nat)
@@ -205,7 +206,7 @@ theorem forest_reject (input : List Tree) (count tail output : Nat)
       · refine ⟨node (n := 6) 4 [.var 1, .var 2, .var 3, .var 5] , List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 4 [values 1, values 2, values 3, values 5])
         rw [← hData.2]
-        exact forest_reject rest _ _ _ hRest
+        balance [forest_reject]
 termination_by sizeOf input
 end
 

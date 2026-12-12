@@ -143,7 +143,7 @@ theorem Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G H 
       exact ⟨u,tag,(rr u y).mpr ⟨uA,(value jf ji id sm term uA tag).mpr xy⟩⟩
     · rintro ⟨u,tag,uy⟩
       obtain_dep ⟨uA,hy⟩ := (rr u y).mp uy
-      exact (value jf ji id sm term uA tag).mp hy
+      balance [Iff.mp _ hy, value]
   obtain_dep ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
     obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
     exact ⟨g,project jf ji id sm.1 term hi⟩)

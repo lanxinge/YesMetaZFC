@@ -130,7 +130,7 @@ theorem bounded_forall_numeral_intro
     Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall set_levy_bound
         (numₘ(bound)) body := by
-  apply bounded_forall_intro (bound := numₘ(bound)) (body := body)
+  refine_balance [bounded_forall_intro]
   let finiteBound : SetOpenTerm free := numₘ(bound)
   let point : SetOpenTerm (SetSort.set :: free) :=
     FreshVariable.newest (σ := signature) (free := free) SetSort.set
@@ -223,9 +223,7 @@ theorem bounded_forall_elim
             (.bvar .here) (bound.weakenBound SetSort.set)) := by
     rw [instantiate_top_membership]
     exact hBound
-  have hAt := FirstOrder.Derives.forall_elim
-    (term := witness) hForall
-  exact FirstOrder.Derives.imp_elim hAt hBoundAt
+  balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.forall_elim (term := witness)]
 
 /-- 有界存在的成员 guard 与主体合取。 -/
 noncomputable def bounded_exists_body

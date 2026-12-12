@@ -105,8 +105,7 @@ theorem Cl_e1_input_d.club_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π : M.Dom
   let ζ := submodel_env_l F ξ
   let φ := cl_e1_input_m (.bound (0 : Fin 16)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)
-  have fc : φ.FreeClosed := cl_e1_input_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  have fc : φ.FreeClosed := by balance [cl_e1_input_m_freeClosed, Eq.refl]
   have tr := submodel_formula_l F elem CM.1 ext (n := 16)
   have in₁ := (cl_e1_input_sat_l ZN ξ ..).mp ((tr φ fc ξ).mpr ((cl_e1_input_sat_l Z ζ ..).mpr in₀))
   have wfN : WellFounded N.mem := InvImage.wf (fun x : N.Domain => x.val) wf

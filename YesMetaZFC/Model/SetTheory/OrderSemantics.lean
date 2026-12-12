@@ -77,7 +77,7 @@ theorem mem_well_order_sat_iff_d
     refine ⟨⟨hIrrefl, hTrans, ?_⟩, ?_⟩
     · simpa [Structure.SameMembers] using! hCompare
     · rintro subset hSubset ⟨value, hValue⟩
-      exact hLeast subset hSubset value hValue
+      balance [hLeast subset hSubset]
   · rintro ⟨⟨hIrrefl, hTrans, hCompare⟩, hLeast⟩
     refine ⟨hIrrefl, hTrans, ?_, ?_⟩
     · simpa [Structure.SameMembers] using! hCompare

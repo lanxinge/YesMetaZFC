@@ -231,10 +231,7 @@ theorem eq_of_restriction_eq_of_last
       ℳ.PairMember 𝕀 previous lastValue first) (hSecondLast :
       ℳ.PairMember 𝕀 previous lastValue second) :
     first = second := by
-  have hLengthEq : firstLength = secondLength := by
-    apply hExt.eq_of_same_members
-    intro member
-    rw [hFirstLength member, hSecondLength member]
+  have hLengthEq : firstLength = secondLength := hExt.eq_of_spec_l hFirstLength hSecondLength
   subst secondLength
   apply hFirst.2.1.1.eq_of_pairMember_iff hExt hSecond.2.1.1
   intro input output
@@ -269,12 +266,8 @@ theorem eq_of_restriction_eq_of_last
       subst output
       exact hRightLast
   constructor
-  · exact transfer hFirst hSecond
-      hFirstRestriction hSecondRestriction hRestrictionEq
-      hFirstLast hSecondLast
-  · exact transfer hSecond hFirst
-      hSecondRestriction hFirstRestriction hRestrictionEq.symm
-      hSecondLast hFirstLast
+  · balance [transfer]
+  · balance [transfer, hRestrictionEq.symm]
 end IsSequenceOfLength
 namespace IsRecursiveSequence
 /-- 递归序列限制到任意较小序数后仍是递归序列。 -/
@@ -466,7 +459,7 @@ theorem eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
       ℳ.mem index bound := by
     rcases hCurrentWithin with hEq | hCurrent
     · simpa [hEq] using hIndex
-    · exact hBound.transitive current hCurrent index hIndex
+    · balance [hBound.transitive]
   have transfer {first second : ℳ.Domain} (hFirst :
         ℳ.IsRecursiveSequenceIn 𝕀
           operator first current target) (hSecond :
@@ -850,7 +843,7 @@ theorem recursiveSequenceIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTh
         Structure.IsRecursiveSequenceIn.eq_of_predecessor_uniqueness
           hZF.1 hBound hCurrentWithinBound hOperator
           hFirst hSecond hPrevious
-  exact hProperty left right hLeft hRight
+  balance [hProperty left]
 /-- ZF 中，固定目标集内的递归值在每个严格小于上界的序数处唯一。 -/
 theorem recursionValueIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -908,7 +901,7 @@ theorem recursiveSequence_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
       exact
         Structure.IsRecursiveSequence.eq_of_predecessor_uniqueness
           hZF.1 hOperator hFirst hSecond hPrevious
-  exact hProperty left right hLeft hRight
+  balance [hProperty left]
 /-- ZF 中，超限递归关系在每个序数处至多有一个值。 -/
 theorem recursionValue_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -1075,8 +1068,7 @@ theorem recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Mod
     · intro hOutputPrior
       have hInput : ℳ.mem input index := (hPrior.1.2.2.1 input).mpr
           ⟨output, hOutputPrior⟩
-      have hInputCurrent : ℳ.mem input current :=
-        hCurrent.transitive index hIndex input hInput
+      have hInputCurrent : ℳ.mem input current := by balance [hCurrent.transitive]
       have hInputValue :=
         hPrior.recursionValue_of_pairMember hInput hOutputPrior
       exact
@@ -1279,8 +1271,7 @@ theorem recursiveSequence_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Model
     constructor
     · intro hOutputPrior
       have hInput : ℳ.mem input index := (hPrior.1.2.2 input).mpr ⟨output, hOutputPrior⟩
-      have hInputOrdinal : ℳ.mem input α :=
-        hα.transitive index hIndex input hInput
+      have hInputOrdinal : ℳ.mem input α := by balance [hα.transitive]
       have hInputValue :=
         hPrior.recursionValue_of_pairMember hInput hOutputPrior
       exact
@@ -1352,15 +1343,11 @@ theorem transfiniteRecursion_isClassFunctionOnOrdinals
       hOperator hα with
     ⟨value, hValue⟩
   refine ⟨value, ?_, ?_⟩
-  · exact (Definitional.Project.Formula.denote_transfiniteRecursion_iff
-        𝕀 hZF.1 env operator α value).mpr
-        hValue
+  · balance [Iff.mpr, Definitional.Project.Formula.denote_transfiniteRecursion_iff, hZF.1]
   · intro other hOther
     apply recursionValue_unique hZF 𝕀 env operator
       hOperator
-    · exact (Definitional.Project.Formula.denote_transfiniteRecursion_iff
-          𝕀 hZF.1 env operator α other).mp
-          hOther
+    · balance [Iff.mp, Definitional.Project.Formula.denote_transfiniteRecursion_iff, hZF.1]
     · exact hValue
 end ZF
 end SetTheory

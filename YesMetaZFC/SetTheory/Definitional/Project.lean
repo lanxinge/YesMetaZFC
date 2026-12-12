@@ -136,9 +136,8 @@ theorem satisfies_rename
     {ℳ : Structure.{v}} {sourceDepth targetDepth : Nat} (env : Env ℳ targetDepth) (indexMap : Fin sourceDepth → Fin targetDepth)
     (formula : Formula 1 sourceDepth) :
     satisfies env (formula.rename indexMap) ↔
-      satisfies (Env.reindex env indexMap) formula :=
-  Definitional.Semantics.satisfies_rename
-    Semantics.interpretation env indexMap formula
+      satisfies (Env.reindex env indexMap) formula := by
+  balance [Definitional.Semantics.satisfies_rename]
 @[simp]
 theorem satisfies_bind
     {ℳ : Structure.{v}} {sourceDepth targetDepth : Nat} (env : Env ℳ targetDepth) (substitution : Fin sourceDepth → Term targetDepth)

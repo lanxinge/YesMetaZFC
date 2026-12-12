@@ -54,8 +54,7 @@ theorem nonstandard_proof_m (hM : Theory.Models M theory) {φ : Sentence ℒ}
   let ψ := embed_m φ
   have hs : ¬ Derives intrinsic_zfc_theory [] ψ := fun h => hd ((derives_iff_m φ).mp h)
   have hb' := (PureRosser.translate_truth_iff hM (ReducedProvability.provable ψ)).mp hb
-  exact nonstandard_code_m ReducedProofPresentation.presentation
-    (N := (E hM).model) (PureZFCModels.models hM) (ψ := ψ) hs hb'
+  balance [nonstandard_code_m, PureZFCModels.models]
 
 /-- 良基小图商本身满足 ZFC 加对象句子 Con(ZFC)。 -/
 theorem sg_models_con_m :

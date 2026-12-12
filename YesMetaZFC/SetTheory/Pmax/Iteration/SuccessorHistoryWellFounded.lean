@@ -150,7 +150,7 @@ theorem il_lifted_precipitous_l {ω z κ J V c m D d N R S P i q b C T w k j : M
   dsimp only
   have root := (il_cut_precipitous_l Z sub mN cut wD kD jD pN kpD kpN budget wm wk).mp prec
   have map := h.1.elementary z i q c N R b C T zi h.2.2.1.1 bi sub.source dst
-  exact il_native_precipitous_image_l Z hw sub.source dst map kpN ww kk jj root
+  balance [il_native_precipitous_image_l, sub.source]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PrecipitousHistory
@@ -227,7 +227,7 @@ theorem il_lifted_successor_wf_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 �
   have target := (archive.arrow_l Z).1
   have good := il_archived_successor_wf_l Z hw src kp weak th rank wω ideal prec pre mq kζ jJ archive target wf
   have eb := h.1.model_function.2 i b' b ib' ib
-  exact il_row_wf_l Z target dst eb.symm good
+  balance [il_row_wf_l, eb.symm]
 
 /-- 一旦某大行是首个外部不良基行，它在原序数史中只能位于极限。 -/
 theorem il_lifted_first_bad_limit_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 → M.Domain}

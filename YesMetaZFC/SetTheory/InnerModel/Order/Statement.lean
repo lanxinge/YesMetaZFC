@@ -80,7 +80,7 @@ theorem js_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d 
   constructor
   · intro h g; rcases g with he | g
     · subst y; exact js_irrefl_l hM x h
-    · exact js_irrefl_l hM x (js_trans_l hM h g)
+    · balance [js_irrefl_l, js_trans_l]
   · intro hn
     exact (js_compare_l hM hx hy).elim (fun h => (hn (Or.inl h)).elim)
       (fun h => h.elim id (fun h => (hn (Or.inr h)).elim))
@@ -94,7 +94,7 @@ theorem jh_local_delta1_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal
   constructor
   · intro hxy g; rcases g with he | g
     · subst y; exact js_irrefl_l hM x.val hxy
-    · exact js_irrefl_l hM x.val (js_trans_l hM hxy g)
+    · balance [js_irrefl_l, js_trans_l]
   · intro hn
     rcases js_compare_l hM ⟨a, C, ⟨ha, h⟩, x.property⟩ ⟨a, C, ⟨ha, h⟩, y.property⟩ with he | hxy | hyx
     · exact (hn (Or.inl (Subtype.ext he))).elim

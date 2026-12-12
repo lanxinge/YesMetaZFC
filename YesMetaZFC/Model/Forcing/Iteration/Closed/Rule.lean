@@ -43,7 +43,7 @@ theorem row_iteration_cl_next_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω
     have heB := h.1.conditions.2.1.2 α B' B ((hF.2 α B').mp hB').2 hB
     have heR := h.1.relations.2.1.2 α R' R ((hG.2 α R').mp hR').2 hR
     subst B' R'
-    exact row_cl_next_l hZFC (h.1.stages α B R hB hR) hNext (h.1.stages β D V hD hV).order hT hω hw hc
+    balance [row_cl_next_l, h.1.stages, (h.1.stages β D V hD hV).order]
   · exact (successor_not_union_l hα hβ hl.sup).elim
 
 end YesMetaZFC.Model.Forcing.Internal

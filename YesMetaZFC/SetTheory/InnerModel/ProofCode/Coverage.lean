@@ -64,7 +64,7 @@ theorem pc_jh_cover_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsOrdinal a) 
     · exact (hψ d).mp (ih d hd) (hb.mem hd) A hA t ht
     · obtain_dep ⟨c, _, _, hc⟩ := pc_leaf_exists_l hM (hb.mem hd) hA
       exact (hKP.1.eq_of_same_members t A he).symm ▸ (show Pc_coded_d A from ⟨c, hc⟩)
-  exact pc_rd_iter_l hM cover hz x hx
+  balance [pc_rd_iter_l]
 
 theorem pc_eval_in_l_l (hM : M.Models KPi) {c x : M.Domain} (hx : Pc_eval_d c x) : L_d x := by
   obtain ⟨h, hx⟩ := hx
@@ -84,7 +84,7 @@ theorem pc_eval_in_l_l (hM : M.Models KPi) {c x : M.Domain} (hx : Pc_eval_d c x)
     exact (hψ m).mp (ih m hm) d y ⟨T, F, hf, hy⟩
   rcases (hf.at_l hx).2.2.2.2 with ⟨a, _, _, ha, W, _, hw⟩ | ⟨k, a, _, b, _, d, _, u, _, v, _, w, _, _, ha, hb, hd, hx⟩
   · exact l_layer_l hM ⟨ha, (pc_jh_value_l a x).mp ⟨W, hw⟩⟩
-  · exact l_closed_l hM k (child ha) (child hb) (child hd) hx
+  · balance [l_closed_l, child]
 
 theorem pc_coded_iff_l (hM : M.Models KPi) (x : M.Domain) : Pc_coded_d x ↔ L_d x :=
   ⟨fun ⟨_, h⟩ => pc_eval_in_l_l hM h, fun ⟨_, _, ha, hx⟩ => pc_jh_cover_l hM ha.1 ha.2 x hx⟩

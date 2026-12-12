@@ -42,6 +42,6 @@ theorem KP.v_ordinal_height_l {δ U κ : M.Domain}
   obtain_dep ⟨β,hβ,W,hW,edge,sub⟩ := (cert κ).2.2.2.mp member
   have bound : M.MemberSubset κ β := fun x hx =>
     (read β).mp (all β hβ) W hW x (trans κ member x hx) edge (ordinal.mem hx) (sub x hx)
-  exact ordinal_down_l hKP ordinal height bound hβ
+  balance [ordinal_down_l]
 
 end YesMetaZFC.SetTheory

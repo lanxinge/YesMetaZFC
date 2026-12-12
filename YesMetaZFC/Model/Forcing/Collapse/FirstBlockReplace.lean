@@ -47,7 +47,7 @@ theorem fr_order_l {n p q x y : M.Domain}
     by_cases hi : M.mem i n
     · obtain_dep ⟨t,it,st⟩ := front i s ((yq.2 i s).mpr ⟨hi,is⟩)
       exact ⟨t,((xp.2 i t).mp it).2,st⟩
-    · exact tail i s hi is
+    · balance [tail]
 
 theorem fr_join_tail_l {n p q x : M.Domain}
     (hx : M.IsDomainOf I n x) (j : Ft_join_d n x p q) :

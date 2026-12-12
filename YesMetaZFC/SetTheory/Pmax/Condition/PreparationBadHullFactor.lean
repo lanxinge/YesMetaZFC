@@ -41,8 +41,7 @@ theorem co_bad_catalog_values_l (CM : M.Models ZFC) {ω κ V B R z b : M.Domain}
     Fin.cases ns (Fin.cases nw (Fin.cases nk (Fin.cases nμ.1 (fun _ => nν))))
   have fs := co_bad_recipe_force_l Z O nμ recipe hn bB bz
   obtain_dep ⟨D',vD'⟩ := name_value_l (R := R) (z := z) (U := G) ns
-  have d' : Co_bad_catalog_d IE (e ω) (e κ) H A D' :=
-    co_bad_recipe_value_l Z O g nμ recipe (ev _ _ cw) (ev _ _ ck) vH vν vD'
+  have d' : Co_bad_catalog_d IE (e ω) (e κ) H A D' := by balance [co_bad_recipe_value_l, ev]
   have eq : D' = D := CE.1.eq_of_same_members _ _ (fun x => (d' x).trans (d x).symm)
   exact_pack ⟨w,k,μ,s,cw,ck,nμ,vH,eq ▸ vD',fs,recipe⟩
 

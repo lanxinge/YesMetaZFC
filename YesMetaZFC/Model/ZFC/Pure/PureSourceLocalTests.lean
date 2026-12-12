@@ -26,17 +26,17 @@ theorem logical : UnaryAgreement h𝒩 (ObjectLogicalAxiom.localTest C S hSucces
   intro query hq
   obtain ⟨q, _, rfl⟩ := List.mem_map.mp hq
   cases q.1 with
-  | false => exact horn_localTest h𝒩 C S hPower hInfinity ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank ObjectFormulaSyntax.descending
-  | true => exact horn_localTest h𝒩 C S hPower hInfinity ObjectSyntaxTransform.rules ObjectSyntaxTransform.rank ObjectSyntaxTransform.descending
+  | false => balance [horn_localTest, ObjectFormulaSyntax.rank, ObjectFormulaSyntax.descending]
+  | true => balance [horn_localTest, ObjectSyntaxTransform.rank, ObjectSyntaxTransform.descending]
 
 theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition)
     (kind : ObjectProofNode.Kind) :
     UnaryAgreement h𝒩 (ObjectProofNode.queryTest C S hSuccessor hPower hInfinity test kind).condition := by
   cases kind with
-  | projection => exact horn_localTest h𝒩 C S hPower hInfinity ObjectProjection.rules ObjectProjection.rank ObjectProjection.descending
-  | «syntax» => exact horn_localTest h𝒩 C S hPower hInfinity ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank ObjectFormulaSyntax.descending
-  | transform => exact horn_localTest h𝒩 C S hPower hInfinity ObjectSyntaxTransform.rules ObjectSyntaxTransform.rank ObjectSyntaxTransform.descending
-  | logical => exact logical h𝒩 C S hSuccessor hPower hInfinity
+  | projection => balance [horn_localTest, ObjectProjection.rank, ObjectProjection.descending]
+  | «syntax» => balance [horn_localTest, ObjectFormulaSyntax.rank, ObjectFormulaSyntax.descending]
+  | transform => balance [horn_localTest, ObjectSyntaxTransform.rank, ObjectSyntaxTransform.descending]
+  | logical => balance [logical]
   | «axiom» => exact hTest
 
 theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition) :
@@ -46,7 +46,7 @@ theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h�
   obtain ⟨shape, _, rfl⟩ := List.mem_map.mp hr
   intro q hq
   obtain ⟨query, _, rfl⟩ := List.mem_map.mp hq
-  exact PureSourceLocalTests.query h𝒩 C S hSuccessor hPower hInfinity test hTest query.1
+  balance [PureSourceLocalTests.query]
 
 theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition) :
     UnaryAgreement h𝒩 (ObjectProofRow.localTest C S hSuccessor hPower hInfinity test).condition := by
@@ -61,7 +61,7 @@ theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h�
   · intro query hq
     simp only [ObjectProofRow.zeroTagRule, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl
-    · exact horn_localTest h𝒩 C S hPower hInfinity ObjectProjection.rules ObjectProjection.rank ObjectProjection.descending
+    · balance [horn_localTest, ObjectProjection.rank, ObjectProjection.descending]
     · exact hTest
   · intro query hq
     cases hq
@@ -97,7 +97,7 @@ theorem codeProof_agreement {code conclusion : 𝒩.Carrier .set}
     change PureSourceCoding.node 𝒩 1 [code, conclusion] = PureSourceCoding.node (canonical h𝒩) 1 [code, conclusion]
     exact PureSourceCoding.node_agrees h𝒩 1 (by simp [hCode, hConclusion])
   · intro trace _ row _ hRow
-    exact row_agrees h𝒩 hRow trace
+    balance [row_agrees]
 
 theorem provableCode_agreement {conclusion : 𝒩.Carrier .set}
     (hConclusion : mem 𝒩 conclusion (w 𝒩)) :
@@ -113,6 +113,6 @@ theorem provableCode_agreement {conclusion : 𝒩.Carrier .set}
 theorem proof_agreement (formula : SetSentence) : PureNaturalRosserAgreement.ProofAgreement h𝒩 formula := by
   apply PureNaturalRosserAgreement.proof_agreement_of_rows h𝒩 formula
   intro trace _ row _ hRow
-  exact row_agrees h𝒩 hRow trace
+  balance [row_agrees]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceLocalTests

@@ -83,7 +83,7 @@ theorem witness_sequences
   have hCertificates :=
     P.sequence_inversion.nat_unique certificates certificateCode tokens
       hCertificateCondition hCertificateCode
-  exact FirstOrder.Derives.conj_intro hSequence hCertificates
+  balance [FirstOrder.Derives.conj_intro]
 
 end StructuredWitness
 end ProofT

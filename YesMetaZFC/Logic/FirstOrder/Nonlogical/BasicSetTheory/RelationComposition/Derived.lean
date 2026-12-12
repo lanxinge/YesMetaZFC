@@ -107,34 +107,18 @@ theorem relation_converse_definition_instance_derives
     (relation candidate : SetOpenTerm free) :
     Γ ⊢ₘ[relation_converse_operator_theory]
       relation_converse_definition_instance relation candidate := by
-  let body : SetOpenFormula [SetSort.set, SetSort.set] :=
-    relation_converse_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := relation_converse_operator_theory) (Γ := Γ)
+    (relation_converse_definition_instance
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons relation VariableSubstitution.empty)
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[relation_converse_operator_theory]
-        Formula.fromSentence relation_converse_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, relation_converse_definition_axiom,
-    relation_converse_definition_instance, relation_converse_spec,
-    relation_converse_member_condition,
-    relation_converse_graph_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+        SetOpenTerm [SetSort.set, SetSort.set]))
+    (.cons candidate (.cons relation .nil))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, relation_converse_definition_instance,
+    relation_converse_spec, relation_converse_member_condition,
+    relation_converse_graph_condition] using hInstance
 
 /-- 关系复合函数符号定义公理可在任意三个集合项处实例化。 -/
 theorem relation_composition_definition_instance_derives
@@ -142,38 +126,20 @@ theorem relation_composition_definition_instance_derives
     (first second candidate : SetOpenTerm free) :
     Γ ⊢ₘ[relation_composition_operator_theory]
       relation_composition_definition_instance first second candidate := by
-  let body : SetOpenFormula
-      [SetSort.set, SetSort.set, SetSort.set] :=
-    relation_composition_definition_instance
+  have hInstance := Metatheory.Derives.forall_close_ax_args_m
+    (T := relation_composition_operator_theory) (Γ := Γ)
+    (relation_composition_definition_instance
       (.fvar (.there (.there .here)) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar (.there .here) :
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
       (.fvar .here :
-        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set])
-  let τ : VariableSubstitution signature
-      [SetSort.set, SetSort.set, SetSort.set] [] free :=
-    VariableSubstitution.cons candidate
-      (VariableSubstitution.cons second
-        (VariableSubstitution.cons first VariableSubstitution.empty))
-  have hClosed :
-      ([] : Context signature []) ⊢ₘ[relation_composition_operator_theory]
-        Formula.fromSentence relation_composition_definition_axiom :=
-    FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
-  have hInstance := Metatheory.Derives.forall_close_elim
-    (Γ := Γ) body τ hClosed
-  simpa [body, τ, relation_composition_definition_axiom,
-    relation_composition_definition_instance,
+        SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
+    (.cons candidate (.cons second (.cons first .nil)))
+    (by exact Or.inl rfl)
+  simpa only [subst_free, relation_composition_definition_instance,
     relation_composition_spec, relation_composition_member_condition,
-    relation_composition_graph_condition, membership_specification,
-    Formula.substituteFree, Substitution.free_map,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.cons, VariableSubstitution.empty,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hInstance
+    relation_composition_graph_condition] using hInstance
 
 /-! ## 点态规格与唯一性 -/
 
@@ -186,18 +152,9 @@ theorem relation_converse_spec_membership_iff
       (element ∈ₘ candidate) ↔ₘ
         relation_converse_member_condition relation element := by
   have hAt := FirstOrder.Derives.forall_elim element hSpec
-  simpa [relation_converse_spec, membership_specification,
-    relation_converse_member_condition,
-    relation_converse_graph_condition,
-    Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hAt
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    relation_converse_spec, relation_converse_member_condition,
+    relation_converse_graph_condition] using hAt
 
 /-- 关系复合规格在任意元素处给出精确成员条件。 -/
 theorem relation_composition_spec_membership_iff
@@ -209,18 +166,9 @@ theorem relation_composition_spec_membership_iff
       (element ∈ₘ candidate) ↔ₘ
         relation_composition_member_condition first second element := by
   have hAt := FirstOrder.Derives.forall_elim element hSpec
-  simpa [relation_composition_spec, membership_specification,
-    relation_composition_member_condition,
-    relation_composition_graph_condition,
-    Formula.instantiateFreeTop, Formula.substituteFree,
-    Substitution.free_map, Substitution.instantiateFreeTop,
-    Formula.substitute, Formula.substituteMapped,
-    Term.substituteMapped, Arguments.substituteMapped,
-    VariableSubstitution.liftFree,
-    VariableSubstitution.instantiateFreeTop,
-    VariableSubstitution.weakenBound,
-    VariableSubstitution.boundId,
-    VariableSubstitution.freeId] using hAt
+  simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
+    relation_composition_spec, relation_composition_member_condition,
+    relation_composition_graph_condition] using hAt
 
 /-- 同一关系的两个关系逆候选必相等。 -/
 theorem relation_converse_unique
@@ -276,10 +224,7 @@ theorem is_relation_converse_term_spec
       is_relation_formula relation :=
     FirstOrder.Derives.assumption List.mem_cons_self
   have hGraph := FirstOrder.Derives.imp_elim hDefinition hRelation
-  exact FirstOrder.Derives.iff_elim_left hGraph
-    (Metatheory.Derives.equality_refl
-      (T := relation_converse_operator_theory) (Γ := Δ)
-      (converseₘ(relation)))
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 在两个关系谓词背景下，规范复合项满足关系复合规格。 -/
 theorem are_relations_composition_term_spec
@@ -300,10 +245,7 @@ theorem are_relations_composition_term_spec
   have hPremise : Δ ⊢ₘ[relation_composition_operator_theory] premise :=
     FirstOrder.Derives.assumption List.mem_cons_self
   have hGraph := FirstOrder.Derives.imp_elim hDefinition hPremise
-  exact FirstOrder.Derives.iff_elim_left hGraph
-    (Metatheory.Derives.equality_refl
-      (T := relation_composition_operator_theory) (Γ := Δ)
-      (second ∘ₘ first))
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl, second]
 
 /-! ## 关系闭包 -/
 
@@ -373,11 +315,9 @@ theorem relation_converse_spec_is_relation
     (relation_converse_spec_subset_product
       (Γ := Δ) relation candidate)
     (FirstOrder.Derives.assumption List.mem_cons_self)
-  have hRelation := FirstOrder.Derives.theory_weaken
-    relation_plane_theory_subset_relation_converse_theory
-    (subset_cartesian_product_is_relation
-      (Γ := Δ) (ranₘ(relation)) (domₘ(relation)) candidate)
-  exact FirstOrder.Derives.imp_elim hRelation hSubset
+  balance [FirstOrder.Derives.imp_elim,
+    FirstOrder.Derives.theory_weaken relation_plane_theory_subset_relation_converse_theory,
+    subset_cartesian_product_is_relation]
 
 /-- 任意满足关系复合规格的候选都是关系。 -/
 theorem relation_composition_spec_is_relation
@@ -394,11 +334,9 @@ theorem relation_composition_spec_is_relation
     (relation_composition_spec_subset_product
       (Γ := Δ) first second candidate)
     (FirstOrder.Derives.assumption List.mem_cons_self)
-  have hRelation := FirstOrder.Derives.theory_weaken
-    relation_plane_theory_subset_relation_composition_theory
-    (subset_cartesian_product_is_relation
-      (Γ := Δ) (domₘ(first)) (ranₘ(second)) candidate)
-  exact FirstOrder.Derives.imp_elim hRelation hSubset
+  balance [FirstOrder.Derives.imp_elim,
+    FirstOrder.Derives.theory_weaken relation_plane_theory_subset_relation_composition_theory,
+    subset_cartesian_product_is_relation]
 
 /-- 关系的规范逆项仍是关系。 -/
 theorem is_relation_converse_is_relation
@@ -416,11 +354,9 @@ theorem is_relation_converse_is_relation
     (FirstOrder.Derives.context_weaken_cons
       (is_relation_converse_term_spec (Γ := Γ) relation))
     hPredicate
-  have hRelation := FirstOrder.Derives.theory_weaken
-    relation_converse_theory_subset_relation_converse_operator_theory
-    (relation_converse_spec_is_relation
-      (Γ := Δ) relation (converseₘ(relation)))
-  exact FirstOrder.Derives.imp_elim hRelation hSpec
+  balance [FirstOrder.Derives.imp_elim,
+    FirstOrder.Derives.theory_weaken relation_converse_theory_subset_relation_converse_operator_theory,
+    relation_converse_spec_is_relation]
 
 /-- 两个关系的规范复合项仍是关系。 -/
 theorem are_relations_composition_is_relation
@@ -440,11 +376,9 @@ theorem are_relations_composition_is_relation
       (are_relations_composition_term_spec
         (Γ := Γ) first second))
     hPremise
-  have hRelation := FirstOrder.Derives.theory_weaken
-    relation_composition_theory_subset_relation_composition_operator_theory
-    (relation_composition_spec_is_relation
-      (Γ := Δ) first second (second ∘ₘ first))
-  exact FirstOrder.Derives.imp_elim hRelation hSpec
+  balance [FirstOrder.Derives.imp_elim,
+    FirstOrder.Derives.theory_weaken relation_composition_theory_subset_relation_composition_operator_theory,
+    relation_composition_spec_is_relation]
 
 end BasicSetTheory
 end Nonlogical

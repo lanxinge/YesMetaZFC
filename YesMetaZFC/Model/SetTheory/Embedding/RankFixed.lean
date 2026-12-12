@@ -210,7 +210,7 @@ theorem Smap_d.ordinal_mem_l {ω c d X R Y S j a : M.Domain} (hω : M.IsOmega ω
   rcases oa.trichotomy hZF.1 ob (KP.difference_exists_d (ZF.modelsKP hZF))
       (KP.intersection_exists_d (ZF.modelsKP hZF) a b) with eq | lt | gt
   · exact (hZF.1.eq_of_same_members a b eq).symm ▸ hb
-  · exact hY b hb a lt
+  · balance [hY]
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) b (sub b gt)).elim
 
 end YesMetaZFC.SetTheory.Internal
@@ -602,6 +602,6 @@ theorem Smap_d.rank_fixed_l {ω c d X R Y S j κ ℓ V : M.Domain}
   intro x hx
   have hxX := hX V hV x hx
   obtain_dep ⟨β, hβ, U, _, hu, bound⟩ := ((cx x hxX).2.2.2).mp hx
-  exact hj.fixed_subset_l hZF hω hX hY mx my (level β hβ U hu) (point β hβ U hu) hxX bound
+  balance [hj.fixed_subset_l, (level β hβ U hu), (point β hβ U hu)]
 
 end YesMetaZFC.SetTheory.Internal

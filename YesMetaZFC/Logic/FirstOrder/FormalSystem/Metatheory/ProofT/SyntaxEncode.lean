@@ -24,12 +24,6 @@ noncomputable def context (free : SetContext) : Tree := leaf free.length
       | here => rfl
       | there entry => simp only [Variable.index, SyntaxDecode.decodeVariable]; rw [ih entry]; rfl
 
-@[simp] theorem function_roundtrip (symbol : FunctionSymbol) :
-    SyntaxDecode.functionSymbols[symbol.ctorIdx]? = some symbol := by cases symbol <;> rfl
-
-@[simp] theorem relation_roundtrip (symbol : RelationSymbol) :
-    SyntaxDecode.relationSymbols[symbol.ctorIdx]? = some symbol := by cases symbol <;> rfl
-
 mutual
 
 noncomputable def term {bound free : SetContext} {sort : SetSort} : Term signature bound free sort → Tree
@@ -48,33 +42,29 @@ end
     term (.fvar entry : Term signature bound free sort) = .node 1 [leaf entry.index] := rfl
 @[simp] theorem term_app {bound free : SetContext} (symbol : FunctionSymbol)
     (args : Arguments signature bound free (signature.funcDomain symbol)) :
-    term (.app symbol args) = .node 2 (leaf symbol.ctorIdx :: argumentsList args) := by
-  cases symbol <;> rfl
+    term (.app symbol args) = .node 2 (leaf symbol.ctorIdx :: argumentsList args) := rfl
 
 noncomputable def arguments {bound free sorts : SetContext} (args : Arguments signature bound free sorts) : Tree :=
   .node 0 (argumentsList args)
+
+/-- 顺序读取一项后，只需在读出的值上继续验证剩余字段。 -/
+theorem read_m {α β : Type} {o : Option α} {a : α} {k : α → Option β} {b : β}
+    (h : o = some a) (next : k a = some b) : o.bind k = some b := by
+  cases h
+  exact next
 
 mutual
 @[simp] theorem term_roundtrip {bound free : SetContext} : (input : SetTerm bound free) →
     SyntaxDecode.term bound free (term input) = some input
   | .bvar entry => by
-      rw [term_bvar, SyntaxDecode.term.eq_def]
-      change (SyntaxDecode.decodeVariable bound entry.index).bind (fun value => some (Term.bvar value)) = some (Term.bvar entry)
-      rw [variable_roundtrip entry]
-      rfl
+      rw [term_bvar]
+      exact read_m (variable_roundtrip entry) rfl
   | .fvar entry => by
-      rw [term_fvar, SyntaxDecode.term.eq_def]
-      change (SyntaxDecode.decodeVariable free entry.index).bind (fun value => some (Term.fvar value)) = some (Term.fvar entry)
-      rw [variable_roundtrip entry]
-      rfl
+      rw [term_fvar]
+      exact read_m (variable_roundtrip entry) rfl
   | .app symbol args => by
-      rw [term_app, SyntaxDecode.term.eq_def]
-      change SyntaxDecode.functionSymbols[symbol.ctorIdx]?.bind
-        (fun f => (SyntaxDecode.argumentsList bound free (signature.funcDomain f) (argumentsList args)).bind (fun value => some ((SyntaxDecode.application f) value))) = some (.app symbol args)
-      rw [function_roundtrip]
-      change (SyntaxDecode.argumentsList bound free (signature.funcDomain symbol) (argumentsList args)).bind (fun value => some ((SyntaxDecode.application symbol) value)) = some (.app symbol args)
-      rw [argumentsList_roundtrip args]
-      cases symbol <;> rfl
+      rw [term_app]
+      balance [read_m, function_roundtrip, argumentsList_roundtrip, Eq.refl]
 
 termination_by input => sizeOf (term input)
 decreasing_by rw [term_app]; simp_wf; omega
@@ -82,15 +72,10 @@ decreasing_by rw [term_app]; simp_wf; omega
 @[simp] theorem argumentsList_roundtrip {bound free : SetContext} :
     {sorts : SetContext} → (args : Arguments signature bound free sorts) →
     SyntaxDecode.argumentsList bound free sorts (argumentsList args) = some args
-  | [] , .nil => by rw [argumentsList, SyntaxDecode.argumentsList.eq_def]
+  | [] , .nil => rfl
   | .set :: _, .cons head tail => by
-      rw [argumentsList, SyntaxDecode.argumentsList.eq_def]
-      change (SyntaxDecode.term bound free (term head)).bind
-        (fun t => (SyntaxDecode.argumentsList bound free _ (argumentsList tail)).bind (fun value => some ((Arguments.cons t) value))) = some (.cons head tail)
-      rw [term_roundtrip head]
-      change (SyntaxDecode.argumentsList bound free _ (argumentsList tail)).bind (fun value => some ((Arguments.cons head) value)) = some (.cons head tail)
-      rw [argumentsList_roundtrip tail]
-      rfl
+      rw [argumentsList]
+      exact read_m (term_roundtrip head) (read_m (argumentsList_roundtrip tail) rfl)
 termination_by _ args => sizeOf (argumentsList args)
 decreasing_by all_goals simp only [argumentsList]; all_goals simp_wf; all_goals omega
 end
@@ -115,73 +100,24 @@ noncomputable def formula {bound free : SetContext} : SetFormula bound free → 
 @[simp] theorem formula_roundtrip {bound free : SetContext} (input : SetFormula bound free) :
     SyntaxDecode.formula bound free (formula input) = some input := by
   induction input with
-  | falsum => rw [formula, leaf, SyntaxDecode.formula.eq_def]; rfl
-  | truth => rw [formula, leaf, SyntaxDecode.formula.eq_def]; rfl
+  | falsum | truth => rw [formula, leaf]; rfl
   | rel symbol args =>
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change SyntaxDecode.relationSymbols[symbol.ctorIdx]?.bind
-        (fun r => (SyntaxDecode.argumentsList _ _ (signature.relDomain r) (argumentsList args)).bind (fun value => some ((Formula.rel r) value))) = some (.rel symbol args)
-      rw [relation_roundtrip]
-      change (SyntaxDecode.argumentsList _ _ _ (argumentsList args)).bind (fun value => some ((Formula.rel symbol) value)) = some (.rel symbol args)
-      rw [argumentsList_roundtrip args]
-      rfl
-  | @equal b f sort left right =>
-      cases sort
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.term b f (term left)).bind (fun l => (SyntaxDecode.term b f (term right)).bind (fun value => some ((Formula.equal l) value))) = some (.equal left right)
-      rw [term_roundtrip]
-      change (SyntaxDecode.term b f (term right)).bind (fun value => some ((Formula.equal left) value)) = some (.equal left right)
-      rw [term_roundtrip right]
-      rfl
-  | neg body ih =>
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula body)).bind (fun value => some (Formula.neg value)) = some (.neg body)
-      rw [ih]
-      rfl
-  | conj left right ihLeft ihRight =>
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula left)).bind
-        (fun l => (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.conj l) value))) = some (.conj left right)
-      rw [ihLeft]
-      change (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.conj left) value)) = some (.conj left right)
-      rw [ihRight]
-      rfl
-  | disj left right ihLeft ihRight =>
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula left)).bind
-        (fun l => (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.disj l) value))) = some (.disj left right)
-      rw [ihLeft]
-      change (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.disj left) value)) = some (.disj left right)
-      rw [ihRight]
-      rfl
-  | imp left right ihLeft ihRight =>
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula left)).bind
-        (fun l => (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.imp l) value))) = some (.imp left right)
-      rw [ihLeft]
-      change (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.imp left) value)) = some (.imp left right)
-      rw [ihRight]
-      rfl
-  | iff left right ihLeft ihRight =>
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula left)).bind
-        (fun l => (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.iff l) value))) = some (.iff left right)
-      rw [ihLeft]
-      change (SyntaxDecode.formula _ _ (formula right)).bind (fun value => some ((Formula.iff left) value)) = some (.iff left right)
-      rw [ihRight]
-      rfl
-  | forallE sort body ih =>
-      cases sort
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula body)).bind (fun value => some ((Formula.forallE SetSort.set) value)) = some (Formula.forallE (σ := signature) SetSort.set body)
-      rw [ih]
-      rfl
-  | existsE sort body ih =>
-      cases sort
-      rw [formula, SyntaxDecode.formula.eq_def]
-      change (SyntaxDecode.formula _ _ (formula body)).bind (fun value => some ((Formula.existsE SetSort.set) value)) = some (Formula.existsE (σ := signature) SetSort.set body)
-      rw [ih]
-      rfl
+    rw [formula]
+    exact read_m (relation_roundtrip symbol) (read_m (argumentsList_roundtrip args) rfl)
+  | @equal _ _ sort left right =>
+    cases sort
+    rw [formula]
+    exact read_m (term_roundtrip left) (read_m (term_roundtrip right) rfl)
+  | neg _ ih =>
+    rw [formula]
+    exact read_m ih rfl
+  | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>
+    rw [formula]
+    balance [read_m, Eq.refl]
+  | forallE sort _ ih | existsE sort _ ih =>
+    cases sort
+    rw [formula]
+    exact read_m ih rfl
 
 /-- 把函数形式的统一替换按源上下文顺序还原成有限参数列。 -/
 noncomputable def substitutionArguments {bound free : SetContext} : (source : SetContext) →

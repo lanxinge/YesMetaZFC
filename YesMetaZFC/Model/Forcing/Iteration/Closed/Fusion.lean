@@ -142,7 +142,7 @@ private theorem row_cl_coherent_l {ω δ F G b β f A X Q}
   · have he := hZF.1.eq_of_same_members i j he
     subst j
     exact hQ.1.2 i p q hip hjq ▸ self (rows hiα hip) (fun _ h => h)
-  · exact earlier i α p hiα hip j (hQ.input_mem_of_pairMember hjq) γ q hjγ hjq hij
+  · balance [earlier, hQ.input_mem_of_pairMember]
   · have hqp := earlier j γ q hjγ hjq i (hQ.input_mem_of_pairMember hip) α p hiα hip hji
     have he := hqp.eq hZF.1 (self (rows hiα hip) hαγ)
     exact he.symm ▸ self (rows hiα hip) (fun _ h => h)

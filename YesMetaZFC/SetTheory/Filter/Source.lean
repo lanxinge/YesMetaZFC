@@ -50,23 +50,33 @@ theorem source_field_exists_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD
         fun ⟨ha, hn⟩ => ⟨ha, Classical.byContradiction fun hb => hn ⟨ha, hb⟩⟩⟩))
     exact ⟨E, (hB E).mpr ⟨hEX, fun x hx => ((hB A).mp hA).2 x ((hE x).mp hx).1⟩, hE⟩
 
-/-- X 内实际存在 D→X 的代表函数：由单点集与乘积得到常值 D 的图。 -/
-theorem source_function_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M.mem D X) :
-    ∃ f, M.mem f X ∧ Fn0_d D X f := by
-  obtain ⟨S, hS⟩ := rd_fun_exists_l hKP .pair D D D
-  have hSX := hc .pair D D D hD hD hD S hS
-  obtain ⟨f, hf⟩ := rd_fun_exists_l hKP .prod D S D
-  have value {d x} (hx : Rd_entry_d d x f) : x = D := by
-    obtain_dep ⟨p, hp, hpf⟩ := hx
-    obtain_dep ⟨a, b, _, hb, hab⟩ := (hf p).mp hpf
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hab
-    exact ((hS x).mp hb).elim id id
-  refine ⟨f, hc .prod D S D hD hSX hD f hf, ⟨?_, ?_, fun d _ x _ y _ hx hy => (value hx).trans (value hy).symm⟩⟩
+/-- 由单点集与乘积在源内构造任意常值代表。 -/
+theorem source_constant_l (K : M.Models KP) {X D x : M.Domain} (c : Rd_closed_d X)
+    (hD : M.mem D X) (hx : M.mem x X) :
+    ∃ f, M.mem f X ∧ Fn0_d D X f ∧ ∀ i y, Rd_entry_d i y f ↔ M.mem i D ∧ y = x := by
+  obtain ⟨S, hs⟩ := rd_fun_exists_l K .pair x x x
+  have hS := c .pair x x x hx hx hx S hs
+  obtain ⟨f, hF⟩ := rd_fun_exists_l K .prod D S D
+  have hf := c .prod D S D hD hS hD f hF
+  have sy y : M.mem y S ↔ y = x := (hs y).trans ⟨fun h => h.elim id id, Or.inl⟩
+  have read i y : Rd_entry_d i y f ↔ M.mem i D ∧ y = x := by
+    constructor
+    · rintro ⟨p, hp, hpf⟩
+      obtain_dep ⟨j, z, hj, hz, hp'⟩ := (hF p).mp hpf
+      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
+      exact ⟨hj, (sy z).mp hz⟩
+    · rintro ⟨hi, e⟩
+      subst y
+      obtain ⟨p, hp⟩ := (kp_pair_l K).total i x
+      exact ⟨p, hp, (hF p).mpr ⟨i, x, hi, (sy x).mpr rfl, hp⟩⟩
+  refine ⟨f, hf, ⟨?_, fun i hi => ⟨x, hx, (read i x).mpr ⟨hi, rfl⟩⟩, ?_⟩, read⟩
   · intro p hp
-    obtain_dep ⟨d, x, hd, hx, hp⟩ := (hf p).mp hp
-    exact ⟨d, hd, x, (((hS x).mp hx).elim id id).symm ▸ hD, hp⟩
-  · intro d hd
-    obtain ⟨p, hp⟩ := (kp_pair_l hKP).total d D
-    exact ⟨D, hD, p, hp, (hf p).mpr ⟨d, D, hd, (hS D).mpr (Or.inl rfl), hp⟩⟩
+    obtain_dep ⟨i, y, hi, hy, hpair⟩ := (hF p).mp hp
+    exact ⟨i, hi, y, (sy y).mp hy ▸ hx, hpair⟩
+  · exact fun i _ y _ z _ hy hz => ((read i y).mp hy).2.trans ((read i z).mp hz).2.symm
+
+theorem source_function_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M.mem D X) :
+    ∃ f, M.mem f X ∧ Fn0_d D X f :=
+  (source_constant_l hKP hc hD hD).imp fun _ h => ⟨h.1, h.2.1⟩
 
 end YesMetaZFC.SetTheory.FilterZF

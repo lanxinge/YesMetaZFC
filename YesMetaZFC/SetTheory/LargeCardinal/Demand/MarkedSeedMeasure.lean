@@ -62,7 +62,7 @@ theorem Td_seed_measure_d.complete_l {ω l Y Y' D D' g a R U V η W c d R₀ R�
   obtain_dep ⟨b,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
   have emb : Spred_emb_d I ω W b V b g :=
     ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
-  exact ed_complete_fixed_l I Z hw emb tr rank lim ord fixed measure.image measure.seed measure.decisions
+  balance [ed_complete_fixed_l, measure.image, measure.seed, measure.decisions]
 
 /-- 非空有限标记词给出集中于下降纤维的真实地面超滤。
     超滤与种子使用同一共用复制中的末标记嵌入。 -/

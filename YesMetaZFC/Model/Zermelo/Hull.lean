@@ -185,14 +185,13 @@ theorem hl_z (d : V.{u}) (h : Sl_trans d) (s : Project.Sentence) (hs : SetTheory
     have e := V.foundation a (st_use k (fun ⟨x, _, hx⟩ => nn_in ⟨x, hx⟩))
     exact st_use e (fun ⟨x, hx, hm⟩ => nn_in ⟨x, ht a ha x hx, hx, fun y _ hy => hm y hy⟩)
   | separation φ =>
-    exact hl_close (Axioms.Schema.separationCore φ) (Axioms.Schema.separation_core_closed φ)
-      (hl_range d) ρ (hl_separation φ d h)
+    balance [hl_close, Axioms.Schema.separation_core_closed, hl_range, hl_separation]
 
 /-- 原收集模式把容器交付到这个实际的 Z 闭包，正文保持指定的范围 R。 -/
 theorem hl_collection {n} (φ : Project.BinarySchema n) (r i j w : V.{u}) (hi : Sc_cover i j) :
     sat (sc_prefix n (Project.fo_sentence (Axioms.Schema.collection φ)))
-      (((((FirstOrder.Env.empty.pushFree r).pushFree w).pushFree i).pushFree j).pushFree (hl_range w)) :=
-  sc_collection_closed φ r i j w (hl_range w) hi (hl_power w)
+      (((((FirstOrder.Env.empty.pushFree r).pushFree w).pushFree i).pushFree j).pushFree (hl_range w)) := by
+  balance [sc_collection_closed, hl_range, hl_power]
 
 /-- info: 'YesMetaZFC.Model.Zermelo.hl_powerset' does not depend on any axioms -/
 #guard_msgs in

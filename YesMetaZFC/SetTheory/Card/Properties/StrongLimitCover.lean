@@ -105,9 +105,8 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
     exact ⟨ZF.exists_compositionInjection Z I ee'.1 tt,fun eq => cθ.2 ν νθ (hν.2.trans Z I eq)⟩
   · rintro τ ⟨h,hh⟩
     have ol := hh.2.1.1.1.1
-    rcases reg.isCardinal.1.trichotomy Z.1 ol (KP.difference_exists_d kp)
-        (KP.intersection_exists_d kp σ τ) with eq | lt | short
-    · exact .inl (Z.1.eq_of_same_members _ _ eq)
+    rcases KP.ordinal_trichotomy_l kp reg.isCardinal.1 ol with eq | lt | short
+    · exact .inl eq
     · exact .inr lt
     · exfalso
       have mono : M.IsCofinalNondecreasingOrdinalSequence I f σ θ :=

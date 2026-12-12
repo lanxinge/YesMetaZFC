@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicAxiomCertificate
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportAxioms
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.IntrinsicKernel
 
 /-!
@@ -96,6 +96,6 @@ noncomputable def intrinsic_zfc_base_axiom_presentation :
 /-- 完整支撑公理理论的公理检查入口。 -/
 noncomputable def intrinsic_zfc_axiom_presentation : AxiomPresentation intrinsic_zfc_theory :=
   AxiomPresentation.union intrinsic_zfc_base_axiom_presentation
-    intrinsic_proof_axiom_presentation
+    SupportAxioms.intrinsic_proof.raw.presentation
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

@@ -64,8 +64,7 @@ theorem not_ch_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) :
   obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ω
   obtain ⟨ν, hν⟩ := ZF.exists_hartogsNumber hZF I κ
   obtain_dep ⟨ω', B, R, hω', O, hp, hc, h⟩ := cohen_forcing_l M hZFC ν
-  have hωeq : ω' = ω := hZF.1.eq_of_same_members ω' ω (fun x =>
-    ⟨hω'.2 ω hω.1 x, hω.2 ω' hω'.1 x⟩)
+  have hωeq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
   exact ⟨B, R, O, hp, fun U hU => cohen_not_ch_l O hZFC hU hω hκ
     (hν.not_cardinalLessOrEqual (ZF.modelsKP hZF)) hc (h U hU)⟩

@@ -75,7 +75,7 @@ theorem accumulator_unique (hℳ : Theory.Models ℳ theory) {family first secon
   apply function_ext hℳ hFirst.1.1 hSecond.1.1 (hFirst.2.1.trans hSecond.2.1.symm)
   intro index hIndex
   have hIn := hFirst.2.1 ▸ hIndex
-  exact hValues index (input_mem_omega hℳ hFamily.2 hIn) hIn
+  balance [hValues, (input_mem_omega hℳ hFamily.2 hIn)]
 
 noncomputable def Flattens (hℳ : Theory.Models ℳ theory) (family output : Carrier ℳ) : Prop :=
   Finite hℳ output ∧ ∃ accumulator, Accumulates hℳ family accumulator ∧ output = value hℳ accumulator (domain hℳ family)
@@ -138,7 +138,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {family : Carrier ℳ} (hF
 theorem functional (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons family .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons family .nil))) → other = output := by
-  apply PureRelationFunctions.totalized_functional hℳ body (.cons family .nil)
+  refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   have hF := (body_correct hℳ family first).mp hFirst
   have hS := (body_correct hℳ family second).mp hSecond

@@ -136,7 +136,7 @@ private theorem tg_restart_mem_l (I : kpair_convention_l.Interpretation M) (hE :
   have valid : Formula.satisfies η tg_restart_link0_m := (smem_formula_l I target ny tg_restart_link0_m η).mpr
     ((rr_truth_native_l I target.1.2.1 tg_restart_link0_m tg_restart_link0_closed_l
       (fun i => ⟨v i,bound i⟩)).mp truth)
-  exact tg_restart_source_l hE yt ny η valid
+  balance [tg_restart_source_l]
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)

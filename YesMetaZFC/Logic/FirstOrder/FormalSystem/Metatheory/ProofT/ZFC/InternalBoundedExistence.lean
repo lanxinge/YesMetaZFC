@@ -37,6 +37,6 @@ theorem bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   apply negation_reflection h𝒩 _ _ he
   apply bounded_forall_reflection h𝒩 env values hv (.neg body) ?_ hl hn hg
   intro input hi code hc hg
-  exact negation_reflection h𝒩 _ _ (numeralValues_prepend hv hi hc hg) (hBody input hi code hc hg)
+  balance [negation_reflection, numeralValues_prepend, hBody]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

@@ -295,7 +295,7 @@ theorem Smap_d.collapse_lift_l {ω c d X R Y S j μ ν V : M.Domain}
   have low := rx.ordinal_subset_l hZF xt hVX
   have hp := mx.fseq_rank_l hZF xt hVX rx limit hA w κ P (hw'.symm ▸ hw)
     (hw'.symm ▸ low ω hωμ) (low κ.val hκμ) space
-  exact map.rank_lift_l hZF hw xt yt mx my hμ fixed hVX rx hVY ry hA hB P Q P hp O generic
+  balance [map.rank_lift_l]
 
 end YesMetaZFC.SetTheory.Internal
 

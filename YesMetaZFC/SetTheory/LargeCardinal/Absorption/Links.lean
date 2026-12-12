@@ -299,7 +299,7 @@ theorem Ab_history_d.unique_l (hE : Extensional M) {r s t : M.Domain}
   subst p'
   have eq := kpair_unique_l M hE qp' qp
   subst q'
-  exact kpair_unique_l M hE sp tp
+  balance [kpair_unique_l]
 
 theorem ab_history_function_l (hZF : M.Models ZF) {ω P F : M.Domain}
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) F ω P)
@@ -351,8 +351,7 @@ set_predicate Ab_relative_d / ab_relative_m (P Ω cY Y S i x r) in M :=
 @[simp] theorem ab_relative_closed_l {n} (P Ω cY Y S i x r : Term n)
     (hP : P.freeSupport = []) (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
     (hS : S.freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) (hr : r.freeSupport = []) :
-    (ab_relative_m P Ω cY Y S i x r).FreeClosed :=
-  ab_relative_m_freeClosed P Ω cY Y S i x r hP hΩ hcY hY hS hi hx hr
+    (ab_relative_m P Ω cY Y S i x r).FreeClosed := by balance [ab_relative_m_freeClosed]
 
 
 variable {M : Structure.{u}} in
@@ -362,8 +361,8 @@ set_predicate Ab_relative_step_d / ab_relative_step_m (P Ω r s x) in M :=
 
 @[simp] theorem ab_relative_step_closed_l {n} (P Ω r s x : Term n)
     (hP : P.freeSupport = []) (hΩ : Ω.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = [])
-    (hx : x.freeSupport = []) : (ab_relative_step_m P Ω r s x).FreeClosed :=
-  ab_relative_step_m_freeClosed P Ω r s x hP hΩ hr hs hx
+    (hx : x.freeSupport = []) : (ab_relative_step_m P Ω r s x).FreeClosed := by
+  balance [ab_relative_step_m_freeClosed]
 
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)

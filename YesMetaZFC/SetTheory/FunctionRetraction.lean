@@ -33,7 +33,7 @@ theorem injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
     · exact ⟨a, (hφ i a).mpr (Or.inr ⟨h, rfl⟩)⟩) (by
     intro i _ x y hx hy
     rcases (hφ i x).mp hx with hx | hx <;> rcases (hφ i y).mp hy with hy | hy
-    · exact hG.2 x y i hx hy
+    · balance [hG.2]
     · exact (hy.1 ⟨x, hx⟩).elim
     · exact (hx.1 ⟨y, hy⟩).elim
     · exact hx.2.trans hy.2.symm) (by

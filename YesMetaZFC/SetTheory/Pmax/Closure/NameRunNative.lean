@@ -102,7 +102,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
   obtain_dep ⟨d₀,S₀,sm₀,ed,eS⟩ := cl_smem_code_pull_l Z k e ei full (eY.symm ▸ sm)
   have zκ := (h₀.diagram.model_domain z).mpr ⟨P.c,h₀.first⟩
   have zj₀ : Rd_entry_d z j (e L₀) := eL.symm ▸ (legs z j zκ).mp zj
-  obtain_dep ⟨a,f,af,ea,ef⟩ := cl_image_entry_pull_l K k e ei full zj₀
+  obtain_dep ⟨a,f,af,ea,ef⟩ := image_entry_pull_l k K.1 e ei full zj₀
   have zf : Rd_entry_d z' f L₀ := ei (ea.trans ez.symm) ▸ af
   change d₀.val = d at ed
   change Y₀.val = Y at eY
@@ -117,7 +117,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
   change T'.val = T at et
   change N'.val = N at en
   change G'.val = G at eg
-  have endSm : Smem_d I d₀.val Y₀.val S₀.val := image_smem_l e ei full k K sm₀
+  have endSm : Smem_d I d₀.val Y₀.val S₀.val := by balance [image_smem_l e]
   have h' : Co_trans_history_d Z ω z P.c P.k.val P.J.val a.val T'.val N'.val G'.val H.val := by
     rwa [ea,et,en,eg]
   have zg : It_map_d G'.val z Q.k.val f.val := by rwa [eg,ef]
@@ -141,11 +141,8 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
     obtain_dep ⟨D,_,read,inc,fix⟩ := cl_history_critical_inside_l Z hw zero root h' last zg
       kg Q.transitive Q.src k zD kD G'.property Q.k.property
     have first := (rd i p C).mp ip
-    have limK : M.IsLimitOrdinal Q.k.val := by
-      let η : Env W 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
-      exact (KP.limit0_sat_l K (image_env_l e η) .newest).mp
-        ((delta0_image_l e ei full (KP.limit0_delta_l .newest) η).mp
-          ((KP.limit0_sat_l k η .newest).mpr lim))
+    have limK : M.IsLimitOrdinal Q.k.val :=
+      (image_limit_kp_iff_l e ei full k K).mp lim
     have closedStage (β : M.Domain) (iβ : M.mem i.val β) (βκ : M.mem β Q.k.val) (bl : M.IsLimitOrdinal β)
         (closed : ∀ l q, M.mem l β → Rd_entry_d l q C.val →
           ∀ R : Co_pmax_condition_d Z ω Ω z q, M.mem R.k.val β) :
@@ -203,12 +200,10 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
       obtain ⟨βcut₀,γβ⟩ := (cut_read β).mp βcut
       obtain ⟨βC,iβ⟩ := (cut₀_read β).mp βcut₀
       obtain_dep ⟨βκ,bl,bounds⟩ := (closed β).mp βC
-      let η : Env W 1 := ⟨fun _ => β,fun _ => β⟩
-      have bl' : M.IsLimitOrdinal β.val := (KP.limit0_sat_l K (image_env_l e η) .newest).mp
-        ((delta0_image_l e ei full (KP.limit0_delta_l .newest) η).mp ((KP.limit0_sat_l k η .newest).mpr bl))
+      have bl' : M.IsLimitOrdinal β.val := (image_limit_kp_iff_l e ei full k K).mp bl
       have bounds' l q (lβ : M.mem l β.val) (lq : Rd_entry_d l q C.val)
           (R : Co_pmax_condition_d Z ω Ω z q) : M.mem R.k.val β.val := by
-        obtain_dep ⟨l₀,q₀,lq',rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full lq
+        obtain_dep ⟨l₀,q₀,lq',rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full lq
         have lk := (cs.2.2 l₀).mpr ⟨q₀,lq'⟩
         obtain_dep ⟨a,la⟩ := (es.2.2 l₀).mp lk
         have read := (columns l₀ q₀ a).mpr ⟨lq',la⟩
@@ -283,7 +278,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
     apply Classical.byContradiction
     intro missing
     have pos : Id_pos_d R.k.val R.J.val A := ⟨subA,fun aJ => missing (atR.mp (traceR.2 A aR aJ))⟩
-    obtain_dep ⟨l₀,q₀,lq₀,rfl,rfl⟩ := cl_image_entry_pull_l K k e ei full lq
+    obtain_dep ⟨l₀,q₀,lq₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full lq
     obtain_dep ⟨β,t,βD,lβ,bt,T,βT,u,ut,B,AB,βB⟩ := Q.name_run_scheduled_image_l CM wf hw zero ew ezρ
       run es columns prod sched stat view lq₀ R (R.transitive (v 12) (own 12) A aR) pos dc
     have βκ := (view.conditions.2 β.val).mpr ⟨t,bt⟩
@@ -310,7 +305,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
     obtain_dep ⟨row,zv,f,rf,fb,fix⟩ := tail l q il lq R v vR
     have rk := Q.name_counted_height_l CM R (view.counted l q lq)
     have rL : Rd_entry_d R.k.val f L₀.val := eL.symm ▸ (legs _ _ rk).mp rf
-    obtain_dep ⟨_,f₀,_,_,ef⟩ := cl_image_entry_pull_l K k e ei full rL
+    obtain_dep ⟨_,f₀,_,_,ef⟩ := image_entry_pull_l k K.1 e ei full rL
     change f₀.val = f at ef
     exact_pack ⟨en.symm ▸ row,eg.symm ▸ zv,f₀,ef.symm ▸ rL,eg.symm ▸ ef.symm ▸ rf,ef.symm ▸ fb,ef.symm ▸ fix⟩
 

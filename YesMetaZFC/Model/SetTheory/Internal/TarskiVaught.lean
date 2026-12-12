@@ -74,7 +74,7 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
     simp only [schema_eval, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, ssat_sat_l I hZF.1]
     rfl
   suffices hh : φ.denote ρ k from (hφ k).mp hh f hf
-  apply sfm_induction_l I hZF hF φ ρ ?_ hk
+  refine_balance [sfm_induction_l]
   intro r hr ih
   apply (hφ r).mpr
   intro f hf

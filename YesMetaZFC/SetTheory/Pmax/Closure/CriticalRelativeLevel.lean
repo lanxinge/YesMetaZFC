@@ -31,8 +31,8 @@ theorem co_history_height_prefix_l {ω z c κ J α T Q G H β : M.Domain}
     obtain_dep ⟨u,iu,check⟩ := h.steps.2 i k (sub i iβ) s
     refine ⟨u,(hread i u).mpr ⟨iβ,iu⟩,?_⟩
     intro p a b d X R e Y S j zp ka jb kd src ie dst kj
-    exact check p a b d X R e Y S j ((arrows z k p).mp zp).2 ka jb ((rows k d).mp kd).2 src
-      ((rows i e).mp ie).2 dst ((arrows k i j).mp kj).2
+    balance [check, ((arrows z k p).mp zp).2, ((rows k d).mp kd).2, ((rows i e).mp ie).2,
+      ((arrows k i j).mp kj).2]
   have limits : Il_input_limits_d Z β Q' G' := by
     intro i a X R iβ lim ia dst y yX
     obtain_dep ⟨k,ki,f,x,kf,xy⟩ := h.limits i a X R (sub i iβ) lim ((rows i a).mp ia).2 dst y yX
@@ -109,7 +109,7 @@ theorem cl_history_height_model_fixed_l {ω Ω z c X R κ J P α T Q G H γ D c�
     (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
     (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ) (γΩ : M.MemberSubset γ Ω) :
     ∃ f, It_map_d G z γ f ∧ Rd_entry_d κ γ f := by
-  apply cl_history_height_fixed_l Z hw zero root hist γα lim
+  refine_balance [cl_history_height_fixed_l]
   intro i a Y S iγ ia dst b bY ob
   obtain_dep ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src native small cD height hist
     (hist.diagram.order.ordinal.transitive γ γα i iγ) lim iγ (fun j hj => .inr (γΩ j hj))
@@ -141,7 +141,7 @@ theorem cl_root_real_seed_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (tr : M.Tr
     intro p pr
     obtain_dep ⟨a,b,pair⟩ := model.2.2.1 p pr
     have ab := model.2.2.2 a b ⟨p,pair,pr⟩
-    exact pA p a b ab.1 ab.2 pair
+    balance [pA, ab.1, ab.2]
   obtain_dep ⟨D,add⟩ := KP.exists_insert K A X
   obtain_dep ⟨E,add'⟩ := KP.exists_insert K D R
   have tD : M.TransitiveSet D := fun a ad b ab => (add b).mpr (.inl
@@ -183,9 +183,8 @@ theorem cl_relative_source_l {ω x c S α D : M.Domain} (hw : M.IsOmega ω)
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := smem_full_l I src tr
   obtain_dep ⟨w,ow⟩ := ZF.exists_omega W
-  have ww : M.IsOmega (e w) := image_omega_l (hEN := Z.1) e ei ef W
-    (fun _ => KP.mem_minimal_exists_d K) ow (fun t => KP.difference_exists_d K t (e w))
-  have ew := Z.1.eq_of_same_members (e w) ω (fun t => ⟨ww.2 ω hw.1 t,hw.2 _ ww.1 t⟩)
+  have ww : M.IsOmega (e w) := image_omega_kp_l e ei ef W K ow
+  have ew := ww.eq_l Z.1 hw
   let b : N.Domain := ⟨x,xD⟩
   have rc : Rc_read_d I (e w) (e b) c := ew.symm ▸ code
   obtain_dep ⟨y,_,ey⟩ := rc_read_pull_l W Z e ei ef (b := b) ow rc
@@ -203,7 +202,7 @@ theorem cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D : M.
     (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ) (γΩ : M.MemberSubset γ Ω) :
     ∃ f, It_map_d G z γ f ∧ Rd_entry_d κ γ f := by
   obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l CM hw code xS trS smallS oη smallη lev native
-  exact cl_history_height_model_fixed_l CM wf hw zero root iter tr src nZ small cD height hist γα lim γΩ
+  balance [cl_history_height_model_fixed_l]
 
 /-- 用较高的相对层界定指定行的整个真实序数截口。 -/
 theorem cl_relative_stage_below_l {ω Ω z c X R κ J P α T Q G H i γ x S η D a Y R₁ : M.Domain}

@@ -22,9 +22,8 @@ theorem pn_compare_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (h
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, h, c, hv⟩ := hv
   obtain_dep ⟨b, m, d, hw⟩ := hw
-  have cmp x y (hx : M.IsOrdinal x) (hy : M.IsOrdinal y) : x = y ∨ M.mem x y ∨ M.mem y x :=
-    (Structure.IsOrdinal.trichotomy hKP.1 hx hy (KP.difference_exists_d hKP)
-      (KP.intersection_exists_d hKP x y)).imp_left (hKP.1.eq_of_same_members _ _)
+  have cmp x y (hx : M.IsOrdinal x) (hy : M.IsOrdinal y) :=
+    KP.ordinal_trichotomy_l hKP hx hy
   rcases cmp a b hv.2.1 hw.2.1 with he | he | he
   · subst b
     rcases cmp h m (KPi.n0_ordinal_l hM hv.2.2.1) (KPi.n0_ordinal_l hM hw.2.2.1) with he | he | he
@@ -219,7 +218,7 @@ theorem pn_delta1_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (hw
   · intro h g
     rcases g with rfl | g
     · exact pn_irrefl_l hM hv h
-    · exact pn_irrefl_l hM hv (pn_trans_l hM hv hw hv h g)
+    · balance [pn_irrefl_l, pn_trans_l]
   · intro hn
     exact (pn_compare_l hM hv hw).elim (fun h => (hn (Or.inl h)).elim) (fun h => h.elim id (fun h => (hn (Or.inr h)).elim))
 

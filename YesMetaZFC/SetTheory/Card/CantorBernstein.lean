@@ -70,7 +70,7 @@ theorem satisfies_isCantorBernsteinClosed_iff
   · rintro ⟨hBase, hClosed⟩
     refine ⟨hBase, ?_⟩
     intro input hInput middle output hPairs
-    exact hClosed input middle output hInput hPairs.1 hPairs.2
+    balance [hClosed, hPairs.1, hPairs.2]
 end Formula
 namespace UnarySchema
 /-- 从源集分离出最小 Cantor--Bernstein 闭集的模式。 -/
@@ -190,7 +190,7 @@ theorem equinumerous_of_injections
       apply (hClosedSemantic input).mpr
       refine ⟨hInput, ?_⟩
       intro candidate hCandidate
-      exact hCandidate.1 input hInput hNoReverse
+      balance [hCandidate.1]
     · intro input middle output hInput hForwardPair hReversePair
       have hOutputSource :=
         output_mem_of_pairMember hReverseFunction hReversePair
@@ -311,8 +311,7 @@ theorem equinumerous_of_injections
           ⟨hInputClosed, _⟩ |
           ⟨_, hSecondPair⟩
       · exact False.elim <| hInputNotClosed hInputClosed
-      · exact hReverseInjective first second input
-          hFirstPair hSecondPair
+      · balance [hReverseInjective first]
   have hGraphTotal :
       ∀ input, ℳ.mem input source →
         ∃ pair, (Definitional.Project.BinarySchema.cantorBernsteinGraph 𝒞).denote
@@ -426,8 +425,7 @@ theorem equinumerous_of_injections
     · rcases hSecondValue with
           ⟨_, hSecondPair⟩ |
           ⟨hSecondNotClosed, hSecondPair⟩
-      · exact hForwardInjective first second output
-          hFirstPair hSecondPair
+      · balance [hForwardInjective first]
       · exact False.elim <| hSecondNotClosed <|
           hClosedIs.2 first output second
             hFirstClosed hFirstPair hSecondPair
@@ -476,8 +474,7 @@ theorem equinumerous_of_cardinalLessOrEqual
     ℳ.Equinumerous 𝕀 left right := by
   rcases hLeft with ⟨forward, hForward⟩
   rcases hRight with ⟨reverse, hReverse⟩
-  exact equinumerous_of_injections
-    hZF 𝕀 hForward hReverse
+  balance [equinumerous_of_injections]
 end ZF
 end SetTheory
 end YesMetaZFC

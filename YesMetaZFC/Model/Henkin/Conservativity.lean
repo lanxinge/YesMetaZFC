@@ -767,7 +767,7 @@ noncomputable def lower [DecidableEq σ.SortSymbol]
               (Formula.weakenFree (σ := HSignature σ) sort formula) =
             Formula.witnessSupport formula := by
         unfold Formula.weakenFree
-        exact Formula.witnessSupport_renameMapped _ _ formula
+        balance [Formula.witnessSupport_renameMapped]
       have hFormulaSupport : Formula.witnessSupport formula = [] := by
         rw [← hWeakenSupport]
         exact hTargetSupport

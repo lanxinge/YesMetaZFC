@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 noncomputable def iter_eq_body_m : Formula 1 5 := eq_force_m (.bound 4) (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
-@[simp] theorem iter_eq_closed_l : iter_eq_body_m.FreeClosed := eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
+@[simp] theorem iter_eq_closed_l : iter_eq_body_m.FreeClosed := by balance [eq_force_m_freeClosed, Eq.refl]
 
 noncomputable def iter_eq_env_l {M : SetTheory.Structure.{u}} (A T s u v : M.Domain) : Env M 5 :=
   ((((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push s).push u).push v

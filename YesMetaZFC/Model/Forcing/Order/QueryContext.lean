@@ -165,8 +165,7 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf O
   have hUZFC := preserves_zfc_l O' hZFC generic
   have hU := ZFC.models_zf_l hUZFC
-  have hw' : U.IsOmega (j ω.val) := image_omega_l (hEN := hU.1) j ji jf hZF
-    (internal_foundation_l O' hZF generic) hw (fun D => KP.difference_exists_d (ZF.modelsKP hU) D (j ω.val))
+  have hw' : U.IsOmega (j ω.val) := image_omega_kp_l j ji jf hZF (ZF.modelsKP hU) hw
   obtain_dep ⟨source',trans',native',G,_,e,point,onto,elem,trace,g,values⟩ :=
     Smem_d.extension_source_l hZF source trans native O generic j ji jf ground
   let N' := smdl_structure_l (kp_pair_l (ZF.modelsKP hU)) (R := j R) source'.1.2.1

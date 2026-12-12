@@ -58,9 +58,7 @@ theorem numeral_member_elim
             (FirstOrder.Derives.theory_weaken
               hEmpty
               (empty_set_term_has_no_members point))
-      exact FirstOrder.Derives.falsum_elim
-        (FirstOrder.Derives.neg_elim
-          hMember hNotMember)
+      balance [FirstOrder.Derives.falsum_elim, FirstOrder.Derives.neg_elim]
   | succ bound ih =>
       have hMembershipIff :
           Γ ⊢ₘ[T]
@@ -85,7 +83,7 @@ theorem numeral_member_elim
           (by
             simpa [finite_numeral_term] using hMember)
       apply FirstOrder.Derives.disj_elim hCases
-      · exact hBranch bound (Nat.lt_succ_self bound)
+      · balance [hBranch, Nat.lt_succ_self]
       · let member : SetOpenFormula free :=
           point ∈ₘ numₘ(bound)
         let Δ : Context signature free := member :: Γ
@@ -174,10 +172,7 @@ theorem finite_core
   toNumeralArithmetic := A.numeral_arithmetic
   member_elim := by
     intro free Γ bound point conclusion hMember hBranch
-    exact ProofT.numeral_member_elim
-      A.contains_empty_set
-      A.contains_successor
-      bound point conclusion hMember hBranch
+    balance [ProofT.numeral_member_elim, A.contains_empty_set, A.contains_successor]
 
 end ArithmeticSupport
 

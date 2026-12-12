@@ -158,7 +158,7 @@ theorem ropen_condition_hit_l {p C : M.Domain} (hp : M.mem p B) (hz : p ≠ z)
   constructor
   · rintro ⟨q,hq,qC⟩
     obtain_dep ⟨r,hr,rD⟩ := generic.meets q hq D ((values q).mp (minimal V regular pV q qC)).2.2
-    exact generic.upward r p hr hp ((read r).mp rD).2.2
+    balance [generic.upward, ((read r).mp rD).2.2]
   · exact fun h => ⟨p,h,pC⟩
 
 omit hZF O in

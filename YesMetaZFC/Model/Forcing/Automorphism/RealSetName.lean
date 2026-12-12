@@ -226,8 +226,7 @@ theorem aut_nmap_injective_l (hZF : M.Models ZF) (h : Aut_d M B R z F)
     {x y t} (hx : Name_d M B x) (hy : Name_d M B y)
     (ht : Nmap_d M F x t) (hu : Nmap_d M F y t) : x = y := by
   obtain_dep ⟨G, _, hg⟩ := aut_inverse_l hZF h
-  exact nmap_unique_l M hZF.1 (check_ind_l M hZF) G t x y
-    (aut_nmap_inverse_l hZF h hg hx ht) (aut_nmap_inverse_l hZF h hg hy hu)
+  balance [nmap_unique_l, check_ind_l, aut_nmap_inverse_l, hZF.1]
 
 /-- 所有内部名称都有原像；量词搬运不要求选择一个全局名称函数。 -/
 theorem aut_nmap_onto_l (hZF : M.Models ZF) (h : Aut_d M B R z F)
@@ -250,7 +249,7 @@ theorem aut_nmap_comp_l (hZF : M.Models ZF) (h : Aut_d M B R z F) (k : Aut_d M B
     have he := nmap_unique_l M hZF.1 (check_ind_l M hZF) H x a t (nmap_comp_l hZF he hs ha) ht
     exact ⟨s, hs, he ▸ ha⟩
   · rintro ⟨s, hs, ht⟩
-    exact nmap_comp_l hZF he hs ht
+    balance [nmap_comp_l]
 
 theorem aut_check_l (hZF : M.Models ZF) (h : Aut_d M B R z F) {b c x s t}
     (hbc : Entry_d M b c F) (hs : Check_d M b x s) (ht : Check_d M c x t) : Nmap_d M F s t :=
@@ -258,8 +257,7 @@ theorem aut_check_l (hZF : M.Models ZF) (h : Aut_d M B R z F) {b c x s t}
 
 /-- 固定基条件时，全部地模型对象的 check 名称逐对象固定。 -/
 theorem aut_check_fixed_l (hZF : M.Models ZF) (h : Aut_d M B R z F) {b x t}
-    (hb : Entry_d M b b F) (ht : Check_d M b x t) : Nmap_d M F t t :=
-  aut_check_l hZF h hb ht ht
+    (hb : Entry_d M b b F) (ht : Check_d M b x t) : Nmap_d M F t t := by balance [aut_check_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -457,7 +455,7 @@ theorem aut_forces_l (hZF : M.Models ZF) (h : Aut_d M B R z F) {a n}
   | truth => simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_truth_iff]
   | mem s t =>
     rw [forces_mem_l hZF.1, forces_mem_l hZF.1]
-    exact aut_mem_force_l hZF h (hρ s) (hρ t) (hρη s) (hρη t) hpq
+    balance [aut_mem_force_l, hρ, hρη]
   | atom r _ ts =>
     cases r
     · simp only [Forces_d, force_code_m, code_eq_l M hZF.1]

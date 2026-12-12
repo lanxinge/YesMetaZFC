@@ -58,7 +58,7 @@ theorem ns_trace_m (hM : Theory.Models M theory) {a d : Carrier M} :
   -- 原加法图的第一个参数是长度，序数加法把长度写在右侧。
   have hadd : R.IsOrdinalAddition (PureKuratowskiProject.interpretation hM) (sum N d a) a d := by
     rw [add_final hM, PureArithmeticOrder.add_comm hM hd' ha']
-    exact PureArithmeticStage.arithmetic_correct hM .addition ha' hd'
+    balance [PureArithmeticStage.arithmetic_correct hM .addition]
   -- 有限次外部后继抵达终点时，步长必为相应的标准数码。
   have hsteps (k : Nat) : Ns_steps_d (M := R) a k (Nat.repeat (suc N) k a) := by
     induction k with

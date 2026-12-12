@@ -27,10 +27,9 @@ theorem small_enumeration_l (hZF : M.Models ZF) {δ X ξ : M.Domain} (hδ : M.Is
   obtain ⟨g, hg⟩ := eq.symm hZF I
   have μξ := exists_compositionInjection hZF I hg.1 hf
   have bound : M.mem μ δ := by
-    rcases hμ.1.1.trichotomy hZF.1 (hδ.1.mem hξ) (KP.difference_exists_d (modelsKP hZF))
-      (KP.intersection_exists_d (modelsKP hZF) μ ξ) with same | hμξ | hξμ
-    · exact (hZF.1.eq_of_same_members μ ξ same).symm ▸ hξ
-    · exact hδ.1.transitive ξ hξ μ hμξ
+    rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1.1 (hδ.1.mem hξ) with same | hμξ | hξμ
+    · exact same.symm ▸ hξ
+    · balance [hδ.1.transitive]
     · obtain ⟨k, hk⟩ := exists_inclusionInjection hZF I (hμ.1.1.transitive ξ hξμ)
       exact (hμ.1.2 ξ hξμ (equinumerous_of_cardinalLessOrEqual hZF I ⟨k, hk⟩ μξ)).elim
   exact ⟨μ, g, bound, hμ.1, hg⟩
@@ -41,9 +40,8 @@ theorem enumeration_minimal_l (hZF : M.Models ZF) {μ X g ν f : M.Domain}
   obtain ⟨id, hid⟩ := exists_identityBijection hZF I ν
   obtain ⟨k, hk⟩ := ordinal_image_bound_l I hZF hν ⟨id, hid.1⟩ hf onto
   have μν := exists_compositionInjection hZF I hg.1 hk
-  rcases hμ.1.trichotomy hZF.1 hν (KP.difference_exists_d (modelsKP hZF))
-    (KP.intersection_exists_d (modelsKP hZF) μ ν) with same | hμν | hνμ
-  · exact fun x hx => (same x).mp hx
+  rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1 hν with same | hμν | hνμ
+  · exact (same ▸ fun _ h => h)
   · exact hν.transitive μ hμν
   · obtain ⟨e, he⟩ := exists_inclusionInjection hZF I (hμ.1.transitive ν hνμ)
     exact (hμ.2 ν hνμ (equinumerous_of_cardinalLessOrEqual hZF I ⟨e, he⟩ μν)).elim

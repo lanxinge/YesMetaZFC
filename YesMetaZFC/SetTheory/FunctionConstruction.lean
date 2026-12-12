@@ -459,8 +459,7 @@ theorem exists_compositionInjection
     hSecond.2 firstMiddle secondMiddle output
       hFirstOutput hSecondOutput
   subst secondMiddle
-  exact hFirst.2 firstInput secondInput firstMiddle
-    hFirstInput hSecondInput
+  balance [hFirst.2]
 /-- 可定义值关系若还满足输入单射性，就生成模型内部单射。 -/
 theorem exists_setInjectionFromTo_of_denote
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

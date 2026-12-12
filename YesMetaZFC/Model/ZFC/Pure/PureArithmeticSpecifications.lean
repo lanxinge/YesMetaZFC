@@ -94,7 +94,7 @@ theorem ordinal_step_value (hℳ : Theory.Models ℳ theory) (operation : Operat
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .addition hBase hInput hPrevious hCurrent
     subst previous
-    exact _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ current)
+    balance [_root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq, (project_models hℳ).1, succ_project]
   | multiplication =>
     obtain_dep ⟨previous,hPrevious,hSum⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hBaseOrdinal hInputOrdinal (succ_project hℳ input)).mp hNext

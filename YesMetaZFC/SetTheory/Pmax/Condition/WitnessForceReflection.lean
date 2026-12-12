@@ -52,7 +52,7 @@ theorem co_w2_forces_l (Z : M.Models ZF) {B R b ω Q F T : M.Domain}
   let K := ZF.modelsKP ZE
   let η : Env E 4 := ⟨fun i => e ([ω,Q,F,T].get i),fun _ => e B⟩
   let φ : Formula 1 4 := co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have closed : φ.FreeClosed := co_w2_m_freeClosed ψ _ _ _ _ rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [co_w2_m_freeClosed, Eq.refl]
   have vals i : Qval_d M B R B G (t i) (η.bound i) := ec _ _ (names i)
   have sat := (forcing_closed_truth_l Z O gen φ closed ⟨t,fun _ => B⟩ η vals).mp ⟨b,gb,forces⟩
   exact (co_w2_sat_l K ψ η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp sat
@@ -122,7 +122,7 @@ theorem co_force_elem_l (e : N.Domain → M.Domain) (hM : Extensional M) (hN : E
   let ρ : Env N (n+3) := ⟨Fin.cases B (Fin.cases R (Fin.cases b t)),fun _ => B⟩
   let v (i : Fin n) : Term (n+3) := .bound i.succ.succ.succ
   let ψ := force_at_m φ v (.bound 0) (.bound 1) (.bound 0) (.bound 2)
-  have cls : ψ.FreeClosed := force_at_closed_l _ _ _ _ _ _ closed (fun _ => rfl) rfl rfl rfl rfl
+  have cls : ψ.FreeClosed := by balance [force_at_closed_l, Eq.refl]
   have ev (i : Fin n) : (v i).eval ρ = t i := by
     change Fin.cases B (Fin.cases R (Fin.cases b t)) i.succ.succ.succ = t i
     simp only [Fin.cases_succ]
@@ -247,8 +247,8 @@ theorem co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W' ρ
   let KN := ZF.modelsKP ZN
   let J := kp_pair_l KN
   have elem {n} (φ : Formula 1 n) (fc : φ.FreeClosed) (ξ : Env N n) :
-      Formula.satisfies ξ φ ↔ Formula.satisfies (image_env_l e ξ) φ :=
-    submodel_formula_l D hD Z.1 ext φ fc ξ
+      Formula.satisfies ξ φ ↔ Formula.satisfies (image_env_l e ξ) φ := by
+    balance [submodel_formula_l, Z.1]
   have wfN : WellFounded N.mem := Subrelation.wf (fun h => h) (InvImage.wf e wf)
   let a' (i : Fin 25) : N.Domain := ⟨a i,by
     simpa only [args,Fin.addCases_left] using own ((i.castAdd 20).castAdd 4)⟩
@@ -293,12 +293,12 @@ theorem co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W' ρ
     let ξ : Env N 3 := ⟨fun j => [a' 18,s i,t' i].get j,fun _ => a' 16⟩
     apply (check_sat_l N ZN.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp
     apply (elem (check_m (.bound 0) (.bound 1) (.bound 2)) (check_m_freeClosed _ _ _ rfl rfl rfl) ξ).mpr
-    apply (check_sat_l M Z.1 (image_env_l e ξ) (.bound 0) (.bound 1) (.bound 2)).mpr
+    refine_balance [Iff.mpr, check_sat_l, Z.1]
     change Check_d M b (e (s i)) (t i)
     rw [se i]
     exact names i
   let β : Formula 1 4 := co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have cl : β.FreeClosed := co_w2_m_freeClosed ψ _ _ _ _ rfl rfl rfl rfl
+  have cl : β.FreeClosed := by balance [co_w2_m_freeClosed, Eq.refl]
   have forceN := (co_force_elem_l e Z.1 ZN.1 (@elem) β cl (a' 16) (a' 17) (a' 18) t').mpr forces
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l ON ZN gen gb
   have w2 := co_w2_forces_l ZN ON gen gb j jc ψ t' namesN forceN

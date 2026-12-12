@@ -40,7 +40,7 @@ theorem ep_join_l (z : M.Models ZF) {ω H h n a v : M.Domain}
   · intro i _ j _ ij x y ix jy
     rcases parts ix with ix | ⟨i',ix',ia⟩ <;> rcases parts jy with jy | ⟨j',jy',ja⟩
     · exact ha.2.2 i (fa.input_mem_of_pairMember ix) j (fa.input_mem_of_pairMember jy) ij x y ix jy
-    · exact sep i j' x y ix jy'
+    · balance [sep]
     · have ji := ZF.ordinalAddition_left_member_mem_value z I ho (no.mem (fv.input_mem_of_pairMember ix'))
           (fa.input_mem_of_pairMember jy) ia
       exact (KP.mem_irrefl_d kp i (((hw.members_areOrdinals kp k hk).mem (fs.input_mem_of_pairMember ix)).transitive

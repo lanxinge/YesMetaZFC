@@ -200,7 +200,7 @@ theorem Td_copy_pool_d.history_l (CM : M.Models ZFC) {g : Fin 10 → M.Domain}
   refine_pack ⟨H',Q',G',full,?_,?_⟩
   · intro H₀ S₀ Q₀ G₀ quad
     obtain_dep ⟨o,empty,_⟩ := hw.1.1
-    exact kept o t H₀ S₀ Q₀ G₀ (enter (copied.2.1 o empty) resp.root) quad
+    balance [kept, enter, copied.2.1, resp.root]
   · intro n p lw cut
     obtain_dep ⟨w,_,nw⟩ := copied.1.2.1 n lw
     have pw := table.prefix_l Z hw (fn0_function_l (ZF.modelsKP Z) resp.function).1 ff copied nw cut

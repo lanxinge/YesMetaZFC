@@ -164,7 +164,7 @@ theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
     intro a c d hc hd
     obtain_dep ⟨H, hH, hc⟩ := (pair a c).mp hc
     obtain_dep ⟨F, hF, hd⟩ := (pair a d).mp hd
-    exact wfr_agree_l I ext sep hw hu hH hF a c d hc hd
+    balance [wfr_agree_l]
   have part : Wfr_d I φ ρ X R Y G := by
     refine ⟨fn, fun a c hac => ?_⟩
     obtain_dep ⟨H, hH, hac⟩ := (pair a c).mp hac
@@ -201,15 +201,15 @@ theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
 theorem wf_bounded_recursion_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {P Q : M.Domain} (hP : M.IsCartesianProduct I P X Y) (hQ : M.IsPowerSetOf Q P)
     (hw : Wf_rel_d X R) :
-    ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c :=
-  wf_bounded_recursion_ops_l I ht hu kp.1 sep (KP.exists_union kp) (KP.exists_insert kp) hP hQ hw
+    ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
+  balance [wf_bounded_recursion_ops_l, KP.exists_union, KP.exists_insert, kp.1]
 
 /-- ZF 中由原集合运算构造有界递归所需的两个承载集合。 -/
 theorem wf_bounded_recursion_l (hZF : M.Models ZF) (hw : Wf_rel_d X R) :
     ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
   obtain_dep ⟨P,hP⟩ := ZF.exists_cartesianProduct hZF I X Y
   obtain_dep ⟨Q,hQ⟩ := ZF.exists_powerSet hZF P
-  exact wf_bounded_recursion_sep_l I ht hu (ZF.modelsKP hZF) (ZF.separates_l hZF) hP hQ hw
+  balance [wf_bounded_recursion_sep_l, ZF.modelsKP, ZF.separates_l]
 
 end YesMetaZFC.SetTheory
 end _merged_1_RelationEvaluationExistence

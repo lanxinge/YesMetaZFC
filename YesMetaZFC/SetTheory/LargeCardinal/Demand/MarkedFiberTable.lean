@@ -103,10 +103,10 @@ theorem Td_seed_section_d.prefix_l
   refine (sec.members a).mpr ⟨fa,?_,?_⟩
   · intro i il B _ x xY iB ix
     obtain_dep ⟨bd,ih⟩ := rows i B iB
-    exact fib i (lt i il) B bd x xY ih (push ix)
+    balance [fib, lt, push]
   · intro i il j jl ij B _ x xY y yY jB ix jy
     obtain_dep ⟨bd,jh⟩ := rows j B jB
-    exact drop i (lt i il) j (lt j jl) ij B bd x xY y yY jh (push ix) (push jy)
+    balance [drop, lt, push]
 
 /-- 实际整枝逐层落在标记所选的纤维。 -/
 noncomputable def Td_fiber_thread_d (ω L Y G h f : M.Domain) : Prop :=

@@ -36,7 +36,7 @@ theorem rk_domain_power (em : EM) {a : V.{u}} (ha : rk_domain a) : rk_domain (V.
 private theorem rk_separation (em : EM) {n} (φ : Project.UnarySchema n) :
     rk_model.{u}.holds (Project.fo_sentence (Axioms.Schema.separation φ)) := by
   intro ρ _
-  apply rk_close (Axioms.Schema.separationCore φ) (Axioms.Schema.separation_core_closed φ) ρ
+  refine_balance [rk_close]
   intro τ _ a ha
   let ψ := Project.fo_formula φ.code.erase φ.code.closed
   let P (x : V.{u}) := rk_sat rk_domain ψ (τ.pushBound x)

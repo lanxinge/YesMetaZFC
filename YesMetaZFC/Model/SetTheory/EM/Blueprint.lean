@@ -52,7 +52,7 @@ theorem Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s : M.Domain}
     exact truth s hs hi
   · intro truth
     refine (h j).mpr ⟨hj, a, n, p, task, fun t ht hit => ?_⟩
-    exact (ind a l F r n m p s t ha hn hm hp hs ht hi hit).mp truth
+    balance [Iff.mp _ truth, ind]
 
 /-- 蓝图在任意实际拼接完整赋值上读取源语言真值，取值图 K 不出现在结论中。 -/
 theorem Bp_set_d.assignment_l (hZF : M.Models ZF)

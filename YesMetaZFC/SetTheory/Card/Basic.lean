@@ -49,7 +49,7 @@ theorem symm {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {left right : ℳ.Domain} (hEquinumerous : ℳ.Equinumerous 𝕀 left right) :
     ℳ.Equinumerous 𝕀 right left := by
   rcases hEquinumerous with ⟨function, hFunction⟩
-  exact ZF.exists_inverseBijection hZF 𝕀 hFunction
+  balance [ZF.exists_inverseBijection]
 /-- 等势关系具有传递性。 -/
 theorem trans {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -57,7 +57,7 @@ theorem trans {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ℳ.Equinumerous 𝕀 left right := by
   rcases hLeft with ⟨first, hFirst⟩
   rcases hRight with ⟨second, hSecond⟩
-  exact ZF.exists_compositionBijection hZF 𝕀 hFirst hSecond
+  balance [ZF.exists_compositionBijection]
 end Equinumerous
 namespace IsCardinal
 /-- 两个等势的初始序数相等。 -/
@@ -65,10 +65,9 @@ theorem eq_of_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {κ μ : ℳ.Domain} (hκ : ℳ.IsCardinal 𝕀 κ) (hμ : ℳ.IsCardinal 𝕀 μ) (hEquinumerous : ℳ.Equinumerous 𝕀 κ μ) :
     κ = μ := by
-  rcases Structure.IsOrdinal.trichotomy hZF.1
-      hκ.1 hμ.1 (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d (ZF.modelsKP hZF) κ μ) with
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hκ.1 hμ.1 with
     hSame | hκμ | hμκ
-  · exact hZF.1.eq_of_same_members κ μ hSame
+  · exact hSame
   · exact False.elim <| hμ.2 κ hκμ hEquinumerous
   · exact False.elim <| hκ.2 μ hμκ <|
       hEquinumerous.symm hZF 𝕀
@@ -109,7 +108,7 @@ theorem satisfies_isInjective_iff
   · intro h first second output hFirst hSecond
     exact h first second output ⟨hFirst, hSecond⟩
   · intro h first second output hPairs
-    exact h first second output hPairs.1 hPairs.2
+    balance [h first, hPairs.1, hPairs.2]
 /-- 从源到目标的单射公式与纸面语义一致。 -/
 
 theorem satisfies_isInjectionFromTo_iff

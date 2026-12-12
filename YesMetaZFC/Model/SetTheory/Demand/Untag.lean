@@ -36,7 +36,7 @@ theorem td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     subst a' b'
     have eu := kpair_unique_l M hE ub ub'
     subst u'
-    exact kpair_unique_l M hE yu yu'
+    balance [kpair_unique_l]
   · intro eq
     subst y'
     obtain_dep ⟨er,eu⟩ := kpair_injective_l M yu yu'
@@ -48,7 +48,7 @@ theorem td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     subst c' d'
     have et := kpair_unique_l M hE td td'
     subst t'
-    exact kpair_unique_l M hE xt xt'
+    balance [kpair_unique_l]
 
 
 set_predicate Tag_graph_d / tag_graph_m (e a c) in M :=
@@ -268,8 +268,8 @@ theorem Td_retag_d.node_l {ω A S U V e o T U' V' : M.Domain}
     (r : Td_retag_d hZF ω A S U V e o T U' V')
     {n h a b c d} (hn : M.mem n ω) (fh : Fn0_d n A h) (fa : Fn0_d n U a) (fb : Fn0_d n V b)
     (fc : Fn0_d n U' c) (fd : Fn0_d n V' d) (left : Tag_graph_d e a c) (right : Tag_graph_d o b d) :
-    Tg_node_d I n S h a b ↔ Tg_node_d I n T h c d :=
-  td_tag_node_l hZF r.map.1.1 r.decode r.space' r.pull r.pair' r.triple' hn fh fa fb fc fd left right
+    Tg_node_d I n S h a b ↔ Tg_node_d I n T h c d := by
+  balance [td_tag_node_l, r.map.1.1, r.decode, r.space', r.pull, r.pair', r.triple']
 
 theorem Td_retag_d.branch_l {ω A S U V e o T U' V' : M.Domain}
     (r : Td_retag_d hZF ω A S U V e o T U' V') (hw : M.IsOmega ω)

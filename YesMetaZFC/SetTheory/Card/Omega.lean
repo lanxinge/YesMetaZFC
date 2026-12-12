@@ -53,7 +53,7 @@ theorem omega_skip_l (hZF : M.Models ZF) {ω i : M.Domain} (hω : M.IsOmega ω) 
       exact False.elim (hy.1 ((hω.members_areOrdinals (ZF.modelsKP hZF) i hi).transitive x hx.1 y (hx.2 ▸ hyz)))
     · have hxz := hx.2.predecessor_mem
       exact False.elim (hx.1 ((hω.members_areOrdinals (ZF.modelsKP hZF) i hi).transitive y hy.1 x (hy.2 ▸ hxz)))
-    · exact Structure.SuccessorOf.predecessor_eq hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) x hxω) hx.2 hy.2
+    · balance [Structure.SuccessorOf.predecessor_eq, hω.members_areOrdinals, ZF.modelsKP, hZF.1, hx.2, hy.2]
   · intro x hx
     rcases (hφ x i).mp ((he x i).mp hx).2 with hx | hx
     · exact (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.irrefl i hi (hx.2.symm ▸ hx.1)
@@ -144,7 +144,7 @@ theorem countable_insert_l (hZF : M.Models ZF) {ω X S a : M.Domain} (hω : M.Is
     · exact False.elim (hne hz'.1)
     · have hnm := hF.1.1.2 x n m hxn hxm
       subst m
-      exact Structure.SuccessorOf.eq hZF.1 hy hz'
+      balance [Structure.SuccessorOf.eq hZF.1]
   · intro x y _ hy
     rcases (hφ x y).mp hy with hy | ⟨_, n, hxn, hy⟩
     · exact hy.2 ▸ heω
@@ -159,6 +159,6 @@ theorem countable_insert_l (hZF : M.Models ZF) {ω X S a : M.Domain} (hω : M.Is
     · have heq := Structure.SuccessorOf.predecessor_eq hZF.1
         (hω.members_areOrdinals (ZF.modelsKP hZF) n (hF.1.output_mem_of_pairMember hxn)) hx hy
       subst m
-      exact hF.2 x y n hxn hym
+      balance [hF.2]
 
 end YesMetaZFC.SetTheory.ZF

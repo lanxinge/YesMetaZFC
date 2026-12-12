@@ -79,7 +79,7 @@ theorem nu_pred_image_member_l {x y : M.Domain} {p q : Nu_pred_raw_m I₀ hU}
     nu_pred_member_d I₀ hU p q ↔ M.mem x y := by
   obtain ⟨f,hf,rfl⟩ := hx
   obtain ⟨g,hg,rfl⟩ := hy
-  exact nu_pred_const_atom_l I₀ hU hf hg
+  balance [nu_pred_const_atom_l]
 
 noncomputable def nu_pred_structure_l (z : M.Models ZF) : Structure.{u} where
   Domain := Nu_pred_raw_m I₀ hU

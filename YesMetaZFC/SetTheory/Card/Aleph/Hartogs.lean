@@ -167,7 +167,7 @@ theorem exists_hartogsNumber
     have hSecondOrdinalEq := hTypeUnique secondOrdinal hSecondType
     subst firstOrdinal
     subst secondOrdinal
-    exact Structure.SuccessorOf.eq hZF.1 hFirstSuccessor hSecondSuccessor
+    balance [Structure.SuccessorOf.eq, hZF.1]
   rcases exists_functionalImageOn hZF (Definitional.Project.BinarySchema.hartogsSuccessorValue 𝒞)
       sourceEnv wellOrderCodes
       hSuccessorTotal hSuccessorUnique with
@@ -185,7 +185,7 @@ theorem exists_hartogsNumber
     rcases hValue with
       ⟨carrier, relation, ordinal, _,
         _, hOrder, hType, hOrdinalSuccessor⟩
-    exact KP.successor_isOrdinal (modelsKP hZF) (hType.isOrdinal hZF 𝕀 hOrder) hOrdinalSuccessor
+    balance [KP.successor_isOrdinal, modelsKP, hType.isOrdinal]
   have hHartogsOrdinal : ℳ.IsOrdinal hartogs :=
     Structure.IsOrdinal.of_union (modelsKP hZF)
       hHartogsUnion hSuccessorOrdinal

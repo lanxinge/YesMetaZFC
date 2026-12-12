@@ -43,8 +43,8 @@ theorem unique {T : SetTheory} (C : Core T) {free : SetContext} {Γ : Context si
     have hNegative := bounded_forall_elim point (¬ₘ body) (numₘ(value))
       (FirstOrder.Derives.context_weaken_cons hEarlier) hMember
     rw [Formula.instantiateTop_neg] at hNegative
-    exact FirstOrder.Derives.falsum_elim (FirstOrder.Derives.neg_elim
-      (FirstOrder.Derives.context_weaken_cons hValue) hNegative)
+    balance [FirstOrder.Derives.falsum_elim, FirstOrder.Derives.neg_elim,
+      FirstOrder.Derives.context_weaken_cons]
 
 end YesMetaZFC.Automation.ObjectLeastWitness
 end _merged_0_ObjectLeastWitness
@@ -127,7 +127,7 @@ theorem unique {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
     exact hValue
   · intro index hIndex hNe
     rw [body_at R input parameter (numₘ(index))]
-    exact hWrong index hIndex hNe
+    balance [hWrong]
 
 end YesMetaZFC.Automation.ObjectMinimumRelation
 end _merged_1_ObjectMinimumRelation
@@ -149,7 +149,7 @@ theorem eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature fr
     (h : Derives T Γ (.existsE SetSort.set body))
     (hCase : Derives T (body.openBoundTop SetSort.set :: FreshVariable.extendContext SetSort.set Γ)
       (conclusion.weakenFree SetSort.set)) : Derives T Γ conclusion := by
-  apply FirstOrder.Derives.exists_elim (body := body.openBoundTop SetSort.set) _ hCase
+  refine_balance [FirstOrder.Derives.exists_elim]
   simpa only [Formula.existsFreeTop_openBoundTop] using h
 
 /-- 三元模板与 fresh 自由扩张交换。 -/

@@ -46,7 +46,7 @@ theorem ep_countable_l {ω κ L X R F J O Z A p T S q C W : M.Domain}
   have small {B D} (sub : M.MemberSubset B D) (hd : M.CardinalLessOrEqual I D ω) : M.CardinalLessOrEqual I B ω := by
     obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I sub
     obtain_dep ⟨g, hg⟩ := hd
-    exact ZF.exists_compositionInjection hZF I hf hg
+    balance [ZF.exists_compositionInjection]
   obtain_dep ⟨V, hv, cv⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, hf, _⟩ := (h.indices a).mp ha
@@ -115,6 +115,6 @@ theorem It_ultra_d.countable_l {ω κ L F c d j X R Y S : M.Domain} (hω : M.IsO
   obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx'.1 mx
   obtain_dep ⟨ey, es⟩ := smdl_unique_l I my'.1 my
   subst X' R' Y' S'
-  exact ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) (ep_countable_l hZF hω ff cx cl sys limit) bij.1.1 bij.2
+  balance [ZF.ordinal_image_bound_l, hω.isOrdinal, ZF.modelsKP, ep_countable_l, bij.1.1, bij.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal

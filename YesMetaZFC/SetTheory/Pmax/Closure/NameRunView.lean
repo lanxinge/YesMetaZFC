@@ -79,7 +79,7 @@ theorem Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have mem {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have pull {F : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e F)) :=
-    cl_image_entry_pull_l K k e ei full ip
+    image_entry_pull_l k K.1 e ei full ip
   have row {i p a : W.Domain} (entry : Cl_name_read_d F i p a) :
       Kh_counted_in_d Q.D ω p.val ∧
       ∃ D J b ν T : W.Domain, Cl_name_coords_d Q.w p D J b ν ∧ W.mem i ν ∧ Cl_name_enum_d Q.w D ν J T a ∧

@@ -184,7 +184,7 @@ theorem wi_reflected_returns_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr
     have actual := fn0_function_l (ZF.modelsKP hZF)
       ((h.map.function_l hZF hw h.transitive vt h.model h.target fix.1 domain ff).mpr
         (fn0_of_function_l (ZF.modelsKP hZF) next.1.1))
-    apply smap_factor_l I hZF next embed actual
+    refine_balance [smap_factor_l]
     intro x y z xy yz
     exact (h.map.entry_l hZF hw h.transitive vt h.model h.target
       (fix.2 x (actual.input_mem_of_pairMember xy)) ((cut.2 y z).mp yz).2 ff).mp xy
@@ -246,7 +246,7 @@ theorem Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ : M.Domain}
   refine ⟨P', ⟨⟨diagram, ?_, ?_, ?_⟩, ⟨h.returns.model, pf.2.1, pf.2.2, ?_, ?_⟩⟩, ps⟩
   · intro i j hj hij
     rcases (hβ j).mp hj with hj | eq
-    · exact order i j (h.linear i j hj hij)
+    · balance [order, h.linear]
     · have eq := hZF.1.eq_of_same_members j α eq
       subst j
       exact tip i hij
@@ -254,7 +254,7 @@ theorem Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ : M.Domain}
     exact ((qs i d).mp hd).elim (h.sources i d) (fun hh => hh.2.symm ▸ source.elim fun K s => ⟨N, W, K, mn, s⟩)
   · intro i d X R hd pair
     rcases (qs i d).mp hd with hd | ⟨_, rfl⟩
-    · exact h.count i d X R hd pair
+    · balance [h.count]
     · obtain_dep ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
       exact eq.symm ▸ count
   · intro i f d X R hf hd mx
@@ -356,7 +356,7 @@ theorem wi_keep_outer_l
         (rd_entry0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)))
   have bounds {a b : M.Domain} {f : N.Domain} (edge : Rd_entry_d a b f.val) : M.mem a P ∧ M.mem b P := by
     obtain_dep ⟨p,pair,hp⟩ := edge
-    exact pair.mem_l M trans (trans f.val f.property p hp)
+    balance [pair.mem_l, trans, f.property]
   have move {f g : N.Domain} (preserve : ∀ a b : N.Domain, Rd_entry_d a b f → Rd_entry_d a b g)
       {a b : M.Domain} (edge : Rd_entry_d a b f.val) : Rd_entry_d a b g.val := by
     have bound := bounds (f := f) edge

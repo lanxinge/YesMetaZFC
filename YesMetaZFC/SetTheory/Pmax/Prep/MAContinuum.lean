@@ -86,7 +86,7 @@ theorem card_le_pred_of_lt_succ_l {E : Structure.{u}} (hEZFC : E.Models ZFC)
     · have he₂' := hEZF.1.eq_of_same_members μ κ he₂
       exact ⟨Binv, he₂' ▸ hBinv.1⟩
     · obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hEZF J (hκ.1.transitive μ hμκ)
-      exact ZF.exists_compositionInjection hEZF J hBinv.1 hinc
+      balance [ZF.exists_compositionInjection, hBinv.1]
     · rcases hη.2.2 μ hμ hκμ with he₃ | hημ
       · exact False.elim (hη.1.1.wellOrder.linear.irrefl μ hμη (he₃ ▸ hμη))
       · exact False.elim (hμ.1.wellOrder.linear.irrefl μ (hμ.1.transitive η hημ μ hμη)
@@ -125,13 +125,10 @@ theorem ccc_preserves_omega12_l {M : Structure.{u}} {B R : M.Domain}
   let hEZF := ZFC.models_zf_l hE
   let hEKP := ZF.modelsKP hEZF
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair hEKP)
-  have hωE : E.IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF
-    (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d hEKP T (e ω))
+  have hωE : E.IsOmega (e ω) := image_omega_kp_l e hi he hZF hEKP hω
   obtain_dep ⟨hκInf, hηInf, _, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
-  have hκE : E.IsInfiniteCardinal J (e ω) (e κ) :=
-    ccc_infinite_cardinal_l O hZFC hU hω hc hκInf hb e hi he hv
-  have hηE : E.IsInfiniteCardinal J (e ω) (e η) :=
-    ccc_infinite_cardinal_l O hZFC hU hω hc hηInf hb e hi he hv
+  have hκE : E.IsInfiniteCardinal J (e ω) (e κ) := by balance [ccc_infinite_cardinal_l]
+  have hηE : E.IsInfiniteCardinal J (e ω) (e η) := by balance [ccc_infinite_cardinal_l]
   have hκHart : E.IsHartogsNumber J (e κ) (e ω) := by
     have hsmall α (hα : E.mem α (e κ)) : E.CardinalLessOrEqual J α (e ω) := by
       obtain ⟨a, ha, rfl⟩ := (he κ α).mp hα
@@ -143,7 +140,7 @@ theorem ccc_preserves_omega12_l {M : Structure.{u}} {B R : M.Domain}
     have hκω : ¬ E.CardinalLessOrEqual J (e κ) (e ω) := fun h =>
       hκE.1.2 (e ω) ((image_member_l e hi he).mpr hωκ)
         (ZF.equinumerous_of_cardinalLessOrEqual hEZF J hκE.2 h)
-    exact ZF.hartogs_bound_l J hEZF hκE.1.1 hsmall hκω
+    balance [ZF.hartogs_bound_l, hκE.1.1]
   have hηSucc : E.IsCardinalSuccessor J (e η) (e κ) := by
     refine ⟨hηE.1, (image_member_l e hi he).mpr hη.2.1, fun cand hCan hκCan => ?_⟩
     rcases hCan.1.trichotomy hE.1 hηE.1.1 (KP.difference_exists_d hEKP)
@@ -337,7 +334,7 @@ theorem ma_two_atom_good_l {M E : Structure.{u}} (hZF : M.Models ZF) (hE : E.Mod
                   (hRE x₁ x₂).mpr ⟨hκ1, hκ2, Or.inr (Or.inr ⟨hx10, hx1, hx20, hx2⟩)⟩⟩
           exact hAnti.2 x₁ x₂ hx₁ hx₂ hcmp)
     obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hEZF J hSub2ω
-    exact ZF.exists_compositionInjection hEZF J hF_A hinc
+    balance [ZF.exists_compositionInjection]
   · intro z₁ h1 h2
     have h1' := ((hRE z₁ (e one)).mp h1).2.2
     have h2' := ((hRE z₁ (e two)).mp h2).2.2
@@ -607,14 +604,14 @@ theorem ma_stage_splice_two_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hForces := ma_step_rel_forces_l hStage_α.order hZF he₀ hStage_α.base he₀κ hA hPair hTriv hStep
   have heName : Name_d M B_α e₀ := check_name_l M (check_range_l M hZF) hStage_α.base (check_empty_l hZF he₀)
   have hAName : Name_d M B_α A_κ := check_name_l M (check_range_l M hZF) hStage_α.base hA
-  have hTName : Name_d M B_α T_step := ma_step_rel_name_l hZF I hStage_α.base hPair hTriv hStep
+  have hTName : Name_d M B_α T_step := by balance [ma_step_rel_name_l hZF I hStage_α.base]
   have hcName : Name_d M B_α c := ⟨W, hc_W, hTwo.closed⟩
   have ha_nz : a ≠ B_α := fun he => KP.mem_irrefl_d hKP B_α (he ▸ ha₀_Bα)
   have he₀_nz : e₀ ≠ B_α := fun he => KP.mem_irrefl_d hKP B_α (he ▸ hStage_α.base)
-  have hMem_a : Mem_force_d M B_α R_α B_α a c A_κ :=
-    check_mem_force_l hStage_α.order hZF hStage_α.base hc_chk hA ha₀_Bα (hStage_α.top a ha₀_Bα) hv₀κ
-  have hMem_e₀ : Mem_force_d M B_α R_α B_α e₀ c A_κ :=
-    check_mem_force_l hStage_α.order hZF hStage_α.base hc_chk hA hStage_α.base (hStage_α.top e₀ hStage_α.base) hv₀κ
+  have hMem_a : Mem_force_d M B_α R_α B_α a c A_κ := by
+    balance [check_mem_force_l, hStage_α.top, hStage_α.order, hStage_α.base]
+  have hMem_e₀ : Mem_force_d M B_α R_α B_α e₀ c A_κ := by
+    balance [check_mem_force_l, hStage_α.top, hStage_α.base, hStage_α.order]
   have hNames_ord : ∀ v : Term 2, Name_d M B_α (v.eval (ord_env_l M A_κ T_step)) := fun v => by
     cases v with
     | free _ => exact hTName
@@ -741,9 +738,9 @@ private theorem ma_two_atom_contradiction_l {M : Structure.{u}} (hZFC : M.Models
   obtain_dep ⟨F_two, hF_two_bij, hF_two_ed, hF_two_ord⟩ := row_repr_map_l hZF hTwo hStage_α.rows hRepr
   have hL_two : Cond_order_d M C_two S_two C_two := row_repr_order_l hZF hTwo hStage_α.rows hRepr hStage_sα.order
   let V_two := fun c => M.mem c C_two ∧ ∃ q, Entry_d M c q F_two ∧ Pull_generic_d M G_emb G_η q
-  have hV_two : Generic_d M C_two S_two C_two V_two :=
-    bijection_pull_generic_l hZF hL_two hStage_sα.order hF_two_bij hF_two_ord hG_sα
-  have hT_name : Name_d M B_α T_step := ma_step_rel_name_l hZF I hStage_α.base hPair hTriv hStep
+  have hV_two : Generic_d M C_two S_two C_two V_two := by
+    balance [bijection_pull_generic_l, hStage_sα.order]
+  have hT_name : Name_d M B_α T_step := by balance [ma_step_rel_name_l hZF I hStage_α.base]
   have hForces := ma_step_rel_forces_l hStage_α.order hZF he₀ hStage_α.base he₀κ hA hPair hTriv hStep
   obtain_dep ⟨hG_α, Q, D_step, J_α, hQ, hD_step, hJ_α, _, hSec_gen, _⟩ :=
     two_step_factors_l hStage_α.order hZF hTwo hL_two hT_name hForces.2.1 hV_two
@@ -751,7 +748,7 @@ private theorem ma_two_atom_contradiction_l {M : Structure.{u}} (hZFC : M.Models
   have hE_α : E_α.Models ZFC := preserves_zfc_l hStage_α.order hZFC hG_α
   have he₀Gα : First_generic_d M B_α R_α V_two e₀ := by
     obtain_dep ⟨b, hb⟩ := hG_α.inhabited
-    exact hG_α.upward b e₀ hb hStage_α.base (hStage_α.top b (hG_α.proper b hb).1)
+    balance [hG_α.upward b, hStage_α.base, hStage_α.top, (hG_α.proper b hb).1]
   obtain_dep ⟨e_α, hv_α, he_α, hi_α⟩ := check_map_l hStage_α.order hZF hG_α he₀Gα
   obtain_dep ⟨T_dec, hDec, hvStep⟩ := hStep
   have hAName : Name_d M B_α A_κ := check_name_l M (check_range_l M hZF) hStage_α.base hA
@@ -783,8 +780,7 @@ private theorem ma_two_atom_contradiction_l {M : Structure.{u}} (hZFC : M.Models
     hR_graph hR_two e_α hi_α he_α
   have hEKP := ZF.modelsKP (ZFC.models_zf_l hE_α)
   let J_Eα := kpair_interpretation_l E_α hE_α.1 (KP.exists_pair hEKP)
-  have hωEα : E_α.IsOmega (e_α ω) := image_omega_l (hEN := hE_α.1) e_α hi_α he_α hZF
-    (internal_foundation_l hStage_α.order hZF hG_α) hω (fun T => KP.difference_exists_d hEKP T (e_α ω))
+  have hωEα : E_α.IsOmega (e_α ω) := by balance [image_omega_kp_l]
   have heNameVal : Qval_d M B_α R_α B_α (First_generic_d M B_α R_α V_two) e₀ (e_α e₀) :=
     hv_α e₀ e₀ (check_empty_l hZF he₀)
   have hTopN : ∀ t : Term 3, Name_d M B_α (t.eval (top_env_l A_κ T_dec e₀)) := fun t => by
@@ -792,8 +788,7 @@ private theorem ma_two_atom_contradiction_l {M : Structure.{u}} (hZFC : M.Models
     | free _ => exact hDecName
     | bound i => exact Fin.cases heName (Fin.cases hAName (fun _ => hDecName)) i
   let ξ_dec : Env E_α 3 := qenv_l hZF (top_env_l A_κ T_dec e₀) hTopN
-  have hξ_dec : Env_val_d hZF (top_env_l A_κ T_dec e₀) ξ_dec :=
-    qenv_val_l hZF (top_env_l A_κ T_dec e₀) hTopN
+  have hξ_dec : Env_val_d hZF (top_env_l A_κ T_dec e₀) ξ_dec := by balance [qenv_val_l, top_env_l]
   have hG_sat : Formula.satisfies ξ_dec (ma_good_m (.bound 1) (.bound 2) .newest) := by
     apply (ma_good_sat_l J_Eα hE_α.1 ξ_dec (.bound 1) (.bound 2) .newest).mpr
     have hev0 : Definitional.Term.eval ξ_dec Term.newest = e_α e₀ :=
@@ -809,16 +804,15 @@ private theorem ma_two_atom_contradiction_l {M : Structure.{u}} (hZFC : M.Models
   have hGoodForce := (forcing_truth_l hStage_α.order hZF hG_α (ma_good_m (.bound 1) (.bound 2) .newest)
     (ma_good_m_freeClosed _ _ _ rfl rfl rfl) (top_env_l A_κ T_dec e₀) ξ_dec hξ_dec).mpr hG_sat
   obtain_dep ⟨p₀, hp₀G, hFp₀⟩ := hGoodForce
-  have hStep_eq_dec : D_step = V_dec :=
-    ma_step_rel_val_eq_l hStage_α.order hZF I hAName hDecName heName hDec hvStep hG_α hVd hD_step hp₀G hFp₀
+  have hStep_eq_dec : D_step = V_dec := by balance [ma_step_rel_val_eq_l, hStage_α.order]
   have hD_step_eq : D_step = e_α R_two := hStep_eq_dec.trans hVd_eq
   have mk_mem {v₀ c q} (hv₀κ : M.mem v₀ κ) (hc : Check_d M e₀ v₀ c) (hq_app : Row_append_d M α e₀ e₀ c q)
       (hqG : G_η q) : Second_generic_d M hZF B_α R_α B_α (First_generic_d M B_α R_α V_two) V_two Q D_step (e_α v₀) := by
     have hc_W : M.mem c W := (supp_entry_l M hW.closed hW.left
       ((check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair hKP) hA c e₀).mpr ⟨rfl, v₀, hv₀κ, hc⟩)).1
     have he₀_nz : e₀ ≠ B_α := fun he => KP.mem_irrefl_d hKP B_α (he ▸ hStage_α.base)
-    have hMem_e₀ : Mem_force_d M B_α R_α B_α e₀ c A_κ :=
-      check_mem_force_l hStage_α.order hZF hStage_α.base hc hA hStage_α.base (hStage_α.top e₀ hStage_α.base) hv₀κ
+    have hMem_e₀ : Mem_force_d M B_α R_α B_α e₀ c A_κ := by
+      balance [check_mem_force_l, hStage_α.top, hStage_α.base, hStage_α.order]
     obtain_dep ⟨c_c, hc_c⟩ := I.total e₀ c
     have hcc_C : M.mem c_c C_two := (two_step_mem_l hTwo hc_c).mpr
       ⟨hc_W, ⟨hStage_α.base, he₀_nz, hStage_α.top e₀ hStage_α.base⟩, hMem_e₀⟩
@@ -969,7 +963,7 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have he₀κ : M.mem e₀ κ := heq₀ ▸ hωκ e' he'ω
   have he₀G : G_η e₀ := by
     obtain_dep ⟨b, hb⟩ := hGη.inhabited
-    exact hGη.upward b e₀ hb hStage_η.base (hStage_η.top b (hGη.proper b hb).1)
+    balance [hGη.upward b, hStage_η.base, hStage_η.top, (hGη.proper b hb).1]
   have hE : (extension_l M hZF D_η V_η D_η G_η).Models ZFC := preserves_zfc_l hStage_η.order hZFC hGη
   let E := extension_l M hZF D_η V_η D_η G_η
   let hEZF := ZFC.models_zf_l hE
@@ -1157,7 +1151,7 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             Classical.byContradiction fun hnU => hNo ⟨n, hn, hnU⟩
           have hFinω := ZF.finite_subset_l I hZF hFinU hSubωU
           obtain_dep ⟨m, hmω, hωm⟩ := hFinω
-          exact ZF.cardinal_not_le_member_l I hZF (ZF.omega_cardinal_l I hZF hω) hmω hωm
+          balance [ZF.cardinal_not_le_member_l, ZF.omega_cardinal_l]
         obtain_dep ⟨n, hnω, hnU⟩ := hn_ex
         obtain ⟨w₁, hw₁⟩ := I.total δ₁ n
         obtain ⟨w₂, hw₂⟩ := I.total δ₂ n

@@ -203,7 +203,7 @@ theorem ep_copy_l
     have edge : Rd_entry_d u' v' T' := (h'.toEp_graph_d.arrow_l hu' hv').mpr
       ⟨(limit'.projection.bound_l hu'E).1, (limit'.projection.bound_l hv'H).1,
         m, n, r, f₁, g₁, hmω, hnω, hr, idx.1, idx.2, hf₁, hg₁, copied⟩
-    exact limit'.commute_l h'.diagram edge hu'E hv'H
+    balance [limit'.commute_l, h'.diagram]
   have cone i o A R (stage : Di_stage_d I D p V i o A R) :
       ∃ k, Smap_d I ω o e' A C' k ∧ ∀ u E, Rd_entry_d u E k ↔ M.mem u A ∧ Rd_entry_d u E f := by
     obtain_dep ⟨u, hu⟩ := stage.1.2.1

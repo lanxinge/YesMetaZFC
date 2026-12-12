@@ -108,7 +108,7 @@ theorem Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C : M.Domai
     have fixed {s k g x : M.Domain} (sk : Rd_entry_d s k H) (sg : Rd_entry_d s g (v i 3)) (xk : M.mem x k) :
         Rd_entry_d x x g := by
       obtain_dep ⟨_,_,_,_,keep⟩ := heights i
-      exact keep s k g x sk sg xk
+      balance [keep]
     constructor
     · intro xa
       obtain_dep ⟨s,g,y,sg,yx⟩ := cone.cover x ((cv i).2.1 a' ((em i).1.1.output_mem_of_pairMember aa) x xa)

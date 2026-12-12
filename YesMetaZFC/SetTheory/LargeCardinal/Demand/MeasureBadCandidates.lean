@@ -198,7 +198,7 @@ theorem Rq_bad_tests_d.inter_l (CM : M.Models ZFC)
     rcases card.1.trichotomy Z.1 (oκ.mem τκ) (KP.difference_exists_d kp) (KP.intersection_exists_d kp μ τ)
       with eq | low | high
     · exact (Z.1.eq_of_same_members μ τ eq).symm ▸ τκ
-    · exact oκ.transitive τ τκ μ low
+    · balance [oκ.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z card high (ZF.exists_compositionInjection Z I bij.1 bi)).elim
   let ρ : Env M 5 := ⟨fun i => [G,X,t,U,n].get i,fun _ => X⟩
   let φ : BinarySchema 5 := {code := closedₛ (rq_branch_test_at_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)

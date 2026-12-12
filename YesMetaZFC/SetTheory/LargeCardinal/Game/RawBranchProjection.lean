@@ -219,8 +219,8 @@ theorem Tg_raw_iteration_run_d.archive_real_l
   have state := h.read_l hZF ρ ht pack
   obtain_dep ⟨n',x',point',_,ix',value'⟩ := state.archive_transport_l hZF root row old tuple common short numbers point raw
   obtain_dep ⟨a,ha,ia⟩ := input.2.1 i hi
-  have current : Rd_entry_d a x' (ρ 16) := values n' x' a point' value' ia
-  have low : M.mem a D₀ := cut.down_l hZF hRoot A₀ a alphabetD ((cut.letters a).mp ha).2
+  have current : Rd_entry_d a x' (ρ 16) := by balance [values]
+  have low : M.mem a D₀ := by balance [cut.down_l, ((cut.letters a).mp ha).2]
   have links := state.request.links m r row old tuple
   have left := state.tree.diagram.elementary o row.i row.p c X₀ R₀ row.c row.X row.R
     links.2.2.1 state.root_node links.2.1 root.model model
@@ -319,7 +319,7 @@ theorem Tg_raw_iteration_run_d.branch_union_l
   obtain_dep ⟨j,S,root,hS,image,names⟩ := h.archive_sequence_tree_l hZF u wf.1 cone.toIt_embedding_d seq
   have name i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) : v 1 = S := by
     obtain_dep ⟨k,m,_,trace⟩ := seq.images i r v hr code
-    exact names m k v trace
+    balance [names]
   obtain ⟨g₀,union₀⟩ := seq.toTg_node_sequence_d.union_l hZF 0
   obtain ⟨g₁,union₁⟩ := seq.toTg_node_sequence_d.union_l hZF 1
   obtain ⟨g₂,union₂⟩ := seq.toTg_node_sequence_d.union_l hZF 2
@@ -468,6 +468,6 @@ theorem Tg_raw_iteration_run_d.wf_projection_l
       Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ It_comp_d f j f' ∧ Tg_projection_d hZF ω Y' F' S' f' := by
   have bundle := h.branch_union_l hZF u wf
   have full := bundle.tree_l hZF h u root.model numbers space closed
-  exact full.projection_l hZF h u root cut input played
+  balance [full.projection_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

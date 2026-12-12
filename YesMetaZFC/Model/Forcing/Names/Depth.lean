@@ -30,7 +30,7 @@ noncomputable def entry_path_m (k : Nat) {n} (x y : Term n) : Formula 1 n := mat
 theorem entry_path_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) (k : Nat) {n}
     (ρ : Env M n) (x y : Term n) : Formula.satisfies ρ (entry_path_m k x y) ↔ Entry_path_d M k (x.eval ρ) (y.eval ρ) := by
   induction k generalizing n with
-  | zero => exact Formula.satisfies_extensionalEq_iff_eq hE ρ x y
+  | zero => balance [Formula.satisfies_extensionalEq_iff_eq]
   | succ k ih =>
     simp only [entry_path_m, Entry_path_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hE, ih, Definitional.Term.eval_weaken]

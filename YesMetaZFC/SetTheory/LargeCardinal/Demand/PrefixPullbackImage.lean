@@ -18,7 +18,7 @@ theorem pf_map_image_l {ω F g : M.Domain} (r : Pf_map_d I ω F g) : Pf_map_d J 
     obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
     obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
     have ft := r.length s₀ t₀ n₀ st₀ nw₀ ((rq_fn_image_l z z' e ei ef n₀ ω s₀).mpr fs)
-    exact (rq_fn_image_l z z' e ei ef n₀ ω t₀).mp ft
+    balance [Iff.mp, rq_fn_image_l]
   · intro s t u v st uv sub
     obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
     obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 u v).mp uv

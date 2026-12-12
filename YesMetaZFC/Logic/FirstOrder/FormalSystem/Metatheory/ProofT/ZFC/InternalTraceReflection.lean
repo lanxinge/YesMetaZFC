@@ -51,7 +51,7 @@ theorem natural_term_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have h := values_modus_ponens (values := ObjectCodeInstantiation.prepend named values) h𝒩 namedNatural result he hNatural
     (reflection_rule h𝒩 _ he hRule (hEq.symm ▸ hi.2 named hn hg))
   have hc : formula 𝒩 (ObjectCodeInstantiation.prepend named values) result = formula 𝒩 values (input ∈ₘ ωₘ) := by
-    exact ObjectCodeInstantiation.formula_weakenFree (node 𝒩) values named (input ∈ₘ ωₘ)
+    balance [ObjectCodeInstantiation.formula_weakenFree, node, input]
   rwa [hc] at h
 
 theorem finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm free)
@@ -84,8 +84,7 @@ theorem finite_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     intro body hb
     obtain ⟨row, hr, rfl⟩ := List.mem_map.mp hb
     exact hSteps row hr)
-  exact values_modus_ponens (values := values) h𝒩 _ _ hv hStep
-    (reflection_rule h𝒩 values hv (finite_trace_derives step root rows hRoot) hBound)
+  balance [values_modus_ponens, reflection_rule, finite_trace_derives]
 
 theorem checked_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
@@ -94,7 +93,7 @@ theorem checked_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hSteps : ∀ row ∈ rows, ProvableCode 𝒩 (formula 𝒩 values
       (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition row (ObjectFiniteSet.term rows)))) :
     ProvableCode 𝒩 (formula 𝒩 values
-      (ObjectTrace.condition (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition) ωₘ root)) :=
-  finite_trace_values h𝒩 env values hv _ root rows hRoot hRows hSteps
+      (ObjectTrace.condition (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition) ωₘ root)) := by
+  balance [finite_trace_values]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

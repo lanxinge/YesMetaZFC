@@ -234,13 +234,13 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
         refine_pack ⟨g,r,hr,gC,gY,m,hm,sm,G,gf,(read z a).mpr (.inl root),
           (read n g).mpr (.inr ⟨rfl,rfl⟩),fun j l x y s jx ly => ?_⟩
         rcases (read j x).mp jx with jx | ⟨jn,xg⟩ <;> rcases (read l y).mp ly with ly | ⟨ln,yg⟩
-        · exact il_pick_lower_l O p r (gen.proper p hp).1 r₁ (path j l x y s jx ly)
+        · balance [il_pick_lower_l, (gen.proper p hp).1, path]
         · subst l y
           have e := sk.predecessor_eq kp.1 (ow.mem hk) s
           subst j
           have e := ff.2.2 k (ff.bound_l kf).1 f (ff.bound_l kf).2 x (ff.bound_l jx).2 kf jx
           subst x
-          exact il_pick_lower_l O q r (gen.proper q hq).1 r₂ step
+          balance [il_pick_lower_l, (gen.proper q hq).1]
         · exact (KP.mem_irrefl_d kp n ((ow.mem hn).transitive l (ff.bound_l ly).1 n (jn ▸ s.predecessor_mem))).elim
         · have nl : M.mem n l := jn ▸ s.predecessor_mem
           exact (KP.mem_irrefl_d kp n (ln ▸ nl)).elim

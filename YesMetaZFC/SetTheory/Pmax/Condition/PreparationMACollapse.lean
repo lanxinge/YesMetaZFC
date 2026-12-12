@@ -36,6 +36,6 @@ theorem co_preparation_ma_collapse_l {ω η χ K H c d S R f : M.Domain} (hw : M
     w (ww.symm ▸ hw) (ww.symm ▸ wχ) O' (ww.symm ▸ data) pQ pz
   have read := co_checked_force_collapse_l Z hw src dst map kp.1 kV.1 qw tw qw pw
     co_prepared_ma_m co_prepared_ma_closed_l v w args force
-  exact co_checked_force_eval_l kp sep wf O g pg co_prepared_ma_m co_prepared_ma_closed_l v read (v 0)
+  balance [co_checked_force_eval_l, v, co_prepared_ma_m, co_prepared_ma_closed_l]
 
 end YesMetaZFC.SetTheory.Pmax

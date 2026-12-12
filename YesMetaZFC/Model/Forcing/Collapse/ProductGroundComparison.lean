@@ -145,7 +145,7 @@ theorem Fp_prefix_d.bound_l {ω A n C S κ : M.Domain} (stage : Fp_prefix_d hZF 
   have id := ZF.exists_inclusionInjection hZF I (fun (x : M.Domain) (hx : M.mem x κ) => hx)
   obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I sub
   obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I hZF hw hκ (ZF.fseq_bound_l I hZF hw hκ id rows) blocks
-  exact ZF.exists_compositionInjection hZF I hf hg
+  balance [ZF.exists_compositionInjection]
 
 theorem Fp_prefix_d.last_certificate_l {ω A n m C S κ : M.Domain} (stage : Fp_prefix_d hZF ω A m C S)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)

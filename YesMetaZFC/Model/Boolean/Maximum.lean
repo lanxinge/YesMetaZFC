@@ -76,7 +76,7 @@ theorem disjoint_refinement (p : B → Prop) :
         induction hb with
         | bot => exact 𝔹.bot_le _
         | @step b hb ih => exact (𝔹.join_le_iff _ _ _).mpr ⟨ih, hgq b hb⟩
-        | sup p hp hc ih => exact R.sup_le p hc _ ih
+        | sup p hp hc ih => balance [R.sup_le]
       obtain_dep ⟨b, hb, hfb, _⟩ := R.stage_max f hf
       have hgb : 𝔹.le (g b) b := by
         have h : 𝔹.le (g b) (f b) := 𝔹.le_join_right _ _
@@ -186,14 +186,14 @@ theorem mix_eq (F : ι → BV_graph.{u, v} B) (w : ι → B)
     (hd : ∀ i j, i ≠ j → 𝔹.meet (w i) (w j) = 𝔹.bot) (i : ι) :
     𝔹.le (w i) (bv_eq 𝔹 (mix 𝔹 F w) (F i)) := by
   classical
-  apply le_eq_of_mem 𝔹 (mix 𝔹 F w) (F i) (w i)
+  refine_balance [le_eq_of_mem]
   · intro G
     rw [mix_mem, 𝔹.meet_iSup]
     apply (𝔹.iSup_le_iff _ _).mpr
     intro j
     by_cases h : j = i
     · subst j
-      exact 𝔹.le_trans (𝔹.meet_le_right _ _) (𝔹.meet_le_right _ _)
+      balance [𝔹.le_trans, 𝔹.meet_le_right]
     · rw [← 𝔹.meet_assoc, hd i j (Ne.symm h), 𝔹.bot_meet]
       exact 𝔹.bot_le _
   · intro G
@@ -235,7 +235,7 @@ theorem maximum (p : BV_graph.{u, u} B → B)
   let i : I := ⟨b, hb⟩
   have he : 𝔹.le b (bv_eq 𝔹 (F i) (mix 𝔹 F w)) := by
     rw [eq_symm]
-    exact mix_eq 𝔹 F w hd' i
+    balance [mix_eq]
   exact 𝔹.le_trans (𝔹.le_meet he (hF i)) (h (F i) (mix 𝔹 F w))
 
 end YesMetaZFC.Model.Boolean.BV_graph

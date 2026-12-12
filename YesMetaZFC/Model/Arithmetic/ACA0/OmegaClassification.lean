@@ -37,19 +37,19 @@ private theorem arith_family_m (hI : Ideal_d F) (closed : EnumClosed_d F) (hx : 
   | .truth, _ => exact (Test_d.const_m True).real_m hI hx
   | .equal t u, _ => exact (equality_test_m t u ν hv).real_m hI hx
   | .rel .mem (.cons t (.cons A .nil)), _ => exact (bounded_rec_m (.mem t A) ν hv).real_m hI hx
-  | .neg p, hp => exact Family_d.not_m hI (arith_family_m hI closed hx p hp ν hv)
+  | .neg p, hp => balance [Family_d.not_m, arith_family_m]
   | .conj p q, hp =>
-    exact Family_d.binary_m hI (arith_family_m hI closed hx p (Bool.and_eq_true_iff.mp hp).1 ν hv)
-      (arith_family_m hI closed hx q (Bool.and_eq_true_iff.mp hp).2 ν hv) Test_d.and_m
+    balance [Family_d.binary_m, arith_family_m, (Bool.and_eq_true_iff.mp hp).1,
+      (Bool.and_eq_true_iff.mp hp).2, Test_d.and_m]
   | .disj p q, hp =>
-    exact Family_d.binary_m hI (arith_family_m hI closed hx p (Bool.and_eq_true_iff.mp hp).1 ν hv)
-      (arith_family_m hI closed hx q (Bool.and_eq_true_iff.mp hp).2 ν hv) Test_d.or_m
+    balance [Family_d.binary_m, arith_family_m, (Bool.and_eq_true_iff.mp hp).1,
+      (Bool.and_eq_true_iff.mp hp).2, Test_d.or_m]
   | .imp p q, hp =>
-    exact Family_d.binary_m hI (arith_family_m hI closed hx p (Bool.and_eq_true_iff.mp hp).1 ν hv)
-      (arith_family_m hI closed hx q (Bool.and_eq_true_iff.mp hp).2 ν hv) Test_d.imp_m
+    balance [Family_d.binary_m, arith_family_m, (Bool.and_eq_true_iff.mp hp).1,
+      (Bool.and_eq_true_iff.mp hp).2, Test_d.imp_m]
   | .iff p q, hp =>
-    exact Family_d.binary_m hI (arith_family_m hI closed hx p (Bool.and_eq_true_iff.mp hp).1 ν hv)
-      (arith_family_m hI closed hx q (Bool.and_eq_true_iff.mp hp).2 ν hv) Test_d.iff_m
+    balance [Family_d.binary_m, arith_family_m, (Bool.and_eq_true_iff.mp hp).1,
+      (Bool.and_eq_true_iff.mp hp).2, Test_d.iff_m]
   | .existsE .num p, hp =>
     apply (Family_d.ex_m closed (arith_family_m hI closed hx p hp (push_l ν) (push_m hv))).congr_m
     intro i; simp only [push_l, fst_pair_l, snd_pair_l, Formula.satisfies]; rfl

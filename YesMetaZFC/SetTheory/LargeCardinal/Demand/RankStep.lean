@@ -259,7 +259,7 @@ theorem td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_iss
   change Td_arity_d I j d' q' n' m' at arity'
   obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
-  have eB : C = B := ZF.v_unique_l I hZF base rank
+  have eB : C = B := by balance [ZF.v_unique_l]
   subst C
   have eU := hZF.1.eq_of_same_members V U (fun x => (constants' x).trans (constants x).symm)
   subst V

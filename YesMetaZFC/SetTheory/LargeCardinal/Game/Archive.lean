@@ -51,7 +51,7 @@ theorem Tg_archive_links_d.push_l {f : Tg_archive_frame_d M.Domain} {H H' m r : 
     Tg_archive_links_d I f H' := by
   intro l t a ht ca
   rcases (entries l t).mp ht with ht | ⟨rfl,rfl⟩
-  · exact old l t a ht ca
+  · balance [old]
   · have same : a = s := Tg_archive_row_d.eq_l (rt_tuple_inj_l ca code)
     exact same.symm ▸ link
 

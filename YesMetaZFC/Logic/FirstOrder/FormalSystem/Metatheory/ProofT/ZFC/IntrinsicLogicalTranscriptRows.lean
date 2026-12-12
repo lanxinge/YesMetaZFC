@@ -96,7 +96,7 @@ theorem intrinsic_zfc_specialization_branch_certificate_member
     · apply godel_pairing_mem_omega_of_extends
         godel_pairing_core_theory_subset_intrinsic_zfc_theory
       · exact intrinsic_zfc_quote_term_mem_omega replacement
-      · exact intrinsic_zfc_quote_formula_mem_omega (Formula.instantiateTop replacement body)
+      · balance [intrinsic_zfc_quote_formula_mem_omega, Formula.instantiateTop]
 
 theorem intrinsic_zfc_specialization_certificate_member
     {σ : Signature} [QuotationNumbering σ]
@@ -110,8 +110,8 @@ theorem intrinsic_zfc_specialization_certificate_member
           (quote_term replacement : SetOpenTerm [])
           (quote (Formula.instantiateTop replacement body) : SetOpenTerm [])) ∈ₘ
       ωₘ := by
-  exact intrinsic_zfc_logical_certificate_mem_omega _
-    (intrinsic_zfc_specialization_branch_certificate_member body replacement)
+  balance [intrinsic_zfc_logical_certificate_mem_omega,
+    intrinsic_zfc_specialization_branch_certificate_member]
 
 theorem intrinsic_zfc_specialization_row_instance
     {σ : Signature} [QuotationNumbering σ]
@@ -264,8 +264,8 @@ theorem intrinsic_zfc_forall_distribution_certificate_member
         (forall_distribution_certificate_code_term
           (quote antecedent : SetOpenTerm [])
           (quote consequent : SetOpenTerm [])) ∈ₘ ωₘ := by
-  exact intrinsic_zfc_logical_certificate_mem_omega _
-    (intrinsic_zfc_forall_distribution_branch_certificate_member antecedent consequent)
+  balance [intrinsic_zfc_logical_certificate_mem_omega,
+    intrinsic_zfc_forall_distribution_branch_certificate_member]
 
 theorem intrinsic_zfc_forall_distribution_row_instance
     {σ : Signature} [QuotationNumbering σ]

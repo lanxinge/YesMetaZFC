@@ -61,8 +61,7 @@ theorem not_ch_l (hZF : M.Models ZF) {ω P κ μ} (hω : M.IsOmega ω) (hP : M.I
     (hκ : M.IsHartogsNumber I κ ω) (hμP : M.CardinalLessOrEqual I μ P)
     (hn : ¬ M.CardinalLessOrEqual I μ κ) : ¬ CH_d I := by
   rintro ⟨ω', P', κ', hω', hP', hκ', hCH⟩
-  have hωeq : ω' = ω := hZF.1.eq_of_same_members ω' ω (fun x =>
-    ⟨hω'.2 ω hω.1 x, hω.2 ω' hω'.1 x⟩)
+  have hωeq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
   have hPeq := hP'.eq hZF.1 hP
   subst P'
@@ -89,7 +88,7 @@ theorem continuum_bound_l (hZFC : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
     obtain ⟨F, hF⟩ := hb
     have hPω := ZF.exists_compositionInjection hZF I hF hG
     have hc := ZF.cardinalLess_powerSet hZF I hP
-    exact hc.2 (ZF.equinumerous_of_cardinalLessOrEqual hZF I hc.1 hPω)
+    balance [hc.2, ZF.equinumerous_of_cardinalLessOrEqual, hc.1]
   exact_pack ⟨ω, P, κ, hω, hP, ZF.hartogs_bound_l I hZF hκ hs hn, hb⟩
 
 end ZFC

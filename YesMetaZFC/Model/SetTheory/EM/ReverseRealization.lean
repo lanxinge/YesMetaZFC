@@ -151,7 +151,7 @@ theorem bq_flat_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P A F
     rfl
   refine sat.trans ⟨?_,fun eq => eq.symm ▸ ⟨w,space.1,space.2⟩⟩
   rintro ⟨b,ob,h⟩
-  have e : b = w := native.1.eq_of_same_members b w (fun t => ⟨ob.2 w space.1.1 t,space.1.2 b ob.1 t⟩)
+  have e : b = w := ob.eq_l native.1 space.1
   subst b
   exact native.1.eq_of_same_members y u (fun x => (h x).trans (space.2 x).symm)
 

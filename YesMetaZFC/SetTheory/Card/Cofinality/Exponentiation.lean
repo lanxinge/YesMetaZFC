@@ -113,7 +113,7 @@ private theorem exists_diagonalFunction
           have hEquinumerous :=
             ZF.equinumerous_of_injections
               hZF 𝕀 hStageToκ hκToStage
-          exact hκ.2 stage hStageκ hEquinumerous
+          balance [hκ.2]
         have hMissing :
             ∃ value,
               ℳ.mem value κ ∧
@@ -144,8 +144,7 @@ private theorem exists_diagonalFunction
             ⟨value, hValueκ, hValueMissing⟩
           exact ⟨value, (hUnused value).mpr
               ⟨hValueκ, hValueMissing⟩⟩
-        rcases hκ.1.wellOrder.least
-            unused hUnusedSubset hUnusedNonempty with
+        rcases hκ.1.least_eq_l hZF.1 hUnusedSubset hUnusedNonempty with
           ⟨least, hLeastUnused, hLeast⟩
         have hLeastData := (hUnused least).mp hLeastUnused
         refine ⟨least, (Definitional.Project.Formula.denote_leastUnusedDiagonalValue_iff
@@ -180,11 +179,10 @@ private theorem exists_diagonalFunction
           rcases hLeast earlier hEarlierDifference with
             hSame | hLeastEarlier
           · have hEq :=
-              hZF.1.eq_of_same_members least earlier hSame
+              hSame
             have hSelf : ℳ.mem least least := by
               simpa [hEq] using hEarlier
-            exact hκ.1.wellOrder.linear.irrefl
-              least hLeastData.1 hSelf
+            balance [hκ.1.wellOrder.linear.irrefl, hLeastData.1]
           · have hSelf : ℳ.mem least least := (hκ.1.mem hLeastData.1).transitive
                 earlier hEarlier least hLeastEarlier
             exact hκ.1.wellOrder.linear.irrefl
@@ -203,10 +201,9 @@ private theorem exists_diagonalFunction
             index firstStage secondStage
             hFirstStage hSecondStage
         subst secondStage
-        rcases Structure.IsOrdinal.trichotomy hZF.1 (hκ.1.mem hFirstκ) (hκ.1.mem hSecondκ) (KP.difference_exists_d (ZF.modelsKP hZF)) (KP.intersection_exists_d
-              (ZF.modelsKP hZF) first second) with
+        rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hκ.1.mem hFirstκ) (hκ.1.mem hSecondκ) with
           hSame | hFirstSecond | hSecondFirst
-        · exact hZF.1.eq_of_same_members first second hSame
+        · exact hSame
         · exact False.elim <|
             hFirstUnused <| hSecondEarlier first hFirstSecond
         · exact False.elim <|
@@ -316,8 +313,7 @@ theorem cardinalLess_exponentiation
     hκPower.trans hZF 𝕀 hPowerToSpace
   rcases hκSpace with
     ⟨enumeration, hEnumeration⟩
-  exact hCofinalSequence.not_surjectiveOnto_functionSpace
-    hZF 𝕀 hκ hSpace hEnumeration.1.1 hEnumeration.2
+  balance [hCofinalSequence.not_surjectiveOnto_functionSpace, hEnumeration.1.1, hEnumeration.2]
 end Structure.IsCofinality
 end SetTheory
 end YesMetaZFC

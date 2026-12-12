@@ -80,7 +80,7 @@ theorem it_cofinal_branch_l {ω α T F a : M.Domain} (hω : M.IsOmega ω) (h : I
       have eq := hg.1.2 n x y hx hy
       exact h.chain i j y (eq ▸ hix) hjy
     · exact h.chain i j y (h.trans i x y hix (chain n m x y hnm hx hy)) hjy
-    · exact h.chain i j x hix (h.trans j y x hjy (chain m n y x hmn hy hx))
+    · balance [h.chain, h.trans, chain]
   have cofinal i (hi : M.mem i α) : ∃ j, M.mem j B ∧ (i = j ∨ M.mem i j) := by
     obtain_dep ⟨D, hd⟩ := ZF.exists_range_of_setFunction hZF I ff.1 ff.2.1
     obtain_dep ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF.1 hd).2.2 i).mp hi
@@ -327,7 +327,7 @@ theorem it_embedding_limit_l {ω α T Q G B z c₀ d Y W P : M.Domain}
   have jj := cone.elementary i j a X U hj ha mdl
   have factor x v y (hxv : Rd_entry_d x v j) (hxy : Rd_entry_d x y π) : Rd_entry_d v y σ := by
     obtain_dep ⟨a, hp, hav⟩ := (((ps i j).mp hj).2.2 x v).mp hxv
-    exact law a i x π v y hp root hav hxy
+    balance [law]
   refine ⟨pi.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · intro hxy
     obtain_dep ⟨v, _, hxv⟩ := jj.1.1.2.2 x (pi.1.1.input_mem_of_pairMember hxy)
@@ -391,7 +391,7 @@ theorem It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j : M.Domain}
   have right := cone.elementary o j a X W leg ha mx
   have point x v y (xv : Rd_entry_d x v j₀) (xy : Rd_entry_d x y j) : Rd_entry_d v y e := by
     obtain_dep ⟨t,pair,tv⟩ := (((projects o j₀).mp leg₀).2.2 x v).mp xv
-    exact law t o x j v y pair leg tv xy
+    balance [law]
   have back x y : Rd_entry_d x y j₀ ↔ ∃ v, Rd_entry_d x v j ∧ Rd_entry_d v y inv := by
     constructor
     · intro xy

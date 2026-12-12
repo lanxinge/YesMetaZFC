@@ -93,7 +93,7 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       let property : SetOpenFormula [.set] :=
         ObjectCheckedReflection.atPhase ReducedProofPresentation.presentation.graph rules localCondition plan phase
       have hAll : ∀ input, mem 𝒩 input (w 𝒩) → property.satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) := by
-        apply PureSourceInduction.strong_induction h𝒩 property .nil
+        refine_balance [PureSourceInduction.strong_induction]
         · exact fun input _ => checkedRankedAt_agrees h𝒩 rules localCondition hAgreement plan phase input
         · intro input hi hLower
           apply (checkedRankedAt_satisfies rules localCondition plan phase input).mpr
@@ -116,7 +116,7 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
               simpa only [List.getElem?_ofFn, i.isLt, dite_eq_left, Option.some.injEq] using h
             rw [← hEq]; exact hInput
           rw [hHead]
-          apply checked_rule_bounded_values h𝒩 rules localCondition hPositive rule hRule values hv hBounds hGuards hLocal
+          refine_balance [checked_rule_bounded_values]
           intro premise hp
           obtain_dep ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
           rw [hChild]
@@ -133,7 +133,6 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨rule, hRule, values, hv, he, _, _, _, _⟩ := PureSourceCheckedConstruction.rule_cases_bounds h𝒩 rules localCondition hr hg
   obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
   rw [he.trans hValue] at hg ⊢
-  exact hPhases (plan.phase (frame rule.head).1) _ (hf (plan.slot (frame rule.head).1))
-    (frame rule.head).1 (hShapes rule hRule).1.1 rfl fields hf rfl hg
+  balance [hPhases, plan.phase, hf, plan.slot, (hShapes rule hRule).1.1, Eq.refl]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

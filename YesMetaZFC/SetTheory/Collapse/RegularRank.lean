@@ -102,7 +102,7 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
     have ζκ : M.mem ζ κ := by
       rcases card.eq_or_mem_of_cardinalLessOrEqual hZF I hn.1 bζν with eq | hζν
       · exact eq.symm ▸ νκ
-      · exact hk.1.transitive ν νκ ζ hζν
+      · balance [hk.1.transitive]
     exact ⟨ZFC.hartogs_regular_l I hZFC hω hn hk, hk.1.transitive ζ ζκ η above⟩
   · obtain_dep ⟨α, ν, hα, hν, hk⟩ := read a κ ha
     obtain_dep ⟨β, ξ, hβ, hξ, hm⟩ := read b μ hb
@@ -113,7 +113,7 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
     have ξμ := below ξ μ cx.1 hm
     rcases hk.1.trichotomy hZF.1 cx.1 (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP κ ξ) with eq | hkξ | hξk
     · exact (hZF.1.eq_of_same_members κ ξ eq).symm ▸ ξμ
-    · exact hm.1.transitive ξ ξμ κ hkξ
+    · balance [hm.1.transitive]
     · rcases cx.eq_or_mem_of_cardinalLessOrEqual hZF I cn ((hk.2 ξ cx.1).mp hξk) with eq | hξν
       · exact (KP.mem_irrefl_d hKP ξ (eq.symm ▸ νξ)).elim
       · exact (KP.mem_irrefl_d hKP ν (cn.1.transitive ξ hξν ν νξ)).elim

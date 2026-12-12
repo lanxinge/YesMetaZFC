@@ -102,7 +102,7 @@ theorem co_ad_step_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {S O s �
   · exact base.2 i r u ar bu
   · exact (hw' hw).elim
   · exact (hw hw').elim
-  · exact ja_order_least_unique_l K wf seed tr wo bound ar bu
+  · balance [ja_order_least_unique_l]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_AlmostDisjointRule
@@ -305,7 +305,7 @@ theorem co_ad_base_cell_l (Z : M.Models ZF) (k : N.Models KP)
     have cert := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mpr ⟨W,
       (co_ad_pair0_sat_l k (((co_ad_pair_env_l w).push p).push n |>.push W)
         (.bound 3) (.bound 2) (.bound 1) .newest).mpr h⟩
-    exact co_ad_pair_code_l Z (image_kpair_l e ef tag) (co_ad_pair_up_l e ei ef cert)
+    balance [co_ad_pair_code_l, image_kpair_l, co_ad_pair_up_l]
   refine ⟨iw,fun n => ⟨?_,?_⟩⟩
   · intro nr
     have nw := cell.1 n nr

@@ -169,8 +169,8 @@ theorem js_coherence_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsOrdinal 
       Rw_end_d A Q B T ∨ Rw_end_d B T A Q := by
     obtain_dep ⟨c, hc, D, F, hd, hw⟩ := (hy A Q).mp hA
     obtain_dep ⟨d, hdB, G, H, hg, hw'⟩ := (hy B T).mp hB
-    rcases hb.wellOrder.linear.compare c hc d hdB with he | hcd | hdc
-    · have he := hKP.1.eq_of_same_members c d he; subst d
+    rcases hb.compare_eq_l hKP.1 hc hdB with he | hcd | hdc
+    · subst d
       obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hd hg
       obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hKP.1 hw hw'
       exact Or.inl (rw_end_refl_l (bound _ _ hA))

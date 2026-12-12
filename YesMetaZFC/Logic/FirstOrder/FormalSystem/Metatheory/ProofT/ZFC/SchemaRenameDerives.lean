@@ -37,8 +37,8 @@ theorem site_positive (site : SchemaRename.Site) (parameterCount : Nat)
     (hClosed : body.FreeClosed) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(site.targetDepth parameterCount))
       (numₘ(listValue (site.table parameterCount))) (numₘ(treeValue (ProjectEncode.formula body)))
-      (numₘ(treeValue (ProjectEncode.formula (body.rename (site.mapping parameterCount)))) : Code)) :=
-  positive _ _ _ _ (site.run_encode parameterCount body hClosed)
+      (numₘ(treeValue (ProjectEncode.formula (body.rename (site.mapping parameterCount)))) : Code)) := by
+  balance [positive, site.run_encode]
 
 theorem site_negative (site : SchemaRename.Site) (parameterCount : Nat) (input output : Tree)
     (h : SchemaRename.run (site.targetDepth parameterCount) (site.table parameterCount) input ≠ some output) :
@@ -60,14 +60,14 @@ theorem positive_at_tree (target : Nat) (table : List Nat) (input output : Tree)
     (h : SchemaRename.run target table input = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(target))
       (structural_list_code_term (table.map (fun n => numₘ(n))))
-      (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
-  ObjectHorn.transport rules (tree_arguments target table input output) (positive target table input output h)
+      (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) := by
+  balance [ObjectHorn.transport, tree_arguments, positive]
 
 theorem negative_at_tree (target : Nat) (table : List Nat) (input output : Tree)
     (h : SchemaRename.run target table input ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(target))
       (structural_list_code_term (table.map (fun n => numₘ(n))))
-      (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
-  ObjectHorn.transport_negative rules (tree_arguments target table input output) (negative target table input output h)
+      (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) := by
+  balance [ObjectHorn.transport_negative, tree_arguments, negative]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaObjectGraph.Rename

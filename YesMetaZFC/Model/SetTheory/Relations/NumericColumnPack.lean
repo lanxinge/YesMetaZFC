@@ -101,7 +101,7 @@ theorem nr_columns_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
   obtain_dep ⟨f,ff,read⟩ := nr_pack_l ext sep pair ord zw ew ref v prodω
   refine ⟨f,ff,fun c hc q qC x => ⟨?_,?_⟩⟩
   · rintro ⟨i,⟨p,pA,code,ip⟩,ix⟩
-    exact value c hc q qC p code x ((read i p x pA ip).mpr ix)
+    balance [value, ((read i p x pA ip).mpr ix)]
   · intro qx
     obtain_dep ⟨p,code⟩ := pair c.tag q
     have pA := keys c hc q p qC code

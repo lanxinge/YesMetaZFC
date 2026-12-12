@@ -9,7 +9,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 noncomputable def mstr_body_m : Formula 1 4 := mstr_m (.bound 3) (.bound 2) (.bound 3) (.bound 1) .newest
-@[simp] theorem mstr_body_closed_l : mstr_body_m.FreeClosed := mstr_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+@[simp] theorem mstr_body_closed_l : mstr_body_m.FreeClosed := by balance [mstr_m_freeClosed, Eq.refl]
 
 noncomputable def mstr_env_l {M : SetTheory.Structure.{u}} (A T μ t : M.Domain) : Env M 4 :=
   (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push μ).push t

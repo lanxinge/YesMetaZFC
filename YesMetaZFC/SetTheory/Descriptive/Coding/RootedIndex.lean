@@ -60,7 +60,7 @@ theorem rc_delayed_number_l (z : M.Models ZF) {ω V o s : M.Domain} (hw : M.IsOm
     subst l w
     have eq := oc_pair_unique_l I z hp hq
     subst q
-    exact oc_pair_unique_l I z hy hy'
+    balance [oc_pair_unique_l]
   have typed a y (_ : M.mem a V) (h : φ.denote ρ a y) : M.mem y ω := by
     obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := (sat a y).mp h
     exact oc_pair_natural_l I z hw sw (oc_pair_natural_l I z hw (ckω ck) (inj.1.output_mem_of_pairMember av) hp) hy
@@ -74,7 +74,7 @@ theorem rc_delayed_number_l (z : M.Models ZF) {ω V o s : M.Domain} (hw : M.IsOm
   have ei a b y (ay : Rd_entry_d a y e) (by₀ : Rd_entry_d b y e) : a = b := by
     obtain_dep ⟨aV,h⟩ := (graph a y).mp ay
     obtain_dep ⟨bV,g⟩ := (graph b y).mp by₀
-    exact inject a b y aV bV h g
+    balance [inject]
   refine ⟨e,⟨ef,ei⟩,?_,?_⟩
   · intro a y ay
     obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := (sat a y).mp ((graph a y).mp ay).2

@@ -178,8 +178,7 @@ theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
   let ZE := preserves_zf_l O Z g
   let Y := ext E ZE (i P) (i R) (i P) K
   let OP := p.order_l Z
-  have hw' := image_omega_l (hEN := ZE.1) i ii ifull Z (internal_foundation_l O Z g) hw
-    (fun t => KP.difference_exists_d (ZF.modelsKP ZE) t (i ω))
+  have hw' := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZE) hw
   obtain_dep ⟨A,B,joint,OA⟩ := product_order_l Z O OP
   obtain_dep ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := joint.step_prefix_l Z hw fa O top p OA g hb i ii ifull checks k
   obtain_dep ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fp_first_coherent_l zC hw ho empty h₁ succ fa row card size

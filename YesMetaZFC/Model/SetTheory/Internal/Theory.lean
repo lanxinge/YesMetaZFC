@@ -287,7 +287,7 @@ theorem seval_exists_l (hZF : M.Models ZF) (X R E F : M.Domain) {n} (hn : M.IsOr
   have hc : M.IsClassFunctionOnTransfiniteSequences I
       ((seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F)) := by
     rw [ho]
-    exact seval_class_l I hZF X R E F
+    balance [seval_class_l]
   obtain_dep ⟨H, hH⟩ := ZF.recursiveSequence_exists hZF I (seval_env_l X R E F) (seval_s (𝒞 := 𝒞)) hc hn
   exact ⟨H, by simpa only [ho, Seval_d] using hH⟩
 
@@ -298,7 +298,7 @@ theorem seval_unique_l (hZF : M.Models ZF) {X R E F n H J}
   have hc : M.IsClassFunctionOnTransfiniteSequences I
       ((seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F)) := by
     rw [ho]
-    exact seval_class_l I hZF X R E F
+    balance [seval_class_l]
   exact ZF.recursiveSequence_unique hZF I (seval_env_l X R E F) (seval_s (𝒞 := 𝒞)) hc
     (by simpa only [ho, Seval_d] using hH) (by simpa only [ho, Seval_d] using hJ)
 
@@ -385,13 +385,12 @@ theorem seval_row_kp_l (K : M.Models KP) {ω X R E F n H r c Y}
     M.mem f Y ↔ M.mem f E ∧ Snode_d I X R H c f := by
   obtain_dep ⟨P, hP, _, he⟩ := seval_unfold_l I K.1 hF.2.1.2.1 hH hc hY
   refine (he f).trans (and_congr_right fun _ => ?_)
-  exact snode_restrict_l I K (hF.2.2 r c hc) hP f
+  balance [snode_restrict_l, hF.2.2]
 
 theorem seval_row_l (hZF : M.Models ZF) {ω X R E F n H r c Y}
     (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H)
     (hc : M.PairMember I r c F) (hY : M.PairMember I r Y H) (f : M.Domain) :
-    M.mem f Y ↔ M.mem f E ∧ Snode_d I X R H c f :=
-  seval_row_kp_l I (ZF.modelsKP hZF) hF hH hc hY f
+    M.mem f Y ↔ M.mem f E ∧ Snode_d I X R H c f := by balance [seval_row_kp_l, ZF.modelsKP]
 
 /-- 满足关系直接展开为该构造符在唯一真值表中的语义。 -/
 theorem ssat_op_l (hZF : M.Models ZF) {ω X R E F n H r c i j}
@@ -500,8 +499,7 @@ theorem sfm_node_kp_l (kp : M.Models KP) {ω P Q r c} (hω : M.IsOmega ω)
 
 theorem sfm_node_mem_l (hZF : M.Models ZF) {ω P Q r c} (hω : M.IsOmega ω)
     (hP : M.IsCartesianProduct I P ω ω) (hQ : M.IsCartesianProduct I Q ω P)
-    (hr : M.mem r ω) (hc : Sfm_node_d I ω r c) : M.mem c Q :=
-  sfm_node_kp_l I (ZF.modelsKP hZF) hω hP hQ hr hc
+    (hr : M.mem r ω) (hc : Sfm_node_d I ω r c) : M.mem c Q := by balance [sfm_node_kp_l, ZF.modelsKP]
 
 /-- 指令图的专用幂集已足以收齐全部内部公式码。 -/
 theorem scode_collect_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω P Q D U A}
@@ -538,11 +536,10 @@ theorem scode_exists_of_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain_dep ⟨D,hD⟩ := prod ω Q
   obtain_dep ⟨U,hU⟩ := power D
   obtain_dep ⟨A,hA⟩ := prod U ω
-  exact scode_collect_l I kp sep hω hP hQ hD hU hA
+  balance [scode_collect_l]
 
-theorem scode_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C, Scode_d I ω C :=
-  scode_exists_of_l I (ZF.modelsKP hZF) (ZF.separates_l hZF) (ZF.exists_powerSet hZF)
-    (ZF.exists_cartesianProduct hZF I) hω
+theorem scode_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C, Scode_d I ω C := by
+  balance [scode_exists_of_l, ZF.modelsKP, ZF.separates_l, ZF.exists_powerSet, ZF.exists_cartesianProduct]
 
 theorem scode_unique_l (hE : Extensional M) {ω C D} (hC : Scode_d I ω C) (hD : Scode_d I ω D) : C = D :=
   hE.eq_of_same_members C D (fun a => (hC a).trans (hD a).symm)
@@ -583,7 +580,7 @@ theorem sfm_induction_l (hZF : M.Models ZF) {ω n F} (hF : Sfm_d I ω n F)
     apply hp i ?_ ih
     rcases hi with rfl | hi
     · exact hr
-    · exact hF.2.1.1.transitive r hr i hi
+    · balance [hF.2.1.1.transitive]
 
 end YesMetaZFC.SetTheory.Internal
 

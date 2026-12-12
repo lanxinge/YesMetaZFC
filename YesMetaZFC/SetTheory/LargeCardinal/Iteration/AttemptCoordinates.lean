@@ -177,7 +177,7 @@ theorem it_countable_image_l {ω T Q G E c Z R d U S j : M.Domain}
     obtain_dep ⟨B₀, V₀, _, _, mb, _, _, _, _, _, _, _, rows⟩ := model ha ma hab
     obtain_dep ⟨eb, ev⟩ := kpair_injective_l M mb.1 pair
     subst B₀ V₀
-    exact rows e e' he hee
+    balance [rows]
   refine_pack ⟨Q', G', E', order, qq, gg, ee, diagram, enumeration, es, edge, ?_⟩
   intro i a A P ha ma
   obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2

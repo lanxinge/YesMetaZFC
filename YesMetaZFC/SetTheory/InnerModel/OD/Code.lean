@@ -33,8 +33,7 @@ theorem od_code_unique_l (hZF : M.Models ZF) {θ z p x y}
     (hx : Od_code_d I θ z p x) (hy : Od_code_d I θ z p y) : x = y := by
   obtain_dep ⟨ω, X, e, a, s, hω, hX, he, _, ha, hs, hx⟩ := hx
   obtain_dep ⟨ω', Y, f, b, t, hω', hY, hf, _, hb, ht, hy⟩ := hy
-  have eq := hZF.1.eq_of_same_members ω' ω (fun i =>
-    ⟨hω'.2 ω hω.1 i, hω.2 ω' hω'.1 i⟩)
+  have eq := hω'.eq_l hZF.1 hω
   subst ω'
   have eq := ZF.v_unique_l I hZF hY hX; subst Y
   have eq := hZF.1.eq_of_same_members f e (fun i => iff_of_false (hf i) (he i)); subst f
@@ -117,7 +116,7 @@ theorem od_code_external_l (hZF : M.Models ZF) {θ z p x} (h : Od_code_d I θ z 
   refine ⟨ρ, Fin.cases ho.2.2 (Fin.cases ho.2.1 (fun _ => ho.1)), fun y => ?_⟩
   have hd : (od_decoder_s 𝒞).denote ρ y ↔ Od_code_d I θ z p y := by
     simp only [schema_read, od_decoder_s]
-    exact od_code_sat_l I hZF.1 _ _ _ _ _
+    balance [od_code_sat_l, hZF.1]
   exact hd.trans ⟨fun hy => od_code_unique_l I hZF hy h, fun he => he.symm ▸ h⟩
 
 theorem od_in_iff_external_l (hZF : M.Models ZF) {x} : Od_in_d I x ↔ Od_ext_d x := by
@@ -126,7 +125,7 @@ theorem od_in_iff_external_l (hZF : M.Models ZF) {x} : Od_in_d I x ↔ Od_ext_d 
     obtain_dep ⟨ρ, hρ, hd⟩ := od_code_external_l I hZF h
     exact ⟨3, od_decoder_s 𝒞, ρ, hρ, hd⟩
   · rintro ⟨d, φ, ρ, hρ, hx⟩
-    exact od_source_l I hZF φ ρ hρ hx
+    balance [od_source_l]
 
 /-- 有序对约定只改变表示，定义的 OD 类不变。 -/
 theorem od_convention_l {𝒟 : OrderedPairConvention} (J : 𝒟.Interpretation M)
@@ -161,7 +160,7 @@ theorem od_eval_unique_l (hZF : M.Models ZF) {q x y}
   obtain_dep ⟨β, w, r, u, hu, hq', hy⟩ := hy
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hq hq'
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF ht hu
-  exact od_code_unique_l I hZF hx hy
+  balance [od_code_unique_l]
 
 theorem od_eval_range_l (hZF : M.Models ZF) {x} : Od_in_d I x ↔ ∃ q, Od_eval_d I q x := by
   constructor

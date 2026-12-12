@@ -220,8 +220,8 @@ theorem evaluation_numeralValues {left right output first second result : 𝒩.C
     (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩)) (hv : mem 𝒩 result (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
-    (hResult : PureSourceNumeralSyntax.Graph 𝒩 output result) : NumeralValues 𝒩 (evaluationValues first second result) :=
-  numeralValues_prepend (pair_numeralValues hl hr hf hs hFirst hSecond) ho hv hResult
+    (hResult : PureSourceNumeralSyntax.Graph 𝒩 output result) : NumeralValues 𝒩 (evaluationValues first second result) := by
+  balance [numeralValues_prepend, pair_numeralValues]
 
 /-- 递推等式的证明码由四个合法数码的特化及四次 MP 得到。 -/
 theorem evaluation_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
@@ -238,8 +238,8 @@ theorem evaluation_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
   have hv := numeralValues_prepend
     (evaluation_numeralValues hl hr (PureSourceArithmetic.specification h𝒩 operation hl hr).1 hf hs hp hFirst hSecond hPrevious)
     (PureSourceArithmetic.specification h𝒩 operation hl ((omega_closed h𝒩).2 right hr)).1 ho hResult
-  have hLeft : ProvableCode 𝒩 (formula 𝒩 values evaluationLeftNatural) := natural h𝒩 hl hf hFirst
-  have hRight : ProvableCode 𝒩 (formula 𝒩 values evaluationRightNatural) := natural h𝒩 hr hs hSecond
+  have hLeft : ProvableCode 𝒩 (formula 𝒩 values evaluationLeftNatural) := by balance [natural]
+  have hRight : ProvableCode 𝒩 (formula 𝒩 values evaluationRightNatural) := by balance [natural]
   have hPrev : ProvableCode 𝒩 (formula 𝒩 values (previousEvaluationBody operation)) := by
     cases operation <;> exact hProof
   have h := values_modus_ponens (values := values) h𝒩 (stepEvaluationBody operation) (nextEvaluationBody operation) hv hStep

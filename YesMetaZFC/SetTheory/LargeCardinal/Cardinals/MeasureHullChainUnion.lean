@@ -42,7 +42,7 @@ theorem mh_elementary_union_l (hZF : M.Models ZF) {ω c H R D N : M.Domain}
     obtain_dep ⟨A, ha, hxA⟩ := (union x).mp hx
     obtain_dep ⟨d, S, sub, _⟩ := stages A ha
     exact sub.subset x hxA
-  apply selem_of_skolem_l I hZF hω model codes hNH huN
+  refine_balance [selem_of_skolem_l]
   intro a i n s ha hi hn hs witness
   obtain_dep ⟨A, hAD, hsA⟩ := ZF.fc_directed_fseq_l I hZF hω ⟨A₀, ha₀⟩ union directed n hn s hs
   obtain_dep ⟨B, hBD, hAB, hA₀B⟩ := directed A A₀ hAD ha₀

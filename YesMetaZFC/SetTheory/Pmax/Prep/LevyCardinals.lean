@@ -60,7 +60,7 @@ private theorem lc_v_kpair_mem_l {M : Structure.{u}} (hZF : M.Models ZF)
     ⟨α₀, V₀, h00, hV₀, fun z hz => ((hs₂ z).mp hz).elim (fun e => e ▸ haV₀) (fun e => e ▸ hbV₀)⟩
   have hwV₃ : M.mem w V₃ := (ZF.v_unfold_l I hZF hV₃ w).mpr
     ⟨α₀', V₀', h03, hV₀', fun s hs => ((hwp s).mp hs).elim (fun e => e ▸ hs₁V) (fun e => e ▸ hs₂V)⟩
-  exact ZF.v_mono_l I hZF hV₃ hVη (hLim.1.transitive.memberSubset hα₃) w hwV₃
+  balance [ZF.v_mono_l, hLim.1.transitive.memberSubset]
 
 private theorem lc_limit_succ_mem_l {M : Structure.{u}} (hKP : M.Models KP) {η α s : M.Domain}
     (hLim : M.IsLimitOrdinal η) (hα : M.mem α η) (hs : M.SuccessorOf s α) : M.mem s η := by
@@ -69,7 +69,7 @@ private theorem lc_limit_succ_mem_l {M : Structure.{u}} (hKP : M.Models KP) {η 
   rcases Structure.IsOrdinal.trichotomy hKP.1 hsOrd (hLim.1.mem hβη)
       (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP s β) with hSame | hsβ | hβs
   · exact (hKP.1.eq_of_same_members s β hSame) ▸ hβη
-  · exact hLim.1.transitive β hβη s hsβ
+  · balance [hLim.1.transitive]
   · rcases (hs β).mp hβs with hβα | hEq
     · exact False.elim (KP.mem_irrefl_d hKP β ((hLim.1.mem hβη).transitive α hαβ β hβα))
     · exact False.elim (KP.mem_irrefl_d hKP α ((hKP.1.eq_of_same_members β α hEq) ▸ hαβ))
@@ -519,8 +519,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             rfl
           obtain_dep ⟨A_γ, hA_sub, hA_anti, hA_max⟩ := antichain_subset_l hZFC O D_γ
           have hA_Vsub : M.MemberSubset A_γ V_η := fun a ha => hBsubV a ((hD_γ a).mp (hA_sub a ha)).1
-          have hA_V : M.mem A_γ V_η := lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη hA_Vsub
-            (lcoll_eta_cc_l hZFC hω hωη hκ hκη hRegη hStrη hVη hColη hA_anti)
+          have hA_V : M.mem A_γ V_η := by balance [lcoll_small_sub_v_eta_l, lcoll_eta_cc_l]
           exact ⟨A_γ, hA_V, (hφA γ A_γ).mpr ⟨hA_anti, fun a ha => (hD_γ a).mp (hA_sub a ha),
             fun q hqB hqne hqf => hA_max q ((hD_γ q).mpr ⟨hqB, hqne, hqf⟩) hqB hqne⟩⟩)
         have hfX_V : M.MemberSubset f_X V_η := fun w hw => by

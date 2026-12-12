@@ -58,7 +58,7 @@ theorem co_code_real_end_l {ω c d X Y R S j B G b g : M.Domain} (hw : M.IsOmega
       ⟨g,map.1.1.output_mem_of_pairMember gg⟩,⟨y.val,map.1.1.output_mem_of_pairMember rr⟩].get i,
       fun _ => ⟨y.val,map.1.1.output_mem_of_pairMember rr⟩⟩
   let φ := co_code_real_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have closed : φ.FreeClosed := co_code_real_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+  have closed : φ.FreeClosed := by balance [co_code_real_m_freeClosed, Eq.refl]
   have move := smap_source_l I Z hw src.1 dst.1 map φ closed ρ η
     (Fin.cases ww (Fin.cases bb (Fin.cases gg (Fin.cases rr (fun i => Fin.elim0 i)))))
   let l := map.native_models_l Z hw src.1 dst.1 k

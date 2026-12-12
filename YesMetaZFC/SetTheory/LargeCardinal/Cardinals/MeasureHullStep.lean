@@ -34,7 +34,7 @@ theorem mh_rank_evaluation_l {ω χ c d H R X S κ U ρ V μ j : M.Domain}
   obtain ⟨hα, same⟩ := (common α).mp hαE
   obtain_dep ⟨Y, eval⟩ := mh_eval_exists_l hZF κ H X α
   exact ⟨Y, eval, eval.contains_l hZFC hω hχ hωχ hH model sub elem hκX hα, eval.subset_l,
-    mh_eval_low_l hZFC hω hχ hωχ hH model sub elem hκX hUX hVX hα hU.1 hU.2.1 family table values same eval⟩
+    by balance [mh_eval_low_l, hU.1, hU.2.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureHullRank

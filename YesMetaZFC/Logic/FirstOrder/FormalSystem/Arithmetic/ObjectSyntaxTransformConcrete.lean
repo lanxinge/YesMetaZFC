@@ -26,13 +26,13 @@ theorem checked_iff (mode depth parameter input output : Nat) :
   · intro h
     obtain_dep ⟨tree, hTree, hRun⟩ := Option.bind_eq_some_iff.mp h
     rw [← treeValue_of_decode hTree]
-    exact checked_complete mode depth parameter tree output hRun
+    balance [checked_complete]
 
 theorem checked_false_iff (mode depth parameter input output : Nat) :
     checked mode depth parameter input output = false ↔
       (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output := by
   rw [Bool.eq_false_iff]
-  exact not_congr (checked_iff mode depth parameter input output)
+  balance [not_congr, checked_iff]
 
 /-- 同一输入至多接受一个输出。 -/
 theorem checked_functional (mode depth parameter input left right : Nat)
